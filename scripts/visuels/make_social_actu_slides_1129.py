@@ -229,8 +229,8 @@ SLIDES = [
                     "algérienne sous l’intitulé « Made in DZ ».",
                     "Cérémonie le 22 janvier 2027 au Cosmos Cinema, à Alger : "
                     "Gaming Floor à 14 h, spectacle à 19 h.",
-                    "Vote modifiable jusqu’au 21 janvier, 19 h — et Let’s Play "
-                    "est partenaire Platinum de l’édition.",
+                    "Vote modifiable jusqu’au 21 janvier, 19 h ; 35 médias "
+                    "votent aux côtés du public.",
                 ],
                 "source": "SOURCE : ALGERIAGAMEAWARDS.COM · VOTE 2026",
             },
@@ -244,8 +244,8 @@ SLIDES = [
                     "scene under the “Made in DZ” heading.",
                     "Ceremony on 22 January 2027 at the Cosmos Cinema in "
                     "Algiers: Gaming Floor at 2 p.m., show at 7 p.m.",
-                    "Voting stays editable until 21 January, 7 p.m. — and "
-                    "Let’s Play is a Platinum partner of the edition.",
+                    "Voting stays editable until 21 January, 7 p.m.; 35 media "
+                    "outlets vote alongside the public.",
                 ],
                 "source": "SOURCE: ALGERIAGAMEAWARDS.COM · 2026 VOTE",
             },
@@ -259,8 +259,8 @@ SLIDES = [
                     "«Made in DZ».",
                     "الحفل في 22 جانفي 2027 بقاعة Cosmos Cinema بالعاصمة: "
                     "فضاء الألعاب 14:00 والعرض 19:00.",
-                    "التصويت قابل للتعديل حتى 21 جانفي 19:00 — وليتس بلاي "
-                    "شريك بلاتيني للنسخة.",
+                    "التصويت قابل للتعديل حتى 21 جانفي 19:00؛ و35 وسيطًا "
+                    "إعلاميًا يصوّتون مع الجمهور.",
                 ],
                 "source": "المصدر: ALGERIAGAMEAWARDS.COM · تصويت 2026",
             },

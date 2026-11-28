@@ -110,7 +110,7 @@ test('contenus : Sea of Sorrow, clôture de l’IPO Anthropic et 14TH',()=>{
   assert.ok(fourteen.thumbnail.includes('/vi/xO92LnyDxQg/'),'miniature de la vidéo officielle');
 });
 
-test('actu Algeria Game Awards : nominés, vote et transparence du partenariat',()=>{
+test('actu Algeria Game Awards : nominés et modalités du vote',()=>{
   const aga=stories['aga-2026-nomines-22-janvier-2027'];
   assert.equal(aga.sourceDate,'2026-11-29');
   assert.equal(aga.sourceUrl,'https://algeriagameawards.com/vote');
@@ -121,7 +121,7 @@ test('actu Algeria Game Awards : nominés, vote et transparence du partenariat',
   assert.match(aga.p3,/22 janvier 2027/);
   assert.match(aga.p3,/Cosmos Cinema/);
   assert.match(aga.p3,/1 200 dinars/);
-  assert.match(aga.p4,/partenaire Platinum/,'le partenariat est signalé');
+  assert.doesNotMatch(JSON.stringify(aga),/Platinum|partenaire Platinum|شريك بلاتيني/i,'aucune mention de partenariat');
   assert.match(aga.p4,/modifiable jusqu’au 21 janvier/);
   const media=getArticleTrailerEntry('aga-2026-nomines-22-janvier-2027');
   assert.equal(media.items.length,1);
