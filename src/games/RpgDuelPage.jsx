@@ -1,3 +1,4 @@
+import { rpgEtapeVisuelleSite } from './rpgSitesLegendaires.js';
 import RpgReponsesSurPlateau from './RpgReponsesSurPlateau.jsx';
 import { RpgActivationDescription, RpgActivationNote } from './RpgActivationDescription.jsx';
 import { RpgBordurePlateau, RpgPortailInvocation, RpgBrumeCimetiere, RpgLueurArme, RpgDepartArme, useArmesAjoutees, useArmesRetirees } from './RpgOrnements.jsx';
@@ -3408,9 +3409,10 @@ export function TableCard({
       {lumiereEntree && !entreeDifferee && !reserveAscension && rpgEstLegendaire(carte) && <RpgEntreeLegendaire />}
       {actionFx?.impactVerifie && <RpgFissureImpact key={actionFx.token ?? actionFx.type} />}
       {estSite ? (
-        <span className="rpg-site-cube" aria-hidden="true">
+        <span className="rpg-site-cube" data-site-etape={rpgEtapeVisuelleSite(carte, entite)} data-site-derniere={carte?.site?.recompense === 'effets' && entite.heures?.restants === 1 ? 'true' : undefined} aria-hidden="true">
           <span className="rpg-site-cube__face">
             <img key={cardArtEntite(entite)} className="rpg-card__img--site-stage" src={cardArtEntite(entite)} alt="" />
+            <span className="rpg-site-cube__energie" />
           </span>
         </span>
       ) : <>

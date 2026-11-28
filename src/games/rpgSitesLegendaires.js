@@ -23,9 +23,27 @@ const definitions = [
     'Inflige 2 dégâts au sorcier adverse et vous rend 2 PV.', [{ type: 'soin', amount: 2 }, { type: 'degats', cible: 'sorcier', amount: 2 }]],
 ];
 
+// Chaque image est indexée par les Heures restantes, comme Bimini et Lima.
+// Les étapes sans peinture dédiée conservent le décor et s'animent sur le cube.
+const ARTS_PAR_ETAPE = {
+  'forge-des-rois-cendres': { 1: 'forge-des-rois-cendres-1' },
+  'sanctuaire-du-phoenix': { 2: 'sanctuaire-du-phoenix-2', 1: 'sanctuaire-du-phoenix-1' },
+  'observatoire-des-marees': { 1: 'observatoire-des-marees-1' },
+  'abysses-des-sirens': { 2: 'abysses-des-sirens-2', 1: 'abysses-des-sirens-1' },
+  'temple-des-dunes-sans-fin': { 1: 'temple-des-dunes-sans-fin-1' },
+  'tombeau-des-soleils': { 2: 'tombeau-des-soleils-2', 1: 'tombeau-des-soleils-1' },
+  'citadelle-du-dernier-hiver': { 2: 'citadelle-du-dernier-hiver-2', 1: 'citadelle-du-dernier-hiver-2' },
+};
+
+/** Progression de l'éveil visuel, sans modifier les Heures du moteur. */
+export function rpgEtapeVisuelleSite(carte, entite) {
+  if (carte?.site?.recompense !== 'effets' || !Number.isFinite(entite?.heures?.restants)) return 0;
+  return Math.max(0, Math.min(2, carte.site.compteurs - entite.heures.restants));
+}
+
 export const RPG_SITES_LEGENDAIRES = definitions.map(([id, name, element, cost, compteurs, effetTexte, effets]) => ({
   id, name, element, cost, atk: 0, def: 0, kind: 'site', rarity: 'mythique',
   typeLine: 'Site légendaire', art: id,
-  site: { compteurs, recompense: 'effets', effets },
+  site: { compteurs, recompense: 'effets', effets, arts: { [compteurs]: id, ...ARTS_PAR_ETAPE[id] } },
   text: `Site indestructible — Occupe une case, ne peut ni attaquer ni bloquer. Entre avec ${compteurs} compteurs d’Heures. Au début de chacun de vos tours, retirez-en un. Au dernier : ${effetTexte} Puis ce site rejoint votre cimetière. En Conquête, les effets sur les créatures et la vie agissent dans la voie du site.`,
 }));

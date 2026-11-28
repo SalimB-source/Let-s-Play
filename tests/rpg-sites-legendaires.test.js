@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { RPG_SITES_LEGENDAIRES } from '../src/games/rpgSitesLegendaires.js';
+import { RPG_SITES_LEGENDAIRES, rpgEtapeVisuelleSite } from '../src/games/rpgSitesLegendaires.js';
 import { cardById, RPG_ELEMENTS, carteJouableSansTerrain } from '../src/games/rpgCards.js';
 import { cardArtEntite } from '../src/games/rpgCardArt.js';
 import { rpgNouveauDuel, rpgJouerCreature, rpgFinDeTour, rpgPeutAttaquer, rpgNombreDestructions, rpgMulligan, rpgDemarrerManaEssai } from '../src/games/rpgDuel.js';
@@ -187,4 +187,43 @@ test('le gel de la Citadelle ne traite jamais un site adverse comme une créatur
   avancer(duel, 1);
   assert.equal(autreSite.gelToursRestants ?? 0, 0);
   assert.ok(duel.sorcier.creatures.includes(autreSite));
+});
+
+
+test('chaque site progresse visuellement à chaque Heure retirée sans changer sa fiche', () => {
+  for (const carte of RPG_SITES_LEGENDAIRES) {
+    for (let restants = carte.site.compteurs; restants >= 1; restants -= 1) {
+      const entite = { carteId: carte.id, heures: { restants } };
+      assert.equal(rpgEtapeVisuelleSite(carte, entite), carte.site.compteurs - restants, carte.id);
+      const art = carte.site.arts[restants] ?? carte.id;
+      assert.ok(existsSync(new URL(`../public/cards/${art}.jpg`, import.meta.url)), `${carte.id} étape ${restants}`);
+      assert.match(cardArtEntite(entite), new RegExp(`${art}\\.jpg`));
+    }
+    assert.equal(carte.art, carte.id, 'la fiche conserve sa peinture initiale');
+  }
+  assert.equal(rpgEtapeVisuelleSite(cardById('source-de-bimini'), { heures: { restants: 1 } }), 0);
+});
+
+test('les étapes peintes possèdent bien des images différentes à chaque palier', () => {
+  for (const id of ['forge-des-rois-cendres', 'sanctuaire-du-phoenix', 'observatoire-des-marees', 'abysses-des-sirens', 'temple-des-dunes-sans-fin', 'tombeau-des-soleils']) {
+    const carte = cardById(id);
+    const arts = Array.from({ length: carte.site.compteurs }, (_, i) => cardArtEntite({ carteId: id, heures: { restants: carte.site.compteurs - i } }));
+    assert.equal(new Set(arts).size, carte.site.compteurs, id);
+  }
+});
+
+test('le retrait des Heures fait progresser les étapes en Duel et en Conquête', () => {
+  for (const carte of RPG_SITES_LEGENDAIRES) {
+    for (const moba of [false, true]) {
+      const duel = moba ? conquete() : rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [] });
+      if (!moba) preparer(duel);
+      const entite = moba ? poserMoba(duel, 'joueur', carte.id, 'left') : pose(duel, 'joueur', carte.id);
+      assert.equal(rpgEtapeVisuelleSite(carte, entite), 0);
+      for (let etape = 1; etape < carte.site.compteurs; etape += 1) {
+        avancer(duel, 1);
+        assert.equal(entite.heures.restants, carte.site.compteurs - etape, `${carte.id} ${moba ? 'Conquête' : 'Duel'}`);
+        assert.equal(rpgEtapeVisuelleSite(carte, entite), etape);
+      }
+    }
+  }
 });

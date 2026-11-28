@@ -70,3 +70,36 @@
 .rpg-card--site:is(:hover, :focus-visible) .rpg-site-cube__face {
   box-shadow: 0 6px 12px #000b, 0 0 12px var(--site-pierre);
 }
+
+/* L'éveil accompagne chaque Heure retirée : il reste lisible même lorsque la
+   peinture de l'étape est la même. Le décor et les règles ne changent pas. */
+.rpg-card--site.rpg-card--elem-braise { --site-eveil: 255, 113, 32; }
+.rpg-card--site.rpg-card--elem-eau { --site-eveil: 61, 223, 237; }
+.rpg-card--site.rpg-card--elem-sable { --site-eveil: 255, 206, 103; }
+.rpg-card--site.rpg-card--elem-neige { --site-eveil: 163, 224, 255; }
+.rpg-card--site.rpg-card--elem-tenebres { --site-eveil: 194, 111, 255; }
+.rpg-site-cube__energie {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 49%, rgba(var(--site-eveil, 255, 220, 150), .7), transparent 35%),
+    repeating-radial-gradient(ellipse at 50% 50%, transparent 0 16%, rgba(var(--site-eveil, 255, 220, 150), .42) 17% 18%, transparent 20% 29%);
+  mix-blend-mode: screen;
+  transition: opacity .7s ease;
+}
+.rpg-site-cube[data-site-etape="1"] .rpg-site-cube__energie { opacity: .48; }
+.rpg-site-cube[data-site-etape="2"] .rpg-site-cube__energie,
+.rpg-site-cube[data-site-derniere="true"] .rpg-site-cube__energie { opacity: .85; }
+.rpg-site-cube[data-site-etape="1"] .rpg-site-cube__face {
+  box-shadow: 0 6px 12px #000b, 0 0 12px rgba(var(--site-eveil), .65);
+}
+.rpg-site-cube[data-site-etape="2"] .rpg-site-cube__face,
+.rpg-site-cube[data-site-derniere="true"] .rpg-site-cube__face {
+  box-shadow: 0 6px 12px #000b, 0 0 19px rgba(var(--site-eveil), .95);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rpg-site-cube__energie { transition: none; }
+}
