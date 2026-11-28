@@ -7,6 +7,7 @@ import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaPasserCreature, rpgMob
 
 function duel() {
   const d = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], rng: () => .5 });
+  d.numeroTour = 10;
   for (const side of ['joueur', 'sorcier']) d[side].mana = { eau: 50, sable: 50, braise: 50, neige: 50, tenebres: 50 };
   return d;
 }
@@ -85,7 +86,7 @@ test('Conquête : passage ou contre explicite, sans repayer la carte réservée'
   for (const contrer of [false, true]) {
     const deck = Array(12).fill('gardienne-des-portes-de-sable');
     const d = rpgMobaNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, rng: () => .5 });
-    rpgMulligan(d, 'joueur', []); rpgMulligan(d, 'sorcier', []); rpgDemarrerManaEssai(d);
+    rpgMulligan(d, 'joueur', []); rpgMulligan(d, 'sorcier', []); rpgDemarrerManaEssai(d); d.numeroTour = 10;
     for (const side of ['joueur', 'sorcier']) d[side].mana = { eau: 50, sable: 50, braise: 50, neige: 50, tenebres: 50 };
     d.joueur.main = ['garde-du-voile'];
     const e = rpgMobaJouerCreature(d, 'joueur', 'garde-du-voile', 'right', 0).entite;
@@ -113,13 +114,13 @@ test('la description indique la réponse volontaire', () => {
   }
 });
 
-test('une invocation normale contrée paie aussi son retour au deck', () => {
+test('une invocation normale contrée ne remet aucune carte au deck', () => {
   const d = duel(), e = source(d, 'kraken'); d.tour = 'sorcier';
   annonce(d, 'jormungandr'); d.sorcier.main.push('chien-du-guet', 'gardienne-des-portes-de-sable');
   d.annonce.retourIds = ['chien-du-guet', 'gardienne-des-portes-de-sable'];
   assert.equal(rpgActiverEffetReponse(d, 'joueur', e.id).ok, true);
-  assert.deepEqual(d.sorcier.main, []);
-  assert.deepEqual(new Set(d.sorcier.deck), new Set(['chien-du-guet', 'gardienne-des-portes-de-sable']));
+  assert.deepEqual(d.sorcier.main, ['chien-du-guet', 'gardienne-des-portes-de-sable']);
+  assert.deepEqual(d.sorcier.deck, []);
   assert.deepEqual(d.sorcier.cimetiere, ['jormungandr']);
 });
 
@@ -132,7 +133,7 @@ test('une créature déjà engagée ne peut répondre', () => {
 test('Conquête : un contre rend la priorité à la carte suspendue', () => {
   const deck = Array(12).fill('gardienne-des-portes-de-sable');
   const d = rpgMobaNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, rng: () => .5 });
-  rpgMulligan(d, 'joueur', []); rpgMulligan(d, 'sorcier', []); rpgDemarrerManaEssai(d);
+  rpgMulligan(d, 'joueur', []); rpgMulligan(d, 'sorcier', []); rpgDemarrerManaEssai(d); d.numeroTour = 10;
   d.joueur.main = ['garde-du-voile'];
   const e = rpgMobaJouerCreature(d, 'joueur', 'garde-du-voile', 'right', 0).entite; e.malInvocation = false;
   d.tour = 'sorcier'; d.sorcier.main = ['chien-du-guet'];
@@ -145,18 +146,18 @@ test('Conquête : un contre rend la priorité à la carte suspendue', () => {
   assert.equal(d.fenetreReponse, true);
 });
 
-test('Conquête : une créature contrée paie ses cartes à remettre au deck', () => {
+test('Conquête : une créature contrée ne remet aucune carte au deck', () => {
   const deck = Array(12).fill('gardienne-des-portes-de-sable');
   const d = rpgMobaNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, rng: () => .5 });
-  rpgMulligan(d, 'joueur', []); rpgMulligan(d, 'sorcier', []); rpgDemarrerManaEssai(d);
+  rpgMulligan(d, 'joueur', []); rpgMulligan(d, 'sorcier', []); rpgDemarrerManaEssai(d); d.numeroTour = 10;
   d.joueur.main = ['garde-du-voile'];
   const e = rpgMobaJouerCreature(d, 'joueur', 'garde-du-voile', 'right', 0).entite; e.malInvocation = false;
   d.tour = 'sorcier'; d.sorcier.main = ['jormungandr', 'chien-du-guet', 'gardienne-des-portes-de-sable'];
+  const deckAvant = [...d.sorcier.deck];
   const result = rpgMobaJouerCreature(d, 'sorcier', 'jormungandr', 'right', 0,
     { ouvrirReponse: true, retourIds: ['chien-du-guet', 'gardienne-des-portes-de-sable'] });
   assert.equal(result.creatureEnAttente, true, JSON.stringify(result));
   assert.equal(rpgMobaActiverEffetReponse(d, 'joueur', e.id).ok, true);
-  assert.deepEqual(d.sorcier.main, []);
-  assert.ok(d.sorcier.deck.includes('chien-du-guet'));
-  assert.ok(d.sorcier.deck.includes('gardienne-des-portes-de-sable'));
+  assert.deepEqual(d.sorcier.main, ['chien-du-guet', 'gardienne-des-portes-de-sable']);
+  assert.deepEqual(d.sorcier.deck, deckAvant);
 });

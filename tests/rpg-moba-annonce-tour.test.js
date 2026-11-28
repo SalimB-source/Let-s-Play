@@ -37,11 +37,11 @@ for (const partage of [true, false]) {
       assert.equal(banner(), null, 'pas d’annonce pendant le mulligan');
       assert.equal(document.querySelector('.moba__player.is-active'), null);
       await click(document.querySelector('.moba__mulligan .moba__primary'));
-      assert.equal(banner().textContent, 'Votre tour');
+      assert.equal(banner().textContent, 'Votre tour · Tour 1');
       assert.equal(document.querySelector('.rpg-annonce-tour').getAttribute('aria-live'), 'polite');
       assert.equal(document.querySelector('.rpg-annonce-tour').closest('[inert]'), null);
       assert.ok(document.querySelector('.moba__player--joueur.is-active'));
-      assert.match(document.querySelector('.moba__status').textContent, /Tour : Vous/);
+      assert.equal(document.querySelector('.moba__turn-number').textContent, 'Tour 1');
       assert.equal(timers.size, 1, 'un seul délai de 1,5 s, y compris en StrictMode');
       await render();
       assert.equal(timers.size, 1, 'un nouveau rendu ne réannonce pas');
@@ -52,16 +52,16 @@ for (const partage of [true, false]) {
       await click([...document.querySelectorAll('button')].find((el) => el.textContent.includes('Fin du tour')));
       assert.equal(banner(), null, 'la fenêtre de réponse ne démarre pas un nouveau tour');
       assert.ok(document.querySelector('.moba__player--joueur.is-active'), 'camp actif conservé durant la réponse');
-      assert.match(document.querySelector('.moba__status').textContent, /réponse de/);
       // Simulate the engine switching turns and a board redraw, before the IA acts.
-      duel.tour = 'sorcier'; await render();
-      assert.equal(banner().textContent, 'Tour de l’adversaire');
+      duel.tour = 'sorcier'; duel.numeroTour = 2; await render();
+      assert.equal(banner().textContent, 'Tour de l’adversaire · Tour 2');
       assert.ok(document.querySelector('.moba__player--sorcier.is-active'));
+      assert.equal(document.querySelector('.moba__turn-number').textContent, 'Tour 2');
       const obsolete = allCallbacks.at(-1);
-      duel.tour = 'joueur'; await render();
-      assert.equal(banner().textContent, 'Votre tour');
+      duel.tour = 'joueur'; duel.numeroTour = 3; await render();
+      assert.equal(banner().textContent, 'Votre tour · Tour 3');
       await act(async () => obsolete());
-      assert.equal(banner().textContent, 'Votre tour', 'un ancien délai ne retire pas la nouvelle annonce');
+      assert.equal(banner().textContent, 'Votre tour · Tour 3', 'un ancien délai ne retire pas la nouvelle annonce');
       duel.moba.winner = 'joueur'; await render();
       assert.equal(banner(), null, 'fin de partie silencieuse');
       assert.equal(timers.size, 0, 'délai annulé à la fin');
@@ -69,7 +69,7 @@ for (const partage of [true, false]) {
       await click([...document.querySelectorAll('button')].find((el) => el.textContent === 'Rejouer'));
       assert.equal(banner(), null, 'rejeu : mulligan silencieux');
       await click(document.querySelector('.moba__mulligan .moba__primary'));
-      assert.equal(banner().textContent, 'Votre tour', 'nouvelle partie annoncée même si le premier camp est identique');
+      assert.equal(banner().textContent, 'Votre tour · Tour 1', 'nouvelle partie annoncée même si le premier camp est identique');
       await act(async () => root.unmount()); root = null;
       assert.equal(timers.size, 0, 'nettoyage au démontage');
     } finally {
@@ -106,7 +106,7 @@ test('le vrai passage de fin de tour déclenche le bandeau adverse après la ré
     assert.equal(duel.tour, 'joueur');
     await act(async () => new Promise((resolve) => setTimeout(resolve, 550)));
     assert.equal(duel.tour, 'sorcier');
-    assert.equal(document.querySelector('.rpg-annonce-tour__bandeau')?.textContent, 'Tour de l’adversaire');
+    assert.equal(document.querySelector('.rpg-annonce-tour__bandeau')?.textContent, 'Tour de l’adversaire · Tour 2');
     assert.ok(document.querySelector('.moba__player--sorcier.is-active'));
   } finally {
     if (root) await act(async () => root.unmount());

@@ -10,7 +10,7 @@ import { zoneFormeCarte } from './rpgZoneCartes.js';
 import { entiteDansZone, libelleZone, meilleureZone, zoneValide } from './rpgZones.js';
 import { porteeEffetCarte } from './rpgPorteesCartes.js';
 import { cibleDeLEffetAPortee } from './rpgPortees.js';
-import { sacrificesInvocation, victimesInvocation, invocationPossible, limiteInvocationMoba, marquerInvocationMoba, rpgInvocationSpecialeSurSonTour, retoursAuDeckInvocation, retourDeckAdmissible } from './rpgInvocation.js';
+import { sacrificesInvocation, victimesInvocation, invocationPossible, limiteInvocationMoba, marquerInvocationMoba, rpgInvocationSpecialeSurSonTour, retoursAuDeckInvocation, rpgNumeroTour } from './rpgInvocation.js';
 import { ciblesDefenseur, estDefenseur } from './rpgDefenseur.js';
 import { procElementDistance, RPG_PROC_ELEMENT_CHANCE } from './rpgCartesIconeType.js';
 import { attaqueDirecteSurLesLignes, caseAutorisee, caseChoisissable, caseParDefaut, casesLibresPour, champMax, filtreLigne, ligneDeCase, ligneDePose, lignesActives, RPG_LIGNE_FOND, RPG_LIGNE_FRONT, positionDeCase, RPG_LIGNES_CASES } from './rpgLignes.js';
@@ -597,6 +597,7 @@ export function rpgNouveauDuel({ joueurDeck = [], sorcierDeck = [], joueurReserv
     ...(essaiMana && lignes ? { lignes: true } : {}),
     ...(pvp ? { pvp: true } : {}),
     tour: 'joueur',
+    numeroTour: 1,
     premierTour: true,
     joueur: { pv: RPG_PV_JOUEUR, pvMax: RPG_PV_JOUEUR, degatsRecus: 0, mana: manaVide(), ...(essaiMana ? etatManaEssai(identiteJoueur) : {}), bouclier: 0, terrainPose: false, deck: melangerDeck(joueurDeck.filter((id) => !estCarteAscension(id)), rng), reserveAscension: reserveAscensionInitiale(joueurReserveAscension), main: [], creatures: [], terrains: [], cimetiere: [], retoursProgrammes: [], bonusTemporaires: [], degatsEchos: [] },
     sorcier: {
@@ -7328,12 +7329,8 @@ function cibleRespecteTypeImprime(carte, entite) {
  * arrivée qui ne désigne rien (ou qui n'a plus de cible légale) se résout, elle,
  * dans les deux cas avec la pose.
  *
- * `retourIds` — cartes de la main remises dans le deck pour payer : 1 pour un coût de 5–6,
- * 2 à partir de 7, aucune en dessous. Le mana reste dû. L'IA sélectionne
- * ses victimes ; en JcJ les deux camps doivent les désigner explicitement.
- * `sacrificeIds`/`sacrificeId`/`defausseIds` en sont les alias historiques : le prix
- * d'invocation ne sacrifie plus rien, il **remet des cartes de la main dans le
- * deck**. Seule l'Ascension paie encore avec des corps du plateau.
+ * Les invocations normales ne demandent plus de cartes à remettre au deck.
+ * Seule l'Ascension utilise encore des matériaux du plateau.
  *
  * `emplacement` — la **case choisie par le joueur** (0 à 4, mode essai) : la
  * créature entre en jeu sur cette case plutôt que sur la première libre. Une
@@ -7457,22 +7454,13 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
     && !rpgConditionEmbuscadeRemplie(duel, cote, carte, annonceReponse)) return { ok: false, raison: 'condition-embuscade' };
   const attaquantsArrivee = duel.combatDeclare?.cote === autre(cote) ? duel.combatDeclare.attaquants : (attaquants ?? []);
   if (rpgArriveeExigeAttaquant(duel, carte) && cibleId && !attaquantsArrivee.includes(cibleId)) return { ok: false, raison: 'cible' };
-  // Le prix d'invocation est un **choix** : celui qui remet des cartes de sa
-  // main dans le deck paie l'invocation normale — retours imprimés et quota du
-  // tour — et n'a donc pas à défausser en plus la carte qu'exige la condition
-  // de l'Invocation spéciale (Tojiro ne réclame plus de Sabre maudit).
-  // `sacrificeIds`/`sacrificeId`/`defausseIds` sont d'anciens noms : ils
-  // désignent aujourd'hui les cartes de la main à remettre dans le deck.
-  const idsRetour = [retourIds, defausseIds, sacrificeIds, sacrificeId ? [sacrificeId] : null]
-    .find((liste) => Array.isArray(liste) && liste.length > 0)
-    ?? (dejaPayee ? (attenteMoba?.retourIds ?? attenteMoba?.defausseIds ?? []) : []);
-  const retourDemande = idsRetour.length > 0;
-  const invocationNormaleChoisie = !duel.moba && (invocationNormale || retourDemande);
-  const nombreRetours = dejaPayee
-    ? (attenteMoba.retourIds?.length ?? attenteMoba.defausseIds?.length ?? attenteMoba.sacrificeIds?.length ?? 0)
-    : (ascension
-      ? sacrificesInvocation(carte)
-      : retoursAuDeckInvocation(carte, duel, cote, invocationSpecialeMoba, invocationNormaleChoisie ? false : undefined));
+  // Les anciens paramètres de retour au deck sont ignorés pour une pose normale.
+  // Les matériaux d'Ascension restent des créatures à sacrifier.
+  const idsRetour = ascension ? ([sacrificeIds, sacrificeId ? [sacrificeId] : null]
+    .find((liste) => Array.isArray(liste) && liste.length > 0) ?? (dejaPayee ? attenteMoba?.sacrificeIds ?? [] : [])) : [];
+  const retourDemande = ascension && idsRetour.length > 0;
+  const invocationNormaleChoisie = Boolean(invocationNormale);
+  const nombreRetours = ascension ? sacrificesInvocation(carte) : 0;
   // Une seule invocation **normale** par camp et par tour. Le contrôle porte sur
   // l'initiation de la pose (`!dejaPayee`) : une annonce déjà payée a consommé
   // le quota à son annonce, et l'Ascension comme l'Embuscade restent hors quota.
@@ -7480,24 +7468,8 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
     && limiteInvocationMoba(duel, cote, carte, invocationSpecialeMoba, invocationNormaleChoisie ? false : undefined);
   if (limiteInvocation) return { ok: false, raison: limiteInvocation };
   let sacrifices = [];
-  let retours = [];
-  if (!ascension && retourDemande) {
-    if (idsRetour.length !== nombreRetours
-      || new Set(idsRetour).size !== idsRetour.length) return { ok: false, raison: 'retour-deck', nombreRetours };
-    // La carte jouée ne paie pas sa propre arrivée.
-    if (idsRetour.includes(carteId)) return { ok: false, raison: 'retour-deck', nombreRetours };
-    const reste = [...zoneSource];
-    const idxPose = reste.indexOf(carteId);
-    if (idxPose >= 0) reste.splice(idxPose, 1);
-    for (const id of idsRetour) {
-      const idx = reste.indexOf(id);
-      if (idx < 0 || !retourDeckAdmissible(id, carte)) return { ok: false, raison: 'retour-deck', nombreRetours };
-      reste.splice(idx, 1);
-      retours.push(id);
-    }
-  } else if (ascension) {
-    // L'Ascension reste le seul prix payé avec le plateau : ses matériaux sont
-    // des corps, imposés par le joueur ou pris du plus faible au plus fort.
+  const retours = [];
+  if (ascension) {
     if (retourDemande) {
       sacrifices = idsRetour.map(id => camp.creatures.find(e => e.id === id));
       if (sacrifices.some(e => !e || estSite(e))) return { ok: false, raison: 'sacrifice', nombreSacrifices: nombreRetours };
@@ -7509,23 +7481,6 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
     if (sacrifices.length !== nombreRetours) return { ok: false, raison: 'sacrifice-requis', nombreSacrifices: nombreRetours };
     const recette = validerMateriauxAscension(camp, carte, sacrifices.map((e) => e.id));
     if (!recette.ok) return recette;
-  } else if (nombreRetours) {
-    // Personne n'a choisi : le sorcier (IA) remet lui-même ses cartes les moins
-    // utiles ; le joueur reçoit l'erreur qui ouvre la sélection dans sa main.
-    // Les deux sièges choisissent leurs cartes : l'interface envoie toujours la
-    // liste. Le sorcier sans interface (IA locale) se sert lui-même.
-    if (cote !== 'sorcier') return { ok: false, raison: 'retour-requis', nombreRetours };
-    const main = [...zoneSource];
-    const idxPose = main.indexOf(carteId);
-    if (idxPose >= 0) main.splice(idxPose, 1);
-    const candidates = main.filter((id) => retourDeckAdmissible(id, carte));
-    if (candidates.length < nombreRetours) return { ok: false, raison: 'retour-impossible', nombreRetours };
-    retours = candidates
-      .map((id) => ({ id, fiche: cardById(id) }))
-      .sort((a, b) => ((Number(a.fiche?.cost) || 0) - (Number(b.fiche?.cost) || 0))
-        || Number(a.fiche?.kind === 'creature') - Number(b.fiche?.kind === 'creature'))
-      .slice(0, nombreRetours)
-      .map(({ id }) => id);
   }
   if (duel.modeMana === RPG_MODE_MANA_ESSAI
     && camp.creatures.length - sacrifices.length >= champMax(duel)) {
@@ -7789,17 +7744,6 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
     } finally {
       reservationsInvocation.delete(camp);
     }
-  }
-  // Le prix d'une invocation ordinaire : les cartes choisies quittent la main
-  // et repartent **dans le deck**, qui est remélangé. Le plateau reste intact.
-  if (retours.length) {
-    const rng = hasardParDuel.get(duel) ?? Math.random;
-    for (const id of retours) {
-      const idx = camp.main.indexOf(id);
-      if (idx >= 0) camp.main.splice(idx, 1);
-    }
-    camp.deck = melangerDeck([...camp.deck, ...retours], rng);
-    duel.log.push(`${cote === 'joueur' ? 'Vous remettez' : 'Le sorcier remet'} ${retours.map((id) => cardById(id)?.name ?? id).join(' et ')} dans ${cote === 'joueur' ? 'votre' : 'son'} deck pour invoquer ${carte.name}.`);
   }
   if (!dejaPayee) {
     payer(duel, cote, carte);
@@ -8803,10 +8747,7 @@ function contrerAnnonce(duel, cote, carte, annonce = duel.annonce, source = null
   if (!reserveMoba && !rpgPeutPayer(campAnnonce, cible)) return { ok: false, raison: 'mana' };
   if (!reserveMoba && annonce.invocationSpeciale && MOBA_EMBUSCADES_IMPRIMEES[cible.id]?.cout && (annonce.choixCoutInvocation == null || !rpgCoutInvocationSpecialeDisponible(duel, annonce.cote, cible.id, annonce.choixCoutInvocation))) return { ok: false, raison: 'condition-embuscade' };
 
-  // Les retours au deck et les matériaux d'Ascension sont des prix de pose,
-  // dus même quand cette annonce est contrée. En Conquête ils ont été choisis
-  // lors de la réservation, mais ne sont normalement déplacés qu'à la pose.
-  let retoursReponse = [];
+  // Les matériaux d'Ascension restent dus si l'annonce est contrée.
   let materiauxReponse = [];
   if (source && duelCardById(cible.id)) {
     if (estCarteAscension(cible)) {
@@ -8815,20 +8756,6 @@ function contrerAnnonce(duel, cote, carte, annonce = duel.annonce, source = null
       materiauxReponse = ids.map((id) => campAnnonce.creatures.find((e) => e.id === id));
       if (materiauxReponse.some((e) => !e || e.attaquee) || !validerMateriauxAscension(campAnnonce, cible, ids).ok)
         return { ok: false, raison: 'sacrifice' };
-    } else {
-      const nombre = reserveMoba ? (annonce.retourIds?.length ?? 0)
-        : retoursAuDeckInvocation(cible, duel, annonce.cote, false, Boolean(annonce.invocationSpeciale));
-      retoursReponse = annonce.retourIds ?? (nombre && annonce.cote === 'sorcier' && !duel.pvp
-        ? choisirSacrificesInvocationIA({ ...duel, annonce: null, fenetreReponse: false }, annonce.cote, cible, annonce.cibleId) : []);
-      if (!Array.isArray(retoursReponse) || retoursReponse.length !== nombre || new Set(retoursReponse).size !== nombre)
-        return { ok: false, raison: 'retour-impossible' };
-      const mainRestante = [...campAnnonce.main];
-      if (!reserveMoba) mainRestante.splice(mainRestante.indexOf(cible.id), 1);
-      for (const id of retoursReponse) {
-        const index = mainRestante.indexOf(id);
-        if (index < 0 || !retourDeckAdmissible(id, cible)) return { ok: false, raison: 'retour-impossible' };
-        mainRestante.splice(index, 1);
-      }
     }
   }
 
@@ -8848,11 +8775,6 @@ function contrerAnnonce(duel, cote, carte, annonce = duel.annonce, source = null
       sacrifierCreature(duel, annonce.cote, victime, declenchements);
     }
     for (const declencher of declenchements) declencher();
-  }
-  if (retoursReponse.length) {
-    for (const id of retoursReponse) campAnnonce.main.splice(campAnnonce.main.indexOf(id), 1);
-    campAnnonce.deck = melangerDeck([...campAnnonce.deck, ...retoursReponse], hasardParDuel.get(duel) ?? Math.random);
-    duel.log.push(`${retoursReponse.map((id) => cardById(id)?.name ?? id).join(' et ')} retourne dans le deck pour invoquer ${cible.name}.`);
   }
   const main = estCarteAscension(cible) ? (campAnnonce.reserveAscension ?? []) : campAnnonce.main;
   if (!reserveMoba && main.includes(annonce.carteId)) main.splice(main.indexOf(annonce.carteId), 1);
@@ -11135,6 +11057,7 @@ function reprendreTransitionRetours(duel) {
 
 function commencerNouveauTour(duel) {
   duel.tour = autre(duel.tour);
+  duel.numeroTour = rpgNumeroTour(duel) + 1;
   duel.premierTour = false;
   for (const cote of ['joueur', 'sorcier']) {
     for (const entite of [...duel[cote].creatures, ...prisonnieresMoba(duel, cote)]) entite.interditePremierTour = false;

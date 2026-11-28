@@ -10,7 +10,7 @@ import { rpgMobaChoisirActivationIA } from '../src/games/rpgMobaAI.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaChoixActivation, rpgMobaActiverCapacite } from '../src/games/rpgMobaLocal.js';
 
 function classique(pvp = false) {
-  const d = rpgNouveauDuel({ pvp }); d.premierTour = false;
+  const d = rpgNouveauDuel({ pvp }); d.premierTour = false; d.numeroTour = 10;
   d.mulliganFait = { joueur: true, sorcier: true };
   for (const side of ['joueur', 'sorcier']) d[side].mana = { braise: 30, eau: 30, sable: 30, neige: 30, tenebres: 30 };
   const poser = (side, id) => { d.tour = side; d[side].main = [id]; d[side].invocationNormaleJouee = false; const r = rpgJouerCreature(d, side, id); assert.ok(r.ok, JSON.stringify(r)); return r.entite; };
@@ -22,7 +22,7 @@ function classique(pvp = false) {
 function conquete() {
   const deck = Array(30).fill('chien-du-guet');
   const d = rpgMobaNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, rng: () => .5 });
-  rpgMulligan(d, 'joueur', []); rpgMulligan(d, 'sorcier', []); rpgDemarrerManaEssai(d); d.premierTour = false;
+  rpgMulligan(d, 'joueur', []); rpgMulligan(d, 'sorcier', []); rpgDemarrerManaEssai(d); d.premierTour = false; d.numeroTour = 10;
   const poser = (slot) => { d.joueur.main = ['chien-du-guet']; d.moba.creaturesJouees.joueur = false; if (d.moba.creaturesJoueesLignes) d.moba.creaturesJoueesLignes.joueur = []; const r = rpgMobaJouerCreature(d, 'joueur', 'chien-du-guet', 'left', slot); assert.ok(r.ok, JSON.stringify(r)); return r.entite; };
   const dame = poser(0); dame.carteId = 'dame-aux-ailes-d-or'; dame.name = 'La Dame aux ailes d’or';
   const amie = poser(1); amie.pv = 1; amie.pvMax = 5; d.tour = 'joueur';
@@ -101,7 +101,7 @@ test('la Dame réellement invoquée peut se soigner en Duel et en Conquête', ()
   for (const moba of [false, true]) {
     const deck = Array(30).fill('chien-du-guet');
     const d = (moba ? rpgMobaNouveauDuel : rpgNouveauDuel)({ joueurDeck: deck, sorcierDeck: deck, rng: () => .5 });
-    d.mulliganFait = { joueur: true, sorcier: true }; d.manaEssaiDemarre = true; d.premierTour = false;
+    d.mulliganFait = { joueur: true, sorcier: true }; d.manaEssaiDemarre = true; d.premierTour = false; d.numeroTour = 10;
     d.joueur.mana = { braise: 40, eau: 40, sable: 40, neige: 40, tenebres: 40 }; d.joueur.manaChoixEnAttente = null;
     d.joueur.main = ['chien-du-guet'];
     const offrande = moba ? rpgMobaJouerCreature(d, 'joueur', 'chien-du-guet', 'left', 0).entite : rpgJouerCreature(d, 'joueur', 'chien-du-guet').entite;

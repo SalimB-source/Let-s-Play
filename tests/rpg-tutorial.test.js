@@ -196,8 +196,7 @@ test('la leçon Samouraï installe la Résonance et les deux jetons', () => {
   assert.equal(ashigaru.atk, 2);
   assert.equal(ashigaru.pv, 2, 'la Résonance du torii renforce l’Ashigaru');
   rpgFinDeTour(duel); rpgFinDeTour(duel);
-  assert.equal(rpgJouerCreature(duel, 'joueur', 'daimyo-du-soleil-rouge', null,
-    { retourIds: ['ronin-du-soleil-rouge'] }).ok, true);
+  assert.equal(rpgJouerCreature(duel, 'joueur', 'daimyo-du-soleil-rouge').ok, true);
   assert.equal(duel.joueur.creatures.filter(e => e.carteId === 'samourai-du-daimyo').length, 1);
   assert.equal(duel.joueur.creatures.length, 4);
 

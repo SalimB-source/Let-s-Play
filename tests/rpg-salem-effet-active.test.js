@@ -10,7 +10,7 @@ import { mobaRetirer } from '../src/games/rpgMoba.js';
 import { rpgMobaChoisirActivationIA } from '../src/games/rpgMobaAI.js';
 
 function duel(pvp = false) {
-  const d = rpgNouveauDuel({ pvp, rng: () => .9 }); d.premierTour = false;
+  const d = rpgNouveauDuel({ pvp, rng: () => .9 }); d.premierTour = false; d.numeroTour = 10;
   d.mulliganFait = { joueur: true, sorcier: true };
   for (const c of ['joueur', 'sorcier']) d[c].mana = { braise: 30, eau: 30, sable: 30, neige: 30, tenebres: 30 };
   const poser = (c, id) => { d.tour = c; d[c].main = [id]; d[c].invocationNormaleJouee = false; const r = rpgJouerCreature(d, c, id); assert.ok(r.ok, JSON.stringify(r)); return r.entite; };
@@ -19,7 +19,7 @@ function duel(pvp = false) {
 function conquete() {
   const deck = Array(30).fill('chien-du-guet');
   const d = rpgMobaNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, rng: () => .9 });
-  rpgMulligan(d, 'joueur', []); rpgMulligan(d, 'sorcier', []); rpgDemarrerManaEssai(d); d.premierTour = false;
+  rpgMulligan(d, 'joueur', []); rpgMulligan(d, 'sorcier', []); rpgDemarrerManaEssai(d); d.premierTour = false; d.numeroTour = 10;
   for (const c of ['joueur', 'sorcier']) d[c].mana = { braise: 30, eau: 30, sable: 30, neige: 30, tenebres: 30 };
   const poser = (c, id, lane, slot = 0) => {
     d.tour = c; d[c].main = [id]; d.moba.creaturesJouees[c] = false;

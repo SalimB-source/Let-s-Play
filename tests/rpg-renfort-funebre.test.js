@@ -9,6 +9,7 @@ import { RPG_REVELATIONS_PAR_ETAGE } from '../src/games/rpgCollection.js';
 
 function partie(moba, side = 'joueur') {
   const d = (moba ? rpgMobaNouveauDuel : rpgNouveauDuel)({ joueurDeck: Array(30).fill('chien-du-guet'), sorcierDeck: Array(30).fill('chien-du-guet'), modeMana: 'essai', pvp: true, rng: () => .5 });
+  d.numeroTour = 10;
   d.mulliganFait = { joueur: true, sorcier: true }; d.manaEssaiDemarre = true; d.tour = side;
   for (const s of ['joueur', 'sorcier']) { d[s].main = []; d[s].deck = []; d[s].manaChoixEnAttente = null; }
   return d;

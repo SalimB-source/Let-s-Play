@@ -89,6 +89,9 @@ function poserCreatureSurChamp(duel, cote, cardId, { ready = false } = {}) {
   if (!carte || !camp) return null;
   const mainAvant = camp.main;
   const tourAvant = duel.tour;
+  const numeroAvant = duel.numeroTour;
+  // La scène préexistante n'est pas une invocation normale du tour courant.
+  duel.numeroTour = Math.max(numeroAvant ?? 1, Number(carte.cost) || 1);
   duel.tour = cote; // Scène préparée, pas une invocation hors tour.
   const quotaAvant = camp.invocationNormaleJouee;
   camp.invocationNormaleJouee = false;
@@ -97,6 +100,7 @@ function poserCreatureSurChamp(duel, cote, cardId, { ready = false } = {}) {
   camp.main = mainAvant;
   camp.invocationNormaleJouee = quotaAvant;
   duel.tour = tourAvant;
+  duel.numeroTour = numeroAvant;
   if (!res.ok) return null;
   if (res.entite) {
     res.entite.ready = ready;
@@ -152,7 +156,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="hand"]',
         eyebrow: 'ÉTAPE 1 · VOTRE MAIN',
         title: 'Vos cartes, vos options',
-        text: 'Votre main de départ contient cinq cartes. Les cartes jouables s’allument d’un halo. Le coût imprimé détermine les sacrifices d’une invocation normale, pas une dépense de mana. La main ne peut pas dépasser six cartes à la fin de votre tour.',
+        text: 'Votre main de départ contient cinq cartes. Les cartes jouables s’allument d’un halo. Une créature peut être invoquée normalement à partir du tour correspondant à son coût imprimé, sans dépense de mana. La main ne peut pas dépasser six cartes à la fin de votre tour.',
         nextLabel: 'Comprendre l’invocation',
         side: 'top',
       },
@@ -162,7 +166,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="hand"]',
         eyebrow: 'ÉTAPE 2 · INVOCATION',
         title: 'Invoquer autant que le champ le permet',
-        text: 'Il n’y a plus de mana. Vous invoquez autant de créatures que votre main et vos cases libres le permettent : coût imprimé 1 à 4, aucun sacrifice ; 5 ou 6, un sacrifice ; 7 ou plus, deux. Une créature engagée ne peut pas être sacrifiée. Une Invocation spéciale jouée pendant votre phase principale ne demande pas de sacrifice.',
+        text: 'Il n’y a plus de mana. Vous pouvez invoquer normalement une créature par tour, dès que le numéro du tour atteint son coût imprimé : par exemple, coût 6 dès le tour 6. Le compteur avance à chaque changement de joueur. Les invocations spéciales et les réanimations ignorent cette limite. Aucune carte ne doit être remise dans le deck.',
         nextLabel: 'Jouer une créature',
         side: 'top',
       },
@@ -172,7 +176,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.rpg-hand__card[data-card-id="tislit-des-aures"]',
         eyebrow: 'ÉTAPE 3 · CRÉATURE',
         title: 'Jouez une créature',
-        text: 'Touchez Tislit : son coût imprimé de 1 ne demande aucun sacrifice. À son arrivée, elle vous fait piocher une carte. Cette invocation utilise votre invocation normale du tour.',
+        text: 'Touchez Tislit : son coût imprimé de 1 permet de l’invoquer dès le tour 1. À son arrivée, elle vous fait piocher une carte. Cette invocation utilise votre invocation normale du tour.',
         on: 'creature-jouee',
         cardId: 'tislit-des-aures',
         side: 'top',
@@ -588,7 +592,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.rpg-hand__card[data-card-id="chacal-du-seuil"]',
         eyebrow: 'ÉTAPE 2 · INVOCATION',
         title: 'Le Chacal entre en chasse',
-        text: 'Touchez le Chacal du seuil. Son coût imprimé ne demande aucun sacrifice. Il peut attaquer dès son arrivée, sauf au premier tour de la partie.',
+        text: 'Touchez le Chacal du seuil. Son coût imprimé de 1 permet son invocation dès le premier tour. Il peut attaquer dès son arrivée, sauf au premier tour de la partie.',
         on: 'creature-jouee',
         cardId: 'chacal-du-seuil',
         side: 'top',
@@ -698,7 +702,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.rpg-hand__card[data-card-id="scarabee-du-natron"]',
         eyebrow: 'ÉTAPE 7 · EFFET DE MORT',
         title: 'Le Scarabée du natron',
-        text: 'Touchez le Scarabée du natron. Son coût imprimé ne demande aucun sacrifice. Son texte parle de mort : ce qu’il laisse derrière lui est sa vraie force.',
+        text: 'Touchez le Scarabée du natron. Son coût imprimé de 2 permet son invocation à partir du tour 2. Son texte parle de mort : ce qu’il laisse derrière lui est sa vraie force.',
         on: 'creature-jouee',
         cardId: 'scarabee-du-natron',
         side: 'top',
@@ -803,7 +807,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.rpg-hand__card[data-card-id="ashigaru-des-braises"]',
         eyebrow: 'ÉTAPE 2 · LA RECRUE',
         title: 'Posez l’Ashigaru',
-        text: 'Touchez l’Ashigaru des braises. Son coût imprimé ne demande aucun sacrifice : c’est un petit Samouraï 1/1, mais sa valeur viendra de ce qui l’entoure.',
+        text: 'Touchez l’Ashigaru des braises. Son coût imprimé de 1 lui permet d’être invoqué dès le tour 1 : c’est un petit Samouraï 1/1, mais sa valeur viendra de ce qui l’entoure.',
         on: 'creature-jouee',
         cardId: 'ashigaru-des-braises',
         side: 'top',
@@ -859,7 +863,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.rpg-hand__card[data-card-id="daimyo-du-soleil-rouge"]',
         eyebrow: 'ÉTAPE 4 · LES RENFORTS',
         title: 'Le Daimyō et ses Samouraïs',
-        text: 'Touchez le Daimyō du Soleil rouge : son coût imprimé de 5 demande de remettre une carte de votre main dans votre deck. Choisissez une carte admissible. Il crée jusqu’à deux jetons Samouraï 1/1 selon les places disponibles : ici, une seule place reste libre.',
+        text: 'Touchez le Daimyō du Soleil rouge : son coût imprimé de 5 permet son invocation normale à partir du tour 5, sans remettre de carte dans le deck. Il crée jusqu’à deux jetons Samouraï 1/1 selon les places disponibles : ici, une seule place reste libre.',
         on: 'creature-jouee',
         cardId: 'daimyo-du-soleil-rouge',
         side: 'top',
@@ -1178,19 +1182,19 @@ export const RPG_TUTORIELS = Object.freeze([
       {
         id: 'bienvenue', kind: 'info', target: '[data-tutorial-target="opponent-health"]',
         eyebrow: 'INVOCATION SPÉCIALE · OBJECTIF', title: 'Préparer son tour',
-        text: 'Une créature avec cet effet d’Invocation spéciale se joue uniquement pendant votre phase principale. Si sa condition est remplie, elle ne demande ni sacrifice ni invocation normale. Une invocation auto',
+        text: 'Une créature avec cet effet d’Invocation spéciale se joue uniquement pendant votre phase principale. Si sa condition est remplie, elle ne demande ni sacrifice ni invocation normale. Les invocations par effet ignorent aussi la limite de tour.',
         nextLabel: 'Lire la main', side: 'bottom',
       },
       {
         id: 'main', kind: 'info', target: '[data-tutorial-target="hand"]',
         eyebrow: 'ÉTAPE 1 · LA MAIN', title: 'Deux façons d’invoquer',
-        text: 'Si sa condition manque, une créature avec Invocation spéciale peut être invoquée normalement, avec les sacrifices habituels. La Danseuse est jouable normalement ; le Porte-étendard, lui, profitera ensuite de sa condition spéciale : il demande trois créatures alliées.',
+        text: 'Si sa condition manque, une créature avec Invocation spéciale peut être invoquée normalement à partir du tour correspondant à son coût. La Danseuse est jouable normalement ; le Porte-étendard, lui, profitera ensuite de sa condition spéciale : il demande trois créatures alliées.',
         nextLabel: 'Jouer la Danseuse', side: 'top',
       },
       {
         id: 'danseuse', kind: 'action', target: '.rpg-hand__card[data-card-id="danseuse-des-ombres-de-dune"]',
         eyebrow: 'ÉTAPE 2 · INVOCATION NORMALE', title: 'Jouez la Danseuse',
-        text: 'Touchez la Danseuse. Sa condition spéciale n’est pas remplie, mais son coût ne demande aucun sacrifice : elle arrive normalement.',
+        text: 'Touchez la Danseuse. Sa condition spéciale n’est pas remplie : à partir du tour 3, elle arrive normalement sans remettre de carte dans le deck.',
         on: 'creature-jouee', cardId: 'danseuse-des-ombres-de-dune', side: 'top',
       },
       {
@@ -1277,6 +1281,9 @@ export function preparerDuelTutoriel(duel, tutorielOuId = RPG_TUTORIELS[0]) {
   // Les leçons spécialisées sont des scènes déjà en cours, pas un tour
   // d'ouverture : elles peuvent enseigner l'attaque immédiate.
   if (tutoriel.id !== RPG_TUTORIELS[0].id) duel.premierTour = false;
+  // Les leçons spécialisées présentent des scènes déjà commencées.
+  const toursInitiaux = { 'maree-des-abysses': 2, 'serment-du-soleil-rouge': 2, 'serment-des-neuf-hivers': 2, 'embuscade-de-la-lune-noire': 3 };
+  duel.numeroTour = toursInitiaux[tutoriel.id] ?? 1;
   if (Number.isFinite(tutoriel.playerStartingPv)) duel.joueur.pv = tutoriel.playerStartingPv;
 
   preparerMain(duel.joueur, tutoriel.openingHand ?? [], {
