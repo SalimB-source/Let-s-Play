@@ -44,6 +44,7 @@ export function texteEffetActivation(effet = {}) {
   const zone = CIBLES_ZONE[effet.cible];
   switch (effet.type) {
     case 'degats': {
+      if (effet.soinAllies) return `Inflige ${montant} ${degats(montant)} à chaque créature adverse et soigne chacune de vos créatures de ${effet.soinAllies} PV.`;
       if (effet.choixDegats) return `Inflige ${montant} dégâts à une créature adverse ou ${effet.secondAmount ?? 2} dégâts à chacune de deux créatures adverses ciblées.`;
       const gel = effet.gel ? (zone ? ' et les gèle' : ' et la gèle') : '';
       const gelProbable = !effet.gel && Number(effet.gelChance) > 0
@@ -69,6 +70,7 @@ export function texteEffetActivation(effet = {}) {
     case 'soin-tout':
       return `Soigne vos créatures et vous de ${montant} PV.`;
     case 'soin-creatures':
+      if (effet.ouSorcier) return `Soigne une créature alliée ou votre sorcier de ${montant} PV.`;
       return effet.cible === 'creature-amie'
         ? `Une créature alliée ciblée récupère ${montant} PV.`
         : `Soigne chacune de vos créatures de ${montant} PV${Number(effet.etJoueur) > 0 ? ` et vous de ${effet.etJoueur}` : ''}.`;

@@ -2731,6 +2731,8 @@ function activationSansCibleVaut(duel, cote, entite, effet) {
     case 'defaussePaquet':
       return duel[adv].deck.length > 0;
     case 'degats': {
+      if (effet.soinAllies) return duel[adv].creatures.some(e => cardById(e.carteId)?.kind !== 'site' && (Number(e.pv) || 0) > 0)
+        || allies.some(e => cardById(e.carteId)?.kind !== 'site' && !e.brulure && pvManquants(e) > 0);
       // La vague ne part que si elle rapporte plus qu'elle ne coûte : ce
       // qu'elle abat chez l'adversaire contre ce qu'elle abat chez nous.
       const tombe = (liste) => liste.filter((creature) => (creature.id !== entite.id || Boolean(duelCardById(entite.carteId)?.activation?.sortAssocie))
@@ -2754,7 +2756,7 @@ function activationSansCibleVaut(duel, cote, entite, effet) {
 function cibleActivationIA(duel, cote, entite, sort, activation, options) {
   const { profil, rng } = optionsIA(duel, cote, options);
   const effet = activation.effet;
-  const amie = activation.cible === 'creature-amie';
+  const amie = ['creature-amie', 'creature-amie-ou-sorcier'].includes(activation.cible);
   const legales = new Set(moteur.rpgCiblesActivationLegales(duel, cote, entite.id) ?? []);
   const choisie = ['soin', 'soin-creatures'].includes(effet.type) && amie
     ? meilleureCibleSoinIA(duel, cote, sort)
@@ -2816,6 +2818,14 @@ export function choisirActivationIA(duel, cote, options = {}) {
         continue;
       }
       if (activationSansCibleVaut(duel, cote, entite, effet)) return { entiteId: entite.id, cibleId: null };
+      continue;
+    }
+    if (effet.ouSorcier) {
+      const legales = new Set(moteur.rpgCiblesActivationLegales(duel, cote, entite.id) ?? []);
+      const cible = duel[cote].creatures.filter(e => legales.has(e.id) && !e.brulure && pvManquants(e) > 0)
+        .sort((a, b) => pvManquants(b) - pvManquants(a) || valeurEntite(b) - valeurEntite(a))[0];
+      if (cible) return { entiteId: entite.id, cibleId: cible.id };
+      if ((duel[cote].pvMax ?? duel[cote].pv) > duel[cote].pv) return { entiteId: entite.id, cibleId: 'sorcier' };
       continue;
     }
     if (effet.type === 'combat') {

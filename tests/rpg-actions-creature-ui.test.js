@@ -150,7 +150,7 @@ test('badge et nom : carte posée, aperçu et mulligan suivent l’état de la p
     assert.ok(document.querySelector('.rpg-card .rpg-card__effet-badge'));
     assert.ok(document.querySelector('.rpg-hover-card-preview__face .rpg-card__effet-badge'));
     assert.ok(document.querySelector('.rpg-mulligan__card .rpg-card__effet-badge'));
-    assert.match(document.querySelector('.rpg-hover-card-preview__activation').textContent, /Le Sondeur — .*\+0\/\+2/);
+    assert.match(document.querySelector('.rpg-hover-card-preview__activation').textContent, /Le Sondeur — .*1 dégât à chaque créature adverse.*vos créatures de 1 PV/);
     assert.match(document.querySelector('.rpg-mulligan__card').getAttribute('aria-label'), /Le Sondeur/);
     assert.doesNotMatch(document.querySelector('.rpg-hover-card-preview').textContent, /1\s*\/\s*(tour|présence)/);
     for (const key of ['activationUtiliseeMatch', 'activationUtiliseeCeTour']) {

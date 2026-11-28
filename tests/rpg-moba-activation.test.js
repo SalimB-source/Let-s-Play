@@ -112,13 +112,11 @@ test('Rapport du greffier : la pioche est utilisable et consommée une fois', ()
   assert.deepEqual(rpgMobaChoixActivation(d, 'joueur', source.id), []); assert.ok(rpgMobaPlacementCoherent(d));
 });
 
-test('Les feuillets : seules les cartes du dessus du paquet adverse sont défaussées', () => {
+test('Le Scribe des feuillets ne propose plus d’activation en Conquête', () => {
   const d = partie(); const source = poser(d, 'joueur', 'scribe-des-feuillets', 'left');
-  d.tour = 'joueur'; d.sorcier.deck = ['chien-du-guet', 'jarl-au-marteau-de-guerre', 'guetteur-du-beffroi', 'scribe-des-feuillets'];
-  const anciennes = d.sorcier.cimetiere.length;
-  assert.ok(rpgMobaActiverCapacite(d, 'joueur', source.id, { cibleId: null }).ok);
-  assert.deepEqual(d.sorcier.deck, ['chien-du-guet']);
-  assert.deepEqual(d.sorcier.cimetiere.slice(anciennes), ['jarl-au-marteau-de-guerre', 'guetteur-du-beffroi', 'scribe-des-feuillets']);
+  d.tour = 'joueur';
+  assert.deepEqual(rpgMobaChoixActivation(d, 'joueur', source.id), []);
+  assert.equal(rpgMobaActiverCapacite(d, 'joueur', source.id, { cibleId: null }).ok, false);
 });
 
 test('Lettre de marque : prépare la prochaine arrivée et pioche une carte', () => {

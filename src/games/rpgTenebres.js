@@ -82,7 +82,6 @@ export const RPG_TENEBRES_CREATURES = [
   }),
   carte({
     id: 'scribe-des-feuillets', distance: true,
-    activation: { nom: 'Les feuillets', cible: 'aucune', uneFoisParMatch: true, sortAssocie: 'les-feuillets', effet: { type: 'defaussePaquet', amount: 3 } },
     name: 'Scribe des feuillets',
     cost: 2,
     atk: 2,
@@ -299,7 +298,7 @@ export const RPG_TENEBRES_CREATURES = [
   carte({
     id: 'dame-aux-ailes-d-or', distance: true,
     name: 'La Dame aux ailes d’or',
-    activation: { nom: 'Ailes bienfaisantes', cible: 'creature-amie', uneFoisParMatch: true, effet: { type: 'soin', amount: 2, cible: 'creature-amie' } },
+    activation: { nom: 'Ailes bienfaisantes', cible: 'creature-amie-ou-sorcier', uneFoisParMatch: true, effet: { type: 'soin-creatures', amount: 2, cible: 'creature-amie', ouSorcier: true } },
     element: 'sable',
     cost: 5,
     atk: 3,

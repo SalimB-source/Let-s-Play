@@ -82,7 +82,7 @@ test('catalogues : ni Rapidité ni icône promise, texte de ciblage explicite', 
 });
 
 test('Conquête : toutes les capacités de dégâts ciblés disponibles passent par le même filtre', () => {
-  for (const id of ['vampire-des-braises', 'lionne-du-midi-ardent', 'berserk-des-trois-hivers', 'valkyrie-des-glaces', 'garde-du-trone-givre']) {
+  for (const id of ['vampire-des-braises', 'lionne-du-midi-ardent', 'berserk-des-trois-hivers', 'garde-du-trone-givre']) {
     const deck = Array(30).fill('chien-du-guet');
     const d = rpgMobaNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, rng: () => .5 });
     rpgMulligan(d, 'joueur', []); rpgMulligan(d, 'sorcier', []); rpgDemarrerManaEssai(d); d.premierTour = false;
@@ -96,7 +96,7 @@ test('Conquête : toutes les capacités de dégâts ciblés disponibles passent 
     const r = rpgMobaActiverCapacite(d, 'joueur', source.id, { cibleId: cible.id });
     assert.equal(r.ok, true, `${id}: ${r.raison}`);
     assert.ok(cible.pv < 10, id);
-    if (['valkyrie-des-glaces', 'garde-du-trone-givre'].includes(id)) assert.ok(cible.gelToursRestants > 0, id);
+    if (id === 'garde-du-trone-givre') assert.ok(cible.gelToursRestants > 0, id);
   }
 });
 

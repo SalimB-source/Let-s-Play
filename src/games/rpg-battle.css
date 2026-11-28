@@ -4874,6 +4874,15 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   color: #ffe887;
   animation: rpg-annonce-action-entree 220ms ease-out both;
 }
+.rpg-annonce-action__choix {
+  pointer-events: auto;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 4px 10px;
+  background: #292019;
+  color: inherit;
+  cursor: pointer;
+}
 .rpg-annonce-action__bandeau strong {
   font: 700 clamp(10px, .82vw, 12px)/1.25 var(--display);
   letter-spacing: .05em;

@@ -386,7 +386,8 @@ export const RPG_TUTORIELS = Object.freeze([
     opponentDeckId: 'maree-des-abysses',
     opponentName: 'Sorcière des abysses',
     openingHand: ['porteuse-de-cruches', 'ressac', 'contresort-des-abimes'],
-    stagedPlayer: [{ cardId: 'volva-soigneuse', ready: true }],
+    playerStartingPv: 20,
+    stagedPlayer: [{ cardId: 'scalde-des-runes', ready: true }],
     opponentHand: ['haut-fond'],
     opponentDraws: ['leviathan', 'seigneur-des-machoires'],
     opponentDeckFill: 'leviathan',
@@ -398,7 +399,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="opponent-health"]',
         eyebrow: 'MARÉE DES ABYSSES · OBJECTIF',
         title: 'Prendre le temps de répondre',
-        text: 'L’Eau ne frappe pas plus fort : elle choisit le bon moment. Cette leçon vous fait jouer une créature, activer une capacité, lancer une Magie Rapide, puis contrer une carte adverse. Il n’y a pas de mana à payer.',
+        text: 'Vous commencez cette scène à 20 PV pour voir les soins à l’œuvre. L’Eau choisit le bon moment : cette leçon vous fait jouer une créature, activer une capacité, lancer une Magie Rapide, puis contrer une carte adverse. Il n’y a pas de mana à payer.',
         nextLabel: 'Lire la main',
         side: 'bottom',
       },
@@ -408,7 +409,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="hand"]',
         eyebrow: 'ÉTAPE 1 · QUATRE CARTES, TROIS TEMPS',
         title: 'Reconnaître les familles de sorts',
-        text: 'La Porteuse de cruches est une créature. La Völva soigneuse déjà sur votre terrain porte la capacité Eau de la source. Ressac et le Contresort des abîmes sont des Magies Rapides : elles peuvent se jouer en réponse, même pendant le tour adverse.',
+        text: 'La Porteuse de cruches est une créature. Le Scalde des runes déjà sur votre terrain porte la capacité Festin des vaillants. Ressac et le Contresort des abîmes sont des Magies Rapides : elles peuvent se jouer en réponse, même pendant le tour adverse.',
         nextLabel: 'Jouer la créature',
         side: 'top',
       },
@@ -436,12 +437,12 @@ export const RPG_TUTORIELS = Object.freeze([
       {
         id: 'sorcellerie',
         kind: 'action',
-        target: '.card-row--equipe .rpg-card[data-card-id="volva-soigneuse"]',
+        target: '.card-row--equipe .rpg-card[data-card-id="scalde-des-runes"]',
         eyebrow: 'ÉTAPE 3 · CAPACITÉ',
-        title: 'Activez l’Eau de la source',
-        text: 'Sur la Völva déjà en jeu, choisissez « Activer Eau de la source » : vous récupérez 4 PV. Elle ne pourra plus attaquer ce tour et cette capacité ne sert qu’une fois pendant sa présence.',
+        title: 'Activez le Festin des vaillants',
+        text: 'Sur le Scalde déjà en jeu, choisissez « Activer Festin des vaillants » : vos créatures et vous récupérez 2 PV. Il ne pourra plus attaquer ce tour et cette capacité ne sert qu’une fois pendant sa présence.',
         on: 'capacite-activee',
-        cardId: 'volva-soigneuse',
+        cardId: 'scalde-des-runes',
         side: 'top',
       },
       {
@@ -450,7 +451,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="player-health"]',
         eyebrow: 'RÈGLE · CAPACITÉ DE CRÉATURE',
         title: 'Le temps de la capacité',
-        text: 'La capacité activée s’utilise pendant votre tour, au lieu d’attaquer. La Völva garde sa carte en jeu, mais son effet est épuisé jusqu’à ce qu’elle quitte le jeu et revienne.',
+        text: 'La capacité activée s’utilise pendant votre tour, au lieu d’attaquer. Le Scalde reste en jeu, mais son effet est épuisé jusqu’à ce qu’il quitte le jeu et revienne.',
         nextLabel: 'Essayer une Magie Rapide',
         side: 'top',
       },
@@ -1276,6 +1277,7 @@ export function preparerDuelTutoriel(duel, tutorielOuId = RPG_TUTORIELS[0]) {
   // Les leçons spécialisées sont des scènes déjà en cours, pas un tour
   // d'ouverture : elles peuvent enseigner l'attaque immédiate.
   if (tutoriel.id !== RPG_TUTORIELS[0].id) duel.premierTour = false;
+  if (Number.isFinite(tutoriel.playerStartingPv)) duel.joueur.pv = tutoriel.playerStartingPv;
 
   preparerMain(duel.joueur, tutoriel.openingHand ?? [], {
     reserve: tutoriel.playerDraws ?? [], complement: paquetDeLaLecon(tutoriel),

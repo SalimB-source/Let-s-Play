@@ -72,7 +72,7 @@ export const MOBA_MAGIES_IMMEDIATES = Object.freeze([
 ]);
 // Sorts audités, uniquement en phase principale et sans réponse imbriquée.
 const MOBA_MAGIES_MAIN_REPONSE = Object.freeze(['nom-efface']);
-const MOBA_MAGIES_PIOCHE_REPONSE = Object.freeze(['confluence-des-etincelles', 'eveil-des-dunes', 'appel-des-marees', 'ralliement-des-neiges', 'veille-des-braises', 'rapport-du-greffier', 'les-feuillets', 'le-routier', 'papyrus', 'lettre-de-marque']);
+const MOBA_MAGIES_PIOCHE_REPONSE = Object.freeze(['confluence-des-etincelles', 'eveil-des-dunes', 'appel-des-marees', 'ralliement-des-neiges', 'veille-des-braises', 'rapport-du-greffier', 'le-routier', 'papyrus', 'lettre-de-marque']);
 export const MOBA_MAGIES_RENFORT_REPONSE = Object.freeze(['mur-de-boucliers', 'serment-de-la-forge', 'rempart-de-dunes', 'offrande-de-lin', 'le-grand-debarquement']);
 export const MOBA_MAGIES_ZONE_TOTALE_REPONSE = Object.freeze([
   'grand-hiver', 'tempete-de-foudre-et-de-givre', 'la-derniere-pesee', 'ressac-de-la-lune-noire', 'neige-noire',
@@ -946,14 +946,18 @@ export function rpgMobaChoixActivation(duel, side, sourceId) {
     || duel.annonce || duel.boualemEnAttente || duel[side].manaChoixEnAttente) return [];
   const source = duel[side].creatures.find(e => e.id === sourceId);
   const effet = duelCardById(source?.carteId)?.activation?.effet;
-  const sansCible = ['rapport-du-greffier', 'les-feuillets', 'le-routier', 'lettre-de-marque'].includes(duelCardById(source?.carteId)?.activation?.sortAssocie) || ['djinn-des-cendres-vengeresses', 'veilleuse-des-citernes', 'braisier-du-souk', 'scalde-des-runes'].includes(source?.carteId);
+  const sansCible = ['rapport-du-greffier', 'les-feuillets', 'le-routier', 'lettre-de-marque'].includes(duelCardById(source?.carteId)?.activation?.sortAssocie) || ['djinn-des-cendres-vengeresses', 'veilleuse-des-citernes', 'braisier-du-souk', 'scalde-des-runes', 'salem'].includes(source?.carteId);
   const degatsCibles = effet?.type === 'degats' && !effet?.choixDegats && duelCardById(source?.carteId)?.activation?.cible !== 'aucune';
-  if (!source || (!sansCible && !degatsCibles && !effet?.choixDegats && !['combat', 'equiper-cimetiere'].includes(effet?.type)) || !rpgPeutActiverCapacite(duel, side, sourceId)) return [];
+  if (!source || (!sansCible && !degatsCibles && !effet?.ouSorcier && !effet?.choixDegats && !['combat', 'equiper-cimetiere'].includes(effet?.type)) || !rpgPeutActiverCapacite(duel, side, sourceId)) return [];
   if (MOBA_SIDES.some(c => duel[c].creatures.some(e => !combatAudite(e) || !equipementAudite(e) || !caleAuditee(duel, c, e)))) return [];
   if (source.carteId === 'scalde-des-runes') return duel.moba.lanes.filter(lane => mobaVoieJouable(duel.moba, side, lane.id)).map(lane => ({ cibleId: null, voieSoin: lane.id }));
   if (sansCible) return [{ cibleId: null }];
   const enJeu = (c, e) => duel.moba.lanes.some(l => mobaVoieJouable(duel.moba, c, l.id) && l.slots[c].includes(e.id));
   const cibles = new Set(rpgCiblesActivationLegales(duel, side, sourceId) ?? []);
+  if (effet?.ouSorcier) return [
+    ...duel[side].creatures.filter(e => cibles.has(e.id) && enJeu(side, e)).map(e => ({ cibleId: e.id })),
+    ...mobaVoiesCombat(duel.moba, source.mobaLane).filter(laneId => mobaVoieJouable(duel.moba, side, laneId)).map(voieSoin => ({ cibleId: 'sorcier', voieSoin })),
+  ];
   if (degatsCibles) return [...duel.joueur.creatures, ...duel.sorcier.creatures].filter(e => cibles.has(e.id)
     && enJeu(duel.joueur.creatures.includes(e) ? 'joueur' : 'sorcier', e)).map(c => ({ cibleId: c.id }));
   if (effet.choixDegats) {
