@@ -53,17 +53,19 @@ const GLYPHS = { braise: '🔥', eau: '💧', sable: '⏳', neige: '❄️', ten
 const COULEUR_LABELS = { braise: 'Braise', eau: 'Eau', sable: 'Sable', neige: 'Neige', tenebres: 'Ténèbres' };
 const RARETE_ORDRE = { commune: 0, inhabituelle: 1, rare: 2, mythique: 3 };
 
-/** Les trois familles d'un deck de duel pour l'affichage groupé optionnel. */
+/** Les familles d’un deck de duel pour l’affichage groupé optionnel. */
 const GROUPES = [
   { id: 'creature', titre: 'Créatures', accepte: (carte) => carte.kind === 'creature' || carte.kind === 'hero' },
   { id: 'magie', titre: 'Magies', accepte: (carte) => carte.kind === 'instant' || carte.kind === 'sorcery' },
   { id: 'arme', titre: 'Armes', accepte: (carte) => carte.kind === 'weapon' },
+  { id: 'site', titre: 'Sites', accepte: (carte) => carte.kind === 'site' },
 ];
 
 const TYPES_FILTRE = [
   { id: 'tous', label: 'Tous' },
   { id: 'creature', label: 'Créat.', test: (c) => c.kind === 'creature' },
   { id: 'hero', label: 'Héros', test: (c) => c.kind === 'hero' },
+  { id: 'site', label: 'Sites', test: (c) => c.kind === 'site' },
   { id: 'magie', label: 'Magies', test: (c) => c.kind === 'instant' || c.kind === 'sorcery' },
   { id: 'arme', label: 'Armes', test: (c) => c.kind === 'weapon' },
 ];
@@ -374,6 +376,7 @@ export function RpgDeckAtelier({
       creatures: map.creature ?? 0,
       magies: map.magie ?? 0,
       armes: map.arme ?? 0,
+      sites: map.site ?? 0,
       coutMoyen: courbe.moyenne ? courbe.moyenne.toFixed(1) : '0.0',
     };
   }, [deckParGroupe, courbe.moyenne]);
@@ -882,6 +885,7 @@ export function RpgDeckAtelier({
                 <span title="Magies rapides et sorcelleries">✦ <b>{statsTypes.magies}</b> magies</span>
                 <span aria-hidden="true">·</span>
                 <span title="Armes">🗡 <b>{statsTypes.armes}</b> armes</span>
+                <span title="Sites légendaires">⌛ <b>{statsTypes.sites}</b> sites</span>
                 <span aria-hidden="true">·</span>
                 <span title="Coût imprimé moyen des cartes ayant un coût">Ø <b>{statsTypes.coutMoyen}</b></span>
               </p>

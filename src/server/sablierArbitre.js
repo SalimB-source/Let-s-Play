@@ -376,6 +376,11 @@ export function creerArbitre({
         tour: etat.tour,
         ...(await issue(duel, etat)),
       };
+    } else if (etat.siteEnAttente) {
+      const debut = etat.log.length;
+      const resolu = etat[actif].creatures.some((entite) => rpgPvpAppliquer(etat, actif, { type: 'resoudre-site', cibleId: entite.id }).ok);
+      if (resolu) nommerNouvellesEntrees(etat, debut, actif, noms);
+      patch = { etat, seq: duel.seq + (resolu ? 1 : 0), tour: etat.tour, ...(await issue(duel, etat)) };
     } else if (etat.arriveeEnAttente?.retour) {
       // Le contrôleur absent avait un choix obligatoire. À l'expiration, on
       // essaie les cibles publiques dans l'ordre, puis la cible sorcier. Chaque

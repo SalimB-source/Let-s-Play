@@ -320,7 +320,9 @@ export function valeurCarte(carte) {
     const attente = Math.max(1, Number(carte.site?.compteurs) || 1);
     const finale = carte.site?.recompense === 'bimini'
       ? 13 // +3/+3, soin complet, Protection contre les sorts et Tenacité
-      : Math.max(0, Number(carte.site?.pioche) || 0) * 1.5;
+      : carte.site?.recompense === 'effets'
+        ? (carte.site.effets ?? []).reduce((total, effet) => total + valeurEffet(effet), 0)
+        : Math.max(0, Number(carte.site?.pioche) || 0) * 1.5;
     // La persistance et l'indestructibilité ont un prix, minoré par l'attente.
     return 2 + finale * Math.max(0.45, 1 - attente * 0.12);
   }

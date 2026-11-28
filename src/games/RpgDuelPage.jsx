@@ -67,6 +67,7 @@ import { createPortal } from 'react-dom';
 import './rpg-battle.css';
 import './rpg-relief-visuel.css';
 import './rpg-mobile.css';
+import './rpg-sites.css';
 import './rpg-story.css';
 import './rpg-deckbox.css';
 import './rpg-mana-essai.css';
@@ -3406,14 +3407,17 @@ export function TableCard({
       <RpgPrioriteDefenseur statut={statutDefenseur} />
       {lumiereEntree && !entreeDifferee && !reserveAscension && rpgEstLegendaire(carte) && <RpgEntreeLegendaire />}
       {actionFx?.impactVerifie && <RpgFissureImpact key={actionFx.token ?? actionFx.type} />}
-      <img
-        key={entite.furieDeclenchee ? `${carte?.id}-furie` : cardArtEntite(entite)}
-        className={`rpg-card__img${estSite ? ' rpg-card__img--site-stage' : ''}`}
-        src={entite.furieDeclenchee ? cardArtFurie(carte) : cardArtEntite(entite)}
-        alt=""
-        aria-hidden="true"
-      />
-      <RpgCadreCarte carte={carte} afficherActivation={false} />
+      {estSite ? (
+        <span className="rpg-site-cube" aria-hidden="true">
+          <span className="rpg-site-cube__face">
+            <img key={cardArtEntite(entite)} className="rpg-card__img--site-stage" src={cardArtEntite(entite)} alt="" />
+          </span>
+        </span>
+      ) : <>
+        <img key={entite.furieDeclenchee ? `${carte?.id}-furie` : cardArtEntite(entite)}
+          className="rpg-card__img" src={entite.furieDeclenchee ? cardArtFurie(carte) : cardArtEntite(entite)} alt="" aria-hidden="true" />
+        <RpgCadreCarte carte={carte} afficherActivation={false} />
+      </>}
       {malInvocation && (
         <span className="rpg-card__zzz" aria-hidden="true">
           <span>z</span><span>Z</span><span>Z</span><span>Z</span>
@@ -3487,12 +3491,12 @@ export function TableCard({
           )}
         </span>
       )}
-      <header className="rpg-card__title">
+      {!estSite && <header className="rpg-card__title">
         <ManaCost carte={carte} compact showElement={false} />
-      </header>
+      </header>}
       {/* Les icônes d'effets restent en haut à droite : le badge de capacité
           activée se trouve désormais au centre du bord inférieur. */}
-      {iconesEffets && (
+      {!estSite && iconesEffets && (
         <IconesCarte
           carte={carte}
           entite={entite}
@@ -12732,6 +12736,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         force();
         return true;
       }
+      if (modePvp) void envoyerIntentionPvp({ type: 'resoudre-site', cibleId: entite.id });
       setCibleEnCours(null);
       jouerSfx('select');
       animerModificationsChamp(champAvantAction);

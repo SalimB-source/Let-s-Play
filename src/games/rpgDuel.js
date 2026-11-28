@@ -5794,7 +5794,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
       // survivantes sont gelées — les mortes ne rejoignent pas la liste.
       const zoneGel = effet.cible === 'toutes-creatures';
       const cibles = zoneGel
-        ? duel[adv].creatures.filter((entite) => dansVoie(entite) && dansLaZone(adv, entite)
+        ? duel[adv].creatures.filter((entite) => (!effet.exclutSites || !estSite(entite)) && dansVoie(entite) && dansLaZone(adv, entite)
           && !rpgEstProtegee(entite, sourceElement)
           && !rpgEstProtegeeDesSorts(entite, sourceElement, sourceType)
           && !paradeZoneBloque(duel, entite, sourceType, adv, cote, sourceElement))
@@ -10616,6 +10616,32 @@ function resoudreSite(duel, cote, entite, carte) {
     terminerSite(duel, cote, entite.id);
     return;
   }
+  if (recompense === 'effets') {
+    duel.log.push(`${carte.name} accomplit sa promesse.`);
+    const options = duel.moba && entite.mobaLane ? {
+      mobaLane: entite.mobaLane,
+      resoudreSoinSorcier: ({ amount }) => {
+        const events = soinsCreatureMoba.get(duel) ?? [];
+        for (const laneId of mobaVoiesCombat(duel.moba, entite.mobaLane)) {
+          const soin = mobaSoigner(duel.moba, cote, laneId, amount);
+          if (soin.ok && soin.healing > 0) events.push({ side: cote, laneId, cardId: carte.id, ...soin });
+        }
+        soinsCreatureMoba.set(duel, events);
+      },
+      resoudreDegatsSorcier: ({ amount }) => {
+        // Une conquête peut évacuer la voie entière : le site achevé rejoint
+        // son cimetière avant que la voie ne disparaisse.
+        terminerSite(duel, cote, entite.id);
+        return mobaPerdreVieAdverse(duel, cote, entite.mobaLane, amount);
+      },
+    } : null;
+    for (const effet of carte.site.effets ?? []) {
+      if (duel.moba?.winner) break;
+      appliquer(duel, cote, effet, null, entite.id, cardColors(carte), 'capacite', carte.id, null, options);
+    }
+    terminerSite(duel, cote, entite.id);
+    return;
+  }
   if (recompense !== 'bimini') return;
   const cibles = duel[cote].creatures.filter((candidate) => !estSite(candidate) && (!duel.moba || mobaVoiesCombat(duel.moba, candidate.mobaLane).length > 0));
   if (!cibles.length) {
@@ -10624,7 +10650,7 @@ function resoudreSite(duel, cote, entite, carte) {
     return;
   }
   duel.siteEnAttente = { cote, entiteId: entite.id, carteId: carte.id, recompense: 'bimini' };
-  if (cote === 'sorcier' && !duel.moba) {
+  if (cote === 'sorcier' && !duel.moba && !duel.pvp) {
     const cible = [...cibles].sort((a, b) =>
       ((b.atk ?? 0) + (b.pv ?? 0)) - ((a.atk ?? 0) + (a.pv ?? 0)))[0];
     rpgResoudreSiteCible(duel, cote, cible.id);
