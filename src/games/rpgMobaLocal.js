@@ -398,21 +398,15 @@ export function rpgMobaInvocationSpecialeDisponible(duel, side, cardId) {
 /** Place a creature from the active player's hand using the engine's payment,
  * restrictions, entity creation and aura recalculation. Effects requiring lane
  * semantics are temporarily rejected rather than executed incorrectly. */
-export function rpgMobaJouerCreature(duel, side, cardId, laneId, slot, { ouvrirReponse = false, resoudreEnAttente = false, retourIds = null, choixCoutInvocation = null, choixCoutAuto = false, sacrificeIds = null, defausseIds = null } = {}) {
+export function rpgMobaJouerCreature(duel, side, cardId, laneId, slot, { ouvrirReponse = false, resoudreEnAttente = false, retourIds = null, choixCoutInvocation = null, choixCoutAuto = false, sacrificeIds = null, defausseIds = null, invocationNormale = false } = {}) {
   if (duel?.mobaRechercheEnAttente) return fail('timing');
   if (!rpgMobaPlacementCoherent(duel)) return fail('etat-incoherent');
   if (duel.moba.winner || duel.fin?.gagnant || duel.fin?.nul) return fail('partie-terminee');
   if (!MOBA_SIDES.includes(side)) return fail('pas-votre-tour');
   const attente = resoudreEnAttente && duel.mobaCreatureEnAttente;
-  // Des cartes présentées pour le retour au deck disent à elles seules
-  // « invocation normale » : le joueur paie le prix imprimé plutôt que la carte
-  // exigée par la spéciale. `sacrificeIds`/`defausseIds` sont d'anciens noms.
-  const idsRetour = resoudreEnAttente
-    ? (attente?.retourIds ?? attente?.defausseIds ?? attente?.sacrificeIds ?? [])
-    : ([retourIds, defausseIds, sacrificeIds].find((liste) => Array.isArray(liste) && liste.length > 0) ?? []);
-  const retourFourni = idsRetour.length > 0;
+  // Le choix explicite permet une invocation normale même si la spéciale est offerte.
   const speciale = resoudreEnAttente ? Boolean(attente?.invocationSpecialeMoba)
-    : retourFourni ? false : rpgMobaInvocationSpecialeDisponible(duel, side, cardId);
+    : invocationNormale ? false : rpgMobaInvocationSpecialeDisponible(duel, side, cardId);
   if (resoudreEnAttente && (!attente || attente.cote !== side || attente.carteId !== cardId
     || attente.laneId !== laneId || attente.slot !== slot || !duel.fenetreReponse)) return fail('timing');
   if (side !== duel.tour) return fail('pas-votre-tour');
@@ -440,12 +434,6 @@ export function rpgMobaJouerCreature(duel, side, cardId, laneId, slot, { ouvrirR
   const arriveeGlobale = MOBA_ARRIVEES_GLOBALES.includes(cardId) || ['tiziri-du-djurdjura', 'dune-marchante', 'pilote-de-la-carreira', 'pretre-de-la-bouche'].includes(cardId);
   if ((carte.arrivee && carte.arrivee.type !== 'pioche' && !soinArrivee && !arriveeCiblee && !arriveeGlobale) || (Number.isFinite(carte.abordage) && !MOBA_ABORDAGE_IMPRIME.includes(cardId)) || carte.interceptionAttaque
     || carte.prixPv || (carte.kind !== 'site' && duel[side].abordageDesArrivees)) return fail('effet-non-pris-en-charge');
-  // Le prix d'une invocation ordinaire : 1 carte remise dans le deck pour un
-  // coût de 5–6, 2 à partir de 7. Laisser le moteur commun valider la liste.
-  const nombreRetours = resoudreEnAttente
-    ? (attente.retourIds?.length ?? attente.defausseIds?.length ?? attente.sacrificeIds?.length ?? 0)
-    : retoursAuDeckInvocation(carte, duel, side, speciale);
-  if (nombreRetours && !retourFourni) return { ok: false, raison: 'retour-requis', nombreRetours };
   const before = JSON.stringify(duel);
   const restore = () => {
     const snapshot = JSON.parse(before);
@@ -471,8 +459,8 @@ export function rpgMobaJouerCreature(duel, side, cardId, laneId, slot, { ouvrirR
     const result = rpgJouerCreature(duel, side, cardId, null, {
       emplacement: OFFSETS[laneId] + slot,
       invocationSpecialeMoba: speciale, attendreReponseEffet: true,
-      choixCoutInvocation, choixCoutAuto,
-      ...(idsRetour.length ? { retourIds: idsRetour } : {}),
+      choixCoutInvocation, choixCoutAuto, invocationNormale,
+      ...(Array.isArray(sacrificeIds) ? { sacrificeIds } : {}),
       ...(ouvrirReponse && !resoudreEnAttente ? { annoncerCreatureMoba: { laneId, slot, nomVoie: NOMS_VOIES[laneId], ...(speciale ? { embuscadeSuspendue: Boolean(suspendue), embuscadeCombat: Boolean(duel.combatDeclare) } : {}) } } : {}),
       ...(resoudreEnAttente ? { resoudreCreatureMoba: true } : {}),
       peutPlacerApresSacrifices: () => !duel.moba.winner && mobaVoieJouable(duel.moba, side, laneId),

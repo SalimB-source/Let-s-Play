@@ -8,7 +8,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Types de cartes',
     cardIds: ['tislit-des-aures', 'tin-hinan'],
     title: 'Des cartes à jouer, aucun terrain',
-    text: 'Le deck contient 30 cartes sans terrain. Il n’y a pas de mana : une créature normale peut être invoquée par tour, avec un sacrifice pour un coût imprimé de 5 ou 6, et deux pour 7 ou plus. Une créature engagée ne peut pas être sacrifiée ; créatures et héros occupent le champ de bataille et combattent ; une magie produit son effet puis rejoint le cimetière. Un héros est donc une carte à part dans la collection, mais une créature en jeu.',
+    text: 'Le deck contient 30 cartes sans terrain. Il n’y a pas de mana : une créature normale peut être invoquée par tour, à partir du tour égal à son coût imprimé. Le numéro avance à chaque changement de joueur ; les invocations spéciales et réanimations ne sont pas soumises à cette limite. Il n’y a plus de retour de carte au deck pour invoquer ; créatures et héros occupent le champ de bataille et combattent ; une magie produit son effet puis rejoint le cimetière. Un héros est donc une carte à part dans la collection, mais une créature en jeu.',
   },
   {
     id: 'armes',
@@ -274,6 +274,6 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Capacités des créatures',
     cardIds: ['sentinelle-des-sables', 'eclipse-silencieuse', 'gardien-viking-du-fjord'],
     title: 'Invocation spéciale : jouer pendant son tour',
-    text: 'Si sa condition est remplie, Invocation spéciale permet de poser la créature pendant votre phase principale, sans sacrifice ni consommation de l’invocation normale. Elle ne peut pas être jouée pendant le tour adverse. Si la condition manque, vous pouvez toujours invoquer la créature normalement avec les sacrifices et le quota habituels. La fiche affiche la condition dans un cadre doré. La capacité « Embuscade » du Gardien viking du fjord est distincte de cette invocation spéciale.',
+    text: 'Si sa condition est remplie, Invocation spéciale permet de poser la créature pendant votre phase principale, sans sacrifice ni consommation de l’invocation normale. Elle ne peut pas être jouée pendant le tour adverse. Si la condition manque, vous pouvez toujours invoquer la créature normalement à partir du tour correspondant à son coût, dans la limite du quota habituel. La fiche affiche la condition dans un cadre doré. La capacité « Embuscade » du Gardien viking du fjord est distincte de cette invocation spéciale.',
   },
 ]);

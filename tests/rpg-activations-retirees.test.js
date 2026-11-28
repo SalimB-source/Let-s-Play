@@ -60,6 +60,7 @@ test('Jörmungandr contre en Conquête sans piocher', () => {
   const deck = Array(12).fill('gardienne-des-portes-de-sable');
   const d = rpgMobaNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, rng: () => .5 });
   rpgMulligan(d, 'joueur', []); rpgMulligan(d, 'sorcier', []); rpgDemarrerManaEssai(d);
+  d.numeroTour = 2;
   d.joueur.main = ['chien-du-guet'];
   const e = rpgMobaJouerCreature(d, 'joueur', 'chien-du-guet', 'left', 0).entite;
   assert.ok(e); e.carteId = 'jormungandr'; e.name = 'Jörmungandr'; e.malInvocation = false; e.ready = true;

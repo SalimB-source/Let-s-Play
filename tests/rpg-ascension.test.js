@@ -34,6 +34,7 @@ const fiche = cardById(DRAGON);
 const deck = () => Array(20).fill('ashigaru-des-braises');
 const nouveau = (options = {}) => {
   const duel = rpgNouveauDuel({ joueurDeck: deck(), sorcierDeck: deck(), rng: () => .5, joueurReserveAscension: [DRAGON], sorcierReserveAscension: [DRAGON], ...options });
+  duel.numeroTour = 10; // Les matériaux sont déjà disponibles dans ces scénarios.
   duel.mulliganFait = { joueur: true, sorcier: true };
   if (duel.modeMana) duel.manaEssaiDemarre = true;
   return duel;
@@ -59,6 +60,7 @@ const sansMutation = (duel, action) => {
 };
 const nouveauMoba = () => {
   const duel = rpgMobaNouveauDuel({ joueurDeck: deck(), sorcierDeck: deck(), rng: () => .5, joueurReserveAscension: [DRAGON], sorcierReserveAscension: [DRAGON] });
+  duel.numeroTour = 10; // Les matériaux sont déjà disponibles dans ces scénarios.
   duel.mulliganFait = { joueur: true, sorcier: true };
   duel.manaEssaiDemarre = true;
   return duel;

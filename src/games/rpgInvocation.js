@@ -4,21 +4,15 @@ import { cardById } from './rpgCards.js';
 import { RPG_MODE_MANA_ESSAI } from './rpgManaEssai.js';
 import { champMax, ligneDePose, RPG_LIGNE_FOND } from './rpgLignes.js';
 
-/** Le prix d'une invocation n'est plus un sacrifice : la créature de 5 étoiles
- *  ou plus **remet une carte de la main dans le deck** — deux cartes à partir
- *  de 7. Le plateau n'est jamais vidé, et l'Invocation spéciale à son tour ne
- *  paie ni ce retour ni le quota.
- *
- * `specialeForcee` tranche le choix quand le joueur l'a déjà fait : `false`
- * garde l'invocation **normale** (les retours imprimés, le quota) même quand la
- * condition de l'Invocation spéciale est remplie — sa défausse n'est pas un
- * péage obligatoire. `undefined` laisse le moteur décider. */
-export function retoursAuDeckInvocation(carte, duel = null, cote = null, specialeMoba = false, specialeForcee = undefined) {
-  if (carte?.ascension) return 0;
-  if (embuscade(duel, cote, carte, specialeMoba, specialeForcee)) return 0;
-  if (!['creature', 'hero'].includes(carte?.kind ?? cardById(carte?.id)?.kind)) return 0;
-  const cout = Number(carte.cost) || 0;
-  return cout >= 7 ? 2 : cout >= 5 ? 1 : 0;
+/** Les invocations normales ne demandent plus de retour de cartes au deck. */
+export function retoursAuDeckInvocation() { return 0; }
+
+/** Numéro commun : il augmente à chaque changement de joueur. */
+export function rpgNumeroTour(duel) {
+  if (Number.isInteger(duel?.numeroTour) && duel.numeroTour >= 1) return duel.numeroTour;
+  // Les sauvegardes antérieures ne portaient pas de compteur, mais le journal
+  // garde une entrée à chaque changement de camp.
+  return 1 + (duel?.log ?? []).filter((ligne) => typeof ligne === 'string' && /^— Au tour du (joueur|sorcier)\./u.test(ligne)).length;
 }
 /** Ce que l'Ascension exige encore du plateau : ses matériaux sont des corps. */
 export function sacrificesInvocation(carte, duel = null, cote = null, specialeMoba = false, specialeForcee = undefined) {
@@ -73,7 +67,8 @@ export function limiteInvocationMoba(duel, cote, carte, specialeMoba = false, sp
   // PvE qu'en PvP. La résolution d'une annonce déjà payée (`dejaPayee`) ne le
   // repasse pas : son quota a été consommé à l'annonce.
   const joue = duel.moba ? duel.moba.creaturesJouees?.[cote] : duel[cote]?.invocationNormaleJouee;
-  return joue ? 'creature-limite' : null;
+  if (joue) return 'creature-limite';
+  return (Number(carte.cost) || 0) > rpgNumeroTour(duel) ? 'tour-insuffisant' : null;
 }
 export function marquerInvocationMoba(duel, cote, carte, specialeMoba = false, specialeFixee = null) {
   if (carte?.ascension) return;
@@ -133,8 +128,8 @@ export function invocationPossible(duel, cote, carte, specialeMoba = false, spec
 }
 /** L'invocation **normale** reste offerte quand l'Invocation spéciale l'est
  *  aussi : la condition imprimée de la spéciale (défausser un Sabre maudit pour
- *  Tojiro) n'est pas un péage — le joueur qui préfère payer les retours au deck
- *  imprimés et son quota du tour garde ce choix. */
+ *  Tojiro) n'est pas un péage obligatoire : la pose normale reste possible
+ *  lorsque le tour minimum et le quota le permettent. */
 export function rpgInvocationNormalePossible(duel, cote, carte) {
   if (!duel?.[cote] || !carte?.id) return false;
   return invocationPossible(duel, cote, carte, false, false);

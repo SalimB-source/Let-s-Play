@@ -18,7 +18,7 @@ function ajouter(d, cote, id, emplacement) {
 }
 
 test('Duel : même colonne, devant ou derrière et à portée, sans soi ni diagonale', () => {
-  const d = rpgNouveauDuel(); d.premierTour = false;
+  const d = rpgNouveauDuel(); d.premierTour = false; d.numeroTour = 10;
   const source = ajouter(d, 'joueur', 'vampire-des-braises', 0);
   const arriere = ajouter(d, 'joueur', 'chien-du-guet', 4);
   const devant = ajouter(d, 'sorcier', 'chien-du-guet', 0);
@@ -36,7 +36,7 @@ test('Duel : même colonne, devant ou derrière et à portée, sans soi ni diago
 });
 
 test('Duel historique : la colonne utilise la case ou la position visible', () => {
-  const d = rpgNouveauDuel(); d.premierTour = false;
+  const d = rpgNouveauDuel(); d.premierTour = false; d.numeroTour = 10;
   const source = ajouter(d, 'joueur', 'vampire-des-braises', 1);
   const a = ajouter(d, 'sorcier', 'chien-du-guet', 0);
   const b = ajouter(d, 'sorcier', 'chien-du-guet', 1);
@@ -49,7 +49,7 @@ test('Duel historique : la colonne utilise la case ou la position visible', () =
 test('Conquête : cases physiques alignées, pas simplement la même voie', () => {
   const deck = Array(30).fill('chien-du-guet');
   const d = rpgMobaNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, rng: () => .5 });
-  rpgMulligan(d, 'joueur', []); rpgMulligan(d, 'sorcier', []); rpgDemarrerManaEssai(d); d.premierTour = false;
+  rpgMulligan(d, 'joueur', []); rpgMulligan(d, 'sorcier', []); rpgDemarrerManaEssai(d); d.premierTour = false; d.numeroTour = 10;
   const poser = (side, id, slot) => {
     d.tour = side; d[side].main = [id]; d.moba.creaturesJouees[side] = false; if (d.moba.creaturesJoueesLignes) d.moba.creaturesJoueesLignes[side] = [];
     const r = rpgMobaJouerCreature(d, side, id, 'left', slot);
@@ -85,7 +85,7 @@ test('Conquête : toutes les capacités de dégâts ciblés disponibles passent 
   for (const id of ['vampire-des-braises', 'lionne-du-midi-ardent', 'berserk-des-trois-hivers', 'garde-du-trone-givre']) {
     const deck = Array(30).fill('chien-du-guet');
     const d = rpgMobaNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, rng: () => .5 });
-    rpgMulligan(d, 'joueur', []); rpgMulligan(d, 'sorcier', []); rpgDemarrerManaEssai(d); d.premierTour = false;
+    rpgMulligan(d, 'joueur', []); rpgMulligan(d, 'sorcier', []); rpgDemarrerManaEssai(d); d.premierTour = false; d.numeroTour = 10;
     d.joueur.main = ['vampire-des-braises'];
     const source = rpgMobaJouerCreature(d, 'joueur', 'vampire-des-braises', 'left', 0).entite;
     d.tour = 'sorcier'; d.sorcier.main = ['chien-du-guet'];
@@ -102,7 +102,7 @@ test('Conquête : toutes les capacités de dégâts ciblés disponibles passent 
 
 test('PvP : une cible diagonale est refusée par l’arbitre sans engager la source', async () => {
   const { rpgPvpAppliquer } = await import('../src/games/rpgPvp.js');
-  const d = rpgNouveauDuel({ pvp: true }); d.premierTour = false;
+  const d = rpgNouveauDuel({ pvp: true }); d.premierTour = false; d.numeroTour = 10;
   d.mulliganFait = { joueur: true, sorcier: true };
   const source = ajouter(d, 'joueur', 'vampire-des-braises', 0);
   const cible = ajouter(d, 'sorcier', 'chien-du-guet', 1);
@@ -116,7 +116,7 @@ test('PvP : une cible diagonale est refusée par l’arbitre sans engager la sou
 test('Boualem : la redirection reste dans la colonne, y compris dans la vue PvP inversée', async () => {
   const { rpgCiblesContresortBoualem, rpgResoudreContresortBoualem } = await import('../src/games/rpgDuel.js');
   const { rpgPvpVue } = await import('../src/games/rpgPvp.js');
-  const d = rpgNouveauDuel({ pvp: true }); d.premierTour = false;
+  const d = rpgNouveauDuel({ pvp: true }); d.premierTour = false; d.numeroTour = 10;
   const source = ajouter(d, 'joueur', 'vampire-des-braises', 0);
   const derriere = ajouter(d, 'joueur', 'chien-du-guet', 4);
   const b = ajouter(d, 'sorcier', 'chien-du-guet', 0);
@@ -135,7 +135,7 @@ test('Boualem : la redirection reste dans la colonne, y compris dans la vue PvP 
 test('Boualem conserve la portée de la source disparue pendant la réponse', async () => {
   const { rpgCiblesContresortBoualem, rpgResoudreEffetCreatureEnAttente } = await import('../src/games/rpgDuel.js');
   const { rpgPvpVue } = await import('../src/games/rpgPvp.js');
-  const d = rpgNouveauDuel({ pvp: true }); d.premierTour = false;
+  const d = rpgNouveauDuel({ pvp: true }); d.premierTour = false; d.numeroTour = 10;
   const source = ajouter(d, 'joueur', 'vampire-des-braises', 0);
   const arriere = ajouter(d, 'joueur', 'chien-du-guet', 4);
   const b = ajouter(d, 'sorcier', 'chien-du-guet', 0);

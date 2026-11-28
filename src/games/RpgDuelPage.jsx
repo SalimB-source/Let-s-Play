@@ -33,7 +33,7 @@ export { TourbillonEau } from './TourbillonEau.jsx';
 import { rpgMobaCartePourApercu } from './rpgMobaPresentation.js';
 import { SACRIFICE_ANIMATION, instantaneSansSacrificesAnimes } from './rpgSacrificeAnimation.js';
 import { instantanePrisesAnimation, prisesPourAnimation } from './rpgPrisesAnimation.js';
-import { sacrificesInvocation, invocationPossible, rpgInvocationSpecialeSurSonTour, rpgInvocationNormalePossible, retoursAuDeckInvocation, retourDeckPossible, retourDeckAdmissible } from './rpgInvocation.js';
+import { sacrificesInvocation, invocationPossible, rpgInvocationSpecialeSurSonTour, rpgInvocationNormalePossible, retoursAuDeckInvocation, retourDeckPossible, retourDeckAdmissible, rpgNumeroTour } from './rpgInvocation.js';
 import { CardHourglass } from './CardHourglass.jsx';
 import { projectilesCombat } from './rpgProjectilesCombat.js';
 import { cinematiqueCombatClassique, positionsCombatClassique } from './rpgCombatClassiqueCinematique.js';
@@ -4517,7 +4517,7 @@ function AnnonceTour({ annonce }) {
       {annonce && (
         <p key={annonce.token} className={`rpg-annonce-tour__bandeau is-${joueur ? 'joueur' : 'sorcier'}`}>
           <span className="rpg-annonce-tour__lamp" aria-hidden="true" />
-          <strong>{joueur ? 'Votre tour' : 'Tour de l’adversaire'}</strong>
+          <strong>{joueur ? 'Votre tour' : 'Tour de l’adversaire'}{annonce.numeroTour != null ? ` · Tour ${annonce.numeroTour}` : ''}</strong>
           <span className="rpg-annonce-tour__lamp" aria-hidden="true" />
         </p>
       )}
@@ -9192,6 +9192,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // signale même si elle s'ouvre sur le camp de la précédente, tandis qu'un
   // aller-retour par le menu ne rejoue pas le bandeau du tour en cours.
   const campDuTour = duel?.tour ?? null;
+  const numeroTourActuel = rpgNumeroTour(duel);
   const duelTermine = duel ? Boolean(rpgVainqueur(duel)) : false;
   // Le volet du mulligan tient la table avant les retours anticipés de la page,
   // comme `mulliganOuvert` plus bas : deux lectures d'un même état.
@@ -9206,14 +9207,14 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     if (dejaAnnonce.session === session && dejaAnnonce.camp === campDuTour) return undefined;
     annonceTourRef.current = { session, camp: campDuTour };
     const token = ++sequenceAnnonceTourRef.current;
-    setAnnonceTour({ camp: campDuTour, token });
+    setAnnonceTour({ camp: campDuTour, numeroTour: numeroTourActuel, token });
     const minuterie = window.setTimeout(() => {
       // Seul le dernier bandeau se retire : un tour qui bascule pendant les
       // 1,5 s de l'autre ne laisse pas la minuterie précédente effacer le sien.
       setAnnonceTour((courant) => (courant?.token === token ? null : courant));
     }, RPG_ANNONCE_TOUR_DUREE);
     return () => window.clearTimeout(minuterie);
-  }, [campDuTour, ecran, voletMulliganOuvert, duelTermine]);
+  }, [campDuTour, numeroTourActuel, ecran, voletMulliganOuvert, duelTermine]);
 
   // Chaque nouveau tour d'un deck bicolore demande une couleur. Dans une
   // leçon guidée ce choix n'est pas une étape : le faire avant de reprendre
@@ -15962,7 +15963,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         <div className="rpg-turn-rail" role="group" aria-label="Déroulé du tour" inert={selectionAscension.rituel ? true : undefined}>
           <div className={`rpg-turn-indicator ${classeIndicateurTour}`} role="status" aria-live="polite">
             <span className="rpg-turn-indicator__lamp" aria-hidden="true" />
-            <strong>{indicateurTour}</strong>
+            <strong>Tour {rpgNumeroTour(duel)} · {indicateurTour}</strong>
           </div>
           {/* Phases du duel masquées */}
           <div className="rpg-actions__turn" role="group" aria-label="Actions de tour">
@@ -16128,6 +16129,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                     ...(piocheEnCours ? { '--rpg-draw-delay': `${piocheEnCours.delay}ms` } : {}),
                     ...styleVol,
                   }}
+                  title={['creature', 'hero'].includes(carte.kind) && !carte.ascension ? `Invocation normale à partir du tour ${Math.max(1, Number(carte.cost) || 0)} ; les invocations spéciales ignorent cette limite.` : undefined}
                   data-draw-token={piocheEnCours?.token}
                   data-card-id={carteId}
                   data-hand-index={i}
@@ -16146,7 +16148,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                   data-lien-actif={lienActifMain ? 'true' : undefined}
                   data-pose-en-cours={poseEnCours?.carteId === carteId && groupe.indices.includes(poseEnCours.handIndex) ? 'true' : undefined}
                   data-retour-deck={retourDeckChoisis.includes(`${carteId}#${i}`) ? 'choisie' : retourDeckEnCours?.carteId === carteId && groupe.indices.includes(retourDeckEnCours.handIndex) ? 'source' : undefined}
-                  aria-label={`${carte.name}${exemplaires > 1 ? ` — pile de ${exemplaires} exemplaires identiques` : ''} — ${cardFaceTypeLine(carte)} — couleur ${cardColorLabel(carte)}${estTerrain || carte.cost == null ? '' : ` — coût ${cardCostLabel(carte)}`}${carte.text ? ` — ${texteCombatIndividuel(carte)}` : ''}${retoursAuDeckInvocation(carte, duel, 'joueur') ? ` — invocation : remettez ${retoursAuDeckInvocation(carte, duel, 'joueur')} carte(s) de votre main dans le deck` : ''} — cliquer pour ${defausseOuverte ? 'défausser cette carte' : carte.kind === 'magie' ? 'lancer le sort' : cartePrendUneCase(carte) && duel.modeMana === RPG_MODE_MANA_ESSAI ? 'choisir son emplacement sur le champ' : 'la jouer'}${defausseOuverte ? '' : jouable ? `${embuscadeJouable ? ', Invocation spéciale disponible' : ', jouable'} (ou glisser-déposer sur une case)` : ', indisponible pour le moment'}`}
+                  aria-label={`${carte.name}${exemplaires > 1 ? ` — pile de ${exemplaires} exemplaires identiques` : ''} — ${cardFaceTypeLine(carte)} — couleur ${cardColorLabel(carte)}${estTerrain || carte.cost == null ? '' : ` — coût ${cardCostLabel(carte)}`}${carte.text ? ` — ${texteCombatIndividuel(carte)}` : ''}${['creature', 'hero'].includes(carte.kind) && !carte.ascension ? ` — invocation normale à partir du tour ${Math.max(1, Number(carte.cost) || 0)}` : ''} — cliquer pour ${defausseOuverte ? 'défausser cette carte' : carte.kind === 'magie' ? 'lancer le sort' : cartePrendUneCase(carte) && duel.modeMana === RPG_MODE_MANA_ESSAI ? 'choisir son emplacement sur le champ' : 'la jouer'}${defausseOuverte ? '' : jouable ? `${embuscadeJouable ? ', Invocation spéciale disponible' : ', jouable'} (ou glisser-déposer sur une case)` : ', indisponible pour le moment'}`}
                 >
                   <img className="rpg-hand__img" src={cardArt(carte)} alt="" aria-hidden="true" />
                   {rechercheVisuelle?.carteId === carteId && groupe.indices.includes(rechercheVisuelle.index) && <span key={rechercheVisuelle.token} className="rpg-trace-recherche" aria-hidden="true" />}
