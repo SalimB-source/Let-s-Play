@@ -5,6 +5,8 @@ import RpgAfflictionsVisuelles from './RpgAfflictionsVisuelles.jsx';
 import { RpgPrioriteDefenseur, descriptionPrioriteDefenseur } from './RpgPrioriteDefenseur.jsx';
 import { prioriteDefenseurVisuelle, prioriteDefenseurCollective, textePrioriteDefenseur } from './rpgPrioriteDefenseurVisuelle.js';
 import { RpgTicsAfflictions, useTicsAfflictions } from './RpgTicsAfflictions.jsx';
+import { RpgRetourTenacite, useRetoursTenacite } from './RpgRetourTenacite.jsx';
+import { retourTenacitePourPile } from './rpgRetourTenacite.js';
 import { ticsPourPile } from './rpgTicsAfflictions.js';
 import { RpgEnvolTransition, useEnvolTransitions } from './RpgEnvolTransition.jsx';
 import RpgDegelVisuel from './RpgDegelVisuel.jsx';
@@ -73,6 +75,7 @@ import './rpg-avatars-plateau.css';
 import './rpg-bouclier.css';
 import './rpg-etats-cartes.css';
 import './rpg-portrait.css';
+import './rpg-mobile-immersif.css';
 import './rpg-accueil-portrait.css';
 import { CompteurCarte, PlaqueVie } from './RpgVieCompteurs.jsx';
 import useRpgMythicImpact from './useRpgMythicImpact.js';
@@ -3141,6 +3144,7 @@ export function TableCard({
   armeDepartFx = null,
   envolTransitionFx = null,
   ticsAfflictionsFx = null,
+  retourTenaciteFx = null,
   statutDefenseur = null,
   playerTurn = false,
   // `true` : la carte a une action **légale** ce tour-ci (frapper une cible,
@@ -3454,6 +3458,7 @@ export function TableCard({
       {blessee && <span className="rpg-card__blood" aria-hidden="true" />}
       {!estSite && <RpgAfflictionsVisuelles entite={entite} />}
       {!estSite && <RpgTicsAfflictions effets={ticsAfflictionsFx} />}
+      {!estSite && <RpgRetourTenacite effet={retourTenaciteFx} />}
       {!estSite && <RpgEnvolTransition effet={envolTransitionFx} />}
       {!estSite && <RpgDegelVisuel entite={entite} />}
       {!estSite && <RpgDegagementVisuel entite={entite} />}
@@ -9070,6 +9075,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const armesRetirees = useArmesRetirees(duel, modePvp ? `pvp:${pvp?.code ?? ''}` : duel);
   const effetsEnvol = useEnvolTransitions(duel, modePvp ? `pvp:${pvp?.code ?? ''}` : duel);
   const ticsAfflictions = useTicsAfflictions(duel, modePvp ? `pvp:${pvp?.code ?? ''}` : duel);
+  const retoursTenaciteFx = useRetoursTenacite(duel, modePvp ? `pvp:${pvp?.code ?? ''}` : duel);
   const volsCimetiere = useCimetiereVols({ duel, session: modePvp ? `pvp:${pvp?.code ?? ''}` : duel,
     rootRef: tableRef, actif: ecran === 'partie', pvp: modePvp });
   const vainqueurPvp = modePvp && (pvp?.statut === 'terminee' || duel?.fin?.gagnant)
@@ -15099,6 +15105,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                       armeDepartFx={armesRetirees[`${proprietaire}:${entite.id}`] ?? (!deployee ? pile.entites.map((membre) => armesRetirees[`${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`]).find(Boolean) : null)}
                       envolTransitionFx={effetsEnvol[`${proprietaire}:${entite.id}`] ?? (!deployee ? pile.entites.map((membre) => effetsEnvol[`${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`]).find(Boolean) : null)}
                       ticsAfflictionsFx={deployee ? ticsAfflictions[`${proprietaire}:${entite.id}`] : ticsPourPile(ticsAfflictions, pile.entites.map((membre) => `${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`))}
+                      retourTenaciteFx={deployee ? retoursTenaciteFx[`${proprietaire}:${entite.id}`] : retourTenacitePourPile(retoursTenaciteFx, pile.entites.map((membre) => `${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`))}
                       cote={coteCarte}
                       statutDefenseur={proprietaire === 'sorcier' ? (prioriteDefenseur?.prioritaires.has(entite.id) ? 'prioritaire' : prioriteDefenseur?.protegees.has(entite.id) ? 'protegee' : null) : null}
                       lienActif={lienActifSurTable(entite, 'sorcier')}
@@ -15254,6 +15261,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                       armeDepartFx={armesRetirees[`${proprietaire}:${entite.id}`] ?? (!deployee ? pile.entites.map((membre) => armesRetirees[`${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`]).find(Boolean) : null)}
                       envolTransitionFx={effetsEnvol[`${proprietaire}:${entite.id}`] ?? (!deployee ? pile.entites.map((membre) => effetsEnvol[`${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`]).find(Boolean) : null)}
                       ticsAfflictionsFx={deployee ? ticsAfflictions[`${proprietaire}:${entite.id}`] : ticsPourPile(ticsAfflictions, pile.entites.map((membre) => `${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`))}
+                      retourTenaciteFx={deployee ? retoursTenaciteFx[`${proprietaire}:${entite.id}`] : retourTenacitePourPile(retoursTenaciteFx, pile.entites.map((membre) => `${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`))}
                       cote={coteCarte}
                       lienActif={lienActifSurTable(entite, 'joueur')}
                       caseEssai={casesJoueur?.get(entite.id) ?? null}

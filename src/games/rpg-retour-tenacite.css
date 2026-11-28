@@ -1,0 +1,17 @@
+/* Renaissance : des fils dorés rejoignent la bordure, puis quatre grains
+   remontent. Le centre reste transparent et les pictogrammes restent libres. */
+.rpg-retour-tenacite { position: absolute; inset: 2px; z-index: 4; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.rpg-retour-tenacite__fil { position: absolute; top: 15%; bottom: 15%; width: 1.5px; opacity: 0; background: linear-gradient(transparent, #ffe6a4 20%, #e4a64a 50%, #ffe6a4 80%, transparent); box-shadow: 0 0 6px #f5c568; animation: rpg-tenacite-fil calc(1.45s * var(--rpg-anim-scale, 1)) ease-out both; }
+.rpg-retour-tenacite__fil--gauche { left: 4%; transform-origin: bottom; }
+.rpg-retour-tenacite__fil--droite { right: 4%; transform-origin: bottom; }
+.rpg-retour-tenacite__arc { position: absolute; left: 6%; right: 6%; bottom: 7%; height: 17%; border: 1.5px solid #f5d58b; border-top: 0; border-radius: 0 0 50% 50%; opacity: 0; box-shadow: 0 3px 7px #e5ad5e88; animation: rpg-tenacite-arc calc(1.5s * var(--rpg-anim-scale, 1)) ease-out both; }
+.rpg-retour-tenacite__etincelle { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #fff2bb; box-shadow: 0 0 6px 2px #ecbd5b; opacity: 0; animation: rpg-tenacite-etincelle calc(1.3s * var(--rpg-anim-scale, 1)) ease-out both; }
+.rpg-retour-tenacite__etincelle:nth-of-type(4) { left: 8%; bottom: 21%; --tenacite-x: 3px; }
+.rpg-retour-tenacite__etincelle:nth-of-type(5) { right: 8%; bottom: 26%; --tenacite-x: -3px; animation-delay: calc(.12s * var(--rpg-anim-scale, 1)); }
+.rpg-retour-tenacite__etincelle:nth-of-type(6) { left: 14%; bottom: 36%; --tenacite-x: -4px; animation-delay: calc(.22s * var(--rpg-anim-scale, 1)); }
+.rpg-retour-tenacite__etincelle:nth-of-type(7) { right: 14%; bottom: 40%; --tenacite-x: 4px; animation-delay: calc(.08s * var(--rpg-anim-scale, 1)); }
+@keyframes rpg-tenacite-fil { 0% { opacity: 0; transform: scaleY(.15); } 35% { opacity: .95; } 65% { opacity: .8; transform: scaleY(1); } 100% { opacity: 0; transform: scaleY(1); } }
+@keyframes rpg-tenacite-arc { 0% { opacity: 0; transform: scaleX(.3); } 32% { opacity: .9; } 65% { transform: scaleX(1); } 100% { opacity: 0; } }
+@keyframes rpg-tenacite-etincelle { 0% { opacity: 0; transform: translateY(0) scale(.5); } 25% { opacity: .95; } 100% { opacity: 0; transform: translate(var(--tenacite-x), -24px) scale(.5); } }
+.is-reduced .rpg-retour-tenacite { display: none; }
+@media (prefers-reduced-motion: reduce) { .rpg-retour-tenacite { display: none; } }
