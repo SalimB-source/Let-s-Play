@@ -1,3 +1,4 @@
+import { equipementRetire } from './rpgEquipementsRetires.js';
 import { sortTransfere } from './rpgSortsTransferes.js';
 /**
  * La collection du Sablier — les cartes que le joueur possède.
@@ -69,7 +70,8 @@ export const COLLECTION_DEPART = RPG_DUEL_CARDS
   .filter((carte) => carte.set !== 'corbeau-des-neuf-nuits')
   // Le Serment des Neuf Hivers est révélé au Fjord, pas donné d'entrée.
   .filter((carte) => carte.set !== 'serment-des-neuf-hivers')
-  .map((carte) => carte.id);
+  .map((carte) => carte.id)
+  .concat(['licou-du-chien-de-sable', 'harnais-du-mehari']); // dotation historique, conservée
 
 /**
  * Les cartes que chaque étage **révèle** — du contenu, pas de la logique.
@@ -149,7 +151,7 @@ const REVELATIONS_HISTORIQUES = {
 // Les données historiques restent consultables en mémoire, mais ne révèlent
 // plus des cartes sorties du jeu. Les acquisitions des joueurs sont inchangées.
 export const RPG_REVELATIONS_PAR_ETAGE = Object.fromEntries(
-  Object.entries(REVELATIONS_HISTORIQUES).map(([etage, ids]) => [etage, ids.filter(id => !sortTransfere(id))]),
+  Object.entries(REVELATIONS_HISTORIQUES).map(([etage, ids]) => [etage, ids.filter(id => !sortTransfere(id) && !equipementRetire(id))]),
 );
 
 /** Ne garde que des identifiants de cartes connus, sans doublon, ordre préservé. */
@@ -300,7 +302,9 @@ export function figerAcquisitions({ acquis = null, progression = null } = {}) {
   return {
     version: 1,
     gel: true,
-    cartes: fusionnerCollections(base.cartes, revelationsDepuisEtages(etages)),
+    cartes: fusionnerCollections(base.cartes, revelationsDepuisEtages(etages),
+      // La récompense d'avant retrait reste acquise aux anciens joueurs.
+      (Array.isArray(etages) ? etages : []).flatMap(id => (REVELATIONS_HISTORIQUES[id] ?? []).filter(equipementRetire))),
   };
 }
 

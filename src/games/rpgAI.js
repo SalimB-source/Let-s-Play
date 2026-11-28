@@ -1,3 +1,4 @@
+import { equipementRetire } from './rpgEquipementsRetires.js';
 import { sortTransfere } from './rpgSortsTransferes.js';
 import { ascensionDisponible, combinaisonsAscension } from './rpgAscension.js';
 import { rpgCarteEmbuscade } from './rpgEmbuscade.js';
@@ -2406,7 +2407,7 @@ function candidatsCartesIA(duel, cote, options = {}) {
   const candidats = [];
   const ciblesCondamnees = options.seulementInstants ? ciblesCondamneesAuCombat(duel, cote, options.combat) : null;
   for (const carteId of [...camp.main, ...(camp.reserveAscension ?? [])]) {
-    if (sortTransfere(carteId)) continue;
+    if (sortTransfere(carteId) || equipementRetire(carteId)) continue;
     const carte = duelCardById(carteId) ?? magieById(carteId) ?? armeById(carteId);
     if (!carte || carte.kind === 'terrain' || terrainById(carteId)) continue;
     if (exclus.has(carteId)) continue;
@@ -2856,7 +2857,7 @@ export function choisirActivationIA(duel, cote, options = {}) {
       if (faibles.length >= 2) return { entiteId: entite.id, cibleId: faibles[0].id, cibleSecondaireId: faibles[1].id };
     }
     if (effet.type === 'equiper-cimetiere') {
-      const armes = [...duel[cote].cimetiere].reverse().filter((id) => carteEstArme(cardById(id)));
+      const armes = [...duel[cote].cimetiere].reverse().filter((id) => !equipementRetire(id) && carteEstArme(cardById(id)));
       const legales = new Set(moteur.rpgCiblesActivationLegales(duel, cote, entite.id) ?? []);
       const porteurs = duel[cote].creatures.filter((candidate) => legales.has(candidate.id))
         .sort((a, b) => valeurEntite(b) - valeurEntite(a));

@@ -354,7 +354,7 @@ test('la croix « retour aux jeux » disparaît dans la coque PC et aucun bouton
 
 test('la vitrine remplit son cadre avec le Masque, Ressac et Brise-lame sans étirer leurs illustrations', () => {
   const hero = page.slice(page.indexOf('<section className="rpg-mode-menu__hero"'), page.indexOf('<div className="rpg-sand-fx"'));
-  assert.match(hero, /\['masque-du-guetteur', 'ressac', 'brise-lame'\]/);
+  assert.match(hero, /\['marteau-du-tonnerre', 'ressac', 'brise-lame'\]/);
   assert.match(hero, /className="rpg-mode-menu__hero-keyart" src=\{cardArt\(id\)\}/);
   assert.match(hero, /data-motion-reduced=\{animReduite/);
   assert.match(battleCss, /\.rpg-mode-menu__hero-keyart\s*\{[^}]*object-fit:\s*cover/s);

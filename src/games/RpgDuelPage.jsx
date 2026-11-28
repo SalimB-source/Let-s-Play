@@ -1,3 +1,4 @@
+import { equipementRetire } from './rpgEquipementsRetires.js';
 import { rpgEtapeVisuelleSite } from './rpgSitesLegendaires.js';
 import RpgReponsesSurPlateau from './RpgReponsesSurPlateau.jsx';
 import { RpgActivationDescription, RpgActivationNote } from './RpgActivationDescription.jsx';
@@ -347,6 +348,7 @@ import {
   rpgConditionEmbuscadeRemplie,
   rpgCibleEmbuscadeLegale,
   rpgActiverArme,
+  rpgCiblesArmeLegales,
   rpgActiverCapacite,
   rpgEngagerPourMana,
   rpgJouerArme,
@@ -1609,7 +1611,7 @@ export function CimetiereCarousel({ cartes, campLabel, onClose, onChoose = null 
                 <div><span className="rpg-graveyard-carousel__detail-eyebrow">Carte sélectionnée</span><h2>{choisie.name}</h2><p className="rpg-graveyard-carousel__type">{choisie.typeLine}</p></div>
               </div>
               <div className="rpg-graveyard-carousel__rule"><span className="rpg-graveyard-carousel__rule-label">Effet de la carte</span>{choisie.text && choisie.text !== '—' ? <p>{choisie.text}</p> : !choisie.activation && <p>Aucun effet particulier.</p>}<RpgActivationDescription carte={choisie} /></div>
-              {onChoose && carteEstArme(choisie) && <button type="button" className="rpg-btn rpg-graveyard-carousel__choose" onClick={() => onChoose(choisie.id)}>Choisir cette arme</button>}
+              {onChoose && carteEstArme(choisie) && !equipementRetire(choisie.id) && <button type="button" className="rpg-btn rpg-graveyard-carousel__choose" onClick={() => onChoose(choisie.id)}>Choisir cette arme</button>}
             </> : <div className="rpg-graveyard-carousel__detail-empty"><span aria-hidden="true">◇</span><p>Sélectionnez une carte pour lire son effet.</p></div>}
           </aside>
         </div>
@@ -5498,7 +5500,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
             {/* Les décors remplissent la vitrine ; paquets et textes restent dans des calques indépendants pour tous les ratios. */}
             <section className="rpg-mode-menu__hero" data-motion-reduced={animReduite ? 'true' : undefined} data-offre-visible={offreActive && diapoAffichee === RPG_OFFRE_DIAPO ? 'true' : undefined} data-promo-visible={promoAffichee ? 'true' : undefined}>
               <div className={`rpg-mode-menu__diaporama${offreActive ? ' has-offre' : ''}`}>
-                {['masque-du-guetteur', 'ressac', 'brise-lame'].map((id, index) => (
+                {['marteau-du-tonnerre', 'ressac', 'brise-lame'].map((id, index) => (
                   <div className={`rpg-mode-menu__diapo${diapoAffichee === index ? ' is-active' : ''}`} key={id} aria-hidden="true">
                     <img className="rpg-mode-menu__hero-keyart" src={cardArt(id)} alt="" />
                   </div>
@@ -12290,20 +12292,21 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
    *  résout pas tout de suite : il attend le clic sur la créature adverse. */
   const activerArmePorteur = (entite, mode = null) => {
     if (!monTour || phase || combatEntrant || cibleEnCours || sacrificeEnCours || mulliganOuvert) { jouerSfx('erreur'); return; }
-    if (mode?.effet?.type === 'degats') {
-      if (!duel.sorcier.creatures.some((cible) => !rpgEstProtegee(cible, cardColors(armeById(entite.arme.carteId))))) {
+    const activation = armeById(entite.arme.carteId)?.activation;
+    if (mode?.effet?.type === 'degats' || activation?.cible) {
+      if (activation?.cible ? !rpgCiblesArmeLegales(duel, 'joueur', entite.id).length : !duel.sorcier.creatures.some((cible) => !rpgEstProtegee(cible, cardColors(armeById(entite.arme.carteId))))) {
         jouerSfx('erreur');
         force();
         return;
       }
       // Déjà en désignation sur la même arme ? Le second clic annule.
-      if (cibleArmeEnCours?.entiteId === entite.id && cibleArmeEnCours?.mode === mode.id) {
+      if (cibleArmeEnCours?.entiteId === entite.id && cibleArmeEnCours?.mode === (mode?.id ?? null)) {
         setCibleArmeEnCours(null);
         jouerSfx('annuler');
         force();
         return;
       }
-      setCibleArmeEnCours({ entiteId: entite.id, mode: mode.id });
+      setCibleArmeEnCours({ entiteId: entite.id, armeId: entite.arme.carteId, mode: mode?.id ?? null });
       jouerSfx('select');
       force();
       return;
@@ -12328,7 +12331,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   /** La proie d'un mode d'arme est désignée : le Trait de sable tombe. */
   const resoudreActivationArme = (entite) => {
     const { entiteId, mode } = cibleArmeEnCours ?? {};
-    setCibleArmeEnCours(null);
     const porteur = duel.joueur.creatures.find((candidate) => candidate.id === entiteId);
     if (!porteur) { jouerSfx('erreur'); force(); return; }
     const etatAvantAction = JSON.stringify(duel);
@@ -12338,6 +12340,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     const options = { mode, cibleId: entite.id };
     const res = rpgActiverArme(duel, 'joueur', porteur.id, options);
     if (res.ok) {
+      setCibleArmeEnCours(null);
       if (modePvp) void envoyerIntentionPvp({ type: 'activer', arme: true, entiteId: porteur.id, options });
       conserverAnnulation(etatAvantAction);
       animerModificationsChamp(champAvantAction, [], debutJournalDestructions);
@@ -13056,6 +13059,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     }
     if (cibleEnCours) {
       resoudreCible(entite, 'joueur');
+      return;
+    }
+    if (cibleArmeEnCours && armeById(cibleArmeEnCours.armeId)?.activation?.effet?.degatsAdjacents) {
+      resoudreActivationArme(entite);
       return;
     }
     if (monTour && !phase && !cibleAttaqueEnCours && !combatEntrant && !reponseActive
@@ -15823,8 +15830,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                           aria-label={`Activer ${carteArme.name}, portée par ${entite.name}, pour ${prix}${mode.label ? ` : ${mode.label}, ${mode.description ?? ''}` : ''}`}
                           onClick={() => activerArmePorteur(entite, mode.id ? mode : null)}
                         >
-                          {compteurs ? '⚔' : '🐍'} {carteArme.name}{mode.label ? ` · ${mode.label}` : ''}
-                          {' '}({compteurs ? `${reserve}●` : carteArme.activation.cout ?? 0})
+                          {compteurs || carteArme.activation.cible ? '⚔' : '🐍'} {carteArme.name}{mode.label ? ` · ${mode.label}` : ''}
+                          {' '}({carteArme.activation.uneFoisParTour ? '1 fois par tour' : compteurs ? `${reserve}●` : carteArme.activation.cout ?? 0})
                         </button>
                       );
                     });
@@ -16136,7 +16143,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                     ...(piocheEnCours ? { '--rpg-draw-delay': `${piocheEnCours.delay}ms` } : {}),
                     ...styleVol,
                   }}
-                  title={['creature', 'hero'].includes(carte.kind) && !carte.ascension ? `Invocation normale à partir du tour ${Math.max(1, Number(carte.cost) || 0)} ; les invocations spéciales ignorent cette limite.` : undefined}
+                  title={carte.kind === 'arme' ? `Jouable à partir du tour ${Math.max(1, Number(carte.cost) || 0)}, sans dépense de mana.` : ['creature', 'hero'].includes(carte.kind) && !carte.ascension ? `Invocation normale à partir du tour ${Math.max(1, Number(carte.cost) || 0)} ; les invocations spéciales ignorent cette limite.` : undefined}
                   data-draw-token={piocheEnCours?.token}
                   data-card-id={carteId}
                   data-hand-index={i}
@@ -16155,7 +16162,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                   data-lien-actif={lienActifMain ? 'true' : undefined}
                   data-pose-en-cours={poseEnCours?.carteId === carteId && groupe.indices.includes(poseEnCours.handIndex) ? 'true' : undefined}
                   data-retour-deck={retourDeckChoisis.includes(`${carteId}#${i}`) ? 'choisie' : retourDeckEnCours?.carteId === carteId && groupe.indices.includes(retourDeckEnCours.handIndex) ? 'source' : undefined}
-                  aria-label={`${carte.name}${exemplaires > 1 ? ` — pile de ${exemplaires} exemplaires identiques` : ''} — ${cardFaceTypeLine(carte)} — couleur ${cardColorLabel(carte)}${estTerrain || carte.cost == null ? '' : ` — coût ${cardCostLabel(carte)}`}${carte.text ? ` — ${texteCombatIndividuel(carte)}` : ''}${['creature', 'hero'].includes(carte.kind) && !carte.ascension ? ` — invocation normale à partir du tour ${Math.max(1, Number(carte.cost) || 0)}` : ''} — cliquer pour ${defausseOuverte ? 'défausser cette carte' : carte.kind === 'magie' ? 'lancer le sort' : cartePrendUneCase(carte) && duel.modeMana === RPG_MODE_MANA_ESSAI ? 'choisir son emplacement sur le champ' : 'la jouer'}${defausseOuverte ? '' : jouable ? `${embuscadeJouable ? ', Invocation spéciale disponible' : ', jouable'} (ou glisser-déposer sur une case)` : ', indisponible pour le moment'}`}
+                  aria-label={`${carte.name}${exemplaires > 1 ? ` — pile de ${exemplaires} exemplaires identiques` : ''} — ${cardFaceTypeLine(carte)} — couleur ${cardColorLabel(carte)}${estTerrain || carte.cost == null ? '' : ` — coût ${cardCostLabel(carte)}`}${carte.text ? ` — ${texteCombatIndividuel(carte)}` : ''}${carte.kind === 'arme' ? ` — jouable à partir du tour ${Math.max(1, Number(carte.cost) || 0)}` : ['creature', 'hero'].includes(carte.kind) && !carte.ascension ? ` — invocation normale à partir du tour ${Math.max(1, Number(carte.cost) || 0)}` : ''} — cliquer pour ${defausseOuverte ? 'défausser cette carte' : carte.kind === 'magie' ? 'lancer le sort' : cartePrendUneCase(carte) && duel.modeMana === RPG_MODE_MANA_ESSAI ? 'choisir son emplacement sur le champ' : 'la jouer'}${defausseOuverte ? '' : jouable ? `${embuscadeJouable ? ', Invocation spéciale disponible' : ', jouable'} (ou glisser-déposer sur une case)` : ', indisponible pour le moment'}`}
                 >
                   <img className="rpg-hand__img" src={cardArt(carte)} alt="" aria-hidden="true" />
                   {rechercheVisuelle?.carteId === carteId && groupe.indices.includes(rechercheVisuelle.index) && <span key={rechercheVisuelle.token} className="rpg-trace-recherche" aria-hidden="true" />}

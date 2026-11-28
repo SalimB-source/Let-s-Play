@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { rpgSouffreMalInvocation } from '../src/games/rpgStatutsCreature.js';
 import { rpgChoisirCouleurMana, rpgConditionEmbuscadeRemplie, rpgDemarrerManaEssai, rpgFinDeTour, rpgMulligan, rpgNouveauDuel, rpgPeutRepondre, rpgJouerCreature, rpgJouerArme, rpgLancerAttaque, rpgPeutAttaquer, rpgPeutBloquerAttaquant, rpgReglerHasard, rpgVainqueur } from '../src/games/rpgDuel.js';
 import { cardById, magieById, RPG_MAGIE_CARDS } from '../src/games/rpgCards.js';
-import { rpgMobaNouveauDuel, rpgMobaChoisirVoieCentrale, rpgMobaCiblesDestruction, rpgMobaCiblesPrise, rpgMobaResoudreDestruction, rpgMobaCiblesSite, rpgMobaResoudreSite, rpgMobaCandidatsRecherche, rpgMobaResoudreRecherche, rpgMobaPlacementCoherent, rpgMobaJouerCreature, rpgMobaJouerArme, rpgMobaResoudreArrivee, rpgMobaDeclarerAttaque, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle, rpgMobaCiblesAttaque, rpgMobaLancerAttaque, rpgMobaLancerMagie, rpgMobaMulligan, rpgMobaTerminerTour, rpgMobaPasserFinDeTour, rpgMobaPasserEffetCreature, rpgMobaPasserSort, rpgMobaPasserCreature, rpgMobaPeutPayer, rpgMobaDefausser, rpgMobaValiderDeck, rpgMobaCreerPartie, MOBA_CARTES_AUTORISEES, MOBA_DECK_ESSAI, MOBA_DECKS } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaNouveauDuel, rpgMobaChoisirVoieCentrale, rpgMobaCiblesDestruction, rpgMobaCiblesPrise, rpgMobaResoudreDestruction, rpgMobaCiblesSite, rpgMobaResoudreSite, rpgMobaCandidatsRecherche, rpgMobaResoudreRecherche, rpgMobaPlacementCoherent, rpgMobaCiblesArme, rpgMobaActiverArme, rpgMobaJouerCreature, rpgMobaJouerArme, rpgMobaResoudreArrivee, rpgMobaDeclarerAttaque, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle, rpgMobaCiblesAttaque, rpgMobaLancerAttaque, rpgMobaLancerMagie, rpgMobaMulligan, rpgMobaTerminerTour, rpgMobaPasserFinDeTour, rpgMobaPasserEffetCreature, rpgMobaPasserSort, rpgMobaPasserCreature, rpgMobaPeutPayer, rpgMobaDefausser, rpgMobaValiderDeck, rpgMobaCreerPartie, MOBA_CARTES_AUTORISEES, MOBA_DECK_ESSAI, MOBA_DECKS } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaChoisirMagieIA } from '../src/games/rpgMobaAI.js';
 import { CARTES_COMBAT_AUDITEES } from '../src/games/rpgMobaAudit.js';
 import { validerDeckManaEssai } from '../src/games/rpgManaEssai.js';
@@ -7531,13 +7531,21 @@ test('Javelot MOBA : la Chercheuse choisit au hasard parmi tous les exemplaires 
   }
 });
 
-test('Javelot MOBA : attachement allié, ciblage de voie et durabilité de combat', () => {
-  const duel=partie();duel.joueur.main=['gardienne-des-portes-de-sable'];duel.joueur.mana.sable=30;const porteur=rpgMobaJouerCreature(duel,'joueur','gardienne-des-portes-de-sable','left',0).entite;rpgFinDeTour(duel);
-  duel.sorcier.main=['gardienne-des-portes-de-sable','gardienne-des-portes-de-sable'];duel.sorcier.mana.sable=30;const cible=rpgMobaJouerCreature(duel,'sorcier','gardienne-des-portes-de-sable','left',0).entite;const ailleurs=rpgMobaJouerCreature(duel,'sorcier','gardienne-des-portes-de-sable','right',0).entite;rpgFinDeTour(duel);
-  duel.joueur.main=['javelot-du-beffroi'];duel.joueur.mana.sable=30;const attach=rpgMobaJouerArme(duel,'joueur','javelot-du-beffroi',porteur.id);assert.equal(attach.ok,true,JSON.stringify(attach));assert.equal(porteur.atk,3);assert.equal(porteur.coupRapide,true);assert.equal(porteur.arme.carteId,'javelot-du-beffroi');assert.equal(porteur.arme.durabilite,1);
-  const choix=rpgMobaCiblesAttaque(duel,'joueur',porteur.id);assert.deepEqual(choix.cibles,[cible.id]);assert.equal(choix.obligatoires,true);assert.equal(rpgMobaDeclarerAttaque(duel,'joueur',[porteur.id],{[porteur.id]:ailleurs.id}).ok,false);
-  assert.equal(rpgMobaDeclarerAttaque(duel,'joueur',[porteur.id],{[porteur.id]:cible.id}).ok,true);const combat=rpgMobaLancerAttaque(duel,'joueur',[porteur.id],{}, {declaree:true});assert.equal(combat.ok,true,JSON.stringify(combat));
-  assert.equal(porteur.arme,null);assert.equal(porteur.atk,1);assert.equal(porteur.coupRapide,false);assert.ok(duel.joueur.cimetiere.includes('javelot-du-beffroi'));assert.equal(ailleurs.pv,4);assert.equal(rpgMobaPlacementCoherent(duel),true);
+test('Javelot MOBA : attachement allié et effet activé dans la voie', () => {
+  const duel = partie(); duel.numeroTour = 10;
+  duel.joueur.main = ['guetteur-du-beffroi'];
+  const porteur = rpgMobaJouerCreature(duel, 'joueur', 'guetteur-du-beffroi', 'left', 0).entite;
+  duel.tour = 'sorcier'; duel.sorcier.main = ['chien-du-guet'];
+  const cible = rpgMobaJouerCreature(duel, 'sorcier', 'chien-du-guet', 'left', 0).entite;
+  quotaLibre(duel, 'sorcier'); duel.sorcier.main = ['chien-du-guet'];
+  const ailleurs = rpgMobaJouerCreature(duel, 'sorcier', 'chien-du-guet', 'right', 0).entite;
+  duel.tour = 'joueur'; duel.joueur.main = ['javelot-du-beffroi'];
+  assert.ok(rpgMobaJouerArme(duel, 'joueur', 'javelot-du-beffroi', porteur.id).ok);
+  assert.equal(porteur.coupRapide, false); assert.equal(porteur.arme.durabilite, 1);
+  assert.deepEqual(rpgMobaCiblesArme(duel, 'joueur', porteur.id), [cible.id]);
+  assert.equal(rpgMobaActiverArme(duel, 'joueur', porteur.id, ailleurs.id).raison, 'cible');
+  const avant = cible.pv; assert.ok(rpgMobaActiverArme(duel, 'joueur', porteur.id, cible.id).ok);
+  assert.equal(cible.pv, avant - 1); assert.equal(rpgMobaPlacementCoherent(duel), true);
 });
 
 test('Javelot MOBA : seul le contre de carte peut intercepter une annonce payée', () => {

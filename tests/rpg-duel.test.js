@@ -1177,8 +1177,8 @@ test('la révision Neige : nouvelles valeurs, nouvelles valkyries et cinq peintu
     ['eclair-du-marteau', 'neige-eclair-marteau-v5'],
     ['brume-du-fjord', 'neige-souls-cendres-v1'],
     ['hurlement-du-blizzard', 'neige-hurlement-grizzli-v2'],
-    // Et la hache de la banquise a quitté sa révision dédiée pour la passe.
-    ['hache-de-la-banquise', 'armurerie-sangles-v2'],
+    // La hache flotte désormais sur un fond élémentaire coloré.
+    ['hache-de-la-banquise', 'armes-flottantes-v1'],
   ]) {
     const chemin = fileURLToPath(new URL(`../public/cards/${art}.jpg`, import.meta.url));
     assert.deepEqual(dimensionsJpeg(chemin), [CARD_ART_LARGEUR, CARD_ART_HAUTEUR],

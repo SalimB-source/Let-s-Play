@@ -83,7 +83,7 @@ export function rpgCheminLibre(duel, depart, arrivee, entite = null) {
   // **L'Envol passe par-dessus les corps.** Le chemin n'arrête pas une créature
   // volante : elle ne traverse pas une case tenue, elle la survole. Elle ne s'y
   // arrête pas pour autant — la case d'arrivée doit rester vide.
-  if (entite && duelCardById(entite.carteId)?.envol) return true;
+  if (entite?.envol) return true;
   const occupees = casesOccupees(duel);
   const dr = Math.sign(arrivee.rangee - depart.rangee);
   const dc = Math.sign(arrivee.colonne - depart.colonne);

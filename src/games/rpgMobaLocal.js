@@ -10,13 +10,13 @@ import { rpgMobaCiblesIndividuelles, rpgMobaCibleIndividuelleEncoreLegale } from
 import { MOBA_ABORDAGE_IMPRIME, CARTES_COMBAT_AUDITEES } from './rpgMobaAudit.js';
 import { candidatsRenfortChoisi } from './rpgRenforts.js';
 import {
-  rpgActiverEffetReponse, rpgPeutActiverCapacite, rpgCiblesActivationLegales, rpgChampionsActivationLegales, rpgActiverCapacite, rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi, rpgAppliquerBannieresAttaque, rpgDeclencherBlocage, rpgDefausserCarte, rpgDemarrerManaEssai, rpgFinDeTour, rpgJouerCreature, rpgJouerArme, rpgSortACibleValide,
+  rpgActiverArme, rpgPeutActiverArme, rpgCiblesArmeLegales, rpgActiverEffetReponse, rpgPeutActiverCapacite, rpgCiblesActivationLegales, rpgChampionsActivationLegales, rpgActiverCapacite, rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi, rpgAppliquerBannieresAttaque, rpgDeclencherBlocage, rpgDefausserCarte, rpgDemarrerManaEssai, rpgFinDeTour, rpgJouerCreature, rpgJouerArme, rpgSortACibleValide,
   rpgEstProtegee, rpgEstProtegeeDesSorts, rpgPeutAttaquer, rpgPeutPayer, rpgConditionEmbuscadeRemplie, rpgConsommerSoinsCreatureMoba, rpgConsommerDegatsCapaciteMoba, rpgConsommerPiochesRetourExilMoba, rpgPriseEnCaleLegale, arriveeACibleLegale,
   rpgResoudreEchangeIndividuelMoba, rpgRessacMobaArrivee, rpgLancerMagie, rpgMulligan, rpgNouveauDuel, rpgPiocher, rpgPresenterRechercheMoba,
   rpgOuvrirFinDeTour, rpgPreparerDefausseFinDeTour, rpgResoudreSiteCible, rpgDissiperSiteSansCibleMoba, rpgResoudreDestructionCiblee, rpgDissiperDestructionsSansCible, rpgResoudreArriveeCiblee, rpgResoudreEffetCreatureEnAttente, rpgRetirerEntitesConquete,
 } from './rpgDuel.js';
 import { RPG_MODE_MANA_ESSAI, validerDeckManaEssai } from './rpgManaEssai.js';
-import { invocationPossible, limiteInvocationMoba, retoursAuDeckInvocation, victimesInvocation, rpgInvocationSpecialeSurSonTour } from './rpgInvocation.js';
+import { invocationPossible, limiteInvocationMoba, limiteTourArme, retoursAuDeckInvocation, victimesInvocation, rpgInvocationSpecialeSurSonTour } from './rpgInvocation.js';
 import { MOBA_EMBUSCADES_CONDITIONS, rpgMobaConditionSpeciale } from './rpgMobaEmbuscades.js';
 import { MOBA_RAPIDITE_EMBUSCADES, rpgMobaConditionRapidite } from './rpgMobaRapidite.js';
 import { MOBA_EMBUSCADES_IMPRIMEES, rpgMobaConditionImprimee } from './rpgMobaEmbuscadesImprimees.js';
@@ -30,7 +30,7 @@ const JETONS_COMBAT_AUDITES = new Set(['petit-orochi', 'shabti', 'samourai-du-da
 const combatAudite = (entite) => CARTES_COMBAT_AUDITEES.has(entite.carteId)
   || (entite.jeton === true && JETONS_COMBAT_AUDITES.has(entite.carteId));
 // Only the explicitly audited printed weapons may enter. Printed Vol de vie and the audited sabres are lane-adapted; arbitrary grants stay gated.
-export const MOBA_ARMES = Object.freeze(['sabre-maudit', 'javelot-du-beffroi', 'cuirasse-de-sel', 'braise-et-sable', 'takouba-des-pistes', 'armure-de-cendres', 'sabre-du-croissant-noir', 'hache-de-la-banquise', 'lance-de-givre', 'khopesh-d-or', 'licou-du-chien-de-sable', 'harnais-du-mehari', 'masque-du-guetteur', 'jitte-d-amayas', 'lance-de-la-lune-givree', 'sandales-de-tislit', 'grappin-d-abordage', 'baton-des-citernes', 'lame-des-ergs', 'takouba-de-tin-hinan', 'sphere-de-rotation']);
+export const MOBA_ARMES = Object.freeze(['marteau-du-tonnerre', 'sabre-maudit', 'javelot-du-beffroi', 'cuirasse-de-sel', 'braise-et-sable', 'takouba-des-pistes', 'armure-de-cendres', 'sabre-du-croissant-noir', 'hache-de-la-banquise', 'lance-de-givre', 'khopesh-d-or', 'jitte-d-amayas', 'lance-de-la-lune-givree', 'sandales-de-tislit', 'grappin-d-abordage', 'baton-des-citernes', 'lame-des-ergs', 'takouba-de-tin-hinan', 'sphere-de-rotation']);
 const equipementAudite = (entite) => (!entite.arme || MOBA_ARMES.includes(entite.arme.carteId)) && (entite.armes ?? []).every((id) => id === 'sabre-maudit')
   && (!entite.volDeVie || Boolean(duelCardById(entite.carteId)?.volDeVie) || (entite.armes ?? []).includes('sabre-maudit') || ['sabre-du-croissant-noir', 'sabre-maudit'].includes(entite.arme?.carteId));
 
@@ -142,7 +142,7 @@ export function rpgMobaCreerPartie(joueur, sorcier, options = {}) {
 /** Seules les invocations normales de créatures sont limitées par tour. */
 export function rpgMobaLimiteCarte(duel, side, carte) {
   if (!duel?.moba || !MOBA_SIDES.includes(side) || !carte) return null;
-  return limiteInvocationMoba(duel, side, carte);
+  return limiteTourArme(duel, carte) ?? limiteInvocationMoba(duel, side, carte);
 }
 
 /** Whether a displayed card can be paid, including a legal lane for life prices. */
@@ -977,6 +977,29 @@ export function rpgMobaChoixActivation(duel, side, sourceId) {
       .map(armeCarteId => ({ cibleId: porteur.id, armeCarteId })));
 }
 
+/** Activation d'arme auditée : mêmes garde-fous que les capacités en Conquête. */
+export function rpgMobaCiblesArme(duel, side, sourceId) {
+  if (!duel?.moba || !MOBA_SIDES.includes(side) || !rpgMobaPlacementCoherent(duel)
+    || duel.moba.winner || duel.fin?.gagnant || duel.fin?.nul || duel.tour !== side
+    || !duel.manaEssaiDemarre || !['principale', 'principale2'].includes(duel.phase)
+    || duel.fenetreReponse || duel.finDeTour || duel.combatDeclare || duel.moba.centerChoice
+    || duel.mobaRechercheEnAttente || duel.mobaCreatureEnAttente || duel.mobaSortEnAttente
+    || duel.arriveeEnAttente || duel.effetCreatureEnAttente || duel.destructionsEnAttente?.length
+    || duel.defausseEnAttente || duel.siteEnAttente || duel.renfortChoixEnAttente
+    || duel.annonce || duel.boualemEnAttente || duel[side].manaChoixEnAttente) return [];
+  const source = duel[side].creatures.find(e => e.id === sourceId);
+  if (!['marteau-du-tonnerre', 'javelot-du-beffroi'].includes(source?.arme?.carteId) || !rpgPeutActiverArme(duel, side, sourceId)) return [];
+  if (MOBA_SIDES.some(c => duel[c].creatures.some(e => !combatAudite(e) || !equipementAudite(e) || !caleAuditee(duel, c, e)))) return [];
+  return rpgCiblesArmeLegales(duel, side, sourceId);
+}
+
+export function rpgMobaActiverArme(duel, side, sourceId, cibleId) {
+  if (!rpgMobaCiblesArme(duel, side, sourceId).includes(cibleId)) return fail('cible');
+  const result = rpgActiverArme(duel, side, sourceId, { cibleId });
+  if (result.ok) synchroniserSorties(duel);
+  return result;
+}
+
 /** Annonce payée uniquement après validation de tous les choix. */
 export function rpgMobaActiverCapacite(duel, side, sourceId, choix = {}) {
   const legal = rpgMobaChoixActivation(duel, side, sourceId).some(c => c.cibleId === choix.cibleId
@@ -1004,7 +1027,8 @@ export function rpgMobaJouerArme(duel, side, cardId, cibleId = null, { ouvrirRep
     || duel.fenetreReponse || duel.finDeTour || duel.combatDeclare || duel.arriveeEnAttente || duel.effetCreatureEnAttente
     || duel.destructionsEnAttente?.length || duel.defausseEnAttente || duel.siteEnAttente || duel.mobaRechercheEnAttente) return fail('timing');
   if (!MOBA_ARMES.includes(cardId)) return fail('effet-non-pris-en-charge');
-  if (rpgMobaLimiteCarte(duel, side, armeById(cardId))) return fail('arme-limite');
+  const limiteArme = rpgMobaLimiteCarte(duel, side, armeById(cardId));
+  if (limiteArme) return fail(limiteArme);
   if (MOBA_SIDES.some((cote) => duel[cote].creatures.some((e) => !combatAudite(e) || !equipementAudite(e) || !caleAuditee(duel, cote, e)))) return fail('effet-non-pris-en-charge');
   const cible = duel[side].creatures.find((entity) => entity.id === cibleId);
   const vivante = cardId === 'lame-des-ergs' && cibleId == null;

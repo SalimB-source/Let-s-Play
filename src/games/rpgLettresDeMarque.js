@@ -440,7 +440,7 @@ export const RPG_LETTRES_DE_MARQUE_ARMES = [
   carte({
     id: 'grappin-d-abordage',
     name: 'Grappin d’abordage',
-    kind: 'arme',
+    kind: 'arme', cost: 4,
 
     rarity: 'rare',
     typeLine: 'Arme — Grappin',

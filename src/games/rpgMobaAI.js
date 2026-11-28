@@ -12,9 +12,31 @@ import { rpgPeutAttaquer, rpgPeutBloquerAttaquant, rpgEstProtegee, rpgReglerHasa
 import {
   MOBA_ARMES, MOBA_ARRIVEES_ALLIEES, MOBA_ARRIVEES_NEUTRES, MOBA_MAGIES_ALLIEES, MOBA_MAGIES_CIBLEES, MOBA_MAGIES_ESSAI, MOBA_MAGIES_SPATIALES,
   MOBA_CONTRESORTS, MOBA_MAGIES_IMMEDIATES, MOBA_MAGIES_REANIMATION, MOBA_MAGIES_PRIX, MOBA_MAGIES_SOINS, MOBA_MAGIES_TRANSFERT, MOBA_MAGIES_VOIES,
-  rpgMobaChoixActivation, rpgMobaResoudreRecherche, rpgMobaPeutEmbuscade, rpgMobaInvocationSpecialeDisponible, rpgMobaSacrificesInvocation, rpgMobaJouerCreature, rpgMobaJouerArme, rpgMobaLancerMagie, rpgMobaCiblesDestruction, rpgMobaCiblesSite, rpgMobaResoudreSite, rpgMobaResoudreDestruction, rpgMobaResoudreArrivee, rpgMobaCandidatsRecherche, rpgMobaCiblesPrise, rpgMobaCiblesOni,
+  rpgMobaCiblesArme, rpgMobaChoixActivation, rpgMobaResoudreRecherche, rpgMobaPeutEmbuscade, rpgMobaInvocationSpecialeDisponible, rpgMobaSacrificesInvocation, rpgMobaJouerCreature, rpgMobaJouerArme, rpgMobaLancerMagie, rpgMobaCiblesDestruction, rpgMobaCiblesSite, rpgMobaResoudreSite, rpgMobaResoudreDestruction, rpgMobaResoudreArrivee, rpgMobaCandidatsRecherche, rpgMobaCiblesPrise, rpgMobaCiblesOni,
   rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle, rpgMobaPasserSort, rpgMobaPasserCreature, rpgMobaPasserEffetCreature,
 } from './rpgMobaLocal.js';
+
+/** Ne frappe que si les dégâts ennemis l'emportent sur les dégâts alliés. */
+export function rpgMobaChoisirArmeIA(duel, side = 'sorcier') {
+  let meilleur = null;
+  for (const source of duel[side].creatures) {
+    for (const id of rpgMobaCiblesArme(duel, side, source.id)) {
+      const cible = duel[autre(side)].creatures.find(e => e.id === id);
+      if (!cible) continue;
+      const arme = cardById(source.arme?.carteId);
+      const effet = arme?.activation?.effet;
+      const score = [side, autre(side)].reduce((total, camp) => total + duel[camp].creatures
+        .filter(e => cardById(e.carteId)?.kind !== 'site' && (e.id === id || (effet?.degatsAdjacents && mobaPartageVoie(duel.moba, cible.mobaLane, e.mobaLane)))
+          && !e.bouclier && !e.bouclierLumiere && !rpgEstProtegee(e, cardColors(arme)))
+        .reduce((n, e) => n + (camp === side ? -1 : 1) * Math.min(e.pv, e.id === id ? effet.amount : effet.degatsAdjacents), 0), 0);
+      if (score > 0 && (!meilleur || score > meilleur.score)) meilleur = { sourceId: source.id, cibleId: id, score };
+    }
+  }
+  return meilleur;
+}
+
+// Alias conservé pour les lecteurs de l’ancienne API.
+export const rpgMobaChoisirMarteauIA = rpgMobaChoisirArmeIA;
 
 /** N'engager l'activation que si l'échange ou l'équipement est favorable. */
 export function rpgMobaChoisirActivationIA(duel, side = 'sorcier') {
@@ -350,7 +372,6 @@ function rpgMobaChoisirMagieIASurCopie(duel, side = 'sorcier', reaction = false)
         + (simulation.defausseEnAttente?.cote === enemy ? simulation.defausseEnAttente.restant : 0);
       score += discardedEnemy * 2;
       // Licou's delayed draw is only insurance while its bearer survives.
-      if (id === 'licou-du-chien-de-sable' && simulation[side].deck.length && simulation[side].creatures.some((e) => e.id === cible && e.arme?.carteId === id)) score += 1.25;
       // Fog helps only when it can prevent the opponent's declared combat.
       if (id === 'grand-voile-blanc' && reaction && duel.combatDeclare?.cote === enemy) {
         score += duel[enemy].creatures.filter((e) => duel.combatDeclare.attaquants.includes(e.id))

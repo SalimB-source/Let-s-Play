@@ -1,3 +1,4 @@
+import { equipementRetire } from './rpgEquipementsRetires.js';
 /**
  * La bourse du Souk : les crédits ◈, les quêtes du jour **et le profil** d'un joueur.
  *
@@ -716,6 +717,7 @@ export function useSablierBourse({
    * qu'elle croit encore absente, et un appel direct ne contourne pas la règle.
    */
   const acheterIllustration = useCallback((cardId) => {
+    if (equipementRetire(cardId)) return { ok: false, raison: 'equipement-retire' };
     const avant = etatRef.current;
     const collection = collectionJoueur({
       acquis: chargerAcquis(),

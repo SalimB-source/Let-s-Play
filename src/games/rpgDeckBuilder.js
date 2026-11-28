@@ -1,3 +1,4 @@
+import { equipementRetire } from './rpgEquipementsRetires.js';
 import { sortTransfere } from './rpgSortsTransferes.js';
 import { RPG_DECKS_THEMATIQUES } from './rpgDecksThematiques.js';
 /**
@@ -123,7 +124,7 @@ export function normaliserDeckMaison(value) {
   if (!id) return null;
   const nomBrut = typeof value.nom === 'string' ? value.nom.trim().slice(0, RPG_DECK_NOM_MAX) : '';
   const cardIds = (Array.isArray(value.cardIds) ? value.cardIds : [])
-    .filter((idCarte) => typeof idCarte === 'string' && (sortTransfere(idCarte) || carteJouableSansTerrain(cardById(idCarte))));
+    .filter((idCarte) => typeof idCarte === 'string' && (sortTransfere(idCarte) || equipementRetire(idCarte) || carteJouableSansTerrain(cardById(idCarte))));
   const boxArt = typeof value.boxArt === 'string' && cardById(value.boxArt) ? value.boxArt : null;
   const couleurs = couleursDeckMaison(cardIds);
   return {
@@ -287,6 +288,7 @@ export function compteExemplaires(cardIds) {
 export function peutAjouterCarte(cardId, cardIds, collection = null, comptes = null) {
   const carte = cardById(cardId);
   if (!carte) return { ok: false, raison: 'Carte inconnue.' };
+  if (equipementRetire(cardId)) return { ok: false, raison: 'Cet équipement est retiré du jeu et ne peut plus être ajouté.' };
   if (sortTransfere(cardId)) return { ok: false, raison: 'Ce sort est devenu une capacité de créature et ne peut plus être ajouté.' };
   if (!carteJouableSansTerrain(carte)) return { ok: false, raison: 'Carte hors format : le mana est automatique, sans terrain.' };
   if (cardIds.length >= RPG_DECK_TAILLE) return { ok: false, raison: 'Deck plein : 30 cartes au maximum.' };
@@ -362,6 +364,9 @@ export function remplacerSortsDansDeck(cardIds, collection = null, comptes = nul
 export function reparerDeckHorsStock(cardIds, collection = null, comptes = null) {
   const bruts = Array.isArray(cardIds) ? cardIds : [];
   const rendu = { cardIds: [...bruts], retires: 0, ajoutes: 0, modifie: false };
+  // Ne jamais réécrire un deck personnel contenant un équipement retiré :
+  // son propriétaire choisira lui-même le remplacement dans l'atelier.
+  if (bruts.some(equipementRetire)) return rendu;
   // Les sorts ne sont remplacés qu'après lecture du stock complet : aucune
   // autre carte du deck n'est retirée pendant cette migration.
   if (bruts.some(sortTransfere)) return remplacerSortsDansDeck(bruts, collection, comptes);

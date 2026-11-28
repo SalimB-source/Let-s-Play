@@ -60,6 +60,11 @@ const SET_NEIGE_SOULS_VERSION = 'neige-souls-cendres-v1';
 const SANS_TEINTE = 'sans-teinte-v1';
 
 const CARD_ART_CACHE_VERSIONS = {
+  'marteau-du-tonnerre': 'armes-flottantes-v1',
+  'arc-de-givre': 'arc-de-givre-unique-v2',
+  'arbalete-de-precision': 'armes-flottantes-v1',
+  'carquois-de-braise': 'armes-flottantes-v1',
+  'arc-long-des-dunes': 'armes-flottantes-v1',
   'chevalier-sacre-des-braises': 'chevalier-blond-balafre-v5',
   'gardienne-des-sables-ensevelis': 'sables-ensevelis-ames-grises-v1',
   'valkyrie-de-la-derniere-aurore': 'ascension-pegase-dore-v3',
@@ -99,8 +104,8 @@ const CARD_ART_CACHE_VERSIONS = {
   'souverain-de-la-lune-noire': 'lune-heros-v4',
   'voile-de-la-lune-noire': 'lune-magie-v4',
   'ressac-de-la-lune-noire': 'lune-magie-v4',
-  'sabre-du-croissant-noir': 'lune-armurerie-v4',
-  'lance-de-la-lune-givree': 'lune-armurerie-v3',
+  'sabre-du-croissant-noir': 'armes-flottantes-v1',
+  'lance-de-la-lune-givree': 'armes-flottantes-v1',
   // Lettres de Marque : les Sites changent de peinture à chaque Heure.
   // Devenue « La légende du Hollandais volant » : vaisseau fantôme
   // photoréaliste, repeint sous son ancien nom de fichier.
@@ -127,7 +132,7 @@ const CARD_ART_CACHE_VERSIONS = {
   // Tojiro refait de zéro : trois sabres en plein bond, cheveux blancs
   // argentés et aura de flammes en spirale au-dessus des ruines.
   'tojiro-le-pourfendeur': 'tojiro-souls-aura-brasier-v9',
-  'sabre-maudit': 'armurerie-sangles-v1',
+  'sabre-maudit': 'armes-flottantes-v1',
   'montagne-du-soleil-rouge': 'montagne-kaiga-soleil-rouge-v1',
   // Soleil rouge uniquement : refonte kaiga / nihonga, personnages en action.
   // L'archer samouraï arrive avec sa peinture dédiée, refaite dans l'huile
@@ -206,20 +211,18 @@ const CARD_ART_CACHE_VERSIONS = {
   'kusayla-roi-des-imazighen': 'kusayla-roi-imazigh-v3',
   'guepard': 'guepard-jeton-v1',
   'chien-du-guet': 'sable-souls-desore-v3',
-  // Les équipements sont exposés dans une armurerie sombre.
-  'grappin-d-abordage': 'armurerie-sangles-v2',
-  'takouba-des-pistes': 'armurerie-sangles-v2',
-  'sandales-de-tislit': 'armurerie-sangles-v2',
-  'cuirasse-de-sel': 'armurerie-sangles-v3',
-  // Le javelot rejoint lui aussi l’armurerie.
-  'javelot-du-beffroi': 'armurerie-sangles-v3',
-  'licou-du-chien-de-sable': 'armurerie-sangles-v1',
-  // Fin du set Sable : les trois dernières armes et les trois dernières magies.
-  'harnais-du-mehari': 'armurerie-sangles-v1',
-  'masque-du-guetteur': 'armurerie-sangles-v1',
-  'jitte-d-amayas': 'armurerie-sangles-v1',
-  'lame-des-ergs': 'armurerie-sangles-v1',
-  'takouba-de-tin-hinan': 'armurerie-sangles-v1',
+  // Peintures d’équipements : les nouvelles pièces flottent sur un fond élémentaire.
+  'grappin-d-abordage': 'armes-flottantes-v1',
+  'takouba-des-pistes': 'armes-flottantes-v1',
+  'sandales-de-tislit': 'armes-flottantes-v1',
+  'cuirasse-de-sel': 'armes-flottantes-v1',
+  'javelot-du-beffroi': 'armes-flottantes-v1',
+  'licou-du-chien-de-sable': 'armes-flottantes-v1',
+  'harnais-du-mehari': 'armes-flottantes-v1',
+  'masque-du-guetteur': 'armes-flottantes-v1',
+  'jitte-d-amayas': 'armes-flottantes-v1',
+  'lame-des-ergs': 'armes-flottantes-v1',
+  'takouba-de-tin-hinan': 'armes-flottantes-v1',
   'lettre-de-marque': 'sable-souls-desore-v3',
   'le-grand-debarquement': 'sable-souls-desore-v3',
   'rapport-du-greffier': 'sable-souls-desore-v3',
@@ -258,8 +261,8 @@ const CARD_ART_CACHE_VERSIONS = {
   // repensée : un serpent unique et anatomiquement cohérent encercle le globe.
   // Sa révision dédiée l’emporte sur celle du set Neige.
   'serpent-du-monde': 'serpent-terre-nihonga-v1',
-  'armure-de-cendres': 'armurerie-metal-fusion-separe-v7',
-  'baton-des-citernes': 'armurerie-sangles-v2',
+  'armure-de-cendres': 'armes-flottantes-v1',
+  'baton-des-citernes': 'armes-flottantes-v1',
   'djinn-de-foudre': 'sable-souls-desore-v3',
   'sonneur-fele': 'plein-art-cloche-v1',
   // La Dame protège une enfant sous ses ailes dorées.
@@ -291,7 +294,7 @@ const CARD_ART_CACHE_VERSIONS = {
   'pere-des-corbeaux': 'neige-souls-cendres-v1',
   'poigne-de-givre': 'neige-loup-gele-souls-v2',
   'volva-soigneuse': 'volva-soigneuse-souls-v1',
-  'braise-et-sable': 'arc-fleche-souls-lueur-v3',
+  'braise-et-sable': 'armes-flottantes-v1',
   'verglas': 'neige-souls-cendres-v1',
   'embuscade': 'neige-souls-cendres-v1',
   'defi-du-jarl': 'neige-souls-cendres-v1',
@@ -353,7 +356,7 @@ const CARD_ART_CACHE_VERSIONS = {
   // appliqué à la peinture — a ensuite été **retiré** : ces cartes sont
   // revenues à l'os et à la suie, sans virage. Les six cartes du Corbeau des
   // neuf nuits, elles, n'ont jamais reçu de teinte.
-  'khopesh-d-or': 'armurerie-sangles-v2',
+  'khopesh-d-or': 'armes-flottantes-v1',
   'chacal-du-seuil': SANS_TEINTE,
   'ouvrier-du-natron': SANS_TEINTE,
   'gardienne-de-la-balance': SANS_TEINTE,
@@ -387,7 +390,7 @@ const CARD_ART_CACHE_VERSIONS = {
   // virage est **retiré**, les peintures reviennent à l'ardoise froide.
   'yamina': SANS_TEINTE,
   'boualem': SANS_TEINTE,
-  'baton-des-citernes': 'armurerie-sangles-v2',
+  'baton-des-citernes': 'armes-flottantes-v1',
   'porteuse-de-cruches': SANS_TEINTE,
   'pilote-de-la-carreira': SANS_TEINTE,
   'source-de-bimini': SANS_TEINTE,
@@ -421,14 +424,11 @@ const CARD_ART_CACHE_VERSIONS = {
   'maree-contraire': SANS_TEINTE,
   'ressac': SANS_TEINTE,
   'courant-de-retour': SANS_TEINTE,
-  // Les deux armes : la lance seule dans la glace, la hache plantée dans la
-  // banquise — aucune main, aucun porteur, et plus d'aurore colorée.
-  'lance-de-givre': 'armurerie-sangles-v2',
-  'hache-de-la-banquise': 'armurerie-sangles-v2',
-  // La Hache est seule, sa lame plantée dans la banquise : aucun porteur
-  // ne vient concurrencer l’arme dans la nouvelle illustration.
-  'sphere-de-rotation': 'armurerie-sangles-v1',
-  'pilon-du-fossoyeur': 'armurerie-sangles-v1',
+  // La lance et la hache flottent désormais dans une tempête de givre colorée.
+  'lance-de-givre': 'armes-flottantes-v1',
+  'hache-de-la-banquise': 'armes-flottantes-v1',
+  'sphere-de-rotation': 'armes-flottantes-v1',
+  'pilon-du-fossoyeur': 'armes-flottantes-v1',
 };
 /**
  * La Tour Oubliée a d'abord été peinte en encrage BD, puis entièrement

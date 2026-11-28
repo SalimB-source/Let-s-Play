@@ -48,7 +48,7 @@ export function GuideCard({ carte, cardArt }) {
         {carte.kind !== 'terrain' && carte.cost != null && <span
           className={`rpg-card-guide__cost${degradeCout ? ' rpg-card-guide__cost--hybride' : ''}`}
           style={degradeCout ? { '--rpg-hybrid-cost-bg': degradeCout } : undefined}
-          aria-label={`Coût : ${carte.cost} mana${exigencesCout ? `, dont ${exigencesCout}` : ''}`}
+          aria-label={`Coût imprimé : ${carte.cost}${exigencesCout ? `, dont ${exigencesCout}` : ''}`}
         >{carte.cost}</span>}
       </div>
       <div className="rpg-card-guide__details">

@@ -1,3 +1,4 @@
+import { equipementRetire } from './rpgEquipementsRetires.js';
 /**
  * Les crédits du Sablier — le portefeuille du Souk.
  *
@@ -353,6 +354,7 @@ export function acheterIllustration(portefeuille, { carteId, prix, possedee = tr
   const id = String(carteId ?? '').trim();
   const tarif = entierPositif(prix);
   if (!id) return { ok: false, raison: 'carte-inconnue', portefeuille: base, prix: tarif };
+  if (equipementRetire(id)) return { ok: false, raison: 'equipement-retire', portefeuille: base, prix: tarif };
   if (!tarif) return { ok: false, raison: 'prix-invalide', portefeuille: base, prix: 0 };
   if (possedee === false) {
     return { ok: false, raison: 'carte-non-possédée', portefeuille: base, prix: tarif };

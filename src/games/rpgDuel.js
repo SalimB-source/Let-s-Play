@@ -1,7 +1,8 @@
+import { equipementRetire } from './rpgEquipementsRetires.js';
 import { cibleDegatsActivationAccessible } from './rpgCiblageActivation.js';
 import { sortTransfere } from './rpgSortsTransferes.js';
 import { rpgSouffreMalInvocation } from './rpgStatutsCreature.js';
-import { campPoseDe, positionDe } from './rpgChamp.js';
+import { campPoseDe, positionDe, distanceEntreCreatures } from './rpgChamp.js';
 export { rpgSouffreMalInvocation } from './rpgStatutsCreature.js';
 import { ajouterCarteEnMainOuReserve, combinaisonsAscension, estCarteAscension, reserveAscensionInitiale, timingAscensionValide, validerMateriauxAscension } from './rpgAscension.js';
 import { noterSortieCimetiere } from './rpgCimetiereAnimation.js';
@@ -10,7 +11,7 @@ import { zoneFormeCarte } from './rpgZoneCartes.js';
 import { entiteDansZone, libelleZone, meilleureZone, zoneValide } from './rpgZones.js';
 import { porteeEffetCarte } from './rpgPorteesCartes.js';
 import { cibleDeLEffetAPortee } from './rpgPortees.js';
-import { sacrificesInvocation, victimesInvocation, invocationPossible, limiteInvocationMoba, marquerInvocationMoba, rpgInvocationSpecialeSurSonTour, retoursAuDeckInvocation, rpgNumeroTour } from './rpgInvocation.js';
+import { sacrificesInvocation, victimesInvocation, invocationPossible, limiteInvocationMoba, limiteTourArme, marquerInvocationMoba, rpgInvocationSpecialeSurSonTour, retoursAuDeckInvocation, rpgNumeroTour } from './rpgInvocation.js';
 import { ciblesDefenseur, estDefenseur } from './rpgDefenseur.js';
 import { procElementDistance, RPG_PROC_ELEMENT_CHANCE } from './rpgCartesIconeType.js';
 import { attaqueDirecteSurLesLignes, caseAutorisee, caseChoisissable, caseParDefaut, casesLibresPour, champMax, filtreLigne, ligneDeCase, ligneDePose, lignesActives, RPG_LIGNE_FOND, RPG_LIGNE_FRONT, positionDeCase, RPG_LIGNES_CASES } from './rpgLignes.js';
@@ -823,6 +824,7 @@ function piocherCarteDeType(duel, cote, type, typeCarte = null, typePresentation
   if (!camp?.deck?.length || !type) return null;
   const candidates = [];
   camp.deck.forEach((carteId, index) => {
+    if (equipementRetire(carteId)) return;
     const fiche = typeCarte ? cardById(carteId) : null;
     if (typeCarte === 'arme' ? carteEstArme(fiche)
       : typeCarte ? fiche?.kind === typeCarte : cardHasPrintedType(carteId, type)) candidates.push(index);
@@ -1083,7 +1085,7 @@ export function rpgPeutActiverCapacite(duel, cote, entiteId) {
   // L'effet reste dépensé pour cette présence jusqu'à sa sortie du jeu.
   if (entite.activationUtiliseeMatch || entite.activationUtiliseeCeTour) return false;
   if (activation.effet?.type === 'degats' && activation.cible !== 'aucune' && !activation.effet?.choixDegats && !rpgCiblesActivationLegales(duel, cote, entiteId)?.length) return false;
-  if (activation.effet?.type === 'equiper-cimetiere' && (!duel[cote].cimetiere.some((id) => carteEstArme(cardById(id))) || !rpgCiblesActivationLegales(duel, cote, entiteId)?.length)) return false;
+  if (activation.effet?.type === 'equiper-cimetiere' && (!duel[cote].cimetiere.some((id) => !equipementRetire(id) && carteEstArme(cardById(id))) || !rpgCiblesActivationLegales(duel, cote, entiteId)?.length)) return false;
   if (activation.effet?.type === 'combat' && ((activation.effet.sourceCible === 'creature-amie' && !rpgChampionsActivationLegales(duel, cote, entiteId).length) || !rpgCiblesActivationLegales(duel, cote, entiteId)?.length)) return false;
   if (activation.effet?.type === 'reanimation' && (!candidatsReanimation(duel, cote, activation.effet).length || !emplacementRenfort(duel, cote))) return false;
   if (activation.effet?.type === 'renfort-ascension' && (!planRenfortAscension(duel[cote], activation.effet).length || !emplacementRenfort(duel, cote))) return false;
@@ -1211,7 +1213,7 @@ export function rpgActiverCapacite(duel, cote, entiteId, cibleId, { attendreRepo
   if (cibleSecondaireId && (!activation.effet?.choixDegats || cibleSecondaireId === cibleId
     || !rpgCiblesActivationLegales(duel, cote, entiteId, { plusieursCibles: true })?.includes(cibleSecondaireId))) return { ok: false, raison: 'cible' };
   if (activation.effet?.type === 'combat' && activation.effet.sourceCible === 'creature-amie' && !rpgChampionsActivationLegales(duel, cote, entiteId).includes(championId)) return { ok: false, raison: 'champion' };
-  if (activation.effet?.type === 'equiper-cimetiere' && (!camp.cimetiere.includes(armeCarteId) || !carteEstArme(cardById(armeCarteId)))) return { ok: false, raison: 'arme-cimetiere' };
+  if (activation.effet?.type === 'equiper-cimetiere' && (!camp.cimetiere.includes(armeCarteId) || equipementRetire(armeCarteId) || !carteEstArme(cardById(armeCarteId)))) return { ok: false, raison: 'arme-cimetiere' };
   if (activation.effet?.type === 'reanimation' && (!candidatsReanimation(duel, cote, activation.effet).length || !emplacementRenfort(duel, cote))) return { ok: false, raison: 'cible' };
   if (activation.effet?.type === 'renfort-ascension' && (!planRenfortAscension(camp, activation.effet).length || !emplacementRenfort(duel, cote))) return { ok: false, raison: 'cible' };
   const cout = coutActivation(activation);
@@ -5291,7 +5293,9 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
             for (const id of [...voie.slots[camp]]) if (id && !vivants.has(id)) mobaRetirer(duel.moba, camp, id);
           }
         }
-        const sourceLane = options?.mobaLane ?? source?.mobaLane;
+        // Une arme vivante jouée sans porteur n'a pas encore de source :
+        // sa case explicitement choisie détermine alors la voie du jeton.
+        const sourceLane = options?.mobaLane ?? source?.mobaLane ?? options?.mobaPlacementJeton?.laneId;
         // A central source can use either shared flank, but creates only its
         // printed number of tokens. Prefer the physical origin when available.
         const voies = sourceLane ? duel.moba.lanes.filter((v) => mobaVoieJouable(duel.moba, cote, v.id)
@@ -5567,6 +5571,24 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
       return;
     }
     case 'degats': {
+      if (effet.degatsAdjacents && cibleId) {
+        const cible = duel[campCible]?.creatures.find(e => e.id === cibleId);
+        if (!cible || estSite(cible)) return;
+        // Photographier la zone avant les décès : même si la cible ou le
+        // porteur meurt, tous les voisins présents reçoivent la même vague.
+        const voisins = [cote, adv].flatMap(camp => duel[camp].creatures
+          .filter(e => e.id !== cible.id && !estSite(e) && (duel.moba
+            ? mobaPartageVoie(duel.moba, cible.mobaLane, e.mobaLane)
+            : distanceEntreCreatures(cible, campCible, e, camp) === 1))
+          .map(e => ({ camp, entite: e })));
+        const coups = [{ camp: campCible, entite: cible, amount: effet.amount },
+          ...voisins.map(v => ({ ...v, amount: effet.degatsAdjacents }))];
+        appliquerDegatsDeCombatSimultanes(duel, coups.map(({ camp, entite, amount }) => ({
+          cote: camp, entiteId: entite.id, amount, sourceElement, sourceType,
+          sourceCarteId, sourceCote: cote, effetSourceCote: cote,
+        })));
+        return;
+      }
       if (effet.peutCritique) {
         const sourceEntite = duel[cote].creatures.find((entite) => entite.id === sauf);
         const crit = sourceEntite?.coupCritique ?? cardById(sourceCarteId)?.coupCritique;
@@ -8221,8 +8243,9 @@ export function rpgDissiperContresortBoualem(duel) {
 }
 
 /**
- * Joue une arme : payée en mana depuis la main, elle s'attache directement à
- * une créature alliée désignée (héros et jetons compris) — pas de pose au sol,
+ * Joue une arme depuis la main, à partir du tour correspondant à son coût
+ * imprimé, sans mana. Elle s'attache directement à une créature alliée
+ * désignée (héros et jetons compris) — pas de pose au sol,
  * pas de déplacement ensuite. La protection contre la couleur de l'arme
  * refuse l'attachement, comme elle refuse un bouclier ami. Une créature déjà
  * armée voit son ancienne arme partir au cimetière (voir `attacherArme`).
@@ -8242,10 +8265,14 @@ export function rpgJouerArme(duel, cote, carteId, cibleId = null, options = {}) 
   const camp = duel[cote];
   const carte = armeById(carteId);
   if (!carte) return { ok: false, raison: 'inconnue' };
+  if (equipementRetire(carteId)) return { ok: false, raison: 'equipement-retire' };
   const attenteMoba = duel.moba && options.resoudreArmeMoba && duel.mobaSortEnAttente;
   const dejaPayee = Boolean(attenteMoba && attenteMoba.cote === cote && attenteMoba.carteId === carteId && attenteMoba.cibleId === cibleId);
   if (options.resoudreArmeMoba && !dejaPayee) return { ok: false, raison: 'timing' };
   if (!dejaPayee && !camp.main.includes(carteId)) return { ok: false, raison: 'pas-en-main' };
+  // Une annonce de Conquête a déjà été vérifiée ; sa résolution ne revalide
+  // pas le seuil. Les équipements amenés par effet utilisent une autre voie.
+  if (!dejaPayee && limiteTourArme(duel, carte)) return { ok: false, raison: 'tour-insuffisant' };
   let cible = camp.creatures.find((entite) => entite.id === cibleId) ?? null;
   // Arme vivante (la Lame des ergs) : jouable la table vide — elle fait
   // naître le chien de sable qui la portera. Aucun porteur désigné n'est
@@ -8346,9 +8373,8 @@ function resoudreAttachementArme(duel, cote, carte, cible, porteurCree = false) 
  * Capacité activée d'une arme portée (le Bâton des citernes : 3 manas pour
  * un serpent ; la Jitte d’Amayas : un compteur de sable pour l'un de ses
  * trois modes). Ce n'est pas une carte : rien à annoncer, rien à contrer —
- * une décision de son tour, payable autant de fois que le mana (ou les
- * compteurs) le permettent, comme tout le reste dans ce jeu se décide
- * pendant son propre tour.
+ * une décision de son tour, payable autant de fois que ses ressources le
+ * permettent, sauf indication explicite d'une limite par tour.
  *
  * `options.mode` choisit un mode quand l'arme en propose plusieurs
  * (`activation.modes`) ; `options.cibleId` désigne la créature visée par un
@@ -8356,6 +8382,18 @@ function resoudreAttachementArme(duel, cote, carte, cible, porteurCree = false) 
  *
  * @returns {{ok: true, entite: object} | {ok: false, raison: string}}
  */
+/** Cibles légales des armes à activation ciblée, communes au moteur et aux interfaces. */
+export function rpgCiblesArmeLegales(duel, cote, entiteId) {
+  const porteur = duel?.[cote]?.creatures.find(e => e.id === entiteId);
+  const carte = armeCarteDe(porteur);
+  if (!['tous', 'ennemi'].includes(carte?.activation?.cible)) return [];
+  const camps = carte.activation.cible === 'tous' ? [cote, autre(cote)] : [autre(cote)];
+  return camps.flatMap(camp => duel[camp].creatures
+    .filter(e => !estSite(e) && !rpgEstProtegee(e, cardColors(carte))
+      && (!duel.moba || mobaPartageVoie(duel.moba, porteur.mobaLane, e.mobaLane)))
+    .map(e => e.id));
+}
+
 export function rpgActiverArme(duel, cote, entiteId, options = {}) {
   if (duel?.renfortChoixEnAttente) return { ok: false, raison: 'renfort-en-attente' };
   if (duel.tour !== cote) return { ok: false, raison: 'tour' };
@@ -8368,6 +8406,8 @@ export function rpgActiverArme(duel, cote, entiteId, options = {}) {
   if (!activation) return { ok: false, raison: 'aucune-activation' };
   const mode = activation.modes?.find((candidate) => candidate.id === options.mode) ?? null;
   if (activation.modes?.length && !mode) return { ok: false, raison: 'mode' };
+  if (activation.uneFoisParTour && entite.arme.dernierTourActivation === rpgNumeroTour(duel)) return { ok: false, raison: 'deja-activee' };
+  if (activation.cible && !rpgCiblesArmeLegales(duel, cote, entiteId).includes(options.cibleId)) return { ok: false, raison: 'cible' };
   const cout = Math.max(0, Number(activation.cout) || 0);
   const compteurs = Math.max(0, Number(activation.compteurs) || 0);
   if (compteurs && (entite.arme?.compteurs ?? 0) < compteurs) return { ok: false, raison: 'compteurs' };
@@ -8378,7 +8418,11 @@ export function rpgActiverArme(duel, cote, entiteId, options = {}) {
     ? `${compteurs} compteur${compteurs > 1 ? 's' : ''} de sable`
     : 'sans coût de mana';
   duel.log.push(`${cote === 'joueur' ? 'Vous activez' : 'Le sorcier active'} ${carte.name} (${prix})${mode ? ` — ${mode.label}` : ''}.`);
-  appliquer(duel, cote, mode ? mode.effet : activation.effet, options.cibleId ?? null, entite.id, carte.element, null, carte.id);
+  if (activation.uneFoisParTour) entite.arme.dernierTourActivation = rpgNumeroTour(duel);
+  const campCible = activation.cible && camp.creatures.some(e => e.id === options.cibleId) ? cote : null;
+  appliquer(duel, cote, mode ? mode.effet : activation.effet, options.cibleId ?? null, entite.id, carte.element,
+    activation.cible ? 'capacite' : null, carte.id, campCible,
+    activation.cible ? { activationAssociee: true } : null);
   appliquerAuraSable(duel, cote);
   majResonance(duel);
   rpgActionsEtat(duel);
@@ -8390,6 +8434,8 @@ export function rpgPeutActiverArme(duel, cote, entiteId) {
   const entite = duel?.[cote]?.creatures.find((candidate) => candidate.id === entiteId);
   const activation = armeCarteDe(entite)?.activation;
   if (!activation || duel.tour !== cote || duel.annonce) return false;
+  if (activation.uneFoisParTour && entite.arme.dernierTourActivation === rpgNumeroTour(duel)) return false;
+  if (activation.cible && !rpgCiblesArmeLegales(duel, cote, entiteId).length) return false;
   const compteurs = Math.max(0, Number(activation.compteurs) || 0);
   if (compteurs && (entite.arme?.compteurs ?? 0) < compteurs) return false;
   return rpgPeutPayer(duel[cote], { cost: Math.max(0, Number(activation.cout) || 0) });
@@ -8686,7 +8732,7 @@ function bouclierQuiBloque(duel, cote, cibleId) {
 export function rpgSortACibleValide(duel, cote, carte) {
   if (carte?.kind !== 'magie') return true;
   if (carte.effet?.type === 'contresort') return rpgContreJouable(duel, cote, carte);
-  if (carte.effet?.type === 'equiper-cimetiere') return duel[cote].cimetiere.some((id) => carteEstArme(cardById(id)))
+  if (carte.effet?.type === 'equiper-cimetiere') return duel[cote].cimetiere.some((id) => !equipementRetire(id) && carteEstArme(cardById(id)))
     && duel[cote].creatures.some((entite) => !entite.mur && entiteCiblableParSort(entite, carte));
   if (carte.renfortUneFois && renfortDejaJoue(duel[cote], carte.id)) return false;
   if (carte.effet?.type === 'renfort-choisi') return true;
@@ -8858,7 +8904,7 @@ function equiperDepuisCimetiere(duel, cote, porteur, armeId) {
   const camp = duel[cote];
   const index = camp.cimetiere.lastIndexOf(armeId);
   const arme = cardById(armeId);
-  if (index < 0 || !carteEstArme(arme) || !porteur || !camp.creatures.includes(porteur)) return false;
+  if (index < 0 || equipementRetire(armeId) || !carteEstArme(arme) || !porteur || !camp.creatures.includes(porteur)) return false;
   camp.cimetiere.splice(index, 1);
   noterSortieCimetiere(duel, cote, arme.id, 'jeu', porteur.id);
   if (arme.kind === 'arme') resoudreAttachementArme(duel, cote, arme, porteur);
@@ -10848,7 +10894,7 @@ export function rpgOuvrirFinDeTour(duel) {
  *  sort sans cible valide non plus.) */
 export function rpgPeutRepondre(duel, cote) {
   return rpgEffetsReponseDisponibles(duel, cote).length > 0 || duel[cote].main.some((id) => {
-    if (sortTransfere(id)) return false;
+    if (sortTransfere(id) || equipementRetire(id)) return false;
     const carte = magieById(id) ?? duelCardById(id);
     // Les créatures avec Invocation spéciale ne sont jamais des réponses.
     if (carte?.kind === 'creature' || carte?.kind === 'hero') return false;
@@ -11331,7 +11377,10 @@ export function rpgSorcierActiverArmes(duel) {
         continue;
       }
       if (!rpgPeutPayer(duel.sorcier, { cost: cout })) break;
-      const res = rpgActiverArme(duel, 'sorcier', porteur.id);
+      const cibleId = activation.cible
+        ? choisirCibleDegatsArmeIA(duel, carte, activation.effet.amount) : null;
+      if (activation.cible && !rpgCiblesArmeLegales(duel, 'sorcier', porteur.id).includes(cibleId)) break;
+      const res = rpgActiverArme(duel, 'sorcier', porteur.id, { cibleId });
       if (!res.ok) break;
       actives.push(porteur);
     }
