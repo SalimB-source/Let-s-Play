@@ -27,7 +27,7 @@ test('Envol adverse bloque la frappe directe même face à un attaquant volant',
 });
 
 test('Attaque ciblée : Défenseur ne force que les attaques de sa propre voie', () => {
-  const d = position({ coupRapide: true }, [entite('cible', 'right', { envol: true, infiltration: true })]);
+  const d = position({ coupRapide: true, clairvoyance: true }, [entite('cible', 'right', { envol: true, infiltration: true })]);
   assert.deepEqual(choix(d), { cibles: ['cible'], directe: true });
   d.sorcier.creatures.push(entite('garde', 'center', { defenseur: true }));
   assert.deepEqual(choix(d), { cibles: ['cible', 'garde'], directe: true });
@@ -66,7 +66,7 @@ test('le ciblage fonctionne aussi pour le camp sorcier et la voie de combat effe
 });
 
 test('perdre Attaque ciblée ou Envol rend une cible fixe illégale sans redirection', () => {
-  const d = position({ coupRapide: true }, [entite('c', 'right', { envol: true, infiltration: true })]);
+  const d = position({ coupRapide: true, clairvoyance: true }, [entite('c', 'right', { envol: true, infiltration: true })]);
   const ok = () => rpgMobaCibleIndividuelleEncoreLegale(d, 'joueur', 'a', 'c', true, 'left');
   assert.equal(ok(), true);
   d.joueur.creatures[0].coupRapide = false; assert.equal(ok(), false);

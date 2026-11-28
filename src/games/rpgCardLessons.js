@@ -15,7 +15,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Types de cartes',
     cardIds: ['takouba-des-pistes', 'baton-des-citernes', 'armure-de-cendres', 'lance-de-givre'],
     title: 'Les armes équipent vos créatures',
-    text: 'Une arme se joue sans coût de mana et s’attache à une créature alliée : son porteur gagne le bonus imprimé (+attaque/+défense) et, selon l’arme, un mot-clé comme Attaque ciblée ou Infiltration (le Takouba rend son porteur inbloquable), un effet de combat, ou même des serpents appelés à son arrivée (le Bâton des citernes remplit les emplacements alliés vides de Serpents 1/1). Une seule arme par créature — en attacher une autre envoie la première au cimetière — et quand le porteur quitte la table, détruit ou renvoyé en main, son arme tombe avec lui au cimetière.',
+    text: 'Une arme se joue sans coût de mana et s’attache à une créature alliée : son porteur gagne le bonus imprimé (+attaque/+défense) et, selon l’arme, un mot-clé comme Attaque ciblée ou Infiltration (le Takouba protège son porteur des attaques ordinaires et des ripostes sans Clairvoyance), un effet de combat, ou même des serpents appelés à son arrivée (le Bâton des citernes remplit les emplacements alliés vides de Serpents 1/1). Une seule arme par créature — en attacher une autre envoie la première au cimetière — et quand le porteur quitte la table, détruit ou renvoyé en main, son arme tombe avec lui au cimetière.',
   },
   {
     id: 'terrain-hybride',
@@ -155,14 +155,14 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Capacités des créatures',
     cardIds: ['anqa-des-braises', 'valkyrie-au-corbeau'],
     title: 'Envol survole les créatures',
-    text: 'Une créature avec Envol peut attaquer les créatures au sol ou en vol. Une créature À distance peut aussi attaquer une créature volante si elle est accessible. Envol permet de frapper directement le sorcier même si des créatures adverses sont présentes, à condition qu’aucun Défenseur ni créature avec Envol ne soit en jeu. Si la seule créature adverse a Infiltration et n’a pas Envol, l’attaque directe reste possible. En Conquête, ces conditions concernent la voie attaquée.',
+    text: 'Une créature avec Envol peut attaquer les créatures au sol ou en vol. Une créature À distance peut aussi attaquer une créature volante si elle est accessible. Envol permet de frapper directement le sorcier même si des créatures adverses sont présentes, à condition qu’aucun Défenseur ni créature avec Envol ne soit en jeu. Une créature avec Clairvoyance empêche toujours l’attaque directe d’une créature avec Envol. En Conquête, ces conditions concernent la voie attaquée.',
   },
   {
     id: 'infiltration',
     section: 'Capacités des créatures',
     cardIds: ['takouba-des-pistes'],
     title: 'Infiltration contourne les Défenseurs',
-    text: 'Le Takouba des pistes confère Infiltration : son porteur peut choisir une autre créature malgré un Défenseur, mais doit respecter les règles d’attaque directe. Une attaque normale ne peut pas le viser, mais une Attaque ciblée le peut. S’il est la seule créature de son camp et n’a pas Envol, l’adversaire peut attaquer directement. Le +2/+0 sans défense ajoutée en fait une arme d’assaut pur : elle frappe fort, elle ne protège pas.',
+    text: 'Le Takouba des pistes confère Infiltration : son porteur ignore la priorité des Défenseurs et frappe sans riposte, sauf face à Clairvoyance. Seules les créatures avec Infiltration ou Clairvoyance peuvent le viser en combat ; les sorts et effets le peuvent toujours. Une Tour ou la Lunette du guetteur confère Clairvoyance.',
   },
   {
     id: 'a-distance',

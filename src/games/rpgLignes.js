@@ -1,3 +1,4 @@
+import { peutViserEnCombat, possedeClairvoyance } from './rpgClairvoyance.js';
 /**
  * Le Sablier — les **deux lignes** du champ de bataille.
  *
@@ -222,6 +223,7 @@ const estTireur = (entite) => Boolean(entite?.distance || entite?.coupRapide);
 export function attaqueDirecteSurLesLignes(duel, attaquant, creaturesAdverses = [], ciblesAtteignables = null, cote = null) {
   const adverses = (creaturesAdverses ?? []).filter(Boolean);
   if (!lignesActives(duel) || duel?.moba) return attaqueDirectePermise(attaquant, adverses, ciblesAtteignables);
+  if (attaquant?.envol && adverses.some(possedeClairvoyance)) return false;
   if (attaquant?.coupRapide) {
     const atteignables = Array.isArray(ciblesAtteignables) ? ciblesAtteignables : adverses;
     return !(atteignables.length && adverses.some(estDefenseur));
@@ -230,11 +232,11 @@ export function attaqueDirecteSurLesLignes(duel, attaquant, creaturesAdverses = 
   // À distance : les mêlées au sol font écran au sorcier. Une mêlée volante ne
   // fait pas écran — elle ne couvre pas le sol. Les cibles atteignables
   // restent soumises aux conditions de frappe directe, plus haut.
-  if (estTireur(attaquant)) return !adverses.some((entite) => !estTireur(entite) && !entite.envol);
+  if (estTireur(attaquant)) return !adverses.some((entite) => peutViserEnCombat(attaquant, entite) && !estTireur(entite) && !entite.envol);
   // Mêlée : un tireur au sol protège le sorcier, même derrière une volante.
   // Mais une mêlée terrestre ne peut pas viser un tireur volant : lui seul
   // ne doit pas empêcher la frappe directe. Une mêlée volante peut le viser.
-  return !adverses.some((entite) => estTireur(entite) && (attaquant?.envol || !entite.envol));
+  return !adverses.some((entite) => peutViserEnCombat(attaquant, entite) && estTireur(entite) && (attaquant?.envol || !entite.envol));
 }
 
 /** Le nombre de cases du champ de ce duel : huit quand les lignes sont

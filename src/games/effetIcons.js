@@ -37,6 +37,7 @@ export const EFFETS_SPRITE = `
   <symbol id="i-defenseur" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="11" r="3"/><path d="M12 6v2M12 14v2M7 11h2M15 11h2"/></symbol>
   <symbol id="i-tenacite" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path d="M12 22V7.5"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/></symbol>
   <symbol id="i-vol-de-vie" viewBox="0 0 24 24"><path d="M12 21s-8-4.8-8-10a4.6 4.6 0 0 1 8-3.1A4.6 4.6 0 0 1 20 11c0 5.2-8 10-8 10z"/><path d="M12 9s-2.2 2.5-2.2 4a2.2 2.2 0 0 0 4.4 0c0-1.5-2.2-4-2.2-4z"/></symbol>
+  <symbol id="i-clairvoyance" viewBox="0 0 24 24"><path d="M2 12C4.5 7.2 8.2 4.6 12 4.5c3.8.1 7.5 2.7 10 7.5-2.5 4.8-6.2 7.4-10 7.5-3.8-.1-7.5-2.7-10-7.5Z"/><circle cx="12" cy="12" r="3.4"/><path d="M12 2v1.5M12 20.5V22"/></symbol>
   <symbol id="i-infiltration" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M1 1l22 22"/></symbol>
   <symbol id="i-protection" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
   <symbol id="i-bouclier" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8.5v5M9.5 11h5"/></symbol>
@@ -120,6 +121,7 @@ export const EFFET_ICONE = {
   blocage: 'i-blocage',
   tenacite: 'i-tenacite',
   infiltration: 'i-infiltration',
+  clairvoyance: 'i-clairvoyance',
   volDeVie: 'i-vol-de-vie',
   protection: 'i-protection',
   protectionSorts: 'i-protection',
@@ -189,7 +191,7 @@ export function effetIcon(cle, { size = 16, classe = '', titre = '' } = {}) {
  * (type de combat d’abord, puis les protections et le Harakiri).
  */
 export const MOTS_CLES_PASTILLES = [
-  'reactionTourAdverse', 'envol', 'infiltration', 'volDeVie', 'coupRapide', 'coupCritique', 'traquePirates', 'defenseur', 'blocage', 'overkill', 'furie', 'esquive',
+  'reactionTourAdverse', 'envol', 'infiltration', 'clairvoyance', 'volDeVie', 'coupRapide', 'coupCritique', 'traquePirates', 'defenseur', 'blocage', 'overkill', 'furie', 'esquive',
   'contreAttaque',
   'tenacite', 'resonance', 'protection', 'protectionSorts', 'protectionSortsContre', 'bouclier', 'aura', 'honneur', 'butin',
   'abordage', 'malediction', 'cargaison', 'furtif', 'manaEngagement', 'poison',
@@ -242,6 +244,7 @@ export const EFFET_LIBELLES = {
   blocage: 'Blocage',
   tenacite: 'Tenacité',
   infiltration: 'Infiltration',
+  clairvoyance: 'Clairvoyance',
   volDeVie: 'Vol de vie',
   protection: 'Bouclier',
   protectionSorts: 'Protection contre les effets de créature',
@@ -314,7 +317,8 @@ export function pastillesPourCarte(carte) {
   // L'Envol que la Furie prête (le Maître du marteau) ne s'imprime pas : la
   // pastille dit d'où il vient, tant que la Furie n'est pas allumée.
   if (carte.furieGains?.envol) ajouter('envol', 'Envol (furie)');
-  if (carte.infiltration || carte.arrivee?.type === 'infiltration') ajouter('infiltration', 'Infiltration');
+  if (carte.infiltration || carte.donne?.infiltration || carte.arrivee?.type === 'infiltration') ajouter('infiltration', 'Infiltration');
+  if (carte.clairvoyance || carte.donne?.clairvoyance) ajouter('clairvoyance', 'Clairvoyance');
   if (carte.volDeVie || carte.donne?.volDeVie || carte.effet?.volDeVie) ajouter('volDeVie', 'Vol de vie');
   if (carte.coupRapide) ajouter('coupRapide', 'Attaque ciblée');
   if (carte.coupCritique || carte.effet?.coupCritique || carte.donne?.coupCritique) ajouter('coupCritique', 'Coup critique');
@@ -657,8 +661,9 @@ export function iconePourLigne(carte, ligne = '') {
 /** La définition de chaque effet, au féminin de « la créature » (ou de la carte). */
 export const EFFET_DEFINITIONS = {
   reactionTourAdverse: 'Si sa condition est remplie, vous pouvez jouer cette carte pendant votre phase principale, sans sacrifice ni invocation normale. Sinon, vous pouvez l’invoquer normalement pendant votre tour.',
-  envol: 'Peut attaquer une créature accessible au sol ou en vol. Une attaque normale de mêlée au sol ne peut pas la viser, mais une créature À distance peut l’attaquer. Elle peut aussi attaquer directement si aucun Défenseur ni créature avec Envol ne se trouve sur le champ ou dans la voie visée. Une unique créature adverse avec Infiltration permet aussi une attaque directe si elle n’a pas Envol.',
-  infiltration: 'Ignore la priorité des Défenseurs pour viser une créature, sans déroger aux règles d’attaque directe. Ne peut pas être visée par une attaque normale, mais une Attaque ciblée peut la viser. Si elle est la seule créature adverse sur le champ ou dans la voie visée et n’a pas Envol, l’adversaire peut attaquer directement.',
+  envol: 'Peut attaquer une créature accessible au sol ou en vol. Une attaque normale de mêlée au sol ne peut pas la viser, mais une créature À distance peut l’attaquer. Elle peut aussi attaquer directement si aucun Défenseur ni créature avec Envol ne se trouve sur le champ ou dans la voie visée. Clairvoyance adverse interdit cette attaque directe.',
+  infiltration: 'Ignore la priorité des Défenseurs. Seules les créatures avec Infiltration ou Clairvoyance peuvent la viser par une attaque. Quand elle attaque, sa cible ne riposte pas, sauf si elle a Clairvoyance. Les sorts et effets restent possibles.',
+  clairvoyance: 'Permet de viser les créatures avec Infiltration et de riposter à leurs attaques. Tant que cette créature est en jeu, les adversaires avec Envol ne peuvent pas attaquer directement son sorcier ou sa voie.',
   volDeVie: 'Chaque fois que cette créature inflige des dégâts, son contrôleur gagne la moitié de ces dégâts en points de vie, arrondie à l’entier supérieur.',
   rapidite: 'Peut se déplacer dès le tour où elle arrive. Sans elle, une créature ne bouge qu’au tour suivant — elle frappe déjà de sa case d’arrivée.',
   furtif: 'Cette créature est détruite à la fin du tour où elle arrive en jeu.',
@@ -666,11 +671,11 @@ export const EFFET_DEFINITIONS = {
   coupCritique: 'En combat, 25 % de chances de multiplier les dégâts contre une créature ou l’adversaire : ×4 pour Kagutsuchi, ×2 pour les autres créatures, les armes et le Serment de la forge. Contre une créature déjà blessée, le critique est garanti : aucun tirage n’est fait.',
   traque: (n) => `Quand elle attaque une créature avec Abordage, Butin ou une cale occupée, elle gagne +${n ?? 'N'}/+0 contre elle pour ce combat.`,
   blocage: 'À chaque attaque adverse qui la cible légalement, 25 % de chances de gagner +2 DEF jusqu’à la fin du tour. Les bonus se cumulent, même si l’attaque est ensuite annulée ou ratée.',
-  defenseur: 'Une attaque adverse sans Infiltration doit la viser en priorité si elle est accessible. Elle empêche aussi les attaques directes, sauf si elle est la seule créature adverse, possède Infiltration et n’a pas Envol. Si plusieurs Défenseurs sont prioritaires, l’attaquant choisit. Défenseur ne force pas à attaquer. Un Défenseur ne se déplace que dans son propre camp : il peut monter au front ou revenir au fond, mais ne franchit jamais la ligne médiane.',
+  defenseur: 'Une attaque adverse sans Infiltration doit la viser en priorité si elle est accessible. Elle empêche aussi les attaques directes lorsqu’elle est accessible. Si plusieurs Défenseurs sont prioritaires, l’attaquant choisit. Défenseur ne force pas à attaquer. Un Défenseur ne se déplace que dans son propre camp : il peut monter au front ou revenir au fond, mais ne franchit jamais la ligne médiane.',
   furie: (n) => `Tant que sa défense actuelle est inférieure à sa DEF de base, elle gagne +${n ?? 'X'}/+0.`,
   overkill: 'Quand elle touche une créature, les dégâts qui dépassent la défense de celle-ci atteignent aussi l’adversaire.',
   esquive: () => '25 % de chances d’esquiver une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé : son effet sur elle ou sur lui ne porte pas du tout. Elle peut aussi esquiver la réplique lorsqu’elle attaque. Les effets alliés ne sont pas esquivés. Deux sources d’Esquive se cumulent : 25 % + 25 % = 50 %.',
-  frappeSansRiposte: 'Quand elle attaque une créature, celle-ci encaisse sans rendre le coup : ni riposte de mêlée, ni capacité « au blocage » ne la touche, et une Contre-attaque ne part pas non plus. Ses propres déclencheurs d’attaque, eux, restent entiers.',
+  frappeSansRiposte: 'Quand elle attaque une créature, celle-ci ne riposte pas. Si cette frappe vient d’Infiltration, une cible avec Clairvoyance peut répondre.',
   contreAttaque: 'Elle riposte à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
   tenacite: 'Une fois par partie, quand elle meurt (sauf exilée), elle revient en jeu au prochain tour de son propriétaire avec 1 point de défense — son effet d’arrivée se déclenche de nouveau.',
   resonance: 'Tant qu’elle est en jeu, les créatures de sa famille gagnent le bonus indiqué sur la carte.',
@@ -720,6 +725,7 @@ const LIBELLES_IMPRIMES = [
   ['overkill', 'Overkill'],
   ['envol', 'Envol'],
   ['infiltration', 'Infiltration'],
+  ['clairvoyance', 'Clairvoyance'],
   ['volDeVie', 'Vol de vie'],
   ['rapidite', 'Rapidité'],
   ['furtif', 'Furtivit[ée]|Furtif'],

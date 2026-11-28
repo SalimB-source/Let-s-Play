@@ -112,7 +112,7 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
     colors: ['braise', 'tenebres'],
     colorCost: { braise: 1, tenebres: 1 },
     typeLine: 'Créature — Humain · Ninja · Samouraï',
-    text: 'Infiltration — Il passe les lignes sans être bloqué. Frappe de l’ombre — Quand il attaque une créature, il ne reçoit aucun coup en retour, même si elle porte Contre-attaque. Harakiri 1.',
+    text: 'Infiltration — Il passe les lignes ; seules Infiltration et Clairvoyance peuvent le viser. Frappe de l’ombre — Il frappe sans riposte, sauf face à Clairvoyance. Harakiri 1.',
     flavor: 'La braise le réchauffe, la nuit le cache : on ne le voit qu’une fois la gorge ouverte.',
   }),
   carte({

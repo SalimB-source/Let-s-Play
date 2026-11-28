@@ -10,7 +10,7 @@ test('les mots-clés décrivent les cibles individuelles et leurs priorités', (
   assert.match(description('valkyrie-au-corbeau', 'envol'), /au sol ou en vol/);
   assert.match(description('valkyrie-au-corbeau', 'envol'), /directement.*aucun Défenseur ni créature avec Envol/);
   assert.match(description('danseuse-des-ombres-de-dune', 'infiltration'), /ignore la priorité des Défenseurs/i);
-  assert.match(description('danseuse-des-ombres-de-dune', 'infiltration'), /attaque normale.*Attaque ciblée/);
+  assert.match(description('danseuse-des-ombres-de-dune', 'infiltration'), /Infiltration ou Clairvoyance.*riposte.*Clairvoyance/);
   assert.match(description('feriel', 'coupRapide'), /créature adverse ou directement.*règles/);
   assert.match(description('feriel', 'coupRapide'), /15 %.*capacités peuvent riposter/);
   assert.match(description('gardienne-des-portes-de-sable', 'defenseur'), /priorité.*accessible/);

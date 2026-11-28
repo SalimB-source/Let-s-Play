@@ -1,3 +1,4 @@
+import { peutViserEnCombat } from './rpgClairvoyance.js';
 import { attaqueDirectePermise, estDefenseur } from './rpgDefenseur.js';
 /** Règles de ciblage et bonus propres au combat individuel MOBA. */
 import { cardColors, duelCardById } from './rpgCards.js';
@@ -10,8 +11,9 @@ const creature = (e) => e && duelCardById(e.carteId)?.kind !== 'site';
 function cibleAccessible(duel, attaquant, cible, ciblee, voieAttaque) {
   if (!creature(cible) || !mobaVoiesCombat(duel.moba, cible.mobaLane).length) return false;
   if (rpgEstProtegee(cible, cardColors(duelCardById(attaquant.carteId)))) return false;
+  if (!peutViserEnCombat(attaquant, cible)) return false;
   if (ciblee) return true;
-  return mobaPartageVoie(duel.moba, cible.mobaLane, voieAttaque) && !cible.infiltration
+  return mobaPartageVoie(duel.moba, cible.mobaLane, voieAttaque)
     && (attaquant.envol || attaquant.distance || !cible.envol);
 }
 

@@ -1,3 +1,4 @@
+import { possedeClairvoyance, peutViserEnCombat } from './rpgClairvoyance.js';
 import { equipementRetire } from './rpgEquipementsRetires.js';
 import { sortTransfere } from './rpgSortsTransferes.js';
 import { ascensionDisponible, combinaisonsAscension } from './rpgAscension.js';
@@ -188,7 +189,7 @@ function peutBloquerAttaquant(bloqueur, attaquant, frappePrecoce = false) {
   if (!bloqueur || !attaquant) return false;
   if ([bloqueur, attaquant].some((entite) => duelCardById(entite?.carteId)?.kind === 'site')) return false;
   if (frappePrecoce) return false;
-  if (attaquant.infiltration) return false;
+  if (!peutViserEnCombat(bloqueur, attaquant)) return false;
   return !attaquant.envol || Boolean(bloqueur.envol);
 }
 
@@ -654,6 +655,7 @@ function meilleureCibleArme(duel, cote, carte) {
     .map((entite) => {
       let score = valeurEntite(entite);
       if (carte.donne?.envol && entite.envol) score -= 3;
+      if (carte.donne?.clairvoyance && !possedeClairvoyance(entite)) score += 2;
       if (carte.donne?.esquive && entite.esquive) score -= 1;
       if (carte.donne?.coupRapide && entite.coupRapide) score -= 3;
       // À malus égal, un porteur encore solide perd moins qu'un mourant.
@@ -774,7 +776,7 @@ export function choisirCiblesRapidesIA(duel, cote, attaquantIds = [], options = 
 
   const candidats = attaquants.map((attaquant) => ({
     attaquant,
-    cibles: ciblesDefenseur(ciblesLegales(duel, cote, duelCardById(attaquant.carteId), 'combat'), attaquant),
+    cibles: ciblesDefenseur(ciblesLegales(duel, cote, duelCardById(attaquant.carteId), 'combat').filter(cible => peutViserEnCombat(attaquant, cible)), attaquant),
   }));
   const attribution = {};
   let meilleureAttribution = {};
