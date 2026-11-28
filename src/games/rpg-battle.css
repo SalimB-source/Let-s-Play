@@ -17011,7 +17011,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   align-items: center;
   padding-top: 0;
   color: #38bdf8;
-  font-size: 9px;
+  font-size: 12px;
   background: transparent;
   border: 0;
   box-shadow: none;
@@ -17047,7 +17047,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   font-size: 22px;
 }
 
-/* La spirale reste plus petite que l’éclair sur les grandes faces aussi. */
+/* La spirale reste légèrement plus petite que l’éclair sur les grandes faces. */
 .rpg-battle .rpg-card--img .rpg-card__effet-badge--reponse,
 .rpg-hover-card-preview__face .rpg-card__effet-badge--reponse,
 .rpg-mulligan__card .rpg-card__effet-badge.rpg-card__effet-badge--reponse {
@@ -17055,7 +17055,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   height: 27px;
   align-items: center;
   padding-top: 0;
-  font-size: 12px;
+  font-size: 16px;
 }
 
 /* Forcer l'affichage de la liste dans l'invite de commandes (même sur desktop) */

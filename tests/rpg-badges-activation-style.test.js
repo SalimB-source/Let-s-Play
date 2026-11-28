@@ -31,6 +31,7 @@ test('éclair et spirale sont sans fond et la spirale est plus petite partout', 
         assert.equal(style.pointerEvents, 'none', `${i} : les clics passent à la carte`);
       }
       assert.equal(actif.fontSize, i === 0 ? '18px' : '22px', `${i} : éclair agrandi`);
+      assert.equal(reponse.fontSize, i === 0 ? '12px' : '16px', `${i} : spirale agrandie`);
       assert.ok(parseFloat(reponse.fontSize) < parseFloat(actif.fontSize), `${i} : spirale plus petite que l’éclair`);
       assert.equal(reponse.color, 'rgb(56, 189, 248)', `${i} : spirale bleue`);
     }
@@ -68,6 +69,7 @@ test('le même éclair en relief est utilisé sur les cartes et dans leur descri
     assert.ok(doc(React.createElement(RpgActivationDescription, { carte: reponse })).querySelector('.rpg-spirale-reponse'));
     assert.ok(doc(React.createElement(HoverCardPreview, { carte: reponse })).querySelector('.rpg-card__effet-badge .rpg-spirale-reponse'));
     const cssSpirale = readFileSync(new URL('../src/games/rpg-spirale-reponse.css', import.meta.url), 'utf8');
+    assert.match(cssSpirale, /width:\s*1\.25em/); assert.match(cssSpirale, /height:\s*1\.25em/);
     assert.match(cssSpirale, /drop-shadow/); assert.match(cssSpirale, /pointer-events:\s*none/);
     assert.doesNotMatch(cssSpirale, /background/);
     const css = readFileSync(new URL('../src/games/rpg-eclair-activation.css', import.meta.url), 'utf8');

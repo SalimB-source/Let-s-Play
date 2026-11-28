@@ -94,7 +94,7 @@ test('duel PvP : ouvrir puis choisir attaque ou effet de Salem', async () => {
     const { rpgNouveauDuel, rpgJouerCreature } = await vite.ssrLoadModule('/src/games/rpgDuel.js');
     const { RPG_MODE_MANA_ESSAI } = await vite.ssrLoadModule('/src/games/rpgManaEssai.js');
     const duel = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], modeMana: RPG_MODE_MANA_ESSAI, joueurCouleurs: ['sable'], sorcierCouleurs: ['sable'], lignes: true, pvp: true });
-    duel.mulliganFait = { joueur: true, sorcier: true }; duel.manaEssaiDemarre = true; duel.tour = 'joueur';
+    duel.mulliganFait = { joueur: true, sorcier: true }; duel.manaEssaiDemarre = true; duel.tour = 'joueur'; duel.numeroTour = 10; duel.premierTour = false;
     duel.joueur.mana = { sable: 40, eau: 40, braise: 40, neige: 40, ombre: 40 };
     duel.joueur.main = ['salem'];
     const pose = rpgJouerCreature(duel, 'joueur', 'salem', null, { emplacement: 3 });
@@ -111,14 +111,13 @@ test('duel PvP : ouvrir puis choisir attaque ou effet de Salem', async () => {
     await click(document.querySelector('.rpg-card__effet-btn--atk'));
     assert.equal(document.querySelector('.rpg-card__effet-menu'), null, 'attaque choisie, menu fermé');
     assert.equal(intentions.some(i => i.type === 'activer'), false);
-    // Revenir à l’état initial, puis choisir l’effet et sa cible.
+    // Revenir à l’état initial, puis choisir l’effet de Salem, qui ne demande plus de cible.
     await act(async () => root.unmount()); root = createRoot(document.getElementById('root'));
     await act(async () => root.render(React.createElement(Page, { pvp: { vue: duel, seq: 1, onIntention: async i => { intentions.push(i); return { ok: true }; }, onQuitter() {}, onAbandon() {} } })));
     await click(carte());
     await click(document.querySelector('.rpg-card__effet-btn--effet'));
     assert.equal(document.querySelector('.rpg-card__effet-menu'), null);
-    await click(carte());
-    assert.ok(intentions.some(i => i.type === 'activer' && i.entiteId === pose.entite.id && i.cibleId === pose.entite.id), JSON.stringify(intentions));
+    assert.ok(intentions.some(i => i.type === 'activer' && i.entiteId === pose.entite.id && i.cibleId === null), JSON.stringify(intentions));
   } finally {
     if (root) await act(async () => root.unmount());
     await vite.close(); dom.window.close();

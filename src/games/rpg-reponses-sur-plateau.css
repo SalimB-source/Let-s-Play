@@ -1,17 +1,28 @@
-/* Cibles tactiles indépendantes et transparentes : seule la spirale flotte
-   au-dessus de la créature, sans fond ni changement du cadre de la carte. */
+/* La commande de réponse reprend la case du menu Attaquer / Effet activé,
+   tout en restant indépendante de la carte et utilisable au doigt. */
 .rpg-reponses-plateau { position: absolute; inset: 0; z-index: 60; pointer-events: none; }
 .rpg-reponses-plateau .rpg-reponses-plateau__bouton {
   position: absolute; transform: translate(-50%, -50%); z-index: 1;
-  display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
-  border: 0; background: transparent; box-shadow: none; cursor: pointer; pointer-events: auto;
-  color: #fff; font: 24px/1 system-ui, sans-serif; text-shadow: 0 1px 5px #000, 0 0 7px #000;
-  touch-action: manipulation;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 52px; height: 52px; padding: 0; box-sizing: border-box;
+  border-radius: 12px; border: 1.5px solid #fde047; border-bottom: 4px solid #b45309;
+  background: linear-gradient(180deg, #334155 0%, #0f172a 100%);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, .75), inset 0 1px 0 rgba(255, 255, 255, .2);
+  color: #fef08a; font: 800 24px/1 system-ui, sans-serif;
+  cursor: pointer; pointer-events: auto; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: filter .12s ease, border-bottom-width .1s ease;
 }
-.rpg-reponses-plateau .rpg-reponses-plateau__bouton:focus-visible { outline: 2px solid #ffe1a0; outline-offset: -3px; border-radius: 50%; }
-.rpg-reponses-plateau__bouton small { position: absolute; right: 0; bottom: 1px; color: #fff3d5; font: 700 10px/1 system-ui, sans-serif; text-shadow: 0 1px 3px #000; }
+.rpg-reponses-plateau .rpg-reponses-plateau__bouton:hover { filter: brightness(1.14); }
+.rpg-reponses-plateau .rpg-reponses-plateau__bouton:active { border-bottom-width: 2px; filter: brightness(1.05); }
+.rpg-reponses-plateau .rpg-reponses-plateau__bouton:focus-visible { outline: 2px solid #fde047; outline-offset: 2px; }
+.rpg-reponses-plateau__bouton small { position: absolute; right: 2px; bottom: 1px; color: #fff3d5; font: 700 10px/1 system-ui, sans-serif; text-shadow: 0 1px 3px #000; }
+.rpg-reponses-plateau .rpg-reponses-plateau__bouton .rpg-spirale-reponse { width: 28px; height: 28px; }
 
-.rpg-reponses-plateau .rpg-reponses-plateau__bouton .rpg-spirale-reponse { width: 22px; height: 22px; }
+@media (hover: none) and (pointer: coarse) {
+  .rpg-reponses-plateau .rpg-reponses-plateau__bouton { width: 58px; height: 58px; }
+  .rpg-reponses-plateau .rpg-reponses-plateau__bouton .rpg-spirale-reponse { width: 30px; height: 30px; }
+}
 
 /* Les spirales remplacent les longs boutons « Contrer avec… » dans la barre
    compacte. Réserver assez de place au nom de l'annonce sur téléphone. */
