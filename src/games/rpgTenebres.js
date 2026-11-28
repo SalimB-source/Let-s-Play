@@ -50,9 +50,9 @@ export const RPG_TENEBRES_CREATURES = [
     def: 1,
     rarity: 'commune',
     tribut: 1,
-    rapidite: true,
+
     typeLine: 'Créature — Animal · Chacal',
-    text: 'Tribut 1 — Quand cette créature touche le sorcier adverse, il perd 1 PV et vous en gagnez 1. Rapidité — Peut attaquer le tour où il arrive.',
+    text: 'Tribut 1 — Quand cette créature touche le sorcier adverse, il perd 1 PV et vous en gagnez 1. ',
     flavor: 'Il attend au seuil, où la balance n’a pas encore tranché.',
   }),
   carte({
@@ -162,8 +162,6 @@ export const RPG_TENEBRES_CREATURES = [
   }),
   carte({
     id: 'la-devoreuse',
-    // Effet activé (1/match) — l'Effacement des faibles : une petite proie, avalée.
-    activation: { nom: 'Effacement des faibles', cible: 'creature', uneFoisParMatch: true, sortAssocie: 'effacement-des-faibles', effet: { type: 'destruction-cible', cible: 'creature', coutMax: 3 } },
     name: 'La Dévoreuse',
     cost: 6,
     atk: 4,
@@ -290,12 +288,12 @@ export const RPG_TENEBRES_CREATURES = [
     atk: 4,
     def: 4,
     rarity: 'mythique',
-    rapidite: true,
+
     coupCritique: { chance: 0.25, fois: 2 },
     bouclierInitial: true,
     activation: { nom: 'Souffle de la Lionne', cible: 'creature', uneFoisParMatch: true, effet: { type: 'degats', amount: 4, cible: 'creature', adversaireSeulement: true } },
     typeLine: 'Créature légendaire — Lionne solaire',
-    text: 'Rapidité — Peut se déplacer le tour où elle arrive. Bouclier — Le premier effet de créature adverse qui l’atteint est bloqué, puis son bouclier tombe. Coup critique — En combat, 25 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
+    text: 'Bouclier — Le premier effet de créature adverse qui l’atteint est bloqué, puis son bouclier tombe. Coup critique — En combat, 25 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
     flavor: 'Quand le disque rouge descend sur les colonnes, même les pierres demandent grâce.',
   }),
   carte({
@@ -324,12 +322,12 @@ export const RPG_TENEBRES_CREATURES = [
     atk: 5,
     def: 6,
     rarity: 'mythique',
-    rapidite: true,
+
     tenacite: true,
     overkill: true,
     tribut: 2,
     typeLine: 'Créature légendaire — Souverain crocodile du Nil',
-    text: 'Rapidité — Peut attaquer le tour où il arrive. Overkill — Les dégâts excédentaires passent au sorcier adverse. Tenacité — Une fois par partie, quand il meurt (sauf exilé), il revient en jeu au début de votre prochain tour avec 1 point de défense. Tribut 2 — Quand cette créature touche le sorcier adverse, il perd 2 PV et vous en gagnez 2.',
+    text: 'Overkill — Les dégâts excédentaires passent au sorcier adverse. Tenacité — Une fois par partie, quand il meurt (sauf exilé), il revient en jeu au début de votre prochain tour avec 1 point de défense. Tribut 2 — Quand cette créature touche le sorcier adverse, il perd 2 PV et vous en gagnez 2.',
     flavor: 'Il tient le fleuve comme on tient une porte : la crue monte, et c’est lui qui décide de ce qu’elle emporte.',
   }),
 ];

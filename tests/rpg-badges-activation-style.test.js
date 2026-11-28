@@ -59,8 +59,17 @@ test('le même éclair en relief est utilisé sur les cartes et dans leur descri
     const decoratif = doc(React.createElement(RpgBadgeActivation, { carte: actif, decoratif: true })).querySelector('.rpg-card__effet-badge');
     assert.equal(decoratif.getAttribute('aria-hidden'), 'true'); assert.equal(decoratif.hasAttribute('aria-label'), false);
     const contre = doc(React.createElement(RpgBadgeActivation, { carte: reponse }));
-    assert.equal(contre.querySelector('.rpg-card__effet-badge--reponse').textContent, '🌀');
+    const spirale = contre.querySelector('.rpg-card__effet-badge--reponse .rpg-spirale-reponse');
+    assert.ok(spirale); assert.equal(spirale.getAttribute('aria-hidden'), 'true');
+    assert.ok(spirale.querySelectorAll('path').length >= 4, 'tranche, face et reflets');
+    assert.equal(spirale.querySelector('[id]'), null, 'aucun identifiant SVG dupliqué');
+    assert.match(contre.querySelector('.rpg-card__effet-badge--reponse').getAttribute('aria-label'), /Effet-réponse/);
     assert.equal(contre.querySelector('.rpg-eclair-activation'), null);
+    assert.ok(doc(React.createElement(RpgActivationDescription, { carte: reponse })).querySelector('.rpg-spirale-reponse'));
+    assert.ok(doc(React.createElement(HoverCardPreview, { carte: reponse })).querySelector('.rpg-card__effet-badge .rpg-spirale-reponse'));
+    const cssSpirale = readFileSync(new URL('../src/games/rpg-spirale-reponse.css', import.meta.url), 'utf8');
+    assert.match(cssSpirale, /drop-shadow/); assert.match(cssSpirale, /pointer-events:\s*none/);
+    assert.doesNotMatch(cssSpirale, /background/);
     const css = readFileSync(new URL('../src/games/rpg-eclair-activation.css', import.meta.url), 'utf8');
     assert.match(css, /drop-shadow/); assert.match(css, /pointer-events:\s*none/);
   } finally { await vite.close(); }

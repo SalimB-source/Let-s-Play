@@ -274,7 +274,6 @@ export function valeurEntite(entite) {
   if (entite?.nePeutPasAttaquer || carte.nePeutPasAttaquer) {
     valeur -= 0.5 * Math.max(0, Number(entite?.atk) || 0);
   }
-  if (entite?.rapidite) valeur += 0.5;
   if (entite?.protection) valeur += 1.5;
   if (entite?.overkill || carte.overkill || carte.furieGains?.overkill) valeur += 1.2;
   // Tenacité : la créature meurt bien, mais sa carte revient au prochain tour
@@ -656,7 +655,6 @@ function meilleureCibleArme(duel, cote, carte) {
       if (carte.donne?.envol && entite.envol) score -= 3;
       if (carte.donne?.esquive && entite.esquive) score -= 1;
       if (carte.donne?.coupRapide && entite.coupRapide) score -= 3;
-      if (carte.donne?.rapidite && entite.rapidite) score -= 1;
       // À malus égal, un porteur encore solide perd moins qu'un mourant.
       if (malusDef < 0) score += Math.min(3, Math.max(0, (entite.pv ?? 0) + malusDef)) * 0.25;
       return { entite, score };
@@ -1747,7 +1745,6 @@ function scoreCarte(duel, cote, carte, profil, rng, ciblesCondamnees = null) {
     if (carte.donne?.bouclier) gain += Math.max(0, Number(carte.donne.bouclier) || 0) * 0.9;
     if (carte.donne?.infiltration && !porteur?.infiltration) gain += 2.5;
     if (carte.donne?.furie) gain += 1 + carte.donne.furie * 0.7;
-    if (carte.donne?.rapidite && !porteur?.rapidite) gain += 0.7;
     if (carte.donne?.coupRapide && !porteur?.coupRapide) gain += 2;
     if (carte.donne?.tribut) gain += carte.donne.tribut * 0.9;
     if (carte.donne?.immunite && !estProtegee(porteur, carte.donne.immunite)) gain += 2;
@@ -2256,7 +2253,7 @@ function djinnSansEffetCeTour(duel, cote, carte) {
     && !allie.arme && !allie.armes?.length && duel[autre(cote)].creatures.length === 0;
   if (duel.moba || duel.tour !== cote || duel.phase !== 'principale'
     || (camp.creatures.length && !allieSimpleSousVoile)
-    || !carte.furtif || !carte.ephemere || !carte.rapidite || carte.arrivee || carte.destruction
+    || !carte.furtif || !carte.ephemere || carte.arrivee || carte.destruction
     || carte.honneur || carte.tenacite || carte.mortAlliee || retoursAuDeckInvocation(carte, duel, cote)
     // Une magie, une arme ou une invocation spéciale pourrait changer le plan.
     || camp.main.some((id) => !duelCardById(id) || duelCardById(id)?.kind === 'site'
@@ -2606,7 +2603,7 @@ function djinnGagnantImmediat(duel, cote, candidats) {
   if (duel.moba || duel.tour !== cote || duel.phase !== 'principale' || duel.brouillardCombat) return null;
   const furtifs = candidats.filter((coup) => {
     const carte = duelCardById(coup.carteId);
-    return carte?.furtif && carte.ephemere && carte.rapidite && !carte.arrivee
+    return carte?.furtif && carte.ephemere && !carte.arrivee
       && !(coup.retourIds?.length ?? coup.sacrificeIds?.length) && !retoursAuDeckInvocation(carte, duel, cote);
   });
   if (!furtifs.length) return null;

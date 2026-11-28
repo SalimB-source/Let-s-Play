@@ -123,7 +123,7 @@ export function profilStyle(style) {
 }
 
 /** Les capacités imprimées qui signalent une mécanique de deck. */
-const CAPACITES = ['butin', 'rapidite', 'envol', 'coupRapide', 'furie', 'overkill', 'protection', 'esquive'];
+const CAPACITES = ['butin', 'envol', 'coupRapide', 'furie', 'overkill', 'protection', 'esquive'];
 
 /** Les sources d'effet d'une carte : son sort, son arrivée, sa mort, son déclenché. */
 const SOURCES_EFFET = ['effet', 'arrivee', 'mort', 'declenche'];
@@ -217,7 +217,7 @@ export function bonusStyle(carte, style) {
     else if (cout === 5) bonus -= 0.35;
     else if (cout >= 6) bonus -= 0.8;
     const jetons = mecaniquesDeCarte(carte);
-    bonus += sommeJusque(jetons, ['cap:rapidite', 'cap:coupRapide', 'cap:furie'], 0.5, 0.8);
+    bonus += sommeJusque(jetons, ['cap:coupRapide', 'cap:furie'], 0.5, 0.8);
     if (jetons.has('cap:envol')) bonus += 0.3;
     if (jetons.has('effet:degats')) bonus += familleDeCarte(carte) === 'creature' ? 0.25 : 0.6;
     if (familleDeCarte(carte) === 'creature') bonus += 0.3;

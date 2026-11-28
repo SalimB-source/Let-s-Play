@@ -69,9 +69,9 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
   }),
   carte({
     id: 'cavalier-des-deux-sabres', name: 'Cavalier des deux sabres',
-    cost: 6, atk: 5, def: 4, rarity: 'mythique', rapidite: true, coupCritique: { chance: 0.25, fois: 2 },
+    cost: 6, atk: 5, def: 4, rarity: 'mythique', coupCritique: { chance: 0.25, fois: 2 },
     typeLine: 'Créature légendaire — Humain · Samouraï',
-    text: 'Rapidité — Peut attaquer le tour où il arrive. Coup critique — 25 % de chances de doubler les dégâts de son attaque contre une créature ou l’adversaire ; contre une créature déjà blessée, il est garanti.',
+    text: 'Coup critique — 25 % de chances de doubler les dégâts de son attaque contre une créature ou l’adversaire ; contre une créature déjà blessée, il est garanti.',
     flavor: 'Sans armure, sans hésitation : les cimes ne sont qu’un autre chemin.',
   }),
   carte({
@@ -117,9 +117,8 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
   }),
   carte({
     id: 'ronin-du-soleil-rouge', name: 'Rōnin du Soleil rouge',
-    cost: 3, atk: 3, def: 2, rarity: 'inhabituelle', rapidite: true,
-    typeLine: 'Créature — Humain · Rōnin · Samouraï',
-    text: 'Rapidité — Peut attaquer le tour où il arrive.',
+    cost: 3, atk: 3, def: 2, rarity: 'inhabituelle', typeLine: 'Créature — Humain · Rōnin · Samouraï',
+    text: '',
     flavor: 'Sans maître, mais pas sans parole.',
   }),
   carte({
@@ -156,7 +155,6 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
   }),
   carte({
     id: 'oni-de-la-fournaise', name: 'Oni de la fournaise', honneur: 0,
-    activation: { nom: 'Feux de kitsune', cible: 'creature', uneFoisParMatch: true, sortAssocie: 'feux-de-kitsune', effet: { type: 'degats', amount: 4, cible: 'creature', choixDegats: true } },
     cost: 5, atk: 4, def: 5, rarity: 'mythique',
     typeLine: 'Créature — Yōkai · Oni',
     arrivee: { type: 'degats', amount: 3, cible: 'creature', nombre: 2 },

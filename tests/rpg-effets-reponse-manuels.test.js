@@ -48,7 +48,7 @@ test('filtres, état et timing sont validés sans modifier la partie au refus', 
   assert.equal(rpgActiverEffetReponse(d, 'joueur', e.id).ok, false); assert.equal(JSON.stringify(d), avant);
   d.annonce = null; d.sorcier.main = [];
   d.effetCreatureEnAttente = { cote: 'sorcier', carteId: 'vampire-des-braises', entiteId: 'source', cibleId: e.id, type: 'activation' };
-  for (const key of ['malInvocation', 'attaquee', 'activationUtiliseeMatch', 'activationUtiliseeCeTour']) {
+  for (const key of ['attaquee', 'activationUtiliseeMatch', 'activationUtiliseeCeTour']) {
     e[key] = true; avant = JSON.stringify(d);
     assert.equal(rpgActiverEffetReponse(d, 'joueur', e.id).ok, false, key);
     assert.equal(JSON.stringify(d), avant); e[key] = false;
