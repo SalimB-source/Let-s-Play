@@ -4488,6 +4488,7 @@ function AnnonceActionJoueur({ invite, decalee = false }) {
         <p key={invite.cle} className={`rpg-annonce-action__bandeau is-joueur${invite.classe ? ` ${invite.classe}` : ''}`}>
           <span className="rpg-annonce-tour__lamp" aria-hidden="true" />
           <strong>{invite.texte}</strong>
+          {invite.action && <button type="button" className="rpg-annonce-action__choix" onClick={invite.action.onClick}>{invite.action.label}</button>}
           <span className="rpg-annonce-tour__lamp" aria-hidden="true" />
         </p>
       )}
@@ -14541,7 +14542,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
               ? {
                 cle: `activation:${activationEnCours}`,
                 classe: 'rpg-target-prompt',
-                texte: activationDuel
+                ...(sourceActivationCarte?.activation?.effet?.ouSorcier ? { action: { label: 'Me soigner', onClick: () => { const sourceId = activationEnCours; setActivationEnCours(null); executerActivation(sourceId, 'sorcier'); } } } : {}),
+                texte: sourceActivationCarte?.activation?.effet?.ouSorcier ? 'Choisissez une créature alliée ou votre sorcier à soigner' : activationDuel
                   ? (championActivationId ? 'Choisissez la créature adverse à affronter' : 'Choisissez votre champion pour le défi')
                   : sourceActivationCarte?.activation?.effet?.choixDegats
                     ? (championActivationId ? 'Choisissez une seconde cible pour 2 dégâts chacune, ou retouchez la première pour 4 dégâts' : 'Choisissez une créature adverse pour Feux de kitsune')

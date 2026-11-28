@@ -57,7 +57,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Magies',
     cardIds: ['volva-soigneuse', 'yamina', 'guetteur-du-beffroi'],
     title: 'Soigner ou renouveler ses ressources',
-    text: 'La capacité Eau de la source de la Völva soigne le joueur ; Yamina soigne chacune de vos créatures de 2 et vous rend 5 PV en prime. La capacité activée du Guetteur du beffroi fait piocher une carte : ces effets agissent sur des ressources différentes et ne se remplacent pas.',
+    text: 'La Völva soigne une créature alliée à son arrivée ; Yamina soigne chacune de vos créatures de 2 et vous rend 5 PV en prime. La capacité activée du Guetteur du beffroi fait piocher une carte : ces effets agissent sur des ressources différentes et ne se remplacent pas.',
   },
   {
     id: 'bonus-temporaires-et-durables',

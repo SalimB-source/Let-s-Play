@@ -58,12 +58,13 @@ test('filtres, état et timing sont validés sans modifier la partie au refus', 
   assert.equal(rpgActiverEffetReponse(d, 'joueur', e.id).ok, true);
 });
 
-test('Jörmungandr pioche quand il contre un effet de créature', () => {
+test('Jörmungandr contre un effet de créature sans pioche bonus', () => {
   const d = duel(), e = source(d, 'jormungandr'); d.joueur.deck = ['chien-du-guet'];
   d.tour = 'sorcier'; d.fenetreReponse = true;
   d.effetCreatureEnAttente = { cote: 'sorcier', carteId: 'vampire-des-braises', entiteId: 'source', cibleId: e.id, type: 'activation' };
   assert.equal(rpgActiverEffetReponse(d, 'joueur', e.id).ok, true);
-  assert.deepEqual(d.joueur.main, ['chien-du-guet']);
+  assert.deepEqual(d.joueur.main, []);
+  assert.deepEqual(d.joueur.deck, ['chien-du-guet']);
 });
 
 test('un jeu direct sans fenêtre ne déclenche pas un contre implicite côté joueur', () => {

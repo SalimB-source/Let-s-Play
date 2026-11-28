@@ -1107,7 +1107,7 @@ export function rpgCiblesActivationLegales(duel, cote, entiteId, { plusieursCibl
   if (!activation || activation.cible === 'aucune') return null;
   const couleur = activation.couleur ?? carte.element;
   const effet = activation.effet ?? {};
-  const camps = activation.cible === 'creature-amie' ? [cote]
+  const camps = ['creature-amie', 'creature-amie-ou-sorcier'].includes(activation.cible) ? [cote]
     : activation.effet?.type === 'combat' && activation.effet.sourceCible === 'creature-amie' ? [autre(cote)] : ['joueur', 'sorcier'];
   const cibles = [];
   for (const camp of camps) {
@@ -1162,6 +1162,8 @@ export function rpgActiverCapacite(duel, cote, entiteId, cibleId, { attendreRepo
   const entite = camp.creatures.find((candidate) => candidate.id === entiteId);
   const activation = entite ? duelCardById(entite.carteId)?.activation : null;
   if (!entite || !activation || activation.effet?.type === 'contresort') return { ok: false, raison: 'capacite' };
+  if (duel.moba && activation.effet?.soinAllies && !optionsMobaValide) return { ok: false, raison: 'adaptateur-voie' };
+  if (duel.moba && activation.effet?.ouSorcier && !optionsMobaValide) return { ok: false, raison: 'adaptateur-voie' };
   if (duel.moba && activation.effet?.choixDegats && !optionsMobaValide) return { ok: false, raison: 'adaptateur-voie' };
   if (duel.moba && ((activation.effet?.type === 'degats' && activation.cible !== 'aucune') || entite.carteId === 'scalde-des-runes') && !optionsMobaValide) return { ok: false, raison: 'adaptateur-voie' };
   if (duel.moba && activation.prixPv > 0) return { ok: false, raison: 'prix-voie-non-pris-en-charge' };
@@ -1188,19 +1190,21 @@ export function rpgActiverCapacite(duel, cote, entiteId, cibleId, { attendreRepo
     zoneChoisie = { forme: 'carre', camp: autre(cote), colonne: 0 };
   }
   const sansCible = activation.cible === 'aucune';
-  const cibleCamp = sansCible ? null : ['joueur', 'sorcier'].find((possedant) => duel[possedant].creatures
+  const cibleSorcier = activation.cible === 'creature-amie-ou-sorcier' && cibleId === 'sorcier';
+  if (cibleSorcier && duel.moba && (!voieSoin || !mobaVoiesCombat(duel.moba, entite.mobaLane).includes(voieSoin) || !mobaVoieJouable(duel.moba, cote, voieSoin))) return { ok: false, raison: 'cible' };
+  const cibleCamp = (sansCible || cibleSorcier) ? null : ['joueur', 'sorcier'].find((possedant) => duel[possedant].creatures
     .some((candidate) => candidate.id === cibleId)) ?? null;
-  if (!sansCible && activation.cible === 'creature-amie' && cibleCamp !== cote) return { ok: false, raison: 'cible' };
+  if (!sansCible && !cibleSorcier && ['creature-amie', 'creature-amie-ou-sorcier'].includes(activation.cible) && cibleCamp !== cote) return { ok: false, raison: 'cible' };
   const cible = (!sansCible && cibleCamp)
     ? duel[cibleCamp].creatures.find((candidate) => candidate.id === cibleId)
     : null;
-  if (!sansCible && !cible) return { ok: false, raison: 'cible' };
+  if (!sansCible && !cibleSorcier && !cible) return { ok: false, raison: 'cible' };
   const carte = duelCardById(entite.carteId);
   const couleur = activation.couleur ?? carte.element;
-  if (!sansCible && rpgEstProtegee(cible, couleur)) return { ok: false, raison: 'protection' };
+  if (!sansCible && !cibleSorcier && rpgEstProtegee(cible, couleur)) return { ok: false, raison: 'protection' };
   // Le reste de la légalité se lit à la même enseigne que le surlignage de la
   // page : seuil de coût, site indestructible, arme à briser.
-  if (!sansCible && !rpgCiblesActivationLegales(duel, cote, entiteId, { plusieursCibles: Boolean(cibleSecondaireId) })?.includes(cibleId)) {
+  if (!sansCible && !cibleSorcier && !rpgCiblesActivationLegales(duel, cote, entiteId, { plusieursCibles: Boolean(cibleSecondaireId) })?.includes(cibleId)) {
     return { ok: false, raison: 'cible' };
   }
   if (cibleSecondaireId && (!activation.effet?.choixDegats || cibleSecondaireId === cibleId
@@ -1241,6 +1245,24 @@ function resoudreActivationPayee(duel, cote, carteId, entiteId, cibleId, zone = 
   const activation = carte.activation;
   const couleur = activation.couleur ?? carte.element;
   const sansCible = activation.cible === 'aucune';
+  const cibleSorcier = activation.cible === 'creature-amie-ou-sorcier' && cibleId === 'sorcier';
+  if (cibleSorcier) {
+    const amount = Math.max(0, Number(activation.effet.amount) || 0);
+    if (duel.moba) {
+      const soin = mobaSoigner(duel.moba, cote, voieSoin, amount);
+      if (!soin.ok) { duel.log.push(`La voie choisie pour ${carte.name} n’est plus disponible : l’effet se dissipe.`); return { ok: true, dissipe: true }; }
+      if (soin.healing > 0) {
+        const events = soinsCreatureMoba.get(duel) ?? [];
+        events.push({ side: cote, laneId: voieSoin, cardId: carte.id, ...soin });
+        soinsCreatureMoba.set(duel, events);
+      }
+    } else rpgGagnerVie(duel, cote, amount);
+    duel.log.push(`${carte.name} soigne son sorcier de ${amount} PV.`);
+    projectilesActivation(duel, cote, entiteId, varianteFxActivation(carte, activation.effet),
+      [{ type: 'sorcier', cote, ...(duel.moba ? { mobaVoies: [voieSoin] } : {}) }]);
+    rpgActionsEtat(duel);
+    return { ok: true, cibleId: 'sorcier' };
+  }
   // Le choix est fixé à l'annonce : une cible disparue n'augmente jamais les
   // dégâts de l'autre. Chaque impact suit la résolution habituelle d'une capacité.
   if (activation.effet?.choixDegats && cibleSecondaireId) {
@@ -1374,6 +1396,8 @@ function resoudreActivationPayee(duel, cote, carteId, entiteId, cibleId, zone = 
   const typeEffet = activation.effet?.type ?? 'degats';
   if (typeEffet !== 'degats' || FX_ACTIVATION_ZONE.has(activation.effet?.cible)) {
     let ciblesFx = ciblesFxActivationEffet(duel, cote, entiteId, activation.effet, cible, cibleCamp);
+    if (activation.effet?.soinAllies) ciblesFx = ciblesFx.filter(fx => fx.cote === autre(cote)
+      && !estSite(duel[fx.cote].creatures.find(e => e.id === fx.entiteId)));
     const voiesSoignees = [];
     const soinsAvant = activation.effet?.type === 'soin-creatures'
       ? { pv: duel[cote].pv, creatures: new Map(duel[cote].creatures.map(e => [e.id, e.pv])) } : null;
@@ -1405,7 +1429,7 @@ function resoudreActivationPayee(duel, cote, carteId, entiteId, cibleId, zone = 
     const effet = activation.sortAssocie && activation.effet?.type === 'buff'
       ? { ...activation.effet, inclutSource: true } : activation.effet;
     appliquer(duel, cote, effet, sansCible ? null : cibleId, entiteId, couleur, 'effet-creature', carte.id,
-      cibleCamp, { ...(duel.moba ? { mobaLane: entite?.mobaLane,
+      cibleCamp, { ...(activation.effet?.soinAllies ? { toutesVoies: true } : {}), ...(duel.moba ? { mobaLane: entite?.mobaLane,
         ...(activation.effet?.etJoueur ? { resoudreSoinSorcier: ({ amount }) => {
           const events = soinsCreatureMoba.get(duel) ?? [];
           for (const laneId of (voieSoin ? [voieSoin] : mobaVoiesCombat(duel.moba, entite?.mobaLane))) {
@@ -1422,6 +1446,14 @@ function resoudreActivationPayee(duel, cote, carteId, entiteId, cibleId, zone = 
           if (damage.ok) journaliserDegatsCapaciteMoba(duel, { cote, cardId: carte.id, laneId: entite?.mobaLane, ...damage });
         } } : {}) } : {}), activationAssociee: Boolean(activation.sortAssocie || activation.effet?.type === 'reanimation' || activation.effet?.type === 'renfort-choisi'),
         ...(zone ? { zone, zoneCarteId: activation.zoneCarteId ?? activation.sortAssocie } : {}) });
+    if (activation.effet?.soinAllies && !duel.moba?.winner) {
+      const avant = new Map(duel[cote].creatures.map(e => [e.id, e.pv]));
+      appliquer(duel, cote, { type: 'soin-creatures', amount: activation.effet.soinAllies, exclutSites: true }, null,
+        entiteId, couleur, 'effet-creature', carte.id, cote, { toutesVoies: true });
+      const soignees = duel[cote].creatures.filter(e => e.id !== entiteId && e.pv > (avant.get(e.id) ?? e.pv))
+        .map(e => ({ type: 'creature', cote, entiteId: e.id }));
+      projectilesActivation(duel, cote, entiteId, 'soin', soignees);
+    }
     if (soinsAvant) {
       ciblesFx = duel[cote].creatures.filter(e => e.id !== entiteId && e.pv > (soinsAvant.creatures.get(e.id) ?? e.pv))
         .map(e => ({ type: 'creature', cote, entiteId: e.id }));
@@ -4555,7 +4587,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
   presenterEffet(duel, cote, sourceCarteId);
   const adv = autre(cote);
   // A creature owns its lane; a spell uses the lane chosen at cast time.
-  const voieEffet = duel.moba && !['porte-etendard-de-leclipse', 'scalde-des-runes'].includes(sourceCarteId) ? (estCapacite(sourceType)
+  const voieEffet = duel.moba && !options?.toutesVoies && !['porte-etendard-de-leclipse', 'scalde-des-runes'].includes(sourceCarteId) ? (estCapacite(sourceType)
     ? (options?.mobaLane ?? duel[cote].creatures.find((e) => e.id === sauf)?.mobaLane)
     : sourceType === 'magie' ? options?.mobaLane : null) : null;
   const dansVoie = (entite) => !voieEffet || mobaPartageVoie(duel.moba, entite.mobaLane, voieEffet);
@@ -5139,7 +5171,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
         : null;
       const beneficiaires = effet.cible === 'creature-amie'
         ? (visee ? [visee] : [])
-        : duel[cote].creatures.filter(dansVoie);
+        : duel[cote].creatures.filter(entite => dansVoie(entite) && (!effet.exclutSites || !estSite(entite)));
       for (const entite of beneficiaires) {
         const pvAvant = Number(entite.pv) || 0;
         // Un état restauré ou construit par un scénario peut avoir perdu son
@@ -5621,7 +5653,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
             .flatMap((camp) => duel[camp].creatures.map((entite) => ({ entite, camp })))
             .filter(({ entite }) => !(effet.exclutSoi && entite.id === sauf))
           : duel[adv].creatures.map((entite) => ({ entite, camp: adv })))
-        .filter(({ entite, camp }) => dansVoie(entite) && dansLaZone(camp, entite))
+        .filter(({ entite, camp }) => (!effet.exclutSites || !estSite(entite)) && dansVoie(entite) && dansLaZone(camp, entite))
         : duel[campCible].creatures.filter((entite) => entite.id === cibleId || entite.id === cibleSecondaire?.id)
           .map((entite) => ({ entite, camp: campCible }));
       // MOBA's Oni reserves explicit targets before any impact. Never let

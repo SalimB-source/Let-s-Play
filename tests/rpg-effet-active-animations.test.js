@@ -91,9 +91,9 @@ test('Braise — Feux de kitsune répartit les projectiles sur deux cibles', () 
   assert.equal(a.pv, 2); assert.equal(b.pv, 2);
 });
 
-test('Neige — la Valkyrie des glaces tire la tempête et gèle la cible', () => {
-  const d = duel();
-  const valkyrie = poser(d, 'joueur', 'valkyrie-des-glaces');
+test('Neige — le Garde du trône givré tire la tempête et gèle la cible', () => {
+  const d = duel(); d.premierTour = false;
+  const valkyrie = poser(d, 'joueur', 'garde-du-trone-givre');
   const dune = poser(d, 'sorcier', 'dune-marchante');
   const tirs = activer(d, valkyrie.id, dune.id);
   assert.deepEqual(tirs.map((tir) => tir.variante), ['tempete']);
@@ -112,19 +112,15 @@ test('Eau — le Léviathan renvoie sa cible dans le tourbillon', () => {
   assert.ok(d.sorcier.main.includes('dune-marchante'), 'elle est rentrée en main');
 });
 
-test('Sable — Salem endurcit une alliée jusqu’à la fin du tour', () => {
-  const d = duel();
+test('Sable — Salem distingue les projectiles de soin et de dégâts', () => {
+  const d = duel(); d.premierTour = false;
   const salem = poser(d, 'joueur', 'salem');
-  const dune = poser(d, 'joueur', 'dune-marchante');
-  const tirs = activer(d, salem.id, dune.id);
-  assert.deepEqual(tirs.map((tir) => tir.variante), ['renfort'], 'l’éclair de ce qui grandit');
-  assert.deepEqual(tirs[0].cible, { type: 'creature', cote: 'joueur', entiteId: dune.id });
-  assert.equal(dune.def, 6, '+0/+2 : la défense suit le plafond relevé');
-  assert.equal(dune.pv, 6);
-  assert.equal(dune.atk, 2, 'l’attaque ne bouge pas');
-  assert.equal(dune.bouclier ?? 0, 0, 'l’égide d’un tour reste l’affaire de la Guetteuse');
-  rpgFinDeTour(d); rpgFinDeTour(d);
-  assert.equal(dune.def, 4, 'le renfort tombe avec le tour');
+  const dune = poser(d, 'joueur', 'dune-marchante'); dune.pv = 2;
+  const adverse = poser(d, 'sorcier', 'chien-du-guet'); d.tour = 'joueur';
+  const tirs = activer(d, salem.id);
+  assert.ok(tirs.some(tir => tir.variante === 'soin' && tir.cible.entiteId === dune.id));
+  assert.ok(tirs.some(tir => tir.cible.entiteId === adverse.id));
+  assert.equal(dune.pv, 3); assert.equal(adverse.pv, 1);
 });
 
 test('Neige — Scalde soigne : un éclat par allié soigné et pour le sorcier', () => {

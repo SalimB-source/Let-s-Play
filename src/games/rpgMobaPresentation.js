@@ -38,6 +38,7 @@ export function rpgMobaNotesCarte(carte) {
   const notes = [];
   if (carte.activation?.effet?.type === 'degats' && carte.activation.cible !== 'aucune') notes.push('Effet activé : cible une créature directement en face, dans la même colonne physique.');
   if (['dune-marchante', 'braisier-du-souk'].includes(carte.id)) notes.push('Effet activé : en Conquête, il agit dans la voie de sa source ; le centre conquis partage les deux voies latérales.');
+  if (carte.id === 'salem') notes.push('Effet activé : touche les créatures adverses et soigne vos créatures dans toutes les voies, sans modifier les PV des voies.');
   if (carte.id === 'scalde-des-runes') notes.push('Effet activé : soigne toutes les créatures alliées et une voie alliée active au choix.');
   if (carte.id === 'veilleuse-des-citernes') notes.push('Effet activé : choisissez une créature Eau admissible parmi les trois cartes du dessus ; elle entre dans une case libre d’une voie active.');
   if (carte.id === 'djinn-des-cendres-vengeresses') notes.push('Effet activé : choisissez un Djinn admissible du cimetière ; il entre dans une case libre d’une voie active.');

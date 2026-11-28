@@ -23,7 +23,12 @@ export function rpgMobaChoisirActivationIA(duel, side = 'sorcier') {
     for (const choix of rpgMobaChoixActivation(duel, side, source.id)) {
       const cible = [...duel.joueur.creatures, ...duel.sorcier.creatures].find(e => e.id === choix.cibleId);
       let score = 0;
-      if (choix.cibleId === null) {
+      if (cardById(source.carteId)?.activation?.effet?.ouSorcier) {
+        if (choix.cibleId === 'sorcier') {
+          const voie = duel.moba.lanes.find(v => v.id === choix.voieSoin);
+          score = voie ? Math.max(0, Math.min(2, mobaVieMaxPourCamp(duel.moba, side, voie.id) - voie.hp[side])) : 0;
+        } else if (cible && !cible.brulure) score = Math.max(0, Math.min(2, cible.pvMax - cible.pv));
+      } else if (choix.cibleId === null) {
         const type = cardById(source.carteId)?.activation?.effet?.type;
         if (['pioche', 'pioche-defausse'].includes(type)) score = duel[side].deck.length && duel[side].main.length <= 5 ? 3 : 0;
         else if (type === 'reanimation') score = 4;
@@ -38,6 +43,9 @@ export function rpgMobaChoisirActivationIA(duel, side = 'sorcier') {
             const voie = duel.moba.lanes.find(v => v.id === id);
             return n + Math.max(0, Math.min(2, mobaVieMaxPourCamp(duel.moba, side, id) - voie.hp[side]));
           }, 0);
+        } else if (type === 'degats' && cardById(source.carteId)?.activation?.effet?.soinAllies) {
+          score = duel[autre(side)].creatures.reduce((n, e) => n + (cardById(e.carteId)?.kind !== 'site' && e.pv > 0 ? 1 : 0), 0)
+            + duel[side].creatures.reduce((n, e) => n + (cardById(e.carteId)?.kind !== 'site' && !e.brulure && e.pv < e.pvMax ? 1 : 0), 0);
         } else if (type === 'degats') {
           score = mobaVoiesCombat(duel.moba, source.mobaLane).length + duel[autre(side)].creatures
             .filter(e => mobaPartageVoie(duel.moba, source.mobaLane, e.mobaLane) && !e.bouclier && !e.bouclierLumiere)

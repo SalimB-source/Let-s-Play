@@ -135,10 +135,10 @@ test('la leçon Eau active une capacité, joue une magie rapide puis un contre',
   const tutoriel = tutorielParId('maree-des-abysses');
   const duel = duelDeLecon(tutoriel);
   assert.equal(rpgJouerCreature(duel, 'joueur', 'porteuse-de-cruches').ok, true);
-  assert.equal(duel.joueur.pv, 28, 'la Porteuse rend 3 PV');
-  const volva = duel.joueur.creatures.find((entite) => entite.carteId === 'volva-soigneuse');
-  assert.equal(rpgActiverCapacite(duel, 'joueur', volva.id).ok, true);
-  assert.equal(duel.joueur.pv, 32, 'la capacité rend 4 PV');
+  assert.equal(duel.joueur.pv, 23, 'la Porteuse rend 3 PV');
+  const scalde = duel.joueur.creatures.find((entite) => entite.carteId === 'scalde-des-runes');
+  assert.equal(rpgActiverCapacite(duel, 'joueur', scalde.id).ok, true);
+  assert.equal(duel.joueur.pv, 25, 'la capacité rend 2 PV');
   const vipere = duel.sorcier.creatures[0];
   assert.equal(rpgLancerMagie(duel, 'joueur', 'ressac', vipere.id).ok, true);
   assert.equal(duel.sorcier.creatures.length, 0, 'Ressac renvoie la Vipère en main');
@@ -153,7 +153,7 @@ test('la leçon Eau active une capacité, joue une magie rapide puis un contre',
   assert.equal(duel.annonce, null);
   assert.ok(duel.sorcier.cimetiere.includes('haut-fond'), 'la carte contredite paie puis va au cimetière');
   assert.equal(duel.sorcier.mana.eau, 0, 'aucun mana adverse n’a été dépensé');
-  assert.equal(duel.joueur.creatures[0].pv, 3, 'le Haut-fond n’a pas résolu son effet');
+  assert.equal(scalde.pv, 2, 'le Haut-fond n’a pas résolu son effet');
 });
 
 test('la leçon Ténèbres montre le Tribut, le Prix et les jetons de mort', () => {

@@ -1090,8 +1090,6 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'volva-soigneuse',
-    // Effet activé (1/match) — l'Eau de la source : elle panse son maître, pas ses alliés.
-    activation: { nom: 'Eau de la source', cible: 'aucune', uneFoisParMatch: true, sortAssocie: 'eau-de-la-source', effet: { type: 'soin', amount: 4 } },
     distance: true,
     name: 'Völva soigneuse',
     set: 'serment-des-neuf-hivers',
@@ -1170,7 +1168,6 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'valkyrie-des-glaces',
-    activation: { nom: 'Éclat de givre', cible: 'creature', uneFoisParMatch: true, effet: { type: 'degats', amount: 2, gel: true } },
     name: 'Valkyrie des glaces',
     element: 'neige',
     cost: 6,
@@ -1264,7 +1261,7 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'jormungandr',
-    activation: { nom: 'Déflection', cible: 'aucune', uneFoisParMatch: true, effet: { type: 'contresort', cible: 'effet-creature', pioche: 1 } },
+    activation: { nom: 'Déflection', cible: 'aucune', uneFoisParMatch: true, effet: { type: 'contresort', cible: 'effet-creature' } },
     name: 'Jörmungandr',
     element: 'eau',
     cost: 8,
@@ -1324,7 +1321,6 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'traqueur-des-nuits-sans-lune', set: 'soldats-de-la-lune', name: 'Traqueur des nuits sans lune',
-    activation: { nom: 'Ressac de la lune noire', cible: 'aucune', uneFoisParMatch: true, sortAssocie: 'ressac-de-la-lune-noire', couleur: ['eau', 'tenebres'], effet: { type: 'retour-main', cible: 'toutes-autres', exclutType: 'Vampire' } },
     element: 'eau', colors: ['eau', 'tenebres'], colorCost: { eau: 1, tenebres: 1 },
     cost: 4, atk: 2, def: 3, rarity: 'inhabituelle', typeLine: 'Créature — Humain et Vampire',
     arrivee: { type: 'renvoi-ou-destruction', cible: 'creature', coutRenvoiMin: 4, coutDestructionMax: 3 },
@@ -1363,7 +1359,6 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'veilleuse-de-la-lune-givree', distance: true, set: 'soldats-de-la-lune', name: 'Veilleuse de la lune givrée',
-    activation: { nom: 'Brume du fjord', cible: 'aucune', uneFoisParMatch: true, sortAssocie: 'brume-du-fjord', effet: { type: 'degats', amount: 1, cible: 'toutes-creatures', gelChance: 0.15 } },
     element: 'neige', colors: ['neige', 'tenebres'], colorCost: { neige: 1, tenebres: 1 },
     cost: 3, atk: 2, def: 3, rarity: 'inhabituelle', typeLine: 'Créature — Viking et Vampire',
     arrivee: { type: 'gel', cible: 'creature' },
@@ -1766,10 +1761,8 @@ export const RPG_HERO_CARDS = [
     // mot-clé — il ne riposte donc plus aux sorts, ce qui était le propre du
     // corps à corps.
 
-    // Effet activé (1/match) — le Sondeur endurcit un allié : +0/+2 jusqu'à la
-    // fin du tour, le même contrat que le Rempart de dunes. Le bouclier d'un
-    // tour reste l'affaire de la Guetteuse des marées.
-    activation: { nom: 'Le Sondeur', cible: 'creature-amie', uneFoisParMatch: true, effet: { type: 'buff', cible: 'creature-amie', atk: 0, def: 2, tours: 1 } },
+    // La vague touche les adversaires et soigne toutes les créatures alliées.
+    activation: { nom: 'Le Sondeur', cible: 'aucune', uneFoisParMatch: true, effet: { type: 'degats', cible: 'toutes-creatures', amount: 1, soinAllies: 1, exclutSites: true } },
     text: 'Attaque ciblée — Il peut viser une créature adverse en attaquant.',
     flavor: 'On ne monte pas un étage condamné sans redescendre.',
   },

@@ -242,23 +242,15 @@ test('la colonne des effets de Salem ne descend plus à cause du badge d’activ
   assert.doesNotMatch(css, /rpg-card-icones--sous-activation/u);
 });
 
-test('Salem endurcit une alliée : +0/+2 jusqu’à la fin du tour', () => {
+test('Salem blesse les adversaires et soigne ses alliés', () => {
   const d = duel();
-  d.tour = 'joueur';
   const salem = poser(d, 'joueur', 'salem');
-  const allie = poser(d, 'joueur', 'dune-marchante');
-  const adverse = poser(d, 'sorcier', 'chien-du-guet');
-  const legales = rpgCiblesActivationLegales(d, 'joueur', salem.id);
-  assert.deepEqual(legales, [salem.id, allie.id], 'le Sondeur ne vise que son camp, lui compris');
-  assert.ok(!legales.includes(adverse.id), 'jamais une créature adverse');
-  const { res, tirs } = activer(d, salem.id, allie.id);
-  assert.equal(res.ok, true);
-  assert.equal(allie.def, 6, '+0/+2');
-  assert.equal(allie.atk, 2, 'l’attaque ne bouge pas');
-  assert.deepEqual(tirs.map((t) => t.v), ['renfort']);
-  assert.match(texteActivation(cardById('salem')), /\+0\/\+2 jusqu’à la fin du tour/u);
-  rpgFinDeTour(d); rpgFinDeTour(d);
-  assert.equal(allie.def, 4, 'le renfort tombe avec le tour');
+  const allie = poser(d, 'joueur', 'dune-marchante'); allie.pv = 2;
+  const adverse = poser(d, 'sorcier', 'chien-du-guet'); d.tour = 'joueur';
+  assert.equal(rpgCiblesActivationLegales(d, 'joueur', salem.id), null);
+  const { res } = activer(d, salem.id);
+  assert.equal(res.ok, true); assert.equal(allie.pv, 3); assert.equal(adverse.pv, 1);
+  assert.match(texteActivation(cardById('salem')), /1 dégât à chaque créature adverse.*vos créatures de 1 PV/u);
 });
 
 test('l’aperçu au survol s’efface devant la fenêtre d’effet ouverte', () => {
@@ -275,9 +267,8 @@ test('l’aperçu au survol s’efface devant la fenêtre d’effet ouverte', ()
   assert.match(menu, /createPortal/u, 'commandes séparées du bouton de carte');
 });
 
-test('trois associations reprennent l’effet de base du sort, sans Lien ni contresort', () => {
+test('une association reprend l’effet de base du sort, sans Lien ni contresort', () => {
   for (const [id, sort] of [
-    ['scribe-des-feuillets', 'les-feuillets'],
     ['celui-qui-juge', 'le-jugement-des-colosses'],
   ]) {
     const activation = cardById(id).activation;
@@ -288,16 +279,11 @@ test('trois associations reprennent l’effet de base du sort, sans Lien ni cont
   }
 });
 
-test('Rapport du greffier et Les feuillets font bien piocher une et meuler trois', () => {
-  const d = duel();
-  const guetteur = poser(d, 'joueur', 'guetteur-du-beffroi');
-  const scribe = poser(d, 'joueur', 'scribe-des-feuillets');
-  const main = d.joueur.main.length, deck = d.sorcier.deck.length, cimetiere = d.sorcier.cimetiere.length;
+test('Rapport du greffier fait piocher une carte', () => {
+  const d = duel(); const guetteur = poser(d, 'joueur', 'guetteur-du-beffroi');
+  const main = d.joueur.main.length;
   assert.ok(rpgActiverCapacite(d, 'joueur', guetteur.id).ok);
   assert.equal(d.joueur.main.length, main + 1);
-  assert.ok(rpgActiverCapacite(d, 'joueur', scribe.id).ok);
-  assert.equal(d.sorcier.deck.length, deck - 3);
-  assert.equal(d.sorcier.cimetiere.length, cimetiere + 3);
 });
 
 test('Le Jugement des colosses ne touche que les créatures de coût 4 ou plus', () => {
@@ -606,7 +592,7 @@ for (const sort of ['voile-de-la-lune-noire', 'grand-voile-blanc']) {
   });
 }
 
-test('les neuf nouvelles associations reprennent les effets imprimés hors Lien', () => {
+test('les associations restantes reprennent les effets imprimés hors Lien', () => {
   for (const [id, sort] of [
     ['drakkar-a-tete-de-dragon', 'mur-de-boucliers'],
     ['seigneur-des-machoires', 'lame-de-mer'],
@@ -614,7 +600,6 @@ test('les neuf nouvelles associations reprennent les effets imprimés hors Lien'
     ['veilleuse-des-citernes', 'appel-des-marees'],
     ['valkyrie-au-corbeau', 'ralliement-des-neiges'],
     ['souverain-de-la-lune-noire', 'reanimation'],
-    ['gardienne-des-derniers-noms', 'retour-des-ensevelis'],
   ]) {
     const carte = cardById(id), magie = magieById(sort);
     assert.equal(carte.activation.sortAssocie, sort);
@@ -690,7 +675,6 @@ test('Ralliement des neiges laisse choisir une créature de coût 5 depuis la ma
 
 for (const [id, admissible, refuse] of [
   ['souverain-de-la-lune-noire', 'chien-du-guet', null],
-  ['gardienne-des-derniers-noms', 'gardienne-de-la-balance', 'chien-du-guet'],
 ]) test(`réanimation par ${id} : choix contrôlé au cimetière`, () => {
   const d = duel(); const source = poser(d, 'joueur', id); d.renfortChoixEnAttente = null;
   d.joueur.cimetiere = [admissible, ...(refuse ? [refuse] : [])];
@@ -729,7 +713,6 @@ for (const [id, sort, forme, montant] of [
   ['susanoo', 'nuage-de-cendres', 'carre', 2],
   ['tengu-du-mont-ardent', 'vent-rouge', 'colonne', 2],
   ['faucon-du-zenith', 'tempete-de-sable', 'rangee', 3],
-  ['veilleuse-de-la-lune-givree', 'brume-du-fjord', 'rangee', 1],
   ['pere-des-corbeaux', 'tempete-de-foudre-et-de-givre', 'colonne', 3],
 ]) test(`${sort} : une zone choisie, sans Lien ni dégâts hors zone`, () => {
   const d = duel(); const source = poser(d, 'joueur', id);
@@ -829,16 +812,7 @@ test('les projectiles de la zone ne montrent que les créatures atteintes, y com
   assert.ok(ids.includes(source.id)); assert.ok(ids.includes(cible.id)); assert.ok(!ids.includes(loin.id));
 });
 
-for (const id of ['veilleuse-de-la-lune-givree']) test(`${id} : le gel à 15 % dépend du hasard`, () => {
-  for (const [rng, gele] of [[() => 0, true], [() => 0.9, false]]) {
-    const d = duel(rng); const source = poser(d, 'joueur', id); const cible = poser(d, 'sorcier', 'kraken');
-    cible.emplacement = 0;
-    const forme = id === 'geant-des-banquises' ? 'colonne' : 'rangee';
-    const zone = forme === 'colonne' ? { forme, colonne: 0 } : { forme, camp: 'sorcier', ligne: 'front' };
-    assert.ok(rpgActiverCapacite(d, 'joueur', source.id, null, { zone }).ok);
-    assert.equal(cible.gelToursRestants > 0, gele);
-  }
-});
+
 
 test('PvP : zone invalide rejetée avant toute dépense', () => {
   const d = duel(); d.pvp = true; d.mulliganFait = { joueur: true, sorcier: true };
@@ -848,23 +822,7 @@ test('PvP : zone invalide rejetée avant toute dépense', () => {
   assert.equal(res.raison, 'zone'); assert.ok(!source.activationUtiliseeMatch); assert.ok(source.ready);
 });
 
-test('Ressac du Traqueur : rangée choisie, Vampires épargnés, autres créatures renvoyées', () => {
-  const d = duel(); const source = poser(d, 'joueur', 'traqueur-des-nuits-sans-lune');
-  const cible = poser(d, 'sorcier', 'kraken');
-  const vampire = poser(d, 'sorcier', 'novice-des-cendres');
-  const dehors = poser(d, 'sorcier', 'seigneur-des-machoires');
-  cible.emplacement = 0; vampire.emplacement = 1; dehors.emplacement = 4;
-  const avant = [...d.sorcier.main];
-  assert.deepEqual(cardById(source.carteId).activation.effet, magieById('ressac-de-la-lune-noire').effet);
-  const res = rpgActiverCapacite(d, 'joueur', source.id, null, { zone: { forme: 'rangee', camp: 'sorcier', ligne: 'front' } });
-  assert.ok(res.ok, JSON.stringify(res));
-  assert.ok(!d.sorcier.creatures.some(e => e.id === cible.id));
-  assert.ok(d.sorcier.creatures.some(e => e.id === vampire.id));
-  assert.ok(d.sorcier.creatures.some(e => e.id === dehors.id));
-  assert.equal(d.sorcier.main.length, avant.length + 1); assert.ok(d.sorcier.main.includes(cible.carteId));
-  assert.ok(!d.sorcier.cimetiere.includes(cible.carteId));
-  assert.match(texteActivation(cardById(source.carteId)), /rangée.*Vampires/u);
-});
+
 
 test('Neige noire : prix 3 PV, destruction limitée au carré puis gel des survivantes', () => {
   const d = duel(); const source = poser(d, 'joueur', 'valkyrie-des-neuf-nuits');
@@ -897,7 +855,7 @@ test('Neige noire : prix insuffisant et zone invalide ne dépensent rien', () =>
   assert.equal(d.joueur.pv, 10); assert.ok(source.ready); assert.ok(!source.activationUtiliseeMatch);
 });
 
-for (const [id, forme] of [['valkyrie-des-neuf-nuits', 'carre'], ['traqueur-des-nuits-sans-lune', 'rangee']]) {
+for (const [id, forme] of [['valkyrie-des-neuf-nuits', 'carre']]) {
   test(`IA : ${id} choisit une zone adverse rentable`, () => {
     const d = duel(); const source = poser(d, 'sorcier', id); const cible = poser(d, 'joueur', 'chien-du-guet');
     source.emplacement = 3; cible.emplacement = 0; d.tour = 'sorcier';
@@ -908,7 +866,7 @@ for (const [id, forme] of [['valkyrie-des-neuf-nuits', 'carre'], ['traqueur-des-
   });
 }
 
-for (const [id, forme] of [['valkyrie-des-neuf-nuits', 'carre'], ['traqueur-des-nuits-sans-lune', 'rangee']]) {
+for (const [id, forme] of [['valkyrie-des-neuf-nuits', 'carre']]) {
   test(`PvP : ${id} transmet sa zone au siège sorcier`, () => {
     const d = duel(); d.pvp = true; d.mulliganFait = { joueur: true, sorcier: true };
     const source = poser(d, 'sorcier', id); const cible = poser(d, 'joueur', 'chien-du-guet');
@@ -929,19 +887,10 @@ test('Neige noire : bouclier adverse bloque destruction et gel, mais pas les aut
   assert.ok(!d.sorcier.creatures.some(e => e.id === cible.id));
 });
 
-test('Ressac : le Traqueur Vampire est épargné dans sa propre rangée', () => {
-  const d = duel(); const source = poser(d, 'joueur', 'traqueur-des-nuits-sans-lune');
-  const ami = poser(d, 'joueur', 'chien-du-guet'); source.emplacement = 0; ami.emplacement = 1;
-  assert.ok(rpgActiverCapacite(d, 'joueur', source.id, null, { zone: { forme: 'rangee', camp: 'joueur', ligne: 'front' } }).ok);
-  assert.ok(d.joueur.creatures.some(e => e.id === source.id));
-  assert.ok(!d.joueur.creatures.some(e => e.id === ami.id)); assert.ok(d.joueur.main.includes(ami.carteId));
-  const animations = (d.combatAnimations ?? []).filter(a => a.type === 'projectile-combat' && a.source?.entiteId === source.id);
-  assert.ok(!animations.some(a => a.cible?.entiteId === source.id));
-  assert.ok(animations.some(a => a.cible?.entiteId === ami.id));
-});
 
-test('Neige noire et Ressac ne sont pas disponibles en Conquête sans choix de voie', () => {
-  for (const id of ['valkyrie-des-neuf-nuits', 'traqueur-des-nuits-sans-lune']) {
+
+test('Neige noire n’est pas disponible en Conquête sans choix de voie', () => {
+  for (const id of ['valkyrie-des-neuf-nuits']) {
     const d = duel(); const source = poser(d, 'joueur', id); d.moba = {}; const pv = d.joueur.pv;
     assert.equal(rpgPeutActiverCapacite(d, 'joueur', source.id), false);
     const res = rpgActiverCapacite(d, 'joueur', source.id, null);
@@ -954,14 +903,7 @@ test('le texte explique qu’une nouvelle présence peut utiliser sa capacité',
   assert.match(texteActivation(cardById('valkyrie-des-neuf-nuits')), /^Neige noire — /u);
 });
 
-test('la zone automatique de Ressac ignore les Vampires et évite de renvoyer les alliés', () => {
-  const d = duel(); const source = poser(d, 'joueur', 'traqueur-des-nuits-sans-lune');
-  const ami = poser(d, 'joueur', 'kraken'); const cible = poser(d, 'sorcier', 'chien-du-guet');
-  source.emplacement = 0; ami.emplacement = 1; cible.emplacement = 0;
-  assert.ok(rpgActiverCapacite(d, 'joueur', source.id, null).ok);
-  assert.ok(d.joueur.creatures.some(e => e.id === ami.id));
-  assert.ok(!d.sorcier.creatures.some(e => e.id === cible.id));
-});
+
 
 test('la zone automatique de Neige noire choisit les proies plutôt que la source', () => {
   const d = duel(); const source = poser(d, 'joueur', 'valkyrie-des-neuf-nuits');
@@ -1279,13 +1221,7 @@ test('PvP : un champion adverse est refusé avant l’annonce du défi', () => {
 
 
 
-test('Eau de la source : la Völva rend 4 PV, sans le Lien de Bimini', () => {
-  const d = duel(); const volva = poser(d, 'joueur', 'volva-soigneuse');
-  d.joueur.pv = 10; const avant = d.joueur.pv;
-  assert.ok(rpgActiverCapacite(d, 'joueur', volva.id).ok);
-  assert.equal(d.joueur.pv, avant + 4);
-  assert.equal(rpgActiverCapacite(d, 'joueur', volva.id).raison, 'deja-activee');
-});
+
 
 
 test('Festin des vaillants soigne Eirik, ses alliés et leur sorcier de 2 sans Lien', () => {

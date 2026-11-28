@@ -69,7 +69,7 @@ test('la Vipère contre un effet activé annoncé sans retirer sa source', async
   assert.equal(d.sorcier.cimetiere.includes(source.carteId), false); assert.equal(d.effetCreatureEnAttente, null);
 });
 
-test('Jörmungandr pioche en contrant un effet ; les restrictions normales sont appliquées', async () => {
+test('Jörmungandr contre sans pioche bonus ; les restrictions normales sont appliquées', async () => {
   const { rpgEffetsReponseDisponibles, rpgActiverEffetReponse } = await import('../src/games/rpgDuel.js');
   const d = duel(), serpent = poser(d, 'joueur', 'jormungandr'); d.joueur.deck = ['garde-du-voile'];
   const cible = poser(d, 'joueur', 'chien-du-guet'), source = poser(d, 'sorcier', 'vampire-des-braises'); d.tour = 'sorcier';
@@ -77,7 +77,8 @@ test('Jörmungandr pioche en contrant un effet ; les restrictions normales sont 
   serpent.attaquee = true; assert.deepEqual(rpgEffetsReponseDisponibles(d, 'joueur'), []);
   assert.equal(rpgActiverEffetReponse(d, 'joueur', serpent.id).ok, false);
   serpent.attaquee = false; assert.equal(rpgActiverEffetReponse(d, 'joueur', serpent.id).ok, true);
-  assert.deepEqual(d.joueur.main, ['garde-du-voile']);
+  assert.deepEqual(d.joueur.main, []);
+  assert.deepEqual(d.joueur.deck, ['garde-du-voile']);
 });
 
 test('en PvP, seule la personne qui répond peut contrer l’effet en attente', async () => {
