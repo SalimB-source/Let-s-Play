@@ -10,17 +10,18 @@ const stories=nov29.dailyStories;
 const keys=Object.keys(stories);
 const FIELDS=['lead','intro','p1','p2','p3','p4','takeText'];
 
-test('édition du 29 novembre : trois articles officiels, SEO, sitemap et médias',()=>{
+test('édition du 29 novembre : quatre articles officiels, SEO, sitemap et médias',()=>{
   assert.equal(nov29.editionDate,'29.11.2026');
   assert.equal(nov29.editionIsoDate,'2026-11-29');
-  assert.equal(nov29.dailyNewsListing.length,3);
-  assert.equal(nov29.gamingNews.length,1);
+  assert.equal(nov29.dailyNewsListing.length,4);
+  assert.equal(nov29.gamingNews.length,2);
   assert.deepEqual(keys,[
     'silksong-sea-of-sorrow-11-decembre-29-novembre',
+    'aga-2026-nomines-22-janvier-2027',
     'tech/anthropic-ipo-cloture-20-novembre',
     'cinema/14th-ava-duvernay-sortie-netflix-4-decembre',
   ]);
-  assert.deepEqual(keys.map((key)=>key.startsWith('cinema/')?'cinema':key.startsWith('tech/')?'tech':'gaming'),['gaming','tech','cinema']);
+  assert.deepEqual(keys.map((key)=>key.startsWith('cinema/')?'cinema':key.startsWith('tech/')?'tech':'gaming'),['gaming','gaming','tech','cinema']);
   for(const [key,s] of Object.entries(stories)){
     assert.equal(s.date,'29.11.2026',key);
     assert.ok(s.sourceDate<='2026-11-29',key);
@@ -107,4 +108,25 @@ test('contenus : Sea of Sorrow, clôture de l’IPO Anthropic et 14TH',()=>{
   assert.equal(fourteenMedia.items[0].id,'xO92LnyDxQg');
   assert.equal(fourteenMedia.items[0].channel,'Netflix');
   assert.ok(fourteen.thumbnail.includes('/vi/xO92LnyDxQg/'),'miniature de la vidéo officielle');
+});
+
+test('actu Algeria Game Awards : nominés et modalités du vote',()=>{
+  const aga=stories['aga-2026-nomines-22-janvier-2027'];
+  assert.equal(aga.sourceDate,'2026-11-29');
+  assert.equal(aga.sourceUrl,'https://algeriagameawards.com/vote');
+  assert.equal(officialSourceUrl(aga.sourceUrl),aga.sourceUrl,'domaine officiel relu');
+  assert.match(aga.p1,/32 catégories|Trente-deux catégories/);
+  assert.match(aga.p1,/Grand Theft Auto VI/);
+  assert.match(aga.p2,/7 Airport/);
+  assert.match(aga.p3,/22 janvier 2027/);
+  assert.match(aga.p3,/Cosmos Cinema/);
+  assert.match(aga.p3,/1 200 dinars/);
+  assert.doesNotMatch(JSON.stringify(aga),/Platinum|partenaire Platinum|شريك بلاتيني/i,'aucune mention de partenariat');
+  assert.match(aga.p4,/modifiable jusqu’au 21 janvier/);
+  const media=getArticleTrailerEntry('aga-2026-nomines-22-janvier-2027');
+  assert.equal(media.items.length,1);
+  assert.equal(media.items[0].id,'LyWWN2VdqzQ');
+  assert.equal(media.items[0].channel,'Just Play It');
+  assert.equal(media.items[0].verified,'29.11.2026');
+  assert.ok(aga.thumbnail.includes('/vi/LyWWN2VdqzQ/'),'miniature de la vidéo officielle');
 });

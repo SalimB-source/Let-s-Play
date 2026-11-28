@@ -26,6 +26,7 @@ image datée ne se régénère pas depuis les données du site.
 from __future__ import annotations
 
 import argparse
+import re
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -49,10 +50,10 @@ DIAMOND_INK = (79, 52, 148)  # creux du losange, sur le jaune
 
 EDITION = "29.11.2026"
 
-# Blocs d'actus : un bandeau illustré de 216 px par actu.
-BLOCK_TOP = 516
-BLOCK_H = 216
-BLOCK_GAP = 16
+# Blocs d'actus : un bandeau illustré de 196 px par actu (quatre actus).
+BLOCK_TOP = 500
+BLOCK_H = 168
+BLOCK_GAP = 8
 BLOCK_LEFT = 40
 BLOCK_RIGHT = W - 40
 
@@ -65,7 +66,7 @@ LANGUES = {
     "fr": {
         "dir": "ltr",
         "kicker": "ACTUS DU JOUR",
-        "titre": ["TROIS ACTUS,", "UNE JOURNÉE."],
+        "titre": ["QUATRE ACTUS,", "UNE JOURNÉE."],
         "actus": [
             ("GAMING", "SILKSONG",
              "Sea of Sorrow sort le 11 décembre 2026,\n"
@@ -74,19 +75,23 @@ LANGUES = {
             ("TECH", "ANTHROPIC",
              "Introduction en bourse clôturée : 1,127 milliard\n"
              "d’actions à 83 dollars, option exercée en entier.",
-             "tech-anthropic-bourse.png", 0.45),
+             "tech-anthropic-nasdaq.jpg", 0.50),
             ("CINÉMA", "14TH",
              "Ava DuVernay interroge le 14e amendement :\n"
              "salles le 27 novembre, Netflix le 4 décembre.",
-             "cinema-14th-duvernay.png", 0.45),
+             "cinema-14th-still.jpg", 0.40),
+            ("GAMING", "AGA 2026",
+             "Les nominés des Algeria Game Awards sont là :\n"
+             "32 catégories, vote ouvert jusqu’au 21 janvier.",
+             "gaming-aga-2026.png", 0.50),
         ],
         "sources": ("SOURCES OFFICIELLES · TEAMCHERRY.COM.AU · "
-                    "ANTHROPIC.COM · NETFLIX.COM"),
+                    "ANTHROPIC.COM · NETFLIX.COM ·\n                    ALGERIAGAMEAWARDS.COM"),
     },
     "en": {
         "dir": "ltr",
         "kicker": "TODAY’S STORIES",
-        "titre": ["THREE STORIES,", "ONE DAY."],
+        "titre": ["FOUR STORIES,", "ONE DAY."],
         "actus": [
             ("GAMING", "SILKSONG",
              "Sea of Sorrow lands on 11 December 2026,\n"
@@ -95,19 +100,23 @@ LANGUES = {
             ("TECH", "ANTHROPIC",
              "Initial public offering closed: 1.127 billion\n"
              "shares at $83, the option exercised in full.",
-             "tech-anthropic-bourse.png", 0.45),
+             "tech-anthropic-nasdaq.jpg", 0.50),
             ("CINEMA", "14TH",
              "Ava DuVernay questions the 14th Amendment:\n"
              "cinemas on 27 November, Netflix on 4 December.",
-             "cinema-14th-duvernay.png", 0.45),
+             "cinema-14th-still.jpg", 0.40),
+            ("GAMING", "AGA 2026",
+             "The Algeria Game Awards nominees are in:\n"
+             "32 categories, voting open until 21 January.",
+             "gaming-aga-2026.png", 0.50),
         ],
         "sources": ("OFFICIAL SOURCES · TEAMCHERRY.COM.AU · "
-                    "ANTHROPIC.COM · NETFLIX.COM"),
+                    "ANTHROPIC.COM · NETFLIX.COM ·\n                    ALGERIAGAMEAWARDS.COM"),
     },
     "ar": {
         "dir": "rtl",
         "kicker": "أخبار اليوم",
-        "titre": ["ثلاثة أخبار،", "في يوم واحد."],
+        "titre": ["أربعة أخبار،", "في يوم واحد."],
         "actus": [
             ("ألعاب", "سيلكسونغ",
              "«بحر الأحزان» يصدر في 11 ديسمبر 2026، مجانًا، على كل "
@@ -116,14 +125,20 @@ LANGUES = {
             ("تقنية", "أنثروبيك",
              "إغلاق الطرح العام الأولي: 1.127 مليار سهم بسعر 83 دولارًا، "
              "مع تنفيذ الخيار بالكامل.",
-             "tech-anthropic-bourse.png", 0.45),
+             "tech-anthropic-nasdaq.jpg", 0.50),
             ("سينما", "14TH",
              "أفا دوفيرني تسأل عن التعديل الرابع عشر: صالات في 27 نوفمبر، "
              "نتفليكس في 4 ديسمبر.",
-             "cinema-14th-duvernay.png", 0.45),
+             "cinema-14th-still.jpg", 0.40),
+            ("ألعاب", "AGA 2026",
+             "جوائز الألعاب الجزائرية تنشر مرشّحيها: 32 فئة، والتصويت "
+             "مفتوح حتى 21 جانفي.",
+             "gaming-aga-2026.png", 0.50),
         ],
-        "sources": ("مصادر رسمية · TEAMCHERRY.COM.AU · ANTHROPIC.COM · "
-                    "NETFLIX.COM"),
+        # Latin en tête, arabe en fin de ligne : le moteur bidi place les
+        # domaines à gauche et la mention « مصادر رسمية » à droite.
+        "sources": ("TEAMCHERRY.COM.AU · ANTHROPIC.COM · NETFLIX.COM · "
+                    "ALGERIAGAMEAWARDS.COM · مصادر رسمية"),
     },
 }
 
@@ -156,8 +171,10 @@ def vignette(nom: str, box: tuple[int, int], focus: float) -> Image.Image | None
     src = Image.open(chemin).convert("RGB")
     tile = recadre(src, box, focus, zoom=1.04)
     # Effacement : assombrissement, voile vers le violet du fond, léger flou.
-    tile = Image.blend(tile, Image.new("RGB", tile.size, (0, 0, 0)), 0.55)
-    tile = Image.blend(tile, Image.new("RGB", tile.size, INK), 0.34)
+    # Les photographies gardent plus de matière que les fonds éditoriaux.
+    sombre, voile = (0.50, 0.26) if nom.endswith(".jpg") else (0.55, 0.34)
+    tile = Image.blend(tile, Image.new("RGB", tile.size, (0, 0, 0)), sombre)
+    tile = Image.blend(tile, Image.new("RGB", tile.size, INK), voile)
     return tile.filter(ImageFilter.GaussianBlur(1.4))
 
 
@@ -178,6 +195,33 @@ def degrade(tile: Image.Image, fin: float = 0.46, rtl: bool = False) -> Image.Im
 # --------------------------------------------------------------------------
 # Composition du visuel
 # --------------------------------------------------------------------------
+# --------------------------------------------------------------------------
+# Fond : hachures diagonales discrètes
+# --------------------------------------------------------------------------
+def fond(graine: int = 0) -> Image.Image:
+    """Fond violet de la charte, hachuré de fines diagonales à 45°.
+
+    Deux trames de traits inclinés, très peu contrastées par rapport au violet
+    `#4F3494`, donnent de la matière au fond sans jamais gêner la lecture :
+    une trame principale (trait de 3 px tous les 44 px) et une trame plus
+    espacée, à peine plus claire, pour éviter l’effet « papier peint ».
+    `graine` décale les hachures d’un visuel à l’autre.
+    """
+    img = Image.new("RGB", (W, H), INK)
+    motif = Image.new("RGB", (W, H), INK)
+    d = ImageDraw.Draw(motif)
+    # Une seule direction : bas-gauche → haut-droite, comme la barre jaune.
+    decalage = (graine % 5) * 9
+    teinte = (88, 62, 160)          # violet un peu plus clair, à peine visible
+    for x in range(-H + decalage, W + H, 44):
+        d.line([(x, H), (x + H, 0)], fill=teinte, width=3)
+    # Trame large : un trait plus net tous les cinq traits, léger rythme.
+    for x in range(-H + decalage, W + H, 220):
+        d.line([(x, H), (x + H, 0)], fill=(102, 74, 176), width=2)
+    img = Image.blend(img, motif, 0.85)
+    return img.filter(ImageFilter.GaussianBlur(0.5))
+
+
 def latin(name: str, size: int) -> ImageFont.FreeTypeFont:
     return ImageFont.truetype(str(FONTS / name), size)
 
@@ -198,12 +242,12 @@ def rendre(lang: str) -> Image.Image:
         f_kicker = latin("Inter-700.ttf", 26)
         f_titre = latin("Anton.ttf", 74)
         f_cat = latin("Inter-700.ttf", 23)
-        f_titre_actu = latin("Anton.ttf", 46)
-        f_resume = latin("Inter-400.ttf", 25)
+        f_titre_actu = latin("Anton.ttf", 42)
+        f_resume = latin("Inter-400.ttf", 23)
         f_sources = latin("Inter-600.ttf", 20)
     f_date = latin("Anton.ttf", 92)
 
-    img = Image.new("RGB", (W, H), INK)
+    img = fond(sum(map(ord, lang)))
 
     # 1. Les trois bandeaux illustrés, posés avant tout le texte.
     bw = BLOCK_RIGHT - BLOCK_LEFT
@@ -260,7 +304,7 @@ def rendre(lang: str) -> Image.Image:
 
         # Losange : puce, jamais un numéro.
         cx = W - 98 if rtl else 98
-        cy = y + 84
+        cy = y + BLOCK_H // 2
         r = 17
         draw.polygon([(cx, cy - r), (cx + r, cy), (cx, cy + r), (cx - r, cy)], fill=BAR)
         draw.polygon([(cx, cy - 6), (cx + 6, cy), (cx, cy + 6), (cx - 6, cy)], fill=INK)
@@ -269,18 +313,23 @@ def rendre(lang: str) -> Image.Image:
         ancre = "ra" if rtl else "la"
 
         if rtl:
-            f_cat.draw(img, (texte_x, y + 28), category, MUTED, anchor=ancre)
-            f_titre_actu.draw(img, (texte_x, y + 76), title, TITLE, anchor=ancre)
+            f_cat.draw(img, (texte_x, y + 14), category, MUTED, anchor=ancre)
+            # Titre latin (« AGA 2026 ») : Anton, pour ne pas l’inverser en RTL.
+            if re.search(r"[\u0600-\u06FF]", title):
+                f_titre_actu.draw(img, (texte_x, y + 50), title, TITLE, anchor=ancre)
+            else:
+                draw.text((texte_x, y + 50), title, font=latin("Anton.ttf", 42),
+                          fill=TITLE, anchor=ancre)
             # Résumé : retour à la ligne automatique, trois lignes au plus.
             lignes = f_resume.wrap(summary, texte_x - 170)
             for n, ligne in enumerate(lignes[:3]):
-                f_resume.draw(img, (texte_x, y + 130 + n * 34), ligne, WHITE,
+                f_resume.draw(img, (texte_x, y + 96 + n * 30), ligne, WHITE,
                               anchor=ancre)
         else:
-            draw.text((texte_x, y + 36), category, font=f_cat, fill=MUTED)
-            draw.text((texte_x, y + 64), title, font=f_titre_actu, fill=TITLE)
+            draw.text((texte_x, y + 16), category, font=f_cat, fill=MUTED)
+            draw.text((texte_x, y + 44), title, font=f_titre_actu, fill=TITLE)
             draw.multiline_text(
-                (texte_x, y + 124), summary, font=f_resume, fill=WHITE, spacing=8
+                (texte_x, y + 94), summary, font=f_resume, fill=WHITE, spacing=8
             )
 
     # Pied : rappel des seules sources officielles (pas d'URL de site).

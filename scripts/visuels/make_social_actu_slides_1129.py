@@ -28,6 +28,7 @@ régénère pas depuis le site.
 from __future__ import annotations
 
 import argparse
+import re
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -114,8 +115,8 @@ SLIDES = [
     {
         "slug": "tech",
         "index": 2,
-        "asset": "tech-anthropic-bourse.png",
-        "focus": 0.45,
+        "asset": "tech-anthropic-nasdaq.jpg",
+        "focus": 0.50,
         "langues": {
             "fr": {
                 "rubrique": "TECH",
@@ -166,8 +167,8 @@ SLIDES = [
     {
         "slug": "cinema",
         "index": 3,
-        "asset": "cinema-14th-duvernay.png",
-        "focus": 0.45,
+        "asset": "cinema-14th-still.jpg",
+        "focus": 0.40,
         "langues": {
             "fr": {
                 "rubrique": "CINÉMA",
@@ -212,6 +213,59 @@ SLIDES = [
             },
         },
     },
+    {
+        "slug": "aga",
+        "index": 4,
+        "asset": "gaming-aga-2026.png",
+        "focus": 0.50,
+        "langues": {
+            "fr": {
+                "rubrique": "GAMING",
+                "titre": "AGA 2026",
+                "accroche": "Les Algeria Game Awards ont publié leurs "
+                            "nominés : le vote du public est ouvert.",
+                "points": [
+                    "32 catégories, dont quatre réservées à la scène "
+                    "algérienne sous l’intitulé « Made in DZ ».",
+                    "Cérémonie le 22 janvier 2027 au Cosmos Cinema, à Alger : "
+                    "Gaming Floor à 14 h, spectacle à 19 h.",
+                    "Vote modifiable jusqu’au 21 janvier, 19 h ; 35 médias "
+                    "votent aux côtés du public.",
+                ],
+                "source": "SOURCE : ALGERIAGAMEAWARDS.COM · VOTE 2026",
+            },
+            "en": {
+                "rubrique": "GAMING",
+                "titre": "AGA 2026",
+                "accroche": "The Algeria Game Awards have published their "
+                            "nominees: public voting is open.",
+                "points": [
+                    "32 categories, four of them reserved for the Algerian "
+                    "scene under the “Made in DZ” heading.",
+                    "Ceremony on 22 January 2027 at the Cosmos Cinema in "
+                    "Algiers: Gaming Floor at 2 p.m., show at 7 p.m.",
+                    "Voting stays editable until 21 January, 7 p.m.; 35 media "
+                    "outlets vote alongside the public.",
+                ],
+                "source": "SOURCE: ALGERIAGAMEAWARDS.COM · 2026 VOTE",
+            },
+            "ar": {
+                "rubrique": "ألعاب",
+                "titre": "AGA 2026",
+                "accroche": "نشرت جوائز الألعاب الجزائرية مرشّحيها: تصويت "
+                            "الجمهور مفتوح الآن.",
+                "points": [
+                    "32 فئة، منها أربع مخصّصة للمشهد الجزائري تحت عنوان "
+                    "«Made in DZ».",
+                    "الحفل في 22 جانفي 2027 بقاعة Cosmos Cinema بالعاصمة: "
+                    "فضاء الألعاب 14:00 والعرض 19:00.",
+                    "التصويت قابل للتعديل حتى 21 جانفي 19:00؛ و35 وسيطًا "
+                    "إعلاميًا يصوّتون مع الجمهور.",
+                ],
+                "source": "المصدر: ALGERIAGAMEAWARDS.COM · تصويت 2026",
+            },
+        },
+    },
 ]
 
 LANG_NAMES = {"fr": "fr", "en": "en", "ar": "ar"}
@@ -220,6 +274,33 @@ LANG_NAMES = {"fr": "fr", "en": "en", "ar": "ar"}
 # --------------------------------------------------------------------------
 # Outils de dessin
 # --------------------------------------------------------------------------
+# --------------------------------------------------------------------------
+# Fond : hachures diagonales discrètes
+# --------------------------------------------------------------------------
+def fond(graine: int = 0) -> Image.Image:
+    """Fond violet de la charte, hachuré de fines diagonales à 45°.
+
+    Deux trames de traits inclinés, très peu contrastées par rapport au violet
+    `#4F3494`, donnent de la matière au fond sans jamais gêner la lecture :
+    une trame principale (trait de 3 px tous les 44 px) et une trame plus
+    espacée, à peine plus claire, pour éviter l’effet « papier peint ».
+    `graine` décale les hachures d’un visuel à l’autre.
+    """
+    img = Image.new("RGB", (W, H), INK)
+    motif = Image.new("RGB", (W, H), INK)
+    d = ImageDraw.Draw(motif)
+    # Une seule direction : bas-gauche → haut-droite, comme la barre jaune.
+    decalage = (graine % 5) * 9
+    teinte = (88, 62, 160)          # violet un peu plus clair, à peine visible
+    for x in range(-H + decalage, W + H, 44):
+        d.line([(x, H), (x + H, 0)], fill=teinte, width=3)
+    # Trame large : un trait plus net tous les cinq traits, léger rythme.
+    for x in range(-H + decalage, W + H, 220):
+        d.line([(x, H), (x + H, 0)], fill=(102, 74, 176), width=2)
+    img = Image.blend(img, motif, 0.85)
+    return img.filter(ImageFilter.GaussianBlur(0.5))
+
+
 def latin(name: str, size: int) -> ImageFont.FreeTypeFont:
     return ImageFont.truetype(str(FONTS / name), size)
 
@@ -290,7 +371,7 @@ def rendre(slide: dict, lang: str) -> Image.Image:
         f_pied = latin("Inter-700.ttf", 22)
     f_date = latin("Anton.ttf", 44)
 
-    img = Image.new("RGB", (W, H), INK)
+    img = fond(slide["index"])
 
     # 1. Bande illustrée du haut.
     tile = bandeau(slide["asset"], (W, PHOTO_H), slide["focus"])
@@ -323,8 +404,14 @@ def rendre(slide: dict, lang: str) -> Image.Image:
     if rtl:
         f_rubrique.draw(img, (texte_x, PHOTO_TOP + PHOTO_H - 166), data["rubrique"],
                         MUTED, anchor=ancre)
-        f_titre.draw(img, (texte_x, PHOTO_TOP + PHOTO_H - 132), data["titre"],
-                     TITLE, anchor=ancre)
+        # Titre purement latin (« AGA 2026 », « 14TH ») : composé en Anton,
+        # jamais par le moteur bidi arabe, qui inverserait « AGA 2026 ».
+        if re.search(r"[\u0600-\u06FF]", data["titre"]):
+            f_titre.draw(img, (texte_x, PHOTO_TOP + PHOTO_H - 132), data["titre"],
+                         TITLE, anchor=ancre)
+        else:
+            draw.text((texte_x, PHOTO_TOP + PHOTO_H - 132), data["titre"],
+                      font=latin("Anton.ttf", 82), fill=TITLE, anchor=ancre)
     else:
         draw.text((texte_x, PHOTO_TOP + PHOTO_H - 168), data["rubrique"],
                   font=f_rubrique, fill=MUTED)
@@ -393,8 +480,8 @@ def main() -> None:
     )
     parser.add_argument("--lang", choices=["fr", "en", "ar", "toutes"],
                         default="toutes", help="langue (défaut : les trois)")
-    parser.add_argument("--slug", choices=["gaming", "tech", "cinema", "tous"],
-                        default="tous", help="actu (défaut : les trois)")
+    parser.add_argument("--slug", choices=["gaming", "tech", "cinema", "aga", "tous"],
+                        default="tous", help="actu (défaut : les quatre)")
     args = parser.parse_args()
 
     out_dir = Path(args.out)

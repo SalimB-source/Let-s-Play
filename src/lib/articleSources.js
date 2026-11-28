@@ -31,6 +31,9 @@ const officialDomains = [
   // du 27 novembre 2026 : billet Cherry Time du 25 novembre, annonce de l'essai
   // LINK autorisé par la FDA le 25 novembre.
   'teamcherry.com.au', 'neuralink.com',
+  // Algeria Game Awards (organisation Just Play It), relu pour l'édition du
+  // 29 novembre 2026 : page de vote des nominés et billets d'organisation.
+  'algeriagameawards.com',
 ];
 
 export function officialSourceUrl(value) {

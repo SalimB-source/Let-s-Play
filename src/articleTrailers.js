@@ -1454,6 +1454,21 @@ export const articleTrailers = {
           }
       ]
   },
+  "aga-2026-nomines-22-janvier-2027": {
+      "label": "AGA 2026",
+      "meta": "ALGERIA GAME AWARDS",
+      "credit": "Miniature et vidéo d’annonce officielles : Just Play It, « Algeria Game Awards 2026 Nominee Announcement », publiée sur la chaîne de l’organisateur. © Algeria Game Awards. Illustration promotionnelle, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "LyWWN2VdqzQ",
+              "kind": "presentation",
+              "title": "Algeria Game Awards 2026 Nominee Announcement",
+              "channel": "Just Play It",
+              "note": "Vidéo d’annonce des nominés publiée par Just Play It, organisateur de l’événement : elle présente les catégories et les jeux en lice, pas la cérémonie du 22 janvier 2027.",
+              "verified": "29.11.2026"
+          }
+      ]
+  },
 };
 
 /**
