@@ -29,7 +29,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Magies',
     cardIds: ['sabre-maudit', 'samourai-du-torii'],
     title: 'Une arme reste attachée à son porteur',
-    text: 'Le Sabre maudit se joue sur une créature alliée : son porteur gagne +1/+0 et Attaque ciblée, comme Fériel. L’Attaque ciblée ne donne pas Rapidité : un porteur qui vient d’arriver doit attendre son prochain tour, sauf s’il possède Rapidité. Le bonus persiste entre les tours ; quand le porteur meurt ou retourne en main, le sabre rejoint le cimetière. L’arme ne donne ni Harakiri ni le type Samouraï.',
+    text: 'Le Sabre maudit se joue sur une créature alliée : son porteur gagne +1/+0 et Attaque ciblée, comme Fériel. Une créature peut attaquer dès son arrivée, sauf pendant le premier tour de la partie. Le bonus persiste entre les tours ; quand le porteur meurt ou retourne en main, le sabre rejoint le cimetière. L’arme ne donne ni Harakiri ni le type Samouraï.',
   },
   {
     id: 'destruction-arme',
@@ -71,14 +71,14 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Magies',
     cardIds: ['parade-du-verre', 'salem'],
     title: 'Un bouclier bloque un sort',
-    text: 'La Parade de verre donne à une créature alliée un bouclier : le premier sort adverse qui l’atteint est bloqué — la carte est payée, mais aucun de ses effets ne se résout sur elle — puis le bouclier tombe. Un sort de zone se résout quand même, mais il n’épargne que la créature protégée : toutes les autres encaissent la vague, et la parade tombe. Salem arrive avec le même bouclier, en plus de sa Rapidité et de sa Contre-attaque : le sort bloqué ne déclenche même pas sa riposte, mais le sort adverse suivant se paie au visage du lanceur — y compris une vague de zone, qui réveille chaque Contre-attaque qu’elle atteint vraiment. Un sort allié passe normalement. Il bloque aussi le premier effet de créature adverse, ciblé ou de zone ; les attaques et les effets alliés passent. Le bouclier parfait de la Dame aux ailes d’or, lui, reste ce qu’il était : il la protège des dégâts ennemis jusqu’à ce qu’une attaque ou une magie la touche. Sur la table, une égide animée cerne la créature protégée ; quand le bouclier tombe, l’écu claque et se fissure.',
+    text: 'La Parade de verre donne à une créature alliée un bouclier : le premier sort adverse qui l’atteint est bloqué — la carte est payée, mais aucun de ses effets ne se résout sur elle — puis le bouclier tombe. Un sort de zone se résout quand même, mais il n’épargne que la créature protégée : toutes les autres encaissent la vague, et la parade tombe. Salem arrive avec le même bouclier, en plus de sa Contre-attaque : le sort bloqué ne déclenche même pas sa riposte, mais le sort adverse suivant se paie au visage du lanceur — y compris une vague de zone, qui réveille chaque Contre-attaque qu’elle atteint vraiment. Un sort allié passe normalement. Il bloque aussi le premier effet de créature adverse, ciblé ou de zone ; les attaques et les effets alliés passent. Le bouclier parfait de la Dame aux ailes d’or, lui, reste ce qu’il était : il la protège des dégâts ennemis jusqu’à ce qu’une attaque ou une magie la touche. Sur la table, une égide animée cerne la créature protégée ; quand le bouclier tombe, l’écu claque et se fissure.',
   },
   {
     id: 'degats-et-gel',
     section: 'Magies',
     cardIds: ['geant-des-banquises', 'veilleuse-de-la-lune-givree', 'poigne-de-givre'],
     title: 'Des dégâts qui peuvent geler',
-    text: 'La Poigne de givre gèle toujours la créature qu’elle blesse. Les capacités activées du Géant des banquises (2 dégâts) et de la Veilleuse de la lune givrée (1 dégât) frappent une zone ; chaque survivante a 15 % de chances d’être gelée. Ces capacités de zone ne sont pas encore disponibles en Conquête. Une créature gelée ne peut ni attaquer ni bloquer jusqu’à la fin de son prochain tour ; les créatures tuées par les dégâts n’ont plus rien à geler.',
+    text: 'La Poigne de givre gèle toujours la créature qu’elle blesse. À son arrivée, le Géant des banquises gèle les créatures et inflige 1 dégât. La Veilleuse de la lune givrée possède une capacité activée qui inflige 1 dégât dans une zone, avec 15 % de chances de geler chaque survivante. Cette capacité de zone n’est pas encore disponible en Conquête. Une créature gelée ne peut ni attaquer ni bloquer jusqu’à la fin de son prochain tour ; les créatures tuées par les dégâts n’ont plus rien à geler.',
   },
   {
     id: 'contresorts',
@@ -92,7 +92,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Magies',
     cardIds: ['ressac', 'leviathan'],
     title: 'Renvoyer n’est pas détruire',
-    text: 'Ressac renvoie une créature dans la main de son propriétaire : elle ne va pas au cimetière, et pourra être rejouée en payant de nouveau son coût. La capacité Courant de retour du Léviathan ajoute une pioche après le renvoi.',
+    text: 'Ressac renvoie une créature dans la main de son propriétaire : elle ne va pas au cimetière, et pourra être rejouée en payant de nouveau son coût. À son arrivée, le Léviathan renvoie les autres créatures en main.',
   },
   {
     id: 'effet-differe',
@@ -113,7 +113,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Capacités des créatures',
     cardIds: ['tarek', 'chien-de-sable'],
     title: 'Une arrivée peut créer des créatures-jetons',
-    text: 'Quand Tarek arrive en jeu, il crée un chien de sable 1/1 de coût 1 avec Rapidité, sans paiement de mana. Cette créature-jeton existe sur la table : elle attaque, bloque et meurt comme les autres créatures. Si elle est voisine de Tarek, son aura la renforce. Elle ne vient d’aucune main et ne peut pas y retourner : un renvoi en main la fait disparaître.',
+    text: 'Quand Tarek arrive en jeu, il crée un chien de sable 1/1 de coût 1, sans paiement de mana. Cette créature-jeton existe sur la table : elle attaque, bloque et meurt comme les autres créatures. Si elle est voisine de Tarek, son aura la renforce. Elle ne vient d’aucune main et ne peut pas y retourner : un renvoi en main la fait disparaître.',
   },
   {
     id: 'arrivee-ciblee',
@@ -140,8 +140,8 @@ export const RPG_CARD_LESSONS = Object.freeze([
     id: 'rapidite-et-esquive',
     section: 'Capacités des créatures',
     cardIds: ['fennec-des-decombres'],
-    title: 'Rapidité et Esquive changent les échanges',
-    text: 'Rapidité permet d’attaquer dès l’arrivée ; sans elle, une créature attend le début du prochain tour de son camp, mais peut défendre immédiatement. Esquive donne 25 % de chance d’esquiver une attaque, un sort ou un effet de créature adverse : son effet sur la cible ne porte pas du tout. Les effets alliés ne sont pas esquivés ; deux sources d’Esquive se cumulent.',
+    title: 'L’arrivée et l’Esquive changent les échanges',
+    text: 'Une créature peut attaquer ou activer son effet dès son arrivée, sauf au premier tour de la partie ; elle peut défendre immédiatement. Esquive donne 25 % de chance d’esquiver une attaque, un sort ou un effet de créature adverse : son effet sur la cible ne porte pas du tout. Les effets alliés ne sont pas esquivés ; deux sources d’Esquive se cumulent.',
   },
   {
     id: 'contre-attaque',

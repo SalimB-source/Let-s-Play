@@ -1,3 +1,4 @@
+import RpgReponsesSurPlateau from './RpgReponsesSurPlateau.jsx';
 import { RpgActivationDescription } from './RpgActivationDescription.jsx';
 import { RpgBordurePlateau, RpgPortailInvocation, RpgBrumeCimetiere, RpgLueurArme, RpgDepartArme, useArmesAjoutees, useArmesRetirees } from './RpgOrnements.jsx';
 import { RpgEclatsBouclier, RpgFissureImpact, RpgVagueTour } from './RpgEffetsComplementaires.jsx';
@@ -203,7 +204,7 @@ function etatsCreature(entity) {
   if (!entity) return [];
   const etats = [];
   if (entity.site) etats.push('Site indestructible : ne peut ni attaquer ni bloquer');
-  if (rpgSouffreMalInvocation(entity)) etats.push('Vient d’arriver : elle attaque déjà de sa case, mais ne se déplace pas avant le prochain tour de son camp');
+  if (entity.interditePremierTour) etats.push('Attaque indisponible pendant le premier tour');
   if (entity.gelToursRestants > 0) etats.push('Gelée');
   if (entity.empecheAttaqueToursRestants > 0) etats.push('Ne peut pas attaquer jusqu’à la fin de son prochain tour');
   if (entity.empecheBlocageToursRestants > 0) etats.push('Ne peut pas bloquer jusqu’à la fin de son prochain tour');
@@ -347,6 +348,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
   };
   const [annonceSort, setAnnonceSort] = useState(null);
   const [annoncesApercues, setAnnoncesApercues] = useState([]);
+  const [annonceForcee, setAnnonceForcee] = useState(null);
   const retourAnnonceRef = useRef(null);
   const boutonRevoirAnnonce = useRef(null);
   const focusRetourAnnonce = useRef(false);
@@ -1440,7 +1442,11 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
   const carteAnnonce = attenteAnnonce && cardById(attenteAnnonce.carteId);
   const annonceRepondable = Boolean(!cerclesSacrifice.length && attenteAnnonce && carteAnnonce && attenteAnnonce.cote === 'sorcier'
     && repondant === 'joueur' && !fini && !destruction && !site && !defausse && !recherche && !duel.moba.centerChoice);
+  const reponsesSurPlateau = !iaAgit && !fini && !selectionAscension.rituel
+    && (annonceRepondable || (etape === 'reponse-arrivee' && repondant === 'joueur'))
+    ? rpgEffetsReponseDisponibles(duel, 'joueur') : [];
   const apercuAnnonceOuvert = annonceRepondable && !annoncesApercues.includes(attenteAnnonce)
+    && (!reponsesSurPlateau.length || annonceForcee === attenteAnnonce)
     && !apercu && !confirmerSortie && !parametresOuverts && !cimetiere;
   const cibleAnnonce = attenteAnnonce && etape === 'reponse-creature'
     ? `${voies[attenteAnnonce.laneId]} · ${noms[attenteAnnonce.cote]} · emplacement ${(attenteAnnonce.slot ?? 0) + 1}`
@@ -1457,6 +1463,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
   };
   const repondreAnnonce = () => {
     if (!attenteAnnonce) return;
+    setAnnonceForcee(null);
     setAnnoncesApercues((anciennes) => anciennes.includes(attenteAnnonce) ? anciennes : [...anciennes, attenteAnnonce]);
     focusRetourAnnonce.current = true;
   };
@@ -1673,7 +1680,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
         <p>Trois voies indépendantes : 20 / 15 / 20 PV par camp et 2 / 1 / 2 emplacements. Conquérir deux voies remporte la partie.</p>
         <p>Chaque créature peut attaquer une fois par tour, individuellement. La cible est choisie à l’annonce, puis l’adversaire peut répondre par une Magie Rapide avant les dégâts. Il n’y a pas de choix de bloqueurs : la créature visée par une attaque normale déclenche ses effets « au blocage ». Les dégâts des effets « à l’attaque » et « au blocage » frappent juste avant le duel, puis les créatures encore en jeu échangent leurs dégâts simultanément ; les effets imprimés « après les blessures » se résolvent ensuite. Une créature peut frapper directement une voie vide de créatures adverses ou occupée par une seule créature adverse avec Infiltration et sans Envol. Avec Envol, elle peut aussi frapper directement s’il n’y a aucun Défenseur ni créature avec Envol dans la voie. Une créature adverse avec Envol interdit toujours l’attaque directe dans sa voie. Envol, À distance et Attaque ciblée permettent de viser les créatures volantes accessibles. Infiltration protège des attaques normales et ignore la priorité des Défenseurs pour viser une créature, mais ne change pas la règle d’attaque directe. L’Attaque ciblée peut viser une créature de n’importe quelle voie, sans riposte ordinaire, ou frapper directement selon la même règle. Défenseur impose une cible accessible dans la voie de l’attaquant, sauf si celui-ci a Infiltration.</p>
         <p>Après la conquête du centre, le vainqueur conserve sa case centrale et peut y jouer. Les créatures centrales participent aux deux voies latérales actives ; les PV restants du centre disparaissent.</p>
-        <p>Il n’y a pas de mana : les cartes se jouent sans coût de mana. Sans Rapidité, une créature ne peut pas attaquer avant le début du prochain tour de son camp, mais elle peut défendre dès son arrivée. Rapidité permet d’attaquer dès l’arrivée, sous réserve des autres restrictions. En MOBA, certaines créatures avec Rapidité ont aussi une Invocation spéciale propre à chacune, indiquée sur leur fiche : elles peuvent être invoquées spécialement si leur condition est remplie, pendant votre phase principale. Les Sandales de Tislit donnent +1/+1 en MOBA et s’attachent uniquement pendant votre tour ; les jetons ne se jouent pas depuis la main, mais Tarek et Kusayla peuvent être invoqués spécialement. Chaque camp annonce autant de créatures que ses cases libres le permettent, quel que soit leur coût. Les créatures de coût 1 à 4 ne demandent aucun sacrifice ; celles de coût 5 ou 6 en demandent un, et celles de coût 7 ou plus en demandent deux. Une Invocation spéciale se joue si sa condition est remplie pendant votre phase principale : elle ne demande aucun sacrifice. Si sa condition manque, la créature peut être invoquée normalement pendant votre tour. Ses conditions portent sur tout le plateau, parfois aussi sur votre main ou votre cimetière. Les sorts et les armes ne sont pas limités en nombre par tour. Une créature engagée ne peut pas être sacrifiée. Choisissez les victimes parmi vos créatures dégagées (hors Sites) : la dernière choisie est la case de la nouvelle créature, sans second appui.</p>
+        <p>Il n’y a pas de mana : les cartes se jouent sans coût de mana. Une créature peut attaquer ou activer son effet dès son arrivée, sauf pendant le premier tour de la partie ; elle peut défendre dès son arrivée. Certaines créatures ont une Invocation spéciale propre à chacune, indiquée sur leur fiche : elles peuvent être invoquées spécialement si leur condition est remplie, pendant votre phase principale. Les Sandales de Tislit donnent +1/+1 en MOBA et s’attachent uniquement pendant votre tour ; les jetons ne se jouent pas depuis la main, mais Tarek et Kusayla peuvent être invoqués spécialement. Chaque camp annonce autant de créatures que ses cases libres le permettent, quel que soit leur coût. Les créatures de coût 1 à 4 ne demandent aucun sacrifice ; celles de coût 5 ou 6 en demandent un, et celles de coût 7 ou plus en demandent deux. Une Invocation spéciale se joue si sa condition est remplie pendant votre phase principale : elle ne demande aucun sacrifice. Si sa condition manque, la créature peut être invoquée normalement pendant votre tour. Ses conditions portent sur tout le plateau, parfois aussi sur votre main ou votre cimetière. Les sorts et les armes ne sont pas limités en nombre par tour. Une créature engagée ne peut pas être sacrifiée. Choisissez les victimes parmi vos créatures dégagées (hors Sites) : la dernière choisie est la case de la nouvelle créature, sans second appui.</p>
         <p>Un deck vide ne provoque pas de fatigue. Certaines cartes et fenêtres de réponse ne sont pas encore disponibles.</p>
       </div></details>
     </div>
@@ -1885,6 +1892,9 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
       </section>)}
     </div></div></div>
     {annonceSort && rendu?.SpellAnnouncement && <div className="rpg-spell-played-stack moba__spell-stack" key={annonceSort.token}><rendu.SpellAnnouncement annonce={annonceSort} camp={annonceSort.camp} nomLanceur={noms[annonceSort.camp]} /></div>}
+    <RpgReponsesSurPlateau surfaceRef={plateauRef}
+      entites={!apercuAnnonceOuvert && !apercu && !confirmerSortie && !parametresOuverts && !cimetiere ? reponsesSurPlateau : []}
+      onActiver={(id) => activerReponse('joueur', id)} />
     {etape === 'tour' && actif === 'joueur' && !fini && !defausse && !destruction && !site && !recherche && !carte && !selectionAscension.rituel && <section className="moba__controls" aria-label="Capacités des créatures">
       <div className="moba__buttons">
         {!activationSource ? duel.joueur.creatures.filter(e => rpgMobaChoixActivation(duel, 'joueur', e.id).length > 0).map(e =>
@@ -1901,9 +1911,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
       </div>
     </section>}
     <div className="moba__controls" inert={selectionAscension.rituel ? true : undefined}><div className="moba__phase"><span>✦</span><div><small>VOTRE STRATÉGIE</small><strong>{etape === 'arrivee' ? 'Choix de la cible' : etape === 'reponse-creature' ? 'Réponse à la créature' : etape === 'reponse-sort' ? 'Réponse au sort' : etape === 'reponse-arrivee' ? 'Réponse à la capacité' : etape === 'fin' ? 'Réponse de fin de tour' : etape === 'blocage' ? 'Réponse à l’attaque' : defausse ? 'Défausse' : duel.attaqueJouee === actif ? 'Après le combat' : 'Phase principale'}</strong></div></div>{duel.brouillardCombat && <abbr className="moba__fog" title="Voile actif : les créatures ne peuvent pas infliger de dégâts de combat ce tour." aria-label="Voile actif : les créatures ne peuvent pas infliger de dégâts de combat ce tour">☁<span> Voile</span></abbr>}{camp.prochaineArriveeAbordage && <abbr className="moba__boarding" title="La prochaine créature jouée ce tour a Abordage." aria-label="La prochaine créature jouée ce tour a Abordage">⚓<span> Abordage</span></abbr>}{rendu?.PhaseTrack && <div className="moba__phase-track"><rendu.PhaseTrack current={phaseVisuelle} jouees={[]} steps={MOBA_PHASE_STEPS} ariaLabel="Repères du tour MOBA" currentSuffix="repère actuel" /></div>}<div className="moba__buttons">
-      {etape === 'reponse-arrivee' && repondant === 'joueur' && rpgEffetsReponseDisponibles(duel, 'joueur').map((entite) => <button key={entite.id} type="button" onClick={() => activerReponse('joueur', entite.id)}>Contrer l’effet avec {entite.name} — {cardById(entite.carteId)?.activation?.nom}</button>)}
-      {annonceRepondable && !apercuAnnonceOuvert && rpgEffetsReponseDisponibles(duel, 'joueur').map((entite) => <button key={entite.id} type="button" onClick={() => activerReponse('joueur', entite.id)}>Contrer avec {entite.name} — {cardById(entite.carteId)?.activation?.nom}</button>)}
-      {annonceRepondable && !apercuAnnonceOuvert && <button type="button" ref={boutonRevoirAnnonce} aria-label={`Voir l’annonce de ${carteAnnonce.name}`} onClick={() => setAnnoncesApercues((anciennes) => anciennes.filter((item) => item !== attenteAnnonce))}>Voir l’annonce</button>}
+      {annonceRepondable && !apercuAnnonceOuvert && <button type="button" ref={boutonRevoirAnnonce} aria-label={`Voir l’annonce de ${carteAnnonce.name}`} onClick={() => { setAnnonceForcee(attenteAnnonce); setAnnoncesApercues((anciennes) => anciennes.filter((item) => item !== attenteAnnonce)); }}>Voir l’annonce</button>}
       {destruction || site ? null : etape === 'tour' ? <>{attaqueTousDisponible && <button type="button" className="moba__attack-all" data-attaque-directe="tous" onClick={lancerAttaqueTous}>Attaquer avec tous ({vagueAttaqueTous.length})</button>}{cibleRapideEnCours && cibleVoieEnCours && <div role="group" aria-label="Choisir la voie de l’attaque"><span>Choisissez la voie de cette attaque :</span>{mobaVoiesCombat(duel.moba, getEntity(actif, cibleRapideEnCours)?.mobaLane).filter((voie) => rpgMobaCiblesIndividuelles(duel, actif, cibleRapideEnCours, voie).cibles.includes(cibleVoieEnCours)).map((voie) => <button key={voie} type="button" onClick={() => declarer(cibleRapideEnCours, cibleVoieEnCours, voie)}>{voies[voie]}</button>)}<button type="button" onClick={() => setCibleVoieEnCours(null)}>Changer de cible</button></div>}
       {cibleRapideEnCours && !cibleVoieEnCours && (() => {
         const voiesAttaque = mobaVoiesCombat(duel.moba, getEntity(actif, cibleRapideEnCours)?.mobaLane);

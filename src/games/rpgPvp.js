@@ -307,11 +307,14 @@ function retournerPartie(vue) {
     ));
   }
   if (vue.boualemEnAttente?.cote) {
-    vue.boualemEnAttente = { ...vue.boualemEnAttente, cote: remplace(vue.boualemEnAttente.cote) };
+    vue.boualemEnAttente = { ...vue.boualemEnAttente, cote: remplace(vue.boualemEnAttente.cote),
+      ...(vue.boualemEnAttente.sourceCote ? { sourceCote: remplace(vue.boualemEnAttente.sourceCote) } : {}),
+      ...(vue.boualemEnAttente.sourceActivation?.campPose ? { sourceActivation: { ...vue.boualemEnAttente.sourceActivation, campPose: remplace(vue.boualemEnAttente.sourceActivation.campPose) } } : {}) };
   }
   if (vue.annonce?.cote) vue.annonce = { ...vue.annonce, cote: remplace(vue.annonce.cote) };
   if (vue.effetCreatureEnAttente?.cote) {
     vue.effetCreatureEnAttente = { ...vue.effetCreatureEnAttente, cote: remplace(vue.effetCreatureEnAttente.cote),
+      ...(vue.effetCreatureEnAttente.sourceActivation?.campPose ? { sourceActivation: { ...vue.effetCreatureEnAttente.sourceActivation, campPose: remplace(vue.effetCreatureEnAttente.sourceActivation.campPose) } } : {}),
       ...(vue.effetCreatureEnAttente.tueur?.cote ? { tueur: { ...vue.effetCreatureEnAttente.tueur, cote: remplace(vue.effetCreatureEnAttente.tueur.cote) } } : {}) };
   }
   if (vue.combatDeclare?.cote) {
@@ -320,6 +323,7 @@ function retournerPartie(vue) {
   for (const camp of [vue.joueur, vue.sorcier]) {
     if (!Array.isArray(camp?.creatures)) continue;
     for (const entite of camp.creatures) {
+      if (entite?.campPose) entite.campPose = remplace(entite.campPose);
       if (entite?.blocageForce?.par) {
         entite.blocageForce = { ...entite.blocageForce, par: remplace(entite.blocageForce.par) };
       }

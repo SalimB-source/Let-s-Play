@@ -60,9 +60,9 @@ export const RPG_TOUR_OUBLIEE_CREATURES = [
     atk: 2,
     def: 1,
     rarity: 'commune',
-    rapidite: true,
+
     typeLine: 'Créature — Zombie · Horde',
-    text: 'Rapidité — Peut attaquer le tour où il arrive.',
+    text: '',
     flavor: 'Il est sorti de la fosse avant qu’on ait fini de le compter parmi les morts.',
   }),
   carte({
@@ -136,9 +136,9 @@ export const RPG_TOUR_OUBLIEE_CREATURES = [
     def: 1,
     rarity: 'commune',
     envol: true,
-    rapidite: true,
+
     typeLine: 'Créature — Animal · Cour de sang',
-    text: 'Envol — Ne peut être bloquée que par une créature avec Envol. Rapidité — Peut se déplacer le tour où elle arrive.',
+    text: 'Envol — Ne peut être bloquée que par une créature avec Envol. ',
     flavor: 'Elle sort du linteau comme une langue.',
   }),
   carte({
@@ -148,10 +148,10 @@ export const RPG_TOUR_OUBLIEE_CREATURES = [
     atk: 2,
     def: 2,
     rarity: 'inhabituelle',
-    rapidite: true,
+
     tribut: 1,
     typeLine: 'Créature — Vampire · Cour de sang',
-    text: 'Rapidité — Peut attaquer le tour où il arrive. Tribut 1 — Quand cette créature touche le sorcier adverse, il perd 1 PV et vous en gagnez 1.',
+    text: 'Tribut 1 — Quand cette créature touche le sorcier adverse, il perd 1 PV et vous en gagnez 1.',
     flavor: 'Il ne tue pas la nuit : il la boit.',
   }),
   carte({
@@ -215,10 +215,10 @@ export const RPG_TOUR_OUBLIEE_CREATURES = [
     atk: 3,
     def: 2,
     rarity: 'inhabituelle',
-    rapidite: true,
+
     furie: 1,
     typeLine: 'Créature — Ifrit · Cauchemars',
-    text: 'Rapidité — Peut attaquer le tour où il arrive. Furie 1 — Chaque blessure le rend plus fort.',
+    text: 'Furie 1 — Chaque blessure le rend plus fort.',
     flavor: 'Il sort de l’encrier comme d’une lampe, et brûle le nom qu’on y avait trempé.',
   }),
   carte({

@@ -18,6 +18,7 @@ const hotes = RPG_DUEL_CARDS.filter((carte) => carte.activation);
 
 function duel(rng = () => 0.9) {
   const d = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], rng });
+  d.premierTour = false; // Les cas généraux commencent après le tour d'ouverture.
   for (const c of ['joueur', 'sorcier']) {
     d[c].mana = Object.fromEntries(RPG_ELEMENTS.map((e) => [e, 20]));
     d[c].deck = Array(12).fill('gerboise-des-ruines');
@@ -46,29 +47,20 @@ function activer(d, sourceId, cibleId = null) {
   return { res, tirs: tirs.map((t) => ({ v: t.variante, c: t.cible })) };
 }
 
-// ── Demande 3 : le mal d'invocation tient aussi l'effet activé ──────────────
-
-test('une créature qui vient d’arriver n’active pas son effet', () => {
+// Une capacité est disponible à l'arrivée hors du premier tour.
+test('une créature qui vient d’arriver peut activer son effet', () => {
   const d = duel();
-  d.tour = 'joueur';
-  const scribe = poser(d, 'joueur', 'scribe-de-la-liste', { malade: true });
-  poser(d, 'sorcier', 'dune-marchante');
-  assert.equal(rpgPeutActiverCapacite(d, 'joueur', scribe.id), false,
-    'le bouton ne se propose pas');
-  assert.equal(rpgActiverCapacite(d, 'joueur', scribe.id).raison, 'mal-invocation',
-    'le moteur refuse pour la même raison que l’attaque');
-  assert.equal(d.joueur.main.length, 0, 'rien n’est pioché');
-
-  scribe.ready = true; scribe.malInvocation = false;   // le tour suivant
+  const scribe = poser(d, 'joueur', 'scribe-de-la-liste');
+  scribe.malInvocation = true; // champ hérité sans effet sur la règle
   assert.equal(rpgPeutActiverCapacite(d, 'joueur', scribe.id), true);
   assert.equal(activer(d, scribe.id).res.ok, true);
-  assert.equal(d.joueur.main.length, 1, 'l’effet part une fois la créature dégagée');
+  assert.equal(d.joueur.main.length, 1);
 });
 
 test('l’attaque et l’effet sont le même geste : ni l’un après l’autre', () => {
   const d = duel();
   d.tour = 'joueur';
-  const oni = poser(d, 'joueur', 'oni-de-la-fournaise');
+  const oni = poser(d, 'joueur', 'vampire-des-braises');
   const proie = poser(d, 'sorcier', 'dune-marchante');
 
   // L'effet d'abord : la créature retombe, l'attaque ne se propose plus.
@@ -116,22 +108,6 @@ test('chaque effet activé est annoncé, jouable et dit ce qu’il fait', () => 
   }
 });
 
-test('la Dévoreuse mange sous son seuil, et rien au-dessus', () => {
-  const d = duel();
-  d.tour = 'joueur';
-  const devoreuse = poser(d, 'joueur', 'la-devoreuse');
-  const proie = poser(d, 'sorcier', 'chien-du-guet');          // coût 2
-  const tropGrosse = poser(d, 'sorcier', 'dune-marchante');    // coût 3
-  const legales = rpgCiblesActivationLegales(d, 'joueur', devoreuse.id);
-  assert.deepEqual(legales, [proie.id], 'le seuil de coût est lu comme pour le sort');
-  assert.equal(rpgActiverCapacite(d, 'joueur', devoreuse.id, tropGrosse.id).raison, 'cible');
-
-  const { res, tirs } = activer(d, devoreuse.id, proie.id);
-  assert.equal(res.ok, true);
-  assert.equal(d.sorcier.creatures.length, 1, 'la proie tombe');
-  assert.equal(d.sorcier.cimetiere.length, 1);
-  assert.deepEqual(tirs.map((t) => t.v), ['ruine'], 'la tête de ce qui tombe');
-});
 
 test('le Lecteur du dernier nom vide une carte de la main adverse', () => {
   const d = duel();
@@ -191,34 +167,18 @@ test('Kagutsuchi déclenche le Grand Hiver dans une colonne, source comprise', (
   assert.equal(kagutsuchi.pv, pvKagutsuchi - 1, 'la source est dans la zone');
 });
 
-test('l’annonce de l’effet précède son résultat dans le journal', () => {
-  const d = duel();
-  d.tour = 'joueur';
-  const devoreuse = poser(d, 'joueur', 'la-devoreuse');
-  const proie = poser(d, 'sorcier', 'chien-du-guet');
-  d.log.length = 0;
-  activer(d, devoreuse.id, proie.id);
-  const annonce = d.log.findIndex((ligne) => ligne.includes('active son effet'));
-  assert.ok(annonce >= 0, `journal : ${JSON.stringify(d.log)}`);
-  assert.equal(annonce, 0, 'l’effet n’est pas annoncé après son propre résultat');
-});
 
-test('l’IA active ses créatures, et jamais une créature qui vient d’arriver', () => {
-  const d = duel();
-  d.tour = 'sorcier';
-  const devoreuse = poser(d, 'sorcier', 'la-devoreuse', { malade: true });
+
+test('l’IA peut activer une créature dès son arrivée hors du premier tour', () => {
+  const d = duel(); d.tour = 'sorcier';
+  const vampire = poser(d, 'sorcier', 'vampire-des-braises');
+  vampire.malInvocation = true; // ancienne sauvegarde
   const proie = poser(d, 'joueur', 'chien-du-guet');
-  assert.equal(choisirActivationIA(d, 'sorcier', { rng: () => 0.9 }), null,
-    'le mal d’invocation retient aussi l’IA');
-
-  devoreuse.ready = true; devoreuse.malInvocation = false;
   assert.deepEqual(choisirActivationIA(d, 'sorcier', { rng: () => 0.9 }),
-    { entiteId: devoreuse.id, cibleId: proie.id }, 'elle mange ce qui passe sous son seuil');
-
-  // Une main pleine n’appelle pas la pioche, et un sorcier intact n’appelle
-  // pas le soin : l’effet se paie d’une attaque, l’IA ne le dépense pas pour rien.
-  const d2 = duel();
-  d2.tour = 'sorcier';
+    { entiteId: vampire.id, cibleId: proie.id });
+  d.premierTour = true;
+  assert.equal(choisirActivationIA(d, 'sorcier', { rng: () => 0.9 }), null);
+  const d2 = duel(); d2.tour = 'sorcier';
   poser(d2, 'sorcier', 'scribe-de-la-liste');
   d2.sorcier.main = Array(7).fill('chien-du-guet');
   poser(d2, 'joueur', 'dune-marchante');
@@ -374,13 +334,15 @@ test('la limite est individuelle, persistante après sérialisation et réinitia
 });
 
 test('une activation dont la cible disparaît en réponse reste dépensée', () => {
-  const d = duel();
-  const oni = poser(d, 'joueur', 'oni-de-la-fournaise');
+  const d = duel(); d.pvp = true;
+  const oni = poser(d, 'joueur', 'vampire-des-braises');
   const cible = poser(d, 'sorcier', 'chien-du-guet');
-  d.sorcier.main.push('trait-de-braise');
+  d.sorcier.creatures.push({ id: 'reponse', carteId: 'vipere-de-verre', pv: 3, ready: true });
+  d.log.length = 0;
   const annonce = rpgActiverCapacite(d, 'joueur', oni.id, cible.id, { attendreReponse: true });
   assert.ok(annonce.ok && annonce.effetEnAttente, JSON.stringify(annonce));
   assert.equal(oni.activationUtiliseeMatch, true);
+  assert.match(d.log[0], /annonce un effet/);
   d.sorcier.creatures = d.sorcier.creatures.filter(e => e.id !== cible.id);
   const resultat = rpgResoudreEffetCreatureEnAttente(d, 'sorcier');
   assert.ok(resultat.ok && resultat.dissipe);
@@ -768,8 +730,6 @@ for (const [id, sort, forme, montant] of [
   ['tengu-du-mont-ardent', 'vent-rouge', 'colonne', 2],
   ['faucon-du-zenith', 'tempete-de-sable', 'rangee', 3],
   ['veilleuse-de-la-lune-givree', 'brume-du-fjord', 'rangee', 1],
-  ['geant-des-banquises', 'hurlement-du-blizzard', 'colonne', 2],
-  ['le-cavalier-du-ressac-gele', 'verglas', 'carre', 2],
   ['pere-des-corbeaux', 'tempete-de-foudre-et-de-givre', 'colonne', 3],
 ]) test(`${sort} : une zone choisie, sans Lien ni dégâts hors zone`, () => {
   const d = duel(); const source = poser(d, 'joueur', id);
@@ -869,7 +829,7 @@ test('les projectiles de la zone ne montrent que les créatures atteintes, y com
   assert.ok(ids.includes(source.id)); assert.ok(ids.includes(cible.id)); assert.ok(!ids.includes(loin.id));
 });
 
-for (const id of ['veilleuse-de-la-lune-givree', 'geant-des-banquises']) test(`${id} : le gel à 15 % dépend du hasard`, () => {
+for (const id of ['veilleuse-de-la-lune-givree']) test(`${id} : le gel à 15 % dépend du hasard`, () => {
   for (const [rng, gele] of [[() => 0, true], [() => 0.9, false]]) {
     const d = duel(rng); const source = poser(d, 'joueur', id); const cible = poser(d, 'sorcier', 'kraken');
     cible.emplacement = 0;
@@ -1315,60 +1275,9 @@ test('PvP : un champion adverse est refusé avant l’annonce du défi', () => {
   assert.ok(!source.activationUtiliseeMatch); assert.ok(source.ready); assert.ok(!d.effetCreatureEnAttente);
 });
 
-test('Feux de kitsune appartient à l’Oni et conserve les deux choix sans Lien', () => {
-  const carte = cardById('oni-de-la-fournaise');
-  assert.equal(carte.activation.sortAssocie, 'feux-de-kitsune');
-  assert.deepEqual(carte.activation.effet, magieById('feux-de-kitsune').effet);
-  assert.match(texteActivation(carte), /4 dégâts.*2 dégâts.*deux créatures/);
-  for (const partage of [false, true]) {
-    const d = duel(); const oni = poser(d, 'joueur', 'oni-de-la-fournaise');
-    const a = poser(d, 'sorcier', 'seigneur-des-machoires');
-    const b = poser(d, 'sorcier', 'manticore-des-dunes');
-    const vieA = a.pv, vieB = b.pv;
-    const result = rpgActiverCapacite(d, 'joueur', oni.id, a.id, { cibleSecondaireId: partage ? b.id : null });
-    assert.ok(result.ok, JSON.stringify(result));
-    assert.equal(a.pv, vieA - (partage ? 2 : 4));
-    assert.equal(b.pv, vieB - (partage ? 2 : 0));
-    assert.equal(oni.activationUtiliseeMatch, true);
-    assert.equal(rpgActiverCapacite(d, 'joueur', oni.id, a.id).raison, 'deja-activee');
-  }
-});
 
-test('Feux de kitsune refuse des cibles invalides sans engager l’Oni', () => {
-  const d = duel(); const oni = poser(d, 'joueur', 'oni-de-la-fournaise');
-  const a = poser(d, 'sorcier', 'seigneur-des-machoires');
-  const ami = poser(d, 'joueur', 'chien-du-guet');
-  for (const options of [{ cibleSecondaireId: a.id }, { cibleSecondaireId: ami.id }, { cibleSecondaireId: 'absente' }]) {
-    assert.equal(rpgActiverCapacite(d, 'joueur', oni.id, a.id, options).raison, 'cible');
-    assert.ok(!oni.activationUtiliseeMatch);
-  }
-  assert.equal(rpgActiverCapacite(d, 'joueur', oni.id, ami.id).raison, 'cible');
-});
 
-test('Feux de kitsune réparti conserve 2 dégâts si une cible disparaît pendant la réponse', () => {
-  const d = duel(); const oni = poser(d, 'joueur', 'oni-de-la-fournaise');
-  const a = poser(d, 'sorcier', 'seigneur-des-machoires');
-  const b = poser(d, 'sorcier', 'manticore-des-dunes');
-  const avant = b.pv;
-  d.sorcier.main.push('trait-de-braise');
-  const res = rpgActiverCapacite(d, 'joueur', oni.id, a.id, { attendreReponse: true, cibleSecondaireId: b.id });
-  assert.ok(res.effetEnAttente); assert.equal(d.effetCreatureEnAttente.cibleSecondaireId, b.id);
-  d.sorcier.creatures = d.sorcier.creatures.filter(c => c.id !== a.id);
-  assert.ok(rpgResoudreEffetCreatureEnAttente(d, 'sorcier').ok);
-  assert.equal(b.pv, avant - 2);
-  assert.ok(oni.activationUtiliseeMatch);
-});
 
-test('PvP transporte les deux cibles de Feux de kitsune', () => {
-  const d = duel(); d.pvp = true; d.mulliganFait = { joueur: true, sorcier: true };
-  const oni = poser(d, 'joueur', 'oni-de-la-fournaise');
-  const a = poser(d, 'sorcier', 'seigneur-des-machoires');
-  const b = poser(d, 'sorcier', 'manticore-des-dunes');
-  const avants = [a.pv, b.pv];
-  const res = rpgPvpAppliquer(d, 'joueur', { type: 'activer', capacite: true, entiteId: oni.id, cibleId: a.id, cibleSecondaireId: b.id });
-  assert.ok(res.ok, JSON.stringify(res));
-  assert.deepEqual([a.pv, b.pv], avants.map(pv => pv - 2));
-});
 
 test('Eau de la source : la Völva rend 4 PV, sans le Lien de Bimini', () => {
   const d = duel(); const volva = poser(d, 'joueur', 'volva-soigneuse');
@@ -1378,17 +1287,6 @@ test('Eau de la source : la Völva rend 4 PV, sans le Lien de Bimini', () => {
   assert.equal(rpgActiverCapacite(d, 'joueur', volva.id).raison, 'deja-activee');
 });
 
-test('Courant de retour : cible adverse et une seule pioche, même avec son ancre', () => {
-  const d = duel(); const source = poser(d, 'joueur', 'leviathan');
-  const allie = poser(d, 'joueur', 'porteuse-de-cruches');
-  const cible = poser(d, 'sorcier', 'porteuse-de-cruches');
-  const main = d.joueur.main.length;
-  assert.equal(rpgActiverCapacite(d, 'joueur', source.id, allie.id).raison, 'cible');
-  assert.ok(rpgActiverCapacite(d, 'joueur', source.id, cible.id).ok);
-  assert.ok(!d.sorcier.creatures.some(e => e.id === cible.id));
-  assert.ok(d.sorcier.main.includes(cible.carteId));
-  assert.equal(d.joueur.main.length, main + 1);
-});
 
 test('Festin des vaillants soigne Eirik, ses alliés et leur sorcier de 2 sans Lien', () => {
   const d = duel(); const source = poser(d, 'joueur', 'scalde-des-runes');
@@ -1411,13 +1309,6 @@ test('Embuscade affaiblit seulement les adversaires dans le carré et respecte l
   rpgFinDeTour(d); assert.equal(cible.atk, avant.atk); assert.equal(cible.pv, avant.pv);
 });
 
-test('Effacement des faibles accepte un coût 3 et refuse un coût supérieur', () => {
-  const d = duel(); const source = poser(d, 'joueur', 'la-devoreuse');
-  const cout3 = poser(d, 'sorcier', 'momie-de-lin'); const cout4 = poser(d, 'sorcier', 'kraken');
-  assert.equal(rpgActiverCapacite(d, 'joueur', source.id, cout4.id).raison, 'cible');
-  assert.ok(rpgActiverCapacite(d, 'joueur', source.id, cout3.id).ok);
-  assert.ok(!d.sorcier.creatures.some(e => e.id === cout3.id));
-});
 
 test('Nom effacé fait défausser exactement une carte adverse', () => {
   const d = duel(); const source = poser(d, 'joueur', 'lecteur-du-dernier-nom');

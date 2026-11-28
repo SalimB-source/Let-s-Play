@@ -1,5 +1,6 @@
 import { texteActivation } from './rpgActivationTexte.js';
 import RpgEclairActivation from './RpgEclairActivation.jsx';
+import RpgSpiraleReponse from './RpgSpiraleReponse.jsx';
 import './rpg-activation-description.css';
 
 /** La règle activée est distincte des effets imprimés et garde son texte complet. */
@@ -9,7 +10,7 @@ export function RpgActivationDescription({ carte, epuisee = false, className = '
   const reponse = carte.activation.effet?.type === 'contresort';
   return (
     <span className={`rpg-activation-description${reponse ? ' rpg-activation-description--reponse' : ''}${epuisee ? ' is-epuisee' : ''}${className ? ` ${className}` : ''}`} data-effet-active={reponse ? 'reponse' : 'activation'}>
-      <span className="rpg-activation-description__icone" aria-hidden="true">{reponse ? '🌀' : <RpgEclairActivation />}</span>
+      <span className="rpg-activation-description__icone" aria-hidden="true">{reponse ? <RpgSpiraleReponse /> : <RpgEclairActivation />}</span>
       <span className="rpg-activation-description__contenu">
         <span className="rpg-activation-description__titre">{reponse ? 'Effet-réponse' : 'Effet activé'}</span>
         <span>{texte}</span>

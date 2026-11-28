@@ -1,0 +1,11 @@
+/* L'ombre suit le dessin, sans disque derrière ni interception des gestes. */
+.rpg-spirale-reponse {
+  display: block;
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  overflow: visible;
+  filter: drop-shadow(0 1px 1px rgba(0, 24, 39, .95))
+    drop-shadow(0 0 2px rgba(36, 182, 234, .45));
+  pointer-events: none;
+}

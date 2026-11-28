@@ -492,8 +492,7 @@ export const RPG_CREATURE_CARDS = [
     id: 'messagere-des-cendres', name: 'Messagère des cendres',
     element: 'braise', cost: 1, atk: 1, def: 1, rarity: 'commune',
     typeLine: 'Créature — Humaine et Vampire', art: 'messagere-des-cendres',
-    rapidite: true,
-    text: 'Rapidité — Elle peut attaquer dès le tour où elle arrive.',
+    text: '',
     flavor: 'Elle court plus vite que la fumée ne monte.',
   },
   {
@@ -562,7 +561,7 @@ export const RPG_CREATURE_CARDS = [
     def: 1,
     rarity: 'inhabituelle',
     typeLine: 'Créature — Fennec',
-    rapidite: true, butin: true, text: 'Rapidité — Cette créature peut se déplacer le tour où elle arrive. Butin — Quand cette créature touche le sorcier adverse, piochez une carte puis défaussez-en une.',
+    butin: true, text: 'Butin — Quand cette créature touche le sorcier adverse, piochez une carte puis défaussez-en une.',
     flavor: 'Les éclats sifflent ; le Fennec a déjà choisi son prochain pas.',
   },
   // Trois petites bêtes du désert : une menace rapide, une carte à récupérer
@@ -571,8 +570,7 @@ export const RPG_CREATURE_CARDS = [
     id: 'gerboise-des-ruines', name: 'Gerboise des ruines',
     element: 'sable', cost: 2, atk: 1, def: 1, rarity: 'commune',
     typeLine: 'Créature — Gerboise', art: 'gerboise-des-ruines',
-    rapidite: true,
-    text: 'Rapidité — Cette créature peut se déplacer le tour où elle arrive.',
+    text: '',
     flavor: 'Entre deux pierres, elle a déjà pris trois longueurs d’avance.',
   },
   {
@@ -776,10 +774,9 @@ export const RPG_CREATURE_CARDS = [
     // l'Attaque ciblée ne l'a pas rapprochée de l'ennemi.
     // Le prix de cette vitesse est écrit dans sa défense : 1 PV, elle meurt
     // au premier échange qu'elle ne voit pas venir.
-    rapidite: true,
     distance: true,
     esquive: true,
-    text: 'Rapidité — Peut se déplacer le tour où elle arrive. Esquive — 25 % de chances d’esquiver une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé.',
+    text: 'Esquive — 25 % de chances d’esquiver une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé.',
     flavor: 'La chèvre connaît chaque pierre du sentier ; la flèche n’a plus qu’à choisir où frapper.',
   },
   {
@@ -881,11 +878,11 @@ export const RPG_CREATURE_CARDS = [
     rarity: 'mythique',
     typeLine: 'Créature — Ifrit',
     art: 'ifrit-des-ergs',
-    rapidite: true,
+
     overkill: true,
     furtif: true,
     ephemere: true,
-    text: 'Rapidité — Peut attaquer le tour où il arrive. Overkill — Quand il attaque et qu’on le bloque, l’excédent de sa force au-delà des bloqueurs perce jusqu’au sorcier adverse. Furtivité — Détruit à la fin du tour.',
+    text: 'Overkill — Quand il attaque et qu’on le bloque, l’excédent de sa force au-delà des bloqueurs perce jusqu’au sorcier adverse. Furtivité — Détruit à la fin du tour.',
     flavor: 'Les dunes rougissent avant même qu’il apparaisse.',
   },
   {
@@ -893,8 +890,8 @@ export const RPG_CREATURE_CARDS = [
     name: 'Djinn des braises voilées',
     element: 'braise', cost: 2, atk: 2, def: 1, rarity: 'rare',
     typeLine: 'Créature — Djinn', art: 'djinn-des-braises-voilees',
-    rapidite: true, infiltration: true, furtif: true, ephemere: true,
-    text: 'Rapidité — Peut attaquer le tour où il arrive. Infiltration — Ne peut pas être bloqué. Furtivité — Détruit à la fin du tour.',
+    infiltration: true, furtif: true, ephemere: true,
+    text: 'Infiltration — Ne peut pas être bloqué. Furtivité — Détruit à la fin du tour.',
     flavor: 'L’ombre frappe avant que la braise ne s’éteigne.',
   },
   {
@@ -902,9 +899,9 @@ export const RPG_CREATURE_CARDS = [
     name: 'Djinn de la flamme mourante',
     element: 'braise', cost: 3, atk: 2, def: 2, rarity: 'rare',
     typeLine: 'Créature — Djinn', art: 'djinn-de-la-flamme-mourante',
-    rapidite: true, furtif: true, ephemere: true,
+    furtif: true, ephemere: true,
     arrivee: { type: 'pioche', amount: 1 },
-    text: 'Rapidité — Peut attaquer le tour où il arrive. Furtivité — Détruit à la fin du tour. Quand il arrive : piochez une carte.',
+    text: 'Furtivité — Détruit à la fin du tour. Quand il arrive : piochez une carte.',
     flavor: 'Dans sa dernière étincelle, une vérité subsiste.',
   },
   {
@@ -922,8 +919,8 @@ export const RPG_CREATURE_CARDS = [
     name: 'Djinn du dernier brasier',
     element: 'braise', cost: 4, atk: 4, def: 3, rarity: 'rare',
     typeLine: 'Créature — Djinn', art: 'djinn-du-dernier-brasier',
-    rapidite: true, overkill: true, furtif: true, ephemere: true,
-    text: 'Rapidité — Peut attaquer le tour où il arrive. Overkill — Ses dégâts excédentaires traversent les bloqueurs jusqu’au sorcier adverse. Furtivité — Détruit à la fin du tour.',
+    overkill: true, furtif: true, ephemere: true,
+    text: 'Overkill — Ses dégâts excédentaires traversent les bloqueurs jusqu’au sorcier adverse. Furtivité — Détruit à la fin du tour.',
     flavor: 'Il ne laisse derrière lui que la chaleur des ruines.',
   },
   {
@@ -931,8 +928,8 @@ export const RPG_CREATURE_CARDS = [
     name: 'Djinn de la première étincelle',
     element: 'braise', cost: 1, atk: 2, def: 1, rarity: 'rare',
     typeLine: 'Créature — Djinn', art: 'djinn-de-la-premiere-etincelle',
-    rapidite: true, furtif: true, ephemere: true,
-    text: 'Rapidité — Peut attaquer le tour où il arrive. Furtivité — Détruit à la fin du tour.',
+    furtif: true, ephemere: true,
+    text: 'Furtivité — Détruit à la fin du tour.',
     flavor: 'Il frappe avant que le brasier ne prenne.',
   },
   {
@@ -940,8 +937,8 @@ export const RPG_CREATURE_CARDS = [
     name: 'Djinn de la flèche ardente',
     element: 'braise', cost: 3, atk: 3, def: 1, rarity: 'rare',
     typeLine: 'Créature — Djinn', art: 'djinn-de-la-fleche-ardente',
-    rapidite: true, coupRapide: true, coupCritique: { chance: 0.25, fois: 2 }, furtif: true, ephemere: true,
-    text: 'Rapidité. Attaque ciblée — S’il attaque et qu’une créature adverse est en jeu, il doit en choisir une et lui inflige ses dégâts d’attaque sans riposte ; 15 % de chances de rater. Sinon, il peut attaquer le sorcier avec 100 % de chances de toucher. Furtivité — Détruit à la fin du tour. Coup critique — En combat, 25 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
+    coupRapide: true, coupCritique: { chance: 0.25, fois: 2 }, furtif: true, ephemere: true,
+    text: 'Attaque ciblée — S’il attaque et qu’une créature adverse est en jeu, il doit en choisir une et lui inflige ses dégâts d’attaque sans riposte ; 15 % de chances de rater. Sinon, il peut attaquer le sorcier avec 100 % de chances de toucher. Furtivité — Détruit à la fin du tour. Coup critique — En combat, 25 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
     flavor: 'Une flèche de feu, puis le silence.',
   },
   {
@@ -949,8 +946,8 @@ export const RPG_CREATURE_CARDS = [
     name: 'Djinn des ailes de cendre',
     element: 'braise', cost: 4, atk: 3, def: 2, rarity: 'rare',
     typeLine: 'Créature — Djinn', art: 'djinn-des-ailes-de-cendre',
-    rapidite: true, envol: true, furtif: true, ephemere: true,
-    text: 'Rapidité — Peut attaquer le tour où il arrive. Envol — Ne peut être bloqué que par une créature avec Envol. Furtivité — Détruit à la fin du tour.',
+    envol: true, furtif: true, ephemere: true,
+    text: 'Envol — Ne peut être bloqué que par une créature avec Envol. Furtivité — Détruit à la fin du tour.',
     flavor: 'Dans son sillage, le ciel lui-même se consume.',
   },
   {
@@ -993,9 +990,9 @@ export const RPG_CREATURE_CARDS = [
     rarity: 'inhabituelle',
     typeLine: 'Créature — Djinn',
     art: 'djinn-de-foudre',
-    rapidite: true,
+
     ephemere: true,
-    text: 'Rapidité — Peut attaquer le tour où il arrive. Détruit à la fin du tour.',
+    text: 'Détruit à la fin du tour.',
     flavor: 'Il jaillit de l’orage sec avant que le tonnerre n’ait touché la dune.',
   },
   // ── Serment des Neuf Hivers : la Neige, ses valkyries, ses guerriers et ses drakkars ──
@@ -1192,7 +1189,6 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'geant-des-banquises',
-    activation: { nom: 'Hurlement du blizzard', cible: 'aucune', uneFoisParMatch: true, sortAssocie: 'hurlement-du-blizzard', effet: { type: 'degats', amount: 2, cible: 'toutes-creatures', gelChance: 0.15 } },
     name: 'Géant des banquises',
     element: 'neige',
     cost: 6,
@@ -1243,7 +1239,6 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'leviathan',
-    activation: { nom: 'Courant de retour', cible: 'creature', uneFoisParMatch: true, sortAssocie: 'courant-de-retour', effet: { type: 'retour-main', cible: 'creature', pioche: 1 } },
     name: 'Léviathan',
     element: 'eau',
     cost: 8,
@@ -1389,8 +1384,8 @@ export const RPG_CREATURE_CARDS = [
     element: 'sable', colors: ['sable', 'tenebres'], colorCost: { sable: 1, tenebres: 1 },
     cost: 3, atk: 2, def: 2, rarity: 'inhabituelle',
     typeLine: 'Créature — Humain et Vampire',
-    rapidite: true, infiltration: true, volDeVie: true,
-    text: 'Rapidité — Cette créature peut se déplacer le tour où elle arrive. Infiltration — Elle ne peut pas être bloquée. Vol de vie — Chaque fois qu’elle inflige des dégâts, vous gagnez la moitié de ces dégâts en points de vie, arrondie à l’entier supérieur.',
+    infiltration: true, volDeVie: true,
+    text: 'Infiltration — Elle ne peut pas être bloquée. Vol de vie — Chaque fois qu’elle inflige des dégâts, vous gagnez la moitié de ces dégâts en points de vie, arrondie à l’entier supérieur.',
     flavor: 'Ses pas ne laissent qu’une ombre dans le sable.',
   },
   {
@@ -1443,7 +1438,6 @@ export const RPG_CREATURE_CARDS = [
     // Eau + Neige — la mer qui prend. Le gel de zone du Géant des banquises,
     // sans sa morsure : une mythique de contrôle qui fige la table entière.
     id: 'le-cavalier-du-ressac-gele', name: 'Le cavalier du ressac gelé',
-    activation: { nom: 'Verglas', cible: 'aucune', uneFoisParMatch: true, sortAssocie: 'verglas', effet: { type: 'degats', amount: 2, cible: 'toutes-creatures', gel: true } },
     element: 'eau', colors: ['eau', 'neige'], colorCost: { eau: 1, neige: 1 },
     cost: 6, atk: 4, def: 6, rarity: 'mythique',
     typeLine: 'Créature légendaire — Cavalier · Élémental',
@@ -1494,10 +1488,10 @@ export const RPG_CREATURE_CARDS = [
     element: 'braise', colors: ['braise', 'tenebres'], colorCost: { braise: 1, tenebres: 1 },
     cost: 5, atk: 4, def: 3, rarity: 'rare',
     typeLine: 'Créature — Cavalier · Spectre',
-    rapidite: true,
+
     coupCritique: { chance: 0.25, fois: 2 },
     destruction: { type: 'degats', amount: 2, cible: 'toutes-creatures' },
-    text: 'Rapidité — Peut attaquer le tour où il arrive. Quand Le cavalier du bûcher meurt : le bûcher s’embrase et inflige 2 dégâts à chaque créature adverse. Coup critique — En combat, 25 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
+    text: 'Quand Le cavalier du bûcher meurt : le bûcher s’embrase et inflige 2 dégâts à chaque créature adverse. Coup critique — En combat, 25 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
     flavor: 'On l’abat, et la nuit prend feu.',
   },
   {
@@ -1519,11 +1513,11 @@ export const RPG_CREATURE_CARDS = [
     element: 'sable', colors: ['sable', 'braise'], colorCost: { sable: 1, braise: 1 },
     cost: 4, atk: 4, def: 3, rarity: 'rare',
     typeLine: 'Créature — Humain · Chevalier',
-    rapidite: true,
+
     volDeVie: true,
     coupCritique: { chance: 0.25, fois: 2 },
     contreAttaque: true,
-    text: 'Rapidité — Il peut attaquer dès son arrivée. Vol de vie — Quand il inflige des dégâts, son camp récupère la moitié de ces dégâts en PV, arrondie à l’entier supérieur. Coup critique — En combat, 25 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti. Contre-attaque — Elle riposte à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
+    text: 'Vol de vie — Quand il inflige des dégâts, son camp récupère la moitié de ces dégâts en PV, arrondie à l’entier supérieur. Coup critique — En combat, 25 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti. Contre-attaque — Elle riposte à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
     flavor: 'Sa lame embrase les ténèbres, et chaque victoire ranime les siens.',
   },
   {
@@ -1576,9 +1570,9 @@ export const RPG_JETON_CARDS = [
     rarity: 'commune',
     kind: 'creature',
     jeton: true,
-    rapidite: true,
+
     typeLine: 'Créature-jeton — Chien de sable',
-    text: 'Un chien de sable créé par Tarek à son arrivée : 1/1 avec Rapidité, de coût 1.',
+    text: 'Un chien de sable créé par Tarek à son arrivée : 1/1 de coût 1.',
     flavor: 'Il se lève du sable comme la dune se lève du vent.',
   },
   {
@@ -1593,9 +1587,9 @@ export const RPG_JETON_CARDS = [
     rarity: 'commune',
     kind: 'creature',
     jeton: true,
-    rapidite: true,
+
     typeLine: 'Créature-jeton — Guépard',
-    text: 'Un guépard créé par le roi Kusayla à son arrivée : 2/1 avec Rapidité, de coût 1.',
+    text: 'Un guépard créé par le roi Kusayla à son arrivée : 2/1 de coût 1.',
     flavor: 'Il ne suit pas le roi : il arrive avant lui.',
   },
   {
@@ -1771,12 +1765,12 @@ export const RPG_HERO_CARDS = [
     // par la règle des deux tireurs (voir `rpgLancerAttaque`), pas par le
     // mot-clé — il ne riposte donc plus aux sorts, ce qui était le propre du
     // corps à corps.
-    rapidite: true,
+
     // Effet activé (1/match) — le Sondeur endurcit un allié : +0/+2 jusqu'à la
     // fin du tour, le même contrat que le Rempart de dunes. Le bouclier d'un
     // tour reste l'affaire de la Guetteuse des marées.
     activation: { nom: 'Le Sondeur', cible: 'creature-amie', uneFoisParMatch: true, effet: { type: 'buff', cible: 'creature-amie', atk: 0, def: 2, tours: 1 } },
-    text: 'Rapidité — Peut attaquer le tour où il arrive. Attaque ciblée — Il peut viser une créature adverse en attaquant.',
+    text: 'Attaque ciblée — Il peut viser une créature adverse en attaquant.',
     flavor: 'On ne monte pas un étage condamné sans redescendre.',
   },
   {
@@ -1818,9 +1812,9 @@ export const RPG_HERO_CARDS = [
     rarity: 'mythique',
     kind: 'hero',
     typeLine: 'Créature légendaire — Héros',
-    rapidite: true,
+
     coupRapide: true,
-    text: 'Rapidité. Attaque ciblée — Sélectionnée pour attaquer, Fériel peut frapper une créature adverse de votre choix (15 % de chances de rater, 100 % de chances de toucher si elle attaque l’adversaire) : elle lui inflige ses dégâts d’attaque, sans riposte, et son attaque s’arrête là. Si une créature adverse est en jeu, elle doit la viser ; sinon elle peut attaquer le sorcier.',
+    text: 'Attaque ciblée — Sélectionnée pour attaquer, Fériel peut frapper une créature adverse de votre choix (15 % de chances de rater, 100 % de chances de toucher si elle attaque l’adversaire) : elle lui inflige ses dégâts d’attaque, sans riposte, et son attaque s’arrête là. Si une créature adverse est en jeu, elle doit la viser ; sinon elle peut attaquer le sorcier.',
     flavor: 'Le verre se souvient du feu.',
   },
   {
@@ -1838,7 +1832,7 @@ export const RPG_HERO_CARDS = [
     // entourent Tarek reçoivent le bonus ; Tarek ne se renforce plus lui-même.
     aura: { type: 'buff-element', element: 'sable', atk: 1, def: 1, camps: 'camp' },
     arrivee: { type: 'jetons', jeton: 'chien-de-sable', nombre: 1 },
-    text: 'Quand Tarek arrive en jeu, il crée un chien de sable 1/1 avec Rapidité, de coût 1, sans payer de mana. Tant que Tarek est en jeu, vos créatures Sable adjacentes gagnent +1/+1.',
+    text: 'Quand Tarek arrive en jeu, il crée un chien de sable 1/1 de coût 1, sans payer de mana. Tant que Tarek est en jeu, vos créatures Sable adjacentes gagnent +1/+1.',
     flavor: 'Il frappe avec ce qu’il porte.',
   },
   {
@@ -1880,7 +1874,7 @@ export const RPG_HERO_CARDS = [
     contreAttaque: true,
     esquive: true,
     arrivee: { type: 'jetons', jeton: 'guepard', nombre: 1 },
-    text: 'Le guépard du roi — Quand Kusayla arrive : un guépard 2/1 avec Rapidité de coût 1 entre en jeu sans payer de mana. Esquive — 25 % de chances d’esquiver une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé. Contre-attaque — Elle riposte à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
+    text: 'Le guépard du roi — Quand Kusayla arrive : un guépard 2/1 de coût 1 entre en jeu sans payer de mana. Esquive — 25 % de chances d’esquiver une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé. Contre-attaque — Elle riposte à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
     flavor: 'Il laissa l’envahisseur s’engager dans le défilé, puis referma les dunes sur lui — et son fauve courait déjà devant.',
   },
   {
@@ -2787,8 +2781,7 @@ export const RPG_ARME_CARDS = [
 
     rarity: 'commune',
     bonus: { atk: 0, def: 1 },
-    donne: { rapidite: true },
-    text: 'Arme (Mêlée) — Le porteur gagne +0/+1 et Rapidité.',
+    text: 'Arme (Mêlée) — Le porteur gagne +0/+1.',
     flavor: 'Elle part avant la question.',
   },
   {

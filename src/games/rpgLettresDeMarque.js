@@ -173,10 +173,10 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
     atk: 3,
     def: 1,
     rarity: 'inhabituelle',
-    rapidite: true,
+
     abordage: 2,
     typeLine: 'Créature — Navire · Cotre',
-    text: 'Rapidité — Peut attaquer le tour où il arrive. Abordage 2 — quand le Cotre arrive en jeu, la créature adverse ciblée de coût 2 ou moins est prise en sa cale : elle ne déclenche rien.',
+    text: 'Abordage 2 — quand le Cotre arrive en jeu, la créature adverse ciblée de coût 2 ou moins est prise en sa cale : elle ne déclenche rien.',
     flavor: 'Deux voiles latines, une seule promesse : personne ne le rattrape.',
   }),
   carte({
@@ -189,10 +189,10 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
     atk: 3,
     def: 3,
     rarity: 'inhabituelle',
-    rapidite: true,
+
     butin: true,
     typeLine: 'Créature — Humain · Corsaire',
-    text: 'Rapidité — Peut attaquer le tour où il arrive. Butin — Quand cette créature touche le sorcier adverse, piochez une carte puis défaussez une carte.',
+    text: 'Butin — Quand cette créature touche le sorcier adverse, piochez une carte puis défaussez une carte.',
     flavor: 'Deux pavillons l’ont porté ; aucun ne le réclame.',
   }),
   carte({
@@ -255,12 +255,12 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
     atk: 3,
     def: 6,
     rarity: 'mythique',
-    rapidite: true,
+
     coupRapide: true,
     traquePirates: 3,
     primeChasseur: true,
     typeLine: 'Créature légendaire — Humain · Chasseur de pirates',
-    text: 'Rapidité. Attaque ciblée — quand il frappe une créature avant le combat, il a 15 % de chances de rater ; il touche à 100 % contre l’adversaire. Traque — quand le Chasseur attaque une créature avec Abordage, Butin ou une cale occupée, il gagne +3/+0 contre elle pour ce combat. Prime — quand le Chasseur détruit une créature avec Abordage, Butin ou une cale occupée, piochez une carte.',
+    text: 'Attaque ciblée — quand il frappe une créature avant le combat, il a 15 % de chances de rater ; il touche à 100 % contre l’adversaire. Traque — quand le Chasseur attaque une créature avec Abordage, Butin ou une cale occupée, il gagne +3/+0 contre elle pour ce combat. Prime — quand le Chasseur détruit une créature avec Abordage, Butin ou une cale occupée, piochez une carte.',
     flavor: 'Dans les brumes d’Ocracoke, il reconnaît un pirate au silence qui précède son tir.',
   }),
   carte({

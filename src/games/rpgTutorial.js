@@ -183,7 +183,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.card-row--equipe .rpg-card[data-card-id="tislit-des-aures"]',
         eyebrow: 'RÈGLE · ARRIVÉE EN JEU',
         title: 'Le tour de l’arrivée',
-        text: 'Une créature posée attaque tout de suite, de la case où elle arrive, et elle peut défendre. En revanche elle ne se déplace pas avant le début de votre prochain tour : le temps de prendre ses marques, sa carte reste grisée. Rapidité lui permet de glisser d’une case dès son arrivée.',
+        text: 'Une créature peut attaquer ou activer son effet dès son arrivée et défendre immédiatement. Exception : pendant le premier tour de la partie, le joueur qui commence ne peut ni attaquer ni activer ses effets de créature.',
         nextLabel: 'Voir les emplacements',
         side: 'top',
       },
@@ -193,7 +193,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.rpg-creature-slots--joueur',
         eyebrow: 'RÈGLE · LE CHAMP',
         title: 'Deux lignes de cinq cases',
-        text: 'Chaque camp dispose de deux lignes de cinq cases, dessinées sous sa rangée : le front, tourné vers l’adversaire, et le fond, derrière. La ligne ne se choisit pas, elle vient de la carte : les corps à corps et les Défenseurs tiennent le front, les créatures marquées « À distance » se rangent derrière — comme celles qui portent l’Attaque ciblée : elles frappent sans recevoir de coup en retour. Chaque créature choisit sa case en entrant, puis elle avance d’une case par tour : au contact, elle frappe les huit cases qui l’entourent ; une créature « À distance » frappe à deux cases, peut viser une créature volante accessible, et une cible de mêlée ne riposte pas à un tir. Le sorcier se couvre de la même façon : une mêlée ne le frappe pas tant qu’une créature à distance au sol se tient derrière, même avec une volante devant. Si la seule créature adverse est une volante impossible à viser, une mêlée au sol peut frapper le sorcier ; un tireur sans Attaque ciblée ne le frappe pas tant que des mêlées font écran. En partie, après avoir choisi une créature de votre main, vous cliquez la case libre de sa ligne — ou vous l’y glissez directement. Cinq créatures par ligne, dix au plus par camp.',
+        text: 'Chaque camp dispose de deux lignes de cinq cases, dessinées sous sa rangée : le front, tourné vers l’adversaire, et le fond, derrière. La ligne ne se choisit pas, elle vient de la carte : les corps à corps et les Défenseurs tiennent le front, les créatures marquées « À distance » se rangent derrière — comme celles qui portent l’Attaque ciblée : elles frappent sans recevoir de coup en retour. Chaque créature choisit sa case en entrant : au contact, elle frappe les huit cases qui l’entourent ; une créature « À distance » frappe à deux cases, peut viser une créature volante accessible, et une cible de mêlée ne riposte pas à un tir. Le sorcier se couvre de la même façon : une mêlée ne le frappe pas tant qu’une créature à distance au sol se tient derrière, même avec une volante devant. Si la seule créature adverse est une volante impossible à viser, une mêlée au sol peut frapper le sorcier ; un tireur sans Attaque ciblée ne le frappe pas tant que des mêlées font écran. En partie, après avoir choisi une créature de votre main, vous cliquez la case libre de sa ligne — ou vous l’y glissez directement. Cinq créatures par ligne, dix au plus par camp.',
         nextLabel: 'Passer la main',
         side: 'top',
       },
@@ -268,7 +268,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.rpg-hand__card[data-card-id="sandales-de-tislit"]',
         eyebrow: 'ÉTAPE 7 · ARME',
         title: 'Une arme se porte',
-        text: 'Les armes ne se posent pas sur la table : elles s’attachent à une créature alliée et lui donnent un bonus. Les Sandales de Tislit donnent +0/+1 et Rapidité et ne coûtent pas de mana. Touchez la carte encadrée.',
+        text: 'Les armes ne se posent pas sur la table : elles s’attachent à une créature alliée et lui donnent un bonus. Les Sandales de Tislit donnent +0/+1 et ne coûtent pas de mana. Touchez la carte encadrée.',
         on: 'arme-choisie',
         cardId: 'sandales-de-tislit',
         side: 'top',
@@ -279,7 +279,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.card-row--equipe .rpg-card[data-card-id="tislit-des-aures"]',
         eyebrow: 'ÉTAPE 8 · PORTEUR',
         title: 'Choisissez le porteur',
-        text: 'Touchez maintenant Tislit : elle portera les Sandales. Une arme reste attachée à sa créature ; si le porteur meurt, l’arme rejoint le cimetière avec lui. Les Sandales donnent Rapidité à Tislit : elle peut attaquer dès son arrivée, sauf autre restriction.',
+        text: 'Touchez maintenant Tislit : elle portera les Sandales. Une arme reste attachée à sa créature ; si le porteur meurt, l’arme rejoint le cimetière avec lui. Les Sandales augmentent sa défense de 1.',
         on: 'arme-equipee',
         cardId: 'sandales-de-tislit',
         side: 'top',
@@ -290,7 +290,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.card-row--equipe .rpg-card[data-card-id="tislit-des-aures"]',
         eyebrow: 'RÈGLE · ÉQUIPEMENT',
         title: 'L’arme suit sa créature',
-        text: 'Les bonus de l’arme sont déjà comptés sur la carte du porteur : Tislit est maintenant 1/2 et possède Rapidité. Certaines armes ont aussi des déclencheurs : le Licou pioche quand le porteur meurt, la Takouba récompense chaque blessure infligée. Les effets qui produisent du mana sont sans effet.',
+        text: 'Les bonus de l’arme sont déjà comptés sur la carte du porteur : Tislit est maintenant 1/2. Certaines armes ont aussi des déclencheurs : le Licou pioche quand le porteur meurt, la Takouba récompense chaque blessure infligée. Les effets qui produisent du mana sont sans effet.',
         nextLabel: 'Laisser attaquer le sorcier',
         side: 'top',
       },
@@ -552,7 +552,7 @@ export const RPG_TUTORIELS = Object.freeze([
     element: 'tenebres',
     reward: 150,
     tagline: 'Le Tribut, le Prix et les créatures qui déclenchent leur effet à la mort.',
-    description: 'Le deck Ténèbres paie avec la vie et récolte celle de l’adversaire : le Chacal frappe avec Rapidité et Tribut, le Papyrus a un Prix en PV, et le Scarabée du natron laisse un serviteur en mourant. Une leçon sur les effets qui se déclenchent.',
+    description: 'Le deck Ténèbres paie avec la vie et récolte celle de l’adversaire : le Chacal frappe avec Tribut, le Papyrus a un Prix en PV, et le Scarabée du natron laisse un serviteur en mourant. Une leçon sur les effets qui se déclenchent.',
     opponentDeckId: 'serment-du-soleil-rouge',
     opponentName: 'Sorcier du Soleil rouge',
     openingHand: ['chacal-du-seuil', 'pretre-de-la-bouche', 'papyrus', 'scarabee-du-natron'],
@@ -577,7 +577,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="hand"]',
         eyebrow: 'ÉTAPE 1 · TROIS MÉCANIQUES',
         title: 'Lire les Ténèbres',
-        text: 'Le Chacal du seuil a Rapidité et Tribut : quand il touche le sorcier, il lui prend 1 PV et vous en rend 1. Le Papyrus porte un Prix : 2 PV, même sans mana. Le Scarabée du natron déclenche son effet quand il meurt. Trois façons de faire parler la balance.',
+        text: 'Le Chacal du seuil a Tribut : quand il touche le sorcier, il lui prend 1 PV et vous en rend 1. Le Papyrus porte un Prix : 2 PV, même sans mana. Le Scarabée du natron déclenche son effet quand il meurt. Trois façons de faire parler la balance.',
         nextLabel: 'Jouer le Chacal',
         side: 'top',
       },
@@ -585,9 +585,9 @@ export const RPG_TUTORIELS = Object.freeze([
         id: 'creature-chacal',
         kind: 'action',
         target: '.rpg-hand__card[data-card-id="chacal-du-seuil"]',
-        eyebrow: 'ÉTAPE 2 · RAPIDITÉ',
+        eyebrow: 'ÉTAPE 2 · INVOCATION',
         title: 'Le Chacal entre en chasse',
-        text: 'Touchez le Chacal du seuil. Son coût imprimé ne demande aucun sacrifice. Grâce à Rapidité, il peut attaquer dès son arrivée.',
+        text: 'Touchez le Chacal du seuil. Son coût imprimé ne demande aucun sacrifice. Il peut attaquer dès son arrivée, sauf au premier tour de la partie.',
         on: 'creature-jouee',
         cardId: 'chacal-du-seuil',
         side: 'top',
@@ -879,7 +879,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="end-turn"]',
         eyebrow: 'ÉTAPE 5 · SE DÉGAGER',
         title: 'Laissez-les se lever',
-        text: 'Sans Rapidité, les créatures attendent votre prochain tour pour attaquer. Terminez le tour et revenez au vôtre : elles seront prêtes.',
+        text: 'Terminez le tour pour laisser le sorcier jouer, puis préparez votre prochaine attaque.',
         on: 'fin-de-tour',
         side: 'top',
       },
@@ -1273,6 +1273,9 @@ export const RPG_TUTORIAL_STEPS = Object.freeze(RPG_TUTORIELS[0].steps);
 export function preparerDuelTutoriel(duel, tutorielOuId = RPG_TUTORIELS[0]) {
   if (!duel?.joueur || !duel?.sorcier) throw new TypeError('Un duel complet est nécessaire pour préparer le tutoriel.');
   const tutoriel = typeof tutorielOuId === 'string' ? tutorielParId(tutorielOuId) : (tutorielOuId ?? RPG_TUTORIELS[0]);
+  // Les leçons spécialisées sont des scènes déjà en cours, pas un tour
+  // d'ouverture : elles peuvent enseigner l'attaque immédiate.
+  if (tutoriel.id !== RPG_TUTORIELS[0].id) duel.premierTour = false;
 
   preparerMain(duel.joueur, tutoriel.openingHand ?? [], {
     reserve: tutoriel.playerDraws ?? [], complement: paquetDeLaLecon(tutoriel),

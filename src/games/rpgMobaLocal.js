@@ -947,7 +947,7 @@ export function rpgMobaChoixActivation(duel, side, sourceId) {
   const source = duel[side].creatures.find(e => e.id === sourceId);
   const effet = duelCardById(source?.carteId)?.activation?.effet;
   const sansCible = ['rapport-du-greffier', 'les-feuillets', 'le-routier', 'lettre-de-marque'].includes(duelCardById(source?.carteId)?.activation?.sortAssocie) || ['djinn-des-cendres-vengeresses', 'veilleuse-des-citernes', 'braisier-du-souk', 'scalde-des-runes'].includes(source?.carteId);
-  const degatsCibles = ['vampire-des-braises', 'lionne-du-midi-ardent'].includes(source?.carteId);
+  const degatsCibles = effet?.type === 'degats' && !effet?.choixDegats && duelCardById(source?.carteId)?.activation?.cible !== 'aucune';
   if (!source || (!sansCible && !degatsCibles && !effet?.choixDegats && !['combat', 'equiper-cimetiere'].includes(effet?.type)) || !rpgPeutActiverCapacite(duel, side, sourceId)) return [];
   if (MOBA_SIDES.some(c => duel[c].creatures.some(e => !combatAudite(e) || !equipementAudite(e) || !caleAuditee(duel, c, e)))) return [];
   if (source.carteId === 'scalde-des-runes') return duel.moba.lanes.filter(lane => mobaVoieJouable(duel.moba, side, lane.id)).map(lane => ({ cibleId: null, voieSoin: lane.id }));
@@ -955,7 +955,7 @@ export function rpgMobaChoixActivation(duel, side, sourceId) {
   const enJeu = (c, e) => duel.moba.lanes.some(l => mobaVoieJouable(duel.moba, c, l.id) && l.slots[c].includes(e.id));
   const cibles = new Set(rpgCiblesActivationLegales(duel, side, sourceId) ?? []);
   if (degatsCibles) return [...duel.joueur.creatures, ...duel.sorcier.creatures].filter(e => cibles.has(e.id)
-    && enJeu(duel.joueur.creatures.includes(e) ? 'joueur' : 'sorcier', e) && mobaPartageVoie(duel.moba, source.mobaLane, e.mobaLane)).map(c => ({ cibleId: c.id }));
+    && enJeu(duel.joueur.creatures.includes(e) ? 'joueur' : 'sorcier', e)).map(c => ({ cibleId: c.id }));
   if (effet.choixDegats) {
     const adv = side === 'joueur' ? 'sorcier' : 'joueur';
     const ennemis = duel[adv].creatures.filter(e => cibles.has(e.id) && enJeu(adv, e)
