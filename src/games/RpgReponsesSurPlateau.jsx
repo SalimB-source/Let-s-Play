@@ -43,9 +43,18 @@ export default function RpgReponsesSurPlateau({ surfaceRef, entites, onActiver }
           const limites = zone.getBoundingClientRect();
           if (limites.width && (rect.right <= limites.left || rect.left >= limites.right)) return [];
         }
+        // Réserver la demi-taille maximale du bouton tactile (58 px) et le
+        // même espace de 10 px que le menu Attaquer / Effet activé. Si le bord
+        // supérieur ne laisse pas de place, placer la commande sous la carte.
+        const demiBouton = 29;
+        const largeur = cadre.width / sx;
+        const hauteur = cadre.height / sy;
+        const haut = (rect.top - cadre.top) / sy;
+        const bas = (rect.bottom - cadre.top) / sy;
+        const y = haut >= demiBouton * 2 + 10 ? haut - demiBouton - 10 : bas + demiBouton + 10;
         return [{ id: membres.map((e) => String(e.id)).join('|'), membres, pile,
-          x: Math.max(22, Math.min((cadre.width / sx) - 22, (rect.left + rect.width / 2 - cadre.left) / sx)),
-          y: Math.max(22, (rect.top - cadre.top) / sy - 24) }];
+          x: Math.max(Math.min(demiBouton, largeur / 2), Math.min(largeur - demiBouton, (rect.left + rect.width / 2 - cadre.left) / sx)),
+          y: Math.max(Math.min(demiBouton, hauteur / 2), Math.min(hauteur - demiBouton, y)) }];
       });
       setPositions((anciennes) => {
         if (anciennes.length === groupes.length && anciennes.every((a, i) => a.id === groupes[i].id && a.x === groupes[i].x && a.y === groupes[i].y && a.pile === groupes[i].pile)) return anciennes;
