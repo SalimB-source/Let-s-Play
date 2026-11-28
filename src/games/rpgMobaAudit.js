@@ -1,7 +1,8 @@
+import { RPG_SITES_LEGENDAIRES } from './rpgSitesLegendaires.js';
 // Shared catalogue gate for the adapter and automatic MOBA returns.
 // Keep this dependency-free so the duel engine can enforce the same audit.
 export const MOBA_ABORDAGE_IMPRIME = Object.freeze(['amiral-des-abysses', 'rais-de-la-galiote', 'cotre-de-course', 'galion-de-la-flotte', 'la-vengeance-de-la-reine-anne', 'la-barbe-noire', 'la-barbe-rousse']);
-export const MOBA_SITES_AUDITES = Object.freeze(['le-tresor-de-lima', 'source-de-bimini']);
+export const MOBA_SITES_AUDITES = Object.freeze(['le-tresor-de-lima', 'source-de-bimini', ...RPG_SITES_LEGENDAIRES.map((site) => site.id)]);
 export const MOBA_TOURS_AUDITEES = Object.freeze(['tour-de-braise', 'tour-des-flots', 'tour-de-sable', 'tour-de-neige', 'tour-des-tenebres']);
 export const CARTES_COMBAT_AUDITEES = new Set([
   ...MOBA_TOURS_AUDITEES, ...MOBA_SITES_AUDITES,

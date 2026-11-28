@@ -1,0 +1,105 @@
+/* Le bouton garde la géométrie de la case (et son accès à l'aperçu) ; seul
+   le diorama est réduit, pour ne pas déplacer les autres cartes du plateau. */
+.rpg-battle .card-row .rpg-card--site,
+.moba .moba__real-slot .rpg-card--site.moba__slot,
+.moba .moba__slot.rpg-card--site {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+.rpg-battle .card-row .rpg-card--site::after,
+.moba .moba__real-slot .rpg-card--site.moba__slot::after,
+.moba .moba__slot.rpg-card--site::after { display: none; }
+.rpg-card--site { --site-pierre: #a28a65; }
+.rpg-card--site.rpg-card--elem-braise { --site-pierre: #b65b35; }
+.rpg-card--site.rpg-card--elem-eau { --site-pierre: #4a9aab; }
+.rpg-card--site.rpg-card--elem-sable { --site-pierre: #b69859; }
+.rpg-card--site.rpg-card--elem-neige { --site-pierre: #8caebc; }
+.rpg-card--site.rpg-card--elem-tenebres { --site-pierre: #836295; }
+.rpg-site-cube {
+  position: absolute;
+  width: 65%;
+  aspect-ratio: 1;
+  left: 17.5%;
+  top: 20%;
+  z-index: 2;
+  transform: perspective(240px) rotateX(32deg) rotateZ(-8deg);
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.rpg-site-cube__face {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border: 2px solid var(--site-pierre);
+  background: #19151a;
+  box-shadow: inset 0 0 0 2px #140e0dbb, 0 6px 12px #000b, 0 0 9px color-mix(in srgb, var(--site-pierre) 55%, transparent);
+  transform-style: preserve-3d;
+}
+.rpg-site-cube__face img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.rpg-site-cube__face::before, .rpg-site-cube__face::after {
+  content: '';
+  position: absolute;
+  background: linear-gradient(135deg, var(--site-pierre), #151316 80%);
+  border: 1px solid #151014;
+}
+.rpg-site-cube__face::before {
+  left: -2px; right: -2px; height: 26%; top: 100%;
+  transform-origin: top; transform: rotateX(-90deg);
+}
+.rpg-site-cube__face::after {
+  top: -2px; bottom: -2px; width: 26%; left: 100%;
+  transform-origin: left; transform: rotateY(90deg);
+  filter: brightness(.72);
+}
+.rpg-card--site .rpg-card__compteurs-creature {
+  position: absolute; top: 50%; left: 50%; z-index: 6;
+  display: flex; transform: translateX(-50%); pointer-events: none;
+  --rpg-card-counter-size: clamp(15px, 1.5vw, 23px);
+  filter: drop-shadow(0 2px 3px #000);
+}
+.rpg-card--site .rpg-card__compteur--heures {
+  display: grid; place-items: center; width: var(--rpg-card-counter-size);
+  aspect-ratio: 1; border: 1px solid #b3d8f3;
+  background: linear-gradient(145deg, #426888, #1c344e); transform: rotate(45deg);
+}
+.rpg-card--site .rpg-card__compteur--heures > span {
+  color: #e8f6ff; font: 900 11px/1 sans-serif; transform: rotate(-45deg);
+}
+.rpg-card--site:is(:hover, :focus-visible) .rpg-site-cube__face {
+  box-shadow: 0 6px 12px #000b, 0 0 12px var(--site-pierre);
+}
+
+/* L'éveil accompagne chaque Heure retirée : il reste lisible même lorsque la
+   peinture de l'étape est la même. Le décor et les règles ne changent pas. */
+.rpg-card--site.rpg-card--elem-braise { --site-eveil: 255, 113, 32; }
+.rpg-card--site.rpg-card--elem-eau { --site-eveil: 61, 223, 237; }
+.rpg-card--site.rpg-card--elem-sable { --site-eveil: 255, 206, 103; }
+.rpg-card--site.rpg-card--elem-neige { --site-eveil: 163, 224, 255; }
+.rpg-card--site.rpg-card--elem-tenebres { --site-eveil: 194, 111, 255; }
+.rpg-site-cube__energie {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 49%, rgba(var(--site-eveil, 255, 220, 150), .7), transparent 35%),
+    repeating-radial-gradient(ellipse at 50% 50%, transparent 0 16%, rgba(var(--site-eveil, 255, 220, 150), .42) 17% 18%, transparent 20% 29%);
+  mix-blend-mode: screen;
+  transition: opacity .7s ease;
+}
+.rpg-site-cube[data-site-etape="1"] .rpg-site-cube__energie { opacity: .48; }
+.rpg-site-cube[data-site-etape="2"] .rpg-site-cube__energie,
+.rpg-site-cube[data-site-derniere="true"] .rpg-site-cube__energie { opacity: .85; }
+.rpg-site-cube[data-site-etape="1"] .rpg-site-cube__face {
+  box-shadow: 0 6px 12px #000b, 0 0 12px rgba(var(--site-eveil), .65);
+}
+.rpg-site-cube[data-site-etape="2"] .rpg-site-cube__face,
+.rpg-site-cube[data-site-derniere="true"] .rpg-site-cube__face {
+  box-shadow: 0 6px 12px #000b, 0 0 19px rgba(var(--site-eveil), .95);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rpg-site-cube__energie { transition: none; }
+}

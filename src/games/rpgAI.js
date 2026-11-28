@@ -1775,7 +1775,8 @@ function scoreCarte(duel, cote, carte, profil, rng, ciblesCondamnees = null) {
     const attente = Math.max(1, Number(carte.site?.compteurs) || 1);
     const valeurFinale = carte.site?.recompense === 'bimini'
       ? (camp.creatures.some((entite) => duelCardById(entite.carteId)?.kind !== 'site') ? 11 : 5)
-      : Math.max(0, Number(carte.site?.pioche) || 0) * 3.2;
+      : carte.site?.recompense === 'effets' ? 7 + (carte.site.effets?.length ?? 0) * 1.5
+        : Math.max(0, Number(carte.site?.pioche) || 0) * 3.2;
     return { score: Math.max(0.5, valeurFinale - attente * 0.8 - cout * 0.25), cibleId: null };
   }
 

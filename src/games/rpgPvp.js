@@ -52,6 +52,7 @@ import {
   rpgPreparerDefausseFinDeTour,
   rpgReglerHasard,
   rpgResoudreRenfortChoisi,
+  rpgResoudreSiteCible,
   rpgResoudreArriveeCiblee,
   rpgResoudreEffetCreatureEnAttente,
   rpgResoudreDestructionCiblee,
@@ -96,6 +97,7 @@ export const RPG_PVP_INTENTIONS = [
   'passer-effet',
   'activer-reponse',
   'resoudre-destruction',
+  'resoudre-site',
   'resoudre-boualem',
   'preparer-defausse-fin-tour',
   'defausser',
@@ -183,6 +185,7 @@ export function rpgPvpCoteActif(duel) {
   if (duel.fin?.gagnant) return null;
   if (duel.renfortChoixEnAttente?.cote) return duel.renfortChoixEnAttente.cote;
   if (duel.destructionsEnAttente?.length) return duel.destructionsEnAttente[0].cote;
+  if (duel.siteEnAttente?.cote) return duel.siteEnAttente.cote;
   // Le contresort de Boualem donne la main à celui qui joue Boualem le temps
   // de désigner sa nouvelle cible.
   if (duel.boualemEnAttente?.cote) return duel.boualemEnAttente.cote;
@@ -221,6 +224,7 @@ export function rpgPvpPeutAgir(duel, cote, intention = null) {
   }
   if (duel.renfortChoixEnAttente && intention.type !== 'choisir-renfort') return { ok: false, raison: 'renfort-en-attente' };
   if (intention.type === 'choisir-renfort' && !duel.renfortChoixEnAttente) return { ok: false, raison: 'choix' };
+  if (duel.siteEnAttente && intention.type !== 'resoudre-site') return { ok: false, raison: 'site-en-attente' };
   if (duel.arriveeEnAttente && !['resoudre-arrivee', 'renoncer-arrivee'].includes(intention.type)) {
     return { ok: false, raison: 'arrivee-en-attente' };
   }
@@ -234,7 +238,7 @@ export function rpgPvpPeutAgir(duel, cote, intention = null) {
   }
   const actif = rpgPvpCoteActif(duel);
   if (intention.type === 'jouer-carte' && duel.tour !== cote
-    && ['creature', 'hero'].includes(cardById(intention.carteId)?.kind))
+    && ['creature', 'hero', 'site'].includes(cardById(intention.carteId)?.kind))
     return { ok: false, raison: 'pas-votre-tour' };
   if (actif !== cote) return { ok: false, raison: 'pas-votre-tour' };
   return { ok: true, raison: null };
@@ -292,6 +296,7 @@ function retournerPartie(vue) {
   if (vue.defausseEnAttente?.cote) {
     vue.defausseEnAttente = { ...vue.defausseEnAttente, cote: remplace(vue.defausseEnAttente.cote) };
   }
+  if (vue.siteEnAttente?.cote) vue.siteEnAttente.cote = remplace(vue.siteEnAttente.cote);
   if (vue.renfortChoixEnAttente?.cote) vue.renfortChoixEnAttente.cote = remplace(vue.renfortChoixEnAttente.cote);
   if (Array.isArray(vue.renfortsChoixFiles)) vue.renfortsChoixFiles = vue.renfortsChoixFiles.map((item) => ({ ...item, cote: remplace(item.cote) }));
   if (vue.arriveeEnAttente?.cote) {
@@ -479,7 +484,7 @@ function executerIntention(duel, cote, intention) {
       if (duel.phase === 'blocage' && !(carte.kind === 'magie' && (carte.instant || carte.vitesse === 'rapide'))) {
         return { ok: false, raison: 'phase-blocage' };
       }
-      if (carte.kind === 'creature' || carte.kind === 'hero') {
+      if (carte.kind === 'creature' || carte.kind === 'hero' || carte.kind === 'site') {
         const res = rpgJouerCreature(duel, cote, intention.carteId, intention.cibleId ?? null, {
           cibleDifferee: Boolean(intention.cibleDifferee),
           sacrificeId: intention.sacrificeId ?? null,
@@ -532,6 +537,8 @@ function executerIntention(duel, cote, intention) {
       if (duel.arriveeEnAttente.retour) return { ok: false, raison: 'cible-obligatoire' };
       duel.arriveeEnAttente = null;
       return { ok: true };
+    case 'resoudre-site':
+      return rpgResoudreSiteCible(duel, cote, intention.cibleId ?? null);
     case 'resoudre-destruction':
       return rpgResoudreDestructionCiblee(duel, cote, intention.cibleId ?? null);
     case 'resoudre-boualem':

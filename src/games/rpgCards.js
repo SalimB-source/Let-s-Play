@@ -1,3 +1,4 @@
+import { RPG_SITES_LEGENDAIRES } from './rpgSitesLegendaires.js';
 import { RPG_SORTS_TRANSFERES, sortTransfere } from './rpgSortsTransferes.js';
 /**
  * Catalogue de cartes de l’univers « Le Sablier ».
@@ -552,6 +553,7 @@ export const RPG_CREATURE_CARDS = [
   ...RPG_SOLEIL_ROUGE_CREATURES,
   ...RPG_TENEBRES_CREATURES,
   ...RPG_LETTRES_DE_MARQUE_CREATURES,
+  ...RPG_SITES_LEGENDAIRES,
   {
     id: 'fennec-des-decombres',
     name: 'Fennec des décombres',
