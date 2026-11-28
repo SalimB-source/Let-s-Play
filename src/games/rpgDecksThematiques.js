@@ -2,10 +2,9 @@
  * Ce module ne dépend pas du catalogue pour éviter un cycle avec rpgCards. */
 const deux = (id) => [id, id];
 
-/** 30 cartes, exactement deux couleurs, deux exemplaires des cartes ordinaires
- * et un seul des cartes d'exception. Le MOBA est sans mana et demande un
- * sacrifice pour les poses lourdes ; les autres modes paient le coût imprimé.
- * Chaque liste garde assez de petites créatures, des soutiens et peu de finisseurs. */
+/** 30 cartes, exactement deux couleurs, et deux sites adaptés à leur stratégie.
+ * Les quotas de rareté restent respectés. Chaque liste garde assez de petites
+ * créatures, des soutiens et peu de finisseurs, ainsi que ses matériaux d’Ascension. */
 export const RPG_DECKS_THEMATIQUES = Object.freeze([
   Object.freeze({
     id: 'sable', name: 'Éclaireurs des pistes', elements: Object.freeze(['sable', 'neige']),
@@ -16,7 +15,7 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       ...deux('guetteur-du-beffroi'), ...deux('scalde-des-runes'),
       'salem', 'faucon-du-zenith', 'jarl-au-marteau-de-guerre',
       ...deux('javelot-du-beffroi'), ...deux('cuirasse-de-sel'), ...deux('sandales-de-tislit'), 'hache-de-la-banquise',
-      ...deux('gardien-des-sables'), ...deux('scalde-des-runes'), 'archere-viking-du-givre', 'archere-viking-du-givre',
+      'temple-des-dunes-sans-fin', 'clairiere-des-neuf-givres', ...deux('chien-du-guet'), ...deux('archere-viking-du-givre'),
     ]),
   }),
   Object.freeze({
@@ -28,8 +27,8 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       ...deux('veilleuse-des-citernes'), ...deux('sonneur-fele'),
       'jarl-au-marteau-de-guerre', 'tour-des-flots', 'geant-des-banquises',
       'lance-de-givre', 'baton-des-citernes',
-      ...deux('veilleur-des-flots'), ...deux('sonneur-fele'), ...deux('guerrier-au-bouclier-rond'),
-      ...deux('archere-viking-du-givre'), 'veilleur-des-flots',
+      'observatoire-des-marees', 'citadelle-du-dernier-hiver', ...deux('pilote-de-la-carreira'), ...deux('gardien-viking-du-fjord'),
+      ...deux('archere-viking-du-givre'), 'tour-de-neige',
     ]),
   }),
   Object.freeze({
@@ -40,7 +39,8 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       ...deux('djinn-de-foudre'), ...deux('djinn-des-braises-voilees'), ...deux('fennec-des-decombres'),
       'sahir-des-braises', 'djinn-du-dernier-brasier', ...deux('djinn-de-la-flamme-mourante'), 'tarek', 'ifrit-des-ergs',
       ...deux('javelot-du-beffroi'), ...deux('dune-marchante'), 'lame-des-ergs',
-      ...deux('vampire-des-braises'), ...deux('gardien-de-la-porte-ardente'), ...deux('chasseuse-de-braise'), 'gardienne-des-portes-de-sable',
+      'vampire-des-braises', ...deux('gardien-de-la-porte-ardente'), 'chasseuse-de-braise', 'gardienne-des-portes-de-sable',
+      'forge-des-rois-cendres', 'tombeau-des-soleils',
     ]),
   }),
   Object.freeze({
@@ -52,7 +52,7 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       ...deux('samourai-du-torii'), 'tengu-du-mont-ardent', 'daimyo-du-soleil-rouge',
       'lionne-du-midi-ardent', 'cavalier-des-deux-sabres', 'tojiro-le-pourfendeur',
       ...deux('hache-de-la-banquise'), 'armure-de-cendres', 'lance-de-givre',
-      'gardien-de-la-porte-ardente', 'chasseuse-de-braise', ...deux('vampire-des-braises'), 'scalde-des-runes', ...deux('onna-musha-des-cendres'),
+      'gardien-de-la-porte-ardente', 'chasseuse-de-braise', 'sanctuaire-du-phoenix', 'citadelle-du-dernier-hiver', 'scalde-des-runes', ...deux('onna-musha-des-cendres'),
     ]),
   }),
   Object.freeze({
@@ -64,7 +64,7 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       ...deux('veuve-des-urnes'), ...deux('corbeau-de-givre'), ...deux('garde-du-trone-givre'),
       'celle-qui-pese', 'maitre-des-hieroglyphes', 'celui-qui-juge',
       ...deux('khopesh-d-or'), 'lance-de-la-lune-givree',
-      ...deux('pretre-de-la-bouche'), ...deux('rodeuse-des-tombes'), 'archere-viking-du-givre', 'garde-du-trone-givre',
+      'necropole-des-noms-perdus', 'clairiere-des-neuf-givres', ...deux('rodeuse-des-tombes'), 'archere-viking-du-givre', 'chacal-du-seuil',
     ]),
   }),
   Object.freeze({
@@ -77,7 +77,7 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       ...deux('pilote-de-la-carreira'), 'jarl-au-marteau-de-guerre', 'drakkar-a-tete-de-dragon',
       'le-cavalier-du-ressac-gele',
       ...deux('hache-de-la-banquise'), 'lance-de-givre',
-      ...deux('kraken'), ...deux('louveteau-des-glaces'), ...deux('sonneur-fele'), 'louveteau-des-glaces',
+      'kraken', 'abysses-des-sirens', 'clairiere-des-neuf-givres', ...deux('sonneur-fele'), ...deux('porteuse-de-cruches'),
     ]),
   }),
   Object.freeze({
@@ -90,7 +90,7 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       'veilleur-du-dernier-crepuscule', 'porte-etendard-de-leclipse',
       ...deux('gardienne-du-croissant'), 'archonte-du-sablier-noir', 'souverain-de-la-lune-noire',
       ...deux('sabre-du-croissant-noir'), 'khopesh-d-or',
-      ...deux('sentinelle-des-sables'), ...deux('gardienne-des-portes-de-sable'), ...deux('pretre-de-la-bouche'), 'rodeuse-des-tombes',
+      'puits-de-la-lune-noire', 'temple-des-dunes-sans-fin', ...deux('gardienne-des-portes-de-sable'), ...deux('pretre-de-la-bouche'), 'chacal-du-seuil',
     ]),
   }),
   Object.freeze({
@@ -102,7 +102,7 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       ...deux('guetteuse-des-marees'), ...deux('galion-de-la-flotte'),
       ...deux('la-vengeance-de-la-reine-anne'), 'la-barbe-rousse', 'le-chasseur-d-ocracoke',
       ...deux('grappin-d-abordage'), 'sphere-de-rotation',
-      ...deux('kraken'), ...deux('veilleur-des-flots'), 'veilleur-des-flots', 'veilleur-des-flots', 'sonneur-fele',
+      'kraken', 'source-de-bimini', 'le-tresor-de-lima', ...deux('porteuse-de-cruches'), ...deux('sonneur-fele'),
     ]),
   }),
   Object.freeze({
@@ -116,7 +116,7 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       ...deux('gardienne-des-portes-de-sable'), 'gardienne-des-sables-ensevelis',
       ...deux('sentinelle-des-sables'), 'javelot-du-beffroi', ...deux('gardien-des-sept-sceaux'),
       'lecteur-du-dernier-nom', 'celle-qui-pese',
-      ...deux('pretre-de-la-bouche'), ...deux('khopesh-d-or'), ...deux('rodeuse-des-tombes'),
+      'pretre-de-la-bouche', ...deux('khopesh-d-or'), 'rodeuse-des-tombes', 'tombeau-des-soleils', 'necropole-des-noms-perdus',
     ]),
   }),
   Object.freeze({
@@ -129,7 +129,7 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       ...deux('dune-marchante'), ...deux('sabre-maudit'), ...deux('gardien-de-la-porte-ardente'),
       ...deux('fennec-des-decombres'), ...deux('djinn-de-foudre'),
       'sahir-des-braises', 'djinn-des-cendres-vengeresses', 'tarek', 'ifrit-des-ergs',
-      ...deux('chasseuse-de-braise'), 'ashigaru-des-braises', 'gardienne-des-portes-de-sable', ...deux('vampire-des-braises'), 'armure-de-cendres', 'braise-et-sable',
+      ...deux('chasseuse-de-braise'), 'ashigaru-des-braises', 'gardienne-des-portes-de-sable', 'forge-des-rois-cendres', 'temple-des-dunes-sans-fin', 'armure-de-cendres', 'braise-et-sable',
     ]),
   }),
   Object.freeze({
@@ -142,7 +142,7 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       ...deux('onna-musha-des-cendres'), ...deux('samourai-du-torii'),
       ...deux('convoi-des-dunes'), 'scarabee-des-sceaux', 'gardienne-des-sables-ensevelis', ...deux('tiziri-du-djurdjura'),
       'daimyo-du-soleil-rouge', 'tojiro-le-pourfendeur',
-      ...deux('sabre-maudit'), ...deux('gardien-de-la-porte-ardente'), ...deux('vampire-des-braises'),
+      ...deux('sabre-maudit'), ...deux('gardien-de-la-porte-ardente'), 'sanctuaire-du-phoenix', 'tombeau-des-soleils',
       ...deux('gardienne-des-portes-de-sable'), 'chasseuse-de-braise', 'armure-de-cendres',
     ]),
   }),
@@ -155,8 +155,8 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       ...deux('gardien-viking-du-fjord'), ...deux('garde-du-trone-givre'), ...deux('veilleuse-de-la-lune-givree'),
       ...deux('berserk-des-trois-hivers'), 'volva-soigneuse', ...deux('valkyrie-au-corbeau'),
       ...deux('jarl-au-marteau-de-guerre'), ...deux('valkyrie-des-neuf-nuits'),
-      ...deux('pretre-de-la-bouche'), ...deux('rodeuse-des-tombes'), ...deux('garde-du-trone-givre'),
-      ...deux('archere-viking-du-givre'), 'lance-de-la-lune-givree', 'scalde-des-runes', 'berserk-des-trois-hivers',
+      ...deux('pretre-de-la-bouche'), ...deux('rodeuse-des-tombes'), 'citadelle-du-dernier-hiver', 'puits-de-la-lune-noire',
+      ...deux('archere-viking-du-givre'), 'lance-de-la-lune-givree', 'scalde-des-runes', 'loup-des-neiges',
     ]),
   }),
 ]);
