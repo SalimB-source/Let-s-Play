@@ -23,8 +23,8 @@ const definitions = [
     'Inflige 2 dégâts au sorcier adverse et vous rend 2 PV.', [{ type: 'soin', amount: 2 }, { type: 'degats', cible: 'sorcier', amount: 2 }]],
 ];
 
-// Chaque image est indexée par les Heures restantes, comme Bimini et Lima.
-// Les étapes sans peinture dédiée conservent le décor et s'animent sur le cube.
+// Chaque peinture d'étape est indexée par les Heures restantes, comme Bimini
+// et Lima : la dernière Heure résout le site avant qu'une étape 0 soit visible.
 const ARTS_PAR_ETAPE = {
   'forge-des-rois-cendres': { 1: 'forge-des-rois-cendres-1' },
   'sanctuaire-du-phoenix': { 2: 'sanctuaire-du-phoenix-2', 1: 'sanctuaire-du-phoenix-1' },
@@ -32,7 +32,10 @@ const ARTS_PAR_ETAPE = {
   'abysses-des-sirens': { 2: 'abysses-des-sirens-2', 1: 'abysses-des-sirens-1' },
   'temple-des-dunes-sans-fin': { 1: 'temple-des-dunes-sans-fin-1' },
   'tombeau-des-soleils': { 2: 'tombeau-des-soleils-2', 1: 'tombeau-des-soleils-1' },
-  'citadelle-du-dernier-hiver': { 2: 'citadelle-du-dernier-hiver-2', 1: 'citadelle-du-dernier-hiver-2' },
+  'citadelle-du-dernier-hiver': { 2: 'citadelle-du-dernier-hiver-2', 1: 'citadelle-du-dernier-hiver-1' },
+  'clairiere-des-neuf-givres': { 1: 'clairiere-des-neuf-givres-1' },
+  'necropole-des-noms-perdus': { 2: 'necropole-des-noms-perdus-2', 1: 'necropole-des-noms-perdus-1' },
+  'puits-de-la-lune-noire': { 1: 'puits-de-la-lune-noire-1' },
 };
 
 /** Progression de l'éveil visuel, sans modifier les Heures du moteur. */

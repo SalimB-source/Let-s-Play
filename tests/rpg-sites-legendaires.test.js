@@ -204,11 +204,13 @@ test('chaque site progresse visuellement à chaque Heure retirée sans changer s
   assert.equal(rpgEtapeVisuelleSite(cardById('source-de-bimini'), { heures: { restants: 1 } }), 0);
 });
 
-test('les étapes peintes possèdent bien des images différentes à chaque palier', () => {
-  for (const id of ['forge-des-rois-cendres', 'sanctuaire-du-phoenix', 'observatoire-des-marees', 'abysses-des-sirens', 'temple-des-dunes-sans-fin', 'tombeau-des-soleils']) {
-    const carte = cardById(id);
-    const arts = Array.from({ length: carte.site.compteurs }, (_, i) => cardArtEntite({ carteId: id, heures: { restants: carte.site.compteurs - i } }));
-    assert.equal(new Set(arts).size, carte.site.compteurs, id);
+test('tous les sites possèdent une peinture distincte à chaque palier visible', () => {
+  for (const carte of RPG_SITES_LEGENDAIRES) {
+    const arts = Array.from({ length: carte.site.compteurs }, (_, i) => carte.site.arts[carte.site.compteurs - i]);
+    assert.ok(arts.every(Boolean), `${carte.id} : aucune étape manquante`);
+    assert.equal(new Set(arts).size, carte.site.compteurs, carte.id);
+    const fichiers = arts.map((art) => readFileSync(new URL(`../public/cards/${art}.jpg`, import.meta.url)).toString('base64'));
+    assert.equal(new Set(fichiers).size, carte.site.compteurs, `${carte.id} : peintures différentes`);
   }
 });
 
@@ -219,10 +221,14 @@ test('le retrait des Heures fait progresser les étapes en Duel et en Conquête'
       if (!moba) preparer(duel);
       const entite = moba ? poserMoba(duel, 'joueur', carte.id, 'left') : pose(duel, 'joueur', carte.id);
       assert.equal(rpgEtapeVisuelleSite(carte, entite), 0);
+      let artPrecedent = cardArtEntite(entite);
       for (let etape = 1; etape < carte.site.compteurs; etape += 1) {
         avancer(duel, 1);
         assert.equal(entite.heures.restants, carte.site.compteurs - etape, `${carte.id} ${moba ? 'Conquête' : 'Duel'}`);
         assert.equal(rpgEtapeVisuelleSite(carte, entite), etape);
+        const art = cardArtEntite(entite);
+        assert.notEqual(art, artPrecedent, `${carte.id} : changement d'illustration`);
+        artPrecedent = art;
       }
     }
   }
