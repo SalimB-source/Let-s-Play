@@ -1,3 +1,4 @@
+import { equipementRetire } from './rpgEquipementsRetires.js';
 import { sortTransfere } from './rpgSortsTransferes.js';
 /**
  * Règles du mana sans terrains et douze archétypes bicolores partagés.
@@ -52,6 +53,7 @@ export function validerDeckManaEssai(deck) {
   const quantites = new Map();
   for (const id of ids) {
     const carte = cardById(id);
+    if (equipementRetire(id)) return { ok: false, raison: `${carte?.name ?? id} est retiré du jeu : remplacez cette carte.` };
     if (sortTransfere(id)) return { ok: false, raison: `${carte?.name ?? id} est devenu une capacité de créature : remplacez cette carte.` };
     if (!carteJouableSansTerrain(carte)) return { ok: false, raison: `carte interdite : ${id}` };
     if (!cardColors(carte).every((couleur) => couleurs.includes(couleur))) {

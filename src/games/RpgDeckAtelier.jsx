@@ -1,3 +1,4 @@
+import { equipementRetire } from './rpgEquipementsRetires.js';
 import RpgCadreCarte from './RpgCadreCarte.jsx';
 /**
  * L'atelier de création et d'édition de deck — `src/games/RpgDeckAtelier.jsx`
@@ -530,7 +531,7 @@ export function RpgDeckAtelier({
         />
         <span className="rpg-atelier__ligne-qte" aria-hidden="true">{nombre}x</span>
         <span className="rpg-atelier__ligne-nom">
-          <strong>{carte.name}</strong>
+          <strong>{carte.name}</strong>{equipementRetire(carte.id) && <small>Retiré du jeu · à remplacer</small>}
         </span>
         <span className="rpg-atelier__ligne-compte">
           <button

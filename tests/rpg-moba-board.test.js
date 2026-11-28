@@ -4002,7 +4002,7 @@ test('Chercheuse : annonce et recherche automatique du Sabre au plateau', async 
   } finally {if(root)await act(async()=>root.unmount());await server.close();dom.window.close();globalThis.window=oldWindow;globalThis.document=oldDocument;delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
 });
 
-test('Javelot : choisir le porteur, annoncer, cibler dans sa voie et perdre l’arme au combat', async () => {
+test('Javelot : choisir le porteur, annoncer et activer son lancer dans sa voie', async () => {
   const server=await createServer({server:{middlewareMode:true,hmr:false},appType:'custom'});const dom=new JSDOM('<!doctype html><div id="root"></div>',{url:'http://localhost/'});
   const oldWindow=globalThis.window,oldDocument=globalThis.document;globalThis.window=dom.window;globalThis.document=dom.window.document;globalThis.IS_REACT_ACT_ENVIRONMENT=true;let root;
   try {
@@ -4013,8 +4013,8 @@ test('Javelot : choisir le porteur, annoncer, cibler dans sa voie et perdre l’
     duel.joueur.main=['gardienne-des-portes-de-sable','javelot-du-beffroi'];duel.joueur.mana.sable=30;duel.sorcier.main=[];const porteur=e.rpgMobaJouerCreature(duel,'joueur','gardienne-des-portes-de-sable','left',0).entite;porteur.ready=true;await act(async()=>root.render(React.createElement(Board,props)));
     await click([...document.querySelectorAll('.moba__card')].find(x=>x.textContent.includes('Javelot du beffroi')));assert.match(document.querySelector('.moba__hint').textContent,/attacher votre arme/);
     await click(document.querySelector(`[data-moba-entity="${porteur.id}"] button.moba__slot`));assert.equal(duel.mobaSortEnAttente?.armeMoba,true);await act(async()=>new Promise(resolve=>setTimeout(resolve,520)));assert.equal(porteur.arme?.carteId,'javelot-du-beffroi');assert.match(document.querySelector(`[data-moba-entity="${porteur.id}"] button.moba__slot`).getAttribute('aria-label'),/Équipée : Javelot du beffroi.*Durabilité : 1/);
-    await click(document.querySelector(`[data-moba-entity="${porteur.id}"] button.moba__slot`));await click(document.querySelector(`[data-moba-entity="${cible.id}"] button.moba__slot`));await click([...document.querySelectorAll('.moba__controls button')].find(b=>b.textContent.includes('Déclarer')));await act(async()=>new Promise(resolve=>setTimeout(resolve,520)));
-    assert.equal(porteur.arme,null);assert.ok(sounds.includes('weapon_break'));assert.ok(duel.joueur.cimetiere.includes('javelot-du-beffroi'));assert.equal(e.rpgMobaPlacementCoherent(duel),true);
+    const avant=cible.pv;await click([...document.querySelectorAll('[aria-label="Capacités des armes"] button')].find(b=>b.textContent.includes('Javelot du beffroi')));
+    assert.equal(cible.pv,avant-1);assert.equal(porteur.arme?.carteId,'javelot-du-beffroi');assert.equal(e.rpgMobaPlacementCoherent(duel),true);
   } finally {if(root)await act(async()=>root.unmount());await server.close();dom.window.close();globalThis.window=oldWindow;globalThis.document=oldDocument;delete globalThis.IS_REACT_ACT_ENVIRONMENT;}
 });
 

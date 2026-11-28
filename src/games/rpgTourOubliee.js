@@ -366,7 +366,7 @@ export const RPG_TOUR_OUBLIEE_ARMES = [
   carte({
     id: 'pilon-du-fossoyeur',
     name: 'Pilon du fossoyeur',
-    kind: 'arme',
+    kind: 'arme', cost: 2,
 
     rarity: 'commune',
     typeLine: 'Arme — Pilon',

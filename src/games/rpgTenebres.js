@@ -462,7 +462,7 @@ export const RPG_TENEBRES_ARMES = [
   carte({
     id: 'khopesh-d-or',
     name: 'Khopesh d’or',
-    kind: 'arme',
+    kind: 'arme', cost: 3,
 
     rarity: 'rare',
     typeLine: 'Arme — Khopesh',

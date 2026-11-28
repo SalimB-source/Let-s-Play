@@ -14,6 +14,14 @@ export function rpgNumeroTour(duel) {
   // garde une entrée à chaque changement de camp.
   return 1 + (duel?.log ?? []).filter((ligne) => typeof ligne === 'string' && /^— Au tour du (joueur|sorcier)\./u.test(ligne)).length;
 }
+
+/** Une arme jouée depuis la main attend son tour imprimé, sans quota ni mana.
+ * Un équipement posé par un effet (par exemple depuis le cimetière) n'est pas
+ * une carte jouée et ne passe pas par cette vérification. */
+export function limiteTourArme(duel, carte) {
+  if (!duel || carte?.kind !== 'arme') return null;
+  return (Number(carte.cost) || 0) > rpgNumeroTour(duel) ? 'tour-insuffisant' : null;
+}
 /** Ce que l'Ascension exige encore du plateau : ses matériaux sont des corps. */
 export function sacrificesInvocation(carte, duel = null, cote = null, specialeMoba = false, specialeForcee = undefined) {
   return carte?.ascension ? carte.ascension.nombre : 0;
@@ -109,6 +117,7 @@ export function retourDeckPossible(duel, cote, carte, nombre) {
   return reste.filter((id) => retourDeckAdmissible(id, carte)).length >= nombre;
 }
 export function invocationPossible(duel, cote, carte, specialeMoba = false, specialeForcee = undefined) {
+  if ((carte?.kind ?? cardById(carte?.id)?.kind) === 'arme') return !limiteTourArme(duel, carte);
   if (!['creature', 'hero', 'site'].includes(carte?.kind ?? cardById(carte?.id)?.kind)) return true;
   const camp = duel[cote];
   if (carte?.ascension) {

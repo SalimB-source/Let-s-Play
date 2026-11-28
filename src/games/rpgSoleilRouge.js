@@ -230,7 +230,7 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
 export const RPG_SOLEIL_ROUGE_ARMES = [
   carte({
     id: 'sabre-maudit', name: 'Sabre maudit',
-    kind: 'arme',  rarity: 'rare',
+    kind: 'arme', cost: 3,  rarity: 'rare',
     porteeArme: 'melee',
     typeLine: 'Arme — Sabre maudit',
     bonus: { atk: 2, def: -1 }, donne: { coupCritique: 0.25, volDeVie: true },
@@ -239,7 +239,7 @@ export const RPG_SOLEIL_ROUGE_ARMES = [
   }),
   carte({
     id: 'braise-et-sable', name: 'Braise et sable',
-    kind: 'arme',  rarity: 'rare',
+    kind: 'arme', cost: 2,  rarity: 'rare',
     colors: ['braise', 'sable'],
     porteeArme: 'distance',
     typeLine: 'Arme — Lame de braise et de sable',

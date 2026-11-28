@@ -13,7 +13,7 @@ export function rpgMobaCartePourApercu(carte) {
   if (carte.id === 'serment-de-la-forge') return { ...carte, text: carte.text.replace('Vos créatures gagnent', 'Vos créatures dans la voie choisie gagnent') };
   if (carte.id === 'sandales-de-tislit') return { ...carte,
     bonus: { ...carte.bonus, atk: 1, def: 1 },
-    text: 'Arme — Le porteur gagne +1/+1 en MOBA. Se joue uniquement pendant votre tour.' };
+    text: 'Arme — Le porteur gagne +1/+1 et Envol en MOBA. Se joue uniquement pendant votre tour.' };
   if (['chien-de-sable', 'guepard'].includes(carte.id)) return { ...carte,
     text: `${carte.name} est créé par son invocateur. En MOBA, son invocateur peut être invoqué spécialement sous condition.` };
   const ambush = MOBA_RAPIDITE_EMBUSCADES[carte.id]?.texte
@@ -36,20 +36,22 @@ export function rpgMobaCartePourApercu(carte) {
 export function rpgMobaNotesCarte(carte) {
   if (!carte) return [];
   const notes = [];
-  if (carte.activation?.effet?.type === 'degats' && carte.activation.cible !== 'aucune') notes.push('Effet activé : cible une créature directement en face, dans la même colonne physique.');
+  if (carte.kind === 'arme' && Number.isInteger(carte.cost)) notes.push(`Jouable depuis la main à partir du tour ${carte.cost}, sans dépenser de mana.`);
+  if (carte.kind === 'arme' && carte.activation?.cible && carte.activation?.effet?.type === 'degats') notes.push('Effet activé : cible une créature dans la même voie que le porteur.');
+  else if (carte.activation?.effet?.type === 'degats' && carte.activation.cible !== 'aucune') notes.push('Effet activé : cible une créature directement en face, dans la même colonne physique.');
   if (['dune-marchante', 'braisier-du-souk'].includes(carte.id)) notes.push('Effet activé : en Conquête, il agit dans la voie de sa source ; le centre conquis partage les deux voies latérales.');
   if (carte.id === 'salem') notes.push('Effet activé : touche les créatures adverses et soigne vos créatures dans toutes les voies, sans modifier les PV des voies.');
   if (carte.id === 'scalde-des-runes') notes.push('Effet activé : soigne toutes les créatures alliées et une voie alliée active au choix.');
   if (carte.id === 'veilleuse-des-citernes') notes.push('Effet activé : choisissez une créature Eau admissible parmi les trois cartes du dessus ; elle entre dans une case libre d’une voie active.');
   if (carte.id === 'djinn-des-cendres-vengeresses') notes.push('Effet activé : choisissez un Djinn admissible du cimetière ; il entre dans une case libre d’une voie active.');
-  if (carte.id === 'sandales-de-tislit') notes.push('En MOBA, les Sandales donnent +1/+1 au porteur et ne se jouent que pendant votre tour. Dans le duel classique, elles donnent +0/+1.');
+  if (carte.id === 'sandales-de-tislit') notes.push('Les Sandales donnent Envol au porteur. En MOBA, elles donnent aussi +1/+1 et ne se jouent que pendant votre tour ; en duel classique, elles donnent +0/+1.');
   if (['chien-de-sable', 'guepard'].includes(carte.id)) notes.push('Jeton : ne se joue pas depuis la main. En MOBA, son invocateur (Tarek ou Kusayla) peut être invoqué spécialement sous condition.');
   if (MOBA_RAPIDITE_EMBUSCADES[carte.id]) notes.push(`Invocation spéciale pendant votre phase principale — ${MOBA_RAPIDITE_EMBUSCADES[carte.id].texte} Invocation spéciale sans sacrifice, sans quota et sans consommer l’invocation normale.`);
 
   if (MOBA_EMBUSCADES_IMPRIMEES[carte.id]) notes.push(`Invocation spéciale pendant votre phase principale — ${MOBA_EMBUSCADES_IMPRIMEES[carte.id].texte} Invocation spéciale sans sacrifice, sans quota et sans consommer l’invocation normale.`);
   if (MOBA_EMBUSCADES_CONDITIONS[carte.id]) notes.push(`Invocation spéciale pendant votre phase principale — ${MOBA_EMBUSCADES_CONDITIONS[carte.id]} Invocation spéciale sans sacrifice et sans consommer l’invocation normale. Sinon, invocation normale pendant votre tour.`);
   if (estDefenseur(carte)) notes.push('Défenseur : les attaques sans Infiltration venant de sa voie doivent la viser en priorité si elle est accessible.');
-  if (carte.envol || carte.furieGains?.envol) notes.push('Envol : peut viser les créatures accessibles au sol ou en vol ; peut attaquer directement même en présence de créatures dans la voie, sauf si une créature avec Envol ou un Défenseur s’y trouve ; une unique créature avec Infiltration et sans Envol permet toutefois la frappe.');
+  if (carte.envol || carte.donne?.envol || carte.furieGains?.envol) notes.push('Envol : peut viser les créatures accessibles au sol ou en vol ; peut attaquer directement même en présence de créatures dans la voie, sauf si une créature avec Envol ou un Défenseur s’y trouve ; une unique créature avec Infiltration et sans Envol permet toutefois la frappe.');
   if (carte.infiltration) notes.push('Infiltration : ignore la priorité des Défenseurs pour choisir une créature, mais respecte la règle d’attaque directe ; ne peut pas être visée par une attaque normale, mais peut être visée par une Attaque ciblée. Une voie dont elle est la seule créature adverse peut être attaquée directement si elle n’a pas Envol.');
   if (carte.coupRapide || carte.donne?.coupRapide || carte.effet?.coupRapide) notes.push('Attaque ciblée : peut viser une créature sur tout le plateau ou attaquer directement selon les règles de la voie ; risque d’échec contre une créature.');
   if (carte.honneur) notes.push('Harakiri : à sa mort, frappe une créature adverse au hasard dans sa voie ; à défaut, frappe la voie adverse. Le centre conquis partage les deux flancs actifs.');

@@ -33,11 +33,10 @@ import {
 } from '../src/games/rpgDuel.js';
 import { RPG_ARME_CARDS, RPG_DUEL_CARDS, armeById, cardById } from '../src/games/rpgCards.js';
 
-/** Les dix cartes du lot, dans l'ordre du catalogue (la Boussole est retirée avec les terrains). */
+/** Les sept cartes du lot encore jouables, dans l'ordre du catalogue. */
 const LOT = [
   'sandales-de-tislit', 'cuirasse-de-sel', 'javelot-du-beffroi',
-  'licou-du-chien-de-sable', 'harnais-du-mehari',
-  'masque-du-guetteur', 'jitte-d-amayas', 'lame-des-ergs', 'takouba-de-tin-hinan',
+  'jitte-d-amayas', 'lame-des-ergs', 'takouba-de-tin-hinan',
   'sphere-de-rotation',
 ];
 const cartesDuLot = RPG_ARME_CARDS.filter((carte) => LOT.includes(carte.id));
@@ -81,8 +80,8 @@ const equiper = (duel, cote, armeId, entite = null) => {
 
 // ── Le catalogue ────────────────────────────────────────────────────────────
 
-test('le lot compte dix équipements de Sable, tous peints', () => {
-  assert.equal(cartesDuLot.length, 10);
+test('le lot compte sept équipements de Sable jouables, tous peints', () => {
+  assert.equal(cartesDuLot.length, 7);
   for (const carte of cartesDuLot) {
     const estSable = carte.element === 'sable' || (Array.isArray(carte.colors) && carte.colors.includes('sable'));
     assert.ok(estSable, `${carte.id} est une carte de Sable (élément ou couleurs)`);
@@ -99,11 +98,11 @@ test('le lot compte dix équipements de Sable, tous peints', () => {
   }
 });
 
-test('le lot s’étage par rareté : trois communes, deux inhabituelles, quatre rares, une mythique', () => {
+test('le lot jouable compte trois communes, trois rares et une mythique', () => {
   const compter = (rarete) => cartesDuLot.filter((carte) => carte.rarity === rarete).length;
   assert.equal(compter('commune'), 3);
-  assert.equal(compter('inhabituelle'), 2);
-  assert.equal(compter('rare'), 4);
+  assert.equal(compter('inhabituelle'), 0);
+  assert.equal(compter('rare'), 3);
   assert.equal(compter('mythique'), 1);
   assert.equal(armeById('takouba-de-tin-hinan').rarity, 'mythique');
 });
@@ -144,17 +143,12 @@ test('la Cuirasse de sel donne +0/+3 et Esquive contre les attaques comme contre
   assert.equal(porteur.pv, 2, 'à 25 %, l’Esquive échoue et la magie retire ses 3 points');
 });
 
-test('le Javelot du beffroi donne l’Attaque ciblée, que le remplacement retire', () => {
-  const duel = duelVide();
-  const porteur = poser(duel, 'joueur', 'chien-du-guet');
-  equiper(duel, 'joueur', 'javelot-du-beffroi', porteur);
-  assert.equal(porteur.coupRapide, true, 'le porteur gagne l’Attaque ciblée');
-  assert.equal(porteur.atk, 4, '+2/+0');
-  // Une seconde arme envoie la première au cimetière : le mot-clé repart.
-  equiper(duel, 'joueur', 'sandales-de-tislit', porteur);
-  assert.equal(porteur.coupRapide, false, 'l’Attaque ciblée appartenait au Javelot');
-  assert.ok(duel.joueur.cimetiere.includes('javelot-du-beffroi'),
-    'le Javelot remplacé rejoint le cimetière');
+test('le Javelot du beffroi donne +2/+0 et un lancer activé, pas Attaque ciblée', () => {
+  const javelot = armeById('javelot-du-beffroi');
+  assert.deepEqual(javelot.bonus, { atk: 2, def: 0 });
+  assert.equal(javelot.donne?.coupRapide, undefined);
+  assert.equal(javelot.activation.uneFoisParTour, true);
+  assert.equal(javelot.activation.effet.amount, 1);
 });
 
 // ── Le Licou du chien de sable ──────────────────────────────────────────────
@@ -297,6 +291,7 @@ test('la Lame des ergs se joue la table vide : elle crée son chien et s’y att
 
 test('une arme sans arme vivante refuse toujours de se jouer sans créature', () => {
   const duel = duelVide();
+  duel.numeroTour = 2; // Les Sandales sont désormais disponibles au tour 2.
   donner(duel, 'joueur', 'sandales-de-tislit');
   manaPlein(duel, 'joueur');
   assert.equal(rpgJouerArme(duel, 'joueur', 'sandales-de-tislit', null).raison, 'cible');

@@ -1,3 +1,4 @@
+import { RPG_EQUIPEMENTS_RETIRES, equipementRetire } from './rpgEquipementsRetires.js';
 import { RPG_SITES_LEGENDAIRES } from './rpgSitesLegendaires.js';
 import { RPG_SORTS_TRANSFERES, sortTransfere } from './rpgSortsTransferes.js';
 /**
@@ -2042,7 +2043,7 @@ export const RARETES_A_LETAL = Object.freeze(['inhabituelle', 'rare', 'mythique'
 export const carteVendueALUnite = (carte) => carteJouableSansTerrain(carte)
   && RARETES_A_LETAL.includes(carte.rarity);
 
-export const RPG_CARTES_HORS_FORMAT = RPG_SORTS_TRANSFERES;
+export const RPG_CARTES_HORS_FORMAT = Object.freeze([...RPG_SORTS_TRANSFERES, ...RPG_EQUIPEMENTS_RETIRES]);
 export const carteJouableSansTerrain = (carte) => Boolean(carte && carte.kind !== 'terrain' && !carte.ascension
   && !RPG_CARTES_HORS_FORMAT.includes(carte.id));
 
@@ -2085,6 +2086,7 @@ export function rpgValiderDeck(deck) {
   const couleurs = new Set();
   for (const id of deck) {
     const carte = cardById(id);
+    if (equipementRetire(id)) return { ok: false, raison: `${carte?.name ?? id} est retiré du jeu : remplacez cette carte.` };
     if (sortTransfere(id)) return { ok: false, raison: `${carte?.name ?? id} est devenu une capacité de créature : remplacez cette carte.` };
     if (!carteJouableSansTerrain(carte)) return { ok: false, raison: `carte hors format : ${id}` };
     cardColors(carte).forEach((c) => couleurs.add(c));
@@ -2686,15 +2688,25 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
  * l'arme tombe au cimetière avec lui. Et `donne.bouclier` accorde au porteur
  * une parade anti-sort qui suit l'arme — elle s'en va si l'arme est remplacée.
  */
-export const RPG_ARME_CARDS = [
+const RPG_ARME_CARDS_ARCHIVES = [
   ...RPG_SOLEIL_ROUGE_ARMES,
   ...RPG_TENEBRES_ARMES,
   ...RPG_LETTRES_DE_MARQUE_ARMES,
   {
+    id: 'marteau-du-tonnerre', name: 'Marteau du tonnerre',
+    element: 'neige', kind: 'arme', cost: 5,
+    typeLine: 'Arme — Marteau', rarity: 'mythique',
+    bonus: { atk: 0, def: 0 },
+    activation: { nom: 'Coup de tonnerre', cible: 'tous', uneFoisParTour: true,
+      effet: { type: 'degats', cible: 'creature', amount: 3, degatsAdjacents: 1 } },
+    text: 'Arme — Une fois par tour : inflige 3 dégâts à la créature ciblée et 1 dégât à chaque créature adjacente, alliée ou adverse. En Conquête, les créatures de la même voie sont adjacentes.',
+    flavor: 'La foudre frappe une fois ; le tonnerre atteint tous les voisins.',
+  },
+  {
     id: 'takouba-des-pistes',
     name: 'Takouba des pistes',
     element: 'sable',
-    kind: 'arme',
+    kind: 'arme', cost: 3,
     porteeArme: 'melee',
     typeLine: 'Arme — Takouba',
 
@@ -2709,7 +2721,7 @@ export const RPG_ARME_CARDS = [
     id: 'baton-des-citernes',
     name: 'Bâton des citernes',
     element: 'eau',
-    kind: 'arme',
+    kind: 'arme', cost: 5,
     porteeArme: 'melee',
     typeLine: 'Arme — Bâton',
 
@@ -2723,7 +2735,7 @@ export const RPG_ARME_CARDS = [
     id: 'armure-de-cendres',
     name: 'Armure de cendres',
     element: 'braise',
-    kind: 'arme',
+    kind: 'arme', cost: 3,
     typeLine: 'Arme — Armure',
 
     rarity: 'mythique',
@@ -2736,7 +2748,7 @@ export const RPG_ARME_CARDS = [
     id: 'lance-de-givre',
     name: 'Lance de givre',
     element: 'neige',
-    kind: 'arme',
+    kind: 'arme', cost: 2,
     porteeArme: 'distance',
     typeLine: 'Arme — Lance',
 
@@ -2750,7 +2762,7 @@ export const RPG_ARME_CARDS = [
     id: 'hache-de-la-banquise',
     name: 'Hache de la banquise',
     element: 'neige',
-    kind: 'arme',
+    kind: 'arme', cost: 2,
     porteeArme: 'melee',
     typeLine: 'Arme — Hache',
 
@@ -2770,20 +2782,20 @@ export const RPG_ARME_CARDS = [
     id: 'sandales-de-tislit',
     name: 'Sandales de Tislit',
     element: 'sable',
-    kind: 'arme',
-    porteeArme: 'melee',
+    kind: 'arme', cost: 2,
     typeLine: 'Arme — Bottes',
 
     rarity: 'commune',
     bonus: { atk: 0, def: 1 },
-    text: 'Arme (Mêlée) — Le porteur gagne +0/+1.',
-    flavor: 'Elle part avant la question.',
+    donne: { envol: true },
+    text: 'Arme — Le porteur gagne +0/+1 et Envol.',
+    flavor: 'Elle part avant la question, portée par les ailes du vent.',
   },
   {
     id: 'cuirasse-de-sel',
     name: 'Cuirasse de sel',
     element: 'sable',
-    kind: 'arme',
+    kind: 'arme', cost: 2,
     typeLine: 'Arme — Armure',
 
     rarity: 'commune',
@@ -2801,21 +2813,23 @@ export const RPG_ARME_CARDS = [
     id: 'javelot-du-beffroi',
     name: 'Javelot du beffroi',
     element: 'sable',
-    kind: 'arme',
+    kind: 'arme', cost: 2,
     porteeArme: 'distance',
     typeLine: 'Arme — Javelot',
 
     rarity: 'commune',
     bonus: { atk: 2, def: 0 },
-    donne: { coupRapide: true },
-    text: 'Arme (À distance) — Le porteur gagne +2/+0 et Attaque ciblée.',
+    durabilite: 1,
+    activation: { nom: 'Lancer du beffroi', cible: 'ennemi', uneFoisParTour: true,
+      effet: { type: 'degats', cible: 'creature', amount: 1 } },
+    text: 'Arme (À distance) — Le porteur gagne +2/+0. Une fois par tour : inflige 1 dégât à une créature adverse ciblée.',
     flavor: 'Il ne vise pas l’homme. Il vise la fenêtre derrière lui.',
   },
   {
     id: 'licou-du-chien-de-sable',
     name: 'Licou du chien de sable',
     element: 'sable',
-    kind: 'arme',
+    kind: 'arme', cost: 1,
     porteeArme: 'melee',
     typeLine: 'Arme — Licou',
 
@@ -2829,7 +2843,7 @@ export const RPG_ARME_CARDS = [
     id: 'harnais-du-mehari',
     name: 'Harnais du méhari',
     element: 'sable',
-    kind: 'arme',
+    kind: 'arme', cost: 2,
     porteeArme: 'melee',
     typeLine: 'Arme — Harnais',
 
@@ -2843,7 +2857,7 @@ export const RPG_ARME_CARDS = [
     id: 'masque-du-guetteur',
     name: 'Masque du guetteur',
     element: 'sable',
-    kind: 'arme',
+    kind: 'arme', cost: 2,
     porteeArme: 'melee',
     typeLine: 'Arme — Masque',
 
@@ -2862,7 +2876,7 @@ export const RPG_ARME_CARDS = [
     id: 'jitte-d-amayas',
     name: 'Jitte d’Amayas',
     element: 'sable',
-    kind: 'arme',
+    kind: 'arme', cost: 3,
     porteeArme: 'melee',
     typeLine: 'Arme — Jitte',
 
@@ -2876,7 +2890,7 @@ export const RPG_ARME_CARDS = [
     id: 'lame-des-ergs',
     name: 'Lame des ergs',
     element: 'sable',
-    kind: 'arme',
+    kind: 'arme', cost: 4,
     porteeArme: 'melee',
     typeLine: 'Arme — Khopesh',
 
@@ -2896,7 +2910,7 @@ export const RPG_ARME_CARDS = [
     id: 'takouba-de-tin-hinan',
     name: 'Takouba de Tin Hinan',
     element: 'sable',
-    kind: 'arme',
+    kind: 'arme', cost: 5,
     porteeArme: 'melee',
     typeLine: 'Arme — Takouba',
 
@@ -2916,7 +2930,7 @@ export const RPG_ARME_CARDS = [
     name: 'Sphère de rotation',
     element: 'eau',
     colors: ['eau', 'sable'],
-    kind: 'arme',
+    kind: 'arme', cost: 3,
     porteeArme: 'distance',
     typeLine: 'Arme — Boule d\'acier',
 
@@ -2935,7 +2949,7 @@ export const RPG_ARME_CARDS = [
     id: 'arc-long-des-dunes',
     name: 'Arc long des dunes',
     element: 'sable',
-    kind: 'arme',
+    kind: 'arme', cost: 2,
     porteeArme: 'distance',
     typeLine: 'Arme — Arc (À distance)',
     rarity: 'commune',
@@ -2948,7 +2962,7 @@ export const RPG_ARME_CARDS = [
     id: 'carquois-de-braise',
     name: 'Carquois de braise',
     element: 'braise',
-    kind: 'arme',
+    kind: 'arme', cost: 2,
     porteeArme: 'distance',
     typeLine: 'Arme — Carquois (À distance)',
     rarity: 'inhabituelle',
@@ -2961,7 +2975,7 @@ export const RPG_ARME_CARDS = [
     id: 'arbalete-de-precision',
     name: 'Arbalète de précision',
     element: 'sable',
-    kind: 'arme',
+    kind: 'arme', cost: 3,
     porteeArme: 'distance',
     typeLine: 'Arme — Arbalète (À distance)',
     rarity: 'rare',
@@ -2974,7 +2988,7 @@ export const RPG_ARME_CARDS = [
     id: 'arc-de-givre',
     name: 'Arc de givre',
     element: 'neige',
-    kind: 'arme',
+    kind: 'arme', cost: 3,
     porteeArme: 'distance',
     typeLine: 'Arme — Arc (À distance)',
     rarity: 'rare',
@@ -2986,7 +3000,7 @@ export const RPG_ARME_CARDS = [
   {
     id: 'sabre-du-croissant-noir', set: 'soldats-de-la-lune', name: 'Sabre du croissant noir',
     element: 'sable', colors: ['sable', 'tenebres'],
-    kind: 'arme',
+    kind: 'arme', cost: 3,
     porteeArme: 'melee', typeLine: 'Arme — Sabre',  rarity: 'inhabituelle',
     bonus: { atk: 2, def: 0 }, donne: { infiltration: true, volDeVie: true }, durabilite: 1, durabiliteAttaqueSeulement: true,
     text: 'Arme (Mêlée) — Le porteur gagne +2/+0, Infiltration et Vol de vie. Endurance 1 : le Sabre est détruit après son attaque.',
@@ -2995,7 +3009,7 @@ export const RPG_ARME_CARDS = [
   {
     id: 'lance-de-la-lune-givree', set: 'soldats-de-la-lune', name: 'Lance de la lune givrée',
     element: 'neige', colors: ['neige', 'tenebres'],
-    kind: 'arme', typeLine: 'Arme — Lance',  rarity: 'inhabituelle',
+    kind: 'arme', cost: 4, typeLine: 'Arme — Lance',  rarity: 'inhabituelle',
     bonus: { atk: 1, def: 1 }, donne: { coupRapide: true, coupCritique: 0.25 }, coupRapideImmanquable: true,
     text: 'Arme (À distance) — Le porteur gagne +1/+1 et Attaque ciblée (touche toujours). Coup critique : 25 % de doubler ses dégâts sur une créature ou l’adversaire, garanti si elle est déjà blessée.',
     flavor: 'Sa pointe attend l’instant où le dernier souffle gèle.',
@@ -3003,8 +3017,10 @@ export const RPG_ARME_CARDS = [
 
 ];
 
+export const RPG_ARME_CARDS = RPG_ARME_CARDS_ARCHIVES.filter(carte => !equipementRetire(carte.id));
+
 export function armeById(id) {
-  return RPG_ARME_CARDS.find((card) => card.id === id)
+  return RPG_ARME_CARDS_ARCHIVES.find((card) => card.id === id)
     ?? RPG_TOUR_OUBLIEE_ARMES.find((card) => card.id === id)
     ?? null;
 }
@@ -3035,6 +3051,7 @@ export function magieById(id) {
 const CATALOG = new Map(
   [
     ...RPG_DUEL_CARDS,
+    ...RPG_ARME_CARDS_ARCHIVES.filter(carte => equipementRetire(carte.id)),
     // Les fiches retirées restent lisibles pour les sauvegardes et les échos.
     ...RPG_MAGIE_CARDS_ARCHIVES.filter((carte) => sortTransfere(carte.id)),
     ...RPG_ASCENSION_CARDS,

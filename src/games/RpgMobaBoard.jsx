@@ -65,7 +65,7 @@ import { rpgAttaqueTousMobaDisponible, rpgVagueDirecteMoba } from './rpgAttaqueT
 import { rpgEffetsReponseDisponibles, rpgEstProtegee, rpgEstProtegeeDesSorts, rpgPeutAttaquer, rpgSouffreMalInvocation, rpgPeutBloquerAttaquant, rpgCibleEmbuscadeLegale, cibleRespecteCoutMax, rpgNombreDestructions, rpgDestructionsDepuis, rpgNombreBlessures, rpgBlessuresDepuis, rpgRenvoisEnMain, rpgExils, rpgConsommerSoins, rpgConsommerPresentations, rpgConsommerArriveesCreature, rpgConsommerArriveesPirate, rpgConsommerArriveesNavire, rpgConsommerArriveesDwarf } from './rpgDuel.js';
 import {
   rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle, MOBA_DECKS, rpgMobaValiderDeck, MOBA_ARMES, MOBA_CONTRESORTS, MOBA_ARRIVEES_ALLIEES, MOBA_ARRIVEES_HOSTILES, MOBA_ARRIVEES_NEUTRES, MOBA_MAGIES_ESSAI, MOBA_MAGIES_SPATIALES, MOBA_MAGIES_IMMEDIATES, MOBA_MAGIES_CIBLEES, MOBA_MAGIES_ALLIEES, MOBA_MAGIES_NEUTRES, MOBA_MAGIES_REANIMATION, MOBA_MAGIES_VOIES, MOBA_MAGIES_SOINS, MOBA_MAGIES_PRIX, MOBA_MAGIES_TRANSFERT, MOBA_MAGIES_ZONE_REPONSE, MOBA_MAGIES_ZONE_TOTALE_REPONSE, MOBA_MAGIES_RENFORT_REPONSE, rpgMobaCreerPartie, rpgMobaCiblesDestruction, rpgMobaResoudreDestruction, rpgMobaCiblesSite, rpgMobaResoudreSite, rpgMobaCiblesPrise, rpgMobaCandidatsRecherche, rpgMobaResoudreRecherche, rpgMobaCiblesAttaque, rpgMobaDeclarerAttaque, rpgMobaDeclarerBlocages, rpgMobaDefausser, rpgMobaPeutEmbuscade, rpgMobaInvocationSpecialeDisponible, rpgMobaJouerCreature, rpgMobaJouerArme,
-  rpgMobaActiverEffetReponse, rpgMobaActiverCapacite, rpgMobaChoixActivation, rpgMobaLancerAttaque, rpgMobaLancerMagie, rpgMobaMulligan,
+  rpgMobaCiblesArme, rpgMobaActiverArme, rpgMobaActiverEffetReponse, rpgMobaActiverCapacite, rpgMobaChoixActivation, rpgMobaLancerAttaque, rpgMobaLancerMagie, rpgMobaMulligan,
   rpgMobaPasserEffetCreature, rpgMobaPasserSort, rpgMobaPasserCreature, rpgMobaPasserFinDeTour, rpgMobaPeutPayer, rpgMobaSacrificesInvocation, rpgMobaResoudreArrivee, rpgMobaTerminerTour,
 } from './rpgMobaLocal.js';
 import RpgMobaDeckEditor from './RpgMobaDeckEditor.jsx';
@@ -76,7 +76,7 @@ import { MOBA_PLATEAUX, MOBA_PLATEAU_PAR_DEFAUT } from './rpgMobaPlateaux.js';
 import { MOBA_HISTOIRE, prochainChapitreMoba } from './rpgMobaHistoire.js';
 import { RpgConqueteMusic } from './rpgConqueteMusic.js';
 import { choisirDefausseIA, choisirMulliganIA } from './rpgAI.js';
-import { rpgMobaChoisirActivationIA, rpgMobaChoisirAttaqueIndividuelleIA, rpgMobaChoisirRechercheIA, rpgMobaChoisirSiteIA, rpgMobaChoisirArriveeIA, rpgMobaChoisirAttaquantsIA, rpgMobaChoisirCiblesAttaqueIA, rpgMobaChoisirBlocagesIA, rpgMobaChoisirEmbuscadeIA, rpgMobaChoisirCreatureIA, rpgMobaChoisirMagieIA } from './rpgMobaAI.js';
+import { rpgMobaChoisirArmeIA, rpgMobaChoisirActivationIA, rpgMobaChoisirAttaqueIndividuelleIA, rpgMobaChoisirRechercheIA, rpgMobaChoisirSiteIA, rpgMobaChoisirArriveeIA, rpgMobaChoisirAttaquantsIA, rpgMobaChoisirCiblesAttaqueIA, rpgMobaChoisirBlocagesIA, rpgMobaChoisirEmbuscadeIA, rpgMobaChoisirCreatureIA, rpgMobaChoisirMagieIA } from './rpgMobaAI.js';
 import './rpg-moba.css';
 import './rpg-mobile-immersif.css';
 import './rpgMobaHistoire.css';
@@ -139,7 +139,7 @@ const autre = (side) => side === 'joueur' ? 'sorcier' : 'joueur';
 
 const message = {
   ...ERREURS_ASCENSION,
-  mana: 'Carte impossible à jouer.', 'tour-insuffisant': 'Cette créature ne peut être invoquée normalement qu’à partir du tour correspondant à son coût.', 'creature-limite': 'Une seule créature normale peut être jouée par camp et par tour.', 'sort-limite': 'Un seul sort peut être joué par camp et par tour.', 'arme-limite': 'Une seule arme peut être jouée par camp et par tour.', 'sacrifice-engage': 'Une créature engagée ne peut pas être sacrifiée.', 'sacrifice-limite': 'Une seule créature nécessitant un sacrifice peut être jouée par camp et par tour.', 'petite-creature-limite': 'Une seule créature de coût 1 à 4 peut être jouée par camp et par tour.', 'pas-pret': 'Cette créature ne peut pas encore attaquer.',
+  mana: 'Carte impossible à jouer.', 'tour-insuffisant': 'Une arme, ou une créature invoquée normalement, se joue à partir du tour correspondant à son coût imprimé.', 'creature-limite': 'Une seule créature normale peut être jouée par camp et par tour.', 'sort-limite': 'Un seul sort peut être joué par camp et par tour.', 'arme-limite': 'Une seule arme peut être jouée par camp et par tour.', 'sacrifice-engage': 'Une créature engagée ne peut pas être sacrifiée.', 'sacrifice-limite': 'Une seule créature nécessitant un sacrifice peut être jouée par camp et par tour.', 'petite-creature-limite': 'Une seule créature de coût 1 à 4 peut être jouée par camp et par tour.', 'pas-pret': 'Cette créature ne peut pas encore attaquer.',
   'blocage-force': 'Les créatures marquées doivent bloquer si elles le peuvent dans leur voie.',
   'attaque-jouee': 'La phase d’attaque est déjà terminée.', 'cible-obligatoire': 'Choisissez une cible légale pour chaque attaquant ciblé.', emplacement: 'Cet emplacement n’est pas libre.', 'emplacement-sacrifice': 'La créature doit prendre la place d’une victime choisie.',
   'blocage-indisponible-moba': 'Ce sort impose un blocage et ne peut pas être joué en MOBA.',
@@ -1043,6 +1043,13 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     setActivationSource(null); setCarte(null); setAttaquants([]); setCible(null);
     if (result.effetEnAttente) setEtape('reponse-arrivee');
   };
+  const activerArmeCiblee = (sourceId, cibleId, side = 'joueur') => {
+    const avant = instantaneDestructions();
+    const result = rpgMobaActiverArme(duel, side, sourceId, cibleId);
+    if (!afficherResultat(result)) return;
+    montrerDestructions(avant);
+    setActivationSource(null); setAttaquants([]); setCible(null);
+  };
   const choisirRecherche = (side, id, index) => {
     const avant = instantaneDestructions();
     const decksAvant = ['joueur', 'sorcier'].map(c => duel[c].deck.length);
@@ -1508,10 +1515,12 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
         const result = rpgMobaDefausser(duel, 'sorcier', choisirDefausseIA(duel, 'sorcier'));
         if (afficherResultat(result) && !result.restant && finDeTour) finTour();
       } else if (etape === 'tour') {
+          const armeIA = rpgMobaChoisirArmeIA(duel);
           const activationIA = rpgMobaChoisirActivationIA(duel);
           const creature = rpgMobaChoisirCreatureIA(duel);
           const magie = rpgMobaChoisirMagieIA(duel);
-          if (activationIA) activerCapacite('sorcier', activationIA.sourceId, activationIA.choix);
+          if (armeIA) activerArmeCiblee(armeIA.sourceId, armeIA.cibleId, 'sorcier');
+          else if (activationIA) activerCapacite('sorcier', activationIA.sourceId, activationIA.choix);
           else if (magie && (!creature || magie.score >= 35)) lancerMagie(magie.id, magie.cible, magie.lane, magie.prixLane, magie.cibleSecondaire ?? null, magie.emplacementArme ?? magie.emplacementReanimation ?? null);
           else if (creature) {
             const choixCreature = creature;
@@ -1687,7 +1696,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
         <p>Trois voies indépendantes : 20 / 15 / 20 PV par camp et 2 / 1 / 2 emplacements. Conquérir deux voies remporte la partie.</p>
         <p>Chaque créature peut attaquer une fois par tour, individuellement. La cible est choisie à l’annonce, puis l’adversaire peut répondre par une Magie Rapide avant les dégâts. Il n’y a pas de choix de bloqueurs : la créature visée par une attaque normale déclenche ses effets « au blocage ». Les dégâts des effets « à l’attaque » et « au blocage » frappent juste avant le duel, puis les créatures encore en jeu échangent leurs dégâts simultanément ; les effets imprimés « après les blessures » se résolvent ensuite. Une créature peut frapper directement une voie vide de créatures adverses ou occupée par une seule créature adverse avec Infiltration et sans Envol. Avec Envol, elle peut aussi frapper directement s’il n’y a aucun Défenseur ni créature avec Envol dans la voie. Une créature adverse avec Envol interdit toujours l’attaque directe dans sa voie. Envol, À distance et Attaque ciblée permettent de viser les créatures volantes accessibles. Infiltration protège des attaques normales et ignore la priorité des Défenseurs pour viser une créature, mais ne change pas la règle d’attaque directe. L’Attaque ciblée peut viser une créature de n’importe quelle voie, sans riposte ordinaire, ou frapper directement selon la même règle. Défenseur impose une cible accessible dans la voie de l’attaquant, sauf si celui-ci a Infiltration.</p>
         <p>Après la conquête du centre, le vainqueur conserve sa case centrale et peut y jouer. Les créatures centrales participent aux deux voies latérales actives ; les PV restants du centre disparaissent.</p>
-        <p>Il n’y a pas de mana : les cartes se jouent sans coût de mana. Une créature peut attaquer ou activer son effet dès son arrivée, sauf pendant le premier tour de la partie ; elle peut défendre dès son arrivée. Certaines créatures ont une Invocation spéciale propre à chacune, indiquée sur leur fiche : elles peuvent être invoquées spécialement si leur condition est remplie, pendant votre phase principale. Les Sandales de Tislit donnent +1/+1 en MOBA et s’attachent uniquement pendant votre tour ; les jetons ne se jouent pas depuis la main, mais Tarek et Kusayla peuvent être invoqués spécialement. Chaque camp peut invoquer normalement une créature par tour, à partir du tour correspondant à son coût imprimé : par exemple, une créature de coût 6 dès le tour 6. Le numéro augmente à chaque changement de joueur. Les invocations spéciales et les réanimations ignorent cette limite, mais leurs conditions propres restent applicables. Aucune carte ne doit être remise dans le deck pour une invocation normale. Les sorts et les armes ne sont pas limités en nombre par tour. Une créature engagée ne peut pas être sacrifiée. Choisissez les victimes parmi vos créatures dégagées (hors Sites) : la dernière choisie est la case de la nouvelle créature, sans second appui.</p>
+        <p>Il n’y a pas de mana : les cartes se jouent sans coût de mana. Une créature peut attaquer ou activer son effet dès son arrivée, sauf pendant le premier tour de la partie ; elle peut défendre dès son arrivée. Certaines créatures ont une Invocation spéciale propre à chacune, indiquée sur leur fiche : elles peuvent être invoquées spécialement si leur condition est remplie, pendant votre phase principale. Les Sandales de Tislit donnent +1/+1 et Envol en MOBA et s’attachent uniquement pendant votre tour ; les jetons ne se jouent pas depuis la main, mais Tarek et Kusayla peuvent être invoqués spécialement. Chaque camp peut invoquer normalement une créature par tour, à partir du tour correspondant à son coût imprimé : par exemple, une créature de coût 6 dès le tour 6. Le numéro augmente à chaque changement de joueur. Les invocations spéciales et les réanimations ignorent cette limite, mais leurs conditions propres restent applicables. Aucune carte ne doit être remise dans le deck pour une invocation normale. Chaque arme jouée depuis la main est disponible à partir du tour correspondant à son coût imprimé, sans dépenser de mana. Les sorts et les armes ne sont pas limités en nombre par tour. Une créature engagée ne peut pas être sacrifiée. Choisissez les victimes parmi vos créatures dégagées (hors Sites) : la dernière choisie est la case de la nouvelle créature, sans second appui.</p>
         <p>Un deck vide ne provoque pas de fatigue. Certaines cartes et fenêtres de réponse ne sont pas encore disponibles.</p>
       </div></details>
     </div>
@@ -1918,6 +1927,15 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
             <button type="button" onClick={() => setActivationSource(null)}>Annuler</button></>}
       </div>
     </section>}
+    {etape === 'tour' && actif === 'joueur' && !fini && !defausse && !destruction && !site && !recherche && !carte && !activationSource && !selectionAscension.rituel &&
+      <section className="moba__controls" aria-label="Capacités des armes"><div className="moba__buttons">
+        {duel.joueur.creatures.flatMap(e => rpgMobaCiblesArme(duel, 'joueur', e.id).map(id => {
+          const cible = [...duel.joueur.creatures, ...duel.sorcier.creatures].find(c => c.id === id);
+          const camp = duel.joueur.creatures.includes(cible) ? 'joueur' : 'sorcier';
+          const voie = duel.moba.lanes.find(l => l.slots[camp].includes(id));
+          return <button type="button" key={`${e.id}:${id}`} onClick={() => activerArmeCiblee(e.id, id)}>⚔ {e.name} · {cardById(e.arme?.carteId)?.name} → {cible?.name} ({voie ? `${voies[voie.id]}, case ${voie.slots[camp].indexOf(id) + 1}` : ''}, {noms[camp]})</button>;
+        }))}
+      </div></section>}
     <div className="moba__controls" inert={selectionAscension.rituel ? true : undefined}><div className="moba__phase"><span>✦</span><div><small>TOUR {rpgNumeroTour(duel)} · VOTRE STRATÉGIE</small><strong>{etape === 'arrivee' ? 'Choix de la cible' : etape === 'reponse-creature' ? 'Réponse à la créature' : etape === 'reponse-sort' ? 'Réponse au sort' : etape === 'reponse-arrivee' ? 'Réponse à la capacité' : etape === 'fin' ? 'Réponse de fin de tour' : etape === 'blocage' ? 'Réponse à l’attaque' : defausse ? 'Défausse' : duel.attaqueJouee === actif ? 'Après le combat' : 'Phase principale'}</strong></div></div>{duel.brouillardCombat && <abbr className="moba__fog" title="Voile actif : les créatures ne peuvent pas infliger de dégâts de combat ce tour." aria-label="Voile actif : les créatures ne peuvent pas infliger de dégâts de combat ce tour">☁<span> Voile</span></abbr>}{camp.prochaineArriveeAbordage && <abbr className="moba__boarding" title="La prochaine créature jouée ce tour a Abordage." aria-label="La prochaine créature jouée ce tour a Abordage">⚓<span> Abordage</span></abbr>}{rendu?.PhaseTrack && <div className="moba__phase-track"><rendu.PhaseTrack current={phaseVisuelle} jouees={[]} steps={MOBA_PHASE_STEPS} ariaLabel="Repères du tour MOBA" currentSuffix="repère actuel" /></div>}<div className="moba__buttons">
       {annonceRepondable && !apercuAnnonceOuvert && <button type="button" ref={boutonRevoirAnnonce} aria-label={`Voir l’annonce de ${carteAnnonce.name}`} onClick={() => { setAnnonceForcee(attenteAnnonce); setAnnoncesApercues((anciennes) => anciennes.filter((item) => item !== attenteAnnonce)); }}>Voir l’annonce</button>}
       {destruction || site ? null : etape === 'tour' ? <>{attaqueTousDisponible && <button type="button" className="moba__attack-all" data-attaque-directe="tous" onClick={lancerAttaqueTous}>Attaquer avec tous ({vagueAttaqueTous.length})</button>}{cibleRapideEnCours && cibleVoieEnCours && <div role="group" aria-label="Choisir la voie de l’attaque"><span>Choisissez la voie de cette attaque :</span>{mobaVoiesCombat(duel.moba, getEntity(actif, cibleRapideEnCours)?.mobaLane).filter((voie) => rpgMobaCiblesIndividuelles(duel, actif, cibleRapideEnCours, voie).cibles.includes(cibleVoieEnCours)).map((voie) => <button key={voie} type="button" onClick={() => declarer(cibleRapideEnCours, cibleVoieEnCours, voie)}>{voies[voie]}</button>)}<button type="button" onClick={() => setCibleVoieEnCours(null)}>Changer de cible</button></div>}

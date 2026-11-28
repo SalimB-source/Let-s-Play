@@ -310,7 +310,7 @@ export function pastillesPourCarte(carte) {
 
   if (carte.reactionTourAdverse || rpgCarteEmbuscade(carte)) ajouter('reactionTourAdverse', 'Invocation spéciale');
   if (carte.contreAnnonceCreature && !rpgCarteEmbuscade(carte)) ajouter('contresort', 'Contresort');
-  if (carte.envol) ajouter('envol', 'Envol');
+  if (carte.envol || carte.donne?.envol) ajouter('envol', 'Envol');
   // L'Envol que la Furie prête (le Maître du marteau) ne s'imprime pas : la
   // pastille dit d'où il vient, tant que la Furie n'est pas allumée.
   if (carte.furieGains?.envol) ajouter('envol', 'Envol (furie)');
