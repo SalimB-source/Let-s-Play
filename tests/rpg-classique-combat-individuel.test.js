@@ -45,7 +45,7 @@ test('les cibles sont celles du MOBA sans les voies : Envol, Infiltration et pri
   vol.provocation = false;
   assert.deepEqual(rpgCiblesIndividuellesClassique(d, 'joueur', a.id), { cibles: [sol.id], directe: false });
   sol.defenseur = false; a.coupRapide = true;
-  assert.deepEqual(rpgCiblesIndividuellesClassique(d, 'joueur', a.id), { cibles: [sol.id, vol.id, cache.id], directe: false });
+  assert.deepEqual(rpgCiblesIndividuellesClassique(d, 'joueur', a.id), { cibles: [sol.id, vol.id], directe: true });
 });
 
 test('déclaration puis échange simultané, sans blocage ni phase d’attaque globale', () => {

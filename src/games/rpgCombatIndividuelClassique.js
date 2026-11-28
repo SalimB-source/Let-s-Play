@@ -1,3 +1,4 @@
+import { frappeSansReponse, peutViserEnCombat } from './rpgClairvoyance.js';
 import { estDefenseur } from './rpgDefenseur.js';
 import { attaqueDirecteSurLesLignes, champMax, filtreLigne, lignesActives } from './rpgLignes.js';
 /** Combat individuel du duel classique et PvP, indépendant des voies du MOBA. */
@@ -12,7 +13,7 @@ const soloClassique = (duel, cote) => Boolean(duel && !duel.moba && camps.includ
 
 function accessible(attaquant, cible, ciblee) {
   if (!creature(cible) || rpgEstProtegee(cible, cardColors(duelCardById(attaquant.carteId)))) return false;
-  return ciblee || (!cible.infiltration && (attaquant.envol || attaquant.distance || !cible.envol));
+  return peutViserEnCombat(attaquant, cible) && (ciblee || attaquant.envol || attaquant.distance || !cible.envol);
 }
 
 /** Mêmes priorités que le MOBA, sans restriction de voie. */
@@ -629,7 +630,7 @@ export function rpgChoisirAttaqueIndividuelleClassiqueIA(duel, cote = 'sorcier',
       // Riposte : l'Attaque ciblée n'en reçoit jamais, et une créature « À
       // distance » seulement d'une autre créature « À distance » — deux
       // tireurs qui se visent échangent leurs volées.
-      const meurt = !attaquant.coupRapide && cible.atk >= attaquant.pv
+      const meurt = !frappeSansReponse(attaquant, cible) && !attaquant.coupRapide && cible.atk >= attaquant.pv
         && (!attaquant.distance || cible.distance);
       const perte = meurt && !ephemereBlesseSansAutrePerte(duel, cote, attaquant, cible, true)
         ? 5 + attaquant.atk + attaquant.pv : 0;

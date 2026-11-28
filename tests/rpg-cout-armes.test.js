@@ -29,7 +29,7 @@ function jouer(d, mode, cote, id, cibleId, options = {}) {
 }
 
 test('chaque arme du catalogue et de la Tour oubliée possède un coût entier de 1 à 5', () => {
-  assert.equal(armes.length, 24);
+  assert.equal(armes.length, 25);
   for (const arme of armes) {
     assert.equal(cardById(arme.id).cost, arme.cost, arme.id);
     assert.ok(Number.isInteger(arme.cost) && arme.cost >= 1 && arme.cost <= 5, arme.id);

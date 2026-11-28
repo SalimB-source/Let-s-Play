@@ -1,3 +1,4 @@
+import { possedeClairvoyance, peutViserEnCombat } from './rpgClairvoyance.js';
 import { duelCardById } from './rpgCards.js';
 
 // Les anciennes sauvegardes ont pu figer Défenseur (ou Provocation) sur
@@ -55,8 +56,9 @@ export function ciblesDefenseur(cibles = [], attaquant = null) {
  * Sinon, champ vide, unique infiltrée ou Envol sans Défenseur autorisent la
  * frappe. */
 export function attaqueDirectePermise(attaquant, creaturesAdverses = [], ciblesAtteignables = null) {
+  if (attaquant?.envol && creaturesAdverses.some(possedeClairvoyance)) return false;
   if (Array.isArray(ciblesAtteignables) && ciblesAtteignables.length === 0) return true;
   return creaturesAdverses.length === 0
-    || (creaturesAdverses.length === 1 && Boolean(creaturesAdverses[0]?.infiltration))
+    || (creaturesAdverses.length === 1 && Boolean(creaturesAdverses[0]?.infiltration) && !peutViserEnCombat(attaquant, creaturesAdverses[0]))
     || Boolean(attaquant?.envol && !creaturesAdverses.some(estDefenseur));
 }

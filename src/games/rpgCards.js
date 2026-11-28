@@ -512,7 +512,7 @@ export const RPG_CREATURE_CARDS = [
     element: 'tenebres', cost: 2, atk: 2, def: 1, rarity: 'inhabituelle',
     typeLine: 'Créature — Humaine et Vampire', art: 'rodeuse-des-tombes',
     infiltration: true,
-    text: 'Infiltration — Elle ne peut pas être bloquée.',
+    text: 'Infiltration — Invisible aux attaques sauf pour Infiltration ou Clairvoyance ; ignore les Défenseurs et frappe sans riposte, sauf face à Clairvoyance.',
     flavor: 'Elle traverse les mausolées sans éveiller un seul mort.',
   },
   {
@@ -894,7 +894,7 @@ export const RPG_CREATURE_CARDS = [
     element: 'braise', cost: 2, atk: 2, def: 1, rarity: 'rare',
     typeLine: 'Créature — Djinn', art: 'djinn-des-braises-voilees',
     infiltration: true, furtif: true, ephemere: true,
-    text: 'Infiltration — Ne peut pas être bloqué. Furtivité — Détruit à la fin du tour.',
+    text: 'Infiltration — Invisible aux attaques sauf pour Infiltration ou Clairvoyance ; frappe sans riposte, sauf face à Clairvoyance. Furtivité — Détruit à la fin du tour.',
     flavor: 'L’ombre frappe avant que la braise ne s’éteigne.',
   },
   {
@@ -1383,7 +1383,7 @@ export const RPG_CREATURE_CARDS = [
     cost: 3, atk: 2, def: 2, rarity: 'inhabituelle',
     typeLine: 'Créature — Humain et Vampire',
     infiltration: true, volDeVie: true,
-    text: 'Infiltration — Elle ne peut pas être bloquée. Vol de vie — Chaque fois qu’elle inflige des dégâts, vous gagnez la moitié de ces dégâts en points de vie, arrondie à l’entier supérieur.',
+    text: 'Infiltration — Invisible aux attaques sauf pour Infiltration ou Clairvoyance ; frappe sans riposte, sauf face à Clairvoyance. Vol de vie — Chaque fois qu’elle inflige des dégâts, vous gagnez la moitié de ces dégâts en points de vie, arrondie à l’entier supérieur.',
     flavor: 'Ses pas ne laissent qu’une ombre dans le sable.',
   },
   {
@@ -1628,9 +1628,10 @@ export const RPG_TOUR_CARDS = [
     doitBloquer: true,
     prioriteAttaqueRapide: true,
     defenseur: true,
+    clairvoyance: true,
     arrivee: { type: 'degats', amount: 1, cible: 'creature' },
     combat: { type: 'degats-creature-combattue', amount: 1, quand: 'blocage', sourceType: 'capacite' },
-    text: 'Mur — Ne peut ni attaquer ni être équipée ; doit bloquer si possible. Défenseur. Quand la Tour arrive : infligez 1 dégât à une créature adverse. Quand la Tour bloque une créature, elle lui inflige 1 dégât avant les blessures de combat.',
+    text: 'Mur — Ne peut ni attaquer ni être équipée ; doit bloquer si possible. Défenseur. Clairvoyance. Quand la Tour arrive : infligez 1 dégât à une créature adverse. Quand la Tour bloque une créature, elle lui inflige 1 dégât avant les blessures de combat.',
     flavor: 'Elle brûle ceux qui osent s’en approcher.',
   },
   {
@@ -1649,8 +1650,9 @@ export const RPG_TOUR_CARDS = [
     doitBloquer: true,
     prioriteAttaqueRapide: true,
     defenseur: true,
+    clairvoyance: true,
     arrivee: { type: 'soin', amount: 2 },
-    text: 'Mur — Ne peut ni attaquer ni être équipée ; doit bloquer si possible. Défenseur. Quand la Tour arrive : vous récupérez 2 points de vie. Quand elle bloque : après l’assignation des blessures de combat, elle renvoie l’attaquant dans la main de son propriétaire.',
+    text: 'Mur — Ne peut ni attaquer ni être équipée ; doit bloquer si possible. Défenseur. Clairvoyance. Quand la Tour arrive : vous récupérez 2 points de vie. Quand elle bloque : après l’assignation des blessures de combat, elle renvoie l’attaquant dans la main de son propriétaire.',
     flavor: 'Les vagues se brisent contre ses fondations sans fin.',
   },
   {
@@ -1667,8 +1669,9 @@ export const RPG_TOUR_CARDS = [
     doitBloquer: true,
     prioriteAttaqueRapide: true,
     defenseur: true,
+    clairvoyance: true,
     arrivee: { type: 'bouclier', amount: 1, cible: 'creature-amie', choisirCible: true, cibleSoi: true },
-    text: 'Mur — Ne peut ni attaquer ni être équipée ; doit bloquer si possible. Défenseur. Quand la Tour arrive : une créature alliée ciblée reçoit un bouclier — le prochain effet de créature adverse qui l’atteint, même de zone, est bloqué.',
+    text: 'Mur — Ne peut ni attaquer ni être équipée ; doit bloquer si possible. Défenseur. Clairvoyance. Quand la Tour arrive : une créature alliée ciblée reçoit un bouclier — le prochain effet de créature adverse qui l’atteint, même de zone, est bloqué.',
     flavor: 'Le désert lui-même se dresse en rempart.',
   },
   {
@@ -1685,8 +1688,9 @@ export const RPG_TOUR_CARDS = [
     doitBloquer: true,
     prioriteAttaqueRapide: true,
     defenseur: true,
+    clairvoyance: true,
     arrivee: { type: 'gel', cible: 'creature' },
-    text: 'Mur — Ne peut ni attaquer ni être équipée ; doit bloquer si possible. Défenseur. Quand la Tour arrive : une créature adverse ciblée est gelée et ne peut pas attaquer ou bloquer jusqu’à la fin du prochain tour.',
+    text: 'Mur — Ne peut ni attaquer ni être équipée ; doit bloquer si possible. Défenseur. Clairvoyance. Quand la Tour arrive : une créature adverse ciblée est gelée et ne peut pas attaquer ou bloquer jusqu’à la fin du prochain tour.',
     flavor: 'Le froid l’enveloppe, et le temps s’arrête.',
   },
   {
@@ -1704,8 +1708,9 @@ export const RPG_TOUR_CARDS = [
     doitBloquer: true,
     prioriteAttaqueRapide: true,
     defenseur: true,
+    clairvoyance: true,
     arrivee: { type: 'destruction-coutmax', coutMax: 2, cible: 'creatures-adverses' },
-    text: 'Mur — Ne peut ni attaquer ni être équipée ; doit bloquer si possible. Défenseur. Quand la Tour arrive : les créatures adverses de coût 2 ou moins sont détruites.',
+    text: 'Mur — Ne peut ni attaquer ni être équipée ; doit bloquer si possible. Défenseur. Clairvoyance. Quand la Tour arrive : les créatures adverses de coût 2 ou moins sont détruites.',
     flavor: 'L’ombre qu’elle projette étouffe toute lumière.',
   },
 ];
@@ -2671,7 +2676,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
  * `rpgDuel.js` (`rpgJouerArme`), l'IA dans `rpgAI.js`.
  *
  * Les effets sont étagés par rareté, comme le reste du set : la commune
- * rend son porteur inbloquable (Infiltration), les rares un effet propre à
+ * confère Infiltration à son porteur, les rares un effet propre à
  * leur élément (Envol pour la Lance, les serpents appelés du Bâton), la
  * mythique une immunité doublée de Rapidité.
  *
@@ -2996,6 +3001,14 @@ const RPG_ARME_CARDS_ARCHIVES = [
     porteurAvantDegats: { type: 'gel', chance: 0.25 },
     text: 'Arme (À distance) — Le porteur gagne +1/+1. Avant les dégâts, 25 % de chances de geler chaque créature combattue.',
     flavor: 'La corde ne vibre pas : elle cristallise l’air.',
+  },
+  {
+    id: 'lunette-du-guetteur', name: 'Lunette du guetteur',
+    element: 'sable', kind: 'arme', cost: 3, rarity: 'rare',
+    typeLine: 'Arme — Lunette', bonus: { atk: 0, def: 1 },
+    donne: { clairvoyance: true },
+    text: 'Arme — Le porteur gagne +0/+1 et Clairvoyance : il peut viser les créatures avec Infiltration, leur riposter et empêche les créatures avec Envol de frapper directement son sorcier.',
+    flavor: 'Même dans la brume, son œil trouve la silhouette cachée.',
   },
   {
     id: 'sabre-du-croissant-noir', set: 'soldats-de-la-lune', name: 'Sabre du croissant noir',

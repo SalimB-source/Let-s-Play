@@ -1,3 +1,4 @@
+import { peutViserEnCombat } from './rpgClairvoyance.js';
 import { estDefenseur } from './rpgDefenseur.js';
 import { rpgCiblesIndividuellesClassique } from './rpgCombatIndividuelClassique.js';
 import { rpgMobaCiblesIndividuelles } from './rpgMobaAttaqueIndividuelle.js';
@@ -33,7 +34,7 @@ export function prioriteDefenseurVisuelle(duel, cote, attaquantId) {
   const prioritairesSet = new Set(prioritaires);
   return {
     prioritaires: prioritairesSet,
-    protegees: new Set(sans.cibles.filter((id) => !autorisees.has(id))),
+    protegees: new Set(sans.cibles.filter((id) => !autorisees.has(id) && peutViserEnCombat(attaquant, ennemis.find(e => e.id === id)))),
     directe: Boolean(choix.directe),
     uniquementDefenseurs: choix.cibles.every((id) => prioritairesSet.has(id)),
   };
