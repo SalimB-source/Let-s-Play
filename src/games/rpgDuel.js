@@ -10805,7 +10805,12 @@ function resoudreRetoursProgrammes(duel, retours) {
     placerDansEmplacement(duel, cote, entite, voie ? offsetVoie + slotVoie : null);
     if (voie) mobaPlacer(duel.moba, cote, voie.id, slotVoie, entite.id);
     noterSortieCimetiere(duel, cote, carte.id, 'jeu', entite.id);
-    if (retour.tenacite) journaliserArriveeCreature(duel, cote, entite, 'tenacite');
+    if (retour.tenacite) {
+      journaliserArriveeCreature(duel, cote, entite, 'tenacite');
+      // Signal visuel sérialisable : seul le retour effectivement placé en jeu
+      // déclenche la renaissance, jamais la mort ni une réanimation ordinaire.
+      journaliserAnimationCombat(duel, { type: 'retour-tenacite', cote, entiteId: entite.id });
+    }
     // Tenacité, Khopesh, Anqa : revenir en jeu rejoue l'arrivée de la carte.
     const attente = preparerArriveeDeRetour(duel, cote, carte, entite);
     if (!attente) appliquerArriveeDeRetour(duel, cote, carte, entite);
