@@ -856,6 +856,14 @@ export const dailySeoEntries = {
     "published": "2026-11-29",
     "section": "Actualités gaming"
   },
+  "/news/aga-2026-nomines-22-janvier-2027": {
+    "title": "AGA 2026 LES NOMINÉS SONT LÀ. — Let’s Play",
+    "description": "La 6e édition des Algeria Game Awards dévoile ses 32 catégories : le vote du public est ouvert jusqu’au 21 janvier 2027, pour une cérémonie le 22 janvier au Cosmos Cinema, à Alger.",
+    "image": "https://i.ytimg.com/vi/LyWWN2VdqzQ/hqdefault.jpg",
+    "type": "article",
+    "published": "2026-11-29",
+    "section": "Actualités gaming"
+  },
   "/news/tech/anthropic-ipo-cloture-20-novembre": {
     "title": "ANTHROPIC L’ENTRÉE EN BOURSE. — Let’s Play",
     "description": "Anthropic a clôturé son introduction en bourse : 1,127 milliard d’actions Class A à 83 dollars, option des banques exercée en totalité, soit environ 93,5 milliards de dollars levés.",

@@ -3,6 +3,14 @@
 // éditer à la main. Le corps complet de chaque article vit dans ./<slug>.js et
 // n’est chargé qu’à son ouverture.
 export const listings = {
+  "/news/aga-2026-nomines-22-janvier-2027": {
+    "title": "AGA 2026",
+    "accent": "THE NOMINEES ARE IN.",
+    "dek": "The 6th Algeria Game Awards has published its 32 categories: public voting runs until 21 January 2027, ahead of the ceremony on 22 January at the Cosmos Cinema in Algiers.",
+    "imageAlt": "Thumbnail of the “Algeria Game Awards 2026 Nominee Announcement” video published by Just Play It. © Algeria Game Awards.",
+    "category": "GAMING · ALGERIA GAME AWARDS",
+    "readTime": "3 MIN READ"
+},
   "/news/silksong-sea-of-sorrow-11-decembre-29-novembre": {
     "title": "SILKSONG",
     "accent": "DECEMBER 11.",

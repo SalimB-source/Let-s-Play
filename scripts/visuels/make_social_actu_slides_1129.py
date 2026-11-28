@@ -28,6 +28,7 @@ régénère pas depuis le site.
 from __future__ import annotations
 
 import argparse
+import re
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -212,6 +213,59 @@ SLIDES = [
             },
         },
     },
+    {
+        "slug": "aga",
+        "index": 4,
+        "asset": "gaming-aga-2026.png",
+        "focus": 0.50,
+        "langues": {
+            "fr": {
+                "rubrique": "GAMING",
+                "titre": "AGA 2026",
+                "accroche": "Les Algeria Game Awards ont publié leurs "
+                            "nominés : le vote du public est ouvert.",
+                "points": [
+                    "32 catégories, dont quatre réservées à la scène "
+                    "algérienne sous l’intitulé « Made in DZ ».",
+                    "Cérémonie le 22 janvier 2027 au Cosmos Cinema, à Alger : "
+                    "Gaming Floor à 14 h, spectacle à 19 h.",
+                    "Vote modifiable jusqu’au 21 janvier, 19 h — et Let’s Play "
+                    "est partenaire Platinum de l’édition.",
+                ],
+                "source": "SOURCE : ALGERIAGAMEAWARDS.COM · VOTE 2026",
+            },
+            "en": {
+                "rubrique": "GAMING",
+                "titre": "AGA 2026",
+                "accroche": "The Algeria Game Awards have published their "
+                            "nominees: public voting is open.",
+                "points": [
+                    "32 categories, four of them reserved for the Algerian "
+                    "scene under the “Made in DZ” heading.",
+                    "Ceremony on 22 January 2027 at the Cosmos Cinema in "
+                    "Algiers: Gaming Floor at 2 p.m., show at 7 p.m.",
+                    "Voting stays editable until 21 January, 7 p.m. — and "
+                    "Let’s Play is a Platinum partner of the edition.",
+                ],
+                "source": "SOURCE: ALGERIAGAMEAWARDS.COM · 2026 VOTE",
+            },
+            "ar": {
+                "rubrique": "ألعاب",
+                "titre": "AGA 2026",
+                "accroche": "نشرت جوائز الألعاب الجزائرية مرشّحيها: تصويت "
+                            "الجمهور مفتوح الآن.",
+                "points": [
+                    "32 فئة، منها أربع مخصّصة للمشهد الجزائري تحت عنوان "
+                    "«Made in DZ».",
+                    "الحفل في 22 جانفي 2027 بقاعة Cosmos Cinema بالعاصمة: "
+                    "فضاء الألعاب 14:00 والعرض 19:00.",
+                    "التصويت قابل للتعديل حتى 21 جانفي 19:00 — وليتس بلاي "
+                    "شريك بلاتيني للنسخة.",
+                ],
+                "source": "المصدر: ALGERIAGAMEAWARDS.COM · تصويت 2026",
+            },
+        },
+    },
 ]
 
 LANG_NAMES = {"fr": "fr", "en": "en", "ar": "ar"}
@@ -350,8 +404,14 @@ def rendre(slide: dict, lang: str) -> Image.Image:
     if rtl:
         f_rubrique.draw(img, (texte_x, PHOTO_TOP + PHOTO_H - 166), data["rubrique"],
                         MUTED, anchor=ancre)
-        f_titre.draw(img, (texte_x, PHOTO_TOP + PHOTO_H - 132), data["titre"],
-                     TITLE, anchor=ancre)
+        # Titre purement latin (« AGA 2026 », « 14TH ») : composé en Anton,
+        # jamais par le moteur bidi arabe, qui inverserait « AGA 2026 ».
+        if re.search(r"[\u0600-\u06FF]", data["titre"]):
+            f_titre.draw(img, (texte_x, PHOTO_TOP + PHOTO_H - 132), data["titre"],
+                         TITLE, anchor=ancre)
+        else:
+            draw.text((texte_x, PHOTO_TOP + PHOTO_H - 132), data["titre"],
+                      font=latin("Anton.ttf", 82), fill=TITLE, anchor=ancre)
     else:
         draw.text((texte_x, PHOTO_TOP + PHOTO_H - 168), data["rubrique"],
                   font=f_rubrique, fill=MUTED)
@@ -420,8 +480,8 @@ def main() -> None:
     )
     parser.add_argument("--lang", choices=["fr", "en", "ar", "toutes"],
                         default="toutes", help="langue (défaut : les trois)")
-    parser.add_argument("--slug", choices=["gaming", "tech", "cinema", "tous"],
-                        default="tous", help="actu (défaut : les trois)")
+    parser.add_argument("--slug", choices=["gaming", "tech", "cinema", "aga", "tous"],
+                        default="tous", help="actu (défaut : les quatre)")
     args = parser.parse_args()
 
     out_dir = Path(args.out)

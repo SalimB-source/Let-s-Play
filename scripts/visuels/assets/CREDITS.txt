@@ -44,3 +44,10 @@ cinema-14th-still.jpg
 cinema-14th-keyart.jpg — non utilisée : l’affiche (format portrait 696 × 870)
     ne se recadre pas proprement dans un bandeau horizontal, et le nom du
     film y apparaît en grand. Retirée des assets pour éviter un doublon.
+
+gaming-aga-2026.png
+    Fond éditorial produit par la rédaction pour l'actu Algeria Game Awards
+    (trophée stylisé, hachures diagonales, charte Let's Play) : aucune image
+    de l'événement n'est reproduite ici. Les nominés et la vidéo d'annonce
+    officielle (Just Play It, youtube.com/watch?v=LyWWN2VdqzQ) restent dans
+    l'article, pas dans les visuels.

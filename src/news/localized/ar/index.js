@@ -3,6 +3,14 @@
 // éditer à la main. Le corps complet de chaque article vit dans ./<slug>.js et
 // n’est chargé qu’à son ouverture.
 export const listings = {
+  "/news/aga-2026-nomines-22-janvier-2027": {
+    "title": "AGA 2026",
+    "accent": "المُرشّحون وصلوا.",
+    "dek": "النسخة السادسة من Algeria Game Awards تنشر فئاتها الـ32: تصويت الجمهور مفتوح حتى 21 جانفي 2027، والحفل في 22 جانفي بقاعة Cosmos Cinema بالجزائر العاصمة.",
+    "imageAlt": "صورة مصغّرة لفيديو «Algeria Game Awards 2026 Nominee Announcement» الذي نشرته Just Play It. © Algeria Game Awards.",
+    "category": "ألعاب · Algeria Game Awards",
+    "readTime": "3 دقائق قراءة"
+},
   "/news/silksong-sea-of-sorrow-11-decembre-29-novembre": {
     "title": "سيلكسونغ",
     "accent": "11 ديسمبر.",

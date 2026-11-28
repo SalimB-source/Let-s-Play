@@ -53,10 +53,12 @@ Ordre de carrousel conseillé : récapitulatif, puis slide 1 → 2 → 3.
 ## Édition du 29.11.2026 — Sea of Sorrow, Anthropic, *14TH*
 
 Deux scripts datés reprennent le gabarit du 27.11 (aucun numéro, puces en
-losanges, fond violet `#4F3494`, sources officielles seules en pied) :
+losanges, fond violet `#4F3494`, sources officielles seules en pied). Depuis
+l’ajout de l’actu Algeria Game Awards, le récapitulatif compte **quatre** blocs
+et le carrousel **quatre** slides :
 
 - `make_social_3_actus_1129.py` → `visuels/social/2026-11-29-trois-actus-{fr,en,ar}.png`
-- `make_social_actu_slides_1129.py` → `visuels/social/2026-11-29-slide-{1-gaming,2-tech,3-cinema}-{fr,en,ar}.png`
+- `make_social_actu_slides_1129.py` → `visuels/social/2026-11-29-slide-{1-gaming,2-tech,3-cinema,4-aga}-{fr,en,ar}.png`
 
 ```bash
 python3 scripts/visuels/make_social_3_actus_1129.py
@@ -64,9 +66,11 @@ python3 scripts/visuels/make_social_actu_slides_1129.py
 python3 scripts/visuels/make_social_actu_slides_1129.py --lang ar --slug cinema
 ```
 
-Les trois actus : *Hollow Knight: Silksong — Sea of Sorrow* (11 décembre,
-gratuit), l’introduction en bourse d’Anthropic (clôture du 20 novembre) et
-*14TH* d’Ava DuVernay (salles le 27 novembre, Netflix le 4 décembre). Chaque
+Les quatre actus : *Hollow Knight: Silksong — Sea of Sorrow* (11 décembre,
+gratuit), l’introduction en bourse d’Anthropic (clôture du 20 novembre),
+*14TH* d’Ava DuVernay (salles le 27 novembre, Netflix le 4 décembre) et les
+nominés des **Algeria Game Awards 2026** (vote ouvert, cérémonie le
+22 janvier 2027 à Alger). Chaque
 bandeau porte une image en rapport direct avec le sujet :
 
 Le fond violet n’est plus uni : il est hachuré de **fines diagonales à 45°**,
@@ -78,7 +82,9 @@ l’autre (`fond(graine)`) et reste assez légère pour ne jamais gêner la lect
 - tech — la tour du Nasdaq MarketSite au nom d’Anthropic le 19 novembre
   (photo Andres Kudacki / AP) ;
 - cinéma — Ava DuVernay et Stacey Abrams dans *14TH* (photo Ryan Postas /
-  Netflix).
+  Netflix) ;
+- gaming (AGA) — trophée et hachures de la charte, visuel éditorial produit
+  par la rédaction (pas d’image officielle de l’événement à reproduire).
 
 Les deux photographies sont reprises avec crédit dans `assets/CREDITS.txt` ;
 elles ne sont pas publiées sur le site.

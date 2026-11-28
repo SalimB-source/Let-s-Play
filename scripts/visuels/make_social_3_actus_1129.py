@@ -26,6 +26,7 @@ image datée ne se régénère pas depuis les données du site.
 from __future__ import annotations
 
 import argparse
+import re
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -49,10 +50,10 @@ DIAMOND_INK = (79, 52, 148)  # creux du losange, sur le jaune
 
 EDITION = "29.11.2026"
 
-# Blocs d'actus : un bandeau illustré de 216 px par actu.
-BLOCK_TOP = 516
-BLOCK_H = 216
-BLOCK_GAP = 16
+# Blocs d'actus : un bandeau illustré de 196 px par actu (quatre actus).
+BLOCK_TOP = 500
+BLOCK_H = 168
+BLOCK_GAP = 8
 BLOCK_LEFT = 40
 BLOCK_RIGHT = W - 40
 
@@ -65,7 +66,7 @@ LANGUES = {
     "fr": {
         "dir": "ltr",
         "kicker": "ACTUS DU JOUR",
-        "titre": ["TROIS ACTUS,", "UNE JOURNÉE."],
+        "titre": ["QUATRE ACTUS,", "UNE JOURNÉE."],
         "actus": [
             ("GAMING", "SILKSONG",
              "Sea of Sorrow sort le 11 décembre 2026,\n"
@@ -79,14 +80,18 @@ LANGUES = {
              "Ava DuVernay interroge le 14e amendement :\n"
              "salles le 27 novembre, Netflix le 4 décembre.",
              "cinema-14th-still.jpg", 0.40),
+            ("GAMING", "AGA 2026",
+             "Les nominés des Algeria Game Awards sont là :\n"
+             "32 catégories, vote ouvert jusqu’au 21 janvier.",
+             "gaming-aga-2026.png", 0.50),
         ],
         "sources": ("SOURCES OFFICIELLES · TEAMCHERRY.COM.AU · "
-                    "ANTHROPIC.COM · NETFLIX.COM"),
+                    "ANTHROPIC.COM · NETFLIX.COM ·\n                    ALGERIAGAMEAWARDS.COM"),
     },
     "en": {
         "dir": "ltr",
         "kicker": "TODAY’S STORIES",
-        "titre": ["THREE STORIES,", "ONE DAY."],
+        "titre": ["FOUR STORIES,", "ONE DAY."],
         "actus": [
             ("GAMING", "SILKSONG",
              "Sea of Sorrow lands on 11 December 2026,\n"
@@ -100,14 +105,18 @@ LANGUES = {
              "Ava DuVernay questions the 14th Amendment:\n"
              "cinemas on 27 November, Netflix on 4 December.",
              "cinema-14th-still.jpg", 0.40),
+            ("GAMING", "AGA 2026",
+             "The Algeria Game Awards nominees are in:\n"
+             "32 categories, voting open until 21 January.",
+             "gaming-aga-2026.png", 0.50),
         ],
         "sources": ("OFFICIAL SOURCES · TEAMCHERRY.COM.AU · "
-                    "ANTHROPIC.COM · NETFLIX.COM"),
+                    "ANTHROPIC.COM · NETFLIX.COM ·\n                    ALGERIAGAMEAWARDS.COM"),
     },
     "ar": {
         "dir": "rtl",
         "kicker": "أخبار اليوم",
-        "titre": ["ثلاثة أخبار،", "في يوم واحد."],
+        "titre": ["أربعة أخبار،", "في يوم واحد."],
         "actus": [
             ("ألعاب", "سيلكسونغ",
              "«بحر الأحزان» يصدر في 11 ديسمبر 2026، مجانًا، على كل "
@@ -121,9 +130,15 @@ LANGUES = {
              "أفا دوفيرني تسأل عن التعديل الرابع عشر: صالات في 27 نوفمبر، "
              "نتفليكس في 4 ديسمبر.",
              "cinema-14th-still.jpg", 0.40),
+            ("ألعاب", "AGA 2026",
+             "جوائز الألعاب الجزائرية تنشر مرشّحيها: 32 فئة، والتصويت "
+             "مفتوح حتى 21 جانفي.",
+             "gaming-aga-2026.png", 0.50),
         ],
-        "sources": ("مصادر رسمية · TEAMCHERRY.COM.AU · ANTHROPIC.COM · "
-                    "NETFLIX.COM"),
+        # Latin en tête, arabe en fin de ligne : le moteur bidi place les
+        # domaines à gauche et la mention « مصادر رسمية » à droite.
+        "sources": ("TEAMCHERRY.COM.AU · ANTHROPIC.COM · NETFLIX.COM · "
+                    "ALGERIAGAMEAWARDS.COM · مصادر رسمية"),
     },
 }
 
@@ -227,8 +242,8 @@ def rendre(lang: str) -> Image.Image:
         f_kicker = latin("Inter-700.ttf", 26)
         f_titre = latin("Anton.ttf", 74)
         f_cat = latin("Inter-700.ttf", 23)
-        f_titre_actu = latin("Anton.ttf", 46)
-        f_resume = latin("Inter-400.ttf", 25)
+        f_titre_actu = latin("Anton.ttf", 42)
+        f_resume = latin("Inter-400.ttf", 23)
         f_sources = latin("Inter-600.ttf", 20)
     f_date = latin("Anton.ttf", 92)
 
@@ -289,7 +304,7 @@ def rendre(lang: str) -> Image.Image:
 
         # Losange : puce, jamais un numéro.
         cx = W - 98 if rtl else 98
-        cy = y + 84
+        cy = y + BLOCK_H // 2
         r = 17
         draw.polygon([(cx, cy - r), (cx + r, cy), (cx, cy + r), (cx - r, cy)], fill=BAR)
         draw.polygon([(cx, cy - 6), (cx + 6, cy), (cx, cy + 6), (cx - 6, cy)], fill=INK)
@@ -298,18 +313,23 @@ def rendre(lang: str) -> Image.Image:
         ancre = "ra" if rtl else "la"
 
         if rtl:
-            f_cat.draw(img, (texte_x, y + 28), category, MUTED, anchor=ancre)
-            f_titre_actu.draw(img, (texte_x, y + 76), title, TITLE, anchor=ancre)
+            f_cat.draw(img, (texte_x, y + 14), category, MUTED, anchor=ancre)
+            # Titre latin (« AGA 2026 ») : Anton, pour ne pas l’inverser en RTL.
+            if re.search(r"[\u0600-\u06FF]", title):
+                f_titre_actu.draw(img, (texte_x, y + 50), title, TITLE, anchor=ancre)
+            else:
+                draw.text((texte_x, y + 50), title, font=latin("Anton.ttf", 42),
+                          fill=TITLE, anchor=ancre)
             # Résumé : retour à la ligne automatique, trois lignes au plus.
             lignes = f_resume.wrap(summary, texte_x - 170)
             for n, ligne in enumerate(lignes[:3]):
-                f_resume.draw(img, (texte_x, y + 130 + n * 34), ligne, WHITE,
+                f_resume.draw(img, (texte_x, y + 96 + n * 30), ligne, WHITE,
                               anchor=ancre)
         else:
-            draw.text((texte_x, y + 36), category, font=f_cat, fill=MUTED)
-            draw.text((texte_x, y + 64), title, font=f_titre_actu, fill=TITLE)
+            draw.text((texte_x, y + 16), category, font=f_cat, fill=MUTED)
+            draw.text((texte_x, y + 44), title, font=f_titre_actu, fill=TITLE)
             draw.multiline_text(
-                (texte_x, y + 124), summary, font=f_resume, fill=WHITE, spacing=8
+                (texte_x, y + 94), summary, font=f_resume, fill=WHITE, spacing=8
             )
 
     # Pied : rappel des seules sources officielles (pas d'URL de site).
