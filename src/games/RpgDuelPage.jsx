@@ -4498,9 +4498,9 @@ function SpellAnnouncement({ annonce, camp = 'joueur', nomLanceur = null }) {
   );
 }
 
-/** Bandeau d'attente d'un choix ou d'une action du joueur, affiché au centre
- *  de la table dans le même style que « Votre tour » (`AnnonceTour`). */
-function AnnonceActionJoueur({ invite, decalee = false }) {
+/** Les consignes de ciblage restent accessibles sans masquer le plateau.
+ * Les autres actions conservent leur bandeau et leurs éventuels boutons. */
+export function AnnonceActionJoueur({ invite, decalee = false }) {
   return (
     <div
       className={`rpg-annonce-action${decalee ? ' is-avec-annonce-tour' : ''}`}
@@ -4508,8 +4508,9 @@ function AnnonceActionJoueur({ invite, decalee = false }) {
       aria-live="polite"
       aria-atomic="true"
     >
-      {invite && (
-        <p key={invite.cle} className={`rpg-annonce-action__bandeau is-joueur${invite.classe ? ` ${invite.classe}` : ''}`}>
+      {invite && (invite.ciblageVisuel
+        ? <span key={invite.cle} className="sr-only">{invite.texte}</span>
+        : <p key={invite.cle} className={`rpg-annonce-action__bandeau is-joueur${invite.classe ? ` ${invite.classe}` : ''}`}>
           <span className="rpg-annonce-tour__lamp" aria-hidden="true" />
           <strong>{invite.texte}</strong>
           {invite.action && <button type="button" className="rpg-annonce-action__choix" onClick={invite.action.onClick}>{invite.action.label}</button>}
@@ -14517,6 +14518,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           ? {
             cle: `boualem:${attenteBoualem.cibleId}:${attenteBoualem.sourceCarteId ?? 'capacite'}`,
             classe: 'rpg-target-prompt',
+            ciblageVisuel: true,
             texte: attenteBoualem.montant
               ? `Boualem contre l’effet : cliquez la créature qui subira ${attenteBoualem.montant} blessure${attenteBoualem.montant > 1 ? 's' : ''} — la vôtre ou celle du lanceur`
               : 'Boualem contre l’effet : cliquez la créature qui le subira — la vôtre ou celle du lanceur, c’est vous qui choisissez',
@@ -14525,6 +14527,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           ? {
             cle: `destruction:${attenteDestruction.carteId}`,
             classe: 'rpg-target-prompt',
+            ciblageVisuel: true,
             texte: carteAttenteDestruction?.destruction?.type === 'exil-temporaire' ? `${carteAttenteDestruction.name} : choisissez une créature alliée à protéger jusqu’à la fin du tour` : `${carteAttenteDestruction?.name ?? 'Capacité de destruction'} : cliquez la créature adverse qui subira ${carteAttenteDestruction?.destruction?.amount ?? 1} dégât${(carteAttenteDestruction?.destruction?.amount ?? 1) > 1 ? 's' : ''}`,
           }
         : (duel.magieGratuite?.cote === 'joueur' && !cibleEnCours)
@@ -14537,6 +14540,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           ? {
             cle: `cible:${cibleEnCours}:${cibleAllieeMagie ?? '1'}:${attenteAbordage ? 'abordage' : 'cible'}`,
             classe: 'rpg-target-prompt',
+            ciblageVisuel: true,
             // L'arme ACCROCHÉE ne demande plus de porteur : le Grappin a mordu,
             // reste à désigner sa prise — une créature adverse, au seuil de
             // l'attente. L'invite d'équipement ne revient donc que tant que
@@ -14572,12 +14576,14 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
             ? {
               cle: `arme:${cibleArmeEnCours.entiteId}:${cibleArmeEnCours.armeId}:${cibleArmeEnCours.mode ?? 'seul'}`,
               classe: 'rpg-target-prompt',
+              ciblageVisuel: true,
               texte: `Choisissez une cible pour ${armeById(cibleArmeEnCours.armeId)?.name ?? 'votre arme'}`,
             }
             : activationEnCours
               ? {
                 cle: `activation:${activationEnCours}`,
                 classe: 'rpg-target-prompt',
+              ciblageVisuel: true,
                 ...(sourceActivationCarte?.activation?.effet?.ouSorcier ? { action: { label: 'Me soigner', onClick: () => { const sourceId = activationEnCours; setActivationEnCours(null); executerActivation(sourceId, 'sorcier'); } } } : {}),
                 texte: sourceActivationCarte?.activation?.effet?.ouSorcier ? 'Choisissez une créature alliée ou votre sorcier à soigner' : activationDuel
                   ? (championActivationId ? 'Choisissez la créature adverse à affronter' : 'Choisissez votre champion pour le défi')
@@ -14596,6 +14602,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                   ? {
                     cle: `combat:${combatEntrant.coteAttaquant}:${bloqueurSelectionne ?? 'aucun'}:${blocageForceValide ? 'force-ok' : 'force'}`,
                     classe: 'rpg-combat-prompt',
+                    ciblageVisuel: Boolean(combatCollectif && bloqueurSelectionne && !combatEntrant.blocagesDeclares),
                     texte: !combatCollectif && combatEntrant.cibleIndividuelle
                       ? `Attaque annoncée contre ${combatEntrant.cibleIndividuelle.cibleId ? (duel.joueur.creatures.find(e => e.id === combatEntrant.cibleIndividuelle.cibleId)?.name ?? 'une créature') : 'vous'} — jouez une réponse ou résolvez`
                       : combatEntrant.coteAttaquant === 'joueur'
@@ -14612,6 +14619,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                     ? {
                       cle: `attaque:${cibleAttaqueEnCours ?? 'aucune'}:${attaquants.length}`,
                       classe: 'rpg-attack-prompt',
+                      ciblageVisuel: Boolean(combatCollectif ? cibleAttaqueEnCours : attaquants.length && (choixIndividuel.directe || choixIndividuel.cibles.length)),
                       texte: !combatCollectif ? (attaquants.length
                         ? inviteAttaqueIndividuelle
                         : 'Choisissez une créature attaquante')
@@ -15693,7 +15701,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         </div>
 
         <div role="group" aria-label={`${nomJoueurAffiche} : ${duel.joueur.pv} points de vie${duel.joueur.bouclier ? `, ${duel.joueur.bouclier} de bouclier` : ''}`}
-          className={`rpg-wizard-plate rpg-wizard-plate--joueur${sortJoue?.cible.targetPlate === 'joueur' || annonceViseVotrePlate ? ' is-spell-target' : ''}${classeSoinPlaque(soinJoueur)}`} title="Vous"
+          className={`rpg-wizard-plate rpg-wizard-plate--joueur${inviteActionJoueur?.ciblageVisuel && inviteActionJoueur.action ? ' is-ciblable' : ''}${sortJoue?.cible.targetPlate === 'joueur' || annonceViseVotrePlate ? ' is-spell-target' : ''}${classeSoinPlaque(soinJoueur)}`} title="Vous"
           data-soin={soinJoueur ? soinJoueur.montant : undefined}
           data-tutorial-target={cibleTutoriel('player-health') ? 'player-health' : undefined}>
           <span className={`rpg-wizard-plate__avatar rpg-wizard-plate__avatar--joueur${eclatementPlateauJoueur ? ' is-eclatant' : ''}`} data-scene-avatar="joueur" aria-hidden="true"><img src={avatarPlateauJoueur} alt="" />{eclatementPlateauJoueur && <RpgAvatarEclatement image={avatarPlateauJoueur} camp="joueur" replique={repliqueJoueur} />}</span>
@@ -15710,6 +15718,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
 
           <span className="rpg-wizard-plate__zones"><span className="rpg-wizard-plate__zone">Main · {duel.joueur.main.length}</span><span className="rpg-mobile-zones"><span className="rpg-wizard-plate__zone-sep"> · </span><span className="rpg-wizard-plate__zone">Paquet {nbDeckJoueur}</span><span className="rpg-wizard-plate__zone-sep"> · </span><span className="rpg-wizard-plate__zone">Cimetière {duel.joueur.cimetiere.length}<RpgBrumeCimetiere cartes={duel.joueur.cimetiere} /></span></span></span>
           {soinJoueur && <EclatSoin key={soinJoueur.token} />}
+          {inviteActionJoueur?.ciblageVisuel && inviteActionJoueur.action && <button type="button" className="rpg-wizard-plate__cible-soin" aria-label={inviteActionJoueur.action.label} title={inviteActionJoueur.action.label} onClick={inviteActionJoueur.action.onClick}><span aria-hidden="true">✚</span></button>}
         </div>
         <div className="rpg-table-zones rpg-table-zones--joueur" role="group" aria-label={`Vos zones : main ${duel.joueur.main.length}, paquet ${nbDeckJoueur}, cimetière ${duel.joueur.cimetiere.length}`}>
           <span className="rpg-table-zones__item">Main <b>{duel.joueur.main.length}</b></span>

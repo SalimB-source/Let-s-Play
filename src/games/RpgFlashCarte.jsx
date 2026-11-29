@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { cardById, cardFrameClass, cardMotifClass } from './rpgCards.js';
 import { visuelFlashCarte } from './rpgFlashCarteVisuel.js';
 import RpgCadreCarte from './RpgCadreCarte.jsx';
+import { RpgDefiJarl } from './RpgDefiJarl.jsx';
 import { rpgAnimationsReduites } from './rpgAnimations.js';
 import { nouveauxFlashsCartes, rpgFlashCarteAffichable, RPG_FLASH_CARTE_DUREE } from './rpgFlashCartes.js';
 import './rpg-flash-carte.css';
@@ -33,6 +34,7 @@ export function useFlashCartes(duel, session, actif = true) {
 }
 
 export function RpgFlashCarte({ evenement }) {
+  if (evenement?.type === 'defi-jarl') return <RpgDefiJarl key={evenement.id} evenement={evenement} />;
   const carte = cardById(evenement?.carteId);
   if (!carte || !rpgFlashCarteAffichable(evenement)) return null;
   const { titre, art, description } = visuelFlashCarte(carte, evenement);

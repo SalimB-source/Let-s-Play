@@ -720,3 +720,31 @@ test('PvP : un site légendaire déclenche une pause et prolonge le sablier', as
   const suite = await api(monde, HOTE, { action: 'jouer', code, seq: coup.seq, intention: { type: 'fin-de-tour' } });
   assert.notEqual(suite.raison, 'flash-en-cours');
 });
+
+test('PvP : le ring du Défi du Jarl prolonge la pause de son activation', async () => {
+  const { rpgJouerCreature } = await import('../src/games/rpgDuel.js');
+  const monde = creerMonde();
+  const { code } = await duelEnCours(monde);
+  const ligne = monde.magasin.duels.get(code), d = ligne.etat;
+  Object.assign(d, { numeroTour: 10, premierTour: false, manaEssaiDemarre: true, tour: 'joueur', phase: 'principale', mulliganFait: { joueur: true, sorcier: true } });
+  for (const camp of ['joueur', 'sorcier']) Object.assign(d[camp], { mana: { eau: 50, sable: 50, braise: 50, neige: 50, tenebres: 50 }, manaChoixEnAttente: false, main: [] });
+  const poser = (camp, carteId) => {
+    d.tour = camp; d[camp].main = [carteId]; d[camp].invocationNormaleJouee = false;
+    const r = rpgJouerCreature(d, camp, carteId);
+    assert.ok(r.ok, JSON.stringify(r)); r.entite.malInvocation = false; return r.entite;
+  };
+  const jarl = poser('joueur', 'jarl-au-marteau-de-guerre');
+  const cible = poser('sorcier', 'chien-du-guet');
+  d.tour = 'joueur'; d.sorcier.main = [];
+  const coup = await api(monde, HOTE, { action: 'jouer', code, seq: ligne.seq,
+    intention: { type: 'activer', capacite: true, entiteId: jarl.id, championId: jarl.id, cibleId: cible.id } });
+  assert.equal(coup.ok, true, JSON.stringify(coup));
+  assert.deepEqual(coup.etat.flashCartes.filter(e => ['activation', 'defi-jarl'].includes(e.type)).map(e => e.type), ['activation', 'defi-jarl']);
+  assert.equal(Date.parse(coup.echeance), monde.horloge.t + RPG_PVP_HORLOGES.live + 2000);
+  monde.horloge.t += 1000;
+  const refuse = await api(monde, HOTE, { action: 'jouer', code, seq: coup.seq, intention: { type: 'fin-de-tour' } });
+  assert.equal(refuse.raison, 'flash-en-cours');
+  monde.horloge.t += 1000;
+  const reprise = await api(monde, HOTE, { action: 'jouer', code, seq: coup.seq, intention: { type: 'fin-de-tour' } });
+  assert.notEqual(reprise.raison, 'flash-en-cours');
+});

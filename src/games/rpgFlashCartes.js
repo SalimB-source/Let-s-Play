@@ -1,9 +1,9 @@
 /** Une seconde par carte, aussi bien sur la table que pour l'arbitre PvP. */
 export const RPG_FLASH_CARTE_DUREE = 1000;
 
-/** Les étapes de sites légendaires et les capacités activées ou réponse. */
+/** Les étapes de sites, capacités et la cinématique du Défi du Jarl. */
 export function rpgFlashCarteAffichable(evenement) {
-  return evenement?.type === 'site' || evenement?.type === 'activation' || evenement?.type === 'reponse';
+  return evenement?.type === 'site' || evenement?.type === 'activation' || evenement?.type === 'reponse' || evenement?.type === 'defi-jarl';
 }
 
 /** Nouveaux événements depuis une vue précédente (journal borné et sérialisé). */
