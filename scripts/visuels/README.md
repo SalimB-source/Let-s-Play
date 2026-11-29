@@ -123,7 +123,7 @@ python3 scripts/visuels/make_lucia_liste_courses.py --lang ar  # arabe seul
 python3 scripts/visuels/make_lucia_liste_courses.py --out /tmp
 ```
 
-- `visuels/social/lucia-discussion-v9-messenger-{fr,en,dz}.png` (1080 × 1350)
+- `visuels/social/lucia-discussion-v10-messenger-{fr,en,dz}.png` (1080 × 1350)
 - seul élément visuel hors texte : l'avatar rond de Lucia dans l'en-tête
   (recadré sur son visage). Les bulles de Lucia sont à droite en FR/EN, à
   gauche en arabe (tout le reste passe en RTL).
@@ -151,7 +151,7 @@ python3 scripts/visuels/make_lucia_telephone.py            # FR, EN, AR
 python3 scripts/visuels/make_lucia_telephone.py --lang ar  # arabe seul
 ```
 
-- `visuels/social/lucia-discussion-v9-telephone-{fr,en,dz}.png` (1080 × 1350)
+- `visuels/social/lucia-discussion-v10-telephone-{fr,en,dz}.png` (1080 × 1350)
 - même palette messenger et mêmes bulles arrondies que la version plein cadre :
   bulles bleues de Jason, bulles roses de Lucia, fond de conversation blanc.
 - le combiné, la main et les boutons de la capture restent visibles : le gag

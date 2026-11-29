@@ -112,8 +112,7 @@ LANGUES = {
             "Qahwa mre7ya, sukkar, tmar Deglet Nour",
             "Sardin tazi, machi mjammed",
         ],
-        "sortant_1": "Habibi, 7na f Vice City. Bab El Oued 3la 7 alaf "
-                     "kilomitr mn hna.",
+        "sortant_1": "Rani fi Vice City. Bab El Oued 3la 7000 km mn hna.",
         "entrant_2": "Khoud tayara idhan. W jib m3ak l msemen.",
         "total": "TOTAL: 12 450 DA · LIVRAISON: B TAYARA",
         "credit": "Lucia, capture in-game de GTA VI — © Rockstar Games. "
@@ -122,9 +121,9 @@ LANGUES = {
 }
 
 FICHIERS = {
-    "fr": "lucia-discussion-v9-messenger-fr.png",
-    "en": "lucia-discussion-v9-messenger-en.png",
-    "ar": "lucia-discussion-v9-messenger-dz.png",
+    "fr": "lucia-discussion-v10-messenger-fr.png",
+    "en": "lucia-discussion-v10-messenger-en.png",
+    "ar": "lucia-discussion-v10-messenger-dz.png",
 }
 
 
