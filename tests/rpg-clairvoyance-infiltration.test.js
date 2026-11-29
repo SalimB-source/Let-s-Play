@@ -168,7 +168,7 @@ for (const mode of ['classique', 'pvp']) {
     const archer = t.poser('sorcier', 'archere-viking-du-givre');
     const garde = t.poser('sorcier', 'guerrier-au-bouclier-rond');
     t.duel.tour = 'joueur';
-    assert.deepEqual(t.choix(a.id), { cibles: [garde.id], directe: false });
+    assert.deepEqual(t.choix(a.id), { cibles: [archer.id], directe: false }, 'le Défenseur dans une autre colonne ne détourne pas le coup');
     t.duel.sorcier.creatures = t.duel.sorcier.creatures.filter(c => c.id !== garde.id);
     assert.ok(t.declare(a.id, archer.id).ok);
     a.clairvoyance = true;

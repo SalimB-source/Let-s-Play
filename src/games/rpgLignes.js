@@ -21,8 +21,9 @@ import { peutViserEnCombat, possedeClairvoyance } from './rpgClairvoyance.js';
  *
  * ## La règle
  *
- * **Tant qu'une créature visible tient le front, le fond est hors de portée**
- * des attaques ordinaires. Une infiltrée qu'on ne peut pas viser ne protège
+ * **Tant qu'une créature accessible tient le front, le fond est hors de portée**
+ * des attaques ordinaires. En duel individuel classique, l’appelant ne fournit
+ * que les créatures de la colonne de l’attaquant. Une infiltrée qu'on ne peut pas viser ne protège
  * pas le fond : sinon il serait impossible de dégager la ligne. Avec
  * Clairvoyance ou Infiltration, elle est visible et fait à nouveau écran.
  * L'**Attaque ciblée** (`coupRapide`) passe la ligne. L'Infiltration ignore
@@ -180,11 +181,12 @@ export function ligneProtege(attaquant, cible, creaturesCible = []) {
   if (ligneDe(cible) !== RPG_LIGNE_FOND) return false;
   if (attaquant?.coupRapide) return false;
   return creaturesCible.some((entite) => ligneDe(entite) === RPG_LIGNE_FRONT
-    && peutViserEnCombat(attaquant, entite) && (attaquant?.envol || !entite?.envol));
+    && peutViserEnCombat(attaquant, entite) && (attaquant?.envol || attaquant?.distance || !entite?.envol));
 }
 
 /** Les cibles que cet attaquant peut réellement désigner, une fois le fond
- *  retiré. L'ordre des cibles survivantes est conservé : les appelants
+ *  retiré. En duel individuel, les listes sont déjà limitées à la colonne
+ *  et aux créatures accessibles. L'ordre des cibles survivantes est conservé : les appelants
  *  gardent leurs priorités (Défenseur, voie du MOBA, protection d'élément). */
 export function filtreLigne(attaquant, creaturesCible = [], cibles = []) {
   if (!frontTient(creaturesCible)) return cibles;

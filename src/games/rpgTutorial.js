@@ -83,7 +83,7 @@ function preparerPioches(camp, ids) {
 }
 
 /** Pose une créature sur un champ sans passer par la main du joueur. */
-function poserCreatureSurChamp(duel, cote, cardId, { ready = false } = {}) {
+function poserCreatureSurChamp(duel, cote, cardId, { ready = false, emplacement = null } = {}) {
   const camp = duel[cote];
   const carte = cardById(cardId);
   if (!carte || !camp) return null;
@@ -96,7 +96,7 @@ function poserCreatureSurChamp(duel, cote, cardId, { ready = false } = {}) {
   const quotaAvant = camp.invocationNormaleJouee;
   camp.invocationNormaleJouee = false;
   camp.main = [cardId];
-  const res = rpgJouerCreature(duel, cote, cardId, null, { cibleDifferee: true });
+  const res = rpgJouerCreature(duel, cote, cardId, null, { cibleDifferee: true, emplacement });
   camp.main = mainAvant;
   camp.invocationNormaleJouee = quotaAvant;
   duel.tour = tourAvant;
@@ -196,8 +196,8 @@ export const RPG_TUTORIELS = Object.freeze([
         kind: 'info',
         target: '.rpg-creature-slots--joueur',
         eyebrow: 'RÈGLE · LE CHAMP',
-        title: 'Deux lignes de cinq cases',
-        text: 'Chaque camp dispose de deux lignes de cinq cases, dessinées sous sa rangée : le front, tourné vers l’adversaire, et le fond, derrière. La ligne ne se choisit pas, elle vient de la carte : les corps à corps et les Défenseurs tiennent le front, les créatures marquées « À distance » se rangent derrière — comme celles qui portent l’Attaque ciblée : elles frappent sans recevoir de coup en retour. Chaque créature choisit sa case en entrant : au contact, elle frappe les huit cases qui l’entourent ; une créature « À distance » frappe à deux cases, peut viser une créature volante accessible, et une cible de mêlée ne riposte pas à un tir. Le sorcier se couvre de la même façon : une mêlée ne le frappe pas tant qu’une créature à distance au sol se tient derrière, même avec une volante devant. Si la seule créature adverse est une volante impossible à viser, une mêlée au sol peut frapper le sorcier ; un tireur sans Attaque ciblée ne le frappe pas tant que des mêlées font écran. En partie, après avoir choisi une créature de votre main, vous cliquez la case libre de sa ligne — ou vous l’y glissez directement. Cinq créatures par ligne, dix au plus par camp.',
+        title: 'Deux lignes de quatre cases',
+        text: 'Chaque camp dispose de deux lignes de quatre cases : le front et le fond. Une créature attaque les créatures adverses de sa colonne ; si aucune ne peut être visée dans cette colonne, elle peut attaquer directement le sorcier. L’Attaque ciblée peut viser aussi les autres colonnes. Envol, Infiltration et Défenseur continuent de modifier les cibles légales. Choisissez la colonne à la pose en cliquant ou en glissant la carte sur une case libre.',
         nextLabel: 'Passer la main',
         side: 'top',
       },
@@ -237,12 +237,10 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.card-row--equipe .rpg-card[data-card-id="tislit-des-aures"]',
         eyebrow: 'ÉTAPE 5 · PHASE D’ATTAQUE',
         title: 'Choisissez une cible',
-        // Le sorcier a envoyé un Chien de sable sur son front : à distance 2,
-        // c’est la seule proie de Tislit — le sorcier, lui, est encore trop
-        // loin (`rpgPortees.js`). La scène s’installe hors tour : une leçon
-        // montre le champ, elle n’attend pas l’invocation adverse.
-        prepare: { stageOpponent: ['chien-de-sable'], immediat: true },
-        text: 'Le sorcier a envoyé un Chien de sable sur son front. Touchez Tislit : elle montre ce qu’elle peut atteindre. À distance, elle frappe à deux cases — le Chien est juste à portée, le sorcier non. Touchez maintenant le Chien de sable pour tirer. Une seule créature attaque à la fois ; chacune peut attaquer une fois par tour.',
+        // La scène s’installe hors tour, dans la colonne choisie pour Tislit,
+        // quelle qu'elle soit : la leçon reste jouable après chaque placement.
+        prepare: { stageOpponent: ['chien-de-sable'], immediat: true, colonneDe: 'tislit-des-aures' },
+        text: 'Le sorcier a envoyé un Chien de sable dans la colonne de Tislit. Touchez Tislit, puis le Chien pour tirer. Une seule créature attaque à la fois ; chacune peut attaquer une fois par tour.',
         on: 'attaque-confirmee',
         side: 'top',
       },
@@ -252,7 +250,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="opponent-health"]',
         eyebrow: 'ÉTAPE 6 · COMBAT',
         title: 'Choisir une cible',
-        text: 'Si une créature adverse est présente, sélectionnez votre attaquante, puis touchez soit une cible légale, soit le sorcier. Défenseur peut imposer une priorité. Le défenseur ne choisit pas de bloqueur.',
+        text: 'Sélectionnez votre attaquante, puis une cible légale dans sa colonne ou le sorcier si la voie est libre. L’Attaque ciblée peut viser les autres colonnes ; Défenseur peut imposer une priorité. Le défenseur ne choisit pas de bloqueur.',
         nextLabel: 'Voir les dégâts',
         side: 'top',
       },
@@ -262,7 +260,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="opponent-health"]',
         eyebrow: 'RÈGLE · POINTS DE VIE',
         title: 'Une attaque sans bloqueur',
-        text: 'Sans bloqueur, les dégâts tombent sur la cible : le Chien de sable perd son unique point de vie et quitte le champ. Un tir ne reçoit pas de coup en retour. Quand plus rien ne protège le sorcier et qu’une créature arrive à sa portée, les dégâts touchent ses points de vie — le premier camp à zéro perd le duel.',
+        text: 'Sans bloqueur, les dégâts tombent sur la cible : le Chien de sable perd son unique point de vie et quitte le champ. Un tir ne reçoit pas de coup en retour d’une créature de mêlée. Si aucune créature de sa colonne ne peut être visée, une créature peut frapper directement le sorcier — le premier camp à zéro perd le duel.',
         nextLabel: 'Équiper une arme',
         side: 'bottom',
       },
@@ -316,7 +314,7 @@ export const RPG_TUTORIELS = Object.freeze([
         waitFor: 'combat-adverse',
         forceOpponentAttack: true,
         targetOpponentAttack: 'chien-du-guet',
-        prepare: { stageOpponent: ['chien-de-sable'] },
+        prepare: { stageOpponent: ['chien-de-sable'], colonneDe: 'chien-du-guet' },
         eyebrow: 'PHASE DE BLOCAGE',
         title: 'Le sorcier attaque',
         text: 'Un Chien de sable 1/1 attaque votre Chien du guet. Le défenseur peut répondre avec une Magie Rapide avant la résolution.',
@@ -358,7 +356,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.card-row--equipe .rpg-card[data-card-id="chien-du-guet"]',
         eyebrow: 'RÈGLE · ATTAQUE INDIVIDUELLE',
         title: 'Choisir sa cible',
-        text: 'Une créature attaque une fois par tour et choisit une créature adverse ou le sorcier parmi les cibles légales. Envol, Infiltration et Défenseur modifient les cibles possibles ; Attaque ciblée possède ses propres règles.',
+        text: 'Une créature attaque une fois par tour, dans sa colonne. Si aucune créature de cette colonne ne peut être visée, elle peut frapper le sorcier. Attaque ciblée peut viser les autres colonnes ; Envol, Infiltration et Défenseur modifient les cibles légales.',
         nextLabel: 'Terminer le tutoriel',
         side: 'top',
       },
@@ -1355,7 +1353,9 @@ export function preparerEtapeTutoriel(duel, etape) {
     // l'installe pendant le tour du joueur (`immediat`), sans attendre.
     if (duel.tour !== 'sorcier' && !etape.prepare.immediat) continue;
     if (duel.sorcier.creatures.some((entite) => entite.carteId === cardId)) continue;
-    const entite = poserCreatureSurChamp(duel, 'sorcier', cardId, { ready: true });
+    const repere = duel.joueur.creatures.find((e) => e.carteId === etape.prepare.colonneDe);
+    const emplacement = Number.isInteger(repere?.emplacement) ? repere.emplacement % 4 : null;
+    const entite = poserCreatureSurChamp(duel, 'sorcier', cardId, { ready: true, emplacement });
     if (entite) creees.push(entite);
   }
   for (const cardId of etape.prepare.stagePlayer ?? []) {

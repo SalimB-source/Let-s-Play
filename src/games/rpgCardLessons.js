@@ -155,7 +155,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Capacités des créatures',
     cardIds: ['anqa-des-braises', 'valkyrie-au-corbeau'],
     title: 'Envol survole les créatures',
-    text: 'Une créature avec Envol peut attaquer les créatures au sol ou en vol. Une créature À distance peut aussi attaquer une créature volante si elle est accessible. Envol permet de frapper directement le sorcier même si des créatures adverses sont présentes, à condition qu’aucun Défenseur ni créature avec Envol ne soit en jeu. Une créature avec Clairvoyance empêche toujours l’attaque directe d’une créature avec Envol. En Conquête, ces conditions concernent la voie attaquée.',
+    text: 'Une créature avec Envol peut attaquer les créatures au sol ou en vol. Une créature À distance peut aussi attaquer une créature volante si elle est accessible. Envol permet de frapper directement le sorcier même si des créatures adverses sont présentes, à condition qu’aucun Défenseur ni créature avec Envol ne bloque son passage. En duel classique, ces conditions concernent la colonne attaquée ; une créature impossible à viser ne bloque pas la frappe directe. En Conquête, elles concernent la voie attaquée.',
   },
   {
     id: 'infiltration',
@@ -169,7 +169,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Capacités des créatures',
     cardIds: ['tiziri-du-djurdjura', 'guetteur-du-beffroi', 'scalde-des-runes', 'archere-viking-du-givre'],
     title: '« À distance » tient le fond et frappe de loin',
-    text: 'Le champ se lit en deux lignes : les corps à corps tiennent le front, et les créatures marquées « À distance » — archères, guetteurs, djinns, scribes, artilleurs — se rangent derrière, et l’Attaque ciblée range son porteur au même endroit : frapper sans recevoir de coup en retour, c’est frapper de loin (Salem, Fériel, l’Ifrit al-Ahmar tirent depuis le fond). Une créature à distance peut attaquer une créature volante si elle est accessible. Une créature à distance frappe sans recevoir de coup en retour d’une cible de mêlée, qui ne la rejoint pas ; une cible à distance peut riposter par un tir. Mais tirer de loin ne fait pas traverser la ligne : tant qu’une créature alliée tient le front, rien — pas même une flèche — ne peut viser le fond. Seule l’Attaque ciblée passe une ligne visible. Une créature infiltrée ne protège pas le fond si l’attaquant ne peut pas la voir ; avec Clairvoyance ou Infiltration, il la voit et elle fait écran. Dès que le front tombe, le fond redevient une cible ordinaire : une armée réduite à ses archers reste attaquable. Les sorts, eux, ne sont jamais arrêtés par la ligne.',
+    text: 'Le champ se lit en deux lignes et quatre colonnes. En duel classique, une créature attaque les adversaires de sa colonne ; si aucun ne peut être visé dans cette colonne, elle peut attaquer directement le sorcier. Une Attaque ciblée peut aussi viser les autres colonnes et passer le front. Dans une colonne, une créature visible au front protège le fond. Envol, Infiltration, les protections et la priorité Défenseur continuent de s’appliquer ; les sorts ne sont pas concernés. En Conquête, les attaques suivent les règles des voies.',
   },
   {
     id: 'infiltration-tin-hinan',
