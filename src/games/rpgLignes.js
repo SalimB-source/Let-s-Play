@@ -21,14 +21,12 @@ import { peutViserEnCombat, possedeClairvoyance } from './rpgClairvoyance.js';
  *
  * ## La règle
  *
- * **Tant qu'une créature tient le front, le fond est hors de portée des
- * attaques de mêlée.** Une attaque de mêlée ne peut pas désigner une créature
- * du fond : elle doit d'abord abattre la ligne qui la protège. Deux attaquants
- * passent la ligne :
- *
- * - l'**Attaque ciblée** (`coupRapide`), qui choisit déjà sa cible et ignore
- *   les Défenseurs — l'archer voit le fond ;
- * - l'**Infiltration** (`infiltration`), qui se glisse derrière les lignes.
+ * **Tant qu'une créature visible tient le front, le fond est hors de portée**
+ * des attaques ordinaires. Une infiltrée qu'on ne peut pas viser ne protège
+ * pas le fond : sinon il serait impossible de dégager la ligne. Avec
+ * Clairvoyance ou Infiltration, elle est visible et fait à nouveau écran.
+ * L'**Attaque ciblée** (`coupRapide`) passe la ligne. L'Infiltration ignore
+ * la priorité des Défenseurs, mais ne donne pas de portée supplémentaire.
  *
  * Le **Défenseur** reste devant : sa ligne est imposée (`ligneObligee`), et il
  * continue d'attirer les attaques — les deux règles se composent, le filtre de
@@ -174,11 +172,15 @@ export function frontTient(creatures = []) {
 }
 
 /** Cette cible est-elle abritée derrière la ligne de son camp, pour cet
- *  attaquant-là ? Seule l'Attaque ciblée passe la ligne. */
+ *  attaquant-là ? Une infiltrée invisible ne fait pas écran : on ne peut
+ *  pas la combattre pour dégager le fond. Clairvoyance (ou Infiltration)
+ *  la rend visible et rétablit sa protection. Seule l’Attaque ciblée passe
+ *  une ligne visible. */
 export function ligneProtege(attaquant, cible, creaturesCible = []) {
   if (ligneDe(cible) !== RPG_LIGNE_FOND) return false;
   if (attaquant?.coupRapide) return false;
-  return creaturesCible.some((entite) => ligneDe(entite) === RPG_LIGNE_FRONT && (attaquant?.envol || !entite?.envol));
+  return creaturesCible.some((entite) => ligneDe(entite) === RPG_LIGNE_FRONT
+    && peutViserEnCombat(attaquant, entite) && (attaquant?.envol || !entite?.envol));
 }
 
 /** Les cibles que cet attaquant peut réellement désigner, une fois le fond

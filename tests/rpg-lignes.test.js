@@ -151,3 +151,16 @@ test('le filtre de ligne conserve l’ordre et les autres filtres', () => {
     [devant, fondA, fondB],
   );
 });
+
+test('une infiltrée invisible ne protège pas le fond, sauf si elle est visible', () => {
+  const furtive = creature('furtive', 0, { infiltration: true });
+  const archer = creature('archer', 4, { distance: true });
+  const ligne = [furtive, archer];
+  assert.equal(frontTient(ligne), true, 'elle occupe toujours le front');
+  assert.equal(ligneProtege({}, archer, ligne), false);
+  assert.deepEqual(filtreLigne({}, ligne, [archer]), [archer]);
+  assert.equal(ligneProtege({ clairvoyance: true }, archer, ligne), true);
+  assert.equal(ligneProtege({ infiltration: true }, archer, ligne), true);
+  assert.equal(ligneProtege({}, archer, [...ligne, creature('mur', 1)]), true);
+  assert.equal(ligneProtege({ coupRapide: true, clairvoyance: true }, archer, ligne), false);
+});

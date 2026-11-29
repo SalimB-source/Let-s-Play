@@ -145,3 +145,35 @@ test('raccourci historique : un tireur peut viser le sorcier derrière une infil
   rpgReglerHasard(t.duel, () => .99);
   assert.ok(rpgAttaquerSorcier(t.duel, 'joueur', a.id).ok);
 });
+
+for (const mode of ['classique', 'pvp']) {
+  test(`${mode} avec lignes : une infiltrée invisible devant un tireur ne fige pas le combat`, () => {
+    const t = table(mode, true);
+    const a = t.poser('joueur', 'viking-des-neiges');
+    const furtive = t.poser('sorcier', 'veilleuse-des-cendres');
+    const archer = t.poser('sorcier', 'archere-viking-du-givre');
+    t.duel.tour = 'joueur';
+    assert.deepEqual(t.choix(a.id), { cibles: [archer.id], directe: false });
+    a.clairvoyance = true;
+    assert.deepEqual(t.choix(a.id), { cibles: [furtive.id], directe: false });
+    a.clairvoyance = false;
+    assert.ok(t.declare(a.id, archer.id).ok);
+    const resultat = t.resout();
+    assert.ok(resultat.ok); assert.equal(archer.pv, 8);
+  });
+  test(`${mode} avec lignes : la défense et la revalidation restent effectives`, () => {
+    const t = table(mode, true);
+    const a = t.poser('joueur', 'viking-des-neiges');
+    const furtive = t.poser('sorcier', 'veilleuse-des-cendres');
+    const archer = t.poser('sorcier', 'archere-viking-du-givre');
+    const garde = t.poser('sorcier', 'guerrier-au-bouclier-rond');
+    t.duel.tour = 'joueur';
+    assert.deepEqual(t.choix(a.id), { cibles: [garde.id], directe: false });
+    t.duel.sorcier.creatures = t.duel.sorcier.creatures.filter(c => c.id !== garde.id);
+    assert.ok(t.declare(a.id, archer.id).ok);
+    a.clairvoyance = true;
+    const resultat = t.resout();
+    assert.ok(resultat.ok); assert.equal(archer.pv, 10, 'la cible derrière un front révélé est hors de portée');
+    assert.ok(furtive.infiltration);
+  });
+}
