@@ -89,7 +89,7 @@ la fonte.
 gaming-gta-6-lucia-ingame.jpg
     Capture in-game officielle de GTA VI : Lucia, pistolet à la main, sous la
     pluie (1200 × 675). © Rockstar Games. Sert d'avatar rond dans l'en-tête de
-    `visuels/social/lucia-discussion-v6-messenger-{fr,en,ar}.png` (recadré sur son
+    `visuels/social/lucia-discussion-v7-messenger-{fr,en,dz}.png` (recadré sur son
     visage) ; l'image n'est pas retouchée dans son contenu.
     Récupérée via une galerie de captures (yahoo.com / Ziff Davis).
 
@@ -97,8 +97,8 @@ gaming-gta-6-phone-screenshot.jpg
     Capture in-game de GTA VI jointe par le lecteur : une main tient un
     smartphone à Vice City (616 × 498, vue à la première personne, libellés
     « REMINDERS / SELECT / EXIT »). © Rockstar Games. L'écran du téléphone est
-    repeint en messagerie pour `visuels/social/lucia-discussion-v6-telephone-
-    {fr,en,ar}.png` ; la photo n'est pas modifiée ailleurs.
+    repeint en messagerie pour `visuels/social/lucia-discussion-v7-telephone-
+    {fr,en,dz}.png` ; la photo n'est pas modifiée ailleurs.
 
 Aucun dialogue n'est repris du jeu : les messages sont écrits pour le gag.
 Montage d'humour, sans affiliation ni partenariat avec Rockstar Games.

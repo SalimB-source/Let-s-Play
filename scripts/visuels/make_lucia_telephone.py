@@ -31,6 +31,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from arabic_text import ArabicText  # noqa: E402
+from bulles import poser_bulle  # noqa: E402
 from make_lucia_liste_courses import (  # noqa: E402
     ACCENT, ENCRE, ENTRANTE, ENTETE, FOND, LANGUES, LIGNE, MUTED, SORTANTE,
     TEXTE, WHITE, avatar, dessiner, latin, mesurer,
@@ -54,9 +55,9 @@ SCALE = 2
 ENTETE_H = 96
 
 FICHIERS = {
-    "fr": "lucia-discussion-v6-telephone-fr.png",
-    "en": "lucia-discussion-v6-telephone-en.png",
-    "ar": "lucia-discussion-v6-telephone-ar.png",
+    "fr": "lucia-discussion-v7-telephone-fr.png",
+    "en": "lucia-discussion-v7-telephone-en.png",
+    "ar": "lucia-discussion-v7-telephone-dz.png",
 }
 
 CREDITS = {
@@ -64,8 +65,8 @@ CREDITS = {
            "© Rockstar Games. Montage d’humour."],
     "en": ["Lucia and Jason — GTA VI in-game captures",
            "© Rockstar Games. Humour edit."],
-    "ar": ["لوسيا وجيسون — صور من داخل GTA VI",
-           "© Rockstar Games. تركيب ساخر."],
+    "ar": ["Lucia w Jason — captures in-game de GTA VI",
+           "© Rockstar Games. Montage d’humour (derja)."],
 }
 
 
@@ -125,15 +126,12 @@ def couper(texte: str, font, largeur: float) -> list[str]:
 def bulle(img, box, sens, lignes, font, interligne, rtl, pad):
     draw = ImageDraw.Draw(img)
     remplissage = SORTANTE if sens == "sortante" else ENTRANTE
-    draw.rounded_rectangle(box, radius=16, fill=remplissage)
     x0, y0, x1, _ = box
-    if sens == "sortante":
-        queue = [(x1, y0 + 18), (x1 + 10, y0 + 29), (x1, y0 + 40)] if not rtl \
-            else [(x0, y0 + 18), (x0 - 10, y0 + 29), (x0, y0 + 40)]
-    else:
-        queue = [(x0, y0 + 18), (x0 - 10, y0 + 29), (x0, y0 + 40)] if not rtl \
-            else [(x1, y0 + 18), (x1 + 10, y0 + 29), (x1, y0 + 40)]
-    draw.polygon(queue, fill=remplissage)
+    # Mêmes bulles très arrondies que la version plein cadre (pilule sur une
+    # ligne), avec un bec court : la vitre est petite.
+    cote = ("droite" if not rtl else "gauche") if sens == "sortante" \
+        else ("gauche" if not rtl else "droite")
+    poser_bulle(draw, box, remplissage, cote=cote, rayon_max=26, bec=8)
     y = y0 + pad
     for ligne in lignes:
         if rtl:
@@ -225,8 +223,8 @@ def rendu_ecran(lang: str) -> Image.Image:
 
     # La liste, avec ses cases à cocher.
     x0 = marge if not rtl else EW * u - marge - largeur_liste
-    draw.rounded_rectangle([x0, y, x0 + largeur_liste, y + h_liste], radius=16,
-                           fill=ENTRANTE)
+    poser_bulle(draw, (x0, y, x0 + largeur_liste, y + h_liste), ENTRANTE,
+                cote="droite" if rtl else "gauche", rayon_max=26, bec=8)
     yy = y + pad
     for lignes in items:
         if rtl:

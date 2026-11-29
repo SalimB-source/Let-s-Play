@@ -31,6 +31,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from arabic_text import ArabicText
+from bulles import poser_bulle
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
@@ -96,31 +97,34 @@ LANGUES = {
         "credit": "Lucia, GTA VI in-game capture — © Rockstar Games. "
                   "Humour edit.",
     },
+    # Derja algérienne en lettres latines : pas de graphie arabe ici, donc
+    # lecture de gauche à droite (3 = ع, 7 = ح, 9 = ق, kh = خ).
     "ar": {
-        "dir": "rtl",
-        "nom": "لوسيا",
-        "sous_titre": "إلى جيسون · متّصلة",
-        "entrant_1": "حبيبي، عدّي على السوق في بلاصتي. نحتاج:",
+        "dir": "ltr",
+        "nom": "Lucia",
+        "sous_titre": "l Jason · mawjouda dork",
+        "entrant_1": "Habibi, dour 3la soug f blasti. N7taj:",
         "courses": [
-            "2 كيلو سميد رقيق، النوع الجيد",
-            "1 كيلو طماطم + حميص",
-            "قصبر ونعناع (شوربة الجمعة)",
-            "زيت زيتون من القبائل، لا الآخر",
-            "قهوة مرحية وسكر وتمر دقلة نور",
-            "سردين طازج، لا مجمّد",
+            "2 kilo smid r9i9, li mli7",
+            "1 kilo tomatich + hmiss",
+            "Ksbour w na3na3 (chorba n jem3a)",
+            "Zit zitoun n Lqbayel, machi l okhra",
+            "Qahwa mre7ya, sukkar, tmar Deglet Nour",
+            "Sardin tazi, machi mjammed",
         ],
-        "sortant_1": "حبيبي، نحن في فيس سيتي. باب الوادي على 7 آلاف "
-                     "كيلومتر من هنا.",
-        "entrant_2": "خوذ الطيارة إذن. وجيب معاك المسمن.",
-        "total": "المجموع: 12 450 دج · التوصيل: بالطائرة",
-        "credit": "لوسيا، صورة من داخل GTA VI — © Rockstar Games. تركيب ساخر.",
+        "sortant_1": "Habibi, 7na f Vice City. Bab El Oued 3la 7 alaf "
+                     "kilomitr mn hna.",
+        "entrant_2": "Khoud tayara idhan. W jib m3ak l msemen.",
+        "total": "TOTAL: 12 450 DA · LIVRAISON: B TAYARA",
+        "credit": "Lucia, capture in-game de GTA VI — © Rockstar Games. "
+                  "Montage d’humour (derja en lettres latines).",
     },
 }
 
 FICHIERS = {
-    "fr": "lucia-discussion-v6-messenger-fr.png",
-    "en": "lucia-discussion-v6-messenger-en.png",
-    "ar": "lucia-discussion-v6-messenger-ar.png",
+    "fr": "lucia-discussion-v7-messenger-fr.png",
+    "en": "lucia-discussion-v7-messenger-en.png",
+    "ar": "lucia-discussion-v7-messenger-dz.png",
 }
 
 
@@ -177,16 +181,11 @@ def avatar(taille: int) -> Image.Image | None:
 def bulle(img, box, sens: str, lignes, font, interligne: int, rtl: bool) -> None:
     draw = ImageDraw.Draw(img)
     remplissage = SORTANTE if sens == "sortante" else ENTRANTE
-    draw.rounded_rectangle(box, radius=26, fill=remplissage)
     x0, y0, x1, _ = box
-    # Queue de la bulle, côté émetteur : Lucia à droite en LTR, à gauche en RTL.
-    if sens == "sortante":
-        queue = [(x1, y0 + 26), (x1 + 16, y0 + 40), (x1, y0 + 54)] if not rtl \
-            else [(x0, y0 + 26), (x0 - 16, y0 + 40), (x0, y0 + 54)]
-    else:
-        queue = [(x0, y0 + 26), (x0 - 16, y0 + 40), (x0, y0 + 54)] if not rtl \
-            else [(x1, y0 + 26), (x1 + 16, y0 + 40), (x1, y0 + 54)]
-    draw.polygon(queue, fill=remplissage)
+    # Bulle très arrondie : pilule sur une ligne, coins généreux au-delà.
+    cote = ("droite" if not rtl else "gauche") if sens == "sortante" \
+        else ("gauche" if not rtl else "droite")
+    poser_bulle(draw, box, remplissage, cote=cote, rayon_max=48, bec=16)
 
     pad = 28
     y = y0 + pad
@@ -275,8 +274,8 @@ def rendre(lang: str) -> Image.Image:
 
     # La liste, avec ses cases à cocher.
     x0 = MARGIN if not rtl else W - MARGIN - largeur_liste
-    draw.rounded_rectangle([x0, y, x0 + largeur_liste, y + h_liste], radius=26,
-                           fill=ENTRANTE)
+    poser_bulle(draw, (x0, y, x0 + largeur_liste, y + h_liste), ENTRANTE,
+                cote="droite" if rtl else "gauche", rayon_max=48, bec=16)
     yy = y + pad
     for lignes in items:
         if rtl:
