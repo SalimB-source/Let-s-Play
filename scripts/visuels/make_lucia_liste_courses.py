@@ -1,27 +1,26 @@
 #!/usr/bin/env python3
-"""« La liste de Lucia » — plein écran sur la conversation, style messenger.
+"""« La discussion de Lucia » — le fil de messagerie, plein cadre.
 
-Visuel d'humour, hors des actus : **la discussion seule**, plein cadre, comme
-une capture d'écran de messagerie. Lucia demande à **Jason** de passer au marché
-et lui donne la liste des courses, en dinars ; Jason répond qu'ils sont à Vice
-City, à 7 000 km de Bab El Oued ; elle lui dit de prendre l'avion.
+Visuel d'humour, hors des actus : la conversation seule, comme une capture
+d'écran de messagerie. Lucia demande à **Jason** de passer au marché et lui
+donne la liste des courses ; Jason répond qu'ils sont à Vice City, à 7 000 km
+de Bab El Oued ; elle lui dit de prendre l'avion.
 
-    python3 scripts/visuels/make_lucia_liste_courses.py           # FR, EN, AR
-    python3 scripts/visuels/make_lucia_liste_courses.py --lang ar # arabe seul
+    python3 scripts/visuels/make_lucia_liste_courses.py            # FR, EN, DZ
+    python3 scripts/visuels/make_lucia_liste_courses.py --lang ar  # derja seule
 
-Sorties (1080 × 1350) :
+Sorties (1080 × 1350, `-dz` = derja algérienne en lettres latines) :
 
-    visuels/social/lucia-discussion-v6-messenger-fr.png
-    visuels/social/lucia-discussion-v6-messenger-en.png
-    visuels/social/lucia-discussion-v6-messenger-ar.png   (RTL, HarfBuzz)
+    visuels/social/lucia-discussion-v11-messenger-fr.png
+    visuels/social/lucia-discussion-v11-messenger-en.png
+    visuels/social/lucia-discussion-v11-messenger-dz.png
 
-Palette « messenger » : fond blanc, **bulles de Jason en bleu** (à gauche) et
-**bulles de Lucia en rose** (à droite, à gauche en arabe), texte blanc.
-
-Le portrait de Lucia (capture in-game officielle, © Rockstar Games) sert
-d'avatar dans l'en-tête de la conversation : c'est la seule image, le reste est
-du texte. La mise en page est **mesurée avant d'être dessinée** : le corps de
-police descend jusqu'à ce que les quatre bulles remplissent l'écran.
+Refonte v11 : fond blanc à halo tiède, en-tête avec pastille de présence,
+**bulles en dégradé** (rose → magenta pour Lucia, bleu → indigo pour Jason)
+avec ombre portée et coins pilule, listes à cocher dessinées (cercle + trait),
+accroches d'horodatage discrètes, crédit en pied sur filet fin. La mise en
+page est **mesurée avant d'être dessinée** : le corps de police monte jusqu'à
+ce que les bulles remplissent la hauteur, l'espace libre est réparti.
 """
 from __future__ import annotations
 
@@ -30,8 +29,9 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+from bulles import couper as _couper, poser_bulle
+
 from arabic_text import ArabicText
-from bulles import poser_bulle
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
@@ -39,26 +39,23 @@ FONTS = HERE / "fonts"
 ASSETS = HERE / "assets"
 
 W, H = 1080, 1350
-MARGIN = 34
-ENTETE_H = 150
-# Palette « messenger » : fond blanc, bulles roses pour Lucia (à droite),
-# bulles bleues pour Jason (à gauche), texte blanc sur les deux.
+MARGIN = 40
+ENTETE_H = 168
+
 FOND = (255, 255, 255)
-ENTETE = (255, 255, 255)
-SORTANTE = (37, 99, 235)       # bleu — Jason (à droite : c'est son téléphone)
-ENTRANTE = (232, 45, 121)      # rose — Lucia (à gauche)
+ENCRE = (15, 18, 24)
+MUTED = (122, 126, 136)
+FILET = (232, 234, 240)
+
+ROSE_HAUT, ROSE_BAS = (255, 96, 158), (226, 32, 112)
+BLEU_HAUT, BLEU_BAS = (74, 138, 255), (28, 84, 224)
 TEXTE = (255, 255, 255)
-ENCRE = (5, 5, 5)
-MUTED = (101, 103, 107)
-LIGNE = (228, 230, 237)
-ACCENT = (232, 45, 121)
-WHITE = (255, 255, 255)
+ACCENT = (226, 32, 112)
 
 PHOTO = ASSETS / "gaming-gta-6-lucia-ingame.jpg"
 
 LANGUES = {
     "fr": {
-        "dir": "ltr",
         "nom": "Lucia",
         "sous_titre": "à Jason · en ligne",
         "entrant_1": "Habibi, passe au marché. Il me faut :",
@@ -71,14 +68,14 @@ LANGUES = {
             "Sardines fraîches, pas congelées",
         ],
         "sortant_1": "Bébé, on est à Vice City. Bab El Oued, c’est à "
-                     "7 000 km d’ici.",
+                     "7\u00a0000 km d’ici.",
         "entrant_2": "Prends l’avion alors. Et ramène le msemen.",
-        "total": "TOTAL : 12 450 DA · LIVRAISON : PAR AVION",
+        "horodatage_1": "aujourd’hui 14:32",
+        "horodatage_2": "14:35",
         "credit": "Lucia, capture in-game de GTA VI — © Rockstar Games. "
                   "Montage d’humour.",
     },
     "en": {
-        "dir": "ltr",
         "nom": "Lucia",
         "sous_titre": "to Jason · online",
         "entrant_1": "Habibi, go to the market. I need:",
@@ -93,16 +90,15 @@ LANGUES = {
         "sortant_1": "Babe, we’re in Vice City. Bab El Oued is 7,000 km "
                      "from here.",
         "entrant_2": "Take the plane then. And bring msemen.",
-        "total": "TOTAL: 12,450 DA · DELIVERY: BY PLANE",
+        "horodatage_1": "today 2:32 pm",
+        "horodatage_2": "2:35 pm",
         "credit": "Lucia, GTA VI in-game capture — © Rockstar Games. "
                   "Humour edit.",
     },
-    # Derja algérienne en lettres latines : pas de graphie arabe ici, donc
-    # lecture de gauche à droite (3 = ع, 7 = ح, 9 = ق, kh = خ).
+    # Derja algérienne en lettres latines (3 = ع, 7 = ح, 9 = ق) : lecture LTR.
     "ar": {
-        "dir": "ltr",
         "nom": "Lucia",
-        "sous_titre": "l Jason · mawjouda dork",
+        "sous_titre": "l Jason · en ligne",
         "entrant_1": "Djouz lel marché, n7taj :",
         "courses": [
             "2 kilo smid r9i9, li mli7",
@@ -114,21 +110,22 @@ LANGUES = {
         ],
         "sortant_1": "Rani fi Vice City. Bab El Oued 3la 7000 km mn hna.",
         "entrant_2": "Khoud tayara idhan. W jib m3ak l msemen.",
-        "total": "TOTAL: 12 450 DA · LIVRAISON: B TAYARA",
+        "horodatage_1": "l youm 14:32",
+        "horodatage_2": "14:35",
         "credit": "Lucia, capture in-game de GTA VI — © Rockstar Games. "
                   "Montage d’humour (derja en lettres latines).",
     },
 }
 
 FICHIERS = {
-    "fr": "lucia-discussion-v10-messenger-fr.png",
-    "en": "lucia-discussion-v10-messenger-en.png",
-    "ar": "lucia-discussion-v10-messenger-dz.png",
+    "fr": "lucia-discussion-v11-messenger-fr.png",
+    "en": "lucia-discussion-v11-messenger-en.png",
+    "ar": "lucia-discussion-v11-messenger-dz.png",
 }
 
 
 # --------------------------------------------------------------------------
-# Outils : PIL pour le latin, HarfBuzz pour l'arabe — même interface
+# Outils texte
 # --------------------------------------------------------------------------
 def latin(name: str, size: int) -> ImageFont.FreeTypeFont:
     return ImageFont.truetype(str(FONTS / name), size)
@@ -146,19 +143,7 @@ def dessiner(img, xy, texte, font, fill, anchor="la"):
 
 
 def couper(texte: str, font, largeur: float) -> list[str]:
-    if isinstance(font, ArabicText):
-        return font.wrap(texte, largeur)
-    mots, lignes, ligne = texte.split(), [], ""
-    for mot in mots:
-        essai = f"{ligne} {mot}".strip()
-        if not ligne or mesurer(font, essai) <= largeur:
-            ligne = essai
-        else:
-            lignes.append(ligne)
-            ligne = mot
-    if ligne:
-        lignes.append(ligne)
-    return lignes
+    return _couper(texte, font, largeur, mesurer)
 
 
 def avatar(taille: int) -> Image.Image | None:
@@ -166,7 +151,6 @@ def avatar(taille: int) -> Image.Image | None:
     if not PHOTO.exists():
         return None
     src = Image.open(PHOTO).convert("RGB")
-    # Lucia est à droite du cadre : on cadre sur son visage.
     box = (int(src.width * 0.55), int(src.height * 0.02),
            src.width, int(src.height * 0.86))
     tile = src.crop(box)
@@ -177,132 +161,146 @@ def avatar(taille: int) -> Image.Image | None:
     return tile.resize((taille, taille), Image.LANCZOS)
 
 
-def bulle(img, box, sens: str, lignes, font, interligne: int, rtl: bool) -> None:
-    draw = ImageDraw.Draw(img)
-    remplissage = SORTANTE if sens == "sortante" else ENTRANTE
-    x0, y0, x1, _ = box
-    # Bulle très arrondie : pilule sur une ligne, coins généreux au-delà.
-    cote = ("droite" if not rtl else "gauche") if sens == "sortante" \
-        else ("gauche" if not rtl else "droite")
-    poser_bulle(draw, box, remplissage, cote=cote, rayon_max=48, bec=16)
-
-    pad = 28
-    y = y0 + pad
-    for ligne in lignes:
-        if rtl:
-            dessiner(img, (x1 - pad, y), ligne, font, TEXTE, anchor="ra")
-        else:
-            dessiner(img, (x0 + pad, y), ligne, font, TEXTE)
-        y += interligne
-
-
-def rendre(lang: str) -> Image.Image:
-    data = LANGUES[lang]
-    rtl = data["dir"] == "rtl"
-
+def fond() -> Image.Image:
+    """Blanc légèrement tiède, avec un halo rose très pâle en haut."""
     img = Image.new("RGB", (W, H), FOND)
-    draw = ImageDraw.Draw(img)
-    draw.rectangle([0, 0, W, ENTETE_H], fill=ENTETE)
-    draw.rectangle([0, ENTETE_H - 1, W, ENTETE_H], fill=LIGNE)
+    halo = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(halo)
+    d.ellipse([-W * 0.4, -H * 0.45, W * 1.4, H * 0.42], fill=52)
+    halo = halo.filter(ImageFilter.GaussianBlur(180))
+    teinte = Image.new("RGB", (W, H), (255, 240, 247))
+    return Image.composite(teinte, img, halo).convert("RGBA")
 
-    # ---- En-tête : avatar de Lucia, nom, destinataire ------------------
-    av = 54
-    ax = W - MARGIN - av if rtl else MARGIN
-    tile = avatar(av * 2)
+
+def coche(draw, x, y, cote, couleur=TEXTE, epaisseur=3):
+    """Case à cocher ronde, comme une to-do de messagerie."""
+    draw.ellipse([x, y, x + cote, y + cote], outline=couleur, width=epaisseur)
+
+
+def en_tete(img: Image.Image, data: dict) -> None:
+    draw = ImageDraw.Draw(img)
+    av = 112
+    tile = avatar(av)
+    ax, ay = MARGIN, 28
+    # Ombre douce sous l'avatar, puis le portrait rond.
+    ombre = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(ombre).ellipse([ax - 2, ay + 4, ax + av + 2, ay + av + 8],
+                                  fill=(20, 24, 32, 90))
+    ombre = ombre.filter(ImageFilter.GaussianBlur(12))
+    img.alpha_composite(ombre)
     if tile is not None:
         masque = Image.new("L", tile.size, 0)
         ImageDraw.Draw(masque).ellipse([0, 0, tile.width, tile.height], fill=255)
-        img.paste(tile, (ax, (ENTETE_H - tile.height) // 2), masque)
-    else:
-        draw.ellipse([ax, (ENTETE_H - av * 2) // 2, ax + av * 2,
-                      (ENTETE_H + av * 2) // 2], fill=MUTED)
+        img.paste(tile, (ax, ay), masque)
 
-    f_nom_d = ArabicText(FONTS / "Tajawal-Bold.ttf", 34) if rtl else latin("Inter-700.ttf", 30)
-    f_sous_d = ArabicText(FONTS / "Tajawal-Regular.ttf", 21) if rtl else latin("Inter-400.ttf", 20)
-    a_nom = "ra" if rtl else "la"
-    nx = ax - 20 if rtl else ax + av * 2 + 20
-    dessiner(img, (nx, 42), data["nom"], f_nom_d, ENCRE, anchor=a_nom)
-    dessiner(img, (nx, 90), data["sous_titre"], f_sous_d, MUTED, anchor=a_nom)
+    # Pastille de présence, en bas à droite de l'avatar.
+    px, py, pr = ax + av - 10, ay + av - 10, 15
+    draw.ellipse([px - pr - 4, py - pr - 4, px + pr + 4, py + pr + 4],
+                 fill=FOND)
+    draw.ellipse([px - pr, py - pr, px + pr, py + pr], fill=(52, 199, 123))
 
-    # ---- Conversation : on mesure, puis on choisit le corps de police ----
-    bas = H - 92
-    longueur_max = W - 2 * MARGIN - 150
-    largeur_liste = W - 2 * MARGIN - 96
-    pad = 28
+    f_nom = latin("Inter-700.ttf", 40)
+    f_sous = latin("Inter-400.ttf", 22)
+    dessiner(img, (ax + av + 30, 46), data["nom"], f_nom, ENCRE)
+    dessiner(img, (ax + av + 30, 100), data["sous_titre"], f_sous, MUTED)
 
-    for corps in (38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26):
-        if rtl:
-            f_chat = ArabicText(FONTS / "Tajawal-Regular.ttf", corps)
-            f_course = ArabicText(FONTS / "Tajawal-Regular.ttf", corps - 1)
-        else:
-            f_chat = latin("Inter-400.ttf", corps)
-            f_course = latin("Inter-400.ttf", corps - 1)
-        inter = corps + 12
-        items = [couper(c, f_course, largeur_liste - 2 * pad - 30)
+    # Trois points d'action, à droite.
+    for i in range(3):
+        cx = W - MARGIN - 6 - i * 16
+        draw.ellipse([cx - 4, 80, cx + 4, 88], fill=(200, 204, 212))
+
+    draw.rectangle([0, ENTETE_H, W, ENTETE_H + 1], fill=FILET)
+
+
+def rendu(lang: str) -> Image.Image:
+    data = LANGUES[lang]
+    img = fond()
+    draw = ImageDraw.Draw(img)
+    en_tete(img, data)
+
+    marge = MARGIN
+    largeur_max = W - 2 * marge - 132
+    largeur_liste = W - 2 * marge - 70
+    pad = 34
+    bas = H - 96
+
+    # ---- On mesure, puis on choisit le corps de police -------------------
+    for corps in range(42, 23, -1):
+        f_chat = latin("Inter-400.ttf", corps)
+        f_course = latin("Inter-400.ttf", corps - 2)
+        inter = int(corps * 1.34)
+        items = [couper(c, f_course, largeur_liste - 2 * pad - 46)
                  for c in data["courses"]]
-        h_liste = pad + sum(len(i) for i in items) * (corps + 6) + \
-            len(items) * 10 + pad - 8
-
+        h_liste = pad + sum(len(i) for i in items) * (corps + 12) + \
+            len(items) * 14 + pad - 6
         bulles = [
-            ("entrante", couper(data["entrant_1"], f_chat, longueur_max - 2 * pad)),
-            ("liste", None),
-            ("sortante", couper(data["sortant_1"], f_chat, longueur_max - 2 * pad)),
-            ("entrante", couper(data["entrant_2"], f_chat, longueur_max - 2 * pad)),
+            couper(data["entrant_1"], f_chat, largeur_max - 2 * pad),
+            None,
+            couper(data["sortant_1"], f_chat, largeur_max - 2 * pad),
+            couper(data["entrant_2"], f_chat, largeur_max - 2 * pad),
         ]
-        hauteurs = [h_liste if sens == "liste" else len(l) * inter + 2 * pad
-                    for sens, l in bulles]
-        total = sum(hauteurs) + 18 * (len(bulles) - 1)
-        if ENTETE_H + 30 + total <= bas:
-            libre = bas - (ENTETE_H + 30) - total
-            ecart = 18 + max(0, min(76, libre // (len(bulles) - 1)))
+        hauteurs = [h_liste if b is None else len(b) * inter + 2 * pad
+                    for b in bulles]
+        total = sum(hauteurs) + 26 * 4 + 40 * 2 + 30
+        if ENTETE_H + 40 + total <= bas:
             break
 
-    def poser(lignes, sens):
-        nonlocal y
+    ecart = 26
+    libre = bas - (ENTETE_H + 40) - total
+    ecart += max(0, min(72, libre // 4))
+    corps_c = corps
+
+    f_horo = latin("Inter-400.ttf", 19)
+
+    def horo(texte: str, y: int) -> int:
+        largeur = mesurer(f_horo, texte)
+        dessiner(img, ((W - largeur) / 2, y), texte, f_horo, (168, 172, 182))
+        return y + 34
+
+    def bulle(lignes, sens, largeur, y):
         h = len(lignes) * inter + 2 * pad
-        if sens == "sortante":
-            x0 = W - MARGIN - longueur_max if not rtl else MARGIN
-        else:
-            x0 = MARGIN if not rtl else W - MARGIN - longueur_max
-        bulle(img, (x0, y, x0 + longueur_max, y + h), sens, lignes, f_chat,
-              inter, rtl)
-        y += h + ecart
+        x0 = W - marge - largeur if sens == "droite" else marge
+        haut, bas_ = (BLEU_HAUT, BLEU_BAS) if sens == "droite" \
+            else (ROSE_HAUT, ROSE_BAS)
+        poser_bulle(img, (x0, y, x0 + largeur, y + h), cote=sens,
+                    haut=haut, bas=bas_, rayon_max=52, bec=16)
+        yy = y + pad
+        for ligne in lignes:
+            if sens == "droite":
+                # Texte centré dans la bulle, marge symétrique.
+                dessiner(img, (x0 + pad, yy), ligne, f_chat, TEXTE)
+            else:
+                dessiner(img, (x0 + pad, yy), ligne, f_chat, TEXTE)
+            yy += inter
+        return y + h
 
-    y = ENTETE_H + 30
-    poser(bulles[0][1], "entrante")
-
-    # La liste, avec ses cases à cocher.
-    x0 = MARGIN if not rtl else W - MARGIN - largeur_liste
-    poser_bulle(draw, (x0, y, x0 + largeur_liste, y + h_liste), ENTRANTE,
-                cote="droite" if rtl else "gauche", rayon_max=48, bec=16)
-    yy = y + pad
-    for lignes in items:
-        if rtl:
-            cx = x0 + largeur_liste - pad
-            draw.rounded_rectangle([cx - 19, yy + 8, cx, yy + 27], radius=5,
-                                   outline=WHITE, width=3)
+    def poser_liste(y):
+        x0 = marge
+        haut, bas_ = ROSE_HAUT, ROSE_BAS
+        poser_bulle(img, (x0, y, x0 + largeur_liste, y + h_liste),
+                    cote="gauche", haut=haut, bas=bas_, rayon_max=52, bec=16)
+        yy = y + pad
+        for lignes in items:
+            coche(draw, x0 + pad, yy + 7, corps_c - 8)
             for ligne in lignes:
-                dessiner(img, (cx - 32, yy), ligne, f_course, TEXTE, anchor="ra")
-                yy += corps + 6
-        else:
-            draw.rounded_rectangle([x0 + pad, yy + 8, x0 + pad + 19, yy + 27],
-                                   radius=5, outline=WHITE, width=3)
-            for ligne in lignes:
-                dessiner(img, (x0 + pad + 32, yy), ligne, f_course, TEXTE)
-                yy += corps + 6
-        yy += 10
-    y += h_liste + ecart
+                dessiner(img, (x0 + pad + 46, yy), ligne, f_course, TEXTE)
+                yy += corps_c + 12
+            yy += 14
+        return y + h_liste
 
-    poser(bulles[2][1], "sortante")
-    poser(bulles[3][1], "entrante")
+    y = ENTETE_H + 40
+    y = horo(data["horodatage_1"], y)
+    y = bulle(bulles[0], "gauche", largeur_max, y) + ecart
+    y = poser_liste(y) + ecart
+    y = bulle(bulles[2], "droite", largeur_max, y) + ecart
+    y = bulle(bulles[3], "gauche", largeur_max, y) + 30
+    y = horo(data["horodatage_2"], y)
 
-    # ---- Pied : le seul crédit (pas de total, pas de livraison) --------
-    f_credit = ArabicText(FONTS / "Tajawal-Regular.ttf", 17) if rtl else latin("Inter-400.ttf", 16)
-    draw.rectangle([MARGIN, H - 62, W - MARGIN, H - 61], fill=LIGNE)
-    a_pied = "ra" if rtl else "la"
-    dessiner(img, (W - MARGIN if rtl else MARGIN, H - 44), data["credit"],
-             f_credit, MUTED, anchor=a_pied)
-    return img
+    # ---- Pied : filet fin et crédit ------------------------------------
+    draw.rectangle([MARGIN, H - 64, W - MARGIN, H - 63], fill=FILET)
+    f_cred = latin("Inter-400.ttf", 17)
+    dessiner(img, (MARGIN, H - 44), data["credit"], f_cred, (150, 154, 164))
+    return img.convert("RGB")
 
 
 def main() -> None:
@@ -317,9 +315,9 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     langues = ["fr", "en", "ar"] if args.lang == "toutes" else [args.lang]
     for lang in langues:
-        target = out_dir / FICHIERS[lang]
-        rendre(lang).save(target, optimize=True)
-        print(f"Visuel écrit : {target} ({W} × {H})")
+        cible = out_dir / FICHIERS[lang]
+        rendu(lang).save(cible, optimize=True)
+        print(f"Visuel écrit : {cible} ({W} × {H})")
 
 
 if __name__ == "__main__":

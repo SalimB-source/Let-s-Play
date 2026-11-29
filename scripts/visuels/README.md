@@ -110,7 +110,11 @@ d'écran de messagerie, sans titre ni portrait en bandeau. **Style messenger** :
 fond blanc, **bulles de Jason en bleu** (à gauche) et **bulles de Lucia en
 rose** (à droite), **très arrondies** — une bulle d'une ligne est une pilule,
 une bulle de plusieurs lignes garde des coins pleins (rayon 48 plafonné) avec
-un bec discret côté émetteur (`scripts/visuels/bulles.py`). **Lucia** (capture
+un bec discret côté émetteur (`scripts/visuels/bulles.py`).
+En v11, le module `bulles.py` porte aussi les **dégradés**, les **ombres
+portées**, la pastille de présence, les horodatages et une barre de saisie
+« Message… » avec bouton d'envoi rose : le visuel ressemble à une vraie
+conversation, plus à un empilement de rectangles. **Lucia** (capture
 in-game officielle de GTA VI, © Rockstar Games) demande à **Jason** de passer
 au marché : semoule, hmiss, coriandre de la chorba, huile d'olive de Kabylie,
 dattes Deglet Nour, sardines fraîches. Plus de total ni de ligne de
@@ -123,7 +127,7 @@ python3 scripts/visuels/make_lucia_liste_courses.py --lang ar  # arabe seul
 python3 scripts/visuels/make_lucia_liste_courses.py --out /tmp
 ```
 
-- `visuels/social/lucia-discussion-v10-messenger-{fr,en,dz}.png` (1080 × 1350)
+- `visuels/social/lucia-discussion-v11-messenger-{fr,en,dz}.png` (1080 × 1350)
 - seul élément visuel hors texte : l'avatar rond de Lucia dans l'en-tête
   (recadré sur son visage). Les bulles de Lucia sont à droite en FR/EN, à
   gauche en arabe (tout le reste passe en RTL).
@@ -151,7 +155,7 @@ python3 scripts/visuels/make_lucia_telephone.py            # FR, EN, AR
 python3 scripts/visuels/make_lucia_telephone.py --lang ar  # arabe seul
 ```
 
-- `visuels/social/lucia-discussion-v10-telephone-{fr,en,dz}.png` (1080 × 1350)
+- `visuels/social/lucia-discussion-v11-telephone-{fr,en,dz}.png` (1080 × 1350)
 - même palette messenger et mêmes bulles arrondies que la version plein cadre :
   bulles bleues de Jason, bulles roses de Lucia, fond de conversation blanc.
 - le combiné, la main et les boutons de la capture restent visibles : le gag
