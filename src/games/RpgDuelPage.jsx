@@ -10709,7 +10709,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     if (peutMarcher) return `${nom} — cliquez une case libre pour avancer (aucune cible à portée)`;
     if (peutFrapper) return duel.joueur.creatures.find((e) => e.id === attaquants[0])?.coupRapide
       ? 'Attaque ciblée : choisissez une cible légale, même dans une autre colonne'
-      : 'Choisissez une créature dans votre colonne ou en diagonale adjacente, ou le sorcier si la colonne est libre';
+      : duel.joueur.creatures.find((e) => e.id === attaquants[0])?.distance
+        ? 'À distance : ciblez votre colonne, une diagonale adjacente ou une mêlée à deux rangées en diagonale ; sorcier si colonne libre'
+        : 'Choisissez une créature dans votre colonne ou en diagonale adjacente, ou le sorcier si la colonne est libre';
     return `${nom} ne peut ni avancer ni frapper ce tour`;
   })();
   const attaqueCibleeSansCibleLegale = combatCollectif && phase && duel.sorcier.creatures.length > 0

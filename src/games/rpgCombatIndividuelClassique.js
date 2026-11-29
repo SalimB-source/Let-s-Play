@@ -1,4 +1,4 @@
-import { colonneDeCaseLocale, positionDe } from './rpgChamp.js';
+import { campPoseDe, colonneDeCaseLocale, positionDe } from './rpgChamp.js';
 import { frappeSansReponse, peutViserEnCombat } from './rpgClairvoyance.js';
 import { estDefenseur } from './rpgDefenseur.js';
 import { attaqueDirecteSurLesLignes, champMax, filtreLigne, lignesActives } from './rpgLignes.js';
@@ -29,14 +29,16 @@ function colonne(duel, cote, entite) {
   return lignesActives(duel) ? colonneDeCaseLocale(index) : index;
 }
 
-/** Cases diagonales immédiatement voisines, même en territoire adverse. */
-function diagonaleAdjacente(duel, cote, attaquant, cible) {
-  if (!lignesActives(duel) && duel.modeMana !== RPG_MODE_MANA_ESSAI) return false;
+/** Colonne voisine : une rangée en mêlée, deux pour un tireur visant une mêlée. */
+function diagonaleAPortee(duel, cote, attaquant, cible) {
+  if (!lignesActives(duel) && duel.modeMana !== RPG_MODE_MANA_ESSAI) return 0;
   const position = (entite, camp) => positionDe(
     Number.isInteger(entite.emplacement) ? entite : { ...entite, emplacement: duel[camp].creatures.indexOf(entite) }, camp,
   );
   const a = position(attaquant, cote), b = position(cible, autre(cote));
-  return Boolean(a && b && Math.abs(a.rangee - b.rangee) === 1 && Math.abs(a.colonne - b.colonne) === 1);
+  if (!a || !b || Math.abs(a.colonne - b.colonne) !== 1) return 0;
+  const ecart = Math.abs(a.rangee - b.rangee);
+  return (ecart === 1 || (ecart === 2 && attaquant.distance && !cible.distance && !cible.coupRapide)) ? ecart : 0;
 }
 
 function optionsAttaque(duel, cote, attaquant, ciblee) {
@@ -46,7 +48,18 @@ function optionsAttaque(duel, cote, attaquant, ciblee) {
   const dansColonne = adversaires.filter((e) => colonne(duel, adv, e) === colonneAttaquant);
   const atteignablesColonne = dansColonne.filter((e) => accessible(attaquant, e, ciblee));
   const possiblesColonne = lignesActives(duel) ? filtreLigne(attaquant, atteignablesColonne, atteignablesColonne) : atteignablesColonne;
-  const diagonales = adversaires.filter((e) => diagonaleAdjacente(duel, cote, attaquant, e) && accessible(attaquant, e, ciblee));
+  const diagonales = adversaires.filter((e) => {
+    const ecart = diagonaleAPortee(duel, cote, attaquant, e);
+    if (!ecart || !accessible(attaquant, e, ciblee)) return false;
+    if (ecart === 1) return true;
+    // Le front visible protège toujours le fond de sa propre colonne : un
+    // tir diagonal lointain ne traverse pas une créature qui fait écran.
+    if (!lignesActives(duel)) return true;
+    const memeColonne = adversaires.filter((autreCible) => colonne(duel, adv, autreCible) === colonne(duel, adv, e)
+      && campPoseDe(autreCible, adv) === campPoseDe(e, adv)
+      && accessible(attaquant, autreCible, ciblee));
+    return filtreLigne(attaquant, memeColonne, [e]).includes(e);
+  });
   // Un Défenseur accessible attire les adversaires de sa colonne et des deux
   // colonnes voisines, même lorsque sa case n'est pas diagonale adjacente.
   // Infiltration ignore cette priorité et ne gagne pas de portée supplémentaire.
@@ -72,7 +85,7 @@ export function rpgDefenseursPrioritairesClassique(duel, cote, attaquantId) {
   return optionsAttaque(duel, cote, attaquant, Boolean(attaquant.coupRapide)).prioritaires;
 }
 
-/** Cibles du duel classique et PvP : colonne et diagonales adjacentes. */
+/** Cibles du duel classique et PvP : colonne et diagonales à portée. */
 export function rpgCiblesIndividuellesClassique(duel, cote, attaquantId) {
   if (!soloClassique(duel, cote)) return { cibles: [], directe: false };
   const attaquant = duel[cote]?.creatures.find((e) => e.id === attaquantId);
