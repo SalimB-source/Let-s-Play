@@ -1,3 +1,4 @@
+import { rpgCiblesIndividuellesClassique } from './rpgCombatIndividuelClassique.js';
 import { possedeClairvoyance, peutViserEnCombat, frappeSansReponse } from './rpgClairvoyance.js';
 import { equipementRetire } from './rpgEquipementsRetires.js';
 import { cibleDegatsActivationAccessible } from './rpgCiblageActivation.js';
@@ -8544,6 +8545,8 @@ export function rpgAttaquerCreature(duel, cote, entiteId, cibleId) {
   if (!attaquant || !cible) return { ok: false, raison: 'absente' };
   if (!pret(attaquant)) return { ok: false, raison: 'pas-pret' };
   if (!peutViserEnCombat(attaquant, cible)) return { ok: false, raison: 'infiltration' };
+  if (!duel.moba && duel.modeMana === RPG_MODE_MANA_ESSAI
+    && !rpgCiblesIndividuellesClassique(duel, cote, entiteId).cibles.includes(cibleId)) return { ok: false, raison: 'cible' };
   const sansReponse = frappeSansReponse(attaquant, cible);
   // Toute attaque déclarée passe par une bannière : celle du Daimyō grandit
   // l'attaquant Samouraï avant les blessures, comme dans `rpgLancerAttaque`.
@@ -10537,6 +10540,8 @@ export function rpgAttaquerSorcier(duel, cote, entiteId, cibleCreatureId = null)
   const carte = duelCardById(attaquant.carteId);
   if (attaquant.coupRapide) {
     if (cibleCreatureId) {
+      if (!duel.moba && duel.modeMana === RPG_MODE_MANA_ESSAI
+        && !rpgCiblesIndividuellesClassique(duel, cote, entiteId).cibles.includes(cibleCreatureId)) return { ok: false, raison: 'cible' };
       const cible = duel[autre(cote)].creatures.find((entite) => entite.id === cibleCreatureId);
       if (!cible) return { ok: false, raison: 'cible' };
       if (rpgEstProtegee(cible, cardColors(carte))) return { ok: false, raison: 'protection' };
@@ -10555,12 +10560,17 @@ export function rpgAttaquerSorcier(duel, cote, entiteId, cibleCreatureId = null)
     && !rpgEstProtegee(e, couleur)
     && peutViserEnCombat(attaquant, e)
     && (ciblee || attaquant.envol || attaquant.distance || !e.envol));
-  if (!attaqueDirecteSurLesLignes(duel, attaquant, duel[autre(cote)].creatures.filter((e) => !estSite(e)), atteignables, cote)) {
+  const directePermise = !duel.moba && duel.modeMana === RPG_MODE_MANA_ESSAI
+    ? rpgCiblesIndividuellesClassique(duel, cote, entiteId).directe
+    : attaqueDirecteSurLesLignes(duel, attaquant, duel[autre(cote)].creatures.filter((e) => !estSite(e)), atteignables, cote);
+  if (!directePermise) {
     return { ok: false, raison: 'cible-obligatoire' };
   }
-  // Ce raccourci suppose une attaque non bloquée : un bloqueur forcé capable
-  // de s'interposer doit d'abord être déclaré dans un vrai combat.
-  if (!rpgBlocageForceValide(duel, cote, [entiteId], { [entiteId]: [] }, {})) {
+  // Les combats collectifs historiques exigent encore un bloqueur forcé.
+  // Le duel individuel à cases ne possède pas d'étape d'assignation : il
+  // utilise la même décision d'attaque directe que sa déclaration normale.
+  if ((duel.moba || duel.modeMana !== RPG_MODE_MANA_ESSAI)
+    && !rpgBlocageForceValide(duel, cote, [entiteId], { [entiteId]: [] }, {})) {
     return { ok: false, raison: 'blocage-force' };
   }
   // L'attaque directe est une attaque comme une autre : la bannière grandit

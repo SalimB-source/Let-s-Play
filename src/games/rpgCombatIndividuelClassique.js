@@ -1,3 +1,4 @@
+import { colonneDeCaseLocale } from './rpgChamp.js';
 import { frappeSansReponse, peutViserEnCombat } from './rpgClairvoyance.js';
 import { estDefenseur } from './rpgDefenseur.js';
 import { attaqueDirecteSurLesLignes, champMax, filtreLigne, lignesActives } from './rpgLignes.js';
@@ -16,21 +17,46 @@ function accessible(attaquant, cible, ciblee) {
   return peutViserEnCombat(attaquant, cible) && (ciblee || attaquant.envol || attaquant.distance || !cible.envol);
 }
 
-/** Mêmes priorités que le MOBA, sans restriction de voie. */
+/** Colonne réelle ; les anciennes entités sans case utilisent leur ordre de
+ * placement, comme les plateaux historiques. Sur deux lignes, front et fond
+ * partagent les mêmes quatre colonnes, même après un passage chez l'adversaire. */
+function colonne(duel, cote, entite) {
+  // Les anciens duels sans plateau fixe n'ont pas de colonnes visibles.
+  if (!lignesActives(duel) && duel.modeMana !== RPG_MODE_MANA_ESSAI) return 0;
+  const index = Number.isInteger(entite?.emplacement) && entite.emplacement >= 0
+    ? entite.emplacement : duel[cote].creatures.indexOf(entite);
+  if (index < 0) return null;
+  return lignesActives(duel) ? colonneDeCaseLocale(index) : index;
+}
+
+function optionsAttaque(duel, cote, attaquant, ciblee) {
+  const adv = autre(cote);
+  const adversaires = (duel[adv]?.creatures ?? []).filter(creature);
+  const colonneAttaquant = colonne(duel, cote, attaquant);
+  const dansColonne = adversaires.filter((e) => colonne(duel, adv, e) === colonneAttaquant);
+  // L'Attaque ciblée choisit dans tout le champ, les autres restent dans leur
+  // colonne. Les protections, l'Envol et la priorité Défenseur subsistent.
+  const champCibles = ciblee ? adversaires : dansColonne;
+  const atteignables = champCibles.filter((e) => accessible(attaquant, e, ciblee));
+  const possibles = lignesActives(duel) ? filtreLigne(attaquant, atteignables, atteignables) : atteignables;
+  // La couverture du sorcier dépend uniquement de la colonne de l'attaquant,
+  // y compris pour une Attaque ciblée. Une créature impossible à viser ne
+  // ferme jamais une colonne, même si elle a Clairvoyance ou Défenseur.
+  const atteignablesColonne = dansColonne.filter((e) => accessible(attaquant, e, ciblee));
+  const possiblesColonne = lignesActives(duel) ? filtreLigne(attaquant, atteignablesColonne, atteignablesColonne) : atteignablesColonne;
+  const directe = possiblesColonne.length === 0
+    || attaqueDirecteSurLesLignes(duel, attaquant, dansColonne, possiblesColonne, cote);
+  return { possibles, directe };
+}
+
+/** Cibles du duel classique et PvP : colonne, sauf Attaque ciblée. */
 export function rpgCiblesIndividuellesClassique(duel, cote, attaquantId) {
   if (!soloClassique(duel, cote)) return { cibles: [], directe: false };
   const attaquant = duel[cote]?.creatures.find((e) => e.id === attaquantId);
   if (!creature(attaquant)) return { cibles: [], directe: false };
-  const ciblee = Boolean(attaquant.coupRapide);
-  const adversaires = (duel[autre(cote)]?.creatures ?? []).filter(creature);
-  const atteignables = adversaires.filter((e) => accessible(attaquant, e, ciblee));
-  const possibles = lignesActives(duel)
-    ? filtreLigne(attaquant, adversaires, atteignables)
-    : atteignables;
+  const { possibles, directe } = optionsAttaque(duel, cote, attaquant, Boolean(attaquant.coupRapide));
   const prioritaires = attaquant.infiltration ? [] : possibles.filter(estDefenseur);
-  const directe = attaqueDirecteSurLesLignes(duel, attaquant, adversaires, possibles, cote);
-  if (prioritaires.length) return { cibles: prioritaires.map((e) => e.id), directe };
-  return { cibles: possibles.map((e) => e.id), directe };
+  return { cibles: (prioritaires.length ? prioritaires : possibles).map((e) => e.id), directe };
 }
 
 /** La cible annoncée reste fixée : l'arrivée d'un Défenseur ne la redirige pas. */
@@ -38,18 +64,9 @@ export function rpgCibleIndividuelleClassiqueEncoreLegale(duel, cote, attaquantI
   if (!soloClassique(duel, cote) || rpgVainqueur(duel)) return false;
   const attaquant = duel[cote]?.creatures.find((e) => e.id === attaquantId);
   if (!creature(attaquant) || (cibleeAnnoncee && !attaquant.coupRapide)) return false;
-  const adversaires = (duel[autre(cote)]?.creatures ?? []).filter(creature);
-  const atteignables = adversaires.filter((e) => accessible(attaquant, e, Boolean(cibleeAnnoncee)));
-  const possibles = lignesActives(duel)
-    ? filtreLigne(attaquant, adversaires, atteignables)
-    : atteignables;
-  if (cibleId === null) return attaqueDirecteSurLesLignes(duel, attaquant, adversaires, possibles, cote);
-  const cible = adversaires.find((e) => e.id === cibleId);
-  if (!cible) return false;
-  // Une cible annoncée cesse d'être légale dès qu'elle sort de portée — parce
-  // qu'elle a avancé, ou parce que l'attaquant s'est déplacé : la légalité se
-  // relit toujours à l'état présent.
-  return possibles.includes(cible);
+  const { possibles, directe } = optionsAttaque(duel, cote, attaquant, Boolean(cibleeAnnoncee));
+  if (cibleId === null) return directe;
+  return possibles.some((e) => e.id === cibleId);
 }
 
 /** Déclare une attaque et ouvre la réponse adverse sans choisir de bloqueur. */
