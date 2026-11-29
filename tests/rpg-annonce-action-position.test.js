@@ -15,6 +15,14 @@ test('la consigne suit la piste du champ adverse en portrait et paysage', () => 
   assert.match(portrait, /\.card-row--ennemi::after\s*\{[^}]*bottom:\s*-3px;[^}]*height:\s*2px;/);
 });
 
+test('les bulles sont remontées au-dessus de la médiane, même pendant une annonce de tour', () => {
+  const bulle = css.match(/\.rpg-annonce-action\s*\{([^}]*)\}/)?.[1] ?? '';
+  const avecTour = css.match(/\.rpg-annonce-action\.is-avec-annonce-tour\s*\{([^}]*)\}/)?.[1] ?? '';
+  assert.match(bulle, /--rpg-annonce-action-remontee:\s*clamp\(18px,\s*3\.5vh,\s*32px\)/);
+  assert.match(bulle, /transform:\s*translateY\(calc\(-1 \* var\(--rpg-annonce-action-remontee\)\)\)/);
+  assert.match(avecTour, /translateY\(calc\(-1 \* \(var\(--rpg-annonce-action-remontee\) \+ clamp\(34px,\s*4\.2vh,\s*44px\)\)\)\)/);
+});
+
 test('la consigne reste annoncée et laisse passer les gestes, sauf son bouton', () => {
   assert.match(page, /className=\{`rpg-annonce-action[^]*?role="status"\s+aria-live="polite"/);
   assert.match(css, /\.rpg-annonce-action\s*\{[^}]*pointer-events:\s*none/);
