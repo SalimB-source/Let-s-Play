@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""« La discussion de Lucia » posée dans l'écran du téléphone, refonte v11.
+"""« La discussion de Lucia » posée dans l'écran du téléphone, refonte v12.
 
 La conversation est **incrustée en perspective dans l'écran du smartphone** de
 la capture in-game (Rockstar Games) : GTA VI, Vice City, la main qui tient le
@@ -11,9 +11,9 @@ le quadrilatère de la vitre, puis fondu dans la photo.
 
 Sorties (1080 × 1350, `-dz` = derja en lettres latines) :
 
-    visuels/social/lucia-discussion-v11-telephone-fr.png
-    visuels/social/lucia-discussion-v11-telephone-en.png
-    visuels/social/lucia-discussion-v11-telephone-dz.png
+    visuels/social/lucia-discussion-v12-telephone-fr.png
+    visuels/social/lucia-discussion-v12-telephone-en.png
+    visuels/social/lucia-discussion-v12-telephone-dz.png
 
 Même langage visuel que la version plein cadre : pastille de présence,
 horodatages discrets, bulles en dégradé (rose Lucia / bleu Jason), ombres
@@ -37,17 +37,18 @@ ROOT = Path(__file__).resolve().parents[2]
 FONTS = HERE / "fonts"
 ASSETS = HERE / "assets"
 
-# ---- La photo source (616 × 498) et le quadrilatère de son écran --------
-PHOTO = ASSETS / "gaming-gta-6-phone-screenshot.jpg"
-QUAD = [(256, 114), (446, 112), (441, 420), (251, 414)]
+# ---- La photo source (896 × 1200) et le quadrilatère de son écran ------
+PHOTO = ASSETS / "phone-vice-city-v4b.jpg"
+QUAD = [(299, 270), (618, 268), (620, 868), (294, 872)]
 
-# ---- Recadrage portrait : le combiné, la main, les boutons de la capture -
-CROP = (192, 0, 590, 498)
+# ---- Recadrage portrait : la main, le téléphone, la rue derrière --------
+CROP = (0, 0, 896, 1200)
 W, H = 1080, 1350
 
 # ---- Maquette de l'écran, rendue en 2× puis plaquée ---------------------
 EW, EH = 700, 1114
 SCALE = 2
+BARRE = False   # l'écran du combiné garde sa propre barre système
 ENTETE_H = 104
 
 ENCRE = (15, 18, 24)
@@ -58,9 +59,9 @@ BLEU_HAUT, BLEU_BAS = (74, 138, 255), (28, 84, 224)
 TEXTE = (255, 255, 255)
 
 FICHIERS = {
-    "fr": "lucia-discussion-v11-telephone-fr.png",
-    "en": "lucia-discussion-v11-telephone-en.png",
-    "ar": "lucia-discussion-v11-telephone-dz.png",
+    "fr": "lucia-discussion-v12-telephone-fr.png",
+    "en": "lucia-discussion-v12-telephone-en.png",
+    "ar": "lucia-discussion-v12-telephone-dz.png",
 }
 
 CREDITS = {
@@ -167,15 +168,15 @@ def rendu_ecran(lang: str) -> Image.Image:
     draw.rectangle([0, ENTETE_H * u, w, ENTETE_H * u + u], fill=FILET)
 
     # ---- Conversation : on mesure, puis on choisit le corps ------------
-    marge = 16 * u
-    largeur_max = (EW - 2 * 16 - 52) * u
-    largeur_liste = (EW - 2 * 16 - 26) * u
+    marge = 26 * u
+    largeur_max = (EW - 2 * 26 - 52) * u
+    largeur_liste = (EW - 2 * 26 - 26) * u
     pad = 14 * u
     ecart = 9 * u
     haut = (ENTETE_H + 26) * u
-    bas = (EH - 84) * u      # au-dessus de la barre de saisie
+    bas = (EH - 30) * u      # jusqu'au bas de la vitre
 
-    for corps in range(30, 15, -1):
+    for corps in range(38, 15, -1):
         c = corps * u
         f_chat = latin("Inter-400.ttf", c)
         f_liste = latin("Inter-400.ttf", c - 2 * u)
@@ -195,7 +196,7 @@ def rendu_ecran(lang: str) -> Image.Image:
         total = sum(hauteurs) + len(bulles) * ecart + 46 * u
         if haut + total <= bas:
             libre = bas - 46 * u - haut - (total - len(bulles) * ecart)
-            ecart += max(0, min(62 * u, libre // (len(bulles) - 1)))
+            ecart += max(0, libre // (len(bulles) - 1))
             break
 
     f_horo = latin("Inter-400.ttf", 13 * u)
@@ -240,22 +241,23 @@ def rendu_ecran(lang: str) -> Image.Image:
     y = bulle(bulles[3], "gauche", largeur_max, y) + 10 * u
     horo(data["horodatage_2"], min(y, bas - 20 * u))
 
-    # ---- Barre de saisie, comme une vraie messagerie -------------------
-    barre_h = 62 * u
-    haut_barre = h - barre_h
-    draw.rectangle([0, haut_barre, w, haut_barre + u], fill=FILET)
-    champ = [18 * u, haut_barre + 12 * u, w - 74 * u, h - 12 * u]
-    draw.rounded_rectangle(champ, radius=(champ[3] - champ[1]) // 2,
-                           fill=(244, 245, 248), outline=(232, 234, 240),
-                           width=1 * u)
-    f_msg = latin("Inter-400.ttf", 16 * u)
-    dessiner(img, (champ[0] + 22 * u, champ[1] + 10 * u), "Message…", f_msg,
-             (150, 154, 164))
-    # Bouton d'envoi, rose, avec sa flèche.
-    cx, cy, r = w - 40 * u, haut_barre + barre_h // 2, 22 * u
-    draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=ROSE_BAS)
-    draw.polygon([(cx - 7 * u, cy - 8 * u), (cx + 9 * u, cy),
-                  (cx - 7 * u, cy + 8 * u)], fill=(255, 255, 255))
+    # ---- Barre de saisie, quand l'écran n'en a pas déjà une -----------
+    if BARRE:
+        barre_h = 62 * u
+        haut_barre = h - barre_h
+        draw.rectangle([0, haut_barre, w, haut_barre + u], fill=FILET)
+        champ = [18 * u, haut_barre + 12 * u, w - 74 * u, h - 12 * u]
+        draw.rounded_rectangle(champ, radius=(champ[3] - champ[1]) // 2,
+                               fill=(244, 245, 248), outline=(232, 234, 240),
+                               width=1 * u)
+        f_msg = latin("Inter-400.ttf", 16 * u)
+        dessiner(img, (champ[0] + 22 * u, champ[1] + 10 * u), "Message…",
+                 f_msg, (150, 154, 164))
+        # Bouton d'envoi, rose, avec sa flèche.
+        cx, cy, r = w - 40 * u, haut_barre + barre_h // 2, 22 * u
+        draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=ROSE_BAS)
+        draw.polygon([(cx - 7 * u, cy - 8 * u), (cx + 9 * u, cy),
+                      (cx - 7 * u, cy + 8 * u)], fill=(255, 255, 255))
     return img
 
 
@@ -263,7 +265,7 @@ def reflet(taille) -> Image.Image:
     """Bande lumineuse oblique, comme le ciel qui se reflète dans la vitre."""
     base = Image.linear_gradient("L").resize((200, 200))
     base = base.rotate(-34, expand=True, resample=Image.BICUBIC)
-    return base.resize(taille, Image.BICUBIC).point(lambda v: int(v * 0.05))
+    return base.resize(taille, Image.BICUBIC).point(lambda v: int(v * 0.035))
 
 
 def pied(fond: Image.Image) -> Image.Image:

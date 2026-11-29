@@ -11,11 +11,11 @@ de Bab El Oued ; elle lui dit de prendre l'avion.
 
 Sorties (1080 × 1350, `-dz` = derja algérienne en lettres latines) :
 
-    visuels/social/lucia-discussion-v11-messenger-fr.png
-    visuels/social/lucia-discussion-v11-messenger-en.png
-    visuels/social/lucia-discussion-v11-messenger-dz.png
+    visuels/social/lucia-discussion-v12-messenger-fr.png
+    visuels/social/lucia-discussion-v12-messenger-en.png
+    visuels/social/lucia-discussion-v12-messenger-dz.png
 
-Refonte v11 : fond blanc à halo tiède, en-tête avec pastille de présence,
+Refonte v12 : fond blanc à halo tiède, en-tête avec pastille de présence,
 **bulles en dégradé** (rose → magenta pour Lucia, bleu → indigo pour Jason)
 avec ombre portée et coins pilule, listes à cocher dessinées (cercle + trait),
 accroches d'horodatage discrètes, crédit en pied sur filet fin. La mise en
@@ -103,10 +103,10 @@ LANGUES = {
         "courses": [
             "2 kilo smid r9i9, li mli7",
             "1 kilo tomatich + hmiss",
-            "Ksbour w na3na3 (chorba n jem3a)",
-            "Zit zitoun n Lqbayel, machi l okhra",
+            "Ksbour w na3na3 (chorba ta3 jem3a)",
+            "Zit zitoune ta3 Jijel",
             "Qahwa mre7ya, sukkar, tmar Deglet Nour",
-            "Sardin tazi, machi mjammed",
+            "Sardin ta3 sba7",
         ],
         "sortant_1": "Rani fi Vice City. Bab El Oued 3la 7000 km mn hna.",
         "entrant_2": "Khoud tayara idhan. W jib m3ak l msemen.",
@@ -118,9 +118,9 @@ LANGUES = {
 }
 
 FICHIERS = {
-    "fr": "lucia-discussion-v11-messenger-fr.png",
-    "en": "lucia-discussion-v11-messenger-en.png",
-    "ar": "lucia-discussion-v11-messenger-dz.png",
+    "fr": "lucia-discussion-v12-messenger-fr.png",
+    "en": "lucia-discussion-v12-messenger-en.png",
+    "ar": "lucia-discussion-v12-messenger-dz.png",
 }
 
 
