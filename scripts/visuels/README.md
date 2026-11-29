@@ -107,11 +107,11 @@ sont pas publiés sur le site.
 
 Visuel d'humour **réduit à la discussion** : plein cadre, comme une capture
 d'écran de messagerie, sans titre ni portrait en bandeau. **Lucia** (capture
-in-game officielle de GTA VI, © Rockstar Games) écrit à **Jason** depuis le
-marché — semoule, hmiss, coriandre de la chorba, huile d'olive de Kabylie,
-dattes Deglet Nour, sardines fraîches — avec un total en dinars et une
-livraison « par avion ». Jason répond qu'ils sont à Vice City ; elle insiste :
-« prends l'avion alors, et ramène le msemen ».
+in-game officielle de GTA VI, © Rockstar Games) demande à **Jason** de passer
+au marché : semoule, hmiss, coriandre de la chorba, huile d'olive de Kabylie,
+dattes Deglet Nour, sardines fraîches — d'où un total en dinars et une
+livraison « par avion ». Jason répond qu'ils sont à Vice City, à 7 000 km de
+Bab El Oued ; elle insiste : « prends l'avion alors, et ramène le msemen ».
 
 ```bash
 python3 scripts/visuels/make_lucia_liste_courses.py            # FR, EN, AR
@@ -119,7 +119,7 @@ python3 scripts/visuels/make_lucia_liste_courses.py --lang ar  # arabe seul
 python3 scripts/visuels/make_lucia_liste_courses.py --out /tmp
 ```
 
-- `visuels/social/lucia-discussion-v3-{fr,en,ar}.png` (1080 × 1350)
+- `visuels/social/lucia-discussion-v4-{fr,en,ar}.png` (1080 × 1350)
 - seul élément visuel hors texte : l'avatar rond de Lucia dans l'en-tête
   (recadré sur son visage). Les bulles de Lucia sont à droite en FR/EN, à
   gauche en arabe (tout le reste passe en RTL).

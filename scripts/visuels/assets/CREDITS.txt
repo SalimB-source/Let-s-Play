@@ -89,7 +89,7 @@ la fonte.
 gaming-gta-6-lucia-ingame.jpg
     Capture in-game officielle de GTA VI : Lucia, pistolet à la main, sous la
     pluie (1200 × 675). © Rockstar Games. Sert d'avatar rond dans l'en-tête de
-    `visuels/social/lucia-discussion-v3-{fr,en,ar}.png` (recadré sur son
+    `visuels/social/lucia-discussion-v4-{fr,en,ar}.png` (recadré sur son
     visage) ; l'image n'est pas retouchée dans son contenu.
     Récupérée via une galerie de captures (yahoo.com / Ziff Davis).
 

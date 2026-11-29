@@ -2,18 +2,18 @@
 """« La liste de Lucia » — plein écran sur la conversation.
 
 Visuel d'humour, hors des actus : **la discussion seule**, plein cadre, comme
-une capture d'écran de messagerie. Lucia écrit à **Jason** depuis le marché et
-lui donne la liste des courses, en dinars ; Jason répond qu'ils sont à Vice
-City ; elle lui dit de prendre l'avion.
+une capture d'écran de messagerie. Lucia demande à **Jason** de passer au marché
+et lui donne la liste des courses, en dinars ; Jason répond qu'ils sont à Vice
+City, à 7 000 km de Bab El Oued ; elle lui dit de prendre l'avion.
 
     python3 scripts/visuels/make_lucia_liste_courses.py           # FR, EN, AR
     python3 scripts/visuels/make_lucia_liste_courses.py --lang ar # arabe seul
 
 Sorties (1080 × 1350) :
 
-    visuels/social/lucia-discussion-v3-fr.png
-    visuels/social/lucia-discussion-v3-en.png
-    visuels/social/lucia-discussion-v3-ar.png   (RTL, HarfBuzz)
+    visuels/social/lucia-discussion-v4-fr.png
+    visuels/social/lucia-discussion-v4-en.png
+    visuels/social/lucia-discussion-v4-ar.png   (RTL, HarfBuzz)
 
 Le portrait de Lucia (capture in-game officielle, © Rockstar Games) sert
 d'avatar dans l'en-tête de la conversation : c'est la seule image, le reste est
@@ -53,7 +53,7 @@ LANGUES = {
         "dir": "ltr",
         "nom": "Lucia",
         "sous_titre": "à Jason · en ligne",
-        "entrant_1": "Habibi, je suis au marché. Il me faut :",
+        "entrant_1": "Habibi, passe au marché. Il me faut :",
         "courses": [
             "2 kg de semoule fine, la bonne",
             "1 kg de tomates + hmiss",
@@ -62,8 +62,8 @@ LANGUES = {
             "Café moulu, sucre, dattes Deglet Nour",
             "Sardines fraîches, pas congelées",
         ],
-        "sortant_1": "Bébé, on est à Vice City. Il n’y a pas de marché "
-                     "à Bab El Oued ici.",
+        "sortant_1": "Bébé, on est à Vice City. Bab El Oued, c’est à "
+                     "7 000 km d’ici.",
         "entrant_2": "Prends l’avion alors. Et ramène le msemen.",
         "total": "TOTAL : 12 450 DA · LIVRAISON : PAR AVION",
         "credit": "Lucia, capture in-game de GTA VI — © Rockstar Games. "
@@ -73,7 +73,7 @@ LANGUES = {
         "dir": "ltr",
         "nom": "Lucia",
         "sous_titre": "to Jason · online",
-        "entrant_1": "Habibi, I’m at the market. I need:",
+        "entrant_1": "Habibi, go to the market. I need:",
         "courses": [
             "2 kg of fine semolina, the good one",
             "1 kg of tomatoes + hmiss",
@@ -82,8 +82,8 @@ LANGUES = {
             "Ground coffee, sugar, Deglet Nour dates",
             "Fresh sardines, not frozen",
         ],
-        "sortant_1": "Babe, we’re in Vice City. There is no market in "
-                     "Bab El Oued here.",
+        "sortant_1": "Babe, we’re in Vice City. Bab El Oued is 7,000 km "
+                     "from here.",
         "entrant_2": "Take the plane then. And bring msemen.",
         "total": "TOTAL: 12,450 DA · DELIVERY: BY PLANE",
         "credit": "Lucia, GTA VI in-game capture — © Rockstar Games. "
@@ -93,7 +93,7 @@ LANGUES = {
         "dir": "rtl",
         "nom": "لوسيا",
         "sous_titre": "إلى جيسون · متّصلة",
-        "entrant_1": "حبيبي، أنا في السوق. نحتاج:",
+        "entrant_1": "حبيبي، عدّي على السوق في بلاصتي. نحتاج:",
         "courses": [
             "2 كيلو سميد رقيق، النوع الجيد",
             "1 كيلو طماطم + حميص",
@@ -102,7 +102,8 @@ LANGUES = {
             "قهوة مرحية وسكر وتمر دقلة نور",
             "سردين طازج، لا مجمّد",
         ],
-        "sortant_1": "حبيبي، نحن في فيس سيتي. ما كانش سوق باب الوادي هنا.",
+        "sortant_1": "حبيبي، نحن في فيس سيتي. باب الوادي على 7 آلاف "
+                     "كيلومتر من هنا.",
         "entrant_2": "خوذ الطيارة إذن. وجيب معاك المسمن.",
         "total": "المجموع: 12 450 دج · التوصيل: بالطائرة",
         "credit": "لوسيا، صورة من داخل GTA VI — © Rockstar Games. تركيب ساخر.",
@@ -110,9 +111,9 @@ LANGUES = {
 }
 
 FICHIERS = {
-    "fr": "lucia-discussion-v3-fr.png",
-    "en": "lucia-discussion-v3-en.png",
-    "ar": "lucia-discussion-v3-ar.png",
+    "fr": "lucia-discussion-v4-fr.png",
+    "en": "lucia-discussion-v4-en.png",
+    "ar": "lucia-discussion-v4-ar.png",
 }
 
 
