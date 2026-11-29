@@ -63,8 +63,9 @@ et **trois slides** :
 - `make_social_3_actus_1129.py` → `visuels/social/2026-11-29-trois-actus-{fr,en,ar}.png`
 - `make_social_actu_slides_1129.py` → `visuels/social/2026-11-29-slide-{1-gaming,
   2-skate,3-alien}-{fr,en,ar}.png`
-- `make_saviez_vous_gta_police.py` → `visuels/social/2026-11-29-saviez-vous-gta-police-{fr,en,ar}.png`
-  (bonus « Le saviez-vous ? », détaillé plus bas)
+
+> Le « Le saviez-vous ? » sur la police du logo GTA n'est **pas** une slide de
+> cette édition : c'est un visuel autonome, voir la section dédiée plus bas.
 
 Vignettes : jaquette officielle de GTA VI (© Rockstar Games), capture de San
 Vansterdam (© EA / Full Circle) et capture pré-alpha d’Alien: Isolation 2
@@ -102,36 +103,36 @@ l’autre (`fond(graine)`) et reste assez légère pour ne jamais gêner la lect
 Les trois visuels sont repris avec crédit dans `assets/CREDITS.txt` ; ils ne
 sont pas publiés sur le site.
 
-### « Le saviez-vous ? » — la police du logo GTA
+## « Le saviez-vous ? » — la police du logo GTA (visuel autonome)
 
-`make_saviez_vous_gta_police.py` produit un visuel 1080 × 1350 (format 4:5,
-mieux adapté qu'un 16:9 à un post « le saviez-vous ») :
+`make_saviez_vous_gta_police.py` produit **un visuel à part**, sans lien avec le
+post des actus du 29.11 : **une seule phrase**, pas de liste, pas de puces.
 
-- `2026-11-29-saviez-vous-gta-police-fr.png`
-- `2026-11-29-saviez-vous-gta-police-en.png`
-- `2026-11-29-saviez-vous-gta-police-ar.png` (RTL, HarfBuzz)
+- `visuels/social/saviez-vous-gta-pricedown-fr.png` (1080 × 1350)
+- `visuels/social/saviez-vous-gta-pricedown-en.png`
+- `visuels/social/saviez-vous-gta-pricedown-ar.png` (RTL, HarfBuzz)
 
 ```bash
 python3 scripts/visuels/make_saviez_vous_gta_police.py            # les trois
 python3 scripts/visuels/make_saviez_vous_gta_police.py --lang ar  # une seule
 ```
 
-Bandeau : la jaquette officielle `gaming-gta-6-cover.jpg` (© Rockstar Games,
-recadrée au centre, assombrie, fondu vers le violet). Le titre `PRICEDOWN`
-chevauche le lettrage « grand theft auto » avec une ombre portée.
+Composition : barre jaune, logo, kicker `LE SAVIEZ-VOUS ?` / `هل تعلم؟`, puis le
+lettrage officiel « grand theft auto » (jaquette `gaming-gta-6-cover.jpg`,
+© Rockstar Games, assombrie et fondue vers le violet), et sous lui **la phrase**,
+en gros corps, avec `Pricedown` mis en avant en Anton jaune. Une note d’une
+ligne et la signature `LET’S PLAY · TYPODERMICFONTS.COM` ferment la carte.
 
-Les faits ne sont pas lus depuis le site, ils sont figés dans le script :
-Pricedown est l'œuvre de **Ray Larabie** (Typodermic) et reprend **Pinto Flare**,
-la fonte du logo du jeu télévisé *The Price Is Right* — d'où son nom. Rockstar
-l'emploie depuis **GTA III (2001)** ; le « VI » de GTA VI est un **lettrage
-dessiné**, pas une police. Trois puces, aucune mention de licence : la fonte
-n'est pas embarquée (son usage en webfont ou dans un jeu est payant), le titre
-est composé en Anton, l'esprit condensé, et le lettrage officiel reste visible
-dans le bandeau.
+La phrase, seule : *le logo de Grand Theft Auto n’utilise pas une police maison,
+mais Pricedown — née du générique de « The Price Is Right »*. La note rappelle
+Ray Larabie (Typodermic) et l’usage depuis GTA III en 2001. Aucune mention de
+licence, et la fonte n’est pas embarquée (son usage en webfont ou dans un jeu
+est payant) : `Pricedown` est écrit en Anton, le lettrage officiel se charge de
+montrer la fonte.
 
-Règles bidi habituelles : pas de virgule décimale, latin embarqué mesuré à
-part, `«…»` autour des noms latins en arabe. Pied en trois segments mesurés
-(`TYPODERMICFONTS.COM · FONTSINUSE.COM`).
+Règles bidi : pas de virgule décimale ; **`Pricedown` occupe sa propre ligne en
+arabe** (aucun mélange de directions dans une même ligne) ; le pied est une
+chaîne latine composée par PIL, jamais recomposée par HarfBuzz.
 
 ## The Game Awards 2026 — les nommés au jeu de l’année
 
