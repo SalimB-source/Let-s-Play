@@ -122,9 +122,9 @@ LANGUES = {
 }
 
 FICHIERS = {
-    "fr": "lucia-discussion-v8-messenger-fr.png",
-    "en": "lucia-discussion-v8-messenger-en.png",
-    "ar": "lucia-discussion-v8-messenger-dz.png",
+    "fr": "lucia-discussion-v9-messenger-fr.png",
+    "en": "lucia-discussion-v9-messenger-en.png",
+    "ar": "lucia-discussion-v9-messenger-dz.png",
 }
 
 
@@ -226,7 +226,7 @@ def rendre(lang: str) -> Image.Image:
     dessiner(img, (nx, 90), data["sous_titre"], f_sous_d, MUTED, anchor=a_nom)
 
     # ---- Conversation : on mesure, puis on choisit le corps de police ----
-    bas = H - 118
+    bas = H - 92
     longueur_max = W - 2 * MARGIN - 150
     largeur_liste = W - 2 * MARGIN - 96
     pad = 28
@@ -297,14 +297,11 @@ def rendre(lang: str) -> Image.Image:
     poser(bulles[2][1], "sortante")
     poser(bulles[3][1], "entrante")
 
-    # ---- Pied : total, puis crédit ------------------------------------
-    f_total = ArabicText(FONTS / "Tajawal-Bold.ttf", 22) if rtl else latin("Inter-700.ttf", 22)
+    # ---- Pied : le seul crédit (pas de total, pas de livraison) --------
     f_credit = ArabicText(FONTS / "Tajawal-Regular.ttf", 17) if rtl else latin("Inter-400.ttf", 16)
-    draw.rectangle([MARGIN, H - 108, W - MARGIN, H - 107], fill=LIGNE)
+    draw.rectangle([MARGIN, H - 62, W - MARGIN, H - 61], fill=LIGNE)
     a_pied = "ra" if rtl else "la"
-    dessiner(img, (W - MARGIN if rtl else MARGIN, H - 92), data["total"],
-             f_total, ACCENT, anchor=a_pied)
-    dessiner(img, (W - MARGIN if rtl else MARGIN, H - 54), data["credit"],
+    dessiner(img, (W - MARGIN if rtl else MARGIN, H - 44), data["credit"],
              f_credit, MUTED, anchor=a_pied)
     return img
 

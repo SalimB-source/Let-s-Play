@@ -55,9 +55,9 @@ SCALE = 2
 ENTETE_H = 96
 
 FICHIERS = {
-    "fr": "lucia-discussion-v8-telephone-fr.png",
-    "en": "lucia-discussion-v8-telephone-en.png",
-    "ar": "lucia-discussion-v8-telephone-dz.png",
+    "fr": "lucia-discussion-v9-telephone-fr.png",
+    "en": "lucia-discussion-v9-telephone-en.png",
+    "ar": "lucia-discussion-v9-telephone-dz.png",
 }
 
 CREDITS = {
@@ -203,10 +203,10 @@ def rendu_ecran(lang: str) -> Image.Image:
             continue                      # ponctuation orpheline : on réduit
         hauteurs = [h_liste if b is None else len(b) * inter + 2 * pad
                     for b in bulles]
-        total = sum(hauteurs) + len(bulles) * ecart + 40 * u
+        total = sum(hauteurs) + len(bulles) * ecart
         if haut + total <= bas:
             # L'écran est plein : l'espace libre se répartit entre les bulles.
-            libre = bas - 40 * u - haut - total + len(bulles) * ecart
+            libre = bas - haut - total + len(bulles) * ecart
             ecart += max(0, min(46 * u, libre // (len(bulles) - 1)))
             break
 
@@ -248,17 +248,7 @@ def rendu_ecran(lang: str) -> Image.Image:
     poser(bulles[2], "sortante")
     poser(bulles[3], "entrante")
 
-    # ---- Carte du total, centrée, façon récapitulatif de commande -------
-    f_total = ArabicText(FONTS / "Tajawal-Bold.ttf", 15 * u) if rtl \
-        else latin("Inter-700.ttf", 15 * u)
-    largeur_tot = mesurer(f_total, data["total"]) + 34 * u
-    tx = (w - largeur_tot) // 2
-    y += ecart
-    draw.rounded_rectangle([tx, y, tx + largeur_tot, y + 38 * u],
-                           radius=19 * u, fill=(253, 231, 240),
-                           outline=(247, 196, 216), width=1 * u)
-    dessiner(img, (w // 2, y + 9 * u), data["total"], f_total, ACCENT,
-             anchor="ma")
+    # Pas de carte de total ni de livraison : le fil s'arrête aux bulles.
     return img
 
 

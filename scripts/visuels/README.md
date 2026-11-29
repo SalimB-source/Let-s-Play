@@ -113,8 +113,8 @@ une bulle de plusieurs lignes garde des coins pleins (rayon 48 plafonné) avec
 un bec discret côté émetteur (`scripts/visuels/bulles.py`). **Lucia** (capture
 in-game officielle de GTA VI, © Rockstar Games) demande à **Jason** de passer
 au marché : semoule, hmiss, coriandre de la chorba, huile d'olive de Kabylie,
-dattes Deglet Nour, sardines fraîches — d'où un total en dinars et une
-livraison « par avion ». Jason répond qu'ils sont à Vice City, à 7 000 km de
+dattes Deglet Nour, sardines fraîches. Plus de total ni de ligne de
+livraison : le visuel s'arrête aux bulles, seul le crédit reste en pied. Jason répond qu'ils sont à Vice City, à 7 000 km de
 Bab El Oued ; elle insiste : « prends l'avion alors, et ramène le msemen ».
 
 ```bash
@@ -123,7 +123,7 @@ python3 scripts/visuels/make_lucia_liste_courses.py --lang ar  # arabe seul
 python3 scripts/visuels/make_lucia_liste_courses.py --out /tmp
 ```
 
-- `visuels/social/lucia-discussion-v8-messenger-{fr,en,dz}.png` (1080 × 1350)
+- `visuels/social/lucia-discussion-v9-messenger-{fr,en,dz}.png` (1080 × 1350)
 - seul élément visuel hors texte : l'avatar rond de Lucia dans l'en-tête
   (recadré sur son visage). Les bulles de Lucia sont à droite en FR/EN, à
   gauche en arabe (tout le reste passe en RTL).
@@ -136,7 +136,7 @@ python3 scripts/visuels/make_lucia_liste_courses.py --out /tmp
   graphie arabe — donc lecture de gauche à droite, `3` = ع, `7` = ح, `9` = ق :
   « Djouz lel marché, n7taj : » … « 7na f Vice City. Bab El Oued
   3la 7 alaf kilomitr mn hna. » … « Khoud tayara idhan. W jib m3ak l msemen. »
-  Total : « TOTAL: 12 450 DA · LIVRAISON: B TAYARA ».
+  Plus aucune ligne de total ni de livraison.
 
 ### Variante : la discussion dans le téléphone
 
@@ -151,7 +151,7 @@ python3 scripts/visuels/make_lucia_telephone.py            # FR, EN, AR
 python3 scripts/visuels/make_lucia_telephone.py --lang ar  # arabe seul
 ```
 
-- `visuels/social/lucia-discussion-v8-telephone-{fr,en,dz}.png` (1080 × 1350)
+- `visuels/social/lucia-discussion-v9-telephone-{fr,en,dz}.png` (1080 × 1350)
 - même palette messenger et mêmes bulles arrondies que la version plein cadre :
   bulles bleues de Jason, bulles roses de Lucia, fond de conversation blanc.
 - le combiné, la main et les boutons de la capture restent visibles : le gag
