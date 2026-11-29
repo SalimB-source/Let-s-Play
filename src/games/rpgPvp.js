@@ -336,6 +336,7 @@ function retournerPartie(vue) {
   }
   // Les signaux visuels suivent la même inversion que le plateau : en
   // particulier un projectile vers un sorcier doit viser le bon portrait.
+  if (Array.isArray(vue.flashCartes)) vue.flashCartes = vue.flashCartes.map((item) => ({ ...item, cote: remplace(item.cote) }));
   if (Array.isArray(vue.combatAnimations)) vue.combatAnimations = vue.combatAnimations.map((item) => ({
     ...item,
     ...(item.cote ? { cote: remplace(item.cote) } : {}),

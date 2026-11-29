@@ -1,3 +1,4 @@
+import { RpgFlashCarte, useFlashCartes } from './RpgFlashCarte.jsx';
 import { rpgActivationAttendProchainTour } from './rpgStatutsCreature.js';
 import { peutViserEnCombat, possedeClairvoyance } from './rpgClairvoyance.js';
 import { equipementRetire } from './rpgEquipementsRetires.js';
@@ -9091,6 +9092,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   };
 
   const duel = duelRef.current;
+  const flashCarte = useFlashCartes(duel, modePvp ? `pvp:${pvp?.code ?? ''}` : duel, ecran === 'partie');
   const armesAjoutees = useArmesAjoutees(duel, modePvp ? `pvp:${pvp?.code ?? ''}` : duel);
   const armesRetirees = useArmesRetirees(duel, modePvp ? `pvp:${pvp?.code ?? ''}` : duel);
   const effetsEnvol = useEnvolTransitions(duel, modePvp ? `pvp:${pvp?.code ?? ''}` : duel);
@@ -14962,6 +14964,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
 
         {/* Bandeau d'ouverture de tour : le camp qui prend la main se nomme au
             centre de la table pendant 1,5 s, puis s'efface (`AnnonceTour`). */}
+        <RpgFlashCarte evenement={flashCarte} />
         <AnnonceTour annonce={annonceTour} />
         <RpgVagueTour annonce={!vainqueur ? annonceTour : null} />
         <AnnonceActionJoueur invite={inviteActionJoueur} decalee={Boolean(annonceTour)} />
