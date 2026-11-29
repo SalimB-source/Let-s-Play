@@ -4852,6 +4852,19 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   pointer-events: none;
   transition: transform 180ms ease;
 }
+/* Au doigt, la séparation suit la piste du champ adverse, pas le centre
+   géométrique de la table (les bandeaux et la main sont asymétriques). */
+.rpg-battle--touch .card-table > .rpg-annonce-action {
+  grid-area: enemy;
+  inset: auto 0 0;
+  height: 0;
+}
+@media (orientation: portrait) {
+  .rpg-battle--touch .card-table > .rpg-annonce-action {
+    grid-area: ennemi;
+    bottom: -2px;
+  }
+}
 .rpg-annonce-action.is-avec-annonce-tour {
   transform: translateY(clamp(34px, 4.2vh, 44px));
 }
