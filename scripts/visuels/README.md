@@ -123,7 +123,7 @@ python3 scripts/visuels/make_lucia_liste_courses.py --lang ar  # arabe seul
 python3 scripts/visuels/make_lucia_liste_courses.py --out /tmp
 ```
 
-- `visuels/social/lucia-discussion-v7-messenger-{fr,en,dz}.png` (1080 × 1350)
+- `visuels/social/lucia-discussion-v8-messenger-{fr,en,dz}.png` (1080 × 1350)
 - seul élément visuel hors texte : l'avatar rond de Lucia dans l'en-tête
   (recadré sur son visage). Les bulles de Lucia sont à droite en FR/EN, à
   gauche en arabe (tout le reste passe en RTL).
@@ -134,7 +134,7 @@ python3 scripts/visuels/make_lucia_liste_courses.py --out /tmp
   mots. Les prix sont un décor, pas une donnée.
 - **troisième langue : derja algérienne en lettres latines** (`-dz`), pas en
   graphie arabe — donc lecture de gauche à droite, `3` = ع, `7` = ح, `9` = ق :
-  « Habibi, dour 3la soug f blasti. N7taj: » … « 7na f Vice City. Bab El Oued
+  « Djouz lel marché, n7taj : » … « 7na f Vice City. Bab El Oued
   3la 7 alaf kilomitr mn hna. » … « Khoud tayara idhan. W jib m3ak l msemen. »
   Total : « TOTAL: 12 450 DA · LIVRAISON: B TAYARA ».
 
@@ -151,7 +151,7 @@ python3 scripts/visuels/make_lucia_telephone.py            # FR, EN, AR
 python3 scripts/visuels/make_lucia_telephone.py --lang ar  # arabe seul
 ```
 
-- `visuels/social/lucia-discussion-v7-telephone-{fr,en,dz}.png` (1080 × 1350)
+- `visuels/social/lucia-discussion-v8-telephone-{fr,en,dz}.png` (1080 × 1350)
 - même palette messenger et mêmes bulles arrondies que la version plein cadre :
   bulles bleues de Jason, bulles roses de Lucia, fond de conversation blanc.
 - le combiné, la main et les boutons de la capture restent visibles : le gag

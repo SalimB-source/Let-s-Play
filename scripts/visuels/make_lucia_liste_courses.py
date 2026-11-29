@@ -103,7 +103,7 @@ LANGUES = {
         "dir": "ltr",
         "nom": "Lucia",
         "sous_titre": "l Jason · mawjouda dork",
-        "entrant_1": "Habibi, dour 3la soug f blasti. N7taj:",
+        "entrant_1": "Djouz lel marché, n7taj :",
         "courses": [
             "2 kilo smid r9i9, li mli7",
             "1 kilo tomatich + hmiss",
@@ -122,9 +122,9 @@ LANGUES = {
 }
 
 FICHIERS = {
-    "fr": "lucia-discussion-v7-messenger-fr.png",
-    "en": "lucia-discussion-v7-messenger-en.png",
-    "ar": "lucia-discussion-v7-messenger-dz.png",
+    "fr": "lucia-discussion-v8-messenger-fr.png",
+    "en": "lucia-discussion-v8-messenger-en.png",
+    "ar": "lucia-discussion-v8-messenger-dz.png",
 }
 
 

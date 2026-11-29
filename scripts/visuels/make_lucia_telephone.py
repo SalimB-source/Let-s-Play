@@ -55,9 +55,9 @@ SCALE = 2
 ENTETE_H = 96
 
 FICHIERS = {
-    "fr": "lucia-discussion-v7-telephone-fr.png",
-    "en": "lucia-discussion-v7-telephone-en.png",
-    "ar": "lucia-discussion-v7-telephone-dz.png",
+    "fr": "lucia-discussion-v8-telephone-fr.png",
+    "en": "lucia-discussion-v8-telephone-en.png",
+    "ar": "lucia-discussion-v8-telephone-dz.png",
 }
 
 CREDITS = {
