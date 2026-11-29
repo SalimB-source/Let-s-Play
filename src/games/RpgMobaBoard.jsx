@@ -1,3 +1,4 @@
+import { RpgFlashCarte, useFlashCartes } from './RpgFlashCarte.jsx';
 import { rpgActivationAttendProchainTour } from './rpgStatutsCreature.js';
 import { possedeClairvoyance } from './rpgClairvoyance.js';
 import { rpgEtapeVisuelleSite } from './rpgSitesLegendaires.js';
@@ -276,6 +277,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
   const [cible, setCible] = useState(null);
   const [etape, setEtape] = useState(initialiser === nouveau ? 'choix' : 'mulligan');
   const plateauRef = useRef(null);
+  const flashCarte = useFlashCartes(duel, duel);
   const armesAjoutees = useArmesAjoutees(duel, duel);
   const armesRetirees = useArmesRetirees(duel, duel);
   const effetsEnvol = useEnvolTransitions(duel, duel);
@@ -1670,6 +1672,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
   const reserveAscensionDisponible = etape === 'tour' && mainSide === 'joueur' && !iaAgit && !fini && !carte;
   return <main ref={plateauRef} onClickCapture={selectionAscension.intercepterClick} onPointerDownCapture={selectionAscension.intercepterPointer} onContextMenuCapture={selectionAscension.intercepterContexte} onKeyDownCapture={selectionAscension.intercepterClavier} className={`moba moba--${plateauMoba.id}${selectionAscension.rituel ? ' is-ascension-selecting' : ''}`} aria-label="MOBA, partie contre l’IA" data-moba-plateau={plateauMoba.id} style={{ '--moba-table': `url("${import.meta.env.BASE_URL}card-table.jpg")`, '--moba-map': `url("${import.meta.env.BASE_URL}${plateauMoba.fichier}")`, '--moba-card-back': `url("${import.meta.env.BASE_URL}dos-de-carte.jpg")`, '--rpg-dos-de-carte': `url("${import.meta.env.BASE_URL}dos-de-carte.jpg")` }}>
     {rendu && <EffetsSprite />}
+    <RpgFlashCarte evenement={flashCarte} />
     <CimetiereVols vols={volsCimetiere} />
     <RpgTempsForts evenements={rpgTempsForts({ combatFeed: duel.combatFeed, critiques: Object.fromEntries(Object.entries(combatFeedback?.critiques ?? {}).map(([id, effet]) => [id, { ...effet, name: effet.name ?? getEntity('joueur', id)?.name ?? getEntity('sorcier', id)?.name }])), voies: duel.moba.lanes })} />
     <RpgBordurePlateau plateau={plateauMoba.id} />

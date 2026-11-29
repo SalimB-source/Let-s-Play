@@ -1229,6 +1229,7 @@ export function rpgActiverCapacite(duel, cote, entiteId, cibleId, { attendreRepo
   entite.activationUtiliseeCeTour = true;
   entite.aActiveEffetCeTour = true;
   entite.ready = false;
+  journaliserFlashCarte(duel, cote, entite.id, carte.id, 'activation');
   const reponseIA = !duel.pvp && !duel.moba && cote === 'joueur';
   const sourceActivation = { id: entite.id, emplacement: Number.isInteger(entite.emplacement) ? entite.emplacement : camp.creatures.indexOf(entite), campPose: entite.campPose, distance: entite.distance, coupRapide: entite.coupRapide };
   if ((duel.pvp || attendreReponse || reponseIA)
@@ -2966,6 +2967,7 @@ function declencherHarakiri(duel, cote, entite) {
   const carte = duelCardById(entite.carteId);
   const honneur = Math.max(0, Number(carte?.honneur) || 0);
   if (!honneur || duel.moba?.winner) return;
+  journaliserFlashCarte(duel, cote, entite.id, entite.carteId, 'destruction');
   presenterEffet(duel, cote, entite.carteId);
   // La source morte ne maintient plus sa Résonance pendant sa dernière frappe.
   rafraichirAuras(duel);
@@ -3147,6 +3149,19 @@ function estProieDuChasseur(entite) {
 function bonusTraquePirates(attaquant, cible) {
   const bonus = Math.max(0, Number(duelCardById(attaquant?.carteId)?.traquePirates) || 0);
   return bonus > 0 && estProieDuChasseur(cible) ? bonus : 0;
+}
+
+/** Journal borné partagé par tous les flashs de cartes, sérialisable en PvP.
+ * Les effets sont signalés à leur déclenchement, y compris s'ils sont contrés. */
+function journaliserFlashCarte(duel, cote, entiteId, carteId, type, details = {}) {
+  const id = (Number(duel.flashCarteSeq) || 0) + 1;
+  duel.flashCarteSeq = id;
+  duel.flashCartes = [...(duel.flashCartes ?? []).slice(-127), { id, cote, entiteId, carteId, type, ...details }];
+}
+
+function journaliserEtapeSite(duel, cote, entite, carte, restants) {
+  if (carte?.kind !== 'site' || !/site légendaire/i.test(carte.typeLine ?? '')) return;
+  journaliserFlashCarte(duel, cote, entite.id, carte.id, 'site', { restants });
 }
 
 /** Enregistre un signal visuel séparé du journal narratif du combat. */
@@ -3554,7 +3569,7 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
     // JEU, avec ses statistiques de prise.
     ouvrirCale(duel, mort.cote, mort.entite, { enJeu: true });
     // MOBA combat deaths must pay Cargaison just like other death paths.
-    if (duel.moba) declencherCargaison(duel, mort.cote, mort.entite);
+    if (duel.moba) declencherCargaison(duel, mort.cote, mort.entite, true);
     journaliserDestruction(duel, mort.entite, mort.sourceElements);
     mort.declencherArme = armeDePorteurMort(duel, mort.cote, mort.entite);
     camp.creatures = camp.creatures.filter((candidate) => candidate.id !== mort.entite.id);
@@ -4284,10 +4299,11 @@ function ouvrirCale(duel, cote, entite, { enJeu = false } = {}) {
  * pioche N cartes — l'assurance du convoi. Même chemin de pioche que le
  * Kraken (`pioche`), jamais écrit en dégâts (règle de direction §11).
  */
-function declencherCargaison(duel, coteProprietaire, entite) {
+function declencherCargaison(duel, coteProprietaire, entite, mort = false) {
   const carte = duelCardById(entite.carteId);
   const n = Math.max(0, Number(carte?.cargaison) || 0);
   if (!n) return false;
+  if (mort) journaliserFlashCarte(duel, coteProprietaire, entite.id, entite.carteId, 'destruction');
   appliquer(duel, coteProprietaire, { type: 'pioche', amount: n },
     null, null, cardColors(carte), 'capacite', carte.id);
   duel.log.push(`Cargaison : ${entite.name} paie son assurance — ${
@@ -6537,6 +6553,7 @@ function declencherCapaciteDestruction(duel, cote, carte, carteId, entite = null
       (duel.effetsMortEnFile ??= []).push({ cote, carteId, entite: { id: entite?.id ?? null, mobaLane: entite?.mobaLane ?? null }, ...(tueur ? { tueur: { cote: tueur.cote, id: tueur.id } } : {}) });
       return { interrompu: true };
     }
+    journaliserFlashCarte(duel, cote, entite?.id ?? null, carteId, 'destruction');
     const ciblee = effet?.type === 'degats' && effet.cible === 'creature';
     if (!ciblee && attendreEffetCreature(duel, cote, carteId, entite?.id ?? null, null, 'destruction', null, null, null,
       { mortSansCible: true, ...(tueur ? { tueur: { cote: tueur.cote, id: tueur.id } } : {}), ...(entite?.mobaLane ? { mobaLane: entite.mobaLane } : {}) })) {
@@ -6657,8 +6674,12 @@ function declencherMortAlliee(duel, cote, victime) {
     if (duel.moba) {
       const impact = mobaPerdreVieAdverse(duel, cote, source.mobaLane, montant);
       if (!impact.ok) continue;
+      journaliserFlashCarte(duel, cote, source.id, source.carteId, 'destruction');
       journaliserDegatsCapaciteMoba(duel, { ...impact, laneId: source.mobaLane, targetSide: autre(cote), cardId: source.carteId, entityId: source.id, mortAlliee: true });
-    } else rpgInfligerSorcier(duel, autre(cote), montant);
+    } else {
+      journaliserFlashCarte(duel, cote, source.id, source.carteId, 'destruction');
+      rpgInfligerSorcier(duel, autre(cote), montant);
+    }
     duel.log.push(`${source.name} : la mort de ${victime.name} inflige ${montant} dégât${montant > 1 ? 's' : ''} à son adversaire.`);
   }
 }
@@ -6683,7 +6704,7 @@ function rejoindreCimetiere(duel, cote, entite, sourceElements, libelle, declenc
   // mort du capteur n'est pas un renvoi), et la Cargaison du mort paie son
   // assurance.
   ouvrirCale(duel, cote, entite, { enJeu: true });
-  declencherCargaison(duel, cote, entite);
+  declencherCargaison(duel, cote, entite, true);
   journaliserDestruction(duel, entite, sourceElements);
   const declencherArme = armeDePorteurMort(duel, cote, entite);
   const camp = duel[cote];
@@ -7154,6 +7175,7 @@ export function effetArriveePourCible(carte, cibleId) {
 function preparerArriveeDeRetour(duel, cote, carte, entite) {
   if (!carte?.arrivee || (!duel.moba && !duel.pvp && cote !== 'joueur')) return false;
   if (!arriveeCiblePortee(carte) || !arriveeACibleLegale(duel, cote, carte, entite.id)) return false;
+  journaliserFlashCarte(duel, cote, entite.id, carte.id, 'arrivee');
   duel.arriveeEnAttente = { cote, entiteId: entite.id, carteId: carte.id, retour: true,
     ...(rpgArriveeExigeAttaquant(duel, carte) ? { attaquants: duel.combatDeclare?.attaquants ?? [] } : {}) };
   duel.log.push(`${carte.name} revient : choisissez la cible de son effet d’arrivée.`);
@@ -7215,6 +7237,7 @@ function optionsArriveeMoba(duel, cote, carte, entite, options = null) {
 
 function appliquerArriveeDeRetour(duel, cote, carte, entite, options = null) {
   if (!carte?.arrivee) return false;
+  if (!options?.ignorerReponse) journaliserFlashCarte(duel, cote, entite.id, carte.id, 'arrivee');
   // Les retours programmés ont déjà une continuation sérialisable ; la
   // suspendre avant une arrivée sans cible, sans rejouer la présence créée.
   if (duel.transitionRetours && !options?.ignorerReponse && !arriveeCiblePortee(carte)
@@ -7408,6 +7431,7 @@ export function rpgActiverEffetReponse(duel, cote, entiteId, { reprendre = true 
     : { type: 'sorcier', cote: annonce.cote };
   if (annonce === duel.effetCreatureEnAttente) {
     payer(duel, cote, coutActivation(activation));
+    journaliserFlashCarte(duel, cote, entite.id, entite.carteId, 'reponse');
     entite.activationUtiliseeMatch = true;
     entite.activationUtiliseeCeTour = true;
     entite.aActiveEffetCeTour = true;
@@ -7823,6 +7847,7 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
   // tôt) : un pirate salue, un navire accoste au bruit du quai — des deux
   // camps, une seule fois par créature.
   journaliserArriveeCreature(duel, cote, entite);
+  journaliserEtapeSite(duel, cote, entite, carte, entite.heures?.restants);
   if (!duel.moba && carteId === 'sorcier-du-ressac-noir') rpgRessacMobaArrivee(duel, cote);
   if (entite.protection) {
     const couleur = labelCouleursProtection(entite.protection.contre);
@@ -7841,11 +7866,13 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
     }
     if (attaques.length) {
       const choix = attaques.includes(cibleId) ? cibleId : attaques[0];
+      journaliserFlashCarte(duel, cote, entite.id, carte.id, 'arrivee');
       duel.combatDeclare.ciblesAttaque[choix] = entite.id;
       duel.log.push(`${entite.name} intercepte l’Attaque ciblée de ${duel[autre(cote)].creatures.find((e) => e.id === choix)?.name}.`);
     }
   }
   if (carte.arrivee) {
+    journaliserFlashCarte(duel, cote, entite.id, carte.id, 'arrivee');
     // La désignation se fait **sur la table** : quand la page pose d'abord
     // (`cibleDifferee`) et qu'il reste une cible légale, l'arrivée attend son
     // tour — la créature est en jeu, le duel retient ce qu'il reste à désigner,
@@ -7926,6 +7953,7 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
         ? duel[autre(cote)].creatures.find((candidate) => candidate.id === cibleId)
         : meilleurePriseAbordage(duel, autre(cote), couleursAbordage, seuilAbordageArrivee);
       if (cibleAbordage && rpgPriseEnCaleLegale(cibleAbordage, couleursAbordage, seuilAbordageArrivee)) {
+        journaliserFlashCarte(duel, cote, entite.id, carte.id, 'arrivee');
         prendreEnCale(duel, entite, cibleAbordage, null, autre(cote));
       }
     }
@@ -7955,6 +7983,7 @@ export function rpgResoudreArriveeCiblee(duel, cote, cibleId, options = null) {
   if (attente.interceptionAttaque) {
     if (!entite) { duel.arriveeEnAttente = null; return { ok: false, raison: 'absente' }; }
     if (!attaquesInterceptables(duel, cote, entite).includes(cibleId)) return { ok: false, raison: 'cible' };
+    journaliserFlashCarte(duel, cote, entite.id, entite.carteId, 'arrivee');
     duel.combatDeclare.ciblesAttaque[cibleId] = entite.id;
     duel.arriveeEnAttente = Number.isFinite(attente.abordage)
       ? { cote, entiteId: entite.id, carteId: attente.carteId, abordage: attente.abordage, arriveeResolue: true }
@@ -8002,6 +8031,7 @@ export function rpgResoudreArriveeCiblee(duel, cote, cibleId, options = null) {
     }
     const carteSource = duelCardById(attente.carteId) ?? armeById(attente.carteId);
     const ciblePrise = duel[autre(cote)].creatures.find((candidate) => candidate.id === cibleId);
+    if (carte?.kind !== 'site' && carte?.id === entite.carteId) journaliserFlashCarte(duel, cote, entite.id, carte.id, 'arrivee');
     prendreEnCale(duel, entite, ciblePrise, null, autre(cote));
     // S'il reste aussi une cible d'arrivée à désigner, on garde l'attente
     // pour elle seule (le seuil d'Abordage est consommé).
@@ -8819,6 +8849,7 @@ function contrerAnnonce(duel, cote, carte, annonce = duel.annonce, source = null
     if (annonce.invocationSpeciale) rpgPayerCoutInvocationSpeciale(duel, annonce.cote, cible.id, annonce.choixCoutInvocation);
   }
   payer(duel, cote, cout);
+  if (source) journaliserFlashCarte(duel, cote, source.id, source.carteId, 'reponse');
   if (materiauxReponse.length) {
     const declenchements = [];
     for (const victime of materiauxReponse) {
@@ -10741,6 +10772,7 @@ function resoudreHeures(duel, ids = [...duel[duel.tour].creatures]) {
     if (duel.moba && (duel.moba.winner || !camp.creatures.some((e) => e.id === entite.id))) continue;
     if (!entite.heures) continue;
     entite.heures.restants -= 1;
+    journaliserEtapeSite(duel, duel.tour, entite, duelCardById(entite.carteId), Math.max(0, entite.heures.restants));
     if (entite.heures.restants > 0) {
       duel.log.push(`${entite.name} : ${entite.heures.restants} heure${entite.heures.restants > 1 ? 's' : ''} à compter.`);
       continue;
