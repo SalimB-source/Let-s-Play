@@ -9422,9 +9422,10 @@ export function rpgLancerAttaque(
       const atteignables = lignesActives(duel) && !duel.moba
         ? filtreLigne(attaquant, duel[adv].creatures, ciblesLegales)
         : ciblesLegales;
-      if (!ciblesDefenseur(atteignables, attaquant).some((entite) => entite.id === cible.id)) {
-        return { ok: false, raison: 'defenseur' };
-      }
+      const cibles = !duel.moba && duel.modeMana === RPG_MODE_MANA_ESSAI
+        ? rpgCiblesIndividuellesClassique(duel, cote, attaquant.id).cibles
+        : ciblesDefenseur(atteignables, attaquant).map((entite) => entite.id);
+      if (!cibles.includes(cible.id)) return { ok: false, raison: 'defenseur' };
     }
   }
 

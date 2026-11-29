@@ -1,6 +1,6 @@
 import { peutViserEnCombat } from './rpgClairvoyance.js';
 import { estDefenseur } from './rpgDefenseur.js';
-import { rpgCiblesIndividuellesClassique } from './rpgCombatIndividuelClassique.js';
+import { rpgCiblesIndividuellesClassique, rpgDefenseursPrioritairesClassique } from './rpgCombatIndividuelClassique.js';
 import { rpgMobaCiblesIndividuelles } from './rpgMobaAttaqueIndividuelle.js';
 import { mobaPartageVoie, mobaVoiesCombat } from './rpgMoba.js';
 
@@ -28,7 +28,7 @@ export function prioriteDefenseurVisuelle(duel, cote, attaquantId) {
     }
     prioritaires = choix.cibles.filter((id) => ids.has(id));
   } else {
-    prioritaires = choix.cibles.filter((id) => ennemis.some((e) => e.id === id && estDefenseur(e)));
+    prioritaires = rpgDefenseursPrioritairesClassique(duel, cote, attaquantId).map((e) => e.id);
   }
   if (!prioritaires.length) return null;
   const prioritairesSet = new Set(prioritaires);

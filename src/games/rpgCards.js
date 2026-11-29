@@ -527,7 +527,7 @@ export const RPG_CREATURE_CARDS = [
     element: 'tenebres', cost: 1, atk: 1, def: 2, rarity: 'commune',
     typeLine: 'Créature — Humain et Vampire', art: 'garde-du-voile',
     defenseur: true,
-    text: 'Défenseur — Les créatures adverses avec Attaque ciblée doivent le viser en priorité si elles le peuvent.',
+    text: 'Défenseur — Les créatures adverses doivent le viser en priorité si elles le peuvent.',
     flavor: 'Derrière lui, même les ombres peuvent dormir.',
   },
   {

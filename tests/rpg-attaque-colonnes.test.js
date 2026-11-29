@@ -32,7 +32,7 @@ const resout = (d, side, pvp) => pvp ? rpgPvpAppliquer(d, adv(side), { type: 'bl
 
 for (const side of ['joueur', 'sorcier']) for (const pvp of [false, true]) {
   test(`${side} ${pvp ? 'PvP' : 'classique'} : même colonne, frappe directe et ciblée ailleurs`, () => {
-    const d = partie(side, pvp), a = poser(d, side, 1), c = poser(d, adv(side), 2);
+    const d = partie(side, pvp), a = poser(d, side, 1), c = poser(d, adv(side), 3);
     assert.deepEqual(choix(d, side, a), { cibles: [], directe: true });
     const snapshot = JSON.stringify(d);
     assert.equal(declare(d, side, a, c.id, pvp).ok, false);
@@ -50,7 +50,7 @@ for (const side of ['joueur', 'sorcier']) for (const pvp of [false, true]) {
     const attaquant = d[side].creatures.find(e => e.id === a.id);
     const cible = d[adv(side)].creatures.find(e => e.id === c.id);
     assert.ok(declare(d, side, attaquant, cible.id, pvp).ok);
-    cible.emplacement = 1; const pv = cible.pv;
+    cible.emplacement = 2; const pv = cible.pv;
     const result = resout(d, side, pvp);
     assert.ok(result.ok);
     if (!pvp) assert.equal(result.annule, true);
@@ -70,7 +70,7 @@ for (const side of ['joueur', 'sorcier']) for (const pvp of [false, true]) {
 
 test('front et fond se partagent une colonne, pas les colonnes voisines', () => {
   const d = partie(), a = poser(d, 'joueur', 0), front = poser(d, 'sorcier', 1), fond = poser(d, 'sorcier', 4, 'tislit-des-aures');
-  assert.deepEqual(choix(d, 'joueur', a).cibles, [fond.id]);
+  assert.deepEqual(choix(d, 'joueur', a).cibles, [front.id, fond.id], 'le front voisin est une diagonale et ne masque pas le fond de la colonne');
   front.emplacement = 0;
   assert.deepEqual(choix(d, 'joueur', a).cibles, [front.id]);
   front.infiltration = true;
@@ -98,7 +98,7 @@ test('les colonnes suivent les déplacements, y compris en territoire adverse', 
 });
 
 test('les raccourcis et l’IA respectent les colonnes', () => {
-  const d = partie('sorcier'), a = poser(d, 'sorcier', 0), c = poser(d, 'joueur', 1);
+  const d = partie('sorcier'), a = poser(d, 'sorcier', 0), c = poser(d, 'joueur', 2);
   assert.equal(rpgAttaquerCreature(d, 'sorcier', a.id, c.id).raison, 'cible');
   d.joueur.pv = 1;
   assert.equal(rpgChoisirAttaqueIndividuelleClassiqueIA(d)?.cibleId, null);
@@ -133,7 +133,7 @@ test('un front inaccessible ne couvre pas une cible accessible au fond', () => {
 
 test('le plateau historique à une ligne utilise également les emplacements', () => {
   const d = partie('joueur', false, false), a = poser(d, 'joueur', 0), c = poser(d, 'sorcier', 1);
-  assert.deepEqual(choix(d, 'joueur', a), { cibles: [], directe: true });
+  assert.deepEqual(choix(d, 'joueur', a), { cibles: [c.id], directe: true });
   a.coupRapide = true;
   assert.ok(choix(d, 'joueur', a).cibles.includes(c.id));
 });
