@@ -27,7 +27,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-from arabic_text import ArabicText
+from arabic_text import ArabicText, runs
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
@@ -75,8 +75,8 @@ LANGUES = {
         "avant": "شعار Grand Theft Auto لا يستخدم خطًا داخليًا، بل خط",
         "accent": "Pricedown",
         "apres": "المستوحى من شارة «The Price Is Right».",
-        "note": "خط من تصميم Ray Larabie (Typodermic)، تستخدمه روكستار منذ "
-                "GTA III عام 2001.",
+        "note": "خط من تصميم Ray Larabie في Typodermic، تستخدمه روكستار "
+                "منذ GTA III عام 2001.",
         "pied": "TYPODERMICFONTS.COM · LET’S PLAY",
     },
 }
@@ -138,6 +138,7 @@ def rendre(lang: str) -> Image.Image:
         f_kicker = ArabicText(FONTS / "Tajawal-Bold.ttf", 30)
         f_phrase = ArabicText(FONTS / "Tajawal-Bold.ttf", taille)
         f_note = ArabicText(FONTS / "Tajawal-Regular.ttf", 27)
+        f_latin_note = latin("Inter-400.ttf", 27)
         f_pied = latin("Inter-600.ttf", 20)   # latin : jamais recomposé
     else:
         f_kicker = latin("Inter-700.ttf", 26)
@@ -146,6 +147,7 @@ def rendre(lang: str) -> Image.Image:
         f_pied = latin("Inter-600.ttf", 20)
     # Le mot mis en avant est toujours latin : il se compose avec PIL.
     f_accent = latin("Anton.ttf", round(taille * 1.28))
+    f_latin = latin("Inter-600.ttf", taille)
 
     img = fond()
     tile = bandeau()
@@ -176,27 +178,58 @@ def rendre(lang: str) -> Image.Image:
     y = PHOTO_TOP + PHOTO_H + 46
 
     if rtl:
-        # Composition manuelle : le nom latin « Pricedown » occupe sa propre
-        # ligne, en Anton jaune, alignée sur la même marge droite.
-        for ligne in f_phrase.wrap(data["avant"], largeur):
-            f_phrase.draw(img, (droite, y + interligne // 2), ligne, WHITE,
-                          anchor="rm")
-            y += interligne
+        # Jetons : un mot arabe à la fois (HarfBuzz lie ses lettres), mais un
+        # groupe latin entier d'un seul tenant — sinon « The Price Is Right »
+        # se poserait de droite à gauche, mot après mot. Le nom mis en avant
+        # est un jeton à part, composé en Anton.
+        jetons = []          # (texte, largeur, genre) dans l'ordre logique
+        for direction, morceau in runs(data["avant"] + " " + data["accent"]
+                                       + " " + data["apres"]):
+            if direction == "sp":
+                continue
+            if direction == "ltr":
+                # Les mots latins voisins forment une seule chaîne LTR.
+                groupe = morceau.split()
+                if groupe == [data["accent"]]:
+                    jetons.append((data["accent"],
+                                   f_accent.getlength(data["accent"]), "acc"))
+                else:
+                    texte = " ".join(groupe)
+                    jetons.append((texte, _latin_width(texte, f_latin), "ltr"))
+            else:
+                for mot in morceau.split():
+                    jetons.append((mot, f_phrase.width(mot), "ar"))
+        esp = f_phrase.width(" ")
 
-        acc_w = f_accent.getlength(data["accent"])
-        yc = y + interligne // 2
-        ombre = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        ImageDraw.Draw(ombre).text((droite - acc_w + 4, yc + 4), data["accent"],
-                                   font=f_accent, fill=(24, 10, 52, 140),
-                                   anchor="lm")
-        img.paste(ombre.filter(ImageFilter.GaussianBlur(3)), (0, 0), ombre)
-        draw.text((droite - acc_w, yc), data["accent"], font=f_accent,
-                  fill=TITLE, anchor="lm")
-        y += interligne + 6
+        lignes, ligne, courant = [], [], 0.0
+        for jeton in jetons:
+            essai = courant + (0 if not ligne else esp) + jeton[1]
+            if ligne and essai > largeur:
+                lignes.append(ligne)
+                ligne, courant = [], 0.0
+                essai = jeton[1]
+            ligne.append(jeton)
+            courant = essai
+        if ligne:
+            lignes.append(ligne)
 
-        for ligne in f_phrase.wrap(data["apres"], largeur):
-            f_phrase.draw(img, (droite, y + interligne // 2), ligne, WHITE,
-                          anchor="rm")
+        for ligne in lignes:
+            x = droite
+            yc = y + interligne // 2
+            for texte, l, genre in ligne:
+                x -= l
+                if genre == "acc":
+                    ombre = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+                    ImageDraw.Draw(ombre).text((x + 4, yc + 4), texte,
+                                               font=f_accent,
+                                               fill=(24, 10, 52, 140), anchor="lm")
+                    img.paste(ombre.filter(ImageFilter.GaussianBlur(3)), (0, 0), ombre)
+                    draw.text((x, yc), texte, font=f_accent, fill=TITLE, anchor="lm")
+                elif genre == "ltr":
+                    draw.text((x, yc), texte, font=f_latin, fill=WHITE, anchor="lm")
+                else:
+                    f_phrase.draw(img, (x, yc), texte, WHITE, anchor="lm")
+                x -= esp
             y += interligne
     else:
         # Placement mot à mot, le mot accent composé dans sa propre fonte.
@@ -235,7 +268,7 @@ def rendre(lang: str) -> Image.Image:
                     draw.text((x, yc), texte, font=f_accent, fill=TITLE, anchor="lm")
                     x += acc_w
                 else:
-                    draw.text((x, yc), texte, font=f_phrase, fill=WHITE, anchor="lm")
+                    draw.text((x, yc), texte, font=f_latin, fill=WHITE, anchor="lm")
                     x += draw.textlength(texte, font=f_phrase)
             y += interligne
 
@@ -244,8 +277,43 @@ def rendre(lang: str) -> Image.Image:
     draw.rectangle([gauche, y, gauche + 96, y + 6], fill=BAR)
     y += 30
     if rtl:
-        for ligne in f_note.wrap(data["note"], largeur):
-            f_note.draw(img, (droite, y + 20), ligne, MUTED, anchor="rm")
+        # Même principe que la phrase : jetons posés de droite à gauche, un
+        # groupe latin restant d'un seul tenant (donc lisible).
+        jetons = []
+        for direction, morceau in runs(data["note"]):
+            if direction == "sp":
+                continue
+            if direction == "ltr":
+                groupe = " ".join(morceau.split())
+                jetons.append((groupe, f_latin_note.getlength(groupe), "ltr"))
+            else:
+                for mot in morceau.split():
+                    jetons.append((mot, f_note.width(mot), "ar"))
+        esp = f_note.width(" ")
+        lignes, ligne, courant = [], [], 0.0
+        for jeton in jetons:
+            essai = courant + (0 if not ligne else esp) + jeton[1]
+            if ligne and essai > largeur:
+                lignes.append(ligne)
+                ligne, courant = [], 0.0
+                essai = jeton[1]
+            ligne.append(jeton)
+            courant = essai
+        if ligne:
+            lignes.append(ligne)
+
+        y += 20
+        for ligne in lignes:
+            x = droite
+            yc = y
+            for texte, l, genre in ligne:
+                x -= l
+                if genre == "ltr":
+                    draw.text((x, yc), texte, font=f_latin_note, fill=MUTED,
+                              anchor="lm")
+                else:
+                    f_note.draw(img, (x, yc), texte, MUTED, anchor="lm")
+                x -= esp
             y += 40
     else:
         for ligne in _wrap(data["note"], f_note, largeur, draw):
@@ -260,6 +328,10 @@ def rendre(lang: str) -> Image.Image:
     else:
         draw.text((gauche, 1278), data["pied"], font=f_pied, fill=MUTED)
     return img
+
+
+def _latin_width(texte: str, font) -> float:
+    return font.getlength(texte)
 
 
 def _wrap(texte: str, font, largeur: float, draw) -> list[str]:

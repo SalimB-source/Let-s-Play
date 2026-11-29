@@ -15,30 +15,93 @@ import uharfbuzz as hb
 from PIL import Image, ImageDraw
 
 
-def _runs(text: str):
-    """Découpe le texte logique en segments : arabe (RTL), latin/chiffres (LTR), espaces.
+ARABIC_RANGES = (
+    ("\u0600", "\u06ff"),   # arabe, ponctuation arabe (، ؛ ؟), chiffres arabes
+    ("\u0750", "\u077f"),   # supplément arabe
+    ("\u08a0", "\u08ff"),   # arabe étendu-A
+    ("\ufb50", "\ufdff"),   # formes de présentation A
+    ("\ufe70", "\ufeff"),   # formes de présentation B
+)
 
-    Chaque espace devient un segment à part, placé entre les deux morceaux de
-    texte : il garde ainsi sa place dans un paragraphe de base RTL, sans doubler
-    ni coller les mots aux nombres.
+
+def _char_kind(ch: str) -> str:
+    """Direction d'un caractère : ltr, rtl, sp (espace) ou neu (neutre).
+
+    Seules les lettres et les chiffres latins sont « forts » à gauche : la
+    ponctuation latine (point, virgule, guillemets, parenthèses) est neutre et
+    se rattache au mot voisin, comme le veut l'algorithme bidi.
     """
-    runs, buf, kind = [], "", None
+    if ch.isspace():
+        return "sp"
+    if ch.isascii() and ch.isalnum():
+        return "ltr"
+    for bas, haut in ARABIC_RANGES:
+        if bas <= ch <= haut:
+            return "rtl"
+    return "neu"
+
+
+def _runs(text: str):
+    """Découpe le texte logique en segments ltr / rtl / sp, ordre logique.
+
+    Règles appliquées, dans cet ordre :
+
+    1. une ponctuation **collée** à un mot prend la direction de ce mot
+       (« » autour d'un titre latin, « : » après un mot arabe) ;
+    2. un neutre isolé entre deux directions opposées prend la direction du
+       paragraphe, ici RTL (UAX #9, règle N2) ;
+    3. un espace entre deux segments de même direction appartient à ce segment
+       — sinon « The Price Is Right » se poserait à l'envers.
+    """
+    brut: list[list] = []
     for ch in text:
-        if ch.isspace():
-            k = "sp"
-        elif (ch.isascii() and ch.isalnum()) or (ch.isascii() and ch in "/:.%-+&'"):
-            k = "ltr"
+        k = _char_kind(ch)
+        if brut and brut[-1][0] == k:
+            brut[-1][1] += ch
         else:
-            k = "rtl"
-        if kind is None:
-            kind = k
-        if k != kind:
-            runs.append((kind, buf))
-            buf, kind = "", k
-        buf += ch
-    if buf:
-        runs.append((kind, buf))
-    return runs
+            brut.append([k, ch])
+
+    # 1. Ponctuation collée : on regarde le caractère juste avant / après.
+    for i, run in enumerate(brut):
+        if run[0] != "neu":
+            continue
+        avant = brut[i - 1][0] if i > 0 else None
+        apres = brut[i + 1][0] if i + 1 < len(brut) else None
+        colle_gauche = avant in ("ltr", "rtl")
+        colle_droite = apres in ("ltr", "rtl")
+        if colle_droite and not colle_gauche:
+            run[0] = apres
+        elif colle_gauche and not colle_droite:
+            run[0] = avant
+        elif colle_gauche and colle_droite:
+            run[0] = apres if avant != apres else avant
+        else:
+            run[0] = "rtl"      # 2. neutre isolé : direction du paragraphe
+
+    # 3. Espaces entre deux segments de même direction : fusionnés.
+    directions = [k for k, _ in brut]
+    for i, run in enumerate(brut):
+        if run[0] != "sp":
+            continue
+        gauche = next((directions[j] for j in range(i - 1, -1, -1)
+                       if directions[j] not in ("sp", "neu")), None)
+        droite = next((directions[j] for j in range(i + 1, len(directions))
+                       if directions[j] not in ("sp", "neu")), None)
+        if gauche == droite and gauche in ("ltr", "rtl"):
+            run[0] = gauche
+
+    fusion: list[list] = []
+    for kind, buf in brut:
+        if fusion and fusion[-1][0] == kind:
+            fusion[-1][1] += buf
+        else:
+            fusion.append([kind, buf])
+    return [(k, b) for k, b in fusion]
+
+
+def runs(text: str):
+    """Segments (direction, texte) dans l'ordre logique — API publique."""
+    return _runs(text)
 
 
 class ArabicText:

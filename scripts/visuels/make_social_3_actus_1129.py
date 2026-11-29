@@ -133,9 +133,9 @@ LANGUES = {
              "Unreal Engine 5 وإصدار مادي، دون موعد.",
              "gaming-alien-isolation-2.jpg", 0.50),
         ],
-        # Latin en tête, arabe en fin de ligne : le moteur bidi place les
-        # domaines à gauche et la mention « مصادر رسمية » à droite.
-        "sources": ("TAKE2GAMES.COM · EA.COM · SEGA.COM · مصادر رسمية"),
+        # Ordre logique : la mention arabe vient d'abord (elle sera posée à
+        # droite), puis les domaines latins, qui gardent leur sens de lecture.
+        "sources": ("مصادر رسمية · TAKE2GAMES.COM · EA.COM · SEGA.COM"),
     },
 }
 
@@ -236,6 +236,9 @@ def rendre(lang: str) -> Image.Image:
         f_titre_actu = ArabicText(FONTS / "Tajawal-Black.ttf", 40)
         f_resume = ArabicText(FONTS / "Tajawal-Regular.ttf", 24)
         f_sources = ArabicText(FONTS / "Tajawal-Bold.ttf", 18)
+        # Le latin du pied est mesuré dans la même fonte et composé par PIL :
+        # deux moteurs de rendu mélangés finissent toujours par se chevaucher.
+        f_sources_lat = latin("Inter-600.ttf", 18)
     else:
         f_kicker = latin("Inter-700.ttf", 26)
         f_titre = latin("Anton.ttf", 70)
@@ -343,11 +346,75 @@ def rendre(lang: str) -> Image.Image:
     # compose le texte en segments séparés par « · » et on mesure chaque ligne
     # avant de la poser — jamais de retrait hérité du saut de ligne.
     lignes: list[str] = []
-    for morceau in [m.strip() for m in data["sources"].split("·") if m.strip()]:
+    morceaux = [m.strip() for m in data["sources"].split("·") if m.strip()]
+    if rtl:
+        # Ordre logique (mention arabe d'abord, domaines ensuite), mais chaque
+        # segment est dessiné dans le bon sens, de la droite vers la gauche :
+        # « TAKE2GAMES.COM » ne se lit jamais à l'envers.
+        sep = " · "
+        x, y_pied = W - 64, 1256
+        for n, morceau in enumerate(morceaux):
+            if n:
+                w = f_sources_lat.getlength(sep)
+                x -= w
+                draw.text((x, y_pied), sep, font=f_sources_lat, fill=MUTED)
+            if morceau.isascii():
+                w = f_sources_lat.getlength(morceau)
+                x -= w
+                draw.text((x, y_pied), morceau, font=f_sources_lat, fill=MUTED)
+            else:
+                w = f_sources.width(morceau)
+                x -= w
+                f_sources.draw(img, (x, y_pied), morceau, MUTED, anchor="la")
+        return img
+
+    lignes: list[str] = []
+    morceaux = [m.strip() for m in data["sources"].split("·") if m.strip()]
+    if rtl:
+        # Composition segment par segment, de droite à gauche : la mention
+        # arabe tombe à droite, chaque domaine latin garde son sens de lecture
+        # (« TAKE2GAMES.COM » ne se lit jamais à l'envers).
+        sep = " · "
+        x, y_pied = W - 64, 1256
+        for n, morceau in enumerate(morceaux):
+            w_sep = f_sources_lat.getlength(sep) if n else 0
+            if n:
+                x -= w_sep + 6
+                draw.text((x + w_sep + 6, y_pied), sep, font=f_sources_lat,
+                          fill=MUTED, anchor="ra")
+            if morceau.isascii():
+                w = f_sources_lat.getlength(morceau)
+                draw.text((x - w, y_pied), morceau, font=f_sources_lat,
+                          fill=MUTED)
+                x -= w
+            else:
+                w = f_sources.width(morceau)
+                f_sources.draw(img, (x - w, y_pied), morceau, MUTED, anchor="ra")
+                x -= w
+        return img
+
+    lignes: list[str] = []
+    morceaux = [m.strip() for m in data["sources"].split("·") if m.strip()]
+    if rtl:
+        # Composition segment par segment, de droite à gauche : la mention
+        # arabe tombe à droite, chaque domaine latin garde son sens de lecture
+        # (« TAKE2GAMES.COM » ne se lit jamais à l'envers).
+        sep = " · "
+        x, y_pied = W - 64, 1252
+        for n, morceau in enumerate(morceaux):
+            if n:
+                w = f_sources.width(sep)
+                f_sources.draw(img, (x - w, y_pied), sep, MUTED, anchor="ra")
+                x -= w
+            w = f_sources.width(morceau)
+            f_sources.draw(img, (x - w, y_pied), morceau, MUTED, anchor="ra")
+            x -= w
+        return img
+
+    lignes: list[str] = []
+    for morceau in morceaux:
         essai = f"{lignes[-1]} · {morceau}" if lignes else morceau
-        largeur = (f_sources.width(essai) if rtl
-                   else draw.textlength(essai, font=f_sources))
-        if lignes and largeur > W - 128:
+        if lignes and draw.textlength(essai, font=f_sources) > W - 128:
             lignes.append(morceau)
         else:
             if lignes:
@@ -355,10 +422,7 @@ def rendre(lang: str) -> Image.Image:
             else:
                 lignes.append(essai)
     for n, ligne in enumerate(lignes[:3]):
-        if rtl:
-            f_sources.draw(img, (W - 64, 1252 + n * 32), ligne, MUTED, anchor="ra")
-        else:
-            draw.text((64, 1254 + n * 32), ligne, font=f_sources, fill=MUTED)
+        draw.text((64, 1254 + n * 32), ligne, font=f_sources, fill=MUTED)
 
     return img
 

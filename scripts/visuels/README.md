@@ -130,9 +130,10 @@ licence, et la fonte n’est pas embarquée (son usage en webfont ou dans un jeu
 est payant) : `Pricedown` est écrit en Anton, le lettrage officiel se charge de
 montrer la fonte.
 
-Règles bidi : pas de virgule décimale ; **`Pricedown` occupe sa propre ligne en
-arabe** (aucun mélange de directions dans une même ligne) ; le pied est une
-chaîne latine composée par PIL, jamais recomposée par HarfBuzz.
+Règles bidi : pas de virgule décimale ; le latin se lit **toujours de gauche à
+droite** — les segments latins sont regroupés (`The Price Is Right` d'un seul
+tenant) et posés lettre à lettre par PIL, jamais renversés par le moteur arabe
+(voir `arabic_text.runs()`).
 
 ## The Game Awards 2026 — les nommés au jeu de l’année
 
