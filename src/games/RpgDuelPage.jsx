@@ -1,4 +1,5 @@
-import { RpgFlashCarte, useFlashCartes } from './RpgFlashCarte.jsx';
+import { RpgFlashCarte, useFlashCartes, useBloquerInteractionsFlash } from './RpgFlashCarte.jsx';
+import { creerMinuteriesPause } from './rpgMinuteriesPause.js';
 import { rpgActivationAttendProchainTour } from './rpgStatutsCreature.js';
 import { peutViserEnCombat, possedeClairvoyance } from './rpgClairvoyance.js';
 import { equipementRetire } from './rpgEquipementsRetires.js';
@@ -8536,6 +8537,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const timerSortRef = useRef(null);
   const timerSortSorcierRef = useRef(null);
   const timersRef = useRef([]);
+  const minuteriesJeuRef = useRef(null);
+  if (!minuteriesJeuRef.current) minuteriesJeuRef.current = creerMinuteriesPause();
   // Un seul enchaînement de pas du sorcier peut courir à la fois : deux files
   // entrelacées déplaceraient deux créatures dans le même battement.
   const filePasSorcierRef = useRef(false);
@@ -8555,14 +8558,12 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const xpAvantDuelRef = useRef({ session: sessionDuelRef.current, xp: profilJoueur?.xp ?? 0 });
   const later = (fn, ms) => {
     const session = sessionDuelRef.current;
-    const id = window.setTimeout(() => {
-      timersRef.current = timersRef.current.filter((timer) => timer !== id);
-      if (sessionDuelRef.current !== session) return;
-      fn();
+    minuteriesJeuRef.current.ajouter(() => {
+      if (sessionDuelRef.current === session) fn();
     }, ms);
-    timersRef.current.push(id);
   };
   const annulerMinuteriesDuTour = () => {
+    minuteriesJeuRef.current.vider();
     timersRef.current.forEach((id) => window.clearTimeout(id));
     timersRef.current = [];
     // Une file de pas coupée ne doit pas laisser son verrou fermé : le
@@ -8570,6 +8571,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     filePasSorcierRef.current = false;
   };
   useEffect(() => () => {
+    minuteriesJeuRef.current.vider();
     timersRef.current.forEach((id) => window.clearTimeout(id));
     animationsVisuellesTimersRef.current.forEach((id) => window.clearTimeout(id));
     if (timerSortRef.current) window.clearTimeout(timerSortRef.current);
@@ -8760,9 +8762,13 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       if (timerVolRef.current) window.clearTimeout(timerVolRef.current);
       timerVolRef.current = null;
       const action = actionVolRef.current;
-      actionVolRef.current = null;
-      setCarteEnVol((current) => (current ? null : current));
-      action?.resoudre();
+      if (!action) return;
+      later(() => {
+        if (actionVolRef.current !== action) return;
+        actionVolRef.current = null;
+        setCarteEnVol((current) => (current ? null : current));
+        action.resoudre();
+      }, 0);
     }, 2500);
     return () => window.clearTimeout(secours);
   }, [carteEnVol?.token]);
@@ -9093,6 +9099,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
 
   const duel = duelRef.current;
   const flashCarte = useFlashCartes(duel, modePvp ? `pvp:${pvp?.code ?? ''}` : duel, ecran === 'partie');
+  useBloquerInteractionsFlash(Boolean(flashCarte));
+  useLayoutEffect(() => { minuteriesJeuRef.current.suspendre(Boolean(flashCarte)); }, [flashCarte]);
   const armesAjoutees = useArmesAjoutees(duel, modePvp ? `pvp:${pvp?.code ?? ''}` : duel);
   const armesRetirees = useArmesRetirees(duel, modePvp ? `pvp:${pvp?.code ?? ''}` : duel);
   const effetsEnvol = useEnvolTransitions(duel, modePvp ? `pvp:${pvp?.code ?? ''}` : duel);
@@ -9239,8 +9247,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // leçon guidée ce choix n'est pas une étape : le faire avant de reprendre
   // le parcours évite de bloquer les attaques et les cartes derrière le voile.
   useEffect(() => {
-    if (tutorielActif && tutorielCourant && choisirManaTutoriel(duel, tutorielCourant)) force();
-  }, [tutorielActif, tutorielCourant, duel?.tour, duel?.joueur?.manaChoixEnAttente]);
+    if (!flashCarte && tutorielActif && tutorielCourant && choisirManaTutoriel(duel, tutorielCourant)) force();
+  }, [flashCarte, tutorielActif, tutorielCourant, duel?.tour, duel?.joueur?.manaChoixEnAttente]);
 
   // Une étape d'attente se referme toute seule quand la table offre ce qu'elle
   // attend : le tour revient au joueur, l'assaut adverse est déclaré. Aucune
@@ -10892,12 +10900,14 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     jouerSfx('whoosh');
     setCarteEnVol({ token, carteId: carte.id, kind: carte.kind === 'terrain' ? 'terrain' : 'creature', handIndex: index, emplacement: Number.isInteger(emplacement) ? emplacement : null, phase: 'pending' });
     const timer = window.setTimeout(() => {
-      if (timerVolRef.current !== timer) return;
-      timerVolRef.current = null;
-      const action = actionVolRef.current;
-      actionVolRef.current = null;
-      setCarteEnVol((current) => current?.token === token ? null : current);
-      if (action?.token === token) action.resoudre();
+      later(() => {
+        if (timerVolRef.current !== timer) return;
+        timerVolRef.current = null;
+        const action = actionVolRef.current;
+        actionVolRef.current = null;
+        setCarteEnVol((current) => current?.token === token ? null : current);
+        if (action?.token === token) action.resoudre();
+      }, 0);
     }, 720);
     timerVolRef.current = timer;
   };
@@ -13804,7 +13814,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // Le tutoriel conserve son choix de bloqueurs. En duel
   // individuel, seuls les choix déjà ouverts ou une carte jouable retiennent
   // l'attaque ; on revérifie après chaque réponse et à l'expiration du délai.
-  const resolutionAttaqueAutomatique = Boolean(!modePvp && !tutorielActif && !combatCollectif && combatEntrant?.coteAttaquant === 'sorcier'
+  const resolutionAttaqueAutomatique = Boolean(!flashCarte && !modePvp && !tutorielActif && !combatCollectif && combatEntrant?.coteAttaquant === 'sorcier'
     && combatEntrant.cibleIndividuelle && duel.combatDeclare?.cote === 'sorcier' && duel.fenetreReponse
     && !rpgVainqueur(duel) && !duel.annonce && !duel.arriveeEnAttente && !duel.effetCreatureEnAttente
     && !duel.destructionsEnAttente?.length && !duel.siteEnAttente && !duel.boualemEnAttente && !duel.defausseEnAttente

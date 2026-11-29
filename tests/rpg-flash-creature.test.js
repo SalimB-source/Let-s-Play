@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { rpgNouveauDuel, rpgJouerCreature, rpgActiverCapacite, rpgActiverEffetReponse, rpgResoudreEffetCreatureEnAttente, rpgActionsEtat, rpgResoudreRenfortChoisi } from '../src/games/rpgDuel.js';
 import { rpgPvpAppliquer, rpgPvpVue } from '../src/games/rpgPvp.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaActiverCapacite, rpgMobaActiverEffetReponse } from '../src/games/rpgMobaLocal.js';
-import { nouveauxFlashsCartes } from '../src/games/rpgFlashCartes.js';
+import { nouveauxFlashsCartes, rpgFlashCarteAffichable } from '../src/games/rpgFlashCartes.js';
 
 function partie(mode, cote = 'joueur') {
   const deck = Array(30).fill('chien-du-guet');
@@ -33,6 +33,7 @@ for (const mode of ['classique', 'pvp', 'moba']) for (const cote of ['joueur', '
     const actuel = d[cote].creatures.find(e => e.id === source.id); actuel.malInvocation = false;
     assert.ok(effectuer().ok);
     assert.deepEqual(flashs(d).map(e => e.type), ['arrivee', 'activation']);
+    assert.deepEqual(nouveauxFlashsCartes(d, 0).filter(rpgFlashCarteAffichable).map(e => e.type), ['activation']);
     assert.equal(flashs(d)[1].entiteId, source.id);
     assert.equal(flashs(d)[1].cote, cote);
   });
@@ -69,6 +70,7 @@ test('un effet annoncé puis contré affiche les deux créatures, sans répétit
   assert.equal(rpgActiverCapacite(d, 'sorcier', a.id, null, { attendreReponse: true }).effetEnAttente, true);
   assert.ok(rpgActiverEffetReponse(d, 'joueur', vipere.id).ok);
   assert.deepEqual(flashs(d).map(e => e.type), ['arrivee', 'activation', 'reponse']);
+  assert.deepEqual(nouveauxFlashsCartes(rpgPvpVue(d, 'joueur'), 0).filter(rpgFlashCarteAffichable).map(e => e.type), ['activation', 'reponse']);
   assert.equal(flashs(d).at(-1).entiteId, vipere.id);
   assert.equal(rpgResoudreEffetCreatureEnAttente(d, 'joueur').ok, false);
   assert.equal(flashs(d).length, 3);

@@ -6,18 +6,18 @@ const css = readFileSync(new URL('../src/games/rpg-flash-carte.css', import.meta
 const composant = readFileSync(new URL('../src/games/RpgFlashCarte.jsx', import.meta.url), 'utf8');
 
 test('la carte est agrandie tout en restant dans le viewport, même en paysage', () => {
-  assert.match(css, /width:\s*min\(72vw,\s*360px,\s*60vh\)/);
+  assert.match(css, /width:\s*min\(64vw,\s*320px,\s*53vh\)/);
   assert.match(css, /aspect-ratio:\s*4\s*\/\s*5/);
   for (const [largeur, hauteur] of [[1440, 900], [390, 844], [844, 390], [320, 568]]) {
-    const largeurCarte = Math.min(largeur * .72, 360, hauteur * .60);
-    assert.ok(largeurCarte <= largeur * .72);
-    assert.ok(largeurCarte * 5 / 4 <= hauteur * .75);
+    const largeurCarte = Math.min(largeur * .64, 320, hauteur * .53);
+    assert.ok(largeurCarte <= largeur * .64);
+    assert.ok(largeurCarte * 5 / 4 <= hauteur * .6625);
     assert.ok(largeurCarte > Math.min(largeur * .31, 190, hauteur * .28));
   }
 });
 
 test('éclair à l’ouverture puis fondu de fermeture dans la seconde prévue', () => {
-  assert.match(composant, /RPG_FLASH_CARTE_DUREE\s*=\s*1000/);
+  assert.match(readFileSync(new URL('../src/games/rpgFlashCartes.js', import.meta.url), 'utf8'), /RPG_FLASH_CARTE_DUREE\s*=\s*1000/);
   assert.match(css, /animation:\s*rpg-site-flash-carte 1s linear both/);
   assert.match(css, /animation:\s*rpg-site-flash-eclat 1s linear both/);
   assert.match(css, /@keyframes rpg-site-flash-eclat\s*\{[\s\S]*?8%\s*\{\s*opacity:\s*\.8;\s*\}[\s\S]*?30%, 100%\s*\{\s*opacity:\s*0;/);

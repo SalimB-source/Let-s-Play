@@ -1,3 +1,4 @@
+import { nouveauxFlashsCartes, rpgFlashCarteAffichable, RPG_FLASH_CARTE_DUREE } from '../games/rpgFlashCartes.js';
 /**
  * Le Sablier en ligne — l'arbitre.
  * --------------------------------
@@ -313,6 +314,7 @@ export function creerArbitre({
     if (duel.statut !== 'en_cours' || !duel.echeance) return duel;
     if (maintenant() < Date.parse(duel.echeance)) return duel;
     const etat = duel.etat;
+    const sequenceFlash = Number(etat.flashCarteSeq) || 0;
     rpgPvpBrancherHasard(etat);
     const noms = await nomsDuDuel(duel);
     etat.retards = etat.retards ?? { joueur: 0, sorcier: 0 };
@@ -446,8 +448,12 @@ export function creerArbitre({
         ...(await issue(duel, etat)),
       };
     }
-    patch.dernier_coup = new Date(maintenant()).toISOString();
-    patch.echeance = echeanceDe(maintenant());
+    const depart = maintenant();
+    const dureeFlash = nouveauxFlashsCartes(etat, sequenceFlash).filter(rpgFlashCarteAffichable).length * RPG_FLASH_CARTE_DUREE;
+    if (dureeFlash) etat.flashPauseJusqua = depart + dureeFlash;
+    else delete etat.flashPauseJusqua;
+    patch.dernier_coup = new Date(depart).toISOString();
+    patch.echeance = echeanceDe(depart + dureeFlash);
     const maj = await magasin.mettreAJourDuel(duel.code, duel.seq, patch);
     return maj ?? (await magasin.duelParCode(duel.code)) ?? duel;
   }
@@ -593,11 +599,17 @@ export function creerArbitre({
 
       duel = await verifierHorloge(duel);
       if (duel.statut !== 'en_cours') return etatPublic(duel, vu.siege);
+      if (duel.seq !== seq) return refus(409, 'sequence', { seq: duel.seq, etat: rpgPvpVue(duel.etat, vu.siege) });
 
       const etat = duel.etat;
+      // Une capacité déclenchée par le coup précédent garde la table gelée
+      // côté arbitre aussi ; impossible de passer outre depuis un autre client.
+      const restePause = Math.max(0, (Number(etat.flashPauseJusqua) || 0) - maintenant());
+      if (restePause > 0) return refus(409, 'flash-en-cours', { reste: restePause, seq: duel.seq });
       rpgPvpBrancherHasard(etat);
       const noms = await nomsDuDuel(duel);
       const debutLog = etat.log.length;
+      const sequenceFlash = Number(etat.flashCarteSeq) || 0;
       const resultat = rpgPvpAppliquer(etat, vu.siege, corps.intention);
       if (!resultat.ok) {
         return refus(400, resultat.raison, {
@@ -619,12 +631,16 @@ export function creerArbitre({
       }
 
       const depart = maintenant();
+      const dureeFlash = nouveauxFlashsCartes(etat, sequenceFlash).filter(rpgFlashCarteAffichable).length * RPG_FLASH_CARTE_DUREE;
+      if (dureeFlash) etat.flashPauseJusqua = depart + dureeFlash;
+      else delete etat.flashPauseJusqua;
       const patch = {
         etat,
         seq: duel.seq + 1,
         tour: etat.tour,
         dernier_coup: new Date(depart).toISOString(),
-        echeance: echeanceDe(depart),
+        // Le temps de lecture ne consomme pas le temps de jeu du prochain camp.
+        echeance: echeanceDe(depart + dureeFlash),
         ...(await issue(duel, etat)),
       };
       const maj = await magasin.mettreAJourDuel(duel.code, duel.seq, patch);

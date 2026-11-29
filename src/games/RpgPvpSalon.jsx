@@ -327,7 +327,7 @@ export default function RpgPvpSalon() {
         if (reponse) {
           if (!reponse.ok) {
             setErreur(reponse.raison ?? null);
-            if (reponse.raison === 'sequence' || reponse.raison === 'pas-votre-tour' || reponse.raison === 'phase') {
+            if (reponse.raison === 'sequence' || reponse.raison === 'flash-en-cours' || reponse.raison === 'pas-votre-tour' || reponse.raison === 'phase') {
               await charger(true);
             }
           } else if (reponse.code) {
