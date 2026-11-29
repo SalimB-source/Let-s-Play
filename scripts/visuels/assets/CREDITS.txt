@@ -84,14 +84,13 @@ titre du visuel est donc composé en Anton (SIL OFL) et le lettrage officiel
 reste visible dans le bandeau, ce qui rend le propos lisible sans réutiliser
 la fonte.
 
---- « La liste de Lucia » (humour) ---
+--- « La discussion de Lucia » (humour) ---
 
 gaming-gta-6-lucia-ingame.jpg
     Capture in-game officielle de GTA VI : Lucia, pistolet à la main, sous la
-    pluie (1200 × 675). © Rockstar Games. Visible en haut de
-    `visuels/social/lucia-liste-courses-v2-{fr,en,ar}.png`, recadrée sur son
-    visage et fondue vers le violet ; l'image n'est pas retouchée dans son
-    contenu, seulement recadrée, assombrie et accompagnée de texte.
+    pluie (1200 × 675). © Rockstar Games. Sert d'avatar rond dans l'en-tête de
+    `visuels/social/lucia-discussion-v3-{fr,en,ar}.png` (recadré sur son
+    visage) ; l'image n'est pas retouchée dans son contenu.
     Récupérée via une galerie de captures (yahoo.com / Ziff Davis).
 
 Aucun dialogue n'est repris du jeu : les messages sont écrits pour le gag.

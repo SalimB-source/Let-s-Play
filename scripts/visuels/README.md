@@ -103,11 +103,12 @@ l’autre (`fond(graine)`) et reste assez légère pour ne jamais gêner la lect
 Les trois visuels sont repris avec crédit dans `assets/CREDITS.txt` ; ils ne
 sont pas publiés sur le site.
 
-## « La liste de Lucia » — au téléphone avec Jason (humour)
+## « La discussion de Lucia » — la conversation seule (humour)
 
-Visuel d'humour, **sans lien avec une actu** : **Lucia** (capture in-game
-officielle de GTA VI, © Rockstar Games) envoie à **Jason** la liste des courses
-du marché — semoule, hmiss, coriandre de la chorba, huile d'olive de Kabylie,
+Visuel d'humour **réduit à la discussion** : plein cadre, comme une capture
+d'écran de messagerie, sans titre ni portrait en bandeau. **Lucia** (capture
+in-game officielle de GTA VI, © Rockstar Games) écrit à **Jason** depuis le
+marché — semoule, hmiss, coriandre de la chorba, huile d'olive de Kabylie,
 dattes Deglet Nour, sardines fraîches — avec un total en dinars et une
 livraison « par avion ». Jason répond qu'ils sont à Vice City ; elle insiste :
 « prends l'avion alors, et ramène le msemen ».
@@ -118,14 +119,13 @@ python3 scripts/visuels/make_lucia_liste_courses.py --lang ar  # arabe seul
 python3 scripts/visuels/make_lucia_liste_courses.py --out /tmp
 ```
 
-- `visuels/social/lucia-liste-courses-v2-{fr,en,ar}.png` (1080 × 1350) — le suffixe `v2` évite que le navigateur resserve l’ancienne version en cache
-- composition : photo de Lucia en bandeau (recadrée sur son visage, assombrie,
-  fondue vers le violet), titre par-dessus, puis un cadre de téléphone qui
-  contient la conversation ; astuce et crédit sous le cadre. En arabe, tout
-  passe en RTL (titre et bulles à droite).
+- `visuels/social/lucia-discussion-v3-{fr,en,ar}.png` (1080 × 1350)
+- seul élément visuel hors texte : l'avatar rond de Lucia dans l'en-tête
+  (recadré sur son visage). Les bulles de Lucia sont à droite en FR/EN, à
+  gauche en arabe (tout le reste passe en RTL).
 - la conversation est **mesurée avant d'être dessinée** : le corps de police
-  descend jusqu'à ce que les quatre bulles tiennent dans l'écran, et l'espace
-  libre est réparti entre elles. Rien n'est coupé, rien ne déborde.
+  monte jusqu'à ce que les quatre bulles remplissent l'écran, l'espace libre
+  est réparti entre elles. Rien n'est coupé.
 - pas d'emoji (aucune fonte à couleur dans l'image) : le gag passe par les
   mots. Les prix sont un décor, pas une donnée.
 
