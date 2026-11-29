@@ -5274,6 +5274,26 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   padding-left: 7px;
   border-left: 1px solid rgba(237, 203, 139, .38);
 }
+/* La récompense du Site se distingue de ses règles de progression. Le cadre
+   reste dans la zone défilante, aussi sur les fiches tactiles et Conquête. */
+.rpg-hover-card-preview__rules > .rpg-hover-card-preview__site-effet {
+  display: block;
+  padding: 8px 10px;
+  border: 1px solid rgba(237, 203, 139, .65);
+  border-left: 3px solid #d4a952;
+  border-radius: 6px;
+  background: rgba(110, 73, 27, .28);
+  color: #fff4d5;
+  overflow-wrap: anywhere;
+}
+.rpg-hover-card-preview__site-effet > strong {
+  display: block;
+  margin-bottom: 3px;
+  color: #f4d794;
+  font: 800 10px/1.3 var(--sans, system-ui, sans-serif);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
 .rpg-hover-card-preview__stats { justify-content: flex-start; color: #ffe9a0; font-size: 18px; font-weight: 900; white-space: nowrap; }
 .rpg-hover-card-preview__stats span { color: #e1cb9c; }
 .rpg-hover-card-preview__furie {

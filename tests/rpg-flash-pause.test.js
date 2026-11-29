@@ -4,10 +4,10 @@ import { readFileSync } from 'node:fs';
 import { creerMinuteriesPause } from '../src/games/rpgMinuteriesPause.js';
 import { nouveauxFlashsCartes, rpgFlashCarteAffichable, RPG_FLASH_CARTE_DUREE } from '../src/games/rpgFlashCartes.js';
 
-test('seules les activations et réponses entrent dans la file, dans leur ordre', () => {
+test('les sites, activations et réponses entrent dans la file, dans leur ordre', () => {
   const types = ['site', 'arrivee', 'activation', 'destruction', 'reponse', 'activation'];
   const duel = { flashCarteSeq: types.length, flashCartes: types.map((type, i) => ({ id: i + 1, type })) };
-  assert.deepEqual(nouveauxFlashsCartes(duel, 0).filter(rpgFlashCarteAffichable).map(e => e.type), ['activation', 'reponse', 'activation']);
+  assert.deepEqual(nouveauxFlashsCartes(duel, 0).filter(rpgFlashCarteAffichable).map(e => e.type), ['site', 'activation', 'reponse', 'activation']);
   assert.equal(RPG_FLASH_CARTE_DUREE, 1000);
 });
 

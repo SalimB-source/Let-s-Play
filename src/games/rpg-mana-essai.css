@@ -1176,8 +1176,8 @@
 .rpg-battle[data-mode-mana="essai"] .card-row--ennemi[data-lignes="true"] > [data-ligne="front"] { grid-row: 2; }
 .rpg-battle[data-mode-mana="essai"] .card-row--ennemi[data-lignes="true"] > [data-ligne="fond"] { grid-row: 1; }
 
-/* Un couloir discret par colonne, dans la même grille que les cases.
-   Les filets rejoignent la médiane, derrière les cartes et les boutons. */
+/* Un couloir par colonne, dans la même grille que les cases.
+   Les filets restent discrets mais lisibles et rejoignent la médiane, derrière les cartes et les boutons. */
 .rpg-colonne-repere {
   position: relative;
   grid-column: var(--case-col);
@@ -1191,8 +1191,8 @@
   content: '';
   position: absolute;
   inset: 0;
-  border-inline: 1px solid rgba(238, 211, 157, .18);
-  background: linear-gradient(90deg, rgba(238, 211, 157, .035), transparent 30%, transparent 70%, rgba(238, 211, 157, .035));
+  border-inline: 1px solid rgba(238, 211, 157, .3);
+  background: linear-gradient(90deg, rgba(238, 211, 157, .05), transparent 30%, transparent 70%, rgba(238, 211, 157, .05));
   pointer-events: none;
 }
 .rpg-creature-slots--ennemi .rpg-colonne-repere::before { bottom: -16px; }

@@ -13,7 +13,7 @@ test('les repères utilisent les quatre pistes du plateau sans intercepter les g
   assert.match(guides, /grid-row:\s*1\s*\/\s*-1/);
   assert.match(guides, /align-self:\s*stretch/);
   assert.match(guides, /pointer-events:\s*none/);
-  assert.match(css, /\.rpg-colonne-repere::before\s*\{[^}]*border-inline:\s*1px solid rgba\(238, 211, 157, \.18\)/s);
+  assert.match(css, /\.rpg-colonne-repere::before\s*\{[^}]*border-inline:\s*1px solid rgba\(238, 211, 157, \.3\)/s);
   assert.match(css, /\.rpg-creature-slots--ennemi \.rpg-colonne-repere::before\s*\{\s*bottom:\s*-16px/);
   assert.match(css, /\.rpg-creature-slots--joueur \.rpg-colonne-repere::before\s*\{\s*top:\s*-16px/);
 });
