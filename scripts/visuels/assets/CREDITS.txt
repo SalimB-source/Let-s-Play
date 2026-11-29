@@ -83,3 +83,12 @@ pour l'impression, mais son usage en webfont ou dans un jeu est payant ; le
 titre du visuel est donc composé en Anton (SIL OFL) et le lettrage officiel
 reste visible dans le bandeau, ce qui rend le propos lisible sans réutiliser
 la fonte.
+
+--- « La liste de Khalti » (humour) ---
+
+gaming-gta-6-cover.jpg (déjà listée plus haut)
+    Portrait de Lucia recadré dans la jaquette officielle de GTA VI
+    (case en bas à gauche, `PORTRAIT = (4, 268, 250, 560)`), posé dans un cadre
+    violet par `make_lucia_liste_courses.py`. © Rockstar Games. Montage
+    d'humour, sans affiliation ni partenariat ; l'œuvre d'origine n'est pas
+    modifiée, seulement recadrée et accompagnée de texte.
