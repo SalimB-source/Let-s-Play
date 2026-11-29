@@ -5547,6 +5547,17 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
       gelerAdversaireDePorteur(duel, cible, combattant);
       if (tenterRenvoiSphere(duel, cote, combattant, campCible, cible)
         || tenterRenvoiSphere(duel, campCible, cible, cote, combattant)) return;
+      // Photographier les deux champions avant les dégâts : ils peuvent tous
+      // deux quitter le plateau pendant la résolution. L'événement suit la
+      // même file que le flash d'activation et reste sérialisable en PvP.
+      if (sourceCarteId === 'defi-du-jarl'
+        || (sourceCarteId === 'jarl-au-marteau-de-guerre' && options?.activationAssociee)) {
+        const portrait = (entite) => ({ carteId: entite.carteId, nom: entite.name,
+          furie: Boolean(entite.furieDeclenchee) });
+        journaliserFlashCarte(duel, cote, combattant.id, sourceCarteId, 'defi-jarl', {
+          combattants: [portrait(combattant), portrait(cible)],
+        });
+      }
       appliquerDegatsDeCombatSimultanes(duel, [
         {
           cote: campCible,
