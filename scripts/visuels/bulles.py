@@ -19,25 +19,36 @@ from PIL import Image, ImageDraw, ImageFilter
 
 
 def _forme(taille, box, cote: str, rayon: int, bec: int) -> Image.Image:
-    """Masque L de la bulle : rectangle arrondi + bec."""
+    """Masque L de la bulle : rectangle arrondi + bec, dessiné en 4× puis réduit.
+
+    Le bec est tracé **à partir de l'intérieur** du rectangle (base large,
+    ancrée sous le coin) pour se fondre dans la bulle : aucune couture claire
+    entre la queue et le corps, même à petite taille.
+    """
     x0, y0, x1, y1 = box
     hauteur = y1 - y0
-    m = Image.new("L", taille, 0)
+    ss = 4                                   # suréchantillonnage
+    m = Image.new("L", (taille[0] * ss, taille[1] * ss), 0)
     d = ImageDraw.Draw(m)
-    d.rounded_rectangle(box, radius=rayon, fill=255)
+    g = [v * ss for v in box]
+    d.rounded_rectangle(g, radius=rayon * ss, fill=255)
 
-    cy = y0 + min(rayon * 0.75 + bec * 0.3, hauteur * 0.42)
-    demi = max(2, bec * 0.5)
+    cy = y0 + min(rayon * 1.1, hauteur * 0.46)
+    demi = max(4, int(bec * 0.5))
     if cote == "droite":
-        base, pointe = x1 - 2, x1 + bec
+        base, pointe = x1 - rayon * 0.5, x1 + bec * 0.62
     else:
-        base, pointe = x0 + 2, x0 - bec
-    d.polygon([(base, cy - demi), (pointe, cy + demi * 0.25),
-               (base, cy + demi * 1.15)], fill=255)
-    r = max(2, bec * 0.3)
-    d.ellipse([pointe - r, cy + demi * 0.25 - r,
-               pointe + r, cy + demi * 0.25 + r], fill=255)
-    return m
+        base, pointe = x0 + rayon * 0.5, x0 - bec * 0.62
+    points = [(base, cy - demi), (base + (pointe - base) * 0.62, cy - demi * 0.72),
+              (pointe, cy), (base + (pointe - base) * 0.62, cy + demi * 0.72),
+              (base, cy + demi)]
+    d.polygon([(x * ss, y * ss) for x, y in points], fill=255)
+    # Deux disques pour adoucir la pointe et la jointure.
+    for (cx, cy2), r in ((points[2], demi * 0.55), (points[0], demi * 0.5),
+                         (points[4], demi * 0.5)):
+        d.ellipse([(cx - r) * ss, (cy2 - r) * ss,
+                   (cx + r) * ss, (cy2 + r) * ss], fill=255)
+    return m.resize(taille, Image.LANCZOS)
 
 
 def _degrade(taille, box, haut, bas) -> Image.Image:
