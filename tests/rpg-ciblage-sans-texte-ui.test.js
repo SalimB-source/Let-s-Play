@@ -17,6 +17,9 @@ test('le choix d’une cible reste annoncé sans bandeau visible au milieu du pl
     assert.equal(cible.querySelector('.rpg-annonce-action__bandeau'), null);
     const annonce = cible.querySelector('[role="status"][aria-live="polite"] .sr-only');
     assert.equal(annonce?.textContent, 'Choisissez une cible');
+    const pose = rendre({ cle: 'pose:rodeuse', texte: 'Choisissez l’emplacement de Rôdeuse des tombes', ciblageVisuel: true });
+    assert.equal(pose.querySelector('.rpg-annonce-action__bandeau'), null);
+    assert.equal(pose.querySelector('[role="status"][aria-live="polite"] .sr-only')?.textContent, 'Choisissez l’emplacement de Rôdeuse des tombes');
     // Le texte de défausse ou d'une autre action reste affiché.
     const defausse = rendre({ cle: 'defausse:1', texte: 'Choisissez une carte à défausser' });
     assert.equal(defausse.querySelector('.rpg-annonce-action__bandeau strong')?.textContent, 'Choisissez une carte à défausser');
@@ -42,4 +45,23 @@ test('attaques, effets, armes, arrivées et redirections utilisent toujours leur
   assert.match(css, /\.rpg-card\.is-ciblable\s*\{/);
   assert.match(css, /\.rpg-wizard-plate__cible-soin:focus-visible/);
   assert.match(lire('RpgMobaBoard.jsx'), /className="moba__hint moba__sr-only"/);
+});
+
+test('la pose utilise les cases visuelles sans supprimer la sélection ni l’annulation', () => {
+  const page = lire('RpgDuelPage.jsx');
+  const debut = page.indexOf('      : poseEnCours\n        ? {', page.indexOf('const inviteActionJoueur'));
+  const fin = page.indexOf('      : defausseOuverte', debut);
+  assert.ok(debut !== -1 && fin > debut);
+  const invite = page.slice(debut, fin);
+  assert.match(invite, /cle: `pose:/);
+  assert.match(invite, /ciblageVisuel: true/);
+  assert.match(invite, /Choisissez l’emplacement/);
+  assert.match(page, /choixEmplacement=\{Boolean\(poseEnCours\)\}/);
+  assert.match(page, /onChoisirEmplacement=\{[^}]+\}/);
+  const debutClavier = page.indexOf("if (event.key !== 'Escape') return;", page.indexOf('const [poseEnCours'));
+  const clavier = page.slice(debutClavier, page.indexOf("window.addEventListener('keydown', onKey)", debutClavier));
+  assert.match(clavier, /setPoseEnCours\(null\)/);
+  const css = lire('rpg-mana-essai.css');
+  assert.match(css, /\.rpg-creature-slot--choix\s*\{[^}]*pointer-events:\s*auto/s);
+  assert.match(css, /\.rpg-creature-slot--choix\s*\{[^}]*background:/s);
 });
