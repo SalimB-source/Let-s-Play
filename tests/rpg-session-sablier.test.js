@@ -1,14 +1,5 @@
-/** La session du Sablier — le pont Android, le plein écran, et plus d'orientation.
- *
- *  Les routes `/jeu/sablier-de-bab-el[/defi[/:code]]` ouvrent une session
- *  (`SessionSablier.jsx`), le duel en ouvrait une seconde : le compteur ne
- *  prévenait le pont qu'à la première ouverture et à la dernière fermeture.
- *
- *  Le Sablier ne verrouille **plus** le paysage : le plateau est une pile
- *  verticale (coque portrait `rpg-portrait.css`), le paysage garde la sienne
- *  (`rpg-mobile.css`). Ce qui reste testé ici : le compteur, l'annonce au pont
- *  Android (`setSablierActif`, qui désarme le tirer-pour-rafraîchir), le plein
- *  écran demandé dans le geste, et l'absence de tout verrou d'orientation.
+/** La session partage le pont Android et le plein écran. L'invite portrait de
+ *  SessionSablier bloque le paysage tactile sans verrouiller l'orientation native.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -41,11 +32,11 @@ function environnement({ pont = true, pleinEcran = true } = {}) {
   return { calls, win, doc };
 }
 
-test('aucun verrou d’orientation ne subsiste dans le module ni dans la coque', () => {
+test('aucun verrou natif d’orientation ne subsiste dans le module ni dans la coque', () => {
   const module = lire('src/games/rpgSessionSablier.js');
   assert.doesNotMatch(module, /orientation\.lock|lock\('landscape'\)|SENSOR_LANDSCAPE/);
   const coque = lire('src/games/SessionSablier.jsx');
-  // Le commentaire peut nommer l'orientation ; le code, jamais.
+  // L'invite portrait n'appelle pas d'API de verrou native.
   assert.doesNotMatch(coque, /orientation\.lock|screen\.orientation|lock\('landscape'\)/);
   for (const fichier of ['src/games/InvitePaysage.jsx', 'src/games/PaysageSablier.jsx', 'src/games/rpgLandscape.js']) {
     assert.throws(() => lire(fichier), `${fichier} n'existe plus`);
@@ -119,7 +110,9 @@ test('les trois routes du Sablier ouvrent la même session', () => {
   assert.equal((main.match(/import SessionSablier from '\.\/games\/SessionSablier';/g) ?? []).length, 1);
 });
 
-test('la page ne montre plus d’écran de rotation', () => {
+test('l’invite portrait est centralisée dans la session, pas dans chaque écran', () => {
+  const coque = lire('src/games/SessionSablier.jsx');
+  assert.match(coque, /rpg-orientation-portrait/);
   const duel = lire('src/games/RpgDuelPage.jsx');
   assert.doesNotMatch(duel, /rpg-rotate-prompt/);
   assert.doesNotMatch(duel, /InvitePaysage/);

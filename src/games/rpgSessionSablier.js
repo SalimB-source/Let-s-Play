@@ -9,11 +9,9 @@ import { requestNativeFullscreen, exitNativeFullscreen, nativeFullscreenElement 
  * route — d'où ce compteur de module : le pont Android n'est prévenu qu'à la
  * **première** ouverture et à la **dernière** fermeture.
  *
- * **Le Sablier ne verrouille plus l'orientation.** Le plateau est une pile
- * verticale (le sorcier adverse, ses deux rangées, les nôtres, notre sorcier,
- * la main) : debout, il n'a plus à tenir dans une bande de hauteur, et la
- * coque portrait (`rpg-portrait.css`) lui donne ses sept rangées. Le jeu suit
- * donc l'appareil — le portrait comme le paysage, qui garde ses coques.
+ * Le navigateur ne garantit pas de verrou d'orientation. La route
+ * `SessionSablier` bloque donc les interactions en paysage tactile et demande
+ * de revenir en portrait, sans changer l'orientation native de l'appareil.
  *
  * Ce qui reste ici :
  *   - le **plein écran** demandé dans le geste du joueur (le duel s'y installe,

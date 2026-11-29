@@ -48,11 +48,12 @@ test('la rotation ne remonte pas la scène : la ville n’est reconstruite que s
   assert.match(source, /camera\.aspect = width \/ height/);
 });
 
-test('le Sablier suit l’appareil : portrait comme paysage', async () => {
+test('le Sablier bloque le paysage tactile sans imposer de verrou au navigateur', async () => {
   const shell = await read('src/games/SessionSablier.jsx');
   assert.match(shell, /createSessionSablier/, 'la route tient une session du Sablier');
-  assert.doesNotMatch(shell, /landscape|orientation\.lock|screen\.orientation/,
-    'la route ne réclame plus d’orientation');
+  assert.match(shell, /estPaysageTactile/);
+  assert.match(shell, /rpg-orientation-portrait/);
+  assert.doesNotMatch(shell, /orientation\.lock|screen\.orientation/);
   const session = await read('src/games/rpgSessionSablier.js');
   assert.doesNotMatch(session, /screen\.orientation\.lock|lock\('landscape'\)/,
     'aucun verrou d’orientation ne subsiste');
