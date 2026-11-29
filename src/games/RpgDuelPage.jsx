@@ -1017,6 +1017,9 @@ export function CreatureSlots({
       aria-label={`Emplacements de créatures ${cote === 'joueur' ? 'de votre camp' : 'du sorcier'} : ${occupees} sur ${maximum} occupés`}
       aria-hidden="false"
     >
+      {deuxLignes && Array.from({ length: RPG_LIGNES_CASES }, (_, index) => (
+        <span key={`colonne-${index}`} className="rpg-colonne-repere" style={{ '--case-col': index + 1 }} aria-hidden="true" />
+      ))}
       {cases.map((occupant, index) => {
         const ligne = ligneDeCase(index);
         // Sur deux lignes, le numéro affiché est la **colonne** : les touches

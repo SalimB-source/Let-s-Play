@@ -1141,7 +1141,7 @@
      d'origine (142 px au 1080p → 114 px, 92 px au 768p). La colonne reste la
      mesure commune de la carte et de sa case : elles ne peuvent pas dériver
      l'une de l'autre. */
-  --essai-colonne: clamp(44px, min(7vw, 10.6vh), 116px);
+  --essai-colonne: clamp(44px, min(6.6vw, 10vh), 110px);
   grid-template-rows: repeat(2, min-content);
   align-content: start;
   /* Même écart pour les cartes et les cases : les tireurs respirent derrière
@@ -1176,7 +1176,29 @@
 .rpg-battle[data-mode-mana="essai"] .card-row--ennemi[data-lignes="true"] > [data-ligne="front"] { grid-row: 2; }
 .rpg-battle[data-mode-mana="essai"] .card-row--ennemi[data-lignes="true"] > [data-ligne="fond"] { grid-row: 1; }
 
-/* Les cases dessinées suivent exactement la même grille : cinq colonnes, deux
+/* Un couloir discret par colonne, dans la même grille que les cases.
+   Les filets rejoignent la médiane, derrière les cartes et les boutons. */
+.rpg-colonne-repere {
+  position: relative;
+  grid-column: var(--case-col);
+  grid-row: 1 / -1;
+  align-self: stretch;
+  justify-self: stretch;
+  min-width: 0;
+  pointer-events: none;
+}
+.rpg-colonne-repere::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-inline: 1px solid rgba(238, 211, 157, .18);
+  background: linear-gradient(90deg, rgba(238, 211, 157, .035), transparent 30%, transparent 70%, rgba(238, 211, 157, .035));
+  pointer-events: none;
+}
+.rpg-creature-slots--ennemi .rpg-colonne-repere::before { bottom: -16px; }
+.rpg-creature-slots--joueur .rpg-colonne-repere::before { top: -16px; }
+
+/* Les cases dessinées suivent exactement la même grille : quatre colonnes, deux
    rangées, la même gouttière. Elles sont posées en absolu sur toute la
    rangée — leur grille est donc celle du champ, pas celle du flux. */
 .card-row[data-lignes="true"] .rpg-creature-slots {
@@ -1226,7 +1248,7 @@
 /* Le fond reste légèrement en retrait visuellement, sans afficher de case vide au repos. */
 .card-row[data-lignes="true"] > [data-ligne="fond"] { opacity: .95; }
 
-/* Au doigt, les deux rangées se mesurent sur la carte du champ, à 72 % — mais
+/* Au doigt, les deux rangées se mesurent sur la carte du champ, à 66 % — mais
    **plafonnées par la hauteur d'une bande de camp** (`--rpg-board-band`, posée
    sur la table par `rpg-avatars-plateau.css`) : c'est la vraie contrainte d'un
    téléphone en paysage, où le bandeau d'avatar et la main mangent 40 % de la
@@ -1239,8 +1261,8 @@
   /* Un peu plus d’air, sauf sur les téléphones paysage les plus courts. */
   --rpg-lignes-gap: clamp(4px, calc(10vh - 28px), 8px);
   --essai-colonne: clamp(24px,
-    min(calc(var(--rpg-field-card, var(--duel-card, 64px)) * .72),
-      calc((var(--rpg-board-band, 120px) - var(--rpg-lignes-gap) - 12px) / 2.5)),
+    min(calc(var(--rpg-field-card, var(--duel-card, 64px)) * .66),
+      calc((var(--rpg-board-band, 120px) - var(--rpg-lignes-gap) - 12px) / 2.72)),
     var(--rpg-field-card, var(--duel-card, 64px)));
   column-gap: max(6px, calc(var(--duel-card, 64px) * .12));
   row-gap: var(--rpg-lignes-gap);
