@@ -13,9 +13,9 @@
      haut        le bandeau du sorcier : médaillon, mana, terrains
      ennemi      son champ — deux rangées de cinq cases
      equipe      le nôtre
+     main        la main, au-dessus de notre bandeau
      bas         notre bandeau
-     commandes   le rail du tour et les commandes de combat, sur une ligne
-     main        la main, en bande basse, qui défile au doigt
+     commandes   le rail du tour, en bas de l'écran
 
    L'échelle vient de la **largeur** (cinq cartes de front), plafonnée par la
    hauteur : sur un écran court, deux rangées de cartes par camp doivent
@@ -55,7 +55,7 @@
     /* La main : des cartes un peu plus larges qu'en paysage, la bande basse a
        la place. */
     --rpg-hand-card-mobile: max(40px, calc(var(--duel-card) * .76));
-    --rpg-touch-hand: calc(var(--rpg-hand-card-mobile) * 1.32 + env(safe-area-inset-bottom, 0px));
+    --rpg-touch-hand: calc(var(--rpg-hand-card-mobile) * 1.32);
     --rpg-touch-combat: clamp(42px, calc(var(--duel-card) * .62), 52px);
     --rpg-touch-nav: clamp(38px, calc(var(--duel-card) * .62), 52px);
     /* La colonne d'une case : la largeur d'une carte, plafonnée par les cinq
@@ -67,23 +67,24 @@
     --rpg-terrain-w: clamp(30px, calc(var(--duel-card) * .52), 56px);
     --rpg-terrain-h: calc(var(--rpg-terrain-w) * 1.25);
 
+    padding-bottom: calc(var(--rpg-touch-pad) + env(safe-area-inset-bottom, 0px));
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows:
       var(--rpg-touch-nav)
       var(--rpg-avatar-nav)
       minmax(0, 1fr)
       minmax(0, 1fr)
+      var(--rpg-touch-hand)
       var(--rpg-avatar-nav)
-      auto
-      var(--rpg-touch-hand);
+      auto;
     grid-template-areas:
       "tete"
       "haut"
       "ennemi"
       "equipe"
+      "main"
       "bas"
-      "commandes"
-      "main";
+      "commandes";
   }
   /* Même échelle, mais sur la petite hauteur de viewport : les barres du
      navigateur ne font pas respirer la grille en cours de partie (même règle
@@ -262,6 +263,7 @@
      droit : plus de plaque à contourner sur la même ligne. */
   .rpg-battle--touch .rpg-annonce-sort__compact {
     left: max(6px, env(safe-area-inset-left, 0px));
+    bottom: calc(var(--rpg-touch-hand) + 56px + var(--rpg-avatar-nav) + var(--rpg-touch-gap) + env(safe-area-inset-bottom, 0px));
   }
 
   /* ── 7. Le HUD debout : on efface les derniers placements du paysage ──────
@@ -479,9 +481,9 @@
       var(--rpg-avatar-nav)
       minmax(0, 1fr)
       minmax(0, 1fr)
+      var(--rpg-touch-hand)
       var(--rpg-avatar-nav)
-      auto
-      var(--rpg-touch-hand);
+      auto;
   }
   .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-card-piles,
   .rpg-battle[data-scene="duel"][data-mode-mana="essai"].rpg-battle--touch .card-table > .rpg-card-piles {
@@ -647,7 +649,7 @@
     justify-self: stretch;
     align-self: stretch;
     width: 100%;
-    padding: 0 0 env(safe-area-inset-bottom, 0px);
+    padding: 0;
     isolation: isolate;
   }
   .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-hand-dock::before,

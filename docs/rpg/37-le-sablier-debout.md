@@ -1,3 +1,5 @@
+> **Mise à jour :** le paysage tactile du Sablier est désormais bloqué par une invite de retour en portrait. La rotation physique n'est pas verrouillée par le navigateur et la partie n'est pas mise en pause. Les descriptions historiques du paysage libre ci-dessous ne décrivent plus le comportement actuel. Voir [mobile-layout.md](mobile-layout.md#le-sablier-sur-mobile--portrait-obligatoire).
+
 # 37 — Le Sablier debout
 
 > État : **branché.** Le Sablier ne verrouille plus l'orientation. Le duel se

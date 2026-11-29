@@ -1,0 +1,23 @@
+/* Le voile recouvre toute la section, y compris les salons et la Conquête.
+   Il est monté dans l'élément plein écran quand le navigateur en utilise un. */
+.rpg-orientation-portrait {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
+  overflow: auto;
+  background: #0c0a10;
+  color: #f8e8c4;
+  font-family: system-ui, sans-serif;
+  text-align: center;
+  outline: none;
+  touch-action: none;
+}
+.rpg-orientation-portrait__contenu { max-width: 32rem; }
+.rpg-orientation-portrait__icone { width: 48px; height: 48px; color: #e2b85f; }
+.rpg-orientation-portrait h2 { margin: 8px 0; font: 700 clamp(18px, 4vh, 25px)/1.15 Georgia, serif; }
+.rpg-orientation-portrait p { margin: 0; font-size: clamp(13px, 3.2vh, 16px); line-height: 1.45; }

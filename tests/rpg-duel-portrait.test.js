@@ -79,8 +79,8 @@ test('la coque portrait est une seule colonne de sept rangées', () => {
   const areas = bloc.match(/grid-template-areas:\s*([^;]+);/)?.[1] ?? '';
   const rangees = areas.split('\n').map((l) => l.trim()).filter((l) => l.startsWith('"'));
   assert.deepEqual(rangees, [
-    '"tete"', '"haut"', '"ennemi"', '"equipe"', '"bas"', '"commandes"', '"main"',
-  ], 'de haut en bas : journal+menu, bandeau adverse, son champ, le nôtre, son bandeau, commandes, main');
+    '"tete"', '"haut"', '"ennemi"', '"equipe"', '"main"', '"bas"', '"commandes"',
+  ], 'de haut en bas : journal+menu, bandeau adverse, son champ, le nôtre, main, bandeau du joueur, commandes');
   const rows = bloc.match(/grid-template-rows:\s*([^;]+);/)?.[1] ?? '';
   for (const nom of ['--rpg-touch-nav', '--rpg-avatar-nav', '1fr', '--rpg-touch-hand']) {
     assert.ok(rows.includes(nom), `la rangée ${nom} est déclarée`);

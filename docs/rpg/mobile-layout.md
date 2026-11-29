@@ -256,18 +256,13 @@ Le plein écran appartient à la **page**, pas au duel : `RpgDuelPage.jsx` branc
 
 Safari, certaines WebViews et les aperçus embarqués peuvent refuser l’API de plein écran : la couche fixe `is-immersive` couvre quand même tout le viewport, et le jeu reste jouable en fenêtre.
 
-### Le Sablier suit l’appareil : debout comme couché
+### Le Sablier sur mobile : portrait obligatoire
 
-Le joueur l’a demandé après une partie : *« c’est peut-être mieux d’avoir le jeu en version portrait sur mobile ? »*. Le plateau est une **pile verticale** — le sorcier adverse, ses deux rangées, les nôtres, notre sorcier, la main —, donc le portrait est sa forme naturelle ; le paysage n’était qu’une contrainte d’écran. Le Sablier ne verrouille donc **plus** l’orientation : aucun écran de rotation, aucune invite, l’appareil fait ce que le joueur lui demande.
+Sur appareil tactile, `SessionSablier.jsx` recouvre les écrans du Sablier en paysage et bloque les interactions jusqu'au retour en portrait. L'invite se place aussi dans le plein écran natif. Sur ordinateur, le paysage reste disponible. Le jeu ne verrouille pas physiquement la rotation : les navigateurs et anciennes WebViews ne garantissent pas cette possibilité. La détection privilégie l'orientation physique pour éviter qu'un clavier virtuel ouvert en portrait déclenche l'invite.
 
-Trois pièces s’en chargent :
+La coque du duel en portrait (`rpg-portrait.css`) place la main au-dessus du bandeau du joueur et des commandes. Le pont Android `setSablierActif` continue de désarmer le tirer-pour-rafraîchir ; l'ancien `setPaysageSablier` n'est pas appelé. Les parties et animations ne sont pas mises en pause par l'invite.
 
-- `rpg-portrait.css` — la coque **portrait** du duel (détaillée dans
-  [`37-le-sablier-debout.md`](37-le-sablier-debout.md)) : une colonne, sept rangées (`tete`, `haut`, `ennemi`, `equipe`, `bas`, `commandes`, `main`), et une échelle prise sur la **largeur** (cinq cartes de front) que la hauteur plafonne. Le médaillon du sorcier vit dans son bandeau, la main occupe la bande basse, les commandes ferment le plateau sur une ligne. Le paysage garde ses coques (`rpg-mobile.css`, `rpg-avatars-plateau.css`, `rpg-mana-essai.css`) : rien n’a été retiré ;
-- `SessionSablier.jsx` enveloppe les routes `/jeu/sablier-de-bab-el[/defi[/:code]]` : une session au montage, refermée en quittant la section. Le compteur de `rpgSessionSablier.js` fait que le pont Android n’entend qu’un début (première session) et qu’une fin (dernière) ;
-- dans le menu, c’est la coque portrait déjà en place qui prend la main (`.rpg-mode-menu__content` en une colonne, la barre de navigation sur une rangée de touches 3D en haut) — celle des fenêtres étroites et des tablettes debout, désormais aussi celle des téléphones.
-
-Dans l’APK, `LetsPlayAndroid.setSablierActif(true)` **ne touche pas à l’orientation** : il désarme seulement le tirer-pour-rafraîchir sur la section — il rechargerait la page en pleine partie, et sa prise de doigt annule les appuis longs. L’ancienne méthode `setPaysageSablier` (qui, elle, demande `SCREEN_ORIENTATION_SENSOR_LANDSCAPE`) reste branchée pour une page plus ancienne restée en cache ; le site ne l’appelle plus. **Cette méthode native nécessite de reconstruire et installer l’APK** ; une APK plus ancienne ignore `setSablierActif` et laisse simplement le rafraîchissement par tirer armé. Les tests `tests/rpg-session-sablier.test.js` couvrent le compteur, le pont, le plein écran et l’absence de verrou ; `tests/rpg-duel-portrait.test.js` mesure la coque portrait de 320 × 568 à 768 × 1024.
+Les tests `tests/rpg-orientation-portrait.test.js` et `scripts/rpg-orientation-portrait-check.mjs` couvrent la détection, les interactions bloquées, le retour en portrait et le plein écran. `tests/rpg-session-sablier.test.js` vérifie la session et le pont Android.
 
 ## Vérifications
 
