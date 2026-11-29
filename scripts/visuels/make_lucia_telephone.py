@@ -32,8 +32,8 @@ sys.path.insert(0, str(HERE))
 
 from arabic_text import ArabicText  # noqa: E402
 from make_lucia_liste_courses import (  # noqa: E402
-    ACCENT, ENTRANTE, ENTETE, FOND, LANGUES, MUTED, SORTANTE, TEXTE,
-    avatar, dessiner, latin, mesurer,
+    ACCENT, ENCRE, ENTRANTE, ENTETE, FOND, LANGUES, LIGNE, MUTED, SORTANTE,
+    TEXTE, WHITE, avatar, dessiner, latin, mesurer,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -54,9 +54,9 @@ SCALE = 2
 ENTETE_H = 96
 
 FICHIERS = {
-    "fr": "lucia-discussion-v5-telephone-fr.png",
-    "en": "lucia-discussion-v5-telephone-en.png",
-    "ar": "lucia-discussion-v5-telephone-ar.png",
+    "fr": "lucia-discussion-v6-telephone-fr.png",
+    "en": "lucia-discussion-v6-telephone-en.png",
+    "ar": "lucia-discussion-v6-telephone-ar.png",
 }
 
 CREDITS = {
@@ -168,10 +168,9 @@ def rendu_ecran(lang: str) -> Image.Image:
         else latin("Inter-400.ttf", 18 * u)
     nx = ax - 16 * u if rtl else ax + av + 16 * u
     ancre = "ra" if rtl else "la"
-    dessiner(img, (nx, 12 * u), data["nom"], f_nom, (255, 255, 255),
-             anchor=ancre)
+    dessiner(img, (nx, 12 * u), data["nom"], f_nom, ENCRE, anchor=ancre)
     dessiner(img, (nx, 50 * u), data["sous_titre"], f_sous, MUTED, anchor=ancre)
-    draw.rectangle([0, ENTETE_H * u, w, ENTETE_H * u + u], fill=(9, 20, 15))
+    draw.rectangle([0, ENTETE_H * u, w, ENTETE_H * u + u], fill=LIGNE)
 
     # ---- Conversation : on mesure, puis on choisit le corps de police ----
     marge = 20 * u
@@ -233,14 +232,14 @@ def rendu_ecran(lang: str) -> Image.Image:
         if rtl:
             cx = x0 + largeur_liste - pad
             draw.rounded_rectangle([cx - 14 * u, yy + 5 * u, cx, yy + 19 * u],
-                                   radius=3, outline=MUTED, width=2 * u)
+                                   radius=3, outline=WHITE, width=2 * u)
             for ligne in lignes:
                 dessiner(img, (cx - 22 * u, yy), ligne, f_liste, TEXTE,
                          anchor="ra")
                 yy += c + 3 * u
         else:
             draw.rounded_rectangle([x0 + pad, yy + 5 * u, x0 + pad + 14 * u,
-                                    yy + 19 * u], radius=3, outline=MUTED,
+                                    yy + 19 * u], radius=3, outline=WHITE,
                                    width=2 * u)
             for ligne in lignes:
                 dessiner(img, (x0 + pad + 22 * u, yy), ligne, f_liste, TEXTE)
@@ -258,8 +257,8 @@ def rendu_ecran(lang: str) -> Image.Image:
     tx = (w - largeur_tot) // 2
     y += ecart
     draw.rounded_rectangle([tx, y, tx + largeur_tot, y + 38 * u],
-                           radius=19 * u, fill=(23, 42, 34),
-                           outline=(52, 82, 66), width=1 * u)
+                           radius=19 * u, fill=(253, 231, 240),
+                           outline=(247, 196, 216), width=1 * u)
     dessiner(img, (w // 2, y + 9 * u), data["total"], f_total, ACCENT,
              anchor="ma")
     return img
@@ -269,7 +268,7 @@ def reflet(taille) -> Image.Image:
     """Bande lumineuse oblique, comme le ciel qui se reflète dans la vitre."""
     base = Image.linear_gradient("L").resize((200, 200))
     base = base.rotate(-34, expand=True, resample=Image.BICUBIC)
-    base = base.resize(taille, Image.BICUBIC).point(lambda v: int(v * 0.14))
+    base = base.resize(taille, Image.BICUBIC).point(lambda v: int(v * 0.05))
     return base
 
 

@@ -106,7 +106,9 @@ sont pas publiés sur le site.
 ## « La discussion de Lucia » — la conversation seule (humour)
 
 Visuel d'humour **réduit à la discussion** : plein cadre, comme une capture
-d'écran de messagerie, sans titre ni portrait en bandeau. **Lucia** (capture
+d'écran de messagerie, sans titre ni portrait en bandeau. **Style messenger** :
+fond blanc, **bulles de Jason en bleu** (à gauche) et **bulles de Lucia en
+rose** (à droite ; inversé en arabe, tout passe en RTL). **Lucia** (capture
 in-game officielle de GTA VI, © Rockstar Games) demande à **Jason** de passer
 au marché : semoule, hmiss, coriandre de la chorba, huile d'olive de Kabylie,
 dattes Deglet Nour, sardines fraîches — d'où un total en dinars et une
@@ -119,7 +121,7 @@ python3 scripts/visuels/make_lucia_liste_courses.py --lang ar  # arabe seul
 python3 scripts/visuels/make_lucia_liste_courses.py --out /tmp
 ```
 
-- `visuels/social/lucia-discussion-v4-{fr,en,ar}.png` (1080 × 1350)
+- `visuels/social/lucia-discussion-v6-messenger-{fr,en,ar}.png` (1080 × 1350)
 - seul élément visuel hors texte : l'avatar rond de Lucia dans l'en-tête
   (recadré sur son visage). Les bulles de Lucia sont à droite en FR/EN, à
   gauche en arabe (tout le reste passe en RTL).
@@ -142,7 +144,9 @@ python3 scripts/visuels/make_lucia_telephone.py            # FR, EN, AR
 python3 scripts/visuels/make_lucia_telephone.py --lang ar  # arabe seul
 ```
 
-- `visuels/social/lucia-discussion-v5-telephone-{fr,en,ar}.png` (1080 × 1350)
+- `visuels/social/lucia-discussion-v6-telephone-{fr,en,ar}.png` (1080 × 1350)
+- même palette messenger que la version plein cadre : bulles bleues de Jason,
+  bulles roses de Lucia, fond de conversation blanc.
 - le combiné, la main et les boutons de la capture restent visibles : le gag
   est dans l'écran, pas dans un bandeau.
 - crédit sur deux lignes en pied, sur un voile sombre dégradé : les libellés

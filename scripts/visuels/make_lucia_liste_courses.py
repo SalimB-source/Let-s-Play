@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""« La liste de Lucia » — plein écran sur la conversation.
+"""« La liste de Lucia » — plein écran sur la conversation, style messenger.
 
 Visuel d'humour, hors des actus : **la discussion seule**, plein cadre, comme
 une capture d'écran de messagerie. Lucia demande à **Jason** de passer au marché
@@ -11,9 +11,12 @@ City, à 7 000 km de Bab El Oued ; elle lui dit de prendre l'avion.
 
 Sorties (1080 × 1350) :
 
-    visuels/social/lucia-discussion-v4-fr.png
-    visuels/social/lucia-discussion-v4-en.png
-    visuels/social/lucia-discussion-v4-ar.png   (RTL, HarfBuzz)
+    visuels/social/lucia-discussion-v6-messenger-fr.png
+    visuels/social/lucia-discussion-v6-messenger-en.png
+    visuels/social/lucia-discussion-v6-messenger-ar.png   (RTL, HarfBuzz)
+
+Palette « messenger » : fond blanc, **bulles de Jason en bleu** (à gauche) et
+**bulles de Lucia en rose** (à droite, à gauche en arabe), texte blanc.
 
 Le portrait de Lucia (capture in-game officielle, © Rockstar Games) sert
 d'avatar dans l'en-tête de la conversation : c'est la seule image, le reste est
@@ -37,13 +40,17 @@ ASSETS = HERE / "assets"
 W, H = 1080, 1350
 MARGIN = 34
 ENTETE_H = 150
-FOND = (12, 26, 20)
-ENTETE = (21, 46, 36)
-SORTANTE = (74, 122, 92)
-ENTRANTE = (37, 62, 51)
-TEXTE = (240, 246, 241)
-MUTED = (150, 200, 165)
-ACCENT = (255, 214, 90)
+# Palette « messenger » : fond blanc, bulles roses pour Lucia (à droite),
+# bulles bleues pour Jason (à gauche), texte blanc sur les deux.
+FOND = (255, 255, 255)
+ENTETE = (255, 255, 255)
+SORTANTE = (37, 99, 235)       # bleu — Jason (à droite : c'est son téléphone)
+ENTRANTE = (232, 45, 121)      # rose — Lucia (à gauche)
+TEXTE = (255, 255, 255)
+ENCRE = (5, 5, 5)
+MUTED = (101, 103, 107)
+LIGNE = (228, 230, 237)
+ACCENT = (232, 45, 121)
 WHITE = (255, 255, 255)
 
 PHOTO = ASSETS / "gaming-gta-6-lucia-ingame.jpg"
@@ -111,9 +118,9 @@ LANGUES = {
 }
 
 FICHIERS = {
-    "fr": "lucia-discussion-v4-fr.png",
-    "en": "lucia-discussion-v4-en.png",
-    "ar": "lucia-discussion-v4-ar.png",
+    "fr": "lucia-discussion-v6-messenger-fr.png",
+    "en": "lucia-discussion-v6-messenger-en.png",
+    "ar": "lucia-discussion-v6-messenger-ar.png",
 }
 
 
@@ -198,6 +205,7 @@ def rendre(lang: str) -> Image.Image:
     img = Image.new("RGB", (W, H), FOND)
     draw = ImageDraw.Draw(img)
     draw.rectangle([0, 0, W, ENTETE_H], fill=ENTETE)
+    draw.rectangle([0, ENTETE_H - 1, W, ENTETE_H], fill=LIGNE)
 
     # ---- En-tête : avatar de Lucia, nom, destinataire ------------------
     av = 54
@@ -215,7 +223,7 @@ def rendre(lang: str) -> Image.Image:
     f_sous_d = ArabicText(FONTS / "Tajawal-Regular.ttf", 21) if rtl else latin("Inter-400.ttf", 20)
     a_nom = "ra" if rtl else "la"
     nx = ax - 20 if rtl else ax + av * 2 + 20
-    dessiner(img, (nx, 42), data["nom"], f_nom_d, WHITE, anchor=a_nom)
+    dessiner(img, (nx, 42), data["nom"], f_nom_d, ENCRE, anchor=a_nom)
     dessiner(img, (nx, 90), data["sous_titre"], f_sous_d, MUTED, anchor=a_nom)
 
     # ---- Conversation : on mesure, puis on choisit le corps de police ----
@@ -274,13 +282,13 @@ def rendre(lang: str) -> Image.Image:
         if rtl:
             cx = x0 + largeur_liste - pad
             draw.rounded_rectangle([cx - 19, yy + 8, cx, yy + 27], radius=5,
-                                   outline=MUTED, width=3)
+                                   outline=WHITE, width=3)
             for ligne in lignes:
                 dessiner(img, (cx - 32, yy), ligne, f_course, TEXTE, anchor="ra")
                 yy += corps + 6
         else:
             draw.rounded_rectangle([x0 + pad, yy + 8, x0 + pad + 19, yy + 27],
-                                   radius=5, outline=MUTED, width=3)
+                                   radius=5, outline=WHITE, width=3)
             for ligne in lignes:
                 dessiner(img, (x0 + pad + 32, yy), ligne, f_course, TEXTE)
                 yy += corps + 6
@@ -293,7 +301,7 @@ def rendre(lang: str) -> Image.Image:
     # ---- Pied : total, puis crédit ------------------------------------
     f_total = ArabicText(FONTS / "Tajawal-Bold.ttf", 22) if rtl else latin("Inter-700.ttf", 22)
     f_credit = ArabicText(FONTS / "Tajawal-Regular.ttf", 17) if rtl else latin("Inter-400.ttf", 16)
-    draw.rectangle([MARGIN, H - 108, W - MARGIN, H - 107], fill=(38, 62, 50))
+    draw.rectangle([MARGIN, H - 108, W - MARGIN, H - 107], fill=LIGNE)
     a_pied = "ra" if rtl else "la"
     dessiner(img, (W - MARGIN if rtl else MARGIN, H - 92), data["total"],
              f_total, ACCENT, anchor=a_pied)
