@@ -39,6 +39,13 @@ test('la grille reste présente et le choix, le déplacement et la zone restent 
     await render({});
     assert.equal(document.querySelectorAll('[data-creature-slot]').length, 8);
     assert.equal(document.querySelectorAll('button[data-creature-slot]').length, 0);
+    const reperes = [...document.querySelectorAll('.rpg-colonne-repere')];
+    assert.equal(reperes.length, 4, 'un couloir par colonne, sur les deux lignes');
+    assert.deepEqual(reperes.map((e) => e.style.getPropertyValue('--case-col')), ['1', '2', '3', '4']);
+    assert.ok(reperes.every((e) => e.getAttribute('aria-hidden') === 'true'));
+    assert.ok(reperes.every((e) => !e.hasAttribute('tabindex')), 'aucun élément décoratif dans la navigation clavier');
+    await render({ cote: 'ennemi' });
+    assert.equal(document.querySelectorAll('.rpg-creature-slots--ennemi .rpg-colonne-repere').length, 4, 'les mêmes repères sont présents en face');
     await render({ choixEmplacement: true, onChoisirEmplacement: (i) => appels.push(['pose', i]) });
     const pose = document.querySelector('[data-creature-slot-choix="true"]');
     assert.ok(pose); await act(async () => pose.click()); assert.deepEqual(appels.pop(), ['pose', 0]);
@@ -48,6 +55,8 @@ test('la grille reste présente et le choix, le déplacement et la zone restent 
     await render({ zoneSort: { cases: [2] }, onChoisirZone: (i) => appels.push(['zone', i]) });
     const zone = document.querySelector('[data-zone-sort="ancre"][data-case-index="2"]');
     assert.ok(zone); await act(async () => zone.click()); assert.deepEqual(appels.pop(), ['zone', 2]);
+    await render({ deuxLignes: false, maximum: 4 });
+    assert.equal(document.querySelectorAll('.rpg-colonne-repere').length, 0, 'pas de fausses colonnes sur les anciens plateaux');
   } finally {
     if (root) await act(async () => root.unmount());
     await server.close(); dom.window.close(); globalThis.window = ancienWindow; globalThis.document = ancienDocument; delete globalThis.IS_REACT_ACT_ENVIRONMENT;
