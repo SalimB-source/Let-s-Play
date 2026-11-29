@@ -86,6 +86,7 @@ import './rpg-etats-cartes.css';
 import './rpg-portrait.css';
 import './rpg-mobile-immersif.css';
 import './rpg-accueil-portrait.css';
+import './rpg-navigation-bas.css';
 import { CompteurCarte, PlaqueVie } from './RpgVieCompteurs.jsx';
 import useRpgMythicImpact from './useRpgMythicImpact.js';
 import FullscreenIcon from './FullscreenIcon.jsx';
@@ -5238,9 +5239,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
     >
       <div className="rpg-mode-menu__content">
         <header className="rpg-mode-menu__header">
-          {/* Sur PC et tablette paysage, l'en-tête devient une barre latérale
-              verticale collée à gauche : marque et commandes tout en haut,
-              onglets au centre, et le bouton « Jouer » tout en bas, bien visible. */}
+          {/* La marque reste en tête ; la navigation reste ancrée au bas de l'écran. */}
           <div className="rpg-mode-menu__brand">
             <button
               type="button"
@@ -5282,10 +5281,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
             </a>
           )}
           <nav className="rpg-mode-menu__switch" aria-label="Modes de jeu">
-            {/* En haut de la barre verticale : Deck, Souk, Catalogue et l'onglet
-                dédié à la Progression d'XP. En bas (`margin-top: auto` sur Profil) :
-                Profil, Paramètres et Messagerie, juste au-dessus du bouton
-                « Jouer » (texte seul, dégradé animé). */}
+            {/* Les onglets restent accessibles dans la barre fixée au bas du menu. */}
             <button
               type="button"
               className={screen === 'decks' ? 'is-active' : ''}
@@ -5347,9 +5343,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
               )}
             </button>
 
-            {/* Lien du tutoriel dans la barre de navigation : poussé en bas
-                par `margin-top: auto` pour se tenir juste au-dessus du trait
-                doré qui précède Profil. */}
+            {/* Le tutoriel reste accessible depuis la navigation. */}
             <button
               type="button"
               className={`rpg-mode-menu__apprendre rpg-menu-button--tutorial${screen === 'tutoriels' ? ' is-active' : ''}`}
@@ -5362,8 +5356,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
               <span className="rpg-mode-menu__apprendre-arrow" aria-hidden="true">↗</span>
             </button>
 
-            {/* Groupe secondaire sous le trait doré (`::before` sur Profil),
-                juste au-dessus du bouton « Jouer ». */}
+            {/* Profil, paramètres et messagerie. */}
             <button
               type="button"
               className={`rpg-mode-menu__profil rpg-mode-menu__onglet--secondaire rpg-mode-menu__onglet--groupe-secondaire${screen === 'profil' ? ' is-active' : ''}`}
@@ -5423,8 +5416,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
               )}
             </button>
 
-            {/* Bouton principal « Jouer » ancré tout en bas de la barre latérale
-                gauche : texte seul (sans icône de deck) et dégradé animé. */}
+            {/* Le bouton « Jouer » garde son dégradé dans la barre du bas. */}
             <button
               type="button"
               className={`rpg-mode-menu__jouer${screen === 'jouer' ? ' is-active' : ''}`}

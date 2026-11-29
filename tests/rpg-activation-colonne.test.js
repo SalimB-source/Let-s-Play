@@ -14,10 +14,11 @@ function ajouter(d, cote, id, emplacement) {
   const r = rpgJouerCreature(d, cote, id);
   assert.ok(r.ok, JSON.stringify(r));
   r.entite.emplacement = emplacement;
+  r.entite.malInvocation = false;
   return r.entite;
 }
 
-test('Duel : même colonne, devant ou derrière et à portée, sans soi ni diagonale', () => {
+test('Duel : colonne à portée et cases adjacentes, y compris en diagonale, sans soi', () => {
   const d = rpgNouveauDuel(); d.premierTour = false; d.numeroTour = 10;
   const source = ajouter(d, 'joueur', 'vampire-des-braises', 0);
   const arriere = ajouter(d, 'joueur', 'chien-du-guet', 4);
@@ -26,12 +27,12 @@ test('Duel : même colonne, devant ou derrière et à portée, sans soi ni diago
   const loin = ajouter(d, 'sorcier', 'chien-du-guet', 4);
   d.lignes = true; d.tour = 'joueur';
   const cibles = () => rpgCiblesActivationLegales(d, 'joueur', source.id);
-  assert.deepEqual(new Set(cibles()), new Set([arriere.id, devant.id]));
-  assert.equal(rpgActiverCapacite(d, 'joueur', source.id, diagonale.id).raison, 'cible');
+  assert.deepEqual(new Set(cibles()), new Set([arriere.id, devant.id, diagonale.id]));
+  assert.equal(rpgActiverCapacite(d, 'joueur', source.id, loin.id).raison, 'cible');
   assert.equal(rpgActiverCapacite(d, 'joueur', source.id, source.id).raison, 'cible');
   assert.notEqual(source.activationUtiliseeMatch, true);
   source.distance = true;
-  assert.deepEqual(new Set(cibles()), new Set([arriere.id, devant.id, loin.id]));
+  assert.deepEqual(new Set(cibles()), new Set([arriere.id, devant.id, diagonale.id, loin.id]));
   assert.ok(rpgActiverCapacite(d, 'joueur', source.id, loin.id).ok);
 });
 
@@ -41,9 +42,9 @@ test('Duel historique : la colonne utilise la case ou la position visible', () =
   const a = ajouter(d, 'sorcier', 'chien-du-guet', 0);
   const b = ajouter(d, 'sorcier', 'chien-du-guet', 1);
   d.tour = 'joueur';
-  assert.deepEqual(rpgCiblesActivationLegales(d, 'joueur', source.id), [b.id]);
+  assert.deepEqual(rpgCiblesActivationLegales(d, 'joueur', source.id), [a.id, b.id]);
   delete source.emplacement; delete a.emplacement; delete b.emplacement;
-  assert.deepEqual(rpgCiblesActivationLegales(d, 'joueur', source.id), [a.id]);
+  assert.deepEqual(rpgCiblesActivationLegales(d, 'joueur', source.id), [a.id, b.id]);
 });
 
 test('Conquête : cases physiques alignées, pas simplement la même voie', () => {
@@ -53,7 +54,7 @@ test('Conquête : cases physiques alignées, pas simplement la même voie', () =
   const poser = (side, id, slot) => {
     d.tour = side; d[side].main = [id]; d.moba.creaturesJouees[side] = false; if (d.moba.creaturesJoueesLignes) d.moba.creaturesJoueesLignes[side] = [];
     const r = rpgMobaJouerCreature(d, side, id, 'left', slot);
-    assert.ok(r.ok, JSON.stringify(r)); return r.entite;
+    assert.ok(r.ok, JSON.stringify(r)); r.entite.malInvocation = false; return r.entite;
   };
   const source = poser('joueur', 'vampire-des-braises', 0);
   const bonne = poser('sorcier', 'chien-du-guet', 0);
@@ -78,7 +79,7 @@ test('catalogues : ni Rapidité ni icône promise, texte de ciblage explicite', 
     assert.ok(!c.rapidite && !c.donne?.rapidite, c.id);
     assert.doesNotMatch(c.text ?? '', /rapidité/i, c.id);
   }
-  assert.match(texteActivation(cardById('vampire-des-braises')), /même colonne et à sa portée/);
+  assert.match(texteActivation(cardById('vampire-des-braises')), /case adjacente, y compris en diagonale/);
 });
 
 test('Conquête : toutes les capacités de dégâts ciblés disponibles passent par le même filtre', () => {
@@ -90,7 +91,7 @@ test('Conquête : toutes les capacités de dégâts ciblés disponibles passent 
     const source = rpgMobaJouerCreature(d, 'joueur', 'vampire-des-braises', 'left', 0).entite;
     d.tour = 'sorcier'; d.sorcier.main = ['chien-du-guet'];
     const cible = rpgMobaJouerCreature(d, 'sorcier', 'chien-du-guet', 'left', 0).entite;
-    source.carteId = id; cible.pv = cible.pvMax = cible.def = 10;
+    source.carteId = id; source.malInvocation = false; cible.pv = cible.pvMax = cible.def = 10;
     d.tour = 'joueur';
     assert.ok(rpgMobaChoixActivation(d, 'joueur', source.id).some(x => x.cibleId === cible.id), id);
     const r = rpgMobaActiverCapacite(d, 'joueur', source.id, { cibleId: cible.id });
@@ -100,20 +101,20 @@ test('Conquête : toutes les capacités de dégâts ciblés disponibles passent 
   }
 });
 
-test('PvP : une cible diagonale est refusée par l’arbitre sans engager la source', async () => {
+test('PvP : une cible diagonale est acceptée par l’arbitre', async () => {
   const { rpgPvpAppliquer } = await import('../src/games/rpgPvp.js');
   const d = rpgNouveauDuel({ pvp: true }); d.premierTour = false; d.numeroTour = 10;
   d.mulliganFait = { joueur: true, sorcier: true };
   const source = ajouter(d, 'joueur', 'vampire-des-braises', 0);
   const cible = ajouter(d, 'sorcier', 'chien-du-guet', 1);
   d.lignes = true; d.tour = 'joueur';
-  const avant = JSON.stringify(d);
+  d.sorcier.main = [];
   const r = rpgPvpAppliquer(d, 'joueur', { type: 'activer', capacite: true, entiteId: source.id, cibleId: cible.id });
-  assert.equal(r.ok, false); assert.equal(r.raison, 'cible');
-  assert.equal(JSON.stringify(d), avant);
+  assert.equal(r.ok, true, JSON.stringify(r));
+  assert.equal(source.activationUtiliseeMatch, true);
 });
 
-test('Boualem : la redirection reste dans la colonne, y compris dans la vue PvP inversée', async () => {
+test('Boualem : redirection possible en diagonale, y compris dans la vue PvP inversée', async () => {
   const { rpgCiblesContresortBoualem, rpgResoudreContresortBoualem } = await import('../src/games/rpgDuel.js');
   const { rpgPvpVue } = await import('../src/games/rpgPvp.js');
   const d = rpgNouveauDuel({ pvp: true }); d.premierTour = false; d.numeroTour = 10;
@@ -125,11 +126,10 @@ test('Boualem : la redirection reste dans la colonne, y compris dans la vue PvP 
   d.lignes = true; d.tour = 'joueur'; d.sorcier.main = [];
   const resultat = rpgActiverCapacite(d, 'joueur', source.id, b.id);
   assert.ok(resultat.boualemEnAttente);
-  assert.deepEqual(rpgCiblesContresortBoualem(d), [derriere.id]);
+  assert.deepEqual(new Set(rpgCiblesContresortBoualem(d)), new Set([derriere.id, horsColonne.id]));
   const vue = rpgPvpVue(d, 'sorcier');
-  assert.deepEqual(rpgCiblesContresortBoualem(vue), [derriere.id]);
-  assert.equal(rpgResoudreContresortBoualem(d, 'sorcier', horsColonne.id).raison, 'cible');
-  assert.equal(rpgResoudreContresortBoualem(d, 'sorcier', derriere.id).ok, true);
+  assert.deepEqual(new Set(rpgCiblesContresortBoualem(vue)), new Set([derriere.id, horsColonne.id]));
+  assert.equal(rpgResoudreContresortBoualem(d, 'sorcier', horsColonne.id).ok, true);
 });
 
 test('Boualem conserve la portée de la source disparue pendant la réponse', async () => {
@@ -145,6 +145,72 @@ test('Boualem conserve la portée de la source disparue pendant la réponse', as
   assert.ok(rpgActiverCapacite(d, 'joueur', source.id, b.id).effetEnAttente);
   d.joueur.creatures = d.joueur.creatures.filter(e => e.id !== source.id);
   assert.ok(rpgResoudreEffetCreatureEnAttente(d, 'sorcier').boualemEnAttente);
-  assert.deepEqual(rpgCiblesContresortBoualem(d), [arriere.id]);
-  assert.deepEqual(rpgCiblesContresortBoualem(rpgPvpVue(d, 'sorcier')), [arriere.id]);
+  assert.deepEqual(new Set(rpgCiblesContresortBoualem(d)), new Set([arriere.id, 'reponse']));
+  assert.deepEqual(new Set(rpgCiblesContresortBoualem(rpgPvpVue(d, 'sorcier'))), new Set([arriere.id, 'reponse']));
+});
+
+test('géométrie classique : huit voisins, colonne à portée, pas de diagonale éloignée', async () => {
+  const { cibleDegatsActivationAccessible: accessible } = await import('../src/games/rpgCiblageActivation.js');
+  const d = { lignes: true, joueur: { creatures: [] }, sorcier: { creatures: [] } };
+  const source = { id: 'source', emplacement: 1 };
+  const cible = (emplacement, campPose) => ({ id: `cible-${emplacement}-${campPose ?? ''}`, emplacement, campPose });
+  for (const [camp, position] of [['joueur', 0], ['joueur', 2], ['joueur', 4], ['joueur', 5], ['joueur', 6], ['sorcier', 0], ['sorcier', 1], ['sorcier', 2]]) {
+    assert.equal(accessible(d, 'joueur', source, camp, cible(position)), true, `${camp}:${position}`);
+  }
+  for (const [camp, position] of [['joueur', 3], ['joueur', 7], ['sorcier', 3], ['sorcier', 4], ['sorcier', 5], ['sorcier', 6]]) {
+    assert.equal(accessible(d, 'joueur', source, camp, cible(position)), false, `${camp}:${position}`);
+  }
+  source.distance = true;
+  assert.equal(accessible(d, 'joueur', source, 'sorcier', cible(5)), true, 'deux rangées dans la colonne');
+  assert.equal(accessible(d, 'joueur', source, 'sorcier', cible(4)), false, 'pas toute la colonne voisine');
+  assert.equal(accessible(d, 'joueur', source, 'joueur', source), false, 'ne se cible pas soi-même');
+  assert.equal(accessible(d, 'joueur', source, 'sorcier', cible(0, 'joueur')), true, 'camp occupé après mouvement');
+  const bord = { id: 'bord', emplacement: 3 };
+  assert.equal(accessible(d, 'joueur', bord, 'joueur', cible(4)), false, 'pas de raccord entre les bords de rangées');
+});
+
+test('la présentation Conquête conserve la restriction propre aux voies', async () => {
+  const { rpgMobaCartePourApercu } = await import('../src/games/rpgMobaPresentation.js');
+  const carte = cardById('vampire-des-braises');
+  assert.match(texteActivation(carte), /case adjacente, y compris en diagonale/);
+  assert.match(texteActivation(rpgMobaCartePourApercu(carte)), /en face, dans la même colonne physique/);
+  assert.doesNotMatch(texteActivation(rpgMobaCartePourApercu(carte)), /diagonale/);
+});
+
+for (const cote of ['joueur', 'sorcier']) {
+  test(`PvP : ${cote} active sur une créature alliée adjacente`, async () => {
+    const { rpgPvpAppliquer } = await import('../src/games/rpgPvp.js');
+    const d = rpgNouveauDuel({ pvp: true }); d.premierTour = false; d.numeroTour = 10;
+    d.mulliganFait = { joueur: true, sorcier: true };
+    const source = ajouter(d, cote, 'vampire-des-braises', 1);
+    const cible = ajouter(d, cote, 'chien-du-guet', 2);
+    cible.pv = cible.pvMax = 10;
+    d.lignes = true; d.tour = cote; d.joueur.main = []; d.sorcier.main = [];
+    assert.ok(rpgCiblesActivationLegales(d, cote, source.id).includes(cible.id));
+    const r = rpgPvpAppliquer(d, cote, { type: 'activer', capacite: true, entiteId: source.id, cibleId: cible.id });
+    assert.equal(r.ok, true, JSON.stringify(r));
+    assert.ok(cible.pv < 10);
+  });
+}
+
+test('IA classique : une cible diagonale légale peut être choisie', async () => {
+  const { choisirActivationIA } = await import('../src/games/rpgAI.js');
+  const d = rpgNouveauDuel(); d.premierTour = false; d.numeroTour = 10;
+  const source = ajouter(d, 'sorcier', 'vampire-des-braises', 1);
+  const cible = ajouter(d, 'joueur', 'chien-du-guet', 0);
+  cible.pv = 1; cible.atk = 6;
+  d.tour = 'sorcier'; d.lignes = true;
+  const choix = choisirActivationIA(d, 'sorcier');
+  assert.equal(choix?.entiteId, source.id);
+  assert.equal(choix?.cibleId, cible.id);
+});
+
+test('les effets d’arrivée à cible unique gardent leur portée diagonale', () => {
+  const d = rpgNouveauDuel({ lignes: true }); d.numeroTour = 10; d.premierTour = false;
+  const cible = ajouter(d, 'sorcier', 'chien-du-guet', 1);
+  cible.pv = cible.pvMax = 10;
+  d.tour = 'joueur'; d.joueur.main = ['tour-de-braise'];
+  const r = rpgJouerCreature(d, 'joueur', 'tour-de-braise', cible.id, { emplacement: 0 });
+  assert.ok(r.ok, JSON.stringify(r));
+  assert.equal(cible.pv, 9);
 });

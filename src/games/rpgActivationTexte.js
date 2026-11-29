@@ -39,7 +39,7 @@ function signe(valeur) {
 }
 
 /** La phrase qui dit ce que fait l'effet, sans la fréquence ni le coût. */
-export function texteEffetActivation(effet = {}) {
+export function texteEffetActivation(effet = {}, { moba = false } = {}) {
   const montant = Math.max(0, Number(effet.amount) || 0);
   const zone = CIBLES_ZONE[effet.cible];
   switch (effet.type) {
@@ -51,7 +51,9 @@ export function texteEffetActivation(effet = {}) {
         ? `, avec ${Math.round(Number(effet.gelChance) * 100)} % de chances de ${zone ? 'les geler' : 'la geler'}`
         : '';
       if (zone) return `Inflige ${montant} ${degats(montant)} à ${zone}${gelProbable}${gel}.`;
-      return `Inflige ${montant} ${degats(montant)} à une créature${effet.adversaireSeulement ? ' adverse' : ''} ciblée devant ou derrière elle, dans la même colonne et à sa portée${gelProbable}${gel}.`;
+      const portee = moba ? 'en face, dans la même colonne physique'
+        : 'dans sa colonne à sa portée ou sur une case adjacente, y compris en diagonale';
+      return `Inflige ${montant} ${degats(montant)} à une créature${effet.adversaireSeulement ? ' adverse' : ''} ciblée ${portee}${gelProbable}${gel}.`;
     }
     case 'bouclier-tour':
       return 'La créature alliée ciblée gagne un bouclier jusqu’à la fin du tour.';
@@ -183,5 +185,5 @@ export function texteActivation(carte) {
     const echo = effet.echo ? ` ; ${effet.echo.amount} dégât supplémentaire aux créatures adverses au début de votre prochain tour` : '';
     return `${nom}${prix}Inflige ${effet.amount} ${degats(effet.amount)} ${cibles} dans ${zone}${gel}${effet.etSorcier ? ` et ${effet.etSorcier} dégât au sorcier adverse` : ''}${echo}.`;
   }
-  return `${nom}${prix}${texteEffetActivation(effet)}`;
+  return `${nom}${prix}${texteEffetActivation(effet, { moba: carte.presentationCombatMoba })}`;
 }

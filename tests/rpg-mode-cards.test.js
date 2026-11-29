@@ -23,6 +23,7 @@ const lire = (chemin) => readFileSync(new URL(chemin, import.meta.url), 'utf8');
 const page = lire('../src/games/RpgDuelPage.jsx');
 const icones = lire('../src/games/RpgModeIcon.jsx');
 const battleCss = lire('../src/games/rpg-battle.css');
+const navBasCss = lire('../src/games/rpg-navigation-bas.css');
 const tutorialCss = lire('../src/games/rpg-tutorial.css');
 const quetesCss = lire('../src/games/rpg-quetes-jour.css');
 const quetesJsx = lire('../src/games/RpgQuetesDuJour.jsx');
@@ -140,13 +141,11 @@ test('« Apprendre à jouer » vit dans la barre de navigation, juste au-dessus 
     'l’icône du lien est petite');
 });
 
-test('modes empilés l’un au-dessus de l’autre en largeur et bouton Jouer aligné au niveau des quêtes', () => {
+test('modes empilés et navigation fixée sous les quêtes', () => {
   assert.match(tutorialCss, /\.rpg-mode-menu__hero-actions\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\);[^}]*grid-template-rows:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\);/s,
     'les trois modes sont empilés verticalement sur une seule colonne pleine largeur');
-  assert.match(battleCss, /\.rpg-mode-menu--jouer \.rpg-mode-menu__play:not\(\.rpg-mode-menu__play--full\)\s*\{[^}]*padding:\s*clamp\([^)]+\)\s+clamp\([^)]+\)\s+62px;[^}]*grid-template-rows:\s*minmax\(0,\s*1fr\)\s+auto;/s,
-    'la grande image conserve sa hauteur extensible (1fr) et les quêtes restent remontées à 62 px');
-  assert.match(battleCss, /\.rpg-mode-menu__header \.rpg-mode-menu__switch\s*\{[^}]*padding:\s*12px\s+8px\s+90px;/s,
-    'le bloc du bas de la barre latérale (Apprendre à jouer, Profil, Paramètres, Messagerie et Jouer) remonte d’un bloc pour aligner Jouer au niveau des quêtes');
+  assert.match(navBasCss, /\.rpg-mode-menu__header \.rpg-mode-menu__switch\s*\{[^}]*position:\s*fixed;[^}]*bottom:\s*env\(safe-area-inset-bottom/s,
+    'la navigation demeure au bas de la fenêtre');
   assert.match(battleCss, /\.rpg-mode-menu--jouer \.rpg-quests-jour\s*\{[^}]*grid-column:\s*1\s*\/\s*-1;\s*grid-row:\s*2;/s,
     'les quêtes du jour sont placées en dessous sur toute la largeur plutôt qu’à droite');
   assert.match(quetesCss, /\.rpg-quests-jour__liste\s*\{[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\);/s,
@@ -223,24 +222,18 @@ test('groupes échangés, onglet dédié Progression d’XP, accueil non scrolla
   assert.match(ecranProgression, /<RpgPisteGains\b/, 'RpgPisteGains est monté dans l’onglet dédié Progression');
   assert.match(ecranProgression, /rpg-xp-screen__barre/, 'l’onglet Progression affiche la jauge d’XP');
 
-  const navVerticale = battleCss.slice(battleCss.indexOf('BARRE DE NAVIGATION VERTICALE À GAUCHE'));
-  assert.ok(navVerticale.length > 0, 'la section dédiée à la barre verticale à gauche existe');
-  assert.match(navVerticale, /\.rpg-mode-menu__header \.rpg-mode-menu__switch button\.rpg-mode-menu__apprendre\s*\{[^}]*margin-top:\s*auto;/s,
-    'le lien du tutoriel absorbe l’écart central pour se poser juste au-dessus du trait de Profil');
-  assert.match(navVerticale, /\.rpg-mode-menu__header \.rpg-mode-menu__switch button\.rpg-mode-menu__onglet--groupe-secondaire::before\s*\{[^}]*height:\s*1px;/s,
-    'le trait horizontal demeure juste au-dessus de Profil');
-  assert.match(navVerticale, /@keyframes rpg-jouer-degrade-mouvement\s*\{/,
-    'l’animation du dégradé du bouton « Jouer » est déclarée');
-  assert.match(navVerticale, /\.rpg-mode-menu__header \.rpg-mode-menu__switch button\.rpg-mode-menu__jouer\s*\{[^}]*background-size:\s*260%\s+260%;[^}]*animation:\s*rpg-jouer-degrade-mouvement/s,
-    'le bouton « Jouer » anime son dégradé en continu');
-  assert.match(navVerticale, /\.rpg-mode-menu\.rpg-mode-menu--jouer\s*\{[^}]*max-height:\s*100dvh;[^}]*overflow:\s*hidden;/s,
-    'la page d’accueil est verrouillée sur 100dvh et non scrollable');
+  assert.match(navBasCss, /\.rpg-mode-menu__header \.rpg-mode-menu__switch\s*\{[^}]*position:\s*fixed;[^}]*flex-direction:\s*row/s,
+    'la barre se lit horizontalement au bas de la fenêtre');
+  assert.match(battleCss, /@keyframes rpg-jouer-degrade-mouvement\s*\{/,
+    'le dégradé animé du bouton Jouer reste déclaré');
+  assert.match(navBasCss, /\.rpg-mode-menu--jouer\s*\{[^}]*overflow-y:\s*auto/s,
+    'le contenu peut défiler si la fenêtre est trop basse');
 });
 
-test('styles calculés : bannières empilées, quêtes en bas, barre verticale 3D et bouton Jouer animé', () => {
+test('styles calculés : bannières, barre basse et bouton Jouer animé', () => {
   const profilCss = lire('../src/games/rpg-profil.css');
-  const dom = new JSDOM(`<!doctype html><html><head><style>${battleCss}\n${profilCss}\n${tutorialCss}\n${quetesCss}\n${coffreCss}</style></head><body>
-    <section class="rpg-mode-menu rpg-mode-menu--jouer">
+  const dom = new JSDOM(`<!doctype html><html><head><style>${battleCss}\n${profilCss}\n${tutorialCss}\n${quetesCss}\n${coffreCss}\n${navBasCss}</style></head><body>
+    <div class="rpg-battle"><section class="rpg-mode-menu rpg-mode-menu--jouer">
       <div class="rpg-mode-menu__content">
         <header class="rpg-mode-menu__header">
           <div class="rpg-mode-menu__brand">
@@ -280,17 +273,18 @@ test('styles calculés : bannières empilées, quêtes en bas, barre verticale 3
         </main>
         <footer class="rpg-mode-menu__footer"><span>LE SABLIER</span></footer>
       </div>
-    </section>
+    </section></div>
   </body></html>`, { pretendToBeVisual: true });
 
   try {
     const doc = dom.window.document;
     const style = (sel) => dom.window.getComputedStyle(doc.querySelector(sel));
 
-    assert.equal(style('.rpg-mode-menu--jouer').overflow, 'hidden');
-    assert.equal(style('.rpg-mode-menu--jouer .rpg-mode-menu__content').overflow, 'hidden');
+    assert.equal(style('.rpg-mode-menu--jouer').overflowY, 'auto');
+    assert.equal(style('.rpg-mode-menu--jouer .rpg-mode-menu__content').overflow, 'visible');
     assert.equal(style('.rpg-mode-menu__header').position, 'sticky');
-    assert.equal(style('.rpg-mode-menu__switch').flexDirection, 'column');
+    assert.equal(style('.rpg-mode-menu__switch').position, 'fixed');
+    assert.equal(style('.rpg-mode-menu__switch').flexDirection, 'row');
 
     // Modes à gauche, diaporama à droite et quêtes en dessous sur toute la largeur
     assert.equal(style('.rpg-mode-menu__modes-col').gridColumn, '1');
@@ -316,27 +310,26 @@ test('styles calculés : bannières empilées, quêtes en bas, barre verticale 3
     );
 
     const apprendreStyle = style('.rpg-mode-menu__apprendre');
-    assert.equal(apprendreStyle.marginTop, 'auto');
+    assert.equal(apprendreStyle.margin, '0px');
     const profilGroupeStyle = style('.rpg-mode-menu__onglet--groupe-secondaire');
-    assert.equal(profilGroupeStyle.marginTop, '10px');
+    assert.equal(profilGroupeStyle.margin, '0px');
 
     const icone3dStyle = style('.rpg-mode-menu__icone-3d--progression');
-    assert.equal(icone3dStyle.width, '36px');
-    assert.equal(icone3dStyle.height, '36px');
+    assert.equal(icone3dStyle.width, '30px');
+    assert.equal(icone3dStyle.height, '30px');
     assert.equal(icone3dStyle.borderRadius, '10px');
     assert.match(icone3dStyle.boxShadow, /0(?:px)? 4px 0(?:px)?/);
 
     const jouerBtn = doc.querySelector('.rpg-mode-menu__jouer');
     assert.equal(jouerBtn.children.length, 1, 'le bouton Jouer ne contient que son libellé');
     const jouerStyle = style('.rpg-mode-menu__jouer');
-    assert.equal(jouerStyle.marginTop, '8px');
+    assert.equal(jouerStyle.margin, '0px');
     assert.equal(jouerStyle.position, 'relative');
     assert.equal(jouerStyle.textTransform, 'uppercase');
     assert.match(jouerStyle.backgroundImage, /linear-gradient/);
     assert.equal(jouerStyle.backgroundSize, '260% 260%');
     assert.match(jouerStyle.animation, /rpg-jouer-degrade-mouvement/);
-    assert.equal(style('.rpg-mode-menu__switch').paddingBottom, '90px',
-      'le bouton Jouer et le bloc d’onglets juste au-dessus remontent au niveau des quêtes du jour');
+    assert.equal(style('.rpg-mode-menu__switch').paddingBottom, '5px');
 
     const profilLibelleStyle = style('.rpg-mode-menu__profil .rpg-mode-menu__onglet-libelle');
     assert.equal(profilLibelleStyle.display, 'inline');

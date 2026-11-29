@@ -13,7 +13,7 @@ import { zoneFormeCarte } from './rpgZoneCartes.js';
 import { entiteDansZone, libelleZone, meilleureZone, zoneValide } from './rpgZones.js';
 import { porteeEffetCarte } from './rpgPorteesCartes.js';
 import { cibleDeLEffetAPortee } from './rpgPortees.js';
-import { sacrificesInvocation, victimesInvocation, invocationPossible, limiteInvocationMoba, limiteTourArme, marquerInvocationMoba, rpgInvocationSpecialeSurSonTour, retoursAuDeckInvocation, rpgNumeroTour } from './rpgInvocation.js';
+import { sacrificesInvocation, victimesInvocation, invocationPossible, limiteInvocationMoba, limiteTourArme, limiteTourSite, marquerInvocationMoba, rpgInvocationSpecialeSurSonTour, retoursAuDeckInvocation, rpgNumeroTour } from './rpgInvocation.js';
 import { ciblesDefenseur, estDefenseur } from './rpgDefenseur.js';
 import { procElementDistance, RPG_PROC_ELEMENT_CHANCE } from './rpgCartesIconeType.js';
 import { attaqueDirecteSurLesLignes, caseAutorisee, caseChoisissable, caseParDefaut, casesLibresPour, champMax, filtreLigne, ligneDeCase, ligneDePose, lignesActives, RPG_LIGNE_FOND, RPG_LIGNE_FRONT, positionDeCase, RPG_LIGNES_CASES } from './rpgLignes.js';
@@ -7508,6 +7508,8 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
   const retourDemande = ascension && idsRetour.length > 0;
   const invocationNormaleChoisie = Boolean(invocationNormale);
   const nombreRetours = ascension ? sacrificesInvocation(carte) : 0;
+  // Le coût d'un site impose aussi un tour minimum, indépendamment du quota.
+  if (!dejaPayee && limiteTourSite(duel, carte)) return { ok: false, raison: 'tour-insuffisant' };
   // Une seule invocation **normale** par camp et par tour. Le contrôle porte sur
   // l'initiation de la pose (`!dejaPayee`) : une annonce déjà payée a consommé
   // le quota à son annonce, et l'Ascension comme l'Embuscade restent hors quota.
