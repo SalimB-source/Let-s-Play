@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""« La liste de Khalti Zohra » — Lucia au téléphone, version algérienne.
+"""« La liste de Lucia » — Lucia au téléphone, version algérienne.
 
-Visuel d'humour, hors des actus : Lucia (artwork officiel GTA VI, © Rockstar
-Games) répond à sa tante qui lui envoie la liste des courses du marché — avec
-les prix en dinars, la semoule, la coriandre de la chorba et l'huile d'olive de
-Kabylie. Le gag : la liste arrive à Vice City.
+Visuel d'humour, hors des actus : **Lucia** (capture in-game officielle de
+GTA VI, © Rockstar Games) envoie à **Jason** la liste des courses du marché,
+avec les prix en dinars, la semoule, la coriandre de la chorba et l'huile
+d'olive de Kabylie. Jason répond qu'il est à Vice City ; elle lui dit de
+prendre l'avion.
 
     python3 scripts/visuels/make_lucia_liste_courses.py           # FR, EN, AR
     python3 scripts/visuels/make_lucia_liste_courses.py --lang ar # arabe seul
@@ -15,8 +16,11 @@ Sorties (1080 × 1350) :
     visuels/social/lucia-liste-courses-en.png
     visuels/social/lucia-liste-courses-ar.png   (RTL, HarfBuzz)
 
-Aucun emoji : la machine n'a pas de fonte à couleur. Les états d'âme passent
-par les mots (« khlas, je pars à pied »), pas par des pictogrammes.
+La photo occupe le haut de la carte, en bandeau, avec un dégradé vers le violet
+pour que le titre reste lisible ; la conversation occupe le bas, dans un cadre
+de téléphone, et elle est **mesurée avant d'être dessinée** : le corps de police
+descend jusqu'à ce que les quatre bulles tiennent. Aucun emoji (pas de fonte à
+couleur dans l'image) : le gag passe par les mots.
 """
 from __future__ import annotations
 
@@ -42,9 +46,7 @@ WHITE = (255, 255, 255)
 MUTED = (196, 184, 230)
 RULE = (140, 118, 208)
 
-# Téléphone (cadre) et zone de conversation.
-PHONE = (446, 276, 1022, 1204)
-ECRAN = (PHONE[0] + 14, PHONE[1] + 14, PHONE[2] - 14, PHONE[3] - 14)
+HERO_H = 520
 BULLE_ENTRANTE = (37, 62, 51)
 BULLE_SORTANTE = (74, 122, 92)
 TEXTE_CHAT = (240, 246, 241)
@@ -53,12 +55,12 @@ LANGUES = {
     "fr": {
         "dir": "ltr",
         "kicker": "LE MARCHÉ, VERSION VICE CITY",
-        "titre": ["LA LISTE", "DE KHALTI"],
-        "accroche": "Lucia reçoit les courses de la famille. Le problème, "
-                    "c’est le trajet.",
-        "contact": "Khalti Zohra",
+        "titre": ["LA LISTE", "DE LUCIA"],
+        "accroche": "Lucia envoie les courses de la semaine à Jason. "
+                    "Le problème, c’est le trajet.",
+        "contact": "Jason",
         "statut": "en ligne · il y a 2 minutes",
-        "entrant_1": "Habibti, ramène-moi ça du marché :",
+        "entrant_1": "Habibi, je suis au marché. Il me faut :",
         "courses": [
             "2 kg de semoule fine, la bonne",
             "1 kg de tomates + hmiss",
@@ -67,24 +69,24 @@ LANGUES = {
             "Café moulu, sucre, dattes Deglet Nour",
             "Sardines fraîches, pas congelées",
         ],
-        "sortant_1": "Khalti, je suis à Vice City. Il n’y a pas de marché "
+        "sortant_1": "Bébé, on est à Vice City. Il n’y a pas de marché "
                      "à Bab El Oued ici.",
-        "entrant_2": "Prends l’avion. Et ramène aussi le msemen.",
-        "astuce_titre": "ASTUCE DE KHALTI",
+        "entrant_2": "Prends l’avion alors. Et ramène le msemen.",
+        "astuce_titre": "ASTUCE DE LUCIA",
         "astuce": "Prends un cabas, pas un sac à main.",
         "total": "TOTAL : 12 450 DA · LIVRAISON : PAR AVION",
-        "legende": "Lucia, GTA VI — artwork officiel © Rockstar Games. "
+        "legende": "Lucia, capture in-game de GTA VI — © Rockstar Games. "
                    "Montage d’humour.",
     },
     "en": {
         "dir": "ltr",
         "kicker": "THE MARKET, VICE CITY EDITION",
-        "titre": ["THE LIST", "FROM KHALTI"],
-        "accroche": "Lucia gets the family shopping list. The tricky part is "
-                    "the commute.",
-        "contact": "Khalti Zohra",
+        "titre": ["LUCIA’S", "SHOPPING LIST"],
+        "accroche": "Lucia sends Jason the shopping for the week. The tricky "
+                    "part is the commute.",
+        "contact": "Jason",
         "statut": "online · 2 minutes ago",
-        "entrant_1": "Habibti, bring me all this from the market:",
+        "entrant_1": "Habibi, I’m at the market. I need:",
         "courses": [
             "2 kg of fine semolina, the good one",
             "1 kg of tomatoes + hmiss",
@@ -93,24 +95,24 @@ LANGUES = {
             "Ground coffee, sugar, Deglet Nour dates",
             "Fresh sardines, not frozen",
         ],
-        "sortant_1": "Khalti, I’m in Vice City. There is no market in "
+        "sortant_1": "Babe, we’re in Vice City. There is no market in "
                      "Bab El Oued here.",
-        "entrant_2": "Take the plane. And bring msemen too.",
-        "astuce_titre": "KHALTI’S TIP",
+        "entrant_2": "Take the plane then. And bring msemen.",
+        "astuce_titre": "LUCIA’S TIP",
         "astuce": "Bring a market bag, not a handbag.",
         "total": "TOTAL: 12,450 DA · DELIVERY: BY PLANE",
-        "legende": "Lucia, GTA VI — official artwork © Rockstar Games. "
+        "legende": "Lucia, GTA VI in-game capture — © Rockstar Games. "
                    "Humour edit.",
     },
     "ar": {
         "dir": "rtl",
         "kicker": "سوق فيس سيتي",
-        "titre": ["لائحة الخالة", "زهرة"],
-        "accroche": "لوسيا تستقبل لائحة السوق من العائلة. المشكلة في الطريق "
-                    "فقط.",
-        "contact": "الخالة زهرة",
-        "statut": "متّصلة · منذ دقيقتين",
-        "entrant_1": "حبيبتي، جيبيلي هذا كله من السوق:",
+        "titre": ["لائحة", "لوسيا"],
+        "accroche": "لوسيا ترسل لائحة سوق الأسبوع إلى جيسون. المشكلة في "
+                    "الطريق فقط.",
+        "contact": "جيسون",
+        "statut": "متّصل · منذ دقيقتين",
+        "entrant_1": "حبيبي، أنا في السوق. نحتاج:",
         "courses": [
             "2 كيلو سميد رقيق، النوع الجيد",
             "1 كيلو طماطم + حميص",
@@ -119,12 +121,13 @@ LANGUES = {
             "قهوة مرحية وسكر وتمر دقلة نور",
             "سردين طازج، لا مجمّد",
         ],
-        "sortant_1": "خالتي، أنا في فيس سيتي. ما كانش سوق باب الوادي هنا.",
-        "entrant_2": "خوذي الطيارة. وجيبي معاك المسمن.",
-        "astuce_titre": "نصيحة الخالة",
+        "sortant_1": "حبيبي، نحن في فيس سيتي. ما كانش سوق باب الوادي هنا.",
+        "entrant_2": "خوذ الطيارة إذن. وجيب معاك المسمن.",
+        "astuce_titre": "نصيحة لوسيا",
         "astuce": "خوذي قفة، لا شنطة يد.",
         "total": "المجموع: 12 450 دج · التوصيل: بالطائرة",
-        "legende": "لوسيا، GTA VI — عمل فني © Rockstar Games. تركيب ساخر.",
+        "legende": "لوسيا، صورة من داخل GTA VI — © Rockstar Games. "
+                   "تركيب ساخر.",
     },
 }
 
@@ -134,10 +137,12 @@ FICHIERS = {
     "ar": "lucia-liste-courses-ar.png",
 }
 
-# Portrait de Lucia dans la jaquette officielle (1024 × 576).
-PORTRAIT = (4, 268, 250, 560)
+PHOTO = ASSETS / "gaming-gta-6-lucia-ingame.jpg"
 
 
+# --------------------------------------------------------------------------
+# Outils : PIL pour le latin, HarfBuzz pour l'arabe — même interface
+# --------------------------------------------------------------------------
 def fond() -> Image.Image:
     img = Image.new("RGB", (W, H), INK)
     motif = Image.new("RGB", (W, H), INK)
@@ -153,9 +158,6 @@ def latin(name: str, size: int) -> ImageFont.FreeTypeFont:
     return ImageFont.truetype(str(FONTS / name), size)
 
 
-# --------------------------------------------------------------------------
-# Texte : PIL pour le latin, HarfBuzz pour l'arabe — même interface
-# --------------------------------------------------------------------------
 def mesurer(font, texte: str) -> float:
     return font.width(texte) if isinstance(font, ArabicText) else font.getlength(texte)
 
@@ -183,27 +185,33 @@ def couper(texte: str, font, largeur: float) -> list[str]:
     return lignes
 
 
-# --------------------------------------------------------------------------
-# Éléments
-# --------------------------------------------------------------------------
-def portrait() -> Image.Image | None:
-    chemin = ASSETS / "gaming-gta-6-cover.jpg"
-    if not chemin.exists():
+def hero() -> Image.Image | None:
+    """Capture in-game recadrée en bandeau, assombrie sur le bas."""
+    if not PHOTO.exists():
         return None
-    src = Image.open(chemin).convert("RGB")
-    tile = src.crop(PORTRAIT)
-    ratio = 360 / tile.width
-    tile = tile.resize((360, round(tile.height * ratio)), Image.LANCZOS)
+    src = Image.open(PHOTO).convert("RGB")
+    ratio = max(W / src.width, HERO_H / src.height)
+    tile = src.resize((round(src.width * ratio), round(src.height * ratio)),
+                      Image.LANCZOS)
+    # Lucia est à droite du cadre : on garde son visage, pas le centre.
+    gauche = int((tile.width - W) * 0.62)
+    haut = max(0, (tile.height - HERO_H) // 2)
+    tile = tile.crop((gauche, haut, gauche + W, haut + HERO_H))
+    tile = Image.blend(tile, Image.new("RGB", tile.size, (0, 0, 0)), 0.18)
+    # Dégradé vers le violet : le titre respire en bas de la photo.
+    fondu = Image.new("L", (1, HERO_H))
+    for y in range(HERO_H):
+        t = max(0.0, (y / HERO_H - 0.40) / 0.60)
+        fondu.putpixel((0, y), int(255 * min(1.0, t) ** 1.15))
+    tile.paste(Image.new("RGB", tile.size, INK), (0, 0), fondu.resize(tile.size))
     return tile
 
 
-def bulle(img, box, sens: str, lignes, font, taille_ligne: int,
-          remplissage: tuple[int, int, int], rtl: bool, pad: int = 20) -> int:
-    """Bulles de conversation : coin arrondi, petite queue, texte à l'intérieur."""
-    x0, y0, x1, y1 = box
+def bulle(img, box, sens: str, lignes, font, interligne: int,
+          remplissage, rtl: bool, pad: int = 20) -> None:
     draw = ImageDraw.Draw(img)
     draw.rounded_rectangle(box, radius=18, fill=remplissage)
-    # Queue de la bulle, du côté de son émetteur.
+    x0, y0, x1, _ = box
     if sens == "entrant":
         queue = [(x0, y0 + 22), (x0 - 14, y0 + 34), (x0, y0 + 46)] if not rtl \
             else [(x1, y0 + 22), (x1 + 14, y0 + 34), (x1, y0 + 46)]
@@ -218,42 +226,42 @@ def bulle(img, box, sens: str, lignes, font, taille_ligne: int,
             dessiner(img, (x1 - pad, y), ligne, font, TEXTE_CHAT, anchor="ra")
         else:
             dessiner(img, (x0 + pad, y), ligne, font, TEXTE_CHAT)
-        y += taille_ligne
-    return y
+        y += interligne
 
 
 def rendre(lang: str) -> Image.Image:
     data = LANGUES[lang]
     rtl = data["dir"] == "rtl"
 
-    # Le téléphone est à gauche en arabe, à droite sinon : la colonne de texte
-    # occupe l'autre moitié. Tout le reste se mesure par rapport à ces deux
-    # zones, jamais en dur.
     if rtl:
-        phone = (58, 286, 634, 1300)
-        col_x, col_w, col_ancre = W - 56, 344, "ra"
-    else:
-        phone = (446, 286, 1022, 1300)
-        col_x, col_w, col_ancre = 56, 344, "la"
-    ecran = (phone[0] + 14, phone[1] + 14, phone[2] - 14, phone[3] - 14)
-
-    if rtl:
-        f_titre = ArabicText(FONTS / "Tajawal-Black.ttf", 70)
-        f_kicker = ArabicText(FONTS / "Tajawal-Bold.ttf", 22)
+        f_kicker = ArabicText(FONTS / "Tajawal-Bold.ttf", 21)
+        f_titre = ArabicText(FONTS / "Tajawal-Black.ttf", 84)
         f_accroche = ArabicText(FONTS / "Tajawal-Regular.ttf", 25)
-        f_nom = ArabicText(FONTS / "Tajawal-Bold.ttf", 29)
+        f_nom = ArabicText(FONTS / "Tajawal-Bold.ttf", 28)
         f_statut = ArabicText(FONTS / "Tajawal-Regular.ttf", 19)
+        f_astuce_titre = ArabicText(FONTS / "Tajawal-Bold.ttf", 19)
+        f_astuce = ArabicText(FONTS / "Tajawal-Regular.ttf", 24)
+        f_total = ArabicText(FONTS / "Tajawal-Bold.ttf", 19)
         f_legende = ArabicText(FONTS / "Tajawal-Regular.ttf", 17)
+        f_initiale = ArabicText(FONTS / "Tajawal-Bold.ttf", 26)
     else:
         f_kicker = latin("Inter-700.ttf", 21)
-        f_titre = latin("Anton.ttf", 74)
+        f_titre = latin("Anton.ttf", 86)
         f_accroche = latin("Inter-400.ttf", 25)
         f_nom = latin("Inter-700.ttf", 26)
         f_statut = latin("Inter-400.ttf", 18)
+        f_astuce_titre = latin("Inter-700.ttf", 19)
+        f_astuce = latin("Inter-400.ttf", 24)
+        f_total = latin("Inter-700.ttf", 19)
         f_legende = latin("Inter-400.ttf", 17)
+        f_initiale = latin("Inter-700.ttf", 26)
 
     img = fond()
     draw = ImageDraw.Draw(img)
+
+    tile = hero()
+    if tile is not None:
+        img.paste(tile, (0, 0))
 
     if rtl:
         draw.rectangle([W - 14, 0, W - 1, H], fill=BAR)
@@ -264,100 +272,54 @@ def rendre(lang: str) -> Image.Image:
     logo_w = 150
     logo_h = round(logo.height * logo_w / logo.width)
     logo = logo.resize((logo_w, logo_h), Image.LANCZOS)
-    img.paste(logo, (W - 56 - logo_w if rtl else 56, 52), logo)
+    img.paste(logo, (W - 56 - logo_w if rtl else 56, 46), logo)
 
-    # Kicker à l'opposé du logo, comme sur les autres cartes.
     if rtl:
-        dessiner(img, (56, 80), data["kicker"], f_kicker, BAR, anchor="la")
+        dessiner(img, (56, 74), data["kicker"], f_kicker, BAR, anchor="la")
     else:
-        dessiner(img, (W - 56, 84), data["kicker"], f_kicker, BAR, anchor="ra")
-    draw.rectangle([56, 168, W - 56, 169], fill=RULE)
+        dessiner(img, (W - 56, 78), data["kicker"], f_kicker, BAR, anchor="ra")
 
-    # Titre, deux lignes, interligne généreux (Anton monte haut).
-    y = 196
+    # Titre sur la photo, aligné sur la marge de son côté.
+    titre_x = W - 56 if rtl else 56
+    ancre = "ra" if rtl else "la"
+    y = HERO_H - 168
     for n, ligne in enumerate(data["titre"]):
         couleur = TITLE if n == 0 else WHITE
-        dessiner(img, (col_x, y), ligne, f_titre, couleur, anchor=col_ancre)
+        calque = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        dessiner(calque, (titre_x + 4, y + 4), ligne, f_titre, (20, 8, 44, 170),
+                 anchor=ancre)
+        img.paste(calque.filter(ImageFilter.GaussianBlur(7)), (0, 0), calque)
+        dessiner(img, (titre_x, y), ligne, f_titre, couleur, anchor=ancre)
         y += 84 if not rtl else 88
-    y += 12
 
-    for ligne in couper(data["accroche"], f_accroche, col_w):
-        dessiner(img, (col_x, y), ligne, f_accroche, MUTED, anchor=col_ancre)
-        y += 33
+    # ---- Cadre du téléphone, sous la photo ------------------------------
+    cadre = (70, HERO_H + 34, W - 70, 1244)
+    draw.rounded_rectangle([cadre[0] - 6, cadre[1] - 6, cadre[2] + 6, cadre[3] + 6],
+                           radius=44, fill=(30, 20, 54))
+    ecran = (cadre[0] + 12, cadre[1] + 12, cadre[2] - 12, cadre[3] - 12)
+    draw.rounded_rectangle(cadre, radius=40, fill=(18, 26, 22))
+    draw.rounded_rectangle(ecran, radius=32, fill=(11, 26, 20))
 
-    # Portrait de Lucia, encadré, sous le texte.
-    tile = portrait()
-    if tile is not None:
-        cx0 = col_x if not rtl else col_x - tile.width
-        cadre = (cx0 - 8, 508, cx0 + tile.width + 8, 508 + tile.height + 16)
-        draw.rounded_rectangle(cadre, radius=16, fill=INK_SOMBRE)
-        img.paste(tile, (cadre[0] + 8, cadre[1] + 8))
-        leg_y = cadre[3] + 14
-        for ligne in couper(data["legende"], f_legende, col_w):
-            dessiner(img, (col_x, leg_y), ligne, f_legende, MUTED, anchor=col_ancre)
-            leg_y += 23
-
-    # Astuce de khalti, sous la légende : remplit la colonne et fait le gag.
-    if "astuce" in data:
-        ay = 1042
-        draw.rectangle([col_x - (0 if not rtl else 150), 1016,
-                        col_x + (150 if not rtl else 0), 1017], fill=RULE)
-        f_astuce_titre = (ArabicText(FONTS / "Tajawal-Bold.ttf", 19) if rtl
-                          else latin("Inter-700.ttf", 19))
-        f_astuce = (ArabicText(FONTS / "Tajawal-Regular.ttf", 24) if rtl
-                    else latin("Inter-400.ttf", 24))
-        lignes = couper(data["astuce"], f_astuce, col_w - 26)
-        barre_h = 34 + len(lignes) * 32
-        if rtl:
-            draw.rectangle([col_x - 4, ay, col_x, ay + barre_h], fill=BAR)
-            dessiner(img, (col_x - 20, ay), data["astuce_titre"],
-                     f_astuce_titre, BAR, anchor=col_ancre)
-        else:
-            draw.rectangle([col_x, ay, col_x + 4, ay + barre_h], fill=BAR)
-            dessiner(img, (col_x + 20, ay), data["astuce_titre"],
-                     f_astuce_titre, BAR, anchor=col_ancre)
-        ay += 32
-        for ligne in lignes:
-            dessiner(img, (col_x + (20 if not rtl else -20), ay), ligne,
-                     f_astuce, WHITE, anchor=col_ancre)
-            ay += 32
-
-    # ---- Le téléphone --------------------------------------------------
-    draw.rounded_rectangle([phone[0] - 6, phone[1] - 6, phone[2] + 6, phone[3] + 6],
-                           radius=54, fill=(26, 18, 48))
-    draw.rounded_rectangle(phone, radius=48, fill=(18, 26, 22))
-    draw.rounded_rectangle(ecran, radius=40, fill=(11, 26, 20))
-    draw.rounded_rectangle([(phone[0] + phone[2]) // 2 - 62, ecran[1] + 12,
-                            (phone[0] + phone[2]) // 2 + 62, ecran[1] + 30],
-                           radius=9, fill=(8, 20, 15))
-
-    entete_y0, entete_y1 = ecran[1] + 44, ecran[1] + 130
+    entete_y0, entete_y1 = ecran[1], ecran[1] + 84
     draw.rectangle([ecran[0], entete_y0, ecran[2], entete_y1], fill=(21, 46, 36))
-    av = 28
+    av = 26
     ax = ecran[2] - 22 - av * 2 if rtl else ecran[0] + 22
-    draw.ellipse([ax, entete_y0 + 18, ax + av * 2, entete_y0 + 18 + av * 2],
+    draw.ellipse([ax, entete_y0 + 16, ax + av * 2, entete_y0 + 16 + av * 2],
                  fill=(126, 176, 136))
-    if rtl:
-        f_initiale = ArabicText(FONTS / "Tajawal-Bold.ttf", 26)
-        dessiner(img, (ax + av, entete_y0 + 18 + av), "ز", f_initiale,
-                 (12, 32, 22), anchor="mm")
-    else:
-        f_initiale = latin("Inter-700.ttf", 26)
-        dessiner(img, (ax + av, entete_y0 + 18 + av), data["contact"][:1],
-                 f_initiale, (12, 32, 22), anchor="mm")
+    dessiner(img, (ax + av, entete_y0 + 16 + av), "ج" if rtl else "J",
+             f_initiale, (12, 32, 22), anchor="mm")
     nom_x = ax - 16 if rtl else ax + av * 2 + 16
-    ancre = "ra" if rtl else "la"
-    dessiner(img, (nom_x, entete_y0 + 20), data["contact"], f_nom, WHITE, anchor=ancre)
-    dessiner(img, (nom_x, entete_y0 + 62), data["statut"], f_statut,
-             (150, 200, 165), anchor=ancre)
+    a_nom = "ra" if rtl else "la"
+    dessiner(img, (nom_x, entete_y0 + 18), data["contact"], f_nom, WHITE, anchor=a_nom)
+    dessiner(img, (nom_x, entete_y0 + 54), data["statut"], f_statut,
+             (150, 200, 165), anchor=a_nom)
 
-    # ---- Conversation : on mesure tout, puis on choisit le corps de police
-    # qui tient dans l'écran. Pas de texte coupé, pas de bulle qui déborde.
-    bas_chat = 1226
+    # ---- Conversation : mesurée avant d'être dessinée --------------------
+    bas_chat = ecran[3] - 62
     marge = 20
-    largeur_bulle = ecran[2] - ecran[0] - 150
-    largeur_liste = ecran[2] - ecran[0] - 92
-    for corps in (24, 23, 22, 21, 20):
+    largeur_bulle = ecran[2] - ecran[0] - 130
+    largeur_liste = ecran[2] - ecran[0] - 78
+    for corps in (23, 22, 21, 20, 19):
         if rtl:
             f_chat = ArabicText(FONTS / "Tajawal-Regular.ttf", corps)
             f_course = ArabicText(FONTS / "Tajawal-Regular.ttf", corps - 1)
@@ -365,11 +327,8 @@ def rendre(lang: str) -> Image.Image:
             f_chat = latin("Inter-400.ttf", corps)
             f_course = latin("Inter-400.ttf", corps - 1)
         inter = corps + 8
-
-        # Hauteur de la liste, item par item.
         items = [couper(c, f_course, largeur_liste - 66) for c in data["courses"]]
-        h_liste = 20 + sum(len(i) for i in items) * (corps + 4) + \
-            len(items) * 8 + 16
+        h_liste = 20 + sum(len(i) for i in items) * (corps + 4) + len(items) * 8 + 14
 
         bulles = [
             ("entrant", couper(data["entrant_1"], f_chat, largeur_bulle - 2 * marge)),
@@ -377,38 +336,30 @@ def rendre(lang: str) -> Image.Image:
             ("sortant", couper(data["sortant_1"], f_chat, largeur_bulle - 2 * marge)),
             ("entrant", couper(data["entrant_2"], f_chat, largeur_bulle - 2 * marge)),
         ]
-        hauteurs = []
-        for sens, lignes in bulles:
-            if sens == "liste":
-                hauteurs.append(h_liste)
-            else:
-                hauteurs.append(len(lignes) * inter + 2 * marge)
-        total = sum(hauteurs) + 16 * (len(bulles) - 1)
-        if entete_y1 + 22 + total <= bas_chat:
-            # L'espace qui reste est réparti entre les bulles : la colonne
-            # « chat » occupe toute la hauteur de l'écran, quelle que soit la
-            # langue (l'arabe est plus court que le français).
-            libre = bas_chat - (entete_y1 + 22) - total
-            ecart = 16 + max(0, min(34, libre // (len(bulles) - 1)))
+        hauteurs = [h_liste if sens == "liste" else len(l) * inter + 2 * marge
+                    for sens, l in bulles]
+        total = sum(hauteurs) + 14 * (len(bulles) - 1)
+        if entete_y1 + 18 + total <= bas_chat:
+            libre = bas_chat - (entete_y1 + 18) - total
+            ecart = 14 + max(0, min(26, libre // (len(bulles) - 1)))
             break
 
     def poser(lignes, sens):
         nonlocal y
         h = len(lignes) * inter + 2 * marge
         if sens == "entrant":
-            x0 = ecran[0] + 24 if not rtl else ecran[2] - 24 - largeur_bulle
+            x0 = ecran[0] + 22 if not rtl else ecran[2] - 22 - largeur_bulle
         else:
-            x0 = ecran[2] - 24 - largeur_bulle if not rtl else ecran[0] + 24
+            x0 = ecran[2] - 22 - largeur_bulle if not rtl else ecran[0] + 22
         remplissage = BULLE_ENTRANTE if sens == "entrant" else BULLE_SORTANTE
         bulle(img, (x0, y, x0 + largeur_bulle, y + h), sens, lignes, f_chat,
               inter, remplissage, rtl, marge)
         y += h + ecart
 
-    y = entete_y1 + 22
+    y = entete_y1 + 18
     poser(bulles[0][1], "entrant")
 
-    # La liste, avec ses cases à cocher — comme sur un vrai papier.
-    x0 = ecran[0] + 24 if not rtl else ecran[2] - 24 - largeur_liste
+    x0 = ecran[0] + 22 if not rtl else ecran[2] - 22 - largeur_liste
     draw.rounded_rectangle([x0, y, x0 + largeur_liste, y + h_liste], radius=18,
                            fill=BULLE_ENTRANTE)
     yy = y + 20
@@ -432,24 +383,28 @@ def rendre(lang: str) -> Image.Image:
     poser(bulles[2][1], "sortant")
     poser(bulles[3][1], "entrant")
 
-    # ---- Pied -----------------------------------------------------------
+    # ---- Pied du téléphone : total, astuce, légende ---------------------
+    draw.rectangle([ecran[0] + 22, ecran[3] - 44, ecran[2] - 22, ecran[3] - 43],
+                   fill=(46, 74, 60))
     if rtl:
-        f_total = ArabicText(FONTS / "Tajawal-Bold.ttf", 19)
-    else:
-        f_total = latin("Inter-700.ttf", 19)
-    draw.rectangle([ecran[0] + 24, 1242, ecran[2] - 24, 1243], fill=(46, 74, 60))
-    if rtl:
-        dessiner(img, (ecran[2] - 30, 1258), data["total"], f_total,
+        dessiner(img, (ecran[2] - 28, ecran[3] - 30), data["total"], f_total,
                  (255, 214, 90), anchor="ra")
     else:
-        dessiner(img, (ecran[0] + 30, 1260), data["total"], f_total, (255, 214, 90))
+        dessiner(img, (ecran[0] + 28, ecran[3] - 32), data["total"], f_total,
+                 (255, 214, 90))
 
-    # Signature discrète en bas de la colonne, pour fermer la composition.
-    f_sig = latin("Inter-700.ttf", 18)
-    draw.rectangle([col_x - (150 if rtl else 0), 1278,
-                    col_x + (0 if rtl else 150), 1279], fill=RULE)
-    dessiner(img, (col_x, 1294), "LET’S PLAY", f_sig, MUTED, anchor=col_ancre)
-
+    # Astuce, puis crédit de la photo : deux lignes calmes sous le téléphone.
+    ancre_col = "ra" if rtl else "la"
+    y = 1268
+    dessiner(img, (W - 56 if rtl else 56, y), data["astuce_titre"],
+             f_astuce_titre, BAR, anchor=ancre_col)
+    label_w = mesurer(f_astuce_titre, data["astuce_titre"] + " · ")
+    dessiner(img, (W - 56 - label_w if rtl else 56 + label_w, y + 1),
+             data["astuce"], f_astuce, WHITE, anchor=ancre_col)
+    if rtl:
+        dessiner(img, (W - 56, 1312), data["legende"], f_legende, MUTED, anchor="ra")
+    else:
+        dessiner(img, (56, 1312), data["legende"], f_legende, MUTED)
     return img
 
 

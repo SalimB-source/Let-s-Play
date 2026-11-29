@@ -103,14 +103,14 @@ l’autre (`fond(graine)`) et reste assez légère pour ne jamais gêner la lect
 Les trois visuels sont repris avec crédit dans `assets/CREDITS.txt` ; ils ne
 sont pas publiés sur le site.
 
-## « La liste de Khalti » — Lucia au téléphone (humour)
+## « La liste de Lucia » — au téléphone avec Jason (humour)
 
-Petit visuel d'humour, **sans lien avec une actu** : Lucia (artwork officiel
-GTA VI, © Rockstar Games) reçoit sur son téléphone la liste des courses de sa
-tante — semoule, hmiss, coriandre de la chorba, huile d'olive de Kabylie,
+Visuel d'humour, **sans lien avec une actu** : **Lucia** (capture in-game
+officielle de GTA VI, © Rockstar Games) envoie à **Jason** la liste des courses
+du marché — semoule, hmiss, coriandre de la chorba, huile d'olive de Kabylie,
 dattes Deglet Nour, sardines fraîches — avec un total en dinars et une
-livraison « par avion ». Elle répond qu'elle est à Vice City ; la tante
-insiste : « prends l'avion, et ramène le msemen ».
+livraison « par avion ». Jason répond qu'ils sont à Vice City ; elle insiste :
+« prends l'avion alors, et ramène le msemen ».
 
 ```bash
 python3 scripts/visuels/make_lucia_liste_courses.py            # FR, EN, AR
@@ -119,14 +119,15 @@ python3 scripts/visuels/make_lucia_liste_courses.py --out /tmp
 ```
 
 - `visuels/social/lucia-liste-courses-{fr,en,ar}.png` (1080 × 1350)
-- composition : colonne titre + portrait + « astuce de khalti » d'un côté,
-  téléphone (fausse conversation) de l'autre ; en arabe, le téléphone passe à
-  gauche et tout le reste est en RTL.
+- composition : photo de Lucia en bandeau (recadrée sur son visage, assombrie,
+  fondue vers le violet), titre par-dessus, puis un cadre de téléphone qui
+  contient la conversation ; astuce et crédit sous le cadre. En arabe, tout
+  passe en RTL (titre et bulles à droite).
 - la conversation est **mesurée avant d'être dessinée** : le corps de police
   descend jusqu'à ce que les quatre bulles tiennent dans l'écran, et l'espace
   libre est réparti entre elles. Rien n'est coupé, rien ne déborde.
 - pas d'emoji (aucune fonte à couleur dans l'image) : le gag passe par les
-  mots. Aucune mention de prix réel, c'est un décor.
+  mots. Les prix sont un décor, pas une donnée.
 
 ## « Le saviez-vous ? » — la police du logo GTA (visuel autonome)
 
