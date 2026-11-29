@@ -661,3 +661,41 @@ test('expiration PvP : un ancien combat collectif avec blocage obligatoire ne bl
   const r=await api(monde,HOTE,{action:'etat',code});assert.equal(r.seq,seq+1);
   const etat=monde.magasin.duels.get(code).etat;assert.equal(etat.combatDeclare,null);assert.equal(etat.phase,'principale');
 });
+
+test('PvP : une activation suspend les intentions des deux joueurs et prolonge le sablier', async () => {
+  const monde = creerMonde();
+  const { code } = await duelEnCours(monde);
+  const ligne = monde.magasin.duels.get(code);
+  const d = ligne.etat;
+  Object.assign(d, { numeroTour: 10, premierTour: false, manaEssaiDemarre: true, tour: 'joueur', phase: 'principale', mulliganFait: { joueur: true, sorcier: true } });
+  for (const camp of ['joueur', 'sorcier']) Object.assign(d[camp], { mana: { eau: 50, sable: 50, braise: 50, neige: 50, tenebres: 50 }, manaChoixEnAttente: false, main: [] });
+  // Une créature déjà en jeu avec une activation légale.
+  d.joueur.creatures.push({ id: 'scalde-test', carteId: 'scalde-des-runes', name: 'Scalde', pv: 4, pvMax: 4, ready: true, malInvocation: false });
+  const coup = await api(monde, HOTE, { action: 'jouer', code, seq: ligne.seq, intention: { type: 'activer', capacite: true, entiteId: 'scalde-test', cibleId: null } });
+  assert.equal(coup.ok, true, JSON.stringify(coup));
+  assert.equal(coup.etat.flashCartes.at(-1).type, 'activation');
+  assert.equal(Date.parse(coup.echeance), monde.horloge.t + RPG_PVP_HORLOGES.live + 1000);
+  for (const joueur of [HOTE, INVITE]) {
+    const refuse = await api(monde, joueur, { action: 'jouer', code, seq: coup.seq, intention: { type: 'fin-de-tour' } });
+    assert.equal(refuse.raison, 'flash-en-cours');
+  }
+  monde.horloge.t += 1000;
+  const reprise = await api(monde, HOTE, { action: 'jouer', code, seq: coup.seq, intention: { type: 'fin-de-tour' } });
+  assert.notEqual(reprise.raison, 'flash-en-cours');
+});
+
+test('PvP : un effet d’arrivée ne suspend ni les intentions ni le sablier', async () => {
+  const monde = creerMonde();
+  const { code } = await duelEnCours(monde);
+  const ligne = monde.magasin.duels.get(code);
+  const d = ligne.etat;
+  Object.assign(d, { numeroTour: 10, premierTour: false, manaEssaiDemarre: true, tour: 'joueur', phase: 'principale', mulliganFait: { joueur: true, sorcier: true } });
+  for (const camp of ['joueur', 'sorcier']) Object.assign(d[camp], { mana: { eau: 50, sable: 50, braise: 50, neige: 50, tenebres: 50 }, manaChoixEnAttente: false, main: [] });
+  d.joueur.main = ['scalde-des-runes'];
+  const coup = await api(monde, HOTE, { action: 'jouer', code, seq: ligne.seq, intention: { type: 'jouer-carte', carteId: 'scalde-des-runes' } });
+  assert.equal(coup.ok, true, JSON.stringify(coup));
+  assert.equal(coup.etat.flashCartes.at(-1).type, 'arrivee');
+  assert.equal(Date.parse(coup.echeance), monde.horloge.t + RPG_PVP_HORLOGES.live);
+  const suite = await api(monde, HOTE, { action: 'jouer', code, seq: coup.seq, intention: { type: 'fin-de-tour' } });
+  assert.notEqual(suite.raison, 'flash-en-cours');
+});

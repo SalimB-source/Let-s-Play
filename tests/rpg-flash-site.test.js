@@ -61,15 +61,15 @@ test('Conquête émet les mêmes étapes jusqu’à la résolution', () => {
   assert.equal(d.flashCartes.at(-1).entiteId, resultat.entite.id);
 });
 
-test('le flash est partagé entre les modes, non bloquant et respecte les animations réduites', () => {
+test('le flash est partagé entre les modes et respecte les animations réduites', () => {
   const composant = readFileSync(new URL('../src/games/RpgFlashCarte.jsx', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../src/games/rpg-flash-carte.css', import.meta.url), 'utf8');
   for (const fichier of ['RpgDuelPage.jsx', 'RpgMobaBoard.jsx']) {
     const jsx = readFileSync(new URL(`../src/games/${fichier}`, import.meta.url), 'utf8');
     assert.match(jsx, /useFlashCartes\(/); assert.match(jsx, /<RpgFlashCarte evenement=\{flashCarte\}/);
   }
-  assert.match(composant, /RPG_FLASH_CARTE_DUREE = 1000/);
+  assert.match(readFileSync(new URL('../src/games/rpgFlashCartes.js', import.meta.url), 'utf8'), /RPG_FLASH_CARTE_DUREE = 1000/);
   assert.match(composant, /courante\.slice\(1\)/);
-  assert.match(composant, /!carte.site\?\.arts\?\.\[0\] \? 1/);
+  assert.match(composant, /filter\(rpgFlashCarteAffichable\)/);
   assert.match(css, /pointer-events: none/); assert.match(css, /prefers-reduced-motion: reduce/);
 });

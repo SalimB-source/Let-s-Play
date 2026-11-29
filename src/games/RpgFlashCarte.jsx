@@ -1,12 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { cardById, cardFrameClass, cardMotifClass } from './rpgCards.js';
-import { cardArt, cardArtEntite } from './rpgCardArt.js';
+import { cardArt } from './rpgCardArt.js';
 import RpgCadreCarte from './RpgCadreCarte.jsx';
 import { rpgAnimationsReduites } from './rpgAnimations.js';
-import { nouveauxFlashsCartes } from './rpgFlashCartes.js';
+import { nouveauxFlashsCartes, rpgFlashCarteAffichable, RPG_FLASH_CARTE_DUREE } from './rpgFlashCartes.js';
 import './rpg-flash-carte.css';
 
-export const RPG_FLASH_CARTE_DUREE = 1000;
+export { RPG_FLASH_CARTE_DUREE };
 
 /** Ignore l'historique au chargement et conserve toutes les étapes simultanées.
  * La session PvP reste stable lorsque les vues réseau sont clonées. */
@@ -21,7 +21,7 @@ export function useFlashCartes(duel, session, actif = true) {
       setFile((courante) => courante.length ? [] : courante);
       return;
     }
-    const nouvelles = nouveauxFlashsCartes(duel, ancien.seq);
+    const nouvelles = nouveauxFlashsCartes(duel, ancien.seq).filter(rpgFlashCarteAffichable);
     if (nouvelles.length) setFile((courante) => [...courante, ...nouvelles]);
   });
   useEffect(() => {
@@ -34,22 +34,26 @@ export function useFlashCartes(duel, session, actif = true) {
 
 export function RpgFlashCarte({ evenement }) {
   const carte = cardById(evenement?.carteId);
-  if (!carte) return null;
-  const estSite = evenement.type === 'site';
-  // Certains sites n'ont pas de peinture zéro : garder la dernière à la fin.
-  const restantsArt = evenement.restants === 0 && !carte.site?.arts?.[0] ? 1 : evenement.restants;
-  const art = estSite ? cardArtEntite({ carteId: carte.id, heures: { restants: restantsArt } }) : cardArt(carte);
-  const titre = estSite
-    ? (evenement.restants === 0 ? 'Étape finale' : evenement.restants === carte.site?.compteurs ? 'Site révélé' : 'Nouvelle étape')
-    : ({ activation: 'Effet activé', reponse: 'Effet réponse', arrivee: 'Effet d’arrivée', destruction: 'Effet de mort' }[evenement.type] ?? 'Effet de créature');
-  const description = estSite ? `, ${evenement.restants} heure${evenement.restants > 1 ? 's' : ''} restante${evenement.restants > 1 ? 's' : ''}` : '';
-  return <div key={evenement.id} className={`rpg-flash-site${rpgAnimationsReduites() ? ' is-reduced' : ''}`} data-flash-carte={evenement.carteId} data-flash-type={evenement.type} data-site-heures={estSite ? evenement.restants : undefined} role="status" aria-live="polite" aria-label={`${carte.name} : ${titre}${description}.`}>
+  if (!carte || !rpgFlashCarteAffichable(evenement)) return null;
+  const titre = evenement.type === 'activation' ? 'Effet activé' : 'Effet réponse';
+  return <div key={evenement.id} className={`rpg-flash-site${rpgAnimationsReduites() ? ' is-reduced' : ''}`} data-flash-carte={evenement.carteId} data-flash-type={evenement.type} role="status" aria-live="polite" aria-label={`${carte.name} : ${titre}.`}>
     <div className="rpg-flash-site__aura" aria-hidden="true" />
     <div className={`rpg-flash-site__carte ${cardFrameClass(carte)} ${cardMotifClass(carte)}`} aria-hidden="true">
-      <img src={art} alt="" />
+      <img src={cardArt(carte)} alt="" />
       <RpgCadreCarte carte={carte} />
       <div className="rpg-flash-site__titre"><small>{titre}</small><strong>{carte.name}</strong></div>
       <span className="rpg-flash-site__eclat" />
     </div>
   </div>;
+}
+
+/** Empêche aussi les raccourcis globaux et les gestes commencés avant le flash. */
+export function useBloquerInteractionsFlash(actif) {
+  useLayoutEffect(() => {
+    if (!actif) return undefined;
+    const bloquer = (event) => { event.preventDefault(); event.stopImmediatePropagation(); };
+    const types = ['keydown', 'keyup', 'pointerdown', 'pointerup', 'click', 'dblclick', 'contextmenu', 'touchstart', 'touchend'];
+    types.forEach((type) => window.addEventListener(type, bloquer, { capture: true, passive: false }));
+    return () => types.forEach((type) => window.removeEventListener(type, bloquer, true));
+  }, [actif]);
 }

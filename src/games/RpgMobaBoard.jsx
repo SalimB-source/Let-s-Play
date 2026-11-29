@@ -1,4 +1,4 @@
-import { RpgFlashCarte, useFlashCartes } from './RpgFlashCarte.jsx';
+import { RpgFlashCarte, useFlashCartes, useBloquerInteractionsFlash } from './RpgFlashCarte.jsx';
 import { rpgActivationAttendProchainTour } from './rpgStatutsCreature.js';
 import { possedeClairvoyance } from './rpgClairvoyance.js';
 import { rpgEtapeVisuelleSite } from './rpgSitesLegendaires.js';
@@ -278,6 +278,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
   const [etape, setEtape] = useState(initialiser === nouveau ? 'choix' : 'mulligan');
   const plateauRef = useRef(null);
   const flashCarte = useFlashCartes(duel, duel);
+  useBloquerInteractionsFlash(Boolean(flashCarte));
   const armesAjoutees = useArmesAjoutees(duel, duel);
   const armesRetirees = useArmesRetirees(duel, duel);
   const effetsEnvol = useEnvolTransitions(duel, duel);
@@ -1506,7 +1507,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     else if (!event.shiftKey && actif === elements.at(-1)) { event.preventDefault(); elements[0].focus(); }
   };
   useEffect(() => {
-    if (!iaAgit || iaBloquee || duel.moba.centerChoice || cerclesSacrifice.length) return undefined;
+    if (flashCarte || !iaAgit || iaBloquee || duel.moba.centerChoice || cerclesSacrifice.length) return undefined;
     const timer = window.setTimeout(() => {
       if (site && !destruction && !recherche && !defausse) {
         const choix = rpgMobaChoisirSiteIA(duel, site.cote);
@@ -1564,7 +1565,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     }, 450);
     return () => window.clearTimeout(timer);
   // Mutations are made by the adapter; version is incremented after each action.
-  }, [duel, version, etape, iaAgit, iaBloquee, cerclesSacrifice.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [duel, version, etape, iaAgit, iaBloquee, cerclesSacrifice.length, flashCarte]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // L'attaque individuelle ne demande aucun choix de bloqueur. Si le joueur
   // n'a plus de réponse légale, résoudre par la même voie que le bouton Passer,
@@ -1576,7 +1577,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
   const attaqueTousDisponible = etape === 'tour' && !carte && !defausse && !fini && !cibleRapideEnCours
     && !camp.manaChoixEnAttente && rpgAttaqueTousMobaDisponible(duel, actif);
 
-  const resolutionAutomatique = Boolean(etape === 'blocage' && actif === 'sorcier' && defenseur === 'joueur'
+  const resolutionAutomatique = Boolean(!flashCarte && etape === 'blocage' && actif === 'sorcier' && defenseur === 'joueur'
     && duel.combatDeclare?.cibleIndividuelle && !fini && !carte && !destruction && !recherche && !site && !defausse
     && !duel.arriveeEnAttente && !duel.effetCreatureEnAttente && !duel.mobaCreatureEnAttente && !duel.mobaSortEnAttente
     && !duel.moba.centerChoice && !duel.joueur.manaChoixEnAttente && !cerclesSacrifice.length
@@ -1592,7 +1593,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
   }, [duel, version, resolutionAutomatique]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    poursuivreAttaqueTous();
+    if (!flashCarte) poursuivreAttaqueTous();
   });
 
   const phaseVisuelle = etape === 'blocage' ? 'blocage' : etape === 'fin' ? 'fin' : 'principale';

@@ -1,4 +1,4 @@
-/* Purement visuel : ne capture ni clic ni focus et ne bloque pas le jeu. */
+/* Les interactions et minuteries du jeu sont suspendues pendant le flash. */
 .rpg-flash-site {
   position: absolute;
   inset: 0;
@@ -17,9 +17,8 @@
 }
 .rpg-flash-site__carte {
   position: relative;
-  /* Le rapport 4:5 limite aussi la hauteur à 75 % du viewport, y compris
-     en paysage : la carte est plus grande sans sortir de l'écran. */
-  width: min(72vw, 360px, 60vh);
+  /* Un format intermédiaire, limité en hauteur même en paysage. */
+  width: min(64vw, 320px, 53vh);
   aspect-ratio: 4 / 5;
   overflow: hidden;
   border: 2px solid #e5c382;
