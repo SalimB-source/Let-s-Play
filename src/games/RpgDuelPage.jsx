@@ -4498,7 +4498,7 @@ function SpellAnnouncement({ annonce, camp = 'joueur', nomLanceur = null }) {
   );
 }
 
-/** Les consignes de ciblage restent accessibles sans masquer le plateau.
+/** Les consignes de ciblage et de placement restent accessibles sans masquer le plateau.
  * Les autres actions conservent leur bandeau et leurs éventuels boutons. */
 export function AnnonceActionJoueur({ invite, decalee = false }) {
   return (
@@ -14500,6 +14500,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         ? {
           cle: `pose:${poseEnCours.carteId}:${poseEnCours.handIndex}`,
           classe: 'rpg-target-prompt',
+          ciblageVisuel: true,
           texte: `Choisissez l’emplacement de ${cardById(poseEnCours.carteId)?.name ?? 'votre créature'} — une case libre de l’arrière, ou un envahisseur : il reculera d’une case (Échap pour renoncer)`,
         }
       : defausseOuverte
