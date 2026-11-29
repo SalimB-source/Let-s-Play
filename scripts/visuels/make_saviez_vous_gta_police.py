@@ -69,8 +69,6 @@ LANGUES = {
             "américain « The Price Is Right » — d’où son nom.",
             "Le « VI » de GTA VI est un lettrage dessiné, pas une police : "
             "aucune fonte vendue ne le reproduit.",
-            "Le poids « Pricedown Black » est gratuit pour l’impression, "
-            "mais pas pour le web ni pour un jeu.",
         ],
         "sources": "SOURCES : TYPODERMICFONTS.COM · FONTSINUSE.COM",
     },
@@ -87,8 +85,6 @@ LANGUES = {
             "“The Price Is Right” — hence the name.",
             "The “VI” in GTA VI is hand-drawn lettering, not a font: no "
             "retail typeface reproduces it.",
-            "The “Pricedown Black” weight is free for print work, but not "
-            "for the web or for a game.",
         ],
         "sources": "SOURCES: TYPODERMICFONTS.COM · FONTSINUSE.COM",
     },
@@ -104,8 +100,6 @@ LANGUES = {
             "الأميركي «The Price Is Right»، ومنه جاء الاسم.",
             "أما «VI» في GTA VI فهو حروف مرسومة لا خط جاهز: لا خط يُباع "
             "يعيد إنتاجها.",
-            "وزن «Pricedown Black» مجاني للطباعة، لكن ليس للويب ولا "
-            "للألعاب.",
         ],
         "sources": "TYPODERMICFONTS.COM · FONTSINUSE.COM · مصادر",
     },
@@ -252,11 +246,11 @@ def rendre(lang: str) -> Image.Image:
             lignes = wrap_latin(point, f_point, W - 112 - 62, draw)
         blocs.append(lignes)
     hauteurs = [len(l) * lh for l in blocs]
-    ecart = 30
-    total = sum(hauteurs) + ecart * (len(blocs) - 1)
     haut_zone = y + 30
     bas_zone = 1176                       # le filet de pied est à 1256
-    y = haut_zone + max(0, (bas_zone - haut_zone - total) // 2)
+    libre = bas_zone - haut_zone - sum(hauteurs)
+    ecart = 30 if len(blocs) < 2 else max(30, min(86, libre // (len(blocs) - 1)))
+    y = haut_zone
     for lignes in blocs:
         cx = W - 66 if rtl else 66
         cy = y + 24

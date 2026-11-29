@@ -124,10 +124,10 @@ Les faits ne sont pas lus depuis le site, ils sont figés dans le script :
 Pricedown est l'œuvre de **Ray Larabie** (Typodermic) et reprend **Pinto Flare**,
 la fonte du logo du jeu télévisé *The Price Is Right* — d'où son nom. Rockstar
 l'emploie depuis **GTA III (2001)** ; le « VI » de GTA VI est un **lettrage
-dessiné**, pas une police. Poids Black gratuit pour l'impression, **payant pour
-le web et pour un jeu** (la charte du site n'embarque donc pas la fonte : le
-titre est composé en Anton, l'esprit condensé, et le lettrage officiel reste
-visible dans le bandeau).
+dessiné**, pas une police. Trois puces, aucune mention de licence : la fonte
+n'est pas embarquée (son usage en webfont ou dans un jeu est payant), le titre
+est composé en Anton, l'esprit condensé, et le lettrage officiel reste visible
+dans le bandeau.
 
 Règles bidi habituelles : pas de virgule décimale, latin embarqué mesuré à
 part, `«…»` autour des noms latins en arabe. Pied en trois segments mesurés
