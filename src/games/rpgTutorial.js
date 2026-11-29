@@ -187,7 +187,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.card-row--equipe .rpg-card[data-card-id="tislit-des-aures"]',
         eyebrow: 'RÈGLE · ARRIVÉE EN JEU',
         title: 'Le tour de l’arrivée',
-        text: 'Une créature peut attaquer ou activer son effet dès son arrivée et défendre immédiatement. Exception : pendant le premier tour de la partie, le joueur qui commence ne peut ni attaquer ni activer ses effets de créature.',
+        text: 'Une créature peut attaquer et défendre dès son arrivée ; son effet activé attend le prochain tour de son camp. Exception : pendant le premier tour de la partie, le joueur qui commence ne peut ni attaquer ni activer ses effets de créature.',
         nextLabel: 'Voir les emplacements',
         side: 'top',
       },

@@ -10,7 +10,7 @@ function poser(d, cote, id) {
   return resultat.entite;
 }
 
-test('seul le premier tour de la partie interdit attaque et activation à l’arrivée', () => {
+test('le premier tour interdit l’attaque, toute arrivée retarde son activation', () => {
   const d = rpgNouveauDuel();
   const premiere = poser(d, 'joueur', 'messagere-des-cendres');
   premiere.carteId = 'vampire-des-braises'; // Scène avec capacité activée, sans contourner le coût du tour 1.
@@ -21,9 +21,9 @@ test('seul le premier tour de la partie interdit attaque et activation à l’ar
   assert.equal(d.tour, 'sorcier');
   const seconde = poser(d, 'sorcier', 'chien-du-guet');
   seconde.carteId = 'vampire-des-braises';
-  assert.equal(seconde.malInvocation, true); // anciennes sauvegardes et champs sans incidence
+  assert.equal(seconde.malInvocation, true);
   assert.equal(rpgPeutAttaquer(seconde), true);
-  assert.equal(rpgPeutActiverCapacite(d, 'sorcier', seconde.id), true);
+  assert.equal(rpgPeutActiverCapacite(d, 'sorcier', seconde.id), false);
   rpgFinDeTour(d);
   assert.equal(rpgPeutAttaquer(premiere), true);
 });
@@ -56,7 +56,7 @@ test('Conquête applique la même exception, puis autorise l’arrivée du secon
   assert.ok(b.ok, JSON.stringify(b));
   b.entite.carteId = 'vampire-des-braises';
   assert.equal(rpgPeutAttaquer(b.entite), true);
-  assert.ok(rpgMobaChoixActivation(d, 'sorcier', b.entite.id).some(c => c.cibleId === a.entite.id));
+  assert.deepEqual(rpgMobaChoixActivation(d, 'sorcier', b.entite.id), []);
 });
 
 test('l’arbitre PvP refuse une activation au tour initial sans consommer la capacité', async () => {

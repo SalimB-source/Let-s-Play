@@ -4,17 +4,17 @@ import RpgSpiraleReponse from './RpgSpiraleReponse.jsx';
 import './rpg-activation-description.css';
 
 /** La règle activée est distincte des effets imprimés et garde son texte complet. */
-export function RpgActivationDescription({ carte, epuisee = false, className = '' }) {
+export function RpgActivationDescription({ carte, epuisee = false, enAttente = false, className = '' }) {
   const texte = texteActivation(carte);
   if (!texte) return null;
   const reponse = carte.activation.effet?.type === 'contresort';
   return (
-    <span className={`rpg-activation-description${reponse ? ' rpg-activation-description--reponse' : ''}${epuisee ? ' is-epuisee' : ''}${className ? ` ${className}` : ''}`} data-effet-active={reponse ? 'reponse' : 'activation'}>
+    <span className={`rpg-activation-description${reponse ? ' rpg-activation-description--reponse' : ''}${epuisee || enAttente ? ' is-epuisee' : ''}${className ? ` ${className}` : ''}`} data-effet-active={reponse ? 'reponse' : 'activation'}>
       <span className="rpg-activation-description__icone" aria-hidden="true">{reponse ? <RpgSpiraleReponse /> : <RpgEclairActivation />}</span>
       <span className="rpg-activation-description__contenu">
         <span className="rpg-activation-description__titre">{reponse ? 'Effet-réponse' : 'Effet activé'}</span>
         <span>{texte}</span>
-        {epuisee && <small className="rpg-activation-description__etat">Déjà utilisé pendant cette présence</small>}
+        {epuisee ? <small className="rpg-activation-description__etat">Déjà utilisé pendant cette présence</small> : enAttente && <small className="rpg-activation-description__etat">Disponible au prochain tour de son camp</small>}
       </span>
     </span>
   );

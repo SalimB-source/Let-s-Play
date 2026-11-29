@@ -1,3 +1,4 @@
+import { rpgActivationAttendProchainTour } from './rpgStatutsCreature.js';
 import { peutViserEnCombat, possedeClairvoyance } from './rpgClairvoyance.js';
 import { equipementRetire } from './rpgEquipementsRetires.js';
 import { rpgEtapeVisuelleSite } from './rpgSitesLegendaires.js';
@@ -3214,6 +3215,7 @@ export function TableCard({
   const activation = carte?.activation;
   // Effet activé dépensé pour cette présence : le bouton reste indisponible.
   const activationEpuisee = Boolean(activation && (entite.activationUtiliseeMatch || entite.activationUtiliseeCeTour));
+  const activationEnAttente = Boolean(activation && rpgActivationAttendProchainTour(entite));
   // Les commandes sortent de la carte et de ses conteneurs rognés.
   const boutonEffetVisible = Boolean(!ascensionSelection && activation && cote === 'joueur'
     && onActiver && effetMenuOuvert && activationDispo);
@@ -3367,7 +3369,7 @@ export function TableCard({
       data-ascension-order={ascensionSelection?.numero || undefined}
       data-card-id={carte?.id}
       data-defenseur-ciblage={statutDefenseur ?? undefined}
-      aria-description={descriptionPrioriteDefenseur(statutDefenseur)}
+      aria-description={[descriptionPrioriteDefenseur(statutDefenseur), activationEnAttente && 'Effet activé indisponible jusqu’au prochain tour de son camp'].filter(Boolean).join('. ') || undefined}
       data-soin={soin ? soin.montant : undefined}
       data-miss={miss ? 'true' : undefined}
       data-sort-bloque-bouclier={sortBloqueParBouclier ? 'true' : undefined}
@@ -3375,7 +3377,7 @@ export function TableCard({
       data-bouclier-lumiere={entite.bouclierLumiere ? 'true' : undefined}
       data-armes={armes.length ? armes.join(' ') : undefined}
       data-apercu-entite={JSON.stringify({
-        ...Object.fromEntries(['id', 'carteId', 'atk', 'pv', 'infiltration', 'clairvoyance', 'volDeVie', 'envol', 'coupRapide', 'defenseur', 'defenseurAccorde', 'provocation', 'prioriteAttaqueRapide', 'overkill', 'esquive', 'contreAttaque', 'bouclier', 'bouclierEpuise', 'bouclierLumiere', 'protection', 'tenaciteDisponible', 'poison', 'empecheAttaqueToursRestants', 'empecheBlocageToursRestants', 'furieDeclenchee', 'gelToursRestants', 'heures', 'activationUtiliseeCeTour', 'activationUtiliseeMatch', 'brulure'].map((cle) => [cle, entite[cle]])),
+        ...Object.fromEntries(['id', 'carteId', 'atk', 'pv', 'malInvocation', 'infiltration', 'clairvoyance', 'volDeVie', 'envol', 'coupRapide', 'defenseur', 'defenseurAccorde', 'provocation', 'prioriteAttaqueRapide', 'overkill', 'esquive', 'contreAttaque', 'bouclier', 'bouclierEpuise', 'bouclierLumiere', 'protection', 'tenaciteDisponible', 'poison', 'empecheAttaqueToursRestants', 'empecheBlocageToursRestants', 'furieDeclenchee', 'gelToursRestants', 'heures', 'activationUtiliseeCeTour', 'activationUtiliseeMatch', 'brulure'].map((cle) => [cle, entite[cle]])),
         bouclierVisuel: Boolean(classeBouclier(carte, entite)), blessee, art: cardArtEntite(entite),
         durabiliteArme, compteursArme: entite.arme?.compteurs, armure: armure?.restant,
       })}
@@ -3510,7 +3512,7 @@ export function TableCard({
         />
       )}
       {activation && !estSite && !activationEpuisee && (
-        <RpgBadgeActivation carte={carte} decoratif />
+        <RpgBadgeActivation carte={carte} decoratif indisponible={activationEnAttente} />
       )}
         {!estSite && (
           <footer className="rpg-card__foot" aria-label={`Attaque ${entite.atk}, défense ${entite.pv}${armure ? `, dont ${armure.restant} d’armure` : ''}${annonceVariationsStats}${entite.empecheAttaqueToursRestants > 0 ? ', ne peut pas attaquer jusqu’à la fin de son prochain tour' : ''}${entite.empecheBlocageToursRestants > 0 ? ', ne peut pas bloquer jusqu’à la fin de son prochain tour' : ''}${entite.poison?.toursRestants > 0 ? `, empoisonnée : perd 1 PV au début de ${entite.poison.toursRestants === 1 ? 'son prochain tour' : `ses ${entite.poison.toursRestants} prochains tours`}` : ''}${entite.brulure ? ', brûlée : perd 1 PV au début de chacun de ses tours et ne peut plus être soignée' : ''}${blessee ? ', blessée' : ''}`}>
@@ -3827,11 +3829,13 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
     .filter((cle) => cle === 'tenacite' || cle === 'bouclier' || cle === 'activation');
   // L'état posé prime ; sinon la Furie garantit ses gains imprimés.
   const activationApercuEpuisee = effetsEpuisesActifs.includes('activation') || Boolean(entite?.activationUtiliseeMatch || entite?.activationUtiliseeCeTour);
+  const activationApercuEnAttente = Boolean(carte?.activation && rpgActivationAttendProchainTour(entite));
   const effetsInactifsActifs = effetsFurieInactifs(carte, entite ?? (estEnFurie ? carte?.furieGains : null));
   const mentionsEffetsEpuises = [
     effetsEpuisesActifs.includes('tenacite') && 'Tenacité déjà utilisée',
     effetsEpuisesActifs.includes('bouclier') && 'Bouclier tombé',
     activationApercuEpuisee && (carte?.activation?.effet?.type === 'contresort' ? 'Effet-réponse déjà utilisé pendant cette présence' : 'Effet activé déjà utilisé pendant cette présence'),
+    !activationApercuEpuisee && activationApercuEnAttente && 'Effet activé disponible au prochain tour de son camp',
   ].filter(Boolean);
   // La modification chiffrée que la carte inflige (-2/-2 pour la Lame de mer).
   const modifCarte = modificationStats(carte);
@@ -3931,7 +3935,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
           </figure>
         </div>
       )}
-      <RpgActivationDescription carte={carte} epuisee={activationApercuEpuisee} className="rpg-hover-card-preview__activation" />
+      <RpgActivationDescription carte={carte} epuisee={activationApercuEpuisee} enAttente={activationApercuEnAttente} className="rpg-hover-card-preview__activation" />
       {carteEstArme(carte) && <p className="rpg-hover-card-preview__stats">Porteur : {signeBonus(bonusArme(carte)?.atk)} ⚔ <span>·</span> {signeBonus(bonusArme(carte)?.def)} 🛡</p>}
       {modifCarte && !carteEstArme(carte) && !statsDejaExpliquees && (
         <p className={`rpg-hover-card-preview__stats rpg-hover-card-preview__stats--modif${modifCarte.atk < 0 || modifCarte.def < 0 ? ' is-malus' : ' is-bonus'}`}>
@@ -3983,7 +3987,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
         effetsInactifs={effetsInactifsActifs}
       />
       {estCreature && carte.activation && !activationApercuEpuisee && (
-        <RpgBadgeActivation carte={carte} decoratif />
+        <RpgBadgeActivation carte={carte} decoratif indisponible={activationApercuEnAttente} />
       )}
       {estCreature && (
         <footer className="rpg-card__foot" aria-label={`Attaque ${attaqueAffichee}, défense ${defenseAffichee}`}>
