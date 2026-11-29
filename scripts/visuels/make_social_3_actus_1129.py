@@ -50,13 +50,13 @@ DIAMOND_INK = (79, 52, 148)  # creux du losange, sur le jaune
 
 EDITION = "29.11.2026"
 
-# Blocs d'actus : un bandeau illustré par actu. Depuis l'ajout des trois actus
-# de la soirée (GTA VI, skate., Alien: Isolation 2), l'édition compte SEPT blocs :
-# les bandeaux passent de 168 à 104 px, la marge supérieure descend pour laisser
-# tenir le titre à deux lignes.
-BLOCK_TOP = 512
-BLOCK_H = 98
-BLOCK_GAP = 4
+# Blocs d'actus : un bandeau illustré par actu. Le visuel ne reprend que les
+# TROIS actus ajoutées à l'édition du 29 (GTA VI, skate., Alien: Isolation 2) :
+# trois blocs de 196 px, bien plus lisibles que les sept blocs d'une version
+# précédente qui entassaient toute l'édition.
+BLOCK_TOP = 520
+BLOCK_H = 212
+BLOCK_GAP = 14
 BLOCK_LEFT = 40
 BLOCK_RIGHT = W - 40
 
@@ -69,113 +69,73 @@ LANGUES = {
     "fr": {
         "dir": "ltr",
         "kicker": "ACTUS DU JOUR",
-        "titre": ["SEPT ACTUS,", "UNE JOURNÉE."],
+        "titre": ["TROIS ACTUS,", "UNE JOURNÉE."],
         "actus": [
             ("GAMING", "GTA VI",
-             "3,79 Md$ le premier jour, 32,5 M d’exemplaires prévendus ;\n"
-             "les 53 M en dix jours sont une estimation de tiers.",
+             "3,79 milliards de dollars le premier jour,\n"
+             "32,5 millions d’exemplaires prévendus.\n"
+             "Les 53 millions en dix jours sont une estimation.",
              "gaming-gta-6-cover.jpg", 0.50),
             ("GAMING", "SKATE",
              "Fin des saisons le 1er décembre : plus de skate.Pass\n"
-             "ni de Tix, la 0.33.1 arrive avec le mode S.K.A.T.E.",
+             "ni de Tix. La 0.33.1 arrive le même jour avec\n"
+             "le mode S.K.A.T.E. et le chat de proximité.",
              "gaming-skate-san-vansterdam.jpg", 0.55),
             ("GAMING", "ALIEN 2",
              "Kurosaki, xénomorphe adaptatif, météo qui masque\n"
-             "ses pas : Creative Assembly détaille la pré-alpha.",
+             "ses pas : Creative Assembly détaille la pré-alpha.\n"
+             "Unreal Engine 5, édition physique, aucune date.",
              "gaming-alien-isolation-2.jpg", 0.50),
-            ("GAMING", "SILKSONG",
-             "Sea of Sorrow sort le 11 décembre 2026,\n"
-             "gratuitement, sur toutes les plateformes.",
-             "gaming-sea-of-sorrow.webp", 0.50),
-            ("GAMING", "AGA 2026",
-             "Les nominés des Algeria Game Awards sont là :\n"
-             "32 catégories, vote ouvert jusqu’au 21 janvier.",
-             "gaming-aga-2026.png", 0.50),
-            ("TECH", "ANTHROPIC",
-             "Introduction en bourse clôturée : 1,127 milliard\n"
-             "d’actions à 83 dollars, option exercée en entier.",
-             "tech-anthropic-nasdaq.jpg", 0.50),
-            ("CINÉMA", "14TH",
-             "Ava DuVernay interroge le 14e amendement :\n"
-             "salles le 27 novembre, Netflix le 4 décembre.",
-             "cinema-14th-still.jpg", 0.40),
         ],
-        "sources": ("SOURCES OFFICIELLES · TAKE2GAMES.COM · EA.COM · SEGA.COM ·\n                    TEAMCHERRY.COM.AU · ALGERIAGAMEAWARDS.COM · ANTHROPIC.COM · NETFLIX.COM"),
+        "sources": ("SOURCES OFFICIELLES · TAKE2GAMES.COM · EA.COM · SEGA.COM"),
     },
     "en": {
         "dir": "ltr",
         "kicker": "TODAY’S STORIES",
-        "titre": ["SEVEN STORIES,", "ONE DAY."],
+        "titre": ["THREE STORIES,", "ONE DAY."],
         "actus": [
             ("GAMING", "GTA VI",
-             "$3.79bn on day one, 32.5M units pre-sold; the 53M\n"
-             "in ten days is a third-party estimate, not Rockstar’s.",
+             "$3.79 billion on day one, 32.5 million units\n"
+             "sold before launch. The 53 million in ten days\n"
+             "is a third-party estimate, not Rockstar’s.",
              "gaming-gta-6-cover.jpg", 0.50),
             ("GAMING", "SKATE",
-             "Seasons end on 1 December: no more skate.Pass or Tix,\n"
-             "and update 0.33.1 brings the S.K.A.T.E. mode.",
+             "Seasons end on 1 December: no more skate.Pass\n"
+             "or Tix. Update 0.33.1 lands the same day with\n"
+             "the S.K.A.T.E. mode and proximity chat.",
              "gaming-skate-san-vansterdam.jpg", 0.55),
             ("GAMING", "ALIEN 2",
-             "Kurosaki, an adaptive Xenomorph, weather that hides\n"
-             "its steps: Creative Assembly details the pre-alpha.",
+             "Kurosaki, an adaptive Xenomorph, weather that\n"
+             "hides its steps: Creative Assembly details the\n"
+             "pre-alpha. Unreal Engine 5, no date yet.",
              "gaming-alien-isolation-2.jpg", 0.50),
-            ("GAMING", "SILKSONG",
-             "Sea of Sorrow lands on 11 December 2026,\n"
-             "free, on every platform the game runs on.",
-             "gaming-sea-of-sorrow.webp", 0.50),
-            ("GAMING", "AGA 2026",
-             "The Algeria Game Awards nominees are in:\n"
-             "32 categories, voting open until 21 January.",
-             "gaming-aga-2026.png", 0.50),
-            ("TECH", "ANTHROPIC",
-             "Initial public offering closed: 1.127 billion\n"
-             "shares at $83, the option exercised in full.",
-             "tech-anthropic-nasdaq.jpg", 0.50),
-            ("CINEMA", "14TH",
-             "Ava DuVernay questions the 14th Amendment:\n"
-             "cinemas on 27 November, Netflix on 4 December.",
-             "cinema-14th-still.jpg", 0.40),
         ],
-        "sources": ("OFFICIAL SOURCES · TAKE2GAMES.COM · EA.COM · SEGA.COM ·\n                    TEAMCHERRY.COM.AU · ALGERIAGAMEAWARDS.COM · ANTHROPIC.COM · NETFLIX.COM"),
+        "sources": ("OFFICIAL SOURCES · TAKE2GAMES.COM · EA.COM · SEGA.COM"),
     },
     "ar": {
         "dir": "rtl",
         "kicker": "أخبار اليوم",
-        "titre": ["سبعة أخبار،", "في يوم واحد."],
+        "titre": ["ثلاثة أخبار،", "في يوم واحد."],
         "actus": [
             ("ألعاب", "GTA VI",
-             "3.79 مليار دولار في اليوم الأول و32 مليون نسخة مسبقة، "
-             "أما 53 مليونًا في عشرة أيام فتقدير جهة خارجية.",
+             "3.79 مليار دولار في اليوم الأول و32 مليون نسخة مسبقة.\n"
+             "أما 53 مليونًا في عشرة أيام فتقدير جهة خارجية،\n"
+             "لا رقم من روكستار.",
              "gaming-gta-6-cover.jpg", 0.50),
             ("ألعاب", "سكيت",
-             "نهاية المواسم في 1 ديسمبر: لا skate.Pass ولا Tix، "
-             "والتحديث 0.33.1 يأتي بوضع S.K.A.T.E.",
+             "نهاية المواسم في 1 ديسمبر: لا skate.Pass ولا Tix.\n"
+             "ويصل التحديث 0.33.1 في اليوم نفسه بوضع S.K.A.T.E.\n"
+             "والدردشة القريبة.",
              "gaming-skate-san-vansterdam.jpg", 0.55),
             ("ألعاب", "أليين 2",
-             "كوروساكي وزينومورف متكيّف وطقس يخفي خطواته: "
-             "Creative Assembly تفصّل مرحلة ما قبل الألفا.",
+             "كوروساكي وزينومورف متكيّف وطقس يخفي خطواته:\n"
+             "Creative Assembly تفصّل مرحلة ما قبل الألفا.\n"
+             "Unreal Engine 5 وإصدار مادي، دون موعد.",
              "gaming-alien-isolation-2.jpg", 0.50),
-            ("ألعاب", "سيلكسونغ",
-             "«بحر الأحزان» يصدر في 11 ديسمبر 2026، مجانًا، على كل "
-             "المنصّات.",
-             "gaming-sea-of-sorrow.webp", 0.50),
-            ("ألعاب", "AGA 2026",
-             "جوائز الألعاب الجزائرية تنشر مرشّحيها: 32 فئة، والتصويت "
-             "مفتوح حتى 21 جانفي.",
-             "gaming-aga-2026.png", 0.50),
-            ("تقنية", "أنثروبيك",
-             "إغلاق الطرح العام الأولي: 1.127 مليار سهم بسعر 83 دولارًا، "
-             "مع تنفيذ الخيار بالكامل.",
-             "tech-anthropic-nasdaq.jpg", 0.50),
-            ("سينما", "14TH",
-             "أفا دوفيرني تسأل عن التعديل الرابع عشر: صالات في 27 نوفمبر، "
-             "نتفليكس في 4 ديسمبر.",
-             "cinema-14th-still.jpg", 0.40),
         ],
         # Latin en tête, arabe en fin de ligne : le moteur bidi place les
         # domaines à gauche et la mention « مصادر رسمية » à droite.
-        "sources": ("TAKE2GAMES.COM · EA.COM · SEGA.COM · TEAMCHERRY.COM.AU · "
-                    "ALGERIAGAMEAWARDS.COM · ANTHROPIC.COM · NETFLIX.COM · مصادر رسمية"),
+        "sources": ("TAKE2GAMES.COM · EA.COM · SEGA.COM · مصادر رسمية"),
     },
 }
 
@@ -272,16 +232,16 @@ def rendre(lang: str) -> Image.Image:
     if rtl:
         f_kicker = ArabicText(FONTS / "Tajawal-Bold.ttf", 27)
         f_titre = ArabicText(FONTS / "Tajawal-Black.ttf", 50)
-        f_cat = ArabicText(FONTS / "Tajawal-Bold.ttf", 21)
-        f_titre_actu = ArabicText(FONTS / "Tajawal-Black.ttf", 34)
-        f_resume = ArabicText(FONTS / "Tajawal-Regular.ttf", 23)
+        f_cat = ArabicText(FONTS / "Tajawal-Bold.ttf", 22)
+        f_titre_actu = ArabicText(FONTS / "Tajawal-Black.ttf", 40)
+        f_resume = ArabicText(FONTS / "Tajawal-Regular.ttf", 24)
         f_sources = ArabicText(FONTS / "Tajawal-Bold.ttf", 18)
     else:
         f_kicker = latin("Inter-700.ttf", 26)
         f_titre = latin("Anton.ttf", 70)
-        f_cat = latin("Inter-700.ttf", 20)
-        f_titre_actu = latin("Anton.ttf", 36)
-        f_resume = latin("Inter-400.ttf", 21)
+        f_cat = latin("Inter-700.ttf", 21)
+        f_titre_actu = latin("Anton.ttf", 40)
+        f_resume = latin("Inter-400.ttf", 23)
         f_sources = latin("Inter-600.ttf", 20)
     f_date = latin("Anton.ttf", 92)
 
@@ -343,7 +303,7 @@ def rendre(lang: str) -> Image.Image:
         # Losange : puce, jamais un numéro.
         cx = W - 98 if rtl else 98
         cy = y + BLOCK_H // 2
-        r = 14
+        r = 17
         draw.polygon([(cx, cy - r), (cx + r, cy), (cx, cy + r), (cx - r, cy)], fill=BAR)
         draw.polygon([(cx, cy - 6), (cx + 6, cy), (cx, cy + 6), (cx - 6, cy)], fill=INK)
 
@@ -361,20 +321,20 @@ def rendre(lang: str) -> Image.Image:
             if re.search(r"[\u0600-\u06FF]", title):
                 f_titre_actu.draw(img, (titre_x, y + 0), title, TITLE, anchor=ancre)
             else:
-                draw.text((titre_x, y + 0), title, font=latin("Anton.ttf", 36),
+                draw.text((titre_x, y + 0), title, font=latin("Anton.ttf", 40),
                           fill=TITLE, anchor=ancre)
             # Résumé : retour à la ligne automatique, deux lignes au plus.
             lignes = f_resume.wrap(summary, texte_x - 214)
-            for n, ligne in enumerate(lignes[:2]):
-                f_resume.draw(img, (texte_x, y + 44 + n * 26), ligne, WHITE,
+            for n, ligne in enumerate(lignes[:3]):
+                f_resume.draw(img, (texte_x, y + 60 + n * 34), ligne, WHITE,
                               anchor=ancre)
         else:
             draw.text((texte_x, y + 10), category, font=f_cat, fill=MUTED)
             titre_x = texte_x + draw.textlength(category, font=f_cat) + 14
-            draw.text((titre_x, y + 0), title, font=latin("Anton.ttf", 36),
+            draw.text((titre_x, y + 0), title, font=latin("Anton.ttf", 40),
                       fill=TITLE)
             draw.multiline_text(
-                (texte_x, y + 46), summary, font=f_resume, fill=WHITE, spacing=4
+                (texte_x, y + 58), summary, font=f_resume, fill=WHITE, spacing=10
             )
 
     # Pied : rappel des seules sources officielles (pas d'URL de site).

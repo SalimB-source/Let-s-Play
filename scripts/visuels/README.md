@@ -50,43 +50,41 @@ python3 scripts/visuels/make_social_actu_slides.py --slug tech    # une actu
 
 Ordre de carrousel conseillé : récapitulatif, puis slide 1 → 2 → 3.
 
-## Édition du 29.11.2026 — sept actus
+## Édition du 29.11.2026 — trois actus
 
 Deux scripts datés reprennent le gabarit du 27.11 (aucun numéro, puces en
-losanges, fond violet `#4F3494`, sources officielles seules en pied). L’édition
-compte désormais **sept actus** — GTA VI, skate., Alien: Isolation 2, Sea of
-Sorrow, Algeria Game Awards, Anthropic, *14TH* — donc **sept blocs** dans le
-récapitulatif et **sept slides** :
+losanges, fond violet `#4F3494`, sources officielles seules en pied). Le choix
+éditorial arrêté pour cette édition : **seules les trois actus ajoutées le
+29.11** apparaissent dans les visuels — les actus de la même édition dont la
+source est antérieure (Silksong, Anthropic, *14TH*, Algeria Game Awards) restent
+sur le site mais sortent des images. D’où **trois blocs** dans le récapitulatif
+et **trois slides** :
 
 - `make_social_3_actus_1129.py` → `visuels/social/2026-11-29-trois-actus-{fr,en,ar}.png`
 - `make_social_actu_slides_1129.py` → `visuels/social/2026-11-29-slide-{1-gaming,
-  2-skate,3-alien,4-silksong,5-aga,6-tech,7-cinema}-{fr,en,ar}.png`
+  2-skate,3-alien}-{fr,en,ar}.png`
 
 Vignettes : jaquette officielle de GTA VI (© Rockstar Games), capture de San
-Vansterdam (© EA / Full Circle), capture pré-alpha d’Alien: Isolation 2
-(© 20th Century Studios / SEGA), plus Sea of Sorrow (© Team Cherry), le fond
-trophée maison de l’AGA, le Nasdaq (© AP) et *14TH* (© Netflix). Crédits
-détaillés dans `assets/CREDITS.txt`.
+Vansterdam (© EA / Full Circle) et capture pré-alpha d’Alien: Isolation 2
+(© 20th Century Studios / SEGA). Crédits détaillés dans `assets/CREDITS.txt`.
 
 Deux règles de composition apprises sur cette édition :
 
 - **corps arabe** : pas de virgule décimale (« 3,79 » s’affiche « 79,3 » avec le
   moteur bidi) — on écrit `3.79`, ou mieux un chiffre rond ;
-- **pied de page** : les sept domaines ne tiennent pas sur une ligne en arabe ;
+- **pied de page** : plusieurs domaines ne tiennent pas sur une ligne en arabe ;
   le script compose le pied par segments mesurés, sur deux lignes alignées.
 
 ```bash
 python3 scripts/visuels/make_social_3_actus_1129.py
 python3 scripts/visuels/make_social_actu_slides_1129.py
-python3 scripts/visuels/make_social_actu_slides_1129.py --lang ar --slug cinema
+python3 scripts/visuels/make_social_actu_slides_1129.py --lang ar --slug alien
 ```
 
-Les sept actus : les ventes de **GTA VI** (chiffres officiels du 20 novembre
-face à l’estimation tierce de 53 millions), la **fin des saisons de skate.**,
-**Alien: Isolation 2** (Kurosaki, pré-alpha), *Hollow Knight: Silksong — Sea of
-Sorrow* (11 décembre, gratuit), les nominés des **Algeria Game Awards 2026**,
-l’introduction en bourse d’**Anthropic** et *14TH* d’Ava DuVernay. Chaque
-bandeau porte une image en rapport direct avec le sujet :
+Les trois actus retenues : les ventes de **GTA VI** (chiffres officiels du
+20 novembre face à l’estimation tierce de 53 millions), la **fin des saisons de
+skate.** (1er décembre, 0.33.1) et **Alien: Isolation 2** (Kurosaki, pré-alpha).
+Chaque bandeau porte une image en rapport direct avec le sujet :
 
 Le fond violet n’est plus uni : il est hachuré de **fines diagonales à 45°**,
 à peine plus claires que le violet de la charte (trait de 3 px tous les 44 px,
@@ -97,18 +95,10 @@ l’autre (`fond(graine)`) et reste assez légère pour ne jamais gêner la lect
 - gaming (skate.) — capture officielle du skatepark de San Vansterdam
   (© EA / Full Circle) ;
 - gaming (Alien) — capture pré-alpha d’Alien: Isolation 2, mention
-  « PRE-ALPHA CAPTURE » d’origine (© 20th Century Studios / SEGA) ;
-- gaming (Silksong) — visuel promotionnel officiel de Sea of Sorrow
-  (© Team Cherry) ;
-- tech — la tour du Nasdaq MarketSite au nom d’Anthropic le 19 novembre
-  (photo Andres Kudacki / AP) ;
-- cinéma — Ava DuVernay et Stacey Abrams dans *14TH* (photo Ryan Postas /
-  Netflix) ;
-- gaming (AGA) — trophée et hachures de la charte, visuel éditorial produit
-  par la rédaction (pas d’image officielle de l’événement à reproduire).
+  « PRE-ALPHA CAPTURE » d’origine (© 20th Century Studios / SEGA).
 
-Les deux photographies sont reprises avec crédit dans `assets/CREDITS.txt` ;
-elles ne sont pas publiées sur le site.
+Les trois visuels sont repris avec crédit dans `assets/CREDITS.txt` ; ils ne
+sont pas publiés sur le site.
 
 ## The Game Awards 2026 — les nommés au jeu de l’année
 

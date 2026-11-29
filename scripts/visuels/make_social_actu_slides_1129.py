@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Slides « une actu, une image » — édition du 29.11.2026.
 
-Complète `make_social_3_actus_1129.py` (le récapitulatif) par **sept slides
+Complète `make_social_3_actus_1129.py` (le récapitulatif) par **trois slides
 1080 × 1350 (4:5)**, une par actu, en trois langues :
 
     python3 scripts/visuels/make_social_actu_slides_1129.py               # les neuf
@@ -9,15 +9,11 @@ Complète `make_social_3_actus_1129.py` (le récapitulatif) par **sept slides
     python3 scripts/visuels/make_social_actu_slides_1129.py --slug tech   # une actu
     python3 scripts/visuels/make_social_actu_slides_1129.py --out /tmp
 
-Fichiers produits dans `visuels/social/` (sept actus × trois langues) :
+Fichiers produits dans `visuels/social/` (trois actus × trois langues) :
 
     2026-11-29-slide-1-gaming-{fr,en,ar}.png    GTA VI — ventes record
     2026-11-29-slide-2-skate-{fr,en,ar}.png     skate. — fin des saisons
     2026-11-29-slide-3-alien-{fr,en,ar}.png     Alien: Isolation 2 — Kurosaki
-    2026-11-29-slide-4-silksong-{fr,en,ar}.png  Silksong — Sea of Sorrow
-    2026-11-29-slide-5-aga-{fr,en,ar}.png       Algeria Game Awards 2026
-    2026-11-29-slide-6-tech-{fr,en,ar}.png      Anthropic — entrée en bourse
-    2026-11-29-slide-7-cinema-{fr,en,ar}.png    14TH — Ava DuVernay
 
 Structure d'un slide : la vignette de l'actu occupe le haut de l'image (recadrée
 en 4:3, assombrie vers le bas), puis le titre, l'accroche, trois points clés
@@ -218,213 +214,6 @@ SLIDES = [
                     "وإصدار مادي، دون موعد.",
                 ],
                 "source": "المصدر: SEGA.COM · مقابلة 26.11.2026",
-            },
-        },
-    },
-    {
-        "slug": "silksong",
-        "index": 4,
-        "asset": "gaming-sea-of-sorrow.webp",
-        "focus": 0.50,
-        "langues": {
-            "fr": {
-                "rubrique": "GAMING",
-                "titre": "SILKSONG",
-                "accroche": "Sea of Sorrow, la première extension de "
-                            "Hollow Knight: Silksong, sort le 11 décembre.",
-                "points": [
-                    "Gratuite pour tous les joueurs, sur les plateformes où "
-                    "le jeu est déjà disponible.",
-                    "Le studio promet un voyage au-dessus et sous l’océan "
-                    "oublié de Pharloom, avec de nouveaux boss.",
-                    "Aucune liste de zones n’a été publiée : le billet et le "
-                    "trailer officiels s’en tiennent au cadre.",
-                ],
-                "source": "SOURCE : TEAMCHERRY.COM.AU · BILLET DU 27.11.2026",
-            },
-            "en": {
-                "rubrique": "GAMING",
-                "titre": "SILKSONG",
-                "accroche": "Sea of Sorrow, the first Hollow Knight: Silksong "
-                            "expansion, lands on 11 December.",
-                "points": [
-                    "Free for every player, on the platforms where the game "
-                    "already runs.",
-                    "The studio promises a voyage above and beneath "
-                    "Pharloom’s forgotten ocean, with new bosses.",
-                    "No list of areas has been published: the official post "
-                    "and trailer stick to the frame.",
-                ],
-                "source": "SOURCE: TEAMCHERRY.COM.AU · POST OF 27.11.2026",
-            },
-            "ar": {
-                "rubrique": "ألعاب",
-                "titre": "سيلكسونغ",
-                "accroche": "«بحر الأحزان»، أول توسعة لهولوك نايت: سيلكسونغ، "
-                            "يصدر في 11 ديسمبر.",
-                "points": [
-                    "مجانًا لكل اللاعبين، على المنصّات التي تعمل عليها "
-                    "اللعبة أصلًا.",
-                    "يَعِد الاستوديو برحلة فوق محيط فارلوم المنسي وتحته، "
-                    "مع زعماء جدد.",
-                    "لم تُنشر أي قائمة مناطق: التدوينة والباندب-البداية "
-                    "الرسميان يلتزمان الإطار.",
-                ],
-                "source": "المصدر: TEAMCHERRY.COM.AU · تدوينة 27.11.2026",
-            },
-        },
-    },
-    {
-        "slug": "aga",
-        "index": 5,
-        "asset": "gaming-aga-2026.png",
-        "focus": 0.50,
-        "langues": {
-            "fr": {
-                "rubrique": "GAMING",
-                "titre": "AGA 2026",
-                "accroche": "Les Algeria Game Awards ont publié leurs "
-                            "nominés : le vote du public est ouvert.",
-                "points": [
-                    "32 catégories, dont quatre réservées à la scène "
-                    "algérienne sous l’intitulé « Made in DZ ».",
-                    "Cérémonie le 22 janvier 2027 au Cosmos Cinema, à Alger : "
-                    "Gaming Floor à 14 h, spectacle à 19 h.",
-                    "Vote modifiable jusqu’au 21 janvier, 19 h ; 35 médias "
-                    "votent aux côtés du public.",
-                ],
-                "source": "SOURCE : ALGERIAGAMEAWARDS.COM · VOTE 2026",
-            },
-            "en": {
-                "rubrique": "GAMING",
-                "titre": "AGA 2026",
-                "accroche": "The Algeria Game Awards have published their "
-                            "nominees: public voting is open.",
-                "points": [
-                    "32 categories, four of them reserved for the Algerian "
-                    "scene under the “Made in DZ” heading.",
-                    "Ceremony on 22 January 2027 at the Cosmos Cinema in "
-                    "Algiers: Gaming Floor at 2 p.m., show at 7 p.m.",
-                    "Voting stays editable until 21 January, 7 p.m.; 35 media "
-                    "outlets vote alongside the public.",
-                ],
-                "source": "SOURCE: ALGERIAGAMEAWARDS.COM · 2026 VOTE",
-            },
-            "ar": {
-                "rubrique": "ألعاب",
-                "titre": "AGA 2026",
-                "accroche": "نشرت جوائز الألعاب الجزائرية مرشّحيها: تصويت "
-                            "الجمهور مفتوح الآن.",
-                "points": [
-                    "32 فئة، منها أربع مخصّصة للمشهد الجزائري تحت عنوان "
-                    "«Made in DZ».",
-                    "الحفل في 22 جانفي 2027 بقاعة Cosmos Cinema بالعاصمة: "
-                    "فضاء الألعاب 14:00 والعرض 19:00.",
-                    "التصويت قابل للتعديل حتى 21 جانفي 19:00؛ و35 وسيطًا "
-                    "إعلاميًا يصوّتون مع الجمهور.",
-                ],
-                "source": "المصدر: ALGERIAGAMEAWARDS.COM · تصويت 2026",
-            },
-        },
-    },
-    {
-        "slug": "tech",
-        "index": 6,
-        "asset": "tech-anthropic-nasdaq.jpg",
-        "focus": 0.50,
-        "langues": {
-            "fr": {
-                "rubrique": "TECH",
-                "titre": "ANTHROPIC",
-                "accroche": "L’entreprise d’IA a clôturé son introduction "
-                            "en bourse le 20 novembre.",
-                "points": [
-                    "1 127 000 000 d’actions Class A à 83 dollars, option "
-                    "des banques exercée en totalité.",
-                    "Première cotation le 19 novembre sur le Nasdaq, sous le "
-                    "symbole ANT.",
-                    "Un communiqué financier, pas un résultat technique : les "
-                    "performances des modèles ne sont pas validées ici.",
-                ],
-                "source": "SOURCE : ANTHROPIC.COM · COMMUNIQUÉ DU 20.11.2026",
-            },
-            "en": {
-                "rubrique": "TECH",
-                "titre": "ANTHROPIC",
-                "accroche": "The AI company closed its initial public "
-                            "offering on 20 November.",
-                "points": [
-                    "1,127,000,000 Class A shares at $83, the banks’ option "
-                    "exercised in full.",
-                    "First trading on 19 November on the Nasdaq, under the "
-                    "symbol ANT.",
-                    "A financial release, not a technical result: the models’ "
-                    "performance is not validated here.",
-                ],
-                "source": "SOURCE: ANTHROPIC.COM · RELEASE OF 20.11.2026",
-            },
-            "ar": {
-                "rubrique": "تقنية",
-                "titre": "أنثروبيك",
-                "accroche": "شركة الذكاء الاصطناعي أغلقت طرحها العام الأولي "
-                            "في 20 نوفمبر.",
-                "points": [
-                    "1.127 مليار سهم من الفئة A بسعر 83 دولارًا، مع تنفيذ "
-                    "خيار البنوك بالكامل.",
-                    "أول تداول في 19 نوفمبر على ناسداك تحت رمز ANT.",
-                    "بيان مالي لا نتيجة تقنية: أداء النماذج لا يُصادَق عليه "
-                    "هنا.",
-                ],
-                "source": "المصدر: ANTHROPIC.COM · بيان 20.11.2026",
-            },
-        },
-    },
-    {
-        "slug": "cinema",
-        "index": 7,
-        "asset": "cinema-14th-still.jpg",
-        "focus": 0.40,
-        "langues": {
-            "fr": {
-                "rubrique": "CINÉMA",
-                "titre": "14TH",
-                "accroche": "Ava DuVernay consacre un documentaire au "
-                            "quatorzième amendement.",
-                "points": [
-                    "En salles aux États-Unis et au Royaume-Uni depuis le "
-                    "27 novembre 2026.",
-                    "Mise en ligne mondiale sur Netflix le 4 décembre, "
-                    "classé R.",
-                    "La disponibilité en Algérie reste à vérifier sur sa "
-                    "propre page Netflix le jour dit.",
-                ],
-                "source": "SOURCE : NETFLIX.COM · PAGE DU FILM (2026)",
-            },
-            "en": {
-                "rubrique": "CINEMA",
-                "titre": "14TH",
-                "accroche": "Ava DuVernay devotes a documentary to the "
-                            "fourteenth amendment.",
-                "points": [
-                    "In US and UK cinemas since 27 November 2026.",
-                    "Worldwide on Netflix from 4 December, rated R.",
-                    "Availability in Algeria still has to be checked on your "
-                    "own Netflix page on the day.",
-                ],
-                "source": "SOURCE: NETFLIX.COM · TITLE PAGE (2026)",
-            },
-            "ar": {
-                "rubrique": "سينما",
-                "titre": "14TH",
-                "accroche": "أفا دوفيرني تخصّص وثائقيًا للتعديل الرابع عشر.",
-                "points": [
-                    "في صالات الولايات المتحدة والمملكة المتحدة منذ "
-                    "27 نوفمبر 2026.",
-                    "إطلاق عالمي على نتفليكس في 4 ديسمبر، بتصنيف R.",
-                    "التوفّر في الجزائر يبقى بحاجة إلى تحقّق على صفحتك في "
-                    "نتفليكس يوم الإطلاق.",
-                ],
-                "source": "المصدر: NETFLIX.COM · صفحة الفيلم (2026)",
             },
         },
     },
@@ -643,10 +432,8 @@ def main() -> None:
     )
     parser.add_argument("--lang", choices=["fr", "en", "ar", "toutes"],
                         default="toutes", help="langue (défaut : les trois)")
-    parser.add_argument("--slug",
-                        choices=["gaming", "skate", "alien", "silksong", "aga",
-                                 "tech", "cinema", "tous"],
-                        default="tous", help="actu (défaut : les sept)")
+    parser.add_argument("--slug", choices=["gaming", "skate", "alien", "tous"],
+                        default="tous", help="actu (défaut : les trois)")
     args = parser.parse_args()
 
     out_dir = Path(args.out)
