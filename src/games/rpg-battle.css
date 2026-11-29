@@ -4843,6 +4843,9 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   }
 }
 .rpg-annonce-action {
+  /* Les consignes flottent légèrement au-dessus de la médiane, plutôt que
+     sur les cartes du joueur. Cette mesure suit aussi les écrans courts. */
+  --rpg-annonce-action-remontee: clamp(18px, 3.5vh, 32px);
   position: absolute;
   z-index: 46;
   inset: 0;
@@ -4850,6 +4853,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   place-content: center;
   padding: 0 16px;
   pointer-events: none;
+  transform: translateY(calc(-1 * var(--rpg-annonce-action-remontee)));
   transition: transform 180ms ease;
 }
 /* Au doigt, la séparation suit la piste du champ adverse, pas le centre
@@ -4866,7 +4870,9 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   }
 }
 .rpg-annonce-action.is-avec-annonce-tour {
-  transform: translateY(clamp(34px, 4.2vh, 44px));
+  /* Écarter les deux bulles vers le haut sans ramener la consigne sur les
+     cartes du joueur pendant l'annonce de tour. */
+  transform: translateY(calc(-1 * (var(--rpg-annonce-action-remontee) + clamp(34px, 4.2vh, 44px))));
 }
 /* Consigne d'action (blocages, défense, cible) : une puce discrète, pas une
    plaque. Le bandeau se pose au centre du plateau, là où se lisent les cartes
