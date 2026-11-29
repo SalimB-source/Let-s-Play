@@ -93,5 +93,12 @@ gaming-gta-6-lucia-ingame.jpg
     visage) ; l'image n'est pas retouchée dans son contenu.
     Récupérée via une galerie de captures (yahoo.com / Ziff Davis).
 
+gaming-gta-6-phone-screenshot.jpg
+    Capture in-game de GTA VI jointe par le lecteur : une main tient un
+    smartphone à Vice City (616 × 498, vue à la première personne, libellés
+    « REMINDERS / SELECT / EXIT »). © Rockstar Games. L'écran du téléphone est
+    repeint en messagerie pour `visuels/social/lucia-discussion-v5-telephone-
+    {fr,en,ar}.png` ; la photo n'est pas modifiée ailleurs.
+
 Aucun dialogue n'est repris du jeu : les messages sont écrits pour le gag.
 Montage d'humour, sans affiliation ni partenariat avec Rockstar Games.

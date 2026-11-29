@@ -129,6 +129,25 @@ python3 scripts/visuels/make_lucia_liste_courses.py --out /tmp
 - pas d'emoji (aucune fonte à couleur dans l'image) : le gag passe par les
   mots. Les prix sont un décor, pas une donnée.
 
+### Variante : la discussion dans le téléphone
+
+`make_lucia_telephone.py` reprend la même conversation et l'**incruste dans
+l'écran du smartphone** de la capture in-game jointe par le lecteur (une main,
+Vice City, « Reminders · 6 Notifications »). L'écran est repeint en messagerie,
+puis plaqué dans le quadrilatère de la vitre (`Image.transform` en perspective),
+avec un reflet oblique et un léger flou pour se fondre dans la photo.
+
+```bash
+python3 scripts/visuels/make_lucia_telephone.py            # FR, EN, AR
+python3 scripts/visuels/make_lucia_telephone.py --lang ar  # arabe seul
+```
+
+- `visuels/social/lucia-discussion-v5-telephone-{fr,en,ar}.png` (1080 × 1350)
+- le combiné, la main et les boutons de la capture restent visibles : le gag
+  est dans l'écran, pas dans un bandeau.
+- crédit sur deux lignes en pied, sur un voile sombre dégradé : les libellés
+  « REMINDERS / SELECT / EXIT » occupent le coin droit.
+
 ## « Le saviez-vous ? » — la police du logo GTA (visuel autonome)
 
 `make_saviez_vous_gta_police.py` produit **un visuel à part**, sans lien avec le
