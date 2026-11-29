@@ -31,12 +31,17 @@ test('le bouton Retour de l’APK remonte les écrans du Sablier et reste au men
     assert.ok(document.querySelector('.rpg-battle.is-immersive'));
     assert.equal(document.querySelector('[aria-label="Quitter le plein écran"]'), null);
     assert.equal(document.querySelector('[aria-label="Jouer en plein écran"]'), null);
+    const navigation = document.querySelector('.rpg-mode-menu__switch');
+    assert.ok(navigation, 'la navigation du menu est présente');
+    assert.equal(navigation.querySelectorAll('button').length, 9);
     const bouton = document.querySelector('button[aria-label="Catalogue"]');
     assert.ok(bouton, 'l’onglet Catalogue est présent');
     await act(async () => bouton.click());
     assert.ok(document.querySelector('.rpg-mode-menu--catalogue'));
+    assert.equal(document.querySelector('.rpg-mode-menu__switch'), navigation, 'la navigation reste montée pendant le changement d’onglet');
     await act(async () => document.querySelector('button[aria-label="Deck"]').click());
     assert.ok(document.querySelector('.rpg-mode-menu--decks'));
+    assert.equal(document.querySelector('.rpg-mode-menu__switch'), navigation);
     await act(async () => dom.window.letsPlayGameBack());
     assert.ok(document.querySelector('.rpg-mode-menu--catalogue'), 'Retour conserve l’écran précédent');
     await act(async () => dom.window.letsPlayGameBack());

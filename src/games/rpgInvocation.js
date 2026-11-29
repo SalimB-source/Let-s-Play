@@ -22,6 +22,13 @@ export function limiteTourArme(duel, carte) {
   if (!duel || carte?.kind !== 'arme') return null;
   return (Number(carte.cost) || 0) > rpgNumeroTour(duel) ? 'tour-insuffisant' : null;
 }
+/** Un site joué depuis la main attend son coût imprimé, sans consommer le
+ * quota des créatures. Les mises en jeu par effet ne sont pas des cartes jouées. */
+export function limiteTourSite(duel, carte) {
+  if (carte?.kind == null && carte?.id) carte = cardById(carte.id) ?? carte;
+  if (!duel || carte?.kind !== 'site') return null;
+  return (Number(carte.cost) || 0) > rpgNumeroTour(duel) ? 'tour-insuffisant' : null;
+}
 /** Ce que l'Ascension exige encore du plateau : ses matériaux sont des corps. */
 export function sacrificesInvocation(carte, duel = null, cote = null, specialeMoba = false, specialeForcee = undefined) {
   return carte?.ascension ? carte.ascension.nombre : 0;
@@ -118,6 +125,7 @@ export function retourDeckPossible(duel, cote, carte, nombre) {
 }
 export function invocationPossible(duel, cote, carte, specialeMoba = false, specialeForcee = undefined) {
   if ((carte?.kind ?? cardById(carte?.id)?.kind) === 'arme') return !limiteTourArme(duel, carte);
+  if (limiteTourSite(duel, carte)) return false;
   if (!['creature', 'hero', 'site'].includes(carte?.kind ?? cardById(carte?.id)?.kind)) return true;
   const camp = duel[cote];
   if (carte?.ascension) {

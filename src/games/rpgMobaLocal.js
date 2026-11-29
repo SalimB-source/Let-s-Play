@@ -16,7 +16,7 @@ import {
   rpgOuvrirFinDeTour, rpgPreparerDefausseFinDeTour, rpgResoudreSiteCible, rpgDissiperSiteSansCibleMoba, rpgResoudreDestructionCiblee, rpgDissiperDestructionsSansCible, rpgResoudreArriveeCiblee, rpgResoudreEffetCreatureEnAttente, rpgRetirerEntitesConquete,
 } from './rpgDuel.js';
 import { RPG_MODE_MANA_ESSAI, validerDeckManaEssai } from './rpgManaEssai.js';
-import { invocationPossible, limiteInvocationMoba, limiteTourArme, retoursAuDeckInvocation, victimesInvocation, rpgInvocationSpecialeSurSonTour } from './rpgInvocation.js';
+import { invocationPossible, limiteInvocationMoba, limiteTourArme, limiteTourSite, retoursAuDeckInvocation, victimesInvocation, rpgInvocationSpecialeSurSonTour } from './rpgInvocation.js';
 import { MOBA_EMBUSCADES_CONDITIONS, rpgMobaConditionSpeciale } from './rpgMobaEmbuscades.js';
 import { MOBA_RAPIDITE_EMBUSCADES, rpgMobaConditionRapidite } from './rpgMobaRapidite.js';
 import { MOBA_EMBUSCADES_IMPRIMEES, rpgMobaConditionImprimee } from './rpgMobaEmbuscadesImprimees.js';
@@ -139,10 +139,10 @@ export function rpgMobaCreerPartie(joueur, sorcier, options = {}) {
   }) };
 }
 
-/** Seules les invocations normales de créatures sont limitées par tour. */
+/** Les sites et armes ont un tour minimum ; les créatures normales ont aussi un quota. */
 export function rpgMobaLimiteCarte(duel, side, carte) {
   if (!duel?.moba || !MOBA_SIDES.includes(side) || !carte) return null;
-  return limiteTourArme(duel, carte) ?? limiteInvocationMoba(duel, side, carte);
+  return limiteTourArme(duel, carte) ?? limiteTourSite(duel, carte) ?? limiteInvocationMoba(duel, side, carte);
 }
 
 /** Whether a displayed card can be paid, including a legal lane for life prices. */
@@ -424,6 +424,9 @@ export function rpgMobaJouerCreature(duel, side, cardId, laneId, slot, { ouvrirR
     || (lane.slots[side][slot] !== null && !idsMateriaux.includes(lane.slots[side][slot]))) return fail('emplacement');
   const carte = duelCardById(cardId);
   if (!carte) return fail('carte');
+  // Contrôler avant toute annonce ou mutation ; une annonce déjà validée
+  // doit toujours pouvoir se résoudre après la fenêtre de réponse.
+  if (!attente && limiteTourSite(duel, carte)) return fail('tour-insuffisant');
   // A card with unaudited combat or leave-play abilities must never enter the
   // local game: accepting it could later deadlock the only combat phase.
   if (!CARTES_COMBAT_AUDITEES.has(cardId) || (carte.reactionTourAdverse && !MOBA_EMBUSCADES_COMBAT.includes(cardId) && cardId !== 'sorcier-du-ressac-noir')) return fail('effet-non-pris-en-charge');
