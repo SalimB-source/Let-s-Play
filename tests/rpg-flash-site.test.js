@@ -2,11 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { RPG_SITES_LEGENDAIRES } from '../src/games/rpgSitesLegendaires.js';
-import { RPG_ELEMENTS } from '../src/games/rpgCards.js';
+import { RPG_ELEMENTS, cardById } from '../src/games/rpgCards.js';
+import { cardArt } from '../src/games/rpgCardArt.js';
+import { visuelFlashCarte } from '../src/games/rpgFlashCarteVisuel.js';
+import { existsSync } from 'node:fs';
 import { rpgNouveauDuel, rpgJouerCreature, rpgFinDeTour, rpgMulligan, rpgDemarrerManaEssai } from '../src/games/rpgDuel.js';
 import { rpgPvpVue } from '../src/games/rpgPvp.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature } from '../src/games/rpgMobaLocal.js';
-import { nouveauxFlashsCartes } from '../src/games/rpgFlashCartes.js';
+import { nouveauxFlashsCartes, rpgFlashCarteAffichable } from '../src/games/rpgFlashCartes.js';
 
 const deck = Array(30).fill('chien-du-guet');
 function partie(pvp = false) {
@@ -33,6 +36,7 @@ test('tous les sites légendaires émettent la pose, chaque étape et la fin, de
     }
     assert.deepEqual(d.flashCartes.map(e => e.id), Array.from({ length: carte.site.compteurs + 1 }, (_, i) => i + 1));
     assert.equal(d.flashCartes.at(-1).cote, cote);
+    assert.ok(d.flashCartes.every(rpgFlashCarteAffichable));
   }
 });
 
@@ -41,7 +45,7 @@ test('plusieurs sites la même action sont conservés et la vue PvP inverse leur
   const b = poser(d, 'joueur', 'puits-de-la-lune-noire');
   const seq = d.flashCarteSeq; avancer(d);
   const nouvelles = nouveauxFlashsCartes(d, seq);
-  assert.deepEqual(nouvelles.map(e => e.entiteId), [a.id, b.id]);
+  assert.deepEqual(nouvelles.filter(rpgFlashCarteAffichable).map(e => e.entiteId), [a.id, b.id]);
   assert.deepEqual(nouvelles.map(e => e.restants), [1, 1]);
   assert.deepEqual(nouveauxFlashsCartes(d, d.flashCarteSeq), []);
   const vue = rpgPvpVue(d, 'sorcier');
@@ -57,7 +61,7 @@ test('Conquête émet les mêmes étapes jusqu’à la résolution', () => {
   const resultat = rpgMobaJouerCreature(d, 'joueur', 'forge-des-rois-cendres', 'left', 0);
   assert.ok(resultat.ok, JSON.stringify(resultat));
   avancer(d); avancer(d);
-  assert.deepEqual(d.flashCartes.map(e => e.restants), [2, 1, 0]);
+  assert.deepEqual(d.flashCartes.filter(rpgFlashCarteAffichable).map(e => e.restants), [2, 1, 0]);
   assert.equal(d.flashCartes.at(-1).entiteId, resultat.entite.id);
 });
 
@@ -72,4 +76,20 @@ test('le flash est partagé entre les modes et respecte les animations réduites
   assert.match(composant, /courante\.slice\(1\)/);
   assert.match(composant, /filter\(rpgFlashCarteAffichable\)/);
   assert.match(css, /pointer-events: none/); assert.match(css, /prefers-reduced-motion: reduce/);
+});
+
+
+test('chaque phase de chaque site légendaire affiche sa propre illustration existante', () => {
+  for (const id of [...RPG_SITES_LEGENDAIRES.map(c => c.id), 'source-de-bimini', 'le-tresor-de-lima']) {
+    const carte = cardById(id);
+    for (let restants = carte.site.compteurs; restants >= 0; restants--) {
+      const evenement = { type: 'site', carteId: id, restants };
+      const visuel = visuelFlashCarte(carte, evenement);
+      const artId = carte.site.arts[restants] ?? carte.site.arts[1];
+      assert.equal(visuel.art, cardArt(artId), `${id} à ${restants} heures`);
+      assert.ok(existsSync(new URL(`../public/cards/${artId}.jpg`, import.meta.url)), artId);
+      assert.equal(visuel.titre, restants === 0 ? 'Étape finale' : restants === carte.site.compteurs ? 'Site révélé' : 'Nouvelle étape');
+      assert.match(visuel.description, new RegExp(`${restants} heure`));
+    }
+  }
 });

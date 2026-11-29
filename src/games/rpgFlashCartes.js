@@ -1,9 +1,9 @@
 /** Une seconde par carte, aussi bien sur la table que pour l'arbitre PvP. */
 export const RPG_FLASH_CARTE_DUREE = 1000;
 
-/** Seules les capacités déclenchées volontairement sont mises en avant. */
+/** Les étapes de sites légendaires et les capacités activées ou réponse. */
 export function rpgFlashCarteAffichable(evenement) {
-  return evenement?.type === 'activation' || evenement?.type === 'reponse';
+  return evenement?.type === 'site' || evenement?.type === 'activation' || evenement?.type === 'reponse';
 }
 
 /** Nouveaux événements depuis une vue précédente (journal borné et sérialisé). */

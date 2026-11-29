@@ -1,3 +1,4 @@
+import { partiesRegleSite } from './rpgSitePreview.js';
 import { RpgFlashCarte, useFlashCartes, useBloquerInteractionsFlash } from './RpgFlashCarte.jsx';
 import { creerMinuteriesPause } from './rpgMinuteriesPause.js';
 import { rpgActivationAttendProchainTour } from './rpgStatutsCreature.js';
@@ -3829,7 +3830,9 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
   } : lectureBrute;
   const aMotsClesExplicables = lecture.pastilles.some((pastille) => pastille.description);
   const description = texteApercuSansDoublons(lecture);
-  const descriptionLignes = cardEffectLines(description);
+  const descriptionLignes = partiesRegleSite(carte, description).flatMap((partie) => (
+    partie.effetSite ? [partie] : cardEffectLines(partie.texte).map((texte) => ({ texte, effetSite: false }))
+  ));
   const effetsEpuisesActifs = [...new Set(effetsEpuises ?? [])]
     .filter((cle) => cle === 'tenacite' || cle === 'bouclier' || cle === 'activation');
   // L'état posé prime ; sinon la Furie garantit ses gains imprimés.
@@ -3885,9 +3888,10 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
       )}
       {descriptionLignes.length > 0 && (
         <div className="rpg-hover-card-preview__rules" aria-label="Effet">
-          {descriptionLignes.map((ligne, index) => (
-            <span key={`${index}-${ligne}`}>
-              <RpgCardRules carte={carte} text={ligne} effetsEpuises={effetsEpuisesActifs} lienActif={lienActif} />
+          {descriptionLignes.map(({ texte, effetSite }, index) => (
+            <span key={`${index}-${texte}`} className={effetSite ? 'rpg-hover-card-preview__site-effet' : undefined}>
+              {effetSite && <strong>Dernière Heure</strong>}
+              <RpgCardRules carte={carte} text={texte} effetsEpuises={effetsEpuisesActifs} lienActif={lienActif} />
             </span>
           ))}
         </div>

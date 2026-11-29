@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { cardById, cardFrameClass, cardMotifClass } from './rpgCards.js';
-import { cardArt } from './rpgCardArt.js';
+import { visuelFlashCarte } from './rpgFlashCarteVisuel.js';
 import RpgCadreCarte from './RpgCadreCarte.jsx';
 import { rpgAnimationsReduites } from './rpgAnimations.js';
 import { nouveauxFlashsCartes, rpgFlashCarteAffichable, RPG_FLASH_CARTE_DUREE } from './rpgFlashCartes.js';
@@ -35,11 +35,11 @@ export function useFlashCartes(duel, session, actif = true) {
 export function RpgFlashCarte({ evenement }) {
   const carte = cardById(evenement?.carteId);
   if (!carte || !rpgFlashCarteAffichable(evenement)) return null;
-  const titre = evenement.type === 'activation' ? 'Effet activé' : 'Effet réponse';
-  return <div key={evenement.id} className={`rpg-flash-site${rpgAnimationsReduites() ? ' is-reduced' : ''}`} data-flash-carte={evenement.carteId} data-flash-type={evenement.type} role="status" aria-live="polite" aria-label={`${carte.name} : ${titre}.`}>
+  const { titre, art, description } = visuelFlashCarte(carte, evenement);
+  return <div key={evenement.id} className={`rpg-flash-site${rpgAnimationsReduites() ? ' is-reduced' : ''}`} data-flash-carte={evenement.carteId} data-flash-type={evenement.type} data-site-heures={evenement.type === 'site' ? evenement.restants : undefined} role="status" aria-live="polite" aria-label={`${carte.name} : ${titre}${description}.`}>
     <div className="rpg-flash-site__aura" aria-hidden="true" />
     <div className={`rpg-flash-site__carte ${cardFrameClass(carte)} ${cardMotifClass(carte)}`} aria-hidden="true">
-      <img src={cardArt(carte)} alt="" />
+      <img src={art} alt="" />
       <RpgCadreCarte carte={carte} />
       <div className="rpg-flash-site__titre"><small>{titre}</small><strong>{carte.name}</strong></div>
       <span className="rpg-flash-site__eclat" />
