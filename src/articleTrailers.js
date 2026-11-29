@@ -1454,6 +1454,27 @@ export const articleTrailers = {
           }
       ]
   },
+  "gta-6-53-millions-estimations-29-novembre": {
+      "label": "GTA VI",
+      "meta": "TAKE-TWO / ROCKSTAR GAMES",
+      "credit": "Jaquette officielle de Grand Theft Auto VI publiée avec le communiqué de Take-Two du 20 novembre 2026. © Rockstar Games. Illustration promotionnelle, pas une capture de notre rédaction.",
+      "items": [],
+      "pending": "Aucune vidéo officielle dédiée à ces chiffres de ventes n’a été vérifiée pour intégration. Le communiqué de Take-Two, lié en source, est le document qui fait foi ; les vidéos d’analyse et les commentaires qui circulent ailleurs ne sont pas des documents de l’éditeur et ne sont pas présentés ici."
+  },
+  "skate-fin-des-saisons-0-33-1-1-decembre": {
+      "label": "SKATE.",
+      "meta": "EA / FULL CIRCLE",
+      "credit": "Visuel officiel de la mise à jour 0.33 publié par EA et Full Circle le 24 novembre 2026. © Electronic Arts. Illustration promotionnelle, pas une capture de notre rédaction.",
+      "items": [],
+      "pending": "Aucune vidéo officielle dédiée à cette annonce n’a été vérifiée pour intégration. Le billet « Update 0.33 », lié en source, décrit le changement, et les notes de la 0.33.1 sont attendues le 30 novembre ; les vidéos de créateurs qui analysent le virage ne sont pas des documents du studio et ne sont pas présentées ici."
+  },
+  "alien-isolation-2-kurosaki-26-novembre": {
+      "label": "ALIEN: ISOLATION 2",
+      "meta": "CREATIVE ASSEMBLY / SEGA",
+      "credit": "Fond d’écran officiel d’Alien: Isolation 2 diffusé par SEGA, capture de la version pré-alpha. © 20th Century Studios / SEGA. Image promotionnelle, pas une capture de notre rédaction.",
+      "items": [],
+      "pending": "Aucune vidéo officielle n’a été vérifiée pour intégration ici : l’entretien des développeurs du 26 novembre a été publié par IGN, pas par le studio, et la bande-annonce de révélation du 5 juin est frappée d’une restriction d’âge sur YouTube, ce qui empêche son intégration hors de la plateforme. Les deux sont nommées dans l’article et se regardent à la source."
+  },
   "aga-2026-nomines-22-janvier-2027": {
       "label": "AGA 2026",
       "meta": "ALGERIA GAME AWARDS",

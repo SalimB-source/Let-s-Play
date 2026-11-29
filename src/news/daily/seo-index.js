@@ -848,6 +848,30 @@ export const dailySeoEntries = {
     "published": "2026-11-28",
     "section": "Actualités cinéma"
   },
+  "/news/gta-6-53-millions-estimations-29-novembre": {
+    "title": "GTA VI 53 MILLIONS ? — Let’s Play",
+    "description": "Take-Two a publié le 20 novembre le seul chiffre officiel de GTA VI : 3,79 milliards de dollars de ventes le premier jour, 32,5 millions d’exemplaires prévendus. Depuis, la barre des 53 millions d’exemplaires circule — mais elle vient d’un cabinet privé, pas de Rockstar.",
+    "image": "https://mms.businesswire.com/media/20261120446139/en/2978423/4/Grand_Theft_Auto_VI_Official_Cover_Art_Hi-Res.jpg",
+    "type": "article",
+    "published": "2026-11-29",
+    "section": "Actualités gaming"
+  },
+  "/news/skate-fin-des-saisons-0-33-1-1-decembre": {
+    "title": "SKATE FIN DES SAISONS. — Let’s Play",
+    "description": "Full Circle et EA ferment le chapitre des saisons : la saison 5 de skate. s’arrête le 1er décembre, le skate.Pass et les Tix disparaissent, et la mise à jour 0.33.1 ouvre l’ère « post-saison » avec le mode S.K.A.T.E. et le chat de proximité.",
+    "image": "https://drop-assets.ea.com/images/F9dIvg8pMa8grA8u0ks7K/f0a06c663cb6dfcc212bcd7a0cffd90b/skate_0-33-Updates-Blog_Featured-Image_16x9.jpg",
+    "type": "article",
+    "published": "2026-11-29",
+    "section": "Actualités gaming"
+  },
+  "/news/alien-isolation-2-kurosaki-26-novembre": {
+    "title": "ALIEN RETOUR SUR KUROSAKI. — Let’s Play",
+    "description": "Creative Assembly détaille le 26 novembre, dans un entretien vidéo de 17 minutes, Alien: Isolation 2 : planète coloniale de Kurosaki, xénomorphe adaptatif, météo qui masque ses déplacements. Le jeu reste en pré-alpha, sans date.",
+    "image": "https://cdn.sega.co.uk/mhc-sega/public/content/media/images/raster/s_ca_ai2_wallpaper_3840x2160-acb0a049.jpg",
+    "type": "article",
+    "published": "2026-11-29",
+    "section": "Actualités gaming"
+  },
   "/news/silksong-sea-of-sorrow-11-decembre-29-novembre": {
     "title": "SILKSONG LE 11 DÉCEMBRE. — Let’s Play",
     "description": "Team Cherry a daté Sea of Sorrow : la première extension de Hollow Knight: Silksong sortira le 11 décembre 2026, gratuitement, sur toutes les plateformes du jeu.",

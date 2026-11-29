@@ -50,15 +50,30 @@ python3 scripts/visuels/make_social_actu_slides.py --slug tech    # une actu
 
 Ordre de carrousel conseillé : récapitulatif, puis slide 1 → 2 → 3.
 
-## Édition du 29.11.2026 — Sea of Sorrow, Anthropic, *14TH*
+## Édition du 29.11.2026 — sept actus
 
 Deux scripts datés reprennent le gabarit du 27.11 (aucun numéro, puces en
-losanges, fond violet `#4F3494`, sources officielles seules en pied). Depuis
-l’ajout de l’actu Algeria Game Awards, le récapitulatif compte **quatre** blocs
-et le carrousel **quatre** slides :
+losanges, fond violet `#4F3494`, sources officielles seules en pied). L’édition
+compte désormais **sept actus** — GTA VI, skate., Alien: Isolation 2, Sea of
+Sorrow, Algeria Game Awards, Anthropic, *14TH* — donc **sept blocs** dans le
+récapitulatif et **sept slides** :
 
 - `make_social_3_actus_1129.py` → `visuels/social/2026-11-29-trois-actus-{fr,en,ar}.png`
-- `make_social_actu_slides_1129.py` → `visuels/social/2026-11-29-slide-{1-gaming,2-tech,3-cinema,4-aga}-{fr,en,ar}.png`
+- `make_social_actu_slides_1129.py` → `visuels/social/2026-11-29-slide-{1-gaming,
+  2-skate,3-alien,4-silksong,5-aga,6-tech,7-cinema}-{fr,en,ar}.png`
+
+Vignettes : jaquette officielle de GTA VI (© Rockstar Games), capture de San
+Vansterdam (© EA / Full Circle), capture pré-alpha d’Alien: Isolation 2
+(© 20th Century Studios / SEGA), plus Sea of Sorrow (© Team Cherry), le fond
+trophée maison de l’AGA, le Nasdaq (© AP) et *14TH* (© Netflix). Crédits
+détaillés dans `assets/CREDITS.txt`.
+
+Deux règles de composition apprises sur cette édition :
+
+- **corps arabe** : pas de virgule décimale (« 3,79 » s’affiche « 79,3 » avec le
+  moteur bidi) — on écrit `3.79`, ou mieux un chiffre rond ;
+- **pied de page** : les sept domaines ne tiennent pas sur une ligne en arabe ;
+  le script compose le pied par segments mesurés, sur deux lignes alignées.
 
 ```bash
 python3 scripts/visuels/make_social_3_actus_1129.py
@@ -66,11 +81,11 @@ python3 scripts/visuels/make_social_actu_slides_1129.py
 python3 scripts/visuels/make_social_actu_slides_1129.py --lang ar --slug cinema
 ```
 
-Les quatre actus : *Hollow Knight: Silksong — Sea of Sorrow* (11 décembre,
-gratuit), l’introduction en bourse d’Anthropic (clôture du 20 novembre),
-*14TH* d’Ava DuVernay (salles le 27 novembre, Netflix le 4 décembre) et les
-nominés des **Algeria Game Awards 2026** (vote ouvert, cérémonie le
-22 janvier 2027 à Alger). Chaque
+Les sept actus : les ventes de **GTA VI** (chiffres officiels du 20 novembre
+face à l’estimation tierce de 53 millions), la **fin des saisons de skate.**,
+**Alien: Isolation 2** (Kurosaki, pré-alpha), *Hollow Knight: Silksong — Sea of
+Sorrow* (11 décembre, gratuit), les nominés des **Algeria Game Awards 2026**,
+l’introduction en bourse d’**Anthropic** et *14TH* d’Ava DuVernay. Chaque
 bandeau porte une image en rapport direct avec le sujet :
 
 Le fond violet n’est plus uni : il est hachuré de **fines diagonales à 45°**,
@@ -78,7 +93,13 @@ Le fond violet n’est plus uni : il est hachuré de **fines diagonales à 45°*
 plus un trait d’accent tous les cinq traits). La trame est décalée d’un visuel à
 l’autre (`fond(graine)`) et reste assez légère pour ne jamais gêner la lecture.
 
-- gaming — visuel promotionnel officiel de Sea of Sorrow (© Team Cherry) ;
+- gaming (GTA VI) — jaquette officielle du jeu (© Rockstar Games) ;
+- gaming (skate.) — capture officielle du skatepark de San Vansterdam
+  (© EA / Full Circle) ;
+- gaming (Alien) — capture pré-alpha d’Alien: Isolation 2, mention
+  « PRE-ALPHA CAPTURE » d’origine (© 20th Century Studios / SEGA) ;
+- gaming (Silksong) — visuel promotionnel officiel de Sea of Sorrow
+  (© Team Cherry) ;
 - tech — la tour du Nasdaq MarketSite au nom d’Anthropic le 19 novembre
   (photo Andres Kudacki / AP) ;
 - cinéma — Ava DuVernay et Stacey Abrams dans *14TH* (photo Ryan Postas /

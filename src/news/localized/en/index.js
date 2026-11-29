@@ -1,8 +1,28 @@
-// Traductions en — métadonnées de liste (titre, chapô) de chaque article.
-// Fichier généré par scripts/news-bot (ou `npm run news:translate`) : ne pas
-// éditer à la main. Le corps complet de chaque article vit dans ./<slug>.js et
-// n’est chargé qu’à son ouverture.
 export const listings = {
+  "/news/gta-6-53-millions-estimations-29-novembre": {
+    "title": "GTA VI",
+    "accent": "53 MILLION?",
+    "dek": "On 20 November Take-Two published the only official GTA VI figures: $3.79 billion in day-one retail sales and 32.5 million units sold before launch. Since then a 53-million figure has been circulating — but it comes from a private analytics firm, not from Rockstar.",
+    "imageAlt": "Official Grand Theft Auto VI cover art, published by Take-Two Interactive with its release of 20 November 2026. © Rockstar Games.",
+    "category": "GAMING · GRAND THEFT AUTO VI",
+    "readTime": "4 MIN READ"
+},
+  "/news/skate-fin-des-saisons-0-33-1-1-decembre": {
+    "title": "SKATE",
+    "accent": "NO MORE SEASONS.",
+    "dek": "Full Circle and EA are closing the seasonal chapter: skate.’s Season 5 ends on 1 December, the skate.Pass and Tix are going away, and Update 0.33.1 opens the “post-season” era with the S.K.A.T.E. mode and proximity chat.",
+    "imageAlt": "Official visual for skate.’s Update 0.33, showing a skater above a ramp in a winter resort. © Electronic Arts.",
+    "category": "GAMING · SKATE.",
+    "readTime": "3 MIN READ"
+},
+  "/news/alien-isolation-2-kurosaki-26-novembre": {
+    "title": "ALIEN",
+    "accent": "BACK TO KUROSAKI.",
+    "dek": "Creative Assembly details Alien: Isolation 2 in a 17-minute developer interview published on 26 November: the colonial planet of Kurosaki, an adaptive Xenomorph, weather that hides its movements. The game is still in pre-alpha, with no date.",
+    "imageAlt": "Official Alien: Isolation 2 wallpaper published by SEGA, captured from the pre-alpha build. © 20th Century Studios / SEGA.",
+    "category": "GAMING · ALIEN: ISOLATION 2",
+    "readTime": "3 MIN READ"
+},
   "/news/aga-2026-nomines-22-janvier-2027": {
     "title": "AGA 2026",
     "accent": "THE NOMINEES ARE IN.",

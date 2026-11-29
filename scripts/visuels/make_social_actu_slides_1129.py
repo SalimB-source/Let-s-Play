@@ -1,19 +1,23 @@
 #!/usr/bin/env python3
-"""Trois slides « une actu, une image » — édition du 29.11.2026.
+"""Slides « une actu, une image » — édition du 29.11.2026.
 
-Complète `make_social_3_actus_1129.py` (le récapitulatif) par **trois slides
-1080 × 1350 (4:5)** qui résument chacun une actu, en trois langues :
+Complète `make_social_3_actus_1129.py` (le récapitulatif) par **sept slides
+1080 × 1350 (4:5)**, une par actu, en trois langues :
 
     python3 scripts/visuels/make_social_actu_slides_1129.py               # les neuf
     python3 scripts/visuels/make_social_actu_slides_1129.py --lang fr     # trois
     python3 scripts/visuels/make_social_actu_slides_1129.py --slug tech   # une actu
     python3 scripts/visuels/make_social_actu_slides_1129.py --out /tmp
 
-Fichiers produits dans `visuels/social/` :
+Fichiers produits dans `visuels/social/` (sept actus × trois langues) :
 
-    2026-11-29-slide-1-gaming-{fr,en,ar}.png    Silksong — Sea of Sorrow
-    2026-11-29-slide-2-tech-{fr,en,ar}.png      Anthropic — entrée en bourse
-    2026-11-29-slide-3-cinema-{fr,en,ar}.png    14TH — Ava DuVernay
+    2026-11-29-slide-1-gaming-{fr,en,ar}.png    GTA VI — ventes record
+    2026-11-29-slide-2-skate-{fr,en,ar}.png     skate. — fin des saisons
+    2026-11-29-slide-3-alien-{fr,en,ar}.png     Alien: Isolation 2 — Kurosaki
+    2026-11-29-slide-4-silksong-{fr,en,ar}.png  Silksong — Sea of Sorrow
+    2026-11-29-slide-5-aga-{fr,en,ar}.png       Algeria Game Awards 2026
+    2026-11-29-slide-6-tech-{fr,en,ar}.png      Anthropic — entrée en bourse
+    2026-11-29-slide-7-cinema-{fr,en,ar}.png    14TH — Ava DuVernay
 
 Structure d'un slide : la vignette de l'actu occupe le haut de l'image (recadrée
 en 4:3, assombrie vers le bas), puis le titre, l'accroche, trois points clés
@@ -62,6 +66,164 @@ SLIDES = [
     {
         "slug": "gaming",
         "index": 1,
+        "asset": "gaming-gta-6-cover.jpg",
+        "focus": 0.50,
+        "langues": {
+            "fr": {
+                "rubrique": "GAMING",
+                "titre": "GTA VI",
+                "accroche": "Les seuls chiffres officiels de GTA VI sont "
+                            "ceux du communiqué de Take-Two.",
+                "points": [
+                    "3,79 milliards de dollars de ventes au détail le "
+                    "premier jour, 32,5 millions d’exemplaires prévendus.",
+                    "Depuis, 53 millions de copies en dix jours circulent : "
+                    "une estimation d’Alinea Analytics, pas de Rockstar.",
+                    "Aucune version PC annoncée ; Rockstar n’a rien publié "
+                    "sur son newswire depuis le 23 novembre.",
+                ],
+                "source": "SOURCE : TAKE2GAMES.COM · COMMUNIQUÉ DU 20.11.2026",
+            },
+            "en": {
+                "rubrique": "GAMING",
+                "titre": "GTA VI",
+                "accroche": "The only official GTA VI figures are the ones "
+                            "in Take-Two’s release.",
+                "points": [
+                    "$3.79 billion in day-one retail sales, 32.5 million "
+                    "units sold before launch.",
+                    "Since then, 53 million copies in ten days has been "
+                    "circulating: an Alinea Analytics estimate, not Rockstar’s.",
+                    "No PC version announced; Rockstar has posted nothing "
+                    "on its newswire since 23 November.",
+                ],
+                "source": "SOURCE: TAKE2GAMES.COM · RELEASE OF 20.11.2026",
+            },
+            "ar": {
+                "rubrique": "ألعاب",
+                "titre": "GTA VI",
+                "accroche": "الأرقام الرسمية الوحيدة عن GTA VI هي تلك التي "
+                            "وردت في بيان Take-Two.",
+                "points": [
+                    "3.79 مليار دولار مبيعات تجزئة في اليوم الأول، و32 "
+                    "مليون نسخة مطلوبة مسبقًا.",
+                    "ومنذ ذلك الحين يُتداول رقم 53 مليون نسخة في عشرة أيام: "
+                    "تقدير Alinea Analytics لا روكستار.",
+                    "لا إصدار للحاسوب مُعلن، وروكستار لم تنشر شيئًا منذ "
+                    "23 نوفمبر.",
+                ],
+                "source": "المصدر: TAKE2GAMES.COM · بيان 20.11.2026",
+            },
+        },
+    },
+    {
+        "slug": "skate",
+        "index": 2,
+        "asset": "gaming-skate-san-vansterdam.jpg",
+        "focus": 0.55,
+        "langues": {
+            "fr": {
+                "rubrique": "GAMING",
+                "titre": "SKATE",
+                "accroche": "Full Circle ferme le chapitre des saisons et "
+                            "change de méthode.",
+                "points": [
+                    "La saison 5 s’achève le 1er décembre 2026 : plus de "
+                    "skate.Pass, de Premium Pass ni de Tix.",
+                    "La 0.33.1 arrive le même jour avec le mode S.K.A.T.E. "
+                    "(2 à 10 joueurs) et le chat de proximité.",
+                    "Les zones restent ouvertes par Rip Chips, avec un "
+                    "laissez-passer de 24 heures ; notes le 30 novembre.",
+                ],
+                "source": "SOURCE : EA.COM · BILLET DU 24.11.2026",
+            },
+            "en": {
+                "rubrique": "GAMING",
+                "titre": "SKATE",
+                "accroche": "Full Circle is closing the seasonal chapter and "
+                            "changing method.",
+                "points": [
+                    "Season 5 ends on 1 December 2026: no more skate.Pass, "
+                    "Premium Pass or Tix.",
+                    "Update 0.33.1 lands the same day with the S.K.A.T.E. "
+                    "mode (2 to 10 players) and proximity chat.",
+                    "Areas stay open through Rip Chips, with a 24-hour pass; "
+                    "patch notes on 30 November.",
+                ],
+                "source": "SOURCE: EA.COM · POST OF 24.11.2026",
+            },
+            "ar": {
+                "rubrique": "ألعاب",
+                "titre": "سكيت",
+                "accroche": "تُغلق Full Circle فصل المواسم وتغيّر منهجها.",
+                "points": [
+                    "ينتهي الموسم الخامس في 1 ديسمبر 2026: لا skate.Pass "
+                    "ولا Premium Pass ولا Tix.",
+                    "يصل التحديث 0.33.1 في اليوم نفسه بوضع S.K.A.T.E. "
+                    "(من لاعبين إلى عشرة) والدردشة القريبة.",
+                    "تبقى المناطق مفتوحة عبر Rip Chips بتصريح 24 ساعة؛ "
+                    "والملاحظات في 30 نوفمبر.",
+                ],
+                "source": "المصدر: EA.COM · تدوينة 24.11.2026",
+            },
+        },
+    },
+    {
+        "slug": "alien",
+        "index": 3,
+        "asset": "gaming-alien-isolation-2.jpg",
+        "focus": 0.50,
+        "langues": {
+            "fr": {
+                "rubrique": "GAMING",
+                "titre": "ALIEN 2",
+                "accroche": "Creative Assembly sort de ses couloirs et "
+                            "détaille la pré-alpha.",
+                "points": [
+                    "Une planète coloniale balayée par les tempêtes et la "
+                    "station Kurosaki, chez Weyland-Yutani.",
+                    "Un xénomorphe plus adaptatif, que la pluie et les "
+                    "éclairs aident à masquer ses déplacements.",
+                    "Entretien de 17 minutes le 26 novembre ; Unreal Engine 5, "
+                    "édition physique, aucune date.",
+                ],
+                "source": "SOURCE : SEGA.COM · ENTRETIEN DU 26.11.2026",
+            },
+            "en": {
+                "rubrique": "GAMING",
+                "titre": "ALIEN 2",
+                "accroche": "Creative Assembly steps out of its corridors and "
+                            "details the pre-alpha.",
+                "points": [
+                    "A storm-battered colony planet and the Kurosaki station, "
+                    "owned by Weyland-Yutani.",
+                    "A more adaptive Xenomorph, helped by rain and lightning "
+                    "to hide its movements.",
+                    "17-minute interview on 26 November; Unreal Engine 5, a "
+                    "physical edition, no date.",
+                ],
+                "source": "SOURCE: SEGA.COM · INTERVIEW OF 26.11.2026",
+            },
+            "ar": {
+                "rubrique": "ألعاب",
+                "titre": "أليين 2",
+                "accroche": "يخرج Creative Assembly من ممرّاته ويفصّل مرحلة "
+                            "ما قبل الألفا.",
+                "points": [
+                    "كوكب مستعمَرات تضربه العواصف ومحطة كوروساكي التابعة "
+                    "لشركة Weyland-Yutani.",
+                    "زينومورف أكثر تكيّفًا، يساعده المطر والبرق على إخفاء "
+                    "تحرّكاته.",
+                    "مقابلة من 17 دقيقة في 26 نوفمبر؛ Unreal Engine 5 "
+                    "وإصدار مادي، دون موعد.",
+                ],
+                "source": "المصدر: SEGA.COM · مقابلة 26.11.2026",
+            },
+        },
+    },
+    {
+        "slug": "silksong",
+        "index": 4,
         "asset": "gaming-sea-of-sorrow.webp",
         "focus": 0.50,
         "langues": {
@@ -113,8 +275,61 @@ SLIDES = [
         },
     },
     {
+        "slug": "aga",
+        "index": 5,
+        "asset": "gaming-aga-2026.png",
+        "focus": 0.50,
+        "langues": {
+            "fr": {
+                "rubrique": "GAMING",
+                "titre": "AGA 2026",
+                "accroche": "Les Algeria Game Awards ont publié leurs "
+                            "nominés : le vote du public est ouvert.",
+                "points": [
+                    "32 catégories, dont quatre réservées à la scène "
+                    "algérienne sous l’intitulé « Made in DZ ».",
+                    "Cérémonie le 22 janvier 2027 au Cosmos Cinema, à Alger : "
+                    "Gaming Floor à 14 h, spectacle à 19 h.",
+                    "Vote modifiable jusqu’au 21 janvier, 19 h ; 35 médias "
+                    "votent aux côtés du public.",
+                ],
+                "source": "SOURCE : ALGERIAGAMEAWARDS.COM · VOTE 2026",
+            },
+            "en": {
+                "rubrique": "GAMING",
+                "titre": "AGA 2026",
+                "accroche": "The Algeria Game Awards have published their "
+                            "nominees: public voting is open.",
+                "points": [
+                    "32 categories, four of them reserved for the Algerian "
+                    "scene under the “Made in DZ” heading.",
+                    "Ceremony on 22 January 2027 at the Cosmos Cinema in "
+                    "Algiers: Gaming Floor at 2 p.m., show at 7 p.m.",
+                    "Voting stays editable until 21 January, 7 p.m.; 35 media "
+                    "outlets vote alongside the public.",
+                ],
+                "source": "SOURCE: ALGERIAGAMEAWARDS.COM · 2026 VOTE",
+            },
+            "ar": {
+                "rubrique": "ألعاب",
+                "titre": "AGA 2026",
+                "accroche": "نشرت جوائز الألعاب الجزائرية مرشّحيها: تصويت "
+                            "الجمهور مفتوح الآن.",
+                "points": [
+                    "32 فئة، منها أربع مخصّصة للمشهد الجزائري تحت عنوان "
+                    "«Made in DZ».",
+                    "الحفل في 22 جانفي 2027 بقاعة Cosmos Cinema بالعاصمة: "
+                    "فضاء الألعاب 14:00 والعرض 19:00.",
+                    "التصويت قابل للتعديل حتى 21 جانفي 19:00؛ و35 وسيطًا "
+                    "إعلاميًا يصوّتون مع الجمهور.",
+                ],
+                "source": "المصدر: ALGERIAGAMEAWARDS.COM · تصويت 2026",
+            },
+        },
+    },
+    {
         "slug": "tech",
-        "index": 2,
+        "index": 6,
         "asset": "tech-anthropic-nasdaq.jpg",
         "focus": 0.50,
         "langues": {
@@ -166,7 +381,7 @@ SLIDES = [
     },
     {
         "slug": "cinema",
-        "index": 3,
+        "index": 7,
         "asset": "cinema-14th-still.jpg",
         "focus": 0.40,
         "langues": {
@@ -213,60 +428,8 @@ SLIDES = [
             },
         },
     },
-    {
-        "slug": "aga",
-        "index": 4,
-        "asset": "gaming-aga-2026.png",
-        "focus": 0.50,
-        "langues": {
-            "fr": {
-                "rubrique": "GAMING",
-                "titre": "AGA 2026",
-                "accroche": "Les Algeria Game Awards ont publié leurs "
-                            "nominés : le vote du public est ouvert.",
-                "points": [
-                    "32 catégories, dont quatre réservées à la scène "
-                    "algérienne sous l’intitulé « Made in DZ ».",
-                    "Cérémonie le 22 janvier 2027 au Cosmos Cinema, à Alger : "
-                    "Gaming Floor à 14 h, spectacle à 19 h.",
-                    "Vote modifiable jusqu’au 21 janvier, 19 h ; 35 médias "
-                    "votent aux côtés du public.",
-                ],
-                "source": "SOURCE : ALGERIAGAMEAWARDS.COM · VOTE 2026",
-            },
-            "en": {
-                "rubrique": "GAMING",
-                "titre": "AGA 2026",
-                "accroche": "The Algeria Game Awards have published their "
-                            "nominees: public voting is open.",
-                "points": [
-                    "32 categories, four of them reserved for the Algerian "
-                    "scene under the “Made in DZ” heading.",
-                    "Ceremony on 22 January 2027 at the Cosmos Cinema in "
-                    "Algiers: Gaming Floor at 2 p.m., show at 7 p.m.",
-                    "Voting stays editable until 21 January, 7 p.m.; 35 media "
-                    "outlets vote alongside the public.",
-                ],
-                "source": "SOURCE: ALGERIAGAMEAWARDS.COM · 2026 VOTE",
-            },
-            "ar": {
-                "rubrique": "ألعاب",
-                "titre": "AGA 2026",
-                "accroche": "نشرت جوائز الألعاب الجزائرية مرشّحيها: تصويت "
-                            "الجمهور مفتوح الآن.",
-                "points": [
-                    "32 فئة، منها أربع مخصّصة للمشهد الجزائري تحت عنوان "
-                    "«Made in DZ».",
-                    "الحفل في 22 جانفي 2027 بقاعة Cosmos Cinema بالعاصمة: "
-                    "فضاء الألعاب 14:00 والعرض 19:00.",
-                    "التصويت قابل للتعديل حتى 21 جانفي 19:00؛ و35 وسيطًا "
-                    "إعلاميًا يصوّتون مع الجمهور.",
-                ],
-                "source": "المصدر: ALGERIAGAMEAWARDS.COM · تصويت 2026",
-            },
-        },
-    },
 ]
+
 
 LANG_NAMES = {"fr": "fr", "en": "en", "ar": "ar"}
 
@@ -480,8 +643,10 @@ def main() -> None:
     )
     parser.add_argument("--lang", choices=["fr", "en", "ar", "toutes"],
                         default="toutes", help="langue (défaut : les trois)")
-    parser.add_argument("--slug", choices=["gaming", "tech", "cinema", "aga", "tous"],
-                        default="tous", help="actu (défaut : les quatre)")
+    parser.add_argument("--slug",
+                        choices=["gaming", "skate", "alien", "silksong", "aga",
+                                 "tech", "cinema", "tous"],
+                        default="tous", help="actu (défaut : les sept)")
     args = parser.parse_args()
 
     out_dir = Path(args.out)
