@@ -1,4 +1,4 @@
-import { colonneDeCaseLocale } from './rpgChamp.js';
+import { colonneDeCaseLocale, positionDe } from './rpgChamp.js';
 import { frappeSansReponse, peutViserEnCombat } from './rpgClairvoyance.js';
 import { estDefenseur } from './rpgDefenseur.js';
 import { attaqueDirecteSurLesLignes, champMax, filtreLigne, lignesActives } from './rpgLignes.js';
@@ -29,33 +29,55 @@ function colonne(duel, cote, entite) {
   return lignesActives(duel) ? colonneDeCaseLocale(index) : index;
 }
 
+/** Cases diagonales immédiatement voisines, même en territoire adverse. */
+function diagonaleAdjacente(duel, cote, attaquant, cible) {
+  if (!lignesActives(duel) && duel.modeMana !== RPG_MODE_MANA_ESSAI) return false;
+  const position = (entite, camp) => positionDe(
+    Number.isInteger(entite.emplacement) ? entite : { ...entite, emplacement: duel[camp].creatures.indexOf(entite) }, camp,
+  );
+  const a = position(attaquant, cote), b = position(cible, autre(cote));
+  return Boolean(a && b && Math.abs(a.rangee - b.rangee) === 1 && Math.abs(a.colonne - b.colonne) === 1);
+}
+
 function optionsAttaque(duel, cote, attaquant, ciblee) {
   const adv = autre(cote);
   const adversaires = (duel[adv]?.creatures ?? []).filter(creature);
   const colonneAttaquant = colonne(duel, cote, attaquant);
   const dansColonne = adversaires.filter((e) => colonne(duel, adv, e) === colonneAttaquant);
-  // L'Attaque ciblée choisit dans tout le champ, les autres restent dans leur
-  // colonne. Les protections, l'Envol et la priorité Défenseur subsistent.
-  const champCibles = ciblee ? adversaires : dansColonne;
-  const atteignables = champCibles.filter((e) => accessible(attaquant, e, ciblee));
-  const possibles = lignesActives(duel) ? filtreLigne(attaquant, atteignables, atteignables) : atteignables;
-  // La couverture du sorcier dépend uniquement de la colonne de l'attaquant,
-  // y compris pour une Attaque ciblée. Une créature impossible à viser ne
-  // ferme jamais une colonne, même si elle a Clairvoyance ou Défenseur.
   const atteignablesColonne = dansColonne.filter((e) => accessible(attaquant, e, ciblee));
   const possiblesColonne = lignesActives(duel) ? filtreLigne(attaquant, atteignablesColonne, atteignablesColonne) : atteignablesColonne;
-  const directe = possiblesColonne.length === 0
-    || attaqueDirecteSurLesLignes(duel, attaquant, dansColonne, possiblesColonne, cote);
-  return { possibles, directe };
+  const diagonales = adversaires.filter((e) => diagonaleAdjacente(duel, cote, attaquant, e) && accessible(attaquant, e, ciblee));
+  // Un Défenseur accessible attire les adversaires de sa colonne et des deux
+  // colonnes voisines, même lorsque sa case n'est pas diagonale adjacente.
+  // Infiltration ignore cette priorité et ne gagne pas de portée supplémentaire.
+  const prioritaires = attaquant.infiltration ? [] : adversaires.filter((e) => estDefenseur(e)
+    && colonneAttaquant !== null && colonne(duel, adv, e) !== null
+    && Math.abs(colonne(duel, adv, e) - colonneAttaquant) <= 1
+    && accessible(attaquant, e, ciblee));
+  const possibles = ciblee
+    ? adversaires.filter((e) => accessible(attaquant, e, true))
+    : adversaires.filter((e) => possiblesColonne.includes(e) || diagonales.includes(e) || prioritaires.includes(e));
+  // Une diagonale ordinaire ne protège pas le sorcier lorsque la colonne est
+  // libre ; un Défenseur prioritaire, lui, impose son ciblage.
+  const directe = prioritaires.length === 0 && (possiblesColonne.length === 0
+    || attaqueDirecteSurLesLignes(duel, attaquant, dansColonne, possiblesColonne, cote));
+  return { possibles, prioritaires, directe };
 }
 
-/** Cibles du duel classique et PvP : colonne, sauf Attaque ciblée. */
+/** Défenseurs qui imposent leur priorité à cet attaquant, pour le moteur et l'interface. */
+export function rpgDefenseursPrioritairesClassique(duel, cote, attaquantId) {
+  if (!soloClassique(duel, cote)) return [];
+  const attaquant = duel[cote]?.creatures.find((e) => e.id === attaquantId);
+  if (!creature(attaquant)) return [];
+  return optionsAttaque(duel, cote, attaquant, Boolean(attaquant.coupRapide)).prioritaires;
+}
+
+/** Cibles du duel classique et PvP : colonne et diagonales adjacentes. */
 export function rpgCiblesIndividuellesClassique(duel, cote, attaquantId) {
   if (!soloClassique(duel, cote)) return { cibles: [], directe: false };
   const attaquant = duel[cote]?.creatures.find((e) => e.id === attaquantId);
   if (!creature(attaquant)) return { cibles: [], directe: false };
-  const { possibles, directe } = optionsAttaque(duel, cote, attaquant, Boolean(attaquant.coupRapide));
-  const prioritaires = attaquant.infiltration ? [] : possibles.filter(estDefenseur);
+  const { possibles, prioritaires, directe } = optionsAttaque(duel, cote, attaquant, Boolean(attaquant.coupRapide));
   return { cibles: (prioritaires.length ? prioritaires : possibles).map((e) => e.id), directe };
 }
 
