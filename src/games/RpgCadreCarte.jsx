@@ -32,16 +32,16 @@ function fondCadre(carte) {
 }
 
 /** Le cadre Le Sablier reste sur les sorts, armes et autres non-créatures. */
-export function RpgBadgeActivation({ carte, decoratif = false }) {
+export function RpgBadgeActivation({ carte, decoratif = false, indisponible = false }) {
   if (!carte?.activation) return null;
   const reponse = carte.activation.effet?.type === 'contresort';
-  return <span className={`rpg-card__effet-badge${reponse ? ' rpg-card__effet-badge--reponse' : ''}`} title={carte.activation.nom} aria-hidden={decoratif || undefined} aria-label={decoratif ? undefined : `${reponse ? 'Effet-réponse' : 'Effet activé'} : ${carte.activation.nom}`}>{reponse ? <RpgSpiraleReponse /> : <RpgEclairActivation />}</span>;
+  return <span className={`rpg-card__effet-badge${reponse ? ' rpg-card__effet-badge--reponse' : ''}${indisponible ? ' is-indisponible' : ''}`} title={indisponible ? `${carte.activation.nom} — disponible au prochain tour` : carte.activation.nom} aria-hidden={decoratif || undefined} aria-label={decoratif ? undefined : `${reponse ? 'Effet-réponse' : 'Effet activé'} : ${carte.activation.nom}${indisponible ? ', disponible au prochain tour' : ''}`}>{reponse ? <RpgSpiraleReponse /> : <RpgEclairActivation />}</span>;
 }
 
-export default function RpgCadreCarte({ carte, afficherActivation = true }) {
+export default function RpgCadreCarte({ carte, afficherActivation = true, activationIndisponible = false }) {
   if (!carte?.kind) return null;
   if (carte.kind === 'creature' || carte.kind === 'hero') {
-    return afficherActivation ? <RpgBadgeActivation carte={carte} /> : null;
+    return afficherActivation ? <RpgBadgeActivation carte={carte} indisponible={activationIndisponible} /> : null;
   }
   const backgroundImage = fondCadre(carte);
   return <span className="rpg-cadre-carte rpg-cadre-carte--sablier" style={backgroundImage ? { backgroundImage } : undefined} aria-hidden="true" />;

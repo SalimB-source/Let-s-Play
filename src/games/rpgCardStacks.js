@@ -14,7 +14,7 @@
  */
 
 import { cardById, cardCost } from './rpgCards.js';
-import { rpgSouffreMalInvocation } from './rpgStatutsCreature.js';
+import { rpgSouffreMalInvocation, rpgActivationAttendProchainTour } from './rpgStatutsCreature.js';
 import { estDefenseur } from './rpgDefenseur.js';
 
 /**
@@ -106,7 +106,11 @@ export function rpgEtatVisuelPile(entite) {
 
 /** Une pile ne doit pas masquer une silhouette ou une hauteur différente. */
 export function rpgSignaturePile(entite) {
-  return `${entite.carteId}:${rpgEtatVisuelPile(entite)}:${estDefenseur(entite) ? 'defenseur' : 'normal'}:${entite.envol ? 'envol' : 'sol'}`;
+  // Deux éclairs différents ne doivent jamais se cacher dans la même pile.
+  const activation = cardById(entite.carteId)?.activation
+    ? (entite.activationUtiliseeMatch || entite.activationUtiliseeCeTour ? 'epuisee' : rpgActivationAttendProchainTour(entite) ? 'attente' : 'prete')
+    : 'sans-activation';
+  return `${entite.carteId}:${rpgEtatVisuelPile(entite)}:${estDefenseur(entite) ? 'defenseur' : 'normal'}:${entite.envol ? 'envol' : 'sol'}:${activation}`;
 }
 
 export function groupEntitesParCarte(entites = []) {

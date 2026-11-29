@@ -2,7 +2,7 @@ import { possedeClairvoyance, peutViserEnCombat, frappeSansReponse } from './rpg
 import { equipementRetire } from './rpgEquipementsRetires.js';
 import { cibleDegatsActivationAccessible } from './rpgCiblageActivation.js';
 import { sortTransfere } from './rpgSortsTransferes.js';
-import { rpgSouffreMalInvocation } from './rpgStatutsCreature.js';
+import { rpgSouffreMalInvocation, rpgActivationAttendProchainTour } from './rpgStatutsCreature.js';
 import { campPoseDe, positionDe, distanceEntreCreatures } from './rpgChamp.js';
 export { rpgSouffreMalInvocation } from './rpgStatutsCreature.js';
 import { ajouterCarteEnMainOuReserve, combinaisonsAscension, estCarteAscension, reserveAscensionInitiale, timingAscensionValide, validerMateriauxAscension } from './rpgAscension.js';
@@ -1067,8 +1067,8 @@ function coutActivation(activation) {
 }
 
 /** La capacité activée d'une créature en jeu : un sort confié à la créature,
- *  qui se joue à son tour — une fois par présence en jeu, dès son arrivée
- *  sauf au premier tour de la partie. */
+ *  qui se joue à son tour — une fois par présence en jeu, à partir du
+ *  prochain tour de son contrôleur. */
 export function rpgPeutActiverCapacite(duel, cote, entiteId) {
   const entite = duel[cote].creatures.find((candidate) => candidate.id === entiteId);
   const activation = entite ? duelCardById(entite.carteId)?.activation : null;
@@ -1076,7 +1076,8 @@ export function rpgPeutActiverCapacite(duel, cote, entiteId) {
   // Ces familles nécessitent encore un adaptateur Conquête : ne jamais
   // débiter le sorcier ni appliquer la géométrie classique aux voies.
   if (duel.moba && (activation.prixPv > 0 || (zoneFormeCarte(activation.zoneCarteId ?? activation.sortAssocie) && entite.carteId !== 'braisier-du-souk') || (['renfort-choisi', 'renfort-ascension', 'reanimation'].includes(activation.effet?.type) && !['djinn-des-cendres-vengeresses', 'veilleuse-des-citernes'].includes(entite.carteId)))) return false;
-  // L'interdiction concerne uniquement le tour d'ouverture de la partie.
+  // Une nouvelle présence attend le prochain tour, même avec Rapidité.
+  if (rpgActivationAttendProchainTour(entite)) return false;
   if (duel.premierTour && duel.tour === cote) return false;
   // L'attaque et l'effet sont le même geste : la créature qui a déjà frappé
   // n'active rien. Sans ce garde, le bouton ⚡ restait allumé sur elle alors
@@ -1178,6 +1179,7 @@ export function rpgActiverCapacite(duel, cote, entiteId, cibleId, { attendreRepo
   if (entite.activationUtiliseeMatch || entite.activationUtiliseeCeTour) return { ok: false, raison: 'deja-activee' };
   if (entite.attaquee) return { ok: false, raison: 'deja-attaquee' };
   if (duel.premierTour && duel.tour === cote) return { ok: false, raison: 'premier-tour' };
+  if (rpgActivationAttendProchainTour(entite)) return { ok: false, raison: 'arrivee-ce-tour' };
   const formeZone = duel.moba ? null : zoneFormeCarte(activation.zoneCarteId ?? activation.sortAssocie);
   if (zone !== null && (!formeZone || !zoneValide(zone) || zone.forme !== formeZone
     || (activation.sortAssocie === 'embuscade' && zone.camp !== autre(cote)))) return { ok: false, raison: 'zone' };
@@ -7385,6 +7387,7 @@ export function rpgEffetsReponseDisponibles(duel, cote) {
     const activation = duelCardById(entite.carteId)?.activation;
     return entite.pv > 0 && activation?.effet?.type === 'contresort'
       && !entite.activationUtilisee && !entite.activationUtiliseeMatch && !entite.activationUtiliseeCeTour
+      && !rpgActivationAttendProchainTour(entite)
       && entite.ready !== false && !entite.attaquee && !(duel.premierTour && duel.tour === cote)
       && rpgPeutPayer(duel[cote], coutActivation(activation))
       && (annonce === duel.effetCreatureEnAttente
