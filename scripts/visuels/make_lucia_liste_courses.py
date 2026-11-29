@@ -12,9 +12,9 @@ prendre l'avion.
 
 Sorties (1080 × 1350) :
 
-    visuels/social/lucia-liste-courses-fr.png
-    visuels/social/lucia-liste-courses-en.png
-    visuels/social/lucia-liste-courses-ar.png   (RTL, HarfBuzz)
+    visuels/social/lucia-liste-courses-v2-fr.png
+    visuels/social/lucia-liste-courses-v2-en.png
+    visuels/social/lucia-liste-courses-v2-ar.png   (RTL, HarfBuzz)
 
 La photo occupe le haut de la carte, en bandeau, avec un dégradé vers le violet
 pour que le titre reste lisible ; la conversation occupe le bas, dans un cadre
@@ -132,9 +132,9 @@ LANGUES = {
 }
 
 FICHIERS = {
-    "fr": "lucia-liste-courses-fr.png",
-    "en": "lucia-liste-courses-en.png",
-    "ar": "lucia-liste-courses-ar.png",
+    "fr": "lucia-liste-courses-v2-fr.png",
+    "en": "lucia-liste-courses-v2-en.png",
+    "ar": "lucia-liste-courses-v2-ar.png",
 }
 
 PHOTO = ASSETS / "gaming-gta-6-lucia-ingame.jpg"

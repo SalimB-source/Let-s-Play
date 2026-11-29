@@ -118,7 +118,7 @@ python3 scripts/visuels/make_lucia_liste_courses.py --lang ar  # arabe seul
 python3 scripts/visuels/make_lucia_liste_courses.py --out /tmp
 ```
 
-- `visuels/social/lucia-liste-courses-{fr,en,ar}.png` (1080 × 1350)
+- `visuels/social/lucia-liste-courses-v2-{fr,en,ar}.png` (1080 × 1350) — le suffixe `v2` évite que le navigateur resserve l’ancienne version en cache
 - composition : photo de Lucia en bandeau (recadrée sur son visage, assombrie,
   fondue vers le violet), titre par-dessus, puis un cadre de téléphone qui
   contient la conversation ; astuce et crédit sous le cadre. En arabe, tout
