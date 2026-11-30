@@ -6,7 +6,8 @@
 import './lib/navigateursAnciens.js';
 import React, { lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { PAGE_JEUX_ACTIVEE } from './featureFlags';
 import './styles.css';
 import './motion.css';
 import './auth/auth.css';
@@ -251,11 +252,15 @@ function App() {
             <Route path="/quizz/:slug" element={<QuizPage />} />
             <Route path="/quiz/:slug" element={<QuizPage />} />
             {/* Arcade : `/jeu` est la vitrine des jeux de la maison (Mirage
-                Rush n'est qu'une des cartes), chaque jeu a sa propre route. */}
-            <Route path="/jeu" element={<Games />} />
-            <Route path="/jeux" element={<Games />} />
-            <Route path="/jeux-video" element={<Games />} />
-            <Route path="/lets-play" element={<Games />} />
+                Rush n'est qu'une des cartes), chaque jeu a sa propre route.
+                La vitrine est cachée tant que `PAGE_JEUX_ACTIVEE` vaut
+                `false` (voir `featureFlags.js`) : les routes redirigent vers
+                l'accueil au lieu d'afficher la page. Les pages des jeux
+                elles-mêmes restent accessibles. */}
+            <Route path="/jeu" element={PAGE_JEUX_ACTIVEE ? <Games /> : <Navigate to="/" replace />} />
+            <Route path="/jeux" element={PAGE_JEUX_ACTIVEE ? <Games /> : <Navigate to="/" replace />} />
+            <Route path="/jeux-video" element={PAGE_JEUX_ACTIVEE ? <Games /> : <Navigate to="/" replace />} />
+            <Route path="/lets-play" element={PAGE_JEUX_ACTIVEE ? <Games /> : <Navigate to="/" replace />} />
             <Route path="/jeu/mirage-rush" element={<Suspense fallback={<RouteLoading label="Chargement de Mirage Rush…" />}><MirageRushPage /></Suspense>} />
             <Route path="/jeu/vice-city-rush" element={<Suspense fallback={<RouteLoading label="Chargement de Vice City Rush…" />}><ViceCityRushPage /></Suspense>} />
             <Route path="/jeu/sablier-de-bab-el" element={<RpgConnexionRequise><SessionSablier><GameLoadBoundary jeu="Le Sablier"><Suspense fallback={<ChargementDuel />}><RpgEntryChoice variantesPlateaux /></Suspense></GameLoadBoundary></SessionSablier></RpgConnexionRequise>} />
