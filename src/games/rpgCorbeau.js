@@ -48,7 +48,7 @@ export const RPG_CORBEAU_CREATURES = [
     flavor: 'Il se pose sur l’épaule, et le bras qui le porte ne se relève plus.',
   }),
   carte({
-    id: 'veilleuse-au-corbeau-noir', distance: true,
+    id: 'veilleuse-au-corbeau-noir', rapidite: true, distance: true,
     name: 'Veilleuse au corbeau noir',
     cost: 3,
     atk: 2,
@@ -57,7 +57,7 @@ export const RPG_CORBEAU_CREATURES = [
 
     tribut: 1,
     typeLine: 'Créature — Veilleuse',
-    text: 'Tribut 1 — Quand cette créature touche le sorcier adverse, il perd 1 PV et vous en gagnez 1.',
+    text: 'Rapidité. Tribut 1 — Quand cette créature touche le sorcier adverse, il perd 1 PV et vous en gagnez 1.',
     flavor: 'Elle compte les morts à voix basse ; l’oiseau, lui, les compte dans le noir.',
   }),
   carte({

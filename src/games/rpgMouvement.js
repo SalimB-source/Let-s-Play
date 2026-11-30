@@ -26,10 +26,8 @@
  * - **Rien hors des lignes** : sans `duel.lignes`, aucune créature ne bouge.
  *   Le champ de cinq cases et les modes historiques gardent leur géométrie.
  * - **Rien pour une créature engagée** (`attaquee`), gelée, ou déjà déplacée.
- * - **Rien le tour de son arrivée** : le mal d'invocation interdit le pas — la
- *   créature frappe là où elle arrive, mais ne prend ses marques qu'au tour
- *   suivant (Rapidité exceptée). L'IA n'a donc pas de « pose puis glisse » à
- *   son actif.
+ * - **Arrivée** : une créature peut se déplacer dès son arrivée ; seul son
+ *   droit d’attaquer dépend du mal d’invocation et de Rapidité.
  * - **Rien pour un Site** : un site ne marche pas.
  * - **Le Défenseur reste chez lui** : il marche sur les dix cases de son
  *   joueur — front et fond, avant, arrière, côtés — mais ne franchit jamais la
@@ -46,7 +44,6 @@ import {
 import { duelCardById } from './rpgCards.js';
 import { estDefenseur } from './rpgDefenseur.js';
 import { lignesActives } from './rpgLignes.js';
-import { rpgSouffreMalInvocation } from './rpgStatutsCreature.js';
 
 /** Une case par tour. */
 export const RPG_MOUVEMENT_CASES = 1;
@@ -56,14 +53,6 @@ export function rpgPeutBouger(duel, cote, entite) {
   if (!lignesActives(duel) || duel?.moba) return false;
   if (!entite || !Number.isInteger(entite.emplacement)) return false;
   if (entite.bouge || entite.attaquee) return false;
-  // **Le mal d'invocation ne vaut plus que pour le pas.** Une créature qui
-  // vient d'arriver attaque déjà de sa case (voir `rpgPeutAttaquer`), mais elle
-  // n'a pas pris ses marques : elle attend le prochain tour de son camp pour
-  // avancer. Sans cette garde, l'IA posait une créature puis la faisait aussitôt
-  // glisser d'une case — le joueur voyait un corps neuf traverser le champ
-  // avant même qu'il ait pu lire sa carte. La Rapidité, imprimée ou accordée,
-  // lève cette attente.
-  if (rpgSouffreMalInvocation(entite)) return false;
   if ((entite.gelToursRestants ?? 0) > 0) return false;
   const carte = duelCardById(entite.carteId);
   if (!carte || carte.kind === 'site') return false;

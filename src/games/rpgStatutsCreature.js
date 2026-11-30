@@ -1,7 +1,9 @@
-/** Compatibilité des anciennes parties : le mal d'invocation ne grise plus
- * la créature et ne bloque pas ses attaques. L'attente des capacités activées
- * utilise séparément le marqueur historique ci-dessous. */
-export const rpgSouffreMalInvocation = () => false;
+import { duelCardById } from './rpgCards.js';
+
+/** Rapidité imprimée ou temporaire permet d’attaquer malgré une arrivée récente.
+ * Les sauvegardes créées avant le retour du mot-clé n'ont pas ce champ. */
+export const rpgSouffreMalInvocation = (entite) => Boolean(entite?.malInvocation
+  && !(entite.rapidite ?? duelCardById(entite.carteId)?.rapidite) && !entite.rapiditeAccordee);
 
 /** Une nouvelle présence ne peut activer sa capacité avant le début du
  * prochain tour de son contrôleur, même avec Rapidité. Ce marqueur est aussi

@@ -22,7 +22,7 @@ test('le premier tour interdit l’attaque, toute arrivée retarde son activatio
   const seconde = poser(d, 'sorcier', 'chien-du-guet');
   seconde.carteId = 'vampire-des-braises';
   assert.equal(seconde.malInvocation, true);
-  assert.equal(rpgPeutAttaquer(seconde), true);
+  assert.equal(rpgPeutAttaquer(seconde), false);
   assert.equal(rpgPeutActiverCapacite(d, 'sorcier', seconde.id), false);
   rpgFinDeTour(d);
   assert.equal(rpgPeutAttaquer(premiere), true);
@@ -35,7 +35,7 @@ test('Rapidité ne contourne pas l’interdiction du tour d’ouverture', () => 
   assert.equal(rpgPeutAttaquer(creature), false);
 });
 
-test('Conquête applique la même exception, puis autorise l’arrivée du second joueur', async () => {
+test('Conquête interdit aussi les attaques sans Rapidité au second tour', async () => {
   const { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaTerminerTour, rpgMobaPasserFinDeTour, rpgMobaChoixActivation } = await import('../src/games/rpgMobaLocal.js');
   const { rpgMulligan, rpgDemarrerManaEssai } = await import('../src/games/rpgDuel.js');
   const deck = Array(30).fill('chien-du-guet');
@@ -55,7 +55,7 @@ test('Conquête applique la même exception, puis autorise l’arrivée du secon
   const b = rpgMobaJouerCreature(d, 'sorcier', 'chien-du-guet', 'left', 0);
   assert.ok(b.ok, JSON.stringify(b));
   b.entite.carteId = 'vampire-des-braises';
-  assert.equal(rpgPeutAttaquer(b.entite), true);
+  assert.equal(rpgPeutAttaquer(b.entite), false);
   assert.deepEqual(rpgMobaChoixActivation(d, 'sorcier', b.entite.id), []);
 });
 

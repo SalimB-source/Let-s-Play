@@ -144,7 +144,7 @@ function valeurEffet(effet = {}) {
       return 1.5;
     case 'donne':
       // Le Faiseur de passage : un mot-clé prêté pour le tour.
-      return effet.donne?.infiltration ? 2.5 : 0;
+      return effet.donne?.infiltration ? 2.5 : (effet.donne?.rapidite ? 0.5 : 0);
     case 'infiltration': {
       // +X/+Y durable si la carte les porte (`atk`/`def`), et le passe-droit
       // Infiltration pour l'échange en cours. Tin Hinan n'accorde ni stats ni
@@ -338,6 +338,7 @@ export function valeurCarte(carte) {
   // Une créature qui ne peut pas attaquer garde sa force en blocage, mais
   // ne menace jamais directement le sorcier adverse.
   if (carte.nePeutPasAttaquer) valeur -= 0.5 * Math.max(0, Number(carte.atk) || 0);
+  if (carte.rapidite) valeur += 0.5;
   if (carte.esquive) valeur += 1.5;
   // Contre-attaque : chaque coup porté contre elle se paie — une épine dans
   // le jeu agressif, qui décourage l’Attaque ciblée et les sorts ciblés.

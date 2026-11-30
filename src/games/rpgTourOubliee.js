@@ -30,7 +30,7 @@ const carte = (definition) => ({
 
 /** Les créatures-jetons de la tour — le Lambeau, tout ce qui reste des morts. */
 export const RPG_TOUR_OUBLIEE_JETONS = [{
-  id: 'lambeau',
+  id: 'lambeau', rapidite: true,
   name: 'Lambeau',
   pluriel: 'lambeaux',
   kind: 'creature',
@@ -46,7 +46,7 @@ export const RPG_TOUR_OUBLIEE_JETONS = [{
   def: 1,
   rarity: 'commune',
   typeLine: 'Créature-jeton — Lambeau',
-  text: 'Créé par la Horde et par L’Oublié. 1/1, de coût 1.',
+  text: 'Rapidité. Créé par la Horde et par L’Oublié. 1/1, de coût 1.',
   flavor: 'Un nom, un bras, un morceau de mâchoire : la horde ne perd jamais tout.',
 }];
 
@@ -129,7 +129,7 @@ export const RPG_TOUR_OUBLIEE_CREATURES = [
   // ── La Cour de sang — les vampires, le vol de vie ────────────────────────
 
   carte({
-    id: 'chauve-souris-du-seuil',
+    id: 'chauve-souris-du-seuil', rapidite: true,
     name: 'Chauve-souris du seuil',
     cost: 1,
     atk: 1,
@@ -138,11 +138,11 @@ export const RPG_TOUR_OUBLIEE_CREATURES = [
     envol: true,
 
     typeLine: 'Créature — Animal · Cour de sang',
-    text: 'Envol — Ne peut être bloquée que par une créature avec Envol. ',
+    text: 'Rapidité. Envol — Ne peut être bloquée que par une créature avec Envol. ',
     flavor: 'Elle sort du linteau comme une langue.',
   }),
   carte({
-    id: 'buveur-de-nuits',
+    id: 'buveur-de-nuits', rapidite: true,
     name: 'Buveur de nuits',
     cost: 2,
     atk: 2,
@@ -151,7 +151,7 @@ export const RPG_TOUR_OUBLIEE_CREATURES = [
 
     tribut: 1,
     typeLine: 'Créature — Vampire · Cour de sang',
-    text: 'Tribut 1 — Quand cette créature touche le sorcier adverse, il perd 1 PV et vous en gagnez 1.',
+    text: 'Rapidité. Tribut 1 — Quand cette créature touche le sorcier adverse, il perd 1 PV et vous en gagnez 1.',
     flavor: 'Il ne tue pas la nuit : il la boit.',
   }),
   carte({
@@ -209,7 +209,7 @@ export const RPG_TOUR_OUBLIEE_CREATURES = [
     flavor: 'Elle ne dévore pas les corps : elle dévore ce qui les tenait debout.',
   }),
   carte({
-    id: 'ifrit-d-encre',
+    id: 'ifrit-d-encre', rapidite: true,
     name: 'Ifrit d’encre',
     cost: 3,
     atk: 3,
@@ -218,7 +218,7 @@ export const RPG_TOUR_OUBLIEE_CREATURES = [
 
     furie: 1,
     typeLine: 'Créature — Ifrit · Cauchemars',
-    text: 'Furie 1 — Chaque blessure le rend plus fort.',
+    text: 'Rapidité. Furie 1 — Chaque blessure le rend plus fort.',
     flavor: 'Il sort de l’encrier comme d’une lampe, et brûle le nom qu’on y avait trempé.',
   }),
   carte({

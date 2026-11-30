@@ -28,8 +28,8 @@ import { rpgMobaConditionImprimee, MOBA_EMBUSCADES_IMPRIMEES, rpgCandidatsCoutIn
  *
  * Règles : la partie commence avec une main de 5 cartes et une table vide
  * (3 cartes dans le mode sans terrains, voir `rpgManaEssai.js`).
- * Les terrains produisent du mana coloré. Les créatures peuvent attaquer dès
- * leur arrivée ; les attaquants sont déclarés avant le combat et le défenseur
+ * Les terrains produisent du mana coloré. Seules les créatures avec Rapidité
+ * peuvent attaquer dès leur arrivée ; les attaquants sont déclarés avant le combat et le défenseur
  * choisit ses bloqueurs. Les magies rapides ouvrent une fenêtre de réponse.
  */
 
@@ -2207,6 +2207,8 @@ function creerEntiteCreature(carte, duel) {
     // tant que l’arme tient (voir `rpgCoutEntite`) — seuil d’Abordage à
     // l’attachement et plafonds de coût le lisent.
     coutBonusArme: 0,
+    rapidite: Boolean(carte.rapidite),
+    rapiditeAccordee: false,
     malInvocation: carte.kind !== 'site',
     interditePremierTour: Boolean(duel?.premierTour),
     coupRapide: Boolean(carte.coupRapide),
@@ -3955,6 +3957,7 @@ function annulerInfiltrations(duel) {
   for (const cote of ['joueur', 'sorcier']) {
     for (const entite of [...duel[cote].creatures, ...prisonnieresMoba(duel, cote)]) {
       entite.infiltrationTour = false;
+      entite.rapiditeAccordee = false;
       entite.infiltration = (Boolean(duelCardById(entite.carteId)?.infiltration) && !entite.infiltrationImprimeeConsommee)
         || (Boolean(armeCarteDe(entite)?.donne?.infiltration) && !entite.arme?.infiltrationConsommee);
     }
@@ -4297,8 +4300,8 @@ function prendreEnCale(duel, capteur, victime, sourceSnapshot = null, coteVictim
  *   prisonnier revient **en jeu**, sur le champ de bataille de son
  *   propriétaire, avec l'attaque et la défense qu'il avait avant la prise. Ce
  *   n'est pas une arrivée : aucun effet d'arrivée ne se déclenche. Comme la
- *   renaissance de Tenacité, il revient avec le mal d'invocation : il frappe
- *   dès son retour, mais ne se déplace qu'au tour suivant (sauf Rapidité) ;
+ *   renaissance de Tenacité, il revient avec le mal d'invocation : il ne
+ *   peut attaquer avant son prochain tour que s’il a Rapidité ;
  * - **il quitte la table sans mourir** (renvoi en main, exil, capture par un
  *   autre corsaire) : le prisonnier retourne dans la **main** de son
  *   propriétaire.
@@ -4328,6 +4331,7 @@ function ouvrirCale(duel, cote, entite, { enJeu = false } = {}) {
     // consorts), donc `rafraichirAuras` ne les comptera pas deux fois. Seul
     // l'engagement se remet à neuf, mais ce retour est une nouvelle arrivée.
     prisonniere.malInvocation = true;
+    prisonniere.rapiditeAccordee = false;
     prisonniere.ready = true;
     prisonniere.attaquee = false;
     // La cale a retiré la créature du jeu : son retour ouvre une nouvelle
@@ -5349,8 +5353,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
     case 'jetons': {
       // Créatures-jetons : l'effet fait naître une ou plusieurs créatures de
       // modèle (`jetonById`), sans carte en main ni sable payé. Elles entrent
-      // en jeu comme n'importe quelle créature — mal d'invocation (le pas
-      // seulement), effet d'arrivée et auras du camp s'appliquent à leur tour,
+      // en jeu comme n'importe quelle créature — mal d'invocation, effet d'arrivée et auras du camp s'appliquent à leur tour,
       // `rpgJouerCreature` finissant par `rafraichirAuras`.
       const modele = jetonById(effet.jeton);
       if (!modele) return;
@@ -6119,6 +6122,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
       for (const entite of ciblesDonne) {
         if (rpgEstProtegee(entite, sourceElement)
           || rpgEstProtegeeDesSorts(entite, sourceElement, sourceType)) continue;
+        if (effet.donne?.rapidite) entite.rapiditeAccordee = true;
         if (effet.donne?.infiltration) {
           entite.infiltration = true;
           entite.infiltrationTour = true;
@@ -8654,9 +8658,9 @@ export function rpgModesArme(duel, cote, entiteId) {
 // Mur (Tours de défense) et `nePeutPasAttaquer` (le Drakkar) : ne peuvent
 // jamais attaquer, même prêts — seul le Mur interdit aussi l'équipement.
 const estGelee = (entite) => (entite?.gelToursRestants ?? 0) > 0;
-// Les créatures agissent dès leur arrivée, sauf au tour d'ouverture.
+// Rapidité permet d’attaquer dès l’arrivée, sauf au tour d’ouverture.
 export const rpgPeutAttaquer = (entite) => entite && !estSite(entite)
-  && entite.ready && !entite.attaquee && !estGelee(entite)
+  && entite.ready && !entite.attaquee && !estGelee(entite) && !rpgSouffreMalInvocation(entite)
   && !entite.interditePremierTour
   && !(entite.empecheAttaqueToursRestants > 0) && !entite.mur && !entite.nePeutPasAttaquer;
 const pret = rpgPeutAttaquer;
@@ -9572,7 +9576,7 @@ export function rpgLancerAttaque(
   if (!attaquants.length) return { ok: false, raison: 'personne' };
   if (attaquants.length !== ids.length) return { ok: false, raison: 'absent' };
   for (const entite of attaquants) {
-    // Le gel après l'annonce ne retire pas une
+    // Le gel ou la perte de Rapidité après l’annonce ne retirent pas une
     // attaque déjà déclarée. Les autres restrictions restent en vigueur.
     const resolutionAnnonce = attaqueDeclaree && entite.ready && !entite.attaquee
       && !estSite(entite) && !entite.mur && !entite.nePeutPasAttaquer

@@ -29,7 +29,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Magies',
     cardIds: ['sabre-maudit', 'samourai-du-torii'],
     title: 'Une arme reste attachée à son porteur',
-    text: 'Le Sabre maudit se joue sur une créature alliée : son porteur gagne +1/+0 et Attaque ciblée, comme Fériel. Une créature peut attaquer dès son arrivée, sauf pendant le premier tour de la partie. Le bonus persiste entre les tours ; quand le porteur meurt ou retourne en main, le sabre rejoint le cimetière. L’arme ne donne ni Harakiri ni le type Samouraï.',
+    text: 'Le Sabre maudit se joue sur une créature alliée : son porteur gagne +1/+0 et Attaque ciblée, comme Fériel. Seule une créature avec Rapidité peut attaquer dès son arrivée, sauf pendant le premier tour de la partie. Le bonus persiste entre les tours ; quand le porteur meurt ou retourne en main, le sabre rejoint le cimetière. L’arme ne donne ni Harakiri ni le type Samouraï.',
   },
   {
     id: 'destruction-arme',
@@ -141,7 +141,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Capacités des créatures',
     cardIds: ['fennec-des-decombres'],
     title: 'L’arrivée et l’Esquive changent les échanges',
-    text: 'Une créature peut attaquer dès son arrivée, sauf au premier tour de la partie, et défendre immédiatement. Son effet activé attend le prochain tour de son camp. Esquive donne 25 % de chance d’esquiver une attaque, un sort ou un effet de créature adverse : son effet sur la cible ne porte pas du tout. Les effets alliés ne sont pas esquivés ; deux sources d’Esquive se cumulent.',
+    text: 'Une créature peut défendre dès son arrivée. Seule une créature avec Rapidité peut attaquer dès son arrivée, sauf au premier tour de la partie. Son effet activé attend le prochain tour de son camp. Esquive donne 25 % de chance d’esquiver une attaque, un sort ou un effet de créature adverse : son effet sur la cible ne porte pas du tout. Les effets alliés ne sont pas esquivés ; deux sources d’Esquive se cumulent.',
   },
   {
     id: 'contre-attaque',
