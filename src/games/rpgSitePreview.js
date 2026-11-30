@@ -14,8 +14,7 @@ export function partiesRegleSite(carte, texte) {
   if (!fin) return [{ texte: regle, effetSite: false }];
   const apresEffet = debut.index + fin.index + 1;
   return [
-    { texte: regle.slice(0, debut.index).trim(), effetSite: false },
     { texte: regle.slice(debut.index, apresEffet).trim(), effetSite: true },
-    { texte: regle.slice(apresEffet).trim(), effetSite: false },
+    { texte: [regle.slice(0, debut.index).trim(), regle.slice(apresEffet).trim()].filter(Boolean).join(' '), effetSite: false },
   ].filter((partie) => partie.texte);
 }

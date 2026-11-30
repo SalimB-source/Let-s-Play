@@ -53,6 +53,13 @@ test('les actions de créature restent indépendantes de la carte, même équip�
       const [attaque, effet] = menu.querySelectorAll('button');
       assert.equal(attaque.getAttribute('aria-label'), 'Attaquer');
       assert.equal(effet.getAttribute('aria-label'), 'Activer l’effet');
+      await act(async () => effet.dispatchEvent(new dom.window.MouseEvent('mouseover', { bubbles: true })));
+      const bulle = document.querySelector('[role="tooltip"]');
+      assert.ok(bulle);
+      assert.match(bulle.textContent, /Le Sondeur/);
+      assert.equal(effet.getAttribute('aria-describedby'), bulle.id);
+      await act(async () => effet.dispatchEvent(new dom.window.MouseEvent('mouseout', { bubbles: true })));
+      assert.equal(document.querySelector('[role="tooltip"]'), null);
       await act(async () => attaque.dispatchEvent(new dom.window.Event('pointerdown', { bubbles: true })));
       assert.equal(pointers, 0, 'les gestes des actions ne démarrent pas le glisser de la table');
       await act(async () => attaque.click());

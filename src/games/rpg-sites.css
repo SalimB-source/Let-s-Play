@@ -38,6 +38,8 @@
   transform-style: preserve-3d;
 }
 .rpg-site-cube__face img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Le phénix occupe le haut de la peinture : ne pas couper sa tête et ses ailes dans la face carrée. */
+.rpg-site-cube[data-site-carte="sanctuaire-du-phoenix"] .rpg-site-cube__face img { object-position: center top; }
 .rpg-site-cube__face::before, .rpg-site-cube__face::after {
   content: '';
   position: absolute;

@@ -9,7 +9,7 @@ import { existsSync } from 'node:fs';
 import { rpgNouveauDuel, rpgJouerCreature, rpgFinDeTour, rpgMulligan, rpgDemarrerManaEssai } from '../src/games/rpgDuel.js';
 import { rpgPvpVue } from '../src/games/rpgPvp.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature } from '../src/games/rpgMobaLocal.js';
-import { nouveauxFlashsCartes, rpgFlashCarteAffichable } from '../src/games/rpgFlashCartes.js';
+import { nouveauxFlashsCartes, rpgFlashCarteAffichable, rpgFlashSonarSite } from '../src/games/rpgFlashCartes.js';
 
 const deck = Array(30).fill('chien-du-guet');
 function partie(pvp = false) {
@@ -92,4 +92,16 @@ test('chaque phase de chaque site légendaire affiche sa propre illustration exi
       assert.match(visuel.description, new RegExp(`${restants} heure`));
     }
   }
+});
+
+
+test('le sonar ne se déclenche que pour la dernière Heure et respecte le mouvement réduit', () => {
+  assert.equal(rpgFlashSonarSite({ type: 'site', restants: 0 }), true);
+  assert.equal(rpgFlashSonarSite({ type: 'site', restants: 1 }), false);
+  assert.equal(rpgFlashSonarSite({ type: 'activation', restants: 0 }), false);
+  const jsx = readFileSync(new URL('../src/games/RpgFlashCarte.jsx', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../src/games/rpg-flash-carte.css', import.meta.url), 'utf8');
+  assert.match(jsx, /rpgFlashSonarSite\(evenement\).*rpg-flash-site__sonar/);
+  assert.match(css, /is-reduced \.rpg-flash-site__sonar/);
+  assert.match(css, /prefers-reduced-motion: reduce[^]*\.rpg-flash-site__sonar/);
 });

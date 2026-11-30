@@ -285,7 +285,7 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
       },
     },
     typeLine: 'Site légendaire — Grotte · Trésor',
-    text: 'Indestructible. La Source occupe un emplacement du champ et arrive avec 3 compteurs d’Heures. Au début de chacun de vos tours, retirez-en un et avancez dans la grotte. Quand le dernier est retiré, choisissez une créature alliée : soignez-la complètement ; elle gagne définitivement +3/+3 et Tenacité, ainsi qu’un bouclier à usage unique. Puis la Source rejoint le cimetière.',
+    text: 'Quand le dernier est retiré, choisissez une créature alliée : soignez-la complètement ; elle gagne définitivement +3/+3 et Tenacité, ainsi qu’un bouclier à usage unique. La Source rejoint ensuite le cimetière. Indestructible, elle occupe un emplacement et arrive avec 3 compteurs d’Heures ; au début de chacun de vos tours, retirez-en un et avancez dans la grotte.',
     flavor: 'Trois seuils sous la pierre, puis une eau que même le temps n’a jamais troublée.',
   }),
   carte({
@@ -310,7 +310,7 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
       },
     },
     typeLine: 'Site légendaire — Trésor enfoui',
-    text: 'Indestructible. Le Trésor occupe un emplacement du champ et arrive avec 2 compteurs d’Heures. Au début de chacun de vos tours, retirez-en un et révélez une nouvelle étape de la fouille. Quand le dernier est retiré, piochez deux cartes, puis le Trésor rejoint le cimetière.',
+    text: 'Quand le dernier est retiré, piochez deux cartes, puis le Trésor rejoint le cimetière. Indestructible, il occupe un emplacement et arrive avec 2 compteurs d’Heures ; au début de chacun de vos tours, retirez-en un et révélez une nouvelle étape de la fouille.',
     flavor: 'On trouva d’abord les chaînes, puis la pierre creuse. L’or attendait plus bas.',
   }),
   carte({
@@ -329,7 +329,7 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
     coupCritique: { chance: 0.25, fois: 2 },
     arrivee: { type: 'jetons', jeton: 'corsaire', nombre: 1 },
     typeLine: 'Créature légendaire — Amiral des deux mers',
-    text: 'Abordage 5 — quand La Barbe-Rousse arrive en jeu, la créature adverse ciblée de coût 5 ou moins est prise en sa cale : elle ne déclenche rien. Quand La Barbe-Rousse arrive : créez un jeton Corsaire 2/1. Contre-attaque — Elle riposte à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite. Coup critique — En combat, 25 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
+    text: 'Abordage 5 — quand La Barbe-Rousse arrive en jeu, la créature adverse ciblée de coût 5 ou moins est prise en sa cale : elle ne déclenche rien. Quand La Barbe-Rousse arrive : créez un jeton Corsaire 2/1. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite. Coup critique — En combat, 25 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
     flavor: 'Alger lui doit ses remparts ; les deux mers lui doivent le reste.',
   }),
   // La Barbe Noire est une carte 100 % Ténèbres : née dans le set Piraterie
@@ -355,7 +355,7 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
     malediction: { atk: 2, def: 0 },
     typeLine: 'Créature légendaire — Pirate · Terreur',
     contreAttaque: true,
-    text: 'Défenseur. Abordage 4 — quand La Barbe Noire arrive en jeu, la créature adverse ciblée de coût 4 ou moins est prise en sa cale : elle ne déclenche rien. Malédiction — tant que La Barbe Noire est en jeu, toutes les créatures adverses gagnent -2/-0. Bouclier — Le premier effet de créature adverse qui l’atteint est bloqué, puis son bouclier tombe. Contre-attaque — Elle riposte à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
+    text: 'Défenseur. Abordage 4 — quand La Barbe Noire arrive en jeu, la créature adverse ciblée de coût 4 ou moins est prise en sa cale : elle ne déclenche rien. Malédiction — tant que La Barbe Noire est en jeu, toutes les créatures adverses gagnent -2/-0. Bouclier — Le premier effet de créature adverse qui l’atteint est bloqué, puis son bouclier tombe. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
     flavor: 'Thatch comptait les rançons au sou près ; la chose qui brûlait dans sa barbe n’a jamais rien compté.',
   }),
 ];

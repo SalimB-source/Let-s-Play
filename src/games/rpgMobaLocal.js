@@ -11,7 +11,7 @@ import { rpgMobaCiblesIndividuelles, rpgMobaCibleIndividuelleEncoreLegale } from
 import { MOBA_ABORDAGE_IMPRIME, CARTES_COMBAT_AUDITEES } from './rpgMobaAudit.js';
 import { candidatsRenfortChoisi } from './rpgRenforts.js';
 import {
-  rpgActiverArme, rpgPeutActiverArme, rpgCiblesArmeLegales, rpgActiverEffetReponse, rpgPeutActiverCapacite, rpgCiblesActivationLegales, rpgChampionsActivationLegales, rpgActiverCapacite, rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi, rpgAppliquerBannieresAttaque, rpgDeclencherBlocage, rpgDefausserCarte, rpgDemarrerManaEssai, rpgFinDeTour, rpgJouerCreature, rpgJouerArme, rpgSortACibleValide,
+  rpgActiverArme, rpgPeutActiverArme, rpgCiblesArmeLegales, rpgActiverEffetReponse, rpgPeutActiverCapacite, rpgCiblesActivationLegales, rpgChampionsActivationLegales, rpgActiverCapacite, rpgReprendreActivationApresFlash, rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi, rpgAppliquerBannieresAttaque, rpgDeclencherBlocage, rpgDefausserCarte, rpgDemarrerManaEssai, rpgFinDeTour, rpgJouerCreature, rpgJouerArme, rpgSortACibleValide,
   rpgEstProtegee, rpgEstProtegeeDesSorts, rpgPeutAttaquer, rpgPeutPayer, rpgConditionEmbuscadeRemplie, rpgConsommerSoinsCreatureMoba, rpgConsommerDegatsCapaciteMoba, rpgConsommerPiochesRetourExilMoba, rpgPriseEnCaleLegale, arriveeACibleLegale,
   rpgResoudreEchangeIndividuelMoba, rpgRessacMobaArrivee, rpgLancerMagie, rpgMulligan, rpgNouveauDuel, rpgPiocher, rpgPresenterRechercheMoba,
   rpgOuvrirFinDeTour, rpgPreparerDefausseFinDeTour, rpgResoudreSiteCible, rpgDissiperSiteSansCibleMoba, rpgCiblesDestructionLegales, rpgCibleArriveeAPortee, rpgResoudreDestructionCiblee, rpgDissiperDestructionsSansCible, rpgResoudreArriveeCiblee, rpgResoudreEffetCreatureEnAttente, rpgRetirerEntitesConquete,
@@ -1007,7 +1007,7 @@ export function rpgMobaActiverArme(duel, side, sourceId, cibleId) {
 }
 
 /** Annonce payée uniquement après validation de tous les choix. */
-export function rpgMobaActiverCapacite(duel, side, sourceId, choix = {}) {
+export function rpgMobaActiverCapacite(duel, side, sourceId, choix = {}, { differerResolution = false } = {}) {
   const legal = rpgMobaChoixActivation(duel, side, sourceId).some(c => c.cibleId === choix.cibleId
     && (c.championId ?? null) === (choix.championId ?? null) && (c.armeCarteId ?? null) === (choix.armeCarteId ?? null)
     && (c.cibleSecondaireId ?? null) === (choix.cibleSecondaireId ?? null)
@@ -1015,7 +1015,16 @@ export function rpgMobaActiverCapacite(duel, side, sourceId, choix = {}) {
   if (!legal) return fail('cible');
   rpgConsommerSoinsCreatureMoba(duel); rpgConsommerDegatsCapaciteMoba(duel);
   const result = rpgActiverCapacite(duel, side, sourceId, choix.cibleId,
-    { championId: choix.championId ?? null, armeCarteId: choix.armeCarteId ?? null, cibleSecondaireId: choix.cibleSecondaireId ?? null, attendreReponse: true, optionsMobaValide: true, voieSoin: choix.voieSoin ?? null });
+    { championId: choix.championId ?? null, armeCarteId: choix.armeCarteId ?? null, cibleSecondaireId: choix.cibleSecondaireId ?? null, attendreReponse: true, optionsMobaValide: true, voieSoin: choix.voieSoin ?? null, differerResolution });
+  const healingEvents = rpgConsommerSoinsCreatureMoba(duel);
+  const damageEvents = rpgConsommerDegatsCapaciteMoba(duel);
+  if (result.ok) synchroniserSorties(duel);
+  return { ...result, healingEvents, damageEvents };
+}
+
+/** Termine l'annonce après le flash, puis restitue les événements de voie. */
+export function rpgMobaReprendreActivationApresFlash(duel) {
+  const result = rpgReprendreActivationApresFlash(duel);
   const healingEvents = rpgConsommerSoinsCreatureMoba(duel);
   const damageEvents = rpgConsommerDegatsCapaciteMoba(duel);
   if (result.ok) synchroniserSorties(duel);

@@ -7,6 +7,8 @@ import {
   RPG_DUEL_CARDS,
   RPG_ELEMENTS,
   cardById,
+  carteEstCadree,
+  motifCarte,
   cardColors,
   cardFrameClass,
   cardFrameColor,
@@ -20,8 +22,8 @@ import {
 
 test('une mythique mono garde la couleur de son élément, avec un cadre brillant', () => {
   for (const element of RPG_ELEMENTS) {
-    const mythique = { element, rarity: 'mythique' };
-    const rare = { element, rarity: 'rare' };
+    const mythique = { kind: 'arme', element, rarity: 'mythique' };
+    const rare = { kind: 'arme', element, rarity: 'rare' };
     assert.equal(cardFrameColor(mythique), CARD_FRAME_COLORS[element].color, element);
     assert.equal(cardFrameColor(mythique), cardFrameColor(rare), element);
     assert.equal(cardFrameClass(mythique), `rpg-card--frame-${element} rpg-card--frame-brillant rpg-card--mythique`, element);
@@ -33,8 +35,8 @@ test('une mythique mono garde la couleur de son élément, avec un cadre brillan
   assert.equal(cardRarityInfo({ element: 'eau', rarity: 'mythique' }).color, CARD_RARITIES.mythique.color);
 });
 
-test('les créatures et héros n’ont pas de cadre coloré, les autres types gardent leur couleur', () => {
-  for (const kind of ['creature', 'hero']) {
+test('seules les armes et armures ont un cadre', () => {
+  for (const kind of ['creature', 'hero', 'magie', 'terrain', 'site']) {
     const carte = { kind, element: 'eau', rarity: 'rare' };
     assert.equal(cardFrameClass(carte), '', `${kind} rare sans cadre`);
     assert.equal(cardFrameColor(carte), CARD_FRAME_COLORS.eau.color, `${kind} conserve sa couleur de référence`);
@@ -42,16 +44,18 @@ test('les créatures et héros n’ont pas de cadre coloré, les autres types ga
       `${kind} mythique garde ses effets de rareté sans classe de cadre`);
   }
 
-  for (const kind of ['magie', 'arme', 'terrain', 'site']) {
+  for (const kind of ['arme', 'armure']) {
     assert.equal(cardFrameClass({ kind, element: 'eau' }), 'rpg-card--frame-eau', `${kind} garde le cadre de l’Eau`);
   }
-  for (const carte of [...RPG_DUEL_CARDS, ...RPG_ASCENSION_CARDS].filter(({ kind }) => ['creature', 'hero'].includes(kind))) {
-    assert.doesNotMatch(cardFrameClass(carte), /rpg-card--frame-/, carte.id);
+  for (const carte of [...RPG_DUEL_CARDS, ...RPG_ASCENSION_CARDS]) {
+    assert.equal(/rpg-card--frame-/.test(cardFrameClass(carte)), carteEstCadree(carte), carte.id);
+    if (!carteEstCadree(carte)) assert.equal(motifCarte(carte), null, carte.id);
   }
+  assert.equal(carteEstCadree(cardById('sabre-maudit')), true, 'une magie qui est une arme conserve son cadre');
 });
 
 test('une hybride garde la diagonale de sa combinaison sans reflet, même mythique', () => {
-  const hybride = { element: 'braise', colors: ['sable', 'braise'], rarity: 'mythique' };
+  const hybride = { kind: 'arme', element: 'braise', colors: ['sable', 'braise'], rarity: 'mythique' };
   const rare = { ...hybride, rarity: 'rare' };
   assert.equal(cardFrameInfo(hybride).key, 'hybride-braise-sable');
   assert.equal(cardFrameColor(hybride), CARD_FRAME_COLORS['hybride-braise-sable'].color);
@@ -81,7 +85,7 @@ test('les coûts hybrides se partagent nettement les couleurs de la carte', () =
 test('chaque combinaison, y compris future, garde ses couleurs sans fond brillant', () => {
   for (const key of Object.keys(CARD_FRAME_COLORS).filter((key) => key.startsWith('hybride-'))) {
     const colors = key.replace('hybride-', '').split('-');
-    const carte = { element: 'hybride', colors: colors.slice().reverse(), rarity: 'mythique' };
+    const carte = { kind: 'arme', element: 'hybride', colors: colors.slice().reverse(), rarity: 'mythique' };
     assert.equal(cardFrameInfo(carte).key, key);
     assert.equal(cardFrameClass(carte), `rpg-card--frame-${key} rpg-card--mythique`);
     assert.equal(cardHasShinyFrame(carte), false);
@@ -95,7 +99,7 @@ test('le catalogue applique les mêmes cadres aux vraies mythiques, sans violet 
   for (const carte of RPG_DUEL_CARDS.filter((c) => c.rarity === 'mythique')) {
     assert.equal(cardFrameColor(carte), cardFrameInfo(carte).color, carte.id);
     assert.equal(cardHasMythicFrame(carte), true, carte.id);
-    const sansCadre = ['creature', 'hero'].includes(carte.kind);
+    const sansCadre = !carteEstCadree(carte);
     assert.equal(cardFrameClass(carte).includes('rpg-card--frame-brillant'),
       !sansCadre && !cardFrameInfo(carte).key.startsWith('hybride-'), carte.id);
     if (sansCadre) assert.equal(cardFrameClass(carte), 'rpg-card--mythique', `${carte.id} garde la rareté sans cadre`);
