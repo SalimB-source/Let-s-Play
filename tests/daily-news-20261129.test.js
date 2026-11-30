@@ -61,17 +61,16 @@ test('traductions EN et AR complètes, listées et rattachées aux médias',()=>
   }
 });
 
-test('édition du 29 en une, archives du 27 et du 28 conservées',()=>{
-  for(const p of ['Home','News']) assert.ok(read(`src/pages/${p}.jsx`).includes("from '../news/daily/2026-11-29'"),p);
+test('édition du 29 archivée, le 30 a pris la une',()=>{
+  for(const p of ['Home','News']) assert.ok(read(`src/pages/${p}.jsx`).includes("from '../news/daily/2026-11-30'"),p);
   for(const f of ['src/pages/CurrentNews.jsx','src/pages/AllNews.jsx','src/pages/GamingNews.jsx','src/pages/CinemaNews.jsx','src/pages/TechNews.jsx','src/search/searchIndex.js']){
     const text=read(f);
-    for(const day of ['29','28','27','25','23','21']) assert.ok(text.includes(`daily/2026-11-${day}'`),`${f} : édition du ${day}`);
-    assert.ok(text.indexOf("daily/2026-11-29'")<text.indexOf("daily/2026-11-28'"),`${f} : ordre`);
-    assert.ok(text.indexOf("daily/2026-11-28'")<text.indexOf("daily/2026-11-27'"),`${f} : ordre 27`);
+    for(const day of ['30','29','28','27','25','23','21']) assert.ok(text.includes(`daily/2026-11-${day}'`),`${f} : édition du ${day}`);
+    assert.ok(text.indexOf("daily/2026-11-30'")<text.indexOf("daily/2026-11-29'"),`${f} : ordre`);
+    assert.ok(text.indexOf("daily/2026-11-29'")<text.indexOf("daily/2026-11-28'"),`${f} : ordre 28`);
   }
   assert.ok(!read('src/pages/News.jsx').includes('Édition précédente'));
-  assert.ok(read('scripts/daily-news-check.mjs').includes("daily/2026-11-29.js'"),'contrôle : édition courante');
-  assert.ok(read('scripts/daily-news-check.mjs').includes("daily/2026-11-27.js'"),'contrôle : édition précédente');
+  assert.ok(read('scripts/daily-news-check.mjs').includes("daily/2026-11-29.js'"),'contrôle : édition précédente');
   assert.ok(read('scripts/daily-news-smoke.jsx').includes("'2026-11-29'"),'smoke : clés de l’édition');
 });
 

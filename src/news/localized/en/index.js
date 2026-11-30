@@ -1,4 +1,28 @@
 export const listings = {
+  "/news/dawn-of-war-4-acces-anticipe-30-novembre": {
+      "title": "DAWN OF WAR 4",
+      "accent": "THREE DAYS EARLY.",
+      "dek": "The Commander Edition of Warhammer 40,000: Dawn of War IV opens this Monday, 30 November, three days before the game’s release on 3 December, on PC via Steam. Both editions share the same global unlock moment.",
+      "imageAlt": "Official Warhammer 40,000: Dawn of War IV visual showing Blood Ravens Space Marines against a burning sky. © Games Workshop / Deep Silver.",
+      "category": "GAMING · WARHAMMER 40,000",
+      "readTime": "3 MIN READ"
+  },
+  "/news/cinema/super-mario-galaxy-movie-netflix-30-novembre": {
+      "title": "SUPER MARIO",
+      "accent": "MARIO ON NETFLIX.",
+      "dek": "The Super Mario Galaxy Movie leaves Peacock and arrives on Netflix on 30 November 2026. The animated film from Nintendo and Illumination, released in cinemas on 1 April, passed one billion dollars at the worldwide box office.",
+      "imageAlt": "Official poster for The Super Mario Galaxy Movie: Mario riding Yoshi, facing a planet in a starry sky. © Nintendo / Illumination Entertainment.",
+      "category": "FILM & TV · NETFLIX",
+      "readTime": "3 MIN READ"
+  },
+  "/news/tech/cirg-cryptography-incident-review-group-30-novembre": {
+      "title": "CIRG",
+      "accent": "THE GROUP, NOT A BREAK.",
+      "dek": "Twenty-one cryptographers have opened the Cryptography Incident Review Group website, which says it wants to frame how a cryptanalytic advance would be disclosed. The group has published no statement and names no broken system.",
+      "imageAlt": "Reproduction of the cirg.org home page text: the group’s mission and the “Forthcoming statement” line. © Cryptography Incident Review Group.",
+      "category": "TECH · CRYPTOGRAPHY",
+      "readTime": "3 MIN READ"
+  },
   "/news/gta-6-53-millions-estimations-29-novembre": {
     "title": "GTA VI",
     "accent": "53 MILLION?",

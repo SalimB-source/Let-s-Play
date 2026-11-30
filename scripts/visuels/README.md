@@ -103,6 +103,48 @@ l’autre (`fond(graine)`) et reste assez légère pour ne jamais gêner la lect
 Les trois visuels sont repris avec crédit dans `assets/CREDITS.txt` ; ils ne
 sont pas publiés sur le site.
 
+## Édition du 30.11.2026 — trois actus
+
+Même gabarit que le 29.11, avec deux scripts datés de plus (lundi 30) :
+
+- `make_social_3_actus_1130.py` → `visuels/social/2026-11-30-trois-actus-{fr,en,ar}.png`
+- `make_social_actu_slides_1130.py` → `visuels/social/2026-11-30-slide-{1-gaming,2-cinema,3-tech}-{fr,en,ar}.png`
+
+Les trois actus du jour :
+
+- **gaming** — *Warhammer 40 000: Dawn of War IV* : la Commander Edition ouvre
+  le jeu le 30 novembre, trois jours avant la sortie du 3 décembre sur PC
+  (source : billet « Global Release Times » de Deep Silver, 24.11.2026) ;
+- **cinéma** — *The Super Mario Galaxy Movie* quitte Peacock et arrive sur
+  Netflix le 30 novembre (source : fiche Netflix du film, 30.11.2026) ;
+- **tech** — le Cryptography Incident Review Group ouvre cirg.org : 21
+  cryptographes, une mission, aucune déclaration publiée (source : cirg.org,
+  consulté le 30.11.2026).
+
+Vignettes : visuel officiel de Dawn of War IV (© Games Workshop / Deep Silver) et
+haut de l'affiche de *The Super Mario Galaxy Movie* (© Nintendo / Illumination).
+Le bloc tech n'a **pas** de vignette : la source est une page de texte, et un
+texte ne fait pas un bandeau — le bloc retombe sur le fond uni, comme le prévoit
+le gabarit. Crédits dans `assets/CREDITS.txt`.
+
+Trois corrections apportées au gabarit sur cette édition :
+
+- **le titre remonte quand il n'y a pas de vignette** : une bande illustrée vide
+  de 520 px laissait un trou au-dessus du texte ;
+- **les points clés sont mesurés avant d'être dessinés** : la taille descend de
+  27 à 21 px jusqu'à ce que les trois points tiennent au-dessus du pied (en 27 px
+  fixes, le troisième point passait sous le filet) ; l'air restant est réparti
+  entre les points ;
+- **pas de « و » entre deux noms latins** en arabe : le waw isolé se lit comme
+  une lettre parasite au milieu d'un mot latin (« Jack Blackg »). On reformule en
+  arabe plutôt que d'empiler des noms propres.
+
+```bash
+python3 scripts/visuels/make_social_3_actus_1130.py
+python3 scripts/visuels/make_social_actu_slides_1130.py
+python3 scripts/visuels/make_social_actu_slides_1130.py --lang ar --slug tech
+```
+
 ## « La discussion de Lucia » — la conversation seule (humour)
 
 Visuel d'humour **réduit à la discussion** : plein cadre, comme une capture
