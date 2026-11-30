@@ -1,3 +1,4 @@
+import { casesEmpreinte, largeurCarteDuel, largeurEntite } from './rpgEmpreinteBase.js';
 import { peutViserEnCombat, possedeClairvoyance } from './rpgClairvoyance.js';
 /**
  * Le Sablier — les **deux lignes** du champ de bataille.
@@ -151,11 +152,15 @@ export function casesLibresPour(camp, carte, maximum = RPG_LIGNES_CHAMP_MAX, san
   for (const entite of camp?.creatures ?? []) {
     if (sansIds.includes(entite?.id)) continue;
     const index = entite?.emplacement;
-    if (Number.isInteger(index) && index >= 0 && index < maximum) prises.add(index);
+    if (Number.isInteger(index) && index >= 0 && index < maximum) {
+      for (const i of (maximum > RPG_LIGNES_CASES ? casesEmpreinte(index, largeurEntite(entite)) : [index]) ?? [index]) prises.add(i);
+    }
   }
   const libres = [];
   for (let index = 0; index < maximum; index += 1) {
-    if (!prises.has(index) && caseChoisissable(carte, index)) libres.push(index);
+    const largeur = maximum > RPG_LIGNES_CASES ? largeurCarteDuel({ lignes: true }, carte) : 1;
+    const empreinte = maximum > RPG_LIGNES_CASES ? casesEmpreinte(index, largeur) : [index];
+    if (empreinte && empreinte.every((i) => !prises.has(i)) && caseChoisissable(carte, index)) libres.push(index);
   }
   return libres;
 }

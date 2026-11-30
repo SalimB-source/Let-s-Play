@@ -1,3 +1,5 @@
+import { casesEmpreinte, largeurCarteDuel, largeurEntite } from './rpgEmpreinteBase.js';
+import RpgContourDefenseur from './RpgContourDefenseur.jsx';
 import { attractionsDefenseur } from './rpgAttractionDefenseur.js';
 import { RpgAttractionDefenseur, descriptionAttractionDefenseur } from './RpgAttractionDefenseur.jsx';
 import { apercuRapideAutorise } from './rpgApercuRapide.js';
@@ -986,6 +988,7 @@ export function CreatureSlots({
   maximum = RPG_MANA_ESSAI_CHAMP_MAX,
   deuxLignes = false,
   choixEmplacement = false,
+  casesPoseLegales = null,
   ligneChoisissable = null,
   nomCartePose = null,
   onChoisirEmplacement = null,
@@ -1038,6 +1041,7 @@ export function CreatureSlots({
         // 1 à 4 désignent une colonne, la ligne étant celle de la carte.
         const colonne = colonnes ? (index % colonnes) + 1 : index + 1;
         const choisissable = choixEmplacement && !occupant && onChoisirEmplacement
+          && (!Array.isArray(casesPoseLegales) || casesPoseLegales.includes(index))
           && (ligneChoisissable === null || ligneChoisissable === ligne);
         const deplacable = !occupant && !choisissable && onChoisirDeplacement
           && Array.isArray(casesDeplacement) && casesDeplacement.includes(index);
@@ -3098,7 +3102,7 @@ function InfobulleEffetActive({ id, carte, boutonRef, hote, onEntrer, onSortir }
 
 // Hors de la carte et de ses rangées rognées : les deux boutons restent de
 // vraies commandes indépendantes, même sur une carte équipée ou animée.
-function MenuActionsCreature({ cardRef, carte, onAttaquer, onActiver, onFermer }) {
+function MenuActionsCreature({ cardRef, carte, onAttaquer, onActiver, onFermer, peutAttaquer = true }) {
   const infobulleId = useId();
   const boutonEffetRef = useRef(null);
   const fermetureInfobulleRef = useRef(null);
@@ -3148,7 +3152,7 @@ function MenuActionsCreature({ cardRef, carte, onAttaquer, onActiver, onFermer }
       frame = win.requestAnimationFrame(placer);
     };
     placer();
-    if (menu.style.visibility === 'visible') menu.querySelector('button')?.focus({ preventScroll: true });
+    if (menu.style.visibility === 'visible') menu.querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
     return () => win.cancelAnimationFrame(frame);
   }, [cardRef, hote]);
 
@@ -3164,7 +3168,8 @@ function MenuActionsCreature({ cardRef, carte, onAttaquer, onActiver, onFermer }
         }
       }}>
       <button type="button" className="rpg-card__effet-btn rpg-card__effet-btn--atk"
-        aria-label="Attaquer" onClick={(event) => { event.stopPropagation(); onAttaquer?.(); }}>⚔</button>
+        aria-label={peutAttaquer ? 'Attaquer' : 'Attaque impossible : Défenseur'} disabled={!peutAttaquer}
+        onClick={(event) => { event.stopPropagation(); onAttaquer?.(); }}>⚔</button>
       <button ref={boutonEffetRef} type="button" className="rpg-card__effet-btn rpg-card__effet-btn--effet"
         aria-label="Activer l’effet" aria-describedby={infobulleVisible ? infobulleId : undefined}
         onMouseEnter={afficherInfobulle} onMouseLeave={fermerInfobulle}
@@ -3435,6 +3440,7 @@ export function TableCard({
         ...(caseEssai ? {
           '--case-essai': caseEssai,
           '--case-col': ((caseEssai - 1) % RPG_LIGNES_CASES) + 1,
+          '--largeur-cases': largeurEntite(entite),
         } : {}),
         ...rpgLumiereElementaire(carte),
         // Chaque créature avec Envol a sa propre durée de lévitation : la
@@ -3443,6 +3449,7 @@ export function TableCard({
         ...(entite.envol ? { '--rpg-envol-duree': `${dureeVol(entite)}s` } : {}),
       }}
       data-case-essai={caseEssai ?? undefined}
+      data-largeur-cases={caseEssai && largeurEntite(entite) > 1 ? largeurEntite(entite) : undefined}
       data-ligne={caseEssai ? ligneDeCase(caseEssai - 1) : undefined}
       data-combat-tilted={declaredAttacker ? 'true' : 'false'}
       data-entity-id={reserveAscension ? undefined : entite.id}
@@ -3451,7 +3458,7 @@ export function TableCard({
       data-ascension-order={ascensionSelection?.numero || undefined}
       data-card-id={carte?.id}
       data-defenseur-ciblage={statutDefenseur ?? undefined}
-      aria-description={[descriptionPrioriteDefenseur(statutDefenseur), descriptionAttractionDefenseur(attractionDefenseur), activationEnAttente && 'Effet activé indisponible jusqu’au prochain tour de son camp'].filter(Boolean).join('. ') || undefined}
+      aria-description={[auraGarde && 'Défenseur : ne peut pas attaquer', descriptionPrioriteDefenseur(statutDefenseur), descriptionAttractionDefenseur(attractionDefenseur), activationEnAttente && 'Effet activé indisponible jusqu’au prochain tour de son camp'].filter(Boolean).join('. ') || undefined}
       data-soin={soin ? soin.montant : undefined}
       data-miss={miss ? 'true' : undefined}
       data-sort-bloque-bouclier={sortBloqueParBouclier ? 'true' : undefined}
@@ -3486,7 +3493,7 @@ export function TableCard({
       onDragLeave={quitterCibleBlocage}
       onDrop={deposerBloqueur}
       aria-haspopup={reserveAscension ? 'dialog' : undefined}
-      aria-label={ascensionSelection?.label ?? (reserveAscension ? `Voir l’aperçu de ${nom}` : null) ?? moba?.ariaLabel ?? `${nom}, ${cardFaceTypeLine(carte)}, couleur ${carte?.element ?? 'inconnue'}, coût ${carte?.cost ?? 0}${estSite ? (siteEveille ? `, site éveillé, ${entite.pv} PV, ne peut ni attaquer ni riposter` : ', site protégé occupant un emplacement du champ') : `, attaque ${entite.atk}, défense ${entite.pv}${armure ? `, dont ${armure.restant} d’armure` : ''}${annonceVariationsStats}`}${carte?.honneur ? `, Harakiri : à sa mort, inflige ${carte.honneur} dégât${carte.honneur > 1 ? 's' : ''} à une créature adverse au hasard, ou au sorcier adverse s’il n’y en a aucune` : ''}${carte?.resonance ? `, résonance ${resonanceGroupLabel(cardResonanceGroup(carte)).toLowerCase()} : ${carte.resonanceExclutSource ? 'seules les autres ' : 'toutes les '}créatures de type ${resonanceGroupLabel(cardResonanceGroup(carte))} des deux camps gagnent +${carte.resonance}/+${carte.resonanceDefense ?? carte.resonance}` : ''}${carte?.banniere ? `, bannière : chaque fois qu’un Samouraï du camp de la source attaque, il gagne +${carte.banniere.atk}/+${carte.banniere.def}` : ''}${carte?.aura?.type === 'buff-tribu' ? `, aura : les créatures adjacentes de type ${resonanceGroupLabel(carte.aura.tribu)} de votre camp gagnent +${carte.aura.atk}/+${carte.aura.def}` : carte?.aura?.type === 'buff-autres' ? `, aura : vos créatures adjacentes gagnent +${carte.aura.atk}/+${carte.aura.def}` : carte?.aura?.type === 'buff-element' ? `, aura : vos créatures ${ELEMENT_LABELS[carte.aura.element] ?? carte.aura.element} adjacentes gagnent +${carte.aura.atk}/+${carte.aura.def}` : ''}${(entite.butin ?? carte?.butin) ? ', Butin : toucher le sorcier adverse fait piocher puis défausser une carte' : ''}${carte?.malediction ? `, malédiction : toutes les créatures adverses gagnent -${carte.malediction.atk ?? 0}/-${carte.malediction.def ?? 0} tant qu'elle est en jeu` : ''}${carte?.insaisissable ? ', le dédoublement : ne peut pas être prise en cale' : ''}${entite.enCale ? `, cale : détient ${entite.enCale.name} — la cale s’ouvre quand ${entite.name} quitte la table` : ''}${entite.coupRapide ? `, Attaque ciblée : peut frapper une créature adverse avant le combat ${armeCarte?.coupRapideImmanquable ? 'avec 100 % de chances de réussir' : 'avec 15 % de chances de rater'} et arrêter là son attaque ; elle peut viser le sorcier selon les règles du combat` : ''}${estDefenseur(entite) ? ', Défenseur : les attaques adverses sans Infiltration doivent le viser en priorité si possible' : ''}${(entite.rapidite ?? carte?.rapidite) || entite.rapiditeAccordee ? ', Rapidité : peut attaquer dès son arrivée, sauf au premier tour de la partie' : ''}${entite.nePeutPasAttaquer ? ', ne peut pas attaquer' : ''}${cartesArmes.length ? `, armes équipées : ${cartesArmes.map((arme) => arme.name).join(', ')}` : ''}${effetsArmesEquipees.length ? `, ${effetsArmesEquipees.join(', ')}` : ''}${carte?.furtif ? ', Furtivité : détruite à la fin du tour où elle arrive en jeu' : ''}${entite.envol ? ', envol, ne peut être bloquée que par une créature avec envol' : ''}${entite.volDeVie ? ', vol de vie, son contrôleur gagne la moitié des dégâts qu’elle inflige en points de vie, arrondie à l’entier supérieur' : ''}${entite.infiltration ? ', infiltration, seules Infiltration et Clairvoyance peuvent la viser ; elle frappe sans riposte sauf face à Clairvoyance et perd Infiltration dès la déclaration de sa première attaque' : ''}${possedeClairvoyance(entite) ? ', clairvoyance, voit les infiltrés et empêche les attaques directes volantes' : ''}${entite.tenaciteDisponible ? ', tenacité : une fois par partie, quand elle meurt (sauf exilée), elle revient en jeu au prochain tour de son camp avec 1 de défense' : effetsEpuises.includes('tenacite') ? ', tenacité déjà utilisée' : ''}${activation ? `, effet activé : ${texteActivation(carte)}` : ''}${activationEpuisee ? ', effet activé déjà utilisé pendant cette présence' : ''}${protectionActive ? `, bouclier de ${protectionLabel} : bloque le prochain sort adverse de cette couleur` : ''}${entite.esquive ? `, esquive : ${Math.round((entite.esquiveChance ?? 0.15) * 100)} % de chance d’esquiver une attaque, un sort ou un effet de créature adverse` : ''}${entite.contreAttaque ? ', contre-attaque : quand une créature adverse la frappe à distance ou avec Attaque ciblée, ou la cible avec une capacité, elle lui inflige ses dégâts d’attaque ; quand un sort la cible, elle frappe le sorcier adverse — même si elle a esquivé' : ''}${entite.attaquee ? `, engagée, elle se dégagera au début du prochain tour ${cote === 'ennemi' ? 'du sorcier' : 'du joueur'}` : ''}${gelee ? ', gelée : ne peut ni attaquer ni bloquer, aucune blessure infligée pendant ce combat' : ''}${entite.empecheAttaqueToursRestants > 0 ? ', ne peut pas attaquer jusqu’à la fin de son prochain tour' : ''}${entite.empecheBlocageToursRestants > 0 ? ', ne peut pas bloquer jusqu’à la fin de son prochain tour' : ''}${entite.poison?.toursRestants > 0 ? `, empoisonnée : perd 1 PV au début de ${entite.poison.toursRestants === 1 ? 'son prochain tour' : `ses ${entite.poison.toursRestants} prochains tours`}` : ''}${entite.brulure ? ', brûlée : perd 1 PV au début de chacun de ses tours et ne peut plus être soignée' : ''}${blessee ? ', blessée' : ''}${malInvocation ? ', mal d’invocation : ne peut pas attaquer avant le prochain tour de son camp, mais peut défendre' : ''}${entite.interditePremierTour ? ', premier tour : attaque indisponible' : ''}${entite.heures?.restants ? `, ${entite.heures.restants} compteur${entite.heures.restants > 1 ? 's' : ''} d’Heures sur ${estSite ? 'le site' : 'la créature'}` : ''}${durabiliteArme ? `, son arme porte ${durabiliteArme} compteur${durabiliteArme > 1 ? 's' : ''} de durabilité` : ''}${entite.arme?.compteurs ? `, ${entite.arme.compteurs} compteur${entite.arme.compteurs > 1 ? 's' : ''} de sable sur son arme` : ''}${entite.bouclier ? ', bouclier : bloque le prochain sort ou effet de créature adverse qui l’atteint' : ''}${effetsEpuises.includes('bouclier') ? ', bouclier tombé' : ''}${blocking ? ', bloqueur assigné, flèche jaune vers son attaquant' : ''}${canDragBlocker ? ', bloqueur disponible, glisser sur une créature attaquante' : ''}${selectedBlocker ? ', bloqueur sélectionné, cliquez une créature attaquante pour lui assigner le blocage' : ''}${sortBloqueParBouclier ? ', ce bouclier bloquera le sort sélectionné puis se brisera' : ''}${spellTarget ? ', ciblée par le sort annoncé, lueur rouge' : ''}${coupRapideCible ? ', ciblée par une Attaque ciblée, lueur rouge' : ''}${sacrificeTarget ? ', sélectionner cette créature comme sacrifice d’invocation' : ''}${soin ? `, vient de regagner ${soin.montant} PV` : ''}${miss ? ', attaque ratée (MISS)' : ''}`}
+      aria-label={ascensionSelection?.label ?? (reserveAscension ? `Voir l’aperçu de ${nom}` : null) ?? moba?.ariaLabel ?? `${nom}, ${cardFaceTypeLine(carte)}, couleur ${carte?.element ?? 'inconnue'}, coût ${carte?.cost ?? 0}${estSite ? (siteEveille ? `, site éveillé, ${entite.pv} PV, ne peut ni attaquer ni riposter` : ', site protégé occupant un emplacement du champ') : `, attaque ${entite.atk}, défense ${entite.pv}${armure ? `, dont ${armure.restant} d’armure` : ''}${annonceVariationsStats}`}${carte?.honneur ? `, Harakiri : à sa mort, inflige ${carte.honneur} dégât${carte.honneur > 1 ? 's' : ''} à une créature adverse au hasard, ou au sorcier adverse s’il n’y en a aucune` : ''}${carte?.resonance ? `, résonance ${resonanceGroupLabel(cardResonanceGroup(carte)).toLowerCase()} : ${carte.resonanceExclutSource ? 'seules les autres ' : 'toutes les '}créatures de type ${resonanceGroupLabel(cardResonanceGroup(carte))} des deux camps gagnent +${carte.resonance}/+${carte.resonanceDefense ?? carte.resonance}` : ''}${carte?.banniere ? `, bannière : chaque fois qu’un Samouraï du camp de la source attaque, il gagne +${carte.banniere.atk}/+${carte.banniere.def}` : ''}${carte?.aura?.type === 'buff-tribu' ? `, aura : les créatures adjacentes de type ${resonanceGroupLabel(carte.aura.tribu)} de votre camp gagnent +${carte.aura.atk}/+${carte.aura.def}` : carte?.aura?.type === 'buff-autres' ? `, aura : vos créatures adjacentes gagnent +${carte.aura.atk}/+${carte.aura.def}` : carte?.aura?.type === 'buff-element' ? `, aura : vos créatures ${ELEMENT_LABELS[carte.aura.element] ?? carte.aura.element} adjacentes gagnent +${carte.aura.atk}/+${carte.aura.def}` : ''}${(entite.butin ?? carte?.butin) ? ', Butin : toucher le sorcier adverse fait piocher puis défausser une carte' : ''}${carte?.malediction ? `, malédiction : toutes les créatures adverses gagnent -${carte.malediction.atk ?? 0}/-${carte.malediction.def ?? 0} tant qu'elle est en jeu` : ''}${carte?.insaisissable ? ', le dédoublement : ne peut pas être prise en cale' : ''}${entite.enCale ? `, cale : détient ${entite.enCale.name} — la cale s’ouvre quand ${entite.name} quitte la table` : ''}${entite.coupRapide ? `, Attaque ciblée : peut frapper une créature adverse avant le combat ${armeCarte?.coupRapideImmanquable ? 'avec 100 % de chances de réussir' : 'avec 15 % de chances de rater'} et arrêter là son attaque ; elle peut viser le sorcier selon les règles du combat` : ''}${estDefenseur(entite) ? ', Défenseur : ne peut pas attaquer ; les attaques adverses sans Infiltration doivent le viser en priorité si possible' : ''}${(entite.rapidite ?? carte?.rapidite) || entite.rapiditeAccordee ? ', Rapidité : peut attaquer dès son arrivée, sauf au premier tour de la partie' : ''}${entite.nePeutPasAttaquer ? ', ne peut pas attaquer' : ''}${cartesArmes.length ? `, armes équipées : ${cartesArmes.map((arme) => arme.name).join(', ')}` : ''}${effetsArmesEquipees.length ? `, ${effetsArmesEquipees.join(', ')}` : ''}${carte?.furtif ? ', Furtivité : détruite à la fin du tour où elle arrive en jeu' : ''}${entite.envol ? ', envol, ne peut être bloquée que par une créature avec envol' : ''}${entite.volDeVie ? ', vol de vie, son contrôleur gagne la moitié des dégâts qu’elle inflige en points de vie, arrondie à l’entier supérieur' : ''}${entite.infiltration ? ', infiltration, seules Infiltration et Clairvoyance peuvent la viser ; elle frappe sans riposte sauf face à Clairvoyance et perd Infiltration dès la déclaration de sa première attaque' : ''}${possedeClairvoyance(entite) ? ', clairvoyance, voit les infiltrés et empêche les attaques directes volantes' : ''}${entite.tenaciteDisponible ? ', tenacité : une fois par partie, quand elle meurt (sauf exilée), elle revient en jeu au prochain tour de son camp avec 1 de défense' : effetsEpuises.includes('tenacite') ? ', tenacité déjà utilisée' : ''}${activation ? `, effet activé : ${texteActivation(carte)}` : ''}${activationEpuisee ? ', effet activé déjà utilisé pendant cette présence' : ''}${protectionActive ? `, bouclier de ${protectionLabel} : bloque le prochain sort adverse de cette couleur` : ''}${entite.esquive ? `, esquive : ${Math.round((entite.esquiveChance ?? 0.15) * 100)} % de chance d’esquiver une attaque, un sort ou un effet de créature adverse` : ''}${entite.contreAttaque ? ', contre-attaque : quand une créature adverse la frappe à distance ou avec Attaque ciblée, ou la cible avec une capacité, elle lui inflige ses dégâts d’attaque ; quand un sort la cible, elle frappe le sorcier adverse — même si elle a esquivé' : ''}${entite.attaquee ? `, engagée, elle se dégagera au début du prochain tour ${cote === 'ennemi' ? 'du sorcier' : 'du joueur'}` : ''}${gelee ? ', gelée : ne peut ni attaquer ni bloquer, aucune blessure infligée pendant ce combat' : ''}${entite.empecheAttaqueToursRestants > 0 ? ', ne peut pas attaquer jusqu’à la fin de son prochain tour' : ''}${entite.empecheBlocageToursRestants > 0 ? ', ne peut pas bloquer jusqu’à la fin de son prochain tour' : ''}${entite.poison?.toursRestants > 0 ? `, empoisonnée : perd 1 PV au début de ${entite.poison.toursRestants === 1 ? 'son prochain tour' : `ses ${entite.poison.toursRestants} prochains tours`}` : ''}${entite.brulure ? ', brûlée : perd 1 PV au début de chacun de ses tours et ne peut plus être soignée' : ''}${blessee ? ', blessée' : ''}${malInvocation ? ', mal d’invocation : ne peut pas attaquer avant le prochain tour de son camp, mais peut défendre' : ''}${entite.interditePremierTour ? ', premier tour : attaque indisponible' : ''}${entite.heures?.restants ? `, ${entite.heures.restants} compteur${entite.heures.restants > 1 ? 's' : ''} d’Heures sur ${estSite ? 'le site' : 'la créature'}` : ''}${durabiliteArme ? `, son arme porte ${durabiliteArme} compteur${durabiliteArme > 1 ? 's' : ''} de durabilité` : ''}${entite.arme?.compteurs ? `, ${entite.arme.compteurs} compteur${entite.arme.compteurs > 1 ? 's' : ''} de sable sur son arme` : ''}${entite.bouclier ? ', bouclier : bloque le prochain sort ou effet de créature adverse qui l’atteint' : ''}${effetsEpuises.includes('bouclier') ? ', bouclier tombé' : ''}${blocking ? ', bloqueur assigné, flèche jaune vers son attaquant' : ''}${canDragBlocker ? ', bloqueur disponible, glisser sur une créature attaquante' : ''}${selectedBlocker ? ', bloqueur sélectionné, cliquez une créature attaquante pour lui assigner le blocage' : ''}${sortBloqueParBouclier ? ', ce bouclier bloquera le sort sélectionné puis se brisera' : ''}${spellTarget ? ', ciblée par le sort annoncé, lueur rouge' : ''}${coupRapideCible ? ', ciblée par une Attaque ciblée, lueur rouge' : ''}${sacrificeTarget ? ', sélectionner cette créature comme sacrifice d’invocation' : ''}${soin ? `, vient de regagner ${soin.montant} PV` : ''}${miss ? ', attaque ratée (MISS)' : ''}`}
       aria-pressed={ascensionSelection ? Boolean(ascensionSelection.numero) : Boolean(selected || selectedBlocker)}
     >
       <span className="rpg-relief-ombre" aria-hidden="true" />
@@ -3495,6 +3502,7 @@ export function TableCard({
       <RpgDepartArme effet={armeDepartFx} />
       <RpgEffetNefaste token={effetNefaste} />
       <RpgPrioriteDefenseur statut={statutDefenseur} />
+      {auraGarde && <RpgContourDefenseur />}
       <RpgAttractionDefenseur attraction={attractionDefenseur} pause={attractionEnPause || Boolean(actionFx) || entreeEnCours} />
       {lumiereEntree && !entreeDifferee && !reserveAscension && rpgEstLegendaire(carte) && <RpgEntreeLegendaire />}
       {actionFx?.impactVerifie && <RpgFissureImpact key={actionFx.token ?? actionFx.type} />}
@@ -3638,7 +3646,7 @@ export function TableCard({
   // La prisonnière et les cartes d'armes vivent derrière la créature, dans
   // une boîte de la taille d'une case. Les armes sont des boutons séparés :
   // leur consultation ne déclenche jamais l'action de combat du porteur.
-  const menuActions = boutonEffetVisible && <MenuActionsCreature cardRef={cardRef} carte={carte} onAttaquer={onClick} onActiver={onActiver} onFermer={onFermerMenuEffet} />;
+  const menuActions = boutonEffetVisible && <MenuActionsCreature cardRef={cardRef} carte={carte} peutAttaquer={!estDefenseur(entite)} onAttaquer={onClick} onActiver={onActiver} onFermer={onFermerMenuEffet} />;
   if (!prisonniereCarte && !cartesArmes.length) return <>{carteRendue}{menuActions}</>;
   return (
     <>
@@ -3647,8 +3655,10 @@ export function TableCard({
       style={caseEssai ? {
         '--case-essai': caseEssai,
         '--case-col': ((caseEssai - 1) % RPG_LIGNES_CASES) + 1,
+        '--largeur-cases': largeurEntite(entite),
       } : undefined}
       data-case-essai={caseEssai ?? undefined}
+      data-largeur-cases={caseEssai && largeurEntite(entite) > 1 ? largeurEntite(entite) : undefined}
       data-ligne={caseEssai ? ligneDeCase(caseEssai - 1) : undefined}
     >
       {prisonniereCarte && <span className="rpg-card__prisonniere" aria-hidden="true">
@@ -10796,7 +10806,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     const entiteId = survolEntiteId;
     if (!entiteId || modePvp || phase || !lignesActives(duel)) return null;
     const attaquant = duel.joueur?.creatures?.find((entite) => entite.id === entiteId);
-    if (!attaquant) return null;
+    if (!attaquant || estDefenseur(attaquant)) return null;
     const { cibles, directe } = rpgCiblesIndividuellesClassique(duel, 'joueur', entiteId);
     if (!directe && !cibles?.length) return null;
     return { cibles: new Set(cibles ?? []), directe: Boolean(directe) };
@@ -12560,14 +12570,16 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
    *  tireur — `caseChoisissable`). Le joueur y choisit la **colonne** ; la
    *  ligne vient de la fiche, et reste aussi la case par défaut quand personne
    *  ne choisit. */
-  const casesLibresJoueur = (carte = null) => (duel.modeMana === RPG_MODE_MANA_ESSAI
-    ? (carte?.site?.recompense === 'effets' ? ['front', 'fond'] : [ligneDePose(carte)]).flatMap((ligne) => rpgCasesPose(duel, 'joueur', ligne))
-      // Une case tenue par un envahisseur reste une case d'arrivée : la pose
-      // le repousse d'une case pour s'y installer (`rpgRecul.js`).
-      .filter(({ occupant, poussable }) => !occupant || poussable)
-      .map(({ index }) => index)
-      .filter((index) => !carte || caseChoisissable(carte, index))
-    : []);
+  const casesLibresJoueur = (carte = null) => {
+    if (duel.modeMana !== RPG_MODE_MANA_ESSAI) return [];
+    const toutes = ['front', 'fond'].flatMap((ligne) => rpgCasesPose(duel, 'joueur', ligne));
+    const prises = new Set(toutes.filter((c) => c.occupant).map((c) => c.index));
+    const largeur = largeurCarteDuel(duel, carte);
+    return toutes.map((c) => c.index).filter((index) => {
+      const cases = casesEmpreinte(index, largeur);
+      return cases && cases.every((i) => !prises.has(i)) && (!carte || caseChoisissable(carte, index));
+    });
+  };
 
   /**
    * Jouer une carte de la main. `emplacement` dit qui a choisi la case d'une
@@ -12745,7 +12757,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       ? pose.handIndex : duel.joueur.main.indexOf(pose.carteId);
     const occupation = rpgCasesPose(duel, 'joueur', ligneDeCase(index)).find((c) => c.index === index);
     if (!carte || handIndex < 0 || !caseChoisissable(carte, index)
-      || (occupation?.occupant && !occupation.poussable)) {
+      || occupation?.occupant || !casesLibresJoueur(carte).includes(index)) {
       jouerSfx('erreur');
       force();
       return;
@@ -13272,16 +13284,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   };
 
   const cliquerCreatureEnnemie = (entite) => {
-    // Une créature attend sa case dans votre rangée. Un envahisseur qui tient
-    // une de ces cases est le seul geste utile : le cliquer le repousse d'une
-    // case et la pose s'y termine. Tout le reste est refusé.
+    // Une créature en attente de pose ne peut pas déplacer un occupant.
     if (poseEnCours) {
-      const position = positionDe(entite, 'sorcier');
-      const locale = position ? caseLocale('joueur', position.rangee, position.colonne) : null;
-      if (locale !== null) {
-        const occupation = rpgCasesPose(duel, 'joueur', ligneDeCase(locale)).find((c) => c.index === locale);
-        if (occupation?.poussable) { choisirEmplacement(locale); return; }
-      }
       jouerSfx('erreur');
       force();
       return;
@@ -14571,7 +14575,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // **Disponible** : la carte a quelque chose à faire ce tour-ci — frapper une
   // cible légale, toucher le sorcier, ou avancer d'une case. Le liseré doré
   // (`.is-pret`) ne promet donc plus une action qui n'existe pas, et les
-  // Défenseurs disponibles le portent comme les autres créatures.
+  // Défenseurs ne le portent pas pour une attaque qu'ils ne peuvent pas faire.
   const pretAAgir = (entite, proprietaire) => {
     if (!entite || !rpgPeutAttaquer(entite)) return false;
     // Le duel collectif (PvP historique) et les champs sans lignes n'ont pas
@@ -15390,6 +15394,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
               maximum={champMax(duel)}
               deuxLignes={lignesActives(duel)}
               choixEmplacement={Boolean(poseEnCours)}
+              casesPoseLegales={poseEnCours ? casesLibresJoueur(cardById(poseEnCours.carteId)) : null}
               ligneChoisissable={poseEnCours ? ligneDePose(poseEnCours.carteId) : null}
               nomCartePose={poseEnCours ? cardById(poseEnCours.carteId)?.name ?? null : null}
               onChoisirEmplacement={choisirEmplacement}
