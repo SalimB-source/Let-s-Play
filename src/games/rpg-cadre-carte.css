@@ -5,6 +5,7 @@
   inset: 0;
   z-index: 1;
   display: block;
+  border-radius: inherit;
   background: center / 100% 100% no-repeat;
   pointer-events: none;
 }

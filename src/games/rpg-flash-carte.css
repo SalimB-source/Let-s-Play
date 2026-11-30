@@ -1,5 +1,7 @@
 /* Les interactions et minuteries du jeu sont suspendues pendant le flash. */
 .rpg-flash-site {
+  /* Même taille pour la carte et le sonar, bornée en paysage comme en portrait. */
+  --rpg-flash-largeur: min(76vw, 440px, 68vh);
   position: absolute;
   inset: 0;
   z-index: 90;
@@ -17,12 +19,12 @@
 }
 .rpg-flash-site__carte {
   position: relative;
-  /* Un format intermédiaire, limité en hauteur même en paysage. */
-  width: min(64vw, 320px, 53vh);
+  /* La face agrandie reste entièrement visible même en paysage. */
+  width: var(--rpg-flash-largeur);
   aspect-ratio: 4 / 5;
   overflow: hidden;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--rpg-card-radius, 6px);
   background: #1b1412;
   box-shadow: 0 0 36px #f1c878bb, 0 10px 36px #000c;
   animation: rpg-site-flash-carte 1s linear both;
@@ -69,7 +71,7 @@
    aussitôt du plateau : son dernier visuel est encore dans le flash. */
 .rpg-flash-site__sonar {
   position: absolute;
-  width: min(64vw, 320px, 53vh);
+  width: var(--rpg-flash-largeur);
   aspect-ratio: 1;
   pointer-events: none;
 }
