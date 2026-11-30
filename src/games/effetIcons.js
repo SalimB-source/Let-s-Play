@@ -487,6 +487,7 @@ export function effetsFurieInactifs(carte, entite = null) {
 export function effetsEpuisesPourEntite(carte, entite) {
   if (!carte || !entite) return [];
   const epuises = [];
+  if (carte.infiltration && entite.infiltrationImprimeeConsommee && !entite.infiltration) epuises.push('infiltration');
   if (carte.tenacite && entite.tenaciteDisponible === false) epuises.push('tenacite');
   // Le marqueur persiste pour toute la présence de cette créature en jeu.
   if (carte.activation && (entite.activationUtiliseeMatch || entite.activationUtiliseeCeTour)) epuises.push('activation');
@@ -662,7 +663,7 @@ export function iconePourLigne(carte, ligne = '') {
 export const EFFET_DEFINITIONS = {
   reactionTourAdverse: 'Si sa condition est remplie, vous pouvez jouer cette carte pendant votre phase principale, sans sacrifice ni invocation normale. Sinon, vous pouvez l’invoquer normalement pendant votre tour.',
   envol: 'Peut attaquer une créature accessible au sol ou en vol. Une attaque normale de mêlée au sol ne peut pas la viser, mais une créature À distance peut l’attaquer. Elle peut aussi attaquer directement si aucun Défenseur ni créature avec Envol ne se trouve sur le champ ou dans la voie visée. Clairvoyance adverse interdit cette attaque directe.',
-  infiltration: 'Ignore la priorité des Défenseurs. Seules les créatures avec Infiltration ou Clairvoyance peuvent la viser par une attaque. Quand elle attaque, sa cible ne riposte pas, sauf si elle a Clairvoyance. Les sorts et effets restent possibles.',
+  infiltration: 'Ignore la priorité des Défenseurs. Seules les créatures avec Infiltration ou Clairvoyance peuvent la viser par une attaque. À sa première attaque avec Infiltration, elle perd cet effet dès la déclaration, mais cette attaque conserve ses avantages : sa cible ne riposte pas, sauf si elle a Clairvoyance. Une nouvelle Infiltration peut lui être accordée. Les sorts et effets restent possibles.',
   clairvoyance: 'Permet de viser les créatures avec Infiltration et de riposter à leurs attaques. Tant que cette créature est en jeu, les adversaires avec Envol ne peuvent pas attaquer directement son sorcier ou sa voie.',
   volDeVie: 'Chaque fois que cette créature inflige des dégâts, son contrôleur gagne la moitié de ces dégâts en points de vie, arrondie à l’entier supérieur.',
   rapidite: 'Peut se déplacer dès le tour où elle arrive. Sans elle, une créature ne bouge qu’au tour suivant — elle frappe déjà de sa case d’arrivée.',

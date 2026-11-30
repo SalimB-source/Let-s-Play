@@ -1,15 +1,16 @@
+import { rpgAttaquantPourInfiltration } from './rpgInfiltration.js';
 import { peutViserEnCombat } from './rpgClairvoyance.js';
 import { attaqueDirectePermise, estDefenseur } from './rpgDefenseur.js';
 /** Règles de ciblage et bonus propres au combat individuel MOBA. */
 import { cardColors, duelCardById } from './rpgCards.js';
-import { rpgEstProtegee } from './rpgDuel.js';
+import { rpgEstProtegee, rpgSiteEveille } from './rpgDuel.js';
 import { mobaVoie, mobaVoiesCombat, mobaPartageVoie, MOBA_SIDES } from './rpgMoba.js';
 
 const autre = (side) => side === 'joueur' ? 'sorcier' : 'joueur';
 const creature = (e) => e && duelCardById(e.carteId)?.kind !== 'site';
 
 function cibleAccessible(duel, attaquant, cible, ciblee, voieAttaque) {
-  if (!creature(cible) || !mobaVoiesCombat(duel.moba, cible.mobaLane).length) return false;
+  if (!(creature(cible) || rpgSiteEveille(cible)) || !mobaVoiesCombat(duel.moba, cible.mobaLane).length) return false;
   if (rpgEstProtegee(cible, cardColors(duelCardById(attaquant.carteId)))) return false;
   if (!peutViserEnCombat(attaquant, cible)) return false;
   if (ciblee) return true;
@@ -34,7 +35,7 @@ export function rpgMobaCiblesIndividuelles(duel, side, attackerId, voieAttaque =
   const ciblee = Boolean(attaquant.coupRapide);
   const possibles = duel[autre(side)].creatures.filter((e) => cibleAccessible(duel, attaquant, e, ciblee, voie));
   const prioritaires = attaquant.infiltration ? [] : possibles.filter((e) => mobaPartageVoie(duel.moba, e.mobaLane, voie) && estDefenseur(e));
-  const adversairesVoie = duel[autre(side)].creatures.filter((e) => creature(e) && mobaPartageVoie(duel.moba, e.mobaLane, voie));
+  const adversairesVoie = duel[autre(side)].creatures.filter((e) => (creature(e) || rpgSiteEveille(e)) && mobaPartageVoie(duel.moba, e.mobaLane, voie));
   return {
     cibles: (prioritaires.length ? prioritaires : possibles).map((e) => e.id),
     // Rien d'atteignable dans cette voie ⇒ le sorcier est à découvert, même
@@ -44,18 +45,19 @@ export function rpgMobaCiblesIndividuelles(duel, side, attackerId, voieAttaque =
 }
 
 /** La voie choisie reste fixe ; une frappe directe devenue interdite est annulée. */
-export function rpgMobaCibleIndividuelleEncoreLegale(duel, side, attackerId, cibleId, cibleeAnnoncee, voieAnnoncee) {
+export function rpgMobaCibleIndividuelleEncoreLegale(duel, side, attackerId, cibleId, cibleeAnnoncee, voieAnnoncee, infiltrationAnnoncee = false) {
   if (!MOBA_SIDES.includes(side) || !duel?.moba || duel.moba.winner || duel.moba.centerChoice) return false;
   const attaquant = duel[side]?.creatures.find((e) => e.id === attackerId);
   if (!creature(attaquant) || !mobaVoiesCombat(duel.moba, attaquant.mobaLane).includes(voieAnnoncee) || !mobaVoie(duel.moba, voieAnnoncee)?.active) return false;
   if (cibleeAnnoncee && !attaquant.coupRapide) return false;
+  const source = rpgAttaquantPourInfiltration(attaquant, infiltrationAnnoncee);
   if (cibleId === null) {
-    const adversaires = duel[autre(side)].creatures.filter((e) => creature(e) && mobaPartageVoie(duel.moba, e.mobaLane, voieAnnoncee));
-    const possibles = adversaires.filter((e) => cibleAccessible(duel, attaquant, e, Boolean(cibleeAnnoncee), voieAnnoncee));
-    return attaqueDirectePermise(attaquant, adversaires, possibles);
+    const adversaires = duel[autre(side)].creatures.filter((e) => (creature(e) || rpgSiteEveille(e)) && mobaPartageVoie(duel.moba, e.mobaLane, voieAnnoncee));
+    const possibles = adversaires.filter((e) => cibleAccessible(duel, source, e, Boolean(cibleeAnnoncee), voieAnnoncee));
+    return attaqueDirectePermise(source, adversaires, possibles);
   }
   const cible = duel[autre(side)]?.creatures.find((e) => e.id === cibleId);
-  return cibleAccessible(duel, attaquant, cible, Boolean(cibleeAnnoncee), voieAnnoncee);
+  return cibleAccessible(duel, source, cible, Boolean(cibleeAnnoncee), voieAnnoncee);
 }
 
 /** Excédent avant la frappe, à n'utiliser que si les dégâts ont réellement porté. */

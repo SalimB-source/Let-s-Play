@@ -1,7 +1,8 @@
+import { rpgConsommerInfiltration, rpgAttaquantPourInfiltration } from './rpgInfiltration.js';
 import { rpgCiblesIndividuellesClassique } from './rpgCombatIndividuelClassique.js';
 import { possedeClairvoyance, peutViserEnCombat, frappeSansReponse } from './rpgClairvoyance.js';
 import { equipementRetire } from './rpgEquipementsRetires.js';
-import { cibleDegatsActivationAccessible } from './rpgCiblageActivation.js';
+import { cibleDegatsActivationAccessible, cibleEffetCreatureAccessible } from './rpgCiblageActivation.js';
 import { sortTransfere } from './rpgSortsTransferes.js';
 import { rpgSouffreMalInvocation, rpgActivationAttendProchainTour } from './rpgStatutsCreature.js';
 import { campPoseDe, positionDe, distanceEntreCreatures } from './rpgChamp.js';
@@ -11,8 +12,6 @@ import { noterSortieCimetiere } from './rpgCimetiereAnimation.js';
 import { rpgCarteEmbuscade, rpgConditionEmbuscadeCommune } from './rpgEmbuscade.js';
 import { zoneFormeCarte } from './rpgZoneCartes.js';
 import { entiteDansZone, libelleZone, meilleureZone, zoneValide } from './rpgZones.js';
-import { porteeEffetCarte } from './rpgPorteesCartes.js';
-import { cibleDeLEffetAPortee } from './rpgPortees.js';
 import { sacrificesInvocation, victimesInvocation, invocationPossible, limiteInvocationMoba, limiteTourArme, limiteTourSite, marquerInvocationMoba, rpgInvocationSpecialeSurSonTour, retoursAuDeckInvocation, rpgNumeroTour } from './rpgInvocation.js';
 import { ciblesDefenseur, estDefenseur } from './rpgDefenseur.js';
 import { procElementDistance, RPG_PROC_ELEMENT_CHANCE } from './rpgCartesIconeType.js';
@@ -189,6 +188,12 @@ function estSite(entiteOuCarte) {
     : entiteOuCarte;
   return carte?.kind === 'site';
 }
+
+/** Un site légendaire éveillé reste un site, mais devient une cible. */
+export function rpgSiteEveille(entite) {
+  return Boolean(entite?.siteEveille && duelCardById(entite.carteId)?.site?.recompense === 'effets');
+}
+const siteProtege = (entite) => estSite(entite) && !rpgSiteEveille(entite);
 
 export function rpgNombreDestructions(duel) {
   return destructionsParDuel.get(duel)?.length ?? 0;
@@ -1122,7 +1127,7 @@ export function rpgCiblesActivationLegales(duel, cote, entiteId, { plusieursCibl
       if (effet.type === 'degats' && !plusieursCibles && !cibleDegatsActivationAccessible(duel, cote, entite, camp, candidate)) continue;
       if (rpgEstProtegee(candidate, couleur) || rpgEstProtegeeDesSorts(candidate, couleur, 'effet-creature')) continue;
       if (!cibleRespecteCoutMax({ effet }, candidate)) continue;
-      if (estSite(candidate) && (effet.choixDegats || ['destruction-cible', 'exil', 'retour-main', 'renvoi-main', 'debuff'].includes(effet.type))) continue;
+      if (siteProtege(candidate) && (effet.choixDegats || ['destruction-cible', 'exil', 'retour-main', 'renvoi-main', 'debuff'].includes(effet.type))) continue;
       if (effet.type === 'destruction-arme' && !armesPortees(candidate).length) continue;
       if (effet.type === 'equiper-cimetiere' && candidate.mur) continue;
       cibles.push(candidate.id);
@@ -1554,11 +1559,24 @@ export function rpgResoudreEffetCreatureEnAttente(duel, cote) {
   }
   const carte = duelCardById(attente.carteId);
   const cible = ['joueur', 'sorcier'].flatMap((camp) => duel[camp].creatures).find((entite) => entite.id === attente.cibleId);
-  const ciblesOniRestantes = attente.ciblesOniMoba?.filter((id) => duel[autre(attente.cote)].creatures.some((entite) => entite.id === id));
+  const sourceOni = duel[attente.cote].creatures.find((e) => e.id === attente.entiteId) ?? attente.sourceArrivee;
+  const ciblesOniRestantes = attente.ciblesOniMoba?.filter((id) => duel[autre(attente.cote)].creatures.some((entite) => entite.id === id
+    && (!sourceOni || cibleEffetCreatureAccessible(duel, attente.cote, sourceOni, autre(attente.cote), entite))));
   if (!carte || (attente.cibleId && attente.cibleId !== 'sorcier' && !cible && !ciblesOniRestantes?.length)) {
     duel.log.push(`La cible de ${carte?.name ?? 'la créature'} a disparu : l'effet se dissipe.`);
     reprendreTransitionRetours(duel);
     return { ok: true, dissipe: true };
+  }
+  if (cible && (attente.type === 'arrivee' || attente.type === 'destruction')) {
+    const source = attente.type === 'destruction' ? attente.sourceMort
+      : duel[attente.cote].creatures.find((e) => e.id === attente.entiteId) ?? attente.sourceArrivee;
+    const campCible = duel[attente.cote].creatures.includes(cible) ? attente.cote : autre(attente.cote);
+    if (source && (attente.type !== 'destruction' || Number.isInteger(source.emplacement)) && !cibleEffetCreatureAccessible(duel, attente.cote, source, campCible, cible,
+      { cibleSoi: Boolean(carte?.arrivee?.cibleSoi) })) {
+      duel.log.push(`${cible.name} n'est plus à portée : l'effet se dissipe.`);
+      traiterEffetsMortEnFile(duel); reprendreTransitionRetours(duel);
+      return { ok: true, dissipe: true };
+    }
   }
   if (attente.type === 'arrivee' && attente.retourAutomatique) {
     const presence = duel[attente.cote].creatures.find((entite) => entite.id === attente.entiteId)
@@ -1566,17 +1584,17 @@ export function rpgResoudreEffetCreatureEnAttente(duel, cote) {
     appliquerArriveeDeRetour(duel, attente.cote, carte, presence, { ignorerReponse: true });
   } else if (attente.type === 'destruction' && attente.mortSansCible) {
     declencherCapaciteDestruction(duel, attente.cote, carte, attente.carteId,
-      { id: attente.entiteId, mobaLane: attente.mobaLane }, true, attente.tueur ?? null, true);
+      attente.sourceMort ?? { id: attente.entiteId, mobaLane: attente.mobaLane }, true, attente.tueur ?? null, true);
   } else if (attente.type === 'destruction') {
     appliquer(duel, attente.cote, carte.destruction, cible.id, null, cardColors(carte), 'effet-creature', carte.id, null,
-      { mobaLane: attente.mobaLane, projectileSource: { cote: attente.cote, id: attente.entiteId } });
+      { sourceMort: attente.sourceMort, mobaLane: attente.mobaLane, projectileSource: { cote: attente.cote, id: attente.entiteId } });
   } else {
     const cibleArrivee = attente.cibleId === 'sorcier' ? 'sorcier' : cible?.id ?? ciblesOniRestantes?.[0] ?? null;
     appliquer(duel, attente.cote, carte.arrivee.attaquanteSeulement
       ? { ...carte.arrivee, amount: duel[attente.cote].creatures.find((entite) => entite.id === attente.entiteId)?.atk ?? carte.atk }
       : effetArriveePourCible(carte, cibleArrivee), cibleArrivee, attente.entiteId, cardColors(carte), 'effet-creature', carte.id, null,
       { ...optionsArriveeMoba(duel, attente.cote, carte, { id: attente.entiteId, mobaLane: attente.mobaLane }),
-        ...(ciblesOniRestantes ? { ciblesOniMoba: ciblesOniRestantes } : {}) });
+        sourceArrivee: sourceOni, ...(ciblesOniRestantes ? { ciblesOniMoba: ciblesOniRestantes } : {}) });
     journaliserArriveeAuSorcier(duel, carte, cibleArrivee);
   }
   rafraichirAuras(duel);
@@ -2006,6 +2024,42 @@ function appliquerLiensArmes(duel) {
   }
 }
 
+/** Recalcule l'écart détenu par les sites, sans effacer les blessures ni
+ * additionner les bonus à chaque rafraîchissement. Les sources se lisent sur
+ * leur voie en Conquête ; les sites eux-mêmes ne sont pas des créatures. */
+function appliquerAurasSites(duel) {
+  const sources = ['joueur', 'sorcier'].flatMap((cote) => duel[cote].creatures
+    .filter(rpgSiteEveille).map((entite) => ({ cote, entite, carte: duelCardById(entite.carteId) })));
+  for (const cote of ['joueur', 'sorcier']) {
+    for (const entite of duel[cote].creatures) {
+      if (estSite(entite) || !(entite.pv > 0)) continue;
+      const ancien = entite.auraSites ?? { atk: 0, def: 0 };
+      const baseAtk = entite.atk - ancien.atk;
+      const baseMax = (entite.pvMax ?? entite.def) - ancien.def;
+      let atk = 0, def = 0, minimum = 0;
+      for (const source of sources) {
+        if (duel.moba && !mobaPartageVoie(duel.moba, source.entite.mobaLane, entite.mobaLane)) continue;
+        for (const effet of source.carte.site.effets ?? []) {
+          if (effet.type !== 'buff' || (effet.cible === 'creatures-adverses' ? cote === source.cote : cote !== source.cote)) continue;
+          atk += effet.atk ?? 0;
+          def += effet.def ?? 0;
+          minimum = Math.max(minimum, effet.minimum ?? 0);
+        }
+      }
+      const prochainAtk = Math.max(minimum, baseAtk + atk) - baseAtk;
+      const prochainDef = Math.max(Math.max(1, minimum), baseMax + def) - baseMax;
+      const deltaAtk = prochainAtk - ancien.atk, deltaDef = prochainDef - ancien.def;
+      if (!deltaAtk && !deltaDef && !entite.auraSites) continue;
+      entite.auraSites = { atk: prochainAtk, def: prochainDef };
+      if (!deltaAtk && !deltaDef) continue;
+      entite.atk = Math.max(0, entite.atk + deltaAtk);
+      entite.pvMax = Math.max(1, (entite.pvMax ?? entite.def) + deltaDef);
+      entite.pv = Math.min(entite.pvMax, Math.max(1, entite.pv + deltaDef));
+      entite.def = Math.min(entite.pv, Math.max(1, entite.def + deltaDef));
+    }
+  }
+}
+
 /**
  * Rafraîchit tous les effets de présence après un changement du champ de
  * bataille (arrivée, mort, renvoi, retour programmé) : l'aura Sable de Tarek
@@ -2018,6 +2072,7 @@ function appliquerLiensArmes(duel) {
  * `appliquerMaledictions` et `majResonance`.
  */
 function rafraichirAuras(duel) {
+  appliquerAurasSites(duel);
   appliquerAuraSable(duel, 'joueur');
   appliquerAuraSable(duel, 'sorcier');
   appliquerAuraAmani(duel, 'joueur');
@@ -2042,7 +2097,7 @@ function rafraichirAuras(duel) {
 export function rpgEstProtegee(entite, element) {
   // Un Site n'est pas une cible légale, quelle que soit la couleur de la
   // source. Cette porte commune le protège aussi des zones et destructions.
-  if (estSite(entite)) return true;
+  if (siteProtege(entite)) return true;
   const couleursSources = normaliserCouleurs(element);
   if (!entite || !couleursSources.length) return false;
   const immunite = armeCarteDe(entite)?.donne?.immunite;
@@ -2643,7 +2698,7 @@ function retirerArme(duel, cote, entite) {
       || Boolean(gainsFurieActifs(duel, entite)?.envol);
   }
   if (carteArme.donne?.clairvoyance) entite.clairvoyance = Boolean(duelCardById(entite.carteId)?.clairvoyance);
-  if (carteArme.donne?.infiltration) entite.infiltration = Boolean(duelCardById(entite.carteId)?.infiltration)
+  if (carteArme.donne?.infiltration) entite.infiltration = (Boolean(duelCardById(entite.carteId)?.infiltration) && !entite.infiltrationImprimeeConsommee)
     || Boolean(entite.infiltrationTour);
   if (carteArme.donne?.coupRapide) entite.coupRapide = Boolean(duelCardById(entite.carteId)?.coupRapide)
     || (entite.coupRapideTemporaire ?? 0) > 0
@@ -3224,7 +3279,7 @@ function tenterEsquive(duel, entite, sourceType, hostile = true) {
  * @returns {boolean} vrai si une riposte est partie
  */
 function riposteDeContreAttaque(duel, defenseur, source) {
-  if (!defenseur?.contreAttaque || (duel.moba && (duel.moba.winner || !mobaVoiesCombat(duel.moba, defenseur.mobaLane).length))) return false;
+  if (!defenseur?.contreAttaque || estSite(defenseur) || (duel.moba && (duel.moba.winner || !mobaVoiesCombat(duel.moba, defenseur.mobaLane).length))) return false;
   const force = Math.max(0, Number(defenseur.atk) || 0);
   if (!force) return false;
   const carte = duelCardById(defenseur.carteId);
@@ -3558,6 +3613,8 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
   // Les victimes de ce combat (le Brûlot embrase son tueur : seules les
   // créatures qui ont survécu à l'échange peuvent être embrasées).
   const mortsIds = new Set(mortes.map((mort) => mort.entite.id));
+  // Photographier toutes les positions avant le premier retrait simultané.
+  for (const mort of mortes) mort.sourceEffet = sourceEffetDepuisPresence(duel, mort.cote, mort.entite);
   // Retire d’abord toutes les victimes : une capacité de destruction ne peut
   // donc empêcher l’autre combattant d’infliger les dégâts déjà calculés.
   for (const mort of mortes) {
@@ -3590,7 +3647,7 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
   }
   for (const mort of mortes) {
     if (duel.moba?.winner) break;
-    declencherMortAlliee(duel, mort.cote, mort.entite);
+    if (!estSite(mort.entite)) declencherMortAlliee(duel, mort.cote, mort.entite);
     if (duel.moba?.winner) break;
     mort.declencherArme?.();
     if (duel.moba?.winner) break;
@@ -3599,7 +3656,7 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
       const tueur = carte.destruction.type === 'degats-tueur'
         ? (mort.sources ?? []).find((source) => !mortsIds.has(source.id) && duel[source.cote]?.creatures.some((e) => e.id === source.id))
         : null;
-      mort.effetTueurSuspendu = Boolean(declencherCapaciteDestruction(duel, mort.cote, carte, mort.entite.carteId, mort.entite, false, tueur)?.interrompu);
+      mort.effetTueurSuspendu = Boolean(declencherCapaciteDestruction(duel, mort.cote, carte, mort.entite.carteId, mort.sourceEffet, false, tueur)?.interrompu);
     }
     if (!duel.moba?.winner) declencherHarakiri(duel, mort.cote, mort.entite);
   }
@@ -3622,16 +3679,17 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
     if (carte?.destruction?.type !== 'degats-tueur' || mort.effetTueurSuspendu) continue;
     const source = (mort.sources ?? []).find((s) => !mortsIds.has(s.id)
       && duel[s.cote]?.creatures.some((e) => e.id === s.id));
-    if (source) embraserTueur(duel, mort.cote, carte, source);
+    if (source) embraserTueur(duel, mort.cote, carte, source, mort.sourceEffet);
   }
   if (!duel.moba?.winner) { rafraichirAuras(duel); rpgActionsEtat(duel); }
   return esquivesContre;
 }
 
-function embraserTueur(duel, cote, carte, source) {
+function embraserTueur(duel, cote, carte, source, presenceMorte = null) {
   const cible = duel[source.cote]?.creatures.find((e) => e.id === source.id);
   const amount = Math.max(0, Number(carte?.destruction?.amount) || 0);
-  if (!cible || !amount || rpgEstProtegee(cible, cardColors(carte))
+  if (!cible || !amount || (Number.isInteger(presenceMorte?.emplacement)
+    && !cibleEffetCreatureAccessible(duel, cote, presenceMorte, source.cote, cible)) || rpgEstProtegee(cible, cardColors(carte))
     || rpgEstProtegeeDesSorts(cible, cardColors(carte), 'effet-creature')
     || paradeZoneBloque(duel, cible, 'effet-creature', source.cote, cote, cardColors(carte))) return;
   const dernierEtat = { ...cible };
@@ -3897,8 +3955,8 @@ function annulerInfiltrations(duel) {
   for (const cote of ['joueur', 'sorcier']) {
     for (const entite of [...duel[cote].creatures, ...prisonnieresMoba(duel, cote)]) {
       entite.infiltrationTour = false;
-      entite.infiltration = Boolean(duelCardById(entite.carteId)?.infiltration)
-        || Boolean(armeCarteDe(entite)?.donne?.infiltration);
+      entite.infiltration = (Boolean(duelCardById(entite.carteId)?.infiltration) && !entite.infiltrationImprimeeConsommee)
+        || (Boolean(armeCarteDe(entite)?.donne?.infiltration) && !entite.arme?.infiltrationConsommee);
     }
   }
 }
@@ -4364,12 +4422,13 @@ function controleurHumain(duel, cote) {
  * protégée contre la couleur de la source. C'est la liste EXACTE dans laquelle
  * le contrôleur de Boualem a le droit de choisir.
  */
-function ciblesContresortBoualem(duel, defenseur, cibleId, sourceElement, sourceType = null, effet = null, combattantId = null, sourceActivation = null, sourceCote = null) {
+function ciblesContresortBoualem(duel, defenseur, cibleId, sourceElement, sourceType = null, effet = null, combattantId = null, sourceActivation = null, sourceCote = null, sourceEffet = null) {
   return ['joueur', 'sorcier'].flatMap((camp) => duel[camp].creatures
     .filter((entite) => entite.id !== cibleId && entite.id !== combattantId && entite.pv > 0
       && (!sourceActivation || cibleDegatsActivationAccessible(duel, sourceCote, sourceActivation, camp, entite))
+      && (!sourceEffet || cibleEffetCreatureAccessible(duel, sourceCote, sourceEffet, camp, entite))
       && (!duel.moba || mobaPartageVoie(duel.moba, entite.mobaLane, duel[defenseur].creatures.find((e) => e.id === cibleId)?.mobaLane))
-      && !(effet?.type === 'destruction-cible' && (estSite(entite) || !cibleRespecteCoutMax({ effet }, entite)))
+      && !(effet?.type === 'destruction-cible' && (siteProtege(entite) || !cibleRespecteCoutMax({ effet }, entite)))
       && !rpgEstProtegee(entite, sourceElement)
       && !rpgEstProtegeeDesSorts(entite, sourceElement, sourceType))
     .map((entite) => ({ entite, camp })));
@@ -4635,17 +4694,17 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
       duel[campEntite].creatures.findIndex((autreEntite) => autreEntite.id === entite.id)));
   // Un effet relancé par le contresort de Boualem peut tomber sur une créature
   // des DEUX camps (`cibleCamp`). Par défaut, la cible est adverse.
-  let campCible = cibleCamp ?? ((effet.type === 'exil' || effet.type === 'retour-main' || effet.type === 'destruction-cible')
-    && duel[cote].creatures.some((entite) => entite.id === cibleId) ? cote : adv);
+  let campCible = cibleCamp ?? (cibleId && duel[cote].creatures.some((entite) => entite.id === cibleId) ? cote : adv);
   const cibleDirecte = cibleId && duel[campCible]?.creatures.find((entite) => entite.id === cibleId);
-  // **La portée de l'effet.** Une créature ne frappe pas au-delà de sa fiche :
-  // l'effet d'arrivée désigne une cible, et une cible hors de portée n'est pas
-  // atteinte — pas de dégât, pas de gel, pas d'exil à l'autre bout du plateau.
-  // Les effets sans portée inscrite (masses, sorciers, pioches) passent sans
-  // mesure, comme avant.
-  const porteeEffet = estCapacite(sourceType) && !options?.activationAssociee ? porteeEffetCarte(sourceCarteId) : null;
-  if (porteeEffet && cibleDirecte
-    && !cibleDeLEffetAPortee(duel, cote, sauf, cibleDirecte, campCible, porteeEffet)) {
+  // Seules les créatures désignées par une arrivée ou une mort sont
+  // soumises à la géométrie commune ; les zones et sorciers n'y passent pas.
+  const sourcePresence = options?.sourceMort ?? options?.sourceArrivee
+    ?? (sauf ? duel[cote].creatures.find((entite) => entite.id === sauf) : null);
+  const estArriveeOuMort = sourceType === 'effet-creature' && !options?.activationAssociee
+    && (options?.sourceMort || options?.sourceArrivee || (sourcePresence && duelCardById(sourceCarteId)?.arrivee === effet));
+  if (estArriveeOuMort && cibleDirecte && sourcePresence && (!options?.sourceMort || Number.isInteger(sourcePresence.emplacement))
+    && !cibleEffetCreatureAccessible(duel, cote, sourcePresence, campCible, cibleDirecte,
+      { cibleSoi: Boolean(duelCardById(sourceCarteId)?.arrivee?.cibleSoi) })) {
     duel.log.push(`${cibleDirecte.name ?? 'La créature'} est hors de portée de ${cardById(sourceCarteId)?.name ?? 'l’effet'}.`);
     return;
   }
@@ -4668,7 +4727,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
     const cibleBoualem = duel[adv].creatures.find((entite) => entite.id === cibleId);
     if (cibleBoualem?.carteId === 'boualem' && cibleBoualem.boualemContresortDisponible) {
       cibleBoualem.boualemContresortDisponible = false;
-      const legales = ciblesContresortBoualem(duel, adv, cibleId, sourceElement, sourceType, effet, options?.activationAssociee && effet.type === 'combat' ? sauf : null);
+      const legales = ciblesContresortBoualem(duel, adv, cibleId, sourceElement, sourceType, effet, options?.activationAssociee && effet.type === 'combat' ? sauf : null, null, cote, estArriveeOuMort ? sourcePresence : null);
       if (!legales.length) {
         duel.log.push('Boualem contre l’effet qui le ciblait ; aucune nouvelle cible légale, l’effet est annulé.');
         return;
@@ -4686,6 +4745,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
           sourceElement,
           sourceType,
           sourceCarteId,
+          ...(estArriveeOuMort && sourcePresence ? { sourceEffet: sourceEffetDepuisPresence(duel, cote, sourcePresence) } : {}),
           ...(options?.activationAssociee ? { optionsActivation: { activationAssociee: true, activationSourceId: options.activationSourceId ?? null } } : {}),
           montant: null,
           couleur: null,
@@ -4735,7 +4795,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
     }
     case 'renvoi-ou-destruction': {
       const victime = duel[adv].creatures.find((entite) => entite.id === cibleId);
-      if (!victime || estSite(victime) || rpgEstProtegee(victime, sourceElement)
+      if (!victime || siteProtege(victime) || rpgEstProtegee(victime, sourceElement)
         || rpgEstProtegeeDesSorts(victime, sourceElement, sourceType)) return;
       if (rpgCoutEntite(victime) >= effet.coutRenvoiMin) {
         renvoyerEnMain(duel, adv, victime, sourceElement, sourceType);
@@ -4749,7 +4809,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
     }
     case 'destruction-cible': {
       const victime = duel[campCible].creatures.find((entite) => entite.id === cibleId);
-      if (!victime || estSite(victime) || !cibleRespecteCoutMax({ effet }, victime)
+      if (!victime || siteProtege(victime) || !cibleRespecteCoutMax({ effet }, victime)
         || rpgEstProtegee(victime, sourceElement) || rpgEstProtegeeDesSorts(victime, sourceElement, sourceType)) return;
       const nom = victime.name;
       enterrer(duel, campCible, victime, sourceElement, null, estCapacite(sourceType) && sauf ? { cote, id: sauf } : null);
@@ -5396,7 +5456,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
         : creaturesBuff.filter(({ entite, campBuff }) => {
           if (!dansVoie(entite)) return false;
           if (zoneEffet && !dansLaZone(campBuff, entite)) return false;
-          if ((!effet.inclutSource && entite.id === sauf) || estSite(entite)
+          if ((!effet.inclutSource && entite.id === sauf) || (estSite(entite) && !(rpgSiteEveille(entite) && cibleId === entite.id))
             || (!(effet.ignoreProtectionAlliee && !contreAdversaire) && rpgEstProtegee(entite, sourceElement))) return false;
           if (effet.typeSeulement && !cardHasPrintedType(entite.carteId, effet.typeSeulement)) return false;
           // Le Grand Débarquement ne renforce que les cales pleines : une
@@ -5600,7 +5660,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
     case 'degats': {
       if (effet.degatsAdjacents && cibleId) {
         const cible = duel[campCible]?.creatures.find(e => e.id === cibleId);
-        if (!cible || estSite(cible)) return;
+        if (!cible || siteProtege(cible)) return;
         // Photographier la zone avant les décès : même si la cible ou le
         // porteur meurt, tous les voisins présents reçoivent la même vague.
         const voisins = [cote, adv].flatMap(camp => duel[camp].creatures
@@ -5711,7 +5771,8 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
       const ciblesOniMoba = duel.moba && sourceCarteId === 'oni-de-la-fournaise'
         && Array.isArray(options?.ciblesOniMoba) ? options.ciblesOniMoba : null;
       if (ciblesOniMoba) cibles = ciblesOniMoba.map((id) => duel[adv].creatures.find((entity) => entity.id === id))
-        .filter(Boolean).map((entite) => ({ entite, camp: adv }));
+        .filter((entite) => entite && (!estArriveeOuMort || !sourcePresence || cibleEffetCreatureAccessible(duel, cote, sourcePresence, adv, entite)))
+        .map((entite) => ({ entite, camp: adv }));
       // Le mode « deux cibles » a son propre montant (`secondAmount`, 2 par
       // défaut) : le Lien du Feux de kitsune le porte à 3, sans toucher au
       // coup unique — les deux nombres du sort se règlent séparément.
@@ -5730,6 +5791,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
         if (besoin > 0) {
           const voieCible = voieEffet ?? cibles[0]?.entite.mobaLane;
           const restantes = duel[adv].creatures.filter((entite) => !deja.has(entite.id)
+            && (!estArriveeOuMort || !sourcePresence || cibleEffetCreatureAccessible(duel, cote, sourcePresence, adv, entite))
             && (!duel.moba || (voieCible && mobaPartageVoie(duel.moba, entite.mobaLane, voieCible))));
           // Si aucune cible initiale (résolution automatique sans désignation),
           // on complète jusqu’à `nombre` avec les adversaires disponibles.
@@ -6414,7 +6476,7 @@ function enterrer(duel, cote, entite, sourceElements = [], declenchements = null
  */
 function exilerEntite(duel, cote, entite, sourceCarteId = null, conqueteMoba = false) {
   // Un Site résiste aux effets ordinaires, pas à la fermeture de sa voie.
-  if (!entite || (estSite(entite) && !conqueteMoba)) return false;
+  if (!entite || (siteProtege(entite) && !conqueteMoba)) return false;
   ouvrirCale(duel, cote, entite);
   detacherArmes(duel, cote, entite);
   armeAuCimetiere(duel, cote, entite);
@@ -6488,6 +6550,11 @@ function resoudreExilsFinTour(duel, retours) {
     }
     camp.exil.splice(index, 1);
     const entite = creerEntiteCreature(carte, duel);
+    // Un site revenu d'exil est une nouvelle présence : il recompte ses Heures.
+    if (carte.kind === 'site') entite.heures = {
+      restants: Math.max(0, Math.trunc(Number(carte.site?.compteurs) || 0)),
+      effet: { type: 'site', recompense: carte.site?.recompense ?? null },
+    };
     if (voie) entite.mobaLane = mobaVoieCombat(duel.moba, retour.cote, voie.id);
     camp.creatures.push(entite);
     if (voie) {
@@ -6555,19 +6622,29 @@ function traiterEffetsMortEnFile(duel) {
   } finally { traitementMortEnCours.delete(duel); }
 }
 
+/** Copie sérialisable de la dernière position de la source, même après sa mort. */
+function sourceEffetDepuisPresence(duel, cote, entite) {
+  if (!entite) return null;
+  const index = Number.isInteger(entite.emplacement) ? entite.emplacement
+    : duel[cote]?.creatures.findIndex((e) => e.id === entite.id);
+  return { id: entite.id, carteId: entite.carteId, emplacement: index >= 0 ? index : null,
+    campPose: entite.campPose ?? null, mobaLane: entite.mobaLane ?? null,
+    distance: Boolean(entite.distance), coupRapide: Boolean(entite.coupRapide) };
+}
+
 function declencherCapaciteDestruction(duel, cote, carte, carteId, entite = null, reprisePayee = false, tueur = null, depuisFile = false) {
   const effet = carte.destruction;
   if (!reprisePayee) {
     if (duel.effetCreatureEnAttente || duel.destructionsEnAttente?.length
       || duel.arriveeEnAttente || duel.renfortChoixEnAttente || duel.mobaRechercheEnAttente
       || duel.boualemEnAttente || duel.defausseEnAttente || duel.siteEnAttente) {
-      (duel.effetsMortEnFile ??= []).push({ cote, carteId, entite: { id: entite?.id ?? null, mobaLane: entite?.mobaLane ?? null }, ...(tueur ? { tueur: { cote: tueur.cote, id: tueur.id } } : {}) });
+      (duel.effetsMortEnFile ??= []).push({ cote, carteId, entite: entite ? { ...entite } : null, ...(tueur ? { tueur: { cote: tueur.cote, id: tueur.id } } : {}) });
       return { interrompu: true };
     }
     journaliserFlashCarte(duel, cote, entite?.id ?? null, carteId, 'destruction');
     const ciblee = effet?.type === 'degats' && effet.cible === 'creature';
     if (!ciblee && attendreEffetCreature(duel, cote, carteId, entite?.id ?? null, null, 'destruction', null, null, null,
-      { mortSansCible: true, ...(tueur ? { tueur: { cote: tueur.cote, id: tueur.id } } : {}), ...(entite?.mobaLane ? { mobaLane: entite.mobaLane } : {}) })) {
+      { mortSansCible: true, sourceMort: entite ? { ...entite } : null, ...(tueur ? { tueur: { cote: tueur.cote, id: tueur.id } } : {}), ...(entite?.mobaLane ? { mobaLane: entite.mobaLane } : {}) })) {
       if (!duel.pvp && !duel.moba && cote === 'joueur') {
         const repondante = rpgEffetsReponseDisponibles(duel, 'sorcier')[0];
         if (repondante) rpgActiverEffetReponse(duel, 'sorcier', repondante.id, { reprendre: false });
@@ -6594,16 +6671,16 @@ function declencherCapaciteDestruction(duel, cote, carte, carteId, entite = null
         duel.log.push(`${carte.name} inflige ${degats} dégâts au sorcier adverse en mourant.`);
       }
     }
-    if ((reprisePayee || depuisFile) && tueur && !duel.moba?.winner) embraserTueur(duel, cote, carte, tueur);
+    if ((reprisePayee || depuisFile) && tueur && !duel.moba?.winner) embraserTueur(duel, cote, carte, tueur, entite);
     return;
   }
   if (effet?.type === 'exil-temporaire') {
-    const legales = duel[cote].creatures.filter((entite) => !estSite(entite));
+    const legales = duel[cote].creatures.filter((cible) => !siteProtege(cible) && (!Number.isInteger(entite?.emplacement) || cibleEffetCreatureAccessible(duel, cote, entite, cote, cible)));
     if (!legales.length) { duel.log.push(`${carte.name} : aucune créature alliée à protéger.`); return; }
     if (cote === 'sorcier' && !duel.pvp) {
       exilerPourFinDeTour(duel, cote, legales[0], carteId);
     } else {
-      (duel.destructionsEnAttente ??= []).push({ cote, carteId });
+      (duel.destructionsEnAttente ??= []).push({ cote, carteId, sourceMort: entite ? { ...entite } : null });
       duel.log.push(`${carte.name} : désignez une créature alliée à protéger.`);
     }
     return;
@@ -6642,7 +6719,7 @@ function declencherCapaciteDestruction(duel, cote, carte, carteId, entite = null
     return;
   }
   const adv = autre(cote);
-  const legales = duel[adv].creatures.filter((cible) => !rpgEstProtegee(cible, cardColors(carte))
+  const legales = duel[adv].creatures.filter((cible) => (!Number.isInteger(entite?.emplacement) || cibleEffetCreatureAccessible(duel, cote, entite, adv, cible)) && !rpgEstProtegee(cible, cardColors(carte))
     && !rpgEstProtegeeDesSorts(cible, cardColors(carte), 'effet-creature')
     && (!duel.moba || !entite?.mobaLane || mobaPartageVoie(duel.moba, cible.mobaLane, entite.mobaLane))
     && (!duel.moba || duel.moba.lanes.some((voie) => mobaVoieJouable(duel.moba, adv, voie.id) && voie.slots[adv].includes(cible.id))));
@@ -6651,20 +6728,20 @@ function declencherCapaciteDestruction(duel, cote, carte, carteId, entite = null
     return;
   }
   const resoudre = (cibleId) => appliquer(duel, cote, effet, cibleId, null, cardColors(carte), 'effet-creature', carteId, null,
-    { projectileSource: { cote, id: entite?.id } });
+    { sourceMort: entite, projectileSource: { cote, id: entite?.id } });
   if (cote === 'sorcier' && !duel.pvp) {
     // La politique classique évalue toute la table : ne lui présenter en
     // MOBA que les créatures effectivement légales dans la voie du mort.
-    const vue = duel.moba ? { ...duel, [adv]: { ...duel[adv], creatures: legales } } : duel;
+    const vue = { ...duel, [adv]: { ...duel[adv], creatures: legales } };
     const choix = choisirCibleAutoIA(vue, cote, { ...carte, arrivee: effet });
     const cibleId = legales.some((candidate) => candidate.id === choix) ? choix : legales[0].id;
     if (attendreEffetCreature(duel, cote, carteId, entite?.id ?? null, cibleId, 'destruction', null, null, null,
-      { ...(entite?.mobaLane ? { mobaLane: entite.mobaLane } : {}) })) return;
+      { sourceMort: entite ? { ...entite } : null, ...(entite?.mobaLane ? { mobaLane: entite.mobaLane } : {}) })) return;
     resoudre(cibleId);
     return;
   }
   duel.destructionsEnAttente = duel.destructionsEnAttente ?? [];
-  duel.destructionsEnAttente.push({ cote, carteId, sourceEntiteId: entite?.id ?? null,
+  duel.destructionsEnAttente.push({ cote, carteId, sourceEntiteId: entite?.id ?? null, sourceMort: entite ? { ...entite } : null,
     ...(duel.moba && entite?.mobaLane ? { mobaLane: entite.mobaLane } : {}) });
   const amount = effet.amount ?? 0;
   duel.log.push(`${carte.name} : désignez la créature adverse qui subira ${amount} dégât${amount > 1 ? 's' : ''}.`);
@@ -6710,7 +6787,7 @@ function placerCarteMorte(duel, cote, entite) {
 
 /** Sortie commune au cimetière : retrait, armes, capacité de destruction. */
 function rejoindreCimetiere(duel, cote, entite, sourceElements, libelle, declenchements = null, tueur = null) {
-  if (estSite(entite)) return false;
+  if (siteProtege(entite)) return false;
   // Le mort qui tenait une cale la rend : le prisonnier revient EN JEU (la
   // mort du capteur n'est pas un renvoi), et la Cargaison du mort paie son
   // assurance.
@@ -6719,6 +6796,7 @@ function rejoindreCimetiere(duel, cote, entite, sourceElements, libelle, declenc
   journaliserDestruction(duel, entite, sourceElements);
   const declencherArme = armeDePorteurMort(duel, cote, entite);
   const camp = duel[cote];
+  const sourceMort = sourceEffetDepuisPresence(duel, cote, entite);
   camp.creatures = camp.creatures.filter((e) => e.id !== entite.id);
   const exilee = placerCarteMorte(duel, cote, entite);
   detacherArmes(duel, cote, entite);
@@ -6730,14 +6808,14 @@ function rejoindreCimetiere(duel, cote, entite, sourceElements, libelle, declenc
   // le retour programmé se dissipera faute de carte à reprendre.
   programmerRetourTenacite(duel, cote, entite);
   const declencher = () => {
-    declencherMortAlliee(duel, cote, entite);
+    if (!estSite(entite)) declencherMortAlliee(duel, cote, entite);
     if (duel.moba?.winner) return;
     declencherArme?.();
     if (duel.moba?.winner) return;
     const carte = duelCardById(entite.carteId);
     if (carte?.destruction) {
-      const resultatMort = declencherCapaciteDestruction(duel, cote, carte, entite.carteId, entite, false, tueur);
-      if (!resultatMort?.interrompu && !duel.moba?.winner && carte.destruction.type === 'degats-tueur' && tueur) embraserTueur(duel, cote, carte, tueur);
+      const resultatMort = declencherCapaciteDestruction(duel, cote, carte, entite.carteId, sourceMort, false, tueur);
+      if (!resultatMort?.interrompu && !duel.moba?.winner && carte.destruction.type === 'degats-tueur' && tueur) embraserTueur(duel, cote, carte, tueur, sourceMort);
     }
     if (!duel.moba?.winner) declencherHarakiri(duel, cote, entite);
   };
@@ -6779,7 +6857,8 @@ function occupationDeCase(duel, cote, index) {
 /** Les cases d'arrivée réellement ouvertes : les libres, plus celles qu'un
  *  envahisseur poussable va libérer. */
 function casesPoseOuvertes(duel, cote, sansIds = [], carte = null) {
-  return rpgCasesPose(duel, cote, ligneDePose(carte ?? undefined))
+  const lignes = carte?.site?.recompense === 'effets' ? ['front', 'fond'] : [ligneDePose(carte ?? undefined)];
+  return lignes.flatMap((ligne) => rpgCasesPose(duel, cote, ligne))
     .filter((c) => (!c.occupant || (c.poussable && !sansIds.includes(c.occupant.id))))
     .map((c) => c.index);
 }
@@ -6796,7 +6875,9 @@ function placerDansEmplacement(duel, cote, entite, prefere = null) {
   // voit les **envahisseurs**, qui tiennent une case de notre rangée sans
   // figurer dans nos propres créatures.
   if (lignesActives(duel)) {
-    for (const occupation of rpgCasesPose(duel, cote, ligneDePose(duelCardById(entite.carteId) ?? entite))) {
+    for (const occupation of (duelCardById(entite.carteId)?.site?.recompense === 'effets'
+      ? ['front', 'fond'].flatMap((ligne) => rpgCasesPose(duel, cote, ligne))
+      : rpgCasesPose(duel, cote, ligneDePose(duelCardById(entite.carteId) ?? entite)))) {
       if (occupation.occupant && occupation.occupant !== entite) prises.add(occupation.index);
     }
   }
@@ -6901,7 +6982,7 @@ export function rpgActionsEtat(duel) {
   for (let garde = 0; garde < 32; garde += 1) {
     let uneMorte = false;
     for (const cote of ['joueur', 'sorcier']) {
-      const morte = duel[cote].creatures.find((entite) => !(entite.pv > 0));
+      const morte = duel[cote].creatures.find((entite) => !siteProtege(entite) && !(entite.pv > 0));
       if (!morte) continue;
       uneMorte = true;
       retirees += 1;
@@ -7159,7 +7240,7 @@ export function cibleRespecteCoutMax(carte, entite) {
   // Les seuils historiques comptent le Grappin porté ; « coût imprimé »
   // (Scorpion) ne lit jamais l’équipement ni un champ cost forgé sur l’entité.
   const cout = seuil?.coutImprime ? cardById(entite?.carteId)?.cost : rpgCoutEntite(entite);
-  if (seuil?.type === 'destruction-cible' && estSite(entite)) return false;
+  if (seuil?.type === 'destruction-cible' && siteProtege(entite)) return false;
   if (Number.isFinite(seuil?.coutMax) && cout > seuil.coutMax) return false;
   if (Number.isFinite(seuil?.coutMin) && cout < seuil.coutMin) return false;
   if (seuil?.blessee && !(entite.pv < plafondSoinCreature(entite))) return false;
@@ -7272,7 +7353,7 @@ function appliquerArriveeDeRetour(duel, cote, carte, entite, options = null) {
     cible = duel[enemy].creatures.find((target) => mobaPartageVoie(duel.moba, target.mobaLane, entite.mobaLane)
       && duel.moba.lanes.some((lane) => mobaVoieJouable(duel.moba, enemy, lane.id) && lane.slots[enemy].includes(target.id))
       && !rpgEstProtegee(target, cardColors(carte)) && cibleRespecteCoutMax(carte, target)
-      && (carte.arrivee.type !== 'renvoi-ou-destruction' || !estSite(target))
+      && (carte.arrivee.type !== 'renvoi-ou-destruction' || !siteProtege(target))
       && rpgCibleEmbuscadeLegale(duel, cote, carte, target)
       && (!rpgArriveeExigeAttaquant(duel, carte) || (duel.combatDeclare?.cote === enemy && duel.combatDeclare.attaquants.includes(target.id))))?.id ?? null;
     if (!cible) return false;
@@ -7296,16 +7377,32 @@ function appliquerArriveeDeRetour(duel, cote, carte, entite, options = null) {
     cible = cibles[0] ?? null;
     optionsMoba.ciblesOniMoba = cibles;
   }
+  // Une réanimation ou le choix automatique de l'IA ne contourne pas la
+  // portée : si son premier choix est trop loin, rechercher une cible légale.
+  if (arriveeCiblePortee(carte) && cible !== 'sorcier') {
+    const portee = arriveeCiblePortee(carte);
+    const candidates = campsDePortee(cote, portee).flatMap((campCible) => duel[campCible].creatures
+      .filter((candidate) => cibleEffetCreatureAccessible(duel, cote, entite, campCible, candidate,
+        { cibleSoi: Boolean(carte.arrivee?.cibleSoi) })
+        && !rpgEstProtegee(candidate, cardColors(carte))
+        && !rpgEstProtegeeDesSorts(candidate, cardColors(carte), 'effet-creature')
+        && cibleRespecteCoutMax(carte, candidate) && cibleRespecteTypeImprime(carte, candidate)
+        && rpgCibleEmbuscadeLegale(duel, cote, carte, candidate)
+        && (!rpgArriveeExigeAttaquant(duel, carte) || (duel.combatDeclare?.cote === autre(cote) && duel.combatDeclare.attaquants.includes(candidate.id)))));
+    if (!candidates.some((candidate) => candidate.id === cible)) cible = candidates[0]?.id ?? null;
+    if (optionsMoba.ciblesOniMoba) optionsMoba.ciblesOniMoba = candidates.slice(0, 2).map((e) => e.id);
+  }
   const effetRetour = duel.moba && carte.arrivee.attaquanteSeulement
     ? { ...carte.arrivee, amount: entite.atk } : effetArriveePourCible(carte, cible);
   appliquer(duel, cote, effetRetour, cible,
-    entite.id, cardColors(carte), 'effet-creature', carte.id, null, optionsMoba);
+    entite.id, cardColors(carte), 'effet-creature', carte.id, null, { ...optionsMoba, sourceArrivee: sourceEffetDepuisPresence(duel, cote, entite) });
   // L'Amiral réanimé rejoue aussi son Abordage, après sa pioche. Comme les
   // autres arrivées automatiques de Réanimation, la prise est choisie par le
   // moteur ; en MOBA elle reste dans la voie de l'Amiral.
   if (carte.id === 'amiral-des-abysses' && duel[cote].creatures.some((e) => e.id === entite.id)) {
     const victimes = duel[autre(cote)].creatures.filter((candidate) =>
-      (!duel.moba || mobaPartageVoie(duel.moba, candidate.mobaLane, entite.mobaLane))
+      cibleEffetCreatureAccessible(duel, cote, entite, autre(cote), candidate)
+      && (!duel.moba || mobaPartageVoie(duel.moba, candidate.mobaLane, entite.mobaLane))
       && rpgPriseEnCaleLegale(candidate, cardColors(carte), carte.abordage));
     victimes.sort((a, b) => (rpgCoutEntite(b) * 10 + b.atk + b.pv) - (rpgCoutEntite(a) * 10 + a.atk + a.pv));
     if (victimes[0]) prendreEnCale(duel, entite, victimes[0], null, autre(cote));
@@ -7324,7 +7421,7 @@ function journaliserArriveeAuSorcier(duel, carte, cibleId) {
   duel.log.push(`${carte.name} : ${amount} dégâts ${duel.moba ? 'à la voie adverse' : 'au sorcier adverse'}.`);
 }
 
-export function arriveeACibleLegale(duel, cote, carte, entiteId = null, attaquants = null) {
+export function arriveeACibleLegale(duel, cote, carte, entiteId = null, attaquants = null, sourcePrevue = null) {
   // La Dévoreuse vise uniquement une créature adverse dans le mode MOBA.
   const portee = duel.moba && carte?.id === 'la-devoreuse' ? 'ennemi' : arriveeCiblePortee(carte);
   if (!portee) return false;
@@ -7343,19 +7440,31 @@ export function arriveeACibleLegale(duel, cote, carte, entiteId = null, attaquan
     if (source && (carte.arrivee.type === 'exil-temporaire' || !rpgEstProtegee(source, cardColors(carte)))
       && !rpgEstProtegeeDesSorts(source, cardColors(carte), 'effet-creature')) return true;
   }
-  const sourceLane = duel.moba && duel[cote].creatures.find((e) => e.id === entiteId)?.mobaLane;
+  const sourceArrivee = duel[cote].creatures.find((e) => e.id === entiteId) ?? sourcePrevue;
+  const sourceLane = duel.moba && sourceArrivee?.mobaLane;
   return campsDePortee(cote, portee)
     .some((camp) => duel[camp].creatures.some((entite) => entite.id !== entiteId
+      && (!sourceArrivee || cibleEffetCreatureAccessible(duel, cote, sourceArrivee, camp, entite))
       && (!sourceLane || portee === 'allie' || mobaPartageVoie(duel.moba, entite.mobaLane, sourceLane))
       && (carte?.id !== 'gardienne-du-croissant' || !estSite(entite))
       && (!carte?.arrivee?.donneDefenseur || !estSite(entite))
-      && (!['renvoi-ou-destruction', 'exil-temporaire'].includes(carte.arrivee?.type) || !estSite(entite))
+      && (!['renvoi-ou-destruction', 'exil-temporaire'].includes(carte.arrivee?.type) || !siteProtege(entite))
       && (carte.arrivee?.type === 'exil-temporaire' || !rpgEstProtegee(entite, cardColors(carte)))
       && !rpgEstProtegeeDesSorts(entite, cardColors(carte), 'effet-creature')
       && cibleRespecteCoutMax(carte, entite)
       && rpgCibleEmbuscadeLegale(duel, cote, carte, entite)
       && (!rpgArriveeExigeAttaquant(duel, carte) || (attaquants ?? (duel.combatDeclare?.cote === autre(cote) ? duel.combatDeclare.attaquants : [])).includes(entite.id))
       && cibleRespecteTypeImprime(carte, entite)));
+}
+
+/** Portée de la désignation d'arrivée actuellement ouverte. */
+export function rpgCibleArriveeAPortee(duel, cote, cible) {
+  const attente = duel?.arriveeEnAttente;
+  if (!attente || attente.cote !== cote || attente.interceptionAttaque || armeById(attente.carteId)) return true;
+  const source = duel[cote]?.creatures.find((entite) => entite.id === attente.entiteId);
+  const carte = duelCardById(attente.carteId);
+  const camp = duel[cote]?.creatures.includes(cible) ? cote : autre(cote);
+  return cibleEffetCreatureAccessible(duel, cote, source, camp, cible, { cibleSoi: Boolean(carte?.arrivee?.cibleSoi) });
 }
 
 /**
@@ -7585,6 +7694,37 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
       return { ok: false, raison: 'emplacement' };
     }
   }
+  // La portée d'une cible désignée directement se vérifie avant paiement,
+  // depuis la case que la créature prendra effectivement.
+  const sansSacrifices = sacrifices.map((e) => e.id);
+  let casePrevue = emplacementChoisi;
+  if (casePrevue === null && sacrifice && lignesActives(duel)) {
+    const colonne = positionDe(sacrifice, cote)?.colonne;
+    const base = ligneDePose(carte) === RPG_LIGNE_FOND ? RPG_LIGNES_CASES : ligneDePose(carte) === RPG_LIGNE_FRONT ? 0 : null;
+    const souhait = Number.isInteger(colonne) && base !== null ? base + colonne : null;
+    if (souhait !== null && casesLibresPour(camp, carte, champMax(duel), sansSacrifices).includes(souhait)
+      && casesPoseOuvertes(duel, cote, sansSacrifices, carte).includes(souhait)) casePrevue = souhait;
+  }
+  if (casePrevue === null && duel.modeMana === RPG_MODE_MANA_ESSAI) {
+    const libres = casesLibresPour(camp, carte, champMax(duel), sansSacrifices);
+    casePrevue = lignesActives(duel)
+      ? libres.find((i) => casesPoseOuvertes(duel, cote, sansSacrifices, carte).includes(i)) ?? null
+      : libres[0] ?? null;
+  }
+  if (casePrevue === null && duel.modeMana !== RPG_MODE_MANA_ESSAI) {
+    const indexVictime = sacrifice ? camp.creatures.findIndex((e) => e.id === sacrifice.id) : -1;
+    casePrevue = indexVictime < 0 ? camp.creatures.length - sacrifices.length : Math.min(indexVictime, camp.creatures.length - sacrifices.length);
+  }
+  const voiePrevue = duel.moba && Number.isInteger(casePrevue)
+    ? (casePrevue < 2 ? 'left' : casePrevue === 2 ? 'center' : 'right') : null;
+  const sourcePrevue = { id: '__arrivee__', carteId, emplacement: casePrevue,
+    distance: Boolean(carte.distance), coupRapide: Boolean(carte.coupRapide),
+    ...(voiePrevue ? { mobaLane: mobaVoieCombat(duel.moba, cote, voiePrevue) } : {}) };
+  if (cibleId && cibleId !== 'sorcier' && arriveeCiblePortee(carte)) {
+    const campCible = duel[cote].creatures.some((e) => e.id === cibleId) ? cote : autre(cote);
+    const cible = duel[campCible].creatures.find((e) => e.id === cibleId);
+    if (cible && !cibleEffetCreatureAccessible(duel, cote, sourcePrevue, campCible, cible)) return { ok: false, raison: 'portee' };
+  }
   if (cibleId && arriveeCiblePortee(carte)) {
     const cibleArrivee = [...duel.joueur.creatures, ...duel.sorcier.creatures].find((candidate) => candidate.id === cibleId);
     if (cibleArrivee && rpgEstProtegeeDesSorts(cibleArrivee, cardColors(carte), 'effet-creature')) return { ok: false, raison: 'protection' };
@@ -7608,7 +7748,7 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
       if (cible && rpgEstProtegee(cible, cardColors(carte))) return { ok: false, raison: 'protection' };
       // Sans désignation, la pose n'est refusée que s'il reste une cible
       // légale — créature, ou sorcier quand la carte le permet.
-      if (!cibleId && !cibleDifferee && arriveeACibleLegale(duel, cote, carte, null, attaquantsArrivee)) {
+      if (!cibleId && !cibleDifferee && arriveeACibleLegale(duel, cote, carte, null, attaquantsArrivee, sourcePrevue)) {
         return { ok: false, raison: 'cible' };
       }
     }
@@ -7623,7 +7763,7 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
     if (cibleId && !cible) return { ok: false, raison: 'cible' };
     if (cible && !cibleRespecteCoutMax(carte, cible)) return { ok: false, raison: 'cible' };
     if (cible && rpgEstProtegee(cible, cardColors(carte))) return { ok: false, raison: 'protection' };
-    if (!cibleId && !cibleDifferee && arriveeACibleLegale(duel, cote, carte)) {
+    if (!cibleId && !cibleDifferee && arriveeACibleLegale(duel, cote, carte, null, null, sourcePrevue)) {
       return { ok: false, raison: 'cible' };
     }
   }
@@ -7637,7 +7777,7 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
       .flatMap((campCible) => vueApresSacrifices[campCible].creatures).find((e) => e.id === cibleId);
     if (cibleId && (!cible || !cibleRespecteCoutMax(carte, cible))) return { ok: false, raison: 'cible' };
     if (cible && rpgEstProtegee(cible, cardColors(carte))) return { ok: false, raison: 'protection' };
-    if (!cibleId && !cibleDifferee && arriveeACibleLegale(vueApresSacrifices, cote, carte)) return { ok: false, raison: 'cible' };
+    if (!cibleId && !cibleDifferee && arriveeACibleLegale(vueApresSacrifices, cote, carte, null, null, sourcePrevue)) return { ok: false, raison: 'cible' };
   }
   if (carte.arrivee?.type === 'destruction-navire') {
     // Le Kraken ne désigne qu'un navire adverse : une créature d'un autre
@@ -7649,7 +7789,7 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
     if (cible && !cibleRespecteTypeImprime(carte, cible)) return { ok: false, raison: 'cible' };
     if (cible && rpgEstProtegee(cible, cardColors(carte))) return { ok: false, raison: 'protection' };
     if (cible && rpgEstProtegeeDesSorts(cible, cardColors(carte), 'effet-creature')) return { ok: false, raison: 'protection' };
-    if (!cibleId && !cibleDifferee && arriveeACibleLegale(duel, cote, carte)) {
+    if (!cibleId && !cibleDifferee && arriveeACibleLegale(duel, cote, carte, null, null, sourcePrevue)) {
       return { ok: false, raison: 'cible' };
     }
   }
@@ -7659,8 +7799,7 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
     if (cibleId && !cible) return { ok: false, raison: 'cible' };
     if (cible && !cibleRespecteCoutMax(carte, cible)) return { ok: false, raison: 'cible' };
     if (cible && rpgEstProtegee(cible, cardColors(carte))) return { ok: false, raison: 'protection' };
-    if (!cibleId && !cibleDifferee && creatures.some((entite) => !rpgEstProtegee(entite, cardColors(carte))
-      && cibleRespecteCoutMax(carte, entite))) {
+    if (!cibleId && !cibleDifferee && arriveeACibleLegale(duel, cote, carte, null, null, sourcePrevue)) {
       return { ok: false, raison: 'cible' };
     }
   }
@@ -7672,7 +7811,8 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
   const seuilAbordagePose = seuilAbordage(carte, camp, prochainAbordageOffert, prochainAbordageSeuilPlein);
   if (seuilAbordagePose !== null && cibleId && !arriveeCiblePortee(carte)) {
     const cibleVisee = duel[autre(cote)].creatures.find((candidate) => candidate.id === cibleId);
-    if (!cibleVisee || !rpgPriseEnCaleLegale(cibleVisee, cardColors(carte), seuilAbordagePose)) {
+    if (!cibleVisee || !cibleEffetCreatureAccessible(duel, cote, sourcePrevue, autre(cote), cibleVisee)
+      || !rpgPriseEnCaleLegale(cibleVisee, cardColors(carte), seuilAbordagePose)) {
       return { ok: false, raison: 'cible' };
     }
   }
@@ -7680,13 +7820,13 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
   if (carte.arrivee?.type === 'retour-main' && carte.arrivee.adverseSeulement) {
     const cible = duel[autre(cote)].creatures.find((entite) => entite.id === cibleId);
     if (cibleId && !cible) return { ok: false, raison: 'cible' };
-    if (!cibleId && !cibleDifferee && arriveeACibleLegale(duel, cote, carte)) return { ok: false, raison: 'cible' };
+    if (!cibleId && !cibleDifferee && arriveeACibleLegale(duel, cote, carte, null, null, sourcePrevue)) return { ok: false, raison: 'cible' };
   }
   if (carte.arrivee?.type === 'renvoi-ou-destruction') {
     const cible = duel[autre(cote)].creatures.find((entite) => entite.id === cibleId);
-    if (cibleId && (!cible || estSite(cible) || !rpgCibleEmbuscadeLegale(duel, cote, carte, cible)
+    if (cibleId && (!cible || siteProtege(cible) || !rpgCibleEmbuscadeLegale(duel, cote, carte, cible)
       || rpgEstProtegee(cible, cardColors(carte)))) return { ok: false, raison: 'cible' };
-    if (!cibleId && !cibleDifferee && arriveeACibleLegale(duel, cote, carte)) return { ok: false, raison: 'cible' };
+    if (!cibleId && !cibleDifferee && arriveeACibleLegale(duel, cote, carte, null, null, sourcePrevue)) return { ok: false, raison: 'cible' };
   }
   if (carte.arrivee?.type === 'retour-main' && cibleId) {
     const cible = duel[autre(cote)].creatures.find((entite) => entite.id === cibleId)
@@ -7707,10 +7847,10 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
     const portee = arriveeCiblePortee(carte);
     const creatures = campsDePortee(cote, portee).flatMap((camp) => duel[camp].creatures);
     const cible = creatures.find((entite) => entite.id === cibleId);
-    if (cibleId && (!cible || ((carte.arrivee?.type === 'exil-temporaire' || carte.arrivee?.donneDefenseur) && estSite(cible)))) return { ok: false, raison: 'cible' };
+    if (cibleId && (!cible || ((carte.arrivee?.type === 'exil-temporaire' && siteProtege(cible)) || (carte.arrivee?.donneDefenseur && estSite(cible))))) return { ok: false, raison: 'cible' };
     if (cible && carte.arrivee?.type !== 'exil-temporaire' && rpgEstProtegee(cible, cardColors(carte))) return { ok: false, raison: 'protection' };
     if (!cibleId && !cibleDifferee && creatures.some((entite) =>
-      carte.arrivee?.type === 'exil-temporaire' ? !estSite(entite) : (!carte.arrivee?.donneDefenseur || !estSite(entite)) && !rpgEstProtegee(entite, cardColors(carte)))) {
+      carte.arrivee?.type === 'exil-temporaire' ? !siteProtege(entite) : (!carte.arrivee?.donneDefenseur || !estSite(entite)) && !rpgEstProtegee(entite, cardColors(carte)))) {
       return { ok: false, raison: 'cible' };
     }
   }
@@ -7870,7 +8010,7 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
     const attaques = attaquesInterceptables(duel, cote, entite);
     if (attaques.length && cibleDifferee) {
       const prises = Number.isFinite(seuilAbordagePose) && duel[autre(cote)].creatures
-        .some((victime) => rpgPriseEnCaleLegale(victime, cardColors(carte), seuilAbordagePose));
+        .some((victime) => cibleEffetCreatureAccessible(duel, cote, entite, autre(cote), victime) && rpgPriseEnCaleLegale(victime, cardColors(carte), seuilAbordagePose));
       duel.arriveeEnAttente = { cote, entiteId: entite.id, carteId, interceptionAttaque: true, attaquants: attaques,
         ...(prises ? { abordage: seuilAbordagePose } : {}) };
       rafraichirAuras(duel);
@@ -7898,7 +8038,7 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
     const priseAvantPiocheMoba = duel.moba && carte.id === 'le-cavalier-sans-nom' && (() => {
       const seuil = seuilAbordage(carte, camp, prochainAbordageOffert, prochainAbordageSeuilPlein);
       return seuil !== null && duel[autre(cote)].creatures.some((victime) =>
-        rpgPriseEnCaleLegale(victime, cardColors(carte), seuil));
+        cibleEffetCreatureAccessible(duel, cote, entite, autre(cote), victime) && rpgPriseEnCaleLegale(victime, cardColors(carte), seuil));
     })();
     if (cibleDifferee && !cibleId && (arriveeACibleLegale(duel, cote, carte, entite.id, attaquantsArrivee) || priseAvantPiocheMoba)) {
       const seuilAbordagePose = seuilAbordage(carte, camp, prochainAbordageOffert, prochainAbordageSeuilPlein);
@@ -7928,7 +8068,7 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
     const peutSuspendre = seuilAbordage(carte, camp, prochainAbordageOffert, prochainAbordageSeuilPlein) === null;
     let effetReserve = peutSuspendre && (duel.pvp || attendreReponseEffet || reponseIA)
       && attendreEffetCreature(duel, cote, carte.id, entite.id, cibleArrivee, 'arrivee', null, null, null,
-        { ...(entite.mobaLane ? { mobaLane: entite.mobaLane } : {}) });
+        { sourceArrivee: sourceEffetDepuisPresence(duel, cote, entite), ...(entite.mobaLane ? { mobaLane: entite.mobaLane } : {}) });
     let effetContreIA = false;
     if (effetReserve && reponseIA) {
       const repondante = rpgEffetsReponseDisponibles(duel, 'sorcier')[0];
@@ -7938,7 +8078,7 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
     }
     if (!effetReserve && !effetContreIA) {
       appliquer(duel, cote, carte.arrivee.attaquanteSeulement ? { ...carte.arrivee, amount: entite.atk } : effetArriveePourCible(carte, cibleArrivee), cibleArrivee,
-        entite.id, cardColors(carte), 'effet-creature', carte.id, null, { resoudreSoinSorcier, resoudreDegatsSorcier });
+        entite.id, cardColors(carte), 'effet-creature', carte.id, null, { resoudreSoinSorcier, resoudreDegatsSorcier, sourceArrivee: sourceEffetDepuisPresence(duel, cote, entite) });
       journaliserArriveeAuSorcier(duel, carte, cibleArrivee);
     }
   }
@@ -7954,7 +8094,7 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
   if (seuilAbordageArrivee !== null && !duel.arriveeEnAttente) {
     const couleursAbordage = cardColors(carte);
     const ciblesPossibles = () => duel[autre(cote)].creatures
-      .filter((victime) => rpgPriseEnCaleLegale(victime, couleursAbordage, seuilAbordageArrivee));
+      .filter((victime) => cibleEffetCreatureAccessible(duel, cote, entite, autre(cote), victime) && rpgPriseEnCaleLegale(victime, couleursAbordage, seuilAbordageArrivee));
     if (ciblesPossibles().length) {
       if (cibleDifferee && !cibleId) {
         duel.arriveeEnAttente = { cote, entiteId: entite.id, carteId, abordage: seuilAbordageArrivee };
@@ -7964,7 +8104,7 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
       }
       const cibleAbordage = (cibleId && !arriveeCiblePortee(carte))
         ? duel[autre(cote)].creatures.find((candidate) => candidate.id === cibleId)
-        : meilleurePriseAbordage(duel, autre(cote), couleursAbordage, seuilAbordageArrivee);
+        : ciblesPossibles().sort((a, b) => (rpgCoutEntite(b) * 10 + b.atk + b.pv) - (rpgCoutEntite(a) * 10 + a.atk + a.pv))[0];
       if (cibleAbordage && rpgPriseEnCaleLegale(cibleAbordage, couleursAbordage, seuilAbordageArrivee)) {
         journaliserFlashCarte(duel, cote, entite.id, carte.id, 'arrivee');
         prendreEnCale(duel, entite, cibleAbordage, null, autre(cote));
@@ -8021,7 +8161,7 @@ export function rpgResoudreArriveeCiblee(duel, cote, cibleId, options = null) {
   const hasArrivee = Boolean(portee) && !arriveeDejaResolue;
 
   const estCibleAbordage = hasAbordage
-    && duel[autre(cote)].creatures.some((c) => c.id === cibleId)
+    && duel[autre(cote)].creatures.some((c) => c.id === cibleId && (armeById(attente.carteId) || cibleEffetCreatureAccessible(duel, cote, entite, autre(cote), c)))
     && rpgPriseEnCaleLegale(duel[autre(cote)].creatures.find((c) => c.id === cibleId),
       cardColors(duelCardById(attente.carteId) ?? armeById(attente.carteId)), attente.abordage);
 
@@ -8099,8 +8239,10 @@ export function rpgResoudreArriveeCiblee(duel, cote, cibleId, options = null) {
     .flatMap((camp) => duel[camp].creatures)
     .find((candidate) => candidate.id === cibleId);
   if (!cible || ((carte?.id === 'gardienne-du-croissant' || carte?.arrivee?.donneDefenseur) && estSite(cible))) return { ok: false, raison: 'cible' };
+  const campCibleArrivee = duel[cote].creatures.includes(cible) ? cote : autre(cote);
+  if (!cibleEffetCreatureAccessible(duel, cote, entite, campCibleArrivee, cible, { cibleSoi: Boolean(carte?.arrivee?.cibleSoi) })) return { ok: false, raison: 'portee' };
   if (!rpgCibleEmbuscadeLegale(duel, cote, carte, cible)) return { ok: false, raison: 'cible' };
-  if (['renvoi-ou-destruction', 'exil-temporaire'].includes(carte?.arrivee?.type) && estSite(cible)) return { ok: false, raison: 'cible' };
+  if (['renvoi-ou-destruction', 'exil-temporaire'].includes(carte?.arrivee?.type) && siteProtege(cible)) return { ok: false, raison: 'cible' };
   if (rpgArriveeExigeAttaquant(duel, carte) && !(attente.attaquants ?? []).includes(cible.id)) return { ok: false, raison: 'cible' };
   // « une AUTRE créature » : celle qui porte l'arrivée ne se désigne jamais
   // elle-même — l'exil du Susanoo, qui choisit pourtant dans les deux camps,
@@ -8123,7 +8265,7 @@ export function rpgResoudreArriveeCiblee(duel, cote, cibleId, options = null) {
     if (!Array.isArray(ids) || ids.length < 1 || ids.length > 2 || ids[0] !== cibleId
       || new Set(ids).size !== ids.length || ids.some((id) => {
         const target = duel[autre(cote)].creatures.find((entity) => entity.id === id);
-        return !target || rpgEstProtegee(target, cardColors(carte))
+        return !target || !cibleEffetCreatureAccessible(duel, cote, entite, autre(cote), target) || rpgEstProtegee(target, cardColors(carte))
           || !duel.moba.lanes.some((lane) => lane.active && lane.slots[autre(cote)].includes(id));
       })) return { ok: false, raison: 'cible' };
   }
@@ -8135,7 +8277,7 @@ export function rpgResoudreArriveeCiblee(duel, cote, cibleId, options = null) {
   const reponseIA = !duel.pvp && !duel.moba && cote === 'joueur';
   let effetEnAttente = !arriveeSuivante && (duel.pvp || duel.moba || reponseIA)
     && attendreEffetCreature(duel, cote, carte.id, entite.id, cible.id, 'arrivee', null, null, null,
-      { ...(entite.mobaLane ? { mobaLane: entite.mobaLane } : {}),
+      { sourceArrivee: sourceEffetDepuisPresence(duel, cote, entite), ...(entite.mobaLane ? { mobaLane: entite.mobaLane } : {}),
         ...(options?.ciblesOniMoba ? { ciblesOniMoba: [...options.ciblesOniMoba] } : {}) });
   let contreIA = false;
   if (effetEnAttente && reponseIA) {
@@ -8146,7 +8288,7 @@ export function rpgResoudreArriveeCiblee(duel, cote, cibleId, options = null) {
   }
   if (!effetEnAttente && !contreIA) {
     appliquer(duel, cote, carte.arrivee.attaquanteSeulement ? { ...carte.arrivee, amount: entite.atk } : effetArriveePourCible(carte, cible.id), cible.id,
-      entite.id, cardColors(carte), 'effet-creature', carte.id, null, options);
+      entite.id, cardColors(carte), 'effet-creature', carte.id, null, { ...options, sourceArrivee: sourceEffetDepuisPresence(duel, cote, entite) });
   }
   rafraichirAuras(duel);
   rpgActionsEtat(duel);
@@ -8161,6 +8303,23 @@ export function rpgResoudreArriveeCiblee(duel, cote, cibleId, options = null) {
  * table appelle ce nettoyage avant de continuer, et le moteur le refait
  * lui-même à chaque désignation.
  */
+/** Cibles de mort partagées par le moteur et les interfaces. */
+export function rpgCiblesDestructionLegales(duel, attente = duel?.destructionsEnAttente?.[0]) {
+  if (!attente || !duel?.[attente.cote]) return [];
+  const carte = duelCardById(attente.carteId);
+  if (!carte) return [];
+  const allie = carte.destruction?.type === 'exil-temporaire';
+  const camp = allie ? attente.cote : autre(attente.cote);
+  const source = attente.sourceMort;
+  return duel[camp].creatures.filter((entite) =>
+    // Les anciennes sauvegardes ne contiennent pas de position de mort.
+    (!Number.isInteger(source?.emplacement) || cibleEffetCreatureAccessible(duel, attente.cote, source, camp, entite))
+    && (allie ? !siteProtege(entite) : !rpgEstProtegee(entite, cardColors(carte))
+      && !rpgEstProtegeeDesSorts(entite, cardColors(carte), 'effet-creature'))
+    && (!duel.moba || duel.moba.lanes.some((voie) => mobaVoieJouable(duel.moba, camp, voie.id) && voie.slots[camp].includes(entite.id)))
+    && (!duel.moba || !attente.mobaLane || mobaPartageVoie(duel.moba, entite.mobaLane, attente.mobaLane)));
+}
+
 export function rpgDissiperDestructionsSansCible(duel) {
   const attentes = duel.destructionsEnAttente;
   if (!attentes?.length) return 0;
@@ -8169,10 +8328,7 @@ export function rpgDissiperDestructionsSansCible(duel) {
   for (const attente of attentes) {
     const carte = duelCardById(attente.carteId);
     const allie = carte?.destruction?.type === 'exil-temporaire';
-    const legales = duel[allie ? attente.cote : autre(attente.cote)].creatures
-      .filter((entite) => (!duel.moba || !attente.mobaLane || mobaPartageVoie(duel.moba, entite.mobaLane, attente.mobaLane))
-        && (allie ? !estSite(entite) : !rpgEstProtegee(entite, cardColors(carte))
-      && !rpgEstProtegeeDesSorts(entite, cardColors(carte), 'effet-creature')));
+    const legales = rpgCiblesDestructionLegales(duel, attente);
     if (legales.length) {
       restantes.push(attente);
       continue;
@@ -8198,9 +8354,7 @@ export function rpgResoudreDestructionCiblee(duel, cote, cibleId) {
   const carte = duelCardById(attente.carteId);
   const adv = autre(cote);
   const allie = carte?.destruction?.type === 'exil-temporaire';
-  const legales = duel[allie ? cote : adv].creatures.filter((entite) => (!duel.moba || !attente.mobaLane || mobaPartageVoie(duel.moba, entite.mobaLane, attente.mobaLane))
-    && (allie ? !estSite(entite) : !rpgEstProtegee(entite, cardColors(carte))
-      && !rpgEstProtegeeDesSorts(entite, cardColors(carte), 'effet-creature')));
+  const legales = rpgCiblesDestructionLegales(duel, attente);
   if (!legales.length) {
     duel.destructionsEnAttente.shift();
     return { ok: false, raison: 'aucune-cible' };
@@ -8209,7 +8363,7 @@ export function rpgResoudreDestructionCiblee(duel, cote, cibleId) {
   if (!cible) return { ok: false, raison: 'cible' };
   duel.destructionsEnAttente.shift();
   if (!allie && !duel.destructionsEnAttente.length && (duel.pvp || duel.moba || cote === 'joueur')
-    && attendreEffetCreature(duel, cote, attente.carteId, attente.sourceEntiteId, cible.id, 'destruction')) {
+    && attendreEffetCreature(duel, cote, attente.carteId, attente.sourceEntiteId, cible.id, 'destruction', null, null, null, { sourceMort: attente.sourceMort })) {
     if (attente.mobaLane) duel.effetCreatureEnAttente.mobaLane = attente.mobaLane;
     if (!duel.pvp && !duel.moba) {
       const repondante = rpgEffetsReponseDisponibles(duel, autre(cote))[0];
@@ -8220,7 +8374,7 @@ export function rpgResoudreDestructionCiblee(duel, cote, cibleId) {
   }
   if (allie) exilerPourFinDeTour(duel, cote, cible, attente.carteId);
   else appliquer(duel, cote, carte.destruction, cible.id, null, cardColors(carte), 'effet-creature', attente.carteId, null,
-    { mobaLane: attente.mobaLane, projectileSource: { cote, id: attente.sourceEntiteId } });
+    { sourceMort: attente.sourceMort, mobaLane: attente.mobaLane, projectileSource: { cote, id: attente.sourceEntiteId } });
   rpgActionsEtat(duel);
   traiterEffetsMortEnFile(duel);
   reprendreTransitionRetours(duel);
@@ -8239,13 +8393,13 @@ export function rpgCiblesContresortBoualem(duel) {
   const a = duel?.boualemEnAttente;
   if (!a) return [];
   return ciblesContresortBoualem(duel, a.cote, a.cibleId, a.sourceElement, a.sourceType, a.effet,
-    a.optionsActivation && a.effet?.type === 'combat' ? a.sauf : null, a.sourceActivation, a.sourceCote).map(({ entite }) => entite.id);
+    a.optionsActivation && a.effet?.type === 'combat' ? a.sauf : null, a.sourceActivation, a.sourceCote, a.sourceEffet).map(({ entite }) => entite.id);
 }
 
 export function rpgResoudreContresortBoualem(duel, cote, cibleId) {
   const attente = duel.boualemEnAttente;
   if (!attente || attente.cote !== cote) return { ok: false, raison: 'aucune-attente' };
-  const legales = ciblesContresortBoualem(duel, cote, attente.cibleId, attente.sourceElement, attente.sourceType, attente.effet, attente.optionsActivation && attente.effet?.type === 'combat' ? attente.sauf : null, attente.sourceActivation, attente.sourceCote);
+  const legales = ciblesContresortBoualem(duel, cote, attente.cibleId, attente.sourceElement, attente.sourceType, attente.effet, attente.optionsActivation && attente.effet?.type === 'combat' ? attente.sauf : null, attente.sourceActivation, attente.sourceCote, attente.sourceEffet);
   if (!legales.length) {
     duel.boualemEnAttente = null;
     duel.log.push('Boualem contre l’effet qui le ciblait ; aucune nouvelle cible légale, l’effet est annulé.');
@@ -8258,7 +8412,7 @@ export function rpgResoudreContresortBoualem(duel, cote, cibleId) {
   if (attente.effet) {
     appliquer(duel, attente.sourceCote, attente.effet, cible.entite.id,
       attente.sauf ?? null, attente.sourceElement, attente.sourceType, attente.sourceCarteId,
-      cible.camp, attente.optionsActivation ?? null);
+      cible.camp, attente.sourceEffet ? { sourceArrivee: attente.sourceEffet } : attente.optionsActivation ?? null);
   } else if (attente.montant !== null && attente.montant !== undefined) {
     if (!paradeZoneBloque(duel, cible.entite, attente.sourceType, cible.camp, attente.sourceCote, attente.couleur))
       rpgBlesserCreature(duel, cible.camp, cible.entite.id, attente.montant, attente.couleur, null, attente.sourceType, attente.sourceCarteId, null, attente.sourceCote);
@@ -8278,7 +8432,7 @@ export function rpgResoudreContresortBoualem(duel, cote, cibleId) {
 export function rpgDissiperContresortBoualem(duel) {
   const attente = duel.boualemEnAttente;
   if (!attente) return false;
-  const legales = ciblesContresortBoualem(duel, attente.cote, attente.cibleId, attente.sourceElement, attente.sourceType, attente.effet, attente.optionsActivation && attente.effet?.type === 'combat' ? attente.sauf : null, attente.sourceActivation, attente.sourceCote);
+  const legales = ciblesContresortBoualem(duel, attente.cote, attente.cibleId, attente.sourceElement, attente.sourceType, attente.effet, attente.optionsActivation && attente.effet?.type === 'combat' ? attente.sauf : null, attente.sourceActivation, attente.sourceCote, attente.sourceEffet);
   if (legales.length) return false;
   duel.boualemEnAttente = null;
   duel.log.push('Boualem contre l’effet qui le ciblait ; aucune nouvelle cible légale, l’effet est annulé.');
@@ -8433,7 +8587,7 @@ export function rpgCiblesArmeLegales(duel, cote, entiteId) {
   if (!['tous', 'ennemi'].includes(carte?.activation?.cible)) return [];
   const camps = carte.activation.cible === 'tous' ? [cote, autre(cote)] : [autre(cote)];
   return camps.flatMap(camp => duel[camp].creatures
-    .filter(e => !estSite(e) && !rpgEstProtegee(e, cardColors(carte))
+    .filter(e => !siteProtege(e) && !rpgEstProtegee(e, cardColors(carte))
       && (!duel.moba || mobaPartageVoie(duel.moba, porteur.mobaLane, e.mobaLane)))
     .map(e => e.id));
 }
@@ -8591,6 +8745,7 @@ export function rpgAttaquerCreature(duel, cote, entiteId, cibleId) {
   if (!duel.moba && duel.modeMana === RPG_MODE_MANA_ESSAI
     && !rpgCiblesIndividuellesClassique(duel, cote, entiteId).cibles.includes(cibleId)) return { ok: false, raison: 'cible' };
   const sansReponse = frappeSansReponse(attaquant, cible);
+  rpgConsommerInfiltration(attaquant);
   // Toute attaque déclarée passe par une bannière : celle du Daimyō grandit
   // l'attaquant Samouraï avant les blessures, comme dans `rpgLancerAttaque`.
   appliquerBannieresAttaque(duel, cote, [attaquant]);
@@ -8724,7 +8879,7 @@ function entiteCiblableParSort(entite, carte) {
   return Boolean(entite)
     && !rpgEstProtegee(entite, cardColors(carte))
     && !rpgEstProtegeeDesSorts(entite, cardColors(carte))
-    && !estSite(entite) && cibleRespecteCoutMax(carte, entite);
+    && !siteProtege(entite) && cibleRespecteCoutMax(carte, entite);
 }
 
 /** Portées qui frappent une zone sans désigner une seule créature. Même si
@@ -9012,7 +9167,7 @@ export function rpgLancerMagie(duel, cote, carteId, cibleId = null, cibleAllieeI
     if (!idVise || idVise === 'sorcier') continue;
     const visee = [...duel.joueur.creatures, ...duel.sorcier.creatures]
       .find((entite) => entite.id === idVise);
-    if (rpgEstProtegeeDesSorts(visee, cardColors(carte)) || estSite(visee)) return { ok: false, raison: 'protection' };
+    if (rpgEstProtegeeDesSorts(visee, cardColors(carte)) || siteProtege(visee)) return { ok: false, raison: 'protection' };
   }
 
   // Le Lien qui exige une cible supplémentaire : sans créature adverse
@@ -9067,7 +9222,7 @@ export function rpgLancerMagie(duel, cote, carteId, cibleId = null, cibleAllieeI
   }
   if (carte.effet.type === 'destruction-cible') {
     const cible = [...camp.creatures, ...duel[adv].creatures].find((entite) => entite.id === cibleId);
-    if (!cible || estSite(cible) || !cibleRespecteCoutMax(carte, cible)) return { ok: false, raison: 'cible' };
+    if (!cible || siteProtege(cible) || !cibleRespecteCoutMax(carte, cible)) return { ok: false, raison: 'cible' };
     if (rpgEstProtegee(cible, cardColors(carte)) || rpgEstProtegeeDesSorts(cible, cardColors(carte))) return { ok: false, raison: 'protection' };
   }
   if (carte.effet.type === 'destruction-arme') {
@@ -9836,6 +9991,9 @@ export function rpgLancerAttaque(
     repartitionFinale[attaquant.id] = distribution;
   }
 
+  // Le combat historique se résout d'un seul tenant ; garder l'état pour
+  // les calculs, puis le consommer même en cas de fin de partie anticipée.
+  try {
   const resume = {
     frappeSorcier: 0,
     furies: [],
@@ -9906,6 +10064,12 @@ export function rpgLancerAttaque(
     renvoisCiblesSphere = resolution.disparus;
     const annules = new Set(frappesRapides.filter((frappe) => frappe.annule).map((frappe) => frappe.attaquantId));
     resume.critiques = resume.critiques.filter((critique) => !annules.has(critique.entiteId));
+  }
+  // Le signal suit le résultat réel, après les éventuelles annulations par la Sphère.
+  for (const frappe of frappesRapides) {
+    if (frappe.rate && !frappe.annule) journaliserAnimationCombat(duel, {
+      type: 'attaque-ratee', cote, entiteId: frappe.attaquantId,
+    });
   }
   // Les jets de gel sont résolus seulement après validation de la répartition,
   // pour qu'une déclaration invalide ne modifie jamais le duel.
@@ -10348,6 +10512,9 @@ export function rpgLancerAttaque(
   if (cote === duel.tour) duel.phase = 'principale2';
   rpgActionsEtat(duel);
   return { ok: true, resume };
+  } finally {
+    for (const attaquant of attaquants) rpgConsommerInfiltration(attaquant);
+  }
 }
 
 /** Échange individuel commun : les blessures des deux combattants sont
@@ -10381,7 +10548,7 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
   }
   if (cible) {
     const cibleAvant = { ...cible };
-    const sansReponse = frappeSansReponse(attaquant, cible);
+    const sansReponse = estSite(cible) || frappeSansReponse(rpgAttaquantPourInfiltration(attaquant, duel.combatDeclare?.cibleIndividuelle?.infiltrationAnnoncee), cible);
     const rate = (
       (ciblee && !estGelee(attaquant) && !armeCarteDe(attaquant)?.coupRapideImmanquable && rng() < RPG_COUP_RAPIDE_ECHEC_CHANCE)
       || (attaquant.distance && !armeCarteDe(attaquant)?.immanquable && !estGelee(attaquant) && rng() < RPG_DISTANCE_ECHEC_CHANCE)
@@ -10454,6 +10621,10 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
       annule = true;
     } else {
       cible = duel[adv].creatures.find((e) => e.id === cibleId);
+      if (rate) {
+        resume.attaquesRatees = [{ attaquantId, attaquant: attaquant.name, ciblee: Boolean(ciblee) }];
+        journaliserAnimationCombat(duel, { type: 'attaque-ratee', cote, entiteId: attaquantId });
+      }
       if (!rate) {
         gelerAdversaireDePorteur(duel, attaquant, cible);
         if (auContact && !sansReponse) gelerAdversaireDePorteur(duel, cible, attaquant);
@@ -10504,7 +10675,7 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
         }
         if (ciblee) {
           const defenseur = duel[adv].creatures.find((e) => e.id === cibleId) ?? cibleAvant;
-          riposteSurAttaqueCiblee(duel, defenseur, cote, attaquantId);
+          if (!sansReponse) riposteSurAttaqueCiblee(duel, defenseur, cote, attaquantId);
           if (!sansReponse && coup.contreAttaqueAtteinte) riposteDeContreAttaque(duel, defenseur, { type: 'creature', cote, entiteId: attaquantId });
         }
         if (exces > 0 && touche && !duel.moba?.winner) {
@@ -10517,7 +10688,7 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
         // Les renvois « après les blessures » suivent l'échange ordinaire en
         // Duel comme en MOBA, même si le bloqueur a été détruit par ce coup.
         if (auContact && !sansReponse && !duel.moba?.winner) resoudreCapaciteBlocage(duel, adv, cibleId, attaquantId, true, cibleAvant);
-      } else if (ciblee) riposteSurAttaqueCiblee(duel, cibleAvant, cote, attaquantId);
+      } else if (ciblee && !sansReponse) riposteSurAttaqueCiblee(duel, cibleAvant, cote, attaquantId);
     }
   } else if (!duel.brouillardCombat && !duel.brouillardCombatVoies?.includes(lane)) {
     const force = calculForce(attaquant);
@@ -10535,7 +10706,7 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
   }
   if (annule) duel.log.push(`${attaquant.name} ne trouve plus sa cible : son attaque est annulée.`);
   else if (cibleId === null) duel.log.push(`${attaquant.name} frappe ${classique ? 'le sorcier adverse' : 'sa voie adverse'} (${degatsVoie} dégâts).`);
-  else if (resume.coupsRapides[0]?.rate) duel.log.push(`${attaquant.name} rate son Attaque ciblée contre ${cible?.name ?? 'sa cible'}.`);
+  else if (resume.attaquesRatees?.length) duel.log.push(`${attaquant.name} rate son ${ciblee ? 'Attaque ciblée' : 'attaque à distance'} contre ${cible?.name ?? 'sa cible'}.`);
   else duel.log.push(`${attaquant.name} attaque ${cible?.name ?? 'sa cible'} (${degatsCreature} dégâts).`);
   if (!duel.moba?.winner && !annule) {
     declencherArmesAttaquants(duel, cote, [{ id: attaquantId, armeId, mobaLane: lane, creature: degatsCreature, sorcier: degatsVoie, cibles: [] }], { inclureAttaque: !classique });
@@ -10622,6 +10793,7 @@ export function rpgAttaquerSorcier(duel, cote, entiteId, cibleCreatureId = null)
   // l'attaquant avant sa frappe. L’Attaque ciblée, plus haut, est passée par
   // `rpgLancerAttaque` et a déjà reçu son déclenchement.
   appliquerBannieresAttaque(duel, cote, [attaquant]);
+  rpgConsommerInfiltration(attaquant);
   attaquant.attaquee = true;
   let frappeSorcier = 0;
   if (duel.brouillardCombat) {
@@ -10728,7 +10900,11 @@ function resoudreSite(duel, cote, entite, carte) {
     return;
   }
   if (recompense === 'effets') {
-    duel.log.push(`${carte.name} accomplit sa promesse.`);
+    entite.siteEveille = true;
+    entite.indestructible = false;
+    entite.pv = entite.pvMax = entite.def = 10;
+    duel.log.push(`${carte.name} s’éveille avec 10 PV.`);
+    rafraichirAuras(duel);
     const options = duel.moba && entite.mobaLane ? {
       mobaLane: entite.mobaLane,
       resoudreSoinSorcier: ({ amount }) => {
@@ -10740,17 +10916,14 @@ function resoudreSite(duel, cote, entite, carte) {
         soinsCreatureMoba.set(duel, events);
       },
       resoudreDegatsSorcier: ({ amount }) => {
-        // Une conquête peut évacuer la voie entière : le site achevé rejoint
-        // son cimetière avant que la voie ne disparaisse.
-        terminerSite(duel, cote, entite.id);
         return mobaPerdreVieAdverse(duel, cote, entite.mobaLane, amount);
       },
     } : null;
     for (const effet of carte.site.effets ?? []) {
-      if (duel.moba?.winner) break;
+      if (duel.moba?.winner || !duel[cote].creatures.some((e) => e.id === entite.id)) break;
+      if (effet.type === 'buff') continue; // Aura de présence, calculée séparément.
       appliquer(duel, cote, effet, null, entite.id, cardColors(carte), 'capacite', carte.id, null, options);
     }
-    terminerSite(duel, cote, entite.id);
     return;
   }
   if (recompense !== 'bimini') return;
@@ -11069,7 +11242,10 @@ export function rpgFinDeTour(duel) {
   if (duel.destructionsEnAttente?.length) return duel;
   // Une attaque interrompue qu'on n'a pas reprise ne conserve pas son
   // déclenchement de Bannière pour le prochain tour.
-  for (const entite of duel[duel.tour].creatures) delete entite.repriseAttaqueIndividuelle;
+  for (const entite of duel[duel.tour].creatures) {
+    delete entite.repriseAttaqueIndividuelle;
+    delete entite.repriseInfiltrationAnnoncee;
+  }
   duel.phase = 'fin';
   duel.finDeTour = null;
   while (duel.defausseEnAttente?.restant > 0 && duel[duel.defausseEnAttente.cote]?.main.length) {
@@ -11327,10 +11503,33 @@ export function rpgSorcierAnnonceSuivante(duel, rng = Math.random) {
     const vueCible = carte?.arrivee?.type === 'destruction-cible' && carte.arrivee.portee === 'tous'
       ? { ...duel, sorcier: { ...duel.sorcier, creatures: duel.sorcier.creatures.filter((e) => !(coup.sacrificeIds ?? []).includes(e.id)) } }
       : duel;
-    const cibleId = coup.cibleId
+    let cibleDisponibleAnnonce = false;
+    let cibleId = coup.cibleId
       ?? (arriveeCiblePortee(carte) ? rpgCibleAuto(vueCible, 'sorcier', carte) : null);
+    if (arriveeCiblePortee(carte)) {
+      const exclus = coup.sacrificeIds ?? [];
+      const libres = casesLibresPour(duel.sorcier, carte, champMax(duel), exclus);
+      let casePrevue = lignesActives(duel) ? libres.find((i) => casesPoseOuvertes(duel, 'sorcier', exclus, carte).includes(i)) : libres[0];
+      const victime = duel.sorcier.creatures.find((e) => e.id === exclus[0]);
+      if (victime && lignesActives(duel)) {
+        const base = ligneDePose(carte) === RPG_LIGNE_FOND ? RPG_LIGNES_CASES : ligneDePose(carte) === RPG_LIGNE_FRONT ? 0 : null;
+        const colonne = positionDe(victime, 'sorcier')?.colonne;
+        const souhaitee = base !== null && Number.isInteger(colonne) ? base + colonne : null;
+        if (libres.includes(souhaitee) && casesPoseOuvertes(duel, 'sorcier', exclus, carte).includes(souhaitee)) casePrevue = souhaitee;
+      }
+      if (duel.modeMana !== RPG_MODE_MANA_ESSAI) {
+        const indexVictime = victime ? duel.sorcier.creatures.findIndex((e) => e.id === victime.id) : -1;
+        casePrevue = indexVictime < 0 ? duel.sorcier.creatures.length - exclus.length : Math.min(indexVictime, duel.sorcier.creatures.length - exclus.length);
+      }
+      const source = { id: '__arrivee__', carteId: carte.id, emplacement: casePrevue, distance: Boolean(carte.distance), coupRapide: Boolean(carte.coupRapide) };
+      const vueLegale = { ...vueCible };
+      for (const camp of ['joueur', 'sorcier']) vueLegale[camp] = { ...vueCible[camp], creatures: vueCible[camp].creatures.filter((e) => !exclus.includes(e.id) && cibleEffetCreatureAccessible(duel, 'sorcier', source, camp, e)) };
+      cibleDisponibleAnnonce = arriveeACibleLegale(vueCible, 'sorcier', carte, null, null, source);
+      const candidate = ['joueur', 'sorcier'].some((camp) => vueLegale[camp].creatures.some((e) => e.id === cibleId));
+      if (cibleId !== 'sorcier' && !candidate) cibleId = rpgCibleAuto(vueLegale, 'sorcier', carte);
+    }
     if (!invocationPossible(duel, 'sorcier', carte)) { refuses.add(coup.carteId); continue; }
-    if (!cibleId && arriveeCiblePortee(carte) && arriveeACibleLegale(vueCible, 'sorcier', carte)) {
+    if (!cibleId && arriveeCiblePortee(carte) && cibleDisponibleAnnonce) {
       // La carte exige une cible, il en reste une sur la table, et rien n'a
       // pu être désigné : elle n'est pas jouable. On l'écarte.
       refuses.add(coup.carteId);
