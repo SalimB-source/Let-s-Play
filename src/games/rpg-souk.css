@@ -1176,7 +1176,7 @@
   aspect-ratio: 176 / 238;
   padding: 0;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--rpg-card-radius, 6px);
   background: transparent;
   box-shadow: none;
   perspective: 900px;
@@ -1579,7 +1579,7 @@
   display: grid;
   padding: 10px;
   border: 1px solid #bd9650;
-  border-radius: 12px;
+  border-radius: var(--rpg-card-radius, 6px);
   pointer-events: none;
   transform: rotateY(180deg);
   background:

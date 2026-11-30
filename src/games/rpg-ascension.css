@@ -141,8 +141,8 @@
 .rpg-ascension-card-preview .rpg-ascension-prepare:disabled { border-color: #65563d; background: #383025; color: #938267; cursor: not-allowed; }
 .rpg-ascension-preview-unavailable { flex: 1 0 100%; margin: 0; color: #b8a887; font: 11px/1.4 system-ui, sans-serif; text-align: center; }
 .rpg-ascension-preview-fallback { display: flex; align-items: center; gap: 20px; width: min(600px, 90vw); margin: 0; color: #e9d7b3; }
-.rpg-ascension-preview-fallback-art { position: relative; display: block; flex: 0 0 min(220px, 35vw); width: min(220px, 35vw); }
-.rpg-ascension-preview-fallback-art > img { display: block; width: 100%; }
+.rpg-ascension-preview-fallback-art { position: relative; display: block; flex: 0 0 min(220px, 35vw); width: min(220px, 35vw); border-radius: var(--rpg-card-radius, 6px); }
+.rpg-ascension-preview-fallback-art > img { display: block; width: 100%; border-radius: inherit; }
 .rpg-ascension-note { color: #bbaa8a; font: 11px/1.4 system-ui, sans-serif; }
 
 /* La préparation se fait sur la table ; seul un petit bandeau de confirmation

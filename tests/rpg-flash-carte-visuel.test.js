@@ -6,13 +6,15 @@ const css = readFileSync(new URL('../src/games/rpg-flash-carte.css', import.meta
 const composant = readFileSync(new URL('../src/games/RpgFlashCarte.jsx', import.meta.url), 'utf8');
 
 test('la carte est agrandie tout en restant dans le viewport, même en paysage', () => {
-  assert.match(css, /width:\s*min\(64vw,\s*320px,\s*53vh\)/);
+  assert.match(css, /--rpg-flash-largeur:\s*min\(76vw,\s*440px,\s*68vh\)/);
+  assert.match(css, /\.rpg-flash-site__carte\s*\{[^}]*width:\s*var\(--rpg-flash-largeur\)/s);
+  assert.match(css, /\.rpg-flash-site__sonar\s*\{[^}]*width:\s*var\(--rpg-flash-largeur\)/s);
   assert.match(css, /aspect-ratio:\s*4\s*\/\s*5/);
-  for (const [largeur, hauteur] of [[1440, 900], [390, 844], [844, 390], [320, 568]]) {
-    const largeurCarte = Math.min(largeur * .64, 320, hauteur * .53);
-    assert.ok(largeurCarte <= largeur * .64);
-    assert.ok(largeurCarte * 5 / 4 <= hauteur * .6625);
-    assert.ok(largeurCarte > Math.min(largeur * .31, 190, hauteur * .28));
+  for (const [largeur, hauteur] of [[1440, 900], [390, 844], [844, 390], [320, 568], [320, 220]]) {
+    const largeurCarte = Math.min(largeur * .76, 440, hauteur * .68);
+    assert.ok(largeurCarte <= largeur * .76);
+    assert.ok(largeurCarte * 5 / 4 <= hauteur * .85 + 1e-6);
+    assert.ok(largeurCarte > Math.min(largeur * .64, 320, hauteur * .53));
   }
 });
 
