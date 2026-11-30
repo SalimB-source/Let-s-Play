@@ -6,6 +6,7 @@ import { useTheme } from '../theme/ThemeContext';
 import LanguageSwitcher from './LanguageSwitcher';
 import { useAuth } from '../auth/AuthContext';
 import { estRouteConnexionSablier } from '../games/rpgConnexionRoute';
+import { PAGE_JEUX_ACTIVEE } from '../featureFlags';
 import SEO from './SEO';
 // L'index de recherche (actus, tests, dossiers, sorties, quizz) pèse à lui
 // seul plus lourd que la barre : il n'est chargé qu'au premier geste de
@@ -395,6 +396,8 @@ export default function Layout({ children }) {
 
   /* L'entrée Actus ouvre le hub éditorial ; son menu donne aussi un accès direct
      à News, Tests, Dossiers et DZ Dev. */
+  /* La vitrine « Nos jeux » est retirée du menu tant que `PAGE_JEUX_ACTIVEE`
+     vaut `false` (voir `featureFlags.js`) — la réactiver la remet en place. */
   const primaryLinks = [
     { to: '/', label: t.nav.home, num: '01', desc: 'HOME / INDEX' },
     {
@@ -407,7 +410,9 @@ export default function Layout({ children }) {
       ],
     },
     { to: '/communaute', label: t.nav.community || 'Communauté', num: '03', desc: 'COMMUNITY / TALK' },
-    { to: '/jeu', label: t.nav.videoGames || t.nav.games || t.nav.game, num: '04', desc: 'ARCADE / MIRAGE RUSH · VICE CITY RUSH', aliases: ['/jeux', '/jeux-video', '/lets-play'] },
+    ...(PAGE_JEUX_ACTIVEE
+      ? [{ to: '/jeu', label: t.nav.videoGames || t.nav.games || t.nav.game, num: '04', desc: 'ARCADE / MIRAGE RUSH · VICE CITY RUSH', aliases: ['/jeux', '/jeux-video', '/lets-play'] }]
+      : []),
     { to: '/quizz', label: t.nav.quiz, num: '05', desc: 'QUIZZ / SURVIVAL', aliases: ['/quiz', '/quizzes'] },
   ];
 
@@ -900,7 +905,7 @@ export default function Layout({ children }) {
           <Link to="/dossiers">{t.nav.dossiers}</Link>
           <Link to="/communaute">{t.nav.community || 'Communauté'}</Link>
           <Link to="/quizz">{t.nav.quiz}</Link>
-          <Link to="/jeu">{t.nav.videoGames || t.nav.games || t.nav.game}</Link>
+          {PAGE_JEUX_ACTIVEE && <Link to="/jeu">{t.nav.videoGames || t.nav.games || t.nav.game}</Link>}
           <a href="https://www.instagram.com/letsplay.officiel/" target="_blank" rel="noreferrer">Instagram</a>
           <a href="https://www.youtube.com/@letsplay.officiel" target="_blank" rel="noreferrer">YouTube</a>
           <span>{t.footer.copyright}</span>
