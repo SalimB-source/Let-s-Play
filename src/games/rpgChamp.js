@@ -40,6 +40,8 @@
  * diagonale ou derrière, tant qu'elle est à une case ».
  */
 
+import { casesEmpreinte, largeurEntite } from './rpgEmpreinteBase.js';
+
 // Aucune importation de `rpgLignes.js` : ce module est le socle géométrique,
 // et les lignes s'appuient sur lui (`attaqueDirecteSurLesLignes`). La constante
 // est répétée plutôt que d'ouvrir un cycle entre les deux fichiers.
@@ -130,7 +132,15 @@ export function distanceDeGrille(a, b) {
 
 /** La distance entre deux créatures, chacune avec son camp propriétaire. */
 export function distanceEntreCreatures(a, coteA, b, coteB) {
-  return distanceDeGrille(positionDe(a, coteA), positionDe(b, coteB));
+  const pa = positionDe(a, coteA), pb = positionDe(b, coteB);
+  if (!pa || !pb) return null;
+  const ca = casesEmpreinte(pa.index, largeurEntite(a));
+  const cb = casesEmpreinte(pb.index, largeurEntite(b));
+  if (!ca || !cb) return null;
+  return Math.min(...ca.flatMap((ia) => cb.map((ib) => distanceDeGrille(
+    { rangee: pa.rangee, colonne: ia % CASES_PAR_LIGNE },
+    { rangee: pb.rangee, colonne: ib % CASES_PAR_LIGNE },
+  ))));
 }
 
 /** La distance entre une créature et le **sorcier adverse**. */
@@ -162,7 +172,9 @@ export function casesOccupees(duel) {
     for (const entite of duel?.[cote]?.creatures ?? []) {
       const index = entite?.emplacement;
       if (!Number.isInteger(index) || index < 0 || index >= CASES_PAR_LIGNE * 2) continue;
-      occupees.set(`${campPoseDe(entite, cote)}:${index}`, { cote, entite });
+      for (const caseIndex of casesEmpreinte(index, duel?.moba ? 1 : largeurEntite(entite)) ?? [index]) {
+        occupees.set(`${campPoseDe(entite, cote)}:${caseIndex}`, { cote, entite });
+      }
     }
   }
   return occupees;

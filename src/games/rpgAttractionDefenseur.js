@@ -1,3 +1,4 @@
+import { largeurEntite } from './rpgEmpreinteBase.js';
 import { duelCardById } from './rpgCards.js';
 import { positionDe } from './rpgChamp.js';
 import { estDefenseur } from './rpgDefenseur.js';
@@ -16,7 +17,7 @@ function positionVisuelle(duel, cote, entite) {
     ? entite.emplacement : duel[cote].creatures.findIndex((e) => e.id === entite.id);
   if (lignesActives(duel)) {
     const position = positionDe({ ...entite, emplacement: index }, cote);
-    if (position) return { x: position.colonne, y: position.rangee };
+    if (position) return { x: position.colonne + (largeurEntite(entite) - 1) / 2, y: position.rangee };
   }
   return { x: index, y: (entite.campPose ?? cote) === 'joueur' ? 2 : 0 };
 }
@@ -35,7 +36,7 @@ export function attractionsDefenseur(duel) {
       const carte = duelCardById(entite?.carteId);
       // Seules les créatures de mêlée sont physiquement attirées ; les tireurs
       // et les attaquants ciblés gardent leurs propres indications de combat.
-      if (!entite || entite.infiltration || !carte || carte.kind === 'site'
+      if (!entite || entite.infiltration || estDefenseur(entite) || !carte || carte.kind === 'site'
         || (entite.distance ?? carte.distance) || (entite.coupRapide ?? carte.coupRapide)) continue;
       const prioritaires = duel.moba
         ? [...(prioriteDefenseurVisuelle(duel, cote, entite.id)?.prioritaires ?? [])].map((id) => ennemis.find((ennemi) => ennemi.id === id)).filter(Boolean)

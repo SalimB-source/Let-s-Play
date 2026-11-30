@@ -191,7 +191,7 @@ export function effetIcon(cle, { size = 16, classe = '', titre = '' } = {}) {
  * (type de combat d’abord, puis les protections et le Harakiri).
  */
 export const MOTS_CLES_PASTILLES = [
-  'reactionTourAdverse', 'envol', 'rapidite', 'infiltration', 'clairvoyance', 'volDeVie', 'coupRapide', 'coupCritique', 'traquePirates', 'defenseur', 'blocage', 'overkill', 'furie', 'esquive',
+  'reactionTourAdverse', 'envol', 'rapidite', 'infiltration', 'clairvoyance', 'volDeVie', 'coupRapide', 'coupCritique', 'traquePirates', 'defenseur', 'blocage', 'overkill', 'fauchage', 'furie', 'esquive',
   'contreAttaque',
   'tenacite', 'resonance', 'protection', 'protectionSorts', 'protectionSortsContre', 'bouclier', 'aura', 'honneur', 'butin',
   'abordage', 'malediction', 'cargaison', 'furtif', 'manaEngagement', 'poison',
@@ -250,6 +250,7 @@ export const EFFET_LIBELLES = {
   protectionSorts: 'Protection contre les effets de créature',
   protectionSortsContre: 'Protection contre les effets de créature',
   overkill: 'Overkill',
+  fauchage: 'Fauchage',
   bouclier: 'Bouclier',
   aura: 'Aura',
   banniere: 'Bannière',
@@ -340,6 +341,7 @@ export function pastillesPourCarte(carte) {
     || carte.arrivee?.overkill || carte.donne?.overkill;
   if (overkillImprime) ajouter('overkill', 'Overkill');
   else if (carte.furieGains?.overkill) ajouter('overkill', 'Overkill (furie)');
+  if (carte.fauchage) ajouter('fauchage', 'Fauchage');
   if (carte.furie) ajouter('furie', 'Furie', Number(carte.furie) || null);
   if (carte.esquive) ajouter('esquive', 'Esquive', null);
   if (carte.contreAttaque || carte.donne?.contreAttaque) ajouter('contreAttaque', 'Contre-attaque');
@@ -530,6 +532,7 @@ const MOTIFS_LIGNE = [
   ['defenseur', /\bd[ée]fenseur/iu],
   ['blocage', /\bblocage\b/iu],
   ['overkill', /\boverkill\b/iu],
+  ['fauchage', /\bfauchage\b/iu],
   ['tenacite', /\bténacité/iu],
   ['infiltration', /\binfiltration/iu],
   ['volDeVie', /\bvol de vie\b/iu],
@@ -673,9 +676,10 @@ export const EFFET_DEFINITIONS = {
   coupCritique: 'En combat, 25 % de chances de multiplier les dégâts contre une créature ou l’adversaire : ×4 pour Kagutsuchi, ×2 pour les autres créatures, les armes et le Serment de la forge. Contre une créature déjà blessée, le critique est garanti : aucun tirage n’est fait.',
   traque: (n) => `Quand elle attaque une créature avec Abordage, Butin ou une cale occupée, elle gagne +${n ?? 'N'}/+0 contre elle pour ce combat.`,
   blocage: 'À chaque attaque adverse qui la cible légalement, 25 % de chances de gagner +2 DEF jusqu’à la fin du tour. Les bonus se cumulent, même si l’attaque est ensuite annulée ou ratée.',
-  defenseur: 'En duel classique, une attaque adverse sans Infiltration doit la viser en priorité si elle est accessible et si l’attaquant est dans sa colonne ou une colonne voisine, même sur une autre ligne. Elle empêche aussi ces attaques directes. En Conquête, la priorité concerne sa voie. Si plusieurs Défenseurs sont prioritaires, l’attaquant choisit. Défenseur ne force pas à attaquer. Un Défenseur ne se déplace que dans son propre camp : il peut monter au front ou revenir au fond, mais ne franchit jamais la ligne médiane.',
+  defenseur: 'Ne peut pas attaquer, mais peut bloquer et riposter normalement. En duel classique, une attaque adverse sans Infiltration doit la viser en priorité si elle est accessible et si l’attaquant est dans sa colonne ou une colonne voisine, même sur une autre ligne. Elle empêche aussi ces attaques directes. En Conquête, la priorité concerne sa voie. Si plusieurs Défenseurs sont prioritaires, l’attaquant choisit. Défenseur ne force pas à attaquer.',
   furie: (n) => `Tant que sa défense actuelle est inférieure à sa DEF de base, elle gagne +${n ?? 'X'}/+0.`,
-  overkill: 'Quand elle touche une créature, les dégâts qui dépassent la défense de celle-ci atteignent aussi l’adversaire.',
+  overkill: 'Quand elle touche une créature, les dégâts qui dépassent la défense de celle-ci atteignent aussi le sorcier adverse et, en Duel, la créature juste derrière la cible.',
+  fauchage: 'En Duel, quand elle frappe une créature, elle inflige aussi la moitié des dégâts, arrondie à l’inférieur, aux créatures adverses adjacentes à la cible, diagonales comprises.',
   esquive: () => '25 % de chances d’esquiver une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé : son effet sur elle ou sur lui ne porte pas du tout. Elle peut aussi esquiver la réplique lorsqu’elle attaque. Les effets alliés ne sont pas esquivés. Deux sources d’Esquive se cumulent : 25 % + 25 % = 50 %.',
   frappeSansRiposte: 'Quand elle attaque une créature, celle-ci ne riposte pas. Si cette frappe vient d’Infiltration, une cible avec Clairvoyance peut répondre.',
   contreAttaque: 'Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
@@ -725,6 +729,7 @@ const LIBELLES_IMPRIMES = [
   ['defenseur', 'D[ée]fenseur'],
   ['blocage', 'Blocage'],
   ['overkill', 'Overkill'],
+  ['fauchage', 'Fauchage'],
   ['envol', 'Envol'],
   ['infiltration', 'Infiltration'],
   ['clairvoyance', 'Clairvoyance'],

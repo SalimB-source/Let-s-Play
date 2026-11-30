@@ -45,6 +45,9 @@ for (const complet of [false, true]) test(`Conquête ${complet ? 'partagée' : '
     }
     const bouton = id => document.querySelector(`[data-moba-entity="${id}"] button`);
     const signal = () => bouton(attaquant.id).querySelector('[data-attraction-defenseur]');
+    assert.ok(bouton(garde.id).querySelector('[data-contour-defenseur]'), 'contour orange pour le Défenseur');
+    assert.match(bouton(garde.id).getAttribute('aria-description'), /ne peut pas attaquer/);
+    assert.equal(bouton(attaquant.id).querySelector('[data-contour-defenseur]'), null);
     assert.equal(signal()?.dataset.attractionDefenseur, garde.id, 'signal continu avant toute sélection');
     assert.match(bouton(attaquant.id).getAttribute('aria-description'), /Attirée vers/);
     assert.equal(bouton(autre.id).querySelector('[data-attraction-defenseur]'), null, 'pas de Défenseur sur la voie éloignée');

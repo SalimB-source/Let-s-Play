@@ -1,3 +1,4 @@
+import { casesEmpreinte, largeurEntite } from './rpgEmpreinteBase.js';
 /**
  * Le Sablier — les **zones** du plateau.
  *
@@ -157,7 +158,8 @@ export function entiteDansZone(zone, camp, entite, indexSecours = null) {
   // lieu de case (`indexSecours`), pour que la zone ne rate pas tout le monde.
   const index = Number.isInteger(pose) ? pose : indexSecours;
   if (!Number.isInteger(index) || index < 0 || index >= RPG_LIGNES_CASES * 2) return false;
-  return casesDeZone(zone).some((c) => c.camp === camp && c.index === index);
+  const cases = casesEmpreinte(index, largeurEntite(entite)) ?? [index];
+  return casesDeZone(zone).some((c) => c.camp === camp && cases.includes(c.index));
 }
 
 /** Une rangée absolue (0-3), pour les animations et l'IA. */

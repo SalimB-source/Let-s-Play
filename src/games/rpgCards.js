@@ -508,7 +508,7 @@ export const RPG_CREATURE_CARDS = [
     element: 'tenebres', cost: 1, atk: 1, def: 2, rarity: 'commune',
     typeLine: 'Créature — Humain et Vampire', art: 'garde-du-voile',
     defenseur: true,
-    text: 'Défenseur — Les créatures adverses doivent le viser en priorité si elles le peuvent.',
+    text: 'Défenseur — Ne peut pas attaquer ; les créatures adverses doivent le viser en priorité si elles le peuvent.',
     flavor: 'Derrière lui, même les ombres peuvent dormir.',
   },
   {
@@ -1171,7 +1171,8 @@ export const RPG_CREATURE_CARDS = [
     art: 'jarl-au-marteau-de-guerre',
     furie: 2,
     overkill: true,
-    text: 'Furie 2. Overkill.',
+    fauchage: true,
+    text: 'Furie 2. Overkill. Fauchage — Quand il frappe une créature, il inflige aussi la moitié des dégâts, arrondie à l’inférieur, aux créatures adverses adjacentes à la cible.',
     flavor: 'Le vieux chef ne crie pas : il encaisse, puis il avance.',
   },
   {

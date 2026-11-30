@@ -1,38 +1,8 @@
+import { casesEmpreinte, largeurEntite } from './rpgEmpreinteBase.js';
 /**
- * Le Sablier — le **recul**, et la poussée qui ouvre une place.
- *
- * Deux gestes, une seule mécanique de poussée en chaîne :
- *
- * 1. **Le bout du plateau ne se tient pas.** Une créature qui atteint la
- *    dernière rangée avant le sorcier adverse et qui le frappe est repoussée
- *    d'une case, vers son propre camp (`rpgReculerApresFrappe`).
- * 2. **L'invocation sous occupation.** Quand la ligne arrière d'un camp est
- *    envahie, ce camp peut quand même invoquer : l'envahisseur de la colonne
- *    choisie est repoussé d'une case pour ouvrir la place
- *    (`rpgPousserEnvahisseur`, `rpgCasesPose`).
- *
- * ## La chaîne
- *
- * La poussée ne s'arrête pas au premier corps : si la case derrière est tenue
- * par une créature, celle-ci recule d'une case avant, et ainsi de suite dans la
- * même colonne — la chaîne se déplie tant que la place est libre derrière.
- *
- * **La chaîne s'arrête au blocage** : un bord du camp, un Site (un Site ne
- * marche pas) ou une case hors grille arrêtent le recul. Les créatures devant
- * le blocage ne bougent alors pas non plus — leur case n'est pas libérée —,
- * mais rien n'est cassé : la frappe (ou la pose) n'a simplement pas eu lieu
- * pour la poussée.
- *
- * ## Le périmètre
- *
- * - **Les deux camps** : la règle est symétrique — nos créatures repoussées
- *   après avoir frappé le sorcier, celles du sorcier après avoir frappé le
- *   nôtre, et les envahisseurs de chaque bord poussés par une invocation.
- * - **Rien sans les lignes** : le champ d'origine (cinq cases, une seule
- *   rangée) n'a pas de bout du plateau ni de ligne arrière envahie ; le MOBA
- *   garde sa géométrie.
- * - **Aucun coût** : la créature déplacée n'a ni pas ni attaque à payer — c'est
- *   le plateau qui la déplace.
+ * Anciennes fonctions de recul conservées pour la compatibilité des outils et
+ * des sauvegardes. Le jeu ne les déclenche plus lors des attaques ou poses ;
+ * la lecture d'occupation ci-dessous continue à voir les anciens envahisseurs.
  */
 
 import {
@@ -78,9 +48,12 @@ export function rpgOccupationsRangee(duel, cote) {
     for (const entite of duel?.[proprietaire]?.creatures ?? []) {
       const position = positionDe(entite, proprietaire);
       if (!position) continue;
-      const index = caseLocale(cote, position.rangee, position.colonne);
-      if (index === null) continue;
-      occupations.set(index, { entite, cote: proprietaire, rangee: position.rangee, colonne: position.colonne });
+      for (const caseIndex of casesEmpreinte(position.index, largeurEntite(entite)) ?? [position.index]) {
+        const colonne = caseIndex % 4;
+        const index = caseLocale(cote, position.rangee, colonne);
+        if (index === null) continue;
+        occupations.set(index, { entite, cote: proprietaire, rangee: position.rangee, colonne: position.colonne });
+      }
     }
   }
   return occupations;
@@ -177,16 +150,9 @@ export function rpgReculerApresFrappe(duel, cote, entiteId) {
   return res;
 }
 
-/**
- * La ligne d'arrivée de `cote` (`ligne`, le fond si l'appelant n'en sait
- * rien), case par case : qui la tient, et si un envahisseur peut être poussé
- * pour ouvrir la place. C'est la seule lecture dont la pose a besoin — le
- * joueur choisit une colonne, pas une ligne : la carte impose la sienne.
- *
- * - `propre: true` — la case est tenue par une de nos créatures ;
- * - `poussable: true` — un envahisseur la tient **et** la chaîne peut se
- *   déplier derrière lui : l'invocation le repoussera d'une case.
- */
+/** La ligne d'arrivée et ses occupants physiques. La propriété historique
+ * `poussable` reste présente pour les appelants, mais vaut toujours false :
+ * une invocation ne repousse plus une créature pour occuper sa case. */
 export function rpgCasesPose(duel, cote, ligne = RPG_LIGNE_FOND) {
   if (!duel || duel.moba || !lignesActives(duel)) return [];
   const occupations = rpgOccupationsRangee(duel, cote);
@@ -198,9 +164,8 @@ export function rpgCasesPose(duel, cote, ligne = RPG_LIGNE_FOND) {
     const occupant = occupations.get(index) ?? null;
     if (!occupant) { cases.push({ index, occupant: null, propre: false, poussable: false }); continue; }
     const propre = occupant.cote === cote;
-    const poussable = !propre && !estSite(occupant.entite)
-      && chaineDePoussee({ ...occupant }, sensDuRecul(occupant.cote), occupationsAbsolues(duel)).ok;
-    cases.push({ index, occupant: occupant.entite, propre, poussable });
+    // La pose ne déplace plus les occupants, y compris dans une ancienne sauvegarde.
+    cases.push({ index, occupant: occupant.entite, propre, poussable: false });
   }
   return cases;
 }

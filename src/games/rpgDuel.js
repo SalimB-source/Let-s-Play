@@ -1,3 +1,5 @@
+import { largeurCarteDuel, largeurEntite, casesEmpreinte } from './rpgEmpreinteBase.js';
+import { ciblesFauchage, ciblesDerriereOverkill } from './rpgFauchageCombat.js';
 import { rpgConsommerInfiltration, rpgAttaquantPourInfiltration } from './rpgInfiltration.js';
 import { rpgCiblesIndividuellesClassique } from './rpgCombatIndividuelClassique.js';
 import { possedeClairvoyance, peutViserEnCombat, frappeSansReponse } from './rpgClairvoyance.js';
@@ -67,7 +69,7 @@ import {
 } from './rpgAI.js';
 import { rpgEstCartePirate } from './rpgLettresDeMarque.js';
 import { armesPortees } from './rpgCardStacks.js';
-import { rpgCasesPose, rpgPousserEnvahisseur, rpgReculerApresFrappe } from './rpgRecul.js';
+import { rpgCasesPose } from './rpgRecul.js';
 import { rpgDwarfSoundFor } from './rpgDwarfAudio.js';
 import {
   RPG_MANA_ESSAI_CARTES_EXCLUES,
@@ -1665,9 +1667,11 @@ function voisines(positions, source, cible, moba = false) {
   const b = positions.get(cible);
   if (!a || !b) return false;
   if (a.camp !== b.camp) return false;
-  const dCol = Math.abs(a.colonne - b.colonne);
+  const largeurA = moba || a.rangee === null ? 1 : largeurEntite(source);
+  const largeurB = moba || b.rangee === null ? 1 : largeurEntite(cible);
+  const dCol = Math.max(0, a.colonne - (b.colonne + largeurB - 1), b.colonne - (a.colonne + largeurA - 1));
   const memeRangee = a.rangee === null || b.rangee === null || a.rangee === b.rangee;
-  const estAdjacent = (memeRangee && dCol === 1) || (!memeRangee && dCol === 0);
+  const estAdjacent = (memeRangee && dCol === 1) || (!memeRangee && Math.abs(a.rangee - b.rangee) === 1 && dCol === 0);
   if (!estAdjacent) return false;
   // Dans le MOBA, les cases 0–1, 2 et 3–4 appartiennent à trois voies
   // distinctes : les bords voisins de deux voies ne sont pas adjacents.
@@ -2196,6 +2200,7 @@ function creerEntiteCreature(carte, duel) {
   return {
     id: nextId(),
     carteId: carte.id,
+    largeurCases: largeurCarteDuel(duel, carte),
     kind: carte.kind ?? 'creature',
     // Un Site occupe bien une case du champ, mais reste hors de toutes les
     // règles de créature : indestructible, non combattant et non ciblable.
@@ -2785,7 +2790,7 @@ function armeDePorteurMort(duel, cote, entite) {
       const camp = duel[cote];
       const index = camp.cimetiere.lastIndexOf(entite.carteId);
       const carte = duelCardById(entite.carteId);
-      if (index < 0 || !carte || !placesLibresChamp(duel, cote)) return;
+      if (index < 0 || !carte || !placesLibresChamp(duel, cote) || (lignesActives(duel) && !duel.moba && !emplacementRenfort(duel, cote, null, carte))) return;
       camp.cimetiere.splice(index, 1);
       const revenant = creerEntiteCreature(carte, duel);
       revenant.pv = revenant.def = revenant.pvMax = 1;
@@ -4355,7 +4360,8 @@ function ouvrirCale(duel, cote, entite, { enJeu = false } = {}) {
   const offset = { left: 0, center: 2, right: 3 }[voieOrigine?.id];
   const ancienSlot = slots && Number.isInteger(prisonniere.emplacement) ? prisonniere.emplacement - offset : -1;
   const slotMoba = slots ? (slots[ancienSlot] === null ? ancienSlot : slots.indexOf(null)) : -1;
-  if (enJeu && prisonniere && placesLibresChamp(duel, coteProprietaire) > 0 && (!duel.moba || slotMoba >= 0)) {
+  if (enJeu && prisonniere && placesLibresChamp(duel, coteProprietaire) > 0 && (!duel.moba || slotMoba >= 0)
+    && (!lignesActives(duel) || duel.moba || emplacementRenfort(duel, coteProprietaire, null, cardById(prisonniere.carteId)))) {
     // La détenue reprend sa présence : ses statistiques sont celles de la
     // prise, ses auras déjà comptées dans ses chiffres (`auraSableBonus` et
     // consorts), donc `rafraichirAuras` ne les comptera pas deux fois. Seul
@@ -4473,9 +4479,15 @@ function ciblesContresortBoualem(duel, defenseur, cibleId, sourceElement, source
 /** Une entrée spéciale conserve les vrais coûts/types de sa carte. Les cases
  * sont revérifiées avant chaque retrait de zone ; un champ plein ne mange
  * ni la carte de main/pioche, ni la suivante d'un renfort multiple. */
-function emplacementRenfort(duel, cote, voiePreferee = null) {
+function emplacementRenfort(duel, cote, voiePreferee = null, carte = null) {
   if (!placesLibresChamp(duel, cote)) return null;
-  if (!duel.moba) return {};
+  if (!duel.moba) {
+    if (lignesActives(duel) && carte) {
+      const emplacement = casesPoseOuvertes(duel, cote, [], cardById(carte.id ?? carte.carteId ?? carte) ?? carte)[0];
+      return emplacement === undefined ? null : { emplacement };
+    }
+    return {};
+  }
   const reservee = reservationsInvocation.get(duel[cote]);
   const voies = [...duel.moba.lanes].sort((a, b) => Number(b.id === voiePreferee) - Number(a.id === voiePreferee));
   for (const voie of voies) {
@@ -4499,10 +4511,11 @@ function effetPourChoixRenfort(source, origine) {
 }
 function candidatsReanimation(duel, cote, effet) {
   return candidatsRenfortChoisi(duel[cote], { ...effet, type: 'renfort-choisi', zone: 'cimetiere', ascensionAutorisee: !effet.sansAscension })
-    .filter(c => !duel.moba || CARTES_COMBAT_AUDITEES.has(c.id));
+    .filter(c => (!duel.moba || CARTES_COMBAT_AUDITEES.has(c.id))
+      && (!lignesActives(duel) || duel.moba || emplacementRenfort(duel, cote, null, cardById(c.id))));
 }
-function placeChoixRenfort(duel, cote, attente) {
-  if (!duel.moba || !attente.emplacementMoba) return emplacementRenfort(duel, cote, attente.voiePreferee ?? null);
+function placeChoixRenfort(duel, cote, attente, carte = null) {
+  if (!duel.moba || !attente.emplacementMoba) return emplacementRenfort(duel, cote, attente.voiePreferee ?? null, carte);
   const { laneId, slot } = attente.emplacementMoba;
   const voie = duel.moba.lanes.find(v => v.id === laneId);
   if (!voie || !mobaVoieJouable(duel.moba, cote, laneId) || !Number.isInteger(slot)
@@ -4536,7 +4549,7 @@ export function rpgCartesRenfortChoisi(duel, cote) {
     (effet.effetCreature ? carteAvecEffetCreature(id) : effet.categories?.some(categorie => (cardById(id)?.typeLine ?? '').includes(categorie)))
       ? [{ id, index, admissible: true }] : []);
   const candidats = new Set((placeChoixRenfort(duel, cote, attente) ? candidatsRenfortChoisi(camp, effet) : [])
-    .filter(c => !duel.moba || CARTES_COMBAT_AUDITEES.has(c.id)).map(c => c.index));
+    .filter(c => (!duel.moba || CARTES_COMBAT_AUDITEES.has(c.id)) && placeChoixRenfort(duel, cote, attente, cardById(c.id))).map(c => c.index));
   const zone = camp[effet.zone] ?? [];
   const debut = effet.dessus ? Math.max(0, zone.length - effet.dessus) : 0;
   return zone.flatMap((id, index) => (effet.dessus && index >= debut) || candidats.has(index)
@@ -4584,7 +4597,8 @@ export function rpgResoudreRenfortChoisi(duel, cote, index = null) {
   }
   if (effet?.type !== 'renfort-choisi' || !camp) return { ok: false, raison: 'choix' };
   const place = placeChoixRenfort(duel, cote, attente);
-  const candidats = place ? candidatsRenfortChoisi(camp, effet).filter(c => !duel.moba || CARTES_COMBAT_AUDITEES.has(c.id)) : [];
+  const candidats = place ? candidatsRenfortChoisi(camp, effet).filter(c => (!duel.moba || CARTES_COMBAT_AUDITEES.has(c.id))
+    && placeChoixRenfort(duel, cote, attente, cardById(c.id))) : [];
   const choix = candidats.find(c => c.index === index);
   if ((candidats.length && !choix && !(effet.facultatif && index === null)) || (!candidats.length && index !== null)) return { ok: false, raison: 'cible' };
   const zone = camp[effet.zone];
@@ -4609,7 +4623,8 @@ export function rpgResoudreRenfortChoisi(duel, cote, index = null) {
   }
   if (effet.ephemere) { entite.detruireFinDuTour = true; entite.detruireFinDuTourActuel = true; }
   camp.creatures.push(entite);
-  placerDansEmplacement(duel, cote, entite, place.emplacement ?? null);
+  const placeSelection = placeChoixRenfort(duel, cote, attente, carte) ?? place;
+  placerDansEmplacement(duel, cote, entite, placeSelection.emplacement ?? null);
   if (duel.moba) {
     entite.mobaLane = mobaVoieCombat(duel.moba, cote, place.voie.id);
     if (!mobaPlacer(duel.moba, cote, place.voie.id, place.slot, entite.id).ok) throw new Error('Placement de renfort MOBA incohérent');
@@ -4667,8 +4682,8 @@ function appliquerRenfortAscension(duel, cote, effet, sourceCarteId, sauf, optio
       duel.log.push('Renfort : la première carte admissible n’est pas adaptée au MOBA.');
       continue;
     }
-    const place = emplacementRenfort(duel, cote, voiePreferee);
-    if (!place) break;
+    const place = emplacementRenfort(duel, cote, voiePreferee, cardById(choix.id));
+    if (!place) continue;
     const zone = camp[effet.zone];
     const [id] = zone.splice(choix.index, 1);
     const carte = duelCardById(id);
@@ -5436,12 +5451,13 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
         }
       } else {
         // Classic fixed-field cap and placement are unchanged.
-        crees = Math.min(nombre, placesLibresChamp(duel, cote));
-        for (let i = 0; i < crees; i += 1) {
+        for (let i = 0; i < nombre; i += 1) {
+          if (!placesLibresChamp(duel, cote) || (lignesActives(duel) && !emplacementRenfort(duel, cote, null, modele))) break;
           const jeton = creerEntiteCreature(modele, duel);
           if (effet.ephemere) jeton.detruireFinDuTour = true;
           duel[cote].creatures.push(jeton);
           placerDansEmplacement(duel, cote, jeton);
+          crees += 1;
         }
       }
       if (!crees) {
@@ -6583,7 +6599,8 @@ function resoudreExilsFinTour(duel, retours) {
     }
     const slot = voie ? (voie.slots[retour.cote][retour.mobaSlot] === null
       ? retour.mobaSlot : voie.slots[retour.cote].indexOf(null)) : -1;
-    if (!placesLibresChamp(duel, retour.cote) || (voie && slot < 0)) {
+    if (!placesLibresChamp(duel, retour.cote) || (voie && slot < 0)
+      || (lignesActives(duel) && !duel.moba && !emplacementRenfort(duel, retour.cote, null, carte))) {
       duel.retoursExilFinTour.push(retour);
       duel.log.push(`${carte.name} attend une place libre pour revenir.`);
       continue;
@@ -6875,8 +6892,13 @@ function rejoindreCimetiere(duel, cote, entite, sourceElements, libelle, declenc
 // Réservation synchrone et transitoire : les capacités des victimes ne
 // doivent ni remplir la dernière place ni voler la case de l'invocation.
 const reservationsInvocation = new WeakMap();
+const reservationsLargeur = new WeakMap();
 function placesLibresChamp(duel, cote) {
   if (duel.modeMana !== RPG_MODE_MANA_ESSAI) return Infinity;
+  if (lignesActives(duel) && !duel.moba) {
+    const occupees = ['front', 'fond'].flatMap((ligne) => rpgCasesPose(duel, cote, ligne)).filter((c) => c.occupant).length;
+    return Math.max(0, champMax(duel) - occupees - (reservationsLargeur.get(duel[cote]) ?? 0));
+  }
   return Math.max(0, champMax(duel) - duel[cote].creatures.length - (reservationsInvocation.has(duel[cote]) ? 1 : 0));
 }
 
@@ -6887,71 +6909,43 @@ function placesLibresChamp(duel, cote) {
  * suivante prend la première case libre — ou, pour un sacrifice, la case de
  * la victime (`prefere`). Hors essai, la rangée garde son ordre de pose.
  */
-/** La case d'arrivée de `cote` : qui la tient, et si un envahisseur peut être
- *  poussé. La table vient de `rpgRecul.js` — elle seule connaît les
- *  envahisseurs, qui ne figurent pas dans nos propres créatures. */
+/** Occupation physique d'une case, y compris les anciennes sauvegardes
+ * contenant une créature dans le camp adverse. */
 function occupationDeCase(duel, cote, index) {
   return rpgCasesPose(duel, cote, ligneDeCase(index)).find((c) => c.index === index) ?? null;
 }
 
-/** Les cases d'arrivée réellement ouvertes : les libres, plus celles qu'un
- *  envahisseur poussable va libérer. */
+/** Les cases libres, en tenant compte des sacrifices prévus. */
 function casesPoseOuvertes(duel, cote, sansIds = [], carte = null) {
   const lignes = carte?.site?.recompense === 'effets' ? ['front', 'fond'] : [ligneDePose(carte ?? undefined)];
-  return lignes.flatMap((ligne) => rpgCasesPose(duel, cote, ligne))
-    .filter((c) => (!c.occupant || (c.poussable && !sansIds.includes(c.occupant.id))))
+  const occupations = ['front', 'fond'].flatMap((ligne) => rpgCasesPose(duel, cote, ligne));
+  const prises = new Set(occupations.filter((c) => c.occupant && !sansIds.includes(c.occupant.id)).map((c) => c.index));
+  const reservee = reservationsInvocation.get(duel[cote]);
+  if (Number.isInteger(reservee)) for (const i of casesEmpreinte(reservee, reservationsLargeur.get(duel[cote]) ?? 1) ?? [reservee]) prises.add(i);
+  const largeur = largeurCarteDuel(duel, carte);
+  return occupations.filter((c) => lignes.includes(ligneDeCase(c.index)))
+    .filter((c) => (casesEmpreinte(c.index, largeur) ?? []).length === largeur
+      && casesEmpreinte(c.index, largeur).every((i) => !prises.has(i)))
     .map((c) => c.index);
 }
 
 function placerDansEmplacement(duel, cote, entite, prefere = null) {
-  if (duel.modeMana !== RPG_MODE_MANA_ESSAI || !entite) return;
+  if (duel.modeMana !== RPG_MODE_MANA_ESSAI || !entite) return false;
   const maximum = champMax(duel);
-  const cases = rpgEmplacementsChamp(duel[cote], maximum, cote);
-  const prises = new Set(cases
-    .map((occupant, index) => (occupant && occupant !== entite ? index : null))
-    .filter((index) => index !== null));
-  const reservee = reservationsInvocation.get(duel[cote]);
-  // Sur deux lignes, l'occupation réelle vient de `rpgRecul.js` : elle seule
-  // voit les **envahisseurs**, qui tiennent une case de notre rangée sans
-  // figurer dans nos propres créatures.
-  if (lignesActives(duel)) {
-    for (const occupation of (duelCardById(entite.carteId)?.site?.recompense === 'effets'
-      ? ['front', 'fond'].flatMap((ligne) => rpgCasesPose(duel, cote, ligne))
-      : rpgCasesPose(duel, cote, ligneDePose(duelCardById(entite.carteId) ?? entite)))) {
-      if (occupation.occupant && occupation.occupant !== entite) prises.add(occupation.index);
-    }
+  if (!lignesActives(duel) || duel.moba) {
+    const cases = rpgEmplacementsChamp(duel[cote], maximum, cote);
+    const libres = cases.map((occupant, index) => (!occupant || occupant === entite) ? index : null).filter((i) => i !== null);
+    const reservee = reservationsInvocation.get(duel[cote]);
+    const disponibles = libres.filter((i) => i !== reservee);
+    entite.emplacement = Number.isInteger(prefere) && disponibles.includes(prefere) ? prefere : disponibles[0];
+    return Number.isInteger(entite.emplacement);
   }
-  if (Number.isInteger(reservee)) prises.add(reservee);
-  const libres = [];
-  for (let index = 0; index < maximum; index += 1) if (!prises.has(index)) libres.push(index);
-  if (!libres.length && !casesPoseOuvertes(duel, cote).length) return;
-  const carte = duelCardById(entite.carteId) ?? entite;
-  if (!lignesActives(duel)) {
-    // Mode historique, une seule ligne : la case demandée, sinon la première.
-    entite.emplacement = Number.isInteger(prefere) && libres.includes(prefere) ? prefere : libres[0];
-    return;
-  }
-  // L'arrière, et lui seul : la case demandée compte si elle est libre et au
-  // fond — c'est le joueur qui choisit la colonne, jamais la ligne. Sans choix
-  // (jeton, réanimation, IA, sacrifice), la première case libre du fond.
-  // Une case tenue par un envahisseur s'ouvre par une poussée : il recule
-  // d'une case (et sa chaîne avec lui), puis la créature s'y pose.
-  const ouvrir = (index) => {
-    const occupation = occupationDeCase(duel, cote, index);
-    if (!occupation) return false;
-    if (!occupation.occupant) return true;
-    if (occupation.propre || !occupation.poussable) return false;
-    return rpgPousserEnvahisseur(duel, cote, index).ok;
-  };
-  if (Number.isInteger(prefere) && caseChoisissable(carte, prefere) && ouvrir(prefere)) {
-    entite.emplacement = prefere;
-    return;
-  }
-  const choix = caseParDefaut(carte, libres);
-  if (choix !== null && choix !== undefined) { entite.emplacement = choix; return; }
-  // L'arrière entier est envahi : la première colonne dégageable fait la place.
-  const secours = casesPoseOuvertes(duel, cote, [], carte)[0];
-  if (secours !== undefined && ouvrir(secours)) entite.emplacement = secours;
+  const carte = cardById(entite.carteId) ?? entite;
+  const libres = casesPoseOuvertes(duel, cote, [entite.id], carte).filter((i) => caseChoisissable(carte, i));
+  const choix = Number.isInteger(prefere) && libres.includes(prefere) ? prefere : libres[0];
+  if (choix === undefined) return false;
+  entite.emplacement = choix;
+  return true;
 }
 
 /**
@@ -6971,33 +6965,22 @@ export function rpgEmplacementsChamp(camp, maximum = RPG_MANA_ESSAI_CHAMP_MAX, c
   // les règles la voyaient devant : une archère au corps à corps.
   const deuxLignes = maximum > RPG_LIGNES_CASES;
   const restants = [];
+  const indicesPour = (index, entite) => deuxLignes ? casesEmpreinte(index, largeurEntite(entite)) : [index];
+  const libre = (indices) => indices && indices.every((i) => i >= 0 && i < maximum && !cases[i]);
+  const poser = (indices, entite) => { for (const i of indices) cases[i] = entite; };
   for (const entite of camp?.creatures ?? []) {
-    // Un envahisseur n'occupe aucune case de son propre camp : il se dessine
-    // dans la rangée où il se tient (`occupantsDeCamp`, `campPose`). Sans ce
-    // filtre, sa case locale passerait pour prise ici et la créature
-    // apparaîtrait deux fois — une fois chez elle, une fois chez l'adversaire.
     if (cote && campPoseDe(entite, cote) !== cote) continue;
     const index = entite?.emplacement;
-    const carte = duelCardById(entite?.carteId) ?? entite;
-    // Une créature qui a avancé (`avancee`) occupe la case qu'elle a choisie,
-    // où qu'elle soit — y compris chez l'adversaire. Les autres restent
-    // ramenées dans la ligne que leur carte impose.
-    if (Number.isInteger(index) && index >= 0 && index < maximum && !cases[index]
-      && (!deuxLignes || entite.avancee || entite.caseChoisie || caseAutorisee(carte, index))) {
-      cases[index] = entite;
-    } else {
-      restants.push({ entite, carte });
-    }
+    const carte = cardById(entite?.carteId) ?? entite;
+    const indices = Number.isInteger(index) ? indicesPour(index, entite) : null;
+    if (libre(indices) && (!deuxLignes || entite.avancee || entite.caseChoisie || caseAutorisee(carte, index))) poser(indices, entite);
+    else restants.push({ entite, carte });
   }
   for (const { entite, carte } of restants) {
-    // D'abord une place libre **de sa ligne**, puis n'importe laquelle : une
-    // créature sans case ne disparaît jamais de la table.
-    const libre = deuxLignes
-      ? cases.findIndex((occupant, index) => !occupant && caseAutorisee(carte, index))
-      : -1;
-    const place = libre >= 0 ? libre : cases.indexOf(null);
-    if (place < 0) break;
-    cases[place] = entite;
+    const indices = Array.from({ length: maximum }, (_, index) => index);
+    const place = indices.find((index) => (!deuxLignes || caseAutorisee(carte, index)) && libre(indicesPour(index, entite)))
+      ?? indices.find((index) => libre(indicesPour(index, entite)));
+    if (place !== undefined) poser(indicesPour(place, entite), entite);
   }
   return cases;
 }
@@ -7695,14 +7678,9 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
     && camp.creatures.length - sacrifices.length >= champMax(duel)) {
     return { ok: false, raison: 'champ-plein' };
   }
-  // Deux lignes : il faut une place libre **à l'arrière** — c'est par là que
-  // toute créature entre en jeu ; le front se gagne ensuite, case par case.
-  // `casesLibresPour` ne voit que **nos** créatures : une case tenue par un
-  // envahisseur y passe pour libre. L'occupation réelle vient de `rpgRecul.js`
-  // (`rpgCasesPose`), qui seule connaît les envahisseurs et la poussée. Une
-  // invocation sans case à prendre doit être refusée **avant paiement** : sans
-  // case, la créature n'a pas de position — elle frapperait de n'importe où
-  // (`rpgPortees.js`, `rpgLignes.js`).
+  // Une invocation sans case sur sa ligne est refusée avant paiement.
+  // Vérifier aussi l'occupation physique des anciennes sauvegardes : une
+  // créature adverse peut encore s'y trouver, mais ne sera pas repoussée.
   if (lignesActives(duel)) {
     const sansIds = sacrifices.map((e) => e.id);
     const libres = casesLibresPour(camp, carte, champMax(duel), sansIds);
@@ -7726,11 +7704,9 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
     if (lignesActives(duel) && !caseChoisissable(carte, emplacementChoisi)) emplacementChoisi = null;
     const occupation = emplacementChoisi === null ? null : occupationDeCase(duel, cote, emplacementChoisi);
     const occupant = occupation?.occupant ?? null;
-    // Un envahisseur tient la case ? L'invocation le repousse d'une case avant
-    // de s'y poser — ce n'est pas une erreur. Une créature à nous, elle, garde
-    // sa case, sauf si c'est la victime du sacrifice.
-    if (occupant && !sacrifices.some(e => e.id === occupant.id)
-      && (occupation.propre || !occupation.poussable)) {
+    // Une case occupée ne se libère que par un sacrifice choisi.
+    if ((occupant && !sacrifices.some(e => e.id === occupant.id))
+      || (lignesActives(duel) && emplacementChoisi !== null && !casesPoseOuvertes(duel, cote, sacrifices.map(e => e.id), carte).includes(emplacementChoisi))) {
       return { ok: false, raison: 'emplacement' };
     }
   }
@@ -7757,7 +7733,7 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
   }
   const voiePrevue = duel.moba && Number.isInteger(casePrevue)
     ? (casePrevue < 2 ? 'left' : casePrevue === 2 ? 'center' : 'right') : null;
-  const sourcePrevue = { id: '__arrivee__', carteId, emplacement: casePrevue,
+  const sourcePrevue = { id: '__arrivee__', carteId, emplacement: casePrevue, largeurCases: largeurCarteDuel(duel, carte),
     distance: Boolean(carte.distance), coupRapide: Boolean(carte.coupRapide),
     ...(voiePrevue ? { mobaLane: mobaVoieCombat(duel.moba, cote, voiePrevue) } : {}) };
   if (cibleId && cibleId !== 'sorcier' && arriveeCiblePortee(carte)) {
@@ -7970,7 +7946,8 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
     caseDeLaVictime = Number.isInteger(colonneVictime) && baseLigne !== null
       ? baseLigne + colonneVictime : null;
     if (duel.modeMana === RPG_MODE_MANA_ESSAI && caseDeLaVictime !== null) {
-      reservationsInvocation.set(camp, emplacementChoisi ?? caseDeLaVictime);
+      reservationsInvocation.set(camp, casePrevue ?? emplacementChoisi ?? caseDeLaVictime);
+      reservationsLargeur.set(camp, largeurCarteDuel(duel, carte));
     }
     try {
       // Une recette d’Ascension paie tous ses corps simultanément : les
@@ -7983,6 +7960,7 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
       for (const declencher of declenchementsAscension ?? []) declencher();
     } finally {
       reservationsInvocation.delete(camp);
+      reservationsLargeur.delete(camp);
     }
   }
   if (!dejaPayee) {
@@ -7994,6 +7972,7 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
   // Un effet de mort payé comme sacrifice peut fermer la case ou terminer
   // la partie avant l'arrivée. L'annonce et son prix restent consommés.
   if ((ascension && rpgVainqueur(duel))
+    || (lignesActives(duel) && !duel.moba && !casesPoseOuvertes(duel, cote, [], carte).length)
     || (typeof peutPlacerApresSacrifices === 'function' && !peutPlacerApresSacrifices())) {
     camp.cimetiere.push(carteId);
     duel.log.push(`${carte.name} ne peut plus entrer : ${rpgVainqueur(duel) ? 'la partie est terminée' : "sa case n'est plus disponible"}.`);
@@ -8691,11 +8670,11 @@ export function rpgModesArme(duel, cote, entiteId) {
 }
 
 // Gelé (Poigne de givre, Verglas) : la créature ni n'attaque ni ne bloque.
-// Mur (Tours de défense) et `nePeutPasAttaquer` (le Drakkar) : ne peuvent
-// jamais attaquer, même prêts — seul le Mur interdit aussi l'équipement.
+// Les Défenseurs, les Murs et `nePeutPasAttaquer` ne peuvent jamais attaquer,
+// même prêts. Cela ne supprime ni le blocage, ni les ripostes, ni les effets.
 const estGelee = (entite) => (entite?.gelToursRestants ?? 0) > 0;
 // Rapidité permet d’attaquer dès l’arrivée, sauf au tour d’ouverture.
-export const rpgPeutAttaquer = (entite) => entite && !estSite(entite)
+export const rpgPeutAttaquer = (entite) => entite && !estSite(entite) && !estDefenseur(entite)
   && entite.ready && !entite.attaquee && !estGelee(entite) && !rpgSouffreMalInvocation(entite)
   && !entite.interditePremierTour
   && !(entite.empecheAttaqueToursRestants > 0) && !entite.mur && !entite.nePeutPasAttaquer;
@@ -9615,7 +9594,7 @@ export function rpgLancerAttaque(
     // Le gel ou la perte de Rapidité après l’annonce ne retirent pas une
     // attaque déjà déclarée. Les autres restrictions restent en vigueur.
     const resolutionAnnonce = attaqueDeclaree && entite.ready && !entite.attaquee
-      && !estSite(entite) && !entite.mur && !entite.nePeutPasAttaquer
+      && !estSite(entite) && !estDefenseur(entite) && !entite.mur && !entite.nePeutPasAttaquer
       && !(entite.empecheAttaqueToursRestants > 0)
       && (estGelee(entite) || rpgSouffreMalInvocation(entite));
     if (!pret(entite) && !resolutionAnnonce) return { ok: false, raison: 'pas-pret' };
@@ -10365,10 +10344,6 @@ export function rpgLancerAttaque(
     if (coup.overkill) {
       duel.log.push(`Overkill : ${coup.overkill} perce les bloqueurs — ${coup.amount} dégâts ${resoudreDegatsDirects ? 'à la voie' : 'au sorcier'}.`);
     }
-    // Le bout du plateau ne se tient pas : la frappeuse recule d'une case (et
-    // la chaîne derrière elle). Un détour de voie (MOBA) n'est pas concerné —
-    // `rpgReculerApresFrappe` s'en charge lui-même.
-    if (!duel.moba && (blessureSorcier?.recus ?? 0) > 0) rpgReculerApresFrappe(duel, cote, coup.attaquantId);
   }
 
   // Les montants normaux restent simultanés, mais une source éliminée par
@@ -10693,13 +10668,37 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
         const coups = [coup];
         // La riposte de la créature visée : le duel de mêlée, ou la volée
         // rendue par un autre tireur.
-        if (riposte) coups.push({ cote, entiteId: attaquant.id, amount: calculForce(cible, 0, attaquant),
-          sourceElement: cardColors(duelCardById(cible.carteId)), sourceType: 'attaque', sourceCote: adv, sourceId: cible.id, voieCombat: lane });
+        const coupRiposte = riposte ? { cote, entiteId: attaquant.id, amount: calculForce(cible, 0, attaquant),
+          sourceElement: cardColors(duelCardById(cible.carteId)), sourceType: 'attaque', sourceCote: adv, sourceId: cible.id, voieCombat: lane } : null;
+        if (coupRiposte) coups.push(coupRiposte);
         let touche = false;
         const esquives = appliquerDegatsDeCombatSimultanes(duel, coups, {
           onBlessure: (hit, amount) => {
             resume.blessures.push({ entiteId: hit.entiteId, sourceId: hit.sourceId, montant: amount });
             if (hit === coup) { touche = true; degatsCreature += amount; }
+            // Les coups secondaires sont ajoutés avant le bilan simultané :
+            // les morts de la cible ou du Jarl n'annulent pas les blessures.
+            if (!duel.moba && (hit === coup || hit === coupRiposte)) {
+              const source = hit === coup ? attaquant : cible;
+              const victime = hit === coup ? cible : attaquant;
+              const campVictime = hit === coup ? adv : cote;
+              const campSource = hit === coup ? cote : adv;
+              const forceInitiale = hit === coup ? force : hit.amount;
+              const ajouter = (entite, montant, type) => coups.push({
+                cote: campVictime, entiteId: entite.id, amount: montant,
+                sourceElement: hit.sourceElement, sourceType: 'attaque', sourceCote: campSource,
+                sourceId: source.id, voieCombat: lane, typeSecondaire: type,
+              });
+              const excedent = hit === coup ? exces
+                : source.overkill ? Math.max(0, forceInitiale - Math.max(0, Number(victime.def) || 0)) : 0;
+              if (excedent > 0) {
+                for (const derriere of ciblesDerriereOverkill(duel, campVictime, victime)) ajouter(derriere, excedent, 'overkill');
+              }
+              if (duelCardById(source.carteId)?.fauchage) {
+                const montant = Math.floor(forceInitiale / 2);
+                if (montant > 0) for (const voisine of ciblesFauchage(duel, campVictime, victime)) ajouter(voisine, montant, 'fauchage');
+              }
+            }
           },
           onFurie: (entite, camp) => resume.furies.push({ entiteId: entite.id, carteId: entite.carteId, cote: camp }),
         });
@@ -10739,10 +10738,6 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
     sourceExileeParConquete = frappe?.sourceExileeParConquete ? sourceAuContact : null;
     resume.frappeSorcier = degatsVoie;
     if (attaquant.volDeVie && degatsVoie > 0 && !duel.moba?.winner) gagnerVieDepuisCreature(duel, cote, attaquant, Math.ceil(degatsVoie / 2));
-    // **Le bout du plateau ne se tient pas.** Une créature qui frappe le
-    // sorcier depuis sa dernière rangée recule d'une case, et la chaîne de
-    // créatures derrière elle avec (voir `rpgRecul.js`).
-    if (degatsVoie > 0 && !duel.moba && !duel.moba?.winner) rpgReculerApresFrappe(duel, cote, attaquantId);
   }
   if (annule) duel.log.push(`${attaquant.name} ne trouve plus sa cible : son attaque est annulée.`);
   else if (cibleId === null) duel.log.push(`${attaquant.name} frappe ${classique ? 'le sorcier adverse' : 'sa voie adverse'} (${degatsVoie} dégâts).`);
@@ -10846,8 +10841,6 @@ export function rpgAttaquerSorcier(duel, cote, entiteId, cibleCreatureId = null)
     if (attaquant.volDeVie) gagnerVieDepuisCreature(duel, cote, attaquant, Math.ceil(blessureSorcier.recus / 2));
     if (coup.critique) duel.log.push(libelleCritique(attaquant.name, coup.fois, coup.garanti));
     duel.log.push(`${attaquant.name} frappe le sorcier ${autre(cote) === 'joueur' ? 'joueur' : 'ennemi'} (${frappeSorcier}).`);
-    // Le bout du plateau ne se tient pas, même par ce raccourci.
-    rpgReculerApresFrappe(duel, cote, attaquant.id);
   }
   // L'arme du Sable emporte ses déclencheurs : « attaque » et « blesse le
   // sorcier » (l’Attaque ciblée, plus haut, est passée par `rpgLancerAttaque`,
@@ -11071,7 +11064,8 @@ function resoudreRetoursProgrammes(duel, retours) {
     const slotVoie = voie ? voie.slots[cote].indexOf(null) : null;
     // Sans place dans cette voie, le retour attend ; le mode classique garde
     // sa règle habituelle de champ plein.
-    if (!placesLibresChamp(duel, cote) || (voie && slotVoie < 0)) {
+    if (!placesLibresChamp(duel, cote) || (voie && slotVoie < 0)
+      || (lignesActives(duel) && !duel.moba && !emplacementRenfort(duel, cote, null, carte))) {
       camp.retoursProgrammes.push({ ...retour, toursRestants: 1 });
       duel.log.push(`Le champ est plein : ${carte.name} attend une place libre pour revenir.`);
       continue;
@@ -11561,7 +11555,7 @@ export function rpgSorcierAnnonceSuivante(duel, rng = Math.random) {
         const indexVictime = victime ? duel.sorcier.creatures.findIndex((e) => e.id === victime.id) : -1;
         casePrevue = indexVictime < 0 ? duel.sorcier.creatures.length - exclus.length : Math.min(indexVictime, duel.sorcier.creatures.length - exclus.length);
       }
-      const source = { id: '__arrivee__', carteId: carte.id, emplacement: casePrevue, distance: Boolean(carte.distance), coupRapide: Boolean(carte.coupRapide) };
+      const source = { id: '__arrivee__', carteId: carte.id, emplacement: casePrevue, largeurCases: largeurCarteDuel(duel, carte), distance: Boolean(carte.distance), coupRapide: Boolean(carte.coupRapide) };
       const vueLegale = { ...vueCible };
       for (const camp of ['joueur', 'sorcier']) vueLegale[camp] = { ...vueCible[camp], creatures: vueCible[camp].creatures.filter((e) => !exclus.includes(e.id) && cibleEffetCreatureAccessible(duel, 'sorcier', source, camp, e)) };
       cibleDisponibleAnnonce = arriveeACibleLegale(vueCible, 'sorcier', carte, null, null, source);

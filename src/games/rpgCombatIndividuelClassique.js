@@ -1,3 +1,4 @@
+import { largeurEntite } from './rpgEmpreinteBase.js';
 import { rpgConsommerInfiltration, rpgAttaquantPourInfiltration } from './rpgInfiltration.js';
 import { campPoseDe, colonneDeCaseLocale, positionDe } from './rpgChamp.js';
 import { frappeSansReponse, peutViserEnCombat } from './rpgClairvoyance.js';
@@ -31,13 +32,20 @@ function colonne(duel, cote, entite) {
 }
 
 /** Colonne voisine : une rangée en mêlée, deux pour un tireur visant une mêlée. */
+function ecartColonnes(duel, coteA, a, coteB, b) {
+  const ca = colonne(duel, coteA, a), cb = colonne(duel, coteB, b);
+  if (ca === null || cb === null) return Infinity;
+  const la = lignesActives(duel) ? largeurEntite(a) : 1;
+  const lb = lignesActives(duel) ? largeurEntite(b) : 1;
+  return Math.max(0, ca - (cb + lb - 1), cb - (ca + la - 1));
+}
 function diagonaleAPortee(duel, cote, attaquant, cible) {
   if (!lignesActives(duel) && duel.modeMana !== RPG_MODE_MANA_ESSAI) return 0;
   const position = (entite, camp) => positionDe(
     Number.isInteger(entite.emplacement) ? entite : { ...entite, emplacement: duel[camp].creatures.findIndex((e) => e.id === entite.id) }, camp,
   );
   const a = position(attaquant, cote), b = position(cible, autre(cote));
-  if (!a || !b || Math.abs(a.colonne - b.colonne) !== 1) return 0;
+  if (!a || !b || ecartColonnes(duel, cote, attaquant, autre(cote), cible) !== 1) return 0;
   const ecart = Math.abs(a.rangee - b.rangee);
   return (ecart === 1 || (ecart === 2 && attaquant.distance && !cible.distance && !cible.coupRapide)) ? ecart : 0;
 }
@@ -46,7 +54,7 @@ function optionsAttaque(duel, cote, attaquant, ciblee) {
   const adv = autre(cote);
   const adversaires = (duel[adv]?.creatures ?? []).filter((e) => creature(e) || rpgSiteEveille(e));
   const colonneAttaquant = colonne(duel, cote, attaquant);
-  const dansColonne = adversaires.filter((e) => colonne(duel, adv, e) === colonneAttaquant);
+  const dansColonne = adversaires.filter((e) => ecartColonnes(duel, cote, attaquant, adv, e) === 0);
   const atteignablesColonne = dansColonne.filter((e) => accessible(attaquant, e, ciblee));
   const possiblesColonne = lignesActives(duel) ? filtreLigne(attaquant, atteignablesColonne, atteignablesColonne) : atteignablesColonne;
   const diagonales = adversaires.filter((e) => {
@@ -56,7 +64,7 @@ function optionsAttaque(duel, cote, attaquant, ciblee) {
     // Le front visible protège toujours le fond de sa propre colonne : un
     // tir diagonal lointain ne traverse pas une créature qui fait écran.
     if (!lignesActives(duel)) return true;
-    const memeColonne = adversaires.filter((autreCible) => colonne(duel, adv, autreCible) === colonne(duel, adv, e)
+    const memeColonne = adversaires.filter((autreCible) => ecartColonnes(duel, adv, autreCible, adv, e) === 0
       && campPoseDe(autreCible, adv) === campPoseDe(e, adv)
       && accessible(attaquant, autreCible, ciblee));
     return filtreLigne(attaquant, memeColonne, [e]).includes(e);
@@ -66,7 +74,7 @@ function optionsAttaque(duel, cote, attaquant, ciblee) {
   // Infiltration ignore cette priorité et ne gagne pas de portée supplémentaire.
   const prioritaires = attaquant.infiltration ? [] : adversaires.filter((e) => estDefenseur(e)
     && colonneAttaquant !== null && colonne(duel, adv, e) !== null
-    && Math.abs(colonne(duel, adv, e) - colonneAttaquant) <= 1
+    && ecartColonnes(duel, cote, attaquant, adv, e) <= 1
     && accessible(attaquant, e, ciblee));
   const possibles = ciblee
     ? adversaires.filter((e) => accessible(attaquant, e, true))
@@ -101,7 +109,7 @@ export function rpgCiblesIndividuellesClassique(duel, cote, attaquantId) {
 export function rpgCibleIndividuelleClassiqueEncoreLegale(duel, cote, attaquantId, cibleId, cibleeAnnoncee, infiltrationAnnoncee = false) {
   if (!soloClassique(duel, cote) || rpgVainqueur(duel)) return false;
   const attaquant = duel[cote]?.creatures.find((e) => e.id === attaquantId);
-  if (!creature(attaquant) || (cibleeAnnoncee && !attaquant.coupRapide)) return false;
+  if (!creature(attaquant) || estDefenseur(attaquant) || (cibleeAnnoncee && !attaquant.coupRapide)) return false;
   const source = rpgAttaquantPourInfiltration(attaquant, infiltrationAnnoncee);
   const { possibles, directe } = optionsAttaque(duel, cote, source, Boolean(cibleeAnnoncee));
   if (cibleId === null) return directe;

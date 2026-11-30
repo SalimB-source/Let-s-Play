@@ -96,7 +96,7 @@ test('les pastilles lisent les mots-clés imprimés des fiches', () => {
     'le Fennec se joue normalement : plus de pastille Invocation spéciale');
   assert.deepEqual(pastillesDe('scorpion-du-seuil'), ['Poison'],
     'le Scorpion affiche Poison, sans l’ancien effet de mort');
-  assert.deepEqual(pastillesDe('jarl-au-marteau-de-guerre'), ['Overkill', 'Furie 2']);
+  assert.deepEqual(pastillesDe('jarl-au-marteau-de-guerre'), ['Overkill', 'Fauchage', 'Furie 2']);
   assert.deepEqual(pastillesDe('berserk-des-trois-hivers'), ['Overkill', 'Furie 2'],
     'le Berserk conserve Overkill et Furie 2 sans Défenseur');
   assert.deepEqual(pastillesDe('eirik-du-premier-serment'), ['Coup critique', 'Contre-attaque', 'Compagnie viking'],

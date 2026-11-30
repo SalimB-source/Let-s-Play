@@ -1,3 +1,4 @@
+import { casesEmpreinte, largeurEntite } from './rpgEmpreinteBase.js';
 /**
  * Le Sablier — les **portées** du champ.
  *
@@ -157,7 +158,9 @@ export function casesAPortee(duel, attaquant, creaturesCible = [], cote = null) 
     if (position.camp !== campAdverse(camp)) continue;
     const distance = distanceEntreCreatures(attaquant, camp, entite, campAdverse(camp));
     if (distance !== null && distance <= portee) {
-      cases.push({ index, ligne: position.rangee % 2 === 1 ? 'front' : 'fond', colonne: position.colonne });
+      for (const caseIndex of casesEmpreinte(index, largeurEntite(entite)) ?? [index]) {
+        cases.push({ index: caseIndex, ligne: position.rangee % 2 === 1 ? 'front' : 'fond', colonne: caseIndex % RPG_LIGNES_CASES });
+      }
     }
   }
   return cases.sort((a, b) => a.index - b.index);
