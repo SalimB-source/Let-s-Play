@@ -21,7 +21,7 @@ test('les douze sites légendaires encadrent leur effet final, sans perdre ni r�
     assert.match(encadre, /[.!?]$/u, id);
     assert.doesNotMatch(encadre, /Au début de chacun de vos tours/u, id);
     if (carte.site.recompense === 'effets') {
-      const effetImprime = carte.text.match(/Au dernier : (.+?) Puis ce site/u)?.[1];
+      const effetImprime = carte.text.match(/Au dernier : (.+?) Ce site/u)?.[1];
       assert.ok(effetImprime && encadre.includes(effetImprime), id);
       assert.ok(parties.some(p => !p.effetSite && p.texte.includes('En Conquête')), id);
     }

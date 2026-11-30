@@ -7,7 +7,7 @@ import { createRoot } from 'react-dom/client';
 
 const wait = (ms) => act(async () => { await new Promise(resolve => setTimeout(resolve, ms)); });
 
-async function plateau(fn, { reduit = false, renduReel = false } = {}) {
+async function plateau(fn, { reduit = false, renduReel = false, autonome = false } = {}) {
   const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' });
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost/' });
   const oldWindow = globalThis.window, oldDocument = globalThis.document;
@@ -29,7 +29,7 @@ async function plateau(fn, { reduit = false, renduReel = false } = {}) {
       'data-card': entite.carteId,
     }, entite.name);
     const TableCard = renduReel ? (await server.ssrLoadModule('/src/games/RpgDuelPage.jsx')).TableCard : TableCardTest;
-    const props = { onQuitter: () => {}, rendu: { TableCard }, initialiser: () => (duel = engine.rpgMobaNouveauDuel({ joueurDeck: Array(30).fill('ashigaru-des-braises'), sorcierDeck: Array(30).fill('ashigaru-des-braises'), rng: () => .5 })) };
+    const props = { onQuitter: () => {}, rendu: autonome ? {} : { TableCard }, initialiser: () => (duel = engine.rpgMobaNouveauDuel({ joueurDeck: Array(30).fill('ashigaru-des-braises'), sorcierDeck: Array(30).fill('ashigaru-des-braises'), rng: () => .5 })) };
     root = createRoot(document.getElementById('root'));
     const render = () => act(async () => root.render(React.createElement('div', { className: `rpg-battle--moba${reduit ? ' is-reduced' : ''}` }, React.createElement(Board, props))));
     const click = async (button) => { assert.ok(button, 'commande présente'); assert.equal(button.disabled, false); await act(async () => button.click()); };
@@ -326,3 +326,43 @@ test('le multiplicateur ×4 reste distinct du critique standard', () => plateau(
   assert.equal(document.querySelector(`[data-entity-id="${critique.id}"] .rpg-card__critique`)?.textContent, '×4');
   assert.match(document.querySelector('.moba__combat-result').textContent, /Kagutsuchi : coup critique ×4/);
 }, { renduReel: true }));
+
+for (const renduReel of [false, true]) {
+  test(`MISS à distance sur le plateau ${renduReel ? 'illustré' : 'autonome'}, même si une riposte détruit le tireur`, () => plateau(async ({ duel, engine, core, render, click }) => {
+    core.rpgFinDeTour(duel);
+    duel.sorcier.main = ['ashigaru-des-braises'];
+    const cible = engine.rpgMobaJouerCreature(duel, 'sorcier', 'ashigaru-des-braises', 'left', 0).entite;
+    core.rpgFinDeTour(duel);
+    duel.joueur.main = ['ashigaru-des-braises'];
+    const tireur = engine.rpgMobaJouerCreature(duel, 'joueur', 'ashigaru-des-braises', 'left', 0).entite;
+    tireur.ready = true; tireur.distance = true; tireur.coupRapide = true; tireur.pv = 1;
+    cible.carteId = 'gardien-de-la-porte-ardente'; cible.name = 'Gardien de la porte ardente'; cible.distance = false; cible.atk = 4; cible.pv = 10; cible.def = 10; cible.pvMax = 10;
+    duel.sorcier.main = []; core.rpgReglerHasard(duel, () => 0);
+    await render();
+    const bouton = (entity) => document.querySelector(`[data-moba-entity="${entity.id}"] button`);
+    await click(bouton(tireur)); await click(bouton(cible)); await wait(550);
+    assert.equal(duel.joueur.creatures.some(e => e.id === tireur.id), false, JSON.stringify({log: duel.log.slice(-8), cible: cible.pv, tireur: tireur.pv, combat: duel.combatDeclare, animations: duel.combatAnimations}));
+    const caseTireur = document.querySelector('[data-moba-lane="left"][data-moba-side="joueur"][data-moba-slot="0"]');
+    assert.equal(caseTireur.querySelector('.rpg-card__miss')?.textContent, 'MISS');
+    assert.match(document.querySelector('.moba__combat-result').textContent, /attaque ciblée manquée/);
+  }, { renduReel, autonome: !renduReel }));
+}
+
+for (const renduReel of [false, true]) {
+  test(`MISS sur tireur survivant en Conquête ${renduReel ? 'illustrée' : 'autonome'}`, () => plateau(async ({ duel, engine, core, render, click }) => {
+    core.rpgFinDeTour(duel);
+    duel.sorcier.main = ['ashigaru-des-braises'];
+    const cible = engine.rpgMobaJouerCreature(duel, 'sorcier', 'ashigaru-des-braises', 'left', 0).entite;
+    core.rpgFinDeTour(duel);
+    duel.joueur.main = ['ashigaru-des-braises'];
+    const tireur = engine.rpgMobaJouerCreature(duel, 'joueur', 'ashigaru-des-braises', 'left', 0).entite;
+    tireur.ready = true; tireur.distance = true; tireur.coupRapide = false;
+    duel.sorcier.main = []; core.rpgReglerHasard(duel, () => 0);
+    await render();
+    const bouton = (entity) => document.querySelector(`[data-moba-entity="${entity.id}"] button`);
+    await click(bouton(tireur)); await click(bouton(cible)); await wait(550);
+    assert.equal(bouton(tireur).querySelector('.rpg-card__miss')?.textContent, 'MISS');
+    assert.ok(bouton(tireur).classList.contains('is-miss'));
+    assert.match(document.querySelector('.moba__combat-result').textContent, /attaque manquée/);
+  }, { renduReel, autonome: !renduReel }));
+}

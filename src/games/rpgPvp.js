@@ -305,20 +305,23 @@ function retournerPartie(vue) {
   if (vue.magieGratuite?.cote) {
     vue.magieGratuite = { ...vue.magieGratuite, cote: remplace(vue.magieGratuite.cote) };
   }
-  if (Array.isArray(vue.effetsMortEnFile)) vue.effetsMortEnFile = vue.effetsMortEnFile.map((item) => ({ ...item, cote: remplace(item.cote), ...(item.tueur?.cote ? { tueur: { ...item.tueur, cote: remplace(item.tueur.cote) } } : {}) }));
+  if (Array.isArray(vue.effetsMortEnFile)) vue.effetsMortEnFile = vue.effetsMortEnFile.map((item) => ({ ...item, cote: remplace(item.cote), ...(item.entite?.campPose ? { entite: { ...item.entite, campPose: remplace(item.entite.campPose) } } : {}), ...(item.tueur?.cote ? { tueur: { ...item.tueur, cote: remplace(item.tueur.cote) } } : {}) }));
   if (Array.isArray(vue.destructionsEnAttente)) {
     vue.destructionsEnAttente = vue.destructionsEnAttente.map((item) => (
-      item?.cote ? { ...item, cote: remplace(item.cote) } : item
+      item?.cote ? { ...item, cote: remplace(item.cote), ...(item.sourceMort?.campPose ? { sourceMort: { ...item.sourceMort, campPose: remplace(item.sourceMort.campPose) } } : {}) } : item
     ));
   }
   if (vue.boualemEnAttente?.cote) {
     vue.boualemEnAttente = { ...vue.boualemEnAttente, cote: remplace(vue.boualemEnAttente.cote),
       ...(vue.boualemEnAttente.sourceCote ? { sourceCote: remplace(vue.boualemEnAttente.sourceCote) } : {}),
+      ...(vue.boualemEnAttente.sourceEffet?.campPose ? { sourceEffet: { ...vue.boualemEnAttente.sourceEffet, campPose: remplace(vue.boualemEnAttente.sourceEffet.campPose) } } : {}),
       ...(vue.boualemEnAttente.sourceActivation?.campPose ? { sourceActivation: { ...vue.boualemEnAttente.sourceActivation, campPose: remplace(vue.boualemEnAttente.sourceActivation.campPose) } } : {}) };
   }
   if (vue.annonce?.cote) vue.annonce = { ...vue.annonce, cote: remplace(vue.annonce.cote) };
   if (vue.effetCreatureEnAttente?.cote) {
     vue.effetCreatureEnAttente = { ...vue.effetCreatureEnAttente, cote: remplace(vue.effetCreatureEnAttente.cote),
+      ...(vue.effetCreatureEnAttente.sourceMort?.campPose ? { sourceMort: { ...vue.effetCreatureEnAttente.sourceMort, campPose: remplace(vue.effetCreatureEnAttente.sourceMort.campPose) } } : {}),
+      ...(vue.effetCreatureEnAttente.sourceArrivee?.campPose ? { sourceArrivee: { ...vue.effetCreatureEnAttente.sourceArrivee, campPose: remplace(vue.effetCreatureEnAttente.sourceArrivee.campPose) } } : {}),
       ...(vue.effetCreatureEnAttente.sourceActivation?.campPose ? { sourceActivation: { ...vue.effetCreatureEnAttente.sourceActivation, campPose: remplace(vue.effetCreatureEnAttente.sourceActivation.campPose) } } : {}),
       ...(vue.effetCreatureEnAttente.tueur?.cote ? { tueur: { ...vue.effetCreatureEnAttente.tueur, cote: remplace(vue.effetCreatureEnAttente.tueur.cote) } } : {}) };
   }

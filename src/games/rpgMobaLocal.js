@@ -1,3 +1,4 @@
+import { rpgConsommerInfiltration } from './rpgInfiltration.js';
 import { RPG_DECKS_THEMATIQUES } from './rpgDecksThematiques.js';
 import { sortTransfere } from './rpgSortsTransferes.js';
 /**
@@ -13,7 +14,7 @@ import {
   rpgActiverArme, rpgPeutActiverArme, rpgCiblesArmeLegales, rpgActiverEffetReponse, rpgPeutActiverCapacite, rpgCiblesActivationLegales, rpgChampionsActivationLegales, rpgActiverCapacite, rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi, rpgAppliquerBannieresAttaque, rpgDeclencherBlocage, rpgDefausserCarte, rpgDemarrerManaEssai, rpgFinDeTour, rpgJouerCreature, rpgJouerArme, rpgSortACibleValide,
   rpgEstProtegee, rpgEstProtegeeDesSorts, rpgPeutAttaquer, rpgPeutPayer, rpgConditionEmbuscadeRemplie, rpgConsommerSoinsCreatureMoba, rpgConsommerDegatsCapaciteMoba, rpgConsommerPiochesRetourExilMoba, rpgPriseEnCaleLegale, arriveeACibleLegale,
   rpgResoudreEchangeIndividuelMoba, rpgRessacMobaArrivee, rpgLancerMagie, rpgMulligan, rpgNouveauDuel, rpgPiocher, rpgPresenterRechercheMoba,
-  rpgOuvrirFinDeTour, rpgPreparerDefausseFinDeTour, rpgResoudreSiteCible, rpgDissiperSiteSansCibleMoba, rpgResoudreDestructionCiblee, rpgDissiperDestructionsSansCible, rpgResoudreArriveeCiblee, rpgResoudreEffetCreatureEnAttente, rpgRetirerEntitesConquete,
+  rpgOuvrirFinDeTour, rpgPreparerDefausseFinDeTour, rpgResoudreSiteCible, rpgDissiperSiteSansCibleMoba, rpgCiblesDestructionLegales, rpgCibleArriveeAPortee, rpgResoudreDestructionCiblee, rpgDissiperDestructionsSansCible, rpgResoudreArriveeCiblee, rpgResoudreEffetCreatureEnAttente, rpgRetirerEntitesConquete,
 } from './rpgDuel.js';
 import { RPG_MODE_MANA_ESSAI, validerDeckManaEssai } from './rpgManaEssai.js';
 import { invocationPossible, limiteInvocationMoba, limiteTourArme, limiteTourSite, retoursAuDeckInvocation, victimesInvocation, rpgInvocationSpecialeSurSonTour } from './rpgInvocation.js';
@@ -600,7 +601,7 @@ export function rpgMobaCiblesPrise(duel, side) {
   if (!source || source.enCale) return [];
   const ennemi = side === 'joueur' ? 'sorcier' : 'joueur';
   const couleurs = cardColors(duelCardById(attente.carteId));
-  return duel[ennemi].creatures.filter((e) => mobaPartageVoie(duel.moba, e.mobaLane, source.mobaLane)
+  return duel[ennemi].creatures.filter((e) => rpgCibleArriveeAPortee(duel, side, e) && mobaPartageVoie(duel.moba, e.mobaLane, source.mobaLane)
     && duel.moba.lanes.some((lane) => mobaVoieJouable(duel.moba, ennemi, lane.id) && lane.slots[ennemi].includes(e.id))
     && rpgPriseEnCaleLegale(e, couleurs, attente.abordage)).map((e) => e.id);
 }
@@ -613,7 +614,7 @@ export function rpgMobaCiblesOni(duel, side) {
   if (!source) return [];
   const enemy = side === 'joueur' ? 'sorcier' : 'joueur';
   const couleurs = cardColors(duelCardById(attente.carteId));
-  return duel[enemy].creatures.filter((entity) => mobaPartageVoie(duel.moba, entity.mobaLane, source.mobaLane) && !rpgEstProtegee(entity, couleurs) && !rpgEstProtegeeDesSorts(entity, couleurs, 'effet-creature')
+  return duel[enemy].creatures.filter((entity) => rpgCibleArriveeAPortee(duel, side, entity) && mobaPartageVoie(duel.moba, entity.mobaLane, source.mobaLane) && !rpgEstProtegee(entity, couleurs) && !rpgEstProtegeeDesSorts(entity, couleurs, 'effet-creature')
     && duel.moba.lanes.some((lane) => mobaVoieJouable(duel.moba, enemy, lane.id) && lane.slots[enemy].includes(entity.id))).map((entity) => entity.id);
 }
 function normaliserArriveeMoba(duel) {
@@ -663,6 +664,7 @@ export function rpgMobaResoudreArrivee(duel, side, cibleId) {
     // Les arrivées alliées (soins, boucliers, etc.) choisissent sur les trois
     // voies ; les effets hostiles et neutres restent limités à la voie source.
     if (!cibleSide || !duel[cibleSide].creatures.some((entity) => entity.id === cibleId
+      && (Number.isFinite(attente.abordage) || rpgCibleArriveeAPortee(duel, side, entity))
       && (MOBA_ARRIVEES_ALLIEES.includes(attente.carteId) || mobaPartageVoie(duel.moba, entity.mobaLane, sourceLane)))) return fail('cible');
   }
   if (attente.carteId === 'oni-de-la-fournaise' && !Number.isFinite(attente.abordage)) {
@@ -847,13 +849,14 @@ export function rpgMobaDeclarerAttaqueIndividuelle(duel, side, attackerId, cible
   const voie = candidatesLegales[0];
   const bannieresAppliquees = rpgAppliquerBannieresAttaque(duel, side, [attackerId]);
   const ciblee = Boolean(attaquant.coupRapide);
+  const infiltrationAnnoncee = rpgConsommerInfiltration(attaquant);
   attaquant.attaquee = true;
   duel.log.push(`${attaquant.name} annonce une attaque${cibleId ? ` contre ${duel[side === 'joueur' ? 'sorcier' : 'joueur'].creatures.find((e) => e.id === cibleId)?.name ?? 'une créature'}` : ' directe sur sa voie'}.`);
   rpgDeclencherBlocage(duel, side === 'joueur' ? 'sorcier' : 'joueur', cible);
   duel.phase = 'blocage'; // Réutilisation des fenêtres de réponse, pas de blocage.
   duel.fenetreReponse = true;
   duel.combatDeclare = { cote: side, attaquants: [attackerId], ciblesAttaque: ciblee && cibleId ? { [attackerId]: cibleId } : {},
-    bannieresAppliquees, cibleIndividuelle: { cibleId, ciblee, voie } };
+    bannieresAppliquees, cibleIndividuelle: { cibleId, ciblee, voie, infiltrationAnnoncee } };
   return { ok: true };
 }
 
@@ -867,7 +870,7 @@ export function rpgMobaResoudreAttaqueIndividuelle(duel, side) {
   if (!rpgMobaPlacementCoherent(duel)) return fail('etat-incoherent');
   const attackerId = combat.attaquants[0];
   const { cibleId, ciblee, voie } = combat.cibleIndividuelle;
-  const valide = rpgMobaCibleIndividuelleEncoreLegale(duel, side, attackerId, cibleId, ciblee, voie);
+  const valide = rpgMobaCibleIndividuelleEncoreLegale(duel, side, attackerId, cibleId, ciblee, voie, combat.cibleIndividuelle.infiltrationAnnoncee);
   const damageEvents = [];
   const healingEvents = [];
   rpgConsommerSoinsCreatureMoba(duel); rpgConsommerDegatsCapaciteMoba(duel);
@@ -1213,11 +1216,7 @@ export function rpgMobaLancerMagie(duel, side, cardId, cibleId = null, laneId = 
 export function rpgMobaCiblesDestruction(duel, side) {
   const attente = duel?.destructionsEnAttente?.[0];
   if (!duel?.moba || !MOBA_SIDES.includes(side) || !attente || attente.cote !== side || attente.carteId !== 'ghul-des-cendres' || duel.moba.winner || duel.fin?.gagnant || duel.fin?.nul) return [];
-  const enemy = side === 'joueur' ? 'sorcier' : 'joueur';
-  const couleurs = cardColors(duelCardById(attente.carteId));
-  return duel[enemy].creatures.filter((entity) => (!attente.mobaLane || mobaPartageVoie(duel.moba, entity.mobaLane, attente.mobaLane)) && !rpgEstProtegee(entity, couleurs)
-    && !rpgEstProtegeeDesSorts(entity, couleurs, 'effet-creature')
-    && duel.moba.lanes.some((lane) => mobaVoieJouable(duel.moba, enemy, lane.id) && lane.slots[enemy].includes(entity.id))).map((entity) => entity.id);
+  return rpgCiblesDestructionLegales(duel, attente).map((entite) => entite.id);
 }
 
 function reconcilerCombatDeclare(duel) {

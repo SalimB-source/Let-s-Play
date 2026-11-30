@@ -1,0 +1,43 @@
+/* Au-dessus de la carte, une inscription dorée bien lisible, en relief. */
+.rpg-card.is-miss, .moba__slot.is-miss,
+.moba .moba__real-slot .rpg-card.moba__slot.is-miss {
+  overflow: visible;
+  z-index: 8;
+}
+/* L'engagement grise normalement la carte entière, enfants compris. Ne pas
+   désaturer l'inscription pendant son affichage ; le gris revient ensuite. */
+.rpg-card.is-miss.is-attacked,
+.moba .moba__real-slot .rpg-card.moba__slot.is-attacked.is-miss,
+.moba .moba__slot.is-attacked.is-miss { filter: none !important; }
+.rpg-card__miss {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  z-index: 30;
+  color: #ffe238;
+  font: italic 900 clamp(18px, 23cqw, 32px)/1 var(--display, Georgia, serif);
+  letter-spacing: .06em;
+  white-space: nowrap;
+  pointer-events: none;
+  -webkit-text-stroke: .6px #4b2600;
+  paint-order: stroke fill;
+  text-shadow: 0 1px 0 #d69a0a, 0 2px 0 #ab6900, 0 3px 0 #784200,
+    0 4px 1px #3e2100, 0 6px 6px #000, 0 0 12px rgba(255, 196, 0, .85);
+  opacity: 0;
+  transform: translate(-50%, 6px) scale(.7);
+  animation: rpg-card-miss-pop 1.35s cubic-bezier(.2, .8, .28, 1) forwards;
+}
+.rpg-miss-disparue { position: absolute; z-index: 28; pointer-events: none; }
+@keyframes rpg-card-miss-pop {
+  0% { opacity: 0; transform: translate(-50%, 10px) scale(.55); }
+  16% { opacity: 1; transform: translate(-50%, -2px) scale(1.18); }
+  30% { opacity: 1; transform: translate(-50%, -6px) scale(1); }
+  74% { opacity: 1; transform: translate(-50%, -14px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -26px) scale(.94); }
+}
+/* Le réglage interne et la préférence système gardent l'indication visible
+   pendant tout le délai de son état, sans mouvement ni clignotement. */
+.rpg-battle.is-reduced .rpg-card__miss { animation: none; opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) {
+  .rpg-card__miss { animation: none; opacity: 1; transform: translate(-50%, 0); }
+}

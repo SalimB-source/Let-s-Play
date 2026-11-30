@@ -1,6 +1,7 @@
 import { positionDe } from './rpgChamp.js';
 import { lignesActives } from './rpgLignes.js';
 import { porteeDe } from './rpgPortees.js';
+import { mobaPartageVoie } from './rpgMoba.js';
 
 /** En classique, les dégâts ciblés atteignent la colonne à portée ainsi que
  * les cases immédiatement voisines, diagonales comprises. En Conquête, les
@@ -27,4 +28,18 @@ export function cibleDegatsActivationAccessible(duel, cote, source, campCible, c
   const a = colonne(cote, source), b = colonne(campCible, cible);
   return Number.isInteger(a) && a >= 0 && Number.isInteger(b) && b >= 0
     && (cote === campCible ? Math.abs(a - b) === 1 : Math.abs(a - b) <= 1);
+}
+
+/** Même géométrie qu'une activation ciblée pour les arrivées et les morts.
+ * Les alliés voisins en Conquête occupent deux cases distinctes d'une même
+ * voie ; l'exception soi est réservée aux cartes qui l'autorisent. */
+export function cibleEffetCreatureAccessible(duel, cote, source, campCible, cible, { cibleSoi = false } = {}) {
+  if (!source || !cible) return false;
+  if (source.id && source.id === cible.id) return cibleSoi;
+  if (duel?.moba && cote === campCible) {
+    return mobaPartageVoie(duel.moba, source.mobaLane, cible.mobaLane)
+      && Number.isInteger(source.emplacement) && Number.isInteger(cible.emplacement)
+      && Math.abs(source.emplacement - cible.emplacement) === 1;
+  }
+  return cibleDegatsActivationAccessible(duel, cote, source, campCible, cible);
 }

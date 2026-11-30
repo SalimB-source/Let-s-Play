@@ -16,6 +16,12 @@ export function rpgMobaCombatFeedback(resume, entities, token) {
       phrases.push(`${shot.attaquant} : attaque ciblée manquée`);
     }
   }
+  for (const shot of resume?.attaquesRatees ?? []) {
+    // Le résumé conserve aussi coupsRapides pour l'audio et les anciennes vues.
+    if (!shot.attaquantId || miss[shot.attaquantId]) continue;
+    miss[shot.attaquantId] = { token };
+    phrases.push(`${shot.attaquant ?? byId.get(shot.attaquantId)?.name ?? 'Créature'} : attaque manquée`);
+  }
   for (const critical of resume?.critiques ?? []) {
     const entity = byId.get(critical.entiteId);
     if (critical.entiteId) critiques[critical.entiteId] = { token, fois: critical.fois ?? 2 };

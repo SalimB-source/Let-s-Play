@@ -162,7 +162,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Capacités des créatures',
     cardIds: ['takouba-des-pistes'],
     title: 'Infiltration contourne les Défenseurs',
-    text: 'Le Takouba des pistes confère Infiltration : son porteur ignore la priorité des Défenseurs et frappe sans riposte, sauf face à Clairvoyance. Seules les créatures avec Infiltration ou Clairvoyance peuvent le viser en combat ; les sorts et effets le peuvent toujours. Une Tour ou la Lunette du guetteur confère Clairvoyance.',
+    text: 'Le Takouba des pistes confère Infiltration : son porteur ignore la priorité des Défenseurs et frappe sans riposte, sauf face à Clairvoyance. Seules les créatures avec Infiltration ou Clairvoyance peuvent le viser en combat ; les sorts et effets le peuvent toujours. Elle perd Infiltration dès la déclaration de sa première attaque, qui conserve ces avantages. Un nouvel effet peut la lui accorder de nouveau. Une Tour ou la Lunette du guetteur confère Clairvoyance.',
   },
   {
     id: 'a-distance',
@@ -176,7 +176,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Capacités des créatures',
     cardIds: ['tin-hinan'],
     title: 'Infiltration contourne la priorité',
-    text: 'Quand Tin Hinan arrive, vos autres créatures gagnent Infiltration jusqu’à la fin du tour : elles peuvent choisir une autre créature même si l’adversaire a des Défenseurs, mais restent soumises aux règles d’attaque directe. À la fin du tour, l’Infiltration temporaire disparaît.',
+    text: 'Quand Tin Hinan arrive, vos autres créatures gagnent Infiltration jusqu’à la fin du tour : elles peuvent choisir une autre créature même si l’adversaire a des Défenseurs, mais restent soumises aux règles d’attaque directe. Elle disparaît dès leur première attaque ou à la fin du tour.',
   },
   {
     id: 'capacite-active',

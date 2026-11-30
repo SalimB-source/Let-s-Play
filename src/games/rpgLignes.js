@@ -126,7 +126,7 @@ export function ligneObligee(carte) {
 
 /** Une case que cette carte a le droit d'occuper à la pose : sa ligne. */
 export function caseAutorisee(carte, index) {
-  return ligneDeCase(index) === ligneDePose(carte);
+  return (carte?.kind === 'site' && carte.site?.recompense === 'effets') || ligneDeCase(index) === ligneDePose(carte);
 }
 
 /**

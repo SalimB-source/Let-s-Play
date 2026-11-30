@@ -1,3 +1,4 @@
+import { rpgConsommerInfiltration, rpgAttaquantPourInfiltration } from './rpgInfiltration.js';
 import { campPoseDe, colonneDeCaseLocale, positionDe } from './rpgChamp.js';
 import { frappeSansReponse, peutViserEnCombat } from './rpgClairvoyance.js';
 import { estDefenseur } from './rpgDefenseur.js';
@@ -5,7 +6,7 @@ import { attaqueDirecteSurLesLignes, champMax, filtreLigne, lignesActives } from
 /** Combat individuel du duel classique et PvP, indépendant des voies du MOBA. */
 import { cardColors, duelCardById } from './rpgCards.js';
 import { RPG_MANA_ESSAI_CHAMP_MAX, RPG_MANA_ESSAI_MAIN_MAX, RPG_MODE_MANA_ESSAI } from './rpgManaEssai.js';
-import { rpgAppliquerBannieresAttaque, rpgDeclencherBlocage, rpgAvecCompteurEntitesIsole, rpgEstProtegee, rpgPeutAttaquer, rpgPeutPayer, rpgReglerHasard, rpgResoudreDestructionCiblee, rpgResoudreEchangeIndividuelClassique, rpgVainqueur, RPG_COUP_CRITIQUE_CHANCE } from './rpgDuel.js';
+import { rpgAppliquerBannieresAttaque, rpgDeclencherBlocage, rpgAvecCompteurEntitesIsole, rpgEstProtegee, rpgSiteEveille, rpgPeutAttaquer, rpgPeutPayer, rpgReglerHasard, rpgResoudreDestructionCiblee, rpgResoudreEchangeIndividuelClassique, rpgVainqueur, RPG_COUP_CRITIQUE_CHANCE } from './rpgDuel.js';
 
 const camps = ['joueur', 'sorcier'];
 const autre = (cote) => cote === 'joueur' ? 'sorcier' : 'joueur';
@@ -13,7 +14,7 @@ const creature = (entite) => Boolean(entite && duelCardById(entite.carteId) && d
 const soloClassique = (duel, cote) => Boolean(duel && !duel.moba && camps.includes(cote));
 
 function accessible(attaquant, cible, ciblee) {
-  if (!creature(cible) || rpgEstProtegee(cible, cardColors(duelCardById(attaquant.carteId)))) return false;
+  if (!(creature(cible) || rpgSiteEveille(cible)) || rpgEstProtegee(cible, cardColors(duelCardById(attaquant.carteId)))) return false;
   return peutViserEnCombat(attaquant, cible) && (ciblee || attaquant.envol || attaquant.distance || !cible.envol);
 }
 
@@ -24,7 +25,7 @@ function colonne(duel, cote, entite) {
   // Les anciens duels sans plateau fixe n'ont pas de colonnes visibles.
   if (!lignesActives(duel) && duel.modeMana !== RPG_MODE_MANA_ESSAI) return 0;
   const index = Number.isInteger(entite?.emplacement) && entite.emplacement >= 0
-    ? entite.emplacement : duel[cote].creatures.indexOf(entite);
+    ? entite.emplacement : duel[cote].creatures.findIndex((e) => e.id === entite.id);
   if (index < 0) return null;
   return lignesActives(duel) ? colonneDeCaseLocale(index) : index;
 }
@@ -33,7 +34,7 @@ function colonne(duel, cote, entite) {
 function diagonaleAPortee(duel, cote, attaquant, cible) {
   if (!lignesActives(duel) && duel.modeMana !== RPG_MODE_MANA_ESSAI) return 0;
   const position = (entite, camp) => positionDe(
-    Number.isInteger(entite.emplacement) ? entite : { ...entite, emplacement: duel[camp].creatures.indexOf(entite) }, camp,
+    Number.isInteger(entite.emplacement) ? entite : { ...entite, emplacement: duel[camp].creatures.findIndex((e) => e.id === entite.id) }, camp,
   );
   const a = position(attaquant, cote), b = position(cible, autre(cote));
   if (!a || !b || Math.abs(a.colonne - b.colonne) !== 1) return 0;
@@ -43,7 +44,7 @@ function diagonaleAPortee(duel, cote, attaquant, cible) {
 
 function optionsAttaque(duel, cote, attaquant, ciblee) {
   const adv = autre(cote);
-  const adversaires = (duel[adv]?.creatures ?? []).filter(creature);
+  const adversaires = (duel[adv]?.creatures ?? []).filter((e) => creature(e) || rpgSiteEveille(e));
   const colonneAttaquant = colonne(duel, cote, attaquant);
   const dansColonne = adversaires.filter((e) => colonne(duel, adv, e) === colonneAttaquant);
   const atteignablesColonne = dansColonne.filter((e) => accessible(attaquant, e, ciblee));
@@ -82,7 +83,8 @@ export function rpgDefenseursPrioritairesClassique(duel, cote, attaquantId) {
   if (!soloClassique(duel, cote)) return [];
   const attaquant = duel[cote]?.creatures.find((e) => e.id === attaquantId);
   if (!creature(attaquant)) return [];
-  return optionsAttaque(duel, cote, attaquant, Boolean(attaquant.coupRapide)).prioritaires;
+  const source = rpgAttaquantPourInfiltration(attaquant, attaquant.repriseInfiltrationAnnoncee);
+  return optionsAttaque(duel, cote, source, Boolean(attaquant.coupRapide)).prioritaires;
 }
 
 /** Cibles du duel classique et PvP : colonne et diagonales à portée. */
@@ -90,16 +92,18 @@ export function rpgCiblesIndividuellesClassique(duel, cote, attaquantId) {
   if (!soloClassique(duel, cote)) return { cibles: [], directe: false };
   const attaquant = duel[cote]?.creatures.find((e) => e.id === attaquantId);
   if (!creature(attaquant)) return { cibles: [], directe: false };
-  const { possibles, prioritaires, directe } = optionsAttaque(duel, cote, attaquant, Boolean(attaquant.coupRapide));
+  const source = rpgAttaquantPourInfiltration(attaquant, attaquant.repriseInfiltrationAnnoncee);
+  const { possibles, prioritaires, directe } = optionsAttaque(duel, cote, source, Boolean(attaquant.coupRapide));
   return { cibles: (prioritaires.length ? prioritaires : possibles).map((e) => e.id), directe };
 }
 
 /** La cible annoncée reste fixée : l'arrivée d'un Défenseur ne la redirige pas. */
-export function rpgCibleIndividuelleClassiqueEncoreLegale(duel, cote, attaquantId, cibleId, cibleeAnnoncee) {
+export function rpgCibleIndividuelleClassiqueEncoreLegale(duel, cote, attaquantId, cibleId, cibleeAnnoncee, infiltrationAnnoncee = false) {
   if (!soloClassique(duel, cote) || rpgVainqueur(duel)) return false;
   const attaquant = duel[cote]?.creatures.find((e) => e.id === attaquantId);
   if (!creature(attaquant) || (cibleeAnnoncee && !attaquant.coupRapide)) return false;
-  const { possibles, directe } = optionsAttaque(duel, cote, attaquant, Boolean(cibleeAnnoncee));
+  const source = rpgAttaquantPourInfiltration(attaquant, infiltrationAnnoncee);
+  const { possibles, directe } = optionsAttaque(duel, cote, source, Boolean(cibleeAnnoncee));
   if (cibleId === null) return directe;
   return possibles.some((e) => e.id === cibleId);
 }
@@ -121,7 +125,10 @@ export function rpgDeclarerAttaqueIndividuelleClassique(duel, cote, attaquantId,
   // déclenché à l'annonce initiale et ne doit pas grandir une seconde fois.
   const bannieresAppliquees = attaquant.repriseAttaqueIndividuelle
     ? true : rpgAppliquerBannieresAttaque(duel, cote, [attaquantId]);
+  const infiltrationAnnoncee = Boolean(attaquant.infiltration || attaquant.repriseInfiltrationAnnoncee);
+  if (!attaquant.repriseAttaqueIndividuelle) rpgConsommerInfiltration(attaquant);
   delete attaquant.repriseAttaqueIndividuelle;
+  delete attaquant.repriseInfiltrationAnnoncee;
   const ciblee = Boolean(attaquant.coupRapide);
   const cible = duel[autre(cote)].creatures.find((e) => e.id === cibleId);
   attaquant.attaquee = true;
@@ -131,7 +138,7 @@ export function rpgDeclarerAttaqueIndividuelleClassique(duel, cote, attaquantId,
   duel.fenetreReponse = true;
   duel.combatDeclare = {
     cote, attaquants: [attaquantId], ciblesAttaque: ciblee && cible ? { [attaquantId]: cibleId } : {},
-    bannieresAppliquees, cibleIndividuelle: { cibleId, ciblee },
+    bannieresAppliquees, cibleIndividuelle: { cibleId, ciblee, infiltrationAnnoncee },
   };
   return { ok: true };
 }
@@ -154,6 +161,7 @@ export function rpgResoudreAttaqueIndividuelleClassique(duel, cote) {
     if (attaquant) {
       attaquant.attaquee = false;
       attaquant.repriseAttaqueIndividuelle = true;
+      attaquant.repriseInfiltrationAnnoncee = Boolean(combat.cibleIndividuelle.infiltrationAnnoncee);
     }
     duel.combatDeclare = null;
     duel.fenetreReponse = false;
@@ -162,7 +170,7 @@ export function rpgResoudreAttaqueIndividuelleClassique(duel, cote) {
     return { ok: true, annule: true, choisirNouvelleCible: Boolean(attaquant && rpgPeutAttaquer(attaquant)), attaquantId,
       resume: { frappeSorcier: 0, furies: [], paires: [], coupsRapides: [], critiques: [], blessures: [] } };
   }
-  const valide = rpgCibleIndividuelleClassiqueEncoreLegale(duel, cote, attaquantId, cibleId, ciblee);
+  const valide = rpgCibleIndividuelleClassiqueEncoreLegale(duel, cote, attaquantId, cibleId, ciblee, combat.cibleIndividuelle.infiltrationAnnoncee);
   const result = valide
     ? rpgResoudreEchangeIndividuelClassique(duel, cote, attaquantId, cibleId, ciblee)
     : { ok: true, annule: true, resume: { frappeSorcier: 0, furies: [], paires: [], coupsRapides: [], critiques: [], blessures: [] } };
