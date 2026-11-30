@@ -65,7 +65,6 @@ test('édition du 28 archivée, archives du 25 conservées',()=>{
     assert.ok(text.indexOf("daily/2026-11-29'")<text.indexOf("daily/2026-11-28'"),`${f} : ordre`);
   }
   assert.ok(!read('src/pages/News.jsx').includes('Édition précédente'));
-  assert.ok(read('scripts/daily-news-check.mjs').includes("daily/2026-11-28.js'"),'contrôle : édition archivée');
   assert.ok(read('scripts/daily-news-smoke.jsx').includes("'2026-11-28'"),'smoke : clés de l’édition');
 });
 

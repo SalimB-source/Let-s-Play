@@ -39,6 +39,11 @@ const officialDomains = [
   // 20 novembre, billet « Update 0.33 » de skate. du 24 novembre, fiche et
   // entretien d'Alien: Isolation 2 chez SEGA.
   'take2games.com', 'ea.com', 'sega.com',
+  // Deep Silver (éditeur de Warhammer 40,000: Dawn of War IV), relu pour
+  // l'édition du 30 novembre 2026 : billet « Global Release Times » du
+  // 24 novembre. Le groupe CIRG, lui, est cité par son site propre (cirg.org),
+  // relu le 30 novembre : c'est l'organisation concernée, pas un média.
+  'deepsilver.com', 'cirg.org',
 ];
 
 export function officialSourceUrl(value) {

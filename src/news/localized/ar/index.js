@@ -1,4 +1,28 @@
 export const listings = {
+  "/news/dawn-of-war-4-acces-anticipe-30-novembre": {
+      "title": "DAWN OF WAR 4",
+      "accent": "ثلاثة أيام قبل الموعد.",
+      "dek": "تفتح نسخة Commander Edition من Warhammer 40,000: Dawn of War IV أبوابها اليوم الاثنين 30 نوفمبر، ثلاثة أيام قبل صدور اللعبة المحدّد في 3 ديسمبر على الحاسوب عبر Steam. النسختان تتشاركان اللحظة نفسها لفتح اللعب عالميًا.",
+      "imageAlt": "صورة رسمية من Warhammer 40,000: Dawn of War IV تُظهر جنود Blood Ravens أمام سماء مشتعلة. © Games Workshop / Deep Silver.",
+      "category": "ألعاب · Warhammer 40,000",
+      "readTime": "3 دقائق قراءة"
+  },
+  "/news/cinema/super-mario-galaxy-movie-netflix-30-novembre": {
+      "title": "SUPER MARIO",
+      "accent": "ماريو يصل إلى نتفليكس.",
+      "dek": "يترك The Super Mario Galaxy Movie منصّة Peacock ويصل إلى نتفليكس في 30 نوفمبر 2026. فيلم الأنيميشن من Nintendo وIllumination، الذي صدر في الصالات في 1 أفريل، تجاوز مليار دولار في شبّاك التذاكر العالمي.",
+      "imageAlt": "الملصق الرسمي لـThe Super Mario Galaxy Movie: ماريو على ظهر يوشي أمام كوكب في سماء مرصّعة بالنجوم. © Nintendo / Illumination Entertainment.",
+      "category": "سينما ومسلسلات · نتفليكس",
+      "readTime": "3 دقائق قراءة"
+  },
+  "/news/tech/cirg-cryptography-incident-review-group-30-novembre": {
+      "title": "CIRG",
+      "accent": "المجموعة، لا الكسر.",
+      "dek": "أطلق واحد وعشرون خبير تشفير موقع Cryptography Incident Review Group، الذي يقول إنه يريد تأطير الإعلان عن أي تقدّم في تحليل الشيفرات. المجموعة لم تنشر أي بيان ولم تسمِّ أي نظام مكسور.",
+      "imageAlt": "إعادة تركيب لنصّ الصفحة الرئيسية لموقع cirg.org: مهمّة المجموعة وسطر «Forthcoming statement». © Cryptography Incident Review Group.",
+      "category": "تقنية · التشفير",
+      "readTime": "3 دقائق قراءة"
+  },
   "/news/gta-6-53-millions-estimations-29-novembre": {
     "title": "GTA VI",
     "accent": "53 مليونًا؟",

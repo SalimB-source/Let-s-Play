@@ -1490,6 +1490,30 @@ export const articleTrailers = {
           }
       ]
   },
+  // Édition du 30 novembre 2026 : trois actus sans vidéo officielle dédiée au
+  // jour publié. Le registre le dit au lieu de laisser un bloc vide — la règle
+  // reste la même que pour les éditions précédentes (studio ou diffuseur seul).
+  "dawn-of-war-4-acces-anticipe-30-novembre": {
+      "label": "DAWN OF WAR IV",
+      "meta": "DEEP SILVER / KING ART",
+      "credit": "Visuel officiel de Warhammer 40 000: Dawn of War IV publié par Deep Silver. © Games Workshop / Deep Silver. Illustration promotionnelle, pas une capture de notre rédaction.",
+      "items": [],
+      "pending": "La bande-annonce de la Commander Edition a été publiée par Deep Silver et PLAION le 23 novembre 2026, avant cette édition. Cet article porte sur le jour du déverrouillage, le 30 novembre, et aucune vidéo officielle dédiée à ce jour n’a été vérifiée pour intégration : le billet de l’éditeur, lié en source, donne les heures de sortie."
+  },
+  "cinema/super-mario-galaxy-movie-netflix-30-novembre": {
+      "label": "SUPER MARIO GALAXY",
+      "meta": "NETFLIX · NINTENDO / ILLUMINATION",
+      "credit": "Affiche officielle de The Super Mario Galaxy Movie, Nintendo et Illumination. © Nintendo / Illumination Entertainment. Image promotionnelle, pas une capture de notre rédaction.",
+      "items": [],
+      "pending": "Les bandes-annonces du film ont été publiées pour sa sortie en salles en avril 2026, pas pour cette date de diffusion : la page Netflix liée en source est le document qui compte ici. Les reprises sur d’autres chaînes ne sont pas des documents du diffuseur et ne sont pas intégrées."
+  },
+  "tech/cirg-cryptography-incident-review-group-30-novembre": {
+      "label": "CIRG",
+      "meta": "CRYPTOGRAPHY INCIDENT REVIEW GROUP",
+      "credit": "Reproduction du texte affiché sur cirg.org le 30 novembre 2026, remise en page par notre rédaction. © Cryptography Incident Review Group. Ce n’est pas une capture d’écran.",
+      "items": [],
+      "pending": "Le groupe n’a publié ni vidéo ni déclaration : sa page « Statements » ne porte qu’une entrée annoncée. Le site lié en source est le seul document officiel, et les messages qui ont relayé le lien ne viennent pas du groupe."
+  },
 };
 
 /**

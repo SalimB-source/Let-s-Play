@@ -903,5 +903,29 @@ export const dailySeoEntries = {
     "type": "article",
     "published": "2026-11-29",
     "section": "Actualités cinéma"
+  },
+  "/news/dawn-of-war-4-acces-anticipe-30-novembre": {
+    "title": "DAWN OF WAR 4 TROIS JOURS AVANT. — Let’s Play",
+    "description": "La Commander Edition de Warhammer 40 000: Dawn of War IV s’ouvre ce lundi 30 novembre, trois jours avant la sortie du jeu fixée au 3 décembre sur PC, via Steam. Les deux éditions partagent la même heure de déverrouillage global.",
+    "image": "news/2026-11-30/dawn-of-war-4-keyart.jpg",
+    "type": "article",
+    "published": "2026-11-30",
+    "section": "Actualités gaming"
+  },
+  "/news/cinema/super-mario-galaxy-movie-netflix-30-novembre": {
+    "title": "SUPER MARIO MARIO SUR NETFLIX. — Let’s Play",
+    "description": "The Super Mario Galaxy Movie quitte Peacock et arrive sur Netflix ce 30 novembre 2026. Le film d’animation de Nintendo et Illumination, sorti en salles le 1er avril, a dépassé le milliard de dollars au box-office mondial.",
+    "image": "news/2026-11-30/super-mario-galaxy-movie-affiche.jpg",
+    "type": "article",
+    "published": "2026-11-30",
+    "section": "Actualités cinéma"
+  },
+  "/news/tech/cirg-cryptography-incident-review-group-30-novembre": {
+    "title": "CIRG LE GROUPE, PAS LA CASSE. — Let’s Play",
+    "description": "Vingt et un cryptographes ont ouvert le site du Cryptography Incident Review Group, qui dit vouloir encadrer la divulgation d’une éventuelle avancée en cryptanalyse. Le groupe n’a publié aucune déclaration et ne nomme aucun système cassé.",
+    "image": "news/2026-11-30/cirg-site-reproduction.png",
+    "type": "article",
+    "published": "2026-11-30",
+    "section": "Actualités tech"
   }
 };
