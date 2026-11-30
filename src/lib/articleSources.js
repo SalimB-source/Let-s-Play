@@ -34,6 +34,11 @@ const officialDomains = [
   // Algeria Game Awards (organisation Just Play It), relu pour l'édition du
   // 29 novembre 2026 : page de vote des nominés et billets d'organisation.
   'algeriagameawards.com',
+  // Take-Two Interactive (éditeur de Rockstar Games), Electronic Arts et SEGA,
+  // relus pour l'édition du 29 novembre 2026 : communiqué de résultats du
+  // 20 novembre, billet « Update 0.33 » de skate. du 24 novembre, fiche et
+  // entretien d'Alien: Isolation 2 chez SEGA.
+  'take2games.com', 'ea.com', 'sega.com',
 ];
 
 export function officialSourceUrl(value) {

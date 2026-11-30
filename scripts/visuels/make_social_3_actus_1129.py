@@ -50,10 +50,13 @@ DIAMOND_INK = (79, 52, 148)  # creux du losange, sur le jaune
 
 EDITION = "29.11.2026"
 
-# Blocs d'actus : un bandeau illustré de 196 px par actu (quatre actus).
-BLOCK_TOP = 500
-BLOCK_H = 168
-BLOCK_GAP = 8
+# Blocs d'actus : un bandeau illustré par actu. Le visuel ne reprend que les
+# TROIS actus ajoutées à l'édition du 29 (GTA VI, skate., Alien: Isolation 2) :
+# trois blocs de 196 px, bien plus lisibles que les sept blocs d'une version
+# précédente qui entassaient toute l'édition.
+BLOCK_TOP = 520
+BLOCK_H = 212
+BLOCK_GAP = 14
 BLOCK_LEFT = 40
 BLOCK_RIGHT = W - 40
 
@@ -66,81 +69,76 @@ LANGUES = {
     "fr": {
         "dir": "ltr",
         "kicker": "ACTUS DU JOUR",
-        "titre": ["QUATRE ACTUS,", "UNE JOURNÉE."],
+        "titre": ["TROIS ACTUS,", "UNE JOURNÉE."],
         "actus": [
-            ("GAMING", "SILKSONG",
-             "Sea of Sorrow sort le 11 décembre 2026,\n"
-             "gratuitement, sur toutes les plateformes.",
-             "gaming-sea-of-sorrow.webp", 0.50),
-            ("TECH", "ANTHROPIC",
-             "Introduction en bourse clôturée : 1,127 milliard\n"
-             "d’actions à 83 dollars, option exercée en entier.",
-             "tech-anthropic-nasdaq.jpg", 0.50),
-            ("CINÉMA", "14TH",
-             "Ava DuVernay interroge le 14e amendement :\n"
-             "salles le 27 novembre, Netflix le 4 décembre.",
-             "cinema-14th-still.jpg", 0.40),
-            ("GAMING", "AGA 2026",
-             "Les nominés des Algeria Game Awards sont là :\n"
-             "32 catégories, vote ouvert jusqu’au 21 janvier.",
-             "gaming-aga-2026.png", 0.50),
+            ("GAMING", "GTA VI",
+             "3,79 milliards de dollars le premier jour,\n"
+             "32,5 millions d’exemplaires prévendus.\n"
+             "Les 53 millions en dix jours sont une estimation.",
+             "gaming-gta-6-cover.jpg", 0.50),
+            ("GAMING", "SKATE",
+             "Fin des saisons le 1er décembre : plus de skate.Pass\n"
+             "ni de Tix. La 0.33.1 arrive le même jour avec\n"
+             "le mode S.K.A.T.E. et le chat de proximité.",
+             "gaming-skate-san-vansterdam.jpg", 0.55),
+            ("GAMING", "ALIEN 2",
+             "Kurosaki, xénomorphe adaptatif, météo qui masque\n"
+             "ses pas : Creative Assembly détaille la pré-alpha.\n"
+             "Unreal Engine 5, édition physique, aucune date.",
+             "gaming-alien-isolation-2.jpg", 0.50),
         ],
-        "sources": ("SOURCES OFFICIELLES · TEAMCHERRY.COM.AU · "
-                    "ANTHROPIC.COM · NETFLIX.COM ·\n                    ALGERIAGAMEAWARDS.COM"),
+        "sources": ("SOURCES OFFICIELLES · TAKE2GAMES.COM · EA.COM · SEGA.COM"),
     },
     "en": {
         "dir": "ltr",
         "kicker": "TODAY’S STORIES",
-        "titre": ["FOUR STORIES,", "ONE DAY."],
+        "titre": ["THREE STORIES,", "ONE DAY."],
         "actus": [
-            ("GAMING", "SILKSONG",
-             "Sea of Sorrow lands on 11 December 2026,\n"
-             "free, on every platform the game runs on.",
-             "gaming-sea-of-sorrow.webp", 0.50),
-            ("TECH", "ANTHROPIC",
-             "Initial public offering closed: 1.127 billion\n"
-             "shares at $83, the option exercised in full.",
-             "tech-anthropic-nasdaq.jpg", 0.50),
-            ("CINEMA", "14TH",
-             "Ava DuVernay questions the 14th Amendment:\n"
-             "cinemas on 27 November, Netflix on 4 December.",
-             "cinema-14th-still.jpg", 0.40),
-            ("GAMING", "AGA 2026",
-             "The Algeria Game Awards nominees are in:\n"
-             "32 categories, voting open until 21 January.",
-             "gaming-aga-2026.png", 0.50),
+            ("GAMING", "GTA VI",
+             "$3.79 billion on day one, 32.5 million units\n"
+             "sold before launch. The 53 million in ten days\n"
+             "is a third-party estimate, not Rockstar’s.",
+             "gaming-gta-6-cover.jpg", 0.50),
+            ("GAMING", "SKATE",
+             "Seasons end on 1 December: no more skate.Pass\n"
+             "or Tix. Update 0.33.1 lands the same day with\n"
+             "the S.K.A.T.E. mode and proximity chat.",
+             "gaming-skate-san-vansterdam.jpg", 0.55),
+            ("GAMING", "ALIEN 2",
+             "Kurosaki, an adaptive Xenomorph, weather that\n"
+             "hides its steps: Creative Assembly details the\n"
+             "pre-alpha. Unreal Engine 5, no date yet.",
+             "gaming-alien-isolation-2.jpg", 0.50),
         ],
-        "sources": ("OFFICIAL SOURCES · TEAMCHERRY.COM.AU · "
-                    "ANTHROPIC.COM · NETFLIX.COM ·\n                    ALGERIAGAMEAWARDS.COM"),
+        "sources": ("OFFICIAL SOURCES · TAKE2GAMES.COM · EA.COM · SEGA.COM"),
     },
     "ar": {
         "dir": "rtl",
         "kicker": "أخبار اليوم",
-        "titre": ["أربعة أخبار،", "في يوم واحد."],
+        "titre": ["ثلاثة أخبار،", "في يوم واحد."],
         "actus": [
-            ("ألعاب", "سيلكسونغ",
-             "«بحر الأحزان» يصدر في 11 ديسمبر 2026، مجانًا، على كل "
-             "المنصّات.",
-             "gaming-sea-of-sorrow.webp", 0.50),
-            ("تقنية", "أنثروبيك",
-             "إغلاق الطرح العام الأولي: 1.127 مليار سهم بسعر 83 دولارًا، "
-             "مع تنفيذ الخيار بالكامل.",
-             "tech-anthropic-nasdaq.jpg", 0.50),
-            ("سينما", "14TH",
-             "أفا دوفيرني تسأل عن التعديل الرابع عشر: صالات في 27 نوفمبر، "
-             "نتفليكس في 4 ديسمبر.",
-             "cinema-14th-still.jpg", 0.40),
-            ("ألعاب", "AGA 2026",
-             "جوائز الألعاب الجزائرية تنشر مرشّحيها: 32 فئة، والتصويت "
-             "مفتوح حتى 21 جانفي.",
-             "gaming-aga-2026.png", 0.50),
+            ("ألعاب", "GTA VI",
+             "3.79 مليار دولار في اليوم الأول و32 مليون نسخة مسبقة.\n"
+             "أما 53 مليونًا في عشرة أيام فتقدير جهة خارجية،\n"
+             "لا رقم من روكستار.",
+             "gaming-gta-6-cover.jpg", 0.50),
+            ("ألعاب", "سكيت",
+             "نهاية المواسم في 1 ديسمبر: لا skate.Pass ولا Tix.\n"
+             "ويصل التحديث 0.33.1 في اليوم نفسه بوضع S.K.A.T.E.\n"
+             "والدردشة القريبة.",
+             "gaming-skate-san-vansterdam.jpg", 0.55),
+            ("ألعاب", "أليين 2",
+             "كوروساكي وزينومورف متكيّف وطقس يخفي خطواته:\n"
+             "Creative Assembly تفصّل مرحلة ما قبل الألفا.\n"
+             "Unreal Engine 5 وإصدار مادي، دون موعد.",
+             "gaming-alien-isolation-2.jpg", 0.50),
         ],
-        # Latin en tête, arabe en fin de ligne : le moteur bidi place les
-        # domaines à gauche et la mention « مصادر رسمية » à droite.
-        "sources": ("TEAMCHERRY.COM.AU · ANTHROPIC.COM · NETFLIX.COM · "
-                    "ALGERIAGAMEAWARDS.COM · مصادر رسمية"),
+        # Ordre logique : la mention arabe vient d'abord (elle sera posée à
+        # droite), puis les domaines latins, qui gardent leur sens de lecture.
+        "sources": ("مصادر رسمية · TAKE2GAMES.COM · EA.COM · SEGA.COM"),
     },
 }
+
 
 FICHIERS = {
     "fr": "2026-11-29-trois-actus-fr.png",
@@ -233,16 +231,19 @@ def rendre(lang: str) -> Image.Image:
     # Polices : Anton/Inter en latin, Tajawal en arabe (titres plus gras).
     if rtl:
         f_kicker = ArabicText(FONTS / "Tajawal-Bold.ttf", 27)
-        f_titre = ArabicText(FONTS / "Tajawal-Black.ttf", 52)
-        f_cat = ArabicText(FONTS / "Tajawal-Bold.ttf", 24)
-        f_titre_actu = ArabicText(FONTS / "Tajawal-Black.ttf", 42)
-        f_resume = ArabicText(FONTS / "Tajawal-Regular.ttf", 27)
-        f_sources = ArabicText(FONTS / "Tajawal-Bold.ttf", 21)
+        f_titre = ArabicText(FONTS / "Tajawal-Black.ttf", 50)
+        f_cat = ArabicText(FONTS / "Tajawal-Bold.ttf", 22)
+        f_titre_actu = ArabicText(FONTS / "Tajawal-Black.ttf", 40)
+        f_resume = ArabicText(FONTS / "Tajawal-Regular.ttf", 24)
+        f_sources = ArabicText(FONTS / "Tajawal-Bold.ttf", 18)
+        # Le latin du pied est mesuré dans la même fonte et composé par PIL :
+        # deux moteurs de rendu mélangés finissent toujours par se chevaucher.
+        f_sources_lat = latin("Inter-600.ttf", 18)
     else:
         f_kicker = latin("Inter-700.ttf", 26)
-        f_titre = latin("Anton.ttf", 74)
-        f_cat = latin("Inter-700.ttf", 23)
-        f_titre_actu = latin("Anton.ttf", 42)
+        f_titre = latin("Anton.ttf", 70)
+        f_cat = latin("Inter-700.ttf", 21)
+        f_titre_actu = latin("Anton.ttf", 40)
         f_resume = latin("Inter-400.ttf", 23)
         f_sources = latin("Inter-600.ttf", 20)
     f_date = latin("Anton.ttf", 92)
@@ -287,16 +288,16 @@ def rendre(lang: str) -> Image.Image:
 
     # Date et titre principal.
     if rtl:
-        draw.text((W - 64, 232), EDITION, font=f_date, fill=BAR, anchor="ra")
+        draw.text((W - 64, 214), EDITION, font=f_date, fill=BAR, anchor="ra")
         # Deux lignes de titre : elles doivent finir au-dessus du premier
         # bandeau illustré (BLOCK_TOP), sinon l’arabe chevauche l’image.
         for n, ligne in enumerate(data["titre"]):
-            f_titre.draw(img, (W - 64, 360 + n * 76), ligne,
+            f_titre.draw(img, (W - 64, 384 + n * 66), ligne,
                          WHITE if n == 0 else TITLE, anchor="ra")
     else:
-        draw.text((64, 232), EDITION, font=f_date, fill=BAR)
-        draw.text((64, 336), data["titre"][0], font=f_titre, fill=WHITE)
-        draw.text((64, 416), data["titre"][1], font=f_titre, fill=TITLE)
+        draw.text((64, 226), EDITION, font=f_date, fill=BAR)
+        draw.text((64, 326), data["titre"][0], font=f_titre, fill=WHITE)
+        draw.text((64, 402), data["titre"][1], font=f_titre, fill=TITLE)
 
     # 2. Le texte des actus par-dessus les bandeaux, une puce en losange par actu.
     for index, (category, title, summary, _, _) in enumerate(data["actus"]):
@@ -312,32 +313,116 @@ def rendre(lang: str) -> Image.Image:
         texte_x = W - 152 if rtl else 152
         ancre = "ra" if rtl else "la"
 
+        # Sept blocs tiennent dans 104 px : rubrique et titre partagent une
+        # ligne, le résumé occupe les deux lignes suivantes.
         if rtl:
-            f_cat.draw(img, (texte_x, y + 14), category, MUTED, anchor=ancre)
-            # Titre latin (« AGA 2026 ») : Anton, pour ne pas l’inverser en RTL.
+            f_cat.draw(img, (texte_x, y + 8), category, MUTED, anchor=ancre)
+            categ_w = f_cat.width(category)
+            titre_x = texte_x - categ_w - 12
+            # Titre latin (« AGA 2026 », « GTA VI ») : Anton, pour ne pas
+            # l’inverser en RTL.
             if re.search(r"[\u0600-\u06FF]", title):
-                f_titre_actu.draw(img, (texte_x, y + 50), title, TITLE, anchor=ancre)
+                f_titre_actu.draw(img, (titre_x, y + 0), title, TITLE, anchor=ancre)
             else:
-                draw.text((texte_x, y + 50), title, font=latin("Anton.ttf", 42),
+                draw.text((titre_x, y + 0), title, font=latin("Anton.ttf", 40),
                           fill=TITLE, anchor=ancre)
-            # Résumé : retour à la ligne automatique, trois lignes au plus.
-            lignes = f_resume.wrap(summary, texte_x - 170)
+            # Résumé : retour à la ligne automatique, deux lignes au plus.
+            lignes = f_resume.wrap(summary, texte_x - 214)
             for n, ligne in enumerate(lignes[:3]):
-                f_resume.draw(img, (texte_x, y + 96 + n * 30), ligne, WHITE,
+                f_resume.draw(img, (texte_x, y + 60 + n * 34), ligne, WHITE,
                               anchor=ancre)
         else:
-            draw.text((texte_x, y + 16), category, font=f_cat, fill=MUTED)
-            draw.text((texte_x, y + 44), title, font=f_titre_actu, fill=TITLE)
+            draw.text((texte_x, y + 10), category, font=f_cat, fill=MUTED)
+            titre_x = texte_x + draw.textlength(category, font=f_cat) + 14
+            draw.text((titre_x, y + 0), title, font=latin("Anton.ttf", 40),
+                      fill=TITLE)
             draw.multiline_text(
-                (texte_x, y + 94), summary, font=f_resume, fill=WHITE, spacing=8
+                (texte_x, y + 58), summary, font=f_resume, fill=WHITE, spacing=10
             )
 
     # Pied : rappel des seules sources officielles (pas d'URL de site).
-    draw.rectangle([64, 1216, W - 64, 1217], fill=RULE)
+    draw.rectangle([64, 1232, W - 64, 1233], fill=RULE)
+    # Pied : les sept domaines ne tiennent pas sur une ligne en arabe. On
+    # compose le texte en segments séparés par « · » et on mesure chaque ligne
+    # avant de la poser — jamais de retrait hérité du saut de ligne.
+    lignes: list[str] = []
+    morceaux = [m.strip() for m in data["sources"].split("·") if m.strip()]
     if rtl:
-        f_sources.draw(img, (W - 64, 1243), data["sources"], MUTED, anchor="ra")
-    else:
-        draw.text((64, 1246), data["sources"], font=f_sources, fill=MUTED)
+        # Ordre logique (mention arabe d'abord, domaines ensuite), mais chaque
+        # segment est dessiné dans le bon sens, de la droite vers la gauche :
+        # « TAKE2GAMES.COM » ne se lit jamais à l'envers.
+        sep = " · "
+        x, y_pied = W - 64, 1256
+        for n, morceau in enumerate(morceaux):
+            if n:
+                w = f_sources_lat.getlength(sep)
+                x -= w
+                draw.text((x, y_pied), sep, font=f_sources_lat, fill=MUTED)
+            if morceau.isascii():
+                w = f_sources_lat.getlength(morceau)
+                x -= w
+                draw.text((x, y_pied), morceau, font=f_sources_lat, fill=MUTED)
+            else:
+                w = f_sources.width(morceau)
+                x -= w
+                f_sources.draw(img, (x, y_pied), morceau, MUTED, anchor="la")
+        return img
+
+    lignes: list[str] = []
+    morceaux = [m.strip() for m in data["sources"].split("·") if m.strip()]
+    if rtl:
+        # Composition segment par segment, de droite à gauche : la mention
+        # arabe tombe à droite, chaque domaine latin garde son sens de lecture
+        # (« TAKE2GAMES.COM » ne se lit jamais à l'envers).
+        sep = " · "
+        x, y_pied = W - 64, 1256
+        for n, morceau in enumerate(morceaux):
+            w_sep = f_sources_lat.getlength(sep) if n else 0
+            if n:
+                x -= w_sep + 6
+                draw.text((x + w_sep + 6, y_pied), sep, font=f_sources_lat,
+                          fill=MUTED, anchor="ra")
+            if morceau.isascii():
+                w = f_sources_lat.getlength(morceau)
+                draw.text((x - w, y_pied), morceau, font=f_sources_lat,
+                          fill=MUTED)
+                x -= w
+            else:
+                w = f_sources.width(morceau)
+                f_sources.draw(img, (x - w, y_pied), morceau, MUTED, anchor="ra")
+                x -= w
+        return img
+
+    lignes: list[str] = []
+    morceaux = [m.strip() for m in data["sources"].split("·") if m.strip()]
+    if rtl:
+        # Composition segment par segment, de droite à gauche : la mention
+        # arabe tombe à droite, chaque domaine latin garde son sens de lecture
+        # (« TAKE2GAMES.COM » ne se lit jamais à l'envers).
+        sep = " · "
+        x, y_pied = W - 64, 1252
+        for n, morceau in enumerate(morceaux):
+            if n:
+                w = f_sources.width(sep)
+                f_sources.draw(img, (x - w, y_pied), sep, MUTED, anchor="ra")
+                x -= w
+            w = f_sources.width(morceau)
+            f_sources.draw(img, (x - w, y_pied), morceau, MUTED, anchor="ra")
+            x -= w
+        return img
+
+    lignes: list[str] = []
+    for morceau in morceaux:
+        essai = f"{lignes[-1]} · {morceau}" if lignes else morceau
+        if lignes and draw.textlength(essai, font=f_sources) > W - 128:
+            lignes.append(morceau)
+        else:
+            if lignes:
+                lignes[-1] = essai
+            else:
+                lignes.append(essai)
+    for n, ligne in enumerate(lignes[:3]):
+        draw.text((64, 1254 + n * 32), ligne, font=f_sources, fill=MUTED)
 
     return img
 

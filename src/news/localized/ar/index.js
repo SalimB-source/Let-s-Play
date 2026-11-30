@@ -1,8 +1,28 @@
-// Traductions ar — métadonnées de liste (titre, chapô) de chaque article.
-// Fichier généré par scripts/news-bot (ou `npm run news:translate`) : ne pas
-// éditer à la main. Le corps complet de chaque article vit dans ./<slug>.js et
-// n’est chargé qu’à son ouverture.
 export const listings = {
+  "/news/gta-6-53-millions-estimations-29-novembre": {
+    "title": "GTA VI",
+    "accent": "53 مليونًا؟",
+    "dek": "نشرت Take-Two في 20 نوفمبر الرقم الرسمي الوحيد عن GTA VI: 3,79 مليار دولار من المبيعات في اليوم الأول، و32,5 مليون نسخة مطلوبة مسبقًا. ومنذ ذلك الحين يتداول رقم 53 مليون نسخة، لكنه صادر عن شركة تحليل خاصة لا عن روكستار.",
+    "imageAlt": "غلاف Grand Theft Auto VI الرسمي الذي نشرته Take-Two Interactive مع بيانها في 20 نوفمبر 2026. © Rockstar Games.",
+    "category": "ألعاب · جراند ثفت أوتو VI",
+    "readTime": "4 دقائق قراءة"
+},
+  "/news/skate-fin-des-saisons-0-33-1-1-decembre": {
+    "title": "سكيت",
+    "accent": "نهاية المواسم.",
+    "dek": "تُغلق Full Circle وEA فصل المواسم: الموسم الخامس من سكيت ينتهي في 1 ديسمبر، ويختفي skate.Pass وعملة Tix، ويبدأ التحديث 0.33.1 عهد «ما بعد المواسم» بوضع S.K.A.T.E. والدردشة القريبة.",
+    "imageAlt": "الصورة الرسمية لتحديث 0.33 من سكيت، وفيها متزلّج فوق منحدر في محطة تزلّج شتوية. © Electronic Arts.",
+    "category": "ألعاب · سكيت",
+    "readTime": "3 دقائق قراءة"
+},
+  "/news/alien-isolation-2-kurosaki-26-novembre": {
+    "title": "أليين",
+    "accent": "العودة إلى كوروساكي.",
+    "dek": "يفصّل استوديو Creative Assembly لعبة أليين: أيزوليشن 2 في مقابلة مصوّرة من 17 دقيقة نُشرت في 26 نوفمبر: كوكب مستعمَرات كوروساكي، وزينومورف أكثر تكيّفًا، وطقس يخفي تحرّكاته. اللعبة ما تزال في مرحلة ما قبل الألفا، دون موعد.",
+    "imageAlt": "خلفية رسمية لأليين: أيزوليشن 2 نشرتها SEGA، من نسخة ما قبل الألفا. © 20th Century Studios / SEGA.",
+    "category": "ألعاب · أليين: أيزوليشن 2",
+    "readTime": "3 دقائق قراءة"
+},
   "/news/aga-2026-nomines-22-janvier-2027": {
     "title": "AGA 2026",
     "accent": "المُرشّحون وصلوا.",

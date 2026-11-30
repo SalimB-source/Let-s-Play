@@ -50,44 +50,150 @@ python3 scripts/visuels/make_social_actu_slides.py --slug tech    # une actu
 
 Ordre de carrousel conseillé : récapitulatif, puis slide 1 → 2 → 3.
 
-## Édition du 29.11.2026 — Sea of Sorrow, Anthropic, *14TH*
+## Édition du 29.11.2026 — trois actus
 
 Deux scripts datés reprennent le gabarit du 27.11 (aucun numéro, puces en
-losanges, fond violet `#4F3494`, sources officielles seules en pied). Depuis
-l’ajout de l’actu Algeria Game Awards, le récapitulatif compte **quatre** blocs
-et le carrousel **quatre** slides :
+losanges, fond violet `#4F3494`, sources officielles seules en pied). Le choix
+éditorial arrêté pour cette édition : **seules les trois actus ajoutées le
+29.11** apparaissent dans les visuels — les actus de la même édition dont la
+source est antérieure (Silksong, Anthropic, *14TH*, Algeria Game Awards) restent
+sur le site mais sortent des images. D’où **trois blocs** dans le récapitulatif
+et **trois slides** :
 
 - `make_social_3_actus_1129.py` → `visuels/social/2026-11-29-trois-actus-{fr,en,ar}.png`
-- `make_social_actu_slides_1129.py` → `visuels/social/2026-11-29-slide-{1-gaming,2-tech,3-cinema,4-aga}-{fr,en,ar}.png`
+- `make_social_actu_slides_1129.py` → `visuels/social/2026-11-29-slide-{1-gaming,
+  2-skate,3-alien}-{fr,en,ar}.png`
+
+> Le « Le saviez-vous ? » sur la police du logo GTA n'est **pas** une slide de
+> cette édition : c'est un visuel autonome, voir la section dédiée plus bas.
+
+Vignettes : jaquette officielle de GTA VI (© Rockstar Games), capture de San
+Vansterdam (© EA / Full Circle) et capture pré-alpha d’Alien: Isolation 2
+(© 20th Century Studios / SEGA). Crédits détaillés dans `assets/CREDITS.txt`.
+
+Deux règles de composition apprises sur cette édition :
+
+- **corps arabe** : pas de virgule décimale (« 3,79 » s’affiche « 79,3 » avec le
+  moteur bidi) — on écrit `3.79`, ou mieux un chiffre rond ;
+- **pied de page** : plusieurs domaines ne tiennent pas sur une ligne en arabe ;
+  le script compose le pied par segments mesurés, sur deux lignes alignées.
 
 ```bash
 python3 scripts/visuels/make_social_3_actus_1129.py
 python3 scripts/visuels/make_social_actu_slides_1129.py
-python3 scripts/visuels/make_social_actu_slides_1129.py --lang ar --slug cinema
+python3 scripts/visuels/make_social_actu_slides_1129.py --lang ar --slug alien
 ```
 
-Les quatre actus : *Hollow Knight: Silksong — Sea of Sorrow* (11 décembre,
-gratuit), l’introduction en bourse d’Anthropic (clôture du 20 novembre),
-*14TH* d’Ava DuVernay (salles le 27 novembre, Netflix le 4 décembre) et les
-nominés des **Algeria Game Awards 2026** (vote ouvert, cérémonie le
-22 janvier 2027 à Alger). Chaque
-bandeau porte une image en rapport direct avec le sujet :
+Les trois actus retenues : les ventes de **GTA VI** (chiffres officiels du
+20 novembre face à l’estimation tierce de 53 millions), la **fin des saisons de
+skate.** (1er décembre, 0.33.1) et **Alien: Isolation 2** (Kurosaki, pré-alpha).
+Chaque bandeau porte une image en rapport direct avec le sujet :
 
 Le fond violet n’est plus uni : il est hachuré de **fines diagonales à 45°**,
 à peine plus claires que le violet de la charte (trait de 3 px tous les 44 px,
 plus un trait d’accent tous les cinq traits). La trame est décalée d’un visuel à
 l’autre (`fond(graine)`) et reste assez légère pour ne jamais gêner la lecture.
 
-- gaming — visuel promotionnel officiel de Sea of Sorrow (© Team Cherry) ;
-- tech — la tour du Nasdaq MarketSite au nom d’Anthropic le 19 novembre
-  (photo Andres Kudacki / AP) ;
-- cinéma — Ava DuVernay et Stacey Abrams dans *14TH* (photo Ryan Postas /
-  Netflix) ;
-- gaming (AGA) — trophée et hachures de la charte, visuel éditorial produit
-  par la rédaction (pas d’image officielle de l’événement à reproduire).
+- gaming (GTA VI) — jaquette officielle du jeu (© Rockstar Games) ;
+- gaming (skate.) — capture officielle du skatepark de San Vansterdam
+  (© EA / Full Circle) ;
+- gaming (Alien) — capture pré-alpha d’Alien: Isolation 2, mention
+  « PRE-ALPHA CAPTURE » d’origine (© 20th Century Studios / SEGA).
 
-Les deux photographies sont reprises avec crédit dans `assets/CREDITS.txt` ;
-elles ne sont pas publiées sur le site.
+Les trois visuels sont repris avec crédit dans `assets/CREDITS.txt` ; ils ne
+sont pas publiés sur le site.
+
+## « La discussion de Lucia » — la conversation seule (humour)
+
+Visuel d'humour **réduit à la discussion** : plein cadre, comme une capture
+d'écran de messagerie, sans titre ni portrait en bandeau. **Style messenger** :
+fond blanc, **bulles de Jason en bleu** (à gauche) et **bulles de Lucia en
+rose** (à droite), **très arrondies** — une bulle d'une ligne est une pilule,
+une bulle de plusieurs lignes garde des coins pleins (rayon 48 plafonné) avec
+un bec discret côté émetteur (`scripts/visuels/bulles.py`).
+En v12, le module `bulles.py` porte aussi les **dégradés**, les **ombres
+portées**, la pastille de présence, les horodatages et une barre de saisie
+« Message… » avec bouton d'envoi rose : le visuel ressemble à une vraie
+conversation, plus à un empilement de rectangles. **Lucia** (capture
+in-game officielle de GTA VI, © Rockstar Games) demande à **Jason** de passer
+au marché : semoule, hmiss, coriandre de la chorba, huile d'olive de Kabylie,
+dattes Deglet Nour, sardines fraîches. Plus de total ni de ligne de
+livraison : le visuel s'arrête aux bulles, seul le crédit reste en pied. Jason répond qu'ils sont à Vice City, à 7 000 km de
+Bab El Oued ; elle insiste : « prends l'avion alors, et ramène le msemen ».
+
+```bash
+python3 scripts/visuels/make_lucia_liste_courses.py            # FR, EN, AR
+python3 scripts/visuels/make_lucia_liste_courses.py --lang ar  # arabe seul
+python3 scripts/visuels/make_lucia_liste_courses.py --out /tmp
+```
+
+- `visuels/social/lucia-discussion-v12-messenger-{fr,en,dz}.png` (1080 × 1350)
+- seul élément visuel hors texte : l'avatar rond de Lucia dans l'en-tête
+  (recadré sur son visage). Les bulles de Lucia sont à droite en FR/EN, à
+  gauche en arabe (tout le reste passe en RTL).
+- la conversation est **mesurée avant d'être dessinée** : le corps de police
+  monte jusqu'à ce que les quatre bulles remplissent l'écran, l'espace libre
+  est réparti entre elles. Rien n'est coupé.
+- pas d'emoji (aucune fonte à couleur dans l'image) : le gag passe par les
+  mots. Les prix sont un décor, pas une donnée.
+- **troisième langue : derja algérienne en lettres latines** (`-dz`), pas en
+  graphie arabe — donc lecture de gauche à droite, `3` = ع, `7` = ح, `9` = ق :
+  « Djouz lel marché, n7taj : » … « 7na f Vice City. Bab El Oued
+  3la 7 alaf kilomitr mn hna. » … « Khoud tayara idhan. W jib m3ak l msemen. »
+  Plus aucune ligne de total ni de livraison.
+
+### Variante : la discussion dans le téléphone
+
+`make_lucia_telephone.py` reprend la même conversation et l'**incruste dans
+l'écran du smartphone** de la capture in-game jointe par le lecteur (une main,
+Vice City, « Reminders · 6 Notifications »). L'écran est repeint en messagerie,
+puis plaqué dans le quadrilatère de la vitre (`Image.transform` en perspective),
+avec un reflet oblique et un léger flou pour se fondre dans la photo.
+
+```bash
+python3 scripts/visuels/make_lucia_telephone.py            # FR, EN, AR
+python3 scripts/visuels/make_lucia_telephone.py --lang ar  # arabe seul
+```
+
+- `visuels/social/lucia-discussion-v12-telephone-{fr,en,dz}.png` (1080 × 1350)
+- même palette messenger et mêmes bulles arrondies que la version plein cadre :
+  bulles bleues de Jason, bulles roses de Lucia, fond de conversation blanc.
+- le combiné, la main et les boutons de la capture restent visibles : le gag
+  est dans l'écran, pas dans un bandeau.
+- crédit sur deux lignes en pied, sur un voile sombre dégradé : les libellés
+  « REMINDERS / SELECT / EXIT » occupent le coin droit.
+
+## « Le saviez-vous ? » — la police du logo GTA (visuel autonome)
+
+`make_saviez_vous_gta_police.py` produit **un visuel à part**, sans lien avec le
+post des actus du 29.11 : **une seule phrase**, pas de liste, pas de puces.
+
+- `visuels/social/saviez-vous-gta-pricedown-fr.png` (1080 × 1350)
+- `visuels/social/saviez-vous-gta-pricedown-en.png`
+- `visuels/social/saviez-vous-gta-pricedown-ar.png` (RTL, HarfBuzz)
+
+```bash
+python3 scripts/visuels/make_saviez_vous_gta_police.py            # les trois
+python3 scripts/visuels/make_saviez_vous_gta_police.py --lang ar  # une seule
+```
+
+Composition : barre jaune, logo, kicker `LE SAVIEZ-VOUS ?` / `هل تعلم؟`, puis le
+lettrage officiel « grand theft auto » (jaquette `gaming-gta-6-cover.jpg`,
+© Rockstar Games, assombrie et fondue vers le violet), et sous lui **la phrase**,
+en gros corps, avec `Pricedown` mis en avant en Anton jaune. Une note d’une
+ligne et la signature `LET’S PLAY · TYPODERMICFONTS.COM` ferment la carte.
+
+La phrase, seule : *le logo de Grand Theft Auto n’utilise pas une police maison,
+mais Pricedown — née du générique de « The Price Is Right »*. La note rappelle
+Ray Larabie (Typodermic) et l’usage depuis GTA III en 2001. Aucune mention de
+licence, et la fonte n’est pas embarquée (son usage en webfont ou dans un jeu
+est payant) : `Pricedown` est écrit en Anton, le lettrage officiel se charge de
+montrer la fonte.
+
+Règles bidi : pas de virgule décimale ; le latin se lit **toujours de gauche à
+droite** — les segments latins sont regroupés (`The Price Is Right` d'un seul
+tenant) et posés lettre à lettre par PIL, jamais renversés par le moteur arabe
+(voir `arabic_text.runs()`).
 
 ## The Game Awards 2026 — les nommés au jeu de l’année
 

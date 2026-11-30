@@ -10,18 +10,21 @@ const stories=nov29.dailyStories;
 const keys=Object.keys(stories);
 const FIELDS=['lead','intro','p1','p2','p3','p4','takeText'];
 
-test('édition du 29 novembre : quatre articles officiels, SEO, sitemap et médias',()=>{
+test('édition du 29 novembre : sept articles officiels, SEO, sitemap et médias',()=>{
   assert.equal(nov29.editionDate,'29.11.2026');
   assert.equal(nov29.editionIsoDate,'2026-11-29');
-  assert.equal(nov29.dailyNewsListing.length,4);
-  assert.equal(nov29.gamingNews.length,2);
+  assert.equal(nov29.dailyNewsListing.length,7);
+  assert.equal(nov29.gamingNews.length,5);
   assert.deepEqual(keys,[
+    'gta-6-53-millions-estimations-29-novembre',
+    'skate-fin-des-saisons-0-33-1-1-decembre',
+    'alien-isolation-2-kurosaki-26-novembre',
     'silksong-sea-of-sorrow-11-decembre-29-novembre',
     'aga-2026-nomines-22-janvier-2027',
     'tech/anthropic-ipo-cloture-20-novembre',
     'cinema/14th-ava-duvernay-sortie-netflix-4-decembre',
   ]);
-  assert.deepEqual(keys.map((key)=>key.startsWith('cinema/')?'cinema':key.startsWith('tech/')?'tech':'gaming'),['gaming','gaming','tech','cinema']);
+  assert.deepEqual(keys.map((key)=>key.startsWith('cinema/')?'cinema':key.startsWith('tech/')?'tech':'gaming'),['gaming','gaming','gaming','gaming','gaming','tech','cinema']);
   for(const [key,s] of Object.entries(stories)){
     assert.equal(s.date,'29.11.2026',key);
     assert.ok(s.sourceDate<='2026-11-29',key);
