@@ -164,7 +164,7 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
     flavor: 'Personne n’aboie sur un pont de cuivre.',
   }),
   carte({
-    id: 'cotre-de-course',
+    id: 'cotre-de-course', rapidite: true,
     name: 'Cotre de course',
     element: 'sable',
     colors: ['sable', 'eau'],
@@ -176,11 +176,11 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
 
     abordage: 2,
     typeLine: 'Créature — Navire · Cotre',
-    text: 'Abordage 2 — quand le Cotre arrive en jeu, la créature adverse ciblée de coût 2 ou moins est prise en sa cale : elle ne déclenche rien.',
+    text: 'Rapidité. Abordage 2 — quand le Cotre arrive en jeu, la créature adverse ciblée de coût 2 ou moins est prise en sa cale : elle ne déclenche rien.',
     flavor: 'Deux voiles latines, une seule promesse : personne ne le rattrape.',
   }),
   carte({
-    id: 'le-renegat',
+    id: 'le-renegat', rapidite: true,
     name: 'Le Renégat',
     element: 'sable',
     colors: ['sable', 'eau'],
@@ -192,7 +192,7 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
 
     butin: true,
     typeLine: 'Créature — Humain · Corsaire',
-    text: 'Butin — Quand cette créature touche le sorcier adverse, piochez une carte puis défaussez une carte.',
+    text: 'Rapidité. Butin — Quand cette créature touche le sorcier adverse, piochez une carte puis défaussez une carte.',
     flavor: 'Deux pavillons l’ont porté ; aucun ne le réclame.',
   }),
   carte({
@@ -245,7 +245,7 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
     flavor: 'Il ne cherche plus un port : il embarque ceux que la mer a oublié de rendre.',
   }),
   carte({
-    id: 'le-chasseur-d-ocracoke', distance: true,
+    id: 'le-chasseur-d-ocracoke', rapidite: true, distance: true,
     activation: { nom: 'Lettre de marque', cible: 'aucune', uneFoisParMatch: true, sortAssocie: 'lettre-de-marque', effet: { type: 'prochaine-arrivee-abordage', pioche: 1 } },
     name: 'Le Chasseur d’Ocracoke',
     element: 'sable',
@@ -260,7 +260,7 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
     traquePirates: 3,
     primeChasseur: true,
     typeLine: 'Créature légendaire — Humain · Chasseur de pirates',
-    text: 'Attaque ciblée — quand il frappe une créature avant le combat, il a 15 % de chances de rater ; il touche à 100 % contre l’adversaire. Traque — quand le Chasseur attaque une créature avec Abordage, Butin ou une cale occupée, il gagne +3/+0 contre elle pour ce combat. Prime — quand le Chasseur détruit une créature avec Abordage, Butin ou une cale occupée, piochez une carte.',
+    text: 'Rapidité. Attaque ciblée — quand il frappe une créature avant le combat, il a 15 % de chances de rater ; il touche à 100 % contre l’adversaire. Traque — quand le Chasseur attaque une créature avec Abordage, Butin ou une cale occupée, il gagne +3/+0 contre elle pour ce combat. Prime — quand le Chasseur détruit une créature avec Abordage, Butin ou une cale occupée, piochez une carte.',
     flavor: 'Dans les brumes d’Ocracoke, il reconnaît un pirate au silence qui précède son tir.',
   }),
   carte({

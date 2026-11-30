@@ -64,8 +64,8 @@ signaux de sens contraires ne se disputent jamais la même carte.
 Deux gris à ne pas confondre avec celui-là :
 
 - `is-summoning-sick` (mal d'invocation) grise **l'illustration seule** : la
-  créature peut encore bloquer et **frapper dès son arrivée** ; le gris ne dit
-  qu'une chose, elle ne se déplacera pas avant le tour suivant ;
+  créature peut encore bloquer et se déplacer, mais ne peut attaquer avant le
+  prochain tour de son camp tant qu'elle n'a pas Rapidité ;
 - un terrain `is-tapped` reste grisé aussi — c'est le mana dépensé, pas la
   créature.
 

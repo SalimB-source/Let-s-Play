@@ -276,6 +276,7 @@ export function valeurEntite(entite) {
   if (entite?.nePeutPasAttaquer || carte.nePeutPasAttaquer) {
     valeur -= 0.5 * Math.max(0, Number(entite?.atk) || 0);
   }
+  if (entite?.rapidite || entite?.rapiditeAccordee) valeur += 0.5;
   if (entite?.protection) valeur += 1.5;
   if (entite?.overkill || carte.overkill || carte.furieGains?.overkill) valeur += 1.2;
   // Tenacité : la créature meurt bien, mais sa carte revient au prochain tour

@@ -16,9 +16,7 @@
  * 3. À distance égale, on ne bouge pas : rester immobile est un choix sûr.
  *
  * Les créatures que `rpgPeutBouger` écarte ne sont jamais déplacées : Site,
- * créature gelée, engagée, déjà déplacée, **Défenseur** (il tient sa case) et
- * tout ce qui vient d'arriver (`rpgSouffreMalInvocation`) — celle-là frappe de
- * sa case d'arrivée, elle ne glisse pas.
+ * créature gelée, engagée ou déjà déplacée. Le Défenseur reste dans son camp.
  *
  * Aucun hasard, aucune simulation : l'IA lit la même géométrie que le joueur
  * (`rpgChamp.js`) et les mêmes cibles (`rpgCiblesIndividuellesClassique`).

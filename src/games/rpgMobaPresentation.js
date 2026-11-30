@@ -15,7 +15,7 @@ export function rpgMobaCartePourApercu(carte) {
     bonus: { ...carte.bonus, atk: 1, def: 1 },
     text: 'Arme — Le porteur gagne +1/+1 et Envol en MOBA. Se joue uniquement pendant votre tour.' };
   if (['chien-de-sable', 'guepard'].includes(carte.id)) return { ...carte,
-    text: `${carte.name} est créé par son invocateur. En MOBA, son invocateur peut être invoqué spécialement sous condition.` };
+    text: `${carte.name} est créé par son invocateur avec Rapidité. En MOBA, son invocateur peut être invoqué spécialement sous condition.` };
   const ambush = MOBA_RAPIDITE_EMBUSCADES[carte.id]?.texte
     ?? MOBA_EMBUSCADES_IMPRIMEES[carte.id]?.texte ?? MOBA_EMBUSCADES_CONDITIONS[carte.id];
   if (ambush) {
@@ -44,6 +44,7 @@ export function rpgMobaNotesCarte(carte) {
   if (carte.id === 'scalde-des-runes') notes.push('Effet activé : soigne toutes les créatures alliées et une voie alliée active au choix.');
   if (carte.id === 'veilleuse-des-citernes') notes.push('Effet activé : choisissez une créature Eau admissible parmi les trois cartes du dessus ; elle entre dans une case libre d’une voie active.');
   if (carte.id === 'djinn-des-cendres-vengeresses') notes.push('Effet activé : choisissez un Djinn admissible du cimetière ; il entre dans une case libre d’une voie active.');
+  if (carte.rapidite) notes.push('Rapidité : cette créature peut attaquer dès son arrivée, sauf pendant le premier tour de la partie.');
   if (carte.id === 'sandales-de-tislit') notes.push('Les Sandales donnent Envol au porteur. En MOBA, elles donnent aussi +1/+1 et ne se jouent que pendant votre tour ; en duel classique, elles donnent +0/+1.');
   if (['chien-de-sable', 'guepard'].includes(carte.id)) notes.push('Jeton : ne se joue pas depuis la main. En MOBA, son invocateur (Tarek ou Kusayla) peut être invoqué spécialement sous condition.');
   if (MOBA_RAPIDITE_EMBUSCADES[carte.id]) notes.push(`Invocation spéciale pendant votre phase principale — ${MOBA_RAPIDITE_EMBUSCADES[carte.id].texte} Invocation spéciale sans sacrifice, sans quota et sans consommer l’invocation normale.`);

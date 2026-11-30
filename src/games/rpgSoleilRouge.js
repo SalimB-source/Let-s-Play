@@ -68,10 +68,10 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
     flavor: 'La fin du serpent n’est que le commencement de ses héritiers.',
   }),
   carte({
-    id: 'cavalier-des-deux-sabres', name: 'Cavalier des deux sabres',
+    id: 'cavalier-des-deux-sabres', rapidite: true, name: 'Cavalier des deux sabres',
     cost: 6, atk: 5, def: 4, rarity: 'mythique', coupCritique: { chance: 0.25, fois: 2 },
     typeLine: 'Créature légendaire — Humain · Samouraï',
-    text: 'Coup critique — 25 % de chances de doubler les dégâts de son attaque contre une créature ou l’adversaire ; contre une créature déjà blessée, il est garanti.',
+    text: 'Rapidité. Coup critique — 25 % de chances de doubler les dégâts de son attaque contre une créature ou l’adversaire ; contre une créature déjà blessée, il est garanti.',
     flavor: 'Sans armure, sans hésitation : les cimes ne sont qu’un autre chemin.',
   }),
   carte({
@@ -116,9 +116,9 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
     flavor: 'La braise le réchauffe, la nuit le cache : on ne le voit qu’une fois la gorge ouverte.',
   }),
   carte({
-    id: 'ronin-du-soleil-rouge', name: 'Rōnin du Soleil rouge',
+    id: 'ronin-du-soleil-rouge', rapidite: true, name: 'Rōnin du Soleil rouge',
     cost: 3, atk: 3, def: 2, rarity: 'inhabituelle', typeLine: 'Créature — Humain · Rōnin · Samouraï',
-    text: '',
+    text: 'Rapidité.',
     flavor: 'Sans maître, mais pas sans parole.',
   }),
   carte({

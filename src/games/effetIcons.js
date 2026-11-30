@@ -191,7 +191,7 @@ export function effetIcon(cle, { size = 16, classe = '', titre = '' } = {}) {
  * (type de combat d’abord, puis les protections et le Harakiri).
  */
 export const MOTS_CLES_PASTILLES = [
-  'reactionTourAdverse', 'envol', 'infiltration', 'clairvoyance', 'volDeVie', 'coupRapide', 'coupCritique', 'traquePirates', 'defenseur', 'blocage', 'overkill', 'furie', 'esquive',
+  'reactionTourAdverse', 'envol', 'rapidite', 'infiltration', 'clairvoyance', 'volDeVie', 'coupRapide', 'coupCritique', 'traquePirates', 'defenseur', 'blocage', 'overkill', 'furie', 'esquive',
   'contreAttaque',
   'tenacite', 'resonance', 'protection', 'protectionSorts', 'protectionSortsContre', 'bouclier', 'aura', 'honneur', 'butin',
   'abordage', 'malediction', 'cargaison', 'furtif', 'manaEngagement', 'poison',
@@ -320,6 +320,7 @@ export function pastillesPourCarte(carte) {
   if (carte.infiltration || carte.donne?.infiltration || carte.arrivee?.type === 'infiltration') ajouter('infiltration', 'Infiltration');
   if (carte.clairvoyance || carte.donne?.clairvoyance) ajouter('clairvoyance', 'Clairvoyance');
   if (carte.volDeVie || carte.donne?.volDeVie || carte.effet?.volDeVie) ajouter('volDeVie', 'Vol de vie');
+  if (carte.rapidite || carte.donne?.rapidite) ajouter('rapidite', 'Rapidité');
   if (carte.coupRapide) ajouter('coupRapide', 'Attaque ciblée');
   if (carte.coupCritique || carte.effet?.coupCritique || carte.donne?.coupCritique) ajouter('coupCritique', 'Coup critique');
   if (carte.traquePirates) ajouter('traque', 'Traque', Number(carte.traquePirates) || null);
@@ -666,7 +667,7 @@ export const EFFET_DEFINITIONS = {
   infiltration: 'Ignore la priorité des Défenseurs. Seules les créatures avec Infiltration ou Clairvoyance peuvent la viser par une attaque. À sa première attaque avec Infiltration, elle perd cet effet dès la déclaration, mais cette attaque conserve ses avantages : sa cible ne riposte pas, sauf si elle a Clairvoyance. Une nouvelle Infiltration peut lui être accordée. Les sorts et effets restent possibles.',
   clairvoyance: 'Permet de viser les créatures avec Infiltration et de riposter à leurs attaques. Tant que cette créature est en jeu, les adversaires avec Envol ne peuvent pas attaquer directement son sorcier ou sa voie.',
   volDeVie: 'Chaque fois que cette créature inflige des dégâts, son contrôleur gagne la moitié de ces dégâts en points de vie, arrondie à l’entier supérieur.',
-  rapidite: 'Peut se déplacer dès le tour où elle arrive. Sans elle, une créature ne bouge qu’au tour suivant — elle frappe déjà de sa case d’arrivée.',
+  rapidite: 'Peut attaquer dès son arrivée, sauf pendant le premier tour de la partie. Sans Rapidité, elle attend le prochain tour de son camp.',
   furtif: 'Cette créature est détruite à la fin du tour où elle arrive en jeu.',
   coupRapide: 'Peut attaquer une créature adverse ou directement selon les règles d’attaque directe. Contre une créature, inflige ses dégâts sans riposte ordinaire, avec 15 % de chances de rater sauf effet contraire ; certaines capacités peuvent riposter. Une cible qui tire elle aussi — Attaque ciblée ou « À distance » — riposte toujours de sa propre volée, dans le même échange : deux tireurs se répondent, et rien ne bloque un tir.',
   coupCritique: 'En combat, 25 % de chances de multiplier les dégâts contre une créature ou l’adversaire : ×4 pour Kagutsuchi, ×2 pour les autres créatures, les armes et le Serment de la forge. Contre une créature déjà blessée, le critique est garanti : aucun tirage n’est fait.',

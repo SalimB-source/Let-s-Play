@@ -53,10 +53,10 @@ limitée à 7.
 
 - Le nerf du combat. Payée en mana, elle arrive sur la table, attaque les
   créatures adverses ou le sorcier adverse, et encaisse sur sa défense.
-- Une créature qui arrive **frappe le tour même**, de la case où elle est posée ;
-  seul son **pas** attend le tour suivant (elle prend ses marques) — la
-  Rapidité, elle, la laisse glisser d'une case dès l'arrivée. Elle peut toujours
-  bloquer dès son arrivée.
+- Une créature peut bloquer dès son arrivée, mais ne peut attaquer avant le
+  prochain tour de son camp que si elle possède **Rapidité**. Aucune attaque
+  n'est autorisée pendant le premier tour de la partie. Le déplacement reste
+  possible dès l'arrivée ; les capacités activées attendent le prochain tour.
 - Capacités imprimées (vol, ruée, barrage…) selon la carte.
 
 ### Magie

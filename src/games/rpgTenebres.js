@@ -43,7 +43,7 @@ export const RPG_TENEBRES_JETONS = [{
 // servent le combat, la défausse, la pioche ou le cimetière.
 export const RPG_TENEBRES_CREATURES = [
   carte({
-    id: 'chacal-du-seuil',
+    id: 'chacal-du-seuil', rapidite: true,
     name: 'Chacal du seuil',
     cost: 1,
     atk: 2,
@@ -52,7 +52,7 @@ export const RPG_TENEBRES_CREATURES = [
     tribut: 1,
 
     typeLine: 'Créature — Animal · Chacal',
-    text: 'Tribut 1 — Quand cette créature touche le sorcier adverse, il perd 1 PV et vous en gagnez 1. ',
+    text: 'Tribut 1 — Quand cette créature touche le sorcier adverse, il perd 1 PV et vous en gagnez 1. Rapidité.',
     flavor: 'Il attend au seuil, où la balance n’a pas encore tranché.',
   }),
   carte({
@@ -280,7 +280,7 @@ export const RPG_TENEBRES_CREATURES = [
     flavor: 'Son œil droit est le midi sur les dunes ; son œil gauche est la lampe dans la tombe.',
   }),
   carte({
-    id: 'lionne-du-midi-ardent',
+    id: 'lionne-du-midi-ardent', rapidite: true,
     name: 'La Lionne du midi ardent',
     element: 'braise',
     cost: 6,
@@ -292,7 +292,7 @@ export const RPG_TENEBRES_CREATURES = [
     bouclierInitial: true,
     activation: { nom: 'Souffle de la Lionne', cible: 'creature', uneFoisParMatch: true, effet: { type: 'degats', amount: 4, cible: 'creature', adversaireSeulement: true } },
     typeLine: 'Créature légendaire — Lionne solaire',
-    text: 'Bouclier — Le premier effet de créature adverse qui l’atteint est bloqué, puis son bouclier tombe. Coup critique — En combat, 25 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
+    text: 'Rapidité. Bouclier — Le premier effet de créature adverse qui l’atteint est bloqué, puis son bouclier tombe. Coup critique — En combat, 25 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
     flavor: 'Quand le disque rouge descend sur les colonnes, même les pierres demandent grâce.',
   }),
   carte({
@@ -313,7 +313,7 @@ export const RPG_TENEBRES_CREATURES = [
     flavor: 'Ses deux ailes refermées sur le trône suffisent à retenir le souffle qui s’en va.',
   }),
   carte({
-    id: 'seigneur-des-machoires',
+    id: 'seigneur-des-machoires', rapidite: true,
     activation: { nom: 'Lame de mer', cible: 'creature', uneFoisParMatch: true, sortAssocie: 'lame-de-mer', effet: { type: 'debuff', atk: -3, def: -3, cible: 'creature', exilEnMourant: true } },
     name: 'Le Seigneur des mâchoires',
     element: 'eau',
@@ -326,7 +326,7 @@ export const RPG_TENEBRES_CREATURES = [
     overkill: true,
     tribut: 2,
     typeLine: 'Créature légendaire — Souverain crocodile du Nil',
-    text: 'Overkill — Les dégâts excédentaires passent au sorcier adverse. Tenacité — Une fois par partie, quand il meurt (sauf exilé), il revient en jeu au début de votre prochain tour avec 1 point de défense. Tribut 2 — Quand cette créature touche le sorcier adverse, il perd 2 PV et vous en gagnez 2.',
+    text: 'Rapidité. Overkill — Les dégâts excédentaires passent au sorcier adverse. Tenacité — Une fois par partie, quand il meurt (sauf exilé), il revient en jeu au début de votre prochain tour avec 1 point de défense. Tribut 2 — Quand cette créature touche le sorcier adverse, il perd 2 PV et vous en gagnez 2.',
     flavor: 'Il tient le fleuve comme on tient une porte : la crue monte, et c’est lui qui décide de ce qu’elle emporte.',
   }),
 ];
