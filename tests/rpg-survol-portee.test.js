@@ -44,8 +44,8 @@ test('TableCard : `porteeVisible` pose l’anneau doré `is-a-portee`', async ()
 
 test('Survol : la page lit la règle du clic, elle ne la réécrit pas', () => {
   const bloc = blocApres(page, 'const porteeSurvol = (() => {');
-  assert.match(bloc, /const entiteId = apercuSurvol\?\.entiteId;/,
-    'c’est la créature survolée (`apercuSurvol`) qui parle');
+  assert.match(bloc, /const entiteId = survolEntiteId;/,
+    'la créature survolée conserve son indicateur de portée sans ouvrir de preview');
   assert.match(bloc, /rpgCiblesIndividuellesClassique\(duel, 'joueur', entiteId\)/,
     'les proies sont celles de `rpgCiblesIndividuellesClassique`, la règle du clic');
   assert.match(bloc, /lignesActives\(duel\)/, 'la lecture n’a de sens que sur deux lignes');
@@ -65,7 +65,7 @@ test('Survol : l’anneau se pose sur les cartes adverses, jamais sur les nôtre
     'la carte survolée n’a pas à s’annoncer elle-même');
   const lignes = page.split('\n');
   const i = lignes.findIndex((ligne) => ligne.includes('porteeVisible='));
-  const contexte = lignes.slice(i, i + 10).join('\n');
+  const contexte = lignes.slice(i, i + 20).join('\n');
   assert.match(contexte, /pourCreature\(duel, 'sorcier'/,
     'ce point de pose est celui du camp adverse');
 });

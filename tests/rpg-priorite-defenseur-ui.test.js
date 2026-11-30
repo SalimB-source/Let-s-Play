@@ -18,7 +18,8 @@ for (const complet of [false, true]) test(`Conquête ${complet ? 'partagée' : '
     const { rpgFinDeTour } = await server.ssrLoadModule('/src/games/rpgDuel.js');
     let duel;
     const initialiser = () => (duel = rpgMobaNouveauDuel({ joueurDeck: Array(30).fill('ashigaru-des-braises'), sorcierDeck: Array(30).fill('ashigaru-des-braises'), rng: () => .5 }));
-    const props = { initialiser, onQuitter: () => {}, ...(complet ? { rendu: RPG_RENDU_MOBA } : {}) };
+    let survolMain = null, fermetures = 0;
+    const props = { initialiser, onQuitter: () => {}, onHoverHand: (carte) => { survolMain = carte.id; }, onFermerApercuRapide: () => { fermetures++; }, ...(complet ? { rendu: RPG_RENDU_MOBA } : {}) };
     root = createRoot(document.getElementById('root'));
     const render = () => act(async () => root.render(React.createElement(Board, props)));
     const click = async el => { assert.ok(el); assert.equal(el.disabled, false); await act(async () => el.click()); };
@@ -31,8 +32,22 @@ for (const complet of [false, true]) test(`Conquête ${complet ? 'partagée' : '
     rpgFinDeTour(duel); duel.joueur.main = ['ashigaru-des-braises'];
     const attaquant = rpgMobaJouerCreature(duel, 'joueur', 'ashigaru-des-braises', 'left', 0).entite;
     Object.assign(attaquant, { ready: true, malInvocation: false, coupRapide: true }); duel.sorcier.main = [];
+    if (complet) duel.joueur.main = ['chien-du-guet'];
     await render();
+    if (complet) {
+      const main = document.querySelector('.moba__hand-item');
+      await act(async () => main.dispatchEvent(new dom.window.MouseEvent('mouseover', { bubbles: true })));
+      assert.equal(survolMain, 'chien-du-guet', 'la main transmet son survol à la preview partagée');
+      await act(async () => main.dispatchEvent(new dom.window.MouseEvent('contextmenu', { bubbles: true, cancelable: true })));
+      assert.ok(document.querySelector('.moba__preview-layer'), 'la fiche détaillée reste disponible');
+      assert.equal(fermetures, 1, 'la fiche ferme la preview rapide');
+      await click(document.querySelector('.rpg-card-peek__close'));
+    }
     const bouton = id => document.querySelector(`[data-moba-entity="${id}"] button`);
+    const signal = () => bouton(attaquant.id).querySelector('[data-attraction-defenseur]');
+    assert.equal(signal()?.dataset.attractionDefenseur, garde.id, 'signal continu avant toute sélection');
+    assert.match(bouton(attaquant.id).getAttribute('aria-description'), /Attirée vers/);
+    assert.equal(bouton(autre.id).querySelector('[data-attraction-defenseur]'), null, 'pas de Défenseur sur la voie éloignée');
     await click(bouton(attaquant.id));
     assert.equal(bouton(garde.id).dataset.defenseurCiblage, 'prioritaire');
     assert.equal(bouton(autre.id).dataset.defenseurCiblage, 'protegee');
@@ -41,6 +56,7 @@ for (const complet of [false, true]) test(`Conquête ${complet ? 'partagée' : '
     assert.ok(document.querySelector('.moba__hint[aria-live]').textContent.includes('Défenseur'));
     assert.equal(bouton(garde.id).disabled, false);
     attaquant.infiltration = true; await render();
+    assert.equal(signal(), null, 'Infiltration ignore la priorité et le signal disparaît');
     assert.equal(document.querySelector('[data-defenseur-message]'), null);
     assert.equal(bouton(autre.id).disabled, false);
     assert.equal(bouton(garde.id).dataset.defenseurCiblage, undefined);
@@ -64,11 +80,13 @@ test('la carte de Duel garde ses clics sous les repères', async () => {
     let clics = 0;
     root = createRoot(document.getElementById('root'));
     const entite = { id: 'd', carteId: 'ashigaru-des-braises', name: 'Garde', atk: 2, def: 2, pv: 2, pvMax: 2 };
-    await act(async () => root.render(React.createElement(TableCard, { entite, cote: 'ennemi', statutDefenseur: 'prioritaire', canTarget: true, onClick: () => clics++ })));
+    await act(async () => root.render(React.createElement(TableCard, { entite, cote: 'ennemi', statutDefenseur: 'prioritaire', attractionDefenseur: { defenseurId: 'garde', nom: 'la Gardienne', angle: -90 }, canTarget: true, onClick: () => clics++ })));
     const carte = document.querySelector('button.rpg-card');
     assert.equal(carte.dataset.defenseurCiblage, 'prioritaire');
     assert.match(carte.getAttribute('aria-description'), /prioritaire/i);
     assert.ok(carte.querySelector('.rpg-priorite-defenseur--prioritaire'));
+    assert.equal(carte.querySelector('[data-attraction-defenseur]').dataset.attractionDefenseur, 'garde');
+    assert.match(carte.getAttribute('aria-description'), /Attirée vers la Gardienne/);
     await act(async () => carte.click()); assert.equal(clics, 1);
   } finally {
     if (root) await act(async () => root.unmount());
