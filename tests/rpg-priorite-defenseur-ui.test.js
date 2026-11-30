@@ -31,7 +31,7 @@ for (const complet of [false, true]) test(`Conquête ${complet ? 'partagée' : '
     garde.defenseur = true;
     rpgFinDeTour(duel); duel.joueur.main = ['ashigaru-des-braises'];
     const attaquant = rpgMobaJouerCreature(duel, 'joueur', 'ashigaru-des-braises', 'left', 0).entite;
-    Object.assign(attaquant, { ready: true, malInvocation: false, coupRapide: true }); duel.sorcier.main = [];
+    Object.assign(attaquant, { ready: true, malInvocation: false, coupRapide: false, distance: false }); duel.sorcier.main = [];
     if (complet) duel.joueur.main = ['chien-du-guet'];
     await render();
     if (complet) {
@@ -48,6 +48,8 @@ for (const complet of [false, true]) test(`Conquête ${complet ? 'partagée' : '
     assert.equal(signal()?.dataset.attractionDefenseur, garde.id, 'signal continu avant toute sélection');
     assert.match(bouton(attaquant.id).getAttribute('aria-description'), /Attirée vers/);
     assert.equal(bouton(autre.id).querySelector('[data-attraction-defenseur]'), null, 'pas de Défenseur sur la voie éloignée');
+    attaquant.coupRapide = true; await render();
+    assert.equal(signal(), null, 'les attaques ciblées ne reçoivent pas le mouvement de mêlée');
     await click(bouton(attaquant.id));
     assert.equal(bouton(garde.id).dataset.defenseurCiblage, 'prioritaire');
     assert.equal(bouton(autre.id).dataset.defenseurCiblage, 'protegee');

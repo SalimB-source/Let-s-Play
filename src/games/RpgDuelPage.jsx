@@ -3233,6 +3233,7 @@ export function TableCard({
   retourTenaciteFx = null,
   statutDefenseur = null,
   attractionDefenseur = null,
+  attractionEnPause = false,
   playerTurn = false,
   // `true` : la carte a une action **légale** ce tour-ci (frapper une cible,
   // toucher le sorcier, ou avancer). `null` : pas de calcul fourni, on retombe
@@ -3494,7 +3495,7 @@ export function TableCard({
       <RpgDepartArme effet={armeDepartFx} />
       <RpgEffetNefaste token={effetNefaste} />
       <RpgPrioriteDefenseur statut={statutDefenseur} />
-      <RpgAttractionDefenseur attraction={attractionDefenseur} />
+      <RpgAttractionDefenseur attraction={attractionDefenseur} pause={attractionEnPause || Boolean(actionFx) || entreeEnCours} />
       {lumiereEntree && !entreeDifferee && !reserveAscension && rpgEstLegendaire(carte) && <RpgEntreeLegendaire />}
       {actionFx?.impactVerifie && <RpgFissureImpact key={actionFx.token ?? actionFx.type} />}
       {siteCube ? (
@@ -15276,6 +15277,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                       retourTenaciteFx={deployee ? retoursTenaciteFx[`${proprietaire}:${entite.id}`] : retourTenacitePourPile(retoursTenaciteFx, pile.entites.map((membre) => `${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`))}
                       cote={coteCarte}
                       attractionDefenseur={attractions.get(`${proprietaire}:${entite.id}`)}
+                      attractionEnPause={Boolean(flashCarte)}
                       statutDefenseur={proprietaire === 'sorcier' ? (prioriteDefenseur?.prioritaires.has(entite.id) ? 'prioritaire' : prioriteDefenseur?.protegees.has(entite.id) ? 'protegee' : null) : null}
                       lienActif={lienActifSurTable(entite, 'sorcier')}
                       caseEssai={casesEnnemi?.get(entite.id) ?? null}
@@ -15435,6 +15437,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                       retourTenaciteFx={deployee ? retoursTenaciteFx[`${proprietaire}:${entite.id}`] : retourTenacitePourPile(retoursTenaciteFx, pile.entites.map((membre) => `${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`))}
                       cote={coteCarte}
                       attractionDefenseur={attractions.get(`${proprietaire}:${entite.id}`)}
+                      attractionEnPause={Boolean(flashCarte)}
                       lienActif={lienActifSurTable(entite, 'joueur')}
                       caseEssai={casesJoueur?.get(entite.id) ?? null}
                       pretAAgir={pretAAgir(entite, proprietaire)}
