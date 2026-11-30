@@ -6,6 +6,13 @@
 .rpg-bordure--adverse { bottom: calc(100% - var(--rpg-frontiere, 50%)); border-bottom: 0; }
 .rpg-bordure--joueur { top: var(--rpg-frontiere, 50%); border-top: 0; }
 
+/* Sur PC, la peinture va jusqu'aux bords du plateau : seul le cadre
+   décoratif disparaît, pas les séparations, les cases ou leurs indications. */
+@media (hover: hover) and (pointer: fine) {
+  .rpg-battle[data-scene="duel"] .card-table > .rpg-bordure,
+  .moba > .rpg-bordure { display: none; }
+}
+
 /* Sceau sous le pied de la carte, indépendant de son animation de pose. */
 .rpg-portail { --portail: #edc478; position: absolute; z-index: 1; pointer-events: none; left: -12%; right: -12%; bottom: -12%; height: 30%; border: 2px solid var(--portail); border-radius: 50%; box-shadow: 0 0 12px var(--portail), inset 0 0 10px var(--portail); background: radial-gradient(ellipse, transparent 25%, color-mix(in srgb, var(--portail) 35%, transparent) 65%, transparent 75%); animation: rpg-portail-apparition calc(.62s * var(--rpg-anim-scale, 1)) ease-out both; }
 .rpg-portail--braise { --portail: #ff8d55; }
