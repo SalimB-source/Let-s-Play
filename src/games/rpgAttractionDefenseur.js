@@ -32,7 +32,11 @@ export function attractionsDefenseur(duel) {
     const ennemis = duel[adverse].creatures;
     if (!ennemis.some(estDefenseur)) continue;
     for (const entite of duel[cote].creatures) {
-      if (!entite || entite.infiltration || duelCardById(entite.carteId)?.kind === 'site') continue;
+      const carte = duelCardById(entite?.carteId);
+      // Seules les créatures de mêlée sont physiquement attirées ; les tireurs
+      // et les attaquants ciblés gardent leurs propres indications de combat.
+      if (!entite || entite.infiltration || !carte || carte.kind === 'site'
+        || (entite.distance ?? carte.distance) || (entite.coupRapide ?? carte.coupRapide)) continue;
       const prioritaires = duel.moba
         ? [...(prioriteDefenseurVisuelle(duel, cote, entite.id)?.prioritaires ?? [])].map((id) => ennemis.find((ennemi) => ennemi.id === id)).filter(Boolean)
         : rpgDefenseursPrioritairesClassique(duel, cote, entite.id);

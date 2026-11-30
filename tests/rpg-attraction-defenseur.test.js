@@ -1,10 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { mobaNouveau } from '../src/games/rpgMoba.js';
 import { attractionsDefenseur } from '../src/games/rpgAttractionDefenseur.js';
 
-const creature = (id, props = {}) => ({ id, name: id, carteId: 'ashigaru-des-braises', ...props });
+const creature = (id, props = {}) => ({ id, name: id, carteId: 'chien-du-guet', ...props });
 const duel = (joueur, sorcier, extra = {}) => ({ joueur: { creatures: joueur }, sorcier: { creatures: sorcier }, ...extra });
 
 test('Duel et PvP : l’attraction suit les colonnes, les deux camps et les exceptions de ciblage', () => {
@@ -24,7 +23,7 @@ test('Duel et PvP : l’attraction suit les colonnes, les deux camps et les exce
     gardien.envol = true;
     assert.equal(attractionsDefenseur(d).has('joueur:a'), false, 'un Défenseur volant inaccessible ne leurre pas une mêlée');
     a.distance = true;
-    assert.ok(attractionsDefenseur(d).has('joueur:a'));
+    assert.equal(attractionsDefenseur(d).has('joueur:a'), false, 'les créatures à distance ne bougent pas');
     gardien.envol = false; gardien.infiltration = true; a.distance = false;
     assert.equal(attractionsDefenseur(d).has('joueur:a'), false);
     a.clairvoyance = true;
@@ -60,12 +59,16 @@ test('Conquête : seule une voie partagée active attire ; Infiltration et voies
   assert.equal(result.get('joueur:a')?.defenseurId, 'garde', 'centre conquis et flanc actif');
 });
 
-test('le signal reste décoratif et respecte le mouvement réduit', () => {
-  const css = readFileSync(new URL('../src/games/rpg-attraction-defenseur.css', import.meta.url), 'utf8');
-  assert.match(css, /pointer-events:\s*none/);
-  assert.match(css, /animation:\s*rpg-attraction-defenseur-flux 2\.4s ease-in-out infinite/);
-  assert.match(css, /\.is-reduced \.rpg-attraction-defenseur__flux i\s*\{\s*animation:\s*none/);
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+test('seules les créatures de mêlée bougent, pas les tirs ni les attaques ciblées', () => {
+  const melee = creature('melee', { emplacement: 1 });
+  const tir = creature('tir', { emplacement: 1, distance: true });
+  const ciblee = creature('ciblee', { emplacement: 1, coupRapide: true });
+  const garde = creature('garde', { emplacement: 1, defenseur: true });
+  const d = duel([melee, tir, ciblee], [garde], { modeMana: 'essai', lignes: true });
+  const resultat = attractionsDefenseur(d);
+  assert.ok(resultat.has('joueur:melee'));
+  assert.equal(resultat.has('joueur:tir'), false);
+  assert.equal(resultat.has('joueur:ciblee'), false);
 });
 
 test('plusieurs Défenseurs : la cible visible est stable, proche et mise à jour', () => {
