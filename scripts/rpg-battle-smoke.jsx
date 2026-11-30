@@ -743,18 +743,12 @@ export async function checkRpgBattle(assert) {
     'l’aperçu affiche le type de la créature');
   assert.match(apercuFennecSurvol.getAttribute('aria-label') ?? '', /Fennec/,
     'le type de la créature reste dans le libellé accessible de l’aperçu');
-  assert.equal(apercuFennecSurvol.querySelector('.rpg-hover-card-preview__cost'), null,
-    'l’aperçu n’affiche plus le coût');
   assert.match(apercuFennecSurvol.querySelector('.rpg-hover-card-preview__pastilles')?.textContent ?? '', /Rapidité.*Butin/,
     'l’aperçu affiche les effets importants');
-  const statsApercu = apercuFennecSurvol.querySelector('.rpg-hover-card-preview__face .rpg-card__foot');
-  assert.ok(statsApercu, 'l’aperçu imprime ATQ et DÉF directement sur la carte');
-  assert.equal(statsApercu.querySelector('.rpg-card__stat--atk .rpg-stat-value')?.textContent, '3',
-    'l’aperçu affiche l’attaque avec le composant visuel du plateau');
-  assert.equal(statsApercu.querySelector('.rpg-card__pt .rpg-stat-value')?.textContent, '1',
-    'l’aperçu affiche la défense avec le composant visuel du plateau');
-  assert.equal(statsApercu.querySelectorAll('.rpg-stat-icon').length, 2,
-    'l’aperçu réutilise les icônes vectorielles attaque et défense du plateau');
+  assert.equal(apercuFennecSurvol.querySelector('.rpg-hover-card-preview__face'), null,
+    'le survol rapide ne montre pas la face');
+  assert.match(apercuFennecSurvol.querySelector('.rpg-hover-card-preview__chiffres')?.textContent ?? '', /Coût \d+.*ATQ 3.*DÉF 1/,
+    'le coût et les statistiques restent visibles dans le texte');
   assert.equal(apercuFennecSurvol.querySelector('.rpg-hover-card-preview__flavor, .rpg-hover-card-preview__rarity, h2'), null,
     'l’aperçu reste concis et ne montre pas de saveur, rareté ou nom redondant');
   await act(async () => { envoyerSouris(visageTable, 'mouseout'); });

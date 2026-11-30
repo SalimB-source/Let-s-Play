@@ -29,9 +29,10 @@ test('éclair grisé sur la carte et l’aperçu pendant la nouvelle présence, 
       assert.ok(apres.querySelector('.rpg-card__effet-badge:not(.is-indisponible)'));
     }
     const apercu = doc(React.createElement(HoverCardPreview, { carte, entite: source }));
-    assert.ok(apercu.querySelector('.rpg-card__effet-badge.is-indisponible'));
+    assert.equal(apercu.querySelector('.rpg-hover-card-preview__face'), null);
+    assert.ok(doc(React.createElement(HoverCardPreview, { carte, entite: source, variante: 'catalogue' })).querySelector('.rpg-card__effet-badge.is-indisponible'));
     assert.match(apercu.querySelector('.rpg-activation-description__etat').textContent, /prochain tour/);
-    const catalogue = doc(React.createElement(HoverCardPreview, { carte }));
+    const catalogue = doc(React.createElement(HoverCardPreview, { carte, variante: 'catalogue' }));
     assert.ok(catalogue.querySelector('.rpg-card__effet-badge:not(.is-indisponible)'));
     const reponse = doc(React.createElement(RpgBadgeActivation, { carte: cardById('garde-du-voile'), indisponible: true }));
     assert.ok(reponse.querySelector('.rpg-card__effet-badge.is-indisponible .rpg-spirale-reponse'));

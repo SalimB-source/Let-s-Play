@@ -56,9 +56,16 @@ test('les actions de créature restent indépendantes de la carte, même équip�
       await act(async () => effet.dispatchEvent(new dom.window.MouseEvent('mouseover', { bubbles: true })));
       const bulle = document.querySelector('[role="tooltip"]');
       assert.ok(bulle);
+      assert.equal(bulle.parentElement, document.querySelector('.rpg-battle'), 'la fenêtre reste dans la coque affichée en plein écran');
       assert.match(bulle.textContent, /Le Sondeur/);
+      assert.match(bulle.textContent, /Inflige 1 dégât.*soigne/);
       assert.equal(effet.getAttribute('aria-describedby'), bulle.id);
       await act(async () => effet.dispatchEvent(new dom.window.MouseEvent('mouseout', { bubbles: true })));
+      await act(async () => { await new Promise(resolve => setTimeout(resolve, 200)); });
+      assert.equal(document.querySelector('[role="tooltip"]'), null);
+      await act(async () => effet.focus());
+      assert.ok(document.querySelector('[role="tooltip"]'), 'la règle reste accessible au clavier');
+      await act(async () => attaque.focus());
       assert.equal(document.querySelector('[role="tooltip"]'), null);
       await act(async () => attaque.dispatchEvent(new dom.window.Event('pointerdown', { bubbles: true })));
       assert.equal(pointers, 0, 'les gestes des actions ne démarrent pas le glisser de la table');
@@ -149,7 +156,7 @@ test('badge et nom : carte posée, aperçu et mulligan suivent l’état de la p
     root = createRoot(document.getElementById('root'));
     const render = async (entity, epuises = []) => act(async () => root.render(React.createElement('div', { className: 'rpg-battle' },
       React.createElement(TableCard, { entite: entity, cote: 'joueur' }),
-      React.createElement(HoverCardPreview, { carte, entite: entity, effetsEpuises: epuises }),
+      React.createElement(HoverCardPreview, { carte, entite: entity, effetsEpuises: epuises, variante: 'catalogue' }),
       React.createElement(RPG_RENDU_MOBA.CarteMulligan, { carte, index: 0, onBasculer() {}, afficherIcones: false }),
     )));
     await render(entite);
@@ -171,6 +178,61 @@ test('badge et nom : carte posée, aperçu et mulligan suivent l’état de la p
     assert.match(document.querySelector('.rpg-hover-card-preview').getAttribute('aria-label'), /déjà utilisé/);
     await render({ ...entite, id: 'nouvelle-presence' });
     assert.ok(document.querySelector('.rpg-card .rpg-card__effet-badge'), 'une nouvelle présence retrouve son badge');
+  } finally {
+    if (root) await act(async () => root.unmount());
+    await vite.close(); dom.window.close();
+    for (const [key, descriptor] of Object.entries(previous)) { if (descriptor) Object.defineProperty(globalThis, key, descriptor); else delete globalThis[key]; }
+  }
+});
+
+test('infobulle de commande : plein écran, suivi du bouton et petit viewport', async () => {
+  const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost/', pretendToBeVisual: true });
+  const keys = ['window', 'document', 'navigator', 'HTMLElement', 'Element', 'Node', 'IS_REACT_ACT_ENVIRONMENT'];
+  const previous = Object.fromEntries(keys.map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+  Object.assign(globalThis, { window: dom.window, document: dom.window.document, HTMLElement: dom.window.HTMLElement, Element: dom.window.Element, Node: dom.window.Node, IS_REACT_ACT_ENVIRONMENT: true });
+  Object.defineProperty(globalThis, 'navigator', { value: dom.window.navigator, configurable: true });
+  Object.assign(dom.window, { innerWidth: 320, innerHeight: 220 });
+  dom.window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+  let bouton = { left: 280, top: 140, width: 40, height: 50 };
+  const rect = ({ left, top, width, height }) => ({ left, top, width, height, right: left + width, bottom: top + height });
+  dom.window.HTMLElement.prototype.getBoundingClientRect = function () {
+    if (this.classList.contains('rpg-card__effet-btn--effet')) return rect(bouton);
+    if (this.classList.contains('rpg-card__effet-infobulle')) return rect({ left: 0, top: 0, width: 300, height: Math.min(150, parseFloat(this.style.maxHeight) || 150) });
+    if (this.classList.contains('rpg-battle') || this.classList.contains('card-table')) return rect({ left: 0, top: 0, width: 320, height: 220 });
+    if (this.classList.contains('rpg-card')) return rect({ left: 240, top: 100, width: 60, height: 80 });
+    return rect({ left: 0, top: 0, width: 0, height: 0 });
+  };
+  const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
+  let root;
+  try {
+    const { TableCard } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
+    const entite = { id: 'salem-fullscreen', carteId: 'salem', name: 'Salem', atk: 2, pv: 3, pvMax: 3, ready: true };
+    root = createRoot(document.getElementById('root'));
+    await act(async () => root.render(React.createElement('div', { className: 'rpg-battle' },
+      React.createElement('div', { className: 'card-table' }, React.createElement(TableCard, { entite, cote: 'joueur', effetMenuOuvert: true, activationDispo: true, onClick() {}, onActiver() {} })) )));
+    const coque = document.querySelector('.rpg-battle');
+    Object.defineProperty(document, 'fullscreenElement', { configurable: true, value: coque });
+    const effet = document.querySelector('.rpg-card__effet-btn--effet');
+    await act(async () => effet.dispatchEvent(new dom.window.MouseEvent('mouseover', { bubbles: true })));
+    const bulle = document.querySelector('[role="tooltip"]');
+    assert.ok(coque.contains(bulle), 'le portail appartient au plein écran natif');
+    assert.equal(bulle.style.visibility, 'visible');
+    assert.equal(bulle.style.left, '12px');
+    assert.equal(bulle.style.top, '8px', 'au-dessus et entièrement visible');
+    assert.equal(bulle.style.maxHeight, '124px');
+    assert.equal(effet.getAttribute('aria-describedby'), bulle.id);
+    bouton = { left: 0, top: 5, width: 40, height: 50 };
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 35)); });
+    assert.equal(bulle.style.top, '63px', 'sous le bouton lorsqu’il monte');
+    assert.equal(bulle.style.left, '8px');
+    assert.equal(bulle.style.maxHeight, '149px');
+    await act(async () => effet.dispatchEvent(new dom.window.MouseEvent('mouseout', { bubbles: true })));
+    await act(async () => bulle.dispatchEvent(new dom.window.MouseEvent('mouseover', { bubbles: true })));
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 200)); });
+    assert.ok(document.querySelector('[role="tooltip"]'), 'on peut déplacer le pointeur vers la fenêtre pour la faire défiler');
+    await act(async () => bulle.dispatchEvent(new dom.window.MouseEvent('mouseout', { bubbles: true })));
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 200)); });
+    assert.equal(document.querySelector('[role="tooltip"]'), null);
   } finally {
     if (root) await act(async () => root.unmount());
     await vite.close(); dom.window.close();

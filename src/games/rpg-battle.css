@@ -5307,16 +5307,23 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
    arme, teintée selon qu'elle retire ou qu'elle donne. */
 .rpg-hover-card-preview__stats--modif.is-malus { color: #ffb4a6; }
 .rpg-hover-card-preview__stats--modif.is-bonus { color: #a9f0c8; }
-/* Le survol des cartes autres que les créatures est texte seul : sans
-   illustration, l'encadré d'infos prend toute la largeur du panneau. L'appui long au
-   doigt montre la carte entière et garde donc ses deux colonnes, comme la
-   fiche du catalogue, l'annonce et les présentations centrées. */
+/* Tous les aperçus rapides sont textuels : les informations prennent toute
+   la largeur du panneau. L'appui long, la fiche et l'annonce conservent la
+   face illustrée et leurs deux colonnes. */
 .rpg-hover-card-preview.rpg-hover-card-preview--texte-seul {
   grid-template-columns: minmax(0, 1fr);
   width: min(420px, calc(100vw - 20px));
 }
 .rpg-card-peek .rpg-hover-card-preview.rpg-hover-card-preview--texte-seul {
   width: min(420px, 100%);
+}
+.rpg-hover-card-preview__chiffres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  color: #ffe9a0;
+  font: 700 13px/1.3 system-ui, sans-serif;
 }
 @keyframes rpg-hover-preview-in { from { opacity: 0; } to { opacity: 1; } }
 
@@ -5523,7 +5530,8 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 .rpg-hover-card-preview--catalogue .rpg-hover-card-preview__type { font-size: 15px; line-height: 1.3; }
 /* La couleur de la carte, écrite comme au catalogue : glyphe(s) puis nom. */
-.rpg-hover-card-preview--catalogue .rpg-hover-card-preview__color {
+.rpg-hover-card-preview--catalogue .rpg-hover-card-preview__color,
+.rpg-hover-card-preview--texte-seul .rpg-hover-card-preview__color {
   display: flex;
   align-items: baseline;
   gap: 8px;
@@ -10313,8 +10321,8 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   .rpg-card--frame-brillant { animation: none !important; background-position: 0 0, 0 0, 42% 0; }
 }
 
-/* L'aperçu rapide n'a pas de fond : l'illustration y flotte sur la table (voir
-   `docs/rpg/mobile-layout.md`). Or l'aperçu porte les classes de cadre de la
+/* Les fiches illustrées n'ont pas de fond autour de la carte (voir
+   `docs/rpg/mobile-layout.md`). L'aperçu porte les classes de cadre de la
    carte deux fois — sur sa racine (l'encadré entier, illustration + infos) et
    sur sa face — et chaque variante brillante peint une teinte de repli
    (`background-color`) pour les cartes en main et sur la table. Sans ce
@@ -17345,6 +17353,9 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   color: #fff4d5;
   box-shadow: 0 8px 24px #000b;
   font: 14px/1.4 system-ui, sans-serif;
-  pointer-events: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  visibility: hidden; /* positionnée avant affichage */
+  pointer-events: auto;
 }
 .rpg-card__effet-infobulle strong { color: #f4d794; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }

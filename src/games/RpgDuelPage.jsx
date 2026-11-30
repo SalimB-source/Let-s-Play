@@ -3054,18 +3054,65 @@ export function RpgMassFreezeFx({ effet }) {
   );
 }
 
+// L'infobulle vit dans la coque du jeu : un portail vers body serait hors de
+// la couche native de plein écran lorsque celle-ci est limitée au Sablier.
+function InfobulleEffetActive({ id, carte, boutonRef, hote, onEntrer, onSortir }) {
+  const infobulleRef = useRef(null);
+  useLayoutEffect(() => {
+    const bulle = infobulleRef.current;
+    const win = hote.ownerDocument.defaultView;
+    if (!bulle || !win) return undefined;
+    let frame;
+    const placer = () => {
+      const bouton = boutonRef.current;
+      if (!bouton) return;
+      const r = bouton.getBoundingClientRect();
+      const marge = 8;
+      const largeur = Math.max(0, Math.min(300, win.innerWidth - 2 * marge));
+      const dessous = Math.max(0, win.innerHeight - r.bottom - 2 * marge);
+      const dessus = Math.max(0, r.top - 2 * marge);
+      bulle.style.width = `${largeur}px`;
+      // On privilégie le côté avec le plus de place pour que le texte reste
+      // lisible même en paysage ; les textes longs peuvent défiler.
+      const sousBouton = dessous >= dessus;
+      bulle.style.maxHeight = `${sousBouton ? dessous : dessus}px`;
+      const hauteur = bulle.getBoundingClientRect().height;
+      bulle.style.left = `${Math.max(marge, Math.min(r.left + r.width / 2 - largeur / 2, win.innerWidth - largeur - marge))}px`;
+      bulle.style.top = `${sousBouton ? r.bottom + marge : r.top - marge - hauteur}px`;
+      bulle.style.visibility = win.getComputedStyle(bouton).visibility === 'hidden' ? 'hidden' : 'visible';
+      frame = win.requestAnimationFrame(placer);
+    };
+    placer();
+    return () => win.cancelAnimationFrame(frame);
+  }, [boutonRef, hote]);
+  return createPortal(
+    <div ref={infobulleRef} id={id} role="tooltip" className="rpg-card__effet-infobulle"
+      onMouseEnter={onEntrer} onMouseLeave={onSortir}>
+      <strong>Effet activé</strong><span>{texteActivation(carte)}</span>
+    </div>, hote,
+  );
+}
+
 // Hors de la carte et de ses rangées rognées : les deux boutons restent de
 // vraies commandes indépendantes, même sur une carte équipée ou animée.
 function MenuActionsCreature({ cardRef, carte, onAttaquer, onActiver, onFermer }) {
   const infobulleId = useId();
-  const [positionInfobulle, setPositionInfobulle] = useState(null);
-  const afficherInfobulle = (event) => {
-    const r = event.currentTarget.getBoundingClientRect();
-    const win = event.currentTarget.ownerDocument.defaultView;
-    const largeur = Math.min(300, win.innerWidth - 16);
-    setPositionInfobulle({ left: Math.max(8, Math.min(r.left + r.width / 2 - largeur / 2, win.innerWidth - largeur - 8)),
-      ...(r.bottom + 180 < win.innerHeight ? { top: r.bottom + 8 } : { bottom: win.innerHeight - r.top + 8 }), width: largeur });
+  const boutonEffetRef = useRef(null);
+  const fermetureInfobulleRef = useRef(null);
+  const [survolInfobulle, setSurvolInfobulle] = useState(false);
+  const [focusInfobulle, setFocusInfobulle] = useState(false);
+  const afficherInfobulle = () => {
+    clearTimeout(fermetureInfobulleRef.current);
+    setSurvolInfobulle(true);
   };
+  const fermerInfobulle = () => {
+    clearTimeout(fermetureInfobulleRef.current);
+    // Laisser le temps de passer du bouton à la fenêtre, notamment pour
+    // faire défiler son texte sur un petit écran.
+    fermetureInfobulleRef.current = setTimeout(() => setSurvolInfobulle(false), 180);
+  };
+  useEffect(() => () => clearTimeout(fermetureInfobulleRef.current), []);
+  const infobulleVisible = survolInfobulle || focusInfobulle;
   const menuRef = useRef(null);
   const [hote, setHote] = useState(null);
 
@@ -3115,14 +3162,15 @@ function MenuActionsCreature({ cardRef, carte, onAttaquer, onActiver, onFermer }
       }}>
       <button type="button" className="rpg-card__effet-btn rpg-card__effet-btn--atk"
         aria-label="Attaquer" onClick={(event) => { event.stopPropagation(); onAttaquer?.(); }}>⚔</button>
-      <button type="button" className="rpg-card__effet-btn rpg-card__effet-btn--effet"
-        aria-label="Activer l’effet" aria-describedby={positionInfobulle ? infobulleId : undefined}
-        onMouseEnter={afficherInfobulle} onMouseLeave={() => setPositionInfobulle(null)}
-        onFocus={afficherInfobulle} onBlur={() => setPositionInfobulle(null)}
+      <button ref={boutonEffetRef} type="button" className="rpg-card__effet-btn rpg-card__effet-btn--effet"
+        aria-label="Activer l’effet" aria-describedby={infobulleVisible ? infobulleId : undefined}
+        onMouseEnter={afficherInfobulle} onMouseLeave={fermerInfobulle}
+        onFocus={() => setFocusInfobulle(true)} onBlur={() => setFocusInfobulle(false)}
         onClick={(event) => { event.stopPropagation(); onActiver(); }}>
         <span className="rpg-activation-bolt" aria-hidden="true"><RpgEclairActivation /></span>
       </button>
-      {positionInfobulle && carte && createPortal(<div id={infobulleId} role="tooltip" className="rpg-card__effet-infobulle" style={positionInfobulle}><strong>Effet activé</strong><span>{texteActivation(carte)}</span></div>, hote.ownerDocument.body)}
+      {infobulleVisible && carte && <InfobulleEffetActive id={infobulleId} carte={carte} boutonRef={boutonEffetRef}
+        hote={hote.closest('.rpg-battle') ?? hote.ownerDocument.body} onEntrer={afficherInfobulle} onSortir={fermerInfobulle} />}
     </div>, hote,
   );
 }
@@ -3816,19 +3864,16 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
   if (!carte) return null;
   const estCreature = carte.kind === 'creature' || carte.kind === 'hero';
   const estTerrain = carte.kind === 'terrain';
-  // Une créature en Furie ne se consulte pas sous sa peinture d'avant la
-  // blessure : l'aperçu montre le visuel qu'elle porte sur la table —
-  // illustration « furie » pleine page, sans cadre — et ses statistiques du
-  // moment. Sans statistiques transmises, seule l'attaque reçoit le bonus
-  // imprimé : la Furie ne donne aucune défense.
+  // Les fiches illustrées montrent la peinture de Furie ; l'aperçu rapide
+  // reste textuel. Tous indiquent les statistiques du moment. Sans valeurs
+  // transmises, seule l'attaque reçoit le bonus imprimé.
   const estEnFurie = estCreature && Boolean(furieDeclenchee);
   const bonusFurie = Math.max(0, Number(carte.furie) || 0);
   const statFurie = (valeur, repli) => (valeur == null || valeur === '' || !Number.isFinite(Number(valeur)) ? repli : Number(valeur));
   const attaqueAffichee = entite?.atk ?? (estEnFurie ? statFurie(statsFurie?.atk, (carte.atk ?? 0) + bonusFurie) : carte.atk);
   const defenseAffichee = entite?.pv ?? (estEnFurie ? statFurie(statsFurie?.def, carte.def ?? 0) : carte.def);
-  // La même signature que celle de la main : la face de l'aperçu — survol,
-  // appui long, fiche du catalogue, annonce — porte le socle de la famille, et
-  // sa ligne de type prend la teinte de cette famille.
+  // Les fiches illustrées portent le socle de famille ; dans tous les
+  // aperçus, la ligne de type reprend sa teinte.
   const ligneFamille = classeLigneFamille(carte);
   /* La règle originale reste sur la carte ; dans toutes les previews (survol,
      appui long, annonce, catalogue…), seule la partie non expliquée par une
@@ -3877,7 +3922,8 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
   // comme une fiche de collection — sur-titre, nom, famille, couleur — là où
   // l'aperçu de jeu va droit au nom, au type, à la description et aux mots-clés.
   const estFiche = variante === 'catalogue';
-  const estApercuRapide = variante === '' && !estEnFurie && !estCreature;
+  const estApercuRapide = variante === '';
+
   // La petite carte montre le nom et l'effet complet de chaque arme portée.
   // Ses bonus directs restent annoncés dans le libellé accessible de l'aperçu
   // (`effets d'équipement …`) : la fiche, elle, n'imprime plus que la carte.
@@ -3889,6 +3935,12 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
       {estFiche && <span className="rpg-hover-card-preview__eyebrow">{surface ? `${surface} · ` : ''}{carteFamille(carte).toUpperCase()}</span>}
       <strong className="rpg-hover-card-preview__name">{carte.name}</strong>
       <p className={`rpg-hover-card-preview__type${ligneFamille}`}>{cardFaceTypeLine(carte)}</p>
+      {estApercuRapide && (estCreature || (!estTerrain && carte.cost != null)) && (
+        <p className="rpg-hover-card-preview__chiffres">
+          {!estTerrain && carte.cost != null && <span>Coût {carte.cost}</span>}
+          {estCreature && <><span>ATQ {attaqueAffichee}</span><span>DÉF {defenseAffichee}</span></>}
+        </p>
+      )}
       <PastillesCarte
         carte={carte}
         pastilles={lecture.pastilles}
@@ -3919,7 +3971,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
           ))}
         </div>
       )}
-      {estFiche && <p className="rpg-hover-card-preview__color">{cardColorLine(carte)}</p>}
+      {(estFiche || estApercuRapide) && <p className="rpg-hover-card-preview__color">{cardColorLine(carte)}</p>}
       {estEnFurie && (
         <p className="rpg-hover-card-preview__furie" data-furie-declenchee="true">
           Furie déclenchée — {attaqueAffichee}/{defenseAffichee}

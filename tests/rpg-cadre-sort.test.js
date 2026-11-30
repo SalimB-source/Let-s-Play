@@ -41,8 +41,11 @@ test('la table, le mulligan et les aperçus réservent le cadre aux équipements
       }
       for (const variante of ['', 'catalogue', 'appui-long']) {
         const face = doc(React.createElement(HoverCardPreview, { carte, entite, variante })).querySelector('.rpg-hover-card-preview__face');
-        assert.ok(face?.querySelector('img'), id);
-        assert.equal(face.querySelector(':scope > .rpg-cadre-carte'), null, id);
+        if (!variante) assert.equal(face, null, `${id} : aperçu rapide sans image`);
+        else {
+          assert.ok(face?.querySelector('img'), id);
+          assert.equal(face.querySelector(':scope > .rpg-cadre-carte'), null, id);
+        }
       }
       const mulligan = doc(React.createElement(RPG_RENDU_MOBA.CarteMulligan, { carte, index: 0, onBasculer: () => {} }));
       assert.equal(mulligan.querySelector('.rpg-cadre-carte'), null, id);
@@ -51,7 +54,7 @@ test('la table, le mulligan et les aperçus réservent le cadre aux équipements
       const carte = cardById(id);
       for (const variante of ['', 'catalogue', 'appui-long']) {
         const apercu = doc(React.createElement(HoverCardPreview, { carte, variante }));
-        // Le survol rapide des non-créatures est volontairement textuel.
+        // Le survol rapide est volontairement textuel pour toutes les cartes.
         if (variante) assert.equal(Boolean(apercu.querySelector('.rpg-hover-card-preview__face > .rpg-cadre-carte')), carteEstCadree(carte), `${id} ${variante}`);
       }
       const mulligan = doc(React.createElement(RPG_RENDU_MOBA.CarteMulligan, { carte, index: 0, onBasculer: () => {} }));

@@ -105,7 +105,7 @@ try {
     'avant la blessure, la preview garde la peinture normale');
   assert.match(faceNormale.querySelector('img').getAttribute('src') ?? '', new RegExp(`jarl-au-marteau-de-guerre\\.jpg\\?v=${revisionDe('jarl-au-marteau-de-guerre')}`),
     'sous sa révision photoréaliste, pour écarter l’ancien visuel du cache');
-  assert.ok(aUnCadre(faceNormale), 'et son cadre d’élément');
+  assert.equal(aUnCadre(faceNormale), false, 'les créatures ne portent pas de cadre');
   assert.deepEqual(statsDe(normal), ['3', '5'], 'les statistiques imprimées restent celles de la carte neuve');
   assert.equal(normal.querySelector('.rpg-hover-card-preview__furie'), null,
     'aucune Furie n’est annoncée tant que ses PV atteignent sa DEF de base');
@@ -135,20 +135,22 @@ try {
     'la lecture accessible suit le même visuel');
 
   const rapideNormal = cas('normal-rapide').querySelector('.rpg-hover-card-preview');
-  assert.equal(rapideNormal.classList.contains('rpg-hover-card-preview--texte-seul'), false,
-    'l’aperçu rapide d’une créature montre aussi sa face');
-  assert.ok(rapideNormal.querySelector('.rpg-hover-card-preview__face'));
+  assert.ok(rapideNormal.classList.contains('rpg-hover-card-preview--texte-seul'));
+  assert.equal(rapideNormal.querySelector('.rpg-hover-card-preview__face'), null);
+  assert.match(rapideNormal.querySelector('.rpg-hover-card-preview__chiffres').textContent, /ATQ 3.*DÉF 5/);
 
-  for (const nom of ['furie-rapide', 'furie-appui-long']) {
-    const rapideFurie = cas(nom).querySelector('.rpg-hover-card-preview');
-    assert.equal(rapideFurie.classList.contains('rpg-hover-card-preview--texte-seul'), false,
-      `${nom} : la Furie rend sa face à la preview rapide`);
-    const faceRapide = rapideFurie.querySelector('.rpg-hover-card-preview__face');
-    assert.match(faceRapide?.querySelector('img').getAttribute('src') ?? '', /-furie\.jpg/,
-      `${nom} : le changement de visuel se voit dès la preview`);
-    assert.deepEqual(statsDe(rapideFurie), ['5', '4'], `${nom} : avec les statistiques du moment`);
-    assert.ok(faceRapide?.querySelector('.rpg-furie-vignette'), `${nom} : la vignette rouge pulse aussi dans la preview rapide`);
-  }
+  const rapideFurie = cas('furie-rapide').querySelector('.rpg-hover-card-preview');
+  assert.ok(rapideFurie.classList.contains('rpg-hover-card-preview--texte-seul'));
+  assert.equal(rapideFurie.querySelector('.rpg-hover-card-preview__face'), null);
+  assert.match(rapideFurie.querySelector('.rpg-hover-card-preview__chiffres').textContent, /ATQ 5.*DÉF 4/);
+  assert.match(rapideFurie.querySelector('.rpg-hover-card-preview__furie').textContent, /Furie déclenchée/);
+
+  const appuiLongFurie = cas('furie-appui-long').querySelector('.rpg-hover-card-preview');
+  const faceAppuiLong = appuiLongFurie.querySelector('.rpg-hover-card-preview__face');
+  assert.equal(appuiLongFurie.classList.contains('rpg-hover-card-preview--texte-seul'), false);
+  assert.match(faceAppuiLong?.querySelector('img').getAttribute('src') ?? '', /-furie\.jpg/);
+  assert.deepEqual(statsDe(appuiLongFurie), ['5', '4']);
+  assert.ok(faceAppuiLong?.querySelector('.rpg-furie-vignette'));
 
   const carteTableNormale = cas('normal-table').querySelector('.rpg-card');
   assert.ok(carteTableNormale, 'le Jarl intact se rend aussi sur la table');
