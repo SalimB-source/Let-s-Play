@@ -1,0 +1,48 @@
+/* Trois petites étincelles convergent vers le Défenseur. Elles ne déplacent
+   ni la carte ni sa zone tactile et ne recouvrent pas les commandes. */
+.rpg-attraction-defenseur {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: 48%;
+  width: 38%;
+  height: 12px;
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(var(--rpg-attraction-angle, -90deg));
+}
+.rpg-attraction-defenseur__flux { position: absolute; inset: 0; }
+.rpg-attraction-defenseur__flux::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 3%;
+  transform: translateY(-50%);
+  border: 4px solid transparent;
+  border-left: 6px solid #e9c986;
+  opacity: .65;
+  filter: drop-shadow(0 0 3px #d59a45);
+}
+.rpg-attraction-defenseur__flux i {
+  position: absolute;
+  top: 50%;
+  left: 10%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ffe2a0;
+  box-shadow: 0 0 5px 2px #efb85288;
+  opacity: 0;
+  animation: rpg-attraction-defenseur-flux 2.4s ease-in-out infinite;
+}
+.rpg-attraction-defenseur__flux i:nth-child(2) { animation-delay: -.8s; }
+.rpg-attraction-defenseur__flux i:nth-child(3) { animation-delay: -1.6s; }
+@keyframes rpg-attraction-defenseur-flux {
+  0% { opacity: 0; transform: translate(0, -50%) scale(.6); }
+  28%, 65% { opacity: .7; }
+  100% { opacity: 0; transform: translate(500%, -50%) scale(1); }
+}
+/* Le mouvement réduit conserve un repère fixe, sans particules animées. */
+.is-reduced .rpg-attraction-defenseur__flux i { animation: none; opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .rpg-attraction-defenseur__flux i { animation: none; opacity: 0; }
+}

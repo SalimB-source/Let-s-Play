@@ -722,38 +722,9 @@ export async function checkRpgBattle(assert) {
     'les cartes en jeu affichent leurs icônes d’effets en colonne à droite',
   );
   await act(async () => { envoyerSouris(visageTable, 'mouseover'); });
-  const apercuFennecSurvol = container.querySelector('.rpg-hover-card-preview:not(.is-spell-preview)');
-  assert.ok(apercuFennecSurvol, 'le survol d’une créature en jeu ouvre immédiatement son aperçu');
-  assert.equal(apercuFennecSurvol.querySelector('.rpg-card-rapidity, .rpg-card-evasion, .rpg-card-protection, .rpg-card-stat-boost'), null,
-    'l’aperçu au survol n’affiche aucune icône d’effet');
-  assert.deepEqual(
-    [...apercuFennecSurvol.querySelectorAll('.rpg-hover-card-preview__pastilles .rpg-pastille')]
-      .map((pastille) => pastille.textContent),
-    ['Rapidité', 'Butin'],
-    'l’aperçu au survol nomme Rapidité et Butin, sans explication dépliée sous le mot');
-  assert.equal(apercuFennecSurvol.querySelector('.rpg-hover-card-preview__pastilles .rpg-pastille__explication'), null,
-    'aucune explication ne s’écrit sous un mot-clé');
-  assert.equal(apercuFennecSurvol.querySelector('.rpg-hover-card-preview__rules'), null,
-    'une créature 100 % mots-clés génériques n’écrit aucune description : ses pastilles suffisent');
-  assert.match(apercuFennecSurvol.querySelector('.rpg-hover-card-preview__hint')?.textContent ?? '', /Survolez un mot-clé pour lire son effet/,
-    'l’indication de survol accompagne les mots-clés');
-  assert.equal(apercuFennecSurvol.querySelector('.rpg-hover-card-preview__name')?.textContent, 'Fennec des décombres',
-    'l’aperçu porte le nom de la carte');
-  assert.match(apercuFennecSurvol.querySelector('.rpg-hover-card-preview__type')?.textContent ?? '', /Fennec/,
-    'l’aperçu affiche le type de la créature');
-  assert.match(apercuFennecSurvol.getAttribute('aria-label') ?? '', /Fennec/,
-    'le type de la créature reste dans le libellé accessible de l’aperçu');
-  assert.match(apercuFennecSurvol.querySelector('.rpg-hover-card-preview__pastilles')?.textContent ?? '', /Rapidité.*Butin/,
-    'l’aperçu affiche les effets importants');
-  assert.equal(apercuFennecSurvol.querySelector('.rpg-hover-card-preview__face'), null,
-    'le survol rapide ne montre pas la face');
-  assert.match(apercuFennecSurvol.querySelector('.rpg-hover-card-preview__chiffres')?.textContent ?? '', /Coût \d+.*ATQ 3.*DÉF 1/,
-    'le coût et les statistiques restent visibles dans le texte');
-  assert.equal(apercuFennecSurvol.querySelector('.rpg-hover-card-preview__flavor, .rpg-hover-card-preview__rarity, h2'), null,
-    'l’aperçu reste concis et ne montre pas de saveur, rareté ou nom redondant');
-  await act(async () => { envoyerSouris(visageTable, 'mouseout'); });
   assert.equal(container.querySelector('.rpg-hover-card-preview:not(.is-spell-preview)'), null,
-    'l’aperçu de la créature disparaît au départ de la souris');
+    'une créature posée ne déclenche plus de preview rapide');
+  await act(async () => { envoyerSouris(visageTable, 'mouseout'); });
   assert.ok(!visageTable.querySelector('.rpg-card__title strong, .rpg-card__text, .rpg-card__set'),
     'le nom, les règles et la rareté ne sont pas imprimés sur la carte posée');
   assert.ok(container.querySelectorAll('.rpg-terrain--joueur').length >= 1, 'le terrain posé est visible');
@@ -1470,15 +1441,8 @@ export async function checkRpgBattle(assert) {
   assert.match(amayasTable.getAttribute('aria-label'), /protection contre Braise pendant encore 2 tours/,
     'la couleur et la durée de la protection restent annoncées de façon accessible');
   await act(async () => { envoyerSouris(amayasTable, 'mouseover'); });
-  const apercuAmayas = protectionContainer.querySelector('.rpg-hover-card-preview:not(.is-spell-preview)');
-  assert.equal(apercuAmayas?.querySelector('.rpg-card-protection--braise, .rpg-card-stat-boost'), null,
-    'l’aperçu de la créature n’affiche pas d’icône d’effet');
-  assert.match(apercuAmayas?.querySelector('.rpg-hover-card-preview__rules')?.textContent ?? '', /Quand il meurt : piochez une carte/,
-    'l’aperçu écrit ce que fait la créature : la pioche à sa mort');
-  assert.ok(apercuAmayas?.querySelector('.rpg-hover-card-preview__pastilles .rpg-pastille[data-pastille="protection"]'),
-    'la protection reste lisible en mot-clé survolable');
-  assert.match(apercuAmayas?.querySelector('.rpg-hover-card-preview__hint')?.textContent ?? '', /Survolez un mot-clé/,
-    'et l’indication de survol l’accompagne');
+  assert.equal(protectionContainer.querySelector('.rpg-hover-card-preview:not(.is-spell-preview)'), null,
+    'aucune preview rapide pour la créature posée');
   await act(async () => { protectionRoot.unmount(); });
   protectionContainer.remove();
 

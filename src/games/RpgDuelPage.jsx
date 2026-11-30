@@ -1,3 +1,6 @@
+import { attractionsDefenseur } from './rpgAttractionDefenseur.js';
+import { RpgAttractionDefenseur, descriptionAttractionDefenseur } from './RpgAttractionDefenseur.jsx';
+import { apercuRapideAutorise } from './rpgApercuRapide.js';
 import RpgMissVisuel from './RpgMissVisuel.jsx';
 import { partiesRegleSite } from './rpgSitePreview.js';
 import { RpgFlashCarte, useFlashCartes, useBloquerInteractionsFlash } from './RpgFlashCarte.jsx';
@@ -3229,6 +3232,7 @@ export function TableCard({
   ticsAfflictionsFx = null,
   retourTenaciteFx = null,
   statutDefenseur = null,
+  attractionDefenseur = null,
   playerTurn = false,
   // `true` : la carte a une action **légale** ce tour-ci (frapper une cible,
   // toucher le sorcier, ou avancer). `null` : pas de calcul fourni, on retombe
@@ -3446,7 +3450,7 @@ export function TableCard({
       data-ascension-order={ascensionSelection?.numero || undefined}
       data-card-id={carte?.id}
       data-defenseur-ciblage={statutDefenseur ?? undefined}
-      aria-description={[descriptionPrioriteDefenseur(statutDefenseur), activationEnAttente && 'Effet activé indisponible jusqu’au prochain tour de son camp'].filter(Boolean).join('. ') || undefined}
+      aria-description={[descriptionPrioriteDefenseur(statutDefenseur), descriptionAttractionDefenseur(attractionDefenseur), activationEnAttente && 'Effet activé indisponible jusqu’au prochain tour de son camp'].filter(Boolean).join('. ') || undefined}
       data-soin={soin ? soin.montant : undefined}
       data-miss={miss ? 'true' : undefined}
       data-sort-bloque-bouclier={sortBloqueParBouclier ? 'true' : undefined}
@@ -3490,6 +3494,7 @@ export function TableCard({
       <RpgDepartArme effet={armeDepartFx} />
       <RpgEffetNefaste token={effetNefaste} />
       <RpgPrioriteDefenseur statut={statutDefenseur} />
+      <RpgAttractionDefenseur attraction={attractionDefenseur} />
       {lumiereEntree && !entreeDifferee && !reserveAscension && rpgEstLegendaire(carte) && <RpgEntreeLegendaire />}
       {actionFx?.impactVerifie && <RpgFissureImpact key={actionFx.token ?? actionFx.type} />}
       {siteCube ? (
@@ -8559,6 +8564,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // que l'échange est validé (ou impossible) : la partie est à lui.
   const [mulligan, setMulligan] = useState(null);
   const [apercuSurvol, setApercuSurvol] = useState(null);
+  const [survolEntiteId, setSurvolEntiteId] = useState(null);
   // Le panneau de l'aperçu au survol — celui du duel comme celui du
   // mulligan : sa boîte réelle sert à le coller à la carte survolée, reposé
   // avant peinture par `placerApercuSurvol`.
@@ -9529,11 +9535,16 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
 
   const afficherApercuSurvol = (carte, event, armes = []) => {
     if (!carte || !event?.currentTarget) return;
+    if (!apercuRapideAutorise(ecran, event.currentTarget)) {
+      setSurvolEntiteId(event.currentTarget.dataset.entityId ?? null);
+      return;
+    }
+    setSurvolEntiteId(null);
     const rectangle = event.currentTarget.getBoundingClientRect();
     const minuteurs = minuteursSurvolRef.current;
     const actuel = apercuSurvolRef.current;
     const entiteId = event.currentTarget.dataset.entityId ?? null;
-    const dansMain = Boolean(event.currentTarget.classList?.contains('rpg-hand__card'));
+    const dansMain = Boolean(event.currentTarget.classList?.contains('rpg-hand__card') || event.currentTarget.closest?.('.moba__hand-item'));
     const furie = etatFurieDepuisHote(event.currentTarget);
     const entite = entiteApercuDepuisHote(event.currentTarget);
     const effetsEpuises = effetsEpuisesDepuisHote(event.currentTarget);
@@ -9578,6 +9589,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     // d'après sa boîte réelle, avant la première peinture.
     setApercuSurvol({
       carteId: carte.id,
+      carteApercu: carte,
       entiteId,
       dansMain,
       armesIds: armes,
@@ -9619,6 +9631,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   /** La souris quitte la carte : l'aperçu lisible ouvre le couloir vers sa
    * colonne d'infos ; l'aperçu encore inerte s'efface tout de suite. */
   const quitterCarteSurvol = () => {
+    setSurvolEntiteId(null);
     const actuel = apercuSurvolRef.current;
     const details = panelRef.current?.querySelector('.rpg-hover-card-preview__details');
     if (!actuel?.interactif || !details) {
@@ -10200,7 +10213,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       <RpgMobaBoard onQuitter={() => setEcran('jouer')} onBackRef={retourMobaRef} decksMaison={decksMaison} rendu={RPG_RENDU_MOBA} onPlaySfx={jouerSfx} onArriveesAudio={jouerArriveesMoba} onPreloadVoice={prechargerVoixCarte}
         sonActif={sonActif} onToggleSound={basculerSon} volumeSfx={volumeSfx} volumeVoix={volumeVoix} volumeMusique={volumeMusique}
         onChangeVolumeSfx={changerVolumeSfx} onChangeVolumeVoix={changerVolumeVoix} onChangeVolumeMusique={changerVolumeMusique}
+        onHoverHand={afficherApercuSurvol} onLeaveHoverHand={quitterCarteSurvol} onFermerApercuRapide={masquerApercuSurvol}
         />
+      {apercuSurvol?.dansMain && <HoverCardPreview carte={apercuSurvol.carteApercu} style={apercuSurvol.style} panelRef={panelRef}
+        interactif={Boolean(apercuSurvol.interactif)} onPointerEnter={entrerApercuSurvol} onPointerLeave={sortirApercuSurvol} />}
     </div>;
   }
 
@@ -10348,7 +10364,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
             la fenêtre d'effet ouverte au-dessus de la carte, il prend les clics
             des deux boutons. La créature dont le menu est ouvert n'a donc pas
             d'aperçu — le menu passe avant la fiche. */}
-        {apercuSurvol && apercuSurvol.entiteId !== menuEffetEntiteId && (
+        {apercuSurvol && (!menuEffetEntiteId || apercuSurvol.entiteId !== menuEffetEntiteId) && (
           <HoverCardPreview
             carte={cardById(apercuSurvol.carteId)}
             furieDeclenchee={Boolean(apercuSurvol.furie)}
@@ -10753,6 +10769,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   }) ?? null;
   const cibleAttaqueEnCours = phase ? (combatCollectif ? prochainCoupRapideSansCible(attaquants) : (attaquants[0] && !ciblesAttaque[attaquants[0]] ? attaquants[0] : null)) : null;
   const choixIndividuel = !combatCollectif && phase && attaquants[0] ? rpgCiblesIndividuellesClassique(duel, 'joueur', attaquants[0]) : { cibles: [], directe: false };
+  const attractions = attractionsDefenseur(duel);
   const prioriteDefenseur = cibleAttaqueEnCours && !cibleEnCours && !activationEnCours && !cibleArmeEnCours
     && !attenteBoualem && !attenteDestruction && !attenteSiteBimini
     ? (combatCollectif
@@ -10766,7 +10783,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         return prioriteDefenseurCollective(attaquant, duel.sorcier.creatures.filter((e) => peutViserEnCombat(attaquant, e) && !rpgEstProtegee(e, couleurs)));
       })()
       : prioriteDefenseurVisuelle(duel, 'joueur', cibleAttaqueEnCours)) : null;
-  // Survol façon Fire Emblem : `apercuSurvol.entiteId` dit quelle créature est
+  // Survol façon Fire Emblem : `survolEntiteId` dit quelle créature est
   // sous le curseur (ou sous le doigt). Quand c'est une des nôtres, on lit son
   // attaque réelle — `rpgCiblesIndividuellesClassique`, la même règle que le
   // clic — et on allume d'un anneau doré les proies qu'elle atteindrait. Aucune
@@ -10775,7 +10792,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // regarde pas — et pendant la phase d'attaque la sélection parle déjà en
   // cyan : l'or se tait alors pour ne pas doubler le signal.
   const porteeSurvol = (() => {
-    const entiteId = apercuSurvol?.entiteId;
+    const entiteId = survolEntiteId;
     if (!entiteId || modePvp || phase || !lignesActives(duel)) return null;
     const attaquant = duel.joueur?.creatures?.find((entite) => entite.id === entiteId);
     if (!attaquant) return null;
@@ -15258,6 +15275,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                       ticsAfflictionsFx={deployee ? ticsAfflictions[`${proprietaire}:${entite.id}`] : ticsPourPile(ticsAfflictions, pile.entites.map((membre) => `${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`))}
                       retourTenaciteFx={deployee ? retoursTenaciteFx[`${proprietaire}:${entite.id}`] : retourTenacitePourPile(retoursTenaciteFx, pile.entites.map((membre) => `${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`))}
                       cote={coteCarte}
+                      attractionDefenseur={attractions.get(`${proprietaire}:${entite.id}`)}
                       statutDefenseur={proprietaire === 'sorcier' ? (prioriteDefenseur?.prioritaires.has(entite.id) ? 'prioritaire' : prioriteDefenseur?.protegees.has(entite.id) ? 'protegee' : null) : null}
                       lienActif={lienActifSurTable(entite, 'sorcier')}
                       caseEssai={casesEnnemi?.get(entite.id) ?? null}
@@ -15416,6 +15434,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                       ticsAfflictionsFx={deployee ? ticsAfflictions[`${proprietaire}:${entite.id}`] : ticsPourPile(ticsAfflictions, pile.entites.map((membre) => `${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`))}
                       retourTenaciteFx={deployee ? retoursTenaciteFx[`${proprietaire}:${entite.id}`] : retourTenacitePourPile(retoursTenaciteFx, pile.entites.map((membre) => `${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`))}
                       cote={coteCarte}
+                      attractionDefenseur={attractions.get(`${proprietaire}:${entite.id}`)}
                       lienActif={lienActifSurTable(entite, 'joueur')}
                       caseEssai={casesJoueur?.get(entite.id) ?? null}
                       pretAAgir={pretAAgir(entite, proprietaire)}
@@ -16357,7 +16376,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           </div>
         </div>
 
-        {apercuSurvol && apercuSurvol.entiteId !== menuEffetEntiteId
+        {apercuSurvol && (!menuEffetEntiteId || apercuSurvol.entiteId !== menuEffetEntiteId)
           && !reserveAscensionOuverte && !mulligan && !apercuAnnonceOuvert && (
           <HoverCardPreview
             carte={cardById(apercuSurvol.carteId)}
