@@ -332,39 +332,15 @@ export function magieFamilleInfo(carte) {
   return key ? { ...RPG_SORT_FAMILIES[key] } : null;
 }
 
-/**
- * Le motif gravé dans le cadre d'une carte, quand son type en mérite un autre
- * que la résille commune — celle que `.rpg-battle` pose à tous les cadres :
- *
- * - `losange` — **le losange de la Magie Rapide** : un diamant taillé, net et
- *   régulier, tous les 8 px le long de l'anneau — la réponse part sans
- *   attendre, et son cadre le dit sans un mot ; la famille garde son éclair au
- *   socle (`rpgSortSignature.jsx`) : le socle porte l'icône, l'anneau le
- *   dessin ;
- * - `etincelle` — **l'étincelle de la Sorcellerie** : le dessin de son sigle,
- *   celui du sort qu'on prépare à son tour ;
- * - `terrain` — **les strates**, les assises de pierre : la carte qu'on pose,
- *   pas celle qui passe.
- *
- * Chaque type a son dessin d'anneau, et le terrain le sien. Deux exclusions
- * voulues : le Sabre maudit est une magie pour le moteur mais suit le cadre
- * ordinaire de son élément (voir `magieFamille`), et une carte mythique garde
- * le zellige qui dit sa rareté, car le CSS ne pose ces motifs que sous
- * `:not(.rpg-card--mythique)`. Créatures, héros et armes n'ont que la résille
- * commune.
- */
+/** Répertoire des anciens motifs, conservé pour les descriptions. */
 export const RPG_CARD_MOTIFS = {
   losange: { key: 'losange', label: 'Magie Rapide', motif: 'le losange taillé de la Magie Rapide' },
   etincelle: { key: 'etincelle', label: 'Sorcellerie', motif: 'l’étincelle de la Sorcellerie' },
   terrain: { key: 'terrain', label: 'Terrain', motif: 'les strates des assises' },
 };
 
-/** La clé de motif d'une carte, ou `null` si son type porte la résille commune. */
-export function motifCarte(carte) {
-  if (carte?.kind === 'terrain' || carte?.kind === 'site') return 'terrain';
-  const famille = magieFamille(carte);
-  if (famille === 'rapide') return 'losange';
-  if (famille === 'sorcellerie') return 'etincelle';
+/** Les équipements portent la résille commune ; les autres n'ont pas de cadre. */
+export function motifCarte() {
   return null;
 }
 
@@ -407,16 +383,21 @@ export function cardFrameColor(carte) {
   return cardFrameInfo(carte).color;
 }
 
-/** Classes communes aux cadres, sans bordure sur les créatures et les héros. */
+/** Seuls les équipements portent un cadre, y compris les armes classées magie. */
+export function carteEstCadree(carte) {
+  return carteEstArme(carte) || carte?.kind === 'armure';
+}
+
+/** Classes de cadre des équipements ; la rareté reste indépendante. */
 export function cardFrameClass(carte) {
   const classes = [];
-  const sansCadre = ['creature', 'hero'].includes(carte?.kind);
+  const sansCadre = !carteEstCadree(carte);
   if (!sansCadre) {
     classes.push(`rpg-card--frame-${cardFrameInfo(carte).key}`);
     if (cardHasShinyFrame(carte)) classes.push('rpg-card--frame-brillant');
   }
   // Le marqueur mythique sert aussi aux effets sur l'illustration : il reste
-  // indépendant du cadre, qui est absent pour les créatures et les héros.
+  // indépendant du cadre, réservé aux équipements.
   if (cardHasMythicFrame(carte)) classes.push('rpg-card--mythique');
   return classes.join(' ');
 }
@@ -468,7 +449,7 @@ export const RPG_CREATURE_CARDS = [
     typeLine: 'Créature — Humain · Gardien', defenseur: true,
     riposteAttaqueCiblee: 1,
     contreAttaque: true,
-    text: 'Défenseur. Quand une créature adverse le cible avec Attaque ciblée, il lui inflige 1 dégât, même si l’attaque rate ou le détruit. Contre-attaque — Elle riposte à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
+    text: 'Défenseur. Quand une créature adverse le cible avec Attaque ciblée, il lui inflige 1 dégât, même si l’attaque rate ou le détruit. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
     flavor: 'Derrière lui, le brasier veille sur les derniers vivants.',
   },
   {
@@ -1002,7 +983,7 @@ export const RPG_CREATURE_CARDS = [
     typeLine: 'Créature — Guerrier amazigh',
     art: 'cavalier-amazigh-du-desert', arrivee: { type: 'combat', cible: 'creature' },
     contreAttaque: true,
-    text: 'Quand le Cavalier arrive : il se bat contre une créature adverse ciblée. Chacun inflige à l’autre un nombre de dégâts égal à son attaque. Contre-attaque — Elle riposte à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
+    text: 'Quand le Cavalier arrive : il se bat contre une créature adverse ciblée. Chacun inflige à l’autre un nombre de dégâts égal à son attaque. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
     flavor: 'Sa monture blanche fend la poussière ; le sabre ouvre la route au milieu du tumulte.',
   },
   {
@@ -1073,7 +1054,7 @@ export const RPG_CREATURE_CARDS = [
     // Le type se lit sur la ligne de type imprimée, comme la Résonance — un
     // Viking adverse ne le nourrit pas.
     compagnie: { tribu: 'viking', atk: 1, def: 1 },
-    text: 'Contre-attaque — Elle riposte à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite. Compagnie — Tant qu’il est en jeu, Eirik gagne +1/+1 pour chaque autre créature viking de son camp. Coup critique — En combat, 25 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
+    text: 'Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite. Compagnie — Tant qu’il est en jeu, Eirik gagne +1/+1 pour chaque autre créature viking de son camp. Coup critique — En combat, 25 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
     flavor: 'Avant le jour, son pas résonne déjà sur la glace du fjord.',
   },
   {
@@ -1416,7 +1397,7 @@ export const RPG_CREATURE_CARDS = [
     cost: 4, atk: 3, def: 3, rarity: 'inhabituelle',
     typeLine: 'Créature — Humain et Vampire',
     defenseur: true, contreAttaque: true,
-    text: 'Défenseur. Contre-attaque — Elle riposte à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
+    text: 'Défenseur. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
     flavor: 'Le dernier rayon s’éteint ; sa garde ne finit jamais.',
   },
   {
@@ -1539,7 +1520,7 @@ export const RPG_CREATURE_CARDS = [
     volDeVie: true,
     coupCritique: { chance: 0.25, fois: 2 },
     contreAttaque: true,
-    text: 'Rapidité. Vol de vie — Quand il inflige des dégâts, son camp récupère la moitié de ces dégâts en PV, arrondie à l’entier supérieur. Coup critique — En combat, 25 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti. Contre-attaque — Elle riposte à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
+    text: 'Rapidité. Vol de vie — Quand il inflige des dégâts, son camp récupère la moitié de ces dégâts en PV, arrondie à l’entier supérieur. Coup critique — En combat, 25 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
     flavor: 'Sa lame embrase les ténèbres, et chaque victoire ranime les siens.',
   },
   {
@@ -1787,11 +1768,8 @@ export const RPG_HERO_CARDS = [
     kind: 'hero',
     typeLine: 'Créature légendaire — Héros',
     // Le Sondeur ne porte plus de bouclier de lumière (réservé à la Dame aux
-    // ailes d'or). Il arrive avec la Rapidité et l'Attaque ciblée. La
-    // Contre-attaque, elle, est réservée aux mêlées : un tireur rend sa volée
-    // par la règle des deux tireurs (voir `rpgLancerAttaque`), pas par le
-    // mot-clé — il ne riposte donc plus aux sorts, ce qui était le propre du
-    // corps à corps.
+    // ailes d'or). Il arrive avec la Rapidité et l'Attaque ciblée, mais sans
+    // Contre-attaque : un tireur peut rendre une volée par sa règle de combat.
 
     // La vague touche les adversaires et soigne toutes les créatures alliées.
     activation: { nom: 'Le Sondeur', cible: 'aucune', uneFoisParMatch: true, effet: { type: 'degats', cible: 'toutes-creatures', amount: 1, soinAllies: 1, exclutSites: true } },
@@ -1899,7 +1877,7 @@ export const RPG_HERO_CARDS = [
     contreAttaque: true,
     esquive: true,
     arrivee: { type: 'jetons', jeton: 'guepard', nombre: 1 },
-    text: 'Le guépard du roi — Quand Kusayla arrive : un guépard 2/1 avec Rapidité de coût 1 entre en jeu sans payer de mana. Esquive — 25 % de chances d’esquiver une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé. Contre-attaque — Elle riposte à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
+    text: 'Le guépard du roi — Quand Kusayla arrive : un guépard 2/1 avec Rapidité de coût 1 entre en jeu sans payer de mana. Esquive — 25 % de chances d’esquiver une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
     flavor: 'Il laissa l’envahisseur s’engager dans le défilé, puis referma les dunes sur lui — et son fauve courait déjà devant.',
   },
   {
@@ -1970,7 +1948,7 @@ export const RPG_HERO_CARDS = [
     // adverse. La cible se désigne sur la table, comme pour un Trait de braise.
     arrivee: { type: 'degats', amount: 3, cible: 'creature', cibles: ['creature', 'sorcier'] },
     contreAttaque: true,
-    text: 'Quand il arrive : son marteau frappe — 3 dégâts à une créature ou au sorcier adverse, au choix. Furie 3. Tant que sa Furie est active, il gagne aussi Overkill et Envol. Tenacité — Une fois par partie, quand il meurt (sauf exilé), il revient en jeu au début de votre prochain tour avec 1 point de défense ; son effet d’arrivée se déclenche alors de nouveau. Contre-attaque — Elle riposte à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
+    text: 'Quand il arrive : son marteau frappe — 3 dégâts à une créature ou au sorcier adverse, au choix. Furie 3. Tant que sa Furie est active, il gagne aussi Overkill et Envol. Tenacité — Une fois par partie, quand il meurt (sauf exilé), il revient en jeu au début de votre prochain tour avec 1 point de défense ; son effet d’arrivée se déclenche alors de nouveau. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
     flavor: 'Le tonnerre n’est pas un bruit : c’est un rendez-vous — et son marteau, lui, retrouve toujours sa main.',
   },
   {

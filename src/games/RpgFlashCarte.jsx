@@ -4,7 +4,7 @@ import { visuelFlashCarte } from './rpgFlashCarteVisuel.js';
 import RpgCadreCarte from './RpgCadreCarte.jsx';
 import { RpgDefiJarl } from './RpgDefiJarl.jsx';
 import { rpgAnimationsReduites } from './rpgAnimations.js';
-import { nouveauxFlashsCartes, rpgFlashCarteAffichable, RPG_FLASH_CARTE_DUREE } from './rpgFlashCartes.js';
+import { nouveauxFlashsCartes, rpgFlashCarteAffichable, rpgFlashSonarSite, RPG_FLASH_CARTE_DUREE } from './rpgFlashCartes.js';
 import './rpg-flash-carte.css';
 
 export { RPG_FLASH_CARTE_DUREE };
@@ -40,6 +40,7 @@ export function RpgFlashCarte({ evenement }) {
   const { titre, art, description } = visuelFlashCarte(carte, evenement);
   return <div key={evenement.id} className={`rpg-flash-site${rpgAnimationsReduites() ? ' is-reduced' : ''}`} data-flash-carte={evenement.carteId} data-flash-type={evenement.type} data-site-heures={evenement.type === 'site' ? evenement.restants : undefined} role="status" aria-live="polite" aria-label={`${carte.name} : ${titre}${description}.`}>
     <div className="rpg-flash-site__aura" aria-hidden="true" />
+    {rpgFlashSonarSite(evenement) && <div className="rpg-flash-site__sonar" aria-hidden="true"><i /><i /><i /></div>}
     <div className={`rpg-flash-site__carte ${cardFrameClass(carte)} ${cardMotifClass(carte)}`} aria-hidden="true">
       <img src={art} alt="" />
       <RpgCadreCarte carte={carte} />

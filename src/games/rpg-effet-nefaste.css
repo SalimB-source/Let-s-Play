@@ -1,0 +1,25 @@
+/* Un voile rouge posé au-dessus de l'illustration, sans masquer les commandes. */
+.rpg-effet-nefaste {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  border-radius: inherit;
+  pointer-events: none;
+  background: rgba(255, 22, 22, .68);
+  box-shadow: inset 0 0 18px rgba(255, 35, 25, .9);
+  animation: rpg-effet-nefaste calc(.65s * var(--rpg-anim-scale, 1)) ease-out both;
+}
+@keyframes rpg-effet-nefaste {
+  0%, 100% { opacity: 0; }
+  15% { opacity: .8; }
+  38% { opacity: .15; }
+  55% { opacity: .65; }
+}
+.rpg-battle.is-reduced .rpg-effet-nefaste { animation: none; opacity: .38; }
+@media (prefers-reduced-motion: reduce) {
+  .rpg-effet-nefaste { animation: none; opacity: .38; }
+}
+/* Le tourbillon Conquête règle ses propres durées : ce voile garde la sienne. */
+.moba .rpg-tourbillon-eau .rpg-effet-nefaste {
+  animation-duration: calc(.65s * var(--rpg-anim-scale, 1));
+}

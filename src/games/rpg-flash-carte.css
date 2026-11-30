@@ -21,7 +21,7 @@
   width: min(64vw, 320px, 53vh);
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  border: 2px solid #e5c382;
+  border: 0;
   border-radius: 10px;
   background: #1b1412;
   box-shadow: 0 0 36px #f1c878bb, 0 10px 36px #000c;
@@ -64,3 +64,29 @@
   .rpg-flash-site__aura, .rpg-flash-site__eclat { display: none; }
   .rpg-flash-site__carte { animation: none; }
 }
+
+/* Le sonar ne joue qu'à la dernière Heure, y compris si le site disparaît
+   aussitôt du plateau : son dernier visuel est encore dans le flash. */
+.rpg-flash-site__sonar {
+  position: absolute;
+  width: min(64vw, 320px, 53vh);
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.rpg-flash-site__sonar i {
+  position: absolute;
+  inset: 0;
+  border: 2px solid rgba(96, 178, 255, .7);
+  border-radius: 50%;
+  box-shadow: 0 0 7px rgba(70, 160, 255, .45);
+  opacity: 0;
+  animation: rpg-site-sonar 900ms ease-out both;
+}
+.rpg-flash-site__sonar i:nth-child(2) { animation-delay: 180ms; }
+.rpg-flash-site__sonar i:nth-child(3) { animation-delay: 360ms; }
+@keyframes rpg-site-sonar {
+  from { opacity: .75; transform: scale(.65); }
+  to { opacity: 0; transform: scale(1.8); }
+}
+.rpg-flash-site.is-reduced .rpg-flash-site__sonar { display: none; }
+@media (prefers-reduced-motion: reduce) { .rpg-flash-site__sonar { display: none; } }

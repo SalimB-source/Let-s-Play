@@ -48,5 +48,5 @@ export const RPG_SITES_LEGENDAIRES = definitions.map(([id, name, element, cost, 
   id, name, element, cost, atk: 0, def: 0, kind: 'site', rarity: 'mythique',
   typeLine: 'Site légendaire', art: id,
   site: { compteurs, recompense: 'effets', effets, arts: { [compteurs]: id, ...ARTS_PAR_ETAPE[id] } },
-  text: `Site — Se pose sur toute case libre. Ne peut ni attaquer ni riposter. Protégé jusqu’à son éveil. Entre avec ${compteurs} compteurs d’Heures. Au début de chacun de vos tours, retirez-en un. Au dernier : ${effetTexte} Ce site s’éveille avec 10 PV et peut être ciblé et détruit. En Conquête, les effets sur les créatures et la vie agissent dans la voie du site.`,
+  text: `Au dernier : ${effetTexte} Site — Posez-le sur une case libre avec ${compteurs} compteurs d’Heures ; retirez-en un au début de chacun de vos tours. Il ne peut ni attaquer ni riposter et reste protégé jusqu’à son éveil, avec 10 PV, où il devient ciblable et destructible. En Conquête, les effets sur les créatures et la vie agissent dans la voie du site.`,
 }));

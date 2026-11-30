@@ -1,5 +1,6 @@
 import { cardById, cardFrameClass, cardMotifClass, cardFrameColor } from './rpgCards.js';
 import { cardArt } from './rpgCardArt.js';
+import { RpgEffetNefaste } from './RpgEffetNefaste.jsx';
 
 const GOUTTES_TOURBILLON = Object.freeze([
   { dx: -46, dy: -34, d: 0 },
@@ -9,7 +10,7 @@ const GOUTTES_TOURBILLON = Object.freeze([
   { dx: 6, dy: -120, d: 330 },
 ]);
 
-export function TourbillonEau({ effet, onTermine = null }) {
+export function TourbillonEau({ effet, onTermine = null, effetNefaste = null }) {
   const estExil = effet.variante === 'exil';
   return (
     <div
@@ -39,6 +40,7 @@ export function TourbillonEau({ effet, onTermine = null }) {
           style={{ '--rpg-frame-color': cardFrameColor(cardById(effet.cardId)) }}
         >
           <img src={cardArt(effet.cardId)} alt="" />
+          <RpgEffetNefaste token={effetNefaste} />
         </span>
       )}
       <i className="rpg-tourbillon-eau__nappe" />

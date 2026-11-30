@@ -358,3 +358,13 @@ test('les auras se cumulent, ne se réappliquent pas et les malus à minimum res
   rpgBlesserCreature(duel, 'sorcier', abyss.id, 10);
   assert.equal(cible.atk, atkBase);
 });
+
+test('la face carrée du Sanctuaire garde le haut du phénix visible en Duel et en Conquête', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../src/games/rpg-sites.css', import.meta.url), 'utf8');
+  const duel = readFileSync(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
+  const moba = readFileSync(new URL('../src/games/RpgMobaBoard.jsx', import.meta.url), 'utf8');
+  assert.match(css, /data-site-carte="sanctuaire-du-phoenix"[^}]*object-position:\s*center top/);
+  assert.match(duel, /rpg-site-cube" data-site-carte=\{carte\?\.id\}/);
+  assert.match(moba, /rpg-site-cube" data-site-carte=\{entity\.carteId\}/);
+});

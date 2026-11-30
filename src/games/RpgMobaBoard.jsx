@@ -1,5 +1,6 @@
 import RpgMissVisuel from './RpgMissVisuel.jsx';
 import { RpgFlashCarte, useFlashCartes, useBloquerInteractionsFlash } from './RpgFlashCarte.jsx';
+import { RpgEffetNefaste, useEffetsNefastes } from './RpgEffetNefaste.jsx';
 import { rpgActivationAttendProchainTour } from './rpgStatutsCreature.js';
 import { possedeClairvoyance } from './rpgClairvoyance.js';
 import { rpgEtapeVisuelleSite } from './rpgSitesLegendaires.js';
@@ -69,7 +70,7 @@ import { rpgAttaqueTousMobaDisponible, rpgVagueDirecteMoba } from './rpgAttaqueT
 import { rpgEffetsReponseDisponibles, rpgCibleArriveeAPortee, rpgEstProtegee, rpgEstProtegeeDesSorts, rpgPeutAttaquer, rpgSouffreMalInvocation, rpgPeutBloquerAttaquant, rpgCibleEmbuscadeLegale, cibleRespecteCoutMax, rpgNombreDestructions, rpgDestructionsDepuis, rpgNombreBlessures, rpgBlessuresDepuis, rpgRenvoisEnMain, rpgExils, rpgConsommerSoins, rpgConsommerPresentations, rpgConsommerArriveesCreature, rpgConsommerArriveesPirate, rpgConsommerArriveesNavire, rpgConsommerArriveesDwarf } from './rpgDuel.js';
 import {
   rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle, MOBA_DECKS, rpgMobaValiderDeck, MOBA_ARMES, MOBA_CONTRESORTS, MOBA_ARRIVEES_ALLIEES, MOBA_ARRIVEES_HOSTILES, MOBA_ARRIVEES_NEUTRES, MOBA_MAGIES_ESSAI, MOBA_MAGIES_SPATIALES, MOBA_MAGIES_IMMEDIATES, MOBA_MAGIES_CIBLEES, MOBA_MAGIES_ALLIEES, MOBA_MAGIES_NEUTRES, MOBA_MAGIES_REANIMATION, MOBA_MAGIES_VOIES, MOBA_MAGIES_SOINS, MOBA_MAGIES_PRIX, MOBA_MAGIES_TRANSFERT, MOBA_MAGIES_ZONE_REPONSE, MOBA_MAGIES_ZONE_TOTALE_REPONSE, MOBA_MAGIES_RENFORT_REPONSE, rpgMobaCreerPartie, rpgMobaCiblesDestruction, rpgMobaResoudreDestruction, rpgMobaCiblesSite, rpgMobaResoudreSite, rpgMobaCiblesPrise, rpgMobaCandidatsRecherche, rpgMobaResoudreRecherche, rpgMobaCiblesAttaque, rpgMobaDeclarerAttaque, rpgMobaDeclarerBlocages, rpgMobaDefausser, rpgMobaPeutEmbuscade, rpgMobaInvocationSpecialeDisponible, rpgMobaJouerCreature, rpgMobaJouerArme,
-  rpgMobaCiblesArme, rpgMobaActiverArme, rpgMobaActiverEffetReponse, rpgMobaActiverCapacite, rpgMobaChoixActivation, rpgMobaLancerAttaque, rpgMobaLancerMagie, rpgMobaMulligan,
+  rpgMobaCiblesArme, rpgMobaActiverArme, rpgMobaActiverEffetReponse, rpgMobaActiverCapacite, rpgMobaReprendreActivationApresFlash, rpgMobaChoixActivation, rpgMobaLancerAttaque, rpgMobaLancerMagie, rpgMobaMulligan,
   rpgMobaPasserEffetCreature, rpgMobaPasserSort, rpgMobaPasserCreature, rpgMobaPasserFinDeTour, rpgMobaPeutPayer, rpgMobaSacrificesInvocation, rpgMobaResoudreArrivee, rpgMobaTerminerTour,
 } from './rpgMobaLocal.js';
 import RpgMobaDeckEditor from './RpgMobaDeckEditor.jsx';
@@ -280,7 +281,9 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
   const [cible, setCible] = useState(null);
   const [etape, setEtape] = useState(initialiser === nouveau ? 'choix' : 'mulligan');
   const plateauRef = useRef(null);
+  const activationDiffereeRef = useRef(null);
   const flashCarte = useFlashCartes(duel, duel);
+  const effetsNefastes = useEffetsNefastes(duel, duel, flashCarte);
   useBloquerInteractionsFlash(Boolean(flashCarte));
   const armesAjoutees = useArmesAjoutees(duel, duel);
   const armesRetirees = useArmesRetirees(duel, duel);
@@ -1045,9 +1048,12 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
   };
   const activerCapacite = (side, sourceId, choix) => {
     const avant = instantaneDestructions();
-    const result = rpgMobaActiverCapacite(duel, side, sourceId, choix);
-    if (!afficherResultat(result)) return;
-    montrerDestructions(avant);
+    const result = rpgMobaActiverCapacite(duel, side, sourceId, choix, { differerResolution: true });
+    if (!result.ok) { afficherResultat(result); return; }
+    activationDiffereeRef.current = { duel, avant, flashId: duel.flashCarteSeq, vu: false };
+    afficherResultat(result);
+    // L'état et les animations de l'effet ne changent qu'après le flash.
+    if (!result.activationDifferee) montrerDestructions(avant);
     if (result.damageEvents?.length) setEvents(result.damageEvents);
     if (result.healingEvents?.length) setSoinsVoies(result.healingEvents);
     setActivationSource(null); setCarte(null); setAttaquants([]); setCible(null);
@@ -1515,6 +1521,21 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     else if (!event.shiftKey && actif === elements.at(-1)) { event.preventDefault(); elements[0].focus(); }
   };
   useEffect(() => {
+    const attente = activationDiffereeRef.current;
+    if (!attente) return;
+    if (attente.duel !== duel) { activationDiffereeRef.current = null; return; }
+    if (flashCarte?.id === attente.flashId) { attente.vu = true; return; }
+    if (!attente.vu || flashCarte) return;
+    activationDiffereeRef.current = null;
+    const result = rpgMobaReprendreActivationApresFlash(duel);
+    if (!afficherResultat(result)) return;
+    montrerDestructions(attente.avant);
+    if (result.damageEvents?.length) setEvents(result.damageEvents);
+    if (result.healingEvents?.length) setSoinsVoies(result.healingEvents);
+    if (result.effetEnAttente) setEtape('reponse-arrivee');
+  }, [flashCarte, duel]);
+
+  useEffect(() => {
     if (flashCarte || !iaAgit || iaBloquee || duel.moba.centerChoice || cerclesSacrifice.length) return undefined;
     const timer = window.setTimeout(() => {
       if (site && !destruction && !recherche && !defausse) {
@@ -1873,14 +1894,14 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
             const sortiesCase = rpgAnimationsReduites() ? [] : Object.values(sortiesVisuelles).filter((item) => item.laneId === lane.id && item.side === side && item.slot === i
               // Un retour très rapide met fin à son départ, même dans une autre case.
               && !rpgMobaSortieRemplacee(item, retoursExil));
-            const tourbillons = sortiesCase.length > 0 && <div className="moba__departure-zone" aria-hidden="true">{sortiesCase.map((effet) => <TourbillonEau key={effet.effectId} effet={effet} />)}</div>;
+            const tourbillons = sortiesCase.length > 0 && <div className="moba__departure-zone" aria-hidden="true">{sortiesCase.map((effet) => <TourbillonEau key={effet.effectId} effet={effet} effetNefaste={effetsNefastes[effet.entityId]} />)}</div>;
             const fantomesCase = fantomes.filter((item) => item.laneId === lane.id && item.side === side && item.slot === i);
             const critiquesDisparues = Object.entries(combatFeedback?.critiques ?? {}).filter(([, effet]) => effet.position?.laneId === lane.id && effet.position?.side === side && effet.position?.slot === i)
               .map(([critiqueId, effet]) => <span className="moba__critique-disparue" key={`${critiqueId}-${effet.token}`}><RpgCritiqueVisuel fois={effet.fois} /></span>);
             const missDisparus = Object.entries(combatFeedback?.miss ?? {}).filter(([, effet]) => effet.position?.laneId === lane.id && effet.position?.side === side && effet.position?.slot === i)
               .map(([missId, effet]) => <span className="moba__critique-disparue" key={`miss-${missId}-${effet.token}`}><RpgMissVisuel /></span>);
             const Fantome = rendu?.FantomeCarteDetruite ?? RpgAdieuAutonome;
-            const adieux = fantomesCase.map((effet) => <Fantome key={effet.effectId} effet={effet} onTermine={(effectId) => setFantomes((old) => old.filter((item) => item.effectId !== effectId))} />);
+            const adieux = fantomesCase.map((effet) => <Fantome key={effet.effectId} effet={effet} effetNefaste={effetsNefastes[effet.entityId]} onTermine={(effectId) => setFantomes((old) => old.filter((item) => item.effectId !== effectId))} />);
             const invocationEnCours = Boolean(entity && cerclesSacrifice.some((effet) => effet.entiteArriveeId === id || (rituelSacrificeRef.current && effet.entityId === id)));
             const soutien = entity && <>
               {entreesVisuelles[id] && !invocationEnCours && !rendu?.TableCard && cardById(entity.carteId)?.kind !== 'site' && <RpgPortailInvocation key={`portail-${entreesVisuelles[id].token}`} carte={cardById(entity.carteId)} />}
@@ -1903,7 +1924,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
             if (entity && rendu?.TableCard) {
               const TableCard = rendu.TableCard;
               return <div className={`moba__real-slot${cibleGlisser ? ' is-moba-drop' : ''}`} key={i} {...positionProps} {...interactionsApercu(entity.carteId, entity)} aria-description={descriptionPrioriteDefenseur(statutDefenseur)}>
-                <TableCard statutDefenseur={statutDefenseur} onInspectWeapon={(arme, event) => { annulerAppuiLong(); if (maySpellTarget && cardById(carte)?.effet?.type === 'destruction-arme') action(); else ouvrirApercu(arme.id, null, event.currentTarget); }} armeFx={armesAjoutees[`${side}:${entity.id}`]} armeDepartFx={armesRetirees[`${side}:${entity.id}`]} envolTransitionFx={effetsEnvol[`${side}:${entity.id}`]} ticsAfflictionsFx={ticsAfflictions[`${side}:${entity.id}`]} retourTenaciteFx={retoursTenaciteFx[`${side}:${entity.id}`]} ascensionSelection={ascensionSelection} key={`${entity.id}-${invocationEnCours ? 'rituel' : 'pose'}`} entite={entity} cote={side === 'joueur' ? 'joueur' : 'ennemi'} playerTurn={side === actif && etape === 'tour'} actionFx={sortFx[entity.id]?.action ?? combatFx[entity.id] ?? null} miss={combatFeedback?.miss[entity.id]} critiqueFx={combatFeedback?.critiques[entity.id]} soin={soinsCreatures[entity.id] ?? null} bouclierFx={paradesVisuelles[entity.id] ?? null} selected={Boolean(isAttacker)} blocking={Boolean(isBlocked)} declaredAttacker={Boolean(duel.combatDeclare?.attaquants?.includes(id))} canTarget={Boolean(destruction ? mayDeathTarget : site ? maySiteTarget : (maySacrifice || mayPlace || maySpellTarget || mayArrivalTarget || mayBlock || mayTarget || mayTargetRapide))} onClick={action} moba={{ className: `moba__slot has-creature${invocationEnCours ? ' is-invoking' : ''}${isAttacker ? ' is-attacking' : ''}${isBlocked ? ' is-blocking' : ''}${cible === id || isRapidTarget || cibleSortPrimaire === id || (etape === 'arrivee' && duel.arriveeEnAttente?.cibleOni === id) ? ' is-target' : ''}${sacrificeCible ? ' is-sacrifice' : ''}${combatFeedback?.critiques[id] ? ' is-moba-critique' : ''}`, disabled: destruction ? !mayDeathTarget : site ? !maySiteTarget : !(maySacrifice || mayPlace || mayAttack || mayTarget || mayBlock || maySpellTarget || mayArrivalTarget || mayTargetRapide || peutGlisserBloqueur), ariaLabel: label, draggable: Boolean(!destruction && peutGlisserBloqueur), onPointerDown: !destruction && peutGlisserBloqueur ? (event) => glisserTactile(event, { type: 'bloqueur', id }) : undefined, onDragStart: !destruction && peutGlisserBloqueur ? (event) => glisserSouris(event, { type: 'bloqueur', id }) : undefined, onDragEnd: finGlissement }} />
+                <TableCard effetNefaste={effetsNefastes[entity.id]} statutDefenseur={statutDefenseur} onInspectWeapon={(arme, event) => { annulerAppuiLong(); if (maySpellTarget && cardById(carte)?.effet?.type === 'destruction-arme') action(); else ouvrirApercu(arme.id, null, event.currentTarget); }} armeFx={armesAjoutees[`${side}:${entity.id}`]} armeDepartFx={armesRetirees[`${side}:${entity.id}`]} envolTransitionFx={effetsEnvol[`${side}:${entity.id}`]} ticsAfflictionsFx={ticsAfflictions[`${side}:${entity.id}`]} retourTenaciteFx={retoursTenaciteFx[`${side}:${entity.id}`]} ascensionSelection={ascensionSelection} key={`${entity.id}-${invocationEnCours ? 'rituel' : 'pose'}`} entite={entity} cote={side === 'joueur' ? 'joueur' : 'ennemi'} playerTurn={side === actif && etape === 'tour'} actionFx={sortFx[entity.id]?.action ?? combatFx[entity.id] ?? null} miss={combatFeedback?.miss[entity.id]} critiqueFx={combatFeedback?.critiques[entity.id]} soin={soinsCreatures[entity.id] ?? null} bouclierFx={paradesVisuelles[entity.id] ?? null} selected={Boolean(isAttacker)} blocking={Boolean(isBlocked)} declaredAttacker={Boolean(duel.combatDeclare?.attaquants?.includes(id))} canTarget={Boolean(destruction ? mayDeathTarget : site ? maySiteTarget : (maySacrifice || mayPlace || maySpellTarget || mayArrivalTarget || mayBlock || mayTarget || mayTargetRapide))} onClick={action} moba={{ className: `moba__slot has-creature${invocationEnCours ? ' is-invoking' : ''}${isAttacker ? ' is-attacking' : ''}${isBlocked ? ' is-blocking' : ''}${cible === id || isRapidTarget || cibleSortPrimaire === id || (etape === 'arrivee' && duel.arriveeEnAttente?.cibleOni === id) ? ' is-target' : ''}${sacrificeCible ? ' is-sacrifice' : ''}${combatFeedback?.critiques[id] ? ' is-moba-critique' : ''}`, disabled: destruction ? !mayDeathTarget : site ? !maySiteTarget : !(maySacrifice || mayPlace || mayAttack || mayTarget || mayBlock || maySpellTarget || mayArrivalTarget || mayTargetRapide || peutGlisserBloqueur), ariaLabel: label, draggable: Boolean(!destruction && peutGlisserBloqueur), onPointerDown: !destruction && peutGlisserBloqueur ? (event) => glisserTactile(event, { type: 'bloqueur', id }) : undefined, onDragStart: !destruction && peutGlisserBloqueur ? (event) => glisserSouris(event, { type: 'bloqueur', id }) : undefined, onDragEnd: finGlissement }} />
                 {adieux.length > 0 && <div className="moba__ghost-zone" aria-hidden="true">{adieux}</div>}
                 {sacrifice}
                 {critiquesDisparues}
@@ -1919,7 +1940,8 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
                   : carteArmeVivante ? ['CRÉER LE CHIEN', 'CHIEN']
                     : carteSite ? ['INSTALLER', 'SITE'] : ['INVOQUER', 'POSER'];
             const slot = <button type="button" data-defenseur-ciblage={statutDefenseur ?? undefined} aria-description={descriptionPrioriteDefenseur(statutDefenseur)} data-ascension-material={ascensionSelection?.eligible ? entity.id : undefined} data-ascension-order={ascensionSelection?.numero || undefined} aria-pressed={ascensionSelection ? Boolean(ascensionSelection.numero) : undefined} aria-label={ascensionSelection?.label ?? label} title={entity ? cardById(entity.carteId)?.text || entity.name : undefined} className={`moba__slot${entity ? ' has-creature' : ' is-empty'}${siteCube ? ` rpg-card--site rpg-card--elem-${cardById(entity.carteId)?.element}` : ''}${entity && classeBouclier(cardById(entity.carteId), entity) ? ' rpg-carte-bouclier' : ''}${entity?.envol ? ' is-envol' : ''}${rpgSouffreMalInvocation(entity) ? ' is-summoning-sick' : ''}${entity?.attaquee ? ' is-attacked' : ''}${combatFeedback?.miss[id] ? ' is-miss' : ''}${invocationEnCours ? ' is-invoking' : ''}${isAttacker ? ' is-attacking' : ''}${isBlocked ? ' is-blocking' : ''}${(cible === id || isRapidTarget || cibleSortPrimaire === id || (etape === 'arrivee' && duel.arriveeEnAttente?.cibleOni === id)) && id ? ' is-target' : ''}`} disabled={selectionAscension.rituel ? !ascensionSelection?.cliquable : destruction ? !mayDeathTarget : site ? !maySiteTarget : !(maySacrifice || mayPlace || mayAttack || mayTarget || mayBlock || maySpellTarget || mayArrivalTarget || mayTargetRapide || peutGlisserBloqueur)} draggable={Boolean(!destruction && peutGlisserBloqueur)} onPointerDown={!destruction && peutGlisserBloqueur ? (event) => glisserTactile(event, { type: 'bloqueur', id }) : undefined} onDragStart={!destruction && peutGlisserBloqueur ? (event) => glisserSouris(event, { type: 'bloqueur', id }) : undefined} onDragEnd={finGlissement} onClick={action}>
-              {siteCube ? <><span className="rpg-site-cube" data-site-etape={rpgEtapeVisuelleSite(cardById(entity.carteId), entity)} data-site-derniere={cardById(entity.carteId)?.site?.recompense === 'effets' && entity.heures?.restants === 1 ? 'true' : undefined} aria-hidden="true"><span className="rpg-site-cube__face"><img key={cardArtEntite(entity)} className="rpg-card__img--site-stage" src={cardArtEntite(entity)} alt="" /><span className="rpg-site-cube__energie" /></span></span>{entity.heures?.restants > 0 && <span className="rpg-card__compteurs-creature" aria-hidden="true"><CompteurCarte type="heures" valeur={entity.heures.restants} /></span>}</> : entity ? <><RpgLueurArme key={entity.id} armes={armesPortees(entity)} token={armesAjoutees[`${side}:${entity.id}`]} autonome /><RpgDepartArme effet={armesRetirees[`${side}:${entity.id}`]} /><img src={cardArtEntite(entity)} alt="" /><RpgCadreCarte carte={cardById(entity.carteId)} afficherActivation={!entity.activationUtiliseeMatch && !entity.activationUtiliseeCeTour} activationIndisponible={rpgActivationAttendProchainTour(entity)} /><span className="moba__slot-label"><b>{entity.name}</b><small>{!estSitePose && <em>⚔ {entity.atk}</em>}<em>◆ {entity.pv}/{entity.pvMax}</em></small>{etats.length > 0 && <span className="moba__slot-states">{etats.join(' · ')}</span>}</span>{isAttacker && <span className="moba__slot-tag">ATTAQUE</span>}{isBlocked && <span className="moba__slot-tag">BLOQUE</span>}{isRapidTarget && <span className="moba__slot-tag">CIBLÉE</span>}</> : <span className="moba__empty-label" aria-hidden="true"><i>{mayPlace ? '+' : '◇'}</i><span className="moba__empty-label-long">{libelleCase[0]}</span><span className="moba__empty-label-short">{libelleCase[1]}</span></span>}
+              {siteCube ? <><span className="rpg-site-cube" data-site-carte={entity.carteId} data-site-etape={rpgEtapeVisuelleSite(cardById(entity.carteId), entity)} data-site-derniere={cardById(entity.carteId)?.site?.recompense === 'effets' && entity.heures?.restants === 1 ? 'true' : undefined} aria-hidden="true"><span className="rpg-site-cube__face"><img key={cardArtEntite(entity)} className="rpg-card__img--site-stage" src={cardArtEntite(entity)} alt="" /><span className="rpg-site-cube__energie" /></span></span>{entity.heures?.restants > 0 && <span className="rpg-card__compteurs-creature" aria-hidden="true"><CompteurCarte type="heures" valeur={entity.heures.restants} /></span>}</> : entity ? <><RpgLueurArme key={entity.id} armes={armesPortees(entity)} token={armesAjoutees[`${side}:${entity.id}`]} autonome /><RpgDepartArme effet={armesRetirees[`${side}:${entity.id}`]} /><img src={cardArtEntite(entity)} alt="" /><RpgCadreCarte carte={cardById(entity.carteId)} afficherActivation={!entity.activationUtiliseeMatch && !entity.activationUtiliseeCeTour} activationIndisponible={rpgActivationAttendProchainTour(entity)} /><span className="moba__slot-label"><b>{entity.name}</b><small>{!estSitePose && <em>⚔ {entity.atk}</em>}<em>◆ {entity.pv}/{entity.pvMax}</em></small>{etats.length > 0 && <span className="moba__slot-states">{etats.join(' · ')}</span>}</span>{isAttacker && <span className="moba__slot-tag">ATTAQUE</span>}{isBlocked && <span className="moba__slot-tag">BLOQUE</span>}{isRapidTarget && <span className="moba__slot-tag">CIBLÉE</span>}</> : <span className="moba__empty-label" aria-hidden="true"><i>{mayPlace ? '+' : '◇'}</i><span className="moba__empty-label-long">{libelleCase[0]}</span><span className="moba__empty-label-short">{libelleCase[1]}</span></span>}
+              {entity && <RpgEffetNefaste token={effetsNefastes[entity.id]} />}
               {entity && <RpgPrioriteDefenseur statut={statutDefenseur} />}
               {entity && !carteSite && <><RpgAfflictionsVisuelles entite={entity} /><RpgTicsAfflictions effets={ticsAfflictions[`${side}:${entity.id}`]} /><RpgRetourTenacite effet={retoursTenaciteFx[`${side}:${entity.id}`]} /><RpgEnvolTransition effet={effetsEnvol[`${side}:${entity.id}`]} /><RpgDegelVisuel entite={entity} /><RpgDegagementVisuel entite={entity} /><RpgFinPoisonVisuel entite={entity} /></>}
               {entity && combatFeedback?.miss[id] && <RpgMissVisuel key={combatFeedback.miss[id].token} />}

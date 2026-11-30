@@ -1,4 +1,4 @@
-import { CARD_FRAME_COLORS, RPG_ELEMENTS, cardColors } from './rpgCards.js';
+import { CARD_FRAME_COLORS, RPG_ELEMENTS, cardColors, carteEstCadree } from './rpgCards.js';
 import svgCadre from './assets/cadre-le-sablier.svg?raw';
 import RpgEclairActivation from './RpgEclairActivation.jsx';
 import RpgSpiraleReponse from './RpgSpiraleReponse.jsx';
@@ -31,7 +31,7 @@ function fondCadre(carte) {
   return cadresParCouleurs.get(cle);
 }
 
-/** Le cadre Le Sablier reste sur les sorts, armes et autres non-créatures. */
+/** Le badge reste indépendant du cadre. */
 export function RpgBadgeActivation({ carte, decoratif = false, indisponible = false }) {
   if (!carte?.activation) return null;
   const reponse = carte.activation.effet?.type === 'contresort';
@@ -40,7 +40,7 @@ export function RpgBadgeActivation({ carte, decoratif = false, indisponible = fa
 
 export default function RpgCadreCarte({ carte, afficherActivation = true, activationIndisponible = false }) {
   if (!carte?.kind) return null;
-  if (carte.kind === 'creature' || carte.kind === 'hero') {
+  if (!carteEstCadree(carte)) {
     return afficherActivation ? <RpgBadgeActivation carte={carte} indisponible={activationIndisponible} /> : null;
   }
   const backgroundImage = fondCadre(carte);

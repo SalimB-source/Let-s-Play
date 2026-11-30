@@ -5,19 +5,19 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import { JSDOM } from 'jsdom';
-import { CARD_FRAME_COLORS, RPG_ASCENSION_CARDS, RPG_DUEL_CARDS, RPG_ELEMENTS, cardById } from '../src/games/rpgCards.js';
+import { CARD_FRAME_COLORS, RPG_ASCENSION_CARDS, RPG_DUEL_CARDS, RPG_ELEMENTS, cardById, carteEstCadree } from '../src/games/rpgCards.js';
 
 const lire = (chemin) => readFileSync(new URL(`../src/games/${chemin}`, import.meta.url), 'utf8');
 
-test('les créatures et héros sont sans cadre SVG, les autres cartes le conservent', async () => {
+test('seules les armes et armures portent un cadre SVG', async () => {
   const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
   try {
     const { default: Cadre } = await vite.ssrLoadModule('/src/games/RpgCadreCarte.jsx');
     const cadre = /class="rpg-cadre-carte rpg-cadre-carte--sablier"(?: style="[^"]*")? aria-hidden="true"/;
     for (const carte of [...RPG_DUEL_CARDS, ...RPG_ASCENSION_CARDS, ...['magie', 'arme', 'creature', 'hero', 'terrain', 'site'].map(kind => ({ kind }))]) {
       const html = renderToStaticMarkup(React.createElement(Cadre, { carte }));
-      if (['creature', 'hero'].includes(carte.kind)) assert.equal(html, '', carte.id ?? carte.kind);
-      else assert.match(html, cadre, carte.id ?? carte.kind);
+      if (carteEstCadree(carte)) assert.match(html, cadre, carte.id ?? carte.kind);
+      else assert.doesNotMatch(html, cadre, carte.id ?? carte.kind);
     }
     assert.equal(renderToStaticMarkup(React.createElement(Cadre)), '');
     assert.equal(renderToStaticMarkup(React.createElement(Cadre, { carte: {} })), '');
@@ -26,7 +26,7 @@ test('les créatures et héros sont sans cadre SVG, les autres cartes le conserv
   }
 });
 
-test('la table, le mulligan et les aperçus retirent seulement le cadre des créatures', async () => {
+test('la table, le mulligan et les aperçus réservent le cadre aux équipements', async () => {
   const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'silent' });
   try {
     const { TableCard, HoverCardPreview, RPG_RENDU_MOBA } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
@@ -52,10 +52,10 @@ test('la table, le mulligan et les aperçus retirent seulement le cadre des cré
       for (const variante of ['', 'catalogue', 'appui-long']) {
         const apercu = doc(React.createElement(HoverCardPreview, { carte, variante }));
         // Le survol rapide des non-créatures est volontairement textuel.
-        if (variante) assert.ok(apercu.querySelector('.rpg-hover-card-preview__face > .rpg-cadre-carte'), `${id} ${variante}`);
+        if (variante) assert.equal(Boolean(apercu.querySelector('.rpg-hover-card-preview__face > .rpg-cadre-carte')), carteEstCadree(carte), `${id} ${variante}`);
       }
       const mulligan = doc(React.createElement(RPG_RENDU_MOBA.CarteMulligan, { carte, index: 0, onBasculer: () => {} }));
-      assert.ok(mulligan.querySelector('.rpg-cadre-carte'), id);
+      assert.equal(Boolean(mulligan.querySelector('.rpg-cadre-carte')), carteEstCadree(carte), id);
     }
   } finally { await vite.close(); }
 });
@@ -69,7 +69,7 @@ test('atelier, guide et Souk partagent le même retrait sélectif', async () => 
     const doc = (element) => new JSDOM(renderToStaticMarkup(element)).window.document;
     const art = (carte) => `/cartes/${typeof carte === 'string' ? carte : carte.id}.jpg`;
     const atelier = doc(React.createElement(Atelier, { artUrl: art, onEnregistrer: () => {}, onAnnuler: () => {} }));
-    for (const [id, cadre] of [['chien-du-guet', false], ['feriel', false], ['trait-de-braise', true], ['armure-de-cendres', true]]) {
+    for (const [id, cadre] of [['chien-du-guet', false], ['feriel', false], ['source-de-bimini', false], ['armure-de-cendres', true]]) {
       const face = atelier.querySelector(`.rpg-atelier__carte[data-card-id="${id}"] .rpg-atelier__carte-art`);
       assert.ok(face?.querySelector('img'), id);
       assert.equal(Boolean(face.querySelector('.rpg-cadre-carte')), cadre, id);
@@ -90,7 +90,7 @@ test('atelier, guide et Souk partagent le même retrait sélectif', async () => 
       'aucun halo intérieur de cadre ne reste sur le guide');
     const ids = ['chien-du-guet', 'feriel', 'trait-de-braise', 'armure-de-cendres', 'sabre-maudit', 'chien-du-guet', 'feriel'];
     const souk = doc(React.createElement(Booster, { ouverture: { cartes: ids.map((id) => ({ id })) }, cardArt: art, onFermer: () => {} }));
-    for (const [id, cadre] of [['chien-du-guet', false], ['feriel', false], ['trait-de-braise', true], ['armure-de-cendres', true], ['sabre-maudit', true]]) {
+    for (const [id, cadre] of [['chien-du-guet', false], ['feriel', false], ['trait-de-braise', false], ['armure-de-cendres', true], ['sabre-maudit', true]]) {
       const face = souk.querySelector(`.rpg-souk__carte[data-card-id="${id}"]`);
       assert.ok(face?.querySelector('img'), id);
       assert.equal(Boolean(face.querySelector('.rpg-cadre-carte')), cadre, id);
@@ -107,11 +107,11 @@ test('la couleur suit les éléments et les hybrides conservent chaque couleur',
     const source = lire('assets/cadre-le-sablier.svg');
     for (const element of RPG_ELEMENTS) {
       const attendu = source.replaceAll('#ffd60b', CARD_FRAME_COLORS[element].color);
-      for (const kind of ['magie', 'arme', 'terrain', 'site']) {
+      for (const kind of ['arme', 'armure']) {
         assert.equal(svg({ kind, element }), attendu, `${kind} ${element}`);
       }
     }
-    const hybride = { kind: 'magie', colors: ['tenebres', 'braise', 'eau', 'braise'] };
+    const hybride = { kind: 'arme', colors: ['tenebres', 'braise', 'eau', 'braise'] };
     const dessin = svg(hybride);
     assert.equal(dessin, svg({ ...hybride, colors: ['eau', 'tenebres', 'braise'] }), 'ordre canonique et doublons');
     assert.match(dessin, /gradientUnits="userSpaceOnUse"/);
@@ -125,9 +125,9 @@ test('la couleur suit les éléments et les hybrides conservent chaque couleur',
 
 test('le cadre suit l’illustration dans les faces du jeu, sans intercepter les interactions', () => {
   const duel = lire('RpgDuelPage.jsx');
-  for (const art of ['cardArt(carte)} alt={`Illustration de ${carte.name}`}', 'estEnFurie ? cardArtFurie(carte) : (entite?.art ?? cardArt(carte))', 'className="rpg-mulligan__img"', 'className="rpg-hand__img"', 'className={`rpg-card__img']) {
+  for (const art of ['cardArt(carte)} alt={`Illustration de ${carte.name}`}', 'estEnFurie ? cardArtFurie(carte) : (entite?.art ?? cardArt(carte))', 'className="rpg-mulligan__img"', 'className="rpg-hand__img"', 'className="rpg-card__img"']) {
     const start = duel.indexOf(art);
-    const frame = duel.indexOf('<RpgCadreCarte carte={carte} />', start);
+    const frame = duel.indexOf('<RpgCadreCarte carte={carte}', start);
     assert.ok(start >= 0 && frame > start && frame - start < 300, art);
   }
   for (const fichier of ['RpgMobaBoard.jsx', 'RpgDeckAtelier.jsx', 'RpgCardGuide.jsx', 'RpgBoosterOuverture.jsx']) {
@@ -181,11 +181,11 @@ test('les miniatures de sort joué et de cimetière portent aussi le cadre séle
       const fiche = doc(React.createElement(RPG_RENDU_MOBA.SpellAnnouncement, {
         annonce: { carteId: 'trait-de-braise', cible: { nom: 'Cible' } }, camp,
       }));
-      assert.ok(fiche.querySelector('.rpg-spell-played__art > img + .rpg-cadre-carte--sablier'));
+      assert.equal(fiche.querySelector('.rpg-spell-played__art > img + .rpg-cadre-carte--sablier'), null);
       assert.match(fiche.querySelector('[role="status"]').getAttribute('aria-label'), /Trait de braise/i);
       assert.ok(fiche.querySelector('.rpg-spell-played__target'));
     }
-    for (const [id, cadre] of [['trait-de-braise', true], ['sabre-maudit', true], ['chien-du-guet', false], ['feriel', false]]) {
+    for (const [id, cadre] of [['trait-de-braise', false], ['sabre-maudit', true], ['chien-du-guet', false], ['feriel', false]]) {
       const pile = doc(React.createElement(RPG_RENDU_MOBA.CardPile, { count: 1, label: 'Cimetière', variant: 'graveyard', topCard: id, onClick: () => {} }));
       const face = pile.querySelector('.rpg-card-pile__card--top');
       assert.equal(face.dataset.cardId, id);
