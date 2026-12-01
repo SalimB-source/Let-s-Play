@@ -1416,6 +1416,14 @@
   height: 100%;
   aspect-ratio: auto;
 }
+/* L'équipement épouse le format du porteur, y compris sur trois cases.
+   Les deux dimensions gardent la même échelle : pas de carte verticale qui
+   dépasse sous la face horizontale. L'illustration reste non déformée. */
+.rpg-battle[data-mode-mana="essai"] .card-row[data-lignes="true"] > .rpg-card-prison[data-largeur-cases] > .rpg-card__arme-derriere {
+  width: 92%;
+  height: 92%;
+  aspect-ratio: auto;
+}
 
 /* Les badges se mesurent à la largeur d'une case, pas à celle du bloc.
    Les règles générales utilisent des cqw de carte, deux à trois fois plus
@@ -1439,6 +1447,12 @@
 }
 .rpg-battle[data-mode-mana="essai"] .card-row[data-lignes="true"] .rpg-card[data-largeur-cases] .rpg-card__img--paysage {
   object-fit: contain;
+}
+/* Le surplus de décor absorbe les variations de format du plateau, sans
+   étirer l'image ni rogner la scène d'origine. Les faces non prolongées
+   gardent leur affichage entier. */
+.rpg-battle[data-mode-mana="essai"] .card-row[data-lignes="true"] .rpg-card[data-largeur-cases] .rpg-card__img--paysage-prolonge {
+  object-fit: cover;
 }
 
 @media (min-width: 721px) and (hover: hover) and (pointer: fine) {

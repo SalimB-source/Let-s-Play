@@ -551,6 +551,79 @@ const ARTS_PAYSAGE_ALTERNATIFS = new Set([
   'jormungandr', 'tour-des-tenebres', 'tarek', 'ifrit-al-ahmar',
   'pere-des-corbeaux', 'serpent-du-monde',
 ]);
+// Prolongements du décor destinés aux cartes occupant deux cases sur le plateau.
+// Les fichiers d'origine restent disponibles pour les autres usages.
+const ARTS_PAYSAGE_PLEIN = new Set([
+  'jarl-au-marteau-de-guerre', 'susanoo', 'oni-de-la-fournaise',
+  'kagutsuchi-flamme-originelle', 'maitre-des-hieroglyphes', 'tour-des-tenebres',
+  'tin-hinan-des-pistes', 'lecteur-du-dernier-nom', 'archer-du-pachyderme-ardent',
+  'daimyo-du-soleil-rouge', 'celui-qui-juge', 'passeur-au-masque-de-chacal', 'dame-aux-ailes-d-or',
+  'tojiro-le-pourfendeur', 'galion-de-la-flotte', 'la-barbe-noire',
+  'maitre-du-marteau', 'valkyrie-des-glaces',
+  'anqa-des-braises', 'geant-des-banquises', 'ifrit-des-ergs',
+  'rempart-des-sables-eternels', 'valkyrie-des-neuf-nuits',
+  'le-cavalier-sans-nom', 'souverain-de-la-lune-noire', 'cavalier-des-deux-sabres', 'la-devoreuse',
+  'archonte-du-sablier-noir', 'faucon-du-zenith', 'lionne-du-midi-ardent',
+  'le-cavalier-du-bucher', 'le-cavalier-du-cimetiere', 'kusayla-roi-des-imazighen',
+  'pere-des-corbeaux', 'valkyrie-de-la-derniere-aurore', 'tarek',
+  'le-chasseur-d-ocracoke', 'manticore-des-dunes', 'le-cavalier-du-ressac-gele',
+  'serpent-du-monde', 'griffon-des-dunes-gelees',
+  'seigneur-des-machoires', 'la-barbe-rousse', 'cavalier-amazigh-du-desert',
+  'ifrit-al-ahmar', 'amiral-des-abysses', 'drakkar-a-tete-de-dragon', 'empereur-du-colisee',
+]);
+// Les faces principales à trois cases ont leurs propres proportions panoramiques.
+const ARTS_PAYSAGE_PLEIN_3 = new Set([
+  'fleau-de-la-lune-noire', 'scorpion-de-l-eclipse', 'orochi', 'kraken', 'leviathan',
+  'jormungandr', 'maitre-des-corbeaux', 'samourai-du-dragon-rouge',
+  'jarl-du-dernier-rempart', 'colosse-du-verre-ardent', 'serpent-des-deux-rivages',
+]);
+const ARTS_PAYSAGE_PLEIN_FURIE = new Set(['jarl-au-marteau-de-guerre', 'maitre-du-marteau', 'valkyrie-des-neuf-nuits']);
+const ARTS_PAYSAGE_PLEIN_ALTERNATIFS = new Set([
+  'susanoo', 'oni-de-la-fournaise', 'celui-qui-juge', 'maitre-des-hieroglyphes',
+  'galion-de-la-flotte', 'la-barbe-noire', 'ifrit-des-ergs', 'tojiro-le-pourfendeur',
+  'la-devoreuse', 'faucon-du-zenith', 'dame-aux-ailes-d-or',
+  'cavalier-des-deux-sabres', 'la-barbe-rousse', 'anqa-des-braises',
+  'cavalier-amazigh-du-desert', 'geant-des-banquises', 'drakkar-a-tete-de-dragon',
+  'tarek', 'ifrit-al-ahmar', 'pere-des-corbeaux', 'serpent-du-monde',
+  'le-chasseur-d-ocracoke', 'valkyrie-des-glaces', 'kagutsuchi-flamme-originelle',
+  'passeur-au-masque-de-chacal', 'seigneur-des-machoires', 'tour-des-tenebres',
+  'daimyo-du-soleil-rouge', 'lionne-du-midi-ardent',
+]);
+// Les alternatives des monstres à trois cases utilisent un format panoramique distinct.
+const ARTS_PAYSAGE_PLEIN_ALTERNATIFS_3 = new Set(['orochi', 'kraken', 'leviathan', 'jormungandr']);
+
+export function cardArtPaysagePlateau(entite, largeur) {
+  const artId = cardArtId(entite?.carteId);
+  // Cette face a un prolongement distinct adapté au format trois cases.
+  if (largeur === 3 && entite?.furieDeclenchee && artId === 'jarl-du-dernier-rempart') {
+    return `${CARD_ART_BASE_URL}cards/landscape/plein/${artId}-furie.jpg?v=2`;
+  }
+  if (largeur === 3 && !entite?.furieDeclenchee && illustrationAlternativeAffichee(entite?.carteId)
+      && ARTS_PAYSAGE_PLEIN_ALTERNATIFS_3.has(artId)) {
+    return `${CARD_ART_BASE_URL}cards/landscape/plein/alt/${artId}.jpg?v=2`;
+  }
+  if (largeur === 3 && !entite?.furieDeclenchee && !illustrationAlternativeAffichee(entite?.carteId)
+      && ARTS_PAYSAGE_PLEIN_3.has(artId)) {
+    return `${CARD_ART_BASE_URL}cards/landscape/plein/${artId}.jpg?v=2`;
+  }
+  if (largeur === 2) {
+    if (entite?.furieDeclenchee && ARTS_PAYSAGE_PLEIN_FURIE.has(artId)) {
+      return `${CARD_ART_BASE_URL}cards/landscape/plein/${artId}-furie.jpg?v=2`;
+    }
+    if (!entite?.furieDeclenchee && illustrationAlternativeAffichee(entite?.carteId)
+        && ARTS_PAYSAGE_PLEIN_ALTERNATIFS.has(artId)) {
+      // Décor de Tojiro corrigé : perspective à taille humaine, sans ancien cache.
+      const revision = artId === 'tojiro-le-pourfendeur' ? 4 : 2;
+      return `${CARD_ART_BASE_URL}cards/landscape/plein/alt/${artId}.jpg?v=${revision}`;
+    }
+    if (!entite?.furieDeclenchee && !illustrationAlternativeAffichee(entite?.carteId)
+        && ARTS_PAYSAGE_PLEIN.has(artId)) {
+      return `${CARD_ART_BASE_URL}cards/landscape/plein/${artId}.jpg?v=2`;
+    }
+  }
+  return cardArtPaysage(entite);
+}
+
 export function cardArtPaysage(entite) {
   if (!entite) return null;
   const artId = cardArtId(entite.carteId);
