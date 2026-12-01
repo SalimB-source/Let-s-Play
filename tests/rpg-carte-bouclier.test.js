@@ -102,14 +102,15 @@ test('TableCard distingue les Défenseurs sans changer leurs règles', async () 
   } finally { await vite.close(); }
 });
 
-test('les Défenseurs posés gardent un cadre plein : l’écusson se pose sur la peinture', () => {
+test('les Défenseurs posés gardent une peinture pleine sans écusson coloré', () => {
   const svg = readFileSync(new URL('../src/games/assets/bouclier-defenseur.svg', import.meta.url), 'utf8');
   assert.match(svg, /viewBox="0 0 16 16" preserveAspectRatio="none"/);
   assert.match(svg, /M4\.35009 13\.3929L8 16L11\.6499 13\.3929/);
-  // L'écusson de bronze est un calque posé SUR la carte (pseudo-élément),
-  // découpé dans le SVG : la peinture, elle, reste pleine et non masquée.
-  assert.match(css, /\.rpg-card\.rpg-carte-bouclier::after/);
-  assert.match(css, /mask: url\('\.\/assets\/bouclier-defenseur\.svg'\)/);
+  // Aucun écusson n'est superposé à la peinture : seul le contour animé reste.
+  assert.doesNotMatch(css, /\.rpg-card\.rpg-carte-bouclier::after/);
+  assert.doesNotMatch(css, /mask: url\('\.\/assets\/bouclier-defenseur\.svg'\)/);
+  assert.doesNotMatch(battleCss, /\.rpg-card\.has-garde \.rpg-card__art\s*\{\s*clip-path/);
+  assert.doesNotMatch(battleCss, /\.rpg-card\.rpg-carte-bouclier\s*\{\s*background:\s*transparent/);
   assert.doesNotMatch(css, /\.rpg-card__img, \.rpg-card__blood, \.rpg-card__frost/,
     'la peinture n’est plus découpée : l’intérieur du cadre reste opaque');
   assert.doesNotMatch(css, /background: transparent/,

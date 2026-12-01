@@ -34,10 +34,9 @@ export function attractionsDefenseur(duel) {
     if (!ennemis.some(estDefenseur)) continue;
     for (const entite of duel[cote].creatures) {
       const carte = duelCardById(entite?.carteId);
-      // Seules les créatures de mêlée sont physiquement attirées ; les tireurs
-      // et les attaquants ciblés gardent leurs propres indications de combat.
-      if (!entite || entite.infiltration || estDefenseur(entite) || !carte || carte.kind === 'site'
-        || (entite.distance ?? carte.distance) || (entite.coupRapide ?? carte.coupRapide)) continue;
+      // Le lien indique la priorité réelle pour chaque type d'attaque,
+      // y compris les tirs, sans changer les règles du moteur.
+      if (!entite || entite.infiltration || estDefenseur(entite) || !carte || carte.kind === 'site') continue;
       const prioritaires = duel.moba
         ? [...(prioriteDefenseurVisuelle(duel, cote, entite.id)?.prioritaires ?? [])].map((id) => ennemis.find((ennemi) => ennemi.id === id)).filter(Boolean)
         : rpgDefenseursPrioritairesClassique(duel, cote, entite.id);
@@ -50,6 +49,10 @@ export function attractionsDefenseur(duel) {
       const { defenseur, dx, dy } = cibles[0];
       attractions.set(`${cote}:${entite.id}`, {
         defenseurId: defenseur.id,
+        defenseurs: cibles.map(({ defenseur: cible }) => ({
+          id: cible.id,
+          nom: cible.name ?? duelCardById(cible.carteId)?.name ?? 'le Défenseur',
+        })),
         nom: defenseur.name ?? duelCardById(defenseur.carteId)?.name ?? 'le Défenseur',
         angle: Math.round(Math.atan2(dy || (dx ? 0 : cote === 'joueur' ? -1 : 1), dx) * 180 / Math.PI),
       });

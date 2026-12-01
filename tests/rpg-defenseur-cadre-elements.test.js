@@ -52,12 +52,11 @@ test('les Défenseurs gardent la couleur de leur carte, sans aucun cadre', async
   } finally { await vite.close(); }
 });
 
-test('le Défenseur posé garde un cadre PLEIN : écusson de bronze, ni découpe ni transparence', () => {
+test('le Défenseur posé garde une peinture pleine, sans écusson ni découpe', () => {
   const css = readFileSync(new URL('../src/games/rpg-bouclier.css', import.meta.url), 'utf8');
   assert.doesNotMatch(css, /--rpg-ecusson|clip-path|rpg-card__liseret-garde|rpg-card__ombre-garde/);
-  // L'écusson est découpé dans le SVG fourni, posé SUR la peinture : il ne
-  // découpe plus la carte elle-même.
-  assert.match(css, /mask: url\('\.\/assets\/bouclier-defenseur\.svg'\)/);
+  // La peinture n'est ni découpée ni recouverte par l'ancien écusson.
+  assert.doesNotMatch(css, /mask: url\('\.\/assets\/bouclier-defenseur\.svg'\)/);
   assert.doesNotMatch(css, /--rpg-cadre-decoupe|cadre-le-sablier/);
   assert.doesNotMatch(css, /--rpg-defenseur-echelle/);
   // L'intérieur du cadre doit rester opaque : ni fond transparent, ni peinture
@@ -69,6 +68,6 @@ test('le Défenseur posé garde un cadre PLEIN : écusson de bronze, ni découpe
   // Les halos d'état (sélection, ciblage, blocage) restent lisibles : aucune
   // règle ne peut plus éteindre l'ombre des Défenseurs.
   assert.doesNotMatch(css, /box-shadow: none !important/);
-  assert.match(css, /\.rpg-card\.rpg-carte-bouclier::after/);
+  assert.doesNotMatch(css, /\.rpg-card\.rpg-carte-bouclier::after/);
   assert.match(css, /data-effet='defenseur'][^{}]*\{[^}]*animation: rpg-defenseur-pierre/s);
 });

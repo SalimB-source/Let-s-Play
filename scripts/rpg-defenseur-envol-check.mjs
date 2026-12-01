@@ -61,22 +61,23 @@ try {
       const image = el.matches('.rpg-card') ? el.querySelector(':scope > .rpg-card__img') : el.querySelector(':scope > img');
       const css = getComputedStyle(el), img = getComputedStyle(image);
       const wrapper = el.closest('.moba__real-slot, .moba__plain-slot, .moba__ghost-slot') || el.closest('.rpg-card-stack, .rpg-card-prison') || el;
-      return { defenseur: el.classList.contains('rpg-carte-bouclier'), envol: el.classList.contains('is-envol'),
-        mask: img.maskImage, imageFilter: img.filter, cardFilter: css.filter, width: el.offsetWidth, height: el.offsetHeight,
+      return { defenseur: el.classList.contains('rpg-carte-bouclier'), contour: !!el.querySelector('[data-contour-defenseur]'), envol: el.classList.contains('is-envol'),
+        mask: img.maskImage, ecu: getComputedStyle(el, '::after').maskImage, imageFilter: img.filter, cardFilter: css.filter, width: el.offsetWidth, height: el.offsetHeight,
         background: css.backgroundColor, wrapperZ: getComputedStyle(wrapper).zIndex,
         icons: [...el.querySelectorAll('.rpg-card-icone, .rpg-card__stat--atk, .rpg-card__pt, .moba__slot-label')].map(n => getComputedStyle(n).filter) };
     })));
     assert.equal(details[0].defenseur, true); assert.equal(details[1].defenseur, false);
     assert.equal(details[1].envol, true);
-    assert.match(details[0].mask, /bouclier-defenseur\.svg|M4\.35009/); assert.equal(details[1].mask, 'none');
-    assert.equal(details[0].background, 'rgba(0, 0, 0, 0)');
-    assert.match(details[0].imageFilter, /grayscale\(1\)/); assert.doesNotMatch(details[0].cardFilter, /grayscale/);
-    assert.ok(details[0].icons.length); for (const filtre of details[0].icons) assert.doesNotMatch(filtre, /grayscale/);
+    assert.equal(details[0].mask, 'none'); assert.equal(details[1].mask, 'none');
+    assert.equal(details[0].ecu, 'none', 'aucun écusson coloré sur la peinture');
+    assert.equal(details[0].contour, true, 'le Défenseur possède un contour animé');
+    assert.equal(details[1].contour, false, 'une créature ordinaire ne possède pas le contour Défenseur');
+    assert.ok(details[0].icons.length);
     assert.ok(Math.abs(details[0].width-details[1].width) <= 1 && Math.abs(details[0].height-details[1].height) <= 1);
     assert.equal(details[1].wrapperZ, '2');
     if (process.env.RPG_DEFENSEUR_SCREENSHOT && width === 1440 && mode === 'duel') await page.screenshot({ path: process.env.RPG_DEFENSEUR_SCREENSHOT });
-    // Vérifier les pixels réellement peints, pas seulement la propriété CSS :
-    // le centre rouge reste visible et les coins découvrent le fond vert.
+    // Vérifier la peinture réelle : le centre et le bas restent rouges,
+    // sans découpe en écu ni calque coloré.
     await page.evaluate((mode) => {
       const box = document.createElement('div'); box.dataset.maskProbe = 'true';
       box.className = mode === 'duel' ? 'rpg-battle' : 'rpg-battle moba';
@@ -94,10 +95,9 @@ try {
       const img = new Image(); img.src = `data:image/png;base64,${base64}`; await img.decode();
       const canvas = document.createElement('canvas'); canvas.width = img.width; canvas.height = img.height;
       const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0);
-      return [[3,3], [116,3], [60,60], [3,145], [116,145]].map(([x,y]) => [...ctx.getImageData(x,y,1,1).data]);
+      return [[20,20], [100,20], [60,60], [20,135], [100,135]].map(([x,y]) => [...ctx.getImageData(x,y,1,1).data]);
     }, probeImage.toString('base64'));
-    for (const i of [0,1,3,4]) assert.ok(pixels[i][1] > 220 && pixels[i][0] < 30, `${mode} coin transparent : ${pixels[i]}`);
-    assert.ok(pixels[2][0] > 220 && pixels[2][1] < 30, `${mode} centre peint : ${pixels[2]}`);
+    for (const pixel of pixels) assert.ok(pixel[0] > 220 && pixel[1] < 30, `${mode} peinture intacte : ${pixel}`);
     await page.locator('[data-mask-probe]').evaluate(el => el.remove());
     // Deux cartes superposées, la carte au sol étant ajoutée APRES la volante :
     // l'ordre du DOM seul ne suffit donc pas. Exercer les vrais wrappers CSS.

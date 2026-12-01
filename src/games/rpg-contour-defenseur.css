@@ -1,30 +1,32 @@
-/* Le trait reste sur le bord supérieur, en bronze comme la pierre Défenseur. */
+/* Un segment bronze couvre presque tout le pourtour, quelle que soit la
+   proportion de la carte. L'espace libre tourne avec lui autour du cadre. */
 .rpg-contour-defenseur {
   position: absolute;
-  top: 2px;
-  left: 4px;
-  right: 4px;
-  height: 3px;
+  inset: 2px;
   z-index: 8;
   pointer-events: none;
 }
-.rpg-contour-defenseur__courant {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 28%;
+.rpg-contour-defenseur__svg {
+  display: block;
+  width: 100%;
   height: 100%;
-  border-radius: 999px;
-  background: #93662f;
-  box-shadow: 0 0 3px 1px rgba(215, 172, 104, .65);
-  animation: rpg-contour-defenseur-aller-retour 5s ease-in-out infinite alternate;
+  overflow: visible;
 }
-@keyframes rpg-contour-defenseur-aller-retour {
-  from { left: 0; }
-  to { left: 72%; }
+.rpg-contour-defenseur__courant {
+  fill: none;
+  stroke: #d7ac68;
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+  stroke-dasharray: 84 16;
+  filter: drop-shadow(0 0 3px rgba(215, 172, 104, .8));
+  animation: rpg-contour-defenseur-tour 5s linear infinite;
 }
-/* Une trace immobile reste visible quand les animations sont réduites. */
-.is-reduced .rpg-contour-defenseur__courant { animation: none; }
+@keyframes rpg-contour-defenseur-tour {
+  to { stroke-dashoffset: -100; }
+}
+/* Le contour reste visible et immobile en mouvement réduit. */
+.is-reduced .rpg-contour-defenseur__courant,
+[data-anim-reduite="true"] .rpg-contour-defenseur__courant { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .rpg-contour-defenseur__courant { animation: none; }
 }

@@ -1,24 +1,5 @@
-/* Le repère Défenseur (commit 3a5afcd pour la silhouette d'origine).
-   En jeu, la carte reste PLEINE : l'intérieur du cadre doit être opaque, comme
-   chaque autre créature. La ancienne découpe en silhouette de bouclier rendait
-   le cadre transparent — le plateau se voyait à travers la carte, les pastilles
-   d'attaque et de défense flottaient sans support. Le Défenseur se lit
-   désormais à deux repères solides : l'écusson de bronze posé sur la peinture
-   (ci-dessous, découpé dans le SVG fourni) et la pierre d'effet pulsante qui
-   explique déjà le mot-clé. Les pierres, chiffres, zones de clic et animations
-   de combat ne sont plus rognés. */
-.rpg-card.rpg-carte-bouclier::after,
-.moba .moba__slot.has-creature.rpg-carte-bouclier:not(.rpg-card)::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(180deg, rgba(255, 224, 92, .52), rgba(215, 172, 104, .26));
-  mask: url('./assets/bouclier-defenseur.svg') center 52% / 74% auto no-repeat;
-  -webkit-mask: url('./assets/bouclier-defenseur.svg') center 52% / 74% auto no-repeat;
-  opacity: .72;
-}
-
+/* Les Défenseurs gardent leur peinture intacte, sans écusson coloré. Leur
+   contour animé est rendu par RpgContourDefenseur ; la pierre reste lisible. */
 /* Une pulsation douce met en évidence la pierre, sans faire disparaître son
    pictogramme ni animer les autres effets de la carte. */
 .rpg-card-icone[data-effet='defenseur'] .rpg-effet-icone {

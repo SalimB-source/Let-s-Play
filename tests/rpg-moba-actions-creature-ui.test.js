@@ -1,0 +1,59 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import React, { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { JSDOM } from 'jsdom';
+import { createServer } from 'vite';
+
+test('Conquête : clic sur un Défenseur, préparation et envoi au cimetière', async () => {
+  const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost/', pretendToBeVisual: true });
+  const keys = ['window', 'document', 'navigator', 'HTMLElement', 'Element', 'Node', 'requestAnimationFrame', 'cancelAnimationFrame', 'IS_REACT_ACT_ENVIRONMENT'];
+  const previous = Object.fromEntries(keys.map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+  Object.assign(globalThis, { window: dom.window, document: dom.window.document, HTMLElement: dom.window.HTMLElement, Element: dom.window.Element, Node: dom.window.Node, requestAnimationFrame: dom.window.requestAnimationFrame.bind(dom.window), cancelAnimationFrame: dom.window.cancelAnimationFrame.bind(dom.window), IS_REACT_ACT_ENVIRONMENT: true });
+  Object.defineProperty(globalThis, 'navigator', { value: dom.window.navigator, configurable: true });
+  dom.window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
+  dom.window.HTMLMediaElement.prototype.play = () => Promise.resolve();
+  dom.window.HTMLMediaElement.prototype.pause = () => {};
+  dom.window.HTMLMediaElement.prototype.load = () => {};
+  const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
+  let root;
+  try {
+    const { default: Board } = await vite.ssrLoadModule('/src/games/RpgMobaBoard.jsx');
+    const { RPG_RENDU_MOBA } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
+    const local = await vite.ssrLoadModule('/src/games/rpgMobaLocal.js');
+    let d;
+    const initialiser = () => (d = local.rpgMobaNouveauDuel({ joueurDeck: Array(30).fill('gardienne-des-portes-de-sable'), sorcierDeck: Array(30).fill('gardienne-des-portes-de-sable'), joueurCouleurs: ['sable'], sorcierCouleurs: ['sable'], rng: () => .5 }));
+    const props = { initialiser, onQuitter() {}, rendu: { TableCard: RPG_RENDU_MOBA.TableCard, HoverCardPreview: RPG_RENDU_MOBA.HoverCardPreview }, sonActif: false };
+    root = createRoot(document.getElementById('root'));
+    const render = () => act(async () => root.render(React.createElement(Board, props)));
+    const click = async el => { assert.ok(el, 'commande présente'); assert.equal(el.disabled, false); await act(async () => el.click()); };
+    await render();
+    await click(document.querySelector('.moba__mulligan .moba__primary'));
+    d.numeroTour = 10; d.premierTour = false; d.joueur.main = ['garde-du-voile'];
+    const pose = local.rpgMobaJouerCreature(d, 'joueur', 'garde-du-voile', 'right', 0);
+    assert.ok(pose.ok, JSON.stringify(pose)); pose.entite.malInvocation = false;
+    await render();
+    const carte = () => document.querySelector(`[data-moba-entity="${pose.entite.id}"] .rpg-card`);
+    await click(carte());
+    assert.equal(document.querySelector('.rpg-card__effet-btn--atk'), null);
+    await click(document.querySelector('.rpg-card__effet-btn--oeil'));
+    assert.equal(pose.entite.contrePrepare, true);
+    await click(carte());
+    await click(document.querySelector('.rpg-card__effet-btn--cimetiere'));
+    assert.ok(d.joueur.cimetiere.includes('garde-du-voile'));
+    assert.equal(local.rpgMobaPlacementCoherent(d), true);
+    d.moba.creaturesJouees.joueur = false; d.joueur.main = ['chien-du-guet'];
+    const chien = local.rpgMobaJouerCreature(d, 'joueur', 'chien-du-guet', 'right', 0);
+    assert.ok(chien.ok, JSON.stringify(chien));
+    await render();
+    await click(document.querySelector(`[data-moba-entity="${chien.entite.id}"] .rpg-card`));
+    assert.ok(document.querySelector('.rpg-card__effet-btn--atk'));
+    assert.equal(document.querySelector('.rpg-card__effet-btn--effet'), null);
+    await click(document.querySelector('.rpg-card__effet-btn--cimetiere'));
+    assert.ok(d.joueur.cimetiere.includes('chien-du-guet'));
+  } finally {
+    if (root) await act(async () => root.unmount());
+    await vite.close(); dom.window.close();
+    for (const [key, descriptor] of Object.entries(previous)) { if (descriptor) Object.defineProperty(globalThis, key, descriptor); else delete globalThis[key]; }
+  }
+});

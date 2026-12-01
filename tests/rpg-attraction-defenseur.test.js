@@ -23,7 +23,7 @@ test('Duel et PvP : l’attraction suit les colonnes, les deux camps et les exce
     gardien.envol = true;
     assert.equal(attractionsDefenseur(d).has('joueur:a'), false, 'un Défenseur volant inaccessible ne leurre pas une mêlée');
     a.distance = true;
-    assert.equal(attractionsDefenseur(d).has('joueur:a'), false, 'les créatures à distance ne bougent pas');
+    assert.equal(attractionsDefenseur(d).has('joueur:a'), true, 'un tireur peut viser un Défenseur volant');
     gardien.envol = false; gardien.infiltration = true; a.distance = false;
     assert.equal(attractionsDefenseur(d).has('joueur:a'), false);
     a.clairvoyance = true;
@@ -59,7 +59,7 @@ test('Conquête : seule une voie partagée active attire ; Infiltration et voies
   assert.equal(result.get('joueur:a')?.defenseurId, 'garde', 'centre conquis et flanc actif');
 });
 
-test('seules les créatures de mêlée bougent, pas les tirs ni les attaques ciblées', () => {
+test('les tirs et les attaques ciblées indiquent aussi les Défenseurs prioritaires', () => {
   const melee = creature('melee', { emplacement: 1 });
   const tir = creature('tir', { emplacement: 1, distance: true });
   const ciblee = creature('ciblee', { emplacement: 1, coupRapide: true });
@@ -67,8 +67,8 @@ test('seules les créatures de mêlée bougent, pas les tirs ni les attaques cib
   const d = duel([melee, tir, ciblee], [garde], { modeMana: 'essai', lignes: true });
   const resultat = attractionsDefenseur(d);
   assert.ok(resultat.has('joueur:melee'));
-  assert.equal(resultat.has('joueur:tir'), false);
-  assert.equal(resultat.has('joueur:ciblee'), false);
+  assert.equal(resultat.get('joueur:tir')?.defenseurId, 'garde');
+  assert.equal(resultat.get('joueur:ciblee')?.defenseurId, 'garde');
 });
 
 test('plusieurs Défenseurs : la cible visible est stable, proche et mise à jour', () => {
@@ -77,6 +77,7 @@ test('plusieurs Défenseurs : la cible visible est stable, proche et mise à jou
   const proche = creature('proche', { emplacement: 1, defenseur: true });
   const d = duel([a], [gauche, proche], { modeMana: 'essai', lignes: true });
   assert.equal(attractionsDefenseur(d).get('joueur:a')?.defenseurId, 'proche');
+  assert.deepEqual(attractionsDefenseur(d).get('joueur:a').defenseurs.map(x => x.id), ['proche', 'gauche']);
   d.sorcier.creatures = [proche, gauche];
   assert.equal(attractionsDefenseur(d).get('joueur:a')?.defenseurId, 'proche');
   proche.defenseur = false;

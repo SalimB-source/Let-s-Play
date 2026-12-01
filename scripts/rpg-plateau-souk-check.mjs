@@ -28,7 +28,7 @@ dom.window.HTMLMediaElement.prototype.load = () => {};
 try {
   const { checkPlateauSouk } = await import('../node_modules/.cache/rpg-plateau-souk/rpg-plateau-souk-smoke.js');
   await checkPlateauSouk(assert);
-  console.log('Place du Souk : quatre étages, récit, choix de profil et duel en ligne vérifiés.');
+  console.log('Conquête : quatre étages du Souk, profil et variante vérifiés ; duel classique, récit et duel en ligne préservés.');
 } finally {
   dom.window.close();
 }

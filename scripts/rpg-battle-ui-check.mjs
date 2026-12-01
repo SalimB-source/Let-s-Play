@@ -986,7 +986,7 @@ assert.match(plateauxSource, /id: 'erg-du-sahara'[\s\S]*?fichier: 'plateau-erg-d
   'le désert du Sahara est un plateau déclaré, avec son fond dans public/');
 const choixPlateauPartie = battlePage.slice(
   battlePage.indexOf('const resolutionPlateaux = resoudrePlateauxDuDuel'),
-  battlePage.indexOf('const plateau = resolutionPlateaux.joueur.plateau'),
+  battlePage.indexOf('const plateau = etageCourant && !campagneEffective'),
 );
 assert.match(choixPlateauPartie, /deckJoueur: deckEssai \?\? \(modeTutoriel \? deckJoueurSelectionne : joueurDeck \?\? deckJoueurSelectionne\)/,
   'le tutoriel et les duels historiques tirent leur plateau comme avant ; l’essai utilise son deck');

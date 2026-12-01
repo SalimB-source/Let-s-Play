@@ -82,8 +82,43 @@ test('les actions de créature restent indépendantes de la carte, même équip�
       assert.equal(document.querySelector('.rpg-card__effet-menu'), null);
     }
     assert.equal(attaques, 2); assert.equal(activations, 2); assert.equal(ferme, 2);
+    for (const defenseur of [
+      { ...entite, defenseurAccorde: true },
+      { ...entite, carteId: 'gardien-de-la-porte-ardente', name: 'Gardien de la porte ardente' },
+    ]) {
+      await render(defenseur);
+      const menu = document.querySelector('.rpg-card__effet-menu');
+      assert.equal(menu.querySelector('.rpg-card__effet-btn--atk'), null, 'aucun bouton d’attaque pour un Défenseur');
+      assert.equal(menu.querySelectorAll('button').length, 1);
+      const effet = menu.querySelector('.rpg-card__effet-btn--effet');
+      assert.ok(effet && !effet.disabled, 'l’effet activé reste disponible');
+      assert.ok(document.querySelector('.rpg-card__stat--atk'), 'la statistique d’attaque reste visible pour la riposte');
+      await act(async () => effet.click());
+      assert.equal(attaques, 2, 'l’effet ne lance aucune attaque');
+    }
+    assert.equal(activations, 4);
+    await render(entite);
+    assert.ok(document.querySelector('.rpg-card__effet-btn--atk'), 'le bouton revient si Défenseur est retiré');
     await render(entite, true, false);
     assert.equal(document.querySelector('.rpg-card__effet-menu'), null, 'action indisponible');
+    let envois = 0, preparations = 0;
+    const renderActions = entity => act(async () => root.render(React.createElement('div', { className: 'rpg-battle' },
+      React.createElement('div', { className: 'card-table' }, React.createElement(TableCard, {
+        entite: entity, cote: 'joueur', effetMenuOuvert: true, onClick: () => attaques++,
+        onEnvoyerCimetiere: () => envois++, onPreparerContre: entity.carteId === 'garde-du-voile' ? () => preparations++ : null,
+      })) )));
+    await renderActions({ ...entite, carteId: 'chien-du-guet' });
+    assert.ok(document.querySelector('.rpg-card__effet-btn--atk'), 'attaque même sans effet activé');
+    assert.equal(document.querySelector('.rpg-card__effet-btn--effet'), null);
+    const crane = document.querySelector('.rpg-card__effet-btn--cimetiere');
+    await act(async () => crane.dispatchEvent(new dom.window.MouseEvent('mouseover', { bubbles: true })));
+    assert.match(document.getElementById(crane.getAttribute('aria-describedby')).textContent, /Envoyer la créature au cimetière/);
+    await act(async () => crane.click()); assert.equal(envois, 1);
+    await renderActions({ ...entite, carteId: 'garde-du-voile' });
+    assert.equal(document.querySelector('.rpg-card__effet-btn--atk'), null, 'Défenseur sans attaque');
+    assert.ok(document.querySelector('.rpg-card__effet-btn--cimetiere'), 'Défenseur peut quitter le champ');
+    const oeil = document.querySelector('.rpg-card__effet-btn--oeil');
+    assert.ok(oeil); await act(async () => oeil.click()); assert.equal(preparations, 1);
   } finally {
     if (root) await act(async () => root.unmount());
     await vite.close(); dom.window.close();
@@ -132,6 +167,23 @@ test('duel PvP : ouvrir puis choisir attaque ou effet de Salem', async () => {
     await click(document.querySelector('.rpg-card__effet-btn--effet'));
     assert.equal(document.querySelector('.rpg-card__effet-menu'), null);
     assert.ok(intentions.some(i => i.type === 'activer' && i.entiteId === pose.entite.id && i.cibleId === null), JSON.stringify(intentions));
+
+    await act(async () => root.unmount()); root = createRoot(document.getElementById('root'));
+    const d2 = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], modeMana: RPG_MODE_MANA_ESSAI, joueurCouleurs: ['sable'], sorcierCouleurs: ['sable'], lignes: true, pvp: true });
+    Object.assign(d2, { mulliganFait: { joueur: true, sorcier: true }, manaEssaiDemarre: true, tour: 'joueur', numeroTour: 10, premierTour: false, phase: 'principale' });
+    const chien = { ...pose.entite, id: 'chien-test', carteId: 'chien-du-guet', name: 'Chien du guet', emplacement: 3, ready: true, malInvocation: false, activationUtiliseeMatch: false, activationUtiliseeCeTour: false, attaquee: false };
+    const garde = { ...chien, id: 'garde-test', carteId: 'garde-du-voile', name: 'Garde du voile', emplacement: 4 };
+    d2.joueur.creatures = [chien, garde];
+    await act(async () => root.render(React.createElement(Page, { pvp: { vue: d2, seq: 1, onIntention: async i => { intentions.push(i); return { ok: true }; }, onQuitter() {}, onAbandon() {} } })));
+    await click(document.querySelector('[data-entity-id="garde-test"]'));
+    assert.equal(document.querySelector('.rpg-card__effet-btn--atk'), null);
+    await click(document.querySelector('.rpg-card__effet-btn--oeil'));
+    assert.ok(intentions.some(i => i.type === 'preparer-contre' && i.entiteId === garde.id));
+    await click(document.querySelector('[data-entity-id="chien-test"]'));
+    assert.ok(document.querySelector('.rpg-card__effet-btn--atk'));
+    assert.equal(document.querySelector('.rpg-card__effet-btn--effet'), null);
+    await click(document.querySelector('.rpg-card__effet-btn--cimetiere'));
+    assert.ok(intentions.some(i => i.type === 'envoyer-cimetiere' && i.entiteId === chien.id));
   } finally {
     if (root) await act(async () => root.unmount());
     await vite.close(); dom.window.close();

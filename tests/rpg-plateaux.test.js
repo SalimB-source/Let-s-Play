@@ -497,8 +497,8 @@ test('la page découpe la table : chaque camp reçoit le plateau de son deck', (
     'toute table musicale lance sa piste, duel du récit comme duel libre');
   assert.match(page, /const resolutionPlateaux = resoudrePlateauxDuDuel\(\{/,
     'la page résout un plateau par camp au lancement de la partie');
-  assert.match(page, /const plateau = resolutionPlateaux\.joueur\.plateau;/,
-    'le plateau du joueur reste le principal (musique, décor 3D)');
+  assert.match(page, /const plateau = etageCourant && !campagneEffective\s*\? resolutionPlateaux\.adversaire\.plateau : resolutionPlateaux\.joueur\.plateau;/,
+    'en Conquête le plateau adverse couvre toute la table ; les autres modes gardent le plateau du joueur');
   assert.match(page, /setPlateauAdverseId\(resolutionPlateaux\.adversaire\.plateau\.id\)/,
     'le plateau adverse est mémorisé pour la moitié haute de la table');
   assert.match(page, /const plateauDecoupe = plateauAdverse\.id !== plateau\.id;/,

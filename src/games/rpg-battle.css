@@ -7174,9 +7174,9 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
    main et grossit un peu, comme pincée entre deux doigts. Le TRAJET : la
    trajectoire bombe vers le haut — la carte passe au-dessus de la table, son
    ombre s'en éloigne — et sa taille rejoint déjà celle de sa destination.
-   La POSE : elle se cale exactement sur son emplacement, à la taille du
-   plateau, sans rebond. La durée ne change pas (0,68 s) : elle est le
-   métronome du moteur, qui libère la carte à la fin du vol. */
+   La POSE : elle se centre sur son emplacement sans déformer sa face portrait,
+   même si la destination est une carte paysage. La durée reste de 0,68 s :
+   c'est le métronome du moteur, qui libère la carte à la fin du vol. */
 @keyframes rpg-card-flight-to-table {
   0% {
     opacity: 1;
@@ -7192,16 +7192,13 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
     opacity: 1;
     transform:
       translate3d(calc(var(--rpg-flight-dx) * .46), calc(var(--rpg-flight-dy) * .46 - 34px), 0)
-      scale(
-        calc(1 + (var(--rpg-flight-scale-x) - 1) * .62),
-        calc(1 + (var(--rpg-flight-scale-y) - 1) * .62)
-      );
+      scale(calc(1 + (var(--rpg-flight-scale) - 1) * .62));
     filter: brightness(1.14) drop-shadow(0 18px 16px rgba(0, 0, 0, .5));
   }
   100% {
     opacity: 1;
     transform: translate3d(var(--rpg-flight-dx), var(--rpg-flight-dy), 0)
-      scale(var(--rpg-flight-scale-x), var(--rpg-flight-scale-y));
+      scale(var(--rpg-flight-scale));
     filter: brightness(1.08) saturate(1.08);
   }
 }
@@ -16653,6 +16650,22 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   line-height: 1;
 }
 
+.rpg-card__contre-prepare {
+  position: absolute;
+  z-index: 15;
+  top: 5px;
+  right: 5px;
+  padding: 3px 5px;
+  border: 1px solid #dfc18e;
+  border-radius: 50%;
+  background: #141824;
+  color: #fce9b9;
+  font-size: 16px;
+  line-height: 1;
+  pointer-events: none;
+}
+.rpg-card__effet-btn--oeil:disabled { opacity: .6; cursor: default; }
+
 .rpg-card__effet-btn:hover {
   filter: brightness(1.14);
   transform: translateY(-1px);
@@ -17035,26 +17048,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   list-style: none;
   background: transparent;
   border: none;
-}
-
-/* Forme de bouclier pour les créatures Défenseur : clip-path sur l'art uniquement pour ne pas rogner les icônes, sans cadre gris */
-.rpg-card.has-garde,
-.rpg-card.rpg-carte-bouclier {
-  background: transparent !important;
-  border: none !important;
-  outline: none !important;
-  box-shadow: none !important;
-}
-.rpg-card.has-garde .rpg-card__art {
-  clip-path: polygon(0% 0%, 100% 0%, 100% 72%, 50% 100%, 0% 72%);
-}
-.rpg-creature-slot:has(> .rpg-card.has-garde) {
-  filter:
-    drop-shadow(2px 0 0 #8b5a2b)
-    drop-shadow(-2px 0 0 #8b5a2b)
-    drop-shadow(0 2px 0 #8b5a2b)
-    drop-shadow(0 -2px 0 #8b5a2b)
-    drop-shadow(0 10px 16px rgba(0, 0, 0, 0.82));
 }
 
 .rpg-fx-video {

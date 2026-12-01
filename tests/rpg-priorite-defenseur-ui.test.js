@@ -51,10 +51,10 @@ for (const complet of [false, true]) test(`Conquête ${complet ? 'partagée' : '
     assert.match(bouton(garde.id).getAttribute('aria-description'), /ne peut pas attaquer/);
     assert.equal(bouton(attaquant.id).querySelector('[data-contour-defenseur]'), null);
     assert.equal(signal()?.dataset.attractionDefenseur, garde.id, 'signal continu avant toute sélection');
-    assert.match(bouton(attaquant.id).getAttribute('aria-description'), /Attirée vers/);
+    assert.match(bouton(attaquant.id).getAttribute('aria-description'), /Défenseur prioritaire/);
     assert.equal(bouton(autre.id).querySelector('[data-attraction-defenseur]'), null, 'pas de Défenseur sur la voie éloignée');
     attaquant.coupRapide = true; await render();
-    assert.equal(signal(), null, 'les attaques ciblées ne reçoivent pas le mouvement de mêlée');
+    assert.equal(signal()?.dataset.attractionDefenseur, garde.id, 'une attaque ciblée indique aussi le Défenseur prioritaire');
     await click(bouton(attaquant.id));
     assert.equal(bouton(garde.id).dataset.defenseurCiblage, 'prioritaire');
     assert.equal(bouton(autre.id).dataset.defenseurCiblage, 'protegee');
@@ -93,7 +93,7 @@ test('la carte de Duel garde ses clics sous les repères', async () => {
     assert.match(carte.getAttribute('aria-description'), /prioritaire/i);
     assert.ok(carte.querySelector('.rpg-priorite-defenseur--prioritaire'));
     assert.equal(carte.querySelector('[data-attraction-defenseur]').dataset.attractionDefenseur, 'garde');
-    assert.match(carte.getAttribute('aria-description'), /Attirée vers la Gardienne/);
+    assert.match(carte.getAttribute('aria-description'), /Défenseur prioritaire : la Gardienne/);
     await act(async () => carte.click()); assert.equal(clics, 1);
   } finally {
     if (root) await act(async () => root.unmount());
