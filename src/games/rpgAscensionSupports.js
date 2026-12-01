@@ -16,7 +16,7 @@ export const RPG_ASCENSION_SUPPORT_CREATURES = Object.freeze([
     cost: 2, atk: 1, def: 2, rarity: 'inhabituelle',
     typeLine: 'Créature — Humain · Éclaireur',
     arrivee: { type: 'choix-zone', zone: 'cimetiere', destination: 'main', elements: ['braise', 'sable', 'tenebres'] },
-    text: 'À son arrivée : choisissez une créature Braise, Sable ou Ténèbres dans votre cimetière et renvoyez-la dans votre main.',
+    text: 'À son arrivée : choisissez une créature Braise, Sable ou Ténèbres dans votre cimetière et renvoyez-la dans votre main. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
     flavor: 'Il connaît les chemins que les scorpions empruntent sous le sable.',
   }),
 ]);

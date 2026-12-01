@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a85d25"/><stop offset=".5" stop-color="#663015"/><stop offset="1" stop-color="#32140d"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#fff0a4"/><stop offset=".45" stop-color="#dba746"/><stop offset="1" stop-color="#7b4918"/></linearGradient>
+    <linearGradient id="lid" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b87935"/><stop offset="1" stop-color="#512314"/></linearGradient>
+  </defs>
+  <ellipse cx="32" cy="57" rx="27" ry="5" fill="#100905" opacity=".65"/>
+  <path d="M7 25 15 19 59 22 55 29 55 49 47 56 7 51Z" fill="#24100b" stroke="#1e0c08" stroke-width="2"/>
+  <path d="M47 29 58 24 58 46 47 53Z" fill="#432013" stroke="#d1983a" stroke-width="2"/>
+  <path d="M7 27h40v26H7z" fill="url(#wood)" stroke="#c5913f" stroke-width="2"/>
+  <path d="M7 34h40M8 46h39" fill="none" stroke="#30140e" stroke-width="2" opacity=".7"/>
+  <path d="M7 25c1-10 7-15 20-15h10c11 0 18 4 21 12l-11 7H7Z" fill="url(#lid)" stroke="#d8a343" stroke-width="2"/>
+  <path d="M7 25h40l11-4v7l-11 5H7z" fill="url(#gold)" stroke="#5c3216" stroke-width="1.5"/>
+  <path d="M13 14v39M40 11v42" stroke="#28130b" stroke-width="6"/><path d="M13 14v39M40 11v42" stroke="url(#gold)" stroke-width="4"/>
+  <path d="M25 24h10v12H25z" rx="2" fill="url(#gold)" stroke="#4c290f" stroke-width="1.5"/><circle cx="30" cy="29" r="1.6" fill="#35200e"/><path d="M29 30h2l1 3h-4z" fill="#35200e"/>
+  <path d="M10 19c4-5 9-6 16-6" fill="none" stroke="#ffe2a0" stroke-width="1.5" opacity=".65" stroke-linecap="round"/>
+</svg>

@@ -63,9 +63,9 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
         ? 'Une créature alliée ciblée reçoit un bouclier : le prochain effet de créature adverse qui l’atteint est bloqué.'
         : 'Vous recevez un bouclier : les prochains dégâts qui vous atteignent sont bloqués.';
     case 'renvoi-main':
-      return 'Renvoie une créature ciblée dans la main de son propriétaire.';
+      return 'Renvoie une créature ciblée dans la main de son propriétaire. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.';
     case 'retour-main':
-      return `Renvoyez une créature adverse ciblée dans la main de son propriétaire${effet.pioche ? `, puis piochez ${nombreCartes(Number(effet.pioche))}` : ''}.`;
+      return `Renvoyez une créature adverse ciblée dans la main de son propriétaire${effet.pioche ? `, puis piochez ${nombreCartes(Number(effet.pioche))}` : ''}. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.`;
     case 'retour-apres-tours':
     case 'exil-temporaire':
       return 'Renvoyez une créature ciblée dans la main de son propriétaire.';
@@ -172,7 +172,7 @@ export function texteActivation(carte) {
     return `Effet-réponse (${activation.nom}) — Contrez ${quoi}${bonus}. À votre tour, préparez le contre avec l’œil : la créature renonce à attaquer. Activez en réponse au tour adverse ; la préparation expire à votre prochain tour. Une fois par présence, sauf au premier tour du joueur qui commence ou après avoir attaqué.`;
   }
   if (forme && effet?.type === 'retour-main' && effet.exclutType === 'Vampire') {
-    return `${nom}${prix}Dans une rangée choisie, renvoyez les créatures sauf les Vampires dans la main de leur propriétaire.`;
+    return `${nom}${prix}Dans une rangée choisie, renvoyez les créatures sauf les Vampires dans la main de leur propriétaire. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.`;
   }
   if (forme && effet?.type === 'destruction-coutmax' && effet.gel) {
     return `${nom}${prix}Dans un carré, détruisez les créatures de coût ${effet.coutMax} ou moins, puis gelez les survivantes de ce carré.`;

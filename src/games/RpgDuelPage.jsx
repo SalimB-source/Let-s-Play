@@ -98,6 +98,7 @@ import './rpg-accueil-portrait.css';
 import './rpg-navigation-bas.css';
 import './rpg-or.css';
 import { ManaCost, RpgGoldCounter } from './RpgOr.jsx';
+import { rpgProchainRevenuOr } from './rpgRevenuOr.js';
 import { CompteurCarte, PlaqueVie } from './RpgVieCompteurs.jsx';
 import useRpgMythicImpact from './useRpgMythicImpact.js';
 import FullscreenIcon from './FullscreenIcon.jsx';
@@ -15892,12 +15893,12 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           <CardPile count={nbDeckJoueur} label="Paquet" variant="deck" drawing={piochesJoueur.length > 0} drawToken={tokenPiocheJoueur} />
         </div>
 
-        <div role="group" aria-label={`${nomJoueurAffiche} : ${duel.joueur.pv} points de vie, ${duel.joueur.or ?? 0} pièces d’or${duel.joueur.bouclier ? `, ${duel.joueur.bouclier} de bouclier` : ''}`}
+        <div role="group" aria-label={`${nomJoueurAffiche} : ${duel.joueur.pv} points de vie, ${duel.joueur.or ?? 0} pièces d’or, prochain tour : +${rpgProchainRevenuOr(duel)} or de base, ${nbDeckJoueur} cartes dans le paquet, ${duel.joueur.cimetiere.length} au cimetière${duel.joueur.bouclier ? `, ${duel.joueur.bouclier} de bouclier` : ''}`}
           className={`rpg-wizard-plate rpg-wizard-plate--joueur${inviteActionJoueur?.ciblageVisuel && inviteActionJoueur.action ? ' is-ciblable' : ''}${sortJoue?.cible.targetPlate === 'joueur' || annonceViseVotrePlate ? ' is-spell-target' : ''}${classeSoinPlaque(soinJoueur)}`} title="Vous"
           data-soin={soinJoueur ? soinJoueur.montant : undefined}
           data-tutorial-target={cibleTutoriel('player-health') ? 'player-health' : undefined}>
           <span className={`rpg-wizard-plate__avatar rpg-wizard-plate__avatar--joueur${eclatementPlateauJoueur ? ' is-eclatant' : ''}`} data-scene-avatar="joueur" aria-hidden="true"><img src={avatarPlateauJoueur} alt="" />{eclatementPlateauJoueur && <RpgAvatarEclatement image={avatarPlateauJoueur} camp="joueur" replique={repliqueJoueur} />}</span>
-          <RpgGoldCounter montant={duel.joueur.or ?? 0} label="Votre or" /><span className="rpg-wizard-plate__profile-name">{nomJoueurAffiche}</span>
+          <RpgGoldCounter montant={duel.joueur.or ?? 0} label="Votre or" prochainRevenu={rpgProchainRevenuOr(duel)} /><span className="rpg-wizard-plate__profile-name">{nomJoueurAffiche}</span>
           <span className="rpg-wizard-plate__identity"><strong>{modePvp ? nomJoueurAffiche : 'VOUS'}</strong><small>{deckJoueurAffiche.name} · {deckColorGlyph(deckJoueurAffiche)} {deckColorLabel(deckJoueurAffiche)}</small></span>
           <PlaqueVie
             pv={duel.joueur.pv}

@@ -771,3 +771,39 @@
 .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-creature-slot:hover > .rpg-card:not(.is-attaquee) {
   transform: rotateX(0deg) translateY(-6px) scale(1.04);
 }
+
+/* Les piles accompagnent leur portrait sur le rail de gauche, en dehors des
+   rangées de cartes. Le tactile conserve ses zones compactes existantes. */
+.rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table > .rpg-card-piles--opponent,
+.rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table > .rpg-card-piles--player,
+.rpg-battle[data-scene="duel"][data-mode-mana="essai"]:not(.rpg-battle--touch) .card-table > .rpg-card-piles--player {
+  left: calc(14px + var(--rpg-avatar-plateau, clamp(84px, 10.4vw, 140px)) * .88 + 8px);
+  right: auto;
+  transform: none;
+}
+.rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table > .rpg-card-piles--opponent { top: 14px; bottom: auto; }
+.rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table > .rpg-card-piles--player,
+.rpg-battle[data-scene="duel"][data-mode-mana="essai"]:not(.rpg-battle--touch) .card-table > .rpg-card-piles--player { top: auto; bottom: 185px; }
+
+/* Laiton vieilli, reflet et ombre pour donner de la profondeur au portrait. */
+.rpg-battle[data-scene="duel"] .rpg-wizard-plate .rpg-wizard-plate__avatar::before {
+  background-image: radial-gradient(circle at 35% 22%, #fff0b3, #d4a651 38%, #70401e 79%, #321c13);
+  box-shadow: 0 5px 10px #000d, 0 0 0 2px #27150d, 0 0 0 4px #986b30,
+    0 0 0 5px #e8c77d, inset 0 2px 4px #fff0a099, inset 0 -5px 8px #2e160dbb;
+}
+.rpg-battle[data-scene="duel"] .rpg-wizard-plate__avatar img { filter: drop-shadow(0 3px 3px #1b0e0aaa) contrast(1.05); }
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table > .rpg-card-piles {
+    gap: 4px;
+  }
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-card-piles .rpg-card-pile {
+    min-width: 0;
+    padding: 3px 4px;
+    gap: 1px;
+    font-size: 10px;
+  }
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-card-piles .rpg-card-pile__stack,
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-card-piles .rpg-card-pile__card { width: 27px; height: 36px; }
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-card-piles .rpg-card-pile small { font-size: 9px; }
+
+.rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-card-piles .rpg-card-pile { width: 48px; box-sizing: border-box; }
+.rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-card-piles .rpg-card-pile small { letter-spacing: 0; font-family: system-ui, sans-serif; }

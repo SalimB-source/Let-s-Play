@@ -102,3 +102,98 @@
   .moba__gold-reserves { gap: 3px; }
   .moba__gold-reserve { gap: 2px; font-size: 9px; }
 }
+
+/* Le coffre signale la réserve ; les pièces restent réservées aux coûts. */
+.rpg-gold-counter__revenu {
+  display: inline-block;
+  color: #ffe3a1;
+  font: 700 11px/1.2 system-ui, sans-serif;
+  text-transform: none;
+  white-space: nowrap;
+}
+.rpg-gold-counter__revenu small { font: inherit; color: #d8c294; }
+.rpg-gold-counter__revenu-court { display: none; }
+.rpg-wizard-plate .rpg-gold-counter__revenu {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 3px);
+  padding: 3px 6px;
+  border: 1px solid #a87b3b;
+  border-radius: 6px;
+  background: #1b120df2;
+  box-shadow: 0 2px 5px #000a;
+}
+@media (max-width: 620px), (hover: none) and (pointer: coarse) {
+  .rpg-gold-counter__revenu { font-size: 10px; }
+}
+
+/* Ne pas élargir l'en-tête déjà compact de la Conquête. */
+.moba .rpg-gold-counter:has(.rpg-gold-counter__revenu) { position: relative; }
+.moba .rpg-gold-counter__revenu {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 3px);
+  padding: 3px 6px;
+  border: 1px solid #a87b3b;
+  border-radius: 6px;
+  background: #1b120df2;
+  box-shadow: 0 2px 5px #000a;
+}
+
+/* Réserver la place de l'annonce à l'écart des piles et des PV. */
+.rpg-battle:not(.rpg-battle--touch) .rpg-wizard-plate .rpg-gold-counter__revenu {
+  bottom: calc(100% + var(--rpg-avatar-plateau, 100px) - 20px);
+}
+@media (orientation: landscape) {
+  .rpg-battle--touch .rpg-wizard-plate .rpg-gold-counter__revenu {
+    left: calc(100% + 2px);
+    top: auto;
+    bottom: 0;
+    width: auto;
+    padding: 0;
+    font-size: 8.5px;
+    line-height: 1.1;
+    white-space: nowrap;
+    text-align: center;
+  }
+}
+@media (orientation: portrait) {
+  /* La capsule masque son débordement : intégrer l'annonce dans sa colonne
+     centrale plutôt que la laisser sous les commandes du téléphone. */
+  .rpg-battle--touch .rpg-wizard-plate--joueur > .rpg-gold-counter:has(.rpg-gold-counter__revenu) {
+    position: static;
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
+    min-height: 0;
+    width: fit-content;
+    padding: 0 3px;
+    gap: 1px;
+  }
+  .rpg-battle--touch .rpg-wizard-plate--joueur .rpg-gold-counter:has(.rpg-gold-counter__revenu) .rpg-gold-counter__piece { width: 17px; height: 17px; flex-basis: 17px; }
+  .rpg-battle--touch .rpg-wizard-plate--joueur .rpg-gold-counter:has(.rpg-gold-counter__revenu) .rpg-gold-counter__montant { font-size: 13px; }
+  .rpg-battle--touch .rpg-wizard-plate--joueur .rpg-gold-counter__revenu {
+    position: static;
+    width: auto;
+    padding: 0;
+    white-space: normal;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    font-size: 9px;
+    line-height: 1;
+    text-align: left;
+  }
+  .rpg-battle--touch .rpg-wizard-plate--joueur .rpg-wizard-plate__zones { display: none !important; }
+}
+
+@media (orientation: portrait) and (max-width: 360px) {
+  .rpg-battle--touch .rpg-gold-counter__revenu-long { display: none; }
+  .rpg-battle--touch .rpg-gold-counter__revenu-court { display: block; white-space: nowrap; font-size: 8.5px; line-height: 1; }
+  .rpg-battle--touch .rpg-wizard-plate--joueur .rpg-gold-counter:has(.rpg-gold-counter__revenu) .rpg-gold-counter__piece { width: 14px; height: 14px; flex-basis: 14px; }
+}
+
+@media (orientation: landscape) {
+  .rpg-battle--touch .rpg-gold-counter__revenu-long { display: none; }
+  .rpg-battle--touch .rpg-gold-counter__revenu-court { display: block; white-space: nowrap; }
+}

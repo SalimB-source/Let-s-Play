@@ -121,7 +121,7 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
     rarity: 'commune',
     abordage: 1,
     typeLine: 'Créature — Humain · Raïs',
-    text: 'Abordage 1 — quand le Raïs arrive en jeu, la créature adverse ciblée de coût 1 ou moins est prise en sa cale (face visible) : elle ne déclenche rien. La cale s’ouvre quand le Raïs quitte la table : détruit, il rend la détenue EN JEU, avec l’attaque et la défense qu’elle avait à la prise et sans effet d’arrivée ; exilé ou renvoyé en main, il la rend en main.',
+    text: 'Abordage 1 — quand le Raïs arrive en jeu, la créature adverse ciblée de coût 1 ou moins est prise en sa cale (face visible) : elle ne déclenche rien. La cale s’ouvre quand le Raïs quitte la table : détruit, il rend la détenue EN JEU, avec l’attaque et la défense qu’elle avait à la prise et sans effet d’arrivée ; exilé ou renvoyé en main, il la rend en main. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
     flavor: 'Il ne coule jamais ce qu’il peut vendre.',
   }),
   carte({
@@ -177,7 +177,7 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
 
     abordage: 2,
     typeLine: 'Créature — Navire · Cotre',
-    text: 'Rapidité. Abordage 2 — quand le Cotre arrive en jeu, la créature adverse ciblée de coût 2 ou moins est prise en sa cale : elle ne déclenche rien.',
+    text: 'Rapidité. Abordage 2 — quand le Cotre arrive en jeu, la créature adverse ciblée de coût 2 ou moins est prise en sa cale : elle ne déclenche rien. Si la carte détenue revient en main, son propriétaire récupère en or la moitié de son coût imprimé, arrondie à l’inférieur.',
     flavor: 'Deux voiles latines, une seule promesse : personne ne le rattrape.',
   }),
   carte({
@@ -223,7 +223,7 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
     abordage: 4,
     cargaison: 1,
     typeLine: 'Créature — Navire · Galion',
-    text: 'Attaque ciblée — quand il est sélectionné pour attaquer, il peut frapper une créature adverse de votre choix avant le combat (15 % de chances de rater ; il touche à 100 % contre l’adversaire) : il lui inflige ses dégâts d’attaque, sans riposte, et son attaque s’arrête là. Abordage 4 — quand le Galion arrive en jeu, la créature adverse ciblée de coût 4 ou moins est prise en sa cale : elle ne déclenche rien. Cargaison 1 — Quand le Galion meurt ou est pris en cale, piochez une carte.',
+    text: 'Attaque ciblée — quand il est sélectionné pour attaquer, il peut frapper une créature adverse de votre choix avant le combat (15 % de chances de rater ; il touche à 100 % contre l’adversaire) : il lui inflige ses dégâts d’attaque, sans riposte, et son attaque s’arrête là. Abordage 4 — quand le Galion arrive en jeu, la créature adverse ciblée de coût 4 ou moins est prise en sa cale : elle ne déclenche rien. Cargaison 1 — Quand le Galion meurt ou est pris en cale, piochez une carte. Si la carte détenue revient en main, son propriétaire récupère en or la moitié de son coût imprimé, arrondie à l’inférieur.',
     flavor: 'L’argent voyage en convoi ; le roi voyage en prière.',
   }),
   // L’identifiant historique demeure (collections et decks sauvegardés) :
@@ -243,7 +243,7 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
     abordage: 3,
     caleComble: { atk: 2, butin: true },
     typeLine: 'Créature légendaire — Navire · Vaisseau fantôme',
-    text: 'Attaque ciblée — quand il est sélectionné pour attaquer, il peut frapper une créature adverse de votre choix avant le combat (15 % de chances de rater ; il touche à 100 % contre l’adversaire) : il lui inflige ses dégâts d’attaque, sans riposte, et son attaque s’arrête là. Abordage 3 — quand le Hollandais arrive en jeu, la créature adverse ciblée de coût 3 ou moins est prise en sa cale. Tant que sa cale est occupée, le Hollandais gagne +2/+0 et Butin.',
+    text: 'Attaque ciblée — quand il est sélectionné pour attaquer, il peut frapper une créature adverse de votre choix avant le combat (15 % de chances de rater ; il touche à 100 % contre l’adversaire) : il lui inflige ses dégâts d’attaque, sans riposte, et son attaque s’arrête là. Abordage 3 — quand le Hollandais arrive en jeu, la créature adverse ciblée de coût 3 ou moins est prise en sa cale. Tant que sa cale est occupée, le Hollandais gagne +2/+0 et Butin. Si la carte détenue revient en main, son propriétaire récupère en or la moitié de son coût imprimé, arrondie à l’inférieur.',
     flavor: 'Il ne cherche plus un port : il embarque ceux que la mer a oublié de rendre.',
   }),
   carte({
@@ -335,7 +335,7 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
     coupCritique: { chance: 0.25, fois: 2 },
     arrivee: { type: 'jetons', jeton: 'corsaire', nombre: 1 },
     typeLine: 'Créature légendaire — Amiral des deux mers',
-    text: 'Abordage 5 — quand La Barbe-Rousse arrive en jeu, la créature adverse ciblée de coût 5 ou moins est prise en sa cale : elle ne déclenche rien. Quand La Barbe-Rousse arrive : créez un jeton Corsaire 2/1. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite. Coup critique — En combat, 25 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
+    text: 'Abordage 5 — quand La Barbe-Rousse arrive en jeu, la créature adverse ciblée de coût 5 ou moins est prise en sa cale : elle ne déclenche rien. Quand La Barbe-Rousse arrive : créez un jeton Corsaire 2/1. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite. Coup critique — En combat, 25 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti. Si la carte détenue revient en main, son propriétaire récupère en or la moitié de son coût imprimé, arrondie à l’inférieur.',
     flavor: 'Alger lui doit ses remparts ; les deux mers lui doivent le reste.',
   }),
   // La Barbe Noire est une carte 100 % Ténèbres : née dans le set Piraterie
@@ -361,7 +361,7 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
     malediction: { atk: 2, def: 0 },
     typeLine: 'Créature légendaire — Pirate · Terreur',
     contreAttaque: true,
-    text: 'Défenseur. Abordage 4 — quand La Barbe Noire arrive en jeu, la créature adverse ciblée de coût 4 ou moins est prise en sa cale : elle ne déclenche rien. Malédiction — tant que La Barbe Noire est en jeu, toutes les créatures adverses gagnent -2/-0. Bouclier — Le premier effet de créature adverse qui l’atteint est bloqué, puis son bouclier tombe. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
+    text: 'Défenseur. Abordage 4 — quand La Barbe Noire arrive en jeu, la créature adverse ciblée de coût 4 ou moins est prise en sa cale : elle ne déclenche rien. Malédiction — tant que La Barbe Noire est en jeu, toutes les créatures adverses gagnent -2/-0. Bouclier — Le premier effet de créature adverse qui l’atteint est bloqué, puis son bouclier tombe. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite. Si la carte détenue revient en main, son propriétaire récupère en or la moitié de son coût imprimé, arrondie à l’inférieur.',
     flavor: 'Thatch comptait les rançons au sou près ; la chose qui brûlait dans sa barbe n’a jamais rien compté.',
   }),
 ];
@@ -453,7 +453,7 @@ export const RPG_LETTRES_DE_MARQUE_ARMES = [
     bonus: { atk: 1, def: 1 },
     coutPorteur: 1,
     abordageDynamique: true,
-    text: 'Arme — Le porteur gagne +1/+1 et compte pour 1 coût de plus. À l’attachement, abordez une créature adverse de coût inférieur ou égal à son coût imprimé.',
+    text: 'Arme — Le porteur gagne +1/+1 et compte pour 1 coût de plus. À l’attachement, abordez une créature adverse de coût inférieur ou égal à son coût imprimé. Si la carte détenue revient en main, son propriétaire récupère en or la moitié de son coût imprimé, arrondie à l’inférieur.',
     flavor: 'Trois dents de fer, et la mer devient un couloir.',
   }),
 ];

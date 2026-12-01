@@ -1029,6 +1029,18 @@ function gagnerOr(duel, cote, montant, raison) {
   duel.gainsOr = (duel.gainsOr ?? 0) + 1;
   duel.log.push(`${cote === 'joueur' ? 'Vous gagnez' : 'Le sorcier gagne'} ${montant} pièce${montant > 1 ? 's' : ''} d’or${raison ? ` (${raison})` : ''}.`);
 }
+/** Une carte réellement renvoyée en main rembourse son propriétaire, sur son
+ * coût imprimé (ni bonus d'équipement ni prix payé). Les Ascensions vont dans
+ * leur réserve, pas en main ; les jetons ne sont jamais remboursables. */
+function renvoyerCarteAvecRemboursement(duel, cote, carteId) {
+  const destination = ajouterCarteEnMainOuReserve(duel[cote], carteId);
+  const carte = cardById(carteId);
+  if (destination === 'main' && !carte?.jeton) {
+    const montant = Math.floor(coutOr(carte) / 2);
+    gagnerOr(duel, cote, montant, `retour en main de ${carte?.name ?? carteId}`);
+  }
+  return destination;
+}
 function payer(duel, cote, carte, options = null) {
   const camp = duel[cote];
   const or = coutOr(carte);
@@ -1426,11 +1438,7 @@ function resoudreActivationPayee(duel, cote, carteId, entiteId, cibleId, zone = 
     projectilesActivation(duel, cote, entiteId, varianteFxActivation(carte, activation.effet),
       [{ type: 'creature', cote: cibleCamp, entiteId: cible.id }]);
     if (paradeZoneBloque(duel, cible, 'effet-creature', cibleCamp, cote, couleur)) return { ok: true, cibleId: cible.id, bouclier: true };
-    const idx = duel[cibleCamp].creatures.findIndex((c) => c.id === cible.id);
-    if (idx !== -1) {
-      duel[cibleCamp].creatures.splice(idx, 1);
-      duel[cibleCamp].main.push(cible.carteId);
-      journaliserRenvoiEnMain(duel, cibleCamp, cible);
+    if (renvoyerEnMain(duel, cibleCamp, cible, couleur, 'effet-creature')) {
       duel.log.push(`${carte.name} renvoie ${cible.name} dans la main de son propriétaire.`);
     }
     rpgActionsEtat(duel);
@@ -4403,11 +4411,11 @@ function ouvrirCale(duel, cote, entite, { enJeu = false } = {}) {
     duel.log.push(`La cale de ${entite.name} s’ouvre : ${cale.name} revient en jeu avec ${prisonniere.atk}/${prisonniere.def} — sa prise, pas une arrivée.`);
     return true;
   }
-  if (duel.moba && prisonniere?.jeton) {
+  if (prisonniere?.jeton) {
     duel.log.push(`La cale de ${entite.name} s’ouvre : ${cale.name} cesse d’exister.`);
     return true;
   }
-  ajouterCarteEnMainOuReserve(camp, cale.carteId);
+  renvoyerCarteAvecRemboursement(duel, coteProprietaire, cale.carteId);
   duel.log.push(`La cale de ${entite.name} s’ouvre : ${cale.name} retourne ${estCarteAscension(cale.carteId) ? 'dans sa réserve d’Ascension' : 'dans la main de son propriétaire'}.`);
   return true;
 }
@@ -4590,7 +4598,7 @@ export function rpgResoudreRenfortChoisi(duel, cote, index = null) {
     if (choix) {
       const [id] = camp[effet.zone].splice(choix.index, 1);
       if (effet.destination === 'main') {
-        ajouterCarteEnMainOuReserve(camp, id);
+        renvoyerCarteAvecRemboursement(duel, cote, id);
         if (!estCarteAscension(id)) noterSortieCimetiere(duel, cote, id, 'main');
       } else camp.cimetiere.push(id);
       const destination = effet.destination === 'main' && estCarteAscension(id) ? 'la réserve d’Ascension'
@@ -6076,7 +6084,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
         return;
       }
       const [carteRenvoyee] = camp.cimetiere.splice(index, 1);
-      ajouterCarteEnMainOuReserve(camp, carteRenvoyee);
+      renvoyerCarteAvecRemboursement(duel, cote, carteRenvoyee);
       if (!estCarteAscension(carteRenvoyee)) noterSortieCimetiere(duel, cote, carteRenvoyee, 'main');
       duel.log.push(`${nomSource} renvoie ${cardById(carteRenvoyee)?.name ?? carteRenvoyee} du cimetière ${estCarteAscension(carteRenvoyee) ? 'à la réserve d’Ascension' : 'en main'}.`);
       return;
@@ -6453,7 +6461,7 @@ function renvoyerEnMain(duel, cote, entite, sourceElement = null, sourceType = n
     rafraichirAuras(duel);
     return true;
   }
-  ajouterCarteEnMainOuReserve(camp, presente.carteId);
+  renvoyerCarteAvecRemboursement(duel, cote, presente.carteId);
   journaliserRenvoiEnMain(duel, cote, presente);
   duel.log.push(`${presente.name} retourne ${estCarteAscension(presente.carteId) ? 'dans sa réserve d’Ascension' : 'dans la main de son propriétaire'}.`);
   rafraichirAuras(duel);
@@ -9659,7 +9667,7 @@ function declencherArmesAttaquants(duel, cote, bilans, { seulementAttaque = fals
           const carteIndex = duel[adv].cimetiere.indexOf(cible.carteId);
           if (carteIndex >= 0) {
             duel[adv].cimetiere.splice(carteIndex, 1);
-            ajouterCarteEnMainOuReserve(duel[adv], cible.carteId);
+            renvoyerCarteAvecRemboursement(duel, adv, cible.carteId);
             if (!estCarteAscension(cible.carteId)) noterSortieCimetiere(duel, adv, cible.carteId, 'main');
             duel.log.push(`${cible.name} revient ${estCarteAscension(cible.carteId) ? 'dans sa réserve d’Ascension' : 'dans la main de son propriétaire'} (sphère de rotation).`);
             declencheUn = true;
