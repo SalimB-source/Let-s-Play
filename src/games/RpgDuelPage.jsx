@@ -1,3 +1,4 @@
+import { useSonGainOr } from './useSonGainOr.js';
 import { casesEmpreinte, largeurCarteDuel, largeurEntite } from './rpgEmpreinteBase.js';
 import { ajusterDestinationVol } from './rpgVolCarte.js';
 import RpgContourDefenseur from './RpgContourDefenseur.jsx';
@@ -95,6 +96,8 @@ import './rpg-portrait.css';
 import './rpg-mobile-immersif.css';
 import './rpg-accueil-portrait.css';
 import './rpg-navigation-bas.css';
+import './rpg-or.css';
+import { ManaCost, RpgGoldCounter } from './RpgOr.jsx';
 import { CompteurCarte, PlaqueVie } from './RpgVieCompteurs.jsx';
 import useRpgMythicImpact from './useRpgMythicImpact.js';
 import FullscreenIcon from './FullscreenIcon.jsx';
@@ -690,10 +693,7 @@ function placerApercuSurvol(rectangle, panneau) {
   return { left: `${left}px`, top: `${top}px` };
 }
 
-function ManaCost({ carte, compact = false }) {
-  if (!carte || carte.cost == null || carte.kind === 'terrain') return null;
-  return <span className={`rpg-mana-cost rpg-mana-cost--or${compact ? ' is-compact' : ''}`} aria-label={`Coût : ${carte.cost} pièce${carte.cost > 1 ? 's' : ''} d’or`}><b>{carte.cost}</b></span>;
-}
+
 
 function WizardManaCounters({ mana }) {
   const resources = [
@@ -3163,7 +3163,7 @@ function MenuActionsCreature({ cardRef, carte, onAttaquer, onActiver, onFermer, 
         onClick={(event) => { event.stopPropagation(); onActiver(); }}>
         <span className="rpg-activation-bolt" aria-hidden="true"><RpgEclairActivation /></span>
       </button>}
-      {onDefendre && <button type="button" className="rpg-card__effet-btn rpg-card__effet-btn--defense" aria-label="Défendre" disabled={!defensePossible} title="Renonce à attaquer : bouclier et esquive jusqu’au prochain tour" onClick={(event) => { event.stopPropagation(); onDefendre(); }}><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22"><path fill="currentColor" d="M12 2 3 5v6c0 5.4 3.8 9.4 9 11 5.2-1.6 9-5.6 9-11V5zm0 3 6 2v4c0 3.8-2.3 6.6-6 8-3.7-1.4-6-4.2-6-8V7z"/></svg></button>}
+      {onDefendre && <button type="button" className="rpg-card__effet-btn rpg-card__effet-btn--defense" aria-label="Défendre" disabled={!defensePossible} title="Renonce à attaquer : blocage et esquive jusqu’au prochain tour" onClick={(event) => { event.stopPropagation(); onDefendre(); }}><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22"><path fill="currentColor" d="M12 2 3 5v6c0 5.4 3.8 9.4 9 11 5.2-1.6 9-5.6 9-11V5zm0 3 6 2v4c0 3.8-2.3 6.6-6 8-3.7-1.4-6-4.2-6-8V7z"/></svg></button>}
       {onPreparerContre && <button type="button" className="rpg-card__effet-btn rpg-card__effet-btn--oeil" aria-label={contrePrepare ? 'Contre préparé' : 'Préparer le contre'} aria-pressed={Boolean(contrePrepare)} disabled={contrePrepare || !contrePreparationPossible} title={contrePrepare ? 'Contre préparé jusqu’à votre prochain tour' : contrePreparationPossible ? 'Préparer le contre pour le tour adverse' : 'Contre indisponible pour cette créature'} onClick={(event) => { event.stopPropagation(); onPreparerContre(); }}>👁</button>}
       {onEnvoyerCimetiere && <button ref={boutonCimetiereRef} type="button" className="rpg-card__effet-btn rpg-card__effet-btn--cimetiere" aria-label={carte?.kind === 'site' ? 'Envoyer le site au cimetière' : 'Envoyer la créature au cimetière'} aria-describedby={infoCimetiere ? infobulleCimetiereId : undefined} onMouseEnter={() => setInfoCimetiere(true)} onMouseLeave={() => setInfoCimetiere(false)} onFocus={() => setInfoCimetiere(true)} onBlur={() => setInfoCimetiere(false)} onClick={(event) => { event.stopPropagation(); onEnvoyerCimetiere(); }}>☠</button>}
       {infoCimetiere && onEnvoyerCimetiere && <InfobulleEffetActive id={infobulleCimetiereId} texte={carte?.kind === 'site' ? 'Envoyer le site au cimetière.' : 'Envoyer la créature au cimetière.'} titre={null} boutonRef={boutonCimetiereRef} hote={hote.closest('.rpg-battle') ?? hote.ownerDocument.body} />}
@@ -3299,7 +3299,7 @@ export function TableCard({
   const activationEpuisee = Boolean(activation && (entite.activationUtiliseeMatch || entite.activationUtiliseeCeTour));
   const activationEnAttente = Boolean(activation && rpgActivationAttendProchainTour(entite));
   // Les commandes sortent de la carte et de ses conteneurs rognés.
-  const boutonEffetVisible = Boolean(!ascensionSelection && cote === 'joueur' && effetMenuOuvert
+  const boutonEffetVisible = Boolean(!entite.attaquee && !ascensionSelection && cote === 'joueur' && effetMenuOuvert
     && ((activation && onActiver && activationDispo) || onEnvoyerCimetiere || onPreparerContre || onDefendre));
   const malInvocation = !estSite && rpgSouffreMalInvocation(entite);
   const [blockDropHover, setBlockDropHover] = useState(false);
@@ -3360,12 +3360,8 @@ export function TableCard({
     onAssignBlocker?.(entite.id, bloqueurId);
   };
 
-  // Une version paysage dédiée conserve la face choisie ou la face Furie.
-  // Si elle n'existe pas encore, le repli montre le portrait entier, sans zoom.
-  const estCartePaysage = Boolean(caseEssai && largeurEntite(entite) > 1);
-  const faceTable = cardArtSurTable(entite, estCartePaysage ? largeurEntite(entite) : 1);
-  const artTable = faceTable.src;
-  const artTableProlonge = faceTable.prolonge;
+  // L’empreinte large réserve plusieurs cases, mais conserve la face normale.
+  const artTable = cardArtSurTable(entite, 1).src;
   const carteRendue = (
     <button
       ref={cardRef}
@@ -3516,8 +3512,7 @@ export function TableCard({
           </span>
         </span>
       ) : <>
-        {estCartePaysage && <img className="rpg-card__img rpg-card__img--paysage-fond" src={artTable} alt="" aria-hidden="true" />}
-        <img key={artTable} className={`rpg-card__img${estCartePaysage ? ' rpg-card__img--paysage' : ''}${artTableProlonge ? ' rpg-card__img--paysage-prolonge' : ''}`}
+        <img key={artTable} className="rpg-card__img"
           src={artTable} alt="" aria-hidden="true" />
         <RpgCadreCarte carte={carte} afficherActivation={false} />
       </>}
@@ -3594,9 +3589,9 @@ export function TableCard({
           )}
         </span>
       )}
-      {!estSite && <header className="rpg-card__title">
-        <ManaCost carte={carte} compact showElement={false} />
-      </header>}
+      <header className="rpg-card__title">
+        <ManaCost carte={carte} compact />
+      </header>
       {/* Les icônes d'effets restent en haut à droite : le badge de capacité
           activée se trouve désormais au centre du bord inférieur. */}
       {!estSite && iconesEffets && (
@@ -3616,7 +3611,7 @@ export function TableCard({
               className={`rpg-card__stat--atk${classeAttaque ? ` ${classeAttaque}` : ''}`}
               data-stat-variation={classeAttaque === 'is-buffed' ? 'buff' : classeAttaque === 'is-debuffed' ? 'debuff' : undefined}
             >
-              <CardStatIcon type="attack" attaqueCiblee={entite.coupRapide} distance={entite.distance} iconeType={armes.length ? null : entiteIconeType(entite)} /><span className="rpg-stat-value">{entite.atk}</span>
+              {!estDefenseur(entite) && <CardStatIcon type="attack" attaqueCiblee={entite.coupRapide} distance={entite.distance} iconeType={armes.length ? null : entiteIconeType(entite)} />}<span className="rpg-stat-value">{entite.atk}</span>
             </span>
             <span
               className={`rpg-card__pt${blessee ? ' is-wounded' : ''}${classeDefense ? ` ${classeDefense}` : ''}`}
@@ -3649,10 +3644,12 @@ export function TableCard({
   // La prisonnière et les cartes d'armes vivent derrière la créature, dans
   // une boîte de la taille d'une case. Les armes sont des boutons séparés :
   // leur consultation ne déclenche jamais l'action de combat du porteur.
-  const menuActions = boutonEffetVisible && <MenuActionsCreature cardRef={cardRef} carte={carte} peutAttaquer={!estSite && !estDefenseur(entite)} onAttaquer={onAttaquerMenu ?? onClick} onActiver={activationDispo && activation && activation.effet?.type !== 'contresort' ? onActiver : null} onEnvoyerCimetiere={onEnvoyerCimetiere} onPreparerContre={onPreparerContre} onDefendre={onDefendre} defensePossible={defensePossible} contrePrepare={entite.contrePrepare} contrePreparationPossible={contrePreparationPossible} onFermer={onFermerMenuEffet} />;
-  if (!prisonniereCarte && !cartesArmes.length) return <>{carteRendue}{menuActions}</>;
+  const menuActions = boutonEffetVisible && <MenuActionsCreature cardRef={cardRef} carte={carte} peutAttaquer={!estSite && !estDefenseur(entite) && !entite.attaquee} onAttaquer={onAttaquerMenu ?? onClick} onActiver={activationDispo && activation && activation.effet?.type !== 'contresort' ? onActiver : null} onEnvoyerCimetiere={!entite.attaquee ? onEnvoyerCimetiere : null} onPreparerContre={onPreparerContre} onDefendre={onDefendre} defensePossible={defensePossible} contrePrepare={entite.contrePrepare} contrePreparationPossible={contrePreparationPossible} onFermer={onFermerMenuEffet} />;
+  const empreinte = caseEssai && largeurEntite(entite) > 1 && <span className="rpg-empreinte-large" aria-label={`Occupe ${largeurEntite(entite)} cases`} data-ligne={ligneDeCase(caseEssai - 1)} style={{ '--case-col': ((caseEssai - 1) % RPG_LIGNES_CASES) + 1, '--largeur-cases': largeurEntite(entite) }} />;
+  if (!prisonniereCarte && !cartesArmes.length) return <>{empreinte}{carteRendue}{menuActions}</>;
   return (
     <>
+    {empreinte}
     <span
       className={`rpg-card-prison${cartesArmes.length ? ' rpg-card-avec-arme' : ''}`}
       style={caseEssai ? {
@@ -4094,7 +4091,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
       )}
       {estCreature && (
         <footer className="rpg-card__foot" aria-label={`Attaque ${attaqueAffichee}, défense ${defenseAffichee}`}>
-          <span className={`rpg-card__stat--atk ${entite ? classeVariationStatCreature(attaqueAffichee, carte.atk) : ''}`}><CardStatIcon type="attack" attaqueCiblee={entite?.coupRapide ?? (carte.coupRapide || armesEquipees.some((arme) => arme.donne?.coupRapide || arme.effet?.coupRapide))} distance={entite?.distance ?? (carte.distance || armesEquipees.some((arme) => arme.donne?.distance || arme.effet?.distance))} iconeType={!armesEquipees.length && iconeTypeDe(carte)} /><span className="rpg-stat-value">{attaqueAffichee}</span></span>
+          <span className={`rpg-card__stat--atk ${entite ? classeVariationStatCreature(attaqueAffichee, carte.atk) : ''}`}>{!estDefenseur(entite ?? carte) && <CardStatIcon type="attack" attaqueCiblee={entite?.coupRapide ?? (carte.coupRapide || armesEquipees.some((arme) => arme.donne?.coupRapide || arme.effet?.coupRapide))} distance={entite?.distance ?? (carte.distance || armesEquipees.some((arme) => arme.donne?.distance || arme.effet?.distance))} iconeType={!armesEquipees.length && iconeTypeDe(carte)} />}<span className="rpg-stat-value">{attaqueAffichee}</span></span>
           <span data-armure={entite?.armure ?? undefined} className={`rpg-card__pt${entite?.blessee ? ' is-wounded' : ''} ${entite ? classeVariationStatCreature(defenseAffichee, carte.def) : ''}`}><CardStatIcon type="defense" /><span className="rpg-stat-value">{defenseAffichee}</span></span>
         </footer>
       )}
@@ -4454,7 +4451,7 @@ function CarteMulligan({ carte, index, selectionnee, nouvelle, onBasculer, affic
       {estCreature && carte.activation && <RpgBadgeActivation carte={carte} decoratif />}
       {estCreature && (
         <footer className="rpg-card__foot rpg-mulligan__stats" aria-hidden="true">
-          <span className="rpg-card__stat--atk"><CardStatIcon type="attack" attaqueCiblee={carte.coupRapide} distance={carte.distance} iconeType={iconeTypeDe(carte)} /><span className="rpg-stat-value">{carte.atk}</span></span>
+          <span className="rpg-card__stat--atk">{!estDefenseur(carte) && <CardStatIcon type="attack" attaqueCiblee={carte.coupRapide} distance={carte.distance} iconeType={iconeTypeDe(carte)} />}<span className="rpg-stat-value">{carte.atk}</span></span>
           <span className="rpg-card__pt"><CardStatIcon type="defense" /><span className="rpg-stat-value">{carte.def}</span></span>
         </footer>
       )}
@@ -9199,6 +9196,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   };
 
   const duel = duelRef.current;
+  useSonGainOr(duel, modePvp ? `pvp:${pvp?.code ?? ''}` : duel, ecran === 'partie', jouerSfx);
   const activationDiffereeRef = useRef(null);
   const flashCarte = useFlashCartes(duel, modePvp ? `pvp:${pvp?.code ?? ''}` : duel, ecran === 'partie');
   const effetsNefastes = useEffetsNefastes(duel, modePvp ? `pvp:${pvp?.code ?? ''}` : duel, flashCarte, ecran === 'partie');
@@ -11194,10 +11192,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         cardId: entite.carteId,
         name: entite.name,
         isTerrain: entite.isTerrain,
-        // Garder la face visible avant la mutation : paysage, Furie et
-        // illustration choisie ne doivent pas changer pendant la disparition.
-        faceTable: cardArtSurTable(entite, !entite.isTerrain && etat.modeMana === RPG_MODE_MANA_ESSAI
-          ? largeurEntite(entite) : 1),
+        // Garder la face visible avant la mutation, y compris la Furie et
+        // l’illustration choisie, pendant la disparition.
+        faceTable: cardArtSurTable(entite, 1),
         // Le camp dit à qui la carte retourne : seule la vôtre doit attendre
         // la fin du tourbillon avant de reparaître dans votre main.
         camp: entite.camp ?? 'joueur',
@@ -15212,9 +15209,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           data-soin={soinSorcier ? soinSorcier.montant : undefined}
           data-menace-letale={menaceLetaleActive ? 'true' : undefined}
           title={modePvp ? nomSorcierAdverse : 'Le sorcier adverse'}
-          aria-label={`${nomSorcierAdverse} : ${duel.sorcier.pv} points de vie${duel.sorcier.bouclier ? `, ${duel.sorcier.bouclier} de bouclier` : ''}`}>
+          aria-label={`${nomSorcierAdverse} : ${duel.sorcier.pv} points de vie, ${duel.sorcier.or ?? 0} pièces d’or${duel.sorcier.bouclier ? `, ${duel.sorcier.bouclier} de bouclier` : ''}`}>
           <span className={`rpg-wizard-plate__avatar rpg-wizard-plate__avatar--ennemi${eclatementPlateauEnnemi ? ' is-eclatant' : ''}`} data-scene-avatar="ennemi" aria-hidden="true"><img src={avatarPlateauAdverse} data-personnage={personnageSorcier ?? undefined} alt="" />{eclatementPlateauEnnemi && <RpgAvatarEclatement image={avatarPlateauAdverse} camp="ennemi" replique={repliqueAdverse} />}</span>
-          <span className="rpg-gold-counter" aria-label={`${duel.sorcier.or ?? 0} pièces d’or adverses`}>🪙 {duel.sorcier.or ?? 0}</span><span className="rpg-wizard-plate__enemy-name">{nomSorcierAdverse}</span>
+          <RpgGoldCounter montant={duel.sorcier.or ?? 0} label="Or adverse" /><span className="rpg-wizard-plate__enemy-name">{nomSorcierAdverse}</span>
           <span className="rpg-wizard-plate__identity">
             <strong>{modePvp ? nomSorcierAdverse : etageHistoire ? etageHistoire.nom : tutorielActif ? 'SORCIER D’ENTRAÎNEMENT' : 'LE SORCIER'}</strong>
             <small>{etageHistoire ? etageHistoire.fonction : tutorielActif ? 'Partie guidée · sans pression' : `${deckAdverseAffiche.name} · ${deckColorLabel(deckAdverseAffiche)}`}</small>
@@ -15893,12 +15890,12 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           <CardPile count={nbDeckJoueur} label="Paquet" variant="deck" drawing={piochesJoueur.length > 0} drawToken={tokenPiocheJoueur} />
         </div>
 
-        <div role="group" aria-label={`${nomJoueurAffiche} : ${duel.joueur.pv} points de vie${duel.joueur.bouclier ? `, ${duel.joueur.bouclier} de bouclier` : ''}`}
+        <div role="group" aria-label={`${nomJoueurAffiche} : ${duel.joueur.pv} points de vie, ${duel.joueur.or ?? 0} pièces d’or${duel.joueur.bouclier ? `, ${duel.joueur.bouclier} de bouclier` : ''}`}
           className={`rpg-wizard-plate rpg-wizard-plate--joueur${inviteActionJoueur?.ciblageVisuel && inviteActionJoueur.action ? ' is-ciblable' : ''}${sortJoue?.cible.targetPlate === 'joueur' || annonceViseVotrePlate ? ' is-spell-target' : ''}${classeSoinPlaque(soinJoueur)}`} title="Vous"
           data-soin={soinJoueur ? soinJoueur.montant : undefined}
           data-tutorial-target={cibleTutoriel('player-health') ? 'player-health' : undefined}>
           <span className={`rpg-wizard-plate__avatar rpg-wizard-plate__avatar--joueur${eclatementPlateauJoueur ? ' is-eclatant' : ''}`} data-scene-avatar="joueur" aria-hidden="true"><img src={avatarPlateauJoueur} alt="" />{eclatementPlateauJoueur && <RpgAvatarEclatement image={avatarPlateauJoueur} camp="joueur" replique={repliqueJoueur} />}</span>
-          <span className="rpg-gold-counter" aria-label={`${duel.joueur.or ?? 0} pièces d’or`}>🪙 {duel.joueur.or ?? 0}</span><span className="rpg-wizard-plate__profile-name">{nomJoueurAffiche}</span>
+          <RpgGoldCounter montant={duel.joueur.or ?? 0} label="Votre or" /><span className="rpg-wizard-plate__profile-name">{nomJoueurAffiche}</span>
           <span className="rpg-wizard-plate__identity"><strong>{modePvp ? nomJoueurAffiche : 'VOUS'}</strong><small>{deckJoueurAffiche.name} · {deckColorGlyph(deckJoueurAffiche)} {deckColorLabel(deckJoueurAffiche)}</small></span>
           <PlaqueVie
             pv={duel.joueur.pv}
@@ -16399,7 +16396,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
 
                   {estCreature && (
                     <span className="rpg-hand__stats" aria-label={`Attaque ${carte.atk}, défense ${carte.def}`}>
-                      <span className="rpg-hand__stat rpg-hand__stat--atk"><CardStatIcon type="attack" attaqueCiblee={carte.coupRapide} distance={carte.distance} iconeType={iconeTypeDe(carte)} /><span className="rpg-stat-value">{carte.atk}</span></span>
+                      <span className="rpg-hand__stat rpg-hand__stat--atk">{!estDefenseur(carte) && <CardStatIcon type="attack" attaqueCiblee={carte.coupRapide} distance={carte.distance} iconeType={iconeTypeDe(carte)} />}<span className="rpg-stat-value">{carte.atk}</span></span>
                       <span className="rpg-hand__stat rpg-hand__stat--def"><CardStatIcon type="defense" /><span className="rpg-stat-value">{carte.def}</span></span>
                     </span>
                   )}

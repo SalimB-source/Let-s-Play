@@ -436,7 +436,7 @@ export function rpgMobaJouerCreature(duel, side, cardId, laneId, slot, { ouvrirR
   const soinArrivee = ['porteuse-de-cruches', 'yamina', 'dame-des-neuf-mondes', 'tour-des-flots'].includes(cardId);
   const arriveeCiblee = MOBA_ARRIVEES_ALLIEES.includes(cardId) || MOBA_ARRIVEES_HOSTILES.includes(cardId) || MOBA_ARRIVEES_NEUTRES.includes(cardId);
   const arriveeGlobale = MOBA_ARRIVEES_GLOBALES.includes(cardId) || ['tiziri-du-djurdjura', 'dune-marchante', 'pilote-de-la-carreira', 'pretre-de-la-bouche'].includes(cardId);
-  if ((carte.arrivee && carte.arrivee.type !== 'pioche' && !soinArrivee && !arriveeCiblee && !arriveeGlobale) || (Number.isFinite(carte.abordage) && !MOBA_ABORDAGE_IMPRIME.includes(cardId)) || carte.interceptionAttaque
+  if ((carte.arrivee && !['pioche', 'gain-or'].includes(carte.arrivee.type) && !soinArrivee && !arriveeCiblee && !arriveeGlobale) || (Number.isFinite(carte.abordage) && !MOBA_ABORDAGE_IMPRIME.includes(cardId)) || carte.interceptionAttaque
     || carte.prixPv || (carte.kind !== 'site' && duel[side].abordageDesArrivees)) return fail('effet-non-pris-en-charge');
   const before = JSON.stringify(duel);
   const restore = () => {
@@ -940,7 +940,7 @@ export function rpgMobaChoixActivation(duel, side, sourceId) {
     || duel.annonce || duel.boualemEnAttente || duel[side].manaChoixEnAttente) return [];
   const source = duel[side].creatures.find(e => e.id === sourceId);
   const effet = duelCardById(source?.carteId)?.activation?.effet;
-  const sansCible = ['rapport-du-greffier', 'les-feuillets', 'le-routier', 'lettre-de-marque'].includes(duelCardById(source?.carteId)?.activation?.sortAssocie) || ['djinn-des-cendres-vengeresses', 'veilleuse-des-citernes', 'braisier-du-souk', 'scalde-des-runes', 'salem'].includes(source?.carteId);
+  const sansCible = effet?.type === 'gain-or' || ['rapport-du-greffier', 'les-feuillets', 'le-routier', 'lettre-de-marque'].includes(duelCardById(source?.carteId)?.activation?.sortAssocie) || ['djinn-des-cendres-vengeresses', 'veilleuse-des-citernes', 'braisier-du-souk', 'scalde-des-runes', 'salem'].includes(source?.carteId);
   const degatsCibles = effet?.type === 'degats' && !effet?.choixDegats && duelCardById(source?.carteId)?.activation?.cible !== 'aucune';
   if (!source || (!sansCible && !degatsCibles && !effet?.ouSorcier && !effet?.choixDegats && !['combat', 'equiper-cimetiere'].includes(effet?.type)) || !rpgPeutActiverCapacite(duel, side, sourceId)) return [];
   if (MOBA_SIDES.some(c => duel[c].creatures.some(e => !combatAudite(e) || !equipementAudite(e) || !caleAuditee(duel, c, e)))) return [];

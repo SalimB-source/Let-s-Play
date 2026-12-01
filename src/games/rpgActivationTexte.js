@@ -106,6 +106,8 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
       return 'Exile une créature au hasard du cimetière adverse.';
     case 'combat-cible':
       return 'Affronte une créature adverse ciblée.';
+    case 'gain-or':
+      return `Gagnez ${montant === 1 ? 'une pièce' : `${montant} pièces`} d’or.`;
     case 'pioche':
       return `Piochez ${nombreCartes(montant)}.`;
     case 'pioche-defausse':

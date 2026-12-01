@@ -28,8 +28,8 @@ import { rpgMobaConditionImprimee, MOBA_EMBUSCADES_IMPRIMEES, rpgCandidatsCoutIn
 /**
  * Le duel de sorciers — moteur « façon Magic » des règles v3.
  *
- * Règles : la partie commence avec une main de 5 cartes et une table vide
- * (3 cartes dans le mode sans terrains, voir `rpgManaEssai.js`).
+ * Règles : la partie commence avec une main de 4 cartes et une table vide
+ * dans tous les modes (voir aussi `rpgManaEssai.js`).
  * Les terrains produisent du mana coloré. Seules les créatures avec Rapidité
  * peuvent attaquer dès leur arrivée ; les attaquants sont déclarés avant le combat et le défenseur
  * choisit ses bloqueurs. Les magies rapides ouvrent une fenêtre de réponse.
@@ -99,7 +99,7 @@ export const RPG_PV_JOUEUR = 25;
 export const RPG_PV_SORCIER_BASE = 25;
 export const RPG_PV_SORCIER_PAR_PUISSANCE = 0;
 export const RPG_PV_PLAFOND = null;
-export const RPG_MAIN_DEPART = 5;
+export const RPG_MAIN_DEPART = 4;
 /**
  * Esquive : une créature qui l'imprime (ou dont l'arme la donne) échappe à
  * **25 % des attaques, sorts et capacités hostiles de créatures par source** :
@@ -574,7 +574,7 @@ export function rpgReglerHasard(duel, rng = Math.random) {
  * créature, même si elle rate ou est annulée ensuite. Le bonus est un renfort
  * temporaire ordinaire : il augmente aussi les PV et expire au tour actif. */
 export function rpgDeclencherBlocage(duel, cote, cible) {
-  const cfg = cible?.blocage ?? duelCardById(cible?.carteId)?.blocage;
+  const cfg = cible?.blocage ?? duelCardById(cible?.carteId)?.blocage ?? (cible?.defensePreparee ? { chance: 0.25, def: 2 } : null);
   if (!duel?.[cote] || !cible || !cfg || !duel[cote].creatures.includes(cible)) return false;
   // Les parties sauvegardées contiennent une copie de l'ancien 15 % imprimé.
   // Utiliser le nouveau taux pour ces copies, sans écraser d'autres réglages.
@@ -593,7 +593,7 @@ export function rpgDeclencherBlocage(duel, cote, cible) {
 }
 
 /**
- * Nouveau duel : tables vides, 0 sable, puis chaque camp pioche 5 cartes.
+ * Nouveau duel : tables vides, 0 sable, puis chaque camp pioche 4 cartes.
  * `decks` : listes d'identifiants de cartes (créatures pour l'instant).
  * `sorcierIA` : profil de l'IA ({ niveau, style }) — voir rpgAI.js. Chaque
  * sorcier du mode Histoire peut porter le sien.
@@ -613,9 +613,9 @@ export function rpgNouveauDuel({ joueurDeck = [], sorcierDeck = [], joueurReserv
     tour: 'joueur',
     numeroTour: 1,
     premierTour: true,
-    joueur: { or: 1, pv: RPG_PV_JOUEUR, pvMax: RPG_PV_JOUEUR, degatsRecus: 0, mana: manaVide(), ...(essaiMana ? etatManaEssai(identiteJoueur) : {}), bouclier: 0, terrainPose: false, deck: melangerDeck(joueurDeck.filter((id) => !estCarteAscension(id)), rng), reserveAscension: reserveAscensionInitiale(joueurReserveAscension), main: [], creatures: [], terrains: [], cimetiere: [], retoursProgrammes: [], bonusTemporaires: [], degatsEchos: [] },
+    joueur: { or: 1, toursRevenuOr: 1, pv: RPG_PV_JOUEUR, pvMax: RPG_PV_JOUEUR, degatsRecus: 0, mana: manaVide(), ...(essaiMana ? etatManaEssai(identiteJoueur) : {}), bouclier: 0, terrainPose: false, deck: melangerDeck(joueurDeck.filter((id) => !estCarteAscension(id)), rng), reserveAscension: reserveAscensionInitiale(joueurReserveAscension), main: [], creatures: [], terrains: [], cimetiere: [], retoursProgrammes: [], bonusTemporaires: [], degatsEchos: [] },
     sorcier: {
-      or: 0,
+      or: 0, toursRevenuOr: 0,
       pv: rpgSorcierPv(sorcierPuissance) + atouts.pv,
       pvMax: rpgSorcierPv(sorcierPuissance) + atouts.pv,
       degatsRecus: 0,
@@ -662,6 +662,7 @@ export function rpgNouveauDuel({ joueurDeck = [], sorcierDeck = [], joueurReserv
     mulliganFait: { joueur: false, sorcier: false },
     log: [],
     combatFeed: [],
+    gainsOr: 1, // La pièce du premier tour a déjà été créditée.
   };
   hasardParDuel.set(duel, rng);
   // Même pioche de départ dans tous les modes (classique, sans terrains,
@@ -680,7 +681,7 @@ export function rpgNouveauDuel({ joueurDeck = [], sorcierDeck = [], joueurReserv
   // Témoin de la main de départ : le mulligan n'est légal que tant qu'elle est
   // intacte (et il la conserve, puisque l'on pioche autant qu'on écarte).
   duel.mainDepart = { joueur: duel.joueur.main.length, sorcier: duel.sorcier.main.length };
-  // Le premier joueur ne pioche pas de sixième carte au tour 1. Son premier
+  // Le premier joueur ne pioche pas de cinquième carte au tour 1. Son premier
   // mana (même en mono) n'arrive qu'après les mulligans des deux camps.
 
   return duel;
@@ -1025,6 +1026,7 @@ export function rpgPeutPayer(camp, carte, { ignorerPrixPv = false } = {}) {
 function gagnerOr(duel, cote, montant, raison) {
   if (!duel?.[cote] || !(montant > 0)) return;
   duel[cote].or = Math.max(0, Number(duel[cote].or) || 0) + montant;
+  duel.gainsOr = (duel.gainsOr ?? 0) + 1;
   duel.log.push(`${cote === 'joueur' ? 'Vous gagnez' : 'Le sorcier gagne'} ${montant} pièce${montant > 1 ? 's' : ''} d’or${raison ? ` (${raison})` : ''}.`);
 }
 function payer(duel, cote, carte, options = null) {
@@ -4855,6 +4857,9 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
     }
   }
   switch (effet.type) {
+    case 'gain-or':
+      gagnerOr(duel, cote, Math.max(0, Math.floor(Number(effet.amount) || 0)), duelCardById(sourceCarteId)?.name ?? 'effet de créature');
+      return;
     case 'exil-temporaire': {
       const allie = duel[cote].creatures.find((entite) => entite.id === cibleId && entite.id !== sauf);
       if (allie) exilerPourFinDeTour(duel, cote, allie, sourceCarteId);
@@ -6504,7 +6509,7 @@ export function rpgSacrifierCreature(duel, cote, entiteId) {
   return { ok: true, entite, carteId: entite.carteId };
 }
 
-/** Départ volontaire depuis le champ, y compris une créature déjà engagée. */
+/** Départ volontaire depuis le champ, interdit après une attaque. */
 export function rpgEnvoyerCreatureCimetiere(duel, cote, entiteId) {
   if (!duel?.[cote] || duel.tour !== cote || !['principale', 'principale2'].includes(duel.phase) || duel.fin?.gagnant || duel.fin?.nul || duel.moba?.winner
     || duel.fenetreReponse || duel.finDeTour || duel.combatDeclare || duel.arriveeEnAttente || duel.effetCreatureEnAttente
@@ -6515,6 +6520,7 @@ export function rpgEnvoyerCreatureCimetiere(duel, cote, entiteId) {
     return { ok: false, raison: 'moment-invalide' };
   const entite = duel[cote].creatures.find((e) => e.id === entiteId);
   if (!entite) return { ok: false, raison: 'creature-invalide' };
+  if (entite.attaquee) return { ok: false, raison: 'sacrifice-engage' };
   if (estSite(entite)) {
     // Le départ volontaire contourne la protection avant éveil, sans faire
     // du site une créature sacrifiable par les autres effets ou Ascensions.
@@ -7637,9 +7643,8 @@ export function rpgDefendre(duel, cote, entiteId) {
   if (!rpgPeutDefendre(duel, cote, entiteId)) return { ok: false, raison: 'defense-indisponible' };
   const e = duel[cote].creatures.find((candidate) => candidate.id === entiteId);
   e.defensePreparee = true;
-  if (!(e.bouclier > 0)) { e.bouclier = 1; e.bouclierEpuise = false; e.bouclierDefenseAjoute = true; }
   recalculerEsquive(e);
-  duel.log.push(`${e.name} se défend : bouclier et esquive jusqu’au prochain tour.`);
+  duel.log.push(`${e.name} se défend : blocage et esquive jusqu’au prochain tour.`);
   return { ok: true };
 }
 
@@ -8722,6 +8727,7 @@ export function rpgActiverArme(duel, cote, entiteId, options = {}) {
   const camp = duel[cote];
   const entite = camp.creatures.find((candidate) => candidate.id === entiteId);
   if (!entite) return { ok: false, raison: 'absente' };
+  if (entite.attaquee) return { ok: false, raison: 'deja-attaquee' };
   const carte = armeCarteDe(entite);
   const activation = carte?.activation;
   if (!activation) return { ok: false, raison: 'aucune-activation' };
@@ -8754,7 +8760,7 @@ export function rpgActiverArme(duel, cote, entiteId, options = {}) {
 export function rpgPeutActiverArme(duel, cote, entiteId) {
   const entite = duel?.[cote]?.creatures.find((candidate) => candidate.id === entiteId);
   const activation = armeCarteDe(entite)?.activation;
-  if (!activation || duel.tour !== cote || duel.annonce) return false;
+  if (!activation || entite.attaquee || duel.tour !== cote || duel.annonce) return false;
   if (activation.uneFoisParTour && entite.arme.dernierTourActivation === rpgNumeroTour(duel)) return false;
   if (activation.cible && !rpgCiblesArmeLegales(duel, cote, entiteId).length) return false;
   const compteurs = Math.max(0, Number(activation.compteurs) || 0);
@@ -11518,7 +11524,12 @@ function reprendreTransitionRetours(duel) {
 
 function commencerNouveauTour(duel) {
   duel.tour = autre(duel.tour);
-  gagnerOr(duel, duel.tour, 1, 'début du tour');
+  // Les anciennes sauvegardes n'ont pas le compteur : le reconstituer à
+  // partir des tours déjà joués, avant d'incrémenter le numéro global.
+  const campRevenu = duel[duel.tour];
+  const toursPasses = duel.tour === 'joueur' ? Math.ceil(rpgNumeroTour(duel) / 2) : Math.floor(rpgNumeroTour(duel) / 2);
+  campRevenu.toursRevenuOr = (campRevenu.toursRevenuOr ?? toursPasses) + 1;
+  gagnerOr(duel, duel.tour, campRevenu.toursRevenuOr % 2 ? 1 : 2, 'début du tour');
   for (const site of duel[duel.tour].creatures) {
     const config = duelCardById(site.carteId)?.site;
     if (!site.siteEveille || !config?.orParTour) continue;

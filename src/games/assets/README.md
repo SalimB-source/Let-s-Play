@@ -132,3 +132,9 @@ game entirely.
   décompte de fin de tour.
 - **Volume** : 0.62, sous le même contrôle de volume et de sourdine que les autres
   échantillons du duel.
+
+## Le Sablier — pièce d'or : `piece-or.wav`
+
+Court tintement original synthétisé hors ligne (WAV mono PCM 16 bits, 44,1 kHz,
+0,55 s), enregistré dans le catalogue et mesuré à −17,70 LUFS, crête −2,15 dBFS.
+Il accompagne les événements de gain d'or et suit les réglages sonores du jeu.

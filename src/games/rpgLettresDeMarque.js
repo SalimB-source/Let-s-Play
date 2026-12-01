@@ -105,7 +105,8 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
     def: 2,
     rarity: 'commune',
     typeLine: 'Créature — Humain · Mousse',
-    text: '—',
+    arrivee: { type: 'gain-or', amount: 1 },
+    text: 'Quand le Mousse arrive : gagnez une pièce d’or.',
     flavor: 'Il ne sait pas encore signer. Il sait déjà hisser.',
   }),
   carte({
@@ -203,8 +204,9 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
     def: 1,
     rarity: 'rare',
     declenchePrise: 1,
+    activation: { nom: 'Vendre une prise', cible: 'aucune', uneFoisParTour: true, effet: { type: 'gain-or', amount: 1 } },
     typeLine: 'Créature — Humain · Négociant',
-    text: 'Chaque fois qu’une créature est prise en cale, piochez une carte.',
+    text: 'Chaque fois qu’une créature est prise en cale, piochez une carte. Activation (une fois par tour) : gagnez une pièce d’or.',
     flavor: 'Il ne vend pas les captifs. Il vend la signature qui les rend.',
   }),
   carte({
