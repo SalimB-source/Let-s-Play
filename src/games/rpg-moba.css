@@ -1977,3 +1977,11 @@ button.moba__pending-art:focus-visible { outline: 2px solid #ffe3a4; outline-off
 .moba__editor-card-art { border-radius: var(--rpg-card-radius-sm, 4px); }
 .moba__editor-card-art > img { border-radius: inherit; }
 .moba__slot > img { border-radius: inherit; }
+
+/* Les portraits du tableau de conquête reprennent le médaillon en relief. */
+.moba__player-emblem {
+  border: 2px solid #d5ae68;
+  background: radial-gradient(circle at 35% 20%, #e8c77b, #70411e 75%, #24120d);
+  box-shadow: 0 2px 6px #000b, 0 0 0 2px #3d2514, inset 0 1px 3px #ffebaa99;
+}
+.moba__player-emblem img { filter: contrast(1.05) drop-shadow(0 2px 2px #1b0e0a); }

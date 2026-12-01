@@ -311,7 +311,7 @@ test('chaque pastille dit ce qu’elle fait, et son explication quitte le texte 
   const faussoyeur = effetsDetailles(cardById('faussoyeur-des-dunes'));
   assert.equal(faussoyeur.pastilles.find((pastille) => pastille.cle === 'butin').description,
     'Quand cette créature touche le sorcier adverse, piochez une carte puis défaussez-en une.');
-  assert.equal(faussoyeur.texte, 'Quand le Faussoyeur arrive : renvoyez une créature de votre cimetière dans votre main.',
+  assert.equal(faussoyeur.texte, 'Quand le Faussoyeur arrive : renvoyez une créature de votre cimetière dans votre main. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
     'un autre déclencheur n’appartient pas au mot-clé qui le précède : il reste écrit');
 
   const susanoo = effetsDetailles(cardById('susanoo'));

@@ -1,5 +1,6 @@
 /** Repères d'or partagés entre le Duel et la Conquête. */
 const piece = `${import.meta.env?.BASE_URL ?? '/'}images/sablier-piece-or.svg`;
+const coffre = `${import.meta.env?.BASE_URL ?? '/'}images/sablier-coffre-or.svg`;
 
 export function ManaCost({ carte, compact = false }) {
   if (!carte || carte.cost == null || carte.kind === 'terrain') return null;
@@ -9,9 +10,10 @@ export function ManaCost({ carte, compact = false }) {
   </span>;
 }
 
-export function RpgGoldCounter({ montant = 0, label = 'Votre or', compact = false }) {
-  return <span className={`rpg-gold-counter${compact ? ' rpg-gold-counter--compact' : ''}`} aria-label={`${label} : ${montant} pièce${montant > 1 ? 's' : ''} d’or`}>
-    <img className="rpg-gold-counter__piece" src={piece} alt="" aria-hidden="true" draggable="false" />
+export function RpgGoldCounter({ montant = 0, label = 'Votre or', compact = false, prochainRevenu }) {
+  return <span className={`rpg-gold-counter${compact ? ' rpg-gold-counter--compact' : ''}`} aria-label={`${label} : ${montant} pièce${montant > 1 ? 's' : ''} d’or${prochainRevenu != null ? ` ; prochain tour : +${prochainRevenu} or de base, hors sites et effets` : ''}`}>
+    <img className="rpg-gold-counter__piece" src={coffre} alt="" aria-hidden="true" draggable="false" />
     <strong className="rpg-gold-counter__montant">{montant}</strong>
+    {prochainRevenu != null && <span className="rpg-gold-counter__revenu" aria-hidden="true"><span className="rpg-gold-counter__revenu-long">Tour suivant : +{prochainRevenu} or <small>de base</small></span><span className="rpg-gold-counter__revenu-court">Prochain<br />+{prochainRevenu} or<br />de base</span></span>}
   </span>;
 }

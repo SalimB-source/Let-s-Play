@@ -678,7 +678,7 @@ export const RPG_CREATURE_CARDS = [
       rarity: 'inhabituelle', typeLine: 'Créature — Pillard', art: 'faussoyeur-des-dunes',
       butin: true,
       arrivee: { type: 'recyclage', cible: 'creature-cimetiere' },
-      text: 'Butin — Quand cette créature touche le sorcier adverse, piochez une carte puis défaussez-en une. Quand le Faussoyeur arrive : renvoyez une créature de votre cimetière dans votre main.',
+      text: 'Butin — Quand cette créature touche le sorcier adverse, piochez une carte puis défaussez-en une. Quand le Faussoyeur arrive : renvoyez une créature de votre cimetière dans votre main. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
       flavor: 'Ce que les dunes enterrent, il le déterre.',
     },
   {
@@ -691,7 +691,7 @@ export const RPG_CREATURE_CARDS = [
     atk: 2, def: 3,
     rarity: 'rare',
     typeLine: 'Créature — Scribe',
-    destruction: { type: 'recyclage', cible: 'carte-cimetiere' }, text: 'Quand le Scribe meurt : renvoyez une carte de votre cimetière dans votre main.',
+    destruction: { type: 'recyclage', cible: 'carte-cimetiere' }, text: 'Quand le Scribe meurt : renvoyez une carte de votre cimetière dans votre main. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
     flavor: 'Sa mort est déjà notée. En double exemplaire.',
   },
   {
@@ -705,7 +705,7 @@ export const RPG_CREATURE_CARDS = [
     typeLine: 'Créature — Sonneur',
     art: 'sonneur-fele',
     activation: { nom: 'Ressac', cible: 'creature', uneFoisParMatch: true, effet: { type: 'retour-main', cible: 'creature' } },
-    text: '',
+    text: 'Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
     flavor: 'Un seul coup de bâton sur le bronze fêlé, et l’écho chasse l’intrus.',
   },
   {
@@ -1254,7 +1254,7 @@ export const RPG_CREATURE_CARDS = [
     def: 6,
     rarity: 'mythique',
     typeLine: 'Créature légendaire — Bête marine',
-    arrivee: { type: 'retour-main', cible: 'toutes-autres' }, text: 'Quand le Léviathan arrive : renvoyez toutes les autres créatures dans la main de leur propriétaire.',
+    arrivee: { type: 'retour-main', cible: 'toutes-autres' }, text: 'Quand le Léviathan arrive : renvoyez toutes les autres créatures dans la main de leur propriétaire. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
     flavor: 'Nul ne le dompte, et nul ne l’a jamais vu en entier.',
   },
   {
@@ -1334,7 +1334,7 @@ export const RPG_CREATURE_CARDS = [
     element: 'eau', colors: ['eau', 'tenebres'], colorCost: { eau: 1, tenebres: 1 },
     cost: 4, atk: 2, def: 3, rarity: 'inhabituelle', typeLine: 'Créature — Humain et Vampire',
     arrivee: { type: 'renvoi-ou-destruction', cible: 'creature', coutRenvoiMin: 4, coutDestructionMax: 3 },
-    text: 'À son arrivée : choisissez une créature adverse. Si elle coûte 4 ou plus, renvoyez-la dans la main de son propriétaire ; si elle coûte 3 ou moins, détruisez-la.',
+    text: 'À son arrivée : choisissez une créature adverse. Si elle coûte 4 ou plus, renvoyez-la dans la main de son propriétaire ; si elle coûte 3 ou moins, détruisez-la. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
     flavor: 'Nul ne voit le pas qui l’éloigne.',
   },
   {
@@ -1343,7 +1343,7 @@ export const RPG_CREATURE_CARDS = [
     activation: { nom: 'Marée de retour', cible: 'creature', uneFoisParMatch: true, effet: { type: 'retour-main', cible: 'creature' } },
     element: 'eau', colors: ['eau', 'tenebres'], colorCost: { eau: 1, tenebres: 1 },
     cost: 4, atk: 2, def: 2, rarity: 'rare', typeLine: 'Créature — Vampire et Sorcier',
-    text: 'À son arrivée : renvoyez la première créature adverse admissible non-jeton de coût 3 ou moins dans la main de son propriétaire.',
+    text: 'À son arrivée : renvoyez la première créature adverse admissible non-jeton de coût 3 ou moins dans la main de son propriétaire. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
     flavor: 'Il noie l’invocation avant qu’elle ne touche la rive.',
   },
   {
@@ -1414,7 +1414,7 @@ export const RPG_CREATURE_CARDS = [
     typeLine: 'Créature légendaire — Cavalier · Spectre',
     envol: true, tribut: 2,
     arrivee: { type: 'retour-main', cible: 'creature', coutMax: 4, pioche: 1 },
-    text: 'Envol — Ne peut être bloqué que par une créature avec Envol. Tribut 2 — Quand cette créature touche le sorcier adverse, il perd 2 PV et vous en gagnez 2. Quand Le cavalier sans nom arrive : renvoyez une créature adverse ciblée de coût 4 ou moins dans la main de son propriétaire, puis piochez une carte.',
+    text: 'Envol — Ne peut être bloqué que par une créature avec Envol. Tribut 2 — Quand cette créature touche le sorcier adverse, il perd 2 PV et vous en gagnez 2. Quand Le cavalier sans nom arrive : renvoyez une créature adverse ciblée de coût 4 ou moins dans la main de son propriétaire, puis piochez une carte. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
     flavor: 'Nul n’a gravé son nom sur la pierre ; la marée, elle, se souvient de chaque noyé.',
   },
   // ── Les Cavaliers — le cycle des cinq montures (doc 27) ────────────────
@@ -1433,7 +1433,7 @@ export const RPG_CREATURE_CARDS = [
     typeLine: 'Créature — Cavalier · Élémental',
     arrivee: { type: 'degats', amount: 2, cible: 'creature' },
     combat: { type: 'retour-main', quand: 'blocage', cible: 'creature-combattue' },
-    text: 'Quand Le cavalier de vapeur arrive : il inflige 2 dégâts à une créature adverse ciblée. Quand il bloque : après les blessures de combat, la créature qu’il bloque repart dans la main de son propriétaire.',
+    text: 'Quand Le cavalier de vapeur arrive : il inflige 2 dégâts à une créature adverse ciblée. Quand il bloque : après les blessures de combat, la créature qu’il bloque repart dans la main de son propriétaire. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
     flavor: 'Il traverse les rangs dans un souffle blanc ; ce qu’il touche ne revient pas.',
   },
   {
@@ -1656,7 +1656,7 @@ export const RPG_TOUR_CARDS = [
     defenseur: true,
     clairvoyance: true,
     arrivee: { type: 'soin', amount: 2 },
-    text: 'Mur — Ne peut ni attaquer ni être équipée ; doit bloquer si possible. Défenseur. Clairvoyance. Quand la Tour arrive : vous récupérez 2 points de vie. Quand elle bloque : après l’assignation des blessures de combat, elle renvoie l’attaquant dans la main de son propriétaire.',
+    text: 'Mur — Ne peut ni attaquer ni être équipée ; doit bloquer si possible. Défenseur. Clairvoyance. Quand la Tour arrive : vous récupérez 2 points de vie. Quand elle bloque : après l’assignation des blessures de combat, elle renvoie l’attaquant dans la main de son propriétaire. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
     flavor: 'Les vagues se brisent contre ses fondations sans fin.',
   },
   {
@@ -2623,7 +2623,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     rarity: 'commune',
     cibles: ['creature'],
     effet: { type: 'retour-main', cible: 'creature' },
-    text: 'Magie Rapide — Renvoyez une créature adverse ciblée dans la main de son propriétaire.',
+    text: 'Magie Rapide — Renvoyez une créature adverse ciblée dans la main de son propriétaire. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
     flavor: 'La mer reprend toujours ce qui s’avance trop près du bord.',
   },
   {
@@ -2639,7 +2639,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     // Le Lien du Léviathan : le petit frère de la grande marée. Le renvoi est
     // le même, la carte qu'on en rapporte est une de plus.
     lien: { ancre: 'leviathan', effet: { pioche: 2 } },
-    text: 'Sorcellerie — Renvoyez une créature adverse ciblée dans la main de son propriétaire, puis piochez une carte. Avec Léviathan en jeu : 2 cartes piochées au lieu d’une.',
+    text: 'Sorcellerie — Renvoyez une créature adverse ciblée dans la main de son propriétaire, puis piochez une carte. Avec Léviathan en jeu : 2 cartes piochées au lieu d’une. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
     flavor: 'Ce que la vague emporte, le courant vous le raconte à l’oreille.',
   },
   {
@@ -2657,7 +2657,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     kind: 'magie', typeLine: 'Sorcellerie — Eau et Ténèbres',
      rarity: 'inhabituelle', cibles: ['toutes-autres'],
     effet: { type: 'retour-main', cible: 'toutes-autres', exclutType: 'Vampire' },
-    text: 'Sorcellerie — Renvoyez toutes les créatures, sauf les Vampires, dans la main de leur propriétaire.',
+    text: 'Sorcellerie — Renvoyez toutes les créatures, sauf les Vampires, dans la main de leur propriétaire. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
     flavor: 'À la marée noire, même les conquérants font retraite.',
   },
 
@@ -2948,7 +2948,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
     // de combat (référence JoJo). Le moteur gère ce déclenchement pré-dégâts
     // dans `rpgLancerAttaque` (avant `appliquerDegatsDeCombatSimultanes`).
     porteurAvantDegats: { type: 'retour-main', cible: 'creature', chance: 0.15 },
-    text: 'Arme (À distance) — Le porteur gagne +1/+2 et un Bouclier. Quand il combat une créature : 15 % de chances de la renvoyer en main avant les dégâts.',
+    text: 'Arme (À distance) — Le porteur gagne +1/+2 et un Bouclier. Quand il combat une créature : 15 % de chances de la renvoyer en main avant les dégâts. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
     flavor: 'Une boule d\'acier verte qui tourne rapidement sur elle-même dans le creux d\'une main.',
   },
   {
