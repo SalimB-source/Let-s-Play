@@ -89,11 +89,11 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
     flavor: 'La corde chante une fois ; l’ennemi n’entend jamais la seconde.',
   }),
   carte({
-    id: 'ninja-samourai-des-toits', distance: true,
+    id: 'ninja-samourai-des-toits', distance: true, infiltration: true,
     name: 'Ninja samouraï des toits',
     cost: 2, atk: 2, def: 1, rarity: 'inhabituelle',
     typeLine: 'Créature — Humain · Ninja · Samouraï',
-    text: 'À distance — Il pleut des lames depuis les toits, hors de portée des ripostes. Harakiri 1.',
+    text: 'À distance. Infiltration — Seules les créatures avec Infiltration ou Clairvoyance peuvent le viser en combat ; il frappe sans riposte sauf face à Clairvoyance et perd Infiltration dès la déclaration de sa première attaque. Harakiri 1.',
     flavor: 'Le premier shuriken annonce le second ; aucun des deux ne prévient.',
   }),
   carte({
@@ -180,6 +180,7 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
   }),
   carte({
     id: 'kenshi-de-la-forge', name: 'Kenshi de la forge',
+    activation: { nom: 'Travail de forge', cible: 'aucune', effet: { type: 'gain-or', amount: 1 } },
     cost: 3, atk: 1, def: 2, rarity: 'rare',
     typeLine: 'Créature — Humain · Samouraï',
     // L'aura de forge : +1/+0 aux créatures ADJACENTES de SON camp, quel que
@@ -220,29 +221,29 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
 ];
 
 /** La lame hybride est une véritable arme : un seul emplacement par porteur,
- * un compteur de durabilité comme les autres armes à Attaque ciblée. */
+ * elle reste équipée tant qu’un autre effet ne la retire pas. */
 export const RPG_SOLEIL_ROUGE_ARMES = [
   carte({
     id: 'sabre-maudit', name: 'Sabre maudit',
-    kind: 'arme', cost: 3,  rarity: 'rare',
+    kind: 'arme', cost: 2,  rarity: 'rare',
     porteeArme: 'melee',
     typeLine: 'Arme — Sabre maudit',
     bonus: { atk: 2, def: -1 }, donne: { coupCritique: 0.25, volDeVie: true },
-    text: 'Arme (Mêlée) — Le porteur gagne +2/-1, Coup critique (25 %) et Vol de vie. Endurance 2 : détruite après deux attaques ou défenses. Le sabre tombe avec son porteur.',
+    text: 'Arme (Mêlée) — Le porteur gagne +2/-1, Coup critique (25 %) et Vol de vie. Le sabre tombe avec son porteur.',
     flavor: 'La lame prend la force. La main en paie le prix.',
   }),
   carte({
     id: 'braise-et-sable', name: 'Braise et sable',
-    kind: 'arme', cost: 3,  rarity: 'rare',
+    kind: 'arme', cost: 2,  rarity: 'rare',
     colors: ['braise', 'sable'],
     porteeArme: 'distance',
     typeLine: 'Arme — Lame de braise et de sable',
-    bonus: { atk: 1, def: 0 }, donne: { coupRapide: true, coupCritique: 0.25 }, durabilite: 1,
+    bonus: { atk: 1, def: 0 }, donne: { coupRapide: true, coupCritique: 0.25 },
     // Arme à distance : seul un porteur à distance peut la tenir. Le Lien du
     // deuxième sabre veille — tant que le Cavalier des deux sabres est en jeu,
     // la lame mord une fois de plus. Attaque ciblée et coup critique intacts.
     lien: { ancre: 'cavalier-des-deux-sabres', bonus: { atk: 2, def: 0 } },
-    text: 'Arme (À distance) — +1/+0, Attaque ciblée, Coup critique (25 %). Endurance 1 : détruite après une attaque ou une défense. Avec Cavalier des deux sabres en jeu : +2/+0.',
+    text: 'Arme (À distance) — +1/+0, Attaque ciblée, Coup critique (25 %). Avec Cavalier des deux sabres en jeu : +2/+0.',
     flavor: 'Une moitié mord ; l’autre choisit où.',
   }),
 ];

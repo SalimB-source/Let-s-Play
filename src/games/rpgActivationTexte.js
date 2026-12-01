@@ -65,6 +65,7 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
     case 'renvoi-main':
       return 'Renvoie une créature ciblée dans la main de son propriétaire. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.';
     case 'retour-main':
+      if (effet.premiereRangee) return 'Renvoyez une créature adverse en face ou en diagonale dans sa main : seule la première rangée occupée dans ces colonnes est accessible. Son propriétaire récupère en or la moitié du coût imprimé, arrondie à l’inférieur.';
       return `Renvoyez une créature adverse ciblée dans la main de son propriétaire${effet.pioche ? `, puis piochez ${nombreCartes(Number(effet.pioche))}` : ''}. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.`;
     case 'retour-apres-tours':
     case 'exil-temporaire':
@@ -122,6 +123,7 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
       if (effet.zone === 'deck') return 'Invoquez spécialement le premier Élémental Sable de coût 4 depuis le dessus de votre pioche.';
       return 'Invoquez spécialement depuis votre main jusqu’à deux Djinns Braise : le premier de coût 1, puis le premier de coût 3.';
     case 'renfort-choisi':
+      if (effet.automatique && effet.typeImprime === 'Djinn') return 'Invoquez spécialement les deux premiers Djinns de coût 3 ou moins depuis votre main, selon les places disponibles.';
       if (effet.dessus) return 'Parmi les trois cartes du dessus du deck, invoquez spécialement une créature Eau de coût 3 ou moins choisie ; placez les autres dessous, dans l’ordre.';
       if (effet.ephemere) return 'Invoquez spécialement une créature Braise de coût 3 choisie dans votre main ; détruisez-la à la fin du tour.';
       return 'Invoquez spécialement une créature de coût 5 choisie dans votre main.';
@@ -181,7 +183,7 @@ export function texteActivation(carte) {
     return `${nom}${prix}Dans un carré adverse, les créatures gagnent ${signe(effet.atk)}/${signe(effet.def)} jusqu’à la fin du tour, sans descendre sous ${effet.minimum}/1.`;
   }
   if (forme && effet?.type === 'degats') {
-    const zone = forme === 'rangee' ? 'une rangée' : forme === 'colonne' ? 'une colonne' : 'un carré';
+    const zone = forme === 'rangee3' ? 'une rangée de trois cases' : forme === 'rangee' ? 'une rangée' : forme === 'colonne' ? 'une colonne' : 'un carré';
     const cibles = effet.cible === 'toutes-autres' || effet.inclutAllies ? 'à toutes les créatures' : 'aux créatures adverses';
     const gel = effet.gel ? ' et les gèle' : effet.gelChance ? `, avec ${Math.round(effet.gelChance * 100)} % de chances de geler chacune` : '';
     const echo = effet.echo ? ` ; ${effet.echo.amount} dégât supplémentaire aux créatures adverses au début de votre prochain tour` : '';

@@ -167,7 +167,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="hand"]',
         eyebrow: 'ÉTAPE 2 · INVOCATION',
         title: 'Invoquer autant que le champ le permet',
-        text: 'Vous pouvez invoquer normalement une créature par tour en payant son coût en or. Sacrifier volontairement une créature ou un site rapporte une pièce ; tuer une créature adverse en rapporte 1 à 3 selon son coût. Les créatures créées ou réanimées par un effet et les Ascensions ne consomment pas ce quota.',
+        text: 'Vous pouvez invoquer plusieurs créatures par tour en payant leur coût en or, tant que vous avez de la place. Sacrifier volontairement une créature rapporte 1 pièce si son coût imprimé est de 0 à 4, 2 pièces pour 5 ou 6 et 3 pièces à partir de 7 ; un site rapporte 1 pièce ; tuer une créature adverse en rapporte 1 à 3 selon son coût.',
         nextLabel: 'Jouer une créature',
         side: 'top',
       },
@@ -177,7 +177,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.rpg-hand__card[data-card-id="tislit-des-aures"]',
         eyebrow: 'ÉTAPE 3 · CRÉATURE',
         title: 'Jouez une créature',
-        text: 'Touchez Tislit : son coût imprimé de 1 permet de l’invoquer dès le tour 1. À son arrivée, elle vous fait piocher une carte. Cette invocation utilise votre invocation normale du tour.',
+        text: 'Touchez Tislit : son coût imprimé de 1 permet de l’invoquer dès le tour 1. À son arrivée, elle vous fait piocher une carte.',
         on: 'creature-jouee',
         cardId: 'tislit-des-aures',
         side: 'top',
@@ -188,7 +188,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.card-row--equipe .rpg-card[data-card-id="tislit-des-aures"]',
         eyebrow: 'RÈGLE · ARRIVÉE EN JEU',
         title: 'Le tour de l’arrivée',
-        text: 'Une créature peut défendre dès son arrivée. Seule une créature avec Rapidité peut attaquer dès son arrivée ; son effet activé attend le prochain tour de son camp. Exception : pendant le premier tour de la partie, le joueur qui commence ne peut ni attaquer ni activer ses effets de créature.',
+        text: 'Une créature peut riposter dès son arrivée, mais la commande Défendre attend son prochain tour. Seule une créature avec Rapidité peut attaquer dès son arrivée ; son effet activé attend le prochain tour de son camp. Exception : pendant le premier tour de la partie, le joueur qui commence ne peut ni attaquer ni activer ses effets de créature.',
         nextLabel: 'Voir les emplacements',
         side: 'top',
       },
@@ -228,7 +228,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="hand"]',
         eyebrow: 'RÈGLE · DÉBUT DE TOUR',
         title: 'La pioche de début de tour',
-        text: 'Au début de chaque tour, vous piochez une carte — ici, le Convoi des dunes — et vos créatures se dégagent. Votre invocation normale est à nouveau disponible.',
+        text: 'Au début de chaque tour, vous piochez une carte — ici, le Convoi des dunes — et vos créatures se dégagent.',
         nextLabel: 'Déclarer l’attaque',
         side: 'top',
       },
@@ -271,7 +271,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.rpg-hand__card[data-card-id="sandales-de-tislit"]',
         eyebrow: 'ÉTAPE 7 · ARME',
         title: 'Une arme se porte',
-        text: 'Les armes ne se posent pas sur la table : elles s’attachent à une créature alliée et lui donnent un bonus. Les Sandales de Tislit donnent +0/+1 et Envol. Leur coût de 2 se paie avec deux pièces d’or. Touchez la carte encadrée.',
+        text: 'Les armes ne se posent pas sur la table : elles s’attachent à une créature alliée et lui donnent un bonus. Les Sandales de Tislit donnent +0/+1 et Envol. Leur coût de 1 se paie avec une pièce d’or. Touchez la carte encadrée.',
         on: 'arme-choisie',
         cardId: 'sandales-de-tislit',
         side: 'top',
@@ -631,8 +631,8 @@ export const RPG_TUTORIELS = Object.freeze([
       },
       {
         id: 'fin-tour-pretre', kind: 'action', target: '[data-tutorial-target="end-turn"]',
-        eyebrow: 'RÈGLE · UNE INVOCATION PAR TOUR', title: 'Passez au tour suivant',
-        text: 'Vous avez utilisé votre invocation normale. Terminez votre tour pour en obtenir une nouvelle au prochain tour.',
+        eyebrow: 'LA SUITE DE LA LEÇON', title: 'Passez au tour suivant',
+        text: 'Pour poursuivre cette démonstration, terminez votre tour. Vous gagnerez de l’or et une carte au début du prochain.',
         on: 'fin-de-tour', side: 'top',
       },
       {
@@ -685,8 +685,8 @@ export const RPG_TUTORIELS = Object.freeze([
       },
       {
         id: 'fin-tour-momie', kind: 'action', target: '[data-tutorial-target="end-turn"]',
-        eyebrow: 'RÈGLE · UNE INVOCATION PAR TOUR', title: 'Passez au tour suivant',
-        text: 'Vous avez utilisé votre invocation normale. Terminez votre tour pour en obtenir une nouvelle au prochain tour.',
+        eyebrow: 'LA SUITE DE LA LEÇON', title: 'Passez au tour suivant',
+        text: 'Pour poursuivre cette démonstration, terminez votre tour. Vous gagnerez de l’or et une carte au début du prochain.',
         on: 'fin-de-tour', side: 'top',
       },
       {
@@ -712,7 +712,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.card-row--equipe .rpg-card[data-card-id="scarabee-du-natron"]',
         eyebrow: 'RÈGLE · DÉCLENCHEUR DE MORT',
         title: 'Ce qui meurt revient',
-        text: 'Quand le Scarabée du natron meurt, il crée une créature-jeton Shabti 1/1. Un effet de mort se déclenche quelle que soit la source : combat, magie, capacité ou sacrifice. Les jetons sont des créatures réelles, mais ils ne retournent jamais dans un deck.',
+        text: 'Quand le Scarabée du natron meurt, il crée une créature-jeton Shabti 1/1. Un effet de mort se déclenche après une destruction par combat, magie ou capacité, mais pas après un sacrifice. Les jetons sont des créatures réelles, mais ils ne retournent jamais dans un deck.',
         nextLabel: 'Laisser le feu passer',
         side: 'top',
       },
@@ -786,7 +786,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="opponent-health"]',
         eyebrow: 'SERMENT DU SOLEIL ROUGE · OBJECTIF',
         title: 'Une table, un camp',
-        text: 'Les Samouraïs ne brillent pas seuls : leurs auras se lisent sur le type « Samouraï » et traversent les deux camps. Ensuite, invoquez le Daimyō et attaquez avec un Samouraï pour voir la Résonance. Chaque invocation normale demande un tour distinct.',
+        text: 'Les Samouraïs ne brillent pas seuls : leurs auras se lisent sur le type « Samouraï » et traversent les deux camps. Ensuite, invoquez le Daimyō et attaquez avec un Samouraï pour voir la Résonance. Vous pouvez invoquer plusieurs créatures par tour si vous avez assez d’or et de place.',
         nextLabel: 'Lire la main',
         side: 'bottom',
       },
@@ -813,8 +813,8 @@ export const RPG_TUTORIELS = Object.freeze([
       },
       {
         id: 'fin-tour-torii', kind: 'action', target: '[data-tutorial-target="end-turn"]',
-        eyebrow: 'RÈGLE · UNE INVOCATION PAR TOUR', title: 'Passez au tour suivant',
-        text: 'Vous avez utilisé votre invocation normale. Terminez votre tour pour en obtenir une nouvelle au prochain tour.',
+        eyebrow: 'LA SUITE DE LA LEÇON', title: 'Passez au tour suivant',
+        text: 'Pour poursuivre cette démonstration, terminez votre tour. Vous gagnerez de l’or et une carte au début du prochain.',
         on: 'fin-de-tour', side: 'top',
       },
       {
@@ -846,8 +846,8 @@ export const RPG_TUTORIELS = Object.freeze([
       },
       {
         id: 'fin-tour-daimyo', kind: 'action', target: '[data-tutorial-target="end-turn"]',
-        eyebrow: 'RÈGLE · UNE INVOCATION PAR TOUR', title: 'Passez au tour suivant',
-        text: 'Vous avez utilisé votre invocation normale. Terminez votre tour pour en obtenir une nouvelle au prochain tour.',
+        eyebrow: 'LA SUITE DE LA LEÇON', title: 'Passez au tour suivant',
+        text: 'Pour poursuivre cette démonstration, terminez votre tour. Vous gagnerez de l’or et une carte au début du prochain.',
         on: 'fin-de-tour', side: 'top',
       },
       {
@@ -976,7 +976,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="opponent-health"]',
         eyebrow: 'SERMENT DES NEUF HIVERS · OBJECTIF',
         title: 'Survivre au premier hiver',
-        text: 'Le Nord ne gagne pas en frappant le premier : il pare un sort, appelle ses renforts, puis revient plus fort. Cette leçon montre le bouclier anti-sort, l’appel viking de la Valkyrie au corbeau et la Furie. Chaque invocation normale demande un tour distinct.',
+        text: 'Le Nord ne gagne pas en frappant le premier : il pare un sort, appelle ses renforts, puis revient plus fort. Cette leçon montre le bouclier anti-sort, l’appel viking de la Valkyrie au corbeau et la Furie. Vous pouvez invoquer plusieurs créatures par tour si vous avez assez d’or et de place.',
         nextLabel: 'Lire la main',
         side: 'bottom',
       },
@@ -1013,8 +1013,8 @@ export const RPG_TUTORIELS = Object.freeze([
       },
       {
         id: 'fin-tour-valkyrie', kind: 'action', target: '[data-tutorial-target="end-turn"]',
-        eyebrow: 'RÈGLE · UNE INVOCATION PAR TOUR', title: 'Passez au tour suivant',
-        text: 'Vous avez utilisé votre invocation normale. Terminez votre tour pour en obtenir une nouvelle au prochain tour.',
+        eyebrow: 'LA SUITE DE LA LEÇON', title: 'Passez au tour suivant',
+        text: 'Pour poursuivre cette démonstration, terminez votre tour. Vous gagnerez de l’or et une carte au début du prochain.',
         on: 'fin-de-tour', side: 'top',
       },
       {
@@ -1179,7 +1179,7 @@ export const RPG_TUTORIELS = Object.freeze([
       {
         id: 'bienvenue', kind: 'info', target: '[data-tutorial-target="opponent-health"]',
         eyebrow: 'EFFET D’ARRIVÉE · OBJECTIF', title: 'Préparer son tour',
-        text: 'Une créature jouée depuis votre main coûte son prix en or et consomme votre invocation normale du tour.',
+        text: 'Une créature jouée depuis votre main coûte son prix en or. Vous pouvez en jouer plusieurs par tour si vous avez assez d’or et de place.',
         nextLabel: 'Lire la main', side: 'bottom',
       },
       {
@@ -1191,7 +1191,7 @@ export const RPG_TUTORIELS = Object.freeze([
       {
         id: 'etendard', kind: 'action', target: '.rpg-hand__card[data-card-id="porte-etendard-de-leclipse"]',
         eyebrow: 'ÉTAPE 2 · INVOCATION', title: 'Jouez le Porte-étendard',
-        text: 'Touchez le Porte-étendard et choisissez sa place. Il coûte quatre pièces d’or et utilise votre invocation normale.',
+        text: 'Touchez le Porte-étendard et choisissez sa place. Il coûte quatre pièces d’or.',
         on: 'creature-jouee', cardId: 'porte-etendard-de-leclipse', side: 'top',
       },
       {

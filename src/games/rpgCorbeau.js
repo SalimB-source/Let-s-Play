@@ -132,7 +132,7 @@ export const RPG_CORBEAU_FIGURES = [
     tribut: 1,
     arrivee: { type: 'exil', cible: 'creature', coutMax: 4 },
     typeLine: 'Créature légendaire — Héros',
-    text: 'Envol — Ne peut être bloqué que par une créature avec Envol. Tenacité — Une fois par partie, quand il meurt (sauf exilé), il revient en jeu au début de votre prochain tour avec 1 point de défense. Tribut 1 — Quand il touche le sorcier adverse, il perd 1 PV et vous en gagnez 1. Quand il arrive : ses corbeaux emportent une créature de coût 4 ou moins — elle est exilée, retirée de la partie.',
+    text: 'Envol — Ne peut être bloqué que par une créature avec Envol. Tenacité — Une fois par partie, quand il meurt (sauf exilé ou sacrifié), il revient en jeu au début de votre prochain tour avec 1 point de défense. Tribut 1 — Quand il touche le sorcier adverse, il perd 1 PV et vous en gagnez 1. Quand il arrive : ses corbeaux emportent une créature de coût 4 ou moins — elle est exilée, retirée de la partie.',
     flavor: 'Il a donné un œil pour savoir. La neige est entrée dans l’autre, et la nuit lui a rendu la vue.',
   }),
 ];

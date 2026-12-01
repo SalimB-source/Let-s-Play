@@ -34,9 +34,14 @@ export default function RpgTutorialOverlay({
   const panelRef = useRef(null);
   const [spotlight, setSpotlight] = useState(null);
   const [position, setPosition] = useState(null);
+  const [menuRect, setMenuRect] = useState(null);
+  const [reduit, setReduit] = useState(false);
+  const [viewport, setViewport] = useState(null);
 
   useLayoutEffect(() => {
     let observedTarget = null;
+    let menuOuvert = false;
+    let suiviMenu = 0;
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => update());
     const resolveTarget = () => {
       if (!step.target) return null;
@@ -50,6 +55,7 @@ export default function RpgTutorialOverlay({
     const update = () => {
       const width = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1024);
       const height = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 768);
+      setViewport((current) => current?.width === width && current?.height === height ? current : { width, height });
       const target = resolveTarget();
       if (observer && target !== observedTarget) {
         if (observedTarget) observer.unobserve(observedTarget);
@@ -58,17 +64,43 @@ export default function RpgTutorialOverlay({
       }
       if (!target?.getBoundingClientRect) {
         setSpotlight((current) => current === null ? current : null);
+        setMenuRect((current) => current === null ? current : null);
+        if (menuOuvert) { menuOuvert = false; setReduit(false); }
         return null;
       }
       const rect = target.getBoundingClientRect();
+      // Le menu d'actions est rendu dans un portail hors de la carte : il doit
+      // lui aussi traverser le voile, mais uniquement pour la cible courante.
+      const cartes = target.matches?.('[data-entity-id]')
+        ? [target] : [...target.querySelectorAll('[data-entity-id]')];
+      const ids = new Set(cartes.map((carte) => carte.dataset.entityId));
+      const menu = step.kind === 'action' ? [...document.querySelectorAll('[data-tutorial-menu-owner]')]
+        .find((element) => ids.has(element.dataset.tutorialMenuOwner)) : null;
+      const r = menu?.getBoundingClientRect();
+      const menuVisible = Boolean(r?.width && r?.height && window.getComputedStyle(menu).visibility !== 'hidden' && r.bottom > 0 && r.right > 0 && r.top < height && r.left < width);
+      if (menuVisible !== menuOuvert) {
+        menuOuvert = menuVisible;
+        // Une fois les actions ouvertes, une petite pastille libère l'écran ;
+        // les consignes restent accessibles et peuvent être réouvertes.
+        setReduit(menuVisible);
+      }
+      const zoneMenu = menuVisible ? { left: r.left, top: r.top, width: r.width, height: r.height } : null;
+      setMenuRect((current) => almostSameRect(current, zoneMenu) ? current : zoneMenu);
+      if (menu && !suiviMenu) {
+        const suivre = () => {
+          suiviMenu = 0;
+          update();
+        };
+        suiviMenu = window.requestAnimationFrame(suivre);
+      }
       if (!rect.width || !rect.height || rect.bottom <= 0 || rect.right <= 0 || rect.top >= height || rect.left >= width) {
         setSpotlight((current) => current === null ? current : null);
         return target;
       }
-      const left = Math.max(0, rect.left - SPOTLIGHT_GUTTER);
-      const top = Math.max(0, rect.top - SPOTLIGHT_GUTTER);
-      const right = Math.min(width, rect.right + SPOTLIGHT_GUTTER);
-      const bottom = Math.min(height, rect.bottom + SPOTLIGHT_GUTTER);
+      const left = Math.max(0, Math.min(rect.left, menuVisible ? r.left : rect.left) - SPOTLIGHT_GUTTER);
+      const top = Math.max(0, Math.min(rect.top, menuVisible ? r.top : rect.top) - SPOTLIGHT_GUTTER);
+      const right = Math.min(width, Math.max(rect.right, menuVisible ? r.right : rect.right) + SPOTLIGHT_GUTTER);
+      const bottom = Math.min(height, Math.max(rect.bottom, menuVisible ? r.bottom : rect.bottom) + SPOTLIGHT_GUTTER);
       const measured = { left, top, width: right - left, height: bottom - top };
       setSpotlight((current) => almostSameRect(current, measured) ? current : measured);
       return target;
@@ -103,16 +135,17 @@ export default function RpgTutorialOverlay({
       observer?.disconnect();
       mutations?.disconnect();
       if (frame) window.cancelAnimationFrame(frame);
+      if (suiviMenu) window.cancelAnimationFrame(suiviMenu);
     };
-  }, [step.id, step.target]);
+  }, [step.id, step.target, step.kind]);
 
   useLayoutEffect(() => {
     const panel = panelRef.current;
     if (!panel) return;
     const width = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1024);
     const height = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 768);
-    const panelWidth = panel.offsetWidth || Math.min(390, width - VIEWPORT_MARGIN * 2);
-    const panelHeight = panel.offsetHeight || 220;
+    const panelWidth = panel.offsetWidth || (reduit ? 44 : Math.min(390, width - VIEWPORT_MARGIN * 2));
+    const panelHeight = panel.offsetHeight || (reduit ? 44 : 220);
     if (!spotlight) {
       const centered = {
         left: (width - panelWidth) / 2,
@@ -166,14 +199,17 @@ export default function RpgTutorialOverlay({
         clampPanel({ left: width - panelWidth - VIEWPORT_MARGIN, top: VIEWPORT_MARGIN }),
         clampPanel({ left: width - panelWidth - VIEWPORT_MARGIN, top: height - panelHeight - VIEWPORT_MARGIN }),
       ].reduce((best, candidate) => {
-        const candidateOverlap = overlapArea({ ...candidate, width: panelWidth, height: panelHeight }, spotlight);
-        const bestOverlap = overlapArea({ ...best, width: panelWidth, height: panelHeight }, spotlight);
-        return candidateOverlap < bestOverlap ? candidate : best;
+        const area = (pos) => ({ ...pos, width: panelWidth, height: panelHeight });
+        // Si la place manque, préserver d'abord les boutons du menu, puis la carte.
+        const candidateMenu = menuRect ? overlapArea(area(candidate), menuRect) : 0;
+        const bestMenu = menuRect ? overlapArea(area(best), menuRect) : 0;
+        if (candidateMenu !== bestMenu) return candidateMenu < bestMenu ? candidate : best;
+        return overlapArea(area(candidate), spotlight) < overlapArea(area(best), spotlight) ? candidate : best;
       });
     const next = clampPanel(chosen);
     setPosition((current) => current && Math.abs(current.left - next.left) < 1 && Math.abs(current.top - next.top) < 1
       ? current : next);
-  }, [spotlight, step.id, step.side]);
+  }, [spotlight, menuRect, reduit, viewport, step.id, step.side]);
 
   const popupStyle = position
     ? { left: `${position.left}px`, top: `${position.top}px`, transform: 'none' }
@@ -208,18 +244,23 @@ export default function RpgTutorialOverlay({
 
       <section
         ref={panelRef}
-        className={`rpg-tutorial__panel rpg-tutorial__panel--${step.kind}`}
+        className={`rpg-tutorial__panel rpg-tutorial__panel--${step.kind}${reduit ? ' is-reduced' : ''}`}
         role="dialog"
-        aria-modal="true"
-        aria-labelledby="rpg-tutorial-title"
-        aria-describedby="rpg-tutorial-description"
+        aria-modal={step.kind === 'action' ? 'false' : 'true'}
+        aria-label={reduit ? "Instructions du tutoriel réduites" : undefined}
+        aria-labelledby={reduit ? undefined : "rpg-tutorial-title"}
+        aria-describedby={reduit ? undefined : "rpg-tutorial-description"}
         style={popupStyle}
       >
+        {reduit ? (
+          <button type="button" className="rpg-tutorial__expand" aria-label="Afficher les instructions du tutoriel" aria-expanded="false" onClick={() => setReduit(false)}>?</button>
+        ) : <>
         <header className="rpg-tutorial__header">
           <div className="rpg-tutorial__step-label">
             <span>{tutorialName}</span>
             <span className="rpg-tutorial__counter">{stepIndex + 1} / {totalSteps}</span>
           </div>
+          {step.kind === 'action' && <button type="button" className="rpg-tutorial__reduce" aria-label="Réduire les instructions du tutoriel" aria-expanded="true" onClick={() => setReduit(true)}>−</button>}
           <button type="button" className="rpg-tutorial__close" onClick={onClose} aria-label="Fermer le tutoriel">
             ×
           </button>
@@ -256,6 +297,7 @@ export default function RpgTutorialOverlay({
             </button>
           )}
         </footer>
+        </>}
       </section>
     </div>
   );

@@ -5,8 +5,9 @@
  * lanceur désigne (`rpgZones.js`). Cette table dit la forme de chaque carte ;
  * tout le reste — géométrie, ancre, filtrage — est générique.
  *
- * Trois formes, et une règle de lecture :
+ * Quatre formes, et une règle de lecture :
  *
+ * - `rangee3` — trois cases consécutives d’une rangée ;
  * - `rangee` — un sort qui balaie **une ligne** : la tempête de sable et la
  *   brume du fjord descendent sur un front ou sur un fond, pas sur les deux ;
  * - `colonne` — un effet qui **traverse les deux camps** : la rafale de vent
@@ -38,6 +39,7 @@ export const RPG_ZONE_CARTES = Object.freeze({
   'ressac-de-la-lune-noire': { forme: 'rangee' },
 
   // --- Effets de masse portés par des créatures ---------------------------
+  'archere-viking-du-givre': { forme: 'rangee3' },
   'braisier-du-souk': { forme: 'carre' },
   'valkyrie-des-glaces': { forme: 'carre' },
   'sanguinaire-des-dunes': { forme: 'carre' },

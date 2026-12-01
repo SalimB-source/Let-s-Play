@@ -573,3 +573,29 @@
 @media (prefers-reduced-motion: reduce) {
   .rpg-tutorial-reward-toast { animation: none; }
 }
+
+/* Les commandes des cartes doivent rester accessibles sur les petits écrans. */
+.rpg-tutorial__panel.is-reduced {
+  width: 44px;
+  height: 44px;
+  max-height: none;
+  padding: 0;
+  overflow: visible;
+  border-radius: 50%;
+}
+.rpg-tutorial__expand,
+.rpg-tutorial__reduce {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border: 1px solid rgba(240, 221, 183, .4);
+  border-radius: 50%;
+  background: rgba(28, 24, 30, .98);
+  color: #f4dfb3;
+  font: 700 20px/1 Georgia, serif;
+  cursor: pointer;
+}
+.rpg-tutorial__expand { width: 100%; height: 100%; border: 0; }
+.rpg-tutorial__reduce { width: 32px; height: 32px; }
+.rpg-tutorial__expand:focus-visible,
+.rpg-tutorial__reduce:focus-visible { outline: 2px solid #f0ce7a; outline-offset: 3px; }

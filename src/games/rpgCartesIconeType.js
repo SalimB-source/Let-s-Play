@@ -87,8 +87,7 @@ export function entiteIconeType(entite) {
   return iconeTypeDe(carte) || iconeTypeDe(entite);
 }
 
-/** Une chance sur quatre : la fréquence commune du jeu (Esquive, coup critique,
- *  raté des créatures À distance) — celle des effets d'élément ci-dessous. */
+/** Une chance sur quatre : la fréquence commune du jeu (Esquive et coup critique) — celle des effets d'élément ci-dessous. */
 export const RPG_PROC_ELEMENT_CHANCE = 0.25;
 
 /** L'élément signé par l'emblème donne son effet à la portée : la Braise

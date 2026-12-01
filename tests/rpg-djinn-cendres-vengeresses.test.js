@@ -88,7 +88,7 @@ test('un Djinn contrôlé par le sorcier inflige le dégât au joueur', () => {
   assert.equal(d.sorcier.pv, 25);
 });
 
-test('les sacrifices et les destructions de masse déclenchent une fois par allié mort', () => {
+test('seules les destructions de masse déclenchent une fois par allié mort, pas les sacrifices', () => {
   const d = partie();
   poser(d, 'joueur', ID);
   const sacrifice = poser(d, 'joueur', 'chien-du-guet');
@@ -97,12 +97,12 @@ test('les sacrifices et les destructions de masse déclenchent une fois par alli
   const avant = d.sorcier.pv;
   const archonte = poserAvecSacrifice(d, sacrifice.id);
   assert.ok(archonte);
-  assert.equal(d.sorcier.pv, avant - 1);
+  assert.equal(d.sorcier.pv, avant);
   // Celui qui juge détruit tous les alliés de coût au plus 3 dans la même vague.
   // Son coût 6 exige d’abord un sacrifice dans son propre camp.
   poser(d, 'sorcier', 'chien-du-guet');
   poser(d, 'sorcier', 'celui-qui-juge');
-  assert.equal(d.sorcier.pv, avant - 3, 'les deux Chiens meurent dans la même vague, pas le Djinn de coût 4');
+  assert.equal(d.sorcier.pv, avant - 2, 'les deux Chiens meurent dans la même vague, pas le Djinn de coût 4');
 });
 
 function poserAvecSacrifice(d, sacrificeId) {

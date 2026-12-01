@@ -18,7 +18,7 @@ test('or : chaque camp alterne 1 et 2 à chacun de ses tours', () => {
  cycle(d); assert.equal(d.joueur.or, 2); assert.equal(d.sorcier.or,3); cycle(d); assert.equal(d.joueur.or, 4); assert.equal(d.sorcier.or,4);
 });
 
-test('sacrifice des créatures et sites : une seule pièce, même pour un site protégé', () => {
+test('sacrifice d’une créature peu coûteuse et d’un site protégé : une pièce chacun', () => {
  const d = duel(); d.joueur.or = 20; const c = poser(d,'joueur','chien-du-guet'); const site = poser(d,'joueur','forge-des-rois-cendres');
  const avant = d.joueur.or; assert.ok(rpgEnvoyerCreatureCimetiere(d,'joueur',c.id).ok); assert.equal(d.joueur.or, avant+1);
  assert.ok(rpgEnvoyerCreatureCimetiere(d,'joueur',site.id).ok); assert.equal(d.joueur.or, avant+2);
@@ -37,14 +37,14 @@ test('les armes ont un coût visible et réellement prélevé, sans prélèvemen
 
 test('défense en PvP : interdit l’attaque, protège jusqu’au prochain tour puis expire', () => {
  const d=duel(); d.joueur.or=10; const c=poser(d,'joueur','chien-du-guet'); c.ready=true; c.malInvocation=false; c.interditePremierTour=false;
- assert.ok(rpgPvpAppliquer(d,'joueur',{type:'defendre',entiteId:c.id}).ok); assert.equal(rpgPeutAttaquer(c),false); assert.equal(c.bouclier,0); assert.equal(c.esquiveChance,.25);
+ assert.ok(rpgPvpAppliquer(d,'joueur',{type:'defendre',entiteId:c.id}).ok); assert.equal(rpgPeutAttaquer(c),false); assert.equal(c.bouclier,0); assert.equal(c.esquiveChance,0);
  rpgReglerHasard(d,()=>.24); const def=c.def; assert.equal(rpgDeclencherBlocage(d,'joueur',c),true); assert.equal(c.def,def+2);
  assert.equal(rpgDefendre(d,'joueur',c.id).ok,false);
  cycle(d); assert.equal(c.defensePreparee,false); assert.equal(c.bouclier,0); assert.equal(c.esquive,false); assert.ok(rpgPeutAttaquer(c));
 });
 
-test('défense ne retire pas un bouclier préexistant et ajoute une esquive à celle imprimée', () => {
- const d=duel(); d.joueur.or=20; const c=poser(d,'joueur','chien-du-guet'); c.ready=true; c.bouclier=1;
+test('défense ne retire pas un bouclier préexistant', () => {
+ const d=duel(); d.joueur.or=20; const c=poser(d,'joueur','chien-du-guet'); c.ready=true; c.malInvocation=false; c.bouclier=1;
  assert.ok(rpgDefendre(d,'joueur',c.id).ok); cycle(d); assert.equal(c.bouclier,1);
 });
 
@@ -80,7 +80,7 @@ test('les quatre sites ne produisent qu’après éveil, selon leur cadence, et 
 test('Conquête : paiement, défense et sacrifice libèrent la bonne case', () => {
  const deck=Array(30).fill('ashigaru-des-braises'); const d=rpgMobaNouveauDuel({joueurDeck:deck,sorcierDeck:deck}); d.numeroTour=8; d.premierTour=false; d.manaEssaiDemarre=true; d.mulliganFait={joueur:true,sorcier:true}; d.joueur.or=3; d.joueur.main=['chien-du-guet'];
  const p=rpgMobaJouerCreature(d,'joueur','chien-du-guet','left',0); assert.ok(p.ok,JSON.stringify(p)); assert.equal(d.joueur.or,1);
- p.entite.ready=true; assert.ok(rpgDefendre(d,'joueur',p.entite.id).ok); assert.ok(rpgEnvoyerCreatureCimetiere(d,'joueur',p.entite.id).ok); assert.equal(d.joueur.or,2); assert.ok(rpgMobaPlacementCoherent(d));
+ p.entite.ready=true; p.entite.malInvocation=false; assert.ok(rpgDefendre(d,'joueur',p.entite.id).ok); assert.ok(rpgEnvoyerCreatureCimetiere(d,'joueur',p.entite.id).ok); assert.equal(d.joueur.or,2); assert.ok(rpgMobaPlacementCoherent(d));
 });
 
 test('une mort en échange de combat attribue la prime aux deux camps, une fois chacun', async () => {
@@ -127,7 +127,7 @@ test('la vue PvP inverse la provenance des afflictions et des échos sans modifi
 });
 
 test('un bouclier conféré par une arme après Défendre survit à l’expiration', () => {
- const d=duel(); d.joueur.or=20; const c=poser(d,'joueur','chien-du-guet'); c.ready=true;
+ const d=duel(); d.joueur.or=20; const c=poser(d,'joueur','chien-du-guet'); c.ready=true; c.malInvocation=false;
  assert.ok(rpgDefendre(d,'joueur',c.id).ok);
  d.joueur.main.push('jitte-d-amayas'); assert.ok(rpgJouerArme(d,'joueur','jitte-d-amayas',c.id).ok);
  cycle(d); assert.equal(c.bouclier,1); assert.equal(c.defensePreparee,false);
@@ -137,7 +137,7 @@ test('défendre ne protège pas des capacités par un bouclier gratuit', async (
  const { rpgActiverCapacite } = await import('../src/games/rpgDuel.js');
  const d=duel(); d.joueur.or=d.sorcier.or=30;
  const vampire=poser(d,'joueur','vampire-des-braises'); const cible=poser(d,'sorcier','chien-du-guet');
- cible.ready=true; d.tour='sorcier'; assert.ok(rpgDefendre(d,'sorcier',cible.id).ok);
+ cible.ready=true; cible.malInvocation=false; d.tour='sorcier'; assert.ok(rpgDefendre(d,'sorcier',cible.id).ok);
  vampire.ready=true; vampire.malInvocation=false; vampire.tourPose=0; d.tour='joueur';
  const avant=d.joueur.or; rpgReglerHasard(d,()=>.99);
  const r=rpgActiverCapacite(d,'joueur',vampire.id,cible.id); assert.ok(r.ok,JSON.stringify(r));
@@ -146,12 +146,12 @@ test('défendre ne protège pas des capacités par un bouclier gratuit', async (
 
 
 test('Blocage préparé : seuil 25 %, expiration et capacité imprimée préservée', () => {
- const d=duel(); d.joueur.or=30; const c=poser(d,'joueur','mousse-des-galiotes'); c.ready=true;
+ const d=duel(); d.joueur.or=30; const c=poser(d,'joueur','mousse-des-galiotes'); c.ready=true; c.malInvocation=false;
  assert.ok(rpgDefendre(d,'joueur',c.id).ok); const def=c.def;
  rpgReglerHasard(d,()=>.25); assert.equal(rpgDeclencherBlocage(d,'joueur',c),false);
  rpgReglerHasard(d,()=>.249); assert.equal(rpgDeclencherBlocage(d,'joueur',c),true); assert.equal(c.def,def+2);
  cycle(d); assert.equal(c.def,def); assert.equal(rpgDeclencherBlocage(d,'joueur',c),false);
- const imprime=poser(d,'joueur','gardien-des-sept-sceaux'); imprime.ready=true;
+ const imprime=poser(d,'joueur','gardien-des-sept-sceaux'); imprime.ready=true; imprime.malInvocation=false;
  assert.ok(rpgDefendre(d,'joueur',imprime.id).ok); cycle(d);
  assert.equal(rpgDeclencherBlocage(d,'joueur',imprime),true);
 });

@@ -2263,10 +2263,8 @@ function djinnSansEffetCeTour(duel, cote, carte) {
     // Une magie, une arme ou une invocation spéciale pourrait changer le plan.
     || camp.main.some((id) => !duelCardById(id) || duelCardById(id)?.kind === 'site'
       || (id !== carte.id && rpgCarteEmbuscade(id)))
-    // L'invocation spéciale du Djinn laisse le quota normal libre : une autre
-    // créature en main pourrait être jouée ensuite et changer son intérêt.
-    || (rpgInvocationSpecialeSurSonTour(duel, cote, carte)
-      && camp.main.some((id) => id !== carte.id))) return false;
+    // Une autre créature peut être jouée au même tour et changer son intérêt.
+    || camp.main.some((id) => id !== carte.id)) return false;
   try {
     return moteur.rpgAvecCompteurEntitesIsole(() => {
       const posee = copierDuelPourRecherche(duel);
@@ -2337,8 +2335,7 @@ function djinnSansEffetCeTour(duel, cote, carte) {
         return { ...visible, main: mainCachee.length, deck: deck.length };
       };
       const sansAllie = vueCamp(sans[cote]);
-      // Une invocation spéciale ne consomme pas le quota normal. Dans les
-      // deux cas, son état est un coût éventuel, pas un bénéfice de la pose.
+      // Les anciens champs d'invocation ne sont que des traces de la pose.
       const attenduFin = { ...sansAllie, main: sansAllie.main - 1, invocationNormaleJouee: quotaApresPose,
         ...(lignesApresPose ? { invocationsNormalesLignes: lignesApresPose } : {}),
         cimetiere: [...sansAllie.cimetiere, carte.id] };
@@ -2699,6 +2696,8 @@ function activationSansCibleVaut(duel, cote, entite, effet) {
   const montant = Math.max(0, Number(effet.amount) || 0);
   const allies = duel[cote].creatures;
   switch (effet.type) {
+    case 'gain-or':
+      return montant > 0;
     case 'renfort-ascension':
       return planRenfortAscension(duel[cote], effet).length > 0;
     case 'renfort-choisi':
@@ -2772,7 +2771,7 @@ function cibleActivationIA(duel, cote, entite, sort, activation, options) {
         : amie
           ? meilleureCibleAmie(duel, cote, sort, entite.id)
           : choisirCibleAutoIA(duel, cote, sort, { ...options, profil, rng, sourceId: entite.id });
-  return choisie && legales.has(choisie) ? choisie : null;
+  return choisie && legales.has(choisie) ? choisie : (entite.carteId === 'sonneur-fele' ? duel[autre(cote)].creatures.filter(e => legales.has(e.id)).sort((a, b) => valeurEntite(b) - valeurEntite(a))[0]?.id ?? null : null);
 }
 
 /**

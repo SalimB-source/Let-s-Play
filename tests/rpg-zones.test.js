@@ -133,7 +133,7 @@ test('la table des zones ne nomme que des cartes qui existent', () => {
     const carte = cardById(id);
     assert.ok(carte, id);
     assert.ok(['magie', 'creature', 'hero'].includes(carte.kind), id);
-    assert.ok(['rangee', 'colonne', 'carre'].includes(zoneFormeCarte(id)), id);
+    assert.ok(RPG_ZONES_FORMES.includes(zoneFormeCarte(id)), id);
   }
   assert.equal(zoneFormeCarte('dune-marchante'), null);
 });

@@ -325,6 +325,7 @@ function retournerPartie(vue) {
   if (vue.annonce?.cote) vue.annonce = { ...vue.annonce, cote: remplace(vue.annonce.cote) };
   if (vue.effetCreatureEnAttente?.cote) {
     vue.effetCreatureEnAttente = { ...vue.effetCreatureEnAttente, cote: remplace(vue.effetCreatureEnAttente.cote),
+      ...(vue.effetCreatureEnAttente.zone?.camp ? { zone: { ...vue.effetCreatureEnAttente.zone, camp: remplace(vue.effetCreatureEnAttente.zone.camp) } } : {}),
       ...(vue.effetCreatureEnAttente.sourceMort?.campPose ? { sourceMort: { ...vue.effetCreatureEnAttente.sourceMort, campPose: remplace(vue.effetCreatureEnAttente.sourceMort.campPose) } } : {}),
       ...(vue.effetCreatureEnAttente.sourceArrivee?.campPose ? { sourceArrivee: { ...vue.effetCreatureEnAttente.sourceArrivee, campPose: remplace(vue.effetCreatureEnAttente.sourceArrivee.campPose) } } : {}),
       ...(vue.effetCreatureEnAttente.sourceActivation?.campPose ? { sourceActivation: { ...vue.effetCreatureEnAttente.sourceActivation, campPose: remplace(vue.effetCreatureEnAttente.sourceActivation.campPose) } } : {}),

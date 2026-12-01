@@ -50,9 +50,13 @@ export function rpgMobaChoisirActivationIA(duel, side = 'sorcier') {
           const voie = duel.moba.lanes.find(v => v.id === choix.voieSoin);
           score = voie ? Math.max(0, Math.min(2, mobaVieMaxPourCamp(duel.moba, side, voie.id) - voie.hp[side])) : 0;
         } else if (cible && !cible.brulure) score = Math.max(0, Math.min(2, cible.pvMax - cible.pv));
+      } else if (choix.zone?.forme === 'rangee3-moba') {
+        score = duel[autre(side)].creatures.filter(e => e.emplacement >= choix.zone.colonne && e.emplacement < choix.zone.colonne + 3 && cardById(e.carteId)?.kind !== 'site' && !e.bouclier && !e.bouclierLumiere && !rpgEstProtegee(e, cardColors(cardById(source.carteId))))
+          .reduce((n, e) => n + 1 + (e.pv <= 1 ? valeurCreature(e) : 0), 0);
       } else if (choix.cibleId === null) {
         const type = cardById(source.carteId)?.activation?.effet?.type;
-        if (['pioche', 'pioche-defausse'].includes(type)) score = duel[side].deck.length && duel[side].main.length <= 5 ? 3 : 0;
+        if (type === 'gain-or') score = Math.max(0, Number(cardById(source.carteId)?.activation?.effet?.amount) || 0);
+        else if (['pioche', 'pioche-defausse'].includes(type)) score = duel[side].deck.length && duel[side].main.length <= 5 ? 3 : 0;
         else if (type === 'reanimation') score = 4;
         else if (type === 'renfort-choisi') {
           const effet = cardById(source.carteId)?.activation?.effet;
@@ -91,6 +95,8 @@ export function rpgMobaChoisirActivationIA(duel, side = 'sorcier') {
         const montant = seconde ? 2 : 4;
         score = [cible, seconde].filter(Boolean).reduce((total, victime) => total
           + (victime.bouclier || victime.bouclierLumiere ? 0 : Math.min(montant, victime.pv) + (victime.pv <= montant ? valeurCreature(victime) : 0)), 0);
+      } else if (cardById(source.carteId)?.activation?.effet?.type === 'retour-main') {
+        score = cible && !cible.bouclier && !cible.bouclierLumiere ? valeurCreature(cible) : 0;
       } else {
         const arme = cardById(choix.armeCarteId);
         const prix = Math.max(0, Number(arme?.blessurePorteur) || 0) + Math.max(0, -(Number(arme?.effet?.def) || 0));
@@ -436,9 +442,6 @@ function rpgMobaChoisirCreatureIASurCopie(duel, side = 'sorcier') {
   const cards = [...new Set([...duel[side].main, ...(duel[side].reserveAscension ?? [])])].map(cardById)
     .filter((c) => c && ['creature', 'hero', 'site'].includes(c.kind)
       && !(duel.attaqueJouee === side && (c.ephemere || c.furtif)))
-    // Le quota revenu d'une invocation normale par tour s'applique aussi à
-    // l'IA : une seconde créature du même tour ne reste candidate que si son
-    // Embuscade la fait entrer hors quota, comme pour le joueur.
     .filter((c) => !limiteTourSite(duel, c) && (c.kind === 'site'
       || !limiteInvocationMoba(duel, side, c, rpgMobaInvocationSpecialeDisponible(duel, side, c.id))))
     .sort((a, b) => b.cost - a.cost);

@@ -106,7 +106,8 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
     rarity: 'commune',
     typeLine: 'Créature — Humain · Mousse',
     arrivee: { type: 'gain-or', amount: 1 },
-    text: 'Quand le Mousse arrive : gagnez une pièce d’or.',
+    activation: { nom: 'Solde du mousse', cible: 'aucune', effet: { type: 'gain-or', amount: 1 } },
+    text: 'Quand le Mousse arrive : gagnez une pièce d’or. Activation (une fois par présence) : gagnez une pièce d’or.',
     flavor: 'Il ne sait pas encore signer. Il sait déjà hisser.',
   }),
   carte({
@@ -154,6 +155,7 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
   }),
   carte({
     id: 'tercio-de-cuivre', distance: true,
+    activation: { nom: 'Solde du tercio', cible: 'aucune', effet: { type: 'gain-or', amount: 1 } },
     name: 'Tercio de cuivre',
     cost: 3,
     atk: 1,
@@ -446,7 +448,7 @@ export const RPG_LETTRES_DE_MARQUE_ARMES = [
   carte({
     id: 'grappin-d-abordage',
     name: 'Grappin d’abordage',
-    kind: 'arme', cost: 4,
+    kind: 'arme', cost: 3,
 
     rarity: 'rare',
     typeLine: 'Arme — Grappin',

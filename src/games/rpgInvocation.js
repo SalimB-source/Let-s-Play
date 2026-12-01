@@ -37,26 +37,12 @@ export function petiteCreatureMoba(carte) {
 }
 /** La capacité d'invocation conditionnelle a été retirée du jeu. */
 export function rpgInvocationSpecialeSurSonTour() { return false; }
-/** Ligne de pose d'une carte normale, conservée dans l'état du camp pour les
- *  statistiques et l'IA. Le quota, lui, ne compte plus les lignes : une seule
- *  invocation normale par camp et par tour, quelle que soit sa ligne. */
+/** Ligne de pose enregistrée à titre informatif pour les parties sauvegardées. */
 export function ligneQuotaInvocation(carte) {
   return ligneDePose(carte) === RPG_LIGNE_FOND ? 'distance' : 'melee';
 }
-export function limiteInvocationMoba(duel, cote, carte, specialeMoba = false, specialeForcee = undefined) {
-  if (carte?.ascension) return null;
-  if (!duel || !['creature', 'hero'].includes(carte?.kind ?? cardById(carte?.id)?.kind)) return null;
-  // Une seule créature normale par camp et par tour. L'Ascension reste distincte.
-  //
-  // La lecture est partagée : `invocationPossible` (main grisée, IA),
-  // `rpgMobaLimiteCarte` (cases et messages de la Conquête) et le garde-fou
-  // d'initiation de `rpgJouerCreature`, qui refuse `'creature-limite'` tant en
-  // PvE qu'en PvP. La résolution d'une annonce déjà payée (`dejaPayee`) ne le
-  // repasse pas : son quota a été consommé à l'annonce.
-  const joue = duel.moba ? duel.moba.creaturesJouees?.[cote] : duel[cote]?.invocationNormaleJouee;
-  if (joue) return 'creature-limite';
-  return null;
-}
+/** Aucun quota de créatures : l'or, les places et les autres règles restent dus. */
+export function limiteInvocationMoba() { return null; }
 export function marquerInvocationMoba(duel, cote, carte) {
   if (carte?.ascension) return;
   if (!duel || !['creature', 'hero'].includes(carte?.kind ?? cardById(carte?.id)?.kind)) return;

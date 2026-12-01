@@ -46,8 +46,8 @@ assert.match(page, /const fermerTutoriel = \(\) => \{[\s\S]*?libererDuelPourLect
 assert.match(menu, /se termine dès son dernier écran[\s\S]*?son bonus de crédits n’est versé qu’une seule fois/u,
   'le menu précise que chaque leçon se termine à la fin et que le bonus est unique');
 
-assert.match(overlay, /role="dialog"[\s\S]*?aria-modal="true"[\s\S]*?aria-labelledby="rpg-tutorial-title"/u,
-  'l’encadré est un dialogue accessible avec titre annoncé');
+assert.match(overlay, /role="dialog"[\s\S]*?aria-modal=\{step\.kind === 'action' \? 'false' : 'true'\}[\s\S]*?aria-labelledby=\{reduit \? undefined : "rpg-tutorial-title"\}/u,
+  'le dialogue annonce son titre et ne se déclare pas modal pendant une action');
 assert.match(overlay, /rpg-tutorial__spotlight[\s\S]*?spotlight\.width/u,
   'la fenêtre lumineuse suit les dimensions réelles de la cible');
 assert.match(overlay, /const resolveTarget = \(\) =>[\s\S]*?document\.querySelector\(step\.target\)[\s\S]*?\.rpg-hover-card-preview__layout[\s\S]*?const update = \(\) => \{[\s\S]*?const target = resolveTarget\(\);/u,
