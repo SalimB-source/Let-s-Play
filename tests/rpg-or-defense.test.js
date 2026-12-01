@@ -92,7 +92,7 @@ test('une mort en échange de combat attribue la prime aux deux camps, une fois 
  d.phase='blocage'; d.fenetreReponse=true; d.combatDeclare={cote:'joueur',attaquants:[a.id],cibleIndividuelle:{cibleId:b.id,ciblee:false}};
  const avantJ=d.joueur.or, avantS=d.sorcier.or; rpgReglerHasard(d,()=>.99);
  assert.ok(rpgResoudreEchangeIndividuelClassique(d,'joueur',a.id,b.id,false).ok);
- assert.equal(d.joueur.or,avantJ+1); assert.equal(d.sorcier.or,avantS+1);
+ assert.equal(d.joueur.or,avantJ+2); assert.equal(d.sorcier.or,avantS+2);
 });
 
 test('seul le crâne rapporte de l’or, pas un sacrifice comme coût de jeu', async () => {

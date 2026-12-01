@@ -1437,6 +1437,35 @@
 .rpg-battle[data-mode-mana="essai"] .card-row[data-lignes="true"] > .rpg-empreinte-large {
   grid-column: var(--case-col) / span var(--largeur-cases);
   width: 100%; height: 94%; align-self: center; justify-self: stretch;
-  pointer-events: none; border: 2px solid rgba(232, 182, 84, .8); border-radius: 12px;
-  background: rgba(122, 79, 26, .18); box-shadow: 0 0 12px rgba(230, 169, 65, .55), inset 0 0 12px rgba(230, 169, 65, .3);
+  pointer-events: none; border: 2px solid rgba(162, 138, 101, .88); border-radius: 5px;
+  background: transparent;
+  box-shadow: inset 1px 1px 0 rgba(255, 236, 194, .55), inset -2px -2px 0 rgba(48, 30, 22, .65),
+    0 6px 12px #000b, 0 0 9px rgba(162, 138, 101, .55);
+}
+
+/* La face, ses armes et sa cale oscillent ensemble, sans déplacer le calque
+   de cases ni remplacer les animations de combat et d'Envol de la carte. */
+.rpg-battle[data-mode-mana="essai"] .card-row[data-lignes="true"] > .rpg-carte-large-mobile {
+  animation-name: rpg-carte-large-va-et-vient;
+  animation-duration: 5s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+@keyframes rpg-carte-large-va-et-vient {
+  0%, 100% { translate: -4px 0; }
+  50% { translate: 4px 0; }
+}
+.rpg-battle .rpg-carte-large-mobile:is(:hover, :focus-within),
+.rpg-battle .rpg-carte-large-mobile:has(> .rpg-card:is(.is-frozen, .is-active, .is-selected, .is-blocking, .is-declared-attacker, .is-sacrifice-animating, .is-blocker-dragging, .is-invoking, .is-attacking, .fx-enter, .fx-lunge, .fx-hit, .fx-combat-impact, .fx-foudre, .fx-glow, .fx-block, .fx-unblock, .fx-dodge)) {
+  animation-play-state: paused;
+}
+/* Ne pas rajouter le flottement de peinture ou d'Envol au survol. Les
+   cinématiques de combat restent prioritaires et continuent à se jouer. */
+.rpg-battle .rpg-carte-large-mobile:is(:hover, :focus-within) > .rpg-card__img,
+.rpg-battle .rpg-carte-large-mobile:is(:hover, :focus-within) > .rpg-card > .rpg-card__img { animation: none !important; }
+.rpg-battle .rpg-carte-large-mobile:is(:hover, :focus-within) > .rpg-card.is-envol:not(.fx-enter, .fx-lunge, .fx-hit, .fx-combat-impact, .fx-foudre, .fx-glow, .fx-block, .fx-unblock, .fx-dodge) { animation-play-state: paused; }
+.rpg-battle.is-reduced .rpg-carte-large-mobile,
+.card-table[data-anim-reduite="true"] .rpg-carte-large-mobile { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .rpg-battle .rpg-carte-large-mobile { animation: none !important; }
 }

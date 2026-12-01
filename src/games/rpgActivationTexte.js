@@ -166,7 +166,7 @@ export function texteActivation(carte) {
   if (carte.kind === 'arme' && activation.cible && effet?.type === 'degats') {
     const cible = activation.cible === 'ennemi' ? 'une créature adverse ciblée' : 'une créature ciblée';
     const voisins = effet.degatsAdjacents ? ` et ${effet.degatsAdjacents} dégât à chaque créature adjacente, alliée ou adverse` : '';
-    return `${nom}${activation.uneFoisParTour ? 'Une fois par tour : ' : prix}inflige ${effet.amount} ${degats(effet.amount)} à ${cible}${voisins}.`;
+    return `${nom}${activation.uneFoisParPresence ? 'Une fois par créature : ' : activation.uneFoisParTour ? 'Une fois par tour : ' : prix}inflige ${effet.amount} ${degats(effet.amount)} à ${cible}${voisins}.`;
   }
   if (effet?.type === 'contresort') {
     const quoi = effet.cible === 'creature' ? 'une créature adverse annoncée' : effet.cible === 'sort' ? 'un sort adverse annoncé' : effet.cible === 'effet-creature' ? 'un effet d’arrivée, de mort ou activé adverse annoncé' : 'une carte adverse annoncée';
