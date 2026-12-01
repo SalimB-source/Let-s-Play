@@ -41,7 +41,7 @@ import { estDefenseur } from './rpgDefenseur.js';
 import { classeBouclier } from './rpgBouclier.js';
 import './rpg-bouclier.css';
 import './rpg-etats-cartes.css';
-import { rpgCartesRenfortChoisi } from './rpgDuel.js';
+import { rpgCartesRenfortChoisi, rpgCritiqueEffectif } from './rpgDuel.js';
 import { rpgMobaPeutRepondreAttaque } from './rpgMobaReponseAttaque.js';
 import { rpgMobaCartePourApercu, rpgMobaNotesCarte } from './rpgMobaPresentation.js';
 import { rpgMobaCiblesIndividuelles } from './rpgMobaAttaqueIndividuelle.js';
@@ -215,7 +215,7 @@ function cibleSortEnAttente(duel, attente) {
   return `${nom}${voie}${attente.cibleCote ? ` · ${noms[attente.cibleCote]}` : ''}`;
 }
 
-function etatsCreature(entity) {
+function etatsCreature(entity, duel) {
   if (!entity) return [];
   const etats = [];
   if (entity.site) {
@@ -232,12 +232,13 @@ function etatsCreature(entity) {
   if (entity.empecheBlocageToursRestants > 0) etats.push('Ne peut pas bloquer jusqu’à la fin de son prochain tour');
   if (entity.poison?.toursRestants > 0) etats.push(`Empoisonnée : ${entity.poison.toursRestants} tour${entity.poison.toursRestants > 1 ? 's' : ''} restant${entity.poison.toursRestants > 1 ? 's' : ''}`);
   if (entity.brulure) etats.push('Brûlée : perd 1 PV au début de son tour et ne peut pas être soignée');
-  if (entity.defensePreparee) etats.push('Défense préparée : +25 % de chances de Blocage jusqu’au prochain tour');
+  if (entity.defensePreparee) etats.push('Défense préparée : +8 % de chances de Blocage jusqu’au prochain tour');
   if (entity.attaquee) etats.push('Engagée après son attaque : ne peut pas être sacrifiée avant son prochain tour');
   else if (!entity.ready) etats.push('Non prête');
   if (entity.coupRapide) etats.push('Attaque ciblée');
   if (estDefenseur(entity)) etats.push('Défenseur');
-  if (entity.coupCritique?.chance) etats.push(`Coup critique : ${Math.round(entity.coupCritique.chance * 100)} % ×${entity.coupCritique.fois}`);
+  const critique = rpgCritiqueEffectif(duel, entity);
+  if (critique?.chance) etats.push(`Coup critique : ${Math.round(critique.chance * 100)} % ×${critique.fois}`);
   if (entity.mur) etats.push('Mur : ne peut pas attaquer ni être équipé');
   if (entity.doitBloquer) etats.push('Doit bloquer si possible');
   if (entity.blocageForce) etats.push('Doit bloquer si possible');
@@ -1904,7 +1905,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
               onDragOver: (event) => { if (peutDeposer(glissementRef.current, position)) { event.preventDefault(); if (event.dataTransfer) event.dataTransfer.dropEffect = 'move'; } },
               onDrop: (event) => { if (peutDeposer(glissementRef.current, position)) { event.preventDefault(); deposerGlissement(glissementRef.current, position); } finGlissement(); },
             };
-            const etats = etatsCreature(entity);
+            const etats = etatsCreature(entity, duel);
             const label = entity ? `${entity.name}, ${noms[side]}, ${voies[lane.id]}, ${estSitePose ? (entity.siteEveille ? `site éveillé, ${entity.pv} PV` : 'site protégé') : `attaque ${entity.atk}, défense ${entity.pv} sur ${entity.pvMax}`}${etats.length ? `, ${etats.join(', ')}` : ''}${mayTargetRapide || isRapidTarget ? ', cible de l’attaque' : ''}${(cibleSortPrimaire === id || (etape === 'arrivee' && duel.arriveeEnAttente?.cibleOni === id)) ? ', première cible sélectionnée' : maySpellTarget ? (MOBA_ARMES.includes(carte) ? ', porteur de l’arme' : ', cible de magie') : ''}${maySacrifice ? ', sacrifier pour invoquer' : sacrificeCible ? ', sacrifice sélectionné, invoquer à cette place' : ''}${mayDeathTarget ? ', cible de la destruction du Ghul' : ''}${maySiteTarget ? ', cible de la Source de Bimini' : ''}${mayArrivalTarget && !destruction ? (Number.isFinite(duel.arriveeEnAttente?.abordage) ? ', cible de prise en cale' : arriveeOffensive || MOBA_ARRIVEES_NEUTRES.includes(duel.arriveeEnAttente?.carteId) ? ', cible de la capacité' : duel.arriveeEnAttente?.carteId === 'volva-soigneuse' ? ', cible de soin' : duel.arriveeEnAttente?.carteId === 'faiseur-de-passage' ? ', cible d’infiltration' : duel.arriveeEnAttente?.carteId === 'guetteuse-des-marees' ? ', alliée à exiler temporairement' : ', cible de bouclier') : ''}` : `${voies[lane.id]}, ${noms[side]}, emplacement ${i + 1}${mayPlace ? (carteReanimation ? ', réanimer ici' : carteArmeVivante ? ', créer le Chien porteur ici' : carteSite ? ', installer le Site ici' : ', invoquer') : ''}`;
             const sortiesCase = rpgAnimationsReduites() ? [] : Object.values(sortiesVisuelles).filter((item) => item.laneId === lane.id && item.side === side && item.slot === i
               // Un retour très rapide met fin à son départ, même dans une autre case.

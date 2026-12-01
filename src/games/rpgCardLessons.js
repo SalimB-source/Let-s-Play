@@ -76,9 +76,9 @@ export const RPG_CARD_LESSONS = Object.freeze([
   {
     id: 'degats-et-gel',
     section: 'Magies',
-    cardIds: ['geant-des-banquises', 'veilleuse-de-la-lune-givree', 'poigne-de-givre'],
+    cardIds: ['geant-des-banquises', 'valkyrie-des-glaces', 'poigne-de-givre'],
     title: 'Des dégâts qui peuvent geler',
-    text: 'La Poigne de givre gèle toujours la créature qu’elle blesse. À son arrivée, le Géant des banquises gèle les créatures et inflige 1 dégât. La Veilleuse de la lune givrée possède une capacité activée qui inflige 1 dégât dans une zone, avec 15 % de chances de geler chaque survivante. Cette capacité de zone n’est pas encore disponible en Conquête. Une créature gelée ne peut ni attaquer ni bloquer jusqu’à la fin de son prochain tour ; les créatures tuées par les dégâts n’ont plus rien à geler.',
+    text: 'La Poigne de givre gèle toujours la créature qu’elle blesse. À son arrivée, le Géant des banquises gèle les créatures et inflige 1 dégât. À son arrivée, la Valkyrie des glaces inflige 1 dégât aux autres créatures et a 8 % de chances de geler chacune des survivantes. Une créature gelée ne peut ni attaquer ni bloquer jusqu’à la fin de son prochain tour ; les créatures tuées par les dégâts n’ont plus rien à geler.',
   },
   {
     id: 'contresorts',
@@ -141,7 +141,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Capacités des créatures',
     cardIds: ['fennec-des-decombres'],
     title: 'L’arrivée et l’Esquive changent les échanges',
-    text: 'Une créature peut riposter dès son arrivée, mais la commande Défendre, qui prépare le Blocage en renonçant à attaquer, attend son prochain tour. Seule une créature avec Rapidité peut attaquer dès son arrivée, sauf au premier tour de la partie. Son effet activé attend le prochain tour de son camp. Esquive donne 25 % de chance d’esquiver une attaque, un sort ou un effet de créature adverse : son effet sur la cible ne porte pas du tout. Les effets alliés ne sont pas esquivés ; deux sources d’Esquive se cumulent.',
+    text: 'Une créature peut riposter dès son arrivée, mais la commande Défendre, qui prépare le Blocage en renonçant à attaquer, attend son prochain tour. Seule une créature avec Rapidité peut attaquer dès son arrivée, sauf au premier tour de la partie. Son effet activé attend le prochain tour de son camp. Esquive donne 8 % de chance d’esquiver une attaque, un sort ou un effet de créature adverse : son effet sur la cible ne porte pas du tout. Les effets alliés ne sont pas esquivés ; deux sources d’Esquive se cumulent.',
   },
   {
     id: 'contre-attaque',
@@ -239,7 +239,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Capacités des créatures',
     cardIds: ['feriel', 'djinn-de-foudre'],
     title: 'Attaque ciblée vise avant les blessures de combat',
-    text: 'Une créature avec Attaque ciblée peut viser une créature adverse ou le sorcier, sous réserve des priorités. Contre une créature, elle inflige sa valeur d’attaque sans riposte ordinaire, avec 15 % de chances de rater, sauf effet contraire. La cible est choisie à l’annonce.',
+    text: 'Une créature avec Attaque ciblée peut viser une créature adverse ou le sorcier, sous réserve des priorités. Contre une créature, elle inflige sa valeur d’attaque sans riposte ordinaire, avec 8 % de chances de rater à distance, sauf effet contraire. La cible est choisie à l’annonce.',
   },
   {
     id: 'capacite-de-combat',

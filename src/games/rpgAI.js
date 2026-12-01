@@ -200,7 +200,7 @@ function peutBloquerAttaquant(bloqueur, attaquant, frappePrecoce = false) {
 export function degatsApresEsquive(entite, montant, sourceType = 'attaque') {
   const degats = Math.max(0, Number(montant) || 0);
   return entite?.esquive && ['attaque', 'magie', 'capacite'].includes(sourceType)
-    ? degats * (1 - (entite.esquiveChance ?? moteur.RPG_ESQUIVE_CHANCE))
+    ? degats * (1 - moteur.rpgChanceEsquive(entite))
     : degats;
 }
 
@@ -787,7 +787,7 @@ export function choisirCiblesRapidesIA(duel, cote, attaquantIds = [], options = 
     const arme = armeById(attaquant.arme?.carteId);
     const immanquable = Boolean(arme?.coupRapideImmanquable);
     const touche = immanquable ? 1 : 1 - moteur.RPG_COUP_RAPIDE_ECHEC_CHANCE;
-    return touche * (cible.esquive ? 1 - (cible.esquiveChance ?? moteur.RPG_ESQUIVE_CHANCE) : 1);
+    return touche * (cible.esquive ? 1 - moteur.rpgChanceEsquive(cible) : 1);
   };
 
   const evaluerAttribution = () => {
@@ -1416,7 +1416,7 @@ function scoreCarte(duel, cote, carte, profil, rng, ciblesCondamnees = null) {
       const ripostes = degatsRipostesZone(duel, cote, carte, duel[adv].creatures);
       const gain = brisees.reduce((somme, entite) => somme
         + valeurEntite(entite)
-          * (entite.esquive ? 1 - (entite.esquiveChance ?? moteur.RPG_ESQUIVE_CHANCE) : 1)
+          * (entite.esquive ? 1 - moteur.rpgChanceEsquive(entite) : 1)
           * (entite.tenaciteDisponible ? 0.7 : 1), 0)
         + (effet.gel ? (couvertes.length - brisees.length) * 1.2 : 0)
         - ripostes;
@@ -1453,8 +1453,7 @@ function scoreCarte(duel, cote, carte, profil, rng, ciblesCondamnees = null) {
         const gain = tues.reduce((somme, entite) => somme + valeurEntite(entite), 0) + blessees.length * 1.2 + echo
           // Le gel de zone fige les survivantes réellement touchées en plus
           // de la blessure : un tour entier de leur attaque en moins. Quand
-          // il n'est qu'une chance (15 % pour la Brume du fjord, une sur deux
-          // pour le Hurlement), il se paie à sa probabilité.
+          // il n'est qu'une chance, il se paie à sa probabilité.
           + (effet.gel ? touchees.length * 1.2 : blessees.length * chanceGel * 1.2)
           - ripostes;
         return { score: gain > 0 ? 4 + gain - cout * 0.3 : 0, cibleId: null };

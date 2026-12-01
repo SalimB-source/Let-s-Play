@@ -87,8 +87,8 @@ export function entiteIconeType(entite) {
   return iconeTypeDe(carte) || iconeTypeDe(entite);
 }
 
-/** Une chance sur quatre : la fréquence commune du jeu (Esquive et coup critique) — celle des effets d'élément ci-dessous. */
-export const RPG_PROC_ELEMENT_CHANCE = 0.25;
+/** Fréquence de base des effets aléatoires d'élément. */
+export const RPG_PROC_ELEMENT_CHANCE = 0.08;
 
 /** L'élément signé par l'emblème donne son effet à la portée : la Braise
  *  brûle, la Neige gèle, le Sable emporte un butin, les Ténèbres transfèrent
@@ -104,7 +104,7 @@ export const PROCS_ELEMENT_DISTANCE = Object.freeze({
  * L'effet d'élément d'une créature **à distance** qui frappe de sa propre
  * nature (emblème d'élément à la place de l'arc), ou `null` : une archère qui
  * bande un arc reste un tir, pas un élément. Le moteur s'en sert quand
- * l'attaque touche : une chance sur quatre d'éveiller l'effet de l'élément.
+ * l'attaque touche : 8 % de chances d'éveiller l'effet de l'élément.
  */
 export function procElementDistance(carte) {
   if (!carte?.distance) return null;

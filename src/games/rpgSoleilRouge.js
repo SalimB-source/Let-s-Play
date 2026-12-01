@@ -56,7 +56,7 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
     typeLine: 'Créature légendaire — Kami · Tempête',
     esquive: true,
     arrivee: { type: 'exil', cible: 'creature', coutMin: 5 },
-    text: 'Esquive — 25 % de chances d’esquiver une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé. Quand Susanoo arrive en jeu, retirez de la partie une créature de coût 5 ou plus de votre choix.',
+    text: 'Esquive — 8 % de chances d’esquiver une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé. Quand Susanoo arrive en jeu, retirez de la partie une créature de coût 5 ou plus de votre choix.',
     flavor: 'Sa tempête emporte jusqu’au souvenir de ses adversaires.',
   }),
   carte({
@@ -69,9 +69,9 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
   }),
   carte({
     id: 'cavalier-des-deux-sabres', rapidite: true, name: 'Cavalier des deux sabres',
-    cost: 6, atk: 5, def: 4, rarity: 'mythique', coupCritique: { chance: 0.25, fois: 2 },
+    cost: 6, atk: 5, def: 4, rarity: 'mythique', coupCritique: { chance: 0.08, fois: 2 },
     typeLine: 'Créature légendaire — Humain · Samouraï',
-    text: 'Rapidité. Coup critique — 25 % de chances de doubler les dégâts de son attaque contre une créature ou l’adversaire ; contre une créature déjà blessée, il est garanti.',
+    text: 'Rapidité. Coup critique — 8 % de chances de doubler les dégâts de son attaque contre une créature ou l’adversaire ; contre une créature déjà blessée, il est garanti.',
     flavor: 'Sans armure, sans hésitation : les cimes ne sont qu’un autre chemin.',
   }),
   carte({
@@ -132,11 +132,11 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
     cost: 4, atk: 3, def: 3, rarity: 'rare',
     typeLine: 'Créature — Humaine · Guerrière · Samouraï',
     esquive: true,
-    blocage: { chance: 0.25, def: 2 },
+    blocage: { chance: 0.08, def: 2 },
     // La Contre-attaque est retirée : la naginata garde l'Esquive et le
     // Blocage, mais ne rend plus les coups. Tojiro, le pourfendeur, reste le
     // samouraï qui riposte.
-    text: 'Défenseur. Esquive — 25 % de chances d’esquiver une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé : son effet sur elle ne porte pas du tout. Blocage — Quand une attaque adverse la cible, 25 % de chances de gagner +2 DEF jusqu’à la fin du tour.',
+    text: 'Défenseur. Esquive — 8 % de chances d’esquiver une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé : son effet sur elle ne porte pas du tout. Blocage — Quand une attaque adverse la cible, 8 % de chances de gagner +2 DEF jusqu’à la fin du tour.',
     flavor: 'La naginata décrit un cercle ; personne n’en franchit le bord.',
   }),
   carte({
@@ -165,8 +165,8 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
     // Son prix accepte aussi un sort de la main remis dans le deck.
     retourDeck: { types: ['creature', 'magie'] },
     typeLine: 'Créature légendaire — Kami · Feu',
-    coupCritique: { chance: 0.25, fois: 4 },
-    text: 'Coup critique — En combat, 25 % de chances de frapper 4 fois la créature ou l’adversaire.',
+    coupCritique: { chance: 0.08, fois: 4 },
+    text: 'Coup critique — En combat, 8 % de chances de frapper 4 fois la créature ou l’adversaire.',
     flavor: 'Le feu avait un nom avant que les hommes apprennent à le contenir.',
   }),  // Trois samouraïs de plus : une recrue commune, un soutien rare et un
   // daimyō mythique. Leur type imprimé suffit à recevoir la Résonance samouraï.
@@ -174,8 +174,8 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
     id: 'hatamoto-des-cendres', name: 'Hatamoto des cendres',
     cost: 2, atk: 2, def: 2, rarity: 'commune',
     typeLine: 'Créature — Humain · Samouraï',
-    coupCritique: { chance: 0.25, fois: 2 },
-    text: 'Coup critique — En combat, 25 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
+    coupCritique: { chance: 0.08, fois: 2 },
+    text: 'Coup critique — En combat, 8 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
     flavor: 'Il marche derrière son seigneur, et devant la mort.',
   }),
   carte({
@@ -205,13 +205,13 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
     typeLine: 'Créature légendaire — Humain · Samouraï · Vampire',
     esquive: true,
     contreAttaque: true,
-    coupCritique: { chance: 0.25, fois: 2 },
-    text: 'Esquive — 25 % de chances d’esquiver une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé : son effet sur lui ne porte pas du tout. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite. Coup critique — En combat, 25 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
+    coupCritique: { chance: 0.08, fois: 2 },
+    text: 'Esquive — 8 % de chances d’esquiver une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé : son effet sur lui ne porte pas du tout. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite. Coup critique — En combat, 8 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
     flavor: 'Ses trois lames ne dansent pas : elles répondent, coup pour coup, sans jamais reculer.',
   }),
   carte({
     id: 'daimyo-du-soleil-rouge', name: 'Daimyō du Soleil rouge',
-    activation: { nom: 'Serment de la forge', cible: 'aucune', uneFoisParMatch: true, sortAssocie: 'serment-de-la-forge', effet: { type: 'buff', atk: 2, def: 1, coupCritique: 0.25, tours: 1 } },
+    activation: { nom: 'Serment de la forge', cible: 'aucune', uneFoisParMatch: true, sortAssocie: 'serment-de-la-forge', effet: { type: 'buff', atk: 2, def: 1, coupCritique: 0.08, tours: 1 } },
     cost: 5, atk: 3, def: 4, rarity: 'mythique',
     typeLine: 'Créature — Humain · Samouraï',
     arrivee: { type: 'jetons', jeton: 'samourai-du-daimyo', nombre: 2 },
@@ -228,8 +228,8 @@ export const RPG_SOLEIL_ROUGE_ARMES = [
     kind: 'arme', cost: 2,  rarity: 'rare',
     porteeArme: 'melee',
     typeLine: 'Arme — Sabre maudit',
-    bonus: { atk: 2, def: -1 }, donne: { coupCritique: 0.25, volDeVie: true },
-    text: 'Arme (Mêlée) — Le porteur gagne +2/-1, Coup critique (25 %) et Vol de vie. Le sabre tombe avec son porteur.',
+    bonus: { atk: 2, def: -1 }, donne: { coupCritique: 0.08, volDeVie: true },
+    text: 'Arme (Mêlée) — Le porteur gagne +2/-1, Coup critique (8 %) et Vol de vie. Le sabre tombe avec son porteur.',
     flavor: 'La lame prend la force. La main en paie le prix.',
   }),
   carte({
@@ -238,12 +238,12 @@ export const RPG_SOLEIL_ROUGE_ARMES = [
     colors: ['braise', 'sable'],
     porteeArme: 'distance',
     typeLine: 'Arme — Lame de braise et de sable',
-    bonus: { atk: 1, def: 0 }, donne: { coupRapide: true, coupCritique: 0.25 },
+    bonus: { atk: 1, def: 0 }, donne: { coupRapide: true, coupCritique: 0.08 },
     // Arme à distance : seul un porteur à distance peut la tenir. Le Lien du
     // deuxième sabre veille — tant que le Cavalier des deux sabres est en jeu,
     // la lame mord une fois de plus. Attaque ciblée et coup critique intacts.
     lien: { ancre: 'cavalier-des-deux-sabres', bonus: { atk: 2, def: 0 } },
-    text: 'Arme (À distance) — +1/+0, Attaque ciblée, Coup critique (25 %). Avec Cavalier des deux sabres en jeu : +2/+0.',
+    text: 'Arme (À distance) — +1/+0, Attaque ciblée, Coup critique (8 %). Avec Cavalier des deux sabres en jeu : +2/+0.',
     flavor: 'Une moitié mord ; l’autre choisit où.',
   }),
 ];
@@ -279,9 +279,9 @@ export const RPG_SOLEIL_ROUGE_MAGIES = [
     kind: 'magie',  rarity: 'mythique',
     typeLine: 'Sorcellerie — Serment · Braise',
     cibles: ['soi'],
-    effet: { type: 'buff', atk: 2, def: 1, coupCritique: 0.25, tours: 1 },
+    effet: { type: 'buff', atk: 2, def: 1, coupCritique: 0.08, tours: 1 },
     lien: { ancre: 'daimyo-du-soleil-rouge', effet: { atk: 3, def: 1 } },
-    text: 'Vos créatures gagnent +2/+1 et Coup critique (25 % de chances de doubler les dégâts en combat) jusqu’à la fin du tour. Les chances de Coup critique se cumulent avec celles déjà possédées. Avec Daimyō du Soleil rouge en jeu : +3/+1 au lieu de +2/+1.',
+    text: 'Vos créatures gagnent +2/+1 et Coup critique (8 % de chances de doubler les dégâts en combat) jusqu’à la fin du tour. Les chances de Coup critique se cumulent avec celles déjà possédées. Avec Daimyō du Soleil rouge en jeu : +3/+1 au lieu de +2/+1.',
     flavor: 'Ce n’est pas l’acier qui prête serment, mais la main qui le reçoit.',
   }),
 ];

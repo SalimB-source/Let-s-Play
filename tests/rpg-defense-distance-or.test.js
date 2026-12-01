@@ -44,33 +44,33 @@ for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
   });
 }
 
-test('Blocage préparé : 25 %, cumul à 50 %, sans Esquive ajoutée et expiration', () => {
+test('Blocage préparé : 8 %, cumul à 16 %, sans Esquive ajoutée et expiration', () => {
   const d = partie(); const c = poser(d, 'joueur', 'gardien-des-sept-sceaux');
   c.malInvocation = false; c.ready = true;
   assert.ok(rpgDefendre(d, 'joueur', c.id).ok); assert.equal(c.esquive, false);
   const def = c.def;
-  rpgReglerHasard(d, () => .5); assert.equal(rpgDeclencherBlocage(d, 'joueur', c), false);
-  rpgReglerHasard(d, () => .499); assert.equal(rpgDeclencherBlocage(d, 'joueur', c), true);
+  rpgReglerHasard(d, () => .16); assert.equal(rpgDeclencherBlocage(d, 'joueur', c), false);
+  rpgReglerHasard(d, () => .159); assert.equal(rpgDeclencherBlocage(d, 'joueur', c), true);
   assert.equal(c.def, def + 2);
   rpgFinDeTour(d); rpgFinDeTour(d);
   assert.equal(c.defensePreparee, false); assert.equal(c.def, def);
-  rpgReglerHasard(d, () => .25); assert.equal(rpgDeclencherBlocage(d, 'joueur', c), false);
-  rpgReglerHasard(d, () => .249); assert.equal(rpgDeclencherBlocage(d, 'joueur', c), true);
+  rpgReglerHasard(d, () => .08); assert.equal(rpgDeclencherBlocage(d, 'joueur', c), false);
+  rpgReglerHasard(d, () => .079); assert.equal(rpgDeclencherBlocage(d, 'joueur', c), true);
 });
 
 test('défendre ne modifie pas une Esquive imprimée', () => {
   const d = partie(); const c = poser(d, 'joueur', 'onna-musha-des-cendres');
   c.malInvocation = false; c.ready = true;
-  assert.equal(c.esquiveChance, .25); assert.ok(rpgDefendre(d, 'joueur', c.id).ok);
-  assert.equal(c.esquiveChance, .25);
-  rpgFinDeTour(d); rpgFinDeTour(d); assert.equal(c.esquiveChance, .25);
+  assert.equal(c.esquiveChance, .08); assert.ok(rpgDefendre(d, 'joueur', c.id).ok);
+  assert.equal(c.esquiveChance, .08);
+  rpgFinDeTour(d); rpgFinDeTour(d); assert.equal(c.esquiveChance, .08);
 });
 
 for (const moba of [false, true]) test(`${moba ? 'Conquête' : 'Duel'} : une attaque réelle déclenche le Blocage cumulé`, () => {
   const d = partie(moba); const cible = poser(d, 'sorcier', 'gardien-des-sept-sceaux');
   cible.malInvocation = false; cible.ready = true; assert.ok(rpgDefendre(d, 'sorcier', cible.id).ok);
   const a = poser(d, 'joueur', 'ashigaru-des-braises'); a.malInvocation = false; a.ready = true;
-  const avant = cible.def; rpgReglerHasard(d, () => .49);
+  const avant = cible.def; rpgReglerHasard(d, () => .15);
   assert.ok(declarer(d, 'joueur', a, cible).ok); assert.equal(cible.def, avant + 2);
   assert.ok(resoudre(d, 'joueur').ok);
 });

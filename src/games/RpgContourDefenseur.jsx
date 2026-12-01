@@ -1,6 +1,6 @@
 import './rpg-contour-defenseur.css';
 
-/** Un long trait bronze parcourt tout le cadre sans capter les clics. */
+/** Un trait bronze parcourt tout le cadre sans capter les clics. */
 export default function RpgContourDefenseur() {
   return <span className="rpg-contour-defenseur" aria-hidden="true" data-contour-defenseur="true">
     <svg className="rpg-contour-defenseur__svg" viewBox="0 0 100 100" preserveAspectRatio="none">
