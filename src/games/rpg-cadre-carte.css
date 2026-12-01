@@ -63,10 +63,10 @@
   clip-path: none; filter: none; pointer-events: none;
 }
 
-/* La spirale reste sans fond, agrandie pour une meilleure lisibilité. */
+/* La spirale reste lisible, sans fond. */
 .rpg-card__effet-badge.rpg-card__effet-badge--reponse {
-  width: 30px; height: 30px; align-items: center; padding-top: 0;
-  color: #38bdf8; font-size: 20px;
+  width: 28px; height: 28px; align-items: center; padding-top: 0;
+  color: #38bdf8; font-size: 18px;
   background: transparent; border: 0; box-shadow: none; clip-path: none;
 }
 

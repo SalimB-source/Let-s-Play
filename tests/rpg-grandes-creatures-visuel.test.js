@@ -42,7 +42,7 @@ test('empreinte 2 ou 3 cases : une seule face mobile et un cadre fixe, avec ou s
   });
 });
 
-test('relief transparent, pause au survol et clavier, mouvement réduit et spirale agrandie', () => {
+test('relief transparent, pause au survol et clavier, mouvement réduit et spirale lisible', () => {
   const css = readFileSync(new URL('../src/games/rpg-mana-essai.css', import.meta.url), 'utf8');
   const battle = readFileSync(new URL('../src/games/rpg-battle.css', import.meta.url), 'utf8');
   const reponses = readFileSync(new URL('../src/games/rpg-reponses-sur-plateau.css', import.meta.url), 'utf8');
@@ -51,7 +51,7 @@ test('relief transparent, pause au survol et clavier, mouvement réduit et spira
   assert.match(css, /rpg-carte-large-mobile:is\(:hover, :focus-within\)[\s\S]*?animation-play-state:\s*paused/);
   assert.match(css, /is-frozen[\s\S]*?animation-play-state:\s*paused/);
   assert.match(css, /prefers-reduced-motion: reduce[\s\S]*?rpg-carte-large-mobile\s*\{\s*animation:\s*none/);
-  assert.match(battle, /effet-badge--reponse\s*>\s*\.rpg-spirale-reponse\s*\{\s*width:\s*34px;\s*height:\s*34px;/);
+  assert.match(battle, /effet-badge--reponse\s*>\s*\.rpg-spirale-reponse\s*\{\s*width:\s*30px;\s*height:\s*30px;/);
   assert.match(reponses, /rpg-reponses-plateau__bouton\s*\{[^}]*width:\s*52px;\s*height:\s*52px;[^}]*border-radius:\s*12px/s);
 });
 

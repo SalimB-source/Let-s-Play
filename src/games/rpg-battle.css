@@ -17044,15 +17044,15 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-battle .rpg-card--img .rpg-card__effet-badge--reponse,
 .rpg-hover-card-preview__face .rpg-card__effet-badge--reponse,
 .rpg-mulligan__card .rpg-card__effet-badge.rpg-card__effet-badge--reponse {
-  width: 40px;
-  height: 36px;
+  width: 36px;
+  height: 32px;
   align-items: center;
   padding-top: 0;
-  font-size: 24px;
+  font-size: 22px;
 }
 .rpg-battle .rpg-card--img .rpg-card__effet-badge--reponse > .rpg-spirale-reponse {
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
 }
 
 /* Forcer l'affichage de la liste dans l'invite de commandes (même sur desktop) */
