@@ -418,7 +418,7 @@ import {
 } from './rpgCards.js';
 // La ligne de type conserve sa teinte et son texte, sans sceau sur la carte.
 import { classeLigneFamille, SortSceau } from './rpgSortSignature.jsx';
-import { cardArt, cardArtEntite, cardArtFurie } from './rpgCardArt.js';
+import { cardArt, cardArtEntite, cardArtFurie, cardArtPaysage } from './rpgCardArt.js';
 import {
   ALTERNATIVES_DE_BOUTIQUE,
   ALTERNATIVES_DE_L_ECHELLE,
@@ -3365,6 +3365,11 @@ export function TableCard({
     onAssignBlocker?.(entite.id, bloqueurId);
   };
 
+  // Une version paysage dédiée conserve la face choisie ou la face Furie.
+  // Si elle n'existe pas encore, le repli montre le portrait entier, sans zoom.
+  const estCartePaysage = Boolean(caseEssai && largeurEntite(entite) > 1);
+  const artPortrait = entite.furieDeclenchee ? cardArtFurie(carte) : cardArtEntite(entite);
+  const artTable = estCartePaysage ? (cardArtPaysage(entite) ?? artPortrait) : artPortrait;
   const carteRendue = (
     <button
       ref={cardRef}
@@ -3514,8 +3519,9 @@ export function TableCard({
           </span>
         </span>
       ) : <>
-        <img key={entite.furieDeclenchee ? `${carte?.id}-furie` : cardArtEntite(entite)}
-          className="rpg-card__img" src={entite.furieDeclenchee ? cardArtFurie(carte) : cardArtEntite(entite)} alt="" aria-hidden="true" />
+        {estCartePaysage && <img className="rpg-card__img rpg-card__img--paysage-fond" src={artTable} alt="" aria-hidden="true" />}
+        <img key={artTable} className={`rpg-card__img${estCartePaysage ? ' rpg-card__img--paysage' : ''}`}
+          src={artTable} alt="" aria-hidden="true" />
         <RpgCadreCarte carte={carte} afficherActivation={false} />
       </>}
       {malInvocation && (

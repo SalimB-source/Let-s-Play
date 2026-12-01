@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ajustementIconesCarte } from '../src/games/rpgEffectBadgeFit.js';
+import { ajustementIconesCarte, largeurReferenceBadges } from '../src/games/rpgEffectBadgeFit.js';
 
 test('les icônes qui tiennent gardent leur taille', () => {
   assert.equal(ajustementIconesCarte({ largeur: 100, hauteur: 125, haut: 6, taille: 24, nombre: 3, espace: 3 }), null);
@@ -25,4 +25,13 @@ test('un grand repère et beaucoup d’effets restent dans le cadre', () => {
 
 test('une face invisible attend une mesure valable', () => {
   assert.equal(ajustementIconesCarte({ largeur: 0, hauteur: 0, haut: 0, taille: 24, nombre: 4, espace: 2 }), null);
+});
+
+test('les pierres des cartes paysage utilisent la taille d’une carte ordinaire', () => {
+  const reference = largeurReferenceBadges({ largeur: 240, hauteurExterieure: 125, bordures: 4, paysage: true });
+  assert.equal(reference, 96);
+  const donnees = { hauteur: 121, haut: 5, taille: 24, nombre: 2, espace: 2 };
+  assert.deepEqual(ajustementIconesCarte({ ...donnees, largeur: reference }), ajustementIconesCarte({ ...donnees, largeur: 96 }));
+  assert.equal(largeurReferenceBadges({ largeur: 96, hauteurExterieure: 125, bordures: 4, paysage: false }), 96);
+  assert.equal(largeurReferenceBadges({ largeur: 0, hauteurExterieure: 0, bordures: 0, paysage: true }), 0);
 });

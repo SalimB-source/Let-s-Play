@@ -1,3 +1,10 @@
+/** Largeur de référence d'une face 4:5, sans agrandir les badges si elle
+ * occupe plusieurs colonnes. Les mesures sont locales, avant les animations. */
+export function largeurReferenceBadges({ largeur, hauteurExterieure, bordures, paysage }) {
+  if (!paysage || !(hauteurExterieure > 0)) return largeur;
+  return Math.max(1, Math.min(largeur, hauteurExterieure / 1.25 - Math.max(0, bordures || 0)));
+}
+
 /** Adapte les pierres à la place réellement disponible dans la face.
  * Les coordonnées sont locales (offsets), donc indépendantes d'une rotation
  * de la carte, d'un zoom ou de son animation. Les tailles normales ne changent

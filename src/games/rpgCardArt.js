@@ -510,3 +510,53 @@ export const cardArtFurie = (id) => {
   const revision = CARD_ART_CACHE_VERSIONS[artId];
   return `${CARD_ART_BASE_URL}cards/${artId}.jpg${revision ? `?v=${revision}` : ''}`;
 };
+
+/** Illustrations paysage peintes pour les faces imprimées et leurs Furies.
+ * Une variante achetée ou une Furie doit toujours rester visible : tant que
+ * sa propre version paysage manque, le plateau utilise son portrait entier. */
+const ARTS_PAYSAGE = new Set([
+  'rempart-des-sables-eternels', 'susanoo', 'orochi', 'cavalier-des-deux-sabres',
+  'oni-de-la-fournaise', 'kagutsuchi-flamme-originelle', 'tojiro-le-pourfendeur',
+  'daimyo-du-soleil-rouge', 'la-devoreuse', 'jarl-au-marteau-de-guerre',
+  'celui-qui-juge', 'lecteur-du-dernier-nom', 'passeur-au-masque-de-chacal',
+  'maitre-des-hieroglyphes', 'faucon-du-zenith', 'lionne-du-midi-ardent',
+  'dame-aux-ailes-d-or', 'seigneur-des-machoires', 'galion-de-la-flotte',
+  'le-chasseur-d-ocracoke', 'la-barbe-rousse', 'la-barbe-noire',
+  'manticore-des-dunes', 'anqa-des-braises', 'ifrit-des-ergs',
+  'cavalier-amazigh-du-desert', 'valkyrie-des-glaces', 'geant-des-banquises',
+  'drakkar-a-tete-de-dragon', 'kraken', 'leviathan', 'jormungandr',
+  'valkyrie-des-neuf-nuits', 'fleau-de-la-lune-noire', 'archonte-du-sablier-noir',
+  'le-cavalier-sans-nom', 'le-cavalier-du-ressac-gele', 'griffon-des-dunes-gelees',
+  'le-cavalier-du-cimetiere', 'le-cavalier-du-bucher',
+  'archer-du-pachyderme-ardent', 'empereur-du-colisee', 'tour-des-tenebres',
+  'souverain-de-la-lune-noire', 'tarek', 'tin-hinan-des-pistes',
+  'kusayla-roi-des-imazighen', 'ifrit-al-ahmar', 'pere-des-corbeaux', 'maitre-du-marteau',
+  'serpent-du-monde', 'maitre-des-corbeaux', 'samourai-du-dragon-rouge',
+  'jarl-du-dernier-rempart', 'scorpion-de-l-eclipse', 'colosse-du-verre-ardent',
+  'valkyrie-de-la-derniere-aurore', 'amiral-des-abysses', 'serpent-des-deux-rivages',
+]);
+const ARTS_PAYSAGE_FURIE = new Set([
+  'jarl-du-dernier-rempart', 'jarl-au-marteau-de-guerre',
+  'valkyrie-des-neuf-nuits', 'maitre-du-marteau',
+]);
+const ARTS_PAYSAGE_ALTERNATIFS = new Set([
+  'susanoo', 'orochi', 'cavalier-des-deux-sabres', 'oni-de-la-fournaise',
+  'kagutsuchi-flamme-originelle', 'tojiro-le-pourfendeur', 'daimyo-du-soleil-rouge',
+  'la-devoreuse', 'celui-qui-juge', 'passeur-au-masque-de-chacal',
+  'maitre-des-hieroglyphes', 'faucon-du-zenith', 'lionne-du-midi-ardent',
+  'dame-aux-ailes-d-or', 'seigneur-des-machoires', 'galion-de-la-flotte',
+  'le-chasseur-d-ocracoke', 'la-barbe-rousse', 'la-barbe-noire', 'anqa-des-braises',
+  'ifrit-des-ergs', 'cavalier-amazigh-du-desert', 'valkyrie-des-glaces',
+  'geant-des-banquises', 'drakkar-a-tete-de-dragon', 'kraken', 'leviathan',
+  'jormungandr', 'tour-des-tenebres', 'tarek', 'ifrit-al-ahmar',
+  'pere-des-corbeaux', 'serpent-du-monde',
+]);
+export function cardArtPaysage(entite) {
+  if (!entite) return null;
+  const artId = cardArtId(entite.carteId);
+  if (entite.furieDeclenchee) return ARTS_PAYSAGE_FURIE.has(artId)
+    ? `${CARD_ART_BASE_URL}cards/landscape/${artId}-furie.jpg?v=landscape-v1` : null;
+  if (illustrationAlternativeAffichee(entite.carteId)) return ARTS_PAYSAGE_ALTERNATIFS.has(artId)
+    ? `${CARD_ART_BASE_URL}cards/landscape/alt/${artId}.jpg?v=landscape-v1` : null;
+  return ARTS_PAYSAGE.has(artId) ? `${CARD_ART_BASE_URL}cards/landscape/${artId}.jpg?v=landscape-v1` : null;
+}
