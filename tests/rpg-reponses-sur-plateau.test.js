@@ -28,7 +28,7 @@ async function contexte(fn) {
 }
 
 
-test('la réponse reprend la case des actions et agrandit la spirale sur ordinateur et tactile', () => {
+test('la réponse reprend la case des actions et ajuste la spirale sur ordinateur et tactile', () => {
   const battle = readFileSync(new URL('../src/games/rpg-battle.css', import.meta.url), 'utf8');
   const reponses = readFileSync(new URL('../src/games/rpg-reponses-sur-plateau.css', import.meta.url), 'utf8');
   const dom = new JSDOM(`<style>${battle}\n${reponses}</style><button class="rpg-card__effet-btn" id="action"></button><div class="rpg-reponses-plateau"><button class="rpg-reponses-plateau__bouton" id="reponse"><svg class="rpg-spirale-reponse"></svg></button></div>`);
@@ -40,10 +40,10 @@ test('la réponse reprend la case des actions et agrandit la spirale sur ordinat
       assert.equal(reponse[propriete], action[propriete], `même case : ${propriete}`);
     }
     assert.equal(reponse.pointerEvents, 'auto');
-    assert.equal(icone.width, '28px'); assert.equal(icone.height, '28px');
+    assert.equal(icone.width, '26px'); assert.equal(icone.height, '26px');
     assert.match(reponses, /background:\s*linear-gradient\(180deg, #334155 0%, #0f172a 100%\)/);
     assert.match(reponses, /@media \(hover: none\) and \(pointer: coarse\)[\s\S]*?width: 58px; height: 58px/);
-    assert.match(reponses, /width: 30px; height: 30px/);
+    assert.match(reponses, /width: 28px; height: 28px/);
     assert.match(reponses, /:focus-visible/);
   } finally { dom.window.close(); }
 });

@@ -19,11 +19,11 @@
 .rpg-reponses-plateau .rpg-reponses-plateau__bouton:active { transform: translate(-50%, -50%); border-bottom-width: 2px; filter: brightness(1.05); }
 .rpg-reponses-plateau .rpg-reponses-plateau__bouton:focus-visible { outline: 2px solid #fde047; outline-offset: 2px; }
 .rpg-reponses-plateau__bouton small { position: absolute; right: 2px; bottom: 1px; color: #fff3d5; font: 700 10px/1 system-ui, sans-serif; text-shadow: 0 1px 3px #000; }
-.rpg-reponses-plateau .rpg-reponses-plateau__bouton .rpg-spirale-reponse { width: 28px; height: 28px; }
+.rpg-reponses-plateau .rpg-reponses-plateau__bouton .rpg-spirale-reponse { width: 26px; height: 26px; }
 
 @media (hover: none) and (pointer: coarse) {
   .rpg-reponses-plateau .rpg-reponses-plateau__bouton { width: 58px; height: 58px; }
-  .rpg-reponses-plateau .rpg-reponses-plateau__bouton .rpg-spirale-reponse { width: 30px; height: 30px; }
+  .rpg-reponses-plateau .rpg-reponses-plateau__bouton .rpg-spirale-reponse { width: 28px; height: 28px; }
 }
 
 /* Les spirales remplacent les longs boutons « Contrer avec… » dans la barre

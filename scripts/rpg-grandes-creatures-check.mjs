@@ -38,7 +38,7 @@ try {
   assert.equal(await wrapper.evaluate(el => getComputedStyle(el).animationPlayState), 'paused');
   const badge = page.locator('[data-entity-id="reponse"] .rpg-card__effet-badge--reponse .rpg-spirale-reponse');
   assert.equal(await badge.count(), 1);
-  assert.equal(await badge.evaluate(el => getComputedStyle(el).width), '34px');
+  assert.equal(await badge.evaluate(el => getComputedStyle(el).width), '30px');
   assert.ok(await bouton.evaluate(el => el.classList.contains('rpg-card__effet-btn')));
   const dims = await bouton.evaluate(el => { const s = getComputedStyle(el); return [s.width, s.height, s.borderRadius]; });
   assert.deepEqual(dims, ['52px', '52px', '12px']);
