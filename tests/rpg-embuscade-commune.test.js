@@ -86,12 +86,12 @@ test('IA solo ne répond plus avec une créature Invocation spéciale', () => {
   assert.equal(rpgSorcierMagieRapide(d, () => .5), null);
 });
 
-test('les aperçus indiquent la condition commune et la pastille Embuscade', () => {
+test('les aperçus ne montrent plus de condition ni de pastille Invocation spéciale', () => {
   for (const id of ['veilleuse-des-citernes', 'chacal-du-seuil', 'tojiro-le-pourfendeur']) {
     const carte = cardById(id);
     assert.equal(conditionEmbuscadePourApercu(carte), rpgTexteConditionEmbuscade(id));
     const lecture = effetsDetailles(carte);
-    assert.ok(lecture.pastilles.some(p => p.cle === 'reactionTourAdverse'));
+    assert.ok(!lecture.pastilles.some(p => p.cle === 'reactionTourAdverse'));
     assert.equal(lecture.pastilles.some(p => p.cle === 'rapidite'), Boolean(carte.rapidite));
     assert.ok(!lecture.texte.includes('pendant le tour adverse seulement'));
   }

@@ -92,12 +92,8 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
     id: 'ninja-samourai-des-toits', distance: true,
     name: 'Ninja samouraï des toits',
     cost: 2, atk: 2, def: 1, rarity: 'inhabituelle',
-    // L'invocation spéciale du set : il n'entre que si l'adversaire tient déjà
-    // la table (`conditionEmbuscade: 'adversaire-a-une-creature'`). Hors de ce
-    // cas, il s'invoque normalement pendant son propre tour.
-    reactionTourAdverse: true, conditionEmbuscade: 'adversaire-a-une-creature',
     typeLine: 'Créature — Humain · Ninja · Samouraï',
-    text: 'Invocation spéciale — Pendant votre phase principale, sans sacrifice ni invocation normale, si la condition est remplie : L’adversaire contrôle au moins une créature. À distance — Il pleut des lames depuis les toits, hors de portée des ripostes. Harakiri 1.',
+    text: 'À distance — Il pleut des lames depuis les toits, hors de portée des ripostes. Harakiri 1.',
     flavor: 'Le premier shuriken annonce le second ; aucun des deux ne prévient.',
   }),
   carte({
@@ -206,12 +202,10 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
     // deck (`rpgInvocation.js`).
     retourDeck: { types: ['creature', 'arme'] },
     typeLine: 'Créature légendaire — Humain · Samouraï · Vampire',
-    reactionTourAdverse: true,
-    conditionEmbuscade: 'djinn-adverse',
     esquive: true,
     contreAttaque: true,
     coupCritique: { chance: 0.25, fois: 2 },
-    text: 'Invocation spéciale — Pendant votre phase principale, sans sacrifice ni invocation normale, si la condition est remplie : Défaussez une carte Sabre maudit de votre main, au choix. Esquive — 25 % de chances d’esquiver une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé : son effet sur lui ne porte pas du tout. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite. Coup critique — En combat, 25 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
+    text: 'Esquive — 25 % de chances d’esquiver une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé : son effet sur lui ne porte pas du tout. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite. Coup critique — En combat, 25 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
     flavor: 'Ses trois lames ne dansent pas : elles répondent, coup pour coup, sans jamais reculer.',
   }),
   carte({

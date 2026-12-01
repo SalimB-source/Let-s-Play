@@ -7764,7 +7764,7 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
   if (!dejaPayee && limiteTourSite(duel, carte)) return { ok: false, raison: 'tour-insuffisant' };
   // Une seule invocation **normale** par camp et par tour. Le contrôle porte sur
   // l'initiation de la pose (`!dejaPayee`) : une annonce déjà payée a consommé
-  // le quota à son annonce, et l'Ascension comme l'Embuscade restent hors quota.
+  // le quota à son annonce, et l'Ascension reste hors quota.
   const limiteInvocation = !dejaPayee
     && limiteInvocationMoba(duel, cote, carte, invocationSpecialeMoba, invocationNormaleChoisie ? false : undefined);
   if (limiteInvocation) return { ok: false, raison: limiteInvocation };
@@ -7980,9 +7980,8 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
     }
   }
   if (!dejaPayee && !rpgPeutPayer(camp, carte)) return { ok: false, raison: 'mana' };
-  // Capturer la voie spéciale avant de modifier la main ou le cimetière.
-  const invocationSpeciale = !dejaPayee && (invocationNormaleChoisie ? false
-    : duel.moba ? invocationSpecialeMoba : rpgInvocationSpecialeSurSonTour(duel, cote, carte));
+  // Aucun ancien paramètre ne transforme une pose en invocation spéciale.
+  const invocationSpeciale = false;
   const coutSpecial = invocationSpeciale && MOBA_EMBUSCADES_IMPRIMEES[carteId]?.cout;
   const choixCout = coutSpecial && choixCoutInvocation === null && (choixCoutAuto || (!duel.moba && !duel.pvp && cote === 'sorcier'))
     ? rpgCandidatsCoutInvocationSpeciale(duel, cote, carteId)[0] : choixCoutInvocation;
@@ -8072,6 +8071,9 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
       reservationsLargeur.delete(camp);
     }
   }
+  // Une annonce ancienne déjà payée garde son prix, mais consomme désormais
+  // le quota normal à sa résolution, même si elle était marquée spéciale.
+  if (dejaPayee && attenteMoba?.invocationSpecialeMoba) marquerInvocationMoba(duel, cote, carte);
   if (!dejaPayee) {
     payer(duel, cote, carte);
     marquerInvocationMoba(duel, cote, carte, invocationSpeciale, invocationSpeciale);

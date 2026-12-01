@@ -33,15 +33,16 @@ test('Conquête : menus du Défenseur, de la créature et du site, avec envoi au
     d.numeroTour = 10; d.premierTour = false; d.joueur.main = ['garde-du-voile'];
     const pose = local.rpgMobaJouerCreature(d, 'joueur', 'garde-du-voile', 'right', 0);
     assert.ok(pose.ok, JSON.stringify(pose)); pose.entite.malInvocation = false;
-    d.joueur.main = ['chien-du-guet'];
+    d.joueur.main = ['chien-du-guet', 'garde-du-voile'];
     await render();
+    assert.ok(document.querySelector('.moba__real-hand[data-card-id="garde-du-voile"] .rpg-hand__stat--atk svg'), 'la statistique du Défenseur reste lisible en main');
     assert.equal(document.querySelector('.moba__gold-reserves .rpg-gold-counter__montant')?.textContent, String(d.joueur.or));
     assert.equal(document.querySelectorAll('.moba__gold-reserves .rpg-gold-counter').length, 2);
     assert.ok(document.querySelector('.moba__gold-reserves .rpg-gold-counter img')?.getAttribute('src').includes('sablier-piece-or.svg'));
     assert.equal(document.querySelector('.moba__real-hand .rpg-mana-cost b')?.textContent, '2');
     assert.ok(document.querySelector('.moba__real-hand .rpg-mana-cost img'));
     const carte = () => document.querySelector(`[data-moba-entity="${pose.entite.id}"] .rpg-card`);
-    assert.equal(carte().querySelector('.rpg-card__stat--atk svg'), null);
+    assert.ok(carte().querySelector('.rpg-card__stat--atk svg'), 'la statistique de riposte conserve son icône');
     assert.ok(carte().querySelector('.rpg-card__stat--atk .rpg-stat-value'));
     await click(carte());
     assert.equal(document.querySelector('.rpg-card__effet-btn--atk'), null);

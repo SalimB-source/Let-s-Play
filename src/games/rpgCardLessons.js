@@ -8,7 +8,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Types de cartes',
     cardIds: ['tislit-des-aures', 'tin-hinan'],
     title: 'Des cartes à jouer, aucun terrain',
-    text: 'Le deck contient 30 cartes sans terrain. Chaque camp gagne une pièce d’or au début de son tour et conserve les pièces non dépensées. Le coût imprimé des cartes se paie en or ; sacrifier une créature ou un site rapporte une pièce, et tuer une créature ennemie rapporte 1 à 3 pièces selon son coût. Une créature normale peut être invoquée par tour ; les invocations spéciales et réanimations ne sont pas soumises à ce quota. Il n’y a plus de retour de carte au deck pour invoquer ; créatures et héros occupent le champ de bataille et combattent ; une magie produit son effet puis rejoint le cimetière. Un héros est donc une carte à part dans la collection, mais une créature en jeu.',
+    text: 'Le deck contient 30 cartes sans terrain. Chaque camp gagne une pièce à son premier tour, deux au deuxième, puis alterne 1 et 2 pièces par tour ; il conserve les pièces non dépensées. Le coût imprimé des cartes se paie en or ; sacrifier une créature ou un site rapporte une pièce, et tuer une créature ennemie rapporte 1 à 3 pièces selon son coût. Une créature normale peut être invoquée par tour ; les créatures créées ou réanimées par un effet et les Ascensions ne consomment pas ce quota. Il n’y a plus de retour de carte au deck pour invoquer ; créatures et héros occupent le champ de bataille et combattent ; une magie produit son effet puis rejoint le cimetière. Un héros est donc une carte à part dans la collection, mais une créature en jeu.',
   },
   {
     id: 'armes',
@@ -272,8 +272,8 @@ export const RPG_CARD_LESSONS = Object.freeze([
   {
     id: 'embuscade',
     section: 'Capacités des créatures',
-    cardIds: ['sentinelle-des-sables', 'eclipse-silencieuse', 'gardien-viking-du-fjord'],
-    title: 'Invocation spéciale : jouer pendant son tour',
-    text: 'Si sa condition est remplie, Invocation spéciale permet de poser la créature pendant votre phase principale, sans sacrifice ni consommation de l’invocation normale. Elle ne peut pas être jouée pendant le tour adverse. Si la condition manque, vous pouvez toujours invoquer la créature normalement à partir du tour correspondant à son coût, dans la limite du quota habituel. La fiche affiche la condition dans un cadre doré. La capacité « Embuscade » du Gardien viking du fjord est distincte de cette invocation spéciale.',
+    cardIds: ['gardien-viking-du-fjord'],
+    title: 'L’Embuscade du Gardien',
+    text: 'Le Gardien viking du fjord possède une capacité activée nommée Embuscade : elle réduit temporairement l’attaque et la défense des créatures adverses, sans descendre sous 1/1. Cette capacité ne change pas les règles de pose des créatures.',
   },
 ]);

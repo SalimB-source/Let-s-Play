@@ -92,7 +92,8 @@ test('les actions de créature restent indépendantes de la carte, même équip�
       assert.equal(menu.querySelectorAll('button').length, 1);
       const effet = menu.querySelector('.rpg-card__effet-btn--effet');
       assert.ok(effet && !effet.disabled, 'l’effet activé reste disponible');
-      assert.ok(document.querySelector('.rpg-card__stat--atk'), 'la statistique d’attaque reste visible pour la riposte');
+      assert.ok(document.querySelector('.rpg-card__stat--atk .rpg-stat-icon'), 'le pictogramme de la statistique reste visible pour la riposte');
+      assert.ok(document.querySelector('.rpg-card__stat--atk .rpg-stat-value'));
       await act(async () => effet.click());
       assert.equal(attaques, 2, 'l’effet ne lance aucune attaque');
     }
@@ -230,6 +231,17 @@ test('badge et nom : carte posée, aperçu et mulligan suivent l’état de la p
     assert.match(document.querySelector('.rpg-hover-card-preview').getAttribute('aria-label'), /déjà utilisé/);
     await render({ ...entite, id: 'nouvelle-presence' });
     assert.ok(document.querySelector('.rpg-card .rpg-card__effet-badge'), 'une nouvelle présence retrouve son badge');
+    const defenseur = cardById('garde-du-voile');
+    const presence = { ...entite, carteId: defenseur.id, name: defenseur.name, defenseur: true };
+    await act(async () => root.render(React.createElement('div', { className: 'rpg-battle' },
+      React.createElement(TableCard, { entite: presence, cote: 'joueur' }),
+      React.createElement(HoverCardPreview, { carte: defenseur, entite: presence, variante: 'catalogue' }),
+      React.createElement(RPG_RENDU_MOBA.CarteMulligan, { carte: defenseur, index: 0, onBasculer() {} }),
+    )));
+    for (const surface of ['.rpg-card[data-entity-id]', '.rpg-hover-card-preview__face', '.rpg-mulligan__card']) {
+      assert.ok(document.querySelector(`${surface} .rpg-card__stat--atk .rpg-stat-icon`), `${surface} conserve l’icône de statistique`);
+      assert.ok(document.querySelector(`${surface} .rpg-card__stat--atk .rpg-stat-value`));
+    }
   } finally {
     if (root) await act(async () => root.unmount());
     await vite.close(); dom.window.close();
