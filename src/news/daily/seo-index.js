@@ -927,5 +927,29 @@ export const dailySeoEntries = {
     "type": "article",
     "published": "2026-11-30",
     "section": "Actualités tech"
+  },
+  "/news/gears-of-war-e-day-saison-2-legacy-1-decembre": {
+    "title": "GEARS E-DAY LA SAISON LEGACY. — Let’s Play",
+    "description": "La saison 2 de Gears of War: E-Day, « Legacy », démarre ce 1er décembre sur Xbox Series X|S et PC. Cole Train, Baird, la reine Myrrah et le général RAAM entrent dans le multijoueur pour les 20 ans de la série.",
+    "image": "news/2026-12-01/gears-of-war-e-day-saison-2-keyart.jpg",
+    "type": "article",
+    "published": "2026-12-01",
+    "section": "Actualités gaming"
+  },
+  "/news/cinema/trinity-netflix-1-decembre": {
+    "title": "TRINITY SEPT ÉPISODES. — Let’s Play",
+    "description": "Trinity, la série de Jed Mercurio avec Richard Madden et Gugu Mbatha-Raw, sort ses sept épisodes sur Netflix ce 1er décembre. Le créateur de Bodyguard signe un thriller nucléaire entre un sous-marin et le Pentagone.",
+    "image": "news/2026-12-01/trinity-netflix-affiche.jpg",
+    "type": "article",
+    "published": "2026-12-01",
+    "section": "Actualités cinéma"
+  },
+  "/news/tech/nvidia-nemotron-4-super-1-decembre": {
+    "title": "NEMOTRON 4 PAS ENCORE LÀ. — Let’s Play",
+    "description": "NVIDIA a présenté à GTC Washington la famille Nemotron 4 et son premier modèle, Super, attendu début 2027. Aucun poids ni nombre de paramètres n’a été publié, et le modèle n’est pas disponible.",
+    "image": "news/2026-12-01/nvidia-nemotron-4-visuel.jpg",
+    "type": "article",
+    "published": "2026-12-01",
+    "section": "Actualités tech"
   }
 };

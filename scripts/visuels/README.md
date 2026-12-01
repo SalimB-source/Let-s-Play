@@ -493,3 +493,26 @@ python3 scripts/visuels/add_cover_title.py instagram/gta-trevor-jason/cover-map-
 
 Sorties : `cover-map-4k-2160x2700` (image seule) et `cover-map-titre-4k-2160x2700`
 (titre + logos), en PNG et JPEG.
+
+Édition du 01.12.2026 — Gears of War: E-Day (saison 2 « Legacy »), Trinity, NVIDIA Nemotron 4
+----------------------------------------------------------------------------------------------
+Deux scripts dérivés du gabarit du 30.11.2026, mêmes règles (charte violet
+`#4F3494`, jaune `#f7d900`, vert acide `#e7fd52`, un losange par point, jamais
+de numéro, aucune adresse de site en pied) :
+
+```bash
+python3 scripts/visuels/make_social_3_actus_1201.py      # récap 1080 × 1350 FR/EN/AR
+python3 scripts/visuels/make_social_actu_slides_1201.py  # 3 slides × 3 langues
+```
+
+Sorties dans `visuels/social/` (dossier ignoré par git, comme pour les éditions
+précédentes) : `2026-12-01-trois-actus-{fr,en,ar}.png` et
+`2026-12-01-slide-{1-gaming,2-cinema,3-tech}-{fr,en,ar}.png`.
+
+Vignettes ajoutées à `scripts/visuels/assets/` : `gaming-gears-e-day-legacy.jpg`,
+`cinema-trinity-netflix.jpg`, `tech-nvidia-nemotron-4.jpg` (crédits dans
+`CREDITS.txt`). Le visuel NVIDIA étant presque noir, le récapitulatif
+l'éclaircit avant de le foncer, sinon le bandeau devient un aplat.
+
+En arabe, le « و » de coordination est toujours isolé par une espace : collé à
+un nom latin (« وMicrosoft »), il se lit comme une lettre du mot.

@@ -1,4 +1,28 @@
 export const listings = {
+  "/news/gears-of-war-e-day-saison-2-legacy-1-decembre": {
+      "title": "GEARS E-DAY",
+      "accent": "THE LEGACY SEASON.",
+      "dek": "Gears of War: E-Day season 2, “Legacy”, starts this 1 December on Xbox Series X|S and PC. Cole Train, Baird, Queen Myrrah and General RAAM join multiplayer for the series’ 20th anniversary.",
+      "imageAlt": "Official Gears of War: E-Day season 2 “Legacy” key art: Cole, Baird, Queen Myrrah and General RAAM against an ashen sky, with the title “Legacy”. © Microsoft.",
+      "category": "GAMING · GEARS OF WAR",
+      "readTime": "3 MIN READ"
+  },
+  "/news/cinema/trinity-netflix-1-decembre": {
+      "title": "TRINITY",
+      "accent": "SEVEN EPISODES.",
+      "dek": "Trinity, Jed Mercurio’s series with Richard Madden and Gugu Mbatha-Raw, releases its seven episodes on Netflix on 1 December. The creator of Bodyguard delivers a nuclear thriller between a submarine and the Pentagon.",
+      "imageAlt": "Official Trinity poster: Gugu Mbatha-Raw and Richard Madden above a submarine, with the line “only on Netflix, December 1”. © Netflix / 20th Television.",
+      "category": "FILM & TV · NETFLIX",
+      "readTime": "3 MIN READ"
+  },
+  "/news/tech/nvidia-nemotron-4-super-1-decembre": {
+      "title": "NEMOTRON 4",
+      "accent": "NOT HERE YET.",
+      "dek": "NVIDIA unveiled the Nemotron 4 family and its first model, Super, at GTC Washington, expected in early 2027. No weights or parameter count have been published, and the model is not available.",
+      "imageAlt": "Official NVIDIA visual for the Nemotron 4 model family, with the green NVIDIA logo on a dark background. © NVIDIA.",
+      "category": "TECH · ARTIFICIAL INTELLIGENCE",
+      "readTime": "3 MIN READ"
+  },
   "/news/dawn-of-war-4-acces-anticipe-30-novembre": {
       "title": "DAWN OF WAR 4",
       "accent": "THREE DAYS EARLY.",

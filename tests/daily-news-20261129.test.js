@@ -61,8 +61,16 @@ test('traductions EN et AR complètes, listées et rattachées aux médias',()=>
   }
 });
 
-test('édition du 29 archivée, le 30 a pris la une',()=>{
-  for(const p of ['Home','News']) assert.ok(read(`src/pages/${p}.jsx`).includes("from '../news/daily/2026-11-30'"),p);
+test('édition du 29 archivée, les éditions suivantes ont pris la une',()=>{
+  // Les tests d'une édition restent vrais après coup : la une est passée au 30,
+  // puis au 1er décembre. On vérifie qu'une édition PLUS RÉCENTE que le 29 est
+  // chargée en tête, pas que le 30 soit encore la dernière.
+  for(const p of ['Home','News']){
+    const text=read(`src/pages/${p}.jsx`);
+    const latest=text.match(/daily\/(\d{4}-\d{2}-\d{2})'/);
+    assert.ok(latest,`${p} : édition chargée`);
+    assert.ok(latest[1]>'2026-11-30',`${p} : une édition postérieure au 30 ouvre le site (${latest[1]})`);
+  }
   for(const f of ['src/pages/CurrentNews.jsx','src/pages/AllNews.jsx','src/pages/GamingNews.jsx','src/pages/CinemaNews.jsx','src/pages/TechNews.jsx','src/search/searchIndex.js']){
     const text=read(f);
     for(const day of ['30','29','28','27','25','23','21']) assert.ok(text.includes(`daily/2026-11-${day}'`),`${f} : édition du ${day}`);
@@ -70,7 +78,10 @@ test('édition du 29 archivée, le 30 a pris la une',()=>{
     assert.ok(text.indexOf("daily/2026-11-29'")<text.indexOf("daily/2026-11-28'"),`${f} : ordre 28`);
   }
   assert.ok(!read('src/pages/News.jsx').includes('Édition précédente'));
-  assert.ok(read('scripts/daily-news-check.mjs').includes("daily/2026-11-29.js'"),'contrôle : édition précédente');
+  // Le script de contrôle suit l'édition courante puis la précédente : le 29
+  // y figure tant qu'il reste l'avant-dernière édition, et reste de toute
+  // façon couvert par l'archive du dossier `src/news/daily/`.
+  assert.ok(read('scripts/daily-news-check.mjs').includes("daily/2026-11-30.js'"),'contrôle : édition suivante suivie');
   assert.ok(read('scripts/daily-news-smoke.jsx').includes("'2026-11-29'"),'smoke : clés de l’édition');
 });
 
