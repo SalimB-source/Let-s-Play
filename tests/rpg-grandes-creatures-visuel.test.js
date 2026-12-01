@@ -42,11 +42,15 @@ test('empreinte 2 ou 3 cases : une seule face mobile et un cadre fixe, avec ou s
   });
 });
 
-test('relief transparent, pause au survol et clavier, mouvement réduit et spirale lisible', () => {
+test('zone d’origine sans relief, pause au survol et clavier, mouvement réduit et spirale lisible', () => {
   const css = readFileSync(new URL('../src/games/rpg-mana-essai.css', import.meta.url), 'utf8');
   const battle = readFileSync(new URL('../src/games/rpg-battle.css', import.meta.url), 'utf8');
   const reponses = readFileSync(new URL('../src/games/rpg-reponses-sur-plateau.css', import.meta.url), 'utf8');
-  assert.match(css, /rpg-empreinte-large\s*\{[^}]*background:\s*transparent;[^}]*box-shadow:/s);
+  const zone = css.match(/rpg-empreinte-large\s*\{([^}]*)\}/s)?.[1];
+  assert.ok(zone);
+  assert.match(zone, /border:\s*2px solid rgba\(232, 182, 84, \.8\); border-radius:\s*12px/);
+  assert.match(zone, /background:\s*rgba\(122, 79, 26, \.18\)/);
+  assert.doesNotMatch(zone, /inset 1px 1px|0 6px 12px/);
   assert.match(css, /@keyframes rpg-carte-large-va-et-vient\s*\{[^}]*translate:\s*-4px 0;[^}]*\}[^}]*translate:\s*4px 0;/s);
   assert.match(css, /rpg-carte-large-mobile:is\(:hover, :focus-within\)[\s\S]*?animation-play-state:\s*paused/);
   assert.match(css, /is-frozen[\s\S]*?animation-play-state:\s*paused/);

@@ -17,8 +17,8 @@ try {
   assert.equal(await page.locator('[data-entity-id="large3"]').locator('..').getAttribute('data-largeur-cases'), '3');
   assert.equal(await page.locator('[data-entity-id="large3"]').locator('..').locator('[data-arme-equipee="sabre-maudit"]').count(), 1);
   const marker = page.locator('.rpg-empreinte-large').first();
-  const style = await marker.evaluate(el => ({ bg: getComputedStyle(el).backgroundColor, border: getComputedStyle(el).borderStyle, shadow: getComputedStyle(el).boxShadow, events: getComputedStyle(el).pointerEvents }));
-  assert.equal(style.bg, 'rgba(0, 0, 0, 0)'); assert.equal(style.border, 'solid'); assert.notEqual(style.shadow, 'none'); assert.equal(style.events, 'none');
+  const style = await marker.evaluate(el => ({ bg: getComputedStyle(el).backgroundColor, border: getComputedStyle(el).borderStyle, radius: getComputedStyle(el).borderRadius, shadow: getComputedStyle(el).boxShadow, events: getComputedStyle(el).pointerEvents }));
+  assert.equal(style.bg, 'rgba(122, 79, 26, 0.18)'); assert.equal(style.border, 'solid'); assert.equal(style.radius, '12px'); assert.notEqual(style.shadow, 'none'); assert.equal(style.events, 'none');
   const bouton = page.locator('[data-reponse-entite="large2"]');
   const positions = await wrapper.evaluate(el => {
     const animation = el.getAnimations().find(a => a.animationName === 'rpg-carte-large-va-et-vient');
@@ -47,5 +47,5 @@ try {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   assert.equal(await wrapper.evaluate(el => getComputedStyle(el).animationName), 'none');
   await page.close();
-  console.log('Grandes créatures : animation, survol, cadre transparent et bouton de réponse vérifiés.');
+  console.log('Grandes créatures : animation, survol, zone d’origine et bouton de réponse vérifiés.');
 } finally { await browser?.close(); await server.close(); }

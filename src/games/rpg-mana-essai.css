@@ -1437,10 +1437,8 @@
 .rpg-battle[data-mode-mana="essai"] .card-row[data-lignes="true"] > .rpg-empreinte-large {
   grid-column: var(--case-col) / span var(--largeur-cases);
   width: 100%; height: 94%; align-self: center; justify-self: stretch;
-  pointer-events: none; border: 2px solid rgba(162, 138, 101, .88); border-radius: 5px;
-  background: transparent;
-  box-shadow: inset 1px 1px 0 rgba(255, 236, 194, .55), inset -2px -2px 0 rgba(48, 30, 22, .65),
-    0 6px 12px #000b, 0 0 9px rgba(162, 138, 101, .55);
+  pointer-events: none; border: 2px solid rgba(232, 182, 84, .8); border-radius: 12px;
+  background: rgba(122, 79, 26, .18); box-shadow: 0 0 12px rgba(230, 169, 65, .55), inset 0 0 12px rgba(230, 169, 65, .3);
 }
 
 /* La face, ses armes et sa cale oscillent ensemble, sans déplacer le calque
