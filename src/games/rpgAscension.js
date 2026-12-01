@@ -161,7 +161,7 @@ export const ERREURS_ASCENSION = Object.freeze({
   'ascension-timing': 'L’Ascension se prépare pendant votre phase principale, sans action en attente.',
   'ascension-nombre': 'Choisissez exactement le nombre de sacrifices indiqué.',
   'ascension-allies': 'Les sacrifices doivent être des créatures distinctes que vous contrôlez encore.',
-  'ascension-engagee': 'Une créature engagée ne peut pas être sacrifiée.',
+  'ascension-engagee': 'Après avoir attaqué, une créature ne peut pas être sacrifiée avant le début de son prochain tour.',
   'ascension-type': 'Les sacrifices doivent être vivants et porter le type imprimé demandé.',
   'ascension-cout': 'La somme des coûts imprimés doit être exactement égale au coût imprimé de la créature d’Ascension.',
   'ascension-recette': 'Les créatures sacrifiées doivent être celles nommées dans la recette.',

@@ -160,7 +160,7 @@ function ApercuAscension({ carte, selection, consultation, disponible, duel, Hov
     <div className="rpg-card-peek__bar">
       {!consultation && <button type="button" className="rpg-btn rpg-btn--primary rpg-ascension-prepare" disabled={!preparable} onClick={() => selection.preparer(carte.id)}>Préparer l’Ascension</button>}
       <button type="button" ref={fermerRef} className="rpg-btn rpg-btn--ghost rpg-ascension-preview-close" onClick={selection.fermerApercu}>Fermer l’aperçu</button>
-      {!consultation && !preparable && <p className="rpg-ascension-preview-unavailable">{disponible && timingAscensionValide(duel, 'joueur') ? 'Les sacrifices requis ne sont pas encore réunis.' : 'Invocation disponible pendant votre phase principale, sans action en attente.'}</p>}
+      {!consultation && !preparable && <p className="rpg-ascension-preview-unavailable">{disponible && timingAscensionValide(duel, 'joueur') ? 'Les sacrifices requis ne sont pas encore réunis. Une créature qui a attaqué ne peut pas être sacrifiée avant son prochain tour.' : 'Invocation disponible pendant votre phase principale, sans action en attente.'}</p>}
     </div>
   </div>;
 }

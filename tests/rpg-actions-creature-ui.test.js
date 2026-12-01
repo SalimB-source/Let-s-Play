@@ -103,9 +103,9 @@ test('les actions de créature restent indépendantes de la carte, même équip�
     await render(entite, true, false);
     assert.equal(document.querySelector('.rpg-card__effet-menu'), null, 'action indisponible');
     let envois = 0, preparations = 0;
-    const renderActions = entity => act(async () => root.render(React.createElement('div', { className: 'rpg-battle' },
+    const renderActions = (entity, moba = null) => act(async () => root.render(React.createElement('div', { className: 'rpg-battle' },
       React.createElement('div', { className: 'card-table' }, React.createElement(TableCard, {
-        entite: entity, cote: 'joueur', effetMenuOuvert: true, onClick: () => attaques++,
+        entite: entity, cote: 'joueur', effetMenuOuvert: true, onClick: () => attaques++, moba,
         onEnvoyerCimetiere: () => envois++, onPreparerContre: entity.carteId === 'garde-du-voile' ? () => preparations++ : null,
       })) )));
     await renderActions({ ...entite, carteId: 'chien-du-guet' });
@@ -114,7 +114,13 @@ test('les actions de créature restent indépendantes de la carte, même équip�
     const crane = document.querySelector('.rpg-card__effet-btn--cimetiere');
     await act(async () => crane.dispatchEvent(new dom.window.MouseEvent('mouseover', { bubbles: true })));
     assert.match(document.getElementById(crane.getAttribute('aria-describedby')).textContent, /Envoyer la créature au cimetière/);
+    assert.match(document.getElementById(crane.getAttribute('aria-describedby')).textContent, /Après avoir attaqué.*avant le début de son prochain tour/);
     await act(async () => crane.click()); assert.equal(envois, 1);
+    await renderActions({ ...entite, carteId: 'chien-du-guet', attaquee: true });
+    assert.equal(document.querySelector('.rpg-card__effet-btn--cimetiere'), null, 'le sacrifice disparaît après une attaque');
+    assert.match(document.querySelector('.rpg-card').getAttribute('aria-label'), /ne peut pas être sacrifiée avant ce moment/);
+    await renderActions({ ...entite, carteId: 'chien-du-guet', attaquee: true }, { className: 'moba__slot', ariaLabel: 'Engagée : ne peut pas être sacrifiée' });
+    assert.equal(document.querySelector('.rpg-card__effet-btn--cimetiere'), null, 'en Conquête aussi');
     await renderActions({ ...entite, carteId: 'garde-du-voile' });
     assert.equal(document.querySelector('.rpg-card__effet-btn--atk'), null, 'Défenseur sans attaque');
     assert.ok(document.querySelector('.rpg-card__effet-btn--cimetiere'), 'Défenseur peut quitter le champ');
