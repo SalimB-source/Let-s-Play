@@ -28,6 +28,15 @@ test('le coût imprimé 5 prend deux cases pour un seul objet', () => {
   assert.equal(casesOccupees(d).get('joueur:2').entite, r.entite);
   assert.equal(d.joueur.creatures.length, 1);
 });
+test('le Maître des hiéroglyphes réserve deux cases en Duel Histoire', () => {
+  const d = partie();
+  const r = poser(d, 'maitre-des-hieroglyphes', 5);
+  assert.equal(r.ok, true, r.raison);
+  assert.equal(r.entite.largeurCases, 2);
+  const cases = rpgEmplacementsChamp(d.joueur, 8, 'joueur');
+  assert.equal(cases[5], r.entite); assert.equal(cases[6], r.entite);
+  assert.equal(d.joueur.creatures.length, 1);
+});
 test('le coût imprimé 8 prend trois cases, sans traverser le bord', () => {
   const d = partie(); const r = poser(d, 'orochi', 1);
   assert.equal(r.ok, true, r.raison); assert.equal(r.entite.largeurCases, 3);

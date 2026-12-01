@@ -207,6 +207,11 @@
   .rpg-battle[data-scene="duel"][data-mode-mana="essai"].rpg-battle--touch .card-row > :is(.rpg-card, .rpg-card-stack, .rpg-card-prison) {
     width: min(100%, var(--essai-colonne));
   }
+  /* Une créature large réserve plusieurs colonnes : ne pas la limiter à la
+     largeur d'une case comme les cartes ordinaires. La prison suit son bloc. */
+  .rpg-battle[data-scene="duel"][data-mode-mana="essai"].rpg-battle--touch .card-row[data-lignes="true"] > :is(.rpg-card, .rpg-card-prison)[data-largeur-cases] {
+    width: 100%;
+  }
   .rpg-battle[data-scene="duel"].rpg-battle--touch .card-row .rpg-creature-slot,
   .rpg-battle[data-scene="duel"][data-mode-mana="essai"].rpg-battle--touch .card-row .rpg-creature-slot {
     width: min(100%, var(--essai-colonne));
