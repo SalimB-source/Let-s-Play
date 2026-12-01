@@ -62,13 +62,28 @@ export default function RpgReponsesSurPlateau({ surfaceRef, entites, onActiver }
       });
     };
     mesurer();
+    // Une grande créature peut osciller sans changer de taille. ResizeObserver
+    // ne voit pas sa translation : suivre sa face tant qu'une réponse existe.
+    let frame;
+    const suivre = () => {
+      frame = undefined;
+      mesurer();
+      demarrerSuivi();
+    };
+    const demarrerSuivi = () => {
+      if (frame === undefined && entites.length && surface.querySelector('.rpg-carte-large-mobile')) frame = window.requestAnimationFrame(suivre);
+    };
+    demarrerSuivi();
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(mesurer) : null;
     observer?.observe(surface);
+    // Une pile peut se déplier ou une grande face apparaître sans changer la liste des réponses.
+    const mutations = typeof MutationObserver !== 'undefined' ? new MutationObserver(() => { mesurer(); demarrerSuivi(); }) : null;
+    mutations?.observe(surface, { childList: true, subtree: true });
     surface.querySelectorAll('[data-entity-id], [data-moba-entity]').forEach((element) => observer?.observe(element));
     window.addEventListener('resize', mesurer);
     surface.addEventListener('scroll', mesurer, true);
-    return () => { observer?.disconnect(); window.removeEventListener('resize', mesurer); surface.removeEventListener('scroll', mesurer, true); };
-  });
+    return () => { observer?.disconnect(); mutations?.disconnect(); window.removeEventListener('resize', mesurer); surface.removeEventListener('scroll', mesurer, true); if (frame !== undefined) window.cancelAnimationFrame(frame); };
+  }, [surfaceRef, entites]);
   if (!positions.length) return null;
   return <div className="rpg-reponses-plateau" aria-label="Effets-réponse disponibles">
     {positions.map(({ id, membres, pile, x, y }) => {
@@ -76,7 +91,7 @@ export default function RpgReponsesSurPlateau({ surfaceRef, entites, onActiver }
       const activation = cardById(entite.carteId)?.activation?.nom ?? 'effet-réponse';
       const choisirPile = membres.length > 1 && pile;
       const label = choisirPile ? `Déplier la pile pour choisir une réponse parmi ${membres.length} créatures` : `Activer ${activation} avec ${entite.name}`;
-      return <button key={id} type="button" className="rpg-reponses-plateau__bouton"
+      return <button key={id} type="button" className="rpg-card__effet-btn rpg-reponses-plateau__bouton"
         data-reponse-entite={choisirPile ? undefined : entite.id}
         style={{ left: x, top: y }} aria-label={label} title={label}
         onPointerDown={(event) => event.stopPropagation()}

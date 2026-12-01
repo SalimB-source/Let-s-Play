@@ -1985,3 +1985,12 @@ button.moba__pending-art:focus-visible { outline: 2px solid #ffe3a4; outline-off
   box-shadow: 0 2px 6px #000b, 0 0 0 2px #3d2514, inset 0 1px 3px #ffebaa99;
 }
 .moba__player-emblem img { filter: contrast(1.05) drop-shadow(0 2px 2px #1b0e0a); }
+
+/* Dans le rendu Conquête autonome aussi, la spirale dépasse sous la carte.
+   Le badge est décoratif : il ne modifie pas la cible de la case. */
+.moba :is(.moba__plain-slot, .moba__ghost-slot) > .moba__slot.has-reponse-badge { overflow: visible; }
+.moba :is(.moba__plain-slot, .moba__ghost-slot) > .moba__slot > .rpg-card__effet-badge--reponse {
+  top: auto; bottom: 0; left: 50%; right: auto; transform: translate(-50%, 50%);
+  width: 40px; height: 36px; padding: 0; font-size: 24px;
+}
+.moba :is(.moba__plain-slot, .moba__ghost-slot) > .moba__slot > .rpg-card__effet-badge--reponse > .rpg-spirale-reponse { width: 34px; height: 34px; }

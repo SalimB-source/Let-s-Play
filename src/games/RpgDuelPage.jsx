@@ -3649,12 +3649,12 @@ export function TableCard({
   // sa statistique d’attaque reste affichée pour la riposte.
   const menuActions = boutonEffetVisible && <MenuActionsCreature cardRef={cardRef} carte={carte} entiteId={entite.id} peutAttaquer={!estSite && !estDefenseur(entite) && !entite.attaquee} onAttaquer={onAttaquerMenu ?? onClick} onActiver={activationDispo && activation && activation.effet?.type !== 'contresort' ? onActiver : null} onEnvoyerCimetiere={!entite.attaquee ? onEnvoyerCimetiere : null} onPreparerContre={onPreparerContre} onDefendre={onDefendre} defensePossible={defensePossible} contrePrepare={entite.contrePrepare} contrePreparationPossible={contrePreparationPossible} onFermer={onFermerMenuEffet} />;
   const empreinte = caseEssai && largeurEntite(entite) > 1 && <span className="rpg-empreinte-large" aria-label={`Occupe ${largeurEntite(entite)} cases`} data-ligne={ligneDeCase(caseEssai - 1)} style={{ '--case-col': ((caseEssai - 1) % RPG_LIGNES_CASES) + 1, '--largeur-cases': largeurEntite(entite) }} />;
-  if (!prisonniereCarte && !cartesArmes.length) return <>{empreinte}{carteRendue}{menuActions}</>;
+  if (!prisonniereCarte && !cartesArmes.length && !empreinte) return <>{carteRendue}{menuActions}</>;
   return (
     <>
     {empreinte}
     <span
-      className={`rpg-card-prison${cartesArmes.length ? ' rpg-card-avec-arme' : ''}`}
+      className={`rpg-card-prison${cartesArmes.length ? ' rpg-card-avec-arme' : ''}${empreinte ? ' rpg-carte-large-mobile' : ''}`}
       style={caseEssai ? {
         '--case-essai': caseEssai,
         '--case-col': ((caseEssai - 1) % RPG_LIGNES_CASES) + 1,
@@ -14124,6 +14124,11 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     if (pauseSiAttenteJoueur(finirTourSorcier)) return;
     sorcierApresCombatRef.current = false;
     if (rpgVainqueur(duel)) { force(); return; }
+    // Les créatures restées disponibles peuvent préparer leur défense, sans
+    // renoncer à une attaque que le plan de l'IA voulait encore réaliser.
+    if (!tutorielActif) for (const entite of duel.sorcier.creatures) {
+      if (rpgPeutDefendre(duel, 'sorcier', entite.id)) rpgDefendre(duel, 'sorcier', entite.id);
+    }
     rpgOuvrirFinDeTour(duel);
     const etape = tutorielActif && etapesTutoriel.find((step) => step.id === etapeTutorielIdRef.current);
     if (etape?.skipOpponentTurn || !rpgPeutRepondre(duel, 'joueur')) {
@@ -16031,7 +16036,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                     const prix = compteurs
                       ? `${compteurs} compteur${compteurs > 1 ? 's' : ''} de sable`
                       : 'sans coût de mana';
-                    const reserve = entite.arme?.compteurs ?? 0;
                     // Un bouton par mode : la Jitte d’Amayas en propose trois,
                     // le Bâton des citernes un seul (sans libellé).
                     return rpgModesArme(duel, 'joueur', entite.id).map((mode) => {
@@ -16048,7 +16052,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                           onClick={() => activerArmePorteur(entite, mode.id ? mode : null)}
                         >
                           {compteurs || carteArme.activation.cible ? '⚔' : '🐍'} {carteArme.name}{mode.label ? ` · ${mode.label}` : ''}
-                          {' '}({carteArme.activation.uneFoisParTour ? '1 fois par tour' : compteurs ? `${reserve}●` : carteArme.activation.cout ?? 0})
+                          {' '}({entite.activationArmeUtilisee ? 'déjà utilisé' : '1 fois par créature'})
                         </button>
                       );
                     });

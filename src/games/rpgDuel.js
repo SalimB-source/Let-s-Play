@@ -4014,6 +4014,24 @@ function gelerAdversaireDePorteur(duel, porteur, cible) {
   const sources = [];
   if (carte?.gelCombatChance) sources.push({ source: carte, chance: carte.gelCombatChance });
   if (arme?.porteurAvantDegats?.type === 'gel') sources.push({ source: arme, chance: arme.porteurAvantDegats.chance });
+  const affaiblissement = arme?.porteurAvantDegats;
+  if (affaiblissement?.type === 'affaiblissement'
+      && (hasardParDuel.get(duel) ?? Math.random)() < affaiblissement.chance
+      && !rpgEstProtegee(cible, cardColors(arme)) && !rpgEstProtegeeDesSorts(cible, cardColors(arme), 'capacite')) {
+    if (cible.bouclier > 0) {
+      briserBouclier(cible);
+      duel.log.push(`Le bouclier de ${cible.name} bloque l’affaiblissement de ${arme.name} et tombe.`);
+    } else {
+      const variation = -Math.min(1, Math.max(0, cible.atk));
+      if (variation) {
+        cible.atk += variation;
+        const coteCible = duel.joueur.creatures.includes(cible) ? 'joueur' : 'sorcier';
+        (duel[coteCible].bonusTemporaires ??= []).push({ entiteId: cible.id, atk: variation, def: 0, tour: duel.tour });
+        journaliserEffetNefaste(duel, coteCible, cible);
+        duel.log.push(`${arme.name} affaiblit ${cible.name} : −1 ATQ jusqu’à la fin du tour.`);
+      }
+    }
+  }
   for (const { source, chance } of sources) {
     if ((hasardParDuel.get(duel) ?? Math.random)() >= chance) continue;
     if (rpgEstProtegee(cible, cardColors(source)) || rpgEstProtegeeDesSorts(cible, cardColors(source), 'capacite')) continue;
@@ -6560,7 +6578,9 @@ const sourceOrParDuel = new WeakMap();
 function primeDestruction(duel, cote, entite, sourceCote) {
   if (!entite || estSite(entite) || !sourceCote || sourceCote === cote || !duel[sourceCote]) return;
   const cout = Math.max(0, Number(duelCardById(entite.carteId)?.cost ?? cardById(entite.carteId)?.cost) || 0);
-  gagnerOr(duel, sourceCote, cout <= 3 ? 1 : cout <= 6 ? 2 : 3, `destruction de ${entite.name}`);
+  const montant = cout <= 3 ? 1 : cout <= 6 ? 2 : 3;
+  gagnerOr(duel, sourceCote, montant, `destruction de ${entite.name}`);
+  gagnerOr(duel, cote, montant, `perte de ${entite.name}`);
 }
 function enterrer(duel, cote, entite, sourceElements = [], declenchements = null, tueur = null, sourceCote = null) {
   if (duel[cote]?.creatures.includes(entite) && !siteProtege(entite)) primeDestruction(duel, cote, entite, sourceCote ?? tueur?.cote ?? sourceOrParDuel.get(duel));
@@ -8678,8 +8698,8 @@ function resoudreAttachementArme(duel, cote, carte, cible, porteurCree = false) 
  * Capacité activée d'une arme portée (le Bâton des citernes : 3 manas pour
  * un serpent ; la Jitte d’Amayas : un compteur de sable pour l'un de ses
  * trois modes). Ce n'est pas une carte : rien à annoncer, rien à contrer —
- * une décision de son tour, payable autant de fois que ses ressources le
- * permettent, sauf indication explicite d'une limite par tour.
+ * une décision de son tour, utilisable une seule fois par présence du porteur,
+ * même si son équipement change.
  *
  * `options.mode` choisit un mode quand l'arme en propose plusieurs
  * (`activation.modes`) ; `options.cibleId` désigne la créature visée par un
@@ -8712,7 +8732,7 @@ export function rpgActiverArme(duel, cote, entiteId, options = {}) {
   if (!activation) return { ok: false, raison: 'aucune-activation' };
   const mode = activation.modes?.find((candidate) => candidate.id === options.mode) ?? null;
   if (activation.modes?.length && !mode) return { ok: false, raison: 'mode' };
-  if (activation.uneFoisParTour && entite.arme.dernierTourActivation === rpgNumeroTour(duel)) return { ok: false, raison: 'deja-activee' };
+  if (entite.activationArmeUtilisee) return { ok: false, raison: 'deja-activee' };
   if (activation.cible && !rpgCiblesArmeLegales(duel, cote, entiteId).includes(options.cibleId)) return { ok: false, raison: 'cible' };
   const cout = Math.max(0, Number(activation.cout) || 0);
   const compteurs = Math.max(0, Number(activation.compteurs) || 0);
@@ -8724,7 +8744,8 @@ export function rpgActiverArme(duel, cote, entiteId, options = {}) {
     ? `${compteurs} compteur${compteurs > 1 ? 's' : ''} de sable`
     : 'sans coût de mana';
   duel.log.push(`${cote === 'joueur' ? 'Vous activez' : 'Le sorcier active'} ${carte.name} (${prix})${mode ? ` — ${mode.label}` : ''}.`);
-  if (activation.uneFoisParTour) entite.arme.dernierTourActivation = rpgNumeroTour(duel);
+  entite.activationArmeUtilisee = true;
+  journaliserFlashCarte(duel, cote, entite.id, carte.id, 'activation');
   const campCible = activation.cible && camp.creatures.some(e => e.id === options.cibleId) ? cote : null;
   appliquer(duel, cote, mode ? mode.effet : activation.effet, options.cibleId ?? null, entite.id, carte.element,
     activation.cible ? 'capacite' : null, carte.id, campCible,
@@ -8740,7 +8761,7 @@ export function rpgPeutActiverArme(duel, cote, entiteId) {
   const entite = duel?.[cote]?.creatures.find((candidate) => candidate.id === entiteId);
   const activation = armeCarteDe(entite)?.activation;
   if (!activation || entite.attaquee || duel.tour !== cote || duel.annonce) return false;
-  if (activation.uneFoisParTour && entite.arme.dernierTourActivation === rpgNumeroTour(duel)) return false;
+  if (entite.activationArmeUtilisee) return false;
   if (activation.cible && !rpgCiblesArmeLegales(duel, cote, entiteId).length) return false;
   const compteurs = Math.max(0, Number(activation.compteurs) || 0);
   if (compteurs && (entite.arme?.compteurs ?? 0) < compteurs) return false;
@@ -11690,6 +11711,30 @@ export function rpgSacrificesAnnonceSorcier(duel) {
   return choisirSacrificesInvocationIA(etatPrepare, 'sorcier', creature, annonce.cibleId);
 }
 
+/** Choisir une colonne légale pour couvrir ses soutiens et répondre aux
+ * menaces. Les cartes à arrivée ciblée gardent leur placement vérifié lors
+ * de l'annonce : déplacer leur source pourrait rendre la cible illégale. */
+export function rpgEmplacementSorcierIA(duel, carte, sacrifices = []) {
+  if (!lignesActives(duel) || duel.moba || duel.modeMana !== RPG_MODE_MANA_ESSAI
+      || !carte || carte.kind === 'site' || arriveeCiblePortee(carte)) return null;
+  const ids = (sacrifices ?? []).map(e => typeof e === 'string' ? e : e.id);
+  const ouvertes = casesPoseOuvertes(duel, 'sorcier', ids, carte);
+  const libres = casesLibresPour(duel.sorcier, carte, champMax(duel), ids).filter(i => ouvertes.includes(i));
+  const largeur = largeurCarteDuel(duel, carte);
+  const score = (index) => {
+    const colonnes = (casesEmpreinte(index, largeur) ?? [index]).map(i => i % RPG_LIGNES_CASES);
+    const croise = (e) => (casesEmpreinte(e.emplacement, largeurEntite(e)) ?? [])
+      .some(i => colonnes.includes(i % RPG_LIGNES_CASES));
+    const menace = duel.joueur.creatures.filter(e => croise(e)
+      && duelCardById(e.carteId)?.kind !== 'site').reduce((n, e) => n + Math.max(0, Number(e.atk) || 0), 0);
+    const alliees = duel.sorcier.creatures.filter(e => !ids.includes(e.id) && croise(e));
+    const fond = ligneDeCase(index) === RPG_LIGNE_FOND;
+    const couvertes = alliees.filter(e => ligneDeCase(e.emplacement) === (fond ? RPG_LIGNE_FRONT : RPG_LIGNE_FOND));
+    return menace + couvertes.length * (fond ? 2 : 4) + (fond && menace && !couvertes.length ? -2 : 0);
+  };
+  return libres.sort((a, b) => score(b) - score(a) || a - b)[0] ?? null;
+}
+
 /** Laisser passer : résout la carte annoncée (paiement et effet). */
 export function rpgSorcierResoudreAnnonce(duel, { sacrificesPrepares = undefined } = {}) {
   const annonce = duel.annonce;
@@ -11708,18 +11753,14 @@ export function rpgSorcierResoudreAnnonce(duel, { sacrificesPrepares = undefined
   const res = armeById(annonce.carteId)
     ? rpgJouerArme(duel, 'sorcier', annonce.carteId, annonce.cibleId)
     : duelCardById(annonce.carteId)
-      ? rpgJouerCreature(duel, 'sorcier', annonce.carteId, annonce.cibleId, { attendreReponseEffet: true, sacrificeIds: sacrifices, choixCoutInvocation: annonce.choixCoutInvocation ?? null })
+      ? rpgJouerCreature(duel, 'sorcier', annonce.carteId, annonce.cibleId, { attendreReponseEffet: true, sacrificeIds: sacrifices, emplacement: rpgEmplacementSorcierIA(duel, creature, sacrifices), choixCoutInvocation: annonce.choixCoutInvocation ?? null })
       : rpgLancerMagie(duel, 'sorcier', annonce.carteId, annonce.cibleId, annonce.cibleAllieeId ?? null);
   rpgActionsEtat(duel);
   return { ...res, carteId: annonce.carteId };
 }
 
-/**
- * Le sorcier active les armes activables de ses créatures (le Bâton des
- * citernes) : après ses annonces, chaque activation achète un serpent qui
- * attaquera ce tour-ci — le mana restant s'évaporerait sinon. Il garde
- * toutefois de quoi contrer (4 manas) s'il tient un contresort « carte ».
- */
+/** Le sorcier réserve de quoi contrer lorsqu'il active les armes de ses
+ * créatures. Chaque porteur ne peut activer qu'une fois durant sa présence. */
 /**
  * La créature que le Trait de sable va piquer : la plus entamée d'abord —
  * l'IA achève ce qu'elle peut achever —, la plus frêle à défaut.

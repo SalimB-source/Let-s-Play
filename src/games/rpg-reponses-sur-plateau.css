@@ -12,9 +12,11 @@
   cursor: pointer; pointer-events: auto; touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition: filter .12s ease, border-bottom-width .1s ease;
+  /* Le positionnement absolu centré ne doit pas hériter du saut du menu. */
+  animation: none;
 }
-.rpg-reponses-plateau .rpg-reponses-plateau__bouton:hover { filter: brightness(1.14); }
-.rpg-reponses-plateau .rpg-reponses-plateau__bouton:active { border-bottom-width: 2px; filter: brightness(1.05); }
+.rpg-reponses-plateau .rpg-reponses-plateau__bouton:hover { transform: translate(-50%, -50%); filter: brightness(1.14); }
+.rpg-reponses-plateau .rpg-reponses-plateau__bouton:active { transform: translate(-50%, -50%); border-bottom-width: 2px; filter: brightness(1.05); }
 .rpg-reponses-plateau .rpg-reponses-plateau__bouton:focus-visible { outline: 2px solid #fde047; outline-offset: 2px; }
 .rpg-reponses-plateau__bouton small { position: absolute; right: 2px; bottom: 1px; color: #fff3d5; font: 700 10px/1 system-ui, sans-serif; text-shadow: 0 1px 3px #000; }
 .rpg-reponses-plateau .rpg-reponses-plateau__bouton .rpg-spirale-reponse { width: 28px; height: 28px; }

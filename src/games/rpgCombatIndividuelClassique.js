@@ -702,7 +702,8 @@ export function rpgChoisirAttaqueIndividuelleClassiqueIA(duel, cote = 'sorcier',
         && (!attaquant.distance || cible.distance);
       const perte = meurt && !ephemereBlesseSansAutrePerte(duel, cote, attaquant, cible, true)
         ? 5 + attaquant.atk + attaquant.pv : 0;
-      const score = (abattue ? 5 + cible.atk + cible.pv : Math.min(attaquant.atk, cible.pv)) - perte;
+      const menace = Math.max(0, Number(cible.atk) || 0);
+      const score = (abattue ? 5 + menace * 1.8 + cible.pv : Math.min(attaquant.atk, cible.pv)) - perte;
       choix.push({ attaquantId: attaquant.id, cibleId, score });
     }
   }

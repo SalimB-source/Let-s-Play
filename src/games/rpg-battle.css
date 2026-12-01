@@ -17040,15 +17040,19 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   font-size: 22px;
 }
 
-/* La spirale reste légèrement plus petite que l’éclair sur les grandes faces. */
+/* La spirale de réponse se lit mieux sous les créatures. */
 .rpg-battle .rpg-card--img .rpg-card__effet-badge--reponse,
 .rpg-hover-card-preview__face .rpg-card__effet-badge--reponse,
 .rpg-mulligan__card .rpg-card__effet-badge.rpg-card__effet-badge--reponse {
-  width: 30px;
-  height: 27px;
+  width: 40px;
+  height: 36px;
   align-items: center;
   padding-top: 0;
-  font-size: 16px;
+  font-size: 24px;
+}
+.rpg-battle .rpg-card--img .rpg-card__effet-badge--reponse > .rpg-spirale-reponse {
+  width: 34px;
+  height: 34px;
 }
 
 /* Forcer l'affichage de la liste dans l'invite de commandes (même sur desktop) */

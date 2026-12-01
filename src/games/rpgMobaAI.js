@@ -542,7 +542,19 @@ function rpgMobaChoisirCreatureIASurCopie(duel, side = 'sorcier') {
       // concret : menace, dégâts, conquête ou plateau incapable d'avancer.
       if (!(menacePresente || attaqueEnnemie || pvGagnes > 0 || conquete || debloqueProgression) || gain - cout < 4) continue;
     }
-    const score = gain - cout;
+    // Un corps sur une voie menacée force l'adversaire à l'affronter (sauf
+    // contournements légaux), et protège une voie basse en PV. Pondérer ce
+    // rôle même si aucune victoire immédiate ne peut être prouvée.
+    const corps = pose.entite;
+    const couverture = corps && card.kind !== 'site' ? mobaVoiesCombat(simulation.moba, corps.mobaLane).reduce((total, voieId) => {
+      const voie = simulation.moba.lanes.find(v => v.id === voieId);
+      const ennemis = simulation[enemy].creatures.filter(e => mobaVoiesCombat(simulation.moba, e.mobaLane).includes(voieId) && (e.atk ?? 0) > 0);
+      const autres = simulation[side].creatures.filter(e => e.id !== corps.id && cardById(e.carteId)?.kind !== 'site' && mobaVoiesCombat(simulation.moba, e.mobaLane).includes(voieId));
+      if (!ennemis.length || autres.length) return total;
+      const danger = ennemis.reduce((n, e) => n + Math.max(0, e.atk ?? 0), 0);
+      return total + Math.min(8, danger * 0.8 + (voie && danger >= voie.hp[side] ? 4 : 0));
+    }, 0) : 0;
+    const score = gain - cout + couverture;
     const choix = { id: card.id, lane: lane.id, slot, sacrificeIds };
     if (!meilleur || priorite > meilleur.priorite
       || (priorite === meilleur.priorite && score > meilleur.score)) meilleur = { choix, priorite, score };
@@ -713,7 +725,27 @@ function rpgMobaChoisirAttaqueIndividuelleIASurCopie(duel, side = 'sorcier') {
         if (!rpgMobaResoudreAttaqueIndividuelle(probe, side).ok) continue;
         resoudreDestructionsSurCopie(probe);
         if (probe.moba.winner === autre(side)) continue;
-        const score = valeurPosition(probe, side) - initial;
+        let score = valeurPosition(probe, side) - initial;
+        // Un premier assaut à perte peut permettre à une autre créature
+        // d'achever la même menace. Simuler réellement le deuxième coup :
+        // aucun dégât supposé, aucune mutation ni hasard du duel réel.
+        if (cibleId && score <= 0 && probe[autre(side)].creatures.some(e => e.id === cibleId)
+            && !probe.moba.winner && !probe.moba.centerChoice && !probe.destructionsEnAttente?.length
+            && !probe.effetCreatureEnAttente && !probe.arriveeEnAttente) {
+          let meilleurFinal = score;
+          for (const allie of probe[side].creatures.filter(rpgPeutAttaquer)) {
+            for (const voieSuite of mobaVoiesCombat(probe.moba, allie.mobaLane)) {
+              if (!rpgMobaCiblesIndividuelles(probe, side, allie.id, voieSuite).cibles.includes(cibleId)) continue;
+              const suite = copie(probe);
+              if (!rpgMobaDeclarerAttaqueIndividuelle(suite, side, allie.id, cibleId, voieSuite).ok
+                  || !rpgMobaResoudreAttaqueIndividuelle(suite, side).ok) continue;
+              resoudreDestructionsSurCopie(suite);
+              if (suite.moba.winner === autre(side) || suite[autre(side)].creatures.some(e => e.id === cibleId)) continue;
+              meilleurFinal = Math.max(meilleurFinal, valeurPosition(suite, side) - initial);
+            }
+          }
+          score = meilleurFinal;
+        }
         // La conquête exile aussi nos créatures : le score matériel peut donc
         // baisser au moment même où l'on gagne une voie (surtout à 1 PV).
         // Une victoire ou une nouvelle voie passe avant cette perte normale ;
