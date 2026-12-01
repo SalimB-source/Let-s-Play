@@ -404,9 +404,9 @@ for (const [source, camp] of [[attaqueEnnemie, 'ennemi'], [attaqueJoueur, 'joueu
   assert.match(source, /const sonAttaque = rpgCombatSound\(duel, attaquantsVivants, blocages\);[\s\S]*?if \(frappeCreature\) jouerSfx\(sonAttaque \?\? 'player_attack_hit', 0\.015\);/,
     `un blocage résolu côté ${camp} conserve l’impact d’attaque, ou son équivalent Braise`);
 }
-assert.match(battlePage, /if \(res\.resume\.frappeSorcier > 0\) declencherImpactEcran\('dealt'\)/,
+assert.match(battlePage, /if \(res\.resume\.frappeSorcier > 0\) declencherImpactEcran\('dealt', \{ attaqueDirecte: true \}\)/,
   'une attaque directe sur le sorcier déclenche la secousse après acceptation des blocages');
-assert.match(battlePage, /const frappeDirecte = res\.resume\.frappeSorcier > 0;[\s\S]*?if \(frappeDirecte\) declencherImpactEcran\('received'\);\s*apresCombatSorcier\(\)/,
+assert.match(battlePage, /const frappeDirecte = res\.resume\.frappeSorcier > 0;[\s\S]*?if \(frappeDirecte\) declencherImpactEcran\('received', \{ attaqueDirecte: true \}\);[\s\S]*?apresCombatSorcier\(\)/,
   'une attaque directe reçue déclenche l’effet de dégâts du joueur, puis le sorcier entre en deuxième phase principale');
 assert.match(battlePage, /const passerFinTourSorcier = \(\) => \{[\s\S]*?terminerTourEtDetecterDegatsJoueur\(\)\) declencherImpactEcran\('received'\)/,
   'un écho qui tombe à la fermeture du tour du sorcier déclenche l’effet de dégâts du joueur');

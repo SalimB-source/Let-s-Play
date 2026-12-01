@@ -10,7 +10,7 @@ import { rpgDemarrerManaEssai, rpgMulligan } from '../src/games/rpgDuel.js';
 
 function partie() {
   const d = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], joueurCouleurs: ['neige'], sorcierCouleurs: ['neige'], modeMana: 'essai', lignes: true, rng: () => .9 });
-  d.numeroTour = 10; d.premierTour = false; d.tour = 'joueur';
+  d.numeroTour = 10; d.premierTour = false; d.tour = 'joueur'; d.joueur.or = d.sorcier.or = 100;
   for (const cote of ['joueur', 'sorcier']) d[cote].mana = Object.fromEntries(RPG_ELEMENTS.map(e => [e, 50]));
   return d;
 }
@@ -27,6 +27,13 @@ test('le coût imprimé 5 prend deux cases pour un seul objet', () => {
   assert.equal(cases[1], r.entite); assert.equal(cases[2], r.entite);
   assert.equal(casesOccupees(d).get('joueur:2').entite, r.entite);
   assert.equal(d.joueur.creatures.length, 1);
+});
+test('un coût imprimé 6 réserve aussi deux cases adjacentes', () => {
+  const d = partie(); const r = poser(d, 'tojiro-le-pourfendeur', 1);
+  assert.ok(r.ok, r.raison); assert.equal(r.entite.largeurCases, 2);
+  const cases = rpgEmplacementsChamp(d.joueur, 8, 'joueur');
+  assert.equal(cases[1], r.entite); assert.equal(cases[2], r.entite);
+  assert.equal(poser(d, 'chien-du-guet', 2).ok, false);
 });
 test('le Maître des hiéroglyphes réserve deux cases en Duel Histoire', () => {
   const d = partie();
@@ -80,7 +87,7 @@ test('Conquête conserve une seule case pour une créature de coût 5', () => {
   const deck = Array(30).fill('chien-du-guet');
   const d = rpgMobaNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, rng: () => .9 });
   rpgMulligan(d, 'joueur', []); rpgMulligan(d, 'sorcier', []); rpgDemarrerManaEssai(d);
-  d.numeroTour = 10; d.premierTour = false; d.joueur.main = ['jarl-au-marteau-de-guerre', ...Array(5).fill('chien-du-guet')];
+  d.numeroTour = 10; d.premierTour = false; d.joueur.or = 100; d.joueur.main = ['jarl-au-marteau-de-guerre', ...Array(5).fill('chien-du-guet')];
   for (const e of RPG_ELEMENTS) d.joueur.mana[e] = 50;
   const r = rpgMobaJouerCreature(d, 'joueur', 'jarl-au-marteau-de-guerre', 'left', 0);
   assert.ok(r.ok, r.raison); assert.equal(r.entite.largeurCases, 1);

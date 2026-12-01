@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { JSDOM } from 'jsdom';
 import { createServer } from 'vite';
 
-test('Conquête : clic sur un Défenseur, préparation et envoi au cimetière', async () => {
+test('Conquête : menus du Défenseur, de la créature et du site, avec envoi au cimetière', async () => {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost/', pretendToBeVisual: true });
   const keys = ['window', 'document', 'navigator', 'HTMLElement', 'Element', 'Node', 'requestAnimationFrame', 'cancelAnimationFrame', 'IS_REACT_ACT_ENVIRONMENT'];
   const previous = Object.fromEntries(keys.map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
@@ -29,6 +29,7 @@ test('Conquête : clic sur un Défenseur, préparation et envoi au cimetière', 
     const click = async el => { assert.ok(el, 'commande présente'); assert.equal(el.disabled, false); await act(async () => el.click()); };
     await render();
     await click(document.querySelector('.moba__mulligan .moba__primary'));
+    d.joueur.or = 100;
     d.numeroTour = 10; d.premierTour = false; d.joueur.main = ['garde-du-voile'];
     const pose = local.rpgMobaJouerCreature(d, 'joueur', 'garde-du-voile', 'right', 0);
     assert.ok(pose.ok, JSON.stringify(pose)); pose.entite.malInvocation = false;
@@ -49,8 +50,25 @@ test('Conquête : clic sur un Défenseur, préparation et envoi au cimetière', 
     await click(document.querySelector(`[data-moba-entity="${chien.entite.id}"] .rpg-card`));
     assert.ok(document.querySelector('.rpg-card__effet-btn--atk'));
     assert.equal(document.querySelector('.rpg-card__effet-btn--effet'), null);
+    await click(document.querySelector('.rpg-card__effet-btn--defense'));
+    assert.equal(chien.entite.defensePreparee, true); assert.equal(chien.entite.bouclier, 1);
+    await click(document.querySelector(`[data-moba-entity="${chien.entite.id}"] .rpg-card`));
     await click(document.querySelector('.rpg-card__effet-btn--cimetiere'));
     assert.ok(d.joueur.cimetiere.includes('chien-du-guet'));
+    d.moba.creaturesJouees.joueur = false; d.joueur.main = ['le-tresor-de-lima'];
+    d.joueur.mana.eau = d.joueur.mana.sable = 20;
+    const site = local.rpgMobaJouerCreature(d, 'joueur', 'le-tresor-de-lima', 'right', 0);
+    assert.ok(site.ok, JSON.stringify(site));
+    await render();
+    // Le flash de pose verrouille volontairement les entrées pendant son animation.
+    await act(async () => new Promise(resolve => setTimeout(resolve, 1100)));
+    const carteSite = document.querySelector(`[data-moba-entity="${site.entite.id}"] .rpg-card`);
+    assert.ok(carteSite.querySelector('.rpg-site-cube'));
+    await click(carteSite);
+    assert.equal(document.querySelector('.rpg-card__effet-btn--atk'), null);
+    await click(document.querySelector('[aria-label="Envoyer le site au cimetière"]'));
+    assert.ok(d.joueur.cimetiere.includes('le-tresor-de-lima'));
+    assert.equal(local.rpgMobaPlacementCoherent(d), true);
   } finally {
     if (root) await act(async () => root.unmount());
     await vite.close(); dom.window.close();

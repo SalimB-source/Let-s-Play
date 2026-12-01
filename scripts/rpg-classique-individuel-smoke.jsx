@@ -246,3 +246,58 @@ export async function checkFlechesAvatars(assert) {
     assert.equal(container.querySelector('.rpg-attack-arrow__shaft').getAttribute('d'), 'M 140 300 Q 140 310 140 320');
   } finally { await act(async () => root.unmount()); container.remove(); }
 }
+
+// La page réelle : une attaque directe, puis un coup entièrement absorbé.
+export async function checkSecousseDirecte(assert) {
+  window.localStorage.clear();
+  window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+  const deck = ['tercio-de-cuivre', 'pilote-de-la-carreira', 'le-renegat', 'negociant-des-ranscons', 'galion-de-la-flotte', 'le-routier', 'le-grand-debarquement', 'haut-fond', 'vipere-de-verre', 'lettre-de-marque', 'grappin-d-abordage', 'baton-des-citernes', 'cotre-de-course', 'tislit-des-aures', 'mousse-des-galiotes'].flatMap((id) => [id, id]);
+  installerDeckMaisonDeTest(deck);
+  const container = document.createElement('div'); document.body.append(container);
+  const root = createRoot(container);
+  const click = async (el) => { assert.ok(el, 'élément présent'); assert.equal(el.disabled, false); await act(async () => el.click()); };
+  const pause = async (ms = 100) => act(async () => { await new Promise(resolve => setTimeout(resolve, ms)); });
+  try {
+    await act(async () => root.render(<RpgDuelPage joueurDeck={deck} sorcierDeck={deck} rng={() => .9} />));
+    await click([...container.querySelectorAll('.rpg-mode-menu__switch button')].find(el => el.textContent.trim().endsWith('Deck')));
+    await click(container.querySelector('.rpg-deck-choice__button'));
+    await click(container.querySelector('.rpg-deck-detail__play'));
+    await passerMulligan(container, click);
+    const duel = window.__RPG_DUEL__;
+    duel.numeroTour = 8; duel.premierTour = false;
+    duel.joueur.mana = Object.fromEntries(RPG_ELEMENTS.map(e => [e, 40]));
+    duel.joueur.manaChoixEnAttente = null;
+    duel.sorcier.main = [];
+    duel.joueur.main.push('ashigaru-des-braises');
+    const pose = rpgJouerCreature(duel, 'joueur', 'ashigaru-des-braises');
+    assert.ok(pose.ok, pose.raison);
+    const a = pose.entite; a.ready = true; a.malInvocation = false; a.atk = 3;
+    await act(async () => window.__RPG_FORCE__());
+    const card = () => container.querySelector(`.rpg-card[data-entity-id="${a.id}"]`);
+    const table = container.querySelector('.card-table');
+    const attaquer = async () => {
+      await click(card());
+      await click(container.querySelector('.rpg-card__effet-menu [aria-label="Attaquer"]'));
+    };
+    const pv = duel.sorcier.pv;
+    await attaquer();
+    assert.equal(duel.sorcier.pv, pv - 3);
+    assert.equal(table.dataset.screenImpact, 'dealt');
+    assert.equal(table.dataset.screenAttaqueDirecte, 'true');
+    const token = table.dataset.screenImpactToken;
+    const animation = /rpg-screen-shake--[ab]/.exec(table.className)?.[0];
+    assert.ok(animation);
+    a.attaquee = false; duel.sorcier.bouclier = 10;
+    await act(async () => window.__RPG_FORCE__());
+    await attaquer();
+    assert.equal(duel.sorcier.pv, pv - 3);
+    assert.equal(duel.sorcier.bouclier, 7);
+    assert.notEqual(table.dataset.screenImpactToken, token);
+    assert.notEqual(/rpg-screen-shake--[ab]/.exec(table.className)?.[0], animation);
+    await pause(1000);
+    a.attaquee = false; duel.brouillardCombat = true;
+    await act(async () => window.__RPG_FORCE__());
+    await attaquer();
+    assert.equal(table.dataset.screenImpact, undefined, 'une attaque ratée dans le voile ne secoue pas');
+  } finally { await act(async () => root.unmount()); container.remove(); window.localStorage.clear(); }
+}

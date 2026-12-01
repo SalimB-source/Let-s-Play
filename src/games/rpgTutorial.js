@@ -88,6 +88,7 @@ function poserCreatureSurChamp(duel, cote, cardId, { ready = false, emplacement 
   const carte = cardById(cardId);
   if (!carte || !camp) return null;
   const mainAvant = camp.main;
+  const orAvant = camp.or; camp.or = Math.max(camp.or ?? 0, Number(carte.cost) || 0);
   const tourAvant = duel.tour;
   const numeroAvant = duel.numeroTour;
   // La scène préexistante n'est pas une invocation normale du tour courant.
@@ -97,7 +98,7 @@ function poserCreatureSurChamp(duel, cote, cardId, { ready = false, emplacement 
   camp.invocationNormaleJouee = false;
   camp.main = [cardId];
   const res = rpgJouerCreature(duel, cote, cardId, null, { cibleDifferee: true, emplacement });
-  camp.main = mainAvant;
+  camp.main = mainAvant; camp.or = orAvant;
   camp.invocationNormaleJouee = quotaAvant;
   duel.tour = tourAvant;
   duel.numeroTour = numeroAvant;
@@ -131,7 +132,7 @@ export const RPG_TUTORIELS = Object.freeze([
     element: 'sable',
     reward: 120,
     tagline: 'Le tour complet, de l’invocation à l’attaque, sans oublier la défense ni les armes.',
-    description: 'Les bases : main de départ, invocation sans mana, sacrifices, pioche, attaque, défense et équipements.',
+    description: 'Les bases : main de départ, invocation avec de l’or, sacrifices, pioche, attaque, défense et équipements.',
     opponentDeckId: 'veilleurs-du-desert',
     opponentName: 'Sorcier d’entraînement',
     openingHand: ['tislit-des-aures', 'chien-du-guet', 'fennec-des-decombres'],
@@ -156,7 +157,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="hand"]',
         eyebrow: 'ÉTAPE 1 · VOTRE MAIN',
         title: 'Vos cartes, vos options',
-        text: 'Votre main de départ contient cinq cartes. Les cartes jouables s’allument d’un halo. Une créature peut être invoquée normalement à partir du tour correspondant à son coût imprimé, sans dépense de mana. La main ne peut pas dépasser six cartes à la fin de votre tour.',
+        text: 'Votre main de départ contient cinq cartes. Les cartes jouables s’allument d’un halo. Le coût imprimé de chaque carte se paie en pièces d’or. Vous en gagnez une au début de chaque tour et conservez celles qui restent. La main ne peut pas dépasser six cartes à la fin de votre tour.',
         nextLabel: 'Comprendre l’invocation',
         side: 'top',
       },
@@ -166,7 +167,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="hand"]',
         eyebrow: 'ÉTAPE 2 · INVOCATION',
         title: 'Invoquer autant que le champ le permet',
-        text: 'Il n’y a plus de mana. Vous pouvez invoquer normalement une créature par tour, dès que le numéro du tour atteint son coût imprimé : par exemple, coût 6 dès le tour 6. Le compteur avance à chaque changement de joueur. Les invocations spéciales et les réanimations ignorent cette limite. Aucune carte ne doit être remise dans le deck.',
+        text: 'Vous pouvez invoquer normalement une créature par tour en payant son coût en or. Sacrifier volontairement une créature ou un site rapporte une pièce ; tuer une créature adverse en rapporte 1 à 3 selon son coût. Les invocations spéciales et les réanimations ignorent le quota normal.',
         nextLabel: 'Jouer une créature',
         side: 'top',
       },
@@ -270,7 +271,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.rpg-hand__card[data-card-id="sandales-de-tislit"]',
         eyebrow: 'ÉTAPE 7 · ARME',
         title: 'Une arme se porte',
-        text: 'Les armes ne se posent pas sur la table : elles s’attachent à une créature alliée et lui donnent un bonus. Les Sandales de Tislit donnent +0/+1 et Envol. Leur coût de 2 permet de les jouer à partir du tour 2, sans dépenser de mana. Touchez la carte encadrée.',
+        text: 'Les armes ne se posent pas sur la table : elles s’attachent à une créature alliée et lui donnent un bonus. Les Sandales de Tislit donnent +0/+1 et Envol. Leur coût de 2 se paie avec deux pièces d’or. Touchez la carte encadrée.',
         on: 'arme-choisie',
         cardId: 'sandales-de-tislit',
         side: 'top',
@@ -366,7 +367,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="player-field"]',
         eyebrow: 'BASES ACQUISES',
         title: 'À vous de jouer',
-        text: 'Vous savez désormais tenir un tour complet : invocation sans mana, créature, pioche de début de tour, attaques individuelles, réponse, arme et limite de cinq créatures. Chaque leçon suivante se concentre sur un deck et ses mécaniques.',
+        text: 'Vous savez désormais tenir un tour complet : invocation avec de l’or, créature, pioche de début de tour, attaques individuelles, réponse, arme et limite de cinq créatures. Chaque leçon suivante se concentre sur un deck et ses mécaniques.',
         nextLabel: 'Terminer le tutoriel',
         side: 'top',
       },
@@ -700,7 +701,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.rpg-hand__card[data-card-id="scarabee-du-natron"]',
         eyebrow: 'ÉTAPE 7 · EFFET DE MORT',
         title: 'Le Scarabée du natron',
-        text: 'Touchez le Scarabée du natron. Son coût imprimé de 2 permet son invocation à partir du tour 2. Son texte parle de mort : ce qu’il laisse derrière lui est sa vraie force.',
+        text: 'Touchez le Scarabée du natron. Son coût imprimé de 2 demande deux pièces d’or. Son texte parle de mort : ce qu’il laisse derrière lui est sa vraie force.',
         on: 'creature-jouee',
         cardId: 'scarabee-du-natron',
         side: 'top',
@@ -861,7 +862,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.rpg-hand__card[data-card-id="daimyo-du-soleil-rouge"]',
         eyebrow: 'ÉTAPE 4 · LES RENFORTS',
         title: 'Le Daimyō et ses Samouraïs',
-        text: 'Touchez le Daimyō du Soleil rouge : son coût imprimé de 5 permet son invocation normale à partir du tour 5, sans remettre de carte dans le deck. Il crée jusqu’à deux jetons Samouraï 1/1 selon les places disponibles : ici, une seule place reste libre.',
+        text: 'Touchez le Daimyō du Soleil rouge : son coût imprimé de 5 demande cinq pièces d’or, sans remettre de carte dans le deck. Il crée jusqu’à deux jetons Samouraï 1/1 selon les places disponibles : ici, une seule place reste libre.',
         on: 'creature-jouee',
         cardId: 'daimyo-du-soleil-rouge',
         side: 'top',
@@ -1278,7 +1279,12 @@ export function preparerDuelTutoriel(duel, tutorielOuId = RPG_TUTORIELS[0]) {
   const tutoriel = typeof tutorielOuId === 'string' ? tutorielParId(tutorielOuId) : (tutorielOuId ?? RPG_TUTORIELS[0]);
   // Les leçons spécialisées sont des scènes déjà en cours, pas un tour
   // d'ouverture : elles peuvent enseigner l'attaque immédiate.
-  if (tutoriel.id !== RPG_TUTORIELS[0].id) duel.premierTour = false;
+  if (tutoriel.id !== RPG_TUTORIELS[0].id) {
+    duel.premierTour = false;
+    // Les leçons avancées commencent au milieu d'une partie déjà en cours.
+    duel.joueur.or = duel.sorcier.or = 12;
+    duel.log.push('Leçon avancée : les deux camps disposent d’une réserve d’or de démonstration.');
+  }
   // Les leçons spécialisées présentent des scènes déjà commencées.
   const toursInitiaux = { 'maree-des-abysses': 2, 'serment-du-soleil-rouge': 2, 'serment-des-neuf-hivers': 2, 'embuscade-de-la-lune-noire': 3 };
   duel.numeroTour = toursInitiaux[tutoriel.id] ?? 1;

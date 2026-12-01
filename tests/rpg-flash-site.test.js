@@ -14,7 +14,7 @@ import { nouveauxFlashsCartes, rpgFlashCarteAffichable, rpgFlashSonarSite } from
 const deck = Array(30).fill('chien-du-guet');
 function partie(pvp = false) {
   const duel = rpgNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, pvp, rng: () => .99 });
-  duel.numeroTour = 20;
+  duel.numeroTour = 20; duel.joueur.or = duel.sorcier.or = 100;
   for (const cote of ['joueur', 'sorcier']) for (const el of RPG_ELEMENTS) duel[cote].mana[el] = 30;
   return duel;
 }
@@ -56,7 +56,7 @@ test('plusieurs sites la même action sont conservés et la vue PvP inverse leur
 test('Conquête émet les mêmes étapes jusqu’à la résolution', () => {
   const d = rpgMobaNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, rng: () => .99 });
   assert.ok(rpgMulligan(d, 'joueur', []).ok); assert.ok(rpgMulligan(d, 'sorcier', []).ok);
-  assert.ok(rpgDemarrerManaEssai(d).ok); d.numeroTour = 20;
+  assert.ok(rpgDemarrerManaEssai(d).ok); d.numeroTour = 20; d.joueur.or = 100;
   d.joueur.main.push('forge-des-rois-cendres');
   const resultat = rpgMobaJouerCreature(d, 'joueur', 'forge-des-rois-cendres', 'left', 0);
   assert.ok(resultat.ok, JSON.stringify(resultat));

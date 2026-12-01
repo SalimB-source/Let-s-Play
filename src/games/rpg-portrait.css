@@ -212,6 +212,10 @@
   .rpg-battle[data-scene="duel"][data-mode-mana="essai"].rpg-battle--touch .card-row[data-lignes="true"] > :is(.rpg-card, .rpg-card-prison)[data-largeur-cases] {
     width: 100%;
   }
+  .rpg-battle[data-scene="duel"][data-mode-mana="essai"].rpg-battle--touch .card-row[data-lignes="true"] > :is(.rpg-card, .rpg-card-prison)[data-largeur-cases="2"] {
+    width: 90%;
+    justify-self: center;
+  }
   .rpg-battle[data-scene="duel"].rpg-battle--touch .card-row .rpg-creature-slot,
   .rpg-battle[data-scene="duel"][data-mode-mana="essai"].rpg-battle--touch .card-row .rpg-creature-slot {
     width: min(100%, var(--essai-colonne));

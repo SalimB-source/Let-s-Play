@@ -24,6 +24,7 @@ test('une attaque individuelle résolue affiche un impact non interactif et anno
     const render = () => act(async () => root.render(React.createElement(Board, props)));
     const click = async (button) => { assert.ok(button); assert.equal(button.disabled, false); await act(async () => button.click()); };
     await render(); await click(document.querySelector('.moba__mulligan .moba__primary'));
+    duel.joueur.or = 100;
     duel.joueur.main = ['ashigaru-des-braises']; duel.sorcier.main = [];
     const attaquant = rpgMobaJouerCreature(duel, 'joueur', 'ashigaru-des-braises', 'left', 0).entite;
     attaquant.ready = true; attaquant.atk = 3;
@@ -61,6 +62,7 @@ test('deux attaques rapides conservent chacune leur impact et leur délai de dis
     const render = () => act(async () => root.render(React.createElement(Board, props)));
     const click = async (button) => { assert.ok(button); assert.equal(button.disabled, false); await act(async () => button.click()); };
     await render(); await click(document.querySelector('.moba__mulligan .moba__primary'));
+    duel.joueur.or = 100;
     duel.joueur.main = ['ashigaru-des-braises', 'ashigaru-des-braises']; duel.sorcier.main = [];
     const premier = rpgMobaJouerCreature(duel, 'joueur', 'ashigaru-des-braises', 'left', 0).entite;
     duel.moba.creaturesJouees.joueur = false;
@@ -111,6 +113,7 @@ test('les chiffres restent annoncés en mouvement réduit et Rejouer nettoie les
     await render(); await click(document.querySelector('.moba__mulligan .moba__primary'));
     assert.ok(mobaInfliger(duel.moba, 'joueur', 'right', 20).conquered);
     mobaInfliger(duel.moba, 'joueur', 'left', 18);
+    duel.joueur.or = 100;
     duel.joueur.main = ['ashigaru-des-braises']; duel.sorcier.main = [];
     const attaquant = rpgMobaJouerCreature(duel, 'joueur', 'ashigaru-des-braises', 'left', 0).entite;
     attaquant.ready = true; attaquant.atk = 3;
@@ -183,6 +186,20 @@ test('le choc entre créatures secoue le plateau MOBA, sauf en mouvement réduit
         await act(async () => new Promise((resolve) => setTimeout(resolve, 1850)));
         assert.equal(document.querySelector('.moba__surface[data-screen-impact="combat"]'), null);
       }
+      // Une voie libre reçoit le même choc quand la créature l'atteint.
+      duel.sorcier.creatures = [];
+      const lane = duel.moba.lanes.find(item => item.id === 'left');
+      lane.slots.sorcier.fill(null);
+      attaquant.attaquee = false; attaquant.ready = true; attaquant.malInvocation = false;
+      const pvVoie = lane.hp.sorcier;
+      await render();
+      await click(document.querySelector(`[data-moba-entity="${attaquant.id}"] button`));
+      assert.ok(duel.combatDeclare);
+      assert.equal(document.querySelector('.moba__surface[data-screen-impact="combat"]'), null, 'pas de choc avant la résolution');
+      await act(async () => new Promise(resolve => setTimeout(resolve, 550)));
+      assert.ok(lane.hp.sorcier < pvVoie);
+      assert.equal(Boolean(document.querySelector('.moba__surface[data-screen-impact="combat"]')), !reduite,
+        'la frappe directe secoue uniquement si les animations sont permises');
       await act(async () => root.unmount()); root = null;
     }
   } finally {

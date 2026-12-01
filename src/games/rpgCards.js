@@ -2773,7 +2773,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
     id: 'hache-de-la-banquise',
     name: 'Hache de la banquise',
     element: 'neige',
-    kind: 'arme', cost: 2,
+    kind: 'arme', cost: 3,
     porteeArme: 'melee',
     typeLine: 'Arme — Hache',
 
@@ -2806,7 +2806,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
     id: 'cuirasse-de-sel',
     name: 'Cuirasse de sel',
     element: 'sable',
-    kind: 'arme', cost: 2,
+    kind: 'arme', cost: 3,
     typeLine: 'Arme — Armure',
 
     rarity: 'commune',
@@ -2960,7 +2960,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
     id: 'arc-long-des-dunes',
     name: 'Arc long des dunes',
     element: 'sable',
-    kind: 'arme', cost: 2,
+    kind: 'arme', cost: 3,
     porteeArme: 'distance',
     typeLine: 'Arme — Arc (À distance)',
     rarity: 'commune',

@@ -15,19 +15,16 @@ export function rpgNumeroTour(duel) {
   return 1 + (duel?.log ?? []).filter((ligne) => typeof ligne === 'string' && /^— Au tour du (joueur|sorcier)\./u.test(ligne)).length;
 }
 
-/** Une arme jouée depuis la main attend son tour imprimé, sans quota ni mana.
- * Un équipement posé par un effet (par exemple depuis le cimetière) n'est pas
- * une carte jouée et ne passe pas par cette vérification. */
+/** Le coût imprimé se paie en or, sans seuil de tour pour les armes. */
 export function limiteTourArme(duel, carte) {
   if (!duel || carte?.kind !== 'arme') return null;
-  return (Number(carte.cost) || 0) > rpgNumeroTour(duel) ? 'tour-insuffisant' : null;
+  return null;
 }
-/** Un site joué depuis la main attend son coût imprimé, sans consommer le
- * quota des créatures. Les mises en jeu par effet ne sont pas des cartes jouées. */
+/** Le coût d'un site se paie en or, sans seuil de tour ni quota de créature. */
 export function limiteTourSite(duel, carte) {
   if (carte?.kind == null && carte?.id) carte = cardById(carte.id) ?? carte;
   if (!duel || carte?.kind !== 'site') return null;
-  return (Number(carte.cost) || 0) > rpgNumeroTour(duel) ? 'tour-insuffisant' : null;
+  return null;
 }
 /** Ce que l'Ascension exige encore du plateau : ses matériaux sont des corps. */
 export function sacrificesInvocation(carte, duel = null, cote = null, specialeMoba = false, specialeForcee = undefined) {
@@ -72,7 +69,7 @@ export function limiteInvocationMoba(duel, cote, carte, specialeMoba = false, sp
   if (!duel || !['creature', 'hero'].includes(carte?.kind ?? cardById(carte?.id)?.kind)) return null;
   if (embuscade(duel, cote, carte, specialeMoba, specialeForcee)) return null;
   // Une seule invocation normale par camp et par tour : la règle revenue ferme
-  // la main dès la première créature posée, dans la limite du mana et des cases
+  // la main dès la première créature posée, dans la limite de l’or et des cases
   // libres pour les suivantes. Ascension et Embuscade restent hors quota —
   // l'Invocation spéciale de son tour ne paie ni ce quota ni les retours.
   //
@@ -83,7 +80,7 @@ export function limiteInvocationMoba(duel, cote, carte, specialeMoba = false, sp
   // repasse pas : son quota a été consommé à l'annonce.
   const joue = duel.moba ? duel.moba.creaturesJouees?.[cote] : duel[cote]?.invocationNormaleJouee;
   if (joue) return 'creature-limite';
-  return (Number(carte.cost) || 0) > rpgNumeroTour(duel) ? 'tour-insuffisant' : null;
+  return null;
 }
 export function marquerInvocationMoba(duel, cote, carte, specialeMoba = false, specialeFixee = null) {
   if (carte?.ascension) return;

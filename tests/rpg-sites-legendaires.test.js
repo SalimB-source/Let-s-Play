@@ -4,15 +4,16 @@ import { existsSync, readFileSync } from 'node:fs';
 import { RPG_SITES_LEGENDAIRES, rpgEtapeVisuelleSite } from '../src/games/rpgSitesLegendaires.js';
 import { cardById, RPG_ELEMENTS, carteJouableSansTerrain } from '../src/games/rpgCards.js';
 import { cardArtEntite } from '../src/games/rpgCardArt.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgFinDeTour, rpgPeutAttaquer, rpgNombreDestructions, rpgMulligan, rpgDemarrerManaEssai, rpgBlesserCreature, rpgActiverCapacite, rpgCiblesActivationLegales } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgJouerCreature, rpgFinDeTour, rpgPeutAttaquer, rpgNombreDestructions, rpgMulligan, rpgDemarrerManaEssai, rpgBlesserCreature, rpgActiverCapacite, rpgCiblesActivationLegales, rpgEnvoyerCreatureCimetiere, rpgResoudreSiteCible } from '../src/games/rpgDuel.js';
 import { rpgCiblesIndividuellesClassique, rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 import { rpgMobaCiblesIndividuelles } from '../src/games/rpgMobaAttaqueIndividuelle.js';
 import { mobaInfliger } from '../src/games/rpgMoba.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaPlacementCoherent, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle, MOBA_CARTES_AUTORISEES } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaPlacementCoherent, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle, rpgMobaResoudreSite, MOBA_CARTES_AUTORISEES } from '../src/games/rpgMobaLocal.js';
 
 function preparer(duel) {
   duel.numeroTour = 20;
+  duel.joueur.or = duel.sorcier.or = 100;
   for (const cote of ['joueur', 'sorcier']) for (const element of RPG_ELEMENTS) duel[cote].mana[element] = 30;
 }
 function pose(duel, cote, id) {
@@ -24,19 +25,19 @@ function pose(duel, cote, id) {
 }
 function avancer(duel, n) { for (let i = 0; i < n; i++) { rpgFinDeTour(duel); rpgFinDeTour(duel); } }
 
-test('dix sites jouables, deux par élément, illustrés et audités', () => {
-  assert.equal(RPG_SITES_LEGENDAIRES.length, 10);
-  for (const element of RPG_ELEMENTS) assert.equal(RPG_SITES_LEGENDAIRES.filter(c => c.element === element).length, 2);
+test('quatorze sites jouables, illustrés et audités', () => {
+  assert.equal(RPG_SITES_LEGENDAIRES.length, 14);
+  for (const element of RPG_ELEMENTS) assert.ok(RPG_SITES_LEGENDAIRES.filter(c => c.element === element).length >= 2);
   for (const fiche of RPG_SITES_LEGENDAIRES) {
     const carte = cardById(fiche.id);
-    assert.equal(carte.kind, 'site'); assert.equal(carte.rarity, 'mythique');
+    assert.equal(carte.kind, 'site'); assert.ok(['mythique', 'rare'].includes(carte.rarity));
     assert.ok(carteJouableSansTerrain(carte)); assert.ok(MOBA_CARTES_AUTORISEES.includes(carte.id));
     assert.ok(existsSync(new URL(`../public/cards/${carte.art}.jpg`, import.meta.url)));
     assert.match(cardArtEntite({ carteId: carte.id }), new RegExp(`${carte.id}\\.jpg`));
   }
 });
 
-test('chaque site reste en jeu avec 10 PV après ses Heures, même sans cible', () => {
+test('chaque site reste en jeu avec ses PV propres après ses Heures, même sans cible', () => {
   for (const carte of RPG_SITES_LEGENDAIRES) {
     const duel = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [] }); preparer(duel);
     const site = pose(duel, 'joueur', carte.id);
@@ -48,14 +49,14 @@ test('chaque site reste en jeu avec 10 PV après ses Heures, même sans cible', 
     assert.equal(site.heures.restants, 1, carte.id);
     avancer(duel, 1);
     assert.ok(duel.joueur.creatures.includes(site), carte.id);
-    assert.equal(site.pv, 10, carte.id);
+    assert.equal(site.pv, carte.site.pv, carte.id);
     assert.equal(duel.joueur.cimetiere.filter(id => id === carte.id).length, 0, carte.id);
     assert.equal(rpgNombreDestructions(duel), morts, carte.id);
   }
 });
 
 test('les dix récompenses ont leur effet imprimé', () => {
-  for (const carte of RPG_SITES_LEGENDAIRES) {
+  for (const carte of RPG_SITES_LEGENDAIRES.filter(c => !c.site.orParTour)) {
     const duel = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [] }); preparer(duel);
     const allie = pose(duel, 'joueur', 'ashigaru-des-braises');
     duel.tour = 'sorcier'; const ennemi = pose(duel, 'sorcier', 'ashigaru-des-braises'); duel.tour = 'joueur';
@@ -70,7 +71,7 @@ test('les dix récompenses ont leur effet imprimé', () => {
     switch (carte.id) {
       case 'forge-des-rois-cendres': assert.equal(ennemi.pv, 8); break;
       case 'sanctuaire-du-phoenix': assert.equal(allie.atk, atk + 2); assert.equal(allie.pvMax, 11); break;
-      case 'observatoire-des-marees': assert.equal(allie.pv, 7); assert.equal(duel.joueur.main.length, carte.site.compteurs + 1); break;
+      case 'observatoire-des-marees': assert.equal(allie.pv, 8); assert.equal(duel.joueur.main.length, carte.site.compteurs + 1); break;
       case 'abysses-des-sirens': assert.equal(ennemi.atk, 3); break;
       case 'temple-des-dunes-sans-fin': assert.equal(allie.atk, atk + 1); assert.equal(allie.pvMax, 12); break;
       case 'tombeau-des-soleils': assert.equal(allie.pv, 6); assert.equal(duel.joueur.main.length, carte.site.compteurs + 2); break;
@@ -83,11 +84,11 @@ test('les dix récompenses ont leur effet imprimé', () => {
   }
 });
 
-test('le plateau dessine un cube sans changer la carte en main', () => {
+test('le plateau dessine un carré sans changer la carte en main', () => {
   const jsx = readFileSync(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../src/games/rpg-sites.css', import.meta.url), 'utf8');
   assert.match(jsx, /siteCube \? \(\s*<span className="rpg-site-cube"/);
-  assert.match(css, /width: 65%/); assert.match(css, /rotateX\(-90deg\)/);
+  assert.match(css, /width: 80%/); assert.match(css, /aspect-ratio: 1/); assert.doesNotMatch(css, /rotate[XYZ]\(/);
   assert.match(jsx, /<CompteurCarte type="heures" valeur=\{entite.heures.restants\}/);
 });
 
@@ -110,7 +111,7 @@ test('Conquête : chaque site peut se poser et se résoudre sans cible', () => {
     const duel = conquete(); const site = poserMoba(duel, 'joueur', carte.id, 'left');
     site.heures.restants = 1;
     avancer(duel, 1);
-    assert.equal(site.pv, 10, carte.id);
+    assert.equal(site.pv, carte.site.pv, carte.id);
     assert.ok(duel.joueur.creatures.includes(site), carte.id);
     assert.equal(rpgMobaPlacementCoherent(duel), true, carte.id);
   }
@@ -183,7 +184,7 @@ test('en PvP, chaque joueur peut résoudre le choix de Bimini sans action locale
     assert.equal(rpgPvpAppliquer(duel, cote, { type: 'resoudre-site', cibleId: site.id }).ok, false);
     assert.equal(rpgPvpAppliquer(duel, cote, { type: 'resoudre-site', cibleId: cible.id }).ok, true);
     assert.equal(duel.siteEnAttente, null);
-    assert.equal(duel[cote].cimetiere.filter(id => id === 'source-de-bimini').length, 1);
+    assert.equal(duel[cote].creatures.find(e => e.id === site.id)?.pv, 8);
   }
 });
 
@@ -208,11 +209,14 @@ test('chaque site progresse visuellement à chaque Heure retirée sans changer s
     }
     assert.equal(carte.art, carte.id, 'la fiche conserve sa peinture initiale');
   }
-  assert.equal(rpgEtapeVisuelleSite(cardById('source-de-bimini'), { heures: { restants: 1 } }), 0);
+  assert.equal(rpgEtapeVisuelleSite(cardById('source-de-bimini'), { heures: { restants: 1 } }), 2);
+  assert.equal(rpgEtapeVisuelleSite(cardById('source-de-bimini'), { siteEveille: true }), 2);
+  assert.match(cardArtEntite({ carteId: 'forge-des-rois-cendres', siteEveille: true }), /forge-des-rois-cendres-1\.jpg/);
+  assert.match(cardArtEntite({ carteId: 'source-de-bimini', siteEveille: true }), /source-de-bimini-0\.jpg/);
 });
 
-test('tous les sites possèdent une peinture distincte à chaque palier visible', () => {
-  for (const carte of RPG_SITES_LEGENDAIRES) {
+test('les sites élémentaires possèdent une peinture distincte à chaque palier visible', () => {
+  for (const carte of RPG_SITES_LEGENDAIRES.filter(c => !c.site.orParTour)) {
     const arts = Array.from({ length: carte.site.compteurs }, (_, i) => carte.site.arts[carte.site.compteurs - i]);
     assert.ok(arts.every(Boolean), `${carte.id} : aucune étape manquante`);
     assert.equal(new Set(arts).size, carte.site.compteurs, carte.id);
@@ -222,7 +226,7 @@ test('tous les sites possèdent une peinture distincte à chaque palier visible'
 });
 
 test('le retrait des Heures fait progresser les étapes en Duel et en Conquête', () => {
-  for (const carte of RPG_SITES_LEGENDAIRES) {
+  for (const carte of RPG_SITES_LEGENDAIRES.filter(c => !c.site.orParTour)) {
     for (const moba of [false, true]) {
       const duel = moba ? conquete() : rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [] });
       if (!moba) preparer(duel);
@@ -288,14 +292,14 @@ for (const mode of ['classique', 'pvp', 'conquete']) {
     assert.ok(!cibles().includes(site.id));
     duel.tour = 'sorcier'; site.heures.restants = 1;
     rpgFinDeTour(duel); rpgFinDeTour(duel);
-    assert.equal(site.pv, 10);
+    assert.equal(site.pv, 9);
     duel.tour = 'joueur'; attaquant.ready = true; attaquant.attaquee = false;
     assert.ok(cibles().includes(site.id));
     const a = moba ? rpgMobaDeclarerAttaqueIndividuelle(duel, 'joueur', attaquant.id, site.id, 'left') : mode === 'pvp' ? rpgPvpAppliquer(duel, 'joueur', { type: 'attaquer', declarer: true, attaquants: [attaquant.id], cibleId: site.id }) : rpgDeclarerAttaqueIndividuelleClassique(duel, 'joueur', attaquant.id, site.id);
     assert.ok(a.ok, JSON.stringify(a));
     const r = moba ? rpgMobaResoudreAttaqueIndividuelle(duel, 'joueur') : mode === 'pvp' ? rpgPvpAppliquer(duel, 'sorcier', { type: 'bloquer', blocages: {} }) : rpgResoudreAttaqueIndividuelleClassique(duel, 'joueur');
     assert.ok(r.ok, JSON.stringify(r));
-    assert.equal(site.pv, 7); assert.equal(attaquant.pv, 10);
+    assert.equal(site.pv, 6); assert.equal(attaquant.pv, 10);
     duel.phase = 'principale'; attaquant.ready = true; attaquant.attaquee = false; attaquant.atk = 15;
     const a2 = moba ? rpgMobaDeclarerAttaqueIndividuelle(duel, 'joueur', attaquant.id, site.id, 'left') : mode === 'pvp' ? rpgPvpAppliquer(duel, 'joueur', { type: 'attaquer', declarer: true, attaquants: [attaquant.id], cibleId: site.id }) : rpgDeclarerAttaqueIndividuelleClassique(duel, 'joueur', attaquant.id, site.id);
     assert.ok(a2.ok, JSON.stringify(a2));
@@ -319,7 +323,7 @@ test('une capacité ciblée blesse un site éveillé mais pas un site encore pro
   assert.ok(rpgCiblesActivationLegales(duel, 'joueur', source.id).includes(site.id));
   const resultat = rpgActiverCapacite(duel, 'joueur', source.id, site.id);
   assert.ok(resultat.ok, JSON.stringify(resultat));
-  assert.equal(site.pv, 6);
+  assert.equal(site.pv, 4);
 });
 
 test('Conquête : aura limitée à la voie et révoquée à la destruction', () => {
@@ -348,7 +352,7 @@ test('les auras se cumulent, ne se réappliquent pas et les malus à minimum res
   assert.equal(cible.atk, atkBase + 3); assert.equal(cible.pvMax, pvBase + 3);
   rpgBlesserCreature(duel, 'joueur', premier.id, 10);
   assert.equal(cible.atk, atkBase + 1); assert.equal(cible.pvMax, pvBase + 2);
-  rpgBlesserCreature(duel, 'joueur', second.id, 10);
+  rpgBlesserCreature(duel, 'joueur', second.id, 12);
   assert.equal(cible.atk, atkBase); assert.equal(cible.pvMax, pvBase);
 
   duel.tour = 'sorcier';
@@ -367,4 +371,93 @@ test('la face carrée du Sanctuaire garde le haut du phénix visible en Duel et 
   assert.match(css, /data-site-carte="sanctuaire-du-phoenix"[^}]*object-position:\s*center top/);
   assert.match(duel, /rpg-site-cube" data-site-carte=\{carte\?\.id\}/);
   assert.match(moba, /rpg-site-cube" data-site-carte=\{entity\.carteId\}/);
+});
+
+
+test('douze sites : effet continu à l’éveil, PV variés et sacrifice volontaire avant ou après', () => {
+  const cartes = [...RPG_SITES_LEGENDAIRES.filter(c => !c.site.orParTour), cardById('source-de-bimini'), cardById('le-tresor-de-lima')];
+  assert.ok(new Set(cartes.map(c => c.site.pv)).size >= 4);
+  for (const carte of cartes) for (const eveille of [false, true]) {
+    const duel = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [] }); preparer(duel);
+    const allie = pose(duel, 'joueur', 'ashigaru-des-braises');
+    const atk = allie.atk, pv = allie.pvMax;
+    const site = pose(duel, 'joueur', carte.id);
+    assert.ok(carte.site.effets.some(e => e.type === 'buff'), carte.id);
+    assert.equal(allie.atk, atk); assert.equal(allie.pvMax, pv);
+    if (eveille) {
+      site.heures.restants = 1; avancer(duel, 1);
+      if (duel.siteEnAttente) assert.ok(rpgResoudreSiteCible(duel, 'joueur', allie.id).ok);
+      assert.equal(site.pv, carte.site.pv, carte.id);
+      assert.ok(site.siteEveille);
+      assert.ok(allie.auraSites && (allie.auraSites.atk !== 0 || allie.auraSites.def !== 0) || carte.site.effets.some(e => e.type === 'buff' && e.cible === 'creatures-adverses'), carte.id);
+    }
+    duel.tour = 'joueur'; duel.phase = 'principale';
+    assert.ok(rpgEnvoyerCreatureCimetiere(duel, 'joueur', site.id).ok, carte.id);
+    assert.ok(!duel.joueur.creatures.some(e => e.id === site.id));
+    assert.equal(duel.joueur.cimetiere.filter(id => id === carte.id).length, 1);
+    assert.deepEqual(allie.auraSites ?? { atk: 0, def: 0 }, { atk: 0, def: 0 }, carte.id);
+  }
+});
+
+test('Conquête et PvP : le sacrifice retire le site et son aura de la bonne voie', () => {
+  for (const mode of ['pvp', 'conquete']) {
+    const duel = mode === 'conquete' ? conquete() : rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], pvp: true });
+    preparer(duel);
+    duel.mulliganFait = { joueur: true, sorcier: true };
+    const site = mode === 'conquete' ? poserMoba(duel, 'joueur', 'le-tresor-de-lima', 'left') : pose(duel, 'joueur', 'le-tresor-de-lima');
+    site.heures.restants = 1; avancer(duel, 1);
+    const allie = mode === 'conquete' ? poserMoba(duel, 'joueur', 'ashigaru-des-braises', 'left', 1) : pose(duel, 'joueur', 'ashigaru-des-braises');
+    assert.equal(allie.atk, cardById(allie.carteId).atk + 1);
+    duel.tour = 'joueur'; duel.phase = 'principale'; duel.joueur.manaChoixEnAttente = null;
+    const result = mode === 'pvp' ? rpgPvpAppliquer(duel, 'joueur', { type: 'envoyer-cimetiere', entiteId: site.id }) : rpgEnvoyerCreatureCimetiere(duel, 'joueur', site.id);
+    assert.ok(result.ok, JSON.stringify(result));
+    assert.equal(duel.joueur.creatures.find(e => e.id === allie.id).atk, cardById(allie.carteId).atk);
+    assert.ok(duel.joueur.cimetiere.includes(site.carteId));
+    if (duel.moba) assert.ok(rpgMobaPlacementCoherent(duel));
+  }
+});
+
+test('Bimini et Lima conservent leurs récompenses puis restent éveillés, même sans cible', () => {
+  for (const cote of ['joueur', 'sorcier']) for (const id of ['source-de-bimini', 'le-tresor-de-lima']) {
+    const duel = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [] }); preparer(duel);
+    duel.tour = cote;
+    const site = pose(duel, cote, id);
+    site.heures.restants = 1;
+    duel[cote].deck = Array(6).fill('ashigaru-des-braises');
+    const mainAvant = duel[cote].main.length;
+    avancer(duel, 1);
+    assert.ok(duel[cote].creatures.includes(site));
+    assert.equal(site.pv, cardById(id).site.pv);
+    assert.equal(duel.siteEnAttente, null);
+    assert.ok(!duel[cote].cimetiere.includes(id));
+    if (id === 'le-tresor-de-lima') assert.equal(duel[cote].main.length, mainAvant + 3); // pioche normale + deux cartes
+  }
+});
+
+test('le sacrifice volontaire de site respecte les tours et ne change pas les coûts de créature', () => {
+  const duel = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [] }); preparer(duel);
+  const site = pose(duel, 'joueur', 'forge-des-rois-cendres');
+  duel.tour = 'sorcier';
+  assert.equal(rpgEnvoyerCreatureCimetiere(duel, 'joueur', site.id).ok, false);
+  assert.ok(duel.joueur.creatures.includes(site));
+  duel.tour = 'joueur';
+  assert.ok(rpgEnvoyerCreatureCimetiere(duel, 'joueur', site.id).ok);
+});
+
+test('Conquête : Bimini consacre sa cible, reste en jeu et son aura cesse à son sacrifice', () => {
+  const duel = conquete();
+  const allie = poserMoba(duel, 'joueur', 'ashigaru-des-braises', 'left', 1);
+  const autreVoie = poserMoba(duel, 'joueur', 'ashigaru-des-braises', 'right', 0);
+  const base = allie.pvMax;
+  const site = poserMoba(duel, 'joueur', 'source-de-bimini', 'left', 0);
+  site.heures.restants = 1; avancer(duel, 1);
+  assert.equal(duel.siteEnAttente?.entiteId, site.id);
+  assert.equal(allie.pvMax, base + 1); assert.equal(autreVoie.pvMax, base);
+  assert.ok(rpgMobaResoudreSite(duel, 'joueur', allie.id).ok);
+  assert.equal(allie.pvMax, base + 4); assert.ok(allie.tenaciteDisponible && allie.bouclier);
+  assert.equal(site.pv, 8); assert.ok(duel.joueur.creatures.includes(site));
+  duel.phase = 'principale'; duel.joueur.manaChoixEnAttente = null;
+  assert.ok(rpgEnvoyerCreatureCimetiere(duel, 'joueur', site.id).ok);
+  assert.equal(allie.pvMax, base + 3, 'le don permanent reste, seule l’aura est retirée');
+  assert.ok(rpgMobaPlacementCoherent(duel));
 });
