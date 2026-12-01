@@ -103,21 +103,21 @@ export const RPG_PV_PLAFOND = null;
 export const RPG_MAIN_DEPART = 4;
 /**
  * Esquive : une créature qui l'imprime (ou dont l'arme la donne) échappe à
- * **25 % des attaques, sorts et capacités hostiles de créatures par source** :
+ * **8 % des attaques, sorts et capacités hostiles de créatures par source** :
  * leur effet sur elle est annulé, pas diminué. Le tirage vient
  * du hasard du duel (`hasardParDuel`), donc une même partie reste reproductible.
  */
-// L'Esquive a 25 % de réussite par source ; les sources s'additionnent
-// (deux Esquives valent 50 %, voir `recalculerEsquive`).
-export const RPG_ESQUIVE_CHANCE = 0.25;
+// L'Esquive a 8 % de réussite par source ; les sources s'additionnent
+// (deux Esquives valent 16 %, voir `recalculerEsquive`).
+export const RPG_ESQUIVE_CHANCE = 0.08;
 export const RPG_COULEURS = RPG_ELEMENTS;
 // L'Attaque ciblée ne rate plus ; les créatures À distance ratent 8 % de leurs tirs contre une créature.
 export const RPG_COUP_RAPIDE_ECHEC_CHANCE = 0;
 export const RPG_DISTANCE_ECHEC_CHANCE = 0.08;
-// Coup critique : 25 % de chances par frappe, et GARANTI contre une créature
+// Coup critique : 8 % de chances par frappe, et GARANTI contre une créature
 // déjà blessée (voir `frappeUneCreatureBlessee`). ×2 pour presque toutes les
 // cartes, ×4 pour Kagutsuchi et le plafond de repli de ce moteur.
-export const RPG_COUP_CRITIQUE_CHANCE = 0.25;
+export const RPG_COUP_CRITIQUE_CHANCE = 0.08;
 export const RPG_COUP_CRITIQUE_FOIS = 4;
 
 /**
@@ -577,14 +577,13 @@ export function rpgReglerHasard(duel, rng = Math.random) {
 export function rpgDeclencherBlocage(duel, cote, cible) {
   const cfg = cible?.blocage ?? duelCardById(cible?.carteId)?.blocage;
   if (!duel?.[cote] || !cible || (!cfg && !cible.defensePreparee) || !duel[cote].creatures.includes(cible)) return false;
-  // Les parties sauvegardées contiennent une copie de l'ancien 15 % imprimé.
-  // Utiliser le nouveau taux pour ces copies, sans écraser d'autres réglages.
+  // Les anciennes présences sérialisées peuvent garder le taux imprimé de
+  // 15 ou 25 %. Réutiliser le taux actuel sans toucher aux réglages spéciaux.
   const imprime = duelCardById(cible.carteId)?.blocage;
-  const chanceSource = cfg?.chance === 0.15 && cfg?.def === imprime?.def && imprime?.chance === 0.25
+  const chanceSource = [0.15, 0.25].includes(cfg?.chance) && cfg?.def === imprime?.def && imprime?.chance === 0.08
     ? imprime.chance : cfg?.chance;
-  // Les sources additionnent leurs chances : un Blocage imprimé de 25 %
-  // et la défense préparée donnent 50 % de gagner +2 DEF, pas deux jets.
-  const chance = Math.min(1, Math.max(0, (Number(chanceSource) || 0) + (cible.defensePreparee ? 0.25 : 0)));
+  // Les deux sources s'additionnent : 8 % imprimés + 8 % préparés = 16 %.
+  const chance = Math.min(1, Math.max(0, (Number(chanceSource) || 0) + (cible.defensePreparee ? 0.08 : 0)));
   const bonus = Math.max(0, Number(cfg?.def) || (cible.defensePreparee ? 2 : 0));
   if (!bonus || !chance || (hasardParDuel.get(duel) ?? Math.random)() >= chance) return false;
   cible.pvMax = (cible.pvMax ?? cible.def) + bonus;
@@ -2388,7 +2387,7 @@ function armeCarteDe(entite) {
  *
  * Les sources sont la fiche imprimée, les armes-sorts (Sabre maudit),
  * les armes ordinaires et les bonus temporaires du Serment de la forge. Elles
- * s'**additionnent** — 25 % + 25 % = 50 %
+ * s'**additionnent** — 8 % + 8 % = 16 %
  * — et le multiplicateur retenu est le plus fort (×4).
  *
  * Avant ce calcul, une arme **écrasait** la valeur imprimée : équiper
@@ -2405,7 +2404,7 @@ function ancienneArmeAttachee(id) {
   return carte && { ...carte, effet: { type: 'arme', ...carte.bonus, ...carte.donne } };
 }
 
-function calculerCoupCritique(entite) {
+function calculerCoupCritique(entite, temporaire = entite?.coupCritiqueTemporaire) {
   const fiche = duelCardById(entite?.carteId)?.coupCritique ?? null;
   let chance = 0;
   let fois = 0;
@@ -2416,16 +2415,19 @@ function calculerCoupCritique(entite) {
     fois = Math.max(fois, Number(foisSource) || 2);
   };
   if (fiche) ajouter(fiche.chance ?? RPG_COUP_CRITIQUE_CHANCE, fiche.fois ?? RPG_COUP_CRITIQUE_FOIS);
-  ajouter(entite?.coupCritiqueTemporaire, 2);
+  ajouter(temporaire, 2);
   for (const id of entite?.armes ?? []) {
     const arme = ancienneArmeAttachee(id);
     if (arme?.effet?.type === 'arme' && arme.effet.coupCritique) ajouter(arme.effet.coupCritique, 2);
   }
   // Les armes du prototype contribuent elles aussi au cumul des critiques.
   const prototype = armeCarteDe(entite);
-  if (prototype?.donne?.coupCritique) ajouter(prototype.donne.coupCritique, 2);
+  if (prototype?.donne?.coupCritique) {
+    const critique = prototype.donne.coupCritique;
+    ajouter(critique.chance ?? critique, critique.fois ?? 2);
+  }
   if (!chance) return null;
-  // Évite 0,15 + 0,15 + 0,15 = 0,449999… au seuil du tirage.
+  // Arrondit les sommes avant la comparaison avec le jet.
   return { chance: Math.min(1, Math.round(chance * 1e12) / 1e12), fois };
 }
 
@@ -2455,16 +2457,29 @@ function libelleCritique(nom, fois, garanti = false, cible = null) {
     : `Coup critique${garanti ? ' garanti' : ''} : ${nom} frappe ${fois} fois !`;
 }
 
-/**
- * Une seule chance par frappe, que la cible soit une créature ou l'adversaire.
- *
- * « La créature contre qui elle se bat est déjà blessée » : le critique tombe
- * alors **sans tirage**. `cibles` porte la ou les créatures réellement
- * frappées ; `null` (coup porté au sorcier, ou frappe dont la cible n'est pas
- * une créature) laisse la chance habituelle.
- */
-function tirerCoupCritique(entite, base, rng, cibles = null) {
+// Les sauvegardes conservent les taux calculés sur chaque présence. Ne
+// migrer que les valeurs reconnaissables comme anciens taux imprimés ; les
+// réglages spécifiques de scénarios restent intacts. Les bonus temporaires
+// restent dans leur carnet d'origine pour que leur expiration soit exacte.
+export function rpgCritiqueEffectif(duel, entite) {
   const cfg = entite?.coupCritique;
+  if (!cfg) return cfg;
+  const entries = ['joueur', 'sorcier'].flatMap((cote) => duel?.[cote]?.bonusTemporaires ?? [])
+    .filter((entry) => entry.entiteId === entite.id && [0.15, 0.25].includes(entry.coupCritique));
+  const temporaire = Number(entite.coupCritiqueTemporaire) || 0;
+  const actuel = calculerCoupCritique(entite, temporaire);
+  if (!actuel) return cfg;
+  const permanent = Math.max(0, actuel.chance - temporaire);
+  const ancien = [0.15, 0.25].some((taux) => Math.abs(cfg.chance - Math.min(1, permanent / 0.08 * taux + temporaire)) < 1e-9);
+  if (!ancien && !entries.length) return cfg;
+  const nouveauTemporaire = temporaire + entries.reduce((s, entry) => s + 0.08 - entry.coupCritique, 0);
+  return calculerCoupCritique(entite, Math.max(0, nouveauTemporaire)) ?? cfg;
+}
+
+/** Une seule chance par frappe, garantie sans tirage contre une créature
+ * déjà blessée ; contre le sorcier, le tirage normal s'applique. */
+function tirerCoupCritique(duel, entite, base, rng, cibles = null) {
+  const cfg = rpgCritiqueEffectif(duel, entite);
   if (!base || !cfg) return { force: base, critique: false, fois: 1, garanti: false };
   const garanti = frappeUneCreatureBlessee(cibles);
   if (!garanti && rng() >= (cfg.chance ?? RPG_COUP_CRITIQUE_CHANCE)) {
@@ -2479,18 +2494,18 @@ function recalculerCoupCritique(entite) {
 }
 
 /**
- * L'ESQUIVE SE CUMULE — chaque source ajoute ses 25 %.
+ * L'ESQUIVE SE CUMULE — chaque source ajoute ses 8 %.
  *
  * Une créature qui imprime Esquive ET porte une arme qui la donne (la
- * Cuirasse de sel) esquive à 50 %, pas à 25 % : deux protections valent deux
+ * Cuirasse de sel) esquive à 16 %, pas à 8 % : deux protections valent deux
  * protections, comme deux coups critiques valent deux coups critiques. Le
  * plafond reste 100 %.
  *
  * `entite.esquive` demeure le drapeau lu par l'IA et les aperçus ; c'est
  * `entite.esquiveChance` que `tenterEsquive` jette réellement.
  */
-function recalculerEsquive(entite) {
-  if (!entite) return;
+function calculerEsquive(entite) {
+  if (!entite) return 0;
   let chance = 0;
   const fiche = duelCardById(entite.carteId);
   if (fiche?.esquive) chance += RPG_ESQUIVE_CHANCE;
@@ -2502,8 +2517,21 @@ function recalculerEsquive(entite) {
   }
   const prototype = armeCarteDe(entite);
   if (prototype?.donne?.esquive) chance += RPG_ESQUIVE_CHANCE;
+  return Math.min(1, chance);
+}
+
+/** Taux utilisable aussi par les aperçus et l'IA sur une partie restaurée. */
+export function rpgChanceEsquive(entite) {
+  const chance = Number.isFinite(entite?.esquiveChance) ? entite.esquiveChance : RPG_ESQUIVE_CHANCE;
+  const actuel = calculerEsquive(entite);
+  return actuel && [0.15, 0.25].some((taux) => Math.abs(chance - Math.min(1, actuel / 0.08 * taux)) < 1e-9) ? actuel : chance;
+}
+
+function recalculerEsquive(entite) {
+  if (!entite) return;
+  const chance = calculerEsquive(entite);
   entite.esquive = chance > 0;
-  entite.esquiveChance = Math.min(1, chance);
+  entite.esquiveChance = chance;
 }
 
 /** Bouclier à usage unique : le premier sort ou effet de créature adverse
@@ -3245,8 +3273,7 @@ function tenterEsquive(duel, entite, sourceType, hostile = true) {
   if (!['attaque', 'capacite', 'effet-creature'].includes(sourceType) || !entite?.esquive
     || (estCapacite(sourceType) && !hostile)) return false;
   const rng = hasardParDuel.get(duel) ?? Math.random;
-  const chance = Number.isFinite(entite.esquiveChance) ? entite.esquiveChance : RPG_ESQUIVE_CHANCE;
-  const reussie = rng() < chance;
+  const reussie = rng() < rpgChanceEsquive(entite);
   if (reussie) {
     duel.log.push(`${entite.name} esquive ${sourceType === 'magie' ? 'le sort' : estCapacite(sourceType) ? 'la capacité' : 'l’attaque'}.`);
     const cote = duel.joueur.creatures.some((candidate) => candidate.id === entite.id) ? 'joueur' : 'sorcier';
@@ -4074,9 +4101,8 @@ function declencherTributs(duel, cote, bilans, surTransfertMoba = null) {
  * Le Sable emporte un **butin** : le sorcier adverse touché, c'est une carte
  * piochée puis une carte défaussée, exactement comme le Butin imprimé. Les
  * Ténèbres **transfèrent** : le sorcier adverse perd 1 PV et le sorcier du
- * tireur en gagne 1, par le même chemin que le Tribut. Un jet d'une chance sur
- * quatre par contact, hors MOBA : sur les voies les coups se comptent en
- * dizaines et un proc permanent fausserait l'économie des lignes.
+ * tireur en gagne 1, par le même chemin que le Tribut. Un jet à 8 % par
+ * contact, hors MOBA : sur les voies les coups se comptent en dizaines et un proc permanent fausserait l'économie des lignes.
  */
 function declencherProcsElement(duel, cote, contacts) {
   if (duel.moba || !contacts?.length) return;
@@ -4991,7 +5017,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
       porteur.pv += effet.def ?? 0;
       porteur.def += effet.def ?? 0;
       if (effet.coupRapide) porteur.coupRapide = true;
-      // Le critique de l'arme s'ajoute à celui du porteur (25 % + 25 % = 50 %,
+      // Le critique de l'arme s'ajoute à celui du porteur (8 % + 8 % = 16 %,
       // multiplicateur le plus fort) au lieu de l'écraser.
       if (effet.coupCritique) recalculerCoupCritique(porteur);
       // Une arme-sort peut prêter l'Esquive (`donne.esquive`) : elle s'ajoute
@@ -5706,8 +5732,8 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
       }
       if (effet.peutCritique) {
         const sourceEntite = duel[cote].creatures.find((entite) => entite.id === sauf);
-        const crit = sourceEntite?.coupCritique ?? cardById(sourceCarteId)?.coupCritique;
-        if (crit && (duel.rng?.() ?? Math.random()) < (crit.chance ?? 0.25)) {
+        const crit = rpgCritiqueEffectif(duel, sourceEntite) ?? cardById(sourceCarteId)?.coupCritique;
+        if (crit && (hasardParDuel.get(duel) ?? Math.random)() < (crit.chance ?? RPG_COUP_CRITIQUE_CHANCE)) {
           const fois = crit.fois ?? 2;
           effet = { ...effet, amount: (effet.amount ?? 0) * fois };
           duel.log.push(`Coup critique ! Les dégâts sont multipliés par ${fois}.`);
@@ -7602,7 +7628,7 @@ export function rpgDefendre(duel, cote, entiteId) {
   const e = duel[cote].creatures.find((candidate) => candidate.id === entiteId);
   e.defensePreparee = true;
   recalculerEsquive(e);
-  duel.log.push(`${e.name} se défend : +25 % de chances de Blocage jusqu’au prochain tour.`);
+  duel.log.push(`${e.name} se défend : +8 % de chances de Blocage jusqu’au prochain tour.`);
   return { ok: true };
 }
 
@@ -9583,7 +9609,7 @@ function declencherArmesAttaquants(duel, cote, bilans, { seulementAttaque = fals
     if (!seulementAttaque && carte.porteurBlesseSorcier && bilan.sorcier > 0) effets.push(carte.porteurBlesseSorcier);
     for (const effet of effets) {
       // Retour-main avec chance sur chaque créature blessée (sphère de rotation :
-      // 15 % par créature touchée par le porteur). Les cibles sont des
+      // 8 % par créature touchée par le porteur). Les cibles sont des
       // entites capturées avant que les dégâts de combat ne les retire
       // éventuellement du battlefield : une créature tuée par ce même combat
       // peut encore être renvoyée en main au lieu d'aller au cimetière.
@@ -9844,7 +9870,7 @@ export function rpgLancerAttaque(
   const rngCombat = hasardParDuel.get(duel) ?? Math.random;
   // `cibles` : les créatures réellement frappées. Un Coup critique y est
   // garanti dès que l'une d'elles est déjà blessée.
-  const forceCombatAvecCritique = (entite, cibles = null) => tirerCoupCritique(entite, forceCombat(entite), rngCombat, cibles);
+  const forceCombatAvecCritique = (entite, cibles = null) => tirerCoupCritique(duel, entite, forceCombat(entite), rngCombat, cibles);
   const creaturesVisees = (ids = []) => ids
     .map((id) => duel[adv].creatures.find((entite) => entite.id === id))
     .filter(Boolean);
@@ -9863,7 +9889,7 @@ export function rpgLancerAttaque(
     let critiqueRapideFois = 1;
     let critiqueRapideGaranti = false;
     if (!rate && cible && !estGelee(attaquant) && attaquant.coupCritique) {
-      const tirage = tirerCoupCritique(attaquant, degatsRapide, rngCombat, cible);
+      const tirage = tirerCoupCritique(duel, attaquant, degatsRapide, rngCombat, cible);
       degatsRapide = tirage.force;
       critiqueRapide = tirage.critique;
       critiqueRapideFois = tirage.fois;
@@ -10421,7 +10447,7 @@ export function rpgLancerAttaque(
     if (!liste.some((c) => c.id === cible.id)) liste.push(cible);
     ciblesParAttaquant.set(coup.sourceId, liste);
   }
-  // Sphère de rotation : avant d'assigner les dégâts de combat, 15 % de
+  // Sphère de rotation : avant d'assigner les dégâts de combat, 8 % de
   // chances de renvoyer chaque créature adverse combattue dans la main de
   // son propriétaire. La créature renvoyée ne subit ni n'inflige de dégâts.
   const boulesRenvoies = new Set();
@@ -10595,7 +10621,7 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
   const rng = hasardParDuel.get(duel) ?? Math.random;
   const calculForce = (entite, bonus = 0, cibles = null) => {
     const base = estGelee(entite) ? 0 : Math.max(0, Number(entite.atk) || 0) + bonus;
-    const resultat = tirerCoupCritique(entite, base, rng, cibles);
+    const resultat = tirerCoupCritique(duel, entite, base, rng, cibles);
     if (resultat.critique) {
       resume.critiques.push({ entiteId: entite.id, carteId: entite.carteId, fois: resultat.fois, ...(resultat.garanti ? { garanti: true } : {}) });
       journaliserAnimationCombat(duel, { type: 'coup-critique', entiteId: entite.id, carteId: entite.carteId, fois: resultat.fois });
@@ -10694,7 +10720,7 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
       if (!rate) {
         gelerAdversaireDePorteur(duel, attaquant, cible);
         if (auContact && !sansReponse) gelerAdversaireDePorteur(duel, cible, attaquant);
-        if (ciblee && cardColors(duelCardById(attaquant.carteId)).includes('sable') && !attaquant.bouclier && rng() < 0.25) {
+        if (ciblee && cardColors(duelCardById(attaquant.carteId)).includes('sable') && !attaquant.bouclier && rng() < RPG_PROC_ELEMENT_CHANCE) {
           attaquant.bouclier = true;
           attaquant.bouclierEpuise = false;
           duel.log.push(`${attaquant.name} s’équipe d’un bouclier suite à son attaque à distance de sable !`);
@@ -10886,7 +10912,7 @@ export function rpgAttaquerSorcier(duel, cote, entiteId, cibleCreatureId = null)
     // Le Grand Voile blanc : le coup s'égare, le sorcier ne prend rien.
     duel.log.push(`${attaquant.name} frappe dans le grand voile blanc : le sorcier ne prend rien.`);
   } else {
-    const coup = tirerCoupCritique(attaquant, Math.max(0, Number(attaquant.atk) || 0), hasardParDuel.get(duel) ?? Math.random);
+    const coup = tirerCoupCritique(duel, attaquant, Math.max(0, Number(attaquant.atk) || 0), hasardParDuel.get(duel) ?? Math.random);
     frappeSorcier = coup.force;
     const blessureSorcier = rpgInfligerSorcier(duel, autre(cote), frappeSorcier);
     if (attaquant.volDeVie) gagnerVieDepuisCreature(duel, cote, attaquant, Math.ceil(blessureSorcier.recus / 2));

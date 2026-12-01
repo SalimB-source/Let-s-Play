@@ -422,8 +422,8 @@ export const RPG_CREATURE_CARDS = [
     id: 'veilleuse-des-cendres', name: 'Veilleuse des cendres',
     element: 'braise', cost: 3, atk: 3, def: 1, rarity: 'inhabituelle',
     typeLine: 'Créature — Humaine · Éclaireuse',
-    infiltration: true, coupCritique: { chance: 0.25, fois: 2 },
-    text: 'Infiltration — Seules les créatures avec Infiltration ou Clairvoyance peuvent la viser en combat ; elle ignore les Défenseurs et frappe sans riposte, sauf face à Clairvoyance. Coup critique — 25 % de chances de doubler les dégâts de son attaque ; contre une créature déjà blessée, le coup critique est garanti.',
+    infiltration: true, coupCritique: { chance: 0.08, fois: 2 },
+    text: 'Infiltration — Seules les créatures avec Infiltration ou Clairvoyance peuvent la viser en combat ; elle ignore les Défenseurs et frappe sans riposte, sauf face à Clairvoyance. Coup critique — 8 % de chances de doubler les dégâts de son attaque ; contre une créature déjà blessée, le coup critique est garanti.',
     flavor: 'Quand la fumée retombe, elle est déjà passée.',
   },
   {
@@ -458,8 +458,8 @@ export const RPG_CREATURE_CARDS = [
     activation: { nom: 'Rempart de dunes', cible: 'creature', uneFoisParMatch: true, effet: { type: 'buff', atk: 0, def: 3, tours: 1 } },
     element: 'sable', cost: 2, atk: 1, def: 3, rarity: 'commune',
     typeLine: 'Créature — Humaine · Gardienne', defenseur: true,
-    blocage: { chance: 0.25, def: 2 },
-    text: 'Défenseur. Blocage — Quand une attaque adverse la cible, 25 % de chances de gagner +2 DEF jusqu’à la fin du tour.',
+    blocage: { chance: 0.08, def: 2 },
+    text: 'Défenseur. Blocage — Quand une attaque adverse la cible, 8 % de chances de gagner +2 DEF jusqu’à la fin du tour.',
     flavor: 'La tempête tombe ; son bouclier demeure.',
   },
   {
@@ -616,8 +616,8 @@ export const RPG_CREATURE_CARDS = [
     atk: 2,
     def: 2,
     rarity: 'commune',
-    blocage: { chance: 0.25, def: 2 },
-    typeLine: 'Créature — Chien', butin: true, text: 'Blocage — Quand elle est ciblée par une attaque, 25 % de chances de gagner +2 DEF jusqu’à la fin du tour. Butin — Quand cette créature touche le sorcier adverse, piochez une carte puis défaussez-en une.',
+    blocage: { chance: 0.08, def: 2 },
+    typeLine: 'Créature — Chien', butin: true, text: 'Blocage — Quand elle est ciblée par une attaque, 8 % de chances de gagner +2 DEF jusqu’à la fin du tour. Butin — Quand cette créature touche le sorcier adverse, piochez une carte puis défaussez-en une.',
     flavor: 'Il n’aboie pas. Il compte.',
   },
   {
@@ -747,8 +747,8 @@ export const RPG_CREATURE_CARDS = [
     // L'éclaireuse ne pioche plus : sa valeur est dans son arc. Attaque
     // ciblée — elle désigne une créature adverse avant le combat.
     coupRapide: true,
-    coupCritique: { chance: 0.25, fois: 2 },
-    text: 'Attaque ciblée — Sélectionnée pour attaquer, Tislit peut frapper une créature adverse de votre choix (15 % de chances de rater, 100 % de chances de toucher si elle attaque l’adversaire) : elle lui inflige ses dégâts d’attaque, sans riposte, et son attaque s’arrête là. Si une créature adverse est en jeu, elle doit la viser ; sinon elle peut attaquer le sorcier. Coup critique — 25 % de chances de doubler les dégâts de son attaque contre une créature ou l’adversaire ; contre une créature déjà blessée, il est garanti.',
+    coupCritique: { chance: 0.08, fois: 2 },
+    text: 'Attaque ciblée — Sélectionnée pour attaquer, Tislit peut frapper une créature adverse de votre choix (8 % de chances de rater à distance contre une créature, 100 % de chances de toucher si elle attaque l’adversaire) : elle lui inflige ses dégâts d’attaque, sans riposte, et son attaque s’arrête là. Si une créature adverse est en jeu, elle doit la viser ; sinon elle peut attaquer le sorcier. Coup critique — 8 % de chances de doubler les dégâts de son attaque contre une créature ou l’adversaire ; contre une créature déjà blessée, il est garanti.',
     flavor: 'Elle connaît chaque sentier entre les cèdres et les crêtes.',
   },
   {
@@ -778,7 +778,7 @@ export const RPG_CREATURE_CARDS = [
     // La mythique bon marché du Sable : 2/1 pour deux manas, et rien pour se
     // couvrir. Elle descend la montagne avant tout le monde — sa chèvre de
     // guerre ne connaît pas le mal d'invocation (Rapidité) — et la pente la
-    // rend insaisissable (Esquive, 25 %) : ce qu'elle ne pare pas, elle
+    // rend insaisissable (Esquive, 8 %) : ce qu'elle ne pare pas, elle
     // l'évite. Son grand arc la tient **à distance** : deux cases de portée,
     // une place au fond, et pas de coup en retour d'un corps à corps. Perdre
     // l'Attaque ciblée ne l'a pas rapprochée de l'ennemi.
@@ -786,7 +786,7 @@ export const RPG_CREATURE_CARDS = [
     // au premier échange qu'elle ne voit pas venir.
     distance: true,
     esquive: true,
-    text: 'Rapidité. Esquive — 25 % de chances d’esquiver une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé.',
+    text: 'Rapidité. Esquive — 8 % de chances d’esquiver une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé.',
     flavor: 'La chèvre connaît chaque pierre du sentier ; la flèche n’a plus qu’à choisir où frapper.',
   },
   {
@@ -947,8 +947,8 @@ export const RPG_CREATURE_CARDS = [
     name: 'Djinn de la flèche ardente',
     element: 'braise', cost: 3, atk: 3, def: 1, rarity: 'rare',
     typeLine: 'Créature — Djinn', art: 'djinn-de-la-fleche-ardente',
-    coupRapide: true, coupCritique: { chance: 0.25, fois: 2 }, furtif: true, ephemere: true,
-    text: 'Rapidité. Attaque ciblée — S’il attaque et qu’une créature adverse est en jeu, il doit en choisir une et lui inflige ses dégâts d’attaque sans riposte ; 15 % de chances de rater. Sinon, il peut attaquer le sorcier avec 100 % de chances de toucher. Furtivité — Détruit à la fin du tour. Coup critique — En combat, 25 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
+    coupRapide: true, coupCritique: { chance: 0.08, fois: 2 }, furtif: true, ephemere: true,
+    text: 'Rapidité. Attaque ciblée — S’il attaque et qu’une créature adverse est en jeu, il doit en choisir une et lui inflige ses dégâts d’attaque sans riposte ; 8 % de chances de rater à distance. Sinon, il peut attaquer le sorcier avec 100 % de chances de toucher. Furtivité — Détruit à la fin du tour. Coup critique — En combat, 8 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
     flavor: 'Une flèche de feu, puis le silence.',
   },
   {
@@ -1032,8 +1032,8 @@ export const RPG_CREATURE_CARDS = [
     activation: { nom: 'Salve de givre', cible: 'aucune', uneFoisParMatch: true, zoneCarteId: 'archere-viking-du-givre', effet: { type: 'degats', cible: 'toutes-creatures', amount: 1, exclutSites: true } },
     cost: 4, atk: 2, def: 5, rarity: 'inhabituelle',
     typeLine: 'Créature — Archère viking',
-    coupRapide: true, gelCombatChance: 0.25,
-    text: 'Attaque ciblée — Si elle attaque et qu’une créature adverse est en jeu, elle doit en viser une : elle lui inflige ses dégâts sans riposte, avec 8 % de chances de rater. Sinon, elle peut attaquer le sorcier avec 100 % de chances de toucher. Avant les dégâts de combat : 25 % de chances de geler chaque créature adverse qu’elle combat.',
+    coupRapide: true, gelCombatChance: 0.08,
+    text: 'Attaque ciblée — Si elle attaque et qu’une créature adverse est en jeu, elle doit en viser une : elle lui inflige ses dégâts sans riposte, avec 8 % de chances de rater. Sinon, elle peut attaquer le sorcier avec 100 % de chances de toucher. Avant les dégâts de combat : 8 % de chances de geler chaque créature adverse qu’elle combat.',
     flavor: 'Ses flèches portent le froid des longs hivers.',
   },
   {
@@ -1047,7 +1047,7 @@ export const RPG_CREATURE_CARDS = [
     typeLine: 'Créature légendaire — Guerrier viking',
     art: 'eirik-du-premier-serment',
     contreAttaque: true,
-    coupCritique: { chance: 0.25, fois: 2 },
+    coupCritique: { chance: 0.08, fois: 2 },
     // Compagnie viking — un effet de présence, du même genre que les auras :
     // +1/+1 par créature viking de SON camp en jeu, lui exclu. Seul sur la
     // table, Eirik reste donc le 1/1 imprimé ; chaque frère d'armes le fait
@@ -1055,7 +1055,7 @@ export const RPG_CREATURE_CARDS = [
     // Le type se lit sur la ligne de type imprimée, comme la Résonance — un
     // Viking adverse ne le nourrit pas.
     compagnie: { tribu: 'viking', atk: 1, def: 1 },
-    text: 'Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite. Compagnie — Tant qu’il est en jeu, Eirik gagne +1/+1 pour chaque autre créature viking de son camp. Coup critique — En combat, 25 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
+    text: 'Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite. Compagnie — Tant qu’il est en jeu, Eirik gagne +1/+1 pour chaque autre créature viking de son camp. Coup critique — En combat, 8 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
     flavor: 'Avant le jour, son pas résonne déjà sur la glace du fjord.',
   },
   {
@@ -1079,8 +1079,8 @@ export const RPG_CREATURE_CARDS = [
     typeLine: 'Créature — Guerrier viking',
     art: 'guerrier-au-bouclier-rond',
     defenseur: true,
-    blocage: { chance: 0.25, def: 2 },
-    text: 'Défenseur. Blocage — Quand une attaque adverse le cible, 25 % de chances de gagner +2 DEF jusqu’à la fin du tour.',
+    blocage: { chance: 0.08, def: 2 },
+    text: 'Défenseur. Blocage — Quand une attaque adverse le cible, 8 % de chances de gagner +2 DEF jusqu’à la fin du tour.',
     flavor: 'Il ne recule pas : il glisse — et le coup reçu le durcit.',
   },
   {
@@ -1190,8 +1190,8 @@ export const RPG_CREATURE_CARDS = [
     // `inclutAllies` : le vent froid balaie la table entière, le camp de la
     // Valkyrie compris — mais `exclutSoi` l'épargne elle-même : son propre
     // souffle ne la blesse ni ne la gèle, contrairement à l'Ifrit al-Ahmar.
-    arrivee: { type: 'degats', amount: 1, cible: 'toutes-creatures', inclutAllies: true, exclutSoi: true, gelChance: 0.15 },
-    text: 'Envol — Ne peut être bloquée que par une créature avec Envol. Bouclier — Le premier effet de créature adverse qui l’atteint est bloqué, puis son bouclier tombe. Quand elle arrive : elle inflige 1 dégât à toutes les autres créatures, elle non comprise, et a 15 % de chances de geler chacune d’elles.',
+    arrivee: { type: 'degats', amount: 1, cible: 'toutes-creatures', inclutAllies: true, exclutSoi: true, gelChance: 0.08 },
+    text: 'Envol — Ne peut être bloquée que par une créature avec Envol. Bouclier — Le premier effet de créature adverse qui l’atteint est bloqué, puis son bouclier tombe. Quand elle arrive : elle inflige 1 dégât à toutes les autres créatures, elle non comprise, et a 8 % de chances de geler chacune d’elles.',
     flavor: 'Elle choisit qui monte, et qui reste dans la neige.',
   },
   {
@@ -1350,8 +1350,8 @@ export const RPG_CREATURE_CARDS = [
     element: 'braise', colors: ['braise', 'tenebres'], colorCost: { braise: 1, tenebres: 1 },
     cost: 3, atk: 3, def: 2, rarity: 'mythique', typeLine: 'Créature — Humain et Vampire',
     arrivee: { type: 'degats', amount: 1, amountSiBlessee: 2, cible: 'toutes-creatures' },
-    coupCritique: { chance: 0.25, fois: 2 },
-    text: 'À son arrivée : il inflige 1 dégât à chaque créature adverse, ou 2 dégâts à celles qui sont déjà blessées. Coup critique — En combat, 25 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
+    coupCritique: { chance: 0.08, fois: 2 },
+    text: 'À son arrivée : il inflige 1 dégât à chaque créature adverse, ou 2 dégâts à celles qui sont déjà blessées. Coup critique — En combat, 8 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
     flavor: 'Dans le sable brûlant, la nuit a soif.',
   },
   {
@@ -1490,9 +1490,9 @@ export const RPG_CREATURE_CARDS = [
     cost: 5, atk: 4, def: 3, rarity: 'rare',
     typeLine: 'Créature — Cavalier · Spectre',
 
-    coupCritique: { chance: 0.25, fois: 2 },
+    coupCritique: { chance: 0.08, fois: 2 },
     destruction: { type: 'degats', amount: 2, cible: 'toutes-creatures' },
-    text: 'Rapidité. Quand Le cavalier du bûcher meurt : le bûcher s’embrase et inflige 2 dégâts à chaque créature adverse. Coup critique — En combat, 25 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
+    text: 'Rapidité. Quand Le cavalier du bûcher meurt : le bûcher s’embrase et inflige 2 dégâts à chaque créature adverse. Coup critique — En combat, 8 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
     flavor: 'On l’abat, et la nuit prend feu.',
   },
   {
@@ -1504,8 +1504,8 @@ export const RPG_CREATURE_CARDS = [
     coupRapide: true,
     // Le Blocage reste : c'est l'identité de la carte (un archer qui se
     // protège au corps à corps). Le privilège du tir se paie par le coût.
-    blocage: { chance: 0.25, def: 2 },
-    text: 'Attaque ciblée — Il peut viser une créature adverse : il lui inflige ses dégâts sans riposte ordinaire, avec 15 % de chances de rater. Blocage — Quand une attaque adverse le cible, 25 % de chances de gagner +2 DEF jusqu’à la fin du tour.',
+    blocage: { chance: 0.08, def: 2 },
+    text: 'Attaque ciblée — Il peut viser une créature adverse : il lui inflige ses dégâts sans riposte ordinaire, avec 8 % de chances de rater à distance. Blocage — Quand une attaque adverse le cible, 8 % de chances de gagner +2 DEF jusqu’à la fin du tour.',
     flavor: 'Sous ses flèches, le désert avance à pas de géant.',
   },
   {
@@ -1516,9 +1516,9 @@ export const RPG_CREATURE_CARDS = [
     typeLine: 'Créature — Humain · Chevalier',
 
     volDeVie: true,
-    coupCritique: { chance: 0.25, fois: 2 },
+    coupCritique: { chance: 0.08, fois: 2 },
     contreAttaque: true,
-    text: 'Rapidité. Vol de vie — Quand il inflige des dégâts, son camp récupère la moitié de ces dégâts en PV, arrondie à l’entier supérieur. Coup critique — En combat, 25 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
+    text: 'Rapidité. Vol de vie — Quand il inflige des dégâts, son camp récupère la moitié de ces dégâts en PV, arrondie à l’entier supérieur. Coup critique — En combat, 8 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
     flavor: 'Sa lame embrase les ténèbres, et chaque victoire ranime les siens.',
   },
   {
@@ -1528,10 +1528,10 @@ export const RPG_CREATURE_CARDS = [
     cost: 3, atk: 2, def: 3, rarity: 'inhabituelle',
     typeLine: 'Créature — Humaine · Chevalière',
     distance: true,
-    coupCritique: { chance: 0.25, fois: 2 },
-    blocage: { chance: 0.25, def: 2 },
+    coupCritique: { chance: 0.08, fois: 2 },
+    blocage: { chance: 0.08, def: 2 },
     bonusContreElement: { element: 'tenebres', amount: 1 },
-    text: 'À distance — Elle tire à l’arbalète depuis la ligne du fond. Blocage — 25 % de chances de gagner +2 en défense lorsqu’elle bloque. Coup critique — En combat, 25 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti. +1 dégât contre les créatures Ténèbres.',
+    text: 'À distance — Elle tire à l’arbalète depuis la ligne du fond. Blocage — 8 % de chances de gagner +2 en défense lorsqu’elle bloque. Coup critique — En combat, 8 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti. +1 dégât contre les créatures Ténèbres.',
     flavor: 'Là où son frère se jette dans la bataille, elle tire depuis l’arrière.',
   },
   {
@@ -1815,7 +1815,7 @@ export const RPG_HERO_CARDS = [
     typeLine: 'Créature légendaire — Héros',
 
     coupRapide: true,
-    text: 'Rapidité. Attaque ciblée — Sélectionnée pour attaquer, Fériel peut frapper une créature adverse de votre choix (15 % de chances de rater, 100 % de chances de toucher si elle attaque l’adversaire) : elle lui inflige ses dégâts d’attaque, sans riposte, et son attaque s’arrête là. Si une créature adverse est en jeu, elle doit la viser ; sinon elle peut attaquer le sorcier.',
+    text: 'Rapidité. Attaque ciblée — Sélectionnée pour attaquer, Fériel peut frapper une créature adverse de votre choix sans chance de rater : elle lui inflige ses dégâts d’attaque, sans riposte, et son attaque s’arrête là. Si une créature adverse est en jeu, elle doit la viser ; sinon elle peut attaquer le sorcier.',
     flavor: 'Le verre se souvient du feu.',
   },
   {
@@ -1875,7 +1875,7 @@ export const RPG_HERO_CARDS = [
     contreAttaque: true,
     esquive: true,
     arrivee: { type: 'jetons', jeton: 'guepard', nombre: 1 },
-    text: 'Le guépard du roi — Quand Kusayla arrive : un guépard 2/1 avec Rapidité de coût 1 entre en jeu sans payer de mana. Esquive — 25 % de chances d’esquiver une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
+    text: 'Le guépard du roi — Quand Kusayla arrive : un guépard 2/1 avec Rapidité de coût 1 entre en jeu sans payer de mana. Esquive — 8 % de chances d’esquiver une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
     flavor: 'Il laissa l’envahisseur s’engager dans le défilé, puis referma les dunes sur lui — et son fauve courait déjà devant.',
   },
   {
@@ -1896,9 +1896,9 @@ export const RPG_HERO_CARDS = [
     // seulement son souffle de crit et sa résonance de djinn. Il souffle de
     // loin — **à distance**, comme avant l'Attaque ciblée qu'il a perdue.
     distance: true,
-    coupCritique: { chance: 0.25, fois: 2 },
+    coupCritique: { chance: 0.08, fois: 2 },
     resonance: 2, resonanceDefense: 0, resonanceTribu: 'djinn', resonanceExclutSource: true,
-    text: 'Bouclier d’Eau — Bloque le prochain effet adverse d’arrivée, de mort ou activé d’Eau, puis se brise. Résonance djinn — Les autres Djinns des deux camps gagnent +2/+0 tant qu’il est en jeu. Coup critique — En combat, 25 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
+    text: 'Bouclier d’Eau — Bloque le prochain effet adverse d’arrivée, de mort ou activé d’Eau, puis se brise. Résonance djinn — Les autres Djinns des deux camps gagnent +2/+0 tant qu’il est en jeu. Coup critique — En combat, 8 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
     flavor: 'Une ancienne histoire de feu, racontée sans fin au bord des dunes.',
   },
   // ── Serment des Neuf Hivers : les figures du Nord, jamais nommées « dieux » ──
@@ -2401,8 +2401,8 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
 
     rarity: 'rare',
     cibles: ['toutes'],
-    effet: { type: 'degats', amount: 1, cible: 'toutes-creatures', gelChance: 0.15 },
-    text: 'Sorcellerie — 1 dégât à toutes les créatures adverses, et chacune a 15 % de chances d’être gelée.',
+    effet: { type: 'degats', amount: 1, cible: 'toutes-creatures', gelChance: 0.08 },
+    text: 'Sorcellerie — 1 dégât à toutes les créatures adverses, et chacune a 8 % de chances d’être gelée.',
     flavor: 'La brume mord d’abord les chevilles ; le froid prend le reste.',
   },
   {
@@ -2415,11 +2415,11 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
 
     rarity: 'rare',
     cibles: ['toutes'],
-    effet: { type: 'degats', amount: 2, cible: 'toutes-creatures', gelChance: 0.15 },
+    effet: { type: 'degats', amount: 2, cible: 'toutes-creatures', gelChance: 0.08 },
     // Le Lien du Géant : le hurlement gagne un cran — 3 dégâts. La chance de
     // gel ne bouge pas : c'est le souffle qui grandit, pas le froid.
     lien: { ancre: 'geant-des-banquises', effet: { amount: 3 } },
-    text: 'Sorcellerie — 2 dégâts à toutes les créatures adverses, chacune a 15 % de chances d’être gelée. Avec Géant des banquises en jeu : 3 dégâts au lieu de 2.',
+    text: 'Sorcellerie — 2 dégâts à toutes les créatures adverses, chacune a 8 % de chances d’être gelée. Avec Géant des banquises en jeu : 3 dégâts au lieu de 2.',
     flavor: 'Le vent hurle si fort que la neige devient des lames.',
   },
   // ── Le lot du gel : magies rapides et sorcelleries du Serment ────────────
@@ -2760,8 +2760,8 @@ const RPG_ARME_CARDS_ARCHIVES = [
 
     rarity: 'rare',
     bonus: { atk: 1, def: 0 },
-    porteurAvantDegats: { type: 'gel', chance: 0.25 },
-    text: 'Arme (Mêlée) — Le porteur gagne +1/+0. Avant les dégâts, 25 % de chances de geler chaque créature combattue.',
+    porteurAvantDegats: { type: 'gel', chance: 0.08 },
+    text: 'Arme (Mêlée) — Le porteur gagne +1/+0. Avant les dégâts, 8 % de chances de geler chaque créature combattue.',
     flavor: 'Portée par le vent du fjord, elle frappe du ciel.',
   },
   {
@@ -2809,7 +2809,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
     donne: { esquive: true },
     // Le Lien de Bouchra : la cuirasse couvre un cran de plus (+0/+4), rien
     // de plus — le texte ne dit que la différence. Le CUMUL d'Esquive
-    // (25 % + 25 % = 50 % sur la guerrière) est une règle générale du
+    // (8 % + 8 % = 16 % sur la guerrière) est une règle générale du
     // mot-clé, portée par la fiche de base et par `recalculerEsquive`.
     lien: { ancre: 'bouchra-guerriere-des-cretes', bonus: { atk: 0, def: 4 } },
     text: 'Arme (À distance) — Le porteur gagne +0/+2 et Esquive. Avec Bouchra, guerrière des crêtes en jeu : +0/+4 au lieu de +0/+2.',
@@ -2942,12 +2942,12 @@ const RPG_ARME_CARDS_ARCHIVES = [
     rarity: 'rare',
     bonus: { atk: 1, def: 2 },
     donne: { bouclier: 1 },
-    // Quand le porteur se bat avec une créature : 15 % de chances de la
+    // Quand le porteur se bat avec une créature : 8 % de chances de la
     // renvoyer dans la main de son propriétaire AVANT d'assigner les dégâts
     // de combat (référence JoJo). Le moteur gère ce déclenchement pré-dégâts
     // dans `rpgLancerAttaque` (avant `appliquerDegatsDeCombatSimultanes`).
-    porteurAvantDegats: { type: 'retour-main', cible: 'creature', chance: 0.15 },
-    text: 'Arme (À distance) — Le porteur gagne +1/+2 et un Bouclier. Quand il combat une créature : 15 % de chances de la renvoyer en main avant les dégâts. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
+    porteurAvantDegats: { type: 'retour-main', cible: 'creature', chance: 0.08 },
+    text: 'Arme (À distance) — Le porteur gagne +1/+2 et un Bouclier. Quand il combat une créature : 8 % de chances de la renvoyer en main avant les dégâts. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
     flavor: 'Une boule d\'acier verte qui tourne rapidement sur elle-même dans le creux d\'une main.',
   },
   {
@@ -2972,8 +2972,8 @@ const RPG_ARME_CARDS_ARCHIVES = [
     typeLine: 'Arme — Carquois (À distance)',
     rarity: 'inhabituelle',
     bonus: { atk: 1, def: 0 },
-    donne: { coupCritique: { chance: 0.25, fois: 2 } },
-    text: 'Arme (À distance) — Le porteur gagne +1/+0 et Coup critique (25 % de chances de doubler les dégâts, garanti contre une créature déjà blessée).',
+    donne: { coupCritique: { chance: 0.08, fois: 2 } },
+    text: 'Arme (À distance) — Le porteur gagne +1/+0 et Coup critique (8 % de chances de doubler les dégâts, garanti contre une créature déjà blessée).',
     flavor: 'Chaque flèche garde la chaleur du foyer.',
   },
   {
@@ -2998,8 +2998,8 @@ const RPG_ARME_CARDS_ARCHIVES = [
     typeLine: 'Arme — Arc (À distance)',
     rarity: 'rare',
     bonus: { atk: 1, def: 1 },
-    porteurAvantDegats: { type: 'gel', chance: 0.25 },
-    text: 'Arme (À distance) — Le porteur gagne +1/+1. Avant les dégâts, 25 % de chances de geler chaque créature combattue.',
+    porteurAvantDegats: { type: 'gel', chance: 0.08 },
+    text: 'Arme (À distance) — Le porteur gagne +1/+1. Avant les dégâts, 8 % de chances de geler chaque créature combattue.',
     flavor: 'La corde ne vibre pas : elle cristallise l’air.',
   },
   {
@@ -3023,8 +3023,8 @@ const RPG_ARME_CARDS_ARCHIVES = [
     id: 'lance-de-la-lune-givree', set: 'soldats-de-la-lune', name: 'Lance de la lune givrée',
     element: 'neige', colors: ['neige', 'tenebres'],
     kind: 'arme', cost: 3, typeLine: 'Arme — Lance',  rarity: 'inhabituelle',
-    bonus: { atk: 1, def: 1 }, donne: { coupRapide: true, coupCritique: 0.25 }, coupRapideImmanquable: true,
-    text: 'Arme (À distance) — Le porteur gagne +1/+1 et Attaque ciblée (touche toujours). Coup critique : 25 % de doubler ses dégâts sur une créature ou l’adversaire, garanti si elle est déjà blessée.',
+    bonus: { atk: 1, def: 1 }, donne: { coupRapide: true, coupCritique: 0.08 }, coupRapideImmanquable: true,
+    text: 'Arme (À distance) — Le porteur gagne +1/+1 et Attaque ciblée (touche toujours). Coup critique : 8 % de doubler ses dégâts sur une créature ou l’adversaire, garanti si elle est déjà blessée.',
     flavor: 'Sa pointe attend l’instant où le dernier souffle gèle.',
   },
 

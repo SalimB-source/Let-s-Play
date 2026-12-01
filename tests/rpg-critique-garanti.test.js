@@ -1,5 +1,5 @@
-/** Le Coup critique et l'Esquive à 25 %, et le critique GARANTI contre une
- *  créature déjà blessée — demande du joueur : « 25 % pour les deux et
+/** Le Coup critique et l'Esquive à 8 %, et le critique GARANTI contre une
+ *  créature déjà blessée — demande du joueur : « 8 % pour les deux et
  *  critique garanti si la créature contre qui elle se bat est déjà blessé ».
  *
  *  Ici on ne teste que la règle : le seuil, la garantie (sans tirage) et ce
@@ -42,34 +42,34 @@ function frapper(duel, attaquant, defenseur) {
   return duel.log.join('\n');
 }
 
-test('les deux jetons sont à 25 %', () => {
-  assert.equal(RPG_COUP_CRITIQUE_CHANCE, 0.25);
-  assert.equal(RPG_ESQUIVE_CHANCE, 0.25);
+test('les deux jetons sont à 8 %', () => {
+  assert.equal(RPG_COUP_CRITIQUE_CHANCE, 0.08);
+  assert.equal(RPG_ESQUIVE_CHANCE, 0.08);
 });
 
-test('toutes les cartes qui portent Coup critique lancent le dé à 25 %', () => {
+test('toutes les cartes qui portent Coup critique lancent le dé à 8 %', () => {
   for (const fichier of FICHIERS_CARTES) {
     const source = lire(fichier);
     const chances = [...source.matchAll(/coupCritique:\s*(?:Object\.freeze\()?\{?\s*chance:\s*([0-9.]+)/g)].map((m) => Number(m[1]));
-    for (const chance of chances) assert.equal(chance, 0.25, `${fichier} : ${chance}`);
+    for (const chance of chances) assert.equal(chance, 0.08, `${fichier} : ${chance}`);
     // Les armes et les sorts qui le PRÊTENT portent la même valeur.
-    for (const m of source.matchAll(/coupCritique:\s*(0\.\d+)/g)) assert.equal(Number(m[1]), 0.25, fichier);
+    for (const m of source.matchAll(/coupCritique:\s*(0\.\d+)/g)) assert.equal(Number(m[1]), 0.08, fichier);
   }
   const textes = FICHIERS_CARTES.map(lire).join('\n');
   assert.doesNotMatch(textes, /Coup critique(?:\s*—[^.]*?)?15 %/u, 'aucun texte n’annonce encore 15 %');
-  assert.match(textes, /Coup critique — 25 %/u);
+  assert.match(textes, /Coup critique — 8 %/u);
   assert.match(textes, /contre une créature déjà blessée, il est garanti/u,
     'les fiches imprimées annoncent la garantie');
-  // L'Attaque ciblée garde SON 15 % de rater : ce n'est pas le critique.
-  assert.match(textes, /15 % de chances de rater/u);
+  // Le raté à distance reste indépendant du critique.
+  assert.match(textes, /8 % de chances de rater/u);
 });
 
-test('la description de la plaquette annonce 25 % et la garantie', () => {
+test('la description de la plaquette annonce 8 % et la garantie', () => {
   const critique = EFFET_DEFINITIONS.coupCritique;
-  assert.match(critique, /25 %/);
+  assert.match(critique, /8 %/);
   assert.match(critique, /déjà blessée/);
   assert.match(critique, /garanti/);
-  assert.match(EFFET_DEFINITIONS.esquive(), /25 %/);
+  assert.match(EFFET_DEFINITIONS.esquive(), /8 %/);
 });
 
 test('une créature déjà blessée est reconnue, le sorcier et les PV pleins non', () => {
@@ -92,7 +92,7 @@ test('le critique est GARANTI contre une créature blessée, sans tirage', () =>
   assert.match(journal, /Coup critique garanti : attaquant frappe 2 fois !/);
 });
 
-test('contre une créature intacte, le critique repasse par le dé à 25 %', () => {
+test('contre une créature intacte, le critique repasse par le dé à 8 %', () => {
   const jamais = duelVide(() => 0.99);
   const attaquant = combattant('attaquant', 4, 4);
   const intact = combattant('intact', 6, 6);
@@ -103,14 +103,14 @@ test('contre une créature intacte, le critique repasse par le dé à 25 %', () 
   assert.equal(intact.pv, 3, '3 dégâts, sans critique');
   assert.doesNotMatch(journal, /Coup critique/u);
 
-  const chanceux = duelVide(() => 0.24); // sous le seuil de 25 %
+  const chanceux = duelVide(() => 0.079); // sous le seuil de 8 %
   const attaquant2 = combattant('attaquant2', 4, 4);
   const intact2 = combattant('intact2', 6, 6);
   chanceux.joueur.creatures.push(attaquant2);
   chanceux.sorcier.creatures.push(intact2);
   rpgActionsEtat(chanceux);
   const journal2 = frapper(chanceux, attaquant2, intact2);
-  assert.equal(intact2.pv, 0, 'le dé à 24 % passe : 6 dégâts');
+  assert.equal(intact2.pv, 0, 'le dé à 7,9 % passe : 6 dégâts');
   assert.match(journal2, /Coup critique : attaquant2 frappe 2 fois !/);
   assert.doesNotMatch(journal2, /garanti/u, 'un critique tiré ne se dit pas garanti');
 });
@@ -128,22 +128,22 @@ test('la garantie ne vise jamais le sorcier : une attaque directe garde son dé'
   assert.doesNotMatch(duel.log.join('\n'), /Coup critique/u);
 });
 
-test('l’Esquive passe à 25 % et s’ajoute entre deux sources', () => {
-  const duel = duelVide(() => 0.24);
+test('l’Esquive passe à 8 % et s’ajoute entre deux sources', () => {
+  const duel = duelVide(() => 0.079);
   const cible = { id: 'esquiveuse', carteId: 'onna-musha-des-cendres', name: 'Onna-musha',
     atk: 3, def: 3, pv: 3, pvMax: 3, ready: true, esquive: true, esquiveChance: RPG_ESQUIVE_CHANCE };
   duel.joueur.creatures.push(cible);
   rpgActionsEtat(duel);
   const esquive = rpgBlesserCreature(duel, 'joueur', cible.id, 1, 'braise', null, 'capacite');
-  assert.equal(esquive.esquive, true, '0.24 < 0.25 : la capacité est esquivée');
+  assert.equal(esquive.esquive, true, '0.079 < 0.08 : la capacité est esquivée');
   assert.equal(cible.pv, 3);
 
-  rpgReglerHasard(duel, () => 0.25);
+  rpgReglerHasard(duel, () => 0.08);
   const touche = rpgBlesserCreature(duel, 'joueur', cible.id, 1, 'braise', null, 'capacite');
-  assert.equal(touche.esquive, false, 'au seuil exact de 25 %, l’Esquive échoue');
+  assert.equal(touche.esquive, false, 'au seuil exact de 8 %, l’Esquive échoue');
   assert.equal(cible.pv, 2);
 
-  // Deux sources (fiche + arme) : 50 %, plafonné à 1.
+  // Deux sources (fiche + arme) : 16 %, plafonné à 1.
   const source = lire('rpgDuel.js');
   assert.match(source, /chance \+= RPG_ESQUIVE_CHANCE/);
   assert.match(source, /Math\.min\(1, chance\)/);

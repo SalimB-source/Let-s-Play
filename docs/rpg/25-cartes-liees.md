@@ -60,9 +60,9 @@ mécanique sur des cartes du catalogue.
 | **Serment de la forge** (magie, mythique) | 4 | +2/+1 · Attaque ciblée | **+3/+1** · Attaque ciblée | +1/+0 | Daimyō du Soleil rouge (Braise, mythique, 5) |
 | **Nuage de cendres** (magie, rare) | 5 | **2** dégâts à toutes + 1 d'écho | **3** dégâts à toutes + **1** d'écho | +1, écho inchangé | Susanoo (Braise, mythique, 6) |
 | **Brise-lame** (magie rapide, inhabituelle) | 3 | brise une arme adverse · pioche **1** | brise l'arme · pioche **2** | +1 carte | Orochi (Braise, mythique, 8) |
-| **Braise et sable** (arme, rare) | 3 | +1/+0 · Attaque ciblée · critique 25 % | **+2/+0**, le reste intact | +1 ATQ | Cavalier des deux sabres (Braise, mythique, 6) |
+| **Braise et sable** (arme, rare) | 3 | +1/+0 · Attaque ciblée · critique 8 % | **+2/+0**, le reste intact | +1 ATQ | Cavalier des deux sabres (Braise, mythique, 6) |
 | **Feux de kitsune** (magie, rare) | 5 | **4** dégâts à une créature, ou **2** à chacune de deux | **5** dégâts, ou **3** et **3** | +1 sur les deux modes | Oni de la fournaise (Braise, mythique, 5) |
-| **Sabre maudit** (arme-sort, rare) | 4 | +2/**−2** · critique **25 % ×2** | **+2/+0** · critique **50 % ×4** | le poison tombe, le critique se cumule | Kagutsuchi, Flamme originelle (Braise, mythique, 6) — **Lien de porteur** |
+| **Sabre maudit** (arme-sort, rare) | 4 | +2/**−2** · critique **8 % ×2** | **+2/+0** · critique **16 % ×4** | le poison tombe, le critique se cumule | Kagutsuchi, Flamme originelle (Braise, mythique, 6) — **Lien de porteur** |
 | **Frappe d'iaijutsu** (magie rapide, rare) | 1 | **2** dégâts à une créature | **3** dégâts | un cran, et la carte la plus jouable du set | Tojiro, le pourfendeur (Braise, mythique, 6) |
 | **Poigne de givre** (magie rapide, commune) | 2 | **2** dégâts + gel | **3** dégâts, gel inchangé | le gel ne s'achète pas au détail | Valkyrie des glaces (Neige, mythique, 6) |
 | **La Grande Pesée** (sorcellerie, rare) | 5 | −3 PV adverse / +3 / pioche 2 | **−4 / +4** | le même verbe : peser, c'est déjà manger | La Dévoreuse (Ténèbres, mythique, 6) |
@@ -77,7 +77,7 @@ mécanique sur des cartes du catalogue.
 | **Javelot du beffroi** (arme, commune) | 2 | porteur **+2/+0** et Attaque ciblée | **+3/+0** et Attaque ciblée | la riposte du Contre-attaquant mord plus fort | Le roi Kusayla (Sable, mythique, 5) |
 | **Cuirasse de sel** (arme, commune) | 2 | porteur **+0/+3** et Esquive | **+0/+4** au lieu de +0/+3 | un cran de défense, rien de plus — le cumul d'Esquive est une règle générale | Bouchra, guerrière des crêtes (Sable, mythique, 2) |
 | **Festin des vaillants** (sorcellerie, commune) | 3 | soigne **2** aux créatures et **2** au sorcier | **3** et **3** | le banquet du Premier Serment | Eirik du Premier Serment (Neige, mythique, 1) |
-| **Hurlement du blizzard** (sorcellerie, rare) | 4 | **2** dégâts à toutes les créatures adverses, gel 15 % | **3** dégâts, gel inchangé | le souffle grandit, pas le froid | Le Géant des banquises (Neige, mythique, 6) |
+| **Hurlement du blizzard** (sorcellerie, rare) | 4 | **2** dégâts à toutes les créatures adverses, gel 8 % | **3** dégâts, gel inchangé | le souffle grandit, pas le froid | Le Géant des banquises (Neige, mythique, 6) |
 | **Le Poids** (magie rapide, commune) | 3 | −**2** PV au sorcier, +2 pour vous | identique **+ −2/−2 à une créature ciblée** | le sort ne change pas, il frappe en plus | La Barbe Noire, la malédiction (Ténèbres, mythique, 5) |
 | **Haut-fond** (magie rapide, commune) | 1 | −**1/−2** jusqu'à la fin du tour | **−2/−3** | la marée monte d'un cran | Le Kraken (Eau, mythique, 8) |
 | **Le Routier** (sorcellerie, inhabituelle) | 3 | pioche **2**, défausse 1 | pioche **3**, défausse 1 | la carte marine porte plus loin | Bakunawa (Eau, mythique, 4) |
@@ -108,9 +108,9 @@ Les formes que prend ce cran :
   table qui s'allume sur la créature quand l'ancre est en jeu, et le sort
   refuse de partir s'il ne reste aucune proie légale ;
 - **le cumul d'un mot-clé à jet** : l'Esquive et le coup critique s'**additionnent**.
-  Les deux valent **25 %** par source ; une créature qui imprime l'Esquive et porte
-  la Cuirasse de sel esquive donc à 50 %, et le Sabre maudit fait passer Kagutsuchi
-  de 25 % à 50 % (×4 conservé). Le Coup critique est **garanti** — sans tirage —
+  Les deux valent **8 %** par source ; une créature qui imprime l'Esquive et porte
+  la Cuirasse de sel esquive donc à 16 %, et le Sabre maudit fait passer Kagutsuchi
+  de 8 % à 16 % (×4 conservé). Le Coup critique est **garanti** — sans tirage —
   contre une créature **déjà blessée** (PV sous son maximum) ; la frappe portée
   au sorcier, elle, repasse toujours par le dé. Le calcul vit dans `recalculerEsquive`,
   le même patron que `recalculerCoupCritique` : il relit la fiche imprimée,
@@ -213,7 +213,7 @@ donné à titre de proposition.
 | **Éclair du marteau** | 2 | 3 dégâts à une créature | **4 dégâts** | LE MAÎTRE DU MARTEAU (Neige, 7) |
 | **Frappe d'iaijutsu** | 1 | 2 dégâts à une créature | **3 dégâts** | Tojiro, le pourfendeur (Braise, 6) |
 | **Poigne de givre** | 2 | 2 dégâts + gel | **3 dégâts**, gel inchangé | Valkyrie des glaces (Neige, 6) |
-| **Hurlement du blizzard** | 4 | 2 dégâts à toutes + 15 % de gel | **3 dégâts** | Géant des banquises (Neige, 6) |
+| **Hurlement du blizzard** | 4 | 2 dégâts à toutes + 8 % de gel | **3 dégâts** | Géant des banquises (Neige, 6) |
 | **Tempête de sable** | 5 | 3 dégâts à toutes les créatures adverses | **4 dégâts** | Le Faucon du zénith (Sable, 5) |
 | **Feux de kitsune** | 5 | 4 dégâts, ou 2 à deux créatures | **5 dégâts / 3 et 3** | Kagutsuchi, Flamme originelle (Braise, 6) |
 | **Nuage de cendres** | 5 | 2 dégâts à toutes + 1 d'écho | **3 + 1 d'écho** | Ifrit al-Ahmar, seigneur des braises (Braise, 5) |
