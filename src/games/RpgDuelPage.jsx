@@ -295,7 +295,7 @@ import {
   rpgCibleAuto,
   rpgChoisirAttaquants,
   rpgContreJouable,
-  rpgEffetsReponseDisponibles, rpgActiverEffetReponse, rpgPreparerContre, rpgPeutPreparerContre, rpgEnvoyerCreatureCimetiere,
+  rpgEffetsReponseDisponibles, rpgActiverEffetReponse, rpgPreparerContre, rpgPeutPreparerContre, rpgDefendre, rpgPeutDefendre, rpgEnvoyerCreatureCimetiere,
   rpgSortACibleValide,
   rpgChampionsActivationLegales,
   rpgCartesRenfortChoisi,
@@ -419,7 +419,7 @@ import {
 } from './rpgCards.js';
 // La ligne de type conserve sa teinte et son texte, sans sceau sur la carte.
 import { classeLigneFamille, SortSceau } from './rpgSortSignature.jsx';
-import { cardArt, cardArtEntite, cardArtFurie, cardArtPaysagePlateau } from './rpgCardArt.js';
+import { cardArt, cardArtEntite, cardArtFurie, cardArtSurTable } from './rpgCardArt.js';
 import {
   ALTERNATIVES_DE_BOUTIQUE,
   ALTERNATIVES_DE_L_ECHELLE,
@@ -478,7 +478,7 @@ function cardColorCostLabel(carte) {
 }
 
 function cardCostLabel(carte) {
-  return `${carte?.cost ?? 0} imprimé`;
+  return `${carte?.cost ?? 0} pièce${carte?.cost > 1 ? 's' : ''} d’or`;
 }
 
 function describeAnnouncedMagicTarget(carte, cibleId, duel, sorcierArtId, sorcierPortraitUrl) {
@@ -690,29 +690,9 @@ function placerApercuSurvol(rectangle, panneau) {
   return { left: `${left}px`, top: `${top}px` };
 }
 
-function ManaCost({ carte, compact = false, showElement = true }) {
+function ManaCost({ carte, compact = false }) {
   if (!carte || carte.cost == null || carte.kind === 'terrain') return null;
-  // La couleur du disque suit le **coût** de la carte (les pips à payer), dans
-  // le même sens que les bandes de son cadre : en main, la couleur lue sur la
-  // carte et celle du coût ne font plus qu'une.
-  const colors = cardCostColors(carte);
-  const hybrid = colors.length > 1 || colors[0] === 'hybride';
-  const teinte = colors[0] ?? carte.element;
-  // Le coût s'imprime sur un **losange** : même pierre taillée que les effets et
-  // que l'hexagone de couleur, à la même taille — la silhouette dit seule ce
-  // qu'on regarde. Un coût hybride reçoit un dégradé de ses deux couleurs.
-  const basesCout = (hybrid ? colors : [teinte]).map((couleur) => ELEMENT_TEINTES[couleur] ?? ELEMENT_TEINTES.braise);
-  return (
-    <span
-      className={`rpg-mana-cost rpg-mana-cost--${hybrid ? 'hybride' : teinte}${compact ? ' is-compact' : ''} is-plaque`}
-      style={hybrid ? { '--rpg-hybrid-cost-bg': cardHybridGradient({ colors }) } : undefined}
-      aria-label={`Coût : ${cardCostLabel(carte)}`}
-    >
-      <PlaqueForme forme="diamant" bases={basesCout} />
-      <b>{carte.cost}</b>
-      {!hybrid && showElement && <i aria-hidden="true"><GlyphePierreElement element={teinte} /></i>}
-    </span>
-  );
+  return <span className={`rpg-mana-cost rpg-mana-cost--or${compact ? ' is-compact' : ''}`} aria-label={`Coût : ${carte.cost} pièce${carte.cost > 1 ? 's' : ''} d’or`}><b>{carte.cost}</b></span>;
 }
 
 function WizardManaCounters({ mana }) {
@@ -2487,6 +2467,7 @@ export function elementCapteurPourAnimation({
  */
 export function FantomeCarteDetruite({ effet, tableRef, onTermine = null, effetNefaste = null }) {
   const carteDetruite = cardById(effet.cardId);
+  const faceTable = effet.faceTable ?? { src: cardArt(effet.cardId), paysage: false, prolonge: false };
   // Le MOBA ancre le même fantôme à une case responsive plutôt qu'à des
   // coordonnées mesurées sur la table classique.
   const geometrie = effet.pleinEmplacement
@@ -2587,7 +2568,8 @@ export function FantomeCarteDetruite({ effet, tableRef, onTermine = null, effetN
           '--rpg-abordage-y': `${vecteur?.dy ?? 0}px`,
         }}
       >
-        <img src={cardArt(effet.cardId)} alt="" />
+        {faceTable.paysage && <img className="rpg-card-destruction-fx__fond" src={faceTable.src} alt="" />}
+        <img className={`rpg-card-destruction-fx__art${faceTable.paysage ? ' is-paysage' : ''}${faceTable.prolonge ? ' is-prolonge' : ''}`} src={faceTable.src} alt="" />
         <RpgEffetNefaste token={effetNefaste} />
         <b>{effet.name}</b>
         {prise && vecteur && <LiensAbordageCarte effet={effet} />}
@@ -3103,7 +3085,7 @@ function InfobulleEffetActive({ id, carte, texte, titre = 'Effet activé', bouto
 
 // Hors de la carte et de ses rangées rognées : les deux boutons restent de
 // vraies commandes indépendantes, même sur une carte équipée ou animée.
-function MenuActionsCreature({ cardRef, carte, onAttaquer, onActiver, onFermer, onEnvoyerCimetiere, onPreparerContre, contrePrepare, contrePreparationPossible = true, peutAttaquer = true }) {
+function MenuActionsCreature({ cardRef, carte, onAttaquer, onActiver, onFermer, onEnvoyerCimetiere, onPreparerContre, onDefendre, defensePossible, contrePrepare, contrePreparationPossible = true, peutAttaquer = true }) {
   const infobulleId = useId();
   const infobulleCimetiereId = useId();
   const boutonEffetRef = useRef(null);
@@ -3162,7 +3144,7 @@ function MenuActionsCreature({ cardRef, carte, onAttaquer, onActiver, onFermer, 
 
   if (!hote) return null;
   return createPortal(
-    <div ref={menuRef} className="rpg-card__effet-menu" role="group" aria-label="Actions de la créature"
+    <div ref={menuRef} className="rpg-card__effet-menu" role="group" aria-label={carte?.kind === 'site' ? 'Actions du site' : 'Actions de la créature'}
       onPointerDown={(event) => event.stopPropagation()}
       onKeyDown={(event) => {
         if (event.key === 'Escape' && onFermer) {
@@ -3181,9 +3163,10 @@ function MenuActionsCreature({ cardRef, carte, onAttaquer, onActiver, onFermer, 
         onClick={(event) => { event.stopPropagation(); onActiver(); }}>
         <span className="rpg-activation-bolt" aria-hidden="true"><RpgEclairActivation /></span>
       </button>}
+      {onDefendre && <button type="button" className="rpg-card__effet-btn rpg-card__effet-btn--defense" aria-label="Défendre" disabled={!defensePossible} title="Renonce à attaquer : bouclier et esquive jusqu’au prochain tour" onClick={(event) => { event.stopPropagation(); onDefendre(); }}><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22"><path fill="currentColor" d="M12 2 3 5v6c0 5.4 3.8 9.4 9 11 5.2-1.6 9-5.6 9-11V5zm0 3 6 2v4c0 3.8-2.3 6.6-6 8-3.7-1.4-6-4.2-6-8V7z"/></svg></button>}
       {onPreparerContre && <button type="button" className="rpg-card__effet-btn rpg-card__effet-btn--oeil" aria-label={contrePrepare ? 'Contre préparé' : 'Préparer le contre'} aria-pressed={Boolean(contrePrepare)} disabled={contrePrepare || !contrePreparationPossible} title={contrePrepare ? 'Contre préparé jusqu’à votre prochain tour' : contrePreparationPossible ? 'Préparer le contre pour le tour adverse' : 'Contre indisponible pour cette créature'} onClick={(event) => { event.stopPropagation(); onPreparerContre(); }}>👁</button>}
-      {onEnvoyerCimetiere && <button ref={boutonCimetiereRef} type="button" className="rpg-card__effet-btn rpg-card__effet-btn--cimetiere" aria-label="Envoyer la créature au cimetière" aria-describedby={infoCimetiere ? infobulleCimetiereId : undefined} onMouseEnter={() => setInfoCimetiere(true)} onMouseLeave={() => setInfoCimetiere(false)} onFocus={() => setInfoCimetiere(true)} onBlur={() => setInfoCimetiere(false)} onClick={(event) => { event.stopPropagation(); onEnvoyerCimetiere(); }}>☠</button>}
-      {infoCimetiere && onEnvoyerCimetiere && <InfobulleEffetActive id={infobulleCimetiereId} texte="Envoyer la créature au cimetière." titre={null} boutonRef={boutonCimetiereRef} hote={hote.closest('.rpg-battle') ?? hote.ownerDocument.body} />}
+      {onEnvoyerCimetiere && <button ref={boutonCimetiereRef} type="button" className="rpg-card__effet-btn rpg-card__effet-btn--cimetiere" aria-label={carte?.kind === 'site' ? 'Envoyer le site au cimetière' : 'Envoyer la créature au cimetière'} aria-describedby={infoCimetiere ? infobulleCimetiereId : undefined} onMouseEnter={() => setInfoCimetiere(true)} onMouseLeave={() => setInfoCimetiere(false)} onFocus={() => setInfoCimetiere(true)} onBlur={() => setInfoCimetiere(false)} onClick={(event) => { event.stopPropagation(); onEnvoyerCimetiere(); }}>☠</button>}
+      {infoCimetiere && onEnvoyerCimetiere && <InfobulleEffetActive id={infobulleCimetiereId} texte={carte?.kind === 'site' ? 'Envoyer le site au cimetière.' : 'Envoyer la créature au cimetière.'} titre={null} boutonRef={boutonCimetiereRef} hote={hote.closest('.rpg-battle') ?? hote.ownerDocument.body} />}
       {infobulleVisible && onActiver && carte && <InfobulleEffetActive id={infobulleId} carte={carte} boutonRef={boutonEffetRef}
         hote={hote.closest('.rpg-battle') ?? hote.ownerDocument.body} onEntrer={afficherInfobulle} onSortir={fermerInfobulle} />}
     </div>, hote,
@@ -3255,6 +3238,8 @@ export function TableCard({
   onAttaquerMenu = null,
   onEnvoyerCimetiere = null,
   onPreparerContre = null,
+  onDefendre = null,
+  defensePossible = true,
   contrePreparationPossible = true,
   effetMenuOuvert = false,
   onFermerMenuEffet = null,
@@ -3270,7 +3255,7 @@ export function TableCard({
   const carte = moba ? rpgMobaCartePourApercu(cardById(entite.carteId)) : cardById(entite.carteId);
   const estSite = carte?.kind === 'site';
   const siteEveille = rpgSiteEveille(entite);
-  const siteCube = estSite && !siteEveille;
+  const siteCube = estSite;
   // Un Défenseur porte le signal orange de priorité.
   // Les propriétés d'entité tiennent compte des capacités acquises ou perdues.
   const auraGarde = !estSite && estDefenseur(entite);
@@ -3315,7 +3300,7 @@ export function TableCard({
   const activationEnAttente = Boolean(activation && rpgActivationAttendProchainTour(entite));
   // Les commandes sortent de la carte et de ses conteneurs rognés.
   const boutonEffetVisible = Boolean(!ascensionSelection && cote === 'joueur' && effetMenuOuvert
-    && ((activation && onActiver && activationDispo) || onEnvoyerCimetiere || onPreparerContre));
+    && ((activation && onActiver && activationDispo) || onEnvoyerCimetiere || onPreparerContre || onDefendre));
   const malInvocation = !estSite && rpgSouffreMalInvocation(entite);
   const [blockDropHover, setBlockDropHover] = useState(false);
   const [entreeEnCours, setEntreeEnCours] = useState(!entreeDifferee);
@@ -3378,9 +3363,9 @@ export function TableCard({
   // Une version paysage dédiée conserve la face choisie ou la face Furie.
   // Si elle n'existe pas encore, le repli montre le portrait entier, sans zoom.
   const estCartePaysage = Boolean(caseEssai && largeurEntite(entite) > 1);
-  const artPortrait = entite.furieDeclenchee ? cardArtFurie(carte) : cardArtEntite(entite);
-  const artTable = estCartePaysage ? (cardArtPaysagePlateau(entite, largeurEntite(entite)) ?? artPortrait) : artPortrait;
-  const artTableProlonge = estCartePaysage && artTable.includes('/cards/landscape/plein/');
+  const faceTable = cardArtSurTable(entite, estCartePaysage ? largeurEntite(entite) : 1);
+  const artTable = faceTable.src;
+  const artTableProlonge = faceTable.prolonge;
   const carteRendue = (
     <button
       ref={cardRef}
@@ -3664,7 +3649,7 @@ export function TableCard({
   // La prisonnière et les cartes d'armes vivent derrière la créature, dans
   // une boîte de la taille d'une case. Les armes sont des boutons séparés :
   // leur consultation ne déclenche jamais l'action de combat du porteur.
-  const menuActions = boutonEffetVisible && <MenuActionsCreature cardRef={cardRef} carte={carte} peutAttaquer={!estDefenseur(entite)} onAttaquer={onAttaquerMenu ?? onClick} onActiver={activationDispo && activation && activation.effet?.type !== 'contresort' ? onActiver : null} onEnvoyerCimetiere={onEnvoyerCimetiere} onPreparerContre={onPreparerContre} contrePrepare={entite.contrePrepare} contrePreparationPossible={contrePreparationPossible} onFermer={onFermerMenuEffet} />;
+  const menuActions = boutonEffetVisible && <MenuActionsCreature cardRef={cardRef} carte={carte} peutAttaquer={!estSite && !estDefenseur(entite)} onAttaquer={onAttaquerMenu ?? onClick} onActiver={activationDispo && activation && activation.effet?.type !== 'contresort' ? onActiver : null} onEnvoyerCimetiere={onEnvoyerCimetiere} onPreparerContre={onPreparerContre} onDefendre={onDefendre} defensePossible={defensePossible} contrePrepare={entite.contrePrepare} contrePreparationPossible={contrePreparationPossible} onFermer={onFermerMenuEffet} />;
   if (!prisonniereCarte && !cartesArmes.length) return <>{carteRendue}{menuActions}</>;
   return (
     <>
@@ -7018,6 +7003,12 @@ const libellePacteEtage = libellePacte;
 // The MOBA reuses the same card and detail rendering as the classic table.
 export const RPG_RENDU_MOBA = Object.freeze({ AnnonceTour, HoverCardPreview, dureeAnnonceTour: RPG_ANNONCE_TOUR_DUREE, TableCard, ManaCost, CardStatIcon, CarteMulligan, ApercuCarteAppuiLong, SpellAnnouncement, FantomeCarteDetruite, CercleMagique, FaceDownHand, CardPile, CimetiereCarousel, RoueDeFeu, TempeteSable, EclairDuMarteau, FluxManaTrack, FullscreenIcon, BlockerArrows, ChoixManaEssai, VolumesDuel, PhaseTrack, CombatFeedEvent });
 
+// Un coup peut être entièrement absorbé sans faire baisser les points de vie.
+function campTouche(avant, apres) {
+  return Boolean(avant && apres && ((apres.pv ?? 0) < (avant.pv ?? 0)
+    || (apres.bouclier ?? 0) < (avant.bouclier ?? 0)));
+}
+
 export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance = 2, rng = Math.random, variantesPlateaux = false, pvp = null } = {}) {
   const modePvp = Boolean(pvp);
   const pvpRef = useRef(pvp);
@@ -7194,8 +7185,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     pvpSeqAppliqueRef.current = pvp.seq ?? pvpSeqAppliqueRef.current;
 
     animerModificationsChamp(champAvant, entrant.combatDeclare?.attaquants ?? [], 0);
-    if ((entrant.joueur?.pv ?? 0) < (avant.joueur?.pv ?? 0)) declencherImpactEcran('received');
-    if ((entrant.sorcier?.pv ?? 0) < (avant.sorcier?.pv ?? 0)) declencherImpactEcran('dealt');
+    const direct = avant.combatDeclare?.cibleIndividuelle?.cibleId === null && !entrant.combatDeclare;
+    if (campTouche(avant.joueur, entrant.joueur)) declencherImpactEcran('received', { attaqueDirecte: direct });
+    if (campTouche(avant.sorcier, entrant.sorcier)) declencherImpactEcran('dealt', { attaqueDirecte: direct });
 
     const retoursTenacite = rpgRetoursTenaciteEntreEtats(avant, entrant);
     jouerVoixArrivees(retoursTenacite.filter((entree) => entree.cote === 'joueur'));
@@ -9180,7 +9172,13 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           if (prochain.phase === 'blocage' && prochain.combatDeclare?.cote === 'sorcier') {
             prochain.fenetreReponse = true;
           }
-          jouerVoixArrivees(rpgRetoursTenaciteEntreEtats(duelRef.current, prochain));
+          const avant = duelRef.current;
+          jouerVoixArrivees(rpgRetoursTenaciteEntreEtats(avant, prochain));
+          if (intention.type === 'bloquer' && avant?.combatDeclare) {
+            const direct = avant.combatDeclare.cibleIndividuelle?.cibleId === null && !prochain.combatDeclare;
+            if (campTouche(avant.joueur, prochain.joueur)) declencherImpactEcran('received', { attaqueDirecte: direct });
+            if (campTouche(avant.sorcier, prochain.sorcier)) declencherImpactEcran('dealt', { attaqueDirecte: direct });
+          }
           duelRef.current = prochain;
           if (reponse.seq !== undefined) pvpSeqAppliqueRef.current = reponse.seq;
         }
@@ -11043,15 +11041,15 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     timerVolRef.current = timer;
   };
 
-  const declencherImpactEcran = (mode) => {
+  const declencherImpactEcran = (mode, { attaqueDirecte = false } = {}) => {
     if (timerImpactRef.current) window.clearTimeout(timerImpactRef.current);
     const token = ++sequenceImpactRef.current;
-    setImpactEcran({ mode, variante: token % 2 ? 'a' : 'b', token });
+    setImpactEcran({ mode, attaqueDirecte, variante: token % 2 ? 'a' : 'b', token });
     const timer = window.setTimeout(() => {
       if (timerImpactRef.current !== timer) return;
       timerImpactRef.current = null;
       setImpactEcran((current) => current?.token === token ? null : current);
-    }, mode === 'combat' ? dureeAnimation(900) : 900);
+    }, mode === 'combat' || attaqueDirecte ? dureeAnimation(900) : 900);
     timerImpactRef.current = timer;
   };
 
@@ -11196,6 +11194,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         cardId: entite.carteId,
         name: entite.name,
         isTerrain: entite.isTerrain,
+        // Garder la face visible avant la mutation : paysage, Furie et
+        // illustration choisie ne doivent pas changer pendant la disparition.
+        faceTable: cardArtSurTable(entite, !entite.isTerrain && etat.modeMana === RPG_MODE_MANA_ESSAI
+          ? largeurEntite(entite) : 1),
         // Le camp dit à qui la carte retourne : seule la vôtre doit attendre
         // la fin du tourbillon avant de reparaître dans votre main.
         camp: entite.camp ?? 'joueur',
@@ -13027,6 +13029,11 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     jouerSfx(res.ok ? 'select' : 'erreur');
     force();
   };
+  const defendreCreature = (entite) => {
+    const res = rpgDefendre(duel, 'joueur', entite.id);
+    if (res.ok) { if (modePvp) void envoyerIntentionPvp({ type: 'defendre', entiteId: entite.id }); setMenuEffetEntiteId(null); }
+    jouerSfx(res.ok ? 'select' : 'erreur'); force();
+  };
   const preparerContre = (entite) => {
     const res = rpgPreparerContre(duel, 'joueur', entite.id);
     if (res.ok) {
@@ -13249,7 +13256,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       return;
     }
     if (monTour && !phase && !cibleAttaqueEnCours && !combatEntrant && !reponseActive
-      && !activationEnCours && cardById(entite.carteId)?.kind !== 'site'
+      && !activationEnCours
       && menuEffetEntiteId !== entite.id) {
       setMenuEffetEntiteId(entite.id);
       jouerSfx('select');
@@ -13474,8 +13481,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
             duelRef.current = structuredClone(reponse.etat);
             pvpSeqAppliqueRef.current = reponse.seq ?? pvpSeqAppliqueRef.current;
             animerModificationsChamp(champAvantAttaque, ids, 0);
-            if ((reponse.etat.sorcier?.pv ?? 0) < (avant?.sorcier?.pv ?? 0)) declencherImpactEcran('dealt');
-            if ((reponse.etat.joueur?.pv ?? 0) < (avant?.joueur?.pv ?? 0)) declencherImpactEcran('received');
+            if (campTouche(avant?.sorcier, reponse.etat.sorcier)) declencherImpactEcran('dealt', { attaqueDirecte: true });
+            if (campTouche(avant?.joueur, reponse.etat.joueur)) declencherImpactEcran('received', { attaqueDirecte: true });
           }
         })
         .finally(() => {
@@ -13741,7 +13748,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     }
     animerModificationsChamp(champAvant, res.annule ? [] : [id], debutJournal);
     for (const son of rpgSonsResolutionCombat(res.resume)) jouerSfx(son.nom, son.delai);
-    if (res.resume.frappeSorcier > 0) declencherImpactEcran(cote === 'joueur' ? 'dealt' : 'received');
+    if (res.resume.frappeSorcier > 0 || res.resume.frappeSorcierAbsorbee > 0) {
+      declencherImpactEcran(cote === 'joueur' ? 'dealt' : 'received', { attaqueDirecte: true });
+    }
     setCombatEntrant(null); setCibleEnCours(null); setBloqueurSelectionne(null);
     if (!res.annule) signalerTutoriel(cote === 'joueur' ? 'attaque-confirmee' : 'combat-adverse-resolu', { entites: [id], attaquants: [id] });
     if (cote === 'joueur' && res.choisirNouvelleCible) {
@@ -13827,7 +13836,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     if (!modePvp) duel.combatDeclare = null;
     setCombatEntrant(null);
     setCibleEnCours(null);
-    if (frappeDirecte) declencherImpactEcran('received');
+    if (frappeDirecte) declencherImpactEcran('received', { attaqueDirecte: true });
     signalerTutoriel('combat-adverse-resolu', { attaquants: attaquantsVivants });
     if (!modePvp) apresCombatSorcier();
     force();
@@ -13928,7 +13937,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     ]));
     declencherLignesCharge('joueur', attaquantsVivants, ciblesChargeJoueur, champAvantAttaque);
     animerModificationsChamp(champAvantAttaque, attaquantsVivants, debutJournalDestructions);
-    if (res.resume.frappeSorcier > 0) declencherImpactEcran('dealt');
+    if (res.resume.frappeSorcier > 0) declencherImpactEcran('dealt', { attaqueDirecte: true });
     rpgFermerFenetreReponse(duel);
     setCombatEntrant(null);
     setCibleEnCours(null);
@@ -14854,6 +14863,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         onPointerDownCapture={() => unlockSfx()}
         className={`card-table card-table--plateau-${plateau.id}${plateauDecoupe ? ' card-table--decoupee' : ''}${carteGlissee ? ' is-card-dragging' : ''}${carteGlissee && cartePrendUneCase(cardById(carteGlissee)) ? ' is-dragging-creature' : ''}${poseEnCours ? ' is-choix-emplacement' : ''}${zoneSortEnCours ? ' is-choix-zone' : ''}${surZoneDepot ? ' is-drop-target' : ''}${bloqueurGlisse ? ' is-blocker-dragging' : ''}${carteEnVol ? ' is-card-flight-active' : ''}${impactEcran ? ` ${impactEcran.mode === 'combat' ? 'rpg-combat-screen-shake' : 'rpg-screen-shake'}--${impactEcran.variante}` : ''}${impactEcran?.mode === 'received' ? ` rpg-screen-hit--${impactEcran.variante}` : ''}`}
         data-screen-impact={impactEcran?.mode ?? undefined}
+        data-screen-attaque-directe={impactEcran?.attaqueDirecte ? 'true' : undefined}
         data-anim-reduite={rpgAnimationsReduites(animReduite) ? 'true' : undefined}
         data-anim-vitesse={String(vitesseAnim)}
         data-screen-impact-token={impactEcran?.token ?? undefined}
@@ -15204,7 +15214,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           title={modePvp ? nomSorcierAdverse : 'Le sorcier adverse'}
           aria-label={`${nomSorcierAdverse} : ${duel.sorcier.pv} points de vie${duel.sorcier.bouclier ? `, ${duel.sorcier.bouclier} de bouclier` : ''}`}>
           <span className={`rpg-wizard-plate__avatar rpg-wizard-plate__avatar--ennemi${eclatementPlateauEnnemi ? ' is-eclatant' : ''}`} data-scene-avatar="ennemi" aria-hidden="true"><img src={avatarPlateauAdverse} data-personnage={personnageSorcier ?? undefined} alt="" />{eclatementPlateauEnnemi && <RpgAvatarEclatement image={avatarPlateauAdverse} camp="ennemi" replique={repliqueAdverse} />}</span>
-          <span className="rpg-wizard-plate__enemy-name">{nomSorcierAdverse}</span>
+          <span className="rpg-gold-counter" aria-label={`${duel.sorcier.or ?? 0} pièces d’or adverses`}>🪙 {duel.sorcier.or ?? 0}</span><span className="rpg-wizard-plate__enemy-name">{nomSorcierAdverse}</span>
           <span className="rpg-wizard-plate__identity">
             <strong>{modePvp ? nomSorcierAdverse : etageHistoire ? etageHistoire.nom : tutorielActif ? 'SORCIER D’ENTRAÎNEMENT' : 'LE SORCIER'}</strong>
             <small>{etageHistoire ? etageHistoire.fonction : tutorielActif ? 'Partie guidée · sans pression' : `${deckAdverseAffiche.name} · ${deckColorLabel(deckAdverseAffiche)}`}</small>
@@ -15386,7 +15396,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                       ascensionSelection={selectionAscension.pourCreature(duel, 'sorcier', entite, reserveAscensionDisponible)}
                       activationDispo={proprietaire === 'joueur' && monTour && !phase && !cibleEnCours && !cibleAttaqueEnCours && !combatEntrant && !reponseActive && rpgPeutActiverCapacite(duel, 'joueur', entite.id)}
                       onActiver={proprietaire === 'joueur' ? () => { setMenuEffetEntiteId(null); activerCapacite(entite); } : null}
-                      onEnvoyerCimetiere={proprietaire === 'joueur' && monTour && !phase && !cibleEnCours && !cibleAttaqueEnCours && !combatEntrant && !reponseActive && cardById(entite.carteId)?.kind !== 'site' ? () => envoyerCreatureCimetiere(entite) : null}
+                      onDefendre={proprietaire === 'joueur' && monTour && !phase && !cibleEnCours && !cibleAttaqueEnCours && !combatEntrant && !reponseActive && cardById(entite.carteId)?.kind !== 'site' ? () => defendreCreature(entite) : null}
+                      defensePossible={rpgPeutDefendre(duel, 'joueur', entite.id)}
+                      onEnvoyerCimetiere={proprietaire === 'joueur' && monTour && !phase && !cibleEnCours && !cibleAttaqueEnCours && !combatEntrant && !reponseActive ? () => envoyerCreatureCimetiere(entite) : null}
                       onPreparerContre={proprietaire === 'joueur' && cardById(entite.carteId)?.activation?.effet?.type === 'contresort' ? () => preparerContre(entite) : null}
                       contrePreparationPossible={proprietaire === 'joueur' && rpgPeutPreparerContre(duel, 'joueur', entite.id)}
                       effetMenuOuvert={proprietaire === 'joueur' && menuEffetEntiteId === entite.id}
@@ -15523,7 +15535,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                         && !combatEntrant && !reponseActive
                         && (activationEnCours === entite.id || rpgPeutActiverCapacite(duel, 'joueur', entite.id)))}
                       onActiver={() => { setMenuEffetEntiteId(null); activerCapacite(entite); }}
-                      onEnvoyerCimetiere={monTour && !phase && !cibleEnCours && !cibleAttaqueEnCours && !combatEntrant && !reponseActive && proprietaire === 'joueur' && cardById(entite.carteId)?.kind !== 'site' ? () => envoyerCreatureCimetiere(entite) : null}
+                      onDefendre={monTour && !phase && !cibleEnCours && !cibleAttaqueEnCours && !combatEntrant && !reponseActive && proprietaire === 'joueur' && cardById(entite.carteId)?.kind !== 'site' ? () => defendreCreature(entite) : null}
+                      defensePossible={rpgPeutDefendre(duel, 'joueur', entite.id)}
+                      onEnvoyerCimetiere={monTour && !phase && !cibleEnCours && !cibleAttaqueEnCours && !combatEntrant && !reponseActive && proprietaire === 'joueur' ? () => envoyerCreatureCimetiere(entite) : null}
                       onPreparerContre={proprietaire === 'joueur' && cardById(entite.carteId)?.activation?.effet?.type === 'contresort' ? () => preparerContre(entite) : null}
                       contrePreparationPossible={rpgPeutPreparerContre(duel, 'joueur', entite.id)}
                       effetMenuOuvert={menuEffetEntiteId === entite.id}
@@ -15884,7 +15898,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           data-soin={soinJoueur ? soinJoueur.montant : undefined}
           data-tutorial-target={cibleTutoriel('player-health') ? 'player-health' : undefined}>
           <span className={`rpg-wizard-plate__avatar rpg-wizard-plate__avatar--joueur${eclatementPlateauJoueur ? ' is-eclatant' : ''}`} data-scene-avatar="joueur" aria-hidden="true"><img src={avatarPlateauJoueur} alt="" />{eclatementPlateauJoueur && <RpgAvatarEclatement image={avatarPlateauJoueur} camp="joueur" replique={repliqueJoueur} />}</span>
-          <span className="rpg-wizard-plate__profile-name">{nomJoueurAffiche}</span>
+          <span className="rpg-gold-counter" aria-label={`${duel.joueur.or ?? 0} pièces d’or`}>🪙 {duel.joueur.or ?? 0}</span><span className="rpg-wizard-plate__profile-name">{nomJoueurAffiche}</span>
           <span className="rpg-wizard-plate__identity"><strong>{modePvp ? nomJoueurAffiche : 'VOUS'}</strong><small>{deckJoueurAffiche.name} · {deckColorGlyph(deckJoueurAffiche)} {deckColorLabel(deckJoueurAffiche)}</small></span>
           <PlaqueVie
             pv={duel.joueur.pv}
@@ -16352,7 +16366,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                     ...(piocheEnCours ? { '--rpg-draw-delay': `${piocheEnCours.delay}ms` } : {}),
                     ...styleVol,
                   }}
-                  title={carte.kind === 'arme' ? `Jouable à partir du tour ${Math.max(1, Number(carte.cost) || 0)}, sans dépense de mana.` : ['creature', 'hero'].includes(carte.kind) && !carte.ascension ? `Invocation normale à partir du tour ${Math.max(1, Number(carte.cost) || 0)} ; les invocations spéciales ignorent cette limite.` : undefined}
+                  title={carte.kind === 'arme' ? `Coûte ${carte.cost} pièces d’or.` : ['creature', 'hero'].includes(carte.kind) && !carte.ascension ? `Coûte ${carte.cost} pièces d’or.` : undefined}
                   data-draw-token={piocheEnCours?.token}
                   data-card-id={carteId}
                   data-hand-index={i}
@@ -16371,7 +16385,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                   data-lien-actif={lienActifMain ? 'true' : undefined}
                   data-pose-en-cours={poseEnCours?.carteId === carteId && groupe.indices.includes(poseEnCours.handIndex) ? 'true' : undefined}
                   data-retour-deck={retourDeckChoisis.includes(`${carteId}#${i}`) ? 'choisie' : retourDeckEnCours?.carteId === carteId && groupe.indices.includes(retourDeckEnCours.handIndex) ? 'source' : undefined}
-                  aria-label={`${carte.name}${exemplaires > 1 ? ` — pile de ${exemplaires} exemplaires identiques` : ''} — ${cardFaceTypeLine(carte)} — couleur ${cardColorLabel(carte)}${estTerrain || carte.cost == null ? '' : ` — coût ${cardCostLabel(carte)}`}${carte.text ? ` — ${texteCombatIndividuel(carte)}` : ''}${carte.kind === 'arme' ? ` — jouable à partir du tour ${Math.max(1, Number(carte.cost) || 0)}` : ['creature', 'hero'].includes(carte.kind) && !carte.ascension ? ` — invocation normale à partir du tour ${Math.max(1, Number(carte.cost) || 0)}` : ''} — cliquer pour ${defausseOuverte ? 'défausser cette carte' : carte.kind === 'magie' ? 'lancer le sort' : cartePrendUneCase(carte) && duel.modeMana === RPG_MODE_MANA_ESSAI ? 'choisir son emplacement sur le champ' : 'la jouer'}${defausseOuverte ? '' : jouable ? `${embuscadeJouable ? ', Invocation spéciale disponible' : ', jouable'} (ou glisser-déposer sur une case)` : ', indisponible pour le moment'}`}
+                  aria-label={`${carte.name}${exemplaires > 1 ? ` — pile de ${exemplaires} exemplaires identiques` : ''} — ${cardFaceTypeLine(carte)} — couleur ${cardColorLabel(carte)}${estTerrain || carte.cost == null ? '' : ` — coût ${cardCostLabel(carte)}`}${carte.text ? ` — ${texteCombatIndividuel(carte)}` : ''}${carte.cost != null ? ` — ${carte.cost} pièces d’or` : ''} — cliquer pour ${defausseOuverte ? 'défausser cette carte' : carte.kind === 'magie' ? 'lancer le sort' : cartePrendUneCase(carte) && duel.modeMana === RPG_MODE_MANA_ESSAI ? 'choisir son emplacement sur le champ' : 'la jouer'}${defausseOuverte ? '' : jouable ? `${embuscadeJouable ? ', Invocation spéciale disponible' : ', jouable'} (ou glisser-déposer sur une case)` : ', indisponible pour le moment'}`}
                 >
                   <img className="rpg-hand__img" src={cardArt(carte)} alt="" aria-hidden="true" />
                   {rechercheVisuelle?.carteId === carteId && groupe.indices.includes(rechercheVisuelle.index) && <span key={rechercheVisuelle.token} className="rpg-trace-recherche" aria-hidden="true" />}

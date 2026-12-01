@@ -1,5 +1,4 @@
-/* Le bouton garde la géométrie de la case (et son accès à l'aperçu) ; seul
-   le diorama est réduit, pour ne pas déplacer les autres cartes du plateau. */
+/* La face carrée reste centrée dans sa case sans modifier l'occupation du plateau. */
 .rpg-battle .card-row .rpg-card--site,
 .moba .moba__real-slot .rpg-card--site.moba__slot,
 .moba .moba__slot.rpg-card--site {
@@ -19,13 +18,12 @@
 .rpg-card--site.rpg-card--elem-tenebres { --site-pierre: #836295; }
 .rpg-site-cube {
   position: absolute;
-  width: 65%;
+  width: 80%;
   aspect-ratio: 1;
-  left: 17.5%;
-  top: 20%;
+  left: 10%;
+  top: 50%;
   z-index: 2;
-  transform: perspective(240px) rotateX(32deg) rotateZ(-8deg);
-  transform-style: preserve-3d;
+  transform: translateY(-50%);
   pointer-events: none;
 }
 .rpg-site-cube__face {
@@ -40,21 +38,6 @@
 .rpg-site-cube__face img { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* Le phénix occupe le haut de la peinture : ne pas couper sa tête et ses ailes dans la face carrée. */
 .rpg-site-cube[data-site-carte="sanctuaire-du-phoenix"] .rpg-site-cube__face img { object-position: center top; }
-.rpg-site-cube__face::before, .rpg-site-cube__face::after {
-  content: '';
-  position: absolute;
-  background: linear-gradient(135deg, var(--site-pierre), #151316 80%);
-  border: 1px solid #151014;
-}
-.rpg-site-cube__face::before {
-  left: -2px; right: -2px; height: 26%; top: 100%;
-  transform-origin: top; transform: rotateX(-90deg);
-}
-.rpg-site-cube__face::after {
-  top: -2px; bottom: -2px; width: 26%; left: 100%;
-  transform-origin: left; transform: rotateY(90deg);
-  filter: brightness(.72);
-}
 .rpg-card--site .rpg-card__compteurs-creature {
   position: absolute; top: 50%; left: 50%; z-index: 6;
   display: flex; transform: translateX(-50%); pointer-events: none;

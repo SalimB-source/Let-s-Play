@@ -5853,6 +5853,11 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   animation: rpg-card-destroy .72s ease-in both;
 }
 .rpg-card-destruction-fx > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Le fantôme reprend la même face que la carte sur la table. Les portraits
+   de repli restent entiers ; seul leur décor flouté remplit les bords. */
+.rpg-card-destruction-fx > .rpg-card-destruction-fx__fond { object-fit: cover; filter: blur(8px) brightness(.55); }
+.rpg-card-destruction-fx > .rpg-card-destruction-fx__art.is-paysage { object-fit: contain; }
+.rpg-card-destruction-fx > .rpg-card-destruction-fx__art.is-prolonge { object-fit: cover; }
 .rpg-card-destruction-fx::before {
   content: "";
   position: absolute;
@@ -7094,6 +7099,14 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
    pour relancer l'animation même lors de deux impacts rapprochés. */
 .card-table.rpg-screen-shake--a { animation: rpg-screen-shake-a .56s cubic-bezier(.36, .07, .19, .97) both; }
 .card-table.rpg-screen-shake--b { animation: rpg-screen-shake-b .56s cubic-bezier(.36, .07, .19, .97) both; }
+/* Une attaque directe frappe après la charge ; la secousse suit aussi la
+   vitesse choisie, sans retarder les impacts de sorts et de capacités. */
+.card-table.rpg-screen-shake--a[data-screen-attaque-directe="true"] {
+  animation: rpg-screen-shake-a calc(.56s * var(--rpg-anim-scale, 1)) cubic-bezier(.36, .07, .19, .97) calc(.18s * var(--rpg-anim-scale, 1)) both;
+}
+.card-table.rpg-screen-shake--b[data-screen-attaque-directe="true"] {
+  animation: rpg-screen-shake-b calc(.56s * var(--rpg-anim-scale, 1)) cubic-bezier(.36, .07, .19, .97) calc(.18s * var(--rpg-anim-scale, 1)) both;
+}
 /* La charge atteint sa cible vers 0,2 s : secouer à l'impact, pas à la
    déclaration. Les deux noms relancent le geste lors de coups rapprochés. */
 .card-table.rpg-combat-screen-shake--a,
@@ -7203,6 +7216,8 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   }
 }
 
+.rpg-battle.is-reduced .card-table.rpg-screen-shake--a,
+.rpg-battle.is-reduced .card-table.rpg-screen-shake--b,
 .rpg-battle.is-reduced .card-table.rpg-combat-screen-shake--a,
 .rpg-battle.is-reduced .card-table.rpg-combat-screen-shake--b,
 .rpg-battle.is-reduced .moba__surface.rpg-combat-screen-shake--a,
@@ -17343,3 +17358,19 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   pointer-events: auto;
 }
 .rpg-card__effet-infobulle strong { color: #f4d794; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+
+/* Pièce universelle : le coût ne dépend plus de la couleur. */
+.rpg-battle .rpg-mana-cost.rpg-mana-cost--or {
+  display: grid; place-items: center; border-radius: 50%;
+  border: 2px solid #f8d578;
+  background: radial-gradient(circle at 32% 25%, #fff0ac 0%, #dcae48 38%, #80511b 76%, #e4bf62 100%);
+  color: #3c2409; box-shadow: inset 0 0 0 2px #9c6b22, 0 2px 5px #000a;
+  text-shadow: 0 1px #ffe9a2; font-weight: 900;
+}
+.rpg-gold-counter { display: inline-block; color: #ffe29b; font-weight: 800; white-space: nowrap; text-shadow: 0 1px 3px #000; }
+.rpg-card__effet-btn--defense { color: #e9d08b; }
+.rpg-wizard-plate > .rpg-gold-counter {
+  position: absolute; z-index: 5; right: 4px; bottom: 2px;
+  padding: 1px 4px; border-radius: 8px; background: rgba(20, 14, 5, .9);
+  font: 800 10px/1.2 var(--mono, monospace); pointer-events: none;
+}

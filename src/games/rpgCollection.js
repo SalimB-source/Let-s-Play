@@ -93,7 +93,7 @@ const REVELATIONS_HISTORIQUES = {
   'listes-2': ['braisier-du-souk'],
   // La guerrière des crêtes descend la montagne avec les gardiennes des ksour :
   // le Sable apprend le tempo de la chèvre de guerre.
-  'listes-3': ['amani-des-ksour', 'bouchra-guerriere-des-cretes', 'tempete-de-sable', 'masque-du-guetteur'],
+  'listes-3': ['caravansarail-des-dinars', 'amani-des-ksour', 'bouchra-guerriere-des-cretes', 'tempete-de-sable', 'masque-du-guetteur'],
   // Pétra et sa peinture alternative se débloquent ensemble à l’étage 4.
   // Pétra était un terrain : retirée avec les terrains.
   'listes-4': [],
@@ -102,7 +102,7 @@ const REVELATIONS_HISTORIQUES = {
   // les premières cartes d'Eau.
   'souk-1': ['pourfendeur-des-djinns', 'vent-rouge', 'samourai-du-torii', 'djinn-des-braises-voilees', 'djinn-de-la-premiere-etincelle'],
   'souk-2': ['salem', 'vipere-de-verre', 'kenshi-de-la-forge', 'djinn-de-la-flamme-mourante', 'djinn-de-la-fleche-ardente'],
-  'souk-3': ['veilleur-des-cendres', 'djinn-des-cendres-vengeresses', 'parade-du-verre', 'frappe-iaijutsu',
+  'souk-3': ['forge-des-monnaies-ardentes', 'veilleur-des-cendres', 'djinn-des-cendres-vengeresses', 'parade-du-verre', 'frappe-iaijutsu',
     'mousse-des-galiotes', 'rais-de-la-galiote', 'le-brulot', 'haut-fond'],
   'souk-4': ['ifrit-al-ahmar', 'feriel', 'daimyo-du-soleil-rouge',
     'pilote-de-la-carreira', 'tercio-de-cuivre', 'cotre-de-course', 'le-renegat',
@@ -118,12 +118,12 @@ const REVELATIONS_HISTORIQUES = {
   'sables-3': ['rempart-des-sables-eternels', 'braise-et-sable', 'anqa-des-braises', 'tin-hinan', 'kusayla-roi-des-imazighen', 'yamina', 'oni-de-la-fournaise', 'kagutsuchi-flamme-originelle', 'serment-de-la-forge', 'cavalier-des-deux-sabres', 'orochi', 'susanoo', 'tojiro-le-pourfendeur', 'lame-des-ergs', 'takouba-de-tin-hinan', 'la-barbe-rousse', 'le-chasseur-d-ocracoke', 'source-de-bimini'],
   // Tour des Abysses — les bêtes marines ; ce qui remonte du fond est gelé :
   // les premières cartes de Neige précèdent la tour du Fjord.
-  'abysses-1': ['kraken', 'baton-des-citernes'],
+  'abysses-1': ['epave-des-tributs-engloutis', 'kraken', 'baton-des-citernes'],
   'abysses-2': ['leviathan', 'scalde-des-runes', 'appel-des-marees'],
   'abysses-3': ['bakunawa', 'valkyrie-au-corbeau', 'lance-de-givre'],
   'abysses-4': ['jormungandr', 'boualem', 'brume-du-fjord', 'grand-voile-blanc', 'le-cavalier-du-ressac-gele'],
   // Tour du Fjord — le Serment au complet.
-  'fjord-1': ['volva-soigneuse', 'eirik-du-premier-serment', 'jarl-au-marteau-de-guerre', 'hurlement-du-blizzard', 'berserk-des-trois-hivers', 'defi-du-jarl'],
+  'fjord-1': ['mine-du-roi-sous-la-glace', 'volva-soigneuse', 'eirik-du-premier-serment', 'jarl-au-marteau-de-guerre', 'hurlement-du-blizzard', 'berserk-des-trois-hivers', 'defi-du-jarl'],
   'fjord-2': ['valkyrie-des-glaces', 'geant-des-banquises', 'verglas', 'embuscade', 'tour-de-neige', 'le-cavalier-des-dunes-gelees'],
   // Le Grand Hiver tombe avec les derniers hivers du Serment ; la Hache de la
   // banquise, commune, rejoint d'elle-même la dotation de départ.

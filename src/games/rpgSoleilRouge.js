@@ -239,7 +239,7 @@ export const RPG_SOLEIL_ROUGE_ARMES = [
   }),
   carte({
     id: 'braise-et-sable', name: 'Braise et sable',
-    kind: 'arme', cost: 2,  rarity: 'rare',
+    kind: 'arme', cost: 3,  rarity: 'rare',
     colors: ['braise', 'sable'],
     porteeArme: 'distance',
     typeLine: 'Arme — Lame de braise et de sable',

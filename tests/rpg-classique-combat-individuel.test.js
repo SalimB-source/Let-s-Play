@@ -7,6 +7,7 @@ import { rpgCiblesIndividuellesClassique, rpgCibleIndividuelleClassiqueEncoreLeg
 
 function partie() {
   const duel = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], rng: () => .9 });
+  duel.joueur.or = duel.sorcier.or = 100;
   for (const cote of ['joueur', 'sorcier']) duel[cote].mana = Object.fromEntries(RPG_ELEMENTS.map((e) => [e, 40]));
   return duel;
 }
@@ -175,12 +176,41 @@ test('une Magie Rapide en réponse peut éliminer l’attaquant', () => {
 });
 
 test('la frappe directe est absorbée par le bouclier du sorcier', () => {
-  const d = partie(), a = poser(d, 'joueur');
+  const d = partie(); d.numeroTour = 8; d.premierTour = false;
+  const a = poser(d, 'joueur');
   a.atk = 5; d.sorcier.bouclier = 2; const pv = d.sorcier.pv;
   assert.ok(rpgDeclarerAttaqueIndividuelleClassique(d, 'joueur', a.id).ok);
   const r = rpgResoudreAttaqueIndividuelleClassique(d, 'joueur');
   assert.ok(r.ok); assert.equal(d.sorcier.pv, pv - 3); assert.equal(d.sorcier.bouclier, 0);
   assert.equal(r.resume.frappeSorcier, 3);
+  assert.equal(r.resume.frappeSorcierAbsorbee, 2);
+});
+
+test('la frappe entièrement absorbée signale le choc des deux côtés, sans confondre un coup nul ou voilé', () => {
+  for (const cote of ['joueur', 'sorcier']) {
+    const adv = cote === 'joueur' ? 'sorcier' : 'joueur';
+    const d = partie(); d.numeroTour = 8; d.premierTour = false;
+    const a = poser(d, cote);
+    d.tour = cote; a.atk = 3; d[adv].bouclier = 10;
+    const pv = d[adv].pv;
+    assert.ok(rpgDeclarerAttaqueIndividuelleClassique(d, cote, a.id).ok);
+    const r = rpgResoudreAttaqueIndividuelleClassique(d, cote);
+    assert.equal(r.resume.frappeSorcier, 0);
+    assert.equal(r.resume.frappeSorcierAbsorbee, 3);
+    assert.equal(d[adv].pv, pv);
+    assert.equal(d[adv].bouclier, 7);
+    for (const voile of [false, true]) {
+      const sansChoc = partie(); sansChoc.numeroTour = 8; sansChoc.premierTour = false;
+      const source = poser(sansChoc, cote);
+      sansChoc.tour = cote; sansChoc.brouillardCombat = voile; source.atk = voile ? 3 : 0;
+      sansChoc[adv].bouclier = 10;
+      assert.ok(rpgDeclarerAttaqueIndividuelleClassique(sansChoc, cote, source.id).ok);
+      const resultat = rpgResoudreAttaqueIndividuelleClassique(sansChoc, cote);
+      assert.equal(resultat.resume.frappeSorcier, 0);
+      assert.equal(resultat.resume.frappeSorcierAbsorbee, undefined);
+      assert.equal(sansChoc[adv].bouclier, 10);
+    }
+  }
 });
 
 test('la Tour des Flots subit les blessures avant de renvoyer l’attaquant, des deux côtés et en PvP', () => {

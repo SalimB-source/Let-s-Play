@@ -76,6 +76,7 @@ const duelEssai = () => {
 };
 const donner = (duel, cote, id) => duel[cote].main.push(id);
 const mana = (duel, cote, n) => {
+  duel[cote].or = (duel[cote].or ?? 0) + n;
   duel[cote].mana.sable += n;
   duel[cote].mana.eau += n;
   duel[cote].mana.braise += n;
@@ -1112,12 +1113,13 @@ test('La Traque du Chasseur : +3/+0 contre les proies de la course, rien contre 
 });
 
 test('la Source de Bimini porte ses trois Heures, change d’étape et consacre définitivement une créature', () => {
-  const duel = duelVide();
+  const duel = duelVide(); duel.numeroTour = 20; duel.premierTour = false;
   mana(duel, 'joueur', 20);
   donner(duel, 'joueur', 'tercio-de-cuivre');
   const cible = jouer(duel, 'joueur', 'tercio-de-cuivre').entite;
   cible.pv = 1;
   cible.def = 1;
+  duel.joueur.invocationNormaleJouee = false;
   donner(duel, 'joueur', 'source-de-bimini');
   const source = jouer(duel, 'joueur', 'source-de-bimini').entite;
 
@@ -1147,18 +1149,19 @@ test('la Source de Bimini porte ses trois Heures, change d’étape et consacre 
   const res = rpgResoudreSiteCible(duel, 'joueur', cible.id);
   assert.equal(res.ok, true);
   assert.equal(cible.atk, 7, 'le Tercio a grandi trois fois (+3) avant la consécration (+3)');
-  assert.equal(cible.pvMax, 7);
-  assert.equal(cible.pv, 7, 'la créature est entièrement soignée après le +3/+3');
-  assert.equal(cible.def, 7);
+  assert.equal(cible.pvMax, 8);
+  assert.equal(cible.pv, 8, 'la créature est entièrement soignée après le +3/+3');
+  assert.equal(cible.def, 8);
   assert.equal(cible.bouclier, 1);
   assert.equal(cible.tenaciteDisponible, true);
   assert.equal(duel.siteEnAttente, null);
-  assert.ok(!duel.joueur.creatures.includes(source), 'le Site libère sa case après sa résolution');
-  assert.equal(duel.joueur.cimetiere.filter(id => id === 'source-de-bimini').length, 1);
+  assert.ok(duel.joueur.creatures.includes(source), 'le Site reste éveillé après sa résolution');
+  assert.equal(source.pv, 8);
+  assert.equal(duel.joueur.cimetiere.filter(id => id === 'source-de-bimini').length, 0);
 });
 
 test('le Trésor de Lima porte deux Heures puis fait piocher deux cartes', () => {
-  const duel = duelVide();
+  const duel = duelVide(); duel.numeroTour = 20; duel.premierTour = false;
   mana(duel, 'joueur', 10);
   donner(duel, 'joueur', 'le-tresor-de-lima');
   const tresor = jouer(duel, 'joueur', 'le-tresor-de-lima').entite;
@@ -1174,8 +1177,9 @@ test('le Trésor de Lima porte deux Heures puis fait piocher deux cartes', () =>
   assert.equal(tresor.heures, null);
   assert.equal(duel.joueur.main.length, 4, 'deux pioches normales et deux cartes du Trésor');
   assert.equal(duel.joueur.deck.length, 0);
-  assert.ok(!duel.joueur.creatures.includes(tresor), 'le Trésor libère son emplacement');
-  assert.equal(duel.joueur.cimetiere.filter(id => id === 'le-tresor-de-lima').length, 1);
+  assert.ok(duel.joueur.creatures.includes(tresor), 'le Trésor reste éveillé');
+  assert.equal(tresor.pv, 7);
+  assert.equal(duel.joueur.cimetiere.filter(id => id === 'le-tresor-de-lima').length, 0);
 });
 
 test('les quatre nouvelles cartes pirates sont révélées avec leurs peintures d’étapes', () => {
@@ -1201,32 +1205,33 @@ test('les quatre nouvelles cartes pirates sont révélées avec leurs peintures 
 });
 
 
-test('les Sites achevés rejoignent le cimetière des deux camps même sans cible ni cartes, sans destruction', () => {
+test('les Sites achevés restent éveillés des deux camps même sans cible ni cartes, sans destruction', () => {
   for (const cote of ['joueur', 'sorcier']) {
     for (const id of ['source-de-bimini', 'le-tresor-de-lima']) {
-      const duel = duelVide(); mana(duel, cote, 20); donner(duel, cote, id);
+      const duel = duelVide(); duel.numeroTour = 20; duel.premierTour = false; duel.tour = cote; mana(duel, cote, 20); donner(duel, cote, id);
       const site = jouer(duel, cote, id).entite;
       const avant = rpgNombreDestructions(duel);
       site.heures.restants = 1;
       duel.tour = cote === 'joueur' ? 'sorcier' : 'joueur';
       rpgFinDeTour(duel);
-      assert.ok(!duel[cote].creatures.includes(site));
-      assert.equal(duel[cote].cimetiere.filter(c => c === id).length, 1);
+      assert.ok(duel[cote].creatures.includes(site)); assert.equal(site.pv, cardById(id).site.pv);
+      assert.equal(duel[cote].cimetiere.filter(c => c === id).length, 0);
       assert.equal(rpgNombreDestructions(duel), avant);
       rpgFinDeTour(duel); rpgFinDeTour(duel);
-      assert.equal(duel[cote].cimetiere.filter(c => c === id).length, 1);
+      assert.equal(duel[cote].cimetiere.filter(c => c === id).length, 0);
     }
   }
 });
 
-test('la Source du sorcier quitte le champ après la consécration automatique', () => {
-  const duel = duelVide(); mana(duel, 'sorcier', 20);
+test('la Source du sorcier reste éveillée après la consécration automatique', () => {
+  const duel = duelVide(); duel.numeroTour = 20; duel.premierTour = false; duel.tour = 'sorcier'; mana(duel, 'sorcier', 20);
   donner(duel, 'sorcier', 'tercio-de-cuivre'); const cible = jouer(duel, 'sorcier', 'tercio-de-cuivre').entite;
+  duel.sorcier.invocationNormaleJouee = false;
   donner(duel, 'sorcier', 'source-de-bimini'); const site = jouer(duel, 'sorcier', 'source-de-bimini').entite;
   site.heures.restants = 1; const avant = cible.atk;
-  rpgFinDeTour(duel);
+  duel.tour = 'joueur'; rpgFinDeTour(duel);
   assert.equal(cible.atk, avant + 4); // croissance au début du tour et don de Bimini
-  assert.ok(!duel.sorcier.creatures.includes(site));
-  assert.equal(duel.sorcier.cimetiere.filter(id => id === 'source-de-bimini').length, 1);
+  assert.ok(duel.sorcier.creatures.includes(site));
+  assert.equal(duel.sorcier.cimetiere.filter(id => id === 'source-de-bimini').length, 0);
   assert.equal(duel.siteEnAttente, null);
 });

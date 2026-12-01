@@ -31,7 +31,7 @@ import { rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelle
 import {
   rpgActiverArme,
   rpgActiverEffetReponse,
-  rpgPreparerContre,
+  rpgPreparerContre, rpgDefendre,
   rpgEnvoyerCreatureCimetiere,
   rpgActiverCapacite,
   rpgChoisirCouleurMana,
@@ -99,6 +99,7 @@ export const RPG_PVP_INTENTIONS = [
   'passer-effet',
   'activer-reponse',
   'preparer-contre',
+  'defendre',
   'envoyer-cimetiere',
   'resoudre-destruction',
   'resoudre-site',
@@ -333,9 +334,14 @@ function retournerPartie(vue) {
     vue.combatDeclare = { ...vue.combatDeclare, cote: remplace(vue.combatDeclare.cote) };
   }
   for (const camp of [vue.joueur, vue.sorcier]) {
+    if (Array.isArray(camp?.degatsEchos)) {
+      camp.degatsEchos = camp.degatsEchos.map((echo) => ({ ...echo, coteSource: remplace(echo.coteSource) }));
+    }
     if (!Array.isArray(camp?.creatures)) continue;
     for (const entite of camp.creatures) {
       if (entite?.campPose) entite.campPose = remplace(entite.campPose);
+      if (entite?.brulureSourceCote) entite.brulureSourceCote = remplace(entite.brulureSourceCote);
+      if (entite?.poison?.sourceCote) entite.poison.sourceCote = remplace(entite.poison.sourceCote);
       if (entite?.blocageForce?.par) {
         entite.blocageForce = { ...entite.blocageForce, par: remplace(entite.blocageForce.par) };
       }
@@ -531,6 +537,8 @@ function executerIntention(duel, cote, intention) {
       return rpgResoudreEffetCreatureEnAttente(duel, cote);
     case 'activer-reponse':
       return rpgActiverEffetReponse(duel, cote, intention.entiteId);
+    case 'defendre':
+      return rpgDefendre(duel, cote, intention.entiteId);
     case 'preparer-contre':
       return rpgPreparerContre(duel, cote, intention.entiteId);
     case 'envoyer-cimetiere':

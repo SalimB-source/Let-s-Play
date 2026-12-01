@@ -193,7 +193,7 @@ function estSite(entiteOuCarte) {
 
 /** Un site légendaire éveillé reste un site, mais devient une cible. */
 export function rpgSiteEveille(entite) {
-  return Boolean(entite?.siteEveille && duelCardById(entite.carteId)?.site?.recompense === 'effets');
+  return Boolean(entite?.siteEveille && duelCardById(entite.carteId)?.kind === 'site');
 }
 const siteProtege = (entite) => estSite(entite) && !rpgSiteEveille(entite);
 
@@ -613,8 +613,9 @@ export function rpgNouveauDuel({ joueurDeck = [], sorcierDeck = [], joueurReserv
     tour: 'joueur',
     numeroTour: 1,
     premierTour: true,
-    joueur: { pv: RPG_PV_JOUEUR, pvMax: RPG_PV_JOUEUR, degatsRecus: 0, mana: manaVide(), ...(essaiMana ? etatManaEssai(identiteJoueur) : {}), bouclier: 0, terrainPose: false, deck: melangerDeck(joueurDeck.filter((id) => !estCarteAscension(id)), rng), reserveAscension: reserveAscensionInitiale(joueurReserveAscension), main: [], creatures: [], terrains: [], cimetiere: [], retoursProgrammes: [], bonusTemporaires: [], degatsEchos: [] },
+    joueur: { or: 1, pv: RPG_PV_JOUEUR, pvMax: RPG_PV_JOUEUR, degatsRecus: 0, mana: manaVide(), ...(essaiMana ? etatManaEssai(identiteJoueur) : {}), bouclier: 0, terrainPose: false, deck: melangerDeck(joueurDeck.filter((id) => !estCarteAscension(id)), rng), reserveAscension: reserveAscensionInitiale(joueurReserveAscension), main: [], creatures: [], terrains: [], cimetiere: [], retoursProgrammes: [], bonusTemporaires: [], degatsEchos: [] },
     sorcier: {
+      or: 0,
       pv: rpgSorcierPv(sorcierPuissance) + atouts.pv,
       pvMax: rpgSorcierPv(sorcierPuissance) + atouts.pv,
       degatsRecus: 0,
@@ -1014,15 +1015,22 @@ export function rpgMulliganSorcier(duel, rng = Math.random) {
   return rpgMulligan(duel, 'sorcier', choisirMulliganIA(duel, 'sorcier'), rng);
 }
 
-/** Le coût en mana est ignoré ; les prix en PV restent applicables. */
+/** L'or est conservé entre les tours. Les coûts d'activation sans carte
+ * restent distincts : seuls les objets de carte ont un type imprimé. */
+const coutOr = (carte) => (carte?.id || carte?.kind) && carte.kind !== 'terrain' ? Math.max(0, Math.floor(Number(carte.cost) || 0)) : 0;
 export function rpgPeutPayer(camp, carte, { ignorerPrixPv = false } = {}) {
-  // Le Prix en PV demeure une condition indépendante du mana.
-  return Boolean(camp && carte && (ignorerPrixPv || !(carte.prixPv > 0) || camp.pv > carte.prixPv));
+  return Boolean(camp && carte && (camp.or ?? 0) >= coutOr(carte)
+    && (ignorerPrixPv || !(carte.prixPv > 0) || camp.pv > carte.prixPv));
 }
-
-/** Les coûts en PV restent dus, mais aucun mana n'est dépensé. */
+function gagnerOr(duel, cote, montant, raison) {
+  if (!duel?.[cote] || !(montant > 0)) return;
+  duel[cote].or = Math.max(0, Number(duel[cote].or) || 0) + montant;
+  duel.log.push(`${cote === 'joueur' ? 'Vous gagnez' : 'Le sorcier gagne'} ${montant} pièce${montant > 1 ? 's' : ''} d’or${raison ? ` (${raison})` : ''}.`);
+}
 function payer(duel, cote, carte, options = null) {
   const camp = duel[cote];
+  const or = coutOr(carte);
+  if (or) camp.or = Math.max(0, (Number(camp.or) || 0) - or);
   if ((carte.prixPv ?? 0) > 0) {
     if (duel.moba && typeof options?.payerPrixPv === 'function') options.payerPrixPv(carte.prixPv);
     else camp.pv = Math.max(1, camp.pv - carte.prixPv);
@@ -2465,6 +2473,7 @@ function recalculerEsquive(entite) {
   let chance = 0;
   const fiche = duelCardById(entite.carteId);
   if (fiche?.esquive) chance += RPG_ESQUIVE_CHANCE;
+  if (entite.defensePreparee) chance += RPG_ESQUIVE_CHANCE;
   // Les armes-sorts attachées vivent dans `entite.armes` ; leur Lien peut
   // prêter l'Esquive aussi (lire `donne` **après** fusion du Lien).
   for (const id of entite.armes ?? []) {
@@ -2493,6 +2502,7 @@ export function rpgBouclierEstActif(entite) {
 function briserBouclier(entite) {
   const montant = Math.max(0, Number(entite.bouclier) || 0);
   entite.bouclier = 0;
+  entite.bouclierDefenseAjoute = false;
   if (entite.arme?.bouclier) entite.arme.bouclier = 0;
   if (!entite.bouclierLumiere) entite.bouclierEpuise = true;
   return montant;
@@ -2649,6 +2659,7 @@ function attacherArme(duel, cote, entite, carteArme) {
   const bouclierDonne = Math.max(0, Math.floor(Number(carteArme.donne?.bouclier) || 0));
   if (bouclierDonne) {
     entite.arme.bouclier = 1;
+    entite.bouclierDefenseAjoute = false;
     entite.bouclier = 1;
     entite.bouclierEpuise = false;
   }
@@ -3519,6 +3530,7 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
       coups: [],
       sourceElements: [],
       sources: [],
+      campsSourcesOr: [],
       // Les sources des blessures d'ATTAQUE seules : l'Abordage ne prend
       // qu'une victime du combat (sourceType 'attaque') — jamais une victime
       // de la capacité duel du Cavalier ni d'un sort, qui passent par la même
@@ -3526,6 +3538,8 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
       attaqueSources: [],
     };
     blessure.montant += degats;
+    const campSourceOr = coup.effetSourceCote ?? coup.sourceCote ?? sourceOrParDuel.get(duel);
+    if (campSourceOr && !blessure.campsSourcesOr.includes(campSourceOr)) blessure.campsSourcesOr.push(campSourceOr);
     blessure.coups.push({
       amount: degats,
       rapide: Boolean(coup.rapide),
@@ -3548,7 +3562,7 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
     if (poison?.degats > 0 && poison?.tours > 0) {
       blessure.poison = {
         degats: poison.degats, toursRestants: poison.tours,
-        sourceCarteId: source.carteId,
+        sourceCarteId: source.carteId, sourceCote: coup.sourceCote,
       };
     }
     // Effet d'élément d'une créature À distance qui frappe de son emblème au
@@ -3560,7 +3574,7 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
       blessure.procsElement ??= [];
       if (!blessure.procsElement.some((jet) => jet.sourceId === source.id)) {
         blessure.procsElement.push({
-          sourceId: source.id,
+          sourceId: source.id, sourceCote: coup.sourceCote,
           proc,
           ok: (hasardParDuel.get(duel) ?? Math.random)() < RPG_PROC_ELEMENT_CHANCE,
         });
@@ -3605,6 +3619,7 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
       if (!jet.ok) continue;
       if (jet.proc === 'brulure' && !entite.brulure) {
         entite.brulure = true;
+        entite.brulureSourceCote = jet.sourceCote;
         duel.log.push(`Brûlure : ${entite.name} perd 1 PV à chaque début de tour et ne peut plus être soignée.`);
       }
       if (jet.proc === 'gel' && (entite.gelToursRestants ?? 0) <= 0) gelerEntite(duel, entite);
@@ -3620,6 +3635,7 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
         entite,
         sourceElements: blessure.sourceElements,
         sources: blessure.sources,
+        campsSourcesOr: blessure.campsSourcesOr,
         attaqueSources: blessure.attaqueSources,
       });
     } else {
@@ -3659,6 +3675,7 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
     // La Prime lit la victime avant que sa mort n'ouvre sa cale et n'éteigne
     // un éventuel Butin conditionnel.
     mort.donnePrime = estProieDuChasseur(mort.entite);
+    primeDestruction(duel, mort.cote, mort.entite, mort.campsSourcesOr.find((source) => source !== mort.cote));
     // Un capteur qui meurt en combat rend sa cale — et la détenue revient EN
     // JEU, avec ses statistiques de prise.
     ouvrirCale(duel, mort.cote, mort.entite, { enJeu: true });
@@ -3884,7 +3901,7 @@ function resoudreEchos(duel) {
         // comme la vague initiale et tombe à sa place.
         if (paradeZoneBloque(duel, cible, echo.sourceType, cote, echo.coteSource, echo.sourceElement)) continue;
         const dernierEtat = { ...cible };
-        const blessure = rpgBlesserCreature(duel, cote, cible.id, echo.amount, echo.sourceElement, null, echo.sourceType);
+        const blessure = rpgBlesserCreature(duel, cote, cible.id, echo.amount, echo.sourceElement, null, echo.sourceType, echo.carteId, null, echo.coteSource ?? null);
         // La protection écarte totalement l'écho ; l'Esquive, elle, n'éteint
         // pas la Contre-attaque que la vague peut réveiller.
         if (!blessure.protegee && !blessure.bouclierLumiere) touchees.push({ camp: cote, entiteId: cible.id, dernierEtat });
@@ -3968,7 +3985,7 @@ function annulerBonusTemporaires(duel, tourFerme) {
       // été consommé. Celui d'une arme encore tenue reste : il ne vient pas
       // du sort.
       if (entry.bouclier) {
-        if (entite.bouclier > 0 && !entite.arme?.bouclier) {
+        if (entite.bouclier > 0 && !entite.arme?.bouclier && !entite.bouclierDefenseAjoute) {
           entite.bouclier = 0;
           entite.bouclierEpuise = false;
         }
@@ -5374,6 +5391,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
         if (entite && !rpgEstProtegee(entite, sourceElement)
           && !rpgEstProtegeeDesSorts(entite, sourceElement, sourceType)) {
           entite.bouclier = 1;
+          entite.bouclierDefenseAjoute = false;
           if (effet.donneDefenseur && !estSite(entite)) {
             entite.defenseurAccorde = true;
             duel.log.push(`${entite.name} gagne Défenseur tant qu’elle reste en jeu.`);
@@ -6364,6 +6382,12 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
  * coup moins vif.
  */
 function appliquer(duel, cote, effet, cibleId, sauf = null, sourceElement = null, sourceType = null, sourceCarteId = null, cibleCamp = null, options = null) {
+  const precedente = sourceOrParDuel.get(duel);
+  sourceOrParDuel.set(duel, cote);
+  try { return appliquerAvecSource(duel, cote, effet, cibleId, sauf, sourceElement, sourceType, sourceCarteId, cibleCamp, options); }
+  finally { if (precedente) sourceOrParDuel.set(duel, precedente); else sourceOrParDuel.delete(duel); }
+}
+function appliquerAvecSource(duel, cote, effet, cibleId, sauf = null, sourceElement = null, sourceType = null, sourceCarteId = null, cibleCamp = null, options = null) {
   const cibleAvant = duel[autre(cote)]?.creatures.find((entite) => entite.id === cibleId);
   const dernierEtat = cibleAvant ? { ...cibleAvant } : null;
   const paradeCapacite = estCapacite(sourceType) && (!cibleCamp || cibleCamp !== cote)
@@ -6490,9 +6514,18 @@ export function rpgEnvoyerCreatureCimetiere(duel, cote, entiteId) {
     || duel.annonce || duel.moba?.centerChoice || duel[cote].manaChoixEnAttente)
     return { ok: false, raison: 'moment-invalide' };
   const entite = duel[cote].creatures.find((e) => e.id === entiteId);
-  if (!entite || estSite(entite)) return { ok: false, raison: 'creature-invalide' };
-  if (duel.moba) mobaRetirer(duel.moba, cote, entite.id);
-  sacrifierCreature(duel, cote, entite);
+  if (!entite) return { ok: false, raison: 'creature-invalide' };
+  if (estSite(entite)) {
+    // Le départ volontaire contourne la protection avant éveil, sans faire
+    // du site une créature sacrifiable par les autres effets ou Ascensions.
+    journaliserDestruction(duel, entite, []);
+    sacrifierSite(duel, cote, entite.id);
+    gagnerOr(duel, cote, 1, 'sacrifice du site');
+  } else {
+    if (duel.moba) mobaRetirer(duel.moba, cote, entite.id);
+    sacrifierCreature(duel, cote, entite);
+    gagnerOr(duel, cote, 1, 'sacrifice de la créature');
+  }
   rafraichirAuras(duel);
   rpgActionsEtat(duel);
   return { ok: true, carteId: entite.carteId };
@@ -6538,7 +6571,14 @@ function programmerRetourTenacite(duel, cote, entite) {
 }
 
 /** Retire une créature morte, puis déclenche sa capacité de destruction. */
-function enterrer(duel, cote, entite, sourceElements = [], declenchements = null, tueur = null) {
+const sourceOrParDuel = new WeakMap();
+function primeDestruction(duel, cote, entite, sourceCote) {
+  if (!entite || estSite(entite) || !sourceCote || sourceCote === cote || !duel[sourceCote]) return;
+  const cout = Math.max(0, Number(duelCardById(entite.carteId)?.cost ?? cardById(entite.carteId)?.cost) || 0);
+  gagnerOr(duel, sourceCote, cout <= 3 ? 1 : cout <= 6 ? 2 : 3, `destruction de ${entite.name}`);
+}
+function enterrer(duel, cote, entite, sourceElements = [], declenchements = null, tueur = null, sourceCote = null) {
+  if (duel[cote]?.creatures.includes(entite) && !siteProtege(entite)) primeDestruction(duel, cote, entite, sourceCote ?? tueur?.cote ?? sourceOrParDuel.get(duel));
   rejoindreCimetiere(duel, cote, entite, sourceElements, 'est détruite et rejoint le cimetière.', declenchements, tueur);
 }
 
@@ -7086,7 +7126,7 @@ export function rpgBlesserCreature(duel, cote, entiteId, amount, sourceElement =
     // À 0 PV la créature meurt vraiment : Tenacité ne refuse plus la
     // destruction, elle promet seulement une renaissance au prochain tour.
     // Une morte ne s'enflamme donc jamais de Furie.
-    enterrer(duel, cote, entite, elements, null, sourceCreature);
+    enterrer(duel, cote, entite, elements, null, sourceCreature, sourceCote);
     mortelle = true;
   } else {
     appliquerFurie(duel, entite, recus);
@@ -7569,7 +7609,7 @@ export function rpgPeutPreparerContre(duel, cote, entiteId) {
     && !duel.destructionsEnAttente?.length && !duel.defausseEnAttente && !duel.renfortChoixEnAttente
     && !duel.activationFlashEnAttente && !duel.annonce && !duel.moba?.centerChoice && !duel[cote].manaChoixEnAttente
     && activation?.effet?.type === 'contresort' && entite.pv > 0 && entite.ready !== false && !entite.attaquee
-    && !entite.contrePrepare && !entite.activationUtilisee && !entite.activationUtiliseeMatch && !entite.activationUtiliseeCeTour
+    && !entite.contrePrepare && !entite.defensePreparee && !entite.activationUtilisee && !entite.activationUtiliseeMatch && !entite.activationUtiliseeCeTour
     && !rpgActivationAttendProchainTour(entite) && !(duel.premierTour && duel.tour === cote));
 }
 
@@ -7578,6 +7618,28 @@ export function rpgPreparerContre(duel, cote, entiteId) {
   const entite = duel[cote].creatures.find((e) => e.id === entiteId);
   entite.contrePrepare = true;
   duel.log.push(`${entite.name} observe et prépare son contre pour le tour adverse.`);
+  return { ok: true };
+}
+
+/** Renoncer à l'attaque pour préparer une protection jusqu'au prochain tour. */
+export function rpgPeutDefendre(duel, cote, entiteId) {
+  const e = duel?.[cote]?.creatures?.find((candidate) => candidate.id === entiteId);
+  return Boolean(e && !estSite(e) && e.pv > 0 && duel.tour === cote
+    && ['principale', 'principale2'].includes(duel.phase) && !duel.fin?.gagnant && !duel.fin?.nul && !duel.moba?.winner
+    && !duel.fenetreReponse && !duel.finDeTour && !duel.combatDeclare && !duel.arriveeEnAttente && !duel.effetCreatureEnAttente
+    && !duel.mobaCreatureEnAttente && !duel.mobaSortEnAttente && !duel.boualemEnAttente && !duel.siteEnAttente
+    && !duel.transitionRetours && !duel.mobaRechercheEnAttente && !duel.destructionsEnAttente?.length
+    && !duel.defausseEnAttente && !duel.renfortChoixEnAttente && !duel.activationFlashEnAttente && !duel.annonce
+    && !duel.moba?.centerChoice && !duel[cote].manaChoixEnAttente && !e.attaquee && e.ready !== false
+    && !e.contrePrepare && !e.defensePreparee);
+}
+export function rpgDefendre(duel, cote, entiteId) {
+  if (!rpgPeutDefendre(duel, cote, entiteId)) return { ok: false, raison: 'defense-indisponible' };
+  const e = duel[cote].creatures.find((candidate) => candidate.id === entiteId);
+  e.defensePreparee = true;
+  if (!(e.bouclier > 0)) { e.bouclier = 1; e.bouclierEpuise = false; e.bouclierDefenseAjoute = true; }
+  recalculerEsquive(e);
+  duel.log.push(`${e.name} se défend : bouclier et esquive jusqu’au prochain tour.`);
   return { ok: true };
 }
 
@@ -8717,7 +8779,7 @@ export function rpgModesArme(duel, cote, entiteId) {
 const estGelee = (entite) => (entite?.gelToursRestants ?? 0) > 0;
 // Rapidité permet d’attaquer dès l’arrivée, sauf au tour d’ouverture.
 export const rpgPeutAttaquer = (entite) => entite && !estSite(entite) && !estDefenseur(entite)
-  && entite.ready && !entite.attaquee && !entite.contrePrepare && !estGelee(entite) && !rpgSouffreMalInvocation(entite)
+  && entite.ready && !entite.attaquee && !entite.contrePrepare && !entite.defensePreparee && !estGelee(entite) && !rpgSouffreMalInvocation(entite)
   && !entite.interditePremierTour
   && !(entite.empecheAttaqueToursRestants > 0) && !entite.mur && !entite.nePeutPasAttaquer;
 const pret = rpgPeutAttaquer;
@@ -10763,6 +10825,7 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
         if (exces > 0 && touche && !duel.moba?.winner) {
           const frappe = resoudreDegatsDirects(exces);
           degatsVoie = frappe?.recus ?? 0;
+          if (classique && frappe?.absorbes > 0) resume.frappeSorcierAbsorbee = frappe.absorbes;
           sourceExileeParConquete = frappe?.sourceExileeParConquete ? sourceAuContact : null;
           resume.frappeSorcier = degatsVoie;
           if (attaquant.volDeVie && degatsVoie > 0 && !duel.moba?.winner) gagnerVieDepuisCreature(duel, cote, attaquant, Math.ceil(degatsVoie / 2));
@@ -10778,6 +10841,7 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
     if (critique) duel.log.push(libelleCritique(attaquant.name, critique.fois, critique.garanti));
     const frappe = resoudreDegatsDirects(force);
     degatsVoie = frappe?.recus ?? 0;
+    if (classique && frappe?.absorbes > 0) resume.frappeSorcierAbsorbee = frappe.absorbes;
     sourceExileeParConquete = frappe?.sourceExileeParConquete ? sourceAuContact : null;
     resume.frappeSorcier = degatsVoie;
     if (attaquant.volDeVie && degatsVoie > 0 && !duel.moba?.winner) gagnerVieDepuisCreature(duel, cote, attaquant, Math.ceil(degatsVoie / 2));
@@ -10902,16 +10966,15 @@ export function rpgAttaquerSorcier(duel, cote, entiteId, cibleCreatureId = null)
   return { ok: true };
 }
 
-/** Un Site achevé rejoint le cimetière sans être détruit. */
-function terminerSite(duel, cote, entiteId) {
+/** Un départ volontaire retire aussi un site encore protégé. */
+function sacrifierSite(duel, cote, entiteId) {
   const camp = duel[cote];
   const site = camp?.creatures.find((entite) => entite.id === entiteId && estSite(entite));
   if (!site) return;
   camp.creatures = camp.creatures.filter((entite) => entite.id !== entiteId);
   if (duel.moba) mobaRetirer(duel.moba, cote, entiteId);
   camp.cimetiere.push(site.carteId);
-  duel.log.push(`${site.name} a accompli son effet et rejoint le cimetière.`);
-  rafraichirAuras(duel);
+  duel.log.push(`${site.name} est sacrifié et rejoint le cimetière.`);
 }
 
 /**
@@ -10932,12 +10995,13 @@ export function rpgResoudreSiteCible(duel, cote, cibleId) {
   cible.pv = plafondSoinCreature(cible, cible.pvMax);
   cible.def = cible.pv;
   cible.bouclier = 1;
+  cible.bouclierDefenseAjoute = false;
   cible.bouclierEpuise = false;
   cible.tenaciteDisponible = true;
   journaliserSoin(duel, cote, Math.max(0, cible.pv - pvAvant), cible.id);
   duel.siteEnAttente = null;
   duel.log.push(`La Source de Bimini soigne entièrement ${cible.name} : elle gagne définitivement +3/+3 et Tenacité, ainsi qu’un bouclier à usage unique.`);
-  terminerSite(duel, cote, attente.entiteId);
+  // La Source reste éveillée après avoir accordé son don.
   // MOBA suspend les Heures restantes et la suite du début de tour jusqu'au
   // choix. Le duel classique conserve son déroulement historique.
   if (duel.moba && duel.mobaDebutTourEnAttente) continuerDebutTourMoba(duel);
@@ -10956,7 +11020,6 @@ export function rpgDissiperSiteSansCibleMoba(duel) {
   duel.siteEnAttente = null;
   if (source) {
     duel.log.push('La Source de Bimini est atteinte, mais aucune créature ne peut boire son eau.');
-    terminerSite(duel, attente.cote, attente.entiteId);
   } else duel.log.push('La Source de Bimini a quitté la voie avant sa résolution.');
   if (duel.mobaDebutTourEnAttente) continuerDebutTourMoba(duel);
   return true;
@@ -10965,6 +11028,12 @@ export function rpgDissiperSiteSansCibleMoba(duel) {
 /** Résout l'étape finale d'un Site lorsque sa dernière Heure est retirée. */
 function resoudreSite(duel, cote, entite, carte) {
   const recompense = carte.site?.recompense;
+  // Tous les sites légendaires restent en jeu après leur dernière Heure.
+  entite.siteEveille = true;
+  entite.indestructible = false;
+  entite.pv = entite.pvMax = entite.def = carte.site?.pv ?? 10;
+  duel.log.push(`${carte.name} s’éveille avec ${entite.pv} PV.`);
+  rafraichirAuras(duel);
   if (recompense === 'pioche') {
     const nombre = Math.max(0, Math.trunc(Number(carte.site?.pioche) || 0));
     let piochees = 0;
@@ -10972,15 +11041,9 @@ function resoudreSite(duel, cote, entite, carte) {
       if (rpgPiocher(duel, cote)) piochees += 1;
     }
     duel.log.push(`${carte.name} est découvert : ${cote === 'joueur' ? 'vous piochez' : 'le sorcier pioche'} ${piochees} carte${piochees > 1 ? 's' : ''}.`);
-    terminerSite(duel, cote, entite.id);
     return;
   }
   if (recompense === 'effets') {
-    entite.siteEveille = true;
-    entite.indestructible = false;
-    entite.pv = entite.pvMax = entite.def = 10;
-    duel.log.push(`${carte.name} s’éveille avec 10 PV.`);
-    rafraichirAuras(duel);
     const options = duel.moba && entite.mobaLane ? {
       mobaLane: entite.mobaLane,
       resoudreSoinSorcier: ({ amount }) => {
@@ -11006,7 +11069,6 @@ function resoudreSite(duel, cote, entite, carte) {
   const cibles = duel[cote].creatures.filter((candidate) => !estSite(candidate) && (!duel.moba || mobaVoiesCombat(duel.moba, candidate.mobaLane).length > 0));
   if (!cibles.length) {
     duel.log.push('La Source de Bimini est atteinte, mais aucune créature ne peut boire son eau.');
-    terminerSite(duel, cote, entite.id);
     return;
   }
   duel.siteEnAttente = { cote, entiteId: entite.id, carteId: carte.id, recompense: 'bimini' };
@@ -11023,7 +11085,7 @@ function resoudreSite(duel, cote, entite, carte) {
 
 /**
  * Les Heures tombent au début du tour du contrôleur. Le Guetteur applique son
- * effet final ; un Site rejoint le cimetière après résolution de sa récompense.
+ * effet final ; un Site s’éveille et conserve son effet continu en jeu.
  */
 function resoudreHeures(duel, ids = [...duel[duel.tour].creatures]) {
   const camp = duel[duel.tour];
@@ -11273,7 +11335,7 @@ function resoudreBrulures(duel, cote) {
     duel.log.push(`Brûlure : ${entite.name} perd 1 PV.`);
     // Perte différée, comme le Poison : ni Esquive, ni bouclier, ni immunité
     // élémentaire ne l'arrêtent une fois la braise prise.
-    const blessure = rpgBlesserCreature(duel, cote, entite.id, 1, null, null, 'brulure', entite.carteId);
+    const blessure = rpgBlesserCreature(duel, cote, entite.id, 1, null, null, 'brulure', entite.carteId, null, entite.brulureSourceCote ?? null);
     if (blessure.recus > 0) journaliserAnimationCombat(duel, {
       type: 'affliction-tic', affliction: 'brulure', cote, entiteId: entite.id, montant: blessure.recus,
     });
@@ -11296,7 +11358,7 @@ function resoudrePoisons(duel, cote) {
     duel.log.push(`Poison : ${entite.name} perd ${poison.degats} PV.`);
     // Perte différée de PV, pas une nouvelle attaque : ni Esquive ni bouclier
     // ni immunité élémentaire ne l'arrêtent une fois la piqûre reçue.
-    const blessure = rpgBlesserCreature(duel, cote, entite.id, poison.degats, null, null, 'poison', poison.sourceCarteId);
+    const blessure = rpgBlesserCreature(duel, cote, entite.id, poison.degats, null, null, 'poison', poison.sourceCarteId, null, poison.sourceCote ?? null);
     if (blessure.recus > 0) journaliserAnimationCombat(duel, {
       type: 'affliction-tic', affliction: 'poison', cote, entiteId: entite.id, montant: blessure.recus,
     });
@@ -11456,6 +11518,13 @@ function reprendreTransitionRetours(duel) {
 
 function commencerNouveauTour(duel) {
   duel.tour = autre(duel.tour);
+  gagnerOr(duel, duel.tour, 1, 'début du tour');
+  for (const site of duel[duel.tour].creatures) {
+    const config = duelCardById(site.carteId)?.site;
+    if (!site.siteEveille || !config?.orParTour) continue;
+    site.toursProductionOr = (site.toursProductionOr ?? 0) + 1;
+    if (site.toursProductionOr % (config.intervalleOr ?? 1) === 0) gagnerOr(duel, duel.tour, config.orParTour, site.name);
+  }
   duel.numeroTour = rpgNumeroTour(duel) + 1;
   duel.premierTour = false;
   for (const cote of ['joueur', 'sorcier']) {
@@ -11509,6 +11578,11 @@ function commencerNouveauTour(duel) {
     entite.aActiveEffetCeTour = false;
     entite.reponseEngagee = false;
     entite.contrePrepare = false;
+    if (entite.defensePreparee) {
+      if (entite.bouclierDefenseAjoute && entite.bouclier > 0) entite.bouclier = 0;
+      entite.defensePreparee = false; entite.bouclierDefenseAjoute = false;
+      recalculerEsquive(entite);
+    }
     if (entite.bouclierTemporaire) {
       entite.bouclier = Math.max(0, (entite.bouclier ?? 0) - entite.bouclierTemporaire);
       entite.bouclierTemporaire = 0;

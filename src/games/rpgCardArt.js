@@ -492,7 +492,7 @@ export const cardArtEntite = (entite) => {
   if (!carte) return '';
   if (carte.kind === 'site' && carte.site?.arts) {
     const restants = Math.max(0, Math.trunc(Number(entite?.heures?.restants) || 0));
-    return cardArt(carte.site.arts[restants] ?? carte.art ?? carte.id);
+    return cardArt(carte.site.arts[restants] ?? (entite.siteEveille ? carte.site.arts[1] : null) ?? carte.art ?? carte.id);
   }
   return cardArt(carte);
 };
@@ -622,6 +622,14 @@ export function cardArtPaysagePlateau(entite, largeur) {
     }
   }
   return cardArtPaysage(entite);
+}
+
+/** La face réellement montrée sur la table, conservée aussi pour son départ. */
+export function cardArtSurTable(entite, largeur = 1) {
+  const paysage = largeur > 1;
+  const portrait = entite?.furieDeclenchee ? cardArtFurie(entite.carteId) : cardArtEntite(entite);
+  const src = paysage ? (cardArtPaysagePlateau(entite, largeur) ?? portrait) : portrait;
+  return { src, paysage, prolonge: paysage && src.includes('/cards/landscape/plein/') };
 }
 
 export function cardArtPaysage(entite) {

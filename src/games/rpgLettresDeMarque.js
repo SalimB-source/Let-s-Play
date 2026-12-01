@@ -276,6 +276,8 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
     rarity: 'mythique',
     site: {
       compteurs: 3,
+      pv: 8,
+      effets: [{ type: 'buff', def: 1 }],
       recompense: 'bimini',
       arts: {
         3: 'source-de-bimini',
@@ -285,7 +287,7 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
       },
     },
     typeLine: 'Site légendaire — Grotte · Trésor',
-    text: 'Quand le dernier est retiré, choisissez une créature alliée : soignez-la complètement ; elle gagne définitivement +3/+3 et Tenacité, ainsi qu’un bouclier à usage unique. La Source rejoint ensuite le cimetière. Indestructible, elle occupe un emplacement et arrive avec 3 compteurs d’Heures ; au début de chacun de vos tours, retirez-en un et avancez dans la grotte.',
+    text: 'Quand le dernier est retiré, choisissez une créature alliée : soignez-la complètement ; elle gagne définitivement +3/+3 et Tenacité, ainsi qu’un bouclier à usage unique. La Source s’éveille avec 8 PV : vos créatures gagnent +0/+1 tant qu’elle reste en jeu. Protégée jusqu’à son éveil puis ciblable et destructible, elle ne peut ni attaquer ni riposter, peut être sacrifiée pendant votre tour, occupe un emplacement et arrive avec 3 compteurs d’Heures ; au début de chacun de vos tours, retirez-en un et avancez dans la grotte. En Conquête, son effet continu agit dans sa voie.',
     flavor: 'Trois seuils sous la pierre, puis une eau que même le temps n’a jamais troublée.',
   }),
   carte({
@@ -301,6 +303,8 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
     rarity: 'rare',
     site: {
       compteurs: 2,
+      pv: 7,
+      effets: [{ type: 'buff', atk: 1 }],
       recompense: 'pioche',
       pioche: 2,
       arts: {
@@ -310,7 +314,7 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
       },
     },
     typeLine: 'Site légendaire — Trésor enfoui',
-    text: 'Quand le dernier est retiré, piochez deux cartes, puis le Trésor rejoint le cimetière. Indestructible, il occupe un emplacement et arrive avec 2 compteurs d’Heures ; au début de chacun de vos tours, retirez-en un et révélez une nouvelle étape de la fouille.',
+    text: 'Quand le dernier est retiré, piochez deux cartes. Le Trésor s’éveille avec 7 PV : vos créatures gagnent +1/+0 tant qu’il reste en jeu. Protégé jusqu’à son éveil puis ciblable et destructible, il ne peut ni attaquer ni riposter, peut être sacrifié pendant votre tour, occupe un emplacement et arrive avec 2 compteurs d’Heures ; au début de chacun de vos tours, retirez-en un et révélez une nouvelle étape de la fouille. En Conquête, son effet continu agit dans sa voie.',
     flavor: 'On trouva d’abord les chaînes, puis la pierre creuse. L’or attendait plus bas.',
   }),
   carte({

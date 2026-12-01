@@ -36,7 +36,7 @@ export function rpgMobaCartePourApercu(carte) {
 export function rpgMobaNotesCarte(carte) {
   if (!carte) return [];
   const notes = [];
-  if (carte.kind === 'arme' && Number.isInteger(carte.cost)) notes.push(`Jouable depuis la main à partir du tour ${carte.cost}, sans dépenser de mana.`);
+  if (carte.kind === 'arme' && Number.isInteger(carte.cost)) notes.push(`Coûte ${carte.cost} pièces d’or.`);
   if (carte.kind === 'arme' && carte.activation?.cible && carte.activation?.effet?.type === 'degats') notes.push('Effet activé : cible une créature dans la même voie que le porteur.');
   else if (carte.activation?.effet?.type === 'degats' && carte.activation.cible !== 'aucune') notes.push('Effet activé : cible une créature directement en face, dans la même colonne physique.');
   if (['dune-marchante', 'braisier-du-souk'].includes(carte.id)) notes.push('Effet activé : en Conquête, il agit dans la voie de sa source ; le centre conquis partage les deux voies latérales.');
