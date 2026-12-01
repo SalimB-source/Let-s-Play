@@ -1,27 +1,27 @@
-/* Un seul trait lumineux tourne autour de la face, sans surface interactive. */
+/* Le trait reste sur le bord supérieur, en bronze comme la pierre Défenseur. */
 .rpg-contour-defenseur {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  top: 2px;
+  left: 4px;
+  right: 4px;
+  height: 3px;
   z-index: 8;
-  overflow: visible;
   pointer-events: none;
-  fill: none;
-  border-radius: inherit;
 }
 .rpg-contour-defenseur__courant {
-  stroke: #ff9f43;
-  stroke-width: 3;
-  stroke-linecap: round;
-  /* Un unique segment suivi d'un vide, sur tout le périmètre normalisé. */
-  stroke-dasharray: 18 82;
-  filter: drop-shadow(0 0 3px #ff8c32);
-  animation: rpg-contour-defenseur-course 2.6s linear infinite;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 28%;
+  height: 100%;
+  border-radius: 999px;
+  background: #93662f;
+  box-shadow: 0 0 3px 1px rgba(215, 172, 104, .65);
+  animation: rpg-contour-defenseur-aller-retour 5s ease-in-out infinite alternate;
 }
-@keyframes rpg-contour-defenseur-course {
-  from { stroke-dashoffset: 100; }
-  to { stroke-dashoffset: 0; }
+@keyframes rpg-contour-defenseur-aller-retour {
+  from { left: 0; }
+  to { left: 72%; }
 }
 /* Une trace immobile reste visible quand les animations sont réduites. */
 .is-reduced .rpg-contour-defenseur__courant { animation: none; }
