@@ -1514,6 +1514,45 @@ export const articleTrailers = {
       "items": [],
       "pending": "Le groupe n’a publié ni vidéo ni déclaration : sa page « Statements » ne porte qu’une entrée annoncée. Le site lié en source est le seul document officiel, et les messages qui ont relayé le lien ne viennent pas du groupe."
   },
+  // Édition du 1er décembre 2026 : deux vidéos officielles (studio / diffuseur)
+  // et une actu tech sans vidéo dédiée — l'absence est dite, pas devinée.
+  "gears-of-war-e-day-saison-2-legacy-1-decembre": {
+      "label": "GEARS E-DAY",
+      "meta": "THE COALITION · SAISON 2",
+      "credit": "Miniature et bande-annonce officielles : Gears of War, « Gears of War: E-Day | Season 2 Trailer », publiée le 30 novembre 2026 sur la chaîne du studio. © Microsoft. Illustration promotionnelle, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "WpXb1PjTTxA",
+              "kind": "trailer",
+              "title": "Gears of War: E-Day | Season 2 Trailer",
+              "channel": "Gears of War",
+              "note": "Bande-annonce de saison publiée par la chaîne officielle du studio le 30 novembre 2026, la veille du lancement : elle présente « Legacy », ses quatre personnages et ses cartes, et n'est pas du jeu capturé par notre rédaction.",
+              "verified": "01.12.2026"
+          }
+      ]
+  },
+  "cinema/trinity-netflix-1-decembre": {
+      "label": "TRINITY",
+      "meta": "NETFLIX · JED MERCURIO",
+      "credit": "Miniature et bande-annonce officielles : Netflix, « Trinity | Official Trailer | Netflix », publiée le 4 novembre 2026. © Netflix / 20th Television. Vidéo promotionnelle, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "oMeVvhr7GZw",
+              "kind": "trailer",
+              "title": "Trinity | Official Trailer | Netflix",
+              "channel": "Netflix",
+              "note": "Bande-annonce officielle de la série publiée par Netflix le 4 novembre 2026 : elle annonce à l'écran la sortie du 1er décembre, et n'est pas un extrait d'épisode vu par notre rédaction.",
+              "verified": "01.12.2026"
+          }
+      ]
+  },
+  "tech/nvidia-nemotron-4-super-1-decembre": {
+      "label": "NEMOTRON 4",
+      "meta": "NVIDIA · MODÈLES OUVERTS",
+      "credit": "Visuel officiel « NVIDIA Nemotron 4 » diffusé à GTC Washington le 1er décembre 2026. © NVIDIA. Illustration promotionnelle, pas une capture de notre rédaction.",
+      "items": [],
+      "pending": "NVIDIA n'a pas publié de vidéo autonome dédiée à cette annonce que nous ayons pu vérifier sur sa propre chaîne : le discours de GTC et les extraits repris par d'autres chaînes ne sont pas des documents distincts du communiqué lié en source, et ils ne sont pas intégrés ici."
+  },
 };
 
 /**

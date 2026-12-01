@@ -118,3 +118,23 @@ cinema-mario-galaxy.jpg
 Le bloc tech (CIRG) n'a volontairement pas de bandeau : la page du groupe est un
 texte, et un texte ne fait pas une vignette. Le bloc retombe sur le fond uni,
 repli déjà prévu par le gabarit du 27.11.2026.
+
+Édition du 01.12.2026 — vignettes des visuels sociaux
+-----------------------------------------------------
+gaming-gears-e-day-legacy.jpg
+    Visuel officiel « Legacy » de la saison 2 de Gears of War: E-Day (Cole,
+    Baird, la reine Myrrah et RAAM), publié par The Coalition / Xbox Game
+    Studios sur gearsofwar.com. © Microsoft. Recadré en 16:9 pour le site et
+    les bandeaux sociaux. Illustration promotionnelle, pas une capture de jeu.
+
+cinema-trinity-netflix.jpg
+    Affiche officielle de Trinity, série Netflix créée par Jed Mercurio
+    (Richard Madden, Gugu Mbatha-Raw), publiée par Netflix. © Netflix /
+    20th Television. Recadrée en 16:9, sans le bloc de titre « only on
+    Netflix ».
+
+tech-nvidia-nemotron-4.jpg
+    Visuel officiel « NVIDIA Nemotron 4 » diffusé à GTC Washington par NVIDIA
+    le 1er décembre 2026. © NVIDIA. Fond très sombre : le bandeau du
+    récapitulatif l'éclaircit légèrement pour que le mot « Nemotron 4 » reste
+    lisible derrière le texte de l'actu.

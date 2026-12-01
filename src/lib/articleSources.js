@@ -44,6 +44,11 @@ const officialDomains = [
   // 24 novembre. Le groupe CIRG, lui, est cité par son site propre (cirg.org),
   // relu le 30 novembre : c'est l'organisation concernée, pas un média.
   'deepsilver.com', 'cirg.org',
+  // Gears of War (The Coalition / Xbox Game Studios), relu pour l'édition du
+  // 1er décembre 2026 : billet « Season 2: Legacy Begins Tomorrow » du
+  // 30 novembre et chaîne officielle du studio pour la bande-annonce. NVIDIA,
+  // déjà présent, l'est pour le communiqué de GTC Washington du 1er décembre.
+  'gearsofwar.com',
 ];
 
 export function officialSourceUrl(value) {

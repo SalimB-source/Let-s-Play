@@ -1,4 +1,28 @@
 export const listings = {
+  "/news/gears-of-war-e-day-saison-2-legacy-1-decembre": {
+      "title": "GEARS E-DAY",
+      "accent": "موسم الذكرى.",
+      "dek": "ينطلق الموسم الثاني من Gears of War: E-Day بعنوان «Legacy» في 1 ديسمبر على Xbox Series X|S والحاسوب. يلتحق Cole Train وBaird والملكة Myrrah والجنرال RAAM باللعب الجماعي احتفالًا بعشرين سنة على السلسلة.",
+      "imageAlt": "صورة رسمية للموسم الثاني «Legacy» من Gears of War: E-Day: كول وبيرد والملكة ميرّة والجنرال رام أمام سماء من الرماد، مع عنوان «Legacy». © Microsoft.",
+      "category": "ألعاب · Gears of War",
+      "readTime": "3 دقائق قراءة"
+  },
+  "/news/cinema/trinity-netflix-1-decembre": {
+      "title": "TRINITY",
+      "accent": "سبع حلقات.",
+      "dek": "يصل Trinity، مسلسل Jed Mercurio مع Richard Madden وGugu Mbatha-Raw، بحلقاته السبع إلى نتفليكس في 1 ديسمبر. صاحب Bodyguard يقدّم إثارة نووية بين غوّاصة والبنتاغون.",
+      "imageAlt": "الملصق الرسمي لـTrinity: Gugu Mbatha-Raw وRichard Madden فوق غوّاصة مع عبارة «only on Netflix, December 1». © Netflix / 20th Television.",
+      "category": "سينما ومسلسلات · نتفليكس",
+      "readTime": "3 دقائق قراءة"
+  },
+  "/news/tech/nvidia-nemotron-4-super-1-decembre": {
+      "title": "NEMOTRON 4",
+      "accent": "ليس هنا بعد.",
+      "dek": "كشفت NVIDIA في مؤتمر GTC واشنطن عن عائلة Nemotron 4 وأول نموذج فيها، Super، المتوقّع مطلع 2027. لم تُنشر أوزان ولا عدد معاملات، والنموذج غير متاح.",
+      "imageAlt": "صورة رسمية من NVIDIA لعائلة نماذج Nemotron 4، مع شعار NVIDIA الأخضر على خلفية داكنة. © NVIDIA.",
+      "category": "تقنية · الذكاء الاصطناعي",
+      "readTime": "3 دقائق قراءة"
+  },
   "/news/dawn-of-war-4-acces-anticipe-30-novembre": {
       "title": "DAWN OF WAR 4",
       "accent": "ثلاثة أيام قبل الموعد.",
