@@ -9,9 +9,10 @@ import { RPG_DECKS_ARCHETYPES } from '../src/games/rpgCards.js';
 import { rpgNouveauDuel } from '../src/games/rpgDuel.js';
 import { RPG_PROFIL_STORAGE_KEY } from '../src/games/rpgProfil.js';
 import { RPG_STORY_LEGACY_STORAGE_KEY, RPG_STORY_STORAGE_KEY } from '../src/games/rpgStory.js';
+import { RPG_STORY_TOURS } from '../src/games/rpgStoryTours.js';
 import { acteSuivantHistoire, questionChoix, sceneHistoire } from '../src/games/rpgStoryScenes.js';
 import { recitHistoireVide, transitionRecitHistoire } from '../src/games/rpgStoryFlow.js';
-import { passerMulligan } from './rpg-duel-start.js';
+import { installerDeckMaisonDeTest, lancerDuelDepuisMenu, passerMulligan } from './rpg-duel-start.js';
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -51,7 +52,7 @@ export async function checkPlateauSouk(assert) {
   // Les premiers étages déjà gagnés restent rejouables : les quatre boutons de
   // la tour sont ainsi accessibles sans simuler de victoire du moteur.
   window.localStorage.setItem(RPG_STORY_LEGACY_STORAGE_KEY, JSON.stringify({
-    version: 1, etagesVaincus: ['souk-1', 'souk-2', 'souk-3'],
+    version: 1, etagesVaincus: [...RPG_STORY_TOURS.slice(0, RPG_STORY_TOURS.findIndex(t => t.id === 'tour-du-souk')).flatMap(t => t.etages.map(e => e.id)), 'souk-1', 'souk-2', 'souk-3'],
   }));
   const container = document.createElement('div');
   document.body.appendChild(container);
@@ -72,7 +73,11 @@ export async function checkPlateauSouk(assert) {
     await act(async () => {});
   };
   const ouvrirTours = () => cliquer(query('.rpg-mode-menu__hero-actions .rpg-menu-button--conquete'));
-  const ouvrirSouk = () => cliquer(query('.rpg-story-tower[data-tour="tour-du-souk"]'));
+  const ouvrirSouk = async () => {
+    for (let i = 0; i < RPG_STORY_TOURS.length && !query('.rpg-story-tower[data-tour="tour-du-souk"]'); i += 1)
+      await cliquer(query('[data-carrousel="suivante"]'));
+    await cliquer(query('.rpg-story-tower[data-tour="tour-du-souk"]'));
+  };
   const ouvrirEtage = async (id) => {
     await cliquer(query(`.rpg-story-floor[data-etage="${id}"]`));
     await passerMulligan(container, cliquer);
@@ -90,25 +95,25 @@ export async function checkPlateauSouk(assert) {
     for (const id of ['souk-1', 'souk-2', 'souk-3', 'souk-4']) {
       await ouvrirSouk();
       const table = await ouvrirEtage(id);
-      assert.equal(table.dataset.plateauJoueur, 'erg-du-sahara', 'le joueur garde son propre terrain');
-      assert.equal(table.dataset.plateauAdversaire, 'place-du-souk', `${id} se joue au Souk côté adversaire`);
-      assert.ok(table.classList.contains('card-table--decoupee'));
-      const moitie = table.querySelector('.rpg-plateau-moitie--adverse');
-      assert.ok(moitie.classList.contains('rpg-plateau-moitie--plateau-place-du-souk'));
-      assert.match(moitie.style.backgroundImage, /plateau-place-du-souk\.jpg/);
-      assert.match(table.getAttribute('aria-label'), /La Place du Souk côté sorcier/);
+      assert.equal(table.dataset.plateauJoueur, 'place-du-souk', 'la table entière adopte le terrain adverse');
+      assert.equal(table.dataset.plateauAdversaire, 'place-du-souk', `${id} se joue au Souk`);
+      assert.ok(!table.classList.contains('card-table--decoupee'));
+      assert.equal(table.querySelector('.rpg-plateau-moitie'), null);
+      assert.equal(table.querySelector('.rpg-plateau-lisere'), null);
+      assert.match(table.style.backgroundImage, /plateau-place-du-souk\.jpg/);
+      assert.match(table.getAttribute('aria-label'), /La Place du Souk/);
+      assert.equal(table.dataset.plateauMusical, 'place-du-souk');
       await revenirAuxTours();
     }
 
-    // Choisir le terrain depuis le vrai profil, puis lancer le même étage : les
-    // deux camps utilisent cette fois la place d'un seul tenant et sa 3D.
+    // Même un plateau de profil différent ne remplace pas le terrain adverse.
     await monter(<RpgDuelPage joueurDeck={paquetSable} rng={() => 0.1} />);
     await cliquer(query('[data-profil-onglet]'));
-    const choix = query('[data-profil-plateau="place-du-souk"]');
-    assert.match(choix.style.backgroundImage, /profil\/plateaux\/place-du-souk\.webp/);
+    const choix = query('[data-profil-plateau="navire-pirate"]');
+    assert.match(choix.style.backgroundImage, /profil\/plateaux\/navire-pirate\.webp/);
     await cliquer(choix);
     assert.equal(choix.getAttribute('aria-pressed'), 'true');
-    assert.equal(JSON.parse(window.localStorage.getItem(RPG_PROFIL_STORAGE_KEY)).plateau, 'place-du-souk');
+    assert.equal(JSON.parse(window.localStorage.getItem(RPG_PROFIL_STORAGE_KEY)).plateau, 'navire-pirate');
     await cliquer(query('[data-profil-retour]'));
     await ouvrirTours();
     await ouvrirSouk();
@@ -120,21 +125,46 @@ export async function checkPlateauSouk(assert) {
     assert.ok(table.querySelector('[data-table-3d="place-du-souk"]'), 'le décor 3D est proposé');
     assert.equal(table.querySelector('[data-table-3d]').dataset.renderer, 'fallback', 'sans WebGL la peinture reste visible');
 
+    // La variante adverse est tirée une seule fois pour toute la table.
+    await monter(<RpgDuelPage joueurDeck={paquetSable} rng={() => 0.9} variantesPlateaux />);
+    await ouvrirTours();
+    const premiereTour = RPG_STORY_TOURS[0];
+    for (let i = 0; i < RPG_STORY_TOURS.length && !query(`.rpg-story-tower[data-tour="${premiereTour.id}"]`); i += 1)
+      await cliquer(query('[data-carrousel="suivante"]'));
+    await cliquer(query(`.rpg-story-tower[data-tour="${premiereTour.id}"]`));
+    const tableVariante = await ouvrirEtage(premiereTour.etages[0].id);
+    assert.equal(tableVariante.dataset.plateauAdversaire, 'desert-de-verre');
+    assert.equal(tableVariante.dataset.plateauJoueur, 'desert-de-verre');
+    assert.equal(tableVariante.dataset.plateauMusical, 'desert-de-verre');
+    assert.ok(!tableVariante.classList.contains('card-table--decoupee'));
+
+    // Le duel classique garde quant à lui les deux terrains distincts.
+    installerDeckMaisonDeTest(paquetSable);
+    await monter(<RpgDuelPage joueurDeck={paquetSable} sorcierDeck={paquetSable} rng={() => 0.1} />);
+    assert.ok(await lancerDuelDepuisMenu(container, cliquer), 'le duel classique démarre');
+    await passerMulligan(container, cliquer);
+    const tableClassique = query('.card-table');
+    assert.equal(tableClassique.dataset.plateauJoueur, 'navire-pirate');
+    assert.equal(tableClassique.dataset.plateauAdversaire, 'erg-du-sahara');
+    assert.ok(tableClassique.classList.contains('card-table--decoupee'));
+    assert.ok(tableClassique.querySelector('.rpg-plateau-moitie--joueur'));
+    assert.ok(tableClassique.querySelector('.rpg-plateau-moitie--adverse'));
+
     // En ligne aussi, le choix local du profil peint la moitié du joueur sans
     // remplacer le terrain adverse ni modifier l'état du serveur.
     const deck = RPG_DECKS_ARCHETYPES.find(({ id }) => id === 'cour-des-djinns');
     assert.ok(deck, 'la Cour des Djinns est disponible pour le duel en ligne');
     const vue = rpgNouveauDuel({
-      joueurDeck: deck.cardIds.filter((id) => id !== 'desert' && id !== 'montagne'),
-      sorcierDeck: deck.cardIds.filter((id) => id !== 'desert' && id !== 'montagne'),
-      modeMana: 'essai', joueurCouleurs: ['braise'], sorcierCouleurs: ['braise'], rng: () => 0.25,
+      joueurDeck: paquetSable,
+      sorcierDeck: paquetSable,
+      modeMana: 'essai', joueurCouleurs: ['sable'], sorcierCouleurs: ['sable'], rng: () => 0.25,
     });
     await monter(<RpgPvpBoard vue={vue} code="SOUK" decks={{ joueur: deck, sorcier: deck }} />);
     const tablePvp = query('.card-table');
     assert.ok(tablePvp);
-    assert.equal(tablePvp.dataset.plateauJoueur, 'place-du-souk');
+    assert.equal(tablePvp.dataset.plateauJoueur, 'navire-pirate');
     assert.equal(tablePvp.dataset.plateauAdversaire, 'table-des-heures');
-    assert.match(tablePvp.querySelector('.rpg-plateau-moitie--joueur').style.backgroundImage, /plateau-place-du-souk\.jpg/);
+    assert.match(tablePvp.querySelector('.rpg-plateau-moitie--joueur').style.backgroundImage, /plateau-navire-pirate\.jpg/);
 
     // Le récit utilise le même terrain en lançant le vrai briefing de l'acte II.
     await act(async () => root.unmount());

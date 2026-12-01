@@ -6,7 +6,7 @@ import { rpgNouveauDuel, rpgActiverCapacite, rpgCiblesActivationLegales, rpgBles
 function duel() { return rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], rng: () => .99 }); }
 function poser(d, side, id) {
   const c = cardById(id);
-  const e = { id: `${side}-${id}`, carteId: id, name: c.name, atk: c.atk, def: c.def, pv: c.def, pvMax: c.def, ready: true, malInvocation: false, attaquee: false, contreAttaque: Boolean(c.contreAttaque) };
+  const e = { id: `${side}-${id}`, carteId: id, name: c.name, atk: c.atk, def: c.def, pv: c.def, pvMax: c.def, ready: true, malInvocation: false, attaquee: false, contreAttaque: Boolean(c.contreAttaque), contrePrepare: c.activation?.effet?.type === 'contresort' };
   d[side].creatures.push(e); return e;
 }
 

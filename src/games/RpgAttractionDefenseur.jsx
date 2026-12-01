@@ -1,65 +1,103 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import './rpg-attraction-defenseur.css';
 
-/** Un déplacement visuel additif, indépendant des rotations et des effets CSS
- * de la carte. L'élément animé reste le bouton complet, jamais la case du jeu. */
-export function RpgAttractionDefenseur({ attraction, pause = false }) {
-  const repere = useRef(null);
-  const animation = useRef(null);
-  const pauseRef = useRef(pause);
-  pauseRef.current = pause;
-  const angle = attraction?.angle;
-  const defenseurId = attraction?.defenseurId;
-
-  useLayoutEffect(() => {
-    const carte = repere.current?.parentElement;
-    if (!carte || !defenseurId || typeof carte.animate !== 'function') return undefined;
-    const radians = angle * Math.PI / 180;
-    // Une oscillation visible de huit pixels, sans changer la case de jeu.
-    const x = Math.round(Math.cos(radians) * 800) / 100;
-    const y = Math.round(Math.sin(radians) * 800) / 100;
-    const mouvement = carte.animate([
-      { translate: '0px 0px', offset: 0 },
-      { translate: `${x}px ${y}px`, offset: 0.5 },
-      { translate: '0px 0px', offset: 1 },
-    ], { duration: 2600, easing: 'ease-in-out', iterations: Infinity, composite: 'add' });
-    animation.current = mouvement;
-    const racine = carte.closest('.rpg-battle');
-    const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-    const synchroniser = () => {
-      if (media?.matches || racine?.classList.contains('is-reduced')) {
-        mouvement.pause();
-        mouvement.currentTime = 0;
-      } else if (pauseRef.current) mouvement.pause();
-      else mouvement.play();
-    };
-    const observateur = racine && typeof MutationObserver !== 'undefined'
-      ? new MutationObserver(synchroniser) : null;
-    observateur?.observe(racine, { attributes: true, attributeFilter: ['class'] });
-    media?.addEventListener?.('change', synchroniser);
-    synchroniser();
-    return () => {
-      observateur?.disconnect();
-      media?.removeEventListener?.('change', synchroniser);
-      mouvement.cancel();
-      if (animation.current === mouvement) animation.current = null;
-    };
-  }, [angle, defenseurId]);
-
-  useLayoutEffect(() => {
-    const mouvement = animation.current;
-    const carte = repere.current?.parentElement;
-    if (!mouvement || !carte) return;
-    if (carte.closest('.is-reduced') || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      mouvement.pause();
-      mouvement.currentTime = 0;
-    } else if (pause) mouvement.pause();
-    else mouvement.play();
-  }, [pause, angle, defenseurId]);
-
+// Le repère reste sur la carte pour les outils d'inspection ; il ne la déplace plus.
+export function RpgAttractionDefenseur({ attraction }) {
   if (!attraction) return null;
-  return <span ref={repere} data-attraction-defenseur={defenseurId} hidden aria-hidden="true" />;
+  return <span data-attraction-defenseur={attraction.defenseurId} hidden aria-hidden="true" />;
 }
 
 export function descriptionAttractionDefenseur(attraction) {
-  return attraction ? `Attirée vers ${attraction.nom} : ce Défenseur est prioritaire si cette créature attaque.` : undefined;
+  if (!attraction) return undefined;
+  const noms = attraction.defenseurs?.map((defenseur) => defenseur.nom) ?? [attraction.nom];
+  return `Défenseur${noms.length > 1 ? 's prioritaires' : ' prioritaire'} : ${noms.join(', ')} si cette créature attaque.`;
+}
+
+// Les segments vont d'un bord à l'autre, sans recouvrir les illustrations.
+export function segmentEntreCartes(source, cible, origine) {
+  const centre = (r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+  const a = centre(source), b = centre(cible);
+  const dx = b.x - a.x, dy = b.y - a.y;
+  if (!source.width || !source.height || !cible.width || !cible.height || (!dx && !dy)) return null;
+  const bord = (r) => Math.min(dx ? r.width / 2 / Math.abs(dx) : Infinity, dy ? r.height / 2 / Math.abs(dy) : Infinity);
+  const debut = bord(source), fin = bord(cible);
+  if (debut + fin >= 1) return null;
+  const coord = (n) => Math.round(n * 10) / 10;
+  return {
+    x1: coord(a.x + dx * debut - origine.left), y1: coord(a.y + dy * debut - origine.top),
+    x2: coord(b.x - dx * fin - origine.left), y2: coord(b.y - dy * fin - origine.top),
+  };
+}
+
+/** Une couche commune au plateau évite le rognage par les cartes. Elle suit
+ * les vraies positions à l'écran, y compris les cartes larges et les voies. */
+export function RpgLiensDefenseur({ surfaceRef, attractions }) {
+  const svgRef = useRef(null);
+  const [layout, setLayout] = useState({ width: 1, height: 1, liens: [] });
+  const signature = JSON.stringify([...attractions.entries()].map(([cle, attraction]) => [
+    cle.slice(cle.indexOf(':') + 1),
+    (attraction.defenseurs ?? [{ id: attraction.defenseurId }]).map((cible) => cible.id),
+  ]));
+
+  useEffect(() => {
+    const surface = surfaceRef.current, svg = svgRef.current;
+    if (!surface || !svg || signature === '[]') return undefined;
+    const liens = JSON.parse(signature);
+    const trouver = (id) => {
+      const moba = [...surface.querySelectorAll('[data-moba-entity]')].find((el) => el.dataset.mobaEntity === id);
+      if (moba) return moba.querySelector('button.moba__slot');
+      return [...surface.querySelectorAll('[data-entity-id]')].find((el) => el.dataset.entityId === id);
+    };
+    const update = () => {
+      const zone = svg.getBoundingClientRect();
+      if (!zone.width || !zone.height) return;
+      const lignes = [];
+      for (const [sourceId, cibles] of liens) {
+        const source = trouver(sourceId);
+        if (!source) continue;
+        for (const cibleId of cibles) {
+          const cible = trouver(cibleId);
+          if (!cible) continue;
+          const segment = segmentEntreCartes(source.getBoundingClientRect(), cible.getBoundingClientRect(), zone);
+          if (segment) lignes.push({ key: `${sourceId}:${cibleId}`, sourceId, cibleId, ...segment });
+        }
+      }
+      const nouveau = { width: zone.width, height: zone.height, liens: lignes };
+      setLayout((ancien) => JSON.stringify(ancien) === JSON.stringify(nouveau) ? ancien : nouveau);
+    };
+    let frame;
+    const requestFrame = window.requestAnimationFrame?.bind(window) ?? ((callback) => window.setTimeout(callback, 0));
+    const cancelFrame = window.cancelAnimationFrame?.bind(window) ?? window.clearTimeout.bind(window);
+    const planifier = () => {
+      if (frame != null) return;
+      frame = requestFrame(() => { frame = null; update(); });
+    };
+    update();
+    const observer = window.ResizeObserver ? new window.ResizeObserver(planifier) : null;
+    observer?.observe(surface);
+    surface.querySelectorAll('[data-entity-id], [data-moba-entity]').forEach((el) => observer?.observe(el));
+    const mutations = window.MutationObserver ? new window.MutationObserver(planifier) : null;
+    mutations?.observe(surface, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    window.addEventListener('resize', planifier);
+    window.addEventListener('scroll', planifier, true);
+    surface.addEventListener('animationend', planifier, true);
+    surface.addEventListener('transitionend', planifier, true);
+    planifier();
+    return () => {
+      observer?.disconnect(); mutations?.disconnect();
+      window.removeEventListener('resize', planifier);
+      window.removeEventListener('scroll', planifier, true);
+      surface.removeEventListener('animationend', planifier, true);
+      surface.removeEventListener('transitionend', planifier, true);
+      if (frame != null) cancelFrame(frame);
+    };
+  }, [surfaceRef, signature]);
+
+  if (signature === '[]') return null;
+  return <svg ref={svgRef} className="rpg-liens-defenseur" viewBox={`0 0 ${layout.width} ${layout.height}`}
+    preserveAspectRatio="none" aria-hidden="true" data-liens-defenseur="">
+    {layout.liens.map((lien) => <line key={lien.key} className="rpg-liens-defenseur__trait"
+      data-source={lien.sourceId} data-defenseur={lien.cibleId}
+      x1={lien.x1} y1={lien.y1} x2={lien.x2} y2={lien.y2} />)}
+  </svg>;
 }

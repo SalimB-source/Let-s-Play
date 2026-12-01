@@ -167,7 +167,7 @@ export function texteActivation(carte) {
   if (effet?.type === 'contresort') {
     const quoi = effet.cible === 'creature' ? 'une créature adverse annoncée' : effet.cible === 'sort' ? 'un sort adverse annoncé' : effet.cible === 'effet-creature' ? 'un effet d’arrivée, de mort ou activé adverse annoncé' : 'une carte adverse annoncée';
     const bonus = effet.pioche > 0 ? `, puis piochez ${effet.pioche} carte${effet.pioche > 1 ? 's' : ''}` : '';
-    return `Effet-réponse (${activation.nom}) — Contrez ${quoi}${bonus}. Activez en réponse : la créature s’engage (1 fois par présence, sauf au premier tour du joueur qui commence ou après avoir attaqué).`;
+    return `Effet-réponse (${activation.nom}) — Contrez ${quoi}${bonus}. À votre tour, préparez le contre avec l’œil : la créature renonce à attaquer. Activez en réponse au tour adverse ; la préparation expire à votre prochain tour. Une fois par présence, sauf au premier tour du joueur qui commence ou après avoir attaqué.`;
   }
   if (forme && effet?.type === 'retour-main' && effet.exclutType === 'Vampire') {
     return `${nom}${prix}Dans une rangée choisie, renvoyez les créatures sauf les Vampires dans la main de leur propriétaire.`;

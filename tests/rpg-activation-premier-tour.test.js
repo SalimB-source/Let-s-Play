@@ -82,6 +82,7 @@ test('une réponse activée attend également le prochain tour, sans empêcher l
   assert.equal(rpgActiverEffetReponse(d, 'joueur', garde.id).ok, false);
   assert.equal(JSON.stringify(d), avant);
   garde.malInvocation = false;
+  garde.contrePrepare = true; // préparée lors d'un tour précédent
   assert.deepEqual(rpgEffetsReponseDisponibles(d, 'joueur').map(e => e.id), [garde.id]);
   assert.equal(rpgActiverEffetReponse(d, 'joueur', garde.id).ok, true);
 });

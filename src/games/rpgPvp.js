@@ -31,6 +31,8 @@ import { rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelle
 import {
   rpgActiverArme,
   rpgActiverEffetReponse,
+  rpgPreparerContre,
+  rpgEnvoyerCreatureCimetiere,
   rpgActiverCapacite,
   rpgChoisirCouleurMana,
   rpgDefausserCarte,
@@ -96,6 +98,8 @@ export const RPG_PVP_INTENTIONS = [
   'renoncer-arrivee',
   'passer-effet',
   'activer-reponse',
+  'preparer-contre',
+  'envoyer-cimetiere',
   'resoudre-destruction',
   'resoudre-site',
   'resoudre-boualem',
@@ -527,6 +531,10 @@ function executerIntention(duel, cote, intention) {
       return rpgResoudreEffetCreatureEnAttente(duel, cote);
     case 'activer-reponse':
       return rpgActiverEffetReponse(duel, cote, intention.entiteId);
+    case 'preparer-contre':
+      return rpgPreparerContre(duel, cote, intention.entiteId);
+    case 'envoyer-cimetiere':
+      return rpgEnvoyerCreatureCimetiere(duel, cote, intention.entiteId);
     case 'preparer-blocage':
       return preparerAncienBlocage(duel, cote, intention.blocages ?? {});
     case 'resoudre-arrivee': {

@@ -1,0 +1,28 @@
+/* Un fil bronze animé indique les priorités sans déplacer les cartes ni
+   intercepter les interactions. Les pointillés restent visibles sans animation. */
+.rpg-liens-defenseur {
+  position: absolute;
+  z-index: 8;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.rpg-liens-defenseur__trait {
+  fill: none;
+  stroke: #f4ca83;
+  stroke-width: 3px;
+  stroke-linecap: round;
+  stroke-dasharray: 1 9;
+  filter: drop-shadow(0 0 3px #b66d25);
+  animation: rpg-lien-defenseur-defile 1.1s linear infinite;
+}
+@keyframes rpg-lien-defenseur-defile {
+  to { stroke-dashoffset: -10; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rpg-liens-defenseur__trait { animation: none; }
+}
+.is-reduced .rpg-liens-defenseur__trait,
+[data-anim-reduite="true"] .rpg-liens-defenseur__trait { animation: none; }

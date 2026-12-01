@@ -436,6 +436,7 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'ombre-des-hauts-fonds', name: 'Ombre des hauts-fonds',
+    activation: { nom: 'Veille des hauts-fonds', cible: 'aucune', uneFoisParMatch: true, effet: { type: 'contresort', cible: 'sort' } },
     element: 'eau', cost: 3, atk: 2, def: 3, rarity: 'inhabituelle',
     typeLine: 'Créature — Éclaireur des abysses',
     infiltration: true, arrivee: { type: 'pioche', amount: 1 },
@@ -522,6 +523,7 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'sentinelle-du-brasier', name: 'Sentinelle du brasier',
+    activation: { nom: 'Veille du brasier', cible: 'aucune', uneFoisParMatch: true, effet: { type: 'contresort', cible: 'effet-creature' } },
     element: 'braise', cost: 2, atk: 1, def: 3, rarity: 'inhabituelle',
     typeLine: 'Créature — Humaine et Vampire', art: 'sentinelle-du-brasier',
     defenseur: true, volDeVie: true,
@@ -1394,6 +1396,7 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'veilleur-du-dernier-crepuscule', name: 'Veilleur du dernier crépuscule',
+    activation: { nom: 'Veille du crépuscule', cible: 'aucune', uneFoisParMatch: true, effet: { type: 'contresort', cible: 'effet-creature' } },
     element: 'sable', colors: ['sable', 'tenebres'], colorCost: { sable: 1, tenebres: 1 },
     cost: 4, atk: 3, def: 3, rarity: 'inhabituelle',
     typeLine: 'Créature — Humain et Vampire',

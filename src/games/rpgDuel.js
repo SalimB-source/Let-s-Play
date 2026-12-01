@@ -1084,7 +1084,7 @@ function coutActivation(activation) {
 export function rpgPeutActiverCapacite(duel, cote, entiteId) {
   const entite = duel[cote].creatures.find((candidate) => candidate.id === entiteId);
   const activation = entite ? duelCardById(entite.carteId)?.activation : null;
-  if (!activation || activation.effet?.type === 'contresort' || duel.tour !== cote) return false;
+  if (!activation || activation.effet?.type === 'contresort' || duel.tour !== cote || entite.contrePrepare) return false;
   // Ces familles nécessitent encore un adaptateur Conquête : ne jamais
   // débiter le sorcier ni appliquer la géométrie classique aux voies.
   if (duel.moba && (activation.prixPv > 0 || (zoneFormeCarte(activation.zoneCarteId ?? activation.sortAssocie) && entite.carteId !== 'braisier-du-souk') || (['renfort-choisi', 'renfort-ascension', 'reanimation'].includes(activation.effet?.type) && !['djinn-des-cendres-vengeresses', 'veilleuse-des-citernes'].includes(entite.carteId)))) return false;
@@ -4376,6 +4376,7 @@ function ouvrirCale(duel, cote, entite, { enJeu = false } = {}) {
     prisonniere.activationUtiliseeCeTour = false;
     prisonniere.aActiveEffetCeTour = false;
     prisonniere.reponseEngagee = false;
+    prisonniere.contrePrepare = false;
     camp.creatures.push(prisonniere);
     const prefere = duel.moba ? offset + slotMoba : prisonniere.emplacement;
     placerDansEmplacement(duel, coteProprietaire, prisonniere, Number.isInteger(prefere) ? prefere : null);
@@ -6479,6 +6480,24 @@ export function rpgSacrifierCreature(duel, cote, entiteId) {
   return { ok: true, entite, carteId: entite.carteId };
 }
 
+/** Départ volontaire depuis le champ, y compris une créature déjà engagée. */
+export function rpgEnvoyerCreatureCimetiere(duel, cote, entiteId) {
+  if (!duel?.[cote] || duel.tour !== cote || !['principale', 'principale2'].includes(duel.phase) || duel.fin?.gagnant || duel.fin?.nul || duel.moba?.winner
+    || duel.fenetreReponse || duel.finDeTour || duel.combatDeclare || duel.arriveeEnAttente || duel.effetCreatureEnAttente
+    || duel.mobaCreatureEnAttente || duel.mobaSortEnAttente || duel.boualemEnAttente
+    || duel.destructionsEnAttente?.length || duel.defausseEnAttente || duel.renfortChoixEnAttente
+    || duel.siteEnAttente || duel.mobaRechercheEnAttente || duel.transitionRetours || duel.activationFlashEnAttente
+    || duel.annonce || duel.moba?.centerChoice || duel[cote].manaChoixEnAttente)
+    return { ok: false, raison: 'moment-invalide' };
+  const entite = duel[cote].creatures.find((e) => e.id === entiteId);
+  if (!entite || estSite(entite)) return { ok: false, raison: 'creature-invalide' };
+  if (duel.moba) mobaRetirer(duel.moba, cote, entite.id);
+  sacrifierCreature(duel, cote, entite);
+  rafraichirAuras(duel);
+  rpgActionsEtat(duel);
+  return { ok: true, carteId: entite.carteId };
+}
+
 /**
  * Tenacité — la renaissance, au prochain tour du camp qui contrôle la carte.
  * Une fois par partie, une créature tenace **meurt** normalement (cimetière,
@@ -7540,6 +7559,28 @@ function attaquesInterceptables(duel, cote, veilleur) {
   });
 }
 
+/** Réserver une créature pour le prochain tour adverse ; elle renonce à attaquer. */
+export function rpgPeutPreparerContre(duel, cote, entiteId) {
+  const entite = duel?.[cote]?.creatures?.find((e) => e.id === entiteId);
+  const activation = entite && duelCardById(entite.carteId)?.activation;
+  return Boolean(entite && duel.tour === cote && ['principale', 'principale2'].includes(duel.phase) && !duel.fin?.gagnant && !duel.fin?.nul && !duel.moba?.winner
+    && !duel.fenetreReponse && !duel.finDeTour && !duel.combatDeclare && !duel.arriveeEnAttente && !duel.effetCreatureEnAttente
+    && !duel.mobaCreatureEnAttente && !duel.mobaSortEnAttente && !duel.boualemEnAttente && !duel.siteEnAttente && !duel.transitionRetours && !duel.mobaRechercheEnAttente
+    && !duel.destructionsEnAttente?.length && !duel.defausseEnAttente && !duel.renfortChoixEnAttente
+    && !duel.activationFlashEnAttente && !duel.annonce && !duel.moba?.centerChoice && !duel[cote].manaChoixEnAttente
+    && activation?.effet?.type === 'contresort' && entite.pv > 0 && entite.ready !== false && !entite.attaquee
+    && !entite.contrePrepare && !entite.activationUtilisee && !entite.activationUtiliseeMatch && !entite.activationUtiliseeCeTour
+    && !rpgActivationAttendProchainTour(entite) && !(duel.premierTour && duel.tour === cote));
+}
+
+export function rpgPreparerContre(duel, cote, entiteId) {
+  if (!rpgPeutPreparerContre(duel, cote, entiteId)) return { ok: false, raison: 'preparation-indisponible' };
+  const entite = duel[cote].creatures.find((e) => e.id === entiteId);
+  entite.contrePrepare = true;
+  duel.log.push(`${entite.name} observe et prépare son contre pour le tour adverse.`);
+  return { ok: true };
+}
+
 /** Les effets-réponse ne sont disponibles que pendant une annonce adverse. */
 export function rpgEffetsReponseDisponibles(duel, cote) {
   if (!duel?.fenetreReponse || !duel[cote] || duel.arriveeEnAttente
@@ -7552,7 +7593,7 @@ export function rpgEffetsReponseDisponibles(duel, cote) {
   if (!carte) return [];
   return duel[cote].creatures.filter((entite) => {
     const activation = duelCardById(entite.carteId)?.activation;
-    return entite.pv > 0 && activation?.effet?.type === 'contresort'
+    return entite.pv > 0 && activation?.effet?.type === 'contresort' && entite.contrePrepare && duel.tour !== cote
       && !entite.activationUtilisee && !entite.activationUtiliseeMatch && !entite.activationUtiliseeCeTour
       && !rpgActivationAttendProchainTour(entite)
       && entite.ready !== false && !entite.attaquee && !(duel.premierTour && duel.tour === cote)
@@ -7579,6 +7620,7 @@ export function rpgActiverEffetReponse(duel, cote, entiteId, { reprendre = true 
     entite.activationUtiliseeCeTour = true;
     entite.aActiveEffetCeTour = true;
     entite.reponseEngagee = true;
+    entite.contrePrepare = false;
     entite.ready = false;
     duel.effetCreatureEnAttente = null;
     duel.fenetreReponse = Boolean(duel.finDeTour || duel.combatDeclare || duel.annonce || duel.mobaCreatureEnAttente || duel.mobaSortEnAttente);
@@ -8675,7 +8717,7 @@ export function rpgModesArme(duel, cote, entiteId) {
 const estGelee = (entite) => (entite?.gelToursRestants ?? 0) > 0;
 // Rapidité permet d’attaquer dès l’arrivée, sauf au tour d’ouverture.
 export const rpgPeutAttaquer = (entite) => entite && !estSite(entite) && !estDefenseur(entite)
-  && entite.ready && !entite.attaquee && !estGelee(entite) && !rpgSouffreMalInvocation(entite)
+  && entite.ready && !entite.attaquee && !entite.contrePrepare && !estGelee(entite) && !rpgSouffreMalInvocation(entite)
   && !entite.interditePremierTour
   && !(entite.empecheAttaqueToursRestants > 0) && !entite.mur && !entite.nePeutPasAttaquer;
 const pret = rpgPeutAttaquer;
@@ -9053,6 +9095,7 @@ function contrerAnnonce(duel, cote, carte, annonce = duel.annonce, source = null
     source.activationUtiliseeCeTour = true;
     source.aActiveEffetCeTour = true;
     source.reponseEngagee = true;
+    source.contrePrepare = false;
     source.ready = false;
   } else {
     camp.main.splice(camp.main.indexOf(carte.id), 1);
@@ -11155,6 +11198,9 @@ export function rpgOuvrirFinDeTour(duel) {
   if (duel?.renfortChoixEnAttente) return { ok: false, raison: 'renfort-en-attente' };
   if (duel.siteEnAttente || duel.effetCreatureEnAttente) return null;
   if (duel.finDeTour) return duel.finDeTour;
+  if (!duel.pvp && duel.tour === 'sorcier') {
+    for (const entite of duel.sorcier.creatures) rpgPreparerContre(duel, 'sorcier', entite.id);
+  }
   duel.phase = 'fin';
   duel.finDeTour = { cote: duel.tour };
   duel.fenetreReponse = true;
@@ -11274,6 +11320,11 @@ export function rpgFinDeTour(duel) {
   // Une attente sans cible légale se dissipe d'abord : elle ne bloque rien.
   rpgDissiperDestructionsSansCible(duel);
   if (duel.destructionsEnAttente?.length) return duel;
+  // L'adversaire automatique réserve les contreurs encore disponibles avant
+  // de passer, au lieu de bénéficier d'une réponse non préparée.
+  if (!duel.pvp && duel.tour === 'sorcier') {
+    for (const entite of duel.sorcier.creatures) rpgPreparerContre(duel, 'sorcier', entite.id);
+  }
   // Une attaque interrompue qu'on n'a pas reprise ne conserve pas son
   // déclenchement de Bannière pour le prochain tour.
   for (const entite of duel[duel.tour].creatures) {
@@ -11457,6 +11508,7 @@ function commencerNouveauTour(duel) {
     entite.activationUtiliseeCeTour = false;
     entite.aActiveEffetCeTour = false;
     entite.reponseEngagee = false;
+    entite.contrePrepare = false;
     if (entite.bouclierTemporaire) {
       entite.bouclier = Math.max(0, (entite.bouclier ?? 0) - entite.bouclierTemporaire);
       entite.bouclierTemporaire = 0;

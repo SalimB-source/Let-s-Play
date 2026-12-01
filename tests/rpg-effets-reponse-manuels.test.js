@@ -12,7 +12,7 @@ function duel() {
   return d;
 }
 function source(d, id, side = 'joueur') {
-  const e = { id: `${side}-${id}`, carteId: id, name: cardById(id).name, pv: 10, pvMax: 10, ready: true, malInvocation: false, attaquee: false };
+  const e = { id: `${side}-${id}`, carteId: id, name: cardById(id).name, pv: 10, pvMax: 10, ready: true, malInvocation: false, attaquee: false, contrePrepare: true };
   d[side].creatures.push(e); return e;
 }
 function annonce(d, id, side = 'sorcier') {
@@ -90,7 +90,7 @@ test('Conquête : passage ou contre explicite, sans repayer la carte réservée'
     for (const side of ['joueur', 'sorcier']) d[side].mana = { eau: 50, sable: 50, braise: 50, neige: 50, tenebres: 50 };
     d.joueur.main = ['garde-du-voile'];
     const e = rpgMobaJouerCreature(d, 'joueur', 'garde-du-voile', 'right', 0).entite;
-    assert.ok(e); e.malInvocation = false;
+    assert.ok(e); e.malInvocation = false; e.contrePrepare = true;
     d.tour = 'sorcier'; d.sorcier.main = ['chien-du-guet'];
     assert.equal(rpgMobaJouerCreature(d, 'sorcier', 'chien-du-guet', 'right', 0, { ouvrirReponse: true }).creatureEnAttente, true);
     const mana = JSON.stringify(d.sorcier.mana);
@@ -135,7 +135,7 @@ test('Conquête : un contre rend la priorité à la carte suspendue', () => {
   const d = rpgMobaNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, rng: () => .5 });
   rpgMulligan(d, 'joueur', []); rpgMulligan(d, 'sorcier', []); rpgDemarrerManaEssai(d); d.numeroTour = 10;
   d.joueur.main = ['garde-du-voile'];
-  const e = rpgMobaJouerCreature(d, 'joueur', 'garde-du-voile', 'right', 0).entite; e.malInvocation = false;
+  const e = rpgMobaJouerCreature(d, 'joueur', 'garde-du-voile', 'right', 0).entite; e.malInvocation = false; e.contrePrepare = true;
   d.tour = 'sorcier'; d.sorcier.main = ['chien-du-guet'];
   rpgMobaJouerCreature(d, 'sorcier', 'chien-du-guet', 'right', 0, { ouvrirReponse: true });
   const origine = { cote: 'joueur', carteId: 'poigne-de-givre' };
@@ -151,7 +151,7 @@ test('Conquête : une créature contrée ne remet aucune carte au deck', () => {
   const d = rpgMobaNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, rng: () => .5 });
   rpgMulligan(d, 'joueur', []); rpgMulligan(d, 'sorcier', []); rpgDemarrerManaEssai(d); d.numeroTour = 10;
   d.joueur.main = ['garde-du-voile'];
-  const e = rpgMobaJouerCreature(d, 'joueur', 'garde-du-voile', 'right', 0).entite; e.malInvocation = false;
+  const e = rpgMobaJouerCreature(d, 'joueur', 'garde-du-voile', 'right', 0).entite; e.malInvocation = false; e.contrePrepare = true;
   d.tour = 'sorcier'; d.sorcier.main = ['jormungandr', 'chien-du-guet', 'gardienne-des-portes-de-sable'];
   const deckAvant = [...d.sorcier.deck];
   const result = rpgMobaJouerCreature(d, 'sorcier', 'jormungandr', 'right', 0,

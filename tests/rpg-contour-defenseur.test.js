@@ -6,7 +6,7 @@ import { createServer } from 'vite';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 
-test('un seul trait bronze fait un aller-retour sur le haut de la carte', async () => {
+test('un long trait bronze fait le tour complet de la carte', async () => {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost/' });
   const keys = ['window', 'document', 'IS_REACT_ACT_ENVIRONMENT'];
   const previous = Object.fromEntries(keys.map(k => [k, Object.getOwnPropertyDescriptor(globalThis, k)]));
@@ -20,13 +20,17 @@ test('un seul trait bronze fait un aller-retour sur le haut de la carte', async 
     const contour = document.querySelector('[data-contour-defenseur]');
     assert.equal(contour.getAttribute('aria-hidden'), 'true');
     assert.equal(contour.children.length, 1);
-    assert.ok(contour.firstElementChild.classList.contains('rpg-contour-defenseur__courant'));
+    const trait = contour.querySelector('.rpg-contour-defenseur__courant');
+    assert.equal(trait.tagName.toLowerCase(), 'rect');
+    assert.equal(trait.getAttribute('pathLength'), '100');
+    assert.equal(trait.getAttribute('vector-effect'), 'non-scaling-stroke');
     const css = await readFile(new URL('../src/games/rpg-contour-defenseur.css', import.meta.url), 'utf8');
-    assert.match(css, /background:\s*#93662f/); // bronze de la pierre Défenseur
-    assert.match(css, /animation:\s*rpg-contour-defenseur-aller-retour\s+5s\s+ease-in-out\s+infinite\s+alternate/);
-    assert.match(css, /from\s*\{\s*left:\s*0;\s*\}\s*to\s*\{\s*left:\s*72%;/);
+    assert.match(css, /stroke:\s*#d7ac68/);
+    assert.match(css, /stroke-dasharray:\s*84 16/);
+    assert.match(css, /animation:\s*rpg-contour-defenseur-tour\s+5s\s+linear\s+infinite/);
+    assert.match(css, /to\s*\{\s*stroke-dashoffset:\s*-100;/);
     assert.match(css, /pointer-events:\s*none/);
-    assert.match(css, /\.is-reduced\s+\.rpg-contour-defenseur__courant\s*\{\s*animation:\s*none/);
+    assert.match(css, /\.is-reduced\s+\.rpg-contour-defenseur__courant[\s\S]*?animation:\s*none/);
     assert.match(css, /prefers-reduced-motion:\s*reduce/);
   } finally {
     if (root) await act(async () => root.unmount());
