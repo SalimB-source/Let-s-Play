@@ -47,7 +47,7 @@ test('Tarek : son jeton reste dans sa voie de combat', () => {
   assert.equal(rpgMobaPlacementCoherent(duel), true);
 });
 
-test('la mort du sacrifié ne place pas de jeton sur la case réservée à la nouvelle invocation', () => {
+test('le sacrifice ne crée pas de jeton sur la case réservée à la nouvelle invocation', () => {
   const duel = partie();
   Object.assign(duel.joueur.mana, { neige: 30 });
   duel.joueur.main = ['ashigaru-des-braises', 'ashigaru-des-braises', 'orochi', 'jarl-au-marteau-de-guerre'];
@@ -61,12 +61,12 @@ test('la mort du sacrifié ne place pas de jeton sur la case réservée à la no
   const jarl = rpgMobaJouerCreature(duel, 'joueur', 'jarl-au-marteau-de-guerre', 'right', 0, { sacrificeIds: [orochi.entite.id] });
   assert.equal(jarl.ok, true, JSON.stringify(jarl));
   assert.equal(mobaVoie(duel.moba, 'right').slots.joueur[0], jarl.entite.id);
-  assert.ok(duel.joueur.creatures.some((e) => e.carteId === 'petit-orochi'));
+  assert.ok(!duel.joueur.creatures.some((e) => e.carteId === 'petit-orochi'));
   assert.equal(rpgMobaPlacementCoherent(duel), true);
 });
 
 for (const annoncer of [false, true]) for (const gagnant of [false, true]) {
-  test(`sacrifice conquérant ferme la case avant l’arrivée (annonce=${annoncer}, victoire=${gagnant})`, () => {
+  test(`sacrifice ne conquiert pas la voie avant l’arrivée (annonce=${annoncer}, victoire=${gagnant})`, () => {
     const duel = rpgMobaNouveauDuel({ joueurDeck: Array(30).fill('chien-du-guet'), sorcierDeck: Array(30).fill('chien-du-guet'), rng: () => .5 });
     rpgMulligan(duel, 'joueur', []); rpgMulligan(duel, 'sorcier', []); rpgDemarrerManaEssai(duel);
     Object.assign(duel.joueur.mana, { braise: 30 });
@@ -83,13 +83,13 @@ for (const annoncer of [false, true]) for (const gagnant of [false, true]) {
       result = rpgMobaPasserCreature(duel, 'sorcier');
     }
     assert.equal(result.ok, true, JSON.stringify(result));
-    assert.equal(result.dissipe, true);
-    assert.equal(duel.moba.winner, gagnant ? 'joueur' : null);
-    assert.equal(mobaVoie(duel.moba, 'left').active, false);
-    assert.ok(duel.joueur.cimetiere.includes('anqa-des-braises'));
-    assert.ok(!duel.joueur.creatures.some((e) => e.carteId === 'anqa-des-braises'));
+    assert.notEqual(result.dissipe, true);
+    assert.equal(duel.moba.winner, null);
+    assert.equal(mobaVoie(duel.moba, 'left').active, true);
+    assert.ok(!duel.joueur.cimetiere.includes('anqa-des-braises'));
+    assert.ok(duel.joueur.creatures.some((e) => e.carteId === 'anqa-des-braises'));
     assert.ok(!duel.mobaCreatureEnAttente);
-    assert.ok(result.damageEvents.some((e) => e.cardId === 'ronin-du-soleil-rouge'));
+    assert.ok(!result.damageEvents?.some((e) => e.cardId === 'ronin-du-soleil-rouge'));
     assert.equal(rpgMobaPlacementCoherent(duel), true);
   });
 }

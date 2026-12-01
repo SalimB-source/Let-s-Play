@@ -572,12 +572,12 @@ for (const moba of [false, true]) test(`renfort sans Rapidité : il frappe son t
   rpgFinDeTour(d); assert.equal(d.tour, 'joueur'); assert.equal(e.malInvocation, false); assert.equal(rpgPeutAttaquer(e), true);
 });
 
-for (const moba of [false, true]) test(`trois sacrifices simultanés et la mort de Momie ne volent pas la destination (${moba ? 'MOBA' : 'Duel'})`, () => {
+for (const moba of [false, true]) test(`trois sacrifices simultanés ne déclenchent pas la mort de Momie (${moba ? 'MOBA' : 'Duel'})`, () => {
   const d = nouveau(moba, { modeMana: 'essai' });
   const es = ['scorpion-du-seuil', 'ureus-du-seuil', 'momie-de-lin'].map(c => poser(d, c));
   poser(d, 'viking-des-neiges'); poser(d, 'viking-des-neiges');
   const r = invoquer(d, SCORPION, es); assert.ok(r.ok, r.raison);
-  assert.equal(d.joueur.creatures.filter(e => e.jeton).length, 1); assert.equal(d.joueur.creatures.length, 4);
+  assert.equal(d.joueur.creatures.filter(e => e.jeton).length, 0); assert.equal(d.joueur.creatures.length, 3);
   assert.equal(d.joueur.cimetiere.filter(id => id === 'momie-de-lin').length, 1);
   assert.equal(d.joueur.creatures.filter(e => e.carteId === SCORPION).length, 1);
   assert.ok(es.every(e => !d.joueur.creatures.some(v => v.id === e.id)));

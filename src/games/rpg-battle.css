@@ -12579,10 +12579,8 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   box-shadow: 0 1px 3px #000d;
   transform: none;
 }
-.rpg-card__arme-compteurs .rpg-card__compteur--durabilite { border-color: #d5b3ff; }
 .rpg-card__arme-compteurs .rpg-card__compteur--sable { border-color: #f0d497; background: rgba(68, 41, 14, .94); }
 .rpg-card__arme-compteurs .rpg-card__compteur > span { font: 900 10px/1 system-ui, sans-serif; transform: none; }
-.rpg-card__arme-compteurs .rpg-card__compteur--durabilite > span { color: #ead9ff; }
 .rpg-card__arme-compteurs .rpg-card__compteur--sable > span { color: #ffdf9b; }
 .rpg-card__arme-compteurs .rpg-card__compteur:is(.is-perte--a, .is-perte--b) > span { animation: none; }
 .rpg-card__arme-compteurs .rpg-card__compteur.is-derniere::after { inset: 0; border-radius: inherit; }

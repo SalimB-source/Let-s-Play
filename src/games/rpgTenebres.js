@@ -82,6 +82,7 @@ export const RPG_TENEBRES_CREATURES = [
   }),
   carte({
     id: 'scribe-des-feuillets', distance: true,
+    activation: { nom: 'Comptes du scribe', cible: 'aucune', effet: { type: 'gain-or', amount: 1 } },
     name: 'Scribe des feuillets',
     cost: 2,
     atk: 2,
@@ -141,8 +142,9 @@ export const RPG_TENEBRES_CREATURES = [
     rarity: 'inhabituelle',
     envol: true,
     arrivee: { type: 'pioche-defausse', pioche: 1, defausse: 1 },
+    activation: { nom: 'Compte du temple', cible: 'aucune', effet: { type: 'gain-or', amount: 1 } },
     typeLine: 'Créature — Oiseau · Ibis',
-    text: 'Envol — Ne peut être bloqué que par une créature avec Envol. Tribut 1 — Quand il touche le sorcier adverse, il perd 1 PV et vous en gagnez 1. Quand Ibis des comptes arrive : piochez une carte puis défaussez une carte.',
+    text: 'Envol — Ne peut être bloqué que par une créature avec Envol. Tribut 1 — Quand il touche le sorcier adverse, il perd 1 PV et vous en gagnez 1. Quand Ibis des comptes arrive : piochez une carte puis défaussez une carte. Activation (une fois par présence) : gagnez une pièce d’or.',
     flavor: 'Il compte les feuillets comme on compte les jours : sans jamais en garder.',
   }),
   carte({
@@ -326,7 +328,7 @@ export const RPG_TENEBRES_CREATURES = [
     overkill: true,
     tribut: 2,
     typeLine: 'Créature légendaire — Souverain crocodile du Nil',
-    text: 'Rapidité. Overkill — Les dégâts excédentaires passent au sorcier adverse. Tenacité — Une fois par partie, quand il meurt (sauf exilé), il revient en jeu au début de votre prochain tour avec 1 point de défense. Tribut 2 — Quand cette créature touche le sorcier adverse, il perd 2 PV et vous en gagnez 2.',
+    text: 'Rapidité. Overkill — Les dégâts excédentaires passent au sorcier adverse. Tenacité — Une fois par partie, quand il meurt (sauf exilé ou sacrifié), il revient en jeu au début de votre prochain tour avec 1 point de défense. Tribut 2 — Quand cette créature touche le sorcier adverse, il perd 2 PV et vous en gagnez 2.',
     flavor: 'Il tient le fleuve comme on tient une porte : la crue monte, et c’est lui qui décide de ce qu’elle emporte.',
   }),
 ];
@@ -462,7 +464,7 @@ export const RPG_TENEBRES_ARMES = [
   carte({
     id: 'khopesh-d-or',
     name: 'Khopesh d’or',
-    kind: 'arme', cost: 3,
+    kind: 'arme', cost: 2,
 
     rarity: 'rare',
     typeLine: 'Arme — Khopesh',

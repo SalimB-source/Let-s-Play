@@ -1,5 +1,9 @@
 # Sacrifices d’invocation
 
+Il n’y a pas de quota de créatures par tour : chaque camp peut en invoquer
+plusieurs tant qu’il peut payer leurs coûts et respecter les places et règles
+de pose, aussi bien en Duel qu’en Conquête.
+
 Le sacrifice de remplacement d’une petite créature lorsque le champ est plein
 est supprimé. Pour jouer une créature ou un héros **depuis la main**, le prix
 est désormais déterminé par son coût imprimé :
@@ -28,8 +32,9 @@ Le moteur revalide avant paiement : nombre exact de victimes, identifiants
 distincts, présence dans le camp, absence de sites, case choisie, cible et mana.
 Une pose refusée ne détruit aucune victime. Comme auparavant, un contresort IA
 résolu avant l’entrée en jeu ne déclenche pas les sacrifices de la pose.
-Le moteur conserve les vrais événements de mort, équipements détachés et
-capacités de destruction des victimes.
+Un sacrifice ne constitue pas une mort : aucun effet de mort, Harakiri,
+Tenacité ni effet de mort d’une arme ne se déclenche. Les équipements
+rejoignent le cimetière et une cale s’ouvre normalement.
 
 En mode sans terrains, la limite reste cinq cartes sur le champ. Une petite
 créature ne peut pas remplacer une carte occupant une case. Une invocation

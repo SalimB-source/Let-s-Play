@@ -102,13 +102,21 @@ test('les actions de créature restent indépendantes de la carte, même équip�
     assert.ok(document.querySelector('.rpg-card__effet-btn--atk'), 'le bouton revient si Défenseur est retiré');
     await render(entite, true, false);
     assert.equal(document.querySelector('.rpg-card__effet-menu'), null, 'action indisponible');
-    let envois = 0, preparations = 0;
-    const renderActions = (entity, moba = null) => act(async () => root.render(React.createElement('div', { className: 'rpg-battle' },
+    let envois = 0, preparations = 0, defenses = 0;
+    const renderActions = (entity, moba = null, defensePossible = true) => act(async () => root.render(React.createElement('div', { className: 'rpg-battle' },
       React.createElement('div', { className: 'card-table' }, React.createElement(TableCard, {
         entite: entity, cote: 'joueur', effetMenuOuvert: true, onClick: () => attaques++, moba,
         onEnvoyerCimetiere: () => envois++, onPreparerContre: entity.carteId === 'garde-du-voile' ? () => preparations++ : null,
+        onDefendre: () => defenses++, defensePossible,
       })) )));
+    await renderActions({ ...entite, carteId: 'chien-du-guet', malInvocation: true }, null, false);
+    const defense = document.querySelector('.rpg-card__effet-btn--defense');
+    assert.ok(defense.disabled, 'défense indisponible au tour de l’arrivée');
+    assert.match(defense.title, /25 % de chances de Blocage/);
+    await act(async () => defense.click()); assert.equal(defenses, 0);
     await renderActions({ ...entite, carteId: 'chien-du-guet' });
+    assert.equal(document.querySelector('.rpg-card__effet-btn--defense').disabled, false);
+    await act(async () => document.querySelector('.rpg-card__effet-btn--defense').click()); assert.equal(defenses, 1);
     assert.ok(document.querySelector('.rpg-card__effet-btn--atk'), 'attaque même sans effet activé');
     assert.equal(document.querySelector('.rpg-card__effet-btn--effet'), null);
     const crane = document.querySelector('.rpg-card__effet-btn--cimetiere');

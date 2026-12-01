@@ -28,8 +28,9 @@ test('les armes sont des cartes distinctes derrière le porteur, dans les deux c
       assert.equal(arme.dataset.cardId, 'jitte-d-amayas');
       assert.equal(arme.dataset.armeEquipee, 'jitte-d-amayas');
       assert.match(arme.querySelector('img').getAttribute('src'), /jitte-d-amayas/);
-      assert.match(arme.getAttribute('aria-label'), /2 compteurs de durabilité, 3 compteurs de sable/);
-      assert.equal(arme.querySelector('[data-compteur="durabilite"]').textContent, '2');
+      assert.match(arme.getAttribute('aria-label'), /3 compteurs de sable/);
+      assert.doesNotMatch(arme.getAttribute('aria-label'), /durabilité/);
+      assert.equal(arme.querySelector('[data-compteur="durabilite"]'), null);
       assert.equal(arme.querySelector('[data-compteur="sable"]').textContent, '3');
       assert.equal(creature.querySelector('.rpg-card__arme-vignette'), null);
       assert.ok(arme.compareDocumentPosition(creature) & doc.defaultView.Node.DOCUMENT_POSITION_FOLLOWING);
@@ -42,7 +43,7 @@ test('les armes sont des cartes distinctes derrière le porteur, dans les deux c
     const multi = rendre(entite({ arme: { carteId: 'armure-de-cendres', durabilite: 1 }, armes: ['sabre-maudit'], durabilitesArmes: [2] }));
     const armes = [...multi.querySelectorAll('.rpg-card__arme-derriere')];
     assert.deepEqual(armes.map((a) => a.dataset.cardId), ['armure-de-cendres', 'sabre-maudit']);
-    assert.deepEqual(armes.map((a) => a.querySelector('[data-compteur="durabilite"]').textContent), ['1', '2']);
+    assert.ok(armes.every(a => !a.querySelector('[data-compteur="durabilite"]')));
     assert.equal(armes[1].style.getPropertyValue('--rpg-arme-index'), '1');
     assert.equal(cibleApercuClicDroit(armes[1]).carteId, 'sabre-maudit');
     const cale = rendre(entite({ arme: { carteId: 'armure-de-cendres', durabilite: 1 }, enCale: { name: 'Prisonnière', carteId: 'chien-du-guet' } }));

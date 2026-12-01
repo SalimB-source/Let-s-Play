@@ -2,7 +2,7 @@
  *
  *  Un 2/1 pour 2, type Samouraï, qui porte « À distance » : il frappe de loin
  *  (le sorcier adverse, faute de cible désignée), sans recevoir de coup en
- *  retour — sauf d'un autre tireur — et il rate une fois sur quatre. Comme
+ *  retour — sauf d'un autre tireur — et il peut rater un tir contre une créature. Comme
  *  toute créature du set, il porte Harakiri 1.
  *
  *  Règle de conception rappelée ici : « À distance » et Contre-attaque ne se
@@ -98,7 +98,7 @@ test('sa peinture est livrée en 768 × 960 et reste légère', () => {
     'la révision de cache est déclarée');
 });
 
-test('il frappe le sorcier sans contact, mais rate un tir sur quatre', () => {
+test('il frappe le sorcier sans contact', () => {
   const duel = partie();
   rpgReglerHasard(duel, () => 0.99);
   const archer = poserArcher(duel);
@@ -112,6 +112,6 @@ test('il frappe le sorcier sans contact, mais rate un tir sur quatre', () => {
 });
 
 test('son tir porte la chance de raté de tous les tireurs', () => {
-  assert.equal(RPG_DISTANCE_ECHEC_CHANCE, 0.25, 'un tir sur quatre manque sa cible');
-  assert.equal(cardById(ID).distance, true, 'c’est « À distance » qui déclenche ce quart de raté');
+  assert.equal(RPG_DISTANCE_ECHEC_CHANCE, 0.08, 'huit tirs sur cent manquent leur cible');
+  assert.equal(cardById(ID).distance, true, 'c’est « À distance » qui déclenche ce risque de raté');
 });

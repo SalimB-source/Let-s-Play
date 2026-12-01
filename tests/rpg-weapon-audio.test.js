@@ -7,7 +7,6 @@ import {
   rpgSfx,
 } from '../src/games/rpgAudio.js';
 import { sonSortAuLancement } from '../src/games/rpgSortAudio.js';
-import { rpgDerniersCompteursArmeDepuisJournal } from '../src/games/rpgWeaponAudio.js';
 
 test('Brise-lame joue le son fourni au lancement du sort', () => {
   assert.equal(sonSortAuLancement({ id: 'brise-lame' }), RPG_WEAPON_BREAK_SFX);
@@ -22,15 +21,9 @@ test('le son de lame brisée est enregistré, mesuré et livré avec le jeu', ()
     readFileSync(new URL('../public/sword_breaking.mp3', import.meta.url)), 'le son utilisé est celui fourni');
 });
 
-test('seule la perte du dernier compteur d’une arme déclenche la détection', () => {
-  assert.deepEqual(rpgDerniersCompteursArmeDepuisJournal([
-    'Takouba perd un compteur de durabilité après une attaque de Salem (1 restant).',
-    'Cuirasse de sel perd un compteur de durabilité après une défense de Tarek (0 restants).',
-    'Cuirasse de sel n’a plus de compteur : elle est détruite.',
-  ]), [
-    'Cuirasse de sel perd un compteur de durabilité après une défense de Tarek (0 restants).',
-  ]);
-  assert.deepEqual(rpgDerniersCompteursArmeDepuisJournal(null), []);
+test('les anciens journaux de durabilité ne déclenchent plus de son de bris', () => {
+  const page = readFileSync(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(page, /rpgDerniersCompteursArmeDepuisJournal/);
 });
 
 test('rupture du bouclier : seule une parade tombée produit le son', async () => {

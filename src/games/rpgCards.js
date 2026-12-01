@@ -704,7 +704,7 @@ export const RPG_CREATURE_CARDS = [
     rarity: 'inhabituelle',
     typeLine: 'Créature — Sonneur',
     art: 'sonneur-fele',
-    activation: { nom: 'Ressac', cible: 'creature', uneFoisParMatch: true, effet: { type: 'retour-main', cible: 'creature' } },
+    activation: { nom: 'Ressac', cible: 'creature', uneFoisParMatch: true, effet: { type: 'retour-main', cible: 'creature', premiereRangee: true } },
     text: 'Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
     flavor: 'Un seul coup de bâton sur le bronze fêlé, et l’écho chasse l’intrus.',
   },
@@ -1029,12 +1029,11 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'archere-viking-du-givre', distance: true, name: 'Archère viking du givre', element: 'neige',
-    // Effet activé (1/match) — l'Appât de la meute : la proie visée frappe 2 de moins.
-    activation: { nom: 'Appât de la meute', cible: 'creature', uneFoisParMatch: true, effet: { type: 'debuff', cible: 'creature', atk: -2, def: 0, minimum: 0, tours: 1, jusquaFinTourAdverse: true } },
+    activation: { nom: 'Salve de givre', cible: 'aucune', uneFoisParMatch: true, zoneCarteId: 'archere-viking-du-givre', effet: { type: 'degats', cible: 'toutes-creatures', amount: 1, exclutSites: true } },
     cost: 4, atk: 2, def: 5, rarity: 'inhabituelle',
     typeLine: 'Créature — Archère viking',
     coupRapide: true, gelCombatChance: 0.25,
-    text: 'Attaque ciblée — Si elle attaque et qu’une créature adverse est en jeu, elle doit en viser une : elle lui inflige ses dégâts sans riposte, avec 15 % de chances de rater. Sinon, elle peut attaquer le sorcier avec 100 % de chances de toucher. Avant les dégâts de combat : 25 % de chances de geler chaque créature adverse qu’elle combat.',
+    text: 'Attaque ciblée — Si elle attaque et qu’une créature adverse est en jeu, elle doit en viser une : elle lui inflige ses dégâts sans riposte, avec 8 % de chances de rater. Sinon, elle peut attaquer le sorcier avec 100 % de chances de toucher. Avant les dégâts de combat : 25 % de chances de geler chaque créature adverse qu’elle combat.',
     flavor: 'Ses flèches portent le froid des longs hivers.',
   },
   {
@@ -1086,6 +1085,7 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'loup-des-neiges',
+    activation: { nom: 'Butin de la meute', cible: 'aucune', effet: { type: 'gain-or', amount: 1 } },
     name: 'Loup des neiges',
     element: 'neige',
     cost: 2,
@@ -1148,7 +1148,6 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'berserk-des-trois-hivers',
-    activation: { nom: 'Éclair du marteau', cible: 'creature', uneFoisParMatch: true, effet: { type: 'degats', amount: 3, cible: 'creature' } },
     name: 'Berserk des trois hivers',
     element: 'neige',
     cost: 3,
@@ -1881,7 +1880,7 @@ export const RPG_HERO_CARDS = [
   },
   {
     id: 'ifrit-al-ahmar',
-    activation: { nom: 'Confluence des étincelles', cible: 'aucune', uneFoisParMatch: true, sortAssocie: 'confluence-des-etincelles', effet: { type: 'renfort-ascension', zone: 'main', roles: [{ type: 'djinn', element: 'braise', cout: 1 }, { type: 'djinn', element: 'braise', cout: 3 }] } },
+    activation: { nom: 'Confluence des étincelles', cible: 'aucune', uneFoisParMatch: true, sortAssocie: 'confluence-des-etincelles', effet: { type: 'renfort-choisi', zone: 'main', typeImprime: 'Djinn', coutMax: 3, nombre: 2, automatique: true } },
     name: 'Ifrit al-Ahmar, seigneur des braises',
     role: 'Souverain des cendres',
     element: 'braise',
@@ -1922,11 +1921,12 @@ export const RPG_HERO_CARDS = [
     distance: true,
     tenacite: true,
     arrivee: { type: 'exil', cible: 'creature', coutMax: 4 },
-    text: 'Envol — Ne peut être bloqué que par une créature avec Envol. Tenacité — Une fois par partie, quand il meurt (sauf exilé), il revient en jeu au début de votre prochain tour avec 1 point de défense. Quand il arrive : ses corbeaux emportent une créature de coût 4 ou moins — elle est exilée, retirée de la partie.',
+    text: 'Envol — Ne peut être bloqué que par une créature avec Envol. Tenacité — Une fois par partie, quand il meurt (sauf exilé ou sacrifié), il revient en jeu au début de votre prochain tour avec 1 point de défense. Quand il arrive : ses corbeaux emportent une créature de coût 4 ou moins — elle est exilée, retirée de la partie.',
     flavor: 'Il a donné un œil pour savoir, et ne l’a jamais regretté.',
   },
   {
     id: 'maitre-du-marteau',
+    activation: { nom: 'Éclair du marteau', cible: 'creature', uneFoisParMatch: true, effet: { type: 'degats', amount: 3, cible: 'creature' } },
     name: 'LE MAÎTRE DU MARTEAU',
     role: 'Le Tonnerre',
     element: 'neige',
@@ -1947,7 +1947,7 @@ export const RPG_HERO_CARDS = [
     // adverse. La cible se désigne sur la table, comme pour un Trait de braise.
     arrivee: { type: 'degats', amount: 3, cible: 'creature', cibles: ['creature', 'sorcier'] },
     contreAttaque: true,
-    text: 'Quand il arrive : son marteau frappe — 3 dégâts à une créature ou au sorcier adverse, au choix. Furie 3. Tant que sa Furie est active, il gagne aussi Overkill et Envol. Tenacité — Une fois par partie, quand il meurt (sauf exilé), il revient en jeu au début de votre prochain tour avec 1 point de défense ; son effet d’arrivée se déclenche alors de nouveau. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
+    text: 'Quand il arrive : son marteau frappe — 3 dégâts à une créature ou au sorcier adverse, au choix. Furie 3. Tant que sa Furie est active, il gagne aussi Overkill et Envol. Tenacité — Une fois par partie, quand il meurt (sauf exilé ou sacrifié), il revient en jeu au début de votre prochain tour avec 1 point de défense ; son effet d’arrivée se déclenche alors de nouveau. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
     flavor: 'Le tonnerre n’est pas un bruit : c’est un rendez-vous — et son marteau, lui, retrouve toujours sa main.',
   },
   {
@@ -2700,7 +2700,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
   ...RPG_LETTRES_DE_MARQUE_ARMES,
   {
     id: 'marteau-du-tonnerre', name: 'Marteau du tonnerre',
-    element: 'neige', kind: 'arme', cost: 5,
+    element: 'neige', kind: 'arme', cost: 4,
     typeLine: 'Arme — Marteau', rarity: 'mythique',
     bonus: { atk: 0, def: 0 },
     activation: { nom: 'Coup de tonnerre', cible: 'tous', uneFoisParTour: true,
@@ -2712,7 +2712,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
     id: 'takouba-des-pistes',
     name: 'Takouba des pistes',
     element: 'sable',
-    kind: 'arme', cost: 3,
+    kind: 'arme', cost: 2,
     porteeArme: 'melee',
     typeLine: 'Arme — Takouba',
 
@@ -2727,7 +2727,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
     id: 'baton-des-citernes',
     name: 'Bâton des citernes',
     element: 'eau',
-    kind: 'arme', cost: 5,
+    kind: 'arme', cost: 4,
     porteeArme: 'melee',
     typeLine: 'Arme — Bâton',
 
@@ -2741,7 +2741,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
     id: 'armure-de-cendres',
     name: 'Armure de cendres',
     element: 'braise',
-    kind: 'arme', cost: 3,
+    kind: 'arme', cost: 2,
     typeLine: 'Arme — Armure',
 
     rarity: 'mythique',
@@ -2754,7 +2754,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
     id: 'lance-de-givre',
     name: 'Lance de givre',
     element: 'neige',
-    kind: 'arme', cost: 2,
+    kind: 'arme', cost: 1,
     porteeArme: 'distance',
     typeLine: 'Arme — Lance',
 
@@ -2768,7 +2768,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
     id: 'hache-de-la-banquise',
     name: 'Hache de la banquise',
     element: 'neige',
-    kind: 'arme', cost: 3,
+    kind: 'arme', cost: 2,
     porteeArme: 'melee',
     typeLine: 'Arme — Hache',
 
@@ -2788,7 +2788,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
     id: 'sandales-de-tislit',
     name: 'Sandales de Tislit',
     element: 'sable',
-    kind: 'arme', cost: 2,
+    kind: 'arme', cost: 1,
     typeLine: 'Arme — Bottes',
 
     rarity: 'commune',
@@ -2801,7 +2801,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
     id: 'cuirasse-de-sel',
     name: 'Cuirasse de sel',
     element: 'sable',
-    kind: 'arme', cost: 3,
+    kind: 'arme', cost: 2,
     typeLine: 'Arme — Armure',
 
     rarity: 'commune',
@@ -2819,13 +2819,12 @@ const RPG_ARME_CARDS_ARCHIVES = [
     id: 'javelot-du-beffroi',
     name: 'Javelot du beffroi',
     element: 'sable',
-    kind: 'arme', cost: 2,
+    kind: 'arme', cost: 1,
     porteeArme: 'distance',
     typeLine: 'Arme — Javelot',
 
     rarity: 'commune',
     bonus: { atk: 2, def: 0 },
-    durabilite: 1,
     activation: { nom: 'Lancer du beffroi', cible: 'ennemi', uneFoisParTour: true,
       effet: { type: 'degats', cible: 'creature', amount: 1 } },
     text: 'Arme (À distance) — Le porteur gagne +2/+0. Une fois par tour : inflige 1 dégât à une créature adverse ciblée.',
@@ -2849,7 +2848,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
     id: 'harnais-du-mehari',
     name: 'Harnais du méhari',
     element: 'sable',
-    kind: 'arme', cost: 2,
+    kind: 'arme', cost: 1,
     porteeArme: 'melee',
     typeLine: 'Arme — Harnais',
 
@@ -2863,7 +2862,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
     id: 'masque-du-guetteur',
     name: 'Masque du guetteur',
     element: 'sable',
-    kind: 'arme', cost: 2,
+    kind: 'arme', cost: 1,
     porteeArme: 'melee',
     typeLine: 'Arme — Masque',
 
@@ -2882,7 +2881,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
     id: 'jitte-d-amayas',
     name: 'Jitte d’Amayas',
     element: 'sable',
-    kind: 'arme', cost: 3,
+    kind: 'arme', cost: 2,
     porteeArme: 'melee',
     typeLine: 'Arme — Jitte',
 
@@ -2896,7 +2895,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
     id: 'lame-des-ergs',
     name: 'Lame des ergs',
     element: 'sable',
-    kind: 'arme', cost: 4,
+    kind: 'arme', cost: 3,
     porteeArme: 'melee',
     typeLine: 'Arme — Khopesh',
 
@@ -2916,7 +2915,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
     id: 'takouba-de-tin-hinan',
     name: 'Takouba de Tin Hinan',
     element: 'sable',
-    kind: 'arme', cost: 5,
+    kind: 'arme', cost: 4,
     porteeArme: 'melee',
     typeLine: 'Arme — Takouba',
 
@@ -2936,7 +2935,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
     name: 'Sphère de rotation',
     element: 'eau',
     colors: ['eau', 'sable'],
-    kind: 'arme', cost: 3,
+    kind: 'arme', cost: 2,
     porteeArme: 'distance',
     typeLine: 'Arme — Boule d\'acier',
 
@@ -2955,7 +2954,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
     id: 'arc-long-des-dunes',
     name: 'Arc long des dunes',
     element: 'sable',
-    kind: 'arme', cost: 3,
+    kind: 'arme', cost: 2,
     porteeArme: 'distance',
     typeLine: 'Arme — Arc (À distance)',
     rarity: 'commune',
@@ -2968,7 +2967,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
     id: 'carquois-de-braise',
     name: 'Carquois de braise',
     element: 'braise',
-    kind: 'arme', cost: 2,
+    kind: 'arme', cost: 1,
     porteeArme: 'distance',
     typeLine: 'Arme — Carquois (À distance)',
     rarity: 'inhabituelle',
@@ -2981,7 +2980,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
     id: 'arbalete-de-precision',
     name: 'Arbalète de précision',
     element: 'sable',
-    kind: 'arme', cost: 3,
+    kind: 'arme', cost: 2,
     porteeArme: 'distance',
     typeLine: 'Arme — Arbalète (À distance)',
     rarity: 'rare',
@@ -2994,7 +2993,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
     id: 'arc-de-givre',
     name: 'Arc de givre',
     element: 'neige',
-    kind: 'arme', cost: 3,
+    kind: 'arme', cost: 2,
     porteeArme: 'distance',
     typeLine: 'Arme — Arc (À distance)',
     rarity: 'rare',
@@ -3005,7 +3004,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
   },
   {
     id: 'lunette-du-guetteur', name: 'Lunette du guetteur',
-    element: 'sable', kind: 'arme', cost: 3, rarity: 'rare',
+    element: 'sable', kind: 'arme', cost: 2, rarity: 'rare',
     typeLine: 'Arme — Lunette', bonus: { atk: 0, def: 1 },
     donne: { clairvoyance: true },
     text: 'Arme — Le porteur gagne +0/+1 et Clairvoyance : il peut viser les créatures avec Infiltration, leur riposter et empêche les créatures avec Envol de frapper directement son sorcier.',
@@ -3014,16 +3013,16 @@ const RPG_ARME_CARDS_ARCHIVES = [
   {
     id: 'sabre-du-croissant-noir', set: 'soldats-de-la-lune', name: 'Sabre du croissant noir',
     element: 'sable', colors: ['sable', 'tenebres'],
-    kind: 'arme', cost: 3,
+    kind: 'arme', cost: 2,
     porteeArme: 'melee', typeLine: 'Arme — Sabre',  rarity: 'inhabituelle',
-    bonus: { atk: 2, def: 0 }, donne: { infiltration: true, volDeVie: true }, durabilite: 1, durabiliteAttaqueSeulement: true,
-    text: 'Arme (Mêlée) — Le porteur gagne +2/+0, Infiltration et Vol de vie. Endurance 1 : le Sabre est détruit après son attaque.',
+    bonus: { atk: 2, def: 0 }, donne: { infiltration: true, volDeVie: true },
+    text: 'Arme (Mêlée) — Le porteur gagne +2/+0, Infiltration et Vol de vie.',
     flavor: 'Sa lame traverse la nuit avant que le sable ne retombe.',
   },
   {
     id: 'lance-de-la-lune-givree', set: 'soldats-de-la-lune', name: 'Lance de la lune givrée',
     element: 'neige', colors: ['neige', 'tenebres'],
-    kind: 'arme', cost: 4, typeLine: 'Arme — Lance',  rarity: 'inhabituelle',
+    kind: 'arme', cost: 3, typeLine: 'Arme — Lance',  rarity: 'inhabituelle',
     bonus: { atk: 1, def: 1 }, donne: { coupRapide: true, coupCritique: 0.25 }, coupRapideImmanquable: true,
     text: 'Arme (À distance) — Le porteur gagne +1/+1 et Attaque ciblée (touche toujours). Coup critique : 25 % de doubler ses dégâts sur une créature ou l’adversaire, garanti si elle est déjà blessée.',
     flavor: 'Sa pointe attend l’instant où le dernier souffle gèle.',

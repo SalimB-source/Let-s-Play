@@ -5,10 +5,16 @@ import {
   rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgLancerAttaque, rpgAttaquerSorcier,
 } from '../src/games/rpgDuel.js';
 
-const duelVide = () => rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], rng: () => 0.9 });
+const duelVide = () => {
+  const deck = Array(30).fill('chien-du-guet');
+  const d = rpgNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, pvp: true, rng: () => 0.9 });
+  d.numeroTour = 8; d.premierTour = false; d.mulliganFait = { joueur: true, sorcier: true }; d.manaEssaiDemarre = true;
+  for (const side of ['joueur', 'sorcier']) { d[side].or = 50; d[side].main = []; d[side].manaChoixEnAttente = false; }
+  return d;
+};
 const mana = (duel, cote) => { duel[cote].mana = { braise: 10, sable: 10, eau: 10, neige: 10, tenebres: 10 }; };
 const poser = (duel, cote, id) => {
-  duel[cote].main.push(id); mana(duel, cote);
+  duel[cote].main.push(id); mana(duel, cote); duel[cote].invocationNormaleJouee = false;
   const resultat = rpgJouerCreature(duel, cote, id);
   assert.equal(resultat.ok, true);
   return resultat.entite;
@@ -32,8 +38,8 @@ test('Braise et sable est une arme à distance du catalogue, pas une magie ni un
   assert.match(carte.text, /^Arme \(À distance\)/, 'la fiche annonce la portée à distance');
   assert.deepEqual(carte.bonus, { atk: 1, def: 0 });
   assert.deepEqual(carte.donne, { coupRapide: true, coupCritique: 0.25 });
-  assert.equal(carte.durabilite, 1);
-  assert.match(carte.text, /Endurance 1/);
+  assert.equal(carte.durabilite, undefined);
+  assert.doesNotMatch(carte.text, /Endurance|durabilité/i);
 });
 
 test('une arme à distance ne s’équipe pas sur une créature de mêlée', () => {
@@ -46,25 +52,25 @@ test('une arme à distance ne s’équipe pas sur une créature de mêlée', () 
   assert.ok(duel.joueur.main.includes('braise-et-sable'), 'l’arme reste en main');
 });
 
-test('une attaque use Braise et sable et retire son bonus et ses pouvoirs à zéro', () => {
+test('une attaque conserve Braise et sable et ses pouvoirs', () => {
   const duel = duelVide();
   const porteur = prete(poser(duel, 'joueur', 'guetteuse-des-marees')); // 2/2 à distance
   equiper(duel, 'joueur', 'braise-et-sable', porteur);
   assert.equal(porteur.arme?.carteId, 'braise-et-sable');
-  assert.equal(porteur.arme.durabilite, 1);
+  assert.equal(porteur.arme.durabilite, undefined);
   assert.equal((porteur.armes ?? []).length, 0, 'la lame occupe le vrai emplacement d’arme');
   assert.equal(porteur.atk, 3);
   assert.equal(porteur.coupRapide, true);
   assert.deepEqual(porteur.coupCritique, { chance: 0.25, fois: 2 });
   assert.equal(rpgAttaquerSorcier(duel, 'joueur', porteur.id).ok, true);
-  assert.equal(porteur.arme, null);
-  assert.equal(porteur.atk, 2);
-  assert.equal(porteur.coupRapide, false);
-  assert.equal(porteur.coupCritique, null);
-  assert.ok(duel.joueur.cimetiere.includes('braise-et-sable'));
+  assert.equal(porteur.arme.carteId, 'braise-et-sable');
+  assert.equal(porteur.atk, 3);
+  assert.equal(porteur.coupRapide, true);
+  assert.deepEqual(porteur.coupCritique, { chance: 0.25, fois: 2 });
+  assert.ok(!duel.joueur.cimetiere.includes('braise-et-sable'));
 });
 
-test('bloquer use aussi Braise et sable ; la créature survit sans son arme', () => {
+test('bloquer conserve Braise et sable', () => {
   const duel = duelVide();
   duel.tour = 'sorcier';
   const porteur = poser(duel, 'sorcier', 'guetteur-du-beffroi'); // 1/3 à distance, encaisse le chien
@@ -73,8 +79,8 @@ test('bloquer use aussi Braise et sable ; la créature survit sans son arme', ()
   const attaquant = prete(poser(duel, 'joueur', 'chien-du-guet'));
   assert.equal(rpgLancerAttaque(duel, 'joueur', [attaquant.id], { [attaquant.id]: [porteur.id] }).ok, true);
   assert.ok(duel.sorcier.creatures.includes(porteur), 'le porteur survit au blocage');
-  assert.equal(porteur.arme, null);
-  assert.ok(duel.sorcier.cimetiere.includes('braise-et-sable'));
+  assert.equal(porteur.arme.carteId, 'braise-et-sable');
+  assert.ok(!duel.sorcier.cimetiere.includes('braise-et-sable'));
 });
 
 test('équiper une autre arme à distance remplace la lame au lieu de cumuler deux armes', () => {
@@ -83,7 +89,7 @@ test('équiper une autre arme à distance remplace la lame au lieu de cumuler de
   equiper(duel, 'joueur', 'braise-et-sable', porteur);
   equiper(duel, 'joueur', 'arc-de-givre', porteur); // autre arme à distance, sans Attaque ciblée
   assert.equal(porteur.arme.carteId, 'arc-de-givre');
-  assert.equal(porteur.arme.durabilite, 2, 'l’Arc de givre porte l’Endurance par défaut');
+  assert.equal(porteur.arme.durabilite, undefined);
   assert.equal(porteur.coupRapide, false, 'l’Arc de givre ne prête pas l’Attaque ciblée');
   assert.ok(duel.joueur.cimetiere.includes('braise-et-sable'));
 });

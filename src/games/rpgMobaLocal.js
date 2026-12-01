@@ -140,7 +140,7 @@ export function rpgMobaCreerPartie(joueur, sorcier, options = {}) {
   }) };
 }
 
-/** Les sites et armes ont un tour minimum ; les créatures normales ont aussi un quota. */
+/** Limites de carte conservées pour compatibilité avec les parties anciennes. */
 export function rpgMobaLimiteCarte(duel, side, carte) {
   if (!duel?.moba || !MOBA_SIDES.includes(side) || !carte) return null;
   return limiteTourArme(duel, carte) ?? limiteTourSite(duel, carte) ?? limiteInvocationMoba(duel, side, carte);
@@ -928,11 +928,13 @@ export function rpgMobaChoixActivation(duel, side, sourceId) {
     || duel.annonce || duel.boualemEnAttente || duel[side].manaChoixEnAttente) return [];
   const source = duel[side].creatures.find(e => e.id === sourceId);
   const effet = duelCardById(source?.carteId)?.activation?.effet;
-  const sansCible = effet?.type === 'gain-or' || ['rapport-du-greffier', 'les-feuillets', 'le-routier', 'lettre-de-marque'].includes(duelCardById(source?.carteId)?.activation?.sortAssocie) || ['djinn-des-cendres-vengeresses', 'veilleuse-des-citernes', 'braisier-du-souk', 'scalde-des-runes', 'salem'].includes(source?.carteId);
+  const sansCible = source?.carteId === 'archere-viking-du-givre' || effet?.type === 'gain-or' || ['rapport-du-greffier', 'les-feuillets', 'le-routier', 'lettre-de-marque'].includes(duelCardById(source?.carteId)?.activation?.sortAssocie) || ['djinn-des-cendres-vengeresses', 'veilleuse-des-citernes', 'ifrit-al-ahmar', 'braisier-du-souk', 'scalde-des-runes', 'salem'].includes(source?.carteId);
+  const renvoiSonneur = source?.carteId === 'sonneur-fele';
   const degatsCibles = effet?.type === 'degats' && !effet?.choixDegats && duelCardById(source?.carteId)?.activation?.cible !== 'aucune';
-  if (!source || (!sansCible && !degatsCibles && !effet?.ouSorcier && !effet?.choixDegats && !['combat', 'equiper-cimetiere'].includes(effet?.type)) || !rpgPeutActiverCapacite(duel, side, sourceId)) return [];
+  if (!source || (!sansCible && !degatsCibles && !renvoiSonneur && !effet?.ouSorcier && !effet?.choixDegats && !['combat', 'equiper-cimetiere'].includes(effet?.type)) || !rpgPeutActiverCapacite(duel, side, sourceId)) return [];
   if (MOBA_SIDES.some(c => duel[c].creatures.some(e => !combatAudite(e) || !equipementAudite(e) || !caleAuditee(duel, c, e)))) return [];
   if (source.carteId === 'scalde-des-runes') return duel.moba.lanes.filter(lane => mobaVoieJouable(duel.moba, side, lane.id)).map(lane => ({ cibleId: null, voieSoin: lane.id }));
+  if (source.carteId === 'archere-viking-du-givre') return [0, 1, 2].map(colonne => ({ cibleId: null, zone: { forme: 'rangee3-moba', colonne } }));
   if (sansCible) return [{ cibleId: null }];
   const enJeu = (c, e) => duel.moba.lanes.some(l => mobaVoieJouable(duel.moba, c, l.id) && l.slots[c].includes(e.id));
   const cibles = new Set(rpgCiblesActivationLegales(duel, side, sourceId) ?? []);
@@ -940,6 +942,7 @@ export function rpgMobaChoixActivation(duel, side, sourceId) {
     ...duel[side].creatures.filter(e => cibles.has(e.id) && enJeu(side, e)).map(e => ({ cibleId: e.id })),
     ...mobaVoiesCombat(duel.moba, source.mobaLane).filter(laneId => mobaVoieJouable(duel.moba, side, laneId)).map(voieSoin => ({ cibleId: 'sorcier', voieSoin })),
   ];
+  if (renvoiSonneur) return duel[side === 'joueur' ? 'sorcier' : 'joueur'].creatures.filter(e => cibles.has(e.id) && enJeu(side === 'joueur' ? 'sorcier' : 'joueur', e)).map(e => ({ cibleId: e.id }));
   if (degatsCibles) return [...duel.joueur.creatures, ...duel.sorcier.creatures].filter(e => cibles.has(e.id)
     && enJeu(duel.joueur.creatures.includes(e) ? 'joueur' : 'sorcier', e)).map(c => ({ cibleId: c.id }));
   if (effet.choixDegats) {
@@ -999,11 +1002,12 @@ export function rpgMobaActiverCapacite(duel, side, sourceId, choix = {}, { diffe
   const legal = rpgMobaChoixActivation(duel, side, sourceId).some(c => c.cibleId === choix.cibleId
     && (c.championId ?? null) === (choix.championId ?? null) && (c.armeCarteId ?? null) === (choix.armeCarteId ?? null)
     && (c.cibleSecondaireId ?? null) === (choix.cibleSecondaireId ?? null)
-    && (c.voieSoin ?? null) === (choix.voieSoin ?? null));
+    && (c.voieSoin ?? null) === (choix.voieSoin ?? null)
+    && JSON.stringify(c.zone ?? null) === JSON.stringify(choix.zone ?? null));
   if (!legal) return fail('cible');
   rpgConsommerSoinsCreatureMoba(duel); rpgConsommerDegatsCapaciteMoba(duel);
   const result = rpgActiverCapacite(duel, side, sourceId, choix.cibleId,
-    { championId: choix.championId ?? null, armeCarteId: choix.armeCarteId ?? null, cibleSecondaireId: choix.cibleSecondaireId ?? null, attendreReponse: true, optionsMobaValide: true, voieSoin: choix.voieSoin ?? null, differerResolution });
+    { championId: choix.championId ?? null, armeCarteId: choix.armeCarteId ?? null, cibleSecondaireId: choix.cibleSecondaireId ?? null, zone: choix.zone ?? null, attendreReponse: true, optionsMobaValide: true, voieSoin: choix.voieSoin ?? null, differerResolution });
   const healingEvents = rpgConsommerSoinsCreatureMoba(duel);
   const damageEvents = rpgConsommerDegatsCapaciteMoba(duel);
   if (result.ok) synchroniserSorties(duel);

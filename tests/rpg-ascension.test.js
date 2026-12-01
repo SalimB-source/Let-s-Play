@@ -202,7 +202,7 @@ test('aucun constructeur de paquet classique, mana-essai ou MOBA n’accepte une
   assert.equal(rpgMobaValiderDeck(paquet).ok, false);
 });
 
-test('3 + 4 Samouraïs : sacrifices, entrée depuis la réserve, effets de mort conservés', () => {
+test('3 + 4 Samouraïs : sacrifices, entrée depuis la réserve, sans effets de mort', () => {
   const duel = nouveau(); const victimes = paire(duel);
   const mana = JSON.stringify(duel.joueur.mana); const main = [...duel.joueur.main];
   assert.equal(ascensionDisponible(duel, 'joueur', DRAGON), true);
@@ -219,7 +219,7 @@ test('3 + 4 Samouraïs : sacrifices, entrée depuis la réserve, effets de mort 
   assert.equal(duel.joueur.creatures.length, 1);
   assert.deepEqual(duel.joueur.main, main);
   assert.equal(JSON.stringify(duel.joueur.mana), mana);
-  assert.equal(duel.sorcier.pv, 23, 'les deux Harakiri se déclenchent');
+  assert.equal(duel.sorcier.pv, 25, 'les sacrifices ne déclenchent pas Harakiri');
 });
 
 for (const quota of [false, true]) test(`une Ascension ne change pas le quota normal (${quota})`, () => {
@@ -382,13 +382,13 @@ test('les deux plateaux ont une zone consultable ; la réserve reste accessible 
 });
 
 
-test('tous les sacrifices sont payés même si leur Harakiri remporte la partie avant l’arrivée', () => {
+test('les sacrifices ne déclenchent pas Harakiri et l’Ascension arrive normalement', () => {
   const duel = nouveau(); const victimes = paire(duel); duel.sorcier.pv = 1;
   const res = invoquer(duel, victimes);
-  assert.ok(res.ok); assert.equal(res.dissipe, true);
+  assert.ok(res.ok); assert.notEqual(res.dissipe, true); assert.equal(duel.sorcier.pv, 1);
   assert.ok(victimes.every((e) => !duel.joueur.creatures.some((c) => c.id === e.id)));
   assert.ok(victimes.every((e) => duel.joueur.cimetiere.includes(e.carteId)));
-  assert.equal(duel.joueur.cimetiere.filter((id) => id === DRAGON).length, 1);
+  assert.ok(duel.joueur.creatures.some((e) => e.carteId === DRAGON));
   assert.deepEqual(duel.joueur.reserveAscension, []);
 });
 
@@ -433,22 +433,22 @@ test('MOBA : un contre à l’annonce ne retire pas deux fois la carte et laisse
   assert.deepEqual(duel.joueur.reserveAscension, []);
 });
 
-test('MOBA : les morts des sacrifices peuvent gagner avant l’arrivée, sans résurrection ni case fantôme', () => {
+test('MOBA : les sacrifices ne gagnent pas par Harakiri avant l’arrivée', () => {
   const duel = nouveauMoba(); const victimes = paireMoba(duel);
   for (const lane of duel.moba.lanes.filter((l) => l.id !== 'center')) lane.hp.sorcier = 1;
   const res = rpgMobaJouerCreature(duel, 'joueur', DRAGON, 'right', 1, { sacrificeIds: victimes.map((e) => e.id) });
-  assert.ok(res.ok, res.raison); assert.equal(res.dissipe, true);
-  assert.equal(duel.moba.winner, 'joueur'); assert.equal(duel.joueur.creatures.length, 0);
-  assert.equal(duel.joueur.cimetiere.filter((id) => id === DRAGON).length, 1);
+  assert.ok(res.ok, res.raison); assert.notEqual(res.dissipe, true);
+  assert.equal(duel.moba.winner, null); assert.ok(duel.joueur.creatures.some(e => e.carteId === DRAGON));
+  assert.equal(duel.joueur.cimetiere.filter((id) => id === DRAGON).length, 0);
   assert.ok(rpgMobaPlacementCoherent(duel));
 });
 
-test('MOBA : une conquête pendant les sacrifices peut fermer la case choisie sans annuler leur paiement', () => {
+test('MOBA : le sacrifice ne conquiert pas la voie ni ne ferme la case', () => {
   const duel = nouveauMoba(); const victimes = paireMoba(duel);
   duel.moba.lanes.find((l) => l.id === 'left').hp.sorcier = 1;
   const res = rpgMobaJouerCreature(duel, 'joueur', DRAGON, 'left', 0, { sacrificeIds: victimes.map((e) => e.id) });
-  assert.ok(res.ok, res.raison); assert.equal(res.dissipe, true);
+  assert.ok(res.ok, res.raison); assert.notEqual(res.dissipe, true);
   assert.equal(duel.moba.winner, null);
-  assert.ok(duel.joueur.cimetiere.includes(DRAGON)); assert.deepEqual(duel.joueur.reserveAscension, []);
+  assert.ok(duel.joueur.creatures.some(e => e.carteId === DRAGON)); assert.deepEqual(duel.joueur.reserveAscension, []);
   assert.ok(rpgMobaPlacementCoherent(duel));
 });

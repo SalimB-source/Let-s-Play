@@ -1,5 +1,7 @@
+import { cardById } from './rpgCards.js';
+import { casesEmpreinte, largeurEntite } from './rpgEmpreinteBase.js';
 import { positionDe } from './rpgChamp.js';
-import { lignesActives } from './rpgLignes.js';
+import { lignesActives, RPG_LIGNES_CASES } from './rpgLignes.js';
 import { porteeDe } from './rpgPortees.js';
 import { mobaPartageVoie } from './rpgMoba.js';
 
@@ -42,4 +44,27 @@ export function cibleEffetCreatureAccessible(duel, cote, source, campCible, cibl
       && Math.abs(source.emplacement - cible.emplacement) === 1;
   }
   return cibleDegatsActivationAccessible(duel, cote, source, campCible, cible);
+}
+
+/** Le Sonneur vise les ennemis devant ou en diagonale dans la première
+ * rangée occupée ; une créature protégée fait néanmoins écran. En Conquête,
+ * les cinq cases sont des colonnes sans rangée de fond. */
+export function ciblesSonneur(duel, cote, source) {
+  const adv = cote === 'joueur' ? 'sorcier' : 'joueur';
+  const ennemis = (duel?.[adv]?.creatures ?? []).filter(e => e.pv > 0 && cardById(e.carteId)?.kind !== 'site');
+  if (duel?.moba) return ennemis.filter(e => Number.isInteger(e.emplacement) && Number.isInteger(source?.emplacement)
+    && Math.abs(e.emplacement - source.emplacement) <= 1).map(e => e.id);
+  if (!lignesActives(duel)) {
+    const colonneSource = Number.isInteger(source?.emplacement) ? source.emplacement : duel[cote].creatures.indexOf(source);
+    return ennemis.filter(e => { const colonne = Number.isInteger(e.emplacement) ? e.emplacement : duel[adv].creatures.indexOf(e); return Math.abs(colonne - colonneSource) <= 1; }).map(e => e.id);
+  }
+  const origine = positionDe(source, cote);
+  if (!origine) return [];
+  const direction = cote === 'joueur' ? -1 : 1;
+  const candidats = ennemis.map(e => ({ e, position: positionDe(e, adv) }))
+    .filter(({ e, position }) => position && (position.rangee - origine.rangee) * direction > 0
+      && (casesEmpreinte(position.index, largeurEntite(e)) ?? [position.index]).some(index => Math.abs(index % RPG_LIGNES_CASES - origine.colonne) <= 1));
+  if (!candidats.length) return [];
+  const premiere = Math.min(...candidats.map(({ position }) => (position.rangee - origine.rangee) * direction));
+  return candidats.filter(({ position }) => (position.rangee - origine.rangee) * direction === premiere).map(({ e }) => e.id);
 }

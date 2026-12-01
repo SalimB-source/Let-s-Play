@@ -299,7 +299,7 @@ test('la leçon invoque le Porte-étendard et renforce les Vampires', () => {
   assert.equal(duel.joueur.invocationNormaleJouee, true);
   assert.deepEqual(gardes.map(e => e.pvMax), defenses.map(pv => pv + 2));
   assert.equal(etendard.entite.pvMax, cardById('porte-etendard-de-leclipse').def + 2);
-  assert.equal(rpgJouerCreature(duel, 'joueur', 'danseuse-des-ombres-de-dune').raison, 'creature-limite');
+  assert.ok(rpgJouerCreature(duel, 'joueur', 'danseuse-des-ombres-de-dune').ok, 'une deuxième invocation reste possible');
 });
 
 test('la récompense d’un tutoriel n’est versée qu’une fois', () => {
@@ -321,16 +321,14 @@ for (const [lecon, premiere, suivante] of [
   ['serment-du-soleil-rouge', 'ashigaru-des-braises', 'samourai-du-torii'],
   ['serment-des-neuf-hivers', 'guerrier-au-bouclier-rond', 'valkyrie-au-corbeau'],
 ]) {
-  test(`${lecon} : chaque invocation normale de la leçon prend un tour distinct`, () => {
+  test(`${lecon} : plusieurs invocations sont possibles pendant le même tour`, () => {
     const tutoriel = tutorielParId(lecon);
     const duel = duelDeLecon(tutoriel);
     const entree = rpgJouerCreature(duel, 'joueur', premiere, null, { cibleDifferee: true });
     assert.ok(entree.ok, entree.raison);
     if (duel.arriveeEnAttente) assert.ok(rpgResoudreArriveeCiblee(duel, 'joueur', entree.entite.id).ok);
-    // Une seule invocation normale par tour : la leçon intercale un pas
-    // « finir le tour » avant la deuxième créature, qui serait sinon refusée.
-    assert.equal(rpgJouerCreature(duel, 'joueur', suivante, null, { cibleDifferee: true }).raison, 'creature-limite');
-    rpgFinDeTour(duel); rpgFinDeTour(duel);
+    // La leçon peut proposer de passer le tour pour sa démonstration, mais
+    // cette pause n'est pas une règle d'invocation.
     const seconde = rpgJouerCreature(duel, 'joueur', suivante, null, { cibleDifferee: true });
     assert.ok(seconde.ok, seconde.raison);
     assert.ok(duel.joueur.creatures.some((entite) => entite.carteId === suivante));
