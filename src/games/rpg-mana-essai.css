@@ -1408,6 +1408,9 @@
   grid-column: var(--case-col) / span var(--largeur-cases);
   width: var(--essai-colonne);
   justify-self: center;
+  /* Les marges automatiques des rangées flex poussaient la dernière carte
+     vers le début de son empreinte, même avec justify-self: center. */
+  margin-inline: 0;
   max-width: none;
   height: calc(var(--essai-colonne) * 1.25);
   aspect-ratio: auto;

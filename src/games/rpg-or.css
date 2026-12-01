@@ -48,6 +48,16 @@
   height: clamp(22px, 25cqw, 38px);
   font-size: clamp(13px, 14cqw, 22px);
 }
+/* Dans les aperçus il n'y a plus de pastille de couleur au-dessus du coût :
+   ancrer la pièce au coin supérieur de la face, au lieu du flux normal. */
+:is(.rpg-battle, .moba) .rpg-hover-card-preview__face > .rpg-mana-cost.rpg-mana-cost--or.rpg-mana-cost--or {
+  position: absolute;
+  z-index: 8;
+  top: var(--rpg-card-element-marker-top, 5%);
+  left: var(--rpg-card-element-marker-left, 6%);
+  right: auto;
+  transform: none;
+}
 /* La face des sites est carrée et centrée dans une case verticale. */
 .rpg-battle :is(.card-row, .moba__slots) .rpg-card--site .rpg-mana-cost--or {
   top: calc(50% - 40cqw + 2px);

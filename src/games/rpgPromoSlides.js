@@ -4,9 +4,9 @@ export const RPG_PROMO_DEBUT = 3;
 export const RPG_PROMO_SLIDES = Object.freeze([
   {
     id: 'vampires', annonce: 'Booster Vampires', fond: 'fond-vampires.webp', paquet: 'paquet-vampires.webp',
-    titre: ['LA NUIT', 'RIPOSTE.'], capacite: 'INVOCATION SPÉCIALE', accent: '#ef9d72',
-    texte: 'Invoquez une créature pendant votre phase principale si sa condition est remplie.',
-    description: 'Booster Vampires — La nuit riposte. Invocation spéciale : invoquez une créature pendant votre phase principale si sa condition est remplie. 140 crédits, rare garantie, plus de chances de trouver des Vampires parmi toutes les cartes du Souk.',
+    titre: ['LA NUIT', 'RIPOSTE.'], capacite: 'VOL DE VIE', accent: '#ef9d72',
+    texte: 'Quand votre créature inflige des dégâts, vous regagnez des points de vie.',
+    description: 'Booster Vampires — La nuit riposte. Vol de vie : récupérez la moitié des dégâts infligés en points de vie, arrondie à l’entier supérieur. 140 crédits, rare garantie, plus de chances de trouver des Vampires parmi toutes les cartes du Souk.',
   },
   {
     id: 'pirates', annonce: 'Booster Pirates', fond: 'fond-pirates.webp', paquet: 'paquet-pirates.webp',

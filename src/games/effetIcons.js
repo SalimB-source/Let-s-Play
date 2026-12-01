@@ -1,5 +1,5 @@
 import { estDefenseur } from './rpgDefenseur.js';
-import { rpgCarteEmbuscade, rpgTexteConditionEmbuscade } from './rpgEmbuscade.js';
+import { rpgCarteEmbuscade } from './rpgEmbuscade.js';
 /**
  * Le sprite des icônes d’effets du duel — les symboles validés
  * (`preview-effets-icone.html`), monochromes, dessin au trait 24×24 ;
@@ -312,7 +312,6 @@ export function pastillesPourCarte(carte) {
     pastilles.push({ cle, icone: EFFET_ICONE[cle] ?? 'i-degats', label, valeur, ...details });
   };
 
-  if (carte.reactionTourAdverse || rpgCarteEmbuscade(carte)) ajouter('reactionTourAdverse', 'Invocation spéciale');
   if (carte.contreAnnonceCreature && !rpgCarteEmbuscade(carte)) ajouter('contresort', 'Contresort');
   if (carte.envol || carte.donne?.envol) ajouter('envol', 'Envol');
   // L'Envol que la Furie prête (le Maître du marteau) ne s'imprime pas : la
@@ -798,7 +797,7 @@ const cleDuLibelle = (libelle) => LIBELLES_IMPRIMES
  * Le retour en main garde le timing propre au MOBA, distinct du classique. */
 function texteCapacitesCombat(carte) {
   let texte = carte?.text && carte.text !== '—' ? String(carte.text) : '';
-  if (rpgCarteEmbuscade(carte) && !carte.presentationCombatMoba) {
+  if (/^(?:Embuscade|Invocation spéciale)\s*[—-]/u.test(texte) && !carte.presentationCombatMoba) {
     texte = texte.replace(/^(?:Embuscade|Invocation spéciale)\s*[—-]\s*[^.]*\.\s*/u, '');
     if (carte.id === 'sentinelle-des-sables') texte = texte.replace('créature attaquante ciblée', 'créature adverse ciblée');
     if (carte.id === 'traqueur-des-nuits-sans-lune') texte = texte.replace('créature attaquante ciblée', 'créature adverse ciblée');
@@ -849,9 +848,7 @@ export function texteCombatIndividuel(carte) {
     texte += `${brut.slice(curseur, section.debut)}${section.label} — ${EFFET_DEFINITIONS[section.cle]} `;
     curseur = fin;
   });
-  const condition = !carte?.presentationCombatMoba && rpgTexteConditionEmbuscade(carte);
-  const regleEmbuscade = condition ? `Invocation spéciale — Vous pouvez jouer cette carte pendant votre phase principale si sa condition est remplie : ${condition} Sans sacrifice ni invocation normale ; sinon, invocation normale pendant votre tour. ` : '';
-  return `${regleEmbuscade}${texte}${brut.slice(curseur)}`
+  return `${texte}${brut.slice(curseur)}`
     .replace(/Quand le porteur attaque : gagnez 1 mana de sable\./gu, 'La production de mana du Harnais n’a plus d’effet.')
     .replace(/qui coûtent 3 mana ou moins/gu, 'de coût imprimé 3 ou moins')
     .replace(/\s+/gu, ' ').trim();
@@ -947,9 +944,6 @@ export function effetsDetailles(carte) {
       && carte.effet?.type === 'reanimation'
       && brut === 'Choisissez une créature de votre cimetière et invoquez-la spécialement.') {
       pastille.description = brut;
-    }
-    if (pastille.cle === 'reactionTourAdverse' && rpgTexteConditionEmbuscade(carte)) {
-      pastille.description = `Vous pouvez jouer cette carte pendant votre phase principale si sa condition est remplie : ${rpgTexteConditionEmbuscade(carte)} Sans sacrifice ni invocation normale ; sinon, invocation normale pendant votre tour.`;
     }
   }
 

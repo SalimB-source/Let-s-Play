@@ -383,18 +383,8 @@ export function rpgMobaPeutEmbuscade(duel, side, cardId) {
   return false;
 }
 
-/** En phase principale, la condition ouvre aussi l'invocation spéciale sur
- * une case libre ; sans case libre, une invocation normale (qui remet une carte
- * de la main dans le deck) reste possible. */
-export function rpgMobaInvocationSpecialeDisponible(duel, side, cardId) {
-  if (rpgMobaPeutEmbuscade(duel, side, cardId)) return true;
-  const carte = duelCardById(cardId);
-  return Boolean(duel?.moba && duel.manaEssaiDemarre && rpgMobaPlacementCoherent(duel)
-    && rpgInvocationSpecialeSurSonTour(duel, side, carte) && rpgPeutPayer(duel[side], carte)
-    && !duel[side].prochaineArriveeAbordage && !duel[side].abordageDesArrivees
-    && duel.moba.lanes.some((lane) => mobaVoieJouable(duel.moba, side, lane.id)
-      && lane.slots[side].some((id) => id === null)));
-}
+/** Les anciennes invocations conditionnelles ne sont plus disponibles. */
+export function rpgMobaInvocationSpecialeDisponible() { return false; }
 
 /** Place a creature from the active player's hand using the engine's payment,
  * restrictions, entity creation and aura recalculation. Effects requiring lane
@@ -405,9 +395,7 @@ export function rpgMobaJouerCreature(duel, side, cardId, laneId, slot, { ouvrirR
   if (duel.moba.winner || duel.fin?.gagnant || duel.fin?.nul) return fail('partie-terminee');
   if (!MOBA_SIDES.includes(side)) return fail('pas-votre-tour');
   const attente = resoudreEnAttente && duel.mobaCreatureEnAttente;
-  // Le choix explicite permet une invocation normale même si la spéciale est offerte.
-  const speciale = resoudreEnAttente ? Boolean(attente?.invocationSpecialeMoba)
-    : invocationNormale ? false : rpgMobaInvocationSpecialeDisponible(duel, side, cardId);
+  const speciale = false;
   if (resoudreEnAttente && (!attente || attente.cote !== side || attente.carteId !== cardId
     || attente.laneId !== laneId || attente.slot !== slot || !duel.fenetreReponse)) return fail('timing');
   if (side !== duel.tour) return fail('pas-votre-tour');

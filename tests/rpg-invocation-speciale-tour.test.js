@@ -90,10 +90,11 @@ test('la spéciale personnelle exige la phase principale et aucune réponse en c
   d.phase = 'combat'; assert.equal(rpgInvocationSpecialeSurSonTour(d, 'joueur', c), false);
   d.phase = 'principale'; d.fenetreReponse = true; assert.equal(rpgInvocationSpecialeSurSonTour(d, 'joueur', c), false);
 });
-test('les fiches expliquent la pose spéciale à son tour et le repli normal', () => {
+test('les fiches ne mentionnent plus la pose spéciale', () => {
   const c = cardById(cible);
-  for (const text of [effetsDetailles(c).pastilles.find((p) => p.cle === 'reactionTourAdverse').description, texteCombatIndividuel(c), rpgMobaCartePourApercu(c).text]) {
-    assert.match(text, /phase principale/); assert.doesNotMatch(text, /(?:ou pendant le tour adverse|ou une fenêtre de réponse adverse)/); assert.match(text, /invocation normale/);
+  assert.ok(!effetsDetailles(c).pastilles.some(p => p.cle === 'reactionTourAdverse'));
+  for (const text of [texteCombatIndividuel(c), rpgMobaCartePourApercu(c).text]) {
+    assert.doesNotMatch(text, /Invocation spéciale/i);
   }
 });
 

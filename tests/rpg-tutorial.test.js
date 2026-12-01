@@ -287,19 +287,19 @@ test('la leçon Embuscade prête son propre paquet, jouable en mana sans terrain
   }
 });
 
-test('la leçon invoque normalement puis spécialement pendant son tour', () => {
+test('la leçon invoque le Porte-étendard et renforce les Vampires', () => {
   const tutoriel = tutorielParId('embuscade-de-la-lune-noire');
   const duel = duelDeLecon(tutoriel);
-  // Deux Gardes du voile sont déjà en jeu : la condition du Porte-étendard
-  // (trois créatures alliées) attend la Danseuse.
-  assert.equal(duel.joueur.creatures.length, 2);
-  const danseuse = rpgJouerCreature(duel, 'joueur', 'danseuse-des-ombres-de-dune');
-  assert.ok(danseuse.ok);
-  assert.equal(duel.joueur.invocationNormaleJouee, true);
+  const gardes = [...duel.joueur.creatures];
+  const defenses = gardes.map(e => e.pvMax);
+  const or = duel.joueur.or;
   const etendard = rpgJouerCreature(duel, 'joueur', 'porte-etendard-de-leclipse');
   assert.ok(etendard.ok, etendard.raison);
-  assert.equal(duel.joueur.invocationNormaleJouee, true, 'la spéciale n’ajoute pas de seconde invocation');
-  assert.ok(duel.joueur.creatures.some((entite) => entite.carteId === 'porte-etendard-de-leclipse'));
+  assert.equal(duel.joueur.or, or - 4);
+  assert.equal(duel.joueur.invocationNormaleJouee, true);
+  assert.deepEqual(gardes.map(e => e.pvMax), defenses.map(pv => pv + 2));
+  assert.equal(etendard.entite.pvMax, cardById('porte-etendard-de-leclipse').def + 2);
+  assert.equal(rpgJouerCreature(duel, 'joueur', 'danseuse-des-ombres-de-dune').raison, 'creature-limite');
 });
 
 test('la récompense d’un tutoriel n’est versée qu’une fois', () => {
