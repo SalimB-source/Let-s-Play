@@ -1402,19 +1402,19 @@
 .rpg-zone-sort__valider:hover,
 .rpg-zone-sort__annuler:hover { filter: brightness(1.18); }
 
-/* Les créatures larges sont un seul bloc occupant deux ou trois colonnes.
-   La hauteur reste celle d'une case ; le décor paysage ne doit pas zoomer. */
+/* Les créatures larges réservent plusieurs colonnes, tout en gardant
+   la largeur et la hauteur d’une carte normale au centre de leur empreinte. */
 .rpg-battle[data-mode-mana="essai"] .card-row[data-lignes="true"] > :is(.rpg-card, .rpg-card-prison)[data-largeur-cases] {
   grid-column: var(--case-col) / span var(--largeur-cases);
-  width: 100%;
+  width: var(--essai-colonne);
+  justify-self: center;
   max-width: none;
   height: calc(var(--essai-colonne) * 1.25);
   aspect-ratio: auto;
 }
-/* Deux cases restent réservées ; la carte, légèrement raccourcie, est
-   centrée entre leurs colonnes sans modifier l'occupation du moteur. */
+/* Deux cases restent réservées ; la carte reste centrée. */
 .rpg-battle[data-mode-mana="essai"] .card-row[data-lignes="true"] > :is(.rpg-card, .rpg-card-prison)[data-largeur-cases="2"] {
-  width: 90%;
+  width: var(--essai-colonne);
   justify-self: center;
 }
 .rpg-battle[data-mode-mana="essai"] .card-row[data-lignes="true"] > .rpg-card-prison[data-largeur-cases] > .rpg-card {
@@ -1422,53 +1422,18 @@
   height: 100%;
   aspect-ratio: auto;
 }
-/* L'équipement épouse le format du porteur, y compris sur trois cases.
-   Les deux dimensions gardent la même échelle : pas de carte verticale qui
-   dépasse sous la face horizontale. L'illustration reste non déformée. */
+/* L’équipement reste proportionné au porteur, quelle que soit l’empreinte. */
 .rpg-battle[data-mode-mana="essai"] .card-row[data-lignes="true"] > .rpg-card-prison[data-largeur-cases] > .rpg-card__arme-derriere {
   width: 92%;
   height: 92%;
   aspect-ratio: auto;
 }
 
-/* Les badges se mesurent à la largeur d'une case, pas à celle du bloc.
-   Les règles générales utilisent des cqw de carte, deux à trois fois plus
-   grands sur une face paysage. Les aperçus et la Conquête restent inchangés. */
-.rpg-battle[data-mode-mana="essai"] .card-row[data-lignes="true"] .rpg-card[data-largeur-cases] > * {
-  --rpg-plaque-taille: clamp(24px, calc(var(--essai-colonne) * .26), 52px);
-  --rpg-cout-taille: calc(var(--rpg-plaque-taille) * 1.12);
-  --rpg-card-marker-size: calc(var(--essai-colonne) * .27);
-}
-.rpg-battle[data-mode-mana="essai"] .card-row[data-lignes="true"] .rpg-card[data-largeur-cases] .rpg-card-icones--colonne {
-  gap: clamp(2px, calc(var(--essai-colonne) * .015), 5px);
-}
-.rpg-battle[data-mode-mana="essai"] .card-row[data-lignes="true"] .rpg-card[data-largeur-cases] :is(.rpg-card__stat--atk, .rpg-card__pt) {
-  font-size: clamp(9px, calc(var(--essai-colonne) * .16), 14px) !important;
-  padding: calc(var(--essai-colonne) * .02) calc(var(--essai-colonne) * .03);
-  gap: calc(var(--essai-colonne) * .01);
-}
-.rpg-battle[data-mode-mana="essai"] .card-row[data-lignes="true"] .rpg-card[data-largeur-cases] .rpg-card__img--paysage-fond {
-  object-fit: fill;
-  filter: blur(8px) brightness(.55);
-}
-.rpg-battle[data-mode-mana="essai"] .card-row[data-lignes="true"] .rpg-card[data-largeur-cases] .rpg-card__img--paysage {
-  object-fit: contain;
-}
-/* Le surplus de décor absorbe les variations de format du plateau, sans
-   étirer l'image ni rogner la scène d'origine. Les faces non prolongées
-   gardent leur affichage entier. */
-.rpg-battle[data-mode-mana="essai"] .card-row[data-lignes="true"] .rpg-card[data-largeur-cases] .rpg-card__img--paysage-prolonge {
-  object-fit: cover;
-}
-
-@media (min-width: 721px) and (hover: hover) and (pointer: fine) {
-  .rpg-battle:not(.rpg-battle--touch)[data-mode-mana="essai"] .card-row[data-lignes="true"] .rpg-card[data-largeur-cases] :is(.rpg-card__stat--atk, .rpg-card__pt) {
-    font-size: clamp(11px, calc(var(--essai-colonne) * .20), 20px) !important;
-  }
-}
-.rpg-battle[data-mode-mana="essai"] .card-row[data-lignes="true"] .rpg-card[data-largeur-cases] .rpg-card-icone {
-  font-size: calc(var(--essai-colonne) * .12);
-}
-.rpg-battle[data-mode-mana="essai"] .card-row[data-lignes="true"] .rpg-card[data-largeur-cases]:is(:hover, :focus-visible) > .rpg-card__img {
-  animation: none;
+/* Repère de l'empreinte : un calque de grille indépendant, sous la carte
+   et sans zone de clic, pour couvrir exactement les colonnes et gouttières. */
+.rpg-battle[data-mode-mana="essai"] .card-row[data-lignes="true"] > .rpg-empreinte-large {
+  grid-column: var(--case-col) / span var(--largeur-cases);
+  width: 100%; height: 94%; align-self: center; justify-self: stretch;
+  pointer-events: none; border: 2px solid rgba(232, 182, 84, .8); border-radius: 12px;
+  background: rgba(122, 79, 26, .18); box-shadow: 0 0 12px rgba(230, 169, 65, .55), inset 0 0 12px rgba(230, 169, 65, .3);
 }

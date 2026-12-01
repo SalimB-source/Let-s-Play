@@ -16,7 +16,11 @@ try {
       <div class="rpg-wizard-plate rpg-wizard-plate--joueur"><span class="rpg-gold-counter">🪙 12</span></div>
       <div class="card-row card-row--equipe" data-lignes="true">
         <span id="col1" style="grid-column:1;grid-row:1;width:100%;height:1px"></span><span id="col2" style="grid-column:2;grid-row:1;width:100%;height:1px"></span>
+        <span class="rpg-empreinte-large" id="empreinte" data-ligne="front" style="--case-col:1;--largeur-cases:2"></span>
         <button class="rpg-card rpg-card--img" id="large" data-largeur-cases="2" data-ligne="front" style="--case-col:1;--largeur-cases:2"></button>
+        <span id="col3" style="grid-column:3;grid-row:2;width:100%;height:1px"></span>
+        <span class="rpg-empreinte-large" id="empreinte3" data-ligne="fond" style="--case-col:2;--largeur-cases:3"></span>
+        <span class="rpg-card-prison" id="large3" data-largeur-cases="3" data-ligne="fond" style="--case-col:2;--largeur-cases:3"><button class="rpg-card rpg-card--img" data-largeur-cases="3"></button><button class="rpg-card__arme-derriere"></button></span>
         <button class="rpg-card rpg-card--img rpg-card--site" data-ligne="fond" style="--case-col:1"><span class="rpg-site-cube"><span class="rpg-site-cube__face"><img></span></span></button>
       </div></div></div>`);
     const result = await page.evaluate(() => {
@@ -31,10 +35,13 @@ try {
       const gold = document.querySelector('.rpg-gold-counter').getBoundingClientRect();
       const plate = document.querySelector('.rpg-wizard-plate').getBoundingClientRect();
       const siteCard = cube.closest('.rpg-card');
-      return { largeur: parseFloat(getComputedStyle(card).width), centre: card.offsetLeft + card.offsetWidth / 2, span: widthCol * 2 + gap,
+      const rect3 = document.querySelector('#large3').getBoundingClientRect();
+      const footprint3 = document.querySelector('#empreinte3').getBoundingClientRect();
+      return { widthCol, rect3: { width: rect3.width, center: rect3.left + rect3.width/2 }, footprint3: { width: footprint3.width, center: footprint3.left + footprint3.width/2 }, footprint: document.querySelector('#empreinte').getBoundingClientRect().width, largeur: parseFloat(getComputedStyle(card).width), centre: card.offsetLeft + card.offsetWidth / 2, span: widthCol * 2 + gap,
         gold: {width: gold.width, height: gold.height, left: gold.left, right: gold.right, top: gold.top, bottom: gold.bottom}, plate: {left:plate.left, right:plate.right, top:plate.top, bottom:plate.bottom}, ratioSite: cube.offsetWidth / cube.offsetHeight, rotation: getComputedStyle(cube).transform, cardTransform: getComputedStyle(siteCard).transform, align, debut: document.querySelector('#col1').offsetLeft, fin: document.querySelector('#col2').offsetLeft + document.querySelector('#col2').offsetWidth };
     });
-    assert.ok(Math.abs(result.largeur / result.span - .9) < .03, JSON.stringify(result));
+    assert.ok(Math.abs(result.largeur / result.widthCol - 1) < .03 && Math.abs(result.footprint - result.span) < 2, JSON.stringify(result));
+    assert.ok(Math.abs(result.rect3.width - result.widthCol) < 2 && Math.abs(result.rect3.center - result.footprint3.center) < 2 && Math.abs(result.footprint3.width - (result.span + result.widthCol + parseFloat(await page.evaluate(() => getComputedStyle(document.querySelector('.card-row')).columnGap)))) < 2, JSON.stringify(result));
     assert.ok(Math.abs(result.centre - (result.debut + result.fin) / 2) < 2, JSON.stringify(result));
     assert.ok(Math.abs(result.ratioSite - 1) < .03, JSON.stringify(result));
     assert.ok(result.gold.width > 0 && result.gold.height > 0, JSON.stringify(result));

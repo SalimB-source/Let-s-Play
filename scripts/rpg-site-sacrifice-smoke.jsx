@@ -1,7 +1,7 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import RpgDuelPage from '../src/games/RpgDuelPage.jsx';
-import { RPG_ELEMENTS } from '../src/games/rpgCards.js';
+import { RPG_ELEMENTS, cardById } from '../src/games/rpgCards.js';
 import { rpgJouerCreature } from '../src/games/rpgDuel.js';
 import { installerDeckMaisonDeTest, passerMulligan } from './rpg-duel-start.js';
 
@@ -31,6 +31,11 @@ export async function checkSiteSacre(assert) {
       await act(async () => window.__RPG_FORCE__());
       const carte = container.querySelector(`.rpg-card[data-entity-id="${pose.entite.id}"]`);
       assert.ok(carte?.querySelector('.rpg-site-cube'));
+      assert.equal(carte.querySelector('.rpg-mana-cost b')?.textContent, String(cardById(id).cost), 'coût du site posé');
+      assert.ok(carte.querySelector('.rpg-mana-cost img')?.getAttribute('src').includes('sablier-piece-or.svg'));
+      const enMain = container.querySelector('.rpg-hand__card[data-card-id="chien-du-guet"] .rpg-mana-cost');
+      assert.equal(enMain?.querySelector('b')?.textContent, String(cardById('chien-du-guet').cost), 'coût en main');
+      assert.ok(enMain?.querySelector('img'));
       // La pose du site lance un flash qui bloque les entrées pendant une seconde.
       await act(async () => new Promise(resolve => setTimeout(resolve, 1100)));
       await click(carte);
@@ -45,7 +50,9 @@ export async function checkSiteSacre(assert) {
     await act(async () => window.__RPG_FORCE__());
     await click(container.querySelector(`.rpg-card[data-entity-id="${chien.entite.id}"]`));
     await click(container.querySelector('.rpg-card__effet-menu [aria-label="Défendre"]'));
-    assert.equal(chien.entite.defensePreparee, true); assert.equal(chien.entite.bouclier, 1);
-    assert.ok(container.querySelector('.rpg-gold-counter'));
+    assert.equal(chien.entite.defensePreparee, true); assert.equal(chien.entite.bouclier, 0);
+    assert.equal(container.querySelector('.rpg-wizard-plate--joueur .rpg-gold-counter__montant')?.textContent, String(duel.joueur.or));
+    assert.equal(container.querySelector('.rpg-wizard-plate--ennemi .rpg-gold-counter__montant')?.textContent, String(duel.sorcier.or));
+    assert.equal(container.querySelector(`.rpg-card[data-entity-id="${chien.entite.id}"] .rpg-mana-cost b`)?.textContent, String(cardById('chien-du-guet').cost));
   } finally { await act(async () => root.unmount()); container.remove(); window.localStorage.clear(); }
 }

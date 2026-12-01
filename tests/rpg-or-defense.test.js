@@ -2,20 +2,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cardById, RPG_DUEL_CARDS, RPG_ARME_CARDS } from '../src/games/rpgCards.js';
 import { RPG_SITES_LEGENDAIRES } from '../src/games/rpgSitesLegendaires.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgFinDeTour, rpgPeutPayer, rpgDefendre, rpgPeutAttaquer, rpgEnvoyerCreatureCimetiere, rpgBlesserCreature, rpgReglerHasard } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgFinDeTour, rpgPeutPayer, rpgDefendre, rpgPeutAttaquer, rpgEnvoyerCreatureCimetiere, rpgBlesserCreature, rpgReglerHasard, rpgDeclencherBlocage, rpgActiverCapacite, rpgPeutActiverCapacite, rpgPeutActiverArme, rpgActiverArme } from '../src/games/rpgDuel.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaPlacementCoherent } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaPlacementCoherent, rpgMobaChoixActivation, rpgMobaActiverCapacite, rpgMobaPasserEffetCreature } from '../src/games/rpgMobaLocal.js';
 
 function duel() { const d = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], pvp: true }); d.numeroTour = 10; d.premierTour = false; d.mulliganFait = { joueur: true, sorcier: true }; return d; }
 function poser(d, side, id) { d.tour = side; d[side].main.push(id); d[side].invocationNormaleJouee = false; const r = rpgJouerCreature(d, side, id); assert.ok(r.ok, JSON.stringify(r)); return r.entite; }
 function cycle(d) { rpgFinDeTour(d); rpgFinDeTour(d); }
 
-test('or : une pièce au premier tour puis à chaque début de tour, accumulable et dépensée', () => {
+test('or : chaque camp alterne 1 et 2 à chacun de ses tours', () => {
  const d = duel(); assert.equal(d.joueur.or, 1); assert.equal(d.sorcier.or, 0);
  d.joueur.main = ['chien-du-guet']; assert.equal(rpgJouerCreature(d, 'joueur', 'chien-du-guet').ok, false); assert.equal(d.joueur.or, 1);
- cycle(d); assert.equal(d.joueur.or, 2); assert.equal(d.sorcier.or, 1);
- assert.ok(rpgJouerCreature(d, 'joueur', 'chien-du-guet').ok); assert.equal(d.joueur.or, 0);
- cycle(d); assert.equal(d.joueur.or, 1); cycle(d); assert.equal(d.joueur.or, 2);
+ cycle(d); assert.equal(d.joueur.or, 3); assert.equal(d.sorcier.or, 1);
+ assert.ok(rpgJouerCreature(d, 'joueur', 'chien-du-guet').ok); assert.equal(d.joueur.or, 1);
+ cycle(d); assert.equal(d.joueur.or, 2); assert.equal(d.sorcier.or,3); cycle(d); assert.equal(d.joueur.or, 4); assert.equal(d.sorcier.or,4);
 });
 
 test('sacrifice des créatures et sites : une seule pièce, même pour un site protégé', () => {
@@ -37,7 +37,8 @@ test('les armes ont un coût visible et réellement prélevé, sans prélèvemen
 
 test('défense en PvP : interdit l’attaque, protège jusqu’au prochain tour puis expire', () => {
  const d=duel(); d.joueur.or=10; const c=poser(d,'joueur','chien-du-guet'); c.ready=true; c.malInvocation=false; c.interditePremierTour=false;
- assert.ok(rpgPvpAppliquer(d,'joueur',{type:'defendre',entiteId:c.id}).ok); assert.equal(rpgPeutAttaquer(c),false); assert.equal(c.bouclier,1); assert.equal(c.esquiveChance,.25);
+ assert.ok(rpgPvpAppliquer(d,'joueur',{type:'defendre',entiteId:c.id}).ok); assert.equal(rpgPeutAttaquer(c),false); assert.equal(c.bouclier,0); assert.equal(c.esquiveChance,.25);
+ rpgReglerHasard(d,()=>.24); const def=c.def; assert.equal(rpgDeclencherBlocage(d,'joueur',c),true); assert.equal(c.def,def+2);
  assert.equal(rpgDefendre(d,'joueur',c.id).ok,false);
  cycle(d); assert.equal(c.defensePreparee,false); assert.equal(c.bouclier,0); assert.equal(c.esquive,false); assert.ok(rpgPeutAttaquer(c));
 });
@@ -64,13 +65,15 @@ test('les quatre sites ne produisent qu’après éveil, selon leur cadence, et 
  const sites=RPG_SITES_LEGENDAIRES.filter(c=>c.site.orParTour); assert.equal(sites.length,4);
  for (const carte of sites) {
   const d=duel(); d.joueur.or=30; const site=poser(d,'joueur',carte.id); const debut=d.joueur.or;
+  const revenu = (n, deja) => Array.from({length:n},(_,i)=>(deja+i+1)%2 ? 1 : 2).reduce((a,b)=>a+b,0);
+  let tours = d.joueur.toursRevenuOr;
   for(let i=0;i<carte.site.compteurs;i++) cycle(d);
-  assert.equal(d.joueur.or,debut+carte.site.compteurs,carte.id); assert.ok(site.siteEveille);
-  const eveil=d.joueur.or; for(let i=0;i<carte.site.intervalleOr;i++) cycle(d);
-  assert.equal(d.joueur.or,eveil+carte.site.intervalleOr+carte.site.orParTour,carte.id);
+  assert.equal(d.joueur.or,debut+revenu(carte.site.compteurs,tours),carte.id); assert.ok(site.siteEveille);
+  const eveil=d.joueur.or; tours=d.joueur.toursRevenuOr; for(let i=0;i<carte.site.intervalleOr;i++) cycle(d);
+  assert.equal(d.joueur.or,eveil+revenu(carte.site.intervalleOr,tours)+carte.site.orParTour,carte.id);
   assert.ok(rpgEnvoyerCreatureCimetiere(d,'joueur',site.id).ok); const apres=d.joueur.or;
-  for(let i=0;i<carte.site.intervalleOr;i++) cycle(d);
-  assert.equal(d.joueur.or,apres+carte.site.intervalleOr,carte.id);
+  tours=d.joueur.toursRevenuOr; for(let i=0;i<carte.site.intervalleOr;i++) cycle(d);
+  assert.equal(d.joueur.or,apres+revenu(carte.site.intervalleOr,tours),carte.id);
  }
 });
 
@@ -130,7 +133,7 @@ test('un bouclier conféré par une arme après Défendre survit à l’expirati
  cycle(d); assert.equal(c.bouclier,1); assert.equal(c.defensePreparee,false);
 });
 
-test('une capacité de créature ennemie donne la prime et consomme le bouclier de défense', async () => {
+test('défendre ne protège pas des capacités par un bouclier gratuit', async () => {
  const { rpgActiverCapacite } = await import('../src/games/rpgDuel.js');
  const d=duel(); d.joueur.or=d.sorcier.or=30;
  const vampire=poser(d,'joueur','vampire-des-braises'); const cible=poser(d,'sorcier','chien-du-guet');
@@ -138,8 +141,68 @@ test('une capacité de créature ennemie donne la prime et consomme le bouclier 
  vampire.ready=true; vampire.malInvocation=false; vampire.tourPose=0; d.tour='joueur';
  const avant=d.joueur.or; rpgReglerHasard(d,()=>.99);
  const r=rpgActiverCapacite(d,'joueur',vampire.id,cible.id); assert.ok(r.ok,JSON.stringify(r));
- assert.equal(cible.bouclier,0); assert.ok(d.sorcier.creatures.includes(cible)); assert.equal(d.joueur.or,avant);
- vampire.activationUtiliseeMatch=false; vampire.activationUtiliseeCeTour=false;
- const r2=rpgActiverCapacite(d,'joueur',vampire.id,cible.id); assert.ok(r2.ok,JSON.stringify(r2));
- assert.equal(d.sorcier.creatures.includes(cible),false); assert.equal(d.joueur.or,avant+1);
+ assert.equal(cible.bouclier,0); assert.equal(d.sorcier.creatures.includes(cible),false); assert.equal(d.joueur.or,avant+1);
+});
+
+
+test('Blocage préparé : seuil 25 %, expiration et capacité imprimée préservée', () => {
+ const d=duel(); d.joueur.or=30; const c=poser(d,'joueur','mousse-des-galiotes'); c.ready=true;
+ assert.ok(rpgDefendre(d,'joueur',c.id).ok); const def=c.def;
+ rpgReglerHasard(d,()=>.25); assert.equal(rpgDeclencherBlocage(d,'joueur',c),false);
+ rpgReglerHasard(d,()=>.249); assert.equal(rpgDeclencherBlocage(d,'joueur',c),true); assert.equal(c.def,def+2);
+ cycle(d); assert.equal(c.def,def); assert.equal(rpgDeclencherBlocage(d,'joueur',c),false);
+ const imprime=poser(d,'joueur','gardien-des-sept-sceaux'); imprime.ready=true;
+ assert.ok(rpgDefendre(d,'joueur',imprime.id).ok); cycle(d);
+ assert.equal(rpgDeclencherBlocage(d,'joueur',imprime),true);
+});
+
+test('les commandes de la créature et de son arme sont interdites après une attaque', () => {
+ const d=duel(); d.joueur.or=30; const c=poser(d,'joueur','negociant-des-ranscons'); c.ready=true; c.malInvocation=false;
+ d.joueur.main.push('jitte-d-amayas'); assert.ok(rpgJouerArme(d,'joueur','jitte-d-amayas',c.id).ok);
+ c.attaquee=true; assert.equal(rpgDefendre(d,'joueur',c.id).ok,false);
+ assert.equal(rpgEnvoyerCreatureCimetiere(d,'joueur',c.id).ok,false);
+ assert.equal(rpgPeutActiverCapacite(d,'joueur',c.id),false); assert.equal(rpgActiverCapacite(d,'joueur',c.id).ok,false);
+ assert.equal(rpgPeutActiverArme(d,'joueur',c.id),false); assert.equal(rpgActiverArme(d,'joueur',c.id).ok,false);
+});
+
+test('les créatures choisies produisent de l’or à l’arrivée et à l’activation', () => {
+ const d=duel(); d.joueur.or=10; let events=d.gainsOr;
+ poser(d,'joueur','mousse-des-galiotes'); assert.equal(d.joueur.or,10); assert.equal(d.gainsOr,events+1);
+ const c=poser(d,'joueur','negociant-des-ranscons'); c.malInvocation=false; c.ready=true; events=d.gainsOr;
+ assert.ok(rpgActiverCapacite(d,'joueur',c.id).ok); assert.equal(d.joueur.or,9); assert.equal(d.gainsOr,events+1);
+ assert.equal(rpgActiverCapacite(d,'joueur',c.id).ok,false);
+});
+
+test('la main initiale comporte quatre cartes, pour chaque camp', () => {
+ const deck=Array(15).fill('chien-du-guet');
+ for (const d of [rpgNouveauDuel({joueurDeck:deck,sorcierDeck:deck}), rpgMobaNouveauDuel({joueurDeck:deck,sorcierDeck:deck})]) {
+  assert.equal(d.joueur.main.length,4); assert.equal(d.sorcier.main.length,4);
+ }
+});
+
+test('Conquête : le gain à l’arrivée est autorisé et enregistré', () => {
+ const deck=Array(15).fill('mousse-des-galiotes'); const d=rpgMobaNouveauDuel({joueurDeck:deck,sorcierDeck:deck});
+ d.manaEssaiDemarre=true; d.mulliganFait={joueur:true,sorcier:true}; d.joueur.main=['mousse-des-galiotes'];
+ const r=rpgMobaJouerCreature(d,'joueur','mousse-des-galiotes','left',0);
+ assert.ok(r.ok,JSON.stringify(r)); assert.equal(d.joueur.or,1); assert.equal(d.gainsOr,2);
+});
+
+
+test('Conquête : activation du Négociant rapporte une pièce', () => {
+ const deck=Array(15).fill('mousse-des-galiotes'); const d=rpgMobaNouveauDuel({joueurDeck:deck,sorcierDeck:deck});
+ d.numeroTour=8; d.premierTour=false; d.manaEssaiDemarre=true; d.mulliganFait={joueur:true,sorcier:true}; d.joueur.or=8; d.joueur.main=['negociant-des-ranscons'];
+ const r=rpgMobaJouerCreature(d,'joueur','negociant-des-ranscons','left',0); assert.ok(r.ok,JSON.stringify(r));
+ r.entite.malInvocation=false; r.entite.ready=true;
+ assert.deepEqual(rpgMobaChoixActivation(d,'joueur',r.entite.id),[{cibleId:null}]);
+ const avant=d.joueur.or; const act=rpgMobaActiverCapacite(d,'joueur',r.entite.id,{cibleId:null}); assert.ok(act.ok,JSON.stringify(act));
+ if (d.effetCreatureEnAttente) assert.ok(rpgMobaPasserEffetCreature(d,'sorcier').ok);
+ assert.equal(d.joueur.or,avant+1);
+});
+
+
+test('une ancienne sauvegarde reconstitue la cadence du revenu par camp', () => {
+ const d=duel(); d.numeroTour=5; d.tour='joueur'; delete d.joueur.toursRevenuOr; delete d.sorcier.toursRevenuOr;
+ d.joueur.or=d.sorcier.or=0;
+ rpgFinDeTour(d); assert.equal(d.sorcier.or,1); assert.equal(d.sorcier.toursRevenuOr,3);
+ rpgFinDeTour(d); assert.equal(d.joueur.or,2); assert.equal(d.joueur.toursRevenuOr,4);
 });

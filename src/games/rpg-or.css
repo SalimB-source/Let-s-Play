@@ -1,0 +1,94 @@
+/* Une vraie pièce en relief, commune aux coûts et aux réserves. */
+.rpg-battle .rpg-mana-cost.rpg-mana-cost--or.rpg-mana-cost--or,
+.moba .rpg-mana-cost.rpg-mana-cost--or.rpg-mana-cost--or {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--rpg-cout-taille, 30px);
+  height: var(--rpg-cout-taille, 30px);
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #271305;
+  font: 900 calc(var(--rpg-cout-taille, 30px) * .57)/1 system-ui, sans-serif;
+  text-shadow: 0 1px 0 #ffe9a5, 0 0 2px #ffe8a0;
+  filter: drop-shadow(0 2px 2px #000d);
+  pointer-events: none;
+}
+.rpg-mana-cost--or .rpg-mana-cost__piece {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.rpg-mana-cost--or b {
+  position: relative;
+  z-index: 1;
+  display: block;
+  font-weight: 1000;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+/* Les titres sont en display:contents : positionner la pièce sur la face. */
+.rpg-battle :is(.rpg-card--img, .rpg-hand__card--img) .rpg-mana-cost--or {
+  position: absolute;
+  z-index: 8;
+  top: 4%;
+  left: 4%;
+  right: auto;
+  transform: none;
+}
+.rpg-battle :is(.card-row, .moba__slots) .rpg-card--img .rpg-mana-cost--or {
+  width: clamp(22px, 25cqw, 38px);
+  height: clamp(22px, 25cqw, 38px);
+  font-size: clamp(13px, 14cqw, 22px);
+}
+/* La face des sites est carrée et centrée dans une case verticale. */
+.rpg-battle :is(.card-row, .moba__slots) .rpg-card--site .rpg-mana-cost--or {
+  top: calc(50% - 40cqw + 2px);
+  left: 10%;
+}
+.moba .moba__card-art .rpg-mana-cost--or,
+.moba .moba__slot > .rpg-mana-cost--or {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  z-index: 8;
+}
+
+.rpg-gold-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 30px;
+  padding: 2px 8px 2px 3px;
+  border: 1px solid #b68b44;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #392716f5, #100b08f5);
+  box-shadow: inset 0 1px #f4d88c55, 0 2px 5px #000b;
+  color: #fff1c5;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.rpg-gold-counter__piece { display: block; width: 26px; height: 26px; flex: 0 0 26px; object-fit: contain; filter: drop-shadow(0 1px 1px #000); }
+.rpg-wizard-plate .rpg-gold-counter__montant, .moba .rpg-gold-counter__montant { color: #fff4cc; font: 900 19px/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; text-shadow: 0 2px 2px #000; }
+.rpg-wizard-plate > .rpg-gold-counter {
+  position: absolute;
+  z-index: 15;
+  right: 2px;
+  bottom: 2px;
+}
+.moba__gold-reserves { display: flex; align-items: center; gap: 5px; }
+.moba__gold-reserve { display: flex; align-items: center; gap: 3px; color: #ead7ac; font: 700 10px/1 system-ui, sans-serif; text-transform: uppercase; }
+@media (max-width: 620px), (hover: none) and (pointer: coarse) {
+  .rpg-gold-counter { min-height: 25px; padding: 1px 6px 1px 2px; gap: 2px; }
+  .rpg-gold-counter__piece { width: 21px; height: 21px; flex-basis: 21px; }
+  .rpg-wizard-plate .rpg-gold-counter__montant, .moba .rpg-gold-counter__montant { font-size: 16px; }
+  .moba__gold-reserves { gap: 3px; }
+  .moba__gold-reserve { gap: 2px; font-size: 9px; }
+}
