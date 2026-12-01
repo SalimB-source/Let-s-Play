@@ -1,5 +1,4 @@
-/* Repère continu, par-dessus la face mais sous les commandes : le trait
-   lumineux parcourt le périmètre sans déplacer la carte ni sa zone de clic. */
+/* Un seul trait lumineux tourne autour de la face, sans surface interactive. */
 .rpg-contour-defenseur {
   position: absolute;
   inset: 0;
@@ -11,23 +10,21 @@
   fill: none;
   border-radius: inherit;
 }
-.rpg-contour-defenseur__base {
-  stroke: #ed842f;
-  stroke-width: 2;
-  opacity: .78;
-}
 .rpg-contour-defenseur__courant {
-  stroke: #ffc16c;
+  stroke: #ff9f43;
   stroke-width: 3;
-  stroke-dasharray: 14 46;
+  stroke-linecap: round;
+  /* Un unique segment suivi d'un vide, sur tout le périmètre normalisé. */
+  stroke-dasharray: 18 82;
   filter: drop-shadow(0 0 3px #ff8c32);
-  animation: rpg-contour-defenseur-course 3s linear infinite;
+  animation: rpg-contour-defenseur-course 2.6s linear infinite;
 }
 @keyframes rpg-contour-defenseur-course {
-  from { stroke-dashoffset: 60; }
+  from { stroke-dashoffset: 100; }
   to { stroke-dashoffset: 0; }
 }
-.is-reduced .rpg-contour-defenseur__courant { animation: none; opacity: 0; }
+/* Une trace immobile reste visible quand les animations sont réduites. */
+.is-reduced .rpg-contour-defenseur__courant { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .rpg-contour-defenseur__courant { animation: none; opacity: 0; }
+  .rpg-contour-defenseur__courant { animation: none; }
 }

@@ -14,14 +14,14 @@ export function RpgAttractionDefenseur({ attraction, pause = false }) {
     const carte = repere.current?.parentElement;
     if (!carte || !defenseurId || typeof carte.animate !== 'function') return undefined;
     const radians = angle * Math.PI / 180;
-    // Trois pixels au maximum, dans la direction du Défenseur choisi.
-    const x = Math.round(Math.cos(radians) * 300) / 100;
-    const y = Math.round(Math.sin(radians) * 300) / 100;
+    // Une oscillation visible de huit pixels, sans changer la case de jeu.
+    const x = Math.round(Math.cos(radians) * 800) / 100;
+    const y = Math.round(Math.sin(radians) * 800) / 100;
     const mouvement = carte.animate([
       { translate: '0px 0px', offset: 0 },
       { translate: `${x}px ${y}px`, offset: 0.5 },
       { translate: '0px 0px', offset: 1 },
-    ], { duration: 3000, easing: 'ease-in-out', iterations: Infinity, composite: 'add' });
+    ], { duration: 2600, easing: 'ease-in-out', iterations: Infinity, composite: 'add' });
     animation.current = mouvement;
     const racine = carte.closest('.rpg-battle');
     const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');

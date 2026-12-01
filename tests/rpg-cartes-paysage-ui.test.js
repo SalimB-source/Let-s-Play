@@ -22,10 +22,13 @@ test('une carte large a une seule face et le bon nombre de cases occupées', asy
     assert.equal(document.querySelectorAll('[data-entity-id="jarl"]').length, 1);
     const carte = document.querySelector('[data-entity-id="jarl"]');
     assert.equal(carte.dataset.largeurCases, '2'); assert.equal(carte.style.getPropertyValue('--largeur-cases'), '2');
+    assert.match(carte.querySelector('.rpg-card__img--paysage').getAttribute('src'), /cards\/landscape\/jarl-au-marteau-de-guerre\.jpg/);
+    assert.ok(carte.querySelector('.rpg-card__img--paysage-fond'));
     assert.equal(document.querySelectorAll('[data-creature-slot-occupe="true"]').length, 2);
     assert.equal(document.querySelectorAll('[data-creature-slot-choix="true"]').length, 1);
     const css = await readFile(new URL('../src/games/rpg-mana-essai.css', import.meta.url), 'utf8');
     assert.match(css, /grid-column:\s*var\(--case-col\)\s*\/\s*span var\(--largeur-cases\)/);
+    assert.match(css, /rpg-card__img--paysage\s*\{\s*object-fit:\s*contain/);
   } finally {
     if (root) await act(async () => root.unmount());
     await server.close(); dom.window.close(); globalThis.window = oldWindow; globalThis.document = oldDocument; delete globalThis.IS_REACT_ACT_ENVIRONMENT;

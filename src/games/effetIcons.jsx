@@ -31,7 +31,7 @@ import {
 } from './effetIcons.js';
 import { pierreEffet, plaqueEffet, plaqueNue, PLAQUE_COTE, ELEMENT_TEINTES } from './effetPlaques.js';
 import { tailleBadgesMoba } from './rpgMobaBadgeFit.js';
-import { ajustementIconesCarte } from './rpgEffectBadgeFit.js';
+import { ajustementIconesCarte, largeurReferenceBadges } from './rpgEffectBadgeFit.js';
 
 export { ELEMENT_TEINTES };
 
@@ -473,8 +473,16 @@ export function IconesCarte({ carte, entite = null, className = '', effetsEpuise
       }
       const badges = [...colonne.children].filter((badge) => badge.offsetHeight > 0);
       if (!badges.length) return;
-      const ajustement = ajustementIconesCarte({
+      // Une face paysage a la hauteur d'une carte 4:5 normale. La largeur
+      // du bloc ne doit pas augmenter la taille maximale de ses pierres.
+      const largeurReference = largeurReferenceBadges({
         largeur: cadre.clientWidth,
+        hauteurExterieure: cadre.offsetHeight,
+        bordures: cadre.offsetWidth - cadre.clientWidth,
+        paysage: cadre.matches('.rpg-card[data-largeur-cases]'),
+      });
+      const ajustement = ajustementIconesCarte({
+        largeur: largeurReference,
         hauteur: cadre.clientHeight,
         haut: colonne.offsetTop,
         taille: badges[0].offsetHeight,

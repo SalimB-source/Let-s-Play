@@ -31,8 +31,8 @@ test('la carte entière oscille vers le Défenseur, se met en pause et respecte 
     await rendre(attraction);
     const mouvement = creations[0];
     assert.equal(mouvement.target, document.querySelector('button'), 'le bouton entier bouge, pas une flèche');
-    assert.deepEqual(mouvement.frames.map(f => f.translate), ['0px 0px', '2.12px -2.12px', '0px 0px']);
-    assert.equal(mouvement.options.duration, 3000);
+    assert.deepEqual(mouvement.frames.map(f => f.translate), ['0px 0px', '5.66px -5.66px', '0px 0px']);
+    assert.equal(mouvement.options.duration, 2600);
     assert.equal(mouvement.options.iterations, Infinity);
     assert.equal(mouvement.options.composite, 'add');
     await rendre(attraction, true);
@@ -51,7 +51,7 @@ test('la carte entière oscille vers le Défenseur, se met en pause et respecte 
     assert.equal(mouvement.state, 'running');
     await rendre({ ...attraction, angle: 90 });
     assert.equal(mouvement.state, 'cancelled');
-    assert.equal(creations[1].frames[1].translate, '0px 3px');
+    assert.equal(creations[1].frames[1].translate, '0px 8px');
     await rendre(null);
     assert.equal(creations[1].state, 'cancelled');
     assert.equal(document.querySelector('[data-attraction-defenseur]'), null);
