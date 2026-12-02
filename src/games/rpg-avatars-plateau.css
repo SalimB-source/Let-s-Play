@@ -85,7 +85,7 @@
   --rpg-vie-bar-height: clamp(20px, 1.7vw, 24px);
   /* Diamètre du médaillon, partagé par la plaque et par le disque doré : une
      seule valeur à changer pour agrandir l'avatar partout. */
-  --rpg-avatar-plateau: clamp(84px, 10.4vw, 140px);
+  --rpg-avatar-plateau: clamp(104px, 12.2vw, 164px);
   /* Diamètre du disque doré, repris par le calque d'éclatement : 82 % de la
      hauteur de la plaque, comme le `::before` du médaillon. */
   --rpg-eclat-portee: calc(var(--rpg-avatar-plateau) * .82);
@@ -521,7 +521,13 @@
   }
   .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-wizard-plate--joueur :is(.rpg-wizard-plate__profile-name, .rpg-wizard-plate__enemy-name) {
     top: auto;
-    bottom: calc(100% + 6px);
+    bottom: calc(100% + 12px);
+    height: auto;
+    line-height: 1.35;
+    padding: 3px 10px;
+  }
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-wizard-plate {
+    left: clamp(24px, 3.2vw, 56px);
   }
 
   /* 3. La jauge de mana garde la colonne du rail, sous le nom — loin de la
