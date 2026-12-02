@@ -4,8 +4,8 @@
 // d'un clic droit à la souris — pose son voile sombre : la table prend alors
 // `data-apercu-carte`, et la carte qui a ouvert l'aperçu reçoit
 // `data-apercu-source` pour rester nette pendant que le décor passe au flou
-// (`rpg-battle.css`). L'aperçu furtif du survol, lui, ne floute rien : il
-// s'ouvre et se referme au passage du curseur.
+// (`rpg-battle.css`). Le survol floute aussi le plateau tant que l'aperçu
+// rapide est visible.
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import RpgDuelPage from '../src/games/RpgDuelPage.jsx';
@@ -78,12 +78,12 @@ export async function checkRpgPlateauFlou(assert) {
     assert.ok(fond(), 'le calque jumeau de la peinture est posé dans la table, prêt à la remplacer');
     assert.ok(marquee() === null, 'aucune carte ne garde le focus quand rien n’est consulté');
 
-    // ── 2. L'aperçu furtif du survol ne floute rien ─────────────────────────
+    // ── 2. L'aperçu au survol floute le plateau ────────────────────────────
     await survoler(main()[0]);
     assert.ok(q('.rpg-hover-card-preview'), 'le survol ouvre bien l’aperçu rapide');
     await attendre(460);
-    assert.equal(table().hasAttribute('data-apercu-carte'), false,
-      'l’aperçu du survol ne floute pas le plateau : il s’ouvre au passage de la souris');
+    assert.equal(table().getAttribute('data-apercu-carte'), 'survol',
+      'le plateau passe au flou pendant l’aperçu au survol');
 
     // ── 3. L'appui long : le plateau se marque, la carte pressée reste nette ─
     const cartePressee = main()[0];
