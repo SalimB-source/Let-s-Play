@@ -197,7 +197,7 @@ import { rpgACarteUneVoix, rpgArrivalVoiceUrl, rpgArriveesSansVoix, rpgRetoursTe
 import { rpgCombatSound, rpgFireSoundFor } from './rpgFireAudio.js';
 import { sonArriveeALaDesignation, sonArriveeAuPose } from './rpgArriveeAudio.js';
 import { sonSortAuLancement } from './rpgSortAudio.js';
-import { rpgSonsResolutionCombat, rpgSonsAttaquesRateesAnimations, rpgVagueAnnonceAcier } from './rpgAttackAudio.js';
+import { rpgSonsResolutionCombat, rpgSonsAttaquesRateesAnimations, rpgSonActivationCreature, rpgVagueAnnonceAcier } from './rpgAttackAudio.js';
 import { rpgBouclierVientDeRompre } from './rpgShieldAudio.js';
 import { rpgApercuBlocages, rpgCiblesFlechesAttaque, rpgSortBloqueParBouclier } from './rpgCombatIndications.js';
 import { rpgBilanDuel } from './rpgBilanDuel.js';
@@ -13122,6 +13122,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     const champAvantAction = prendreInstantaneChamp();
     const debutJournalDestructions = rpgNombreDestructions(duel);
     if (modePvp) rpgSyncCompteurEntites(duel);
+    // Calculer avant la mutation : l'effet peut faire disparaître sa cible.
+    const sonActivation = rpgSonActivationCreature(duel, 'joueur', cibleId, cibleSecondaireId);
     const res = rpgActiverCapacite(duel, 'joueur', sourceId, cibleId, { armeCarteId, championId, cibleSecondaireId, differerResolution: !modePvp });
     if (modePvp && res.ok) {
       void envoyerIntentionPvp({ type: 'activer', capacite: true, entiteId: sourceId, cibleId,
@@ -13130,10 +13132,11 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     }
     if (res.ok) {
       conserverAnnulation(etatAvantAction);
-      if (res.activationDifferee) activationDiffereeRef.current = { duel, avant: champAvantAction, debut: debutJournalDestructions, flashId: duel.flashCarteSeq, vu: false, son: 'player_attack_hit' };
+      if (res.activationDifferee) activationDiffereeRef.current = { duel, avant: champAvantAction, debut: debutJournalDestructions, flashId: duel.flashCarteSeq, vu: false, son: sonActivation };
       else animerModificationsChamp(champAvantAction, [], debutJournalDestructions);
     }
-    if (!res.activationDifferee) jouerSfx(res.ok ? 'player_attack_hit' : 'erreur');
+    if (!res.ok) jouerSfx('erreur');
+    else if (!res.activationDifferee && sonActivation) jouerSfx(sonActivation);
     force();
   };
 

@@ -28,6 +28,15 @@ import { RPG_ARROW_MISS_SFX, RPG_ARROW_SFX } from './rpgAudio.js';
 /** Le coup d'épée commun à toutes les frappes de créature au corps à corps. */
 export const RPG_MELEE_SFX = 'player_attack_hit';
 
+/** Un effet activé ne frappe pas à l'épée quand il vise une créature adverse.
+ * Choisir le son avant la résolution : la cible peut être détruite ou renvoyée. */
+export function rpgSonActivationCreature(duel, cote, cibleId, cibleSecondaireId = null) {
+  const adverse = cote === 'joueur' ? 'sorcier' : 'joueur';
+  const cibles = new Set([cibleId, cibleSecondaireId].filter((id) => id != null));
+  return (duel?.[adverse]?.creatures ?? []).some((creature) => cibles.has(creature.id))
+    ? null : RPG_MELEE_SFX;
+}
+
 /**
  * **L'acier ne s'annonce que s'il va frapper.**
  *
