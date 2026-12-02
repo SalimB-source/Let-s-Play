@@ -1,0 +1,81 @@
+/* Main tactile : de grandes faces se chevauchent plutôt que de rétrécir.
+   Le pas dépend du nombre de groupes visibles (pas des exemplaires empilés).
+   Les marges latérales gardent les coins inclinés à l'intérieur de l'écran.
+   La souris et le mulligan conservent leur disposition actuelle. */
+@media (hover: none), (pointer: coarse) {
+  .rpg-battle--touch, .moba {
+    --rpg-main-largeur: clamp(72px, min(23vw, 24dvh), 108px);
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] {
+    --rpg-hand-card-mobile: var(--rpg-main-largeur);
+    --rpg-touch-hand: calc(var(--rpg-main-largeur) * 1.25 + 26px + env(safe-area-inset-bottom, 0px));
+  }
+  .rpg-battle--touch .card-table > .rpg-hand-dock,
+  .moba .moba__hand {
+    overflow: visible;
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table .rpg-hand-dock .rpg-hand,
+  .moba .moba__hand .moba__hand-cards:has(> .moba__hand-item) {
+    display: grid;
+    grid-template-columns: repeat(var(--hand-count, 1), minmax(0, calc(var(--rpg-main-largeur) * .72)));
+    justify-content: center;
+    align-items: center;
+    gap: 0;
+    width: calc(100% - var(--rpg-main-largeur) - 48px);
+    height: 100%;
+    margin-inline: auto;
+    box-sizing: border-box;
+    padding: 12px 0 14px;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .rpg-battle--touch .rpg-hand-dock :is(.rpg-hand__ecart, .rpg-hand__cale-fantome) { display: none; }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-hand-dock .rpg-hand > :is(.rpg-hand__card, .rpg-hand__pile, .rpg-hand__flight-placeholder),
+  .moba .moba__hand .moba__hand-cards > .moba__hand-item {
+    flex: 0 0 var(--rpg-main-largeur);
+    width: var(--rpg-main-largeur);
+    max-width: none;
+    min-width: 0;
+    margin: 0;
+    justify-self: center;
+    position: relative;
+    pointer-events: auto;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-hand-dock .rpg-hand .rpg-hand__pile > .rpg-hand__card {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+  .rpg-battle--touch .rpg-hand-dock .rpg-hand .rpg-hand__card:not(.rpg-card-flight),
+  .rpg-battle--touch .rpg-hand-dock .rpg-hand .rpg-hand__card:hover:not(:disabled):not(.rpg-card-flight),
+  .moba .moba__hand .moba__hand-item {
+    --hand-fan-step: min(5deg, calc(28deg / max(1, var(--hand-count, 1) - 1)));
+    --hand-fan-spread-scale: 0%;
+    --hand-fan-arc-scale: 1%;
+    --hand-fan-angle: calc(var(--hand-fan, 0) * var(--hand-fan-step));
+    --hand-fan-drop: min(calc(var(--hand-fan-arc, 0) * 1%), 12px);
+    transform-origin: 50% 100%;
+    transform: translateY(var(--hand-fan-drop)) rotate(var(--hand-fan-angle));
+    touch-action: none;
+  }
+  .rpg-battle--touch .rpg-hand-dock .rpg-hand .rpg-hand__card {
+    aspect-ratio: 4 / 5;
+    height: auto;
+    min-height: 0;
+    pointer-events: auto;
+  }
+  /* Ne jamais réintégrer le clone de vol dans la rangée de la main. */
+  .rpg-battle--touch .rpg-hand-dock .rpg-hand > .rpg-hand__card.rpg-card-flight {
+    position: fixed;
+    flex: none;
+    margin: 0;
+  }
+  .rpg-battle--touch .rpg-hand-dock .rpg-hand > :focus-within,
+  .rpg-battle--touch .rpg-hand-dock .rpg-hand > :has(.is-targeting),
+  .rpg-battle--touch .rpg-hand-dock .rpg-hand > .is-targeting,
+  .moba .moba__hand .moba__hand-item:focus-within,
+  .moba .moba__hand .moba__hand-item:has(.is-selected) { z-index: 8; translate: 0 -18px; }
+}
+@media (orientation: landscape) and (hover: none), (orientation: landscape) and (pointer: coarse) {
+  .rpg-battle--touch, .moba { --rpg-main-largeur: clamp(64px, min(14vw, 23dvh), 96px); }
+}

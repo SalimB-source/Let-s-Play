@@ -96,6 +96,7 @@ import { ManaCost, RpgGoldCounter } from './RpgOr.jsx';
 import { rpgProchainRevenuOr } from './rpgRevenuOr.js';
 import './rpg-mobile-immersif.css';
 import './rpgMobaHistoire.css';
+import './rpg-main-eventail-mobile.css';
 
 // Chaque cible conserve son propre délai : un effet récent ne doit ni
 // interrompre ceux des autres cibles, ni être effacé par un ancien minuteur.
@@ -700,6 +701,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
   const nombrePagesMain = Math.max(1, Math.ceil(campMainVisible.main.length / TAILLE_PAGE_MAIN));
   const pageMainVisible = Math.min(pageMain, nombrePagesMain - 1);
   const debutPageMain = pageMainVisible * TAILLE_PAGE_MAIN;
+  const cartesMainPage = campMainVisible.main.slice(debutPageMain, debutPageMain + TAILLE_PAGE_MAIN);
   const receptionsMain = Object.values(mouvementsCartes).filter((mouvement) => mouvement.indexMain >= 0
     && campMainVisible.main[mouvement.indexMain] === mouvement.carteId);
   const receptionHorsPage = receptionsMain.find((mouvement) => Math.floor(mouvement.indexMain / TAILLE_PAGE_MAIN) !== pageMainVisible);
@@ -2037,8 +2039,9 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
       {!destruction && (carte || cibleRapideEnCours) && !defausse && !fini && <button type="button" className="moba__cancel-choice" onClick={annulerChoix}>Annuler le choix</button>}
     </div>}
     </div>
-    {['tour', 'arrivee', 'blocage', 'fin', 'reponse-arrivee', 'reponse-sort', 'reponse-creature'].includes(etape) && <section className="moba__hand" aria-label="Votre main" inert={selectionAscension.rituel ? true : undefined}><div className="moba__handhead"><div><span>VOTRE RÉSERVE</span><h2>Votre main</h2></div><span className="moba__deck-count">PIOCHE <b>{campMainVisible.deck.length}</b></span>{nombrePagesMain > 1 && <div className="moba__hand-pages" aria-label="Pages de la main"><button type="button" aria-label="Page précédente de la main" disabled={pageMainVisible === 0} onClick={() => setPageMain(pageMainVisible - 1)}>‹</button><span>{pageMainVisible + 1} / {nombrePagesMain}</span>{receptionHorsPage && <span className="moba__hand-new-page" aria-hidden="true">Nouvelle carte p. {Math.floor(receptionHorsPage.indexMain / TAILLE_PAGE_MAIN) + 1}</span>}<button type="button" aria-label="Page suivante de la main" disabled={pageMainVisible >= nombrePagesMain - 1} onClick={() => setPageMain(pageMainVisible + 1)}>›</button></div>}</div><div className="moba__hand-cards">{campMainVisible.main.slice(debutPageMain, debutPageMain + TAILLE_PAGE_MAIN).map((id, pageIndex) => {
+    {['tour', 'arrivee', 'blocage', 'fin', 'reponse-arrivee', 'reponse-sort', 'reponse-creature'].includes(etape) && <section className="moba__hand" aria-label="Votre main" inert={selectionAscension.rituel ? true : undefined}><div className="moba__handhead"><div><span>VOTRE RÉSERVE</span><h2>Votre main</h2></div><span className="moba__deck-count">PIOCHE <b>{campMainVisible.deck.length}</b></span>{nombrePagesMain > 1 && <div className="moba__hand-pages" aria-label="Pages de la main"><button type="button" aria-label="Page précédente de la main" disabled={pageMainVisible === 0} onClick={() => setPageMain(pageMainVisible - 1)}>‹</button><span>{pageMainVisible + 1} / {nombrePagesMain}</span>{receptionHorsPage && <span className="moba__hand-new-page" aria-hidden="true">Nouvelle carte p. {Math.floor(receptionHorsPage.indexMain / TAILLE_PAGE_MAIN) + 1}</span>}<button type="button" aria-label="Page suivante de la main" disabled={pageMainVisible >= nombrePagesMain - 1} onClick={() => setPageMain(pageMainVisible + 1)}>›</button></div>}</div><div className="moba__hand-cards" style={{ '--hand-count': Math.max(1, cartesMainPage.length) }}>{cartesMainPage.map((id, pageIndex) => {
       const index = debutPageMain + pageIndex;
+      const eventail = pageIndex - (cartesMainPage.length - 1) / 2;
       const reception = receptionsMain.find((mouvement) => mouvement.indexMain === index);
       const card = rpgMobaCartePourApercu(cardById(id));
       const cibleRetourMoba = Boolean(carte) && !cardById(carte)?.ascension && nombreSacrificesCarte(carte) > 0 && id !== carte && retourDeckAdmissible(id, cardById(carte)) && etape === 'tour' && !fini;
@@ -2050,7 +2053,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
       if (rendu?.ManaCost && rendu?.CardStatIcon) {
         const { ManaCost, CardStatIcon } = rendu;
         const creature = ['creature', 'hero'].includes(card.kind);
-        return <div className={`moba__hand-item${reception ? ' is-new-card' : ''}`} key={`${id}-${index}`} data-moba-received={reception?.type} {...interactionsApercu(id)}
+        return <div className={`moba__hand-item${reception ? ' is-new-card' : ''}`} key={`${id}-${index}`} style={{ '--hand-fan': eventail, '--hand-fan-arc': eventail * eventail }} data-moba-received={reception?.type} {...interactionsApercu(id)}
           onMouseEnter={(event) => onHoverHand?.(card, event)} onMouseLeave={onLeaveHoverHand}
           onFocus={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) onHoverHand?.(card, event); }}
           onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) onLeaveHoverHand?.(); }}>
