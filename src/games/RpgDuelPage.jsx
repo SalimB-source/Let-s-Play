@@ -3247,6 +3247,7 @@ export function TableCard({
   peutDeplacerGauche = false,
   peutDeplacerDroite = false,
   onDeplacerLateralement = null,
+  moveFx = 0,
   onActiver = null,
   onAttaquerMenu = null,
   onEnvoyerCimetiere = null,
@@ -3380,6 +3381,8 @@ export function TableCard({
       data-prisonniere={entite.enCale?.carteId}
       className={[
         `rpg-card rpg-card--img rpg-card--elem-${carte?.element ?? 'sable'} rpg-card--type-${cardFrameType(carte)}`,
+        moveFx < 0 && 'is-moving-left',
+        moveFx > 0 && 'is-moving-right',
         cote === 'ennemi' ? 'rpg-card--ennemi' : 'rpg-card--equipe',
         entite.furieDeclenchee ? '' : cardFrameClass(carte),
         cardMotifClass(carte),
@@ -8567,6 +8570,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const [activationEnCours, setActivationEnCours] = useState(null);
   const [championActivationId, setChampionActivationId] = useState(null);
   const [menuEffetEntiteId, setMenuEffetEntiteId] = useState(null);
+  const [deplacementFx, setDeplacementFx] = useState(null);
   // Le lot du Sable : un mode d'arme qui désigne une proie (le Trait de sable
   // de la Jitte) se joue en deux clics — le bouton, puis la créature adverse.
   const [cibleArmeEnCours, setCibleArmeEnCours] = useState(null);
@@ -15595,10 +15599,13 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                       onDeplacerLateralement={(dir) => {
                         if (rpgDeplacerCreatureLateralement(duel, 'joueur', entite.id, dir)) {
                           setMenuEffetEntiteId(null);
+                          setDeplacementFx({ entiteId: entite.id, dir });
+                          window.setTimeout(() => setDeplacementFx((prev) => (prev?.entiteId === entite.id ? null : prev)), 360);
                           jouerSfx('select');
                           force();
                         }
                       }}
+                      moveFx={deplacementFx?.entiteId === entite.id ? deplacementFx.dir : 0}
                       spellTarget={Boolean(sortJoue?.cible.targetIds.includes(entite.id)) || idsVisesParAnnonce.has(entite.id) || idsCiblesBoualem.has(entite.id) || idsCiblesDestruction.has(entite.id) || Boolean(!combatCollectif && combatEntrant?.cibleIndividuelle?.cibleId === entite.id)}
                       blocking={bloqueursSelectionnes.has(entite.id)}
                       selectedBlocker={bloqueurSelectionne === entite.id}
