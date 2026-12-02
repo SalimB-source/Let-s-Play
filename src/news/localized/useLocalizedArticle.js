@@ -69,7 +69,7 @@ export function useLocalizedListings(listings, lang) {
 export function useLocalizedStory(story, lang) {
   const { lang: contextLang } = useLanguage();
   const active = lang || contextLang || SITE_LANG;
-  const key = story?.to || story?.__key || (story?.slug ? `/news/${story.slug}` : '');
+  const key = story?.to || story?.route || story?.__key || (story?.slug ? `/news/${story.slug}` : '');
   const [loadedKey, setLoadedKey] = useState(null);
 
   useEffect(() => {

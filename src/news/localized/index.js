@@ -36,6 +36,12 @@ export const LOCALIZED_FIELDS = [
 /** Champs repris par les cartes de liste. */
 export const LISTING_FIELDS = ['title', 'accent', 'dek', 'imageAlt', 'category', 'readTime'];
 
+// Les tests écrits partagent le registre, mais leur carte et leur SEO portent
+// aussi ces champs. Le générateur d’index les conserve lors d’une régénération.
+export const REVIEW_LISTING_FIELDS = [
+  ...LISTING_FIELDS, 'byline', 'kicker', 'detail', 'scoreScope', 'seoTitle', 'seoDescription',
+];
+
 // `/news/<slug>` → métadonnées de liste, par langue.
 const listingsByLang = new Map();
 // `/news/<slug>` → corps complet, par langue.
@@ -61,7 +67,7 @@ export function normalizeArticleKey(key) {
     }
   }
   value = value.replace(/^\/+/, '').replace(/\/+$/, '');
-  if (!value.startsWith('news/')) value = `news/${value}`;
+  if (!value.startsWith('news/') && !value.startsWith('reviews/')) value = `news/${value}`;
   return `/${value}`;
 }
 
@@ -131,7 +137,7 @@ function merged(base, translation, fields) {
 export function localizeStory(story, lang) {
   if (!story) return story;
   if (!lang || lang === SITE_LANG) return { ...story, translated: true, contentLang: SITE_LANG };
-  const key = story.to || story.__key || (story.slug ? `/news/${story.slug}` : '');
+  const key = story.to || story.route || story.__key || (story.slug ? `/news/${story.slug}` : '');
   const translation = getBodyTranslation(key, lang) || getListingTranslation(key, lang);
   if (!translation) return { ...story, translated: false, contentLang: SITE_LANG };
   return {

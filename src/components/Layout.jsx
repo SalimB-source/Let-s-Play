@@ -1,6 +1,8 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../i18n/LanguageContext';
+import { useArticleListingsReady } from '../news/localized/useLocalizedArticle';
+import { getListingTranslation, searchTextFor } from '../news/localized/index.js';
 import ThemeToggle, { PalmIcon } from './ThemeToggle';
 import { useTheme } from '../theme/ThemeContext';
 import LanguageSwitcher from './LanguageSwitcher';
@@ -315,15 +317,27 @@ export default function Layout({ children }) {
     // function`). L'enrober dans `() => fn` force React à la stocker telle quelle.
     loadSearchIndex().then((fn) => setSearchContent(() => fn)).catch(() => {});
   };
+  // L'index léger des traductions n'est demandé qu'à l'ouverture d'une
+  // recherche. Les nouveaux tests ne montrent jamais de résumé français en
+  // attendant leur carte locale.
+  const searchListingsReady = useArticleListingsReady(searchOpen || paletteOpen ? lang : 'fr');
+  const localizedResults = (query, limit) => (searchContent ? searchContent(query) : [])
+    .filter((item) => !(item.type === 'review' && item.localized && lang !== 'fr' && !getListingTranslation(item.route, lang)))
+    .map((item) => (item.type === 'review' ? searchTextFor(item, lang) : item))
+    .slice(0, limit);
   const liveSearchResults = useMemo(
-    () => (searchContent ? searchContent(searchValue).slice(0, 6) : []),
-    [searchContent, searchValue],
+    () => localizedResults(searchValue, 6),
+    [searchContent, searchValue, lang, searchListingsReady],
   );
   const paletteResults = useMemo(
-    () => (searchContent ? searchContent(paletteQuery).slice(0, 8) : []),
-    [searchContent, paletteQuery],
+    () => localizedResults(paletteQuery, 8),
+    [searchContent, paletteQuery, lang, searchListingsReady],
   );
-  const searchTypeLabels = { news: 'News', review: 'Review', dossier: 'Dossier', release: 'Release', quiz: 'Quiz' };
+  const searchTypeLabels = {
+    fr: { news: 'Actu', review: 'Test', dossier: 'Dossier', release: 'Sortie', quiz: 'Quiz' },
+    en: { news: 'News', review: 'Review', dossier: 'Dossier', release: 'Release', quiz: 'Quiz' },
+    ar: { news: 'خبر', review: 'مراجعة', dossier: 'ملف', release: 'إصدار', quiz: 'اختبار' },
+  }[lang] || { news: 'Actu', review: 'Test', dossier: 'Dossier', release: 'Sortie', quiz: 'Quiz' };
   const searchInputRef = useRef(null);
 
   useEffect(() => {

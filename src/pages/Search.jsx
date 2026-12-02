@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../i18n/LanguageContext';
 import { searchContent } from '../search/searchIndex';
 import { useArticleListingsReady } from '../news/localized/useLocalizedArticle.js';
-import { searchTextFor } from '../news/localized/index.js';
+import { getListingTranslation, searchTextFor } from '../news/localized/index.js';
 import { useAchievementAction } from '../achievements/AchievementContext';
 import { isQuizFinished } from '../quizzes/quizProgress';
 import { useQuizProgress } from '../quizzes/useQuizProgress';
@@ -25,13 +25,15 @@ export default function Search() {
   const query = params.get('q') || '';
   const [value, setValue] = useState(query);
   const rawResults = useMemo(() => searchContent(query), [query]);
-  // Les cartes d'actu affichent leur titre et leur chapô dans la langue de
-  // lecture quand une traduction existe (voir src/news/localized/). Le reste de
-  // l'index — tests, dossiers, quizz — n'a pas de version traduite : il reste
-  // en français, ce qui vaut mieux qu'un résultat absent.
+  // Les actus et les tests qui possèdent une traduction affichent leurs
+  // métadonnées locales ; les anciens tests gardent leur comportement initial.
+  // Un nouveau test traduit n'affiche pas son résumé français pendant le
+  // chargement de l'index (ni si sa traduction manque).
   const listingsReady = useArticleListingsReady(lang);
   const results = useMemo(
-    () => rawResults.map((item) => (item.type === 'news' ? searchTextFor(item, lang) : item)),
+    () => rawResults
+      .filter((item) => !(item.type === 'review' && item.localized && lang !== 'fr' && !getListingTranslation(item.route, lang)))
+      .map((item) => (item.type === 'news' || item.type === 'review' ? searchTextFor(item, lang) : item)),
     [rawResults, lang, listingsReady],
   );
 

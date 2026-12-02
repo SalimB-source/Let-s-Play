@@ -26,7 +26,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { callProvider, detectLlm } from './llm.mjs';
-import { LOCALIZED_FIELDS } from '../../../src/news/localized/index.js';
+import { LOCALIZED_FIELDS, REVIEW_LISTING_FIELDS } from '../../../src/news/localized/index.js';
 
 export const TRANSLATE_LANGS = ['en', 'ar'];
 
@@ -190,11 +190,15 @@ export function regenerateLocalizedIndex(root, lang) {
           // Un fichier de `media/` (protégé plus haut) ou d'un autre format ne
           // décrit pas un article : on ne crée pas de listing fantôme.
           if (typeof fields?.title !== 'string' || !fields.title.trim()) continue;
+          const isReview = slug.startsWith('reviews/');
           const entryFields = {};
-          for (const key of ['title', 'accent', 'dek', 'imageAlt', 'category', 'readTime']) {
-            if (typeof fields[key] === 'string' && fields[key].trim()) entryFields[key] = fields[key];
+          const listingFields = isReview ? REVIEW_LISTING_FIELDS : ['title', 'accent', 'dek', 'imageAlt', 'category', 'readTime'];
+          for (const key of listingFields) {
+            // Dans un test, le résumé de carte est distinct du chapô du corps.
+            const value = isReview && key === 'dek' ? fields.excerpt : fields[key];
+            if (typeof value === 'string' && value.trim()) entryFields[key] = value;
           }
-          listings[`/news/${slug}`] = entryFields;
+          listings[isReview ? `/${slug}` : `/news/${slug}`] = entryFields;
         } catch (error) {
           console.warn(`  ⚠️ traduction illisible (${lang}/${slug}) : ${error.message}`);
         }
