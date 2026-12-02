@@ -7008,7 +7008,9 @@ function occupationDeCase(duel, cote, index) {
 
 /** Les cases libres, en tenant compte des sacrifices prévus. */
 function casesPoseOuvertes(duel, cote, sansIds = [], carte = null) {
-  const lignes = carte?.site?.recompense === 'effets' ? ['front', 'fond'] : [ligneDePose(carte ?? undefined)];
+  // Un site ne combat pas : il peut entrer sur n'importe quelle case libre,
+  // front ou fond. Les créatures restent sur leur ligne imposée.
+  const lignes = carte?.kind === 'site' ? ['front', 'fond'] : [ligneDePose(carte ?? undefined)];
   const occupations = ['front', 'fond'].flatMap((ligne) => rpgCasesPose(duel, cote, ligne));
   const prises = new Set(occupations.filter((c) => c.occupant && !sansIds.includes(c.occupant.id)).map((c) => c.index));
   const reservee = reservationsInvocation.get(duel[cote]);

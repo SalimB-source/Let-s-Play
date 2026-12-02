@@ -125,9 +125,11 @@ export function ligneObligee(carte) {
   return carte?.distance || carte?.coupRapide ? RPG_LIGNE_FOND : RPG_LIGNE_FRONT;
 }
 
-/** Une case que cette carte a le droit d'occuper à la pose : sa ligne. */
+/** Une case que cette carte a le droit d'occuper à la pose : sa ligne.
+ *  Un **site** ne combat pas : il peut être posé sur n'importe quelle case
+ *  libre, front ou fond. Les créatures et héros restent soumises à leur ligne. */
 export function caseAutorisee(carte, index) {
-  return (carte?.kind === 'site' && carte.site?.recompense === 'effets') || ligneDeCase(index) === ligneDePose(carte);
+  return carte?.kind === 'site' || ligneDeCase(index) === ligneDePose(carte);
 }
 
 /**
@@ -136,7 +138,8 @@ export function caseAutorisee(carte, index) {
  * s'allument pour un corps à corps ou un Défenseur, celles du fond pour une
  * créature « À distance » ou à l'Attaque ciblée. L'**Envol** n'y change rien :
  * il décide du passage au-dessus des corps (`rpgCheminLibre`), pas du
- * placement.
+ * placement. Un **site** ne combat pas : toutes les cases libres, front ou
+ * fond, sont choisissables.
  */
 export function caseChoisissable(carte, index) {
   if (!Number.isInteger(index) || index < 0 || index >= RPG_LIGNES_CHAMP_MAX) return false;

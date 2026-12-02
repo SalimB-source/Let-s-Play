@@ -64,6 +64,28 @@ test('chaque carte entre par sa ligne : mêlée devant, tir derrière', () => {
   assert.equal(caseAutorisee(archer, 1), false, 'l’archère ne se pose pas au front');
 });
 
+test('un site ne combat pas : il se pose sur n’importe quelle case, front ou fond', () => {
+  // Un site légendaire (ici un trésor à pioche, pas un site « effets ») : aucune
+  // ligne lui est imposée, toutes les cases libres sont choisissables.
+  const site = { id: 'puits-de-la-lune-noire', kind: 'site', site: { recompense: 'pioche', pioche: 1 } };
+  for (const index of [0, 1, 2, 3, 4, 5, 6, 7]) {
+    assert.equal(caseAutorisee(site, index), true, `le site est autorisé sur la case ${index}`);
+    assert.equal(caseChoisissable(site, index), true, `le site est choisissable sur la case ${index}`);
+  }
+  // Un site « effets » garde le même droit : aucune différence de placement.
+  const siteEffets = { id: 'forge-des-rois-cendres', kind: 'site', site: { recompense: 'effets', effets: [] } };
+  for (const index of [0, 1, 2, 3, 4, 5, 6, 7]) {
+    assert.equal(caseAutorisee(siteEffets, index), true, `le site effets est autorisé sur ${index}`);
+  }
+  // Les cases libres d'un site couvrent les deux lignes, moins les occupants.
+  const camp = { creatures: [creature('a', 0), creature('c', 4)] };
+  assert.deepEqual(casesLibresPour(camp, site), [1, 2, 3, 5, 6, 7],
+    'le site prend n’importe quelle case libre, front ou fond');
+  // La case par défaut est la première libre disponible (le front en premier).
+  assert.equal(caseParDefaut(site, [4, 5, 6, 7]), 4, 'un site se pose au fond si le front est plein');
+  assert.equal(caseParDefaut(site, [0, 1, 2, 3]), 0, 'un site se pose au front par défaut');
+});
+
 test('la case par défaut : la première libre de la ligne de la carte', () => {
   const libres = [0, 1, 2, 3, 4, 5, 6, 7];
   assert.equal(caseParDefaut({ id: 'viking' }, libres), 0, 'la mêlée entre devant');
