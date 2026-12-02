@@ -5777,7 +5777,13 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   --rpg-card-element-marker-top: 5%;
   --rpg-card-element-marker-left: 6%;
 }
-.rpg-mulligan__card .rpg-mana-cost {
+/* Le mulligan vit dans `.rpg-battle` : la règle du coût d'or de `rpg-or.css`
+   (`.rpg-battle .rpg-mana-cost--or`, spécificité 0,4,0) est plus forte qu'une
+   simple `.rpg-mulligan__card .rpg-mana-cost` (0,2,0) et arrache le coût au
+   repère en haut à gauche pour le laisser dans le flux — en bas. On reprend la
+   main en ciblant la carte mulligan par son attribut, ce qui dépasse la
+   spécificité de la règle d'or et replace le coût sous l'hexagone de couleur. */
+.rpg-battle .rpg-mulligan__card[data-mulligan-index] .rpg-mana-cost.rpg-mana-cost--or {
   position: absolute;
   z-index: 4;
   /* Comme sur l'aperçu : le coût se range **sous** l'hexagone de couleur, dans
