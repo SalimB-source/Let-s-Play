@@ -6089,7 +6089,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
         return;
       }
       const [carteRenvoyee] = camp.cimetiere.splice(index, 1);
-      renvoyerCarteAvecRemboursement(duel, cote, carteRenvoyee);
+      ajouterCarteEnMainOuReserve(duel[cote], carteRenvoyee);
       if (!estCarteAscension(carteRenvoyee)) noterSortieCimetiere(duel, cote, carteRenvoyee, 'main');
       duel.log.push(`${nomSource} renvoie ${cardById(carteRenvoyee)?.name ?? carteRenvoyee} du cimetière ${estCarteAscension(carteRenvoyee) ? 'à la réserve d’Ascension' : 'en main'}.`);
       return;
