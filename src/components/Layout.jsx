@@ -25,6 +25,7 @@ import { isQuizFinished } from '../quizzes/quizProgress';
 import { useQuizProgress } from '../quizzes/useQuizProgress';
 import ArticleReadingTools from './ArticleReadingTools';
 import NeonBackdrop from './NeonBackdrop';
+import { AlbumPlaylistProvider } from './HomeAlbumPlaylist';
 import { socialText } from '../social/socialCopy';
 import LetsTalkLogo, { LetsTalkMark } from '../social/LetsTalkLogo';
 
@@ -455,7 +456,7 @@ export default function Layout({ children }) {
   ].filter(Boolean).join(' ');
 
   return (
-    <>
+    <AlbumPlaylistProvider>
       <SEO />
       <ArticleReadingTools />
       {/* Quelques rappels néon sur le fond — décoratifs, derrière le contenu */}
@@ -911,6 +912,6 @@ export default function Layout({ children }) {
           <span>{t.footer.copyright}</span>
         </div>
       </footer>
-    </>
+    </AlbumPlaylistProvider>
   );
 }
