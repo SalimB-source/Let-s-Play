@@ -1,3 +1,4 @@
+import { rpgNoterPrixPv } from './rpgPrixPv.js';
 import { rpgOrSacrifice } from './rpgEconomie.js';
 import { largeurCarteDuel, largeurEntite, casesEmpreinte } from './rpgEmpreinteBase.js';
 import { ciblesFauchage, ciblesDerriereOverkill } from './rpgFauchageCombat.js';
@@ -1059,6 +1060,7 @@ function payer(duel, cote, carte, options = null) {
   if ((carte.prixPv ?? 0) > 0) {
     if (duel.moba && typeof options?.payerPrixPv === 'function') options.payerPrixPv(carte.prixPv);
     else camp.pv = Math.max(1, camp.pv - carte.prixPv);
+    rpgNoterPrixPv(duel, cote, carte.prixPv);
     duel.log.push(`${cote === 'joueur' ? 'Vous payez' : 'Le sorcier paie'} ${carte.prixPv} PV${duel.moba && options?.payerPrixPv ? ' de voie' : ''} pour ${carte.name ?? 'la carte'}.`);
   }
 }
@@ -9445,6 +9447,7 @@ export function rpgLancerMagie(duel, cote, carteId, cibleId = null, cibleAllieeI
     if ((carte.prixPv ?? 0) > 0) {
       if (prixMoba) options.payerPrixPv(carte.prixPv);
       else camp.pv = Math.max(1, camp.pv - carte.prixPv);
+      rpgNoterPrixPv(duel, cote, carte.prixPv);
       duel.log.push(`${cote === 'joueur' ? 'Vous payez' : 'Le sorcier paie'} ${carte.prixPv} PV${prixMoba ? ' de voie' : ''} pour ${carte.name ?? 'la carte'}.`);
     }
     duel.magieGratuite = null;

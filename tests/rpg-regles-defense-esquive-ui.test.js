@@ -26,7 +26,8 @@ test('le bouclier affiche le Blocage préparé avec les effets de la créature',
     const moteur = await vite.ssrLoadModule('/src/games/rpgDuel.js');
     let d;
     const initialiser = () => (d = local.rpgMobaNouveauDuel({ joueurDeck: Array(30).fill('ashigaru-des-braises'), sorcierDeck: Array(30).fill('ashigaru-des-braises'), rng: () => .5 }));
-    const props = { initialiser, onQuitter() {}, rendu: RPG_RENDU_MOBA, sonActif: false };
+    const sons = [];
+    const props = { initialiser, onQuitter() {}, rendu: RPG_RENDU_MOBA, sonActif: false, onPlaySfx: nom => sons.push(nom) };
     root = createRoot(document.getElementById('root'));
     const render = () => act(async () => root.render(React.createElement(Board, props)));
     const click = async el => { assert.ok(el); assert.equal(el.disabled, false); await act(async () => el.click()); };
@@ -48,11 +49,13 @@ test('le bouclier affiche le Blocage préparé avec les effets de la créature',
     moteur.rpgReglerHasard(d, () => 0);
     assert.equal(moteur.rpgDeclencherBlocage(d, 'joueur', pose.entite), true);
     await render();
+    assert.equal(sons.filter(nom => nom === 'block_impact').length, 1);
     const premier = carte().querySelector('[data-effet="blocage"].is-defense-active');
     assert.ok(premier); assert.ok(carte().querySelector('.rpg-card__pt.is-blocage-actif'));
     assert.equal(moteur.rpgDeclencherBlocage(d, 'joueur', pose.entite), true);
     await render();
     assert.ok(carte().querySelector('[data-effet="blocage"].is-defense-active'));
+    assert.equal(sons.filter(nom => nom === 'block_impact').length, 2);
     assert.ok(carte().querySelector('[data-effet="blocage"]') !== premier, 'un second déclenchement redémarre le clignotement');
     assert.equal(moteur.rpgBlesserCreature(d, 'joueur', pose.entite.id, 1, null, null, 'attaque', null, null, 'sorcier').esquive, true);
     await render();
@@ -84,6 +87,13 @@ test('le bouclier affiche le Blocage préparé avec les effets de la créature',
     assert.equal(moteur.rpgBlesserCreature(d, 'joueur', poseEsquive.entite.id, 1, null, null, 'attaque', null, null, 'sorcier').esquive, true);
     await render();
     assert.ok(esquiveCarte().querySelector('[data-effet="esquive"]') !== premierEsquive);
+    const sonsAvantReduit = sons.filter(nom => nom === 'block_impact').length;
+    dom.window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
+    pose.entite.defensePreparee = true;
+    assert.equal(moteur.rpgDeclencherBlocage(d, 'joueur', pose.entite), true);
+    await render();
+    assert.equal(sons.filter(nom => nom === 'block_impact').length, sonsAvantReduit + 1, 'le son reste actif avec les animations réduites');
+    dom.window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
     // La version simplifiée de Conquête montre les mêmes effets et la même DEF.
     props.rendu = null; await render();
     const simpleSlot = () => document.querySelector(`[data-moba-entity="${poseEsquive.entite.id}"] .moba__slot`);

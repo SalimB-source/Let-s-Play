@@ -17,7 +17,7 @@ test('œil bleu centré au-dessus de la carte, sans intercepter les clics', asyn
       const oeil = dom.window.document.querySelector('.rpg-card__contre-prepare');
       const style = dom.window.getComputedStyle(oeil);
       assert.equal(style.position, 'absolute');
-      assert.equal(style.top, '0px');
+      assert.equal(style.top, '-13px');
       assert.equal(style.left, '50%');
       assert.equal(style.transform, 'translate(-50%, -100%)');
       assert.equal(style.pointerEvents, 'none');

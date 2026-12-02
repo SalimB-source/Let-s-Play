@@ -38,7 +38,7 @@ test('Conquête : menus du Défenseur, de la créature et du site, avec envoi au
     assert.ok(document.querySelector('.moba__real-hand[data-card-id="garde-du-voile"] .rpg-hand__stat--atk svg'), 'la statistique du Défenseur reste lisible en main');
     assert.equal(document.querySelector('.moba__gold-reserves .rpg-gold-counter__montant')?.textContent, String(d.joueur.or));
     assert.equal(document.querySelectorAll('.moba__gold-reserves .rpg-gold-counter').length, 2);
-    assert.ok(document.querySelector('.moba__gold-reserves .rpg-gold-counter img')?.getAttribute('src').includes('sablier-piece-or.svg'));
+    assert.ok(document.querySelector('.moba__gold-reserves .rpg-gold-counter img')?.getAttribute('src').includes('sablier-coffre-or.svg'));
     assert.equal(document.querySelector('.moba__real-hand .rpg-mana-cost b')?.textContent, '2');
     assert.ok(document.querySelector('.moba__real-hand .rpg-mana-cost img'));
     const carte = () => document.querySelector(`[data-moba-entity="${pose.entite.id}"] .rpg-card`);
@@ -48,6 +48,9 @@ test('Conquête : menus du Défenseur, de la créature et du site, avec envoi au
     assert.equal(document.querySelector('.rpg-card__effet-btn--atk'), null);
     await click(document.querySelector('.rpg-card__effet-btn--oeil'));
     assert.equal(pose.entite.contrePrepare, true);
+    assert.equal(document.querySelector('.rpg-card__effet-menu'), null, 'le contre préparé verrouille les actions');
+    pose.entite.contrePrepare = false; // Autre état : créature libre de sacrifier.
+    await render();
     await click(carte());
     await click(document.querySelector('.rpg-card__effet-btn--cimetiere'));
     assert.ok(d.joueur.cimetiere.includes('garde-du-voile'));
@@ -55,6 +58,8 @@ test('Conquête : menus du Défenseur, de la créature et du site, avec envoi au
     d.moba.creaturesJouees.joueur = false; d.joueur.main = ['chien-du-guet'];
     const chien = local.rpgMobaJouerCreature(d, 'joueur', 'chien-du-guet', 'right', 0);
     assert.ok(chien.ok, JSON.stringify(chien));
+    // Les actions volontaires ne sont accessibles qu’après le tour d’arrivée.
+    chien.entite.malInvocation = false;
     await render();
     assert.ok(document.querySelector(`[data-moba-entity="${chien.entite.id}"] .rpg-card__stat--atk svg`));
     chien.entite.attaquee = true; await render();
@@ -66,6 +71,9 @@ test('Conquête : menus du Défenseur, de la créature et du site, avec envoi au
     assert.equal(document.querySelector('.rpg-card__effet-btn--effet'), null);
     await click(document.querySelector('.rpg-card__effet-btn--defense'));
     assert.equal(chien.entite.defensePreparee, true); assert.equal(chien.entite.bouclier, 0);
+    assert.equal(document.querySelector('.rpg-card__effet-menu'), null, 'la défense préparée verrouille les actions');
+    chien.entite.defensePreparee = false; // Tester séparément le sacrifice volontaire.
+    await render();
     await click(document.querySelector(`[data-moba-entity="${chien.entite.id}"] .rpg-card`));
     await click(document.querySelector('.rpg-card__effet-btn--cimetiere'));
     assert.ok(d.joueur.cimetiere.includes('chien-du-guet'));

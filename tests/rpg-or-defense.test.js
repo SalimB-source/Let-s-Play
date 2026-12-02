@@ -18,11 +18,12 @@ test('or : chaque camp alterne 1 et 2 à chacun de ses tours', () => {
  cycle(d); assert.equal(d.joueur.or, 2); assert.equal(d.sorcier.or,3); cycle(d); assert.equal(d.joueur.or, 4); assert.equal(d.sorcier.or,4);
 });
 
-test('sacrifice d’une créature peu coûteuse et d’un site protégé : une pièce chacun', () => {
+test('sacrifice : une pièce pour une créature peu coûteuse, deux pour un site protégé', () => {
  const d = duel(); d.joueur.or = 20; const c = poser(d,'joueur','chien-du-guet'); const site = poser(d,'joueur','forge-des-rois-cendres');
+ c.malInvocation = false; // Créature déjà présente au début du tour.
  const avant = d.joueur.or; assert.ok(rpgEnvoyerCreatureCimetiere(d,'joueur',c.id).ok); assert.equal(d.joueur.or, avant+1);
- assert.ok(rpgEnvoyerCreatureCimetiere(d,'joueur',site.id).ok); assert.equal(d.joueur.or, avant+2);
- assert.equal(rpgEnvoyerCreatureCimetiere(d,'joueur',site.id).ok, false); assert.equal(d.joueur.or, avant+2);
+ assert.ok(rpgEnvoyerCreatureCimetiere(d,'joueur',site.id).ok); assert.equal(d.joueur.or, avant+3);
+ assert.equal(rpgEnvoyerCreatureCimetiere(d,'joueur',site.id).ok, false); assert.equal(d.joueur.or, avant+3);
 });
 
 test('les armes ont un coût visible et réellement prélevé, sans prélèvement en cas de refus', () => {

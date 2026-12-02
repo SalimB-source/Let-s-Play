@@ -4,7 +4,7 @@ import { instantaneDefenseVisuelle, nouvellesDefensesVisuelles } from './rpgDefe
 import './rpg-defense-visuelle.css';
 
 /** Les signaux du moteur traversent aussi les états clonés du PvP. */
-export function useRpgDefenseVisuelle(duel, session, actif = true) {
+export function useRpgDefenseVisuelle(duel, session, actif = true, jouerSfx) {
   const precedent = useRef(null);
   const sequence = useRef(0);
   const timers = useRef(new Set());
@@ -25,8 +25,11 @@ export function useRpgDefenseVisuelle(duel, session, actif = true) {
       for (const cle of disparus) delete suivants[cle];
       return suivants;
     });
+    const evenements = nouvellesDefensesVisuelles(duel, ancien.instantane, instantane);
+    for (const event of evenements) if (event.type === 'blocage') jouerSfx?.('block_impact');
+    // Réduire les animations ne doit pas couper le signal sonore.
     if (rpgAnimationsReduites()) return;
-    const nouveaux = nouvellesDefensesVisuelles(duel, ancien.instantane, instantane).map((event) => ({
+    const nouveaux = evenements.map((event) => ({
       cle: `${event.cible.cote}:${event.cible.entiteId}`, type: event.type, token: ++sequence.current,
     }));
     if (!nouveaux.length) return;

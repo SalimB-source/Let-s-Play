@@ -3288,22 +3288,27 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 /* Le texte « tour suivant : +N or » se niche juste au-dessus du deck, en colonne
    avec la pile, pour ne pas chevaucher les compteurs de la plaque. */
 .rpg-deck-revenu-wrap {
-  display: flex;
+  position: relative;
+  display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
 }
 .rpg-deck-revenu {
+  position: absolute;
+  bottom: calc(100% + 9px);
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
   color: #ffe3a1;
-  font: 800 14px/1.2 system-ui, sans-serif;
+  font: 800 16px/1.3 system-ui, sans-serif;
   text-shadow: 0 1px 3px #000;
   white-space: nowrap;
 }
-.rpg-deck-revenu small { font: inherit; color: #d8c294; }
-/* Cimetière et deck portent la même écrin : même largeur, même hauteur. */
+.rpg-deck-revenu small { display: block; font: 600 11px/1.3 system-ui, sans-serif; color: #d8c294; }
+/* Cimetière et deck portent le même écrin, sans être élargis par le revenu. */
 .rpg-card-piles .rpg-card-pile--deck,
 .rpg-card-piles .rpg-card-pile--graveyard {
-  width: 56px;
+  width: max-content;
   box-sizing: border-box;
 }
 /* Les compteurs de paquet et de cimetière vivent aux coins du cadre — là où le
@@ -9404,8 +9409,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   .rpg-mode-menu *, .rpg-duel-nav * { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
 
-/* Le paquet devient une vraie zone de table, assez grande pour se lire sur les
-   deux côtés. La défausse reste compacte afin de laisser respirer les cartes. */
+/* Le paquet et le cimetière partagent leurs dimensions des deux côtés. */
 .rpg-card-piles { align-items: flex-end; gap: 12px; }
 :is(.rpg-card-pile--deck, .rpg-card-pile--graveyard) {
   min-width: 78px;
@@ -9477,11 +9481,11 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 @media (max-width: 620px), (hover:none) and (pointer:coarse) and (max-device-width:600px) {
   .rpg-card-piles { gap: 5px; }
-  .rpg-card-pile--deck { min-width: 54px; }
-  .rpg-card-pile--deck .rpg-card-pile__stack,
-  .rpg-card-pile--deck .rpg-card-pile__card { width: 48px; height: 64px; border-width: 2px; border-radius: var(--rpg-card-radius-sm, 4px); }
-  .rpg-card-pile--deck b { font-size: 11px; }
-  .rpg-card-pile--deck small { font-size: 10px; letter-spacing: .1em; }
+  :is(.rpg-card-pile--deck, .rpg-card-pile--graveyard) { min-width: 54px; }
+  :is(.rpg-card-pile--deck, .rpg-card-pile--graveyard) .rpg-card-pile__stack,
+  :is(.rpg-card-pile--deck, .rpg-card-pile--graveyard) .rpg-card-pile__card { width: 48px; height: 64px; border-width: 2px; border-radius: var(--rpg-card-radius-sm, 4px); }
+  :is(.rpg-card-pile--deck, .rpg-card-pile--graveyard) b { font-size: 11px; }
+  :is(.rpg-card-pile--deck, .rpg-card-pile--graveyard) small { font-size: 10px; letter-spacing: .1em; }
   .rpg-card-piles--opponent { top: 9%; right: 4px; }
   .rpg-card-piles--player { top: 68%; right: auto; left: 4px; }
   .card-row { right: clamp(94px, 24vw, 118px); }
@@ -12551,6 +12555,8 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-card.has-arme:is(.has-resonance, .has-aura, .has-malediction),
 .rpg-card.has-arme.has-garde { overflow-clip-margin: 58px; }
 .rpg-card.has-arme > :is(.rpg-card__img, .rpg-card__blood, .rpg-card__frost) { border-radius: inherit; }
+/* L’œil remonté et son halo restent visibles, y compris sur un porteur d’arme. */
+.rpg-card:has(> .rpg-card__contre-prepare) { overflow-clip-margin: 40px; }
 /* La bande visible doit rester au-dessus d'une rangée voisine sur téléphone. */
 .rpg-battle[data-mode-mana="essai"] .card-row > .rpg-card-avec-arme { z-index: 3; }
 .rpg-card-avec-arme > .rpg-card { z-index: 10; }
@@ -17403,4 +17409,20 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 .rpg-card.is-moving-right {
   animation: rpg-move-slide-right 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Prix en PV : retour rouge sans secousse, sans le confondre avec une blessure.
+   Une couche propre évite d'écraser la vignette des dégâts simultanés. */
+.rpg-prix-pv-vignette {
+  position: absolute;
+  z-index: 500;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at center, transparent 37%, rgba(175, 8, 17, .38) 83%, rgba(116, 0, 10, .7) 100%);
+  box-shadow: inset 0 0 100px 22px rgba(180, 8, 18, .34);
+  animation: rpg-screen-vignette-a .86s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rpg-prix-pv-vignette { animation: none; opacity: .3; }
 }

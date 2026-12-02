@@ -37,6 +37,15 @@ test('le crâne de sacrifice est masqué sur une créature nouvellement arrivée
     pose.entite.malInvocation = false;
     await rendre(pose.entite);
     assert.ok(document.querySelector('.rpg-card__effet-btn--cimetiere'), 'crâne présent après le lever');
+    d.joueur.or = 20;
+    d.joueur.main.push('forge-des-rois-cendres');
+    d.joueur.invocationNormaleJouee = false;
+    const site = moteur.rpgJouerCreature(d, 'joueur', 'forge-des-rois-cendres');
+    assert.ok(site.ok, JSON.stringify(site));
+    site.entite.malInvocation = true;
+    await rendre(site.entite);
+    assert.ok(document.querySelector('[aria-label="Envoyer le site au cimetière"]'), 'le site reste sacrifiable dès son arrivée en rendu classique');
+
   } finally {
     if (root) await act(async () => root.unmount());
     await vite.close(); dom.window.close();
