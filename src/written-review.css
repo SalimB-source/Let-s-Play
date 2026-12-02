@@ -4,13 +4,13 @@
 .written-review-heading{padding:32px 0 26px}
 .written-review-heading h1{margin:14px 0 0;font:800 clamp(32px,4.4vw,58px)/1.05 var(--display);text-transform:uppercase;letter-spacing:-.02em}
 .written-review-heading h1 em{font-style:normal;color:var(--cyan)}
-/* Les tests se lisent en deux colonnes : visuel au-dessus, texte en dessous.
-   Dans une même ligne, les cartes prennent la hauteur de la plus longue, sans
-   tronquer les textes plus courts ou plus longs. Une seule colonne sous
-   1100 px, et quand le nombre de tests est impair la dernière carte occupe
-   toute la largeur — sinon la moitié droite de sa ligne resterait vide. */
-.written-review-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;gap:20px}
-.written-review-list > .written-review-card:last-child:nth-child(odd){grid-column:1/-1}
+/* Les tests se lisent en trois colonnes sur ordinateur, deux dès 1100 px et
+   sur téléphone — visuel au-dessus, texte en dessous. Dans une même ligne, les
+   cartes prennent la hauteur de la plus longue, sans tronquer les textes plus
+   courts ou plus longs. Aucune carte ne s'étale sur deux colonnes : le gabarit reste le même
+   d'un test à l'autre, et une ligne incomplète laisse simplement un trou à
+   droite plutôt qu'une carte de largeur différente. */
+.written-review-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto;gap:20px}
 .written-review-card{border:1px solid var(--line-strong);background:var(--panel);overflow:hidden;box-shadow:0 24px 70px -48px rgba(34,211,238,.55)}
 .written-review-link{display:grid;grid-template-rows:auto 1fr;height:100%;color:inherit;text-decoration:none}
 .written-review-link:focus-visible{outline:3px solid var(--cyan);outline-offset:-4px}
@@ -23,16 +23,14 @@
 .written-review-score small{font:700 9px var(--mono);letter-spacing:.15em}
 .written-review-score strong{font:800 44px/.95 var(--display)}
 .written-review-score i{font:700 14px var(--mono);font-style:normal}
-.written-review-copy{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;min-width:0;padding:clamp(24px,2.4vw,34px)}
+.written-review-copy{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;min-width:0;padding:clamp(18px,1.8vw,26px)}
 .written-review-kicker{color:var(--cyan);font:700 11px var(--mono);letter-spacing:.16em}
-.written-review-copy h2{margin:14px 0;color:var(--ink);font:800 clamp(24px,2.2vw,32px)/1.08 var(--display);letter-spacing:-.02em}
-.written-review-copy > p{max-width:48ch;margin:0;color:var(--muted);font-size:16px;line-height:1.65}
+.written-review-copy h2{margin:12px 0;color:var(--ink);font:800 clamp(19px,1.7vw,25px)/1.1 var(--display);letter-spacing:-.02em}
+.written-review-copy > p{max-width:48ch;margin:0;color:var(--muted);font-size:14px;line-height:1.6}
 .written-review-meta{display:flex;flex-wrap:wrap;gap:8px 15px;margin-top:24px;color:var(--dim);font:600 10px/1.5 var(--mono);letter-spacing:.08em}
 .written-review-meta span:first-child{color:var(--cyan)}
 .written-review-read{display:inline-flex;align-items:center;gap:10px;margin-top:24px;padding-bottom:6px;border-bottom:1px solid var(--yellow-ink);color:var(--yellow-ink);font:700 11px var(--mono);letter-spacing:.14em}
 .written-review-link:hover .written-review-read{color:var(--cyan);border-color:var(--cyan)}
-.written-review-list > .written-review-card:last-child:nth-child(odd) .written-review-link{grid-template-columns:1fr 1fr;grid-template-rows:1fr}
-.written-review-list > .written-review-card:last-child:nth-child(odd) .written-review-image{aspect-ratio:auto;min-height:0}
 .written-review-section + .short-review-section{padding-top:56px}
 
 /* Les longs noms de jeux peuvent demander un titre de héros plus compact.
@@ -44,21 +42,41 @@
 .review-test-context p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
 
 @media(max-width:1100px){
-  .written-review-list{grid-template-columns:minmax(0,1fr)}
-  .written-review-list > .written-review-card:last-child:nth-child(odd) .written-review-link{grid-template-columns:1fr;grid-template-rows:auto 1fr}
-  .written-review-list > .written-review-card:last-child:nth-child(odd) .written-review-image{aspect-ratio:16/9;min-height:0}
+  .written-review-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .written-review-copy h2{font-size:clamp(21px,2.6vw,27px)}
 }
 @media(max-width:800px), (hover:none) and (pointer:coarse) and (max-device-width:600px), (hover:none) and (pointer:coarse) and (orientation:portrait){
   .written-review-section{padding:104px 0 36px}
   .written-review-heading{padding:28px 0 22px}
   .written-review-heading h1{font-size:clamp(27px,7.5vw,40px)}
   .written-review-section .section-label{font-size:clamp(9px,2.5vw,10px);letter-spacing:.1em}
+  /* Deux colonnes, tenues par une typographie et des pastilles réduites :
+     une seule colonne obligeait à faire défiler chaque test sur un écran. */
+  .written-review-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .written-review-link{grid-template-columns:1fr;grid-template-rows:auto 1fr}
-  .written-review-image{min-height:0;aspect-ratio:16/10}
-  .written-review-copy{padding:26px clamp(20px,6vw,24px) 28px}
-  .written-review-copy h2{font-size:clamp(25px,7vw,34px)}
+  .written-review-image{min-height:0;aspect-ratio:4/3}
+  .written-review-image-credit{left:9px;bottom:8px;font-size:7px;letter-spacing:.08em}
+  .written-review-score{top:8px;left:8px;padding:7px 9px}
+  .written-review-score small{font-size:6.5px;letter-spacing:.1em}
+  .written-review-score strong{font-size:22px}
+  .written-review-score i{font-size:9px}
+  .written-review-copy{padding:12px 12px 14px}
+  .written-review-kicker{font-size:8px;letter-spacing:.1em}
+  .written-review-copy h2{margin:8px 0;font-size:clamp(15px,4.4vw,19px)}
+  .written-review-copy > p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;font-size:11.5px;line-height:1.45}
+  .written-review-meta{gap:4px 8px;margin-top:10px;font-size:7.5px;letter-spacing:.05em}
+  .written-review-read{gap:5px;margin-top:10px;padding-bottom:4px;font-size:8px;letter-spacing:.08em}
   .written-review-section + .short-review-section{padding-top:45px}
   .article-heading.article-heading-compact h1{font-size:clamp(24px,7.2vw,36px)}
+}
+/* Sous 380 px (petits téléphones), la double colonne reste tenable : on
+   resserre les gouttières et on coupe l'accroche à trois lignes. */
+@media(max-width:380px){
+  .written-review-list{gap:10px}
+  .written-review-copy{padding:10px}
+  .written-review-copy h2{font-size:15px}
+  .written-review-copy > p{-webkit-line-clamp:3;font-size:11px}
+  .written-review-meta{font-size:7px}
 }
 @media(prefers-reduced-motion:reduce){
   .written-review-image img{transition:none}
