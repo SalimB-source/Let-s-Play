@@ -7,12 +7,44 @@
   }
   .moba { --rpg-main-largeur-pc: clamp(84px, min(10vw, 12.5dvh), 132px); }
 
+  /* Le portrait rejoint le milieu du plateau dans la colonne gauche ;
+     nom, PV, mana et Ascension suivent cette ancre, sans déplacer la main. */
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table {
+    --rpg-main-avatar-top-pc: calc(50% - var(--rpg-plaque-joueur-h, var(--rpg-avatar-plateau, 140px)));
+  }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-wizard-plate--joueur {
+    top: var(--rpg-main-avatar-top-pc);
+    bottom: auto;
+    left: calc(14px + var(--rpg-rail-largeur, 190px) / 2);
+    right: auto;
+    transform: translateX(-50%);
+  }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-flux-track--joueur {
+    top: calc(var(--rpg-main-avatar-top-pc) + var(--rpg-plaque-joueur-h, var(--rpg-avatar-plateau, 140px)) + var(--rpg-vie-bar-height, 24px) + 12px);
+    bottom: auto;
+    left: 14px;
+    transform: none;
+  }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-ascension-placement--joueur {
+    top: calc(var(--rpg-main-avatar-top-pc) - 110px);
+  }
+  .moba .moba__scoreboard {
+    bottom: 50%;
+  }
+  .moba .moba__hand {
+    left: 14px;
+    right: auto;
+    bottom: 8px;
+    width: min(48%, 720px);
+    height: auto;
+    overflow: visible;
+  }
   .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table .rpg-hand-dock {
-    left: 17%;
-    right: 17%;
-    width: auto;
+    left: 14px;
+    right: auto;
+    width: min(48%, 720px);
     max-width: none;
-    justify-content: center;
+    justify-content: flex-start;
     overflow: visible;
   }
   .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table .rpg-hand-dock .rpg-hand,
@@ -20,13 +52,13 @@
   .moba .moba__hand .moba__hand-cards:has(> .moba__hand-item) {
     display: grid;
     grid-template-columns: repeat(var(--hand-count, 1), minmax(0, calc(var(--rpg-main-largeur-pc) * .72)));
-    justify-content: center;
+    justify-content: start;
     align-items: end;
     gap: 0;
     width: calc(100% - var(--rpg-main-largeur-pc) - 48px);
     max-width: none;
     max-height: none;
-    margin-inline: auto;
+    margin-inline: calc(var(--rpg-main-largeur-pc) * .55) 0;
     box-sizing: border-box;
     padding: 24px 0 36px;
     overflow: visible;
