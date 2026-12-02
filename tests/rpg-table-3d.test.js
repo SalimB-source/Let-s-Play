@@ -14,7 +14,7 @@ import {
   writeRpgTable3dPref,
 } from '../src/games/rpgTableSceneThemes.js';
 import { existsSync, readFileSync } from 'node:fs';
-import { buildTableGeometry, coverTransform, rimHeight, tableObjectTransform, tileableNoise } from '../src/games/rpgTableScene.js';
+import { buildTableGeometry, coverTransform, rimHeight, tableCameraPosition, tableObjectTransform, tileableNoise } from '../src/games/rpgTableScene.js';
 import { RPG_TABLE_OBJECT_KINDS, createTableObject, disposeTableObject, updateTableObject } from '../src/games/rpgTableObjects.js';
 import { tablePlaqueFile } from '../src/games/rpgTableSceneThemes.js';
 
@@ -380,4 +380,18 @@ test('les Ruines de Tipaza utilisent la nouvelle peinture en 2D et en 3D', () =>
   assert.equal(theme.plaque, null);
   assert.equal(tablePlaqueFile(plateau), plateau.fichier);
   assert.ok(theme.particles, 'la brise marine est conservée');
+});
+
+
+test('le décor 3D ne suit plus la souris, mais conserve sa respiration et le mouvement réduit', () => {
+  const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
+  const composant = readFileSync(new URL('../src/games/RpgTableScene3D.jsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(scene, /pointermove|pointerleave|mousemove|mouseleave|pointerTarget|pointerHost|clientX|clientY/);
+  assert.doesNotMatch(composant, /pointerHost/);
+  assert.match(scene, /const position = tableCameraPosition\(t, calm\)/);
+  assert.deepEqual(tableCameraPosition(0), { x: 0, y: 0.12, z: 10 });
+  assert.notDeepEqual(tableCameraPosition(10), tableCameraPosition(0), 'la respiration indépendante de la souris subsiste');
+  for (const temps of [0, 10, 100]) assert.deepEqual(tableCameraPosition(temps, true), { x: 0, y: 0, z: 10 });
+  assert.match(scene, /updateTableObject\(entry.group, t, entry.phase\)/, 'les objets animés restent actifs');
+  assert.match(scene, /particleAt\(theme.particles, layout\[i\], t\)/, 'les particules restent actives');
 });

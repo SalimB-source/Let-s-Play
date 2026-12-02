@@ -5,8 +5,8 @@
  * décor 3D ne remplace ni l'une ni les autres : il **donne du relief à la
  * peinture** (une carte de relief tirée de sa luminance, un bord de table
  * relevé), la **fait vivre** (lumière qui bouge, ombres de nuages, poussière,
- * neige, bulles, braises) et la **fait bouger** d'un souffle quand la souris
- * passe (parallaxe). Rien de ce qui se joue n'y est dessiné : les cartes,
+ * neige, bulles, braises). La caméra respire doucement, sans suivre la souris.
+ * Rien de ce qui se joue n'y est dessiné : les cartes,
  * les compteurs et les commandes restent du HTML, au-dessus.
  *
  * Ce fichier ne dépend ni de Three.js, ni du DOM : le catalogue, les budgets
