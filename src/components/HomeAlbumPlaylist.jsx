@@ -51,10 +51,6 @@ function PlaylistPlayer({ copy, mode, onMinimize, onExpand, onClose }) {
     setPosition(clampPosition(rect.left + direction[0] * step, rect.top + direction[1] * step));
   };
 
-
-
-  useEffect(() => { pauseAllPlayback(); }, []);
-
   useEffect(() => {
     const dialog = dialogRef.current;
     const previousOverflow = document.body.style.overflow;
@@ -113,7 +109,7 @@ function PlaylistPlayer({ copy, mode, onMinimize, onExpand, onClose }) {
       </div>
       <div className="home-album-dialog-player">
         <iframe
-          src={youTubeEmbedUrl(videoId, { playlistId })}
+          src={youTubeEmbedUrl(videoId, { playlistId, autoplay: true })}
           title={`${title} — ${channel}`}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowFullScreen
@@ -133,8 +129,13 @@ export function AlbumPlaylistProvider({ children }) {
   const [mode, setMode] = useState('closed');
   const returnFocusRef = useRef(null);
   const open = () => {
-    if (mode === 'closed') returnFocusRef.current = document.activeElement;
-    setMode('expanded');
+    if (mode === 'closed') {
+      returnFocusRef.current = document.activeElement;
+      // Couper les autres lecteurs AVANT de monter le nouvel iframe, sinon le
+      // coordinateur pourrait mettre en pause son autoplay au démarrage.
+      pauseAllPlayback();
+    }
+    setMode('minimized');
   };
   const close = () => {
     setMode('closed');
@@ -176,7 +177,7 @@ export default function HomeAlbumPlaylist() {
   const { mode, open } = useContext(PlaylistContext);
   const copy = t.home.albumPlaylist;
   return (
-    <button type="button" className="home-album-trigger" onClick={open} aria-haspopup="dialog" aria-expanded={mode === 'expanded'}>
+    <button type="button" className="home-album-trigger" onClick={open} aria-haspopup="dialog" aria-expanded={mode !== 'closed'}>
       <span className="home-album-record-wrap" aria-hidden="true" onPointerMove={moveRecord} onPointerLeave={resetRecord}><span className="home-album-record"><span className="home-album-record-label"><b>GTA</b><strong>VI</strong><small>THE ALBUM</small></span></span></span>
       <span className="home-album-trigger-copy"><small>{copy.kicker}</small><strong>{copy.cta}</strong><span>{copy.play} <b aria-hidden="true">▶</b></span></span>
     </button>

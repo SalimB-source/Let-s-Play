@@ -21,7 +21,7 @@ import LetsTalkLogo, { LetsTalkMark } from './LetsTalkLogo';
  * en bas à droite.
  * ---------------------------------------------------------------------------
  * Le panneau, ouvert depuis les autres accès à la messagerie, possède trois
- * onglets (il n’y a pas de bouton flottant permanent) :
+ * onglets et un bouton flottant permanent :
  *
  *   - **Messages** : la liste unique amis + discussions (`InboxView`) —
  *     chaque ligne est un ami, discussion ouverte au clic, présence et accès
@@ -203,15 +203,22 @@ export default function SocialDock() {
     navigate(target);
   }, [connexionEnAttente, isMobile, enabled, friendsOpen, messagesOpen, onSocialRoute, activePeerId, closeFriendsDock, closeMessagesDock, backToInbox, navigate]);
 
-  // Sans lanceur flottant, le dock n'occupe de place que lorsque le panneau
-  // est ouvert depuis un autre accès. Sur mobile, la page dédiée est utilisée.
+  // Le lanceur reste disponible, y compris pour les visiteurs : /messages
+  // leur présente l'invitation à se connecter. Le panneau reste réservé aux
+  // joueurs connectés et le jeu mobile garde sa messagerie intégrée.
+  const launcherVisible = !connexionEnAttente && !onSocialRoute && !(onSablierRoute && isMobile);
   const dockVisible = !connexionEnAttente && !onSocialRoute && !(onSablierRoute && isMobile) && open;
+  const toggleLauncher = () => {
+    if (!enabled || isMobile) { goSocial('messages'); return; }
+    if (open) closeAll();
+    else openDock('messages');
+  };
   useEffect(() => {
     if (typeof document === 'undefined') return undefined;
     const { classList } = document.body;
     const set = (name, on) => (on ? classList.add(name) : classList.remove(name));
-    set('has-friends-dock', dockVisible);
-    set('has-messages-dock', dockVisible);
+    set('has-friends-dock', launcherVisible || dockVisible);
+    set('has-messages-dock', launcherVisible || dockVisible);
     set('friends-dock-open', dockVisible && open);
     set('messages-dock-open', dockVisible && open);
     set('social-dock-open', dockVisible && open);
@@ -222,7 +229,7 @@ export default function SocialDock() {
       set('messages-dock-open', false);
       set('social-dock-open', false);
     };
-  }, [dockVisible, open]);
+  }, [dockVisible, launcherVisible, open]);
 
   // Discussion laissée ouverte (persistée) alors que la fenêtre rouvre sur un
   // onglet amis : la demande explicite gagne (raccourci « Ouvrir la liste
@@ -266,7 +273,7 @@ export default function SocialDock() {
       : fill(ft.subtitle, { online: onlineCount, total: friendsList.length })
   ), [t, ft, onlineCount, unreadTotal, friendsList.length]);
 
-  if (!dockVisible) return null;
+  if (!dockVisible && !launcherVisible) return null;
 
   const peerProfile = activePeerId ? friends.profileFor(activePeerId) : null;
   const activeEntry = activePeerId
@@ -426,6 +433,16 @@ export default function SocialDock() {
           {body}
           {mode === 'demo' && <footer className="social-panel-foot">{t.demoNote}</footer>}
         </section>
+      )}
+      {launcherVisible && (
+        <div className="social-launcher-wrap">
+          <button type="button" className={`social-launcher${unreadTotal || pendingCount ? ' has-alert' : ''}`}
+            onClick={toggleLauncher} aria-label={[open ? t.launcherClose : t.launcherOpen, unreadTotal > 0 ? fill(t.subtitle, { online: onlineCount, unread: unreadTotal }) : '', pendingCount > 0 ? `${ft.tabRequests} : ${pendingCount}` : ''].filter(Boolean).join(' · ')} aria-expanded={open}>
+            <LetsTalkLogo className="social-launcher-logo" typing={unreadTotal > 0} />
+            {unreadTotal > 0 && <span className="social-launcher-badge social-launcher-badge-unread" aria-label={fill(t.subtitle, { online: onlineCount, unread: unreadTotal })}>{unreadTotal > 99 ? '99+' : unreadTotal}</span>}
+            {pendingCount > 0 && <span className="social-launcher-badge social-launcher-badge-requests" aria-label={ft.tabRequests}>{pendingCount > 99 ? '99+' : pendingCount}</span>}
+          </button>
+        </div>
       )}
     </div>
   );

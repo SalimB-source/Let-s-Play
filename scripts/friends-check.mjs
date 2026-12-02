@@ -141,13 +141,13 @@ for (const lang of ['en', 'fr', 'ar']) {
   const st = socialCopy[lang];
   try {
     const guest = renderApp('/auth', { lang });
-    check(`[${lang}] visiteur : aucun lanceur flottant`, guest.includes('social-launcher'), false);
+    check(`[${lang}] visiteur : lanceur flottant visible`, guest.includes('social-launcher'), true);
     check(`[${lang}] visiteur : pas de panneau de conversations`, guest.includes('social-panel'), false);
   } catch (e) { check(`[${lang}] /auth visiteur se rend`, e.message, ''); }
   try {
     const html = renderApp('/auth', { lang, demoKey: 'vortex' });
     const text = strip(html);
-    check(`[${lang}] persona : aucun lanceur flottant`, html.includes('social-launcher'), false);
+    check(`[${lang}] persona : lanceur flottant visible`, html.includes('social-launcher'), true);
     check(`[${lang}] persona : section « ${t.hubTitle} » du hub`, text.includes(t.hubTitle));
   } catch (e) { check(`[${lang}] /auth persona se rend`, e.message, ''); }
   try {
