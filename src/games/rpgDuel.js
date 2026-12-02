@@ -7794,7 +7794,6 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
     if (retourDemande) {
       sacrifices = idsRetour.map(id => camp.creatures.find(e => e.id === id));
       if (sacrifices.some(e => !e || estSite(e))) return { ok: false, raison: 'sacrifice', nombreSacrifices: nombreRetours };
-      if (sacrifices.some(e => e.attaquee)) return { ok: false, raison: 'sacrifice-engage', nombreSacrifices: nombreRetours };
     } else {
       if (cote !== 'sorcier' || duel.pvp) return { ok: false, raison: 'sacrifice-requis', nombreSacrifices: nombreRetours };
       sacrifices = (combinaisonsAscension(camp, carte)[0] ?? []).slice();
