@@ -1,6 +1,6 @@
 import { useRpgPrixPv } from './useRpgPrixPv.js';
 import RpgContrePrepare from './RpgContrePrepare.jsx';
-import { useSonGainOr } from './useSonGainOr.js';
+import { GainsOr, useRpgGainsOr } from './RpgGainsOr.jsx';
 import RpgContourDefenseur from './RpgContourDefenseur.jsx';
 import { attractionsDefenseur } from './rpgAttractionDefenseur.js';
 import { RpgAttractionDefenseur, RpgLiensDefenseur, descriptionAttractionDefenseur } from './RpgAttractionDefenseur.jsx';
@@ -295,8 +295,9 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
   const [blocages, setBlocages] = useState({});
   const [cible, setCible] = useState(null);
   const [etape, setEtape] = useState(initialiser === nouveau ? 'choix' : 'mulligan');
-  useSonGainOr(duel, duel, etape !== 'choix' && etape !== 'mulligan', onPlaySfx);
   const plateauRef = useRef(null);
+  const piecesOr = useRpgGainsOr({ duel, session: duel, actif: etape !== 'choix' && etape !== 'mulligan',
+    rootRef: plateauRef, jouerSfx: onPlaySfx });
   const activationDiffereeRef = useRef(null);
   const flashCarte = useFlashCartes(duel, duel);
   const effetsNefastes = useEffetsNefastes(duel, duel, flashCarte);
@@ -1729,6 +1730,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     <EffetsSprite />
     <RpgFlashCarte evenement={flashCarte} />
     <CimetiereVols vols={volsCimetiere} />
+      <GainsOr pieces={piecesOr} />
     <RpgTempsForts evenements={rpgTempsForts({ combatFeed: duel.combatFeed, critiques: Object.fromEntries(Object.entries(combatFeedback?.critiques ?? {}).map(([id, effet]) => [id, { ...effet, name: effet.name ?? getEntity('joueur', id)?.name ?? getEntity('sorcier', id)?.name }])), voies: duel.moba.lanes })} />
     <RpgBordurePlateau plateau={plateauMoba.id} />
     <RpgGuideCibles surfaceRef={plateauRef} moba attaque={Boolean(cibleRapideEnCours)} actif={Boolean(!fini && !iaAgit && !destruction && !site && !defausse && !selectionAscension.rituel && !cibleVoieEnCours && (carte || cibleRapideEnCours || (etape === 'arrivee' && duel.arriveeEnAttente?.entiteId)))} sourceId={cibleRapideEnCours ?? (etape === 'arrivee' ? duel.arriveeEnAttente?.entiteId : null)} />
@@ -1750,7 +1752,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     <div className={`moba__surface${secousseEcran.ecran ? ` rpg-combat-screen-shake--${secousseEcran.ecran % 2 ? 'a' : 'b'}` : ''}`} data-screen-impact={secousseEcran.ecran ? 'combat' : undefined} data-apercu-carte={apercu || apercuAnnonceOuvert ? 'ouvert' : undefined} inert={Boolean(cerclesSacrifice.length || etape === 'mulligan' || etape === 'choix' || fini || duel.moba.centerChoice || apercuAnnonceOuvert || apercu || confirmerSortie || parametresOuverts || cimetiere || selectionAscension.apercuId || (recherche?.cote === 'joueur'))}>
     <header className="moba__header" inert={selectionAscension.rituel ? true : undefined}>
       <div className="moba__brand"><span>LE SABLIER <i>✦</i> DUEL SOLO</span><h1>MOBA <small>Les trois voies</small></h1></div>
-      <div className="moba__header-meta"><span className="moba__gold-reserves"><span className="moba__gold-reserve"><span aria-hidden="true">Vous</span><RpgGoldCounter montant={duel.joueur.or ?? 0} label="Votre or" prochainRevenu={rpgProchainRevenuOr(duel)} /></span><span className="moba__gold-reserve"><span aria-hidden="true">Adv.</span><RpgGoldCounter montant={duel.sorcier.or ?? 0} label="Or adverse" /></span></span><strong className="moba__turn-number" aria-label={`Tour ${rpgNumeroTour(duel)}`}>Tour {rpgNumeroTour(duel)}</strong><span className="moba__trial">{modeHistoire ? `HISTOIRE · CHAPITRE ${chapitreIndex + 1}/${MOBA_HISTOIRE.length}` : 'ESSAI · DUEL SOLO'}</span>{onToggleSound && <button type="button" className="moba__back moba__sound" aria-pressed={sonActif} aria-label={sonActif ? 'Couper tous les sons' : 'Activer tous les sons'} onClick={onToggleSound}><span aria-hidden="true">{sonActif ? '♫' : '♪'}</span> <span className="moba__sound-label">{sonActif ? 'Son activé' : 'Son coupé'}</span></button>}{rendu?.VolumesDuel && onToggleSound && onChangeVolumeSfx && onChangeVolumeVoix && onChangeVolumeMusique && <button type="button" ref={boutonParametres} className="moba__back moba__settings-button" aria-label="Paramètres audio" aria-haspopup="dialog" aria-expanded={parametresOuverts} onClick={() => setParametresOuverts(true)}><span aria-hidden="true">⚙</span></button>}<button type="button" ref={boutonQuitter} className="moba__back moba__quit" aria-label="Quitter la partie" onClick={() => setConfirmerSortie(true)}>← <span>Quitter la partie</span></button></div>
+      <div className="moba__header-meta"><span className="moba__gold-reserves"><span className="moba__gold-reserve"><span aria-hidden="true">Vous</span><RpgGoldCounter cote="joueur" montant={duel.joueur.or ?? 0} label="Votre or" prochainRevenu={rpgProchainRevenuOr(duel)} /></span><span className="moba__gold-reserve"><span aria-hidden="true">Adv.</span><RpgGoldCounter cote="sorcier" montant={duel.sorcier.or ?? 0} label="Or adverse" /></span></span><strong className="moba__turn-number" aria-label={`Tour ${rpgNumeroTour(duel)}`}>Tour {rpgNumeroTour(duel)}</strong><span className="moba__trial">{modeHistoire ? `HISTOIRE · CHAPITRE ${chapitreIndex + 1}/${MOBA_HISTOIRE.length}` : 'ESSAI · DUEL SOLO'}</span>{onToggleSound && <button type="button" className="moba__back moba__sound" aria-pressed={sonActif} aria-label={sonActif ? 'Couper tous les sons' : 'Activer tous les sons'} onClick={onToggleSound}><span aria-hidden="true">{sonActif ? '♫' : '♪'}</span> <span className="moba__sound-label">{sonActif ? 'Son activé' : 'Son coupé'}</span></button>}{rendu?.VolumesDuel && onToggleSound && onChangeVolumeSfx && onChangeVolumeVoix && onChangeVolumeMusique && <button type="button" ref={boutonParametres} className="moba__back moba__settings-button" aria-label="Paramètres audio" aria-haspopup="dialog" aria-expanded={parametresOuverts} onClick={() => setParametresOuverts(true)}><span aria-hidden="true">⚙</span></button>}<button type="button" ref={boutonQuitter} className="moba__back moba__quit" aria-label="Quitter la partie" onClick={() => setConfirmerSortie(true)}>← <span>Quitter la partie</span></button></div>
     </header>
     <div className="moba__intro">
       <p className="moba__notice">{modeHistoire ? `${MOBA_HISTOIRE[chapitreIndex].titre} · ${deckSorcier?.name} · Conquérez 2 voies pour avancer` : 'Affrontez l’IA · Conquérez 2 voies pour gagner · Decks de 30 cartes adaptés au MOBA'}</p>
