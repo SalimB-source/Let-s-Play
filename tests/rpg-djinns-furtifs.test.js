@@ -5,7 +5,9 @@ import { cardById } from '../src/games/rpgCards.js';
 import { pastillesPourCarte } from '../src/games/effetIcons.js';
 import { carteReveleePar, COLLECTION_DEPART } from '../src/games/rpgCollection.js';
 import { vivierRayon } from '../src/games/rpgBoosters.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgFinDeTour, rpgLancerAttaque, rpgPeutBloquerAttaquant } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgJouerCreature, rpgFinDeTour, rpgLancerAttaque, rpgPeutBloquerAttaquant, rpgChoisirAttaquants } from '../src/games/rpgDuel.js';
+import { rpgCiblesIndividuellesClassique, rpgChoisirAttaqueIndividuelleClassiqueIA } from '../src/games/rpgCombatIndividuelClassique.js';
+import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
 
 const cartes = [
   ['djinn-des-braises-voilees', 2, 2, 1, 'souk-1'],
@@ -19,11 +21,20 @@ const duelNeuf = () => {
   const duel = rpgNouveauDuel({ joueurDeck: Array(20).fill('chien-du-guet'), sorcierDeck: Array(20).fill('chien-du-guet'), rng: () => 0.9 });
   duel.joueur.mana = { braise: 30, sable: 30, neige: 30, eau: 30, tenebres: 30 };
   duel.sorcier.mana = { braise: 30, sable: 30, neige: 30, eau: 30, tenebres: 30 };
+  // Le coût se règle en or depuis la refonte du paiement (`rpgPeutPayer`) :
+  // sans réserve, chaque pose de ce fichier échouerait sur `raison: 'mana'`.
+  duel.joueur.or = 60;
+  duel.sorcier.or = 60;
   return duel;
 };
 const poser = (duel, cote, id) => {
+  // Le moteur refuse une pose hors de son tour (`raison: 'pas-votre-tour'`) :
+  // on place la créature sous le tour de son camp, puis on rend la main.
+  const tour = duel.tour;
+  duel.tour = cote;
   duel[cote].main.push(id);
   const res = rpgJouerCreature(duel, cote, id);
+  duel.tour = tour;
   assert.equal(res.ok, true, `${id} : ${res.raison ?? ''}`);
   return res.entite;
 };
@@ -101,4 +112,48 @@ test('le Djinn de foudre conserve Rapidité et gagne Furtivité', () => {
     assert.ok(!duel[cote].creatures.includes(djinn));
     assert.ok(duel[cote].cimetiere.includes(carte.id));
   }
+});
+
+/** Duel en mode essai avec les deux lignes, comme sur le plateau : l'adversaire
+ * occupe la colonne 0 du front, l'attaquant la même colonne au fond, si bien
+ * que la frappe directe est fermée et qu'il faut choisir une créature. */
+const duelDeuxLignes = (sorcierId, joueurId) => {
+  const duel = rpgNouveauDuel({
+    joueurDeck: [], sorcierDeck: [],
+    joueurCouleurs: ['braise'], sorcierCouleurs: ['braise'],
+    modeMana: RPG_MODE_MANA_ESSAI, lignes: true, rng: () => 0.5,
+  });
+  duel.premierTour = false;
+  const placer = (cote, id, emplacement) => {
+    duel.tour = cote; duel.phase = 'principale'; duel[cote].or = 60;
+    duel[cote].main = [...duel[cote].main, id];
+    const res = rpgJouerCreature(duel, cote, id, null, { emplacement });
+    assert.equal(res.ok, true, `${id} : ${res.raison ?? ''}`);
+    return res.entite;
+  };
+  const defense = placer('joueur', joueurId, 0);
+  const attaquant = placer('sorcier', sorcierId, 4);
+  duel.tour = 'sorcier'; duel.phase = 'principale';
+  return { duel, defense, attaquant };
+};
+
+test('Furtif : voué à la fin du tour, le Djinn attaque au lieu de s’éteindre sans frapper', () => {
+  // Le Tengu du mont ardent riposte à distance : le Djinn 2/1 meurt dans
+  // l'échange. La fin du tour le reprenait de toute façon — mourir au combat
+  // ne lui coûte rien, et l'IA doit l'envoyer, en combat individuel comme en
+  // déclaration collective.
+  const { duel, defense, attaquant } = duelDeuxLignes('djinn-de-la-premiere-etincelle', 'tengu-du-mont-ardent');
+  assert.equal(attaquant.detruireFinDuTour, true);
+  assert.equal(rpgCiblesIndividuellesClassique(duel, 'sorcier', attaquant.id).directe, false);
+  assert.deepEqual(rpgChoisirAttaqueIndividuelleClassiqueIA(duel, 'sorcier'),
+    { attaquantId: attaquant.id, cibleId: defense.id });
+  assert.deepEqual(rpgChoisirAttaquants(duel, 'sorcier'), [attaquant.id]);
+});
+
+test('la remise éphémère ne couvre pas un corps durable : il reste au camp', () => {
+  const { duel, attaquant } = duelDeuxLignes('archer-samourai-des-cendres', 'tengu-du-mont-ardent');
+  assert.equal(Boolean(attaquant.detruireFinDuTour), false);
+  assert.equal(attaquant.atk > 0, true);
+  assert.equal(rpgChoisirAttaqueIndividuelleClassiqueIA(duel, 'sorcier'), null);
+  assert.deepEqual(rpgChoisirAttaquants(duel, 'sorcier'), []);
 });

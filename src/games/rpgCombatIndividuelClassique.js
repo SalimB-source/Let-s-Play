@@ -407,6 +407,18 @@ function ephemereBlesseSansAutrePerte(duel, cote, attaquant, cible, autoriserOve
   }
 }
 
+/** Mourir au combat ne coûte rien à un éphémère : la fin du tour le reprend
+ * de toute façon (`detruireEphemeres`), il ne survivra donc ni au tour adverse
+ * pour bloquer, ni au sien pour refrapper, et sa carte rejoint le cimetière
+ * dans les deux cas. Le compter comme une perte fait garder au camp des Djinns
+ * qui s'éteignent sans avoir frappé — c'est exactement ce que l'IA ne doit pas
+ * faire. Deux réserves : une Tenacité encore disponible le ramène au tour
+ * suivant, et l'équipement qu'il porte se perd avec lui. */
+function mortEphemereSansCout(attaquant) {
+  return Boolean(attaquant?.detruireFinDuTour) && !attaquant.tenaciteDisponible
+    && !attaquant.arme && !attaquant.armes?.length;
+}
+
 /** Sous le Grand Voile, éviter une attaque si le vrai moteur n'en tire aucun
  * effet visible. En cas de hasard, de choix suspendu ou d'effet quelconque,
  * conserver le candidat : une bannière ou une capacité peut rester utile. */
@@ -700,7 +712,8 @@ export function rpgChoisirAttaqueIndividuelleClassiqueIA(duel, cote = 'sorcier',
       // tireurs qui se visent échangent leurs volées.
       const meurt = !frappeSansReponse(attaquant, cible) && !attaquant.coupRapide && cible.atk >= attaquant.pv
         && (!attaquant.distance || cible.distance);
-      const perte = meurt && !ephemereBlesseSansAutrePerte(duel, cote, attaquant, cible, true)
+      const perte = meurt && !mortEphemereSansCout(attaquant)
+        && !ephemereBlesseSansAutrePerte(duel, cote, attaquant, cible, true)
         ? 5 + attaquant.atk + attaquant.pv : 0;
       const menace = Math.max(0, Number(cible.atk) || 0);
       const score = (abattue ? 5 + menace * 1.8 + cible.pv : Math.min(attaquant.atk, cible.pv)) - perte;
