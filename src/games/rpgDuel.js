@@ -9147,7 +9147,7 @@ function contrerAnnonce(duel, cote, carte, annonce = duel.annonce, source = null
       const ids = annonce.sacrificeIds ?? (annonce.cote === 'sorcier' && !duel.pvp
         ? (combinaisonsAscension(campAnnonce, cible)[0] ?? []).map((e) => e.id) : []);
       materiauxReponse = ids.map((id) => campAnnonce.creatures.find((e) => e.id === id));
-      if (materiauxReponse.some((e) => !e || e.attaquee) || !validerMateriauxAscension(campAnnonce, cible, ids).ok)
+      if (materiauxReponse.some((e) => !e) || !validerMateriauxAscension(campAnnonce, cible, ids).ok)
         return { ok: false, raison: 'sacrifice' };
     }
   }
