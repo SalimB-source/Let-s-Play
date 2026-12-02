@@ -12,7 +12,7 @@
  * - des **ombres de nuages** ou des **caustiques** qui glissent à la surface ;
  * - des particules à plusieurs hauteurs (poussière, sable, neige, bulles,
  *   braises) : c'est d'elles et du bord relevé que naît la parallaxe quand la
- *   caméra respire ou suit la souris.
+ *   caméra respire, sans suivre les mouvements de la souris.
  *
  * Budget : 900 000 pixels au plus (520 000 au doigt), 36 images/s (30 au
  * doigt), un seul draw call pour la table, un pour les particules, un pour
@@ -33,6 +33,12 @@ const OVERSCAN = 1.035;
 const RIM_HEIGHT = 0.09;
 
 const visibleHeight = () => 2 * CAMERA_Z * Math.tan((FOV * Math.PI) / 360);
+
+/** La caméra respire seule : sa position ne dépend jamais du pointeur. */
+export function tableCameraPosition(t, calm = false) {
+  const breathe = calm ? 0 : 1;
+  return { x: Math.sin(t * 0.07) * 0.2 * breathe, y: Math.cos(t * 0.053) * 0.12 * breathe, z: CAMERA_Z };
+}
 const smoothstep = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
@@ -176,7 +182,7 @@ function preparePaintings(image, budget, maxTextureSize) {
  * écouteurs, RAF, géométries, textures, matériaux ET contexte WebGL.
  * Un contexte perdu ou une peinture absente rendent aussitôt la main au fond CSS.
  */
-export function mountTableScene({ host, canvas, plateauId, imageUrl, pointerHost = host, coarse = false, onReady = () => {}, onUnavailable = () => {} }) {
+export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = false, onReady = () => {}, onUnavailable = () => {} }) {
   const theme = tableSceneTheme(plateauId);
   let renderer, table, tableMaterial, overlay, particles, sprite, noise, envTexture;
   let objects = [];
@@ -186,7 +192,6 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, pointerHost
   let previousTime = 0, lastPaint = 0, elapsed = 0, degraded = 0;
   let slowSum = 0, slowFrames = 0;
   let layout = [];
-  let pointerTarget = { x: 0, y: 0 }, pointer = { x: 0, y: 0 };
   let size = { width: 1, height: 1, aspect: 1 };
   const cleanups = [];
   const scene = new THREE.Scene();
@@ -247,12 +252,8 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, pointerHost
   };
 
   const placeCamera = (t) => {
-    const breathe = calm ? 0 : 1;
-    camera.position.set(
-      Math.sin(t * 0.07) * 0.2 * breathe + pointer.x * 0.42,
-      Math.cos(t * 0.053) * 0.12 * breathe + pointer.y * 0.28,
-      CAMERA_Z,
-    );
+    const position = tableCameraPosition(t, calm);
+    camera.position.set(position.x, position.y, position.z);
     camera.lookAt(0, 0, 0);
   };
 
@@ -367,8 +368,6 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, pointerHost
       previousTime = timestamp;
       lastPaint = timestamp;
       elapsed += delta;
-      pointer.x += (pointerTarget.x - pointer.x) * Math.min(1, delta * 4);
-      pointer.y += (pointerTarget.y - pointer.y) * Math.min(1, delta * 4);
       if (!render()) return;
       // Machine à la peine (< 18 images/s en moyenne) : on allège, puis on abandonne.
       if (slowFrames >= 90) {
@@ -420,7 +419,6 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, pointerHost
     calm = motionQuery?.matches ?? false;
     const motionChanged = () => {
       calm = motionQuery.matches;
-      if (calm) { pointer = { x: 0, y: 0 }; pointerTarget = { x: 0, y: 0 }; }
       resume();
     };
     if (motionQuery?.addEventListener) listen(motionQuery, 'change', motionChanged);
@@ -434,17 +432,6 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, pointerHost
       cleanups.push(() => observer.disconnect());
     } else listen(window, 'resize', resize);
     listen(document, 'visibilitychange', resume);
-    // Parallaxe à la souris seulement : au doigt, le décor ne bouge pas sous la main.
-    listen(pointerHost, 'pointermove', (event) => {
-      if (calm || event.pointerType !== 'mouse') return;
-      const bounds = host.getBoundingClientRect();
-      pointerTarget = {
-        x: ((event.clientX - bounds.left) / Math.max(1, bounds.width) - 0.5) * 2,
-        y: -((event.clientY - bounds.top) / Math.max(1, bounds.height) - 0.5) * 2,
-      };
-    }, { passive: true });
-    listen(pointerHost, 'pointerleave', () => { pointerTarget = { x: 0, y: 0 }; }, { passive: true });
-
     // Lumières : ambiance, clé rasante, lampes animées. Les unités sont
     // physiques (r155+) : π d'intensité éclaire un aplat à sa couleur d'origine.
     ambient = new THREE.AmbientLight(theme.ambient, theme.ambientIntensity * Math.PI);
