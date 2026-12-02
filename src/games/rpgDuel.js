@@ -11608,6 +11608,7 @@ function commencerNouveauTour(duel) {
     entite.attaquee = false;
     // L'avancée se recharge comme l'attaque : une case par tour.
     entite.bouge = false;
+    entite.deplacementLateralUtilise = false;
   }
   const file = [];
   for (const cote of ['joueur', 'sorcier']) {
@@ -11907,4 +11908,26 @@ export function rpgVainqueur(duel) {
   if (sorcier) return 'joueur';
   if (joueur) return 'sorcier';
   return null;
+}
+
+/** Déplace une créature latéralement d'une case sur sa ligne (une fois par tour, sans empêcher d'attaquer). */
+export function rpgDeplacerCreatureLateralement(duel, cote, entiteId, direction) {
+  if (!duel || duel.tour !== cote || rpgVainqueur(duel)) return false;
+  if (direction !== -1 && direction !== 1) return false;
+  const camp = duel[cote];
+  const entite = camp?.creatures?.find((c) => c.id === entiteId);
+  if (!entite || entite.pv <= 0 || entite.deplacementLateralUtilise) return false;
+  if (estGelee(entite)) return false;
+  const ligne = ligneDeCase(entite.emplacement);
+  const cases = casesDeLigne(ligne);
+  const pos = cases.indexOf(entite.emplacement);
+  if (pos < 0) return false;
+  const cibleIndex = pos + direction;
+  if (cibleIndex < 0 || cibleIndex >= cases.length) return false;
+  const caseCible = cases[cibleIndex];
+  if (camp.creatures.some((c) => c.emplacement === caseCible)) return false;
+  entite.emplacement = caseCible;
+  entite.deplacementLateralUtilise = true;
+  duel.log.push(`${entite.name} se déplace latéralement vers la ${direction < 0 ? 'gauche' : 'droite'}.`);
+  return true;
 }

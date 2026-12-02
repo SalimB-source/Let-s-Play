@@ -63,7 +63,7 @@ import { onlineModeText } from '../lib/onlineModeText.js';
 import { ciblesDefenseur, estDefenseur } from './rpgDefenseur.js';
 import { rpgPossedeEffetEsquive } from './rpgEsquiveEffet.js';
 import { classeBouclier } from './rpgBouclier.js';
-import { champMax, ligneDeCase, caseChoisissable, ligneDePose, frontTient, lignesActives,
+import { champMax, ligneDeCase, casesDeLigne, caseChoisissable, ligneDePose, frontTient, lignesActives,
   RPG_LIGNE_FOND, RPG_LIGNES_CASES } from './rpgLignes.js';
 import { zoneFormeCarte } from './rpgZoneCartes.js';
 import { casesDeZone, libelleZone } from './rpgZones.js';
@@ -303,7 +303,7 @@ import {
   rpgCibleAuto,
   rpgChoisirAttaquants,
   rpgContreJouable,
-  rpgEffetsReponseDisponibles, rpgActiverEffetReponse, rpgPreparerContre, rpgPeutPreparerContre, rpgDefendre, rpgPeutDefendre, rpgEnvoyerCreatureCimetiere,
+  rpgEffetsReponseDisponibles, rpgActiverEffetReponse, rpgPreparerContre, rpgPeutPreparerContre, rpgDefendre, rpgPeutDefendre, rpgEnvoyerCreatureCimetiere, rpgDeplacerCreatureLateralement,
   rpgSortACibleValide,
   rpgChampionsActivationLegales,
   rpgCartesRenfortChoisi,
@@ -3242,6 +3242,9 @@ export function TableCard({
   // sur l'ancienne lecture (« peut attaquer » dans l'absolu).
   pretAAgir = null,
   activationDispo = false,
+  peutDeplacerGauche = false,
+  peutDeplacerDroite = false,
+  onDeplacerLateralement = null,
   onActiver = null,
   onAttaquerMenu = null,
   onEnvoyerCimetiere = null,
@@ -3656,7 +3659,31 @@ export function TableCard({
   // sa statistique d’attaque reste affichée pour la riposte.
   const menuActions = boutonEffetVisible && <MenuActionsCreature cardRef={cardRef} carte={carte} entiteId={entite.id} peutAttaquer={!estSite && !estDefenseur(entite) && !entite.attaquee} onAttaquer={onAttaquerMenu ?? onClick} onActiver={activationDispo && activation && activation.effet?.type !== 'contresort' ? onActiver : null} onEnvoyerCimetiere={(!entite.attaquee && !rpgActivationAttendProchainTour(entite)) ? onEnvoyerCimetiere : null} onPreparerContre={onPreparerContre} onDefendre={onDefendre} defensePossible={defensePossible} contrePrepare={entite.contrePrepare} contrePreparationPossible={contrePreparationPossible} onFermer={onFermerMenuEffet} />;
   const empreinte = caseEssai && largeurEntite(entite) > 1 && <span className="rpg-empreinte-large" aria-label={`Occupe ${largeurEntite(entite)} cases`} data-ligne={ligneDeCase(caseEssai - 1)} style={{ '--case-col': ((caseEssai - 1) % RPG_LIGNES_CASES) + 1, '--largeur-cases': largeurEntite(entite) }} />;
-  if (!prisonniereCarte && !cartesArmes.length && !empreinte) return <>{carteRendue}{menuActions}</>;
+  const flechesDeplacement = boutonEffetVisible && (peutDeplacerGauche || peutDeplacerDroite) && (
+    <>
+      {peutDeplacerGauche && (
+        <button
+          type="button"
+          className="rpg-card__move-btn rpg-card__move-btn--left"
+          aria-label="Déplacer d’une case à gauche"
+          title="Déplacer à gauche (1 fois par tour)"
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => { e.stopPropagation(); onDeplacerLateralement?.(-1); }}
+        />
+      )}
+      {peutDeplacerDroite && (
+        <button
+          type="button"
+          className="rpg-card__move-btn rpg-card__move-btn--right"
+          aria-label="Déplacer d’une case à droite"
+          title="Déplacer à droite (1 fois par tour)"
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => { e.stopPropagation(); onDeplacerLateralement?.(1); }}
+        />
+      )}
+    </>
+  );
+  if (!prisonniereCarte && !cartesArmes.length && !empreinte) return <>{carteRendue}{flechesDeplacement}{menuActions}</>;
   return (
     <>
     {empreinte}
@@ -3693,6 +3720,7 @@ export function TableCard({
       })}
       {carteRendue}
     </span>
+    {flechesDeplacement}
     {menuActions}
     </>
   );
@@ -15521,6 +15549,25 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                       // croire à une attaque engagée.
                       declaredAttacker={Boolean((phase && attaquants.includes(entite.id) && (combatCollectif || ciblesAttaque[entite.id]))
                         || (reponseApresBlocage && combatEntrant?.attaquants.includes(entite.id)))}
+                      peutDeplacerGauche={(() => {
+                        if (proprietaire !== 'joueur' || duel.tour !== 'joueur' || entite.deplacementLateralUtilise || estGelee(entite)) return false;
+                        const cases = casesDeLigne(ligneDeCase(entite.emplacement));
+                        const pos = cases.indexOf(entite.emplacement);
+                        return pos > 0 && !duel.joueur.creatures.some((c) => c.emplacement === cases[pos - 1]);
+                      })()}
+                      peutDeplacerDroite={(() => {
+                        if (proprietaire !== 'joueur' || duel.tour !== 'joueur' || entite.deplacementLateralUtilise || estGelee(entite)) return false;
+                        const cases = casesDeLigne(ligneDeCase(entite.emplacement));
+                        const pos = cases.indexOf(entite.emplacement);
+                        return pos >= 0 && pos < cases.length - 1 && !duel.joueur.creatures.some((c) => c.emplacement === cases[pos + 1]);
+                      })()}
+                      onDeplacerLateralement={(dir) => {
+                        if (rpgDeplacerCreatureLateralement(duel, 'joueur', entite.id, dir)) {
+                          setMenuEffetEntiteId(null);
+                          jouerSfx('select');
+                          force();
+                        }
+                      }}
                       spellTarget={Boolean(sortJoue?.cible.targetIds.includes(entite.id)) || idsVisesParAnnonce.has(entite.id) || idsCiblesBoualem.has(entite.id) || idsCiblesDestruction.has(entite.id) || Boolean(!combatCollectif && combatEntrant?.cibleIndividuelle?.cibleId === entite.id)}
                       blocking={bloqueursSelectionnes.has(entite.id)}
                       selectedBlocker={bloqueurSelectionne === entite.id}

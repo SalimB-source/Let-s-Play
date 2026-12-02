@@ -17360,3 +17360,38 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   padding: 1px 4px; border-radius: 8px; background: rgba(20, 14, 5, .9);
   font: 800 10px/1.2 var(--mono, monospace); pointer-events: none;
 }
+
+/* Flèches triangulaires 3D pour le déplacement latéral (1 fois par tour) */
+.rpg-card__move-btn {
+  position: absolute;
+  top: 50%;
+  z-index: 30;
+  width: 0;
+  height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transform: translateY(-50%);
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 6px rgba(251, 191, 36, 0.55));
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+.rpg-card__move-btn--left {
+  left: -26px;
+  border-top: 15px solid transparent;
+  border-bottom: 15px solid transparent;
+  border-right: 22px solid #f59e0b;
+}
+.rpg-card__move-btn--right {
+  right: -26px;
+  border-top: 15px solid transparent;
+  border-bottom: 15px solid transparent;
+  border-left: 22px solid #f59e0b;
+}
+.rpg-card__move-btn:hover {
+  transform: translateY(-50%) scale(1.18);
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 10px rgba(253, 224, 71, 0.9));
+}
+.rpg-card__move-btn:active {
+  transform: translateY(-46%) scale(0.95);
+}
