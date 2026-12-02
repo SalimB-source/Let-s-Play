@@ -98,6 +98,7 @@ const VERIFIED = /^\d{2}\.\d{2}\.\d{4}$/;
  * refusés : on cite l'upload de la chaîne principale.
  */
 const OFFICIAL_CHANNELS = new Set([
+  'Atlantic Records', // Playlist officielle de GTA VI: The Album.
   'Marvel Entertainment',
   'Sony Pictures Entertainment',
   'Warner Bros.',
@@ -236,6 +237,8 @@ const items = keys.flatMap((key) => (articleTrailers[key].items || []).map((item
 console.log(`\n  ${items.length} vidéo(s) officielle(s) référencée(s)\n`);
 
 check('identifiant YouTube au format (11 caractères)', items.filter(({ item }) => !VIDEO_ID.test(item.id || '')).map(({ item }) => item.id).join(', ') || 'aucun', 'aucun');
+check('les identifiants de playlists sont valides', items.filter(({ item }) => item.playlistId && !/^[A-Za-z0-9_-]{12,100}$/.test(item.playlistId)).length, 0);
+check('chaque playlist a son identifiant', items.filter(({ item }) => item.kind === 'playlist' && !item.playlistId).length, 0);
 check('nature de vidéo connue (trailer / teaser / extrait / coulisses / replay)', items.filter(({ item }) => !(item.kind in TRAILER_KINDS)).map(({ item }) => item.kind).join(', ') || 'aucune', 'aucune');
 check('titre de la vidéo renseigné', items.every(({ item }) => Boolean(item.title)), true);
 check('chaîne officielle déclarée', items.filter(({ item }) => !OFFICIAL_CHANNELS.has(item.channel)).map(({ item }) => `${item.id} → ${item.channel}`).join(', ') || 'aucune', 'aucune');
@@ -308,7 +311,7 @@ const techKeys = [...new Set(techRoutes.map((route) => route.replace(/^\/news\//
 const published = [...new Set([...covered, ...gamingKeys, ...techKeys])];
 // SSR : les actus cinéma, plus les actus gaming et tech qui déclarent une
 // entrée (vidéos ou mention) dans le fichier.
-const rendered = [...new Set([...covered, ...keys.filter((key) => gamingKeys.includes(key) || techKeys.includes(key))])];
+const rendered = [...new Set([...covered, ...keys.filter((key) => gamingKeys.includes(key) || techKeys.includes(key)), 'gta-6-the-album-34-titres-20-novembre'])];
 
 console.log(`  ${cinemaKeys.length} actus cinéma, ${hubRoutes.length} cartes du hub, ${gamingKeys.length} actus gaming et ${techKeys.length} actus tech publiées, ${keys.length} entrées\n`);
 
@@ -349,7 +352,7 @@ execFileSync(
   { cwd: root, stdio: 'inherit' }
 );
 
-const { renderArticle, renderHub } = await import(path.join(outDir, 'trailer-smoke.js'));
+const { renderArticle, renderHub, renderAlbumTrailer } = await import(path.join(outDir, 'trailer-smoke.js'));
 
 console.log(`  ${rendered.length} article(s) rendu(s)\n`);
 for (const key of rendered) {
@@ -370,12 +373,12 @@ for (const key of rendered) {
 
   const first = videos[0];
   check(`${key} : un seul lecteur à la fois`, page.players.length, 1);
-  check(`${key} : l’embed vient de youTubeEmbedUrl (${first.id})`, page.players[0], youTubeEmbedUrl(first.id));
+  check(`${key} : l’embed vient de youTubeEmbedUrl (${first.id})`, page.players[0], youTubeEmbedUrl(first.id, { playlistId: first.playlistId }));
   check(`${key} : le lecteur est titré pour les lecteurs d’écran`, page.titles[0].startsWith(first.title.replace(/'/g, '’')), true);
   check(`${key} : la nature de la vidéo est annoncée`, page.badge, trailerBadgeLabel(first.kind));
   check(`${key} : le titre affiché est celui de la vidéo officielle`, page.title, first.title.replace(/'/g, '’'));
   check(`${key} : la chaîne officielle est citée`, page.channel, first.channel);
-  check(`${key} : un lien vers la vidéo YouTube`, page.watchLinks.join(', '), trailerWatchUrl(first.id));
+  check(`${key} : un lien vers la vidéo YouTube`, page.watchLinks.join(', '), trailerWatchUrl(first.id, first.playlistId));
   check(`${key} : le crédit des vidéos est affiché`, page.credit, entry.credit);
   check(`${key} : la note d’illustration suit la vidéo`, page.note, first.note || null);
 
@@ -389,6 +392,20 @@ for (const key of rendered) {
     check(`${key} : aucune miniature inutile`, page.thumbs.length, 0);
   }
 }
+
+const albumPage = renderArticle('gta-6-the-album-34-titres-20-novembre');
+check('album : playlist Atlantic intégrée', new URL(albumPage.players[0]).searchParams.get('list'), 'PLdg0nPcr3qrw');
+check('album : lien YouTube conserve la playlist', new URL(albumPage.watchLinks[0]).searchParams.get('list'), 'PLdg0nPcr3qrw');
+check('album : playlist et non bande-annonce', albumPage.badge, 'PLAYLIST OFFICIELLE');
+check('album : aucune mention d’absence', albumPage.pending, false);
+for (const [lang, badge] of [['fr', 'PLAYLIST OFFICIELLE'], ['en', 'OFFICIAL PLAYLIST'], ['ar', 'قائمة تشغيل رسمية']]) {
+  const localized = renderAlbumTrailer(lang);
+  check(`album ${lang} : libellé traduit`, localized.badge, badge);
+  check(`album ${lang} : playlist visible`, localized.hasPlaylist, true);
+  check(`album ${lang} : crédit Atlantic`, localized.credit.includes('Atlantic Records'), true);
+  check(`album ${lang} : aucune mention d’absence`, localized.pending, false);
+}
+
 
 console.log('\n  pastilles rendues sur les cartes des trois hubs\n');
 for (const category of ['gaming', 'tech']) {
@@ -434,8 +451,8 @@ const articlePage = read('src/pages/CurrentNews.jsx');
 check('les données ne codent aucune URL d’embed', /youtube\.com\/embed|youtube-nocookie\.com\/embed/.test(data), false);
 check('les données ne codent aucune URL de miniature', data.includes(THUMB_HOST), false);
 check('les données ne gardent que des identifiants', /id: '[A-Za-z0-9_-]{11}'/.test(data), true);
-check('le lecteur passe par youTubeEmbedUrl', /youTubeEmbedUrl\(current\.id\)/.test(component), true);
-check('le lien YouTube passe par trailerWatchUrl', /trailerWatchUrl\(current\.id\)/.test(component), true);
+check('le lecteur passe par youTubeEmbedUrl', /youTubeEmbedUrl\(current\.id,\s*\{\s*playlistId:\s*current\.playlistId\s*\}\)/.test(component), true);
+check('le lien YouTube passe par trailerWatchUrl', /trailerWatchUrl\(current\.id,\s*current\.playlistId\)/.test(component), true);
 check('les miniatures du sélecteur passent par VideoThumb', /<VideoThumb/.test(component), true);
 check('le sélecteur n’invente aucune URL de miniature', component.includes(THUMB_HOST), false);
 check('la page actu rend le bloc bande-annonce', /<ArticleTrailer \{\.\.\.trailer\} \/>/.test(articlePage), true);

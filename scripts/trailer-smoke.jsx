@@ -24,6 +24,10 @@ import { youTubeThumbUrl } from '../src/lib/videoThumbnails';
 // check:thumbs` interdit de la recopier ailleurs).
 const THUMB_HOST = new URL(youTubeThumbUrl('abc123defgh')).host;
 import CurrentNews from '../src/pages/CurrentNews';
+import ArticleTrailer from '../src/components/ArticleTrailer';
+import { getArticleTrailerEntry } from '../src/articleTrailers';
+import enAlbumMedia from '../src/news/localized/en/media/gta-6-the-album-34-titres-20-novembre';
+import arAlbumMedia from '../src/news/localized/ar/media/gta-6-the-album-34-titres-20-novembre';
 
 const e = React.createElement;
 
@@ -91,6 +95,18 @@ function textOf(html, className) {
  *
  * @param {string} key clé d'article (ex. `cinema/werwulf-trailer-eggers`)
  */
+export function renderAlbumTrailer(lang) {
+  const key = 'gta-6-the-album-34-titres-20-novembre';
+  const copy = { en: enAlbumMedia, ar: arAlbumMedia }[lang]?.[key] || {};
+  const html = renderToString(e(LanguageProvider, { lang }, e(ArticleTrailer, { ...getArticleTrailerEntry(key), ...copy })));
+  return {
+    badge: textOf(html, 'article-trailer-badge'),
+    credit: textOf(html, 'article-trailer-credit'),
+    hasPlaylist: html.includes('list=PLdg0nPcr3qrw'),
+    pending: html.includes('article-trailer--pending'),
+  };
+}
+
 export function renderArticle(key) {
   const prefix = key.startsWith('cinema/') ? 'cinema/' : key.startsWith('tech/') ? 'tech/' : '';
   const slug = key.slice(prefix.length);

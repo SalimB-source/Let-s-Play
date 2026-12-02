@@ -193,6 +193,7 @@ export const translations = {
       heroText: 'Reviews, previews, e-sport, tech and pop culture — the show for the community that never stopped playing. Every drop, every round, every story worth playing.',
       watchEpisodes: 'Watch the episodes',
       enterShow: 'See the news',
+      albumPlaylist: { kicker: 'GTA VI · THE ALBUM', cta: 'Listen to the official GTA 6 playlist', play: 'Listen now', close: 'Close the playlist', watch: 'Open on YouTube' },
       hud: { subs: 'YOUTUBE SUBS', community: 'IG COMMUNITY', reasons: 'REASONS TO PLAY', scroll: 'SCROLL' },
       ticker: ['GAMING', 'E-SPORT', 'CINEMA', 'TECH', 'POP CULTURE'],
       featured: {
@@ -494,8 +495,8 @@ export const translations = {
       zoom: 'Enlarge image {n} of {total}: {alt}', closeViewer: 'Close the viewer',
       previous: 'Previous image', next: 'Next image',
       galleryLabel: '{label} — image {n} of {total}',
-      kindTrailer: 'TRAILER', kindTeaser: 'TEASER', kindExtract: 'CLIP', kindBehind: 'BEHIND THE SCENES', kindReplay: 'REPLAY', kindPresentation: 'SHOWCASE',
-      badgeTrailer: 'OFFICIAL TRAILER', badgeTeaser: 'OFFICIAL TEASER', badgeExtract: 'OFFICIAL CLIP', badgeBehind: 'OFFICIAL BEHIND THE SCENES', badgeReplay: 'OFFICIAL REPLAY', badgePresentation: 'OFFICIAL SHOWCASE',
+      kindTrailer: 'TRAILER', kindTeaser: 'TEASER', kindExtract: 'CLIP', kindBehind: 'BEHIND THE SCENES', kindReplay: 'REPLAY', kindPresentation: 'SHOWCASE', kindPlaylist: 'PLAYLIST',
+      badgeTrailer: 'OFFICIAL TRAILER', badgeTeaser: 'OFFICIAL TEASER', badgeExtract: 'OFFICIAL CLIP', badgeBehind: 'OFFICIAL BEHIND THE SCENES', badgeReplay: 'OFFICIAL REPLAY', badgePresentation: 'OFFICIAL SHOWCASE', badgePlaylist: 'OFFICIAL PLAYLIST',
     },
   },
 
@@ -662,6 +663,7 @@ export const translations = {
       heroText: 'Tests, avant-premières, e-sport, tech et pop culture — l’émission de la communauté qui n’a jamais arrêté de jouer. Chaque sortie, chaque round, chaque histoire qui mérite d’être jouée.',
       watchEpisodes: 'Regarder les épisodes',
       enterShow: 'Voir les actus',
+      albumPlaylist: { kicker: 'GTA VI · THE ALBUM', cta: 'Écoute la playlist officielle de GTA 6', play: 'Écouter maintenant', close: 'Fermer la playlist', watch: 'Ouvrir sur YouTube' },
       hud: { subs: 'ABONNÉS YOUTUBE', community: 'COMMUNAUTÉ IG', reasons: 'RAISONS DE JOUER', scroll: 'DÉFILER' },
       ticker: ['GAMING', 'E-SPORT', 'CINÉMA', 'TECH', 'POP CULTURE'],
       featured: {
@@ -974,8 +976,8 @@ export const translations = {
       zoom: 'Agrandir le visuel {n} sur {total} : {alt}', closeViewer: 'Fermer la visionneuse',
       previous: 'Visuel précédent', next: 'Visuel suivant',
       galleryLabel: '{label} — visuel {n} sur {total}',
-      kindTrailer: 'BANDE-ANNONCE', kindTeaser: 'TEASER', kindExtract: 'EXTRAIT', kindBehind: 'COULISSES', kindReplay: 'REPLAY', kindPresentation: 'PRÉSENTATION',
-      badgeTrailer: 'BANDE-ANNONCE OFFICIELLE', badgeTeaser: 'TEASER OFFICIEL', badgeExtract: 'EXTRAIT OFFICIEL', badgeBehind: 'COULISSES OFFICIELLES', badgeReplay: 'REPLAY OFFICIEL', badgePresentation: 'PRÉSENTATION OFFICIELLE',
+      kindTrailer: 'BANDE-ANNONCE', kindTeaser: 'TEASER', kindExtract: 'EXTRAIT', kindBehind: 'COULISSES', kindReplay: 'REPLAY', kindPresentation: 'PRÉSENTATION', kindPlaylist: 'PLAYLIST',
+      badgeTrailer: 'BANDE-ANNONCE OFFICIELLE', badgeTeaser: 'TEASER OFFICIEL', badgeExtract: 'EXTRAIT OFFICIEL', badgeBehind: 'COULISSES OFFICIELLES', badgeReplay: 'REPLAY OFFICIEL', badgePresentation: 'PRÉSENTATION OFFICIELLE', badgePlaylist: 'PLAYLIST OFFICIELLE',
     },
   },
   ar: {
@@ -1152,6 +1154,7 @@ export const translations = {
       heroText: 'مراجعات، عروض أولى، رياضات إلكترونية، تكنولوجيا وثقافة شعبية — البرنامج المخصص للمجتمع الذي لم يتوقف عن اللعب أبدًا. كل إصدار، كل جولة، كل قصة تستحق أن تُلعب.',
       watchEpisodes: 'شاهد الحلقات',
       enterShow: 'شاهد الأخبار',
+      albumPlaylist: { kicker: 'GTA VI · THE ALBUM', cta: 'استمع إلى قائمة التشغيل الرسمية لـ GTA 6', play: 'استمع الآن', close: 'إغلاق قائمة التشغيل', watch: 'افتح على يوتيوب' },
       hud: { subs: 'مشتركو يوتيوب', community: 'مجتمع إنستغرام', reasons: 'أسباب للعب', scroll: 'مرر للأسفل' },
       ticker: ['ألعاب', 'رياضات إلكترونية', 'سينما', 'تقنية', 'ثقافة شعبية'],
       featured: {
@@ -1451,8 +1454,8 @@ export const translations = {
       zoom: 'تكبير الصورة {n} من {total}: {alt}', closeViewer: 'إغلاق العارض',
       previous: 'الصورة السابقة', next: 'الصورة التالية',
       galleryLabel: '{label} — الصورة {n} من {total}',
-      kindTrailer: 'إعلان', kindTeaser: 'تشويق', kindExtract: 'مقطع', kindBehind: 'كواليس', kindReplay: 'إعادة', kindPresentation: 'عرض',
-      badgeTrailer: 'الإعلان الرسمي', badgeTeaser: 'تشويق رسمي', badgeExtract: 'مقطع رسمي', badgeBehind: 'كواليس رسمية', badgeReplay: 'إعادة رسمية', badgePresentation: 'عرض رسمي',
+      kindTrailer: 'إعلان', kindTeaser: 'تشويق', kindExtract: 'مقطع', kindBehind: 'كواليس', kindReplay: 'إعادة', kindPresentation: 'عرض', kindPlaylist: 'قائمة تشغيل',
+      badgeTrailer: 'الإعلان الرسمي', badgeTeaser: 'تشويق رسمي', badgeExtract: 'مقطع رسمي', badgeBehind: 'كواليس رسمية', badgeReplay: 'إعادة رسمية', badgePresentation: 'عرض رسمي', badgePlaylist: 'قائمة تشغيل رسمية',
     },
   },
 };
