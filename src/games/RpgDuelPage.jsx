@@ -3674,8 +3674,8 @@ export function TableCard({
           style={{ left: `${leftX}px`, top: `${top}px` }}
           aria-label="Déplacer d’une case à gauche"
           title="Déplacer à gauche (1 fois par tour)"
-          onPointerDown={(e) => e.stopPropagation()}
-          onClick={(e) => { e.stopPropagation(); onDeplacerLateralement?.(-1); }}
+          onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); onDeplacerLateralement?.(-1); }}
+          onClick={(e) => { e.stopPropagation(); }}
         >
           <svg viewBox="0 0 28 34" aria-hidden="true">
             <defs>
@@ -3697,8 +3697,8 @@ export function TableCard({
           style={{ left: `${rightX}px`, top: `${top}px` }}
           aria-label="Déplacer d’une case à droite"
           title="Déplacer à droite (1 fois par tour)"
-          onPointerDown={(e) => e.stopPropagation()}
-          onClick={(e) => { e.stopPropagation(); onDeplacerLateralement?.(1); }}
+          onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); onDeplacerLateralement?.(1); }}
+          onClick={(e) => { e.stopPropagation(); }}
         >
           <svg viewBox="0 0 28 34" aria-hidden="true">
             <defs>
