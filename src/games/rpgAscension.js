@@ -50,7 +50,7 @@ const rolesDe = (condition) => condition?.materiaux?.map(({ cout, coutMax, ...ro
 export function materiauAscensionValide(carte, entite) {
   const condition = definition(carte)?.ascension;
   const roles = rolesDe(condition);
-  return Boolean(condition && vivant(entite) && !entite.attaquee
+  return Boolean(condition && vivant(entite)
     && (!condition.type || cardHasPrintedType(entite.carteId, condition.type))
     && (!roles || roles.some((role) => carteCorrespondMateriau(entite.carteId, role))));
 }
@@ -77,7 +77,7 @@ export function validerMateriauxAscension(camp, carte, ids) {
   }
   const victimes = ids.map((id) => camp?.creatures?.find((e) => e.id === id));
   if (victimes.some((e) => !e)) return { ok: false, raison: 'ascension-allies' };
-  if (victimes.some((e) => e.attaquee)) return { ok: false, raison: 'ascension-engagee' };
+  // Les créatures peuvent être sacrifiées pour l'Ascension dans n'importe quel état.
   if (victimes.some((e) => !vivant(e) || (condition.type && !cardHasPrintedType(e.carteId, condition.type)))) {
     return { ok: false, raison: 'ascension-type' };
   }

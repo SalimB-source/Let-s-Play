@@ -7794,7 +7794,6 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
     if (retourDemande) {
       sacrifices = idsRetour.map(id => camp.creatures.find(e => e.id === id));
       if (sacrifices.some(e => !e || estSite(e))) return { ok: false, raison: 'sacrifice', nombreSacrifices: nombreRetours };
-      if (sacrifices.some(e => e.attaquee)) return { ok: false, raison: 'sacrifice-engage', nombreSacrifices: nombreRetours };
     } else {
       if (cote !== 'sorcier' || duel.pvp) return { ok: false, raison: 'sacrifice-requis', nombreSacrifices: nombreRetours };
       sacrifices = (combinaisonsAscension(camp, carte)[0] ?? []).slice();
@@ -9147,7 +9146,7 @@ function contrerAnnonce(duel, cote, carte, annonce = duel.annonce, source = null
       const ids = annonce.sacrificeIds ?? (annonce.cote === 'sorcier' && !duel.pvp
         ? (combinaisonsAscension(campAnnonce, cible)[0] ?? []).map((e) => e.id) : []);
       materiauxReponse = ids.map((id) => campAnnonce.creatures.find((e) => e.id === id));
-      if (materiauxReponse.some((e) => !e || e.attaquee) || !validerMateriauxAscension(campAnnonce, cible, ids).ok)
+      if (materiauxReponse.some((e) => !e) || !validerMateriauxAscension(campAnnonce, cible, ids).ok)
         return { ok: false, raison: 'sacrifice' };
     }
   }
