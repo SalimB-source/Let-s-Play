@@ -17371,7 +17371,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-card__move-btn {
   position: absolute;
   top: 50%;
-  z-index: 60;
+  z-index: 9999;
   width: 34px;
   height: 38px;
   padding: 0;
