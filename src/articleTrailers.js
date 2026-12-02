@@ -1553,6 +1553,75 @@ export const articleTrailers = {
       "items": [],
       "pending": "NVIDIA n'a pas publié de vidéo autonome dédiée à cette annonce que nous ayons pu vérifier sur sa propre chaîne : le discours de GTC et les extraits repris par d'autres chaînes ne sont pas des documents distincts du communiqué lié en source, et ils ne sont pas intégrés ici."
   },
+  // Édition du 2 décembre 2026 : deux vidéos officielles (Rockstar Games,
+  // Ubisoft, The Game Awards, Netflix) et une actu tech sans vidéo dédiée.
+  "gta-6-time-meilleur-jeu-2026-2-decembre": {
+      "label": "GTA VI",
+      "meta": "ROCKSTAR GAMES · CLASSEMENT TIME",
+      "credit": "Illustration officielle de Grand Theft Auto VI publiée par Rockstar Games et bande-annonce de lancement du 15 octobre 2026. © Rockstar Games. Vidéo promotionnelle, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "rz1B4B2yBZY",
+              "kind": "trailer",
+              "title": "Grand Theft Auto VI Launch Trailer",
+              "channel": "Rockstar Games",
+              "note": "Bande-annonce de lancement publiée le 15 octobre 2026 par Rockstar Games, un mois avant la sortie du jeu : c’est une illustration du jeu classé par TIME, pas une vidéo consacrée au classement lui-même.",
+              "verified": "02.12.2026"
+          }
+      ]
+  },
+  "game-awards-players-voice-ps-blog-votes-2-decembre": {
+      "label": "GAME AWARDS",
+      "meta": "PLAYERS’ VOICE · PS BLOG",
+      "credit": "Miniature et vidéo officielles : The Game Awards, « The Game Awards: 2026 Players’ Voice: Round 1 Nominees », publiée le 30 novembre 2026 sur la chaîne thegameawards. © The Game Awards. Vidéo promotionnelle, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "AT65e1odLKU",
+              "kind": "presentation",
+              "title": "The Game Awards: 2026 Players' Voice: Round 1 Nominees",
+              "channel": "The Game Awards",
+              "note": "Vidéo de révélation des trente nommés du premier tour, publiée le 30 novembre 2026 par la chaîne officielle de la cérémonie : elle liste les jeux soumis au vote, elle n’annonce pas les qualifiés du deuxième tour.",
+              "verified": "02.12.2026"
+          }
+      ]
+  },
+  "rayman-legends-retold-horaires-3-decembre": {
+      "label": "RAYMAN LEGENDS RETOLD",
+      "meta": "UBISOFT MONTPELLIER",
+      "credit": "Miniature et bande-annonce officielles : Ubisoft, « Rayman Legends Retold - Story Trailer », publiée le 25 novembre 2026 sur la chaîne de l’éditeur. © Ubisoft Entertainment. Vidéo promotionnelle, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "hXLrSLQVv9w",
+              "kind": "trailer",
+              "title": "Rayman Legends Retold - Story Trailer",
+              "channel": "Ubisoft",
+              "note": "Bande-annonce d’histoire publiée le 25 novembre 2026 par Ubisoft, qui annonce elle-même la sortie du 3 décembre : elle présente le récit et les personnages, et ne détaille pas les horaires de déblocage.",
+              "verified": "02.12.2026"
+          }
+      ]
+  },
+  "cinema/in-a-holidaze-netflix-2-decembre": {
+      "label": "IN A HOLIDAZE",
+      "meta": "NETFLIX · TIFFANY PAULSEN",
+      "credit": "Miniature et bande-annonce officielles : Netflix, « In a Holidaze | Official Trailer | Netflix », publiée le 15 octobre 2026 sur la chaîne du diffuseur. © Netflix. Vidéo promotionnelle, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "5f1H5Rk9l4o",
+              "kind": "trailer",
+              "title": "In a Holidaze | Official Trailer | Netflix",
+              "channel": "Netflix",
+              "note": "Bande-annonce officielle publiée le 15 octobre 2026 par Netflix, qui annonce la mise en ligne du 2 décembre : elle illustre le film, elle n’en est pas un extrait vu par notre rédaction.",
+              "verified": "02.12.2026"
+          }
+      ]
+  },
+  "tech/cellgemma-deepmind-1-decembre": {
+      "label": "CELLGEMMA",
+      "meta": "GOOGLE DEEPMIND · MODÈLE OUVERT",
+      "credit": "Schéma officiel de CellGemma publié par Google DeepMind le 1er décembre 2026. © Google. Figure du fournisseur, pas un résultat de notre rédaction.",
+      "items": [],
+      "pending": "Google accompagne son billet de deux animations internes, hébergées sur son propre stockage : ce ne sont pas des vidéos publiées sur une chaîne officielle et nous ne les intégrons pas comme lecteur. Les schémas et le rapport technique liés en source portent les résultats cités dans l’article."
+  },
 };
 
 /**

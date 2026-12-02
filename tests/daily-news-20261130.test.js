@@ -77,7 +77,10 @@ test('édition du 30 en une, archives du 29 conservées',()=>{
     assert.ok(text.includes("daily/2026-11-30'"),`${f} : édition du 30`);
     assert.ok(text.indexOf("daily/2026-11-30'")<text.indexOf("daily/2026-11-29'"),`${f} : ordre`);
   }
-  assert.ok(read('scripts/daily-news-check.mjs').includes("daily/2026-11-30.js'"),'contrôle : édition courante');
+  // Le contrôle est repointé sur l'édition du jour à chaque parution : on
+  // vérifie qu'il charge une édition au moins aussi récente que le 30.
+  const checked=read('scripts/daily-news-check.mjs').match(/currentEditionStories[^\n]*daily\/(\d{4}-\d{2}-\d{2})\.js/);
+  assert.ok(checked&&checked[1]>='2026-11-30',`contrôle : édition courante (${checked?.[1]})`);
   assert.ok(read('scripts/daily-news-smoke.jsx').includes("'2026-11-30'"),'smoke : clés de l’édition');
 });
 

@@ -49,6 +49,12 @@ const officialDomains = [
   // 30 novembre et chaîne officielle du studio pour la bande-annonce. NVIDIA,
   // déjà présent, l'est pour le communiqué de GTC Washington du 1er décembre.
   'gearsofwar.com',
+  // Ubisoft (éditeur de Rayman Legends Retold), relu pour l'édition du
+  // 2 décembre 2026 : page du jeu (date, plateformes, éditions, prix) et
+  // chaîne officielle de l'éditeur pour la bande-annonce d'histoire du
+  // 25 novembre. TIME reste un média : son article est cité en source, sans
+  // lien de pied de page (le foot ne lie que les sources officielles).
+  'ubisoft.com',
 ];
 
 export function officialSourceUrl(value) {

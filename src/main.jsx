@@ -196,6 +196,13 @@ function App() {
             <Route path="/news/sony-licence-jeux-numeriques" element={<CurrentNews slug="sony-licence-jeux-numeriques" />} />
             <Route path="/news/ea-sports-fc-27-carriere-dynamique" element={<CurrentNews slug="ea-sports-fc-27-carriere-dynamique" />} />
             <Route path="/news/hellraiser-revival-sortie" element={<CurrentNews slug="hellraiser-revival-sortie" />} />
+            {/* Actus gaming du 02.12.2026 : les clés sans préfixe de l'édition du
+                jour reçoivent leur route explicite. Attention, le slug du point
+                d'étape Rayman existait déjà : la nouvelle clé porte les horaires
+                de sortie, la route ci-dessus reste celle de l'article de fond. */}
+            <Route path="/news/gta-6-time-meilleur-jeu-2026-2-decembre" element={<CurrentNews slug="gta-6-time-meilleur-jeu-2026-2-decembre" />} />
+            <Route path="/news/game-awards-players-voice-ps-blog-votes-2-decembre" element={<CurrentNews slug="game-awards-players-voice-ps-blog-votes-2-decembre" />} />
+            <Route path="/news/rayman-legends-retold-horaires-3-decembre" element={<CurrentNews slug="rayman-legends-retold-horaires-3-decembre" />} />
             {/* Actus gaming du 18.10.2026 (aujourd'hui), du 17.10 et du 16.10.2026 :
                 comme pour les éditions précédentes, les clés sans préfixe de ces
                 éditions reçoivent leur route explicite. Les actus cinéma et tech

@@ -81,7 +81,10 @@ test('édition du 29 archivée, les éditions suivantes ont pris la une',()=>{
   // Le script de contrôle suit l'édition courante puis la précédente : le 29
   // y figure tant qu'il reste l'avant-dernière édition, et reste de toute
   // façon couvert par l'archive du dossier `src/news/daily/`.
-  assert.ok(read('scripts/daily-news-check.mjs').includes("daily/2026-11-30.js'"),'contrôle : édition suivante suivie');
+  // Le contrôle avance de deux crans à chaque parution : on vérifie qu'il
+  // charge une édition postérieure au 29, pas nommément le 30.
+  const checked=read('scripts/daily-news-check.mjs').match(/previousEditionStories[^\n]*daily\/(\d{4}-\d{2}-\d{2})\.js/);
+  assert.ok(checked&&checked[1]>'2026-11-29',`contrôle : édition suivante suivie (${checked?.[1]})`);
   assert.ok(read('scripts/daily-news-smoke.jsx').includes("'2026-11-29'"),'smoke : clés de l’édition');
 });
 

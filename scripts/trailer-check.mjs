@@ -212,6 +212,12 @@ const OFFICIAL_CHANNELS = new Set([
   // Year) » (_e0oJSfmIFU), upload de @thegameawards, révélation officielle
   // des nommés du 17 novembre 2026 animée par Geoff Keighley.
   'The Game Awards',
+  // Chaînes vérifiées sur les pages YouTube publiques le 02.12.2026 pour
+  // l'édition du 2 décembre : « Ubisoft » pour la bande-annonce d'histoire de
+  // Rayman Legends Retold (hXLrSLQVv9w, 25 novembre) et « Netflix » pour
+  // In a Holidaze (5f1H5Rk9l4o, 15 octobre), déjà admise par ailleurs. Rockstar
+  // Games l'était déjà (bande-annonce de lancement rz1B4B2yBZY, 15 octobre).
+  'Ubisoft',
 ]);
 
 /* -------------------------------------------- 1. Les données des vidéos */
