@@ -61,14 +61,21 @@ const boundFrames = new WeakSet();
 
 let initialized = false;
 
+/** URL publique d'une vidéo, avec sa playlist éventuelle. */
+export function youTubeWatchUrl(id, playlistId) {
+  const params = new URLSearchParams({ v: id });
+  if (playlistId) params.set('list', playlistId);
+  return `https://www.youtube.com/watch?${params.toString()}`;
+}
+
 /**
  * URL d'embed YouTube du site.
  *
  * @param {string} id identifiant de la vidéo YouTube
- * @param {{autoplay?: boolean, muted?: boolean, playsinline?: boolean, controls?: boolean, start?: number|null}} [options]
+ * @param {{autoplay?: boolean, muted?: boolean, playsinline?: boolean, controls?: boolean, start?: number|null, playlistId?: string}} [options]
  * @returns {string}
  */
-export function youTubeEmbedUrl(id, { autoplay = false, muted = false, playsinline = false, controls = true, start = null } = {}) {
+export function youTubeEmbedUrl(id, { autoplay = false, muted = false, playsinline = false, controls = true, start = null, playlistId = null } = {}) {
   const params = new URLSearchParams({ rel: '0', modestbranding: '1', enablejsapi: '1' });
   if (autoplay) params.set('autoplay', '1');
   // Les navigateurs bloquent généralement l'autoplay avec le son : les vidéos
@@ -79,6 +86,7 @@ export function youTubeEmbedUrl(id, { autoplay = false, muted = false, playsinli
   // Par défaut, YouTube conserve ses commandes ; certains lecteurs intégrés
   // (comme l'actu du jour sur l'accueil) peuvent les masquer.
   if (controls === false) params.set('controls', '0');
+  if (playlistId) params.set('list', playlistId);
   const seconds = Number(start);
   if (Number.isFinite(seconds) && seconds > 0) params.set('start', String(Math.floor(seconds)));
   return `${YT_ORIGIN}/embed/${id}?${params.toString()}`;

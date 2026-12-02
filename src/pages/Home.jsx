@@ -4,6 +4,7 @@ import { baseUrl as base } from '../data';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useLocalizedListings } from '../news/localized/useLocalizedArticle.js';
 import PartnersSection from '../components/PartnersSection';
+import HomeAlbumPlaylist from '../components/HomeAlbumPlaylist';
 import { youTubeEmbedUrl } from '../lib/videoPlayback';
 import VideoThumb from '../components/VideoThumb';
 import { confirmedLiveVideoId, scrollToHomeLive } from '../lib/homeLive';
@@ -288,6 +289,7 @@ export default function Home() {
               <span className="hero-cta-arrow" aria-hidden="true">→</span>
             </Link>
           </div>
+          <HomeAlbumPlaylist />
         </div>
         {/* LE PLUS ATTENDU — fine bande posée en bas du héros (à la place de
             l'ancienne rangée de chiffres) : vignette, nom, date de sortie.

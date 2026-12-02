@@ -1,3 +1,6 @@
+import { GTA_ALBUM_PLAYLIST } from './lib/gtaAlbumPlaylist.js';
+import { youTubeWatchUrl } from './lib/videoPlayback.js';
+
 // Bandes-annonces et teasers intégrés au corps des articles des actus.
 //
 // Clé = identifiant de l'article (le même que les cartes du hub `/news/cinema`,
@@ -35,6 +38,7 @@ export const TRAILER_KINDS = {
   coulisses: 'COULISSES',
   replay: 'REPLAY',
   presentation: 'PRÉSENTATION',
+  playlist: 'PLAYLIST',
 };
 
 /** Libellé d'une nature de vidéo (« BANDE-ANNONCE », « TEASER », « EXTRAIT »). */
@@ -53,6 +57,7 @@ const KIND_BADGES = {
   coulisses: 'COULISSES OFFICIELLES',
   replay: 'REPLAY OFFICIEL',
   presentation: 'PRÉSENTATION OFFICIELLE',
+  playlist: 'PLAYLIST OFFICIELLE',
 };
 
 /** Pastille affichée sous le lecteur d'une vidéo. */
@@ -68,6 +73,7 @@ const KIND_HINTS = {
   coulisses: 'Coulisses officielles intégrées à l’article',
   replay: 'Replay officiel intégré à l’article',
   presentation: 'Présentation officielle intégrée à l’article',
+  playlist: 'Playlist officielle intégrée à l’article',
 };
 
 // Clés du dictionnaire (`t.media`) correspondant à chaque nature : les cartes
@@ -80,6 +86,7 @@ const KIND_KEY_BADGES = {
   coulisses: 'badgeBehind',
   replay: 'badgeReplay',
   presentation: 'badgePresentation',
+  playlist: 'badgePlaylist',
 };
 const KIND_KEY_LABELS = {
   trailer: 'kindTrailer',
@@ -88,6 +95,7 @@ const KIND_KEY_LABELS = {
   coulisses: 'kindBehind',
   replay: 'kindReplay',
   presentation: 'kindPresentation',
+  playlist: 'kindPlaylist',
 };
 
 /** Clé de dictionnaire de la pastille (« badgeTrailer »…) pour une nature. */
@@ -106,18 +114,24 @@ export function trailerHintKey(kind) {
 }
 
 /** Lien public d'une vidéo YouTube (aucun embed codé en dur hors de lib/). */
-export function trailerWatchUrl(id) {
-  return `https://www.youtube.com/watch?v=${id}`;
+export function trailerWatchUrl(id, playlistId) {
+  return youTubeWatchUrl(id, playlistId);
 }
 
 export const articleTrailers = {
 
   "gta-6-the-album-34-titres-20-novembre": {
     "label": "GTA VI: THE ALBUM",
-    "meta": "ROCKSTAR GAMES",
-    "items": [],
-    "credit": "Visuel officiel de GTA VI: The Album publié par Rockstar le 20 novembre 2026. © Rockstar Games / Atlantic Records. Illustration de l’album, pas une nouvelle capture de gameplay.",
-    "pending": "Aucune vidéo officielle propre à cette sortie d’album n’a été vérifiée pour intégration. Les liens d’écoute sont disponibles dans le communiqué Rockstar en source."
+    "meta": "ATLANTIC RECORDS",
+    "items": [{
+      "id": GTA_ALBUM_PLAYLIST.videoId,
+      "playlistId": GTA_ALBUM_PLAYLIST.playlistId,
+      "kind": "playlist",
+      "title": "Grand Theft Auto VI: The Album",
+      "channel": "Atlantic Records",
+      "verified": "02.12.2026"
+    }],
+    "credit": "Playlist officielle de Grand Theft Auto VI: The Album publiée par Atlantic Records. © Rockstar Games / Atlantic Records et ayants droit."
   },
   "cinema/on-behalf-of-my-son-netflix-20-novembre": {
     "label": "ON BEHALF OF MY SON",

@@ -318,6 +318,13 @@ export const frenchSiteDictionary = {
     "heroText": "Tests, avant-premières, e-sport, tech et pop culture — l’émission de la communauté qui n’a jamais arrêté de jouer. Chaque sortie, chaque round, chaque histoire qui mérite d’être jouée.",
     "watchEpisodes": "Regarder les épisodes",
     "enterShow": "Voir les actus",
+    "albumPlaylist": {
+      "kicker": "GTA VI · THE ALBUM",
+      "cta": "Écoute la playlist officielle de GTA 6",
+      "play": "Écouter maintenant",
+      "close": "Fermer la playlist",
+      "watch": "Ouvrir sur YouTube"
+    },
     "hud": {
       "subs": "ABONNÉS YOUTUBE",
       "community": "COMMUNAUTÉ IG",
@@ -1214,11 +1221,13 @@ export const frenchSiteDictionary = {
     "kindBehind": "COULISSES",
     "kindReplay": "REPLAY",
     "kindPresentation": "PRÉSENTATION",
+    "kindPlaylist": "PLAYLIST",
     "badgeTrailer": "BANDE-ANNONCE OFFICIELLE",
     "badgeTeaser": "TEASER OFFICIEL",
     "badgeExtract": "EXTRAIT OFFICIEL",
     "badgeBehind": "COULISSES OFFICIELLES",
     "badgeReplay": "REPLAY OFFICIEL",
-    "badgePresentation": "PRÉSENTATION OFFICIELLE"
+    "badgePresentation": "PRÉSENTATION OFFICIELLE",
+    "badgePlaylist": "PLAYLIST OFFICIELLE"
   }
 };

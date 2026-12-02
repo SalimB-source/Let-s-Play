@@ -25,7 +25,7 @@ import { useLanguage } from '../i18n/LanguageContext';
  * @param {object} props
  * @param {string} props.label sujet affiché dans l'en-tête du bloc
  * @param {string} [props.meta] badge à droite de l'en-tête (studio, diffuseur)
- * @param {Array<{id: string, kind: string, title: string, channel: string, note?: string}>} [props.items]
+ * @param {Array<{id: string, playlistId?: string, kind: string, title: string, channel: string, note?: string}>} [props.items]
  * @param {string} [props.credit] ligne de mention sous le bloc
  * @param {string} [props.pending] texte affiché quand aucune vidéo officielle n'existe
  */
@@ -35,8 +35,8 @@ export default function ArticleTrailer({ label, meta, items = [], credit, pendin
   const { t: ui } = useLanguage();
   const media = ui?.media || {};
   const text = (key, fallback) => media[key] || fallback;
-  const KIND_KEYS = { trailer: 'kindTrailer', teaser: 'kindTeaser', extrait: 'kindExtract', coulisses: 'kindBehind', replay: 'kindReplay', presentation: 'kindPresentation' };
-  const BADGE_KEYS = { trailer: 'badgeTrailer', teaser: 'badgeTeaser', extrait: 'badgeExtract', coulisses: 'badgeBehind', replay: 'badgeReplay', presentation: 'badgePresentation' };
+  const KIND_KEYS = { trailer: 'kindTrailer', teaser: 'kindTeaser', extrait: 'kindExtract', coulisses: 'kindBehind', replay: 'kindReplay', presentation: 'kindPresentation', playlist: 'kindPlaylist' };
+  const BADGE_KEYS = { trailer: 'badgeTrailer', teaser: 'badgeTeaser', extrait: 'badgeExtract', coulisses: 'badgeBehind', replay: 'badgeReplay', presentation: 'badgePresentation', playlist: 'badgePlaylist' };
   const kindFor = (kind) => text(KIND_KEYS[kind] || 'kindTrailer', trailerKindLabel(kind));
   const badgeFor = (kind) => text(BADGE_KEYS[kind] || 'badgeTrailer', trailerBadgeLabel(kind));
   const [index, setIndex] = useState(0);
@@ -70,7 +70,7 @@ export default function ArticleTrailer({ label, meta, items = [], credit, pendin
       <div className="article-trailer-frame">
         <iframe
           key={current.id}
-          src={youTubeEmbedUrl(current.id)}
+          src={youTubeEmbedUrl(current.id, { playlistId: current.playlistId })}
           title={`${current.title} — ${current.channel}`}
           loading="lazy"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -82,7 +82,7 @@ export default function ArticleTrailer({ label, meta, items = [], credit, pendin
         <span className="article-trailer-badge"><span className="live-dot" /> {badgeFor(current.kind)}</span>
         <strong className="article-trailer-title">{current.title}</strong>
         <em className="article-trailer-channel">{current.channel}</em>
-        <a className="arrow-link" href={trailerWatchUrl(current.id)} target="_blank" rel="noreferrer">{text('watchOnYouTube', 'Voir sur YouTube')} <span aria-hidden="true">↗</span></a>
+        <a className="arrow-link" href={trailerWatchUrl(current.id, current.playlistId)} target="_blank" rel="noreferrer">{text('watchOnYouTube', 'Voir sur YouTube')} <span aria-hidden="true">↗</span></a>
       </figcaption>
 
       {current.note ? <p className="article-trailer-note">{current.note}</p> : null}

@@ -56,6 +56,10 @@ const autoplayWithoutControlsUrl = new URL(youTubeEmbedUrl('abc', {
 check('les commandes YouTube peuvent être masquées', autoplayWithoutControlsUrl.searchParams.get('controls'), '0');
 check('les commandes restent inchangées par défaut', scrollAutoplayUrl.searchParams.has('controls'), false);
 check('pas d’autoplay par défaut', base.includes('autoplay'), false);
+const playlist = new URL(youTubeEmbedUrl('hYvK824FQK8', { playlistId: 'PLdg0nPcr3qrw' }));
+check('playlist conservée dans le lecteur', playlist.searchParams.get('list'), 'PLdg0nPcr3qrw');
+check('playlist compatible avec le coordinateur', playlist.searchParams.get('enablejsapi'), '1');
+check('aucune playlist par défaut', new URL(base).searchParams.has('list'), false);
 check('start ignoré si absent', youTubeEmbedUrl('abc', { start: 0 }).includes('start'), false);
 check('start conservé si demandé', youTubeEmbedUrl('abc', { start: 389 }).includes('start=389'), true);
 

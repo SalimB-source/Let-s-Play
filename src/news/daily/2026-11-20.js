@@ -13,7 +13,7 @@ export const dailyStories = {
     "p2": "Les liens officiels donnent accès à l’écoute et à des éditions physiques limitées. Nous ne garantissons ni stock, ni livraison en Algérie, ni prix identique selon le pays ; vérifiez le vendeur et les frais avant achat.",
     "h2b": "JUSTICE : UNE AUTRE DATE",
     "p3": "Le billet distingue explicitement l’Original Score composé par Justice, annoncé pour le 11 décembre. L’album disponible le 20 novembre et cette partition ne doivent donc pas être présentés comme un seul produit sorti le même jour.",
-    "p4": "Des artistes doivent aussi participer au Festival du 21 novembre à Miami. Le visuel est celui de l’annonce Rockstar ; aucune vidéo officielle dédiée à cette sortie d’album n’a été vérifiée pour intégration. Aucun ancien trailer n’est présenté comme nouveau.",
+    "p4": "Des artistes doivent aussi participer au Festival du 21 novembre à Miami. Le visuel est celui de l’annonce Rockstar ; la playlist officielle de l’album est proposée par Atlantic Records sur YouTube.",
     "takeText": "GTA VI: The Album arrive le 20 novembre avec 34 chansons originales. L’Original Score de Justice reste annoncé pour le 11 décembre ; disponibilité physique et conditions locales sont à vérifier.",
     "title": "GTA VI: THE ALBUM",
     "cover": "GTA VI: THE ALBUM",
