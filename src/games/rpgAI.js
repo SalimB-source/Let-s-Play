@@ -4,6 +4,7 @@ import { sortTransfere } from './rpgSortsTransferes.js';
 import { ascensionDisponible, combinaisonsAscension } from './rpgAscension.js';
 import { rpgCarteEmbuscade } from './rpgEmbuscade.js';
 import { invocationPossible, rpgInvocationSpecialeSurSonTour, retoursAuDeckInvocation, retourDeckAdmissible, sacrificesInvocation, victimesInvocation, ligneQuotaInvocation } from './rpgInvocation.js';
+import { casesLibresPour, ligneDePose, ligneDe, RPG_LIGNES_CHAMP_MAX, RPG_LIGNE_FOND } from './rpgLignes.js';
 import { ciblesDefenseur, estDefenseur } from './rpgDefenseur.js';
 import { plafondSoinCreature, defenseSansArmure, armureRestante } from './rpgArmure.js';
 /**
@@ -1780,7 +1781,16 @@ function scoreCarte(duel, cote, carte, profil, rng, ciblesCondamnees = null) {
       ? (camp.creatures.some((entite) => duelCardById(entite.carteId)?.kind !== 'site') ? 11 : 5)
       : carte.site?.recompense === 'effets' ? 7 + (carte.site.effets?.length ?? 0) * 1.5
         : Math.max(0, Number(carte.site?.pioche) || 0) * 3.2;
-    return { score: Math.max(0.5, valeurFinale - attente * 0.8 - cout * 0.25), cibleId: null };
+    let score = Math.max(0.5, valeurFinale - attente * 0.8 - cout * 0.25);
+    // Un site ne défend pas : quand l'adversaire attaque fort ou que le
+    // board est déjà plein, différer le site ne perd rien — l'IA doit
+    // préférer une créature qui réagit à la menace.
+    const menaceAdverse = duel[adv].creatures
+      .filter((entite) => (entite.atk ?? 0) > 0 && moteur.rpgPeutAttaquer(entite))
+      .reduce((somme, entite) => somme + (entite.atk ?? 0), 0);
+    const pvDefense = Math.max(0, camp.pv ?? 0) + (camp.bouclier ?? 0);
+    if (menaceAdverse >= pvDefense * 0.6 || camp.creatures.length >= 4) score *= 0.5;
+    return { score, cibleId: null };
   }
 
   // Créature ou héros : le corps sur la table, les arrivées modulent.
@@ -2116,6 +2126,19 @@ function scoreCarte(duel, cote, carte, profil, rng, ciblesCondamnees = null) {
   }
   // L'insaisissable refuse la cale adverse pour de bon.
   if (carte.insaisissable) score += 1;
+  // Menace adverse : un corps qui défend ou qui renforce le front prend de la
+  // valeur quand l'adversaire attaque — l'IA doit jouer ses créatures pour
+  // répondre, pas seulement accumuler des sites. Un défenseur ou un mur est
+  // encore plus précieux face à une table adverse pleine.
+  const menaceAdverse = duel[adv].creatures
+    .filter((entite) => (entite.atk ?? 0) > 0 && moteur.rpgPeutAttaquer(entite))
+    .reduce((somme, entite) => somme + (entite.atk ?? 0), 0);
+  const pvDefense = Math.max(0, camp.pv ?? 0) + (camp.bouclier ?? 0);
+  if (menaceAdverse >= pvDefense * 0.6 || duel[adv].creatures.length >= 4) {
+    score += 1.5;
+    if (estDefenseur(carte) || (carte.def ?? 0) >= 3) score += 1.5;
+    if (carte.distance || carte.coupRapide) score += 0.5; // un tireur soutient le front
+  }
   return { score, cibleId };
 }
 
@@ -2398,6 +2421,39 @@ function etincellePrepareSacrifice(duel, cote, carte, exclus) {
   }
 }
 
+/**
+ * Case de pose choisie par l'IA pour une créature qui entre en jeu.
+ * La **ligne est imposée par la fiche** (`ligneDePose`) ; l'IA choisit la
+ * **colonne**. Elle cale la créature dans une case libre de sa ligne, en
+ * privilégiant la cohésion de formation (voisinage d'alliés de même ligne)
+ * puis une case centrale — un défenseur au centre du front, un tireur au
+ * fond près des autres archers. `null` si la ligne est pleine.
+ */
+function emplacementIA(camp, carte, sansIds = []) {
+  const libres = casesLibresPour(camp, carte, RPG_LIGNES_CHAMP_MAX, sansIds);
+  if (!libres.length) return null;
+  const ligne = ligneDePose(carte);
+  const centre = ligne === RPG_LIGNE_FOND ? RPG_LIGNES_CASES + 1.5 : 1.5;
+  const allies = camp.creatures.filter((entite) => !sansIds.includes(entite.id)
+    && Number.isInteger(entite.emplacement));
+  let meilleure = libres[0];
+  let meilleurScore = -Infinity;
+  for (const index of libres) {
+    // Proximité du centre : une formation compacte, pas éparpillée.
+    let score = -Math.abs(index - centre) * 0.15;
+    // Cohésion : un allié de la même ligne sur une case adjacente renforce
+    // le front (défenseurs) ou le tir (archers), et protège le nouveau corps.
+    for (const allie of allies) {
+      if (ligneDe(allie) !== ligne) continue;
+      const distance = Math.abs(allie.emplacement - index);
+      if (distance === 1) score += 1.2;
+      else if (distance === 2) score += 0.4;
+    }
+    if (score > meilleurScore) { meilleurScore = score; meilleure = index; }
+  }
+  return meilleure;
+}
+
 /** Coups actuellement jouables, ordonnés par l'heuristique historique. */
 function candidatsCartesIA(duel, cote, options = {}) {
   const { profil, rng } = optionsIA(duel, cote, options);
@@ -2466,9 +2522,15 @@ function candidatsCartesIA(duel, cote, options = {}) {
       const allie = vue[cote].creatures.find((e) => e.id === evaluation.cibleId);
       if (allie) evaluation.score -= valeurEntite(allie);
     }
+    // L'IA choisit la colonne de pose de la créature qui entre en jeu : la
+    // ligne est imposée par la fiche, la case libre la mieux placée est choisie
+    // ici et transmise au moteur, au lieu de laisser le premier trou libre.
+    const emplacement = ['creature', 'hero'].includes(carte.kind)
+      ? emplacementIA(camp, carte, retourIds ?? []) : null;
     candidats.push({
       carteId,
       ...(retourIds.length ? { retourIds } : {}),
+      ...(emplacement !== null ? { emplacement } : {}),
       cibleId: evaluation.cibleId ?? null,
       cibleAllieeId: evaluation.cibleAllieeId ?? null,
       score: evaluation.score - retourIds.reduce((total, id) => {
@@ -2504,7 +2566,7 @@ function simulerCoupCarte(duel, cote, coup) {
     if (armeById(coup.carteId)) {
       resultat = moteur.rpgJouerArme(simulation, cote, coup.carteId, coup.cibleId);
     } else if (duelCardById(coup.carteId)) {
-      resultat = moteur.rpgJouerCreature(simulation, cote, coup.carteId, coup.cibleId, { retourIds: coup.retourIds ?? coup.sacrificeIds ?? null });
+      resultat = moteur.rpgJouerCreature(simulation, cote, coup.carteId, coup.cibleId, { retourIds: coup.retourIds ?? coup.sacrificeIds ?? null, emplacement: coup.emplacement ?? null });
     } else if (magieById(coup.carteId)) {
       resultat = moteur.rpgLancerMagie(
         simulation, cote, coup.carteId, coup.cibleId, coup.cibleAllieeId,
@@ -2616,7 +2678,7 @@ function djinnGagnantImmediat(duel, cote, candidats) {
         const probe = copierDuelPourRecherche(duel);
         let jets = 0;
         moteur.rpgReglerHasard(probe, () => { jets += 1; return 0.5; });
-        const pose = moteur.rpgJouerCreature(probe, cote, coup.carteId, coup.cibleId);
+        const pose = moteur.rpgJouerCreature(probe, cote, coup.carteId, coup.cibleId, { emplacement: coup.emplacement ?? null });
         if (!pose.ok || !pose.entite || jets || probe.renfortChoixEnAttente || probe.arriveeEnAttente
           || probe.effetCreatureEnAttente || probe.destructionsEnAttente?.length || probe.defausseEnAttente
           || probe.siteEnAttente || probe.boualemEnAttente || probe.annonce || probe.combatDeclare) continue;
