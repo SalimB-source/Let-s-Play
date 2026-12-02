@@ -1,0 +1,90 @@
+/* À la souris, la même main compacte qu'au doigt : faces de taille stable,
+   chevauchement et arc symétrique. Ni le mulligan ni les cartes du plateau
+   ne sont concernés. La grille ne crée pas de repère pour les vols fixes. */
+@media (hover: hover) and (pointer: fine) {
+  .rpg-battle:not(.rpg-battle--touch), .moba {
+    --rpg-main-largeur-pc: clamp(94px, min(11vw, 15dvh), 144px);
+  }
+  .moba { --rpg-main-largeur-pc: clamp(84px, min(10vw, 12.5dvh), 132px); }
+
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table .rpg-hand-dock {
+    left: 17%;
+    right: 17%;
+    width: auto;
+    max-width: none;
+    justify-content: center;
+    overflow: visible;
+  }
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table .rpg-hand-dock .rpg-hand,
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table .rpg-hand-dock .rpg-hand.is-main-impaire,
+  .moba .moba__hand .moba__hand-cards:has(> .moba__hand-item) {
+    display: grid;
+    grid-template-columns: repeat(var(--hand-count, 1), minmax(0, calc(var(--rpg-main-largeur-pc) * .72)));
+    justify-content: center;
+    align-items: end;
+    gap: 0;
+    width: calc(100% - var(--rpg-main-largeur-pc) - 48px);
+    max-width: none;
+    max-height: none;
+    margin-inline: auto;
+    box-sizing: border-box;
+    padding: 24px 0 36px;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .moba .moba__hand .moba__hand-cards:has(> .moba__hand-item) { padding: 12px 0 36px; }
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table .rpg-hand-dock :is(.rpg-hand__ecart, .rpg-hand__cale-fantome) { display: none; }
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table .rpg-hand-dock .rpg-hand > :is(.rpg-hand__card:not(.rpg-card-flight), .rpg-hand__pile, .rpg-hand__flight-placeholder),
+  .moba .moba__hand .moba__hand-cards > .moba__hand-item {
+    position: relative;
+    flex: none;
+    width: var(--rpg-main-largeur-pc);
+    max-width: none;
+    min-width: 0;
+    margin: 0;
+    justify-self: center;
+    pointer-events: auto;
+  }
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table .rpg-hand-dock .rpg-hand__pile > .rpg-hand__card:not(.rpg-card-flight) {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table .rpg-hand-dock .rpg-hand__card:not(.rpg-card-flight),
+  .moba .moba__hand .moba__hand-item {
+    --hand-fan-step: min(5deg, calc(28deg / max(1, var(--hand-count, 1) - 1)));
+    --hand-fan-spread: 0px;
+    --hand-fan-angle: calc(var(--hand-fan, 0) * var(--hand-fan-step));
+    --hand-fan-drop: min(calc(var(--hand-fan-arc, 0) * 1%), 12px);
+    --hand-fan-lift: 0px;
+    --hand-fan-scale: 1;
+    transform-origin: 50% 100%;
+    transform: translateY(calc(var(--hand-fan-drop) - var(--hand-fan-lift))) rotate(var(--hand-fan-angle)) scale(var(--hand-fan-scale));
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table .rpg-hand-dock .rpg-hand__card:not(.rpg-card-flight) {
+    aspect-ratio: 4 / 5;
+    height: auto;
+    min-height: 0;
+  }
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table .rpg-hand-dock .rpg-hand__card:is(:hover, :focus-visible):not(:disabled):not(.rpg-card-flight),
+  .moba .moba__hand .moba__hand-item:is(:hover, :focus-within) {
+    --hand-fan-lift: 32px;
+    --hand-fan-scale: 1.06;
+    z-index: 8;
+  }
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table .rpg-hand-dock .rpg-hand__card.is-targeting:not(.rpg-card-flight),
+  .moba .moba__hand .moba__hand-item:has(.is-selected) {
+    --hand-fan-lift: 40px;
+    --hand-fan-scale: 1.06;
+    z-index: 9;
+  }
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table .rpg-hand-dock .rpg-hand__card.is-dragging:not(.rpg-card-flight) {
+    --hand-fan-lift: 26px;
+    --hand-fan-scale: .94;
+  }
+  /* La rotation appartient à l'enveloppe Conquête, pas deux fois à la face. */
+  .moba .moba__hand .moba__hand-item .moba__real-hand,
+  .moba .moba__hand .moba__hand-item .moba__real-hand:hover:not(:disabled),
+  .moba .moba__hand .moba__hand-item .moba__real-hand.is-selected { transform: none; }
+}

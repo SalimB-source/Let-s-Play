@@ -1,0 +1,111 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import puppeteer from 'puppeteer-core';
+import chromium from '@sparticuz/chromium';
+
+const lire = nom => readFileSync(new URL(`../src/games/${nom}`, import.meta.url), 'utf8');
+const feuilles = [...new Set(['RpgMobaBoard.jsx', 'RpgDuelPage.jsx'].flatMap(nom =>
+  [...lire(nom).matchAll(/import '\.\/(.*?\.css)';/g)].map(([, css]) => css)))];
+// Le binaire Chromium sans périphérique annonce pointer:none/hover:none.
+// Simuler ici les seules capacités de la souris dans les media queries ;
+// dimensions, cascade et interactions restent celles des feuilles réelles.
+const css = feuilles.map(lire).join('\n')
+  .replace(/\(hover:\s*none\)|\(pointer:\s*coarse\)/g, '(min-width: 99999px)')
+  .replace(/\(hover:\s*hover\)|\(pointer:\s*fine\)/g, '(min-width: 0px)');
+
+function fixture(nombre, moba = false, vol = false, piles = true) {
+  const cartes = Array.from({ length: nombre }, (_, index) => {
+    const place = index - (nombre - 1) / 2;
+    const variables = `--hand-fan:${place};--hand-fan-arc:${place * place}`;
+    if (moba) return `<div class="moba__hand-item" style="${variables}"><button class="moba__real-hand rpg-hand__card rpg-hand__card--img" data-index="${index}">${index}</button></div>`;
+    const contenu = `<button class="rpg-hand__card rpg-hand__card--img${index === 2 ? ' is-targeting' : ''}" data-index="${index}" style="${variables}">${index}</button>`;
+    if (index === 1 && vol) return `<span class="rpg-hand__pile"><button class="rpg-hand__card rpg-card-flight" style="position:fixed;left:20px;top:20px;width:80px;height:100px;${variables}">vol</button><span class="rpg-hand__flight-placeholder" style="width:80px;height:100px"></span></span>`;
+    if (!piles) return contenu;
+    return `${index === 3 ? '<span class="rpg-hand__ecart"></span>' : ''}<span class="rpg-hand__pile">${contenu}${index === 1 ? '<span class="rpg-hand__pile-count">×3</span>' : ''}</span>`;
+  }).join('');
+  const main = moba
+    ? `<div class="moba"><section class="moba__hand"><div class="moba__hand-cards" style="--hand-count:${nombre}">${cartes}</div></section></div>`
+    : `<div class="rpg-battle" data-scene="duel" data-mode-mana="essai"><div class="card-table"><div class="rpg-hand-dock"><div class="rpg-hand is-main-impaire" style="--hand-count:${nombre}"><span class="rpg-hand__cale-fantome"></span>${cartes}</div></div></div></div>`;
+  return `<style>${css}</style><style>
+    body { margin:0; }
+    :root { --display:system-ui; --mono:monospace; }
+    /* Le harnais fixe uniquement la surface et le dock. Les dimensions et
+       transformations des cartes restent celles de toutes les feuilles réelles. */
+    .rpg-battle[data-scene="duel"] .card-table,
+    .moba { position:relative; display:block; width:100vw; height:100dvh; padding:0; margin:0; }
+    .rpg-battle[data-scene="duel"] .card-table > .rpg-hand-dock { bottom:8px; }
+    .moba .moba__hand { left:17%; right:17%; bottom:8px; height:21%; }
+    .rpg-hand__card, .moba__hand-item { transition:none; }
+    .rpg-hand__card, .moba__real-hand { background:#423050; color:white; }
+  </style>${main}`;
+}
+
+test('PC : main en éventail centrée, grandes cartes qui se chevauchent sans rognage', async () => {
+  const browser = await puppeteer.launch({ args: chromium.args, executablePath: process.env.PUPPETEER_EXECUTABLE_PATH ?? await chromium.executablePath(), headless: true });
+  try {
+    const page = await browser.newPage();
+    await page.setRequestInterception(true);
+    page.on('request', req => req.abort());
+    for (const [width, height] of [[1024, 768], [1366, 768], [1920, 1080]]) {
+      await page.setViewport({ width, height, isMobile: false, hasTouch: false });
+      for (const moba of [false, true]) for (const nombre of [1, 4, 5, 8, 12]) {
+        await page.setContent(fixture(nombre, moba));
+        const valeurs = await page.evaluate(() => [...document.querySelectorAll('[data-index]')].map(carte => {
+          const r = carte.getBoundingClientRect(), s = getComputedStyle(carte);
+          const t = new DOMMatrix(getComputedStyle(carte.closest('.moba__hand-item') ?? carte).transform);
+          let point = null;
+          for (let y = Math.max(0, r.top); !point && y < Math.min(innerHeight, r.bottom); y += 4) {
+            for (let x = Math.max(0, r.left); x < Math.min(innerWidth, r.right); x += 4) {
+              if (document.elementFromPoint(x, y)?.closest('[data-index]') === carte) { point = { x, y }; break; }
+            }
+          }
+          return { largeur: parseFloat(s.width), hauteur: parseFloat(s.height), left: r.left, right: r.right, bottom: r.bottom, point,
+            angle: Math.atan2(t.b, t.a) * 180 / Math.PI };
+        }));
+        const contexte = `${width}×${height}, ${nombre}, ${moba ? 'Conquête' : 'Duel/PvP'}`;
+        for (const carte of valeurs) {
+          assert.ok(carte.largeur >= 84, `pas de miniaturisation (${carte.largeur}px) : ${contexte}`);
+          assert.ok(carte.hauteur >= carte.largeur * 1.2, `face 4:5 : ${contexte}`);
+          assert.ok(carte.left >= 0 && carte.right <= width && carte.bottom <= height, `pas de rognage ${JSON.stringify(carte)} : ${contexte}`);
+          assert.ok(carte.point, `chaque carte accessible : ${contexte}`);
+        }
+        assert.ok(Math.abs((valeurs[0].left + valeurs.at(-1).right) / 2 - width / 2) < 2, `éventail centré : ${contexte}`);
+        if (nombre > 1) {
+          assert.ok(valeurs[0].angle < -1 && valeurs.at(-1).angle > 1, `inclinaison symétrique : ${contexte}`);
+          assert.ok(valeurs[0].right > valeurs[1].left, `chevauchement comme sur mobile : ${contexte}`);
+        }
+      }
+    }
+    // DOM sans piles (main classique), puis survol, focus clavier et vol fixe.
+    await page.setContent(fixture(5, false, false, false));
+    assert.equal(await page.$eval('.rpg-hand', el => getComputedStyle(el).display), 'grid');
+    const mesure = () => page.$eval('[data-index="0"]', el => ({ top: el.getBoundingClientRect().top, width: el.getBoundingClientRect().width, z: +getComputedStyle(el).zIndex || 0 }));
+    const repos = await mesure();
+    const point = await page.$eval('[data-index="0"]', el => {
+      const r = el.getBoundingClientRect();
+      for (let y = r.top + 4; y < r.bottom; y += 4) for (let x = r.left + 4; x < r.right; x += 4) {
+        if (document.elementFromPoint(x, y)?.closest('[data-index]') === el) return { x, y };
+      }
+    });
+    await page.mouse.move(point.x, point.y);
+    await page.waitForFunction(top => document.querySelector('[data-index="0"]').getBoundingClientRect().top < top - 20, {}, repos.top);
+    const survol = await mesure();
+    assert.ok(survol.top < repos.top - 20, `la carte monte au survol : ${JSON.stringify({ repos, survol })}`);
+    assert.ok(survol.z >= 8, 'elle passe devant ses voisines');
+    await page.mouse.move(0, 0);
+    await page.waitForFunction(top => document.querySelector('[data-index="0"]').getBoundingClientRect().top >= top - 1, {}, repos.top);
+    await page.focus('[data-index="0"]');
+    await page.waitForFunction(top => document.querySelector('[data-index="0"]').getBoundingClientRect().top < top - 20, {}, repos.top);
+    assert.ok((await mesure()).top < repos.top - 20, 'même accès au clavier');
+    await page.$eval('[data-index="0"]', el => el.addEventListener('click', () => el.dataset.clique = 'oui'));
+    await page.click('[data-index="0"]');
+    assert.equal(await page.$eval('[data-index="0"]', el => el.dataset.clique), 'oui');
+    await page.setContent(fixture(5, false, true));
+    const vol = await page.$eval('.rpg-card-flight', el => ({ position: getComputedStyle(el).position, top: el.getBoundingClientRect().top }));
+    assert.equal(vol.position, 'fixed');
+    assert.ok(vol.top < 50, 'la grille ne capture pas les vols fixes');
+    assert.equal(await page.$eval('.rpg-hand__cale-fantome', el => getComputedStyle(el).display), 'none');
+    assert.equal(await page.$eval('.rpg-hand__ecart', el => getComputedStyle(el).display), 'none');
+  } finally { await browser.close(); }
+});

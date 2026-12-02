@@ -97,6 +97,7 @@ import { rpgProchainRevenuOr } from './rpgRevenuOr.js';
 import './rpg-mobile-immersif.css';
 import './rpgMobaHistoire.css';
 import './rpg-main-eventail-mobile.css';
+import './rpg-main-eventail-pc.css';
 
 // Chaque cible conserve son propre délai : un effet récent ne doit ni
 // interrompre ceux des autres cibles, ni être effacé par un ancien minuteur.
