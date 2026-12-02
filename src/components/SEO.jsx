@@ -87,7 +87,7 @@ const pageMeta = {
     type: 'website',
   },
   '/dz-dev': {
-    title: 'Dz DEV — Les développeurs de jeux vidéo algériens — Let’s Play',
+    title: 'Dz Game Dev — Les développeurs de jeux vidéo algériens — Let’s Play',
     description: 'Un répertoire des studios et développeurs de jeux vidéo algériens. Premier portrait : HicoSoft Studio, basé à Alger.',
     image: 'hicosoft-studio-lets-play.jpg',
     type: 'website',
@@ -98,7 +98,7 @@ const pageMeta = {
     image: 'hicosoft-studio-lets-play.jpg',
     type: 'article',
     published: '2026-10-18',
-    section: 'Dz DEV',
+    section: 'Dz Game Dev',
   },
   '/quizz': {
     title: 'Quizz gaming & quizz du jour — Let’s Play',

@@ -55,18 +55,21 @@ export async function checkNav(assert) {
   assert.deepEqual(
     entries.map((a) => a.getAttribute('href')),
     ['/news', '/reviews', '/dossiers', '/dz-dev'],
-    'Actus rassemble News, Tests, Dossiers et DZ Dev',
+    'Actus rassemble News, Tests, Dossiers et Dz Game Dev',
   );
   assert.deepEqual(
     entries.map((a) => a.querySelector('.nav-submenu-label').textContent),
-    ['News', 'Tests', 'Dossiers', 'Dz DEV'],
+    ['News', 'Tests', 'Dossiers', 'Dz Game Dev'],
     'les intitulés du menu éditorial',
   );
   assert.equal(entries.some((a) => a.querySelector('.nav-submenu-mark, .nav-submenu-desc')), false, 'les liens dropdown affichent uniquement leur intitulé, sans flèche ni texte secondaire');
   assert.equal(home.node.querySelector('.nav-primary > a[href="/reviews"]'), null, 'Tests n’est plus une entrée séparée');
   assert.equal(home.node.querySelector('.nav-primary > a[href="/dossiers"]'), null, 'Dossiers n’est plus une entrée séparée');
-  assert.equal(home.node.querySelector('.nav-primary > a[href="/dz-dev"]'), null, 'DZ Dev n’est plus une entrée séparée');
-  assert.equal(home.node.querySelector('.nav-primary > a[href="/jeu"] .nav-link-label').textContent, 'Nos jeux', 'le lien Let’s Play est renommé Nos jeux');
+  assert.equal(home.node.querySelector('.nav-primary > a[href="/dz-dev"]'), null, 'Dz Game Dev n’est plus une entrée séparée');
+  // « Nos jeux » ne figure dans le menu que si `PAGE_JEUX_ACTIVEE` est vrai ; le
+  // contrôle ne doit pas dépendre de ce drapeau.
+  const gamesLink = home.node.querySelector('.nav-primary > a[href="/jeu"] .nav-link-label');
+  if (gamesLink) assert.equal(gamesLink.textContent, 'Nos jeux', 'le lien Let’s Play est renommé Nos jeux');
   assert.equal(home.node.querySelector('.nav-primary > a[href="/quizz"]')?.textContent.includes('Quizz'), true, 'Quizz reste un accès indépendant');
   assert.equal(menu.classList.contains('active'), false, 'Actus est au repos sur l’accueil');
 

@@ -84,11 +84,11 @@ export default function DzDevHicosoft() {
   return (
     <main className="dzdev-page dzdev-article">
       <header className="dzdev-article-hero wrap">
-        <div className="section-label"><span>DZ DEV / PORTRAIT 01</span><span>INDUSTRIE ALGÉRIENNE</span></div>
+        <div className="section-label"><span>DZ GAME DEV / PORTRAIT 01</span><span>INDUSTRIE ALGÉRIENNE</span></div>
         <p className="eyebrow"><span className="live-dot" /> STUDIO DE DÉVELOPPEMENT · ALGER</p>
         <h1>HICOSOFT<br /><em>STUDIO.</em></h1>
         <p className="dzdev-article-dek">À Chéraga, dans la région d’Alger, HicoSoft Studio rassemble développement, game design et art autour de jeux pensés depuis l’Algérie.</p>
-        <div className="dzdev-byline"><span>PORTRAIT DZ DEV Nº 01</span><span>HICOSOFT STUDIO</span></div>
+        <div className="dzdev-byline"><span>PORTRAIT DZ GAME DEV Nº 01</span><span>HICOSOFT STUDIO</span></div>
       </header>
 
       <StudioTrailer />
@@ -130,7 +130,7 @@ export default function DzDevHicosoft() {
         </section>
 
         <footer className="dzdev-article-footer">
-          <Link className="button button-ghost" to="/dz-dev">← Retour à Dz DEV</Link>
+          <Link className="button button-ghost" to="/dz-dev">← Retour à Dz Game Dev</Link>
           <span>FIN DU PORTRAIT 01</span>
         </footer>
       </article>

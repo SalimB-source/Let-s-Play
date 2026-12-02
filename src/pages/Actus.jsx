@@ -12,7 +12,7 @@ const copyByLanguage = {
       { title: 'News', category: 'À LA UNE', description: 'Les dernières actualités gaming, cinéma, séries et tech.', href: '/news', icon: 'news', tone: 'news' },
       { title: 'Tests', category: 'ON A JOUÉ', description: 'Nos avis, analyses et verdicts sur les jeux du moment.', href: '/reviews', icon: 'tests', tone: 'tests' },
       { title: 'Dossiers', category: 'GRAND FORMAT', description: 'Des enquêtes et des récits pour explorer la culture gaming.', href: '/dossiers', icon: 'dossiers', tone: 'dossiers' },
-      { title: 'DZ Dev', category: 'SCÈNE ALGÉRIENNE', description: 'À la rencontre des studios et créateurs de jeux en Algérie.', href: '/dz-dev', icon: 'dzdev', tone: 'dzdev' },
+      { title: 'DZ Game Dev', category: 'SCÈNE ALGÉRIENNE', description: 'À la rencontre des studios et créateurs de jeux en Algérie.', href: '/dz-dev', icon: 'dzdev', tone: 'dzdev' },
     ],
   },
   en: {
@@ -23,7 +23,7 @@ const copyByLanguage = {
       { title: 'News', category: 'LATEST', description: 'The latest in gaming, film, series, and technology.', href: '/news', icon: 'news', tone: 'news' },
       { title: 'Reviews', category: 'WE PLAYED', description: 'Our reviews, analysis, and verdicts on new games.', href: '/reviews', icon: 'tests', tone: 'tests' },
       { title: 'Features', category: 'IN DEPTH', description: 'Stories and investigations exploring gaming culture.', href: '/dossiers', icon: 'dossiers', tone: 'dossiers' },
-      { title: 'DZ Dev', category: 'ALGERIAN SCENE', description: 'Meet the studios and game creators building in Algeria.', href: '/dz-dev', icon: 'dzdev', tone: 'dzdev' },
+      { title: 'DZ Game Dev', category: 'ALGERIAN SCENE', description: 'Meet the studios and game creators building in Algeria.', href: '/dz-dev', icon: 'dzdev', tone: 'dzdev' },
     ],
   },
   ar: {
@@ -34,7 +34,7 @@ const copyByLanguage = {
       { title: 'أخبار', category: 'الأحدث', description: 'آخر أخبار الألعاب والسينما والمسلسلات والتقنية.', href: '/news', icon: 'news', tone: 'news' },
       { title: 'مراجعات', category: 'جرّبناها', description: 'آراؤنا وتحليلاتنا حول أحدث الألعاب.', href: '/reviews', icon: 'tests', tone: 'tests' },
       { title: 'ملفات', category: 'قراءة معمّقة', description: 'قصص وتحقيقات تستكشف ثقافة الألعاب.', href: '/dossiers', icon: 'dossiers', tone: 'dossiers' },
-      { title: 'DZ Dev', category: 'المشهد الجزائري', description: 'تعرّف إلى استوديوهات ومطوري الألعاب في الجزائر.', href: '/dz-dev', icon: 'dzdev', tone: 'dzdev' },
+      { title: 'DZ Game Dev', category: 'المشهد الجزائري', description: 'تعرّف إلى استوديوهات ومطوري الألعاب في الجزائر.', href: '/dz-dev', icon: 'dzdev', tone: 'dzdev' },
     ],
   },
 };
