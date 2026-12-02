@@ -47,5 +47,5 @@ export function cinematiqueCombatClassique(combat, cote, resultat, positions, no
   const dy = source && destination ? (destination.y - source.y) * .8 : 0;
   const projectileRate = rate && source && destination ? { variante: 'ciblee', x: source.x, y: source.y, dx, dy,
     angle: Math.atan2(dy, dx) * 180 / Math.PI } : null;
-  return { positions, source, destination, tirCible, impacts, annonce, choc, projectileRate };
+  return { positions, source, destination, cibleAvatar: !cibleId, tirCible, impacts, annonce, choc, projectileRate };
 }

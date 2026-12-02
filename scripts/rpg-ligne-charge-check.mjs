@@ -5,7 +5,7 @@
  *
  * Effet purement visuel : le moteur ne sait rien de la ligne. La page fige la
  * géométrie sur l'instantané d'avant combat (centre de l'attaquant vers une
- * créature ou la plaque du sorcier), puis trace un trait en `scaleX` de 220 ms
+ * créature, jamais la plaque du sorcier), puis trace un trait en `scaleX` de 220 ms
  * qui s'efface avant la fin du geste (420 ms au total). Transform et opacity
  * seulement, minuteurs annulables, rien en mouvement réduit, et jamais de
  * porte sur les actions : le bond part en même temps, la ligne ne l'attend pas.
@@ -72,8 +72,8 @@ function verifierLigne(html, cote, cibleType, depart) {
   }
 }
 verifierLigne(smoke.rendreLigneVersCreature(), 'joueur', 'creature', { x: 160, y: 430 });
-verifierLigne(smoke.rendreLigneVersPlaque(), 'joueur', 'sorcier', { x: 160, y: 430 });
-verifierLigne(smoke.rendreLigneEnnemie(), 'sorcier', 'sorcier', { x: 240, y: 170 });
+assert.equal(smoke.rendreLigneVersPlaque(), '', 'aucune flèche vers l’avatar du sorcier');
+assert.equal(smoke.rendreLigneEnnemie(), '', 'aucune flèche vers l’avatar du joueur');
 
 // ── 2. La feuille : tracé 220 ms, sable, sans layout, hors des slices gardés ─
 const positionBloc = css.indexOf('.rpg-ligne-charge {');
@@ -114,9 +114,7 @@ assert.match(page, /const chargeTimersRef = useRef\(\[\]\);/, 'les minuteries so
 assert.match(page, /const geometrieLigneCharge = \(attaquantId, cible, cote, instantane\) => \{/,
   'la géométrie est calculée dans un helper dédié, à partir de l’instantané d’avant combat');
 const blocGeometrie = page.slice(page.indexOf('const geometrieLigneCharge'), page.indexOf('const declencherLignesCharge'));
-assert.match(blocGeometrie, /if \(cible === 'sorcier'\)/, 'une attaque directe vise la plaque du sorcier défenseur');
-assert.match(blocGeometrie, /\.rpg-wizard-plate--ennemi'/, 'un attaquant joueur pointe vers la plaque ennemie');
-assert.match(blocGeometrie, /\.rpg-wizard-plate--joueur'/, 'un attaquant adverse pointe vers la plaque du joueur');
+assert.doesNotMatch(blocGeometrie, /rpg-wizard-plate/, 'aucune géométrie de charge vers les avatars');
 assert.match(blocGeometrie, /instantane\.find\(\(entite\) => entite\.entityId === entiteId && !entite\.isTerrain\)/,
   'les centres des créatures viennent de l’instantané, pas d’un nouveau mesurage pendant le bond');
 assert.match(blocGeometrie, /Math\.hypot\(arrivee\.x - depart\.x, arrivee\.y - depart\.y\)/, 'la longueur est la distance réelle');
@@ -127,8 +125,9 @@ assert.match(page, /const declencherLignesCharge = \(cote, attaquantsIds, cibles
 assert.match(page, /if \(animationsReduites\(\) \|\| !Array\.isArray\(attaquantsIds\) \|\| !attaquantsIds\.length\) return;/,
   'pas de ligne en mouvement réduit, pas de ligne sans attaquant, et jamais d’effet sur l’action');
 assert.match(page, /const cible = ciblesParId\?\.\[attaquantId\] \?\? 'sorcier';/,
-  'sans cible nommée, la ligne va à la plaque : une attaque directe reste lisible');
-assert.match(page, /cibleType: cible === 'sorcier' \? 'sorcier' : 'creature'/, 'la nature de cible est conservée pour la feuille');
+  'sans cible nommée, l’attaque est directe et ne doit produire aucune ligne');
+assert.match(page, /if \(cible === 'sorcier'\) return \[\];/, 'les attaques directes sont exclues avant de créer un effet ou un minuteur');
+assert.match(page, /cibleType: 'creature'/, 'seules les créatures restent destinataires de lignes');
 assert.match(page, /window\.setTimeout\(\(\) => \{[\s\S]*?setLignesCharge\(\(current\) => current\.filter\(\(autre\) => autre\.effectId !== effet\.effectId\)\);[\s\S]*?\}, dureeAnimation\(DUREE_LIGNE_CHARGE\)\);/,
   'chaque ligne se retire toute seule au bout du geste');
 assert.match(page, /chargeTimersRef\.current\.forEach\(\(id\) => window\.clearTimeout\(id\)\);/,
@@ -138,12 +137,12 @@ assert.match(page, /setLignesCharge\(\(current\) => nettoyerFantomes\(current\)\
 
 // Les deux résolutions tracent la ligne AVANT le bond (animerModificationsChamp).
 const blocJoueur = page.slice(page.indexOf("const ciblesChargeJoueur"), page.indexOf("animerModificationsChamp(champAvantAttaque, attaquantsVivants, debutJournalDestructions);", page.indexOf("const ciblesChargeJoueur")));
-assert.match(blocJoueur, /combat\.ciblesAttaque\?\.\[id\] \?\? blocages\[id\]\?\.\[0\] \?\? 'sorcier'/,
-  'côté joueur : cible désignée, puis premier bloqueur, puis la plaque');
+assert.match(blocJoueur, /combat\.ciblesAttaque\?\.\[id\] \?\? \(res\.resume\.attaquantsLiberes\?\.includes\(id\) \? 'sorcier' : blocages\[id\]\?\.\[0\]\) \?\? 'sorcier'/,
+  'côté joueur : cible désignée, attaquant libéré vers le sorcier, puis premier bloqueur');
 assert.match(blocJoueur, /declencherLignesCharge\('joueur', attaquantsVivants, ciblesChargeJoueur, champAvantAttaque\);/,
   'la ligne du joueur part sur l’instantané d’avant combat, avant le bond');
 const blocEnnemi = page.slice(page.indexOf("const ciblesChargeEnnemie"), page.indexOf("animerModificationsChamp(champAvantAttaque, attaquantsVivants, debutJournalDestructions);", page.indexOf("const ciblesChargeEnnemie")));
-assert.match(blocEnnemi, /combatEntrant\.ciblesAttaque\?\.\[id\] \?\? blocages\[id\]\?\.\[0\] \?\? 'sorcier'/,
+assert.match(blocEnnemi, /combatEntrant\.ciblesAttaque\?\.\[id\] \?\? \(res\.resume\.attaquantsLiberes\?\.includes\(id\) \? 'sorcier' : blocages\[id\]\?\.\[0\]\) \?\? 'sorcier'/,
   'côté sorcier : même ordre de priorité des cibles');
 assert.match(blocEnnemi, /declencherLignesCharge\('sorcier', attaquantsVivants, ciblesChargeEnnemie, champAvantAttaque\);/,
   'les attaques ennemies annoncent elles aussi leur cible avant le bond');
@@ -159,4 +158,4 @@ assert.equal(engine.includes('LigneCharge'), false, 'aucun composant visuel dans
 assert.equal(engine.includes('rpg-ligne'), false, 'aucune classe d’animation dans le moteur');
 assert.equal(engine.includes('ligne de charge'), false, 'le moteur ne connaît pas la ligne : il produit l’attaque, la page l’illustre');
 
-console.log('✓ Ligne de charge : à chaque résolution de combat, un trait ocre se trace de l’attaquant vers sa cible (créature désignée, premier bloqueur ou plaque du sorcier) en 220 ms sur 420 ms de vie, avant le bond, dans les deux camps — géométrie figée sur l’instantané d’avant combat, transform/opacité seulement, aucun changement moteur, minuteurs annulés au démontage, au reset et par le chien de garde, rien en mouvement réduit');
+console.log('✓ Ligne de charge : tracé conservé entre créatures, aucun tracé vers les avatars dans les deux camps ; géométrie et minuteurs inchangés pour les créatures, aucun changement moteur');
