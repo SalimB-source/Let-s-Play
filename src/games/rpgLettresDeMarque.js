@@ -154,7 +154,7 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
     flavor: 'Une voile, une mèche, une promesse.',
   }),
   carte({
-    id: 'tercio-de-cuivre', distance: true,
+    id: 'tercio-de-cuivre', blocage: true, defenseur: true,
     activation: { nom: 'Solde du tercio', cible: 'aucune', effet: { type: 'gain-or', amount: 1 } },
     name: 'Tercio de cuivre',
     cost: 3,
@@ -163,7 +163,7 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
     rarity: 'commune',
     croissanceTour: { atk: 1, maximum: 3 },
     typeLine: 'Créature — Humain · Tercio',
-    text: 'Au début de chacun de vos tours, le Tercio gagne +1/+0, jusqu’à +3/+0.',
+    text: 'Blocage. Défenseur. Au début de chacun de vos tours, le Tercio gagne +1/+0, jusqu’à +3/+0.',
     flavor: 'Personne n’aboie sur un pont de cuivre.',
   }),
   carte({
