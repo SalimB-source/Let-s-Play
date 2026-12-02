@@ -52,7 +52,7 @@ export default function TestArticle(){
           <div className="article-byline"><span>{a.byline || c.byline}</span><span>{a.readTime || 7} {c.readLabel}</span><span className="article-platforms">{a.platforms}</span></div>
         </div>
         <div className="article-cover hud-frame">
-          <img src={a.image} alt={a.alt} />
+          <img src={a.image} alt={a.alt} style={a.imagePosition ? { objectPosition: a.imagePosition } : undefined} />
           <div><small>{a.coverKicker}</small><strong>{COVER_NAMES[a.slug] || a.name}</strong></div>
         </div>
       </div>
