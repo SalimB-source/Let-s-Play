@@ -197,7 +197,7 @@ import { rpgACarteUneVoix, rpgArrivalVoiceUrl, rpgArriveesSansVoix, rpgRetoursTe
 import { rpgCombatSound, rpgFireSoundFor } from './rpgFireAudio.js';
 import { sonArriveeALaDesignation, sonArriveeAuPose } from './rpgArriveeAudio.js';
 import { sonSortAuLancement } from './rpgSortAudio.js';
-import { rpgSonsResolutionCombat, rpgVagueAnnonceAcier } from './rpgAttackAudio.js';
+import { rpgSonsResolutionCombat, rpgSonsAttaquesRateesAnimations, rpgVagueAnnonceAcier } from './rpgAttackAudio.js';
 import { rpgBouclierVientDeRompre } from './rpgShieldAudio.js';
 import { rpgApercuBlocages, rpgCiblesFlechesAttaque, rpgSortBloqueParBouclier } from './rpgCombatIndications.js';
 import { rpgBilanDuel } from './rpgBilanDuel.js';
@@ -7182,6 +7182,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     pvpSeqAppliqueRef.current = pvp.seq ?? pvpSeqAppliqueRef.current;
 
     animerModificationsChamp(champAvant, entrant.combatDeclare?.attaquants ?? [], 0);
+    // En PvP la résolution est faite par l'arbitre : seul le journal reçu
+    // contient le raté, pas le résumé local d'une résolution de combat.
+    for (const son of rpgSonsAttaquesRateesAnimations(entrant.combatAnimations, champAvant.combatAnimationIds)) jouerSfx(son.nom, son.delai);
     const direct = avant.combatDeclare?.cibleIndividuelle?.cibleId === null && !entrant.combatDeclare;
     if (campTouche(avant.joueur, entrant.joueur)) declencherImpactEcran('received', { attaqueDirecte: direct });
     if (campTouche(avant.sorcier, entrant.sorcier)) declencherImpactEcran('dealt', { attaqueDirecte: direct });
@@ -9167,6 +9170,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
             prochain.fenetreReponse = true;
           }
           const avant = duelRef.current;
+          // La réponse à notre intention peut elle aussi résoudre le combat :
+          // elle est appliquée avant la notification de synchronisation PvP.
+          const animationsDejaVues = new Set((avant?.combatAnimations ?? []).map((animation) => animation.id));
+          for (const son of rpgSonsAttaquesRateesAnimations(prochain.combatAnimations, animationsDejaVues)) jouerSfx(son.nom, son.delai);
           jouerVoixArrivees(rpgRetoursTenaciteEntreEtats(avant, prochain));
           if (intention.type === 'bloquer' && avant?.combatDeclare) {
             const direct = avant.combatDeclare.cibleIndividuelle?.cibleId === null && !prochain.combatDeclare;
@@ -13474,6 +13481,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
             duelRef.current = structuredClone(reponse.etat);
             pvpSeqAppliqueRef.current = reponse.seq ?? pvpSeqAppliqueRef.current;
             animerModificationsChamp(champAvantAttaque, ids, 0);
+            for (const son of rpgSonsAttaquesRateesAnimations(reponse.etat.combatAnimations, champAvantAttaque.combatAnimationIds)) jouerSfx(son.nom, son.delai);
             if (campTouche(avant?.sorcier, reponse.etat.sorcier)) declencherImpactEcran('dealt', { attaqueDirecte: true });
             if (campTouche(avant?.joueur, reponse.etat.joueur)) declencherImpactEcran('received', { attaqueDirecte: true });
           }

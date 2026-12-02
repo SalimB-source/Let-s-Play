@@ -74,7 +74,7 @@ export function rpgFrappesCibleesTirees(resume) {
  * Les sons d'une résolution de combat, dans l'ordre d'écoute :
  * `[{ nom, delai, fleches, touchees }]`. Un duel sans frappe ciblée ni corps à
  * corps (toutes les proies disparues, tout le monde gelé) ne sonne pas ici.
- * Les tirs sont regroupés par issue : whoosh de touche puis whoosh de raté.
+ * Le whoosh de touche précède les whooshes décalés des attaques ratées.
  *
  * `sonMelee` laisse la page passer le souffle de l'élément quand une capacité
  * de combat qui blesse se déclenche ; les deux whooshes restent dédiés aux
@@ -90,6 +90,12 @@ export function rpgSonsResolutionCombat(resume, {
   const tirees = rpgFrappesCibleesTirees(resume);
   const touchees = tirees.filter((coup) => !coup?.rate);
   const ratees = tirees.filter((coup) => coup?.rate);
+  // Le combat individuel signale également un tir à distance non ciblé dans
+  // attaquesRatees (et dans paires, malgré l'absence de choc). Une Attaque
+  // ciblée ratée existe dans les deux listes : ne la jouer qu'une fois.
+  const idsCibles = new Set((resume?.coupsRapides ?? []).map((coup) => coup?.attaquantId).filter(Boolean));
+  const autresRatees = (resume?.attaquesRatees ?? []).filter((coup) => !coup?.annule
+    && !idsCibles.has(coup?.attaquantId));
   if (touchees.length && sonFleche) {
     sons.push({
       nom: sonFleche,
@@ -98,16 +104,23 @@ export function rpgSonsResolutionCombat(resume, {
       touchees: touchees.length,
     });
   }
-  if (ratees.length && sonFlecheRatee) {
+  if (sonFlecheRatee) for (const [index] of [...ratees, ...autresRatees].entries()) {
     sons.push({
       nom: sonFlecheRatee,
-      delai: delai + (touchees.length ? 0.12 : 0),
-      fleches: ratees.length,
+      delai: delai + (touchees.length ? 0.12 : 0) + index * 0.12,
+      fleches: 1,
       touchees: 0,
     });
   }
   // `paires` : chaque attaquant qui a rencontré un bloqueur. Un attaquant
   // arrêté par sa flèche n'y figure pas.
-  if ((resume?.paires?.length ?? 0) > 0 && sonMelee) sons.push({ nom: sonMelee, delai });
+  if ((resume?.paires?.length ?? 0) > autresRatees.filter((coup) => !coup.ciblee).length && sonMelee) sons.push({ nom: sonMelee, delai });
   return sons;
+}
+
+/** Sons issus des nouveaux événements autoritaires PvP, sans rejouer le
+ * journal déjà vu. Le combat local utilise uniquement son résumé ci-dessus. */
+export function rpgSonsAttaquesRateesAnimations(animations = [], idsDejaVus = new Set()) {
+  return (animations ?? []).filter(e => e?.type === 'attaque-ratee' && !idsDejaVus.has(e.id))
+    .map((_, index) => ({ nom: RPG_ARROW_MISS_SFX, delai: index * 0.12 }));
 }
