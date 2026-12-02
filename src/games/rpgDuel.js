@@ -599,6 +599,7 @@ export function rpgDeclencherBlocage(duel, cote, cible) {
   cible.def += bonus;
   (duel[cote].bonusTemporaires ??= []).push({ entiteId: cible.id, atk: 0, def: bonus, pvDelta: bonus, tour: duel.tour });
   duel.log.push(`Blocage : ${cible.name} gagne +${bonus} DEF jusqu’à la fin du tour.`);
+  journaliserAnimationCombat(duel, { type: 'blocage', cible: { type: 'creature', cote, entiteId: cible.id } });
   return true;
 }
 
