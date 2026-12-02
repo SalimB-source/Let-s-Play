@@ -7,7 +7,7 @@ const battleCss = readFileSync(new URL('../src/games/rpg-battle.css', import.met
 const battlePage = readFileSync(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
 
 // ── La feuille de style : le plateau se floute, la carte consultée non ───────
-assert.match(battleCss, /\.rpg-battle\s*\{[^}]*--rpg-plateau-flou:\s*3px;/s,
+assert.match(battleCss, /\.rpg-battle\s*\{[^}]*--rpg-plateau-flou:\s*5px;/s,
   'l’intensité du flou du plateau est une variable de la coque du jeu, réglable en un point');
 assert.match(battleCss, /\.rpg-plateau-fond\s*\{[^}]*position:\s*absolute;[^}]*z-index:\s*-3;[^}]*inset:\s*0;[^}]*background-image:\s*inherit;[^}]*background-size:\s*cover;[^}]*opacity:\s*0;[^}]*pointer-events:\s*none;/s,
   'le calque jumeau reprend la peinture du plateau par héritage, sous les deux moitiés, invisible au repos et sans geste');
@@ -32,8 +32,10 @@ assert.equal(/rpg-preview-backdrop/.test(battleCss), false,
   'plus aucun voile d’aperçu de sort dans la feuille');
 
 // ── La page : quand l'aperçu est ouvert, la table le dit ─────────────────────
-assert.match(battlePage, /const apercuCarte = \(apercuAppui \|\| apercuCatalogue\) \? 'fiche' : null;/,
-  'seule la fiche — le seul aperçu à voile sombre — floute le plateau, pas l’aperçu furtif du survol ni la fiche de sort');
+assert.match(battlePage, /const apercuCarte = \(apercuAppui \|\| apercuCatalogue\) \? 'fiche'[\s\S]*?apercuAnnonceOuvert \? 'annonce' : apercuSurvolVisible \? 'survol' : null;/,
+  'la fiche, l’annonce ouverte et le survol visible floutent le plateau');
+assert.match(battleCss, /\.rpg-card-peek\s*\{[^}]*backdrop-filter:\s*blur\(5px\)/s,
+  'le fond des fiches est aussi flouté en dehors de la table');
 assert.match(battlePage, /data-apercu-carte=\{apercuCarte \?\? undefined\}/,
   'la table porte l’aperçu ouvert, pour que la feuille de style sache flouter le plateau');
 assert.match(battlePage, /<span className="rpg-plateau-fond" aria-hidden="true" \/>/,
@@ -57,6 +59,6 @@ try {
   const { checkRpgPlateauFlou } = await import('../node_modules/.cache/rpg-plateau-flou/rpg-plateau-flou-smoke.js');
   await checkRpgPlateauFlou(assert);
   console.log('✓ Plateau flouté derrière une carte : l’appui long et le clic droit marquent la table (`data-apercu-carte`), la carte consultée garde seule le focus (`data-apercu-source`), et tout redevient net à la fermeture — bouton comme Échap');
-  console.log('✓ Aperçu furtif du survol : la main peut être balayée sans que le plateau ne clignote, l’aperçu rapide ne floute rien');
+  console.log('✓ Aperçu au survol : le plateau est flouté tant que la fiche rapide est visible');
   console.log('✓ Peinture du plateau : le calque jumeau ne la remplace que pendant l’aperçu, la table garde son décor le reste du temps');
 } finally { dom.window.close(); }

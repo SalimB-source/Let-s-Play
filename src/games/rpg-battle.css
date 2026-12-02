@@ -30,9 +30,9 @@
    les armes et armures reçoivent le cadre SVG. Des rayons discrets partagés
    arrondissent les faces, sans rogner les icônes qui débordent de la carte. */
 .rpg-battle {
-  /* Flou du plateau derrière une carte consultée (appui long, fiche, sort joué) :
+  /* Flou du plateau derrière les fiches, le survol et l'annonce de carte :
      assez pour que le décor s'efface, assez peu pour qu'on le devine encore. */
-  --rpg-plateau-flou: 3px;
+  --rpg-plateau-flou: 5px;
   --rpg-card-border: 0px;
   --rpg-card-border-large: 0px;
   --rpg-card-border-small: 0px;
@@ -3178,11 +3178,10 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
    fiche ne sont jamais floutés, et le chrome de la table — barre de navigation,
    rail de tour, invites — garde son encre lisible.
 
-   Rien au survol de la souris : cet aperçu-là s'ouvre et se referme au passage
-   du curseur, la table clignoterait à chaque carte effleurée. L'effet activé
-   (`.rpg-auto-preview`) garde son propre voile flouté.
+   Le survol et l'annonce affichée utilisent le même flou, sans modifier la
+   fiche ni ses boutons. Le sort joué en version compacte ne le déclenche pas.
 
-   Pas de `backdrop-filter` ici : une WebView peut recomposer cette couche
+   Pas de `backdrop-filter` sur ce calque : une WebView peut recomposer cette couche
    **par-dessus** la carte. Le flou est donc porté par les éléments du plateau
    eux-mêmes.
 
@@ -5345,6 +5344,10 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   z-index: 1250; /* au-dessus de l'écran de rotation (1200), sous le HUD volant */
   isolation: isolate;
   inset: 0;
+  /* Seul l'arrière-plan est flouté : la fiche et ses commandes restent nettes,
+     y compris dans le catalogue et au clic droit hors du plateau. */
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   justify-items: center;

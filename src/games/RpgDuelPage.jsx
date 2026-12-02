@@ -9322,14 +9322,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const plateauAdverse = plateauParId(plateauAdverseId) ?? plateau;
   const plateauDecoupe = plateauAdverse.id !== plateau.id;
   const decor3dVisible = decor3dActif && !plateauDecoupe;
-  // Le plateau passe au flou léger derrière un aperçu qui pose un voile sombre :
-  // la fiche ouverte d'un appui long, d'un clic au catalogue ou d'un clic droit.
-  // Rien au survol de la souris : cet aperçu-là s'ouvre et se referme au passage
-  // du curseur, la table resterait à clignoter au moindre effleurement ; et
-  // l'effet activé porte déjà son propre voile flouté (`.rpg-auto-preview`).
-  // Le sort joué n'est plus un aperçu : sa fiche compacte se glisse au-dessus
-  // des piles sans voiler la table, qui reste donc nette.
-  const apercuCarte = (apercuAppui || apercuCatalogue) ? 'fiche' : null;
   // Bandeau d'ouverture de tour : chaque bascule de `duel.tour` — le tour du
   // joueur rendu, celui du sorcier rendu, une partie neuve, une reprise —
   // annonce 1,5 s en grand le camp qui prend la main, puis s'efface.
@@ -10239,7 +10231,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       <RpgMobaBoard onQuitter={() => setEcran('jouer')} onBackRef={retourMobaRef} decksMaison={decksMaison} rendu={RPG_RENDU_MOBA} onPlaySfx={jouerSfx} onArriveesAudio={jouerArriveesMoba} onPreloadVoice={prechargerVoixCarte}
         sonActif={sonActif} onToggleSound={basculerSon} volumeSfx={volumeSfx} volumeVoix={volumeVoix} volumeMusique={volumeMusique}
         onChangeVolumeSfx={changerVolumeSfx} onChangeVolumeVoix={changerVolumeVoix} onChangeVolumeMusique={changerVolumeMusique}
-        onHoverHand={afficherApercuSurvol} onLeaveHoverHand={quitterCarteSurvol} onFermerApercuRapide={masquerApercuSurvol}
+        apercuRapideActif={Boolean(apercuSurvol?.dansMain)} onHoverHand={afficherApercuSurvol} onLeaveHoverHand={quitterCarteSurvol} onFermerApercuRapide={masquerApercuSurvol}
         />
       {apercuSurvol?.dansMain && <HoverCardPreview carte={apercuSurvol.carteApercu} style={apercuSurvol.style} panelRef={panelRef}
         interactif={Boolean(apercuSurvol.interactif)} onPointerEnter={entrerApercuSurvol} onPointerLeave={sortirApercuSurvol} />}
@@ -10547,6 +10539,12 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // de la carte annoncée reste accessible depuis sa commande compacte.
   const apercuAnnonceOuvert = Boolean(fenetreSort && annonceApercueFermeePour !== duel.annonce
     && (!reponsesSurPlateau.length || annonceApercueForceePour === duel.annonce));
+  // Le flou suit les aperçus réellement visibles, sans toucher à la carte ni
+  // à ses commandes. L'annonce compacte fermée ne masque pas le plateau.
+  const apercuSurvolVisible = Boolean(apercuSurvol && (!menuEffetEntiteId || apercuSurvol.entiteId !== menuEffetEntiteId)
+    && !reserveAscensionOuverte && !mulligan && !apercuAnnonceOuvert);
+  const apercuCarte = (apercuAppui || apercuCatalogue) ? 'fiche'
+    : apercuAnnonceOuvert ? 'annonce' : apercuSurvolVisible ? 'survol' : null;
   const passerAnnonceDesactive = Boolean(tutorielActif && etapeTutoriel && etapeTutoriel.on !== 'annonce-passee');
   // Ne pas prendre le focus à un autre volet déjà ouvert au-dessus du duel.
   const focusAnnoncePossible = !apercuAppui && !apercuCatalogue && !cimetiereOuvert
@@ -16451,8 +16449,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           </div>
         </div>
 
-        {apercuSurvol && (!menuEffetEntiteId || apercuSurvol.entiteId !== menuEffetEntiteId)
-          && !reserveAscensionOuverte && !mulligan && !apercuAnnonceOuvert && (
+        {apercuSurvolVisible && (
           <HoverCardPreview
             carte={cardById(apercuSurvol.carteId)}
             lienActif={lienAllumeDansLApercu(cardById(apercuSurvol.carteId))}

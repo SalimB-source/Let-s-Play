@@ -1994,3 +1994,7 @@ button.moba__pending-art:focus-visible { outline: 2px solid #ffe3a4; outline-off
   width: 36px; height: 32px; padding: 0; font-size: 22px;
 }
 .moba :is(.moba__plain-slot, .moba__ghost-slot) > .moba__slot > .rpg-card__effet-badge--reponse > .rpg-spirale-reponse { width: 30px; height: 30px; }
+
+/* La fiche et l'annonce sont hors de cette surface : seul le plateau est
+   flouté, jamais la carte agrandie ni les commandes de réponse. */
+.moba__surface[data-apercu-carte] { filter: blur(5px); }
