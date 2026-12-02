@@ -24,3 +24,31 @@
 .rpg-activation-description--reponse .rpg-activation-description__titre { color: #a7e5f4; }
 .rpg-activation-description.is-epuisee { border-color: #837966; background: #262522; }
 .rpg-activation-description--note { font-size: 12px; }
+
+/* Le fonctionnement commun est consultable sans encombrer la règle de la carte. */
+.rpg-activation-description__en-tete { display: flex; align-items: center; gap: .45em; }
+.rpg-activation-description__aide {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid #7dd3fc;
+  border-radius: 50%;
+  background: #12384c;
+  color: #d8f6ff;
+  font: 700 12px/1 system-ui, sans-serif;
+  cursor: help;
+}
+.rpg-activation-description__aide:focus-visible { outline: 2px solid #b8efff; outline-offset: 2px; }
+.rpg-activation-description__explication {
+  display: block;
+  margin-top: .35em;
+  padding: .5em .6em;
+  border-left: 2px solid #7dd3fc;
+  background: rgba(4, 28, 43, .75);
+  color: #d8f6ff;
+  font: 500 .9em/1.4 system-ui, sans-serif;
+}

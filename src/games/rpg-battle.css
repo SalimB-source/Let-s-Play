@@ -16666,20 +16666,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   line-height: 1;
 }
 
-.rpg-card__contre-prepare {
-  position: absolute;
-  z-index: 15;
-  top: 5px;
-  right: 5px;
-  padding: 3px 5px;
-  border: 1px solid #dfc18e;
-  border-radius: 50%;
-  background: #141824;
-  color: #fce9b9;
-  font-size: 16px;
-  line-height: 1;
-  pointer-events: none;
-}
 .rpg-card__effet-btn--oeil:disabled { opacity: .6; cursor: default; }
 
 .rpg-card__effet-btn:hover {
@@ -17026,6 +17012,12 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   height: 34px;
   padding-top: 3px;
   font-size: 22px;
+}
+
+/* Agrandir très légèrement l'éclair sur les créatures en jeu seulement. */
+.rpg-battle .rpg-card--img .rpg-card__effet-badge:not(.rpg-card__effet-badge--reponse) > .rpg-eclair-activation {
+  width: 1.15em;
+  height: 1.3em;
 }
 
 /* Aperçu et mulligan utilisent le même repère, gardé dans leur cadre pour ne

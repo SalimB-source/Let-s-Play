@@ -1,3 +1,4 @@
+import RpgContrePrepare from './RpgContrePrepare.jsx';
 import { rpgOrSacrifice } from './rpgEconomie.js';
 import { useSonGainOr } from './useSonGainOr.js';
 import { casesEmpreinte, largeurCarteDuel, largeurEntite } from './rpgEmpreinteBase.js';
@@ -3456,7 +3457,7 @@ export function TableCard({
       data-ascension-order={ascensionSelection?.numero || undefined}
       data-card-id={carte?.id}
       data-defenseur-ciblage={statutDefenseur ?? undefined}
-      aria-description={[auraGarde && 'Défenseur : ne peut pas attaquer', descriptionPrioriteDefenseur(statutDefenseur), descriptionAttractionDefenseur(attractionDefenseur), activationEnAttente && 'Effet activé indisponible jusqu’au prochain tour de son camp'].filter(Boolean).join('. ') || undefined}
+      aria-description={[auraGarde && 'Défenseur : ne peut pas attaquer', descriptionPrioriteDefenseur(statutDefenseur), descriptionAttractionDefenseur(attractionDefenseur), entite.contrePrepare && 'Contre préparé pour le tour adverse', activationEnAttente && 'Effet activé indisponible jusqu’au prochain tour de son camp'].filter(Boolean).join('. ') || undefined}
       data-soin={soin ? soin.montant : undefined}
       data-miss={miss ? 'true' : undefined}
       data-sort-bloque-bouclier={sortBloqueParBouclier ? 'true' : undefined}
@@ -3495,7 +3496,7 @@ export function TableCard({
       aria-pressed={ascensionSelection ? Boolean(ascensionSelection.numero) : Boolean(selected || selectedBlocker)}
     >
       <span className="rpg-relief-ombre" aria-hidden="true" />
-      {entite.contrePrepare && <span className="rpg-card__contre-prepare" title="Contre préparé pour le tour adverse" aria-label="Contre préparé">👁</span>}
+      {entite.contrePrepare && <RpgContrePrepare />}
       {lumiereEntree && !entreeDifferee && !reserveAscension && <><span className="rpg-lumiere-invocation" aria-hidden="true" />{!estSite && !armeFx && <RpgPortailInvocation carte={carte} />}</>}
       <RpgLueurArme armes={armes} token={armeFx} />
       <RpgDepartArme effet={armeDepartFx} />
@@ -4030,12 +4031,12 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
             <figcaption>
               <small className="rpg-hover-card-preview__prisonniere-label">En cale</small>
               <strong>{prisonniereCarte.name}</strong>
-              {prisonniereCarte.text && prisonniereCarte.text !== '—' && <small>{prisonniereCarte.text}</small>}<RpgActivationDescription carte={prisonniereCarte} />
+              {prisonniereCarte.text && prisonniereCarte.text !== '—' && <small>{prisonniereCarte.text}</small>}<RpgActivationDescription carte={prisonniereCarte} aideInteractive={interactif || ['catalogue', 'appui-long', 'annonce'].includes(variante)} />
             </figcaption>
           </figure>
         </div>
       )}
-      <RpgActivationDescription carte={carte} epuisee={activationApercuEpuisee} enAttente={activationApercuEnAttente} className="rpg-hover-card-preview__activation" />
+      <RpgActivationDescription carte={carte} epuisee={activationApercuEpuisee} enAttente={activationApercuEnAttente} className="rpg-hover-card-preview__activation" aideInteractive={interactif || ['catalogue', 'appui-long', 'annonce'].includes(variante)} />
       {carteEstArme(carte) && <p className="rpg-hover-card-preview__stats">Porteur : {signeBonus(bonusArme(carte)?.atk)} ⚔ <span>·</span> {signeBonus(bonusArme(carte)?.def)} 🛡</p>}
       {modifCarte && !carteEstArme(carte) && !statsDejaExpliquees && (
         <p className={`rpg-hover-card-preview__stats rpg-hover-card-preview__stats--modif${modifCarte.atk < 0 || modifCarte.def < 0 ? ' is-malus' : ' is-bonus'}`}>
