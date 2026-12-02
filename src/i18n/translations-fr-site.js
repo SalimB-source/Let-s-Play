@@ -325,6 +325,7 @@ export const frenchSiteDictionary = {
       "close": "Fermer la playlist",
       "minimize": "Réduire le lecteur",
       "expand": "Agrandir le lecteur",
+      "move": "Déplacer le lecteur ; utilisez les flèches",
       "watch": "Ouvrir sur YouTube"
     },
     "hud": {

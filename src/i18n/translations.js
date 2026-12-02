@@ -193,7 +193,7 @@ export const translations = {
       heroText: 'Reviews, previews, e-sport, tech and pop culture — the show for the community that never stopped playing. Every drop, every round, every story worth playing.',
       watchEpisodes: 'Watch the episodes',
       enterShow: 'See the news',
-      albumPlaylist: { kicker: 'GTA VI · THE ALBUM', cta: 'Listen to the official GTA 6 playlist', play: 'Listen now', close: 'Close the playlist', minimize: 'Minimize the player', expand: 'Expand the player', watch: 'Open on YouTube' },
+      albumPlaylist: { kicker: 'GTA VI · THE ALBUM', cta: 'Listen to the official GTA 6 playlist', play: 'Listen now', close: 'Close the playlist', minimize: 'Minimize the player', expand: 'Expand the player', move: 'Move player; use arrow keys', watch: 'Open on YouTube' },
       hud: { subs: 'YOUTUBE SUBS', community: 'IG COMMUNITY', reasons: 'REASONS TO PLAY', scroll: 'SCROLL' },
       ticker: ['GAMING', 'E-SPORT', 'CINEMA', 'TECH', 'POP CULTURE'],
       featured: {
@@ -663,7 +663,7 @@ export const translations = {
       heroText: 'Tests, avant-premières, e-sport, tech et pop culture — l’émission de la communauté qui n’a jamais arrêté de jouer. Chaque sortie, chaque round, chaque histoire qui mérite d’être jouée.',
       watchEpisodes: 'Regarder les épisodes',
       enterShow: 'Voir les actus',
-      albumPlaylist: { kicker: 'GTA VI · THE ALBUM', cta: 'Écoute la playlist officielle de GTA 6', play: 'Écouter maintenant', close: 'Fermer la playlist', minimize: 'Réduire le lecteur', expand: 'Agrandir le lecteur', watch: 'Ouvrir sur YouTube' },
+      albumPlaylist: { kicker: 'GTA VI · THE ALBUM', cta: 'Écoute la playlist officielle de GTA 6', play: 'Écouter maintenant', close: 'Fermer la playlist', minimize: 'Réduire le lecteur', expand: 'Agrandir le lecteur', move: 'Déplacer le lecteur ; utilisez les flèches', watch: 'Ouvrir sur YouTube' },
       hud: { subs: 'ABONNÉS YOUTUBE', community: 'COMMUNAUTÉ IG', reasons: 'RAISONS DE JOUER', scroll: 'DÉFILER' },
       ticker: ['GAMING', 'E-SPORT', 'CINÉMA', 'TECH', 'POP CULTURE'],
       featured: {
@@ -1154,7 +1154,7 @@ export const translations = {
       heroText: 'مراجعات، عروض أولى، رياضات إلكترونية، تكنولوجيا وثقافة شعبية — البرنامج المخصص للمجتمع الذي لم يتوقف عن اللعب أبدًا. كل إصدار، كل جولة، كل قصة تستحق أن تُلعب.',
       watchEpisodes: 'شاهد الحلقات',
       enterShow: 'شاهد الأخبار',
-      albumPlaylist: { kicker: 'GTA VI · THE ALBUM', cta: 'استمع إلى قائمة التشغيل الرسمية لـ GTA 6', play: 'استمع الآن', close: 'إغلاق قائمة التشغيل', minimize: 'تصغير المشغل', expand: 'تكبير المشغل', watch: 'افتح على يوتيوب' },
+      albumPlaylist: { kicker: 'GTA VI · THE ALBUM', cta: 'استمع إلى قائمة التشغيل الرسمية لـ GTA 6', play: 'استمع الآن', close: 'إغلاق قائمة التشغيل', minimize: 'تصغير المشغل', expand: 'تكبير المشغل', move: 'حرّك المشغّل باستخدام مفاتيح الأسهم', watch: 'افتح على يوتيوب' },
       hud: { subs: 'مشتركو يوتيوب', community: 'مجتمع إنستغرام', reasons: 'أسباب للعب', scroll: 'مرر للأسفل' },
       ticker: ['ألعاب', 'رياضات إلكترونية', 'سينما', 'تقنية', 'ثقافة شعبية'],
       featured: {
