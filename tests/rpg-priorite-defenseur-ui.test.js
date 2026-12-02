@@ -7,7 +7,7 @@ import { createRoot } from 'react-dom/client';
 
 for (const complet of [false, true]) test(`Conquête ${complet ? 'partagée' : 'autonome'} : repères, exceptions et clics`, async () => {
   const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' });
-  const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost/' });
+  const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost/', pretendToBeVisual: true });
   const oldWindow = globalThis.window, oldDocument = globalThis.document;
   globalThis.window = dom.window; globalThis.document = dom.window.document; globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   let root;
@@ -46,8 +46,8 @@ for (const complet of [false, true]) test(`Conquête ${complet ? 'partagée' : '
     const bouton = id => document.querySelector(`[data-moba-entity="${id}"] button`);
     const signal = () => bouton(attaquant.id).querySelector('[data-attraction-defenseur]');
     const contour = bouton(garde.id).querySelector('[data-contour-defenseur]');
-    assert.ok(contour, 'trait bronze pour le Défenseur');
-    assert.equal(contour.querySelectorAll('.rpg-contour-defenseur__courant').length, 1, 'un seul trait, sans contour permanent supplémentaire');
+    assert.ok(contour, 'contour marron pour le Défenseur');
+    assert.equal(contour.querySelectorAll('.rpg-contour-defenseur__courant').length, 1, 'un seul contour continu par Défenseur');
     assert.match(bouton(garde.id).getAttribute('aria-description'), /ne peut pas attaquer/);
     assert.equal(bouton(attaquant.id).querySelector('[data-contour-defenseur]'), null);
     assert.equal(signal()?.dataset.attractionDefenseur, garde.id, 'signal continu avant toute sélection');
@@ -78,7 +78,7 @@ for (const complet of [false, true]) test(`Conquête ${complet ? 'partagée' : '
 
 test('la carte de Duel garde ses clics sous les repères', async () => {
   const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' });
-  const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost/' });
+  const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost/', pretendToBeVisual: true });
   const oldWindow = globalThis.window, oldDocument = globalThis.document;
   globalThis.window = dom.window; globalThis.document = dom.window.document; globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   let root;

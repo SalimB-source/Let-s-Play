@@ -1,5 +1,5 @@
-/* Un segment bronze parcourt le pourtour, quelle que soit la
-   proportion de la carte. L'espace libre tourne avec lui autour du cadre. */
+/* Un contour marron continu et fixe identifie les Défenseurs,
+   quelle que soit la proportion de la carte, sans masquer l'illustration. */
 .rpg-contour-defenseur {
   position: absolute;
   inset: 2px;
@@ -14,19 +14,8 @@
 }
 .rpg-contour-defenseur__courant {
   fill: none;
-  stroke: #d7ac68;
+  stroke: #8b5a2b;
   stroke-width: 2.5px;
-  stroke-linecap: round;
-  stroke-dasharray: 68 32;
-  filter: drop-shadow(0 0 3px rgba(215, 172, 104, .8));
-  animation: rpg-contour-defenseur-tour 5s linear infinite;
-}
-@keyframes rpg-contour-defenseur-tour {
-  to { stroke-dashoffset: -100; }
-}
-/* Le contour reste visible et immobile en mouvement réduit. */
-.is-reduced .rpg-contour-defenseur__courant,
-[data-anim-reduite="true"] .rpg-contour-defenseur__courant { animation: none; }
-@media (prefers-reduced-motion: reduce) {
-  .rpg-contour-defenseur__courant { animation: none; }
+  stroke-dasharray: none;
+  animation: none;
 }
