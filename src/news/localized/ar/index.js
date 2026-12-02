@@ -1,4 +1,18 @@
 export const listings = {
+  "/reviews/rayman-legends-retold": {
+    "title": "رايمان ليجندز ريتولد",
+    "accent": "السحر يعود.",
+    "dek": "مراحل دقيقة وموسيقية وتنانين: يستعيد شافت سحر رايمان في نسخة محدّثة.",
+    "imageAlt": "صورة رسمية للعبة Rayman Legends Retold: رايمان وغلوبوكس وباربرا فوق تنين، مع شعار اللعبة. © Ubisoft.",
+    "category": "مراجعة · UBISOFT · ألعاب المنصات",
+    "readTime": "4 دقائق للقراءة",
+    "byline": "بقلم شافت · رئيس التحرير",
+    "kicker": "UBISOFT · ألعاب المنصات",
+    "detail": "لعب فردي · تعاون محلي من لاعب إلى أربعة",
+    "scoreScope": "تقييم اللعبة",
+    "seoTitle": "مراجعة Rayman Legends Retold — حكم شافت — Let’s Play",
+    "seoDescription": "يختبر شافت Rayman Legends Retold: مراحل المنصات والموسيقى والتنانين والتعاون المحلي. تقييمه: 9/10."
+  },
   "/news/gta-6-time-meilleur-jeu-2026-2-decembre": {
     "title": "GTA 6",
     "accent": "أفضل لعبة في 2026.",

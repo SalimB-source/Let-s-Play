@@ -7,6 +7,9 @@ import { useLanguage } from '../i18n/LanguageContext';
 import Comments from '../components/Comments';
 import ArticleGallery from '../components/ArticleGallery';
 import { getArticleGallery } from '../articleGalleries';
+import { useLocalizedStory } from '../news/localized/useLocalizedArticle';
+import { localizeReview } from '../news/localized/reviews';
+import { reviewCopy } from '../reviewCopy';
 import NotFound from './NotFound';
 
 function Arrow(){ return <span aria-hidden="true">↗</span>; }
@@ -14,6 +17,7 @@ function Check(){ return <span aria-hidden="true">✓</span>; }
 function Cross(){ return <span aria-hidden="true">–</span>; }
 
 const COVER_NAMES = {
+  'rayman-legends-retold': 'RAYMAN RETOLD',
   'phantom-blade-zero': 'PHANTOM BLADE ZERO',
   'ace-combat-8-wings-of-theve': 'ACE COMBAT 8',
   'call-of-duty-modern-warfare-4': 'MODERN WARFARE 4',
@@ -31,17 +35,29 @@ const COVER_NAMES = {
 
 export default function TestArticle(){
   const { slug } = useParams();
-  const a = getTest(slug);
-  const { t, lang } = useLanguage();
-  if (!a) return <NotFound />;
+  const original = getTest(slug);
+  const { t, lang, pending } = useLanguage();
+  // Le même chargeur paresseux que les articles d'actualité enregistre le
+  // corps du test. Les anciennes reviews n'ont pas encore de traduction.
+  const { loading } = useLocalizedStory(original?.localized ? original : null, lang);
+  if (!original) return <NotFound />;
   const c = t.reviews.article;
+  const written = reviewCopy(lang);
+  const a = localizeReview(original, lang);
+  const waiting = loading || (original.localized && pending);
+  if (!a || (original.localized && pending)) return (
+    <main className="review-translation-status wrap" role="status" aria-live="polite" aria-busy={waiting}>
+      <p>{waiting ? written.loading : written.unavailable}</p>
+      <Link className="arrow-link" to="/reviews">{written.review} <Arrow /></Link>
+    </main>
+  );
   const tier = scoreTier(a.score);
-  const gallery = getArticleGallery(slug);
+  const gallery = getArticleGallery(a.galleryKey || slug, lang);
 
   return <>
     <section className="article-hero wrap">
       <div className="section-label">
-        <span><b>TEST</b> / {a.genre}</span>
+        <span><b>{written.review}</b> / {a.genre}</span>
         <span>{a.dateLong} · {a.studio.split(' · ')[0]}</span>
       </div>
       <div className={`article-heading${a.compactHeading ? ' article-heading-compact' : ''}`}>
@@ -53,7 +69,7 @@ export default function TestArticle(){
         </div>
         <div className="article-cover hud-frame">
           <img src={a.image} alt={a.alt} />
-          <div><small>{a.coverKicker}</small><strong>{COVER_NAMES[a.slug] || a.name}</strong></div>
+          <div><small>{a.coverKicker}</small><strong>{COVER_NAMES[a.slug] || a.name}</strong>{a.imageCredit && <small className="review-hero-image-credit">{a.imageCredit}</small>}</div>
         </div>
       </div>
     </section>

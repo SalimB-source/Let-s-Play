@@ -11,6 +11,93 @@ export const scoreLabel = (score, lang = 'fr') => String(score).replace('.', lan
 
 export const gameTests = [
   {
+    slug: 'rayman-legends-retold',
+    route: '/reviews/rayman-legends-retold',
+    // La galerie de la news homonyme montre le Rayman Legends de 2013 : le
+    // test utilise une clé distincte pour les visuels officiels de Retold.
+    galleryKey: 'reviews/rayman-legends-retold',
+    galleryItemCount: 3,
+    gallerySourceCount: 1,
+    localized: true,
+    name: 'RAYMAN LEGENDS RETOLD',
+    headingName: 'RAYMAN LEGENDS RETOLD',
+    compactHeading: true,
+    accent: 'LA MAGIE OPÈRE.',
+    cardTitle: 'RAYMAN LEGENDS RETOLD : LA MAGIE OPÈRE.',
+    eyebrow: 'TEST · UBISOFT · PLATEFORME',
+    date: '29.10.2026',
+    dateLong: '29 OCTOBRE 2026',
+    platforms: 'PC · PS5 · XBOX SERIES X|S · SWITCH 2',
+    genre: 'PLATEFORME · COOPÉRATION LOCALE',
+    studio: 'UBISOFT',
+    readTime: 4,
+    score: 9,
+    image: img('rayman-legends-retold.webp'),
+    alt: 'Visuel officiel de Rayman Legends Retold : Rayman, Globox et Barbara au-dessus d’un dragon, avec le logo du jeu. © Ubisoft.',
+    coverKicker: 'LA MAGIE DE LA PLATEFORME',
+    imageCredit: 'VISUEL OFFICIEL · © UBISOFT',
+    byline: 'PAR CHAFT · RÉDACTEUR EN CHEF',
+    testContextLabel: 'À PROPOS DU TEST',
+    testContext: 'Ubisoft a fourni une clé pour ce test. Rayman Legends Retold est prévu le 3 décembre 2026 sur PS5, Nintendo Switch 2, Xbox Series X|S et PC.',
+    excerpt: 'Plateforme précise, niveaux musicaux et dragons : Chaft retrouve la magie de Rayman dans une version modernisée.',
+    dek: 'Rayman Legends revient avec de nouveaux visuels, des dragons et toujours autant de folie. La magie de la plateforme opère-t-elle encore ? Pour Chaft, c’est un grand oui.',
+    lead: 'Il y a des jeux qui nous marquent par leur histoire, d’autres par leurs personnages… et puis il y a ceux qui nous rappellent tout simplement pourquoi on aime le jeu vidéo. Rayman Legends fait clairement partie de cette dernière catégorie. Avec Retold, la magie opère toujours : quel plaisir de retrouver Rayman !',
+    searchKeywords: 'rayman legends retold رايمان ليجندز ريتولد رايمان ريتولد review platformer coop ubisoft chaft',
+    sections: [
+      {
+        h2: 'UN GAMEPLAY TOUJOURS AUSSI ADDICTIF',
+        ps: [
+          'Sorti à l’origine en 2013, Rayman Legends avait déjà marqué les esprits par son gameplay, sa direction artistique et son univers complètement déjanté. Retold revisite cette formule sans la compliquer inutilement : courir, sauter, frapper, éviter les pièges, explorer et libérer les petits personnages prisonniers restent un vrai plaisir.',
+          'La prise en main est immédiate, les commandes sont précises et le level design est toujours aussi intelligent. Ce que j’aime particulièrement, c’est la variété : chaque niveau apporte des surprises, et l’on passe de la plateforme classique à des séquences plus spectaculaires. Le rythme ne laisse pratiquement aucun temps mort.',
+        ],
+      },
+      {
+        pull: { text: 'Moderniser une expérience exceptionnelle sans lui faire perdre son âme : cette version réussit l’essentiel.', by: 'CHAFT, RÉDACTEUR EN CHEF DE LET’S PLAY' },
+      },
+      {
+        h2: 'UNE NOUVELLE DIMENSION VISUELLE',
+        ps: [
+          'La grande évolution saute aux yeux. Les environnements ont été retravaillés, les couleurs sont magnifiques, les éclairages apportent de la profondeur et les animations gardent cette fluidité que j’adore. L’approche en 2,5D joue avec les perspectives et les angles de caméra, avec le moteur Snowdrop aux commandes.',
+          'Mais ce que je retiens surtout, c’est le respect de l’identité originale. L’univers, l’humour et la personnalité graphique de Rayman sont toujours là, simplement remis au goût du jour. Visuellement, c’est une réussite !',
+        ],
+      },
+      {
+        h2: 'DES DRAGONS, DES BOSS ET UN HUB REVISITÉ',
+        ps: [
+          'Retold ne se contente pas d’un lifting. Les nouvelles séquences à dos de dragon apportent une autre dynamique, avec des phases d’action et de tir qui changent agréablement de la plateforme traditionnelle. Il y a aussi de super boss pour pimenter l’aventure.',
+          'Le hub a été revisité, avec une présentation plus moderne et davantage de possibilités de personnalisation. Nouveaux costumes, campagne généreuse et mini-jeux : il y a de quoi faire, avec des petites attentions qui font plaisir aux fans de l’univers Ubisoft.',
+        ],
+      },
+      {
+        h2: 'MUSIQUE, MINI-JEUX ET FUN',
+        ps: [
+          'Comment parler de Rayman sans évoquer ses séquences musicales ? Pour moi, elles restent parmi les meilleurs moments du jeu. La musique, les sauts, les obstacles et les déplacements se synchronisent pour donner naissance à des niveaux spectaculaires, drôles et incroyablement plaisants à jouer.',
+          'Les mini-jeux ajoutent une belle dose de variété : on passe de la plateforme à des défis complètement différents. Jouable seul ou en coopération locale jusqu’à quatre, Rayman Legends Retold garde aussi ce côté familial et convivial qui rend la série si attachante.',
+        ],
+      },
+      {
+        h2: 'VERDICT : UN GRAND OUI',
+        ps: [
+          'Alors, tout est parfait ? Pas forcément. Certains joueurs auraient certainement aimé une refonte plus ambitieuse, davantage de nouveautés et plus de changements dans la structure du jeu. Je comprends cette attente, même si, honnêtement, j’ai du mal à lui reprocher grand-chose.',
+          'Cette version modernise une expérience exceptionnelle sans lui faire perdre son âme. Elle m’a rappelé pourquoi j’aime autant les jeux de plateforme. Rayman Legends Retold est une véritable déclaration d’amour au jeu vidéo : si vous aimez le genre, ne passez surtout pas à côté. Ma note : 9/10 !',
+        ],
+      },
+    ],
+    pros: [
+      'Une prise en main immédiate et des commandes précises',
+      'Des niveaux variés, rythmés et intelligemment construits',
+      'Une réalisation modernisée fidèle à l’identité de Rayman',
+      'Les séquences musicales, les dragons et la coopération locale',
+    ],
+    cons: [
+      'Une structure qui reste proche de l’expérience d’origine',
+      'Ceux qui espéraient une refonte plus ambitieuse voudront peut-être davantage de nouveautés',
+    ],
+    verdictTitle: 'LA MAGIE EST DE RETOUR',
+    verdictText: 'Précis, généreux et toujours aussi drôle : Rayman modernise sa formule sans perdre son âme. J’aurais compris l’envie d’une refonte plus ambitieuse, mais le plaisir est intact.',
+    video: { id: 'w3JsAX5cuho', label: 'Présentation officielle du jeu', channel: 'Ubisoft' },
+  },
+  {
     slug: 'phantom-blade-zero',
     route: '/reviews/phantom-blade-zero',
     name: 'PHANTOM BLADE ZERO',

@@ -123,6 +123,7 @@ check('la visionneuse sert la version large quand elle existe', q('.article-ligh
 check('le visuel garde son texte alternatif', q('.article-lightbox-stage img').getAttribute('alt'), GALLERY.items[1].alt);
 check('la légende suit le visuel', q('.article-lightbox-caption').textContent, '02 / L’arc-serpent');
 check('le compteur suit le visuel', q('.article-lightbox-count').textContent, '02 / 03');
+check('le compteur reste dans le bon ordre en arabe', q('.article-lightbox-count').getAttribute('dir'), 'ltr');
 check('l’en-tête rappelle le sujet', q('.article-lightbox-kicker').textContent, 'CAPTURES / GOD OF WAR LAUFEY');
 check('la page ne défile plus derrière la visionneuse', doc.body.style.overflow, 'hidden');
 check('le focus part sur le bouton de fermeture', doc.activeElement, q('.article-lightbox-close'));

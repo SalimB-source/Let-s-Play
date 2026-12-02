@@ -4,9 +4,11 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
+import { regenerateLocalizedIndex } from './news-bot/lib/translate.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = path.join(root, 'node_modules', '.cache', 'written-review-smoke');
@@ -15,9 +17,12 @@ execFileSync(process.platform === 'win32' ? 'npx.cmd' : 'npx', [
   '--outDir', path.relative(root, outDir), '--emptyOutDir', '--logLevel', 'error',
 ], { cwd: root, stdio: 'inherit' });
 
-const { getTest, getArticleGallery, searchContent, renderReviewPage, ReviewSeo } = await import(
-  path.join(outDir, 'written-review-smoke.js')
-);
+const {
+  getTest, getArticleGallery, searchContent, renderReviewPage, ReviewSeo,
+  loadArticleListings, loadArticleBody, hasArticleBody, getListingTranslation,
+  getBodyTranslation, searchTextFor, normalizeArticleKey, isCompleteReviewTranslation,
+  localizeReview, localizeReviewFeature,
+} = await import(path.join(outDir, 'written-review-smoke.js'));
 const slug = 'call-of-duty-modern-warfare-4';
 const route = `/reviews/${slug}`;
 const review = getTest(slug);
@@ -137,10 +142,11 @@ for (const image of ['reviews/phantom-blade-zero.webp', ...phantomGallery.items.
   assert.ok(fs.statSync(path.join(root, 'public', image)).size > 0, `image absente : ${image}`);
 }
 assert.ok(fs.existsSync(path.join(root, 'public/screenshots/phantom-blade-zero/credits.md')));
-assert.equal(cards[0]?.getAttribute('href'), phantomRoute, 'le nouveau test est à la une');
-assert.equal(cards[1]?.getAttribute('href'), aceRoute, 'Ace reste visible');
-assert.equal(cards[2]?.getAttribute('href'), route, 'MW4 reste visible');
-const phantomCard = cards[0];
+assert.equal(cards[0]?.getAttribute('href'), '/reviews/rayman-legends-retold', 'Rayman est à la une');
+assert.equal(cards[1]?.getAttribute('href'), phantomRoute, 'Phantom reste visible');
+assert.equal(cards[2]?.getAttribute('href'), aceRoute, 'Ace reste visible');
+assert.equal(cards[3]?.getAttribute('href'), route, 'MW4 reste visible');
+const phantomCard = cards[1];
 assert.match(phantomCard.textContent, /CHAFT.*RÉDACTEUR EN CHEF/);
 assert.match(phantomCard.textContent, /8,5\s*\/10/);
 assert.match(phantomCard.textContent, /S-GAME.*PLAYSTATION/);
@@ -167,9 +173,133 @@ assert.ok(searchContent('Phantom Blade Zero').some((entry) => entry.route === ph
 assert.ok(searchContent('Chaft').some((entry) => entry.route === phantomRoute));
 assert.ok(fs.readFileSync(path.join(root, 'public/sitemap.xml'), 'utf8').includes(`${phantomRoute}</loc>`));
 
+// Rayman : la clé de la review ne doit pas entrer en collision avec la news
+// homonyme, dont la galerie montre le jeu original de 2013.
+const raymanSlug = 'rayman-legends-retold';
+const raymanRoute = `/reviews/${raymanSlug}`;
+const rayman = getTest(raymanSlug);
+const raymanGallery = getArticleGallery(rayman.galleryKey);
+assert.equal(rayman.score, 9);
+assert.match(rayman.byline, /CHAFT.*RÉDACTEUR EN CHEF/);
+assert.match(rayman.testContext, /Ubisoft a fourni une clé.*prévu le 3 décembre 2026/i);
+assert.doesNotMatch(rayman.testContext, /test[ée].*(?:sur|en)\s+(?:PC|PS5|Xbox|\d)/i);
+assert.equal(rayman.sourceUrl, undefined);
+assert.equal(raymanGallery.items.length, rayman.galleryItemCount);
+assert.equal(raymanGallery.creditSources.length, rayman.gallerySourceCount);
+assert.match(raymanGallery.credit, /promotionnelles officielles.*Ubisoft.*ne proviennent pas de la partie de Chaft/i);
+assert.ok(raymanGallery.creditSources.every(({ href }) => new URL(href).hostname.endsWith('ubisoft.com')));
+for (const image of ['reviews/rayman-legends-retold.webp', ...raymanGallery.items.map(({ src }) => src)]) {
+  assert.ok(fs.statSync(path.join(root, 'public', image)).size > 0, `image absente : ${image}`);
+}
+assert.ok(fs.existsSync(path.join(root, 'public/screenshots/rayman-legends-retold/credits.md')));
+assert.ok(getArticleGallery(raymanSlug).items.every(({ src }) => src.startsWith('screenshots/rayman-legends/')),
+  'la galerie de l’ancienne actu n’a pas été remplacée');
+assert.ok(raymanGallery.items.every(({ src }) => src.startsWith('screenshots/rayman-legends-retold/')));
+assert.equal(normalizeArticleKey(raymanRoute), raymanRoute);
+assert.equal(normalizeArticleKey(`/news/${raymanSlug}`), `/news/${raymanSlug}`);
+const raymanCard = cards[0];
+assert.match(raymanCard.textContent, /CHAFT.*RÉDACTEUR EN CHEF/);
+assert.match(raymanCard.textContent, /9\s*\/10/);
+assert.match(raymanCard.textContent, /UBISOFT/);
+assert.match(raymanCard.querySelector('.written-review-score').getAttribute('aria-label'), /Note du jeu/);
+const raymanArticle = new JSDOM(renderReviewPage(raymanRoute)).window.document;
+assert.match(raymanArticle.querySelector('h1').textContent, /RAYMAN LEGENDS RETOLD/);
+assert.match(raymanArticle.querySelector('.review-test-context').textContent, /clé.*3 décembre 2026/i);
+assert.match(raymanArticle.querySelector('.review-score-card').textContent, /9\s*\/10/);
+assert.match(raymanArticle.querySelector('.review-hero-image-credit').textContent, /UBISOFT/);
+assert.equal(raymanArticle.querySelectorAll('.article-gallery-open').length, 3);
+assert.ok(raymanArticle.querySelector('.article-gallery-credit a[href="https://www.ubisoft.com/en-us/games/rayman-legends-retold"]'));
+for (const subject of [/2013/, /Snowdrop/i, /dragon/i, /boss/i, /musical/i, /coopération locale/i,
+  /personnalisation/i, /plus ambitieuse/i, /9\/10/]) {
+  assert.match(raymanArticle.querySelector('.article-body').textContent, subject);
+}
+for (const query of ['Rayman Legends Retold', 'Chaft', 'رايمان']) {
+  assert.ok(searchContent(query).some((entry) => entry.route === raymanRoute), `recherche : ${query}`);
+}
+assert.ok(fs.readFileSync(path.join(root, 'public/sitemap.xml'), 'utf8').includes(`${raymanRoute}</loc>`));
+
+// Les fichiers et métadonnées doivent être chargés pour de vrai, sans repli
+// français dans le corps, la carte, la galerie ni la vidéo.
+for (const lang of ['en', 'ar']) {
+  assert.equal(hasArticleBody(raymanRoute, lang), true, `${lang} : fichier du test présent`);
+  await loadArticleListings(lang);
+  const fields = await loadArticleBody(raymanRoute, lang);
+  const listingFields = getListingTranslation(raymanRoute, lang);
+  assert.ok(listingFields && fields);
+  assert.equal(getBodyTranslation(raymanRoute, lang), fields);
+  assert.equal(isCompleteReviewTranslation(rayman, fields), true);
+  const incomplete = structuredClone(fields);
+  incomplete.gallery.items.pop();
+  assert.equal(isCompleteReviewTranslation(rayman, incomplete), false, 'une légende manquante bloque la traduction');
+  const incompleteBody = structuredClone(fields);
+  incompleteBody.sections[0].ps.pop();
+  assert.equal(isCompleteReviewTranslation(rayman, incompleteBody), false, 'un paragraphe manquant bloque la traduction');
+  const translated = localizeReview(rayman, lang);
+  const translatedFeature = localizeReviewFeature({ slug: raymanSlug, credit: 'UBISOFT' }, rayman, lang);
+  assert.ok(translated && translatedFeature);
+  assert.equal(translated.score, rayman.score);
+  assert.equal(translated.video.id, rayman.video.id);
+  assert.notEqual(translated.lead, rayman.lead);
+  assert.notEqual(translated.verdictText, rayman.verdictText);
+  assert.equal(translatedFeature.review.excerpt, listingFields.dek);
+  const galleryInLanguage = getArticleGallery(rayman.galleryKey, lang);
+  assert.equal(galleryInLanguage.items.length, 3);
+  assert.notEqual(galleryInLanguage.credit, raymanGallery.credit);
+  for (let i = 0; i < 3; i++) {
+    assert.equal(galleryInLanguage.items[i].src, raymanGallery.items[i].src);
+    assert.notEqual(galleryInLanguage.items[i].alt, raymanGallery.items[i].alt);
+    assert.notEqual(galleryInLanguage.items[i].caption, raymanGallery.items[i].caption);
+  }
+  const translatedListing = new JSDOM(renderReviewPage('/reviews', lang)).window.document;
+  const translatedCard = translatedListing.querySelector(`.written-review-link[href="${raymanRoute}"]`);
+  assert.ok(translatedCard, `${lang} : la carte traduite est rendue`);
+  assert.equal(translatedCard.querySelector('.written-review-copy > p').textContent, listingFields.dek);
+  assert.equal(translatedCard.querySelector('img').alt, listingFields.imageAlt);
+  assert.match(translatedCard.textContent, /9\s*\/10/);
+  const translatedArticle = new JSDOM(renderReviewPage(raymanRoute, lang)).window.document;
+  assert.equal(translatedArticle.querySelector('.article-lead').textContent, fields.lead);
+  assert.equal(translatedArticle.querySelector('.article-dek').textContent, fields.dek);
+  assert.equal(translatedArticle.querySelector('.article-video-sub').textContent, `${fields.videoLabel} · Ubisoft`);
+  assert.ok(translatedArticle.querySelector('.article-gallery-credit').textContent.includes(fields.gallery.credit));
+  assert.equal(translatedArticle.querySelectorAll('.article-gallery-open').length, 3);
+  assert.equal(translatedArticle.querySelector('.review-score-card em').textContent, fields.verdictTitle);
+  const searchResult = searchContent('Rayman Legends Retold').find((item) => item.route === raymanRoute);
+  assert.equal(searchTextFor(searchResult, lang).description, listingFields.dek);
+  if (lang === 'ar') {
+    assert.match(translatedArticle.querySelector('.article-lead').textContent, /[\u0600-\u06FF]/);
+    assert.match(translatedCard.querySelector('h2').textContent, /[\u0600-\u06FF]/);
+  }
+  const frenchWords = /\b(le|la|les|du|des|une|dans|pour|avec|sur|est|sont|qui|que|aux|cette|ces|nous|vous|après|avant)\b|[àâçéèêëîïôûùœ]/i;
+  for (const selector of ['.article-hero', '.article-body', '.article-aside-test']) {
+    const text = translatedArticle.querySelector(selector).textContent;
+    assert.doesNotMatch(text, frenchWords, `${lang} : français résiduel dans ${selector}`);
+  }
+}
+
+// Régénérer l’index des actus ne doit pas effacer ou déplacer les reviews.
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'letsplay-review-i18n-'));
+try {
+  for (const lang of ['en', 'ar']) {
+    const dir = path.join(tmp, 'src/news/localized', lang, 'reviews');
+    fs.mkdirSync(dir, { recursive: true });
+    fs.copyFileSync(path.join(root, 'src/news/localized', lang, 'reviews/rayman-legends-retold.js'), path.join(dir, 'rayman-legends-retold.js'));
+    const newsFields = { title: 'News title', accent: 'News accent', dek: 'News summary', imageAlt: 'News image', category: 'News', readTime: '2 min' };
+    fs.writeFileSync(path.join(dir, '..', `${raymanSlug}.js`), `const fields = ${JSON.stringify(newsFields)};\nexport default fields;\n`);
+    assert.equal(regenerateLocalizedIndex(tmp, lang), 2);
+    const index = fs.readFileSync(path.join(dir, '..', 'index.js'), 'utf8');
+    const rebuilt = JSON.parse(index.match(/export const listings = (\{[\s\S]*\});\s*\nexport default/)[1]);
+    assert.deepEqual(rebuilt[raymanRoute], getListingTranslation(raymanRoute, lang));
+    assert.deepEqual(rebuilt[`/news/${raymanSlug}`], newsFields, 'la news homonyme garde ses métadonnées');
+    assert.equal(rebuilt[`/news/reviews/${raymanSlug}`], undefined);
+  }
+} finally {
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
+
 // Bandes-annonces publiées par les chaînes officielles, intégrées sans
 // lecture automatique et accompagnées d'un lien direct de secours.
 for (const [doc, test, id, channel, label] of [
+  [raymanArticle, rayman, 'w3JsAX5cuho', 'Ubisoft', 'Présentation officielle du jeu'],
   [phantomArticle, phantom, 'qgJBFa952mY', 'Phantom Blade Zero · S-GAME', 'Bande-annonce de lancement'],
   [aceArticle, ace, 'F54vGYxj0ts', 'Bandai Namco Entertainment America', 'Bande-annonce de lancement'],
   [article, review, 'yLFRQaQT0qM', 'Call of Duty', 'Bande-annonce de la campagne'],
@@ -206,6 +336,7 @@ const React = await import('react');
 const { createRoot } = await import('react-dom/client');
 const seoRoot = createRoot(document.getElementById('seo-root'));
 for (const [seoRoute, title, image, date] of [
+  [raymanRoute, /Rayman Legends Retold.*Chaft/i, 'reviews/rayman-legends-retold.webp', '2026-10-29'],
   [phantomRoute, /Phantom Blade Zero.*Chaft/i, 'reviews/phantom-blade-zero.webp', '2026-10-29'],
   [aceRoute, /Ace Combat 8.*Chaft/i, 'reviews/ace-combat-8.webp', '2026-11-04'],
   [route, /Modern Warfare 4.*Chaft/i, 'reviews/modern-warfare-4.webp', '2026-10-29'],
@@ -221,10 +352,20 @@ for (const [seoRoute, title, image, date] of [
   assert.equal(articleData.author.name, 'Chaft');
   assert.equal(articleData.datePublished, date);
 }
+for (const lang of ['en', 'ar']) {
+  const listingFields = getListingTranslation(raymanRoute, lang);
+  await React.act(async () => seoRoot.render(React.createElement(ReviewSeo, { path: raymanRoute, lang, key: lang })));
+  assert.equal(document.title, listingFields.seoTitle);
+  assert.equal(document.querySelector('meta[name="description"]').content, listingFields.seoDescription);
+  assert.equal(document.querySelector('meta[property="og:image:alt"]').content, listingFields.imageAlt);
+  const articleData = JSON.parse(document.querySelector('#seo-jsonld').textContent)['@graph'].find((node) => node['@type'] === 'NewsArticle');
+  assert.equal(articleData.inLanguage, lang);
+  assert.equal(articleData.author.name, 'Chaft');
+}
 await React.act(async () => seoRoot.unmount());
 seoDom.window.close();
 delete globalThis.window;
 delete globalThis.document;
 delete globalThis.IS_REACT_ACT_ENVIRONMENT;
 
-console.log('Reviews Phantom Blade Zero, Ace Combat 8 et MW4 : cartes homogènes, vidéos officielles, notes, galeries, crédits, SEO et recherche OK.');
+console.log('Reviews Rayman, Phantom Blade Zero, Ace Combat 8 et MW4 : cartes homogènes, traductions, vidéos officielles, galeries, crédits, SEO et recherche OK.');

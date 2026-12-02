@@ -1,4 +1,18 @@
 export const listings = {
+  "/reviews/rayman-legends-retold": {
+    "title": "RAYMAN LEGENDS RETOLD",
+    "accent": "THE MAGIC IS BACK.",
+    "dek": "Precise platforming, musical stages and dragons: Chaft rediscovers the magic of Rayman in a modernised version.",
+    "imageAlt": "Official Rayman Legends Retold artwork: Rayman, Globox and Barbara above a dragon, with the game logo. © Ubisoft.",
+    "category": "REVIEW · UBISOFT · PLATFORMER",
+    "readTime": "4 MIN READ",
+    "byline": "BY CHAFT · EDITOR-IN-CHIEF",
+    "kicker": "UBISOFT · PLATFORMER",
+    "detail": "SOLO · LOCAL CO-OP FOR 1–4 PLAYERS",
+    "scoreScope": "Game score",
+    "seoTitle": "Rayman Legends Retold review — Chaft’s verdict — Let’s Play",
+    "seoDescription": "Chaft reviews Rayman Legends Retold: platforming, music, dragon rides and local co-op. His verdict: 9/10."
+  },
   "/news/gta-6-time-meilleur-jeu-2026-2-decembre": {
     "title": "GTA 6",
     "accent": "BEST GAME OF 2026.",

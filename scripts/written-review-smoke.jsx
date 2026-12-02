@@ -12,20 +12,23 @@ import { getArticleGallery } from '../src/articleGalleries';
 import { searchContent } from '../src/search/searchIndex';
 
 export { getTest, getArticleGallery, searchContent };
+export { loadArticleListings, loadArticleBody, hasArticleBody } from '../src/news/localized/load';
+export { getListingTranslation, getBodyTranslation, searchTextFor, normalizeArticleKey } from '../src/news/localized/index';
+export { isCompleteReviewTranslation, localizeReview, localizeReviewFeature } from '../src/news/localized/reviews';
 
 // Le contrôle monte aussi le vrai composant SEO : ses métadonnées sont posées
 // dans un effet côté client, donc un rendu HTML serveur ne suffit pas.
-export function ReviewSeo({ path }) {
+export function ReviewSeo({ path, lang = 'fr' }) {
   return (
-    <LanguageProvider lang="fr">
+    <LanguageProvider lang={lang}>
       <MemoryRouter initialEntries={[path]}><SEO /></MemoryRouter>
     </LanguageProvider>
   );
 }
 
-export function renderReviewPage(path) {
+export function renderReviewPage(path, lang = 'fr') {
   return renderToString(
-    <LanguageProvider lang="fr">
+    <LanguageProvider lang={lang}>
       <AuthProvider>
         <MemoryRouter initialEntries={[path]}>
           <Routes>

@@ -15,8 +15,22 @@
 // src/lib/videoThumbnails.js (règle `npm run check:thumbs`).
 
 import { youTubeFrameUrl } from './lib/videoThumbnails';
+import { getBodyTranslation } from './news/localized/index.js';
 
 export const articleGalleries = {
+  // Clé propre au test : la news /news/rayman-legends-retold possède déjà une
+  // galerie de l'original de 2013, qui ne doit pas être présentée comme Retold.
+  'reviews/rayman-legends-retold': {
+    label: 'RAYMAN LEGENDS RETOLD',
+    meta: 'UBISOFT · CAPTURES OFFICIELLES',
+    items: [
+      { src: 'screenshots/rayman-legends-retold/foret.webp', alt: 'Rayman et Barbara courent dans des ruines en forêt ; Globox est projeté en l’air près de Lums lumineux.', caption: '01 / Au cœur de la forêt' },
+      { src: 'screenshots/rayman-legends-retold/dragon.webp', alt: 'Rayman chevauche un dragon bleu transportant des Ptizêtres au-dessus d’un pont de bambou.', caption: '02 / À dos de dragon' },
+      { src: 'screenshots/rayman-legends-retold/musique.webp', alt: 'Rayman court sur une nappe à carreaux géante, près d’une pizza et de tomates.', caption: '03 / Un niveau musical' },
+    ],
+    credit: 'Couverture et captures promotionnelles officielles publiées par Ubisoft. Ces visuels illustrent le test et ne proviennent pas de la partie de Chaft. © Ubisoft Entertainment.',
+    creditSources: [{ label: 'Ubisoft — page officielle du jeu', href: 'https://www.ubisoft.com/en-us/games/rayman-legends-retold' }],
+  },
   // Test original de Chaft : visuels promotionnels de S-GAME, distincts des
   // captures de sa partie et publiés sur les pages officielles du jeu.
   'phantom-blade-zero': {
@@ -991,5 +1005,18 @@ export function getArticleGallery(key, lang) {
   if (lang && localizedArticleGalleries[lang]?.[key]) {
     return localizedArticleGalleries[lang][key];
   }
-  return articleGalleries[key];
+  const gallery = articleGalleries[key];
+  // Les médias des tests sont traduits avec leur corps, chargé à l’ouverture.
+  // On garde les chemins et URL officiels de la galerie source : seules les
+  // légendes, descriptions et mentions éditoriales changent de langue.
+  const translated = key?.startsWith('reviews/') && getBodyTranslation(`/${key}`, lang)?.gallery;
+  if (!gallery || !translated) return gallery;
+  return {
+    ...gallery,
+    label: translated.label,
+    meta: translated.meta,
+    credit: translated.credit,
+    items: gallery.items.map((item, i) => ({ ...item, ...translated.items?.[i], src: item.src })),
+    creditSources: (gallery.creditSources || []).map((source, i) => ({ ...source, ...translated.creditSources?.[i], href: source.href })),
+  };
 }
