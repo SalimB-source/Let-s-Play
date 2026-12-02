@@ -11961,22 +11961,32 @@ export function rpgVainqueur(duel) {
   return null;
 }
 
+/** La case qu'occuperait cette créature après un pas latéral d'une case sur sa
+ *  ligne, ou `null` quand le pas est illégal (bout de la ligne, case prise,
+ *  créature gelée, morte ou déjà déplacée ce tour). Le moteur et l'IA lisent la
+ *  même règle : celle-ci ne doit jamais envisager un pas que
+ *  `rpgDeplacerCreatureLateralement` refuserait. */
+export function rpgCaseLateraleLibre(duel, cote, entite, direction) {
+  if (!duel || duel.tour !== cote || rpgVainqueur(duel)) return null;
+  if (direction !== -1 && direction !== 1) return null;
+  const camp = duel[cote];
+  if (!entite || entite.pv <= 0 || entite.deplacementLateralUtilise) return null;
+  if (estGelee(entite)) return null;
+  const cases = casesDeLigne(ligneDeCase(entite.emplacement));
+  const pos = cases.indexOf(entite.emplacement);
+  if (pos < 0) return null;
+  const cibleIndex = pos + direction;
+  if (cibleIndex < 0 || cibleIndex >= cases.length) return null;
+  const caseCible = cases[cibleIndex];
+  if (camp.creatures.some((c) => c.emplacement === caseCible)) return null;
+  return caseCible;
+}
+
 /** Déplace une créature latéralement d'une case sur sa ligne (une fois par tour, sans empêcher d'attaquer). */
 export function rpgDeplacerCreatureLateralement(duel, cote, entiteId, direction) {
-  if (!duel || duel.tour !== cote || rpgVainqueur(duel)) return false;
-  if (direction !== -1 && direction !== 1) return false;
-  const camp = duel[cote];
-  const entite = camp?.creatures?.find((c) => c.id === entiteId);
-  if (!entite || entite.pv <= 0 || entite.deplacementLateralUtilise) return false;
-  if (estGelee(entite)) return false;
-  const ligne = ligneDeCase(entite.emplacement);
-  const cases = casesDeLigne(ligne);
-  const pos = cases.indexOf(entite.emplacement);
-  if (pos < 0) return false;
-  const cibleIndex = pos + direction;
-  if (cibleIndex < 0 || cibleIndex >= cases.length) return false;
-  const caseCible = cases[cibleIndex];
-  if (camp.creatures.some((c) => c.emplacement === caseCible)) return false;
+  const entite = duel?.[cote]?.creatures?.find((c) => c.id === entiteId);
+  const caseCible = rpgCaseLateraleLibre(duel, cote, entite, direction);
+  if (caseCible === null) return false;
   entite.emplacement = caseCible;
   entite.deplacementLateralUtilise = true;
   duel.log.push(`${entite.name} se déplace latéralement vers la ${direction < 0 ? 'gauche' : 'droite'}.`);

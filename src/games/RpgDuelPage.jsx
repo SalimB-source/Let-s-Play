@@ -50,6 +50,7 @@ import { CimetiereVols, useCimetiereVols } from './RpgCimetiereVols.jsx';
 import { ascensionDisponible, validerMateriauxAscension } from './rpgAscension.js';
 import { rpgAttaqueTousDisponible, rpgVagueDirecteClassique } from './rpgAttaqueTous.js';
 import { rpgCiblesIndividuellesClassique, rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique, rpgChoisirAttaqueIndividuelleClassiqueIA } from './rpgCombatIndividuelClassique.js';
+import { rpgIADeplacerLateralementUneCreature } from './rpgDeplacementLateralIA.js';
 import { TourbillonEau } from './TourbillonEau.jsx';
 export { TourbillonEau } from './TourbillonEau.jsx';
 import { rpgMobaCartePourApercu } from './rpgMobaPresentation.js';
@@ -14320,7 +14321,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         force();
         return;
       }
-      declarerAttaqueSorcier();
+      deplacerSorcierLateralement();
       return;
     }
     // L'annonce prend la scène : un aperçu déjà ouvert se range, un glisser en
@@ -14442,10 +14443,26 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     else later(annoncerSuivantSorcier, delaiReflexionSorcier());
   };
 
-  // L'avancée du sorcier se **voit** : une créature à la fois, avec un temps
-  // entre deux pas. L'ancienne version déplaçait tout le camp d'un bloc — un
-  // seul rendu, aucun mouvement perceptible — puis enchaînait les frappes. Le
-  // moteur reste idempotent (`bouge`), donc la file s'arrête d'elle-même.
+  // Le pas de côté du sorcier se **voit** : une créature à la fois, avec un
+  // temps entre deux pas, comme le reste de son tour. Il vient **avant** les
+  // frappes — se repositionner ne sert plus à rien une fois l'attaque déclarée.
+  // Chaque pas marque `deplacementLateralUtilise`, donc la file s'arrête
+  // d'elle-même ; quand plus rien ne rapporte, on passe au combat.
+  const deplacerSorcierLateralement = () => {
+    if (pauseSiAttenteJoueur(deplacerSorcierLateralement)) return;
+    if (rpgVainqueur(duel)) { force(); return; }
+    // Une leçon scénarise le tour adverse : on ne décale pas ses plateaux.
+    const pas = (tutorielActif && etapeTutorielIdRef.current)
+      ? null
+      : rpgIADeplacerLateralementUneCreature(duel, 'sorcier');
+    if (!pas) { declarerAttaqueSorcier(); return; }
+    setDeplacementFx({ entiteId: pas.entiteId, dir: pas.direction });
+    window.setTimeout(() => setDeplacementFx((prev) => (prev?.entiteId === pas.entiteId ? null : prev)), 360);
+    jouerSfx('select');
+    force();
+    later(deplacerSorcierLateralement, delaiReflexionSorcier());
+  };
+
   // Phase d'attaque du sorcier, une fois toutes ses cartes annoncées et résolues.
   const declarerAttaqueSorcier = (attaquantImpose = null) => {
       if (pauseSiAttenteJoueur(() => declarerAttaqueSorcier(attaquantImpose))) return;
