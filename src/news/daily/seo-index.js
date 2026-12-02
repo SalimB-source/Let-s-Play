@@ -951,5 +951,45 @@ export const dailySeoEntries = {
     "type": "article",
     "published": "2026-12-01",
     "section": "Actualités tech"
+  },
+  "/news/gta-6-time-meilleur-jeu-2026-2-decembre": {
+    "title": "GTA 6 MEILLEUR JEU 2026. — Let’s Play",
+    "description": "TIME place Grand Theft Auto VI en tête de son classement des dix meilleurs jeux de 2026, devant 007 First Light et Cairn. Le magazine précise que ce n’est pas un prix, mais l’ordre de sa rédaction.",
+    "image": "news/2026-12-02/gta-6-time-classement.jpg",
+    "type": "article",
+    "published": "2026-12-02",
+    "section": "Actualités gaming"
+  },
+  "/news/game-awards-players-voice-ps-blog-votes-2-decembre": {
+    "title": "DEUX SCRUTINS DEUX VOTES OUVERTS. — Let’s Play",
+    "description": "Le Players’ Voice des Game Awards passe au deuxième tour le 3 décembre, avec dix jeux, tandis que le PS Blog ferme ses dix-neuf catégories le 9 décembre. Deux scrutins de public, deux calendriers, un même mois.",
+    "image": "news/2026-12-02/game-awards-players-voice-nommes.jpg",
+    "type": "article",
+    "published": "2026-12-02",
+    "section": "Actualités gaming"
+  },
+  "/news/rayman-legends-retold-horaires-3-decembre": {
+    "title": "RAYMAN RETOLD MINUIT SUR CONSOLES. — Let’s Play",
+    "description": "Rayman Legends Retold sort le 3 décembre : minuit heure locale sur PS5, Xbox Series et Switch 2, 16 h UTC sur PC. Ubisoft confirme le préchargement et les deux éditions, à 39,99 et 49,99 dollars.",
+    "image": "news/2026-12-02/rayman-legends-retold-keyart.jpg",
+    "type": "article",
+    "published": "2026-12-02",
+    "section": "Actualités gaming"
+  },
+  "/news/cinema/in-a-holidaze-netflix-2-decembre": {
+    "title": "UN NOËL SANS FIN UN NOËL EN BOUCLE. — Let’s Play",
+    "description": "Netflix met en ligne ce 2 décembre Un Noël sans fin (In a Holidaze), comédie romantique en boucle temporelle avec Maddie Ziegler et Rob Lowe, adaptée du roman de Christina Lauren.",
+    "image": "news/2026-12-02/in-a-holidaze-netflix-affiche.jpg",
+    "type": "article",
+    "published": "2026-12-02",
+    "section": "Actualités cinéma"
+  },
+  "/news/tech/cellgemma-deepmind-1-decembre": {
+    "title": "CELLGEMMA UN MODÈLE AU LABO. — Let’s Play",
+    "description": "Google DeepMind publie CellGemma, modèle ouvert sous licence Apache 2.0 qui prédit la réponse des cellules aux traitements. Une piste contre la résistance aux CAR T a été testée en laboratoire, pas chez l’humain.",
+    "image": "news/2026-12-02/cellgemma-schema.jpg",
+    "type": "article",
+    "published": "2026-12-02",
+    "section": "Actualités tech"
   }
 };

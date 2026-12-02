@@ -1,4 +1,44 @@
 export const listings = {
+  "/news/gta-6-time-meilleur-jeu-2026-2-decembre": {
+    "title": "GTA 6",
+    "accent": "أفضل لعبة في 2026.",
+    "dek": "تضع مجلة TIME لعبة Grand Theft Auto VI في صدارة قائمتها لأفضل عشر ألعاب في 2026، أمام 007 First Light و Cairn. وتوضّح المجلة أن الأمر ترتيب تحريري لا جائزة.",
+    "imageAlt": "رسم رسمي للعبة Grand Theft Auto VI: جيسون ولوسيا على شاطئ Vice City، نخيل وأفق المدينة عند الغروب. © Rockstar Games.",
+    "category": "ألعاب · GTA VI",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/game-awards-players-voice-ps-blog-votes-2-decembre": {
+    "title": "تصويتان",
+    "accent": "والاقتراعان مفتوحان.",
+    "dek": "ينتقل Players’ Voice في جوائز The Game Awards إلى الجولة الثانية في 3 ديسمبر بعشر ألعاب، فيما تغلق مدوّنة PlayStation فئاتها التسع عشرة في 9 ديسمبر. تصويتان جماهيريان وتقويمان مختلفان في شهر واحد.",
+    "imageAlt": "صورة رسمية للجولة الأولى من Players’ Voice: عنوان «Players’ Voice Round 1» وتاريخ الحفل وفسيفساء الألعاب الثلاثين المرشّحة. © The Game Awards.",
+    "category": "ألعاب · جوائز الجمهور",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/rayman-legends-retold-horaires-3-decembre": {
+    "title": "رايمان ريتولد",
+    "accent": "منتصف الليل على الأجهزة.",
+    "dek": "تصدر Rayman Legends Retold في 3 ديسمبر: منتصف الليل بالتوقيت المحلي على PS5 و Xbox Series و Switch 2، والرابعة مساءً بتوقيت UTC على الحاسوب. وتؤكّد Ubisoft التحميل المسبق والنسختين بـ 39.99 و 49.99 دولارًا.",
+    "imageAlt": "صورة رسمية لـ Rayman Legends Retold: رايمان وغلوبوكس وباربرا وغراند مينيموس أمام جمجمة تنّين، مع شعار اللعبة. © Ubisoft Entertainment.",
+    "category": "ألعاب · UBISOFT",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/cinema/in-a-holidaze-netflix-2-decembre": {
+    "title": "عيد بلا نهاية",
+    "accent": "حلقة كريسماس.",
+    "dek": "تعرض Netflix في 2 ديسمبر الفيلم الكوميدي الرومانسي «In a Holidaze» مع مادي زيغلر وروب لو، المقتبس من رواية كريستينا لورين، حول عيد يتكرّر بلا نهاية.",
+    "imageAlt": "ملصق رسمي لفيلم In a Holidaze: مادي زيغلر وغراهام فيليبس وروب لو أمام شجرة عيد، مع عبارة «Only on Netflix, December 2». © Netflix.",
+    "category": "سينما ومسلسلات · NETFLIX",
+    "readTime": "قراءة دقيقتين"
+  },
+  "/news/tech/cellgemma-deepmind-1-decembre": {
+    "title": "سيلجيمّا",
+    "accent": "نموذج في المختبر.",
+    "dek": "تنشر Google DeepMind نموذج CellGemma المفتوح برخصة Apache 2.0، ويتوقّع استجابة الخلايا للعلاجات. وقد اختُبر أحد المسارات ضد مقاومة علاج CAR T في المختبر، لا عند البشر.",
+    "imageAlt": "مخطّط رسمي لـ CellGemma: سياقات خلوية وأنواع تعديل في اليسار، النموذج في الوسط، والتعبير الجيني المتوقّع والآثار في اليمين. © Google.",
+    "category": "تقنية · الذكاء الاصطناعي",
+    "readTime": "4 دقائق قراءة"
+  },
   "/news/gears-of-war-e-day-saison-2-legacy-1-decembre": {
       "title": "GEARS E-DAY",
       "accent": "موسم الذكرى.",

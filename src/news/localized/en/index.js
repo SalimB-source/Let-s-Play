@@ -1,4 +1,44 @@
 export const listings = {
+  "/news/gta-6-time-meilleur-jeu-2026-2-decembre": {
+    "title": "GTA 6",
+    "accent": "BEST GAME OF 2026.",
+    "dek": "TIME puts Grand Theft Auto VI at the top of its ten best games of 2026 list, ahead of 007 First Light and Cairn. The magazine states this is not an award but its newsroom’s ranking.",
+    "imageAlt": "Official Grand Theft Auto VI artwork: Jason and Lucia on a Vice City beach, palm trees and the skyline at sunset. © Rockstar Games.",
+    "category": "GAMING · GTA VI",
+    "readTime": "3 MIN READ"
+  },
+  "/news/game-awards-players-voice-ps-blog-votes-2-decembre": {
+    "title": "TWO VOTES",
+    "accent": "BOTH BALLOTS ARE OPEN.",
+    "dek": "The Game Awards Players’ Voice moves to round two on 3 December with ten games, while the PS Blog closes its nineteen categories on 9 December. Two public ballots, two calendars, one month.",
+    "imageAlt": "Official Players’ Voice round one visual: the “Players’ Voice Round 1” title, the ceremony date and a mosaic of the thirty nominated games. © The Game Awards.",
+    "category": "GAMING · PUBLIC AWARDS",
+    "readTime": "3 MIN READ"
+  },
+  "/news/rayman-legends-retold-horaires-3-decembre": {
+    "title": "RAYMAN RETOLD",
+    "accent": "MIDNIGHT ON CONSOLES.",
+    "dek": "Rayman Legends Retold launches on 3 December: midnight local time on PS5, Xbox Series and Switch 2, 4 p.m. UTC on PC. Ubisoft confirms preloading and both editions, at $39.99 and $49.99.",
+    "imageAlt": "Official Rayman Legends Retold artwork: Rayman, Globox, Barbara and Grand Minimus in front of a dragon skull, with the game logo. © Ubisoft Entertainment.",
+    "category": "GAMING · UBISOFT",
+    "readTime": "3 MIN READ"
+  },
+  "/news/cinema/in-a-holidaze-netflix-2-decembre": {
+    "title": "IN A HOLIDAZE",
+    "accent": "A CHRISTMAS LOOP.",
+    "dek": "Netflix releases In a Holidaze on 2 December, a time-loop romantic comedy with Maddie Ziegler and Rob Lowe, adapted from Christina Lauren’s novel.",
+    "imageAlt": "Official In a Holidaze poster: Maddie Ziegler, Graham Phillips and Rob Lowe in front of a Christmas tree, with the line “Only on Netflix, December 2”. © Netflix.",
+    "category": "FILM & TV · NETFLIX",
+    "readTime": "2 MIN READ"
+  },
+  "/news/tech/cellgemma-deepmind-1-decembre": {
+    "title": "CELLGEMMA",
+    "accent": "A MODEL IN THE LAB.",
+    "dek": "Google DeepMind releases CellGemma, an Apache 2.0 open model that predicts how cells respond to treatments. A lead against CAR T resistance was tested in the lab, not in humans.",
+    "imageAlt": "Official CellGemma diagram: cell contexts and perturbation types on the left, the model in the centre, predicted differential expression and effects on the right. © Google.",
+    "category": "TECH · ARTIFICIAL INTELLIGENCE",
+    "readTime": "4 MIN READ"
+  },
   "/news/gears-of-war-e-day-saison-2-legacy-1-decembre": {
       "title": "GEARS E-DAY",
       "accent": "THE LEGACY SEASON.",

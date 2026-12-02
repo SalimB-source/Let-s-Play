@@ -63,7 +63,15 @@ test('traductions EN et AR complètes, listées et rattachées aux médias',()=>
 });
 
 test('édition du 1er en une, archives du 30 conservées',()=>{
-  for(const p of ['Home','News']) assert.ok(read(`src/pages/${p}.jsx`).includes("from '../news/daily/2026-12-01'"),p);
+  // La une a depuis cédé la place au 2 décembre : on vérifie qu'une édition au
+  // moins aussi récente que le 1er est chargée en tête, et que le 1er reste
+  // dans les hubs et la recherche.
+  for(const p of ['Home','News']){
+    const text=read(`src/pages/${p}.jsx`);
+    const latest=text.match(/daily\/(\d{4}-\d{2}-\d{2})'/);
+    assert.ok(latest,`${p} : édition chargée`);
+    assert.ok(latest[1]>='2026-12-01',`${p} : édition du 1er ou plus récente (${latest[1]})`);
+  }
   for(const f of ['src/pages/CurrentNews.jsx','src/pages/AllNews.jsx','src/pages/GamingNews.jsx','src/pages/CinemaNews.jsx','src/pages/TechNews.jsx','src/search/searchIndex.js']){
     const text=read(f);
     assert.ok(text.includes("daily/2026-12-01'"),`${f} : édition du 1er`);

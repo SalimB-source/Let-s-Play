@@ -138,3 +138,26 @@ tech-nvidia-nemotron-4.jpg
     le 1er décembre 2026. © NVIDIA. Fond très sombre : le bandeau du
     récapitulatif l'éclaircit légèrement pour que le mot « Nemotron 4 » reste
     lisible derrière le texte de l'actu.
+
+--- Édition du 02.12.2026 -----------------------------------------------
+
+gaming-gta-6-time.jpg
+    Illustration officielle de Grand Theft Auto VI (Jason et Lucia à Vice City),
+    publiée par Rockstar Games. © Rockstar Games. Réutilisation de
+    l'illustration promotionnelle du jeu classé par TIME.
+
+gaming-players-voice.jpg
+    Visuel officiel des trente nommés du Players' Voice, premier tour des Game
+    Awards 2026. © The Game Awards. Source : thegameawards.com
+
+gaming-rayman-retold.jpg
+    Visuel officiel de Rayman Legends Retold. © Ubisoft Entertainment.
+    Source : ubisoft.com
+
+cinema-in-a-holidaze.jpg
+    Affiche officielle de In a Holidaze (Un Noël sans fin), avec Maddie Ziegler,
+    Graham Phillips et Rob Lowe. © Netflix. Source : netflix.com
+
+tech-cellgemma.jpg
+    Schéma officiel de CellGemma (contextes cellulaires, perturbations,
+    expression différentielle). © Google DeepMind. Source : blog.google

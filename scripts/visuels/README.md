@@ -516,3 +516,29 @@ l'éclaircit avant de le foncer, sinon le bandeau devient un aplat.
 
 En arabe, le « و » de coordination est toujours isolé par une espace : collé à
 un nom latin (« وMicrosoft »), il se lit comme une lettre du mot.
+
+Édition du 02.12.2026 — GTA VI chez TIME, Players' Voice et PS Blog, Rayman Legends Retold, In a Holidaze, CellGemma
+------------------------------------------------------------------------------------------------------------------
+Deux scripts dérivés du gabarit du 01.12.2026, mêmes règles (charte violet
+`#4F3494`, jaune `#f7d900`, vert acide `#e7fd52`, un losange par point, jamais
+de numéro, aucune adresse de site en pied) :
+
+```bash
+python3 scripts/visuels/make_social_3_actus_1202.py      # récap 1080 × 1350 FR/EN/AR
+python3 scripts/visuels/make_social_actu_slides_1202.py  # 3 slides × 3 langues
+```
+
+Sorties dans `visuels/social/` (dossier ignoré par git, comme pour les éditions
+précédentes) : `2026-12-02-trois-actus-{fr,en,ar}.png` et
+`2026-12-02-slide-{1-gaming,2-cinema,3-tech}-{fr,en,ar}.png`.
+
+Vignettes ajoutées à `scripts/visuels/assets/` : `gaming-gta-6-time.jpg`,
+`gaming-players-voice.jpg`, `gaming-rayman-retold.jpg`, `cinema-in-a-holidaze.jpg`,
+`tech-cellgemma.jpg` (crédits dans `CREDITS.txt`). Le récapitulatif du jour ne
+retient que trois actus (classement TIME, Players' Voice, Rayman) : les deux
+autres sont couvertes par les slides.
+
+Deux corrections de gabarit apportées ici : l'accroche descend de 14 px sur les
+slides, parce que la première puce collait au dernier mot quand l'accroche
+tenait en deux lignes ; et le titre du slide tech s'écrit « CELLGEMMA » (neuf
+caractères) pour ne pas passer sous le titre principal du visuel Google.
