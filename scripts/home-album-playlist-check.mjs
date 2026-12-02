@@ -4,6 +4,7 @@ import { JSDOM } from 'jsdom';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter, Link, Routes, Route } from 'react-router-dom';
+import { youTubeEmbedUrl } from '../src/lib/videoPlayback.js';
 
 execFileSync('npx', ['vite', 'build', '--ssr', 'scripts/home-album-playlist-smoke.jsx', '--outDir', 'node_modules/.cache/home-album-playlist', '--emptyOutDir', '--logLevel', 'error'], { stdio: 'inherit' });
 const { HomeAlbumPlaylist, AlbumPlaylistProvider, LanguageContext, translations } = await import('../node_modules/.cache/home-album-playlist/home-album-playlist-smoke.js');
@@ -31,7 +32,7 @@ for (const [lang, expected] of [['fr', 'Écoute la playlist officielle de GTA 6'
   assert.ok(trigger.textContent.includes(expected));
   trigger.focus();
   const previousPlayer = document.createElement('iframe');
-  previousPlayer.src = 'https://www.youtube.com/embed/aTs0zhm6Leg?enablejsapi=1';
+  previousPlayer.src = youTubeEmbedUrl('aTs0zhm6Leg');
   document.body.append(previousPlayer);
   const playerMessages = [];
   previousPlayer.contentWindow.postMessage = (message) => playerMessages.push(message);
@@ -40,7 +41,7 @@ for (const [lang, expected] of [['fr', 'Écoute la playlist officielle de GTA 6'
   previousPlayer.remove();
   const dialog = document.querySelector('dialog[open]');
   const iframe = dialog.querySelector('iframe');
-  assert.equal(dialog.dataset.mode, 'nonmodal', 'vinyl opens the mini player directly');
+  assert.equal(dialog.dataset.mode, 'nonmodal', 'playlist button opens the mini player directly');
   assert.equal(trigger.getAttribute('aria-expanded'), 'true');
   assert.equal(document.activeElement.getAttribute('aria-label'), translations[lang].home.albumPlaylist.expand);
   const url = new URL(iframe.src);
@@ -111,7 +112,10 @@ for (const [lang, expected] of [['fr', 'Écoute la playlist officielle de GTA 6'
 }
 await act(async () => root.render(app('fr')));
 const trigger = document.querySelector('.home-album-trigger');
-const record = document.querySelector('.home-album-record-wrap');
+const record = document.querySelector('.home-album-tile-wrap');
+assert.ok(record.querySelector('.home-album-tile-image').getAttribute('src').endsWith('/gta6-jason-lucia-hero-portrait.jpg'), 'GTA artwork is present');
+assert.ok(record.querySelector('.home-album-tile-play svg path'), 'play triangle is present');
+assert.ok(trigger.querySelector('.home-album-trigger-copy'), 'playlist text is present');
 record.getBoundingClientRect = () => ({ left: 100, top: 100, width: 100, height: 100 });
 const pointer = (type, x, y, pointerType = 'mouse') => {
   const event = new dom.window.MouseEvent(type, { bubbles: true, clientX: x, clientY: y, relatedTarget: null });
@@ -120,19 +124,19 @@ const pointer = (type, x, y, pointerType = 'mouse') => {
 };
 window.matchMedia = () => ({ matches: false });
 await act(async () => pointer('pointermove', 200, 100));
-assert.equal(record.style.getPropertyValue('--vinyl-tilt-x'), '12.00deg');
-assert.equal(record.style.getPropertyValue('--vinyl-tilt-y'), '12.00deg');
+assert.equal(record.style.getPropertyValue('--album-tile-tilt-x'), '12.00deg');
+assert.equal(record.style.getPropertyValue('--album-tile-tilt-y'), '12.00deg');
 await act(async () => pointer('pointermove', 100, 200));
-assert.equal(record.style.getPropertyValue('--vinyl-tilt-x'), '-12.00deg');
-assert.equal(record.style.getPropertyValue('--vinyl-tilt-y'), '-12.00deg');
+assert.equal(record.style.getPropertyValue('--album-tile-tilt-x'), '-12.00deg');
+assert.equal(record.style.getPropertyValue('--album-tile-tilt-y'), '-12.00deg');
 await act(async () => pointer('pointerout', 100, 200));
-assert.equal(record.style.getPropertyValue('--vinyl-tilt-x'), '', 'reset on pointer leave');
+assert.equal(record.style.getPropertyValue('--album-tile-tilt-x'), '', 'reset on pointer leave');
 await act(async () => pointer('pointermove', 200, 100, 'touch'));
-assert.equal(record.style.getPropertyValue('--vinyl-tilt-x'), '', 'touch does not tilt');
+assert.equal(record.style.getPropertyValue('--album-tile-tilt-x'), '', 'touch does not tilt');
 window.matchMedia = () => ({ matches: true });
 await act(async () => pointer('pointermove', 200, 100));
-assert.equal(record.style.getPropertyValue('--vinyl-tilt-x'), '', 'reduced motion does not tilt');
-console.log('ok vinyl follows mouse, resets on leave and respects reduced motion');
+assert.equal(record.style.getPropertyValue('--album-tile-tilt-x'), '', 'reduced motion does not tilt');
+console.log('ok 3D tile follows mouse, resets on leave and respects reduced motion');
 trigger.focus();
 await act(async () => click(trigger));
 await act(async () => click(document.querySelector('.home-album-dialog-close')));
