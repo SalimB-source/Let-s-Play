@@ -40,14 +40,14 @@ for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
     const actuel = d[cote].creatures.find(e => e.id === c.id);
     assert.equal(actuel.malInvocation, false); assert.equal(rpgPeutDefendre(d, cote, c.id), true);
     assert.ok(rpgDefendre(d, cote, c.id).ok); assert.equal(rpgPeutAttaquer(actuel), false);
-    assert.equal(actuel.esquive, false);
+    assert.equal(actuel.esquive, true); assert.equal(actuel.esquiveChance, .08);
   });
 }
 
 test('Blocage préparé : 8 %, cumul à 16 %, sans Esquive ajoutée et expiration', () => {
   const d = partie(); const c = poser(d, 'joueur', 'gardien-des-sept-sceaux');
   c.malInvocation = false; c.ready = true;
-  assert.ok(rpgDefendre(d, 'joueur', c.id).ok); assert.equal(c.esquive, false);
+  assert.ok(rpgDefendre(d, 'joueur', c.id).ok); assert.equal(c.esquive, true); assert.equal(c.esquiveChance, .08);
   const def = c.def;
   rpgReglerHasard(d, () => .16); assert.equal(rpgDeclencherBlocage(d, 'joueur', c), false);
   rpgReglerHasard(d, () => .159); assert.equal(rpgDeclencherBlocage(d, 'joueur', c), true);
@@ -61,9 +61,9 @@ test('Blocage préparé : 8 %, cumul à 16 %, sans Esquive ajoutée et expiratio
 test('défendre ne modifie pas une Esquive imprimée', () => {
   const d = partie(); const c = poser(d, 'joueur', 'onna-musha-des-cendres');
   c.malInvocation = false; c.ready = true;
-  assert.equal(c.esquiveChance, .08); assert.ok(rpgDefendre(d, 'joueur', c.id).ok);
-  assert.equal(c.esquiveChance, .08);
-  rpgFinDeTour(d); rpgFinDeTour(d); assert.equal(c.esquiveChance, .08);
+  assert.equal(c.esquiveChance, .16); assert.ok(rpgDefendre(d, 'joueur', c.id).ok);
+  assert.equal(c.esquiveChance, .16);
+  rpgFinDeTour(d); rpgFinDeTour(d); assert.equal(c.esquiveChance, .16);
 });
 
 for (const moba of [false, true]) test(`${moba ? 'Conquête' : 'Duel'} : une attaque réelle déclenche le Blocage cumulé`, () => {
@@ -122,13 +122,13 @@ for (const cote of ['joueur', 'sorcier']) test(`PvP ${cote} : l’intention d’
   assert.equal(JSON.stringify(d), apres);
 });
 
-test('une arme Immanquable annule toujours le raté à distance', () => {
+for (const jet of [0, .99]) test(`une arme Immanquable annule le raté à distance sans supprimer l’Esquive : ${jet}`, () => {
   const d = partie(); const cible = poser(d, 'sorcier', 'ashigaru-des-braises');
   const a = poser(d, 'joueur', 'tercio-de-cuivre'); a.malInvocation = false; a.ready = true;
   d.joueur.main.push('arbalete-de-precision');
   assert.ok(rpgJouerArme(d, 'joueur', 'arbalete-de-precision', a.id).ok);
   cible.pv = cible.pvMax = cible.def = 50;
-  assert.ok(declarer(d, 'joueur', a, cible).ok); rpgReglerHasard(d, () => 0);
+  assert.ok(declarer(d, 'joueur', a, cible).ok); rpgReglerHasard(d, () => jet);
   const r = resoudre(d, 'joueur'); assert.ok(r.ok); assert.equal(r.resume.attaquesRatees?.length ?? 0, 0);
-  assert.ok(cible.pv < 50);
+  assert.equal(cible.pv < 50, jet >= .08);
 });

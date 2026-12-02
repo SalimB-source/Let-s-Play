@@ -37,10 +37,10 @@ test('les armes ont un coût visible et réellement prélevé, sans prélèvemen
 
 test('défense en PvP : interdit l’attaque, protège jusqu’au prochain tour puis expire', () => {
  const d=duel(); d.joueur.or=10; const c=poser(d,'joueur','chien-du-guet'); c.ready=true; c.malInvocation=false; c.interditePremierTour=false;
- assert.ok(rpgPvpAppliquer(d,'joueur',{type:'defendre',entiteId:c.id}).ok); assert.equal(rpgPeutAttaquer(c),false); assert.equal(c.bouclier,0); assert.equal(c.esquiveChance,0);
- rpgReglerHasard(d,()=>.24); const def=c.def; assert.equal(rpgDeclencherBlocage(d,'joueur',c),true); assert.equal(c.def,def+2);
+ assert.ok(rpgPvpAppliquer(d,'joueur',{type:'defendre',entiteId:c.id}).ok); assert.equal(rpgPeutAttaquer(c),false); assert.equal(c.bouclier,0); assert.equal(c.esquiveChance,.08);
+ rpgReglerHasard(d,()=>.079); const def=c.def; assert.equal(rpgDeclencherBlocage(d,'joueur',c),true); assert.equal(c.def,def+2);
  assert.equal(rpgDefendre(d,'joueur',c.id).ok,false);
- cycle(d); assert.equal(c.defensePreparee,false); assert.equal(c.bouclier,0); assert.equal(c.esquive,false); assert.ok(rpgPeutAttaquer(c));
+ cycle(d); assert.equal(c.defensePreparee,false); assert.equal(c.bouclier,0); assert.equal(c.esquive,true); assert.ok(rpgPeutAttaquer(c));
 });
 
 test('défense ne retire pas un bouclier préexistant', () => {
@@ -145,11 +145,11 @@ test('défendre ne protège pas des capacités par un bouclier gratuit', async (
 });
 
 
-test('Blocage préparé : seuil 25 %, expiration et capacité imprimée préservée', () => {
+test('Blocage préparé : seuil 8 %, expiration et capacité imprimée préservée', () => {
  const d=duel(); d.joueur.or=30; const c=poser(d,'joueur','mousse-des-galiotes'); c.ready=true; c.malInvocation=false;
  assert.ok(rpgDefendre(d,'joueur',c.id).ok); const def=c.def;
- rpgReglerHasard(d,()=>.25); assert.equal(rpgDeclencherBlocage(d,'joueur',c),false);
- rpgReglerHasard(d,()=>.249); assert.equal(rpgDeclencherBlocage(d,'joueur',c),true); assert.equal(c.def,def+2);
+ rpgReglerHasard(d,()=>.08); assert.equal(rpgDeclencherBlocage(d,'joueur',c),false);
+ rpgReglerHasard(d,()=>.079); assert.equal(rpgDeclencherBlocage(d,'joueur',c),true); assert.equal(c.def,def+2);
  cycle(d); assert.equal(c.def,def); assert.equal(rpgDeclencherBlocage(d,'joueur',c),false);
  const imprime=poser(d,'joueur','gardien-des-sept-sceaux'); imprime.ready=true; imprime.malInvocation=false;
  assert.ok(rpgDefendre(d,'joueur',imprime.id).ok); cycle(d);

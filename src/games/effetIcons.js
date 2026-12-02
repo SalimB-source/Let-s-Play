@@ -325,7 +325,7 @@ export function pastillesPourCarte(carte) {
   if (carte.coupCritique || carte.effet?.coupCritique || carte.donne?.coupCritique) ajouter('coupCritique', 'Coup critique');
   if (carte.traquePirates) ajouter('traque', 'Traque', Number(carte.traquePirates) || null);
   if (estDefenseur(carte)) ajouter('defenseur', 'Défenseur');
-  if (carte.blocage) ajouter('blocage', 'Blocage');
+  if (carte.blocage || estDefenseur(carte) || carte.defensePreparee) ajouter('blocage', 'Blocage');
   // Les Lettres de Marque : l'Abordage imprimé (créature au seuil « coût − 1 »,
   // Grappin à l'attachement — la pastille porte le seuil), la Cargaison du
   // convoi, et le déclencheur de prise du Négociant.
@@ -342,7 +342,7 @@ export function pastillesPourCarte(carte) {
   else if (carte.furieGains?.overkill) ajouter('overkill', 'Overkill (furie)');
   if (carte.fauchage) ajouter('fauchage', 'Fauchage');
   if (carte.furie) ajouter('furie', 'Furie', Number(carte.furie) || null);
-  if (carte.esquive) ajouter('esquive', 'Esquive', null);
+  if (['creature', 'hero'].includes(carte.kind) || carte.esquive) ajouter('esquive', 'Esquive', null);
   if (carte.contreAttaque || carte.donne?.contreAttaque) ajouter('contreAttaque', 'Contre-attaque');
   if (carte.frappeSansRiposte || carte.donne?.frappeSansRiposte) ajouter('frappeSansRiposte', 'Frappe de l’ombre');
   if (carte.tenacite) ajouter('tenacite', 'Tenacité');
@@ -674,12 +674,12 @@ export const EFFET_DEFINITIONS = {
   coupRapide: 'Peut attaquer une créature adverse ou directement selon les règles d’attaque directe. Contre une créature, inflige ses dégâts sans riposte ordinaire, avec 8 % de chances de rater pour une attaque à distance, sauf effet contraire ; certaines capacités peuvent riposter. Une cible qui tire elle aussi — Attaque ciblée ou « À distance » — riposte toujours de sa propre volée, dans le même échange : deux tireurs se répondent, et rien ne bloque un tir.',
   coupCritique: 'En combat, 8 % de chances de multiplier les dégâts contre une créature ou l’adversaire : ×4 pour Kagutsuchi, ×2 pour les autres créatures, les armes et le Serment de la forge. Contre une créature déjà blessée, le critique est garanti : aucun tirage n’est fait.',
   traque: (n) => `Quand elle attaque une créature avec Abordage, Butin ou une cale occupée, elle gagne +${n ?? 'N'}/+0 contre elle pour ce combat.`,
-  blocage: 'À chaque attaque adverse qui la cible légalement, 8 % de chances de gagner +2 DEF jusqu’à la fin du tour. La commande Défendre ajoute 8 points de chance jusqu’au prochain tour (16 % au total). Les bonus gagnés se cumulent, même si l’attaque est ensuite annulée ou ratée.',
+  blocage: 'À chaque attaque adverse qui la cible légalement, 8 % de chances de gagner +2 DEF jusqu’à la fin du tour. Tous les Défenseurs possèdent Blocage. Défendre accorde Blocage ou ajoute 8 points de chance à un Blocage existant jusqu’au prochain tour. Les bonus gagnés se cumulent, même si l’attaque est ensuite annulée ou ratée.',
   defenseur: 'Ne peut pas attaquer, mais peut bloquer et riposter normalement. En duel classique, une attaque adverse sans Infiltration doit la viser en priorité si elle est accessible et si l’attaquant est dans sa colonne ou une colonne voisine, même sur une autre ligne. Elle empêche aussi ces attaques directes. En Conquête, la priorité concerne sa voie. Si plusieurs Défenseurs sont prioritaires, l’attaquant choisit. Défenseur ne force pas à attaquer.',
   furie: (n) => `Tant que sa défense actuelle est inférieure à sa DEF de base, elle gagne +${n ?? 'X'}/+0.`,
   overkill: 'Quand elle touche une créature, les dégâts qui dépassent la défense de celle-ci atteignent aussi le sorcier adverse et, en Duel, la créature juste derrière la cible.',
   fauchage: 'En Duel, quand elle frappe une créature, elle inflige aussi la moitié des dégâts, arrondie à l’inférieur, aux créatures adverses adjacentes à la cible, diagonales comprises.',
-  esquive: () => '8 % de chances d’esquiver une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé : son effet sur elle ou sur lui ne porte pas du tout. Elle peut aussi esquiver la réplique lorsqu’elle attaque. Les effets alliés ne sont pas esquivés. Deux sources d’Esquive se cumulent : 8 % + 8 % = 16 %.',
+  esquive: () => 'Toute créature a 8 % de chances de base d’esquiver une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé. Elle peut aussi esquiver la réplique lorsqu’elle attaque. Les effets alliés ne sont pas esquivés. Chaque Esquive imprimée ou accordée ajoute 8 points : par exemple 8 % de base + 8 % = 16 %.',
   frappeSansRiposte: 'Quand elle attaque une créature, celle-ci ne riposte pas. Si cette frappe vient d’Infiltration, une cible avec Clairvoyance peut répondre.',
   contreAttaque: 'Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
   tenacite: 'Une fois par partie, quand elle meurt (sauf exilée ou sacrifiée), elle revient en jeu au prochain tour de son propriétaire avec 1 point de défense — son effet d’arrivée se déclenche de nouveau.',
@@ -935,7 +935,7 @@ export function effetsDetailles(carte) {
   });
 
   for (const pastille of pastilles) {
-    if (MOTS_COMBAT_INDIVIDUEL.has(pastille.cle) || ['esquive', 'contreAttaque', 'protection', 'protectionSorts', 'protectionSortsContre', 'bouclier'].includes(pastille.cle) || !pastille.description) pastille.description = definitionPastille(pastille);
+    if (MOTS_COMBAT_INDIVIDUEL.has(pastille.cle) || ['esquive', 'blocage', 'contreAttaque', 'protection', 'protectionSorts', 'protectionSortsContre', 'bouclier'].includes(pastille.cle) || !pastille.description) pastille.description = definitionPastille(pastille);
     // Pour les sorts de réanimation sans restriction, la phrase imprimée dit
     // aussi que le joueur choisit la créature. La conserver dans la bulle évite
     // de la répéter sur la fiche sans perdre ce choix. Les autres variantes

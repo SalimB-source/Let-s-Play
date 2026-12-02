@@ -778,7 +778,7 @@ export const RPG_CREATURE_CARDS = [
     // La mythique bon marché du Sable : 2/1 pour deux manas, et rien pour se
     // couvrir. Elle descend la montagne avant tout le monde — sa chèvre de
     // guerre ne connaît pas le mal d'invocation (Rapidité) — et la pente la
-    // rend insaisissable (Esquive, 8 %) : ce qu'elle ne pare pas, elle
+    // rend insaisissable (Esquive, +8 points en plus des 8 % de base) : ce qu'elle ne pare pas, elle
     // l'évite. Son grand arc la tient **à distance** : deux cases de portée,
     // une place au fond, et pas de coup en retour d'un corps à corps. Perdre
     // l'Attaque ciblée ne l'a pas rapprochée de l'ennemi.
@@ -786,7 +786,7 @@ export const RPG_CREATURE_CARDS = [
     // au premier échange qu'elle ne voit pas venir.
     distance: true,
     esquive: true,
-    text: 'Rapidité. Esquive — 8 % de chances d’esquiver une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé.',
+    text: 'Rapidité. Esquive — 8 points de chance d’esquive supplémentaires, en plus des 8 % de base, contre une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé.',
     flavor: 'La chèvre connaît chaque pierre du sentier ; la flèche n’a plus qu’à choisir où frapper.',
   },
   {
@@ -1870,12 +1870,12 @@ export const RPG_HERO_CARDS = [
     typeLine: 'Créature légendaire — Roi amazigh',
     art: 'kusayla-roi-des-imazighen',
     // Le roi awraba qui arrêta l’invasion à Tahouda : il rend les coups qu’on
-    // lui porte (Contre-attaque), esquive un tiers des coups (Esquive), et
+    // lui porte (Contre-attaque), ajoute 8 points de chance d’Esquive aux 8 % de base, et
     // son guépard entre avec lui (jeton).
     contreAttaque: true,
     esquive: true,
     arrivee: { type: 'jetons', jeton: 'guepard', nombre: 1 },
-    text: 'Le guépard du roi — Quand Kusayla arrive : un guépard 2/1 avec Rapidité de coût 1 entre en jeu sans payer de mana. Esquive — 8 % de chances d’esquiver une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
+    text: 'Le guépard du roi — Quand Kusayla arrive : un guépard 2/1 avec Rapidité de coût 1 entre en jeu sans payer de mana. Esquive — 8 points de chance d’esquive supplémentaires, en plus des 8 % de base, contre une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
     flavor: 'Il laissa l’envahisseur s’engager dans le défilé, puis referma les dunes sur lui — et son fauve courait déjà devant.',
   },
   {
@@ -2809,7 +2809,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
     donne: { esquive: true },
     // Le Lien de Bouchra : la cuirasse couvre un cran de plus (+0/+4), rien
     // de plus — le texte ne dit que la différence. Le CUMUL d'Esquive
-    // (8 % + 8 % = 16 % sur la guerrière) est une règle générale du
+    // (8 % de base + 8 % imprimés + 8 % de l’arme = 24 % sur la guerrière) est une règle générale du
     // mot-clé, portée par la fiche de base et par `recalculerEsquive`.
     lien: { ancre: 'bouchra-guerriere-des-cretes', bonus: { atk: 0, def: 4 } },
     text: 'Arme (À distance) — Le porteur gagne +0/+2 et Esquive. Avec Bouchra, guerrière des crêtes en jeu : +0/+4 au lieu de +0/+2.',

@@ -229,9 +229,9 @@ function valeurCreature(entity) {
   let valeur = 2 + force * (gelee ? 0.5 : 1.5) + vie * 0.9;
   if (entity.bouclier) valeur += 1.4;
   if (estDefenseur(entity)) valeur += 0.8;
-  // Dodge prevents attacks and spells, not abilities; keep it a modest
-  // bounded bonus rather than equating it with guaranteed protection.
-  if (entity.esquive) valeur += Math.min(1, Math.max(0, rpgChanceEsquive(entity))) * 5;
+  // L'Esquive de base et les sources supplémentaires valent une protection
+  // probabiliste, même pour les anciennes présences restaurées.
+  valeur += Math.min(1, Math.max(0, rpgChanceEsquive(entity))) * 5;
   if (entity.envol || entity.infiltration) valeur += 1;
   return valeur * (ephemere ? 0.25 : 1);
 }
