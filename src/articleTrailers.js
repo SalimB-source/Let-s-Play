@@ -227,17 +227,9 @@ export const articleTrailers = {
 "gta-6-discord-theme-vice-city": {
   "label": "GTA VI",
   "meta": "DISCORD",
-  "items": [
-    {
-      "id": "rz1B4B2yBZY",
-      "kind": "trailer",
-      "title": "Grand Theft Auto VI Launch Trailer",
-      "channel": "Rockstar Games",
-      "note": "Trailer officiel Rockstar publié le 15 octobre 2026, utilisé uniquement pour illustrer GTA VI. Ce n’est ni une vidéo du thème Discord ni une nouvelle bande-annonce du 17 novembre. L’annonce Discord date du 16 novembre.",
-      "verified": "17.11.2026"
-    }
-  ],
-  "credit": "Visuel officiel Discord associant son logo aux couleurs de Vice City et celui de GTA VI, publié le 16 novembre 2026. © Discord / Rockstar Games."
+  "items": [],
+  "credit": "Visuel officiel Discord associant son logo aux couleurs de Vice City et celui de GTA VI, publié le 16 novembre 2026. © Discord / Rockstar Games.",
+  "pending": "Aucune vidéo officielle dédiée au thème Discord n’a été vérifiée. Le visuel officiel Discord accompagne l’article ; le trailer de lancement de GTA VI n’est pas présenté comme la vidéo de cette annonce."
 },
 "cinema/mike-ward-modeste-netflix-17-novembre": {
   "label": "MIKE WARD : MODESTE",
@@ -359,17 +351,9 @@ export const articleTrailers = {
 "gta-6-calendrier-xbox-semaine-16-20-novembre": {
   "label": "GTA VI",
   "meta": "XBOX WIRE",
-  "items": [
-    {
-      "id": "rz1B4B2yBZY",
-      "kind": "trailer",
-      "title": "Grand Theft Auto VI Launch Trailer",
-      "channel": "Rockstar Games",
-      "note": "Trailer officiel publié le 15 octobre 2026, uniquement utilisé comme illustration du jeu. La source de cette brève est le calendrier Xbox du 13 novembre, pas une nouvelle vidéo ou annonce Rockstar du 15.",
-      "verified": "15.11.2026"
-    }
-  ],
-  "credit": "Illustration officielle GTA VI reprise par Xbox Wire pour son calendrier du 13 novembre. © Rockstar Games. Le trailer d’illustration date du 15 octobre."
+  "items": [],
+  "credit": "Illustration officielle GTA VI reprise par Xbox Wire pour son calendrier du 13 novembre. © Rockstar Games.",
+  "pending": "Aucune vidéo officielle dédiée à cette édition du calendrier Xbox n’a été vérifiée. L’illustration officielle GTA VI accompagne l’article ; aucun trailer générique n’est substitué."
 },
 "cinema/kpop-demon-hunters-golden-world-tour-2027": {
   "label": "KPOP DEMON HUNTERS",
@@ -446,17 +430,9 @@ export const articleTrailers = {
 "gta-6-xbox-one-cloud-gaming-19-novembre": {
   "label": "GTA VI",
   "meta": "XBOX WIRE",
-  "items": [
-    {
-      "id": "rz1B4B2yBZY",
-      "kind": "trailer",
-      "title": "Grand Theft Auto VI Launch Trailer",
-      "channel": "Rockstar Games",
-      "verified": "10.11.2026",
-      "note": "Vidéo officielle publiée le 15 octobre 2026. Utilisée en illustration de cette édition du 10.11.2026 ; pas une démonstration technique du service ni un test de la rédaction."
-    }
-  ],
-  "credit": "Artwork officiel GTA VI publié sur Xbox Wire. Trailer Rockstar du 15 octobre utilisé uniquement pour présenter le jeu, pas comme démonstration du cloud."
+  "items": [],
+  "credit": "Artwork officiel GTA VI publié sur Xbox Wire. © Rockstar Games.",
+  "pending": "Aucune vidéo officielle dédiée au cloud gaming Xbox n’a été vérifiée. L’artwork officiel GTA VI accompagne l’article ; le trailer de lancement n’est pas présenté comme une démonstration du service."
 },
 "cinema/the-debut-a24-deuxieme-bande-annonce": {
   "label": "THE DEBUT",
@@ -514,15 +490,15 @@ export const articleTrailers = {
   "meta": "ROCKSTAR GAMES · TRAILER D’ARCHIVE",
   "items": [
     {
-      "id": "rz1B4B2yBZY",
+      "id": "VQRLujxTm3c",
       "kind": "trailer",
-      "title": "Grand Theft Auto VI Launch Trailer",
+      "title": "Grand Theft Auto VI Trailer 2",
       "channel": "Rockstar Games",
-      "verified": "08.11.2026",
-      "note": "Trailer officiel publié le 15 octobre 2026, utilisé en contexte de la nouvelle galerie de captures du 5 novembre. Ce n’est pas une nouvelle vidéo du 8 novembre ni une vidéo des répliques réelles. Capturé dans le jeu sur PS5 selon Rockstar."
+      "verified": "02.12.2026",
+      "note": "Deuxième trailer officiel (06.05.2025), riche en captures de gameplay et de véhicules dans Leonida, utilisé en contexte de la nouvelle galerie d’images du 5 novembre. Ce n’est pas une nouvelle vidéo du 8 novembre ni une vidéo des répliques réelles."
     }
   ],
-  "credit": "Vidéo officielle : Rockstar Games, 15 octobre 2026."
+  "credit": "Vidéo officielle : Rockstar Games, 6 mai 2025."
 },
 "xbox-cloud-gaming-telephone-manette-preview": {
   "label": "XBOX CLOUD GAMING",
@@ -1558,17 +1534,9 @@ export const articleTrailers = {
   "gta-6-time-meilleur-jeu-2026-2-decembre": {
       "label": "GTA VI",
       "meta": "ROCKSTAR GAMES · CLASSEMENT TIME",
-      "credit": "Illustration officielle de Grand Theft Auto VI publiée par Rockstar Games et bande-annonce de lancement du 15 octobre 2026. © Rockstar Games. Vidéo promotionnelle, pas une capture de notre rédaction.",
-      "items": [
-          {
-              "id": "rz1B4B2yBZY",
-              "kind": "trailer",
-              "title": "Grand Theft Auto VI Launch Trailer",
-              "channel": "Rockstar Games",
-              "note": "Bande-annonce de lancement publiée le 15 octobre 2026 par Rockstar Games, un mois avant la sortie du jeu : c’est une illustration du jeu classé par TIME, pas une vidéo consacrée au classement lui-même.",
-              "verified": "02.12.2026"
-          }
-      ]
+      "credit": "Illustration officielle de Grand Theft Auto VI publiée par Rockstar Games. © Rockstar Games. Illustration promotionnelle, pas une capture de notre rédaction.",
+      "items": [],
+      "pending": "Aucune vidéo officielle dédiée au classement TIME n’a été vérifiée. L’illustration officielle GTA VI accompagne l’article ; le trailer de lancement n’est pas présenté comme la vidéo du classement."
   },
   "game-awards-players-voice-ps-blog-votes-2-decembre": {
       "label": "GAME AWARDS",
