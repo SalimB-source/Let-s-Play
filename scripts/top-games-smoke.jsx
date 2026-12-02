@@ -7,12 +7,12 @@ export async function checkTopGames(assert) {
   const node = document.createElement('div');
   document.body.append(node);
   const root = createRoot(node);
-  // 10 jeux déjà testés : le draft est propre à l'ouverture (au-delà du cap de
-  // 10, l'éditeur serait « dirty » dès le premier rendu).
-  const games = TESTED_GAMES_CATALOG.slice(0, 10).map(g => g.title);
+  // 3 jeux déjà testés : le draft est propre à l'ouverture (au-delà du cap de
+  // 3, l'éditeur serait « dirty » dès le premier rendu).
+  const games = TESTED_GAMES_CATALOG.slice(0, 3).map(g => g.title);
   let saved;
   const t = {
-    testedGamesHeading: 'Ton TOP 10 des jeux all-time',
+    testedGamesHeading: 'Ton TOP 3 des jeux all-time',
     editTopGames: 'Modifier',
     closeTopGames: 'Fermer',
     saveGear: 'Enregistrer',
@@ -51,9 +51,9 @@ export async function checkTopGames(assert) {
   const chipRemove = index => node.querySelectorAll('.player-game-chip-remove')[index];
   const pillTitles = () => [...node.querySelectorAll('.player-game-pill-title')].map(el => el.textContent);
 
-  assert.equal(node.querySelectorAll('.player-game-pill').length, 10);
+  assert.equal(node.querySelectorAll('.player-game-pill').length, 3);
   for (let rank = 1; rank <= 3; rank++) assert.equal(node.querySelectorAll(`.player-game-pill-top-${rank}`).length, 1);
-  assert.equal(node.querySelectorAll('.player-game-pill:not([class*="player-game-pill-top-"])').length, 7);
+  assert.equal(node.querySelectorAll('.player-game-pill:not([class*="player-game-pill-top-"])').length, 0);
   assert.deepEqual(pillTitles(), games);
   assert.equal(node.querySelector('.player-games-filter-container'), null);
   assert.equal(node.querySelector('.player-games-list'), null);
@@ -90,21 +90,21 @@ export async function checkTopGames(assert) {
   assert.equal(node.querySelector('input[type="search"]').value, '');
   assert.equal(saveButtons().length, 1);
 
-  // Cap atteint : retirer puis réajouter déplace le jeu en fin de TOP 10.
+  // Cap atteint : retirer puis réajouter déplace le jeu en fin de TOP 3.
   await click(chipRemove(0));
-  assert.equal(node.querySelectorAll('.player-game-pill').length, 9);
+  assert.equal(node.querySelectorAll('.player-game-pill').length, 2);
   await click(gameRow(games[0]));
-  assert.equal(node.querySelectorAll('.player-game-pill').length, 10);
+  assert.equal(node.querySelectorAll('.player-game-pill').length, 3);
   assert.deepEqual(pillTitles(), [...games.slice(1), games[0]]);
 
   // Draft modifié -> ENREGISTRER sauvegarde (démo) puis ferme le filtre.
   await click(button('Enregistrer'));
-  assert.equal(saved.user_metadata.testedGames.length, 10);
+  assert.equal(saved.user_metadata.testedGames.length, 3);
   assert.deepEqual(saved.user_metadata.testedGames, [...games.slice(1), games[0]]);
   assert.equal(node.querySelector('.player-games-list'), null);
   assert.equal(saveButtons().length, 0);
   assert.equal(button('Modifier').getAttribute('aria-expanded'), 'false');
 
   await act(async () => root.unmount());
-  console.log('TOP 10: podium, cap, editor, ENREGISTRER visible + ferme le filtre, and demo persistence passed.');
+  console.log('TOP 3: podium, cap, editor, ENREGISTRER visible + ferme le filtre, and demo persistence passed.');
 }

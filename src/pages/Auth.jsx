@@ -215,10 +215,10 @@ const copy = {
 
     // Consoles & tested games
     consolesHint: 'Tick every console you own — your selection is shown on your public profile.',
-    testedGamesHeading: 'Your all-time TOP 10 games',
+    testedGamesHeading: 'Your all-time TOP 3 games',
     editTopGames: 'Edit',
     closeTopGames: 'Close',
-    testedGamesHint: 'Your 10 favourite games, across every generation.',
+    testedGamesHint: 'Your 3 favourite games, across every generation.',
     filterAll: 'All',
     filterByConsole: 'Filter by console:',
     gamesSearchPlaceholder: 'Search a game…',
@@ -226,8 +226,8 @@ const copy = {
     addGame: 'ADD',
     gameTested: 'SELECTED',
     removeGame: 'Remove',
-    noTestedGamesYet: 'Your TOP 10 is empty. Click Edit to choose games.',
-    maxGamesNote: 'Cap reached (10 games). Remove a game to add another.',
+    noTestedGamesYet: 'Your TOP 3 is empty. Click Edit to choose games.',
+    maxGamesNote: 'Cap reached (3 games). Remove a game to add another.',
     saveGear: 'SAVE',
   },
   fr: {
@@ -339,10 +339,10 @@ const copy = {
 
     // Consoles & jeux testés
     consolesHint: 'Coche toutes les consoles que tu possèdes — la sélection s’affiche sur ton profil public.',
-    testedGamesHeading: 'Ton TOP 10 des jeux all-time',
+    testedGamesHeading: 'Ton TOP 3 des jeux all-time',
     editTopGames: 'Modifier',
     closeTopGames: 'Fermer',
-    testedGamesHint: 'Tes 10 jeux préférés, toutes générations confondues.',
+    testedGamesHint: 'Tes 3 jeux préférés, toutes générations confondues.',
     filterAll: 'Toutes',
     filterByConsole: 'Filtrer par console :',
     gamesSearchPlaceholder: 'Rechercher un jeu…',
@@ -350,8 +350,8 @@ const copy = {
     addGame: 'AJOUTER',
     gameTested: 'SÉLECTIONNÉ',
     removeGame: 'Retirer',
-    noTestedGamesYet: 'Aucun jeu dans ton TOP 10 pour l’instant. Clique sur Modifier pour en choisir.',
-    maxGamesNote: 'Plafond atteint (10 jeux). Retire un jeu pour en ajouter un autre.',
+    noTestedGamesYet: 'Aucun jeu dans ton TOP 3 pour l’instant. Clique sur Modifier pour en choisir.',
+    maxGamesNote: 'Plafond atteint (3 jeux). Retire un jeu pour en ajouter un autre.',
     saveGear: 'ENREGISTRER',
   },
   ar: {
@@ -463,10 +463,10 @@ const copy = {
 
     // وحدات التحكم والألعاب المجرَّبة
     consolesHint: 'حدّد كل وحدة تحكم تمتلكها — ستظهر اختياراتك على ملفك الشخصي العام.',
-    testedGamesHeading: 'أفضل 10 ألعاب لديك على الإطلاق',
+    testedGamesHeading: 'أفضل 3 ألعاب لديك على الإطلاق',
     editTopGames: 'تعديل',
     closeTopGames: 'إغلاق',
-    testedGamesHint: 'ألعابك العشر المفضلة عبر جميع الأجيال.',
+    testedGamesHint: 'ألعابك الثلاثة المفضلة عبر جميع الأجيال.',
     filterAll: 'الكل',
     filterByConsole: 'تصفية حسب المنصة:',
     gamesSearchPlaceholder: 'ابحث عن لعبة…',
@@ -475,7 +475,7 @@ const copy = {
     gameTested: 'مُجرَّبة',
     removeGame: 'إزالة',
     noTestedGamesYet: 'قائمتك فارغة. اضغط تعديل لاختيار الألعاب.',
-    maxGamesNote: 'تم الوصول إلى الحد الأقصى (10 ألعاب). احذف لعبة لإضافة أخرى.',
+    maxGamesNote: 'تم الوصول إلى الحد الأقصى (3 ألعاب). احذف لعبة لإضافة أخرى.',
     saveGear: 'حفظ',
   },
 };
@@ -1849,14 +1849,14 @@ export function PlayerGearEditor({ t, isDemo, user, meta, updateDemoProfile }) {
         {err && <p className="player-edit-note player-edit-error">{err}</p>}
       </div>
 
-      {/* TOP 10 — même podium que le profil ; catalogue ouvert sur demande. */}
+      {/* TOP 3 — même podium que le profil ; catalogue ouvert sur demande. */}
       <div className="player-section">
         <div className="player-section-header player-games-section-header">
           <div>
             <h2>{t.testedGamesHeading}</h2>
             <p>{t.testedGamesHint}</p>
           </div>
-          <div className="player-games-actions" aria-label="Actions du TOP 10">
+          <div className="player-games-actions" aria-label="Actions du TOP 3">
             <button type="button" className={`player-games-action-btn${isEditingGames ? ' active' : ''}`}
               aria-expanded={isEditingGames} aria-controls="hub-top-games-editor"
               onClick={() => isEditingGames ? resetGamesView() : setIsEditingGames(true)}>
