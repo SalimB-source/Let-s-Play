@@ -2,7 +2,7 @@
  * Couche pure des bruitages + lecteur WebAudio sans carte son réelle.
  *
  * **Tout le catalogue est fait de fichiers** : plus une seule forme d'onde
- * fabriquée par du code. Le moteur de synthèse a été supprimé, et l'ancien bip
+ * fabriquée pendant la lecture. Le moteur de synthèse a été supprimé, et l'ancien bip
  * de survol est devenu un extrait du vrai enregistrement de carte
  * (`hover.wav`). Les tests vérifient autant ce qui reste que ce qui doit
  * rester muet.
@@ -29,7 +29,7 @@ test('le catalogue se résume au survol et aux échantillons fournis', () => {
   assert.deepEqual([...RPG_SFX_NAMES].sort(), [
     'abordage', 'attackers_confirm', 'block_impact', 'card_countered', 'card_draw',
     'cold_wind', 'creature_return', 'defaite', 'degats', 'degats_sorcier', 'destruction_hit', 'flame_gust', 'fleche', 'fleche_ratee', 'freeze_impact', 'furie_loup_neige', 'furie_viking', 'furie_viking_femelle', 'hover', 'soin_vie', 'soin_vie_adverse',
-    'gameplay_menu_open_up', 'navire_arrivee', 'page_turn', 'pirate_arrivee', 'pirate_dialogue', 'dwarf_dialogue', 'player_attack_hit', 'victoire', 'weapon_break',
+    'gameplay_menu_open_up', 'navire_arrivee', 'page_turn', 'piece_or', 'pirate_arrivee', 'pirate_dialogue', 'dwarf_dialogue', 'player_attack_hit', 'victoire', 'weapon_break',
     'foudre_marteau',
   ].sort(), 'le son du duel = les échantillons de la table, survol compris');
   for (const name of RPG_SFX_NAMES) {

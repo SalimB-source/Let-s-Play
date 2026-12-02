@@ -135,10 +135,19 @@ game entirely.
 
 ## Le Sablier — pièce d'or : `piece-or.wav`
 
-Enregistrement réel d'une pièce tombant sur une table : « Coin Drop » par Vinrax,
-[OpenGameArt](https://opengameart.org/content/coin-drop), licence
-[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Copie du fichier
-`coin_drop.ogg` disponible dans [ce dépôt miroir](https://github.com/yu-kod/medal-game-area/blob/d2e28100863fcdd3c2bfc258b43d83af23bdd083/arcade/assets/audio/medal/single/coin_drop.ogg),
-décodée en WAV PCM 16 bits stéréo, 44,1 kHz, 1,416 s ; mesurée à −15,80 LUFS,
-crête 0 dBFS. Le tintement accompagne uniquement le revenu du début de chaque
-nouveau tour, sous les mêmes réglages de volume et sourdine que les autres sons.
+Cliquetis métallique original, produit hors ligne par
+`node tools/make-piece-or.mjs` : trois chocs de pièces rapprochés, puis un
+petit rebond, avec une attaque sèche et des résonances aiguës inharmoniques
+qui s'éteignent rapidement. Ce n'est ni une voix ni une mélodie ; aucun son
+n'est synthétisé pendant le jeu. Aucune source sonore externe utilisée.
+
+WAV PCM 16 bits stéréo, 44,1 kHz, **0,820 s**, crête **−3,00 dBFS**.
+Niveau intégré **−15,06 LUFS**, mesuré avec `tools/mesure-sons-sablier.py` ;
+le gain habituel du lecteur le ramène à −20 LUFS. Les réglages de volume,
+la sourdine et les déclenchements existants (revenus, sacrifices,
+destructions) restent inchangés.
+
+Vérification reproductible : `node tools/make-piece-or.mjs --verifier`.
+
+Remplace l'ancien « Coin Drop » de Vinrax (CC0), plus sourd et plus long.
+L'ancien enregistrement n'est plus livré dans ce fichier.

@@ -89,7 +89,7 @@ export function gainDepuisMesure(mesure, cible = RPG_NIVEAU_CIBLE_LUFS, plafond 
  */
 export const RPG_NIVEAUX_ECHANTILLONS = Object.freeze({
   card_draw: [-20.16, -1.0],
-  piece_or: [-15.80, 0.0],
+  piece_or: [-15.06, -3.00],
   attackers_confirm: [-13.43, -2.73],
   player_attack_hit: [-5.95, 0.0],
   weapon_break: [-15.24, 0.18],

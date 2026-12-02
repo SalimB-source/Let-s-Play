@@ -4,7 +4,7 @@
  * **Tout le son du jeu sort d'un fichier.** Les bruitages (cartes, frappes,
  * souffle du feu, vagues, contres, renvois, chocs, pages, cri de victoire
  * viking et fanfare de défaite, coups blessants) sont les échantillons
- * fournis, les voix d'arrivée des créatures sont des MP3
+ * enregistrés ou produits hors ligne, les voix d'arrivée des créatures sont des MP3
  * (`rpgArrivalVoices.js`, préchargés par `prechargerVoix` puis joués par
  * `playCardVoice`), et l'effleurement de survol lui-même est un extrait du vrai
  * enregistrement de carte (`hover.wav`, découpé par `tools/make-son-survol.py`).
@@ -71,6 +71,7 @@ const ECHANTILLONS_FICHIERS = Object.freeze([
   // Ouverture du menu de jeu depuis le bouton « Jouer ».
   ['gameplay_menu_open_up', new URL('./assets/gameplay-menu-open-up.wav', import.meta.url), 'gameplayMenuOpenUpAudio'],
   ['card_draw', new URL('./assets/card-draw.wav', import.meta.url), 'cardDrawAudio'],
+  // Cliquetis métallique court, produit hors ligne par tools/make-piece-or.mjs.
   ['piece_or', new URL('./assets/piece-or.wav', import.meta.url), 'pieceOrAudio'],
   ['attackers_confirm', new URL('./assets/attackers-confirm.mp3', import.meta.url), 'attackersConfirmAudio'],
   ['player_attack_hit', new URL('./assets/player-attack-hit.wav', import.meta.url), 'playerAttackHitAudio'],
@@ -198,7 +199,7 @@ const RPG_SFX_TABLE = {
   gameplay_menu_open_up: [{ kind: 'sample', at: 0, dur: 1.229, g: 1 }],
   // Les échantillons fournis, dans `src/games/assets/`.
   card_draw: [{ kind: 'sample', at: 0, dur: 0.7, g: 1 }],
-  piece_or: [{ kind: 'sample', at: 0, dur: 1.416, g: 1 }],
+  piece_or: [{ kind: 'sample', at: 0, dur: 0.82, g: 1 }],
   attackers_confirm: [{ kind: 'sample', at: 0, dur: 0.7, g: 1 }],
   player_attack_hit: [{ kind: 'sample', at: 0, dur: 0.666, g: 1 }],
   [RPG_WEAPON_BREAK_SFX]: [{ kind: 'sample', at: 0, dur: 3.024, g: 1 }],
