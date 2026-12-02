@@ -263,6 +263,7 @@ export function valeurCarte(carte) {
     if (carte.donne?.esquive) valeur += 1.5;
     if (carte.donne?.furie) valeur += 0.7 + 0.55 * carte.donne.furie;
     if (carte.donne?.overkill) valeur += 1.2;
+    if (carte.donne?.fauchage) valeur += 1.2;
     if (carte.donne?.immunite) valeur += 2;
     // Une protection de couleur permanente (la Jitte d'Amayas) : ni ciblage ni
     // blessure de cette couleur tant que l'arme tient — au prix d'une immunité.
@@ -355,6 +356,7 @@ export function valeurCarte(carte) {
   if (carte.furtif) valeur -= 0.8;
   if (carte.furie) valeur += 0.7 + 0.55 * carte.furie;
   if (carte.overkill) valeur += 1.5;
+  if (carte.fauchage) valeur += 1.5;
   // Les mots-clés que la Furie prête (le Maître du marteau) ne comptent que
   // sous la Furie : une fraction de leur prix imprimé.
   if (carte.furieGains?.overkill) valeur += 0.8;

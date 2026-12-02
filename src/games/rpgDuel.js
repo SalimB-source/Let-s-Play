@@ -2308,6 +2308,7 @@ function creerEntiteCreature(carte, duel) {
     // boucliers) sans écraser l'Overkill imprimé ou celui d'une arme.
     overkill: Boolean(carte.overkill),
     overkillTemporaire: 0,
+    fauchage: Boolean(carte.fauchage),
     coupRapideTemporaire: 0,
     coupCritiqueTemporaire: 0,
     // Protection contre les magies rapides et les sorcelleries (le Serpent du
@@ -2666,6 +2667,7 @@ function attacherArme(duel, cote, entite, carteArme) {
   if (carteArme.donne?.esquive) recalculerEsquive(entite);
   if (carteArme.donne?.envol) entite.envol = true;
   if (carteArme.donne?.infiltration) entite.infiltration = true;
+  if (carteArme.donne?.fauchage) entite.fauchage = true;
   if (carteArme.donne?.clairvoyance) entite.clairvoyance = true;
   if (carteArme.donne?.volDeVie) entite.volDeVie = true;
   if (carteArme.donne?.contreAttaque) entite.contreAttaque = true;
@@ -2738,6 +2740,7 @@ function retirerArme(duel, cote, entite) {
     entite.envol = Boolean(duelCardById(entite.carteId)?.envol)
       || Boolean(gainsFurieActifs(duel, entite)?.envol);
   }
+  if (carteArme.donne?.fauchage) entite.fauchage = Boolean(duelCardById(entite.carteId)?.fauchage);
   if (carteArme.donne?.clairvoyance) entite.clairvoyance = Boolean(duelCardById(entite.carteId)?.clairvoyance);
   if (carteArme.donne?.infiltration) entite.infiltration = (Boolean(duelCardById(entite.carteId)?.infiltration) && !entite.infiltrationImprimeeConsommee)
     || Boolean(entite.infiltrationTour);
@@ -10824,9 +10827,18 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
               if (excedent > 0) {
                 for (const derriere of ciblesDerriereOverkill(duel, campVictime, victime)) ajouter(derriere, excedent, 'overkill');
               }
-              if (duelCardById(source.carteId)?.fauchage) {
+              if (source.fauchage || duelCardById(source.carteId)?.fauchage || armeCarteDe(source)?.donne?.fauchage) {
                 const montant = Math.floor(forceInitiale / 2);
-                if (montant > 0) for (const voisine of ciblesFauchage(duel, campVictime, victime)) ajouter(voisine, montant, 'fauchage');
+                if (montant > 0 && duel.lignes) {
+                  journaliserAnimationCombat(duel, {
+                    type: 'fauchage',
+                    source: { type: 'creature', cote: campSource, entiteId: source.id },
+                    cible: { type: 'creature', cote: campVictime, entiteId: victime.id,
+                      emplacement: victime.emplacement, campPose: victime.campPose ?? campVictime,
+                      largeurCases: largeurEntite(victime) },
+                  });
+                  for (const voisine of ciblesFauchage(duel, campVictime, victime)) ajouter(voisine, montant, 'fauchage');
+                }
               }
             }
           },

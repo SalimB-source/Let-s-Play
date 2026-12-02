@@ -340,7 +340,7 @@ export function pastillesPourCarte(carte) {
     || carte.arrivee?.overkill || carte.donne?.overkill;
   if (overkillImprime) ajouter('overkill', 'Overkill');
   else if (carte.furieGains?.overkill) ajouter('overkill', 'Overkill (furie)');
-  if (carte.fauchage) ajouter('fauchage', 'Fauchage');
+  if (carte.fauchage || carte.donne?.fauchage) ajouter('fauchage', 'Fauchage');
   if (carte.furie) ajouter('furie', 'Furie', Number(carte.furie) || null);
   if (carte.esquive) ajouter('esquive', 'Esquive', null);
   if (carte.contreAttaque || carte.donne?.contreAttaque) ajouter('contreAttaque', 'Contre-attaque');

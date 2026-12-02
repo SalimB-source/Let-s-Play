@@ -25,7 +25,7 @@ test('la fiche conserve Furie et Overkill sans afficher Défenseur', () => {
   const c = cardById(ID);
   assert.equal(c.defenseur, undefined); assert.equal(c.furie, 2); assert.equal(c.overkill, true);
   assert.doesNotMatch(c.text, /Défenseur/);
-  assert.deepEqual(pastillesPourCarte(c).map(p => p.cle), ['overkill', 'furie']);
+  assert.deepEqual(pastillesPourCarte(c).map(p => p.cle), ['overkill', 'fauchage', 'furie']);
 });
 for (const moba of [false, true]) test(`${moba ? 'MOBA' : 'duel PvP'} : le Berserk ne contraint plus les attaques, mais peut gagner Défenseur`, () => {
   const d = partie(moba);

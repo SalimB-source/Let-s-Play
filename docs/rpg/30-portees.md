@@ -5,27 +5,46 @@
 > contre le sorcier et le survol. Les créatures **avancent** désormais — c'est ce
 > qui rend la portée jouable : voir [`36-avancee.md`](36-avancee.md).
 
-## La règle
+## La règle actuelle : aucune attaque diagonale
 
-| Créature | Portée | Peut frapper |
-|---|---|---|
-| Mêlée | 1 | les **huit cases** autour d'elle : devant, en diagonale, **derrière** |
-| À distance (`distance`) | 2 | deux cases de grille, diagonale comprise |
-| Attaque ciblée (`coupRapide`) | 2 | deux cases aussi — **plus d'infini** |
+En duel classique et en PvP, une créature ne peut **jamais attaquer une
+créature située en diagonale**, même avec À distance, Attaque ciblée, Envol
+ou Infiltration. Un Défenseur diagonal n'est pas une cible légale et n'impose
+pas sa priorité à l'attaquant.
 
-Une case occupée n'est pas une cible : on frappe une **créature**, pas une case.
+Le ciblage classique conserve ses règles de colonne, d'écran du front et de
+frappe directe. Attaque ciblée peut passer le front, mais pas viser en
+diagonale. Une diagonale signifie des rangées absolues différentes et aucune
+colonne occupée en commun : une créature large reste alignée si son empreinte
+recoupe celle de la cible. La position réelle (`campPose`) est prise en compte.
 
-Deux précisions qui ont coûté des tests :
+Les utilitaires de portée conservent leurs limites : mêlée **1 case**, À
+distance et Attaque ciblée **2 cases**, avec le filtre anti-diagonale en plus.
+Ce filtre ne change ni la distance de grille, ni les déplacements, ni la portée
+des effets. Une case occupée n'est pas une cible : on frappe une **créature**.
+En Conquête, les règles d'attaque restent celles des voies.
 
-- **`coupRapide` n'est pas une portée infinie.** Vingt-deux des quarante cartes
-  `distance` portent aussi `coupRapide` (`faucon-du-zenith`,
-  `dame-aux-ailes-d-or`…) : l'infini rendait la règle des lignes inapplicable
-  et faisait passer les anciens tests « la ligne est franchie » par accident.
-  L'infini appartient au passé.
-- **La diagonale est toujours à une case.** L'ancienne règle « la diagonale
-  seulement si la case d'en face est vide » n'a plus lieu d'être : elle décrivait
-  une créature qui ne pouvait pas bouger. Depuis que la mêlée avance, elle
-  choisit sa case — et frappe les huit qui l'entourent.
+### Fauchage et Hache du faucheur
+
+Fauchage inflige aux voisins adverses de la cible la moitié des dégâts de la
+frappe, arrondie à l'inférieur. Ce sont des **dégâts collatéraux**, pas une
+attaque contre ces voisins : les voisins diagonaux restent donc concernés.
+Les alliés ne sont pas touchés. Ce voisinage reste inactif en Conquête.
+
+Fauchage est aussi porté par le **Berserk des trois hivers**, le **Berserk du
+crépuscule**, l'**Oni de la fournaise** et le **Kraken**. La nouvelle **Hache du
+faucheur** est une arme Neige inhabituelle, coûtant **3 pièces d'or**, qui
+accorde **+2/+0 et Fauchage**. Remplacer ou détruire la hache retire son bonus
+et son mot-clé prêté, mais conserve un Fauchage imprimé. Les deux sources ne
+doublent pas le déclenchement.
+
+Le déclenchement est accompagné d'un **arc horizontal de lame** qui balaie
+les trois colonnes centrées sur la cible, limité aux cases existantes aux
+bords du plateau. Il dure 720 ms, s'inverse pour le camp opposé et utilise les
+positions d'avant résolution, même si la cible ou le porteur meurt. Un seul
+arc est joué par frappe (y compris en riposte), pas par voisin touché. Le
+signal `fauchage` passe aussi par le journal visuel PvP ; aucun tracé de
+ciblage n'est réintroduit. Le mode mouvements réduits masque cet arc.
 
 ## L'échange de tirs
 
@@ -53,10 +72,10 @@ Quatre rangées absolues (`src/games/rpgChamp.js`), distance de **Tchebychev** :
 
 ```
 rangée -1 : le sorcier adverse
-rangée  0 : son fond      (cases locales 5-9)
-rangée  1 : son front     (0-4)
-rangée  2 : notre front   (0-4)
-rangée  3 : notre fond    (5-9)
+rangée  0 : son fond      (cases locales 4-7)
+rangée  1 : son front     (0-3)
+rangée  2 : notre front   (0-3)
+rangée  3 : notre fond    (4-7)
 rangée  4 : notre sorcier
 
 distance(A, B) = max(|Δrangée|, |Δcolonne|)
@@ -137,14 +156,14 @@ voies, pas des cases — sa portée d'effet n'y est pas opposée.
 
 | Endroit | Ce qu'il fait |
 |---|---|
-| `rpgCiblesIndividuellesClassique` | `filtrePortee` remplace `filtreLigne` : les proies sont les créatures assez proches |
+| `rpgCiblesIndividuellesClassique` | applique les règles de colonne, de front et de priorité, sans diagonale |
 | `rpgDeclarerAttaqueIndividuelleClassique` | revérifie la même liste au moment du clic — pas de cible périmée |
 | `rpgAttaquerSorcier` | passe `cote` à `attaqueDirecteSurLesLignes` |
 | `casesAPortee` | la matière du survol (`rpg-survol-portee`) |
 | `appliquerEffet` | `cibleDeLEffetAPortee` : l'effet d'arrivée ne dépasse pas la portée de sa carte |
 | `rpgPorteesCartes.js` | la table des portées d'effet, une ligne par carte |
 
-`filtrePortee` **conserve l'ordre reçu** et rend une liste vide hors des lignes
+`filtrePortee` **conserve l'ordre reçu** et ne filtre pas hors des lignes
 ou au MOBA : les modes historiques gardent leur comportement.
 
 ## Le survol
@@ -175,3 +194,7 @@ tir, cible hors d'atteinte) · `tests/rpg-lignes-duel.test.js` (13) ·
 `tests/rpg-sorcier-objectif.test.js` (9) · `tests/rpg-mouvement.test.js` (12) ·
 `tests/rpg-avancee-scenario.test.js` (4) · `npm run check:rpg-avancee` (90) ·
 `npm run check:rpg-lignes` (34) · `npm run check:rpg-classique-individuel` (64).
+
+
+Régressions de la règle anti-diagonale et de la hache :
+`node --test tests/rpg-attaque-diagonale-defenseur.test.js tests/rpg-distance-diagonale.test.js tests/rpg-portees.test.js tests/rpg-hache-faucheur.test.js tests/rpg-fauchage-overkill.test.js`.

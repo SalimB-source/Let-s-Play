@@ -1157,7 +1157,8 @@ export const RPG_CREATURE_CARDS = [
     art: 'berserk-des-trois-hivers',
     furie: 2,
     overkill: true,
-    text: 'Furie 2. Overkill — Les dégâts excédentaires sont infligés au sorcier adverse.',
+    fauchage: true,
+    text: 'Fauchage. Furie 2. Overkill — Les dégâts excédentaires sont infligés au sorcier adverse.',
     flavor: 'Trois hivers de rage tenus dans un seul bras — et le sang ne fait que l’attiser.',
   },
   {
@@ -1241,7 +1242,8 @@ export const RPG_CREATURE_CARDS = [
     // Le Kraken coule un navire en arrivant : la cible doit porter le type
     // imprimé « Navire » (moteur : case 'destruction-navire').
     arrivee: { type: 'destruction-navire', cible: 'creature' },
-    text: 'Quand Le Kraken arrive : il détruit une créature adverse de type Navire ciblée.',
+    fauchage: true,
+    text: 'Fauchage. Quand Le Kraken arrive : il détruit une créature adverse de type Navire ciblée.',
     flavor: 'Il ne laisse que des bateaux vides et des récits.',
   },
   {
@@ -2695,6 +2697,16 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
  * une parade anti-sort qui suit l'arme — elle s'en va si l'arme est remplacée.
  */
 const RPG_ARME_CARDS_ARCHIVES = [
+  {
+    id: 'hache-du-faucheur',
+    name: 'Hache du faucheur', art: 'hache-du-faucheur',
+    element: 'neige', kind: 'arme', cost: 3,
+    porteeArme: 'melee', typeLine: 'Arme — Hache', rarity: 'inhabituelle',
+    bonus: { atk: 2, def: 0 },
+    donne: { fauchage: true },
+    text: 'Arme (Mêlée) — Le porteur gagne +2/+0 et Fauchage : quand il frappe une créature, il inflige aussi la moitié des dégâts, arrondie à l’inférieur, aux créatures adverses adjacentes à la cible.',
+    flavor: 'Une seule lame. Toute une rangée qui ploie.',
+  },
   ...RPG_SOLEIL_ROUGE_ARMES,
   ...RPG_TENEBRES_ARMES,
   ...RPG_LETTRES_DE_MARQUE_ARMES,
