@@ -27,6 +27,8 @@ import { RpgTicsAfflictions, useTicsAfflictions } from './RpgTicsAfflictions.jsx
 import { RpgRetourTenacite, useRetoursTenacite } from './RpgRetourTenacite.jsx';
 import { retourTenacitePourPile } from './rpgRetourTenacite.js';
 import { ticsPourPile } from './rpgTicsAfflictions.js';
+import { useRpgDefenseVisuelle } from './useRpgDefenseVisuelle.js';
+import { defenseVisuellePourPile } from './rpgDefenseVisuelle.js';
 import { RpgEnvolTransition, useEnvolTransitions } from './RpgEnvolTransition.jsx';
 import RpgDegelVisuel from './RpgDegelVisuel.jsx';
 import RpgDegagementVisuel from './RpgDegagementVisuel.jsx';
@@ -59,6 +61,7 @@ import { rpgMobaDecalerChiffres } from './rpgMobaImpact.js';
 import { LanguageContext } from '../i18n/LanguageContext';
 import { onlineModeText } from '../lib/onlineModeText.js';
 import { ciblesDefenseur, estDefenseur } from './rpgDefenseur.js';
+import { rpgPossedeEffetEsquive } from './rpgEsquiveEffet.js';
 import { classeBouclier } from './rpgBouclier.js';
 import { champMax, ligneDeCase, caseChoisissable, ligneDePose, frontTient, lignesActives,
   RPG_LIGNE_FOND, RPG_LIGNES_CASES } from './rpgLignes.js';
@@ -3229,6 +3232,7 @@ export function TableCard({
   armeDepartFx = null,
   envolTransitionFx = null,
   ticsAfflictionsFx = null,
+  defenseVisuelleFx = null,
   retourTenaciteFx = null,
   statutDefenseur = null,
   attractionDefenseur = null,
@@ -3465,7 +3469,7 @@ export function TableCard({
       data-bouclier-lumiere={entite.bouclierLumiere ? 'true' : undefined}
       data-armes={armes.length ? armes.join(' ') : undefined}
       data-apercu-entite={JSON.stringify({
-        ...Object.fromEntries(['id', 'carteId', 'atk', 'pv', 'malInvocation', 'rapidite', 'rapiditeAccordee', 'infiltration', 'clairvoyance', 'volDeVie', 'envol', 'coupRapide', 'defenseur', 'defenseurAccorde', 'provocation', 'prioriteAttaqueRapide', 'overkill', 'esquive', 'contreAttaque', 'bouclier', 'bouclierEpuise', 'bouclierLumiere', 'protection', 'tenaciteDisponible', 'defensePreparee', 'blocage', 'poison', 'empecheAttaqueToursRestants', 'empecheBlocageToursRestants', 'furieDeclenchee', 'gelToursRestants', 'heures', 'activationUtiliseeCeTour', 'activationUtiliseeMatch', 'brulure'].map((cle) => [cle, entite[cle]])),
+        ...Object.fromEntries(['id', 'carteId', 'atk', 'pv', 'malInvocation', 'rapidite', 'rapiditeAccordee', 'infiltration', 'clairvoyance', 'volDeVie', 'envol', 'coupRapide', 'defenseur', 'defenseurAccorde', 'provocation', 'prioriteAttaqueRapide', 'overkill', 'esquive', 'arme', 'armes', 'contreAttaque', 'bouclier', 'bouclierEpuise', 'bouclierLumiere', 'protection', 'tenaciteDisponible', 'defensePreparee', 'blocage', 'poison', 'empecheAttaqueToursRestants', 'empecheBlocageToursRestants', 'furieDeclenchee', 'gelToursRestants', 'heures', 'activationUtiliseeCeTour', 'activationUtiliseeMatch', 'brulure'].map((cle) => [cle, entite[cle]])),
         bouclierVisuel: Boolean(classeBouclier(carte, entite)), blessee, art: cardArtEntite(entite),
         compteursArme: entite.arme?.compteurs, armure: armure?.restant,
       })}
@@ -3600,6 +3604,7 @@ export function TableCard({
         <IconesCarte
           carte={carte}
           entite={entite}
+          effetsActives={defenseVisuelleFx}
           className="rpg-card-icones--colonne"
         />
       )}
@@ -3616,7 +3621,8 @@ export function TableCard({
               <CardStatIcon type="attack" attaqueCiblee={entite.coupRapide} distance={entite.distance} iconeType={armes.length ? null : entiteIconeType(entite)} /><span className="rpg-stat-value">{entite.atk}</span>
             </span>
             <span
-              className={`rpg-card__pt${blessee ? ' is-wounded' : ''}${classeDefense ? ` ${classeDefense}` : ''}`}
+              key={`defense-${defenseVisuelleFx?.blocage ?? 0}`}
+              className={`rpg-card__pt${defenseVisuelleFx?.blocage ? ' is-blocage-actif' : ''}${blessee ? ' is-wounded' : ''}${classeDefense ? ` ${classeDefense}` : ''}`}
               data-stat-variation={classeDefense === 'is-buffed' ? 'buff' : classeDefense === 'is-debuffed' ? 'debuff' : undefined}
               data-armure={armure ? armure.restant : undefined}
             >
@@ -3896,12 +3902,19 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
      appui long, annonce, catalogue…), seule la partie non expliquée par une
      pastille jaune est répétée sous elle. Ceci vaut aussi pour les sorts et
      les armes, sans masquer leur cible, leur durée ou leurs effets annexes. */
-  const armesEquipees = estCreature ? armes.filter(Boolean) : [];
+  // L’état vivant prime sur la liste capturée à l’ouverture de l’aperçu :
+  // une arme peut avoir été remplacée ou détruite entre-temps.
+  const armesEquipees = estCreature
+    ? (entite && ('arme' in entite || 'armes' in entite)
+      ? armesPortees(entite).map(cardById).filter(Boolean)
+      : armes.filter(Boolean))
+    : [];
   const volDeVieAccorde = armesEquipees.some((arme) => arme.donne?.volDeVie || arme.effet?.volDeVie);
   const conditionEmbuscade = conditionEmbuscadeCourtePourApercu(carte);
   const carteLecture = {
     ...carte,
     ...(volDeVieAccorde ? { volDeVie: true } : {}),
+    ...(estCreature && rpgPossedeEffetEsquive(entite, carte, armesEquipees) ? { esquive: true } : {}),
     ...(entite?.coupCritique ? { coupCritique: entite.coupCritique } : {}),
     ...(entite?.defensePreparee ? { defensePreparee: true } : {}),
     ...(entite && estDefenseur(entite) ? { defenseurAccorde: true } : {}),
@@ -4084,7 +4097,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
           comme sur la carte qu'on survole, pour que l'aperçu dise d'un coup
           d'œil ce que la carte fait, avant même la liste des mots-clés. */}
       <IconesCarte
-        carte={carte}
+        carte={carteLecture}
         entite={entite}
         className="rpg-card-icones--colonne rpg-card-icones--apercu"
         effetsEpuises={effetsEpuisesActifs}
@@ -9216,6 +9229,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const armesRetirees = useArmesRetirees(duel, modePvp ? `pvp:${pvp?.code ?? ''}` : duel);
   const effetsEnvol = useEnvolTransitions(duel, modePvp ? `pvp:${pvp?.code ?? ''}` : duel);
   const ticsAfflictions = useTicsAfflictions(duel, modePvp ? `pvp:${pvp?.code ?? ''}` : duel);
+  const defenseVisuelle = useRpgDefenseVisuelle(duel, modePvp ? `pvp:${pvp?.code ?? ''}` : duel, ecran === 'partie');
   const retoursTenaciteFx = useRetoursTenacite(duel, modePvp ? `pvp:${pvp?.code ?? ''}` : duel);
   const volsCimetiere = useCimetiereVols({ duel, session: modePvp ? `pvp:${pvp?.code ?? ''}` : duel,
     rootRef: tableRef, actif: ecran === 'partie', pvp: modePvp });
@@ -15322,6 +15336,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                       armeDepartFx={armesRetirees[`${proprietaire}:${entite.id}`] ?? (!deployee ? pile.entites.map((membre) => armesRetirees[`${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`]).find(Boolean) : null)}
                       envolTransitionFx={effetsEnvol[`${proprietaire}:${entite.id}`] ?? (!deployee ? pile.entites.map((membre) => effetsEnvol[`${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`]).find(Boolean) : null)}
                       ticsAfflictionsFx={deployee ? ticsAfflictions[`${proprietaire}:${entite.id}`] : ticsPourPile(ticsAfflictions, pile.entites.map((membre) => `${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`))}
+                      defenseVisuelleFx={deployee ? defenseVisuelle[`${proprietaire}:${entite.id}`] : defenseVisuellePourPile(defenseVisuelle, pile.entites.map((membre) => `${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`))}
                       retourTenaciteFx={deployee ? retoursTenaciteFx[`${proprietaire}:${entite.id}`] : retourTenacitePourPile(retoursTenaciteFx, pile.entites.map((membre) => `${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`))}
                       cote={coteCarte}
                       attractionDefenseur={attractions.get(`${proprietaire}:${entite.id}`)}
@@ -15491,6 +15506,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                       armeDepartFx={armesRetirees[`${proprietaire}:${entite.id}`] ?? (!deployee ? pile.entites.map((membre) => armesRetirees[`${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`]).find(Boolean) : null)}
                       envolTransitionFx={effetsEnvol[`${proprietaire}:${entite.id}`] ?? (!deployee ? pile.entites.map((membre) => effetsEnvol[`${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`]).find(Boolean) : null)}
                       ticsAfflictionsFx={deployee ? ticsAfflictions[`${proprietaire}:${entite.id}`] : ticsPourPile(ticsAfflictions, pile.entites.map((membre) => `${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`))}
+                      defenseVisuelleFx={deployee ? defenseVisuelle[`${proprietaire}:${entite.id}`] : defenseVisuellePourPile(defenseVisuelle, pile.entites.map((membre) => `${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`))}
                       retourTenaciteFx={deployee ? retoursTenaciteFx[`${proprietaire}:${entite.id}`] : retourTenacitePourPile(retoursTenaciteFx, pile.entites.map((membre) => `${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`))}
                       cote={coteCarte}
                       attractionDefenseur={attractions.get(`${proprietaire}:${entite.id}`)}

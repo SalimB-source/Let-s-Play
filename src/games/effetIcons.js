@@ -342,7 +342,7 @@ export function pastillesPourCarte(carte) {
   else if (carte.furieGains?.overkill) ajouter('overkill', 'Overkill (furie)');
   if (carte.fauchage) ajouter('fauchage', 'Fauchage');
   if (carte.furie) ajouter('furie', 'Furie', Number(carte.furie) || null);
-  if (['creature', 'hero'].includes(carte.kind) || carte.esquive) ajouter('esquive', 'Esquive', null);
+  if (carte.esquive) ajouter('esquive', 'Esquive', null);
   if (carte.contreAttaque || carte.donne?.contreAttaque) ajouter('contreAttaque', 'Contre-attaque');
   if (carte.frappeSansRiposte || carte.donne?.frappeSansRiposte) ajouter('frappeSansRiposte', 'Frappe de l’ombre');
   if (carte.tenacite) ajouter('tenacite', 'Tenacité');

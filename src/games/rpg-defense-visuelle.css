@@ -1,0 +1,21 @@
+.moba__slot .rpg-card-icones--moba-simple { top: 8px; right: 3px; }
+
+/* Un signal bref sur l'effet réellement déclenché, sans masquer les chiffres. */
+.rpg-card-icone.is-defense-active,
+.rpg-card__pt.is-blocage-actif,
+.moba__stat-defense.is-blocage-actif {
+  animation: rpg-defense-clignote calc(.9s * var(--rpg-anim-scale, 1)) ease-in-out both;
+}
+@keyframes rpg-defense-clignote {
+  0%, 35%, 70%, 100% { filter: none; }
+  15%, 50%, 85% { filter: brightness(2.4) drop-shadow(0 0 7px #ffe68a); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rpg-card-icone.is-defense-active,
+  .rpg-card__pt.is-blocage-actif,
+  .moba__stat-defense.is-blocage-actif { animation: none; }
+}
+
+.rpg-battle.is-reduced .rpg-card-icone.is-defense-active,
+.rpg-battle.is-reduced .rpg-card__pt.is-blocage-actif,
+.rpg-battle.is-reduced .moba__stat-defense.is-blocage-actif { animation: none; }

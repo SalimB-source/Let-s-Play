@@ -1,4 +1,5 @@
 import { estDefenseur } from './rpgDefenseur.js';
+import { rpgPossedeEffetEsquive } from './rpgEsquiveEffet.js';
 /**
  * Les icônes d'effets en React — le pendant vivant d'`effetIcons.js`.
  *
@@ -394,7 +395,7 @@ function estBouclierDeLumiere(carte) {
  * d'entité (l'aperçu) mais savent déjà quels mots sont éteints.
  */
 
-export function IconesCarte({ carte, entite = null, className = '', effetsEpuises = null, effetsInactifs = null }) {
+export function IconesCarte({ carte, entite = null, className = '', effetsEpuises = null, effetsInactifs = null, effetsActives = null }) {
   const pastilles = pastillesPourCarte(carte);
   const ajouter = (cle, label, valeur = null, details = {}) => {
     if (!cle || pastilles.some((pastille) => pastille.cle === cle)) return;
@@ -407,9 +408,9 @@ export function IconesCarte({ carte, entite = null, className = '', effetsEpuise
     if (entite.coupRapide && !carte?.coupRapide) ajouter('coupRapide', 'Attaque ciblée');
     if (entite.coupCritique && !carte?.coupCritique) ajouter('coupCritique', 'Coup critique');
     if (estDefenseur(entite)) ajouter('defenseur', 'Défenseur');
-    if (entite.blocage || entite.defensePreparee || estDefenseur(entite)) ajouter('blocage', 'Blocage');
+    if (entite.blocage || entite.defensePreparee || estDefenseur(entite) || effetsActives?.blocage) ajouter('blocage', 'Blocage');
     if (entite.overkill) ajouter('overkill', 'Overkill');
-    if (entite.esquive) ajouter('esquive', 'Esquive', null);
+    if (rpgPossedeEffetEsquive(entite, carte)) ajouter('esquive', 'Esquive', null);
     if (entite.contreAttaque && !carte?.contreAttaque) ajouter('contreAttaque', 'Contre-attaque');
     if (entite.bouclier) ajouter('bouclier', 'Bouclier', Number(entite.bouclier) || null);
     // Une parade prêtée (Parade de verre, Hache de la banquise) ne s'imprime
@@ -509,8 +510,8 @@ export function IconesCarte({ carte, entite = null, className = '', effetsEpuise
   if (!pastilles.length) return null;
   const rendreBadge = (pastilleBadge, key) => (
     <span
-      key={key}
-      className={`rpg-card-icone${epuises.has(pastilleBadge.cle) ? ' is-epuisee' : ''}${inactifs.has(pastilleBadge.cle) ? ' is-inactif' : ''}`}
+      key={`${key}-${effetsActives?.[pastilleBadge.cle] ?? 0}`}
+      className={`rpg-card-icone${effetsActives?.[pastilleBadge.cle] ? ' is-defense-active' : ''}${epuises.has(pastilleBadge.cle) ? ' is-epuisee' : ''}${inactifs.has(pastilleBadge.cle) ? ' is-inactif' : ''}`}
       data-effet={pastilleBadge.cle}
       data-effet-epuise={epuises.has(pastilleBadge.cle) ? 'true' : undefined}
       data-effet-inactif={inactifs.has(pastilleBadge.cle) ? 'true' : undefined}

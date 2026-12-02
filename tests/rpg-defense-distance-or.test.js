@@ -72,6 +72,7 @@ for (const moba of [false, true]) test(`${moba ? 'Conquête' : 'Duel'} : une att
   const a = poser(d, 'joueur', 'ashigaru-des-braises'); a.malInvocation = false; a.ready = true;
   const avant = cible.def; rpgReglerHasard(d, () => .15);
   assert.ok(declarer(d, 'joueur', a, cible).ok); assert.equal(cible.def, avant + 2);
+  assert.ok(d.combatAnimations.some(e => e.type === 'blocage' && e.cible?.entiteId === cible.id && e.cible?.cote === 'sorcier'));
   assert.ok(resoudre(d, 'joueur').ok);
 });
 

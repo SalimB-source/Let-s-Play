@@ -31,11 +31,21 @@ test('Esquive de base pour chaque créature ; les sources imprimées et les arme
   d.joueur.main.push('cuirasse-de-sel');
   assert.ok(rpgJouerArme(d, 'joueur', 'cuirasse-de-sel', special.id).ok);
   pres(rpgChanceEsquive(special), .24);
-  assert.ok(pastillesPourCarte(cardById('ashigaru-des-braises')).some(p => p.cle === 'esquive'));
+  assert.equal(pastillesPourCarte(cardById('ashigaru-des-braises')).some(p => p.cle === 'esquive'), false);
+  assert.ok(pastillesPourCarte(cardById('onna-musha-des-cendres')).some(p => p.cle === 'esquive'));
   assert.equal(pastillesPourCarte(cardById('cuirasse-de-sel')).some(p => p.cle === 'esquive'), false);
   const site = cardById('forge-des-rois-cendres');
   assert.equal(pastillesPourCarte(site).some(p => p.cle === 'esquive'), false);
   pres(rpgChanceEsquive({ carteId: site.id, esquiveChance: 0 }), 0);
+});
+
+test('l’effet Esquive cumule avec la base : seuil de 16 %', () => {
+  for (const [jet, attendu] of [[.159, true], [.16, false]]) {
+    const d = partie(); const e = poser(d, 'onna-musha-des-cendres');
+    rpgReglerHasard(d, () => jet);
+    const r = rpgBlesserCreature(d, 'joueur', e.id, 1, null, null, 'attaque', null, null, 'sorcier');
+    assert.equal(r.esquive, attendu);
+  }
 });
 
 test('une présence restaurée garde ses sources et reçoit la nouvelle base une seule fois', () => {
