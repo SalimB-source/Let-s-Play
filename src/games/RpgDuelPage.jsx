@@ -3308,7 +3308,7 @@ export function TableCard({
   const activationEpuisee = Boolean(activation && (entite.activationUtiliseeMatch || entite.activationUtiliseeCeTour));
   const activationEnAttente = Boolean(activation && rpgActivationAttendProchainTour(entite));
   // Les commandes sortent de la carte et de ses conteneurs rognés.
-  const boutonEffetVisible = Boolean(!entite.attaquee && !ascensionSelection && cote === 'joueur' && effetMenuOuvert
+  const boutonEffetVisible = Boolean(!entite.attaquee && !entite.defensePreparee && !entite.contrePrepare && !ascensionSelection && cote === 'joueur' && effetMenuOuvert
     && ((activation && onActiver && activationDispo) || onEnvoyerCimetiere || onPreparerContre || onDefendre));
   const malInvocation = !estSite && rpgSouffreMalInvocation(entite);
   const [blockDropHover, setBlockDropHover] = useState(false);
