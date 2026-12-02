@@ -297,7 +297,7 @@ export default function Layout({ children }) {
   const isActive = (path) => location.pathname === path
     || (path === '/communaute' && location.pathname === '/community');
   // Une entrée de section reste active sur ses sous-pages : la pastille d'Actus
-  // suit aussi bien News, Tests, Dossiers que les studios DZ Dev.
+  // suit aussi bien News, Tests, Dossiers que les studios Dz Game Dev.
   const isSection = (path) => isActive(path) || location.pathname.startsWith(`${path}/`);
   const isRouteGroup = (item) => [item.to, ...(item.aliases || [])].some(isSection);
   const isHome = location.pathname === '/';
@@ -410,7 +410,7 @@ export default function Layout({ children }) {
   const logoSrc = `${base}lets-play-logo.png`;
 
   /* L'entrée Actus ouvre le hub éditorial ; son menu donne aussi un accès direct
-     à News, Tests, Dossiers et DZ Dev. */
+     à News, Tests, Dossiers et Dz Game Dev. */
   /* La vitrine « Nos jeux » est retirée du menu tant que `PAGE_JEUX_ACTIVEE`
      vaut `false` (voir `featureFlags.js`) — la réactiver la remet en place. */
   const primaryLinks = [
@@ -421,7 +421,7 @@ export default function Layout({ children }) {
         { to: '/news', label: t.nav.news, desc: 'NEWS / DROPS' },
         { to: '/reviews', label: t.nav.reviews, desc: 'REVIEWS / TESTS' },
         { to: '/dossiers', label: t.nav.dossiers, desc: 'DOSSIERS / DEEP DIVES' },
-        { to: '/dz-dev', label: 'Dz DEV', desc: 'STUDIOS / ALGÉRIE', aliases: ['/dz-dev/hicosoft'] },
+        { to: '/dz-dev', label: 'Dz Game Dev', desc: 'STUDIOS / ALGÉRIE', aliases: ['/dz-dev/hicosoft'] },
       ],
     },
     { to: '/communaute', label: t.nav.community || 'Communauté', num: '03', desc: 'COMMUNITY / TALK' },

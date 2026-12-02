@@ -38,7 +38,7 @@ export const translations = {
       quiz: 'Quizzes',
       game: 'Game',
       games: 'Games',
-      // Entrée « Actus » : News, Tests, Dossiers et DZ Dev.
+      // Entrée « Actus » : News, Tests, Dossiers et Dz Game Dev.
       videoGames: 'Our games',
       sectionMenuAria: 'Show the editorial menu',
       profile: 'Profile',
@@ -514,7 +514,7 @@ export const translations = {
       quiz: 'Quizz',
       game: 'Jeu',
       games: 'Jeux',
-      // Entrée « Actus » : News, Tests, Dossiers et DZ Dev.
+      // Entrée « Actus » : News, Tests, Dossiers et Dz Game Dev.
       videoGames: 'Nos jeux',
       sectionMenuAria: 'Afficher le menu Actus',
       profile: 'Profil',
@@ -1006,7 +1006,7 @@ export const translations = {
       quiz: 'اختبارات',
       game: 'اللعبة',
       games: 'ألعاب',
-      // Entrée « Actus » : News, Tests, Dossiers et DZ Dev.
+      // Entrée « Actus » : News, Tests, Dossiers et Dz Game Dev.
       videoGames: 'ألعابنا',
       sectionMenuAria: 'إظهار قائمة الأخبار',
       profile: 'الملف',
