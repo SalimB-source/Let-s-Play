@@ -11713,7 +11713,7 @@ export function rpgSorcierAnnonceSuivante(duel, rng = Math.random) {
       continue;
     }
     const invocationSpeciale = rpgInvocationSpecialeSurSonTour(duel, 'sorcier', carte);
-    duel.annonce = { cote: 'sorcier', carteId: coup.carteId, cibleId: cibleId ?? null, cibleAllieeId: coup.cibleAllieeId ?? null, ...(coup.sacrificeIds ? { sacrificeIds: coup.sacrificeIds } : {}), ...(invocationSpeciale ? { invocationSpeciale: true, choixCoutInvocation: rpgCandidatsCoutInvocationSpeciale(duel, 'sorcier', carte.id)[0] ?? null } : {}) };
+    duel.annonce = { cote: 'sorcier', carteId: coup.carteId, cibleId: cibleId ?? null, cibleAllieeId: coup.cibleAllieeId ?? null, ...(coup.sacrificeIds ? { sacrificeIds: coup.sacrificeIds } : {}), ...(coup.emplacement !== undefined && coup.emplacement !== null ? { emplacement: coup.emplacement } : {}), ...(invocationSpeciale ? { invocationSpeciale: true, choixCoutInvocation: rpgCandidatsCoutInvocationSpeciale(duel, 'sorcier', carte.id)[0] ?? null } : {}) };
     duel.fenetreReponse = true;
     duel.log.push(`Le sorcier annonce ${duelCardById(coup.carteId)?.name ?? magieById(coup.carteId)?.name ?? armeById(coup.carteId)?.name ?? coup.carteId}.`);
     return duel.annonce;
@@ -11757,6 +11757,19 @@ export function rpgEmplacementSorcierIA(duel, carte, sacrifices = []) {
 }
 
 /** Laisser passer : résout la carte annoncée (paiement et effet). */
+/** Emplacement de pose pour l'annonce du sorcier : l'IA a choisi une colonne
+ * (`annonce.emplacement`) lors de sa décision ; on l'utilise si elle est encore
+ * légale après les sacrifices, sinon on retombe sur l'heuristique du moteur.
+ * Les cartes à arrivée ciblée gardent le placement vérifié à l'annonce. */
+function emplacementAnnonce(duel, carte, sacrifices = [], emplacementIA = null) {
+  if (!lignesActives(duel) || duel.moba || duel.modeMana !== RPG_MODE_MANA_ESSAI
+    || !carte || carte.kind === 'site' || arriveeCiblePortee(carte)) return null;
+  if (!Number.isInteger(emplacementIA)) return rpgEmplacementSorcierIA(duel, carte, sacrifices);
+  const ids = (sacrifices ?? []).map((e) => typeof e === 'string' ? e : e.id);
+  const ouvertes = casesPoseOuvertes(duel, 'sorcier', ids, carte);
+  return ouvertes.includes(emplacementIA) ? emplacementIA : rpgEmplacementSorcierIA(duel, carte, sacrifices);
+}
+
 export function rpgSorcierResoudreAnnonce(duel, { sacrificesPrepares = undefined } = {}) {
   const annonce = duel.annonce;
   if (!annonce) return { ok: false, raison: 'aucune-annonce' };
@@ -11774,7 +11787,7 @@ export function rpgSorcierResoudreAnnonce(duel, { sacrificesPrepares = undefined
   const res = armeById(annonce.carteId)
     ? rpgJouerArme(duel, 'sorcier', annonce.carteId, annonce.cibleId)
     : duelCardById(annonce.carteId)
-      ? rpgJouerCreature(duel, 'sorcier', annonce.carteId, annonce.cibleId, { attendreReponseEffet: true, sacrificeIds: sacrifices, emplacement: rpgEmplacementSorcierIA(duel, creature, sacrifices), choixCoutInvocation: annonce.choixCoutInvocation ?? null })
+      ? rpgJouerCreature(duel, 'sorcier', annonce.carteId, annonce.cibleId, { attendreReponseEffet: true, sacrificeIds: sacrifices, emplacement: emplacementAnnonce(duel, creature, sacrifices, annonce.emplacement), choixCoutInvocation: annonce.choixCoutInvocation ?? null })
       : rpgLancerMagie(duel, 'sorcier', annonce.carteId, annonce.cibleId, annonce.cibleAllieeId ?? null);
   rpgActionsEtat(duel);
   return { ...res, carteId: annonce.carteId };
