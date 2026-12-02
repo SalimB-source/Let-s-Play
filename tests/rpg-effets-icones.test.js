@@ -97,8 +97,8 @@ test('les pastilles lisent les mots-clés imprimés des fiches', () => {
   assert.deepEqual(pastillesDe('scorpion-du-seuil'), ['Poison'],
     'le Scorpion affiche Poison, sans l’ancien effet de mort');
   assert.deepEqual(pastillesDe('jarl-au-marteau-de-guerre'), ['Overkill', 'Fauchage', 'Furie 2']);
-  assert.deepEqual(pastillesDe('berserk-des-trois-hivers'), ['Overkill', 'Furie 2'],
-    'le Berserk conserve Overkill et Furie 2 sans Défenseur');
+  assert.deepEqual(pastillesDe('berserk-des-trois-hivers'), ['Overkill', 'Fauchage', 'Furie 2'],
+    'le Berserk gagne Fauchage et conserve Overkill et Furie 2 sans Défenseur');
   assert.deepEqual(pastillesDe('eirik-du-premier-serment'), ['Coup critique', 'Contre-attaque', 'Compagnie viking'],
     'Eirik affiche sa Contre-attaque et la Compagnie qui le fait grandir');
   assert.deepEqual(pastillesDe('maitre-du-marteau'), ['Envol (furie)', 'Overkill (furie)', 'Furie 3', 'Tenacité'],
@@ -329,8 +329,8 @@ test('chaque pastille dit ce qu’elle fait, et son explication quitte le texte 
   assert.equal(jarl.texte, '', 'les mots-clés sobres ne laissent aucun pavé de règle sur la face');
 
   const berserk = effetsDetailles(cardById('berserk-des-trois-hivers'));
-  assert.deepEqual(berserk.pastilles.map((pastille) => pastille.cle), ['overkill', 'furie']);
-  assert.equal(berserk.texte, '', 'Furie et Overkill vivent entièrement dans leurs pastilles');
+  assert.deepEqual(berserk.pastilles.map((pastille) => pastille.cle), ['overkill', 'fauchage', 'furie']);
+  assert.equal(berserk.texte, '', 'Furie, Fauchage et Overkill vivent entièrement dans leurs pastilles');
 
   const corbeau = effetsDetailles(cardById('valkyrie-au-corbeau'));
   assert.deepEqual(corbeau.pastilles.map((pastille) => pastille.label), ['Envol', 'Furie']);

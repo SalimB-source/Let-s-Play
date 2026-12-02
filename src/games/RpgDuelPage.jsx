@@ -3479,7 +3479,7 @@ export function TableCard({
       data-bouclier-lumiere={entite.bouclierLumiere ? 'true' : undefined}
       data-armes={armes.length ? armes.join(' ') : undefined}
       data-apercu-entite={JSON.stringify({
-        ...Object.fromEntries(['id', 'carteId', 'atk', 'pv', 'malInvocation', 'rapidite', 'rapiditeAccordee', 'infiltration', 'clairvoyance', 'volDeVie', 'envol', 'coupRapide', 'defenseur', 'defenseurAccorde', 'provocation', 'prioriteAttaqueRapide', 'overkill', 'esquive', 'arme', 'armes', 'contreAttaque', 'bouclier', 'bouclierEpuise', 'bouclierLumiere', 'protection', 'tenaciteDisponible', 'defensePreparee', 'blocage', 'poison', 'empecheAttaqueToursRestants', 'empecheBlocageToursRestants', 'furieDeclenchee', 'gelToursRestants', 'heures', 'activationUtiliseeCeTour', 'activationUtiliseeMatch', 'brulure'].map((cle) => [cle, entite[cle]])),
+        ...Object.fromEntries(['id', 'carteId', 'atk', 'pv', 'malInvocation', 'rapidite', 'rapiditeAccordee', 'infiltration', 'clairvoyance', 'volDeVie', 'envol', 'coupRapide', 'defenseur', 'defenseurAccorde', 'provocation', 'prioriteAttaqueRapide', 'overkill', 'fauchage', 'esquive', 'arme', 'armes', 'contreAttaque', 'bouclier', 'bouclierEpuise', 'bouclierLumiere', 'protection', 'tenaciteDisponible', 'defensePreparee', 'blocage', 'poison', 'empecheAttaqueToursRestants', 'empecheBlocageToursRestants', 'furieDeclenchee', 'gelToursRestants', 'heures', 'activationUtiliseeCeTour', 'activationUtiliseeMatch', 'brulure'].map((cle) => [cle, entite[cle]])),
         bouclierVisuel: Boolean(classeBouclier(carte, entite)), blessee, art: cardArtEntite(entite),
         compteursArme: entite.arme?.compteurs, armure: armure?.restant,
       })}

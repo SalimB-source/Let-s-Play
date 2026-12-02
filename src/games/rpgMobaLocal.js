@@ -31,7 +31,7 @@ const JETONS_COMBAT_AUDITES = new Set(['petit-orochi', 'shabti', 'samourai-du-da
 const combatAudite = (entite) => CARTES_COMBAT_AUDITEES.has(entite.carteId)
   || (entite.jeton === true && JETONS_COMBAT_AUDITES.has(entite.carteId));
 // Only the explicitly audited printed weapons may enter. Printed Vol de vie and the audited sabres are lane-adapted; arbitrary grants stay gated.
-export const MOBA_ARMES = Object.freeze(['lunette-du-guetteur', 'marteau-du-tonnerre', 'sabre-maudit', 'javelot-du-beffroi', 'cuirasse-de-sel', 'braise-et-sable', 'takouba-des-pistes', 'armure-de-cendres', 'sabre-du-croissant-noir', 'hache-de-la-banquise', 'lance-de-givre', 'khopesh-d-or', 'jitte-d-amayas', 'lance-de-la-lune-givree', 'sandales-de-tislit', 'grappin-d-abordage', 'baton-des-citernes', 'lame-des-ergs', 'takouba-de-tin-hinan', 'sphere-de-rotation']);
+export const MOBA_ARMES = Object.freeze(['hache-du-faucheur', 'lunette-du-guetteur', 'marteau-du-tonnerre', 'sabre-maudit', 'javelot-du-beffroi', 'cuirasse-de-sel', 'braise-et-sable', 'takouba-des-pistes', 'armure-de-cendres', 'sabre-du-croissant-noir', 'hache-de-la-banquise', 'lance-de-givre', 'khopesh-d-or', 'jitte-d-amayas', 'lance-de-la-lune-givree', 'sandales-de-tislit', 'grappin-d-abordage', 'baton-des-citernes', 'lame-des-ergs', 'takouba-de-tin-hinan', 'sphere-de-rotation']);
 const equipementAudite = (entite) => (!entite.arme || MOBA_ARMES.includes(entite.arme.carteId)) && (entite.armes ?? []).every((id) => id === 'sabre-maudit')
   && (!entite.volDeVie || Boolean(duelCardById(entite.carteId)?.volDeVie) || (entite.armes ?? []).includes('sabre-maudit') || ['sabre-du-croissant-noir', 'sabre-maudit'].includes(entite.arme?.carteId));
 

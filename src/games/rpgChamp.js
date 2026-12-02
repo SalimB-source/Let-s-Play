@@ -143,6 +143,18 @@ export function distanceEntreCreatures(a, coteA, b, coteB) {
   ))));
 }
 
+/** Une attaque est diagonale si les corps ne partagent ni rangée ni
+ * colonne. Une empreinte large est alignée dès qu'une de ses colonnes l'est.
+ * La distance de voisinage reste inchangée pour les effets et déplacements. */
+export function attaqueEnDiagonale(a, coteA, b, coteB) {
+  const pa = positionDe(a, coteA), pb = positionDe(b, coteB);
+  if (!pa || !pb || pa.rangee === pb.rangee) return false;
+  const ca = casesEmpreinte(pa.index, largeurEntite(a));
+  const cb = casesEmpreinte(pb.index, largeurEntite(b));
+  if (!ca || !cb) return false;
+  return !ca.some(ia => cb.some(ib => ia % CASES_PAR_LIGNE === ib % CASES_PAR_LIGNE));
+}
+
 /** La distance entre une créature et le **sorcier adverse**. */
 export function distanceAuSorcierAdverse(entite, coteProprietaire) {
   const position = positionDe(entite, coteProprietaire);

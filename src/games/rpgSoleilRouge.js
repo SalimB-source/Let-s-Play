@@ -154,7 +154,8 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
     cost: 5, atk: 4, def: 5, rarity: 'mythique',
     typeLine: 'Créature — Yōkai · Oni',
     arrivee: { type: 'degats', amount: 3, cible: 'creature', nombre: 2 },
-    text: 'Quand l’Oni de la fournaise arrive : il inflige 3 dégâts à deux créatures ciblées (ou 3 dégâts à une seule s’il n’y en a qu’une).',
+    fauchage: true,
+    text: 'Fauchage. Quand l’Oni de la fournaise arrive : il inflige 3 dégâts à deux créatures ciblées (ou 3 dégâts à une seule s’il n’y en a qu’une).',
     flavor: 'Même tombée, sa massue fait trembler la forge.',
   }),
   carte({

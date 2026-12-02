@@ -16,7 +16,7 @@ function combat(d, a, cible) {
 
 test('Overkill touche aussi la créature derrière sans retirer les dégâts au sorcier', () => {
   const d = duel();
-  const a = creature('attaquant', 'berserk-des-trois-hivers', 1, 5);
+  const a = creature('attaquant', 'chien-du-guet', 1, 5);
   const cible = creature('cible', 'chien-du-guet', 1, 0, 2);
   const derriere = creature('derriere', 'chien-du-guet', 5, 0, 10);
   const autre = creature('autre', 'chien-du-guet', 4, 0, 10);
@@ -26,8 +26,8 @@ test('Overkill touche aussi la créature derrière sans retirer les dégâts au 
   assert.equal(derriere.pv, 7); assert.equal(autre.pv, 10); assert.equal(d.sorcier.pv, avant - 3);
 });
 
-test('Fauchage des deux Jarls blesse les voisins adverses, diagonales comprises', () => {
-  for (const carteId of ['jarl-au-marteau-de-guerre', 'jarl-du-dernier-rempart']) {
+test('Fauchage des Jarls et des nouveaux porteurs blesse les voisins adverses, diagonales comprises', () => {
+  for (const carteId of ['jarl-au-marteau-de-guerre', 'jarl-du-dernier-rempart', 'berserk-des-trois-hivers', 'berserk-du-crepuscule', 'oni-de-la-fournaise', 'kraken']) {
     const d = duel(); const a = creature('jarl', carteId, 1, 5, 20);
     const cible = creature('cible', 'chien-du-guet', 1, 0, 10);
     const gauche = creature('gauche', 'chien-du-guet', 0, 0, 10);

@@ -9,14 +9,13 @@ import { casesEmpreinte, largeurEntite } from './rpgEmpreinteBase.js';
  *
  * ## Les portées
  *
- * - **Mêlée** (`portee: 1`) : **une case**, dans les huit directions — devant,
- *   à sa diagonale, ou derrière. La mesure est celle de Tchebychev
- *   (`rpgChamp.js`) : une case d'écart, que ce soit en rangée, en colonne ou
- *   les deux, vaut 1.
- * - **À distance** (`portee: 2`, mot-clé `distance`) : **deux cases**, même
- *   mesure. Un tireur du fond atteint le front adverse ; pour atteindre le fond
- *   adverse il doit avancer d'une case.
- * - **Attaque ciblée** (`coupRapide`) : n'importe où.
+ * - **Mêlée** (`portee: 1`) : **une case**, sans attaque en diagonale.
+ *   Le voisinage de grille (`rpgChamp.js`) reste celui de Tchebychev ;
+ *   l'interdiction d'attaquer en diagonale est un filtre distinct.
+ * - **À distance** (`portee: 2`, mot-clé `distance`) : **deux cases**, sans
+ *   attaque en diagonale. Un tireur du fond atteint le front adverse ; pour
+ *   atteindre le fond adverse il doit avancer d'une case.
+ * - **Attaque ciblée** (`coupRapide`) : ne contourne pas l’interdiction des diagonales.
  *
  * ## Le sorcier
  *
@@ -38,13 +37,13 @@ import { casesEmpreinte, largeurEntite } from './rpgEmpreinteBase.js';
  */
 
 import {
-  campAdverse, campDeLaCreature, distanceAuSorcierAdverse, distanceDeGrille,
+  attaqueEnDiagonale, campAdverse, campDeLaCreature, distanceAuSorcierAdverse, distanceDeGrille,
   distanceEntreCreatures, positionDe,
 } from './rpgChamp.js';
 import { RPG_LIGNES_CASES, champMax, lignesActives } from './rpgLignes.js';
 import { porteeEffetCarte } from './rpgPorteesCartes.js';
 
-/** Portée d'une attaque de mêlée : une case, dans les huit directions. */
+/** Portée d'une attaque de mêlée : une case, sans diagonale. */
 export const RPG_PORTEE_MELEE = 1;
 /** Portée d'un tir : deux cases. */
 export const RPG_PORTEE_DISTANCE = 2;
@@ -56,7 +55,7 @@ export function profondeurDeCase(index) {
   return caseConnue(index) && index >= RPG_LIGNES_CASES ? 1 : 0;
 }
 
-/** La colonne d'une case (0 à 4), la même pour les deux lignes. */
+/** La colonne d'une case (0 à 3), la même pour les deux lignes. */
 export function colonneDeCase(index) {
   return caseConnue(index) ? index % RPG_LIGNES_CASES : 0;
 }
@@ -85,14 +84,13 @@ export function distanceDeCases(caseA, caseB) {
 }
 
 /** Cette cible est-elle à portée de cet attaquant ? Les deux créatures sont
- *  lues dans leur propre camp — la version qui connaît `campPose` est
- *  `filtrePortee`, et c'est elle que le moteur appelle. */
+ *  supposées dans leur propre camp, sauf `campPose` explicite. Le filtre
+ *  de liste reçoit en plus le camp propriétaire de la source. */
 export function cibleAPortee(attaquant, cible) {
   const portee = porteeDe(attaquant);
-  if (portee === Number.POSITIVE_INFINITY) return true;
-  const distance = distanceDeCases(attaquant?.emplacement, cible?.emplacement);
+  const distance = distanceEntreCreatures(attaquant, 'joueur', cible, 'sorcier');
   if (distance === null) return true; // pas de case : aucune règle de portée
-  return distance <= portee;
+  return !attaqueEnDiagonale(attaquant, 'joueur', cible, 'sorcier') && distance <= portee;
 }
 
 /** Les cibles qui restent à portée, dans l'ordre reçu.
@@ -108,10 +106,10 @@ export function filtrePortee(duel, attaquant, creaturesCible = [], cibles = [], 
   const camp = cote ?? campDeLaCreature(duel, attaquant);
   if (!camp) return cibles;
   const portee = porteeDe(attaquant);
-  if (portee === Number.POSITIVE_INFINITY) return cibles;
   return cibles.filter((cible) => {
     const distance = distanceEntreCreatures(attaquant, camp, cible, campAdverse(camp));
-    return distance === null ? true : distance <= portee;
+    return !attaqueEnDiagonale(attaquant, camp, cible, campAdverse(camp))
+      && (distance === null ? true : distance <= portee);
   });
 }
 
@@ -157,7 +155,8 @@ export function casesAPortee(duel, attaquant, creaturesCible = [], cote = null) 
     // camp. On rend la case **du camp adverse**, celle que le survol dessine.
     if (position.camp !== campAdverse(camp)) continue;
     const distance = distanceEntreCreatures(attaquant, camp, entite, campAdverse(camp));
-    if (distance !== null && distance <= portee) {
+    if (distance !== null && distance <= portee
+      && !attaqueEnDiagonale(attaquant, camp, entite, campAdverse(camp))) {
       for (const caseIndex of casesEmpreinte(index, largeurEntite(entite)) ?? [index]) {
         cases.push({ index: caseIndex, ligne: position.rangee % 2 === 1 ? 'front' : 'fond', colonne: caseIndex % RPG_LIGNES_CASES });
       }

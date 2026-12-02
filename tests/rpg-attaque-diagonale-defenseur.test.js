@@ -10,13 +10,13 @@ function partie(cote = 'joueur', pvp = false) {
   const deck = Array(30).fill('chien-du-guet');
   const d = rpgNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, modeMana: 'essai', lignes: true, pvp, rng: () => .99 });
   Object.assign(d, { numeroTour: 10, premierTour: false, manaEssaiDemarre: true, tour: cote, phase: 'principale', mulliganFait: { joueur: true, sorcier: true } });
-  for (const c of ['joueur', 'sorcier']) { d[c].main = []; d[c].manaChoixEnAttente = null; }
+  for (const c of ['joueur', 'sorcier']) { d[c].main = []; d[c].or = 100; d[c].manaChoixEnAttente = null; }
   return d;
 }
 function poser(d, cote, slot) {
   const tour = d.tour; d.tour = cote; d[cote].main = ['chien-du-guet']; d[cote].invocationNormaleJouee = false;
   const r = rpgJouerCreature(d, cote, 'chien-du-guet', null, { emplacement: slot });
-  d.tour = tour; assert.ok(r.ok, JSON.stringify(r)); assert.equal(r.entite.emplacement, slot); return r.entite;
+  d.tour = tour; assert.ok(r.ok, JSON.stringify(r)); assert.equal(r.entite.emplacement, slot); Object.assign(r.entite, { malInvocation: false, ready: true, tourPose: 0 }); return r.entite;
 }
 const choix = (d, c, a) => rpgCiblesIndividuellesClassique(d, c, a.id);
 const declare = (d, c, a, id, pvp) => pvp
@@ -26,85 +26,75 @@ const resout = (d, c, pvp) => pvp
   ? rpgPvpAppliquer(d, adverse(c), { type: 'bloquer', blocages: {} })
   : rpgResoudreAttaqueIndividuelleClassique(d, c);
 
+// Ces scénarios remplacent l'ancienne autorisation des diagonales. Les
+// fixtures paient désormais leur coût en or et attendent leur tour d'attaque.
 for (const cote of ['joueur', 'sorcier']) for (const pvp of [false, true]) {
-  test(`${cote} ${pvp ? 'PvP' : 'classique'} : diagonales adjacentes et sorcier si colonne libre`, () => {
-    const d = partie(cote, pvp), a = poser(d, cote, 1), gauche = poser(d, adverse(cote), 0), droite = poser(d, adverse(cote), 2), loin = poser(d, adverse(cote), 3);
-    assert.deepEqual(choix(d, cote, a), { cibles: [gauche.id, droite.id], directe: true });
-    const avant = JSON.stringify(d);
-    assert.equal(declare(d, cote, a, loin.id, pvp).ok, false);
-    assert.equal(JSON.stringify(d), avant);
-    const source = d[cote].creatures.find(e => e.id === a.id);
-    assert.ok(declare(d, cote, source, gauche.id, pvp).ok);
-    const hp = d[adverse(cote)].creatures.find(e => e.id === gauche.id).pv;
-    assert.ok(resout(d, cote, pvp).ok);
-    assert.ok((d[adverse(cote)].creatures.find(e => e.id === gauche.id)?.pv ?? 0) < hp);
-  });
-  test(`${cote} ${pvp ? 'PvP' : 'classique'} : Défenseur voisin même éloigné et refus atomique`, () => {
-    const d = partie(cote, pvp), a = poser(d, cote, 0), normal = poser(d, adverse(cote), 0), garde = poser(d, adverse(cote), 1);
-    a.emplacement = 4; a.caseChoisie = true; // fond contre front : pas une diagonale adjacente
-    garde.defenseurAccorde = true;
-    assert.deepEqual(choix(d, cote, a), { cibles: [garde.id], directe: false });
-    const avant = JSON.stringify(d);
-    assert.equal(declare(d, cote, a, normal.id, pvp).ok, false);
-    assert.equal(JSON.stringify(d), avant);
-    const source = d[cote].creatures.find(e => e.id === a.id);
-    assert.ok(declare(d, cote, source, garde.id, pvp).ok);
-    assert.ok(resout(d, cote, pvp).ok);
-  });
-  test(`${cote} ${pvp ? 'PvP' : 'classique'} : nouvel écran Défenseur annule la frappe directe annoncée`, () => {
-    const d = partie(cote, pvp), a = poser(d, cote, 0), c = poser(d, adverse(cote), 1);
+  test(`${cote} ${pvp ? 'PvP' : 'classique'} : diagonales refusées sans mutation et sorcier si colonne libre`, () => {
+    const d = partie(cote, pvp), a = poser(d, cote, 1);
+    const ennemis = [0, 2, 3].map(slot => poser(d, adverse(cote), slot));
+    assert.deepEqual(choix(d, cote, a), { cibles: [], directe: true });
+    for (const c of ennemis) {
+      const avant = JSON.stringify(d);
+      assert.equal(declare(d, cote, a, c.id, pvp).ok, false);
+      assert.equal(JSON.stringify(d), avant, 'aucune dépense/engagement sur un refus');
+    }
     assert.ok(declare(d, cote, a, null, pvp).ok);
-    c.defenseurAccorde = true;
+    const hp = d[adverse(cote)].pv;
+    assert.ok(resout(d, cote, pvp).ok);
+    assert.ok(d[adverse(cote)].pv < hp);
+  });
+  test(`${cote} ${pvp ? 'PvP' : 'classique'} : un Défenseur diagonal ne rend pas la diagonale attaquable`, () => {
+    const d = partie(cote, pvp), a = poser(d, cote, 0), normal = poser(d, adverse(cote), 0), garde = poser(d, adverse(cote), 1);
+    garde.defenseurAccorde = true;
+    assert.deepEqual(choix(d, cote, a), { cibles: [normal.id], directe: false });
+    assert.equal(prioriteDefenseurVisuelle(d, cote, a.id), null);
+    assert.equal(declare(d, cote, a, garde.id, pvp).ok, false);
+    assert.ok(declare(d, cote, a, normal.id, pvp).ok);
+    assert.ok(resout(d, cote, pvp).ok);
+  });
+  test(`${cote} ${pvp ? 'PvP' : 'classique'} : Défenseur aligné apparu en réponse couvre le sorcier`, () => {
+    const d = partie(cote, pvp), a = poser(d, cote, 0);
+    assert.ok(declare(d, cote, a, null, pvp).ok);
+    const garde = poser(d, adverse(cote), 0); garde.defenseurAccorde = true;
     const pv = d[adverse(cote)].pv;
     assert.ok(resout(d, cote, pvp).ok);
     assert.equal(d[adverse(cote)].pv, pv);
   });
+  test(`${cote} ${pvp ? 'PvP' : 'classique'} : cible déplacée en diagonale annule la frappe annoncée`, () => {
+    const d = partie(cote, pvp), a = poser(d, cote, 0), c = poser(d, adverse(cote), 0);
+    assert.ok(declare(d, cote, a, c.id, pvp).ok);
+    c.emplacement = 1; c.caseChoisie = true;
+    const hp = c.pv, sorcierHp = d[adverse(cote)].pv;
+    assert.ok(resout(d, cote, pvp).ok);
+    assert.equal(d[adverse(cote)].creatures.find(e => e.id === c.id).pv, hp);
+    assert.equal(d[adverse(cote)].pv, sorcierHp, 'pas de redirection gratuite au sorcier');
+  });
 }
 
-test('diagonale sur la grille absolue et revalidation après déplacement', () => {
+test('la grille absolue refuse aussi les diagonales après franchissement de la médiane', () => {
   const d = partie(), a = poser(d, 'joueur', 1), c = poser(d, 'sorcier', 0);
-  // Le fond du joueur est trop éloigné de la diagonale du front adverse.
-  a.emplacement = 5; a.caseChoisie = true;
-  assert.deepEqual(choix(d, 'joueur', a), { cibles: [], directe: true });
-  a.emplacement = 1;
-  assert.ok(declare(d, 'joueur', a, c.id, false).ok);
-  c.campPose = 'joueur'; c.emplacement = 4; c.avancee = true; // fond allié : une diagonale à nouveau
-  assert.ok(rpgCiblesIndividuellesClassique(d, 'joueur', a.id).cibles.includes(c.id));
-  c.emplacement = 0; c.campPose = 'sorcier'; a.emplacement = 5;
-  const pv = c.pv; const r = resout(d, 'joueur', false);
-  assert.equal(r.annule, true); assert.equal(c.pv, pv);
+  for (const campPose of ['joueur', 'sorcier']) for (const emplacement of [0, 4, 2, 6]) {
+    c.campPose = campPose; c.emplacement = emplacement;
+    assert.ok(!choix(d, 'joueur', a).cibles.includes(c.id));
+  }
+  c.campPose = 'joueur'; c.emplacement = 5;
+  assert.ok(choix(d, 'joueur', a).cibles.includes(c.id), 'alignement derrière la source conservé');
 });
 
-test('un Défenseur hors des trois colonnes ne contraint pas les attaques ciblées', () => {
-  const d = partie(), a = poser(d, 'joueur', 0), c = poser(d, 'sorcier', 1), garde = poser(d, 'sorcier', 3);
-  garde.defenseurAccorde = true; a.coupRapide = true;
-  assert.deepEqual(choix(d, 'joueur', a), { cibles: [c.id, garde.id], directe: true });
-  assert.equal(prioriteDefenseurVisuelle(d, 'joueur', a.id), null);
-  assert.ok(declare(d, 'joueur', a, c.id, false).ok);
-  assert.ok(resout(d, 'joueur', false).ok);
-});
-
-test('deux Défenseurs accessibles imposent un choix, y compris à Attaque ciblée', () => {
-  const d = partie(), a = poser(d, 'joueur', 1), g = poser(d, 'sorcier', 0), h = poser(d, 'sorcier', 2), c = poser(d, 'sorcier', 3);
-  g.defenseurAccorde = true; h.defenseurAccorde = true; a.coupRapide = true;
-  assert.deepEqual(choix(d, 'joueur', a), { cibles: [g.id, h.id], directe: false });
-  const visuel = prioriteDefenseurVisuelle(d, 'joueur', a.id);
-  assert.deepEqual([...visuel.prioritaires], [g.id, h.id]);
-  assert.ok(visuel.protegees.has(c.id));
-  assert.equal(declare(d, 'joueur', a, c.id, false).raison, 'cible');
-});
-
-test('Infiltration ignore la priorité et ne gagne pas la portée du Défenseur', () => {
-  const d = partie(), a = poser(d, 'joueur', 0), g = poser(d, 'sorcier', 1);
-  g.defenseurAccorde = true; a.emplacement = 4; a.caseChoisie = true;
+test('un Défenseur aligné impose la priorité ; Infiltration garde son exception', () => {
+  const d = partie(), a = poser(d, 'joueur', 0), g = poser(d, 'sorcier', 0), fond = poser(d, 'sorcier', 1);
+  fond.emplacement = 4; fond.caseChoisie = true;
+  g.defenseurAccorde = true; a.coupRapide = true;
   assert.deepEqual(choix(d, 'joueur', a), { cibles: [g.id], directe: false });
+  const visuel = prioriteDefenseurVisuelle(d, 'joueur', a.id);
+  assert.ok(visuel.prioritaires.has(g.id)); assert.ok(visuel.protegees.has(fond.id));
   a.infiltration = true;
-  assert.deepEqual(choix(d, 'joueur', a), { cibles: [], directe: true });
+  assert.ok(choix(d, 'joueur', a).cibles.includes(fond.id));
 });
 
-test('un Défenseur inaccessible ne contraint pas les autres attaques', () => {
+test('un Défenseur aligné mais inaccessible ne protège pas le sorcier', () => {
   for (const type of ['envol', 'infiltration']) {
-    const d = partie(), a = poser(d, 'joueur', 0), g = poser(d, 'sorcier', 1);
+    const d = partie(), a = poser(d, 'joueur', 0), g = poser(d, 'sorcier', 0);
     g.defenseurAccorde = true; g[type] = true;
     assert.deepEqual(choix(d, 'joueur', a), { cibles: [], directe: true });
     assert.ok(declare(d, 'joueur', a, null, false).ok);
@@ -112,38 +102,19 @@ test('un Défenseur inaccessible ne contraint pas les autres attaques', () => {
   }
 });
 
-test('raccourcis, IA et vue PvP suivent la même priorité', () => {
+test('raccourcis, IA et vue PvP refusent également le Défenseur diagonal', () => {
   const d = partie('sorcier', true), a = poser(d, 'sorcier', 0), g = poser(d, 'joueur', 1);
-  a.emplacement = 4; a.caseChoisie = true; a.atk = 10; a.pv = 20; g.defenseurAccorde = true; g.atk = 0; g.pv = 1;
+  a.atk = 10; a.pv = 20; g.defenseurAccorde = true; g.atk = 0; g.pv = 1;
   const vue = rpgPvpVue(d, 'sorcier');
-  assert.deepEqual(rpgCiblesIndividuellesClassique(vue, 'joueur', a.id), { cibles: [g.id], directe: false });
-  assert.equal(rpgAttaquerSorcier(d, 'sorcier', a.id).raison, 'cible-obligatoire');
-  assert.equal(rpgChoisirAttaqueIndividuelleClassiqueIA(d)?.cibleId, g.id);
-  assert.ok(rpgAttaquerCreature(d, 'sorcier', a.id, g.id).ok);
+  assert.deepEqual(rpgCiblesIndividuellesClassique(vue, 'joueur', a.id), { cibles: [], directe: true });
+  assert.equal(rpgChoisirAttaqueIndividuelleClassiqueIA(d)?.cibleId, null);
+  assert.equal(rpgAttaquerCreature(d, 'sorcier', a.id, g.id).ok, false);
+  assert.ok(rpgAttaquerSorcier(d, 'sorcier', a.id).ok);
 });
 
-test('le raccourci à Attaque ciblée ignore un Défenseur distant de deux colonnes', () => {
-  const d = partie(), a = poser(d, 'joueur', 0), c = poser(d, 'sorcier', 1), g = poser(d, 'sorcier', 3);
-  a.coupRapide = true; g.defenseurAccorde = true;
-  const r = rpgAttaquerSorcier(d, 'joueur', a.id, c.id);
-  assert.ok(r.ok, JSON.stringify(r));
-});
-
-test('les quatre diagonales se lisent sur la grille partagée, sans viser une case latérale', () => {
-  const d = partie(), a = poser(d, 'joueur', 1);
-  const ennemis = [0, 1, 2, 3].map(slot => poser(d, 'sorcier', slot));
-  a.campPose = 'sorcier'; a.emplacement = 1; a.avancee = true;
-  Object.assign(ennemis[0], { campPose: 'sorcier', emplacement: 4, avancee: true });
-  Object.assign(ennemis[1], { campPose: 'sorcier', emplacement: 6, avancee: true });
-  Object.assign(ennemis[2], { campPose: 'joueur', emplacement: 0, avancee: true });
-  Object.assign(ennemis[3], { campPose: 'joueur', emplacement: 2, avancee: true });
-  assert.deepEqual(choix(d, 'joueur', a).cibles, ennemis.map(e => e.id));
-  ennemis[3].campPose = 'sorcier'; ennemis[3].emplacement = 2; // même rangée : latéral, pas diagonal
-  assert.ok(!choix(d, 'joueur', a).cibles.includes(ennemis[3].id));
-});
-
-test('une cible déjà annoncée reste fixée si un Défenseur apparaît en réponse', () => {
+test('une cible alignée annoncée reste fixée si un Défenseur apparaît en réponse', () => {
   const d = partie(), a = poser(d, 'joueur', 0), c = poser(d, 'sorcier', 0), g = poser(d, 'sorcier', 1);
+  g.emplacement = 4; g.caseChoisie = true;
   assert.ok(declare(d, 'joueur', a, c.id, false).ok);
   g.defenseurAccorde = true; const pv = c.pv;
   assert.ok(resout(d, 'joueur', false).ok);

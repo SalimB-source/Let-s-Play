@@ -410,6 +410,7 @@ export function IconesCarte({ carte, entite = null, className = '', effetsEpuise
     if (estDefenseur(entite)) ajouter('defenseur', 'Défenseur');
     if (entite.blocage || entite.defensePreparee || estDefenseur(entite) || effetsActives?.blocage) ajouter('blocage', 'Blocage');
     if (entite.overkill) ajouter('overkill', 'Overkill');
+    if (entite.fauchage) ajouter('fauchage', 'Fauchage');
     if (rpgPossedeEffetEsquive(entite, carte)) ajouter('esquive', 'Esquive', null);
     if (entite.contreAttaque && !carte?.contreAttaque) ajouter('contreAttaque', 'Contre-attaque');
     if (entite.bouclier) ajouter('bouclier', 'Bouclier', Number(entite.bouclier) || null);
