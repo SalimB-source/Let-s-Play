@@ -14538,11 +14538,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     ? { coteAttaquant: 'joueur', attaquants, ciblesAttaque, blocages: {}, ...(!combatCollectif && ciblesAttaque[attaquants[0]] ? { cibleIndividuelle: { cibleId: ciblesAttaque[attaquants[0]] === 'sorcier' ? null : ciblesAttaque[attaquants[0]] } } : {}) }
     : attenteBlocageAdverse ? { coteAttaquant: 'joueur', ...duel.combatDeclare } : null);
   const flechesAttaque = rpgCiblesFlechesAttaque(duel, combatPourFleches, { selectionEnCours: Boolean(phase && !combatEntrant) });
-  const destinationsAttaque = flechesAttaque.reduce((destinations, fleche) => {
-    const destination = fleche.cibleId ?? `@${fleche.coteDefense}`;
-    (destinations[destination] ??= []).push(fleche.attaquantId);
-    return destinations;
-  }, {});
 
   const bloqueursDisponibles = combatCollectif ? duel.joueur.creatures.filter((e) => !e.attaquee && !(e.gelToursRestants > 0)) : [];
   const bloqueursSelectionnes = new Set(Object.values(combatEntrant?.blocages ?? {}).flat());
@@ -15252,7 +15247,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           })}
         </p>
 
-        {flechesAttaque.length > 0 && <BlockerArrows tableRef={tableRef} assignments={destinationsAttaque} attaque />}
+        {/* Les attaques gardent leur annonce accessible, sans flèche de ciblage. */}
         {flechesAttaque.length > 0 && <p className="sr-only">{flechesAttaque.map((fleche) => `${fleche.attaquant} vise ${fleche.cible ?? (fleche.coteDefense === 'joueur' ? 'vous' : nomSorcierAdverse)}`).join(' ; ')}</p>}
         {combatEntrant && <BlockerArrows tableRef={tableRef} assignments={combatEntrant.blocages} />}
         {modePvp && (mulliganAttenteAdverse || attenteBlocageAdverse || pvp?.erreur) && (

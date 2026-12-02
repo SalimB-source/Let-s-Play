@@ -1264,7 +1264,7 @@ test('classic previews work on mulligan, hand and placed cards without playing t
   }
 });
 
-test('classic combat arrows follow lane HP and live blocking assignments on the solo board', async () => {
+test('attack arrows stay absent while live blocking assignments remain on the solo board', async () => {
   const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' });
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost/' });
   const oldWindow = globalThis.window, oldDocument = globalThis.document;
@@ -1293,7 +1293,7 @@ test('classic combat arrows follow lane HP and live blocking assignments on the 
     await act(async () => root.render(React.createElement(Board, props)));
     const human = () => document.querySelector('.moba__side--joueur .moba__slot.has-creature');
     await click(human());
-    assert.equal(document.querySelector('.rpg-attack-arrows')?.getAttribute('data-arrow-count'), '1');
+    assert.equal(document.querySelector('.rpg-attack-arrows'), null, 'attack targeting arrows are not rendered');
     assert.match(document.querySelector('.moba__sr-only[aria-live]').textContent, /PV de voie gauche de l’IA/);
     assert.ok(document.querySelector('[data-moba-lane-hp="@moba:left:sorcier"]'));
     await click(human());
@@ -1329,7 +1329,7 @@ test('classic combat arrows follow lane HP and live blocking assignments on the 
     assert.ok(human().classList.contains('fx-unblock'));
     assert.equal(sounds.at(-1), 'annuler');
     assert.equal(document.querySelector('.rpg-blocker-arrows'), null);
-    assert.equal(document.querySelector('.rpg-attack-arrows')?.getAttribute('data-arrow-count'), '1');
+    assert.equal(document.querySelector('.rpg-attack-arrows'), null, 'attack targeting arrows are not rendered');
   } finally {
     if (root) await act(async () => root.unmount());
     await server.close(); dom.window.close(); globalThis.window = oldWindow; globalThis.document = oldDocument;

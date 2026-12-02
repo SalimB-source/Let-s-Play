@@ -1839,7 +1839,8 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
         <text className="moba__impact-number" x={impact.decalageX || undefined} y="-18" textAnchor="middle">−{impact.montant}</text>
       </g>)}
     </svg>)}
-    {rendu?.BlockerArrows && <><rendu.BlockerArrows tableRef={terrainRef} assignments={indications.attackArrows} attaque resolveTarget={rpgMobaArrowTarget} /><rendu.BlockerArrows tableRef={terrainRef} assignments={indications.blockArrows} resolveTarget={rpgMobaArrowTarget} /></>}
+    {/* Pas de flèche pour les attaques ; conserver les assignations de blocage. */}
+    {rendu?.BlockerArrows && <rendu.BlockerArrows tableRef={terrainRef} assignments={indications.blockArrows} resolveTarget={rpgMobaArrowTarget} />}
     <p className="moba__sr-only" aria-live="polite">{indications.descriptions.join(' ; ')}</p>
 
     <div className="moba__lanes" data-moba-joined-lane={rattachement?.laneId || undefined} data-moba-joined-side={rattachement?.side || undefined}>
