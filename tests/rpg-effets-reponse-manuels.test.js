@@ -107,10 +107,10 @@ test('Conquête : passage ou contre explicite, sans repayer la carte réservée'
   }
 });
 
-test('la description indique la réponse volontaire', () => {
+test('la description conserve l’effet propre au contre sans les règles générales', () => {
   for (const id of ['garde-du-voile', 'vipere-de-verre', 'kraken', 'jormungandr']) {
     const texte = texteActivation(cardById(id));
-    assert.match(texte, /Activez en réponse/); assert.doesNotMatch(texte, /automatiquement/);
+    assert.match(texte, /Contrez/); assert.doesNotMatch(texte, /préparez|Activez|automatiquement/);
   }
 });
 

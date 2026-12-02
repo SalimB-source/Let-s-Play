@@ -1,0 +1,13 @@
+/* Centré juste au-dessus de la créature, dans la marge de débordement de la carte. */
+.rpg-card__contre-prepare {
+  position: absolute;
+  z-index: 15;
+  top: 0;
+  left: 50%;
+  width: 28px;
+  height: 18px;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px #001527) drop-shadow(0 0 3px #38bdf8);
+}
+.rpg-card__contre-prepare svg { display: block; width: 100%; height: 100%; }

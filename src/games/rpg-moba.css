@@ -1998,3 +1998,11 @@ button.moba__pending-art:focus-visible { outline: 2px solid #ffe3a4; outline-off
 /* La fiche et l'annonce sont hors de cette surface : seul le plateau est
    flouté, jamais la carte agrandie ni les commandes de réponse. */
 .moba__surface[data-apercu-carte] { filter: blur(5px); }
+
+/* Le repli autonome laisse lui aussi dépasser l'œil et agrandit uniquement
+   l'éclair des créatures en jeu, sans toucher à la spirale ni au mulligan. */
+.moba :is(.moba__plain-slot, .moba__ghost-slot) > .moba__slot.has-contre-prepare { overflow: visible; }
+.moba :is(.moba__plain-slot, .moba__ghost-slot) > .moba__slot > .rpg-card__effet-badge:not(.rpg-card__effet-badge--reponse) > .rpg-eclair-activation {
+  width: 1.15em;
+  height: 1.3em;
+}
