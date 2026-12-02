@@ -17073,44 +17073,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   z-index: 4;
 }
 
-/* Cadre vidéo stylisé au centre du plateau à l’invocation d’une créature mythique */
-.rpg-mythique-video-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  background: rgba(8, 10, 16, 0.55);
-  backdrop-filter: blur(3px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: auto;
-}
-.rpg-mythique-video {
-  width: min(820px, 90vw);
-  aspect-ratio: 16 / 9;
-  height: auto;
-  border-radius: 16px;
-  border: 2px solid rgba(212, 181, 122, 0.85);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.9), 0 0 36px rgba(212, 181, 122, 0.35);
-  object-fit: cover;
-}
-@media (max-width: 768px) {
-  .rpg-mythique-video-overlay {
-    background: #000;
-    backdrop-filter: none;
-  }
-  .rpg-mythique-video {
-    width: 100vw;
-    height: 100dvh;
-    max-height: 100dvh;
-    aspect-ratio: auto;
-    border-radius: 0;
-    border: none;
-    box-shadow: none;
-    object-fit: cover;
-  }
-}
-
 /* Agrandir les indications au milieu du plateau (hors début/fin de tour) sur desktop */
 @media (min-width: 769px) {
   .rpg-discard-prompt,
