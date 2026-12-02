@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { supabase, authRedirectUrl, supabaseConfigStatus, turnstileSiteKey } from '../lib/supabase';
-import { syncDemoCommentsForUser, syncSupabaseProfileAndComments } from '../lib/comments';
+import { avatarFor, displayNameFor, syncDemoCommentsForUser, syncSupabaseProfileAndComments } from '../lib/comments';
 import { useAuth } from '../auth/AuthContext';
 import { useLanguage } from '../i18n/LanguageContext';
 import { describeAuthError } from '../lib/authErrors';
@@ -21,6 +21,13 @@ import ConsoleLogo from '../components/ConsoleLogo';
 import TopGamePill from '../components/TopGamePill';
 import SignupProtection from '../components/SignupProtection';
 import { GoogleLogo } from '../components/SocialLogos';
+import {
+  captureOAuthHandoffFromSearch,
+  clearPendingOAuthHandoff,
+  readPendingOAuthHandoff,
+  sendSessionToWaitingApp,
+  startExternalGoogleHandoff,
+} from '../auth/oauthHandoff';
 import FriendsHubSection from '../friends/FriendsHubSection';
 import QuizGlobalRank from '../quizzes/QuizGlobalRank';
 import { DEMO_PROFILES } from '../auth/demoProfiles';
@@ -124,6 +131,10 @@ const copy = {
     signIn: 'SIGN IN',
     signUp: 'CREATE ACCOUNT',
     google: 'CONTINUE WITH GOOGLE',
+    handoffRedirecting: 'Opening Google sign-in for the game…',
+    handoffSending: 'Sending your session to the game…',
+    handoffDone: 'Session sent to the game! You can close this tab and return to Le Sablier.',
+    handoffWaiting: 'Finish signing in with Google in your browser — this screen will unlock automatically.',
     microsoft: 'CONTINUE WITH MICROSOFT',
     or: 'OR',
     noAccount: 'Don’t have an account yet?',
@@ -248,6 +259,10 @@ const copy = {
     signIn: 'SE CONNECTER',
     signUp: 'CRÉER UN COMPTE',
     google: 'CONTINUER AVEC GOOGLE',
+    handoffRedirecting: 'Ouverture de Google pour connecter le jeu…',
+    handoffSending: 'Transmission de ta session au jeu…',
+    handoffDone: 'Connexion transmise au jeu ! Tu peux fermer cet onglet et retourner dans Le Sablier.',
+    handoffWaiting: 'Finalise la connexion Google dans ton navigateur — cet écran se déverrouillera automatiquement.',
     microsoft: 'CONTINUER AVEC MICROSOFT',
     or: 'OU',
     noAccount: 'Tu n’as pas encore de compte ?',
@@ -372,6 +387,10 @@ const copy = {
     signIn: 'تسجيل الدخول',
     signUp: 'إنشاء حساب',
     google: 'المتابعة مع Google',
+    handoffRedirecting: 'جارٍ فتح Google لربط اللعبة…',
+    handoffSending: 'جارٍ إرسال جلستك إلى اللعبة…',
+    handoffDone: 'تم إرسال الجلسة إلى اللعبة! يمكنك إغلاق هذا التبويب والعودة إلى اللعبة.',
+    handoffWaiting: 'أكمل تسجيل الدخول عبر Google في المتصفح — ستُفتح الجلسة تلقائياً.',
     microsoft: 'المتابعة مع Microsoft',
     or: 'أو',
     noAccount: 'ليس لديك حساب بعد؟',
@@ -585,6 +604,7 @@ function formatJoined(iso) {
 
 export default function Auth({ initialMode = '' }) {
   const {
+    session,
     user,
     isDemo,
     demoProfileKey,
@@ -634,6 +654,13 @@ export default function Auth({ initialMode = '' }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [oauthBusy, setOauthBusy] = useState(false);
+  const [handoffState, setHandoffState] = useState('idle'); // 'idle' | 'sending' | 'done'
+  const handoffAutoStartedRef = useRef(false);
+  const cancelExternalHandoffRef = useRef(null);
+
+  useEffect(() => () => {
+    cancelExternalHandoffRef.current?.();
+  }, []);
   const [showResend, setShowResend] = useState(false);
   const [isRecovery, setIsRecovery] = useState(() => new URLSearchParams(location.hash.slice(1)).get('type') === 'recovery');
   const [connectedPopup, setConnectedPopup] = useState(false);
@@ -731,6 +758,51 @@ export default function Auth({ initialMode = '' }) {
     return () => listener.subscription.unsubscribe();
   }, []);
 
+  // When opened in the system browser by the PC Electron or Android shell
+  // (`/auth?oauth_handoff=<id>&pk=<key>`), store the public key and immediately
+  // launch Google OAuth so the user signs in with a single click.
+  useEffect(() => {
+    const incoming = captureOAuthHandoffFromSearch(location.search);
+    if (!incoming || authCallback) return;
+
+    if (typeof window !== 'undefined') {
+      const cleaned = new URLSearchParams(location.search);
+      cleaned.delete('oauth_handoff');
+      cleaned.delete('pk');
+      const qs = cleaned.toString();
+      window.history.replaceState(
+        null,
+        '',
+        `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`,
+      );
+    }
+
+    if (handoffAutoStartedRef.current || !configured || !supabase) return;
+    handoffAutoStartedRef.current = true;
+    setBusy(true);
+    setMessage(t.handoffRedirecting);
+    supabase.auth
+      .signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: authRedirectUrl(),
+          queryParams: { prompt: 'select_account' },
+        },
+      })
+      .then(({ error: oauthError }) => {
+        if (oauthError) {
+          setBusy(false);
+          setMessage('');
+          setError(describeAuthError(oauthError, t, t.error));
+        }
+      })
+      .catch((e) => {
+        setBusy(false);
+        setMessage('');
+        setError(describeAuthError(e, t, t.error));
+      });
+  }, [location.search, authCallback, configured, t]);
+
   // Cover session-based sign-ins (including email confirmation and demo)
   // without redirecting profile visits or interrupting password recovery.
   useEffect(() => {
@@ -739,11 +811,21 @@ export default function Auth({ initialMode = '' }) {
       pendingLoginRef.current = true;
       return;
     }
+    const pendingHandoff = readPendingOAuthHandoff();
+    if (pendingHandoff && session?.access_token && session?.refresh_token && supabase) {
+      pendingLoginRef.current = false;
+      clearPendingOAuthHandoff();
+      setHandoffState('sending');
+      sendSessionToWaitingApp({ supabase, handoff: pendingHandoff, session })
+        .finally(() => setHandoffState('done'));
+      return;
+    }
+    if (handoffState !== 'idle') return;
     if (pendingLoginRef.current) {
       pendingLoginRef.current = false;
       navigate('/', { replace: true });
     }
-  }, [user, loading, isRecovery, navigate]);
+  }, [user, session, loading, isRecovery, handoffState, navigate]);
 
   // Keeps `/auth?mode=…` in step with the form on screen: the two navbar
   // buttons and a reload then always agree on which pop-up was asked for.
@@ -928,14 +1010,58 @@ export default function Auth({ initialMode = '' }) {
   // the player home. No CAPTCHA here: Turnstile only guards the password
   // flows. The "Linked player" achievement is recorded by AchievementTracker
   // from the returned session, not here.
+  // Embedded WebViews (Android APK / Electron shell) are rejected by Google
+  // with 403 disallowed_useragent, so delegate to the system browser with an
+  // E2E-encrypted Realtime handoff back to the app.
   const signInWithGoogle = async () => {
     setMessage('');
     setError('');
     setShowResend(false);
+
     if (!configured || !supabase) {
       setError(t.unavailable);
       return;
     }
+
+    const externalOpener = typeof window !== 'undefined'
+      ? (window.LetsPlayAndroid?.ouvrirCompte
+          ? (url) => window.LetsPlayAndroid.ouvrirCompte(url)
+          : window.letsPlayDesktop?.ouvrirExterne
+            ? (url) => window.letsPlayDesktop.ouvrirExterne(url)
+            : null)
+      : null;
+
+    if (externalOpener) {
+      cancelExternalHandoffRef.current?.();
+      setBusy(true);
+      setMessage(t.handoffWaiting);
+      try {
+        cancelExternalHandoffRef.current = await startExternalGoogleHandoff({
+          supabase,
+          siteAuthUrl: 'https://let-s-play-nu.vercel.app/auth',
+          openExternal: externalOpener,
+          onComplete: () => {
+            cancelExternalHandoffRef.current = null;
+            setBusy(false);
+            setMessage('');
+            track('signed_in');
+            setConnectedPopup(true);
+          },
+          onError: (err) => {
+            cancelExternalHandoffRef.current = null;
+            setBusy(false);
+            setMessage('');
+            setError(describeAuthError(err, t, t.error));
+          },
+        });
+      } catch (e) {
+        setBusy(false);
+        setMessage('');
+        setError(describeAuthError(e, t, t.error));
+      }
+      return;
+    }
+
     setOauthBusy(true);
     try {
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
@@ -1061,8 +1187,8 @@ export default function Auth({ initialMode = '' }) {
   // --------------------------------------------------------------------------
   if (user && !isRecovery) {
     const meta = user.user_metadata || {};
-    const gamertag = meta.gamertag || user.email?.split('@')[0] || 'Player_DZ';
-    const fullName = meta.fullName || meta.full_name || user.email || 'Let’s Play Player';
+    const gamertag = displayNameFor(user);
+    const fullName = meta.fullName || meta.full_name || meta.name || user.email || 'Let’s Play Player';
     const role = meta.role || 'COMMUNITY PLAYER';
     const tier = meta.tier || 'TIER I · MEMBER';
     // Niveau, rang et XP du hub : pour un compte réel ils viennent du moteur de
@@ -1083,7 +1209,7 @@ export default function Auth({ initialMode = '' }) {
     const joinedDate = meta.joinedDate || formatJoined(user.created_at) || '—';
     const location = meta.location || (isDemo ? 'Algeria' : '');
     const bio = meta.bio || (isDemo ? 'Exploring new gaming horizons with the Let’s Play community.' : '');
-    const avatar = meta.avatar;
+    const avatar = avatarFor(user);
 
     // Real accounts start from nothing — no badges, no stats — and grow from
     // real activity; their XP and level are read from the achievements engine
@@ -1109,6 +1235,11 @@ export default function Auth({ initialMode = '' }) {
       <section className="auth-page wrap">
         <div className="player-hub">
           {connectedOverlay}
+          {handoffState !== 'idle' && (
+            <div className="auth-message" role="status">
+              {handoffState === 'sending' ? t.handoffSending : t.handoffDone}
+            </div>
+          )}
           {/* DEMO MODE NOTICE BANNER */}
           {isDemo && (
             <div className="player-demo-banner">
