@@ -112,7 +112,7 @@ test('les actions de créature restent indépendantes de la carte, même équip�
     await renderActions({ ...entite, carteId: 'chien-du-guet', malInvocation: true }, null, false);
     const defense = document.querySelector('.rpg-card__effet-btn--defense');
     assert.ok(defense.disabled, 'défense indisponible au tour de l’arrivée');
-    assert.match(defense.title, /25 % de chances de Blocage/);
+    assert.match(defense.title, /8 % de chances de Blocage/);
     await act(async () => defense.click()); assert.equal(defenses, 0);
     await renderActions({ ...entite, carteId: 'chien-du-guet' });
     assert.equal(document.querySelector('.rpg-card__effet-btn--defense').disabled, false);
@@ -159,6 +159,7 @@ test('duel PvP : ouvrir puis choisir attaque ou effet de Salem', async () => {
     const { RPG_MODE_MANA_ESSAI } = await vite.ssrLoadModule('/src/games/rpgManaEssai.js');
     const duel = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], modeMana: RPG_MODE_MANA_ESSAI, joueurCouleurs: ['sable'], sorcierCouleurs: ['sable'], lignes: true, pvp: true });
     duel.mulliganFait = { joueur: true, sorcier: true }; duel.manaEssaiDemarre = true; duel.tour = 'joueur'; duel.numeroTour = 10; duel.premierTour = false;
+    duel.joueur.or = 40;
     duel.joueur.mana = { sable: 40, eau: 40, braise: 40, neige: 40, ombre: 40 };
     duel.joueur.main = ['salem'];
     const pose = rpgJouerCreature(duel, 'joueur', 'salem', null, { emplacement: 3 });

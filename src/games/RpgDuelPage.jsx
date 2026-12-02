@@ -1,3 +1,5 @@
+import { rpgCampTouche } from './rpgPrixPv.js';
+import { useRpgPrixPv } from './useRpgPrixPv.js';
 import RpgContrePrepare from './RpgContrePrepare.jsx';
 import { rpgOrSacrifice } from './rpgEconomie.js';
 import { useSonGainOr } from './useSonGainOr.js';
@@ -7080,8 +7082,7 @@ export const RPG_RENDU_MOBA = Object.freeze({ AnnonceTour, HoverCardPreview, dur
 
 // Un coup peut être entièrement absorbé sans faire baisser les points de vie.
 function campTouche(avant, apres) {
-  return Boolean(avant && apres && ((apres.pv ?? 0) < (avant.pv ?? 0)
-    || (apres.bouclier ?? 0) < (avant.bouclier ?? 0)));
+  return rpgCampTouche(avant, apres);
 }
 
 export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance = 2, rng = Math.random, variantesPlateaux = false, pvp = null } = {}) {
@@ -8638,7 +8639,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // le tour ne se ferme qu'une fois les cartes choisies défaussées.
   const finTourApresDefausseRef = useRef(false);
   const [annonceApercueFermeePour, setAnnonceApercueFermeePour] = useState(null);
-  const [annonceApercueForceePour, setAnnonceApercueForceePour] = useState(null);
   const retourFocusAnnonceRef = useRef(false);
   // Mulligan : à l'ouverture du duel, la main de départ se découvre en grand
   // et le joueur choisit les cartes qu'il renvoie dans le paquet. `null` dès
@@ -9290,7 +9290,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const armesRetirees = useArmesRetirees(duel, modePvp ? `pvp:${pvp?.code ?? ''}` : duel);
   const effetsEnvol = useEnvolTransitions(duel, modePvp ? `pvp:${pvp?.code ?? ''}` : duel);
   const ticsAfflictions = useTicsAfflictions(duel, modePvp ? `pvp:${pvp?.code ?? ''}` : duel);
-  const defenseVisuelle = useRpgDefenseVisuelle(duel, modePvp ? `pvp:${pvp?.code ?? ''}` : duel, ecran === 'partie');
+  const defenseVisuelle = useRpgDefenseVisuelle(duel, modePvp ? `pvp:${pvp?.code ?? ''}` : duel, ecran === 'partie', jouerSfx);
+  const prixPvFlash = useRpgPrixPv(duel, modePvp ? `pvp:${pvp?.code ?? ''}` : duel, ecran === 'partie', jouerSfx);
   const retoursTenaciteFx = useRetoursTenacite(duel, modePvp ? `pvp:${pvp?.code ?? ''}` : duel);
   const volsCimetiere = useCimetiereVols({ duel, session: modePvp ? `pvp:${pvp?.code ?? ''}` : duel,
     rootRef: tableRef, actif: ecran === 'partie', pvp: modePvp });
@@ -10599,10 +10600,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const repondreAnnonceDesactive = Boolean(tutorielActif && etapeTutoriel?.on === 'annonce-passee');
   const reponsesSurPlateau = !repondreAnnonceDesactive && (fenetreSort || fenetreEffetCreature)
     ? rpgEffetsReponseDisponibles(duel, 'joueur') : [];
-  // Si une créature peut répondre, montrer le plateau directement. L'aperçu
-  // de la carte annoncée reste accessible depuis sa commande compacte.
-  const apercuAnnonceOuvert = Boolean(fenetreSort && annonceApercueFermeePour !== duel.annonce
-    && (!reponsesSurPlateau.length || annonceApercueForceePour === duel.annonce));
+  // Un contre préparé ne dispense pas de montrer la carte annoncée.
+  // « Répondre » ferme l’aperçu sans résoudre l’annonce ni désarmer le contre.
+  const apercuAnnonceOuvert = Boolean(fenetreSort && annonceApercueFermeePour !== duel.annonce);
   // La preview rapide de la main reste légère : seul un autre aperçu visible
   // (fiche, annonce ou éventuel survol hors main) floute le plateau.
   const apercuSurvolVisible = Boolean(apercuSurvol && (!menuEffetEntiteId || apercuSurvol.entiteId !== menuEffetEntiteId)
@@ -11123,11 +11123,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const prendreInstantaneDegatsJoueur = () => ({
     pv: duel.joueur.pv,
     bouclier: duel.joueur.bouclier ?? 0,
+    degatsRecus: duel.joueur.degatsRecus ?? 0,
+    prixPvPayes: duel.joueur.prixPvPayes ?? 0,
   });
-  const joueurToucheDepuis = (instantane) => (
-    duel.joueur.pv < instantane.pv
-    || (duel.joueur.bouclier ?? 0) < instantane.bouclier
-  );
+  const joueurToucheDepuis = (instantane) => rpgCampTouche(instantane, duel.joueur);
   // Une sorcellerie à écho (le Nuage de cendres) dont la promesse est venue
   // d'écho au début de ce tour : `rpgFinDeTour` vient de la consommer. La
   // promesse éteinte — plus consignée dans le registre de l'un des deux camps
@@ -14325,7 +14324,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     // au lieu de l'abandonner au document lorsque la fenêtre disparaît.
     retourFocusAnnonceRef.current = Boolean(shellRef.current?.querySelector('.rpg-annonce-sort')?.contains(document.activeElement));
     signalerTutoriel('annonce-repondue', { cardId: duel.annonce.carteId });
-    setAnnonceApercueForceePour(null);
     setAnnonceApercueFermeePour(duel.annonce);
   };
 
@@ -14333,7 +14331,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     if (!duel.annonce) return;
     setApercuSurvol(null);
     setAnnonceApercueFermeePour(null);
-    setAnnonceApercueForceePour(duel.annonce);
   };
 
   const activerEffetReponseAnnonce = (id) => {
@@ -14995,6 +14992,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
             pointeur : c'est un fond, pas un voile. Voir « La vignette du
             plateau » dans `rpg-battle.css`. */}
         <span className="rpg-plateau-vignette" aria-hidden="true" />
+        {prixPvFlash && <span key={`prix-pv-${prixPvFlash}`} className="rpg-prix-pv-vignette" aria-hidden="true" />}
         {plateauDecoupe ? <><RpgBordurePlateau plateau={plateauAdverse.id} cote="adverse" /><RpgBordurePlateau plateau={plateau.id} cote="joueur" /></> : <RpgBordurePlateau plateau={plateau.id} />}
         {/* Les peintures restent plein cadre : la découpe franche du terrain
             adverse suit la frontière du territoire, marquée par un trait doré.

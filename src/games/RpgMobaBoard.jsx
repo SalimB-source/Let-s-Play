@@ -1,3 +1,4 @@
+import { useRpgPrixPv } from './useRpgPrixPv.js';
 import RpgContrePrepare from './RpgContrePrepare.jsx';
 import { useSonGainOr } from './useSonGainOr.js';
 import RpgContourDefenseur from './RpgContourDefenseur.jsx';
@@ -303,7 +304,8 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
   const armesRetirees = useArmesRetirees(duel, duel);
   const effetsEnvol = useEnvolTransitions(duel, duel);
   const ticsAfflictions = useTicsAfflictions(duel, duel);
-  const defenseVisuelle = useRpgDefenseVisuelle(duel, duel, etape !== 'choix' && etape !== 'mulligan');
+  const defenseVisuelle = useRpgDefenseVisuelle(duel, duel, etape !== 'choix' && etape !== 'mulligan', onPlaySfx);
+  const prixPvFlash = useRpgPrixPv(duel, duel, etape !== 'choix' && etape !== 'mulligan', onPlaySfx);
   const retoursTenaciteFx = useRetoursTenacite(duel, duel);
   const volsCimetiere = useCimetiereVols({ duel, session: duel, rootRef: plateauRef, moba: true,
     actif: etape !== 'choix' && etape !== 'mulligan' });
@@ -383,7 +385,6 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
   };
   const [annonceSort, setAnnonceSort] = useState(null);
   const [annoncesApercues, setAnnoncesApercues] = useState([]);
-  const [annonceForcee, setAnnonceForcee] = useState(null);
   const retourAnnonceRef = useRef(null);
   const boutonRevoirAnnonce = useRef(null);
   const focusRetourAnnonce = useRef(false);
@@ -1500,7 +1501,6 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     && (annonceRepondable || (etape === 'reponse-arrivee' && repondant === 'joueur'))
     ? rpgEffetsReponseDisponibles(duel, 'joueur') : [];
   const apercuAnnonceOuvert = annonceRepondable && !annoncesApercues.includes(attenteAnnonce)
-    && (!reponsesSurPlateau.length || annonceForcee === attenteAnnonce)
     && !apercu && !confirmerSortie && !parametresOuverts && !cimetiere;
   const cibleAnnonce = attenteAnnonce && etape === 'reponse-creature'
     ? `${voies[attenteAnnonce.laneId]} · ${noms[attenteAnnonce.cote]} · emplacement ${(attenteAnnonce.slot ?? 0) + 1}`
@@ -1517,7 +1517,6 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
   };
   const repondreAnnonce = () => {
     if (!attenteAnnonce) return;
-    setAnnonceForcee(null);
     setAnnoncesApercues((anciennes) => anciennes.includes(attenteAnnonce) ? anciennes : [...anciennes, attenteAnnonce]);
     focusRetourAnnonce.current = true;
   };
@@ -1745,6 +1744,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
       {annonceTourVisible && <p key={annonceTourVisible.token} className={`rpg-annonce-tour__bandeau is-${annonceTourVisible.camp}`}><span className="rpg-annonce-tour__lamp" aria-hidden="true" /><strong>{annonceTourVisible.camp === 'joueur' ? 'Votre tour' : 'Tour de l’adversaire'} · Tour {annonceTourVisible.numeroTour}</strong><span className="rpg-annonce-tour__lamp" aria-hidden="true" /></p>}
     </div>}
     <RpgVagueTour annonce={!fini ? annonceTourVisible : null} />
+    {prixPvFlash && <span key={`prix-pv-${prixPvFlash}`} className="rpg-prix-pv-vignette" aria-hidden="true" />}
     <div className={`moba__surface${secousseEcran.ecran ? ` rpg-combat-screen-shake--${secousseEcran.ecran % 2 ? 'a' : 'b'}` : ''}`} data-screen-impact={secousseEcran.ecran ? 'combat' : undefined} data-apercu-carte={apercu || apercuAnnonceOuvert ? 'ouvert' : undefined} inert={Boolean(cerclesSacrifice.length || etape === 'mulligan' || etape === 'choix' || fini || duel.moba.centerChoice || apercuAnnonceOuvert || apercu || confirmerSortie || parametresOuverts || cimetiere || selectionAscension.apercuId || (recherche?.cote === 'joueur'))}>
     <header className="moba__header" inert={selectionAscension.rituel ? true : undefined}>
       <div className="moba__brand"><span>LE SABLIER <i>✦</i> DUEL SOLO</span><h1>MOBA <small>Les trois voies</small></h1></div>
@@ -2022,7 +2022,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
         }))}
       </div></section>}
     <div className="moba__controls" inert={selectionAscension.rituel ? true : undefined}><div className="moba__phase"><span>✦</span><div><small>TOUR {rpgNumeroTour(duel)} · VOTRE STRATÉGIE</small><strong>{etape === 'arrivee' ? 'Choix de la cible' : etape === 'reponse-creature' ? 'Réponse à la créature' : etape === 'reponse-sort' ? 'Réponse au sort' : etape === 'reponse-arrivee' ? 'Réponse à la capacité' : etape === 'fin' ? 'Réponse de fin de tour' : etape === 'blocage' ? 'Réponse à l’attaque' : defausse ? 'Défausse' : duel.attaqueJouee === actif ? 'Après le combat' : 'Phase principale'}</strong></div></div>{duel.brouillardCombat && <abbr className="moba__fog" title="Voile actif : les créatures ne peuvent pas infliger de dégâts de combat ce tour." aria-label="Voile actif : les créatures ne peuvent pas infliger de dégâts de combat ce tour">☁<span> Voile</span></abbr>}{camp.prochaineArriveeAbordage && <abbr className="moba__boarding" title="La prochaine créature jouée ce tour a Abordage." aria-label="La prochaine créature jouée ce tour a Abordage">⚓<span> Abordage</span></abbr>}{rendu?.PhaseTrack && <div className="moba__phase-track"><rendu.PhaseTrack current={phaseVisuelle} jouees={[]} steps={MOBA_PHASE_STEPS} ariaLabel="Repères du tour MOBA" currentSuffix="repère actuel" /></div>}<div className="moba__buttons">
-      {annonceRepondable && !apercuAnnonceOuvert && <button type="button" ref={boutonRevoirAnnonce} aria-label={`Voir l’annonce de ${carteAnnonce.name}`} onClick={() => { setAnnonceForcee(attenteAnnonce); setAnnoncesApercues((anciennes) => anciennes.filter((item) => item !== attenteAnnonce)); }}>Voir l’annonce</button>}
+      {annonceRepondable && !apercuAnnonceOuvert && <button type="button" ref={boutonRevoirAnnonce} aria-label={`Voir l’annonce de ${carteAnnonce.name}`} onClick={() => { setAnnoncesApercues((anciennes) => anciennes.filter((item) => item !== attenteAnnonce)); }}>Voir l’annonce</button>}
       {destruction || site ? null : etape === 'tour' ? <>{attaqueTousDisponible && <button type="button" className="moba__attack-all" data-attaque-directe="tous" onClick={lancerAttaqueTous}>Attaquer avec tous ({vagueAttaqueTous.length})</button>}{cibleRapideEnCours && cibleVoieEnCours && <div role="group" aria-label="Choisir la voie de l’attaque"><span>Choisissez la voie de cette attaque :</span>{mobaVoiesCombat(duel.moba, getEntity(actif, cibleRapideEnCours)?.mobaLane).filter((voie) => rpgMobaCiblesIndividuelles(duel, actif, cibleRapideEnCours, voie).cibles.includes(cibleVoieEnCours)).map((voie) => <button key={voie} type="button" onClick={() => declarer(cibleRapideEnCours, cibleVoieEnCours, voie)}>{voies[voie]}</button>)}<button type="button" onClick={() => setCibleVoieEnCours(null)}>Changer de cible</button></div>}
       {cibleRapideEnCours && !cibleVoieEnCours && (() => {
         const voiesAttaque = mobaVoiesCombat(duel.moba, getEntity(actif, cibleRapideEnCours)?.mobaLane);

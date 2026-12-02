@@ -521,10 +521,16 @@
   }
   .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-wizard-plate--joueur :is(.rpg-wizard-plate__profile-name, .rpg-wizard-plate__enemy-name) {
     top: auto;
-    bottom: calc(100% + 12px);
+    bottom: calc(100% + 18px);
+    width: max-content;
+    max-width: min(260px, 30vw);
     height: auto;
-    line-height: 1.35;
-    padding: 3px 10px;
+    box-sizing: border-box;
+    padding: 5px 12px;
+    font-size: clamp(12px, 1vw, 15px);
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-wizard-plate {
     left: clamp(24px, 3.2vw, 56px);
