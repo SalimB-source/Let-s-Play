@@ -164,7 +164,7 @@
   transition: width .4s ease;
 }
 
-.trophy-category-grid { padding-top: 12px; }
+.trophy-category-grid { padding-top: 12px; gap: 10px; }
 
 .trophy-shelf-empty {
   margin: 14px 0 0;
@@ -221,6 +221,35 @@
   .trophy-category-head { flex-wrap: wrap; }
   .trophy-category-count { order: 3; }
   .trophy-category-copy { flex-basis: calc(100% - 60px); }
+}
+
+/* ------------------------- Trophées plus petits ------------------------- */
+/* Sur bureau, les cartes de la vitrine sont plus compactes que celles du
+   panneau des succès : piste minimale plus étroite (104 px au lieu de
+   130 px), icône 40 px au lieu de 58 px, marges et titres réduits. La grille
+   reste `auto-fill` (aucun compte de colonnes imposé) ; le téléphone garde
+   ses cinq colonnes via la requête ci-dessous, dont la règle — placée après
+   à spécificité égale — prime sur celle-ci. */
+.trophy-category-grid.achievement-grid.compact {
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+}
+
+.trophy-category-grid .achievement-card-inner {
+  padding: 13px 8px 11px;
+  gap: 6px;
+}
+
+.trophy-category-grid .achievement-card-icon {
+  width: 40px;
+  height: 40px;
+}
+
+.trophy-category-grid .achievement-card-inner h3 {
+  font-size: 10px;
+}
+
+.trophy-category-grid .achievement-card-tier {
+  font-size: 7px;
 }
 
 /* --------------- Application : cinq trophées par étagère ----------------- */
