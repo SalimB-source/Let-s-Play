@@ -3676,7 +3676,19 @@ export function TableCard({
           title="Déplacer à gauche (1 fois par tour)"
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => { e.stopPropagation(); onDeplacerLateralement?.(-1); }}
-        />
+        >
+          <svg viewBox="0 0 28 34" aria-hidden="true">
+            <defs>
+              <linearGradient id="rpgMoveGradL" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#fde68a" />
+                <stop offset="50%" stopColor="#f59e0b" />
+                <stop offset="100%" stopColor="#92400e" />
+              </linearGradient>
+            </defs>
+            <polygon points="25,3 3,17 25,31" fill="url(#rpgMoveGradL)" stroke="#fef3c7" strokeWidth="1.8" strokeLinejoin="round" />
+            <polyline points="23,6 6,17" fill="none" stroke="#fffbeb" strokeWidth="1.5" strokeLinecap="round" opacity="0.85" />
+          </svg>
+        </button>
       )}
       {peutDeplacerDroite && (
         <button
@@ -3687,7 +3699,19 @@ export function TableCard({
           title="Déplacer à droite (1 fois par tour)"
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => { e.stopPropagation(); onDeplacerLateralement?.(1); }}
-        />
+        >
+          <svg viewBox="0 0 28 34" aria-hidden="true">
+            <defs>
+              <linearGradient id="rpgMoveGradR" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#fde68a" />
+                <stop offset="50%" stopColor="#f59e0b" />
+                <stop offset="100%" stopColor="#92400e" />
+              </linearGradient>
+            </defs>
+            <polygon points="3,3 25,17 3,31" fill="url(#rpgMoveGradR)" stroke="#fef3c7" strokeWidth="1.8" strokeLinejoin="round" />
+            <polyline points="5,6 22,17" fill="none" stroke="#fffbeb" strokeWidth="1.5" strokeLinecap="round" opacity="0.85" />
+          </svg>
+        </button>
       )}
     </>,
     hote,
