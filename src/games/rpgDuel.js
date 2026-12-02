@@ -6536,6 +6536,9 @@ export function rpgEnvoyerCreatureCimetiere(duel, cote, entiteId) {
   const entite = duel[cote].creatures.find((e) => e.id === entiteId);
   if (!entite) return { ok: false, raison: 'creature-invalide' };
   if (entite.attaquee) return { ok: false, raison: 'sacrifice-engage' };
+  // Une créature nouvellement arrivée (mal d'invocation) ne peut pas être
+  // sacrifiée volontairement pour de l'or : elle attend son prochain tour.
+  if (rpgActivationAttendProchainTour(entite)) return { ok: false, raison: 'arrivee-ce-tour' };
   const orSacrifice = rpgOrSacrifice(cardById(entite.carteId));
   if (estSite(entite)) {
     // Le départ volontaire contourne la protection avant éveil, sans faire

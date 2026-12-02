@@ -1,8 +1,9 @@
-/* Centré juste au-dessus de la créature, dans la marge de débordement de la carte. */
+/* Centré juste au-dessus de la créature, dans la marge de débordement de la carte.
+   Remonté d'un peu pour ne pas coller au bord supérieur de la carte. */
 .rpg-card__contre-prepare {
   position: absolute;
   z-index: 15;
-  top: 0;
+  top: -7px;
   left: 50%;
   width: 28px;
   height: 18px;

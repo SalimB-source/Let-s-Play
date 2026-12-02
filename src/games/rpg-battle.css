@@ -3285,6 +3285,27 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 .rpg-card-piles--opponent { top: 12%; right: 16px; }
 .rpg-card-piles--player { top: 70%; right: auto; left: 16px; }
+/* Le texte « tour suivant : +N or » se niche juste au-dessus du deck, en colonne
+   avec la pile, pour ne pas chevaucher les compteurs de la plaque. */
+.rpg-deck-revenu-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.rpg-deck-revenu {
+  color: #ffe3a1;
+  font: 800 14px/1.2 system-ui, sans-serif;
+  text-shadow: 0 1px 3px #000;
+  white-space: nowrap;
+}
+.rpg-deck-revenu small { font: inherit; color: #d8c294; }
+/* Cimetière et deck portent la même écrin : même largeur, même hauteur. */
+.rpg-card-piles .rpg-card-pile--deck,
+.rpg-card-piles .rpg-card-pile--graveyard {
+  width: 56px;
+  box-sizing: border-box;
+}
 /* Les compteurs de paquet et de cimetière vivent aux coins du cadre — là où le
    voile noir travaillait autrefois. Ils portent donc leur propre capsule : les
    deux lignes d'encre crème (« 35 » et « PAQUET ») tiennent sur les plateaux
