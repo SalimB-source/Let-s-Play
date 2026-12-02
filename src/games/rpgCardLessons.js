@@ -155,7 +155,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Capacités des créatures',
     cardIds: ['anqa-des-braises', 'valkyrie-au-corbeau'],
     title: 'Envol survole les créatures',
-    text: 'Une créature avec Envol peut attaquer les créatures au sol ou en vol. Une créature À distance peut aussi attaquer une créature volante si elle est accessible. Envol permet de frapper directement le sorcier même si des créatures adverses sont présentes, à condition qu’aucun Défenseur ni créature avec Envol ne bloque son passage. En duel classique, un Défenseur accessible hors diagonale impose sa priorité ; une créature impossible à viser ne bloque pas la frappe directe. En Conquête, elles concernent la voie attaquée.',
+    text: 'Une créature avec Envol peut attaquer les créatures au sol ou en vol. Une créature À distance peut aussi attaquer une créature volante si elle est accessible. Envol permet de frapper directement le sorcier même si des créatures adverses sont présentes, à condition qu’aucun Défenseur ni créature avec Envol ne bloque son passage. En duel classique, un Défenseur accessible impose sa priorité, y compris sur la diagonale d’une mêlée ; une créature impossible à viser ne bloque pas la frappe directe. En Conquête, elles concernent la voie attaquée.',
   },
   {
     id: 'infiltration',
@@ -169,7 +169,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Capacités des créatures',
     cardIds: ['tiziri-du-djurdjura', 'guetteur-du-beffroi', 'scalde-des-runes', 'archere-viking-du-givre'],
     title: '« À distance » tient le fond et frappe de loin',
-    text: 'Le champ se lit en deux lignes et quatre colonnes. En duel classique, une créature attaque les adversaires de sa colonne, jamais en diagonale. Une créature À distance ne vise pas en diagonale et a 8 % de chances de rater une attaque contre une créature. Si aucun ne peut être visé dans sa colonne, elle peut attaquer directement le sorcier, sauf Défenseur prioritaire. Un Défenseur accessible attire les attaques, sans jamais rendre une diagonale attaquable ; Infiltration ignore cette priorité. Une Attaque ciblée peut passer le front, mais ne peut pas viser en diagonale. Dans une colonne, une créature visible au front protège le fond. Envol, Infiltration, les protections et la priorité Défenseur continuent de s’appliquer ; les sorts ne sont pas concernés. En Conquête, les attaques suivent les règles des voies.',
+    text: 'Le champ se lit en deux lignes et quatre colonnes. En duel classique, une mêlée attaque les trois cases de la rangée qui lui fait face : sa colonne et les deux diagonales qui l’encadrent. Une créature À distance ne vise que sa colonne et a 8 % de chances de rater une attaque contre une créature. Si aucun ne peut être visé dans sa colonne, elle peut attaquer directement le sorcier, sauf Défenseur prioritaire. Un Défenseur accessible attire les attaques, y compris sur la diagonale d’une mêlée ; Infiltration ignore cette priorité. Une Attaque ciblée peut passer le front, mais ne vise pas en diagonale. Dans une colonne, une créature visible au front protège le fond — en diagonale aussi. Envol, Infiltration, les protections et la priorité Défenseur continuent de s’appliquer ; les sorts ne sont pas concernés. En Conquête, les attaques suivent les règles des voies.',
   },
   {
     id: 'infiltration-tin-hinan',

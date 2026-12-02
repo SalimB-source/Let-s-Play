@@ -36,8 +36,16 @@
  *
  * **Tchebychev** : `max(|Δrangée|, |Δcolonne|)`. Une case adjacente — devant,
  * en diagonale ou derrière — vaut donc `1`, et deux cases valent `2` dans
- * toutes les directions. C'est exactement la règle de la mêlée « devant, à sa
- * diagonale ou derrière, tant qu'elle est à une case ».
+ * toutes les directions. C'est la mesure des **effets** et des déplacements,
+ * pas celle du combat.
+ *
+ * ## L'arc du combat
+ *
+ * Au combat, la diagonale n'est ouverte qu'au **corps à corps**, et seulement
+ * sur la rangée qui lui fait face : `rangeeFacee` donne cette rangée (le
+ * joueur regarde vers le bas, le sorcier vers le haut) et
+ * `meleeFrappeEnDiagonale` dit si une cible y est à une colonne près. Un
+ * tireur garde la colonne stricte. Voir `docs/rpg/30-portees.md`.
  */
 
 import { casesEmpreinte, largeurEntite } from './rpgEmpreinteBase.js';
@@ -153,6 +161,31 @@ export function attaqueEnDiagonale(a, coteA, b, coteB) {
   const cb = casesEmpreinte(pb.index, largeurEntite(b));
   if (!ca || !cb) return false;
   return !ca.some(ia => cb.some(ib => ia % CASES_PAR_LIGNE === ib % CASES_PAR_LIGNE));
+}
+
+/** Un pas vers le sorcier adverse. Les rangées montent du sorcier au joueur :
+ *  le joueur regarde donc vers le bas, le sorcier vers le haut. */
+const PAS_VERS_L_ADVERSAIRE = Object.freeze({ joueur: -1, sorcier: 1 });
+
+/** La rangée qui fait face à cette position, du côté de l'ennemi. C'est la
+ *  seule rangée qu'un corps à corps puisse atteindre : rien derrière lui, rien
+ *  à deux rangées. `null` sans position ou hors des deux camps. */
+export function rangeeFacee(position, coteProprietaire) {
+  const pas = PAS_VERS_L_ADVERSAIRE[coteProprietaire];
+  if (!position || !Number.isInteger(pas)) return null;
+  return position.rangee + pas;
+}
+
+/** Une diagonale fait-elle partie de l'arc d'un corps à corps ? L'arc d'une
+ *  mêlée couvre les trois cases de la rangée qui lui fait face : la sienne et
+ *  les deux qui l'encadrent. Une empreinte large élargit l'arc d'autant. */
+export function meleeFrappeEnDiagonale(a, coteA, b, coteB) {
+  const pa = positionDe(a, coteA), pb = positionDe(b, coteB);
+  if (!pa || !pb || pb.rangee !== rangeeFacee(pa, coteA)) return false;
+  const ca = casesEmpreinte(pa.index, largeurEntite(a));
+  const cb = casesEmpreinte(pb.index, largeurEntite(b));
+  if (!ca || !cb) return false;
+  return ca.some((ia) => cb.some((ib) => Math.abs((ia % CASES_PAR_LIGNE) - (ib % CASES_PAR_LIGNE)) === 1));
 }
 
 /** La distance entre une créature et le **sorcier adverse**. */
