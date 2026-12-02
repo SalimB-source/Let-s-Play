@@ -7183,7 +7183,13 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const [viewport, setViewport] = useState({ mobile: false, survol: true });
   useEffect(() => {
     const update = () => {
-      const mobile = Boolean(window.LetsPlayAndroid) || Boolean(window.matchMedia?.('(pointer: coarse), (max-width: 1100px)').matches);
+      // Une fenêtre PC étroite reste pilotée à la souris : la classer tactile
+      // désactive notamment l’ancrage de la main à gauche. La largeur seule
+      // ne sert de repli que lorsqu’aucune souris avec survol n’est annoncée.
+      const souris = Boolean(window.matchMedia?.('(hover: hover) and (pointer: fine)').matches);
+      const mobile = Boolean(window.LetsPlayAndroid)
+        || Boolean(window.matchMedia?.('(pointer: coarse)').matches)
+        || (!souris && Boolean(window.matchMedia?.('(max-width: 1100px)').matches));
       // Le survol n'existe pas au doigt : là, l'aperçu rapide passe par l'appui
       // long d'une seconde. `matchMedia` absent (WebView ancienne) : on suppose
       // la souris, et l'appui long reste armé de toute façon.
