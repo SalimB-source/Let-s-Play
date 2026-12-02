@@ -1,27 +1,31 @@
 /* Disque et invitation, posés dans le coin inférieur droit du héros. */
 .home-album-trigger{
   position:absolute;right:0;bottom:0;z-index:1;
-  display:flex;align-items:center;gap:14px;width:min(370px,38%);padding:12px 16px 12px 12px;
-  border:1px solid rgba(255,255,255,.22);border-radius:5px;
-  background:linear-gradient(110deg,rgba(10,9,24,.93),rgba(26,13,39,.86));
-  color:#fff;text-align:left;cursor:pointer;box-shadow:0 12px 35px rgba(0,0,0,.36);
-  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-  transition:border-color .2s,transform .2s;
+  display:flex;align-items:center;gap:20px;width:min(370px,38%);padding:12px;
+  border:0;background:transparent;box-shadow:none;
+  color:#fff;text-align:left;cursor:pointer;perspective:650px;
 }
-.home-album-trigger:hover{border-color:#ff8ac7;transform:translateY(-3px)}
-.home-album-trigger:focus-visible,.home-album-dialog-close:focus-visible,.home-album-dialog-foot a:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.home-album-trigger:focus-visible,.home-album-dialog-control:focus-visible,.home-album-dialog-foot a:focus-visible{outline:3px solid #fff;outline-offset:4px}
 .home-album-record{
-  flex:none;width:104px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
-  background:repeating-radial-gradient(circle,#14151d 0 2px,#30303a 3px,#101119 4px,#1b1b25 5px);
-  border:2px solid #15151d;box-shadow:0 4px 15px #000, inset 0 0 12px #000;
+  position:relative;flex:none;width:112px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  background:repeating-radial-gradient(circle,#13131b 0 2px,#3a3b47 3px,#101119 4px,#22232e 5px);
+  border:3px solid #22222b;
+  box-shadow:0 4px 0 #080910,0 8px 0 #15151e,0 18px 20px rgba(0,0,0,.7),inset 0 0 12px #000;
+  transform:rotateX(16deg) rotateY(-18deg) rotateZ(-12deg);
+  transition:transform .25s,filter .25s;
 }
+.home-album-record::after{
+  content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 20deg,transparent 5%,rgba(255,255,255,.19) 14%,transparent 24%,transparent 48%,rgba(255,255,255,.1) 55%,transparent 65%);
+}
+.home-album-trigger:hover .home-album-record{transform:translateY(-7px) rotateX(9deg) rotateY(-12deg) rotateZ(2deg);filter:drop-shadow(0 7px 12px rgba(255,115,190,.3))}
 .home-album-record-label{
   width:48%;aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
   background:linear-gradient(155deg,#ffb176,#e6499e 58%,#42398c);border:1px solid rgba(255,255,255,.4);
   font-family:var(--display);color:#fff;line-height:.85;text-shadow:0 1px 4px #441333;
 }
 .home-album-record-label b{font-size:14px;letter-spacing:.02em}.home-album-record-label strong{font-size:19px}.home-album-record-label small{font:700 5px/1 var(--mono);margin-top:3px}
-.home-album-trigger-copy{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+.home-album-trigger-copy{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;text-shadow:0 2px 6px #000,0 0 14px #000}
 .home-album-trigger-copy small{font:700 9px/1.2 var(--mono);letter-spacing:.12em;color:#ff9acb}
 .home-album-trigger-copy strong{font:800 15px/1.18 var(--display);text-transform:uppercase;letter-spacing:.02em}
 .home-album-trigger-copy > span{font:700 10px/1.2 var(--mono);color:#f6d45e;text-transform:uppercase;letter-spacing:.07em}
@@ -35,12 +39,24 @@
   box-shadow:0 24px 90px rgba(0,0,0,.7);
 }
 .home-album-dialog::backdrop{background:rgba(4,5,14,.9);backdrop-filter:blur(8px)}
+/* Fenêtre non modale : l'iframe reste dans le même nœud en naviguant. */
+.home-album-dialog--mini{
+  inset:auto auto 20px 20px;margin:0;width:min(340px,calc(100% - 24px));
+  max-height:calc(100dvh - 40px);overflow:auto;z-index:1100;
+}
+.home-album-dialog--mini .home-album-dialog-head{padding:9px 10px}
+.home-album-dialog--mini .home-album-dialog-head span{font-size:8px}
+.home-album-dialog--mini .home-album-dialog-head strong{font-size:12px}
+.home-album-dialog--mini .home-album-dialog-control{width:34px;height:34px;font-size:21px}
+.home-album-dialog--mini .home-album-dialog-foot{display:none}
+
 .home-album-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px}
-.home-album-dialog-head div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.home-album-dialog-head > div:first-child{display:flex;flex-direction:column;gap:5px;min-width:0}
 .home-album-dialog-head span{font:700 10px var(--mono);letter-spacing:.15em;color:#ff9acb}
 .home-album-dialog-head strong{font:800 17px/1.2 var(--display);text-transform:uppercase}
-.home-album-dialog-close{flex:none;width:40px;height:40px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-size:25px;cursor:pointer}
-.home-album-dialog-close:hover{background:#fff;color:#111}
+.home-album-dialog-actions{display:flex;gap:6px;flex:none}
+.home-album-dialog-control{flex:none;width:40px;height:40px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-size:25px;cursor:pointer}
+.home-album-dialog-control:hover{background:#fff;color:#111}
 .home-album-dialog-player{position:relative;aspect-ratio:16/9;background:#000}
 .home-album-dialog-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .home-album-dialog-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:15px 20px;font:700 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#ccc}
@@ -56,5 +72,7 @@
   .home-album-trigger-copy strong{font-size:12px}.home-album-trigger-copy small,.home-album-trigger-copy > span{font-size:9px}
   .home-album-dialog-head,.home-album-dialog-foot{padding:12px 14px}
   .home-album-dialog-head strong{font-size:14px}
+  .home-album-dialog--mini{left:12px;bottom:12px;width:min(300px,calc(100% - 24px));max-height:calc(100dvh - 24px)}
+  .home-album-dialog--mini .home-album-dialog-head strong{font-size:11px}
 }
-@media(prefers-reduced-motion:reduce){.home-album-trigger{transition:none}.home-album-trigger:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.home-album-record{transition:none}.home-album-trigger:hover .home-album-record{transform:rotateX(16deg) rotateY(-18deg) rotateZ(-12deg)}}

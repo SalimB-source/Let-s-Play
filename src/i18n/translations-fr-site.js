@@ -323,6 +323,8 @@ export const frenchSiteDictionary = {
       "cta": "Écoute la playlist officielle de GTA 6",
       "play": "Écouter maintenant",
       "close": "Fermer la playlist",
+      "minimize": "Réduire le lecteur",
+      "expand": "Agrandir le lecteur",
       "watch": "Ouvrir sur YouTube"
     },
     "hud": {
