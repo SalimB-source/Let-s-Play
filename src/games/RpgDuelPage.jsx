@@ -3659,7 +3659,7 @@ export function TableCard({
   // sa statistique d’attaque reste affichée pour la riposte.
   const menuActions = boutonEffetVisible && <MenuActionsCreature cardRef={cardRef} carte={carte} entiteId={entite.id} peutAttaquer={!estSite && !estDefenseur(entite) && !entite.attaquee} onAttaquer={onAttaquerMenu ?? onClick} onActiver={activationDispo && activation && activation.effet?.type !== 'contresort' ? onActiver : null} onEnvoyerCimetiere={(!entite.attaquee && !rpgActivationAttendProchainTour(entite)) ? onEnvoyerCimetiere : null} onPreparerContre={onPreparerContre} onDefendre={onDefendre} defensePossible={defensePossible} contrePrepare={entite.contrePrepare} contrePreparationPossible={contrePreparationPossible} onFermer={onFermerMenuEffet} />;
   const empreinte = caseEssai && largeurEntite(entite) > 1 && <span className="rpg-empreinte-large" aria-label={`Occupe ${largeurEntite(entite)} cases`} data-ligne={ligneDeCase(caseEssai - 1)} style={{ '--case-col': ((caseEssai - 1) % RPG_LIGNES_CASES) + 1, '--largeur-cases': largeurEntite(entite) }} />;
-  const flechesDeplacement = boutonEffetVisible && (peutDeplacerGauche || peutDeplacerDroite) && (
+  const flechesDeplacement = Boolean(!ascensionSelection && cote === 'joueur' && effetMenuOuvert && (peutDeplacerGauche || peutDeplacerDroite)) && (
     <>
       {peutDeplacerGauche && (
         <button
