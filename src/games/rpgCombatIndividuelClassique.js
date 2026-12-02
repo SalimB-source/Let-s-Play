@@ -419,6 +419,41 @@ function mortEphemereSansCout(attaquant) {
     && !attaquant.arme && !attaquant.armes?.length;
 }
 
+/** Valeur d'une frappe directe sur le sorcier adverse. Un coup qui conclut la
+ * partie passe devant tout le reste. Sous le Grand Voile, aucun dégât de
+ * combat ne passe : la frappe ne vaut plus rien. */
+export function scoreFrappeDirecteIndividuelle(duel, cote, attaquant) {
+  const degats = duel.brouillardCombat ? 0 : Math.max(0, Number(attaquant.atk) || 0);
+  const adversaire = autre(cote);
+  return degats >= (duel[adversaire].pv ?? 0) + (duel[adversaire].bouclier ?? 0) ? 1000 : degats * 2 + 1;
+}
+
+/** Ce que vaut une frappe individuelle sur cette cible : les dégâts qu'elle
+ * inflige, la mise à mort qu'elle achète (seule ou avec la meute), moins le
+ * corps qu'elle perd dans la riposte. Le choix de l'attaque et celui du
+ * déplacement latéral lisent la même valeur — sinon l'IA pourrait se déplacer
+ * vers une case d'où elle refuserait ensuite de frapper.
+ *
+ * @param {number} forceSurCible force déjà réunie sur cette proie ce tour-ci,
+ * toutes créatures prêtes confondues (la « meute »). */
+export function scoreFrappeIndividuelle(duel, cote, attaquant, cible, forceSurCible = 0) {
+  const tue = attaquant.atk >= cible.pv;
+  // La proie tombe-t-elle **ce tour-ci** ? Seule ou sous les coups de la
+  // meute : dans les deux cas la perte de l'attaquant achète une mise à
+  // mort, et c'est elle que le score récompense.
+  const abattue = tue || forceSurCible >= cible.pv;
+  // Riposte : l'Attaque ciblée n'en reçoit jamais, et une créature « À
+  // distance » seulement d'une autre créature « À distance » — deux
+  // tireurs qui se visent échangent leurs volées.
+  const meurt = !frappeSansReponse(attaquant, cible) && !attaquant.coupRapide && cible.atk >= attaquant.pv
+    && (!attaquant.distance || cible.distance);
+  const perte = meurt && !mortEphemereSansCout(attaquant)
+    && !ephemereBlesseSansAutrePerte(duel, cote, attaquant, cible, true)
+    ? 5 + attaquant.atk + attaquant.pv : 0;
+  const menace = Math.max(0, Number(cible.atk) || 0);
+  return (abattue ? 5 + menace * 1.8 + cible.pv : Math.min(attaquant.atk, cible.pv)) - perte;
+}
+
 /** Sous le Grand Voile, éviter une attaque si le vrai moteur n'en tire aucun
  * effet visible. En cas de hasard, de choix suspendu ou d'effet quelconque,
  * conserver le candidat : une bannière ou une capacité peut rester utile. */
@@ -692,9 +727,7 @@ export function rpgChoisirAttaqueIndividuelleClassiqueIA(duel, cote = 'sorcier',
   for (const attaquant of duel[cote].creatures.filter((e) => rpgPeutAttaquer(e) && (!attaquantImpose || e.id === attaquantImpose))) {
     const cibles = rpgCiblesIndividuellesClassique(duel, cote, attaquant.id);
     if (cibles.directe && (attaquantImpose || !attaqueSansEffetSousVoile(duel, cote, attaquant, null))) {
-      const degats = duel.brouillardCombat ? 0 : Math.max(0, Number(attaquant.atk) || 0);
-      const lethal = degats >= (duel[adversaire].pv ?? 0) + (duel[adversaire].bouclier ?? 0);
-      choix.push({ attaquantId: attaquant.id, cibleId: null, score: lethal ? 1000 : degats * 2 + 1 });
+      choix.push({ attaquantId: attaquant.id, cibleId: null, score: scoreFrappeDirecteIndividuelle(duel, cote, attaquant) });
     }
     for (const cibleId of cibles.cibles) {
       const cible = duel[adversaire].creatures.find((e) => e.id === cibleId);
@@ -702,21 +735,7 @@ export function rpgChoisirAttaqueIndividuelleClassiqueIA(duel, cote = 'sorcier',
         || renvoiSansGain(duel, cote, attaquant, cible)
         || sacrificeTislitPourUneBlessure(duel, cote, attaquant, cible)
         || mortSansGain(duel, cote, attaquant, cibleId))) continue;
-      const tue = attaquant.atk >= cible.pv;
-      // La proie tombe-t-elle **ce tour-ci** ? Seule ou sous les coups de la
-      // meute : dans les deux cas la perte de l'attaquant achète une mise à
-      // mort, et c'est elle que le score récompense.
-      const abattue = tue || (forceSurCible.get(cibleId) ?? 0) >= cible.pv;
-      // Riposte : l'Attaque ciblée n'en reçoit jamais, et une créature « À
-      // distance » seulement d'une autre créature « À distance » — deux
-      // tireurs qui se visent échangent leurs volées.
-      const meurt = !frappeSansReponse(attaquant, cible) && !attaquant.coupRapide && cible.atk >= attaquant.pv
-        && (!attaquant.distance || cible.distance);
-      const perte = meurt && !mortEphemereSansCout(attaquant)
-        && !ephemereBlesseSansAutrePerte(duel, cote, attaquant, cible, true)
-        ? 5 + attaquant.atk + attaquant.pv : 0;
-      const menace = Math.max(0, Number(cible.atk) || 0);
-      const score = (abattue ? 5 + menace * 1.8 + cible.pv : Math.min(attaquant.atk, cible.pv)) - perte;
+      const score = scoreFrappeIndividuelle(duel, cote, attaquant, cible, forceSurCible.get(cibleId) ?? 0);
       choix.push({ attaquantId: attaquant.id, cibleId, score });
     }
   }
