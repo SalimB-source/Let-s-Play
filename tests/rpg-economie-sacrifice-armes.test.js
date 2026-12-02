@@ -24,10 +24,10 @@ function poser(d, cote, id, slot = 0, lane = 'left') {
   return r.entite;
 }
 
-test('paliers de sacrifice : 0–4, 5–6, 7+ ; site toujours une pièce', () => {
+test('paliers de sacrifice : 0–4, 5–6, 7+ ; site rapporte deux pièces', () => {
   for (const [cost, attendu] of [[0,1],[1,1],[4,1],[5,2],[6,2],[7,3],[8,3]])
     assert.equal(rpgOrSacrifice({ kind: 'creature', cost }), attendu, `coût ${cost}`);
-  assert.equal(rpgOrSacrifice({ kind: 'site', cost: 10 }), 1);
+  assert.equal(rpgOrSacrifice({ kind: 'site', cost: 10 }), 2);
 });
 
 for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
