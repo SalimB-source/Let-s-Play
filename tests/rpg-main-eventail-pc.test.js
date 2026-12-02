@@ -26,9 +26,13 @@ function fixture(nombre, moba = false, vol = false, piles = true, mana = true) {
   }).join('');
   const portrait = `<span class="rpg-wizard-plate__avatar"></span><span class="rpg-wizard-plate__profile-name">Vous</span><span class="rpg-wizard-plate__pv rpg-jauge-vie">20 / 20</span>`;
   const hud = `<div class="rpg-wizard-plate rpg-wizard-plate--joueur">${portrait}</div><button class="rpg-ascension-placement rpg-ascension-placement--joueur rpg-ascension-zone">Ascension</button>${mana ? '<div class="rpg-terrains rpg-terrains--joueur rpg-flux-track rpg-flux-track--joueur"><span class="rpg-flux-track__bar"><b class="rpg-flux-track__reserve">3/5</b><span class="rpg-flux-track__slots">Mana</span></span></div>' : ''}`;
+  const zones = `<div class="rpg-card-piles rpg-card-piles--player">${['graveyard', 'deck'].map((variant, i) => {
+    const pile = `<div class="rpg-card-pile rpg-card-pile--${variant} is-clickable" role="button" tabindex="0"><span class="rpg-card-pile__stack"><span class="rpg-card-pile__card rpg-card-pile__card--back"></span><span class="rpg-card-pile__card rpg-card-pile__card--back"></span><span class="rpg-card-pile__card rpg-card-pile__card--top rpg-card-pile__card--back"></span></span><b>${i ? 24 : 3}</b><small>${i ? 'Paquet' : 'Cimetière'}</small></div>`;
+    return i ? `<span class="rpg-deck-revenu-wrap"><span class="rpg-deck-revenu">Tour suivant : +3 or <small>de base</small></span>${pile}</span>` : pile;
+  }).join('')}</div>`;
   const main = moba
     ? `<div class="moba"><div class="moba__scoreboard"><div class="moba__player moba__player--joueur"><span class="moba__player-emblem">Vous</span><span class="moba__player-name">20 PV</span></div></div><section class="moba__hand"><div class="moba__hand-cards" style="--hand-count:${nombre}">${cartes}</div></section></div>`
-    : `<div class="rpg-battle" data-scene="duel" data-mode-mana="${mana ? 'essai' : 'classique'}"><div class="card-table">${hud}<div class="rpg-hand-dock"><div class="rpg-hand is-main-impaire" style="--hand-count:${nombre}"><span class="rpg-hand__cale-fantome"></span>${cartes}</div></div></div></div>`;
+    : `<div class="rpg-battle" data-scene="duel" data-mode-mana="${mana ? 'essai' : 'classique'}"><div class="card-table">${hud}${zones}<div class="rpg-hand-dock"><div class="rpg-hand is-main-impaire" style="--hand-count:${nombre}"><span class="rpg-hand__cale-fantome"></span>${cartes}</div></div></div></div>`;
   return `<style>${css}</style><style>
     body { margin:0; }
     * { box-sizing:border-box; }
@@ -87,6 +91,24 @@ test('PC : main en éventail à gauche, grandes cartes qui se chevauchent sans r
         assert.ok(Math.abs(hud.avatarBottom - height / 2) <= 2, `bloc avatar remonté au milieu du plateau : ${contexte} ${JSON.stringify(hud)}`);
         assert.ok(Math.min(...valeurs.map(c => c.top)) > hud.bottom + 2, `main sous l’avatar/PV/ressources : ${contexte} ${JSON.stringify({ hud, top: Math.min(...valeurs.map(c => c.top)) })}`);
         if (!moba) {
+          const zones = await page.evaluate(() => {
+            const parent = document.querySelector('.rpg-card-piles--player');
+            const r = parent.getBoundingClientRect();
+            return { left: r.left, top: r.top, right: r.right, bottom: r.bottom,
+              revenuTop: parent.querySelector('.rpg-deck-revenu').getBoundingClientRect().top,
+              piles: [...parent.querySelectorAll('.rpg-card-pile')].map(pile => {
+                const stack = pile.querySelector('.rpg-card-pile__stack').getBoundingClientRect();
+                const label = pile.querySelector('small').getBoundingClientRect();
+                return { width: stack.width, height: stack.height,
+                  accessible: pile.contains(document.elementFromPoint(stack.x + stack.width / 2, stack.y + stack.height / 2)),
+                  labelAccessible: pile.contains(document.elementFromPoint(label.x + label.width / 2, label.y + label.height / 2)) };
+              }) };
+          });
+          assert.ok(zones.left >= 0 && zones.right < width * .3 && zones.revenuTop > hud.bottom + 2 && zones.top > hud.bottom && zones.bottom < height, `zones sous l’avatar et son mana : ${contexte} ${JSON.stringify(zones)}`);
+          for (const pile of zones.piles) {
+            assert.ok(pile.width >= 54 && pile.height >= 72, `piles agrandies : ${contexte}`);
+            assert.ok(pile.accessible && pile.labelAccessible, `piles et libellés non masqués par la main : ${contexte} ${JSON.stringify(zones)}`);
+          }
           assert.equal(await page.evaluate(() => {
             const ascension = document.querySelector('.rpg-ascension-placement--joueur').getBoundingClientRect();
             const nom = document.querySelector('.rpg-wizard-plate__profile-name').getBoundingClientRect();

@@ -2234,7 +2234,7 @@ export function TributFil({ effet }) {
  * La ligne de charge d'une attaque.
  *
  * Juste avant le bond, un trait de sable se trace de l'attaquant vers sa cible
- * (une créature ou la plaque du sorcier) : on lit QUI frappe QUI avant
+ * (une créature uniquement, jamais un avatar) : on lit QUI frappe QUI avant
  * l'impact, pas pendant. Comme le fil du Tribut, le conteneur ne porte qu'une
  * géométrie figée une fois pour toutes (point de départ, longueur, angle
  * relatifs à la table) ; le tracé s'anime en `scaleX` et la pointe en
@@ -2242,6 +2242,8 @@ export function TributFil({ effet }) {
  * décoratif : le journal et les autres retours annoncent déjà l'attaque.
  */
 export function LigneCharge({ effet }) {
+  // Ne jamais rendre de flèche vers un avatar, même pour un effet déjà en file.
+  if (effet.cibleType !== 'creature') return null;
   return (
     <div
       className={`rpg-ligne-charge rpg-ligne-charge--${effet.cote} rpg-ligne-charge--${effet.cibleType}`}
@@ -8364,9 +8366,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
 
   // ── Ligne de charge : le trait de sable annonçant chaque attaque ──
   // Géométrie figée sur l'instantané d'AVANT la résolution : les créatures
-  // sont encore à leur place, le bond n'a pas commencé. Une cible est soit un
-  // identifiant de créature (frappe ciblée ou bloquée), soit la plaque du
-  // sorcier défenseur (attaque directe).
+  // sont encore à leur place, le bond n'a pas commencé. Une cible est un
+  // identifiant de créature (frappe ciblée ou bloquée). Les attaques directes
+  // gardent leurs impacts et leurs dégâts, sans flèche vers l’avatar.
   const geometrieLigneCharge = (attaquantId, cible, cote, instantane) => {
     const table = tableRef.current;
     const tableRect = table?.getBoundingClientRect()
@@ -8378,23 +8380,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     };
     const depart = centreCarte(attaquantId)
       ?? { x: tableRect.width / 2, y: tableRect.height / 2 };
-    let arrivee;
-    if (cible === 'sorcier') {
-      const selecteurPlaque = cote === 'joueur'
-        ? '.rpg-wizard-plate--ennemi'
-        : '.rpg-wizard-plate--joueur';
-      const plaqueRect = (table?.querySelector(`${selecteurPlaque} .rpg-wizard-plate__avatar`)
-        ?? table?.querySelector(selecteurPlaque))?.getBoundingClientRect();
-      arrivee = plaqueRect
-        ? {
-          x: plaqueRect.left + plaqueRect.width / 2 - tableRect.left,
-          y: plaqueRect.top + plaqueRect.height / 2 - tableRect.top,
-        }
-        : { x: tableRect.width / 2, y: 0 };
-    } else {
-      arrivee = centreCarte(cible)
-        ?? { x: tableRect.width / 2, y: cote === 'joueur' ? 0 : tableRect.height };
-    }
+    const arrivee = centreCarte(cible)
+      ?? { x: tableRect.width / 2, y: cote === 'joueur' ? 0 : tableRect.height };
     const longueur = Math.max(1, Math.hypot(arrivee.x - depart.x, arrivee.y - depart.y));
     const angle = Math.atan2(arrivee.y - depart.y, arrivee.x - depart.x) * 180 / Math.PI;
     return { x1: depart.x, y1: depart.y, longueur, angle };
@@ -8405,17 +8392,18 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // l'intention lisible, et sa minuterie est toujours annulable.
   const declencherLignesCharge = (cote, attaquantsIds, ciblesParId, instantane) => {
     if (animationsReduites() || !Array.isArray(attaquantsIds) || !attaquantsIds.length) return;
-    const nouveauxEffets = attaquantsIds.map((attaquantId) => {
-      const token = ++sequenceChargeRef.current;
+    const nouveauxEffets = attaquantsIds.flatMap((attaquantId) => {
       const cible = ciblesParId?.[attaquantId] ?? 'sorcier';
-      return {
+      if (cible === 'sorcier') return [];
+      const token = ++sequenceChargeRef.current;
+      return [{
         effectId: `ligne-charge-${token}`,
         token,
         cote,
-        cibleType: cible === 'sorcier' ? 'sorcier' : 'creature',
+        cibleType: 'creature',
         expireA: Date.now() + dureeAnimation(DUREE_LIGNE_CHARGE) + 400,
         ...geometrieLigneCharge(attaquantId, cible, cote, instantane),
-      };
+      }];
     });
     setLignesCharge((current) => [...nettoyerFantomes(current), ...nouveauxEffets]);
     nouveauxEffets.forEach((effet) => {
@@ -15856,7 +15844,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           <svg className={`moba__impact-cinema rpg-classique-impact-cinema${impact.tirCible ? ' is-targeted' : ''}`} viewBox={`0 0 ${impact.positions.width} ${impact.positions.height}`} preserveAspectRatio="none" aria-hidden="true">
             {impact.source && impact.destination && <>
               <circle className="moba__impact-source" cx={impact.source.x} cy={impact.source.y} r="17" />
-              {!impact.tirCible && <line className="moba__impact-trail" x1={impact.source.x} y1={impact.source.y} x2={impact.destination.x} y2={impact.destination.y} pathLength="1" />}
+              {!impact.tirCible && !impact.cibleAvatar && <line className="moba__impact-trail" x1={impact.source.x} y1={impact.source.y} x2={impact.destination.x} y2={impact.destination.y} pathLength="1" />}
             </>}
             {impact.impacts.map((marque, index) => marque.point && <g key={`${marque.id}-${index}`} className={`moba__impact-mark${marque.critique ? ' is-critical' : ''}`} transform={`translate(${marque.point.x} ${marque.point.y})`}>
               <ellipse className="rpg-impact-ombre" cy="18" rx="37" ry="11" />

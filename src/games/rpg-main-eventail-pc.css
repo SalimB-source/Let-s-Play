@@ -10,6 +10,7 @@
   /* Le portrait rejoint le milieu du plateau dans la colonne gauche ;
      nom, PV, mana et Ascension suivent cette ancre, sans déplacer la main. */
   .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table {
+    --rpg-pile-largeur-pc: clamp(54px, 5vw, 72px);
     --rpg-main-avatar-top-pc: calc(50% - var(--rpg-plaque-joueur-h, var(--rpg-avatar-plateau, 140px)));
   }
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-wizard-plate--joueur {
@@ -28,6 +29,29 @@
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-ascension-placement--joueur {
     top: calc(var(--rpg-main-avatar-top-pc) - 110px);
   }
+  /* Les zones du joueur se rangent sous ses PV et son rail de mana,
+     et non plus à côté du portrait, tout en bas de la table. */
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-card-piles--player {
+    top: calc(50% + var(--rpg-vie-bar-height, 24px) + 92px);
+    bottom: auto;
+    left: 14px;
+    right: auto;
+    gap: 12px;
+    transform: none;
+  }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-card-piles--player .rpg-card-pile {
+    width: calc(var(--rpg-pile-largeur-pc) + 16px);
+    min-width: 0;
+    padding: 8px 8px 5px;
+    gap: 3px;
+  }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-card-piles--player :is(.rpg-card-pile__stack, .rpg-card-pile__card) {
+    width: var(--rpg-pile-largeur-pc);
+    height: calc(var(--rpg-pile-largeur-pc) * 4 / 3);
+  }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-card-piles--player .rpg-card-pile b { font-size: 16px; }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-card-piles--player .rpg-card-pile small { font-size: 11px; }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-card-piles--player .rpg-deck-revenu { font-size: 12px; }
   .moba .moba__scoreboard {
     bottom: 50%;
   }
@@ -119,4 +143,14 @@
   .moba .moba__hand .moba__hand-item .moba__real-hand,
   .moba .moba__hand .moba__hand-item .moba__real-hand:hover:not(:disabled),
   .moba .moba__hand .moba__hand-item .moba__real-hand.is-selected { transform: none; }
+}
+
+/* Sur un écran peu haut, réserver la colonne des piles au lieu de laisser
+   l’éventail et sa levée au survol en recouvrir les cartes et les compteurs. */
+@media (hover: hover) and (pointer: fine) and (max-height: 850px) {
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table .rpg-hand-dock {
+    --rpg-piles-reserve-pc: calc(var(--rpg-pile-largeur-pc) * 2 + 56px);
+    left: calc(14px + var(--rpg-piles-reserve-pc));
+    width: min(calc(48% - var(--rpg-piles-reserve-pc)), 720px);
+  }
 }

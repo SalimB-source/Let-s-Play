@@ -1,6 +1,6 @@
 // La ligne de charge d'une attaque, rendue réellement : géométrie figée à la
 // capture (point de départ relatif à la table, longueur, angle), pour les deux
-// natures de cible (une créature, ou la plaque du sorcier) et les deux camps.
+// natures de cible : une créature est tracée, les avatars des deux camps ne le sont pas.
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import RpgDuelPage, { LigneCharge } from '../src/games/RpgDuelPage.jsx';
