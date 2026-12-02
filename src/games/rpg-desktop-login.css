@@ -191,6 +191,58 @@
   color: #fff8e6;
 }
 
+.rpg-desktop-login__social {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rpg-desktop-login__btn--google {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f3f5ff;
+  border-color: rgba(232, 183, 92, 0.42);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+.rpg-desktop-login__btn--google:hover:not(:disabled) {
+  border-color: #e8b75c;
+  background: rgba(232, 183, 92, 0.12);
+  color: #fff8e6;
+}
+
+.rpg-desktop-login__btn--google:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.rpg-desktop-login__lien--cancel {
+  align-self: center;
+  font-size: 12.5px;
+}
+
+.rpg-desktop-login__divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8f96c0;
+}
+
+.rpg-desktop-login__divider::before,
+.rpg-desktop-login__divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(232, 183, 92, 0.22);
+}
+
 .rpg-desktop-login__liens {
   display: flex;
   flex-wrap: wrap;

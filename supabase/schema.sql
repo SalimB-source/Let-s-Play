@@ -201,7 +201,11 @@ begin
     )), ''),
     desired_username
   );
-  desired_avatar := nullif(trim(coalesce(new.raw_user_meta_data->>'avatar_url', '')), '');
+  desired_avatar := nullif(trim(coalesce(
+    new.raw_user_meta_data->>'avatar_url',
+    new.raw_user_meta_data->>'picture',
+    ''
+  )), '');
 
   begin
     insert into public.profiles (id, username, display_name, avatar_url)

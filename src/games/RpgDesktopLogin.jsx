@@ -3,6 +3,8 @@ import { AuthContext } from '../auth/AuthContext';
 import { supabase, supabaseConfigStatus, turnstileSiteKey } from '../lib/supabase';
 import { describeAuthError } from '../lib/authErrors';
 import SignupProtection from '../components/SignupProtection';
+import { GoogleLogo } from '../components/SocialLogos';
+import { startExternalGoogleHandoff } from '../auth/oauthHandoff';
 import {
   RpgMainThemeMusic,
   deposerThemePrincipal,
@@ -94,11 +96,17 @@ export function LoginForm({ onOffline, connexionObligatoire = false }) {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [googleWaiting, setGoogleWaiting] = useState(false);
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
   const [captchaToken, setCaptchaToken] = useState('');
   const [captchaResetSignal, setCaptchaResetSignal] = useState(0);
+  const cancelGoogleHandoffRef = useRef(null);
   const handleCaptchaToken = useCallback((token) => setCaptchaToken(token || ''), []);
+
+  useEffect(() => () => {
+    cancelGoogleHandoffRef.current?.();
+  }, []);
 
   // Même règle que Auth.jsx : en prod on est fail-closed si CAPTCHA activé côté Supabase
   // mais clé manquante côté build. En dev sans clé on reste utilisable.
@@ -197,7 +205,83 @@ export function LoginForm({ onOffline, connexionObligatoire = false }) {
     }
   }, [mode, gamertag, confirmation, email, password, captchaToken, captchaRequiredForBuild, captchaActive]);
 
+  const annulerGoogleHandoff = useCallback(() => {
+    cancelGoogleHandoffRef.current?.();
+    cancelGoogleHandoffRef.current = null;
+    setGoogleWaiting(false);
+    setBusy(false);
+    setInfo('');
+  }, []);
+
+  const handleGoogleSignIn = useCallback(async () => {
+    setError('');
+    setInfo('');
+    if (!supabase || !supabaseConfigStatus.configured) {
+      setError(t.unavailable);
+      return;
+    }
+
+    const dansCoqueExterne = typeof window !== 'undefined'
+      && Boolean(window.letsPlayDesktop?.ouvrirExterne || window.LetsPlayAndroid?.ouvrirCompte);
+
+    if (dansCoqueExterne) {
+      cancelGoogleHandoffRef.current?.();
+      setBusy(true);
+      setGoogleWaiting(true);
+      setInfo('Finalise la connexion Google dans ton navigateur — la table s’ouvrira automatiquement…');
+      try {
+        cancelGoogleHandoffRef.current = await startExternalGoogleHandoff({
+          supabase,
+          siteAuthUrl: SITE_CONNEXION_URL,
+          openExternal: ouvrirExterne,
+          onComplete: () => {
+            cancelGoogleHandoffRef.current = null;
+            setGoogleWaiting(false);
+            setBusy(false);
+            setInfo('Connexion réussie — chargement de la table…');
+          },
+          onError: (err) => {
+            cancelGoogleHandoffRef.current = null;
+            setGoogleWaiting(false);
+            setBusy(false);
+            setInfo('');
+            setError(
+              err?.message === 'oauth-handoff-timeout'
+                ? 'Délai dépassé pour la connexion Google. Réessaie.'
+                : describeAuthError(err, t, fallback),
+            );
+          },
+        });
+      } catch (e) {
+        setGoogleWaiting(false);
+        setBusy(false);
+        setInfo('');
+        setError(describeAuthError(e, t, fallback));
+      }
+      return;
+    }
+
+    setBusy(true);
+    try {
+      const redirectTo = typeof window !== 'undefined'
+        ? `${window.location.origin}${window.location.pathname}`
+        : SITE_CONNEXION_URL;
+      const { error: oauthError } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo },
+      });
+      if (oauthError) {
+        setBusy(false);
+        setError(describeAuthError(oauthError, t, fallback));
+      }
+    } catch (e) {
+      setBusy(false);
+      setError(describeAuthError(e, t, fallback));
+    }
+  }, [fallback]);
+
   const changerMode = (suivant) => {
+    annulerGoogleHandoff();
     setMode(suivant);
     setError('');
     setInfo('');
@@ -223,6 +307,32 @@ export function LoginForm({ onOffline, connexionObligatoire = false }) {
               L’authentification n’est pas configurée sur cette installation (clé Supabase manquante).
               {connexionObligatoire ? ' La connexion est nécessaire pour accéder au jeu.' : ' Le jeu reste jouable hors ligne, sans synchronisation.'}
             </p>
+          </div>
+        )}
+
+        {(mode === 'signin' || mode === 'signup') && (
+          <div className="rpg-desktop-login__social">
+            <button
+              type="button"
+              className="rpg-desktop-login__btn rpg-desktop-login__btn--google"
+              onClick={handleGoogleSignIn}
+              disabled={busy || nonConfigure}
+            >
+              <GoogleLogo size={18} />
+              <span>Continuer avec Google</span>
+            </button>
+            {googleWaiting && (
+              <button
+                type="button"
+                className="rpg-desktop-login__lien rpg-desktop-login__lien--cancel"
+                onClick={annulerGoogleHandoff}
+              >
+                Annuler l’attente Google
+              </button>
+            )}
+            <div className="rpg-desktop-login__divider" aria-hidden="true">
+              <span>ou par e-mail</span>
+            </div>
           </div>
         )}
 
