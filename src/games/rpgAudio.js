@@ -198,7 +198,7 @@ const RPG_SFX_TABLE = {
   gameplay_menu_open_up: [{ kind: 'sample', at: 0, dur: 1.229, g: 1 }],
   // Les échantillons fournis, dans `src/games/assets/`.
   card_draw: [{ kind: 'sample', at: 0, dur: 0.7, g: 1 }],
-  piece_or: [{ kind: 'sample', at: 0, dur: 0.55, g: 1 }],
+  piece_or: [{ kind: 'sample', at: 0, dur: 1.416, g: 1 }],
   attackers_confirm: [{ kind: 'sample', at: 0, dur: 0.7, g: 1 }],
   player_attack_hit: [{ kind: 'sample', at: 0, dur: 0.666, g: 1 }],
   [RPG_WEAPON_BREAK_SFX]: [{ kind: 'sample', at: 0, dur: 3.024, g: 1 }],

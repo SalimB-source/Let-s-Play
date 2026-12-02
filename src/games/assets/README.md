@@ -135,6 +135,10 @@ game entirely.
 
 ## Le Sablier — pièce d'or : `piece-or.wav`
 
-Court tintement original synthétisé hors ligne (WAV mono PCM 16 bits, 44,1 kHz,
-0,55 s), enregistré dans le catalogue et mesuré à −17,70 LUFS, crête −2,15 dBFS.
-Il accompagne les événements de gain d'or et suit les réglages sonores du jeu.
+Enregistrement réel d'une pièce tombant sur une table : « Coin Drop » par Vinrax,
+[OpenGameArt](https://opengameart.org/content/coin-drop), licence
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Copie du fichier
+`coin_drop.ogg` disponible dans [ce dépôt miroir](https://github.com/yu-kod/medal-game-area/blob/d2e28100863fcdd3c2bfc258b43d83af23bdd083/arcade/assets/audio/medal/single/coin_drop.ogg),
+décodée en WAV PCM 16 bits stéréo, 44,1 kHz, 1,416 s ; mesurée à −15,80 LUFS,
+crête 0 dBFS. Le tintement accompagne uniquement le revenu du début de chaque
+nouveau tour, sous les mêmes réglages de volume et sourdine que les autres sons.
