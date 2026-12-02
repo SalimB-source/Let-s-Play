@@ -319,6 +319,19 @@ function excesOverkill(attaquant, bloqueur) {
   return Math.max(0, (Number(attaquant.atk) || 0) - encaissable);
 }
 
+/** Ce que coûte la mort d'un attaquant. Un éphémère (Furtivité) est repris par
+ *  la fin du tour (`detruireEphemeres`) : il ne survivra ni au tour adverse
+ *  pour bloquer, ni au sien pour refrapper, et sa carte rejoint le cimetière
+ *  dans les deux cas — mourir au combat ne lui coûte donc rien. Le facturer à
+ *  pleine valeur fait garder au camp des Djinns qui s'éteignent sans avoir
+ *  frappé. Deux réserves : une Tenacité disponible le ramène au tour suivant,
+ *  et l'équipement qu'il porte se perd avec lui. */
+function perteAttaquant(entite, facteur = 1) {
+  const ephemereSansCout = Boolean(entite?.detruireFinDuTour) && !entite.tenaciteDisponible
+    && !entite.arme && !entite.armes?.length;
+  return ephemereSansCout ? 0 : valeurEntite(entite) * facteur;
+}
+
 /** Dégâts « préalables » d’un déclencheur de combat — nuls sans déclencheur
  *  correspondant à l’attaque ou au blocage en cours. */
 function degatsAvantCombat(carte, quand) {
@@ -1186,7 +1199,7 @@ export function choisirAttaquantsIA(duel, cote, options = {}) {
       if (estProtegee(bloqueur, couleursAttaquant)) {
         gaspillage += 1.2 + degatsSubis(attaquant, bloqueur.atk, couleursEntite(bloqueur), 'attaque') * 0.25;
       }
-      if (echange.attaquantMeurt) notrePerte += valeurEntite(attaquant);
+      if (echange.attaquantMeurt) notrePerte += perteAttaquant(attaquant);
       else notreFurie += echange.attaquantFurie * 0.8;
       if (echange.bloqueurMeurt) leurPerte += valeurEntite(bloqueur);
       else leurFurie += echange.bloqueurFurie * 0.8;
@@ -1206,7 +1219,7 @@ export function choisirAttaquantsIA(duel, cote, options = {}) {
       // seulement si la frappe ciblée ne rate pas avant d'atteindre la cible.
       if (cible.contreAttaque && !(attaquant.bouclier > 0)
           && meurtSousCouleurs(attaquant, cible.atk, couleursEntite(cible), 'capacite')) {
-        notrePerte += valeurEntite(attaquant) * chanceTouche;
+        notrePerte += perteAttaquant(attaquant, chanceTouche);
       }
     }
     return {
