@@ -291,7 +291,10 @@ export const gameTests = [
     readTime: 4,
     score: 8,
     image: img('modern-warfare-4.webp'),
-    alt: 'Visuel officiel de la campagne de Modern Warfare 4 : le capitaine Price et Valeria dans un véhicule',
+    // Cadrage serré sur le soldat : la carte affiche une vignette en hauteur,
+    // un plan large y laissait deux visages minuscules dans le noir.
+    imagePosition: 'center 22%',
+    alt: 'Visuel officiel de la campagne de Modern Warfare 4 : un soldat couvert de boue épaule son fusil devant une forêt en feu',
     coverKicker: 'LA CAMPAGNE, PASSÉE AU CRIBLE',
     byline: 'PAR CHAFT · RÉDACTEUR EN CHEF',
     testContext: 'Campagne terminée sur PC en environ 9 heures, en difficulté élevée. Cette note concerne uniquement le mode solo, pas le multijoueur ni le mode DMZ.',
