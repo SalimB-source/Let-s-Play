@@ -2,6 +2,8 @@ import { dailySeoEntries as dailyEditionSeo } from '../news/daily/seo-index';
 import React, { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useLanguage } from '../i18n/LanguageContext';
+import { useArticleListingsReady } from '../news/localized/useLocalizedArticle';
+import { getListingTranslation } from '../news/localized/index.js';
 import { youTubeThumbUrl } from '../lib/videoThumbnails';
 
 const SITE_URL = 'https://salimb-source.github.io/Let-s-Play';
@@ -41,6 +43,17 @@ const pageMeta = {
     description: 'Retrouvez les tests et analyses de jeux vidéo de Let’s Play : gameplay, technique, direction artistique et verdict.',
     type: 'website',
   },
+  '/reviews/rayman-legends-retold': {
+    title: 'Test Rayman Legends Retold — le verdict de Chaft — Let’s Play',
+    description: 'Chaft teste Rayman Legends Retold : plateforme, musique, dragons et coopération locale. Son verdict : 9/10.',
+    image: 'reviews/rayman-legends-retold.webp',
+    imageAlt: 'Visuel officiel de Rayman Legends Retold : Rayman, Globox et Barbara au-dessus d’un dragon. © Ubisoft.',
+    type: 'article',
+    published: '2026-10-29',
+    section: 'Tests',
+    author: 'Chaft',
+    localized: true,
+  },
   '/reviews/phantom-blade-zero': {
     title: 'Test Phantom Blade Zero — le verdict de Chaft — Let’s Play',
     description: 'Chaft explore Phantom Blade Zero : combats kung-fu, boss, univers wuxia et verdict. Son avis sur le jeu de S-GAME : 8,5/10.',
@@ -74,7 +87,7 @@ const pageMeta = {
     type: 'website',
   },
   '/dz-dev': {
-    title: 'Dz DEV — Les développeurs de jeux vidéo algériens — Let’s Play',
+    title: 'Dz Game Dev — Les développeurs de jeux vidéo algériens — Let’s Play',
     description: 'Un répertoire des studios et développeurs de jeux vidéo algériens. Premier portrait : HicoSoft Studio, basé à Alger.',
     image: 'hicosoft-studio-lets-play.jpg',
     type: 'website',
@@ -85,7 +98,7 @@ const pageMeta = {
     image: 'hicosoft-studio-lets-play.jpg',
     type: 'article',
     published: '2026-10-18',
-    section: 'Dz DEV',
+    section: 'Dz Game Dev',
   },
   '/quizz': {
     title: 'Quizz gaming & quizz du jour — Let’s Play',
@@ -375,15 +388,32 @@ export default function SEO() {
   const { pathname } = useLocation();
   const { lang } = useLanguage();
   const key = routeAliases[pathname] || pathname;
-  const meta = pageMeta[key] || {
+  const baseMeta = pageMeta[key] || {
     title: `${SITE_NAME} — Gaming et pop culture`,
     description: 'Let’s Play, média gaming et pop culture en Algérie : actualités, tests, dossiers et événements.',
     type: 'website',
   };
+  // L'index traduit ne se charge ici que pour les reviews qui l'exigent,
+  // sans faire télécharger les traductions sur toutes les pages du site.
+  const needsTranslation = Boolean(baseMeta.localized && lang !== 'fr');
+  const listingsReady = useArticleListingsReady(needsTranslation ? lang : 'fr');
+  const translatedListing = needsTranslation ? getListingTranslation(key, lang) : null;
+  const translation = translatedListing && ['seoTitle', 'seoDescription', 'imageAlt'].every((field) => translatedListing[field]?.trim())
+    ? translatedListing : null;
+  const meta = translation ? {
+    ...baseMeta,
+    title: translation.seoTitle,
+    description: translation.seoDescription,
+    imageAlt: translation.imageAlt,
+    section: lang === 'ar' ? 'مراجعات' : 'Reviews',
+  } : baseMeta;
   const canonical = `${SITE_URL}${pathname === '/' ? '/' : pathname}`;
   const image = absoluteAsset(meta.image);
 
   useEffect(() => {
+    // Ne pas annoncer un article français sous une langue non française en
+    // attendant (ou en cas d'échec de) son index de traduction.
+    if (needsTranslation && !translation) return;
     document.title = meta.title;
     document.documentElement.lang = lang || 'fr';
     upsertMeta('name', 'description', meta.description);
@@ -395,7 +425,7 @@ export default function SEO() {
     upsertMeta('property', 'og:description', meta.description);
     upsertMeta('property', 'og:url', canonical);
     upsertMeta('property', 'og:image', image);
-    upsertMeta('property', 'og:image:alt', meta.title);
+    upsertMeta('property', 'og:image:alt', meta.imageAlt || meta.title);
     upsertMeta('name', 'twitter:card', 'summary_large_image');
     upsertMeta('name', 'twitter:title', meta.title);
     upsertMeta('name', 'twitter:description', meta.description);
@@ -421,10 +451,10 @@ export default function SEO() {
       { '@type': 'WebSite', '@id': `${SITE_URL}/#website`, name: SITE_NAME, url: `${SITE_URL}/`, publisher: { '@id': `${SITE_URL}/#organization` }, inLanguage: lang || 'fr' },
     ];
     if (meta.type === 'article') {
-      graph.push({ '@type': 'NewsArticle', headline: meta.title.replace(' — Let’s Play', ''), description: meta.description, image: [image], datePublished: meta.published, dateModified: meta.published, author: meta.author ? { '@type': 'Person', name: meta.author } : { '@type': 'Organization', name: SITE_NAME }, publisher: { '@id': `${SITE_URL}/#organization` }, mainEntityOfPage: canonical, articleSection: meta.section });
+      graph.push({ '@type': 'NewsArticle', headline: meta.title.replace(' — Let’s Play', ''), description: meta.description, image: [image], datePublished: meta.published, dateModified: meta.published, author: meta.author ? { '@type': 'Person', name: meta.author } : { '@type': 'Organization', name: SITE_NAME }, publisher: { '@id': `${SITE_URL}/#organization` }, mainEntityOfPage: canonical, articleSection: meta.section, inLanguage: lang || 'fr' });
     }
     structured.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
-  }, [canonical, image, lang, meta]);
+  }, [canonical, image, lang, meta, needsTranslation, translation, listingsReady]);
 
   return null;
 }

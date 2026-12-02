@@ -70,14 +70,15 @@ for (const lang of TRANSLATED_LANGS) {
   await loadArticleListings(lang);
   // Chaque fichier de corps doit se charger et livrer des champs exploitables :
   // c'est le seul moyen de voir un fichier corrompu avant le visiteur.
+  const routeForFile = (file) => file.startsWith('reviews/') ? `/${file}` : `/news/${file}`;
   for (const file of files) {
-    const body = await loadArticleBody(`/news/${file}`, lang);
+    const body = await loadArticleBody(routeForFile(file), lang);
     assert.ok(body, `${lang} : ${file} se charge`);
     assert.ok(Object.keys(body).length >= 3, `${lang} : ${file} contient des champs`);
   }
   const { listings, bodies } = countLocalized(lang);
   assert.deepEqual(
-    [...bodies.keys()].sort(), files.map((file) => `/news/${file}`).sort(),
+    [...bodies.keys()].sort(), files.map(routeForFile).sort(),
     `${lang} : tous les corps attendus sont enregistrés`,
   );
   assert.ok(listings.length > 0, `${lang} : métadonnées de liste enregistrées`);

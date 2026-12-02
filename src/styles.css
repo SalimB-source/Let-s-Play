@@ -563,7 +563,7 @@ img{max-width:100%}
 
 /* ============ NAV — ENTRÉE DE SECTION & SOUS-MENU ============ */
 /* « Actus » est une entrée de section : elle garde son accès direct à News et
-   son chevron ouvre les rubriques News, Tests, Dossiers et DZ Dev. Un seul jeu
+   son chevron ouvre les rubriques News, Tests, Dossiers et Dz Game Dev. Un seul jeu
    de styles pour deux usages :
      - ordinateur : panneau de verre qui se déplie sous la pastille, au survol,
        au clic sur le chevron ou dès que le focus entre dans l'entrée ;
@@ -656,7 +656,7 @@ img{max-width:100%}
        fermé : `.nav-links` couvre tout l'écran (inset:0, z-index:1000) et se
        masque par `opacity:0` + `pointer-events:none`, mais la propriété
        s'hérite — un enfant `auto` redevient cliquable dans un parent `none`.
-       les sous-entrées News, Tests, Dossiers et DZ Dev pourraient devenir des
+       les sous-entrées News, Tests, Dossiers et Dz Game Dev pourraient devenir des
        liens invisibles au milieu de la page et voler un appui de jeu. Ici, le
        sous-menu hérite du calque : transparent menu fermé, cliquable menu
        ouvert (ci-dessous). */

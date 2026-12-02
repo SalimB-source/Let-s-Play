@@ -9401,18 +9401,18 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 /* Le paquet devient une vraie zone de table, assez grande pour se lire sur les
    deux côtés. La défausse reste compacte afin de laisser respirer les cartes. */
 .rpg-card-piles { align-items: flex-end; gap: 12px; }
-.rpg-card-pile--deck {
+:is(.rpg-card-pile--deck, .rpg-card-pile--graveyard) {
   min-width: 78px;
   gap: 4px;
   padding: 10px 10px 6px 12px;
   position: relative;
 }
-.rpg-card-pile--deck .rpg-card-pile__stack {
+:is(.rpg-card-pile--deck, .rpg-card-pile--graveyard) .rpg-card-pile__stack {
   width: clamp(54px, min(6vw, 9.5vh), 82px);
   height: clamp(72px, min(7.2vw, 12vh), 104px);
   filter: drop-shadow(0 7px 10px rgba(0, 0, 0, .5));
 }
-.rpg-card-pile--deck .rpg-card-pile__card {
+:is(.rpg-card-pile--deck, .rpg-card-pile--graveyard) .rpg-card-pile__card {
   width: clamp(54px, min(6vw, 9.5vh), 82px);
   height: clamp(72px, min(7.2vw, 12vh), 104px);
   border-width: 3px;
@@ -9425,8 +9425,8 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 .rpg-card-pile--deck .rpg-card-pile__card--back:first-child { transform: translate(-6px, -5px) rotate(-6deg); }
 .rpg-card-pile--deck .rpg-card-pile__card--back:nth-child(2) { transform: translate(-3px, -2px) rotate(-3deg); }
-.rpg-card-pile--deck b { margin-top: 1px; color: #ffe9b1; font-size: 15px; text-shadow: 0 2px 5px #000; }
-.rpg-card-pile--deck small { color: #f7e3bc; font-size: 10px; letter-spacing: .17em; }
+:is(.rpg-card-pile--deck, .rpg-card-pile--graveyard) b { margin-top: 1px; color: #ffe9b1; font-size: 15px; text-shadow: 0 2px 5px #000; }
+:is(.rpg-card-pile--deck, .rpg-card-pile--graveyard) small { color: #f7e3bc; font-size: 10px; letter-spacing: .17em; }
 .rpg-card-pile--deck.is-drawing .rpg-card-pile__card--top {
   animation: rpg-pile-draw-pop .62s cubic-bezier(.2, .75, .3, 1) both;
 }

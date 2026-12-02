@@ -176,7 +176,7 @@ export default function ArticleGallery({ label, meta, kind = 'captures', layout,
             </div>
             <div className="article-lightbox-foot">
               <span className="article-lightbox-caption">{current.caption || current.alt}</span>
-              <span className="article-lightbox-count">{pad(openIndex + 1)} / {pad(total)}</span>
+              <span className="article-lightbox-count" dir="ltr">{pad(openIndex + 1)} / {pad(total)}</span>
             </div>
           </div>
         </div>,

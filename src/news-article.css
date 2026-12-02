@@ -644,6 +644,10 @@
   .article-gallery-zoom{transition:none}
   .article-lightbox-box{animation:none}
 }
+/* Les légendes arabes restent lisibles sans l'espacement des capitales latines. */
+[dir='rtl'] .article-gallery-item figcaption,
+[dir='rtl'] .article-lightbox-kicker,
+[dir='rtl'] .article-lightbox-caption{font-size:11px;letter-spacing:0}
 
 /* --------------------------------------------------------------------------
    BANDES-ANNONCES & TEASERS — intégrés au corps des articles cinéma

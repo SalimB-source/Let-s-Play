@@ -3,6 +3,9 @@ import '../written-review.css';
 import { Link } from 'react-router-dom';
 import { getTest, scoreTier, scoreLabel } from '../reviewsData';
 import { useLanguage } from '../i18n/LanguageContext';
+import { useArticleListingsReady } from '../news/localized/useLocalizedArticle';
+import { localizeReviewFeature } from '../news/localized/reviews';
+import { reviewCopy } from '../reviewCopy';
 import VideoModal from '../components/VideoModal';
 import { youTubeEmbedUrl } from '../lib/videoPlayback';
 
@@ -42,6 +45,13 @@ const shortReviewVideo = {
 // précédents. La portée de chaque note et le crédit visuel restent explicites.
 const writtenReviewFeatures = [
   {
+    slug: 'rayman-legends-retold',
+    kicker: 'UBISOFT · PLATEFORME',
+    credit: 'UBISOFT',
+    detail: 'SOLO · COOP LOCALE DE 1 À 4 JOUEURS',
+    scoreScope: 'Note du jeu',
+  },
+  {
     slug: 'phantom-blade-zero',
     kicker: 'S-GAME · ACTION-RPG SOLO',
     credit: 'S-GAME · PLAYSTATION',
@@ -74,9 +84,15 @@ export default function Reviews(){
   const c = t.reviews.article;
   const d = t.reviews.dossiers;
   const sr = t.reviews.shortReview;
-  const featuredReviews = writtenReviewFeatures
-    .map((feature) => ({ ...feature, review: getTest(feature.slug) }))
-    .filter(({ review }) => review);
+  const written = reviewCopy(lang);
+  const listingsReady = useArticleListingsReady(lang);
+  const featuredReviews = writtenReviewFeatures.flatMap((feature) => {
+    const review = getTest(feature.slug);
+    if (!review) return [];
+    // Les anciennes reviews non traduites gardent leur comportement historique.
+    // Une nouvelle traduction obligatoire ne clignote jamais en français.
+    return [localizeReviewFeature(feature, review, lang) || { ...feature, review: null }];
+  });
   const tcl = tclFeature[lang] || tclFeature.fr;
   const [player, setPlayer] = useState(null);
   const openVideo = (e, test) => {
@@ -120,20 +136,20 @@ export default function Reviews(){
       {/* Tests originaux à la une ; le short review et les dossiers restent ci-dessous. */}
       {featuredReviews.length > 0 && (
         <section className="written-review-section wrap" id="test-a-la-une" data-reveal>
-          <div className="section-label"><span><b>TESTS ÉCRITS</b> / À LA UNE</span><span>DERNIER TEST · {featuredReviews[0].review.date}</span></div>
+          <div className="section-label"><span><b>{written.written}</b> / {written.featured}</span><span>{written.latest} · {getTest(featuredReviews[0].slug).date}</span></div>
           <div className="written-review-heading">
-            <p className="eyebrow"><span className="live-dot" /> LE REGARD DE LA RÉDACTION</p>
-            <h1>LES TESTS <em>DE CHAFT.</em></h1>
+            <p className="eyebrow"><span className="live-dot" /> {written.eyebrow}</p>
+            <h1>{written.title} <em>{written.titleAccent}</em></h1>
           </div>
           <div className="written-review-list">
-            {featuredReviews.map(({ review, kicker, credit, detail, scoreScope }) => (
-              <article className="written-review-card" key={review.slug}>
+            {featuredReviews.map(({ slug, review, kicker, credit, detail, scoreScope }) => review ? (
+              <article className="written-review-card" key={slug}>
                 <Link className="written-review-link" to={review.route}>
                   <div className="written-review-image">
                     <img src={review.image} alt={review.alt} style={review.imagePosition ? { objectPosition: review.imagePosition } : undefined} />
-                    <span className="written-review-image-credit">VISUEL OFFICIEL · {credit}</span>
-                    <span className="written-review-score" aria-label={`${scoreScope} : ${scoreLabel(review.score, lang)} sur 10`}>
-                      <small>NOTRE NOTE</small>
+                    <span className="written-review-image-credit">{written.officialVisual} · {credit}</span>
+                    <span className="written-review-score" aria-label={`${review.localized ? scoreScope : scoreScope === 'Note du jeu' ? written.gameScore : written.campaignScore} : ${scoreLabel(review.score, lang)} ${written.outOfTen}`}>
+                      <small>{written.ourScore}</small>
                       <strong>{scoreLabel(review.score, lang)}<i>/10</i></strong>
                     </span>
                   </div>
@@ -143,11 +159,15 @@ export default function Reviews(){
                     <p>{review.excerpt}</p>
                     <div className="written-review-meta">
                       <span>{review.byline}</span>
-                      <span>{detail}</span>
+                      <span>{detail} · {review.readTime} {written.readLabel}</span>
                     </div>
-                    <span className="written-review-read">LIRE LE TEST <Arrow /></span>
+                    <span className="written-review-read">{written.read} <Arrow /></span>
                   </div>
                 </Link>
+              </article>
+            ) : (
+              <article className="written-review-card written-review-pending" key={slug} role="status" aria-busy={!listingsReady}>
+                {listingsReady ? written.unavailable : written.loading}
               </article>
             ))}
           </div>

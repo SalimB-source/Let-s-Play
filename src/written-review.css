@@ -32,6 +32,12 @@
 .written-review-read{display:inline-flex;align-items:center;gap:10px;margin-top:24px;padding-bottom:6px;border-bottom:1px solid var(--yellow-ink);color:var(--yellow-ink);font:700 11px var(--mono);letter-spacing:.14em}
 .written-review-link:hover .written-review-read{color:var(--cyan);border-color:var(--cyan)}
 .written-review-section + .short-review-section{padding-top:56px}
+.written-review-pending{display:grid;place-items:center;min-height:220px;padding:28px;color:var(--muted);text-align:center}
+.review-translation-status{min-height:50vh;padding-top:150px;padding-bottom:60px;color:var(--muted)}
+.review-hero-image-credit{font-size:9px!important;letter-spacing:.05em!important;color:#fff!important}
+/* L'espacement monospace très large nuit à la lecture de l'arabe. */
+[dir='rtl'] .written-review-kicker,[dir='rtl'] .written-review-meta,[dir='rtl'] .written-review-read,[dir='rtl'] .written-review-score small,[dir='rtl'] .written-review-image-credit{letter-spacing:0}
+[dir='rtl'] .written-review-score{left:auto;right:18px}
 
 /* Les longs noms de jeux peuvent demander un titre de héros plus compact.
    Le titre posé sur l'image reste clair même en thème clair. */
@@ -57,6 +63,7 @@
   .written-review-image{min-height:0;aspect-ratio:4/3}
   .written-review-image-credit{left:9px;bottom:8px;font-size:7px;letter-spacing:.08em}
   .written-review-score{top:8px;left:8px;padding:7px 9px}
+  [dir='rtl'] .written-review-score{right:8px}
   .written-review-score small{font-size:6.5px;letter-spacing:.1em}
   .written-review-score strong{font-size:22px}
   .written-review-score i{font-size:9px}

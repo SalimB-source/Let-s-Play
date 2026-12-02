@@ -175,14 +175,14 @@ const dossiers = [
 ].map(([title, description, route, keywords, videoId]) => ({ type: 'dossier', title, description, route, keywords, image: youTubeThumbUrl(videoId, 'hq') }));
 
 const dzDev = [
-  ['Dz DEV — développeurs de jeux vidéo algériens', 'Le répertoire des studios et créateurs algériens du jeu vidéo, avec HicoSoft Studio en premier portrait.', '/dz-dev', 'dz dev algérie algérien studio développeurs créateurs jeux vidéo gamedev', `${base}hicosoft-studio-lets-play.jpg`],
+  ['Dz Game Dev — développeurs de jeux vidéo algériens', 'Le répertoire des studios et créateurs algériens du jeu vidéo, avec HicoSoft Studio en premier portrait.', '/dz-dev', 'dz game dev algérie algérien studio développeurs créateurs jeux vidéo gamedev', `${base}hicosoft-studio-lets-play.jpg`],
   ['HicoSoft Studio, studio de jeux vidéo algérien', 'Portrait du studio basé à Alger, de son projet annoncé Eulogy: Cries of War et du reportage Let’s Play.', '/dz-dev/hicosoft', 'hicosoft algérie alger chéraga studio jeux vidéo eulogy cries of war amazigh unreal engine goya', `${base}hicosoft-studio-lets-play.jpg`],
 ].map(([title, description, route, keywords, image]) => ({ type: 'dossier', title, description, route, keywords, image }));
 
 const reviews = gameTests.map((test) => ({
   type: 'review', title: test.name, description: test.excerpt, route: test.route,
-  keywords: [test.platforms, test.genre, test.studio, test.cardTitle, test.byline].filter(Boolean).join(' '),
-  meta: `${test.score}/10 · ${test.platforms}`, image: test.image,
+  keywords: [test.platforms, test.genre, test.studio, test.cardTitle, test.byline, test.searchKeywords].filter(Boolean).join(' '),
+  meta: `${test.score}/10 · ${test.platforms}`, image: test.image, localized: Boolean(test.localized),
 }));
 
 const releases = gameReleases.map((game) => ({
