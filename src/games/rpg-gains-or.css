@@ -1,0 +1,57 @@
+/* Pièce de gain : petit saut de plateforme, rotation sur la tranche puis
+   rebond. La couche ne bloque ni le ciblage, ni le glisser-déposer. */
+.rpg-gains-or { position: fixed; inset: 0; z-index: 10000; pointer-events: none; }
+.rpg-gain-or {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  animation: rpg-or-disparition var(--or-duree, 1050ms) ease-out both;
+}
+.rpg-gain-or__bond {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: rpg-or-bond var(--or-duree, 1050ms) cubic-bezier(.25, .6, .5, 1) both;
+}
+.rpg-gain-or__piece {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 5px #ffca53) drop-shadow(0 2px 2px #3d230d);
+  animation: rpg-or-tourne var(--or-duree, 1050ms) linear both;
+}
+.rpg-gain-or__montant {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #ffe79a;
+  font: 900 16px/1 system-ui, sans-serif;
+  text-shadow: 0 2px 2px #241400, 0 0 5px #6c3d0c;
+  white-space: nowrap;
+}
+@keyframes rpg-or-bond {
+  0% { transform: translateY(0) scale(.75, 1.1); }
+  35% { transform: translateY(calc(-1 * var(--or-saut, 68px))) scale(1); }
+  65% { transform: translateY(0) scale(1.15, .8); }
+  80% { transform: translateY(calc(-.25 * var(--or-saut, 68px))) scale(1); }
+  100% { transform: translateY(0) scale(.9); }
+}
+@keyframes rpg-or-tourne {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(720deg); }
+}
+@keyframes rpg-or-disparition {
+  0% { opacity: 0; }
+  10%, 80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.rpg-gain-or.is-reduced,
+.rpg-gain-or.is-reduced .rpg-gain-or__bond,
+.rpg-gain-or.is-reduced .rpg-gain-or__piece { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .rpg-gain-or, .rpg-gain-or__bond, .rpg-gain-or__piece { animation: none; }
+}

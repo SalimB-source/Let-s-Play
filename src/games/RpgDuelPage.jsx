@@ -2,7 +2,7 @@ import { rpgCampTouche } from './rpgPrixPv.js';
 import { useRpgPrixPv } from './useRpgPrixPv.js';
 import RpgContrePrepare from './RpgContrePrepare.jsx';
 import { rpgOrSacrifice } from './rpgEconomie.js';
-import { useSonGainOr } from './useSonGainOr.js';
+import { GainsOr, useRpgGainsOr } from './RpgGainsOr.jsx';
 import { casesEmpreinte, largeurCarteDuel, largeurEntite } from './rpgEmpreinteBase.js';
 import { ajusterDestinationVol } from './rpgVolCarte.js';
 import RpgContourDefenseur from './RpgContourDefenseur.jsx';
@@ -9268,7 +9268,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   };
 
   const duel = duelRef.current;
-  useSonGainOr(duel, modePvp ? `pvp:${pvp?.code ?? ''}` : duel, ecran === 'partie', jouerSfx);
+  const piecesOr = useRpgGainsOr({ duel, session: modePvp ? `pvp:${pvp?.code ?? ''}` : duel,
+    actif: ecran === 'partie', rootRef: tableRef, jouerSfx });
   const activationDiffereeRef = useRef(null);
   const flashCarte = useFlashCartes(duel, modePvp ? `pvp:${pvp?.code ?? ''}` : duel, ecran === 'partie');
   const effetsNefastes = useEffetsNefastes(duel, modePvp ? `pvp:${pvp?.code ?? ''}` : duel, flashCarte, ecran === 'partie');
@@ -14922,6 +14923,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       })()}
       <EffetsSprite />
       <CimetiereVols vols={volsCimetiere} />
+      <GainsOr pieces={piecesOr} />
       <SfxReactifsDuel
         vainqueur={vainqueur}
         phaseDuelActive={phaseDuelActive}
@@ -15288,7 +15290,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           title={modePvp ? nomSorcierAdverse : 'Le sorcier adverse'}
           aria-label={`${nomSorcierAdverse} : ${duel.sorcier.pv} points de vie, ${duel.sorcier.or ?? 0} pièces d’or${duel.sorcier.bouclier ? `, ${duel.sorcier.bouclier} de bouclier` : ''}`}>
           <span className={`rpg-wizard-plate__avatar rpg-wizard-plate__avatar--ennemi${eclatementPlateauEnnemi ? ' is-eclatant' : ''}`} data-scene-avatar="ennemi" aria-hidden="true"><img src={avatarPlateauAdverse} data-personnage={personnageSorcier ?? undefined} alt="" />{eclatementPlateauEnnemi && <RpgAvatarEclatement image={avatarPlateauAdverse} camp="ennemi" replique={repliqueAdverse} />}</span>
-          <RpgGoldCounter montant={duel.sorcier.or ?? 0} label="Or adverse" /><span className="rpg-wizard-plate__enemy-name">{nomSorcierAdverse}</span>
+          <RpgGoldCounter cote="sorcier" montant={duel.sorcier.or ?? 0} label="Or adverse" /><span className="rpg-wizard-plate__enemy-name">{nomSorcierAdverse}</span>
           <span className="rpg-wizard-plate__identity">
             <strong>{modePvp ? nomSorcierAdverse : etageHistoire ? etageHistoire.nom : tutorielActif ? 'SORCIER D’ENTRAÎNEMENT' : 'LE SORCIER'}</strong>
             <small>{etageHistoire ? etageHistoire.fonction : tutorielActif ? 'Partie guidée · sans pression' : `${deckAdverseAffiche.name} · ${deckColorLabel(deckAdverseAffiche)}`}</small>
@@ -15999,7 +16001,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           data-soin={soinJoueur ? soinJoueur.montant : undefined}
           data-tutorial-target={cibleTutoriel('player-health') ? 'player-health' : undefined}>
           <span className={`rpg-wizard-plate__avatar rpg-wizard-plate__avatar--joueur${eclatementPlateauJoueur ? ' is-eclatant' : ''}`} data-scene-avatar="joueur" aria-hidden="true"><img src={avatarPlateauJoueur} alt="" />{eclatementPlateauJoueur && <RpgAvatarEclatement image={avatarPlateauJoueur} camp="joueur" replique={repliqueJoueur} />}</span>
-          <RpgGoldCounter montant={duel.joueur.or ?? 0} label="Votre or" prochainRevenu={rpgProchainRevenuOr(duel)} afficherRevenu={false} /><span className="rpg-wizard-plate__profile-name">{nomJoueurAffiche}</span>
+          <RpgGoldCounter cote="joueur" montant={duel.joueur.or ?? 0} label="Votre or" prochainRevenu={rpgProchainRevenuOr(duel)} afficherRevenu={false} /><span className="rpg-wizard-plate__profile-name">{nomJoueurAffiche}</span>
           <span className="rpg-wizard-plate__identity"><strong>{modePvp ? nomJoueurAffiche : 'VOUS'}</strong><small>{deckJoueurAffiche.name} · {deckColorGlyph(deckJoueurAffiche)} {deckColorLabel(deckJoueurAffiche)}</small></span>
           <PlaqueVie
             pv={duel.joueur.pv}

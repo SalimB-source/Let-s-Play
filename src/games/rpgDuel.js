@@ -1,3 +1,4 @@
+import { origineGainOr } from './rpgGainsOr.js';
 import { rpgNoterPrixPv } from './rpgPrixPv.js';
 import { rpgOrSacrifice } from './rpgEconomie.js';
 import { largeurCarteDuel, largeurEntite, casesEmpreinte } from './rpgEmpreinteBase.js';
@@ -675,6 +676,7 @@ export function rpgNouveauDuel({ joueurDeck = [], sorcierDeck = [], joueurReserv
     log: [],
     combatFeed: [],
     gainsOr: 1, // La pièce du premier tour a déjà été créditée.
+    animationsOr: [{ id: 1, cote: 'joueur', montant: 1, cause: 'tour', origine: { type: 'coffre', cote: 'joueur' } }],
   };
   hasardParDuel.set(duel, rng);
   // Même pioche de départ dans tous les modes (classique, sans terrains,
@@ -1035,10 +1037,12 @@ export function rpgPeutPayer(camp, carte, { ignorerPrixPv = false } = {}) {
   return Boolean(camp && carte && (camp.or ?? 0) >= coutOr(carte)
     && (ignorerPrixPv || !(carte.prixPv > 0) || camp.pv > carte.prixPv));
 }
-function gagnerOr(duel, cote, montant, raison) {
+function gagnerOr(duel, cote, montant, raison, origine = null, cause = 'effet') {
   if (!duel?.[cote] || !(montant > 0)) return;
   duel[cote].or = Math.max(0, Number(duel[cote].or) || 0) + montant;
   duel.gainsOr = (duel.gainsOr ?? 0) + 1;
+  duel.animationsOr = [...(duel.animationsOr ?? []), { id: duel.gainsOr, cote, montant, cause,
+    origine: origine ?? origineGainOr(duel, cote) }].slice(-96);
   duel.log.push(`${cote === 'joueur' ? 'Vous gagnez' : 'Le sorcier gagne'} ${montant} pièce${montant > 1 ? 's' : ''} d’or${raison ? ` (${raison})` : ''}.`);
 }
 /** Une carte réellement renvoyée en main rembourse son propriétaire, sur son
@@ -4877,7 +4881,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
   }
   switch (effet.type) {
     case 'gain-or':
-      gagnerOr(duel, cote, Math.max(0, Math.floor(Number(effet.amount) || 0)), duelCardById(sourceCarteId)?.name ?? 'effet de créature');
+      gagnerOr(duel, cote, Math.max(0, Math.floor(Number(effet.amount) || 0)), duelCardById(sourceCarteId)?.name ?? 'effet de créature', origineGainOr(duel, cote, sourcePresence));
       return;
     case 'exil-temporaire': {
       const allie = duel[cote].creatures.find((entite) => entite.id === cibleId && entite.id !== sauf);
@@ -6542,16 +6546,17 @@ export function rpgEnvoyerCreatureCimetiere(duel, cote, entiteId) {
   // sacrifiée volontairement pour de l'or : elle attend son prochain tour.
   if (rpgActivationAttendProchainTour(entite)) return { ok: false, raison: 'arrivee-ce-tour' };
   const orSacrifice = rpgOrSacrifice(cardById(entite.carteId));
+  const origineOr = origineGainOr(duel, cote, entite);
   if (estSite(entite)) {
     // Le départ volontaire contourne la protection avant éveil, sans faire
     // du site une créature sacrifiable par les autres effets ou Ascensions.
     journaliserDestruction(duel, entite, []);
     sacrifierSite(duel, cote, entite.id);
-    gagnerOr(duel, cote, orSacrifice, 'sacrifice du site');
+    gagnerOr(duel, cote, orSacrifice, 'sacrifice du site', origineOr, 'sacrifice');
   } else {
     if (duel.moba) mobaRetirer(duel.moba, cote, entite.id);
     sacrifierCreature(duel, cote, entite);
-    gagnerOr(duel, cote, orSacrifice, 'sacrifice de la créature');
+    gagnerOr(duel, cote, orSacrifice, 'sacrifice de la créature', origineOr, 'sacrifice');
   }
   rafraichirAuras(duel);
   rpgActionsEtat(duel);
@@ -6603,8 +6608,9 @@ function primeDestruction(duel, cote, entite, sourceCote) {
   if (!entite || estSite(entite) || !sourceCote || sourceCote === cote || !duel[sourceCote]) return;
   const cout = Math.max(0, Number(duelCardById(entite.carteId)?.cost ?? cardById(entite.carteId)?.cost) || 0);
   const montant = cout <= 3 ? 1 : cout <= 6 ? 2 : 3;
-  gagnerOr(duel, sourceCote, montant, `destruction de ${entite.name}`);
-  gagnerOr(duel, cote, montant, `perte de ${entite.name}`);
+  const origine = origineGainOr(duel, cote, entite);
+  gagnerOr(duel, sourceCote, montant, `destruction de ${entite.name}`, origine, 'destruction');
+  gagnerOr(duel, cote, montant, `perte de ${entite.name}`, origine, 'destruction');
 }
 function enterrer(duel, cote, entite, sourceElements = [], declenchements = null, tueur = null, sourceCote = null) {
   if (duel[cote]?.creatures.includes(entite) && !siteProtege(entite)) primeDestruction(duel, cote, entite, sourceCote ?? tueur?.cote ?? sourceOrParDuel.get(duel));
@@ -11549,12 +11555,12 @@ function commencerNouveauTour(duel) {
   const campRevenu = duel[duel.tour];
   const toursPasses = duel.tour === 'joueur' ? Math.ceil(rpgNumeroTour(duel) / 2) : Math.floor(rpgNumeroTour(duel) / 2);
   campRevenu.toursRevenuOr = (campRevenu.toursRevenuOr ?? toursPasses) + 1;
-  gagnerOr(duel, duel.tour, campRevenu.toursRevenuOr % 2 ? 1 : 2, 'début du tour');
+  gagnerOr(duel, duel.tour, campRevenu.toursRevenuOr % 2 ? 1 : 2, 'début du tour', null, 'tour');
   for (const site of duel[duel.tour].creatures) {
     const config = duelCardById(site.carteId)?.site;
     if (!site.siteEveille || !config?.orParTour) continue;
     site.toursProductionOr = (site.toursProductionOr ?? 0) + 1;
-    if (site.toursProductionOr % (config.intervalleOr ?? 1) === 0) gagnerOr(duel, duel.tour, config.orParTour, site.name);
+    if (site.toursProductionOr % (config.intervalleOr ?? 1) === 0) gagnerOr(duel, duel.tour, config.orParTour, site.name, origineGainOr(duel, duel.tour, site));
   }
   duel.numeroTour = rpgNumeroTour(duel) + 1;
   duel.premierTour = false;
