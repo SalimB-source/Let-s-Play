@@ -3660,13 +3660,12 @@ export function TableCard({
   const menuActions = boutonEffetVisible && <MenuActionsCreature cardRef={cardRef} carte={carte} entiteId={entite.id} peutAttaquer={!estSite && !estDefenseur(entite) && !entite.attaquee} onAttaquer={onAttaquerMenu ?? onClick} onActiver={activationDispo && activation && activation.effet?.type !== 'contresort' ? onActiver : null} onEnvoyerCimetiere={(!entite.attaquee && !rpgActivationAttendProchainTour(entite)) ? onEnvoyerCimetiere : null} onPreparerContre={onPreparerContre} onDefendre={onDefendre} defensePossible={defensePossible} contrePrepare={entite.contrePrepare} contrePreparationPossible={contrePreparationPossible} onFermer={onFermerMenuEffet} />;
   const empreinte = caseEssai && largeurEntite(entite) > 1 && <span className="rpg-empreinte-large" aria-label={`Occupe ${largeurEntite(entite)} cases`} data-ligne={ligneDeCase(caseEssai - 1)} style={{ '--case-col': ((caseEssai - 1) % RPG_LIGNES_CASES) + 1, '--largeur-cases': largeurEntite(entite) }} />;
   const hote = cardRef.current?.closest('.rpg-battle') ?? cardRef.current?.ownerDocument?.body ?? null;
-  if (!hote) return null;
-  const r = cardRef.current?.getBoundingClientRect();
-  const base = hote.getBoundingClientRect();
-  const top = r ? (r.top - base.top + r.height / 2) : 0;
-  const leftX = r ? (r.left - base.left - 26) : 0;
-  const rightX = r ? (r.right - base.left + 4) : 0;
-  const flechesDeplacement = Boolean(!ascensionSelection && cote === 'joueur' && effetMenuOuvert && r && (peutDeplacerGauche || peutDeplacerDroite)) && createPortal(
+  const r = hote ? cardRef.current?.getBoundingClientRect() : null;
+  const base = hote ? hote.getBoundingClientRect() : null;
+  const top = r && base ? (r.top - base.top + r.height / 2) : 0;
+  const leftX = r && base ? (r.left - base.left - 26) : 0;
+  const rightX = r && base ? (r.right - base.left + 4) : 0;
+  const flechesDeplacement = Boolean(hote && !ascensionSelection && cote === 'joueur' && effetMenuOuvert && r && (peutDeplacerGauche || peutDeplacerDroite)) && createPortal(
     <>
       {peutDeplacerGauche && (
         <button
