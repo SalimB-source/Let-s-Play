@@ -107,7 +107,7 @@
 .rpg-gold-counter__revenu {
   display: inline-block;
   color: #ffe3a1;
-  font: 700 11px/1.2 system-ui, sans-serif;
+  font: 700 13px/1.25 system-ui, sans-serif;
   text-transform: none;
   white-space: nowrap;
 }
@@ -116,15 +116,22 @@
 .rpg-wizard-plate .rpg-gold-counter__revenu {
   position: absolute;
   left: 0;
-  bottom: calc(100% + 3px);
-  padding: 3px 6px;
+  bottom: calc(100% + 26px);
+  padding: 4px 8px;
   border: 1px solid #a87b3b;
   border-radius: 6px;
   background: #1b120df2;
   box-shadow: 0 2px 5px #000a;
 }
+.rpg-wizard-plate__profile-name {
+  padding: 2px 8px;
+  border: 1px solid rgba(212, 181, 122, 0.75);
+  border-radius: 6px;
+  background: rgba(16, 12, 10, 0.78);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
 @media (max-width: 620px), (hover: none) and (pointer: coarse) {
-  .rpg-gold-counter__revenu { font-size: 10px; }
+  .rpg-gold-counter__revenu { font-size: 11px; }
 }
 
 /* Ne pas élargir l'en-tête déjà compact de la Conquête. */
