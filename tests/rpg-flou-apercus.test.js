@@ -32,8 +32,17 @@ test('annonce et clic droit : le flou suit la fiche, sans flouter son contenu', 
     assert.ok(table.querySelector('.rpg-annonce-sort__respond'));
     await click(table.querySelector('.rpg-annonce-sort__respond'));
     assert.equal(table.hasAttribute('data-apercu-carte'), false, 'fermer la fiche pour répondre rend le plateau net');
+    const main = table.querySelector('.rpg-hand .rpg-hand__card');
+    assert.ok(main, 'une carte en main peut ouvrir la preview rapide');
+    await act(async () => main.dispatchEvent(new dom.window.MouseEvent('mouseover', { bubbles: true })));
+    assert.ok(document.querySelector('.rpg-hover-card-preview--texte-seul'), 'preview rapide affichée');
+    assert.equal(table.hasAttribute('data-apercu-carte'), false, 'la preview rapide de la main ne floute pas le plateau');
     await click(table.querySelector('.rpg-annonce-sort__compact-preview'));
     assert.equal(table.dataset.apercuCarte, 'annonce', 'rouvrir la fiche rétablit le flou');
+    await click(table.querySelector('.rpg-annonce-sort__respond'));
+    await act(async () => main.dispatchEvent(new dom.window.MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2 })));
+    assert.equal(table.dataset.apercuCarte, 'fiche', 'la fiche détaillée de la main garde son flou');
+    assert.ok(document.querySelector('.rpg-card-peek--catalogue'));
     await act(async () => root.unmount()); root = createRoot(document.getElementById('root'));
     const initialiser = () => rpgMobaNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, rng: () => .5 });
     const props = { onQuitter: () => {}, initialiser, rendu: RPG_RENDU_MOBA };
@@ -46,10 +55,25 @@ test('annonce et clic droit : le flou suit la fiche, sans flouter son contenu', 
     assert.equal(surface.contains(document.querySelector('.moba__preview-layer')), false, 'la fiche reste en dehors de la surface floutée');
     await act(async () => document.activeElement.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
     assert.equal(surface.hasAttribute('data-apercu-carte'), false);
-    await act(async () => root.render(React.createElement(Board, { ...props, apercuRapideActif: true })));
-    assert.equal(surface.dataset.apercuCarte, 'ouvert', 'aperçu rapide de la main Conquête');
-    await act(async () => root.render(React.createElement(Board, props)));
-    assert.equal(surface.hasAttribute('data-apercu-carte'), false);
+    // Le parent de Conquête affiche la preview hors de la surface à partir du
+    // vrai événement de survol de la main.
+    let survols = 0;
+    function ConqueteAvecApercu() {
+      const [carteSurvolee, setCarteSurvolee] = React.useState(null);
+      return React.createElement(React.Fragment, null,
+        React.createElement(Board, { ...props, onHoverHand: carteSurvolee => { survols++; setCarteSurvolee(carteSurvolee); } }),
+        carteSurvolee && React.createElement('aside', { 'data-test-preview': carteSurvolee.id }, carteSurvolee.name));
+    }
+    await act(async () => root.render(React.createElement(ConqueteAvecApercu)));
+    await click(document.querySelector('.moba__mulligan .moba__primary'));
+    const mainMoba = document.querySelector('.moba__hand-item'); assert.ok(mainMoba);
+    await act(async () => mainMoba.dispatchEvent(new dom.window.MouseEvent('mouseover', { bubbles: true })));
+    assert.ok(survols > 0);
+    assert.ok(document.querySelector('[data-test-preview]'));
+    const surfaceMoba = document.querySelector('.moba__surface');
+    assert.equal(surfaceMoba.hasAttribute('data-apercu-carte'), false, 'la preview rapide de la main Conquête ne floute pas le plateau');
+    await act(async () => mainMoba.dispatchEvent(new dom.window.MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2 })));
+    assert.equal(surfaceMoba.dataset.apercuCarte, 'ouvert', 'la fiche détaillée garde le flou même pendant un aperçu rapide');
   } finally {
     if (root) await act(async () => root.unmount());
     await vite.close(); dom.window.close();

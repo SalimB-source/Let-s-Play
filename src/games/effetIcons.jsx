@@ -407,6 +407,7 @@ export function IconesCarte({ carte, entite = null, className = '', effetsEpuise
     if (entite.coupRapide && !carte?.coupRapide) ajouter('coupRapide', 'Attaque ciblée');
     if (entite.coupCritique && !carte?.coupCritique) ajouter('coupCritique', 'Coup critique');
     if (estDefenseur(entite)) ajouter('defenseur', 'Défenseur');
+    if (entite.blocage || entite.defensePreparee || estDefenseur(entite)) ajouter('blocage', 'Blocage');
     if (entite.overkill) ajouter('overkill', 'Overkill');
     if (entite.esquive) ajouter('esquive', 'Esquive', null);
     if (entite.contreAttaque && !carte?.contreAttaque) ajouter('contreAttaque', 'Contre-attaque');

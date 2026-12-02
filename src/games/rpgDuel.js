@@ -102,8 +102,8 @@ export const RPG_PV_SORCIER_PAR_PUISSANCE = 0;
 export const RPG_PV_PLAFOND = null;
 export const RPG_MAIN_DEPART = 4;
 /**
- * Esquive : une créature qui l'imprime (ou dont l'arme la donne) échappe à
- * **8 % des attaques, sorts et capacités hostiles de créatures par source** :
+ * Esquive : chaque créature a 8 % de base, plus 8 % par source imprimée
+ * ou accordée, contre les attaques et capacités hostiles de créatures :
  * leur effet sur elle est annulé, pas diminué. Le tirage vient
  * du hasard du duel (`hasardParDuel`), donc une même partie reste reproductible.
  */
@@ -571,21 +571,29 @@ export function rpgReglerHasard(duel, rng = Math.random) {
   return duel;
 }
 
-/** Blocage se déclenche à chaque annonce d'attaque légale qui vise cette
- * créature, même si elle rate ou est annulée ensuite. Le bonus est un renfort
- * temporaire ordinaire : il augmente aussi les PV et expire au tour actif. */
-export function rpgDeclencherBlocage(duel, cote, cible) {
-  const cfg = cible?.blocage ?? duelCardById(cible?.carteId)?.blocage;
-  if (!duel?.[cote] || !cible || (!cfg && !cible.defensePreparee) || !duel[cote].creatures.includes(cible)) return false;
-  // Les anciennes présences sérialisées peuvent garder le taux imprimé de
-  // 15 ou 25 %. Réutiliser le taux actuel sans toucher aux réglages spéciaux.
+/** Une source de Blocage imprimée ou accordée par Défenseur, plus Défendre. */
+function configurationBlocage(cible) {
+  if (!cible || estSite(cible)) return null;
   const imprime = duelCardById(cible.carteId)?.blocage;
+  const cfg = cible.blocage ?? imprime ?? (estDefenseur(cible) ? { chance: 0.08, def: 2 } : null);
+  // Normaliser les taux des anciennes sauvegardes sans changer les sources spéciales.
   const chanceSource = [0.15, 0.25].includes(cfg?.chance) && cfg?.def === imprime?.def && imprime?.chance === 0.08
     ? imprime.chance : cfg?.chance;
-  // Les deux sources s'additionnent : 8 % imprimés + 8 % préparés = 16 %.
   const chance = Math.min(1, Math.max(0, (Number(chanceSource) || 0) + (cible.defensePreparee ? 0.08 : 0)));
   const bonus = Math.max(0, Number(cfg?.def) || (cible.defensePreparee ? 2 : 0));
-  if (!bonus || !chance || (hasardParDuel.get(duel) ?? Math.random)() >= chance) return false;
+  return { chance, bonus };
+}
+
+export function rpgChanceBlocage(entite) {
+  return configurationBlocage(entite)?.chance ?? 0;
+}
+
+/** À chaque attaque légale, le Blocage peut ajouter +2 DEF jusqu'à la fin du tour. */
+export function rpgDeclencherBlocage(duel, cote, cible) {
+  const cfg = configurationBlocage(cible);
+  if (!duel?.[cote] || !cible || !duel[cote].creatures.includes(cible)
+    || !cfg?.bonus || !cfg.chance || (hasardParDuel.get(duel) ?? Math.random)() >= cfg.chance) return false;
+  const bonus = cfg.bonus;
   cible.pvMax = (cible.pvMax ?? cible.def) + bonus;
   cible.pv += bonus;
   cible.def += bonus;
@@ -2252,8 +2260,9 @@ function creerEntiteCreature(carte, duel) {
     auraSableBonus: 0,
     auraAmaniBonus: 0,
     boualemContresortDisponible: carte.id === 'boualem',
-    esquive: Boolean(carte.esquive),
-    esquiveChance: carte.esquive ? RPG_ESQUIVE_CHANCE : 0,
+    esquive: carte.kind !== 'site' || Boolean(carte.esquive),
+    esquiveChance: (carte.kind !== 'site' ? RPG_ESQUIVE_CHANCE : 0) + (carte.esquive ? RPG_ESQUIVE_CHANCE : 0),
+    esquiveBaseIncluse: true,
     // Contre-attaque (Tojiro, Eirik) : la créature rend chaque coup porté
     // CONTRE elle — Attaque ciblée, capacité qui la cible, sort qui la désigne —
     // même quand une Esquive a annulé les blessures.
@@ -2497,7 +2506,7 @@ function recalculerCoupCritique(entite) {
  * L'ESQUIVE SE CUMULE — chaque source ajoute ses 8 %.
  *
  * Une créature qui imprime Esquive ET porte une arme qui la donne (la
- * Cuirasse de sel) esquive à 16 %, pas à 8 % : deux protections valent deux
+ * Cuirasse de sel) cumule ces sources avec les 8 % de base : les protections valent deux
  * protections, comme deux coups critiques valent deux coups critiques. Le
  * plafond reste 100 %.
  *
@@ -2506,7 +2515,7 @@ function recalculerCoupCritique(entite) {
  */
 function calculerEsquive(entite) {
   if (!entite) return 0;
-  let chance = 0;
+  let chance = estSite(entite) ? 0 : RPG_ESQUIVE_CHANCE;
   const fiche = duelCardById(entite.carteId);
   if (fiche?.esquive) chance += RPG_ESQUIVE_CHANCE;
   // Les armes-sorts attachées vivent dans `entite.armes` ; leur Lien peut
@@ -2522,9 +2531,17 @@ function calculerEsquive(entite) {
 
 /** Taux utilisable aussi par les aperçus et l'IA sur une partie restaurée. */
 export function rpgChanceEsquive(entite) {
-  const chance = Number.isFinite(entite?.esquiveChance) ? entite.esquiveChance : RPG_ESQUIVE_CHANCE;
+  if (!entite) return 0;
   const actuel = calculerEsquive(entite);
-  return actuel && [0.15, 0.25].some((taux) => Math.abs(chance - Math.min(1, actuel / 0.08 * taux)) < 1e-9) ? actuel : chance;
+  if (!Number.isFinite(entite.esquiveChance)) return actuel;
+  if (entite.esquiveBaseIncluse) return Math.min(1, Math.max(0, entite.esquiveChance));
+  // Parties sauvegardées avant la règle : leurs taux ne comprennent pas la
+  // base. Ramener aussi les anciens 15/25 % par source à 8 % avant de l'ajouter.
+  const base = estSite(entite) ? 0 : RPG_ESQUIVE_CHANCE;
+  const sources = Math.max(0, (actuel - base) / RPG_ESQUIVE_CHANCE);
+  const ancien = [0.15, 0.25].some((taux) => sources > 0 && Math.abs(entite.esquiveChance - Math.min(1, sources * taux)) < 1e-9)
+    ? sources * RPG_ESQUIVE_CHANCE : entite.esquiveChance;
+  return Math.min(1, Math.max(0, ancien + base));
 }
 
 function recalculerEsquive(entite) {
@@ -2532,6 +2549,7 @@ function recalculerEsquive(entite) {
   const chance = calculerEsquive(entite);
   entite.esquive = chance > 0;
   entite.esquiveChance = chance;
+  entite.esquiveBaseIncluse = true;
 }
 
 /** Bouclier à usage unique : le premier sort ou effet de créature adverse
@@ -3270,7 +3288,7 @@ function journaliserAnimationCombat(duel, animation) {
 function tenterEsquive(duel, entite, sourceType, hostile = true) {
   // Les anciennes sauvegardes pouvaient avoir ajouté une Esquive à la défense.
   if (entite?.defensePreparee) recalculerEsquive(entite);
-  if (!['attaque', 'capacite', 'effet-creature'].includes(sourceType) || !entite?.esquive
+  if (!['attaque', 'capacite', 'effet-creature'].includes(sourceType) || !rpgChanceEsquive(entite)
     || (estCapacite(sourceType) && !hostile)) return false;
   const rng = hasardParDuel.get(duel) ?? Math.random;
   const reussie = rng() < rpgChanceEsquive(entite);

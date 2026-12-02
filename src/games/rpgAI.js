@@ -194,12 +194,12 @@ function peutBloquerAttaquant(bloqueur, attaquant, frappePrecoce = false) {
 }
 
 /**
- * Dégâts effectifs après Esquive : attaque, sort ou capacité hostile de
+ * Dégâts effectifs après Esquive : attaque ou capacité hostile de
  * créature sont entièrement évités avec la chance cumulée de la cible.
  */
 export function degatsApresEsquive(entite, montant, sourceType = 'attaque') {
   const degats = Math.max(0, Number(montant) || 0);
-  return entite?.esquive && ['attaque', 'magie', 'capacite'].includes(sourceType)
+  return moteur.rpgChanceEsquive(entite) > 0 && ['attaque', 'capacite'].includes(sourceType)
     ? degats * (1 - moteur.rpgChanceEsquive(entite))
     : degats;
 }
@@ -263,7 +263,7 @@ export function valeurEntite(entite) {
     // La parade anti-sort vaut un sort adverse gâché — un forfait, pas une
     // réserve de PV : sa valeur ne dépend plus du nombre affiché.
     + (moteur.rpgBouclierEstActif(entite) ? 1.8 : 0)
-    + (entite?.esquive ? 1.6 : 0)
+    + moteur.rpgChanceEsquive(entite) * 20
     + (entite?.contreAttaque || carte.contreAttaque ? 1.8 : 0)
     + Math.max(0, carte.cost ?? 0) * 0.4;
   if (entite?.envol) valeur += 2.5;
@@ -787,7 +787,7 @@ export function choisirCiblesRapidesIA(duel, cote, attaquantIds = [], options = 
     const arme = armeById(attaquant.arme?.carteId);
     const immanquable = Boolean(arme?.coupRapideImmanquable);
     const touche = immanquable ? 1 : 1 - moteur.RPG_COUP_RAPIDE_ECHEC_CHANCE;
-    return touche * (cible.esquive ? 1 - moteur.rpgChanceEsquive(cible) : 1);
+    return touche * (1 - moteur.rpgChanceEsquive(cible));
   };
 
   const evaluerAttribution = () => {
@@ -1352,7 +1352,7 @@ function entiteDeSecours(carte, duel = null) {
     pv: (carte.def ?? 0) + resonanceDefense,
     pvMax: (carte.def ?? 0) + resonanceDefense,
     bouclier: 0,
-    esquive: Boolean(carte.esquive),
+    esquive: carte.kind !== 'site' || Boolean(carte.esquive),
     contreAttaque: Boolean(carte.contreAttaque),
     protection: null,
   };
@@ -1416,7 +1416,7 @@ function scoreCarte(duel, cote, carte, profil, rng, ciblesCondamnees = null) {
       const ripostes = degatsRipostesZone(duel, cote, carte, duel[adv].creatures);
       const gain = brisees.reduce((somme, entite) => somme
         + valeurEntite(entite)
-          * (entite.esquive ? 1 - moteur.rpgChanceEsquive(entite) : 1)
+          * (1 - moteur.rpgChanceEsquive(entite))
           * (entite.tenaciteDisponible ? 0.7 : 1), 0)
         + (effet.gel ? (couvertes.length - brisees.length) * 1.2 : 0)
         - ripostes;

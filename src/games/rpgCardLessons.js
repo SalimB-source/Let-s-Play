@@ -36,7 +36,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Magies',
     cardIds: ['brise-lame', 'sabre-maudit', 'takouba-des-pistes'],
     title: 'Une Braise peut briser une arme équipée',
-    text: 'Brise-lame est une Magie Rapide : elle détruit une arme portée par une créature adverse, puis fait piocher une carte. La créature doit être équipée — une arme du prototype ou le Sabre maudit — sinon le sort ne se lance pas. L’arme rejoint le cimetière de son camp ; le porteur perd les bonus et les mots-clés qu’elle donnait, mais reste sur la table. Un bouclier de Braise bloque le sort et se brise ; une protection contre les sorts ou une Esquive peuvent aussi empêcher la destruction.',
+    text: 'Brise-lame est une Magie Rapide : elle détruit une arme portée par une créature adverse, puis fait piocher une carte. La créature doit être équipée — une arme du prototype ou le Sabre maudit — sinon le sort ne se lance pas. L’arme rejoint le cimetière de son camp ; le porteur perd les bonus et les mots-clés qu’elle donnait, mais reste sur la table. Un bouclier de Braise bloque le sort et se brise ; une protection contre les sorts peut aussi empêcher la destruction.',
   },
   {
     id: 'rituel-ephemere',
@@ -141,7 +141,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Capacités des créatures',
     cardIds: ['fennec-des-decombres'],
     title: 'L’arrivée et l’Esquive changent les échanges',
-    text: 'Une créature peut riposter dès son arrivée, mais la commande Défendre, qui prépare le Blocage en renonçant à attaquer, attend son prochain tour. Seule une créature avec Rapidité peut attaquer dès son arrivée, sauf au premier tour de la partie. Son effet activé attend le prochain tour de son camp. Esquive donne 8 % de chance d’esquiver une attaque, un sort ou un effet de créature adverse : son effet sur la cible ne porte pas du tout. Les effets alliés ne sont pas esquivés ; deux sources d’Esquive se cumulent.',
+    text: 'Une créature peut riposter dès son arrivée, mais la commande Défendre, qui prépare le Blocage en renonçant à attaquer, attend son prochain tour. Seule une créature avec Rapidité peut attaquer dès son arrivée, sauf au premier tour de la partie. Son effet activé attend le prochain tour de son camp. Toute créature a 8 % de chance de base d’esquiver une attaque ou un effet de créature adverse : son effet sur la cible ne porte pas du tout. Les effets alliés et les sorts ne sont pas esquivés ; chaque source d’Esquive supplémentaire ajoute 8 points.',
   },
   {
     id: 'contre-attaque',
