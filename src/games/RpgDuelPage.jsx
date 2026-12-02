@@ -3659,12 +3659,20 @@ export function TableCard({
   // sa statistique d’attaque reste affichée pour la riposte.
   const menuActions = boutonEffetVisible && <MenuActionsCreature cardRef={cardRef} carte={carte} entiteId={entite.id} peutAttaquer={!estSite && !estDefenseur(entite) && !entite.attaquee} onAttaquer={onAttaquerMenu ?? onClick} onActiver={activationDispo && activation && activation.effet?.type !== 'contresort' ? onActiver : null} onEnvoyerCimetiere={(!entite.attaquee && !rpgActivationAttendProchainTour(entite)) ? onEnvoyerCimetiere : null} onPreparerContre={onPreparerContre} onDefendre={onDefendre} defensePossible={defensePossible} contrePrepare={entite.contrePrepare} contrePreparationPossible={contrePreparationPossible} onFermer={onFermerMenuEffet} />;
   const empreinte = caseEssai && largeurEntite(entite) > 1 && <span className="rpg-empreinte-large" aria-label={`Occupe ${largeurEntite(entite)} cases`} data-ligne={ligneDeCase(caseEssai - 1)} style={{ '--case-col': ((caseEssai - 1) % RPG_LIGNES_CASES) + 1, '--largeur-cases': largeurEntite(entite) }} />;
-  const flechesDeplacement = Boolean(!ascensionSelection && cote === 'joueur' && effetMenuOuvert && (peutDeplacerGauche || peutDeplacerDroite)) && (
+  const hote = cardRef.current?.closest('.rpg-battle') ?? cardRef.current?.ownerDocument?.body ?? null;
+  if (!hote) return null;
+  const r = cardRef.current?.getBoundingClientRect();
+  const base = hote.getBoundingClientRect();
+  const top = r ? (r.top - base.top + r.height / 2) : 0;
+  const leftX = r ? (r.left - base.left - 26) : 0;
+  const rightX = r ? (r.right - base.left + 4) : 0;
+  const flechesDeplacement = Boolean(!ascensionSelection && cote === 'joueur' && effetMenuOuvert && r && (peutDeplacerGauche || peutDeplacerDroite)) && createPortal(
     <>
       {peutDeplacerGauche && (
         <button
           type="button"
           className="rpg-card__move-btn rpg-card__move-btn--left"
+          style={{ left: `${leftX}px`, top: `${top}px` }}
           aria-label="Déplacer d’une case à gauche"
           title="Déplacer à gauche (1 fois par tour)"
           onPointerDown={(e) => e.stopPropagation()}
@@ -3675,13 +3683,15 @@ export function TableCard({
         <button
           type="button"
           className="rpg-card__move-btn rpg-card__move-btn--right"
+          style={{ left: `${rightX}px`, top: `${top}px` }}
           aria-label="Déplacer d’une case à droite"
           title="Déplacer à droite (1 fois par tour)"
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => { e.stopPropagation(); onDeplacerLateralement?.(1); }}
         />
       )}
-    </>
+    </>,
+    hote,
   );
   if (!prisonniereCarte && !cartesArmes.length && !empreinte) return <>{carteRendue}{flechesDeplacement}{menuActions}</>;
   return (
