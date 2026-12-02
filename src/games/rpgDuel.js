@@ -10835,6 +10835,15 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
           const defenseur = duel[adv].creatures.find((e) => e.id === cibleId) ?? cibleAvant;
           if (ciblee && !sansReponse) riposteSurAttaqueCiblee(duel, defenseur, cote, attaquantId);
           if (!sansReponse && coup.contreAttaqueAtteinte) riposteDeContreAttaque(duel, defenseur, { type: 'creature', cote, entiteId: attaquantId });
+          if (!sansReponse && defenseur && attaquantId) {
+            const totalEpines = armesPortees(defenseur).reduce((acc, armeId) => acc + (Number(duelCardById(armeId)?.epines) || 0), 0);
+            const attaquant = duel[cote]?.creatures?.find((c) => c.id === attaquantId);
+            if (totalEpines > 0 && attaquant && attaquant.pv > 0) {
+              attaquant.pv = Math.max(0, attaquant.pv - totalEpines);
+              duel.log.push(`Épines : ${defenseur.name} inflige ${totalEpines} dégât${totalEpines > 1 ? 's' : ''} à ${attaquant.name}.`);
+              if (attaquant.pv <= 0) detruireCreature(duel, cote, attaquant.id);
+            }
+          }
         }
         if (exces > 0 && touche && !duel.moba?.winner) {
           const frappe = resoudreDegatsDirects(exces);
@@ -11609,6 +11618,12 @@ function commencerNouveauTour(duel) {
     // L'avancée se recharge comme l'attaque : une case par tour.
     entite.bouge = false;
     entite.deplacementLateralUtilise = false;
+    const soinEquipement = armesPortees(entite).reduce((acc, armeId) => acc + (Number(duelCardById(armeId)?.soinPorteurTour) || 0), 0);
+    if (soinEquipement > 0 && entite.pv > 0 && entite.pv < entite.pvMax) {
+      const avant = entite.pv;
+      entite.pv = Math.min(entite.pvMax, entite.pv + soinEquipement);
+      if (entite.pv > avant) duel.log.push(`Cape de soin : ${entite.name} récupère ${entite.pv - avant} PV.`);
+    }
   }
   const file = [];
   for (const cote of ['joueur', 'sorcier']) {
