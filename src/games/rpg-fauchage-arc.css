@@ -1,0 +1,35 @@
+/* Un croissant d'acier chaud balaye les colonnes, dans le repère de la table.
+   La couche n'intercepte jamais les cartes ni les gestes tactiles. */
+.rpg-fauchage-arc {
+  position: absolute;
+  z-index: 1710;
+  pointer-events: none;
+  user-select: none;
+  animation: rpg-fauchage-enveloppe calc(.72s * var(--rpg-anim-scale, 1)) ease-out both;
+}
+.rpg-fauchage-arc svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.rpg-fauchage-arc.is-inverse svg { transform: scaleY(-1); }
+.rpg-fauchage-arc path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: rpg-fauchage-balayage calc(.58s * var(--rpg-anim-scale, 1)) cubic-bezier(.16, .65, .25, 1) both;
+}
+.rpg-fauchage-arc__traine { stroke: #cb8a47; stroke-width: 9; opacity: .3; filter: blur(5px); }
+.rpg-fauchage-arc__halo { stroke: #f1bc76; stroke-width: 12; opacity: .7; filter: blur(6px); }
+.rpg-fauchage-arc__lame { stroke: #f9dfb0; stroke-width: 4; filter: drop-shadow(0 0 5px #c88745); }
+.rpg-fauchage-arc__fil { stroke: #fffaf0; stroke-width: 1.4; }
+@keyframes rpg-fauchage-balayage {
+  0% { stroke-dashoffset: 1; }
+  65%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes rpg-fauchage-enveloppe {
+  0% { opacity: 0; transform: scale(.82, .6); }
+  12% { opacity: 1; }
+  55% { opacity: 1; transform: scale(1, 1); }
+  100% { opacity: 0; transform: scale(1.03, 1.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rpg-fauchage-arc { display: none; animation: none; }
+  .rpg-fauchage-arc path { animation: none; }
+}

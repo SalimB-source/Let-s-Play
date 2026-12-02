@@ -10829,7 +10829,16 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
               }
               if (source.fauchage || duelCardById(source.carteId)?.fauchage || armeCarteDe(source)?.donne?.fauchage) {
                 const montant = Math.floor(forceInitiale / 2);
-                if (montant > 0) for (const voisine of ciblesFauchage(duel, campVictime, victime)) ajouter(voisine, montant, 'fauchage');
+                if (montant > 0 && duel.lignes) {
+                  journaliserAnimationCombat(duel, {
+                    type: 'fauchage',
+                    source: { type: 'creature', cote: campSource, entiteId: source.id },
+                    cible: { type: 'creature', cote: campVictime, entiteId: victime.id,
+                      emplacement: victime.emplacement, campPose: victime.campPose ?? campVictime,
+                      largeurCases: largeurEntite(victime) },
+                  });
+                  for (const voisine of ciblesFauchage(duel, campVictime, victime)) ajouter(voisine, montant, 'fauchage');
+                }
               }
             }
           },

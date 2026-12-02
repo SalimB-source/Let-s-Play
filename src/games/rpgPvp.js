@@ -358,7 +358,9 @@ function retournerPartie(vue) {
     ...item,
     ...(item.cote ? { cote: remplace(item.cote) } : {}),
     ...Object.fromEntries(['source', 'depuis', 'cible'].flatMap((cle) =>
-      item?.[cle]?.cote ? [[cle, { ...item[cle], cote: remplace(item[cle].cote) }]] : [])),
+      item?.[cle]?.cote ? [[cle, { ...item[cle], cote: remplace(item[cle].cote),
+        ...(item[cle].campPose ? { campPose: remplace(item[cle].campPose) } : {}),
+      }]] : [])),
   }));
   if (Array.isArray(vue.combatFeed)) {
     vue.combatFeed = vue.combatFeed.map((item) => ({

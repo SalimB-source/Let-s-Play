@@ -38,6 +38,14 @@ accorde **+2/+0 et Fauchage**. Remplacer ou détruire la hache retire son bonus
 et son mot-clé prêté, mais conserve un Fauchage imprimé. Les deux sources ne
 doublent pas le déclenchement.
 
+Le déclenchement est accompagné d'un **arc horizontal de lame** qui balaie
+les trois colonnes centrées sur la cible, limité aux cases existantes aux
+bords du plateau. Il dure 720 ms, s'inverse pour le camp opposé et utilise les
+positions d'avant résolution, même si la cible ou le porteur meurt. Un seul
+arc est joué par frappe (y compris en riposte), pas par voisin touché. Le
+signal `fauchage` passe aussi par le journal visuel PvP ; aucun tracé de
+ciblage n'est réintroduit. Le mode mouvements réduits masque cet arc.
+
 ## L'échange de tirs
 
 Frappée au corps à corps, une créature rend son coup : la mêlée est un duel

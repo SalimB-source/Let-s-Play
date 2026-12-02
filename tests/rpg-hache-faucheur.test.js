@@ -109,6 +109,7 @@ test('la hache est jouable en Conquête ; ses bonus restent sans dégâts de voi
   const annonce = rpgMobaDeclarerAttaqueIndividuelle(d, 'joueur', a.id, cible.id); assert.ok(annonce.ok, JSON.stringify(annonce));
   const r = rpgMobaResoudreAttaqueIndividuelle(d, 'joueur'); assert.ok(r.ok, JSON.stringify(r));
   assert.equal(voisin.pv, pv);
+  assert.equal((d.combatAnimations ?? []).some(a => a.type === 'fauchage'), false, 'pas d’animation d’un effet inactif en Conquête');
 });
 
 test('Fauchage imprimé et prêté ne se cumulent pas en deux déclenchements', () => {

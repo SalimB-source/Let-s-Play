@@ -58,6 +58,8 @@ import { instantanePrisesAnimation, prisesPourAnimation } from './rpgPrisesAnima
 import { sacrificesInvocation, invocationPossible, rpgInvocationSpecialeSurSonTour, rpgInvocationNormalePossible, retoursAuDeckInvocation, retourDeckPossible, retourDeckAdmissible, rpgNumeroTour } from './rpgInvocation.js';
 import { CardHourglass } from './CardHourglass.jsx';
 import { projectilesCombat } from './rpgProjectilesCombat.js';
+import RpgFauchageArc from './RpgFauchageArc.jsx';
+import { fauchagesCombat, positionsCasesFauchage, FAUCHAGE_ANIMATION_DUREE } from './rpgFauchageAnimation.js';
 import { cinematiqueCombatClassique, positionsCombatClassique } from './rpgCombatClassiqueCinematique.js';
 import { rpgMobaDecalerChiffres } from './rpgMobaImpact.js';
 import { LanguageContext } from '../i18n/LanguageContext';
@@ -8152,9 +8154,11 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const [carteEnVol, setCarteEnVol] = useState(null);
   const [impactEcran, setImpactEcran] = useState(null);
   const [projectilesVisibles, setProjectilesVisibles] = useState([]);
+  const [fauchagesVisibles, setFauchagesVisibles] = useState([]);
   const positionsProjectilesRef = useRef({ duel: null, positions: new Map() });
   useEffect(() => {
     setProjectilesVisibles([]);
+    setFauchagesVisibles([]);
     setImpactsCombatClassique([]);
     positionsProjectilesRef.current = { duel: null, positions: new Map() };
   }, [ecran]);
@@ -9120,6 +9124,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     setCarteEnVol(null);
     setImpactEcran(null);
     setProjectilesVisibles([]);
+    setFauchagesVisibles([]);
     positionsProjectilesRef.current.positions.clear();
     setGelMasseFx(null);
     if (timerGelMasseRef.current) window.clearTimeout(timerGelMasseRef.current);
@@ -11094,6 +11099,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     timerImpactRef.current = null;
     setImpactEcran(null);
     setProjectilesVisibles([]);
+    setFauchagesVisibles([]);
     positionsProjectilesRef.current.positions.clear();
     const token = ++sequenceVolRef.current;
     actionVolRef.current = { token, resoudre: resoudreAction };
@@ -11305,6 +11311,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     instantane.prisesAnimation = instantanePrisesAnimation(etat, rpgPrisesEnCale(etat));
     instantane.combatAnimationIds = new Set((etat.combatAnimations ?? []).map((animation) => animation.id));
     instantane.avatarRects = avatarRects;
+    instantane.casesFauchage = etat.lignes ? positionsCasesFauchage(table) : [];
     return instantane;
   };
 
@@ -11384,6 +11391,15 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     const prises = prisesPourAnimation(duel, avant.prisesAnimation, rpgPrisesEnCale(duel));
     const mouvementReduit = animationsReduites();
     declencherCritiques(animationsCombatNouvelles.filter((animation) => animation.type === 'coup-critique'), avant);
+    const balayages = fauchagesCombat(animationsCombatNouvelles, avant, mouvementReduit);
+    if (balayages.length) {
+      setFauchagesVisibles((courants) => [...courants, ...balayages].slice(-16));
+      const ids = new Set(balayages.map((effet) => effet.id));
+      programmerNettoyageVisuel(() => {
+        setFauchagesVisibles((courants) => courants.filter((effet) => !ids.has(effet.id)));
+      }, dureeAnimation(FAUCHAGE_ANIMATION_DUREE));
+    }
+
     if (!mouvementReduit && animationsCombatNouvelles.some((a) => a.type === 'projectile-combat')) {
       // Attendre le rendu pour mesurer une source qui vient d’arriver. Les
       // victimes et les morts gardent leur emplacement d’avant l’action.
@@ -15828,6 +15844,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           </svg>
         </Fragment>)}
         <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{impactsCombatClassique.map((impact) => impact.annonce).filter(Boolean).join(' ; ')}</p>
+
+        {fauchagesVisibles.map((effet) => <RpgFauchageArc key={effet.id} effet={effet} />)}
 
         {projectilesVisibles.map((tir) => (
           <span key={tir.id} className={`rpg-projectile-combat rpg-projectile-combat--${tir.variante}`}
