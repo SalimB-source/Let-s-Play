@@ -1,4 +1,4 @@
-/* Disque et invitation, posés dans le coin inférieur droit du héros. */
+/* Vignette 3D et invitation encadrée, en bas à droite du héros. */
 .home-album-trigger{
   position:absolute;right:0;bottom:0;z-index:1;
   display:flex;align-items:center;gap:20px;width:min(370px,38%);padding:12px;
@@ -6,27 +6,33 @@
   color:#fff;text-align:left;cursor:pointer;perspective:650px;
 }
 .home-album-trigger:focus-visible,.home-album-dialog-control:focus-visible,.home-album-drag:focus-visible,.home-album-dialog-foot a:focus-visible{outline:3px solid #fff;outline-offset:4px}
-.home-album-record-wrap{flex:none;width:112px;aspect-ratio:1}
-.home-album-record{
-  position:relative;width:100%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
-  background:repeating-radial-gradient(circle,#13131b 0 2px,#3a3b47 3px,#101119 4px,#22232e 5px);
-  border:3px solid #22222b;
-  box-shadow:0 4px 0 #080910,0 8px 0 #15151e,0 18px 20px rgba(0,0,0,.7),inset 0 0 12px #000;
-  transform:rotateX(16deg) rotateY(-18deg) rotateZ(-12deg);
+.home-album-tile-wrap{flex:none;width:112px;aspect-ratio:1}
+.home-album-tile{
+  position:relative;width:100%;aspect-ratio:1;display:grid;place-items:center;
+  overflow:hidden;border:2px solid rgba(255,224,239,.85);border-radius:8px;
+  background:#29202d;
+  box-shadow:0 3px 0 #9e547b,0 6px 0 #552d4e,0 9px 0 #211629,0 18px 26px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,255,255,.25);
+  transform:rotateX(10deg) rotateY(-15deg) rotateZ(-4deg);
   transition:transform .25s,filter .25s;
 }
-.home-album-record::after{
-  content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;
-  background:conic-gradient(from calc(20deg + var(--vinyl-glare-angle, 0deg)),transparent 5%,rgba(255,255,255,.19) 14%,transparent 24%,transparent 48%,rgba(255,255,255,.1) 55%,transparent 65%);
+.home-album-tile-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 28%;display:block}
+.home-album-tile::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(calc(140deg + var(--album-tile-glare-angle, 0deg)),rgba(255,255,255,.18),transparent 40%,rgba(17,5,23,.4));
 }
-.home-album-trigger:hover .home-album-record{transform:translate3d(var(--vinyl-shift-x, 0px), calc(-7px + var(--vinyl-shift-y, 0px)), 0) rotateX(calc(9deg + var(--vinyl-tilt-x, 0deg))) rotateY(calc(-12deg + var(--vinyl-tilt-y, 0deg))) rotateZ(2deg);filter:drop-shadow(0 7px 12px rgba(255,115,190,.3))}
-.home-album-record-label{
-  width:48%;aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  background:linear-gradient(155deg,#ffb176,#e6499e 58%,#42398c);border:1px solid rgba(255,255,255,.4);
-  font-family:var(--display);color:#fff;line-height:.85;text-shadow:0 1px 4px #441333;
+.home-album-tile-play{
+  position:relative;z-index:1;width:44%;aspect-ratio:1;display:grid;place-items:center;
+  border:1px solid rgba(255,255,255,.86);border-radius:50%;background:rgba(15,8,25,.66);
+  box-shadow:0 3px 12px rgba(0,0,0,.45);color:#fff;
 }
-.home-album-record-label b{font-size:14px;letter-spacing:.02em}.home-album-record-label strong{font-size:19px}.home-album-record-label small{font:700 5px/1 var(--mono);margin-top:3px}
-.home-album-trigger-copy{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;text-shadow:0 2px 6px #000,0 0 14px #000}
+.home-album-tile-play svg{width:60%;height:60%;fill:currentColor;transform:translateX(1px)}
+.home-album-trigger:hover .home-album-tile{transform:translate3d(var(--album-tile-shift-x, 0px), calc(-7px + var(--album-tile-shift-y, 0px)), 0) rotateX(calc(7deg + var(--album-tile-tilt-x, 0deg))) rotateY(calc(-10deg + var(--album-tile-tilt-y, 0deg))) rotateZ(0deg);filter:drop-shadow(0 7px 12px rgba(255,115,190,.3))}
+.home-album-trigger-copy{
+  display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;
+  padding:12px 14px;border:1px solid rgba(255,190,224,.65);border-radius:6px;
+  background:rgba(13,9,24,.85);box-shadow:0 7px 20px rgba(0,0,0,.4),inset 0 1px rgba(255,255,255,.12);
+  text-shadow:0 2px 6px #000;
+}
 .home-album-trigger-copy small{font:700 9px/1.2 var(--mono);letter-spacing:.12em;color:#ff9acb}
 .home-album-trigger-copy strong{font:800 15px/1.18 var(--display);text-transform:uppercase;letter-spacing:.02em}
 .home-album-trigger-copy > span{font:700 10px/1.2 var(--mono);color:#f6d45e;text-transform:uppercase;letter-spacing:.07em}
@@ -68,15 +74,16 @@
 .home-album-dialog-foot a:hover{text-decoration:underline}
 @media(max-width:1050px){
   .home-album-trigger{position:relative;right:auto;bottom:auto;width:min(370px,100%);margin:28px 0 0 auto}
-  .home-album-record-wrap{width:84px}
+  .home-album-tile-wrap{width:84px}
 }
 @media(max-width:600px), (hover:none) and (pointer:coarse) and (max-device-width:600px), (hover:none) and (pointer:coarse) and (orientation:portrait){
   .home-album-trigger{width:min(300px,100%);padding:9px;gap:10px;margin-top:20px}
-  .home-album-record-wrap{width:68px}.home-album-record-label b{font-size:10px}.home-album-record-label strong{font-size:14px}.home-album-record-label small{font-size:4px}
+  .home-album-tile-wrap{width:68px}
+  .home-album-trigger-copy{padding:9px 10px}
   .home-album-trigger-copy strong{font-size:12px}.home-album-trigger-copy small,.home-album-trigger-copy > span{font-size:9px}
   .home-album-dialog-head,.home-album-dialog-foot{padding:12px 14px}
   .home-album-dialog-head strong{font-size:14px}
   .home-album-dialog--mini{right:12px;bottom:76px;width:min(300px,calc(100% - 24px));max-height:calc(100dvh - 24px)}
   .home-album-dialog--mini .home-album-dialog-head strong{font-size:11px}
 }
-@media(prefers-reduced-motion:reduce){.home-album-record{transition:none}.home-album-trigger:hover .home-album-record{transform:rotateX(16deg) rotateY(-18deg) rotateZ(-12deg)}}
+@media(prefers-reduced-motion:reduce){.home-album-tile{transition:none}.home-album-trigger:hover .home-album-tile{transform:rotateX(10deg) rotateY(-15deg) rotateZ(-4deg)}}

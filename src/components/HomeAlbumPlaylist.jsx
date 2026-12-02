@@ -152,7 +152,7 @@ export function AlbumPlaylistProvider({ children }) {
 }
 
 // Le conteneur ne bouge pas : son rectangle est stable pendant l'inclinaison.
-function moveRecord(event) {
+function moveTile(event) {
   if (event.pointerType !== 'mouse' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
   const bounds = event.currentTarget.getBoundingClientRect();
   if (!bounds.width || !bounds.height) return;
@@ -160,16 +160,16 @@ function moveRecord(event) {
   const x = clamp((event.clientX - bounds.left) / bounds.width * 2 - 1);
   const y = clamp((event.clientY - bounds.top) / bounds.height * 2 - 1);
   const style = event.currentTarget.style;
-  style.setProperty('--vinyl-tilt-x', `${(-y * 12).toFixed(2)}deg`);
-  style.setProperty('--vinyl-tilt-y', `${(x * 12).toFixed(2)}deg`);
-  style.setProperty('--vinyl-shift-x', `${(x * 4).toFixed(2)}px`);
-  style.setProperty('--vinyl-shift-y', `${(y * 4).toFixed(2)}px`);
-  style.setProperty('--vinyl-glare-angle', `${(x * 30).toFixed(2)}deg`);
+  style.setProperty('--album-tile-tilt-x', `${(-y * 12).toFixed(2)}deg`);
+  style.setProperty('--album-tile-tilt-y', `${(x * 12).toFixed(2)}deg`);
+  style.setProperty('--album-tile-shift-x', `${(x * 4).toFixed(2)}px`);
+  style.setProperty('--album-tile-shift-y', `${(y * 4).toFixed(2)}px`);
+  style.setProperty('--album-tile-glare-angle', `${(x * 30).toFixed(2)}deg`);
 }
 
-function resetRecord(event) {
+function resetTile(event) {
   const style = event.currentTarget.style;
-  ['--vinyl-tilt-x', '--vinyl-tilt-y', '--vinyl-shift-x', '--vinyl-shift-y', '--vinyl-glare-angle'].forEach((name) => style.removeProperty(name));
+  ['--album-tile-tilt-x', '--album-tile-tilt-y', '--album-tile-shift-x', '--album-tile-shift-y', '--album-tile-glare-angle'].forEach((name) => style.removeProperty(name));
 }
 
 export default function HomeAlbumPlaylist() {
@@ -178,7 +178,12 @@ export default function HomeAlbumPlaylist() {
   const copy = t.home.albumPlaylist;
   return (
     <button type="button" className="home-album-trigger" onClick={open} aria-haspopup="dialog" aria-expanded={mode !== 'closed'}>
-      <span className="home-album-record-wrap" aria-hidden="true" onPointerMove={moveRecord} onPointerLeave={resetRecord}><span className="home-album-record"><span className="home-album-record-label"><b>GTA</b><strong>VI</strong><small>THE ALBUM</small></span></span></span>
+      <span className="home-album-tile-wrap" aria-hidden="true" onPointerMove={moveTile} onPointerLeave={resetTile}>
+        <span className="home-album-tile">
+          <img className="home-album-tile-image" src={`${import.meta.env.BASE_URL}gta6-jason-lucia-hero-portrait.jpg`} alt="" decoding="async" />
+          <span className="home-album-tile-play"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 4.5 20 12 8 19.5Z" /></svg></span>
+        </span>
+      </span>
       <span className="home-album-trigger-copy"><small>{copy.kicker}</small><strong>{copy.cta}</strong><span>{copy.play} <b aria-hidden="true">▶</b></span></span>
     </button>
   );
