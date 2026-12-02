@@ -20,6 +20,7 @@ import {
 import ConsoleLogo from '../components/ConsoleLogo';
 import TopGamePill from '../components/TopGamePill';
 import SignupProtection from '../components/SignupProtection';
+import { GoogleLogo } from '../components/SocialLogos';
 import FriendsHubSection from '../friends/FriendsHubSection';
 import QuizGlobalRank from '../quizzes/QuizGlobalRank';
 import { DEMO_PROFILES } from '../auth/demoProfiles';
@@ -632,6 +633,7 @@ export default function Auth({ initialMode = '' }) {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [oauthBusy, setOauthBusy] = useState(false);
   const [showResend, setShowResend] = useState(false);
   const [isRecovery, setIsRecovery] = useState(() => new URLSearchParams(location.hash.slice(1)).get('type') === 'recovery');
   const [connectedPopup, setConnectedPopup] = useState(false);
@@ -918,6 +920,42 @@ export default function Auth({ initialMode = '' }) {
       setError(describeAuthError(resendError, t, t.error));
     } else {
       setMessage(t.resendSent);
+    }
+  };
+
+  // Google OAuth — Supabase redirects the browser to Google, which returns
+  // to /auth (authRedirectUrl) with the session; the effects above then send
+  // the player home. No CAPTCHA here: Turnstile only guards the password
+  // flows. The "Linked player" achievement is recorded by AchievementTracker
+  // from the returned session, not here.
+  const signInWithGoogle = async () => {
+    setMessage('');
+    setError('');
+    setShowResend(false);
+    if (!configured || !supabase) {
+      setError(t.unavailable);
+      return;
+    }
+    setOauthBusy(true);
+    try {
+      const { error: oauthError } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: authRedirectUrl(),
+          queryParams: {
+            access_type: 'offline',
+            prompt: 'consent',
+          },
+        },
+      });
+      if (oauthError) {
+        setError(describeAuthError(oauthError, t, t.error));
+      }
+      // Success: the browser is leaving for Google — nothing to navigate to.
+    } catch (e) {
+      setError(describeAuthError(e, t, t.error));
+    } finally {
+      setOauthBusy(false);
     }
   };
 
@@ -1307,6 +1345,11 @@ export default function Auth({ initialMode = '' }) {
   // UNAUTHENTICATED / LOGIN & SIGNUP VIEW
   // --------------------------------------------------------------------------
   const showDemoBox = mode === 'signup' || mode === 'signin';
+  // Social sign-in is offered on the same two forms as the demo preview —
+  // never on password recovery or the new-password form. `isRecovery` is
+  // known on first paint (from the URL hash), so the button stays hidden
+  // even before the recovery effect flips the mode to 'update'.
+  const showSocials = !isRecovery && (mode === 'signup' || mode === 'signin');
   const showConfirm = mode === 'signup' || mode === 'update';
   const missingConfig = [
     supabaseConfigStatus.hasUrl ? null : 'VITE_SUPABASE_URL',
@@ -1417,6 +1460,28 @@ export default function Auth({ initialMode = '' }) {
           >
             {t.resend} ↻
           </button>
+        )}
+
+        {/* GOOGLE OAUTH — same session flow as the email form, via redirect */}
+        {showSocials && (
+          <>
+            <div className="auth-divider">{t.or}</div>
+            <div className="auth-socials">
+              <button
+                type="button"
+                className="auth-social-btn"
+                onClick={signInWithGoogle}
+                disabled={oauthBusy || busy}
+              >
+                {oauthBusy ? (
+                  <span className="auth-btn-spinner" aria-hidden="true" />
+                ) : (
+                  <GoogleLogo size={20} />
+                )}
+                {t.google}
+              </button>
+            </div>
+          </>
         )}
 
         {/* DEMO / PREVIEW ACCESS CARD — masqué quand aucun profil de démo n'est configuré */}
