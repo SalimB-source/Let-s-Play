@@ -246,7 +246,7 @@ export function renderRequestsTab({ incoming = [], outgoing = [], lang = 'fr' } 
   ));
 }
 
-/** Le bouton flottant reste absent, mais un profil ami ouvre toujours le fil. */
+/** Le lanceur rouvre la fenêtre, et le profil ami ouvre toujours le fil. */
 export async function checkDockSansLanceur(assert) {
   window.localStorage.clear();
   window.localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(DEMO_PROFILE_FIXTURES.vortex));
@@ -256,23 +256,61 @@ export async function checkDockSansLanceur(assert) {
   const root = createRoot(node);
   try {
     await act(async () => root.render(createApp('/profile/demo-player-3105', { lang: 'fr' })));
-    assert.equal(node.querySelector('.social-launcher'), null);
-    assert.equal(document.body.classList.contains('has-messages-dock'), false);
+    const launcher = node.querySelector('.social-launcher');
+    assert.ok(launcher, 'le lanceur est visible');
+    assert.equal(launcher.getAttribute('aria-expanded'), 'false');
+    assert.equal(document.body.classList.contains('has-messages-dock'), true);
+    await act(async () => launcher.click());
+    assert.ok(node.querySelector('.social-panel'), 'le lanceur ouvre la fenêtre');
+    assert.equal(launcher.getAttribute('aria-expanded'), 'true');
+    await act(async () => launcher.click());
+    assert.equal(node.querySelector('.social-panel'), null, 'le lanceur referme la fenêtre');
     const message = node.querySelector('button.message-btn:not(:disabled)');
     assert.ok(message, 'le profil ami garde son bouton Message');
     await act(async () => message.click());
     assert.ok(node.querySelector('.social-panel .messages-thread'), 'le fil reste accessible');
-    assert.equal(node.querySelector('.social-launcher'), null);
+    assert.ok(node.querySelector('.social-launcher'));
     assert.equal(document.body.classList.contains('social-dock-open'), true);
     const close = node.querySelector('.social-panel .social-tool[aria-label="Fermer"]');
     assert.ok(close, 'la fenêtre conserve son bouton de fermeture');
     await act(async () => close.click());
     assert.equal(node.querySelector('.social-panel'), null);
-    assert.equal(node.querySelector('.social-launcher'), null);
-    assert.equal(document.body.classList.contains('has-messages-dock'), false);
+    assert.ok(node.querySelector('.social-launcher'));
+    assert.equal(document.body.classList.contains('has-messages-dock'), true);
   } finally {
     await act(async () => root.unmount());
     node.remove();
+  }
+}
+
+/** Visiteur et téléphone : le lanceur mène à la page de messagerie. */
+export async function checkLauncherNavigation(assert) {
+  const originalMatchMedia = window.matchMedia;
+  window.scrollTo = () => {};
+  try {
+    for (const { mobile, demo } of [{ mobile: false, demo: false }, { mobile: true, demo: true }]) {
+      window.localStorage.clear();
+      if (demo) window.localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(DEMO_PROFILE_FIXTURES.vortex));
+      window.matchMedia = () => ({ matches: mobile, addEventListener() {}, removeEventListener() {} });
+      const node = document.createElement('div');
+      document.body.append(node);
+      const root = createRoot(node);
+      try {
+        await act(async () => root.render(createApp('/auth', { lang: 'fr' })));
+        const launcher = node.querySelector('.social-launcher');
+        assert.ok(launcher, 'le lanceur existe');
+        await act(async () => launcher.click());
+        assert.ok(node.querySelector('.messages-page'), 'ouvre la page messages');
+        assert.equal(node.querySelector('.social-launcher'), null, 'pas de lanceur en double sur la page');
+        if (!demo) assert.ok(node.querySelector('.messages-page-guest'), 'invite le visiteur à se connecter');
+      } finally {
+        await act(async () => root.unmount());
+        node.remove();
+      }
+    }
+  } finally {
+    window.matchMedia = originalMatchMedia;
+    window.localStorage.clear();
   }
 }
 
