@@ -48,14 +48,14 @@ function DemoNotFound({ id }) {
 const PROFILE_TOP_GAMES_LIMIT = MAX_TESTED_GAMES;
 
 /**
- * TOP 10 des jeux du profil : podium coloré, puis sept jeux standards.
+ * TOP 3 des jeux du profil : les trois jeux sont au podium coloré.
  * Le filtre par console reste caché tant que le joueur n'a pas demandé à
  * modifier l'affichage.
  */
 function TopGamesRow({
   games,
-  heading = 'Ton TOP 10 des jeux all-time',
-  sub = 'Tes 10 jeux préférés, toutes générations confondues.',
+  heading = 'Ton TOP 3 des jeux all-time',
+  sub = 'Tes 3 jeux préférés, toutes générations confondues.',
   emptyText = null,
   editable = false,
 }) {
@@ -98,7 +98,7 @@ function TopGamesRow({
           <p>{sub}</p>
         </div>
         {editable && (
-          <div className="player-games-actions" aria-label="Actions du TOP 10">
+          <div className="player-games-actions" aria-label="Actions du TOP 3">
             <button
               type="button"
               className={`player-games-action-btn${isEditing ? ' active' : ''}`}
@@ -112,7 +112,7 @@ function TopGamesRow({
       </div>
 
       {editable && isEditing && list.length > 0 && platformsRepresented.length > 1 && (
-        <div className="player-profile-games-filter-bar" role="tablist" aria-label="Filtrer le TOP 10 par console">
+        <div className="player-profile-games-filter-bar" role="tablist" aria-label="Filtrer le TOP 3 par console">
           <button
             type="button"
             className={`player-games-filter-btn${activeFilter === 'ALL' ? ' active' : ''}`}
@@ -153,7 +153,7 @@ function TopGamesRow({
         <p className="player-empty-note">
           {list.length > 0
             ? 'Aucun jeu correspondant à cette console.'
-            : (emptyText || 'Aucun jeu dans ton TOP 10 pour l’instant.')}
+            : (emptyText || 'Aucun jeu dans ton TOP 3 pour l’instant.')}
         </p>
       )}
       {!editable && list.length > 3 && (
@@ -384,11 +384,11 @@ export default function Profile() {
             )}
           </div>
 
-          {/* TOP 10 — les dix premiers jeux sélectionnés dans le hub */}
+          {/* TOP 3 — les trois premiers jeux sélectionnés dans le hub */}
           <TopGamesRow
             games={ownGames}
             editable
-            emptyText="Aucun jeu dans ton TOP 10 pour l’instant — ajoute-les depuis ton hub."
+            emptyText="Aucun jeu dans ton TOP 3 pour l’instant — ajoute-les depuis ton hub."
           />
 
           <div className="player-actions-card">
