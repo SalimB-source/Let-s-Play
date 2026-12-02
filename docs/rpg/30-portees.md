@@ -5,24 +5,32 @@
 > contre le sorcier et le survol. Les créatures **avancent** désormais — c'est ce
 > qui rend la portée jouable : voir [`36-avancee.md`](36-avancee.md).
 
-## La règle actuelle : aucune attaque diagonale
+## La règle actuelle : l'arc de la mêlée
 
-En duel classique et en PvP, une créature ne peut **jamais attaquer une
-créature située en diagonale**, même avec À distance, Attaque ciblée, Envol
-ou Infiltration. Un Défenseur diagonal n'est pas une cible légale et n'impose
-pas sa priorité à l'attaquant.
+En duel classique et en PvP, une **mêlée frappe les trois cases de la rangée
+qui lui fait face** : la sienne et les deux diagonales qui l'encadrent. Une
+empreinte large élargit l'arc d'autant. Rien derrière elle, rien à deux
+rangées, rien à côté d'elle sur sa propre rangée — et l'arc suit la rangée
+qu'elle occupe réellement (`campPose`), pas sa ligne d'origine.
+
+**À distance et Attaque ciblée gardent la colonne stricte** : un tireur choisit
+sa ligne de tir, il ne balaye pas devant lui. Envol et Infiltration n'élargissent
+jamais la portée non plus. Un Défenseur pris dans l'arc d'une mêlée impose sa
+priorité comme un Défenseur aligné (Infiltration conserve son exception) ; hors
+de l'arc, il ne couvre personne.
 
 Le ciblage classique conserve ses règles de colonne, d'écran du front et de
-frappe directe. Attaque ciblée peut passer le front, mais pas viser en
-diagonale. Une diagonale signifie des rangées absolues différentes et aucune
-colonne occupée en commun : une créature large reste alignée si son empreinte
-recoupe celle de la cible. La position réelle (`campPose`) est prise en compte.
+frappe directe : chaque diagonale est filtrée par la ligne de **sa propre**
+colonne, le front adverse abrite donc toujours son fond. Une diagonale signifie
+des rangées absolues différentes et aucune colonne occupée en commun : une
+créature large reste alignée si son empreinte recoupe celle de la cible.
 
 Les utilitaires de portée conservent leurs limites : mêlée **1 case**, À
-distance et Attaque ciblée **2 cases**, avec le filtre anti-diagonale en plus.
-Ce filtre ne change ni la distance de grille, ni les déplacements, ni la portée
-des effets. Une case occupée n'est pas une cible : on frappe une **créature**.
-En Conquête, les règles d'attaque restent celles des voies.
+distance et Attaque ciblée **2 cases**, avec le filtre anti-diagonale en plus —
+celui des **effets**, pas celui de l'arc. Ce filtre ne change ni la distance de
+grille, ni les déplacements, ni la portée des effets. Une case occupée n'est
+pas une cible : on frappe une **créature**. En Conquête, les règles d'attaque
+restent celles des voies.
 
 ### Fauchage et Hache du faucheur
 
@@ -156,7 +164,8 @@ voies, pas des cases — sa portée d'effet n'y est pas opposée.
 
 | Endroit | Ce qu'il fait |
 |---|---|
-| `rpgCiblesIndividuellesClassique` | applique les règles de colonne, de front et de priorité, sans diagonale |
+| `rpgCiblesIndividuellesClassique` | applique les règles de colonne, de front et de priorité, plus l'arc de la mêlée |
+| `meleeFrappeEnDiagonale` | l'arc d'un corps à corps : la rangée d'en face, à une colonne près |
 | `rpgDeclarerAttaqueIndividuelleClassique` | revérifie la même liste au moment du clic — pas de cible périmée |
 | `rpgAttaquerSorcier` | passe `cote` à `attaqueDirecteSurLesLignes` |
 | `casesAPortee` | la matière du survol (`rpg-survol-portee`) |
@@ -196,5 +205,6 @@ tir, cible hors d'atteinte) · `tests/rpg-lignes-duel.test.js` (13) ·
 `npm run check:rpg-lignes` (34) · `npm run check:rpg-classique-individuel` (64).
 
 
-Régressions de la règle anti-diagonale et de la hache :
-`node --test tests/rpg-attaque-diagonale-defenseur.test.js tests/rpg-distance-diagonale.test.js tests/rpg-portees.test.js tests/rpg-hache-faucheur.test.js tests/rpg-fauchage-overkill.test.js`.
+Régressions de l'arc de mêlée, des diagonales d'effet et de la hache :
+`node --test tests/rpg-attaque-diagonale-defenseur.test.js tests/rpg-distance-diagonale.test.js tests/rpg-portees.test.js tests/rpg-hache-faucheur.test.js tests/rpg-fauchage-overkill.test.js`
+(25 · 10 · 9 · 8 · 7).

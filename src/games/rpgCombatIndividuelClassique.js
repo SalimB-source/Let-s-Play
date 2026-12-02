@@ -1,6 +1,6 @@
 import { largeurEntite } from './rpgEmpreinteBase.js';
 import { rpgConsommerInfiltration, rpgAttaquantPourInfiltration } from './rpgInfiltration.js';
-import { attaqueEnDiagonale, colonneDeCaseLocale } from './rpgChamp.js';
+import { attaqueEnDiagonale, campPoseDe, colonneDeCaseLocale, meleeFrappeEnDiagonale } from './rpgChamp.js';
 import { frappeSansReponse, peutViserEnCombat } from './rpgClairvoyance.js';
 import { estDefenseur } from './rpgDefenseur.js';
 import { attaqueDirecteSurLesLignes, champMax, filtreLigne, lignesActives } from './rpgLignes.js';
@@ -39,28 +39,55 @@ function ecartColonnes(duel, coteA, a, coteB, b) {
   const lb = lignesActives(duel) ? largeurEntite(b) : 1;
   return Math.max(0, ca - (cb + lb - 1), cb - (ca + la - 1));
 }
+/** L'arc d'un corps à corps : les deux cases qui l'encadrent, sur la rangée qui
+ *  lui fait face. Une mêlée frappe donc les trois cases devant elle — sa
+ *  colonne et ses deux diagonales. Ni un tireur ni une Attaque ciblée n'y ont
+ *  droit : eux gardent la colonne stricte. */
+function arcDeMelee(cote, attaquant, adv, cible) {
+  if (attaquant.distance || attaquant.coupRapide) return false;
+  return meleeFrappeEnDiagonale(attaquant, cote, cible, adv);
+}
+
 function optionsAttaque(duel, cote, attaquant, ciblee) {
   const adv = autre(cote);
-  // Aucun mot-clé (Envol, Attaque ciblée, Défenseur…) n'autorise une
-  // attaque en diagonale. Lire la case réelle, y compris chez l'adversaire.
+  // Lire la case réelle, y compris chez l'adversaire : une créature qui a
+  // franchi la médiane ne vise plus depuis sa ligne d'origine.
   const position = (e, camp) => Number.isInteger(e.emplacement) ? e
     : { ...e, emplacement: duel[camp].creatures.findIndex(candidate => candidate.id === e.id) };
-  const adversaires = (duel[adv]?.creatures ?? []).filter(e => (creature(e) || rpgSiteEveille(e))
-    && ((!lignesActives(duel) && duel.modeMana !== RPG_MODE_MANA_ESSAI)
-      || !attaqueEnDiagonale(position(attaquant, cote), cote, position(e, adv), adv)));
+  const source = position(attaquant, cote);
+  const plateau = lignesActives(duel) || duel.modeMana === RPG_MODE_MANA_ESSAI;
+  // Envol, Infiltration et priorité Défenseur n'élargissent jamais la portée.
+  // La seule diagonale qui existe est celle de la mêlée, et l'Attaque ciblée
+  // n'y a pas droit : elle choisit sa proie, elle ne balaye pas devant elle.
+  const dansArc = (cible) => arcDeMelee(cote, source, adv, cible);
+  const adversaires = (duel[adv]?.creatures ?? []).filter((e) => {
+    if (!(creature(e) || rpgSiteEveille(e))) return false;
+    if (!plateau || !attaqueEnDiagonale(source, cote, position(e, adv), adv)) return true;
+    return !ciblee && dansArc(position(e, adv));
+  });
   const colonneAttaquant = colonne(duel, cote, attaquant);
   const dansColonne = adversaires.filter((e) => ecartColonnes(duel, cote, attaquant, adv, e) === 0);
   const atteignablesColonne = dansColonne.filter((e) => accessible(attaquant, e, ciblee));
   const possiblesColonne = lignesActives(duel) ? filtreLigne(attaquant, atteignablesColonne, atteignablesColonne) : atteignablesColonne;
-  // La priorité Défenseur ne rend jamais une diagonale attaquable.
-  // Infiltration ignore cette priorité sans gagner de nouvelles cibles.
+  // Les deux diagonales de la mêlée. Le front adverse protège toujours le fond
+  // de sa propre colonne, en diagonale comme dans l'axe : chaque diagonale est
+  // filtrée par la ligne de sa propre colonne.
+  const diagonales = adversaires.filter((e) => dansArc(position(e, adv))
+    && accessible(attaquant, e, ciblee)
+    && (!lignesActives(duel) || filtreLigne(attaquant, adversaires.filter((autre) =>
+      ecartColonnes(duel, adv, autre, adv, e) === 0 && campPoseDe(autre, adv) === campPoseDe(e, adv)
+      && accessible(attaquant, autre, ciblee)), [e]).includes(e)));
+  // Un Défenseur à une colonne ou moins impose sa priorité : dans l'axe, sur
+  // la diagonale que la mêlée vient d'ouvrir, ou à côté de l'attaquant sur sa
+  // propre rangée. Hors de portée, il ne couvre personne. Infiltration ignore
+  // cette priorité sans gagner de nouvelles cibles.
   const prioritaires = attaquant.infiltration ? [] : adversaires.filter((e) => estDefenseur(e)
     && colonneAttaquant !== null && colonne(duel, adv, e) !== null
     && ecartColonnes(duel, cote, attaquant, adv, e) <= 1
     && accessible(attaquant, e, ciblee));
   const possibles = ciblee
     ? adversaires.filter((e) => accessible(attaquant, e, true))
-    : adversaires.filter((e) => possiblesColonne.includes(e) || prioritaires.includes(e));
+    : adversaires.filter((e) => possiblesColonne.includes(e) || diagonales.includes(e) || prioritaires.includes(e));
   // Seuls les adversaires réellement attaquables peuvent couvrir le sorcier.
   const directe = prioritaires.length === 0 && (possiblesColonne.length === 0
     || attaqueDirecteSurLesLignes(duel, attaquant, dansColonne, possiblesColonne, cote));
@@ -76,7 +103,7 @@ export function rpgDefenseursPrioritairesClassique(duel, cote, attaquantId) {
   return optionsAttaque(duel, cote, source, Boolean(attaquant.coupRapide)).prioritaires;
 }
 
-/** Cibles du duel classique et PvP : colonne, sans aucune attaque diagonale. */
+/** Cibles du duel classique et PvP : la colonne, plus les deux diagonales d’un corps à corps. */
 export function rpgCiblesIndividuellesClassique(duel, cote, attaquantId) {
   if (!soloClassique(duel, cote)) return { cibles: [], directe: false };
   const attaquant = duel[cote]?.creatures.find((e) => e.id === attaquantId);
