@@ -130,7 +130,7 @@ export default function Reviews(){
               <article className="written-review-card" key={review.slug}>
                 <Link className="written-review-link" to={review.route}>
                   <div className="written-review-image">
-                    <img src={review.image} alt={review.alt} />
+                    <img src={review.image} alt={review.alt} style={review.imagePosition ? { objectPosition: review.imagePosition } : undefined} />
                     <span className="written-review-image-credit">VISUEL OFFICIEL · {credit}</span>
                     <span className="written-review-score" aria-label={`${scoreScope} : ${scoreLabel(review.score, lang)} sur 10`}>
                       <small>NOTRE NOTE</small>
