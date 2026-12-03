@@ -48,6 +48,7 @@ test('Conquête : menus du Défenseur, de la créature et du site, avec envoi au
     assert.equal(document.querySelector('.rpg-card__effet-btn--atk'), null);
     await click(document.querySelector('.rpg-card__effet-btn--oeil'));
     assert.equal(pose.entite.contrePrepare, true);
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 220)); }); // le menu se replie en s'animant
     assert.equal(document.querySelector('.rpg-card__effet-menu'), null, 'le contre préparé verrouille les actions');
     pose.entite.contrePrepare = false; // Autre état : créature libre de sacrifier.
     await render();
@@ -71,6 +72,7 @@ test('Conquête : menus du Défenseur, de la créature et du site, avec envoi au
     assert.equal(document.querySelector('.rpg-card__effet-btn--effet'), null);
     await click(document.querySelector('.rpg-card__effet-btn--defense'));
     assert.equal(chien.entite.defensePreparee, true); assert.equal(chien.entite.bouclier, 0);
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 220)); }); // le menu se replie en s'animant
     assert.equal(document.querySelector('.rpg-card__effet-menu'), null, 'la défense préparée verrouille les actions');
     chien.entite.defensePreparee = false; // Tester séparément le sacrifice volontaire.
     await render();

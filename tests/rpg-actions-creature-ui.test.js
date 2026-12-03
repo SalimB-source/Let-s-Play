@@ -5,6 +5,10 @@ import { createRoot } from 'react-dom/client';
 import { JSDOM } from 'jsdom';
 import { createServer } from 'vite';
 
+/** La fermeture du menu d'actions est animée : le menu se replie (fondu +
+ *  échelle) pendant `DUREE_FERMETURE_MENU_ACTIONS` avant de disparaître. */
+const attendreRepli = async () => { await act(async () => { await new Promise(resolve => setTimeout(resolve, 220)); }); };
+
 test('les actions de créature restent indépendantes de la carte, même équipée et prisonnière', async () => {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost/', pretendToBeVisual: true });
   const keys = ['window', 'document', 'navigator', 'HTMLElement', 'Element', 'Node', 'IS_REACT_ACT_ENVIRONMENT'];
@@ -79,6 +83,8 @@ test('les actions de créature restent indépendantes de la carte, même équip�
         assert.equal(armes, 1);
       }
       await render(entity, false);
+      assert.ok(document.querySelector('.rpg-card__effet-menu[data-sortie]'), 'la fermeture se replie avant de disparaître');
+      await attendreRepli();
       assert.equal(document.querySelector('.rpg-card__effet-menu'), null);
     }
     assert.equal(attaques, 2); assert.equal(activations, 2); assert.equal(ferme, 2);
@@ -101,6 +107,7 @@ test('les actions de créature restent indépendantes de la carte, même équip�
     await render(entite);
     assert.ok(document.querySelector('.rpg-card__effet-btn--atk'), 'le bouton revient si Défenseur est retiré');
     await render(entite, true, false);
+    await attendreRepli();
     assert.equal(document.querySelector('.rpg-card__effet-menu'), null, 'action indisponible');
     let envois = 0, preparations = 0, defenses = 0;
     const renderActions = (entity, moba = null, defensePossible = true) => act(async () => root.render(React.createElement('div', { className: 'rpg-battle' },
@@ -174,6 +181,8 @@ test('duel PvP : ouvrir puis choisir attaque ou effet de Salem', async () => {
     await click(carte());
     assert.ok(document.querySelector('.rpg-card__effet-menu'));
     await click(document.querySelector('.rpg-card__effet-btn--atk'));
+    assert.ok(document.querySelector('.rpg-card__effet-menu[data-sortie]'), 'attaque choisie : le menu se referme en s’animant');
+    await attendreRepli();
     assert.equal(document.querySelector('.rpg-card__effet-menu'), null, 'attaque choisie, menu fermé');
     assert.equal(intentions.some(i => i.type === 'activer'), false);
     // Revenir à l’état initial, puis choisir l’effet de Salem, qui ne demande plus de cible.
@@ -181,6 +190,8 @@ test('duel PvP : ouvrir puis choisir attaque ou effet de Salem', async () => {
     await act(async () => root.render(React.createElement(Page, { pvp: { vue: duel, seq: 1, onIntention: async i => { intentions.push(i); return { ok: true }; }, onQuitter() {}, onAbandon() {} } })));
     await click(carte());
     await click(document.querySelector('.rpg-card__effet-btn--effet'));
+    assert.ok(document.querySelector('.rpg-card__effet-menu[data-sortie]'), 'effet choisi : le menu se referme en s’animant');
+    await attendreRepli();
     assert.equal(document.querySelector('.rpg-card__effet-menu'), null);
     assert.ok(intentions.some(i => i.type === 'activer' && i.entiteId === pose.entite.id && i.cibleId === null), JSON.stringify(intentions));
 
@@ -195,6 +206,7 @@ test('duel PvP : ouvrir puis choisir attaque ou effet de Salem', async () => {
     assert.equal(document.querySelector('.rpg-card__effet-btn--atk'), null);
     await click(document.querySelector('.rpg-card__effet-btn--oeil'));
     assert.ok(intentions.some(i => i.type === 'preparer-contre' && i.entiteId === garde.id));
+    await attendreRepli(); // le menu du Garde a fini de se replier : plus de commande fantôme
     await click(document.querySelector('[data-entity-id="chien-test"]'));
     assert.ok(document.querySelector('.rpg-card__effet-btn--atk'));
     assert.equal(document.querySelector('.rpg-card__effet-btn--effet'), null);
