@@ -5797,6 +5797,23 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
       duel.log.push(`${source?.name ?? 'La capacité'} détruit le terrain adverse ${carteTerrain?.name ?? terrainDetruit.carteId}.`);
       return;
     }
+    case 'detruire-site-legendaire': {
+      const source = duel[cote].creatures.find((entite) => entite.id === sauf);
+      const idx = duel[adv].creatures.findIndex((entite) => {
+        const carte = cardById(entite.carteId);
+        return carte?.kind === 'site' && carte.typeLine?.toLowerCase().includes('légendaire')
+          && (!cibleId || entite.id === cibleId);
+      });
+      if (idx === -1) {
+        duel.log.push(`${source?.name ?? 'La capacité'} arrive, mais aucun site légendaire adverse n’est en jeu.`);
+        return;
+      }
+      const [siteDetruit] = duel[adv].creatures.splice(idx, 1);
+      duel[adv].cimetiere.push(siteDetruit.carteId);
+      journaliserDestruction(duel, { id: siteDetruit.id }, sourceElement);
+      duel.log.push(`${source?.name ?? 'La capacité'} détruit le site légendaire ${siteDetruit.name}.`);
+      return;
+    }
     case 'degats': {
       if (effet.degatsAdjacents && cibleId) {
         const cible = duel[campCible]?.creatures.find(e => e.id === cibleId);
@@ -11476,6 +11493,27 @@ export function rpgFinDeTour(duel) {
   for (const entite of duel[duel.tour].creatures) {
     delete entite.repriseAttaqueIndividuelle;
     delete entite.repriseInfiltrationAnnoncee;
+  }
+  // Effets de fin de tour des créatures du joueur actif (ex. dégâts autour).
+  for (const entite of [...duel[duel.tour].creatures]) {
+    const finTour = cardById(entite.carteId)?.finTour;
+    if (finTour?.type !== 'degats-autour' || entite.pv <= 0) continue;
+    const posSource = positionDe(entite, duel.tour);
+    if (!posSource) continue;
+    const amount = finTour.amount ?? 2;
+    let touches = 0;
+    for (const camp of ['joueur', 'sorcier']) {
+      for (const autre of duel[camp].creatures) {
+        if (autre.id === entite.id || estSite(autre) || autre.pv <= 0) continue;
+        const posAutre = positionDe(autre, camp);
+        if (!posAutre || Math.max(Math.abs(posSource.rangee - posAutre.rangee), Math.abs(posSource.colonne - posAutre.colonne)) !== 1) continue;
+        autre.pv = Math.max(0, autre.pv - amount);
+        touches += 1;
+      }
+    }
+    if (touches > 0) {
+      duel.log.push(`${entite.name} inflige ${amount} dégâts autour de lui (${touches} créature${touches > 1 ? 's' : ''} touchée${touches > 1 ? 's' : ''}).`);
+    }
   }
   duel.phase = 'fin';
   duel.finDeTour = null;

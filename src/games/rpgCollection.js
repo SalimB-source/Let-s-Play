@@ -37,6 +37,7 @@ import { sortTransfere } from './rpgSortsTransferes.js';
  */
 
 import { RPG_DUEL_CARDS, cardById, cardCopyLimit } from './rpgCards.js';
+import { RPG_GEANTS_ODYSSEE_SET_ID } from './rpgGeantsOdyssee.js';
 import { coffretChoisiDeLAppareil } from './rpgCoffretBienvenue.js';
 import { chargerProgressionHistoire } from './rpgStory.js';
 import { ecrireProgression, lireProgression, stockageProgression } from '../lib/progressionScope.js';
@@ -65,6 +66,9 @@ export const COLLECTION_DEPART = RPG_DUEL_CARDS
   // inhabituelles (Mousse, Raïs, Brûlot…) restent au Souk, le rayon Sable,
   // jusqu'à l'entrée dédiée de la Régence (doc 17 §15).
   .filter((carte) => carte.set !== 'lettres-de-marque')
+  // Le Chant des Géants suit la même frontière : le Cyclope berger, seule
+  // inhabituelle du cycle, s'ouvre en booster ou s'achète au Souk.
+  .filter((carte) => carte.set !== RPG_GEANTS_ODYSSEE_SET_ID)
   // Le Corbeau des neuf nuits (doc 22) est le set du dernier sommet : même
   // ses communes se découvrent étage par étage, jamais offertes d'entrée.
   .filter((carte) => carte.set !== 'corbeau-des-neuf-nuits')
