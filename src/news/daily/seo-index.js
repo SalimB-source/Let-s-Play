@@ -1023,13 +1023,5 @@ export const dailySeoEntries = {
     "type": "article",
     "published": "2026-12-03",
     "section": "Actualités cinéma"
-  },
-  "/news/tech/cryptographie-post-quantique-declaration-3-decembre": {
-    "title": "POST-QUANTIQUE PAS DE MENACE IMMÉDIATE. — Let’s Play",
-    "description": "La Maison-Blanche, la NSA et la CISA jugent que les progrès récents de l’intelligence artificielle « ne présentent pas de menace immédiate et généralisée » pour la cryptographie, tout en appelant à accélérer la migration post-quantique.",
-    "image": "news/2026-12-03/tech-post-quantique-declaration.jpg",
-    "type": "article",
-    "published": "2026-12-03",
-    "section": "Actualités tech"
   }
 };

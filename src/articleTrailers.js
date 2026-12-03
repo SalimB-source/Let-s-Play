@@ -1649,13 +1649,6 @@ export const articleTrailers = {
           }
       ]
   },
-  "tech/cryptographie-post-quantique-declaration-3-decembre": {
-      "label": "POST-QUANTIQUE",
-      "meta": "CISA · NSA · ONCD",
-      "credit": "Carte éditoriale originale Let’s Play pour l’édition du 3 décembre 2026 ; elle ne représente pas un visuel officiel des agences ou des entreprises citées.",
-      "items": [],
-      "pending": "Ni la CISA, ni la NSA, ni l’Office of the National Cyber Director n’ont publié de vidéo dédiée à ce communiqué conjoint, et la déclaration des huit entreprises est un texte sans support vidéo : l’article s’appuie donc sur les documents liés en source, sans lecteur intégré."
-  },
   "tech/cellgemma-deepmind-1-decembre": {
       "label": "CELLGEMMA",
       "meta": "GOOGLE DEEPMIND · MODÈLE OUVERT",

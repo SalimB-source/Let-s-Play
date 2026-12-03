@@ -403,14 +403,6 @@ export const listings = {
     "category": "تقنية · هندسة الذكاء الاصطناعي",
     "readTime": "4 دقائق قراءة"
   },
-  "/news/tech/cryptographie-post-quantique-declaration-3-decembre": {
-    "title": "ما بعد الكمّ",
-    "accent": "لا خطر فوريًا.",
-    "dek": "ترى البيت الأبيض ووكالة الأمن القومي وCISA أن التقدّم الأخير في الذكاء الاصطناعي «لا يمثّل خطرًا فوريًا وواسعًا» على التشفير، مع دعوة إلى تسريع الانتقال إلى تشفير ما بعد الكمّ.",
-    "imageAlt": "بطاقة تحريرية من Let’s Play: خلفية زرقاء ليلية بشبكة تذكّر بشبكة رياضية، وعنوان «ما بعد الكمّ» وعبارة «لا خطر فوريًا».",
-    "category": "تقنية · الأمن السيبراني",
-    "readTime": "3 دقائق قراءة"
-  },
   "/news/tech/figma-images-multiples-modeles-18-novembre": {
     "title": "FIGMA AI",
     "accent": "طلب واحد واتجاهات متعددة.",
