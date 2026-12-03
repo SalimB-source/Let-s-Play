@@ -14360,8 +14360,12 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       ? null
       : rpgSorcierAnnonceSuivante(duel, rng);
     if (!annonce && sorcierApresCombatRef.current) {
-      finirTourSorcier();
-      return;
+      const attaquantsRestants = rpgChoisirAttaquants(duel, 'sorcier', { ia: duel.sorcier.ia, rng });
+      if (!attaquantsRestants.length) {
+        finirTourSorcier();
+        return;
+      }
+      sorcierApresCombatRef.current = false;
     }
     if (!annonce) {
       // Cartes épuisées : le sorcier dépense son mana restant avant de
