@@ -12174,6 +12174,8 @@ export function rpgDeplacerCreatureLateralement(duel, cote, entiteId, direction)
   const maxDep = Number(duelCardById(entite.carteId)?.deplacement ?? entite.deplacement ?? 0);
   entite.deplacementUtilise = (entite.deplacementUtilise ?? 0) + 1;
   entite.deplacementLateralUtilise = entite.deplacementUtilise >= maxDep;
+  entite.ready = false;
+  entite.activationUtilisee = true;
   duel.log.push(`${entite.name} se déplace latéralement vers la ${direction < 0 ? 'gauche' : 'droite'}.`);
   return true;
 }

@@ -13398,7 +13398,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     // Une créature dont le menu d'actions vient d'être consommé ne le rouvre
     // pas : ce clic retombe sur le jeu ordinaire (déclarer l'attaque, choisir
     // un attaquant de plus, etc.) au lieu de faire réapparaître les commandes.
-    if (menuActionsOuvrable({
+    if (entite.ready && menuActionsOuvrable({
       monTour, phase, cibleAttaqueEnCours, combatEntrant, reponseActive, activationEnCours,
       menuOuvert: menuEffetEntiteId === entite.id,
       menuConsomme: menusActionsConsommes.has(entite.id),
