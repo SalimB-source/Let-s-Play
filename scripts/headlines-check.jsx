@@ -1,9 +1,9 @@
 /**
  * SSR entry used by scripts/headlines-check.mjs.
  *
- * Renders every route of the site (pages manuelles, articles générés par le
- * robot actus, tests, dossiers, quizz, 404…) et renvoie le HTML complet, pour
- * que le script de contrôle puisse mesurer chaque titre réellement rendu.
+ * Renders every route of the site (pages manuelles, actus de la rédaction,
+ * tests, dossiers, quizz, 404…) et renvoie le HTML complet, pour que le script
+ * de contrôle puisse mesurer chaque titre réellement rendu.
  *
  * Même mécanique que scripts/i18n-smoke.jsx : le script .mjs compile ce fichier
  * avec `vite build --ssr`, puis appelle renderAll().
@@ -47,7 +47,6 @@ import QuizPage from '../src/quizzes/QuizPage';
 import NotFound from '../src/pages/NotFound';
 import Auth from '../src/pages/Auth';
 import { gameTests } from '../src/reviewsData';
-import { autoStories } from '../src/news/autoIndex';
 import { dailyStories } from '../src/news/daily/2026-10-14';
 import { dailyStories as dailyStories20261011 } from '../src/news/daily/2026-10-11';
 import { dailyStories as dailyStories20261015 } from '../src/news/daily/2026-10-15';
@@ -67,8 +66,8 @@ const QUIZ_SLUGS = [
   'open-world-legends', 'sci-fi-gaming', 'battle-royale', 'mmo-legends', 'survival',
 ];
 
-// Les articles du robot actus et les actus « traduites » lisent leur slug dans
-// l'URL : il faut donc une route paramétrée pour que useParams() réponde.
+// Les actus de la rédaction et leurs versions « traduites » lisent leur slug
+// dans l'URL : il faut donc une route paramétrée pour que useParams() réponde.
 export const ROUTES = [
   ['/', Home],
   ['/news', News],
@@ -131,7 +130,6 @@ export const ROUTES = [
     key.startsWith('cinema/') ? '/news/cinema/:slug' : key.startsWith('tech/') ? '/news/tech/:slug' : '/news/:slug',
     { slug: key },
   ]),
-  ...Object.keys(autoStories).map((slug) => [`/news/${slug}`, CurrentNews, '/news/:slug', { slug }]),
   ['/reviews', Reviews],
   ...gameTests.filter((test) => !test.legacy).map((test) => [test.route, TestArticle, '/reviews/:slug']),
   ['/dossiers', Dossiers],

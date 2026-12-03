@@ -232,10 +232,9 @@ function App() {
             <Route path="/news/minecraft-world-hotel-chessington-2027" element={<CurrentNews slug="minecraft-world-hotel-chessington-2027" />} />
             <Route path="/news/the-witcher-3-remastered-sortie-29-septembre" element={<CurrentNews slug="the-witcher-3-remastered-sortie-29-septembre" />} />
             <Route path="/news/xbox-nadella-restructuration" element={<CurrentNews slug="xbox-nadella-restructuration" />} />
-            {/* Actus du jour générées par le robot (scripts/news-bot/) :
-                /news/<slug> lit src/news/autoIndex.js. Les slugs statiques
-                ci-dessus restent prioritaires ; un slug inconnu affiche la
-                page 404 (CurrentNews rend NotFound). */}
+            {/* Route générique des actus de la rédaction : les slugs
+                statiques ci-dessus restent prioritaires ; un slug inconnu
+                affiche la page 404 (CurrentNews rend NotFound). */}
             <Route path="/news/:slug" element={<CurrentNews />} />
             <Route path="/reviews" element={<Reviews />} />
             <Route path="/dossiers" element={<Dossiers />} />

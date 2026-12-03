@@ -34,7 +34,6 @@ import { Link } from 'react-router-dom';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useLocalizedListings } from '../news/localized/useLocalizedArticle.js';
 import { searchIndex } from '../search/searchIndex';
-import { autoSearchEntries, autoNewsListing } from '../lib/autoNews';
 import { dailyNewsListing as cultureTechNews20261029 } from '../news/daily/2026-10-29-cinema-tech';
 import { dailyNewsListing as gamingNews20261029 } from '../news/daily/2026-10-29-gaming';
 import { dailyNewsListing } from '../news/daily/2026-10-18';
@@ -46,15 +45,15 @@ import { dailyNewsListing as dailyNewsListing20261017 } from '../news/daily/2026
 import { Arrow } from '../components/Arrow';
 import NewsCard from '../components/NewsCard';
 
-// Catalogues existants de la rédaction et du robot, sans doublons de routes.
+// Catalogues existants de la rédaction, sans doublons de routes.
 export const allNewsArticles = [...new Map(
-  [...searchIndex, ...autoSearchEntries].filter((item) => item.type === 'news').map((item) => [item.route, item]),
+  searchIndex.filter((item) => item.type === 'news').map((item) => [item.route, item]),
 ).values()];
 
 // Réutiliser les données éditoriales lorsqu’elles sont disponibles : mêmes
 // titres, badges, dates/sources, miniatures et sentiments que les cartes Actus.
 const newsListingByRoute = new Map(
-  [...news20261203, ...news20261202, ...news20261201, ...news20261130, ...news20261129, ...news20261128, ...news20261127, ...news20261125, ...news20261123, ...news20261121, ...news20261120, ...news20261119, ...news20261118, ...news20261117, ...news20261116, ...news20261115, ...news20261114, ...news20261113, ...news20261112, ...news20261111, ...news20261110, ...news20261109, ...news20261108, ...news20261105, ...news20261104, ...news20261103, ...news20261102, ...edition20261101, ...autoNewsListing, ...dailyNewsListing20261011, ...dailyNewsListing20261014, ...dailyNewsListing20261015, ...dailyNewsListing20261016, ...dailyNewsListing20261017, ...dailyNewsListing, ...gamingNews20261029, ...cultureTechNews20261029].map((story) => [story.to, story]),
+  [...news20261203, ...news20261202, ...news20261201, ...news20261130, ...news20261129, ...news20261128, ...news20261127, ...news20261125, ...news20261123, ...news20261121, ...news20261120, ...news20261119, ...news20261118, ...news20261117, ...news20261116, ...news20261115, ...news20261114, ...news20261113, ...news20261112, ...news20261111, ...news20261110, ...news20261109, ...news20261108, ...news20261105, ...news20261104, ...news20261103, ...news20261102, ...edition20261101, ...dailyNewsListing20261011, ...dailyNewsListing20261014, ...dailyNewsListing20261015, ...dailyNewsListing20261016, ...dailyNewsListing20261017, ...dailyNewsListing, ...gamingNews20261029, ...cultureTechNews20261029].map((story) => [story.to, story]),
 );
 
 const COPY = {

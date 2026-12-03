@@ -2990,8 +2990,8 @@ ses sélecteurs au bloc concerné.
 
 **Trois lignes maximum.** Un gros titre du site tient sur trois lignes, jamais
 plus. La règle se joue d'abord sur le texte : les titres sont écrits dans ce
-budget (le robot actus refuse un couple `title` + `accent` au-delà de
-`HEADLINE_BUDGET`, dans `scripts/news-bot/lib/story.mjs`), et
+budget (la rédaction et la traduction refusent un couple `title` + `accent`
+au-delà du budget de titrage), et
 `npm run check:headlines` rend toutes les routes, mesure chaque h1/h2/h3 à seize
 largeurs de fenêtre avec les métriques d'Orbitron, puis échoue si l'un d'eux
 dépasse. Le bloc 3 de `typography.css` n'est qu'un filet : les titres de carte y
@@ -3061,16 +3061,16 @@ dictionnaire ne peut le traduire. Chaque traduction est donc un fichier, rangé
 - `src/news/localized/<langue>/<slug>.js` — le corps de l'article, chargé à la
   demande quand le visiteur ouvre la page.
 
-Les deux sont **générés** par le robot ; il ne faut pas les écrire à la main.
-Le contrat d'affichage : un article non traduit reste lisible **en français**,
-avec un bandeau « Version française » ; le repli se fait champ par champ, jamais
-par page vide.
+Les deux sont **générés** par `npm run news:translate` ; il ne faut pas les
+écrire à la main. Le contrat d'affichage : un article non traduit reste lisible
+**en français**, avec un bandeau « Version française » ; le repli se fait champ
+par champ, jamais par page vide.
 
-**À la publication** — le robot traduit chaque nouvel article en anglais et en
-arabe au moment où il le publie, avec la même clé IA que la rédaction
-(`scripts/news-bot/lib/translate.mjs`, une à deux requêtes par article). Un
-échec de traduction **ne bloque jamais la publication** : l'article paraît en
-français, avec le bandeau, et sera repris par la commande ci-dessous.
+**À la demande** — la commande traduit en anglais et en arabe les articles qui
+n'ont pas encore leur version, avec le fournisseur configuré dans
+`scripts/lib/llm.mjs` (`scripts/lib/translate.mjs`, une à deux requêtes par
+article). Un échec de traduction **ne bloque rien** : l'article reste en
+français, avec le bandeau, et une commande ultérieure le reprend.
 
 ```bash
 npm run news:translate                      # tout le stock, en et ar
@@ -3081,10 +3081,8 @@ npm run news:translate -- --force           # retraduit ce qui existe déjà
 npm run news:translate -- --dry-run         # liste ce qui manque, sans IA
 ```
 
-Sans clé IA, la commande s'arrête en le disant, sans rien casser. Pour publier
-sans traduire (panne du fournisseur, budget), le robot accepte
-`NEWS_TRANSLATE=0` ou `npm run news:fetch -- --no-translate` : les articles
-sortent en français et le stock sera traduit plus tard par `news:translate`.
+Sans clé IA, la commande s'arrête en le disant, sans rien casser : les
+articles restent en français et seront traduits plus tard.
 
 ### Succès « Polyglotte » et « Trilingue »
 
@@ -5196,9 +5194,9 @@ récentes ouvrent la grille, la première est « À la une »), entrée dans
 et URL dans `public/sitemap.xml`. Le visuel principal est, quand il existe,
 une image officielle hotlinkée (`thumbnail` : miniature YouTube d’une
 bande-annonce officielle, visuel presse d’un distributeur…) ; une carte
-éditoriale SVG 1280×720 générée par `scripts/news-bot/lib/cover.mjs`
-(`image` / `fallbackImage`, dans `public/`) prend le relais si l’image
-distante ne répond plus — aucune image de droit n’est embarquée. Les crédits
+éditoriale SVG 1280×720 livrée dans `public/` (`image` / `fallbackImage`)
+prend le relais si l’image distante ne répond plus — aucune image de droit
+n’est embarquée. Les crédits
 des visuels sont consignés dans `public/cinema-image-credits.txt`.
 
 ### Bandes-annonces et teasers intégrés
@@ -5298,9 +5296,8 @@ par la route générique `/news/tech/:slug`, déclarée une fois dans
 `TechNews.jsx` (les plus récentes ouvrent la grille, la première est
 « À la une »), entrée dans `src/search/searchIndex.js`, méta `SEO.jsx`
 (section « Actualités tech ») et URL dans `public/sitemap.xml`. Les visuels
-sont des cartes éditoriales SVG 1280×720 produites par le générateur du robot
-(`scripts/news-bot/lib/cover.mjs`, dans `public/`) : aucune photo de droit
-n’est embarquée, et le crédit affiché en pied d’article le rappelle.
+sont des cartes éditoriales SVG 1280×720 livrées dans `public/` : aucune photo
+de droit n’est embarquée, et le crédit affiché en pied d’article le rappelle.
 Le hub, lui, ajoute une troisième carte (`03 / TECH`) dans `News.jsx`, avec
 sa couleur d’univers (violet #a855f7, #6d28d9 en thème clair) déclinée dans
 `src/news-carousel.css` et `src/theme.css` — la grille passe à trois colonnes
@@ -5318,85 +5315,34 @@ dans la page, mais il n'est là que pour les lecteurs d'écran. L'ordre vit dans
 `src/news-carousel.css` (section en tête de page : pas de marge haute propre,
 c'est elle qui laisse respirer le bandeau qui suit).
 
-## Robot actus du jour
+## Traduction des actus (EN / AR)
 
-La page Actus s’alimente toute seule : un robot (`scripts/news-bot/`) tourne
-chaque matin via GitHub Actions (`.github/workflows/news-bot.yml`), va chercher
-les news gaming sur les flux RSS des médias (FR + internationaux), sélectionne
-les trois plus fortes de la fenêtre des 36 h — promos, guides, tests et patch
-notes écartés, deux articles maximum par média — et les met en forme façon
-Let’s Play : titre en deux temps, chapô, deux sections titrées, citation
-d’analyse et encadré « À RETENIR », avec la source d’origine toujours citée
-et liée.
+Le robot qui publiait chaque matin trois actus gaming a été **retiré**
+(2026-12-03) : plus de cron GitHub Actions, plus de rédaction automatique,
+plus d’articles générés dans `src/news/auto/`. Les actus sont écrites par la
+rédaction, une édition par jour dans `src/news/daily/`.
 
-- **Rédaction hybride** : si une clé d’IA est configurée (secrets
-  `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `MISTRAL_API_KEY` ou `GEMINI_API_KEY`
-  — une seule suffit, `NEWS_LLM_PROVIDER`/`NEWS_LLM_MODEL` pour affiner),
-  l’article est écrit par le modèle avec le guide de style du site, à partir
-  du texte de la source. Sans clé, le robot publie avec le gabarit extractif
-  et reste alors sur les sources francophones (il ne traduit pas). En cas de
-  panne du modèle, repli automatique sur le gabarit : aucun run n’est perdu.
-- **Zéro répétition** : chaque phrase de la source sert au plus une fois. Le
-  gabarit extractif distribue un pot de phrases dédupliquées entre chapô,
-  accroche, corps, citation et encadré « À RETENIR » ; la validation refuse
-  tout article dont deux champs rendus partagent un même passage
-  (`detectRepetitions`, également contrôlé par `npm run check:newsbot` sur
-  les articles déjà publiés). Sur une source trop courte, l’article est plus
-  court plutôt que répétitif : les blocs sans matière ne sont pas rendus.
-- **Publication automatique** : le robot committe sur `main`
-  (`src/news/auto/*.json` + `src/news/autoIndex.js` + visuels SVG générés dans
-  `public/news-auto/`), puis appelle explicitement le workflow réutilisable
-  de déploiement Pages avec le SHA publié après rebase. Un push effectué avec
-  `GITHUB_TOKEN` ne déclenche **pas** un autre workflow `on: push` : cet appel
-  direct est donc indispensable, sans nécessiter de jeton personnel. Le
-  déploiement est réservé à la branche par défaut ; un run manuel sur une
-  branche de test publie ses fichiers sur cette branche, jamais sur le site
-  public. Si aucun fichier suivi n’a changé, aucun commit ni déploiement.
-- **Miniature officielle obligatoire** : avant publication, le robot extrait
-  `image` du JSON-LD ou `og:image`/`twitter:image` de l’article source, vérifie
-  qu’il s’agit d’une URL HTTP(S), télécharge le fichier image et contrôle son
-  type MIME et sa taille minimale. Si la source ne fournit pas de miniature
-  officielle exploitable, l’article est abandonné ; aucune carte éditoriale ne
-  peut contourner cette règle. La miniature locale est utilisée par les cartes
-  et la couverture de l’article, tandis que le visuel SVG Let’s Play reste
-  conservé comme repli éditorial historique.
-- **Intégration site** : `src/lib/autoNews.js` dérive la liste des actus
-  (ouvertes par les plus récentes), les routes `/news/<slug>` (route générique
-  dans `src/main.jsx` — les slugs manuels restent prioritaires, un slug
-  inconnu affiche la page 404) et l’index de recherche interne. Les articles
-  générés sont archivés après 21 jours (`archiveDays`) pour garder le bundle
-  léger. Les visuels sont des cartes éditoriales SVG aux couleurs Let’s Play :
-  aucune image de droit n’est embarquée automatiquement.
-- **Honnêteté éditoriale** : chaque article généré porte la mention
-  « ACTU DU JOUR », crédite sa source (lien « Lire l’article source ») et le
-  mode gabarit indique noir sur blanc que l’article a été préparé
-  automatiquement ; le mode IA crédite « rédigé avec l’assistance d’un modèle
-  de langage ».
-
-Run manuel : onglet Actions → « Robot actus du jour » → Run workflow (choisir
-le nombre d’articles, cocher « forcer » pour élargir la fenêtre).
-**Après un correctif du workflow, créer un nouveau run sur `main` une fois le
-correctif fusionné.** Le bouton « Re-run jobs » d’un ancien échec conserve
-l’ancien commit et l’ancienne définition du workflow : il peut donc répéter
-l’erreur même si elle est corrigée sur `main`.
-
-Diagnostic : dans le nouveau run, vérifier successivement la génération,
-« Commit & push des articles », puis « Publier les actus sur GitHub Pages ».
-Le rapport de génération apparaît dans le résumé du run. Le cron est prévu
-à **04:30 UTC** (05:30/06:30 à Paris), mais GitHub peut retarder son exécution.
-
-En local :
+Il reste la traduction du stock, à la demande :
 
 ```bash
-npm run news:fetch        # run réel (réseau requis)
-node scripts/news-bot/fetch-news.mjs --fixtures   # démo hors-ligne (3 articles de test)
-npm run check:newsbot     # rejoue la chaîne hors-ligne et valide les fichiers committs
+npm run news:translate                      # tout le stock, en et ar
+npm run news:translate -- --lang=en         # une seule langue
+npm run news:translate -- --limit=10        # les 10 plus récents
+npm run news:translate -- --slug=zelda-40th # un article précis
+npm run news:translate -- --force           # retraduit ce qui existe déjà
+npm run news:translate -- --dry-run         # liste ce qui manque, sans IA
 ```
 
-Ajouter ou retirer un média, ajuster les mots-clés « chauds » (studios,
-licences, salons) et les filtres anti-bruit : tout vit dans
-`scripts/news-bot/config.mjs`. L’état anti-doublons est conservé dans
-`news-bot/state.json` (GUID des news déjà vues, slugs déjà publiés).
+La commande (`scripts/translate-articles.mjs`) construit le catalogue des
+articles via un build SSR (`scripts/catalog-export.jsx`), repère ceux qui n’ont
+pas encore de version anglaise ou arabe, et écrit les fichiers dans
+`src/news/localized/<langue>/` avec le fournisseur configuré dans
+`scripts/lib/llm.mjs` (secrets `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`,
+`MISTRAL_API_KEY` ou `GEMINI_API_KEY` — une seule suffit,
+`NEWS_LLM_PROVIDER`/`NEWS_LLM_MODEL` pour affiner). Sans clé, elle s’arrête en
+le disant, sans rien casser : le site continue d’afficher ces articles en
+français avec la mention « Version française ».
+
 
 ## Sources éditoriales
 

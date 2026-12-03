@@ -1,11 +1,9 @@
 #!/usr/bin/env node
 // Traduction du stock d'articles — `npm run news:translate`.
 //
-// Le robot traduit désormais chaque article À SA PUBLICATION. Cette commande
-// s'occupe du stock déjà en ligne (rédaction, éditions quotidiennes, anciennes
-// actus du robot) : elle parcourt le catalogue, repère les articles sans
-// traduction anglaise ou arabe, et les traduit avec le même fournisseur que la
-// rédaction (`lib/llm.mjs`).
+// Elle parcourt le catalogue (rédaction, éditions quotidiennes, actus archivées),
+// repère les articles sans traduction anglaise ou arabe, et les traduit avec le
+// fournisseur configuré (`scripts/lib/llm.mjs`).
 //
 //   npm run news:translate                    # toutes les langues, tout le stock
 //   npm run news:translate -- --lang=en       # une seule langue
@@ -27,7 +25,7 @@ import {
 } from './lib/translate.mjs';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(SCRIPT_DIR, '../..');
+const ROOT = path.resolve(SCRIPT_DIR, '..');
 const args = process.argv.slice(2);
 const option = (name) => {
   const inline = args.find((arg) => arg.startsWith(`--${name}=`));
@@ -51,7 +49,7 @@ if (!LANGS.length) {
 const outDir = path.join(ROOT, 'node_modules/.cache/translate-catalog');
 execFileSync(
   process.platform === 'win32' ? 'npx.cmd' : 'npx',
-  ['vite', 'build', '--ssr', 'scripts/news-bot/catalog-export.jsx', '--outDir', path.relative(ROOT, outDir), '--emptyOutDir', '--logLevel', 'error'],
+  ['vite', 'build', '--ssr', 'scripts/catalog-export.jsx', '--outDir', path.relative(ROOT, outDir), '--emptyOutDir', '--logLevel', 'error'],
   { cwd: ROOT, stdio: 'inherit' },
 );
 const { articles } = await import(path.join(outDir, 'catalog-export.js'));

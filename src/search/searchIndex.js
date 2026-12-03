@@ -31,8 +31,6 @@ import { gameReleases } from '../releasesData';
 import { quizzes as quizCatalog, quizLabel, quizQuestionsCount } from '../quizzesData';
 import { baseUrl as base } from '../data';
 import { youTubeThumbUrl } from '../lib/videoThumbnails';
-// Les actus du jour générées par le robot rejoignent l’index de recherche.
-import { autoSearchEntries } from '../lib/autoNews';
 import { dailyNewsListing as cultureTechNews20261029 } from '../news/daily/2026-10-29-cinema-tech';
 import { dailyNewsListing as gamingNews20261029 } from '../news/daily/2026-10-29-gaming';
 import { dailyNewsListing } from '../news/daily/2026-10-18';
@@ -235,4 +233,4 @@ export function searchContent(query) {
   return matches.sort((a, b) => b.score - a.score || a.title.localeCompare(b.title));
 }
 
-export const searchCounts = { news: news.length + autoSearchEntries.length, review: reviews.length, dossier: dossiers.length + dzDev.length, release: releases.length, quiz: quizzes.length };
+export const searchCounts = { news: news.length, review: reviews.length, dossier: dossiers.length + dzDev.length, release: releases.length, quiz: quizzes.length };
