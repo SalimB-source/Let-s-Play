@@ -29,8 +29,8 @@ export const RPG_PROMO_SLIDES = Object.freeze([
   {
     id: 'sable', annonce: 'Booster Sable', fond: 'fond-sable.webp', paquet: 'paquet-sable.webp',
     titre: ['LES DUNES', 'S’ÉVEILLENT.'], capacite: 'BUTIN', accent: '#e3b568',
-    texte: 'Quand elle touche le sorcier adverse, piochez une carte, puis défaussez-en une.',
-    description: 'Booster Sable — Les Veilleurs du Désert. Butin : quand la créature touche le sorcier adverse, piochez une carte puis défaussez-en une. 140 crédits, cinq cartes, une rare garantie ; les cartes du thème sont plus fréquentes sans être garanties.',
+    texte: 'Quand elle touche directement l’adversaire, son contrôleur gagne 1 or.',
+    description: 'Booster Sable — Les Veilleurs du Désert. Butin : quand la créature touche directement l’adversaire, son contrôleur gagne 1 or. 140 crédits, cinq cartes, une rare garantie ; les cartes du thème sont plus fréquentes sans être garanties.',
   },
   {
     id: 'egyptiens', annonce: 'Booster Égyptiens', fond: 'fond-egyptiens.webp', paquet: 'paquet-egyptiens.webp',

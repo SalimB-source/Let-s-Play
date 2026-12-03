@@ -213,7 +213,7 @@ désormais dans les évaluations de `rpgAI.js`, et chacune a son test.
 | **Bouclier de lumière** | La première attaque ou magie ne touche pas (Dame aux ailes d'or uniquement) — mécanique distincte, inchangée | Il avale la frappe dans `resultatBlocage` ; une magie de dégâts qui le vise ne compte plus comme un kill. |
 | **Overkill** | L'excédent de force qui dépasse les bloqueurs perce jusqu'au sorcier (Serpent du monde) | Compté des deux côtés : en attaque (dégâts au visage) et en défense (ce qu'un petit bloqueur ne retient pas). |
 | **Ancien blocage obligatoire** | `doitBloquer` (Tours), marqueurs `blocageForce` historiques | Conservé pour résoudre les combats collectifs déjà annoncés. Appât de la meute affaiblit maintenant une créature ; Embuscade affaiblit une zone sans imposer de blocage. |
-| **Butin** | Toucher le sorcier pioche puis défausse | +0,8 de valeur sur le porteur. |
+| **Butin** | Toucher directement l’adversaire rapporte 1 or | +0,8 de valeur sur le porteur. |
 | **Débuff ciblé** | `-X/-Y`, la victime meurt si ses PV tombent à 0 (Lame de mer) | La carte est enfin jouée : l'IA choisit la victime qu'elle **détruit**, sinon la plus grosse menace rabotée. |
 | **Réanimation** | Ramène une créature choisie du cimetière | Évaluée au corps qu'elle ramène : jamais payée pour une magicienne ou un cimetière vide. |
 | **Auras** | Tarek, Amani, Kenshi, Bou Jeloud : la carte ne grandit que les créatures des deux cases ADJACENTES, jamais elle-même ; une case vide coupe le voisinage (`voisines` dans `rpgDuel.js`) | Valorisée au plus pour DEUX voisins, pas selon toute la table déjà posée. |
@@ -923,26 +923,20 @@ la carte en main tant qu'aucune créature adverse n'est équipée.
 
 ## 10. Le Butin (set Sable)
 
-Le **Butin** est le mot-clé offensif du set Sable (`nerfs-set-sable.md`) :
-quand une créature dotée du Butin **touche le sorcier adverse en combat**, son
-contrôleur **pioche une carte puis en défausse une**.
+Le **Butin** est le mot-clé offensif du set Sable : quand une créature
+qui le possède **touche directement l’adversaire**, son contrôleur **gagne 1 or**.
+En Conquête, le contact direct est porté à une voie adverse.
 
-- le déclenchement exige une **blessure de combat au sorcier** : une créature
-  bloquée qui n'a pas le champ libre ne butine rien ; l’attaque ciblée portée à
-  une créature non plus ; le Grand Voile blanc, qui avale les coups, l'annule ;
-- c'est le même chemin que les déclencheurs d'armes du Sable : les bilans de
-  combat (`rpgLancerAttaque`, `rpgAttaquerSorcier`) disent qui a frappé le
-  sorcier et pour combien, et `declencherButins` (`rpgDuel.js`) résout la
-  pioche puis la défausse — la défausse passe par `defausseEnAttente`, comme
-  toutes les défausses ;
-- les déclencheurs **se cumulent** : deux créatures à Butin qui touchent le
-  sorcier au même combat font piocher 2 puis défausser 2 — chaque source
-  garde son effet entier, les demandes de défausse s'ajoutent
-  (`ouvrirDefausseEnAttente`, `rpgDuel.js`). Même règle pour les autres
-  effets de contact : le Tribut du set Ténèbres transfère ses PV par
-  créature, les armes du Sable déclenchent chacune la leur, et deux
-  défausses d'effet dans la même fenêtre (deux « Nom effacé ») se cumulent
-  aussi ;
+- un seul gain par créature et par frappe directe, quel que soit le montant
+  des dégâts ; deux porteurs qui touchent rapportent donc 2 or ;
+- aucun gain contre une créature ou un site, ni pour les dégâts excédentaires
+  d’Overkill ; une frappe sans dégâts effectifs (gel, brouillard ou absorption
+  totale) ne rapporte rien ;
+- le gain passe par `gagnerOr` : réserve d’or, journal et animation de pièce
+  depuis la créature source ; aucune pioche ni défausse n’est ouverte ;
+- le même chemin est utilisé en Duel, PvP, Conquête et combat collectif.
+  Les armes dotées de leurs propres déclencheurs de pioche/défausse et les
+  autres effets de contact (Tribut, Vol de vie) conservent leurs règles ;
 - le mot-clé se lit sur la fiche (`butin: true`, `rpgCards.js`), et vaut
   **+1,2** dans la formule de puissance (`rpgCardPower.js`) ;
 - son icône est la **besace percée** (`#effet-butin` du sprite

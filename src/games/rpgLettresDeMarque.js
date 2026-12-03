@@ -195,7 +195,7 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
 
     butin: true,
     typeLine: 'Créature — Humain · Corsaire',
-    text: 'Rapidité. Butin — Quand cette créature touche le sorcier adverse, piochez une carte puis défaussez une carte.',
+    text: 'Rapidité. Butin — Quand cette créature touche directement l’adversaire, son contrôleur gagne 1 or.',
     flavor: 'Deux pavillons l’ont porté ; aucun ne le réclame.',
   }),
   carte({

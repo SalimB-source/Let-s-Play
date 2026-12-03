@@ -32,7 +32,7 @@ export const LIMITE_RESUME = 118;
  */
 const RACCOURCIS = [
   [/Rapidité\s*[-—:]\s*(?:Cette créature )?[Pp]eut attaquer le tour où (?:elle|il) arrive\.?/gu, 'Rapidité : attaque dès l’arrivée.'],
-  [/Butin\s*[-—:]\s*Quand cette créature touche le sorcier adverse, piochez une carte puis défaussez-en une\.?/gu, 'Butin : piochez 1, défaussez 1.'],
+  [/Butin\s*[-—:]\s*Quand (?:cette créature|il|elle) touche directement l’adversaire, son contrôleur gagne 1 or\.?/gu, 'Butin : frappe directe → +1 or.'],
   [/Envol\s*[-—:]\s*Ne peut être bloqué[e]? que par une créature avec Envol\.?/gu, 'Envol.'],
   [/Tenacité\s*[-—:]\s*Une fois par partie, quand (?:il|elle) meurt \(sauf exilé(?: ou sacrifié)?\), (?:il|elle) revient en jeu au début de votre prochain tour avec 1 point de défense\.?/gu, 'Tenacité : revient une fois.'],
   [/Overkill\s*[-—:]\s*Quand (?:il|elle) attaque et qu[’']on (?:le|la) bloque, l[’']excédent de sa force au-delà des bloqueurs perce jusqu[’']au sorcier adverse\.?/gu, 'Overkill : perce les bloqueurs.'],

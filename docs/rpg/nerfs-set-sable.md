@@ -1,5 +1,10 @@
 # Set Sable — la mécanique Butin + rééquilibrage (Veilleurs du désert)
 
+> **Règle actuelle :** Butin rapporte désormais **1 or au contrôleur par
+> frappe directe effective sur l’adversaire** (une voie en Conquête), sans
+> pioche ni défausse. Les notes ci-dessous décrivent le rééquilibrage historique
+> et son ancienne version de Butin. Voir `05-concept-cartes.md`, section 10.
+
 La mécanique du set Sable s’appelle **Butin** :
 
 > **Butin** — Quand cette créature touche le sorcier adverse, piochez une carte
