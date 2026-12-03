@@ -51,10 +51,8 @@ export const RPG_GEANTS_ODYSSEE_CREATURES = [
     element: 'braise', cost: 7, atk: 9, def: 8, rarity: 'mythique',
     typeLine: 'Créature légendaire — Géant · Cyclope',
     overkill: true,
-    // Le pan de falaise : le même geste que la Sentinelle des sables, sans
-    // condition — le Cyclope ne vise pas, il décroche.
-    arrivee: { type: 'degats', amount: 3, cible: 'creature' },
-    text: `${ECRASEMENT} Quand Polyphème arrive : il décroche un pan de falaise — il inflige 3 dégâts à une créature adverse ciblée.`,
+    arrivee: { type: 'degats-colonne', amount: 3 },
+    text: `${ECRASEMENT} Quand Polyphème arrive : il inflige 3 dégâts aux créatures adverses sur sa colonne.`,
     flavor: '« Personne ne m’a crevé l’œil. » Le nom lui a coûté la vue.',
   }),
   carte({
