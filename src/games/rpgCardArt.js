@@ -168,6 +168,7 @@ const CARD_ART_CACHE_VERSIONS = {
   // Le Faucon du zénith devient la déesse solaire : révision dédiée, sa
   // peinture ne partage plus la marque de passe des autres cartes Sable.
   'faucon-du-zenith': 'faucon-deesse-solaire-v1',
+  'chasseur-des-epreuves': 'chasseur-cimier-sang-v3',
   'dune-marchante': 'sable-souls-desore-v3',
   'fennec-des-decombres': 'fennec-esquive-pieges-v1',
   // Petites bêtes du Sable : peintures dédiées, sans ancienne passe en cache.

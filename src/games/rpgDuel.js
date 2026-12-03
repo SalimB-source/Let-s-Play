@@ -2532,6 +2532,23 @@ export function rpgCritiqueEffectif(duel, entite) {
   return calculerCoupCritique(entite, Math.max(0, nouveauTemporaire)) ?? cfg;
 }
 
+/** Récompense les présences qui ont réellement survécu, après les morts et
+ * leurs effets. Ne sauve jamais une créature à 0 PV et ne soigne pas les
+ * anciennes blessures : +1 DEF augmente aussi de 1 les PV actuels/maximaux. */
+function croissanceApresCombat(duel, combattants) {
+  for (const [cote, entite, adversaire] of combattants) {
+    const bonus = duelCardById(entite?.carteId)?.croissanceSurvieCombat;
+    if (!bonus || !adversaire || estSite(adversaire) || !(entite.pv > 0)
+      || !duel[cote].creatures.includes(entite)) continue;
+    const atk = bonus.atk ?? 0, def = bonus.def ?? 0;
+    entite.atk += atk;
+    entite.def += def;
+    entite.pv += def;
+    entite.pvMax = (entite.pvMax ?? entite.pv - def) + def;
+    duel.log.push(`${entite.name} survit au combat et gagne +${atk}/+${def} de façon permanente.`);
+  }
+}
+
 /** Bonus conditionnel par adversaire, sans modifier les statistiques en jeu. */
 function bonusAttaqueContreType(entite, cibles) {
   if (estGelee(entite)) return 0;
@@ -5791,6 +5808,8 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
           sourceId: cible.id,
         },
       ]);
+      rpgActionsEtat(duel);
+      croissanceApresCombat(duel, [[cote, combattant, cible], [campCible, cible, combattant]]);
       return;
     }
     case 'detruire-terrain-aleatoire': {
@@ -9059,6 +9078,7 @@ export function rpgAttaquerCreature(duel, cote, entiteId, cibleId) {
     riposteDeContreAttaque(duel, defenseur, esquive.source);
   }
   rpgActionsEtat(duel);
+  croissanceApresCombat(duel, [[cote, attaquant, cible], [autre(cote), cible, attaquant]]);
   return { ok: true };
 }
 
@@ -9831,6 +9851,7 @@ export function rpgLancerAttaque(
       && (estGelee(entite) || rpgSouffreMalInvocation(entite));
     if (!pret(entite) && !resolutionAnnonce) return { ok: false, raison: 'pas-pret' };
   }
+  const adversairesAvantCombat = [...duel[adv].creatures];
   const forceCombat = (entite) => estGelee(entite) ? 0 : entite.atk;
 
   const ciblesRapides = ciblesAttaque ?? (cote === 'sorcier'
@@ -10756,6 +10777,18 @@ export function rpgLancerAttaque(
   // principale (ses attaquants restent engagés jusqu'à son prochain tour).
   if (cote === duel.tour) duel.phase = 'principale2';
   rpgActionsEtat(duel);
+  const duelsSurvie = [];
+  for (const attaquant of attaquants) {
+    const adversaires = new Set([...coupsNormaux.flatMap((coup) =>
+      coup.sourceId === attaquant.id && coup.cote === adv ? [coup.entiteId]
+        : coup.entiteId === attaquant.id && coup.cote === cote ? [coup.sourceId] : []),
+      ...frappesRapides.filter((frappe) => frappe.attaquantId === attaquant.id && !frappe.annule).map((frappe) => frappe.cibleId)]);
+    for (const id of adversaires) {
+      const cible = adversairesAvantCombat.find((entite) => entite.id === id);
+      if (cible) duelsSurvie.push([cote, attaquant, cible], [adv, cible, attaquant]);
+    }
+  }
+  croissanceApresCombat(duel, duelsSurvie);
   return { ok: true, resume };
   } finally {
     for (const attaquant of attaquants) rpgConsommerInfiltration(attaquant);
@@ -10788,6 +10821,7 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
   let degatsVoie = 0;
   let sourceExileeParConquete = null;
   let annule = false;
+  let combatEntreCreatures = false;
   if (classique) {
     declencherArmesAttaquants(duel, cote, [{ id: attaquantId, armeId, creature: 0, sorcier: 0 }], { seulementAttaque: true });
   }
@@ -10866,6 +10900,7 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
       annule = true;
     } else {
       cible = duel[adv].creatures.find((e) => e.id === cibleId);
+      combatEntreCreatures = true;
       if (rate) {
         resume.attaquesRatees = [{ attaquantId, attaquant: attaquant.name, ciblee: Boolean(ciblee) }];
         journaliserAnimationCombat(duel, { type: 'attaque-ratee', cote, entiteId: attaquantId });
@@ -11001,6 +11036,7 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
     declencherProcsElement(duel, cote, bilans);
   }
   rpgActionsEtat(duel);
+  if (combatEntreCreatures && !annule) croissanceApresCombat(duel, [[cote, attaquant, cible], [adv, cible, attaquant]]);
   return { ok: true, annule, resume };
 }
 

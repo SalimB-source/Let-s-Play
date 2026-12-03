@@ -684,6 +684,16 @@ export const RPG_CREATURE_CARDS = [
     flavor: 'Elle se brise, mais d’abord elle tranche.',
   },
   {
+    id: 'chasseur-des-epreuves', name: 'Chasseur des épreuves',
+    element: 'sable', cost: 4, atk: 3, def: 3, rarity: 'rare',
+    typeLine: 'Créature — Humain · Chasseur', art: 'chasseur-des-epreuves',
+    croissanceSurvieCombat: { atk: 1, def: 1 },
+    activation: { nom: 'Défi du chasseur', cible: 'creature', uneFoisParMatch: true,
+      effet: { type: 'combat', cible: 'creature', adversaireSeulement: true } },
+    text: 'Chaque fois que le Chasseur des épreuves se bat contre une créature et survit, il gagne +1/+1 de façon permanente. Effet activé — Une fois par présence en jeu : il se bat contre une créature adverse ciblée. Chacun inflige à l’autre un nombre de dégâts égal à son attaque.',
+    flavor: 'Chaque cicatrice lui apprend à revenir.',
+  },
+  {
     id: 'dune-marchante',
     activation: { nom: 'Combat des dunes', cible: 'creature', uneFoisParMatch: true, effet: { type: 'combat', cible: 'creature', adversaireSeulement: true } },
     name: 'Dune marchante',
