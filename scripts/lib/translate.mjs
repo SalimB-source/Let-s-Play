@@ -1,8 +1,8 @@
-// Traduction des articles à la publication — `scripts/news-bot/lib/translate.mjs`.
+// Traduction des articles — `scripts/lib/translate.mjs`.
 //
 // Le site publie en FR / EN / AR, mais un article est rédigé UNE fois, en
 // français (langue de référence). Ce module produit ses versions anglaise et
-// arabe juste après la rédaction, et les écrit dans
+// arabe — à la demande (`npm run news:translate`) — et les écrit dans
 // `src/news/localized/<langue>/` :
 //
 //   - `index.js`     — les métadonnées de liste (titre, chapô) de tous les
@@ -12,21 +12,21 @@
 //
 // Choix assumés :
 //
-//   - **le fournisseur est celui de la rédaction** (`lib/llm.mjs`) : pas de clé
-//     en plus à configurer, et une seule variable pour tout couper ;
+//   - **un seul fournisseur** (`scripts/lib/llm.mjs`) : une seule clé à
+//     configurer, une seule variable pour tout couper ;
 //   - **sans clé IA, on ne traduit pas** : le site affiche alors l'article en
 //     français avec la mention « Version française ». On ne fabrique jamais un
 //     faux texte ;
-//   - **la traduction ne bloque jamais la publication** : un échec (réseau,
-//     quota, réponse hors schéma) laisse l'article en ligne, en français, et le
-//     prochain `npm run news:translate` le rattrape ;
+//   - **la traduction ne bloque jamais la publication d'un article** : un échec
+//     (réseau, quota, réponse hors schéma) laisse l'article en ligne, en
+//     français, et une commande ultérieure le rattrape ;
 //   - **les faits ne bougent pas** : noms de jeux, studios, dates et chiffres
 //     sont recopiés tels quels, et le prompt l'exige explicitement.
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { callProvider, detectLlm } from './llm.mjs';
-import { LOCALIZED_FIELDS, REVIEW_LISTING_FIELDS } from '../../../src/news/localized/index.js';
+import { LOCALIZED_FIELDS, REVIEW_LISTING_FIELDS } from '../../src/news/localized/index.js';
 
 export const TRANSLATE_LANGS = ['en', 'ar'];
 
@@ -154,7 +154,7 @@ export function writeTranslations(root, story, fieldsByLang) {
     ensureDir(dir);
     const file = path.join(dir, `${slug}.js`);
     ensureDir(path.dirname(file));
-    const body = `// Traduction ${lang} de l’article /news/${slug} — générée par scripts/news-bot/\n// (ou \`npm run news:translate\`). Ne pas éditer à la main : relancer la commande.\nconst fields = ${JSON.stringify(fields, null, 2)};\nexport default fields;\n`;
+    const body = `// Traduction ${lang} de l’article /news/${slug} — générée par \`npm run news:translate\`.\n// Ne pas éditer à la main : relancer la commande.\nconst fields = ${JSON.stringify(fields, null, 2)};\nexport default fields;\n`;
     fs.writeFileSync(file, body);
     written.push(path.relative(root, file));
   }
@@ -210,7 +210,7 @@ export function regenerateLocalizedIndex(root, lang) {
   const sorted = Object.fromEntries(Object.entries(listings).sort(([a], [b]) => a.localeCompare(b)));
   const file = path.join(dir, 'index.js');
   ensureDir(dir);
-  const body = `// Traductions ${lang} — métadonnées de liste (titre, chapô) de chaque article.\n// Fichier généré par scripts/news-bot (ou \`npm run news:translate\`) : ne pas\n// éditer à la main. Le corps complet de chaque article vit dans ./<slug>.js et\n// n’est chargé qu’à son ouverture.\nexport const listings = ${JSON.stringify(sorted, null, 2)};\nexport default listings;\n`;
+  const body = `// Traductions ${lang} — métadonnées de liste (titre, chapô) de chaque article.\n// Fichier généré par \`npm run news:translate\` : ne pas éditer à la main. Le\n// corps complet de chaque article vit dans ./<slug>.js et n’est chargé qu’à son\n// ouverture.\nexport const listings = ${JSON.stringify(sorted, null, 2)};\nexport default listings;\n`;
   fs.writeFileSync(file, body);
   return Object.keys(sorted).length;
 }

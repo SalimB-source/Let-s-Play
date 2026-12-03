@@ -6,7 +6,7 @@ The Vercel configuration now sends baseline browser-hardening headers: `Strict-T
 
 ## Required deployment checks
 
-1. **Keep secrets server-side.** Store `YOUTUBE_API_KEY` and all news-bot/LLM credentials only in Vercel and GitHub Actions secret stores. Never use `VITE_` for a private credential. The Supabase publishable/anon key is designed to be public, but a `service_role` key must never be bundled into the browser.
+1. **Keep secrets server-side.** Store `YOUTUBE_API_KEY` and all LLM credentials only in Vercel and GitHub Actions secret stores. Never use `VITE_` for a private credential. The Supabase publishable/anon key is designed to be public, but a `service_role` key must never be bundled into the browser.
 2. **Rotate credentials if exposed.** If a private key has ever appeared in a local `.env`, build artifact, issue, log, or commit, revoke it at the provider and create a replacement. Review Git history and Vercel deployment logs after rotation.
 3. **Verify Supabase RLS in the live project.** Run `supabase/schema.sql` in the intended Supabase project and confirm that every application table has RLS enabled. Test as both `anon` and `authenticated`: users must not read or write another user’s profile, comments, progression, friendships, messages, blocks, or reports. Confirm that direct messages require an accepted friendship and that account deletion is callable only by an authenticated user.
 4. **Restrict authentication settings.** In Supabase Authentication, use the production site URL and exact redirect URLs; disable unused providers; enable email confirmation; configure a custom SMTP provider if reliable delivery matters; and use a sufficiently long minimum password length. Do not add wildcard redirect URLs in production.

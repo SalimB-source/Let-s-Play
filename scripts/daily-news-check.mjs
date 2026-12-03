@@ -221,7 +221,7 @@ execFileSync(process.platform === 'win32' ? 'npx.cmd' : 'npx', [
   '--outDir', path.relative(root, outDir), '--emptyOutDir', '--logLevel', 'error',
 ], { cwd: root, stdio: 'inherit' });
 
-const { React, ArticleTrailer, LanguageProvider, renderPages, searchContent, searchIndex, autoSearchEntries, NewsArchiveFlow } = await import(path.join(outDir, 'daily-news-smoke.js'));
+const { React, ArticleTrailer, LanguageProvider, renderPages, searchContent, searchIndex, NewsArchiveFlow } = await import(path.join(outDir, 'daily-news-smoke.js'));
 const pages = new Map(renderPages().map(({ route, html }) => [route, new JSDOM(html).window.document]));
 
 const hub = pages.get('/news').querySelector('#actus-du-jour');
@@ -241,7 +241,7 @@ assert.ok(read('src/components/SEO.jsx').includes("'/news/articles':"));
 assert.ok(read('public/sitemap.xml').includes('/news/articles</loc>'));
 const archive = pages.get('/news/articles');
 const archiveCards = [...archive.querySelectorAll('.news-carousel-card')];
-const expectedRoutes = [...new Set([...searchIndex, ...autoSearchEntries].filter((item) => item.type === 'news').map((item) => item.route))];
+const expectedRoutes = [...new Set(searchIndex.filter((item) => item.type === 'news').map((item) => item.route))];
 assert.deepEqual(archiveCards.map((card) => card.getAttribute('href')), expectedRoutes, 'toutes les actus, sans doublons ni tests/dossiers');
 assert.ok(archive.querySelector('.news-carousel.is-grid'), 'même grille que les autres pages Actus');
 assert.equal(archive.querySelectorAll('.news-grid-cell').length, expectedRoutes.length);
@@ -267,7 +267,6 @@ for (const [index, story] of todayListing.entries()) {
 }
 assert.ok(expectedRoutes.some((route) => route.startsWith('/news/cinema/')));
 assert.ok(expectedRoutes.some((route) => route.startsWith('/news/tech/')));
-assert.ok(autoSearchEntries.length > 0);
 // Le retour au hub a quitté l'en-tête de l'archive (le fil d'Ariane du site et
 // le menu Actus le portent déjà) : on vérifie simplement qu'aucun lien mort
 // n'est généré sur la grille.

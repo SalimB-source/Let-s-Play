@@ -1,7 +1,7 @@
 // Traductions en — métadonnées de liste (titre, chapô) de chaque article.
-// Fichier généré par scripts/news-bot (ou `npm run news:translate`) : ne pas
-// éditer à la main. Le corps complet de chaque article vit dans ./<slug>.js et
-// n’est chargé qu’à son ouverture.
+// Fichier généré par `npm run news:translate` : ne pas éditer à la main. Le
+// corps complet de chaque article vit dans ./<slug>.js et n’est chargé qu’à son
+// ouverture.
 export const listings = {
   "/news/aga-2026-nomines-22-janvier-2027": {
     "title": "AGA 2026",

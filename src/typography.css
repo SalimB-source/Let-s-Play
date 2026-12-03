@@ -78,8 +78,8 @@ html body :is(h1, h2, h3, [role='heading']) {
 /* Règle éditoriale : un gros titre tient sur trois lignes, jamais plus.
    Le respect se joue d'abord sur le texte — les titres sont écrits dans ce
    budget (voir scripts/headlines-check.mjs, qui mesure chaque titre rendu), et
-   le robot actus refuse un couple title + accent trop long
-   (HEADLINE_BUDGET, scripts/news-bot/lib/story.mjs).
+   la traduction refuse un couple title + accent trop long (budget de titrage,
+   scripts/lib/translate.mjs).
 
    Ce plafond CSS est le filet des cartes : une carte de la grille Actus ne
    fait que ~200px de large sur PC (5 colonnes) et ~150px sur téléphone, où un

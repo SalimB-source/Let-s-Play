@@ -53,10 +53,9 @@ import { dailyStories as dailyStories20261103 } from '../src/news/daily/2026-11-
 import { dailyStories as dailyStories20261104 } from '../src/news/daily/2026-11-04';
 import { dailyStories as dailyStories20261105 } from '../src/news/daily/2026-11-05';
 import { searchContent, searchIndex } from '../src/search/searchIndex';
-import { autoSearchEntries } from '../src/lib/autoNews';
 
 export { LanguageProvider } from '../src/i18n/LanguageContext';
-export { React, ArticleTrailer, searchContent, searchIndex, autoSearchEntries };
+export { React, ArticleTrailer, searchContent, searchIndex };
 
 // Toutes les clés d'article des éditions quotidiennes, du plus récent au plus
 // ancien — l'ordre de l'archive et des hubs en dépend.

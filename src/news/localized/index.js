@@ -5,9 +5,8 @@
 // paraissait donc toujours en français, quelle que soit la langue choisie.
 //
 // La règle retenue : l'article est écrit en français (langue de référence),
-// puis traduit **au moment de sa publication** par le robot actus
-// (`scripts/news-bot/`) ou, pour le stock existant, par la commande
-// `npm run news:translate`. Les traductions vivent à part, dans
+// puis traduit **à la demande** par `npm run news:translate`
+// (`scripts/lib/translate.mjs`). Les traductions vivent à part, dans
 // `src/news/localized/<langue>/` :
 //
 //   - `index.js` — les métadonnées de liste (titre, chapô) de tous les

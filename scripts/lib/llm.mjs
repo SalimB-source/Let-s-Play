@@ -1,10 +1,10 @@
-// Rédaction assistée : si une clé d’API de modèle de langage est disponible
-// (secrets GitHub ou .env.local), l’article est écrit par le modèle avec le
-// style Let’s Play. Sans clé — ou en cas d’échec — le bot retombe tout seul
-// sur le gabarit extractif de lib/story.mjs.
-
-import { STYLE_GUIDE, STORY_SCHEMA_DOC, BOT } from '../config.mjs';
-import { fetchText } from './net.mjs';
+// Accès aux modèles de langage — `npm run news:translate`.
+//
+// Ce module ne rédige plus d'articles (le robot actus a été supprimé) : il ne
+// sert qu'à la traduction FR → EN / AR du stock d'articles, via
+// `scripts/lib/translate.mjs`. La clé est lue dans l'environnement
+// (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `MISTRAL_API_KEY` ou `GEMINI_API_KEY`
+// — une seule suffit, `NEWS_LLM_PROVIDER` / `NEWS_LLM_MODEL` pour affiner).
 
 const PROVIDERS = {
   anthropic: {
@@ -46,33 +46,9 @@ export function detectLlm(env = process.env) {
   return null;
 }
 
-function buildUserPrompt(item, extracted) {
-  const body = extracted.paragraphs.join('\n\n').slice(0, BOT.bodyMaxChars);
-  const description = (extracted.description || item.summary || '').slice(0, BOT.descriptionMaxChars);
-  return `Rédige l’article du jour à partir de la matière première ci-dessous.
-
-MÉTIÈRE PREMIÈRE (ne rien utiliser d’autre) :
-- Titre original : ${item.title}
-- Source d’origine : ${item.source?.name} (${item.url})
-- Publié le : ${item.dateIso || 'date récente'}
-- Résumé : ${description || '(non fourni)'}
-- Texte de l’article source :
-${body || '(non fourni)'}
-
-${STORY_SCHEMA_DOC}
-
-Rappels : tout en français, faits uniquement issus de la matière première, majuscules pour les titres, apostrophes typographiques (’), pas d’emoji, pas de markdown.`;
-}
-
-function extractJson(text) {
-  const cleaned = String(text).replace(/```(?:json)?/gi, '').trim();
-  const start = cleaned.indexOf('{');
-  const end = cleaned.lastIndexOf('}');
-  if (start === -1 || end <= start) throw new Error('pas de JSON dans la réponse');
-  return JSON.parse(cleaned.slice(start, end + 1));
-}
-
-export async function callProvider(llm, userPrompt, systemPrompt = STYLE_GUIDE) {
+// Un appel de complétion, réponse texte brute (le JSON est extrait par
+// l'appelant). `systemPrompt` porte le guide de style de la tâche.
+export async function callProvider(llm, userPrompt, systemPrompt) {
   const { provider, key, model } = llm;
   let url;
   let headers;
@@ -112,22 +88,4 @@ export async function callProvider(llm, userPrompt, systemPrompt = STYLE_GUIDE) 
     return (payload.candidates?.[0]?.content?.parts || []).map((part) => part.text || '').join('');
   }
   return payload.choices?.[0]?.message?.content || '';
-}
-
-// Renvoie les champs rédigés par le modèle, ou null en cas d’absence/échec
-// (l’appelant retombe alors sur le gabarit — jamais d’article bloqué).
-export async function writeWithLlm(item, extracted, llm) {
-  if (!llm) return null;
-  try {
-    const raw = await callProvider(llm, buildUserPrompt(item, extracted));
-    const fields = extractJson(raw);
-    if (typeof fields !== 'object' || !fields) return null;
-    for (const value of Object.values(fields)) {
-      if (value !== null && typeof value !== 'string') return null;
-    }
-    return fields;
-  } catch (error) {
-    console.warn(`  ⚠️ LLM (${llm.provider}) indisponible pour « ${item.title} » : ${error.message} → gabarit.`);
-    return null;
-  }
 }

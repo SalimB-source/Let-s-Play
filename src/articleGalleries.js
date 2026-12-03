@@ -220,7 +220,7 @@ export const articleGalleries = {
   'physint-budget-400-millions-xbox': {
     label: 'PHYSINT × XBOX', meta: 'KOJIMA PRODUCTIONS · XBOX',
     items: [
-      { src: 'news-auto/physint-un-budget-de-400-millions-de-dollars-pour-le-jeu-de-official.jpg', alt: 'Physint — visuel clé officiel « Here Comes the Feeling » dévoilé par Kojima Productions', caption: '01 / « Here Comes the Feeling », key art officiel de Physint' },
+      { src: 'physint-news.jpg', alt: 'Physint — visuel éditorial Let’s Play autour du key art « Here Comes the Feeling » de Kojima Productions', caption: '01 / « Here Comes the Feeling », key art officiel de Physint' },
       { src: 'news-sources/kojima-asha-sharma-xbox-tokyo.jpg', alt: 'Hideo Kojima et Asha Sharma posent chez Kojima Productions à Tokyo avec les vestes Xbox', caption: '02 / Hideo Kojima et Asha Sharma chez Kojima Productions à Tokyo' },
       { src: 'kojima-xbox-news.jpg', alt: 'Carte éditoriale Let’s Play récapitulant le passage de Kojima Productions chez Xbox avec Physint et OD', caption: '03 / Après PlayStation, Physint rejoint OD sous bannière Xbox' },
     ],

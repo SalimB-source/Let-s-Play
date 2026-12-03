@@ -36,9 +36,6 @@ import ArticleEngagement from '../components/ArticleEngagement';
 import { youTubeEmbedUrl } from '../lib/videoPlayback';
 import { youTubeThumbUrl } from '../lib/videoThumbnails';
 import NotFound from './NotFound';
-// Les actus du jour générées par le robot (src/news/autoIndex.js, vide au
-// départ) cohabitent avec les articles manuels ci-dessous : même gabarit.
-import { autoStories } from '../news/autoIndex';
 import { dailyStories as cultureTechStories20261029 } from '../news/daily/2026-10-29-cinema-tech';
 import { dailyStories as gamingStories20261029 } from '../news/daily/2026-10-29-gaming';
 import { dailyStories } from '../news/daily/2026-10-18';
@@ -1255,7 +1252,7 @@ function fillText(template, values) {
 
 export default function CurrentNews({ slug, slugPrefix }) {
   const routeSlug = useParams().slug;
-  const allStories = { ...autoStories, ...stories };
+  const allStories = stories;
   // Les routes préfixées (ex. : /news/cinema/:slug) passent slugPrefix pour
   // reconstruire la clé d'article (« cinema/<slug> ») : l'articleId reste
   // identique à celui des cartes du hub correspondant (vues, réactions…).
