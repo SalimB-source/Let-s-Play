@@ -124,7 +124,7 @@ export default function QuizzesPage() {
       {daily && (
         <section className="wrap">
           {dailyFinished ? (
-            <Link className="quiz-daily hud-frame is-finished" to={daily.route}>
+            <div className="quiz-daily hud-frame is-finished" aria-label={`${copy.finished} — ${quizLabel(daily.labels, lang)?.title}`}>
               <div className="quiz-daily-copy">
                 <p className="eyebrow">{copy.dailyEyebrow}</p>
                 <h2>{quizLabel(daily.labels, lang)?.title}</h2>
@@ -141,7 +141,7 @@ export default function QuizzesPage() {
                 <VideoThumb id={daily.videoId} lead={daily.image} alt={quizLabel(daily.labels, lang)?.title} quality="hq" />
                 <span className="quiz-finished-flag">✓ {copy.finished}</span>
               </span>
-            </Link>
+            </div>
           ) : (
             <Link className="quiz-daily hud-frame" to={daily.route}>
               <div className="quiz-daily-copy">
@@ -237,12 +237,20 @@ export default function QuizzesPage() {
                       </span>
                     )}
                     {copy.questionsCount.replace('{n}', String(quizQuestionsCount(quiz)))}
-                    <Arrow />
+                    {!finished && <Arrow />}
                   </span>
                 </span>
               </>
             );
-            return <Link className={`quiz-card${finished ? ' is-finished' : ''}`} to={quiz.route} key={quiz.slug}>{body}</Link>;
+            // Un quizz terminé n'est plus un lien : la carte devient un bloc
+            // verrouillé (label accessible, pas de destination), comme le
+            // définit la vérification `check:quiz` (« plus rien n'est
+            // cliquable » sur un quizz fait aux trois niveaux).
+            return finished ? (
+              <div className="quiz-card is-finished" aria-label={`${copy.finished} — ${title}`} key={quiz.slug}>{body}</div>
+            ) : (
+              <Link className="quiz-card" to={quiz.route} key={quiz.slug}>{body}</Link>
+            );
           })}
         </div>
         {shownQuizzes.length === 0 && <p className="quiz-filter-empty">{copy.filterEmpty}</p>}
