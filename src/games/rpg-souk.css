@@ -183,6 +183,8 @@
 .rpg-souk__pris { color: rgba(247, 237, 218, .62); font: 800 10px/1.4 var(--mono, monospace); letter-spacing: .12em; text-transform: uppercase; }
 .rpg-souk__quete-note { margin: 0; color: rgba(247, 237, 218, .62); font: 700 10px/1.4 var(--mono, monospace); letter-spacing: .06em; }
 
+.rpg-souk__carrousel-btn { display: none; }
+
 /* ── Les cartes à l'unité : cinq offres, un rafraîchissement par jour ────── */
 .rpg-souk__direct {
   border-color: rgba(168, 117, 237, .28);
@@ -1341,9 +1343,52 @@
   .rpg-souk__journal li { grid-template-columns: auto minmax(0, 1fr); }
   .rpg-souk__journal-cartes { grid-column: 1 / -1; }
   .rpg-souk__journal-notes { grid-column: 1 / -1; }
-  /* Cinq colonnes alignent le paquet entier sur une seule rangée : sur petit
-     écran les gouttières et tampons se resserrent sans déborder. */
-  .rpg-souk__ceremonie-cartes { gap: 5px; }
+  /* Sur mobile, les paquets s'ouvrent en 3 colonnes pour que les cartes restent lisibles. */
+  .rpg-souk__ceremonie-cartes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    align-content: center;
+  }
+  .rpg-souk__ceremonie-cartes .rpg-souk__carte-place {
+    width: min(100%, 34cqh);
+  }
+  /* Carrousel de boosters sur mobile : un seul booster visible avec flèches. */
+  .rpg-souk__rayons-carrousel {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .rpg-souk__carrousel-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 36px;
+    height: 48px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 214, 130, .35);
+    background: rgba(20, 16, 18, .88);
+    color: #ffe2a8;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .rpg-souk__rayons-carrousel .rpg-souk__rayons {
+    flex: 1 1 auto;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rpg-souk__rayons-carrousel .rpg-souk__rayon:not(.is-mobile-active) {
+    display: none;
+  }
+  /* Cartes à l'unité sur mobile : 3 colonnes, sans les noms des cartes. */
+  .rpg-souk__direct-cartes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .rpg-souk__direct-nom {
+    display: none;
+  }
   .rpg-souk__carte-copies { top: 4px; right: 4px; }
   .rpg-souk__carte-tampon {
     bottom: 5px;

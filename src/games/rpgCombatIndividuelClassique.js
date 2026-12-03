@@ -44,7 +44,7 @@ function ecartColonnes(duel, coteA, a, coteB, b) {
  *  colonne et ses deux diagonales. Ni un tireur ni une Attaque ciblée n'y ont
  *  droit : eux gardent la colonne stricte. */
 function arcDeMelee(cote, attaquant, adv, cible) {
-  if (attaquant.distance || attaquant.coupRapide) return false;
+  if (attaquant.coupRapide) return false;
   return meleeFrappeEnDiagonale(attaquant, cote, cible, adv);
 }
 
@@ -74,6 +74,9 @@ function optionsAttaque(duel, cote, attaquant, ciblee) {
   // filtrée par la ligne de sa propre colonne.
   const diagonales = adversaires.filter((e) => dansArc(position(e, adv))
     && accessible(attaquant, e, ciblee)
+    && (!attaquant.distance || !lignesActives(duel) || !adversaires.some((autre) =>
+      !autre.distance && ecartColonnes(duel, adv, autre, adv, e) === 0 && campPoseDe(autre, adv) === campPoseDe(e, adv)
+      && autre.id !== e.id && !filtreLigne({ ...attaquant, distance: false }, [autre, e], [e]).includes(e)))
     && (!lignesActives(duel) || filtreLigne(attaquant, adversaires.filter((autre) =>
       ecartColonnes(duel, adv, autre, adv, e) === 0 && campPoseDe(autre, adv) === campPoseDe(e, adv)
       && accessible(attaquant, autre, ciblee)), [e]).includes(e)));
