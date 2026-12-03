@@ -5814,6 +5814,21 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
       duel.log.push(`${source?.name ?? 'La capacité'} détruit le site légendaire ${siteDetruit.name}.`);
       return;
     }
+    case 'degats-colonne': {
+      const source = duel[cote].creatures.find((entite) => entite.id === sauf);
+      const colonne = source ? positionDe(source, cote)?.colonne : null;
+      if (colonne == null) return;
+      const amount = effet.amount ?? 3;
+      let touches = 0;
+      for (const entite of [...duel[adv].creatures]) {
+        if (estSite(entite) || entite.pv <= 0 || siteProtege(entite)) continue;
+        if (positionDe(entite, adv)?.colonne !== colonne) continue;
+        entite.pv = Math.max(0, entite.pv - amount);
+        touches += 1;
+      }
+      duel.log.push(`${source.name} inflige ${amount} dégâts aux créatures adverses sur sa colonne (${touches} touchée${touches > 1 ? 's' : ''}).`);
+      return;
+    }
     case 'degats': {
       if (effet.degatsAdjacents && cibleId) {
         const cible = duel[campCible]?.creatures.find(e => e.id === cibleId);
