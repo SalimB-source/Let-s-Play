@@ -9,7 +9,7 @@ import { RPG_DECK_STORAGE_KEY } from '../src/games/rpgDeckChoice.js';
 
 // Smoke test du rendu réel, pas seulement de la source des listes : les anciens
 // IDs de campagne ne doivent pas occuper l'étagère à la place des douze thèmes.
-test('le Sablier affiche les douze decks, dont les préparations d’Ascension, et garde le choix après rechargement', async () => {
+test('le Sablier affiche les cinq decks de départ, et garde le choix après rechargement', async () => {
   const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', {
     url: 'http://localhost/jeu/sablier-de-bab-el', pretendToBeVisual: true,
   });
@@ -43,12 +43,14 @@ test('le Sablier affiche les douze decks, dont les préparations d’Ascension, 
       const choix = [...document.querySelectorAll('.rpg-deck-choice:not(.rpg-deck-choice--neuf)')];
       assert.deepEqual(choix.map((item) => item.querySelector('strong').textContent),
         RPG_DECKS_PRECONSTRUITS.map((deck) => deck.name));
-      assert.ok(choix.every((item) => item.textContent.includes('DECK THÉMATIQUE')));
+      assert.ok(choix.every((item) => item.textContent.includes('DECK DE DÉPART')));
       assert.ok(choix.every((item) => !item.querySelector('.rpg-deck-choice__select').disabled));
       return choix;
     };
     const choix = await afficher();
-    for (const theme of RPG_DECKS_PRECONSTRUITS.filter(d => d.id.startsWith('preconstruit-ascension-'))) {
+    // Le premier est déjà le choix par défaut ; sélectionner d’abord le second.
+    await act(async () => choix[1].querySelector('.rpg-deck-choice__select').click());
+    for (const theme of RPG_DECKS_PRECONSTRUITS) {
       const boite = choix.find(n => n.querySelector('strong').textContent === theme.name);
       assert.ok(boite.querySelector('.rpg-deckbox__art').style.backgroundImage.includes(theme.boxArt));
       await act(async () => boite.querySelector('.rpg-deck-choice__select').click());

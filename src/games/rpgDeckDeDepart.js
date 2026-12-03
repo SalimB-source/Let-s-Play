@@ -1,29 +1,8 @@
-/**
- * Le **deck de départ** — celui sans lequel un joueur n'aurait rien à poser sur
- * la table.
- *
- * Depuis les coffrets de bienvenue (`rpgCoffretBienvenue.js`) et le retrait des
- * decks de base, l'étagère du joueur ne contient que **ses** decks. Deux
- * situations doivent donc être rattrapées au démarrage, pour que l'écran Jouer
- * ait toujours un deck à proposer :
- *
- *   - **un coffret a été ouvert sur un autre appareil** (ou avant cette
- *     version) et son deck de la maison manque : on le repose, trente cartes,
- *     à l'identique ;
- *   - **un joueur d'avant les coffrets** a une collection mais aucun deck :
- *     l'assistant (`rpgDeckAuto.js`, `genererDeckAssiste`) compose un premier
- *     deck dans ses couleurs dominantes, jouable tout de suite.
- *
- * Rien n'est jamais imposé : un deck supprimé laisse une **pierre tombale**
- * (`supprimes`, `rpgDeckBuilder.js`), et on ne le ressuscite pas. Le rattrapage
- * ne crée donc un deck que si son identifiant n'est ni dans le casier, ni dans
- * les pierres tombales.
- */
+/** Outils historiques de composition. Les cinq préconstruits gratuits remplacent
+ * le rattrapage automatique : aucun ancien coffret ne doit recréer un deck. */
 
 import { CATALOGUE_DU_COMPOSEUR, cardById, cardColors, rpgValiderDeck } from './rpgCards.js';
 import { genererDeckAssiste } from './rpgDeckAuto.js';
-import { coffretChoisiDeLAppareil, coffretEnDeckMaison } from './rpgCoffretBienvenue.js';
-import { enregistrerDeckDansCasier } from './rpgDeckBuilder.js';
 
 /** L'identifiant du deck composé pour un joueur qui n'a que sa collection. */
 export const RPG_DECK_DEPART_ID = 'maison-de-depart';
@@ -87,46 +66,7 @@ export function deckDeDepartDepuisCollection(collection, { nom = 'Mon premier de
   };
 }
 
-/**
- * Le rattrapage au démarrage : pose le deck du coffret ou, à défaut, un premier
- * deck composé. Rend `{ casier, cree }` — `cree` vaut `null` quand il n'y avait
- * rien à faire (deck déjà là, pierre tombale, collection trop mince).
- */
-export function garantirDeckDeDepart({ casier = { decks: [], supprimes: [] }, collection = null } = {}) {
-  const decks = Array.isArray(casier.decks) ? casier.decks : [];
-  const supprimes = Array.isArray(casier.supprimes) ? casier.supprimes : [];
-  const dejaSupprime = (id) => supprimes.some((pierre) => (pierre?.id ?? pierre) === id);
-  const dejaLa = (id) => decks.some((deck) => deck.id === id);
-
-  const poser = (deck) => {
-    const maj = enregistrerDeckDansCasier({ decks, supprimes }, deck);
-    return maj.ok ? { casier: maj.casier, cree: maj.deck } : { casier, cree: null };
-  };
-
-  const coffret = coffretChoisiDeLAppareil?.() ?? null;
-  const deckCoffret = coffretEnDeckMaison(coffret);
-  const idCoffret = deckCoffret ? idDeckDeCoffret(coffret) : null;
-  const coffretManquant = deckCoffret && !dejaLa(idCoffret) && !dejaSupprime(idCoffret);
-  // Le deck du coffret a été supprimé exprès : on ne lui oppose pas un deck
-  // composé — supprimer un deck pour en recevoir un autre ne serait pas une
-  // suppression. L'atelier reste la porte de sortie.
-  const coffretRefuse = Boolean(idCoffret) && dejaSupprime(idCoffret);
-  // Le deck du coffret n'est reposé que si ses cartes sont là : sur un appareil
-  // où la collection n'est pas encore descendue, mieux vaut le composer plus bas
-  // que d'afficher un deck que la table refusera.
-  const dansLaCollectionIci = deckCoffret?.cardIds.every((id) => dansLaCollection(collection, id)) ?? false;
-  if (coffretManquant && dansLaCollectionIci) return poser(deckCoffret);
-
-  // Le deck composé est un rattrapage pour un casier **vide** (joueur d'avant
-  // les coffrets) : il ne s'ajoute pas à côté de decks existants, et il ne
-  // remplace pas un deck que le joueur vient de supprimer.
-  if (decks.length === 0 && !coffretRefuse) {
-    const deckDepart = deckDeDepartDepuisCollection(collection);
-    if (deckDepart && !dejaSupprime(deckDepart.id)) return poser(deckDepart);
-  }
-
-  // Dernier recours : le coffret, même sans sa collection sous la main — il se
-  // débloquera à la synchronisation suivante.
-  if (coffretManquant) return poser(deckCoffret);
+/** Compatibilité des hooks : ne crée plus de sixième deck personnel. */
+export function garantirDeckDeDepart({ casier = { decks: [], supprimes: [] } } = {}) {
   return { casier, cree: null };
 }

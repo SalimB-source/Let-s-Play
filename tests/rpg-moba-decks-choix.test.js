@@ -22,7 +22,7 @@ async function setup() {
 }
 const deck = (id, name, source = MOBA_DECKS[0]) => ({ ...source, id, name });
 
-test('les douze thèmes précèdent les decks personnels et restent sélectionnables', async () => {
+test('les cinq préconstruits de départ précèdent les decks personnels et restent sélectionnables', async () => {
   const ui = await setup();
   const valide = deck('maison-valide', 'Mon deck créé');
   const autre = deck('maison-autre', 'Mon autre deck', MOBA_DECKS[1]);
@@ -41,7 +41,7 @@ test('les douze thèmes précèdent les decks personnels et restent sélectionna
     assert.match(maison.textContent, /Personnel/);
     assert.match(interdit.closest('.moba__booster-item').textContent, /30 cartes exigées/);
     assert.ok(maison.querySelector('.moba__booster-face img')); assert.ok(maison.querySelector('.moba__booster-edge'));
-    for (const theme of MOBA_DECKS.filter(d => d.id.startsWith('ascension-'))) {
+    for (const theme of MOBA_DECKS) {
       const bouton = ui.button(theme.name);
       assert.ok(bouton.querySelector('img').getAttribute('src').includes(theme.boxArt));
       await act(async () => bouton.click());
@@ -62,11 +62,11 @@ test('les douze thèmes précèdent les decks personnels et restent sélectionna
   } finally { await ui.cleanup(); }
 });
 
-test('sans deck personnel les douze thèmes permettent de jouer et de créer un deck maison', async () => {
+test('sans deck personnel les cinq préconstruits de départ permettent de jouer et de créer un deck maison', async () => {
   const ui = await setup();
   try {
     await ui.render();
-    assert.equal(document.querySelectorAll('.moba__booster').length, 12);
+    assert.equal(document.querySelectorAll('.moba__booster').length, 5);
     assert.equal(ui.button('Commencer le duel').disabled, false);
     assert.equal(document.querySelector('.moba__setup-empty'), null);
     await act(async () => ui.button('Personnaliser le deck').click());

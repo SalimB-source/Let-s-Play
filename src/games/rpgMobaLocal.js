@@ -1,5 +1,5 @@
 import { rpgConsommerInfiltration } from './rpgInfiltration.js';
-import { RPG_DECKS_THEMATIQUES } from './rpgDecksThematiques.js';
+import { RPG_DECKS_DEBUTANTS } from './rpgDecksDebutants.js';
 import { sortTransfere } from './rpgSortsTransferes.js';
 /**
  * Experimental local-only integration with the real duel engine. The UI uses
@@ -110,8 +110,8 @@ export const MOBA_MAGIES_CIBLEES = Object.freeze([
   ...MOBA_MAGIES_VOIES, ...MOBA_MAGIES_ALLIEES, ...MOBA_MAGIES_NEUTRES,
 ]);
 // Le deck d'essai reste légal après le transfert des sorts aux créatures.
-export const MOBA_DECK_ESSAI = RPG_DECKS_THEMATIQUES[0].cardIds;
-export { RPG_DECKS_THEMATIQUES as MOBA_DECKS } from './rpgDecksThematiques.js';
+export const MOBA_DECK_ESSAI = RPG_DECKS_DEBUTANTS[0].cardIds;
+export { RPG_DECKS_DEBUTANTS as MOBA_DECKS } from './rpgDecksDebutants.js';
 
 /** Only this audited pool may be used by a player-built MOBA deck. */
 export const MOBA_CARTES_AUTORISEES = Object.freeze([...new Set([

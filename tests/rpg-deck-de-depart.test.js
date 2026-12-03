@@ -1,19 +1,8 @@
-/**
- * Le deck de départ — celui qui fait qu'un joueur n'arrive jamais devant une
- * table vide maintenant que l'étagère du catalogue est vide.
- *
- * Ce que ces tests protègent :
- *   1. le deck du coffret est **reposé** quand il manque, à l'identique ;
- *   2. un joueur qui n'a qu'une collection reçoit un deck **composé**, valide ;
- *   3. une collection trop mince ne fabrique pas un deck bancal ;
- *   4. une **pierre tombale** n'est jamais contredite ;
- *   5. le rattrapage est **idempotent** (rien à faire au deuxième démarrage).
- */
-
+// Les préconstruits remplacent la restauration automatique des anciens decks.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { cardById, rpgValiderDeck, RPG_DECKS } from '../src/games/rpgCards.js';
+import { cardById } from '../src/games/rpgCards.js';
 import { composerCoffret, sauverOffreBienvenue } from '../src/games/rpgCoffretBienvenue.js';
 import { COLLECTION_DEPART, fusionnerCollections } from '../src/games/rpgCollection.js';
 import { exemplairesDuPortefeuille, portefeuilleVide, rangerCoffretDansPortefeuille } from '../src/games/rpgCredits.js';
@@ -22,9 +11,7 @@ import {
   deckDeDepartDepuisCollection,
   garantirDeckDeDepart,
   idDeckDeCoffret,
-  RPG_DECK_DEPART_ID,
 } from '../src/games/rpgDeckDeDepart.js';
-import { deckSeJoue } from '../src/games/rpgDeckChoice.js';
 
 const CASIER_VIDE = { decks: [], supprimes: [] };
 
@@ -68,36 +55,16 @@ function collectionDuCoffret(coffret) {
   };
 }
 
-test('le deck du coffret est reposé quand il manque, trente cartes à l’identique', () => {
+test('un ancien coffret ne recrée pas de deck personnel après le reset', () => {
   avecStockage(() => {
     const coffret = choisirCoffret('neige');
-    const { collection, comptes } = collectionDuCoffret(coffret);
-    const { casier, cree } = garantirDeckDeDepart({ casier: CASIER_VIDE, collection });
-
-    assert.equal(RPG_DECK_DEPART_ID, 'maison-de-depart');
-    assert.equal(idDeckDeCoffret(coffret), 'maison-coffret-neige');
-    assert.equal(cree?.id, 'maison-coffret-neige');
-    assert.equal(cree?.maison, true);
-    assert.deepEqual(cree.cardIds, coffret.cardIds, 'les mêmes cartes, dans le même ordre');
-    assert.equal(casier.decks.length, 1, 'le casier reçoit le deck');
-    assert.equal(deckSeJoue(cree, collection, comptes), true, 'et il se joue tout de suite');
+    const { collection } = collectionDuCoffret(coffret);
+    assert.deepEqual(garantirDeckDeDepart({ casier: CASIER_VIDE, collection }), { casier: CASIER_VIDE, cree: null });
   });
 });
 
-test('sans coffret, un joueur qui n’a que sa collection reçoit un premier deck composé', () => {
-  avecStockage(() => {
-    const collection = fusionnerCollections(COLLECTION_DEPART);
-    const { casier, cree } = garantirDeckDeDepart({ casier: CASIER_VIDE, collection });
-
-    assert.equal(cree?.id, RPG_DECK_DEPART_ID);
-    assert.equal(cree?.maison, true, 'un deck de la maison : il vit dans le casier, pas sur l’étagère');
-    assert.equal(cree?.cardIds.length, 30);
-    assert.equal(rpgValiderDeck(cree.cardIds).ok, true, 'valide, pas « presque »');
-    assert.ok((cree.elements ?? []).length <= 2, 'deux couleurs au plus');
-    for (const id of cree.cardIds) assert.ok(collection.includes(id), `${id} est bien possédé`);
-    assert.equal(casier.decks.length, 1);
-    assert.deepEqual(RPG_DECKS, [], 'aucun deck de base n’est venu s’ajouter');
-  });
+test('une collection existante ne crée plus de sixième deck à côté des préconstruits', () => {
+  assert.deepEqual(garantirDeckDeDepart({ casier: CASIER_VIDE, collection: fusionnerCollections(COLLECTION_DEPART) }), { casier: CASIER_VIDE, cree: null });
 });
 
 test('les couleurs dominantes d’une collection : les deux plus fournies, dans l’ordre du jeu', () => {
@@ -122,9 +89,8 @@ test('une pierre tombale n’est jamais contredite', () => {
   avecStockage(() => {
     const coffret = choisirCoffret('eau');
     const { collection } = collectionDuCoffret(coffret);
-    const { cree } = garantirDeckDeDepart({ casier: CASIER_VIDE, collection });
-    // Un deck supprimé quitte le casier et laisse sa pierre tombale.
-    const casier = { decks: [], supprimes: [cree.id] };
+    // Un ancien deck supprimé ne revient jamais.
+    const casier = { decks: [], supprimes: [idDeckDeCoffret(coffret)] };
     const apres = garantirDeckDeDepart({ casier, collection });
     assert.equal(apres.cree, null, 'le deck supprimé ne revient pas — et rien ne le remplace');
     assert.deepEqual(apres.casier.decks, [], 'supprimer un deck ne doit pas en créer un autre');
@@ -139,19 +105,14 @@ test('le rattrapage est idempotent : au deuxième démarrage, il n’y a plus ri
     const second = garantirDeckDeDepart({ casier: premier.casier, collection });
     assert.equal(second.cree, null);
     assert.equal(second.casier, premier.casier, 'le casier est rendu tel quel, sans réécriture');
-    assert.equal(second.casier.decks.length, 1);
+    assert.equal(second.casier.decks.length, 0);
   });
 });
 
-test('si la collection du coffret n’est pas encore descendue, le deck composé prend le relais', () => {
+test('une collection non synchronisée ne réintroduit pas un ancien deck', () => {
   avecStockage(() => {
-    const coffret = choisirCoffret('sable');
-    // L'appareil connaît le coffret, mais la collection locale ne contient que
-    // la dotation d'avant : les trente cartes du coffret n'y sont pas.
-    const collection = fusionnerCollections(COLLECTION_DEPART).filter((id) => !coffret.cardIds.includes(id));
-    const { cree } = garantirDeckDeDepart({ casier: CASIER_VIDE, collection });
-    assert.equal(cree?.id, RPG_DECK_DEPART_ID, 'un deck jouable maintenant vaut mieux qu’un deck en attente');
-    assert.equal(rpgValiderDeck(cree.cardIds).ok, true);
+    choisirCoffret('sable');
+    assert.equal(garantirDeckDeDepart({ casier: CASIER_VIDE, collection: [] }).cree, null);
   });
 });
 

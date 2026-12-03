@@ -63,7 +63,7 @@ const COLLECTION = collectionJoueur();
 function deckValide(nom = 'Deck d\'essai', element = 'sable', id = nouvelIdDeckMaison()) {
   const depart = { sable: 'chien-du-guet', braise: 'ashigaru-des-braises', eau: 'porteuse-de-cruches' }[element];
   const cardIds = convertirDeckSansTerrain([depart], COLLECTION);
-  return normaliserDeckMaison({ id, nom, cardIds });
+  return normaliserDeckMaison({ id, nom, cardIds, decksVersion: 1 });
 }
 
 // ── Normalisation ────────────────────────────────────────────────────────────
@@ -255,13 +255,13 @@ test('les pierres tombales enterrent les decks supprimés — sauf s\'il a été
   const deck = { ...deckValide('Survivant ?'), id: 'maison-a', majLe: '2026-01-01T00:00:00.000Z' };
   const enterre = fusionnerEtatsSablier({
     local: { decks: [deck], supprimes: [], collection: [] },
-    distant: { decks: [], supprimes: [{ id: 'maison-a', majLe: '2026-02-01T00:00:00.000Z' }], collection: [] },
+    distant: { decksVersion: 1, decks: [], supprimes: [{ id: 'maison-a', majLe: '2026-02-01T00:00:00.000Z' }], collection: [] },
   });
   assert.equal(enterre.casier.decks.length, 0, 'la pierre plus récente gagne');
   assert.equal(enterre.casier.supprimes.length, 1);
   const ressuscite = fusionnerEtatsSablier({
     local: { decks: [{ ...deck, majLe: '2026-03-01T00:00:00.000Z' }], supprimes: [], collection: [] },
-    distant: { decks: [], supprimes: [{ id: 'maison-a', majLe: '2026-02-01T00:00:00.000Z' }], collection: [] },
+    distant: { decksVersion: 1, decks: [], supprimes: [{ id: 'maison-a', majLe: '2026-02-01T00:00:00.000Z' }], collection: [] },
   });
   assert.equal(ressuscite.casier.decks.length, 1, 'le deck réédité après sa pierre ressuscite');
   assert.equal(ressuscite.casier.supprimes.length, 0, 'la pierre périmée est retirée');
@@ -269,7 +269,7 @@ test('les pierres tombales enterrent les decks supprimés — sauf s\'il a été
 
 test('la collection fusionne en union, les pierres se plafonnent, `modifie` dit quoi pousser', () => {
   const local = { decks: [], supprimes: [], collection: COLLECTION };
-  const distant = { decks: [], supprimes: [{ id: 'maison-x', majLe: '2026-01-01T00:00:00.000Z' }], collection: [...COLLECTION, 'kraken'] };
+  const distant = { decksVersion: 1, decks: [], supprimes: [{ id: 'maison-x', majLe: '2026-01-01T00:00:00.000Z' }], collection: [...COLLECTION, 'kraken'] };
   const fusion = fusionnerEtatsSablier({ local, distant });
   assert.equal(fusion.etat.collection.includes('kraken'), true, 'l\'union ne perd rien');
   assert.deepEqual(fusion.etat.collection, fusionnerCollections(COLLECTION, ['kraken']));

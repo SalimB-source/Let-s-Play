@@ -66,13 +66,12 @@ function stockageEnMemoire(donnees = new Map()) {
 
 // ── Choix du deck : mémorisation locale ─────────────────────────────────────
 
-test('l’étagère n’a plus de deck de base : le défaut est le deck de la maison du joueur', () => {
-  // Depuis les coffrets de bienvenue, le joueur ne reçoit plus de deck
-  // préconstruit : l'étagère du catalogue est vide, et ses decks sont les siens.
+test('les cinq decks gratuits servent de défaut sans masquer un deck personnel jouable', () => {
+  // Les cinq préconstruits ne sont pas stockés comme decks personnels.
   assert.deepEqual(RPG_DECKS, [], 'aucun deck de base sur l’étagère');
   assert.equal(RPG_DECKS_ARCHETYPES.length, 8, 'les archétypes restent écrits pour l’IA, les leçons et le PvP');
-  assert.equal(RPG_DECKS_PRECONSTRUITS.length, 12, 'les douze boîtiers, dont les quatre moteurs d’Ascension, restent distincts du casier personnel');
-  assert.equal(new Set(RPG_DECKS_PRECONSTRUITS.map((deck) => deck.id)).size, 12);
+  assert.equal(RPG_DECKS_PRECONSTRUITS.length, 5, 'cinq boîtiers distincts du casier personnel');
+  assert.equal(new Set(RPG_DECKS_PRECONSTRUITS.map((deck) => deck.id)).size, 5);
   for (const deck of RPG_DECKS_PRECONSTRUITS) {
     assert.ok(deck.id.startsWith('preconstruit-'));
     assert.equal(deckSeJoue(deck, {}, {}), true, `${deck.name} se joue sans détenir toutes ses cartes`);
@@ -88,8 +87,8 @@ test('l’étagère n’a plus de deck de base : le défaut est le deck de la ma
   assert.equal(deckEstSelectionnable({ id: 'incomplet', role: 'joueur', cardIds: ['desert', 'desert'] }), false, '30 cartes exigées');
   assert.equal(deckEstSelectionnable({ id: 'quotas', cardIds: Array(30).fill('amani-des-ksour') }), false, '30 cartes, mais 2 exemplaires maximum');
 
-  // Sans aucun deck de la maison — avant le coffret — il n'y a rien à jouer.
-  assert.equal(deckParDefaut(), null, 'l’écran de bienvenue est là pour ça');
+  // Sans collection ni création, on peut commencer immédiatement.
+  assert.equal(deckParDefaut(), RPG_DECKS_PRECONSTRUITS[0]);
   // Le deck du coffret, enregistré comme deck de la maison, devient le défaut.
   const { deck, collection, comptes } = coffretOuvert('sable');
   assert.equal(deckEstSelectionnable(deck), true);
@@ -109,8 +108,8 @@ test('le sorcier joue la Cour des Djinns, sauf contre elle : jamais le même dec
   assert.equal(deckAdversePour(deckParId('cour-des-djinns')).id, 'veilleurs-du-desert',
     'face à la Cour des Djinns, le sorcier prend le deck de départ du joueur');
   assert.equal(deckAdversePour('cour-des-djinns').id, 'veilleurs-du-desert');
-  assert.notEqual(deckAdversePour('preconstruit-sahir').cardIds, RPG_DECKS_PRECONSTRUITS.find((deck) => deck.id === 'preconstruit-sahir').cardIds,
-    'le sorcier ne prend pas les mêmes cartes que le préconstruit Sahir');
+  for (const deck of RPG_DECKS_PRECONSTRUITS) assert.notEqual(deckAdversePour(deck.id).cardIds, deck.cardIds,
+    'le sorcier ne prend pas les mêmes cartes que le préconstruit de départ');
   assert.equal(deckAdversePour(undefined).id, 'cour-des-djinns', 'sans deck de joueur, le sorcier garde son deck par défaut');
   assert.equal(deckAdversePour('deck-inconnu').id, 'cour-des-djinns');
   for (const deck of RPG_DECKS_ARCHETYPES) {

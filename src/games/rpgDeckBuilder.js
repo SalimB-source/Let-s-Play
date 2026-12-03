@@ -1,3 +1,4 @@
+import { RPG_DECKS_VERSION, decksApresReset } from './rpgDecksVersion.js';
 import { equipementRetire } from './rpgEquipementsRetires.js';
 import { sortTransfere } from './rpgSortsTransferes.js';
 import { RPG_DECKS_THEMATIQUES } from './rpgDecksThematiques.js';
@@ -129,6 +130,7 @@ export function normaliserDeckMaison(value) {
   const couleurs = couleursDeckMaison(cardIds);
   return {
     maison: true,
+    ...(value.decksVersion === RPG_DECKS_VERSION ? { decksVersion: RPG_DECKS_VERSION } : {}),
     id,
     nom: nomBrut || 'Deck maison',
     // Alias : toute l'interface (boîtier, fiche, plaque du duel) lit `deck.name`
@@ -187,7 +189,15 @@ export function chargerCasierMaison() {
   if (!stockage) return casierMaisonVide();
   try {
     const brut = JSON.parse(lireProgression(RPG_DECKS_MAISON_STORAGE_KEY, stockage) ?? 'null');
-    return { decks: normaliserDecksMaison(brut), supprimes: normaliserSupprimesMaison(brut) };
+    const casier = {
+      decks: normaliserDecksMaison(decksApresReset(brut)),
+      supprimes: brut?.decksVersion === RPG_DECKS_VERSION ? normaliserSupprimesMaison(brut) : [],
+    };
+    if (brut && (brut.decksVersion !== RPG_DECKS_VERSION
+      || (Array.isArray(brut) ? brut.length : brut.decks?.length) !== casier.decks.length)) {
+      sauverCasierMaison(casier);
+    }
+    return casier;
   } catch {
     return casierMaisonVide();
   }
@@ -198,7 +208,8 @@ export function sauverCasierMaison(casier) {
   const stockage = browserStorage();
   if (!stockage) return false;
   return ecrireProgression(RPG_DECKS_MAISON_STORAGE_KEY, JSON.stringify({
-    decks: normaliserDecksMaison(casier),
+    decksVersion: RPG_DECKS_VERSION,
+    decks: normaliserDecksMaison(decksApresReset(casier)),
     supprimes: normaliserSupprimesMaison(casier),
   }), stockage);
 }
@@ -232,7 +243,7 @@ export function enregistrerDeckDansCasier(casier, deck) {
   if (!existant && decks.length >= RPG_DECKS_MAISON_LIMITE) {
     return { casier: { decks, supprimes: normaliserSupprimesMaison(casier) }, deck: deckPropre, ok: false, raison: `étagère pleine (${RPG_DECKS_MAISON_LIMITE} decks)` };
   }
-  const horodaté = { ...deckPropre, majLe: maintenantIso() };
+  const horodaté = { ...deckPropre, decksVersion: RPG_DECKS_VERSION, majLe: maintenantIso() };
   const decksMaj = existant
     ? decks.map((candidat) => (candidat.id === horodaté.id ? horodaté : candidat))
     : [...decks, horodaté];
@@ -540,10 +551,10 @@ export function deckMaisonEstSelectionnable(deck, collection = null, comptes = n
  * mérite donc une réécriture du compte).
  */
 export function fusionnerEtatsSablier({ local = casierMaisonVide(), distant = null } = {}) {
-  const decksLocaux = normaliserDecksMaison(local);
+  const decksLocaux = normaliserDecksMaison(decksApresReset(local));
   const pierresLocales = normaliserSupprimesMaison(local);
-  const decksDistant = normaliserDecksMaison(distant);
-  const pierresDistantes = normaliserSupprimesMaison(distant);
+  const decksDistant = normaliserDecksMaison(decksApresReset(distant));
+  const pierresDistantes = distant?.decksVersion === RPG_DECKS_VERSION ? normaliserSupprimesMaison(distant) : [];
 
   const parId = new Map();
   for (const deck of decksLocaux) parId.set(deck.id, deck);
@@ -586,8 +597,8 @@ export function fusionnerEtatsSablier({ local = casierMaisonVide(), distant = nu
   // (`boostersDus`), ressort identique des deux côtés.
   const profil = fusionnerProfils(local?.profil, distant?.profil).profil;
   const casier = { decks, supprimes };
-  const etat = { decks, supprimes, collection, acquis, bourse, quetes, histoire, profil, majLe: maintenantIso() };
-  const modifie = JSON.stringify({ decks, supprimes, collection, acquis, bourse, quetes, histoire, profil }) !== JSON.stringify({
+  const etat = { decksVersion: RPG_DECKS_VERSION, decks, supprimes, collection, acquis, bourse, quetes, histoire, profil, majLe: maintenantIso() };
+  const modifie = (Array.isArray(local?.decks) && local.decks.some((deck) => deck?.decksVersion !== RPG_DECKS_VERSION)) || JSON.stringify({ decks, supprimes, collection, acquis, bourse, quetes, histoire, profil }) !== JSON.stringify({
     decks: decksLocaux,
     supprimes: pierresLocales,
     collection: normaliserCollection(local?.collection),
