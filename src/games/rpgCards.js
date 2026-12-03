@@ -684,6 +684,15 @@ export const RPG_CREATURE_CARDS = [
     flavor: 'Elle se brise, mais d’abord elle tranche.',
   },
   {
+    id: 'geant-au-tyrannosaure', name: 'Géant au tyrannosaure',
+    element: 'sable', colors: ['sable', 'braise'], colorCost: { sable: 1, braise: 1 },
+    cost: 8, atk: 4, def: 8, rarity: 'mythique',
+    typeLine: 'Créature — Géant · Guerrier', art: 'geant-au-tyrannosaure',
+    arrivee: { type: 'equiper-arme', cible: 'soi', armeId: 'la-lance-d-ares' },
+    text: 'Quand le Géant au tyrannosaure arrive en jeu, il s’équipe gratuitement d’une Lance d’Arès créée pour lui.',
+    flavor: 'Sous son pas, les empires redeviennent poussière.',
+  },
+  {
     id: 'chasseur-des-epreuves', name: 'Chasseur des épreuves',
     element: 'sable', cost: 4, atk: 3, def: 3, rarity: 'rare',
     typeLine: 'Créature — Humain · Chasseur', art: 'chasseur-des-epreuves',
@@ -2733,6 +2742,14 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
  * une parade anti-sort qui suit l'arme — elle s'en va si l'arme est remplacée.
  */
 const RPG_ARME_CARDS_ARCHIVES = [
+  {
+    id: 'la-lance-d-ares', name: 'La Lance d’Arès', art: 'la-lance-d-ares',
+    element: 'sable', colors: ['sable', 'braise'], colorCost: { sable: 1, braise: 1 },
+    kind: 'arme', cost: 5, rarity: 'mythique', typeLine: 'Arme — Lance',
+    bonus: { atk: 4, def: 0 }, donne: { overkill: true, volDeVie: true },
+    text: 'Arme — Le porteur gagne +4/+0, Overkill et Vol de vie.',
+    flavor: 'L’or boit le sang ; la guerre ne connaît pas la satiété.',
+  },
   {
     id: 'cape-de-feu', name: 'Cape de feu', art: 'cape-de-feu',
     element: 'braise', kind: 'arme', cost: 3,

@@ -2735,6 +2735,7 @@ function attacherArme(duel, cote, entite, carteArme) {
   if (carteArme.donne?.fauchage) entite.fauchage = true;
   if (carteArme.donne?.clairvoyance) entite.clairvoyance = true;
   if (carteArme.donne?.volDeVie) entite.volDeVie = true;
+  if (carteArme.donne?.overkill) entite.overkill = true;
   if (carteArme.donne?.contreAttaque) entite.contreAttaque = true;
   if (carteArme.donne?.coupRapide) entite.coupRapide = true;
   if (carteArme.donne?.coupCritique) recalculerCoupCritique(entite);
@@ -2813,6 +2814,8 @@ function retirerArme(duel, cote, entite) {
     || (entite.coupRapideTemporaire ?? 0) > 0
     || (entite.armes ?? []).some((id) => Boolean(magieById(id)?.effet?.coupRapide));
   if (carteArme.donne?.volDeVie) recalculerVolDeVie(entite);
+  if (carteArme.donne?.overkill) entite.overkill = Boolean(duelCardById(entite.carteId)?.overkill)
+    || Boolean(gainsFurieActifs(duel, entite)?.overkill) || (Number(entite.overkillTemporaire) || 0) > 0;
   if (carteArme.donne?.contreAttaque) entite.contreAttaque = Boolean(duelCardById(entite.carteId)?.contreAttaque);
   // Le crochet rendu, le coût du porteur retombe à son imprimé.
   if (carteArme.coutPorteur) {
@@ -5114,6 +5117,17 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
         rafraichirAuras(duel);
         return;
       }
+      return;
+    }
+    case 'equiper-arme': {
+      // Une arrivée crée son équipement : aucun prélèvement en main, dans
+      // le deck ou dans l'or. L'attachement reste celui d'une vraie arme,
+      // avec remplacement, perte des bonus et cimetière ordinaires.
+      const porteur = duel[cote].creatures.find((entite) => entite.id === sauf);
+      const arme = armeById(effet.armeId);
+      if (!porteur || !(porteur.pv > 0) || !arme || equipementRetire(arme.id)
+        || !rpgArmeCompatible(arme, porteur)) return;
+      resoudreAttachementArme(duel, cote, arme, porteur);
       return;
     }
     case 'arme': {
