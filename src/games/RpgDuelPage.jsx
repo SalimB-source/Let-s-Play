@@ -14329,6 +14329,14 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
 
   // Le sorcier annonce sa carte suivante. Le joueur répond avec une magie rapide, ou laisse passer.
   const annoncerSuivantSorcier = () => {
+    try {
+      return annoncerSuivantSorcierInterne();
+    } catch (err) {
+      console.error('[IA] annoncerSuivantSorcier:', err);
+      finirTourSorcier();
+    }
+  };
+  const annoncerSuivantSorcierInterne = () => {
     if (rpgVainqueur(duel)) {
       force();
       return;
