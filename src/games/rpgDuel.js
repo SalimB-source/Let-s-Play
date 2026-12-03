@@ -8888,8 +8888,8 @@ export function rpgModesArme(duel, cote, entiteId) {
 }
 
 // Gelé (Poigne de givre, Verglas) : la créature ni n'attaque ni ne bloque.
-// Les Défenseurs, les Murs et `nePeutPasAttaquer` ne peuvent jamais attaquer,
-// même prêts. Cela ne supprime ni le blocage, ni les ripostes, ni les effets.
+// Les Murs et `nePeutPasAttaquer` ne peuvent jamais attaquer,
+// même prêts. Défenseur seul autorise l’attaque, le blocage et les ripostes.
 const estGelee = (entite) => (entite?.gelToursRestants ?? 0) > 0;
 // Rapidité permet d’attaquer dès l’arrivée, sauf au tour d’ouverture.
 export const rpgPeutAttaquer = (entite) => entite && !estSite(entite)
