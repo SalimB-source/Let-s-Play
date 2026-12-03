@@ -15686,14 +15686,16 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                       declaredAttacker={Boolean((phase && attaquants.includes(entite.id) && (combatCollectif || ciblesAttaque[entite.id]))
                         || (reponseApresBlocage && combatEntrant?.attaquants.includes(entite.id)))}
                       peutDeplacerGauche={(() => {
-                        const maxDep = Number(carte?.deplacement ?? entite.deplacement ?? 0);
+                        const carteDepl = cardById(entite.carteId);
+                        const maxDep = Number(carteDepl?.deplacement ?? entite.deplacement ?? 0);
                         if (proprietaire !== 'joueur' || duel.tour !== 'joueur' || maxDep <= 0 || entite.deplacementLateralUtilise || entite.gel > 0) return false;
                         const cases = casesDeLigne(ligneDeCase(entite.emplacement));
                         const pos = cases.indexOf(entite.emplacement);
                         return pos > 0 && !duel.joueur.creatures.some((c) => c.emplacement === cases[pos - 1]);
                       })()}
                       peutDeplacerDroite={(() => {
-                        const maxDep = Number(carte?.deplacement ?? entite.deplacement ?? 0);
+                        const carteDepl = cardById(entite.carteId);
+                        const maxDep = Number(carteDepl?.deplacement ?? entite.deplacement ?? 0);
                         if (proprietaire !== 'joueur' || duel.tour !== 'joueur' || maxDep <= 0 || entite.deplacementLateralUtilise || entite.gel > 0) return false;
                         const cases = casesDeLigne(ligneDeCase(entite.emplacement));
                         const pos = cases.indexOf(entite.emplacement);
