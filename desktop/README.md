@@ -53,7 +53,7 @@ chemin : `<url>/latest.yml` est celui du jeu, sans ambiguïté. Le fournisseur
   site sans le panneau). La version portable reste à mettre à jour en
   téléchargeant son nouvel `.exe`. Voir « La mise à jour dans le jeu » plus bas.
 - **Le site fait foi.** L'installeur ne contient pas le jeu : la fenêtre ouvre
-  `let-s-play-nu.vercel.app`, donc **chaque correctif est là au lancement
+  `letsplay-dz.com`, donc **chaque correctif est là au lancement
   suivant**, et l'exécutable pèse **~105 Mo** au lieu de 235 (le runtime Electron,
   rien d'autre). C'est ce qui permet à l'installeur de ne plus se reconstruire
   quand une carte change, et à la coque de se mettre à jour sans se disputer la

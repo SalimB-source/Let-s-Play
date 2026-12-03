@@ -286,7 +286,7 @@ ok('icon.ico / icon.png présents et valides');
 // ---------------------------------------------------------------------------
 console.log('4 bis. Verrou de navigation (le jeu tient sa fenêtre)');
 
-const SITE = 'https://let-s-play-nu.vercel.app';
+const SITE = 'https://letsplay-dz.com';
 const jeu = (chemin) => estRouteDuJeu(`${SITE}${chemin}`, { origineSite: SITE });
 
 assert.equal(jeu(ROUTE_JEU), true, 'le jeu lui-même');

@@ -16,7 +16,7 @@
  * Deux modes :
  *
  *   - `online` (**le défaut**) — la fenêtre charge le site en ligne, comme le
- *     fait l'APK Android avec `let-s-play-nu.vercel.app`. Chaque correctif du
+ *     fait l'APK Android avec `letsplay-dz.com`. Chaque correctif du
  *     site est donc visible au lancement suivant, et l'installeur Windows ne
  *     contient plus de copie du site : ~105 Mo au lieu de 235.
  *   - `local` — le **pack hors ligne** (option, ~100 Mo) a été installé dans

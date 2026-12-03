@@ -50,7 +50,7 @@ export const DEFAULT_PORT = 4173;
 const HOST = '127.0.0.1';
 
 /** Origine en ligne de repli (même site que l'APK Android). */
-export const DEFAULT_REMOTE_ORIGIN = 'https://let-s-play-nu.vercel.app';
+export const DEFAULT_REMOTE_ORIGIN = 'https://letsplay-dz.com';
 
 /** Routes de l'app servies par `index.html` même si aucun fichier ne correspond. */
 const ROUTE_RACINE = '/jeu/sablier-de-bab-el';
