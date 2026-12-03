@@ -6685,7 +6685,6 @@ function primeDestruction(duel, cote, entite, sourceCote) {
   const montant = cout <= 3 ? 1 : cout <= 6 ? 2 : 3;
   const origine = origineGainOr(duel, cote, entite);
   gagnerOr(duel, sourceCote, montant, `destruction de ${entite.name}`, origine, 'destruction');
-  gagnerOr(duel, cote, montant, `perte de ${entite.name}`, origine, 'destruction');
 }
 function enterrer(duel, cote, entite, sourceElements = [], declenchements = null, tueur = null, sourceCote = null, detruireSiteLegendaire = false) {
   if (duel[cote]?.creatures.includes(entite) && (!siteProtege(entite) || (detruireSiteLegendaire && estSiteLegendaire(entite)))) primeDestruction(duel, cote, entite, sourceCote ?? tueur?.cote ?? sourceOrParDuel.get(duel));
