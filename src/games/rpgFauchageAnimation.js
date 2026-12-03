@@ -1,3 +1,5 @@
+import { largeurEntite } from './rpgEmpreinteBase.js';
+
 /** Cases vides comprises : le balayage garde trois colonnes même si les
  * voisins meurent pendant l'échange. Coordonnées locales de la table. */
 export function positionsCasesFauchage(table) {
@@ -29,7 +31,7 @@ export function fauchagesCombat(animations, instantane, reduit = false) {
     const cases = (instantane.casesFauchage ?? []).filter((p) => p.camp === (a.cible.campPose ?? a.cible.cote)
       && Math.floor(p.index / 4) === Math.floor(index / 4) && Math.abs(p.index % 4 - colonne) <= 1);
     // Repli pour les anciens plateaux sans géométrie des cases.
-    const pas = cible.width / (a.cible.largeurCases || 1);
+    const pas = cible.width / (largeurEntite(a.cible));
     const left = cases.length ? Math.min(...cases.map((p) => p.left)) : cible.left + cible.width / 2 - pas * 1.5;
     const right = cases.length ? Math.max(...cases.map((p) => p.left + p.width)) : left + pas * 3;
     const top = cases.length ? Math.min(...cases.map((p) => p.top)) : cible.top;

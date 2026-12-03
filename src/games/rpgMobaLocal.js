@@ -931,7 +931,7 @@ export function rpgMobaChoixActivation(duel, side, sourceId) {
   const sansCible = source?.carteId === 'archere-viking-du-givre' || effet?.type === 'gain-or' || ['rapport-du-greffier', 'les-feuillets', 'le-routier', 'lettre-de-marque'].includes(duelCardById(source?.carteId)?.activation?.sortAssocie) || ['djinn-des-cendres-vengeresses', 'veilleuse-des-citernes', 'ifrit-al-ahmar', 'braisier-du-souk', 'scalde-des-runes', 'salem'].includes(source?.carteId);
   const renvoiSonneur = source?.carteId === 'sonneur-fele';
   const degatsCibles = effet?.type === 'degats' && !effet?.choixDegats && duelCardById(source?.carteId)?.activation?.cible !== 'aucune';
-  if (!source || (!sansCible && !degatsCibles && !renvoiSonneur && !effet?.ouSorcier && !effet?.choixDegats && !['combat', 'equiper-cimetiere'].includes(effet?.type)) || !rpgPeutActiverCapacite(duel, side, sourceId)) return [];
+  if (!source || (!sansCible && !degatsCibles && !renvoiSonneur && !effet?.ouSorcier && !effet?.choixDegats && !['combat', 'equiper-cimetiere', 'destruction-site-legendaire'].includes(effet?.type)) || !rpgPeutActiverCapacite(duel, side, sourceId)) return [];
   if (MOBA_SIDES.some(c => duel[c].creatures.some(e => !combatAudite(e) || !equipementAudite(e) || !caleAuditee(duel, c, e)))) return [];
   if (source.carteId === 'scalde-des-runes') return duel.moba.lanes.filter(lane => mobaVoieJouable(duel.moba, side, lane.id)).map(lane => ({ cibleId: null, voieSoin: lane.id }));
   if (source.carteId === 'archere-viking-du-givre') return [0, 1, 2].map(colonne => ({ cibleId: null, zone: { forme: 'rangee3-moba', colonne } }));
@@ -942,6 +942,8 @@ export function rpgMobaChoixActivation(duel, side, sourceId) {
     ...duel[side].creatures.filter(e => cibles.has(e.id) && enJeu(side, e)).map(e => ({ cibleId: e.id })),
     ...mobaVoiesCombat(duel.moba, source.mobaLane).filter(laneId => mobaVoieJouable(duel.moba, side, laneId)).map(voieSoin => ({ cibleId: 'sorcier', voieSoin })),
   ];
+  if (effet?.type === 'destruction-site-legendaire') return duel[side === 'joueur' ? 'sorcier' : 'joueur'].creatures
+    .filter(e => cibles.has(e.id) && enJeu(side === 'joueur' ? 'sorcier' : 'joueur', e)).map(e => ({ cibleId: e.id }));
   if (renvoiSonneur) return duel[side === 'joueur' ? 'sorcier' : 'joueur'].creatures.filter(e => cibles.has(e.id) && enJeu(side === 'joueur' ? 'sorcier' : 'joueur', e)).map(e => ({ cibleId: e.id }));
   if (degatsCibles) return [...duel.joueur.creatures, ...duel.sorcier.creatures].filter(e => cibles.has(e.id)
     && enJeu(duel.joueur.creatures.includes(e) ? 'joueur' : 'sorcier', e)).map(c => ({ cibleId: c.id }));

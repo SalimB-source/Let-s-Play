@@ -175,6 +175,7 @@ export const EFFET_ICONE = {
   'recherche-deck': 'i-recherche',
   'destruction-navire': 'i-degats',
   'destruction-arme': 'i-degats',
+  'destruction-site-legendaire': 'i-degats',
   'mue-mondiale': 'i-defausse',
 };
 
@@ -287,6 +288,7 @@ export const EFFET_LIBELLES = {
   'recherche-deck': 'Recherche',
   'destruction-navire': 'Destruction de navire',
   'destruction-arme': 'Destruction d’arme',
+  'destruction-site-legendaire': 'Destruction de Site légendaire',
   'mue-mondiale': 'Mue mondiale',
   // Les effets qui n'avaient pas encore de nom lisible : la planche de revue
   // les affichait par leur clé de code, ce qui n'est pas un libellé de carte.
@@ -716,6 +718,7 @@ export const EFFET_DEFINITIONS = {
   'retour-main': 'Renvoie une créature dans la main de son propriétaire : elle n’est pas détruite et pourra être rejouée. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
   'destruction-cible': 'Détruit une créature ciblée respectant le coût indiqué, sans infliger de dégâts ; ses capacités de mort se déclenchent.',
   'destruction-totale': 'Détruit les créatures des deux camps, sans infliger de dégâts. Les capacités de mort se déclenchent.',
+  'destruction-site-legendaire': 'Détruit un Site légendaire adverse ciblé, même avant son éveil ; ne peut pas détruire une créature ou un Site ordinaire.',
   'destruction-arme': 'Détruit une arme équipée à une créature adverse : ses bonus et ses mots-clés quittent le porteur, et l’arme rejoint le cimetière.',
   exil: 'Retire une créature de la partie : elle ne va pas au cimetière.',
   'empeche-blocage': 'La créature visée ne peut pas bloquer pendant la durée indiquée.',

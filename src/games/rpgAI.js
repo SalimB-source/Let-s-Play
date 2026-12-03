@@ -2865,6 +2865,13 @@ export function choisirActivationIA(duel, cote, options = {}) {
     if (!moteur.rpgPeutActiverCapacite(duel, cote, entite.id)) continue;
     const effet = activation.effet;
     const montant = Math.max(0, Number(effet.amount) || 0);
+    if (effet.type === 'destruction-site-legendaire') {
+      const legales = new Set(moteur.rpgCiblesActivationLegales(duel, cote, entite.id) ?? []);
+      const cible = duel[adv].creatures.filter(e => legales.has(e.id))
+        .sort((a, b) => Number(Boolean(b.siteEveille)) - Number(Boolean(a.siteEveille)) || valeurEntite(b) - valeurEntite(a))[0];
+      if (cible) return { entiteId: entite.id, cibleId: cible.id };
+      continue;
+    }
     if (activation.cible === 'aucune') {
       const forme = zoneFormeCarte(activation.zoneCarteId ?? activation.sortAssocie);
       if (forme && ['degats', 'retour-main', 'destruction-coutmax'].includes(effet.type)) {

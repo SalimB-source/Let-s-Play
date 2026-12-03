@@ -208,3 +208,56 @@ tir, cible hors d'atteinte) · `tests/rpg-lignes-duel.test.js` (13) ·
 Régressions de l'arc de mêlée, des diagonales d'effet et de la hache :
 `node --test tests/rpg-attaque-diagonale-defenseur.test.js tests/rpg-distance-diagonale.test.js tests/rpg-portees.test.js tests/rpg-hache-faucheur.test.js tests/rpg-fauchage-overkill.test.js`
 (25 · 10 · 9 · 8 · 7).
+
+### Cape de feu et Armure de défi (mêlée uniquement)
+
+Deux équipements sans bonus de statistiques, disponibles dans le catalogue
+classique / PvP et dans les boosters du Souk :
+
+- **Cape de feu**, 3 pièces d’or : au début du tour de son contrôleur,
+  inflige **1 dégât** aux créatures ennemies une rangée devant le porteur,
+  dans sa colonne et les deux colonnes voisines. Ni côté, ni arrière, ni
+  deuxième rangée ; les bords ne bouclent pas. L’orientation reste celle du
+  propriétaire après le franchissement de la médiane. Les alliés, Sites et
+  sorciers ne sont pas touchés. Ce sont des dégâts d’équipement, pas une
+  attaque consommée ni une brûlure persistante.
+- **Armure de défi**, 4 pièces d’or : au début du tour adverse, après les
+  capes de ce camp, chaque ennemi **pouvant légalement attaquer le porteur**
+  l’attaque automatiquement. L’attaque est consommée, avec les dégâts,
+  ripostes et déclencheurs ordinaires. Gel, interdiction d’attaquer,
+  Défenseur, portée, Envol, Infiltration et priorités de cibles sont
+  respectés. Une créature n’attaque qu’une fois, même face à plusieurs
+  armures : le premier porteur encore légal dans l’ordre de pose est choisi.
+  Les cibles sont relues après chaque combat ; un porteur mort n’attire plus
+  les suivants.
+
+Ces effets se résolvent après le rechargement des créatures, les retours,
+les afflictions, les Heures et les échos, avant la phase principale. Une mort
+ouvrant un choix suspend la file ; sa reprise, y compris après sauvegarde,
+ne rejoue pas les blessures déjà résolues. Les deux cartes restent hors du
+catalogue **Conquête / MOBA** : ses voies nécessitent une adaptation distincte.
+
+### Créatures destructrices de Sites légendaires
+
+- **Profanatrice des sanctuaires** : Ténèbres, coût 3, **2/3**, Humaine · Occultiste.
+- **Démolisseur des reliques** : Braise, coût 4, **3/4**, Humain · Guerrier.
+
+Leur capacité activée **détruit un Site légendaire adverse ciblé, même avant
+son éveil**. Elle est disponible à partir du prochain tour du contrôleur,
+une seule fois par présence en jeu, et remplace l’attaque. Sans cible légale,
+le bouton reste indisponible. En classique/PvP, le Site peut se trouver
+n’importe où sur le plateau ; en Conquête, source et cible doivent partager
+une voie active (y compris le centre conquis partagé).
+
+Il s’agit d’une exception explicite à la protection des Sites endormis,
+pas d’un affaiblissement des règles des autres capacités. Le type imprimé
+**Site légendaire** fait foi : créatures et Sites alliés sont exclus. Bimini
+et Lima portent aussi ce type. Le Site détruit rejoint le cimetière, libère
+sa case et cesse de produire ses effets continus ou ses Heures. Ce n’est ni
+un exil, ni un sacrifice, ni des dégâts.
+
+Le flash précède la destruction et les réponses habituelles restent
+possibles : un contre-effet annule la capacité ; une cible disparue ou
+devenue illégale la dissipe sans redirection. Le bouclier et les protections
+anti-effets restent respectés. Retirer la source après l’annonce ne contre
+pas une capacité déjà payée. L’effet reste consommé même s’il est contré.

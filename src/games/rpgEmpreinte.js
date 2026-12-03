@@ -1,8 +1,8 @@
 /**
- * Géométrie des cartes larges du Duel. L'emplacement est toujours la case
- * la plus à gauche : les autres cases de l'empreinte ne sont pas des entités
- * supplémentaires. Les fonctions ci-dessous ne modifient jamais le duel ;
- * elles permettent de préparer une pose avant de changer l'état. Le MOBA et les champs sans lignes gardent une case.
+ * Géométrie des cartes du Duel : chaque entité occupe sa seule case
+ * d’ancrage, indépendamment de son coût et d’une ancienne largeur sauvegardée.
+ * Les fonctions ci-dessous ne modifient jamais le duel ; elles permettent
+ * de préparer une pose avant de changer l’état. Tous les modes gardent une case.
  *
  */
 import { campDeRangee, caseLocale, positionDe, RPG_RANGEES } from './rpgChamp.js';
