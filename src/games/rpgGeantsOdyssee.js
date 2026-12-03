@@ -43,7 +43,12 @@ export const RPG_GEANTS_ODYSSEE_CREATURES = [
     element: 'braise', cost: 4, atk: 4, def: 5, rarity: 'inhabituelle',
     typeLine: 'Créature — Géant · Cyclope',
     overkill: true,
-    text: ECRASEMENT,
+    activation: {
+      nom: 'Lancer de mouton',
+      cible: 'aucune',
+      effet: { type: 'degats-colonne', amount: 3 },
+    },
+    text: `${ECRASEMENT} Effet activé — Inflige 3 dégâts à distance aux créatures adverses sur sa colonne.`,
     flavor: 'Il a troqué le bâton de berger contre une lame de braise.',
   }),
   carte({
