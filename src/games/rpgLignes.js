@@ -146,6 +146,16 @@ export function caseChoisissable(carte, index) {
   return caseAutorisee(carte, index);
 }
 
+/** La ligne que l'interface doit allumer à la pose — ou `null` quand la carte
+ *  n'en a pas. Un **site** ne combat pas : les deux lignes s'allument, sinon
+ *  `ligneDePose` (qui lit la fiche comme celle d'une créature) renverrait
+ *  `front` et le fond resterait éteint alors que le moteur l'accepte. C'est le
+ *  pendant, pour l'affichage, de `caseChoisissable`. */
+export function ligneChoisissable(carte) {
+  const fiche = typeof carte === 'string' ? duelCardById(carte) : carte;
+  return fiche?.kind === 'site' ? null : ligneDePose(fiche);
+}
+
 /** Les cases encore libres pour cette carte : les places non prises de sa
  *  ligne, les seules où elle entre en jeu. `sansIds` retire des
  *  occupants du calcul — les victimes d'un sacrifice libèrent leur case avant

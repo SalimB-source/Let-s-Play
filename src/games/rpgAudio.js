@@ -47,6 +47,17 @@ export const RPG_FOUDRE_MARTEAU_SFX = 'foudre_marteau';
  */
 const DOSE_SURVOL = 0.05;
 
+/**
+ * La dose de la pièce d'or : un tintement de récompense, pas un coup porté.
+ * Il tombe à chaque gain d'or — souvent par-dessus une attaque, une
+ * destruction ou la pioche du même tour, et plusieurs fois d'affilée quand un
+ * lot d'événements rapporte plusieurs pièces. Il joue donc **sous** le niveau
+ * commun : son fichier mesure -15,06 LUFS, il est ramené à -20 LUFS comme
+ * tous les bruitages (`rpgNiveauxSons.js`) puis abaissé de 0,32, soit ≈ -10 dB
+ * — environ -30 LUFS. On l'entend, il ne couvre rien.
+ */
+export const DOSE_PIECE_OR = 0.32;
+
 export function clampRpgVolume(value) {
   const num = Number(value);
   if (!Number.isFinite(num)) return 1;
@@ -185,9 +196,10 @@ export const RPG_FREEZE_IMPACT_SFX = 'freeze_impact';
 /**
  * Le catalogue du duel : un événement `sample` par nom jouable. Chaque entrée
  * documente la durée du fichier et sa **dose** — le facteur appliqué au gain
- * mesuré du fichier (`rpgNiveauxSons.js`). Toutes les doses valent 1 : le
- * niveau commun suffit. Seul le survol garde une dose discrète, parce qu'un
- * effleurement n'est pas un événement.
+ * mesuré du fichier (`rpgNiveauxSons.js`). Presque toutes les doses valent 1 :
+ * le niveau commun suffit. Deux sons restent sous ce niveau, parce qu'ils ne
+ * sont pas des événements de table : le survol (un effleurement) et la pièce
+ * d'or (une récompense qui accompagne un autre bruitage).
  *
  * Aucune entrée n'est synthétisée : le moteur de synthèse a été retiré, et un
  * nom absent d'ici se joue en silence.
@@ -199,7 +211,8 @@ const RPG_SFX_TABLE = {
   gameplay_menu_open_up: [{ kind: 'sample', at: 0, dur: 1.229, g: 1 }],
   // Les échantillons fournis, dans `src/games/assets/`.
   card_draw: [{ kind: 'sample', at: 0, dur: 0.7, g: 1 }],
-  piece_or: [{ kind: 'sample', at: 0, dur: 0.82, g: 1 }],
+  // Cliquetis de la pièce gagnée : dose discrète (voir DOSE_PIECE_OR).
+  piece_or: [{ kind: 'sample', at: 0, dur: 0.82, g: DOSE_PIECE_OR }],
   attackers_confirm: [{ kind: 'sample', at: 0, dur: 0.7, g: 1 }],
   player_attack_hit: [{ kind: 'sample', at: 0, dur: 0.666, g: 1 }],
   [RPG_WEAPON_BREAK_SFX]: [{ kind: 'sample', at: 0, dur: 3.024, g: 1 }],

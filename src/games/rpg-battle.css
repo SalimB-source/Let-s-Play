@@ -16790,6 +16790,28 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   visibility: hidden; /* jusqu'à la première mesure */
 }
 
+/* Fermeture animée : au clic sur une de ses commandes (⚔ ⚡ 🛡 👁 ☠), le menu
+   ne s'évapore plus — il se replie sur la créature. `MenuActionsCreature` le
+   garde monté pendant DUREE_FERMETURE_MENU_ACTIONS (150 ms) et pose
+   `data-sortie` le temps de la sortie ; la durée doit rester identique ici. */
+.rpg-card__effet-menu[data-sortie] {
+  pointer-events: none;
+  animation: rpgEffetMenuSortie .15s cubic-bezier(.4, 0, .8, .3) both;
+}
+/* Chaque case porte son propre pop d'apparition : pendant la sortie c'est le
+   menu entier qui se replie, pas cinq animations empilées. */
+.rpg-card__effet-menu[data-sortie] .rpg-card__effet-btn {
+  animation: none;
+}
+@keyframes rpgEffetMenuSortie {
+  from { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+  45% { opacity: .7; }
+  to { opacity: 0; transform: scale(.55) translateY(14px); filter: blur(2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rpg-card__effet-menu[data-sortie] { animation: none; opacity: 0; }
+}
+
 /* Animation époustouflante multi-couches pour la tempête de sable */
 .rpg-zone-fx--sable,
 .rpg-sort-zone--sable,
