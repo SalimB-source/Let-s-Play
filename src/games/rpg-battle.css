@@ -3842,6 +3842,8 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   .rpg-card-pile__card { width: 30px; height: 40px; border-width: 1px; }
   .rpg-card-pile b { font-size: 10px; }
   .rpg-card-pile small { font-size: 10px; }
+  .rpg-battle--touch { height: 100dvh; max-height: 100dvh; overflow: hidden; contain: layout size; }
+  .rpg-battle--touch .rpg-board { overflow: hidden; contain: layout; }
   .rpg-bottombar { position: fixed; left: 6px; right: 6px; bottom: 130px; width: auto; contain: layout style; }
   .rpg-bottombar .rpg-log { display: none; }
   .rpg-actions__row { gap: 4px; }
