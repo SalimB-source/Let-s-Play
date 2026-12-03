@@ -33,7 +33,7 @@ test('le catalogue présente les cinq Tours et le Pourfendeur avec Défenseur et
     if (carte.mur) { assert.match(texte, /ne peut ni attaquer ni être équipée/i); assert.doesNotMatch(carte.text, /Priorité d’attaque rapide/); }
   }
   const chevalier = cardById('pourfendeur-des-djinns');
-  assert.deepEqual([chevalier.element, chevalier.cost, chevalier.atk, chevalier.def, chevalier.contreAttaque], ['sable', 4, 3, 4, true]);
+  assert.deepEqual([chevalier.element, chevalier.cost, chevalier.atk, chevalier.def, chevalier.contreAttaque], ['sable', 4, 2, 4, true]);
   assert.ok(!effetsDetailles(chevalier).pastilles.some(p => p.cle === 'bouclier'));
   assert.ok(RPG_REVELATIONS_PAR_ETAGE['souk-1'].includes(chevalier.id));
   assert.ok(existsSync('public/cards/pourfendeur-des-djinns.jpg'));

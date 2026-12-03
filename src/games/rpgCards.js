@@ -529,7 +529,7 @@ export const RPG_CREATURE_CARDS = [
     element: 'tenebres', cost: 1, atk: 1, def: 2, rarity: 'commune',
     typeLine: 'Créature — Humain et Vampire', art: 'garde-du-voile',
     defenseur: true,
-    text: 'Défenseur — Peut attaquer ; les créatures adverses doivent le viser en priorité si elles le peuvent.',
+    text: 'Défenseur — Peut attaquer uniquement les créatures, jamais le sorcier adverse ; les créatures adverses doivent le viser en priorité si elles le peuvent.',
     flavor: 'Derrière lui, même les ombres peuvent dormir.',
   },
   {
@@ -1085,10 +1085,11 @@ export const RPG_CREATURE_CARDS = [
   {
     id: 'pourfendeur-des-djinns',
     name: 'Pourfendeur des djinns',
-    element: 'sable', cost: 4, atk: 3, def: 4, rarity: 'rare',
+    element: 'sable', cost: 4, atk: 2, def: 4, rarity: 'rare',
     typeLine: 'Créature — Humain · Chevalier', art: 'pourfendeur-des-djinns',
     defenseur: true, contreAttaque: true,
-    text: 'Défenseur. Contre-attaque.',
+    bonusContreType: { type: 'Djinn', atk: 2 },
+    text: 'Défenseur. Contre-attaque. +2/+0 contre les Djinns.',
     flavor: 'Sa lame fend la fumée, et le désert tient bon.',
   },
   {
