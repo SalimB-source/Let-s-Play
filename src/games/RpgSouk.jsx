@@ -625,6 +625,7 @@ export default function RpgSouk({
   const [cachetSlam, setCachetSlam] = useState(false);
   const [semaineSlam, setSemaineSlam] = useState(false);
   const [etalMessage, setEtalMessage] = useState(null);
+  const [boosterIndex, setBoosterIndex] = useState(0);
 
   /** La fête d'une récompense : des pièces du bouton jusqu'au solde, et le
       solde qui fait un pop. Rien ne s'anime si l'utilisateur a demandé le
@@ -772,17 +773,26 @@ export default function RpgSouk({
             garantit sont déjà écrits sur le sachet (`PaquetDuRayon`). Aucune
             fiche de détails ne s'étale plus dessous — seul un refus (rayon
             fermé, bourse trop légère) s'explique, parce qu'il empêche un geste. */}
-        <ul className="rpg-souk__rayons" data-souk-rayons-nombre={rayons.length}>
-          {rayons.map((etat, index) => {
-            const ferme = raisonFermeture(etat);
-            const assez = credits >= etat.prix;
-            const manque = creditsLisible(etat.prix - credits);
-            const refus = ferme ?? (assez ? null : `Il manque ${creditsLisible(etat.prix - credits)} crédits.`);
-            return (
-              <li
-                key={etat.rayon.id}
-                className={`rpg-souk__rayon rpg-souk__rayon--${etat.rayon.id}${etat.ouvert ? '' : ' is-ferme'}${etat.complet ? ' is-complet' : ''}`}
-                data-souk-rayon={etat.rayon.id}
+        <div className="rpg-souk__rayons-carrousel">
+          <button
+            type="button"
+            className="rpg-souk__carrousel-btn rpg-souk__carrousel-btn--prev"
+            onClick={() => setBoosterIndex((i) => (i - 1 + rayons.length) % rayons.length)}
+            aria-label="Booster précédent"
+          >
+            ‹
+          </button>
+          <ul className="rpg-souk__rayons" data-souk-rayons-nombre={rayons.length}>
+            {rayons.map((etat, index) => {
+              const ferme = raisonFermeture(etat);
+              const assez = credits >= etat.prix;
+              const manque = creditsLisible(etat.prix - credits);
+              const refus = ferme ?? (assez ? null : `Il manque ${creditsLisible(etat.prix - credits)} crédits.`);
+              return (
+                <li
+                  key={etat.rayon.id}
+                  className={`rpg-souk__rayon rpg-souk__rayon--${etat.rayon.id}${etat.ouvert ? '' : ' is-ferme'}${etat.complet ? ' is-complet' : ''}${index === boosterIndex ? ' is-mobile-active' : ''}`}
+                  data-souk-rayon={etat.rayon.id}
                 data-souk-rayon-etat={ferme ? 'ferme' : refus ? 'sans-solde' : 'ouvert'}
               >
                 <PaquetDuRayon
@@ -821,7 +831,16 @@ export default function RpgSouk({
               </li>
             );
           })}
-        </ul>
+          </ul>
+          <button
+            type="button"
+            className="rpg-souk__carrousel-btn rpg-souk__carrousel-btn--next"
+            onClick={() => setBoosterIndex((i) => (i + 1) % rayons.length)}
+            aria-label="Booster suivant"
+          >
+            ›
+          </button>
+        </div>
       </section>
 
       <section
