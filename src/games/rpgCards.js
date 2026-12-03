@@ -451,7 +451,7 @@ export const RPG_CREATURE_CARDS = [
     element: 'sable', cost: 2, atk: 1, def: 2, rarity: 'inhabituelle',
     typeLine: 'Créature — Humain · Éclaireur',
     infiltration: true, butin: true,
-    text: 'Infiltration — Seules les créatures avec Infiltration ou Clairvoyance peuvent le viser en combat ; il ignore les Défenseurs et frappe sans riposte, sauf face à Clairvoyance. Butin — Quand il touche le sorcier adverse, piochez une carte puis défaussez-en une.',
+    text: 'Infiltration — Seules les créatures avec Infiltration ou Clairvoyance peuvent le viser en combat ; il ignore les Défenseurs et frappe sans riposte, sauf face à Clairvoyance. Butin — Quand il touche directement l’adversaire, son contrôleur gagne 1 or.',
     flavor: 'Le vent efface ses traces avant que la garde ne les voie.',
   },
   {
@@ -594,7 +594,7 @@ export const RPG_CREATURE_CARDS = [
     def: 1,
     rarity: 'inhabituelle',
     typeLine: 'Créature — Fennec',
-    butin: true, text: 'Rapidité. Butin — Quand cette créature touche le sorcier adverse, piochez une carte puis défaussez-en une.',
+    butin: true, text: 'Rapidité. Butin — Quand cette créature touche directement l’adversaire, son contrôleur gagne 1 or.',
     flavor: 'Les éclats sifflent ; le Fennec a déjà choisi son prochain pas.',
   },
   // Trois petites bêtes du désert : une menace rapide, une carte à récupérer
@@ -640,7 +640,7 @@ export const RPG_CREATURE_CARDS = [
     def: 2,
     rarity: 'commune',
     blocage: { chance: 0.08, def: 2 },
-    typeLine: 'Créature — Chien', butin: true, text: 'Blocage — Quand elle est ciblée par une attaque, 8 % de chances de gagner +2 DEF jusqu’à la fin du tour. Butin — Quand cette créature touche le sorcier adverse, piochez une carte puis défaussez-en une.',
+    typeLine: 'Créature — Chien', butin: true, text: 'Blocage — Quand elle est ciblée par une attaque, 8 % de chances de gagner +2 DEF jusqu’à la fin du tour. Butin — Quand cette créature touche directement l’adversaire, son contrôleur gagne 1 or.',
     flavor: 'Il n’aboie pas. Il compte.',
   },
   {
@@ -684,6 +684,22 @@ export const RPG_CREATURE_CARDS = [
     flavor: 'Elle se brise, mais d’abord elle tranche.',
   },
   {
+    id: 'traqueuse-du-givre-silencieux', name: 'Traqueuse du givre silencieux',
+    element: 'neige', cost: 3, atk: 2, def: 3, rarity: 'inhabituelle',
+    typeLine: 'Créature — Humain · Assassin', art: 'traqueuse-du-givre-silencieux',
+    infiltration: true, gelEnInfiltration: true,
+    text: 'Infiltration. Quand elle inflige des dégâts d’attaque à une créature alors qu’elle est infiltrée, elle la gèle.',
+    flavor: 'On ne sent sa lame qu’au dégel.',
+  },
+  {
+    id: 'assassin-des-braises-voilees', name: 'Assassin des braises voilées',
+    element: 'braise', cost: 3, atk: 2, def: 1, rarity: 'inhabituelle',
+    typeLine: 'Créature — Humain · Assassin', art: 'assassin-des-braises-voilees',
+    infiltration: true, critiqueEnInfiltration: true,
+    text: 'Infiltration. Quand il frappe une créature alors qu’il est infiltré, son coup critique est garanti (100 %).',
+    flavor: 'Une étincelle suffit quand personne ne regarde.',
+  },
+  {
     id: 'geant-au-tyrannosaure', name: 'Géant au tyrannosaure',
     element: 'sable', colors: ['sable', 'braise'], colorCost: { sable: 1, braise: 1 },
     cost: 8, atk: 4, def: 8, rarity: 'mythique',
@@ -720,7 +736,7 @@ export const RPG_CREATURE_CARDS = [
       rarity: 'inhabituelle', typeLine: 'Créature — Pillard', art: 'faussoyeur-des-dunes',
       butin: true,
       arrivee: { type: 'recyclage', cible: 'creature-cimetiere' },
-      text: 'Butin — Quand cette créature touche le sorcier adverse, piochez une carte puis défaussez-en une. Quand le Faussoyeur arrive : renvoyez une créature de votre cimetière dans votre main. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
+      text: 'Butin — Quand cette créature touche directement l’adversaire, son contrôleur gagne 1 or. Quand le Faussoyeur arrive : renvoyez une créature de votre cimetière dans votre main. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
       flavor: 'Ce que les dunes enterrent, il le déterre.',
     },
   {

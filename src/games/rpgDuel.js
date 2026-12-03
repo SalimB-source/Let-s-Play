@@ -2561,9 +2561,12 @@ function bonusAttaqueContreType(entite, cibles) {
 /** Une seule chance par frappe, garantie sans tirage contre une créature
  * déjà blessée ; contre le sorcier, le tirage normal s'applique. */
 function tirerCoupCritique(duel, entite, base, rng, cibles = null) {
-  const cfg = rpgCritiqueEffectif(duel, entite);
+  const cibleCreature = (Array.isArray(cibles) ? cibles : [cibles]).some((cible) => cible && !estSite(cible));
+  const critiqueInfiltre = Boolean(entite?.infiltration && cibleCreature
+    && duelCardById(entite.carteId)?.critiqueEnInfiltration);
+  const cfg = rpgCritiqueEffectif(duel, entite) ?? (critiqueInfiltre ? { fois: RPG_COUP_CRITIQUE_FOIS } : null);
   if (!base || !cfg) return { force: base, critique: false, fois: 1, garanti: false };
-  const garanti = frappeUneCreatureBlessee(cibles);
+  const garanti = critiqueInfiltre || frappeUneCreatureBlessee(cibles);
   if (!garanti && rng() >= (cfg.chance ?? RPG_COUP_CRITIQUE_CHANCE)) {
     return { force: base, critique: false, fois: 1, garanti: false };
   }
@@ -3629,6 +3632,11 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
     const source = coup.sourceCote && coup.sourceId
       ? duel[coup.sourceCote]?.creatures.find((candidate) => candidate.id === coup.sourceId)
       : null;
+    // L'attaque garde son Infiltration annoncée même après sa consommation.
+    // Seul un impact réel sur une créature peut porter ce gel.
+    if (coup.sourceType === 'attaque' && !estSite(entite)
+      && (coup.infiltrationAnnoncee ?? source?.infiltration)
+      && duelCardById(source?.carteId)?.gelEnInfiltration) blessure.gelInfiltration = true;
     // Poison imprimé sur une créature (Scorpion du seuil) : seule une vraie
     // blessure d'attaque l'inocule, y compris en bloquant. Une Esquive, un
     // bouclier ou le Grand Voile ont déjà écarté ce coup avant ce point.
@@ -3684,6 +3692,7 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
     for (const effet of blessure.effetsVisuels ?? []) {
       journaliserBlessure(duel, cote, entite, { ...effet, absorbes: 0, mortelle: entite.pv <= 0 });
     }
+    if (entite.pv > 0 && blessure.gelInfiltration) gelerEntite(duel, entite);
     if (entite.pv > 0 && blessure.poison) {
       // Une seconde piqûre renouvelle les deux tours, sans créer deux doses.
       entite.poison = blessure.poison;
@@ -4156,21 +4165,19 @@ function dureeJusquAuProchainTour(duel, entite) {
 
 /**
  * Butin (le set Sable) : quand une créature dotée du mot-clé touche le
- * sorcier adverse en combat, son contrôleur pioche une carte puis en
- * défausse une. Même chemin que les déclencheurs d'armes : les bilans de
+ * sorcier adverse directement en combat, son contrôleur gagne 1 or.
+ * Même chemin que les déclencheurs d’armes : les bilans de
  * combat disent qui a frappé le sorcier et pour combien.
  */
 function declencherButins(duel, cote, bilans) {
   let declenche = false;
   for (const bilan of bilans) {
-    if (!(bilan.sorcier > 0)) continue;
+    if (!(bilan.sorcier > 0) || bilan.direct === false) continue;
     const entite = duel[cote].creatures.find((candidate) => candidate.id === bilan.id)
       ?? (duel.moba ? bilan.sourceExileeParConquete : null);
     const carte = entite ? duelCardById(entite.carteId) : null;
     if (!(entite?.butin ?? Boolean(carte?.butin))) continue;
-    appliquer(duel, cote, { type: 'pioche-defausse', pioche: 1, defausse: 1 },
-      null, entite.id, cardColors(carte), 'capacite', carte.id);
-    duel.log.push(`Butin : ${entite.name} touche le sorcier — pioche 1, défausse 1.`);
+    gagnerOr(duel, cote, 1, `Butin — ${entite.name}`, origineGainOr(duel, cote, entite));
     declenche = true;
   }
   return declenche;
@@ -4215,8 +4222,8 @@ function declencherTributs(duel, cote, bilans, surTransfertMoba = null) {
 
 /** Contacts de sorcier d'une créature À distance à l'emblème d'élément.
  *
- * Le Sable emporte un **butin** : le sorcier adverse touché, c'est une carte
- * piochée puis une carte défaussée, exactement comme le Butin imprimé. Les
+ * Le Sable emporte un **butin** : le sorcier adverse touché directement,
+ * c'est 1 or, exactement comme le Butin imprimé. Les
  * Ténèbres **transfèrent** : le sorcier adverse perd 1 PV et le sorcier du
  * tireur en gagne 1, par le même chemin que le Tribut. Un jet à 8 % par
  * contact, hors MOBA : sur les voies les coups se comptent en dizaines et un proc permanent fausserait l'économie des lignes.
@@ -4238,9 +4245,8 @@ function declencherProcsElement(duel, cote, contacts) {
     if (hasard() < RPG_PROC_ELEMENT_CHANCE) {
       declenche = true;
       if (proc === 'butin') {
-        appliquer(duel, cote, { type: 'pioche-defausse', pioche: 1, defausse: 1 },
-          null, entite.id, cardColors(carte), 'capacite', carte.id);
-        duel.log.push(`Butin : ${entite.name} touche le sorcier — pioche 1, défausse 1.`);
+        if (contact.direct === false) continue;
+        gagnerOr(duel, cote, 1, `Butin — ${entite.name}`, origineGainOr(duel, cote, entite));
       } else {
         const { perdu, gagne } = transfertVie(duel, cote, 1, carte.id);
         if (perdu > 0) {
@@ -9032,6 +9038,7 @@ export function rpgAttaquerCreature(duel, cote, entiteId, cibleId) {
   if (!duel.moba && duel.modeMana === RPG_MODE_MANA_ESSAI
     && !rpgCiblesIndividuellesClassique(duel, cote, entiteId).cibles.includes(cibleId)) return { ok: false, raison: 'cible' };
   const sansReponse = frappeSansReponse(attaquant, cible);
+  const infiltrationAnnoncee = Boolean(attaquant.infiltration);
   rpgConsommerInfiltration(attaquant);
   // Toute attaque déclarée passe par une bannière : celle du Daimyō grandit
   // l'attaquant Samouraï avant les blessures, comme dans `rpgLancerAttaque`.
@@ -9068,7 +9075,11 @@ export function rpgAttaquerCreature(duel, cote, entiteId, cibleId) {
   const traque = bonusTraquePirates(attaquant, cible);
   if (duel[cote].creatures.some((entite) => entite.id === attaquant.id)) {
     coupsNormaux.push({
-      cote: autre(cote), entiteId: cible.id, amount: estGelee(attaquant) ? 0 : attaquant.atk + traque,
+      cote: autre(cote), entiteId: cible.id, amount: estGelee(attaquant) ? 0
+        : carteAttaquant?.critiqueEnInfiltration && infiltrationAnnoncee
+          ? tirerCoupCritique(duel, rpgAttaquantPourInfiltration(attaquant, infiltrationAnnoncee), attaquant.atk + traque, hasardParDuel.get(duel) ?? Math.random, cible).force
+          : attaquant.atk + traque,
+      infiltrationAnnoncee,
       sourceElement: couleursAttaquant, sourceType: 'attaque',
       sourceCote: cote, sourceId: attaquant.id,
     });
@@ -10076,7 +10087,8 @@ export function rpgLancerAttaque(
     let critiqueRapide = false;
     let critiqueRapideFois = 1;
     let critiqueRapideGaranti = false;
-    if (!rate && cible && !estGelee(attaquant) && attaquant.coupCritique) {
+    if (!rate && cible && !estGelee(attaquant) && (attaquant.coupCritique
+      || (attaquant.infiltration && duelCardById(attaquant.carteId)?.critiqueEnInfiltration))) {
       const tirage = tirerCoupCritique(duel, attaquant, degatsRapide, rngCombat, cible);
       degatsRapide = tirage.force;
       critiqueRapide = tirage.critique;
@@ -10593,6 +10605,7 @@ export function rpgLancerAttaque(
     resume.paires.push([attaquant.name, ...bloqueurs.map((bloqueur) => bloqueur.name)]);
   }
 
+  const blessuresDirectesButin = new Map();
   for (const coup of coupsSorcier) {
     const sourceAvantFrappe = duel[cote].creatures.find((entite) => entite.id === coup.attaquantId);
     if (!sourceAvantFrappe) continue;
@@ -10607,6 +10620,9 @@ export function rpgLancerAttaque(
     const blessureSorcier = resoudreDegatsDirects
       ? resoudreDegatsDirects(coup)
       : rpgInfligerSorcier(duel, adv, coup.amount);
+    if (!coup.overkill && blessureSorcier?.recus > 0) {
+      blessuresDirectesButin.set(coup.attaquantId, (blessuresDirectesButin.get(coup.attaquantId) ?? 0) + blessureSorcier.recus);
+    }
     if (duel.moba && resoudreDegatsDirects && blessureSorcier?.recus > 0) {
       coupsMobaEffectifs.push({ attaquantId: coup.attaquantId, amount: blessureSorcier.recus,
         sourceExileeParConquete: blessureSorcier.sourceExileeParConquete ? sourceAuContact : null });
@@ -10768,15 +10784,16 @@ export function rpgLancerAttaque(
     sorcier: blessuresSorcier.get(id) ?? 0,
     cibles: ciblesParAttaquant.get(id) ?? [],
   })));
-  // Butin : les créatures du Sable qui ont touché le sorcier piochent puis
-  // défaussent — même bilan, même fenêtre que les armes. Tribut : même
+  // Butin : chaque frappe directe rapporte 1 or au contrôleur.
+  // Les blessures d’Overkill ne sont pas une frappe directe. Tribut : même
   // contact, même bilan, transfert de vie à la clé.
   const bilansContact = porteursDeclencheurs.map(({ id }) => ({
     id,
     sorcier: blessuresSorcier.get(id) ?? 0,
+    direct: coupsSorcier.some((coup) => coup.attaquantId === id && !coup.overkill),
     ...(duel.moba ? { sourceExileeParConquete: coupsMobaEffectifs.find((coup) => coup.attaquantId === id)?.sourceExileeParConquete } : {}),
   }));
-  declencherButins(duel, cote, bilansContact);
+  declencherButins(duel, cote, bilansContact.map((bilan) => ({ ...bilan, sorcier: blessuresDirectesButin.get(bilan.id) ?? 0 })));
   declencherTributs(duel, cote, bilansContact, surTransfertMoba);
   declencherProcsElement(duel, cote, bilansContact);
   if (duel.moba?.winner) return { ok: true, resume };
@@ -10821,7 +10838,7 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
   const rng = hasardParDuel.get(duel) ?? Math.random;
   const calculForce = (entite, bonus = 0, cibles = null) => {
     const base = estGelee(entite) ? 0 : Math.max(0, Number(entite.atk) || 0) + bonus + bonusAttaqueContreType(entite, cibles);
-    const resultat = tirerCoupCritique(duel, entite, base, rng, cibles);
+    const resultat = tirerCoupCritique(duel, rpgAttaquantPourInfiltration(entite, entite.id === attaquantId && infiltrationAnnoncee), base, rng, cibles);
     if (resultat.critique) {
       resume.critiques.push({ entiteId: entite.id, carteId: entite.carteId, fois: resultat.fois, ...(resultat.garanti ? { garanti: true } : {}) });
       journaliserAnimationCombat(duel, { type: 'coup-critique', entiteId: entite.id, carteId: entite.carteId, fois: resultat.fois });
@@ -10943,7 +10960,7 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
         const defense = Math.max(0, Number(cible.def) || 0);
         const exces = attaquant.overkill ? Math.max(0, force - defense) : 0;
         const coup = { cote: adv, entiteId: cible.id, amount: force - exces,
-          sourceElement: cardColors(duelCardById(attaquant.carteId)), sourceType: 'attaque', sourceCote: cote, sourceId: attaquant.id, voieCombat: lane, rapide: ciblee, contreDistance: !ciblee && Boolean(attaquant.distance) };
+          sourceElement: cardColors(duelCardById(attaquant.carteId)), sourceType: 'attaque', sourceCote: cote, sourceId: attaquant.id, voieCombat: lane, infiltrationAnnoncee: Boolean(infiltrationAnnoncee), rapide: ciblee, contreDistance: !ciblee && Boolean(attaquant.distance) };
         const coups = [coup];
         // La riposte de la créature visée : le duel de mêlée, ou la volée
         // rendue par un autre tireur.
@@ -11044,7 +11061,7 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
   else duel.log.push(`${attaquant.name} attaque ${cible?.name ?? 'sa cible'} (${degatsCreature} dégâts).`);
   if (!duel.moba?.winner && !annule) {
     declencherArmesAttaquants(duel, cote, [{ id: attaquantId, armeId, mobaLane: lane, creature: degatsCreature, sorcier: degatsVoie, cibles: [] }], { inclureAttaque: !classique });
-    const bilans = [{ id: attaquantId, sorcier: degatsVoie, sourceExileeParConquete }];
+    const bilans = [{ id: attaquantId, sorcier: degatsVoie, direct: cibleId === null, sourceExileeParConquete }];
     declencherButins(duel, cote, bilans);
     declencherTributs(duel, cote, bilans, surTransfertMoba);
     declencherProcsElement(duel, cote, bilans);
@@ -11129,6 +11146,7 @@ export function rpgAttaquerSorcier(duel, cote, entiteId, cibleCreatureId = null)
   rpgConsommerInfiltration(attaquant);
   attaquant.attaquee = true;
   let frappeSorcier = 0;
+  let contactButin = 0;
   if (duel.brouillardCombat) {
     // Le Grand Voile blanc : le coup s'égare, le sorcier ne prend rien.
     duel.log.push(`${attaquant.name} frappe dans le grand voile blanc : le sorcier ne prend rien.`);
@@ -11136,6 +11154,7 @@ export function rpgAttaquerSorcier(duel, cote, entiteId, cibleCreatureId = null)
     const coup = tirerCoupCritique(duel, attaquant, Math.max(0, Number(attaquant.atk) || 0), hasardParDuel.get(duel) ?? Math.random);
     frappeSorcier = coup.force;
     const blessureSorcier = rpgInfligerSorcier(duel, autre(cote), frappeSorcier);
+    contactButin = blessureSorcier.recus;
     if (attaquant.volDeVie) gagnerVieDepuisCreature(duel, cote, attaquant, Math.ceil(blessureSorcier.recus / 2));
     if (coup.critique) duel.log.push(libelleCritique(attaquant.name, coup.fois, coup.garanti));
     duel.log.push(`${attaquant.name} frappe le sorcier ${autre(cote) === 'joueur' ? 'joueur' : 'ennemi'} (${frappeSorcier}).`);
@@ -11149,7 +11168,7 @@ export function rpgAttaquerSorcier(duel, cote, entiteId, cibleCreatureId = null)
     creature: 0,
     sorcier: frappeSorcier,
   }]);
-  declencherButins(duel, cote, [{ id: attaquant.id, sorcier: frappeSorcier }]);
+  declencherButins(duel, cote, [{ id: attaquant.id, sorcier: contactButin }]);
   declencherTributs(duel, cote, [{ id: attaquant.id, sorcier: frappeSorcier }]);
   declencherProcsElement(duel, cote, [{ id: attaquant.id, sorcier: frappeSorcier }]);
 

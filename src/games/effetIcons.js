@@ -655,7 +655,7 @@ export function iconePourLigne(carte, ligne = '') {
     if (carte?.aura) return 'aura';
     if (carte?.malediction) return 'malediction';
   }
-  if (carte?.butin && /touche le sorcier/iu.test(phrase)) return 'butin';
+  if (carte?.butin && /touche (?:le sorcier|directement l.adversaire)/iu.test(phrase)) return 'butin';
   return null;
 }
 
@@ -698,7 +698,7 @@ export const EFFET_DEFINITIONS = {
   aura: () => 'Tant qu’elle est en jeu, seules les créatures adjacentes de son camp reçoivent son renfort : celles des deux cases qui entourent la sienne. Une case vide coupe le voisinage, et la source ne se renforce jamais elle-même. Si elle quitte la table, le bonus disparaît.',
   banniere: 'Tant qu’elle est en jeu, les créatures de sa tribu gagnent un bonus.',
   honneur: (n) => `Quand cette créature meurt, elle inflige ${n ?? 'X'} dégât${n > 1 ? 's' : ''} à une créature adverse choisie au hasard, ou au sorcier adverse s’il n’y en a aucune.`,
-  butin: 'Quand cette créature touche le sorcier adverse, piochez une carte puis défaussez-en une.',
+  butin: 'Quand cette créature touche directement l’adversaire, son contrôleur gagne 1 or.',
   poison: 'Quand cette créature blesse une créature, la victime perd 1 PV au début de chacun de ses deux prochains tours. Une nouvelle blessure renouvelle la durée sans cumuler les dégâts.',
   abordage: (n) => `${n == null
     ? 'L’Abordage met une créature adverse éligible en cale, selon le seuil et le moment indiqués sur la carte.'

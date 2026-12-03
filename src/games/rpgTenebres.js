@@ -43,6 +43,14 @@ export const RPG_TENEBRES_JETONS = [{
 // servent le combat, la défausse, la pioche ou le cimetière.
 export const RPG_TENEBRES_CREATURES = [
   carte({
+    id: 'archer-du-voile-funebre', name: 'Archer du voile funèbre',
+    cost: 4, atk: 4, def: 1, rarity: 'inhabituelle',
+    typeLine: 'Créature — Humain · Archer',
+    distance: true, infiltration: true,
+    text: 'À distance. Infiltration.',
+    flavor: 'Sa flèche quitte l’ombre avant que son visage ne la suive.',
+  }),
+  carte({
     id: 'chacal-du-seuil', rapidite: true,
     name: 'Chacal du seuil',
     cost: 1,
