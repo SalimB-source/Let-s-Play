@@ -306,25 +306,12 @@ export function joueurSablierDejaActif({
     || aDeckPersonnel;
 }
 
-/**
- * Faut-il présenter les coffrets ? Seulement au **tout premier lancement** :
- * aucun choix enregistré et aucune progression ni collection déjà acquise.
- * Les cartes de la bourse comptent aussi : elles peuvent être la seule trace
- * d'un ancien joueur récupérée depuis un autre appareil.
- */
-export function coffretBienvenueNecessaire({
-  offre = null,
-  progression = null,
-  acquis = null,
-  collection = null,
-  bourse = null,
-  profil = null,
-  aDeckPersonnel = false,
-} = {}) {
-  const etat = normaliserOffreBienvenue(offre);
-  if (etat.choisi) return false;
-  if (etat.coffrets.length === 0) return false; // catalogue incomplet : rien à proposer
-  return !joueurSablierDejaActif({ progression, acquis, collection, bourse, profil, aDeckPersonnel });
+/** Les coffrets sauvegardés restent lisibles, mais les préconstruits gratuits
+ * remplacent désormais l'offre obligatoire du premier lancement. */
+export function coffretBienvenueNecessaire() {
+  // Les nouveaux joueurs disposent directement des cinq préconstruits gratuits.
+  // Conserver les anciens coffrets et leurs acquisitions, sans nouvelle création.
+  return false;
 }
 
 /**

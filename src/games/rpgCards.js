@@ -1,3 +1,4 @@
+import { RPG_DECKS_DEBUTANTS } from './rpgDecksDebutants.js';
 import { RPG_EQUIPEMENTS_RETIRES, equipementRetire } from './rpgEquipementsRetires.js';
 import { RPG_SITES_LEGENDAIRES } from './rpgSitesLegendaires.js';
 import { RPG_SORTS_TRANSFERES, sortTransfere } from './rpgSortsTransferes.js';
@@ -3394,20 +3395,7 @@ export const RPG_DECKS_ARCHETYPES = ARCHETYPES_HISTORIQUES.map((ancien) => {
     description: theme.description, cardIds: theme.cardIds };
 });
 
-/** Les douze boîtiers visibles et sélectionnables par le joueur. Le préfixe
- * évite toute collision avec les identifiants de campagne historiques et les
- * decks « maison-* » déjà enregistrés ; aucune sauvegarde n'est réécrite. */
-export const RPG_DECKS_PRECONSTRUITS = Object.freeze(RPG_DECKS_THEMATIQUES.map((theme) => Object.freeze({
-  id: `preconstruit-${theme.id}`,
-  name: theme.name, role: 'joueur', element: 'hybride', elements: theme.elements,
-  boxArt: theme.boxArt ?? theme.cardIds.find((id) => cardById(id)?.rarity === 'mythique') ?? theme.cardIds[0],
-  archetype: theme.elements.join(' + '), description: theme.description, cardIds: theme.cardIds,
-})));
-
-/**
- * Les anciens decks de base gratuits : aucun depuis les coffrets de bienvenue.
- * Les douze préconstruits thématiques visibles vivent séparément dans
- * `RPG_DECKS_PRECONSTRUITS`. Les decks du coffret et de l'atelier restent dans
- * le casier personnel et ne sont ni migrés ni supprimés.
- */
+/** Cinq préconstruits gratuits. Les anciennes listes restent exclusivement
+ * disponibles pour les scénarios et les duels historiques. */
+export const RPG_DECKS_PRECONSTRUITS = RPG_DECKS_DEBUTANTS;
 export const RPG_DECKS = [];

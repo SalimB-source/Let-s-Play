@@ -1,11 +1,10 @@
 /**
  * Deck de jeu choisi par le joueur (bouton « Sélectionner » de l'onglet Deck).
  *
- * L'étagère propose les huit listes thématiques (`RPG_DECKS_PRECONSTRUITS`)
+ * L'étagère propose les cinq listes de départ (`RPG_DECKS_PRECONSTRUITS`)
  * et les decks personnels (`decksMaison`), sans modifier le casier sauvegardé.
  * Les identifiants historiques des archétypes (`RPG_DECKS_ARCHETYPES`) restent
- * réservés à l'IA, aux leçons et aux anciens duels. Les coffrets de bienvenue
- * ne créent toujours que des decks personnels.
+ * réservés à l'IA, aux leçons et aux anciens duels. Les coffrets historiques ne recréent plus de decks personnels.
  *
  * Le choix est mémorisé sur l'appareil : au prochain lancement du jeu, le menu
  * repart sur le deck déjà choisi au lieu du premier de l'étagère.
@@ -39,14 +38,9 @@ export function deckSeJoue(deck, collection = null, comptes = null) {
   return deck.maison ? deckMaisonEstSelectionnable(deck, collection, comptes) : deckEstSelectionnable(deck);
 }
 
-/**
- * Deck de jeu tant que le joueur n'a rien choisi : **le premier deck de la
- * maison qui se joue** (celui du coffret, en pratique). Sans deck personnel,
- * cette fonction rend `null` : le choix d'un thème reste explicite sur
- * l'étagère, sans écraser le choix antérieur du joueur.
- */
+/** Premier deck personnel jouable, sinon premier préconstruit gratuit. */
 export function deckParDefaut(decksMaison = [], collection = null, comptes = null) {
-  const premiers = [...decksMaison, ...RPG_DECKS];
+  const premiers = [...decksMaison, ...RPG_DECKS_PRECONSTRUITS, ...RPG_DECKS];
   return premiers.find((deck) => deckSeJoue(deck, collection, comptes)) ?? null;
 }
 

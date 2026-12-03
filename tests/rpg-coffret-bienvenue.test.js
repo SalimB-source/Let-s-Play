@@ -199,7 +199,7 @@ test('le même générateur refait la même offre, un autre en change', () => {
 test('le choix d’un coffret est définitif, et un identifiant inconnu ne change rien', () => {
   const offre = offreBienvenue({ rng: suite(5), horloge: () => '2026-10-26T00:00:00.000Z' });
   assert.equal(offre.choisi, null, 'rien n’est choisi au départ');
-  assert.equal(coffretBienvenueNecessaire({ offre }), true, 'un joueur neuf voit les coffrets');
+  assert.equal(coffretBienvenueNecessaire({ offre }), false, 'un joueur neuf dispose des cinq decks gratuits');
 
   const inconnu = choisirCoffret(offre, 'coffret-inexistant');
   assert.equal(inconnu.choisi, null, 'un identifiant inconnu ne choisit rien');
@@ -239,8 +239,8 @@ test('l’écran de bienvenue ne s’impose jamais à un joueur qui a déjà jou
     'une collection existante : plus de coffret');
   assert.equal(coffretBienvenueNecessaire({ offre, bourse: { cartes: ['tarek'] } }), false,
     'les cartes d’une bourse récupérée sur un autre appareil suffisent aussi');
-  assert.equal(coffretBienvenueNecessaire({ offre, bourse: { cartes: [] } }), true,
-    'une bourse vide ne prive pas un nouveau joueur de son coffret');
+  assert.equal(coffretBienvenueNecessaire({ offre, bourse: { cartes: [] } }), false,
+    'les préconstruits remplacent le coffret obligatoire, même sans cartes');
   assert.equal(coffretBienvenueNecessaire({ offre, profil: { xp: 120 } }), false,
     'un joueur déjà expérimenté ne reçoit pas un second départ');
   assert.equal(coffretBienvenueNecessaire({ offre, bourse: { credits: 10 } }), false,
@@ -312,7 +312,7 @@ test('le catalogue des coffrets ne cite jamais une carte inconnue', () => {
   }
 });
 
-test('un compte neuf reçoit son coffret, même sur un appareil déjà utilisé', () => {
+test('un compte neuf n’hérite pas du coffret du visiteur, même sur un appareil déjà utilisé', () => {
   avecStockage(() => {
     // Avant : un visiteur a joué ici — coffret ouvert, cartes acquises, apports
     // du compte. Rien de tout cela ne doit décider pour le compte qui arrive.
@@ -326,8 +326,8 @@ test('un compte neuf reçoit son coffret, même sur un appareil déjà utilisé'
     definirProprietaireProgression(COMPTE_A);
     assert.deepEqual(chargerOffreBienvenue().coffrets, [],
       'l’offre du visiteur n’est pas héritée : le compte a la sienne à tirer');
-    assert.equal(ecranNecessaire(), true,
-      'ni les acquis ni la collection du visiteur ne suppriment le coffret du compte');
+    assert.equal(ecranNecessaire(), false,
+      'le nouveau compte démarre avec les cinq préconstruits');
   });
 });
 
@@ -340,7 +340,7 @@ test('le coffret d’un compte n’est jamais celui d’un autre sur le même ap
 
     definirProprietaireProgression(COMPTE_B);
     assert.equal(chargerOffreBienvenue().choisi, null, 'B ne voit pas le choix de A');
-    assert.equal(ecranNecessaire(), true, 'B, lui, reçoit son coffret');
+    assert.equal(ecranNecessaire(), false, 'B dispose des préconstruits gratuits');
   });
 });
 
@@ -360,7 +360,7 @@ test('la copie d’un visiteur écrite pendant l’attente de la session n’est
     definirProprietaireProgression(COMPTE_A);
     assert.deepEqual(chargerOffreBienvenue().coffrets, [],
       'le compte n’hérite pas de l’offre écrite pendant l’attente');
-    assert.equal(ecranNecessaire(), true, 'et son coffret lui est bien proposé');
+    assert.equal(ecranNecessaire(), false, 'les préconstruits rendent le coffret facultatif');
   });
 });
 

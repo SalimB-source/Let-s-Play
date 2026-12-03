@@ -43,7 +43,7 @@ test('les 38 cartes transférées correspondent exactement aux capacités associ
 });
 
 test('les douze préconstruits restent jouables en classique, essai et Conquête', () => {
-  assert.ok(validerDeckManaEssai({ cardIds: MOBA_DECK_ESSAI, elements: ['sable', 'neige'] }).ok);
+  assert.ok(validerDeckManaEssai({ cardIds: MOBA_DECK_ESSAI, elements: ['braise', 'sable'] }).ok);
   for (const deck of RPG_DECKS_THEMATIQUES) {
     assert.equal(deck.cardIds.length, 30, deck.id);
     assert.ok(deck.cardIds.every(id => !ids.has(id)), deck.id);
@@ -143,13 +143,13 @@ test('sans stock compatible, la place reste vide et le rapport explique quoi com
 });
 
 test('la sauvegarde la plus récente est fusionnée avant le remplacement et les suppressions sont respectées', () => {
-  const ancien = { id: 'maison-sync', nom: 'Ancien', cardIds: ['rapport-du-greffier'], majLe: '2024-01-01T00:00:00.000Z' };
+  const ancien = { decksVersion: 1, id: 'maison-sync', nom: 'Ancien', cardIds: ['rapport-du-greffier'], majLe: '2024-01-01T00:00:00.000Z' };
   const distant = { ...ancien, nom: 'Distant', cardIds: ['rapport-du-greffier', 'chien-du-guet'], majLe: '2025-01-01T00:00:00.000Z' };
   const fusion = fusionnerEtatsSablier({ local: { decks: [ancien] }, distant: { decks: [distant] } });
   const r = reparerCasierHorsStock(fusion.casier, ['chien-du-guet', 'guetteur-du-beffroi']);
   assert.equal(r.casier.decks[0].nom, 'Distant');
   assert.ok(!r.casier.decks[0].cardIds.some(sort => ids.has(sort)));
   assert.ok(Date.parse(r.casier.decks[0].majLe) > Date.parse(distant.majLe));
-  const efface = fusionnerEtatsSablier({ local: { decks: [ancien] }, distant: { decks: [distant], supprimes: [{ id: ancien.id, majLe: '2026-01-01T00:00:00.000Z' }] } });
+  const efface = fusionnerEtatsSablier({ local: { decks: [ancien] }, distant: { decksVersion: 1, decks: [distant], supprimes: [{ id: ancien.id, majLe: '2026-01-01T00:00:00.000Z' }] } });
   assert.equal(reparerCasierHorsStock(efface.casier, ['chien-du-guet']).casier.decks.length, 0);
 });

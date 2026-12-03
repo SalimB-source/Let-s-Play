@@ -719,7 +719,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
   const rattachement = duel.moba.centerJoined;
   const scores = Object.fromEntries(['joueur', 'sorcier'].map((side) => [side, duel.moba.lanes.filter((lane) => lane.conqueredBy === side).length]));
   const decksPersonnels = decksMaison.map(rpgMobaDeckMaison);
-  // Les huit listes communes sont proposées en premier ; les decks maison
+  // Les cinq listes de départ sont proposées en premier ; les decks maison
   // restent disponibles tels qu'ils ont été sauvegardés.
   const decksDuJoueur = [...MOBA_DECKS, ...decksPersonnels];
   const deckPour = (side) => side === 'sorcier' ? (deckSorcier ?? MOBA_DECKS[0])
@@ -2129,11 +2129,11 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
         <h2>Préparez votre duel</h2>
         <p>Deux decks. Trois voies. Une seule victoire.</p>
         <div className="moba__setup-rules"><span><b>03</b> voies</span><span><b>20 / 15 / 20</b> PV par voie</span><span><b>02</b> conquêtes pour gagner</span></div>
-        <div className="moba__deck-picker-heading"><div><span>VOTRE CAMP</span><h3>Choisissez votre deck</h3></div><p>Huit decks thématiques bicolores, et vos decks personnels conservés.</p></div>
-        <section className="moba__booster-group" aria-label="Decks thématiques et personnels">
+        <div className="moba__deck-picker-heading"><div><span>VOTRE CAMP</span><h3>Choisissez votre deck</h3></div><p>Cinq decks de départ gratuits, et vos propres créations.</p></div>
+        <section className="moba__booster-group" aria-label="Decks de départ et personnels">
           <div className="moba__booster-list">
             {decksPersonnalises.joueur && <BoosterDeck deck={decksPersonnalises.joueur} selected category="Personnalisé pour ce duel" onSelect={() => {}} />}
-            {MOBA_DECKS.map((option) => <BoosterDeck key={option.id} deck={option} category="Thématique" selected={!decksPersonnalises.joueur && deckPour('joueur')?.id === option.id} onSelect={() => choisirDeck(option.id)} />)}
+            {MOBA_DECKS.map((option) => <BoosterDeck key={option.id} deck={option} category="Départ" selected={!decksPersonnalises.joueur && deckPour('joueur')?.id === option.id} onSelect={() => choisirDeck(option.id)} />)}
             {decksPersonnels.map((option) => <BoosterDeck key={option.id} deck={option} category="Personnel" selected={!decksPersonnalises.joueur && deckPour('joueur')?.id === option.id} onSelect={() => choisirDeck(option.id)} />)}
           </div>
         </section>

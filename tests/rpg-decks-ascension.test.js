@@ -18,10 +18,10 @@ const presences = d => d.cardIds.filter(id => ['creature', 'hero'].includes(card
 for (const id of THEMES) for (const moba of [false, true]) test(`${id} : 30 cartes réelles, couvertures et réserve séparée (${moba ? 'MOBA' : 'Duel'})`, () => {
   const d = deck(id); assert.ok(d); assert.equal(d.cardIds.length, 30);
   assert.ok(rpgValiderDeck(d.cardIds).ok); assert.deepEqual(validerDeckManaEssai(d), { ok: true });
-  assert.deepEqual(rpgMobaValiderDeck(d), { ok: true }); assert.equal(MOBA_DECKS.find(t => t.id === id), d);
+  assert.deepEqual(rpgMobaValiderDeck(d), { ok: true }); assert.equal(MOBA_DECKS.some(t => t.id === id), false, 'thème historique retiré du choix de départ');
   assert.ok(cardById(d.boxArt).ascension); assert.ok(!d.cardIds.includes(d.boxArt));
   assert.ok(d.cardIds.every(c => !cardById(c).ascension));
-  assert.equal(RPG_DECKS_PRECONSTRUITS.find(t => t.id === `preconstruit-${id}`).cardIds, d.cardIds);
+  assert.equal(RPG_DECKS_PRECONSTRUITS.some(t => t.id === `preconstruit-${id}`), false);
   assert.equal(RPG_MANA_ESSAI_DECKS.find(t => t.id === `essai-mana-${id}`).cardIds, d.cardIds);
   const partie = (moba ? rpgMobaNouveauDuel : rpgNouveauDuel)({ joueurDeck: d.cardIds, sorcierDeck: d.cardIds, rng: () => .5 });
   assert.equal(partie.joueur.main.length, 5); assert.equal(partie.joueur.deck.length, 25);

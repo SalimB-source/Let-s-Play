@@ -6107,8 +6107,8 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
               <aside className="rpg-deck-catalog__rail">
               <div className="rpg-deck-catalog__intro">
                 <span className="rpg-mode-menu__eyebrow">COLLECTION</span>
-                <h2>Decks thématiques et personnels</h2>
-                <p>Choisissez l’un des huit préconstruits bicolores, ou gardez vos decks personnels. Cliquez un boîtier pour voir ses cartes ; «{'\u00a0'}Sélectionner{'\u00a0'}» le retient pour vos prochaines parties.</p>
+                <h2>Decks de départ et personnels</h2>
+                <p>Choisissez l’un des cinq préconstruits gratuits, ou créez vos propres decks. Cliquez un boîtier pour voir ses cartes ; «{'\u00a0'}Sélectionner{'\u00a0'}» le retient pour vos prochaines parties.</p>
                 <p className="rpg-deck-catalog__sync" role="status">
                   {statutSync === 'synchronise'
                     ? '☁ Synchronisé avec votre compte'
@@ -6185,7 +6185,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                         onClick={() => { play(ouvert ? 'annuler' : 'select'); setSuppressionEnCours(false); setOpenDeckId(ouvert ? null : deck.id); }}
                       >
                         <span className="rpg-deck-choice__text">
-                          <small>{deck.maison ? 'DECK PERSONNEL' : 'DECK THÉMATIQUE'}</small>
+                          <small>{deck.maison ? 'DECK PERSONNEL' : 'DECK DE DÉPART'}</small>
                           <strong>{deck.name}</strong>
                           <em>{deckColorGlyph(deck)} {deckColorLabel(deck)}{deckColors(deck).length > 1 ? ' · Hybride' : ' · Mono'}</em>
                           <span className="rpg-deck-choice__meta">
@@ -6239,7 +6239,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                 <button type="button" className="rpg-menu-link rpg-deck-detail__close" onClick={() => { play('annuler'); setOpenDeckId(null); }}>✕ Fermer le deck</button>
                 <header className="rpg-deck-detail__header">
                   <DeckBox deck={openDeck} size="showcase" />
-                  <div><span className="rpg-mode-menu__eyebrow">{openDeck.maison ? 'DECK PERSONNEL' : 'DECK THÉMATIQUE'} · {deckColorGlyph(openDeck)} {deckColorLabel(openDeck).toUpperCase()} · {deckColors(openDeck).length > 1 ? 'HYBRIDE' : 'MONO'}</span><h2>{openDeck.name}</h2><p>{openDeck.archetype ?? (openDeck.maison ? 'Composé dans votre atelier.' : null)}</p></div>
+                  <div><span className="rpg-mode-menu__eyebrow">{openDeck.maison ? 'DECK PERSONNEL' : 'DECK DE DÉPART'} · {deckColorGlyph(openDeck)} {deckColorLabel(openDeck).toUpperCase()} · {deckColors(openDeck).length > 1 ? 'HYBRIDE' : 'MONO'}</span><h2>{openDeck.name}</h2><p>{openDeck.archetype ?? (openDeck.maison ? 'Composé dans votre atelier.' : null)}</p></div>
                 </header>
                 <p className="rpg-deck-detail__description">{openDeck.description}</p>
                 <div className="rpg-deck-detail__stats" aria-label="Répartition du deck">

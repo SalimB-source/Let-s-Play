@@ -14,7 +14,8 @@ const signature = (cartes) => cartes.join('|');
 
 test('un catalogue commun : douze listes bicolores complètes et jouables dans les trois moteurs', () => {
   assert.deepEqual(RPG_DECKS_THEMATIQUES.map(({ id }) => id), ids);
-  assert.equal(MOBA_DECKS, RPG_DECKS_THEMATIQUES);
+  assert.equal(MOBA_DECKS, RPG_DECKS_PRECONSTRUITS);
+  assert.equal(MOBA_DECKS.length, 5);
   const listes = new Set();
   for (const deck of RPG_DECKS_THEMATIQUES) {
     assert.equal(deck.cardIds.length, 30, deck.id);
@@ -39,7 +40,7 @@ test('les decks préconstruits classiques, essais, campagne et leçons utilisent
   assert.equal(RPG_DECKS_ARCHETYPES.length, 8);
   assert.equal(RPG_MANA_ESSAI_DECKS.length, 12);
   assert.deepEqual(RPG_DECKS, [], 'les decks maison du joueur ne sont ni migrés ni écrasés');
-  for (const deck of [...RPG_DECKS_PRECONSTRUITS, ...RPG_DECKS_ARCHETYPES, ...RPG_MANA_ESSAI_DECKS]) {
+  for (const deck of [...RPG_DECKS_ARCHETYPES, ...RPG_MANA_ESSAI_DECKS]) {
     assert.ok(listes.has(signature(deck.cardIds)), deck.id);
     assert.deepEqual(cardColors({ colors: deck.elements }), deck.elements, deck.id);
   }
@@ -72,7 +73,7 @@ test('chaque site du catalogue est réparti dans des decks compatibles et jouabl
       repartis.add(id);
       assert.ok(cardColors(cardById(id)).every((couleur) => deck.elements.includes(couleur)), `${deck.id} : ${id}`);
     }
-    assert.equal(RPG_DECKS_PRECONSTRUITS.find(({ id }) => id === `preconstruit-${deck.id}`).cardIds, deck.cardIds);
+    assert.equal(RPG_DECKS_PRECONSTRUITS.some(({ id }) => id === `preconstruit-${deck.id}`), false, 'liste historique absente des choix de départ');
     const duel = rpgNouveauDuel({ joueurDeck: deck.cardIds, sorcierDeck: deck.cardIds, rng: () => .5 });
     const moba = rpgMobaCreerPartie(deck, deck, { rng: () => .5 });
     assert.equal(moba.ok, true, deck.id);

@@ -154,7 +154,7 @@ function SelecteurDeck({ decks, valeur, onChange, desactive }) {
             >
               <span className="rpg-deck-choice__text">
                 <strong>{deck.name}</strong>
-                <em>{deck.maison ? 'Personnel' : 'Thématique'} · {couleursDuDeck(deck) || 'Catalogue'}</em>
+                <em>{deck.maison ? 'Personnel' : 'Départ'} · {couleursDuDeck(deck) || 'Catalogue'}</em>
                 <span className="rpg-deck-choice__meta">
                   <span className="rpg-deck-choice__cta">{choisie ? '✓ Choisi' : 'Choisir'}</span>
                 </span>

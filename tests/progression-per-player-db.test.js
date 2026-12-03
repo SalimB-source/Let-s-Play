@@ -128,7 +128,8 @@ test('un joueur écrit sa progression, et personne d’autre ne la lit', async (
   const reluA = await as(player(joueurA), (tx) => tx.query(
     'select state from public.rpg_sablier_progress where user_id = $1', [joueurA],
   ));
-  assert.deepEqual(reluA.rows[0].state, etatA);
+  assert.deepEqual(reluA.rows[0].state, { ...etatA, decksVersion: 1, decks: [], supprimes: [] },
+    'la protection des decks ajoute sa version sans toucher à la progression');
 
   // B ne voit rien, même en demandant explicitement la ligne de A.
   const vuParB = await as(player(joueurB), (tx) => tx.query(
@@ -168,7 +169,7 @@ test('un joueur écrit sa progression, et personne d’autre ne la lit', async (
   const lignes = await db.query('select user_id, state from public.rpg_sablier_progress order by user_id');
   assert.equal(lignes.rows.length, 2, 'une ligne par joueur');
   const ligneA = lignes.rows.find((ligne) => ligne.user_id === joueurA);
-  assert.deepEqual(ligneA.state, etatA, 'la partie de A est intacte');
+  assert.deepEqual(ligneA.state, { ...etatA, decksVersion: 1, decks: [], supprimes: [] }, 'la partie de A est intacte');
 });
 
 test('la migration « progression par joueur » est rejouable sans rien perdre', async () => {
