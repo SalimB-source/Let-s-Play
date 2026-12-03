@@ -194,14 +194,42 @@
     left: calc(100% + 4px);
   }
 }
-/* Sur PC « immersion », le médaillon adverse est collé au coin supérieur gauche
-   : son coffre reste à sa droite, en bas du médaillon, pour ne pas sortir de
-   l'écran ni recouvrir la main cachée qui vit au-dessus d'eux. */
+/* Sur PC, notre compteur d'or est une barre statique au pied du cadre (rpg-or.css) :
+   la plaque adverse est le miroir parfait de la nôtre — même mise en page
+   flexible, mais l'ordre est renversé : le coffre adverse en barre statique
+   en haut du cadre, l'avatar en bas, pour ne pas sortir de l'écran. */
+.rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table > .rpg-wizard-plate--ennemi {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  height: auto;
+  max-height: none;
+}
+.rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table > .rpg-wizard-plate--ennemi .rpg-wizard-plate__pv {
+  order: 2;
+  align-self: stretch;
+}
+.rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table > .rpg-wizard-plate--ennemi .rpg-wizard-plate__enemy-name {
+  order: 3;
+}
+.rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table > .rpg-wizard-plate--ennemi .rpg-wizard-plate__avatar {
+  flex: 0 0 auto;
+  order: 4;
+}
 .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table > .rpg-wizard-plate--ennemi > .rpg-gold-counter {
-  top: auto;
-  right: auto;
-  bottom: 2px;
-  left: calc(100% + 4px);
+  position: static;
+  width: 100%;
+  order: 1;
+  margin-bottom: 2px;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 2px 8px;
+  padding: 4px 10px 5px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #4a2f16f2, #160e07f2);
+  box-shadow: inset 0 1px #ffdda066, 0 2px 6px #000c;
 }
 
 /* La main part de la gauche et garde toute la largeur disponible : les cartes
