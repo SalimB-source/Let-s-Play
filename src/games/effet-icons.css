@@ -106,7 +106,9 @@
    à l’intérieur du cadre : voir « Les emblèmes sur la face » plus bas. */
 .rpg-card-icones {
   position: absolute;
-  z-index: 6;
+  /* Au-dessus du contour des créatures (8) et du cadre des équipements (1).
+     Le calque reste local à la carte et ne capte pas les clics. */
+  z-index: 9;
   left: 6px;
   bottom: 40px;
   display: flex;
