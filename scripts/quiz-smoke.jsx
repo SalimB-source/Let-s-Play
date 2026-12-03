@@ -134,6 +134,11 @@ export async function checkQuiz(assert) {
   /* ------------------------------------------------ 1. Moteur ------------- */
   const date = new Date(2026, 8, 23, 12); // mercredi 23 septembre 2026
   const today = dailyQuizFor(date, quizzes);
+
+  // Banques élargies (2026) : Facile 9, Confirmé 10, Expert 9 questions par
+  // quizz — soit 28 questions et un pool Survival de 25 × 28 = 700 questions.
+  const LEVEL_COUNTS = { easy: 9, medium: 10, hard: 9 };
+  const QUIZ_TOTAL = LEVEL_COUNTS.easy + LEVEL_COUNTS.medium + LEVEL_COUNTS.hard;
   assert.ok(today, 'le quizz du jour existe');
   assert.equal(dailyQuizFor(date, quizzes).slug, today.slug);
   const tomorrow = new Date(2026, 8, 24, 12);
@@ -162,13 +167,13 @@ export async function checkQuiz(assert) {
   }
 
   for (const quiz of quizzes) {
-    // Trois niveaux de huit questions par quizz : les questions du niveau
-    // joué, et elles seules, partent dans la partie.
-    assert.equal(quizQuestionsCount(quiz), QUIZ_LEVELS.length * 8, `${quiz.slug} : trois niveaux de huit questions`);
+    // Trois niveaux (9 / 10 / 9 questions) par quizz : les questions du
+    // niveau joué, et elles seules, partent dans la partie.
+    assert.equal(quizQuestionsCount(quiz), QUIZ_TOTAL, `${quiz.slug} : trois niveaux de 9/10/9 questions`);
     const seenIds = new Set();
     for (const level of QUIZ_LEVELS) {
       const levelQuestions = quizLevelQuestions(quiz, level);
-      assert.equal(levelQuestions.length, 8, `${quiz.slug} [${level}] : huit questions`);
+      assert.equal(levelQuestions.length, LEVEL_COUNTS[level], `${quiz.slug} [${level}] : ${LEVEL_COUNTS[level]} questions`);
       for (const question of levelQuestions) seenIds.add(question.id);
 
       const prepared = prepareQuiz(quiz, level, 42);
@@ -201,14 +206,14 @@ export async function checkQuiz(assert) {
       assert.equal(gradeQuiz(prepared, perfectAnswers).perfect, true, `${quiz.slug} [${level}] : sans-faute détecté`);
       assert.equal(gradeQuiz(prepared, {}).correct, 0, `${quiz.slug} [${level}] : aucune réponse, aucun point`);
     }
-    assert.equal(seenIds.size, QUIZ_LEVELS.length * 8, `${quiz.slug} : identifiants de questions uniques d'un niveau à l'autre`);
+    assert.equal(seenIds.size, QUIZ_TOTAL, `${quiz.slug} : identifiants de questions uniques d'un niveau à l'autre`);
   }
 
-  // Le Survival prend le pool global des quizz × 3 niveaux, soit N*24
+  // Le Survival prend le pool global des quizz × 3 niveaux, soit N*28
   // questions. Un cycle est un vrai mélange sans doublon ; le nouveau cycle
   // évite aussi de répéter tout de suite la question qui clôt le précédent.
   const survivalPool = survivalQuestionPool(quizzes);
-  const expectedPoolSize = quizzes.length * 24;
+  const expectedPoolSize = quizzes.length * QUIZ_TOTAL;
   assert.equal(survivalPool.length, expectedPoolSize, `le pool Survival réunit les ${expectedPoolSize} questions existantes`);
   assert.equal(new Set(survivalPool.map((question) => question.id)).size, expectedPoolSize, 'identifiants Survival uniques entre quizz et niveaux');
   assert.equal(new Set(survivalPool.map((question) => question.sourceQuiz)).size, quizzes.length, `le pool inclut les ${quizzes.length} quizz`);
@@ -316,7 +321,7 @@ export async function checkQuiz(assert) {
       questionPool: pool,
       questionCount: EXPERT_QUESTION_COUNT,
     });
-    assert.equal(pool.length, 24, `${entry.slug} : les trois banques alimentent le tirage expert`);
+    assert.equal(pool.length, QUIZ_TOTAL, `${entry.slug} : les trois banques alimentent le tirage expert`);
     assert.equal(levelQuestionCount(entry, 'hard'), EXPERT_QUESTION_COUNT, `${entry.slug} : dix questions annoncées en Expert`);
     assert.equal(expertRun.questions.length, EXPERT_QUESTION_COUNT, `${entry.slug} : dix questions par tentative Expert`);
     assert.equal(new Set(expertRun.questions.map((question) => question.id)).size, EXPERT_QUESTION_COUNT, `${entry.slug} : pas de doublon dans une tentative Expert`);
@@ -349,7 +354,7 @@ export async function checkQuiz(assert) {
     [stoppedFirst.id]: stoppedFirst.choices.find((choice) => choice.correct).id,
   });
   assert.equal(stoppedGrade.answered, 1, 'une seule question réellement jouée');
-  assert.equal(stoppedGrade.total, 8, 'le total reste celui du niveau');
+  assert.equal(stoppedGrade.total, LEVEL_COUNTS.hard, 'le total reste celui du niveau');
   assert.equal(stoppedGrade.perfect, false, 'arrêt prématuré : pas de sans-faute');
 
   // Barème des points (le classement se joue dessus) : base + rapidité +
@@ -562,7 +567,7 @@ export async function checkQuiz(assert) {
   assert.ok(node.textContent.includes('🔒'), 'le cadenas est visible sur les niveaux fermés');
   assert.ok(node.textContent.includes('Termine le niveau Facile pour débloquer celui-ci'), 'la condition de déblocage est écrite');
   assert.ok(node.textContent.includes('0/3 niveaux'), 'la progression part de zéro');
-  assert.ok(node.textContent.includes(`${QUIZ_LEVELS.length * 8} questions`), 'le total de questions du quizz est affiché');
+  assert.ok(node.textContent.includes(`${QUIZ_TOTAL} questions`), 'le total de questions du quizz est affiché');
   // Les multiplicateurs de points sont annoncés dès le choix du niveau (le
   // sélecteur dit ce que chaque palier rapporte, pas seulement qu'il est dur).
   assert.ok(node.textContent.includes('×1,5'), 'le multiplicateur du palier Confirmé est annoncé');
@@ -580,10 +585,10 @@ export async function checkQuiz(assert) {
   await playPerfect(node, quiz, 'easy');
   assert.ok(node.textContent.includes('Facile'), 'le niveau joué est rappelé en partie');
 
-  // Résultat : sans-faute 8/8, palier légende, huit corrections du niveau.
+  // Résultat : sans-faute 9/9, palier légende, neuf corrections du niveau.
   const easyQuestions = quizLevelQuestions(quiz, 'easy');
   assert.ok(node.querySelector('.quiz-result'), 'écran de résultat affiché');
-  assert.ok(node.textContent.includes('8/8 bonnes réponses'), 'score 8/8 affiché');
+  assert.ok(node.textContent.includes('9/9 bonnes réponses'), 'score 9/9 affiché');
   assert.ok(node.textContent.includes('SANS FAUTE'), 'sans-faute annoncé');
   assert.ok(node.textContent.includes('LÉGENDE'), 'palier légende');
   assert.equal(node.querySelectorAll('.quiz-fix').length, easyQuestions.length);
@@ -594,8 +599,8 @@ export async function checkQuiz(assert) {
   const pointsMatch = node.textContent.match(/(\d{3,4}) PTS/);
   assert.ok(pointsMatch, 'les points de la partie sont affichés');
   const playedPoints = Number(pointsMatch[1]);
-  assert.ok(playedPoints > 800 && playedPoints <= 1600, `points bornés entre 800 et 1600 (${playedPoints})`);
-  assert.ok(node.textContent.includes('×8'), 'la meilleure série ×8 est affichée');
+  assert.ok(playedPoints > 800 && playedPoints <= 2000, `points bornés entre 800 et 2000 (${playedPoints})`);
+  assert.ok(node.textContent.includes('×9'), 'la meilleure série ×9 est affichée');
   assert.ok(node.querySelectorAll('.quiz-confetti span').length > 0, 'confettis du sans-faute');
 
   // La progression des succès est écrite : quizz joué + sans-faute + jour de
@@ -646,7 +651,7 @@ export async function checkQuiz(assert) {
   await click(nextLevelCta);
   assert.ok(node.textContent.includes('Confirmé'), 'le niveau Confirmé est annoncé en partie');
   await playQuestions(node, quizLevelQuestions(quiz, 'medium'));
-  assert.ok(node.textContent.includes('8/8 bonnes réponses'), 'sans-faute au niveau Confirmé');
+  assert.ok(node.textContent.includes('10/10 bonnes réponses'), 'sans-faute au niveau Confirmé');
   assert.ok(node.textContent.includes('Niveau Expert débloqué'), 'le niveau Expert s’ouvre après le Confirmé');
   assert.ok(readLocalBestRun(slug, 'medium'), 'le record du niveau Confirmé est enregistré séparément');
   const storedMedium = JSON.parse(globalThis.window.localStorage.getItem(GUEST_STORAGE_KEY) || 'null');
@@ -663,8 +668,15 @@ export async function checkQuiz(assert) {
   assert.ok(node.textContent.includes('CLASSEMENT'), 'section classement présente');
   assert.ok(node.textContent.includes('Connecte-toi avec un compte joueur'), 'repli hors-ligne expliqué');
   assert.ok(node.textContent.includes('Meilleur score sur cet appareil'), 'meilleur score local affiché');
-  assert.ok(node.textContent.includes('8/8'), 'meilleur score local à 8/8');
-  assert.ok(/8\/8 · \d+ PTS/.test(node.textContent), 'meilleur score local : points + bonnes réponses');
+  const mediumBestRun = readLocalBestRun(slug, 'medium');
+  assert.ok(
+    node.textContent.includes(`${mediumBestRun.score}/${mediumBestRun.total}`),
+    `meilleur score local à ${mediumBestRun.score}/${mediumBestRun.total}`,
+  );
+  assert.ok(
+    new RegExp(`${mediumBestRun.score}/${mediumBestRun.total} · \\d+ PTS`).test(node.textContent),
+    'meilleur score local : points + bonnes réponses',
+  );
 
   // REJOUER le niveau Confirmé : le résultat ne le propose plus (épuré) — on
   // repasse par la grille (« Voir tous les quizz » → carte du quizz → niveau
@@ -734,7 +746,7 @@ export async function checkQuiz(assert) {
   assert.ok(demoNode.textContent.includes(`Défi envoyé à ${firstName}`), '[démo] confirmation d’envoi');
   const demoMessages = JSON.stringify(readDemoMessages(DEMO_PROFILE_FIXTURES.vortex));
   assert.ok(demoMessages.includes('Défi Let’s Play'), '[démo] le défi arrive dans la messagerie');
-  assert.ok(demoMessages.includes('8/8'), '[démo] le score à battre est dans le message');
+  assert.ok(demoMessages.includes('9/9'), '[démo] le score à battre est dans le message');
   assert.ok(demoMessages.includes('Facile'), '[démo] le niveau joué fait partie du défi');
   const demoStored = JSON.parse(globalThis.window.localStorage.getItem(GUEST_STORAGE_KEY) || 'null');
   assert.ok((demoStored?.unlocked || {})['first-challenge'], '[démo] succès « Rival trouvé » débloqué');
@@ -1238,7 +1250,7 @@ export async function checkQuiz(assert) {
     }
     await waitQuestionChange(revNode, prompt);
   }
-  assert.ok(revNode.textContent.includes('0/8 bonnes réponses'), 'premier tour tout faux : 0/8');
+  assert.ok(revNode.textContent.includes('0/9 bonnes réponses'), 'premier tour tout faux : 0/9');
 
   // Le résultat reste épuré même sans bonne réponse : « Niveau suivant » vers
   // le Confirmé (le niveau Facile est terminé, même à 0/8) et « Voir tous les
@@ -1295,7 +1307,7 @@ export async function checkQuiz(assert) {
   for (let step = 0; step < quizLevelQuestions(quiz, 'easy').length; step += 1) {
     await act(async () => { await sleep(expireWait); });
   }
-  assert.ok(timerNode.textContent.includes('0/8 bonnes réponses'), 'le minuteur écoulé compte chaque question comme ratée');
+  assert.ok(timerNode.textContent.includes('0/9 bonnes réponses'), 'le minuteur écoulé compte chaque question comme ratée');
   assert.ok(timerNode.textContent.includes('Temps écoulé'), 'les corrections signalent le temps écoulé');
   QUESTION_TIME.seconds = 15;
 
@@ -1445,18 +1457,18 @@ export async function checkQuiz(assert) {
   QUESTION_TIME.seconds = 15;
   await waitQuestionChange(soundNode, soundNode.querySelector('.quiz-question')?.textContent || '');
 
-  // Fin de partie : cinq bonnes réponses consécutives (6/8 au total). Le
+  // Fin de partie : six bonnes réponses consécutives (7/9 au total). Le
   // compteur de sons est remis à zéro juste avant la dernière — l'écran de
   // résultat (palier vétérane) doit jouer sa fanfare en plus du verdict de la
   // réponse, et le combo de la série sonne encore.
-  for (let step = 0; step < 5; step += 1) {
+  for (let step = 0; step < 6; step += 1) {
     const prompt = soundNode.querySelector('.quiz-question')?.textContent || '';
-    if (step === 4) audio.reset();
+    if (step === 5) audio.reset();
     await answerOnce(soundNode, true);
     await waitQuestionChange(soundNode, prompt);
   }
-  assert.ok(soundNode.textContent.includes('6/8 bonnes réponses'), 'résultat de la partie : 6/8');
-  assert.ok(soundNode.textContent.includes('VÉTÉRAN'), 'palier vétérane pour 6/8');
+  assert.ok(soundNode.textContent.includes('7/9 bonnes réponses'), 'résultat de la partie : 7/9');
+  assert.ok(soundNode.textContent.includes('VÉTÉRAN'), 'palier vétérane pour 7/9');
   const resultNotes = audio.notes.filter((note) => note.type === 'sine');
   assert.equal(resultNotes.length, 6, 'verdict de la dernière réponse (3 notes) + fanfare du palier (3 notes)');
   assert.equal(audio.notes.filter((note) => note.type === 'square').length, 1, 'le combo de la dernière réponse sonne (série en cours)');
@@ -1619,7 +1631,7 @@ export async function checkQuiz(assert) {
   assert.ok(unlockButton(), 'le niveau Confirmé vient de se débloquer');
   await click(unlockButton());
   await answerLevel(funNode, quiz, 'medium');
-  assert.ok(funNode.textContent.includes('8/8 bonnes réponses'), 'niveau Confirmé terminé');
+  assert.ok(funNode.textContent.includes('10/10 bonnes réponses'), 'niveau Confirmé terminé');
   assert.ok(funNode.textContent.includes('touches 1–4 pour répondre') || funNode.querySelector('.quiz-result'), 'le résultat du Confirmé s’affiche');
   await click(unlockButton());
 
@@ -1913,6 +1925,6 @@ export async function checkQuiz(assert) {
     await act(async () => survivalLangRoot.unmount());
   }
 
-  console.log('QUIZZ : 25 banques × 24 questions, niveaux Facile/Confirmé (8 questions) + Expert (10 questions aléatoires tirées des trois banques), tirage renouvelé sans répétition à chaque réessai, élimination Expert à la première erreur/timeout, bouton Réessayer réservé à l’Expert, aucun point/XP/progression sur une défaite et crédit uniquement après un 10/10 sans faute ; déblocage en cascade, multiplicateurs ×1/×1,5/×2, jokers, minuteurs, records/classements, grilles FR/EN/AR et état « terminé » validés.');
+  console.log('QUIZZ : 25 banques × 28 questions, niveaux Facile (9) / Confirmé (10) + Expert (9 questions, 10 tirées sans doublon par tentative dans les trois banques), tirage renouvelé sans répétition à chaque réessai, élimination Expert à la première erreur/timeout, bouton Réessayer réservé à l’Expert, aucun point/XP/progression sur une défaite et crédit uniquement après un 10/10 sans faute ; déblocage en cascade, multiplicateurs ×1/×1,5/×2, jokers, minuteurs, records/classements, grilles FR/EN/AR et état « terminé » validés.');
   console.log(`SURVIVAL : pool global de ${expectedPoolSize} questions, cycles mélangés sans doublon, trois vies et timeout pénalisé, record local, redémarrage complet, catégories et traductions FR/EN/AR.`);
 }

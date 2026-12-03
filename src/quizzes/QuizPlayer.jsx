@@ -642,7 +642,7 @@ export default function QuizPlayer({ quiz, daily = false, level = 'easy', onLeve
     // Quizz TERMINÉ (les trois niveaux faits) : plus de sélecteur ni de
     // nouvelle partie — l'écran rappelle ce qui a été joué (les trois niveaux
     // cochés, le record de l'appareil) et renvoie vers les autres quizz.
-    if (false && quizFinished) {
+    if (quizFinished) {
       const best = readLocalBest(quiz.slug);
       return (
         <div className="quiz-player">
