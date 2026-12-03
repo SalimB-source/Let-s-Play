@@ -998,6 +998,7 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'cavalier-amazigh-du-desert',
+    deplacement: 3,
     name: 'Cavalier amazigh du Désert',
     element: 'sable',
     cost: 5,
@@ -1108,6 +1109,7 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'loup-des-neiges',
+    deplacement: 2,
     activation: { nom: 'Butin de la meute', cible: 'aucune', effet: { type: 'gain-or', amount: 1 } },
     name: 'Loup des neiges',
     element: 'neige',
@@ -1431,7 +1433,7 @@ export const RPG_CREATURE_CARDS = [
     // portée des lames (Envol). Le plafond de coût (`coutMax`) est honoré par
     // `cibleRespecteCoutMax` (pose, désignation différée, IA) ; la pioche part
     // même sans cible légale, comme le Courant de retour.
-    id: 'le-cavalier-sans-nom', name: 'Le cavalier sans nom',
+    id: 'le-cavalier-sans-nom', deplacement: 2, name: 'Le cavalier sans nom',
     activation: { nom: 'Brisure de verre', cible: 'aucune', uneFoisParMatch: true, effet: { type: 'degats', amount: 1, cible: 'toutes-creatures' } },
     element: 'eau', colors: ['eau', 'tenebres'], colorCost: { eau: 1, tenebres: 1 },
     cost: 6, atk: 5, def: 5, rarity: 'mythique',
@@ -1484,7 +1486,7 @@ export const RPG_CREATURE_CARDS = [
   {
     // Sable + Neige — le sablier pris dans la glace. Les compteurs d'Heures
     // du Sable paient un renfort durable de toute la rangée (Neige : le corps).
-    id: 'le-cavalier-des-dunes-gelees', name: 'Le cavalier des dunes gelées',
+    id: 'le-cavalier-des-dunes-gelees', deplacement: 2, name: 'Le cavalier des dunes gelées',
     element: 'sable', colors: ['sable', 'neige'], colorCost: { sable: 1, neige: 1 },
     cost: 4, atk: 2, def: 4, rarity: 'rare',
     typeLine: 'Créature — Cavalier · Élémental',
@@ -1510,7 +1512,7 @@ export const RPG_CREATURE_CARDS = [
   {
     // Braise + Ténèbres — les dégâts bruts de la Braise, payés par la mort
     // qui déclenche des Ténèbres. Une charge qu'il coûte cher de bloquer.
-    id: 'le-cavalier-du-bucher', rapidite: true, name: 'Le cavalier du bûcher',
+    id: 'le-cavalier-du-bucher', rapidite: true, deplacement: 3, name: 'Le cavalier du bûcher',
     element: 'braise', colors: ['braise', 'tenebres'], colorCost: { braise: 1, tenebres: 1 },
     cost: 5, atk: 4, def: 3, rarity: 'rare',
     typeLine: 'Créature — Cavalier · Spectre',
