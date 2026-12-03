@@ -8892,7 +8892,7 @@ export function rpgModesArme(duel, cote, entiteId) {
 // même prêts. Cela ne supprime ni le blocage, ni les ripostes, ni les effets.
 const estGelee = (entite) => (entite?.gelToursRestants ?? 0) > 0;
 // Rapidité permet d’attaquer dès l’arrivée, sauf au tour d’ouverture.
-export const rpgPeutAttaquer = (entite) => entite && !estSite(entite) && !estDefenseur(entite)
+export const rpgPeutAttaquer = (entite) => entite && !estSite(entite)
   && entite.ready && !entite.attaquee && !entite.contrePrepare && !entite.defensePreparee && !estGelee(entite) && !rpgSouffreMalInvocation(entite)
   && !entite.interditePremierTour
   && !(entite.empecheAttaqueToursRestants > 0) && !entite.mur && !entite.nePeutPasAttaquer;
@@ -9809,7 +9809,7 @@ export function rpgLancerAttaque(
     // Le gel ou la perte de Rapidité après l’annonce ne retirent pas une
     // attaque déjà déclarée. Les autres restrictions restent en vigueur.
     const resolutionAnnonce = attaqueDeclaree && entite.ready && !entite.attaquee
-      && !estSite(entite) && !estDefenseur(entite) && !entite.mur && !entite.nePeutPasAttaquer
+      && !estSite(entite) && !entite.mur && !entite.nePeutPasAttaquer
       && !(entite.empecheAttaqueToursRestants > 0)
       && (estGelee(entite) || rpgSouffreMalInvocation(entite));
     if (!pret(entite) && !resolutionAnnonce) return { ok: false, raison: 'pas-pret' };
@@ -11750,6 +11750,7 @@ function commencerNouveauTour(duel) {
     // L'avancée se recharge comme l'attaque : une case par tour.
     entite.bouge = false;
     entite.deplacementLateralUtilise = false;
+    entite.deplacementUtilise = 0;
     const soinEquipement = armesPortees(entite).reduce((acc, armeId) => acc + (Number(duelCardById(armeId)?.soinPorteurTour) || 0), 0);
     if (soinEquipement > 0 && entite.pv > 0 && entite.pv < entite.pvMax) {
       const avant = entite.pv;
@@ -12152,6 +12153,8 @@ export function rpgCaseLateraleLibre(duel, cote, entite, direction) {
   const camp = duel[cote];
   if (!entite || entite.pv <= 0 || entite.deplacementLateralUtilise) return null;
   if (estGelee(entite)) return null;
+  const maxDep = Number(duelCardById(entite.carteId)?.deplacement ?? entite.deplacement ?? 0);
+  if (maxDep <= 0 || (entite.deplacementUtilise ?? 0) >= maxDep) return null;
   const cases = casesDeLigne(ligneDeCase(entite.emplacement));
   const pos = cases.indexOf(entite.emplacement);
   if (pos < 0) return null;
@@ -12168,7 +12171,9 @@ export function rpgDeplacerCreatureLateralement(duel, cote, entiteId, direction)
   const caseCible = rpgCaseLateraleLibre(duel, cote, entite, direction);
   if (caseCible === null) return false;
   entite.emplacement = caseCible;
-  entite.deplacementLateralUtilise = true;
+  const maxDep = Number(duelCardById(entite.carteId)?.deplacement ?? entite.deplacement ?? 0);
+  entite.deplacementUtilise = (entite.deplacementUtilise ?? 0) + 1;
+  entite.deplacementLateralUtilise = entite.deplacementUtilise >= maxDep;
   duel.log.push(`${entite.name} se déplace latéralement vers la ${direction < 0 ? 'gauche' : 'droite'}.`);
   return true;
 }
