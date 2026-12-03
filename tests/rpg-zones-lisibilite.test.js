@@ -13,7 +13,8 @@ const pile = variant => `<div class="rpg-card-pile rpg-card-pile--${variant}">
   <span class="rpg-card-pile__stack"><span class="rpg-card-pile__card"></span></span>
   <b>12</b><small>${variant === 'deck' ? 'Paquet' : 'Cimetière'}</small></div>`;
 const zones = camp => `<div class="rpg-card-piles rpg-card-piles--${camp}">${pile('graveyard')}
-  ${camp === 'player' ? `<span class="rpg-deck-revenu-wrap"><span class="rpg-deck-revenu">Tour suivant : +2 or <small>de base</small></span>${pile('deck')}</span>` : pile('deck')}</div>`;
+  ${pile('deck')}</div>`;
+const ecrinOr = `<span class="rpg-gold-counter"><img class="rpg-gold-counter__piece" src="" alt=""><strong class="rpg-gold-counter__montant" data-chiffres="2">12</strong><span class="rpg-gold-counter__revenu"><span class="rpg-gold-counter__revenu-long">Tour suivant : +2 or <small>de base</small></span><span class="rpg-gold-counter__revenu-court">Prochain<br>+2 or<br>de base</span><span class="rpg-gold-counter__revenu-portrait">Proch. +2</span></span></span>`;
 const fixture = `<style>${styles}</style><style>
   :root { --display: system-ui; --mono: monospace; }
   body { margin: 0; }
@@ -21,6 +22,7 @@ const fixture = `<style>${styles}</style><style>
   <div class="card-table" style="position:relative;width:100%;height:100%">
     ${zones('player')}${zones('opponent')}
     <div class="rpg-wizard-plate rpg-wizard-plate--joueur">
+      ${ecrinOr}
       <span class="rpg-wizard-plate__profile-name">Un pseudonyme particulièrement long sans troncature</span>
     </div>
     <div class="rpg-card rpg-card--img has-arme" style="position:absolute;top:200px;left:50%;width:80px;height:100px">
@@ -29,7 +31,7 @@ const fixture = `<style>${styles}</style><style>
   </div>
 </div>`;
 
-test('zones : dimensions communes, revenu ancré au deck et œil entièrement dégagé (Chromium)', async () => {
+test('zones : dimensions communes, prévision dans l’écrin du coffre et œil entièrement dégagé (Chromium)', async () => {
   const browser = await puppeteer.launch({ args: chromium.args, executablePath: process.env.PUPPETEER_EXECUTABLE_PATH ?? await chromium.executablePath(), headless: true });
   try {
     const page = await browser.newPage();
@@ -53,8 +55,14 @@ test('zones : dimensions communes, revenu ancré au deck et œil entièrement d�
               stackDeck: rect(deck.querySelector('.rpg-card-pile__stack')),
               stackTombe: rect(tombe.querySelector('.rpg-card-pile__stack')) };
           }),
-          revenu: rect(document.querySelector('.rpg-deck-revenu')),
-          tailleRevenu: parseFloat(getComputedStyle(document.querySelector('.rpg-deck-revenu')).fontSize),
+          ecrin: rect(document.querySelector('.rpg-wizard-plate .rpg-gold-counter')),
+          revenu: rect(document.querySelector('.rpg-wizard-plate .rpg-gold-counter__revenu')),
+          revenuDansEcrin: document.querySelector('.rpg-wizard-plate .rpg-gold-counter')
+            .contains(document.querySelector('.rpg-wizard-plate .rpg-gold-counter__revenu')),
+          plusDeTexteAuDessusDuPaquet: !document.querySelector('.rpg-deck-revenu'),
+          coffre: rect(document.querySelector('.rpg-wizard-plate .rpg-gold-counter__piece')),
+          chiffre: rect(document.querySelector('.rpg-wizard-plate .rpg-gold-counter__montant')),
+          tailleRevenu: parseFloat(getComputedStyle(document.querySelector('.rpg-wizard-plate .rpg-gold-counter__revenu')).fontSize),
           oeil: rect(document.querySelector('.rpg-card__contre-prepare')),
           carte: rect(document.querySelector('.rpg-card')),
           margeOeil: parseFloat(getComputedStyle(document.querySelector('.rpg-card')).overflowClipMargin),
@@ -71,9 +79,17 @@ test('zones : dimensions communes, revenu ancré au deck et œil entièrement d�
         assert.equal(zone.deck.bottom, zone.tombe.bottom, 'piles alignées en bas');
       }
       const deck = mesures.zones[0].deck;
-      assert.ok(Math.abs(mesures.revenu.x + mesures.revenu.width / 2 - deck.x - deck.width / 2) < 1, 'revenu centré sur le deck');
-      assert.ok(deck.top - mesures.revenu.bottom >= 8 && deck.top - mesures.revenu.bottom <= 10, 'revenu juste au-dessus du deck');
-      assert.ok(mesures.tailleRevenu >= 16, 'revenu agrandi');
+      assert.ok(mesures.revenuDansEcrin, 'la prévision vit dans l’écrin du coffre');
+      assert.ok(mesures.plusDeTexteAuDessusDuPaquet, 'plus de texte flottant au-dessus du paquet');
+      assert.ok(mesures.revenu.x >= mesures.ecrin.x - 1 && mesures.revenu.x + mesures.revenu.width <= mesures.ecrin.x + mesures.ecrin.width + 1
+        && mesures.revenu.y >= mesures.ecrin.y - 1 && mesures.revenu.y + mesures.revenu.height <= mesures.ecrin.y + mesures.ecrin.height + 1,
+        `prévision contenue dans l’écrin : ${JSON.stringify(mesures.ecrin)} / ${JSON.stringify(mesures.revenu)}`);
+      assert.ok(mesures.revenu.y >= mesures.coffre.y + mesures.coffre.height - 1,
+        `la prévision suit le coffre dans le même écrin : ${JSON.stringify(mesures.coffre)} / ${JSON.stringify(mesures.revenu)}`);
+      assert.ok(mesures.tailleRevenu >= 15, 'prévision lisible');
+      assert.ok(mesures.coffre.width >= 42 && mesures.chiffre.height >= 30,
+        `coffre et chiffre agrandis : ${JSON.stringify(mesures.coffre)} / ${JSON.stringify(mesures.chiffre)}`);
+      assert.ok(deck.top > 0, 'le paquet reste mesuré');
       assert.ok(mesures.carte.top - mesures.oeil.bottom >= 12, 'œil remonté');
       assert.ok(mesures.margeOeil >= mesures.carte.top - mesures.oeil.top, 'œil non rogné, même avec une arme');
       if (width >= 900 && mesures.souris) {

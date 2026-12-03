@@ -103,25 +103,47 @@
   .moba__gold-reserve { gap: 2px; font-size: 9px; }
 }
 
-/* Le coffre signale la réserve ; les pièces restent réservées aux coûts. */
+/* Le coffre signale la réserve ; les pièces restent réservées aux coûts.
+   La prévision du tour suivant vit **dans le même écrin** que le coffre et le
+   chiffre, sur sa propre ligne en bas du cadre : plus de bulle flottante à
+   côté de la plaque, plus de texte au-dessus du paquet. */
 .rpg-gold-counter__revenu {
-  display: inline-block;
-  color: #ffe3a1;
-  font: 700 15px/1.25 system-ui, sans-serif;
+  display: block;
+  flex: 1 0 100%;
+  color: #ffedbe;
+  font: 800 15px/1.25 system-ui, sans-serif;
+  text-align: center;
   text-transform: none;
-  white-space: nowrap;
+  text-shadow: 0 1px 3px #000;
 }
-.rpg-gold-counter__revenu small { font: inherit; color: #d8c294; }
+.rpg-gold-counter__revenu small { display: block; font: 700 11px/1.2 system-ui, sans-serif; color: #dcc48f; }
 .rpg-gold-counter__revenu-court, .rpg-gold-counter__revenu-portrait { display: none; }
-.rpg-wizard-plate .rpg-gold-counter__revenu {
-  position: absolute;
-  left: calc(var(--rpg-avatar-plateau, 100px) + 12px);
-  bottom: calc(100% + 26px);
-  padding: 5px 10px;
-  border: 1px solid #a87b3b;
-  border-radius: 6px;
-  background: #1b120df2;
-  box-shadow: 0 2px 5px #000a;
+/* Dans la plaque, l'écrin devient une barre au pied du cadre, sur deux lignes :
+   le coffre et le chiffre agrandis, la prévision dessous. La plaque réserve la
+   hauteur de la barre, rien n'est recouvert. */
+.rpg-battle:not(.rpg-battle--touch) .rpg-wizard-plate:has(.rpg-gold-counter__revenu) { padding-bottom: 90px; }
+.rpg-battle:not(.rpg-battle--touch) .rpg-wizard-plate > .rpg-gold-counter:has(.rpg-gold-counter__revenu) {
+  left: 3px;
+  right: 3px;
+  bottom: 3px;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 2px 8px;
+  padding: 4px 10px 5px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #4a2f16f2, #160e07f2);
+  box-shadow: inset 0 1px #ffdda066, 0 2px 6px #000c;
+}
+/* Coffre et chiffre vraiment agrandis là où la prévision les accompagne. */
+.rpg-battle:not(.rpg-battle--touch) .rpg-wizard-plate > .rpg-gold-counter .rpg-gold-counter__piece {
+  width: 42px; height: 42px; flex: 0 0 42px;
+}
+.rpg-battle:not(.rpg-battle--touch) .rpg-wizard-plate .rpg-gold-counter__montant {
+  color: #fff8dc;
+  font: 900 32px/1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 3px #000;
 }
 .rpg-wizard-plate__profile-name {
   position: relative;
@@ -151,21 +173,16 @@
   box-shadow: 0 2px 5px #000a;
 }
 
-/* Réserver la place de l'annonce à l'écart des piles et des PV. */
-.rpg-battle:not(.rpg-battle--touch) .rpg-wizard-plate .rpg-gold-counter__revenu {
-  bottom: calc(100% + var(--rpg-avatar-plateau, 100px) - 20px);
-}
 @media (orientation: landscape) {
+  /* Couché, la plaque est étroite : la prévision reste dans l'écrin, sous le
+     coffre, au lieu de déborder sur les cases du champ. */
+  .rpg-battle--touch .rpg-wizard-plate > .rpg-gold-counter:has(.rpg-gold-counter__revenu) {
+    flex-wrap: wrap;
+    row-gap: 1px;
+  }
   .rpg-battle--touch .rpg-wizard-plate .rpg-gold-counter__revenu {
-    left: calc(100% + 2px);
-    top: auto;
-    bottom: 0;
-    width: auto;
-    padding: 0;
-    font-size: 8.5px;
-    line-height: 1.1;
-    white-space: nowrap;
-    text-align: center;
+    font-size: 10px;
+    line-height: 1.12;
   }
 }
 @media (orientation: portrait) {
@@ -267,12 +284,8 @@
 
 @media (orientation: landscape) {
   /* Sur un petit écran couché, les sommes à deux chiffres ne doivent pas
-     sortir à gauche ni pousser la prévision sur les cases du champ. */
+     sortir à gauche. La prévision reste dans l'écrin, jamais au-dehors. */
   .rpg-battle--touch .rpg-wizard-plate > .rpg-gold-counter { left: 0; right: auto; }
-  .rpg-battle--touch .rpg-wizard-plate .rpg-gold-counter__revenu {
-    left: 0;
-    bottom: calc(100% + 2px);
-  }
 }
 @media (max-width: 620px) and (orientation: portrait) {
   .moba .rpg-gold-counter__revenu { position: fixed; left: max(4px, env(safe-area-inset-left, 0px)); top: calc(max(4px, env(safe-area-inset-top, 0px)) + 38px); }

@@ -51,7 +51,6 @@
   }
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-card-piles--player .rpg-card-pile b { font-size: 16px; }
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-card-piles--player .rpg-card-pile small { font-size: 11px; }
-  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-card-piles--player .rpg-deck-revenu { font-size: 12px; }
   .moba .moba__scoreboard {
     bottom: 50%;
   }
