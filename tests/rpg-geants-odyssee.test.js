@@ -47,7 +47,7 @@ const AVEUGLE = 'polypheme-l-aveugle';
 
 /** Les fiches du cycle : palier, rareté, couleur, prix à l'étal. */
 const CYCLE = [
-  { id: BERGER, element: 'braise', palier: [3, 4, 5], rarete: 'inhabituelle', prix: 80 },
+  { id: BERGER, element: 'braise', palier: [4, 4, 5], rarete: 'inhabituelle', prix: 80 },
   { id: POLYPHEME, element: 'braise', palier: [7, 9, 8], rarete: 'mythique', prix: 300 },
   { id: ANTIPHATES, element: 'eau', palier: [6, 7, 7], rarete: 'mythique', prix: 300 },
   { id: ROCS, element: 'sable', palier: [4, 5, 5], rarete: 'rare', prix: 150 },

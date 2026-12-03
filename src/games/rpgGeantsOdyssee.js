@@ -40,7 +40,7 @@ const carte = (definition) => ({
 export const RPG_GEANTS_ODYSSEE_CREATURES = [
   carte({
     id: 'cyclope-berger', name: 'Cyclope berger',
-    element: 'braise', cost: 3, atk: 4, def: 5, rarity: 'inhabituelle',
+    element: 'braise', cost: 4, atk: 4, def: 5, rarity: 'inhabituelle',
     typeLine: 'Créature — Géant · Cyclope',
     overkill: true,
     text: ECRASEMENT,
