@@ -126,6 +126,11 @@
   flex-direction: column;
   align-items: center;
   gap: 4px;
+  height: auto;
+  max-height: none;
+}
+.rpg-battle:not(.rpg-battle--touch) .rpg-wizard-plate:has(.rpg-gold-counter__revenu) .rpg-wizard-plate__avatar {
+  flex: 0 0 auto;
 }
 .rpg-battle:not(.rpg-battle--touch) .rpg-wizard-plate > .rpg-gold-counter:has(.rpg-gold-counter__revenu) {
   position: static;
