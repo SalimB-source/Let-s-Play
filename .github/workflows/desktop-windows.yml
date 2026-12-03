@@ -10,7 +10,7 @@
 #                         sans Internet.
 #
 # **L'installeur ne contient plus le site.** La fenêtre charge le site en ligne
-# (`let-s-play-nu.vercel.app`), donc un correctif du jeu arrive au lancement
+# (`letsplay-dz.com`), donc un correctif du jeu arrive au lancement
 # suivant — sans reconstruire 230 Mo d'exécutable, et sans que les 394 peintures
 # de cartes repassent dans un runner Windows. D'où les déclencheurs ci-dessous :
 # seuls les changements de la **coque** reconstruisent l'installeur.
