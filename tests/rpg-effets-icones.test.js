@@ -41,14 +41,16 @@ test('les pastilles d’effets sont un peu plus grandes et alignées en colonne'
     'les icônes des faces de cartes conservent leur disposition');
 });
 
-test('le sprite porte les 44 symboles validés, un par effet', () => {
+test('le sprite porte les 45 symboles validés, un par effet', () => {
   const symboles = [...EFFETS_SPRITE.matchAll(/<symbol id="(i-[a-z-]+)"/g)].map((m) => m[1]);
   // Exil a désormais son propre vortex, distinct de la flèche du Rebond :
   // chaque symbole est référencé par `EFFET_ICONE`, aucun n'est orphelin.
   // La ligne « À distance » n'est plus un effet, elle n'a donc plus d'icône —
   // c'est l'arc de l'ATQ qui dit la portée. Le 43e est le shuriken de la
-  // Frappe de l'ombre, le mot-clé du ninja samouraï ; le 44e est Clairvoyance.
-  assert.equal(symboles.length, 44);
+  // Frappe de l'ombre, le mot-clé du ninja samouraï ; le 44e est Clairvoyance ;
+  // le 45e est la faux en diagonale du Fauchage, qui ne partage plus la flamme
+  // des dégâts.
+  assert.equal(symboles.length, 45);
   assert.deepEqual(symboles.filter((icone) => !new Set(Object.values(EFFET_ICONE)).has(icone)), [],
     'aucun symbole orphelin dans le sprite');
   for (const icone of new Set(Object.values(EFFET_ICONE))) {
@@ -67,6 +69,14 @@ test('le sprite porte les 44 symboles validés, un par effet', () => {
   }
   assert.match(EFFETS_SPRITE, /M7.1 11.3C5.3/, 'Furie retrouve son casque à cornes');
   assert.match(EFFETS_SPRITE, /M20.84 4.61/, 'Soin retrouve son cœur au trait');
+  assert.equal(EFFET_ICONE.fauchage, 'i-fauchage', 'le Fauchage ne partage plus la flamme des dégâts');
+  assert.notEqual(EFFET_ICONE.fauchage, EFFET_ICONE.degats);
+  const faux = EFFETS_SPRITE.match(/<symbol id="i-fauchage"[^>]*>(.*?)<\/symbol>/)?.[1];
+  assert.ok(faux, 'la faux est dans le sprite');
+  assert.match(faux, /M16\.7 7\.6 4\.9 19\.7/, 'le manche est tenu en diagonale');
+  assert.match(faux, /M17\.4 6\.9C13\.2 2\.7/, 'la lame part du haut du manche');
+  assert.equal((faux.match(/<path /g) ?? []).length, 3, 'lame, manche et poignée, rien d’autre');
+  assert.equal(effetIcon('fauchage').includes('<use href="#i-fauchage"/>'), true);
   assert.equal(EFFET_ICONE.prise, 'i-abordage',
     'la Prise garde le crâne du pirate : la cale et l’Abordage sont la même prise');
   const abordage = EFFETS_SPRITE.match(/<symbol id="i-abordage"[^>]*>(.*?)<\/symbol>/)?.[1];

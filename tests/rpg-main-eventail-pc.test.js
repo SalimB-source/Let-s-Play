@@ -24,11 +24,11 @@ function fixture(nombre, moba = false, vol = false, piles = true, mana = true) {
     if (!piles) return contenu;
     return `${index === 3 ? '<span class="rpg-hand__ecart"></span>' : ''}<span class="rpg-hand__pile">${contenu}${index === 1 ? '<span class="rpg-hand__pile-count">×3</span>' : ''}</span>`;
   }).join('');
-  const portrait = `<span class="rpg-wizard-plate__avatar"></span><span class="rpg-wizard-plate__profile-name">Vous</span><span class="rpg-wizard-plate__pv rpg-jauge-vie">20 / 20</span>`;
+  const portrait = `<span class="rpg-wizard-plate__avatar"></span><span class="rpg-gold-counter"><img class="rpg-gold-counter__piece" src="" alt=""><strong class="rpg-gold-counter__montant" data-chiffres="2">12</strong><span class="rpg-gold-counter__revenu"><span class="rpg-gold-counter__revenu-long">Tour suivant : +3 or <small>de base</small></span><span class="rpg-gold-counter__revenu-court">Prochain<br>+3 or<br>de base</span><span class="rpg-gold-counter__revenu-portrait">Proch. +3</span></span></span><span class="rpg-wizard-plate__profile-name">Vous</span><span class="rpg-wizard-plate__pv rpg-jauge-vie">20 / 20</span>`;
   const hud = `<div class="rpg-wizard-plate rpg-wizard-plate--joueur">${portrait}</div><button class="rpg-ascension-placement rpg-ascension-placement--joueur rpg-ascension-zone">Ascension</button>${mana ? '<div class="rpg-terrains rpg-terrains--joueur rpg-flux-track rpg-flux-track--joueur"><span class="rpg-flux-track__bar"><b class="rpg-flux-track__reserve">3/5</b><span class="rpg-flux-track__slots">Mana</span></span></div>' : ''}`;
   const zones = `<div class="rpg-card-piles rpg-card-piles--player">${['graveyard', 'deck'].map((variant, i) => {
     const pile = `<div class="rpg-card-pile rpg-card-pile--${variant} is-clickable" role="button" tabindex="0"><span class="rpg-card-pile__stack"><span class="rpg-card-pile__card rpg-card-pile__card--back"></span><span class="rpg-card-pile__card rpg-card-pile__card--back"></span><span class="rpg-card-pile__card rpg-card-pile__card--top rpg-card-pile__card--back"></span></span><b>${i ? 24 : 3}</b><small>${i ? 'Paquet' : 'Cimetière'}</small></div>`;
-    return i ? `<span class="rpg-deck-revenu-wrap"><span class="rpg-deck-revenu">Tour suivant : +3 or <small>de base</small></span>${pile}</span>` : pile;
+    return pile;
   }).join('')}</div>`;
   const main = moba
     ? `<div class="moba"><div class="moba__scoreboard"><div class="moba__player moba__player--joueur"><span class="moba__player-emblem">Vous</span><span class="moba__player-name">20 PV</span></div></div><section class="moba__hand"><div class="moba__hand-cards" style="--hand-count:${nombre}">${cartes}</div></section></div>`
@@ -94,8 +94,17 @@ test('PC : main en éventail à gauche, grandes cartes qui se chevauchent sans r
           const zones = await page.evaluate(() => {
             const parent = document.querySelector('.rpg-card-piles--player');
             const r = parent.getBoundingClientRect();
+            // La prévision a quitté le dessus du paquet : elle vit dans l'écrin
+            // du coffre, sur la plaque du joueur.
+            const ecrin = document.querySelector('.rpg-wizard-plate--joueur .rpg-gold-counter');
+            const revenu = document.querySelector('.rpg-wizard-plate--joueur .rpg-gold-counter__revenu');
+            const dansEcrin = ecrin.contains(revenu);
+            const bEcrin = ecrin.getBoundingClientRect(), bRevenu = revenu.getBoundingClientRect();
             return { left: r.left, top: r.top, right: r.right, bottom: r.bottom,
-              revenuTop: parent.querySelector('.rpg-deck-revenu').getBoundingClientRect().top,
+              dansEcrin,
+              revenuDedans: bRevenu.left >= bEcrin.left - 1 && bRevenu.right <= bEcrin.right + 1
+                && bRevenu.top >= bEcrin.top - 1 && bRevenu.bottom <= bEcrin.bottom + 1,
+              plusDeTexteAuDessusDuPaquet: !document.querySelector('.rpg-deck-revenu'),
               piles: [...parent.querySelectorAll('.rpg-card-pile')].map(pile => {
                 const stack = pile.querySelector('.rpg-card-pile__stack').getBoundingClientRect();
                 const label = pile.querySelector('small').getBoundingClientRect();
@@ -104,7 +113,8 @@ test('PC : main en éventail à gauche, grandes cartes qui se chevauchent sans r
                   labelAccessible: pile.contains(document.elementFromPoint(label.x + label.width / 2, label.y + label.height / 2)) };
               }) };
           });
-          assert.ok(zones.left >= 0 && zones.right < width * .3 && zones.revenuTop > hud.bottom + 2 && zones.top > hud.bottom && zones.bottom < height, `zones sous l’avatar et son mana : ${contexte} ${JSON.stringify(zones)}`);
+          assert.ok(zones.dansEcrin && zones.revenuDedans && zones.plusDeTexteAuDessusDuPaquet, `prévision dans l’écrin du coffre : ${contexte} ${JSON.stringify(zones)}`);
+          assert.ok(zones.left >= 0 && zones.right < width * .3 && zones.top > hud.bottom && zones.bottom < height, `zones sous l’avatar et son mana : ${contexte} ${JSON.stringify(zones)}`);
           for (const pile of zones.piles) {
             assert.ok(pile.width >= 54 && pile.height >= 72, `piles agrandies : ${contexte}`);
             assert.ok(pile.accessible && pile.labelAccessible, `piles et libellés non masqués par la main : ${contexte} ${JSON.stringify(zones)}`);
