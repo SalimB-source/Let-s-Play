@@ -59,7 +59,11 @@ function optionsAttaque(duel, cote, attaquant, ciblee) {
   // Envol, Infiltration et priorité Défenseur n'élargissent jamais la portée.
   // La seule diagonale qui existe est celle de la mêlée, et l'Attaque ciblée
   // n'y a pas droit : elle choisit sa proie, elle ne balaye pas devant elle.
-  const dansArc = (cible) => arcDeMelee(cote, source, adv, cible);
+  const dansArc = (cible) => {
+    if (attaquant.coupRapide) return false;
+    if (attaquant.distance) return ecartColonnes(duel, cote, source, adv, cible) === 1;
+    return meleeFrappeEnDiagonale(source, cote, cible, adv);
+  };
   const adversaires = (duel[adv]?.creatures ?? []).filter((e) => {
     if (!(creature(e) || rpgSiteEveille(e))) return false;
     if (!plateau || !attaqueEnDiagonale(source, cote, position(e, adv), adv)) return true;
