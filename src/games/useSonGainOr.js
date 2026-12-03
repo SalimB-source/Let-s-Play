@@ -26,7 +26,10 @@ export function useSonGainOr(duel, session, actif, jouer, onGains) {
     if (!evenements.length) return;
     // Limiter les couches sonores des destructions de masse ; toutes les
     // victimes gardent leur pièce, avec un tintement commun au même instant.
-    jouer?.('piece_or', 0);
+    // Quand l'or vient d'une créature tuée, on attend l'impact/mort (~550 ms)
+    // pour que le tintement ne sonne pas avant la mort de la créature.
+    const estDestruction = evenements.some((e) => e.cause !== 'tour');
+    jouer?.('piece_or', estDestruction ? 0.55 : 0);
     onGains?.(evenements);
   });
 }
