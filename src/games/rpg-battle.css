@@ -3842,11 +3842,11 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   .rpg-card-pile__card { width: 30px; height: 40px; border-width: 1px; }
   .rpg-card-pile b { font-size: 10px; }
   .rpg-card-pile small { font-size: 10px; }
-  .rpg-bottombar { right: 6px; bottom: 130px; width: calc(100vw - 12px); }
+  .rpg-bottombar { right: 6px; bottom: 130px; width: calc(100vw - 12px); contain: layout style; }
   .rpg-bottombar .rpg-log { display: none; }
   .rpg-actions__row { gap: 4px; }
   .rpg-actions__row .rpg-btn { padding: 6px 8px; font-size: 10px; }
-  .rpg-hand-dock { padding: 5px 0 2px; }
+  .rpg-hand-dock { padding: 5px 0 2px; overflow: hidden; contain: layout style; }
   .rpg-hand { width: 100%; justify-content: flex-start; gap: 4px; padding: 5px 0 7px; }
   .rpg-hand__card { width: clamp(65px, 19vw, 84px); }
   .rpg-hand__card--img .rpg-hand__title strong { font-size: 6px; }
