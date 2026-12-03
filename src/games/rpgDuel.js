@@ -3625,7 +3625,7 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
       }
     }
     if (source && !blessure.sources.some((candidate) => candidate.id === source.id)) {
-      blessure.sources.push({ id: source.id, name: source.name, carteId: source.carteId, cote: coup.sourceCote });
+      blessure.sources.push({ id: source.id, name: source.name, carteId: source.carteId, cote: coup.sourceCote, distance: Boolean(source.distance) });
       if (coup.sourceType === 'attaque') {
         blessure.attaqueSources.push({ id: source.id, name: source.name, carteId: source.carteId, cote: coup.sourceCote });
       }
@@ -3719,7 +3719,8 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
     // La Prime lit la victime avant que sa mort n'ouvre sa cale et n'éteigne
     // un éventuel Butin conditionnel.
     mort.donnePrime = estProieDuChasseur(mort.entite);
-    primeDestruction(duel, mort.cote, mort.entite, mort.campsSourcesOr.find((source) => source !== mort.cote));
+    primeDestruction(duel, mort.cote, mort.entite, mort.campsSourcesOr.find((source) => source !== mort.cote),
+      mort.sources.find((source) => source.cote !== mort.cote && source.distance));
     // Un capteur qui meurt en combat rend sa cale — et la détenue revient EN
     // JEU, avec ses statistiques de prise.
     ouvrirCale(duel, mort.cote, mort.entite, { enJeu: true });
@@ -6685,8 +6686,14 @@ function primeDestruction(duel, cote, entite, sourceCote, tueur = null) {
   const montant = cout <= 3 ? 1 : cout <= 6 ? 2 : 3;
   const origine = origineGainOr(duel, cote, entite);
   gagnerOr(duel, sourceCote, montant, `destruction de ${entite.name}`, origine, 'destruction');
-  if (tueur?.distance) {
-    gagnerOr(duel, cote, 1, `perte de ${entite.name}`, origine, 'destruction');
+  // Le tueur peut être une référence { cote, id } ou une photographie du
+  // combat simultané (conservée même si le tireur meurt dans cet échange).
+  const source = tueur?.distance == null
+    ? duel[tueur?.cote ?? sourceCote]?.creatures.find((candidate) => candidate.id === tueur?.id)
+    : tueur;
+  if (source?.distance) {
+    const compensation = cout <= 4 ? 1 : cout <= 6 ? 2 : 3;
+    gagnerOr(duel, cote, compensation, `perte de ${entite.name}`, origine, 'destruction');
   }
 }
 function enterrer(duel, cote, entite, sourceElements = [], declenchements = null, tueur = null, sourceCote = null, detruireSiteLegendaire = false) {

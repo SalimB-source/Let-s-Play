@@ -14300,7 +14300,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     // Le combat du sorcier vient peut-être de tuer votre Ghul : sa capacité
     // attend votre clic, le sorcier reprendra ensuite.
     if (pauseSiAttenteJoueur(apresCombatSorcier)) return;
-    rpgDefinirPhase(duel, 'principale2');
+    // Le combat individuel enchaîne les frappes depuis la phase principale.
+    // Le passer en principale2 empêchait un renfort avec Rapidité (le Djinn
+    // de foudre) d’attaquer et relançait indéfiniment cette même transition.
+    rpgDefinirPhase(duel, combatCollectif ? 'principale2' : 'principale');
     sorcierApresCombatRef.current = true;
     later(annoncerSuivantSorcier, delaiReflexionSorcier());
     } catch (err) {
@@ -14367,8 +14370,12 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       ? null
       : rpgSorcierAnnonceSuivante(duel, rng);
     if (!annonce && sorcierApresCombatRef.current) {
-      const attaquantsRestants = rpgChoisirAttaquants(duel, 'sorcier', { ia: duel.sorcier.ia, rng });
-      if (!attaquantsRestants.length) {
+      // Même sélecteur que la déclaration réelle : un assaut collectif
+      // jugé possible n’est pas forcément une frappe individuelle utile.
+      const attaqueRestante = combatCollectif
+        ? rpgChoisirAttaquants(duel, 'sorcier', { ia: duel.sorcier.ia, rng }).length > 0
+        : Boolean(rpgChoisirAttaqueIndividuelleClassiqueIA(duel, 'sorcier'));
+      if (!attaqueRestante) {
         finirTourSorcier();
         return;
       }
