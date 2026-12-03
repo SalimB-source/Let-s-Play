@@ -11474,6 +11474,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     if (!mouvementReduit) {
       for (const animation of animationsCombatNouvelles) {
         if (animation.type === 'esquive') {
+          jouerSfx('fleche_ratee');
           animerEntites([animation.cible?.entiteId], 'dodge', 720);
           continue;
         }
