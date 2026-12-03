@@ -323,8 +323,10 @@ const ramayanaDoc = pages.get('/news/cinema/ramayana-rise-of-a-legend-nouvelle-b
 assert.equal(getArticleTrailerEntry('cinema/ramayana-rise-of-a-legend-nouvelle-bande-annonce').items.length, 3, 'Ramayana : nouvelle bande-annonce et deux vidéos de contexte');
 assert.equal(ramayanaDoc.querySelectorAll('.article-gallery-item').length, 3, 'Ramayana : trois photogrammes de la nouvelle bande-annonce');
 
-// Les hubs cinéma et tech ouvrent sur les actus de l’édition actuelle.
-for (const category of ['cinema', 'tech']) {
+// Les hubs cinéma et tech ouvrent sur les actus de l’édition actuelle quand
+// elle en compte ; l’édition du 03.12.2026 n’a qu’un volet cinéma, et le hub
+// tech garde alors la dernière édition qui en publie une (celle du 02.12.2026).
+for (const category of currentEditionListing.some((item) => item.to.startsWith('/news/tech/')) ? ['cinema', 'tech'] : ['cinema']) {
   const story = currentEditionListing.find((item) => item.to.startsWith(`/news/${category}/`));
   const doc = pages.get(`/news/${category}`);
   const featured = doc.querySelector('.news-featured-story');

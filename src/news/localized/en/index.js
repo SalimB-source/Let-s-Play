@@ -403,14 +403,6 @@ export const listings = {
     "category": "TECH · AI ENGINEERING",
     "readTime": "4 MIN READ"
   },
-  "/news/tech/cryptographie-post-quantique-declaration-3-decembre": {
-    "title": "POST-QUANTUM",
-    "accent": "NO IMMEDIATE THREAT.",
-    "dek": "The White House, the NSA and CISA judge that recent advances in artificial intelligence “do not present an immediate and widespread threat” to cryptography, while calling for the post-quantum migration to speed up.",
-    "imageAlt": "Let’s Play editorial card: a night-blue grid background evoking a mathematical lattice, the title “POST-QUANTUM” and the line “No immediate threat”.",
-    "category": "TECH · CYBERSECURITY",
-    "readTime": "3 MIN READ"
-  },
   "/news/tech/figma-images-multiples-modeles-18-novembre": {
     "title": "FIGMA AI",
     "accent": "ONE PROMPT, MULTIPLE DIRECTIONS.",
