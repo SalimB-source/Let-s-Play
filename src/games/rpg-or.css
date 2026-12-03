@@ -121,11 +121,16 @@
 /* Dans la plaque, l'écrin devient une barre au pied du cadre, sur deux lignes :
    le coffre et le chiffre agrandis, la prévision dessous. La plaque réserve la
    hauteur de la barre, rien n'est recouvert. */
+.rpg-battle:not(.rpg-battle--touch) .rpg-wizard-plate:has(.rpg-gold-counter__revenu) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
 .rpg-battle:not(.rpg-battle--touch) .rpg-wizard-plate > .rpg-gold-counter:has(.rpg-gold-counter__revenu) {
   position: static;
-  grid-column: 1 / -1;
   width: 100%;
-  margin-top: 4px;
+  margin-top: 2px;
   flex-wrap: wrap;
   align-content: center;
   justify-content: center;
