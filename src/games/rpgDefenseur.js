@@ -56,6 +56,8 @@ export function ciblesDefenseur(cibles = [], attaquant = null) {
  * Sinon, champ vide, unique infiltrée ou Envol sans Défenseur autorisent la
  * frappe. */
 export function attaqueDirectePermise(attaquant, creaturesAdverses = [], ciblesAtteignables = null) {
+  // Défenseur limite les cibles d'attaque, pas les dégâts de ses capacités.
+  if (estDefenseur(attaquant)) return false;
   if (attaquant?.envol && creaturesAdverses.some(possedeClairvoyance)) return false;
   if (Array.isArray(ciblesAtteignables) && ciblesAtteignables.length === 0) return true;
   return creaturesAdverses.length === 0

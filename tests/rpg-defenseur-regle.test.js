@@ -31,8 +31,6 @@ test('Duel : les diverses entrées acceptent un Défenseur et consomment son att
   const actions = [
     ({ d, a, c }) => rpgDeclarerAttaqueIndividuelleClassique(d, 'joueur', a.id, c.id),
     ({ d, a, c }) => rpgAttaquerCreature(d, 'joueur', a.id, c.id),
-    ({ d, a }) => { d.sorcier.creatures = []; return rpgAttaquerSorcier(d, 'joueur', a.id); },
-    ({ d, a }) => rpgLancerAttaque(d, 'joueur', [a.id]),
   ];
   for (const action of actions) {
     const partie = classique(); partie.a.defenseurAccorde = true;
@@ -92,7 +90,7 @@ test('une capacité activée reste utilisable par un Défenseur', () => {
 });
 
 for (const mode of ['classique', 'conquete']) {
-  test(`${mode} : un Défenseur imprimé frappe directement et l’IA sait le proposer`, () => {
+  test(`${mode} : un Défenseur imprimé ne frappe pas directement et l’IA ne le propose pas`, () => {
     const { d, a } = mode === 'classique' ? classique() : moba();
     a.carteId = 'garde-du-voile'; a.defenseur = true;
     d.sorcier.creatures = [];
@@ -100,10 +98,10 @@ for (const mode of ['classique', 'conquete']) {
     if (d.moba) for (const voie of d.moba.lanes) voie.slots.sorcier.fill(null);
     const choisir = mode === 'classique' ? rpgChoisirAttaqueIndividuelleClassiqueIA : rpgMobaChoisirAttaqueIndividuelleIA;
     const declarer = mode === 'classique' ? rpgDeclarerAttaqueIndividuelleClassique : rpgMobaDeclarerAttaqueIndividuelle;
-    const resoudre = mode === 'classique' ? rpgResoudreAttaqueIndividuelleClassique : rpgMobaResoudreAttaqueIndividuelle;
-    assert.equal(choisir(d, 'joueur')?.attaquantId, a.id);
-    assert.equal(declarer(d, 'joueur', a.id, null).ok, true);
-    assert.equal(resoudre(d, 'joueur').annule, false);
+    assert.equal(choisir(d, 'joueur'), null);
+    const avant = JSON.stringify(d);
+    assert.equal(declarer(d, 'joueur', a.id, null).ok, false);
+    assert.equal(JSON.stringify(d), avant, 'aucune attaque consommée, aucun dégât');
   });
   test(`${mode} : un Défenseur qui attaque doit respecter la priorité adverse`, () => {
     const { d, a, c } = mode === 'classique' ? classique() : moba();
@@ -129,4 +127,53 @@ test('les restrictions imprimées des Murs et du Drakkar restent distinctes de D
     const carte = cardById(id);
     assert.equal(rpgPeutAttaquer({ ...entite(id, id), mur: carte.mur, nePeutPasAttaquer: carte.nePeutPasAttaquer, defenseur: true }), false);
   }
+});
+
+for (const mode of ['classique', 'conquete']) {
+  for (const marqueur of [{ defenseurAccorde: true }, { provocation: true }, { prioriteAttaqueRapide: true }, { defenseur: true, envol: true }, { defenseur: true, infiltration: true }, { defenseur: true, coupRapide: true }, { defenseur: true, distance: true }]) {
+    test(`${mode} : aucune attaque directe pour ${JSON.stringify(marqueur)}`, () => {
+      const { d, a } = mode === 'classique' ? classique() : moba();
+      Object.assign(a, marqueur);
+      d.sorcier.creatures = [];
+      if (d.moba) for (const voie of d.moba.lanes) voie.slots.sorcier.fill(null);
+      const declarer = mode === 'classique' ? rpgDeclarerAttaqueIndividuelleClassique : rpgMobaDeclarerAttaqueIndividuelle;
+      const avant = JSON.stringify(d);
+      assert.equal(declarer(d, 'joueur', a.id, null).ok, false);
+      assert.equal(JSON.stringify(d), avant);
+    });
+  }
+  test(`${mode} : devenir Défenseur annule une frappe directe en attente`, () => {
+    const { d, a } = mode === 'classique' ? classique() : moba();
+    d.sorcier.creatures = [];
+    if (d.moba) for (const voie of d.moba.lanes) voie.slots.sorcier.fill(null);
+    const declarer = mode === 'classique' ? rpgDeclarerAttaqueIndividuelleClassique : rpgMobaDeclarerAttaqueIndividuelle;
+    const resoudre = mode === 'classique' ? rpgResoudreAttaqueIndividuelleClassique : rpgMobaResoudreAttaqueIndividuelle;
+    assert.equal(declarer(d, 'joueur', a.id, null).ok, true, 'la créature ordinaire peut attaquer directement');
+    a.defenseurAccorde = true;
+    const pv = d.sorcier.pv;
+    assert.equal(resoudre(d, 'joueur').annule, true);
+    assert.equal(d.sorcier.pv, pv);
+  });
+}
+
+test('les entrées historiques et PvP refusent une frappe directe de Défenseur sans mutation', () => {
+  for (const action of [
+    ({ d, a }) => rpgAttaquerSorcier(d, 'joueur', a.id),
+    ({ d, a }) => rpgLancerAttaque(d, 'joueur', [a.id]),
+    ({ d, a }) => rpgPvpAppliquer(d, 'joueur', { type: 'attaquer', declarer: true, attaquants: [a.id], cibleId: null }),
+  ]) {
+    const p = classique(); p.d.sorcier.creatures = []; p.a.defenseurAccorde = true;
+    p.d.mulliganFait = { joueur: true, sorcier: true };
+    const avant = JSON.stringify(p.d);
+    assert.equal(action(p).ok, false);
+    assert.equal(JSON.stringify(p.d), avant);
+  }
+});
+
+test('en combat collectif, un Défenseur non bloqué ne blesse pas le sorcier', () => {
+  const { d, a } = classique(); a.defenseurAccorde = true;
+  const pv = d.sorcier.pv;
+  assert.equal(rpgLancerAttaque(d, 'joueur', [a.id], { [a.id]: [] }).ok, true);
+  assert.equal(d.sorcier.pv, pv);
+  assert.equal(a.attaquee, true);
 });

@@ -95,7 +95,7 @@ function optionsAttaque(duel, cote, attaquant, ciblee) {
     ? adversaires.filter((e) => accessible(attaquant, e, true))
     : adversaires.filter((e) => possiblesColonne.includes(e) || diagonales.includes(e) || prioritaires.includes(e));
   // Seuls les adversaires réellement attaquables peuvent couvrir le sorcier.
-  const directe = prioritaires.length === 0 && (possiblesColonne.length === 0
+  const directe = !estDefenseur(attaquant) && prioritaires.length === 0 && (possiblesColonne.length === 0
     || attaqueDirecteSurLesLignes(duel, attaquant, dansColonne, possiblesColonne, cote));
   return { possibles, prioritaires, directe };
 }

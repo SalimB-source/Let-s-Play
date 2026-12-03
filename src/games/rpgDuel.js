@@ -2532,6 +2532,15 @@ export function rpgCritiqueEffectif(duel, entite) {
   return calculerCoupCritique(entite, Math.max(0, nouveauTemporaire)) ?? cfg;
 }
 
+/** Bonus conditionnel par adversaire, sans modifier les statistiques en jeu. */
+function bonusAttaqueContreType(entite, cibles) {
+  if (estGelee(entite)) return 0;
+  const regle = duelCardById(entite?.carteId)?.bonusContreType;
+  const adversaires = Array.isArray(cibles) ? cibles : [cibles];
+  return regle && adversaires.some((cible) => cible && cardHasPrintedType(cible.carteId, regle.type))
+    ? Math.max(0, Number(regle.atk) || 0) : 0;
+}
+
 /** Une seule chance par frappe, garantie sans tirage contre une créature
  * déjà blessée ; contre le sorcier, le tirage normal s'applique. */
 function tirerCoupCritique(duel, entite, base, rng, cibles = null) {
@@ -3372,7 +3381,7 @@ function tenterEsquive(duel, entite, sourceType, hostile = true) {
  */
 function riposteDeContreAttaque(duel, defenseur, source) {
   if (!defenseur?.contreAttaque || estSite(defenseur) || (duel.moba && (duel.moba.winner || !mobaVoiesCombat(duel.moba, defenseur.mobaLane).length))) return false;
-  const force = Math.max(0, Number(defenseur.atk) || 0);
+  let force = Math.max(0, Number(defenseur.atk) || 0);
   if (!force) return false;
   const carte = duelCardById(defenseur.carteId);
   // Le panneau « EFFET ACTIVÉ » de la table, comme pour le Harakiri : sans lui,
@@ -3415,6 +3424,7 @@ function riposteDeContreAttaque(duel, defenseur, source) {
   }
   const attaquant = duel[source?.cote]?.creatures.find((entite) => entite.id === source?.entiteId);
   if (!attaquant) return false;
+  force += bonusAttaqueContreType(defenseur, attaquant);
   presenterEffet(duel, coteDefenseur, defenseur.carteId);
   journaliserAnimationCombat(duel, {
     type: 'contre-attaque',
@@ -9835,6 +9845,12 @@ export function rpgLancerAttaque(
   for (const attaquant of attaquants) {
     const cibleId = ciblesRapides[attaquant.id];
     if (!cibleId) {
+      // Le collectif peut opposer un Défenseur à des bloqueurs, jamais le
+      // lancer contre un champ vide pour atteindre directement le sorcier.
+      if (!attaqueDeclaree && estDefenseur(attaquant) && !duel[adv].creatures.some((e) => !estSite(e)
+        && peutViserEnCombat(attaquant, e) && (!duel.moba || attaquant.mobaLane === 'center' || e.mobaLane === attaquant.mobaLane))) {
+        return { ok: false, raison: 'cible-obligatoire' };
+      }
       // La cible est choisie à la déclaration, pas à la résolution d'un
       // combat déjà annoncé (une créature peut arriver entre les deux).
       if (!attaqueDeclaree && attaquant.coupRapide && duel[adv].creatures.some((entite) => !estSite(entite) && peutViserEnCombat(attaquant, entite) && (!duel.moba || attaquant.mobaLane === 'center' || entite.mobaLane === attaquant.mobaLane))) {
@@ -10007,7 +10023,7 @@ export function rpgLancerAttaque(
   const rngCombat = hasardParDuel.get(duel) ?? Math.random;
   // `cibles` : les créatures réellement frappées. Un Coup critique y est
   // garanti dès que l'une d'elles est déjà blessée.
-  const forceCombatAvecCritique = (entite, cibles = null) => tirerCoupCritique(duel, entite, forceCombat(entite), rngCombat, cibles);
+  const forceCombatAvecCritique = (entite, cibles = null) => tirerCoupCritique(duel, entite, forceCombat(entite) + bonusAttaqueContreType(entite, cibles), rngCombat, cibles);
   const creaturesVisees = (ids = []) => ids
     .map((id) => duel[adv].creatures.find((entite) => entite.id === id))
     .filter(Boolean);
@@ -10021,7 +10037,7 @@ export function rpgLancerAttaque(
     // La Traque du Chasseur : sa frappe rapide contre une proie de la course
     // porte le +N/+0 — un attaquant gelé, lui, ne frappe de toute façon pas.
     const traque = cible && !estGelee(attaquant) ? bonusTraquePirates(attaquant, cible) : 0;
-    let degatsRapide = forceCombat(attaquant) + traque;
+    let degatsRapide = forceCombat(attaquant) + traque + bonusAttaqueContreType(attaquant, cible);
     let critiqueRapide = false;
     let critiqueRapideFois = 1;
     let critiqueRapideGaranti = false;
@@ -10431,7 +10447,7 @@ export function rpgLancerAttaque(
         && bloqueursDeclares.every((id) => bloqueursDetruitsParFrappeCiblee.has(id));
       const overkillSphere = duel.moba && attaquant.overkill && bloqueursDeclares.length > 0
         && bloqueursDeclares.every((id) => bloqueursRenvoyesParSphere.has(id) || renvoisCiblesSphere.has(id) || bloqueursDetruitsParFrappeCiblee.has(id));
-      if (!attaquantsDejaBloques.has(attaquant.id) || libreParFrappe || overkillSphere) {
+      if (!estDefenseur(attaquant) && (!attaquantsDejaBloques.has(attaquant.id) || libreParFrappe || overkillSphere)) {
         if (libreParFrappe) {
           resume.attaquantsLiberes.push(attaquant.id);
           duel.log.push(`${attaquant.name} poursuit son attaque : son bloqueur a été détruit par une Attaque ciblée.`);
@@ -10753,11 +10769,11 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
   const adv = autre(cote);
   const attaquant = duel[cote].creatures.find((e) => e.id === attaquantId);
   let cible = cibleId === null ? null : duel[adv].creatures.find((e) => e.id === cibleId);
-  if (!attaquant || (cibleId !== null && !cible)) return { ok: false, raison: 'cible' };
+  if (!attaquant || (cibleId !== null && !cible) || (cibleId === null && estDefenseur(attaquant))) return { ok: false, raison: 'cible' };
   const resume = { frappeSorcier: 0, furies: [], paires: [], coupsRapides: [], blocages: {}, repartitions: {}, attaquantsBloques: [], attaquantsLiberes: [], critiques: [], blessures: [] };
   const rng = hasardParDuel.get(duel) ?? Math.random;
   const calculForce = (entite, bonus = 0, cibles = null) => {
-    const base = estGelee(entite) ? 0 : Math.max(0, Number(entite.atk) || 0) + bonus;
+    const base = estGelee(entite) ? 0 : Math.max(0, Number(entite.atk) || 0) + bonus + bonusAttaqueContreType(entite, cibles);
     const resultat = tirerCoupCritique(duel, entite, base, rng, cibles);
     if (resultat.critique) {
       resume.critiques.push({ entiteId: entite.id, carteId: entite.carteId, fois: resultat.fois, ...(resultat.garanti ? { garanti: true } : {}) });

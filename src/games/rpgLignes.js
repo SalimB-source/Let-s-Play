@@ -243,6 +243,7 @@ const estTireur = (entite) => Boolean(entite?.distance || entite?.coupRapide);
 // `cote` fait partie de la signature des appelants : la couverture se lit sur
 // les créatures adverses reçues, pas sur le camp.
 export function attaqueDirecteSurLesLignes(duel, attaquant, creaturesAdverses = [], ciblesAtteignables = null, cote = null) {
+  if (estDefenseur(attaquant)) return false;
   const adverses = (creaturesAdverses ?? []).filter(Boolean);
   if (!lignesActives(duel) || duel?.moba) return attaqueDirectePermise(attaquant, adverses, ciblesAtteignables);
   if (attaquant?.envol && adverses.some(possedeClairvoyance)) return false;
