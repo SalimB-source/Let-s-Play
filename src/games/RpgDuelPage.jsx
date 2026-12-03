@@ -5648,6 +5648,56 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
 
         {screen === 'jouer' ? (
           <main className="rpg-mode-menu__play">
+            {/* Les décors remplissent la vitrine ; paquets et textes restent dans des calques indépendants pour tous les ratios. */}
+            <section className="rpg-mode-menu__hero" data-motion-reduced={animReduite ? 'true' : undefined} data-offre-visible={offreActive && diapoAffichee === RPG_OFFRE_DIAPO ? 'true' : undefined} data-promo-visible={promoAffichee ? 'true' : undefined}>
+              <div className={`rpg-mode-menu__diaporama${offreActive ? ' has-offre' : ''}`}>
+                {['marteau-du-tonnerre', 'ressac', 'brise-lame'].map((id, index) => (
+                  <div className={`rpg-mode-menu__diapo${diapoAffichee === index ? ' is-active' : ''}`} key={id} aria-hidden="true">
+                    <img className="rpg-mode-menu__hero-keyart" src={cardArt(id)} alt="" />
+                  </div>
+                ))}
+                {RPG_PROMO_SLIDES.map((slide, index) => (
+                  <div className={`rpg-mode-menu__diapo rpg-mode-menu__diapo--set${diapoAffichee === RPG_PROMO_DEBUT + index ? ' is-active' : ''}`} key={slide.id} style={{ '--promo-accent': slide.accent }} aria-hidden="true">
+                    <img className="rpg-mode-menu__promo-fond" src={`${import.meta.env.BASE_URL}sablier-promo/${slide.fond}`} alt="" />
+                    <div className="rpg-mode-menu__promo-layout">
+                      <img className="rpg-mode-menu__promo-paquet" src={`${import.meta.env.BASE_URL}sablier-promo/${slide.paquet}`} alt="" />
+                      <div className="rpg-mode-menu__promo-texte">
+                        <span className="rpg-mode-menu__promo-kicker">LE SABLIER <span aria-hidden="true">·</span> {slide.annonce.toUpperCase()}</span>
+                        <h2>{slide.titre[0]} <em>{slide.titre[1]}</em></h2>
+                        <div className="rpg-mode-menu__promo-effet"><strong>{slide.capacite}</strong><p>{slide.texte}</p></div>
+                        <small className="rpg-mode-menu__promo-prix">140 CRÉDITS <span aria-hidden="true">·</span> RARE GARANTIE</small>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                {offreActive && <div className={`rpg-mode-menu__diapo rpg-mode-menu__diapo--offre${diapoAffichee === RPG_OFFRE_DIAPO ? ' is-active' : ''}`} aria-hidden={diapoAffichee !== RPG_OFFRE_DIAPO}><RpgOffreLancement variante="slide" actif={diapoAffichee === RPG_OFFRE_DIAPO} onOuvrirSouk={() => { play('menu'); onChangeScreen('souk'); }} /></div>}
+              </div>
+              <button type="button" className="rpg-mode-menu__diapo-fleche rpg-mode-menu__diapo-fleche--precedent" aria-label="Illustration précédente" onClick={() => naviguerDiapo(-1)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5 8 12l7 7M8 12h11" /></svg>
+              </button>
+              <button type="button" className="rpg-mode-menu__diapo-fleche rpg-mode-menu__diapo-fleche--suivant" aria-label="Illustration suivante" onClick={() => naviguerDiapo(1)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7m7-7H5" /></svg>
+              </button>
+              <span className="sr-only" aria-live="polite" aria-atomic="true">{annonceDiapo}</span>
+              {promoAffichee && <p className="sr-only">{promoAffichee.description}</p>}
+              {offreActive && <p className="sr-only">Offre de lancement : 10 boosters pour 5 euros au lieu de 10 euros, jusqu’au 30 décembre 2026 inclus, heure d’Alger. Paiement bientôt disponible dans le Souk.</p>}
+              {/* Effet visuel thématique : grains de sable qui tombent */}
+              <div className="rpg-sand-fx" aria-hidden="true">
+                {Array.from({ length: 18 }).map((_, i) => (
+                  <span key={i} className="rpg-sand-grain" style={{ '--delay': `${i * 0.21}s`, '--left': `${5 + Math.random() * 90}%`, '--duration': `${4 + Math.random() * 5}s`, '--size': `${1 + Math.random() * 2}px` }} />
+                ))}
+              </div>
+              <div className="rpg-mode-menu__hero-copy" aria-hidden={promoAffichee || (offreActive && diapoAffichee === RPG_OFFRE_DIAPO) ? 'true' : undefined}>
+                <span className="rpg-mode-menu__eyebrow">
+                  <span className="rpg-eyebrow-dot" />
+                  PORTES DE BAB EL · 30 CARTES · SANS TERRAIN
+                </span>
+                <h2>Le sable se souvient. <em>À vous d’écrire la suite.</em></h2>
+                <p>Bâtissez votre deck, ouvrez vos paquets au Souk et affrontez les sorciers des cinq éléments.</p>
+              </div>
+              <div className="rpg-mode-menu__hero-glow" aria-hidden="true" />
+            </section>
+
             {/* Colonne gauche : les trois modes de jeu empilés l'un au-dessus
                 de l'autre en largeur, chacun illustré d'une miniature et doté
                 d'un appel à jouer. Toute la bannière reste cliquable. */}
@@ -5715,56 +5765,6 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                   </span>
                 </button>
               </div>
-            </section>
-
-            {/* Les décors remplissent la vitrine ; paquets et textes restent dans des calques indépendants pour tous les ratios. */}
-            <section className="rpg-mode-menu__hero" data-motion-reduced={animReduite ? 'true' : undefined} data-offre-visible={offreActive && diapoAffichee === RPG_OFFRE_DIAPO ? 'true' : undefined} data-promo-visible={promoAffichee ? 'true' : undefined}>
-              <div className={`rpg-mode-menu__diaporama${offreActive ? ' has-offre' : ''}`}>
-                {['marteau-du-tonnerre', 'ressac', 'brise-lame'].map((id, index) => (
-                  <div className={`rpg-mode-menu__diapo${diapoAffichee === index ? ' is-active' : ''}`} key={id} aria-hidden="true">
-                    <img className="rpg-mode-menu__hero-keyart" src={cardArt(id)} alt="" />
-                  </div>
-                ))}
-                {RPG_PROMO_SLIDES.map((slide, index) => (
-                  <div className={`rpg-mode-menu__diapo rpg-mode-menu__diapo--set${diapoAffichee === RPG_PROMO_DEBUT + index ? ' is-active' : ''}`} key={slide.id} style={{ '--promo-accent': slide.accent }} aria-hidden="true">
-                    <img className="rpg-mode-menu__promo-fond" src={`${import.meta.env.BASE_URL}sablier-promo/${slide.fond}`} alt="" />
-                    <div className="rpg-mode-menu__promo-layout">
-                      <img className="rpg-mode-menu__promo-paquet" src={`${import.meta.env.BASE_URL}sablier-promo/${slide.paquet}`} alt="" />
-                      <div className="rpg-mode-menu__promo-texte">
-                        <span className="rpg-mode-menu__promo-kicker">LE SABLIER <span aria-hidden="true">·</span> {slide.annonce.toUpperCase()}</span>
-                        <h2>{slide.titre[0]} <em>{slide.titre[1]}</em></h2>
-                        <div className="rpg-mode-menu__promo-effet"><strong>{slide.capacite}</strong><p>{slide.texte}</p></div>
-                        <small className="rpg-mode-menu__promo-prix">140 CRÉDITS <span aria-hidden="true">·</span> RARE GARANTIE</small>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-                {offreActive && <div className={`rpg-mode-menu__diapo rpg-mode-menu__diapo--offre${diapoAffichee === RPG_OFFRE_DIAPO ? ' is-active' : ''}`} aria-hidden={diapoAffichee !== RPG_OFFRE_DIAPO}><RpgOffreLancement variante="slide" actif={diapoAffichee === RPG_OFFRE_DIAPO} onOuvrirSouk={() => { play('menu'); onChangeScreen('souk'); }} /></div>}
-              </div>
-              <button type="button" className="rpg-mode-menu__diapo-fleche rpg-mode-menu__diapo-fleche--precedent" aria-label="Illustration précédente" onClick={() => naviguerDiapo(-1)}>
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5 8 12l7 7M8 12h11" /></svg>
-              </button>
-              <button type="button" className="rpg-mode-menu__diapo-fleche rpg-mode-menu__diapo-fleche--suivant" aria-label="Illustration suivante" onClick={() => naviguerDiapo(1)}>
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7m7-7H5" /></svg>
-              </button>
-              <span className="sr-only" aria-live="polite" aria-atomic="true">{annonceDiapo}</span>
-              {promoAffichee && <p className="sr-only">{promoAffichee.description}</p>}
-              {offreActive && <p className="sr-only">Offre de lancement : 10 boosters pour 5 euros au lieu de 10 euros, jusqu’au 30 décembre 2026 inclus, heure d’Alger. Paiement bientôt disponible dans le Souk.</p>}
-              {/* Effet visuel thématique : grains de sable qui tombent */}
-              <div className="rpg-sand-fx" aria-hidden="true">
-                {Array.from({ length: 18 }).map((_, i) => (
-                  <span key={i} className="rpg-sand-grain" style={{ '--delay': `${i * 0.21}s`, '--left': `${5 + Math.random() * 90}%`, '--duration': `${4 + Math.random() * 5}s`, '--size': `${1 + Math.random() * 2}px` }} />
-                ))}
-              </div>
-              <div className="rpg-mode-menu__hero-copy" aria-hidden={promoAffichee || (offreActive && diapoAffichee === RPG_OFFRE_DIAPO) ? 'true' : undefined}>
-                <span className="rpg-mode-menu__eyebrow">
-                  <span className="rpg-eyebrow-dot" />
-                  PORTES DE BAB EL · 30 CARTES · SANS TERRAIN
-                </span>
-                <h2>Le sable se souvient. <em>À vous d’écrire la suite.</em></h2>
-                <p>Bâtissez votre deck, ouvrez vos paquets au Souk et affrontez les sorciers des cinq éléments.</p>
-              </div>
-              <div className="rpg-mode-menu__hero-glow" aria-hidden="true" />
             </section>
 
             {/* Rampe inférieure sur toute la largeur : les quêtes du jour et

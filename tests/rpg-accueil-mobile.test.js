@@ -169,6 +169,7 @@ test('au doigt, la page utilise l’accueil PC et un coffre prêt verse ses cré
     try {
       assert.equal(container.querySelector('.rpg-accueil-mobile'), null);
       assert.ok(container.querySelector('.rpg-mode-menu__play'), 'la vitrine du bureau est présente');
+      assert.ok(container.querySelector('.rpg-mode-menu__play').firstElementChild.classList.contains('rpg-mode-menu__hero'), 'le diaporama est le premier contenu de l’accueil');
       assert.equal(container.querySelectorAll('.rpg-mode-menu__hero-actions > .rpg-mode-carte').length, 3);
       assert.equal(container.querySelectorAll('.rpg-quests-jour__bonus').length, 2, 'les boosters des jalons sont annoncés');
       assert.equal(container.querySelectorAll('.rpg-quests-jour [data-coffre-dore]').length, 3, 'seules les trois quêtes utilisent des coffres');

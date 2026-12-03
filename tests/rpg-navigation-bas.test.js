@@ -15,8 +15,8 @@ test('navigation fixe en bas, indépendante du défilement et respectant la zone
   assert.match(nav, /left:\s*env\(safe-area-inset-left,\s*0px\)/);
   assert.match(nav, /right:\s*env\(safe-area-inset-right,\s*0px\)/);
   assert.match(nav, /flex-direction:\s*row/);
-  assert.match(css, /\.rpg-mode-menu__header\s*\{[^}]*backdrop-filter:\s*none/s);
-  assert.match(css, /\.rpg-mode-menu__content\s*\{[^}]*padding:\s*0 0 var\(--rpg-navigation-hauteur\)/s);
+  assert.match(css, /\.rpg-mode-menu__header\s*\{[^}]*-webkit-backdrop-filter:\s*none;\s*backdrop-filter:\s*none/s);
+  assert.match(css, /\.rpg-mode-menu__content\s*\{[^}]*padding:\s*0 0 calc\(var\(--rpg-navigation-hauteur\) \+ env\(safe-area-inset-bottom, 0px\)\)/s);
   assert.match(css, /\.rpg-mode-menu--jouer\s*\{[^}]*overflow-y:\s*auto/s);
   assert.match(css, /minmax\(490px, 1fr\)/);
   assert.match(css, /minmax\(270px, 1fr\)/);
@@ -40,4 +40,29 @@ test('styles effectifs : la barre reste fixe pour chaque écran de menu', () => 
       assert.equal(nav.querySelectorAll('button').length, 2);
     }
   } finally { dom.window.close(); }
+});
+
+
+test('navigation agrandie : libellés et zones tactiles conservés sur petit écran', () => {
+  assert.match(css, /--rpg-navigation-hauteur:\s*88px/);
+  assert.match(css, /--rpg-navigation-hauteur:\s*84px/);
+  assert.match(css, /min-height:\s*64px/);
+  assert.match(css, /min-width:\s*80px/);
+  assert.match(css, /overflow-x:\s*auto/);
+  assert.match(css, /button:focus-visible/);
+});
+
+test('accueil mobile : diaporama avant les modes et quêtes, sans modifier les autres écrans', () => {
+  const debut = page.indexOf('<main className="rpg-mode-menu__play">');
+  const fin = page.indexOf('</main>', debut);
+  const accueil = page.slice(debut, fin);
+  assert.ok(accueil.indexOf('className="rpg-mode-menu__hero"') < accueil.indexOf('className="rpg-mode-menu__modes-col"'));
+  assert.ok(accueil.indexOf('className="rpg-mode-menu__modes-col"') < accueil.indexOf('<RpgQuetesDuJour'));
+  const mobile = css.slice(css.indexOf('/* Sur mobile, le diaporama'));
+  assert.match(mobile, /@media \(max-width: 700px\)/);
+  assert.match(mobile, /\.rpg-mode-menu__hero\s*\{[^}]*grid-row:\s*1/s);
+  assert.match(mobile, /\.rpg-mode-menu__modes-col\s*\{[^}]*grid-row:\s*2/s);
+  assert.match(mobile, /\.rpg-quests-jour\s*\{[^}]*grid-row:\s*3/s);
+  assert.match(mobile, /min-height:\s*230px/);
+  assert.match(mobile, /:not\(\.rpg-mode-menu__play--full\)/);
 });
