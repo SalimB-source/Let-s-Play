@@ -7,7 +7,7 @@ import * as e from '../src/games/rpgDuel.js';
 import * as solo from '../src/games/rpgCombatIndividuelClassique.js';
 import * as m from '../src/games/rpgMobaLocal.js';
 
-function partie(moba, cote = 'joueur', id = 'chien-du-guet') {
+function partie(moba, cote = 'joueur', id = 'fennec-des-decombres') {
   const d = (moba ? m.rpgMobaNouveauDuel : e.rpgNouveauDuel)({ joueurDeck: [], sorcierDeck: [], pvp: true, joueurCouleurs: ['sable'], sorcierCouleurs: ['sable'], rng: () => .99 });
   Object.assign(d, { numeroTour: 10, premierTour: false, manaEssaiDemarre: true, mulliganFait: { joueur: true, sorcier: true }, tour: cote, phase: 'principale' });
   for (const camp of ['joueur', 'sorcier']) Object.assign(d[camp], { or: 20, manaChoixEnAttente: false, main: [], deck: [] });

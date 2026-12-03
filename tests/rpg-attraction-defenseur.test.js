@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mobaNouveau } from '../src/games/rpgMoba.js';
 import { attractionsDefenseur } from '../src/games/rpgAttractionDefenseur.js';
 
-const creature = (id, props = {}) => ({ id, name: id, carteId: 'chien-du-guet', ...props });
+const creature = (id, props = {}) => ({ id, name: id, carteId: 'gerboise-des-ruines', ...props });
 const duel = (joueur, sorcier, extra = {}) => ({ joueur: { creatures: joueur }, sorcier: { creatures: sorcier }, ...extra });
 
 test('Duel et PvP : l’attraction suit les colonnes, les deux camps et les exceptions de ciblage', () => {

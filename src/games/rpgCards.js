@@ -639,8 +639,9 @@ export const RPG_CREATURE_CARDS = [
     atk: 2,
     def: 2,
     rarity: 'commune',
+    defenseur: true,
     blocage: { chance: 0.08, def: 2 },
-    typeLine: 'Créature — Chien', butin: true, text: 'Blocage — Quand elle est ciblée par une attaque, 8 % de chances de gagner +2 DEF jusqu’à la fin du tour. Butin — Quand cette créature touche directement l’adversaire, son contrôleur gagne 1 or.',
+    typeLine: 'Créature — Chien', butin: true, text: 'Défenseur. Blocage — Quand elle est ciblée par une attaque, 8 % de chances de gagner +2 DEF jusqu’à la fin du tour. Butin — Quand cette créature touche directement l’adversaire, son contrôleur gagne 1 or.',
     flavor: 'Il n’aboie pas. Il compte.',
   },
   {
