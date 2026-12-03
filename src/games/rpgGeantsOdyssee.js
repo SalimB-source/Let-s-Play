@@ -61,11 +61,11 @@ export const RPG_GEANTS_ODYSSEE_CREATURES = [
     id: 'antiphates-roi-des-lestrygons', name: 'Antiphatès, roi des Lestrygons',
     element: 'eau', cost: 6, atk: 7, def: 7, rarity: 'mythique',
     typeLine: 'Créature légendaire — Géant · Lestrygon',
-    overkill: true,
+    fauchage: true,
     // La pluie de rocs sur la flotte : la coque visée repart au large, comme
     // le renvoi du Cavalier sans nom — coût 4 ou moins, puis une carte piochée.
     arrivee: { type: 'retour-main', cible: 'creature', coutMax: 4, pioche: 1 },
-    text: `${ECRASEMENT} Quand Antiphatès arrive : les rocs pleuvent sur la flotte — renvoyez une créature adverse ciblée de coût 4 ou moins dans la main de son propriétaire, puis piochez une carte. ${RENVOI_OR}`,
+    text: `Fauchage. Quand Antiphatès arrive : les rocs pleuvent sur la flotte — renvoyez une créature adverse ciblée de coût 4 ou moins dans la main de son propriétaire, puis piochez une carte. ${RENVOI_OR}`,
     flavor: 'Onze coques sur douze ne sont pas reparties du port de Lamos.',
   }),
   carte({
@@ -73,19 +73,18 @@ export const RPG_GEANTS_ODYSSEE_CREATURES = [
     element: 'sable', cost: 4, atk: 5, def: 5, rarity: 'rare',
     typeLine: 'Créature — Géant · Lestrygon',
     distance: true,
-    overkill: true,
-    text: `À distance. ${ECRASEMENT}`,
-    flavor: 'Les pyramides montent, et les flottes descendent.',
+    arrivee: { type: 'detruire-site-legendaire' },
+    text: 'À distance. À son arrivée : détruit un site légendaire adverse.',
+    flavor: 'Les pyramides montent, et les monuments ennemis s’effondrent.',
   }),
   carte({
     id: 'lestrygon-des-brumes', name: 'Lestrygon des brumes',
     element: 'neige', cost: 5, atk: 5, def: 8, rarity: 'rare',
     typeLine: 'Créature — Géant · Lestrygon',
     defenseur: true,
-    // Le port de Lamos n'a qu'une bouche : il la garde, et son souffle fige.
-    arrivee: { type: 'gel', cible: 'creature' },
-    text: 'Défenseur. À son arrivée : gelez une créature adverse ciblée ; elle ne peut ni attaquer ni bloquer jusqu’à la fin de son prochain tour.',
-    flavor: 'La brume du port n’a qu’une bouche, et c’est lui qui la garde.',
+    finTour: { type: 'degats-autour', amount: 2 },
+    text: 'Défenseur. À la fin de votre tour : inflige 2 dégâts à chaque créature adjacente (alliée et adverse).',
+    flavor: 'La brume du port n’a qu’une bouche, et quiconque s’en approche brûle de froid.',
   }),
   carte({
     id: 'polypheme-l-aveugle', name: 'Polyphème l’aveuglé',

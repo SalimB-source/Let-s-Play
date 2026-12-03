@@ -138,15 +138,14 @@ test('le cycle couvre les cinq couleurs : aucune n’est oubliée, la Braise en 
     'le Cyclope et son frère berger en Braise, un géant par couleur ensuite');
 });
 
-test('l’Écrasement est l’identité du cycle : cinq géants le portent, le gardien du port s’en écarte', () => {
-  for (const { id } of CYCLE) {
-    const c = cardById(id);
-    if (id === BRUMES) {
-      assert.equal(c.overkill, undefined, 'le Lestrygon des brumes garde le port : il gèle, il n’écrase pas');
-    } else {
-      assert.equal(c.overkill, true, `${id} porte l’Écrasement`);
-    }
+test('les géants varient leurs forces : Écrasement, Fauchage, destruction de site et aura de fin de tour', () => {
+  for (const id of [BERGER, POLYPHEME, AVEUGLE]) {
+    assert.equal(cardById(id).overkill, true, `${id} porte l’Écrasement`);
   }
+  assert.equal(cardById(ANTIPHATES).fauchage, true, 'Antiphatès porte le Fauchage');
+  assert.equal(cardById(ROCS).arrivee?.type, 'detruire-site-legendaire', 'Lestrygon lanceur de rocs détruit un site légendaire');
+  assert.equal(cardById(BRUMES).defenseur, true, 'Lestrygon des brumes est Défenseur');
+  assert.deepEqual(cardById(BRUMES).finTour, { type: 'degats-autour', amount: 2 }, 'Lestrygon des brumes inflige 2 dégâts autour en fin de tour');
 });
 
 test('la signature des géants : beaucoup de vie et une force de destruction', () => {
@@ -220,8 +219,8 @@ test('les pastilles du cycle nomment ses mots-clés, sans nouveau symbole', () =
     .map((p) => (p.valeur != null ? `${p.label} ${p.valeur}` : p.label));
   assert.deepEqual(labels(BERGER), ['Overkill']);
   assert.deepEqual(labels(POLYPHEME), ['Overkill']);
-  assert.deepEqual(labels(ANTIPHATES), ['Overkill', 'Rebond']);
-  assert.deepEqual(labels(ROCS), ['Overkill']);
+  assert.deepEqual(labels(ANTIPHATES), ['Fauchage', 'Rebond']);
+  assert.deepEqual(labels(ROCS), []);
   assert.deepEqual(labels(BRUMES), ['Défenseur', 'Blocage']);
   assert.deepEqual(labels(AVEUGLE), ['Overkill', 'Malédiction 1']);
 });
@@ -253,13 +252,18 @@ test('Antiphatès : les rocs pleuvent — la coque visée repart en main, puis u
   assert.ok(d.log.some((ligne) => /Chien du guet retourne dans la main/u.test(ligne)));
 });
 
-test('Lestrygon des brumes : le souffle fige la créature désignée', () => {
+test('Lestrygon des brumes : défenseur qui inflige 2 dégâts autour de lui en fin de tour (allié et adversaire)', () => {
   const d = duel();
-  const cible = poser(d, 'sorcier', 'dune-marchante');
-  poser(d, 'joueur', BRUMES, cible.id);
-  assert.equal(cible.gelToursRestants, 1, 'gelée jusqu’à la fin de son prochain tour');
-  assert.equal(cible.pv, 4, 'le souffle fige, il ne blesse pas');
-  assert.ok(d.log.some((ligne) => /est gelée : ni attaque ni blocage/u.test(ligne)));
+  const allie = poser(d, 'joueur', 'chien-du-guet'); // 2/2, emplacement 0 (front joueur)
+  allie.emplacement = 0;
+  const brumes = poser(d, 'joueur', BRUMES); // 5/8, emplacement 1 (front joueur, adjacent à 0)
+  brumes.emplacement = 1;
+  const adv = poser(d, 'sorcier', 'dune-marchante'); // 2/4, emplacement 1 (front sorcier, adjacent à front joueur 1)
+  adv.emplacement = 1;
+  tourSuivant(d); // fin de tour joueur -> passe au sorcier, déclenche finTour de BRUMES
+  assert.equal(allie.pv, 0, 'l’allié adjacent subit 2 dégâts');
+  assert.equal(adv.pv, 2, 'l’adversaire adjacent subit 2 dégâts (4 − 2)');
+  assert.equal(brumes.pv, 8, 'Lestrygon des brumes ne s’inflige pas ses propres dégâts');
 });
 
 test('Polyphème l’aveuglé : sa malédiction ôte 1 ATK à toute la table adverse', () => {
@@ -290,10 +294,13 @@ test('Cyclope berger : l’Écrasement — l’excédent de ses dégâts travers
   assert.equal(geant.pv, 3, 'le géant encaisse les 2 dégâts du bloqueur : 5 − 2');
 });
 
-test('Lestrygon lanceur de rocs : il frappe à distance, l’Écrasement suit', () => {
+test('Lestrygon lanceur de rocs : il frappe à distance et détruit un site légendaire adverse à l’arrivée', () => {
   const d = duel();
-  const geant = poser(d, 'joueur', ROCS); // 3/4, à distance
   assert.equal(cardById(ROCS).distance, true, 'le rocher part de loin');
-  assert.equal(cardById(ROCS).overkill, true, 'et l’excédent perce comme pour ses frères');
+  const site = poser(d, 'sorcier', 'forge-des-rois-cendres');
+  assert.equal(d.sorcier.creatures.includes(site), true, 'le site légendaire adverse est en jeu');
+  const geant = poser(d, 'joueur', ROCS, site.id);
   assert.ok(d.joueur.creatures.includes(geant));
+  assert.equal(d.sorcier.creatures.includes(site), false, 'le site légendaire adverse est détruit');
+  assert.ok(d.sorcier.cimetiere.includes('forge-des-rois-cendres'), 'le site détruit part au cimetière');
 });
