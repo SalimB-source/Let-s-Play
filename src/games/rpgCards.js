@@ -23,6 +23,7 @@ export { RPG_ASCENSION_CARDS } from './rpgAscensionCards.js';
 import { RPG_CORBEAU_CREATURES, RPG_CORBEAU_FIGURES, RPG_CORBEAU_MAGIES } from './rpgCorbeau.js';
 import { RPG_SOLEIL_ROUGE_ARMES, RPG_SOLEIL_ROUGE_CREATURES, RPG_SOLEIL_ROUGE_JETONS, RPG_SOLEIL_ROUGE_MAGIES } from './rpgSoleilRouge.js';
 import { RPG_TENEBRES_ARMES, RPG_TENEBRES_CREATURES, RPG_TENEBRES_JETONS, RPG_TENEBRES_MAGIES } from './rpgTenebres.js';
+import { RPG_GEANTS_ODYSSEE_CREATURES, RPG_GEANTS_ODYSSEE_SET_ID } from './rpgGeantsOdyssee.js';
 import {
   RPG_LETTRES_DE_MARQUE_ARMES,
   RPG_LETTRES_DE_MARQUE_CREATURES,
@@ -578,6 +579,9 @@ export const RPG_CREATURE_CARDS = [
   },
   ...RPG_SOLEIL_ROUGE_CREATURES,
   ...RPG_TENEBRES_CREATURES,
+  // Le Chant des Géants : six géants guerriers de L'Odyssée, un par couleur
+  // (deux en Braise), tous porteurs d'Écrasement.
+  ...RPG_GEANTS_ODYSSEE_CREATURES,
   ...RPG_LETTRES_DE_MARQUE_CREATURES,
   ...RPG_SITES_LEGENDAIRES,
   {
