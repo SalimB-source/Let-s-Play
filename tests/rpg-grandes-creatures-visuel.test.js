@@ -20,7 +20,7 @@ async function contexte(fn) {
   }
 }
 
-test('empreinte 2 ou 3 cases : une seule face mobile et un cadre fixe, avec ou sans arme', async () => {
+test('anciennes empreintes 2 ou 3 cases : une seule case sans cadre large ni oscillation', async () => {
   await contexte(async ({ server, root }) => {
     const { TableCard } = await server.ssrLoadModule('/src/games/RpgDuelPage.jsx');
     const entity = { id: 'grand', carteId: 'jarl-au-marteau-de-guerre', name: 'Jarl', atk: 3, def: 5, pv: 5, pvMax: 5, emplacement: 0, largeurCases: 2, ready: true };
@@ -31,10 +31,11 @@ test('empreinte 2 ou 3 cases : une seule face mobile et un cadre fixe, avec ou s
       const wrapper = face.closest('.rpg-carte-large-mobile');
       const marqueur = document.querySelector('.rpg-empreinte-large');
       assert.equal(document.querySelectorAll('[data-entity-id="grand"]').length, 1);
-      assert.ok(wrapper); assert.equal(wrapper.dataset.largeurCases, String(entite.largeurCases));
-      assert.equal(marqueur.style.getPropertyValue('--largeur-cases'), String(entite.largeurCases));
-      assert.equal(marqueur.parentElement, wrapper.parentElement, 'le contour ne suit pas l’oscillation');
-      if (entite.arme) assert.ok(wrapper.querySelector('[data-arme-equipee="sabre-maudit"]'));
+      assert.equal(wrapper, null); assert.equal(marqueur, null);
+      assert.equal(face.dataset.largeurCases, undefined);
+      assert.equal(face.style.getPropertyValue('--largeur-cases'), '1');
+      if (entite.arme) assert.ok(document.querySelector('[data-arme-equipee="sabre-maudit"]'));
+
     }
     await render({ ...entity, largeurCases: 1 });
     assert.equal(document.querySelector('.rpg-carte-large-mobile'), null);

@@ -36,6 +36,13 @@ Un sacrifice ne constitue pas une mort : aucun effet de mort, Harakiri,
 Tenacité ni effet de mort d’une arme ne se déclenche. Les équipements
 rejoignent le cimetière et une cale s’ouvre normalement.
 
+Sur le plateau à deux lignes, **chaque créature occupe une seule case**,
+quel que soit son coût imprimé (5, 6, 7 et plus compris). Les héros suivent
+la même règle : aucune case contiguë supplémentaire n’est requise pour
+l’invocation, l’Ascension ou un renfort. Les anciennes sauvegardes gardent
+la case d’ancrage de chaque créature, mais leurs largeurs de deux ou trois
+cases sont ignorées, aussi bien pour l’occupation que pour le rendu.
+
 En mode sans terrains, la limite reste cinq cartes sur le champ. Une petite
 créature ne peut pas remplacer une carte occupant une case. Une invocation
 coûteuse libère les cases de ses sacrifices, puis occupe la case choisie ou

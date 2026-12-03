@@ -416,6 +416,24 @@ export const CARD_KIND_LABELS = {
  * MEURENT. Set jouable : créatures, héros, terrains et sorts composent les decks.
  */
 export const RPG_CREATURE_CARDS = [
+  {
+    id: 'profanatrice-des-sanctuaires', name: 'Profanatrice des sanctuaires', art: 'profanatrice-des-sanctuaires',
+    element: 'tenebres', cost: 3, atk: 2, def: 3, rarity: 'inhabituelle',
+    typeLine: 'Créature — Humaine · Occultiste',
+    activation: { nom: 'Profanation', cible: 'creature-adverse', uneFoisParMatch: true,
+      effet: { type: 'destruction-site-legendaire', cible: 'site-legendaire', adversaireSeulement: true } },
+    text: 'Effet activé — Détruisez un Site légendaire adverse, même avant son éveil. Une fois par présence en jeu, à partir de votre prochain tour, à la place de l’attaque.',
+    flavor: 'Elle ne prie pas devant les sanctuaires. Elle écoute où la pierre cède.',
+  },
+  {
+    id: 'demolisseur-des-reliques', name: 'Démolisseur des reliques', art: 'demolisseur-des-reliques',
+    element: 'braise', cost: 4, atk: 3, def: 4, rarity: 'inhabituelle',
+    typeLine: 'Créature — Humain · Guerrier',
+    activation: { nom: 'Abattre le monument', cible: 'creature-adverse', uneFoisParMatch: true,
+      effet: { type: 'destruction-site-legendaire', cible: 'site-legendaire', adversaireSeulement: true } },
+    text: 'Effet activé — Détruisez un Site légendaire adverse, même avant son éveil. Une fois par présence en jeu, à partir de votre prochain tour, à la place de l’attaque.',
+    flavor: 'Ce que les rois élèvent pour l’éternité, il le réduit à une seule nuit.',
+  },
   ...RPG_ASCENSION_SUPPORT_CREATURES,
   ...RPG_RENFORTS_FUNEBRES,
   {
@@ -2697,6 +2715,22 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
  * une parade anti-sort qui suit l'arme — elle s'en va si l'arme est remplacée.
  */
 const RPG_ARME_CARDS_ARCHIVES = [
+  {
+    id: 'cape-de-feu', name: 'Cape de feu', art: 'cape-de-feu',
+    element: 'braise', kind: 'arme', cost: 3,
+    porteeArme: 'melee', typeLine: 'Arme — Cape', rarity: 'rare',
+    bonus: { atk: 0, def: 0 }, degatsArcDebutTour: 1,
+    text: 'Arme (Mêlée) — Au début de votre tour, inflige 1 dégât aux créatures adverses situées une case devant le porteur, dans l’axe et sur les deux diagonales. Ne touche ni les côtés ni l’arrière.',
+    flavor: 'Chaque aube ranime les cendres de ceux qui l’ont approchée.',
+  },
+  {
+    id: 'armure-de-defi', name: 'Armure de défi', art: 'armure-de-defi',
+    element: 'sable', kind: 'arme', cost: 4,
+    porteeArme: 'melee', typeLine: 'Arme — Armure', rarity: 'rare',
+    bonus: { atk: 0, def: 0 }, forceAttaqueDebutTourAdverse: true,
+    text: 'Arme (Mêlée) — Au début du tour adverse, chaque créature ennemie pouvant légalement attaquer le porteur l’attaque automatiquement. Cette attaque consomme son attaque du tour.',
+    flavor: 'Son défi résonne plus fort que l’instinct de survie.',
+  },
   {
     id: 'hache-du-faucheur',
     name: 'Hache du faucheur', art: 'hache-du-faucheur',

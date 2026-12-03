@@ -148,3 +148,12 @@ test('rendu du croissant : trois colonnes, sans flèche ni interception des clic
     assert.match(page, /setFauchagesVisibles\(\[\]\)/);
   } finally { await server.close(); }
 });
+
+test('le repli de Fauchage ignore les anciennes largeurs 2/3 des snapshots', () => {
+  const { avant, signal } = geometrie();
+  delete avant.casesFauchage;
+  const normal = fauchagesCombat([{ ...signal, cible: { ...signal.cible, largeurCases: 1 } }], avant);
+  for (const largeurCases of [2, 3]) {
+    assert.deepEqual(fauchagesCombat([{ ...signal, cible: { ...signal.cible, largeurCases } }], avant), normal);
+  }
+});

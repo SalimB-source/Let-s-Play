@@ -1,19 +1,13 @@
-import { cardById } from './rpgCards.js';
-
-/** Largeur future d'une carte, selon son coût imprimé et le mode. */
-export function largeurCarteDuel(duel, carteOuEntite) {
-  if (!duel?.lignes || duel?.moba) return 1;
-  const id = typeof carteOuEntite === 'string' ? carteOuEntite : carteOuEntite?.carteId ?? carteOuEntite?.id;
-  const carte = (id && cardById(id)) || carteOuEntite;
-  if (!carte || !['creature', 'hero'].includes(carte.kind)) return 1;
-  const cout = Number(carte.cost);
-  return cout >= 7 ? 3 : cout >= 5 ? 2 : 1;
+/** Toutes les créatures occupent une seule case, quel que soit leur coût.
+ * Signature conservée pour les appels de pose, d’IA et de rendu existants. */
+export function largeurCarteDuel(_duel, _carteOuEntite) {
+  return 1;
 }
 
-/** Les anciennes entités sans empreinte conservent leur case, pour ne pas
- * chevaucher les cartes d'une partie sauvegardée avant cette règle. */
-export function largeurEntite(entite) {
-  return [2, 3].includes(entite?.largeurCases) ? entite.largeurCases : 1;
+/** Ignorer les anciennes largeurs 2/3 des sauvegardes et snapshots PvP.
+ * La case d’ancrage est conservée, sans déplacer ni modifier l’entité. */
+export function largeurEntite(_entite) {
+  return 1;
 }
 
 export function casesEmpreinte(index, largeur) {

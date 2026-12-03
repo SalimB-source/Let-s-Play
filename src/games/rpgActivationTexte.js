@@ -142,6 +142,8 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
       return effet.sourceCible === 'creature-amie' ? 'Une créature alliée choisie se bat avec une créature adverse choisie : chacune subit des dégâts égaux à l’attaque de l’autre.' : 'Cette créature se bat contre une créature adverse ciblée : chacune inflige à l’autre des dégâts égaux à son attaque.';
     case 'equiper-cimetiere':
       return 'Équipez une créature alliée ciblée avec une arme choisie dans votre cimetière.';
+    case 'destruction-site-legendaire':
+      return 'Détruisez un Site légendaire adverse ciblé, même avant son éveil. Une fois par présence en jeu, à partir de votre prochain tour, à la place de l’attaque.';
     case 'destruction-arme':
       return `Détruisez une arme équipée à une créature ciblée${Number(effet.pioche) > 0 ? `, puis piochez ${nombreCartes(Number(effet.pioche))}` : ''}.`;
     case 'exil':

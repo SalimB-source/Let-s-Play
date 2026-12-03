@@ -22,6 +22,7 @@ export function rpgMobaCartePourApercu(carte) {
 export function rpgMobaNotesCarte(carte) {
   if (!carte) return [];
   const notes = [];
+  if (carte.activation?.effet?.type === 'destruction-site-legendaire') notes.push('Effet activé : détruit un Site légendaire adverse dans une voie partagée avec sa source, même avant son éveil.');
   if (carte.kind === 'arme' && Number.isInteger(carte.cost)) notes.push(`Coûte ${carte.cost} pièces d’or.`);
   if (carte.kind === 'arme' && carte.activation?.cible && carte.activation?.effet?.type === 'degats') notes.push('Effet activé : cible une créature dans la même voie que le porteur.');
   else if (carte.activation?.effet?.type === 'degats' && carte.activation.cible !== 'aucune') notes.push('Effet activé : cible une créature directement en face, dans la même colonne physique.');
