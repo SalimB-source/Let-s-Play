@@ -6679,16 +6679,18 @@ function programmerRetourTenacite(duel, cote, entite) {
 
 /** Retire une créature morte, puis déclenche sa capacité de destruction. */
 const sourceOrParDuel = new WeakMap();
-function primeDestruction(duel, cote, entite, sourceCote) {
+function primeDestruction(duel, cote, entite, sourceCote, tueur = null) {
   if (!entite || estSite(entite) || !sourceCote || sourceCote === cote || !duel[sourceCote]) return;
   const cout = Math.max(0, Number(duelCardById(entite.carteId)?.cost ?? cardById(entite.carteId)?.cost) || 0);
   const montant = cout <= 3 ? 1 : cout <= 6 ? 2 : 3;
   const origine = origineGainOr(duel, cote, entite);
   gagnerOr(duel, sourceCote, montant, `destruction de ${entite.name}`, origine, 'destruction');
-  gagnerOr(duel, cote, montant, `perte de ${entite.name}`, origine, 'destruction');
+  if (tueur?.distance) {
+    gagnerOr(duel, cote, 1, `perte de ${entite.name}`, origine, 'destruction');
+  }
 }
 function enterrer(duel, cote, entite, sourceElements = [], declenchements = null, tueur = null, sourceCote = null, detruireSiteLegendaire = false) {
-  if (duel[cote]?.creatures.includes(entite) && (!siteProtege(entite) || (detruireSiteLegendaire && estSiteLegendaire(entite)))) primeDestruction(duel, cote, entite, sourceCote ?? tueur?.cote ?? sourceOrParDuel.get(duel));
+  if (duel[cote]?.creatures.includes(entite) && (!siteProtege(entite) || (detruireSiteLegendaire && estSiteLegendaire(entite)))) primeDestruction(duel, cote, entite, sourceCote ?? tueur?.cote ?? sourceOrParDuel.get(duel), tueur);
   rejoindreCimetiere(duel, cote, entite, sourceElements, 'est détruite et rejoint le cimetière.', declenchements, tueur, detruireSiteLegendaire);
 }
 

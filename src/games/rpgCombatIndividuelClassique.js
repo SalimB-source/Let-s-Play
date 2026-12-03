@@ -60,8 +60,7 @@ function optionsAttaque(duel, cote, attaquant, ciblee) {
   // La seule diagonale qui existe est celle de la mêlée, et l'Attaque ciblée
   // n'y a pas droit : elle choisit sa proie, elle ne balaye pas devant elle.
   const dansArc = (cible) => {
-    if (attaquant.coupRapide) return false;
-    if (attaquant.distance) return ecartColonnes(duel, cote, source, adv, cible) === 1;
+    if (attaquant.distance || attaquant.coupRapide) return ecartColonnes(duel, cote, source, adv, cible) === 1;
     return meleeFrappeEnDiagonale(source, cote, cible, adv);
   };
   const adversaires = (duel[adv]?.creatures ?? []).filter((e) => {
