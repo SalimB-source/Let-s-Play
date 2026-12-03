@@ -50,7 +50,7 @@ import { CimetiereVols, useCimetiereVols } from './RpgCimetiereVols.jsx';
 import { ascensionDisponible, validerMateriauxAscension } from './rpgAscension.js';
 import { rpgAttaqueTousDisponible, rpgVagueDirecteClassique } from './rpgAttaqueTous.js';
 import { rpgCiblesIndividuellesClassique, rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique, rpgChoisirAttaqueIndividuelleClassiqueIA } from './rpgCombatIndividuelClassique.js';
-import { rpgIADeplacerLateralementUneCreature } from './rpgDeplacementLateralIA.js';
+import { rpgIADeplacementLateralEnAttente, rpgIADeplacerLateralementUneCreature } from './rpgDeplacementLateralIA.js';
 import { TourbillonEau } from './TourbillonEau.jsx';
 export { TourbillonEau } from './TourbillonEau.jsx';
 import { rpgMobaCartePourApercu } from './rpgMobaPresentation.js';
@@ -14294,6 +14294,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // Après le combat du sorcier : deuxième phase principale (il peut encore
   // annoncer des cartes, le joueur répond comme d'habitude), puis fin de tour.
   const apresCombatSorcier = () => {
+    try {
     if (!modePvp) duel.combatDeclare = null;
     if (rpgVainqueur(duel)) { force(); return; }
     // Le combat du sorcier vient peut-être de tuer votre Ghul : sa capacité
@@ -14302,6 +14303,12 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     rpgDefinirPhase(duel, 'principale2');
     sorcierApresCombatRef.current = true;
     later(annoncerSuivantSorcier, delaiReflexionSorcier());
+    } catch (err) {
+      // Une erreur de transition post-combat ne doit pas laisser le tour
+      // IA suspendu : on va directement à la fin du tour.
+      console.error('[IA] apresCombatSorcier:', err);
+      finirTourSorcier();
+    }
   };
 
   // Une leçon peut scénariser l'annonce du sorcier : la carte est posée sur la
@@ -14486,6 +14493,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   };
 
   const resoudreAnnonceSorcier = (carteAnnoncee, cibleAnnoncee, sacrificesPrepares = undefined, sacrificesDejaAnimes = false) => {
+    try {
     // La voix et tous les effets d'arrivée accompagnent la pose, pas le rituel.
     annoncerVoixArrivee(carteAnnoncee?.id);
     const champAvant = prendreInstantaneChamp();
@@ -14510,6 +14518,16 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     force();
     if (duel.effetCreatureEnAttente) repriseSorcierRef.current = annoncerSuivantSorcier;
     else later(annoncerSuivantSorcier, delaiReflexionSorcier());
+    } catch (err) {
+      // Une erreur pendant la résolution d'une annonce (effet de carte,
+      // animation, sacrifices…) ne doit pas laisser le tour IA suspendu.
+      console.error('[IA] resoudreAnnonceSorcier:', err);
+      if (duel.effetCreatureEnAttente) {
+        // L'effet en attente devait reprendre le tour : on libère la haleine.
+        duel.effetCreatureEnAttente = null;
+      }
+      later(annoncerSuivantSorcier, delaiReflexionSorcier());
+    }
   };
 
   // Le pas de côté du sorcier se **voit** : une créature à la fois, avec un
@@ -14519,22 +14537,32 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // d'elle-même ; quand plus rien ne rapporte, on passe au combat.
   const deplacerSorcierLateralement = () => {
     if (pauseSiAttenteJoueur(deplacerSorcierLateralement)) return;
-    if (rpgVainqueur(duel)) { force(); return; }
-    // Une leçon scénarise le tour adverse : on ne décale pas ses plateaux.
-    const pas = (tutorielActif && etapeTutorielIdRef.current)
-      ? null
-      : rpgIADeplacerLateralementUneCreature(duel, 'sorcier');
-    if (!pas) { declarerAttaqueSorcier(); return; }
-    setDeplacementFx({ entiteId: pas.entiteId, dir: pas.direction });
-    window.setTimeout(() => setDeplacementFx((prev) => (prev?.entiteId === pas.entiteId ? null : prev)), 360);
-    jouerSfx('select');
-    force();
-    later(deplacerSorcierLateralement, delaiReflexionSorcier());
+    try {
+      if (rpgVainqueur(duel)) { force(); return; }
+      // Une leçon scénarise le tour adverse : on ne décale pas ses plateaux.
+      const pas = (tutorielActif && etapeTutorielIdRef.current)
+        ? null
+        : (rpgIADeplacementLateralEnAttente(duel, 'sorcier')
+            ? rpgIADeplacerLateralementUneCreature(duel, 'sorcier')
+            : null);
+      if (!pas) { declarerAttaqueSorcier(); return; }
+      setDeplacementFx({ entiteId: pas.entiteId, dir: pas.direction });
+      window.setTimeout(() => setDeplacementFx((prev) => (prev?.entiteId === pas.entiteId ? null : prev)), 360);
+      jouerSfx('select');
+      force();
+      later(deplacerSorcierLateralement, delaiReflexionSorcier());
+    } catch (err) {
+      // Une erreur dans le calcul du pas ne doit pas laisser le tour IA
+      // suspendu : on abandonne le repositionnement et on passe au combat.
+      console.error('[IA] deplacerSorcierLateralement:', err);
+      declarerAttaqueSorcier();
+    }
   };
 
   // Phase d'attaque du sorcier, une fois toutes ses cartes annoncées et résolues.
   const declarerAttaqueSorcier = (attaquantImpose = null) => {
       if (pauseSiAttenteJoueur(() => declarerAttaqueSorcier(attaquantImpose))) return;
+      try {
       const etapeScript = tutorielActif && etapesTutoriel.find((step) => step.id === etapeTutorielIdRef.current);
       if (etapeScript?.skipOpponentTurn) { finirTourSorcier(); return; }
       if (!combatCollectif) {
@@ -14582,6 +14610,13 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         bannieresAppliquees,
       });
       force();
+      } catch (err) {
+        // Une erreur dans la déclaration d'attaque (choix de cible, bannières,
+        // cibles rapides…) ne doit pas laisser le tour IA suspendu : on passe
+        // la phase de combat et le tour continue normalement.
+        console.error('[IA] declarerAttaqueSorcier:', err);
+        apresCombatSorcier();
+      }
   };
 
   const commencerGlisserTactile = (event) => {
