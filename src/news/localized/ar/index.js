@@ -1,130 +1,8 @@
+// Traductions ar — métadonnées de liste (titre, chapô) de chaque article.
+// Fichier généré par scripts/news-bot (ou `npm run news:translate`) : ne pas
+// éditer à la main. Le corps complet de chaque article vit dans ./<slug>.js et
+// n’est chargé qu’à son ouverture.
 export const listings = {
-  "/reviews/rayman-legends-retold": {
-    "title": "رايمان ليجندز ريتولد",
-    "accent": "السحر يعود.",
-    "dek": "مراحل دقيقة وموسيقية وتنانين: يستعيد شافت سحر رايمان في نسخة محدّثة.",
-    "imageAlt": "صورة رسمية للعبة Rayman Legends Retold: رايمان وغلوبوكس وباربرا فوق تنين، مع شعار اللعبة. © Ubisoft.",
-    "category": "مراجعة · UBISOFT · ألعاب المنصات",
-    "readTime": "4 دقائق للقراءة",
-    "byline": "بقلم شافت · رئيس التحرير",
-    "kicker": "UBISOFT · ألعاب المنصات",
-    "detail": "لعب فردي · تعاون محلي من لاعب إلى أربعة",
-    "scoreScope": "تقييم اللعبة",
-    "seoTitle": "مراجعة Rayman Legends Retold — حكم شافت — Let’s Play",
-    "seoDescription": "يختبر شافت Rayman Legends Retold: مراحل المنصات والموسيقى والتنانين والتعاون المحلي. تقييمه: 9/10."
-  },
-  "/news/gta-6-time-meilleur-jeu-2026-2-decembre": {
-    "title": "GTA 6",
-    "accent": "أفضل لعبة في 2026.",
-    "dek": "تضع مجلة TIME لعبة Grand Theft Auto VI في صدارة قائمتها لأفضل عشر ألعاب في 2026، أمام 007 First Light و Cairn. وتوضّح المجلة أن الأمر ترتيب تحريري لا جائزة.",
-    "imageAlt": "رسم رسمي للعبة Grand Theft Auto VI: جيسون ولوسيا على شاطئ Vice City، نخيل وأفق المدينة عند الغروب. © Rockstar Games.",
-    "category": "ألعاب · GTA VI",
-    "readTime": "3 دقائق قراءة"
-  },
-  "/news/game-awards-players-voice-ps-blog-votes-2-decembre": {
-    "title": "تصويتان",
-    "accent": "والاقتراعان مفتوحان.",
-    "dek": "ينتقل Players’ Voice في جوائز The Game Awards إلى الجولة الثانية في 3 ديسمبر بعشر ألعاب، فيما تغلق مدوّنة PlayStation فئاتها التسع عشرة في 9 ديسمبر. تصويتان جماهيريان وتقويمان مختلفان في شهر واحد.",
-    "imageAlt": "صورة رسمية للجولة الأولى من Players’ Voice: عنوان «Players’ Voice Round 1» وتاريخ الحفل وفسيفساء الألعاب الثلاثين المرشّحة. © The Game Awards.",
-    "category": "ألعاب · جوائز الجمهور",
-    "readTime": "3 دقائق قراءة"
-  },
-  "/news/rayman-legends-retold-horaires-3-decembre": {
-    "title": "رايمان ريتولد",
-    "accent": "منتصف الليل على الأجهزة.",
-    "dek": "تصدر Rayman Legends Retold في 3 ديسمبر: منتصف الليل بالتوقيت المحلي على PS5 و Xbox Series و Switch 2، والرابعة مساءً بتوقيت UTC على الحاسوب. وتؤكّد Ubisoft التحميل المسبق والنسختين بـ 39.99 و 49.99 دولارًا.",
-    "imageAlt": "صورة رسمية لـ Rayman Legends Retold: رايمان وغلوبوكس وباربرا وغراند مينيموس أمام جمجمة تنّين، مع شعار اللعبة. © Ubisoft Entertainment.",
-    "category": "ألعاب · UBISOFT",
-    "readTime": "3 دقائق قراءة"
-  },
-  "/news/cinema/in-a-holidaze-netflix-2-decembre": {
-    "title": "عيد بلا نهاية",
-    "accent": "حلقة كريسماس.",
-    "dek": "تعرض Netflix في 2 ديسمبر الفيلم الكوميدي الرومانسي «In a Holidaze» مع مادي زيغلر وروب لو، المقتبس من رواية كريستينا لورين، حول عيد يتكرّر بلا نهاية.",
-    "imageAlt": "ملصق رسمي لفيلم In a Holidaze: مادي زيغلر وغراهام فيليبس وروب لو أمام شجرة عيد، مع عبارة «Only on Netflix, December 2». © Netflix.",
-    "category": "سينما ومسلسلات · NETFLIX",
-    "readTime": "قراءة دقيقتين"
-  },
-  "/news/tech/cellgemma-deepmind-1-decembre": {
-    "title": "سيلجيمّا",
-    "accent": "نموذج في المختبر.",
-    "dek": "تنشر Google DeepMind نموذج CellGemma المفتوح برخصة Apache 2.0، ويتوقّع استجابة الخلايا للعلاجات. وقد اختُبر أحد المسارات ضد مقاومة علاج CAR T في المختبر، لا عند البشر.",
-    "imageAlt": "مخطّط رسمي لـ CellGemma: سياقات خلوية وأنواع تعديل في اليسار، النموذج في الوسط، والتعبير الجيني المتوقّع والآثار في اليمين. © Google.",
-    "category": "تقنية · الذكاء الاصطناعي",
-    "readTime": "4 دقائق قراءة"
-  },
-  "/news/gears-of-war-e-day-saison-2-legacy-1-decembre": {
-      "title": "GEARS E-DAY",
-      "accent": "موسم الذكرى.",
-      "dek": "ينطلق الموسم الثاني من Gears of War: E-Day بعنوان «Legacy» في 1 ديسمبر على Xbox Series X|S والحاسوب. يلتحق Cole Train وBaird والملكة Myrrah والجنرال RAAM باللعب الجماعي احتفالًا بعشرين سنة على السلسلة.",
-      "imageAlt": "صورة رسمية للموسم الثاني «Legacy» من Gears of War: E-Day: كول وبيرد والملكة ميرّة والجنرال رام أمام سماء من الرماد، مع عنوان «Legacy». © Microsoft.",
-      "category": "ألعاب · Gears of War",
-      "readTime": "3 دقائق قراءة"
-  },
-  "/news/cinema/trinity-netflix-1-decembre": {
-      "title": "TRINITY",
-      "accent": "سبع حلقات.",
-      "dek": "يصل Trinity، مسلسل Jed Mercurio مع Richard Madden وGugu Mbatha-Raw، بحلقاته السبع إلى نتفليكس في 1 ديسمبر. صاحب Bodyguard يقدّم إثارة نووية بين غوّاصة والبنتاغون.",
-      "imageAlt": "الملصق الرسمي لـTrinity: Gugu Mbatha-Raw وRichard Madden فوق غوّاصة مع عبارة «only on Netflix, December 1». © Netflix / 20th Television.",
-      "category": "سينما ومسلسلات · نتفليكس",
-      "readTime": "3 دقائق قراءة"
-  },
-  "/news/tech/nvidia-nemotron-4-super-1-decembre": {
-      "title": "NEMOTRON 4",
-      "accent": "ليس هنا بعد.",
-      "dek": "كشفت NVIDIA في مؤتمر GTC واشنطن عن عائلة Nemotron 4 وأول نموذج فيها، Super، المتوقّع مطلع 2027. لم تُنشر أوزان ولا عدد معاملات، والنموذج غير متاح.",
-      "imageAlt": "صورة رسمية من NVIDIA لعائلة نماذج Nemotron 4، مع شعار NVIDIA الأخضر على خلفية داكنة. © NVIDIA.",
-      "category": "تقنية · الذكاء الاصطناعي",
-      "readTime": "3 دقائق قراءة"
-  },
-  "/news/dawn-of-war-4-acces-anticipe-30-novembre": {
-      "title": "DAWN OF WAR 4",
-      "accent": "ثلاثة أيام قبل الموعد.",
-      "dek": "تفتح نسخة Commander Edition من Warhammer 40,000: Dawn of War IV أبوابها اليوم الاثنين 30 نوفمبر، ثلاثة أيام قبل صدور اللعبة المحدّد في 3 ديسمبر على الحاسوب عبر Steam. النسختان تتشاركان اللحظة نفسها لفتح اللعب عالميًا.",
-      "imageAlt": "صورة رسمية من Warhammer 40,000: Dawn of War IV تُظهر جنود Blood Ravens أمام سماء مشتعلة. © Games Workshop / Deep Silver.",
-      "category": "ألعاب · Warhammer 40,000",
-      "readTime": "3 دقائق قراءة"
-  },
-  "/news/cinema/super-mario-galaxy-movie-netflix-30-novembre": {
-      "title": "SUPER MARIO",
-      "accent": "ماريو يصل إلى نتفليكس.",
-      "dek": "يترك The Super Mario Galaxy Movie منصّة Peacock ويصل إلى نتفليكس في 30 نوفمبر 2026. فيلم الأنيميشن من Nintendo وIllumination، الذي صدر في الصالات في 1 أفريل، تجاوز مليار دولار في شبّاك التذاكر العالمي.",
-      "imageAlt": "الملصق الرسمي لـThe Super Mario Galaxy Movie: ماريو على ظهر يوشي أمام كوكب في سماء مرصّعة بالنجوم. © Nintendo / Illumination Entertainment.",
-      "category": "سينما ومسلسلات · نتفليكس",
-      "readTime": "3 دقائق قراءة"
-  },
-  "/news/tech/cirg-cryptography-incident-review-group-30-novembre": {
-      "title": "CIRG",
-      "accent": "المجموعة، لا الكسر.",
-      "dek": "أطلق واحد وعشرون خبير تشفير موقع Cryptography Incident Review Group، الذي يقول إنه يريد تأطير الإعلان عن أي تقدّم في تحليل الشيفرات. المجموعة لم تنشر أي بيان ولم تسمِّ أي نظام مكسور.",
-      "imageAlt": "إعادة تركيب لنصّ الصفحة الرئيسية لموقع cirg.org: مهمّة المجموعة وسطر «Forthcoming statement». © Cryptography Incident Review Group.",
-      "category": "تقنية · التشفير",
-      "readTime": "3 دقائق قراءة"
-  },
-  "/news/gta-6-53-millions-estimations-29-novembre": {
-    "title": "GTA VI",
-    "accent": "53 مليونًا؟",
-    "dek": "نشرت Take-Two في 20 نوفمبر الرقم الرسمي الوحيد عن GTA VI: 3,79 مليار دولار من المبيعات في اليوم الأول، و32,5 مليون نسخة مطلوبة مسبقًا. ومنذ ذلك الحين يتداول رقم 53 مليون نسخة، لكنه صادر عن شركة تحليل خاصة لا عن روكستار.",
-    "imageAlt": "غلاف Grand Theft Auto VI الرسمي الذي نشرته Take-Two Interactive مع بيانها في 20 نوفمبر 2026. © Rockstar Games.",
-    "category": "ألعاب · جراند ثفت أوتو VI",
-    "readTime": "4 دقائق قراءة"
-},
-  "/news/skate-fin-des-saisons-0-33-1-1-decembre": {
-    "title": "سكيت",
-    "accent": "نهاية المواسم.",
-    "dek": "تُغلق Full Circle وEA فصل المواسم: الموسم الخامس من سكيت ينتهي في 1 ديسمبر، ويختفي skate.Pass وعملة Tix، ويبدأ التحديث 0.33.1 عهد «ما بعد المواسم» بوضع S.K.A.T.E. والدردشة القريبة.",
-    "imageAlt": "الصورة الرسمية لتحديث 0.33 من سكيت، وفيها متزلّج فوق منحدر في محطة تزلّج شتوية. © Electronic Arts.",
-    "category": "ألعاب · سكيت",
-    "readTime": "3 دقائق قراءة"
-},
-  "/news/alien-isolation-2-kurosaki-26-novembre": {
-    "title": "أليين",
-    "accent": "العودة إلى كوروساكي.",
-    "dek": "يفصّل استوديو Creative Assembly لعبة أليين: أيزوليشن 2 في مقابلة مصوّرة من 17 دقيقة نُشرت في 26 نوفمبر: كوكب مستعمَرات كوروساكي، وزينومورف أكثر تكيّفًا، وطقس يخفي تحرّكاته. اللعبة ما تزال في مرحلة ما قبل الألفا، دون موعد.",
-    "imageAlt": "خلفية رسمية لأليين: أيزوليشن 2 نشرتها SEGA، من نسخة ما قبل الألفا. © 20th Century Studios / SEGA.",
-    "category": "ألعاب · أليين: أيزوليشن 2",
-    "readTime": "3 دقائق قراءة"
-},
   "/news/aga-2026-nomines-22-janvier-2027": {
     "title": "AGA 2026",
     "accent": "المُرشّحون وصلوا.",
@@ -132,37 +10,29 @@ export const listings = {
     "imageAlt": "صورة مصغّرة لفيديو «Algeria Game Awards 2026 Nominee Announcement» الذي نشرته Just Play It. © Algeria Game Awards.",
     "category": "ألعاب · Algeria Game Awards",
     "readTime": "3 دقائق قراءة"
-},
-  "/news/silksong-sea-of-sorrow-11-decembre-29-novembre": {
-    "title": "سيلكسونغ",
-    "accent": "11 ديسمبر.",
-    "dek": "حدّد فريق تشيري موعد «بحر الأحزان»: أول توسعة لهولوك نايت: سيلكسونغ تصدر في 11 ديسمبر 2026، مجانًا، على كل المنصّات التي يعمل عليها اللعبة.",
-    "imageAlt": "صورة مصغّرة لباندب-البداية الرسمي لهولوك نايت: سيلكسونغ – بحر الأحزان، نشره فريق تشيري في 27 نوفمبر 2026. © فريق تشيري.",
-    "category": "ألعاب · هولوك نايت: سيلكسونغ",
+  },
+  "/news/alien-isolation-2-kurosaki-26-novembre": {
+    "title": "أليين",
+    "accent": "العودة إلى كوروساكي.",
+    "dek": "يفصّل استوديو Creative Assembly لعبة أليين: أيزوليشن 2 في مقابلة مصوّرة من 17 دقيقة نُشرت في 26 نوفمبر: كوكب مستعمَرات كوروساكي، وزينومورف أكثر تكيّفًا، وطقس يخفي تحرّكاته. اللعبة ما تزال في مرحلة ما قبل الألفا، دون موعد.",
+    "imageAlt": "خلفية رسمية لأليين: أيزوليشن 2 نشرتها SEGA، من نسخة ما قبل الألفا. © 20th Century Studios / SEGA.",
+    "category": "ألعاب · أليين: أيزوليشن 2",
     "readTime": "3 دقائق قراءة"
-},
-  "/news/tech/anthropic-ipo-cloture-20-novembre": {
-    "title": "أنثروبيك",
-    "accent": "الطرح في البورصة.",
-    "dek": "أغلقت أنثروبيك طرحها العام الأولي: 1.127 مليار سهم من الفئة A بسعر 83 دولارًا، مع تنفيذ خيار البنوك بالكامل، أي نحو 93.5 مليار دولار جُمعت.",
-    "imageAlt": "صورة رسمية نشرتها أنثروبيك على غرفة أخبارها بمناسبة طرحها العام الأولي في نوفمبر 2026. © أنثروبيك.",
-    "category": "تقنية · ذكاء اصطناعي",
-    "readTime": "3 دقائق قراءة"
-},
-  "/news/cinema/14th-ava-duvernay-sortie-netflix-4-decembre": {
-    "title": "14th",
-    "accent": "من يستحق الانتماء؟",
-    "dek": "الفيلم الوثائقي 14TH لأفا دوفيرني يعرض في صالات الولايات المتحدة والمملكة المتحدة في 27 نوفمبر، قبل إطلاقه عالميًا على نتفليكس في 4 ديسمبر.",
-    "imageAlt": "صورة مصغّرة للباندب-البداية الرسمي لوثائقي 14TH لأفا دوفيرني، نشرته نتفليكس في 16 نوفمبر 2026. © نتفليكس.",
-    "category": "سينما ومسلسلات · نتفليكس",
-    "readTime": "3 دقائق قراءة"
-},
+  },
   "/news/cherry-time-team-cherry-27-novembre": {
     "title": "تشيري تايم",
     "accent": "بحر الأحزان.",
     "dek": "تعرض فريق تشيري تقديمها «تشيري تايم» في 27 نوفمبر، مع «مستجدّات» حول بحر الأحزان، أول توسعة مجانية لهولوك نايت: سيلكسونغ — ولا يزال تاريخ الإصدار غير معلن.",
     "imageAlt": "المرئي الرسمي لعرض تشيري تايم من فريق تشيري في 27 نوفمبر 2026، حول هولوك نايت: سيلكسونغ. © فريق تشيري.",
     "category": "ألعاب · هولوك نايت: سيلكسونغ",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/cinema/14th-ava-duvernay-sortie-netflix-4-decembre": {
+    "title": "14th",
+    "accent": "من يستحق الانتماء؟",
+    "dek": "الفيلم الوثائقي 14TH لأفا دوفيرني يعرض في صالات الولايات المتحدة والمملكة المتحدة في 27 نوفمبر، قبل إطلاقه عالميًا على نتفليكس في 4 ديسمبر.",
+    "imageAlt": "صورة مصغّرة للباندب-البداية الرسمي لوثائقي 14TH لأفا دوفيرني، نشرته نتفليكس في 16 نوفمبر 2026. © نتفليكس.",
+    "category": "سينما ومسلسلات · نتفليكس",
     "readTime": "3 دقائق قراءة"
   },
   "/news/cinema/black-doves-saison-2-netflix-5-novembre": {
@@ -187,6 +57,14 @@ export const listings = {
     "dek": "يعلن الموزّع عن عرض Godzilla Minus Zero في صالات السينما الفرنسية في 4 نوفمبر، مع حصص بالدبلجة الفرنسية وأخرى بالنسخة الأصلية المترجمة.",
     "imageAlt": "صورة مصغّرة من الإعلان الرسمي الثاني - GODZILLA MINUS ZERO، نشرته All The Anime, France",
     "category": "سينما · غودزيلا",
+    "readTime": "قراءة دقيقتين"
+  },
+  "/news/cinema/in-a-holidaze-netflix-2-decembre": {
+    "title": "عيد بلا نهاية",
+    "accent": "حلقة كريسماس.",
+    "dek": "تعرض Netflix في 2 ديسمبر الفيلم الكوميدي الرومانسي «In a Holidaze» مع مادي زيغلر وروب لو، المقتبس من رواية كريستينا لورين، حول عيد يتكرّر بلا نهاية.",
+    "imageAlt": "ملصق رسمي لفيلم In a Holidaze: مادي زيغلر وغراهام فيليبس وروب لو أمام شجرة عيد، مع عبارة «Only on Netflix, December 2». © Netflix.",
+    "category": "سينما ومسلسلات · NETFLIX",
     "readTime": "قراءة دقيقتين"
   },
   "/news/cinema/kpop-demon-hunters-golden-world-tour-2027": {
@@ -229,6 +107,14 @@ export const listings = {
     "category": "سينما · نتفليكس",
     "readTime": "قراءة في 3 دقائق"
   },
+  "/news/cinema/orgueil-et-prejuges-netflix-3-decembre": {
+    "title": "كبرياء وهوى",
+    "accent": "ست حلقات.",
+    "dek": "تعرض نتفليكس في 3 ديسمبر «كبرياء وهوى» في ست حلقات، بكتابة Dolly Alderton وإخراج Euros Lyn، مع Emma Corrin في دور Elizabeth Bennet وJack Lowden في دور Mr Darcy.",
+    "imageAlt": "المظهر الرسمي لمسلسل «كبرياء وهوى»: Emma Corrin في دور Elizabeth Bennet في المقدّمة، وJack Lowden في دور Mr Darcy خلفها، في ضوء ذهبي. © Netflix / Lookout Point.",
+    "category": "سينما ومسلسلات · نتفليكس",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/cinema/quasimodo-hunchback-soul-of-paris-netflix-27-novembre": {
     "title": "كازيمودو",
     "accent": "باريس 1830.",
@@ -253,6 +139,14 @@ export const listings = {
     "category": "سينما · NETFLIX ANIMATION",
     "readTime": "قراءة في 3 دقائق"
   },
+  "/news/cinema/super-mario-galaxy-movie-netflix-30-novembre": {
+    "title": "SUPER MARIO",
+    "accent": "ماريو يصل إلى نتفليكس.",
+    "dek": "يترك The Super Mario Galaxy Movie منصّة Peacock ويصل إلى نتفليكس في 30 نوفمبر 2026. فيلم الأنيميشن من Nintendo وIllumination، الذي صدر في الصالات في 1 أفريل، تجاوز مليار دولار في شبّاك التذاكر العالمي.",
+    "imageAlt": "الملصق الرسمي لـThe Super Mario Galaxy Movie: ماريو على ظهر يوشي أمام كوكب في سماء مرصّعة بالنجوم. © Nintendo / Illumination Entertainment.",
+    "category": "سينما ومسلسلات · نتفليكس",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/cinema/the-altruists-netflix-19-novembre": {
     "title": "THE ALTRUISTS",
     "accent": "إمبراطورية العملات المشفرة تتحول إلى دراما.",
@@ -268,6 +162,30 @@ export const listings = {
     "imageAlt": "صورة رسمية من فيلم The Mosquito Bowl نشرها Netflix Tudum. التصوير: كين سكينار. © نتفليكس / أصحاب الحقوق. صورة ترويجية، لا صورة من موقع التصوير التقطتها غرفتنا التحريرية.",
     "category": "سينما ومسلسلات · نتفليكس",
     "readTime": "قراءة في 3 دقائق"
+  },
+  "/news/cinema/trinity-netflix-1-decembre": {
+    "title": "TRINITY",
+    "accent": "سبع حلقات.",
+    "dek": "يصل Trinity، مسلسل Jed Mercurio مع Richard Madden و Gugu Mbatha-Raw، بحلقاته السبع إلى نتفليكس في 1 ديسمبر. صاحب Bodyguard يقدّم إثارة نووية بين غوّاصة والبنتاغون.",
+    "imageAlt": "الملصق الرسمي لـTrinity: Gugu Mbatha-Raw و Richard Madden فوق غوّاصة، مع عبارة «only on Netflix, December 1». © Netflix / 20th Television.",
+    "category": "سينما ومسلسلات · نتفليكس",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/dawn-of-war-4-acces-anticipe-30-novembre": {
+    "title": "DAWN OF WAR 4",
+    "accent": "ثلاثة أيام قبل الموعد.",
+    "dek": "تفتح نسخة Commander Edition من Warhammer 40,000: Dawn of War IV أبوابها اليوم الاثنين 30 نوفمبر، ثلاثة أيام قبل صدور اللعبة المحدّد في 3 ديسمبر على الحاسوب عبر Steam. النسختان تتشاركان اللحظة نفسها لفتح اللعب عالميًا.",
+    "imageAlt": "صورة رسمية من Warhammer 40,000: Dawn of War IV تُظهر جنود Blood Ravens أمام سماء مشتعلة. © Games Workshop / Deep Silver.",
+    "category": "ألعاب · Warhammer 40,000",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/dawn-of-war-4-lancement-3-decembre": {
+    "title": "DAWN OF WAR 4",
+    "accent": "عودة كرونوس.",
+    "dek": "يصدر Warhammer 40,000: Dawn of War IV في 3 ديسمبر على الحاسوب عبر Steam، بعد ثلاثة أيام من افتتاح نسخة Commander Edition. أربعة فصائل، بينها Adeptus Mechanicus وDark Angels، وأكثر من 70 مهمة في الحملة.",
+    "imageAlt": "المظهر الرسمي لـWarhammer 40,000: Dawn of War IV: جندي فضاء من Blood Ravens في الوسط، تحيط به فصائل Orks وAdeptus Mechanicus وNecrons، فوق شعار اللعبة. © Games Workshop / Deep Silver.",
+    "category": "ألعاب · DAWN OF WAR IV",
+    "readTime": "3 دقائق قراءة"
   },
   "/news/doom-dark-ages-revelations-slaughter-mode-16-novembre": {
     "title": "DOOM: THE DARK AGES",
@@ -285,6 +203,22 @@ export const listings = {
     "category": "ألعاب · THE GAME AWARDS",
     "readTime": "قراءة في 3 دقائق"
   },
+  "/news/game-awards-players-voice-ps-blog-votes-2-decembre": {
+    "title": "تصويتان",
+    "accent": "والاقتراعان مفتوحان.",
+    "dek": "ينتقل Players’ Voice في جوائز The Game Awards إلى الجولة الثانية في 3 ديسمبر بعشر ألعاب، فيما تغلق مدوّنة PlayStation فئاتها التسع عشرة في 9 ديسمبر. تصويتان جماهيريان وتقويمان مختلفان في شهر واحد.",
+    "imageAlt": "صورة رسمية للجولة الأولى من Players’ Voice: عنوان «Players’ Voice Round 1» وتاريخ الحفل وفسيفساء الألعاب الثلاثين المرشّحة. © The Game Awards.",
+    "category": "ألعاب · جوائز الجمهور",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/gears-of-war-e-day-saison-2-legacy-1-decembre": {
+    "title": "GEARS E-DAY",
+    "accent": "موسم الذكرى.",
+    "dek": "ينطلق الموسم الثاني من Gears of War: E-Day بعنوان «Legacy» في 1 ديسمبر على Xbox Series X|S والحاسوب. يلتحق Cole Train و Baird والملكة Myrrah والجنرال RAAM باللعب الجماعي احتفالًا بعشرين سنة على السلسلة.",
+    "imageAlt": "صورة رسمية للموسم الثاني «Legacy» من Gears of War: E-Day: كول وبيرد والملكة ميرّة والجنرال رام أمام سماء من الرماد، مع عنوان «Legacy». © Microsoft.",
+    "category": "ألعاب · Gears of War",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/god-of-war-laufey-report-20-mai-2027": {
     "title": "GOD OF WAR LAUFEY",
     "accent": "فاي ستنتظر مايو.",
@@ -300,6 +234,14 @@ export const listings = {
     "imageAlt": "صورة رسمية من منشور روكستار حول التحميل المسبق، نُشر في 10 نوفمبر 2026. © Rockstar Games. رسم ترويجي، لا لقطة التقطها فريقنا.",
     "category": "ألعاب · ROCKSTAR GAMES",
     "readTime": "قراءة في 3 دقائق"
+  },
+  "/news/gta-6-53-millions-estimations-29-novembre": {
+    "title": "GTA VI",
+    "accent": "53 مليونًا؟",
+    "dek": "نشرت Take-Two في 20 نوفمبر الرقم الرسمي الوحيد عن GTA VI: 3,79 مليار دولار من المبيعات في اليوم الأول، و32,5 مليون نسخة مطلوبة مسبقًا. ومنذ ذلك الحين يتداول رقم 53 مليون نسخة، لكنه صادر عن شركة تحليل خاصة لا عن روكستار.",
+    "imageAlt": "غلاف Grand Theft Auto VI الرسمي الذي نشرته Take-Two Interactive مع بيانها في 20 نوفمبر 2026. © Rockstar Games.",
+    "category": "ألعاب · جراند ثفت أوتو VI",
+    "readTime": "4 دقائق قراءة"
   },
   "/news/gta-6-calendrier-xbox-23-27-novembre": {
     "title": "إصدارات XBOX",
@@ -357,6 +299,14 @@ export const listings = {
     "category": "ألعاب · حدث موسيقي",
     "readTime": "قراءة في 3 دقائق"
   },
+  "/news/gta-6-time-meilleur-jeu-2026-2-decembre": {
+    "title": "GTA 6",
+    "accent": "أفضل لعبة في 2026.",
+    "dek": "تضع مجلة TIME لعبة Grand Theft Auto VI في صدارة قائمتها لأفضل عشر ألعاب في 2026، أمام 007 First Light و Cairn. وتوضّح المجلة أن الأمر ترتيب تحريري لا جائزة.",
+    "imageAlt": "رسم رسمي للعبة Grand Theft Auto VI: جيسون ولوسيا على شاطئ Vice City، نخيل وأفق المدينة عند الغروب. © Rockstar Games.",
+    "category": "ألعاب · GTA VI",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/lightyear-frontier-1-0-4-novembre-2026": {
     "title": "لايت يير فرونتير",
     "accent": "يبلغ الإصدار 1.0.",
@@ -364,6 +314,14 @@ export const listings = {
     "imageAlt": "صورة مصغّرة من إعلان Lightyear Frontier: 1.0 Release Date Reveal Trailer، نشرها Lightyear Frontier",
     "category": "ألعاب · استكشاف وزراعة",
     "readTime": "قراءة دقيقتين"
+  },
+  "/news/marvels-iron-man-trailer-reveal-3-decembre": {
+    "title": "IRON MAN",
+    "accent": "أول إعلان هذا المساء.",
+    "dek": "يُبثّ أول إعلان لـMarvel’s Iron Man، لعبة EA Motive الفردية المعلنة في 2022، في 3 ديسمبر الساعة 17:00 بتوقيت باريس. وقبل يوم، نشر الحساب الرسمي للعبة تشويقًا وأول مظهر رسمي.",
+    "imageAlt": "المظهر الرسمي لـMarvel’s Iron Man: خوذة Iron Man الحمراء والذهبية، وقناعها مضاء، إلى جانب شعار Marvel Iron Man. © Marvel / Electronic Arts.",
+    "category": "ألعاب · MARVEL",
+    "readTime": "3 دقائق قراءة"
   },
   "/news/playstation-plus-decembre-2026-jeux-mensuels": {
     "title": "بلايستيشن بلس",
@@ -373,6 +331,30 @@ export const listings = {
     "category": "ألعاب · بلايستيشن بلس",
     "readTime": "قراءة في 3 دقائق"
   },
+  "/news/rayman-legends-retold-horaires-3-decembre": {
+    "title": "رايمان ريتولد",
+    "accent": "منتصف الليل على الأجهزة.",
+    "dek": "تصدر Rayman Legends Retold في 3 ديسمبر: منتصف الليل بالتوقيت المحلي على PS5 و Xbox Series و Switch 2، والرابعة مساءً بتوقيت UTC على الحاسوب. وتؤكّد Ubisoft التحميل المسبق والنسختين بـ 39.99 و 49.99 دولارًا.",
+    "imageAlt": "صورة رسمية لـ Rayman Legends Retold: رايمان وغلوبوكس وباربرا وغراند مينيموس أمام جمجمة تنّين، مع شعار اللعبة. © Ubisoft Entertainment.",
+    "category": "ألعاب · UBISOFT",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/silksong-sea-of-sorrow-11-decembre-29-novembre": {
+    "title": "سيلكسونغ",
+    "accent": "11 ديسمبر.",
+    "dek": "حدّد فريق تشيري موعد «بحر الأحزان»: أول توسعة لهولوك نايت: سيلكسونغ تصدر في 11 ديسمبر 2026، مجانًا، على كل المنصّات التي يعمل عليها اللعبة.",
+    "imageAlt": "صورة مصغّرة لباندب-البداية الرسمي لهولوك نايت: سيلكسونغ – بحر الأحزان، نشره فريق تشيري في 27 نوفمبر 2026. © فريق تشيري.",
+    "category": "ألعاب · هولوك نايت: سيلكسونغ",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/skate-fin-des-saisons-0-33-1-1-decembre": {
+    "title": "سكيت",
+    "accent": "نهاية المواسم.",
+    "dek": "تُغلق Full Circle وEA فصل المواسم: الموسم الخامس من سكيت ينتهي في 1 ديسمبر، ويختفي skate.Pass وعملة Tix، ويبدأ التحديث 0.33.1 عهد «ما بعد المواسم» بوضع S.K.A.T.E. والدردشة القريبة.",
+    "imageAlt": "الصورة الرسمية لتحديث 0.33 من سكيت، وفيها متزلّج فوق منحدر في محطة تزلّج شتوية. © Electronic Arts.",
+    "category": "ألعاب · سكيت",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/subnautica-2-leap-forward-showcase-28-novembre": {
     "title": "SUBNAUTICA 2",
     "accent": "الغطسة الكبرى.",
@@ -380,6 +362,14 @@ export const listings = {
     "imageAlt": "صورة رسمية لعرض «Leap Forward» في Subnautica 2، تحمل اسم العرض وتوسعة Tar Trek. © Unknown Worlds Entertainment.",
     "category": "ألعاب · SUBNAUTICA 2",
     "readTime": "4 دقائق قراءة"
+  },
+  "/news/tech/anthropic-ipo-cloture-20-novembre": {
+    "title": "أنثروبيك",
+    "accent": "الطرح في البورصة.",
+    "dek": "أغلقت أنثروبيك طرحها العام الأولي: 1.127 مليار سهم من الفئة A بسعر 83 دولارًا، مع تنفيذ خيار البنوك بالكامل، أي نحو 93.5 مليار دولار جُمعت.",
+    "imageAlt": "صورة رسمية نشرتها أنثروبيك على غرفة أخبارها بمناسبة طرحها العام الأولي في نوفمبر 2026. © أنثروبيك.",
+    "category": "تقنية · ذكاء اصطناعي",
+    "readTime": "3 دقائق قراءة"
   },
   "/news/tech/app-store-connect-descripteurs-age-16-novembre": {
     "title": "APP STORE CONNECT",
@@ -389,6 +379,22 @@ export const listings = {
     "category": "تقنية · APPLE DEVELOPER",
     "readTime": "قراءة في 3 دقائق"
   },
+  "/news/tech/cellgemma-deepmind-1-decembre": {
+    "title": "سيلجيمّا",
+    "accent": "نموذج في المختبر.",
+    "dek": "تنشر Google DeepMind نموذج CellGemma المفتوح برخصة Apache 2.0، ويتوقّع استجابة الخلايا للعلاجات. وقد اختُبر أحد المسارات ضد مقاومة علاج CAR T في المختبر، لا عند البشر.",
+    "imageAlt": "مخطّط رسمي لـ CellGemma: سياقات خلوية وأنواع تعديل في اليسار، النموذج في الوسط، والتعبير الجيني المتوقّع والآثار في اليمين. © Google.",
+    "category": "تقنية · الذكاء الاصطناعي",
+    "readTime": "4 دقائق قراءة"
+  },
+  "/news/tech/cirg-cryptography-incident-review-group-30-novembre": {
+    "title": "CIRG",
+    "accent": "المجموعة، لا الكسر.",
+    "dek": "أطلق واحد وعشرون خبير تشفير موقع Cryptography Incident Review Group، الذي يقول إنه يريد تأطير الإعلان عن أي تقدّم في تحليل الشيفرات. المجموعة لم تنشر أي بيان ولم تسمِّ أي نظام مكسور.",
+    "imageAlt": "إعادة تركيب لنصّ الصفحة الرئيسية لموقع cirg.org: مهمّة المجموعة وسطر «Forthcoming statement». © Cryptography Incident Review Group.",
+    "category": "تقنية · التشفير",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/tech/claude-api-rust-anthropic-25-novembre": {
     "title": "CLAUDE API",
     "accent": "إعادة كتابة بـRust.",
@@ -396,6 +402,14 @@ export const listings = {
     "imageAlt": "صورة المشاركة الرسمية للمنشور الهندسي من Anthropic عن انتقال Messages API إلى Rust. © Anthropic.",
     "category": "تقنية · هندسة الذكاء الاصطناعي",
     "readTime": "4 دقائق قراءة"
+  },
+  "/news/tech/cryptographie-post-quantique-declaration-3-decembre": {
+    "title": "ما بعد الكمّ",
+    "accent": "لا خطر فوريًا.",
+    "dek": "ترى البيت الأبيض ووكالة الأمن القومي وCISA أن التقدّم الأخير في الذكاء الاصطناعي «لا يمثّل خطرًا فوريًا وواسعًا» على التشفير، مع دعوة إلى تسريع الانتقال إلى تشفير ما بعد الكمّ.",
+    "imageAlt": "بطاقة تحريرية من Let’s Play: خلفية زرقاء ليلية بشبكة تذكّر بشبكة رياضية، وعنوان «ما بعد الكمّ» وعبارة «لا خطر فوريًا».",
+    "category": "تقنية · الأمن السيبراني",
+    "readTime": "3 دقائق قراءة"
   },
   "/news/tech/figma-images-multiples-modeles-18-novembre": {
     "title": "FIGMA AI",
@@ -445,6 +459,14 @@ export const listings = {
     "category": "تقنية · شرائح دماغية",
     "readTime": "3 دقائق قراءة"
   },
+  "/news/tech/nvidia-nemotron-4-super-1-decembre": {
+    "title": "NEMOTRON 4",
+    "accent": "ليس هنا بعد.",
+    "dek": "كشفت NVIDIA في مؤتمر GTC واشنطن عن عائلة Nemotron 4 وأول نموذج فيها، Super، المتوقّع مطلع 2027. لم تُنشر أوزان ولا عدد معاملات، والنموذج غير متاح.",
+    "imageAlt": "صورة رسمية من NVIDIA لعائلة نماذج Nemotron 4، مع شعار NVIDIA الأخضر على خلفية داكنة. © NVIDIA.",
+    "category": "تقنية · الذكاء الاصطناعي",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/tech/openai-gpt-6-conception-proteines": {
     "title": "GPT-6",
     "accent": "بروتينات على المقاس.",
@@ -485,6 +507,14 @@ export const listings = {
     "category": "تقنية · الحسابات والبيانات",
     "readTime": "قراءة في 3 دقائق"
   },
+  "/news/xenoblade-chronicles-3-switch-2-edition-3-decembre": {
+    "title": "XENOBLADE 3",
+    "accent": "نسخة بـ60 إطارًا.",
+    "dek": "يعود Xenoblade Chronicles 3 في 3 ديسمبر بنسخة Nintendo Switch 2: دقّة 4K في وضع التلفاز، و60 إطارًا في الثانية، ونمط جديد هو «Heroes’ Vault»، وبطلة جديدة باسم Shimmer.",
+    "imageAlt": "المظهر الرسمي لـXenoblade Chronicles 3 – Nintendo Switch 2 Edition: الشخصيات الست من الخلف أمام سماء ليلية فوق سهل من العشب الطويل، مع شعار اللعبة. © Nintendo / MONOLITHSOFT.",
+    "category": "ألعاب · نينتندو",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/zelda-ocarina-of-time-sortie-switch-2-5-novembre": {
     "title": "أوكارينا أوف تايم",
     "accent": "يوم العودة.",
@@ -492,6 +522,20 @@ export const listings = {
     "imageAlt": "صورة وفيديو رسميان: Nintendo of America، عرض 14 أكتوبر 2026. بطاقة Let’s Play للاستخدام الاحتياطي فقط.",
     "category": "ألعاب · NINTENDO SWITCH 2",
     "readTime": "قراءة دقيقتين"
+  },
+  "/reviews/rayman-legends-retold": {
+    "title": "رايمان ليجندز ريتولد",
+    "accent": "السحر يعود.",
+    "dek": "مراحل دقيقة وموسيقية وتنانين: يستعيد شافت سحر رايمان في نسخة محدّثة.",
+    "imageAlt": "صورة رسمية للعبة Rayman Legends Retold: رايمان وغلوبوكس وباربرا فوق تنين، مع شعار اللعبة. © Ubisoft.",
+    "category": "مراجعة · UBISOFT · ألعاب المنصات",
+    "readTime": "4 دقائق للقراءة",
+    "byline": "بقلم شافت · رئيس التحرير",
+    "kicker": "UBISOFT · ألعاب المنصات",
+    "detail": "لعب فردي · تعاون محلي من لاعب إلى أربعة",
+    "scoreScope": "تقييم اللعبة",
+    "seoTitle": "مراجعة Rayman Legends Retold — حكم شافت — Let’s Play",
+    "seoDescription": "يختبر شافت Rayman Legends Retold: مراحل المنصات والموسيقى والتنانين والتعاون المحلي. تقييمه: 9/10."
   }
 };
 export default listings;

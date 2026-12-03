@@ -1,130 +1,8 @@
+// Traductions en — métadonnées de liste (titre, chapô) de chaque article.
+// Fichier généré par scripts/news-bot (ou `npm run news:translate`) : ne pas
+// éditer à la main. Le corps complet de chaque article vit dans ./<slug>.js et
+// n’est chargé qu’à son ouverture.
 export const listings = {
-  "/reviews/rayman-legends-retold": {
-    "title": "RAYMAN LEGENDS RETOLD",
-    "accent": "THE MAGIC IS BACK.",
-    "dek": "Precise platforming, musical stages and dragons: Chaft rediscovers the magic of Rayman in a modernised version.",
-    "imageAlt": "Official Rayman Legends Retold artwork: Rayman, Globox and Barbara above a dragon, with the game logo. © Ubisoft.",
-    "category": "REVIEW · UBISOFT · PLATFORMER",
-    "readTime": "4 MIN READ",
-    "byline": "BY CHAFT · EDITOR-IN-CHIEF",
-    "kicker": "UBISOFT · PLATFORMER",
-    "detail": "SOLO · LOCAL CO-OP FOR 1–4 PLAYERS",
-    "scoreScope": "Game score",
-    "seoTitle": "Rayman Legends Retold review — Chaft’s verdict — Let’s Play",
-    "seoDescription": "Chaft reviews Rayman Legends Retold: platforming, music, dragon rides and local co-op. His verdict: 9/10."
-  },
-  "/news/gta-6-time-meilleur-jeu-2026-2-decembre": {
-    "title": "GTA 6",
-    "accent": "BEST GAME OF 2026.",
-    "dek": "TIME puts Grand Theft Auto VI at the top of its ten best games of 2026 list, ahead of 007 First Light and Cairn. The magazine states this is not an award but its newsroom’s ranking.",
-    "imageAlt": "Official Grand Theft Auto VI artwork: Jason and Lucia on a Vice City beach, palm trees and the skyline at sunset. © Rockstar Games.",
-    "category": "GAMING · GTA VI",
-    "readTime": "3 MIN READ"
-  },
-  "/news/game-awards-players-voice-ps-blog-votes-2-decembre": {
-    "title": "TWO VOTES",
-    "accent": "BOTH BALLOTS ARE OPEN.",
-    "dek": "The Game Awards Players’ Voice moves to round two on 3 December with ten games, while the PS Blog closes its nineteen categories on 9 December. Two public ballots, two calendars, one month.",
-    "imageAlt": "Official Players’ Voice round one visual: the “Players’ Voice Round 1” title, the ceremony date and a mosaic of the thirty nominated games. © The Game Awards.",
-    "category": "GAMING · PUBLIC AWARDS",
-    "readTime": "3 MIN READ"
-  },
-  "/news/rayman-legends-retold-horaires-3-decembre": {
-    "title": "RAYMAN RETOLD",
-    "accent": "MIDNIGHT ON CONSOLES.",
-    "dek": "Rayman Legends Retold launches on 3 December: midnight local time on PS5, Xbox Series and Switch 2, 4 p.m. UTC on PC. Ubisoft confirms preloading and both editions, at $39.99 and $49.99.",
-    "imageAlt": "Official Rayman Legends Retold artwork: Rayman, Globox, Barbara and Grand Minimus in front of a dragon skull, with the game logo. © Ubisoft Entertainment.",
-    "category": "GAMING · UBISOFT",
-    "readTime": "3 MIN READ"
-  },
-  "/news/cinema/in-a-holidaze-netflix-2-decembre": {
-    "title": "IN A HOLIDAZE",
-    "accent": "A CHRISTMAS LOOP.",
-    "dek": "Netflix releases In a Holidaze on 2 December, a time-loop romantic comedy with Maddie Ziegler and Rob Lowe, adapted from Christina Lauren’s novel.",
-    "imageAlt": "Official In a Holidaze poster: Maddie Ziegler, Graham Phillips and Rob Lowe in front of a Christmas tree, with the line “Only on Netflix, December 2”. © Netflix.",
-    "category": "FILM & TV · NETFLIX",
-    "readTime": "2 MIN READ"
-  },
-  "/news/tech/cellgemma-deepmind-1-decembre": {
-    "title": "CELLGEMMA",
-    "accent": "A MODEL IN THE LAB.",
-    "dek": "Google DeepMind releases CellGemma, an Apache 2.0 open model that predicts how cells respond to treatments. A lead against CAR T resistance was tested in the lab, not in humans.",
-    "imageAlt": "Official CellGemma diagram: cell contexts and perturbation types on the left, the model in the centre, predicted differential expression and effects on the right. © Google.",
-    "category": "TECH · ARTIFICIAL INTELLIGENCE",
-    "readTime": "4 MIN READ"
-  },
-  "/news/gears-of-war-e-day-saison-2-legacy-1-decembre": {
-      "title": "GEARS E-DAY",
-      "accent": "THE LEGACY SEASON.",
-      "dek": "Gears of War: E-Day season 2, “Legacy”, starts this 1 December on Xbox Series X|S and PC. Cole Train, Baird, Queen Myrrah and General RAAM join multiplayer for the series’ 20th anniversary.",
-      "imageAlt": "Official Gears of War: E-Day season 2 “Legacy” key art: Cole, Baird, Queen Myrrah and General RAAM against an ashen sky, with the title “Legacy”. © Microsoft.",
-      "category": "GAMING · GEARS OF WAR",
-      "readTime": "3 MIN READ"
-  },
-  "/news/cinema/trinity-netflix-1-decembre": {
-      "title": "TRINITY",
-      "accent": "SEVEN EPISODES.",
-      "dek": "Trinity, Jed Mercurio’s series with Richard Madden and Gugu Mbatha-Raw, releases its seven episodes on Netflix on 1 December. The creator of Bodyguard delivers a nuclear thriller between a submarine and the Pentagon.",
-      "imageAlt": "Official Trinity poster: Gugu Mbatha-Raw and Richard Madden above a submarine, with the line “only on Netflix, December 1”. © Netflix / 20th Television.",
-      "category": "FILM & TV · NETFLIX",
-      "readTime": "3 MIN READ"
-  },
-  "/news/tech/nvidia-nemotron-4-super-1-decembre": {
-      "title": "NEMOTRON 4",
-      "accent": "NOT HERE YET.",
-      "dek": "NVIDIA unveiled the Nemotron 4 family and its first model, Super, at GTC Washington, expected in early 2027. No weights or parameter count have been published, and the model is not available.",
-      "imageAlt": "Official NVIDIA visual for the Nemotron 4 model family, with the green NVIDIA logo on a dark background. © NVIDIA.",
-      "category": "TECH · ARTIFICIAL INTELLIGENCE",
-      "readTime": "3 MIN READ"
-  },
-  "/news/dawn-of-war-4-acces-anticipe-30-novembre": {
-      "title": "DAWN OF WAR 4",
-      "accent": "THREE DAYS EARLY.",
-      "dek": "The Commander Edition of Warhammer 40,000: Dawn of War IV opens this Monday, 30 November, three days before the game’s release on 3 December, on PC via Steam. Both editions share the same global unlock moment.",
-      "imageAlt": "Official Warhammer 40,000: Dawn of War IV visual showing Blood Ravens Space Marines against a burning sky. © Games Workshop / Deep Silver.",
-      "category": "GAMING · WARHAMMER 40,000",
-      "readTime": "3 MIN READ"
-  },
-  "/news/cinema/super-mario-galaxy-movie-netflix-30-novembre": {
-      "title": "SUPER MARIO",
-      "accent": "MARIO ON NETFLIX.",
-      "dek": "The Super Mario Galaxy Movie leaves Peacock and arrives on Netflix on 30 November 2026. The animated film from Nintendo and Illumination, released in cinemas on 1 April, passed one billion dollars at the worldwide box office.",
-      "imageAlt": "Official poster for The Super Mario Galaxy Movie: Mario riding Yoshi, facing a planet in a starry sky. © Nintendo / Illumination Entertainment.",
-      "category": "FILM & TV · NETFLIX",
-      "readTime": "3 MIN READ"
-  },
-  "/news/tech/cirg-cryptography-incident-review-group-30-novembre": {
-      "title": "CIRG",
-      "accent": "THE GROUP, NOT A BREAK.",
-      "dek": "Twenty-one cryptographers have opened the Cryptography Incident Review Group website, which says it wants to frame how a cryptanalytic advance would be disclosed. The group has published no statement and names no broken system.",
-      "imageAlt": "Reproduction of the cirg.org home page text: the group’s mission and the “Forthcoming statement” line. © Cryptography Incident Review Group.",
-      "category": "TECH · CRYPTOGRAPHY",
-      "readTime": "3 MIN READ"
-  },
-  "/news/gta-6-53-millions-estimations-29-novembre": {
-    "title": "GTA VI",
-    "accent": "53 MILLION?",
-    "dek": "On 20 November Take-Two published the only official GTA VI figures: $3.79 billion in day-one retail sales and 32.5 million units sold before launch. Since then a 53-million figure has been circulating — but it comes from a private analytics firm, not from Rockstar.",
-    "imageAlt": "Official Grand Theft Auto VI cover art, published by Take-Two Interactive with its release of 20 November 2026. © Rockstar Games.",
-    "category": "GAMING · GRAND THEFT AUTO VI",
-    "readTime": "4 MIN READ"
-},
-  "/news/skate-fin-des-saisons-0-33-1-1-decembre": {
-    "title": "SKATE",
-    "accent": "NO MORE SEASONS.",
-    "dek": "Full Circle and EA are closing the seasonal chapter: skate.’s Season 5 ends on 1 December, the skate.Pass and Tix are going away, and Update 0.33.1 opens the “post-season” era with the S.K.A.T.E. mode and proximity chat.",
-    "imageAlt": "Official visual for skate.’s Update 0.33, showing a skater above a ramp in a winter resort. © Electronic Arts.",
-    "category": "GAMING · SKATE.",
-    "readTime": "3 MIN READ"
-},
-  "/news/alien-isolation-2-kurosaki-26-novembre": {
-    "title": "ALIEN",
-    "accent": "BACK TO KUROSAKI.",
-    "dek": "Creative Assembly details Alien: Isolation 2 in a 17-minute developer interview published on 26 November: the colonial planet of Kurosaki, an adaptive Xenomorph, weather that hides its movements. The game is still in pre-alpha, with no date.",
-    "imageAlt": "Official Alien: Isolation 2 wallpaper published by SEGA, captured from the pre-alpha build. © 20th Century Studios / SEGA.",
-    "category": "GAMING · ALIEN: ISOLATION 2",
-    "readTime": "3 MIN READ"
-},
   "/news/aga-2026-nomines-22-janvier-2027": {
     "title": "AGA 2026",
     "accent": "THE NOMINEES ARE IN.",
@@ -132,37 +10,29 @@ export const listings = {
     "imageAlt": "Thumbnail of the “Algeria Game Awards 2026 Nominee Announcement” video published by Just Play It. © Algeria Game Awards.",
     "category": "GAMING · ALGERIA GAME AWARDS",
     "readTime": "3 MIN READ"
-},
-  "/news/silksong-sea-of-sorrow-11-decembre-29-novembre": {
-    "title": "SILKSONG",
-    "accent": "DECEMBER 11.",
-    "dek": "Team Cherry has dated Sea of Sorrow: the first Hollow Knight: Silksong expansion lands on 11 December 2026, free, on every platform the game runs on.",
-    "imageAlt": "Thumbnail of the Hollow Knight: Silksong – Sea of Sorrow launch trailer, published by Team Cherry on 27 November 2026. © Team Cherry.",
-    "category": "GAMING · HOLLOW KNIGHT: SILKSONG",
+  },
+  "/news/alien-isolation-2-kurosaki-26-novembre": {
+    "title": "ALIEN",
+    "accent": "BACK TO KUROSAKI.",
+    "dek": "Creative Assembly details Alien: Isolation 2 in a 17-minute developer interview published on 26 November: the colonial planet of Kurosaki, an adaptive Xenomorph, weather that hides its movements. The game is still in pre-alpha, with no date.",
+    "imageAlt": "Official Alien: Isolation 2 wallpaper published by SEGA, captured from the pre-alpha build. © 20th Century Studios / SEGA.",
+    "category": "GAMING · ALIEN: ISOLATION 2",
     "readTime": "3 MIN READ"
-},
-  "/news/tech/anthropic-ipo-cloture-20-novembre": {
-    "title": "ANTHROPIC",
-    "accent": "NOW ON NASDAQ.",
-    "dek": "Anthropic has closed its initial public offering: 1.127 billion Class A shares at $83, the banks’ option exercised in full — roughly $93.5 billion raised.",
-    "imageAlt": "Official illustration published by Anthropic on its newsroom for its November 2026 initial public offering. © Anthropic.",
-    "category": "TECH · ARTIFICIAL INTELLIGENCE",
-    "readTime": "3 MIN READ"
-},
-  "/news/cinema/14th-ava-duvernay-sortie-netflix-4-decembre": {
-    "title": "14TH",
-    "accent": "WHO BELONGS.",
-    "dek": "Ava DuVernay’s documentary 14TH opens in US and UK cinemas on 27 November, before a global Netflix release on 4 December.",
-    "imageAlt": "Thumbnail of the official trailer for Ava DuVernay’s documentary 14TH, published by Netflix on 16 November 2026. © Netflix.",
-    "category": "CINEMA & SERIES · NETFLIX",
-    "readTime": "3 MIN READ"
-},
+  },
   "/news/cherry-time-team-cherry-27-novembre": {
     "title": "CHERRY TIME",
     "accent": "SEA OF SORROW.",
     "dek": "Team Cherry airs its Cherry Time presentation on 27 November, with “an update” on Sea of Sorrow, the first free expansion for Hollow Knight: Silksong — still with no announced release date.",
     "imageAlt": "Official visual for Cherry Time, Team Cherry’s presentation of 27 November 2026, about Hollow Knight: Silksong. © Team Cherry.",
     "category": "GAMING · HOLLOW KNIGHT: SILKSONG",
+    "readTime": "3 MIN READ"
+  },
+  "/news/cinema/14th-ava-duvernay-sortie-netflix-4-decembre": {
+    "title": "14TH",
+    "accent": "WHO BELONGS.",
+    "dek": "Ava DuVernay’s documentary 14TH opens in US and UK cinemas on 27 November, before a global Netflix release on 4 December.",
+    "imageAlt": "Thumbnail of the official trailer for Ava DuVernay’s documentary 14TH, published by Netflix on 16 November 2026. © Netflix.",
+    "category": "CINEMA & SERIES · NETFLIX",
     "readTime": "3 MIN READ"
   },
   "/news/cinema/black-doves-saison-2-netflix-5-novembre": {
@@ -187,6 +57,14 @@ export const listings = {
     "dek": "The distributor announces Godzilla Minus Zero in French theatres on 4 November, with screenings in French dub and subtitled original version.",
     "imageAlt": "Thumbnail for Official Trailer #2 - GODZILLA MINUS ZERO, published by All The Anime, France",
     "category": "CINEMA · GODZILLA",
+    "readTime": "2 MIN READ"
+  },
+  "/news/cinema/in-a-holidaze-netflix-2-decembre": {
+    "title": "IN A HOLIDAZE",
+    "accent": "A CHRISTMAS LOOP.",
+    "dek": "Netflix releases In a Holidaze on 2 December, a time-loop romantic comedy with Maddie Ziegler and Rob Lowe, adapted from Christina Lauren’s novel.",
+    "imageAlt": "Official In a Holidaze poster: Maddie Ziegler, Graham Phillips and Rob Lowe in front of a Christmas tree, with the line “Only on Netflix, December 2”. © Netflix.",
+    "category": "FILM & TV · NETFLIX",
     "readTime": "2 MIN READ"
   },
   "/news/cinema/kpop-demon-hunters-golden-world-tour-2027": {
@@ -229,6 +107,14 @@ export const listings = {
     "category": "CINEMA · NETFLIX",
     "readTime": "3 MIN READ"
   },
+  "/news/cinema/orgueil-et-prejuges-netflix-3-decembre": {
+    "title": "PRIDE AND PREJUDICE",
+    "accent": "SIX EPISODES.",
+    "dek": "Netflix releases its six-part Pride and Prejudice this 3 December, written by Dolly Alderton and directed by Euros Lyn, with Emma Corrin as Elizabeth Bennet and Jack Lowden as Mr Darcy.",
+    "imageAlt": "Official Pride and Prejudice artwork: Emma Corrin as Elizabeth Bennet in the foreground, Jack Lowden as Mr Darcy behind her, in golden light. © Netflix / Lookout Point.",
+    "category": "CINEMA & SERIES · NETFLIX",
+    "readTime": "3 MIN READ"
+  },
   "/news/cinema/quasimodo-hunchback-soul-of-paris-netflix-27-novembre": {
     "title": "QUASIMODO",
     "accent": "PARIS, 1830.",
@@ -253,6 +139,14 @@ export const listings = {
     "category": "CINEMA · NETFLIX ANIMATION",
     "readTime": "3 MIN READ"
   },
+  "/news/cinema/super-mario-galaxy-movie-netflix-30-novembre": {
+    "title": "SUPER MARIO",
+    "accent": "MARIO ON NETFLIX.",
+    "dek": "The Super Mario Galaxy Movie leaves Peacock and arrives on Netflix on 30 November 2026. The animated film from Nintendo and Illumination, released in cinemas on 1 April, passed one billion dollars at the worldwide box office.",
+    "imageAlt": "Official poster for The Super Mario Galaxy Movie: Mario riding Yoshi, facing a planet in a starry sky. © Nintendo / Illumination Entertainment.",
+    "category": "FILM & TV · NETFLIX",
+    "readTime": "3 MIN READ"
+  },
   "/news/cinema/the-altruists-netflix-19-novembre": {
     "title": "THE ALTRUISTS",
     "accent": "A CRYPTO EMPIRE BECOMES DRAMA.",
@@ -267,6 +161,30 @@ export const listings = {
     "dek": "Peter Berg’s war drama, adapted from Buzz Bissinger’s book, reaches Netflix on 25 November after a limited US theatrical release on 30 October.",
     "imageAlt": "Official photograph from The Mosquito Bowl published by Netflix Tudum. Photography: Kane Skennar. © Netflix / rights holders. Promotional image, not a set photograph taken by our newsroom.",
     "category": "CINEMA & SERIES · NETFLIX",
+    "readTime": "3 MIN READ"
+  },
+  "/news/cinema/trinity-netflix-1-decembre": {
+    "title": "TRINITY",
+    "accent": "SEVEN EPISODES.",
+    "dek": "Trinity, Jed Mercurio’s series with Richard Madden and Gugu Mbatha-Raw, releases its seven episodes on Netflix on 1 December. The creator of Bodyguard delivers a nuclear thriller between a submarine and the Pentagon.",
+    "imageAlt": "Official Trinity poster: Gugu Mbatha-Raw and Richard Madden above a submarine, with the line “only on Netflix, December 1”. © Netflix / 20th Television.",
+    "category": "FILM & TV · NETFLIX",
+    "readTime": "3 MIN READ"
+  },
+  "/news/dawn-of-war-4-acces-anticipe-30-novembre": {
+    "title": "DAWN OF WAR 4",
+    "accent": "THREE DAYS EARLY.",
+    "dek": "The Commander Edition of Warhammer 40,000: Dawn of War IV opens this Monday, 30 November, three days before the game’s release on 3 December, on PC via Steam. Both editions share the same global unlock moment.",
+    "imageAlt": "Official Warhammer 40,000: Dawn of War IV visual showing Blood Ravens Space Marines against a burning sky. © Games Workshop / Deep Silver.",
+    "category": "GAMING · WARHAMMER 40,000",
+    "readTime": "3 MIN READ"
+  },
+  "/news/dawn-of-war-4-lancement-3-decembre": {
+    "title": "DAWN OF WAR 4",
+    "accent": "THE RETURN TO KRONUS.",
+    "dek": "Warhammer 40,000: Dawn of War IV launches this 3 December on PC via Steam, three days after its Commander Edition opened. Four factions, including the Adeptus Mechanicus and the Dark Angels, and more than 70 campaign missions.",
+    "imageAlt": "Official Warhammer 40,000: Dawn of War IV artwork: a Blood Ravens Space Marine at the centre, surrounded by Orks, Adeptus Mechanicus and Necrons, above the game logo. © Games Workshop / Deep Silver.",
+    "category": "GAMING · DAWN OF WAR IV",
     "readTime": "3 MIN READ"
   },
   "/news/doom-dark-ages-revelations-slaughter-mode-16-novembre": {
@@ -285,6 +203,22 @@ export const listings = {
     "category": "GAMING · THE GAME AWARDS",
     "readTime": "3 MIN READ"
   },
+  "/news/game-awards-players-voice-ps-blog-votes-2-decembre": {
+    "title": "TWO VOTES",
+    "accent": "BOTH BALLOTS ARE OPEN.",
+    "dek": "The Game Awards Players’ Voice moves to round two on 3 December with ten games, while the PS Blog closes its nineteen categories on 9 December. Two public ballots, two calendars, one month.",
+    "imageAlt": "Official Players’ Voice round one visual: the “Players’ Voice Round 1” title, the ceremony date and a mosaic of the thirty nominated games. © The Game Awards.",
+    "category": "GAMING · PUBLIC AWARDS",
+    "readTime": "3 MIN READ"
+  },
+  "/news/gears-of-war-e-day-saison-2-legacy-1-decembre": {
+    "title": "GEARS E-DAY",
+    "accent": "THE LEGACY SEASON.",
+    "dek": "Gears of War: E-Day season 2, “Legacy”, starts this 1 December on Xbox Series X|S and PC. Cole Train, Baird, Queen Myrrah and General RAAM join multiplayer for the series’ 20th anniversary.",
+    "imageAlt": "Official Gears of War: E-Day season 2 “Legacy” key art: Cole, Baird, Queen Myrrah and General RAAM against an ashen sky, with the title “Legacy”. © Microsoft.",
+    "category": "GAMING · GEARS OF WAR",
+    "readTime": "3 MIN READ"
+  },
   "/news/god-of-war-laufey-report-20-mai-2027": {
     "title": "GOD OF WAR LAUFEY",
     "accent": "FAYE WILL WAIT FOR MAY.",
@@ -300,6 +234,14 @@ export const listings = {
     "imageAlt": "Official visual from Rockstar’s preload post, published on 10 November 2026. © Rockstar Games. Promotional illustration, not a screenshot captured by our team.",
     "category": "GAMING · ROCKSTAR GAMES",
     "readTime": "3 MIN READ"
+  },
+  "/news/gta-6-53-millions-estimations-29-novembre": {
+    "title": "GTA VI",
+    "accent": "53 MILLION?",
+    "dek": "On 20 November Take-Two published the only official GTA VI figures: $3.79 billion in day-one retail sales and 32.5 million units sold before launch. Since then a 53-million figure has been circulating — but it comes from a private analytics firm, not from Rockstar.",
+    "imageAlt": "Official Grand Theft Auto VI cover art, published by Take-Two Interactive with its release of 20 November 2026. © Rockstar Games.",
+    "category": "GAMING · GRAND THEFT AUTO VI",
+    "readTime": "4 MIN READ"
   },
   "/news/gta-6-calendrier-xbox-23-27-novembre": {
     "title": "XBOX RELEASES",
@@ -357,6 +299,14 @@ export const listings = {
     "category": "GAMING · MUSIC EVENT",
     "readTime": "3 MIN READ"
   },
+  "/news/gta-6-time-meilleur-jeu-2026-2-decembre": {
+    "title": "GTA 6",
+    "accent": "BEST GAME OF 2026.",
+    "dek": "TIME puts Grand Theft Auto VI at the top of its ten best games of 2026 list, ahead of 007 First Light and Cairn. The magazine states this is not an award but its newsroom’s ranking.",
+    "imageAlt": "Official Grand Theft Auto VI artwork: Jason and Lucia on a Vice City beach, palm trees and the skyline at sunset. © Rockstar Games.",
+    "category": "GAMING · GTA VI",
+    "readTime": "3 MIN READ"
+  },
   "/news/lightyear-frontier-1-0-4-novembre-2026": {
     "title": "LIGHTYEAR FRONTIER",
     "accent": "HITS 1.0.",
@@ -365,12 +315,44 @@ export const listings = {
     "category": "GAMING · EXPLORATION & FARMING",
     "readTime": "2 MIN READ"
   },
+  "/news/marvels-iron-man-trailer-reveal-3-decembre": {
+    "title": "IRON MAN",
+    "accent": "FIRST TRAILER TONIGHT.",
+    "dek": "The first trailer for Marvel’s Iron Man, EA Motive’s single-player game announced in 2022, airs this 3 December at 5 pm Paris time. The day before, the game’s official account posted a teaser and the first key art.",
+    "imageAlt": "Official Marvel’s Iron Man key art: Iron Man’s red and gold helmet, visor lit, next to the Marvel Iron Man logo. © Marvel / Electronic Arts.",
+    "category": "GAMING · MARVEL",
+    "readTime": "3 MIN READ"
+  },
   "/news/playstation-plus-decembre-2026-jeux-mensuels": {
     "title": "PS PLUS",
     "accent": "DECEMBER REVEALED.",
     "dek": "PlayStation announces the December 2026 Monthly Games: Tony Hawk’s Pro Skater 3+4, Dragon Ball Xenoverse 2 and Amnesia: The Bunker, claimable from 1 December to 4 January.",
     "imageAlt": "Official artwork for the December 2026 PlayStation Plus announcement, published on the PlayStation Blog on 25 November 2026. © Sony Interactive Entertainment. Promotional illustration, not a capture from our newsroom.",
     "category": "GAMING · PLAYSTATION PLUS",
+    "readTime": "3 MIN READ"
+  },
+  "/news/rayman-legends-retold-horaires-3-decembre": {
+    "title": "RAYMAN RETOLD",
+    "accent": "MIDNIGHT ON CONSOLES.",
+    "dek": "Rayman Legends Retold launches on 3 December: midnight local time on PS5, Xbox Series and Switch 2, 4 p.m. UTC on PC. Ubisoft confirms preloading and both editions, at $39.99 and $49.99.",
+    "imageAlt": "Official Rayman Legends Retold artwork: Rayman, Globox, Barbara and Grand Minimus in front of a dragon skull, with the game logo. © Ubisoft Entertainment.",
+    "category": "GAMING · UBISOFT",
+    "readTime": "3 MIN READ"
+  },
+  "/news/silksong-sea-of-sorrow-11-decembre-29-novembre": {
+    "title": "SILKSONG",
+    "accent": "DECEMBER 11.",
+    "dek": "Team Cherry has dated Sea of Sorrow: the first Hollow Knight: Silksong expansion lands on 11 December 2026, free, on every platform the game runs on.",
+    "imageAlt": "Thumbnail of the Hollow Knight: Silksong – Sea of Sorrow launch trailer, published by Team Cherry on 27 November 2026. © Team Cherry.",
+    "category": "GAMING · HOLLOW KNIGHT: SILKSONG",
+    "readTime": "3 MIN READ"
+  },
+  "/news/skate-fin-des-saisons-0-33-1-1-decembre": {
+    "title": "SKATE",
+    "accent": "NO MORE SEASONS.",
+    "dek": "Full Circle and EA are closing the seasonal chapter: skate.’s Season 5 ends on 1 December, the skate.Pass and Tix are going away, and Update 0.33.1 opens the “post-season” era with the S.K.A.T.E. mode and proximity chat.",
+    "imageAlt": "Official visual for skate.’s Update 0.33, showing a skater above a ramp in a winter resort. © Electronic Arts.",
+    "category": "GAMING · SKATE.",
     "readTime": "3 MIN READ"
   },
   "/news/subnautica-2-leap-forward-showcase-28-novembre": {
@@ -381,12 +363,36 @@ export const listings = {
     "category": "GAMING · SUBNAUTICA 2",
     "readTime": "4 MIN READ"
   },
+  "/news/tech/anthropic-ipo-cloture-20-novembre": {
+    "title": "ANTHROPIC",
+    "accent": "NOW ON NASDAQ.",
+    "dek": "Anthropic has closed its initial public offering: 1.127 billion Class A shares at $83, the banks’ option exercised in full — roughly $93.5 billion raised.",
+    "imageAlt": "Official illustration published by Anthropic on its newsroom for its November 2026 initial public offering. © Anthropic.",
+    "category": "TECH · ARTIFICIAL INTELLIGENCE",
+    "readTime": "3 MIN READ"
+  },
   "/news/tech/app-store-connect-descripteurs-age-16-novembre": {
     "title": "APP STORE CONNECT",
     "accent": "AGE RATINGS GET MORE PRECISE.",
     "dek": "From 16 November, Apple announces two new rating descriptors in App Store Connect: shared location and dating/relationships. All apps must have completed these declarations by 12 January 2027.",
     "imageAlt": "Official App Store Connect presentation illustration on Apple Developer. General service visual, not a screenshot of the new rating fields. © Apple.",
     "category": "TECH · APPLE DEVELOPER",
+    "readTime": "3 MIN READ"
+  },
+  "/news/tech/cellgemma-deepmind-1-decembre": {
+    "title": "CELLGEMMA",
+    "accent": "A MODEL IN THE LAB.",
+    "dek": "Google DeepMind releases CellGemma, an Apache 2.0 open model that predicts how cells respond to treatments. A lead against CAR T resistance was tested in the lab, not in humans.",
+    "imageAlt": "Official CellGemma diagram: cell contexts and perturbation types on the left, the model in the centre, predicted differential expression and effects on the right. © Google.",
+    "category": "TECH · ARTIFICIAL INTELLIGENCE",
+    "readTime": "4 MIN READ"
+  },
+  "/news/tech/cirg-cryptography-incident-review-group-30-novembre": {
+    "title": "CIRG",
+    "accent": "THE GROUP, NOT A BREAK.",
+    "dek": "Twenty-one cryptographers have opened the Cryptography Incident Review Group website, which says it wants to frame how a cryptanalytic advance would be disclosed. The group has published no statement and names no broken system.",
+    "imageAlt": "Reproduction of the cirg.org home page text: the group’s mission and the “Forthcoming statement” line. © Cryptography Incident Review Group.",
+    "category": "TECH · CRYPTOGRAPHY",
     "readTime": "3 MIN READ"
   },
   "/news/tech/claude-api-rust-anthropic-25-novembre": {
@@ -396,6 +402,14 @@ export const listings = {
     "imageAlt": "Official share image for Anthropic’s engineering note on moving its Messages API to Rust. © Anthropic.",
     "category": "TECH · AI ENGINEERING",
     "readTime": "4 MIN READ"
+  },
+  "/news/tech/cryptographie-post-quantique-declaration-3-decembre": {
+    "title": "POST-QUANTUM",
+    "accent": "NO IMMEDIATE THREAT.",
+    "dek": "The White House, the NSA and CISA judge that recent advances in artificial intelligence “do not present an immediate and widespread threat” to cryptography, while calling for the post-quantum migration to speed up.",
+    "imageAlt": "Let’s Play editorial card: a night-blue grid background evoking a mathematical lattice, the title “POST-QUANTUM” and the line “No immediate threat”.",
+    "category": "TECH · CYBERSECURITY",
+    "readTime": "3 MIN READ"
   },
   "/news/tech/figma-images-multiples-modeles-18-novembre": {
     "title": "FIGMA AI",
@@ -445,6 +459,14 @@ export const listings = {
     "category": "TECH · BRAIN IMPLANTS",
     "readTime": "3 MIN READ"
   },
+  "/news/tech/nvidia-nemotron-4-super-1-decembre": {
+    "title": "NEMOTRON 4",
+    "accent": "NOT HERE YET.",
+    "dek": "NVIDIA unveiled the Nemotron 4 family and its first model, Super, at GTC Washington, expected in early 2027. No weights or parameter count have been published, and the model is not available.",
+    "imageAlt": "Official NVIDIA visual for the Nemotron 4 model family, with the green NVIDIA logo on a dark background. © NVIDIA.",
+    "category": "TECH · ARTIFICIAL INTELLIGENCE",
+    "readTime": "3 MIN READ"
+  },
   "/news/tech/openai-gpt-6-conception-proteines": {
     "title": "GPT-6",
     "accent": "TAILOR-MADE PROTEINS.",
@@ -485,6 +507,14 @@ export const listings = {
     "category": "TECH · ACCOUNTS & DATA",
     "readTime": "3 MIN READ"
   },
+  "/news/xenoblade-chronicles-3-switch-2-edition-3-decembre": {
+    "title": "XENOBLADE 3",
+    "accent": "A 60-FPS PORT.",
+    "dek": "Xenoblade Chronicles 3 returns this 3 December in a Nintendo Switch 2 Edition: 4K in TV mode, 60 frames per second, a new mode called Heroes’ Vault, and a new hero, Shimmer.",
+    "imageAlt": "Official Xenoblade Chronicles 3 – Nintendo Switch 2 Edition artwork: the six characters seen from behind against a night sky above a field of tall grass, with the game logo. © Nintendo / MONOLITHSOFT.",
+    "category": "GAMING · NINTENDO",
+    "readTime": "3 MIN READ"
+  },
   "/news/zelda-ocarina-of-time-sortie-switch-2-5-novembre": {
     "title": "OCARINA OF TIME",
     "accent": "THE DAY OF RETURN.",
@@ -492,6 +522,20 @@ export const listings = {
     "imageAlt": "Official thumbnail and video: Nintendo of America, presentation of 14 October 2026. Let’s Play fallback card only.",
     "category": "GAMING · NINTENDO SWITCH 2",
     "readTime": "2 MIN READ"
+  },
+  "/reviews/rayman-legends-retold": {
+    "title": "RAYMAN LEGENDS RETOLD",
+    "accent": "THE MAGIC IS BACK.",
+    "dek": "Precise platforming, musical stages and dragons: Chaft rediscovers the magic of Rayman in a modernised version.",
+    "imageAlt": "Official Rayman Legends Retold artwork: Rayman, Globox and Barbara above a dragon, with the game logo. © Ubisoft.",
+    "category": "REVIEW · UBISOFT · PLATFORMER",
+    "readTime": "4 MIN READ",
+    "byline": "BY CHAFT · EDITOR-IN-CHIEF",
+    "kicker": "UBISOFT · PLATFORMER",
+    "detail": "SOLO · LOCAL CO-OP FOR 1–4 PLAYERS",
+    "scoreScope": "Game score",
+    "seoTitle": "Rayman Legends Retold review — Chaft’s verdict — Let’s Play",
+    "seoDescription": "Chaft reviews Rayman Legends Retold: platforming, music, dragon rides and local co-op. His verdict: 9/10."
   }
 };
 export default listings;
