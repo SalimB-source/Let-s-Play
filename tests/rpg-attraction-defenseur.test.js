@@ -83,3 +83,15 @@ test('plusieurs Défenseurs : la cible visible est stable, proche et mise à jou
   proche.defenseur = false;
   assert.equal(attractionsDefenseur(d).get('joueur:a')?.defenseurId, 'gauche');
 });
+
+
+test('les Défenseurs attaquants affichent aussi la priorité du Défenseur adverse', () => {
+  const a = creature('a', { emplacement: 1, mobaLane: 'left', defenseur: true });
+  const garde = creature('garde', { emplacement: 1, mobaLane: 'left', defenseur: true });
+  for (const extra of [{ lignes: true, modeMana: 'essai' }, { moba: mobaNouveau() }]) {
+    const d = duel([a], [garde], extra);
+    const resultat = attractionsDefenseur(d);
+    assert.equal(resultat.get('joueur:a')?.defenseurId, 'garde');
+    assert.equal(resultat.get('sorcier:garde')?.defenseurId, 'a');
+  }
+});

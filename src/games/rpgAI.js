@@ -2964,7 +2964,7 @@ export function choisirActivationIA(duel, cote, options = {}) {
     // Une créature qui n'attaque pas de toute façon (un mur, une créature
     // gelée, une créature qui ne peut pas attaquer) dépense son effet pour
     // rien : elle n'a aucune attaque à perdre. Les autres paient la leur.
-    const gratuite = estDefenseur(entite) || !moteur.rpgPeutAttaquer(entite);
+    const gratuite = !moteur.rpgPeutAttaquer(entite);
     let vautLeCoup = false;
     if (effet.type === 'degats') {
       const kill = montant >= (Number(cible.pv) || 0);

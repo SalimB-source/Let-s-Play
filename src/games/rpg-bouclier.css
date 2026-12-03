@@ -1,5 +1,5 @@
-/* Les Défenseurs gardent leur peinture intacte, sans écusson coloré. Leur
-   contour animé est rendu par RpgContourDefenseur ; la pierre reste lisible. */
+/* Les créatures gardent leur peinture intacte, sans écusson coloré. Leur
+   contour fixe suit leur couleur de carte ; la pierre Défenseur reste distincte. */
 /* Une pulsation douce met en évidence la pierre, sans faire disparaître son
    pictogramme ni animer les autres effets de la carte. */
 .rpg-card-icone[data-effet='defenseur'] .rpg-effet-icone {

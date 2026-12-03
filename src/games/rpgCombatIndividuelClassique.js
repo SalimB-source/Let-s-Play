@@ -123,7 +123,7 @@ export function rpgCiblesIndividuellesClassique(duel, cote, attaquantId) {
 export function rpgCibleIndividuelleClassiqueEncoreLegale(duel, cote, attaquantId, cibleId, cibleeAnnoncee, infiltrationAnnoncee = false) {
   if (!soloClassique(duel, cote) || rpgVainqueur(duel)) return false;
   const attaquant = duel[cote]?.creatures.find((e) => e.id === attaquantId);
-  if (!creature(attaquant) || estDefenseur(attaquant) || (cibleeAnnoncee && !attaquant.coupRapide)) return false;
+  if (!creature(attaquant) || (cibleeAnnoncee && !attaquant.coupRapide)) return false;
   const source = rpgAttaquantPourInfiltration(attaquant, infiltrationAnnoncee);
   const { possibles, directe } = optionsAttaque(duel, cote, source, Boolean(cibleeAnnoncee));
   if (cibleId === null) return directe;

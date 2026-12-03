@@ -1,5 +1,5 @@
-/* Un contour marron continu et fixe identifie les Défenseurs,
-   quelle que soit la proportion de la carte, sans masquer l'illustration. */
+/* Même contour continu et fixe pour toutes les créatures. La couleur de la
+   carte est portée par le trait SVG ; le marron est le repli historique. */
 .rpg-contour-defenseur {
   position: absolute;
   inset: 2px;

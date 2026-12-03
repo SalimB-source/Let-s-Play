@@ -36,7 +36,7 @@ export function attractionsDefenseur(duel) {
       const carte = duelCardById(entite?.carteId);
       // Le lien indique la priorité réelle pour chaque type d'attaque,
       // y compris les tirs, sans changer les règles du moteur.
-      if (!entite || entite.infiltration || estDefenseur(entite) || !carte || carte.kind === 'site') continue;
+      if (!entite || entite.infiltration || !carte || carte.kind === 'site') continue;
       const prioritaires = duel.moba
         ? [...(prioriteDefenseurVisuelle(duel, cote, entite.id)?.prioritaires ?? [])].map((id) => ennemis.find((ennemi) => ennemi.id === id)).filter(Boolean)
         : rpgDefenseursPrioritairesClassique(duel, cote, entite.id);
