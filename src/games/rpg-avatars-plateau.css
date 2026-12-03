@@ -132,6 +132,11 @@
   left: calc(100% + 4px);
   white-space: nowrap;
 }
+/* Le bouclier du sorcier est à gauche de sa jauge de vie : miroir du nôtre. */
+.rpg-battle[data-scene="duel"] .rpg-wizard-plate--ennemi .rpg-jauge-vie .rpg-wizard-plate__shield-value {
+  left: auto;
+  right: calc(100% + 4px);
+}
 @media (prefers-reduced-motion: reduce) {
   .rpg-battle[data-scene="duel"] .rpg-jauge-vie__sable { transition: none; }
 }
@@ -153,6 +158,51 @@
 }
 .rpg-battle[data-scene="duel"] .rpg-wizard-plate:focus-visible { outline: 3px solid #fff0a2; outline-offset: 3px; }
 .rpg-battle[data-scene="duel"] .rpg-wizard-plate__thinking { top: 0; left: calc(100% + 4px); transform: none; }
+
+/* ── Le coffre sort du médaillon ────────────────────────────────────────────
+   L'avatar occupe **toute** la plaque : le compteur d'or, absolu en bas-droit
+   de la plaque, se superposait au portrait. Il vit désormais à côté du
+   médaillon — jamais sur l'avatar, jamais sur la jauge de vie qui passe
+   en-dessous. Le coffre du sorcier est le miroir complet du nôtre (les deux
+   axes : le médaillon adverse est au-dessus et de l'autre côté) : notre coffre
+   en bas-droit du médaillon, son coffre en haut-gauche. */
+.rpg-battle[data-scene="duel"] .rpg-wizard-plate > .rpg-gold-counter {
+  position: absolute;
+  z-index: 15;
+  top: auto;
+  right: auto;
+  left: auto;
+  bottom: 2px;
+}
+/* Notre coffre : à droite du médaillon, contre son bord inférieur. */
+.rpg-battle[data-scene="duel"] .rpg-wizard-plate--joueur > .rpg-gold-counter {
+  left: calc(50% + var(--rpg-vie-bar-width) / 2 + 6px);
+}
+/* Le coffre adverse : miroir complet — en haut à gauche du médaillon. */
+.rpg-battle[data-scene="duel"] .rpg-wizard-plate--ennemi > .rpg-gold-counter {
+  bottom: auto;
+  top: 2px;
+  right: calc(50% + var(--rpg-vie-bar-width) / 2 + 6px);
+}
+/* En paysage au doigt, les deux médaillons s'alignent à gauche de la table :
+   le coffre adverse revient à droite du médaillon pour rester à l'écran. */
+@media (orientation: landscape) {
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-wizard-plate--ennemi > .rpg-gold-counter {
+    bottom: auto;
+    top: 2px;
+    right: auto;
+    left: calc(100% + 4px);
+  }
+}
+/* Sur PC « immersion », le médaillon adverse est collé au coin supérieur gauche
+   : son coffre reste à sa droite, en bas du médaillon, pour ne pas sortir de
+   l'écran ni recouvrir la main cachée qui vit au-dessus d'eux. */
+.rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table > .rpg-wizard-plate--ennemi > .rpg-gold-counter {
+  top: auto;
+  right: auto;
+  bottom: 2px;
+  left: calc(100% + 4px);
+}
 
 /* La main part de la gauche et garde toute la largeur disponible : les cartes
    continuent de se resserrer lorsque la main est chargée. */
