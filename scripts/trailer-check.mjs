@@ -65,6 +65,7 @@ import {
   dailyStories as dailyStories20261018,
   dailyNewsListing as dailyNewsListing20261018,
 } from '../src/news/daily/2026-10-18.js';
+import { dailyStories as dailyStories20261203, dailyNewsListing as dailyNewsListing20261203 } from '../src/news/daily/2026-12-03.js';
 import { dailyStories as dailyStories20261101, dailyNewsListing as dailyNewsListing20261101 } from '../src/news/daily/2026-11-01.js';
 import { dailyStories as dailyStories20261102, dailyNewsListing as dailyNewsListing20261102 } from '../src/news/daily/2026-11-02.js';
 
@@ -219,6 +220,14 @@ const OFFICIAL_CHANNELS = new Set([
   // In a Holidaze (5f1H5Rk9l4o, 15 octobre), déjà admise par ailleurs. Rockstar
   // Games l'était déjà (bande-annonce de lancement rz1B4B2yBZY, 15 octobre).
   'Ubisoft',
+  // Chaînes vérifiées sur les pages YouTube publiques le 03.12.2026 pour
+  // l'édition du 3 décembre : « Dawn of War IV » (chaîne officielle du jeu,
+  // bande-annonce de lancement ynETTaSm3Sg, 30 novembre) et « Nintendo of
+  // America » (présentation de Xenoblade Chronicles 3 – Nintendo Switch 2
+  // Edition, 2ohfoM2k4dI, 26 novembre). Netflix était déjà admise pour la
+  // bande-annonce d'« Orgueil et Préjugés » (KuRYRhP6kag, 28 octobre).
+  'Dawn of War IV',
+  'Nintendo of America',
 ]);
 
 /* -------------------------------------------- 1. Les données des vidéos */
@@ -277,12 +286,14 @@ const read = (file) => readFileSync(path.join(root, file), 'utf8');
 // CurrentNews.jsx ; les cartes du hub donnent les routes réellement publiées
 // (dont la série animée Diablo, servie par le gabarit Blizzard).
 const allDailyStoryKeys = [
+  ...Object.keys(dailyStories20261203),
   ...Object.keys(cultureTechStories20261029), ...Object.keys(gamingStories20261029), ...Object.keys(dailyStories20261018), ...Object.keys(dailyStories20261017),
   ...Object.keys(dailyStories20261016), ...Object.keys(dailyStories20261015),
   ...Object.keys(dailyStories20261101), ...Object.keys(dailyStories20261102),
   ...Object.keys(dailyStories), ...Object.keys(dailyStories20261011),
 ];
 const allDailyListings = [
+  ...dailyNewsListing20261203,
   ...cultureTechListing20261029, ...gamingListing20261029, ...dailyNewsListing20261018, ...dailyNewsListing20261017,
   ...dailyNewsListing20261016, ...dailyNewsListing20261015,
   ...dailyNewsListing20261101, ...dailyNewsListing20261102,

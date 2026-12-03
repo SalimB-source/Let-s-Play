@@ -1597,6 +1597,65 @@ export const articleTrailers = {
           }
       ]
   },
+  "dawn-of-war-4-lancement-3-decembre": {
+      "label": "DAWN OF WAR IV",
+      "meta": "KING ART GAMES · DEEP SILVER",
+      "credit": "Miniature et bande-annonce officielles : Dawn of War IV, « Warhammer 40,000: Dawn of War IV - Launch Trailer », publiée le 30 novembre 2026 sur la chaîne officielle du jeu. © Games Workshop / Deep Silver. Vidéo promotionnelle, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "ynETTaSm3Sg",
+              "kind": "trailer",
+              "title": "Warhammer 40,000: Dawn of War IV - Launch Trailer",
+              "channel": "Dawn of War IV",
+              "note": "Bande-annonce de lancement publiée le 30 novembre 2026 par la chaîne officielle du jeu : elle annonce la sortie mondiale du 3 décembre et l’accès anticipé de la Commander Edition, sans montrer de séquence jouée par notre rédaction.",
+              "verified": "03.12.2026"
+          }
+      ]
+  },
+  "xenoblade-chronicles-3-switch-2-edition-3-decembre": {
+      "label": "XENOBLADE 3",
+      "meta": "NINTENDO · SWITCH 2",
+      "credit": "Miniature et vidéo officielles : Nintendo of America, « Xenoblade Chronicles 3 – Nintendo Switch 2 Edition – Overview Trailer », publiée le 26 novembre 2026. © Nintendo / MONOLITHSOFT. Vidéo promotionnelle, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "2ohfoM2k4dI",
+              "kind": "presentation",
+              "title": "Xenoblade Chronicles 3 – Nintendo Switch 2 Edition – Overview Trailer",
+              "channel": "Nintendo of America",
+              "note": "Vidéo de présentation publiée le 26 novembre 2026 par la chaîne officielle de Nintendo : elle détaille les ajouts de l’édition Switch 2 et confirme la date du 3 décembre. C’est une présentation de l’éditeur, pas une prise en main.",
+              "verified": "03.12.2026"
+          }
+      ]
+  },
+  "marvels-iron-man-trailer-reveal-3-decembre": {
+      "label": "MARVEL’S IRON MAN",
+      "meta": "EA MOTIVE · RÉVÉLATION",
+      "credit": "Key art officielle de Marvel’s Iron Man publiée par le compte officiel du jeu et EA Motive le 2 décembre 2026. © Marvel / Electronic Arts. Aucune vidéo n’est intégrée : le trailer de révélation était diffusé le 3 décembre à 17 h (heure de Paris), après la rédaction de cet article.",
+      "items": [],
+      "pending": "Le trailer de révélation de Marvel’s Iron Man était annoncé pour le 3 décembre 2026 à 8 h PT, soit 17 h à Paris. Nous n’avons pas pu vérifier sa publication sur une chaîne officielle au moment d’écrire ces lignes : la key art et le teaser du 2 décembre sont donc cités en source, sans lecteur intégré."
+  },
+  "cinema/orgueil-et-prejuges-netflix-3-decembre": {
+      "label": "ORGUEIL ET PRÉJUGÉS",
+      "meta": "NETFLIX · DOLLY ALDERTON",
+      "credit": "Miniature et bande-annonce officielles : Netflix, « Pride and Prejudice | Official Trailer | Netflix », publiée le 28 octobre 2026 sur la chaîne du diffuseur. © Netflix. Vidéo promotionnelle, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "KuRYRhP6kag",
+              "kind": "trailer",
+              "title": "Pride and Prejudice | Official Trailer | Netflix",
+              "channel": "Netflix",
+              "note": "Bande-annonce officielle publiée le 28 octobre 2026 par Netflix, qui annonce la mise en ligne du 3 décembre : elle présente la série et ses personnages, elle n’en est pas un extrait.",
+              "verified": "03.12.2026"
+          }
+      ]
+  },
+  "tech/cryptographie-post-quantique-declaration-3-decembre": {
+      "label": "POST-QUANTIQUE",
+      "meta": "CISA · NSA · ONCD",
+      "credit": "Carte éditoriale originale Let’s Play pour l’édition du 3 décembre 2026 ; elle ne représente pas un visuel officiel des agences ou des entreprises citées.",
+      "items": [],
+      "pending": "Ni la CISA, ni la NSA, ni l’Office of the National Cyber Director n’ont publié de vidéo dédiée à ce communiqué conjoint, et la déclaration des huit entreprises est un texte sans support vidéo : l’article s’appuie donc sur les documents liés en source, sans lecteur intégré."
+  },
   "tech/cellgemma-deepmind-1-decembre": {
       "label": "CELLGEMMA",
       "meta": "GOOGLE DEEPMIND · MODÈLE OUVERT",

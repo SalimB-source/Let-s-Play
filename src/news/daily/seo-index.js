@@ -991,5 +991,45 @@ export const dailySeoEntries = {
     "type": "article",
     "published": "2026-12-02",
     "section": "Actualités tech"
+  },
+  "/news/dawn-of-war-4-lancement-3-decembre": {
+    "title": "DAWN OF WAR 4 LE RETOUR DE KRONUS. — Let’s Play",
+    "description": "Warhammer 40 000: Dawn of War IV sort ce 3 décembre sur PC, via Steam, trois jours après l’ouverture de sa Commander Edition. Quatre factions, dont les Adeptus Mechanicus et les Dark Angels, et plus de 70 missions de campagne.",
+    "image": "news/2026-12-03/dawn-of-war-4-lancement.jpg",
+    "type": "article",
+    "published": "2026-12-03",
+    "section": "Actualités gaming"
+  },
+  "/news/xenoblade-chronicles-3-switch-2-edition-3-decembre": {
+    "title": "XENOBLADE 3 UN PORTAGE À 60 IMAGES. — Let’s Play",
+    "description": "Xenoblade Chronicles 3 revient ce 3 décembre dans une édition Nintendo Switch 2 : 4K en mode télévision, 60 images par seconde, un mode inédit, les Arènes des héros, et une nouvelle héroïne, Shimmer.",
+    "image": "news/2026-12-03/xenoblade-chronicles-3-switch-2-edition.jpg",
+    "type": "article",
+    "published": "2026-12-03",
+    "section": "Actualités gaming"
+  },
+  "/news/marvels-iron-man-trailer-reveal-3-decembre": {
+    "title": "IRON MAN PREMIER TRAILER CE SOIR. — Let’s Play",
+    "description": "Le premier trailer de Marvel’s Iron Man, le jeu solo d’EA Motive annoncé en 2022, est diffusé ce 3 décembre à 17 h, heure de Paris. La veille, le compte officiel du jeu a publié un teaser et la première key art.",
+    "image": "news/2026-12-03/marvels-iron-man-keyart.jpg",
+    "type": "article",
+    "published": "2026-12-03",
+    "section": "Actualités gaming"
+  },
+  "/news/cinema/orgueil-et-prejuges-netflix-3-decembre": {
+    "title": "ORGUEIL ET PRÉJUGÉS SIX ÉPISODES. — Let’s Play",
+    "description": "Netflix met en ligne ce 3 décembre son Orgueil et Préjugés en six épisodes, écrit par Dolly Alderton et réalisé par Euros Lyn, avec Emma Corrin en Elizabeth Bennet et Jack Lowden en Mr Darcy.",
+    "image": "news/2026-12-03/orgueil-et-prejuges-netflix.jpg",
+    "type": "article",
+    "published": "2026-12-03",
+    "section": "Actualités cinéma"
+  },
+  "/news/tech/cryptographie-post-quantique-declaration-3-decembre": {
+    "title": "POST-QUANTIQUE PAS DE MENACE IMMÉDIATE. — Let’s Play",
+    "description": "La Maison-Blanche, la NSA et la CISA jugent que les progrès récents de l’intelligence artificielle « ne présentent pas de menace immédiate et généralisée » pour la cryptographie, tout en appelant à accélérer la migration post-quantique.",
+    "image": "news/2026-12-03/tech-post-quantique-declaration.jpg",
+    "type": "article",
+    "published": "2026-12-03",
+    "section": "Actualités tech"
   }
 };
