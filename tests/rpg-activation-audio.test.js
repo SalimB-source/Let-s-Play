@@ -5,12 +5,15 @@ import { rpgSonActivationCreature, rpgSonsResolutionCombat, RPG_MELEE_SFX } from
 import { rpgNouveauDuel, rpgJouerCreature, rpgActiverCapacite, rpgReprendreActivationApresFlash } from '../src/games/rpgDuel.js';
 
 const scene = { joueur: { creatures: [{ id: 'allié' }] }, sorcier: { creatures: [{ id: 'adverse' }] } };
-test('effet ciblant une créature adverse : pas d’épée, même en cible secondaire', () => {
+test('effets activés : aucun son de frappe, quelle que soit la cible', () => {
   assert.equal(rpgSonActivationCreature(scene, 'joueur', 'adverse'), null);
   assert.equal(rpgSonActivationCreature(scene, 'joueur', 'allié', 'adverse'), null);
   assert.equal(rpgSonActivationCreature(scene, 'sorcier', 'allié'), null);
-  assert.equal(rpgSonActivationCreature(scene, 'joueur', 'allié'), RPG_MELEE_SFX);
-  assert.equal(rpgSonActivationCreature(scene, 'joueur', 'sorcier'), RPG_MELEE_SFX);
+  assert.equal(rpgSonActivationCreature(scene, 'joueur', 'allié'), null);
+  assert.equal(rpgSonActivationCreature(scene, 'joueur', 'sorcier'), null);
+  for (const cote of ['joueur', 'sorcier']) for (const cible of [null, undefined, 'allié', 'adverse', 'joueur', 'sorcier']) {
+    assert.equal(rpgSonActivationCreature(scene, cote, cible), null);
+  }
   assert.deepEqual(rpgSonsResolutionCombat({ paires: [['a', 'b']] }).map(s => s.nom), [RPG_MELEE_SFX]);
 });
 

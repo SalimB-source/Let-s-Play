@@ -43,11 +43,15 @@ test('styles effectifs : la barre reste fixe pour chaque écran de menu', () => 
 });
 
 
-test('navigation agrandie : libellés et zones tactiles conservés sur petit écran', () => {
+test('navigation mobile : tous les onglets visibles, sans défilement horizontal', () => {
   assert.match(css, /--rpg-navigation-hauteur:\s*88px/);
   assert.match(css, /--rpg-navigation-hauteur:\s*84px/);
   assert.match(css, /min-height:\s*64px/);
-  assert.match(css, /min-width:\s*80px/);
+  assert.match(css, /--rpg-navigation-hauteur:\s*152px/);
+  assert.match(css, /grid-template-columns:\s*repeat\(9, minmax\(0, 1fr\)\)/);
+  assert.match(css, /grid-template-columns:\s*repeat\(5, minmax\(0, 1fr\)\)/);
+  assert.match(css, /grid-column:\s*span 2/);
+  assert.match(css, /overflow:\s*hidden;\s*overscroll-behavior:\s*none/);
   assert.match(css, /overflow-x:\s*auto/);
   assert.match(css, /button:focus-visible/);
 });

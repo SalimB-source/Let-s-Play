@@ -12,8 +12,8 @@ test('les plateaux classiques et Conquête ont une ambiance locale déterministe
   assert.equal(rpgAmbiancePlateau('table-des-heures'), 'braise');
 });
 
-test('alerte à un quart de vie, puis extinction après soin ou défaite', () => {
-  for (const [pv, max, critique] of [[25, 25, false], [7, 25, false], [6, 25, true], [5, 20, true], [1, 20, true], [0, 20, false], [-1, 20, false], [1, 0, false], [NaN, 20, false]]) assert.equal(rpgVieCritique(pv, max), critique, `${pv}/${max}`);
+test('alerte strictement sous 10 PV, puis extinction après soin ou défaite', () => {
+  for (const [pv, max, critique] of [[25, 25, false], [10, 25, false], [10, 100, false], [9, 25, true], [9, 100, true], [7, 25, true], [6, 25, true], [5, 20, true], [1, 20, true], [0, 20, false], [-1, 20, false], [1, 0, false], [NaN, 20, false], [Infinity, 25, false], [1, NaN, false]]) assert.equal(rpgVieCritique(pv, max), critique, `${pv}/${max}`);
 });
 
 test('les particules d’une hybride alternent ses éléments, avec repli neutre', () => {
