@@ -47,10 +47,10 @@ test('navigation mobile : tous les onglets visibles, sans défilement horizontal
   assert.match(css, /--rpg-navigation-hauteur:\s*88px/);
   assert.match(css, /--rpg-navigation-hauteur:\s*84px/);
   assert.match(css, /min-height:\s*64px/);
-  assert.match(css, /--rpg-navigation-hauteur:\s*152px/);
+  assert.match(css, /--rpg-navigation-hauteur:\s*64px/);
   assert.match(css, /grid-template-columns:\s*repeat\(9, minmax\(0, 1fr\)\)/);
-  assert.match(css, /grid-template-columns:\s*repeat\(5, minmax\(0, 1fr\)\)/);
-  assert.match(css, /grid-column:\s*span 2/);
+  assert.match(css, /grid-template-rows:\s*minmax\(0, 1fr\)/);
+  assert.doesNotMatch(css, /grid-template-rows:\s*repeat\(2|grid-column:\s*span 2/);
   assert.match(css, /overflow:\s*hidden;\s*overscroll-behavior:\s*none/);
   assert.match(css, /overflow-x:\s*auto/);
   assert.match(css, /button:focus-visible/);
@@ -69,4 +69,53 @@ test('accueil mobile : diaporama avant les modes et quêtes, sans modifier les a
   assert.match(mobile, /\.rpg-quests-jour\s*\{[^}]*grid-row:\s*3/s);
   assert.match(mobile, /min-height:\s*230px/);
   assert.match(mobile, /:not\(\.rpg-mode-menu__play--full\)/);
+});
+
+test('styles mobiles : neuf boutons rapprochés sur une rangée de 320 à 1000 px, noms accessibles conservés', () => {
+  const battle = readFileSync(new URL('../src/games/rpg-battle.css', import.meta.url), 'utf8');
+  const analyse = new JSDOM(`<style>${css}</style>`);
+  // JSDOM ne calcule pas les media queries : appliquer les règles correspondant
+  // au viewport avant de contrôler la cascade (y compris les styles hérités).
+  const regles = [...analyse.window.document.styleSheets[0].cssRules];
+  const pourEcran = (width, height) => regles.flatMap(rule => {
+    if (!rule.conditionText) return [rule.cssText];
+    const correspond = rule.conditionText.split(',').some(query => {
+      const limites = [...query.matchAll(/\(max-(width|height):\s*(\d+)px\)/g)];
+      return limites.every(([, axe, max]) => (axe === 'width' ? width : height) <= Number(max))
+        && (!query.includes('orientation: portrait') || height >= width)
+        && (!query.includes('orientation: landscape') || width > height);
+    });
+    return correspond ? [...rule.cssRules].map(r => r.cssText) : [];
+  }).join('\n');
+  try {
+    for (const [width, height] of [[320, 568], [360, 800], [390, 844], [600, 900], [601, 900], [844, 390], [1000, 700]]) {
+      const classes = ['', 'rpg-mode-menu__souk', '', 'rpg-mode-menu__progression', 'rpg-mode-menu__apprendre', 'rpg-mode-menu__profil', '', 'rpg-mode-menu__messagerie', 'rpg-mode-menu__jouer'];
+      const noms = ['Deck', 'Souk', 'Catalogue', 'Progression', 'Apprendre à jouer', 'Profil', 'Paramètres', 'Messagerie', 'Jouer'];
+      const boutons = noms.map((nom, i) => `<button class="${classes[i]}" aria-label="${nom}"><span class="${i === 4 ? 'rpg-mode-menu__apprendre-icone' : 'rpg-mode-menu__icone-3d'}"></span><span class="${i === 4 ? 'rpg-mode-menu__apprendre-texte' : 'rpg-mode-menu__onglet-libelle'}">${nom}</span></button>`).join('');
+      const dom = new JSDOM(`<style>${battle}\n${pourEcran(width, height)}</style><div class="rpg-battle"><section class="rpg-mode-menu"><header class="rpg-mode-menu__header"><nav class="rpg-mode-menu__switch">${boutons}</nav></header></section></div>`);
+      try {
+        const doc = dom.window.document;
+        const style = el => dom.window.getComputedStyle(el);
+        const nav = doc.querySelector('nav');
+        const grille = style(nav);
+        assert.equal(grille.display, 'grid', `${width} : une grille compacte`);
+        assert.equal(grille.gridTemplateColumns, 'repeat(9, minmax(0, 1fr))');
+        assert.equal(grille.gridTemplateRows, 'minmax(0, 1fr)');
+        assert.equal(grille.gap, width <= 600 ? '1px' : '2px');
+        assert.equal(grille.overflow, 'hidden', 'pas de défilement de la barre');
+        assert.equal(style(doc.querySelector('.rpg-mode-menu')).getPropertyValue('--rpg-navigation-hauteur'), width <= 600 ? '64px' : height <= 540 && width > height ? '80px' : '84px');
+        assert.equal(nav.children.length, 9);
+        for (const [index, bouton] of [...nav.children].entries()) {
+          const effectif = style(bouton);
+          assert.equal(effectif.display, 'flex', `${width} : ${noms[index]} reste visible`);
+          assert.equal(parseFloat(effectif.minWidth), 0);
+          assert.equal(effectif.minHeight, width <= 600 ? '48px' : '64px');
+          assert.ok(!effectif.gridColumn.includes('span'), 'Jouer ne force plus une deuxième rangée');
+          assert.equal(bouton.getAttribute('aria-label'), noms[index]);
+          const libelle = bouton.lastElementChild;
+          assert.equal(style(libelle).display, width <= 600 && index !== 8 ? 'none' : 'block');
+        }
+      } finally { dom.window.close(); }
+    }
+  } finally { analyse.window.close(); }
 });

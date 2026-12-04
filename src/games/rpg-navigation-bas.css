@@ -176,15 +176,16 @@
 .rpg-battle .rpg-mode-menu--reprise .rpg-mode-menu__content { padding-bottom: calc(var(--rpg-navigation-hauteur) + 80px + env(safe-area-inset-bottom, 0px)); }
 .rpg-battle .rpg-mode-menu--reprise .rpg-mode-menu__footer { padding-bottom: 12px; }
 
-/* Tous les onglets restent visibles : une grille sans défilement, avec
-   deux rangées sur les téléphones étroits pour conserver les cibles tactiles. */
+/* Neuf onglets sur une seule rangée, sans défilement horizontal.
+   Les espacements sont réduits sur mobile, pas le nombre de raccourcis. */
 @media (max-width: 1000px) {
   .rpg-battle .rpg-mode-menu { --rpg-navigation-hauteur: 84px; }
   .rpg-battle .rpg-mode-menu__header .rpg-mode-menu__switch {
     display: grid;
     grid-template-columns: repeat(9, minmax(0, 1fr));
-    gap: 4px;
-    padding: 6px 8px;
+    grid-template-rows: minmax(0, 1fr);
+    gap: 2px;
+    padding: 6px 4px;
     overflow: hidden;
     overscroll-behavior: none;
   }
@@ -268,15 +269,37 @@
   }
 }
 
-/* Neuf onglets, sans en masquer un : Jouer occupe les deux dernières cases.
-   La même hauteur réserve l'espace du contenu et du raccourci de reprise. */
+/* Téléphones étroits : icônes rapprochées plutôt que deux rangées.
+   Les noms accessibles et les pastilles sont conservés ; Jouer reste nommé.
+   Le contenu et le bouton Reprendre réservent cette même hauteur compacte. */
 @media (max-width: 600px) {
-  .rpg-battle .rpg-mode-menu { --rpg-navigation-hauteur: 152px; }
+  .rpg-battle .rpg-mode-menu { --rpg-navigation-hauteur: 64px; }
   .rpg-battle .rpg-mode-menu__header .rpg-mode-menu__switch {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    padding: 4px;
   }
+  .rpg-battle .rpg-mode-menu__header .rpg-mode-menu__switch button,
+  .rpg-battle .rpg-mode-menu__header .rpg-mode-menu__switch button:not(.rpg-mode-menu__jouer):not(.rpg-mode-menu__apprendre),
+  .rpg-battle .rpg-mode-menu__header .rpg-mode-menu__switch button.rpg-mode-menu__apprendre,
   .rpg-battle .rpg-mode-menu__header .rpg-mode-menu__switch button.rpg-mode-menu__jouer {
-    grid-column: span 2;
+    min-height: 48px;
+    padding: 4px 0;
+    box-sizing: border-box;
+    font-size: 9px;
+  }
+  .rpg-battle .rpg-mode-menu__header .rpg-mode-menu__switch button:not(.rpg-mode-menu__jouer) span.rpg-mode-menu__onglet-libelle,
+  .rpg-battle .rpg-mode-menu__header .rpg-mode-menu__switch button.rpg-mode-menu__profil span.rpg-mode-menu__onglet-libelle,
+  .rpg-battle .rpg-mode-menu__header .rpg-mode-menu__switch button.rpg-mode-menu__apprendre .rpg-mode-menu__apprendre-texte {
+    display: none;
+  }
+  .rpg-battle .rpg-mode-menu__header .rpg-mode-menu__switch button.rpg-mode-menu__jouer span.rpg-mode-menu__onglet-libelle {
+    font-size: 9px;
+    white-space: nowrap;
+  }
+  .rpg-battle .rpg-mode-menu__header .rpg-mode-menu__switch .rpg-mode-menu__icone-3d,
+  .rpg-battle .rpg-mode-menu__header .rpg-mode-menu__switch .rpg-mode-menu__apprendre-icone {
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
   }
 }
