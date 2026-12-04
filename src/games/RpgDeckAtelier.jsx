@@ -883,7 +883,7 @@ export function RpgDeckAtelier({
               <p className="rpg-atelier__mini-stats">
                 <span title="Créatures et héros">⚔ <b>{statsTypes.creatures}</b> créat.</span>
                 <span aria-hidden="true">·</span>
-                <span title="Magies rapides et sorcelleries">✦ <b>{statsTypes.magies}</b> magies</span>
+                <span title="Sorcelleries — uniquement pendant votre tour">✦ <b>{statsTypes.magies}</b> magies</span>
                 <span aria-hidden="true">·</span>
                 <span title="Armes">🗡 <b>{statsTypes.armes}</b> armes</span>
                 <span title="Sites légendaires">⌛ <b>{statsTypes.sites}</b> sites</span>
