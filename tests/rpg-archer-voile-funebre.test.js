@@ -62,7 +62,7 @@ for (const moba of [false, true]) for (const side of ['joueur', 'sorcier']) {
     assert.ok(resoudre(d, side).ok);
     assert.equal(cible.pv, 6); assert.equal(archer.pv, 1, 'pas de riposte de mêlée sur ce tir');
     assert.equal(peutViserEnCombat(cible, archer), true, 'l’archer a perdu son invisibilité');
-    assert.ok(!cibles(d, adv, cible.id, 'left').cibles.includes(archer.id), 'le Chien du guet reste Défenseur : pas d’attaque contre À distance');
+    assert.ok(cibles(d, adv, cible.id, 'left').cibles.includes(archer.id), 'sans Défenseur, le Chien du guet peut attaquer l’archer révélé');
     if (moba) assert.ok(m.rpgMobaPlacementCoherent(d));
   });
 }
