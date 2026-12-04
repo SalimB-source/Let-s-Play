@@ -4476,8 +4476,12 @@ function ouvrirCale(duel, cote, entite, { enJeu = false } = {}) {
   const offset = { left: 0, center: 2, right: 3 }[voieOrigine?.id];
   const ancienSlot = slots && Number.isInteger(prisonniere.emplacement) ? prisonniere.emplacement - offset : -1;
   const slotMoba = slots ? (slots[ancienSlot] === null ? ancienSlot : slots.indexOf(null)) : -1;
+  const prefere = duel.moba ? offset + slotMoba : prisonniere?.emplacement;
   if (enJeu && prisonniere && placesLibresChamp(duel, coteProprietaire) > 0 && (!duel.moba || slotMoba >= 0)
-    && (!lignesActives(duel) || duel.moba || emplacementRenfort(duel, coteProprietaire, null, cardById(prisonniere.carteId)))) {
+    && (!lignesActives(duel) || duel.moba || emplacementRenfort(duel, coteProprietaire, null, cardById(prisonniere.carteId)))
+    // Choisir avant de remettre la détenue sur le champ : son ancienne case
+    // ne doit pas masquer une créature qui l’occupe désormais.
+    && (duel.modeMana !== RPG_MODE_MANA_ESSAI || placerDansEmplacement(duel, coteProprietaire, prisonniere, prefere))) {
     // La détenue reprend sa présence : ses statistiques sont celles de la
     // prise, ses auras déjà comptées dans ses chiffres (`auraSableBonus` et
     // consorts), donc `rafraichirAuras` ne les comptera pas deux fois. Seul
@@ -4493,9 +4497,11 @@ function ouvrirCale(duel, cote, entite, { enJeu = false } = {}) {
     prisonniere.aActiveEffetCeTour = false;
     prisonniere.reponseEngagee = false;
     prisonniere.contrePrepare = false;
+    // Une ancienne avancée ne déplace pas le retour dans le camp adverse.
+    delete prisonniere.campPose;
+    delete prisonniere.avancee;
+    delete prisonniere.caseChoisie;
     camp.creatures.push(prisonniere);
-    const prefere = duel.moba ? offset + slotMoba : prisonniere.emplacement;
-    placerDansEmplacement(duel, coteProprietaire, prisonniere, Number.isInteger(prefere) ? prefere : null);
     if (duel.moba && !mobaPlacer(duel.moba, coteProprietaire, voieOrigine.id, slotMoba, prisonniere.id).ok) throw new Error('Retour de cale MOBA incohérent');
     duel.log.push(`La cale de ${entite.name} s’ouvre : ${cale.name} revient en jeu avec ${prisonniere.atk}/${prisonniere.def} — sa prise, pas une arrivée.`);
     return true;
