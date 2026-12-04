@@ -1,3 +1,4 @@
+import { porteurEquipementPertinentIA } from './rpgEquipementIA.js';
 import { possedeClairvoyance, peutViserEnCombat } from './rpgClairvoyance.js';
 import { equipementRetire } from './rpgEquipementsRetires.js';
 import { sortTransfere } from './rpgSortsTransferes.js';
@@ -649,7 +650,8 @@ function meilleureCibleArme(duel, cote, carte) {
   // ne se confie pas à un mourant : le porteur doit survivre à la morsure.
   const morsure = Math.max(0, Number(carte?.blessurePorteur) || 0);
   const candidates = duel[cote].creatures
-    .filter((entite) => !entite.mur && !entite.arme && moteur.rpgArmeCompatible(carte, entite)
+    .filter((entite) => porteurEquipementPertinentIA(entite, carte)
+      && !entite.mur && !entite.arme && moteur.rpgArmeCompatible(carte, entite)
       && !estProtegee(entite, couleurs) && (entite.pv ?? 0) > morsure);
   // Une arme à défense négative dont la mort du porteur déclenche un gain
   // (le Licou du chien de sable, +1/−1) ne cherche pas le meilleur bras :
@@ -681,9 +683,10 @@ function meilleureCibleArme(duel, cote, carte) {
 }
 
 /** Meilleure créature amie pour un renfort ciblé (bouclier…) : la plus précieuse. */
-function meilleureCibleAmie(duel, cote, carte, sourceId = null) {
+function meilleureCibleAmie(duel, cote, carte, sourceId = null, equipement = carte) {
   const couleurs = cardColors(carte);
   return duel[cote].creatures
+    .filter((entite) => !['arme', 'equiper-cimetiere'].includes(carte.effet?.type) || porteurEquipementPertinentIA(entite, equipement))
     .filter((entite) => !estProtegee(entite, couleurs) && !horsDAtteinteDuSort(entite, carte))
     .filter((entite) => !carte.arrivee?.donneDefenseur || (entite.id !== sourceId && duelCardById(entite.carteId)?.kind !== 'site'))
     .filter((entite) => carte.effet?.type !== 'arme' || entite.pv + (carte.effet.def ?? 0) > 0)
@@ -1512,7 +1515,7 @@ function scoreCarte(duel, cote, carte, profil, rng, ciblesCondamnees = null) {
     }
     if (effet.type === 'equiper-cimetiere') {
       const armeId = [...camp.cimetiere].reverse().find((id) => carteEstArme(armeById(id) ?? magieById(id)));
-      const cibleId = meilleureCibleAmie(duel, cote, carte);
+      const cibleId = meilleureCibleAmie(duel, cote, carte, null, cardById(armeId));
       const porteur = camp.creatures.find((entite) => entite.id === cibleId);
       if (!armeId || !porteur || porteur.mur) return null;
       return { score: 4, cibleId, cibleAllieeId: armeId };
@@ -2950,7 +2953,7 @@ export function choisirActivationIA(duel, cote, options = {}) {
         // Ne pas dépenser la capacité sur une arme qui tuerait son porteur.
         const cout = Math.max(0, Number(arme.blessurePorteur) || 0)
           + Math.max(0, -(Number(arme.effet?.def) || 0));
-        const porteur = porteurs.find((candidate) => candidate.pv > cout);
+        const porteur = porteurs.find((candidate) => candidate.pv > cout && porteurEquipementPertinentIA(candidate, arme));
         if (porteur) return { entiteId: entite.id, cibleId: porteur.id, armeCarteId };
       }
       continue;

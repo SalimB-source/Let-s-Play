@@ -1,3 +1,4 @@
+import { porteurEquipementPertinentIA } from './rpgEquipementIA.js';
 import { candidatsRenfortChoisi } from './rpgRenforts.js';
 import { sortTransfere } from './rpgSortsTransferes.js';
 /** Small, lane-aware policy. All moves are still resolved by the MOBA adapter;
@@ -100,7 +101,7 @@ export function rpgMobaChoisirActivationIA(duel, side = 'sorcier') {
       } else {
         const arme = cardById(choix.armeCarteId);
         const prix = Math.max(0, Number(arme?.blessurePorteur) || 0) + Math.max(0, -(Number(arme?.effet?.def) || 0));
-        if (!cible || cible.pv <= prix) continue;
+        if (!cible || cible.pv <= prix || !porteurEquipementPertinentIA(cible, arme)) continue;
         score = 3 + (Number(arme?.bonus?.atk) || 0) + (Number(arme?.bonus?.def) || 0);
       }
       if (score > 0 && (!meilleur || score > meilleur.score)) meilleur = { sourceId: source.id, choix, score };
@@ -332,7 +333,7 @@ function rpgMobaChoisirMagieIASurCopie(duel, side = 'sorcier', reaction = false)
     if (id === 'rempart-de-dunes' && !(reaction && (duel.combatDeclare?.cote === enemy || duel.mobaSortEnAttente?.cote === enemy))) continue;
     let targets = [];
     if (MOBA_ARMES.includes(id)) {
-      targets = allies.map((e) => [e.id, null]);
+      targets = allies.filter((e) => porteurEquipementPertinentIA(e, card)).map((e) => [e.id, null]);
       if (id === 'lame-des-ergs') targets.push(...places.flatMap((lane) => lane.slots[side].flatMap((entry, slot) => entry === null ? [[null, lane.id, null, null, slot]] : [])));
     }
     else if (MOBA_MAGIES_REANIMATION.includes(id)) targets = places.flatMap((lane) => lane.slots[side].flatMap((entry, slot) => entry === null ? [[null, lane.id, null, null, slot]] : []));
