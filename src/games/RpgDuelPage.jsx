@@ -110,6 +110,7 @@ import './rpg-navigation-bas.css';
 import './rpg-or.css';
 import './rpg-main-eventail-mobile.css';
 import './rpg-main-eventail-pc.css';
+import './rpg-rail-identite-pc.css';
 import { ManaCost, RpgGoldCounter } from './RpgOr.jsx';
 import { rpgProchainRevenuOr } from './rpgRevenuOr.js';
 import { CompteurCarte, PlaqueVie } from './RpgVieCompteurs.jsx';
