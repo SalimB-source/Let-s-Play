@@ -2207,7 +2207,7 @@ export function terrainById(id) {
 }
 
 /**
- * Les magies — les sorts du set : payées en mana, résolues puis
+ * Les magies — les sorts du set : payées en or, résolues puis
  * consommées. Comme à Magic, certaines ciblent les créatures,
  * d'autres (parfois) les sorciers.
  */
@@ -2215,7 +2215,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
   ...RPG_ASCENSION_SUPPORT_SPELLS,
   ...RPG_SORTS_INVOCATION,
   {
-    id: 'memoire-de-l-armurerie', name: 'Mémoire de l’armurerie', element: 'sable', kind: 'magie',
+    id: 'memoire-de-l-armurerie', cost: 4, name: 'Mémoire de l’armurerie', element: 'sable', kind: 'magie',
     typeLine: 'Sorcellerie — Sable',  rarity: 'rare', cibles: ['creature-amie'],
     effet: { type: 'equiper-cimetiere', cible: 'creature-amie' },
     text: 'Équipez une créature alliée ciblée avec une arme de votre cimetière.',
@@ -2265,7 +2265,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     flavor: 'Le fer retourne au feu ; la main qui le tenait reste vide.',
   },
   {
-    id: 'eau-de-la-source',
+    id: 'eau-de-la-source', cost: 2,
     name: 'Eau de la source',
     element: 'eau',
     kind: 'magie',
@@ -2280,7 +2280,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     flavor: 'Elle a le goût d’avant le sable.',
   },
   {
-    id: 'rapport-du-greffier',
+    id: 'rapport-du-greffier', cost: 3,
     name: 'Rapport du greffier',
     element: 'sable',
     kind: 'magie',
@@ -2294,7 +2294,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     flavor: 'Toute demande reçoit sa réponse. Écrite deux fois.',
   },
   {
-    id: 'lame-de-mer',
+    id: 'lame-de-mer', cost: 4,
     name: 'Lame de mer',
     element: 'eau',
     kind: 'magie',
@@ -2335,7 +2335,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     flavor: 'Le vent bâtit plus vite que les maçons, et il emporte aussi vite.',
   },
   {
-    id: 'tempete-de-sable',
+    id: 'tempete-de-sable', cost: 4,
     name: 'Tempête de sable',
     element: 'sable',
     kind: 'magie',
@@ -2391,7 +2391,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
       flavor: 'Elle heurte le récif avant même la côte.',
     },
     {
-      id: 'reanimation', name: 'Réanimation', element: 'sable', kind: 'magie',
+      id: 'reanimation', cost: 6, name: 'Réanimation', element: 'sable', kind: 'magie',
       typeLine: 'Sorcellerie — Sable', art: 'reanimation',  rarity: 'rare',
       cibles: ['soi'],
       effet: { type: 'reanimation' },
@@ -2399,7 +2399,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
       flavor: 'Le sable rend tout, tôt ou tard.',
     },
   {
-    id: 'nuage-de-cendres',
+    id: 'nuage-de-cendres', cost: 4,
     name: 'Nuage de cendres',
     element: 'braise',
     kind: 'magie',
@@ -2419,7 +2419,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     flavor: 'Le vent tourne ; la poussière devient un voile brûlant.',
   },
   {
-    id: 'vent-rouge',
+    id: 'vent-rouge', cost: 3,
     name: 'Vent rouge',
     element: 'braise',
     colors: ['braise', 'sable'],
@@ -2452,7 +2452,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     flavor: 'Le ciel se fend ; le marteau a parlé.',
   },
   {
-    id: 'mur-de-boucliers',
+    id: 'mur-de-boucliers', cost: 3,
     name: 'Mur de boucliers',
     element: 'neige',
     kind: 'magie',
@@ -2466,7 +2466,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     flavor: 'Épaule contre épaule, le clan devient une muraille.',
   },
   {
-    id: 'festin-des-vaillants',
+    id: 'festin-des-vaillants', cost: 3,
     name: 'Festin des vaillants',
     element: 'neige',
     kind: 'magie',
@@ -2483,7 +2483,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     flavor: 'On boit au souvenir de ceux qui ne reviendront pas.',
   },
   {
-    id: 'brume-du-fjord',
+    id: 'brume-du-fjord', cost: 2,
     name: 'Brume du fjord',
     element: 'neige',
     kind: 'magie',
@@ -2497,7 +2497,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     flavor: 'La brume mord d’abord les chevilles ; le froid prend le reste.',
   },
   {
-    id: 'hurlement-du-blizzard',
+    id: 'hurlement-du-blizzard', cost: 4,
     name: 'Hurlement du blizzard',
     element: 'neige',
     kind: 'magie',
@@ -2570,7 +2570,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     flavor: 'La meute choisit sa proie ; la proie n’a pas son mot à dire.',
   },
   {
-    id: 'verglas',
+    id: 'verglas', cost: 5,
     name: 'Verglas',
     element: 'neige',
     kind: 'magie',
@@ -2584,7 +2584,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     flavor: 'D’abord la grêle, puis le silence : le fjord se couvre de statues.',
   },
   {
-    id: 'defi-du-jarl',
+    id: 'defi-du-jarl', cost: 2,
     name: 'Défi du Jarl',
     element: 'neige',
     kind: 'magie',
@@ -2598,7 +2598,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     flavor: 'Refuser le défi, c’est déjà mourir.',
   },
   {
-    id: 'embuscade',
+    id: 'embuscade', cost: 3,
     name: 'Embuscade',
     element: 'neige',
     kind: 'magie',
@@ -2620,7 +2620,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
   // demande pas de quel côté du fjord on se bat. Le sort tue les petites
   // créatures des deux camps ; il ne se lance que quand ce compte-là penche.
   {
-    id: 'grand-hiver',
+    id: 'grand-hiver', cost: 3,
     name: 'Le Grand Hiver',
     element: 'neige',
     kind: 'magie',
@@ -2634,7 +2634,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     flavor: 'Le froid ne demande jamais de quel camp vous êtes.',
   },
   {
-    id: 'tempete-de-foudre-et-de-givre',
+    id: 'tempete-de-foudre-et-de-givre', cost: 5,
     name: 'Tempête de foudre et de givre',
     element: 'neige',
     colors: ['neige', 'braise'],
@@ -2718,7 +2718,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     flavor: 'La mer reprend toujours ce qui s’avance trop près du bord.',
   },
   {
-    id: 'courant-de-retour',
+    id: 'courant-de-retour', cost: 4,
     name: 'Courant de retour',
     element: 'eau',
     kind: 'magie',
@@ -2743,7 +2743,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     flavor: 'La nuit protège ceux qui veillent sous son croissant.',
   },
   {
-    id: 'ressac-de-la-lune-noire', set: 'soldats-de-la-lune', name: 'Ressac de la lune noire',
+    id: 'ressac-de-la-lune-noire', cost: 6, set: 'soldats-de-la-lune', name: 'Ressac de la lune noire',
     element: 'eau', colors: ['eau', 'tenebres'],
     kind: 'magie', typeLine: 'Sorcellerie — Eau et Ténèbres',
      rarity: 'inhabituelle', cibles: ['toutes-autres'],

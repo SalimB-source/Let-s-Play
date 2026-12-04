@@ -370,7 +370,7 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
 
 export const RPG_LETTRES_DE_MARQUE_MAGIES = [
   carte({
-    id: 'lettre-de-marque',
+    id: 'lettre-de-marque', cost: 3,
     name: 'Lettre de marque',
     element: 'sable',
     colors: ['sable', 'eau'],
@@ -408,7 +408,7 @@ export const RPG_LETTRES_DE_MARQUE_MAGIES = [
     flavor: 'Le pilote connaît le sable sous la vague ; la vague, elle, ne prévient pas.',
   }),
   carte({
-    id: 'le-routier',
+    id: 'le-routier', cost: 2,
     name: 'Le Routier',
     element: 'eau',
     kind: 'magie',
@@ -424,7 +424,7 @@ export const RPG_LETTRES_DE_MARQUE_MAGIES = [
     flavor: 'Les routes de la mer se copient à la main, jamais à l’imprimé.',
   }),
   carte({
-    id: 'le-grand-debarquement',
+    id: 'le-grand-debarquement', cost: 4,
     name: 'Le Grand Débarquement',
     element: 'sable',
     colors: ['sable', 'eau'],

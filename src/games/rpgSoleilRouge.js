@@ -264,7 +264,7 @@ export const RPG_SOLEIL_ROUGE_MAGIES = [
     flavor: 'Le fourreau n’a pas fini de résonner que le duel est terminé.',
   }),
   carte({
-    id: 'feux-de-kitsune', name: 'Feux de kitsune',
+    id: 'feux-de-kitsune', cost: 4, name: 'Feux de kitsune',
     kind: 'magie',  rarity: 'rare',
     typeLine: 'Sorcellerie — Feu follet · Braise',
     cibles: ['creature', 'creature'],
@@ -276,7 +276,7 @@ export const RPG_SOLEIL_ROUGE_MAGIES = [
     flavor: 'Ne suivez pas les lumières entre les cèdres : elles connaissent déjà votre chemin.',
   }),
   carte({
-    id: 'serment-de-la-forge', name: 'Serment de la forge',
+    id: 'serment-de-la-forge', cost: 5, name: 'Serment de la forge',
     kind: 'magie',  rarity: 'mythique',
     typeLine: 'Sorcellerie — Serment · Braise',
     cibles: ['soi'],
