@@ -123,7 +123,7 @@ affiché précède la resynchronisation, qui précède le cycle.
 | `npx vite build` | **OK** |
 | `node scripts/phone-css-check.mjs` | **79** requêtes signalées, exactement le compte d'avant (aucune dette ajoutée) |
 
-Captures dans `shots/` : portrait fermé, portrait tiroir ouvert, paysage
+Captures dans `docs/assets/vice-city-rush/` : portrait fermé, portrait tiroir ouvert, paysage
 844 × 390, bureau 1000 × 700.
 
 ---
@@ -138,7 +138,7 @@ tests/vice-city-mobile-camera.test.js  (nouveau)  12 contrôles
 tests/city-rush-free-drive.test.js                la poursuite lit le cadrage
 scripts/driving-free-mode-check.mjs               tiroir sur téléphone, colonne sur PC
 deploy-vercel-preview.sh               (nouveau)  preview Vercel sans passer par GitHub
-shots/                                            captures avant/après
+docs/assets/vice-city-rush/                                            captures avant/après
 ```
 
 ---

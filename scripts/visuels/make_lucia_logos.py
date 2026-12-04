@@ -5,7 +5,7 @@ Pose deux marques sur le visuel v13 (aucune retouche de la conversation) :
 
 * en **haut à gauche**, le logo *Let’s Play* (`public/lets-play-logo.png`) ;
 * en **bas à gauche**, le logo officiel *Grand Theft Auto VI*
-  (`instagram/assets/gta6-logo.png`), juste au-dessus du crédit.
+  (`assets/social/instagram/assets/gta6-logo.png`), juste au-dessus du crédit.
 
 Les deux PNG ont un canal alpha : ils sont donc posés tels quels, avec une
 ombre portée douce pour se détacher du ciel pastel et du bitume.
@@ -28,7 +28,7 @@ sys.path.insert(0, str(HERE))
 from make_lucia_telephone import ROOT, W, H, latin, dessiner  # noqa: E402
 
 LETSPLAY = ROOT / "public" / "lets-play-logo.png"
-GTA6 = ROOT / "instagram" / "assets" / "gta6-logo.png"
+GTA6 = ROOT / "assets/social/instagram" / "assets" / "gta6-logo.png"
 
 ENTREE = {
     "fr": "lucia-discussion-v13-telephone-fr.png",

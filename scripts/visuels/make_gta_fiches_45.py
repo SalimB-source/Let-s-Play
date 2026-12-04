@@ -22,9 +22,9 @@ Le logo du jeu est **redessiné** (numéral en dégradé + lettrage latin), aucu
 fichier de marque Rockstar n'est utilisé.
 
 Sources
-- Trevor : artwork officiel Rockstar (Sandy Shores), `instagram/assets/gta5-trevor-artwork.jpg`.
+- Trevor : artwork officiel Rockstar (Sandy Shores), `assets/social/instagram/assets/gta5-trevor-artwork.jpg`.
 - Jason : clé d'art officielle *GTA VI* (ponton de Vice City),
-  `instagram/assets/gta6-pier-keyart.jpg`.
+  `assets/social/instagram/assets/gta6-pier-keyart.jpg`.
 
 Usage :
     python3 scripts/visuels/make_gta_fiches_45.py [--out DOSSIER]
@@ -41,7 +41,7 @@ from arabic_text import ArabicText
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-ASSETS = ROOT / "instagram/assets"
+ASSETS = ROOT / "assets/social/instagram/assets"
 
 W, H, S = 1080, 1350, 2
 
@@ -290,7 +290,7 @@ def build(fiche):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=str(ROOT / "instagram/fiches-personnages"))
+    ap.add_argument("--out", default=str(ROOT / "assets/social/instagram/fiches-personnages"))
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)

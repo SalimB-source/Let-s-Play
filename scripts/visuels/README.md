@@ -1,5 +1,9 @@
 # Visuels éditoriaux Let’s Play
 
+Les sources et exports Instagram conservés sont regroupés dans
+`assets/social/instagram/`. Les rendus quotidiens restent dans `visuels/social/`
+(ignoré par Git). Voir le [guide de rangement](../../assets/README.md).
+
 ## Récapitulatif social — les trois actus du 27.11.2026 (FR / EN / AR)
 
 `make_social_3_actus.py` produit **trois images 1080 × 1350 (4:5)** des trois
@@ -305,7 +309,7 @@ Les fontes sont embarquées localement afin que le rendu reste déterministe.
 
 ## Carte Instagram — test de Modern Warfare 4 (arabe)
 
-`make_mw4_review_ar.py` produit `instagram/cod-mw4-test-arabe.png` : visuel
+`make_mw4_review_ar.py` produit `assets/social/instagram/cod-mw4-test-arabe.png` : visuel
 officiel de campagne en haut, logo Let’s Play, panneau arrondi avec la note à
 gauche et cinq lignes de résumé en arabe à droite.
 
@@ -323,7 +327,7 @@ python3 -m venv .venv
 `arabic_text.py` expose la classe `ArabicText` (`draw`, `width`, `wrap`) et sert
 de point de départ pour toute carte en arabe de l’atelier.
 
-Le key art utilisé est `instagram/assets/mw4-keyart.png` (voir le fichier
+Le key art utilisé est `assets/social/instagram/assets/mw4-keyart.png` (voir le fichier
 `CREDITS.txt` du même dossier). Le visuel est recadré, le panneau se dimensionne
 sur les cinq lignes de texte, et la carte laisse une marge basse constante.
 
@@ -338,14 +342,14 @@ est en **arabe** (sens droite → gauche), composé avec HarfBuzz via
 
 ```bash
 python3 -m pip install -r scripts/visuels/requirements.txt
-python3 scripts/visuels/make_gta_trevor_jason_45.py            # → instagram/gta-trevor-jason/
+python3 scripts/visuels/make_gta_trevor_jason_45.py            # → assets/social/instagram/gta-trevor-jason/
 python3 scripts/visuels/make_gta_trevor_jason_45.py --out /tmp  # autre dossier
 ```
 
 Sorties : PNG **1080 × 1350** et JPEG qualité 92, dans
-`instagram/gta-trevor-jason/`. Les matières premières (rendu détouré de Trevor,
-clé d'art du ponton) vivent dans `instagram/assets/`, exclu du dépôt : le script
-seul suffit à régénérer la carte sur une machine qui a ces deux fichiers.
+`assets/social/instagram/gta-trevor-jason/`. Les matières premières (rendu détouré de Trevor,
+clé d'art du ponton) sont attendues dans `assets/social/instagram/assets/`. Certaines
+ne sont pas fournies dans le dépôt : il faut les posséder localement pour régénérer la carte.
 
 ## Fiches personnages — Trevor / Jason, en arabe
 
@@ -355,20 +359,20 @@ activité et trait dominant — cinq lignes, en arabe, composées avec HarfBuzz.
 
 Gabarit des visuels maison, repris tel quel : fond violet avec triangles et
 étincelles, **logo Let's Play** en haut à gauche, **logo officiel du jeu** en
-haut à droite (`instagram/assets/gta5-logo.png`, `gta6-logo.webp`), **bandeau
+haut à droite (`assets/social/instagram/assets/gta5-logo.png`, `gta6-logo.webp`), **bandeau
 arrondi** pour le titre en crème,
 **fenêtre photo** à coins coupés qui occupe le centre, lignes de données sur le
 violet avec étiquettes jaunes, et **bandeau jaune** pleine largeur
 « شاركنا رأيك في التعليقات » en pied.
 
 Illustrations : artwork officiel de Trevor à Sandy Shores
-(`instagram/assets/gta5-trevor-artwork.jpg`) et capture officielle de Jason sur
-sa moto à Vice City (`instagram/assets/gta6-jason-artwork.jpg`), recadrées sur
+(`assets/social/instagram/assets/gta5-trevor-artwork.jpg`) et capture officielle de Jason sur
+sa moto à Vice City (`assets/social/instagram/assets/gta6-jason-artwork.jpg`), recadrées sur
 le visage. Les fichiers sont exclus du dépôt, le script seul suffit à régénérer
 les cartes.
 
 ```bash
-python3 scripts/visuels/make_gta_fiches_45.py             # → instagram/fiches-personnages/
+python3 scripts/visuels/make_gta_fiches_45.py             # → assets/social/instagram/fiches-personnages/
 python3 scripts/visuels/make_gta_fiches_45.py --out /tmp  # autre dossier
 ```
 
@@ -385,7 +389,7 @@ de données séparées par un filet, bandeau-titre « من هو الأقرب إ�
 jaune « شاركنا اختيارك في التعليقات ».
 
 ```bash
-python3 scripts/visuels/make_gta_duo_45.py             # → instagram/gta-trevor-jason/
+python3 scripts/visuels/make_gta_duo_45.py             # → assets/social/instagram/gta-trevor-jason/
 python3 scripts/visuels/make_gta_duo_45.py --out /tmp  # autre dossier
 ```
 
@@ -401,7 +405,7 @@ jaune « أيهما تختار؟ اكتب في التعليقات ». En-tête :
 **logo GTA VI** en grand à droite.
 
 ```bash
-python3 scripts/visuels/make_gta_vs_45.py             # → instagram/gta-trevor-jason/
+python3 scripts/visuels/make_gta_vs_45.py             # → assets/social/instagram/gta-trevor-jason/
 python3 scripts/visuels/make_gta_vs_45.py --out /tmp  # autre dossier
 ```
 
@@ -417,12 +421,12 @@ recadrage ne coupe les visages), suivie de la question arabe
 repères factuels et du pied jaune « شاركنا تجربتك في التعليقات ». En-tête :
 logo Let's Play + logo GTA VI.
 
-L'illustration (`instagram/assets/gta6-fuite-tempete-3d.jpg`, rendu 3D) est **originale**,
+L'illustration (`assets/social/instagram/assets/gta6-fuite-tempete-3d.jpg`, rendu 3D) est **originale**,
 dans l'esprit des key arts du jeu : elle est créditée comme telle dans l'affiche
 (« رسم توضيحي مستوحى من عالم اللعبة »), pas comme une capture officielle.
 
 ```bash
-python3 scripts/visuels/make_gta_storm_45.py             # → instagram/gta-trevor-jason/
+python3 scripts/visuels/make_gta_storm_45.py             # → assets/social/instagram/gta-trevor-jason/
 python3 scripts/visuels/make_gta_storm_45.py --out /tmp  # autre dossier
 ```
 
@@ -453,7 +457,7 @@ contraste). C'est un agrandissement, pas une régénération : rien n'est ajout�
 python3 scripts/visuels/upscale_cover.py chemin/vers/cover.jpg --focus 0.30
 ```
 
-Sortie : `instagram/gta-trevor-jason/cover-4k-2160x2700.png/.jpg`.
+Sortie : `assets/social/instagram/gta-trevor-jason/cover-4k-2160x2700.png/.jpg`.
 
 ## Titre arabe sur une cover
 
@@ -462,14 +466,14 @@ layout complet : Tajawal Black, dégradé jaune chaud, contour et relief en encr
 halo sombre et dégradé de lisibilité en bas de l'image ; logo **Let's Play** en
 haut à gauche et logo **GTA VI** en haut à droite, sur un dégradé sombre discret
 (`--no-logos` pour les retirer, `--logo-h` / `--game-h` pour les tailles). Le logo GTA VI utilisé est
-`instagram/assets/gta6-logo.png` (emblème « VI » dégradé, fond transparent).
+`assets/social/instagram/assets/gta6-logo.png` (emblème « VI » dégradé, fond transparent).
 
 ```bash
-python3 scripts/visuels/add_cover_title.py instagram/gta-trevor-jason/cover-jason-lucia-tempete-3d-4k-2160x2700.png
+python3 scripts/visuels/add_cover_title.py assets/social/instagram/gta-trevor-jason/cover-jason-lucia-tempete-3d-4k-2160x2700.png
 python3 scripts/visuels/add_cover_title.py cover.png --text "…" --size 190 --bottom 300
 ```
 
-Sortie : `instagram/gta-trevor-jason/cover-titre-4k-2160x2700.png/.jpg`.
+Sortie : `assets/social/instagram/gta-trevor-jason/cover-titre-4k-2160x2700.png/.jpg`.
 
 ## Cover question — « jouer sans la map ? »
 
@@ -484,10 +488,10 @@ pour rester lisible. Le titre est remonté (`--bottom 150 --size 166`) pour ne
 pas masquer la carte.
 
 ```bash
-python3 scripts/visuels/upscale_cover.py instagram/assets/gta6-cover-map-3d.jpg \
-    --out instagram/gta-trevor-jason/cover-map-4k-2160x2700 --focus 0.0
-python3 scripts/visuels/add_cover_title.py instagram/gta-trevor-jason/cover-map-4k-2160x2700.png \
-    --out instagram/gta-trevor-jason/cover-map-titre-4k-2160x2700 \
+python3 scripts/visuels/upscale_cover.py assets/social/instagram/assets/gta6-cover-map-3d.jpg \
+    --out assets/social/instagram/gta-trevor-jason/cover-map-4k-2160x2700 --focus 0.0
+python3 scripts/visuels/add_cover_title.py assets/social/instagram/gta-trevor-jason/cover-map-4k-2160x2700.png \
+    --out assets/social/instagram/gta-trevor-jason/cover-map-titre-4k-2160x2700 \
     --text "هل يمكنكم اللعب بدون الخريطة؟" --bottom 150 --size 166
 ```
 

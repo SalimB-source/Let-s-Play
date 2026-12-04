@@ -40,7 +40,7 @@ def enhance(im: Image.Image) -> Image.Image:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("src")
-    ap.add_argument("--out", default=str(ROOT / "instagram/gta-trevor-jason/cover-4k-2160x2700"))
+    ap.add_argument("--out", default=str(ROOT / "assets/social/instagram/gta-trevor-jason/cover-4k-2160x2700"))
     ap.add_argument("--focus", type=float, default=0.30)
     args = ap.parse_args()
 

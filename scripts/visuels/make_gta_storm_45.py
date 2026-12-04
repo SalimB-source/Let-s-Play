@@ -19,7 +19,7 @@ Composition « plein cadre » du gabarit Let's Play :
 Le texte est en arabe (droite → gauche), composé avec HarfBuzz via
 `arabic_text.py` ; seuls les nombres et « GTA VI » restent en latin.
 
-Visuel : `instagram/assets/gta6-fuite-tempete-3d.jpg` — rendu 3D photoréaliste
+Visuel : `assets/social/instagram/assets/gta6-fuite-tempete-3d.jpg` — rendu 3D photoréaliste
 original (pas une capture officielle : il est donc crédité comme illustration,
 pas comme image Rockstar).
 
@@ -38,7 +38,7 @@ from arabic_text import ArabicText
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-ASSETS = ROOT / "instagram/assets"
+ASSETS = ROOT / "assets/social/instagram/assets"
 
 W, H, S = 1080, 1350, 2
 
@@ -244,7 +244,7 @@ def build():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=str(ROOT / "instagram/gta-trevor-jason"))
+    ap.add_argument("--out", default=str(ROOT / "assets/social/instagram/gta-trevor-jason"))
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)

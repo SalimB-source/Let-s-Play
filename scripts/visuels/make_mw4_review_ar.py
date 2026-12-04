@@ -16,7 +16,7 @@ from arabic_text import ArabicText
 
 ROOT = Path(__file__).resolve().parents[2]
 FONTS = ROOT / "scripts/visuels/fonts"
-ART = ROOT / "instagram/assets/mw4-keyart.png"  # key art officiel (Price / Ghost)
+ART = ROOT / "assets/social/instagram/assets/mw4-keyart.png"  # key art officiel (Price / Ghost)
 
 W, H = 1080, 1350
 MARGIN = 56
@@ -136,7 +136,7 @@ def main():
 
     add_logo(img)
 
-    out = ROOT / "instagram" / "cod-mw4-test-arabe.png"
+    out = ROOT / "assets/social/instagram" / "cod-mw4-test-arabe.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     img.convert("RGB").save(out, quality=95)
     print(out, img.size, "corps", body.size, "visuel", art_h, "panneau", panel)

@@ -2,6 +2,22 @@
 
 Landing page éditoriale dédiée à **Let’s Play**, l’émission algérienne qui parle de gaming, cinéma, e-sport, tech et pop culture.
 
+## Organisation du dépôt
+
+- **`src/`** : code du site et des jeux ; les ressources importées restent à côté du code.
+- **`public/`** : fichiers servis directement par le site (cartes, sons, images, vidéos).
+- **`assets/`** : ressources de création non publiées : illustrations et mythiques 4K du Sablier, sources audio, visuels Instagram.
+- **`scripts/` et `tools/`** : génération, maintenance et vérifications.
+- **`tests/`** : tests automatisés.
+- **`docs/`** : documentation ; **`docs/assets/`** contient les captures qui l'accompagnent.
+- **`android/` et `desktop/`** : applications et empaquetage.
+- **`visuels/`** : rendus locaux et exports quotidiens à télécharger, ignorés par Git (hors archives historiques déjà suivies).
+
+Les anciens dossiers `illustrations`, `mythiques-4k` et `instagram` sont regroupés
+sous `assets/`. Voir le [guide de rangement des ressources](assets/README.md)
+pour leurs nouveaux chemins et la distinction entre sources, fichiers publiés
+et exports locaux.
+
 ## Lancer le projet
 
 ```bash
