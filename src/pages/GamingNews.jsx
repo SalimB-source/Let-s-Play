@@ -1,4 +1,5 @@
-import { gamingNews as gamingNews20261203, editionDate } from '../news/daily/2026-12-03';
+import { gamingNews as gamingNews20261204, editionDate } from '../news/daily/2026-12-04';
+import { gamingNews as gamingNews20261203 } from '../news/daily/2026-12-03';
 import { gamingNews as gamingNews20261202 } from '../news/daily/2026-12-02';
 import { gamingNews as gamingNews20261201 } from '../news/daily/2026-12-01';
 import { gamingNews as gamingNews20261130 } from '../news/daily/2026-11-30';
@@ -100,6 +101,7 @@ const FEATURED_COPY = {
 // 28-29.09.2026, celles du robot et les articles manuels de la rédaction dans l'ordre.
 export const latestGamingStories = [
   // La nouvelle édition ouvre la liste ; les articles précédents sont conservés.
+  ...gamingNews20261204,
   ...gamingNews20261203,
   ...gamingNews20261202,
   ...gamingNews20261201,

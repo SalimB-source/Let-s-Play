@@ -83,6 +83,14 @@ export const listings = {
     "category": "سينما · عرض حي",
     "readTime": "قراءة في 3 دقائق"
   },
+  "/news/cinema/les-brises-de-decembre-netflix-4-decembre": {
+    "title": "THE DECEMBER BREEZE",
+    "accent": "على NETFLIX.",
+    "dek": "تعرض Netflix في 4 ديسمبر حلقات مسلسل The December Breeze الثماني، المقتبس من رواية مارفل مورينو وبإنتاج Dynamo. بارانكيا، 1958: أربع صديقات ومستقبل يخطّه غيرهنّ.",
+    "imageAlt": "المظهر الرسمي لمسلسل The December Breeze نشرته Netflix: المؤدّيات الأربع مستلقيات رأسًا إلى رأس على أرض مبلّطة بنقوش، بفساتين من خمسينيات القرن الماضي. © Netflix / Dynamo.",
+    "category": "سينما ومسلسلات · NETFLIX",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/cinema/mike-ward-modeste-netflix-17-novembre": {
     "title": "MIKE WARD: MODEST",
     "accent": "الستاند أب يصل إلى نتفليكس.",
@@ -185,6 +193,14 @@ export const listings = {
     "dek": "يصدر Warhammer 40,000: Dawn of War IV في 3 ديسمبر على الحاسوب عبر Steam، بعد ثلاثة أيام من افتتاح نسخة Commander Edition. أربعة فصائل، بينها Adeptus Mechanicus وDark Angels، وأكثر من 70 مهمة في الحملة.",
     "imageAlt": "المظهر الرسمي لـWarhammer 40,000: Dawn of War IV: جندي فضاء من Blood Ravens في الوسط، تحيط به فصائل Orks وAdeptus Mechanicus وNecrons، فوق شعار اللعبة. © Games Workshop / Deep Silver.",
     "category": "ألعاب · DAWN OF WAR IV",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/divinity-most-wanted-pc-gaming-show-4-decembre": {
+    "title": "DIVINITY",
+    "accent": "الأول في MOST WANTED.",
+    "dek": "يتصدّر Divinity، لعبة Larian Studios القادمة، تصنيف Most Wanted 2026 في PC Gaming Show، أمام The Witcher 4 وAlien: Isolation 2. ولا موعد إصدار ولا منصّة حتى اليوم.",
+    "imageAlt": "المظهر الرسمي لـDivinity: برج من الجثث والأغصان مشتعل أمام أسطح مدينة قروسطية، وشعار Divinity إلى اليمين. © Larian Studios.",
+    "category": "ألعاب · LARIAN STUDIOS",
     "readTime": "3 دقائق قراءة"
   },
   "/news/doom-dark-ages-revelations-slaughter-mode-16-novembre": {
@@ -307,6 +323,14 @@ export const listings = {
     "category": "ألعاب · GTA VI",
     "readTime": "3 دقائق قراءة"
   },
+  "/news/halo-methodical-games-4-decembre": {
+    "title": "HALO",
+    "accent": "استوديو جديد.",
+    "dek": "تسند Activision لعبة Halo المقبلة إلى Methodical Games، استوديوها الجديد في رالي بولاية كارولاينا الشمالية. لا موعد، ولا منصّات، ولا محرّك: إعلان 3 ديسمبر بيان صحفي، لا عرض تجريبي.",
+    "imageAlt": "المظهر الرسمي المنشور من Activision مع إعلان 3 ديسمبر 2026: شعار استوديو Methodical Games داخل انعكاس ذهبي لقناع خوذة، على خلفية داكنة. © Activision / Microsoft.",
+    "category": "ألعاب · HALO",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/lightyear-frontier-1-0-4-novembre-2026": {
     "title": "لايت يير فرونتير",
     "accent": "يبلغ الإصدار 1.0.",
@@ -321,6 +345,14 @@ export const listings = {
     "dek": "يُبثّ أول إعلان لـMarvel’s Iron Man، لعبة EA Motive الفردية المعلنة في 2022، في 3 ديسمبر الساعة 17:00 بتوقيت باريس. وقبل يوم، نشر الحساب الرسمي للعبة تشويقًا وأول مظهر رسمي.",
     "imageAlt": "المظهر الرسمي لـMarvel’s Iron Man: خوذة Iron Man الحمراء والذهبية، وقناعها مضاء، إلى جانب شعار Marvel Iron Man. © Marvel / Electronic Arts.",
     "category": "ألعاب · MARVEL",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/monster-hunter-wilds-switch-2-4-decembre": {
+    "title": "WILDS",
+    "accent": "يصل إلى SWITCH 2.",
+    "dek": "يصدر Monster Hunter Wilds في 4 ديسمبر على Nintendo Switch 2 بسعر 39,99 دولارًا، مع اللعبة الأساسية ومحتوى التحديثات واللعب المشترك بين المنصّات. بطاقة مفتاح بسعة 36,4 غيغابايت، ولا نقل لحفظ اللعب.",
+    "imageAlt": "المظهر الرسمي لـMonster Hunter Wilds على Nintendo Switch 2: عدة وحوش حول شعار اللعبة، مع عبارة «December 4, 2026». © CAPCOM.",
+    "category": "ألعاب · CAPCOM",
     "readTime": "3 دقائق قراءة"
   },
   "/news/playstation-plus-decembre-2026-jeux-mensuels": {

@@ -83,6 +83,14 @@ export const listings = {
     "category": "CINEMA · LIVE SHOW",
     "readTime": "3 MIN READ"
   },
+  "/news/cinema/les-brises-de-decembre-netflix-4-decembre": {
+    "title": "THE DECEMBER BREEZE",
+    "accent": "ON NETFLIX.",
+    "dek": "Netflix releases the eight episodes of The December Breeze this 4 December, an adaptation of Marvel Moreno’s novel produced by Dynamo. Barranquilla, 1958: four friends and a future written by others.",
+    "imageAlt": "Official The December Breeze visual published by Netflix: the four leads lying head to head on a patterned tile floor in 1950s dresses. © Netflix / Dynamo.",
+    "category": "CINEMA & SERIES · NETFLIX",
+    "readTime": "3 MIN READ"
+  },
   "/news/cinema/mike-ward-modeste-netflix-17-novembre": {
     "title": "MIKE WARD: MODEST",
     "accent": "STAND-UP COMES TO NETFLIX.",
@@ -185,6 +193,14 @@ export const listings = {
     "dek": "Warhammer 40,000: Dawn of War IV launches this 3 December on PC via Steam, three days after its Commander Edition opened. Four factions, including the Adeptus Mechanicus and the Dark Angels, and more than 70 campaign missions.",
     "imageAlt": "Official Warhammer 40,000: Dawn of War IV artwork: a Blood Ravens Space Marine at the centre, surrounded by Orks, Adeptus Mechanicus and Necrons, above the game logo. © Games Workshop / Deep Silver.",
     "category": "GAMING · DAWN OF WAR IV",
+    "readTime": "3 MIN READ"
+  },
+  "/news/divinity-most-wanted-pc-gaming-show-4-decembre": {
+    "title": "DIVINITY",
+    "accent": "NO. 1 MOST WANTED.",
+    "dek": "Divinity, Larian Studios’ next RPG, takes first place in the PC Gaming Show’s Most Wanted 2026 list, ahead of The Witcher 4 and Alien: Isolation 2. Still no date and no platform.",
+    "imageAlt": "Official Divinity key art: a tower of corpses and branches in flames before the rooftops of a medieval city, with the Divinity logo on the right. © Larian Studios.",
+    "category": "GAMING · LARIAN STUDIOS",
     "readTime": "3 MIN READ"
   },
   "/news/doom-dark-ages-revelations-slaughter-mode-16-novembre": {
@@ -307,6 +323,14 @@ export const listings = {
     "category": "GAMING · GTA VI",
     "readTime": "3 MIN READ"
   },
+  "/news/halo-methodical-games-4-decembre": {
+    "title": "HALO",
+    "accent": "A NEW STUDIO.",
+    "dek": "Activision hands the next Halo to Methodical Games, its new studio in Raleigh, North Carolina. No date, no platforms, no engine: the 3 December announcement is a press release, not a demonstration.",
+    "imageAlt": "Official visual published by Activision with the 3 December 2026 announcement: the Methodical Games studio logo in the golden reflection of a helmet visor, on a dark background. © Activision / Microsoft.",
+    "category": "GAMING · HALO",
+    "readTime": "3 MIN READ"
+  },
   "/news/lightyear-frontier-1-0-4-novembre-2026": {
     "title": "LIGHTYEAR FRONTIER",
     "accent": "HITS 1.0.",
@@ -321,6 +345,14 @@ export const listings = {
     "dek": "The first trailer for Marvel’s Iron Man, EA Motive’s single-player game announced in 2022, airs this 3 December at 5 pm Paris time. The day before, the game’s official account posted a teaser and the first key art.",
     "imageAlt": "Official Marvel’s Iron Man key art: Iron Man’s red and gold helmet, visor lit, next to the Marvel Iron Man logo. © Marvel / Electronic Arts.",
     "category": "GAMING · MARVEL",
+    "readTime": "3 MIN READ"
+  },
+  "/news/monster-hunter-wilds-switch-2-4-decembre": {
+    "title": "WILDS",
+    "accent": "OUT ON SWITCH 2.",
+    "dek": "Monster Hunter Wilds launches this 4 December on Nintendo Switch 2 at $39.99, with the base game, the update content and crossplay. A 36.4 GB game-key card, and no save transfer announced.",
+    "imageAlt": "Official Monster Hunter Wilds visual for Nintendo Switch 2: several monsters around the game logo, with the words “December 4, 2026”. © CAPCOM.",
+    "category": "GAMING · CAPCOM",
     "readTime": "3 MIN READ"
   },
   "/news/playstation-plus-decembre-2026-jeux-mensuels": {

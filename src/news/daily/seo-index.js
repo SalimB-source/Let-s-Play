@@ -1023,5 +1023,37 @@ export const dailySeoEntries = {
     "type": "article",
     "published": "2026-12-03",
     "section": "Actualités cinéma"
+  },
+  "/news/halo-methodical-games-4-decembre": {
+    "title": "HALO UN NOUVEAU STUDIO. — Let’s Play",
+    "description": "Activision confie le prochain Halo à Methodical Games, son nouveau studio de Raleigh, en Caroline du Nord. Ni date, ni plateformes, ni moteur : l’annonce du 3 décembre est un communiqué, pas une démonstration.",
+    "image": "news/2026-12-04/halo-methodical-games.jpg",
+    "type": "article",
+    "published": "2026-12-04",
+    "section": "Actualités gaming"
+  },
+  "/news/divinity-most-wanted-pc-gaming-show-4-decembre": {
+    "title": "DIVINITY N°1 DU MOST WANTED. — Let’s Play",
+    "description": "Divinity, le prochain RPG de Larian Studios, prend la première place du classement Most Wanted 2026 du PC Gaming Show, devant The Witcher 4 et Alien: Isolation 2. Toujours aucune date et aucune plateforme.",
+    "image": "news/2026-12-04/divinity-most-wanted-keyart.jpg",
+    "type": "article",
+    "published": "2026-12-04",
+    "section": "Actualités gaming"
+  },
+  "/news/monster-hunter-wilds-switch-2-4-decembre": {
+    "title": "WILDS ARRIVE SUR SWITCH 2. — Let’s Play",
+    "description": "Monster Hunter Wilds sort ce 4 décembre sur Nintendo Switch 2, à 39,99 $, avec le jeu de base, le contenu des mises à jour et le crossplay. Une carte-clé de 36,4 Go, et aucun transfert de sauvegarde annoncé.",
+    "image": "news/2026-12-04/monster-hunter-wilds-switch-2.jpg",
+    "type": "article",
+    "published": "2026-12-04",
+    "section": "Actualités gaming"
+  },
+  "/news/cinema/les-brises-de-decembre-netflix-4-decembre": {
+    "title": "LES BRISES SUR NETFLIX. — Let’s Play",
+    "description": "Netflix met en ligne ce 4 décembre les huit épisodes des Brises de décembre, adaptation du roman de Marvel Moreno produite par Dynamo. Barranquilla, 1958 : quatre amies et un avenir écrit par d’autres.",
+    "image": "news/2026-12-04/les-brises-de-decembre-netflix.jpg",
+    "type": "article",
+    "published": "2026-12-04",
+    "section": "Actualités cinéma"
   }
 };

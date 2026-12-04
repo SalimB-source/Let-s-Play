@@ -161,3 +161,22 @@ cinema-in-a-holidaze.jpg
 tech-cellgemma.jpg
     Schéma officiel de CellGemma (contextes cellulaires, perturbations,
     expression différentielle). © Google DeepMind. Source : blog.google
+
+gaming-halo-methodical.jpg
+    Visuel officiel de l'annonce « Activision Welcomes Methodical Games » :
+    le logo du studio Methodical Games dans le reflet d'une visière.
+    © Activision / Microsoft. Source : blog.activision.com, 03.12.2026
+
+gaming-divinity.jpg
+    Key art officielle de Divinity (tour en flammes devant une ville
+    médiévale), publiée avec la bande-annonce cinématique.
+    © Larian Studios. Source : divinity.com
+
+gaming-monster-hunter-wilds.jpg
+    Visuel officiel de Monster Hunter Wilds – Nintendo Switch 2, avec la
+    date du 4 décembre 2026. © CAPCOM. Source : monsterhunter.com
+
+cinema-brises-de-decembre.jpg
+    Visuel officiel de la série Les Brises de décembre (The December Breeze) :
+    les quatre interprètes allongées sur un carrelage fleuri.
+    © Netflix / Dynamo. Source : netflix.com

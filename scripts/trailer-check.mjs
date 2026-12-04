@@ -65,6 +65,7 @@ import {
   dailyStories as dailyStories20261018,
   dailyNewsListing as dailyNewsListing20261018,
 } from '../src/news/daily/2026-10-18.js';
+import { dailyStories as dailyStories20261204, dailyNewsListing as dailyNewsListing20261204 } from '../src/news/daily/2026-12-04.js';
 import { dailyStories as dailyStories20261203, dailyNewsListing as dailyNewsListing20261203 } from '../src/news/daily/2026-12-03.js';
 import { dailyStories as dailyStories20261101, dailyNewsListing as dailyNewsListing20261101 } from '../src/news/daily/2026-11-01.js';
 import { dailyStories as dailyStories20261102, dailyNewsListing as dailyNewsListing20261102 } from '../src/news/daily/2026-11-02.js';
@@ -228,6 +229,16 @@ const OFFICIAL_CHANNELS = new Set([
   // bande-annonce d'« Orgueil et Préjugés » (KuRYRhP6kag, 28 octobre).
   'Dawn of War IV',
   'Nintendo of America',
+  // Chaînes vérifiées sur les pages YouTube publiques le 04.12.2026 pour
+  // l'édition du 4 décembre : « Larian Studios » pour la bande-annonce
+  // cinématique de Divinity (VxzyVeAG00w), liée depuis la page officielle
+  // divinity.com, et « Monster Hunter » (Capcom) pour la bande-annonce de
+  // lancement de Monster Hunter Wilds sur Nintendo Switch 2 (HV5Q0Bkyukw),
+  // mise en avant par la page officielle du jeu. Netflix Latinoamérica, qui
+  // publie le trailer régional des « Brises de décembre », reste écarté : le
+  // compte régional n'est pas la chaîne principale du diffuseur.
+  'Larian Studios',
+  'Monster Hunter',
 ]);
 
 /* -------------------------------------------- 1. Les données des vidéos */
@@ -286,14 +297,14 @@ const read = (file) => readFileSync(path.join(root, file), 'utf8');
 // CurrentNews.jsx ; les cartes du hub donnent les routes réellement publiées
 // (dont la série animée Diablo, servie par le gabarit Blizzard).
 const allDailyStoryKeys = [
-  ...Object.keys(dailyStories20261203),
+  ...Object.keys(dailyStories20261204), ...Object.keys(dailyStories20261203),
   ...Object.keys(cultureTechStories20261029), ...Object.keys(gamingStories20261029), ...Object.keys(dailyStories20261018), ...Object.keys(dailyStories20261017),
   ...Object.keys(dailyStories20261016), ...Object.keys(dailyStories20261015),
   ...Object.keys(dailyStories20261101), ...Object.keys(dailyStories20261102),
   ...Object.keys(dailyStories), ...Object.keys(dailyStories20261011),
 ];
 const allDailyListings = [
-  ...dailyNewsListing20261203,
+  ...dailyNewsListing20261204, ...dailyNewsListing20261203,
   ...cultureTechListing20261029, ...gamingListing20261029, ...dailyNewsListing20261018, ...dailyNewsListing20261017,
   ...dailyNewsListing20261016, ...dailyNewsListing20261015,
   ...dailyNewsListing20261101, ...dailyNewsListing20261102,
