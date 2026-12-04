@@ -173,7 +173,7 @@
 
 /* Tremblement d'écran violent au moment de l'explosion */
 .rpg-battle:has(.rpg-avatar-eclatement.is-eclate:not(.is-cratere)) {
-  animation: rpg-avatar-screen-shake calc(680ms * var(--rpg-anim-scale, 1)) cubic-bezier(.36, .07, .19, .97) both;
+  animation: rpg-avatar-screen-shake calc(680ms * var(--rpg-anim-scale, 1)) cubic-bezier(.36, .07, .19, .97) both; animation-name: var(--rpg-avatar-screen-shake, rpg-avatar-screen-shake);
 }
 
 @keyframes rpg-avatar-screen-shake {
