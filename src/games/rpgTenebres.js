@@ -346,7 +346,7 @@ export const RPG_TENEBRES_FIGURES = RPG_TENEBRES_CREATURES.slice(-5);
 
 export const RPG_TENEBRES_MAGIES = [
   carte({
-    id: 'effacement-des-faibles', name: 'Effacement des faibles',
+    id: 'effacement-des-faibles', cost: 3, name: 'Effacement des faibles',
     kind: 'magie',  rarity: 'inhabituelle',
     typeLine: 'Sorcellerie — Ténèbres',
     effet: { type: 'destruction-cible', cible: 'creature', coutMax: 3 },
@@ -355,7 +355,7 @@ export const RPG_TENEBRES_MAGIES = [
     flavor: 'Les ombres effacent les noms que la pierre ne protège plus.',
   }),
   carte({
-    id: 'le-jugement-des-colosses', name: 'Le Jugement des colosses',
+    id: 'le-jugement-des-colosses', cost: 5, name: 'Le Jugement des colosses',
     kind: 'magie',  rarity: 'rare',
     typeLine: 'Sorcellerie — Ténèbres',
     effet: { type: 'destruction-cible', cible: 'creature', coutMin: 4 },
@@ -364,7 +364,7 @@ export const RPG_TENEBRES_MAGIES = [
     flavor: 'Même les géants finissent par plier devant la nuit.',
   }),
   carte({
-    id: 'la-derniere-pesee',
+    id: 'la-derniere-pesee', cost: 7,
     name: 'La Dernière Pesée',
     kind: 'magie',
 
@@ -390,7 +390,7 @@ export const RPG_TENEBRES_MAGIES = [
     flavor: 'Ce qui s’écrit sur le papyrus se paie sur le cœur.',
   }),
   carte({
-    id: 'nom-efface',
+    id: 'nom-efface', cost: 2,
     name: 'Nom effacé',
     kind: 'magie',
 
@@ -402,7 +402,7 @@ export const RPG_TENEBRES_MAGIES = [
     flavor: 'On ne tue pas un nom. On le raye, et la balance l’oublie.',
   }),
   carte({
-    id: 'offrande-de-lin',
+    id: 'offrande-de-lin', cost: 2,
     name: 'Offrande de lin',
     kind: 'magie',
 
@@ -436,7 +436,7 @@ export const RPG_TENEBRES_MAGIES = [
     flavor: 'Deux grains tombent de chaque côté ; la table ne bouge pas.',
   }),
   carte({
-    id: 'les-feuillets',
+    id: 'les-feuillets', cost: 1,
     name: 'Les feuillets',
     kind: 'magie',
 
@@ -451,7 +451,7 @@ export const RPG_TENEBRES_MAGIES = [
     flavor: 'Sur trente feuillets, trois partent d’un seul souffle.',
   }),
   carte({
-    id: 'la-grande-pesee',
+    id: 'la-grande-pesee', cost: 5,
     name: 'La Grande Pesée',
     kind: 'magie',
 

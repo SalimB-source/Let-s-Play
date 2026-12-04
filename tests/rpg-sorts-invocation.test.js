@@ -7,7 +7,8 @@ import { rpgMobaNouveauDuel, rpgMobaLancerMagie, rpgMobaPasserSort, rpgMobaResou
 function partie(moba = false) {
   const d = (moba ? rpgMobaNouveauDuel : rpgNouveauDuel)({ joueurDeck: Array(30).fill('chien-du-guet'), sorcierDeck: Array(30).fill('chien-du-guet'), pvp: true, modeMana: 'essai', rng: () => .5 });
   d.mulliganFait = { joueur: true, sorcier: true }; d.manaEssaiDemarre = true;
-  for (const side of ['joueur', 'sorcier']) { d[side].main = []; d[side].deck = []; d[side].manaChoixEnAttente = null; }
+  // Les scénarios de choix disposent de l’or nécessaire aux sorts et aux arrivées.
+  for (const side of ['joueur', 'sorcier']) { d[side].or = 50; d[side].main = []; d[side].deck = []; d[side].manaChoixEnAttente = null; }
   rpgPvpBrancherHasard(d, 42); return d;
 }
 const lancer = (d, side, id) => d.moba ? rpgMobaLancerMagie(d, side, id, null, null, null, { ouvrirReponse: true }) : rpgPvpAppliquer(d, side, { type: 'jouer-carte', carteId: id });
@@ -99,7 +100,7 @@ test('les autres actions de moteur ne peuvent pas interrompre le choix', () => {
 
 test('l’IA du Duel choisit et résout un sort de renfort sans intervention humaine', async () => {
   const { choisirCarteIA } = await import('../src/games/rpgAI.js');
-  const d = partie(); d.pvp = false; d.tour = 'sorcier'; d.sorcier.main = ['veille-des-braises','veilleur-des-cendres']; d.sorcier.invocationNormaleJouee = true; d.sorcier.reserveAscension = [];
+  const d = partie(); d.pvp = false; d.tour = 'sorcier'; d.sorcier.or = cardById('veille-des-braises').cost; d.sorcier.main = ['veille-des-braises','veilleur-des-cendres']; d.sorcier.invocationNormaleJouee = true; d.sorcier.reserveAscension = [];
   const choix = choisirCarteIA(d,'sorcier',{rng:()=>.5}); assert.equal(choix?.carteId,'veille-des-braises');
   assert.ok(rpgLancerMagie(d,'sorcier','veille-des-braises').ok);
   assert.equal(d.sorcier.creatures[0].carteId,'veilleur-des-cendres'); assert.ok(!d.renfortChoixEnAttente);

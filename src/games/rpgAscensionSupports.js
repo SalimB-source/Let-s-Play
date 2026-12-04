@@ -23,7 +23,7 @@ export const RPG_ASCENSION_SUPPORT_CREATURES = Object.freeze([
 
 export const RPG_ASCENSION_SUPPORT_SPELLS = Object.freeze([
   Object.freeze({
-    id: 'retour-des-ensevelis', name: 'Retour des ensevelis', kind: 'magie',
+    id: 'retour-des-ensevelis', cost: 3, name: 'Retour des ensevelis', kind: 'magie',
     element: 'tenebres', set: 'ascension-soutiens', art: 'retour-des-ensevelis',
      rarity: 'inhabituelle', typeLine: 'Sorcellerie — Ténèbres',
     cibles: ['soi'], renfortUneFois: true,
@@ -32,7 +32,7 @@ export const RPG_ASCENSION_SUPPORT_SPELLS = Object.freeze([
     flavor: 'La procession n’attend pas que les tombeaux soient refermés.',
   }),
   Object.freeze({
-    id: 'confluence-des-etincelles', name: 'Confluence des étincelles', kind: 'magie',
+    id: 'confluence-des-etincelles', cost: 4, name: 'Confluence des étincelles', kind: 'magie',
     element: 'braise', set: 'ascension-soutiens', art: 'confluence-des-etincelles',
      rarity: 'rare', typeLine: 'Sorcellerie — Braise',
     cibles: ['soi'], renfortUneFois: true,
@@ -44,7 +44,7 @@ export const RPG_ASCENSION_SUPPORT_SPELLS = Object.freeze([
     flavor: 'Une étincelle appelle la flamme ; la flamme réclame un corps.',
   }),
   Object.freeze({
-    id: 'eveil-des-dunes', name: 'Éveil des dunes', kind: 'magie',
+    id: 'eveil-des-dunes', cost: 4, name: 'Éveil des dunes', kind: 'magie',
     element: 'sable', set: 'ascension-soutiens', art: 'eveil-des-dunes',
      rarity: 'rare', typeLine: 'Sorcellerie — Sable',
     cibles: ['soi'], renfortUneFois: true,

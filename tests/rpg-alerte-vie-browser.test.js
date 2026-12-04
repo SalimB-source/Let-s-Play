@@ -21,11 +21,29 @@ test('alerte rouge locale : portrait, jauge et voie, sans secousse et sans clign
           <span class="rpg-wizard-plate__avatar"><span class="rpg-avatar-alerte-vie"></span><img alt=""></span>
           <span class="rpg-wizard-plate__pv rpg-jauge-vie is-danger"><span class="rpg-jauge-vie__rond">9</span></span>
         </div></div><div class="moba__health-bar is-danger"><i></i></div></div>`);
+      const masques = await page.evaluate(() => [
+        '.rpg-jauge-vie__rond', '.moba__health-bar',
+      ].map(selector => {
+        const el = document.querySelector(selector);
+        const style = getComputedStyle(el);
+        const pulse = getComputedStyle(el, '::after');
+        const ancienCalque = getComputedStyle(document.querySelector('.rpg-jauge-vie'), '::after');
+        return { overflow: style.overflow, inset: [pulse.top, pulse.right, pulse.bottom, pulse.left],
+          shadow: pulse.boxShadow, width: parseFloat(pulse.width), height: parseFloat(pulse.height),
+          clientWidth: el.clientWidth, clientHeight: el.clientHeight, ancienContenu: ancienCalque.content };
+      }));
+      for (const masque of masques) {
+        assert.equal(masque.overflow, 'hidden', `${width} : la pulsation reste écrêtée`);
+        assert.deepEqual(masque.inset, ['0px', '0px', '0px', '0px'], 'aucun débordement du calque rouge');
+        assert.ok(masque.shadow.split(/,(?![^()]*\))/).every(ombre => ombre.includes('inset')), 'halos uniquement intérieurs');
+        assert.ok(masque.width <= masque.clientWidth && masque.height <= masque.clientHeight);
+        assert.ok(['none', 'normal'].includes(masque.ancienContenu), 'aucun calque sur la plaque extérieure');
+      }
       for (const [systemeReduit, jeuReduit] of [[false, false], [true, false], [false, true]]) {
         await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: systemeReduit ? 'reduce' : 'no-preference' }]);
         await page.evaluate(reduit => document.querySelector('.rpg-battle').classList.toggle('is-reduced', reduit), jeuReduit);
         const styles = await page.evaluate(() => [
-          ['.rpg-avatar-alerte-vie', null], ['.rpg-jauge-vie', '::after'], ['.moba__health-bar', '::after'],
+          ['.rpg-avatar-alerte-vie', null], ['.rpg-jauge-vie__rond', '::after'], ['.moba__health-bar', '::after'],
         ].map(([selector, pseudo]) => {
           const el = document.querySelector(selector);
           const style = getComputedStyle(el, pseudo);
