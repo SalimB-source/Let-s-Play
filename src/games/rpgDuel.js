@@ -18,7 +18,7 @@ import { rpgCarteEmbuscade, rpgConditionEmbuscadeCommune } from './rpgEmbuscade.
 import { zoneFormeCarte } from './rpgZoneCartes.js';
 import { entiteDansZone, libelleZone, meilleureZone, zoneValide } from './rpgZones.js';
 import { sacrificesInvocation, victimesInvocation, invocationPossible, limiteInvocationMoba, limiteTourArme, limiteTourSite, marquerInvocationMoba, rpgInvocationSpecialeSurSonTour, retoursAuDeckInvocation, rpgNumeroTour } from './rpgInvocation.js';
-import { ciblesDefenseur, estDefenseur } from './rpgDefenseur.js';
+import { ciblesDefenseur, estDefenseur, cibleAttaquePermiseDefenseur } from './rpgDefenseur.js';
 import { procElementDistance, RPG_PROC_ELEMENT_CHANCE } from './rpgCartesIconeType.js';
 import { attaqueDirecteSurLesLignes, caseAutorisee, caseChoisissable, caseParDefaut, casesDeLigne, casesLibresPour, champMax, filtreLigne, ligneDeCase, ligneDePose, lignesActives, RPG_LIGNE_FOND, RPG_LIGNE_FRONT, positionDeCase, RPG_LIGNES_CASES } from './rpgLignes.js';
 import { armurePrototype, defenseSansArmure, plafondSoinCreature, absorberDegatsArmure } from './rpgArmure.js';
@@ -9034,6 +9034,7 @@ export function rpgAttaquerCreature(duel, cote, entiteId, cibleId) {
   const cible = duel[autre(cote)].creatures.find((e) => e.id === cibleId);
   if (!attaquant || !cible) return { ok: false, raison: 'absente' };
   if (!pret(attaquant)) return { ok: false, raison: 'pas-pret' };
+  if (!cibleAttaquePermiseDefenseur(attaquant, cible)) return { ok: false, raison: 'cible' };
   if (!peutViserEnCombat(attaquant, cible)) return { ok: false, raison: 'infiltration' };
   if (!duel.moba && duel.modeMana === RPG_MODE_MANA_ESSAI
     && !rpgCiblesIndividuellesClassique(duel, cote, entiteId).cibles.includes(cibleId)) return { ok: false, raison: 'cible' };
@@ -9894,7 +9895,7 @@ export function rpgLancerAttaque(
       // Le collectif peut opposer un Défenseur à des bloqueurs, jamais le
       // lancer contre un champ vide pour atteindre directement le sorcier.
       if (!attaqueDeclaree && estDefenseur(attaquant) && !duel[adv].creatures.some((e) => !estSite(e)
-        && peutViserEnCombat(attaquant, e) && (!duel.moba || attaquant.mobaLane === 'center' || e.mobaLane === attaquant.mobaLane))) {
+        && cibleAttaquePermiseDefenseur(attaquant, e) && peutViserEnCombat(attaquant, e) && (!duel.moba || attaquant.mobaLane === 'center' || e.mobaLane === attaquant.mobaLane))) {
         return { ok: false, raison: 'cible-obligatoire' };
       }
       // La cible est choisie à la déclaration, pas à la résolution d'un
@@ -9914,6 +9915,7 @@ export function rpgLancerAttaque(
     if (cible && (!attaqueDeclaree || !duel.moba) && rpgEstProtegee(cible, cardColors(duelCardById(attaquant.carteId)))) {
       return { ok: false, raison: 'protection' };
     }
+    if (cible && !cibleAttaquePermiseDefenseur(attaquant, cible)) return { ok: false, raison: 'cible' };
     if (cible && !peutViserEnCombat(attaquant, cible)) return { ok: false, raison: 'infiltration' };
     if (cible && !attaqueDeclaree) {
       const ciblesLegales = duel[adv].creatures.filter((entite) =>
@@ -10833,7 +10835,7 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
   const adv = autre(cote);
   const attaquant = duel[cote].creatures.find((e) => e.id === attaquantId);
   let cible = cibleId === null ? null : duel[adv].creatures.find((e) => e.id === cibleId);
-  if (!attaquant || (cibleId !== null && !cible) || (cibleId === null && estDefenseur(attaquant))) return { ok: false, raison: 'cible' };
+  if (!attaquant || (cibleId !== null && !cible) || !cibleAttaquePermiseDefenseur(attaquant, cible)) return { ok: false, raison: 'cible' };
   const resume = { frappeSorcier: 0, furies: [], paires: [], coupsRapides: [], blocages: {}, repartitions: {}, attaquantsBloques: [], attaquantsLiberes: [], critiques: [], blessures: [] };
   const rng = hasardParDuel.get(duel) ?? Math.random;
   const calculForce = (entite, bonus = 0, cibles = null) => {

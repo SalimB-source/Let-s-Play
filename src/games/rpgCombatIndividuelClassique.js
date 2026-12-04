@@ -2,7 +2,7 @@ import { largeurEntite } from './rpgEmpreinteBase.js';
 import { rpgConsommerInfiltration, rpgAttaquantPourInfiltration } from './rpgInfiltration.js';
 import { attaqueEnDiagonale, campPoseDe, colonneDeCaseLocale, meleeFrappeEnDiagonale } from './rpgChamp.js';
 import { frappeSansReponse, peutViserEnCombat } from './rpgClairvoyance.js';
-import { estDefenseur } from './rpgDefenseur.js';
+import { estDefenseur, cibleAttaquePermiseDefenseur } from './rpgDefenseur.js';
 import { attaqueDirecteSurLesLignes, champMax, filtreLigne, lignesActives } from './rpgLignes.js';
 /** Combat individuel du duel classique et PvP, indépendant des voies du MOBA. */
 import { cardColors, duelCardById } from './rpgCards.js';
@@ -15,6 +15,7 @@ const creature = (entite) => Boolean(entite && duelCardById(entite.carteId) && d
 const soloClassique = (duel, cote) => Boolean(duel && !duel.moba && camps.includes(cote));
 
 function accessible(attaquant, cible, ciblee) {
+  if (!cibleAttaquePermiseDefenseur(attaquant, cible)) return false;
   if (!(creature(cible) || rpgSiteEveille(cible)) || rpgEstProtegee(cible, cardColors(duelCardById(attaquant.carteId)))) return false;
   return peutViserEnCombat(attaquant, cible) && (ciblee || attaquant.envol || attaquant.distance || !cible.envol);
 }
