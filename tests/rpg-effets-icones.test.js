@@ -48,7 +48,7 @@ test('le sprite porte les 45 symboles validés, un par effet', () => {
   // La ligne « À distance » n'est plus un effet, elle n'a donc plus d'icône —
   // c'est l'arc de l'ATQ qui dit la portée. Le 43e est le shuriken de la
   // Frappe de l'ombre, le mot-clé du ninja samouraï ; le 44e est Clairvoyance ;
-  // le 45e est la faux en diagonale du Fauchage, qui ne partage plus la flamme
+  // le 45e est la hache du Fauchage, qui ne partage plus la flamme
   // des dégâts.
   assert.equal(symboles.length, 45);
   assert.deepEqual(symboles.filter((icone) => !new Set(Object.values(EFFET_ICONE)).has(icone)), [],
@@ -71,11 +71,11 @@ test('le sprite porte les 45 symboles validés, un par effet', () => {
   assert.match(EFFETS_SPRITE, /M20.84 4.61/, 'Soin retrouve son cœur au trait');
   assert.equal(EFFET_ICONE.fauchage, 'i-fauchage', 'le Fauchage ne partage plus la flamme des dégâts');
   assert.notEqual(EFFET_ICONE.fauchage, EFFET_ICONE.degats);
-  const faux = EFFETS_SPRITE.match(/<symbol id="i-fauchage"[^>]*>(.*?)<\/symbol>/)?.[1];
-  assert.ok(faux, 'la faux est dans le sprite');
-  assert.match(faux, /M16\.7 7\.6 4\.9 19\.7/, 'le manche est tenu en diagonale');
-  assert.match(faux, /M17\.4 6\.9C13\.2 2\.7/, 'la lame part du haut du manche');
-  assert.equal((faux.match(/<path /g) ?? []).length, 3, 'lame, manche et poignée, rien d’autre');
+  const hache = EFFETS_SPRITE.match(/<symbol id="i-fauchage"[^>]*>(.*?)<\/symbol>/)?.[1];
+  assert.ok(hache, 'la hache est dans le sprite');
+  assert.match(hache, /m14 8-11 11 2 2 11-11/, 'le manche de la hache est diagonal');
+  assert.match(hache, /m10 4 4-2 4 4 3-2c2 4 2 8-1 11/, 'la tête de hache porte un large tranchant courbe');
+  assert.equal((hache.match(/<path /g) ?? []).length, 3, 'manche, tête et poignée');
   assert.equal(effetIcon('fauchage').includes('<use href="#i-fauchage"/>'), true);
   assert.equal(EFFET_ICONE.prise, 'i-abordage',
     'la Prise garde le crâne du pirate : la cale et l’Abordage sont la même prise');
