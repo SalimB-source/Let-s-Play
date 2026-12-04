@@ -10581,6 +10581,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-hover-card-preview--annonce {
   --rpg-annonce-card-width: clamp(140px, min(28vw, 42dvh), 280px);
   --rpg-annonce-column-gap: clamp(12px, 2vw, 22px);
+  --rpg-annonce-panel-padding: clamp(10px, 1.6vw, 20px);
   --rpg-annonce-column-width: min(360px, calc(100vw - var(--rpg-annonce-card-width) - var(--rpg-annonce-column-gap) - 24px));
   position: absolute;
   z-index: 1;
@@ -10597,20 +10598,29 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   animation: none;
   pointer-events: none;
 }
+/* Un seul cadre rassemble l’illustration, la fiche et les commandes, pour
+   les créatures comme pour les sorts. La colonne de droite peut rétrécir ;
+   le cadre et son rembourrage restent inclus dans la largeur disponible. */
 .rpg-hover-card-preview--annonce .rpg-hover-card-preview__layout {
+  box-sizing: border-box;
   position: absolute;
   z-index: 1;
   top: 50%;
   left: 50%;
   display: grid;
-  grid-template-columns: var(--rpg-annonce-card-width) minmax(0, var(--rpg-annonce-column-width));
+  grid-template-columns: var(--rpg-annonce-card-width) minmax(0, 1fr);
   align-items: center;
   gap: var(--rpg-annonce-column-gap);
-  width: calc(var(--rpg-annonce-card-width) + var(--rpg-annonce-column-gap) + var(--rpg-annonce-column-width));
+  width: calc(var(--rpg-annonce-card-width) + var(--rpg-annonce-column-gap) + var(--rpg-annonce-column-width) + 2 * var(--rpg-annonce-panel-padding) + 2px);
   max-width: calc(100% - 24px);
   max-height: calc(100% - 24px);
+  padding: var(--rpg-annonce-panel-padding);
+  border: 1px solid rgba(236, 214, 172, .48);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(33, 25, 18, .98), rgba(10, 13, 18, .97) 65%);
+  box-shadow: 0 24px 72px rgba(0, 0, 0, .65), 0 0 28px rgba(239, 210, 139, .12), inset 0 1px 0 rgba(255, 235, 194, .08);
   transform: translate(-50%, -50%);
-  pointer-events: none;
+  pointer-events: auto;
 }
 /* La carte annoncée par l'adversaire est une carte agrandie, comme l'aperçu
    rapide : elle garde donc le grand gabarit de cadre (`--rpg-card-border-large`,
@@ -10642,8 +10652,8 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   display: flex;
   flex-direction: column;
   gap: clamp(8px, 1.2vh, 12px);
-  width: var(--rpg-annonce-column-width);
-  max-height: calc(100dvh - 24px);
+  width: 100%;
+  max-height: calc(100dvh - 26px - 2 * var(--rpg-annonce-panel-padding));
   min-width: 0;
   min-height: 0;
   transform: none;
