@@ -57,7 +57,7 @@ export const EFFETS_SPRITE = `
   <symbol id="i-tribut" viewBox="0 0 24 24"><path d="M4 8h16M12 8v11M8 21h8"/><path d="M4 8 1.5 13.5h5L4 8zm16 0-2.5 5.5h5L20 8z"/><path d="M12 5.4c0 0-2-1.4-2-2.7A1.1 1.1 0 0 1 12 2a1.1 1.1 0 0 1 2 .7c0 1.3-2 2.7-2 2.7z"/></symbol>
   <symbol id="i-transfert" viewBox="0 0 24 24"><path d="M3.5 8.5h13.5"/><path d="M13.5 5.5 17 8.5l-3.5 3"/><path d="M20.5 15.5H7"/><path d="M10.5 12.5 7 15.5l3.5 3"/></symbol>
   <symbol id="i-overkill" viewBox="0 0 24 24"><path d="M2.5 12h12"/><path d="M10.5 7.5 15 12l-4.5 4.5"/><path d="M18.5 3.5V9"/><path d="M18.5 15v5.5"/><path d="M15 12h6.5"/></symbol>
-  <symbol id="i-fauchage" viewBox="0 0 24 24"><path d="M17.4 6.9C13.2 2.7 6.6 2.9 3.3 7.3c4.6-1.5 9.3-1.2 13.4.8z"/><path d="M16.7 7.6 4.9 19.7"/><path d="M8.6 12.6 12.4 16.2"/></symbol>
+  <symbol id="i-fauchage" viewBox="0 0 24 24"><path d="m14 8-11 11 2 2 11-11"/><path d="m10 4 4-2 4 4 3-2c2 4 2 8-1 11l-5-4-2-2z"/><path d="m5 17 2 2"/></symbol>
   <symbol id="i-defausse" viewBox="0 0 24 24"><rect x="4" y="3" width="10" height="14" rx="1.5"/><path d="M17 8v8m0 0-3-3m3 3 3-3"/><path d="M7 19h10"/></symbol>
   <symbol id="i-paquet" viewBox="0 0 24 24"><rect x="5" y="3" width="12" height="9" rx="1.5"/><path d="M8 6.5h6M8 9h4"/><path d="M19 13v6m0 0-2.5-2.5M19 19l2.5-2.5"/></symbol>
   <symbol id="i-malediction" viewBox="0 0 24 24"><path d="M5 10a7 7 0 0 1 14 0v4l-2 1.5V19H7v-3.5L5 14z"/><circle cx="9.5" cy="10" r="1.4"/><circle cx="14.5" cy="10" r="1.4"/><path d="M9 19v-2M12 19v-2M15 19v-2"/></symbol>
@@ -128,8 +128,7 @@ export const EFFET_ICONE = {
   protectionSorts: 'i-protection',
   protectionSortsContre: 'i-protection',
   overkill: 'i-overkill',
-  // Le Fauchage a sa faux, tenue en diagonale : la lame balaie les voisins de
-  // la cible, diagonales comprises — le pictogramme dit la règle.
+  // Une hache au trait pour le Fauchage, distincte de la flamme des dégâts.
   fauchage: 'i-fauchage',
   bouclier: 'i-bouclier',
   'bouclier-lumiere': 'i-bouclier',
