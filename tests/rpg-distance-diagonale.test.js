@@ -27,17 +27,16 @@ const resout = (d, cote, pvp) => pvp
   : rpgResoudreAttaqueIndividuelleClassique(d, cote);
 
 for (const cote of ['joueur', 'sorcier']) for (const pvp of [false, true]) {
-  test(`${cote} ${pvp ? 'PvP' : 'classique'} : ni À distance ni Attaque ciblée n’attaquent en diagonale`, () => {
+  test(`${cote} ${pvp ? 'PvP' : 'classique'} : À distance conserve ses diagonales avec Attaque ciblée`, () => {
     const d = partie(cote, pvp), a = poser(d, cote, 'sonneur-fele', 5);
     const gauche = poser(d, adversaire(cote), 'chien-du-guet', 0), droite = poser(d, adversaire(cote), 'chien-du-guet', 2);
-    for (const mot of ['distance', 'coupRapide', 'envol', 'infiltration']) {
-      a[mot] = true;
-      assert.deepEqual(choix(d, cote, a), { cibles: [], directe: true });
+    for (const ciblee of [false, true]) {
+      a.coupRapide = ciblee;
+      assert.deepEqual(new Set(choix(d, cote, a).cibles), new Set([gauche.id, droite.id]));
       if (pvp) assert.deepEqual(rpgCiblesIndividuellesClassique(rpgPvpVue(d, cote), 'joueur', a.id), choix(d, cote, a));
       for (const c of [gauche, droite]) {
-        const avant = JSON.stringify(d);
-        assert.equal(declare(d, cote, a, c.id, pvp).ok, false);
-        assert.equal(JSON.stringify(d), avant);
+        const copie = structuredClone(d);
+        assert.ok(declare(copie, cote, a, c.id, pvp).ok);
       }
     }
   });
@@ -45,7 +44,7 @@ for (const cote of ['joueur', 'sorcier']) for (const pvp of [false, true]) {
     const d = partie(cote, pvp), a = poser(d, cote, 'sonneur-fele', 4), c = poser(d, adversaire(cote), 'chien-du-guet', 0);
     assert.deepEqual(choix(d, cote, a).cibles, [c.id]);
     assert.ok(declare(d, cote, a, c.id, pvp).ok);
-    c.emplacement = 1; c.caseChoisie = true;
+    c.emplacement = 2; c.caseChoisie = true;
     const pv = c.pv;
     assert.ok(resout(d, cote, pvp).ok);
     assert.equal(d[adversaire(cote)].creatures.find(e => e.id === c.id).pv, pv);
@@ -75,3 +74,53 @@ test('le voisinage des effets et des déplacements garde ses diagonales', async 
   assert.equal(distanceEntreCreatures(a, 'joueur', c, 'sorcier'), 1);
   assert.equal(cibleDeLEffetAPortee(d, 'joueur', a.id, c, 'sorcier', 1), true, 'pas de restriction nouvelle sur les effets');
 });
+
+for (const cote of ['joueur', 'sorcier']) for (const pvp of [false, true]) {
+  test(`${cote} ${pvp ? 'PvP' : 'classique'} : l’Archère viking frappe en diagonale derrière une mêlée`, () => {
+    const d = partie(cote, pvp), a = poser(d, cote, 'archere-viking-du-givre', 5);
+    const adv = adversaire(cote);
+    const ecran = poser(d, adv, 'viking-des-neiges', 2);
+    const cible = poser(d, adv, 'sonneur-fele', 6);
+    Object.assign(cible, { pv: 20, pvMax: 20, def: 20, atk: 0 });
+    a.coupRapide = false;
+    assert.ok(!choix(d, cote, a).cibles.includes(cible.id), 'une mêlée protège le fond contre un tir ordinaire');
+    assert.ok(choix(d, cote, a).cibles.includes(ecran.id));
+    a.coupRapide = true;
+    assert.ok(choix(d, cote, a).cibles.includes(cible.id), 'Attaque ciblée traverse l’écran sans perdre la diagonale');
+    if (pvp) assert.ok(rpgCiblesIndividuellesClassique(rpgPvpVue(d, cote), 'joueur', a.id).cibles.includes(cible.id));
+    assert.ok(declare(d, cote, a, cible.id, pvp).ok);
+    const pv = cible.pv, pvSource = a.pv;
+    const r = resout(d, cote, pvp); assert.ok(r.ok, JSON.stringify(r));
+    assert.equal(Boolean(r.annule), false);
+    assert.equal(cible.pv, pv - a.atk);
+    assert.equal(a.pv, pvSource, 'la mêlée qui fait écran ne riposte pas');
+    assert.equal(ecran.pv, ecran.pvMax);
+  });
+  test(`${cote} ${pvp ? 'PvP' : 'classique'} : Attaque ciblée sans À distance n’accorde pas les diagonales`, () => {
+    const d = partie(cote, pvp), a = poser(d, cote, 'viking-des-neiges', 1);
+    a.coupRapide = true;
+    const c = poser(d, adversaire(cote), 'gerboise-des-ruines', 2);
+    assert.ok(!choix(d, cote, a).cibles.includes(c.id));
+    assert.equal(declare(d, cote, a, c.id, pvp).ok, false);
+  });
+}
+
+for (const cote of ['joueur', 'sorcier']) for (const pvp of [false, true]) {
+  for (const changement of ['autre-diagonale', 'perte-distance', 'hors-arc', 'ecran-en-reponse']) {
+    test(`${cote} ${pvp ? 'PvP' : 'classique'} : revalidation du tir ciblé (${changement})`, () => {
+      const d = partie(cote, pvp), a = poser(d, cote, 'archere-viking-du-givre', 5);
+      const adv = adversaire(cote), c = poser(d, adv, 'sonneur-fele', 6);
+      Object.assign(c, { pv: 20, pvMax: 20, def: 20, atk: 0 });
+      assert.ok(declare(d, cote, a, c.id, pvp).ok);
+      if (changement === 'autre-diagonale') Object.assign(c, { emplacement: 4, caseChoisie: true });
+      if (changement === 'perte-distance') Object.assign(a, { carteId: 'salem', distance: false, coupRapide: true });
+      if (changement === 'hors-arc') Object.assign(c, { emplacement: 7, caseChoisie: true });
+      if (changement === 'ecran-en-reponse') d[adv].creatures.push({ ...c, id: 'ecran-en-reponse', carteId: 'viking-des-neiges', emplacement: 2, distance: false });
+      const doitAnnuler = ['perte-distance', 'hors-arc'].includes(changement);
+      const r = resout(d, cote, pvp); assert.ok(r.ok, JSON.stringify(r));
+      if (pvp) assert.equal(d.log.some(l => /l’attaque est annulée/.test(l)), doitAnnuler);
+      else assert.equal(Boolean(r.annule), doitAnnuler);
+      assert.equal(c.pv, doitAnnuler ? 20 : 20 - a.atk);
+    });
+  }
+}
