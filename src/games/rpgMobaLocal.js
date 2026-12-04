@@ -421,7 +421,7 @@ export function rpgMobaJouerCreature(duel, side, cardId, laneId, slot, { ouvrirR
   if (!CARTES_COMBAT_AUDITEES.has(cardId) || (carte.reactionTourAdverse && !MOBA_EMBUSCADES_COMBAT.includes(cardId) && cardId !== 'sorcier-du-ressac-noir')) return fail('effet-non-pris-en-charge');
   // Porteuse heals her own lane; audited shields and damage use the engine's
   // deferred arrival choices. Other arrivals remain gated until audited.
-  const soinArrivee = ['porteuse-de-cruches', 'yamina', 'dame-des-neuf-mondes', 'tour-des-flots'].includes(cardId);
+  const soinArrivee = ['harponneur-des-digues', 'porteuse-de-cruches', 'yamina', 'dame-des-neuf-mondes', 'tour-des-flots'].includes(cardId);
   const arriveeCiblee = MOBA_ARRIVEES_ALLIEES.includes(cardId) || MOBA_ARRIVEES_HOSTILES.includes(cardId) || MOBA_ARRIVEES_NEUTRES.includes(cardId);
   const arriveeGlobale = MOBA_ARRIVEES_GLOBALES.includes(cardId) || ['tiziri-du-djurdjura', 'dune-marchante', 'pilote-de-la-carreira', 'pretre-de-la-bouche'].includes(cardId);
   if ((carte.arrivee && !['pioche', 'gain-or'].includes(carte.arrivee.type) && !soinArrivee && !arriveeCiblee && !arriveeGlobale) || (Number.isFinite(carte.abordage) && !MOBA_ABORDAGE_IMPRIME.includes(cardId)) || carte.interceptionAttaque

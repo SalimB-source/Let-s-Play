@@ -72,19 +72,19 @@ test('Esquive de base : seuil 8 %, effets alliés et sites exclus', () => {
   assert.equal(rpgBlesserCreature(d, 'joueur', e.id, 1, null, null, 'capacite', null, null, 'joueur').esquive, false);
 });
 
-test('tous les Défenseurs gagnent un seul Blocage, même s’il est déjà imprimé', () => {
+test('seuls les Défenseurs avec Blocage imprimé le possèdent, sans doublon', () => {
   for (const carte of RPG_DUEL_CARDS.filter(c => ['creature', 'hero'].includes(c.kind) && estDefenseur(c))) {
     const e = { carteId: carte.id, defenseur: true, blocage: carte.blocage ?? null };
-    pres(rpgChanceBlocage(e), .08);
-    assert.equal(pastillesPourCarte(carte).filter(p => p.cle === 'blocage').length, 1, carte.id);
+    pres(rpgChanceBlocage(e), carte.blocage ? .08 : 0);
+    assert.equal(pastillesPourCarte(carte).filter(p => p.cle === 'blocage').length, carte.blocage ? 1 : 0, carte.id);
   }
   const acquis = { carteId: 'ashigaru-des-braises', defenseurAccorde: true };
-  pres(rpgChanceBlocage(acquis), .08);
+  pres(rpgChanceBlocage(acquis), 0);
   acquis.defenseurAccorde = false; pres(rpgChanceBlocage(acquis), 0);
 });
 
 test('Défendre donne Blocage, cumule 8 % et expire au début du prochain tour', () => {
-  for (const [id, initial, attendu] of [['ashigaru-des-braises', 0, .08], ['chien-du-guet', .08, .16], ['garde-du-voile', .08, .16]]) {
+  for (const [id, initial, attendu] of [['ashigaru-des-braises', 0, .08], ['chien-du-guet', .08, .16], ['garde-du-voile', 0, .08]]) {
     const d = partie(); const e = poser(d, id);
     pres(rpgChanceBlocage(e), initial);
     assert.ok(rpgPvpAppliquer(d, 'joueur', { type: 'defendre', entiteId: e.id }).ok);
