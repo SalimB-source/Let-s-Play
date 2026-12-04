@@ -112,7 +112,16 @@ export function playMythicImpact(table, card, playSound, reduced = false, mythiq
       timers.push(setTimeout(() => {
         if (disposed || !card.isConnected) return;
         playSound('mythic_impact');
-        animate(table, [
+        // WAAPI n'est pas désactivée par animation-name en CSS : ne pas
+        // démarrer de secousse sur téléphone, y compris dans la coque Android.
+        // Relire à l'impact : l'orientation peut changer pendant l'arrivée.
+        const win = table.ownerDocument?.defaultView;
+        const mobile = table.closest('.rpg-battle--touch, [data-screen-motion="stable"]')
+          || win?.LetsPlayAndroid
+          || win?.matchMedia?.('(pointer: coarse)').matches
+          || (!win?.matchMedia?.('(hover: hover) and (pointer: fine)').matches
+            && win?.matchMedia?.('(max-width: 1100px)').matches);
+        if (!mobile) animate(table, [
           { translate: '0 0' }, { translate: '0 5px', offset: 0.12 },
           { translate: '-3px -3px', offset: 0.27 }, { translate: '2px 2px', offset: 0.45 },
           { translate: '-1px 0', offset: 0.7 }, { translate: '0 0' },

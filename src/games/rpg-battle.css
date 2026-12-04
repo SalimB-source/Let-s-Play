@@ -7113,28 +7113,45 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   .rpg-hand__stat { min-width: 27px; padding: 1px 3px; font-size: 10px; }
 }
 
+/* Sur mobile, seul le mouvement de l'écran est coupé. Les retours locaux
+   (cartes, blessures, vignette rouge, sons) gardent leurs animations. */
+.rpg-battle--touch,
+.rpg-battle[data-screen-motion="stable"] {
+  --rpg-screen-shake-a: none;
+  --rpg-screen-shake-b: none;
+  --rpg-avatar-screen-shake: none;
+}
+/* Couvrir aussi le premier rendu, avant la détection React du viewport. */
+@media (pointer: coarse), (hover: none) and (max-width: 1100px) {
+  .rpg-battle {
+    --rpg-screen-shake-a: none;
+    --rpg-screen-shake-b: none;
+    --rpg-avatar-screen-shake: none;
+  }
+}
+
 /* Coup reçu et impact direct : l'arène entière frémit, avec une vignette rouge
    quand les PV ou le bouclier du joueur encaissent le choc. Les variantes alternent
    pour relancer l'animation même lors de deux impacts rapprochés. */
-.card-table.rpg-screen-shake--a { animation: rpg-screen-shake-a .56s cubic-bezier(.36, .07, .19, .97) both; }
-.card-table.rpg-screen-shake--b { animation: rpg-screen-shake-b .56s cubic-bezier(.36, .07, .19, .97) both; }
+.card-table.rpg-screen-shake--a { animation: rpg-screen-shake-a .56s cubic-bezier(.36, .07, .19, .97) both; animation-name: var(--rpg-screen-shake-a, rpg-screen-shake-a); }
+.card-table.rpg-screen-shake--b { animation: rpg-screen-shake-b .56s cubic-bezier(.36, .07, .19, .97) both; animation-name: var(--rpg-screen-shake-b, rpg-screen-shake-b); }
 /* Une attaque directe frappe après la charge ; la secousse suit aussi la
    vitesse choisie, sans retarder les impacts de sorts et de capacités. */
 .card-table.rpg-screen-shake--a[data-screen-attaque-directe="true"] {
-  animation: rpg-screen-shake-a calc(.56s * var(--rpg-anim-scale, 1)) cubic-bezier(.36, .07, .19, .97) calc(.18s * var(--rpg-anim-scale, 1)) both;
+  animation: rpg-screen-shake-a calc(.56s * var(--rpg-anim-scale, 1)) cubic-bezier(.36, .07, .19, .97) calc(.18s * var(--rpg-anim-scale, 1)) both; animation-name: var(--rpg-screen-shake-a, rpg-screen-shake-a);
 }
 .card-table.rpg-screen-shake--b[data-screen-attaque-directe="true"] {
-  animation: rpg-screen-shake-b calc(.56s * var(--rpg-anim-scale, 1)) cubic-bezier(.36, .07, .19, .97) calc(.18s * var(--rpg-anim-scale, 1)) both;
+  animation: rpg-screen-shake-b calc(.56s * var(--rpg-anim-scale, 1)) cubic-bezier(.36, .07, .19, .97) calc(.18s * var(--rpg-anim-scale, 1)) both; animation-name: var(--rpg-screen-shake-b, rpg-screen-shake-b);
 }
 /* La charge atteint sa cible vers 0,2 s : secouer à l'impact, pas à la
    déclaration. Les deux noms relancent le geste lors de coups rapprochés. */
 .card-table.rpg-combat-screen-shake--a,
 .moba__surface.rpg-combat-screen-shake--a {
-  animation: rpg-screen-shake-a calc(.56s * var(--rpg-anim-scale, 1)) cubic-bezier(.36, .07, .19, .97) calc(.18s * var(--rpg-anim-scale, 1)) both;
+  animation: rpg-screen-shake-a calc(.56s * var(--rpg-anim-scale, 1)) cubic-bezier(.36, .07, .19, .97) calc(.18s * var(--rpg-anim-scale, 1)) both; animation-name: var(--rpg-screen-shake-a, rpg-screen-shake-a);
 }
 .card-table.rpg-combat-screen-shake--b,
 .moba__surface.rpg-combat-screen-shake--b {
-  animation: rpg-screen-shake-b calc(.56s * var(--rpg-anim-scale, 1)) cubic-bezier(.36, .07, .19, .97) calc(.18s * var(--rpg-anim-scale, 1)) both;
+  animation: rpg-screen-shake-b calc(.56s * var(--rpg-anim-scale, 1)) cubic-bezier(.36, .07, .19, .97) calc(.18s * var(--rpg-anim-scale, 1)) both; animation-name: var(--rpg-screen-shake-b, rpg-screen-shake-b);
 }
 @keyframes rpg-screen-shake-a {
   0%, 100% { transform: translate3d(0, 0, 0); }

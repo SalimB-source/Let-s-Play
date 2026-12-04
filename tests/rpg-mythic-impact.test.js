@@ -175,3 +175,26 @@ test('mouvement réduit : aucun flash d’orage n’est créé', () => {
     stop();
   } finally { dom.window.close(); }
 });
+
+for (const mode of ['tactile', 'conquete-mobile', 'android', 'pointeur-tactile', 'rotation-avant-impact']) {
+  test(`arrivée mythique ${mode} : écran stable, carte et son conservés`, async () => {
+    const { dom, table, card, traces } = tableDeTest();
+    globalThis.document = dom.window.document;
+    let stop;
+    try {
+      if (mode === 'tactile') table.classList.add('rpg-battle--touch');
+      if (mode === 'conquete-mobile') table.dataset.screenMotion = 'stable';
+      if (mode === 'android') dom.window.LetsPlayAndroid = true;
+      if (mode === 'pointeur-tactile') dom.window.matchMedia = (query) => ({ matches: query === '(pointer: coarse)' });
+      const sons = [];
+      stop = playMythicImpact(table, card, (nom) => sons.push(nom));
+      if (mode === 'rotation-avant-impact') table.classList.add('rpg-battle--touch');
+      await attente(420);
+      assert.equal(traces.table, 0, 'aucune translation de la table par WAAPI');
+      assert.equal(traces.carte, 1, 'l’arrivée de la carte reste animée');
+      assert.equal(traces.voisins, 1, 'les effets locaux restent animés');
+      assert.deepEqual(sons, ['mythic_impact']);
+      assert.ok(table.querySelector('.rpg-mythic-impact__cracks'));
+    } finally { stop?.(); dom.window.close(); delete globalThis.document; }
+  });
+}
