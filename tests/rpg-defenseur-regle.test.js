@@ -255,7 +255,7 @@ test('les entrées historiques et PvP refusent aussi les cibles à distance', ()
     assert.equal(JSON.stringify(p.d), avant);
   }
 });
-test('un site éveillé n’est pas une créature de mêlée pour un Défenseur', () => {
+test('un Défenseur peut aussi viser un site légendaire éveillé', () => {
   const attaquant = { defenseur: true };
-  assert.equal(cibleAttaquePermiseDefenseur(attaquant, { carteId: 'source-de-bimini', siteEveille: true }), false);
+  assert.equal(cibleAttaquePermiseDefenseur(attaquant, { carteId: 'source-de-bimini', siteEveille: true }), true);
 });

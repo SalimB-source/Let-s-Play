@@ -10,7 +10,7 @@ import { rpgPvpAppliquer, rpgPvpVue } from '../src/games/rpgPvp.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaJouerArme, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
 
 const hache = 'hache-du-faucheur';
-const ajouts = ['berserk-des-trois-hivers', 'berserk-du-crepuscule', 'oni-de-la-fournaise', 'kraken'];
+const ajouts = ['berserk-des-trois-hivers', 'oni-de-la-fournaise', 'kraken'];
 function partie(moba = false) {
   const d = (moba ? rpgMobaNouveauDuel : rpgNouveauDuel)({ joueurDeck: [], sorcierDeck: [], pvp: true, lignes: !moba, modeMana: 'essai', joueurCouleurs: ['neige'], sorcierCouleurs: ['neige'] });
   Object.assign(d, { numeroTour: 10, premierTour: false, manaEssaiDemarre: true, mulliganFait: { joueur: true, sorcier: true } });
@@ -33,7 +33,7 @@ function combattre(d, a, b) {
   assert.ok(rpgResoudreEchangeIndividuelClassique(d, 'joueur', a.id, b.id, false).ok);
 }
 
-test('catalogue : quatre nouveaux Fauchages, hache +2/+0, badge et illustration locale', () => {
+test('catalogue : les porteurs de Fauchage restants, hache +2/+0, badge et illustration locale', () => {
   for (const id of [...ajouts, hache]) {
     const c = cardById(id); assert.ok(c); assert.ok(RPG_DUEL_CARDS.some(c => c.id === id));
     assert.match(c.text, /Fauchage/);

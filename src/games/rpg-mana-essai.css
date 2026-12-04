@@ -1365,11 +1365,13 @@
 @media (prefers-reduced-motion: reduce) {
   .rpg-creature-slot--zone-sort { animation: none; }
 }
-/* Le bandeau de la zone, posé en haut de la table. */
-.rpg-zone-sort {
+/* Le bandeau de la zone est ancré au-dessus du dock de la main. */
+.rpg-hand-dock > .rpg-zone-sort {
   position: absolute;
+  pointer-events: auto;
+  bottom: calc(100% + 8px);
   z-index: 40;
-  top: 8px;
+  top: auto;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -1382,7 +1384,11 @@
   box-shadow: 0 8px 22px rgba(2, 8, 18, .6), inset 0 1px 0 rgba(198, 232, 255, .22);
   color: #dcefff;
   font: 700 clamp(11px, 1.1vw, 14px)/1.2 Georgia, serif;
-  max-width: min(92vw, 620px);
+  width: max-content;
+  max-width: min(calc(100% - 12px), 620px);
+  box-sizing: border-box;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 .rpg-zone-sort.is-ancree { border-color: rgba(158, 214, 255, .9); }
 .rpg-zone-sort__titre { color: #fff3cf; }
@@ -1467,3 +1473,6 @@
 @media (prefers-reduced-motion: reduce) {
   .rpg-battle .rpg-carte-large-mobile { animation: none !important; }
 }
+
+/* Le panneau dépasse le dock sans rogner ses boutons sur les petits écrans. */
+.card-table > .rpg-hand-dock:has(> .rpg-zone-sort) { overflow: visible; }

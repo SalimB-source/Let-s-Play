@@ -21,7 +21,8 @@ test('les fiches actualisées gardent les effets demandés et retirent les ancie
   assert.match(texteActivation(c('lionne-du-midi-ardent')), /4 dégâts à une créature adverse ciblée/);
   assert.ok(c('la-barbe-noire').bouclierInitial); assert.equal(c('la-barbe-noire').dedoublement, undefined);
   assert.equal(c('manticore-des-dunes').defenseur, true);
-  assert.equal(c('guetteur-du-beffroi').activation.effet.amount, 1);
+  assert.equal(c('guetteur-du-beffroi').activation, undefined);
+  assert.deepEqual(c('guetteur-du-beffroi').arrivee.effetFinal, [{ type: 'gain-or', amount: 1 }, { type: 'pioche', amount: 1 }]);
   assert.equal(c('dune-marchante').activation.effet.type, 'combat');
   assert.ok(c('veilleuse-des-citernes').activation); assert.equal(c('veilleuse-des-citernes').arrivee, undefined);
   assert.equal(c('sahir-des-braises').combat.amount, 1);

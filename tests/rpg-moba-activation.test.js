@@ -104,12 +104,15 @@ test('pioche et défausse activées : la main garde son choix obligatoire', () =
   assert.ok(rpgMobaPlacementCoherent(d));
 });
 
-test('Rapport du greffier : la pioche est utilisable et consommée une fois', () => {
-  const d = partie(); const source = poser(d, 'joueur', 'guetteur-du-beffroi', 'left');
-  d.tour = 'joueur'; d.joueur.main = []; const avant = d.joueur.deck.length;
-  assert.ok(rpgMobaActiverCapacite(d, 'joueur', source.id, { cibleId: null }).ok);
-  assert.equal(d.joueur.deck.length, avant - 1); assert.equal(d.joueur.main.length, 1);
-  assert.deepEqual(rpgMobaChoixActivation(d, 'joueur', source.id), []); assert.ok(rpgMobaPlacementCoherent(d));
+test('le Guetteur du beffroi ne propose plus de pioche activée', () => {
+  const d = partie(); d.joueur.or = 10;
+  const source = poser(d, 'joueur', 'guetteur-du-beffroi', 'left');
+  d.tour = 'joueur';
+  assert.deepEqual(rpgMobaChoixActivation(d, 'joueur', source.id), []);
+  const avant = JSON.stringify(d);
+  assert.equal(rpgMobaActiverCapacite(d, 'joueur', source.id, { cibleId: null }).ok, false);
+  assert.equal(JSON.stringify(d), avant);
+  assert.ok(rpgMobaPlacementCoherent(d));
 });
 
 test('Le Scribe des feuillets ne propose plus d’activation en Conquête', () => {

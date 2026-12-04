@@ -6,7 +6,7 @@ import { sortTransfere } from './rpgSortsTransferes.js';
  * preconstructed or validated custom decks from an audited pool; most card
  * effects and online play are not yet supported. Never bypass the audit gate.
  */
-import { armeById, cardById, carteEstArme, carteAvecEffetCreature, cardColors, cardHasPrintedType, duelCardById, lienSatisfait, magieById } from './rpgCards.js';
+import { armeById, cardById, carteEstArme, carteAdmissibleRechercheDeck, cardColors, cardHasPrintedType, duelCardById, lienSatisfait, magieById } from './rpgCards.js';
 import { rpgMobaCiblesIndividuelles, rpgMobaCibleIndividuelleEncoreLegale } from './rpgMobaAttaqueIndividuelle.js';
 import { MOBA_ABORDAGE_IMPRIME, CARTES_COMBAT_AUDITEES } from './rpgMobaAudit.js';
 import { candidatsRenfortChoisi } from './rpgRenforts.js';
@@ -190,7 +190,7 @@ export function rpgMobaCandidatsRecherche(duel, side) {
   return [...new Set(duel[side].deck.filter((id) => {
     if (recherche.sourceCarteId === 'pilote-de-la-carreira') return cardHasPrintedType(id, 'Navire');
     if (!['tiziri-du-djurdjura', 'dune-marchante'].includes(recherche.sourceCarteId)) return false;
-    return carteAvecEffetCreature(id);
+    return carteAdmissibleRechercheDeck(id, cardById(recherche.sourceCarteId)?.arrivee);
   }))];
 }
 

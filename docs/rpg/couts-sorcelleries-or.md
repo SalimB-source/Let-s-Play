@@ -25,7 +25,7 @@ Le barème tient compte de la puissance avec Lien, de la portée, de la durée, 
 | Effacement des faibles | 3 |
 | Embuscade | 3 |
 | Festin des vaillants | 3 |
-| Le Grand Hiver | 3 |
+| Le Grand Hiver | 2 |
 | Lettre de marque | 3 |
 | Mur de boucliers | 3 |
 | Rapport du greffier | 3 |

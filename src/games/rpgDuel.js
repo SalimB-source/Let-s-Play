@@ -43,7 +43,7 @@ import {
   RPG_ELEMENTS,
   armeById,
   cardById,
-  carteEstArme, carteAvecEffetCreature,
+  carteEstArme, carteAdmissibleRechercheDeck,
   cardColors,
   cardHasPrintedType,
   cardResonanceGroup,
@@ -1063,7 +1063,7 @@ function gagnerOr(duel, cote, montant, raison, origine = null, cause = 'effet') 
     origine: origine ?? origineGainOr(duel, cote) }].slice(-96);
   duel.log.push(`${cote === 'joueur' ? 'Vous gagnez' : 'Le sorcier gagne'} ${montant} pièce${montant > 1 ? 's' : ''} d’or${raison ? ` (${raison})` : ''}.`);
 }
-/** Une carte réellement renvoyée en main rembourse son propriétaire, sur son
+/** Une carte renvoyée du champ de bataille en main rembourse son propriétaire, sur son
  * coût imprimé (ni bonus d'équipement ni prix payé). Les Ascensions vont dans
  * leur réserve, pas en main ; les jetons ne sont jamais remboursables. */
 function renvoyerCarteAvecRemboursement(duel, cote, carteId) {
@@ -4663,7 +4663,7 @@ export function rpgCartesRenfortChoisi(duel, cote) {
   if (!effet || !camp) return [];
   if (effet.type === 'choix-zone') return candidatsChoixZone(camp, effet);
   if (attente.recherche) return camp.deck.flatMap((id, index) =>
-    (effet.effetCreature ? carteAvecEffetCreature(id) : effet.categories?.some(categorie => (cardById(id)?.typeLine ?? '').includes(categorie)))
+    carteAdmissibleRechercheDeck(id, effet)
       ? [{ id, index, admissible: true }] : []);
   const candidats = new Set((placeChoixRenfort(duel, cote, attente) ? candidatsRenfortChoisi(camp, effet) : [])
     .filter(c => (!duel.moba || CARTES_COMBAT_AUDITEES.has(c.id)) && placeChoixRenfort(duel, cote, attente, cardById(c.id))).map(c => c.index));
@@ -4687,7 +4687,8 @@ export function rpgResoudreRenfortChoisi(duel, cote, index = null) {
     if (choix) {
       const [id] = camp[effet.zone].splice(choix.index, 1);
       if (effet.destination === 'main') {
-        renvoyerCarteAvecRemboursement(duel, cote, id);
+        // Changement de zone, pas un renvoi depuis le champ : aucun or.
+        ajouterCarteEnMainOuReserve(camp, id);
         if (!estCarteAscension(id)) noterSortieCimetiere(duel, cote, id, 'main');
       } else camp.cimetiere.push(id);
       const destination = effet.destination === 'main' && estCarteAscension(id) ? 'la réserve d’Ascension'
@@ -5938,7 +5939,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
           journaliserAnimationCombat(duel, {
             type: 'tempete-foudre', sourceCarteId,
             cibles: [cote, adv].flatMap((camp) => duel[camp].creatures
-              .filter((entite) => !estSite(entite) && dansVoie(entite)).map((entite) => entite.id)),
+              .filter((entite) => !estSite(entite) && dansVoie(entite) && dansLaZone(camp, entite)).map((entite) => entite.id)),
           });
         }
         // Photographie des deux champs : la source est épargnée et les jetons
@@ -6453,13 +6454,8 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
       return;
     }
     case 'recherche-deck-categories': {
-      const categories = Array.isArray(effet.categories) ? effet.categories : [];
       const camp = duel[cote];
-      const index = camp.deck.findIndex((id) => {
-        const fiche = cardById(id) ?? magieById(id) ?? armeById(id);
-        const ligne = fiche?.typeLine ?? '';
-        return effet.effetCreature ? carteAvecEffetCreature(fiche) : categories.some((categorie) => ligne.includes(categorie));
-      });
+      const index = camp.deck.findIndex(id => carteAdmissibleRechercheDeck(id, effet));
       const source = cardById(sourceCarteId)?.name ?? 'La capacité';
       if (duel.moba && ['tiziri-du-djurdjura', 'dune-marchante'].includes(sourceCarteId) && index >= 0) {
         duel.mobaRechercheEnAttente = { cote, sourceCarteId };
@@ -9780,8 +9776,7 @@ export function rpgChoisirAttaquants(duel, cote = 'sorcier', options = {}) {
  *   combat l'emporte ;
  * — `porteurBlesse` / `porteurBlesseCreature` / `porteurBlesseSorcier` :
  *   « quand le porteur inflige des blessures de combat » (la Jitte d’Amayas
- *   compte, le Masque du guetteur pioche, la Takouba de Tin Hinan fait les
- *   deux).
+ *   compte, le Masque du guetteur pioche).
  *
  * @param {Array<{id: string, armeId: string|null, creature: number, sorcier: number}>} bilans
  */
@@ -9825,7 +9820,7 @@ function declencherArmesAttaquants(duel, cote, bilans, { seulementAttaque = fals
           const carteIndex = duel[adv].cimetiere.indexOf(cible.carteId);
           if (carteIndex >= 0) {
             duel[adv].cimetiere.splice(carteIndex, 1);
-            renvoyerCarteAvecRemboursement(duel, adv, cible.carteId);
+            ajouterCarteEnMainOuReserve(duel[adv], cible.carteId);
             if (!estCarteAscension(cible.carteId)) noterSortieCimetiere(duel, adv, cible.carteId, 'main');
             duel.log.push(`${cible.name} revient ${estCarteAscension(cible.carteId) ? 'dans sa réserve d’Ascension' : 'dans la main de son propriétaire'} (sphère de rotation).`);
             declencheUn = true;
@@ -11314,9 +11309,11 @@ function resoudreHeures(duel, ids = [...duel[duel.tour].creatures]) {
       duel.log.push(`${entite.name} : ${entite.heures.restants} heure${entite.heures.restants > 1 ? 's' : ''} à compter.`);
       continue;
     }
-    const effetFinal = entite.heures.effet;
-    entite.heures = null;
     const carte = duelCardById(entite.carteId);
+    // Une partie sauvegardée peut encore contenir l'ancienne sonnerie à dégâts.
+    const effetFinal = carte?.id === 'guetteur-du-beffroi'
+      ? carte.arrivee.effetFinal : entite.heures.effet;
+    entite.heures = null;
     if (carte?.kind === 'site') {
       duel.log.push(`${entite.name} : la dernière Heure est retirée.`);
       resoudreSite(duel, duel.tour, entite, carte);

@@ -36,10 +36,12 @@ export function estDefenseur(entite) {
 
 /** Restriction des attaques déclarées, pas des blocages, ripostes ou capacités.
  * La mêlée est le statut actuel (absence d'À distance), pas la rangée occupée.
- * Ni Attaque ciblée, ni Envol, ni Infiltration ne lèvent cette restriction. */
+ * Les sites sont aussi admis ; leur éveil et leur portée sont vérifiés par
+ * les règles de ciblage communes. Ni Attaque ciblée, ni Envol, ni Infiltration
+ * ne permettent de viser une créature À distance. */
 export function cibleAttaquePermiseDefenseur(attaquant, cible) {
-  return !estDefenseur(attaquant) || Boolean(cible && !cible.distance
-    && duelCardById(cible.carteId)?.kind !== 'site');
+  return !estDefenseur(attaquant) || Boolean(cible
+    && (duelCardById(cible.carteId)?.kind === 'site' || !cible.distance));
 }
 
 export function ciblesDefenseur(cibles = [], attaquant = null) {

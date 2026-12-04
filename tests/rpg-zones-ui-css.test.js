@@ -66,3 +66,17 @@ test('la page ouvre l’état de zone et câble les cases', () => {
   assert.match(page, /rpg-zone-sort__valider/u);
   assert.match(page, /rpg-zone-sort__annuler/u);
 });
+
+
+test('la confirmation de zone est ancrée au-dessus de la main, pas au centre de l’écran', () => {
+  const bandeau = regle('.rpg-hand-dock > .rpg-zone-sort');
+  assert.ok(bandeau);
+  assert.match(bandeau, /position:\s*absolute/u);
+  assert.match(bandeau, /bottom:\s*calc\(100% \+ 8px\)/u);
+  assert.match(bandeau, /top:\s*auto/u);
+  assert.match(bandeau, /transform:\s*translateX\(-50%\)/u);
+  assert.match(bandeau, /pointer-events:\s*auto/u, 'les boutons restent cliquables dans le dock');
+  assert.match(bandeau, /flex-wrap:\s*wrap/u, 'les commandes passent à la ligne sur mobile');
+  assert.match(bandeau, /max-width:\s*min\(calc\(100% - 12px\), 620px\)/u);
+  assert.match(css, /\.rpg-hand-dock:has\(> \.rpg-zone-sort\) \{ overflow: visible; \}/u);
+});

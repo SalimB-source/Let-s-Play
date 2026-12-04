@@ -238,6 +238,10 @@ même traitement que les jetons de Tarek.
 
 ### 10. Takouba de Tin Hinan — mythique (1 par deck) — 4
 
+> **Règle actuelle :** arme de mêlée, coût 4 or, **+2/+2 uniquement**.
+> Aucun effet de pioche, de création de jeton ou d’Attaque ciblée.
+> La conception détaillée ci-dessous est historique.
+
 > **Arme — Takouba.** Le porteur gagne +3/+2 et **Attaque ciblée** (15 % de chances de rater une créature adverse, 100 % de précision contre le sorcier adverse). **Quand le
 > porteur inflige des blessures de combat à une créature, piochez une carte.
 > Quand il en inflige au sorcier adverse, créez un jeton chien de sable 1/1.**

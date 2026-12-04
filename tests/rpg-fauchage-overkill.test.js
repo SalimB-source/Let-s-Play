@@ -27,7 +27,7 @@ test('Overkill touche aussi la créature derrière sans retirer les dégâts au 
 });
 
 test('Fauchage des Jarls et des nouveaux porteurs blesse les voisins adverses, diagonales comprises', () => {
-  for (const carteId of ['jarl-au-marteau-de-guerre', 'jarl-du-dernier-rempart', 'berserk-des-trois-hivers', 'berserk-du-crepuscule', 'oni-de-la-fournaise', 'kraken']) {
+  for (const carteId of ['jarl-au-marteau-de-guerre', 'jarl-du-dernier-rempart', 'berserk-des-trois-hivers', 'oni-de-la-fournaise', 'kraken']) {
     const d = duel(); const a = creature('jarl', carteId, 1, 5, 20);
     const cible = creature('cible', 'chien-du-guet', 1, 0, 10);
     const gauche = creature('gauche', 'chien-du-guet', 0, 0, 10);

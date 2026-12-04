@@ -43,7 +43,7 @@ test('le barème valorise les effets de plateau, les réanimations et les renfor
   assert.equal(cardById('offrande-de-lin').prixPv, 1);
   assert.equal(cardById('neige-noire').prixPv, 3);
   assert.equal(cardById('la-grande-pesee').prixPv, 1);
-  assert.deepEqual(cardById('guetteur-du-beffroi').activation.effet, { type: 'pioche', amount: 1 }, 'les capacités associées ne reçoivent pas le coût du sort');
+  assert.deepEqual(cardById('scalde-des-runes').activation.effet, { type: 'soin-creatures', amount: 2, etJoueur: 2 }, 'les capacités associées ne reçoivent pas le coût du sort');
 });
 
 for (const mode of ['duel', 'pvp', 'conquete']) for (const side of ['joueur', 'sorcier']) {
