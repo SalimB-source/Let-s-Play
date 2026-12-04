@@ -1126,7 +1126,7 @@
     --rpg-annonce-card-width: clamp(120px, min(42vw, 26dvh), 220px);
   }
   .rpg-battle--touch .rpg-annonce-sort .rpg-hover-card-preview--annonce .rpg-hover-card-preview__layout {
-    grid-template-columns: minmax(0, var(--rpg-annonce-column-width));
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto;
     justify-items: center;
     row-gap: var(--rpg-annonce-column-gap);
