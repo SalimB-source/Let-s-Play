@@ -7,9 +7,9 @@
  *
  * Quatre formes, et une règle de lecture :
  *
- * - `rangee3` — trois cases consécutives d’une rangée ;
- * - `rangee` — un sort qui balaie **une ligne** : la tempête de sable et la
- *   brume du fjord descendent sur un front ou sur un fond, pas sur les deux ;
+ * - `rangee3` — trois cases consécutives d’une rangée (Tempête de sable) ;
+ * - `rangee` — un sort qui balaie **une ligne** : la
+ *   brume du fjord descend sur un front ou sur un fond, pas sur les deux ;
  * - `colonne` — un effet qui **traverse les deux camps** : la rafale de vent
  *   rouge, le hurlement du blizzard, la brisure de verre, et les sorts
  *   symétriques qui frappent « toutes les créatures » (Le Grand Hiver, Tempête
@@ -22,7 +22,7 @@
  */
 export const RPG_ZONE_CARTES = Object.freeze({
   // --- Sorts de dégâts de masse -------------------------------------------
-  'tempete-de-sable': { forme: 'rangee' },
+  'tempete-de-sable': { forme: 'rangee3' },
   'brume-du-fjord': { forme: 'rangee' },
   'vent-rouge': { forme: 'colonne' },
   'hurlement-du-blizzard': { forme: 'colonne' },

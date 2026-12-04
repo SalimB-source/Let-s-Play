@@ -1,37 +1,45 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cardById, cardColorCost, RPG_MAGIE_CARDS, RPG_ARME_CARDS } from '../src/games/rpgCards.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi, rpgBlesserCreature, rpgLancerMagie, rpgJouerArme } from '../src/games/rpgDuel.js';
+import { cardById, carteAdmissibleRechercheDeck, RPG_MAGIE_CARDS, magieFamille } from '../src/games/rpgCards.js';
+import { rpgNouveauDuel, rpgJouerCreature, rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi, rpgBlesserCreature } from '../src/games/rpgDuel.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaCandidatsRecherche, rpgMobaResoudreRecherche } from '../src/games/rpgMobaLocal.js';
 import { rpgPvpVue, rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { rpgMobaChoisirCreatureIA, rpgMobaChoisirRechercheIA } from '../src/games/rpgMobaAI.js';
-import { courbeDeMana } from '../src/games/rpgDeckBuilder.js';
 
-const candidats = ['trait-de-braise', 'rapport-du-greffier'];
+const candidats = ['eau-de-la-source', 'rapport-du-greffier'];
 function partie(moba, cote, deck, pvp = true) {
   const d = (moba ? rpgMobaNouveauDuel : rpgNouveauDuel)({ joueurDeck: Array(30).fill('chien-du-guet'), sorcierDeck: Array(30).fill('chien-du-guet'), pvp, modeMana: 'essai', rng: () => .5 });
   d.mulliganFait = { joueur: true, sorcier: true }; d.manaEssaiDemarre = true;
-  for (const camp of ['joueur', 'sorcier']) { d[camp].main = []; d[camp].manaChoixEnAttente = null; }
+  for (const camp of ['joueur', 'sorcier']) { d[camp].main = []; d[camp].or = 100; d[camp].manaChoixEnAttente = null; }
   d.tour = cote; d[cote].main = ['dune-marchante']; d[cote].deck = deck.slice();
   const r = moba ? rpgMobaJouerCreature(d, cote, 'dune-marchante', 'left', 0) : rpgJouerCreature(d, cote, 'dune-marchante');
   assert.ok(r.ok, JSON.stringify(r));
   return d;
 }
 
-test('Les sorts et armes ne possèdent ni coût imprimé ni pips ; les autres coûts sont préservés', () => {
-  for (const c of [...RPG_MAGIE_CARDS, ...RPG_ARME_CARDS, cardById('encre-du-registre'), cardById('pilon-du-fossoyeur')]) {
-    assert.ok(!Object.hasOwn(c, 'cost'), c.id); assert.deepEqual(cardColorCost(c), {}, c.id);
+test('Dune conserve son coût, ses statistiques, Défenseur et Combat des dunes', () => {
+  const c = cardById('dune-marchante');
+  assert.equal(c.cost, 4); assert.equal(c.atk, 2); assert.equal(c.def, 4);
+  assert.equal(c.defenseur, true); assert.equal(c.activation.nom, 'Combat des dunes');
+  assert.equal(c.destruction, undefined);
+  assert.match(c.text, /cherchez une sorcellerie/);
+});
+
+test('le filtre partagé admet les sorcelleries jouables et exclut armes, sorts retirés et créatures à effet', () => {
+  const effet = cardById('dune-marchante').arrivee;
+  for (const c of RPG_MAGIE_CARDS) {
+    assert.equal(carteAdmissibleRechercheDeck(c.id, effet), magieFamille(c) === 'sorcellerie', c.id);
   }
-  assert.equal(cardById('dune-marchante').cost, 4);
-  assert.equal(cardById('neige-noire').prixPv, 3);
-  assert.equal(cardById('dune-marchante').destruction, undefined);
-  assert.equal(courbeDeMana(['dune-marchante', ...candidats]).nonTerrains, 1);
+  for (const id of ['sabre-maudit', 'trait-de-braise', 'ressac', 'scalde-des-runes', 'chien-du-guet', 'javelot-du-beffroi', 'introuvable']) {
+    assert.equal(carteAdmissibleRechercheDeck(id, effet), false, id);
+  }
 });
 
 for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
   const mode = moba ? 'MOBA' : 'Duel PvP';
   test(`Dune choisit seulement un sort de son deck (${mode}, ${cote})`, () => {
-    const d = partie(moba, cote, ['sabre-maudit', 'chien-du-guet', ...candidats, 'javelot-du-beffroi']);
+    const d = partie(moba, cote, ['sabre-maudit', 'scalde-des-runes', ...candidats, 'javelot-du-beffroi', 'trait-de-braise', 'ressac']);
+    const or = d[cote].or, gains = d.gainsOr;
     const cs = moba ? rpgMobaCandidatsRecherche(d, cote) : rpgCartesRenfortChoisi(d, cote).map(c => c.id);
     assert.deepEqual(cs, candidats);
     const adverse = cote === 'joueur' ? 'sorcier' : 'joueur';
@@ -39,12 +47,12 @@ for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
     const invalid = moba ? rpgMobaResoudreRecherche(d, cote, 'sabre-maudit') : rpgResoudreRenfortChoisi(d, cote, 0);
     assert.equal(invalid.ok, false);
     const ok = moba ? rpgMobaResoudreRecherche(d, cote, candidats[1]) : rpgResoudreRenfortChoisi(d, cote, 3);
-    assert.ok(ok.ok); assert.deepEqual(d[cote].main, [candidats[1]]);
-    assert.deepEqual(d[cote].deck, ['sabre-maudit', 'chien-du-guet', candidats[0], 'javelot-du-beffroi']);
+    assert.ok(ok.ok); assert.equal(d[cote].or, or); assert.equal(d.gainsOr, gains); assert.deepEqual(d[cote].main, [candidats[1]]);
+    assert.deepEqual(d[cote].deck, ['sabre-maudit', 'scalde-des-runes', candidats[0], 'javelot-du-beffroi', 'trait-de-braise', 'ressac']);
     assert.ok(!d.log.some(line => line.includes('Rapport du greffier')));
   });
   test(`Dune ne bloque pas sans sort admissible (${mode}, ${cote})`, () => {
-    const d = partie(moba, cote, ['chien-du-guet', 'sabre-maudit']);
+    const d = partie(moba, cote, ['scalde-des-runes', 'sabre-maudit', 'trait-de-braise', 'ressac']);
     assert.equal(d.renfortChoixEnAttente ?? d.mobaRechercheEnAttente, undefined);
   });
 }
@@ -74,19 +82,24 @@ test('La mort de Dune ne recycle plus de sort', () => {
   assert.deepEqual(d.joueur.main, []);
   assert.ok(d.joueur.cimetiere.includes('trait-de-braise'));
 });
-test('Le Prix en PV reste dû et une arme reste jouable sans mana', () => {
-  const d = partie(false, 'joueur', ['chien-du-guet']);
-  d.joueur.pv = 10; d.joueur.main = ['papyrus', 'takouba-des-pistes'];
-  d.joueur.mana = { sable: 0, braise: 0, eau: 0, neige: 0, tenebres: 0 };
-  assert.ok(rpgLancerMagie(d, 'joueur', 'papyrus').ok); assert.equal(d.joueur.pv, 8);
-  assert.ok(rpgJouerArme(d, 'joueur', 'takouba-des-pistes', d.joueur.creatures[0].id).ok);
-});
 test('L’IA MOBA prévoit la recherche de Dune et la résout', () => {
   const d = rpgMobaNouveauDuel({ joueurDeck: Array(30).fill('chien-du-guet'), sorcierDeck: Array(30).fill('chien-du-guet'), rng: () => .5 });
   d.mulliganFait = { joueur: true, sorcier: true }; d.manaEssaiDemarre = true;
-  d.tour = 'sorcier'; d.sorcier.manaChoixEnAttente = null; d.sorcier.main = ['dune-marchante']; d.sorcier.deck = [...candidats]; d.sorcier.reserveAscension = [];
+  d.sorcier.or = 100; d.tour = 'sorcier'; d.sorcier.manaChoixEnAttente = null; d.sorcier.main = ['dune-marchante']; d.sorcier.deck = [...candidats]; d.sorcier.reserveAscension = [];
   const decision = rpgMobaChoisirCreatureIA(d, 'sorcier'); assert.equal(decision?.id, 'dune-marchante');
   assert.ok(rpgMobaJouerCreature(d, 'sorcier', decision.id, decision.lane, decision.slot, { sacrificeIds: decision.sacrificeIds }).ok);
   const choix = rpgMobaChoisirRechercheIA(d); assert.ok(candidats.includes(choix));
   assert.ok(rpgMobaResoudreRecherche(d, 'sorcier', choix).ok);
+});
+
+for (const moba of [false, true]) test(`Tiziri garde sa recherche de créature à effet (${moba ? 'Conquête' : 'Duel'})`, () => {
+  const d = (moba ? rpgMobaNouveauDuel : rpgNouveauDuel)({ joueurDeck: Array(30).fill('chien-du-guet'), sorcierDeck: Array(30).fill('chien-du-guet'), pvp: true, modeMana: 'essai', rng: () => .5 });
+  d.mulliganFait = { joueur: true, sorcier: true }; d.manaEssaiDemarre = true;
+  d.joueur.or = 100; d.joueur.manaChoixEnAttente = null;
+  d.joueur.main = ['tiziri-du-djurdjura']; d.joueur.deck = ['rapport-du-greffier', 'scalde-des-runes', 'chien-du-guet'];
+  assert.ok((moba ? rpgMobaJouerCreature(d, 'joueur', 'tiziri-du-djurdjura', 'left', 0) : rpgJouerCreature(d, 'joueur', 'tiziri-du-djurdjura')).ok);
+  const candidats = moba ? rpgMobaCandidatsRecherche(d, 'joueur') : rpgCartesRenfortChoisi(d, 'joueur').map(c => c.id);
+  assert.deepEqual(candidats, ['scalde-des-runes']);
+  assert.ok((moba ? rpgMobaResoudreRecherche(d, 'joueur', 'scalde-des-runes') : rpgResoudreRenfortChoisi(d, 'joueur', 1)).ok);
+  assert.deepEqual(d.joueur.main, ['scalde-des-runes']);
 });

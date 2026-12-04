@@ -63,7 +63,7 @@ export const RPG_CORBEAU_CREATURES = [
   carte({
     id: 'berserk-du-crepuscule',
     name: 'Berserk du crépuscule',
-    cost: 4,
+    cost: 5,
     atk: 3,
     def: 5,
     rarity: 'rare',
@@ -71,8 +71,7 @@ export const RPG_CORBEAU_CREATURES = [
     overkill: true,
     tribut: 2,
     typeLine: 'Créature — Berserk viking',
-    fauchage: true,
-    text: 'Fauchage. Furie 2 — Quand il survit à des blessures, il gagne +2 ATQ. Tribut 2 — Quand il touche le sorcier adverse, il perd 2 PV et vous en gagnez 2.',
+    text: 'Furie 2 — Quand il survit à des blessures, il gagne +2 ATQ. Tribut 2 — Quand il touche le sorcier adverse, il perd 2 PV et vous en gagnez 2.',
     flavor: 'Il ne cherche pas la brèche : il l’ouvre, et la nuit passe derrière lui.',
   }),
   carte({

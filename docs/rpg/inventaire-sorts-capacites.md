@@ -75,7 +75,7 @@ compter à tort comme des équivalences parfaites.
 | Mémoire de l’armurerie | Chercheuse des armes ensevelies | Implémenté — choix d’un porteur allié puis d’une arme au cimetière, avec ses règles d’équipement. |
 | Lettre de marque | Le Chasseur d’Ocracoke | Implémenté — Abordage de la prochaine créature et pioche, sans Lien. |
 | Le Grand Débarquement | La Barbe-Rousse, amiral des deux mers | Implémenté — +2/+2 et Overkill aux cales occupées, sans Lien. |
-| Rapport du greffier | Guetteur du beffroi | Implémenté — rôle de veille et de transmission ; pioche de deux cartes. |
+| Rapport du greffier | Guetteur du beffroi | Association retirée : le Guetteur n’a plus d’effet activé. Sa dernière Heure donne 1 or et fait piocher une carte ; la sorcellerie Rapport du greffier reste inchangée. |
 | Rempart de dunes | — | Exclu — Magie rapide : exclue des associations. |
 | Tempête de sable | Le Faucon du zénith | Implémenté — rangée adverse, sans Lien. |
 | Réanimation | Souverain de la lune noire | Implémenté — choix d’une créature à réanimer au cimetière ; créature de coût 6. |

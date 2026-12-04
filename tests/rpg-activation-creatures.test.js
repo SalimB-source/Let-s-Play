@@ -279,11 +279,13 @@ test('une association reprend l’effet de base du sort, sans Lien ni contresort
   }
 });
 
-test('Rapport du greffier fait piocher une carte', () => {
-  const d = duel(); const guetteur = poser(d, 'joueur', 'guetteur-du-beffroi');
-  const main = d.joueur.main.length;
-  assert.ok(rpgActiverCapacite(d, 'joueur', guetteur.id).ok);
-  assert.equal(d.joueur.main.length, main + 1);
+test('le Guetteur du beffroi ne possède plus de pioche activée', () => {
+  const d = duel(); d.joueur.or = 10;
+  const guetteur = poser(d, 'joueur', 'guetteur-du-beffroi');
+  assert.equal(rpgPeutActiverCapacite(d, 'joueur', guetteur.id), false);
+  const avant = JSON.stringify(d);
+  assert.equal(rpgActiverCapacite(d, 'joueur', guetteur.id).ok, false);
+  assert.equal(JSON.stringify(d), avant);
 });
 
 test('Le Jugement des colosses ne touche que les créatures de coût 4 ou plus', () => {

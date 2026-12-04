@@ -51,7 +51,7 @@ test('les 38 sorts réintroduits sont exclusivement des sorcelleries, dans tous 
 });
 
 test('les capacités de créature ne sont pas remplacées par les sorcelleries réintroduites', () => {
-  assert.deepEqual(cardById('guetteur-du-beffroi').activation.effet, { type: 'pioche', amount: 1 });
+  assert.equal(cardById('guetteur-du-beffroi').activation, undefined, 'le Guetteur ne possède plus d’effet activé');
   assert.deepEqual(cardById('scalde-des-runes').activation.effet, { type: 'soin-creatures', amount: 2, etJoueur: 2 });
   assert.deepEqual(cardById('drakkar-a-tete-de-dragon').activation.effet, { type: 'buff', atk: 2, def: 0, overkill: true, tours: 1 });
 });

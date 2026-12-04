@@ -38,7 +38,7 @@ export function rpgMobaNotesCarte(carte) {
   if (carte.id === 'sandales-de-tislit') notes.push('Les Sandales donnent Envol au porteur. En MOBA, elles donnent aussi +1/+1 et ne se jouent que pendant votre tour ; en duel classique, elles donnent +0/+1.');
   if (['chien-de-sable', 'guepard'].includes(carte.id)) notes.push('Jeton : ne se joue pas depuis la main ; il est créé par son invocateur.');
 
-  if (estDefenseur(carte)) notes.push('Défenseur : peut attaquer uniquement les créatures de mêlée, jamais le sorcier adverse. Peut bloquer et riposter. Les attaques sans Infiltration venant de sa voie doivent la viser en priorité si elle est accessible.');
+  if (estDefenseur(carte)) notes.push('Défenseur : peut attaquer les créatures de mêlée et les sites légendaires éveillés, jamais le sorcier adverse. Peut bloquer et riposter. Les attaques sans Infiltration venant de sa voie doivent la viser en priorité si elle est accessible.');
   if (carte.envol || carte.donne?.envol || carte.furieGains?.envol) notes.push('Envol : peut viser les créatures accessibles au sol ou en vol. Clairvoyance adverse empêche les attaques directes volantes dans sa voie.');
   if (carte.infiltration || carte.donne?.infiltration) notes.push('Infiltration : seules Infiltration et Clairvoyance peuvent viser cette créature en combat. Elle ignore la priorité Défenseur et frappe sans riposte, sauf contre Clairvoyance. Elle perd Infiltration dès la déclaration de sa première attaque, qui conserve ces avantages. Les magies et effets restent possibles.');
   if (carte.clairvoyance || carte.donne?.clairvoyance) notes.push('Clairvoyance : voit les créatures avec Infiltration, peut leur riposter et interdit les attaques directes des créatures avec Envol dans sa voie.');

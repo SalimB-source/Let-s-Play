@@ -5,6 +5,20 @@
 > pioche ni défausse. Les notes ci-dessous décrivent le rééquilibrage historique
 > et son ancienne version de Butin. Voir `05-concept-cartes.md`, section 10.
 
+> **Guetteur du beffroi actuel :** coût 3 or, 1/3 À distance, sans effet
+> activé. Il entre avec 2 compteurs d’Heures ; le retrait du dernier donne
+> 1 pièce d’or à son contrôleur et lui fait piocher une carte, sans dégâts.
+> La fiche de Guetteur détaillée ci-dessous est historique.
+
+> **Dune marchante actuelle :** coût 4 or, 2/4 Défenseur. À son arrivée,
+> elle cherche une sorcellerie dans le deck et l’ajoute à la main ; elle
+> conserve Combat des dunes. Sa fiche de recyclage à la mort ci-dessous est historique.
+>
+> **Retours du cimetière :** ils ne rapportent pas d’or (notamment Convoi des
+> dunes, Faussoyeur des dunes et Scribe de la Liste). Seuls les renvois du
+> champ de bataille en main gardent le remboursement de la moitié du coût
+> imprimé, arrondie à l’inférieur.
+
 La mécanique du set Sable s’appelle **Butin** :
 
 > **Butin** — Quand cette créature touche le sorcier adverse, piochez une carte

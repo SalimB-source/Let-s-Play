@@ -106,6 +106,8 @@ test('Tin Hinan', () => {
 test('Heures', () => {
 {
   const duel = duelAvecMains(['guetteur-du-beffroi', 'pierre-du-seuil', 'pierre-du-seuil', 'pierre-du-seuil']);
+  duel.joueur.or = 10;
+  for (const camp of [duel.joueur, duel.sorcier]) camp.deck = Array(12).fill('chien-du-guet');
   rpgJouerCreature(duel, 'joueur', 'guetteur-du-beffroi');
   const guetteur = duel.joueur.creatures[0];
   ok('2 compteurs posés', guetteur.heures?.restants === 2, JSON.stringify(guetteur.heures));
@@ -116,7 +118,8 @@ test('Heures', () => {
   rpgFinDeTour(duel); // tour sorcier
   rpgFinDeTour(duel); // tour joueur : décompte 2 → sonnerie
   ok('sonnerie (heures purgées)', guetteur.heures === null);
-  ok('2 dégâts au sorcier adverse', duel.sorcier.pv === pvSorcierAvant - 2, `pv ${pvSorcierAvant}→${duel.sorcier.pv}`);
+  ok('aucun dégât au sorcier adverse', duel.sorcier.pv === pvSorcierAvant, `pv ${pvSorcierAvant}→${duel.sorcier.pv}`);
+  ok('une pièce pour le contrôleur', duel.animationsOr.some(a => a.cote === 'joueur' && a.cause === 'effet' && a.montant === 1));
   ok('pioche de la sonnerie', duel.log.some((l) => l.includes('beffroi sonne')));
 }
 

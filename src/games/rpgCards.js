@@ -445,7 +445,7 @@ export const RPG_CREATURE_CARDS = [
     typeLine: 'Créature — Humaine · Archère',
     defenseur: true, distance: true,
     arrivee: { type: 'gain-or', amount: 1 },
-    text: 'Défenseur. À distance — Peut tirer sur les créatures de mêlée à portée, y compris en diagonale, mais jamais sur le sorcier adverse. À son arrivée : vous gagnez 1 or.',
+    text: 'Défenseur. À distance — Peut tirer sur les créatures de mêlée et les sites légendaires éveillés à portée, y compris en diagonale, mais jamais sur le sorcier adverse. À son arrivée : vous gagnez 1 or.',
     flavor: 'Depuis les tours d’ocre, aucune approche ne lui échappe.',
   },
   {
@@ -454,7 +454,7 @@ export const RPG_CREATURE_CARDS = [
     typeLine: 'Créature — Humaine · Viking · Arbalétrière',
     defenseur: true, distance: true,
     clairvoyance: true,
-    text: 'Défenseur. À distance — Peut tirer sur les créatures de mêlée à portée, y compris en diagonale, mais jamais sur le sorcier adverse. Clairvoyance — Peut voir et viser les créatures infiltrées.',
+    text: 'Défenseur. À distance — Peut tirer sur les créatures de mêlée et les sites légendaires éveillés à portée, y compris en diagonale, mais jamais sur le sorcier adverse. Clairvoyance — Peut voir et viser les créatures infiltrées.',
     flavor: 'Dans le silence du col, le déclic de son arbalète suffit.',
   },
   {
@@ -463,7 +463,7 @@ export const RPG_CREATURE_CARDS = [
     typeLine: 'Créature — Humain · Gardien',
     defenseur: true, distance: true,
     arrivee: { type: 'soin', amount: 2 },
-    text: 'Défenseur. À distance — Peut tirer sur les créatures de mêlée à portée, y compris en diagonale, mais jamais sur le sorcier adverse. À son arrivée : vous récupérez 2 PV.',
+    text: 'Défenseur. À distance — Peut tirer sur les créatures de mêlée et les sites légendaires éveillés à portée, y compris en diagonale, mais jamais sur le sorcier adverse. À son arrivée : vous récupérez 2 PV.',
     flavor: 'La vague repousse les navires ; son harpon retient les intrus.',
   },
   {
@@ -557,7 +557,7 @@ export const RPG_CREATURE_CARDS = [
     element: 'tenebres', cost: 1, atk: 1, def: 2, rarity: 'commune',
     typeLine: 'Créature — Humain et Vampire', art: 'garde-du-voile',
     defenseur: true,
-    text: 'Défenseur — Peut attaquer uniquement les créatures de mêlée, jamais le sorcier adverse ; les créatures adverses doivent le viser en priorité si elles le peuvent.',
+    text: 'Défenseur — Peut attaquer les créatures de mêlée et les sites légendaires éveillés, jamais le sorcier adverse ; les créatures adverses doivent le viser en priorité si elles le peuvent.',
     flavor: 'Derrière lui, même les ombres peuvent dormir.',
   },
   {
@@ -687,7 +687,6 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'guetteur-du-beffroi', distance: true,
-    activation: { nom: 'Rapport du greffier', cible: 'aucune', uneFoisParMatch: true, sortAssocie: 'rapport-du-greffier', effet: { type: 'pioche', amount: 1 } },
     name: 'Guetteur du beffroi',
     element: 'sable',
     cost: 3,
@@ -695,7 +694,7 @@ export const RPG_CREATURE_CARDS = [
     def: 3,
     rarity: 'commune',
     typeLine: 'Créature — Vigie',
-    arrivee: { type: 'heures', compteurs: 2, effetFinal: [ { type: 'degats', amount: 2, cible: 'sorcier' }, { type: 'pioche', amount: 1 } ] }, text: 'Quand le Guetteur arrive : mettez 2 compteurs d’Heures sur lui. Au début de chacun de vos tours, retirez-en un ; quand le dernier part, il inflige 2 dégâts au sorcier adverse et vous piochez une carte.',
+    arrivee: { type: 'heures', compteurs: 2, effetFinal: [ { type: 'gain-or', amount: 1 }, { type: 'pioche', amount: 1 } ] }, text: 'Quand le Guetteur arrive : mettez 2 compteurs d’Heures sur lui. Au début de chacun de vos tours, retirez-en un ; quand le dernier est retiré, vous gagnez 1 pièce d’or et piochez une carte.',
     flavor: 'D’en haut, il voit la vague avant qu’elle ne se nomme.',
   },
   {
@@ -756,7 +755,7 @@ export const RPG_CREATURE_CARDS = [
     def: 4,
     rarity: 'commune',
     defenseur: true,
-    typeLine: 'Créature — Élémental', arrivee: { type: 'recherche-deck-categories', effetCreature: true }, text: 'Défenseur. Quand la Dune arrive : cherchez dans votre deck une créature ayant un effet d’arrivée, de mort ou activé et ajoutez-la à votre main.',
+    typeLine: 'Créature — Élémental', arrivee: { type: 'recherche-deck-categories', categories: ['Sorcellerie'] }, text: 'Défenseur. Quand la Dune arrive : cherchez une sorcellerie dans votre deck et ajoutez-la à votre main.',
     flavor: 'Le vent la déplace. Elle revient toujours devant la porte.',
   },
     {
@@ -764,7 +763,7 @@ export const RPG_CREATURE_CARDS = [
       rarity: 'inhabituelle', typeLine: 'Créature — Pillard', art: 'faussoyeur-des-dunes',
       butin: true,
       arrivee: { type: 'recyclage', cible: 'creature-cimetiere' },
-      text: 'Butin — Quand cette créature touche directement l’adversaire, son contrôleur gagne 1 or. Quand le Faussoyeur arrive : renvoyez une créature de votre cimetière dans votre main. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
+      text: 'Butin — Quand cette créature touche directement l’adversaire, son contrôleur gagne 1 or. Quand le Faussoyeur arrive : renvoyez une créature de votre cimetière dans votre main. Ce retour depuis le cimetière ne rapporte pas d’or.',
       flavor: 'Ce que les dunes enterrent, il le déterre.',
     },
   {
@@ -777,7 +776,7 @@ export const RPG_CREATURE_CARDS = [
     atk: 2, def: 3,
     rarity: 'rare',
     typeLine: 'Créature — Scribe',
-    destruction: { type: 'recyclage', cible: 'carte-cimetiere' }, text: 'Quand le Scribe meurt : renvoyez une carte de votre cimetière dans votre main. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
+    destruction: { type: 'recyclage', cible: 'carte-cimetiere' }, text: 'Quand le Scribe meurt : renvoyez une carte de votre cimetière dans votre main. Ce retour depuis le cimetière ne rapporte pas d’or.',
     flavor: 'Sa mort est déjà notée. En double exemplaire.',
   },
   {
@@ -2345,11 +2344,9 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     rarity: 'rare',
     cibles: ['toutes'],
     effet: { type: 'degats', amount: 3, cible: 'toutes-creatures' },
-    // Le Lien du Zénith : sous le faucon, la tempête gagne le cran qui la
-    // rend létale sur les petites créatures — 4 au lieu de 3, sur toute la
-    // rangée adverse, sans exception ni ciblage.
+    // Le Lien du Zénith renforce les dégâts sans élargir la ligne de 3 cases.
     lien: { ancre: 'faucon-du-zenith', effet: { amount: 4 } },
-    text: '3 dégâts à toutes les créatures adverses. Avec Le Faucon du zénith en jeu : 4 dégâts au lieu de 3.',
+    text: 'Sorcellerie — Inflige 3 dégâts aux créatures adverses sur une ligne ciblée de 3 cases consécutives. Avec Le Faucon du zénith en jeu : 4 dégâts au lieu de 3.',
     flavor: 'Le ciel se couche. Personne n’est invité.',
   },
   {
@@ -2620,7 +2617,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
   // demande pas de quel côté du fjord on se bat. Le sort tue les petites
   // créatures des deux camps ; il ne se lance que quand ce compte-là penche.
   {
-    id: 'grand-hiver', cost: 3,
+    id: 'grand-hiver', cost: 2,
     name: 'Le Grand Hiver',
     element: 'neige',
     kind: 'magie',
@@ -2646,7 +2643,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     rarity: 'rare',
     cibles: ['toutes'],
     effet: { type: 'degats', amount: 3, cible: 'toutes-autres' },
-    text: 'Sorcellerie — Inflige 3 dégâts à chaque créature, y compris les vôtres.',
+    text: 'Sorcellerie — Inflige 3 dégâts à chaque créature sur la colonne ciblée, y compris les vôtres.',
     flavor: 'Le ciel se fend, et nul camp n’échappe à l’orage.',
   },
   // ── Contresorts (deck Marée des abysses) ───────────────────────────────
@@ -3089,14 +3086,8 @@ const RPG_ARME_CARDS_ARCHIVES = [
     typeLine: 'Arme — Takouba',
 
     rarity: 'mythique',
-    // Nerf : la mythique Sable portait +3/+2 en plus de ses deux déclencheurs
-    // (pioche en combat, Chien de sable sur le sorcier) — trop de force brute
-    // pour un simple attachement. Elle descend à +2/+2 : les déclencheurs
-    // restent son identité, le bonus ne fait plus le combat à lui seul.
     bonus: { atk: 2, def: 2 },
-    porteurBlesseCreature: { type: 'pioche', amount: 1 },
-    porteurBlesseSorcier: { type: 'jetons', jeton: 'chien-de-sable', nombre: 1 },
-    text: 'Arme (Mêlée) — Le porteur gagne +2/+2. Blesser une créature fait piocher 1 carte ; blesser le sorcier crée un Chien de sable 1/1.',
+    text: 'Arme (Mêlée) — Le porteur gagne +2/+2.',
     flavor: 'La mère des pistes ne ferme jamais la porte : elle la laisse derrière elle.',
   },
   {
@@ -3252,6 +3243,17 @@ export function carteAvecEffetCreature(carteOuId) {
   const carte = typeof carteOuId === 'string' ? cardById(carteOuId) : carteOuId;
   return Boolean(carte && ['creature', 'hero'].includes(carte.kind ?? 'creature') && !carte.jeton
     && (carte.arrivee || carte.destruction || carte.activation || carte.honneur || carte.cargaison || carte.tenacite));
+}
+
+/** Filtre partagé des recherches à l'arrivée : mêmes choix dans les deux
+ * moteurs et leurs interfaces. Les anciennes magies retirées restent exclues. */
+export function carteAdmissibleRechercheDeck(carteOuId, effet = {}) {
+  const carte = typeof carteOuId === 'string' ? cardById(carteOuId) : carteOuId;
+  if (!carte) return false;
+  if (effet.effetCreature) return carteAvecEffetCreature(carte);
+  return (effet.categories ?? []).some(categorie => categorie === 'Sorcellerie'
+    ? carte.kind === 'magie' && !sortTransfere(carte.id) && magieFamille(carte) === 'sorcellerie'
+    : (carte.typeLine ?? '').includes(categorie));
 }
 
 /** Retrouve une carte du catalogue par son id. */

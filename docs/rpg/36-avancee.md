@@ -91,12 +91,13 @@ tombée : la mort d'un envahisseur ne fait pas naître un envahisseur.
 ## Les sorts de masse ont une zone
 
 Un sort qui disait « toutes les créatures adverses » ne balaie plus la table :
-il couvre **une zone**, que le lanceur désigne avant de payer. Trois formes
-(`rpgZones.js`), trois tailles :
+il couvre **une zone**, que le lanceur désigne avant de payer. Quatre formes
+(`rpgZones.js`) :
 
 | Forme | Cases | Cartes |
 |---|---|---|
-| `rangee` — une ligne d'un camp | 5 | Tempête de sable, Brume du fjord, Ressac de la lune noire |
+| `rangee3` — trois cases consécutives d'une ligne | 3 | Tempête de sable, Archère viking du givre |
+| `rangee` — une ligne d'un camp | 4 | Brume du fjord, Ressac de la lune noire |
 | `colonne` — la même colonne chez les deux | 4 | Vent rouge, Hurlement du blizzard, Brisure de verre, Le Grand Hiver, Tempête de foudre et de givre, Géant des banquises, Léviathan… |
 | `carre` — deux colonnes × deux lignes d'un camp | 4 | Nuage de cendres, Verglas, Neige noire, Embuscade, Celui qui juge, Tour des Ténèbres, Braisier du Souk… |
 

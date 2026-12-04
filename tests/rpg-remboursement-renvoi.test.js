@@ -6,6 +6,7 @@ import { effetsDetailles } from '../src/games/effetIcons.js';
 import { texteActivation } from '../src/games/rpgActivationTexte.js';
 import { rpgNouveauDuel, rpgJouerCreature, rpgActiverCapacite, rpgBlesserCreature, rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi, rpgRessacMobaArrivee } from '../src/games/rpgDuel.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaResoudreRecherche, rpgMobaPlacementCoherent } from '../src/games/rpgMobaLocal.js';
+import { consommerSortiesCimetiere } from '../src/games/rpgCimetiereAnimation.js';
 import { rpgPvpVue } from '../src/games/rpgPvp.js';
 
 function partie(moba = false) {
@@ -45,12 +46,20 @@ for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
   });
   test(`recyclage depuis le cimetière et choix du Convoi (${mode})`, () => {
     const d = partie(moba); d[cote].cimetiere = ['dune-marchante'];
+    const gainsInitiaux = d.gainsOr;
     poser(d, cote, 'faussoyeur-des-dunes');
-    assert.equal(d[cote].or, 100 - cardById('faussoyeur-des-dunes').cost + 2);
+    assert.equal(d.gainsOr, gainsInitiaux);
+    assert.deepEqual(consommerSortiesCimetiere(d), [{ cote, carteId: 'dune-marchante', destination: 'main', entiteId: null }]);
+    assert.equal(d[cote].or, 100 - cardById('faussoyeur-des-dunes').cost);
+    assert.ok(d[cote].main.includes('dune-marchante'));
     d[cote].cimetiere = ['ureus-du-seuil'];
     poser(d, cote, 'convoi-des-dunes', 1);
-    const avant = d[cote].or; choisir(d, cote, 'ureus-du-seuil');
-    assert.equal(d[cote].or, avant + 1);
+    const avant = d[cote].or, gains = d.gainsOr; choisir(d, cote, 'ureus-du-seuil');
+    assert.equal(d[cote].or, avant);
+    assert.equal(d.gainsOr, gains);
+    assert.ok(d[cote].main.includes('ureus-du-seuil'));
+    assert.ok(!d[cote].cimetiere.includes('ureus-du-seuil'));
+    assert.deepEqual(consommerSortiesCimetiere(d), [{ cote, carteId: 'ureus-du-seuil', destination: 'main', entiteId: null }]);
     if (moba) assert.ok(rpgMobaPlacementCoherent(d));
   });
 }
@@ -135,17 +144,17 @@ test('une Ascension retournant dans sa réserve ne rembourse pas', () => {
 
 test('le Scribe rend aussi une carte du cimetière lorsqu’il meurt', () => {
   const d = partie(); const e = poser(d, 'joueur', 'scribe-de-la-liste');
-  d.joueur.cimetiere = ['dune-marchante']; const avant = d.joueur.or;
+  d.joueur.cimetiere = ['dune-marchante']; const avant = d.joueur.or, gains = d.gainsOr;
   rpgBlesserCreature(d, 'joueur', e.id, 100);
   assert.ok(d.joueur.main.includes('dune-marchante'));
-  assert.equal(d.joueur.or, avant + 2);
+  assert.equal(d.joueur.or, avant); assert.equal(d.gainsOr, gains);
 });
 
 test('les recherches dans le deck ne remboursent pas une carte piochée', () => {
-  const d = partie(); d.joueur.deck = ['scalde-des-runes'];
+  const d = partie(); d.joueur.deck = ['rapport-du-greffier'];
   poser(d, 'joueur', 'dune-marchante');
   const avant = d.joueur.or, gains = d.gainsOr;
-  choisir(d, 'joueur', 'scalde-des-runes');
+  choisir(d, 'joueur', 'rapport-du-greffier');
   assert.equal(d.joueur.or, avant); assert.equal(d.gainsOr, gains);
 });
 
@@ -161,10 +170,33 @@ test('l’effet activé utilise le coût imprimé et non le surcoût d’arme', 
 });
 
 test('toutes les fiches de renvoi et leur lecture affichent la règle', () => {
-  for (const id of ['convoi-des-dunes','rais-de-la-galiote','faussoyeur-des-dunes','scribe-de-la-liste','sonneur-fele','leviathan','traqueur-des-nuits-sans-lune','sorcier-du-ressac-noir','le-cavalier-sans-nom','le-cavalier-de-vapeur','tour-des-flots','sphere-de-rotation','ressac','courant-de-retour','ressac-de-la-lune-noire']) {
+  for (const id of ['rais-de-la-galiote','sonneur-fele','leviathan','traqueur-des-nuits-sans-lune','sorcier-du-ressac-noir','le-cavalier-sans-nom','le-cavalier-de-vapeur','tour-des-flots','sphere-de-rotation','ressac','courant-de-retour','ressac-de-la-lune-noire']) {
     const c = cardById(id); assert.ok(c, id);
     assert.match(c.text, /moitié du coût imprimé.*arrondie à l’inférieur/u, id);
     assert.match(effetsDetailles(c).texte, /moitié du coût imprimé.*arrondie à l’inférieur/u, id);
   }
   assert.match(texteActivation(cardById('sonneur-fele')), /moitié du coût imprimé.*arrondie à l’inférieur/u);
+});
+
+test('les retours du cimetière ne promettent plus de remboursement', () => {
+  for (const id of ['convoi-des-dunes', 'faussoyeur-des-dunes', 'scribe-de-la-liste']) {
+    assert.match(cardById(id).text, /ne rapporte pas d’or/, id);
+    assert.doesNotMatch(effetsDetailles(cardById(id)).texte, /moitié du coût/, id);
+  }
+});
+
+for (const moba of [false, true]) test(`Convoi : une Ascension revient à sa réserve, sans or (${moba ? 'Conquête' : 'Duel'})`, () => {
+  const d = partie(moba);
+  const carte = RPG_ASCENSION_CARDS.find(c => c.element === 'sable' || c.colors?.includes('sable'));
+  assert.ok(carte);
+  d.joueur.reserveAscension = d.joueur.reserveAscension.filter(id => id !== carte.id);
+  d.joueur.cimetiere = [carte.id];
+  poser(d, 'joueur', 'convoi-des-dunes');
+  const or = d.joueur.or, gains = d.gainsOr;
+  choisir(d, 'joueur', carte.id);
+  assert.ok(d.joueur.reserveAscension.includes(carte.id));
+  assert.ok(!d.joueur.main.includes(carte.id));
+  assert.deepEqual(d.joueur.cimetiere, []);
+  assert.equal(d.joueur.or, or); assert.equal(d.gainsOr, gains);
+  assert.deepEqual(consommerSortiesCimetiere(d), []);
 });

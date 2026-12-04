@@ -2837,47 +2837,58 @@ test('Maître des corbeaux uses Tribut in its lane and Tenacité repeats exile t
   assert.equal(rpgMobaPlacementCoherent(duel), true);
 });
 
-test('Guetteur counts its controller turns, strikes its lane then draws', () => {
-  const duel = partieCombat(); duel.joueur.mana.sable = 20; duel.joueur.main = ['guetteur-du-beffroi'];
-  const watch = rpgMobaJouerCreature(duel, 'joueur', 'guetteur-du-beffroi', 'right', 1).entite;
+test('Guetteur counts its controller turns, earns one gold then draws without lane damage', () => {
+  const duel = partieCombat(); duel.joueur.or = 20; duel.joueur.main = ['guetteur-du-beffroi'];
+  const watch = rpgMobaJouerCreature(duel, 'joueur', 'guetteur-du-beffroi', 'right', 0).entite;
   assert.ok(watch); assert.equal(watch.heures.restants, 2);
   rpgFinDeTour(duel); assert.equal(watch.heures.restants, 2);
   rpgFinDeTour(duel); assert.equal(watch.heures.restants, 1);
-  assert.equal(mobaVoie(duel.moba, 'right').hp.sorcier, 10);
+  const voies = duel.moba.lanes.map(l => ({ ...l.hp }));
   rpgFinDeTour(duel);
   const deck = duel.joueur.deck.length; const wizard = duel.sorcier.pv;
+  const or = duel.joueur.or, revenu = (duel.joueur.toursRevenuOr + 1) % 2 ? 1 : 2;
   rpgFinDeTour(duel);
   assert.equal(watch.heures, null); assert.equal(duel.joueur.deck.length, deck - 2);
-  assert.equal(mobaVoie(duel.moba, 'right').hp.sorcier, 8);
-  assert.equal(mobaVoie(duel.moba, 'left').hp.sorcier, 10); assert.equal(duel.sorcier.pv, wizard);
+  assert.equal(duel.joueur.or, or + revenu + 1);
+  assert.deepEqual(duel.moba.lanes.map(l => l.hp), voies);
+  assert.equal(duel.sorcier.pv, wizard);
   assert.equal(rpgMobaPlacementCoherent(duel), true);
 });
 
-test('Guetteur conquest prevents other exiled Guetteurs from ringing, but its draw resolves', () => {
-  const duel = partieCombat(); duel.joueur.mana.sable = 20;
+test('two Guetteurs in the same lane each earn gold and draw without conquering it', () => {
+  const duel = partieCombat(); duel.joueur.or = 20;
   duel.joueur.main = ['guetteur-du-beffroi', 'guetteur-du-beffroi'];
   const first = rpgMobaJouerCreature(duel, 'joueur', 'guetteur-du-beffroi', 'left', 0).entite;
   quotaLibre(duel, 'joueur');
   const second = rpgMobaJouerCreature(duel, 'joueur', 'guetteur-du-beffroi', 'left', 1).entite;
   first.heures.restants = second.heures.restants = 1;
   mobaInfliger(duel.moba, 'joueur', 'left', 8);
-  rpgFinDeTour(duel); const deck = duel.joueur.deck.length; rpgFinDeTour(duel);
-  assert.equal(mobaVoie(duel.moba, 'left').conqueredBy, 'joueur');
-  assert.equal(duel.joueur.creatures.length, 0); assert.equal(duel.joueur.deck.length, deck - 2);
-  assert.equal(second.heures.restants, 1); assert.equal(rpgMobaPlacementCoherent(duel), true);
+  rpgFinDeTour(duel); const deck = duel.joueur.deck.length;
+  const or = duel.joueur.or, revenu = (duel.joueur.toursRevenuOr + 1) % 2 ? 1 : 2;
+  rpgFinDeTour(duel);
+  assert.equal(mobaVoie(duel.moba, 'left').hp.sorcier, 2);
+  assert.ok(!mobaVoie(duel.moba, 'left').conqueredBy);
+  assert.equal(duel.joueur.creatures.length, 2); assert.equal(duel.joueur.deck.length, deck - 3);
+  assert.equal(duel.joueur.or, or + revenu + 2);
+  assert.equal(first.heures, null); assert.equal(second.heures, null);
+  assert.equal(rpgMobaPlacementCoherent(duel), true);
 });
 
-test('winning Guetteur stops its bonus draw, later counters and turn-start echoes', () => {
-  const duel = partieCombat(); duel.joueur.mana.sable = 20;
+test('Guetteur cannot win by ringing and does not stop the other Guetteur’s reward', () => {
+  const duel = partieCombat(); duel.joueur.or = 20;
   duel.joueur.main = ['guetteur-du-beffroi', 'guetteur-du-beffroi'];
   const first = rpgMobaJouerCreature(duel, 'joueur', 'guetteur-du-beffroi', 'right', 0).entite;
+  quotaLibre(duel, 'joueur');
   const second = rpgMobaJouerCreature(duel, 'joueur', 'guetteur-du-beffroi', 'left', 0).entite;
   first.heures.restants = second.heures.restants = 1;
-  mobaInfliger(duel.moba, 'joueur', 'center', 10); mobaInfliger(duel.moba, 'joueur', 'right', 8);
-  rpgFinDeTour(duel); const deck = duel.joueur.deck.length; rpgFinDeTour(duel);
-  assert.equal(duel.moba.winner, 'joueur'); assert.equal(duel.fin.gagnant, 'joueur');
-  assert.equal(duel.joueur.deck.length, deck - 1, 'only the normal turn draw occurs before victory');
-  assert.equal(second.heures.restants, 1); assert.equal(mobaVoie(duel.moba, 'left').hp.sorcier, 10);
+  mobaInfliger(duel.moba, 'joueur', 'center', 30); mobaInfliger(duel.moba, 'joueur', 'right', 8);
+  rpgFinDeTour(duel); const deck = duel.joueur.deck.length;
+  const or = duel.joueur.or, revenu = (duel.joueur.toursRevenuOr + 1) % 2 ? 1 : 2;
+  rpgFinDeTour(duel);
+  assert.ok(!duel.moba.winner); assert.ok(!duel.fin?.gagnant);
+  assert.equal(duel.joueur.deck.length, deck - 3);
+  assert.equal(duel.joueur.or, or + revenu + 2);
+  assert.equal(second.heures, null); assert.equal(mobaVoie(duel.moba, 'right').hp.sorcier, 2);
   assert.equal(rpgMobaPlacementCoherent(duel), true);
 });
 
@@ -2919,18 +2930,22 @@ for (const [id, expected] of [['scribe-de-la-liste', 'ashigaru-des-braises']]) {
   });
 }
 
-test('opposing Guetteur wins during an authoritative turn transition without hitting wizard HP', () => {
+test('opposing Guetteur earns gold and draws during an authoritative turn transition without damage', () => {
   const duel = partieCombat();
   assert.equal(terminerEtPasser(duel, 'joueur').ok, true);
-  duel.sorcier.mana.sable = 20; duel.sorcier.main = ['guetteur-du-beffroi'];
+  duel.sorcier.or = 20; duel.sorcier.main = ['guetteur-du-beffroi'];
   const watch = rpgMobaJouerCreature(duel, 'sorcier', 'guetteur-du-beffroi', 'left', 0).entite;
   assert.ok(watch); watch.heures.restants = 1;
   mobaInfliger(duel.moba, 'sorcier', 'right', 10); mobaInfliger(duel.moba, 'sorcier', 'left', 8);
   assert.equal(terminerEtPasser(duel, 'sorcier').ok, true);
   const deck = duel.sorcier.deck.length; const wizard = duel.joueur.pv;
+  const or = duel.sorcier.or, revenu = (duel.sorcier.toursRevenuOr + 1) % 2 ? 1 : 2;
+  const voies = duel.moba.lanes.map(l => ({ ...l.hp }));
   assert.equal(terminerEtPasser(duel, 'joueur').ok, true);
-  assert.equal(duel.moba.winner, 'sorcier'); assert.equal(duel.fin.gagnant, 'sorcier');
-  assert.equal(duel.joueur.pv, wizard); assert.equal(duel.sorcier.deck.length, deck - 1);
+  assert.ok(!duel.moba.winner); assert.ok(!duel.fin?.gagnant);
+  assert.equal(duel.joueur.pv, wizard); assert.equal(duel.sorcier.deck.length, deck - 2);
+  assert.equal(duel.sorcier.or, or + revenu + 1);
+  assert.deepEqual(duel.moba.lanes.map(l => l.hp), voies);
   assert.equal(rpgMobaPlacementCoherent(duel), true);
 });
 
