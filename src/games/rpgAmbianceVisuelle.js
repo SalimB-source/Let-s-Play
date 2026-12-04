@@ -14,9 +14,9 @@ const AMBIANCES = {
 
 export function rpgAmbiancePlateau(id) { return AMBIANCES[id] ?? 'sable'; }
 
-// Le danger n'est pas actif après la défaite ni pour une valeur invalide.
+// Alerte sous 10 PV, indépendante du maximum ; éteinte à zéro ou après soin.
 export function rpgVieCritique(pv, maximum) {
-  return Number.isFinite(pv) && Number.isFinite(maximum) && maximum > 0 && pv > 0 && pv <= maximum * .25;
+  return Number.isFinite(pv) && Number.isFinite(maximum) && maximum > 0 && pv > 0 && pv < 10;
 }
 
 // Les hybrides répartissent les particules entre tous leurs éléments.

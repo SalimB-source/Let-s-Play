@@ -176,21 +176,31 @@
 .rpg-battle .rpg-mode-menu--reprise .rpg-mode-menu__content { padding-bottom: calc(var(--rpg-navigation-hauteur) + 80px + env(safe-area-inset-bottom, 0px)); }
 .rpg-battle .rpg-mode-menu--reprise .rpg-mode-menu__footer { padding-bottom: 12px; }
 
-/* Des cibles lisibles plutôt que neuf icônes comprimées : le rail peut
-   défiler horizontalement, chaque onglet garde son nom et sa zone tactile. */
+/* Tous les onglets restent visibles : une grille sans défilement, avec
+   deux rangées sur les téléphones étroits pour conserver les cibles tactiles. */
 @media (max-width: 1000px) {
   .rpg-battle .rpg-mode-menu { --rpg-navigation-hauteur: 84px; }
-  .rpg-battle .rpg-mode-menu__header .rpg-mode-menu__switch { gap: 4px; padding: 6px 8px; }
+  .rpg-battle .rpg-mode-menu__header .rpg-mode-menu__switch {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 4px;
+    padding: 6px 8px;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
   .rpg-battle .rpg-mode-menu__header .rpg-mode-menu__switch button,
   .rpg-battle .rpg-mode-menu__header .rpg-mode-menu__switch button:not(.rpg-mode-menu__jouer):not(.rpg-mode-menu__apprendre),
   .rpg-battle .rpg-mode-menu__header .rpg-mode-menu__switch button.rpg-mode-menu__apprendre,
   .rpg-battle .rpg-mode-menu__header .rpg-mode-menu__switch button.rpg-mode-menu__jouer {
-    flex: 1 0 80px;
-    min-width: 80px;
+    flex: 1 1 0;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    height: 100%;
     min-height: 64px;
     flex-direction: column;
-    gap: 4px;
-    padding: 5px 6px;
+    gap: 2px;
+    padding: 4px 2px;
     font-size: 11px;
     letter-spacing: 0;
   }
@@ -201,8 +211,10 @@
     font-size: 11px;
     line-height: 1.15;
     white-space: normal;
+    overflow-wrap: anywhere;
+    flex-shrink: 0;
   }
-  .rpg-battle .rpg-mode-menu__header .rpg-mode-menu__switch .rpg-mode-menu__icone-3d { flex-basis: 34px; width: 34px; height: 34px; }
+  .rpg-battle .rpg-mode-menu__header .rpg-mode-menu__switch .rpg-mode-menu__icone-3d { flex-basis: 28px; width: 28px; height: 28px; }
 }
 .rpg-battle .rpg-mode-menu__header .rpg-mode-menu__switch .rpg-mode-menu__apprendre-icone { width: 30px; height: 30px; flex-shrink: 0; }
 .rpg-battle .rpg-mode-menu__header .rpg-mode-menu__switch button:focus-visible { outline: 2px solid #f5d083; outline-offset: -2px; }
@@ -253,5 +265,18 @@
     height: auto;
     max-height: none;
     overflow: visible;
+  }
+}
+
+/* Neuf onglets, sans en masquer un : Jouer occupe les deux dernières cases.
+   La même hauteur réserve l'espace du contenu et du raccourci de reprise. */
+@media (max-width: 600px) {
+  .rpg-battle .rpg-mode-menu { --rpg-navigation-hauteur: 152px; }
+  .rpg-battle .rpg-mode-menu__header .rpg-mode-menu__switch {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+  .rpg-battle .rpg-mode-menu__header .rpg-mode-menu__switch button.rpg-mode-menu__jouer {
+    grid-column: span 2;
   }
 }

@@ -23,13 +23,36 @@
 @keyframes rpg-trace-recherche { 0% { opacity: 0; transform: translateX(-35%); } 25% { opacity: .7; } 100% { opacity: 0; transform: translateX(35%); } }
 .moba__card-flight--recherche .rpg-trace-recherche { inset: 0; }
 
-/* L'ancien voile de danger reste discret ; la jauge elle-même respire. */
-.rpg-jauge-vie.is-danger::after, .moba__health-bar.is-danger::after { content: ''; position: absolute; inset: -3px; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 1px #f29a73a0, 0 0 8px #d7503b99; animation: rpg-danger-jauge calc(2.6s * var(--rpg-anim-scale, 1)) ease-in-out infinite; }
+/* Sous 10 PV : rouge pulsé lentement sur la vie et le portrait uniquement.
+   Un calque dédié évite d'écraser les soins, les ornements et l'éclatement. */
+.rpg-avatar-alerte-vie, .rpg-jauge-vie.is-danger::after, .moba__health-bar.is-danger::after { content: ''; position: absolute; inset: -3px; border-radius: inherit; pointer-events: none; background: #ff1010; box-shadow: 0 0 0 2px #ff2929, 0 0 14px #e61a1aaa; opacity: .18; animation: rpg-danger-jauge 1.4s ease-in-out infinite; }
 .moba__health-bar.is-danger { position: relative; overflow: visible; }
-@keyframes rpg-danger-jauge { 0%, 100% { opacity: .35; } 50% { opacity: .85; } }
+/* Le masque suit le médaillon rond, ou le portrait carré du rail PC. */
+.rpg-avatar-alerte-vie {
+  inset: auto auto 2% 50%;
+  width: auto;
+  height: 82%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  z-index: 3;
+}
+@media (min-width: 1001px) {
+  .rpg-battle:not(.rpg-battle--touch) .rpg-avatar-alerte-vie {
+    inset: 0;
+    width: auto;
+    height: auto;
+    aspect-ratio: auto;
+    transform: none;
+    border-radius: inherit;
+  }
+}
+@keyframes rpg-danger-jauge { 0%, 100% { opacity: .08; } 50% { opacity: .5; } }
 .rpg-battle.is-reduced :is(.rpg-fissure-impact, .rpg-vague-tour, .rpg-eclats-bouclier-autonome, .rpg-trace-recherche) { display: none; }
-.rpg-battle.is-reduced :is(.rpg-jauge-vie.is-danger, .moba__health-bar.is-danger)::after { animation: none; opacity: .55; }
+.rpg-battle.is-reduced .rpg-avatar-alerte-vie,
+.rpg-battle.is-reduced :is(.rpg-jauge-vie.is-danger, .moba__health-bar.is-danger)::after { animation: none; opacity: .25; }
 @media (prefers-reduced-motion: reduce) {
   :is(.rpg-fissure-impact, .rpg-vague-tour, .rpg-eclats-bouclier-autonome, .rpg-trace-recherche) { display: none; }
-  :is(.rpg-jauge-vie.is-danger, .moba__health-bar.is-danger)::after { animation: none; opacity: .55; }
+  .rpg-avatar-alerte-vie,
+  :is(.rpg-jauge-vie.is-danger, .moba__health-bar.is-danger)::after { animation: none; opacity: .25; }
 }

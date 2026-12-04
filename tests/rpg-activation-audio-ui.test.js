@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { JSDOM } from 'jsdom';
 import { createServer } from 'vite';
 
-test('PvP : activer un effet sur une créature adverse ne joue pas le son d’épée', async () => {
+for (const [carteSource, surSoi] of [['vampire-des-braises', false], ['guerrier-au-bouclier-rond', true]]) test(`PvP : effet sur ${surSoi ? 'une créature alliée' : 'une créature adverse'} sans son d’épée`, async () => {
   const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost/', pretendToBeVisual: true });
   dom.window.HTMLMediaElement.prototype.play = () => Promise.resolve();
@@ -28,18 +28,18 @@ test('PvP : activer un effet sur une créature adverse ne joue pas le son d’é
       const duel = rpgNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, pvp: true, rng: () => .99 });
       Object.assign(duel, { numeroTour: 10, premierTour: false, manaEssaiDemarre: true, mulliganFait: { joueur: true, sorcier: true } });
       for (const camp of ['joueur', 'sorcier']) { duel[camp].or = 50; duel[camp].manaChoixEnAttente = false; }
-      duel.tour = 'joueur'; duel.joueur.main = ['vampire-des-braises'];
-      const source = rpgJouerCreature(duel, 'joueur', 'vampire-des-braises'); assert.ok(source.ok, JSON.stringify(source)); source.entite.malInvocation = false;
+      duel.tour = 'joueur'; duel.joueur.main = [carteSource];
+      const source = rpgJouerCreature(duel, 'joueur', carteSource); assert.ok(source.ok, JSON.stringify(source)); source.entite.malInvocation = false;
       duel.tour = 'sorcier'; duel.sorcier.main = ['chien-du-guet'];
-      const cible = rpgJouerCreature(duel, 'sorcier', 'chien-du-guet'); assert.ok(cible.ok, JSON.stringify(cible)); duel.tour = 'joueur';
+      const cible = surSoi ? source : rpgJouerCreature(duel, 'sorcier', 'chien-du-guet'); assert.ok(cible.ok, JSON.stringify(cible)); duel.tour = 'joueur';
       const intentions = [];
       root = createRoot(document.getElementById('root'));
       await act(async () => root.render(React.createElement(Page, { pvp: { vue: duel, seq: 1, statut: 'en_cours', onIntention: i => { intentions.push(i); return { ok: true }; } } })));
       const click = async el => { assert.ok(el, 'élément cliquable présent'); await act(async () => el.click()); };
-      await click(document.querySelector('.rpg-card--equipe[data-card-id="vampire-des-braises"]'));
+      await click(document.querySelector(`.rpg-card--equipe[data-card-id="${carteSource}"]`));
       await click(document.querySelector('[aria-label="Activer l’effet"]'));
       sons.length = 0;
-      await click(document.querySelector('.rpg-card--ennemi[data-card-id="chien-du-guet"]'));
+      await click(document.querySelector(surSoi ? `.rpg-card--equipe[data-card-id="${carteSource}"]` : '.rpg-card--ennemi[data-card-id="chien-du-guet"]'));
       assert.ok(intentions.some(i => i.type === 'activer' && i.cibleId === cible.entite.id));
       assert.ok(!sons.includes('player_attack_hit'), `sons joués : ${sons.join(', ')}`);
     } finally { RpgAudioPlayer.prototype.play = oldPlay; RpgAudioPlayer.prototype.unlock = oldUnlock; }
