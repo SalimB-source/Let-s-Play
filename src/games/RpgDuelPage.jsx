@@ -979,6 +979,7 @@ export function FluxManaTrack({ camp, cote, carteApercu = null }) {
  * créature contre une autre passe par le sacrifice du plateau plein
  * (`sacrificeEnCours`), pas par ici. */
 export function CreatureSlots({
+  duel = null,
   camp,
   cote,
   maximum = RPG_MANA_ESSAI_CHAMP_MAX,
@@ -1009,9 +1010,14 @@ export function CreatureSlots({
   // Chaque créature garde sa case : une case vidée par une mort reste vide
   // au milieu de la rangée, les autres ne glissent pas pour la combler.
   // `cote` vient de l'affichage : « ennemi » est le camp `sorcier`. La rangée
-  // ne compte que ses vrais occupants — un envahisseur se dessine chez lui.
+  // compte ses vrais occupants, y compris les créatures adverses avancées.
   const campDuDuel = cote === 'joueur' ? 'joueur' : 'sorcier';
-  const cases = rpgEmplacementsChamp(camp, maximum, campDuDuel);
+  // Les cartes et le moteur lisent la position réelle. La grille virtuelle
+  // historique peut remettre une ancienne créature sur sa ligne imprimée et
+  // bloquer une case pourtant vide : ne pas la réinterpréter pendant le rendu.
+  const cases = duel && lignesActives(duel) && !duel.moba
+    ? ['front', 'fond'].flatMap((ligne) => rpgCasesPose(duel, campDuDuel, ligne)).map((c) => c.occupant)
+    : rpgEmplacementsChamp(camp, maximum, campDuDuel);
   const occupees = cases.filter(Boolean).length;
   // Le fond n'est hors de portée que tant qu'une créature tient le front.
   const fondProtege = deuxLignes && frontTient(camp?.creatures ?? []);
@@ -15469,6 +15475,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           data-tutorial-target={cibleTutoriel('enemy-field') ? 'enemy-field' : undefined}>
           {duel.modeMana === RPG_MODE_MANA_ESSAI && (
             <CreatureSlots
+              duel={duel}
               camp={duel.sorcier}
               cote="ennemi"
               maximum={champMax(duel)}
@@ -15633,6 +15640,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           data-tutorial-target={cibleTutoriel('player-field') ? 'player-field' : undefined}>
           {duel.modeMana === RPG_MODE_MANA_ESSAI && (
             <CreatureSlots
+              duel={duel}
               camp={duel.joueur}
               cote="joueur"
               maximum={champMax(duel)}
