@@ -200,6 +200,13 @@ function App() {
                 jour reçoivent leur route explicite. Attention, le slug du point
                 d'étape Rayman existait déjà : la nouvelle clé porte les horaires
                 de sortie, la route ci-dessus reste celle de l'article de fond. */}
+            {/* Actus gaming du 04.12.2026 : les trois clés sans préfixe de
+                l'édition du jour reçoivent leur route explicite, comme les
+                éditions précédentes. L'actu cinéma est servie par
+                /news/cinema/:slug (clé « cinema/les-brises-… »). */}
+            <Route path="/news/halo-methodical-games-4-decembre" element={<CurrentNews slug="halo-methodical-games-4-decembre" />} />
+            <Route path="/news/divinity-most-wanted-pc-gaming-show-4-decembre" element={<CurrentNews slug="divinity-most-wanted-pc-gaming-show-4-decembre" />} />
+            <Route path="/news/monster-hunter-wilds-switch-2-4-decembre" element={<CurrentNews slug="monster-hunter-wilds-switch-2-4-decembre" />} />
             <Route path="/news/gta-6-time-meilleur-jeu-2026-2-decembre" element={<CurrentNews slug="gta-6-time-meilleur-jeu-2026-2-decembre" />} />
             <Route path="/news/game-awards-players-voice-ps-blog-votes-2-decembre" element={<CurrentNews slug="game-awards-players-voice-ps-blog-votes-2-decembre" />} />
             <Route path="/news/rayman-legends-retold-horaires-3-decembre" element={<CurrentNews slug="rayman-legends-retold-horaires-3-decembre" />} />

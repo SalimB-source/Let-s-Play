@@ -1656,6 +1656,52 @@ export const articleTrailers = {
       "items": [],
       "pending": "Google accompagne son billet de deux animations internes, hébergées sur son propre stockage : ce ne sont pas des vidéos publiées sur une chaîne officielle et nous ne les intégrons pas comme lecteur. Les schémas et le rapport technique liés en source portent les résultats cités dans l’article."
   },
+
+  // ---- Édition du 4 décembre 2026 ------------------------------------------
+  "halo-methodical-games-4-decembre": {
+      "label": "HALO",
+      "meta": "ACTIVISION · METHODICAL GAMES",
+      "credit": "Visuel officiel de l’annonce publié par Activision le 3 décembre 2026. © Activision / Microsoft. Illustration promotionnelle, pas une capture de notre rédaction.",
+      "items": [],
+      "pending": "L’annonce d’Activision est un communiqué : il ne contient ni bande-annonce, ni extrait, ni image de jeu. Les seules vidéos qui circulent sur le prochain Halo sont des reprises de commentaire, et nous ne les intégrons pas à la place d’une vidéo du studio. Le billet officiel lié en source porte les deux citations citées dans l’article."
+  },
+  "divinity-most-wanted-pc-gaming-show-4-decembre": {
+      "label": "DIVINITY",
+      "meta": "LARIAN STUDIOS · PC GAMING SHOW",
+      "credit": "Miniature et bande-annonce officielles : Larian Studios, « Divinity - Cinematic Announcement Trailer », publiée sur la chaîne du studio. © Larian Studios. Vidéo promotionnelle, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "VxzyVeAG00w",
+              "kind": "trailer",
+              "title": "Divinity - Cinematic Announcement Trailer",
+              "channel": "Larian Studios",
+              "note": "Bande-annonce cinématique officielle, liée depuis la page divinity.com et publiée par la chaîne Larian Studios : elle présente l’univers et le ton du jeu, sans séquence jouée. C’est un trailer d’annonce, pas une démonstration de gameplay.",
+              "verified": "04.12.2026"
+          }
+      ]
+  },
+  "monster-hunter-wilds-switch-2-4-decembre": {
+      "label": "MONSTER HUNTER WILDS",
+      "meta": "CAPCOM · NINTENDO SWITCH 2",
+      "credit": "Miniature et bande-annonce officielles : Monster Hunter, « Monster Hunter Wilds - Nintendo Switch 2 Launch Trailer », publiée sur la chaîne officielle du jeu. © CAPCOM. Vidéo promotionnelle, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "HV5Q0Bkyukw",
+              "kind": "trailer",
+              "title": "Monster Hunter Wilds - Nintendo Switch 2 Launch Trailer",
+              "channel": "Monster Hunter",
+              "note": "Bande-annonce de lancement de la version Nintendo Switch 2, mise en avant par la page officielle du jeu chez Capcom : elle illustre la sortie du 4 décembre, et non une prise en main par notre rédaction.",
+              "verified": "04.12.2026"
+          }
+      ]
+  },
+  "cinema/les-brises-de-decembre-netflix-4-decembre": {
+      "label": "LES BRISES DE DÉCEMBRE",
+      "meta": "NETFLIX · MARVEL MORENO",
+      "credit": "Visuel officiel de la série publié par Netflix. © Netflix / Dynamo. Image promotionnelle, pas une capture de notre rédaction.",
+      "items": [],
+      "pending": "La bande-annonce officielle existe, mais elle est publiée par Netflix Latinoamérica, un compte régional que nous n’intégrons pas comme lecteur : nous renvoyons à la fiche officielle liée en source, où le trailer est disponible. Aucune reprise par un agrégateur ne le remplace ici."
+  },
 };
 
 /**
