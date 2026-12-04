@@ -19,8 +19,9 @@ Un seul visuel qui réunit les deux héros, dans le gabarit promo maison :
 Le texte est en arabe (droite → gauche), composé avec HarfBuzz via
 `arabic_text.py` ; seuls les nombres et « GTA V / GTA VI » restent en latin.
 
-Sources : artworks officiels Rockstar, dans `instagram/assets/` (exclus du
-dépôt : le script seul suffit à régénérer le visuel sur une machine qui les a).
+Sources : artworks officiels Rockstar, attendus dans
+`assets/social/instagram/assets/`. Certains artworks ne sont pas fournis dans
+le dépôt et doivent être disponibles localement pour régénérer le visuel.
 
 Usage :
     python3 scripts/visuels/make_gta_duo_45.py [--out DOSSIER]
@@ -37,7 +38,7 @@ from arabic_text import ArabicText
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-ASSETS = ROOT / "instagram/assets"
+ASSETS = ROOT / "assets/social/instagram/assets"
 
 W, H, S = 1080, 1350, 2
 
@@ -298,7 +299,7 @@ def build():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=str(ROOT / "instagram/gta-trevor-jason"))
+    ap.add_argument("--out", default=str(ROOT / "assets/social/instagram/gta-trevor-jason"))
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)

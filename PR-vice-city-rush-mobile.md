@@ -98,7 +98,7 @@ export const CITY_RUSH_CHASE_LANDSCAPE = { distance: 5.0, height: 2.7, lookHeigh
 | `node scripts/phone-css-check.mjs` | **79**, identique à `main` (aucune dette) |
 | Champ / recul mesurés dans le DOM | portrait `88.00` / `7.00`, paysage et bureau `66.00` / `5.00` |
 
-Captures dans `shots/` : `portrait-avant-ouverture.png`,
+Captures dans `docs/assets/vice-city-rush/` : `portrait-avant-ouverture.png`,
 `portrait-tiroir-ouvert.png`, `paysage-844x390.png`, `bureau-1000x700.png`.
 
 ### Comment revoir à la main

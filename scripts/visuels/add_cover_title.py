@@ -48,7 +48,7 @@ def glyph_layer(size: tuple[int, int], lines: list[str], font: ArabicText, lead:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("src")
-    ap.add_argument("--out", default=str(ROOT / "instagram/gta-trevor-jason/cover-titre-4k-2160x2700"))
+    ap.add_argument("--out", default=str(ROOT / "assets/social/instagram/gta-trevor-jason/cover-titre-4k-2160x2700"))
     ap.add_argument("--text", default=DEFAULT_TEXT)
     ap.add_argument("--size", type=int, default=190)
     ap.add_argument("--bottom", type=int, default=300, help="marge basse du bloc titre")
@@ -101,7 +101,7 @@ def main():
         lp = lp.resize((round(lh * lp.width / lp.height), lh), Image.Resampling.LANCZOS)
         base.alpha_composite(lp, (margin, round(margin * 0.85)))
 
-        game = Image.open(ROOT / "instagram/assets/gta6-logo.png").convert("RGBA")
+        game = Image.open(ROOT / "assets/social/instagram/assets/gta6-logo.png").convert("RGBA")
         game = game.crop(game.getchannel("A").getbbox())
         gh = args.game_h
         game = game.resize((round(gh * game.width / game.height), gh), Image.Resampling.LANCZOS)

@@ -4,7 +4,7 @@
 Le visuel est l'illustration seule, plein cadre, sans logo, sans texte ni
 bandeau : elle est recadrée en 4:5 en gardant les visages au centre.
 
-Source : `instagram/assets/gta6-fuite-tempete-3d.jpg` (rendu 3D original) ou
+Source : `assets/social/instagram/assets/gta6-fuite-tempete-3d.jpg` (rendu 3D original) ou
 `gta6-fuite-tempete.jpg` (version dessinée), au choix avec `--src`.
 
 Usage :
@@ -18,7 +18,7 @@ from pathlib import Path
 from PIL import Image, ImageCms
 
 ROOT = Path(__file__).resolve().parents[2]
-ASSETS = ROOT / "instagram/assets"
+ASSETS = ROOT / "assets/social/instagram/assets"
 W, H = 1080, 1350
 
 SOURCES = {
@@ -43,7 +43,7 @@ def cover(src: Image.Image, focus_y: float = 0.30) -> Image.Image:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", choices=sorted(SOURCES), default="3d")
-    ap.add_argument("--out", default=str(ROOT / "instagram/gta-trevor-jason"))
+    ap.add_argument("--out", default=str(ROOT / "assets/social/instagram/gta-trevor-jason"))
     ap.add_argument("--focus", type=float, default=0.30, help="position verticale du cadrage (0 → 1)")
     args = ap.parse_args()
 

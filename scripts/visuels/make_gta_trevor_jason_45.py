@@ -18,8 +18,8 @@ Sortie : PNG 1080 × 1350 px (4:5) et JPEG qualité 92 pour Instagram.
 
 Sources
 - Décor et Jason : clé d'art officielle *GTA VI* (Jason et Lucia, ponton de Vice
-  City), `instagram/assets/gta6-pier-keyart.jpg`.
-- Trevor : rendu officiel Rockstar détouré, `instagram/assets/gta5-trevor-render.png`.
+  City), `assets/social/instagram/assets/gta6-pier-keyart.jpg`.
+- Trevor : rendu officiel Rockstar détouré, `assets/social/instagram/assets/gta5-trevor-render.png`.
 
 Usage :
     python3 scripts/visuels/make_gta_trevor_jason_45.py [--out DOSSIER]
@@ -36,7 +36,7 @@ from arabic_text import ArabicText
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-ASSETS = ROOT / "instagram/assets"
+ASSETS = ROOT / "assets/social/instagram/assets"
 
 W, H, S = 1080, 1350, 2  # suréchantillonnage ×2 : lettrage et dégradés nets
 
@@ -233,7 +233,7 @@ def footer(im):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, default=ROOT / "instagram/gta-trevor-jason")
+    parser.add_argument("--out", type=Path, default=ROOT / "assets/social/instagram/gta-trevor-jason")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 
