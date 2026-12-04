@@ -318,7 +318,7 @@ export function pastillesPourCarte(carte) {
   };
 
   if (carte.contreAnnonceCreature && !rpgCarteEmbuscade(carte)) ajouter('contresort', 'Contresort');
-  if (carte.envol || carte.donne?.envol) ajouter('envol', 'Envol');
+  if (carte.envol || carte.donne?.envol || carte.effet?.envol) ajouter('envol', 'Envol');
   // L'Envol que la Furie prête (le Maître du marteau) ne s'imprime pas : la
   // pastille dit d'où il vient, tant que la Furie n'est pas allumée.
   if (carte.furieGains?.envol) ajouter('envol', 'Envol (furie)');
@@ -613,6 +613,8 @@ export function iconePourLigne(carte, ligne = '') {
   // maillons du Lien — et jamais celui de la ligne du dessus, qui annonçait
   // des dégâts sur une phrase conditionnelle.
   if (estLigneDeLien(phrase)) return 'lien';
+  // « avec Envol » restreint la victime, ce n’est pas un mot-clé du sort.
+  if (carte?.kind === 'magie' && carte.effet?.type === 'destruction-cible' && /^Détruisez\b/u.test(phrase)) return 'destruction-cible';
   if (carte?.kind === 'magie' && TYPES_SANS_ICONE_LIGNE.has(carte.effet?.type)) return null;
   if (/^(?:Mur|Doit bloquer|Priorité d’attaque rapide)\s*—/u.test(phrase)) return null;
   if (/^Si\b/u.test(phrase)) return null;
@@ -671,7 +673,7 @@ export function iconePourLigne(carte, ligne = '') {
 export const EFFET_DEFINITIONS = {
   reactionTourAdverse: 'Si sa condition est remplie, vous pouvez jouer cette carte pendant votre phase principale, sans sacrifice ni invocation normale. Sinon, vous pouvez l’invoquer normalement pendant votre tour.',
   envol: 'Peut attaquer une créature accessible au sol ou en vol. Une attaque normale de mêlée au sol ne peut pas la viser, mais une créature À distance peut l’attaquer. Elle peut aussi attaquer directement si aucun Défenseur ni créature avec Envol ne se trouve sur le champ ou dans la voie visée. Clairvoyance adverse interdit cette attaque directe.',
-  infiltration: 'Ignore la priorité des Défenseurs. Seules les créatures avec Infiltration ou Clairvoyance peuvent la viser par une attaque. À sa première attaque avec Infiltration, elle perd cet effet dès la déclaration, mais cette attaque conserve ses avantages : sa cible ne riposte pas, sauf si elle a Clairvoyance. Une nouvelle Infiltration peut lui être accordée. Les sorts et effets restent possibles.',
+  infiltration: 'Ignore la priorité des Défenseurs. Seules les créatures avec Infiltration ou Clairvoyance peuvent la viser par une attaque. À sa première attaque avec Infiltration, elle perd cet effet dès la déclaration, mais cette attaque conserve ses avantages : sa cible ne riposte pas, sauf si elle a Clairvoyance. Une nouvelle Infiltration peut lui être accordée. Ne peut pas être ciblée par des sorts, même alliés, tant qu’elle a Infiltration. Les zones et les effets de créature restent possibles.',
   clairvoyance: 'Permet de viser les créatures avec Infiltration et de riposter à leurs attaques. Tant que cette créature est en jeu, les adversaires avec Envol ne peuvent pas attaquer directement son sorcier ou sa voie.',
   volDeVie: 'Chaque fois que cette créature inflige des dégâts, son contrôleur gagne la moitié de ces dégâts en points de vie, arrondie à l’entier supérieur.',
   rapidite: 'Peut attaquer dès son arrivée, sauf pendant le premier tour de la partie. Sans Rapidité, elle attend le prochain tour de son camp.',
@@ -715,7 +717,7 @@ export const EFFET_DEFINITIONS = {
   recyclage: 'Renvoie une carte de votre cimetière dans votre main. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
   heures: 'Porte des compteurs d’Heures : on en retire un au début de chacun de vos tours ; quand le dernier part, l’effet se déclenche.',
   'retour-main': 'Renvoie une créature dans la main de son propriétaire : elle n’est pas détruite et pourra être rejouée. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
-  'destruction-cible': 'Détruit une créature ciblée respectant le coût indiqué, sans infliger de dégâts ; ses capacités de mort se déclenchent.',
+  'destruction-cible': 'Détruit une créature ciblée respectant les conditions du sort, sans infliger de dégâts ; ses capacités de mort se déclenchent.',
   'destruction-totale': 'Détruit les créatures des deux camps, sans infliger de dégâts. Les capacités de mort se déclenchent.',
   'destruction-site-legendaire': 'Détruit un Site légendaire adverse ciblé, même avant son éveil ; ne peut pas détruire une créature ou un Site ordinaire.',
   'destruction-arme': 'Détruit une arme équipée à une créature adverse : ses bonus et ses mots-clés quittent le porteur, et l’arme rejoint le cimetière.',

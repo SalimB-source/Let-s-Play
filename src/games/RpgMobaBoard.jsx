@@ -8,6 +8,7 @@ import RpgMissVisuel from './RpgMissVisuel.jsx';
 import { RpgFlashCarte, useFlashCartes, useBloquerInteractionsFlash } from './RpgFlashCarte.jsx';
 import { RpgEffetNefaste, useEffetsNefastes } from './RpgEffetNefaste.jsx';
 import { rpgActivationAttendProchainTour } from './rpgStatutsCreature.js';
+import { rpgCibleSortVisible } from './rpgInfiltration.js';
 import { possedeClairvoyance } from './rpgClairvoyance.js';
 import { rpgEtapeVisuelleSite } from './rpgSitesLegendaires.js';
 import RpgReponsesSurPlateau from './RpgReponsesSurPlateau.jsx';
@@ -156,6 +157,7 @@ const voies = { left: 'Voie gauche', center: 'Voie centrale', right: 'Voie droit
 const autre = (side) => side === 'joueur' ? 'sorcier' : 'joueur';
 
 const message = {
+  infiltration: 'Cette créature ne peut pas être ciblée par un sort tant qu’elle a Infiltration.',
   ...ERREURS_ASCENSION,
   mana: 'Pas assez de pièces d’or ou de PV pour jouer cette carte.', 'tour-insuffisant': 'Cette carte ne peut pas encore être jouée.', 'sort-limite': 'Un seul sort peut être joué par camp et par tour.', 'arme-limite': 'Une seule arme peut être jouée par camp et par tour.', 'sacrifice-engage': 'Après avoir attaqué, une créature ne peut pas être sacrifiée avant le début de son prochain tour.', 'pas-pret': 'Cette créature ne peut pas encore attaquer.',
   'blocage-force': 'Les créatures marquées doivent bloquer si elles le peuvent dans leur voie.',
@@ -250,7 +252,7 @@ function etatsCreature(entity, duel) {
   if (entity.blocageForce) etats.push('Doit bloquer si possible');
   if (entity.envol) etats.push('Envol');
   if (rpgPossedeEffetEsquive(entity)) etats.push('Esquive');
-  if (entity.infiltration) etats.push('Infiltration');
+  if (entity.infiltration) etats.push('Infiltration : ne peut pas être ciblée par des sorts avant son attaque');
   if (possedeClairvoyance(entity)) etats.push('Clairvoyance');
   if (entity.contreAttaque) etats.push('Contre-attaque');
   if (entity.overkill || entity.overkillTemporaire > 0) etats.push('Overkill');
@@ -1714,7 +1716,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
         : carte === 'brise-lame' ? 'Choisissez une créature adverse équipée.'
         : carte && MOBA_ARMES.includes(carte) ? 'Choisissez une créature alliée illuminée pour lui attacher votre arme.'
         : carte && MOBA_MAGIES_ALLIEES.includes(carte) ? 'Choisissez une créature alliée illuminée pour lancer votre magie.'
-        : carte && MOBA_MAGIES_NEUTRES.includes(carte) ? 'Choisissez une créature illuminée respectant le coût indiqué.'
+        : carte && MOBA_MAGIES_NEUTRES.includes(carte) ? 'Choisissez une créature illuminée respectant les conditions du sort.'
         : carte && MOBA_MAGIES_CIBLEES.includes(carte) ? 'Choisissez une créature adverse illuminée pour lancer votre magie.'
           : etape === 'reponse-creature' ? 'Jouez une magie rapide, ou passez pour laisser entrer la créature.'
           : etape === 'reponse-sort' ? `Jouez une magie rapide, ou passez pour résoudre ${duel.mobaSortEnAttente?.armeMoba ? 'l’arme' : 'le sort'}.`
@@ -1760,7 +1762,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
       <details className="moba__rules"><summary>Règles du plateau</summary><div>
         <p>La réserve d’Ascension est hors du paquet. Sacrifiez les créatures du type demandé dont les coûts imprimés totalisent exactement le seuil : cette Ascension se joue en plus de vos poses normales.</p>
         <p>Trois voies indépendantes : 20 / 15 / 20 PV par camp et 2 / 1 / 2 emplacements. Conquérir deux voies remporte la partie.</p>
-        <p>Chaque créature attaque une fois par tour. Les attaques choisissent une cible légale, puis l’adversaire peut répondre avant les dégâts. Infiltration ignore la priorité des Défenseurs : seules les créatures avec Infiltration ou Clairvoyance peuvent la viser en combat, et elle frappe sans riposte sauf face à Clairvoyance. Les magies et effets ne sont pas masqués. Clairvoyance voit les infiltrés et empêche les créatures avec Envol de frapper directement sa voie. Les autres règles de portée, Défenseur et d’attaque directe restent applicables.</p>
+        <p>Chaque créature attaque une fois par tour. Les attaques choisissent une cible légale, puis l’adversaire peut répondre avant les dégâts. Infiltration ignore la priorité des Défenseurs : seules les créatures avec Infiltration ou Clairvoyance peuvent la viser en combat, et elle frappe sans riposte sauf face à Clairvoyance. Les sorts, même alliés, ne peuvent pas la cibler tant qu’elle a Infiltration. Elle perd Infiltration dès la déclaration de son attaque. Les zones et les effets de créatures restent applicables. Clairvoyance voit les infiltrés et empêche les créatures avec Envol de frapper directement sa voie. Les autres règles de portée, Défenseur et d’attaque directe restent applicables.</p>
         <p>Après la conquête du centre, le vainqueur conserve sa case centrale et peut y jouer. Les créatures centrales participent aux deux voies latérales actives ; les PV restants du centre disparaissent.</p>
         <p>Chaque camp gagne une pièce à son premier tour, deux à son deuxième, puis alterne 1 et 2 pièces à chacun de ses tours ; il conserve son or non dépensé. Jouer une carte coûte son prix imprimé en pièces. Le crâne rapporte 1 pièce en sacrifiant volontairement une créature de coût imprimé 0 à 4, 2 pièces pour 5 ou 6, et 3 pièces à partir de 7 ; un site rapporte 1 pièce ; détruire une créature adverse rapporte une prime de 1 à 3 pièces selon son coût. Une créature peut riposter dès son arrivée, mais la commande Défendre attend son prochain tour. Seule une créature avec Rapidité peut attaquer dès son arrivée, sauf pendant le premier tour de la partie. Son effet activé attend le prochain tour de son camp. Les Sandales de Tislit donnent +1/+1 et Envol en MOBA et s’attachent uniquement pendant votre tour ; les jetons ne se jouent pas depuis la main, mais sont créés par des effets. Chaque camp peut invoquer autant de créatures par tour que son or, les places disponibles et les autres règles le permettent. Aucune carte ne doit être remise dans le deck pour une invocation normale. Les armes jouées depuis la main coûtent leur prix imprimé en or, sans seuil de tour. Les sorts et les armes ne sont pas limités en nombre par tour. Après avoir attaqué, une créature ne peut pas être sacrifiée avant le début de son prochain tour. Choisissez les victimes parmi vos créatures dégagées (hors Sites) : la dernière choisie est la case de la nouvelle créature, sans second appui.</p>
         <p>Un deck vide ne provoque pas de fatigue. Certaines cartes et fenêtres de réponse ne sont pas encore disponibles.</p>
@@ -1897,6 +1899,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
               && (!MOBA_ARMES.includes(carte) || !entity.mur)
               && (carte !== 'brise-lame' || armesPortees(entity).length > 0)
               && (carte !== 'memoire-de-l-armurerie' || (duel[mainSide].cimetiere.includes('sabre-maudit') && !rpgEstProtegee(entity, cardColors(cardById('sabre-maudit')))))
+              && (MOBA_ARMES.includes(carte) || rpgCibleSortVisible(entity))
               && rpgMobaPeutPayer(duel, mainSide, cardById(carte)) && cibleRespecteCoutMax(cardById(carte), entity) && !rpgEstProtegee(entity, cardColors(cardById(carte)))
               && (MOBA_ARMES.includes(carte) || !rpgEstProtegeeDesSorts(entity, cardColors(cardById(carte))));
             const arriveeOffensive = MOBA_ARRIVEES_HOSTILES.includes(duel.arriveeEnAttente?.carteId);
@@ -2013,7 +2016,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
               const champion = duel.joueur.creatures.find(e => e.id === choix.championId);
               const cibleSecondaire = duel.sorcier.creatures.find(e => e.id === choix.cibleSecondaireId);
               const nomVoie = e => { const cote = duel.joueur.creatures.includes(e) ? 'joueur' : 'sorcier'; const voie = duel.moba.lanes.find(l => l.slots[cote].includes(e?.id)); return voie ? `${voies[voie.id]}, case ${voie.slots[cote].indexOf(e.id) + 1}` : ''; };
-              return <button type="button" key={`${choix.cibleId}:${choix.championId ?? choix.armeCarteId ?? choix.cibleSecondaireId ?? choix.voieSoin ?? choix.zone?.colonne ?? 'seule'}`} onClick={() => activerCapacite('joueur', activationSource, choix)}>{choix.zone ? `Salve sur les cases ${choix.zone.colonne + 1} à ${choix.zone.colonne + 3} adverses` : choix.voieSoin ? `Soigner la voie ${voies[choix.voieSoin]}` : choix.cibleId === null ? 'Résoudre la capacité' : champion ? `${champion.name} (${nomVoie(champion)}) contre ${cible?.name} (${nomVoie(cible)})` : choix.armeCarteId ? `${cardById(choix.armeCarteId)?.name} → ${cible?.name} (${nomVoie(cible)})` : cibleSecondaire ? `2 dégâts : ${cible?.name} (${nomVoie(cible)}) et ${cibleSecondaire.name} (${nomVoie(cibleSecondaire)})` : cardById(duel.joueur.creatures.find(e => e.id === activationSource)?.carteId)?.activation?.effet?.choixDegats ? `4 dégâts : ${cible?.name} (${nomVoie(cible)})` : `${cible?.name} (${nomVoie(cible)})`}</button>;
+              return <button type="button" key={`${choix.cibleId}:${choix.championId ?? choix.armeCarteId ?? choix.cibleSecondaireId ?? choix.voieSoin ?? choix.zone?.colonne ?? 'seule'}`} onClick={() => activerCapacite('joueur', activationSource, choix)}>{choix.zone?.forme === 'colonne-moba' ? `Colonne ${choix.zone.colonne + 1} : 3 dégâts, alliés compris` : choix.zone ? `Salve sur les cases ${choix.zone.colonne + 1} à ${choix.zone.colonne + 3} adverses` : choix.voieSoin ? `Soigner la voie ${voies[choix.voieSoin]}` : choix.cibleId === null ? 'Résoudre la capacité' : champion ? `${champion.name} (${nomVoie(champion)}) contre ${cible?.name} (${nomVoie(cible)})` : choix.armeCarteId ? `${cardById(choix.armeCarteId)?.name} → ${cible?.name} (${nomVoie(cible)})` : cibleSecondaire ? `2 dégâts : ${cible?.name} (${nomVoie(cible)}) et ${cibleSecondaire.name} (${nomVoie(cibleSecondaire)})` : cardById(duel.joueur.creatures.find(e => e.id === activationSource)?.carteId)?.activation?.effet?.choixDegats ? `4 dégâts : ${cible?.name} (${nomVoie(cible)})` : `${cible?.name} (${nomVoie(cible)})`}</button>;
             })}
             <button type="button" onClick={() => setActivationSource(null)}>Annuler</button></>}
       </div>

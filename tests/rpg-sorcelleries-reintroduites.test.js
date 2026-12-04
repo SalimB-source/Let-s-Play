@@ -32,8 +32,8 @@ function poser(d, mode, side, id, slot = 0) {
   return r.entite;
 }
 
-test('les 38 sorts réintroduits sont exclusivement des sorcelleries, dans tous les viviers', () => {
-  assert.equal(RPG_MAGIE_CARDS.length, 38);
+test('les 41 sorts jouables sont exclusivement des sorcelleries, dans tous les viviers', () => {
+  assert.equal(RPG_MAGIE_CARDS.length, 41);
   for (const c of RPG_MAGIE_CARDS) {
     assert.equal(magieFamille(c), 'sorcellerie', c.id);
     assert.ok(!c.instant && c.effet.type !== 'contresort', c.id);
@@ -73,7 +73,7 @@ test('un deck possédé contenant des sorcelleries est valide et ne subit plus l
 });
 
 for (const mode of ['duel', 'pvp', 'conquete']) for (const side of ['joueur', 'sorcier']) {
-  test(`${mode} ${side} : aucune des 38 sorcelleries ne part pendant le tour adverse, même en réponse`, () => {
+  test(`${mode} ${side} : aucune des 41 sorcelleries ne part pendant le tour adverse, même en réponse`, () => {
     for (const carte of RPG_MAGIE_CARDS) for (const phase of ['principale', 'blocage', 'fin']) {
       const d = partie(mode, autre(side));
       d[side].main = [carte.id]; d.phase = phase;

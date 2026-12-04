@@ -39,6 +39,7 @@ export const RPG_ZONE_CARTES = Object.freeze({
   'ressac-de-la-lune-noire': { forme: 'rangee' },
 
   // --- Effets de masse portés par des créatures ---------------------------
+  'dragon-du-brasier': { forme: 'colonne' },
   'archere-viking-du-givre': { forme: 'rangee3' },
   'braisier-du-souk': { forme: 'carre' },
   'valkyrie-des-glaces': { forme: 'carre' },

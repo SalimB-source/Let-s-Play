@@ -1,3 +1,8 @@
+/** Un sort ne peut désigner une créature tant que son Infiltration est active,
+ * même alliée. Une attaque la consomme dès sa déclaration ; les zones et les
+ * effets de créatures ne sont pas des sorts ciblants et gardent leurs règles. */
+export const rpgCibleSortVisible = (entite) => Boolean(entite && !entite.infiltration);
+
 /** Dépense toutes les sources actives de cette présence. Une nouvelle arme ou
  * un nouvel effet peut ensuite accorder une nouvelle Infiltration. */
 export function rpgConsommerInfiltration(entite) {
