@@ -34,7 +34,16 @@ export function estDefenseur(entite) {
     || (entite?.carteId && duelCardById(entite.carteId)?.defenseur));
 }
 
+/** Restriction des attaques déclarées, pas des blocages, ripostes ou capacités.
+ * La mêlée est le statut actuel (absence d'À distance), pas la rangée occupée.
+ * Ni Attaque ciblée, ni Envol, ni Infiltration ne lèvent cette restriction. */
+export function cibleAttaquePermiseDefenseur(attaquant, cible) {
+  return !estDefenseur(attaquant) || Boolean(cible && !cible.distance
+    && duelCardById(cible.carteId)?.kind !== 'site');
+}
+
 export function ciblesDefenseur(cibles = [], attaquant = null) {
+  cibles = cibles.filter((cible) => cibleAttaquePermiseDefenseur(attaquant, cible));
   if (attaquant?.infiltration) return cibles;
   const defenseurs = cibles.filter(estDefenseur);
   return defenseurs.length ? defenseurs : cibles;

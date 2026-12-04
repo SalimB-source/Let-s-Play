@@ -1,6 +1,6 @@
 import { rpgAttaquantPourInfiltration } from './rpgInfiltration.js';
 import { peutViserEnCombat } from './rpgClairvoyance.js';
-import { attaqueDirectePermise, estDefenseur } from './rpgDefenseur.js';
+import { attaqueDirectePermise, estDefenseur, cibleAttaquePermiseDefenseur } from './rpgDefenseur.js';
 /** Règles de ciblage et bonus propres au combat individuel MOBA. */
 import { cardColors, duelCardById } from './rpgCards.js';
 import { rpgEstProtegee, rpgSiteEveille } from './rpgDuel.js';
@@ -10,6 +10,7 @@ const autre = (side) => side === 'joueur' ? 'sorcier' : 'joueur';
 const creature = (e) => e && duelCardById(e.carteId)?.kind !== 'site';
 
 function cibleAccessible(duel, attaquant, cible, ciblee, voieAttaque) {
+  if (!cibleAttaquePermiseDefenseur(attaquant, cible)) return false;
   if (!(creature(cible) || rpgSiteEveille(cible)) || !mobaVoiesCombat(duel.moba, cible.mobaLane).length) return false;
   if (rpgEstProtegee(cible, cardColors(duelCardById(attaquant.carteId)))) return false;
   if (!peutViserEnCombat(attaquant, cible)) return false;

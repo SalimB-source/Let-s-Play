@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { rpgNouveauDuel, rpgPeutAttaquer, rpgAttaquerCreature, rpgAttaquerSorcier, rpgLancerAttaque, rpgPeutBloquerAttaquant, rpgPeutActiverCapacite, rpgDemarrerManaEssai, rpgMulligan, rpgFinDeTour } from '../src/games/rpgDuel.js';
-import { rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique, rpgChoisirAttaqueIndividuelleClassiqueIA } from '../src/games/rpgCombatIndividuelClassique.js';
+import { rpgCiblesIndividuellesClassique, rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique, rpgChoisirAttaqueIndividuelleClassiqueIA } from '../src/games/rpgCombatIndividuelClassique.js';
 import { rpgMobaChoisirAttaqueIndividuelleIA } from '../src/games/rpgMobaAI.js';
+import { rpgMobaCiblesIndividuelles } from '../src/games/rpgMobaAttaqueIndividuelle.js';
+import { cibleAttaquePermiseDefenseur } from '../src/games/rpgDefenseur.js';
 import { cardById } from '../src/games/rpgCards.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
@@ -21,6 +23,9 @@ function moba() {
   d.joueur.main = ['ashigaru-des-braises']; const a = rpgMobaJouerCreature(d, 'joueur', 'ashigaru-des-braises', 'left', 0).entite;
   rpgFinDeTour(d); d.sorcier.main = ['ashigaru-des-braises']; const c = rpgMobaJouerCreature(d, 'sorcier', 'ashigaru-des-braises', 'left', 0).entite;
   rpgFinDeTour(d); Object.assign(a, { ready: true, malInvocation: false });
+  // Ces scénarios vérifient les attaques autorisées contre une mêlée.
+  // L'Ashigaru du catalogue est à distance : retirer ce statut de la cible.
+  c.distance = false;
   return { d, a, c };
 }
 test('Défenseur imprimé, acquis et anciennes sauvegardes peuvent attaquer', () => {
@@ -176,4 +181,81 @@ test('en combat collectif, un Défenseur non bloqué ne blesse pas le sorcier', 
   assert.equal(rpgLancerAttaque(d, 'joueur', [a.id], { [a.id]: [] }).ok, true);
   assert.equal(d.sorcier.pv, pv);
   assert.equal(a.attaquee, true);
+});
+
+
+for (const mode of ['classique', 'conquete']) for (const cote of ['joueur', 'sorcier']) {
+  const cibles = mode === 'classique' ? rpgCiblesIndividuellesClassique : rpgMobaCiblesIndividuelles;
+  const declarer = mode === 'classique' ? rpgDeclarerAttaqueIndividuelleClassique : rpgMobaDeclarerAttaqueIndividuelle;
+  const resoudre = mode === 'classique' ? rpgResoudreAttaqueIndividuelleClassique : rpgMobaResoudreAttaqueIndividuelle;
+  const choisir = mode === 'classique' ? rpgChoisirAttaqueIndividuelleClassiqueIA : rpgMobaChoisirAttaqueIndividuelleIA;
+  function scene() {
+    const p = mode === 'classique' ? classique() : moba();
+    if (cote === 'sorcier') [p.a, p.c] = [p.c, p.a];
+    Object.assign(p.a, { ready: true, malInvocation: false, interditePremierTour: false, distance: false });
+    Object.assign(p.c, { distance: false, atk: 1, pv: 10, def: 10 });
+    Object.assign(p.d, { tour: cote, phase: 'principale' });
+    return p;
+  }
+  for (const marqueur of [
+    { defenseur: true }, { defenseurAccorde: true }, { provocation: true },
+    { prioriteAttaqueRapide: true }, { carteId: 'gardien-viking-du-fjord' },
+    { defenseur: true, coupRapide: true }, { defenseur: true, distance: true },
+    { defenseur: true, envol: true }, { defenseur: true, infiltration: true },
+  ]) test(`${mode} ${cote} : Défenseur vise seulement les mêlées ${JSON.stringify(marqueur)}`, () => {
+    const { d, a, c } = scene();
+    Object.assign(a, marqueur);
+    c.distance = true;
+    // La priorité d'un Défenseur adverse à distance ne crée pas de cible légale.
+    c.defenseurAccorde = true;
+    const avant = JSON.stringify(d);
+    assert.deepEqual(cibles(d, cote, a.id), { cibles: [], directe: false });
+    assert.equal(choisir(d, cote), null);
+    assert.equal(declarer(d, cote, a.id, c.id).ok, false);
+    assert.equal(declarer(d, cote, a.id, null).ok, false);
+    assert.equal(JSON.stringify(d), avant, 'refus sans consommation ni dégâts');
+    // Le statut actuel décide, pas le nom de la carte ni sa rangée.
+    c.distance = false;
+    assert.ok(cibles(d, cote, a.id).cibles.includes(c.id));
+    assert.equal(declarer(d, cote, a.id, c.id).ok, true);
+    assert.equal(resoudre(d, cote).annule, false);
+  });
+  for (const changement of ['cible-distance', 'attaquant-defenseur']) {
+    test(`${mode} ${cote} : revalidation après ${changement}`, () => {
+      const { d, a, c } = scene();
+      if (changement === 'cible-distance') a.defenseurAccorde = true;
+      else c.distance = true;
+      assert.equal(declarer(d, cote, a.id, c.id).ok, true);
+      if (changement === 'cible-distance') c.distance = true;
+      else a.defenseurAccorde = true;
+      const pv = c.pv;
+      assert.equal(resoudre(d, cote).annule, true);
+      assert.equal(c.pv, pv);
+    });
+  }
+  test(`${mode} ${cote} : un Défenseur peut toujours défendre contre une attaque à distance`, () => {
+    const { d, a, c } = scene();
+    a.distance = true; c.defenseurAccorde = true;
+    assert.equal(rpgPeutBloquerAttaquant(c, a), true);
+    assert.equal(declarer(d, cote, a.id, c.id).ok, true);
+    assert.equal(resoudre(d, cote).annule, false);
+  });
+}
+
+test('les entrées historiques et PvP refusent aussi les cibles à distance', () => {
+  for (const action of [
+    ({ d, a, c }) => rpgAttaquerCreature(d, 'joueur', a.id, c.id),
+    ({ d, a, c }) => rpgLancerAttaque(d, 'joueur', [a.id], {}, null, [], { [a.id]: c.id }),
+    ({ d, a, c }) => rpgPvpAppliquer(d, 'joueur', { type: 'attaquer', declarer: true, attaquants: [a.id], cibleId: c.id }),
+  ]) {
+    const p = classique(); p.a.defenseurAccorde = true; p.a.coupRapide = true; p.c.distance = true;
+    p.d.mulliganFait = { joueur: true, sorcier: true };
+    const avant = JSON.stringify(p.d);
+    assert.equal(action(p).ok, false);
+    assert.equal(JSON.stringify(p.d), avant);
+  }
+});
+test('un site éveillé n’est pas une créature de mêlée pour un Défenseur', () => {
+  const attaquant = { defenseur: true };
+  assert.equal(cibleAttaquePermiseDefenseur(attaquant, { carteId: 'source-de-bimini', siteEveille: true }), false);
 });

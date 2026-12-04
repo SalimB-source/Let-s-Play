@@ -6,6 +6,7 @@ import * as e from '../src/games/rpgDuel.js';
 import * as solo from '../src/games/rpgCombatIndividuelClassique.js';
 import * as m from '../src/games/rpgMobaLocal.js';
 import { rpgMobaCiblesIndividuelles } from '../src/games/rpgMobaAttaqueIndividuelle.js';
+import { peutViserEnCombat } from '../src/games/rpgClairvoyance.js';
 const ID = 'archer-du-voile-funebre';
 function partie(moba, side) {
   const d = (moba ? m.rpgMobaNouveauDuel : e.rpgNouveauDuel)({ joueurDeck: [], sorcierDeck: [], pvp: true, joueurCouleurs: ['tenebres'], sorcierCouleurs: ['tenebres'], rng: () => .99 });
@@ -51,6 +52,7 @@ for (const moba of [false, true]) for (const side of ['joueur', 'sorcier']) {
     Object.assign(archer, { ready: true, malInvocation: false, interditePremierTour: false, esquive: false });
     Object.assign(cible, { ready: true, malInvocation: false, interditePremierTour: false, esquive: false, atk: 9, def: 10, pv: 10, pvMax: 10, bouclier: 0 });
     const cibles = moba ? rpgMobaCiblesIndividuelles : solo.rpgCiblesIndividuellesClassique;
+    assert.equal(peutViserEnCombat(cible, archer), false, 'Infiltration masque encore l’archer');
     assert.ok(!cibles(d, adv, cible.id, 'left').cibles.includes(archer.id));
     d.tour = side; d.phase = 'principale';
     const declarer = moba ? m.rpgMobaDeclarerAttaqueIndividuelle : solo.rpgDeclarerAttaqueIndividuelleClassique;
@@ -59,7 +61,8 @@ for (const moba of [false, true]) for (const side of ['joueur', 'sorcier']) {
     assert.equal(archer.infiltration, false);
     assert.ok(resoudre(d, side).ok);
     assert.equal(cible.pv, 6); assert.equal(archer.pv, 1, 'pas de riposte de mêlée sur ce tir');
-    assert.ok(cibles(d, adv, cible.id, 'left').cibles.includes(archer.id));
+    assert.equal(peutViserEnCombat(cible, archer), true, 'l’archer a perdu son invisibilité');
+    assert.ok(!cibles(d, adv, cible.id, 'left').cibles.includes(archer.id), 'le Chien du guet reste Défenseur : pas d’attaque contre À distance');
     if (moba) assert.ok(m.rpgMobaPlacementCoherent(d));
   });
 }
