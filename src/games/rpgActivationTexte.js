@@ -85,13 +85,14 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
       // `creatures-adverses` (l'Embuscade) retourne le renfort en maléfice :
       // c'est la table adverse qui maigrit, jamais la vôtre.
       const sujet = effet.cible === 'porteur' ? null
+        : effet.cible === 'creature' ? 'Une créature ciblée'
         : effet.cible === 'creature-amie' ? 'Une créature alliée ciblée'
           : effet.cible === 'creatures-adverses' ? 'Les créatures adverses'
             : 'Vos créatures';
       const duree = Number(effet.tours) > 0 ? ' jusqu’à la fin du tour' : '';
       const stats = `${signe(effet.atk)}/${signe(effet.def)}`;
       if (effet.caleOccupeeSeulement) return `Vos créatures dont la cale est occupée gagnent ${stats} et Overkill${duree}.`;
-      const motsCles = `${effet.coupCritique ? ` et Coup critique (${Math.round(effet.coupCritique * 100)} %)` : ''}${effet.tribut ? ` et Tribut ${effet.tribut}` : ''}${effet.overkill ? ' et Overkill' : ''}`;
+      const motsCles = `${effet.coupCritique ? ` et Coup critique (${Math.round(effet.coupCritique * 100)} %)` : ''}${effet.tribut ? ` et Tribut ${effet.tribut}` : ''}${effet.overkill ? ' et Overkill' : ''}${effet.envol ? ' et Envol' : ''}${effet.volDeVie ? ' et Vol de vie' : ''}`;
       const plancher = Number.isFinite(effet.minimum) ? `, aucune ne tombe sous ${effet.minimum}` : '';
       if (!sujet) return `Elle gagne ${stats}${duree}.`;
       return `${sujet} gagne${sujet.startsWith('Une') ? '' : 'nt'} ${stats}${motsCles}${duree}${plancher}.`;
@@ -113,6 +114,8 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
       return `Piochez ${nombreCartes(montant)}.`;
     case 'pioche-defausse':
       return `Piochez ${Number(effet.pioche) || 0} carte${cartes(Number(effet.pioche) || 0)}, puis défaussez-en ${Number(effet.defausse) || 0}.`;
+    case 'souffle-drain':
+      return `Inflige ${montant} dégâts au sorcier adverse et vous fait gagner ${montant} PV.`;
     case 'transfert':
       return `Le sorcier adverse perd ${montant} PV et vous en gagnez ${montant}${effet.pioche ? `, puis piochez ${nombreCartes(Number(effet.pioche))}` : ''}.`;
     case 'defausse-adverse':
@@ -129,12 +132,14 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
       return 'Invoquez spécialement une créature de coût 5 choisie dans votre main.';
     case 'reanimation':
       if (effet.typeImprime === 'Djinn') return `Invoquez spécialement un Djinn de coût ${effet.coutMax} ou moins choisi dans votre cimetière.`;
+      if (Number.isFinite(effet.coutMax) && !effet.sansAscension) return `Réanimez une créature de coût ${effet.coutMax} ou moins choisie dans votre cimetière.`;
       return effet.sansAscension ? 'Réanimez une créature Ténèbres non-Ascension de coût 3 ou moins choisie dans votre cimetière.' : 'Réanimez une créature choisie dans votre cimetière.';
     case 'destruction-totale':
       return 'Détruisez toutes les créatures des deux camps.';
     case 'prochaine-arrivee-abordage':
       return 'La prochaine créature jouée ce tour gagne Abordage au seuil de son coût moins un. Piochez une carte.';
     case 'destruction-cible':
+      if (effet.envolSeulement) return 'Détruisez une créature ciblée avec Envol.';
       if (Number.isFinite(effet.coutMax)) return `Détruisez une créature ciblée de coût ${effet.coutMax} ou moins.`;
       if (Number.isFinite(effet.coutMin)) return `Détruisez une créature ciblée de coût ${effet.coutMin} ou plus.`;
       return 'Détruisez une créature ciblée.';
@@ -162,6 +167,7 @@ export function texteActivation(carte) {
   const activation = carte?.activation;
   if (!activation) return null;
   const nom = `${activation.nom ?? 'Effet activé'} — `;
+  const blessure = activation.blessureSoi > 0 ? `S’inflige ${activation.blessureSoi} ${degats(activation.blessureSoi)}, puis ` : '';
   const prix = activation.prixPv > 0 ? `Payez ${activation.prixPv} PV : ` : '';
   const forme = zoneFormeCarte(activation.zoneCarteId ?? activation.sortAssocie);
   const effet = activation.effet;
@@ -191,5 +197,6 @@ export function texteActivation(carte) {
     const echo = effet.echo ? ` ; ${effet.echo.amount} dégât supplémentaire aux créatures adverses au début de votre prochain tour` : '';
     return `${nom}${prix}Inflige ${effet.amount} ${degats(effet.amount)} ${cibles} dans ${zone}${gel}${effet.etSorcier ? ` et ${effet.etSorcier} dégât au sorcier adverse` : ''}${echo}.`;
   }
-  return `${nom}${prix}${texteEffetActivation(effet, { moba: carte.presentationCombatMoba })}`;
+  const description = texteEffetActivation(effet, { moba: carte.presentationCombatMoba });
+  return `${nom}${prix}${blessure}${blessure ? description.charAt(0).toLocaleLowerCase('fr') + description.slice(1) : description}`;
 }

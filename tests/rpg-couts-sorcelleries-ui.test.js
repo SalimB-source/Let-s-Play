@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import { JSDOM } from 'jsdom';
 
-test('les aperçus des 38 sorcelleries annoncent leur coût en pièces d’or', async () => {
+test('les aperçus des 41 sorcelleries annoncent leur coût en pièces d’or', async () => {
   const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
   try {
     const { HoverCardPreview } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');

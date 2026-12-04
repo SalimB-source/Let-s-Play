@@ -1,6 +1,7 @@
 import { RPG_DECKS_DEBUTANTS } from './rpgDecksDebutants.js';
 import { RPG_EQUIPEMENTS_RETIRES, equipementRetire } from './rpgEquipementsRetires.js';
 import { RPG_SITES_LEGENDAIRES } from './rpgSitesLegendaires.js';
+import { RPG_DRAGONS_CREATURES, RPG_DRAGONS_MAGIES } from './rpgDragons.js';
 import { RPG_SORTS_TRANSFERES, sortTransfere } from './rpgSortsTransferes.js';
 /**
  * Catalogue de cartes de l’univers « Le Sablier ».
@@ -608,6 +609,7 @@ export const RPG_CREATURE_CARDS = [
   },
   ...RPG_SOLEIL_ROUGE_CREATURES,
   ...RPG_TENEBRES_CREATURES,
+  ...RPG_DRAGONS_CREATURES,
   // Le Chant des Géants : six géants guerriers de L'Odyssée, un par couleur
   // (deux en Braise), tous porteurs d'Écrasement.
   ...RPG_GEANTS_ODYSSEE_CREATURES,
@@ -2213,6 +2215,16 @@ export function terrainById(id) {
 const RPG_MAGIE_CARDS_ARCHIVES = [
   ...RPG_ASCENSION_SUPPORT_SPELLS,
   ...RPG_SORTS_INVOCATION,
+  ...RPG_DRAGONS_MAGIES,
+  {
+    id: 'chute-des-cieux', name: 'Chute des cieux',
+    element: 'sable', kind: 'magie', cost: 2, rarity: 'inhabituelle',
+    typeLine: 'Sorcellerie — Sable',
+    cibles: ['creature', 'creature-amie'],
+    effet: { type: 'destruction-cible', cible: 'creature', envolSeulement: true },
+    text: 'Détruisez une créature ciblée avec Envol.',
+    flavor: 'Même le ciel doit rendre au désert ce qui lui appartient.',
+  },
   {
     id: 'memoire-de-l-armurerie', cost: 4, name: 'Mémoire de l’armurerie', element: 'sable', kind: 'magie',
     typeLine: 'Sorcellerie — Sable',  rarity: 'rare', cibles: ['creature-amie'],

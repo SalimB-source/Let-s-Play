@@ -51,12 +51,21 @@ export function rpgMobaChoisirActivationIA(duel, side = 'sorcier') {
           const voie = duel.moba.lanes.find(v => v.id === choix.voieSoin);
           score = voie ? Math.max(0, Math.min(2, mobaVieMaxPourCamp(duel.moba, side, voie.id) - voie.hp[side])) : 0;
         } else if (cible && !cible.brulure) score = Math.max(0, Math.min(2, cible.pvMax - cible.pv));
+      } else if (choix.zone?.forme === 'colonne-moba') {
+        score = [side, autre(side)].reduce((total, camp) => total + duel[camp].creatures
+          .filter(e => e.emplacement === choix.zone.colonne && cardById(e.carteId)?.kind !== 'site'
+            && !e.bouclier && !e.bouclierLumiere && !rpgEstProtegee(e, cardColors(cardById(source.carteId))))
+          .reduce((n, e) => n + (camp === side ? -1 : 1) * (Math.min(3, e.pv) + (e.pv <= 3 ? valeurCreature(e) : 0)), 0), 0);
       } else if (choix.zone?.forme === 'rangee3-moba') {
         score = duel[autre(side)].creatures.filter(e => e.emplacement >= choix.zone.colonne && e.emplacement < choix.zone.colonne + 3 && cardById(e.carteId)?.kind !== 'site' && !e.bouclier && !e.bouclierLumiere && !rpgEstProtegee(e, cardColors(cardById(source.carteId))))
           .reduce((n, e) => n + 1 + (e.pv <= 1 ? valeurCreature(e) : 0), 0);
       } else if (choix.cibleId === null) {
         const type = cardById(source.carteId)?.activation?.effet?.type;
-        if (type === 'gain-or') score = Math.max(0, Number(cardById(source.carteId)?.activation?.effet?.amount) || 0);
+        if (type === 'souffle-drain') score = mobaVoiesCombat(duel.moba, source.mobaLane).reduce((n, id) => {
+          const voie = duel.moba.lanes.find(v => v.id === id);
+          return n + Math.min(3, voie.hp[autre(side)]) + Math.min(3, Math.max(0, mobaVieMaxPourCamp(duel.moba, side, id) - voie.hp[side]));
+        }, 0);
+        else if (type === 'gain-or') score = Math.max(0, Number(cardById(source.carteId)?.activation?.effet?.amount) || 0);
         else if (['pioche', 'pioche-defausse'].includes(type)) score = duel[side].deck.length && duel[side].main.length <= 5 ? 3 : 0;
         else if (type === 'reanimation') score = 4;
         else if (type === 'renfort-choisi') {
@@ -103,6 +112,10 @@ export function rpgMobaChoisirActivationIA(duel, side = 'sorcier') {
         const prix = Math.max(0, Number(arme?.blessurePorteur) || 0) + Math.max(0, -(Number(arme?.effet?.def) || 0));
         if (!cible || cible.pv <= prix || !porteurEquipementPertinentIA(cible, arme)) continue;
         score = 3 + (Number(arme?.bonus?.atk) || 0) + (Number(arme?.bonus?.def) || 0);
+      }
+      const blessureSoi = cardById(source.carteId)?.activation?.blessureSoi ?? 0;
+      if (blessureSoi && !rpgEstProtegee(source, cardColors(cardById(source.carteId)))) {
+        score -= Math.min(blessureSoi, source.pv) + (source.pv <= blessureSoi ? valeurCreature(source) : 0);
       }
       if (score > 0 && (!meilleur || score > meilleur.score)) meilleur = { sourceId: source.id, choix, score };
     }
@@ -328,7 +341,7 @@ function rpgMobaChoisirMagieIASurCopie(duel, side = 'sorcier', reaction = false)
     const id = card.id;
     // Temporary combat buffs have no value after the attack phase or at the
     // opponent's end step; don't burn them just because creatures exist.
-    if (['mur-de-boucliers', 'serment-de-la-forge', 'offrande-de-lin'].includes(id) && (reaction || duel.attaqueJouee === side || !allies.some(rpgPeutAttaquer))) continue;
+    if (['mur-de-boucliers', 'serment-de-la-forge', 'offrande-de-lin', 'essor-des-dragons', 'soif-du-dragon'].includes(id) && (reaction || duel.attaqueJouee === side || !allies.some(rpgPeutAttaquer))) continue;
     if (id === 'le-grand-debarquement' && (reaction || duel.attaqueJouee === side || !allies.some((e) => e.enCale && rpgPeutAttaquer(e)))) continue;
     if (id === 'rempart-de-dunes' && !(reaction && (duel.combatDeclare?.cote === enemy || duel.mobaSortEnAttente?.cote === enemy))) continue;
     let targets = [];
@@ -337,6 +350,7 @@ function rpgMobaChoisirMagieIASurCopie(duel, side = 'sorcier', reaction = false)
       if (id === 'lame-des-ergs') targets.push(...places.flatMap((lane) => lane.slots[side].flatMap((entry, slot) => entry === null ? [[null, lane.id, null, null, slot]] : [])));
     }
     else if (MOBA_MAGIES_REANIMATION.includes(id)) targets = places.flatMap((lane) => lane.slots[side].flatMap((entry, slot) => entry === null ? [[null, lane.id, null, null, slot]] : []));
+    else if (card.effet?.type === 'buff' && card.effet.cible === 'creature') targets = allies.map(e => [e.id, null]);
     else if (MOBA_MAGIES_ALLIEES.includes(id)) targets = allies.map((e) => [e.id, null]);
     else if (MOBA_MAGIES_CIBLEES.includes(id)) {
       targets = id === 'defi-du-jarl' ? creatures.flatMap((target) => allies.filter((ally) => mobaPartageVoie(duel.moba, ally.mobaLane, target.mobaLane)).map((ally) => [target.id, null, null, ally.id])) : creatures.map((e) => [e.id, null]);

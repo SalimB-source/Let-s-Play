@@ -91,7 +91,7 @@ export const MOBA_SORTS_REPONSE = Object.freeze([
   'retour-des-ensevelis', 'confluence-des-etincelles', 'eveil-des-dunes',
   'poigne-de-givre', 'ressac', 'eclair-du-marteau', 'trait-de-braise',
   'appat-de-la-meute', 'frappe-iaijutsu', 'courant-de-retour', 'haut-fond', 'lame-de-mer',
-  'effacement-des-faibles', 'le-jugement-des-colosses', 'parade-du-verre', 'voile-de-la-lune-noire', 'feux-de-kitsune', 'defi-du-jarl', 'reanimation', 'memoire-de-l-armurerie', 'brise-lame',
+  'essor-des-dragons', 'soif-du-dragon', 'chute-des-cieux', 'effacement-des-faibles', 'le-jugement-des-colosses', 'parade-du-verre', 'voile-de-la-lune-noire', 'feux-de-kitsune', 'defi-du-jarl', 'reanimation', 'memoire-de-l-armurerie', 'brise-lame',
   'eau-de-la-source', 'festin-des-vaillants', 'le-poids', 'la-grande-pesee', 'grand-voile-blanc',
   ...MOBA_MAGIES_PIOCHE_REPONSE, ...MOBA_MAGIES_MAIN_REPONSE, ...MOBA_MAGIES_ZONE_REPONSE, ...MOBA_MAGIES_RENFORT_REPONSE,
 ]);
@@ -103,7 +103,7 @@ export const MOBA_MAGIES_TRANSFERT = Object.freeze(['le-poids', 'la-grande-pesee
 export const MOBA_MAGIES_SOINS = Object.freeze(['festin-des-vaillants', 'eau-de-la-source']);
 export const MOBA_MAGIES_PRIX = Object.freeze(['papyrus', 'neige-noire', 'offrande-de-lin', 'la-grande-pesee']);
 export const MOBA_MAGIES_REANIMATION = Object.freeze(['reanimation', 'retour-des-ensevelis']);
-export const MOBA_MAGIES_NEUTRES = Object.freeze(['effacement-des-faibles', 'le-jugement-des-colosses']);
+export const MOBA_MAGIES_NEUTRES = Object.freeze(['essor-des-dragons', 'soif-du-dragon', 'chute-des-cieux', 'effacement-des-faibles', 'le-jugement-des-colosses']);
 export const MOBA_MAGIES_ALLIEES = Object.freeze(['parade-du-verre', 'voile-de-la-lune-noire', 'memoire-de-l-armurerie']);
 export const MOBA_MAGIES_CIBLEES = Object.freeze([
   'poigne-de-givre', 'ressac', 'appat-de-la-meute', 'frappe-iaijutsu', 'courant-de-retour', 'haut-fond', 'lame-de-mer', 'feux-de-kitsune', 'defi-du-jarl', 'brise-lame',
@@ -764,7 +764,7 @@ export function rpgMobaPasserSort(duel, side) {
   damageEvents.push(...rpgConsommerDegatsCapaciteMoba(duel));
   // Only target illegality is a normal fizzle. Preserve the pending card on an
   // unexpected timing or engine error instead of silently consuming it.
-  if (!result.ok && !['cible', 'protection', 'mur', 'arme-cimetiere'].includes(result.raison)) return result;
+  if (!result.ok && !['cible', 'protection', 'infiltration', 'mur', 'arme-cimetiere'].includes(result.raison)) return result;
   duel.mobaSortEnAttente = null;
   duel.fenetreReponse = false;
   if (result.ok && voiePerdue && attente.carteId === 'festin-des-vaillants') {
@@ -928,13 +928,14 @@ export function rpgMobaChoixActivation(duel, side, sourceId) {
     || duel.annonce || duel.boualemEnAttente || duel[side].manaChoixEnAttente) return [];
   const source = duel[side].creatures.find(e => e.id === sourceId);
   const effet = duelCardById(source?.carteId)?.activation?.effet;
-  const sansCible = source?.carteId === 'archere-viking-du-givre' || effet?.type === 'gain-or' || ['rapport-du-greffier', 'les-feuillets', 'le-routier', 'lettre-de-marque'].includes(duelCardById(source?.carteId)?.activation?.sortAssocie) || ['djinn-des-cendres-vengeresses', 'veilleuse-des-citernes', 'ifrit-al-ahmar', 'braisier-du-souk', 'scalde-des-runes', 'salem'].includes(source?.carteId);
+  const sansCible = ['dragon-du-brasier', 'dragon-de-la-malediction', 'archere-viking-du-givre'].includes(source?.carteId) || effet?.type === 'gain-or' || ['rapport-du-greffier', 'les-feuillets', 'le-routier', 'lettre-de-marque'].includes(duelCardById(source?.carteId)?.activation?.sortAssocie) || ['djinn-des-cendres-vengeresses', 'veilleuse-des-citernes', 'ifrit-al-ahmar', 'dragon-des-sables', 'braisier-du-souk', 'scalde-des-runes', 'salem'].includes(source?.carteId);
   const renvoiSonneur = source?.carteId === 'sonneur-fele';
   const degatsCibles = effet?.type === 'degats' && !effet?.choixDegats && duelCardById(source?.carteId)?.activation?.cible !== 'aucune';
   if (!source || (!sansCible && !degatsCibles && !renvoiSonneur && !effet?.ouSorcier && !effet?.choixDegats && !['combat', 'equiper-cimetiere', 'destruction-site-legendaire'].includes(effet?.type)) || !rpgPeutActiverCapacite(duel, side, sourceId)) return [];
   if (MOBA_SIDES.some(c => duel[c].creatures.some(e => !combatAudite(e) || !equipementAudite(e) || !caleAuditee(duel, c, e)))) return [];
   if (source.carteId === 'scalde-des-runes') return duel.moba.lanes.filter(lane => mobaVoieJouable(duel.moba, side, lane.id)).map(lane => ({ cibleId: null, voieSoin: lane.id }));
   if (source.carteId === 'archere-viking-du-givre') return [0, 1, 2].map(colonne => ({ cibleId: null, zone: { forme: 'rangee3-moba', colonne } }));
+  if (source.carteId === 'dragon-du-brasier') return [0, 1, 2, 3, 4].map(colonne => ({ cibleId: null, zone: { forme: 'colonne-moba', colonne } }));
   if (sansCible) return [{ cibleId: null }];
   const enJeu = (c, e) => duel.moba.lanes.some(l => mobaVoieJouable(duel.moba, c, l.id) && l.slots[c].includes(e.id));
   const cibles = new Set(rpgCiblesActivationLegales(duel, side, sourceId) ?? []);

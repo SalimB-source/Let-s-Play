@@ -1,4 +1,5 @@
 import { porteurEquipementPertinentIA } from './rpgEquipementIA.js';
+import { rpgCibleSortVisible } from './rpgInfiltration.js';
 import { possedeClairvoyance, peutViserEnCombat } from './rpgClairvoyance.js';
 import { equipementRetire } from './rpgEquipementsRetires.js';
 import { sortTransfere } from './rpgSortsTransferes.js';
@@ -121,6 +122,7 @@ const optionsIA = (duel, cote, options = {}) => ({
  *  une carte `magie` ne peut ni le viser ni le toucher, l'IA l'écarte. */
 function horsDAtteinteDuSort(entite, carte) {
   if (carte?.kind !== 'magie') return false;
+  if (!carte.capaciteCreature && !moteur.rpgSortViseUneZone(carte) && !rpgCibleSortVisible(entite)) return true;
   if (entite?.protectionSorts) return true;
   const couleurs = cardColors(carte);
   const contre = entite?.protectionSortsContre;
@@ -480,12 +482,24 @@ function meilleuresOptionsOffensives(duel, cote, carte, { montant, sourceType, p
   return options[0] ?? null;
 }
 
+/** Les renforts ciblés se dépensent sur un allié, jamais sur la table entière. */
+function ciblesBuffIA(duel, cote, carte) {
+  const effet = carte.effet;
+  const valeur = e => (effet.atk ?? 0) * (e.attaquee ? 0.2 : 1)
+    + (effet.def ?? 0) * 0.5 + (effet.envol && !e.envol ? 2 : 0)
+    + (effet.volDeVie && !e.volDeVie ? Math.min(4, e.atk * 0.5) : 0);
+  return duel[cote].creatures.filter(e => e.pv > 0 && rpgCibleSortVisible(e) && cardById(e.carteId)?.kind !== 'site'
+    && !moteur.rpgEstProtegee(e, cardColors(carte)) && !moteur.rpgEstProtegeeDesSorts(e, cardColors(carte)))
+    .map(e => ({ cibleId: e.id, valeur: valeur(e) })).sort((a, b) => b.valeur - a.valeur);
+}
+
 /**
  * Cible automatique — contrat historique de `rpgCibleAuto` (le moteur et
  * l’interface l’utilisent pour la cible par défaut), en plus malin : kill,
  * menace principale, ou le sorcier quand c’est le meilleur coup.
  */
 export function choisirCibleAutoIA(duel, cote, carte, options = {}) {
+  if (carte?.effet?.type === 'buff' && ['creature', 'creature-amie'].includes(carte.effet.cible)) return ciblesBuffIA(duel, cote, carte)[0]?.cibleId ?? null;
   const { profil, rng } = optionsIA(duel, cote, options);
   if (carte?.kind === 'arme') {
     return meilleureCibleArme(duel, cote, carte);
@@ -1696,6 +1710,11 @@ function scoreCarte(duel, cote, carte, profil, rng, ciblesCondamnees = null) {
         + (effet.blocageForce ? 1.5 : 0) - ripostes - cout * 0.2;
       return { score: score > 0 ? score : 0, cibleId: null };
     }
+    if (effet.type === 'buff' && ['creature', 'creature-amie'].includes(effet.cible)) {
+      const cible = ciblesBuffIA(duel, cote, carte)[0];
+      return cible ? { score: Math.max(0, cible.valeur - cout * 0.2), cibleId: cible.cibleId }
+        : { score: 0, cibleId: null };
+    }
     if (effet.type === 'buff') {
       // Rien à renforcer sans créature en jeu : le sort reste en main plutôt
       // que d'être brûlé. Un bonus déclaré avec `tours` ne dépasse pas le tour
@@ -2751,7 +2770,7 @@ function sortDeActivation(carte, activation) {
   // l'effet : on la recopie pour que les deux se parlent.
   const effet = { ...activation.effet };
   if (activation.cible && activation.cible !== 'aucune' && !effet.cible) effet.cible = activation.cible;
-  return { ...carte, kind: 'magie', arrivee: null, effet };
+  return { ...carte, kind: 'magie', capaciteCreature: true, arrivee: null, effet };
 }
 
 /** Les PV qui manquent réellement à une créature (son plafond, pas sa DEF). */
@@ -2790,6 +2809,7 @@ function activationSansCibleVaut(duel, cote, entite, effet) {
     case 'destruction-totale':
       return duel[adv].creatures.reduce((total, cible) => total + valeurEntite(cible), 0)
         > allies.reduce((total, allie) => total + valeurEntite(allie), 0);
+    case 'souffle-drain':
     case 'transfert':
       return duel[adv].pv <= montant || duel[cote].pv < duel[adv].pv;
     case 'soin':
