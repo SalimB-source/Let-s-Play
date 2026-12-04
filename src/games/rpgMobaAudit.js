@@ -6,6 +6,7 @@ export const MOBA_SITES_AUDITES = Object.freeze(['le-tresor-de-lima', 'source-de
 export const MOBA_TOURS_AUDITEES = Object.freeze(['tour-de-braise', 'tour-des-flots', 'tour-de-sable', 'tour-de-neige', 'tour-des-tenebres']);
 export const CARTES_COMBAT_AUDITEES = new Set([
   ...MOBA_TOURS_AUDITEES, ...MOBA_SITES_AUDITES,
+  'archere-des-remparts-d-ocre', 'vigie-des-glaces', 'harponneur-des-digues',
   'traqueuse-du-givre-silencieux', 'assassin-des-braises-voilees', 'archer-du-voile-funebre', 'geant-au-tyrannosaure', 'chasseur-des-epreuves', 'profanatrice-des-sanctuaires', 'demolisseur-des-reliques',
   'veilleuse-des-cendres', 'traqueur-des-dunes-muettes', 'ombre-des-hauts-fonds',
   'valkyrie-de-la-derniere-aurore', 'amiral-des-abysses', 'serpent-des-deux-rivages',

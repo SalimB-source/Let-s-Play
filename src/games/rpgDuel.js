@@ -590,11 +590,12 @@ export function rpgReglerHasard(duel, rng = Math.random) {
   return duel;
 }
 
-/** Une source de Blocage imprimée ou accordée par Défenseur, plus Défendre. */
+/** Blocage est une capacité indépendante de Défenseur ; Défendre y ajoute 8 %. */
 function configurationBlocage(cible) {
   if (!cible || estSite(cible)) return null;
   const imprime = duelCardById(cible.carteId)?.blocage;
-  const cfg = cible.blocage ?? imprime ?? (estDefenseur(cible) ? { chance: 0.08, def: 2 } : null);
+  const source = cible.blocage ?? imprime;
+  const cfg = source === true ? { chance: 0.08, def: 2 } : source;
   // Normaliser les taux des anciennes sauvegardes sans changer les sources spéciales.
   const chanceSource = [0.15, 0.25].includes(cfg?.chance) && cfg?.def === imprime?.def && imprime?.chance === 0.08
     ? imprime.chance : cfg?.chance;
@@ -7552,7 +7553,7 @@ function optionsArriveeMoba(duel, cote, carte, entite, options = null) {
       soinsCreatureMoba.set(duel, events);
     }
   };
-  const optionsMoba = duel.moba && entite.mobaLane && ['porteuse-de-cruches', 'yamina', 'dame-des-neuf-mondes', 'tour-des-flots'].includes(carte.id)
+  const optionsMoba = duel.moba && entite.mobaLane && ['harponneur-des-digues', 'porteuse-de-cruches', 'yamina', 'dame-des-neuf-mondes', 'tour-des-flots'].includes(carte.id)
     ? { resoudreSoinSorcier: ({ amount }) => {
       const soins = mobaVoiesCombat(duel.moba, entite.mobaLane).map((laneId) => {
         const soin = mobaSoigner(duel.moba, cote, laneId, amount);

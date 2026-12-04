@@ -154,7 +154,7 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
     flavor: 'Une voile, une mèche, une promesse.',
   }),
   carte({
-    id: 'tercio-de-cuivre', blocage: true, defenseur: true,
+    id: 'tercio-de-cuivre', blocage: { chance: 0.08, def: 2 }, defenseur: true,
     activation: { nom: 'Solde du tercio', cible: 'aucune', effet: { type: 'gain-or', amount: 1 } },
     name: 'Tercio de cuivre',
     cost: 3,

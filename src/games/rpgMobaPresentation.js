@@ -5,6 +5,8 @@ export function rpgMobaCartePourApercu(carte) {
   if (!carte) return carte;
   // Les fiches doivent conserver le timing propre au MOBA pour les renvois.
   carte = { ...carte, presentationCombatMoba: true };
+  if (carte.id === 'harponneur-des-digues') return { ...carte,
+    text: carte.text.replace('vous récupérez 2 PV', 'votre voie récupère 2 PV') };
   if (carte.id === 'embuscade') return { ...carte, text: 'Sorcellerie — Dans la voie choisie, les créatures adverses gagnent -2/-2 jusqu’à la fin du tour, sans descendre sous 1/1. Les voies partagées du centre conquis comptent aussi.' };
   if (carte.id === 'serment-de-la-forge') return { ...carte, text: carte.text.replace('Vos créatures gagnent', 'Vos créatures dans la voie choisie gagnent') };
   if (carte.id === 'sandales-de-tislit') return { ...carte,

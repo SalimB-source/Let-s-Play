@@ -69,7 +69,7 @@ test('le bouclier affiche le Blocage préparé avec les effets de la créature',
     assert.equal(carte().querySelector('[data-effet="esquive"]'), null);
     const garde = { ...pose.entite, carteId: 'garde-du-voile', name: 'Garde du voile', defenseur: true };
     const gardeDoc = new JSDOM(renderToStaticMarkup(React.createElement(RPG_RENDU_MOBA.TableCard, { entite: garde, cote: 'ennemi' })));
-    assert.ok(gardeDoc.window.document.querySelector('[data-effet="blocage"]'));
+    assert.equal(gardeDoc.window.document.querySelector('[data-effet="blocage"]'), null, 'Défenseur seul ne donne plus Blocage');
     gardeDoc.window.close();
     d.joueur.invocationNormaleJouee = false; d.moba.creaturesJouees.joueur = false;
     d.joueur.main = ['onna-musha-des-cendres'];

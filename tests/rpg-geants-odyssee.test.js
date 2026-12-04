@@ -221,7 +221,7 @@ test('les pastilles du cycle nomment ses mots-clés, sans nouveau symbole', () =
   assert.deepEqual(labels(POLYPHEME), ['Overkill']);
   assert.deepEqual(labels(ANTIPHATES), ['Fauchage', 'Rebond']);
   assert.deepEqual(labels(ROCS), []);
-  assert.deepEqual(labels(BRUMES), ['Défenseur', 'Blocage']);
+  assert.deepEqual(labels(BRUMES), ['Défenseur']);
   assert.deepEqual(labels(AVEUGLE), ['Overkill', 'Malédiction 1']);
 });
 
