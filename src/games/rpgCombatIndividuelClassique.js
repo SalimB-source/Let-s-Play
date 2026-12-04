@@ -57,8 +57,9 @@ function optionsAttaque(duel, cote, attaquant, ciblee) {
   const source = position(attaquant, cote);
   const plateau = lignesActives(duel) || duel.modeMana === RPG_MODE_MANA_ESSAI;
   // Envol, Infiltration et priorité Défenseur n'élargissent jamais la portée.
-  // La seule diagonale qui existe est celle de la mêlée, et l'Attaque ciblée
-  // n'y a pas droit : elle choisit sa proie, elle ne balaye pas devant elle.
+  // À distance garde ses diagonales même avec Attaque ciblée : ce dernier
+  // mot-clé traverse les écrans de mêlée, il ne réduit pas la portée du tir.
+  // Sans À distance, Attaque ciblée seule reste limitée à l’axe.
   const dansArc = (cible) => {
     if (attaquant.distance || attaquant.coupRapide) return ecartColonnes(duel, cote, source, adv, cible) === 1;
     return meleeFrappeEnDiagonale(source, cote, cible, adv);
@@ -66,7 +67,7 @@ function optionsAttaque(duel, cote, attaquant, ciblee) {
   const adversaires = (duel[adv]?.creatures ?? []).filter((e) => {
     if (!(creature(e) || rpgSiteEveille(e))) return false;
     if (!plateau || !attaqueEnDiagonale(source, cote, position(e, adv), adv)) return true;
-    return !ciblee && dansArc(position(e, adv));
+    return (attaquant.distance || !ciblee) && dansArc(position(e, adv));
   });
   const colonneAttaquant = colonne(duel, cote, attaquant);
   const dansColonne = adversaires.filter((e) => ecartColonnes(duel, cote, attaquant, adv, e) === 0);
@@ -109,7 +110,8 @@ export function rpgDefenseursPrioritairesClassique(duel, cote, attaquantId) {
   return optionsAttaque(duel, cote, source, Boolean(attaquant.coupRapide)).prioritaires;
 }
 
-/** Cibles du duel classique et PvP : la colonne, plus les deux diagonales d’un corps à corps. */
+/** Cibles du duel classique et PvP : axe et diagonales selon la portée ;
+ * Attaque ciblée conserve celles d’À distance et traverse les écrans. */
 export function rpgCiblesIndividuellesClassique(duel, cote, attaquantId) {
   if (!soloClassique(duel, cote)) return { cibles: [], directe: false };
   const attaquant = duel[cote]?.creatures.find((e) => e.id === attaquantId);
