@@ -1,0 +1,218 @@
+/* Colonne d'identité du Duel sur PC. Une même grille pour les deux camps :
+   portrait carré, nom, or et PV ; puis réserve et piles en dessous.
+   Dernier import de mise en page : le tactile et la Conquête restent inchangés.
+   Les ancrages extérieurs utilisent les hauteurs réelles publiées par la table,
+   y compris lorsque le nom, le revenu ou le compteur de bouclier grandit. */
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] {
+    --rpg-identite-w: 216px;
+    --rpg-identite-avatar: 84px;
+    --rpg-identite-ennemi-top: 18px;
+    --rpg-identite-joueur-top: max(calc(50% - 96px), calc(var(--rpg-identite-ennemi-top) + var(--rpg-plaque-ennemi-h, 130px) + var(--rpg-identite-reserve-h) + 2 * var(--rpg-identite-gap) + var(--rpg-identite-piles-h) + 12px));
+    --rpg-identite-reserve-h: 40px;
+    --rpg-identite-piles-h: 132px;
+    --rpg-identite-gap: 10px;
+    --rpg-pile-largeur-pc: 60px;
+    --rpg-eclat-portee: var(--rpg-identite-avatar);
+  }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-wizard-plate {
+    position: absolute;
+    inset: auto;
+    left: 14px;
+    display: grid;
+    grid-template-columns: var(--rpg-identite-avatar) minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    align-items: center;
+    gap: 6px 10px;
+    box-sizing: border-box;
+    width: var(--rpg-identite-w);
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    padding: 10px;
+    transform: none;
+    border: 1px solid #b391565c;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #282019f5, #100e0bf2);
+    box-shadow: 0 6px 22px #0007, inset 0 1px #ffe2ab12;
+    text-align: left;
+  }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-wizard-plate--ennemi { top: var(--rpg-identite-ennemi-top); }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-wizard-plate--joueur { top: var(--rpg-identite-joueur-top); }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-wizard-plate :is(.rpg-wizard-plate__profile-name, .rpg-wizard-plate__enemy-name) {
+    position: static;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    margin: 0;
+    padding: 0 0 3px;
+    transform: none;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: #f3dfb9;
+    font: 700 12px/1.3 var(--display, system-ui);
+    letter-spacing: .04em;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    max-height: 2.6em;
+    overflow: hidden;
+  }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-wizard-plate .rpg-wizard-plate__avatar {
+    position: relative;
+    inset: auto;
+    grid-column: 1;
+    grid-row: 2 / 4;
+    width: var(--rpg-identite-avatar);
+    height: var(--rpg-identite-avatar);
+    align-self: start;
+    box-sizing: border-box;
+    border: 1px solid #d0ad6d;
+    border-radius: 4px;
+    background: #17130f;
+    box-shadow: 0 2px 8px #0008;
+    overflow: visible;
+  }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-wizard-plate .rpg-wizard-plate__avatar::before,
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-wizard-plate .rpg-wizard-plate__avatar::after { content: none; }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-wizard-plate__avatar > img {
+    position: absolute;
+    inset: 2px;
+    width: calc(100% - 4px);
+    height: calc(100% - 4px);
+    transform: none;
+    border-radius: 2px;
+    object-fit: cover;
+    object-position: center;
+  }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-wizard-plate .rpg-avatar-eclatement {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: none;
+    border-radius: 2px;
+  }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-wizard-plate > .rpg-gold-counter {
+    position: static;
+    grid-column: 2;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    justify-content: start;
+    align-content: center;
+    align-items: center;
+    gap: 3px 5px;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    transform: none;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-wizard-plate > .rpg-gold-counter .rpg-gold-counter__piece { width: 28px; height: 28px; }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-wizard-plate .rpg-gold-counter__montant { font: 800 23px/1 system-ui, sans-serif; text-align: left; }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-wizard-plate .rpg-gold-counter__montant[data-chiffres="4"] { font-size: 18px; }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-gold-counter__revenu {
+    position: static;
+    grid-column: 1 / -1;
+    width: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #c9b38d;
+    font: 500 10px/1.3 system-ui, sans-serif;
+    text-align: left;
+    white-space: normal;
+  }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-gold-counter__revenu small { display: inline; font: inherit; }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-wizard-plate .rpg-wizard-plate__pv.rpg-jauge-vie {
+    position: relative;
+    inset: auto;
+    grid-column: 2;
+    grid-row: 3;
+    align-self: end;
+    justify-self: stretch;
+    width: 100%;
+    height: 24px;
+    transform: none;
+  }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-wizard-plate .rpg-jauge-vie__rond { width: 100%; height: 24px; border-radius: 4px; }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-jauge-vie__chiffre { font-size: 13px; }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-jauge-vie .rpg-wizard-plate__shield-value { position: static; margin-left: 3px; font-size: 10px; }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-wizard-plate .rpg-wizard-plate__avatar.is-eclatant { border-color: transparent; background: transparent; box-shadow: none; }
+
+  /* Réserve et piles suivent le même panneau, pas trois pourcentages distincts. */
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-ascension-placement {
+    left: 14px;
+    right: auto;
+    width: var(--rpg-identite-w);
+    height: var(--rpg-identite-reserve-h);
+    min-height: 0;
+    padding-block: 3px;
+    box-sizing: border-box;
+  }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-ascension-placement--sorcier { top: calc(var(--rpg-identite-ennemi-top) + var(--rpg-plaque-ennemi-h, 130px) + var(--rpg-identite-gap)); }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-ascension-placement--joueur { top: calc(var(--rpg-identite-joueur-top) + var(--rpg-plaque-joueur-h, 130px) + var(--rpg-identite-gap)); }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-card-piles {
+    left: 14px;
+    right: auto;
+    bottom: auto;
+    display: flex;
+    justify-content: space-evenly;
+    box-sizing: border-box;
+    width: var(--rpg-identite-w);
+    gap: 10px;
+    height: var(--rpg-identite-piles-h);
+    padding: 8px 6px;
+    transform: none;
+    border: 1px solid #b3915633;
+    border-radius: 6px;
+    background: #17130fd9;
+  }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-card-piles--opponent { top: calc(var(--rpg-identite-ennemi-top) + var(--rpg-plaque-ennemi-h, 130px) + var(--rpg-identite-reserve-h) + 2 * var(--rpg-identite-gap)); }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-card-piles--player { top: calc(var(--rpg-identite-joueur-top) + var(--rpg-plaque-joueur-h, 130px) + var(--rpg-identite-reserve-h) + 2 * var(--rpg-identite-gap)); }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-card-piles .rpg-card-pile { width: 82px; min-width: 0; padding: 2px; gap: 2px; }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-card-piles :is(.rpg-card-pile__stack, .rpg-card-pile__card) { width: var(--rpg-pile-largeur-pc); height: calc(var(--rpg-pile-largeur-pc) * 4 / 3); }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-card-pile b { font-size: 14px; }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-card-pile small { font-size: 10px; letter-spacing: .06em; }
+
+  /* La main adverse commence après la colonne ; la main du joueur garde son
+     éventail à gauche, les commandes et le champ ne sont pas déplacés. */
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-hidden-hand { left: 246px; }
+}
+
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) and (max-height: 740px) {
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] {
+    --rpg-identite-avatar: 64px;
+    --rpg-identite-ennemi-top: 12px;
+    --rpg-identite-joueur-top: max(calc(50% - 20px), calc(var(--rpg-identite-ennemi-top) + var(--rpg-plaque-ennemi-h, 110px) + var(--rpg-identite-reserve-h) + 2 * var(--rpg-identite-gap) + var(--rpg-identite-piles-h) + 12px));
+    --rpg-identite-reserve-h: 34px;
+    --rpg-identite-piles-h: 110px;
+    --rpg-identite-gap: 6px;
+    --rpg-pile-largeur-pc: 44px;
+  }
+}
+
+/* Sur les bureaux peu hauts, l'éventail commence après les piles : ses cartes
+   soulevées au survol ne peuvent pas masquer le paquet ou le cimetière. */
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) and (max-height: 850px) {
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] .rpg-hand-dock {
+    left: calc(14px + var(--rpg-identite-w) + 16px);
+    width: min(calc(48% - var(--rpg-identite-w)), 720px);
+  }
+}

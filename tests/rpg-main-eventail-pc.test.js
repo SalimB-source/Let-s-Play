@@ -85,10 +85,14 @@ test('PC : main en éventail à gauche, grandes cartes qui se chevauchent sans r
           const avatar = document.querySelector('.rpg-wizard-plate--joueur, .moba__player--joueur');
           const r = avatar.getBoundingClientRect();
           const dependances = [...document.querySelectorAll('.rpg-wizard-plate--joueur, .rpg-wizard-plate--joueur .rpg-jauge-vie, .rpg-flux-track--joueur, .moba__player--joueur')];
-          return { left: r.left, right: r.right, avatarBottom: r.bottom, bottom: Math.max(...dependances.map(e => e.getBoundingClientRect().bottom)) };
+          const portrait = avatar.querySelector('.rpg-wizard-plate__avatar')?.getBoundingClientRect();
+          return { display: getComputedStyle(avatar).display, portraitW: portrait?.width, portraitH: portrait?.height, left: r.left, right: r.right, avatarBottom: r.bottom, bottom: Math.max(...dependances.map(e => e.getBoundingClientRect().bottom)) };
         });
         assert.ok(hud.left >= 0 && hud.right < width * .3, `avatar dans la colonne gauche : ${contexte} ${JSON.stringify(hud)}`);
-        assert.ok(Math.abs(hud.avatarBottom - height / 2) <= 2, `bloc avatar remonté au milieu du plateau : ${contexte} ${JSON.stringify(hud)}`);
+        const railCarre = !moba && width >= 1101;
+        // Le nouveau panneau carré remplace l'ancien ancrage exact à 50 %.
+        // Le test dédié vérifie les deux camps et l'empilement de toute la colonne.
+        assert.ok(railCarre ? hud.display === 'grid' && Math.abs(hud.portraitW - hud.portraitH) < 1 : Math.abs(hud.avatarBottom - height / 2) <= 2, `panneau carré PC ou ancien ancrage hors périmètre : ${contexte} ${JSON.stringify(hud)}`);
         assert.ok(Math.min(...valeurs.map(c => c.top)) > hud.bottom + 2, `main sous l’avatar/PV/ressources : ${contexte} ${JSON.stringify({ hud, top: Math.min(...valeurs.map(c => c.top)) })}`);
         if (!moba) {
           const zones = await page.evaluate(() => {
@@ -119,11 +123,12 @@ test('PC : main en éventail à gauche, grandes cartes qui se chevauchent sans r
             assert.ok(pile.width >= 54 && pile.height >= 72, `piles agrandies : ${contexte}`);
             assert.ok(pile.accessible && pile.labelAccessible, `piles et libellés non masqués par la main : ${contexte} ${JSON.stringify(zones)}`);
           }
-          assert.equal(await page.evaluate(() => {
+          assert.equal(await page.evaluate((railCarre) => {
             const ascension = document.querySelector('.rpg-ascension-placement--joueur').getBoundingClientRect();
             const nom = document.querySelector('.rpg-wizard-plate__profile-name').getBoundingClientRect();
-            return ascension.top >= 0 && ascension.bottom + 2 < nom.top;
-          }), true, `Ascension séparée du nom et de l’avatar : ${contexte}`);
+            const plaque = document.querySelector('.rpg-wizard-plate--joueur').getBoundingClientRect();
+            return railCarre ? ascension.top > plaque.bottom + 2 : ascension.top >= 0 && ascension.bottom + 2 < nom.top;
+          }, railCarre), true, `Ascension séparée du nom et de l’avatar : ${contexte}`);
         }
         if (width === 1366 && nombre === 8) {
           mkdirSync('.cache/main-gauche', { recursive: true });
