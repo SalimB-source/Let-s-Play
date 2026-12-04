@@ -19,26 +19,34 @@ import { RPG_TUTORIELS } from '../src/games/rpgTutorial.js';
 import { prixCarteDirecte } from '../src/games/rpgSoukDirect.js';
 
 const ids = new Set(RPG_SORTS_TRANSFERES);
-test('les 38 cartes transférées correspondent exactement aux capacités associées, sans magie rapide ni contresort', () => {
-  const associes = new Set(RPG_DUEL_CARDS.map(c => c.activation?.sortAssocie).filter(Boolean));
-  assert.equal(ids.size, 38); assert.deepEqual([...associes].sort(), [...ids].filter(id => !['eveil-des-dunes', 'veille-des-braises'].includes(id)).sort());
-  assert.ok(RPG_DUEL_CARDS.filter(c => c.kind === 'magie' && c.effet?.type !== 'arme').every(c => c.instant), 'aucune sorcellerie ne reste jouable');
+test('seules les 19 magies rapides et contresorts restent retirés', () => {
+  assert.equal(ids.size, 19);
+  assert.equal(RPG_MAGIE_CARDS.length, 38, 'les 38 sorcelleries sont réintroduites');
+  assert.ok(RPG_MAGIE_CARDS.every(c => !c.instant && c.effet.type !== 'contresort'));
   for (const id of ids) {
     const fiche = magieById(id);
-    const porteur = RPG_DUEL_CARDS.find(c => c.activation?.sortAssocie === id);
-    if (porteur && id !== 'rapport-du-greffier') assert.deepEqual(porteur.activation.effet, fiche.effet, `${id} : effet complet sans Lien`);
-    if (id === 'rapport-du-greffier') assert.equal(porteur.activation.effet.amount, 1);
-    assert.ok(fiche && cardById(id), `${id} reste lisible dans les archives`);
-    assert.ok(!fiche.instant && fiche.effet.type !== 'contresort', id);
-    assert.ok(!RPG_MAGIE_CARDS.some(c => c.id === id)); assert.ok(!RPG_DUEL_CARDS.some(c => c.id === id));
-    assert.ok(!carteJouableSansTerrain(fiche)); assert.ok(!MOBA_CARTES_AUTORISEES.includes(id));
-    assert.equal(carteAuVivier(id), false); assert.equal(prixCarteDirecte(id), null);
+    assert.ok(fiche?.instant, id);
+    assert.ok(cardById(id), `${id} reste lisible pour les anciennes sauvegardes`);
+    assert.ok(!RPG_MAGIE_CARDS.some(c => c.id === id));
+    assert.ok(!RPG_DUEL_CARDS.some(c => c.id === id));
+    assert.ok(!carteJouableSansTerrain(fiche));
+    assert.ok(!MOBA_CARTES_AUTORISEES.includes(id));
+    assert.equal(carteAuVivier(id), false);
+    assert.equal(prixCarteDirecte(id), null);
     assert.ok(!Object.values(RPG_REVELATIONS_PAR_ETAGE).some(liste => liste.includes(id)));
   }
-  assert.ok(RPG_CARD_LESSONS.every(lecon => lecon.cardIds.every(id => !ids.has(id))));
-  for (const id of ['poigne-de-givre', 'trait-de-braise', 'parade-du-verre']) {
-    assert.ok(RPG_DUEL_CARDS.some(c => c.id === id), `${id} reste jouable`);
-    assert.equal(carteJouableSansTerrain(cardById(id)), true);
+  for (const fiche of RPG_MAGIE_CARDS) {
+    assert.equal(cardById(fiche.id).kind, 'magie');
+    assert.ok(carteJouableSansTerrain(fiche), fiche.id);
+    assert.ok(MOBA_CARTES_AUTORISEES.includes(fiche.id), fiche.id);
+    assert.equal(carteAuVivier(fiche.id), true, fiche.id);
+  }
+  const porteurs = RPG_DUEL_CARDS.filter(c => c.activation?.sortAssocie);
+  assert.ok(porteurs.length > 0);
+  for (const porteur of porteurs) {
+    const fiche = magieById(porteur.activation.sortAssocie);
+    assert.ok(porteur.activation.nom, porteur.id);
+    assert.ok(fiche && porteur.activation.effet, porteur.id);
   }
 });
 
@@ -99,11 +107,11 @@ test('PvP : les intentions de jouer un sort transféré sont rejetées sans muta
 });
 
 test('les anciens decks sont remplacés avec le stock, sans modifier les autres cartes ni la collection', () => {
-  const original = [...RPG_DECKS_THEMATIQUES[0].cardIds]; original[0] = 'rapport-du-greffier';
+  const original = [...RPG_DECKS_THEMATIQUES[0].cardIds]; original[0] = 'rempart-de-dunes';
   const deck = { id: 'maison-ancien', nom: 'Ancien', cardIds: original, majLe: '2024-01-01T00:00:00.000Z' };
   const collection = [...new Set([...original, ...RPG_DECKS_THEMATIQUES[0].cardIds])];
   assert.deepEqual(normaliserDeckMaison(deck).cardIds, original, 'avant le chargement du stock, la sauvegarde reste intacte');
-  assert.deepEqual(normaliserCollection(['rapport-du-greffier']), ['rapport-du-greffier']);
+  assert.deepEqual(normaliserCollection(['rempart-de-dunes']), ['rempart-de-dunes']);
   const exemplaires = Object.fromEntries(collection.map(id => [id, 2]));
   const result = reparerCasierHorsStock({ decks: [deck], supprimes: [] }, collection, exemplaires);
   const migre = result.casier.decks[0];
@@ -112,10 +120,10 @@ test('les anciens decks sont remplacés avec le stock, sans modifier les autres 
   assert.deepEqual(migre.cardIds.slice(1), original.slice(1), 'les autres cartes sont conservées dans leur ordre');
   assert.ok(rpgValiderDeckMaison(migre.cardIds, collection, exemplaires).ok);
   assert.ok(rpgMobaValiderDeck(migre).ok);
-  assert.deepEqual(migre.migrationSorts, [{ retire: 'rapport-du-greffier', ajoute: migre.cardIds[0] }]);
+  assert.deepEqual(migre.migrationSorts, [{ retire: 'rempart-de-dunes', ajoute: migre.cardIds[0] }]);
   assert.deepEqual(normaliserDeckMaison(migre).migrationSorts, migre.migrationSorts);
   assert.equal(reparerCasierHorsStock(result.casier, collection, exemplaires).modifie, false, 'migration idempotente');
-  assert.equal(peutAjouterCarte('rapport-du-greffier', []).ok, false);
+  assert.equal(peutAjouterCarte('rempart-de-dunes', []).ok, false);
 });
 
 test('la migration couvre tous les sorts, respecte les couleurs et les copies possédées', () => {
@@ -132,19 +140,19 @@ test('la migration couvre tous les sorts, respecte les couleurs et les copies po
 });
 
 test('sans stock compatible, la place reste vide et le rapport explique quoi compléter', () => {
-  const original = ['rapport-du-greffier', 'chien-du-guet', 'chien-du-guet'];
+  const original = ['rempart-de-dunes', 'chien-du-guet', 'chien-du-guet'];
   assert.equal(remplacerSortsDansDeck(original, null).modifie, false, 'le stock inconnu attend la fusion');
   assert.deepEqual(remplacerSortsDansDeck(original, []).cardIds, original.slice(1), 'un stock connu vide laisse une place libre');
   const r = reparerCasierHorsStock({ decks: [{ id: 'maison-incomplet', nom: 'Brouillon', cardIds: original, majLe: '2024-01-01T00:00:00.000Z' }], supprimes: [] }, ['chien-du-guet']);
   assert.equal(r.retires, 1); assert.equal(r.ajoutes, 0);
   assert.deepEqual(r.casier.decks[0].cardIds, ['chien-du-guet', 'chien-du-guet']);
-  assert.deepEqual(r.casier.decks[0].migrationSorts, [{ retire: 'rapport-du-greffier', ajoute: null }]);
+  assert.deepEqual(r.casier.decks[0].migrationSorts, [{ retire: 'rempart-de-dunes', ajoute: null }]);
   assert.match(rpgValiderDeckMaison(r.casier.decks[0].cardIds, ['chien-du-guet']).raisons[0], /30 cartes/);
 });
 
 test('la sauvegarde la plus récente est fusionnée avant le remplacement et les suppressions sont respectées', () => {
-  const ancien = { decksVersion: 1, id: 'maison-sync', nom: 'Ancien', cardIds: ['rapport-du-greffier'], majLe: '2024-01-01T00:00:00.000Z' };
-  const distant = { ...ancien, nom: 'Distant', cardIds: ['rapport-du-greffier', 'chien-du-guet'], majLe: '2025-01-01T00:00:00.000Z' };
+  const ancien = { decksVersion: 1, id: 'maison-sync', nom: 'Ancien', cardIds: ['rempart-de-dunes'], majLe: '2024-01-01T00:00:00.000Z' };
+  const distant = { ...ancien, nom: 'Distant', cardIds: ['rempart-de-dunes', 'chien-du-guet'], majLe: '2025-01-01T00:00:00.000Z' };
   const fusion = fusionnerEtatsSablier({ local: { decks: [ancien] }, distant: { decks: [distant] } });
   const r = reparerCasierHorsStock(fusion.casier, ['chien-du-guet', 'guetteur-du-beffroi']);
   assert.equal(r.casier.decks[0].nom, 'Distant');
