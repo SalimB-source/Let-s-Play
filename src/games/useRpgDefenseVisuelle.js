@@ -27,9 +27,10 @@ export function useRpgDefenseVisuelle(duel, session, actif = true, jouerSfx) {
     });
     const evenements = nouvellesDefensesVisuelles(duel, ancien.instantane, instantane);
     for (const event of evenements) if (event.type === 'blocage') jouerSfx?.('block_impact');
-    // Réduire les animations ne doit pas couper le signal sonore.
-    if (rpgAnimationsReduites()) return;
-    const nouveaux = evenements.map((event) => ({
+    // En mouvement réduit, garder le MISS statique d'une esquive.
+    // Blocage conserve son comportement sonore sans clignotement.
+    const reduites = rpgAnimationsReduites();
+    const nouveaux = evenements.filter((event) => !reduites || event.type === 'esquive').map((event) => ({
       cle: `${event.cible.cote}:${event.cible.entiteId}`, type: event.type, token: ++sequence.current,
     }));
     if (!nouveaux.length) return;
@@ -51,7 +52,7 @@ export function useRpgDefenseVisuelle(duel, session, actif = true, jouerSfx) {
         }
         return suivants;
       });
-    }, dureeAnimation(900));
+    }, dureeAnimation(nouveaux.some(({ type }) => type === 'esquive') ? 1400 : 900));
     timers.current.add(timer);
   });
   return effets;

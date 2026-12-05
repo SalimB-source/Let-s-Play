@@ -23,3 +23,11 @@ export function defenseVisuellePourPile(effets, cles) {
   }
   return resultat;
 }
+
+/** Le MISS d'une esquive se porte sur la créature qui évite le coup,
+ * jamais sur sa source ; un raté classique garde son signal existant. */
+export function signalMissCarte(attaqueRatee, defense) {
+  return defense?.esquive
+    ? { token: `esquive-${defense.esquive}`, esquive: true }
+    : attaqueRatee;
+}
