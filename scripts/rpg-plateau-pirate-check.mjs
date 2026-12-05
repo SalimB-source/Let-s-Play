@@ -38,8 +38,8 @@ try {
   dom.window.close();
 }
 
-const plateauUrl = new URL('../public/plateau-navire-pirate.jpg', import.meta.url);
-assert.ok(existsSync(plateauUrl), 'le fond public/plateau-navire-pirate.jpg est livré');
+const plateauUrl = new URL('../public/plateau-navire-pirate-4k-v2.jpg', import.meta.url);
+assert.ok(existsSync(plateauUrl), 'le fond public/plateau-navire-pirate-4k-v2.jpg est livré');
 const octets = readFileSync(plateauUrl);
 assert.doesNotMatch(
   octets.toString('latin1'),

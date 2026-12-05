@@ -162,6 +162,8 @@
     "check:rpg-lecture": "node --test tests/rpg-story-lecture.test.js",
     "check:rpg-story-3d": "node --test tests/rpg-story-3d.test.js",
     "check:rpg-corbeau": "node --test tests/rpg-corbeau.test.js",
+    "check:rpg-decors-animes": "node --test tests/rpg-decors-animes.test.js tests/rpg-table-3d.test.js && node scripts/rpg-decors-animes-check.mjs",
+    "preview:rpg-decors-animes": "node scripts/rpg-decors-animes-preview.mjs",
     "check:rpg-table-3d": "node --test tests/rpg-table-3d.test.js",
     "check:rpg-table-3d-ui": "node scripts/rpg-table-3d-check.mjs",
     "check:rpg-story-3d-ui": "node scripts/rpg-story-3d-check.mjs",

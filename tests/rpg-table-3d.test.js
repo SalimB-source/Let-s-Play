@@ -46,7 +46,7 @@ test('le village viking garde sa peinture à vol d’oiseau : deux braseros vaci
   const theme = tableSceneTheme(plateau.id);
   assert.deepEqual(theme.objets, []);
   assert.equal(theme.plaque, null);
-  assert.equal(tablePlaqueFile(plateau), 'plateau-village-viking.jpg');
+  assert.equal(tablePlaqueFile(plateau), 'plateau-village-viking-4k-v3.jpg');
   assert.equal(theme.lights.length, 2, 'les deux braseros peints en bas à droite scintillent en 3D');
   assert.ok(theme.lights.every((lamp) => lamp.flicker > 0), 'chaque brasero vacille');
   assert.ok(theme.particles.vy < 0, 'la neige tombe sur la place du village');
@@ -57,7 +57,7 @@ test('la Place du Souk garde sa peinture et anime les lanternes et la poussière
   const theme = tableSceneTheme(plateau.id);
   assert.deepEqual(theme.objets, [], 'les étals restent peints aux bords');
   assert.equal(theme.plaque, null);
-  assert.equal(tablePlaqueFile(plateau), 'plateau-place-du-souk.jpg');
+  assert.equal(tablePlaqueFile(plateau), 'plateau-place-du-souk-4k-v2.jpg');
   assert.equal(theme.lights.length, 4, 'une lumière par lanterne d’angle');
   assert.ok(theme.lights.every((lampe) => lampe.flicker > 0), 'les lanternes vacillent');
   assert.ok(theme.particles.count > 0 && theme.particles.vx > 0, 'la poussière dérive');
@@ -68,7 +68,7 @@ test('le navire pirate éclaire son pont par quatre fanaux d’angle et ses embr
   const theme = tableSceneTheme(plateau.id);
   assert.deepEqual(theme.objets, []);
   assert.equal(theme.plaque, null);
-  assert.equal(tablePlaqueFile(plateau), 'plateau-navire-pirate.jpg');
+  assert.equal(tablePlaqueFile(plateau), 'plateau-navire-pirate-4k-v2.jpg');
   assert.equal(theme.lights.length, 4, 'les quatre fanaux peints aux angles scintillent en 3D');
   assert.ok(theme.lights.every((lamp) => lamp.flicker > 0), 'chaque fanal vacille légèrement');
   assert.ok(theme.particles.vx > 0, 'la brise du large pousse les embruns le long du pont');
@@ -263,7 +263,10 @@ test('les objets 3D déclarés sont valides, et chacun a sa peinture « vide »'
       assert.ok(Number.isFinite(objet.angle));
     }
   }
-  assert.ok(RPG_TABLE_SCENE_THEMES['erg-du-sahara'].objets.length >= 5, 'le pilote : lanterne, gourde, galets, bol et corde');
+  for (const id of ['erg-du-sahara', 'caravane-de-gourara']) {
+    assert.deepEqual(RPG_TABLE_SCENE_THEMES[id].objets, [], `${id} : accessoires désormais peints dans la refonte 4K`);
+    assert.equal(tablePlaqueFile(plateauParId(id)), plateauParId(id).fichier);
+  }
 });
 
 test('chaque objet se construit sous Node, posé au sol, borné et sans valeur invalide', () => {
@@ -340,7 +343,8 @@ test('disposeTableObject libère géométries, matériaux et textures', () => {
 });
 
 test('un objet reste collé à son emplacement peint, à toutes les tailles d\'écran', () => {
-  const lantern = RPG_TABLE_SCENE_THEMES['erg-du-sahara'].objets.find((objet) => objet.kind === 'lanterne');
+  // Fixture de projection indépendante des accessoires présents dans le catalogue.
+  const lantern = { kind: 'lanterne', u: 0.0574, v: 0.9234, size: 0.217, angle: 63 };
   const imageAspect = 1.5;
   const place = (aspect, spec = lantern) => {
     const planeHeight = 5.16, planeWidth = planeHeight * aspect;
@@ -367,14 +371,14 @@ test('un objet reste collé à son emplacement peint, à toutes les tailles d\'�
   const narrow = place(1);
   assert.ok(Math.abs(narrow.result.size - lantern.size * narrow.planeHeight * 1.5) < 1e-9);
   // Les objets de droite restent à droite.
-  const bowl = RPG_TABLE_SCENE_THEMES['erg-du-sahara'].objets.find((objet) => objet.kind === 'bol');
+  const bowl = { kind: 'bol', u: 0.9216, v: 0.8756, size: 0.097, angle: 0 };
   assert.ok(place(16 / 9, bowl).result.x > 0 && place(16 / 9, bowl).result.y < 0);
 });
 
 test('les Ruines de Tipaza utilisent la nouvelle peinture en 2D et en 3D', () => {
   const plateau = plateauParId('ruines-de-tipaza');
   const theme = tableSceneTheme(plateau.id);
-  assert.equal(plateau.fichier, 'plateau-ruines-de-tipaza-v2.jpg');
+  assert.equal(plateau.fichier, 'plateau-ruines-de-tipaza-4k-v2.jpg');
   assert.ok(existsSync(new URL(`../public/${plateau.fichier}`, import.meta.url)));
   assert.deepEqual(theme.objets, [], 'aucun objet de l’ancienne peinture ne flotte sur la nouvelle');
   assert.equal(theme.plaque, null);

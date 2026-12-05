@@ -55,7 +55,7 @@ const tailleJpeg = (octets) => {
 };
 for (const { id, fichier } of [
   { id: 'necropole-des-dalles', fichier: 'plateau-necropole-des-dalles-v2.jpg' },
-  { id: 'palais-du-pharaon', fichier: 'plateau-palais-du-pharaon.jpg' },
+  { id: 'palais-du-pharaon', fichier: 'plateau-palais-du-pharaon-4k-v2.jpg' },
 ]) {
   const url = new URL(`../public/${fichier}`, import.meta.url);
   assert.ok(existsSync(url), `le fond ${fichier} est livré dans public/`);

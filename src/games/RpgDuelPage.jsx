@@ -1,3 +1,4 @@
+import RpgDecorAnime from './RpgDecorAnime.jsx';
 import RpgRiviereNil from './RpgRiviereNil.jsx';
 import { estEtourdie } from './rpgEtourdissement.js';
 import { rpgCampTouche } from './rpgPrixPv.js';
@@ -15140,6 +15141,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
             masqué ou flouté, et un canvas animé ne vaut pas la peine d'être
             recomposé à chaque image derrière un voile sur mobile. */}
         <RpgTableScene3D plateau={plateau} enabled={decor3dVisible} paused={Boolean(carteGlissee || carteEnVol || bloqueurGlisse || apercuCarte || mulliganOuvert || choixManaEssaiOuvert || retourDeckEnCours || navMenuOuvert)} />
+        <RpgDecorAnime plateau={plateau.id} cote={plateauDecoupe ? 'joueur' : 'entier'} />
+        {plateauDecoupe && <RpgDecorAnime plateau={plateauAdverse.id} cote="adverse" />}
         <RpgRiviereNil plateau={plateau.id} cote={plateauDecoupe ? 'joueur' : 'entier'} />
         {plateauDecoupe && <RpgRiviereNil plateau={plateauAdverse.id} cote="adverse" />}
         {plateau.id === 'champ-de-bataille-viking' && <RpgPlumesVikings cote={plateauDecoupe ? 'joueur' : 'entier'} />}
