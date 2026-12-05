@@ -379,7 +379,7 @@
     max-width: none;
     max-height: none;
     border: 0;
-    border-radius: 50%;
+    border-radius: 0;
     overflow: hidden;
     background: transparent;
     box-shadow: none;
@@ -388,14 +388,14 @@
   .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-wizard-plate__avatar img,
   .rpg-battle[data-scene="duel"][data-mode-mana="essai"].rpg-battle--touch .rpg-wizard-plate__avatar img {
     position: absolute;
-    left: 9%;
-    bottom: 2%;
-    width: 82%;
-    height: 82%;
+    left: calc(9% + 3px);
+    bottom: calc(2% + 3px);
+    width: calc(82% - 6px);
+    height: calc(82% - 6px);
     transform: none;
-    border-radius: 50%;
-    object-fit: cover;
-    object-position: center 22%;
+    border-radius: 0;
+    object-fit: contain;
+    object-position: center;
   }
   .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table .rpg-wizard-plate :is(.rpg-wizard-plate__identity, .rpg-wizard-plate__enemy-name, .rpg-wizard-plate__profile-name, .rpg-wizard-plate__zones),
   .rpg-battle[data-scene="duel"][data-mode-mana="essai"].rpg-battle--touch .card-table .rpg-wizard-plate :is(.rpg-wizard-plate__identity, .rpg-wizard-plate__enemy-name, .rpg-wizard-plate__profile-name, .rpg-wizard-plate__zones) {

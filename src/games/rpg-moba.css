@@ -2006,3 +2006,11 @@ button.moba__pending-art:focus-visible { outline: 2px solid #ffe3a4; outline-off
   width: 1.15em;
   height: 1.3em;
 }
+
+/* Même taille de spirale sur les faces autonomes de Conquête, mobile seulement. */
+@media (hover: none) and (pointer: coarse) {
+  .moba :is(.moba__plain-slot, .moba__ghost-slot) > .moba__slot > .rpg-card__effet-badge--reponse > .rpg-spirale-reponse {
+    width: 24px;
+    height: 24px;
+  }
+}

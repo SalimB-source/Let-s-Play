@@ -42,8 +42,8 @@ test('la réponse reprend la case des actions et ajuste la spirale sur ordinateu
     assert.equal(reponse.pointerEvents, 'auto');
     assert.equal(icone.width, '26px'); assert.equal(icone.height, '26px');
     assert.match(reponses, /background:\s*linear-gradient\(180deg, #334155 0%, #0f172a 100%\)/);
-    assert.match(reponses, /@media \(hover: none\) and \(pointer: coarse\)[\s\S]*?width: 58px; height: 58px/);
-    assert.match(reponses, /width: 28px; height: 28px/);
+    assert.match(reponses, /@media \(hover: none\) and \(pointer: coarse\)[\s\S]*?width: 48px; height: 48px/);
+    assert.match(reponses, /width: 24px; height: 24px/);
     assert.match(reponses, /:focus-visible/);
   } finally { dom.window.close(); }
 });

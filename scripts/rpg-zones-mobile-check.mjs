@@ -48,6 +48,29 @@ try {
       const translation = await page.locator('.card-row--ennemi').evaluate(el => getComputedStyle(el, '::after').translate);
       assert.equal(translation, '0px 10px', 'filet central descendu de dix pixels');
     }
+    for (const camp of ['joueur', 'ennemi']) {
+      const avatar = page.locator(`.rpg-wizard-plate--${camp} .rpg-wizard-plate__avatar`);
+      const img = avatar.locator(':scope > img');
+      console.log('Avatar', camp, await img.getAttribute('src'));
+      await img.evaluate(el => el.decode()).catch(error => { throw new Error(`Avatar ${camp} non chargé : ${error.message}`); });
+      const dessin = await avatar.evaluate(el => {
+        const image = el.querySelector(':scope > img');
+        const css = getComputedStyle(image), cadre = getComputedStyle(el, '::before');
+        const rect = image.getBoundingClientRect();
+        return { source: image.getAttribute('src'), fit: css.objectFit, rayon: css.borderRadius,
+          position: css.objectPosition, clip: css.clipPath, masque: css.maskImage,
+          cadreRond: cadre.content !== 'none' && cadre.borderRadius !== '0px',
+          largeur: rect.width, hauteur: rect.height };
+      });
+      assert.doesNotMatch(dessin.source, /sablier-story\/(avatars|stands)\//, 'illustration originale, pas une tête découpée');
+      assert.equal(dessin.fit, 'contain', 'peinture entière sans recadrage');
+      assert.equal(dessin.position, '50% 50%');
+      assert.equal(dessin.rayon, '0px', 'avatar carré');
+      assert.equal(dessin.clip, 'none');
+      assert.equal(dessin.masque, 'none');
+      assert.equal(dessin.cadreRond, false, 'plus de médaillon circulaire');
+      assert.ok(Math.abs(dessin.largeur - dessin.hauteur) <= 1, 'cadre carré sans déformation');
+    }
     if (!mobile) {
       assert.equal(await page.locator('.rpg-zones-mobile').first().isVisible(), false, 'pas de doublon sur PC');
       assert.equal(await page.locator('.rpg-card-piles--player .rpg-card-pile__stack').count(), 2, 'piles PC conservées');

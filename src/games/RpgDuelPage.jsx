@@ -10667,14 +10667,14 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     );
   const personnageSorcier = personnageEtage(histoireEtageId);
   const portraitSorcierAdverse = (personnageSorcier && portraitHistoire(personnageSorcier, import.meta.env.BASE_URL, cardArt))
-    || cardArt(etageHistoire ? etageHistoire.avatar ?? 'ifrit-al-ahmar' : deckBoxArtUrl(deckAdverseAffiche));
-  // Les fiches gardent leurs portraits ; le plateau montre uniquement les têtes détourées.
-  const avatarPlateauAdverse = avatarDuel(personnageSorcier, import.meta.env.BASE_URL)
-    ?? avatarDuel('ifrit-ergs', import.meta.env.BASE_URL);
-  const avatarPlateauJoueur = avatarDuel(avatarDeProfil(profilJoueur)?.id, import.meta.env.BASE_URL)
-    ?? avatarDuel('salem', import.meta.env.BASE_URL);
+    || (etageHistoire ? cardArt(etageHistoire.avatar ?? 'ifrit-al-ahmar') : (deckBoxArtUrl(deckAdverseAffiche) || cardArt(sorcierArtId)));
+  // Le plateau affiche les peintures complètes, comme les cartes et les fiches.
+  const avatarPlateauAdverse = avatarDuel(personnageSorcier, import.meta.env.BASE_URL, cardArt)
+    ?? portraitSorcierAdverse;
+  const avatarPlateauJoueur = avatarDuel(avatarDeProfil(profilJoueur)?.id, import.meta.env.BASE_URL, cardArt)
+    ?? avatarDuel('salem', import.meta.env.BASE_URL, cardArt);
   // La dernière phrase de chaque camp, dite avant l'éclatement de son avatar.
-  // Mêmes identifiants que les têtes détourées : le personnage du récit, ou
+  // Mêmes identifiants que les portraits : le personnage du récit, ou
   // l'Ifrit de service ; côté joueur, son avatar de profil, sinon Salem.
   const repliqueAdverse = repliqueDefaite(personnageSorcier ?? 'ifrit-ergs');
   const repliqueJoueur = repliqueDefaite(avatarDeProfil(profilJoueur)?.id ?? 'salem');

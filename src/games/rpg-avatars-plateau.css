@@ -1,4 +1,4 @@
-/* Duel classique : des sprites détourés derrière les créatures. La plaque
+/* Duel classique : portraits illustrés derrière les créatures. La plaque
    adverse reste le véritable bouton de ciblage, PV et animations compris. */
 .rpg-battle[data-scene="duel"] .card-table > .rpg-wizard-plate,
 .rpg-battle[data-scene="duel"][data-mode-mana="essai"]:not(.rpg-battle--touch) .card-table > .rpg-wizard-plate {
@@ -43,15 +43,15 @@
   left: 50%;
   bottom: calc(2% + 3px);
   display: block;
-  /* La face tient dans le bord intérieur du médaillon (82 %, bord de 3 px).
-     On réduit le portrait entier, puis on rogne les coins en cercle : aucune
-     partie de l'avatar ne dépasse du cadre doré. */
+  /* L'illustration entière tient dans le cadre carré, avec des bandes
+     latérales discrètes pour les peintures verticales : aucun recadrage. */
   width: calc(82% - 6px);
   height: calc(82% - 6px);
   transform: translateX(-50%);
-  border-radius: 50%;
+  border-radius: 0;
   object-fit: contain;
   object-position: center;
+  background: #17130f;
 }
 
 .rpg-battle[data-scene="duel"] .rpg-wizard-plate :is(.rpg-wizard-plate__identity, .rpg-wizard-plate__zones, .rpg-wizard-plate__profile-name, .rpg-wizard-plate__enemy-name),
@@ -474,10 +474,8 @@
 }
 .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table > .rpg-hidden-hand { left: 0; transform: none; }
 
-/* Médaillons PLEINS pour les deux camps, sur tous les écrans. Le disque est
-   un laiton opaque dessiné en CSS — aucun PNG transparent, aucun jour qui
-   laisserait voir le plateau derrière le personnage. Le portrait détouré se
-   pose dessus ; aucune décoration ne capte les clics ni les flèches. */
+/* Cadres carrés pour les deux camps : les peintures restent entières,
+   aucune décoration ne capte les clics ni les flèches. */
 .rpg-battle[data-scene="duel"] .rpg-wizard-plate .rpg-wizard-plate__avatar::before,
 .rpg-battle[data-scene="duel"] .rpg-wizard-plate .rpg-wizard-plate__avatar::after {
   content: "";
@@ -488,16 +486,13 @@
   height: 82%;
   aspect-ratio: 1;
   transform: translateX(-50%);
-  border-radius: 50%;
+  border-radius: 0;
   pointer-events: none;
 }
 .rpg-battle[data-scene="duel"] .rpg-wizard-plate .rpg-wizard-plate__avatar::before {
   z-index: 0;
   box-sizing: border-box;
   border: 3px solid #d7ad61;
-  /* Le rond doré est REMPLI COMPLÈTEMENT : couleur opaque partout, plus un
-     dégradé de laiton pour le relief. `background-color` reste opaque même
-     si un navigateur ignore le dégradé — aucun PNG transparent n'est chargé. */
   background-color: #d7ad61;
   background-image: radial-gradient(circle at 50% 30%, #f7db91 0%, #e3bd70 34%, #c9973f 68%, #8f5d20 100%);
   box-shadow: 0 2px 7px #000b, 0 0 0 2px #372111, 0 0 0 4px #a97b35,
@@ -505,10 +500,7 @@
 }
 .rpg-battle[data-scene="duel"] .rpg-wizard-plate .rpg-wizard-plate__avatar::after {
   z-index: 2;
-  background:
-    radial-gradient(circle at 4% 50%, #fff0b1 0 2px, #a46e24 2.2px 3px, transparent 3.3px),
-    radial-gradient(circle at 96% 50%, #fff0b1 0 2px, #a46e24 2.2px 3px, transparent 3.3px),
-    radial-gradient(circle at 50% 96%, #fff0b1 0 2px, #a46e24 2.2px 3px, transparent 3.3px);
+  background: none;
 }
 
 /* ── FIN DE DUEL : l'avatar du perdant éclate ────────────────────────────────
@@ -881,7 +873,7 @@
   box-shadow: 0 5px 10px #000d, 0 0 0 2px #27150d, 0 0 0 4px #986b30,
     0 0 0 5px #e8c77d, inset 0 2px 4px #fff0a099, inset 0 -5px 8px #2e160dbb;
 }
-.rpg-battle[data-scene="duel"] .rpg-wizard-plate__avatar img { filter: drop-shadow(0 3px 3px #1b0e0aaa) contrast(1.05); }
+.rpg-battle[data-scene="duel"] .rpg-wizard-plate__avatar img { filter: none; }
   .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table > .rpg-card-piles {
     gap: 4px;
   }

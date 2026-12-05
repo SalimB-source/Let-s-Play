@@ -22,8 +22,8 @@
 .rpg-reponses-plateau .rpg-reponses-plateau__bouton .rpg-spirale-reponse { width: 26px; height: 26px; }
 
 @media (hover: none) and (pointer: coarse) {
-  .rpg-reponses-plateau .rpg-reponses-plateau__bouton { width: 58px; height: 58px; }
-  .rpg-reponses-plateau .rpg-reponses-plateau__bouton .rpg-spirale-reponse { width: 28px; height: 28px; }
+  .rpg-reponses-plateau .rpg-reponses-plateau__bouton { width: 48px; height: 48px; }
+  .rpg-reponses-plateau .rpg-reponses-plateau__bouton .rpg-spirale-reponse { width: 24px; height: 24px; }
 }
 
 /* Les spirales remplacent les longs boutons « Contrer avec… » dans la barre
