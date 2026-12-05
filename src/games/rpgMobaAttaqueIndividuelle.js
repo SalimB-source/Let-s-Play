@@ -1,3 +1,4 @@
+import { estEtourdie } from './rpgEtourdissement.js';
 import { rpgAttaquantPourInfiltration } from './rpgInfiltration.js';
 import { peutViserEnCombat } from './rpgClairvoyance.js';
 import { attaqueDirectePermise, estDefenseur, cibleAttaquePermiseDefenseur } from './rpgDefenseur.js';
@@ -49,7 +50,7 @@ export function rpgMobaCiblesIndividuelles(duel, side, attackerId, voieAttaque =
 export function rpgMobaCibleIndividuelleEncoreLegale(duel, side, attackerId, cibleId, cibleeAnnoncee, voieAnnoncee, infiltrationAnnoncee = false) {
   if (!MOBA_SIDES.includes(side) || !duel?.moba || duel.moba.winner || duel.moba.centerChoice) return false;
   const attaquant = duel[side]?.creatures.find((e) => e.id === attackerId);
-  if (!creature(attaquant) || !mobaVoiesCombat(duel.moba, attaquant.mobaLane).includes(voieAnnoncee) || !mobaVoie(duel.moba, voieAnnoncee)?.active) return false;
+  if (!creature(attaquant) || estEtourdie(attaquant) || !mobaVoiesCombat(duel.moba, attaquant.mobaLane).includes(voieAnnoncee) || !mobaVoie(duel.moba, voieAnnoncee)?.active) return false;
   if (cibleeAnnoncee && !attaquant.coupRapide) return false;
   const source = rpgAttaquantPourInfiltration(attaquant, infiltrationAnnoncee);
   if (cibleId === null) {

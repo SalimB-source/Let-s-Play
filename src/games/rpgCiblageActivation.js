@@ -1,6 +1,6 @@
 import { cardById } from './rpgCards.js';
 import { casesEmpreinte, largeurEntite } from './rpgEmpreinteBase.js';
-import { positionDe } from './rpgChamp.js';
+import { positionDe, rangeeFacee } from './rpgChamp.js';
 import { lignesActives, RPG_LIGNES_CASES } from './rpgLignes.js';
 import { porteeDe } from './rpgPortees.js';
 import { mobaPartageVoie } from './rpgMoba.js';
@@ -9,7 +9,7 @@ import { mobaPartageVoie } from './rpgMoba.js';
  * les cases immédiatement voisines, diagonales comprises. En Conquête, les
  * cinq cases physiques restent des colonnes, même si le centre est partagé.
  * Les anciens duels sans cases explicites utilisent l'ordre du camp. */
-export function cibleDegatsActivationAccessible(duel, cote, source, campCible, cible) {
+export function cibleDegatsActivationAccessible(duel, cote, source, campCible, cible, options = null) {
   if (!source || !cible || source.id === cible.id) return false;
   if (duel?.moba) {
     const colSource = source.emplacement;
@@ -20,9 +20,15 @@ export function cibleDegatsActivationAccessible(duel, cote, source, campCible, c
     const a = positionDe(source, cote);
     const b = positionDe(cible, campCible);
     if (!a || !b) return false;
+    const porteeMelee = options?.porteeMelee ?? cardById(source.carteId)?.activation?.effet?.porteeMelee;
+    if (porteeMelee) return b.rangee === rangeeFacee(a, cote) && Math.abs(a.colonne - b.colonne) <= 1;
     const rangees = Math.abs(a.rangee - b.rangee);
     const colonnes = Math.abs(a.colonne - b.colonne);
-    return (colonnes === 0 && rangees > 0 && rangees <= porteeDe(source))
+    // Le Sable étourdissant traverse le front dans sa colonne, sans
+    // transformer la Gardienne en tireuse ni étendre les autres activations.
+    const atteintFond = options?.atteintFond ?? cardById(source.carteId)?.activation?.effet?.atteintFond;
+    const portee = atteintFond ? Math.max(2, porteeDe(source)) : porteeDe(source);
+    return (colonnes === 0 && rangees > 0 && rangees <= portee)
       || (colonnes <= 1 && rangees <= 1 && (colonnes > 0 || rangees > 0));
   }
   const colonne = (camp, entite) => Number.isInteger(entite.emplacement)
@@ -67,4 +73,13 @@ export function ciblesSonneur(duel, cote, source) {
   if (!candidats.length) return [];
   const premiere = Math.min(...candidats.map(({ position }) => (position.rangee - origine.rangee) * direction));
   return candidats.filter(({ position }) => (position.rangee - origine.rangee) * direction === premiere).map(({ e }) => e.id);
+}
+
+/** Restrictions imprimées des nouvelles activations, également relues après
+ * une réponse ou une redirection. « À distance » n'est pas « Attaque ciblée ». */
+export function cibleActivationRespecteRestrictions(cible, effet = {}) {
+  if (!cible || cible.pv <= 0) return false;
+  if ((effet.distanceSeulement || effet.zoneAttaque || effet.porteeMelee) && cardById(cible.carteId)?.kind === 'site') return false;
+  if (effet.distanceSeulement && !cible.distance) return false;
+  return true;
 }

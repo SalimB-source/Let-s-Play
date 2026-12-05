@@ -5,6 +5,7 @@ export function instantaneEffetsNefastes(duel) {
   return new Map(['joueur', 'sorcier'].flatMap((cote) => (duel?.[cote]?.creatures ?? []).filter((e) => cardById(e.carteId)?.kind !== 'site').map((e) => [e.id, {
     atk: e.atk, def: e.def, pv: e.pv, pvMax: e.pvMax,
     gel: e.gelToursRestants ?? 0,
+    etourdissement: e.etourdissementToursRestants ?? 0,
     poison: e.poison?.toursRestants ?? 0,
     brulure: Boolean(e.brulure),
     attaqueInterdite: e.empecheAttaqueToursRestants ?? 0,
@@ -29,7 +30,7 @@ export function ciblesEffetsNefastes(avant, apres, blessures = [], animations = 
     const malusStats = actuel.atk < precedent.atk
       || (actuel.pvMax < precedent.pvMax)
       || (actuel.def < precedent.def && actuel.pv >= precedent.pv);
-    if (malusStats || actuel.gel > precedent.gel || actuel.poison > precedent.poison
+    if (malusStats || actuel.etourdissement > precedent.etourdissement || actuel.gel > precedent.gel || actuel.poison > precedent.poison
       || (actuel.brulure && !precedent.brulure)
       || actuel.attaqueInterdite > precedent.attaqueInterdite
       || actuel.blocageInterdit > precedent.blocageInterdit) ids.add(id);

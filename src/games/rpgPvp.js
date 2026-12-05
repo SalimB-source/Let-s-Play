@@ -1,3 +1,4 @@
+import { estEtourdie } from './rpgEtourdissement.js';
 /**
  * Le Sablier en ligne — protocole du mode PvP.
  * --------------------------------------------
@@ -469,7 +470,7 @@ function preparerAncienBlocage(duel, cote, blocages) {
     for (const id of ids) {
       const bloqueur = duel[cote].creatures.find((entite) => entite.id === id);
       if (!attaquant || !bloqueur || utilises.has(id) || bloqueur.attaquee || bloqueur.enCale
-        || bloqueur.gelToursRestants > 0 || bloqueur.empecheBlocageToursRestants > 0
+        || estEtourdie(bloqueur) || bloqueur.gelToursRestants > 0 || bloqueur.empecheBlocageToursRestants > 0
         || !rpgPeutBloquerAttaquant(bloqueur, attaquant, Boolean(combat.ciblesAttaque?.[attaquantId]))
         || rpgEstProtegee(attaquant, cardColors(duelCardById(bloqueur.carteId)))) return { ok: false, raison: 'blocage' };
       utilises.add(id);

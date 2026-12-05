@@ -14,8 +14,6 @@ export function rpgMobaCartePourApercu(carte) {
     text: 'Arme — Le porteur gagne +1/+1 et Envol en MOBA. Se joue uniquement pendant votre tour.' };
   if (['chien-de-sable', 'guepard'].includes(carte.id)) return { ...carte,
     text: `${carte.name} est créé par son invocateur avec Rapidité.` };
-  if (carte.id === 'sentinelle-des-sables') return { ...carte,
-    text: carte.text.replace('créature adverse ciblée', 'créature adverse ciblée de sa voie') };
   if (carte.id === 'porte-etendard-de-leclipse') return { ...carte,
     text: carte.text.replace('jusqu’à la fin du tour', 'jusqu’à la fin du prochain tour adverse') };
   return carte;
@@ -32,6 +30,7 @@ export function rpgMobaNotesCarte(carte) {
   if (['dune-marchante', 'braisier-du-souk'].includes(carte.id)) notes.push('Effet activé : en Conquête, il agit dans la voie de sa source ; le centre conquis partage les deux voies latérales.');
   if (carte.id === 'salem') notes.push('Effet activé : touche les créatures adverses et soigne vos créatures dans toutes les voies, sans modifier les PV des voies.');
   if (carte.id === 'scalde-des-runes') notes.push('Effet activé : soigne toutes les créatures alliées et une voie alliée active au choix.');
+  if (carte.id === 'sahir-des-braises') notes.push('Effet activé : choisissez un Djinn de coût 4 ou moins dans votre deck ; il entre dans une case libre d’une voie active.');
   if (carte.id === 'veilleuse-des-citernes') notes.push('Effet activé : choisissez une créature Eau admissible parmi les trois cartes du dessus ; elle entre dans une case libre d’une voie active.');
   if (carte.id === 'djinn-des-cendres-vengeresses') notes.push('Effet activé : choisissez un Djinn admissible du cimetière ; il entre dans une case libre d’une voie active.');
   if (carte.rapidite) notes.push('Rapidité : cette créature peut attaquer dès son arrivée, sauf pendant le premier tour de la partie.');

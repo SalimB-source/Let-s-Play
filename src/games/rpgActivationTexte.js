@@ -43,6 +43,8 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
   const montant = Math.max(0, Number(effet.amount) || 0);
   const zone = CIBLES_ZONE[effet.cible];
   switch (effet.type) {
+    case 'etourdissement':
+      return `Étourdit une créature adverse ciblée ${moba ? 'en face, dans la même colonne physique' : 'dans sa zone d’attaque en mêlée (devant elle ou en diagonale, à une case)'} : elle ne peut effectuer aucune action jusqu’à la fin de son prochain tour (ni attaquer, ni bloquer, ni riposter, ni esquiver, ni se déplacer, ni activer de capacité).`;
     case 'degats': {
       if (effet.soinAllies) return `Inflige ${montant} ${degats(montant)} à chaque créature adverse et soigne chacune de vos créatures de ${effet.soinAllies} PV.`;
       if (effet.choixDegats) return `Inflige ${montant} dégâts à une créature adverse ou ${effet.secondAmount ?? 2} dégâts à chacune de deux créatures adverses ciblées.`;
@@ -50,7 +52,9 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
       const gelProbable = !effet.gel && Number(effet.gelChance) > 0
         ? `, avec ${Math.round(Number(effet.gelChance) * 100)} % de chances de ${zone ? 'les geler' : 'la geler'}`
         : '';
-      if (zone) return `Inflige ${montant} ${degats(montant)} à ${zone}${gelProbable}${gel}.`;
+      if (zone) return `Inflige ${montant} ${degats(montant)} à ${zone}${effet.exclutSoi ? ', sauf elle-même' : ''}${gelProbable}${gel}.`;
+      if (effet.distanceSeulement) return `Inflige ${montant} ${degats(montant)} à une créature adverse À distance ciblée ${moba ? 'en face, dans la même colonne physique' : (effet.atteintFond ? 'dans sa zone d’attaque, y compris derrière le front dans sa colonne' : 'dans sa colonne à portée ou sur une case adjacente')}.`;
+      if (effet.etourdissement) return `Inflige ${montant} ${degats(montant)} à une créature adverse dans sa zone d’attaque${effet.atteintFond && !moba ? ', même une créature à distance derrière le front' : ''}, et l’étourdit : elle ne peut effectuer aucune action jusqu’à la fin de son prochain tour (ni attaquer, ni bloquer, ni riposter, ni se déplacer, ni activer de capacité).`;
       const portee = moba ? 'en face, dans la même colonne physique'
         : 'dans sa colonne à sa portée ou sur une case adjacente, y compris en diagonale';
       return `Inflige ${montant} ${degats(montant)} à une créature${effet.adversaireSeulement ? ' adverse' : ''} ciblée ${portee}${gelProbable}${gel}.`;
@@ -65,6 +69,7 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
     case 'renvoi-main':
       return 'Renvoie une créature ciblée dans la main de son propriétaire. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.';
     case 'retour-main':
+      if (effet.zoneAttaque) return `Renvoyez une créature adverse ciblée dans sa zone d’attaque${effet.atteintFond && !moba ? ', y compris une créature À distance derrière le front' : ''}${moba ? ', dans la même colonne physique' : ''}, dans la main de son propriétaire. Le propriétaire récupère en or la moitié du coût imprimé, arrondie à l’inférieur.`;
       if (effet.premiereRangee) return 'Renvoyez une créature adverse en face ou en diagonale dans sa main : seule la première rangée occupée dans ces colonnes est accessible. Son propriétaire récupère en or la moitié du coût imprimé, arrondie à l’inférieur.';
       return `Renvoyez une créature adverse ciblée dans la main de son propriétaire${effet.pioche ? `, puis piochez ${nombreCartes(Number(effet.pioche))}` : ''}. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.`;
     case 'retour-apres-tours':
@@ -109,7 +114,7 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
     case 'combat-cible':
       return 'Affronte une créature adverse ciblée.';
     case 'gain-or':
-      return `Gagnez ${montant === 1 ? 'une pièce' : `${montant} pièces`} d’or.`;
+      return `Gagnez ${montant === 1 ? 'une pièce' : `${montant} pièces`} d’or${effet.pioche ? ` et piochez ${nombreCartes(effet.pioche)}` : ''}.`;
     case 'pioche':
       return `Piochez ${nombreCartes(montant)}.`;
     case 'pioche-defausse':
@@ -126,6 +131,7 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
       if (effet.zone === 'deck') return 'Invoquez spécialement le premier Élémental Sable de coût 4 depuis le dessus de votre pioche.';
       return 'Invoquez spécialement depuis votre main jusqu’à deux Djinns Braise : le premier de coût 1, puis le premier de coût 3.';
     case 'renfort-choisi':
+      if (effet.zone === 'deck' && effet.typeImprime === 'Djinn') return `Invoquez spécialement un Djinn de coût ${effet.coutMax} ou moins choisi dans votre deck.`;
       if (effet.automatique && effet.typeImprime === 'Djinn') return 'Invoquez spécialement les deux premiers Djinns de coût 3 ou moins depuis votre main, selon les places disponibles.';
       if (effet.dessus) return 'Parmi les trois cartes du dessus du deck, invoquez spécialement une créature Eau de coût 3 ou moins choisie ; placez les autres dessous, dans l’ordre.';
       if (effet.ephemere) return 'Invoquez spécialement une créature Braise de coût 3 choisie dans votre main ; détruisez-la à la fin du tour.';
@@ -144,6 +150,8 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
       if (Number.isFinite(effet.coutMin)) return `Détruisez une créature ciblée de coût ${effet.coutMin} ou plus.`;
       return 'Détruisez une créature ciblée.';
     case 'combat':
+      if (effet.orSiSurvit) return `Cette créature affronte une créature adverse ciblée dans sa zone d’attaque${effet.atteintFond && !moba ? ', y compris une créature À distance derrière le front' : ''}${moba ? ', dans la même colonne physique' : ''} : chacune inflige à l’autre des dégâts égaux à son attaque. Si elle survit, vous gagnez ${effet.orSiSurvit === 1 ? 'une pièce' : `${effet.orSiSurvit} pièces`} d’or.`;
+      if (effet.bonusAvantCombat) return `Cette créature gagne +${effet.bonusAvantCombat.atk}/+${effet.bonusAvantCombat.def}, puis affronte une créature adverse ciblée dans sa zone d’attaque${effet.atteintFond && !moba ? ', y compris une créature À distance derrière le front' : ''}${moba ? ', dans la même colonne physique' : ''} : chacune inflige à l’autre des dégâts égaux à son attaque.`;
       return effet.sourceCible === 'creature-amie' ? 'Une créature alliée choisie se bat avec une créature adverse choisie : chacune subit des dégâts égaux à l’attaque de l’autre.' : 'Cette créature se bat contre une créature adverse ciblée : chacune inflige à l’autre des dégâts égaux à son attaque.';
     case 'equiper-cimetiere':
       return 'Équipez une créature alliée ciblée avec une arme choisie dans votre cimetière.';
@@ -195,7 +203,7 @@ export function texteActivation(carte) {
     const cibles = effet.cible === 'toutes-autres' || effet.inclutAllies ? 'à toutes les créatures' : 'aux créatures adverses';
     const gel = effet.gel ? ' et les gèle' : effet.gelChance ? `, avec ${Math.round(effet.gelChance * 100)} % de chances de geler chacune` : '';
     const echo = effet.echo ? ` ; ${effet.echo.amount} dégât supplémentaire aux créatures adverses au début de votre prochain tour` : '';
-    return `${nom}${prix}Inflige ${effet.amount} ${degats(effet.amount)} ${cibles} dans ${zone}${gel}${effet.etSorcier ? ` et ${effet.etSorcier} dégât au sorcier adverse` : ''}${echo}.`;
+    return `${nom}${prix}Inflige ${effet.amount} ${degats(effet.amount)} ${cibles} dans ${zone}${effet.exclutSoi ? ', sauf elle-même' : ''}${gel}${effet.etSorcier ? ` et ${effet.etSorcier} dégât au sorcier adverse` : ''}${echo}.`;
   }
   const description = texteEffetActivation(effet, { moba: carte.presentationCombatMoba });
   return `${nom}${prix}${blessure}${blessure ? description.charAt(0).toLocaleLowerCase('fr') + description.slice(1) : description}`;

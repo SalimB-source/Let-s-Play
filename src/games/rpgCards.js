@@ -445,8 +445,8 @@ export const RPG_CREATURE_CARDS = [
     element: 'sable', cost: 3, atk: 2, def: 4, rarity: 'commune',
     typeLine: 'Créature — Humaine · Archère',
     defenseur: true, distance: true,
-    arrivee: { type: 'gain-or', amount: 1 },
-    text: 'Défenseur. À distance — Peut tirer sur les créatures de mêlée et les sites légendaires éveillés à portée, y compris en diagonale, mais jamais sur le sorcier adverse. À son arrivée : vous gagnez 1 or.',
+    activation: { nom: 'Tir des remparts', cible: 'creature-adverse', uneFoisParMatch: true, effet: { type: 'degats', amount: 2, cible: 'creature', adversaireSeulement: true, distanceSeulement: true } },
+    text: 'Défenseur. À distance — Peut tirer sur les créatures de mêlée et les sites légendaires éveillés à portée, y compris en diagonale, mais jamais sur le sorcier adverse.',
     flavor: 'Depuis les tours d’ocre, aucune approche ne lui échappe.',
   },
   {
@@ -497,14 +497,14 @@ export const RPG_CREATURE_CARDS = [
     activation: { nom: 'Brise-lame', cible: 'creature', uneFoisParMatch: true, effet: { type: 'destruction-arme', cible: 'creature', pioche: 1 } },
     element: 'braise', cost: 3, atk: 2, def: 4, rarity: 'inhabituelle',
     typeLine: 'Créature — Humain · Gardien', defenseur: true,
-    riposteAttaqueCiblee: 1,
+    riposteAttaque: 1,
     contreAttaque: true,
-    text: 'Défenseur. Quand une créature adverse le cible avec Attaque ciblée, il lui inflige 1 dégât, même si l’attaque rate ou le détruit. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
+    text: 'Défenseur. Quand une créature adverse l’attaque, il lui inflige 1 dégât en même temps que les blessures de combat, même si cette attaque le détruit. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
     flavor: 'Derrière lui, le brasier veille sur les derniers vivants.',
   },
   {
     id: 'gardienne-des-portes-de-sable', name: 'Gardienne des portes de sable',
-    activation: { nom: 'Rempart de dunes', cible: 'creature', uneFoisParMatch: true, effet: { type: 'buff', atk: 0, def: 3, tours: 1 } },
+    activation: { nom: 'Sable étourdissant', cible: 'creature', uneFoisParMatch: true, effet: { type: 'degats', amount: 1, cible: 'creature', adversaireSeulement: true, atteintFond: true, etourdissement: true } },
     element: 'sable', cost: 2, atk: 1, def: 3, rarity: 'commune',
     typeLine: 'Créature — Humaine · Gardienne', defenseur: true,
     blocage: { chance: 0.08, def: 2 },
@@ -599,12 +599,11 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'sentinelle-des-sables', name: 'Sentinelle des sables',
-    activation: { nom: 'Défi des sables', cible: 'creature-adverse', uneFoisParMatch: true, effet: { type: 'combat-cible' } },
+    activation: { nom: 'Défi des sables', cible: 'creature-adverse', uneFoisParMatch: true, effet: { type: 'combat', cible: 'creature', adversaireSeulement: true, zoneAttaque: true, atteintFond: true, bonusAvantCombat: { atk: 2, def: 2 } } },
     element: 'sable', colors: ['sable', 'tenebres'], colorCost: { sable: 1, tenebres: 1 },
     cost: 4, atk: 3, def: 2, rarity: 'inhabituelle',
     typeLine: 'Créature — Humain et Vampire',
-    arrivee: { type: 'degats', amount: 3, cible: 'creature', attaquanteSeulement: true },
-    text: 'Quand elle arrive : elle inflige ses dégâts d’attaque à une créature adverse ciblée.',
+    text: '—',
     flavor: 'Le désert attend que ses ennemis avancent.',
   },
   ...RPG_SOLEIL_ROUGE_CREATURES,
@@ -637,10 +636,10 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'scarabee-des-sceaux', name: 'Scarabée des sceaux',
-    element: 'sable', cost: 2, atk: 1, def: 2, rarity: 'inhabituelle',
+    element: 'sable', cost: 2, atk: 1, def: 1, rarity: 'inhabituelle',
     typeLine: 'Créature — Scarabée', art: 'scarabee-des-sceaux',
-    destruction: { type: 'pioche', amount: 1 },
-    text: 'Quand le Scarabée meurt : piochez une carte.',
+    destruction: { type: 'gain-or', amount: 1, pioche: 1 },
+    text: 'Quand le Scarabée meurt : gagnez une pièce d’or et piochez une carte.',
     flavor: 'Il emporte la trace de ceux que le désert a effacés.',
   },
   {
@@ -743,7 +742,7 @@ export const RPG_CREATURE_CARDS = [
     croissanceSurvieCombat: { atk: 1, def: 1 },
     activation: { nom: 'Défi du chasseur', cible: 'creature', uneFoisParMatch: true,
       effet: { type: 'combat', cible: 'creature', adversaireSeulement: true } },
-    text: 'Chaque fois que le Chasseur des épreuves se bat contre une créature et survit, il gagne +1/+1 de façon permanente. Effet activé — Une fois par présence en jeu : il se bat contre une créature adverse ciblée. Chacun inflige à l’autre un nombre de dégâts égal à son attaque.',
+    text: 'Chaque fois que le Chasseur des épreuves se bat contre une créature et survit, il gagne +1/+1 de façon permanente.',
     flavor: 'Chaque cicatrice lui apprend à revenir.',
   },
   {
@@ -769,12 +768,11 @@ export const RPG_CREATURE_CARDS = [
     },
   {
     id: 'scribe-de-la-liste',
-    // Effet activé (1/match) — le Papyrus du set Ténèbres, sans son prix en PV :
-    activation: { nom: 'Papyrus du scribe', cible: 'aucune', uneFoisParMatch: true, effet: { type: 'pioche', amount: 1 } },
+    activation: { nom: 'Comptes de la Liste', cible: 'aucune', uneFoisParMatch: true, effet: { type: 'gain-or', amount: 1 } },
     name: 'Scribe de la Liste',
     element: 'sable',
     cost: 3,
-    atk: 2, def: 3,
+    atk: 1, def: 2,
     rarity: 'rare',
     typeLine: 'Créature — Scribe',
     destruction: { type: 'recyclage', cible: 'carte-cimetiere' }, text: 'Quand le Scribe meurt : renvoyez une carte de votre cimetière dans votre main. Ce retour depuis le cimetière ne rapporte pas d’or.',
@@ -790,7 +788,7 @@ export const RPG_CREATURE_CARDS = [
     rarity: 'inhabituelle',
     typeLine: 'Créature — Sonneur',
     art: 'sonneur-fele',
-    activation: { nom: 'Ressac', cible: 'creature', uneFoisParMatch: true, effet: { type: 'retour-main', cible: 'creature', premiereRangee: true } },
+    activation: { nom: 'Ressac', cible: 'creature', uneFoisParMatch: true, effet: { type: 'retour-main', cible: 'creature', adversaireSeulement: true, zoneAttaque: true, atteintFond: true } },
     text: 'Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
     flavor: 'Un seul coup de bâton sur le bronze fêlé, et l’écho chasse l’intrus.',
   },
@@ -830,11 +828,8 @@ export const RPG_CREATURE_CARDS = [
     rarity: 'commune',
     typeLine: 'Créature — Amazighe chaouie',
     art: 'tislit-des-aures',
-    // L'éclaireuse ne pioche plus : sa valeur est dans son arc. Attaque
-    // ciblée — elle désigne une créature adverse avant le combat.
-    coupRapide: true,
     coupCritique: { chance: 0.08, fois: 2 },
-    text: 'Attaque ciblée — Sélectionnée pour attaquer, Tislit peut frapper une créature adverse de votre choix (8 % de chances de rater à distance contre une créature, 100 % de chances de toucher si elle attaque l’adversaire) : elle lui inflige ses dégâts d’attaque, sans riposte, et son attaque s’arrête là. Si une créature adverse est en jeu, elle doit la viser ; sinon elle peut attaquer le sorcier. Coup critique — 8 % de chances de doubler les dégâts de son attaque contre une créature ou l’adversaire ; contre une créature déjà blessée, il est garanti.',
+    text: 'À distance. Coup critique — 8 % de chances de doubler les dégâts de son attaque contre une créature ou l’adversaire ; contre une créature déjà blessée, il est garanti.',
     flavor: 'Elle connaît chaque sentier entre les cèdres et les crêtes.',
   },
   {
@@ -847,8 +842,8 @@ export const RPG_CREATURE_CARDS = [
     rarity: 'commune',
     typeLine: 'Créature — Amazighe kabyle',
     art: 'tiziri-du-djurdjura',
-    arrivee: { type: 'recherche-deck-categories', effetCreature: true },
-    text: 'À distance — Son chant porte au-dessus de la mêlée. Quand Tiziri arrive en jeu : cherchez dans votre deck une créature ayant un effet d’arrivée, de mort ou activé et ajoutez-la à votre main.',
+    arrivee: { type: 'recherche-deck-categories', sortSeulement: true, coutMax: 3 },
+    text: 'À distance — Son chant porte au-dessus de la mêlée. Quand Tiziri arrive en jeu : cherchez dans votre deck un sort de coût 3 ou moins et ajoutez-le à votre main.',
     flavor: 'Son chant rassemble les villages avant la tempête — et fait descendre l’eau des crêtes.',
   },
   {
@@ -937,9 +932,8 @@ export const RPG_CREATURE_CARDS = [
     rarity: 'mythique',
     typeLine: 'Créature — Sahir',
     art: 'sahir-des-braises',
-    arrivee: { type: 'pioche', amount: 1 },
-    combat: { type: 'degats-creature-combattue', amount: 1 },
-    text: 'Quand le Sahir arrive : piochez une carte. Quand il attaque ou bloque : avant les blessures de combat et leur répartition, il inflige 1 dégât à la créature qui le bloque ou qu’il bloque.',
+    activation: { nom: 'Appel des Djinns', cible: 'aucune', uneFoisParMatch: true, effet: { type: 'renfort-choisi', zone: 'deck', typeImprime: 'Djinn', coutMax: 4 } },
+    text: 'À distance.',
     flavor: 'Il trace un cercle dans la poussière et écoute le vent répondre.'
   },
   {
@@ -1098,11 +1092,7 @@ export const RPG_CREATURE_CARDS = [
   // marteau), comme on les appelait pour ne pas les appeler.
   {
     id: 'gardien-viking-du-fjord', name: 'Gardien viking du fjord',
-    // Effet activé (1/match) — l'Embuscade : la ligne adverse frappe et encaisse
-    // 2 de moins jusqu'à la fin du tour. Le voile blanc, lui, ne se joue qu'au
-    // tour de l'adversaire : activé à son propre tour, il n'éteindrait que ses
-    // propres attaques — le gardien tend donc l'embuscade, pas le brouillard.
-    activation: { nom: 'Embuscade', cible: 'aucune', uneFoisParMatch: true, sortAssocie: 'embuscade', effet: { type: 'buff', atk: -2, def: -2, minimum: 1, cible: 'creatures-adverses', tours: 1 } },
+    activation: { nom: 'Frappe du fjord', cible: 'creature', uneFoisParMatch: true, effet: { type: 'degats', amount: 2, cible: 'creature', gel: true } },
     element: 'neige', cost: 3, atk: 2, def: 4, rarity: 'inhabituelle',
     typeLine: 'Créature — Guerrier viking', defenseur: true, furie: 1,
     text: 'Défenseur. Furie 1 — Tant qu’il est blessé, il gagne +1/+0.',
@@ -3259,7 +3249,8 @@ export function carteAvecEffetCreature(carteOuId) {
  * moteurs et leurs interfaces. Les anciennes magies retirées restent exclues. */
 export function carteAdmissibleRechercheDeck(carteOuId, effet = {}) {
   const carte = typeof carteOuId === 'string' ? cardById(carteOuId) : carteOuId;
-  if (!carte) return false;
+  if (!carte || (Number.isFinite(effet.coutMax) && carte.cost > effet.coutMax)) return false;
+  if (effet.sortSeulement) return carte.kind === 'magie' && !sortTransfere(carte.id);
   if (effet.effetCreature) return carteAvecEffetCreature(carte);
   return (effet.categories ?? []).some(categorie => categorie === 'Sorcellerie'
     ? carte.kind === 'magie' && !sortTransfere(carte.id) && magieFamille(carte) === 'sorcellerie'

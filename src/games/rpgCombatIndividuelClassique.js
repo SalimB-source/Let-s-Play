@@ -1,3 +1,4 @@
+import { estEtourdie } from './rpgEtourdissement.js';
 import { largeurEntite } from './rpgEmpreinteBase.js';
 import { rpgConsommerInfiltration, rpgAttaquantPourInfiltration } from './rpgInfiltration.js';
 import { attaqueEnDiagonale, campPoseDe, colonneDeCaseLocale, meleeFrappeEnDiagonale } from './rpgChamp.js';
@@ -126,7 +127,7 @@ export function rpgCiblesIndividuellesClassique(duel, cote, attaquantId) {
 export function rpgCibleIndividuelleClassiqueEncoreLegale(duel, cote, attaquantId, cibleId, cibleeAnnoncee, infiltrationAnnoncee = false) {
   if (!soloClassique(duel, cote) || rpgVainqueur(duel)) return false;
   const attaquant = duel[cote]?.creatures.find((e) => e.id === attaquantId);
-  if (!creature(attaquant) || (cibleeAnnoncee && !attaquant.coupRapide)) return false;
+  if (!creature(attaquant) || estEtourdie(attaquant) || (cibleeAnnoncee && !attaquant.coupRapide)) return false;
   const source = rpgAttaquantPourInfiltration(attaquant, infiltrationAnnoncee);
   const { possibles, directe } = optionsAttaque(duel, cote, source, Boolean(cibleeAnnoncee));
   if (cibleId === null) return directe;
@@ -222,7 +223,7 @@ function retourScaldeUtile(duel, cote, attaquant) {
   // Garder le corps en défense quand une créature adverse peut attaquer au
   // prochain tour, même si elle a déjà attaqué pendant son tour précédent.
   return !duel[autre(cote)].creatures.some((e) => creature(e) && !e.mur && !e.nePeutPasAttaquer
-    && !(e.gelToursRestants > 0) && !(e.empecheAttaqueToursRestants > 0) && e.atk > 0);
+    && !estEtourdie(e) && !(e.gelToursRestants > 0) && !(e.empecheAttaqueToursRestants > 0) && e.atk > 0);
 }
 
 /** Un renvoi au blocage peut rendre une attaque totalement vaine. On ne
@@ -648,7 +649,7 @@ function tirSimpleEvitePerte(duel, cote, attaquant, dangereuse, alternative) {
     || dangereuse.esquive || dangereuse.contreAttaque || dangereuse.provocation || dangereuse.tenaciteDisponible
     || dangereuse.enCale || dangereuse.cargaison || dangereuse.armes?.length
     || (dangereuse.arme && dangereuse.arme.carteId !== 'sandales-de-tislit')
-    || !carteAutre || carteAutre.destruction || carteAutre.riposteAttaqueCiblee || alternative.arme || alternative.armes?.length
+    || !carteAutre || carteAutre.destruction || carteAutre.riposteAttaque || alternative.arme || alternative.armes?.length
     || alternative.esquive || alternative.contreAttaque || alternative.provocation || alternative.tenaciteDisponible
     || alternative.enCale || alternative.cargaison
     || duel[cote].creatures.some((e) => duelCardById(e.carteId)?.mortAlliee)) return false;

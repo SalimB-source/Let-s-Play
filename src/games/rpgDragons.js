@@ -14,7 +14,7 @@ export const RPG_DRAGONS_CREATURES = [
     cost: 8, atk: 8, def: 5, rarity: 'mythique', typeLine: 'Créature — Dragon',
     fauchage: true, envol: true,
     activation: { nom: 'Colonne de braises', cible: 'aucune', uneFoisParMatch: true, zoneCarteId: 'dragon-du-brasier',
-      effet: { type: 'degats', amount: 3, cible: 'toutes-creatures', inclutAllies: true } },
+      effet: { type: 'degats', amount: 3, cible: 'toutes-creatures', inclutAllies: true, exclutSoi: true } },
     text: 'Fauchage. Envol.',
     flavor: 'Sa colère ne distingue pas les étendards.',
   },

@@ -100,19 +100,19 @@ test('les autres actions de moteur ne peuvent pas interrompre le choix', () => {
 
 test('l’IA du Duel choisit et résout un sort de renfort sans intervention humaine', async () => {
   const { choisirCarteIA } = await import('../src/games/rpgAI.js');
-  const d = partie(); d.pvp = false; d.tour = 'sorcier'; d.sorcier.or = cardById('veille-des-braises').cost; d.sorcier.main = ['veille-des-braises','veilleur-des-cendres']; d.sorcier.invocationNormaleJouee = true; d.sorcier.reserveAscension = [];
+  const d = partie(); d.pvp = false; d.tour = 'sorcier'; d.sorcier.or = cardById('veille-des-braises').cost; d.sorcier.main = ['veille-des-braises','ronin-du-soleil-rouge']; d.sorcier.invocationNormaleJouee = true; d.sorcier.reserveAscension = [];
   const choix = choisirCarteIA(d,'sorcier',{rng:()=>.5}); assert.equal(choix?.carteId,'veille-des-braises');
   assert.ok(rpgLancerMagie(d,'sorcier','veille-des-braises').ok);
-  assert.equal(d.sorcier.creatures[0].carteId,'veilleur-des-cendres'); assert.ok(!d.renfortChoixEnAttente);
+  assert.equal(d.sorcier.creatures[0].carteId,'ronin-du-soleil-rouge'); assert.ok(!d.renfortChoixEnAttente);
 });
 test('l’IA MOBA évalue le renfort et résout son choix', async () => {
   const { rpgMobaChoisirMagieIA, rpgMobaChoisirRechercheIA } = await import('../src/games/rpgMobaAI.js');
-  const d = partie(true); d.tour='sorcier'; d.sorcier.main=['veille-des-braises','veilleur-des-cendres']; d.moba.creaturesJouees.sorcier=true;
+  const d = partie(true); d.tour='sorcier'; d.sorcier.main=['veille-des-braises','ronin-du-soleil-rouge']; d.moba.creaturesJouees.sorcier=true;
   const choix=rpgMobaChoisirMagieIA(d,'sorcier'); assert.equal(choix?.id,'veille-des-braises');
   assert.ok(rpgMobaLancerMagie(d,'sorcier',choix.id).ok);
-  assert.equal(rpgMobaChoisirRechercheIA(d,'sorcier'),'veilleur-des-cendres');
-  assert.ok(rpgMobaResoudreRecherche(d,'sorcier','veilleur-des-cendres').ok);
-  assert.equal(d.sorcier.creatures[0].carteId,'veilleur-des-cendres');
+  assert.equal(rpgMobaChoisirRechercheIA(d,'sorcier'),'ronin-du-soleil-rouge');
+  assert.ok(rpgMobaResoudreRecherche(d,'sorcier','ronin-du-soleil-rouge').ok);
+  assert.equal(d.sorcier.creatures[0].carteId,'ronin-du-soleil-rouge');
 });
 for (const moba of [false, true]) test(`l’arrivée ciblée de la créature invoquée reste à choisir (${moba ? 'MOBA' : 'PvP'})`, async () => {
   const d=partie(moba); d.joueur.main=['chien-du-guet'];
