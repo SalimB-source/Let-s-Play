@@ -50,6 +50,8 @@ try {
     }
     if (!mobile) {
       assert.equal(await page.locator('.rpg-zones-mobile').first().isVisible(), false, 'pas de doublon sur PC');
+      assert.equal(await page.locator('.rpg-card-piles--player .rpg-card-pile__stack').count(), 2, 'piles PC conservées');
+      assert.ok(await page.locator('.rpg-card-piles--player .rpg-card-pile--graveyard img').isVisible());
       await context.close(); continue;
     }
     for (const camp of ['joueur', 'ennemi']) {
@@ -65,6 +67,19 @@ try {
       });
       console.log(`${width}×${height} ${camp}: ${JSON.stringify(m)}`);
 
+      const deck = plaque.locator('.rpg-zones-mobile__deck');
+      assert.equal(await deck.locator('img, [data-card-id]').count(), 0, 'aucune carte du deck révélée');
+      assert.equal(await deck.locator('.rpg-card-pile__card--back').count(), 3);
+      const dos = await deck.locator('.rpg-card-pile__card--top').evaluate(el => ({ background: getComputedStyle(el).backgroundImage, w: el.getBoundingClientRect().width, h: el.getBoundingClientRect().height }));
+      assert.match(dos.background, /url\(/, 'même dos illustré que sur PC');
+      assert.ok(dos.w >= 16 && dos.h >= 20, 'pile miniature visible');
+      const graveImg = plaque.locator('.rpg-zones-mobile__cimetiere img');
+      assert.equal(await graveImg.count(), camp === 'joueur' ? 1 : 0);
+      if (camp === 'joueur') {
+        await graveImg.evaluate(img => img.decode());
+        assert.ok(await graveImg.isVisible(), 'dernière carte du cimetière visible');
+        assert.match(await graveImg.getAttribute('src'), /viking-des-neiges\.jpg/);
+      }
       assert.equal(m.nested, 0); assert.deepEqual(m.counts, [camp === 'joueur' ? '2' : '0', '23']);
       assert.ok(m.grave.width >= 28 && m.grave.height >= 44, 'cible de cimetière tactile');
       if (height > width) {

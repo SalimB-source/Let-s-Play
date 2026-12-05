@@ -23,7 +23,16 @@ test('les deux zones mobiles affichent seulement les comptes publics et un vrai 
         assert.match(doc.querySelector('button').getAttribute('aria-label'), new RegExp(`cimetière ${adverse ? 'adverse' : 'personnel'} : ${cimetiere.length} cartes`));
         assert.equal(doc.querySelector('.rpg-zones-mobile__deck b').textContent, '23');
         assert.match(doc.querySelector('.rpg-zones-mobile__deck').getAttribute('aria-label'), /23 cartes/);
-        assert.equal(doc.querySelectorAll('img, [data-card-id]').length, 0, 'le deck n’expose aucune carte');
+        const deck = doc.querySelector('.rpg-zones-mobile__deck');
+        assert.equal(deck.querySelectorAll('img, [data-card-id]').length, 0, 'le deck n’expose aucune carte');
+        assert.equal(deck.querySelectorAll('.rpg-card-pile__card--back').length, 3, 'dos et empilement du PC');
+        const grave = doc.querySelector('.rpg-zones-mobile__cimetiere');
+        assert.equal(grave.querySelectorAll('img').length, cimetiere.length ? 1 : 0);
+        if (cimetiere.length) {
+          assert.equal(grave.querySelector('[data-card-id]').dataset.cardId, cimetiere.at(-1), 'dernière carte publique');
+          assert.match(grave.querySelector('img').src, /viking-des-neiges\.jpg/);
+        }
+        assert.equal(doc.querySelectorAll('.rpg-card-pile__stack').length, 2);
       } finally { dom.window.close(); }
     }
   } finally { await vite.close(); }
@@ -48,6 +57,7 @@ test('ouvrir le cimetière ne remonte pas vers le ciblage du sorcier et les comp
     assert.match(document.querySelector('button').getAttribute('aria-label'), /1 carte$/);
     assert.equal(document.querySelector('.rpg-zones-mobile__cimetiere b').textContent, '1');
     assert.equal(document.querySelector('.rpg-zones-mobile__deck b').textContent, '22');
+    assert.equal(document.querySelector('.rpg-zones-mobile__cimetiere [data-card-id]').dataset.cardId, 'chien-du-guet');
     await act(async () => document.querySelector('button').click());
     assert.equal(ouvertures, 2); assert.equal(ciblages, 0);
   } finally {
@@ -66,4 +76,10 @@ test('le duel branche chaque cimetière sur son camp et conserve un ciblage adve
   assert.match(css, /\.rpg-zones-mobile \{ display: none; \}/);
   assert.match(css, /\.rpg-battle\[data-scene="duel"\]\.rpg-battle--touch \.rpg-zones-mobile/);
   assert.match(css, /min-height: 44px/);
+});
+
+test('le rendu des piles est partagé avec le PC sans déplacer les commandes mobiles', () => {
+  assert.match(lire('RpgDuelPage.jsx'), /<RpgCardPileStack topCard=\{topCard\} drawToken=\{drawToken\}/);
+  assert.match(lire('RpgZonesMobile.jsx'), /<RpgCardPileStack topCard=\{cimetiere\.at\(-1\)\} \/>/);
+  assert.match(lire('RpgZonesMobile.jsx'), /<RpgCardPileStack \/>/);
 });
