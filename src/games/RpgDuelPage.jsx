@@ -6635,12 +6635,12 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                         aria-label={`Agrandir ${carte.name} — ${famille}${estTerrain || carte.cost == null ? '' : `, coût ${cardCostLabel(carte)}`}${verrouillee ? ', carte verrouillée' : ''}${prix !== null ? `, disponible pour ${creditsLisible(prix)} crédits` : ''}`}
                         onClick={() => onOpenCardPreview?.(carte)}
                       />
-                      {prix !== null && <span className="rpg-card-catalogue__prix" aria-hidden="true">{creditsLisible(prix)} ◈</span>}
                       <div
                         className={`rpg-card-catalogue__art ${cardFrameClass(carte)} ${cardMotifClass(carte)} ${classeBouclier(carte)}`}
                         style={cardFrameStyle(carte)}
                       >
                         <CatalogueCardFace carte={carte} exemplaires={exemplaires} verrouillee={verrouillee} />
+                        {prix !== null && <span className="rpg-card-catalogue__prix" aria-hidden="true">{creditsLisible(prix)} ◈</span>}
                       </div>
                     </article>
                   );

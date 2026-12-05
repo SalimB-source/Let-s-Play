@@ -1,16 +1,5 @@
-/** Le ninja samouraï des ombres — le tueur du Serment du Soleil rouge.
- *
- *  Un 3/1 pour 3, type Ninja · Samouraï, qui porte **Infiltration** (on ne le
- *  bloque pas, il ignore la priorité des Défenseurs) et **Harakiri 1**. Sa
- *  règle propre, la **Frappe de l'ombre** : quand il attaque une créature,
- *  celle-ci encaisse sans rendre le coup — ni riposte de mêlée, ni capacité
- *  « au blocage », ni **Contre-attaque**.
- *
- *  En duel classique, l'Infiltration le rend inblocable : il passe donc
- *  directement au sorcier. La Frappe de l'ombre se voit dès qu'il affronte une
- *  créature (combat individuel, voie MOBA, ou tout chemin qui l'oppose à un
- *  corps à corps) — ces tests prennent ce chemin-là.
- */
+/** Le ninja samouraï des ombres : Infiltration et Harakiri, sans effet
+ * autonome de frappe sans riposte après consommation d'Infiltration. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
@@ -74,15 +63,15 @@ test('la fiche : un 3/1 pour 3, Ninja · Samouraï, Infiltration et Harakiri 1',
   assert.equal(carte.typeLine, 'Créature — Humain · Ninja · Samouraï');
   assert.equal(carte.rarity, 'inhabituelle');
   assert.equal(carte.infiltration, true, 'Infiltration');
-  assert.equal(carte.frappeSansRiposte, true, 'Frappe de l’ombre');
+  assert.equal(carte.frappeSansRiposte, undefined, 'pas de capacité redondante');
   assert.equal(carte.honneur, 1, 'Harakiri 1');
   assert.equal(carte.distance, undefined, 'c’est un corps à corps, pas un tireur');
   assert.equal(carte.coupRapide, undefined, 'il ne porte pas l’Attaque ciblée');
   assert.equal(carte.contreAttaque, undefined, 'la Contre-attaque reste un mot-clé à part');
   assert.match(carte.text, /^Infiltration — /);
-  assert.match(carte.text, /Frappe de l’ombre — /);
-  assert.match(carte.text, /Contre-attaque\. /, 'le texte nomme l’exception Contre-attaque');
-  assert.match(carte.text, /Harakiri — /, 'la règle du Harakiri est rappelée sur la face');
+  assert.doesNotMatch(carte.text, /Frappe de l’ombre/);
+  assert.match(carte.text, /sans riposte sauf face à Clairvoyance/);
+  assert.match(carte.text, /Harakiri 1/);
   assert.ok(carte.flavor?.length > 0);
 });
 
@@ -99,13 +88,12 @@ test('la carte appartient au Serment du Soleil rouge et se collectionne', () => 
   assert.equal(cardArtId(carte), ID, 'sa peinture porte son identifiant');
 });
 
-test('ses trois pastilles : Infiltration, Frappe de l’ombre et Harakiri', () => {
+test('ses deux pastilles : Infiltration et Harakiri uniquement', () => {
   const cles = pastillesPourCarte(cardById(ID)).map((pastille) => pastille.cle);
-  assert.deepEqual(cles, ['infiltration', 'frappeSansRiposte', 'honneur']);
-  assert.equal(EFFET_LIBELLES.frappeSansRiposte, 'Frappe de l’ombre');
-  assert.ok(EFFET_ICONE.frappeSansRiposte, 'la pastille a son pictogramme');
-  assert.match(EFFET_DEFINITIONS.frappeSansRiposte, /Contre-attaque/,
-    'le volet déplié dit que la Contre-attaque ne part pas');
+  assert.deepEqual(cles, ['infiltration', 'honneur']);
+  assert.equal(EFFET_LIBELLES.frappeSansRiposte, undefined);
+  assert.equal(EFFET_ICONE.frappeSansRiposte, undefined);
+  assert.equal(EFFET_DEFINITIONS.frappeSansRiposte, undefined);
 });
 
 test('un deck Braise + Ténèbres l’accepte, deux exemplaires au plus', () => {
@@ -138,7 +126,7 @@ test('Infiltration : personne ne peut lui assigner un bloqueur', () => {
   assert.equal(res.raison, 'infiltration', 'le ninja ne se fait pas bloquer');
 });
 
-test('Frappe de l’ombre : la créature attaquée encaisse sans rendre le coup', () => {
+test('Infiltration : la créature attaquée encaisse sans rendre le coup', () => {
   const duel = partie();
   const ninja = poser(duel, 'joueur', ID);
   const cible = poser(duel, 'sorcier', 'chien-du-guet');

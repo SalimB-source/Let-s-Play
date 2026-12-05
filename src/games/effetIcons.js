@@ -43,7 +43,6 @@ export const EFFETS_SPRITE = `
   <symbol id="i-bouclier" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8.5v5M9.5 11h5"/></symbol>
   <symbol id="i-aura" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></symbol>
   <symbol id="i-resonance" viewBox="0 0 24 24"><path d="M8 3v9a4 4 0 0 0 8 0V3"/><path d="M12 16v5"/><path d="M5 7a6 6 0 0 0 0 8"/><path d="M19 7a6 6 0 0 1 0 8"/></symbol>
-  <symbol id="i-frappe-ombre" viewBox="0 0 24 24"><path d="M12 1.8 13.7 8.6 20.6 6.9 15.9 12 20.6 17.1 13.7 15.4 12 22.2 10.3 15.4 3.4 17.1 8.1 12 3.4 6.9 10.3 8.6z"/><circle cx="12" cy="12" r="1.6"/></symbol>
   <symbol id="i-honneur" viewBox="0 0 24 24"><path d="M22 2 10.5 11.5l2 2L22 2z"/><path d="m8.5 10.5 5 5M10 14l-6 6 1 1 6-6M3 20l2 2"/></symbol>
   <symbol id="i-pioche" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1"/></symbol>
   <symbol id="i-soin" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
@@ -111,7 +110,6 @@ export const EFFET_ICONE = {
   furie: 'i-furie',
   esquive: 'i-esquive',
   contreAttaque: 'i-contre-attaque',
-  frappeSansRiposte: 'i-frappe-ombre',
   envol: 'i-envol',
   rapidite: 'i-rapidite',
   coupRapide: 'i-coup-rapide',
@@ -237,7 +235,6 @@ export const EFFET_LIBELLES = {
   furie: 'Furie',
   esquive: 'Esquive',
   contreAttaque: 'Contre-attaque',
-  frappeSansRiposte: 'Frappe de l’ombre',
   envol: 'Envol',
   rapidite: 'Rapidité',
   coupRapide: 'Attaque ciblée',
@@ -349,7 +346,6 @@ export function pastillesPourCarte(carte) {
   if (carte.furie) ajouter('furie', 'Furie', Number(carte.furie) || null);
   if (carte.esquive) ajouter('esquive', 'Esquive', null);
   if (carte.contreAttaque || carte.donne?.contreAttaque) ajouter('contreAttaque', 'Contre-attaque');
-  if (carte.frappeSansRiposte || carte.donne?.frappeSansRiposte) ajouter('frappeSansRiposte', 'Frappe de l’ombre');
   if (carte.tenacite) ajouter('tenacite', 'Tenacité');
   if (carte.compagnie) {
     // La Compagnie se nomme par la tribu qu'elle compte : « Compagnie viking ».
@@ -528,7 +524,6 @@ const MOTIFS_LIGNE = [
   ['furie', /\bfurie\b/iu],
   ['esquive', /\besquive/iu],
   ['contreAttaque', /\bcontre[- ]attaque/iu],
-  ['frappeSansRiposte', /\bfrappe de l[’']ombre/iu],
   ['envol', /\benvol\b/iu],
   ['rapidite', /\brapidité/iu],
   ['coupRapide', /\battaque ciblée/iu],
@@ -687,7 +682,6 @@ export const EFFET_DEFINITIONS = {
   overkill: 'Quand elle touche une créature, les dégâts qui dépassent la défense de celle-ci atteignent aussi le sorcier adverse et, en Duel, la créature juste derrière la cible.',
   fauchage: 'En Duel, quand elle frappe une créature, elle inflige aussi la moitié des dégâts, arrondie à l’inférieur, aux créatures adverses adjacentes à la cible, diagonales comprises.',
   esquive: () => 'Toute créature a 8 % de chances de base d’esquiver une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé. Elle peut aussi esquiver la réplique lorsqu’elle attaque. Les effets alliés ne sont pas esquivés. Chaque Esquive imprimée ou accordée ajoute 8 points : par exemple 8 % de base + 8 % = 16 %.',
-  frappeSansRiposte: 'Quand elle attaque une créature, celle-ci ne riposte pas. Si cette frappe vient d’Infiltration, une cible avec Clairvoyance peut répondre.',
   contreAttaque: 'Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
   tenacite: 'Une fois par partie, quand elle meurt (sauf exilée ou sacrifiée), elle revient en jeu au prochain tour de son propriétaire avec 1 point de défense — son effet d’arrivée se déclenche de nouveau.',
   resonance: 'Tant qu’elle est en jeu, les créatures de sa famille gagnent le bonus indiqué sur la carte.',
@@ -746,7 +740,6 @@ const LIBELLES_IMPRIMES = [
   ['furie', 'Furie(?: \\d+)?'],
   ['esquive', 'Esquive'],
   ['contreAttaque', 'Contre-attaque'],
-  ['frappeSansRiposte', 'Frappe de l[’\']ombre'],
   ['tenacite', 'T[ée]nacité'],
   ['resonance', 'Résonance(?: samouraï|viking| vampire| djinn)?'],
   ['compagnie', 'Compagnie(?: viking| samouraï)?'],

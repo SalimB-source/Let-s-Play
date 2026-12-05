@@ -34,3 +34,16 @@ test('cinq colonnes et débords visibles sur la face et son conteneur, même ver
   assert.equal(style('.rpg-card-icones').bottom, 'auto');
   dom.window.close();
 });
+
+test('le vrai coût en or reste ancré sur l’illustration après chargement de rpg-or.css', () => {
+  const css = lire('rpg-battle.css') + lire('rpg-or.css');
+  const dom = new JSDOM(`<style>${css}</style><div class="rpg-battle"><div class="rpg-card-catalogue__art"><img><span class="rpg-mana-cost rpg-mana-cost--or"><b>5</b></span></div><span id="autre-cout" class="rpg-mana-cost rpg-mana-cost--or"><b>2</b></span></div>`, { virtualConsole: new VirtualConsole() });
+  try {
+    const cout = dom.window.getComputedStyle(dom.window.document.querySelector('.rpg-card-catalogue__art > .rpg-mana-cost'));
+    assert.equal(cout.position, 'absolute'); assert.equal(cout.top, '5%'); assert.equal(cout.left, '6%');
+    assert.equal(cout.bottom, 'auto'); assert.equal(cout.transform, 'none');
+    assert.equal(dom.window.getComputedStyle(dom.window.document.querySelector('#autre-cout')).position, 'relative', 'ne change pas les coûts hors catalogue');
+    const page = lire('RpgDuelPage.jsx');
+    assert.match(page, /<CatalogueCardFace carte=\{carte\} exemplaires=\{exemplaires\} verrouillee=\{verrouillee\} \/>\s*\{prix !== null && <span className="rpg-card-catalogue__prix"[^\n]+\n\s*<\/div>/, 'le prix d’achat est lui aussi dans la face');
+  } finally { dom.window.close(); }
+});

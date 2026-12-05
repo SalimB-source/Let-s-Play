@@ -97,7 +97,7 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
     flavor: 'Le premier shuriken annonce le second ; aucun des deux ne prévient.',
   }),
   carte({
-    id: 'ninja-samourai-des-ombres', infiltration: true, frappeSansRiposte: true,
+    id: 'ninja-samourai-des-ombres', infiltration: true,
     name: 'Ninja samouraï des ombres',
     cost: 3, atk: 3, def: 1, rarity: 'inhabituelle',
     // Le seul hybride du set : le serment du Soleil rouge pour la Braise, la
@@ -108,7 +108,7 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
     colors: ['braise', 'tenebres'],
     colorCost: { braise: 1, tenebres: 1 },
     typeLine: 'Créature — Humain · Ninja · Samouraï',
-    text: 'Infiltration — Il passe les lignes ; seules Infiltration et Clairvoyance peuvent le viser. Frappe de l’ombre — Il frappe sans riposte, sauf face à Clairvoyance. Harakiri 1.',
+    text: 'Infiltration — Ignore la priorité des Défenseurs. Seules les créatures avec Infiltration ou Clairvoyance peuvent le viser en combat ; les sorts, même alliés, ne peuvent pas le cibler tant qu’il a Infiltration. Il perd Infiltration dès la déclaration de sa première attaque, qui frappe sans riposte sauf face à Clairvoyance. Harakiri 1.',
     flavor: 'La braise le réchauffe, la nuit le cache : on ne le voit qu’une fois la gorge ouverte.',
   }),
   carte({

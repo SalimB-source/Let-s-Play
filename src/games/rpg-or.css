@@ -58,6 +58,18 @@
   right: auto;
   transform: none;
 }
+/* Catalogue : la pièce reste sur la peinture, jamais dans le flux sous
+   l'image. Même priorité que la règle d'or commune, chargée après la table. */
+.rpg-battle .rpg-card-catalogue__art > .rpg-mana-cost.rpg-mana-cost--or.rpg-mana-cost--or {
+  position: absolute;
+  z-index: 8;
+  top: 5%;
+  left: 6%;
+  right: auto;
+  bottom: auto;
+  margin: 0;
+  transform: none;
+}
 /* La face des sites est carrée et centrée dans une case verticale. */
 .rpg-battle :is(.card-row, .moba__slots) .rpg-card--site .rpg-mana-cost--or {
   top: calc(50% - 40cqw + 2px);
