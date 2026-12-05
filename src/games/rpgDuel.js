@@ -2340,9 +2340,6 @@ function creerEntiteCreature(carte, duel) {
     volDeVie: Boolean(carte.volDeVie),
     infiltration: Boolean(carte.infiltration),
     clairvoyance: Boolean(carte.clairvoyance),
-    // Frappe de l'ombre : sa frappe ne reçoit aucun coup en retour, même d'un
-    // porteur de Contre-attaque (voir `frappeSansRiposte` plus bas).
-    frappeSansRiposte: Boolean(carte.frappeSansRiposte),
     // Furie : l'état visible et la seule part d'attaque qu'il a ajoutée. Le
     // bonus est compté à part pour pouvoir le retirer sans toucher aux
     // autres renforts quand la créature retrouve sa DEF de base.
@@ -9117,7 +9114,7 @@ export function rpgAttaquerCreature(duel, cote, entiteId, cibleId) {
   const degatsAvantCombat = [];
   ajouterDegatsCapaciteAvantCombat(degatsAvantCombat, cote, carteAttaquant, cible, attaquant, 'attaque');
   ajouterDegatsCapaciteAvantCombat(degatsAvantCombat, autre(cote), carteCible, attaquant, cible, 'blocage');
-  // Une frappe de l'ombre ne reçoit aucun coup en retour, pas même la capacité
+  // Une attaque avec Infiltration ne reçoit aucun coup en retour, pas même la capacité
   // « au blocage » de sa victime.
   appliquerDegatsDeCombatSimultanes(duel, sansReponse
     ? degatsAvantCombat.filter((coup) => !(coup.cote === cote && coup.entiteId === attaquant.id))
@@ -10631,7 +10628,7 @@ export function rpgLancerAttaque(
         attaquant.id,
       );
 
-      // Une frappe de l'ombre ne reçoit aucun coup en retour : le bloqueur
+      // Une attaque avec Infiltration ne reçoit aucun coup en retour : le bloqueur
       // encaisse sans rendre, même s'il porte une riposte.
       if (!frappeSansReponse(attaquant, bloqueur)) {
         enregistrerDegatsCombat(
@@ -10975,7 +10972,7 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
       const coupsAvantCombat = [];
       if (!estGelee(attaquant)) ajouterDegatsCapaciteAvantCombat(coupsAvantCombat, cote, duelCardById(attaquant.carteId), cible, attaquant, 'attaque-bloquee');
       if (!estGelee(cible)) ajouterDegatsCapaciteAvantCombat(coupsAvantCombat, adv, duelCardById(cible.carteId), attaquant, cible, 'blocage');
-      // Une frappe de l'ombre ne reçoit rien : la capacité « au blocage » de
+      // Une attaque avec Infiltration ne reçoit rien : la capacité « au blocage » de
       // la victime ne le touche pas, ses propres déclencheurs restent entiers.
       if (sansReponse) {
         for (let i = coupsAvantCombat.length - 1; i >= 0; i -= 1) {

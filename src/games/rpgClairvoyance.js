@@ -13,9 +13,9 @@ export function peutViserEnCombat(attaquant, cible) {
   return Boolean(attaquant && cible && (!cible.infiltration || attaquant.infiltration || possedeClairvoyance(attaquant)));
 }
 
-/** Une frappe de l'ombre imprimée reste indépendante, sauf si son porteur a
- * Infiltration : dans ce cas Clairvoyance permet bien à la cible de répondre. */
+/** La frappe sans riposte appartient uniquement à Infiltration. L'attaque
+ * annoncée conserve son instantané, mais un ancien champ de sauvegarde
+ * `frappeSansRiposte` ne doit pas accorder une protection permanente. */
 export function frappeSansReponse(attaquant, defenseur) {
-  if (!attaquant) return false;
-  return attaquant.infiltration ? !possedeClairvoyance(defenseur) : Boolean(attaquant.frappeSansRiposte);
+  return Boolean(attaquant?.infiltration && !possedeClairvoyance(defenseur));
 }
