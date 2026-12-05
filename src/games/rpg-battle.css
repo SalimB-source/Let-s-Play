@@ -2917,7 +2917,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 .card-table--plateau-champ-de-bataille-viking { background-color: #60778b; }
 .card-table--plateau-cour-de-l-empereur {
-  background-color: #608280;
+  background-color: #5c594f;
 }
 .card-table--plateau-cour-de-l-empereur::before {
   content: '';
@@ -3007,7 +3007,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-plateau-moitie--plateau-ruines-de-tipaza { background-color: #9d9179; }
 .rpg-plateau-moitie--plateau-village-viking { background-color: #b5b0ad; }
 .rpg-plateau-moitie--plateau-champ-de-bataille-viking { background-color: #60778b; }
-.rpg-plateau-moitie--plateau-cour-de-l-empereur { background-color: #608280; }
+.rpg-plateau-moitie--plateau-cour-de-l-empereur { background-color: #5c594f; }
 .rpg-plateau-moitie--plateau-desert-de-verre { background-color: #9aa48a; }
 .rpg-plateau-moitie--plateau-abysses-phosphorescentes { background-color: #adc1b8; }
 .rpg-plateau-moitie--plateau-iles-celestes { background-color: #50636b; }

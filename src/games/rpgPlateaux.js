@@ -136,9 +136,9 @@ export const RPG_PLATEAUX = [
   {
     id: 'cour-de-l-empereur',
     nom: 'La Cour de l’Empereur',
-    lieu: 'Kyō, la cour d’honneur du palais impérial',
-    fichier: 'plateau-cour-de-l-empereur.jpg',
-    resume: 'Une peinture japonaise : le grand parvis de gravier ratissé et ses cercles concentriques, vide au milieu, que gardent la véranda du trône aux tuiles turquoise et ses colonnes vermillon, les galeries couvertes des bords, les portes du palais, les lanternes de pierre, le tambour laqué, les bannières impériales, le bassin à l’eau claire, les pins et les cerisiers en fleurs. Le milieu de la cour reste vide : c’est là que les cartes se posent.',
+    lieu: 'Kyō, une ancienne cour de duel à ciel ouvert',
+    fichier: 'plateau-cour-de-l-empereur-v2.jpg',
+    resume: 'Une cour japonaise sans bâtiment, vue de dessus : de grandes dalles de pierre patinées, riches en fissures, en grains et en aspérités, alternent avec du gravier ratissé. Quelques pierres moussues, des branches de pins, des pétales de cerisier et une lanterne de pierre bordent le terrain. Le centre reste plat et dégagé pour poser les cartes.',
   },
   // Les deux terrains des Ténèbres : le plateau du désert égyptien, dehors, et
   // la salle du trône du palais, dedans. Le set `balance-des-heures` (doc 16)
@@ -261,8 +261,8 @@ export const RPG_PLATEAUX_PAR_DECK = {
   'maree-des-abysses': 'ruines-de-tipaza',
   // Le Nord : le Serment des Neuf Hivers se bat sur la place du village viking.
   'serment-des-neuf-hivers': 'village-viking',
-  // L'Est : le Serment du Soleil rouge reçoit dans la cour de l'Empereur, le
-  // grand parvis de gravier ratissé que garde le palais impérial.
+  // L'Est : le Serment du Soleil rouge reçoit dans la cour de l'Empereur,
+  // une ancienne cour japonaise à ciel ouvert, au sol de pierre et de gravier.
   'serment-du-soleil-rouge': 'cour-de-l-empereur',
   // Les Ténèbres ont désormais leurs deux terrains : le dehors du set
   // `balance-des-heures` (la Nécropole des dalles, le plateau du désert) et le
@@ -404,7 +404,7 @@ export function plateauParId(id) {
  * et servie depuis `public/profil/plateaux/`. Le fond pleine taille, lui, reste
  * celui de la table : la vignette ne remplace rien.
  */
-export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-4';
+export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-5';
 
 /** Le côté long de la vignette d'un plateau, en pixels — 3:2 comme les fonds,
  * pour une tuile de 104 px CSS nette à 2×. */

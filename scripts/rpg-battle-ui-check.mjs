@@ -1043,7 +1043,7 @@ assert.match(plateauxSource, /id: 'village-viking'[\s\S]*?fichier: 'plateau-vill
   'Le Village Viking est un plateau déclaré, avec son fond dans public/');
 assert.match(plateauxSource, /id: 'ruines-de-tipaza'[\s\S]*?fichier: 'plateau-ruines-de-tipaza-v2\.jpg'/,
   'les ruines romaines de Tipaza sont un plateau déclaré, avec son fond dans public/');
-assert.match(plateauxSource, /id: 'cour-de-l-empereur'[\s\S]*?fichier: 'plateau-cour-de-l-empereur\.jpg'/,
+assert.match(plateauxSource, /id: 'cour-de-l-empereur'[\s\S]*?fichier: 'plateau-cour-de-l-empereur-v2\.jpg'/,
   'la cour de l’Empereur est un plateau déclaré, avec sa peinture japonaise dans public/');
 assert.match(plateauxSource, /'serment-du-soleil-rouge': 'cour-de-l-empereur'/,
   'le deck du Serment du Soleil rouge se bat dans la cour de l’Empereur');
