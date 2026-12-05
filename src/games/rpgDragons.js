@@ -6,7 +6,7 @@ export const RPG_DRAGONS_CREATURES = [
     envol: true, butin: true, infiltration: true,
     activation: { nom: 'Éveil des tombeaux', cible: 'aucune', uneFoisParMatch: true,
       effet: { type: 'reanimation', coutMax: 4 } },
-    text: 'Envol. Butin. Infiltration. Activation (une fois par présence) : renvoyez en jeu une créature de coût 4 ou moins choisie dans votre cimetière.',
+    text: 'Envol. Butin. Infiltration.',
     flavor: 'Sous les dunes, il veille sur ce qui lui appartient encore.',
   },
   {
@@ -15,7 +15,7 @@ export const RPG_DRAGONS_CREATURES = [
     fauchage: true, envol: true,
     activation: { nom: 'Colonne de braises', cible: 'aucune', uneFoisParMatch: true, zoneCarteId: 'dragon-du-brasier',
       effet: { type: 'degats', amount: 3, cible: 'toutes-creatures', inclutAllies: true } },
-    text: 'Fauchage. Envol. Activation (une fois par présence) : inflige 3 dégâts aux créatures de la colonne choisie, y compris les alliées et lui-même s’il s’y trouve.',
+    text: 'Fauchage. Envol.',
     flavor: 'Sa colère ne distingue pas les étendards.',
   },
   {
@@ -23,7 +23,7 @@ export const RPG_DRAGONS_CREATURES = [
     cost: 5, atk: 4, def: 4, rarity: 'rare', typeLine: 'Créature — Drake',
     rapidite: true, clairvoyance: true, envol: true,
     activation: { nom: 'Déni des marées', cible: 'aucune', uneFoisParMatch: true, effet: { type: 'contresort', cible: 'carte' } },
-    text: 'Rapidité. Clairvoyance. Envol. Effet de réponse (une fois par présence) : contre une carte annoncée par l’adversaire.',
+    text: 'Rapidité. Clairvoyance. Envol.',
     flavor: 'Il voit le sort avant que la vague ne se lève.',
   },
   {
@@ -31,7 +31,7 @@ export const RPG_DRAGONS_CREATURES = [
     cost: 7, atk: 6, def: 6, rarity: 'mythique', typeLine: 'Créature — Dragon',
     envol: true, malediction: { atk: 2, def: 0 },
     activation: { nom: 'Souffle dévorant', cible: 'aucune', uneFoisParMatch: true, effet: { type: 'souffle-drain', amount: 3 } },
-    text: 'Envol. Malédiction 2. Activation (une fois par présence) : inflige 3 dégâts au sorcier adverse et vous fait gagner 3 PV.',
+    text: 'Envol. Malédiction 2.',
     flavor: 'Sous ses ailes, même les vivants retiennent leur souffle.',
   },
   {
@@ -40,7 +40,7 @@ export const RPG_DRAGONS_CREATURES = [
     envol: true, overkill: true, furie: 2,
     activation: { nom: 'Éclat du cœur gelé', cible: 'creature', uneFoisParMatch: true, blessureSoi: 1,
       effet: { type: 'degats', amount: 2, cible: 'creature', gel: true } },
-    text: 'Envol. Overkill. Furie 2. Activation (une fois par présence) : s’inflige 1 dégât, puis inflige 2 dégâts à une créature ciblée et la gèle.',
+    text: 'Envol. Overkill. Furie 2.',
     flavor: 'Une fêlure dans son cœur suffit à réveiller l’hiver.',
   },
 ];

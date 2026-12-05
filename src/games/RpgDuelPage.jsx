@@ -113,6 +113,8 @@ import './rpg-main-eventail-mobile.css';
 import './rpg-main-eventail-pc.css';
 import './rpg-rail-identite-pc.css';
 import { ManaCost, RpgGoldCounter } from './RpgOr.jsx';
+import RpgZonesMobile from './RpgZonesMobile.jsx';
+import './rpg-zones-mobile.css';
 import { rpgProchainRevenuOr } from './rpgRevenuOr.js';
 import { CompteurCarte, PlaqueVie } from './RpgVieCompteurs.jsx';
 import useRpgMythicImpact from './useRpgMythicImpact.js';
@@ -15089,7 +15091,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         aria-busy={carteEnVol ? 'true' : undefined}
         style={{
           backgroundImage: `url(${import.meta.env.BASE_URL}${plateau.fichier})`,
-          '--rpg-frontiere': `${territoire.frontiere}%`,
+          '--rpg-frontiere': vainqueur ? `${territoire.frontiere}%` : `calc(${territoire.frontiere}% + var(--rpg-ligne-milieu-decalage, 0px))`,
         }}
         aria-label={plateauDecoupe
           ? `Table de jeu du duel de sorciers — ${plateauAdverse.nom} côté sorcier, ${plateau.nom} côté joueur — territoire joueur ${territoire.partJoueur} %`
@@ -15402,18 +15404,20 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           />
         </div>
 
-        <button type="button" className={`rpg-wizard-plate rpg-wizard-plate--ennemi${(cibleEnCours && (sorcierEstCibleDuSort || arriveeViseSorcierEnAttente)) || (!combatCollectif && phase && choixIndividuel.directe) || porteeSurvol?.directe ? ' is-ciblable' : ''}${sortJoue?.cible.targetPlate === 'sorcier' ? ' is-spell-target' : ''}${classeSoinPlaque(soinSorcier)}`} onClick={cliquerSorcier}
+        <div role="group" className={`rpg-wizard-plate rpg-wizard-plate--ennemi${(cibleEnCours && (sorcierEstCibleDuSort || arriveeViseSorcierEnAttente)) || (!combatCollectif && phase && choixIndividuel.directe) || porteeSurvol?.directe ? ' is-ciblable' : ''}${sortJoue?.cible.targetPlate === 'sorcier' ? ' is-spell-target' : ''}${classeSoinPlaque(soinSorcier)}`} onClick={cliquerSorcier}
           data-tutorial-target={cibleTutoriel('opponent-health') ? 'opponent-health' : undefined}
           data-soin={soinSorcier ? soinSorcier.montant : undefined}
           data-menace-letale={menaceLetaleActive ? 'true' : undefined}
           title={modePvp ? nomSorcierAdverse : 'Le sorcier adverse'}
           aria-label={`${nomSorcierAdverse} : ${duel.sorcier.pv} points de vie, ${duel.sorcier.or ?? 0} pièces d’or${duel.sorcier.bouclier ? `, ${duel.sorcier.bouclier} de bouclier` : ''}`}>
+          <button type="button" className="rpg-wizard-plate__cible-adverse" aria-label={`Viser ${nomSorcierAdverse} — ${duel.sorcier.pv} points de vie`} />
           <span className={`rpg-wizard-plate__avatar rpg-wizard-plate__avatar--ennemi${eclatementPlateauEnnemi ? ' is-eclatant' : ''}`} data-scene-avatar="ennemi" aria-hidden="true">{!vainqueur && rpgVieCritique(duel.sorcier.pv, duel.sorcier.pvMax) && <span className="rpg-avatar-alerte-vie" />}<img src={avatarPlateauAdverse} data-personnage={personnageSorcier ?? undefined} alt="" />{eclatementPlateauEnnemi && <RpgAvatarEclatement image={avatarPlateauAdverse} camp="ennemi" replique={repliqueAdverse} />}</span>
           <RpgGoldCounter cote="sorcier" montant={duel.sorcier.or ?? 0} label="Or adverse" /><span className="rpg-wizard-plate__enemy-name">{nomSorcierAdverse}</span>
           <span className="rpg-wizard-plate__identity">
             <strong>{modePvp ? nomSorcierAdverse : etageHistoire ? etageHistoire.nom : tutorielActif ? 'SORCIER D’ENTRAÎNEMENT' : 'LE SORCIER'}</strong>
             <small>{etageHistoire ? etageHistoire.fonction : tutorielActif ? 'Partie guidée · sans pression' : `${deckAdverseAffiche.name} · ${deckColorLabel(deckAdverseAffiche)}`}</small>
           </span>
+          <RpgZonesMobile cimetiere={duel.sorcier.cimetiere} deckCount={nbDeckAdverse} adverse onOpenGraveyard={() => ouvrirCimetiere('sorcier')} />
           <PlaqueVie
             pv={duel.sorcier.pv}
             pvMax={duel.sorcier.pvMax}
@@ -15430,7 +15434,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           )}
           <span className="rpg-wizard-plate__zones"><span className="rpg-wizard-plate__zone">Main · {nbMainAdverse}</span><span className="rpg-mobile-zones"><span className="rpg-wizard-plate__zone-sep"> · </span><span className="rpg-wizard-plate__zone">Paquet {nbDeckAdverse}</span><span className="rpg-wizard-plate__zone-sep"> · </span><span className="rpg-wizard-plate__zone">Cimetière {duel.sorcier.cimetiere.length}<RpgBrumeCimetiere cartes={duel.sorcier.cimetiere} /></span></span></span>
           {soinSorcier && <EclatSoin key={soinSorcier.token} />}
-        </button>
+        </div>
         <div className="rpg-table-zones rpg-table-zones--ennemi" role="group" aria-label={`Zones adverses : main ${nbMainAdverse}, paquet ${nbDeckAdverse}, cimetière ${duel.sorcier.cimetiere.length}`}>
           <span className="rpg-table-zones__item">Main <b>{nbMainAdverse}</b></span>
           <span className="rpg-table-zones__item"><span className="rpg-table-zones__long">Paquet</span><span className="rpg-table-zones__court" aria-hidden="true">Paq</span> <b>{nbDeckAdverse}</b></span>
@@ -16130,6 +16134,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           <span className={`rpg-wizard-plate__avatar rpg-wizard-plate__avatar--joueur${eclatementPlateauJoueur ? ' is-eclatant' : ''}`} data-scene-avatar="joueur" aria-hidden="true">{!vainqueur && rpgVieCritique(duel.joueur.pv, duel.joueur.pvMax) && <span className="rpg-avatar-alerte-vie" />}<img src={avatarPlateauJoueur} alt="" />{eclatementPlateauJoueur && <RpgAvatarEclatement image={avatarPlateauJoueur} camp="joueur" replique={repliqueJoueur} />}</span>
           <RpgGoldCounter cote="joueur" montant={duel.joueur.or ?? 0} label="Votre or" prochainRevenu={rpgProchainRevenuOr(duel)} /><span className="rpg-wizard-plate__profile-name">{nomJoueurAffiche}</span>
           <span className="rpg-wizard-plate__identity"><strong>{modePvp ? nomJoueurAffiche : 'VOUS'}</strong><small>{deckJoueurAffiche.name} · {deckColorGlyph(deckJoueurAffiche)} {deckColorLabel(deckJoueurAffiche)}</small></span>
+          <RpgZonesMobile cimetiere={duel.joueur.cimetiere} deckCount={nbDeckJoueur} onOpenGraveyard={() => ouvrirCimetiere('joueur')} />
           <PlaqueVie
             pv={duel.joueur.pv}
             pvMax={duel.joueur.pvMax}

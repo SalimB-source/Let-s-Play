@@ -315,3 +315,11 @@ test('Soif : le Vol de vie accordé soigne réellement lors du combat', () => {
   assert.equal(d.joueur.pv, 10 + Math.ceil(attaque / 2));
   rpgFinDeTour(d); assert.equal(creature.volDeVie, false);
 });
+
+// Les règles activées sont déjà décrites par RpgActivationDescription.
+for (const dragon of RPG_DRAGONS_CREATURES) test(`${dragon.id} : pas de doublon imprimé de l’effet activé`, () => {
+  assert.doesNotMatch(dragon.text, /activation|effet de réponse/i);
+  assert.doesNotMatch(effetsDetailles(cardById(dragon.id)).texte, /activation|effet de réponse/i);
+  assert.ok(dragon.activation);
+  assert.ok(texteActivation(cardById(dragon.id)).length > 20);
+});
