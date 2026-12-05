@@ -1147,7 +1147,6 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'guerrier-au-bouclier-rond',
-    activation: { nom: 'Parade de verre', cible: 'creature-amie', uneFoisParMatch: true, effet: { type: 'bouclier', amount: 1, cible: 'creature-amie' } },
     name: 'Guerrier au bouclier rond',
     element: 'neige',
     cost: 2,
@@ -1157,8 +1156,9 @@ export const RPG_CREATURE_CARDS = [
     typeLine: 'Créature — Guerrier viking',
     art: 'guerrier-au-bouclier-rond',
     defenseur: true,
+    aura: { type: 'buff-autres', atk: 0, def: 1, camps: 'camp' },
     blocage: { chance: 0.08, def: 2 },
-    text: 'Défenseur. Blocage — Quand une attaque adverse le cible, 8 % de chances de gagner +2 DEF jusqu’à la fin du tour.',
+    text: 'Aura — Vos créatures alliées adjacentes gagnent +0/+1 tant que le Guerrier est en jeu. Défenseur. Blocage — Quand une attaque adverse le cible, 8 % de chances de gagner +2 DEF jusqu’à la fin du tour.',
     flavor: 'Il ne recule pas : il glisse — et le coup reçu le durcit.',
   },
   {
