@@ -47,3 +47,29 @@ test('le vrai coût en or reste ancré sur l’illustration après chargement de
     assert.match(page, /<CatalogueCardFace carte=\{carte\} exemplaires=\{exemplaires\} verrouillee=\{verrouillee\} \/>\s*\{prix !== null && <span className="rpg-card-catalogue__prix"[^\n]+\n\s*<\/div>/, 'le prix d’achat est lui aussi dans la face');
   } finally { dom.window.close(); }
 });
+
+
+test('le format 4:5 du catalogue ne dépend pas de la hauteur native des illustrations', () => {
+  const css = lire('rpg-battle.css');
+  const fixture = ['creature', 'magie', 'terrain', 'arme', 'site'].map((type, i) => `
+    <article class="rpg-card-catalogue__card rpg-card-catalogue__card--${type}${i % 2 ? ' is-locked' : ''}">
+      <div class="rpg-card-catalogue__art"><img width="848" height="1264"></div>
+    </article>`).join('');
+  const dom = new JSDOM(`<style>${css}</style><div class="rpg-battle"><div class="rpg-card-catalogue__grid">${fixture}</div></div>`, { virtualConsole: new VirtualConsole() });
+  try {
+    for (const face of dom.window.document.querySelectorAll('.rpg-card-catalogue__art')) {
+      const style = dom.window.getComputedStyle(face);
+      assert.equal(style.aspectRatio, '4 / 5');
+      assert.equal(style.boxSizing, 'border-box');
+      assert.equal(style.width, '100%');
+      assert.equal(parseFloat(style.minHeight), 0);
+      assert.equal(style.flexGrow, '0'); assert.equal(style.flexShrink, '0');
+      const img = dom.window.getComputedStyle(face.querySelector('img'));
+      assert.equal(img.position, 'absolute', 'la peinture ne participe pas à la hauteur du conteneur');
+      assert.equal(parseFloat(img.inset), 0);
+      assert.equal(img.width, '100%'); assert.equal(img.height, '100%');
+      assert.equal(img.objectFit, 'cover');
+      assert.equal(style.overflow, 'visible', 'les pierres d’effets ne sont pas coupées');
+    }
+  } finally { dom.window.close(); }
+});
