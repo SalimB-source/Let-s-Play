@@ -106,32 +106,14 @@ export const RPG_TABLE_SCENE_THEMES = Object.freeze({
   // Le grand désert : soleil rasant, sable soufflé, ombres de nuages.
   'erg-du-sahara': theme({
     key: '#fff0c8', keyIntensity: 0.55, keyDirection: [-0.85, 0.5, 0.9], relief: 1.5, roughness: 0.96,
-    // La peinture sans ses objets (`plateau-erg-du-sahara-vide.jpg`), puis les
-    // objets au même endroit. `u`/`v` : l'origine de l'objet dans l'image
-    // peinte (0–1, `v` vers le bas) ; `size` : sa longueur en largeur d'image ;
-    // `angle` : où pointe son grand axe, en degrés depuis la droite.
-    plaque: 'plateau-erg-du-sahara-vide.jpg',
-    objets: [
-      { kind: 'lanterne', u: 0.0574, v: 0.9234, size: 0.217, angle: 63 },
-      { kind: 'gourde', u: 0.26, v: 0.9866, size: 0.16, angle: 126 },
-      { kind: 'galets', u: 0.8482, v: 0.8087, size: 0.089, angle: 0 },
-      { kind: 'bol', u: 0.9216, v: 0.8756, size: 0.097, angle: 0 },
-      { kind: 'corde', u: 0.9566, v: 0.1818, size: 0.092, angle: 0 },
-    ],
+    // La peinture 4K contient ses accessoires : ne pas réafficher la vieille plaque ni doubler les objets.
     particles: motes({ count: 80, color: '#f6d9a0', size: 0.03, opacity: 0.5, vx: 0.32, vy: 0.012, sway: 0.05, swayHz: 0.6, z: 0.5, zSpread: 0.4 }),
     overlay: { kind: 'ombre', color: '#3a2410', opacity: 0.16, speed: 0.011, scale: 1.6 },
   }),
   // Le lit d'oued : même vent, poussière plus rouge, moins dense.
   'caravane-de-gourara': theme({
     key: '#ffdcb0', keyIntensity: 0.54, keyDirection: [-0.8, 0.55, 0.9], relief: 1.4, roughness: 0.96,
-    // Outre, corde, compas et tapis roulé : reconstruits en 3D sur la plaque vide.
-    plaque: 'plateau-caravane-de-gourara-vide.jpg',
-    objets: [
-      { kind: 'tapis', u: 0.446, v: 0.033, size: 0.332, angle: -4 },
-      { kind: 'corde', u: 0.805, v: 0.26, size: 0.13, angle: 90 },
-      { kind: 'compas', u: 0.722, v: 0.819, size: 0.148, angle: 50 },
-      { kind: 'gourde', u: 0.402, v: 1, size: 0.243, angle: 143 },
-    ],
+    // La peinture 4K contient ses accessoires : ne pas réafficher la vieille plaque ni doubler les objets.
     particles: motes({ count: 56, color: '#e8b98a', size: 0.03, opacity: 0.45, vx: 0.24, vy: 0.01, sway: 0.05, swayHz: 0.5, z: 0.5, zSpread: 0.4 }),
     overlay: { kind: 'ombre', color: '#3b1d10', opacity: 0.15, speed: 0.009, scale: 1.4 },
   }),
@@ -157,7 +139,7 @@ export const RPG_TABLE_SCENE_THEMES = Object.freeze({
     particles: motes({ count: 44, color: '#f1ead8', size: 0.026, opacity: 0.45, vx: 0.14, vy: 0.04, sway: 0.12, swayHz: 0.3 }),
     overlay: { kind: 'ombre', color: '#26333a', opacity: 0.15, speed: 0.014, scale: 1.8 },
   }),
-  // Le village viking : vu à vol d'oiseau sous la neige qui tombe, la grande
+  // Le village viking : vu strictement de dessus, place élargie, sous la neige qui tombe, la grande
   // place dégagée au milieu et les deux braseros enflammés en bas à droite.
   // Aucun objet 3D : la halle du Jarl, les maisons longues, les boucliers
   // ronds, les stèles runiques, les tonneaux, la corde et les sapins sont
@@ -165,8 +147,8 @@ export const RPG_TABLE_SCENE_THEMES = Object.freeze({
   'village-viking': theme({
     ambient: '#f2f7ff', key: '#e5f1ff', keyIntensity: 0.52, keyDirection: [-0.5, 0.7, 1], relief: 1.15, roughness: 0.78,
     lights: [
-      light({ color: '#ff9e42', intensity: 2.1, distance: 3.8, x: 0.43, y: -0.64, z: 0.75, flicker: 0.28 }),
-      light({ color: '#ff9e42', intensity: 2.1, distance: 3.8, x: 0.67, y: -0.64, z: 0.75, flicker: 0.28 }),
+      light({ color: '#ff9e42', intensity: 2.1, distance: 3.8, x: 0.78, y: -0.60, z: 0.75, flicker: 0.28 }),
+      light({ color: '#ff9e42', intensity: 2.1, distance: 3.8, x: 0.68, y: -0.79, z: 0.75, flicker: 0.28 }),
     ],
     particles: motes({ count: 90, color: '#ffffff', size: 0.038, opacity: 0.8, vx: 0.04, vy: -0.16, sway: 0.18, swayHz: 0.3, z: 1.1, zSpread: 0.8 }),
     overlay: { kind: 'ombre', color: '#1d2f45', opacity: 0.12, speed: 0.01, scale: 1.7 },
@@ -248,30 +230,13 @@ export const RPG_TABLE_SCENE_THEMES = Object.freeze({
       light({ color: '#ffc874', intensity: 2.4, x: 0.5, y: -0.3, orbit: 0.5, orbitHz: -0.028, pulse: 0.2 }),
     ],
     particles: motes({ count: 64, color: '#c9fff4', size: 0.028, opacity: 0.7, additive: true, vx: 0.05, vy: 0.02, sway: 0.2, swayHz: 0.5, z: 0.7 }),
-    // Cinq roses de verre, l'astrolabe, la corde et l'outre (plaque sans eux).
-    plaque: 'plateau-desert-de-verre-vide.jpg',
-    objets: [
-      { kind: 'rose-rouge', u: 0.022, v: 0.105, size: 0.105, angle: 20 },
-      { kind: 'rose-verte', u: 0.102, v: 0.091, size: 0.109, angle: 70 },
-      { kind: 'rose-verte', u: 0.077, v: 0.239, size: 0.119, angle: 140 },
-      { kind: 'rose-rose', u: 0.013, v: 0.306, size: 0.077, angle: 200 },
-      { kind: 'rose-mauve', u: 0.188, v: 0.091, size: 0.056, angle: 100 },
-      { kind: 'astrolabe', u: 0.941, v: 0.189, size: 0.169, angle: 0 },
-      { kind: 'corde-chanvre', u: 0.013, v: 0.808, size: 0.219, angle: 90 },
-      { kind: 'gourde', u: 0.976, v: 1, size: 0.306, angle: 115 },
-    ],
+    // Nouvelle peinture complète : aucun ancien accessoire ni ancienne plaque 3D superposé.
     overlay: null,
   }),
   // Sous la mer : caustiques qui dansent, bulles qui montent.
   'abysses-phosphorescentes': theme({
     ambient: '#e6fff8', key: '#dffff5', keyIntensity: 0.46, relief: 1.5, roughness: 0.55,
-    // La manta et l'anneau de coquillages du centre, reconstruits. `angle` : où
-    // pointe la queue de la manta ; l'anneau est de révolution.
-    plaque: 'plateau-abysses-phosphorescentes-vide.jpg',
-    objets: [
-      { kind: 'manta', u: 0.9407, v: 0.2248, size: 0.168, angle: 48 },
-      { kind: 'anneau-coquillages', u: 0.4994, v: 0.5002, size: 0.325, angle: 0 },
-    ],
+    // Nouvelle peinture complète : aucun ancien accessoire ni ancienne plaque 3D superposé.
     lights: [
       light({ color: '#74fff0', intensity: 2.2, x: 0, y: 0, orbit: 0.65, orbitHz: 0.04, pulse: 0.25 }),
     ],
@@ -353,31 +318,7 @@ export const RPG_TABLE_SCENE_THEMES = Object.freeze({
       light({ color: '#b782ff', intensity: 2.6, x: 0.55, y: -0.45, orbit: 0.45, orbitHz: -0.022, pulse: 0.3, pulseHz: 0.1 }),
     ],
     particles: motes({ count: 70, color: '#f4fbff', size: 0.03, opacity: 0.75, additive: true, vx: 0.02, vy: -0.05, sway: 0.2, swayHz: 0.25, z: 1 }),
-    // Les sapins et les petits rochers des berges, et la corde. Les berges de
-    // roche et la lanterne, coupées par le bord, restent peintes.
-    plaque: 'plateau-iles-celestes-vide.jpg',
-    objets: [
-      { kind: 'sapin', u: 0.1040, v: 0.9675, size: 0.071, angle: 0 },
-      { kind: 'sapin', u: 0.1977, v: 0.9579, size: 0.094, angle: 47 },
-      { kind: 'sapin', u: 0.3023, v: 0.9474, size: 0.115, angle: 94 },
-      { kind: 'sapin', u: 0.4228, v: 0.9684, size: 0.087, angle: 141 },
-      { kind: 'sapin', u: 0.0287, v: 0.0172, size: 0.071, angle: 188 },
-      { kind: 'sapin', u: 0.1142, v: 0.0354, size: 0.097, angle: 235 },
-      { kind: 'sapin', u: 0.1862, v: 0.0153, size: 0.066, angle: 282 },
-      { kind: 'sapin', u: 0.2742, v: 0.0191, size: 0.038, angle: 329 },
-      { kind: 'sapin', u: 0.3559, v: 0.0421, size: 0.105, angle: 16 },
-      { kind: 'sapin', u: 0.4273, v: 0.0249, size: 0.061, angle: 63 },
-      { kind: 'sapin', u: 0.6505, v: 0.0383, size: 0.097, angle: 110 },
-      { kind: 'sapin', u: 0.7781, v: 0.0287, size: 0.066, angle: 157 },
-      { kind: 'rocher', u: 0.9075, v: 0.1646, size: 0.059, angle: 20 },
-      { kind: 'rocher', u: 0.9101, v: 0.1933, size: 0.038, angle: 91 },
-      { kind: 'rocher', u: 0.9298, v: 0.2325, size: 0.031, angle: 162 },
-      { kind: 'rocher', u: 0.1435, v: 0.8660, size: 0.041, angle: 233 },
-      { kind: 'rocher', u: 0.1358, v: 0.8919, size: 0.020, angle: 304 },
-      { kind: 'rocher', u: 0.1505, v: 0.9120, size: 0.023, angle: 15 },
-      { kind: 'rocher', u: 0.0791, v: 0.9234, size: 0.031, angle: 86 },
-      { kind: 'corde', u: -0.005, v: 0.876, size: 0.125, angle: -83 },
-    ],
+    // Nouvelle peinture complète : aucun ancien accessoire ni ancienne plaque 3D superposé.
     overlay: null,
   }),
 });

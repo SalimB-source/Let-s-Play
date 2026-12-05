@@ -76,7 +76,7 @@ test('le désert du Sahara est livré comme plateau de plein droit', () => {
 test('le Village Viking remplace le Fjord des Neuf Hivers comme plateau de la Neige', () => {
   const village = plateauParId('village-viking');
   assert.ok(village, 'Le Village Viking fait partie des plateaux');
-  assert.equal(village.fichier, 'plateau-village-viking.jpg');
+  assert.equal(village.fichier, 'plateau-village-viking-4k-v3.jpg');
   assert.match(village.nom, /Village Viking/i);
   assert.match(village.lieu, /village|Nord|fjord/i);
   assert.match(village.resume, /vol d’oiseau|vol d.oiseau/i, 'le résumé annonce la vue à vol d’oiseau');
@@ -136,7 +136,7 @@ test('la cour de l’Empereur est livrée comme plateau de plein droit', () => {
   const image = new URL(`../public/${cour.fichier}`, import.meta.url);
   assert.deepEqual(tailleJpeg(image), { width: 3840, height: 2160 });
   assert.ok(readFileSync(image).length < 3_000_000, 'fond 4K optimisé');
-  assert.match(vignettePlateau(cour), /profil-plateaux-6/, 'la vignette est renouvelée aussi');
+  assert.match(vignettePlateau(cour), /profil-plateaux-8/, 'la vignette est renouvelée aussi');
   // Le Serment du Soleil rouge conserve son terrain et les choix sauvegardés.
   assert.equal(RPG_PLATEAUX_PAR_DECK['serment-du-soleil-rouge'], 'cour-de-l-empereur');
   assert.equal(plateauDeDeck('serment-du-soleil-rouge').plateau.id, 'cour-de-l-empereur');
@@ -316,7 +316,7 @@ test('chaque deck du catalogue impose un plateau connu', () => {
 test('la Place du Souk est le terrain des quatre étages de la Tour du Souk', () => {
   const souk = plateauParId('place-du-souk');
   assert.ok(souk, 'la place figure au catalogue');
-  assert.equal(souk.fichier, 'plateau-place-du-souk.jpg');
+  assert.equal(souk.fichier, 'plateau-place-du-souk-4k-v2.jpg');
   assert.match(souk.nom, /Souk/);
   assert.match(souk.resume, /dégagé pour les cartes/i);
   assert.deepEqual(tailleJpeg(new URL(`../public/${souk.fichier}`, import.meta.url)),
@@ -354,7 +354,7 @@ test('la Place du Souk est le terrain des quatre étages de la Tour du Souk', ()
 test('le navire pirate est livré en 4K 3:2 et sert de terrain aux Lettres de Marque', () => {
   const navire = plateauParId('navire-pirate');
   assert.ok(navire, 'Le Navire Pirate fait partie des plateaux');
-  assert.equal(navire.fichier, 'plateau-navire-pirate.jpg');
+  assert.equal(navire.fichier, 'plateau-navire-pirate-4k-v2.jpg');
   assert.match(navire.nom, /Navire Pirate/i);
   assert.match(navire.lieu, /mer|pont|galion/i);
   for (const motif of ['90°', 'rose des vents', 'canons', 'coffre au trésor', 'carte marine', 'longue-vue', 'fanaux', 'turquoise']) {
@@ -815,7 +815,7 @@ test('la page passe le choix du profil aux deux résolutions de table', () => {
 test('la Tour du Sablier renversé a son plateau : la chambre de verre du sablier retourné', () => {
   const sablier = plateauParId('sablier-renverse');
   assert.ok(sablier, 'Le Sablier renversé fait partie des plateaux');
-  assert.equal(sablier.fichier, 'plateau-sablier-renverse.jpg');
+  assert.equal(sablier.fichier, 'plateau-sablier-renverse-4k-v2.jpg');
   assert.match(sablier.nom, /sablier/i);
   assert.match(sablier.lieu, /tour|verre|Bab El/i);
   for (const motif of ['albâtre', 'laiton', 'cabochons', 'verre', 'safran', 'braise', 'nuit', 'orrery']) {
