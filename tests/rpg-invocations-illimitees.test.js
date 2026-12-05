@@ -36,11 +36,11 @@ for(const moba of [false,true]) for(const side of ['joueur','sorcier']) {
   const avant=JSON.stringify(d); const r=jouer(d,side,ID,'left',1);
   assert.equal(r.ok,false); assert.equal(r.raison,'mana'); assert.equal(JSON.stringify(d),avant);
  });
- test(`${moba?'Conquête':'Duel'} ${side} : le Berserk garde Furie et Overkill mais aucune activation`,()=>{
+ test(`${moba?'Conquête':'Duel'} ${side} : le Berserk garde Furie et Fauchage, sans Overkill ni activation`,()=>{
   const d=partie(moba,side); d[side].main=['berserk-des-trois-hivers']; const r=jouer(d,side,'berserk-des-trois-hivers');
   assert.ok(r.ok,JSON.stringify(r)); r.entite.malInvocation=false;r.entite.ready=true;r.entite.tourPose=0;
   assert.equal(cardById('berserk-des-trois-hivers').activation,undefined);
-  assert.equal(cardById('berserk-des-trois-hivers').furie,2); assert.equal(cardById('berserk-des-trois-hivers').overkill,true);
+  assert.equal(cardById('berserk-des-trois-hivers').furie,2); assert.equal(cardById('berserk-des-trois-hivers').overkill,undefined); assert.equal(r.entite.overkill,false); assert.equal(r.entite.fauchage,true);
   assert.equal(rpgPeutActiverCapacite(d,side,r.entite.id),false);
   assert.equal(cardById('maitre-du-marteau').activation?.effet?.amount,3);
  });

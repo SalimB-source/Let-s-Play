@@ -1246,9 +1246,8 @@ export const RPG_CREATURE_CARDS = [
     typeLine: 'Créature — Berserk viking',
     art: 'berserk-des-trois-hivers',
     furie: 2,
-    overkill: true,
     fauchage: true,
-    text: 'Fauchage. Furie 2. Overkill — Les dégâts excédentaires sont infligés au sorcier adverse.',
+    text: 'Fauchage. Furie 2.',
     flavor: 'Trois hivers de rage tenus dans un seul bras — et le sang ne fait que l’attiser.',
   },
   {

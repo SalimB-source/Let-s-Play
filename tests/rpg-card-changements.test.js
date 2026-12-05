@@ -61,7 +61,7 @@ test('fiches révisées et cartes ajoutées sont bien dans le catalogue', () => 
   assert.deepEqual(values('tercio-de-cuivre').croissanceTour, { atk: 1, maximum: 3 });
   assert.equal(values('la-barbe-rousse').contreAttaque, true);
   assert.equal(values('cavalier-amazigh-du-desert').esquive, true);
-  assert.equal(values('berserk-des-trois-hivers').overkill, true);
+  assert.equal(values('berserk-des-trois-hivers').overkill, undefined);
   assert.equal(values('berserk-du-crepuscule').overkill, true);
   assert.equal(values('feriel').cost, 3);
   assert.deepEqual([values('ifrit-al-ahmar').atk, values('ifrit-al-ahmar').def], [3, 7]);

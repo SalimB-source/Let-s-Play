@@ -1,0 +1,162 @@
+/* Le bouton de ciblage adverse et le cimetière sont deux cibles séparées,
+   jamais un bouton dans un bouton. La plaque garde ses états/animations. */
+.rpg-wizard-plate__cible-adverse {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.rpg-wizard-plate__cible-adverse:focus-visible { outline: 3px solid #fff0a2; outline-offset: 3px; }
+.rpg-zones-mobile { display: none; }
+
+.rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-zones-mobile {
+  position: relative;
+  z-index: 16;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  pointer-events: auto;
+}
+.rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-zones-mobile__zone {
+  box-sizing: border-box;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: center;
+  align-items: center;
+  justify-items: center;
+  gap: 1px;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 3px;
+  border: 1px solid #d5b77588;
+  border-radius: 6px;
+  background: linear-gradient(160deg, #30291fed, #100f13ed);
+  color: #fff0d0;
+  font: 700 12px/1.1 system-ui, sans-serif;
+  text-shadow: 0 1px 2px #000;
+}
+/* Les anciens compteurs de texte ne doivent pas occuper une colonne cachée. */
+.rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-wizard-plate > .rpg-wizard-plate__zones { display: none !important; }
+.rpg-zones-mobile__cimetiere { cursor: pointer; touch-action: manipulation; }
+.rpg-zones-mobile__cimetiere:hover { border-color: #f7d88f; }
+.rpg-zones-mobile__cimetiere:focus-visible { outline: 2px solid #fff0a2; outline-offset: 2px; }
+.rpg-zones-mobile__zone svg { width: 14px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.rpg-zones-mobile__zone b { font-variant-numeric: tabular-nums; }
+.rpg-zones-mobile__zone small { grid-column: 1 / -1; font: 600 8px/1.1 system-ui, sans-serif; }
+
+@media (orientation: portrait) {
+  /* Avatar | coffre | cimetière + deck | PV. La réserve conserve sa propre
+     cible à droite, compactée sans modifier sa liste ni son fonctionnement. */
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table > .rpg-wizard-plate {
+    grid-template-columns: var(--rpg-avatar-height) max-content minmax(64px, 1fr) 52px;
+    width: calc(100% - 62px);
+    max-width: calc(100% - 62px);
+    gap: 0 3px;
+    padding-inline: 3px;
+    overflow: visible;
+    --rpg-vie-bar-width: 52px;
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table > .rpg-wizard-plate > .rpg-zones-mobile {
+    grid-column: 3;
+    grid-row: 1 / 3;
+    width: 100%;
+    max-width: 96px;
+    justify-self: center;
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table .rpg-wizard-plate > .rpg-wizard-plate__pv.rpg-jauge-vie {
+    grid-column: 4;
+    grid-row: 1 / 3;
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table > .rpg-ascension-zone {
+    width: 54px;
+    max-width: 54px;
+    min-width: 0;
+    padding-inline: 2px;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-ascension-zone .rpg-ascension-zone__seal { display: none; }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-ascension-zone .rpg-ascension-zone__label strong { font-size: 0; }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-ascension-zone .rpg-ascension-zone__label strong::after { content: 'Asc.'; font: 700 10px/1.1 system-ui, sans-serif; }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-ascension-zone .rpg-ascension-zone__label small { font-size: 9px; }
+}
+
+@media (orientation: landscape) {
+  /* Le médaillon reste à sa place. À sa droite, les zones publiques occupent
+     l’espace entre le coffre et la jauge, sans traverser le portrait. */
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table > .rpg-wizard-plate > .rpg-gold-counter {
+    top: 0;
+    left: calc(100% + 6px);
+    right: auto;
+    bottom: auto;
+    transform: none;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-wizard-plate > .rpg-gold-counter {
+    display: grid;
+    grid-template-columns: 25px auto;
+    grid-template-rows: 25px auto;
+    gap: 1px 2px;
+    padding: 0 3px;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-wizard-plate .rpg-gold-counter__piece { width: 25px; height: 25px; }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-wizard-plate .rpg-gold-counter__revenu {
+    position: static;
+    grid-column: 1 / -1;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    font-size: 9px;
+    line-height: 1.1;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-wizard-plate :is(.rpg-gold-counter__revenu-long, .rpg-gold-counter__revenu-court) { display: none; }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-wizard-plate .rpg-gold-counter__revenu-portrait { display: block; }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table > .rpg-wizard-plate > .rpg-zones-mobile {
+    position: absolute;
+    top: 44px;
+    left: calc(100% + 6px);
+    width: 76px;
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table .rpg-wizard-plate > .rpg-wizard-plate__pv.rpg-jauge-vie {
+    top: 92px;
+    left: calc(100% + 6px);
+    transform: none;
+    --rpg-vie-bar-width: 76px;
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table > .rpg-wizard-plate--joueur {
+    grid-area: auto;
+    top: auto;
+    bottom: max(50px, calc(116px - var(--rpg-avatar-height) + env(safe-area-inset-bottom, 0px)));
+  }
+  /* La réserve passe sous le médaillon, pas devant le cimetière. */
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table > .rpg-ascension-zone {
+    position: absolute;
+    grid-area: auto;
+    left: 6px;
+    right: auto;
+    top: auto;
+    width: 64px;
+    max-width: 64px;
+    min-width: 0;
+    height: 44px;
+    margin: 0;
+    padding: 2px;
+    transform: none;
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table > .rpg-ascension-placement--sorcier { bottom: calc(56% + 6px - 44px); }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table > .rpg-ascension-placement--joueur { bottom: calc(max(50px, 116px - var(--rpg-avatar-height) + env(safe-area-inset-bottom, 0px)) - 44px); }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-ascension-zone .rpg-ascension-zone__seal { display: none; }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-ascension-zone .rpg-ascension-zone__label strong { font-size: 9px; }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-ascension-zone .rpg-ascension-zone__label small { font-size: 8px; }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table > .rpg-table-zones { display: none; }
+}
