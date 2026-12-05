@@ -65,6 +65,7 @@ import {
   dailyStories as dailyStories20261018,
   dailyNewsListing as dailyNewsListing20261018,
 } from '../src/news/daily/2026-10-18.js';
+import { dailyStories as dailyStories20261205, dailyNewsListing as dailyNewsListing20261205 } from '../src/news/daily/2026-12-05.js';
 import { dailyStories as dailyStories20261204, dailyNewsListing as dailyNewsListing20261204 } from '../src/news/daily/2026-12-04.js';
 import { dailyStories as dailyStories20261203, dailyNewsListing as dailyNewsListing20261203 } from '../src/news/daily/2026-12-03.js';
 import { dailyStories as dailyStories20261101, dailyNewsListing as dailyNewsListing20261101 } from '../src/news/daily/2026-11-01.js';
@@ -239,6 +240,13 @@ const OFFICIAL_CHANNELS = new Set([
   // compte régional n'est pas la chaîne principale du diffuseur.
   'Larian Studios',
   'Monster Hunter',
+  // Chaines verifiees sur les pages YouTube publiques le 05.12.2026 pour
+  // l'edition du 5 decembre : « DevolverDigital » pour la bande-annonce de
+  // date de The Talos Principle 3 (NY58OBiBdEY, publiee le 3 decembre 2026),
+  // et « Wholesome Games » pour la rediffusion de l'emission Wholesome Snack
+  // 2026 (ZjszXAWjBTY, 5 decembre 2026), chaîne de l'organisation elle-même.
+  'DevolverDigital',
+  'Wholesome Games',
 ]);
 
 /* -------------------------------------------- 1. Les données des vidéos */
@@ -297,14 +305,14 @@ const read = (file) => readFileSync(path.join(root, file), 'utf8');
 // CurrentNews.jsx ; les cartes du hub donnent les routes réellement publiées
 // (dont la série animée Diablo, servie par le gabarit Blizzard).
 const allDailyStoryKeys = [
-  ...Object.keys(dailyStories20261204), ...Object.keys(dailyStories20261203),
+  ...Object.keys(dailyStories20261205), ...Object.keys(dailyStories20261204), ...Object.keys(dailyStories20261203),
   ...Object.keys(cultureTechStories20261029), ...Object.keys(gamingStories20261029), ...Object.keys(dailyStories20261018), ...Object.keys(dailyStories20261017),
   ...Object.keys(dailyStories20261016), ...Object.keys(dailyStories20261015),
   ...Object.keys(dailyStories20261101), ...Object.keys(dailyStories20261102),
   ...Object.keys(dailyStories), ...Object.keys(dailyStories20261011),
 ];
 const allDailyListings = [
-  ...dailyNewsListing20261204, ...dailyNewsListing20261203,
+  ...dailyNewsListing20261205, ...dailyNewsListing20261204, ...dailyNewsListing20261203,
   ...cultureTechListing20261029, ...gamingListing20261029, ...dailyNewsListing20261018, ...dailyNewsListing20261017,
   ...dailyNewsListing20261016, ...dailyNewsListing20261015,
   ...dailyNewsListing20261101, ...dailyNewsListing20261102,

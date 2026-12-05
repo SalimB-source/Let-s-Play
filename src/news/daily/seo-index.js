@@ -1055,5 +1055,37 @@ export const dailySeoEntries = {
     "type": "article",
     "published": "2026-12-04",
     "section": "Actualités cinéma"
+  },
+  "/news/wolverine-maj-decembre-5-decembre": {
+    "title": "WOLVERINE LA MAJ DE DÉCEMBRE. — Let’s Play",
+    "description": "Insomniac a livré le 4 décembre une mise à jour gratuite de Marvel’s Wolverine : un mode mort permanente, quatre nouveaux Nightmare Trials, une tenue inspirée de X-Men ’97 et des réglages réclamés par les joueurs.",
+    "image": "news/2026-12-05/wolverine-maj-decembre.jpg",
+    "type": "article",
+    "published": "2026-12-05",
+    "section": "Actualités gaming"
+  },
+  "/news/wholesome-snack-2026-recapitulatif-5-decembre": {
+    "title": "WHOLESOME SNACK LE RÉCAPITULATIF. — Let’s Play",
+    "description": "Le Wholesome Snack 2026 a livré ses annonces le 5 décembre : 25 jeux et plus, des premières mondiales, des démos, et une édition coordonnée avec les Game Awards. Voici ce qui a été annoncé, et ce qui reste flou.",
+    "image": "news/2026-12-05/wholesome-snack-2026.jpg",
+    "type": "article",
+    "published": "2026-12-05",
+    "section": "Actualités gaming"
+  },
+  "/news/talos-principle-3-date-11-mars-2027-5-decembre": {
+    "title": "TALOS PRINCIPLE 3 LE FINAL DATÉ. — Let’s Play",
+    "description": "The Talos Principle 3 sortira le 11 mars 2027 sur PC, PS5 et Xbox Series X|S : Croteam et Devolver Digital datent le dernier volet de leur trilogie de puzzles, avec un nouveau monde, l’Anomalie.",
+    "image": "news/2026-12-05/talos-principle-3-date.jpg",
+    "type": "article",
+    "published": "2026-12-05",
+    "section": "Actualités gaming"
+  },
+  "/news/cinema/gift-netflix-serie-coreenne-5-decembre": {
+    "title": "GIFT LE COACH QUI VOIT TOUT. — Let’s Play",
+    "description": "Gift, la série coréenne de Kim Woo-bin, arrive sur Netflix le 5 décembre : douze épisodes d’un drame de baseball où un entraîneur lit le talent des joueurs comme des notes, dans un lycée classé dernier du pays.",
+    "image": "news/2026-12-05/gift-netflix-serie.jpg",
+    "type": "article",
+    "published": "2026-12-05",
+    "section": "Actualités cinéma"
   }
 };

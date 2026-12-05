@@ -51,6 +51,14 @@ export const listings = {
     "category": "CINEMA · NETFLIX",
     "readTime": "3 MIN READ"
   },
+  "/news/cinema/gift-netflix-serie-coreenne-5-decembre": {
+    "title": "GIFT",
+    "accent": "THE COACH WHO SEES IT ALL.",
+    "dek": "Gift, Kim Woo-bin’s Korean series, reaches Netflix on 5 December: twelve episodes of a baseball drama in which a coach reads players’ talent like grade marks, at a high school ranked last in the country.",
+    "imageAlt": "Official Gift visual: Kim Woo-bin, cap and sunglasses on his head, in a blue and white DC sports jacket, in a stadium. © Netflix / tvN.",
+    "category": "CINEMA & SERIES · NETFLIX",
+    "readTime": "3 MIN READ"
+  },
   "/news/cinema/godzilla-minus-zero-sortie-france-4-novembre-2026": {
     "title": "GODZILLA MINUS ZERO",
     "accent": "OPENS IN FRANCE.",
@@ -395,6 +403,14 @@ export const listings = {
     "category": "GAMING · SUBNAUTICA 2",
     "readTime": "4 MIN READ"
   },
+  "/news/talos-principle-3-date-11-mars-2027-5-decembre": {
+    "title": "TALOS PRINCIPLE 3",
+    "accent": "THE FINALE DATED.",
+    "dek": "The Talos Principle 3 will release on 11 March 2027 on PC, PS5 and Xbox Series X|S: Croteam and Devolver Digital have dated the final chapter of their puzzle trilogy, built around a new world called the Anomaly.",
+    "imageAlt": "Official The Talos Principle 3 visual: a white-walled environment with palms and flowering trees, crossed by a blue laser beam from a puzzle tower. © Croteam / Devolver Digital.",
+    "category": "GAMING · CROTEAM",
+    "readTime": "3 MIN READ"
+  },
   "/news/tech/anthropic-ipo-cloture-20-novembre": {
     "title": "ANTHROPIC",
     "accent": "NOW ON NASDAQ.",
@@ -529,6 +545,22 @@ export const listings = {
     "dek": "Xbox Playback offers a personalised recap of your gaming history. Launched on 12 November in fifteen countries, the service relies on available account data and is announced through 31 December.",
     "imageAlt": "Official Xbox Playback visual published on 12 November 2026. It does not represent our team’s personal statistics.",
     "category": "TECH · ACCOUNTS & DATA",
+    "readTime": "3 MIN READ"
+  },
+  "/news/wholesome-snack-2026-recapitulatif-5-decembre": {
+    "title": "WHOLESOME SNACK",
+    "accent": "THE ANNOUNCEMENT ROUND-UP.",
+    "dek": "Wholesome Snack 2026 delivered its announcements on 5 December: 25 games and more, world premieres, demos and an edition timed with The Game Awards. Here is what was announced, and what remains unclear.",
+    "imageAlt": "Official Wholesome Snack 2026 visual published by Wholesome Games (the show’s logo): rounded lettering in cream, pink and yellow on the Let’s Play purple background. © Wholesome Games.",
+    "category": "GAMING · WHOLESOME GAMES",
+    "readTime": "3 MIN READ"
+  },
+  "/news/wolverine-maj-decembre-5-decembre": {
+    "title": "WOLVERINE",
+    "accent": "THE DECEMBER PATCH.",
+    "dek": "Insomniac shipped a free Marvel’s Wolverine update on 4 December: a permadeath mode, four new Nightmare Trials, a suit inspired by X-Men ’97 and several settings players had asked for.",
+    "imageAlt": "Official Marvel’s Wolverine visual: Logan, claws out, takes on an armoured enemy in a setting on fire. © Sony Interactive Entertainment / Marvel.",
+    "category": "GAMING · INSOMNIAC GAMES",
     "readTime": "3 MIN READ"
   },
   "/news/xenoblade-chronicles-3-switch-2-edition-3-decembre": {

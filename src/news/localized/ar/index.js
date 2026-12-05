@@ -51,6 +51,14 @@ export const listings = {
     "category": "سينما · نتفليكس",
     "readTime": "قراءة في 3 دقائق"
   },
+  "/news/cinema/gift-netflix-serie-coreenne-5-decembre": {
+    "title": "GIFT",
+    "accent": "المدرّب الذي يرى كل شيء.",
+    "dek": "يصل Gift، مسلسل كيم وو-بين الكوري، إلى Netflix في 5 ديسمبر: اثنتا عشرة حلقة من دراما البيسبول، حيث يقرأ مدرّب موهبة اللاعبين كأنها نقط، في ثانوية تحتلّ آخر الترتيب في البلد.",
+    "imageAlt": "المظهر الرسمي لمسلسل Gift: كيم وو-بين، بقبعة ونظارات شمسية على رأسه، في سترة رياضية زرقاء وبيضاء بشعار DC، داخل ملعب. © Netflix / tvN.",
+    "category": "سينما ومسلسلات · NETFLIX",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/cinema/godzilla-minus-zero-sortie-france-4-novembre-2026": {
     "title": "غودزيلا مينوس زيرو",
     "accent": "يصل إلى فرنسا.",
@@ -395,6 +403,14 @@ export const listings = {
     "category": "ألعاب · SUBNAUTICA 2",
     "readTime": "4 دقائق قراءة"
   },
+  "/news/talos-principle-3-date-11-mars-2027-5-decembre": {
+    "title": "TALOS PRINCIPLE 3",
+    "accent": "الخاتمة بتاريخ.",
+    "dek": "يصدر The Talos Principle 3 في 11 مارس 2027 على PC وPS5 وXbox Series X|S: Croteam وDevolver Digital تحدّدان موعد الجزء الأخير من ثلاثية الألغاز، بعالم جديد اسمه Anomaly.",
+    "imageAlt": "المظهر الرسمي لـ The Talos Principle 3: بيئة بجدران بيضاء ونخيل وأشجار مزهرة يجتازها شعاع ليزر أزرق من برج ألغاز. © Croteam / Devolver Digital.",
+    "category": "ألعاب · CROTEAM",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/tech/anthropic-ipo-cloture-20-novembre": {
     "title": "أنثروبيك",
     "accent": "الطرح في البورصة.",
@@ -530,6 +546,22 @@ export const listings = {
     "imageAlt": "رسم رسمي لـ Xbox Playback نُشر في 12 نوفمبر 2026. لا يمثل الإحصاءات الشخصية لفريق التحرير.",
     "category": "تقنية · الحسابات والبيانات",
     "readTime": "قراءة في 3 دقائق"
+  },
+  "/news/wholesome-snack-2026-recapitulatif-5-decembre": {
+    "title": "WHOLESOME SNACK",
+    "accent": "حصيلة الإعلانات.",
+    "dek": "قدّم Wholesome Snack 2026 إعلاناته في 5 ديسمبر: خمسة وعشرون لعبة وأكثر، وعروض عالمية أولى، ونسخ تجريبية، ونسخة منسّقة مع The Game Awards. هذا ما أُعلن، وما بقي غامضًا.",
+    "imageAlt": "المظهر الرسمي لـ Wholesome Snack 2026 نشرته Wholesome Games (شعار الإمساكية): حروف مستديرة بالكريمي والوردي والأصفر على خلفية بنفسجية. © Wholesome Games.",
+    "category": "ألعاب · WHOLESOME GAMES",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/wolverine-maj-decembre-5-decembre": {
+    "title": "WOLVERINE",
+    "accent": "تحديث ديسمبر.",
+    "dek": "أصدرت Insomniac في 4 ديسمبر تحديثًا مجانيًا للعبة Marvel’s Wolverine: نمط موت نهائي، وأربع تجارب Nightmare جديدة، وزيّ مستوحى من X-Men ’97، وإعدادات طالبها اللاعبون.",
+    "imageAlt": "المظهر الرسمي للعبة Marvel’s Wolverine: لوغان بمخالبه خارج درع خصمه في مشهد تشتعل فيه النيران. © Sony Interactive Entertainment / Marvel.",
+    "category": "ألعاب · INSOMNIAC GAMES",
+    "readTime": "3 دقائق قراءة"
   },
   "/news/xenoblade-chronicles-3-switch-2-edition-3-decembre": {
     "title": "XENOBLADE 3",
