@@ -180,3 +180,24 @@ cinema-brises-de-decembre.jpg
     Visuel officiel de la série Les Brises de décembre (The December Breeze) :
     les quatre interprètes allongées sur un carrelage fleuri.
     © Netflix / Dynamo. Source : netflix.com
+
+Édition du 05.12.2026 (récapitulatif `make_social_3_actus_1205.py`, slides
+`make_social_actu_slides_1205.py`)
+-------------------------------------------------------------------------
+gaming-wolverine-maj-decembre.jpg
+    Visuel promotionnel de Marvel's Wolverine (Logan face à un ennemi en
+    armure). © Sony Interactive Entertainment / Marvel.
+    Source : blog.playstation.com, billet de mise à jour du 04.12.2026.
+
+gaming-wholesome-snack-2026.png
+    Logo de l'émission Wholesome Snack 2026, détouré (canal alpha conservé).
+    Le bloc « SHOWCASE BUNDLE » a été retiré à droite : il n'apparaît pas sur
+    les visuels. © Wholesome Games. Source : wholesomegames.com
+
+gaming-talos-principle-3.jpg
+    Capture officielle de The Talos Principle 3 (jardin de puzzle, rayon laser).
+    © Croteam / Devolver Digital. Source : communiqué de date du 03.12.2026.
+
+cinema-gift-netflix.jpg
+    Photo officielle de la série Gift (Kim Woo-bin en tenue d'entraîneur).
+    © Netflix / tvN. Source : netflix.com/title/83132023

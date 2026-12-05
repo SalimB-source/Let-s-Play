@@ -1695,6 +1695,51 @@ export const articleTrailers = {
           }
       ]
   },
+  // ---- Édition du 5 décembre 2026 ------------------------------------------
+  "wolverine-maj-decembre-5-decembre": {
+      "label": "MARVEL’S WOLVERINE",
+      "meta": "INSOMNIAC GAMES · MISE À JOUR",
+      "credit": "Visuel officiel de Marvel’s Wolverine publié par Insomniac Games. © Sony Interactive Entertainment / Marvel. Illustration promotionnelle, pas une capture de notre rédaction.",
+      "items": [],
+      "pending": "Le billet du PlayStation Blog qui détaille la mise à jour du 4 décembre ne contient aucune bande-annonce : il décrit le mode mort permanente et les Nightmare Trials en texte et en images. Les vidéos qui circulent sur ces modes viennent de créateurs, pas d’Insomniac, et nous ne les intégrons pas à la place d’une vidéo du studio."
+  },
+  "wholesome-snack-2026-recapitulatif-5-decembre": {
+      "label": "WHOLESOME SNACK",
+      "meta": "WHOLESOME GAMES · ÉDITION 2026",
+      "credit": "Visuel officiel et rediffusion : Wholesome Games, « Wholesome Snack 2026 », diffusée le 5 décembre 2026 sur la chaîne de l’organisation. © Wholesome Games. Vidéo promotionnelle, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "ZjszXAWjBTY",
+              "kind": "presentation",
+              "title": "Wholesome Snack 2026",
+              "channel": "Wholesome Games",
+              "note": "Rediffusion intégrale de l’émission du 5 décembre 2026, mise en ligne par Wholesome Games sur sa propre chaîne : elle enchaîne les bandes-annonces des jeux cités dans l’article. C’est une émission, pas une démonstration jouée par notre rédaction.",
+              "verified": "05.12.2026"
+          }
+      ]
+  },
+  "talos-principle-3-date-11-mars-2027-5-decembre": {
+      "label": "THE TALOS PRINCIPLE 3",
+      "meta": "CROTEAM · DEVOLVER DIGITAL",
+      "credit": "Miniature et bande-annonce officielles : DevolverDigital, « The Talos Principle 3 Release Date Trailer | Coming March 11, 2027 », publiée le 3 décembre 2026. © Croteam / Devolver Digital. Vidéo promotionnelle, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "NY58OBiBdEY",
+              "kind": "trailer",
+              "title": "The Talos Principle 3 Release Date Trailer | Coming March 11, 2027 | PC, PS5, Xbox Series X|S",
+              "channel": "DevolverDigital",
+              "note": "Bande-annonce de date officielle, publiée sur la chaîne de l’éditeur le 3 décembre 2026 : elle annonce la sortie du 11 mars 2027 et montre les environnements du jeu, sans séquence jouée par notre rédaction.",
+              "verified": "05.12.2026"
+          }
+      ]
+  },
+  "cinema/gift-netflix-serie-coreenne-5-decembre": {
+      "label": "GIFT",
+      "meta": "NETFLIX · SÉRIE CORÉENNE",
+      "credit": "Visuel officiel de la série Gift publié par Netflix. © Netflix / tvN. Image promotionnelle, pas une capture de notre rédaction.",
+      "items": [],
+      "pending": "La fiche officielle de Netflix héberge un teaser de 36 secondes et une bande-annonce de 41 secondes, mais ils ne sont pas publiés sur une chaîne YouTube que nous pouvons citer comme source : nous renvoyons à la fiche liée en source, où les deux vidéos sont disponibles. Aucune reprise par un agrégateur ne les remplace ici."
+  },
   "cinema/les-brises-de-decembre-netflix-4-decembre": {
       "label": "LES BRISES DE DÉCEMBRE",
       "meta": "NETFLIX · MARVEL MORENO",

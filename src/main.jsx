@@ -204,6 +204,12 @@ function App() {
                 l'édition du jour reçoivent leur route explicite, comme les
                 éditions précédentes. L'actu cinéma est servie par
                 /news/cinema/:slug (clé « cinema/les-brises-… »). */}
+            {/* Actus gaming du 05.12.2026 : les trois clés sans préfixe de
+                l'édition du jour reçoivent leur route explicite. L'actu cinéma
+                est servie par /news/cinema/:slug (clé « cinema/gift-… »). */}
+            <Route path="/news/wolverine-maj-decembre-5-decembre" element={<CurrentNews slug="wolverine-maj-decembre-5-decembre" />} />
+            <Route path="/news/wholesome-snack-2026-recapitulatif-5-decembre" element={<CurrentNews slug="wholesome-snack-2026-recapitulatif-5-decembre" />} />
+            <Route path="/news/talos-principle-3-date-11-mars-2027-5-decembre" element={<CurrentNews slug="talos-principle-3-date-11-mars-2027-5-decembre" />} />
             <Route path="/news/halo-methodical-games-4-decembre" element={<CurrentNews slug="halo-methodical-games-4-decembre" />} />
             <Route path="/news/divinity-most-wanted-pc-gaming-show-4-decembre" element={<CurrentNews slug="divinity-most-wanted-pc-gaming-show-4-decembre" />} />
             <Route path="/news/monster-hunter-wilds-switch-2-4-decembre" element={<CurrentNews slug="monster-hunter-wilds-switch-2-4-decembre" />} />
