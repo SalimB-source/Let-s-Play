@@ -610,8 +610,7 @@ export const RPG_CREATURE_CARDS = [
   ...RPG_SOLEIL_ROUGE_CREATURES,
   ...RPG_TENEBRES_CREATURES,
   ...RPG_DRAGONS_CREATURES,
-  // Le Chant des Géants : six géants guerriers de L'Odyssée, un par couleur
-  // (deux en Braise), tous porteurs d'Écrasement.
+  // Le Chant des Géants : cycle de géants et gardien en armure Sable / Ténèbres.
   ...RPG_GEANTS_ODYSSEE_CREATURES,
   ...RPG_LETTRES_DE_MARQUE_CREATURES,
   ...RPG_SITES_LEGENDAIRES,

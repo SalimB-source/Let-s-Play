@@ -18,7 +18,8 @@
  * élevées pour son coût — qui tient la table et la brise.
  *
  * Le cycle est **éparpillé sur les cinq couleurs** : deux Braise (le Cyclope et
- * ses frères bergers), une Eau, un Sable, une Neige, une Ténèbres. Rien ne
+ * ses frères bergers), une Eau, un Sable, une Neige, une Ténèbres, puis un gardien hybride
+ * Sable / Ténèbres en armure. Rien ne
  * dépend d'une autre carte du set : chaque géant se joue seul.
  */
 
@@ -38,6 +39,15 @@ const carte = (definition) => ({
 });
 
 export const RPG_GEANTS_ODYSSEE_CREATURES = [
+  carte({
+    id: 'lestrygon-en-armure', name: 'Lestrygon en armure',
+    element: 'sable', colors: ['sable', 'tenebres'], colorCost: { sable: 1, tenebres: 1 },
+    cost: 8, atk: 3, def: 8, rarity: 'mythique',
+    typeLine: 'Créature — Géant · Lestrygon',
+    defenseur: true, contreAttaque: true, fauchage: true,
+    text: 'Défenseur. Contre-attaque. Fauchage.',
+    flavor: 'Sous le bronze et les racines, sa garde traverse les siècles.',
+  }),
   carte({
     id: 'cyclope-berger', name: 'Cyclope berger',
     element: 'braise', cost: 4, atk: 4, def: 5, rarity: 'inhabituelle',
