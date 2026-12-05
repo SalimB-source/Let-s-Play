@@ -39,10 +39,10 @@ try {
   dom.window.close();
 }
 
-// La peinture livrée : au ratio 3:2 des fonds, optimisée pour le jeu, sans texte ni
+// La peinture livrée : au ratio 16:9 4K des fonds, optimisée pour le jeu, sans texte ni
 // métadonnée d'éditeur (l'interface du jeu se superpose toujours).
 const plateauSource = readFileSync(new URL('../src/games/rpgPlateaux.js', import.meta.url), 'utf8');
-const fichier = new URL('../public/plateau-cour-de-l-empereur-v2.jpg', import.meta.url);
+const fichier = new URL('../public/plateau-cour-de-l-empereur-v3.jpg', import.meta.url);
 assert.ok(existsSync(fichier), 'le fond de la cour est livré dans public/');
 const octets = readFileSync(fichier);
 assert.doesNotMatch(octets.toString('latin1'), /Photoshop|GIMP|Duparcq|signature|watermark|Adobe|exiftool|Canva/i,
@@ -56,7 +56,7 @@ for (let i = 2; i < octets.length;) {
   }
   i += 2 + octets.readUInt16BE(i + 2);
 }
-assert.deepEqual(taille, { hauteur: 1280, largeur: 1920 }, 'la peinture optimisée conserve le ratio 3:2');
+assert.deepEqual(taille, { hauteur: 2160, largeur: 3840 }, 'la peinture optimisée conserve le ratio 16:9 4K');
 assert.match(plateauSource, /RPG_PLATEAUX_PAR_DECK = \{[\s\S]*?'serment-du-soleil-rouge': 'cour-de-l-empereur'/,
   'le deck japonais est bien rattaché à son terrain dans le catalogue');
 

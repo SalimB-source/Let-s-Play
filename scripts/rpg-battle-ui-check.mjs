@@ -1043,7 +1043,7 @@ assert.match(plateauxSource, /id: 'village-viking'[\s\S]*?fichier: 'plateau-vill
   'Le Village Viking est un plateau déclaré, avec son fond dans public/');
 assert.match(plateauxSource, /id: 'ruines-de-tipaza'[\s\S]*?fichier: 'plateau-ruines-de-tipaza-v2\.jpg'/,
   'les ruines romaines de Tipaza sont un plateau déclaré, avec son fond dans public/');
-assert.match(plateauxSource, /id: 'cour-de-l-empereur'[\s\S]*?fichier: 'plateau-cour-de-l-empereur-v2\.jpg'/,
+assert.match(plateauxSource, /id: 'cour-de-l-empereur'[\s\S]*?fichier: 'plateau-cour-de-l-empereur-v3\.jpg'/,
   'la cour de l’Empereur est un plateau déclaré, avec sa peinture japonaise dans public/');
 assert.match(plateauxSource, /'serment-du-soleil-rouge': 'cour-de-l-empereur'/,
   'le deck du Serment du Soleil rouge se bat dans la cour de l’Empereur');
@@ -1260,7 +1260,7 @@ assert.doesNotMatch(battleCss, /--rpg-plateau-voile/,
   'aucun voile noir plein cadre n’habille plus les plateaux : la peinture reste entière');
 assert.doesNotMatch(battleCss, /card-table--plateau-(?!cour-de-l-empereur)[a-z-]+::before/,
   'les plateaux ne gardent plus les vignettes qui composaient avec le voile');
-assert.match(battleCss, /\.card-table--plateau-cour-de-l-empereur::before\s*\{[^}]*background-image:\s*inherit;[^}]*transform:\s*scale\(1\.16\);/s,
+assert.match(battleCss, /\.card-table--plateau-cour-de-l-empereur::before\s*\{[^}]*background-image:\s*inherit;[^}]*transform:\s*scale\(1\);/s,
   'la Cour de l’Empereur conserve son zoom de fond indépendant du voile');
 assert.doesNotMatch(battleCss, /\.card-table::before\s*\{/,
   'la table n’a plus de calque d’ombre posé au-dessus de son fond');

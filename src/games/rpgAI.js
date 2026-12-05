@@ -9,7 +9,7 @@ import { rpgCarteEmbuscade } from './rpgEmbuscade.js';
 import { invocationPossible, rpgInvocationSpecialeSurSonTour, retoursAuDeckInvocation, retourDeckAdmissible, sacrificesInvocation, victimesInvocation, ligneQuotaInvocation } from './rpgInvocation.js';
 import { casesLibresPour, ligneDePose, ligneDe, RPG_LIGNES_CHAMP_MAX, RPG_LIGNE_FOND } from './rpgLignes.js';
 import { ciblesDefenseur, estDefenseur } from './rpgDefenseur.js';
-import { plafondSoinCreature, defenseSansArmure, armureRestante } from './rpgArmure.js';
+import { plafondSoinCreature, defenseSansArmure, defenseMaxSansArmure, armureRestante } from './rpgArmure.js';
 /**
  * Le cerveau du sorcier — décisions tactiques de l’IA du duel.
  *
@@ -220,7 +220,7 @@ export function blessureNette(entite, montant, sourceType = 'attaque') {
 }
 
 /** Furie **nouvellement** gagnée par une créature blessée qui survit : le coup
- *  doit la faire passer sous sa DEF de base imprimée, et une Furie déjà active
+ *  doit blesser sa défense propre, renforts compris, et une Furie déjà active
  *  ne se regagne pas. Elle peut venir de la créature elle-même ou de son arme. */
 export function furieGagnee(entite, degatsRecus) {
   const carte = duelCardById(entite?.carteId);
@@ -228,7 +228,7 @@ export function furieGagnee(entite, degatsRecus) {
     + Math.max(0, Number(armeById(entite?.arme?.carteId)?.donne?.furie) || 0);
   const degats = Math.max(0, Number(degatsRecus) || 0);
   const pv = Number(entite?.pv ?? entite?.def) || 0;
-  const defenseDeBase = Number(carte?.def ?? entite?.pvMax ?? entite?.def ?? pv) || 0;
+  const defenseDeBase = defenseMaxSansArmure(entite, carte?.def ?? pv);
   const pvApres = pv - degats;
   const defensePropreApres = defenseSansArmure(entite) - Math.max(0, degats - armureRestante(entite));
   return furie > 0 && degats > 0 && !entite?.furieDeclenchee
@@ -292,7 +292,7 @@ export function valeurEntite(entite) {
   // ou magie ne passe pas — un rempart d'un coup, à ne pas sous-estimer.
   // Salem n'en porte plus : sa parade anti-sort est comptée ailleurs.
   if (entite?.bouclierLumiere) valeur += 2;
-  // Furie : +X/+0 tant que la défense reste sous la DEF de base. Active, le bonus
+  // Furie : +X/+0 tant que la défense propre reste blessée. Active, le bonus
   // est déjà dans l'attaque ; inactive, il reste un gain latent — y compris
   // après un soin qui l'a éteinte.
   if (carte.furie && !entite?.furieDeclenchee) valeur += 0.7 + carte.furie * 0.55;
@@ -727,7 +727,7 @@ function meilleureCibleSoinIA(duel, cote, carte) {
         Math.max(0, plafondSoinCreature(entite) - pv));
       const attaque = Math.min(10, Math.max(0, Number(entite.atk) || 0));
       const prete = moteur.rpgPeutAttaquer(entite);
-      const defenseBase = Number(duelCardById(entite.carteId)?.def) || 0;
+      const defenseBase = defenseMaxSansArmure(entite, duelCardById(entite.carteId)?.def);
       const furiePerdue = soin > 0 && defenseSansArmure(entite) + soin >= defenseBase
         ? Math.max(0, Number(entite.furieBonusAtk) || 0) : 0;
       const menace = soin > 0 && !entite.bouclierLumiere && duel[enemy].creatures.some((adversaire) => {
@@ -1558,7 +1558,7 @@ function scoreCarte(duel, cote, carte, profil, rng, ciblesCondamnees = null) {
         if (!soin) continue;
         totalSoin += soin;
         creaturesSoignees += 1;
-        const defenseDeBase = Number(duelCardById(entite.carteId)?.def ?? entite.pvMax ?? entite.def) || 0;
+        const defenseDeBase = defenseMaxSansArmure(entite, duelCardById(entite.carteId)?.def);
         if (entite.furieDeclenchee && defenseDeBase > 0 && defenseSansArmure(entite) + soin >= defenseDeBase) {
           furiesEteintes += 1;
         }

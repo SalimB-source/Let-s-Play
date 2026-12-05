@@ -211,7 +211,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Capacités des créatures',
     cardIds: ['loup-des-neiges', 'berserk-des-trois-hivers', 'jarl-au-marteau-de-guerre', 'valkyrie-au-corbeau'],
     title: 'Furie suit la blessure',
-    text: 'Une créature avec Furie X gagne +X/+0 tant que sa défense actuelle est inférieure à sa DEF de base, celle imprimée sur sa carte. Les renforts peuvent donc la garder au-dessus du seuil malgré une blessure. Si un soin la ramène à cette DEF de base, elle quitte la Furie et perd ce seul bonus ; une nouvelle chute sous le seuil la rallume.',
+    text: 'Une créature avec Furie X gagne +X/+0 tant qu’elle est blessée, hors armure des armes. Les bonus de défense conservent ses blessures et n’éteignent pas sa Furie. Seul un soin qui referme toutes ses blessures retire ce bonus ; une nouvelle blessure le rallume.',
   },
   {
     id: 'harakiri',

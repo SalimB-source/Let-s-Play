@@ -26,10 +26,10 @@ test('la cour de l’Empereur garde sa peinture : des pétales, aucun objet 3D',
   // peinture sert de plan.
   assert.deepEqual(theme.objets, []);
   assert.equal(theme.plaque, null);
-  assert.equal(theme.paintZoom, 1.16, 'la Cour seule rapproche la peinture');
+  assert.equal(theme.paintZoom, 1, 'la Cour garde un cadrage large sans zoom supplémentaire');
   assert.equal(tablePlaqueFile(plateau), plateau.fichier);
   const feuille = readFileSync(new URL('../src/games/rpg-battle.css', import.meta.url), 'utf8');
-  assert.match(feuille, /\.card-table--plateau-cour-de-l-empereur::before[\s\S]*?transform:\s*scale\(1\.16\)/,
+  assert.match(feuille, /\.card-table--plateau-cour-de-l-empereur::before[\s\S]*?transform:\s*scale\(1\)/,
     'le fond CSS de repli garde le même zoom que WebGL');
   // Les pétales de cerisier tombent en dérivant, comme la neige du fjord.
   const petals = theme.particles;
