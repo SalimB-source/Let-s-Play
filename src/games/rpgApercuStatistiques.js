@@ -12,7 +12,7 @@ export function actualiserStatsApercu(visuel, duel) {
   return { ...visuel, atk: entite.atk, pv: entite.pv,
     defensePreparee: entite.defensePreparee, blocage: entite.blocage, arme: entite.arme, armes: entite.armes,
     defenseur: entite.defenseur, defenseurAccorde: entite.defenseurAccorde, prioriteAttaqueRapide: entite.prioriteAttaqueRapide,
-    poison: entite.poison, brulure: entite.brulure, gelToursRestants: entite.gelToursRestants,
+    poison: entite.poison, brulure: entite.brulure, gelToursRestants: entite.gelToursRestants, etourdissementToursRestants: entite.etourdissementToursRestants,
     empecheAttaqueToursRestants: entite.empecheAttaqueToursRestants,
     empecheBlocageToursRestants: entite.empecheBlocageToursRestants,
     blessee: carte?.kind !== 'site' && entite.pv < plafondSoinCreature(entite, entite.pvMax ?? carte?.def ?? entite.pv) };

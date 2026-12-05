@@ -1,3 +1,4 @@
+import { estEtourdie } from './rpgEtourdissement.js';
 import { porteurEquipementPertinentIA } from './rpgEquipementIA.js';
 import { rpgCibleSortVisible } from './rpgInfiltration.js';
 import { possedeClairvoyance, peutViserEnCombat } from './rpgClairvoyance.js';
@@ -181,7 +182,7 @@ function meurtSousCouleurs(entite, montant, couleursSource, sourceType = 'attaqu
 
 /** Gelée (la Poigne de givre, le Verglas) : ni attaque ni blocage. */
 function estGelee(entite) {
-  return (entite?.gelToursRestants ?? 0) > 0;
+  return estEtourdie(entite) || (entite?.gelToursRestants ?? 0) > 0;
 }
 
 /** Infiltration : inbloquable, par personne — permanente (imprimée ou par
@@ -731,7 +732,7 @@ function meilleureCibleSoinIA(duel, cote, carte) {
         ? Math.max(0, Number(entite.furieBonusAtk) || 0) : 0;
       const menace = soin > 0 && !entite.bouclierLumiere && duel[enemy].creatures.some((adversaire) => {
         const force = Number(adversaire.atk) || 0;
-        return !adversaire.mur && !adversaire.nePeutPasAttaquer && !(adversaire.gelToursRestants > 0)
+        return !adversaire.mur && !adversaire.nePeutPasAttaquer && !estEtourdie(adversaire) && !(adversaire.gelToursRestants > 0)
           && !(adversaire.empecheAttaqueToursRestants > 0) && force >= pv && force < pv + soin
           && rpgCiblesIndividuellesClassique(duel, enemy, adversaire.id).cibles.includes(entite.id);
       });
@@ -2906,6 +2907,7 @@ export function choisirActivationIA(duel, cote, options = {}) {
             for (const [index, cible] of duel[camp].creatures.entries()) {
               if (!entiteDansZone(zone, camp, cible, index) || cardById(cible.carteId)?.kind === 'site'
                 || moteur.rpgEstProtegee(cible, activation.couleur ?? carte.element)
+                || (effet.exclutSoi && cible.id === entite.id)
                 || (effet.exclutType && cardHasPrintedType(cible.carteId, effet.exclutType))) continue;
               let valeur;
               if (effet.type === 'degats') {
@@ -2936,6 +2938,13 @@ export function choisirActivationIA(duel, cote, options = {}) {
       if ((duel[cote].pvMax ?? duel[cote].pv) > duel[cote].pv) return { entiteId: entite.id, cibleId: 'sorcier' };
       continue;
     }
+    if (effet.type === 'etourdissement') {
+      const legales = new Set(moteur.rpgCiblesActivationLegales(duel, cote, entite.id) ?? []);
+      const cible = duel[adv].creatures.filter(e => legales.has(e.id) && !estEtourdie(e) && !moteur.rpgBouclierEstActif(e))
+        .sort((a, b) => menace(b) - menace(a) || valeurEntite(b) - valeurEntite(a))[0];
+      if (cible) return { entiteId: entite.id, cibleId: cible.id };
+      continue;
+    }
     if (effet.type === 'combat') {
       const cibles = new Set(moteur.rpgCiblesActivationLegales(duel, cote, entite.id) ?? []);
       const champions = new Set(effet.sourceCible === 'creature-amie' ? moteur.rpgChampionsActivationLegales(duel, cote, entite.id) : [entite.id]);
@@ -2944,12 +2953,14 @@ export function choisirActivationIA(duel, cote, options = {}) {
         if (!cibles.has(adversaire.id) || moteur.rpgBouclierEstActif(adversaire)) continue;
         for (const champion of duel[cote].creatures) {
           if (!champions.has(champion.id)) continue;
-          const dommageAdverse = (champion.gelToursRestants > 0 || moteur.rpgEstProtegee(adversaire, activation.couleur ?? carte.element)) ? 0 : Math.max(0, champion.atk ?? 0);
-          const dommageChampion = (adversaire.gelToursRestants > 0 || moteur.rpgEstProtegee(champion, cardColors(duelCardById(adversaire.carteId)))) ? 0 : Math.max(0, adversaire.atk ?? 0);
+          const dommageAdverse = (estEtourdie(champion) || champion.gelToursRestants > 0 || moteur.rpgEstProtegee(adversaire, activation.couleur ?? carte.element)) ? 0 : Math.max(0, (champion.atk ?? 0) + (effet.bonusAvantCombat?.atk ?? 0));
+          const dommageChampion = (estEtourdie(adversaire) || adversaire.gelToursRestants > 0 || moteur.rpgEstProtegee(champion, cardColors(duelCardById(adversaire.carteId)))) ? 0 : Math.max(0, adversaire.atk ?? 0);
+          const pvChampion = champion.pv + (effet.bonusAvantCombat?.def ?? 0);
           const score = Math.min(dommageAdverse, adversaire.pv) * 0.4
             + (dommageAdverse >= adversaire.pv ? valeurEntite(adversaire) : 0)
-            - Math.min(dommageChampion, champion.pv) * 0.4
-            - (dommageChampion >= champion.pv ? valeurEntite(champion) : 0);
+            - Math.min(dommageChampion, pvChampion) * 0.4
+            - (dommageChampion >= pvChampion ? valeurEntite(champion) : 0)
+            + (dommageChampion < pvChampion ? (effet.orSiSurvit ?? 0) : 0);
           if (score > scoreMax) { scoreMax = score; meilleur = { entiteId: entite.id, cibleId: adversaire.id, championId: champion.id }; }
         }
       }

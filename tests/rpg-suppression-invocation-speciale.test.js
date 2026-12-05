@@ -75,10 +75,11 @@ test('Conquête : même quota, même prix et aucun choix de coût spécial', () 
 });
 
 test('les arrivées, Rapidité, Ascension et l’Embuscade activée restent distinctes', () => {
- assert.equal(cardById('sentinelle-des-sables').arrivee.type,'degats');
+ assert.equal(cardById('sentinelle-des-sables').arrivee,undefined);
+ assert.equal(cardById('sentinelle-des-sables').activation.effet.type,'combat');
  assert.equal(cardById('gardienne-du-croissant').arrivee.type,'bouclier');
  assert.equal(cardById('ronin-du-soleil-rouge').rapidite,true);
- assert.equal(cardById('gardien-viking-du-fjord').activation.nom,'Embuscade');
+ assert.equal(cardById('gardien-viking-du-fjord').activation.nom,'Frappe du fjord');
  assert.ok(cardById('sorcier-du-ressac-noir').activation);
  assert.equal(cardById('reanimation').effet.type,'reanimation');
  assert.ok(RPG_ASCENSION_CARDS.every(c=>c.ascension));
@@ -122,13 +123,13 @@ test('Ascension reste possible après une invocation normale', () => {
  assert.ok(r.ok,JSON.stringify(r)); assert.equal(d.joueur.invocationNormaleJouee,true); assert.equal(r.entite.carteId,'samourai-du-dragon-rouge');
 });
 
-test('la capacité activée Embuscade du Gardien viking reste fonctionnelle', () => {
- const d=duel(); d.joueur.main=['gardien-viking-du-fjord']; d.sorcier.main=['viking-des-neiges'];
+test('la capacité activée du Gardien viking inflige deux dégâts et gèle', () => {
+ const d=duel(); d.joueur.main=['gardien-viking-du-fjord']; d.sorcier.main=['gardien-viking-du-fjord'];
  const g=rpgJouerCreature(d,'joueur','gardien-viking-du-fjord'); assert.ok(g.ok,JSON.stringify(g));
- d.tour='sorcier'; d.sorcier.or=50; const cible=rpgJouerCreature(d,'sorcier','viking-des-neiges'); assert.ok(cible.ok,JSON.stringify(cible));
+ d.tour='sorcier'; d.sorcier.or=50; const cible=rpgJouerCreature(d,'sorcier','gardien-viking-du-fjord'); assert.ok(cible.ok,JSON.stringify(cible));
  d.tour='joueur'; g.entite.malInvocation=false;
- const avant=cible.entite.atk; const r=rpgActiverCapacite(d,'joueur',g.entite.id,null);
- assert.ok(r.ok,JSON.stringify(r)); assert.equal(cible.entite.atk,Math.max(1,avant-2));
+ const avant=cible.entite.pv; const r=rpgActiverCapacite(d,'joueur',g.entite.id,cible.entite.id);
+ assert.ok(r.ok,JSON.stringify(r)); assert.equal(cible.entite.pv,avant-2); assert.ok(cible.entite.gelToursRestants>0);
 });
 
 test('un effet de renfort invoque toujours une créature après la pose normale', () => {

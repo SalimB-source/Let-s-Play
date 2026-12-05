@@ -60,6 +60,7 @@ const SET_NEIGE_SOULS_VERSION = 'neige-souls-cendres-v1';
 const SANS_TEINTE = 'sans-teinte-v1';
 
 const CARD_ART_CACHE_VERSIONS = {
+  'polypheme-l-aveugle': 'cyclope-oeil-unique-v2',
   'marteau-du-tonnerre': 'armes-flottantes-v1',
   'arc-de-givre': 'arc-de-givre-unique-v2',
   'arbalete-de-precision': 'armes-flottantes-v1',

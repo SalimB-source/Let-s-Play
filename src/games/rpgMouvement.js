@@ -1,3 +1,4 @@
+import { estEtourdie } from './rpgEtourdissement.js';
 /**
  * Le Sablier — le **mouvement** : une case par tour, puis la frappe.
  *
@@ -52,7 +53,7 @@ export const RPG_MOUVEMENT_CASES = 1;
 export function rpgPeutBouger(duel, cote, entite) {
   if (!lignesActives(duel) || duel?.moba) return false;
   if (!entite || !Number.isInteger(entite.emplacement)) return false;
-  if (entite.bouge || entite.attaquee) return false;
+  if (estEtourdie(entite) || entite.bouge || entite.attaquee) return false;
   if ((entite.gelToursRestants ?? 0) > 0) return false;
   const carte = duelCardById(entite.carteId);
   if (!carte || carte.kind === 'site') return false;

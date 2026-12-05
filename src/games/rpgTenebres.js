@@ -128,7 +128,7 @@ export const RPG_TENEBRES_CREATURES = [
   }),
   carte({
     id: 'momie-de-lin',
-    activation: { nom: 'Offrande de lin', cible: 'aucune', uneFoisParMatch: true, sortAssocie: 'offrande-de-lin', prixPv: 1, effet: { type: 'buff', atk: 1, def: 0, tribut: 1, tours: 1 } },
+    activation: { nom: 'Étreinte de lin', cible: 'creature-adverse', uneFoisParMatch: true, effet: { type: 'etourdissement', cible: 'creature', adversaireSeulement: true, porteeMelee: true } },
     name: 'Momie de lin',
     cost: 3,
     atk: 2,
@@ -216,6 +216,7 @@ export const RPG_TENEBRES_CREATURES = [
   }),
   carte({
     id: 'veuve-des-urnes', name: 'Veuve des urnes',
+    activation: { nom: 'Obole des urnes', cible: 'aucune', effet: { type: 'gain-or', amount: 1 } },
     cost: 3, atk: 2, def: 3, rarity: 'inhabituelle',
     tribut: 1,
     arrivee: { type: 'payer-vie-pioche', amount: 2, pioche: 1 },
@@ -226,10 +227,11 @@ export const RPG_TENEBRES_CREATURES = [
   carte({
     id: 'gardien-des-sept-sceaux', name: 'Gardien des sept sceaux',
     cost: 4, atk: 3, def: 4, rarity: 'commune',
+    malediction: { atk: 1, def: 0 },
     defenseur: true,
     blocage: { chance: 0.08, def: 2 },
     typeLine: 'Créature — Humain · Gardien',
-    text: 'Défenseur. Blocage — Quand une attaque adverse le cible, 8 % de chances de gagner +2 DEF jusqu’à la fin du tour.',
+    text: 'Malédiction 1 — Les créatures adverses perdent 1 ATK tant que le Gardien est en jeu. Défenseur. Blocage — Quand une attaque adverse le cible, 8 % de chances de gagner +2 DEF jusqu’à la fin du tour.',
     flavor: 'La porte n’a plus besoin de clé tant qu’il veille.',
   }),
   carte({

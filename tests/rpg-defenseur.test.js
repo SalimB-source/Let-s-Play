@@ -136,8 +136,8 @@ test('les nouveaux Défenseurs Braise et Sable sont jouables et disponibles', as
     const carte = cardById(id);
     assert.deepEqual([carte.element, carte.cost, carte.atk, carte.def, carte.defenseur, !!carte.provocation], [element, cost, atk, def, true, provocation]);
     if (id === 'gardien-de-la-porte-ardente') {
-      assert.equal(carte.riposteAttaqueCiblee, 1);
-      assert.match(carte.text, /Attaque ciblée.*1 dégât/);
+      assert.equal(carte.riposteAttaque, 1);
+      assert.match(carte.text, /l’attaque.*1 dégât/);
     }
     assert.ok(COLLECTION_DEPART.includes(id));
     assert.ok(existsSync(`public/cards/${id}.jpg`));
@@ -168,51 +168,8 @@ test('les nouveaux Défenseurs protègent les autres créatures des Attaques cib
   }
 });
 
-const poserGardienBraise = (duel) => {
-  duel.sorcier.creatures = [];
-  duel.sorcier.mana = Object.fromEntries(RPG_ELEMENTS.map((element) => [element, 30]));
-  duel.sorcier.main.push('gardien-de-la-porte-ardente');
-  return rpgJouerCreature(duel, 'sorcier', 'gardien-de-la-porte-ardente').entite;
-};
-
-test('le Gardien 2/4 inflige exactement 1 dégât à la créature qui le vise avec Attaque ciblée', () => {
-  const duel = scene();
-  const gardien = poserGardienBraise(duel);
-  const attaquant = duel.joueur.creatures[0];
-  assert.equal(attaquer(duel, gardien.id).ok, true);
-  assert.equal(gardien.pv, 1, 'il encaisse la frappe de 3 sur ses 4 PV');
-  assert.equal(attaquant.pv, 2, 'la réplique retire 1 PV, pas les 2 ATQ du Gardien');
-  assert.match(duel.log.join(' '), /Gardien de la porte ardente réplique à l’Attaque ciblée.*1 dégât/);
-});
-
-test('le Gardien réplique même si l’Attaque ciblée rate ou le détruit', () => {
-  const rate = scene(() => 0);
-  const gardienRate = poserGardienBraise(rate);
-  const attaquantRate = rate.joueur.creatures[0];
-  assert.equal(attaquer(rate, gardienRate.id).ok, true);
-  assert.equal(gardienRate.pv, 4);
-  assert.equal(attaquantRate.pv, 2, 'être ciblé suffit à déclencher la réplique');
-
-  const mortel = scene();
-  const gardienMortel = poserGardienBraise(mortel);
-  const attaquantMortel = mortel.joueur.creatures[0];
-  attaquantMortel.atk = 5;
-  assert.equal(attaquer(mortel, gardienMortel.id).ok, true);
-  assert.ok(!mortel.sorcier.creatures.includes(gardienMortel));
-  assert.equal(attaquantMortel.pv, 2, 'la cible détruite répond quand même');
-});
-
-test('la réplique du Gardien ne part ni sur une magie ni sur un combat bloqué ordinaire', () => {
-  const duel = scene();
-  const gardien = poserGardienBraise(duel);
-  const attaquant = duel.joueur.creatures[0];
-  rpgBlesserCreature(duel, 'sorcier', gardien.id, 1, ['sable'], null, 'magie');
-  assert.equal(attaquant.pv, 3);
-  attaquant.coupRapide = false;
-  attaquant.atk = 1;
-  assert.equal(rpgLancerAttaque(duel, 'joueur', [attaquant.id], { [attaquant.id]: [gardien.id] }).ok, true);
-  assert.equal(attaquant.pv, 1, 'seuls les 2 dégâts du blocage normal sont subis');
-});
+// Les échanges et la réplique du Gardien sont couverts dans
+// rpg-gardiens-equilibrage.test.js (Duel et Conquête, les deux camps).
 
 test('le gardien Braise peut attaquer sans forcer un blocage', () => {
   const d = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], rng: () => 0.9 });

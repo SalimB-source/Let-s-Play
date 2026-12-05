@@ -15359,6 +15359,54 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   .rpg-card-peek--catalogue .rpg-card-peek__close { min-height: 44px; }
 }
 
+/* Catalogue mobile : la boutique reste un bandeau secondaire, pas une seconde
+   fiche. La miniature couvre toutes les lignes, sans agrandir celles du titre ;
+   le nom de la carte, déjà affiché dans la fiche et le libellé accessible, ne
+   se répète pas. Les actions conservent une cible tactile de 44 px. */
+@media (max-width: 720px), (orientation: landscape) and (max-height: 760px) {
+  .rpg-card-peek--catalogue .rpg-vitrine {
+    box-sizing: border-box;
+    flex: none;
+    width: min(380px, 100%);
+    max-height: none;
+    min-width: 0;
+    margin-inline: auto;
+    padding: 6px 8px;
+    grid-template-columns: 56px minmax(0, 1fr);
+    grid-template-rows: none;
+    align-items: start;
+    gap: 4px 8px;
+  }
+  .rpg-card-peek--catalogue .rpg-vitrine__art {
+    grid-column: 1;
+    grid-row: 1 / span 5;
+    align-self: start;
+    width: 100%;
+  }
+  .rpg-card-peek--catalogue .rpg-vitrine__nom,
+  .rpg-card-peek--catalogue .rpg-vitrine__promesse,
+  .rpg-card-peek--catalogue .rpg-vitrine__achat,
+  .rpg-card-peek--catalogue .rpg-vitrine__pose,
+  .rpg-card-peek--catalogue .rpg-vitrine__retour { grid-column: 2; min-width: 0; }
+  .rpg-card-peek--catalogue .rpg-vitrine__nom { font-size: 12px; }
+  .rpg-card-peek--catalogue .rpg-vitrine__carte { display: none; }
+  .rpg-card-peek--catalogue .rpg-vitrine__source {
+    left: 2px;
+    bottom: 2px;
+    padding: 2px;
+    font-size: 8px;
+    letter-spacing: 0;
+  }
+  .rpg-card-peek--catalogue .rpg-vitrine__achat,
+  .rpg-card-peek--catalogue .rpg-vitrine__pose { gap: 2px; }
+  .rpg-card-peek--catalogue .rpg-vitrine__bouton {
+    min-height: 44px;
+    padding: 6px 8px;
+    white-space: normal;
+    line-height: 1.25;
+  }
+}
+
 /* La fiche ouverte garde ses textes et ses effets lisibles, mais occupe un
    peu moins de place sur mobile ; le plateau, le survol et les commandes de
    la vitrine ne changent pas. À 560 px, les règles font déjà 12 px. */
@@ -17467,4 +17515,16 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
     width: 24px;
     height: 24px;
   }
+}
+
+/* L'étourdissement est distinct du gel et des interdits partiels. */
+.rpg-affliction--etourdissement > i { display: none; }
+.rpg-affliction--etourdissement::before {
+  content: '✦';
+  position: absolute;
+  top: 8%;
+  left: 42%;
+  color: #ffe29a;
+  font-size: clamp(16px, 2vw, 28px);
+  text-shadow: 0 0 8px #a278d9, 0 0 3px #24132c;
 }

@@ -1,3 +1,4 @@
+import { estEtourdie } from './rpgEtourdissement.js';
 import { porteurEquipementPertinentIA } from './rpgEquipementIA.js';
 import { candidatsRenfortChoisi } from './rpgRenforts.js';
 import { sortTransfere } from './rpgSortsTransferes.js';
@@ -54,6 +55,7 @@ export function rpgMobaChoisirActivationIA(duel, side = 'sorcier') {
       } else if (choix.zone?.forme === 'colonne-moba') {
         score = [side, autre(side)].reduce((total, camp) => total + duel[camp].creatures
           .filter(e => e.emplacement === choix.zone.colonne && cardById(e.carteId)?.kind !== 'site'
+            && !(cardById(source.carteId)?.activation?.effet?.exclutSoi && e.id === source.id)
             && !e.bouclier && !e.bouclierLumiere && !rpgEstProtegee(e, cardColors(cardById(source.carteId))))
           .reduce((n, e) => n + (camp === side ? -1 : 1) * (Math.min(3, e.pv) + (e.pv <= 3 ? valeurCreature(e) : 0)), 0), 0);
       } else if (choix.zone?.forme === 'rangee3-moba') {
@@ -92,10 +94,12 @@ export function rpgMobaChoisirActivationIA(duel, side = 'sorcier') {
       } else if (choix.championId || cardById(source.carteId)?.activation?.effet?.type === 'combat') {
         const champion = choix.championId ? duel[side].creatures.find(e => e.id === choix.championId) : source;
         if (!champion || !cible || cible.bouclier || cible.bouclierLumiere) continue;
-        const donne = champion.gelToursRestants > 0 ? 0 : Math.max(0, champion.atk || 0);
-        const recoit = cible.gelToursRestants > 0 ? 0 : Math.max(0, cible.atk || 0);
+        const donne = (estEtourdie(champion) || champion.gelToursRestants > 0) ? 0 : Math.max(0, (champion.atk || 0) + (cardById(source.carteId)?.activation?.effet?.bonusAvantCombat?.atk ?? 0));
+        const recoit = (estEtourdie(cible) || cible.gelToursRestants > 0) ? 0 : Math.max(0, cible.atk || 0);
+        const pvChampion = champion.pv + (cardById(source.carteId)?.activation?.effet?.bonusAvantCombat?.def ?? 0);
         score = Math.min(donne, cible.pv) + (donne >= cible.pv ? valeurCreature(cible) : 0)
-          - Math.min(recoit, champion.pv) - (recoit >= champion.pv ? valeurCreature(champion) : 0);
+          - Math.min(recoit, pvChampion) - (recoit >= pvChampion ? valeurCreature(champion) : 0)
+          + (recoit < pvChampion ? (cardById(source.carteId)?.activation?.effet?.orSiSurvit ?? 0) : 0);
       } else if (cardById(source.carteId)?.activation?.effet?.type === 'degats' && !cardById(source.carteId)?.activation?.effet?.choixDegats) {
         const amount = cardById(source.carteId).activation.effet.amount ?? 0;
         if (!cible || duel[side].creatures.includes(cible) || cible.bouclier || cible.bouclierLumiere) continue;
@@ -105,6 +109,9 @@ export function rpgMobaChoisirActivationIA(duel, side = 'sorcier') {
         const montant = seconde ? 2 : 4;
         score = [cible, seconde].filter(Boolean).reduce((total, victime) => total
           + (victime.bouclier || victime.bouclierLumiere ? 0 : Math.min(montant, victime.pv) + (victime.pv <= montant ? valeurCreature(victime) : 0)), 0);
+      } else if (cardById(source.carteId)?.activation?.effet?.type === 'etourdissement') {
+        score = cible && !estEtourdie(cible) && !cible.bouclier && !cible.bouclierLumiere
+          ? Math.max(1, cible.atk ?? 0) + valeurCreature(cible) * .4 : 0;
       } else if (cardById(source.carteId)?.activation?.effet?.type === 'retour-main') {
         score = cible && !cible.bouclier && !cible.bouclierLumiere ? valeurCreature(cible) : 0;
       } else {
@@ -180,7 +187,7 @@ export function rpgMobaChoisirSiteIA(duel, side = 'sorcier') {
       // et infliger un coup mortel ; un bouclier déjà présent l'évite déjà.
       const menace = !allie.bouclier && !allie.bouclierLumiere && duel[enemy].creatures.some((ennemi) => {
         const force = Number(ennemi.atk) || 0;
-        return !ennemi.mur && !ennemi.nePeutPasAttaquer && !(ennemi.gelToursRestants > 0)
+        return !ennemi.mur && !ennemi.nePeutPasAttaquer && !estEtourdie(ennemi) && !(ennemi.gelToursRestants > 0)
           && !(ennemi.empecheAttaqueToursRestants > 0) && force >= (allie.pv ?? 0)
           && (apres.bouclier || apres.bouclierLumiere || (apres.pv ?? 0) > force)
           && rpgMobaCiblesIndividuelles(duel, enemy, ennemi.id).cibles.includes(id);
@@ -239,7 +246,7 @@ function valeurCreature(entity) {
   const ephemere = carte?.ephemere || carte?.furtif;
   const force = Math.max(0, Number(entity.atk) || 0);
   const vie = Math.max(0, Number(entity.pv) || 0);
-  const gelee = (entity.gelToursRestants ?? 0) > 0 || (entity.empecheAttaqueToursRestants ?? 0) > 0;
+  const gelee = estEtourdie(entity) || (entity.gelToursRestants ?? 0) > 0 || (entity.empecheAttaqueToursRestants ?? 0) > 0;
   let valeur = 2 + force * (gelee ? 0.5 : 1.5) + vie * 0.9;
   if (entity.bouclier) valeur += 1.4;
   if (estDefenseur(entity)) valeur += 0.8;
@@ -633,7 +640,7 @@ function rpgMobaChoisirArriveeIASurCopie(duel, side = 'sorcier') {
         const soin = Math.max(0, (apres?.pv ?? 0) - (allie.pv ?? 0));
         const force = valeurCreature(allie);
         const menace = soin > 0 && duel[adversaire].creatures.some((ennemi) =>
-          !ennemi.nePeutPasAttaquer && !(ennemi.gelToursRestants > 0) && !(ennemi.empecheAttaqueToursRestants > 0)
+          !ennemi.nePeutPasAttaquer && !estEtourdie(ennemi) && !(ennemi.gelToursRestants > 0) && !(ennemi.empecheAttaqueToursRestants > 0)
           && (Number(ennemi.atk) || 0) >= (allie.pv ?? 0) && (Number(ennemi.atk) || 0) < (apres?.pv ?? 0)
           && rpgMobaCiblesIndividuelles(duel, adversaire, ennemi.id).cibles.includes(allie.id));
         const attaque = Math.min(10, Math.max(0, Number(allie.atk) || 0));

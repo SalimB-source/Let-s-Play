@@ -87,7 +87,7 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', '
       assert.equal(lancer(d, mode, side, id, null).ok, false); assert.equal(d[side].or, or); assert.ok(d[side].main.includes(id));
     });
   }
-  test(`${mode} ${side} : la colonne de feu touche alliés, ennemis et source, mais pas les voisins`, () => {
+  test(`${mode} ${side} : la colonne de feu touche alliés et ennemis, mais ni sa source ni les voisins`, () => {
     const d = partie(mode, side), adv = autre(side), dragon = poser(d, side, 'dragon-du-brasier');
     const allie = poser(d, side, 'drake-des-marees', mode === 'Conquête' ? 0 : 4, mode === 'Conquête' ? 'right' : 'left');
     if (!d.moba) allie.emplacement = 4;
@@ -96,7 +96,7 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', '
     pret(dragon); const zone = { forme: mode === 'Conquête' ? 'colonne-moba' : 'colonne', colonne: d.moba ? 3 : 0 };
     const pv = [dragon, allie, ennemi, voisin].map(e => e.pv);
     assert.ok(activer(d, mode, side, dragon, null, zone).ok);
-    assert.deepEqual([dragon, allie, ennemi, voisin].map(e => e.pv), [pv[0] - (d.moba ? 0 : 3), pv[1] - 3, pv[2] - 3, pv[3]]);
+    assert.deepEqual([dragon, allie, ennemi, voisin].map(e => e.pv), [pv[0], pv[1] - 3, pv[2] - 3, pv[3]]);
     assert.equal(activer(d, mode, side, dragon, null, zone).ok, false);
     if (d.moba) assert.ok(rpgMobaPlacementCoherent(d));
   });
@@ -240,10 +240,10 @@ test('Envol temporaire et Vol de vie temporaire préservent l’équipement, mê
     }
   }
 });
-test('Conquête : le dragon du brasier ne s’épargne pas dans sa propre colonne', () => {
+test('Conquête : le dragon du brasier s’épargne dans sa propre colonne', () => {
   const d = partie('Conquête'), dragon = poser(d, 'joueur', 'dragon-du-brasier'); pret(dragon);
   assert.ok(activer(d, 'Conquête', 'joueur', dragon, null, { forme: 'colonne-moba', colonne: 0 }).ok);
-  assert.equal(dragon.pv, 2); assert.ok(rpgMobaPlacementCoherent(d));
+  assert.equal(dragon.pv, 5); assert.ok(rpgMobaPlacementCoherent(d));
 });
 test('Conquête : souffle noir létal ferme la voie et restitue les événements de dégâts et de soin', () => {
   const d = partie('Conquête'), dragon = poser(d, 'joueur', 'dragon-de-la-malediction'); pret(dragon);

@@ -48,7 +48,7 @@ const AVEUGLE = 'polypheme-l-aveugle';
 /** Les fiches du cycle : palier, rareté, couleur, prix à l'étal. */
 const CYCLE = [
   { id: BERGER, element: 'braise', palier: [4, 4, 5], rarete: 'inhabituelle', prix: 80 },
-  { id: POLYPHEME, element: 'braise', palier: [7, 9, 8], rarete: 'mythique', prix: 300 },
+  { id: POLYPHEME, element: 'braise', palier: [8, 9, 8], rarete: 'mythique', prix: 300 },
   { id: ANTIPHATES, element: 'eau', palier: [6, 7, 7], rarete: 'mythique', prix: 300 },
   { id: ROCS, element: 'sable', palier: [4, 5, 5], rarete: 'rare', prix: 150 },
   { id: BRUMES, element: 'neige', palier: [5, 5, 8], rarete: 'rare', prix: 150 },
@@ -182,7 +182,7 @@ for (const { id, element, palier, rarete, prix } of CYCLE) {
   });
 
   test(`${id} : peinture livrée en 768 × 960, sous le plafond`, () => {
-    assert.equal(cardArt(cardById(id)), `/cards/${id}.jpg`);
+    assert.equal(cardArt(cardById(id)), `/cards/${id}.jpg${id === AVEUGLE ? '?v=cyclope-oeil-unique-v2' : ''}`);
     const chemin = fileURLToPath(new URL(`../public/cards/${id}.jpg`, import.meta.url));
     assert.ok(existsSync(chemin), `${id}.jpg est livré`);
     assert.deepEqual(dimensionsJpeg(chemin), [CARD_ART_LARGEUR, CARD_ART_HAUTEUR]);

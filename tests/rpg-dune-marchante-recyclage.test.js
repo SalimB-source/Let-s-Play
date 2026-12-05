@@ -92,14 +92,14 @@ test('L’IA MOBA prévoit la recherche de Dune et la résout', () => {
   assert.ok(rpgMobaResoudreRecherche(d, 'sorcier', choix).ok);
 });
 
-for (const moba of [false, true]) test(`Tiziri garde sa recherche de créature à effet (${moba ? 'Conquête' : 'Duel'})`, () => {
+for (const moba of [false, true]) test(`Tiziri cherche un sort de coût 3 ou moins (${moba ? 'Conquête' : 'Duel'})`, () => {
   const d = (moba ? rpgMobaNouveauDuel : rpgNouveauDuel)({ joueurDeck: Array(30).fill('chien-du-guet'), sorcierDeck: Array(30).fill('chien-du-guet'), pvp: true, modeMana: 'essai', rng: () => .5 });
   d.mulliganFait = { joueur: true, sorcier: true }; d.manaEssaiDemarre = true;
   d.joueur.or = 100; d.joueur.manaChoixEnAttente = null;
   d.joueur.main = ['tiziri-du-djurdjura']; d.joueur.deck = ['rapport-du-greffier', 'scalde-des-runes', 'chien-du-guet'];
   assert.ok((moba ? rpgMobaJouerCreature(d, 'joueur', 'tiziri-du-djurdjura', 'left', 0) : rpgJouerCreature(d, 'joueur', 'tiziri-du-djurdjura')).ok);
   const candidats = moba ? rpgMobaCandidatsRecherche(d, 'joueur') : rpgCartesRenfortChoisi(d, 'joueur').map(c => c.id);
-  assert.deepEqual(candidats, ['scalde-des-runes']);
-  assert.ok((moba ? rpgMobaResoudreRecherche(d, 'joueur', 'scalde-des-runes') : rpgResoudreRenfortChoisi(d, 'joueur', 1)).ok);
-  assert.deepEqual(d.joueur.main, ['scalde-des-runes']);
+  assert.deepEqual(candidats, ['rapport-du-greffier']);
+  assert.ok((moba ? rpgMobaResoudreRecherche(d, 'joueur', 'rapport-du-greffier') : rpgResoudreRenfortChoisi(d, 'joueur', 0)).ok);
+  assert.deepEqual(d.joueur.main, ['rapport-du-greffier']);
 });
