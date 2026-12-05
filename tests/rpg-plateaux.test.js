@@ -126,14 +126,18 @@ test('la cour de l’Empereur est livrée comme plateau de plein droit', () => {
   assert.match(cour.fichier, /\.jpg$/);
   assert.match(cour.nom, /Empereur/);
   assert.match(cour.lieu, /Kyō/);
-  // Le décor de la peinture : le parvis de gravier ratissé (le milieu vide où
-  // les cartes se posent), le palais et ses tuiles turquoise, ses colonnes
-  // vermillon, ses galeries, ses lanternes de pierre et ses bannières.
-  for (const accessoire of ['ratissé', 'turquoise', 'vermillon', 'lanterne', 'tambour', 'bannières']) {
-    assert.match(cour.resume, new RegExp(accessoire, 'i'),
-      `le résumé nomme ${accessoire} de la cour`);
+  // Le terrain garde son identité, mais plus aucun palais : le sol texturé
+  // et les petits accents japonais laissent le milieu libre pour les cartes.
+  for (const accessoire of ['dalles', 'fissures', 'gravier ratissé', 'pins', 'pétales', 'lanterne']) {
+    assert.match(cour.resume, new RegExp(accessoire, 'i'));
   }
-  // Le Serment du Soleil rouge se bat chez lui, dans la cour du palais.
+  assert.doesNotMatch(cour.resume, /palais|turquoise|vermillon|galeries/i);
+  assert.equal(cour.fichier, 'plateau-cour-de-l-empereur-v2.jpg', 'nouvelle URL pour renouveler le cache');
+  const image = new URL(`../public/${cour.fichier}`, import.meta.url);
+  assert.deepEqual(tailleJpeg(image), { width: 1920, height: 1280 });
+  assert.ok(readFileSync(image).length < 500_000, 'fond optimisé pour le mobile');
+  assert.match(vignettePlateau(cour), /profil-plateaux-5/, 'la vignette est renouvelée aussi');
+  // Le Serment du Soleil rouge conserve son terrain et les choix sauvegardés.
   assert.equal(RPG_PLATEAUX_PAR_DECK['serment-du-soleil-rouge'], 'cour-de-l-empereur');
   assert.equal(plateauDeDeck('serment-du-soleil-rouge').plateau.id, 'cour-de-l-empereur');
   assert.equal(plateauDeDeck('serment-du-soleil-rouge').motif, 'deck');

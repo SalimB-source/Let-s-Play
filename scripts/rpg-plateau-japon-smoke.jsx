@@ -47,7 +47,7 @@ export async function checkPlateauJapon(assert) {
     assert.equal(posees.length, 1, 'la table porte exactement un plateau du catalogue');
     assert.equal(posees[0].id, PLATEAU_ID,
       'le deck du Soleil rouge impose son terrain : le duel se joue dans la cour');
-    assert.match(table.style.backgroundImage, /plateau-cour-de-l-empereur\.jpg/,
+    assert.match(table.style.backgroundImage, /plateau-cour-de-l-empereur-v2\.jpg/,
       'le fond de la table est bien la peinture japonaise livrée dans public/');
     assert.match(table.getAttribute('aria-label') ?? '', /La Cour de l.Empereur/,
       'la table annonce la cour de l’Empereur dans son libellé accessible');
@@ -62,7 +62,7 @@ export async function checkPlateauJapon(assert) {
     const moitieJoueur = table.querySelector('.rpg-plateau-moitie--joueur');
     const moitieAdverse = table.querySelector('.rpg-plateau-moitie--adverse');
     assert.ok(moitieJoueur && moitieAdverse, 'les deux moitiés peintes sont montées sur la table');
-    assert.match(moitieJoueur.style.backgroundImage, /plateau-cour-de-l-empereur\.jpg/,
+    assert.match(moitieJoueur.style.backgroundImage, /plateau-cour-de-l-empereur-v2\.jpg/,
       'la moitié du joueur montre la cour de l’Empereur');
     assert.match(moitieAdverse.style.backgroundImage, /card-table\.jpg/,
       'la moitié du sorcier montre la Table des Heures');
