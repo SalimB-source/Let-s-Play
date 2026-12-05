@@ -89,8 +89,8 @@
     width: calc(100% - 4px);
     height: calc(100% - 4px);
     transform: none;
-    border-radius: 2px;
-    object-fit: cover;
+    border-radius: 0;
+    object-fit: contain;
     object-position: center;
   }
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-wizard-plate .rpg-avatar-eclatement {

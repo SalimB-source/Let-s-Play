@@ -17445,3 +17445,12 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 @media (prefers-reduced-motion: reduce) {
   .rpg-prix-pv-vignette { animation: none; opacity: .3; }
 }
+
+/* Spirale de réponse un peu plus discrète sur les cartes du plateau tactile.
+   Le badge reste décoratif ; les commandes gardent leur propre cible tactile. */
+@media (hover: none) and (pointer: coarse) {
+  .rpg-battle .rpg-card--img .rpg-card__effet-badge--reponse > .rpg-spirale-reponse {
+    width: 24px;
+    height: 24px;
+  }
+}
