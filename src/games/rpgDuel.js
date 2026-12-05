@@ -1826,10 +1826,15 @@ function appliquerAuraSable(duel, cote) {
 function appliquerAuraAmani(duel, cote) {
   const camp = duel[cote];
   const positions = positionsDuCamp(duel, cote);
-  const sources = camp.creatures.filter((entite) => entite.carteId === 'amani-des-ksour' && entite.pv > 0);
+  // Toutes les auras de défense partagent le carnet historique d’Amani :
+  // chaque source contribue une fois, et son départ retire exactement sa part.
+  const sources = camp.creatures.filter((entite) => entite.pv > 0
+    && duelCardById(entite.carteId)?.aura?.type === 'buff-autres'
+    && Number(duelCardById(entite.carteId).aura.def) > 0);
   for (const entite of camp.creatures) {
     const prochainBonus = estSite(entite) ? 0 : sources.reduce((total, source) =>
-      total + (voisines(positions, source, entite, Boolean(duel.moba)) ? 1 : 0), 0);
+      total + (voisines(positions, source, entite, Boolean(duel.moba))
+        ? Math.max(0, Number(duelCardById(source.carteId).aura.def) || 0) : 0), 0);
     const delta = prochainBonus - (entite.auraAmaniBonus ?? 0);
     if (!delta) continue;
     entite.auraAmaniBonus = prochainBonus;
