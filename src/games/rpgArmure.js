@@ -27,6 +27,12 @@ export function armureArme(entite) {
 
 export function armureRestante(entite) { return armureArme(entite)?.restant ?? 0; }
 export function defenseSansArmure(entite) { return Math.max(0, (Number(entite?.pv) || 0) - armureRestante(entite)); }
+/** Le plafond propre suit les renforts de défense, pas l'armure de l'arme.
+ * Ajouter autant de défense actuelle que maximale ne referme aucune blessure. */
+export function defenseMaxSansArmure(entite, repli = 0) {
+  return Math.max(0, Number(entite?.pvMax ?? entite?.def ?? repli) - (armureArme(entite)?.max ?? 0));
+}
+
 export function plafondSoinCreature(entite, plafond = entite?.pvMax ?? entite?.def ?? entite?.pv ?? 0) {
   const armure = armureArme(entite);
   return Math.max(0, Number(plafond) - (armure ? armure.max - armure.restant : 0));

@@ -22,7 +22,7 @@ import { sacrificesInvocation, victimesInvocation, invocationPossible, limiteInv
 import { ciblesDefenseur, estDefenseur, cibleAttaquePermiseDefenseur } from './rpgDefenseur.js';
 import { procElementDistance, RPG_PROC_ELEMENT_CHANCE } from './rpgCartesIconeType.js';
 import { attaqueDirecteSurLesLignes, caseAutorisee, caseChoisissable, caseParDefaut, casesDeLigne, casesLibresPour, champMax, filtreLigne, ligneDeCase, ligneDePose, lignesActives, RPG_LIGNE_FOND, RPG_LIGNE_FRONT, positionDeCase, RPG_LIGNES_CASES } from './rpgLignes.js';
-import { armurePrototype, defenseSansArmure, plafondSoinCreature, absorberDegatsArmure } from './rpgArmure.js';
+import { armurePrototype, defenseSansArmure, defenseMaxSansArmure, plafondSoinCreature, absorberDegatsArmure } from './rpgArmure.js';
 import { mobaInfliger, mobaPlacer, mobaRetirer, mobaSoigner, mobaVoie, mobaVoieCombat, mobaVoiesCombat, mobaPartageVoie, mobaVoieJouable } from './rpgMoba.js';
 import { CARTES_COMBAT_AUDITEES } from './rpgMobaAudit.js';
 import { candidatsRenfortChoisi, planRenfortAscension, renfortDejaJoue, marquerRenfort } from './rpgRenforts.js';
@@ -2974,10 +2974,10 @@ function appliquerGainsFurie(duel, entite) {
 
 /**
  * Furie — état réversible, pas flambée unique : tant que la défense actuelle
- * d'une créature vivante est **sous sa DEF de base** (la défense imprimée de
- * sa carte, sans les renforts ni les auras), elle gagne +X/+0. Dès qu'un
- * soin — ou tout autre changement de statistiques — la ramène à cette DEF de
- * base, seul le bonus compté dans `furieBonusAtk` repart ; une nouvelle chute
+ * d'une créature vivante est sous son plafond de défense propre (renforts
+ * compris, sans l’armure des armes), elle gagne +X/+0. Un renfort conserve
+ * les blessures : il ne soigne pas et n’éteint pas la Furie. Dès qu’un vrai
+ * soin referme toutes les blessures, le bonus de `furieBonusAtk` repart ; une nouvelle chute
  * sous le seuil le rallume. Un coup entièrement absorbé ne fait pas passer
  * sous le seuil. Renvoyée en main puis rejouée, la carte revient à sa DEF de
  * base et donc hors de Furie.
@@ -2991,10 +2991,7 @@ function synchroniserFurieEntite(duel, entite) {
   if (!Number.isFinite(bonus)) bonus = entite.furieDeclenchee ? furie : 0;
   bonus = Math.max(0, bonus);
   const pv = Number(entite.pv) || 0;
-  const defenseDeBase = Math.max(
-    0,
-    Number(duelCardById(entite.carteId)?.def ?? entite.pvMax ?? entite.def) || 0,
-  );
+  const defenseDeBase = defenseMaxSansArmure(entite, duelCardById(entite.carteId)?.def);
   const active = furie > 0 && pv > 0 && defenseDeBase > 0 && defenseSansArmure(entite) < defenseDeBase;
   const voulu = active ? furie : 0;
   const delta = voulu - bonus;
@@ -4089,8 +4086,11 @@ function annulerBonusTemporaires(duel, tourFerme) {
       entite.atk = Math.max(0, entite.atk - (entry.atk ?? 0));
       const bonusDefense = entry.def ?? 0;
       entite.pvMax = Math.max(0, (entite.pvMax ?? 0) - bonusDefense);
+      // Une défense temporaire ne devient pas un soin gratuit à l’expiration
+      // pour les Vikings : retirer le renfort conserve leurs blessures.
       entite.pv = bonusDefense > 0
-        ? Math.min(entite.pv, plafondSoinCreature(entite, entite.pvMax))
+        ? Math.min(plafondSoinCreature(entite, entite.pvMax), cardHasPrintedType(entite.carteId, 'Viking')
+          ? Math.max(1, entite.pv - (entry.pvDelta ?? bonusDefense)) : entite.pv)
         : Math.max(0, entite.pv - (entry.pvDelta ?? bonusDefense));
       entite.def = Math.min(entite.def, Math.max(0, entite.pv));
       if (duel.moba && !camp.creatures.includes(entite)) { entite.pvMax = Math.max(1, entite.pvMax); entite.pv = Math.max(1, entite.pv); entite.def = Math.max(1, entite.def); }

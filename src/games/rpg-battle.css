@@ -2928,7 +2928,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   background-position: center;
   background-size: cover;
   pointer-events: none;
-  transform: scale(1.16);
+  transform: scale(1);
 }
 .card-table--plateau-desert-de-verre {
   background-color: #9aa48a;
@@ -3217,7 +3217,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .card-table[data-apercu-carte] [data-card-id]:not([data-apercu-source]) {
   filter: blur(var(--rpg-plateau-flou, 3px));
 }
-/* La Cour de l'Empereur double sa peinture en `::before`, agrandie : c'est ce
+/* La Cour de l'Empereur reprend sa peinture en `::before`, sans zoom : c'est ce
    calque-là qu'on voit, il doit passer au flou avec les autres. */
 .card-table[data-apercu-carte].card-table--plateau-cour-de-l-empereur::before {
   filter: blur(var(--rpg-plateau-flou, 3px));
@@ -5778,7 +5778,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   /* Comme sur l'aperçu : le coût se range **sous** l'hexagone de couleur, dans
      le même coin. Le mulligan, l'aperçu et la table lisent donc leurs repères
      dans le même ordre — ce que la carte est, puis ce qu'elle coûte. */
-  top: calc(var(--rpg-card-element-marker-top, 5%) + var(--rpg-plaque-taille, 24px) + 6px);
+  top: calc(var(--rpg-card-element-marker-top, 5%) + var(--rpg-plaque-taille, 24px));
   right: auto;
   left: var(--rpg-card-element-marker-left, 6%);
   aspect-ratio: 1;

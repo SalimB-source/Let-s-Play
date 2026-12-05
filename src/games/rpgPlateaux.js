@@ -137,7 +137,7 @@ export const RPG_PLATEAUX = [
     id: 'cour-de-l-empereur',
     nom: 'La Cour de l’Empereur',
     lieu: 'Kyō, une ancienne cour de duel à ciel ouvert',
-    fichier: 'plateau-cour-de-l-empereur-v2.jpg',
+    fichier: 'plateau-cour-de-l-empereur-v3.jpg',
     resume: 'Une cour japonaise sans bâtiment, vue de dessus : de grandes dalles de pierre patinées, riches en fissures, en grains et en aspérités, alternent avec du gravier ratissé. Quelques pierres moussues, des branches de pins, des pétales de cerisier et une lanterne de pierre bordent le terrain. Le centre reste plat et dégagé pour poser les cartes.',
   },
   // Les deux terrains des Ténèbres : le plateau du désert égyptien, dehors, et
@@ -404,7 +404,7 @@ export function plateauParId(id) {
  * et servie depuis `public/profil/plateaux/`. Le fond pleine taille, lui, reste
  * celui de la table : la vignette ne remplace rien.
  */
-export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-5';
+export const PLATEAU_VIGNETTE_REVISION = 'profil-plateaux-6';
 
 /** Le côté long de la vignette d'un plateau, en pixels — 3:2 comme les fonds,
  * pour une tuile de 104 px CSS nette à 2×. */
