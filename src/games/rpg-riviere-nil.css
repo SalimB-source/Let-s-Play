@@ -1,0 +1,17 @@
+/* Overlay sans interaction, au-dessus de la peinture CSS/WebGL et sous le jeu. */
+.rpg-riviere-nil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.rpg-riviere-nil > svg { display: block; width: 100%; height: 100%; }
+.rpg-riviere-nil--adverse { clip-path: inset(0 0 calc(100% - var(--rpg-frontiere, 50%)) 0); }
+.rpg-riviere-nil--joueur { clip-path: inset(var(--rpg-frontiere, 50%) 0 0 0); }
+/* Le fond original reste en place si le mouvement est désactivé. */
+.rpg-battle.is-reduced .rpg-riviere-nil { display: none; }
+@media (prefers-reduced-motion: reduce) { .rpg-riviere-nil { display: none; } }
+
+/* Même profondeur de champ que le fond pendant un aperçu de carte. */
+.card-table[data-apercu-carte] .rpg-riviere-nil { filter: blur(var(--rpg-plateau-flou, 3px)); }

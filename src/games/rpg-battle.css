@@ -17517,14 +17517,28 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   }
 }
 
-/* L'étourdissement est distinct du gel et des interdits partiels. */
-.rpg-affliction--etourdissement > i { display: none; }
-.rpg-affliction--etourdissement::before {
-  content: '✦';
+/* Étourdissement persistant : illustration grisée, mais spirale en couleur.
+   Seule l'image est filtrée : les statistiques et les cibles restent lisibles. */
+[data-etourdie="true"] > img {
+  filter: grayscale(1) brightness(.62) contrast(.9) !important;
+}
+.rpg-affliction--etourdissement {
+  box-shadow: inset 0 0 12px 2px #8a53c54d;
+}
+.rpg-etourdissement-spirale {
   position: absolute;
-  top: 8%;
-  left: 42%;
-  color: #ffe29a;
-  font-size: clamp(16px, 2vw, 28px);
-  text-shadow: 0 0 8px #a278d9, 0 0 3px #24132c;
+  top: 17%;
+  left: 27%;
+  width: 46%;
+  height: auto;
+  aspect-ratio: 1;
+  color: #c184ff;
+  filter: drop-shadow(0 0 3px #361453) drop-shadow(0 0 5px #ad5cff);
+  transform-origin: center;
+  animation: rpg-etourdissement-tourne calc(2.4s * var(--rpg-anim-scale, 1)) linear infinite;
+}
+@keyframes rpg-etourdissement-tourne { to { transform: rotate(360deg); } }
+.rpg-battle.is-reduced .rpg-etourdissement-spirale { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .rpg-etourdissement-spirale { animation: none; }
 }

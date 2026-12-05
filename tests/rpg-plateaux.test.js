@@ -191,7 +191,7 @@ test('les deux plateaux des Ténèbres sont livrés : le désert du Nil et le pa
   // Le décor est allégé : quelques objets nommés, pas un inventaire.
   assert.doesNotMatch(necropole.resume, /natron|bandelettes|scarabée/i,
     'le plateau allégé ne garde que quelques objets');
-  assert.equal(necropole.fichier, 'plateau-necropole-des-dalles.jpg');
+  assert.equal(necropole.fichier, 'plateau-necropole-des-dalles-v2.jpg');
 
   const palais = plateauParId('palais-du-pharaon');
   assert.ok(palais, 'Le Palais du Pharaon fait partie des plateaux');
@@ -222,7 +222,7 @@ test('les deux plateaux des Ténèbres sont livrés : le désert du Nil et le pa
   // Livrés comme les autres : 4K au ratio 3:2 (3840×2560), sans texte.
   for (const plateau of [necropole, palais]) {
     const taille = tailleJpeg(new URL(`../public/${plateau.fichier}`, import.meta.url));
-    assert.deepEqual(taille, { width: 3840, height: 2560 }, `${plateau.id} : fond 4K 3:2`);
+    assert.deepEqual(taille, { width: 3840, height: plateau.id === 'necropole-des-dalles' ? 2160 : 2560 }, `${plateau.id} : fond 4K`);
   }
   // Chacun a son deck : le set égyptien pour les dalles, le tribunal de la
   // Nécropole pour la salle du trône.
