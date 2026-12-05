@@ -16826,11 +16826,13 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   .rpg-card__effet-menu[data-sortie] { animation: none; opacity: 0; }
 }
 
+/* Les habillages ci-dessous conservent le positionnement absolu des calques
+   d'effet : les remettre dans le flux crée une rangée implicite sur mobile
+   et fait remonter la main et les commandes pendant l'animation. */
 /* Animation époustouflante multi-couches pour la tempête de sable */
 .rpg-zone-fx--sable,
 .rpg-sort-zone--sable,
 .rpg-tempete-sable-zone {
-  position: relative;
   overflow: visible;
   background:
     radial-gradient(2.5px 2.5px at 12% 24%, rgba(254, 243, 199, 0.98), transparent),
@@ -16914,7 +16916,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-zone-fx--braise,
 .rpg-sort-zone--braise,
 .rpg-roue-feu {
-  position: relative;
   overflow: visible;
   background:
     radial-gradient(3px 3px at 16% 74%, rgba(254, 249, 195, 0.98), transparent),
