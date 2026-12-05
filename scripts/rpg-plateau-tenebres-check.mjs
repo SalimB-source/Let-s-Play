@@ -40,7 +40,7 @@ try {
   dom.window.close();
 }
 
-// Les deux peintures livrées : en 4K, au ratio 3:2 de tous les fonds, et sans
+// Les deux peintures livrées : en 4K (Nécropole 16:9, Palais 3:2), et sans
 // métadonnée d'éditeur ni signature (l'interface du jeu se superpose toujours).
 const plateauSource = readFileSync(new URL('../src/games/rpgPlateaux.js', import.meta.url), 'utf8');
 const tailleJpeg = (octets) => {
@@ -54,7 +54,7 @@ const tailleJpeg = (octets) => {
   return null;
 };
 for (const { id, fichier } of [
-  { id: 'necropole-des-dalles', fichier: 'plateau-necropole-des-dalles.jpg' },
+  { id: 'necropole-des-dalles', fichier: 'plateau-necropole-des-dalles-v2.jpg' },
   { id: 'palais-du-pharaon', fichier: 'plateau-palais-du-pharaon.jpg' },
 ]) {
   const url = new URL(`../public/${fichier}`, import.meta.url);
@@ -62,8 +62,8 @@ for (const { id, fichier } of [
   const octets = readFileSync(url);
   assert.doesNotMatch(octets.toString('latin1'), /Photoshop|GIMP|Duparcq|signature|watermark|Adobe|exiftool|Canva/i,
     `le fond ${fichier} ne porte ni métadonnée d'éditeur ni signature`);
-  assert.deepEqual(tailleJpeg(octets), { hauteur: 2560, largeur: 3840 },
-    `la peinture de ${id} est livrée en 4K 3:2, comme les autres fonds`);
+  assert.deepEqual(tailleJpeg(octets), { hauteur: id === 'necropole-des-dalles' ? 2160 : 2560, largeur: 3840 },
+    `la peinture de ${id} est livrée en 4K au ratio de sa peinture`);
   assert.match(plateauSource, new RegExp(`id: '${id}'[\\s\\S]*?fichier: '${fichier.replace(/\./g, '\\.')}'`),
     `${id} est déclaré dans le catalogue avec son fond`);
 }

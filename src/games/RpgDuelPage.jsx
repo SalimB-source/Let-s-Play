@@ -1,3 +1,4 @@
+import RpgRiviereNil from './RpgRiviereNil.jsx';
 import { estEtourdie } from './rpgEtourdissement.js';
 import { rpgCampTouche } from './rpgPrixPv.js';
 import { useRpgPrixPv } from './useRpgPrixPv.js';
@@ -3518,6 +3519,7 @@ export function TableCard({
         bouclierVisuel: Boolean(classeBouclier(carte, entite)), blessee, art: cardArtEntite(entite),
         compteursArme: entite.arme?.compteurs, armure: armure?.restant,
       })}
+      data-etourdie={estEtourdie(entite) ? 'true' : undefined}
       data-furie-declenchee={entite.furieDeclenchee ? 'true' : undefined}
       data-furie-atk={entite.furieDeclenchee ? entite.atk : undefined}
       data-furie-def={entite.furieDeclenchee ? entite.pv : undefined}
@@ -4172,6 +4174,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
     <div
       className={`rpg-hover-card-preview__face ${estEnFurie ? 'is-furie' : cardFrameClass(carte)} ${cardMotifClass(carte)}${entite?.bouclierVisuel ? ' rpg-carte-bouclier' : ''}`}
       style={estEnFurie ? undefined : cardFrameStyle(carte)}
+      data-etourdie={estEtourdie(entite) ? 'true' : undefined}
       data-furie-declenchee={estEnFurie ? 'true' : undefined}
       aria-hidden="true"
     >
@@ -15137,6 +15140,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
             masqué ou flouté, et un canvas animé ne vaut pas la peine d'être
             recomposé à chaque image derrière un voile sur mobile. */}
         <RpgTableScene3D plateau={plateau} enabled={decor3dVisible} paused={Boolean(carteGlissee || carteEnVol || bloqueurGlisse || apercuCarte || mulliganOuvert || choixManaEssaiOuvert || retourDeckEnCours || navMenuOuvert)} />
+        <RpgRiviereNil plateau={plateau.id} cote={plateauDecoupe ? 'joueur' : 'entier'} />
+        {plateauDecoupe && <RpgRiviereNil plateau={plateauAdverse.id} cote="adverse" />}
         {plateau.id === 'champ-de-bataille-viking' && <RpgPlumesVikings cote={plateauDecoupe ? 'joueur' : 'entier'} />}
         {plateauDecoupe && plateauAdverse.id === 'champ-de-bataille-viking' && <RpgPlumesVikings cote="adverse" />}
         {plateau.id === 'champ-de-bataille-viking' && <RpgBraisesVikings cote={plateauDecoupe ? 'joueur' : 'entier'} />}

@@ -148,7 +148,7 @@ export const RPG_PLATEAUX = [
     id: 'necropole-des-dalles',
     nom: 'La Nécropole des dalles',
     lieu: 'Le plateau du désert égyptien, au pied des pyramides, à midi',
-    fichier: 'plateau-necropole-des-dalles.jpg',
+    fichier: 'plateau-necropole-des-dalles-v2.jpg',
     resume: 'Un décor entièrement extérieur, vu de dessus en plein jour : le plateau de calcaire blanchi par le soleil, fendu et à demi ensablé, et, au centre, le grand cercle de pierre, vide, cerclé d’hiéroglyphes et de plumes de Maât. Deux pyramides se dressent sur le plateau, à gauche, une troisième à droite, toutes vues d’en haut — base carrée, arêtes au centre, ombre portée sur le sable. Le reste du plateau est laissé nu : seuls quelques objets posés dans les deux angles du haut — la balance et sa plume contre le cœur, le khopesh d’or, deux vases canopes et un shabti de faïence —, et le Nil turquoise qui longe le bas du cadre, avec ses roseaux et ses palmeraies.',
   },
   {
@@ -422,7 +422,9 @@ export function vignettePlateauRelative(plateauOuId) {
  */
 export function vignettePlateau(plateauOuId, baseUrl = '/') {
   const relative = vignettePlateauRelative(plateauOuId);
-  return relative ? `${baseUrl}${relative}?v=${PLATEAU_VIGNETTE_REVISION}` : null;
+  const id = typeof plateauOuId === 'string' ? plateauOuId : plateauOuId?.id;
+  const revision = id === 'necropole-des-dalles' ? 'nil-4k-v2' : PLATEAU_VIGNETTE_REVISION;
+  return relative ? `${baseUrl}${relative}?v=${revision}` : null;
 }
 
 /** Le plateau rendu quand aucun deck ne parle — toujours un plateau du catalogue. */
