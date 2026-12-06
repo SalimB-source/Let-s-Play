@@ -1903,6 +1903,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
               && (!MOBA_ARMES.includes(carte) || !entity.mur)
               && (carte !== 'brise-lame' || armesPortees(entity).length > 0)
               && (carte !== 'memoire-de-l-armurerie' || (duel[mainSide].cimetiere.includes('sabre-maudit') && !rpgEstProtegee(entity, cardColors(cardById('sabre-maudit')))))
+              && !(cardById(carte)?.effet?.type === 'retour-main' && cardById(entity?.carteId)?.kind === 'site')
               && (MOBA_ARMES.includes(carte) || rpgCibleSortVisible(entity))
               && rpgMobaPeutPayer(duel, mainSide, cardById(carte)) && cibleRespecteCoutMax(cardById(carte), entity) && !rpgEstProtegee(entity, cardColors(cardById(carte)))
               && (MOBA_ARMES.includes(carte) || !rpgEstProtegeeDesSorts(entity, cardColors(cardById(carte))));

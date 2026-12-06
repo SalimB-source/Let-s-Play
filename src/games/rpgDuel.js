@@ -1385,6 +1385,10 @@ function resoudreActivationPayee(duel, cote, carteId, entiteId, cibleId, zone = 
   const cibleCamp = sansCible ? null : ['joueur', 'sorcier'].find((camp) => duel[camp].creatures.some((candidate) => candidate.id === cibleId));
   const cible = (!sansCible && cibleCamp) && duel[cibleCamp].creatures.find((candidate) => candidate.id === cibleId);
   if (!sansCible && !cible) { duel.log.push(`La cible de ${carte.name} a disparu : l'effet se dissipe.`); return { ok: true, dissipe: true }; }
+  if (['retour-main', 'renvoi-main'].includes(activation.effet?.type) && estSite(cible)) {
+    duel.log.push(`La cible de ${carte.name} n’est pas une créature : l’effet se dissipe.`);
+    return { ok: true, dissipe: true };
+  }
   // Ces restrictions continuent de valoir après une réponse (perte de
   // portée À distance, déplacement ou disparition de la source du combat).
   if ((activation.effet?.distanceSeulement || activation.effet?.zoneAttaque || activation.effet?.porteeMelee)
@@ -6693,7 +6697,8 @@ function detacherArmes(duel, cote, entite) {
 function renvoyerEnMain(duel, cote, entite, sourceElement = null, sourceType = null) {
   const camp = duel[cote];
   const presente = camp.creatures.find((e) => e.id === entite.id);
-  if (!presente) return false;
+  // Structures et Sites légendaires ne sont pas des créatures, même éveillés.
+  if (!presente || estSite(presente)) return false;
   if (rpgEstProtegee(presente, sourceElement) || rpgEstProtegeeDesSorts(presente, sourceElement, sourceType)) {
     duel.log.push(`${presente.name} échappe au renvoi : protégée.`);
     return false;
@@ -9287,7 +9292,9 @@ function entiteCiblableParSort(entite, carte) {
     && (rpgSortViseUneZone(carte) || rpgCibleSortVisible(entite))
     && !rpgEstProtegee(entite, cardColors(carte))
     && !rpgEstProtegeeDesSorts(entite, cardColors(carte))
-    && !siteProtege(entite) && cibleRespecteCoutMax(carte, entite);
+    && !siteProtege(entite)
+    && !(['retour-main', 'renvoi-main'].includes(carte?.effet?.type) && estSite(entite))
+    && cibleRespecteCoutMax(carte, entite);
 }
 
 /** Portées qui frappent une zone sans désigner une seule créature. Même si
@@ -9630,7 +9637,7 @@ export function rpgLancerMagie(duel, cote, carteId, cibleId = null, cibleAllieeI
     // ne se lance pas et le mana n'est pas payé.
     const campCible = carte.effet.cible === 'creature-amie' ? camp : duel[adv];
     const cible = campCible.creatures.find((entite) => entite.id === cibleId);
-    if (!cible) return { ok: false, raison: 'cible' };
+    if (!cible || estSite(cible)) return { ok: false, raison: 'cible' };
     if (rpgEstProtegee(cible, cardColors(carte))) return { ok: false, raison: 'protection' };
   }
   if (carte.effet.type === 'debuff' || carte.effet.type === 'empeche-blocage') {
