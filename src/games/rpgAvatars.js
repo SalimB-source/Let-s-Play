@@ -17,10 +17,9 @@
  *
  * Les peintures canoniques font de 160 à 590 Ko : douze d'un coup dans un
  * bandeau de choix, c'est plus lourd qu'un booster entier. Chaque avatar a donc
- * sa **vignette** — un carré de 176 px découpé dans la peinture **au même
- * endroit que le jeu la cadre** (`position` de la bible, reproduit à l'octave
- * près par `tools/make-profil-vignettes.mjs`). Une dizaine de kilo-octets par
- * visage : le bandeau entier pèse moins qu'une seule peinture.
+ * sa **vignette** — un carré de 192 px centré sur le visage, selon le cadrage
+ * dédié de `rpgAvatarCadrages.js`, partagé avec les avatars de duel. Le portrait
+ * en pied du récit et les illustrations des cartes restent intacts.
  *
  * Les vignettes sont des fichiers du dépôt, comme les sprites du récit
  * (`public/sablier-story/stands/`) : l'outil les régénère quand une figure est
@@ -32,7 +31,7 @@
 import { personnageHistoire } from './rpgStoryCast.js';
 
 /** Une seule révision de cache pour toutes les vignettes du profil. */
-export const AVATAR_REVISION = 'profil-visages-1';
+export const AVATAR_REVISION = 'profil-visages-2';
 
 /** Le côté de la vignette d'avatar, en pixels — un carré, pour un médaillon
  * rond de 96 px CSS net à 2×, et un bandeau de 52 px net partout. */

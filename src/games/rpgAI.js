@@ -7,7 +7,7 @@ import { sortTransfere } from './rpgSortsTransferes.js';
 import { ascensionDisponible, combinaisonsAscension } from './rpgAscension.js';
 import { rpgCarteEmbuscade } from './rpgEmbuscade.js';
 import { invocationPossible, rpgInvocationSpecialeSurSonTour, retoursAuDeckInvocation, retourDeckAdmissible, sacrificesInvocation, victimesInvocation, ligneQuotaInvocation } from './rpgInvocation.js';
-import { casesLibresPour, ligneDePose, ligneDe, RPG_LIGNES_CHAMP_MAX, RPG_LIGNE_FOND } from './rpgLignes.js';
+import { casesLibresPour, ligneDePose, ligneDe, RPG_LIGNES_CASES, RPG_LIGNES_CHAMP_MAX, RPG_LIGNE_FOND } from './rpgLignes.js';
 import { ciblesDefenseur, estDefenseur } from './rpgDefenseur.js';
 import { plafondSoinCreature, defenseSansArmure, defenseMaxSansArmure, armureRestante } from './rpgArmure.js';
 /**

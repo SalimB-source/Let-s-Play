@@ -52,3 +52,7 @@
   color: #d8f6ff;
   font: 500 .9em/1.4 system-ui, sans-serif;
 }
+
+/* Les aperçus au doigt et les annonces ont un parent inerte pour ne pas jouer
+   une carte par accident ; seul le bouton d’aide récupère le toucher/clic. */
+.rpg-hover-card-preview button.rpg-activation-description__aide { pointer-events: auto; }

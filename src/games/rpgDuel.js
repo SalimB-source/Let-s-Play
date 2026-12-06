@@ -8264,8 +8264,10 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
     const cible = creatures.find((entite) => entite.id === cibleId);
     if (cibleId && (!cible || ((carte.arrivee?.type === 'exil-temporaire' && siteProtege(cible)) || (carte.arrivee?.donneDefenseur && estSite(cible))))) return { ok: false, raison: 'cible' };
     if (cible && carte.arrivee?.type !== 'exil-temporaire' && rpgEstProtegee(cible, cardColors(carte))) return { ok: false, raison: 'protection' };
-    if (!cibleId && !cibleDifferee && creatures.some((entite) =>
-      carte.arrivee?.type === 'exil-temporaire' ? !siteProtege(entite) : (!carte.arrivee?.donneDefenseur || !estSite(entite)) && !rpgEstProtegee(entite, cardColors(carte)))) {
+    // Une cible n’est obligatoire que si l’arrivée peut réellement l’atteindre
+    // depuis la case de pose. Un allié lointain ne doit pas faire refuser la
+    // Guetteuse après une annonce validée sans cible (puis réannoncée en boucle).
+    if (!cibleId && !cibleDifferee && arriveeACibleLegale(duel, cote, carte, null, null, sourcePrevue)) {
       return { ok: false, raison: 'cible' };
     }
   }

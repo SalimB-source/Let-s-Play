@@ -20,7 +20,7 @@ import { dureeAnimation } from './rpgAnimations.js';
  *     et brûlée à l'endroit exact où le personnage se tenait — elle demeure
  *     jusqu'à la relance, donc jusqu'au démontage du composant.
  *
- * `image` est l'URL du WebP détouré déjà utilisé par la plaque : aucune image
+ * `image` est l'URL du visage carré déjà utilisé par la plaque : aucune image
  * nouvelle, aucun PNG transparent. Chaque `<i>` porte une tranche de ce
  * portrait sur un fond doré OPAQUE, découpée par `background-position`, et sa
  * propre trajectoire (variables CSS calculées dans `rpgAvatarEclats.js`).
