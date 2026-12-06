@@ -246,13 +246,15 @@ test('aucune carte de l’Oubliée n’est obtenable : ni dotation, ni révélat
 
 // ── 2. Les paquets et la rampe ──────────────────────────────────────────────
 
-test('les six listes historiques de l’Oubliée restent valides ; la campagne joue les Vampires bicolores', () => {
+test('les six listes historiques restent valides ; la campagne joue des Vampires bicolores renforcés', () => {
   assert.equal(Object.keys(RPG_TOUR_OUBLIEE_DECKS).length, 6);
   const setIds = new Set(RPG_TOUR_OUBLIEE_CARTES.map((carte) => carte.id));
   const vampires = RPG_DECKS_THEMATIQUES.find((deck) => deck.id === 'vampires');
   for (const [deckId, liste] of Object.entries(RPG_TOUR_OUBLIEE_DECKS)) {
     assert.equal(deckHistoire(deckId), RPG_STORY_DECKS[deckId]);
-    assert.equal(deckHistoire(deckId), vampires.cardIds, `${deckId} joue les Vampires`);
+    assert.notDeepEqual(deckHistoire(deckId), vampires.cardIds, `${deckId} reçoit des renforts`);
+    assert.equal(rpgValiderDeck(deckHistoire(deckId)).ok, true);
+    assert.ok(deckHistoire(deckId).every(id => cardColors(id).every(c => vampires.elements.includes(c))));
     assert.equal(liste.length, 30, `${deckId} : trente cartes`);
     const validation = rpgValiderDeck(liste);
     assert.equal(validation.ok, true, `${deckId} : ${validation.raison}`);

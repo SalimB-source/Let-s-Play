@@ -18,10 +18,11 @@ const tri = ids => [...ids].sort();
 const compte = (ids, id) => ids.filter(c => c === id).length;
 
 for (const deck of listes) {
-  test(`${deck.id} : 30 cartes dont 4 sorcelleries adaptées aux couleurs, sans magies rapides`, () => {
+  const nombreSorts = RPG_DECKS_DEBUTANTS.includes(deck) ? 6 : 4;
+  test(`${deck.id} : 30 cartes dont ${nombreSorts} sorcelleries adaptées aux couleurs, sans magies rapides`, () => {
     assert.equal(deck.cardIds.length, 30);
     assert.ok(Object.isFrozen(deck.cardIds));
-    assert.equal(sortsDe(deck).length, 4);
+    assert.equal(sortsDe(deck).length, nombreSorts);
     assert.ok(sortsDe(deck).every(c => !c.instant && c.effet.type !== 'contresort'));
     assert.ok(deck.cardIds.filter(id => ['creature', 'hero'].includes(cardById(id).kind)).length >= 18, 'la liste conserve une armée suffisante');
     for (const id of deck.cardIds) {
@@ -47,10 +48,10 @@ for (const deck of listes) {
   });
 }
 
-for (const deck of RPG_DECKS_DEBUTANTS) test(`${deck.id} : deux sorcelleries différentes en deux exemplaires pour apprendre leurs effets`, () => {
+for (const deck of RPG_DECKS_DEBUTANTS) test(`${deck.id} : deux soutiens en double et deux sorts complémentaires pour apprendre leurs effets`, () => {
   const sorts = sortsDe(deck);
-  assert.equal(new Set(sorts.map(c => c.id)).size, 2);
-  for (const sort of sorts) assert.equal(compte(deck.cardIds, sort.id), 2);
+  const repartition = [...new Set(sorts.map(c => c.id))].map(id => compte(deck.cardIds, id)).sort();
+  assert.deepEqual(repartition, [1, 1, 2, 2]);
 });
 
 test('les sites et les matériaux nommés des Ascensions sont conservés', () => {
@@ -85,7 +86,8 @@ test('départ, essais, archétypes et campagne utilisent les nouvelles listes sa
   assert.equal(MOBA_DECKS, RPG_DECKS_DEBUTANTS);
   const signatures = new Set(RPG_DECKS_THEMATIQUES.map(d => d.cardIds.join('|')));
   for (const deck of [...RPG_DECKS_ARCHETYPES, ...RPG_MANA_ESSAI_DECKS]) assert.ok(signatures.has(deck.cardIds.join('|')), deck.id);
-  for (const [id, ids] of Object.entries(RPG_STORY_DECKS)) assert.ok(signatures.has(ids.join('|')), id);
+  // Les tours renforcent désormais leur noyau thématique indépendamment des départs.
+  for (const [id, ids] of Object.entries(RPG_STORY_DECKS)) assert.ok(rpgValiderDeck(ids).ok, id);
 });
 
 test('un deck personnel sauvegardé reste inchangé et aucune nouvelle version de reset n’est introduite', () => {
