@@ -1,12 +1,10 @@
 /**
  * La pression des Tours — ce que chaque gardien ajoute au duel.
  *
- * Depuis que les paquets d'étage sont taillés dans les listes thématiques du
- * catalogue (`rpgDecksThematiques.js`), deux étages ne se distinguent plus par
- * leurs cartes : ils jouent les mêmes trente cartes, avec les mêmes deux
- * exemplaires par carte, et le joueur peut aligner exactement le même paquet.
- * La difficulté d'une tour ne peut donc plus venir du paquet — elle vient du
- * **pacte** du gardien et du **cerveau** qui le joue.
+ * Le pacte et le cerveau complètent les renforts de cartes réservés à la
+ * campagne (`rpgStoryDeckRenforts.js`). Ce module ne compose aucun paquet et
+ * ne touche pas aux préconstruits : il ne règle que les avantages de départ
+ * et le plancher d'IA, indépendamment de la liste jouée.
  *
  * `pressionEtage(puissance)` traduit la puissance affichée sur la fiche
  * d'étage en deux leviers, tous deux lisibles **avant** le duel :

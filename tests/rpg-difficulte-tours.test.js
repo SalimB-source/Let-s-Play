@@ -43,7 +43,6 @@ import {
   tourHistoireParId,
   tousLesEtages,
 } from '../src/games/rpgStoryTours.js';
-import { RPG_DECKS_THEMATIQUES } from '../src/games/rpgDecksThematiques.js';
 
 // ── 1. La rampe ─────────────────────────────────────────────────────────────
 
@@ -116,9 +115,9 @@ test('la pression ne descend jamais un étage et ne retire jamais un atout décl
 // ── 2. Les tours ────────────────────────────────────────────────────────────
 
 test('chaque tour applique sa pression à tous ses étages, sans toucher aux paquets', () => {
-  // Les listes effectivement jouées sont les listes thématiques communes : la
-  // pression ajoute un pacte, jamais une carte ni une couleur.
-  const listes = RPG_DECKS_THEMATIQUES.map((theme) => theme.cardIds);
+  // Les cartes ont leurs renforts séparés ; appliquer une pression ne doit
+  // pas les recomposer ni les muter.
+  const avant = new Map(tousLesEtages().map(({etage}) => [etage.deck, [...deckHistoire(etage.deck)]]));
   for (const tour of RPG_STORY_TOURS) {
     const pressee = appliquerPressionTour(tour);
     assert.equal(pressee.etages.length, tour.etages.length);
@@ -126,8 +125,7 @@ test('chaque tour applique sa pression à tous ses étages, sans toucher aux paq
       const paquet = deckHistoire(etage.deck);
       assert.ok(paquet, `${etage.id} : paquet connu`);
       assert.equal(paquet.length, 30, `${etage.id} : trente cartes`);
-      assert.ok(listes.some((liste) => liste.length === paquet.length
-        && liste.every((id, index) => id === paquet[index])), `${etage.id} : la liste thématique, inchangée`);
+      assert.deepEqual(paquet, avant.get(etage.deck), `${etage.id} : le pacte ne modifie pas la liste renforcée`);
     }
   }
 });

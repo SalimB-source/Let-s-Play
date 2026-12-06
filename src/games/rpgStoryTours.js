@@ -10,14 +10,12 @@
  * affiché sur la fiche d'étage) et son profil d'IA (`rpgAI.js`) — la
  * personnalité de gameplay.
  *
- * **La difficulté ne vient plus du paquet.** Les paquets d'étage sont taillés
- * dans les listes thématiques communes (`rpgDecksThematiques.js`) : le joueur
- * peut aligner exactement les mêmes trente cartes, cartes récentes comprises.
- * Un gardien se distingue donc par ce que la puissance lui accorde —
- * `rpgDifficulteTours.js` traduit chaque puissance en **pacte** (PV de départ,
- * cartes en main, bouclier) et en **plancher d'IA**, cumulés avec les atouts
- * qu'un étage déclare. C'est cette pression qui rend les tours dures à
- * battre, et elle est affichée avant le duel.
+ * **Des decks renforcés par étage.** Les listes thématiques communes servent
+ * de noyau ; `rpgStoryDeckRenforts.js` remplace progressivement leurs cartes
+ * de soutien par des menaces, des retraits et des figures plus puissantes.
+ * Les préconstruits du joueur restent inchangés. La puissance de chaque étage
+ * conserve aussi son pacte (PV, main, bouclier) et son plancher d'IA via
+ * `rpgDifficulteTours.js` ; ces avantages ne sont pas augmentés par la refonte.
  *
  * La galerie et la page de chaque tour montrent sa **maquette 3D**
  * (`rpgStoryTowerModels.js`). La peinture `miniature`, livrée dans
@@ -26,13 +24,14 @@
  */
 
 import { RPG_DECKS_THEMATIQUES } from './rpgDecksThematiques.js';
+import { niveauRenfortEtage, renforcerDeckHistoire } from './rpgStoryDeckRenforts.js';
 import { appliquerPressionTours } from './rpgDifficulteTours.js';
 import { RPG_TOUR_OUBLIEE } from './rpgTourOubliee.js';
 
 /** Identifiants historiques de progression conservés dans les sauvegardes.
- * Les cartes jouées proviennent uniquement du catalogue thématique commun :
- * aucune ancienne recette d'étage n'est recomposée au lancement. */
-const THEME_PAR_DECK = Object.freeze({
+ * Le noyau vient des listes communes ; les renforts restent réservés aux
+ * étages. Aucune recette aléatoire n’est recomposée au lancement. */
+export const RPG_STORY_DECK_THEMES = Object.freeze({
   'cour-des-djinns': 'sahir',
   'lettres-de-marque': 'corsaires',
   'veilleurs-du-desert': 'sable',
@@ -92,8 +91,6 @@ const THEME_PAR_DECK = Object.freeze({
   'le-roi-sans-nom': 'vampires',
 });
 const themes = new Map(RPG_DECKS_THEMATIQUES.map((theme) => [theme.id, theme.cardIds]));
-export const RPG_STORY_DECKS = Object.fromEntries(Object.entries(THEME_PAR_DECK)
-  .map(([id, themeId]) => [id, themes.get(themeId)]));
 
 /** Les tours, de la plus basse à la plus haute. La pression du Sablier
  * (`rpgDifficulteTours.js`) est appliquée une fois, à la construction : chaque
@@ -608,6 +605,18 @@ const TOURS_SANS_PRESSION = [
 ];
 
 export const RPG_STORY_TOURS = appliquerPressionTours(TOURS_SANS_PRESSION);
+
+// La liste est construite une seule fois depuis les étages réellement joués.
+// Les alias historiques non utilisés dans une tour gardent le préconstruit.
+const renfortParDeck = new Map();
+for (const tour of RPG_STORY_TOURS) tour.etages.forEach((etage, index) => {
+  renfortParDeck.set(etage.deck, Math.max(renfortParDeck.get(etage.deck) ?? 0,
+    niveauRenfortEtage(etage, index, tour.id)));
+});
+export const RPG_STORY_DECKS = Object.fromEntries(Object.entries(RPG_STORY_DECK_THEMES)
+  .map(([id, themeId]) => [id, renfortParDeck.has(id)
+    ? renforcerDeckHistoire(themeId, renfortParDeck.get(id))
+    : themes.get(themeId)]));
 
 /** Tous les étages, dans l’ordre de gravée (tours puis étages). */
 export function tousLesEtages() {

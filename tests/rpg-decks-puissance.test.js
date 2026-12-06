@@ -94,7 +94,9 @@ function mieuxClasse(a, b) {
 test('les decks joués et les recettes anciennes restent distincts', () => {
   const actives = new Set(RPG_DECKS_THEMATIQUES.map((deck) => deck.cardIds.join('|')));
   for (const deck of ARCHETYPES_JOUES) assert.ok(actives.has(deck.cardIds.join('|')), deck.id);
-  for (const cartes of Object.values(DECKS_HISTOIRE_JOUES)) assert.ok(actives.has(cartes.join('|')));
+  for (const cartes of Object.values(DECKS_HISTOIRE_JOUES)) {
+    assert.equal(rpgValiderDeck(cartes).ok, true, 'les renforts de campagne restent légaux');
+  }
 });
 
 // ── 1. Les recettes historiques restent composables ────────────────────────

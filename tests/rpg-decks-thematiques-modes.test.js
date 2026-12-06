@@ -35,7 +35,7 @@ test('un catalogue commun : douze listes bicolores complètes et jouables dans l
   }
 });
 
-test('les decks préconstruits classiques, essais, campagne et leçons utilisent le catalogue', () => {
+test('les préconstruits et leçons restent communs ; la campagne reçoit ses renforts séparément', () => {
   const listes = new Set(RPG_DECKS_THEMATIQUES.map((deck) => signature(deck.cardIds)));
   assert.equal(RPG_DECKS_ARCHETYPES.length, 8);
   assert.equal(RPG_MANA_ESSAI_DECKS.length, 12);
@@ -50,11 +50,11 @@ test('les decks préconstruits classiques, essais, campagne et leçons utilisent
     assert.equal(deckHistoire(deck.id), deck.cardIds, `${deck.id} garde la même identité en duel et en campagne`);
   }
   for (const [id, cartes] of Object.entries(RPG_STORY_DECKS)) {
-    assert.ok(listes.has(signature(cartes)), `campagne : ${id}`);
+    assert.equal(rpgValiderDeck(cartes).ok, true, `campagne renforcée : ${id}`);
     assert.equal(deckHistoire(id), cartes);
   }
   for (const tour of RPG_STORY_TOURS) for (const etage of tour.etages) {
-    assert.ok(listes.has(signature(deckHistoire(etage.deck))), `étage : ${etage.id}`);
+    assert.equal(rpgValiderDeck(deckHistoire(etage.deck)).ok, true, `étage : ${etage.id}`);
   }
   for (const lecon of RPG_TUTORIELS) {
     assert.ok(listes.has(signature(paquetDeLaLecon(lecon))), `leçon : ${lecon.id}`);
