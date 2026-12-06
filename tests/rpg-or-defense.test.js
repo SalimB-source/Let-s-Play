@@ -146,15 +146,15 @@ test('défendre ne protège pas des capacités par un bouclier gratuit', async (
 });
 
 
-test('Blocage préparé : seuil 8 %, expiration et capacité imprimée préservée', () => {
+test('Blocage préparé : seuil 16 %, expiration et aucune capacité imprimée', () => {
  const d=duel(); d.joueur.or=30; const c=poser(d,'joueur','mousse-des-galiotes'); c.ready=true; c.malInvocation=false;
  assert.ok(rpgDefendre(d,'joueur',c.id).ok); const def=c.def;
- rpgReglerHasard(d,()=>.08); assert.equal(rpgDeclencherBlocage(d,'joueur',c),false);
- rpgReglerHasard(d,()=>.079); assert.equal(rpgDeclencherBlocage(d,'joueur',c),true); assert.equal(c.def,def+2);
+ rpgReglerHasard(d,()=>.16); assert.equal(rpgDeclencherBlocage(d,'joueur',c),false);
+ rpgReglerHasard(d,()=>.159); assert.equal(rpgDeclencherBlocage(d,'joueur',c),true); assert.equal(c.def,def+2);
  cycle(d); assert.equal(c.def,def); assert.equal(rpgDeclencherBlocage(d,'joueur',c),false);
  const imprime=poser(d,'joueur','gardien-des-sept-sceaux'); imprime.ready=true; imprime.malInvocation=false;
  assert.ok(rpgDefendre(d,'joueur',imprime.id).ok); cycle(d);
- assert.equal(rpgDeclencherBlocage(d,'joueur',imprime),true);
+ assert.equal(rpgDeclencherBlocage(d,'joueur',imprime),false);
 });
 
 test('les commandes de la créature et de son arme sont interdites après une attaque', () => {

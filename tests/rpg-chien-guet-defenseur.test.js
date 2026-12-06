@@ -6,10 +6,10 @@ import * as e from '../src/games/rpgDuel.js';
 import * as solo from '../src/games/rpgCombatIndividuelClassique.js';
 import * as m from '../src/games/rpgMobaLocal.js';
 
-test('Chien du guet : sans Défenseur, coût 2 et 2/2 ; Blocage et Butin conservés', () => {
+test('Chien du guet : sans Défenseur, coût 2 et 2/2 ; Butin conservé, sans Blocage imprimé', () => {
   const c = cardById('chien-du-guet');
   assert.deepEqual([c.cost, c.atk, c.def, c.defenseur, c.butin], [2, 2, 2, undefined, true]);
-  assert.deepEqual(c.blocage, { chance: .08, def: 2 });
+  assert.equal(c.blocage, undefined);
   assert.ok(!pastillesPourCarte(c).some(p => p.cle === 'defenseur'));
   assert.doesNotMatch(c.text, /Défenseur/);
 });

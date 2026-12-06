@@ -143,9 +143,9 @@ export const RPG_TENEBRES_CREATURES = [
     def: 4,
     rarity: 'commune',
     destruction: { type: 'jetons', jeton: 'shabti', nombre: 1 },
-    defenseur: true, blocage: { chance: 0.08, def: 2 },
+    defenseur: true,
     typeLine: 'Créature — Momie',
-    text: 'Défenseur. Blocage — Quand une attaque adverse la cible, 8 % de chances de gagner +2 DEF jusqu’à la fin du tour. Quand Momie de lin meurt, créez une créature-jeton « Shabti » 1/1.',
+    text: 'Défenseur. Quand Momie de lin meurt, créez une créature-jeton « Shabti » 1/1.',
     flavor: 'Le lin tient ce que les os ne tiennent plus.',
   }),
   carte({
@@ -198,9 +198,8 @@ export const RPG_TENEBRES_CREATURES = [
     def: 5,
     rarity: 'rare',
     tribut: 2,
-    blocage: { chance: 0.08, def: 2 },
     typeLine: 'Créature légendaire — Celui qui juge',
-    text: 'Tribut 2 — Quand cette créature touche le sorcier adverse, il perd 2 PV et vous en gagnez 2. Blocage — Quand une attaque adverse le cible, 8 % de chances de gagner +2 DEF jusqu’à la fin du tour.',
+    text: 'Tribut 2 — Quand cette créature touche le sorcier adverse, il perd 2 PV et vous en gagnez 2.',
     flavor: 'Il ne regarde pas le sable. Il regarde le poids.',
   }),
   // Renforts mono-Ténèbres : une créature à chaque coût de 1 à 5.
@@ -237,9 +236,8 @@ export const RPG_TENEBRES_CREATURES = [
     cost: 4, atk: 3, def: 4, rarity: 'commune',
     malediction: { atk: 1, def: 0 },
     defenseur: true,
-    blocage: { chance: 0.08, def: 2 },
     typeLine: 'Créature — Humain · Gardien',
-    text: 'Malédiction 1 — Les créatures adverses perdent 1 ATK tant que le Gardien est en jeu. Défenseur. Blocage — Quand une attaque adverse le cible, 8 % de chances de gagner +2 DEF jusqu’à la fin du tour.',
+    text: 'Malédiction 1 — Les créatures adverses perdent 1 ATK tant que le Gardien est en jeu. Défenseur.',
     flavor: 'La porte n’a plus besoin de clé tant qu’il veille.',
   }),
   carte({

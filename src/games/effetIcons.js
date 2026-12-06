@@ -327,7 +327,7 @@ export function pastillesPourCarte(carte) {
   if (carte.coupCritique || carte.effet?.coupCritique || carte.donne?.coupCritique) ajouter('coupCritique', 'Coup critique');
   if (carte.traquePirates) ajouter('traque', 'Traque', Number(carte.traquePirates) || null);
   if (estDefenseur(carte)) ajouter('defenseur', 'Défenseur');
-  if (carte.blocage || carte.defensePreparee) ajouter('blocage', 'Blocage');
+  if (carte.defensePreparee) ajouter('blocage', 'Blocage');
   // Les Lettres de Marque : l'Abordage imprimé (créature au seuil « coût − 1 »,
   // Grappin à l'attachement — la pastille porte le seuil), la Cargaison du
   // convoi, et le déclencheur de prise du Négociant.
@@ -676,7 +676,7 @@ export const EFFET_DEFINITIONS = {
   coupRapide: 'Peut attaquer une créature adverse ou directement selon les règles d’attaque directe. Contre une créature, inflige ses dégâts sans riposte ordinaire, avec 8 % de chances de rater pour une attaque à distance, sauf effet contraire ; certaines capacités peuvent riposter. Une cible qui tire elle aussi — Attaque ciblée ou « À distance » — riposte toujours de sa propre volée, dans le même échange : deux tireurs se répondent, et rien ne bloque un tir.',
   coupCritique: 'En combat, 8 % de chances de multiplier les dégâts contre une créature ou l’adversaire : ×4 pour Kagutsuchi, ×2 pour les autres créatures, les armes et le Serment de la forge. Contre une créature déjà blessée, le critique est garanti : aucun tirage n’est fait.',
   traque: (n) => `Quand elle attaque une créature avec Abordage, Butin ou une cale occupée, elle gagne +${n ?? 'N'}/+0 contre elle pour ce combat.`,
-  blocage: 'À chaque attaque adverse qui la cible légalement, 8 % de chances de gagner +2 DEF jusqu’à la fin du tour. Défenseur ne donne pas Blocage. Défendre accorde Blocage ou ajoute 8 points de chance à un Blocage existant jusqu’au prochain tour. Les bonus gagnés se cumulent, même si l’attaque est ensuite annulée ou ratée.',
+  blocage: 'Mode Défendre : à chaque attaque subie, 16 % de chances de gagner +2 DEF jusqu’à la fin du tour. Actif jusqu’au début de votre prochain tour. Les bonus gagnés se cumulent.',
   defenseur: 'Peut attaquer les créatures de mêlée et les sites légendaires éveillés, jamais directement le sorcier adverse. Peut bloquer et riposter normalement. En duel classique, une attaque adverse sans Infiltration doit la viser en priorité si elle est accessible et si l’attaquant est dans sa colonne ou une colonne voisine, même sur une autre ligne. Elle empêche aussi ces attaques directes. En Conquête, la priorité concerne sa voie. Si plusieurs Défenseurs sont prioritaires, l’attaquant choisit. Défenseur ne force pas à attaquer.',
   furie: (n) => `Tant qu’elle est blessée, hors armure des armes, elle gagne +${n ?? 'X'}/+0.`,
   overkill: 'Quand elle touche une créature, les dégâts qui dépassent la défense de celle-ci atteignent aussi le sorcier adverse et, en Duel, la créature juste derrière la cible.',

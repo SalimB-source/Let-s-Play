@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rpgReglerHasard } from '../src/games/rpgDuel.js';
+import { rpgReglerHasard, rpgDefendre } from '../src/games/rpgDuel.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
 
 for (const cote of ['joueur', 'sorcier']) {
@@ -20,6 +20,8 @@ for (const cote of ['joueur', 'sorcier']) {
       const f = poser(cote, 'fennec-des-decombres');
       const v = poser(adv, 'guerrier-au-bouclier-rond');
       Object.assign(f, { ready: true, malInvocation: false });
+      v.malInvocation = false;
+      assert.ok(rpgDefendre(d, adv, v.id).ok);
       d.tour = cote;
       assert.deepEqual([f.atk, f.pv, v.atk, v.pv], [3, 1, 2, 3]);
       let jets = 0;

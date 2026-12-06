@@ -33,11 +33,11 @@ function poser(d, cote, carteId, emplacement = 0) {
 const stats = e => [e.atk, e.def, e.pv, e.pvMax];
 const actualiser = (d, cote, e) => rpgBlesserCreature(d, cote, e.id, 0);
 
-test('Guerrier 2/3 : aura +0/+1, Défenseur et Blocage conservés, activation supprimée', () => {
+test('Guerrier 2/3 : aura +0/+1 et Défenseur conservés, sans Blocage imprimé, activation supprimée', () => {
   const c = cardById(ID);
   assert.deepEqual([c.cost, c.atk, c.def], [2, 2, 3]);
   assert.equal(c.defenseur, true);
-  assert.deepEqual(c.blocage, { chance: .08, def: 2 });
+  assert.equal(c.blocage, undefined);
   assert.deepEqual(c.aura, { type: 'buff-autres', atk: 0, def: 1, camps: 'camp' });
   assert.equal(c.activation, undefined); assert.equal(c.arrivee, undefined);
   assert.equal(texteActivation(c), null);

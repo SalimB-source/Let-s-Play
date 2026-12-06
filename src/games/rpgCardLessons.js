@@ -141,7 +141,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Capacités des créatures',
     cardIds: ['fennec-des-decombres'],
     title: 'L’arrivée et l’Esquive changent les échanges',
-    text: 'Une créature peut riposter dès son arrivée, mais la commande Défendre, qui prépare le Blocage en renonçant à attaquer, attend son prochain tour. Seule une créature avec Rapidité peut attaquer dès son arrivée, sauf au premier tour de la partie. Son effet activé attend le prochain tour de son camp. Toute créature a 8 % de chance de base d’esquiver une attaque ou un effet de créature adverse : son effet sur la cible ne porte pas du tout. Les effets alliés et les sorts ne sont pas esquivés ; chaque source d’Esquive supplémentaire ajoute 8 points.',
+    text: 'Une créature peut riposter dès son arrivée, mais la commande Défendre, qui donne 16 % de chances de gagner +2 DEF à chaque attaque subie en renonçant à attaquer, attend son prochain tour. Seule une créature avec Rapidité peut attaquer dès son arrivée, sauf au premier tour de la partie. Son effet activé attend le prochain tour de son camp. Toute créature a 8 % de chance de base d’esquiver une attaque ou un effet de créature adverse : son effet sur la cible ne porte pas du tout. Les effets alliés et les sorts ne sont pas esquivés ; chaque source d’Esquive supplémentaire ajoute 8 points.',
   },
   {
     id: 'contre-attaque',
