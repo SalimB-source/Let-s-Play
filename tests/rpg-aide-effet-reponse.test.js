@@ -27,7 +27,7 @@ test('le texte reste propre au contre, les règles générales sont derrière le
     assert.match(texteActivation(pioche), /sort adverse annoncé, puis piochez 2 cartes/);
     const compact = renderToStaticMarkup(React.createElement(RpgActivationDescription, { carte: cardById('garde-du-voile'), aideInteractive: false }));
     assert.doesNotMatch(compact, /<button/, 'pas de bouton imbriqué dans les cartes cliquables');
-    assert.match(compact, /title="Répondez directement/);
+    assert.match(compact, /title="[^"]*Répondez directement/);
     const container = document.getElementById('root');
     let clicParent = 0;
     root = createRoot(container);
@@ -43,7 +43,7 @@ test('le texte reste propre au contre, les règles générales sont derrière le
     assert.equal(clicParent, 0, 'le toucher de l’aide ne déclenche pas la carte ou ne ferme pas la fiche');
     assert.equal(aide.getAttribute('aria-expanded'), 'true');
     const explication = container.querySelector('.rpg-activation-description__explication');
-    assert.equal(explication.textContent, EXPLICATION_EFFET_REPONSE);
+    assert.ok(explication.textContent.endsWith(EXPLICATION_EFFET_REPONSE));
     assert.equal(aide.getAttribute('aria-controls'), explication.id);
     assert.match(explication.textContent, /sans préparation/);
     assert.match(explication.textContent, /Une fois par présence en jeu/);
@@ -52,7 +52,8 @@ test('le texte reste propre au contre, les règles générales sont derrière le
     assert.equal(aide.getAttribute('aria-expanded'), 'false');
     assert.equal(container.querySelector('.rpg-activation-description__explication'), null);
     await act(async () => root.render(React.createElement(RpgActivationDescription, { carte: cardById('scalde-des-runes') })));
-    assert.equal(container.querySelector('.rpg-activation-description__aide'), null, 'ne change pas les effets activés ordinaires');
+    assert.ok(container.querySelector('.rpg-activation-description__aide'), 'les effets ordinaires ont aussi leur aide facultative');
+    assert.equal(container.querySelector('.rpg-activation-description__explication'), null);
   } finally {
     if (root) await act(async () => root.unmount());
     await vite.close(); dom.window.close();

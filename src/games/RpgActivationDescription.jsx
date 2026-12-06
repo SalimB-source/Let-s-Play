@@ -6,9 +6,9 @@ import './rpg-activation-description.css';
 
 export const EXPLICATION_EFFET_REPONSE = 'Répondez directement à une annonce adverse admissible, sans préparation, même après avoir attaqué ou dès l’arrivée en jeu. Une fois par présence en jeu. Une créature étourdie ne peut pas contrer.';
 
-/** Dans les previews, une ligne courte ; les règles intégrales sont dans le « ? ».
- * Les autres lecteurs (guide, atelier) peuvent garder leur texte complet. */
-export function RpgActivationDescription({ carte, epuisee = false, enAttente = false, className = '', aideInteractive = true, compact = false }) {
+/** Une ligne courte sur toutes les surfaces ; les règles intégrales sont
+ * dans le « ? ». Le mode complet reste disponible explicitement. */
+export function RpgActivationDescription({ carte, epuisee = false, enAttente = false, className = '', aideInteractive = true, compact = true }) {
   const [aideOuvertePour, setAideOuvertePour] = useState(null);
   const cleCarte = carte?.id ?? carte;
   const aideOuverte = aideOuvertePour === cleCarte;

@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { JSDOM } from 'jsdom';
 import { createServer } from 'vite';
 
-test('structures : règle complète, coût, PV et peinture visibles, sans fouille ni attaque', async () => {
+test('structures : règle courte, coût, PV et peinture visibles, sans fouille ni attaque', async () => {
   const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
   try {
     const { TableCard, HoverCardPreview } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
@@ -36,9 +36,10 @@ test('structures : règle complète, coût, PV et peinture visibles, sans fouill
         assert.match(face.querySelector('img').src, new RegExp(`${carte.id}\\.jpg`));
         const ficheVisible = doc.querySelector('#preview');
         assert.equal(ficheVisible.querySelector('.rpg-hover-card-preview__type')?.textContent, 'Structure');
-        assert.match(ficheVisible.textContent, /Au début de chacun de vos tours, gagnez 1 or/);
+        assert.match(ficheVisible.textContent, /Au début de votre tour : gagnez 1 or/);
         assert.match(ficheVisible.textContent, /3 PV/);
-        assert.match(ficheVisible.textContent, /prochain tour/);
+        assert.doesNotMatch(ficheVisible.textContent, /prochain tour|réserve commune|sans compteurs/);
+        assert.ok(ficheVisible.querySelector('.rpg-regle-details button[aria-expanded="false"]'));
         const repli = doc.querySelector(`#board [data-moba-entity="${pose.entite.id}"] .moba__slot`);
         assert.ok(repli);
         assert.match(repli.getAttribute('aria-label'), /structure, 3 PV/);

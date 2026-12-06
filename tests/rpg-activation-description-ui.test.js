@@ -17,7 +17,7 @@ test('la règle activée est encadrée dans les fiches, le guide, le cimetière 
     const { default: Editor } = await vite.ssrLoadModule('/src/games/RpgMobaDeckEditor.jsx');
     const { MOBA_DECKS } = await vite.ssrLoadModule('/src/games/rpgMobaLocal.js');
     const { RPG_DUEL_CARDS, cardById } = await vite.ssrLoadModule('/src/games/rpgCards.js');
-    const { texteActivation } = await vite.ssrLoadModule('/src/games/rpgActivationTexte.js');
+    const { texteActivationCourte } = await vite.ssrLoadModule('/src/games/rpgActivationTexte.js');
     const scalde = cardById('scalde-des-runes');
     const normal = cardById('chien-du-guet');
     const reponse = cardById('garde-du-voile');
@@ -25,7 +25,7 @@ test('la règle activée est encadrée dans les fiches, le guide, le cimetière 
       const doc = documentPour(React.createElement(RpgActivationDescription, { carte }));
       const bloc = doc.querySelector('.rpg-activation-description');
       assert.ok(bloc, carte.id);
-      assert.ok(bloc.textContent.includes(texteActivation(carte)), `${carte.id} conserve le texte complet et ses éventuels coûts`);
+      assert.ok(bloc.textContent.includes(texteActivationCourte(carte)), `${carte.id} affiche tous les résultats et coûts dans une ligne courte`);
       assert.equal(bloc.dataset.effetActive, carte.activation.effet?.type === 'contresort' ? 'reponse' : 'activation');
     }
     assert.equal(documentPour(React.createElement(RpgActivationDescription, { carte: normal })).querySelector('.rpg-activation-description'), null);

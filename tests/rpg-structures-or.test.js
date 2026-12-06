@@ -33,8 +33,8 @@ test('cinq structures de coût 2, une par couleur, illustrées et disponibles da
     assert.equal(cardTypeLine(c), 'Structure'); assert.equal(c.cost, 2); assert.equal(c.def, 3);
     assert.equal(c.site.orParTour, 1); assert.equal(c.site.compteurs, 0);
     assert.ok(carteJouableSansTerrain(c)); assert.ok(MOBA_CARTES_AUTORISEES.includes(c.id));
-    assert.match(c.text, /Au début de chacun de vos tours, gagnez 1 or/);
-    assert.match(c.text, /prochain tour/);
+    assert.equal(c.text, 'Au début de votre tour : gagnez 1 or. Ne combat pas.');
+    assert.match(c.detailsRegles, /prochain tour/);
     assert.match(cardArtEntite({ carteId: c.id }), new RegExp(`${c.id}\\.jpg`));
     const image = readFileSync(new URL(`../public/cards/${c.art}.jpg`, import.meta.url));
     assert.ok(existsSync(new URL(`../public/cards/${c.art}.jpg`, import.meta.url)));

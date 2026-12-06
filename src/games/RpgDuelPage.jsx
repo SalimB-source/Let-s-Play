@@ -1,3 +1,5 @@
+import { lectureCarte } from './rpgLectureCarte.js';
+import RpgRegleDetails from './RpgRegleDetails.jsx';
 import RpgDecorAnime from './RpgDecorAnime.jsx';
 import RpgRiviereNil from './RpgRiviereNil.jsx';
 import { estEtourdie } from './rpgEtourdissement.js';
@@ -1626,7 +1628,7 @@ export function CimetiereCarousel({ cartes, campLabel, onClose, onChoose = null 
                 <span className="rpg-graveyard-carousel__detail-art" aria-hidden="true"><img key={choisie.id} src={cardArt(choisie)} alt="" onError={(event) => { event.currentTarget.hidden = true; }} /><RpgBadgeActivation carte={choisie} /></span>
                 <div><span className="rpg-graveyard-carousel__detail-eyebrow">Carte sélectionnée</span><h2>{choisie.name}</h2><p className="rpg-graveyard-carousel__type">{choisie.typeLine}</p></div>
               </div>
-              <div className="rpg-graveyard-carousel__rule"><span className="rpg-graveyard-carousel__rule-label">Effet de la carte</span>{choisie.text && choisie.text !== '—' ? <p>{choisie.text}</p> : !choisie.activation && <p>Aucun effet particulier.</p>}<RpgActivationDescription carte={choisie} /></div>
+              <div className="rpg-graveyard-carousel__rule"><span className="rpg-graveyard-carousel__rule-label">Effet de la carte</span>{choisie.text && choisie.text !== '—' ? <p><RpgCardRules carte={choisie} /></p> : !choisie.activation && <p>Aucun effet particulier.</p>}<RpgActivationDescription carte={choisie} /></div>
               {onChoose && carteEstArme(choisie) && !equipementRetire(choisie.id) && <button type="button" className="rpg-btn rpg-graveyard-carousel__choose" onClick={() => onChoose(choisie.id)}>Choisir cette arme</button>}
             </> : <div className="rpg-graveyard-carousel__detail-empty"><span aria-hidden="true">◇</span><p>Sélectionnez une carte pour lire son effet.</p></div>}
           </aside>
@@ -4031,7 +4033,8 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
       : pastille),
   } : lectureBrute;
   const aMotsClesExplicables = lecture.pastilles.some((pastille) => pastille.description);
-  const description = texteApercuSansDoublons(lecture);
+  const lectureCourte = lectureCarte(carte, texteApercuSansDoublons(lecture));
+  const description = lectureCourte.texte;
   const descriptionLignes = partiesRegleSite(carte, description).flatMap((partie) => (
     partie.effetSite || carte.kind === 'site' ? [partie] : cardEffectLines(partie.texte).map((texte) => ({ texte, effetSite: false }))
   ));
@@ -4075,6 +4078,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
           {estCreature && <><span>ATQ {attaqueAffichee}</span><span>DÉF {defenseAffichee}</span></>}
         </p>
       )}
+      {carte.structure && <p className="rpg-hover-card-preview__stats">{entite?.pv ?? carte.def} PV</p>}
       <PastillesCarte
         carte={carte}
         pastilles={lecture.pastilles}
@@ -4100,11 +4104,12 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
           {descriptionLignes.map(({ texte, effetSite }, index) => (
             <span key={`${index}-${texte}`} className={effetSite ? 'rpg-hover-card-preview__site-effet' : undefined}>
               {effetSite && <strong>Dernière Heure</strong>}
-              <RpgCardRules carte={carte} text={texte} effetsEpuises={effetsEpuisesActifs} lienActif={lienActif} />
+              <RpgCardRules compact={false} carte={carte} text={texte} effetsEpuises={effetsEpuisesActifs} lienActif={lienActif} />
             </span>
           ))}
         </div>
       )}
+      <RpgRegleDetails carte={carte} texte={lectureCourte.details} interactif={interactif || ['catalogue', 'appui-long', 'annonce'].includes(variante)} />
       {(estFiche || estApercuRapide) && <p className="rpg-hover-card-preview__color">{cardColorLine(carte)}</p>}
       {estEnFurie && (
         <p className="rpg-hover-card-preview__furie" data-furie-declenchee="true">
@@ -4129,7 +4134,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
               </span>
               <figcaption>
                 <strong>{arme.name}</strong>
-                {arme.text && arme.text !== '—' && <small>{arme.text}</small>}
+                {arme.text && arme.text !== '—' && <small><RpgCardRules carte={arme} aideInteractive={interactif || ['catalogue', 'appui-long', 'annonce'].includes(variante)} /></small>}
               </figcaption>
             </figure>
           ))}
@@ -4148,7 +4153,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
             <figcaption>
               <small className="rpg-hover-card-preview__prisonniere-label">En cale</small>
               <strong>{prisonniereCarte.name}</strong>
-              {prisonniereCarte.text && prisonniereCarte.text !== '—' && <small>{prisonniereCarte.text}</small>}<RpgActivationDescription compact carte={prisonniereCarte} aideInteractive={interactif || ['catalogue', 'appui-long', 'annonce'].includes(variante)} />
+              {prisonniereCarte.text && prisonniereCarte.text !== '—' && <small><RpgCardRules carte={prisonniereCarte} aideInteractive={interactif || ['catalogue', 'appui-long', 'annonce'].includes(variante)} /></small>}<RpgActivationDescription compact carte={prisonniereCarte} aideInteractive={interactif || ['catalogue', 'appui-long', 'annonce'].includes(variante)} />
             </figcaption>
           </figure>
         </div>

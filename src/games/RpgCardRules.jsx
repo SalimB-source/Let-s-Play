@@ -1,3 +1,5 @@
+import { lectureCarte } from './rpgLectureCarte.js';
+import RpgRegleDetails from './RpgRegleDetails.jsx';
 import { terrainManaColors } from './rpgCards.js';
 import { iconePourLigne } from './effetIcons.js';
 import { IconeLigneRegle } from './effetIcons.jsx';
@@ -26,7 +28,7 @@ const MANA_ICONS = {
  *   `lienActif` est calculé par l'écran de duel — l'ancre en jeu **et** la
  *   carte jouable —, la fiche du catalogue le laisse à `false`.
  */
-export default function RpgCardRules({ carte, text = carte?.text, effetsEpuises = [], lienActif = false }) {
+export default function RpgCardRules({ carte, text = carte?.text, effetsEpuises = [], lienActif = false, compact = true, aideInteractive = true }) {
   if (!text || text === '—') return 'Aucune capacité.';
   if (carte?.kind !== 'terrain') {
     const ligneRegle = (ligne) => {
@@ -51,7 +53,8 @@ export default function RpgCardRules({ carte, text = carte?.text, effetsEpuises 
       );
     };
 
-    return decouperLien(text).map((morceau, index) => (
+    const lecture = compact ? lectureCarte(carte, text) : { texte: text, details: '' };
+    return <>{decouperLien(lecture.texte).map((morceau, index) => (
       morceau.lien ? (
         <span
           key={`lien-${index}`}
@@ -64,7 +67,7 @@ export default function RpgCardRules({ carte, text = carte?.text, effetsEpuises 
       ) : (
         <span key={`regle-${index}`}>{ligneRegle(morceau.texte)}</span>
       )
-    ));
+    ))}<RpgRegleDetails carte={carte} texte={lecture.details} interactif={aideInteractive} /></>;
   }
 
   const colors = terrainManaColors(carte);
