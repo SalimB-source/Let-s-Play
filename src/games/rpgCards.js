@@ -1,6 +1,7 @@
 import { RPG_DECKS_DEBUTANTS } from './rpgDecksDebutants.js';
 import { RPG_EQUIPEMENTS_RETIRES, equipementRetire } from './rpgEquipementsRetires.js';
 import { RPG_SITES_LEGENDAIRES } from './rpgSitesLegendaires.js';
+import { RPG_STRUCTURES } from './rpgStructures.js';
 import { RPG_DRAGONS_CREATURES, RPG_DRAGONS_MAGIES } from './rpgDragons.js';
 import { RPG_SORTS_TRANSFERES, sortTransfere } from './rpgSortsTransferes.js';
 /**
@@ -580,6 +581,16 @@ export const RPG_CREATURE_CARDS = [
     flavor: 'Son feu protège aussi ceux qu’elle ne connaît pas.',
   },
   {
+    id: 'voileuse-des-abysses', name: 'Voileuse des abysses',
+    element: 'eau', cost: 2, atk: 0, def: 3, rarity: 'inhabituelle',
+    typeLine: 'Créature — Esprit', art: 'voileuse-des-abysses',
+    infiltration: true,
+    activation: { nom: 'Silence des profondeurs', cible: 'aucune', uneFoisParMatch: true,
+      effet: { type: 'contresort', cible: 'sort-ou-activation' } },
+    text: 'Infiltration — Invisible aux attaques sauf pour Infiltration ou Clairvoyance ; ignore les Défenseurs et frappe sans riposte, sauf face à Clairvoyance.',
+    flavor: 'Sous son voile, même les incantations retiennent leur souffle.',
+  },
+  {
     id: 'guetteuse-des-marees', distance: true, name: 'Guetteuse des marées', element: 'eau',
     // Effet activé (1/match) — la Parade de verre : un bouclier sur une alliée choisie.
     activation: { nom: 'Parade de verre', cible: 'creature-amie', uneFoisParMatch: true, effet: { type: 'bouclier', amount: 1, cible: 'creature-amie' } },
@@ -613,6 +624,7 @@ export const RPG_CREATURE_CARDS = [
   ...RPG_GEANTS_ODYSSEE_CREATURES,
   ...RPG_LETTRES_DE_MARQUE_CREATURES,
   ...RPG_SITES_LEGENDAIRES,
+  ...RPG_STRUCTURES,
   {
     id: 'fennec-des-decombres', rapidite: true,
     name: 'Fennec des décombres',

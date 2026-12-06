@@ -178,6 +178,20 @@ export async function checkRpgSoukEcran(assert) {
   try {
     await act(async () => rendre(root));
 
+    // Le carrousel mobile garde exactement un booster sélectionné et boucle.
+    const rayonActif = () => conteneur.querySelectorAll('.rpg-souk__rayon.is-mobile-active');
+    assert.equal(rayonActif().length, 1);
+    assert.equal(rayonActif()[0].dataset.soukRayon, RAYONS[0].id);
+    await act(async () => conteneur.querySelector('[aria-label="Booster suivant"]').click());
+    assert.equal(rayonActif().length, 1);
+    assert.equal(rayonActif()[0].dataset.soukRayon, RAYONS[1 % RAYONS.length].id);
+    await act(async () => conteneur.querySelector('[aria-label="Booster précédent"]').click());
+    assert.equal(rayonActif()[0].dataset.soukRayon, RAYONS[0].id);
+    await act(async () => conteneur.querySelector('[aria-label="Booster précédent"]').click());
+    assert.equal(rayonActif()[0].dataset.soukRayon, RAYONS.at(-1).id);
+    await act(async () => conteneur.querySelector('[aria-label="Booster suivant"]').click());
+    assert.equal(rayonActif()[0].dataset.soukRayon, RAYONS[0].id);
+
     // ── L'écran est là, et il dit ce qu'il a ────────────────────────────────
     assert.ok(noeud('[data-souk]'), 'l’écran du Souk se rend');
     assert.equal(donnee('[data-souk-solde]', 'soukSolde'), '0', 'un joueur neuf n’a pas un crédit');

@@ -55,7 +55,8 @@ test('les previews gardent une ligne courte et ouvrent les règles complètes au
     assert.match(container.textContent, /Déjà utilisé/);
     await act(async () => container.querySelector('button').click());
     assert.match(container.textContent, /Contrez une créature adverse annoncée/);
-    assert.match(container.textContent, /préparez le contre/);
+    assert.match(container.textContent, /sans préparation/);
+    assert.doesNotMatch(container.textContent, /préparez le contre/);
     // Une nouvelle carte dans le même aperçu ne doit pas hériter d’une aide ouverte.
     await act(async () => root.render(React.createElement(RpgActivationDescription, { carte: cardById('momie-de-lin'), compact: true })));
     assert.equal(container.querySelector('[aria-expanded]').getAttribute('aria-expanded'), 'false');
