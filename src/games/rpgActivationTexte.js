@@ -185,7 +185,7 @@ export function texteActivation(carte) {
     return `${nom}${activation.uneFoisParPresence ? 'Une fois par créature : ' : activation.uneFoisParTour ? 'Une fois par tour : ' : prix}inflige ${effet.amount} ${degats(effet.amount)} à ${cible}${voisins}.`;
   }
   if (effet?.type === 'contresort') {
-    const quoi = effet.cible === 'creature' ? 'une créature adverse annoncée' : effet.cible === 'sort' ? 'un sort adverse annoncé' : effet.cible === 'effet-creature' ? 'un effet d’arrivée, de mort ou activé adverse annoncé' : 'une carte adverse annoncée';
+    const quoi = effet.cible === 'sort-ou-activation' ? 'un sort ou un effet activé adverse annoncé' : effet.cible === 'creature' ? 'une créature adverse annoncée' : effet.cible === 'sort' ? 'un sort adverse annoncé' : effet.cible === 'effet-creature' ? 'un effet d’arrivée, de mort ou activé adverse annoncé' : 'une carte adverse annoncée';
     const bonus = effet.pioche > 0 ? `, puis piochez ${effet.pioche} carte${effet.pioche > 1 ? 's' : ''}` : '';
     return `${nom}Contrez ${quoi}${bonus}.`;
   }

@@ -1310,6 +1310,7 @@ export function rpgActiverCapacite(duel, cote, entiteId, cibleId, { attendreRepo
   const cout = coutActivation(activation);
   if (!rpgPeutPayer(camp, cout)) return { ok: false, raison: 'prix-pv' };
   payer(duel, cote, cout);
+  rpgConsommerInfiltration(entite);
   // L'activation est dépensée dès son annonce, même si une réponse retire la
   // cible ou contre l'effet. Une nouvelle présence en jeu reçoit un nouvel état.
   entite.activationUtiliseeMatch = true;
@@ -2321,10 +2322,11 @@ function creerEntiteCreature(carte, duel) {
     carteId: carte.id,
     largeurCases: largeurCarteDuel(duel, carte),
     kind: carte.kind ?? 'creature',
-    // Un Site occupe bien une case du champ, mais reste hors de toutes les
-    // règles de créature : indestructible, non combattant et non ciblable.
+    // Sites et structures occupent une case sans combattre. Seuls les Sites
+    // en fouille sont protégés ; une structure est exposée dès sa pose.
     site: carte.kind === 'site',
-    indestructible: carte.kind === 'site',
+    indestructible: carte.kind === 'site' && !carte.structure,
+    siteEveille: Boolean(carte.structure),
     // Créature-jeton : créée par un effet, sans carte en main ni coût payé.
     // Elle se bat comme les autres, mais ne retourne jamais dans une main.
     jeton: Boolean(carte.jeton),
@@ -6958,7 +6960,7 @@ function resoudreExilsFinTour(duel, retours) {
     camp.exil.splice(index, 1);
     const entite = creerEntiteCreature(carte, duel);
     // Un site revenu d'exil est une nouvelle présence : il recompte ses Heures.
-    if (carte.kind === 'site') entite.heures = {
+    if (carte.kind === 'site' && !carte.structure) entite.heures = {
       restants: Math.max(0, Math.trunc(Number(carte.site?.compteurs) || 0)),
       effet: { type: 'site', recompense: carte.site?.recompense ?? null },
     };
@@ -7943,7 +7945,8 @@ export function rpgEffetsReponseDisponibles(duel, cote) {
       && !entite.activationUtilisee && !entite.activationUtiliseeMatch && !entite.activationUtiliseeCeTour
       && rpgPeutPayer(duel[cote], coutActivation(activation))
       && (annonce === duel.effetCreatureEnAttente
-        ? activation.effet.cible === 'effet-creature' && ['arrivee', 'activation', 'destruction'].includes(annonce.type)
+        ? (activation.effet.cible === 'effet-creature' && ['arrivee', 'activation', 'destruction'].includes(annonce.type))
+          || (activation.effet.cible === 'sort-ou-activation' && annonce.type === 'activation')
         : activation.effet.cible !== 'effet-creature' && contreCorrespond(activation.effet, carte));
   });
 }
@@ -7959,6 +7962,7 @@ export function rpgActiverEffetReponse(duel, cote, entiteId, { reprendre = true 
     : { type: 'sorcier', cote: annonce.cote };
   if (annonce === duel.effetCreatureEnAttente) {
     payer(duel, cote, coutActivation(activation));
+    rpgConsommerInfiltration(entite);
     journaliserFlashCarte(duel, cote, entite.id, entite.carteId, 'reponse');
     entite.activationUtiliseeMatch = true;
     entite.activationUtiliseeCeTour = true;
@@ -8367,7 +8371,7 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
     camp.prochaineArriveeAbordageSeuilPlein = false;
   }
   const entite = creerEntiteCreature(carte, duel);
-  if (carte.kind === 'site') {
+  if (carte.kind === 'site' && !carte.structure) {
     entite.heures = {
       restants: Math.max(0, Math.trunc(Number(carte.site?.compteurs) || 0)),
       effet: { type: 'site', recompense: carte.site?.recompense ?? null },
@@ -9021,6 +9025,7 @@ export function rpgActiverArme(duel, cote, entiteId, options = {}) {
     ? `${compteurs} compteur${compteurs > 1 ? 's' : ''} de sable`
     : 'sans coût de mana';
   duel.log.push(`${cote === 'joueur' ? 'Vous activez' : 'Le sorcier active'} ${carte.name} (${prix})${mode ? ` — ${mode.label}` : ''}.`);
+  rpgConsommerInfiltration(entite);
   entite.activationArmeUtilisee = true;
   journaliserFlashCarte(duel, cote, entite.id, carte.id, 'activation');
   const campCible = activation.cible && camp.creatures.some(e => e.id === options.cibleId) ? cote : null;
@@ -9244,10 +9249,12 @@ export function rpgCibleAuto(duel, cote, carte, sourceId = null) {
 }
 
 /** Un contre ne vise que la carte que le sorcier vient d'annoncer. `cible` : 'carte'
- *  (n'importe quelle carte) ou 'sort' (magies seulement) ; `contre` : couleurs visées. */
+ *  (n'importe quelle carte), 'sort' ou 'sort-ou-activation' (magies seulement
+ *  dans cette branche ; les activations passent par effetCreatureEnAttente).
+ *  `contre` restreint les couleurs visées. */
 function contreCorrespond(effet, carte) {
   if (effet.cible === 'effet-creature') return false;
-  if (effet.cible === 'sort' && !magieById(carte.id)) return false;
+  if (['sort', 'sort-ou-activation'].includes(effet.cible) && !magieById(carte.id)) return false;
   // Écueil : ne contre que les créatures (héros et jetons compris) — jamais
   // un sort, jamais une arme. Le cas `carte` (le Contresort des abîmes)
   // accepte tout, `sort` (le Silence d’écume) les seules magies.
@@ -9427,7 +9434,10 @@ function contrerAnnonce(duel, cote, carte, annonce = duel.annonce, source = null
     if (annonce.invocationSpeciale) rpgPayerCoutInvocationSpeciale(duel, annonce.cote, cible.id, annonce.choixCoutInvocation);
   }
   payer(duel, cote, cout);
-  if (source) journaliserFlashCarte(duel, cote, source.id, source.carteId, 'reponse');
+  if (source) {
+    rpgConsommerInfiltration(source);
+    journaliserFlashCarte(duel, cote, source.id, source.carteId, 'reponse');
+  }
   if (materiauxReponse.length) {
     for (const victime of materiauxReponse) {
       duel.log.push(`${annonce.cote === 'joueur' ? 'Vous sacrifiez' : 'Le sorcier sacrifie'} ${victime.name} pour invoquer ${cible.name}.`);
@@ -11906,7 +11916,7 @@ function commencerNouveauTour(duel) {
   gagnerOr(duel, duel.tour, campRevenu.toursRevenuOr % 2 ? 1 : 2, 'début du tour', null, 'tour');
   for (const site of duel[duel.tour].creatures) {
     const config = duelCardById(site.carteId)?.site;
-    if (!site.siteEveille || !config?.orParTour) continue;
+    if (!site.siteEveille || site.pv <= 0 || !config?.orParTour) continue;
     site.toursProductionOr = (site.toursProductionOr ?? 0) + 1;
     if (site.toursProductionOr % (config.intervalleOr ?? 1) === 0) gagnerOr(duel, duel.tour, config.orParTour, site.name, origineGainOr(duel, duel.tour, site));
   }

@@ -601,7 +601,8 @@
 .rpg-souk__paquet-vitrine.is-saisi .rpg-souk__paquet { cursor: grabbing; }
 
 .rpg-souk__paquet {
-  --pw: clamp(180px, 16.5vw, 240px);      /* largeur du sachet */
+  --pw: clamp(260px, 24vw, 340px);       /* largeur du sachet */
+  --pw: min(clamp(260px, 24vw, 340px), 88cqw); /* tient aussi dans un panneau étroit */
   --ph: calc(var(--pw) * 1.42);           /* hauteur */
   --pd: calc(var(--pw) * .009);           /* tranche ultra-fine (~2px) d'une feuille métallisée scellée */
   --paquet-pad-top: 18px;
@@ -1038,8 +1039,8 @@
 /* ── Le comptoir : tous les boosters partagent le catalogue de cartes ───── */
 .rpg-souk__rayons {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(10px, 1.2vw, 16px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 24px);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1056,6 +1057,8 @@
   gap: 14px;
   align-content: start;
   justify-items: stretch;
+  min-width: 0;
+  container-type: inline-size;
   padding: clamp(16px, 1.8vw, 24px);
   border: 1px solid rgba(235, 215, 176, .18);
   border-radius: 16px;
@@ -1325,8 +1328,8 @@
 }
 
 /* ── Le téléphone et la tablette ──────────────────────────────────────────── */
-/* L'étagère garde ses trois colonnes tant que la place le permet, puis passe
-   à deux, puis à une : jamais de paquets écrasés. */
+/* Deux grands boosters de front sur ordinateur et tablette ; le téléphone
+   montre un sachet à la fois pour garder les illustrations bien lisibles. */
 @media (max-width: 980px) {
   .rpg-souk__rayons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -1819,41 +1822,60 @@
   .rpg-souk__carte-tampon { min-height: 0; max-width: 95%; padding: 2px 3px; font-size: 10px !important; letter-spacing: 0; bottom: 4px; }
 }
 
-/* Sur téléphone, toute l'étagère reste sur quatre colonnes, en portrait comme
-   en paysage. Les sachets suivent la largeur réelle de la grille (qui peut
-   être réduite par la navigation latérale), sans rogner les prix ni les CTA. */
+/* Sur téléphone, un grand booster occupe toute la vitrine. Les flèches se
+   posent sur les côtés sans soustraire leur largeur à celle du sachet. */
 @media (max-width: 700px), (orientation: landscape) and (max-height: 600px) and (pointer: coarse) {
-  .rpg-souk__rayons {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px;
-    container-type: inline-size;
+  .rpg-souk__rayons-carrousel {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
   }
-  .rpg-souk__rayon { min-width: 0; gap: 4px; padding: 4px 3px; border-radius: 9px; }
+  .rpg-souk__rayons-carrousel .rpg-souk__rayons {
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rpg-souk__rayons-carrousel .rpg-souk__rayon:not(.is-mobile-active) { display: none; }
+  .rpg-souk__carrousel-btn {
+    position: absolute;
+    top: 40%;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 52px;
+    padding: 0;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 214, 130, .35);
+    background: rgba(20, 16, 18, .88);
+    color: #ffe2a8;
+    font-size: 28px;
+    cursor: pointer;
+  }
+  .rpg-souk__carrousel-btn--prev { left: 0; }
+  .rpg-souk__carrousel-btn--next { right: 0; }
+  .rpg-souk__rayon { gap: 12px; padding: 18px 14px; }
   .rpg-souk__rayon .rpg-souk__paquet {
-    --pw: min(20vw, 90px);
-    --pw: min(21cqw, 90px);
-    --paquet-pad-top: 5px;
-    row-gap: 7px;
-    padding-bottom: 0;
+    --pw: min(62vw, 280px);
+    --pw: min(86cqw, 280px);
+    --paquet-pad-top: 16px;
+    row-gap: 28px;
   }
-  .rpg-souk__rayon .rpg-souk__paquet-nom { font-size: clamp(10px, 2cqw, 10px); letter-spacing: 0; overflow-wrap: anywhere; }
-  .rpg-souk__rayon .rpg-souk__paquet-meta { gap: 1px; font-size: clamp(10px, 1.6cqw, 8px); letter-spacing: 0; line-height: 1.1; }
-  .rpg-souk__rayon .rpg-souk__paquet-meta em { padding: 1px 2px; }
+  .rpg-souk__rayon .rpg-souk__paquet-nom { font-size: clamp(16px, 5cqw, 20px); }
+  .rpg-souk__rayon .rpg-souk__paquet-meta { font-size: clamp(11px, 3.5cqw, 13px); }
   .rpg-souk__rayon .rpg-souk__paquet-prix {
-    box-sizing: border-box; width: 100%; min-height: 44px; padding: 3px 1px;
-    flex-wrap: wrap; align-content: center; align-items: center; gap: 1px 3px;
-    white-space: normal; font-size: clamp(10px, 2.7vw, 12px); line-height: 1.05;
+    box-sizing: border-box; max-width: 100%; min-height: 48px; padding: 10px 16px;
+    flex-wrap: wrap; align-content: center; align-items: center; gap: 4px 8px;
+    white-space: normal; font-size: 14px; line-height: 1.3;
   }
-  .rpg-souk__rayon .rpg-souk__prix-geste { letter-spacing: 0; }
-  .rpg-souk__rayon footer { min-width: 0; gap: 4px; margin: 0; }
-  .rpg-souk__rayon-info, .rpg-souk__rayon-refus {
-    min-width: 0; font-size: 10px; line-height: 1.2; letter-spacing: 0; overflow-wrap: anywhere;
-  }
+  .rpg-souk__rayon footer { min-width: 0; gap: 10px; }
+  .rpg-souk__rayon-info, .rpg-souk__rayon-refus { font-size: 12px; line-height: 1.4; }
   .rpg-souk__rayon footer .rpg-souk__coffret {
-    min-width: 0; width: 100%; min-height: 44px; padding: 4px 2px;
-    font-size: 10px; line-height: 1.15; white-space: normal; overflow-wrap: anywhere;
+    min-width: 0; width: 100%; min-height: 48px; padding: 10px 12px;
+    font-size: 12px; white-space: normal;
   }
-  .rpg-souk__rayon-remise { margin: 0; padding: 1px 2px; font-size: 10px; letter-spacing: 0; }
 }
 
 /* Sur écran tactile, éviter les animations permanentes et les effets de

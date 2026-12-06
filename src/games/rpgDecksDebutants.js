@@ -1,7 +1,7 @@
 /** Cinq préconstruits de départ gratuits, sans dépendance au catalogue.
  * Une couleur principale par deck ; une alliée complète les listes de
  * trente cartes sans déroger aux quotas ni à l’audit Conquête. Chaque deck
- * inclut un dragon de sa couleur principale, deux menaces supplémentaires
+ * inclut deux structures économiques, un dragon de sa couleur principale, deux menaces supplémentaires
  * et six sorcelleries : deux soutiens en double et deux sorts complémentaires,
  * utilisables uniquement pendant son tour. Les identifiants restent stables ;
  * aucune liste personnelle sauvegardée n’est réécrite. */
@@ -18,7 +18,7 @@ export const RPG_DECKS_DEBUTANTS = Object.freeze([
         'gardien-de-la-porte-ardente', 'vampire-des-braises', 'tislit-des-aures', 'chien-du-guet',
         'gardienne-des-portes-de-sable'),
       'dragon-du-brasier', 'amani-des-ksour',
-      'ghul-des-cendres', 'chasseuse-de-braise', 'sentinelle-du-brasier', 'fennec-des-decombres',
+      'ghul-des-cendres', 'atelier-des-deniers-ardents', 'sentinelle-du-brasier', 'echoppe-des-dinars',
       'oni-de-la-fournaise', 'tarek', 'feux-de-kitsune', 'vent-rouge',
       ...paires('nuage-de-cendres', 'rapport-du-greffier'),
     ]),
@@ -26,8 +26,8 @@ export const RPG_DECKS_DEBUTANTS = Object.freeze([
     'Soignez et renvoyez les menaces, recrutez avec l’Appel des marées, puis gelez les rangs adverses avec Verglas et le Géant des banquises.', [
       ...paires('guetteuse-des-marees', 'porteuse-de-cruches', 'sonneur-fele', 'viking-des-neiges',
         'guerrier-au-bouclier-rond', 'volva-soigneuse', 'gardien-viking-du-fjord', 'hache-de-la-banquise'),
-      'drake-des-marees', 'baton-des-citernes',
-      'ombre-des-hauts-fonds', 'pilote-de-la-carreira', 'veilleuse-des-citernes', 'loup-des-neiges',
+      'drake-des-marees', 'comptoir-des-marees',
+      'ombre-des-hauts-fonds', 'pilote-de-la-carreira', 'veilleuse-des-citernes', 'mine-des-deniers-givres',
       'geant-des-banquises', 'jarl-au-marteau-de-guerre', 'verglas', 'appel-des-marees',
       ...paires('eau-de-la-source', 'courant-de-retour'),
     ]),
@@ -36,7 +36,7 @@ export const RPG_DECKS_DEBUTANTS = Object.freeze([
       ...paires('tislit-des-aures', 'chien-du-guet', 'gardienne-des-portes-de-sable', 'guetteur-du-beffroi',
         'amayas-du-hoggar', 'tiziri-du-djurdjura', 'javelot-du-beffroi', 'cuirasse-de-sel'),
       'dragon-des-sables', 'pourfendeur-des-djinns',
-      'gerboise-des-ruines', 'fennec-des-decombres', 'faiseur-de-passage', 'gardien-de-la-porte-ardente',
+      'echoppe-des-dinars', 'atelier-des-deniers-ardents', 'faiseur-de-passage', 'gardien-de-la-porte-ardente',
       'tarek', 'salem', 'vent-rouge', 'feux-de-kitsune',
       ...paires('rapport-du-greffier', 'tempete-de-sable'),
     ]),
@@ -46,7 +46,7 @@ export const RPG_DECKS_DEBUTANTS = Object.freeze([
         'archere-viking-du-givre', 'hache-de-la-banquise', 'tislit-des-aures',
         'gardienne-des-portes-de-sable'),
       'scalde-des-runes', 'berserk-des-trois-hivers', 'valkyrie-au-corbeau', 'dragon-du-givre',
-      'viking-des-neiges', 'loup-des-neiges', 'chien-du-guet', 'guetteur-du-beffroi',
+      'viking-des-neiges', 'loup-des-neiges', 'mine-des-deniers-givres', 'echoppe-des-dinars',
       'geant-des-banquises', 'jarl-au-marteau-de-guerre', 'verglas', 'tempete-de-sable',
       ...paires('mur-de-boucliers', 'festin-des-vaillants'),
     ]),
@@ -55,7 +55,7 @@ export const RPG_DECKS_DEBUTANTS = Object.freeze([
       ...paires('garde-du-voile', 'chacal-du-seuil', 'porteur-de-la-plume', 'pretre-de-la-bouche',
         'rodeuse-des-tombes', 'veuve-des-urnes', 'gardien-des-sept-sceaux', 'guetteuse-des-marees'),
       'dragon-de-la-malediction', 'lecteur-du-dernier-nom',
-      'scarabee-du-natron', 'ouvrier-du-natron', 'momie-de-lin', 'ibis-des-comptes',
+      'tribut-des-cryptes', 'comptoir-des-marees', 'momie-de-lin', 'ibis-des-comptes',
       'passeur-au-masque-de-chacal', 'la-devoreuse', 'retour-des-ensevelis', 'nom-efface',
       ...paires('offrande-de-lin', 'effacement-des-faibles'),
     ]),

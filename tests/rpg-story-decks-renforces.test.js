@@ -22,7 +22,8 @@ function verifierListe(ids, themeId, label) {
   const moba = rpgMobaValiderDeck({ cardIds: ids, elements: theme.elements });
   assert.equal(moba.ok, true, `${label} : ${moba.raison}`);
   assert.deepEqual([...new Set(ids.flatMap(id => cardColors(id)))].sort(), [...theme.elements].sort(), label);
-  assert.equal(ids.filter(id => cardById(id).kind === 'site').length, 2, label);
+  assert.equal(ids.filter(id => cardById(id).kind === 'site' && !cardById(id).structure).length, 2, label);
+  assert.equal(ids.filter(id => cardById(id).structure).length, 2, `${label} : deux structures économiques`);
   assert.ok(ids.filter(id => estCorps(cardById(id))).length >= 18, `${label} : assez de créatures`);
   assert.ok(ids.filter(id => estCorps(cardById(id)) && cardById(id).cost <= 3).length >= 10, `${label} : dix petits corps au moins`);
   assert.ok(ids.filter(id => cardById(id).cost >= 5).length <= 8, `${label} : les finisseurs ne saturent pas le paquet`);

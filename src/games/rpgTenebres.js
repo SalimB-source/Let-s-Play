@@ -43,6 +43,14 @@ export const RPG_TENEBRES_JETONS = [{
 // servent le combat, la défausse, la pioche ou le cimetière.
 export const RPG_TENEBRES_CREATURES = [
   carte({
+    id: 'ba-du-dernier-souffle', name: 'Ba du dernier souffle',
+    cost: 4, atk: 3, def: 1, rarity: 'inhabituelle',
+    typeLine: 'Créature — Esprit',
+    envol: true, infiltration: true, tribut: 3,
+    text: 'Envol — Ne peut être bloqué que par une créature avec Envol. Infiltration — Seules les créatures avec Infiltration ou Clairvoyance peuvent le viser par une attaque ; ignore les Défenseurs et frappe sans riposte, sauf face à Clairvoyance. Perd Infiltration dès la déclaration de sa première attaque, qui en conserve les avantages. Utiliser un effet activé ou de réponse retire aussi Infiltration. Tribut 3 — Quand cette créature touche le sorcier adverse, il perd 3 PV et vous en gagnez 3.',
+    flavor: 'Ses ailes ne font aucun bruit. La balance, elle, entend chaque souffle.',
+  }),
+  carte({
     id: 'archer-du-voile-funebre', name: 'Archer du voile funèbre',
     cost: 4, atk: 4, def: 1, rarity: 'inhabituelle',
     typeLine: 'Créature — Humain · Archer',

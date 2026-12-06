@@ -22,9 +22,12 @@ test('Souk : le booster est nettement agrandi et ne rétrécit pas quand le sold
   const matchClamp = paquet.match(/--pw:\s*clamp\((\d+)px,\s*([\d.]+)vw,\s*(\d+)px\)/);
   assert.ok(matchClamp, '.rpg-souk__paquet définit --pw avec clamp(min, vw, max)');
   const [, minPx, vwVal, maxPx] = matchClamp.map(Number);
-  assert.ok(minPx >= 170, `largeur minimale du booster agrandie (${minPx}px >= 170px, contre 104px avant)`);
-  assert.ok(vwVal >= 15, `largeur fluide du booster agrandie (${vwVal}vw >= 15vw, contre 8.4vw avant)`);
-  assert.ok(maxPx >= 220, `largeur maximale du booster agrandie (${maxPx}px >= 220px, contre 148px avant)`);
+  assert.ok(minPx >= 260, `largeur minimale du booster agrandie (${minPx}px >= 260px, contre 180px avant)`);
+  assert.ok(vwVal >= 24, `largeur fluide du booster agrandie (${vwVal}vw >= 24vw, contre 16.5vw avant)`);
+  assert.ok(maxPx >= 340, `largeur maximale du booster agrandie (${maxPx}px >= 340px, contre 240px avant)`);
+  assert.match(paquet, /--pw:\s*min\(clamp\([^;]+88cqw\)/, 'le sachet est borné par la largeur disponible');
+  const grille = blocRegle(soukCss, /(?:^|\n)\.rpg-souk__rayons\s*\{([^}]*)\}/);
+  assert.match(grille, /grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/, 'deux grands boosters par rangée sur ordinateur');
 
   const matchEpaisseur = paquet.match(/--pd:\s*calc\(var\(--pw\)\s*\*\s*(0?\.\d+)\)/);
   assert.ok(matchEpaisseur, '.rpg-souk__paquet définit son épaisseur 3D --pd proportionnelle à --pw');
@@ -66,7 +69,7 @@ test('Souk : le booster est interactif en 3D même sans solde et porte l’illus
     'le bouton désactivé laisse passer les événements pointeur vers la vitrine interactive 3D');
 
   const carteVitrine = blocRegle(soukCss, /\.rpg-souk__paquet-carte\s*\{([^}]*)\}/);
-  const matchScale = carteVitrine.match(/scale\(([\d.]+)\)/);
+  const matchScale = carteVitrine.match(/scale\(var\(--paquet-art-scale,\s*([\d.]+)\)\)/);
   assert.ok(matchScale && Number(matchScale[1]) >= 1.45,
     `l’illustration de Salem est agrandie en plan rapproché (${matchScale?.[1]} >= 1.45) sur la face du booster`);
 
