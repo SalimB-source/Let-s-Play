@@ -15550,6 +15550,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                           && (duel.arriveeEnAttente?.interceptionAttaque || !rpgEstProtegee(entite, cardColors(carteCiblee)))
                           && rpgCibleEmbuscadeLegale(duel, 'joueur', carteCiblee, entite)
                           && !(carteCiblee?.arrivee && rpgEstProtegeeDesSorts(entite, cardColors(carteCiblee), 'effet-creature'))
+                          && !(carteCiblee?.effet?.type === 'retour-main' && cardById(entite.carteId)?.kind === 'site')
                           && cibleRespecteCoutMax(carteCiblee, entite)
                           && !(carteCiblee?.effet?.type === 'destruction-cible' && cardById(entite.carteId)?.kind === 'site' && !rpgSiteEveille(entite)))
                         || (attenteAbordage && cibleAbordageLegale(entite))
@@ -15742,6 +15743,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                           && (!(carteCiblee?.arrivee?.type === 'exil-temporaire' || carteCiblee?.arrivee?.donneDefenseur) || cardById(entite.carteId)?.kind !== 'site' || (rpgSiteEveille(entite) && !carteCiblee?.arrivee?.donneDefenseur))
                           && (!carteEstArme(carteCiblee) || rpgArmeCompatible(carteCiblee, entite))
                           && !(carteCiblee?.arrivee && rpgEstProtegeeDesSorts(entite, cardColors(carteCiblee), 'effet-creature'))
+                          && !(carteCiblee?.effet?.type === 'retour-main' && cardById(entite.carteId)?.kind === 'site')
                           && cibleRespecteCoutMax(carteCiblee, entite)
                           && !(carteCiblee?.effet?.type === 'destruction-cible' && cardById(entite.carteId)?.kind === 'site' && !rpgSiteEveille(entite)))
                         || Boolean(idsCiblesActivation?.has(entite.id)))}
