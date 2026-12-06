@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { JSDOM } from 'jsdom';
 import { createServer } from 'vite';
 
-test('œil de contre préparé en Conquête et sur la face classique', async () => {
+test('aucun œil ni préparation en Conquête et sur la face classique, même dans une ancienne sauvegarde', async () => {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost/', pretendToBeVisual: true });
   const keys = ['window', 'document', 'navigator', 'HTMLElement', 'Element', 'Node', 'requestAnimationFrame', 'cancelAnimationFrame', 'IS_REACT_ACT_ENVIRONMENT'];
   const previous = Object.fromEntries(keys.map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
@@ -39,30 +39,21 @@ test('œil de contre préparé en Conquête et sur la face classique', async () 
     const carte = () => document.querySelector(`[data-moba-entity="${pose.entite.id}"] .rpg-card`);
     assert.equal(carte().querySelector('.rpg-card__contre-prepare'), null);
     await click(carte());
-    assert.equal(document.querySelector('.rpg-card__effet-btn--atk'), null);
-    await click(document.querySelector('.rpg-card__effet-btn--oeil'));
-    assert.equal(pose.entite.contrePrepare, true);
-    assert.ok(carte().querySelector('.rpg-card__contre-prepare svg'), 'œil après préparation');
-    assert.match(carte().getAttribute('aria-description'), /Contre préparé/);
+    assert.ok(document.querySelector('.rpg-card__effet-btn--atk'), 'Défenseur peut attaquer');
+    assert.equal(document.querySelector('.rpg-card__effet-btn--oeil'), null);
+    pose.entite.contrePrepare = true; // ancienne sauvegarde
+    await render();
+    assert.equal(carte().querySelector('.rpg-card__contre-prepare'), null);
+    assert.doesNotMatch(carte().getAttribute('aria-description') ?? '', /Contre préparé/);
     // La même face sert au duel classique, y compris pour le camp adverse.
     const html = renderToStaticMarkup(React.createElement(RPG_RENDU_MOBA.TableCard, { entite: pose.entite, cote: 'ennemi' }));
-    assert.match(html, /rpg-card__contre-prepare/);
-    assert.match(html, /Contre préparé pour le tour adverse/);
-    pose.entite.contrePrepare = false;
-    await render();
-    assert.equal(carte().querySelector('.rpg-card__contre-prepare'), null, 'disparaît quand la préparation cesse');
-    pose.entite.contrePrepare = true;
-    await render();
+    assert.doesNotMatch(html, /rpg-card__contre-prepare|Contre préparé|effet-btn--oeil/);
     // Conquête peut aussi utiliser sa face autonome sans TableCard.
     await act(async () => root.render(React.createElement(Board, { ...props, rendu: null })));
     const repli = document.querySelector(`[data-moba-entity="${pose.entite.id}"] .moba__slot`);
-    assert.ok(repli.querySelector('.rpg-card__contre-prepare svg'));
-    assert.match(repli.getAttribute('aria-description'), /Contre préparé/);
-    pose.entite.contrePrepare = false;
-    await act(async () => root.render(React.createElement(Board, { ...props, rendu: null })));
-    assert.equal(document.querySelector(`[data-moba-entity="${pose.entite.id}"] .rpg-card__contre-prepare`), null);
-    pose.entite.contrePrepare = true;
-    await render();
+    assert.ok(repli);
+    assert.equal(repli.querySelector('.rpg-card__contre-prepare'), null);
+    assert.doesNotMatch(repli.getAttribute('aria-description') ?? '', /Contre préparé/);
   } finally {
     if (root) await act(async () => root.unmount());
     await vite.close(); dom.window.close();

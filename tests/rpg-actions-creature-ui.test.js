@@ -111,11 +111,11 @@ test('les actions de créature restent indépendantes de la carte, même équip�
     await render(entite, true, false);
     await attendreRepli();
     assert.equal(document.querySelector('.rpg-card__effet-menu'), null, 'action indisponible');
-    let envois = 0, preparations = 0, defenses = 0;
+    let envois = 0, defenses = 0;
     const renderActions = (entity, moba = null, defensePossible = true) => act(async () => root.render(React.createElement('div', { className: 'rpg-battle' },
       React.createElement('div', { className: 'card-table' }, React.createElement(TableCard, {
         entite: entity, cote: 'joueur', effetMenuOuvert: true, onClick: () => attaques++, moba,
-        onEnvoyerCimetiere: () => envois++, onPreparerContre: entity.carteId === 'garde-du-voile' ? () => preparations++ : null,
+        onEnvoyerCimetiere: () => envois++,
         onDefendre: () => defenses++, defensePossible,
       })) )));
     await renderActions({ ...entite, carteId: 'chien-du-guet', malInvocation: true }, null, false);
@@ -142,7 +142,7 @@ test('les actions de créature restent indépendantes de la carte, même équip�
     assert.ok(document.querySelector('.rpg-card__effet-btn--atk'), 'Défenseur peut attaquer');
     assert.ok(document.querySelector('.rpg-card__effet-btn--cimetiere'), 'Défenseur peut quitter le champ');
     const oeil = document.querySelector('.rpg-card__effet-btn--oeil');
-    assert.ok(oeil); await act(async () => oeil.click()); assert.equal(preparations, 1);
+    assert.equal(oeil, null);
     const avantAttaqueDefenseur = attaques;
     await act(async () => document.querySelector('.rpg-card__effet-btn--atk').click());
     assert.equal(attaques, avantAttaqueDefenseur + 1, 'la commande lance bien l’attaque du Défenseur');
@@ -212,10 +212,9 @@ test('duel PvP : ouvrir puis choisir attaque ou effet de Salem', async () => {
     d2.joueur.creatures = [chien, garde];
     await act(async () => root.render(React.createElement(Page, { pvp: { vue: d2, seq: 1, onIntention: async i => { intentions.push(i); return { ok: true }; }, onQuitter() {}, onAbandon() {} } })));
     await click(document.querySelector('[data-entity-id="garde-test"]'));
-    assert.equal(document.querySelector('.rpg-card__effet-btn--atk'), null);
-    await click(document.querySelector('.rpg-card__effet-btn--oeil'));
-    assert.ok(intentions.some(i => i.type === 'preparer-contre' && i.entiteId === garde.id));
-    await attendreRepli(); // le menu du Garde a fini de se replier : plus de commande fantôme
+    assert.ok(document.querySelector('.rpg-card__effet-btn--atk'));
+    assert.equal(document.querySelector('.rpg-card__effet-btn--oeil'), null);
+    assert.equal(intentions.some(i => i.type === 'preparer-contre'), false);
     await click(document.querySelector('[data-entity-id="chien-test"]'));
     assert.ok(document.querySelector('.rpg-card__effet-btn--atk'));
     assert.equal(document.querySelector('.rpg-card__effet-btn--effet'), null);

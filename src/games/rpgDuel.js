@@ -1142,7 +1142,7 @@ function coutActivation(activation) {
 export function rpgPeutActiverCapacite(duel, cote, entiteId) {
   const entite = duel[cote].creatures.find((candidate) => candidate.id === entiteId);
   const activation = entite ? duelCardById(entite.carteId)?.activation : null;
-  if (estEtourdie(entite) || !activation || activation.effet?.type === 'contresort' || duel.tour !== cote || entite.contrePrepare) return false;
+  if (estEtourdie(entite) || !activation || activation.effet?.type === 'contresort' || duel.tour !== cote) return false;
   // Ces familles nécessitent encore un adaptateur Conquête : ne jamais
   // débiter le sorcier ni appliquer la géométrie classique aux voies.
   if (duel.moba && (activation.prixPv > 0 || (zoneFormeCarte(activation.zoneCarteId ?? activation.sortAssocie) && !['braisier-du-souk', 'archere-viking-du-givre', 'dragon-du-brasier'].includes(entite.carteId)) || (['renfort-choisi', 'renfort-ascension', 'reanimation'].includes(activation.effet?.type) && !['djinn-des-cendres-vengeresses', 'veilleuse-des-citernes', 'ifrit-al-ahmar', 'dragon-des-sables', 'sahir-des-braises'].includes(entite.carteId)))) return false;
@@ -7899,27 +7899,10 @@ function attaquesInterceptables(duel, cote, veilleur) {
   });
 }
 
-/** Réserver une créature pour le prochain tour adverse ; elle renonce à attaquer. */
-export function rpgPeutPreparerContre(duel, cote, entiteId) {
-  const entite = duel?.[cote]?.creatures?.find((e) => e.id === entiteId);
-  const activation = entite && duelCardById(entite.carteId)?.activation;
-  return Boolean(entite && !estEtourdie(entite) && duel.tour === cote && ['principale', 'principale2'].includes(duel.phase) && !duel.fin?.gagnant && !duel.fin?.nul && !duel.moba?.winner
-    && !duel.fenetreReponse && !duel.finDeTour && !duel.combatDeclare && !duel.arriveeEnAttente && !duel.effetCreatureEnAttente
-    && !duel.mobaCreatureEnAttente && !duel.mobaSortEnAttente && !duel.boualemEnAttente && !duel.siteEnAttente && !duel.transitionRetours && !duel.mobaRechercheEnAttente
-    && !duel.destructionsEnAttente?.length && !duel.defausseEnAttente && !duel.renfortChoixEnAttente
-    && !duel.activationFlashEnAttente && !duel.annonce && !duel.moba?.centerChoice && !duel[cote].manaChoixEnAttente
-    && activation?.effet?.type === 'contresort' && entite.pv > 0 && entite.ready !== false && !entite.attaquee
-    && !entite.contrePrepare && !entite.defensePreparee && !entite.activationUtilisee && !entite.activationUtiliseeMatch && !entite.activationUtiliseeCeTour
-    && !rpgActivationAttendProchainTour(entite) && !(duel.premierTour && duel.tour === cote));
-}
-
-export function rpgPreparerContre(duel, cote, entiteId) {
-  if (!rpgPeutPreparerContre(duel, cote, entiteId)) return { ok: false, raison: 'preparation-indisponible' };
-  const entite = duel[cote].creatures.find((e) => e.id === entiteId);
-  entite.contrePrepare = true;
-  duel.log.push(`${entite.name} observe et prépare son contre pour le tour adverse.`);
-  return { ok: true };
-}
+/** Compatibilité des anciens clients : la préparation n’existe plus.
+ * Ces appels ne doivent ni engager ni immobiliser une créature sauvegardée. */
+export function rpgPeutPreparerContre() { return false; }
+export function rpgPreparerContre() { return { ok: false, raison: 'preparation-retiree' }; }
 
 /** Renoncer à l'attaque pour préparer une protection jusqu'au prochain tour. */
 export function rpgPeutDefendre(duel, cote, entiteId) {
@@ -7931,7 +7914,7 @@ export function rpgPeutDefendre(duel, cote, entiteId) {
     && !duel.transitionRetours && !duel.mobaRechercheEnAttente && !duel.destructionsEnAttente?.length
     && !duel.defausseEnAttente && !duel.renfortChoixEnAttente && !duel.activationFlashEnAttente && !duel.annonce
     && !duel.moba?.centerChoice && !duel[cote].manaChoixEnAttente && !e.attaquee && e.ready !== false
-    && !rpgActivationAttendProchainTour(e) && !e.contrePrepare && !e.defensePreparee);
+    && !rpgActivationAttendProchainTour(e) && !e.defensePreparee);
 }
 export function rpgDefendre(duel, cote, entiteId) {
   if (!rpgPeutDefendre(duel, cote, entiteId)) return { ok: false, raison: 'defense-indisponible' };
@@ -7942,7 +7925,9 @@ export function rpgDefendre(duel, cote, entiteId) {
   return { ok: true };
 }
 
-/** Les effets-réponse ne sont disponibles que pendant une annonce adverse. */
+/** Répond directement à une annonce adverse admissible, sans préparation,
+ * même après avoir attaqué ou dès l’arrivée en jeu. L’étourdissement, les
+ * coûts et la limite d’utilisation restent applicables. */
 export function rpgEffetsReponseDisponibles(duel, cote) {
   if (!duel?.fenetreReponse || !duel[cote] || duel.arriveeEnAttente
     || duel.renfortChoixEnAttente || duel.defausseEnAttente || duel.destructionsEnAttente?.length
@@ -7954,10 +7939,8 @@ export function rpgEffetsReponseDisponibles(duel, cote) {
   if (!carte) return [];
   return duel[cote].creatures.filter((entite) => {
     const activation = duelCardById(entite.carteId)?.activation;
-    return !estEtourdie(entite) && entite.pv > 0 && activation?.effet?.type === 'contresort' && entite.contrePrepare && duel.tour !== cote
+    return !estEtourdie(entite) && entite.pv > 0 && activation?.effet?.type === 'contresort'
       && !entite.activationUtilisee && !entite.activationUtiliseeMatch && !entite.activationUtiliseeCeTour
-      && !rpgActivationAttendProchainTour(entite)
-      && entite.ready !== false && !entite.attaquee && !(duel.premierTour && duel.tour === cote)
       && rpgPeutPayer(duel[cote], coutActivation(activation))
       && (annonce === duel.effetCreatureEnAttente
         ? activation.effet.cible === 'effet-creature' && ['arrivee', 'activation', 'destruction'].includes(annonce.type)
@@ -9078,7 +9061,7 @@ export function rpgModesArme(duel, cote, entiteId) {
 // même prêts. Défenseur seul autorise l’attaque, le blocage et les ripostes.
 // Rapidité permet d’attaquer dès l’arrivée, sauf au tour d’ouverture.
 export const rpgPeutAttaquer = (entite) => entite && !estSite(entite)
-  && entite.ready && !entite.attaquee && !entite.contrePrepare && !entite.defensePreparee && !estNeutraliseeEnCombat(entite) && !rpgSouffreMalInvocation(entite)
+  && entite.ready && !entite.attaquee && !entite.defensePreparee && !estNeutraliseeEnCombat(entite) && !rpgSouffreMalInvocation(entite)
   && !entite.interditePremierTour
   && !(entite.empecheAttaqueToursRestants > 0) && !entite.mur && !entite.nePeutPasAttaquer;
 const pret = rpgPeutAttaquer;
@@ -11626,9 +11609,6 @@ export function rpgOuvrirFinDeTour(duel) {
   if (duel?.renfortChoixEnAttente) return { ok: false, raison: 'renfort-en-attente' };
   if (duel.siteEnAttente || duel.effetCreatureEnAttente) return null;
   if (duel.finDeTour) return duel.finDeTour;
-  if (!duel.pvp && duel.tour === 'sorcier') {
-    for (const entite of duel.sorcier.creatures) rpgPreparerContre(duel, 'sorcier', entite.id);
-  }
   duel.phase = 'fin';
   duel.finDeTour = { cote: duel.tour };
   duel.fenetreReponse = true;
@@ -11748,11 +11728,6 @@ export function rpgFinDeTour(duel) {
   // Une attente sans cible légale se dissipe d'abord : elle ne bloque rien.
   rpgDissiperDestructionsSansCible(duel);
   if (duel.destructionsEnAttente?.length) return duel;
-  // L'adversaire automatique réserve les contreurs encore disponibles avant
-  // de passer, au lieu de bénéficier d'une réponse non préparée.
-  if (!duel.pvp && duel.tour === 'sorcier') {
-    for (const entite of duel.sorcier.creatures) rpgPreparerContre(duel, 'sorcier', entite.id);
-  }
   // Une attaque interrompue qu'on n'a pas reprise ne conserve pas son
   // déclenchement de Bannière pour le prochain tour.
   for (const entite of duel[duel.tour].creatures) {

@@ -4,7 +4,7 @@ import RpgEclairActivation from './RpgEclairActivation.jsx';
 import RpgSpiraleReponse from './RpgSpiraleReponse.jsx';
 import './rpg-activation-description.css';
 
-export const EXPLICATION_EFFET_REPONSE = 'À votre tour, préparez le contre avec l’œil : la créature renonce à attaquer. Activez-le en réponse à une annonce adverse pendant son tour ; la préparation expire à votre prochain tour. Une fois par présence, sauf au premier tour du joueur qui commence ou après avoir attaqué.';
+export const EXPLICATION_EFFET_REPONSE = 'Répondez directement à une annonce adverse admissible, sans préparation, même après avoir attaqué ou dès l’arrivée en jeu. Une fois par présence en jeu. Une créature étourdie ne peut pas contrer.';
 
 /** Dans les previews, une ligne courte ; les règles intégrales sont dans le « ? ».
  * Les autres lecteurs (guide, atelier) peuvent garder leur texte complet. */

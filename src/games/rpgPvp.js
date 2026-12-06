@@ -32,7 +32,7 @@ import { rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelle
 import {
   rpgActiverArme,
   rpgActiverEffetReponse,
-  rpgPreparerContre, rpgDefendre,
+  rpgDefendre,
   rpgEnvoyerCreatureCimetiere,
   rpgActiverCapacite,
   rpgChoisirCouleurMana,
@@ -99,7 +99,6 @@ export const RPG_PVP_INTENTIONS = [
   'renoncer-arrivee',
   'passer-effet',
   'activer-reponse',
-  'preparer-contre',
   'defendre',
   'envoyer-cimetiere',
   'resoudre-destruction',
@@ -546,8 +545,6 @@ function executerIntention(duel, cote, intention) {
       return rpgActiverEffetReponse(duel, cote, intention.entiteId);
     case 'defendre':
       return rpgDefendre(duel, cote, intention.entiteId);
-    case 'preparer-contre':
-      return rpgPreparerContre(duel, cote, intention.entiteId);
     case 'envoyer-cimetiere':
       return rpgEnvoyerCreatureCimetiere(duel, cote, intention.entiteId);
     case 'preparer-blocage':

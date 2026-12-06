@@ -1,6 +1,6 @@
 /**
  * Le menu d'actions d'une créature — ⚔ attaquer, ⚡ activer, 🛡 défendre,
- * 👁 préparer le contre, ☠ envoyer au cimetière — s'ouvre d'un clic sur la
+ * ☠ envoyer au cimetière — s'ouvre d'un clic sur la
  * carte pendant le tour du joueur, tant qu'aucune autre interaction n'est en
  * cours (pose, ciblage, blocage, activation déjà ouverte).
  *

@@ -27,7 +27,7 @@ test('le texte reste propre au contre, les règles générales sont derrière le
     assert.match(texteActivation(pioche), /sort adverse annoncé, puis piochez 2 cartes/);
     const compact = renderToStaticMarkup(React.createElement(RpgActivationDescription, { carte: cardById('garde-du-voile'), aideInteractive: false }));
     assert.doesNotMatch(compact, /<button/, 'pas de bouton imbriqué dans les cartes cliquables');
-    assert.match(compact, /title="À votre tour/);
+    assert.match(compact, /title="Répondez directement/);
     const container = document.getElementById('root');
     let clicParent = 0;
     root = createRoot(container);
@@ -45,8 +45,9 @@ test('le texte reste propre au contre, les règles générales sont derrière le
     const explication = container.querySelector('.rpg-activation-description__explication');
     assert.equal(explication.textContent, EXPLICATION_EFFET_REPONSE);
     assert.equal(aide.getAttribute('aria-controls'), explication.id);
-    assert.match(explication.textContent, /préparez le contre.*œil/);
-    assert.match(explication.textContent, /expire à votre prochain tour/);
+    assert.match(explication.textContent, /sans préparation/);
+    assert.match(explication.textContent, /Une fois par présence en jeu/);
+    assert.doesNotMatch(explication.textContent, /œil|expire|préparez/);
     await act(async () => aide.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
     assert.equal(aide.getAttribute('aria-expanded'), 'false');
     assert.equal(container.querySelector('.rpg-activation-description__explication'), null);
