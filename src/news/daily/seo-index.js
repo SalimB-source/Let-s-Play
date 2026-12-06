@@ -1087,5 +1087,37 @@ export const dailySeoEntries = {
     "type": "article",
     "published": "2026-12-05",
     "section": "Actualités cinéma"
+  },
+  "/news/fortnite-infinite-nouvelle-ere-6-decembre": {
+    "title": "FORTNITE INFINITE UNE NOUVELLE ÈRE. — Let’s Play",
+    "description": "Fortnite a changé de règle le 5 décembre : gagner une partie ouvre un « run ». Le vainqueur revient avec son équipement, et les armes Infinite Rarity deviennent accessibles.",
+    "image": "news/2026-12-06/fortnite-infinite-nouvelle-ere.jpg",
+    "type": "article",
+    "published": "2026-12-06",
+    "section": "Actualités gaming"
+  },
+  "/news/path-of-exile-2-1-0-11-decembre-6-decembre": {
+    "title": "PATH OF EXILE 2 LE 1.0 DATÉ. — Let’s Play",
+    "description": "Path of Exile 2 quitte l’accès anticipé le 11 décembre et devient gratuit : deux actes pour finir la campagne, deux classes inédites et une ligue où l’on recrute une armée pour assiéger des châteaux.",
+    "image": "news/2026-12-06/path-of-exile-2-1-0.jpg",
+    "type": "article",
+    "published": "2026-12-06",
+    "section": "Actualités gaming"
+  },
+  "/news/playstation-link-accessoires-tiers-6-decembre": {
+    "title": "PLAYSTATION LINK LE SON S’OUVRE. — Let’s Play",
+    "description": "PlayStation Link, la liaison sans fil maison de Sony, s’ouvre à six partenaires : Audeze, Backbone, JBL, Nacon, Razer et Turtle Beach. Le premier appareil licencié est une manette pour téléphone, le Backbone Neo – PlayStation Edition.",
+    "image": "news/2026-12-06/playstation-link-backbone-neo.jpg",
+    "type": "article",
+    "published": "2026-12-06",
+    "section": "Actualités gaming"
+  },
+  "/news/cinema/spider-man-beyond-the-spider-verse-teaser-6-decembre": {
+    "title": "SPIDER-VERSE 3 MILES CONTRE LUI-MÊME. — Let’s Play",
+    "description": "Le premier teaser de Spider-Man: Beyond the Spider-Verse a été dévoilé le 4 décembre : Miles Morales y affronte le Prowler, une version de lui-même qui n’est jamais devenue Spider-Man. Sortie le 18 juin 2027.",
+    "image": "news/2026-12-06/spider-verse-3-teaser.jpg",
+    "type": "article",
+    "published": "2026-12-06",
+    "section": "Actualités cinéma"
   }
 };

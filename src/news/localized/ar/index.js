@@ -147,6 +147,14 @@ export const listings = {
     "category": "سينما ومسلسلات · NETFLIX",
     "readTime": "3 دقائق قراءة"
   },
+  "/news/cinema/spider-man-beyond-the-spider-verse-teaser-6-decembre": {
+    "title": "SPIDER-VERSE 3",
+    "accent": "مايلز في مواجهة نفسه.",
+    "dek": "كُشف في 4 ديسمبر عن أول إعلان تشويقي لـ Spider-Man: Beyond the Spider-Verse: يواجه Miles Morales الـ Prowler، نسخة منه لم تصبح Spider-Man قط. العرض في 18 يونيو 2027.",
+    "imageAlt": "المظهر الرسمي لإعلان Spider-Man: Beyond the Spider-Verse التشويقي، نشره Sony Pictures Animation وMarvel: Miles Morales ببذلته معلّقًا في الهواء في مواجهة الـ Prowler، ظلّ أسود بلمسات وردية. © Sony Pictures Animation / Marvel.",
+    "category": "سينما ومسلسلات · SONY PICTURES",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/cinema/steps-netflix-sortie-20-novembre": {
     "title": "STEPS",
     "accent": "الأختان تغيّران الحكاية.",
@@ -218,6 +226,14 @@ export const listings = {
     "imageAlt": "صورة مصغّرة للإعلان الرسمي عن Slaughter Mode، نشرته Bethesda Softworks في 12 نوفمبر 2026. © Bethesda Softworks / id Software.",
     "category": "ألعاب · ID SOFTWARE",
     "readTime": "قراءة في 3 دقائق"
+  },
+  "/news/fortnite-infinite-nouvelle-ere-6-decembre": {
+    "title": "FORTNITE INFINITE",
+    "accent": "عهد جديد.",
+    "dek": "غيّرت Fortnite قاعدتها في 5 ديسمبر: الفوز بمباراة لم يعد ينهي الجولة، بل يفتح «جولة متواصلة». يعود الفائز إلى مباراة أخرى بعدّته، ويمكن للجميع الآن العثور على أسلحة Infinite Rarity.",
+    "imageAlt": "المظهر الرسمي للموسم الأول من Fortnite Infinite نشره Epic Games: Doomsday Thor وعدة أزياء من الموسم في سقوط فوق Barrier Bay، مع الجدار العملاق وشعار Infinite إلى اليمين. © Epic Games.",
+    "category": "ألعاب · EPIC GAMES",
+    "readTime": "4 دقائق قراءة"
   },
   "/news/game-awards-2026-les-6-nommes-jeu-annee": {
     "title": "جوائز الألعاب 2026",
@@ -361,6 +377,22 @@ export const listings = {
     "dek": "يصدر Monster Hunter Wilds في 4 ديسمبر على Nintendo Switch 2 بسعر 39,99 دولارًا، مع اللعبة الأساسية ومحتوى التحديثات واللعب المشترك بين المنصّات. بطاقة مفتاح بسعة 36,4 غيغابايت، ولا نقل لحفظ اللعب.",
     "imageAlt": "المظهر الرسمي لـMonster Hunter Wilds على Nintendo Switch 2: عدة وحوش حول شعار اللعبة، مع عبارة «December 4, 2026». © CAPCOM.",
     "category": "ألعاب · CAPCOM",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/path-of-exile-2-1-0-11-decembre-6-decembre": {
+    "title": "PATH OF EXILE 2",
+    "accent": "الإصدار 1.0 بتاريخ.",
+    "dek": "يخرج Path of Exile 2 من الوصول المبكر في 11 ديسمبر ويصبح مجانيًا: فصلان يُكملان الحملة، وطبقان جديدان، وليغ تُجنّد فيها جيشًا لتحاصر القلاع.",
+    "imageAlt": "المظهر الرسمي «1.0 Full Release» لـ Path of Exile 2 نشره Grinding Gear Games مع تاريخ 11 ديسمبر 2026: شعار Path of Exile فوقه لافتة الإصدار، وتاريخ الإصدار، ومحارب Duelist بسيف في ساحة مليئة بالمشاهدين. © Grinding Gear Games.",
+    "category": "ألعاب · GRINDING GEAR GAMES",
+    "readTime": "4 دقائق قراءة"
+  },
+  "/news/playstation-link-accessoires-tiers-6-decembre": {
+    "title": "PLAYSTATION LINK",
+    "accent": "الصوت ينفتح.",
+    "dek": "تنفتح PlayStation Link، تقنية الربط اللاسلكي الخاصة بـ Sony، على ستة شركاء: Audeze وBackbone وJBL وNacon وRazer وTurtle Beach. وأول جهاز مرخّص هو ذراع تحكّم للهاتف: Backbone Neo – PlayStation Edition.",
+    "imageAlt": "صورة رسمية لـ Backbone Neo – PlayStation Edition: الذراع البيضاء حول هاتف يعرض تطبيق PS App، إلى جانب سماعة PlayStation Pulse Elite. © Backbone / Sony Interactive Entertainment.",
+    "category": "ألعاب · SONY INTERACTIVE",
     "readTime": "3 دقائق قراءة"
   },
   "/news/playstation-plus-decembre-2026-jeux-mensuels": {
