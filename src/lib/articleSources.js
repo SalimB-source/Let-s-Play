@@ -55,6 +55,19 @@ const officialDomains = [
   // 25 novembre. TIME reste un média : son article est cité en source, sans
   // lien de pied de page (le foot ne lie que les sources officielles).
   'ubisoft.com',
+  // Epic Games, éditeur de Fortnite, relu pour l'édition du 6 décembre 2026 :
+  // billet officiel « Fortnite Infinite: Victory Is Only the Beginning » du
+  // 5 décembre, publié sur fortnite.com (le site de la franchise, section
+  // actualités rédigée par l'éditeur, sans contenu utilisateur).
+  'epicgames.com', 'fortnite.com',
+  // Grinding Gear Games, développeur et éditeur de Path of Exile 2, relu pour
+  // la même édition : page officielle de sortie du 1.0 (pathofexile2.com) et
+  // chaîne YouTube officielle du studio pour la bande-annonce de la ligue.
+  'pathofexile.com', 'pathofexile2.com', 'grindinggear.com',
+  // Marvel (Marvel Studios / Sony Pictures Animation), relu pour l'édition du
+  // 6 décembre 2026 : article et visuels officiels du teaser de « Spider-Man:
+  // Beyond the Spider-Verse » publiés le 4 décembre sur marvel.com.
+  'marvel.com',
 ];
 
 export function officialSourceUrl(value) {

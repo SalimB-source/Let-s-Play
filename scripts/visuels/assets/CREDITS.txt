@@ -201,3 +201,25 @@ gaming-talos-principle-3.jpg
 cinema-gift-netflix.jpg
     Photo officielle de la série Gift (Kim Woo-bin en tenue d'entraîneur).
     © Netflix / tvN. Source : netflix.com/title/83132023
+
+Édition du 06.12.2026 (récapitulatif `make_social_3_actus_1206.py`, slides
+`make_social_actu_slides_1206.py`)
+-------------------------------------------------------------------------
+gaming-fortnite-infinite.jpg
+    Key art officiel de la saison 1 de Fortnite Infinite (« The future has a
+    beginning », Doomsday Thor au centre, Barrier Bay en fond).
+    © Epic Games. Source : fortnite.com, billet du 05.12.2026.
+
+gaming-path-of-exile-2.jpg
+    Visuel officiel « 1.0 Full Release » de Path of Exile 2, avec la date du
+    11 décembre 2026. © Grinding Gear Games. Source : pathofexile2.com
+
+gaming-playstation-link.jpg
+    Photo officielle de la manette Backbone Neo – PlayStation Edition et du
+    casque Pulse Elite. © Backbone / Sony Interactive Entertainment.
+    Source : blog.playstation.com, billet du 03.12.2026.
+
+cinema-spider-verse-3.jpg
+    Visuel officiel du teaser « Location Found » de Spider-Man: Beyond the
+    Spider-Verse (Miles Morales face au Prowler).
+    © Sony Pictures Animation / Marvel. Source : marvel.com, 04.12.2026.

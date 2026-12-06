@@ -147,6 +147,14 @@ export const listings = {
     "category": "FILM & TV · NETFLIX",
     "readTime": "3 MIN READ"
   },
+  "/news/cinema/spider-man-beyond-the-spider-verse-teaser-6-decembre": {
+    "title": "SPIDER-VERSE 3",
+    "accent": "MILES AGAINST HIMSELF.",
+    "dek": "The first teaser for Spider-Man: Beyond the Spider-Verse was unveiled on 4 December: Miles Morales faces the Prowler, a version of himself who never became Spider-Man. In theatres on 18 June 2027.",
+    "imageAlt": "Official visual for the Spider-Man: Beyond the Spider-Verse teaser: Miles Morales in his suit, suspended in mid-air, facing the Prowler, a black silhouette with pink accents. © Sony Pictures Animation / Marvel.",
+    "category": "CINEMA & SERIES · SONY PICTURES",
+    "readTime": "3 MIN READ"
+  },
   "/news/cinema/steps-netflix-sortie-20-novembre": {
     "title": "STEPS",
     "accent": "THE SISTERS CHANGE THE TALE.",
@@ -218,6 +226,14 @@ export const listings = {
     "imageAlt": "Official Slaughter Mode trailer thumbnail published by Bethesda Softworks on 12 November 2026. © Bethesda Softworks / id Software.",
     "category": "GAMING · ID SOFTWARE",
     "readTime": "3 MIN READ"
+  },
+  "/news/fortnite-infinite-nouvelle-ere-6-decembre": {
+    "title": "FORTNITE INFINITE",
+    "accent": "A NEW ERA.",
+    "dek": "Fortnite changed its rule on 5 December: winning a match no longer ends the round, it opens a “run”. The winner comes back into another match with their loadout, and anyone can now find Infinite Rarity weapons.",
+    "imageAlt": "Official Fortnite Infinite season 1 key art: Doomsday Thor and several season 1 outfits falling above Barrier Bay, the giant wall and the Infinite logo on the right. © Epic Games.",
+    "category": "GAMING · EPIC GAMES",
+    "readTime": "4 MIN READ"
   },
   "/news/game-awards-2026-les-6-nommes-jeu-annee": {
     "title": "GAME AWARDS 2026",
@@ -361,6 +377,22 @@ export const listings = {
     "dek": "Monster Hunter Wilds launches this 4 December on Nintendo Switch 2 at $39.99, with the base game, the update content and crossplay. A 36.4 GB game-key card, and no save transfer announced.",
     "imageAlt": "Official Monster Hunter Wilds visual for Nintendo Switch 2: several monsters around the game logo, with the words “December 4, 2026”. © CAPCOM.",
     "category": "GAMING · CAPCOM",
+    "readTime": "3 MIN READ"
+  },
+  "/news/path-of-exile-2-1-0-11-decembre-6-decembre": {
+    "title": "PATH OF EXILE 2",
+    "accent": "1.0 DATED.",
+    "dek": "Path of Exile 2 leaves early access on 11 December and becomes free to play: two acts to finish the campaign, two new classes and a league where you recruit an army to besiege castles.",
+    "imageAlt": "Official Path of Exile 2 “1.0 Full Release” visual: the Path of Exile logo with the “1.0 Full Release” banner, the 11 December 2026 date, and a Duelist holding a sword in an arena full of spectators. © Grinding Gear Games.",
+    "category": "GAMING · GRINDING GEAR GAMES",
+    "readTime": "4 MIN READ"
+  },
+  "/news/playstation-link-accessoires-tiers-6-decembre": {
+    "title": "PLAYSTATION LINK",
+    "accent": "THE SOUND OPENS UP.",
+    "dek": "PlayStation Link, Sony’s in-house wireless link, opens up to six partners: Audeze, Backbone, JBL, Nacon, Razer and Turtle Beach. The first licensed device is a phone controller, the Backbone Neo – PlayStation Edition.",
+    "imageAlt": "Official photo of the Backbone Neo – PlayStation Edition: the white controller around a phone showing the PS App, next to a PlayStation Pulse Elite headset. © Backbone / Sony Interactive Entertainment.",
+    "category": "GAMING · SONY INTERACTIVE",
     "readTime": "3 MIN READ"
   },
   "/news/playstation-plus-decembre-2026-jeux-mensuels": {

@@ -1695,6 +1695,67 @@ export const articleTrailers = {
           }
       ]
   },
+  // ---- Édition du 6 décembre 2026 ------------------------------------------
+  "fortnite-infinite-nouvelle-ere-6-decembre": {
+      "label": "FORTNITE INFINITE",
+      "meta": "EPIC GAMES · SAISON 1",
+      "credit": "Miniature et bande-annonce officielles : Fortnite, « Fortnite Infinite | Official Launch Trailer », publiée sur la chaîne officielle du jeu le 5 décembre 2026. © Epic Games. Vidéo promotionnelle, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "pPCOSEjlSkg",
+              "kind": "trailer",
+              "title": "Fortnite Infinite | Official Launch Trailer",
+              "channel": "Fortnite",
+              "note": "Bande-annonce de lancement de la saison 1, mise en ligne le 5 décembre 2026 sur la chaîne officielle Fortnite : elle montre le passage d’un vainqueur de Battle Royale en Infinite, sans séquence jouée par notre rédaction.",
+              "verified": "06.12.2026"
+          }
+      ]
+  },
+  "path-of-exile-2-1-0-11-decembre-6-decembre": {
+      "label": "PATH OF EXILE 2",
+      "meta": "GRINDING GEAR GAMES · VERSION 1.0",
+      "credit": "Miniature et bande-annonce officielles : Path of Exile, « Path of Exile 2: Conquerors of Wraeclast Trailer », publiée sur la chaîne officielle du studio le 6 novembre 2026. © Grinding Gear Games. Vidéo promotionnelle, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "NVLdP41VBfk",
+              "kind": "trailer",
+              "title": "Path of Exile 2: Conquerors of Wraeclast Trailer",
+              "channel": "Path of Exile",
+              "note": "Bande-annonce de la ligue Conquerors of Wraeclast, publiée le 6 novembre 2026 sur la chaîne officielle du studio : elle annonce la sortie gratuite du 11 décembre et illustre la campagne d’armées et de sièges, sans séquence jouée par notre rédaction.",
+              "verified": "06.12.2026"
+          }
+      ]
+  },
+  "playstation-link-accessoires-tiers-6-decembre": {
+      "label": "PLAYSTATION LINK",
+      "meta": "SONY INTERACTIVE ENTERTAINMENT · ACCESSOIRES",
+      "credit": "Miniature et vidéo officielles : PlayStation, « PlayStation Link Innovation Story », publiée sur la chaîne officielle PlayStation le 3 décembre 2026. © Sony Interactive Entertainment. Vidéo promotionnelle, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "_-U_qovdJiY",
+              "kind": "presentation",
+              "title": "PlayStation Link Innovation Story",
+              "channel": "PlayStation",
+              "note": "Film de présentation publié le 3 décembre 2026 sur la chaîne officielle PlayStation : SIE et ses partenaires y expliquent la technologie PlayStation Link et son arrivée chez Audeze, Backbone, JBL, Nacon, Razer et Turtle Beach, sans démonstration faite par notre rédaction.",
+              "verified": "06.12.2026"
+          }
+      ]
+  },
+  "cinema/spider-man-beyond-the-spider-verse-teaser-6-decembre": {
+      "label": "SPIDER-MAN: BEYOND THE SPIDER-VERSE",
+      "meta": "SONY PICTURES ANIMATION · TEASER",
+      "credit": "Miniature et teaser officiels : Sony Pictures Entertainment, « Spider-Man: Beyond the Spider-Verse - Location Found », publié le 4 décembre 2026. © Sony Pictures Animation / Marvel. Vidéo promotionnelle, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "ngJNVurxa7Y",
+              "kind": "teaser",
+              "title": "Spider-Man: Beyond the Spider-Verse - Location Found",
+              "channel": "Sony Pictures Entertainment",
+              "note": "Teaser de 27 secondes mis en ligne le 4 décembre 2026 par le distributeur : il annonce la sortie du 18 juin 2027 et pose le duel entre Miles Morales et le Prowler, sans extrait de notre rédaction.",
+              "verified": "06.12.2026"
+          }
+      ]
+  },
   // ---- Édition du 5 décembre 2026 ------------------------------------------
   "wolverine-maj-decembre-5-decembre": {
       "label": "MARVEL’S WOLVERINE",
