@@ -1,30 +1,35 @@
 import { useId, useState } from 'react';
-import { texteActivation } from './rpgActivationTexte.js';
+import { texteActivation, texteActivationCourte } from './rpgActivationTexte.js';
 import RpgEclairActivation from './RpgEclairActivation.jsx';
 import RpgSpiraleReponse from './RpgSpiraleReponse.jsx';
 import './rpg-activation-description.css';
 
 export const EXPLICATION_EFFET_REPONSE = 'À votre tour, préparez le contre avec l’œil : la créature renonce à attaquer. Activez-le en réponse à une annonce adverse pendant son tour ; la préparation expire à votre prochain tour. Une fois par présence, sauf au premier tour du joueur qui commence ou après avoir attaqué.';
 
-/** La règle propre à la carte reste visible ; les règles communes sont dans l’aide. */
-export function RpgActivationDescription({ carte, epuisee = false, enAttente = false, className = '', aideInteractive = true }) {
-  const [aideOuverte, setAideOuverte] = useState(false);
+/** Dans les previews, une ligne courte ; les règles intégrales sont dans le « ? ».
+ * Les autres lecteurs (guide, atelier) peuvent garder leur texte complet. */
+export function RpgActivationDescription({ carte, epuisee = false, enAttente = false, className = '', aideInteractive = true, compact = false }) {
+  const [aideOuvertePour, setAideOuvertePour] = useState(null);
+  const cleCarte = carte?.id ?? carte;
+  const aideOuverte = aideOuvertePour === cleCarte;
   const aideId = useId();
   const texte = texteActivation(carte);
   if (!texte) return null;
   const reponse = carte.activation.effet?.type === 'contresort';
+  const explication = [compact && texte, reponse && EXPLICATION_EFFET_REPONSE].filter(Boolean).join(' ');
+  const labelAide = compact ? `Détails de ${carte.activation.nom ?? 'l’effet activé'}` : 'Comment fonctionne l’effet-réponse ?';
   return (
     <span className={`rpg-activation-description${reponse ? ' rpg-activation-description--reponse' : ''}${epuisee || enAttente ? ' is-epuisee' : ''}${className ? ` ${className}` : ''}`} data-effet-active={reponse ? 'reponse' : 'activation'}>
       <span className="rpg-activation-description__icone" aria-hidden="true">{reponse ? <RpgSpiraleReponse /> : <RpgEclairActivation />}</span>
       <span className="rpg-activation-description__contenu">
         <span className="rpg-activation-description__en-tete">
           <span className="rpg-activation-description__titre">{reponse ? 'Effet-réponse' : 'Effet activé'}</span>
-          {reponse && (aideInteractive
-            ? <button type="button" className="rpg-activation-description__aide" aria-label="Comment fonctionne l’effet-réponse ?" aria-expanded={aideOuverte} aria-controls={aideOuverte ? aideId : undefined} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.preventDefault(); event.stopPropagation(); setAideOuverte((ouverte) => !ouverte); }} onKeyDown={(event) => { if (event.key === 'Escape' && aideOuverte) { event.stopPropagation(); setAideOuverte(false); } }}>?</button>
-            : <span className="rpg-activation-description__aide" title={EXPLICATION_EFFET_REPONSE} aria-hidden="true">?</span>)}
+          {(compact || reponse) && (aideInteractive
+            ? <button type="button" className="rpg-activation-description__aide" aria-label={labelAide} aria-expanded={aideOuverte} aria-controls={aideOuverte ? aideId : undefined} onPointerDown={(event) => event.stopPropagation()} onClick={(event) => { event.preventDefault(); event.stopPropagation(); setAideOuvertePour((ouvertePour) => ouvertePour === cleCarte ? null : cleCarte); }} onKeyDown={(event) => { if (event.key === 'Escape' && aideOuverte) { event.stopPropagation(); setAideOuvertePour(null); } }}>?</button>
+            : <span className="rpg-activation-description__aide" title={explication} aria-hidden="true">?</span>)}
         </span>
-        <span>{texte}</span>
-        {reponse && aideInteractive && aideOuverte && <span id={aideId} className="rpg-activation-description__explication">{EXPLICATION_EFFET_REPONSE}</span>}
+        <span>{compact ? texteActivationCourte(carte) : texte}</span>
+        {(compact || reponse) && aideInteractive && aideOuverte && <span id={aideId} className="rpg-activation-description__explication">{explication}</span>}
         {epuisee ? <small className="rpg-activation-description__etat">Déjà utilisé pendant cette présence</small> : enAttente && <small className="rpg-activation-description__etat">Disponible au prochain tour de son camp</small>}
       </span>
     </span>

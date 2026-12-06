@@ -208,3 +208,27 @@ export function texteActivation(carte) {
   const description = texteEffetActivation(effet, { moba: carte.presentationCombatMoba });
   return `${nom}${prix}${blessure}${blessure ? description.charAt(0).toLocaleLowerCase('fr') + description.slice(1) : description}`;
 }
+
+/** Ligne des previews : le nom et l’intention, sans réciter les règles de
+ * portée, de durée et d’activation. Le « ? » conserve texteActivation entier. */
+export function texteActivationCourte(carte) {
+  const activation = carte?.activation;
+  if (!activation) return null;
+  const intention = {
+    etourdissement: 'Étourdit une créature adverse.',
+    degats: `Inflige ${Number(activation.effet?.amount) || 0} dégâts.`,
+    soin: 'Rend des PV.',
+    'soin-creatures': 'Soigne.',
+    'soin-tout': 'Soigne votre camp.',
+    contresort: 'Contre une annonce adverse.',
+    'renvoi-main': 'Renvoie en main.',
+    'retour-main': 'Renvoie en main.',
+    reanimation: 'Ranime une créature.',
+    'renfort-choisi': 'Invoque un renfort.',
+    pioche: 'Pioche des cartes.',
+    'pioche-defausse': 'Pioche puis défausse.',
+    'destruction-arme': 'Détruit une arme.',
+    'destruction-site-legendaire': 'Détruit un Site légendaire.',
+  }[activation.effet?.type];
+  return `${activation.nom ?? 'Effet activé'}${intention ? ` — ${intention}` : ''}`;
+}

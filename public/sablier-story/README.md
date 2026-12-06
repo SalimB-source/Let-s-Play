@@ -100,3 +100,26 @@ l’ancienne image.
 
 Voir `docs/rpg/11-bible-visuelle.md` pour les références, les tenues et les
 règles de continuité des futurs chapitres.
+
+## `visages/` — les avatars recadrés
+
+Les 36 avatars de duel sont des carrés WebP de 384 px extraits des peintures
+canoniques, **sans détourage ni nouvelle illustration**. Chaque personnage a
+son cadrage dans `src/games/rpgAvatarCadrages.js` : centre du visage et taille
+de la découpe, y compris pour les casques, les museaux et les sujets décentrés.
+Les douze vignettes de profil (`public/profil/avatars/`, 192 px) utilisent
+exactement les mêmes découpes. Les cartes et les sprites narratifs ne changent pas.
+
+Régénération (ImageMagick requis) :
+
+```sh
+node tools/make-profil-vignettes.mjs --visages
+node tools/make-profil-vignettes.mjs --visages --verifier
+npm run check:rpg-avatars-visages
+```
+
+Après changement d’une source ou d’un cadrage, régénérer puis incrémenter
+`AVATAR_DUEL_REVISION` et `AVATAR_REVISION` pour invalider les caches. La plaque
+et son effet d’éclatement partagent la même URL carrée pour éviter un changement
+de cadrage au moment de la défaite. Les anciens détourages dans `avatars/`
+restent disponibles pour les démos historiques, mais ne servent plus au duel.

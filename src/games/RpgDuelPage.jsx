@@ -4153,12 +4153,12 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
             <figcaption>
               <small className="rpg-hover-card-preview__prisonniere-label">En cale</small>
               <strong>{prisonniereCarte.name}</strong>
-              {prisonniereCarte.text && prisonniereCarte.text !== '—' && <small>{prisonniereCarte.text}</small>}<RpgActivationDescription carte={prisonniereCarte} aideInteractive={interactif || ['catalogue', 'appui-long', 'annonce'].includes(variante)} />
+              {prisonniereCarte.text && prisonniereCarte.text !== '—' && <small>{prisonniereCarte.text}</small>}<RpgActivationDescription compact carte={prisonniereCarte} aideInteractive={interactif || ['catalogue', 'appui-long', 'annonce'].includes(variante)} />
             </figcaption>
           </figure>
         </div>
       )}
-      <RpgActivationDescription carte={carte} epuisee={activationApercuEpuisee} enAttente={activationApercuEnAttente} className="rpg-hover-card-preview__activation" aideInteractive={interactif || ['catalogue', 'appui-long', 'annonce'].includes(variante)} />
+      <RpgActivationDescription compact carte={carte} epuisee={activationApercuEpuisee} enAttente={activationApercuEnAttente} className="rpg-hover-card-preview__activation" aideInteractive={interactif || ['catalogue', 'appui-long', 'annonce'].includes(variante)} />
       {carteEstArme(carte) && <p className="rpg-hover-card-preview__stats">Porteur : {signeBonus(bonusArme(carte)?.atk)} ⚔ <span>·</span> {signeBonus(bonusArme(carte)?.def)} 🛡</p>}
       {modifCarte && !carteEstArme(carte) && !statsDejaExpliquees && (
         <p className={`rpg-hover-card-preview__stats rpg-hover-card-preview__stats--modif${modifCarte.atk < 0 || modifCarte.def < 0 ? ' is-malus' : ' is-bonus'}`}>
@@ -10673,11 +10673,12 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const personnageSorcier = personnageEtage(histoireEtageId);
   const portraitSorcierAdverse = (personnageSorcier && portraitHistoire(personnageSorcier, import.meta.env.BASE_URL, cardArt))
     || (etageHistoire ? cardArt(etageHistoire.avatar ?? 'ifrit-al-ahmar') : (deckBoxArtUrl(deckAdverseAffiche) || cardArt(sorcierArtId)));
-  // Le plateau affiche les peintures complètes, comme les cartes et les fiches.
-  const avatarPlateauAdverse = avatarDuel(personnageSorcier, import.meta.env.BASE_URL, cardArt)
+  // Le plateau et ses éclats partagent un carré recadré sur le visage.
+  // Les cartes, fiches et portraits narratifs gardent la peinture originale.
+  const avatarPlateauAdverse = avatarDuel(personnageSorcier, import.meta.env.BASE_URL)
     ?? portraitSorcierAdverse;
-  const avatarPlateauJoueur = avatarDuel(avatarDeProfil(profilJoueur)?.id, import.meta.env.BASE_URL, cardArt)
-    ?? avatarDuel('salem', import.meta.env.BASE_URL, cardArt);
+  const avatarPlateauJoueur = avatarDuel(avatarDeProfil(profilJoueur)?.id, import.meta.env.BASE_URL)
+    ?? avatarDuel('salem', import.meta.env.BASE_URL);
   // La dernière phrase de chaque camp, dite avant l'éclatement de son avatar.
   // Mêmes identifiants que les portraits : le personnage du récit, ou
   // l'Ifrit de service ; côté joueur, son avatar de profil, sinon Salem.

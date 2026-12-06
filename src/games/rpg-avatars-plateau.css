@@ -43,8 +43,8 @@
   left: 50%;
   bottom: calc(2% + 3px);
   display: block;
-  /* L'illustration entière tient dans le cadre carré, avec des bandes
-     latérales discrètes pour les peintures verticales : aucun recadrage. */
+  /* Le carré est déjà recadré sur le visage dans l’asset : même rendu sur
+     PC/mobile et dans les éclats, sans zoom CSS supplémentaire. */
   width: calc(82% - 6px);
   height: calc(82% - 6px);
   transform: translateX(-50%);
