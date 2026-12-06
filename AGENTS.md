@@ -32,3 +32,7 @@ Règles à respecter :
 ## Sources des articles
 
 Ne jamais afficher de références à des médias tiers dans les blocs de sources en fin d’article ou les liens de sources des galeries. Seules les sources officielles (constructeurs, studios, éditeurs, diffuseurs, organismes concernés) peuvent y apparaître. Cette règle vaut pour les archives et les futurs articles. Le rendu utilise `src/lib/articleSources.js`, avec une liste de domaines vérifiés : tout nouveau domaine doit être contrôlé avant ajout ; ne jamais autoriser un média ou une plateforme entière de contenus utilisateurs. Conserver les métadonnées de recherche en interne et les crédits de droits des images/vidéos. Ne pas transformer une estimation ou une information de presse en confirmation officielle.
+
+## Textes des cartes du Sablier
+
+Écrire des effets courts, directs et compréhensibles dès la première lecture, pour toutes les cartes, Structures comprises. Garder visibles les résultats, valeurs, cibles, conditions et durées utiles ; placer les précisions de fonctionnement et les rappels de règles derrière le « ? » ou les mots-clés. Ne pas tronquer un effet composé ni remplacer sa fin par une ellipse.

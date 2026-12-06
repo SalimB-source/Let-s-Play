@@ -56,3 +56,21 @@
 /* Les aperçus au doigt et les annonces ont un parent inerte pour ne pas jouer
    une carte par accident ; seul le bouton d’aide récupère le toucher/clic. */
 .rpg-hover-card-preview button.rpg-activation-description__aide { pointer-events: auto; }
+
+.rpg-regle-details { display: block; margin: .25em 0; }
+
+.rpg-regle-notes { margin: .3em 0; }
+.rpg-regle-notes > summary {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid #7dd3fc;
+  border-radius: 50%;
+  color: #d8f6ff;
+  background: #12384c;
+  cursor: pointer;
+  list-style: none;
+}
+.rpg-regle-notes > summary::-webkit-details-marker { display: none; }
+.rpg-regle-notes > summary:focus-visible { outline: 2px solid #b8efff; outline-offset: 2px; }

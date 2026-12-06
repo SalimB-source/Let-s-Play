@@ -56,6 +56,7 @@ export function GuideCard({ carte, cardArt }) {
         <h3>{carte.name}</h3>
         <p className="rpg-card-guide__type">{cardTypeLine(carte)}</p>
         <PastillesCarte carte={carte} className="rpg-card-guide__pastilles" />
+        {carte.structure && <p className="rpg-card-guide__stats">{carte.def} PV</p>}
         {estCreature && <p className="rpg-card-guide__stats">⚔ {carte.atk} · 🛡 {carte.def}</p>}
         {carteEstArme(carte) && <p className="rpg-card-guide__stats">Porteur : ⚔ {signeBonus(bonusArme(carte)?.atk)} · 🛡 {signeBonus(bonusArme(carte)?.def)}</p>}
         {/* L'effet chiffré d'un sort : la Lame de mer affiche -2/-2, sans quoi
