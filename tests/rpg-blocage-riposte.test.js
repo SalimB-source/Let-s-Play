@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rpgNouveauDuel, rpgJouerCreature, rpgLancerAttaque, rpgReglerHasard } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgJouerCreature, rpgLancerAttaque, rpgReglerHasard, rpgDefendre } from '../src/games/rpgDuel.js';
 import { rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
@@ -67,8 +67,9 @@ for (const mode of ['Duel', 'PvP', 'Conquête', 'Blocages assignés']) {
 
 for (const mode of ['Duel', 'PvP', 'Conquête']) {
   test(`${mode} : un Blocage déclenché n’annule pas le coup en retour face à Contre-attaque`, () => {
-    const { d, a, b, jouer } = partie(mode, 'joueur', true, false, false);
-    b.blocage = { chance: 1, def: 2 };
+    const { d, a, b, adv, jouer } = partie(mode, 'joueur', true, false, false);
+    d.tour = adv; assert.ok(rpgDefendre(d, adv, b.id).ok); d.tour = 'joueur';
+    let jets = 0; rpgReglerHasard(d, () => jets++ === 0 ? .01 : .99);
     assert.ok(jouer().ok);
     assert.equal(b.pv, 7, '8 PV + 2 DEF de Blocage − 3 dégâts');
     assert.equal(a.pv, 8, 'le bloqueur inflige toujours ses 2 dégâts');
@@ -77,13 +78,14 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) {
 }
 
 
-// Un seul jet bas déclenche le vrai Blocage imprimé. Les jets suivants
+// Un seul jet bas déclenche le vrai Blocage préparé. Les jets suivants
 // évitent Esquive et les autres procs : on isole la riposte létale.
 for (const mode of ['Duel', 'PvP', 'Conquête']) {
   for (const cote of ['joueur', 'sorcier']) {
     for (const fatal of [false, true]) {
-      test(`${mode}, ${cote} : Blocage imprimé, attaquant tué en retour${fatal ? ' et double mort' : ''}`, () => {
+      test(`${mode}, ${cote} : Blocage préparé, attaquant tué en retour${fatal ? ' et double mort' : ''}`, () => {
         const { d, a, b, adv, jouer } = partie(mode, cote, true, false, false, 'gardienne-des-portes-de-sable');
+        d.tour = adv; assert.ok(rpgDefendre(d, adv, b.id).ok); d.tour = cote;
         const pvBloqueur = b.pv;
         Object.assign(a, { pv: b.atk, def: b.atk, pvMax: b.atk, atk: fatal ? b.pv + 3 : 1 });
         let jets = 0;

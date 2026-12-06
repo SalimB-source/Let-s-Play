@@ -408,7 +408,7 @@ export function IconesCarte({ carte, entite = null, className = '', effetsEpuise
     if (entite.coupRapide && !carte?.coupRapide) ajouter('coupRapide', 'Attaque ciblée');
     if (entite.coupCritique && !carte?.coupCritique) ajouter('coupCritique', 'Coup critique');
     if (estDefenseur(entite)) ajouter('defenseur', 'Défenseur');
-    if (entite.blocage || entite.defensePreparee || effetsActives?.blocage) ajouter('blocage', 'Blocage');
+    if (entite.defensePreparee) ajouter('blocage', 'Blocage');
     if (entite.overkill) ajouter('overkill', 'Overkill');
     if (entite.fauchage) ajouter('fauchage', 'Fauchage');
     if (rpgPossedeEffetEsquive(entite, carte)) ajouter('esquive', 'Esquive', null);

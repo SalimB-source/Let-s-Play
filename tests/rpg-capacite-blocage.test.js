@@ -1,188 +1,140 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RPG_ELEMENTS, cardById } from '../src/games/rpgCards.js';
-import { EFFET_DEFINITIONS, pastillesPourCarte, effetsDetailles } from '../src/games/effetIcons.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgLancerMagie, rpgReglerHasard, rpgFinDeTour, rpgMulligan, rpgDemarrerManaEssai } from '../src/games/rpgDuel.js';
-import { rpgDeclarerAttaqueIndividuelleClassique as declarer, rpgResoudreAttaqueIndividuelleClassique as resoudre, rpgChoisirAttaqueIndividuelleClassiqueIA } from '../src/games/rpgCombatIndividuelClassique.js';
-import { rpgMobaChoisirAttaqueIndividuelleIA } from '../src/games/rpgMobaAI.js';
+import { cardById, RPG_DUEL_CARDS } from '../src/games/rpgCards.js';
+import { EFFET_DEFINITIONS, pastillesPourCarte } from '../src/games/effetIcons.js';
+import { rpgNouveauDuel, rpgJouerCreature, rpgDefendre, rpgChanceBlocage, rpgDeclencherBlocage, rpgReglerHasard, rpgFinDeTour, rpgLancerMagie } from '../src/games/rpgDuel.js';
+import { rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique, rpgChoisirAttaqueIndividuelleClassiqueIA } from '../src/games/rpgCombatIndividuelClassique.js';
 import { rpgPvpAppliquer, rpgPvpBrancherHasard } from '../src/games/rpgPvp.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle, rpgMobaPlacementCoherent } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaChoisirAttaqueIndividuelleIA } from '../src/games/rpgMobaAI.js';
 
-const ids = ['gardienne-des-portes-de-sable', 'gardien-des-sept-sceaux', 'onna-musha-des-cendres', 'guerrier-au-bouclier-rond'];
-const mana = () => Object.fromEntries(RPG_ELEMENTS.map(e => [e, 40]));
-function classique(id = ids[0], side = 'joueur') {
-  const d = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], rng: () => .5 });
-  const enemy = side === 'joueur' ? 'sorcier' : 'joueur';
-  d[side].mana = mana(); d[enemy].mana = mana(); d.tour = enemy;
-  if (cardById(id).cost >= 5) {
-    d[enemy].main.push('chien-du-guet'); assert.ok(rpgJouerCreature(d, enemy, 'chien-du-guet').ok);
-    d[enemy].invocationNormaleJouee = false;
+const autre = side => side === 'joueur' ? 'sorcier' : 'joueur';
+function table(mode = 'classique', side = 'joueur', id = 'chien-du-guet') {
+  const moba = mode === 'moba', adv = autre(side);
+  const d = (moba ? rpgMobaNouveauDuel : rpgNouveauDuel)({ joueurDeck: [], sorcierDeck: [], joueurCouleurs: ['sable'], sorcierCouleurs: ['sable'], pvp: true, rng: () => .99 });
+  Object.assign(d, { numeroTour: 10, premierTour: false, phase: 'principale', manaEssaiDemarre: true, mulliganFait: { joueur: true, sorcier: true } });
+  for (const camp of ['joueur', 'sorcier']) Object.assign(d[camp], { or: 100, manaChoixEnAttente: false });
+  function poser(camp, carteId) {
+    d.tour = camp; d[camp].main = [carteId];
+    const r = moba ? rpgMobaJouerCreature(d, camp, carteId, 'left', 0) : rpgJouerCreature(d, camp, carteId);
+    assert.ok(r.ok, JSON.stringify(r));
+    Object.assign(r.entite, { ready: true, malInvocation: false, interditePremierTour: false });
+    return r.entite;
   }
-  const sacrificeId = d[enemy].creatures[0]?.id;
-  d[enemy].main.push(id);
-  const pose = rpgJouerCreature(d, enemy, id, null, { sacrificeId });
-  assert.ok(pose.ok, JSON.stringify(pose)); const cible = pose.entite;
-  d.tour = side; d[side].main.push('chien-du-guet');
-  const a = rpgJouerCreature(d, side, 'chien-du-guet').entite;
-  assert.ok(a); a.ready = true; a.malInvocation = false;
-  return { d, a, cible, side, enemy };
-}
-for (const id of ids) {
-  test(`${id} : fiche et entité gardent leurs autres capacités`, () => {
-    const c = cardById(id), { cible } = classique(id);
-    assert.deepEqual(c.blocage, { chance: .25, def: 2 });
-    assert.deepEqual(cible.blocage, c.blocage); assert.ok(c.defenseur);
-    assert.match(c.text, /Blocage.*25 %.*\+2 DEF.*fin du tour/);
-    assert.ok(pastillesPourCarte(c).some(p => p.cle === 'blocage'));
-    assert.ok(effetsDetailles(c).pastilles.some(p => p.cle === 'blocage' && p.description));
-    if (id.startsWith('onna')) { assert.ok(c.esquive && c.honneur && cible.esquive); }
-  });
-  for (const jet of [.249, .25]) test(`${id} : jet ${jet} à l’annonce classique`, () => {
-    const { d, a, cible, side } = classique(id); let jets = 0;
-    rpgReglerHasard(d, () => { jets++; return jet; });
-    const base = cible.pv;
-    assert.ok(declarer(d, side, a.id, cible.id).ok);
-    assert.equal(jets, 1); assert.equal(cible.pv, base + (jet < .25 ? 2 : 0));
-    assert.equal(cible.pvMax, base + (jet < .25 ? 2 : 0));
-    assert.equal(cible.def, base + (jet < .25 ? 2 : 0));
-    assert.ok(resoudre(d, side).ok);
-  });
-}
-test('les activations se cumulent et expirent selon les règles des renforts temporaires', () => {
-  const { d, a, cible, side, enemy } = classique();
+  const cible = poser(adv, id), a = poser(side, 'ashigaru-des-braises');
   a.atk = 1; a.pv = a.pvMax = a.def = 20;
-  rpgReglerHasard(d, () => 0);
-  for (let i = 0; i < 2; i++) {
-    a.attaquee = false;
-    assert.ok(declarer(d, side, a.id, cible.id).ok);
-    assert.ok(resoudre(d, side).ok);
+  const defendre = () => {
+    d.tour = adv;
+    const r = mode === 'pvp' ? rpgPvpAppliquer(d, adv, { type: 'defendre', entiteId: cible.id }) : rpgDefendre(d, adv, cible.id);
+    assert.ok(r.ok, JSON.stringify(r)); d.tour = side;
+  };
+  const declarer = cibleId => moba ? rpgMobaDeclarerAttaqueIndividuelle(d, side, a.id, cibleId, 'left') : mode === 'pvp' ? rpgPvpAppliquer(d, side, { type: 'attaquer', declarer: true, attaquants: [a.id], cibleId }) : rpgDeclarerAttaqueIndividuelleClassique(d, side, a.id, cibleId);
+  const resoudre = () => moba ? rpgMobaResoudreAttaqueIndividuelle(d, side) : mode === 'pvp' ? rpgPvpAppliquer(d, adv, { type: 'bloquer', blocages: {} }) : rpgResoudreAttaqueIndividuelleClassique(d, side);
+  return { d, a, cible, side, adv, defendre, declarer, resoudre };
+}
+
+test('aucune carte ne possède Blocage imprimé ; les autres capacités restent présentes', () => {
+  for (const c of RPG_DUEL_CARDS) {
+    assert.equal(c.blocage, undefined, c.id);
+    assert.doesNotMatch(c.text ?? '', /\bBlocage(?:\.|\s*—)/u, c.id);
+    assert.ok(!pastillesPourCarte(c).some(p => p.cle === 'blocage'), c.id);
   }
-  assert.equal(cible.pvMax, 8); assert.equal(cible.pv, 6);
-  assert.equal(d[enemy].bonusTemporaires.length, 2);
-  assert.ok(rpgFinDeTour(d));
-  assert.equal(cible.pvMax, 4); assert.equal(cible.pv, 4); assert.equal(cible.def, 4);
-  assert.equal(d[enemy].bonusTemporaires.length, 0);
-});
-test('un refus ou une attaque directe ne jette pas Blocage ; une annulation ultérieure ne le retire pas', () => {
-  const { d, a, cible, side } = classique(); let jets = 0; rpgReglerHasard(d, () => { jets++; return 0; });
-  assert.equal(declarer(d, side, a.id, 'absente').ok, false); assert.equal(jets, 0);
-  assert.ok(declarer(d, side, a.id, cible.id).ok); assert.equal(jets, 1);
-  d[side].creatures = []; assert.ok(resoudre(d, side).annule); assert.equal(cible.pv, 6);
-  assert.match(EFFET_DEFINITIONS.blocage, /cumulent/);
-  const autre = classique(); autre.cible.defenseur = false; autre.cible.infiltration = true;
-  rpgReglerHasard(autre.d, () => { jets++; return 0; });
-  assert.ok(declarer(autre.d, autre.side, autre.a.id, null).ok); assert.equal(jets, 1);
-});
-for (const id of [ids[0], 'guerrier-au-bouclier-rond']) for (const side of ['joueur', 'sorcier']) test(`PvP ${id} ${side} : hasard rejouable et annonce atomique`, () => {
-  const { d, a, cible, enemy } = classique(id, side);
-  const defenseInitiale = cible.pv;
-  d.pvp = true; d.mulliganFait = { joueur: true, sorcier: true };
-  rpgPvpBrancherHasard(d, 4);
-  const copie = structuredClone(d); rpgPvpBrancherHasard(copie);
-  const action = { type: 'attaquer', declarer: true, attaquants: [a.id], cibleId: cible.id };
-  assert.equal(rpgPvpAppliquer(d, side, { ...action, cibleId: 'absente' }).ok, false);
-  assert.equal(d.hasard.compteur, 0);
-  assert.ok(rpgPvpAppliquer(d, side, action).ok);
-  assert.ok(rpgPvpAppliquer(copie, side, action).ok);
-  assert.equal(d.hasard.compteur, 1); assert.deepEqual(d.hasard, copie.hasard);
-  assert.equal(d[enemy].creatures[0].pv, defenseInitiale + 2);
-  assert.equal(d[enemy].creatures[0].pv, copie[enemy].creatures[0].pv);
-  assert.ok(rpgPvpAppliquer(d, enemy, { type: 'bloquer', blocages: {} }).ok);
-});
-for (const id of ids) for (const side of ['joueur', 'sorcier']) test(`MOBA ${id} : ${side} cible et réponse`, () => {
-  const enemy = side === 'joueur' ? 'sorcier' : 'joueur';
-  const deck = Array(30).fill('ashigaru-des-braises');
-  const d = rpgMobaNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, rng: () => .5 });
-  assert.ok(rpgMulligan(d, 'joueur', []).ok && rpgMulligan(d, 'sorcier', []).ok && rpgDemarrerManaEssai(d).ok);
-  if (d.tour !== enemy) rpgFinDeTour(d);
-  d[enemy].mana = mana();
-  let sacrificeIds = [];
-  if (cardById(id).cost >= 5) {
-    d[enemy].main = ['chien-du-guet'];
-    const offrande = rpgMobaJouerCreature(d, enemy, 'chien-du-guet', 'left', 0).entite; assert.ok(offrande);
-    sacrificeIds = [offrande.id]; rpgFinDeTour(d); rpgFinDeTour(d);
-  }
-  d[enemy].main = [id];
-  const pose = rpgMobaJouerCreature(d, enemy, id, 'left', 0, { sacrificeIds });
-  assert.ok(pose.ok, JSON.stringify(pose)); const cible = pose.entite;
-  rpgFinDeTour(d); d[side].mana = mana(); d[side].main = ['ashigaru-des-braises'];
-  const a = rpgMobaJouerCreature(d, side, 'ashigaru-des-braises', 'left', 0).entite; assert.ok(a);
-  a.ready = true; a.malInvocation = false;
-  let jets = 0; rpgReglerHasard(d, () => { jets++; return 0; });
-  const base = cible.pv;
-  assert.equal(rpgMobaDeclarerAttaqueIndividuelle(d, side, a.id, cible.id, 'right').ok, false); assert.equal(jets, 0);
-  assert.ok(rpgMobaDeclarerAttaqueIndividuelle(d, side, a.id, cible.id, 'left').ok);
-  assert.equal(jets, 1); assert.equal(cible.pv, base + 2); assert.ok(d.fenetreReponse);
-  assert.ok(rpgMobaResoudreAttaqueIndividuelle(d, side).ok); assert.ok(rpgMobaPlacementCoherent(d));
-  rpgFinDeTour(d); assert.equal(cible.pvMax, base);
+  assert.ok(cardById('onna-musha-des-cendres').esquive);
+  assert.ok(cardById('momie-de-lin').destruction);
+  assert.equal(cardById('gardien-des-sept-sceaux').malediction.atk, 1);
+  assert.equal(cardById('chien-du-guet').butin, true);
+  assert.match(EFFET_DEFINITIONS.blocage, /Défendre.*16 %.*\+2 DEF/);
 });
 
+for (const mode of ['classique', 'pvp', 'moba']) for (const side of ['joueur', 'sorcier']) for (const [jet, bonus] of [[.159999, 2], [.16, 0]]) {
+  test(`${mode} ${side} : le mode défense donne exactement 16 %, jet ${jet}`, () => {
+    const t = table(mode, side); t.defendre();
+    assert.equal(rpgChanceBlocage(t.cible), .16);
+    const avant = t.cible.pv;
+    rpgReglerHasard(t.d, () => jet);
+    const r = t.declarer(t.cible.id); assert.ok(r.ok, JSON.stringify(r));
+    assert.equal(t.cible.pv, avant + bonus); assert.equal(t.cible.def, avant + bonus); assert.equal(t.cible.pvMax, avant + bonus);
+    assert.equal(t.d.log.some(l => l.startsWith('Blocage :')), bonus > 0);
+    assert.ok(t.resoudre().ok);
+    if (mode === 'moba') assert.ok(rpgMobaPlacementCoherent(t.d));
+  });
+}
 
-test('Blocage précède une Attaque ciblée manquée', () => {
-  const { d, a, cible, side } = classique(ids[2]);
-  a.coupRapide = true;
-  const sequence = [0, 0]; let n = 0;
-  rpgReglerHasard(d, () => sequence[n++] ?? .5);
-  assert.ok(declarer(d, side, a.id, cible.id).ok);
-  const r = resoudre(d, side); assert.ok(r.ok);
-  assert.equal(cible.pv, 5); assert.equal(n, 2); // Blocage puis raté
-  assert.ok(r.resume.coupsRapides.some(c => c.rate));
+for (const mode of ['classique', 'pvp', 'moba']) test(`${mode} : une ancienne capacité ne donne rien hors mode défense, ni bonus supplémentaire en défense`, () => {
+  const t = table(mode); t.cible.blocage = { chance: 1, def: 99 };
+  assert.equal(rpgChanceBlocage(t.cible), 0);
+  let jets = 0; rpgReglerHasard(t.d, () => { jets++; return 0; });
+  const base = t.cible.pv;
+  assert.ok(t.declarer(t.cible.id).ok); assert.equal(jets, 0); assert.equal(t.cible.pv, base);
+  const u = table(mode); u.cible.blocage = { chance: 1, def: 99 }; u.defendre();
+  assert.equal(rpgChanceBlocage(u.cible), .16);
+  const pv = u.cible.pv; rpgReglerHasard(u.d, () => .15);
+  assert.ok(u.declarer(u.cible.id).ok); assert.equal(u.cible.pv, pv + 2);
+});
+
+test('les bonus se cumulent, expirent en fin de tour, et le mode défense expire au prochain tour du propriétaire', () => {
+  const t = table(); t.defendre(); const base = t.cible.def;
+  rpgReglerHasard(t.d, () => 0);
+  assert.ok(rpgDeclencherBlocage(t.d, t.adv, t.cible));
+  assert.ok(rpgDeclencherBlocage(t.d, t.adv, t.cible));
+  assert.equal(t.cible.def, base + 4); assert.equal(t.cible.pvMax, base + 4);
+  rpgFinDeTour(t.d);
+  assert.equal(t.cible.def, base); assert.equal(t.cible.pv, base);
+  assert.equal(t.cible.defensePreparee, false); assert.equal(rpgChanceBlocage(t.cible), 0);
+});
+
+test('une cible étourdie, morte, absente ou un Site ne peut pas déclencher Blocage', () => {
+  for (const etat of [{ etourdissementToursRestants: 1 }, { pv: 0 }, { carteId: 'forge-des-rois-cendres' }]) {
+    const t = table(); t.defendre(); Object.assign(t.cible, etat);
+    rpgReglerHasard(t.d, () => 0);
+    const avant = t.cible.def;
+    assert.equal(rpgDeclencherBlocage(t.d, t.adv, t.cible), false, JSON.stringify(etat));
+    assert.equal(t.cible.def, avant);
+  }
+  const t = table(); t.defendre(); t.d[t.adv].creatures = [];
+  assert.equal(rpgDeclencherBlocage(t.d, t.adv, t.cible), false);
+});
+
+test('refus et attaque directe ne tirent pas Blocage ; une attaque annulée après déclaration garde son bonus', () => {
+  const t = table(); t.defendre(); let jets = 0;
+  rpgReglerHasard(t.d, () => { jets++; return 0; });
+  assert.equal(t.declarer('absente').ok, false); assert.equal(jets, 0);
+  const base = t.cible.pv;
+  assert.ok(t.declarer(t.cible.id).ok); assert.equal(jets, 1);
+  t.d[t.side].creatures = [];
+  assert.ok(t.resoudre().annule); assert.equal(t.cible.pv, base + 2);
+  const u = table(); u.defendre(); u.cible.infiltration = true;
+  rpgReglerHasard(u.d, () => { jets++; return 0; });
+  assert.ok(u.declarer(null).ok); assert.equal(jets, 1);
+});
+
+test('Blocage et Esquive restent des jets indépendants', () => {
+  const t = table('classique', 'joueur', 'onna-musha-des-cendres'); t.defendre(); t.a.coupRapide = true;
+  const base = t.cible.pv; const sequence = [0, .5, 0]; let n = 0;
+  rpgReglerHasard(t.d, () => sequence[n++] ?? .99);
+  assert.ok(t.declarer(t.cible.id).ok); assert.ok(t.resoudre().ok);
+  assert.equal(n, 3); assert.equal(t.cible.pv, base + 2);
 });
 
 test('une magie ciblée ne déclenche pas Blocage', () => {
-  const { d, cible, side } = classique(); let jets = 0;
-  d[side].main.push('trait-de-braise');
-  rpgReglerHasard(d, () => { jets++; return 0; });
-  const r = rpgLancerMagie(d, side, 'trait-de-braise', cible.id);
-  assert.ok(r.ok, JSON.stringify(r));
-  assert.equal(jets, 0); assert.equal(d.log.some(l => l.startsWith('Blocage :')), false);
+  const t = table(); t.defendre(); t.d.joueur.main = ['feux-de-kitsune'];
+  rpgReglerHasard(t.d, () => .99);
+  const r = rpgLancerMagie(t.d, 'joueur', 'feux-de-kitsune', t.cible.id); assert.ok(r.ok, JSON.stringify(r));
+  assert.equal(t.d.log.some(l => l.startsWith('Blocage :')), false);
 });
 
-test('les simulations classiques ne modifient pas le hasard ni la partie', () => {
-  const { d, side } = classique(); let jets = 0;
-  rpgReglerHasard(d, () => { jets++; return 0; });
-  const avant = JSON.stringify(d);
-  rpgChoisirAttaqueIndividuelleClassiqueIA(d, side);
-  assert.equal(jets, 0); assert.equal(JSON.stringify(d), avant);
-});
-
-test('les simulations MOBA ne modifient pas le hasard ni la partie', () => {
-  const deck = Array(30).fill('ashigaru-des-braises');
-  const d = rpgMobaNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, rng: () => .5 });
-  assert.ok(rpgMulligan(d, 'joueur', []).ok && rpgMulligan(d, 'sorcier', []).ok && rpgDemarrerManaEssai(d).ok);
-  d.joueur.mana = mana(); d.joueur.main = [ids[0]];
-  assert.ok(rpgMobaJouerCreature(d, 'joueur', ids[0], 'left', 0).ok);
-  rpgFinDeTour(d); d.sorcier.mana = mana(); d.sorcier.main = ['ashigaru-des-braises'];
-  const a = rpgMobaJouerCreature(d, 'sorcier', 'ashigaru-des-braises', 'left', 0).entite;
-  assert.ok(a); a.ready = true; a.malInvocation = false;
-  let jets = 0; rpgReglerHasard(d, () => { jets++; return 0; });
-  const avant = JSON.stringify(d); rpgMobaChoisirAttaqueIndividuelleIA(d, 'sorcier');
-  assert.equal(jets, 0); assert.equal(JSON.stringify(d), avant);
-});
-
-test('Esquive et Blocage font chacun leur jet indépendant', () => {
-  const { d, a, cible, side } = classique(ids[2]); a.coupRapide = true;
-  const sequence = [0, .5, 0]; let n = 0;
-  rpgReglerHasard(d, () => sequence[n++] ?? .5);
-  assert.ok(declarer(d, side, a.id, cible.id).ok);
-  assert.ok(resoudre(d, side).ok);
-  assert.equal(n, 3); assert.equal(cible.pv, 5);
-});
-
-test('une ancienne partie avec le Blocage imprimé à 15 % utilise le nouveau taux', () => {
-  for (const jet of [.249, .25]) {
-    const { d, a, cible, side } = classique();
-    cible.blocage = { chance: .15, def: 2 }; // copie sérialisée avant la mise à jour
-    const base = cible.pv;
-    rpgReglerHasard(d, () => jet);
-    assert.ok(declarer(d, side, a.id, cible.id).ok);
-    assert.equal(cible.pv, base + (jet < .25 ? 2 : 0));
+test('le hasard PvP reste rejouable et les simulations IA ne consomment pas de jet', () => {
+  const t = table('pvp'); t.defendre(); rpgPvpBrancherHasard(t.d, 4);
+  const copie = structuredClone(t.d); rpgPvpBrancherHasard(copie);
+  assert.ok(t.declarer(t.cible.id).ok);
+  assert.ok(rpgPvpAppliquer(copie, t.side, { type: 'attaquer', declarer: true, attaquants: [t.a.id], cibleId: t.cible.id }).ok);
+  assert.deepEqual(t.d.hasard, copie.hasard);
+  assert.deepEqual(t.d[t.adv].creatures, copie[t.adv].creatures);
+  for (const mode of ['classique', 'moba']) {
+    const u = table(mode); u.defendre(); let jets = 0;
+    rpgReglerHasard(u.d, () => { jets++; return 0; });
+    const avant = JSON.stringify(u.d);
+    (mode === 'moba' ? rpgMobaChoisirAttaqueIndividuelleIA : rpgChoisirAttaqueIndividuelleClassiqueIA)(u.d, u.side);
+    assert.equal(jets, 0); assert.equal(JSON.stringify(u.d), avant);
   }
-});
-
-test('les valeurs de Blocage explicitement différentes restent inchangées', () => {
-  const { d, a, cible, side } = classique(); cible.blocage = { chance: .1, def: 2 };
-  const base = cible.pv; rpgReglerHasard(d, () => .2);
-  assert.ok(declarer(d, side, a.id, cible.id).ok);
-  assert.equal(cible.pv, base);
 });

@@ -440,7 +440,7 @@ export const RPG_CREATURE_CARDS = [
   },
   ...RPG_ASCENSION_SUPPORT_CREATURES,
   ...RPG_RENFORTS_FUNEBRES,
-  // Défenseurs à distance : gardent les lignes sans bénéficier de Blocage.
+  // Défenseurs à distance : gardent les lignes ; Blocage reste réservé au mode Défendre.
   {
     id: 'archere-des-remparts-d-ocre', name: 'Archère des remparts d’ocre',
     element: 'sable', cost: 3, atk: 2, def: 4, rarity: 'commune',
@@ -508,8 +508,7 @@ export const RPG_CREATURE_CARDS = [
     activation: { nom: 'Sable étourdissant', cible: 'creature', uneFoisParMatch: true, effet: { type: 'degats', amount: 1, cible: 'creature', adversaireSeulement: true, atteintFond: true, etourdissement: true } },
     element: 'sable', cost: 2, atk: 1, def: 3, rarity: 'commune',
     typeLine: 'Créature — Humaine · Gardienne', defenseur: true,
-    blocage: { chance: 0.08, def: 2 },
-    text: 'Défenseur. Blocage — Quand une attaque adverse la cible, 8 % de chances de gagner +2 DEF jusqu’à la fin du tour.',
+    text: 'Défenseur.',
     flavor: 'La tempête tombe ; son bouclier demeure.',
   },
   {
@@ -679,8 +678,7 @@ export const RPG_CREATURE_CARDS = [
     atk: 2,
     def: 2,
     rarity: 'commune',
-    blocage: { chance: 0.08, def: 2 },
-    typeLine: 'Créature — Chien', butin: true, text: 'Blocage — Quand elle est ciblée par une attaque, 8 % de chances de gagner +2 DEF jusqu’à la fin du tour. Butin — Quand cette créature touche directement l’adversaire, son contrôleur gagne 1 or.',
+    typeLine: 'Créature — Chien', butin: true, text: 'Butin — Quand cette créature touche directement l’adversaire, son contrôleur gagne 1 or.',
     flavor: 'Il n’aboie pas. Il compte.',
   },
   {
@@ -1169,8 +1167,7 @@ export const RPG_CREATURE_CARDS = [
     art: 'guerrier-au-bouclier-rond',
     defenseur: true,
     aura: { type: 'buff-autres', atk: 0, def: 1, camps: 'camp' },
-    blocage: { chance: 0.08, def: 2 },
-    text: 'Aura — Vos créatures alliées adjacentes gagnent +0/+1 tant que le Guerrier est en jeu. Défenseur. Blocage — Quand une attaque adverse le cible, 8 % de chances de gagner +2 DEF jusqu’à la fin du tour.',
+    text: 'Aura — Vos créatures alliées adjacentes gagnent +0/+1 tant que le Guerrier est en jeu. Défenseur.',
     flavor: 'Il ne recule pas : il glisse — et le coup reçu le durcit.',
   },
   {
@@ -1594,10 +1591,7 @@ export const RPG_CREATURE_CARDS = [
     cost: 6, atk: 4, def: 7, rarity: 'rare',
     typeLine: 'Créature — Humain · Archer',
     coupRapide: true,
-    // Le Blocage reste : c'est l'identité de la carte (un archer qui se
-    // protège au corps à corps). Le privilège du tir se paie par le coût.
-    blocage: { chance: 0.08, def: 2 },
-    text: 'Attaque ciblée — Il peut viser une créature adverse : il lui inflige ses dégâts sans riposte ordinaire, avec 8 % de chances de rater à distance. Blocage — Quand une attaque adverse le cible, 8 % de chances de gagner +2 DEF jusqu’à la fin du tour.',
+    text: 'Attaque ciblée — Il peut viser une créature adverse : il lui inflige ses dégâts sans riposte ordinaire, avec 8 % de chances de rater à distance.',
     flavor: 'Sous ses flèches, le désert avance à pas de géant.',
   },
   {
@@ -1621,9 +1615,8 @@ export const RPG_CREATURE_CARDS = [
     typeLine: 'Créature — Humaine · Chevalière',
     distance: true,
     coupCritique: { chance: 0.08, fois: 2 },
-    blocage: { chance: 0.08, def: 2 },
     bonusContreElement: { element: 'tenebres', amount: 1 },
-    text: 'À distance — Elle tire à l’arbalète depuis la ligne du fond. Blocage — 8 % de chances de gagner +2 en défense lorsqu’elle bloque. Coup critique — En combat, 8 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti. +1 dégât contre les créatures Ténèbres.',
+    text: 'À distance — Elle tire à l’arbalète depuis la ligne du fond. Coup critique — En combat, 8 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti. +1 dégât contre les créatures Ténèbres.',
     flavor: 'Là où son frère se jette dans la bataille, elle tire depuis l’arrière.',
   },
   {

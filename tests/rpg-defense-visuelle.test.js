@@ -33,7 +33,9 @@ test('seules les réussites de Blocage et Esquive produisent les signaux', () =>
 });
 
 test('la vue PvP inverse le camp et les piles gardent le dernier signal par type', () => {
-  const [d, e] = partie(); rpgReglerHasard(d, () => 0);
+  const [d, e] = partie();
+  assert.ok(rpgDefendre(d, 'joueur', e.id).ok);
+  rpgReglerHasard(d, () => 0);
   assert.equal(rpgDeclencherBlocage(d, 'joueur', e), true);
   assert.equal(rpgBlesserCreature(d, 'joueur', e.id, 1, null, null, 'attaque', null, null, 'sorcier').esquive, true);
   const vue = rpgPvpVue(d, 'sorcier');

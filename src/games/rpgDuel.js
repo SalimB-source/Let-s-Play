@@ -591,18 +591,11 @@ export function rpgReglerHasard(duel, rng = Math.random) {
   return duel;
 }
 
-/** Blocage est une capacité indépendante de Défenseur ; Défendre y ajoute 8 %. */
+/** Blocage est réservé au mode Défendre. Les anciennes capacités imprimées
+ * ou sérialisées sont ignorées : aucun cumul ni taux particulier par carte. */
 function configurationBlocage(cible) {
-  if (!cible || estSite(cible)) return null;
-  const imprime = duelCardById(cible.carteId)?.blocage;
-  const source = cible.blocage ?? imprime;
-  const cfg = source === true ? { chance: 0.08, def: 2 } : source;
-  // Normaliser les taux des anciennes sauvegardes sans changer les sources spéciales.
-  const chanceSource = [0.15, 0.25].includes(cfg?.chance) && cfg?.def === imprime?.def && imprime?.chance === 0.08
-    ? imprime.chance : cfg?.chance;
-  const chance = Math.min(1, Math.max(0, (Number(chanceSource) || 0) + (cible.defensePreparee ? 0.08 : 0)));
-  const bonus = Math.max(0, Number(cfg?.def) || (cible.defensePreparee ? 2 : 0));
-  return { chance, bonus };
+  if (!cible || estSite(cible) || !cible.defensePreparee) return null;
+  return { chance: 0.16, bonus: 2 };
 }
 
 export function rpgChanceBlocage(entite) {
@@ -612,7 +605,7 @@ export function rpgChanceBlocage(entite) {
 /** À chaque attaque légale, le Blocage peut ajouter +2 DEF jusqu'à la fin du tour. */
 export function rpgDeclencherBlocage(duel, cote, cible) {
   const cfg = configurationBlocage(cible);
-  if (!duel?.[cote] || !cible || estEtourdie(cible) || !duel[cote].creatures.includes(cible)
+  if (!duel?.[cote] || !cible || cible.pv <= 0 || estEtourdie(cible) || !duel[cote].creatures.includes(cible)
     || !cfg?.bonus || !cfg.chance || (hasardParDuel.get(duel) ?? Math.random)() >= cfg.chance) return false;
   const bonus = cfg.bonus;
   cible.pvMax = (cible.pvMax ?? cible.def) + bonus;
@@ -2366,7 +2359,6 @@ function creerEntiteCreature(carte, duel) {
     // portée — elle rend son coup sans en recevoir (voir l'échange de
     // combat). La ligne, elle, se lit sur la case (`rpgLignes.js`).
     distance: Boolean(carte.distance),
-    blocage: carte.blocage ? { ...carte.blocage } : null,
     coupCritique: carte.coupCritique ? { ...carte.coupCritique } : null,
     envol: Boolean(carte.envol),
     volDeVie: Boolean(carte.volDeVie),
@@ -7923,7 +7915,7 @@ export function rpgDefendre(duel, cote, entiteId) {
   const e = duel[cote].creatures.find((candidate) => candidate.id === entiteId);
   e.defensePreparee = true;
   recalculerEsquive(e);
-  duel.log.push(`${e.name} se défend : +8 % de chances de Blocage jusqu’au prochain tour.`);
+  duel.log.push(`${e.name} se défend : 16 % de chances de gagner +2 DEF à chaque attaque subie, jusqu’au prochain tour.`);
   return { ok: true };
 }
 

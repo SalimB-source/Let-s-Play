@@ -72,19 +72,19 @@ test('Esquive de base : seuil 8 %, effets alliés et sites exclus', () => {
   assert.equal(rpgBlesserCreature(d, 'joueur', e.id, 1, null, null, 'capacite', null, null, 'joueur').esquive, false);
 });
 
-test('seuls les Défenseurs avec Blocage imprimé le possèdent, sans doublon', () => {
+test('Défenseur ne confère jamais Blocage hors mode défense', () => {
   for (const carte of RPG_DUEL_CARDS.filter(c => ['creature', 'hero'].includes(c.kind) && estDefenseur(c))) {
     const e = { carteId: carte.id, defenseur: true, blocage: carte.blocage ?? null };
-    pres(rpgChanceBlocage(e), carte.blocage ? .08 : 0);
-    assert.equal(pastillesPourCarte(carte).filter(p => p.cle === 'blocage').length, carte.blocage ? 1 : 0, carte.id);
+    pres(rpgChanceBlocage(e), 0);
+    assert.equal(pastillesPourCarte(carte).filter(p => p.cle === 'blocage').length, 0, carte.id);
   }
   const acquis = { carteId: 'ashigaru-des-braises', defenseurAccorde: true };
   pres(rpgChanceBlocage(acquis), 0);
   acquis.defenseurAccorde = false; pres(rpgChanceBlocage(acquis), 0);
 });
 
-test('Défendre donne Blocage, cumule 8 % et expire au début du prochain tour', () => {
-  for (const [id, initial, attendu] of [['ashigaru-des-braises', 0, .08], ['chien-du-guet', .08, .16], ['garde-du-voile', 0, .08]]) {
+test('Défendre donne directement 16 % de Blocage et expire au début du prochain tour', () => {
+  for (const [id, initial, attendu] of [['ashigaru-des-braises', 0, .16], ['chien-du-guet', 0, .16], ['garde-du-voile', 0, .16]]) {
     const d = partie(); const e = poser(d, id);
     pres(rpgChanceBlocage(e), initial);
     assert.ok(rpgPvpAppliquer(d, 'joueur', { type: 'defendre', entiteId: e.id }).ok);
@@ -106,6 +106,6 @@ test('Conquête applique les mêmes règles', () => {
   pose.entite.malInvocation = false;
   pres(rpgChanceEsquive(pose.entite), .08);
   assert.ok(rpgDefendre(d, 'joueur', pose.entite.id).ok);
-  pres(rpgChanceBlocage(pose.entite), .08);
+  pres(rpgChanceBlocage(pose.entite), .16);
   assert.match(effetsDetailles({ ...cardById('ashigaru-des-braises'), defensePreparee: true }).pastilles.find(p => p.cle === 'blocage').description, /Défendre/);
 });

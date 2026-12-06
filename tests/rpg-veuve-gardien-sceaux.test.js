@@ -40,12 +40,12 @@ test('Veuve : activation sans cible, une pièce ; arrivée et Tribut conservés'
   assert.match(texteActivation(c), /Gagnez une pièce d’or/);
 });
 
-test('Gardien : Malédiction 1 affichée, Défenseur et Blocage conservés', () => {
+test('Gardien : Malédiction 1 affichée, Défenseur conservé, sans Blocage imprimé', () => {
   const c = cardById('gardien-des-sept-sceaux');
   assert.deepEqual([c.cost, c.atk, c.def], [4, 3, 4]);
   assert.deepEqual(c.malediction, { atk: 1, def: 0 });
   assert.equal(c.defenseur, true);
-  assert.deepEqual(c.blocage, { chance: .08, def: 2 });
+  assert.equal(c.blocage, undefined);
   assert.match(c.text, /Malédiction 1.*perdent 1 ATK/);
   assert.equal(pastillesPourCarte(c).find(p => p.cle === 'malediction')?.valeur, 1);
 });

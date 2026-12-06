@@ -132,11 +132,10 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
     cost: 4, atk: 3, def: 3, rarity: 'rare',
     typeLine: 'Créature — Humaine · Guerrière · Samouraï',
     esquive: true,
-    blocage: { chance: 0.08, def: 2 },
     // La Contre-attaque est retirée : la naginata garde l'Esquive et le
     // Blocage, mais ne rend plus les coups. Tojiro, le pourfendeur, reste le
     // samouraï qui riposte.
-    text: 'Défenseur. Esquive — 8 points de chance d’esquive supplémentaires, en plus des 8 % de base, contre une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé : son effet sur elle ne porte pas du tout. Blocage — Quand une attaque adverse la cible, 8 % de chances de gagner +2 DEF jusqu’à la fin du tour.',
+    text: 'Défenseur. Esquive — 8 points de chance d’esquive supplémentaires, en plus des 8 % de base, contre une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé : son effet sur elle ne porte pas du tout.',
     flavor: 'La naginata décrit un cercle ; personne n’en franchit le bord.',
   }),
   carte({

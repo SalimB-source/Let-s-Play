@@ -39,7 +39,9 @@ test('le bouclier affiche le Blocage préparé avec les effets de la créature',
     const carte = () => document.querySelector(`[data-moba-entity="${pose.entite.id}"] .rpg-card`);
     assert.equal(carte().querySelector('[data-effet="esquive"]'), null);
     assert.equal(carte().querySelector('[data-effet="blocage"]'), null);
-    await click(carte()); await click(document.querySelector('.rpg-card__effet-btn--defense'));
+    await click(carte());
+    assert.match(document.querySelector('.rpg-card__effet-btn--defense').title, /16 %.*\+2 DEF/);
+    await click(document.querySelector('.rpg-card__effet-btn--defense'));
     assert.equal(pose.entite.defensePreparee, true);
     assert.ok(carte().querySelector('[data-effet="blocage"]'));
     assert.equal(carte().querySelector('[data-effet="esquive"]'), null);
@@ -63,7 +65,7 @@ test('le bouclier affiche le Blocage préparé avec les effets de la créature',
     const doc = new JSDOM(renderToStaticMarkup(React.createElement(HoverCardPreview, { carte: cardById(pose.entite.carteId), entite: pose.entite })));
     assert.ok(doc.window.document.querySelector('[data-pastille="blocage"]'));
     doc.window.close();
-    await act(async () => { await new Promise(resolve => setTimeout(resolve, 1050)); });
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 1500)); });
     pose.entite.defensePreparee = false; await render();
     assert.equal(carte().querySelector('[data-effet="blocage"]'), null);
     assert.equal(carte().querySelector('[data-effet="esquive"]'), null);
@@ -71,6 +73,14 @@ test('le bouclier affiche le Blocage préparé avec les effets de la créature',
     const gardeDoc = new JSDOM(renderToStaticMarkup(React.createElement(RPG_RENDU_MOBA.TableCard, { entite: garde, cote: 'ennemi' })));
     assert.equal(gardeDoc.window.document.querySelector('[data-effet="blocage"]'), null, 'Défenseur seul ne donne plus Blocage');
     gardeDoc.window.close();
+    const ancien = { ...garde, carteId: 'chien-du-guet', blocage: { chance: 1, def: 99 }, defensePreparee: false };
+    const ancienneFiche = { ...cardById('chien-du-guet'), blocage: { chance: .08, def: 2 } };
+    const ancienneTable = new JSDOM(renderToStaticMarkup(React.createElement(RPG_RENDU_MOBA.TableCard, { entite: ancien, cote: 'joueur' })));
+    const ancienApercu = new JSDOM(renderToStaticMarkup(React.createElement(HoverCardPreview, { carte: ancienneFiche, entite: ancien })));
+    assert.equal(ancienneTable.window.document.querySelector('[data-effet="blocage"]'), null);
+    assert.equal(ancienApercu.window.document.querySelector('[data-pastille="blocage"]'), null);
+    ancienneTable.window.close(); ancienApercu.window.close();
+
     d.joueur.invocationNormaleJouee = false; d.moba.creaturesJouees.joueur = false;
     d.joueur.main = ['onna-musha-des-cendres'];
     const poseEsquive = local.rpgMobaJouerCreature(d, 'joueur', 'onna-musha-des-cendres', 'left', 0);
@@ -98,17 +108,19 @@ test('le bouclier affiche le Blocage préparé avec les effets de la créature',
     props.rendu = null; await render();
     const simpleSlot = () => document.querySelector(`[data-moba-entity="${poseEsquive.entite.id}"] .moba__slot`);
     assert.ok(simpleSlot().querySelector('[data-effet="esquive"].is-defense-active'));
+    poseEsquive.entite.malInvocation = false;
+    assert.ok(moteur.rpgDefendre(d, 'joueur', poseEsquive.entite.id).ok);
     assert.equal(moteur.rpgDeclencherBlocage(d, 'joueur', poseEsquive.entite), true);
     await render();
     assert.ok(simpleSlot().querySelector('[data-effet="blocage"].is-defense-active'));
     assert.ok(simpleSlot().querySelector('.moba__stat-defense.is-blocage-actif'));
-    await act(async () => { await new Promise(resolve => setTimeout(resolve, 1050)); });
-    assert.equal(simpleSlot().querySelector('.is-defense-active'), null);
-    assert.equal(simpleSlot().querySelector('.is-blocage-actif'), null);
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 1500)); });
+    assert.equal(Boolean(simpleSlot().querySelector('.is-defense-active')), false);
+    assert.equal(Boolean(simpleSlot().querySelector('.is-blocage-actif')), false);
     dom.window.localStorage.setItem('letsplay_sablier_anim_reduite_v1', 'on');
     assert.equal(moteur.rpgDeclencherBlocage(d, 'joueur', poseEsquive.entite), true);
     await render();
-    assert.equal(simpleSlot().querySelector('.is-defense-active'), null, 'mouvement réduit : pas de clignotement');
+    assert.equal(Boolean(simpleSlot().querySelector('.is-defense-active')), false, 'mouvement réduit : pas de clignotement');
     dom.window.localStorage.removeItem('letsplay_sablier_anim_reduite_v1');
     props.rendu = RPG_RENDU_MOBA; await render();
     // La statistique innée ne crée pas d'icône, mais une source imprimée ou
