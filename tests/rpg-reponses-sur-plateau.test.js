@@ -88,7 +88,7 @@ test('PvP : le clic sur la spirale envoie une intention de réponse à l’arbit
     const d = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], joueurCouleurs: ['sable'], sorcierCouleurs: ['sable'], modeMana: 'essai', pvp: true });
     d.mulliganFait = { joueur: true, sorcier: true }; d.manaEssaiDemarre = true;
     d.joueur.or = 20; d.sorcier.or = 20; d.numeroTour = 10; d.premierTour = false;
-    const e = { id: 'repondante', carteId: 'garde-du-voile', name: cardById('garde-du-voile').name, pv: 10, pvMax: 10, atk: 2, ready: true, malInvocation: false, attaquee: false, contrePrepare: true };
+    const e = { id: 'repondante', carteId: 'garde-du-voile', name: cardById('garde-du-voile').name, pv: 10, pvMax: 10, atk: 2, ready: true, malInvocation: false, attaquee: false };
     d.joueur.creatures.push(e, { ...e, id: 'autre', carteId: 'vipere-de-verre', name: 'Vipère de verre' }); d.tour = 'sorcier'; d.sorcier.main = ['chien-du-guet']; d.annonce = { cote: 'sorcier', carteId: 'chien-du-guet', cibleId: null }; d.fenetreReponse = true;
     const intentions = [];
     const pvp = { vue: rpgPvpVue(d, 'joueur'), seq: 1, code: 'TEST', onIntention: async (i) => { intentions.push(i); const result = rpgPvpAppliquer(d, 'joueur', i); assert.ok(result.ok, JSON.stringify(result)); return { etat: rpgPvpVue(d, 'joueur'), seq: 2 }; }, onQuitter() {} };
@@ -126,7 +126,7 @@ test('Conquête : une réponse légale est activable sur la créature dans les d
         duel.joueur.or = 20;
         duel.joueur.main = ['vipere-de-verre'];
         e = rpgMobaJouerCreature(duel, 'joueur', 'vipere-de-verre', 'left', 0).entite;
-        assert.ok(e); e.malInvocation = false; e.ready = true; e.attaquee = false; e.contrePrepare = true;
+        assert.ok(e); e.malInvocation = false; e.ready = true; e.attaquee = false;
         duel.premierTour = false; duel.tour = 'sorcier';
         duel.fenetreReponse = true;
         duel.effetCreatureEnAttente = { cote: 'sorcier', carteId: 'vampire-des-braises', entiteId: 'source', cibleId: e.id, type: 'activation' };
@@ -155,8 +155,8 @@ test('Conquête : une annonce adverse laisse le plateau disponible et son aperç
     duel.joueur.or = 20; duel.sorcier.or = 20;
     duel.joueur.main = ['garde-du-voile'];
     const e = rpgMobaJouerCreature(duel, 'joueur', 'garde-du-voile', 'left', 0).entite;
-    assert.ok(e); e.malInvocation = false; e.ready = true; e.attaquee = false; e.contrePrepare = true;
-    rpgFinDeTour(duel); e.malInvocation = false; e.ready = true; e.attaquee = false; e.contrePrepare = true;
+    assert.ok(e); e.malInvocation = false; e.ready = true; e.attaquee = false;
+    rpgFinDeTour(duel); e.malInvocation = false; e.ready = true; e.attaquee = false;
     duel.sorcier.main = ['chien-du-guet']; duel.joueur.main = ['ecueil'];
     await render();
     for (let i = 0; i < 12 && !duel.mobaCreatureEnAttente; i++) await act(async () => new Promise(resolve => setTimeout(resolve, 250)));

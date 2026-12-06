@@ -10,7 +10,7 @@ function partie(mode, cote = 'joueur') {
   const options = { joueurDeck: deck, sorcierDeck: deck, modeMana: 'essai', pvp: mode === 'pvp', lignes: mode !== 'moba', rng: () => .99 };
   const d = mode === 'moba' ? rpgMobaNouveauDuel(options) : rpgNouveauDuel(options);
   Object.assign(d, { numeroTour: 10, premierTour: false, manaEssaiDemarre: true, tour: cote, phase: 'principale', mulliganFait: { joueur: true, sorcier: true } });
-  for (const camp of ['joueur', 'sorcier']) Object.assign(d[camp], { mana: { eau: 50, sable: 50, braise: 50, neige: 50, tenebres: 50 }, manaChoixEnAttente: false, main: [] });
+  for (const camp of ['joueur', 'sorcier']) Object.assign(d[camp], { or: 100, mana: { eau: 50, sable: 50, braise: 50, neige: 50, tenebres: 50 }, manaChoixEnAttente: false, main: [] });
   return d;
 }
 function poser(d, cote, id) {
@@ -72,17 +72,12 @@ test('une créature arrivée pendant le tour adverse devient disponible au débu
   assert.equal(rpgPeutActiverCapacite(d, 'joueur', source.id), true);
 });
 
-test('une réponse activée attend également le prochain tour, sans empêcher les effets automatiques', () => {
+test('une réponse est disponible dès l’arrivée sans préparation', () => {
   const d = partie('classique');
   const garde = poser(d, 'joueur', 'garde-du-voile');
   d.tour = 'sorcier'; d.sorcier.main = ['chien-du-guet'];
   d.annonce = { cote: 'sorcier', carteId: 'chien-du-guet', cibleId: null }; d.fenetreReponse = true;
-  assert.deepEqual(rpgEffetsReponseDisponibles(d, 'joueur'), []);
-  const avant = JSON.stringify(d);
-  assert.equal(rpgActiverEffetReponse(d, 'joueur', garde.id).ok, false);
-  assert.equal(JSON.stringify(d), avant);
-  garde.malInvocation = false;
-  garde.contrePrepare = true; // préparée lors d'un tour précédent
+  assert.equal(garde.malInvocation, true);
   assert.deepEqual(rpgEffetsReponseDisponibles(d, 'joueur').map(e => e.id), [garde.id]);
   assert.equal(rpgActiverEffetReponse(d, 'joueur', garde.id).ok, true);
 });

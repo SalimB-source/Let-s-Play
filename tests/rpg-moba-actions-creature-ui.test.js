@@ -45,14 +45,9 @@ test('Conquête : menus du Défenseur, de la créature et du site, avec envoi au
     assert.ok(carte().querySelector('.rpg-card__stat--atk svg'), 'la statistique de riposte conserve son icône');
     assert.ok(carte().querySelector('.rpg-card__stat--atk .rpg-stat-value'));
     await click(carte());
-    assert.equal(document.querySelector('.rpg-card__effet-btn--atk'), null);
-    await click(document.querySelector('.rpg-card__effet-btn--oeil'));
-    assert.equal(pose.entite.contrePrepare, true);
-    await act(async () => { await new Promise(resolve => setTimeout(resolve, 220)); }); // le menu se replie en s'animant
-    assert.equal(document.querySelector('.rpg-card__effet-menu'), null, 'le contre préparé verrouille les actions');
-    pose.entite.contrePrepare = false; // Autre état : créature libre de sacrifier.
-    await render();
-    await click(carte());
+    assert.ok(document.querySelector('.rpg-card__effet-btn--atk'), 'Défenseur peut attaquer');
+    assert.equal(document.querySelector('.rpg-card__effet-btn--oeil'), null);
+    assert.equal(Boolean(pose.entite.contrePrepare), false);
     await click(document.querySelector('.rpg-card__effet-btn--cimetiere'));
     assert.ok(d.joueur.cimetiere.includes('garde-du-voile'));
     assert.equal(local.rpgMobaPlacementCoherent(d), true);

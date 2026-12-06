@@ -34,7 +34,7 @@
  * ## Qui ne bouge jamais
  *
  * Un Site, un Défenseur (il tient sa ligne), une créature qui ne peut pas
- * attaquer, celle qui a préparé son œil de contre ou sa défense, et bien sûr
+ * attaquer, celle qui a préparé sa défense, et bien sûr
  * celle qui est gelée ou a déjà glissé ce tour. Sans force d'attaque, un pas
  * de côté ne rapporte rien non plus : on ne bouge pas pour bouger.
  */
@@ -57,7 +57,7 @@ const creature = (entite) => Boolean(entite && duelCardById(entite.carteId)
 function peutFaireUnPas(duel, cote, entite) {
   const carte = duelCardById(entite?.carteId);
   if (!creature(entite) || estDefenseur(entite) || entite.mur || carte?.nePeutPasAttaquer) return false;
-  if (entite.contrePrepare || entite.defensePreparee) return false;
+  if (entite.defensePreparee) return false;
   if ((entite.empecheAttaqueToursRestants ?? 0) > 0) return false;
   // Sans force, un pas de côté ne rapporte rien : ni dégâts, ni mise à mort.
   if (!(Number(entite.atk) > 0)) return false;

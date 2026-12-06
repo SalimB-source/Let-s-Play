@@ -7,12 +7,12 @@ import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaPasserCreature, rpgMob
 
 function duel() {
   const d = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], rng: () => .5 });
-  d.numeroTour = 10;
+  d.numeroTour = 10; d.joueur.or = 100; d.sorcier.or = 100;
   for (const side of ['joueur', 'sorcier']) d[side].mana = { eau: 50, sable: 50, braise: 50, neige: 50, tenebres: 50 };
   return d;
 }
 function source(d, id, side = 'joueur') {
-  const e = { id: `${side}-${id}`, carteId: id, name: cardById(id).name, pv: 10, pvMax: 10, ready: true, malInvocation: false, attaquee: false, contrePrepare: true };
+  const e = { id: `${side}-${id}`, carteId: id, name: cardById(id).name, pv: 10, pvMax: 10, ready: true, malInvocation: false, attaquee: false };
   d[side].creatures.push(e); return e;
 }
 function annonce(d, id, side = 'sorcier') {
@@ -49,7 +49,7 @@ test('filtres, état et timing sont validés sans modifier la partie au refus', 
   assert.equal(rpgActiverEffetReponse(d, 'joueur', e.id).ok, false); assert.equal(JSON.stringify(d), avant);
   d.annonce = null; d.sorcier.main = [];
   d.effetCreatureEnAttente = { cote: 'sorcier', carteId: 'vampire-des-braises', entiteId: 'source', cibleId: e.id, type: 'activation' };
-  for (const key of ['attaquee', 'activationUtiliseeMatch', 'activationUtiliseeCeTour']) {
+  for (const key of ['activationUtilisee', 'activationUtiliseeMatch', 'activationUtiliseeCeTour', 'etourdissementToursRestants']) {
     e[key] = true; avant = JSON.stringify(d);
     assert.equal(rpgActiverEffetReponse(d, 'joueur', e.id).ok, false, key);
     assert.equal(JSON.stringify(d), avant); e[key] = false;
@@ -86,11 +86,11 @@ test('Conquête : passage ou contre explicite, sans repayer la carte réservée'
   for (const contrer of [false, true]) {
     const deck = Array(12).fill('gardienne-des-portes-de-sable');
     const d = rpgMobaNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, rng: () => .5 });
-    rpgMulligan(d, 'joueur', []); rpgMulligan(d, 'sorcier', []); rpgDemarrerManaEssai(d); d.numeroTour = 10;
+    rpgMulligan(d, 'joueur', []); rpgMulligan(d, 'sorcier', []); rpgDemarrerManaEssai(d); d.numeroTour = 10; d.joueur.or = 100; d.sorcier.or = 100;
     for (const side of ['joueur', 'sorcier']) d[side].mana = { eau: 50, sable: 50, braise: 50, neige: 50, tenebres: 50 };
     d.joueur.main = ['garde-du-voile'];
     const e = rpgMobaJouerCreature(d, 'joueur', 'garde-du-voile', 'right', 0).entite;
-    assert.ok(e); e.malInvocation = false; e.contrePrepare = true;
+    assert.ok(e); assert.equal(e.malInvocation, true, 'réponse dès la pose');
     d.tour = 'sorcier'; d.sorcier.main = ['chien-du-guet'];
     assert.equal(rpgMobaJouerCreature(d, 'sorcier', 'chien-du-guet', 'right', 0, { ouvrirReponse: true }).creatureEnAttente, true);
     const mana = JSON.stringify(d.sorcier.mana);
@@ -124,18 +124,18 @@ test('une invocation normale contrée ne remet aucune carte au deck', () => {
   assert.deepEqual(d.sorcier.cimetiere, ['jormungandr']);
 });
 
-test('une créature déjà engagée ne peut répondre', () => {
+test('une créature déjà engagée peut répondre', () => {
   const d = duel(), e = source(d, 'garde-du-voile'); d.tour = 'sorcier'; annonce(d, 'chien-du-guet');
-  e.ready = false;
-  assert.equal(rpgActiverEffetReponse(d, 'joueur', e.id).ok, false);
+  e.ready = false; e.attaquee = true;
+  assert.equal(rpgActiverEffetReponse(d, 'joueur', e.id).ok, true);
 });
 
 test('Conquête : un contre rend la priorité à la carte suspendue', () => {
   const deck = Array(12).fill('gardienne-des-portes-de-sable');
   const d = rpgMobaNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, rng: () => .5 });
-  rpgMulligan(d, 'joueur', []); rpgMulligan(d, 'sorcier', []); rpgDemarrerManaEssai(d); d.numeroTour = 10;
+  rpgMulligan(d, 'joueur', []); rpgMulligan(d, 'sorcier', []); rpgDemarrerManaEssai(d); d.numeroTour = 10; d.joueur.or = 100; d.sorcier.or = 100;
   d.joueur.main = ['garde-du-voile'];
-  const e = rpgMobaJouerCreature(d, 'joueur', 'garde-du-voile', 'right', 0).entite; e.malInvocation = false; e.contrePrepare = true;
+  const e = rpgMobaJouerCreature(d, 'joueur', 'garde-du-voile', 'right', 0).entite; e.malInvocation = false;
   d.tour = 'sorcier'; d.sorcier.main = ['chien-du-guet'];
   rpgMobaJouerCreature(d, 'sorcier', 'chien-du-guet', 'right', 0, { ouvrirReponse: true });
   const origine = { cote: 'joueur', carteId: 'poigne-de-givre' };
@@ -149,9 +149,9 @@ test('Conquête : un contre rend la priorité à la carte suspendue', () => {
 test('Conquête : une créature contrée ne remet aucune carte au deck', () => {
   const deck = Array(12).fill('gardienne-des-portes-de-sable');
   const d = rpgMobaNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, rng: () => .5 });
-  rpgMulligan(d, 'joueur', []); rpgMulligan(d, 'sorcier', []); rpgDemarrerManaEssai(d); d.numeroTour = 10;
+  rpgMulligan(d, 'joueur', []); rpgMulligan(d, 'sorcier', []); rpgDemarrerManaEssai(d); d.numeroTour = 10; d.joueur.or = 100; d.sorcier.or = 100;
   d.joueur.main = ['garde-du-voile'];
-  const e = rpgMobaJouerCreature(d, 'joueur', 'garde-du-voile', 'right', 0).entite; e.malInvocation = false; e.contrePrepare = true;
+  const e = rpgMobaJouerCreature(d, 'joueur', 'garde-du-voile', 'right', 0).entite; e.malInvocation = false;
   d.tour = 'sorcier'; d.sorcier.main = ['jormungandr', 'chien-du-guet', 'gardienne-des-portes-de-sable'];
   const deckAvant = [...d.sorcier.deck];
   const result = rpgMobaJouerCreature(d, 'sorcier', 'jormungandr', 'right', 0,

@@ -12552,8 +12552,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-card.has-arme:is(.has-resonance, .has-aura, .has-malediction),
 .rpg-card.has-arme.has-garde { overflow-clip-margin: 58px; }
 .rpg-card.has-arme > :is(.rpg-card__img, .rpg-card__blood, .rpg-card__frost) { border-radius: inherit; }
-/* L’œil remonté et son halo restent visibles, y compris sur un porteur d’arme. */
-.rpg-card:has(> .rpg-card__contre-prepare) { overflow-clip-margin: 40px; }
 /* La bande visible doit rester au-dessus d'une rangée voisine sur téléphone. */
 .rpg-battle[data-mode-mana="essai"] .card-row > .rpg-card-avec-arme { z-index: 3; }
 .rpg-card-avec-arme > .rpg-card { z-index: 10; }
@@ -16757,7 +16755,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   line-height: 1;
 }
 
-.rpg-card__effet-btn--oeil:disabled { opacity: .6; cursor: default; }
 
 .rpg-card__effet-btn:hover {
   filter: brightness(1.14);
