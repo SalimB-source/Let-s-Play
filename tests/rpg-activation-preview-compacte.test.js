@@ -41,6 +41,14 @@ test('les previews gardent une ligne courte et ouvrent les règles complètes au
       await act(async () => aide.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
       assert.equal(aide.getAttribute('aria-expanded'), 'false');
       assert.equal(bloc.querySelector('.rpg-activation-description__explication'), null);
+      const gardien = cardById('gardien-viking-du-fjord');
+      await act(async () => root.render(React.createElement(HoverCardPreview, { carte: gardien, variante, interactif: true })));
+      const frappe = container.querySelector('.rpg-hover-card-preview__activation');
+      assert.match(frappe.textContent, /Inflige 2 dégâts à une créature ciblée et la gèle/);
+      assert.doesNotMatch(frappe.textContent, /colonne|diagonale/);
+      await act(async () => frappe.querySelector('button').click());
+      assert.equal(frappe.querySelector('.rpg-activation-description__explication').textContent, texteActivation(gardien));
+      assert.match(frappe.querySelector('.rpg-activation-description__explication').textContent, /colonne.*diagonale/);
     }
     const carte = cardById('garde-du-voile');
     await act(async () => root.render(React.createElement(RpgActivationDescription, { carte, compact: true, epuisee: true })));

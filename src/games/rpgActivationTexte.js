@@ -209,26 +209,25 @@ export function texteActivation(carte) {
   return `${nom}${prix}${blessure}${blessure ? description.charAt(0).toLocaleLowerCase('fr') + description.slice(1) : description}`;
 }
 
-/** Ligne des previews : le nom et l’intention, sans réciter les règles de
- * portée, de durée et d’activation. Le « ? » conserve texteActivation entier. */
+/** La preview annonce TOUS les résultats de l’effet (dégâts ET gel, soin,
+ * pioche, etc.). Seules les explications de portée et de fonctionnement
+ * quittent la ligne courte : elles restent dans le « ? » via texteActivation.
+ * Partir de la règle complète évite qu’un nouvel effet composé soit réduit
+ * à son seul nom ou perde silencieusement un de ses résultats. */
 export function texteActivationCourte(carte) {
-  const activation = carte?.activation;
-  if (!activation) return null;
-  const intention = {
-    etourdissement: 'Étourdit une créature adverse.',
-    degats: `Inflige ${Number(activation.effet?.amount) || 0} dégâts.`,
-    soin: 'Rend des PV.',
-    'soin-creatures': 'Soigne.',
-    'soin-tout': 'Soigne votre camp.',
-    contresort: 'Contre une annonce adverse.',
-    'renvoi-main': 'Renvoie en main.',
-    'retour-main': 'Renvoie en main.',
-    reanimation: 'Ranime une créature.',
-    'renfort-choisi': 'Invoque un renfort.',
-    pioche: 'Pioche des cartes.',
-    'pioche-defausse': 'Pioche puis défausse.',
-    'destruction-arme': 'Détruit une arme.',
-    'destruction-site-legendaire': 'Détruit un Site légendaire.',
-  }[activation.effet?.type];
-  return `${activation.nom ?? 'Effet activé'}${intention ? ` — ${intention}` : ''}`;
+  const texte = texteActivation(carte);
+  if (!texte) return null;
+  return texte
+    .replace(/ dans sa colonne à (?:sa )?portée ou sur une case adjacente(?:, y compris en diagonale)?/gu, '')
+    .replace(/ dans sa zone d’attaque en mêlée \(devant elle ou en diagonale, à une case\)/gu, '')
+    .replace(/ dans sa zone d’attaque(?:, (?:même|y compris) une créature [Àà] distance derrière le front(?: dans sa colonne)?)?/gu, '')
+    .replace(/ en face, dans la même colonne physique/gu, '')
+    .replace(/ : elle ne peut effectuer aucune action[^.]*\./gu, '.')
+    .replace(/ : chacune (?:inflige à l’autre|subit) des dégâts égaux à (?:son attaque|l’attaque de l’autre)\./gu, '.')
+    .replace(/ : le prochain effet de créature adverse qui l’atteint est bloqué\./gu, '.')
+    .replace(/ : les prochains dégâts qui vous atteignent sont bloqués\./gu, '.')
+    .replace(/Une fois par (?:créature|tour) : /gu, '')
+    .replace(/ Une fois par présence en jeu, à partir de votre prochain tour, à la place de l’attaque\./gu, '')
+    .replace(/Le propriétaire récupère en or la moitié du coût imprimé(?: de chaque carte renvoyée en main)?, arrondie à l’inférieur\./gu, 'Rembourse la moitié du coût en or.')
+    .trim();
 }
