@@ -184,7 +184,7 @@ const raymanRoute = `/reviews/${raymanSlug}`;
 const rayman = getTest(raymanSlug);
 const raymanGallery = getArticleGallery(rayman.galleryKey);
 assert.equal(rayman.score, 9);
-assert.deepEqual(rayman.reviewVideo, { id: 'TeSl9ltABP8', channel: 'Let’s Play Official', sharedAt: 113 });
+assert.deepEqual(rayman.reviewVideo, { id: 'TeSl9ltABP8', channel: 'Let’s Play Official' });
 assert.match(rayman.byline, /CHAFT.*RÉDACTEUR EN CHEF/);
 assert.match(rayman.testContext, /Ubisoft a fourni une clé.*prévu le 3 décembre 2026/i);
 assert.doesNotMatch(rayman.testContext, /test[ée].*(?:sur|en)\s+(?:PC|PS5|Xbox|\d)/i);
@@ -309,12 +309,12 @@ for (const lang of ['en', 'ar']) {
   }
 }
 
-// La review vidéo est visible sur la page Tests et dans le test existant, dans les
-// trois langues. Le lien horodaté et celui de la vidéo complète sont distincts.
+// La review Rayman commence au début sur la page Tests et dans l'article.
+// La review Black Flag est une carte vidéo, après MW4, dans les trois langues.
 const videoText = {
-  fr: { kicker: /DERNIER TEST VIDÉO/, byline: /PAR CHAFT/, play: /REGARDER LE TEST VIDÉO/, start: /Lecture à partir de/, full: /Voir depuis le début/, fallback: /REPLI/ },
-  en: { kicker: /LATEST VIDEO REVIEW/, byline: /BY CHAFT/, play: /WATCH THE VIDEO REVIEW/, start: /Starts at/, full: /Watch from the beginning/, fallback: /FALLBACK/ },
-  ar: { kicker: /أحدث مراجعة بالفيديو/, byline: /بقلم شافت/, play: /شاهد المراجعة بالفيديو/, start: /يبدأ الفيديو عند/, full: /شاهد من البداية/, fallback: /البديل/ },
+  fr: { kicker: /DERNIER TEST VIDÉO/, byline: /PAR CHAFT/, play: /REGARDER LE TEST VIDÉO/, start: /Lecture à partir de/, full: /Voir depuis le début/, fallback: /REPLI/, heading: 'LES TESTS À LA UNE.', list: 'TESTS', card: /Graphismes, combats navals et exploration/, video: /TEST VIDÉO/, score: '8,5', scoreLabel: /Note du jeu/, youtube: /VOIR SUR YOUTUBE/ },
+  en: { kicker: /LATEST VIDEO REVIEW/, byline: /BY CHAFT/, play: /WATCH THE VIDEO REVIEW/, start: /Starts at/, full: /Watch from the beginning/, fallback: /FALLBACK/, heading: 'FEATURED REVIEWS.', list: 'REVIEWS', card: /Graphics, naval combat and exploration/, video: /VIDEO REVIEW/, score: '8.5', scoreLabel: /Game score/, youtube: /WATCH ON YOUTUBE/ },
+  ar: { kicker: /أحدث مراجعة بالفيديو/, byline: /بقلم شافت/, play: /شاهد المراجعة بالفيديو/, start: /يبدأ الفيديو عند/, full: /شاهد من البداية/, fallback: /البديل/, heading: 'المراجعات المختارة.', list: 'المراجعات', card: /الرسوم والمعارك البحرية والاستكشاف/, video: /مراجعة فيديو/, score: '8,5', scoreLabel: /تقييم اللعبة/, youtube: /شاهد على يوتيوب/ },
 };
 for (const lang of ['fr', 'en', 'ar']) {
   const expected = videoText[lang];
@@ -325,7 +325,13 @@ for (const lang of ['fr', 'en', 'ar']) {
   assert.ok(feature.children[1].matches('.video-review-feature-copy'), 'le texte et le verdict suivent la vidéo');
   assert.ok(feature.compareDocumentPosition(reviews.querySelector('.written-review-list')) & 4,
     'la review vidéo précède les cartes de tests écrits');
-  assert.equal(reviews.querySelectorAll('.written-review-card').length, 3, 'les trois autres cartes écrites restent visibles');
+  const list = reviews.querySelector('.written-review-list');
+  assert.equal(reviews.querySelector('.written-review-heading h1').textContent, expected.heading, 'titre commun sans attribuer la vidéo à un auteur non confirmé');
+  assert.equal(reviews.querySelector('.written-review-list-label b').textContent, expected.list, 'le titre de la grille inclut aussi les vidéos');
+  assert.deepEqual([...list.children].map((item) => item.querySelector('.written-review-link')?.getAttribute('href') || item.id), [
+    phantomRoute, aceRoute, route, 'black-flag-resynced-video',
+  ], 'les tests écrits sont conservés, puis vient la carte Black Flag');
+  assert.equal(list.querySelectorAll('.written-review-link').length, 3);
   assert.equal(reviews.querySelectorAll(`.written-review-link[href="${raymanRoute}"]`).length, 0, 'aucune carte Rayman en double');
   assert.equal(reviews.querySelectorAll('.video-review-feature').length, 1, 'un seul bandeau Rayman');
   assert.equal(feature.querySelector('.review-video-poster img').getAttribute('loading'), 'eager', 'l’affiche à la une est chargée sans attendre');
@@ -334,6 +340,36 @@ for (const lang of ['fr', 'en', 'ar']) {
   assert.match(feature.textContent, /RAYMAN LEGENDS RETOLD/);
   assert.match(feature.textContent, /9\s*\/10/);
   assert.equal(feature.querySelector('.video-review-feature-link').getAttribute('href'), raymanRoute);
+
+  const blackFlag = list.querySelector('#black-flag-resynced-video');
+  assert.ok(blackFlag?.previousElementSibling.querySelector(`.written-review-link[href="${route}"]`), 'Black Flag suit immédiatement MW4');
+  assert.match(blackFlag.querySelector('h2').textContent, /Assassin’s Creed Black Flag Resynced/);
+  assert.match(blackFlag.querySelector('p').textContent, expected.card);
+  assert.match(blackFlag.querySelector('.written-review-kicker').textContent, expected.video);
+  assert.match(blackFlag.querySelector('.written-review-score').getAttribute('aria-label'), expected.scoreLabel);
+  assert.ok(blackFlag.querySelector('.written-review-score').textContent.includes(`${expected.score}/10`));
+  assert.match(blackFlag.textContent, /Let’s Play Official/);
+  assert.match(blackFlag.textContent, /PS5 · 9:39/);
+  assert.equal(blackFlag.querySelector('iframe'), null, 'le lecteur de la carte attend une activation');
+  assert.equal(blackFlag.querySelector('img').getAttribute('src'), youTubeThumbUrl('0e5yXxfchLA'));
+  assert.equal(blackFlag.querySelector('img').alt, '', 'miniature décorative dans le bouton nommé');
+  for (const button of blackFlag.querySelectorAll('button')) {
+    assert.equal(button.getAttribute('type'), 'button');
+    assert.equal(button.getAttribute('aria-haspopup'), 'dialog');
+    assert.match(button.getAttribute('aria-label'), expected.play);
+    assert.match(button.getAttribute('aria-label'), /Black Flag Resynced/);
+  }
+  assert.equal(blackFlag.querySelectorAll('button').length, 2);
+  const directLink = blackFlag.querySelector('.video-review-card-youtube');
+  assert.equal(directLink.href, 'https://www.youtube.com/watch?v=0e5yXxfchLA');
+  assert.match(directLink.textContent, expected.youtube);
+  assert.equal(directLink.target, '_blank');
+  assert.match(directLink.rel, /noopener/);
+  assert.equal(blackFlag.querySelector('a[href^="/reviews/"]'), null, 'aucun article écrit fictif');
+  assert.ok(reviews.querySelector('#short-review iframe[src*="WpurJcfnHHs"]'), 'le Short reste distinct');
+  assert.ok(reviews.querySelector('#black-flag iframe[src*="0e5yXxfchLA"]'), 'le dossier existant reste présent');
+  assert.ok(reviews.querySelector('#tcl-c6k iframe[src*="-kgkZrP5LrI"]'), 'le dossier TCL reste présent');
+
   const actus = new JSDOM(renderReviewPage('/actus', lang)).window.document;
   assert.equal(actus.querySelector('.video-review-feature'), null, 'le bandeau a quitté Actus');
   assert.deepEqual([...actus.querySelectorAll('.actus-card')].map((link) => link.getAttribute('href')),
@@ -346,25 +382,23 @@ for (const lang of ['fr', 'en', 'ar']) {
     const play = video.querySelector('button.review-video-poster');
     assert.equal(play.getAttribute('type'), 'button');
     assert.match(play.getAttribute('aria-label'), expected.play);
-    assert.match(play.getAttribute('aria-label'), /1:53/);
+    assert.doesNotMatch(play.getAttribute('aria-label'), /1:53/);
     assert.equal(play.querySelector('img').getAttribute('src'), youTubeThumbUrl(rayman.reviewVideo.id), 'miniature de la review, pas celle de la bande-annonce');
     assert.match(play.getAttribute('style'), /reviews\/rayman-legends-retold\.webp/, 'affiche locale en repli');
     assert.equal(play.querySelector('img').alt, '', 'image décorative dans le bouton nommé');
     assert.match(video.textContent, /Let’s Play Official/);
-    assert.match(video.textContent, expected.start);
-    assert.match(video.textContent, /1:53/);
+    assert.doesNotMatch(video.textContent, expected.start);
+    assert.doesNotMatch(video.textContent, /1:53/);
     assert.match(video.textContent, expected.fallback);
     assert.match(video.textContent, /© UBISOFT/i, 'crédit du visuel de repli');
     const links = [...video.querySelectorAll('.review-video-links a')];
-    assert.equal(links.length, 2);
-    const shared = new URL(links[0].href);
-    const full = new URL(links[1].href);
-    assert.equal(shared.origin, 'https://www.youtube.com');
-    assert.equal(shared.searchParams.get('v'), rayman.reviewVideo.id);
-    assert.equal(shared.searchParams.get('t'), '113s');
+    assert.equal(links.length, 1, 'un seul lien vers la vidéo complète');
+    const full = new URL(links[0].href);
+    assert.equal(full.origin, 'https://www.youtube.com');
     assert.equal(full.searchParams.get('v'), rayman.reviewVideo.id);
     assert.equal(full.searchParams.has('t'), false);
-    assert.match(links[1].textContent, expected.full);
+    assert.equal(full.searchParams.has('start'), false);
+    assert.match(links[0].textContent, expected.full);
     assert.ok(links.every((link) => link.target === '_blank' && link.rel.includes('noopener')));
   }
   assert.ok(articleInLanguage.querySelector('.article-video--trailer iframe'), 'la vidéo officielle Ubisoft reste dans le test');
@@ -458,8 +492,8 @@ for (const lang of ['en', 'ar']) {
 }
 await React.act(async () => seoRoot.unmount());
 
-// Activation réelle du bouton : l'iframe n'est créée qu'au clic, commence à
-// 1:53 et rejoint le coordinateur des lecteurs grâce à enablejsapi=1.
+// Activation réelle du bouton : l'iframe n'est créée qu'au clic, commence au
+// début et rejoint le coordinateur des lecteurs grâce à enablejsapi=1.
 const reviewsNode = document.createElement('div');
 document.body.append(reviewsNode);
 const reviewsRoot = createRoot(reviewsNode);
@@ -474,11 +508,49 @@ const reviewFrame = reviewsNode.querySelector('.video-review-feature iframe');
 assert.ok(reviewFrame, 'le clic ouvre le lecteur de la review');
 const reviewEmbed = new URL(reviewFrame.src);
 assert.equal(reviewEmbed.pathname, '/embed/TeSl9ltABP8');
-assert.equal(reviewEmbed.searchParams.get('start'), '113');
+assert.equal(reviewEmbed.searchParams.has('start'), false);
 assert.equal(reviewEmbed.searchParams.get('autoplay'), '1');
 assert.equal(reviewEmbed.searchParams.get('enablejsapi'), '1');
 assert.match(reviewFrame.title, /TEST VIDÉO.*Let’s Play Official/);
 assert.equal(document.activeElement, reviewFrame, 'le focus suit le bouton remplacé par le lecteur');
+
+const blackPoster = reviewsNode.querySelector('#black-flag-resynced-video .video-review-card-poster');
+blackPoster.focus();
+const previousOverflow = document.body.style.overflow;
+await React.act(async () => blackPoster.click());
+let modal = reviewsNode.querySelector('.video-modal');
+assert.ok(modal);
+assert.equal(modal.getAttribute('role'), 'dialog');
+assert.equal(modal.getAttribute('aria-modal'), 'true');
+assert.match(modal.getAttribute('aria-label'), /TEST VIDÉO.*Black Flag Resynced/);
+assert.equal(document.activeElement, modal.querySelector('.video-modal-close'));
+assert.equal(document.body.style.overflow, 'hidden');
+const blackEmbed = new URL(modal.querySelector('iframe').src);
+assert.equal(blackEmbed.pathname, '/embed/0e5yXxfchLA');
+assert.equal(blackEmbed.searchParams.get('autoplay'), '1');
+assert.equal(blackEmbed.searchParams.get('enablejsapi'), '1');
+assert.equal(blackEmbed.searchParams.has('start'), false);
+assert.equal(modal.querySelector('a').href, 'https://www.youtube.com/watch?v=0e5yXxfchLA');
+modal.querySelector('a').focus();
+document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+assert.equal(document.activeElement, modal.querySelector('.video-modal-close'), 'le focus reste dans la modale');
+await React.act(async () => document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+assert.equal(reviewsNode.querySelector('.video-modal'), null);
+assert.equal(document.body.style.overflow, previousOverflow);
+assert.equal(document.activeElement, blackPoster, 'Échap rend le focus au bouton déclencheur');
+
+const blackAction = reviewsNode.querySelector('#black-flag-resynced-video .video-review-card-action');
+blackAction.focus();
+await React.act(async () => blackAction.click());
+modal = reviewsNode.querySelector('.video-modal');
+await React.act(async () => modal.querySelector('.video-modal-close').click());
+assert.equal(document.activeElement, blackAction, 'le bouton de fermeture rend aussi le focus');
+await React.act(async () => blackAction.click());
+modal = reviewsNode.querySelector('.video-modal');
+await React.act(async () => modal.click());
+assert.equal(reviewsNode.querySelector('.video-modal'), null, 'un clic sur le fond ferme la modale');
+assert.equal(document.activeElement, blackAction);
+
 await React.act(async () => reviewsRoot.unmount());
 reviewsNode.remove();
 seoDom.window.close();
@@ -486,4 +558,4 @@ delete globalThis.window;
 delete globalThis.document;
 delete globalThis.IS_REACT_ACT_ENVIRONMENT;
 
-console.log('Reviews Rayman, Phantom Blade Zero, Ace Combat 8 et MW4 : cartes homogènes, traductions, repli français des tests non traduits, review vidéo sur la page Tests, bandes-annonces, vidéos officielles, galeries, crédits, SEO et recherche OK.');
+console.log('Reviews Rayman, Phantom Blade Zero, Ace Combat 8, MW4 et Black Flag : ordre, traductions, lecteurs, modale, galeries, crédits, SEO et recherche OK.');

@@ -97,7 +97,7 @@ export const gameTests = [
     verdictTitle: 'LA MAGIE EST DE RETOUR',
     verdictText: 'Précis, généreux et toujours aussi drôle : Rayman modernise sa formule sans perdre son âme. J’aurais compris l’envie d’une refonte plus ambitieuse, mais le plaisir est intact.',
     // La review de Chaft est distincte de la bande-annonce officielle Ubisoft.
-    reviewVideo: { id: 'TeSl9ltABP8', channel: 'Let’s Play Official', sharedAt: 113 },
+    reviewVideo: { id: 'TeSl9ltABP8', channel: 'Let’s Play Official' },
     video: { id: 'w3JsAX5cuho', label: 'Présentation officielle du jeu', channel: 'Ubisoft' },
   },
   {

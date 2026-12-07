@@ -1,9 +1,10 @@
 /**
- * Vérifie le bandeau de la page Tests dans un vrai navigateur, avant et après activation.
- * Les réponses YouTube sont simulées : le contrôle ne lit pas le flux distant.
+ * Vérifie les reviews Rayman et Black Flag dans un vrai navigateur, sur la
+ * page Tests et dans l'article. YouTube est simulé : aucun flux distant n'est lu.
  *
  * npm run check:reviews-feature
  * REVIEWS_TEST_CHROMIUM=/chemin/vers/chromium npm run check:reviews-feature
+ * REVIEWS_TEST_CASE=320-en npm run check:reviews-feature  # une configuration
  */
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -15,7 +16,16 @@ import serverlessChromium, { inflate } from '@sparticuz/chromium';
 import { thumbFallbackChain } from '../src/lib/videoThumbnails.js';
 
 const thumbChain = thumbFallbackChain('TeSl9ltABP8');
+const blackFlagThumbChain = thumbFallbackChain('0e5yXxfchLA');
 const fakeThumbnail = await readFile(new URL('../public/reviews/rayman-legends-retold.webp', import.meta.url));
+const fakeBlackThumbnail = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"><rect width="1280" height="720" fill="#1e3951"/><text x="80" y="150" fill="white" font-size="55">Aperçu YouTube simulé</text></svg>');
+// Les faux lecteurs mémorisent les commandes de pause envoyées par le site.
+const fakePlayer = `<!doctype html><title>Lecteur simulé</title><script>
+  window.__ytCommands = [];
+  window.addEventListener('message', (event) => {
+    try { window.__ytCommands.push(typeof event.data === 'string' ? JSON.parse(event.data) : event.data); } catch {}
+  });
+</script>`;
 const require = createRequire(import.meta.url);
 const server = await createServer({
   logLevel: 'error',
@@ -48,20 +58,24 @@ try {
     { width: 1440, height: 900, lang: 'fr', theme: 'dark', mobile: false },
     { width: 768, height: 1024, lang: 'en', theme: 'light', mobile: false },
     { width: 844, height: 390, lang: 'fr', theme: 'light', mobile: true },
-    { width: 601, height: 960, lang: 'fr', theme: 'light', mobile: false, thumbnail: 'next-quality' },
+    { width: 601, height: 960, lang: 'fr', theme: 'light', mobile: false, thumbnail: 'next-quality', blackThumbnail: 'next-quality' },
     { width: 600, height: 960, lang: 'en', theme: 'dark', mobile: true, thumbnail: 'offline' },
     { width: 390, height: 844, lang: 'fr', theme: 'dark', mobile: true },
     { width: 320, height: 720, lang: 'en', theme: 'light', mobile: true },
-    { width: 390, height: 844, lang: 'ar', theme: 'dark', mobile: true },
+    { width: 390, height: 844, lang: 'ar', theme: 'dark', mobile: true, blackThumbnail: 'offline' },
     { width: 320, height: 720, lang: 'ar', theme: 'light', mobile: true },
   ];
   const expected = {
-    fr: { kicker: /DERNIER TEST VIDÉO/, play: /REGARDER LE TEST VIDÉO/, byline: /PAR CHAFT/, read: /LIRE LE TEST ÉCRIT/ },
-    en: { kicker: /LATEST VIDEO REVIEW/, play: /WATCH THE VIDEO REVIEW/, byline: /BY CHAFT/, read: /READ THE WRITTEN REVIEW/ },
-    ar: { kicker: /أحدث مراجعة بالفيديو/, play: /شاهد المراجعة بالفيديو/, byline: /بقلم شافت/, read: /اقرأ المراجعة المكتوبة/ },
+    fr: { kicker: /DERNIER TEST VIDÉO/, play: /REGARDER LE TEST VIDÉO/, byline: /PAR CHAFT/, read: /LIRE LE TEST ÉCRIT/, start: /Lecture à partir de/, full: /Voir depuis le début/, card: /Graphismes, combats navals et exploration/, video: /TEST VIDÉO/, score: '8,5', youtube: /VOIR SUR YOUTUBE/, close: /Fermer la vidéo/ },
+    en: { kicker: /LATEST VIDEO REVIEW/, play: /WATCH THE VIDEO REVIEW/, byline: /BY CHAFT/, read: /READ THE WRITTEN REVIEW/, start: /Starts at/, full: /Watch from the beginning/, card: /Graphics, naval combat and exploration/, video: /VIDEO REVIEW/, score: '8.5', youtube: /WATCH ON YOUTUBE/, close: /Close the video/ },
+    ar: { kicker: /أحدث مراجعة بالفيديو/, play: /شاهد المراجعة بالفيديو/, byline: /بقلم شافت/, read: /اقرأ المراجعة المكتوبة/, start: /يبدأ الفيديو عند/, full: /شاهد من البداية/, card: /الرسوم والمعارك البحرية والاستكشاف/, video: /مراجعة فيديو/, score: '8,5', youtube: /شاهد على يوتيوب/, close: /إغلاق الفيديو/ },
   };
 
-  for (const test of cases) {
+  const selectedCases = process.env.REVIEWS_TEST_CASE
+    ? cases.filter(({ width, lang }) => `${width}-${lang}` === process.env.REVIEWS_TEST_CASE)
+    : cases;
+  assert.ok(selectedCases.length, 'aucune configuration ne correspond à REVIEWS_TEST_CASE');
+  for (const test of selectedCases) {
     const { width, height, lang, theme, mobile } = test;
     const context = await browser.newContext({
       viewport: { width, height }, isMobile: mobile, hasTouch: mobile, reducedMotion: 'reduce',
@@ -69,6 +83,7 @@ try {
     const page = await context.newPage();
     const errors = [];
     const thumbRequests = [];
+    const blackThumbRequests = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await context.addInitScript(({ lang: language, theme: color }) => {
       localStorage.setItem('letsplay-lang', language);
@@ -84,8 +99,15 @@ try {
         }
         return route.fulfill({ status: 200, contentType: 'image/webp', body: fakeThumbnail });
       }
+      if (blackFlagThumbChain.includes(url.href)) {
+        blackThumbRequests.push(url.href);
+        if (test.blackThumbnail === 'offline' || (test.blackThumbnail === 'next-quality' && url.href === blackFlagThumbChain[0])) {
+          return route.fulfill({ status: 404, body: '' });
+        }
+        return route.fulfill({ status: 200, contentType: 'image/svg+xml', body: fakeBlackThumbnail });
+      }
       if (url.hostname === 'www.youtube.com' && url.pathname.startsWith('/embed/')) {
-        return route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>Lecteur simulé</title>' });
+        return route.fulfill({ status: 200, contentType: 'text/html', body: fakePlayer });
       }
       return route.abort();
     });
@@ -145,6 +167,12 @@ try {
       assert.deepEqual(writtenCards, [
         'phantom-blade-zero', 'ace-combat-8-wings-of-theve', 'call-of-duty-modern-warfare-4',
       ].map((slug) => `${base}reviews/${slug}`), 'les autres tests écrits restent accessibles, sans carte Rayman en double');
+      const cardOrder = await page.locator('.written-review-list > article').evaluateAll((cards) => cards.map((card) => (
+        card.querySelector('.written-review-link')?.getAttribute('href') || card.id
+      )));
+      assert.deepEqual(cardOrder, [
+        ...writtenCards, 'black-flag-resynced-video',
+      ], 'la review vidéo Black Flag suit immédiatement MW4');
       assert.equal(await page.locator('.video-review-feature').count(), 1, 'un seul bandeau Rayman');
       assert.ok(await feature.evaluate((element) => element.compareDocumentPosition(document.querySelector('.written-review-list')) & Node.DOCUMENT_POSITION_FOLLOWING),
         'le bandeau est placé avant les tests écrits');
@@ -152,6 +180,9 @@ try {
       for (const selector of ['#short-review', '#dossiers-tests', '#reels-tests']) {
         assert.equal(await page.locator(selector).count(), 1, `${selector} reste disponible`);
       }
+      assert.equal(await page.locator('#short-review iframe[src*="WpurJcfnHHs"]').count(), 1, 'le Short reste distinct');
+      assert.equal(await page.locator('#black-flag iframe[src*="0e5yXxfchLA"]').count(), 1, 'le dossier Black Flag reste présent');
+      assert.equal(await page.locator('#tcl-c6k iframe[src*="-kgkZrP5LrI"]').count(), 1, 'le dossier TCL reste présent');
 
       const before = await feature.evaluate((element) => {
         const rect = (selector) => {
@@ -174,13 +205,15 @@ try {
       const youtubeLinks = await feature.locator('.review-video-links a').evaluateAll((links) => links.map((link) => ({
         url: link.href, target: link.target, rel: link.rel,
       })));
-      assert.equal(youtubeLinks.length, 2);
-      const at = new URL(youtubeLinks[0].url);
-      const full = new URL(youtubeLinks[1].url);
-      assert.equal(at.searchParams.get('v'), 'TeSl9ltABP8');
-      assert.equal(at.searchParams.get('t'), '113s');
+      assert.equal(youtubeLinks.length, 1, 'un seul lien Rayman, vers le début');
+      const full = new URL(youtubeLinks[0].url);
       assert.equal(full.searchParams.get('v'), 'TeSl9ltABP8');
       assert.equal(full.searchParams.has('t'), false);
+      assert.equal(full.searchParams.has('start'), false);
+      assert.match(await feature.locator('.review-video-links').innerText(), expected[lang].full);
+      assert.doesNotMatch(await feature.innerText(), /1:53/);
+      assert.doesNotMatch(await feature.innerText(), expected[lang].start);
+      assert.doesNotMatch(await poster.getAttribute('aria-label'), /1:53/);
       assert.ok(youtubeLinks.every((link) => link.target === '_blank' && link.rel.includes('noopener')));
 
       // Tactile sur téléphone, clavier sur ordinateur : dans les deux cas le
@@ -196,7 +229,7 @@ try {
       assert.ok((await feature.getAttribute('class')).includes('is-activated'));
       const embed = new URL(await feature.locator('iframe').getAttribute('src'));
       assert.equal(embed.pathname, '/embed/TeSl9ltABP8');
-      assert.equal(embed.searchParams.get('start'), '113');
+      assert.equal(embed.searchParams.has('start'), false, 'Rayman démarre au début');
       assert.equal(embed.searchParams.get('autoplay'), '1');
       assert.equal(embed.searchParams.get('enablejsapi'), '1');
       const after = await frame.boundingBox();
@@ -217,9 +250,146 @@ try {
       }
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
 
+      const raymanPlayer = await (await feature.locator('iframe').elementHandle()).contentFrame();
+      await raymanPlayer.waitForFunction(() => Array.isArray(window.__ytCommands));
+      const blackCard = page.locator('#black-flag-resynced-video');
+      const blackPoster = blackCard.locator('.video-review-card-poster');
+      const blackAction = blackCard.locator('.video-review-card-action');
+      const directLink = blackCard.locator('.video-review-card-youtube');
+      await blackCard.scrollIntoViewIfNeeded();
+      await blackPoster.waitFor({ state: 'visible' });
+      if (test.blackThumbnail === 'offline') {
+        await blackPoster.locator('.video-thumb-fallback').waitFor({ state: 'visible' });
+        assert.deepEqual([...new Set(blackThumbRequests)], blackFlagThumbChain, 'repli graphique si toutes les miniatures Black Flag échouent');
+      } else {
+        const expectedThumb = blackFlagThumbChain[test.blackThumbnail === 'next-quality' ? 1 : 0];
+        await page.waitForFunction((src) => {
+          const image = document.querySelector('#black-flag-resynced-video .video-review-card-poster img');
+          return image?.src === src && image.complete && image.naturalWidth > 0;
+        }, expectedThumb);
+        assert.deepEqual([...new Set(blackThumbRequests)], blackFlagThumbChain.slice(0, test.blackThumbnail === 'next-quality' ? 2 : 1));
+      }
+      assert.match(await blackCard.locator('h2').innerText(), /Assassin’s Creed Black Flag Resynced/);
+      assert.match(await blackCard.locator('p').innerText(), expected[lang].card);
+      assert.match(await blackCard.locator('.written-review-kicker').innerText(), expected[lang].video);
+      assert.equal((await blackCard.locator('.written-review-score strong').innerText()).replace(/\s/g, ''), `${expected[lang].score}/10`);
+      assert.match(await blackPoster.getAttribute('aria-label'), expected[lang].play);
+      assert.equal(await blackPoster.getAttribute('aria-haspopup'), 'dialog');
+      assert.match(await directLink.innerText(), expected[lang].youtube);
+      assert.equal(await directLink.getAttribute('href'), 'https://www.youtube.com/watch?v=0e5yXxfchLA');
+      assert.equal(await blackCard.locator('iframe').count(), 0, 'la carte ne charge le lecteur qu’au clic');
+      const cardLayout = await blackCard.evaluate((element) => {
+        const outside = [...element.querySelectorAll('h2, p, .written-review-meta, button, a')]
+          .filter((node) => node.scrollWidth > node.clientWidth + 2 || node.scrollHeight > node.clientHeight + 2)
+          .map((node) => node.className || node.tagName);
+        return { outside, overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 };
+      });
+      assert.deepEqual(cardLayout.outside, [], 'aucun texte de la carte vidéo n’est coupé');
+      assert.equal(cardLayout.overflow, false, 'la carte vidéo ne déborde pas');
+      if (width <= 380) {
+        const titleLines = await blackCard.locator('h2').evaluate((element) => element.clientHeight / parseFloat(getComputedStyle(element).lineHeight));
+        assert.ok(titleLines < 3.2, 'le titre complet tient sur trois lignes au petit format');
+      }
+      if (width <= 450) {
+        const badges = await blackCard.evaluate((element) => {
+          const score = element.querySelector('.written-review-score').getBoundingClientRect().toJSON();
+          const play = element.querySelector('.video-review-card-play').getBoundingClientRect().toJSON();
+          const overlap = score.left < play.right && score.right > play.left && score.top < play.bottom && score.bottom > play.top;
+          return { score, play, overlap };
+        });
+        assert.equal(badges.overlap, false, `la note ne masque pas le bouton de lecture sur téléphone : ${JSON.stringify(badges)}`);
+      }
+      for (const control of [blackPoster, blackAction, directLink]) {
+        const box = await control.boundingBox();
+        assert.ok(box.width >= 44 && box.height >= 44, 'les commandes de la carte restent tactiles');
+      }
+
+      // Les deux boutons ouvrent le même lecteur ; leur focus doit être rendu.
+      const trigger = width === 768 || (width === 320 && lang === 'ar') ? blackAction : blackPoster;
+      const previousOverflow = await page.evaluate(() => document.body.style.overflow);
+      if (mobile) {
+        await trigger.tap();
+      } else {
+        await trigger.focus();
+        await page.keyboard.press('Enter');
+      }
+      const modal = page.locator('.video-modal');
+      await modal.locator('iframe').waitFor();
+      await page.waitForFunction(() => document.activeElement?.matches('.video-modal-close'));
+      assert.equal(await modal.getAttribute('role'), 'dialog');
+      assert.equal(await modal.getAttribute('aria-modal'), 'true');
+      assert.match(await modal.getAttribute('aria-label'), expected[lang].video);
+      assert.match(await modal.getAttribute('aria-label'), /Black Flag Resynced/);
+      assert.match(await modal.locator('.video-modal-close').getAttribute('aria-label'), expected[lang].close);
+      assert.equal(await page.evaluate(() => document.body.style.overflow), 'hidden');
+      const blackEmbed = new URL(await modal.locator('iframe').getAttribute('src'));
+      assert.equal(blackEmbed.pathname, '/embed/0e5yXxfchLA');
+      assert.equal(blackEmbed.searchParams.has('start'), false);
+      assert.equal(blackEmbed.searchParams.get('autoplay'), '1');
+      assert.equal(blackEmbed.searchParams.get('enablejsapi'), '1');
+      assert.equal(await modal.locator('a').getAttribute('href'), 'https://www.youtube.com/watch?v=0e5yXxfchLA');
+      const modalPlayer = await (await modal.locator('iframe').elementHandle()).contentFrame();
+      await modalPlayer.waitForFunction(() => Array.isArray(window.__ytCommands));
+      await raymanPlayer.waitForFunction(() => window.__ytCommands.some((command) => command?.func === 'pauseVideo'));
+      assert.equal(await modalPlayer.evaluate(() => window.__ytCommands.some((command) => command?.func === 'pauseVideo')), false,
+        'la pause des lecteurs précédents ne coupe pas le nouveau lecteur');
+      const modalBox = await modal.locator('.video-modal-box').boundingBox();
+      const modalPlayerBox = await modal.locator('.video-modal-player').boundingBox();
+      const modalCloseBox = await modal.locator('.video-modal-close').boundingBox();
+      assert.ok(modalBox.x >= 0 && modalBox.y >= 0 && modalBox.x + modalBox.width <= width + 1 && modalBox.y + modalBox.height <= height + 1,
+        'la modale tient dans le viewport');
+      assert.ok(modalPlayerBox.width >= 200 && modalPlayerBox.height >= 200, `lecteur Black Flag utilisable (${modalPlayerBox.width}×${modalPlayerBox.height})`);
+      assert.ok(modalPlayerBox.x >= modalBox.x - 1 && modalPlayerBox.x + modalPlayerBox.width <= modalBox.x + modalBox.width + 1,
+        `le lecteur tient dans la modale (${JSON.stringify({ modalBox, modalPlayerBox })})`);
+      assert.ok(modalCloseBox.y >= 0 && modalCloseBox.y + modalCloseBox.height <= height, 'bouton de fermeture visible');
+      assert.ok(modalCloseBox.width >= 44 && modalCloseBox.height >= 44, 'bouton de fermeture tactile');
+      const contrast = await modal.evaluate((element) => {
+        const rgb = (color) => color.match(/[\d.]+/g).slice(0, 3).map((value) => {
+          const v = Number(value) / 255;
+          return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+        });
+        const luminance = (color) => {
+          const [r, g, b] = rgb(color);
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const foreground = luminance(getComputedStyle(element.querySelector('.video-modal-head strong')).color);
+        const background = luminance(getComputedStyle(element.querySelector('.video-modal-box')).backgroundColor);
+        return (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05);
+      });
+      assert.ok(contrast >= 4.5, `titre lisible dans la modale (${contrast.toFixed(2)}:1)`);
+      await page.keyboard.press('Shift+Tab');
+      assert.equal(await modal.locator('a').evaluate((element) => element === document.activeElement), true, 'Shift+Tab boucle dans la modale');
+      await page.keyboard.press('Tab');
+      assert.equal(await modal.locator('.video-modal-close').evaluate((element) => element === document.activeElement), true, 'Tab boucle dans la modale');
+      if (width === 768) await modal.locator('.video-modal-close').click();
+      else if (width === 844) await modal.click({ position: { x: 3, y: 3 } });
+      else await page.keyboard.press('Escape');
+      await modal.waitFor({ state: 'detached' });
+      assert.equal(await page.evaluate(() => document.body.style.overflow), previousOverflow);
+      assert.equal(await trigger.evaluate((element) => element === document.activeElement), true, 'la fermeture rend le focus au déclencheur');
+
       await feature.locator('.video-review-feature-link').click();
       await page.waitForURL(`**${base}reviews/rayman-legends-retold`);
-      await page.locator('#review-video .review-video-poster').waitFor();
+      const articleVideo = page.locator('#review-video');
+      const articlePoster = articleVideo.locator('.review-video-poster');
+      await articlePoster.waitFor();
+      assert.doesNotMatch(await articleVideo.innerText(), /1:53/);
+      assert.doesNotMatch(await articleVideo.innerText(), expected[lang].start);
+      assert.doesNotMatch(await articlePoster.getAttribute('aria-label'), /1:53/);
+      assert.equal(await articleVideo.locator('.review-video-links a').count(), 1);
+      const articleYoutube = new URL(await articleVideo.locator('.review-video-links a').getAttribute('href'));
+      assert.equal(articleYoutube.searchParams.get('v'), 'TeSl9ltABP8');
+      assert.equal(articleYoutube.searchParams.has('t'), false);
+      if (mobile) await articlePoster.tap();
+      else {
+        await articlePoster.focus();
+        await page.keyboard.press('Enter');
+      }
+      await articleVideo.locator('iframe').waitFor();
+      const articleEmbed = new URL(await articleVideo.locator('iframe').getAttribute('src'));
+      assert.equal(articleEmbed.pathname, '/embed/TeSl9ltABP8');
+      assert.equal(articleEmbed.searchParams.has('start'), false, 'le lecteur de l’article démarre aussi au début');
+      assert.equal(articleEmbed.searchParams.get('autoplay'), '1');
       assert.ok(await page.locator('.article-video--trailer iframe[src*="w3JsAX5cuho"]').count(), 'la bande-annonce Ubisoft reste distincte');
       await page.goto(`${address}${base}actus`, { waitUntil: 'domcontentloaded' });
       await page.locator('.actus-card').first().waitFor();
@@ -227,7 +397,7 @@ try {
       assert.deepEqual(rubriques, ['news', 'reviews', 'dossiers', 'dz-dev'].map((route) => `${base}${route}`));
       assert.equal(await page.locator('.video-review-feature').count(), 0, 'le bandeau ne reste pas sur Actus');
       assert.deepEqual(errors, [], 'aucune erreur JavaScript');
-      console.log(`  OK ${width}×${height} ${lang.toUpperCase()} ${theme} : bandeau Tests, lecteur, cartes et rubriques Actus`);
+      console.log(`  OK ${width}×${height} ${lang.toUpperCase()} ${theme} : Rayman au début, carte et modale Black Flag, rubriques conservées`);
     } finally {
       await context.close();
     }

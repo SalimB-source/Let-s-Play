@@ -32,6 +32,22 @@
 .written-review-meta span:first-child{color:var(--cyan)}
 .written-review-read{display:inline-flex;align-items:center;gap:10px;margin-top:24px;padding-bottom:6px;border-bottom:1px solid var(--yellow-ink);color:var(--yellow-ink);font:700 11px var(--mono);letter-spacing:.14em}
 .written-review-link:hover .written-review-read{color:var(--cyan);border-color:var(--cyan)}
+/* La review vidéo utilise la même carte, avec deux commandes distinctes :
+   lecture dans la modale et lien YouTube si l'intégration ne fonctionne pas. */
+.video-review-card-poster{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:#0b0d1e;cursor:pointer}
+.video-review-card-poster:hover img{transform:scale(1.04)}
+.video-review-card-poster:focus-visible{z-index:3;outline:3px solid var(--yellow);outline-offset:-4px}
+.video-review-card-poster .video-thumb-fallback{border:0;background:linear-gradient(135deg,#142a40,#101323 65%,#43276b)}
+.video-review-card-poster .video-thumb-fallback-mark,.video-review-card-poster .video-thumb-fallback-label{display:none}
+.video-review-card-play{position:absolute;z-index:1;top:50%;left:50%;display:grid;place-items:center;width:56px;height:56px;padding-inline-start:3px;transform:translate(-50%,-50%);border:1px solid rgba(255,255,255,.8);border-radius:50%;background:var(--yellow);box-shadow:0 8px 32px rgba(0,0,0,.45);color:#10142b;font-size:19px}
+.video-review-card .written-review-score,.video-review-card .written-review-image-credit{pointer-events:none}
+.video-review-card h2{overflow-wrap:anywhere}
+.video-review-card .written-review-copy > p{display:block;overflow:visible;-webkit-line-clamp:unset}
+.video-review-card-action{min-height:44px;padding:0 0 6px;border:0;border-bottom:1px solid var(--yellow-ink);background:none;cursor:pointer;text-align:start}
+.video-review-card-action:hover{color:var(--cyan);border-color:var(--cyan)}
+.video-review-card-youtube{display:inline-flex;align-items:center;gap:5px;min-height:44px;margin-top:4px;color:var(--ink);font:700 11px/1.5 var(--body);text-decoration:underline;text-decoration-color:var(--cyan);text-underline-offset:3px}
+.video-review-card-youtube:hover{color:var(--cyan)}
+.video-review-card-action:focus-visible,.video-review-card-youtube:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 .written-review-section + .short-review-section{padding-top:56px}
 .written-review-pending{display:grid;place-items:center;min-height:220px;padding:28px;color:var(--muted);text-align:center}
 .review-translation-status{min-height:50vh;padding-top:150px;padding-bottom:60px;color:var(--muted)}
@@ -74,8 +90,16 @@
   .written-review-copy > p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;font-size:11.5px;line-height:1.45}
   .written-review-meta{gap:4px 8px;margin-top:10px;font-size:7.5px;letter-spacing:.05em}
   .written-review-read{gap:5px;margin-top:10px;padding-bottom:4px;font-size:8px;letter-spacing:.08em}
+  .video-review-card-play{width:42px;height:42px;font-size:15px}
+  .video-review-card-action{font-size:10px;letter-spacing:.02em}
+  .video-review-card-youtube{font-size:10px}
   .written-review-section + .short-review-section{padding-top:45px}
   .article-heading.article-heading-compact h1{font-size:clamp(24px,7.2vw,36px)}
+}
+/* Sur les petites vignettes, éloigner la lecture de la pastille de note. */
+@media(max-width:450px), (hover:none) and (pointer:coarse) and (max-device-width:600px) and (orientation:portrait){
+  .video-review-card-play{left:75%}
+  [dir='rtl'] .video-review-card-play{left:25%}
 }
 /* Sous 380 px (petits téléphones), la double colonne reste tenable : on
    resserre les gouttières et on coupe l'accroche à trois lignes. */
@@ -83,10 +107,11 @@
   .written-review-list{gap:10px}
   .written-review-copy{padding:10px}
   .written-review-copy h2{font-size:15px}
+  .video-review-card h2{font-size:14px}
   .written-review-copy > p{-webkit-line-clamp:3;font-size:11px}
   .written-review-meta{font-size:7px}
 }
 @media(prefers-reduced-motion:reduce){
   .written-review-image img{transition:none}
-  .written-review-link:hover .written-review-image img{transform:none}
+  .written-review-link:hover .written-review-image img,.video-review-card-poster:hover img{transform:none}
 }
