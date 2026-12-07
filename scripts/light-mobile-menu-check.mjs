@@ -2,11 +2,11 @@
  * Contrôle du menu mobile en thème clair — `npm run check:light-mobile-menu`.
  *
  * Pourquoi : en thème clair, le tiroir plein écran ouvert par le burger
- * (≤ 800 px) est une surface CLAIRE (`#f7f8fc`), alors que la barre qu'il
- * ouvre reste violette. Les règles « île violette » de theme.css (sections 6
- * et 6bis) emploient des sélecteurs descendants qui repassent aussi sur le
- * tiroir : une encre blanche y restait posée sur le panneau clair — libellés,
- * numéros, recherche et boutons tombaient à 1,1:1, le menu devenait illisible.
+ * (≤ 800 px) est une surface CLAIRE (`#f7f8fc`), et la barre qui le porte est
+ * le verre blanc de theme.css (§6). Les règles de l'île (sections 6, 6bis et
+ * 14) emploient des sélecteurs descendants qui repassent aussi sur le tiroir :
+ * une encre blanche y restait posée sur le panneau clair — libellés, numéros,
+ * recherche et boutons tombaient à 1,1:1, le menu devenait illisible.
  * Rien ne le signalait : `check:light-news` n'applique pas les requêtes média
  * (il ne voit que le format bureau) et `check:phone-css` ne mesure que la
  * forme des media queries, pas les couleurs.
@@ -277,7 +277,7 @@ for (const [selector, label] of PROBES) {
   for (const el of els) {
     const ink = parseColor(window.getComputedStyle(el).color);
     /* Le burger (z-index 1002) est peint AU-DESSUS du tiroir (z-index 1000) :
-       son fond visuel est le tiroir, pas l'île violette de ses ancêtres. */
+       son fond visuel est le tiroir, pas le verre de l'île au-dessus. */
     const overDrawer = selector === '.menu-button.open';
     const bg = overDrawer
       ? backgroundOf(window, el, {

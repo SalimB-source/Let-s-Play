@@ -581,34 +581,47 @@
 [data-theme='light'] .search-form{box-shadow:var(--shadow-md)}
 [data-theme='light'] .article-reaction{background:var(--panel-2)}
 
-/* ============ 6. NAVIGATION, MENUS — GLASS ISLAND CLAIR ============ */
-/* En thème clair, l'île passe au violet de marque #4f3494 ; le wordmark blanc
-   et les commandes gardent un contraste net. */
+/* ============ 6. NAVIGATION, MENUS — GLASS ISLAND CLAIRE ============ */
+/* En thème clair, l'île est un VERRE BLANC : voile laiteux légèrement
+   translucide (≈88 %), flou du fond + saturation — le même dessin que le
+   verre sombre de styles.css, transposé sur papier. La page transparaît
+   derrière la barre (héros, photos, cartes) sans jamais disputer la lisibilité
+   : à 0,88 sur le fond clair (#f7f8fc), le pire des fonds traversants
+   (le héros sombre) donne encore ≈ 0,80 de luminance sous l'encre.
+   Les commandes posées dessus reprennent donc l'encre SOMBRE de la page
+   (cf. §6bis, qui remplace l'ancienne hypothèse d'une île violette). */
 [data-theme='light'] .nav,
 [data-theme='light'] .nav.scrolled,
 [data-theme='light'] .nav.nav-home,
 [data-theme='light'] .nav.nav-home.scrolled{
-  background:#4f3494;
-  backdrop-filter:blur(18px) saturate(1.25);
-  -webkit-backdrop-filter:blur(18px) saturate(1.25);
-  border:1px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.88);
+  backdrop-filter:blur(20px) saturate(1.4);
+  -webkit-backdrop-filter:blur(20px) saturate(1.4);
+  border:1px solid rgba(255,255,255,.72);
   border-radius:999px;
-  box-shadow:0 10px 30px -14px rgba(48,31,100,.42), 0 4px 12px -6px rgba(48,31,100,.28), inset 0 1px 0 rgba(255,255,255,.18);
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 10px 30px -14px rgba(48,31,100,.22), 0 4px 12px -6px rgba(48,31,100,.14);
 }
 [data-theme='light'] .nav.scrolled{
-  background:#4f3494;
-  box-shadow:0 16px 40px -16px rgba(48,31,100,.48), 0 6px 16px -8px rgba(48,31,100,.32);
+  background:rgba(255,255,255,.9);
+  border-color:rgba(255,255,255,.8);
+  box-shadow:0 1px 0 rgba(255,255,255,.95) inset, 0 16px 40px -16px rgba(48,31,100,.26), 0 6px 16px -8px rgba(48,31,100,.18);
 }
+/* Sur l'accueil, le héros est une photo sombre plein cadre : la barre lisible
+   au-dessus de la photo demande un voile un peu plus dense (≈93 %). */
 [data-theme='light'] .nav.nav-home{
-  background:#4f3494;
+  background:rgba(255,255,255,.93);
+  border-color:rgba(255,255,255,.78);
+}
+[data-theme='light'] .nav.nav-home.scrolled{
+  background:rgba(255,255,255,.94);
 }
 [data-theme='light'] .nav-primary{
-  background:rgba(255,255,255,.12);
-  border-color:rgba(255,255,255,.2);
+  background:rgba(86,70,190,.05);
+  border-color:rgba(86,70,190,.08);
 }
 [data-theme='light'] .nav-primary a{color:rgba(35,32,70,.72)}
 [data-theme='light'] .nav-primary a:hover{color:var(--ink);background:rgba(86,70,190,.08)}
-/* Sur la pilule jaune, l'onglet courant garde une encre violette lisible. */
+/* L'onglet courant garde la pastille jaune de la marque, encre violette. */
 [data-theme='light'] .nav-primary a.active{
   color:var(--violet);
   background:var(--yellow);
@@ -666,11 +679,11 @@
   [data-theme='light'] .nav.scrolled,
   [data-theme='light'] .nav.nav-home,
   [data-theme='light'] .nav.nav-home.scrolled{
-    background:#4f3494;
-    backdrop-filter:none;
-    -webkit-backdrop-filter:none;
+    background:rgba(255,255,255,.92);
+    backdrop-filter:blur(18px) saturate(1.3);
+    -webkit-backdrop-filter:blur(18px) saturate(1.3);
     border:0;
-    border-bottom:1px solid rgba(255,255,255,.24);
+    border-bottom:1px solid rgba(86,70,190,.14);
     border-radius:0;
     box-shadow:none;
   }
@@ -763,9 +776,10 @@
 [data-theme='light'] .nav .nav-primary a.active,
 [data-theme='light'] .nav .nav-primary a.active:hover{color:var(--violet) !important}
 /* Survol des boutons de compte : le jaune ne vaut que sur les surfaces
-   claires hors barre. Dans l'île (violette dans les deux formats), le survol
-   reste clair — sinon « S'inscrire » jaune sur jaune. */
-[data-theme='light'] .nav-logout ~ .nav-account.nav-login:hover{background:rgba(255,214,25,.16);color:var(--ink)}
+   claires hors barre. Dans l'île (« verre clair » aux deux formats, §6), le
+   survol garde la teinte de verre teinté — sinon « S'inscrire » jaune sur
+   jaune. */
+[data-theme='light'] .nav-logout ~ .nav-account.nav-login:hover{background:rgba(86,70,190,.11);color:var(--ink)}
 
 /* Les liens d'accès au profil sont des actions explicites, pas des icônes :
    leur encre doit rester lisible sur les surfaces claires. */
@@ -786,8 +800,11 @@
 [data-theme='light'] .friends-avatar-dot,
 [data-theme='light'] .messages-avatar-dot{border-color:#ffffff}
 @media (max-width:800px), (hover:none) and (pointer:coarse) and (max-device-width:600px), (hover:none) and (pointer:coarse) and (orientation:portrait){
+  /* Le tiroir plein écran est clair (§15) : la barre qui le porte suit le même
+     verre blanc — bouger l'une sans l'autre laissait la barre violette au-
+     dessus d'un panneau blanc. Voir la requête « petit écran » du §6. */
   [data-theme='light'] .nav,
-  [data-theme='light'] .nav.open{background:#4f3494}
+  [data-theme='light'] .nav.open{background:rgba(255,255,255,.9)}
   [data-theme='light'] .nav-links{
     background:
       radial-gradient(900px 600px at 85% -10%, rgba(124,58,237,.09), transparent 60%),
@@ -841,18 +858,16 @@
 }
 [data-theme='light'] .messages-bubble.is-mine a{color:#fff}
 
-/* --- 7bis. L'ÎLE VIOLETTE — la messagerie habillée comme la nav ----------- */
-/* Sur papier, la fenêtre « Let’s Talk » (dock flottant + page /messages)
-   prend le violet de marque de la barre de navigation (#4f3494, section 6) :
-   même île, même bordure claire, même ombre violette — et, comme sur la
-   barre, une encre blanche. Ce choix raccorde la messagerie à la nav et
-   rend ses accents d'origine lisibles : jaune des badges et du bouton
-   d'envoi, vert « en ligne », rose des alertes et dégradé des bulles
-   « mine » tiennent le contraste sur le violet, pas sur du blanc.
-   La page autour (en-tête, onglets, note de démo) reste claire : seule
-   l'île change, comme pour la nav. */
+/* --- 7bis. L'ÎLE VIOLETTE DE LA MESSAGERIE -------------------------------- */
+/* La barre de navigation est passée au verre blanc (§6), mais la fenêtre
+   « Let’s Talk » (dock flottant + page /messages) garde, elle, le violet de
+   marque #4f3494 : c'est un aplat de marque porteur de blanc, et ses accents
+   d'origine — jaune des badges et du bouton d'envoi, vert « en ligne », rose
+   des alertes, dégradé des bulles « mine » — tiennent le contraste sur le
+   violet, pas sur du blanc. La page autour (en-tête, onglets, note de démo)
+   reste claire : seule l'île de la messagerie est violette. */
 
-/* Surfaces : exactement les valeurs de la barre (section 6). */
+/* Surfaces : violet de marque, bordure et ombre teintées. */
 [data-theme='light'] .social-launcher,
 [data-theme='light'] .social-panel,
 [data-theme='light'] .messages-page-list,
@@ -1318,12 +1333,12 @@
 [data-theme='light'] .nav-search-result.is-finished{filter:grayscale(.75) brightness(.97)}
 
 /* Le sélecteur généré (`[data-theme='light'] .nav-links a`) l'emporte sur la
-   couleur propre des boutons de compte — encres claires pour l'île violette de
-   la barre. Sur téléphone, le tiroir plein écran est une surface CLAIRE : ses
-   encres sont rétablies en fin de fichier (§15). Le bouton « S'inscrire » garde
-   son aplat jaune (encre sombre) dans les deux formats. */
+   couleur propre des boutons de compte. Sur le verre clair de la barre comme
+   dans le tiroir plein écran (surface CLAIRE, §15), l'encre est celle de la
+   page. Le bouton « S'inscrire » garde son aplat jaune (encre sombre) dans les
+   deux formats. */
 [data-theme='light'] .nav-links a.nav-account.nav-login,
-[data-theme='light'] .nav-links a.nav-account.nav-login:hover{color:#fff}
+[data-theme='light'] .nav-links a.nav-account.nav-login:hover{color:var(--ink)}
 [data-theme='light'] .nav-links a.nav-account.nav-register,
 [data-theme='light'] .nav-links a.nav-account.nav-register:hover{
   color:var(--ink);background-color:var(--yellow);border-color:var(--yellow);
@@ -1369,46 +1384,34 @@
 .theme-toggle:hover{border-color:rgba(255,255,255,.14);color:#fff;background:rgba(255,255,255,.10);transform:translateY(-1px)}
 .theme-toggle-icon{flex:none;display:block}
 .theme-toggle-label{display:none}
-/* En thème clair, l’île de navigation reste VIOLETTE (voir §6) : les
-   commandes posées dessus gardent donc une encre claire. Les teintes « encre »
-   (var(--muted), var(--ink)) sont calibrées pour le fond clair de la page :
-   sur le violet, elles tombaient à 1,5:1 — la langue et le thème devenaient
-   quasi invisibles. On garde le même dessin qu’en thème sombre. */
-/* Les commandes de l'île claire (langue, thème, menu, liens, recherche,
-   compte) sont regroupées dans la section « 6bis » plus bas. */
-/* Même règle pour le reste du chrome posé sur l'île : bouton du menu et
-   entrées de navigation. Les encres « clair » (var(--ink), var(--cyan)…
-   assombris pour la page) y étaient illisibles.
-   NB : le tiroir plein écran du format téléphone n'est PAS sur l'île (il est
-   clair en thème clair) — ses encres sont rétablies en §15, fin de fichier. */
+/* En thème clair, l’île de navigation est un VERRE BLANC (voir §6) : les
+   commandes posées dessus prennent l'encre sombre de la page. Ce bloc décrit
+   l'état de REPOS ; les sections 6bis (commandes isolées) et 14 (desktop)
+   donnent les états survol / ouvert. Voir 6bis pour le raisonnement complet. */
 [data-theme='light'] .menu-button{
-  background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.22);color:rgba(255,255,255,.92);
+  background:rgba(86,70,190,.06);border-color:rgba(86,70,190,.14);color:var(--muted);
 }
-[data-theme='light'] .menu-button .dash{color:#a5f3fc}
-[data-theme='light'] .menu-button .dash.open{color:var(--yellow)}
+[data-theme='light'] .menu-button .dash{color:var(--cyan)}
+[data-theme='light'] .menu-button .dash.open{color:var(--yellow-ink)}
 [data-theme='light'] .nav-links-inner .nav-primary a,
 [data-theme='light'] .nav .nav-primary a{
-  color:rgba(255,255,255,.9);
+  color:rgba(35,32,70,.78);
 }
-[data-theme='light'] .nav .nav-primary a:hover{color:#fff}
-[data-theme='light'] .nav .nav-primary a.active{color:var(--yellow)}
-[data-theme='light'] .nav-link-num{color:#a5f3fc}
+[data-theme='light'] .nav .nav-primary a:hover{color:var(--ink)}
+[data-theme='light'] .nav .nav-primary a.active{color:var(--violet)}
+[data-theme='light'] .nav-link-num{color:var(--cyan)}
 [data-theme='light'] .nav-primary a:hover .nav-link-num,
-[data-theme='light'] .nav-primary a.active .nav-link-num{color:var(--yellow)}
-[data-theme='light'] .nav-link-desc{color:rgba(255,255,255,.62)}
-[data-theme='light'] .nav-link-arrow{color:rgba(255,255,255,.7);border-color:rgba(255,255,255,.18)}
-[data-theme='light'] .mobile-menu-footer,
-[data-theme='light'] .mobile-menu-footer a,
-[data-theme='light'] .mobile-menu-footer-label{color:rgba(255,255,255,.7)}
-[data-theme='light'] .mobile-menu-footer-dot{color:var(--yellow)}
+[data-theme='light'] .nav-primary a.active .nav-link-num{color:var(--yellow-ink)}
+[data-theme='light'] .nav-link-desc{color:var(--dim)}
+[data-theme='light'] .nav-link-arrow{color:var(--dim);border-color:var(--line)}
 [data-theme='light'] .nav .nav-search{
-  background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.22);
+  background:rgba(86,70,190,.06);border-color:rgba(86,70,190,.14);
 }
-[data-theme='light'] .nav .nav-search input{color:#fff}
-[data-theme='light'] .nav .nav-search input::placeholder{color:rgba(255,255,255,.62)}
-[data-theme='light'] .nav .nav-search-icon{color:rgba(255,255,255,.6)}
+[data-theme='light'] .nav .nav-search input{color:var(--ink)}
+[data-theme='light'] .nav .nav-search input::placeholder{color:rgba(35,32,70,.45)}
+[data-theme='light'] .nav .nav-search-icon{color:var(--dim)}
 [data-theme='light'] .nav .nav-search-kbd{
-  color:rgba(255,255,255,.72);border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.10);
+  color:rgba(35,32,70,.72);border-color:rgba(86,70,190,.18);background:rgba(255,255,255,.72);
 }
 /* Le panneau déroulant, lui, est un vrai panneau clair : on rétablit ses
    couleurs sombres par-dessus l'île. */
@@ -1418,13 +1421,10 @@
   box-shadow:0 22px 44px -18px rgba(28,24,72,.3);
 }
 [data-theme='light'] .nav-submenu-label{color:var(--ink)}
-[data-theme='light'] .nav-submenu-toggle{color:rgba(255,255,255,.7)}
+/* Le chevron « Actus » vit sur l'île, pas sur le panneau : encre de page. */
+[data-theme='light'] .nav-submenu-toggle{color:var(--dim)}
 [data-theme='light'] .nav-submenu-toggle:hover,
-[data-theme='light'] .nav-item--menu.is-open .nav-submenu-toggle{color:#fff}
-/* Le globe et la coche restent dans les tons clairs sur le violet. */
-[data-theme='light'] .nav .lang-switch-globe,
-[data-theme='light'] .nav .lang-switch-option.active .lang-switch-code,
-[data-theme='light'] .nav .lang-switch-check{color:#a5f3fc}
+[data-theme='light'] .nav-item--menu.is-open .nav-submenu-toggle{color:var(--ink)}
 [data-theme='light'] .lang-switch-menu{
   background:rgba(255,255,255,.99);border-color:var(--line);box-shadow:0 22px 44px -18px rgba(28,24,72,.28);
 }
@@ -1435,8 +1435,10 @@
 [data-theme='light'] .lang-switch-code{color:var(--violet)}
 [data-theme='light'] .lang-switch-option.active .lang-switch-code,
 [data-theme='light'] .lang-switch-check{color:#0e7490}
-/* Le globe vit dans le bouton, sur l’île violette — pas dans le panneau. */
-[data-theme='light'] .lang-switch-globe{color:#a5f3fc}
+/* Le globe vit dans le bouton, sur le verre clair de l'île : il prend la
+   teinte cyan du thème clair (l'ancienne teinte #a5f3fc était calibrée pour
+   le violet et tombait à 1,4:1 sur blanc). Fait par le sélecteur général de la
+   section 6bis ; rien à rétablir ici. */
 @media (max-width:800px), (hover:none) and (pointer:coarse) and (max-device-width:600px), (hover:none) and (pointer:coarse) and (orientation:portrait){
   .theme-toggle{width:100%;height:48px;justify-content:space-between;padding:0 14px;border-radius:10px}
   .theme-toggle-label{display:inline}
@@ -1445,93 +1447,103 @@
 
 
 /* ============ 6bis. L'ÎLE CLAIRE : SES COMMANDES ============ */
-/* L'île de navigation reste VIOLETTE en thème clair (§6), alors que la page,
-   elle, est blanche. Toutes les commandes posées dessus — sélecteur de langue,
-   bascule de thème et de menu, liens, recherche, boutons de compte — doivent
-   donc garder une encre CLAIRE : les teintes « encre » calibrées pour le fond
-   blanc (var(--ink), var(--muted), var(--cyan)…) y tombaient à 1,5:1, en
-   dessous de tout seuil lisible. Ce bloc le dit une fois pour toutes, hors de
-   toute requête média : la barre est violette aux deux formats, il n'y a rien
-   à distinguer.
+/* L'île de navigation est un VERRE BLANC en thème clair (§6) : page blanche,
+   barre blanche translucide. Toutes les commandes posées dessus — sélecteur de
+   langue, bascule de thème et de menu, liens, recherche, boutons de compte —
+   prennent donc l'encre SOMBRE de la page. Le pire fond traversant le verre
+   (le héros photo de l'accueil) reste à ≈ 0,80 de luminance sous le voile ;
+   les teintes --ink / --muted / --cyan y gardent le seuil AA, contrairement à
+   l'ancienne île violette où elles tombaient à 1,5:1.
+   Ce bloc le dit une fois pour toutes, hors de toute requête média : la barre
+   est le même verre clair aux deux formats.
    Vérifié par `npm run check:light-news` (balayage de la barre + seuil AA). */
 [data-theme='light'] .lang-switch-button{
-  background-color:rgba(255,255,255,.10);
-  border-color:rgba(255,255,255,.22);
-  color:rgba(255,255,255,.92);
+  background-color:rgba(86,70,190,.06);
+  border-color:rgba(86,70,190,.14);
+  color:var(--muted);
 }
 [data-theme='light'] .lang-switch-button:hover,
 [data-theme='light'] .lang-switch.is-open .lang-switch-button{
-  background-color:rgba(255,255,255,.18);
-  border-color:rgba(255,255,255,.34);
-  color:#fff;
+  background-color:rgba(86,70,190,.11);
+  border-color:rgba(86,70,190,.24);
+  color:var(--ink);
 }
-[data-theme='light'] .lang-switch-globe{color:#a5f3fc}
+[data-theme='light'] .lang-switch-globe{color:var(--cyan)}
 [data-theme='light'] .nav .theme-toggle,
 [data-theme='light'] .nav-actions-grid .theme-toggle{
-  background-color:rgba(255,255,255,.10);
-  border-color:rgba(255,255,255,.22);
-  color:rgba(255,255,255,.92);
+  background-color:rgba(86,70,190,.06);
+  border-color:rgba(86,70,190,.14);
+  color:var(--muted);
 }
 [data-theme='light'] .nav .theme-toggle:hover,
 [data-theme='light'] .nav-actions-grid .theme-toggle:hover{
-  background-color:rgba(255,255,255,.18);
-  border-color:rgba(255,255,255,.34);
-  color:#fff;
+  background-color:rgba(86,70,190,.11);
+  border-color:rgba(86,70,190,.24);
+  color:var(--ink);
 }
 [data-theme='light'] .menu-button,
 [data-theme='light'] .menu-button:not(.open){
-  background-color:rgba(255,255,255,.10);
-  border-color:rgba(255,255,255,.22);
-  color:rgba(255,255,255,.92);
+  background-color:rgba(86,70,190,.06);
+  border-color:rgba(86,70,190,.14);
+  color:var(--muted);
 }
-[data-theme='light'] .menu-button .dash{color:#a5f3fc}
-[data-theme='light'] .menu-button .dash.open{color:var(--yellow)}
-/* Liens de la BARRE (île violette). Le sélecteur `[data-theme='light'] .nav-links a`
-   (généré par le balayage d'encre) impose le gris de la page ; on le neutralise
-   au même niveau de spécificité — mais sans toucher aux panneaux déroulants
-   posés dessus (menu du compte, menu « Actus »), qui sont des surfaces CLAIRES
-   en thème clair : y blanchir les liens donnait du blanc sur blanc.
+[data-theme='light'] .menu-button .dash{color:var(--cyan)}
+[data-theme='light'] .menu-button .dash.open{color:var(--yellow-ink)}
+/* Burger OUVERT : il redevient le bouton de fermeture et garde l'aplat jaune
+   de la marque (encre sombre). Nécessaire : la règle de repos ci-dessus a la
+   même spécificité que `.menu-button.open` de styles.css et vient après elle —
+   sans cette règle, le burger ouvert restait en teinte de verre en clair. */
+[data-theme='light'] .menu-button.open{
+  background:var(--yellow);
+  border-color:var(--yellow);
+  color:var(--ink);
+}
+/* Liens de la BARRE. Le sélecteur `[data-theme='light'] .nav-links a`
+   (généré par le balayage d'encre) pose déjà le gris de la page — c'est la
+   bonne encre sur le verre clair. On ne touche ni aux panneaux déroulants
+   posés dessus (menu du compte, menu « Actus »), ni au chevron, qui ont leurs
+   propres surfaces.
    NB : `.nav-links` contient aussi le tiroir plein écran du format téléphone —
    ses encres propres sont rétablies en §15 (fin de fichier). */
 [data-theme='light'] .nav-links .nav-primary > .nav-item > a,
 [data-theme='light'] .nav-links .nav-primary > .nav-item > a:hover,
 [data-theme='light'] .nav-links .nav-primary a.nav-messages-link,
-[data-theme='light'] .nav-links .nav-primary a.nav-profile-link{color:rgba(255,255,255,.9)}
+[data-theme='light'] .nav-links .nav-primary a.nav-profile-link{color:rgba(35,32,70,.78)}
 /* L'onglet courant : pastille jaune, encre sombre. `!important` nécessaire
    pour repasser devant la règle générale `!important` plus haut, qui impose le
    violet de la page claire. */
 [data-theme='light'] .nav-links .nav-primary a.active,
 [data-theme='light'] .nav-links .nav-primary a.active:hover{color:var(--ink) !important}
-[data-theme='light'] .nav-link-num{color:#a5f3fc}
+[data-theme='light'] .nav-link-num{color:var(--cyan)}
 [data-theme='light'] .nav-primary a.active .nav-link-num,
-[data-theme='light'] .nav-primary a:hover .nav-link-num{color:var(--yellow)}
-[data-theme='light'] .nav-link-desc{color:rgba(255,255,255,.62)}
-[data-theme='light'] .nav-link-arrow{color:rgba(255,255,255,.7);border-color:rgba(255,255,255,.18)}
+[data-theme='light'] .nav-primary a:hover .nav-link-num{color:var(--yellow-ink)}
+[data-theme='light'] .nav-link-desc{color:var(--dim)}
+[data-theme='light'] .nav-link-arrow{color:var(--dim);border-color:var(--line)}
 [data-theme='light'] .nav .nav-search{
-  background-color:rgba(255,255,255,.10);border-color:rgba(255,255,255,.22);
+  background-color:rgba(86,70,190,.06);border-color:rgba(86,70,190,.14);
 }
 [data-theme='light'] .nav .nav-search:focus-within{background-color:#fff}
-[data-theme='light'] .nav .nav-search input{color:#fff}
+[data-theme='light'] .nav .nav-search input{color:var(--ink)}
 [data-theme='light'] .nav .nav-search:focus-within input{color:var(--ink)}
-[data-theme='light'] .nav .nav-search input::placeholder{color:rgba(255,255,255,.62)}
-[data-theme='light'] .nav .nav-search-icon{color:rgba(255,255,255,.6)}
+[data-theme='light'] .nav .nav-search input::placeholder{color:rgba(35,32,70,.45)}
+[data-theme='light'] .nav .nav-search-icon{color:var(--dim)}
 [data-theme='light'] .nav .nav-search-kbd{
-  color:rgba(255,255,255,.72);border-color:rgba(255,255,255,.22);background-color:rgba(255,255,255,.10);
+  color:rgba(35,32,70,.72);border-color:rgba(86,70,190,.18);background-color:rgba(255,255,255,.72);
 }
-/* Boutons de compte : pilules claires, sauf « S'inscrire » qui garde l'aplat
+/* Boutons de compte : pilules de verre, sauf « S'inscrire » qui garde l'aplat
    jaune de la marque (encre sombre, lisible). */
 [data-theme='light'] .nav-links a.nav-account.nav-login,
 [data-theme='light'] .nav-links a.nav-account.nav-login:hover{
-  background-color:rgba(255,255,255,.12);
-  border-color:rgba(255,255,255,.30);
-  color:#fff;
+  background-color:rgba(86,70,190,.06);
+  border-color:rgba(86,70,190,.16);
+  color:var(--ink);
 }
 [data-theme='light'] .nav-links a.nav-account.nav-register,
 [data-theme='light'] .nav-links a.nav-account.nav-register:hover{
   background-color:var(--yellow);border-color:var(--yellow);color:var(--ink);
 }
 [data-theme='light'] .nav-links a.nav-account.connected,
-[data-theme='light'] .nav-links a.nav-logout{color:#fff}
+[data-theme='light'] .nav-links a.nav-logout{color:var(--ink)}
 /* Le MENU DU COMPTE est lui aussi un panneau clair (blanc à 96 %) posé sur
    l'île : ses liens et son bouton de déconnexion gardent donc une encre
    sombre, sinon ils s'affichent blanc sur blanc. Déclaré APRÈS la règle
@@ -1561,9 +1573,11 @@
 [data-theme='light'] .nav-submenu a{color:var(--muted)}
 [data-theme='light'] .nav-submenu a:hover,
 [data-theme='light'] .nav-submenu a.is-current{color:var(--ink)}
-[data-theme='light'] .nav-submenu-toggle{color:rgba(255,255,255,.7)}
+/* Le chevron « Actus » vit sur l'île, pas sur le panneau : encre de page
+   (l'ancienne encre #fff était calibrée pour l'île violette). */
+[data-theme='light'] .nav-submenu-toggle{color:var(--dim)}
 [data-theme='light'] .nav-submenu-toggle:hover,
-[data-theme='light'] .nav-item--menu.is-open .nav-submenu-toggle{color:#fff}
+[data-theme='light'] .nav-item--menu.is-open .nav-submenu-toggle{color:var(--ink)}
 
 /* ============ ARTICLE HUD — LIGHT MODE ============ */
 [data-theme='light'] .article-hero::before{opacity:.42}
@@ -1659,18 +1673,21 @@
 /* Libellé texte « Messagerie » : encre sombre, il ne vit que sur le menu
    mobile clair (le dock flottant, lui, n'affiche que le logo). Dans l'île
    violette de la fenêtre sociale, le libellé de l'onglet reste blanc —
-   voir la section 7bis. */
+   voir la section 7bis (la barre de navigation, elle, est le verre clair
+   du §6 et suit l'encre de la page). */
 [data-theme='light'] .nav-link-desc.lets-talk-label,
 [data-theme='light'] .nav-messages-link .lets-talk-label{color:#0a0b1a}
 
-/* Contraste des commandes de la barre violette (desktop). Le menu mobile
-   reste clair : seuls son bandeau supérieur et son bouton burger sont violets. */
+/* Contraste des commandes de la barre claire (desktop). L'île est le verre
+   blanc de §6 : ses commandes prennent l'encre sombre de la page (6bis). Ce
+   bloc ne règle plus que les SURVOLS et les panneaux qui se déplient dessus —
+   tous des surfaces claires, qui gardent donc l'encre du thème clair. */
 @media (min-width:801px) and (hover:hover), (min-width:801px) and (min-device-width:601px){
   [data-theme='light'] .nav .nav-primary a,
-  [data-theme='light'] .nav .nav-primary a:hover{color:#fff}
-  /* Le menu déroulant est un panneau clair, contrairement à la barre violette :
-     rétablit une encre sombre après la règle générale des liens desktop. */
-  [data-theme='light'] .nav .nav-primary a:not(.active):hover{background:rgba(255,255,255,.16)}
+  [data-theme='light'] .nav .nav-primary a:hover{color:var(--ink)}
+  /* Le panneau « Actus » reste un panneau clair, posé sur le verre clair :
+     ses liens gardent l'encre de la page, son survol se teinte de violet. */
+  [data-theme='light'] .nav .nav-primary a:not(.active):hover{background:rgba(86,70,190,.08)}
   [data-theme='light'] .nav .nav-primary .nav-submenu a,
   [data-theme='light'] .nav .nav-primary .nav-submenu a:hover{
     color:var(--ink) !important;
@@ -1686,24 +1703,19 @@
     background:rgba(255,214,25,.22);
     border-color:rgba(138,97,0,.32);
   }
-  /* Ici la pilule de recherche est BLANCHE (posée sur l'île violette du
-     bureau) : ses encres doivent donc redevenir celles du thème clair. Les
-     règles de §6 (« île claire », avant cette requête média) blanchissaient le
-     texte, la loupe et le raccourci — blanc sur blanc, champ illisible. */
+  /* La pilule de recherche est le même verre clair que l'île : encres de page. */
   [data-theme='light'] .nav .nav-search{
-    background:rgba(255,255,255,.94);
-    border-color:rgba(255,255,255,.48);
+    background:rgba(86,70,190,.06);
+    border-color:rgba(86,70,190,.14);
   }
   [data-theme='light'] .nav .nav-search:focus-within{background:#fff}
   [data-theme='light'] .nav .nav-search input{color:var(--ink)}
   [data-theme='light'] .nav .nav-search input::placeholder{color:rgba(35,32,70,.45)}
-  /* `--dim` plutôt que l'alpha 0,42 utilisé hors de l'île : composité sur le
-     blanc de la pilule, ce gris garde ≈ 4,5:1 pour le pictogramme. */
   [data-theme='light'] .nav .nav-search-icon{color:var(--dim)}
   [data-theme='light'] .nav .nav-search-kbd{
     color:rgba(35,32,70,.72);
     border-color:rgba(86,70,190,.22);
-    background-color:rgba(86,70,190,.06);
+    background-color:rgba(255,255,255,.72);
   }
   [data-theme='light'] .nav .nav-search button{
     background:rgba(86,70,190,.08);
@@ -1711,24 +1723,24 @@
   }
   [data-theme='light'] .nav .nav-search button:hover{background:var(--yellow);color:var(--ink)}
   [data-theme='light'] .nav .theme-toggle{
-    background:rgba(255,255,255,.12);
-    border-color:rgba(255,255,255,.28);
-    color:#fff;
+    background:rgba(86,70,190,.06);
+    border-color:rgba(86,70,190,.16);
+    color:var(--muted);
   }
   [data-theme='light'] .nav .theme-toggle:hover{
-    background:rgba(255,255,255,.22);
-    border-color:rgba(255,255,255,.42);
-    color:#fff;
+    background:rgba(86,70,190,.11);
+    border-color:rgba(86,70,190,.28);
+    color:var(--ink);
   }
   [data-theme='light'] .nav .nav-account.nav-login{
-    background:rgba(255,255,255,.12);
-    border-color:rgba(255,255,255,.3);
-    color:#fff;
+    background:rgba(86,70,190,.06);
+    border-color:rgba(86,70,190,.16);
+    color:var(--ink);
   }
   [data-theme='light'] .nav .nav-account.nav-login:hover{
-    background:rgba(255,255,255,.22);
-    border-color:rgba(255,255,255,.46);
-    color:#fff;
+    background:rgba(86,70,190,.11);
+    border-color:rgba(86,70,190,.28);
+    color:var(--ink);
   }
   [data-theme='light'] .nav .nav-account.nav-register:hover{
     background:var(--yellow);
@@ -1736,37 +1748,41 @@
     color:var(--ink);
   }
   [data-theme='light'] .nav .nav-account.connected{
-    background:rgba(255,255,255,.12);
-    border-color:rgba(255,255,255,.28);
+    background:rgba(86,70,190,.06);
+    border-color:rgba(86,70,190,.16);
   }
   [data-theme='light'] .nav .nav-account.connected:hover{
-    background:rgba(255,255,255,.2);
-    border-color:rgba(255,255,255,.44);
+    background:rgba(86,70,190,.11);
+    border-color:rgba(86,70,190,.3);
   }
   [data-theme='light'] .nav .nav-account.connected .nav-account-name,
-  [data-theme='light'] .nav .nav-logout{color:#fff}
-  [data-theme='light'] .nav .nav-account.connected:hover .nav-account-name{color:var(--yellow)}
+  [data-theme='light'] .nav .nav-logout{color:var(--ink)}
+  [data-theme='light'] .nav .nav-account.connected:hover .nav-account-name{color:var(--violet)}
   [data-theme='light'] .nav .nav-logout{
-    background:rgba(255,255,255,.12);
-    border-color:rgba(255,255,255,.28);
+    background:rgba(86,70,190,.06);
+    border-color:rgba(86,70,190,.16);
   }
+  /* Le survol de « Déconnexion » garde l'aplat rouge de danger : le blanc y
+     est la bonne encre, dans les deux thèmes. */
   [data-theme='light'] .nav .nav-logout:hover{
-    background:rgba(190,18,60,.88);
-    border-color:rgba(255,255,255,.36);
+    background:var(--danger);
+    border-color:var(--danger);
     color:#fff;
   }
 }
 
 @media (max-width:800px), (hover:none) and (pointer:coarse) and (max-device-width:600px), (hover:none) and (pointer:coarse) and (orientation:portrait){
+  /* Le burger vit sur le verre clair de la barre (6bis) : même encre que le
+     reste des commandes, l'état « ouvert » garde son aplat jaune. */
   [data-theme='light'] .menu-button:not(.open){
-    background:rgba(255,255,255,.1);
-    border-color:rgba(255,255,255,.32);
-    color:#fff;
+    background:rgba(86,70,190,.06);
+    border-color:rgba(86,70,190,.14);
+    color:var(--muted);
   }
   [data-theme='light'] .menu-button:not(.open):hover{
-    background:rgba(255,255,255,.2);
-    border-color:rgba(255,255,255,.52);
-    color:#fff;
+    background:rgba(86,70,190,.11);
+    border-color:rgba(86,70,190,.28);
+    color:var(--ink);
   }
 }
 
@@ -1796,16 +1812,15 @@
 [data-theme='light'] .actus-card:hover .actus-card-action span{color:#4f3494;background:#ffd619;border-color:#ffd619}
 
 /* ============ 15. TIROIR MOBILE CLAIR — ENCRES DU MENU ============ */
-/* Le tiroir plein écran ouvert par le burger (≤800px) est une surface CLAIRE
-   en thème clair (`#f7f8fc`, voir la requête « petit écran » du §6), alors que
-   la barre qu'il ouvre reste violette. Les règles de la « 6bis » — écrites
-   pour l'île violette de la barre de bureau — emploient des sélecteurs
-   descendants (`.nav-links .nav-primary …`, `.nav .nav-search …`) qui
-   repassent aussi sur le tiroir : elles y laissaient une encre BLANCHE posée
-   sur le panneau clair (libellés, numéros, recherche, boutons ≈ 1,1:1), donc
-   un menu illisible. Ce bloc, déclaré APRÈS la 6bis et limité au format
-   téléphone, rend au tiroir ses encres de page. Vérifié par
-   `npm run check:light-mobile-menu`. */
+/* Le tiroir plein écran ouvert par le burger (≤800px) et la barre qui le porte
+   sont deux surfaces CLAIRES en thème clair : le tiroir est le panneau
+   `#f7f8fc`, la barre le verre blanc du §6. Les règles de la « 6bis »
+   emploient des sélecteurs descendants (`.nav-links .nav-primary …`,
+   `.nav .nav-search …`) qui repassent aussi sur le tiroir : elles y posaient
+   une encre BLANCHE — héritée de l'ex-île violette — sur le panneau clair
+   (libellés, numéros, recherche, boutons ≈ 1,1:1), donc un menu illisible.
+   Ce bloc, déclaré APRÈS la 6bis et limité au format téléphone, rend au
+   tiroir ses encres de page. Vérifié par `npm run check:light-mobile-menu`. */
 @media (max-width:800px), (hover:none) and (pointer:coarse) and (max-device-width:600px), (hover:none) and (pointer:coarse) and (orientation:portrait){
   /* Entrées de section (libellés 01…07) : encre sombre, à l'exception de
      l'onglet courant qui garde l'encre sombre du §6 (avec son `!important`). */
