@@ -42,8 +42,8 @@ test('Chute des cieux : sorcellerie Sable à 2 or, catalogue, collection, illust
   assert.equal(c.cost, 2); assert.equal(c.element, 'sable'); assert.equal(c.rarity, 'inhabituelle');
   assert.equal(magieFamille(c), 'sorcellerie'); assert.ok(!c.instant);
   assert.deepEqual(c.effet, { type: 'destruction-cible', cible: 'creature', envolSeulement: true });
-  assert.equal(c.text, 'Détruisez une créature ciblée avec Envol.');
-  assert.equal(texteEffetActivation(c.effet), c.text);
+  assert.equal(c.text, 'Détruisez une créature ciblée avec Envol. Son propriétaire récupère la moitié de son coût imprimé en or, arrondie à l’inférieur.');
+  assert.equal(texteEffetActivation(c.effet), 'Détruisez une créature ciblée avec Envol.');
   assert.equal(effetsDetailles(c).texte, c.text);
   assert.equal(iconePourLigne(c, c.text), 'destruction-cible');
   assert.deepEqual(effetsDetailles(c).pastilles.map(p => p.cle), ['destruction-cible']);

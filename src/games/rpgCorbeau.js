@@ -94,7 +94,7 @@ export const RPG_CORBEAU_CREATURES = [
 /** Les sorts du set. */
 export const RPG_CORBEAU_MAGIES = [
   carte({
-    id: 'neige-noire', cost: 4,
+    id: 'neige-noire', cost: 5,
     name: 'Neige noire',
     kind: 'magie',
 
