@@ -5067,8 +5067,17 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
       if (!victime || siteProtege(victime) || !cibleRespecteCoutMax({ effet }, victime)
         || rpgEstProtegee(victime, sourceElement) || rpgEstProtegeeDesSorts(victime, sourceElement, sourceType)) return;
       const nom = victime.name;
+      // Seuls les sorts de destruction ciblée indemnisent la victime : ni
+      // dégâts mortels, ni zones, ni capacités de créature. Le coût imprimé
+      // ne tient compte ni des armes ni du prix effectivement payé.
+      const remboursement = sourceType === 'magie' && !victime.jeton && !estSite(victime)
+        ? Math.floor(coutOr(duelCardById(victime.carteId)) / 2) : 0;
+      const origineOr = remboursement ? origineGainOr(duel, campCible, victime) : null;
       journaliserEffetNefaste(duel, campCible, victime);
       enterrer(duel, campCible, victime, sourceElement, null, estCapacite(sourceType) && sauf ? { cote, id: sauf } : null);
+      if (remboursement && !duel[campCible].creatures.includes(victime)) {
+        gagnerOr(duel, campCible, remboursement, `destruction ciblée de ${nom}`, origineOr);
+      }
       duel.log.push(`${cardById(sourceCarteId)?.name ?? 'Le sort'} détruit ${nom}.`);
       rafraichirAuras(duel);
       rpgActionsEtat(duel);

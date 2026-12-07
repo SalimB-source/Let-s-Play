@@ -2215,7 +2215,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     typeLine: 'Sorcellerie — Sable',
     cibles: ['creature', 'creature-amie'],
     effet: { type: 'destruction-cible', cible: 'creature', envolSeulement: true },
-    text: 'Détruisez une créature ciblée avec Envol.',
+    text: 'Détruisez une créature ciblée avec Envol. Son propriétaire récupère la moitié de son coût imprimé en or, arrondie à l’inférieur.',
     flavor: 'Même le ciel doit rendre au désert ce qui lui appartient.',
   },
   {
@@ -2339,7 +2339,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     flavor: 'Le vent bâtit plus vite que les maçons, et il emporte aussi vite.',
   },
   {
-    id: 'tempete-de-sable', cost: 4,
+    id: 'tempete-de-sable', cost: 5,
     name: 'Tempête de sable',
     element: 'sable',
     kind: 'magie',
@@ -2401,7 +2401,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
       flavor: 'Le sable rend tout, tôt ou tard.',
     },
   {
-    id: 'nuage-de-cendres', cost: 4,
+    id: 'nuage-de-cendres', cost: 5,
     name: 'Nuage de cendres',
     element: 'braise',
     kind: 'magie',
@@ -2421,7 +2421,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     flavor: 'Le vent tourne ; la poussière devient un voile brûlant.',
   },
   {
-    id: 'vent-rouge', cost: 3,
+    id: 'vent-rouge', cost: 4,
     name: 'Vent rouge',
     element: 'braise',
     colors: ['braise', 'sable'],
@@ -2485,7 +2485,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     flavor: 'On boit au souvenir de ceux qui ne reviendront pas.',
   },
   {
-    id: 'brume-du-fjord', cost: 2,
+    id: 'brume-du-fjord', cost: 3,
     name: 'Brume du fjord',
     element: 'neige',
     kind: 'magie',
@@ -2499,7 +2499,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     flavor: 'La brume mord d’abord les chevilles ; le froid prend le reste.',
   },
   {
-    id: 'hurlement-du-blizzard', cost: 4,
+    id: 'hurlement-du-blizzard', cost: 5,
     name: 'Hurlement du blizzard',
     element: 'neige',
     kind: 'magie',
@@ -2572,7 +2572,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     flavor: 'La meute choisit sa proie ; la proie n’a pas son mot à dire.',
   },
   {
-    id: 'verglas', cost: 5,
+    id: 'verglas', cost: 6,
     name: 'Verglas',
     element: 'neige',
     kind: 'magie',
@@ -2600,7 +2600,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     flavor: 'Refuser le défi, c’est déjà mourir.',
   },
   {
-    id: 'embuscade', cost: 3,
+    id: 'embuscade', cost: 4,
     name: 'Embuscade',
     element: 'neige',
     kind: 'magie',
@@ -2622,7 +2622,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
   // demande pas de quel côté du fjord on se bat. Le sort tue les petites
   // créatures des deux camps ; il ne se lance que quand ce compte-là penche.
   {
-    id: 'grand-hiver', cost: 2,
+    id: 'grand-hiver', cost: 3,
     name: 'Le Grand Hiver',
     element: 'neige',
     kind: 'magie',
@@ -2636,7 +2636,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     flavor: 'Le froid ne demande jamais de quel camp vous êtes.',
   },
   {
-    id: 'tempete-de-foudre-et-de-givre', cost: 5,
+    id: 'tempete-de-foudre-et-de-givre', cost: 6,
     name: 'Tempête de foudre et de givre',
     element: 'neige',
     colors: ['neige', 'braise'],
@@ -2745,7 +2745,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     flavor: 'La nuit protège ceux qui veillent sous son croissant.',
   },
   {
-    id: 'ressac-de-la-lune-noire', cost: 6, set: 'soldats-de-la-lune', name: 'Ressac de la lune noire',
+    id: 'ressac-de-la-lune-noire', cost: 7, set: 'soldats-de-la-lune', name: 'Ressac de la lune noire',
     element: 'eau', colors: ['eau', 'tenebres'],
     kind: 'magie', typeLine: 'Sorcellerie — Eau et Ténèbres',
      rarity: 'inhabituelle', cibles: ['toutes-autres'],

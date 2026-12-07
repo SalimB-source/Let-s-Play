@@ -359,7 +359,7 @@ export const RPG_TENEBRES_MAGIES = [
     typeLine: 'Sorcellerie — Ténèbres',
     effet: { type: 'destruction-cible', cible: 'creature', coutMax: 3 },
     cibles: ['creature', 'creature-amie'],
-    text: 'Détruisez une créature ciblée de coût 3 ou moins.',
+    text: 'Détruisez une créature ciblée de coût 3 ou moins. Son propriétaire récupère la moitié de son coût imprimé en or, arrondie à l’inférieur.',
     flavor: 'Les ombres effacent les noms que la pierre ne protège plus.',
   }),
   carte({
@@ -368,11 +368,11 @@ export const RPG_TENEBRES_MAGIES = [
     typeLine: 'Sorcellerie — Ténèbres',
     effet: { type: 'destruction-cible', cible: 'creature', coutMin: 4 },
     cibles: ['creature', 'creature-amie'],
-    text: 'Détruisez une créature ciblée de coût 4 ou plus.',
+    text: 'Détruisez une créature ciblée de coût 4 ou plus. Son propriétaire récupère la moitié de son coût imprimé en or, arrondie à l’inférieur.',
     flavor: 'Même les géants finissent par plier devant la nuit.',
   }),
   carte({
-    id: 'la-derniere-pesee', cost: 7,
+    id: 'la-derniere-pesee', cost: 8,
     name: 'La Dernière Pesée',
     kind: 'magie',
 

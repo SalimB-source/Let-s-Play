@@ -21,7 +21,7 @@ function lancer(d, mode, side, id, cibleId = null, options = {}) {
 test('les 41 sorcelleries ont un coût imprimé entier, positif et commun au catalogue et au moteur', () => {
   assert.equal(RPG_MAGIE_CARDS.length, 41);
   for (const c of RPG_MAGIE_CARDS) {
-    assert.ok(Number.isInteger(c.cost) && c.cost >= 1 && c.cost <= 7, c.id);
+    assert.ok(Number.isInteger(c.cost) && c.cost >= 1 && c.cost <= 8, c.id);
     assert.equal(cardById(c.id).cost, c.cost);
     assert.equal(magieById(c.id).cost, c.cost);
     assert.equal(rpgPeutPayer({ or: c.cost - 1, pv: 25 }, c), false, c.id);
@@ -33,7 +33,7 @@ test('le barème valorise les effets de plateau, les réanimations et les renfor
   const cout = id => cardById(id).cost;
   assert.equal(cout('les-feuillets'), 1);
   assert.equal(cout('rapport-du-greffier'), 3);
-  assert.equal(cout('la-derniere-pesee'), 7);
+  assert.equal(cout('la-derniere-pesee'), 8);
   assert.ok(cout('brume-du-fjord') < cout('hurlement-du-blizzard'));
   assert.ok(cout('hurlement-du-blizzard') < cout('verglas'));
   assert.ok(cout('effacement-des-faibles') < cout('le-jugement-des-colosses'));
