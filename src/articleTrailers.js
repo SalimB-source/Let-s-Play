@@ -1695,6 +1695,68 @@ export const articleTrailers = {
           }
       ]
   },
+  // ---- Édition du 7 décembre 2026 ------------------------------------------
+  "coral-island-switch-2-7-decembre": {
+      "label": "CORAL ISLAND",
+      "meta": "STAIRWAY GAMES · NINTENDO SWITCH 2",
+      "credit": "Miniature et bande-annonce officielles : Coral Island, « Coral Island – Nintendo Switch 2 & Update 1.4: Kids Grow Up | Release Date Trailer », publiée le 19 novembre 2026 sur la chaîne officielle du jeu. © Stairway Games. Vidéo promotionnelle, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "Z4V4VGgS7_c",
+              "kind": "trailer",
+              "title": "Coral Island – Nintendo Switch 2 & Update 1.4: Kids Grow Up | Release Date Trailer",
+              "channel": "Coral Island",
+              "note": "Bande-annonce de date publiée le 19 novembre 2026 par la chaîne officielle du jeu : elle annonce la sortie Switch 2 du 7 décembre et détaille la mise à jour 1.4, sans séquence jouée par notre rédaction.",
+              "verified": "07.12.2026"
+          }
+      ]
+  },
+  "darktide-sisters-novitiate-7-decembre": {
+      "label": "DARKTIDE",
+      "meta": "FATSHARK · SISTERS NOVITIATE",
+      "credit": "Miniature et vidéo officielles : Fatshark, « Sisters Tomorrow | Warhammer 40,000: Darktide », publiée le 6 décembre 2026 sur la chaîne officielle du studio. © Games Workshop / Fatshark. Vidéo promotionnelle, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "APdPS0Tgbvg",
+              "kind": "teaser",
+              "title": "Sisters Tomorrow | Warhammer 40,000: Darktide",
+              "channel": "Fatshark",
+              "note": "Format court publié le 6 décembre 2026 par la chaîne officielle de Fatshark, la veille de la sortie : il annonce l’arrivée de la classe sans montrer de gameplay commenté par notre rédaction.",
+              "verified": "07.12.2026"
+          },
+          {
+              "id": "_K8t6VQMM6o",
+              "kind": "presentation",
+              "title": "Warhammer 40,000: Darktide - Sisters Novitiate | Class Reveal Trailer",
+              "channel": "Fatshark",
+              "note": "Bande-annonce de révélation de la classe, publiée le 12 novembre 2026 par Fatshark : elle présente les Sisters Novitiate en images et annonce la date du 7 décembre, sans prise en main.",
+              "verified": "07.12.2026"
+          }
+      ]
+  },
+  "cinema/spider-man-beyond-the-spider-verse-bande-annonce-7-decembre": {
+      "label": "SPIDER-MAN: BEYOND THE SPIDER-VERSE",
+      "meta": "SONY PICTURES ANIMATION · BANDE-ANNONCE",
+      "credit": "Miniature et bande-annonce officielles : Sony Pictures Entertainment, « Spider-Man: Beyond the Spider-Verse – Official Trailer », publiée le 7 décembre 2026. © Sony Pictures Animation / Marvel. Vidéo promotionnelle, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "pDFKv81BxFU",
+              "kind": "trailer",
+              "title": "Spider-Man: Beyond the Spider-Verse – Official Trailer",
+              "channel": "Sony Pictures Entertainment",
+              "note": "Bande-annonce officielle de 3 min 02 mise en ligne le 7 décembre 2026 par le distributeur : elle annonce la sortie du 18 juin 2027 et pose le choix de Miles Morales face à la Spider Society, sans extrait de notre rédaction.",
+              "verified": "07.12.2026"
+          },
+          {
+              "id": "mhqmZsCiAEA",
+              "kind": "trailer",
+              "title": "Spider-Man: Beyond the Spider-Verse – Official Trailer",
+              "channel": "Marvel Entertainment",
+              "note": "Même bande-annonce republiée le 7 décembre 2026 par la chaîne officielle de Marvel Entertainment, en version courte de 2 min 45.",
+              "verified": "07.12.2026"
+          }
+      ]
+  },
   // ---- Édition du 6 décembre 2026 ------------------------------------------
   "fortnite-infinite-nouvelle-ere-6-decembre": {
       "label": "FORTNITE INFINITE",

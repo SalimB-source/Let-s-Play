@@ -147,6 +147,14 @@ export const listings = {
     "category": "سينما ومسلسلات · NETFLIX",
     "readTime": "3 دقائق قراءة"
   },
+  "/news/cinema/spider-man-beyond-the-spider-verse-bande-annonce-7-decembre": {
+    "title": "SPIDER-MAN",
+    "accent": "الإعلان الحقيقي.",
+    "dek": "نشرت Sony Pictures في 7 ديسمبر الإعلان الرسمي لـ «Spider-Man: Beyond the Spider-Verse»: ثلاث دقائق تضع خيار Miles Morales قبل صدور الفيلم في 18 يونيو 2027.",
+    "imageAlt": "لقطة رسمية من إعلان «Spider-Man: Beyond the Spider-Verse»: في المقدمة Prowler المقنّع من الأرض-42؛ وعلى اليسار Miles Morales بزّيه وسط قفزة في مدينة ملوّنة. © Sony Pictures Animation / Marvel.",
+    "category": "سينما · SONY PICTURES ANIMATION",
+    "readTime": "4 دقائق قراءة"
+  },
   "/news/cinema/spider-man-beyond-the-spider-verse-teaser-6-decembre": {
     "title": "SPIDER-VERSE 3",
     "accent": "مايلز في مواجهة نفسه.",
@@ -194,6 +202,22 @@ export const listings = {
     "imageAlt": "الملصق الرسمي لـTrinity: Gugu Mbatha-Raw و Richard Madden فوق غوّاصة، مع عبارة «only on Netflix, December 1». © Netflix / 20th Television.",
     "category": "سينما ومسلسلات · نتفليكس",
     "readTime": "3 دقائق قراءة"
+  },
+  "/news/coral-island-switch-2-7-decembre": {
+    "title": "CORAL ISLAND",
+    "accent": "المزرعة المحمولة.",
+    "dek": "أصبحت Coral Island متاحة أخيرًا على Nintendo Switch 2 بسعر 29,99 دولارًا في متجر eShop الأميركي، مع تحديث 1.4 المجاني «Kids Grow Up» في اليوم نفسه على Steam وPS5 وXbox Series X|S.",
+    "imageAlt": "صورة رسمية لـ Coral Island: مزارعان على شاطئ استوائي، وخلفهما بلدة Starlet Town وسكانها، وفي المقدمة مملكة تحت الماء تسبح فيها الأسماك وحورية بحر. © Stairway Games.",
+    "category": "ألعاب · STAIRWAY GAMES",
+    "readTime": "4 دقائق قراءة"
+  },
+  "/news/darktide-sisters-novitiate-7-decembre": {
+    "title": "DARKTIDE",
+    "accent": "الصف الرابع.",
+    "dek": "يضيف Warhammer 40,000: Darktide صفه الرابع المدفوع في 7 ديسمبر، Sisters Novitiate: ستة أعمال إيمان بدل قدرة انقضاض، ومورد إيمان، وMeltagun مجانًا للجميع في التحديث.",
+    "imageAlt": "صورة رسمية لـ Sisters Novitiate في Warhammer 40,000: Darktide: ثلاث أخوات بالدروع، أسلحتهن مرفوعة، أمام جدار من اللهب والشرر. © Games Workshop / Fatshark.",
+    "category": "ألعاب · FATSHARK",
+    "readTime": "4 دقائق قراءة"
   },
   "/news/dawn-of-war-4-acces-anticipe-30-novembre": {
     "title": "DAWN OF WAR 4",

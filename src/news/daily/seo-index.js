@@ -1119,5 +1119,29 @@ export const dailySeoEntries = {
     "type": "article",
     "published": "2026-12-06",
     "section": "Actualités cinéma"
+  },
+  "/news/coral-island-switch-2-7-decembre": {
+    "title": "CORAL ISLAND LA FERME PORTABLE. — Let’s Play",
+    "description": "Coral Island est enfin disponible sur Nintendo Switch 2, à 29,99 $ sur l’eShop américain, avec la mise à jour gratuite 1.4 « Kids Grow Up » le même jour sur Steam, PS5 et Xbox Series X|S.",
+    "image": "news/2026-12-07/coral-island-switch-2.jpg",
+    "type": "article",
+    "published": "2026-12-07",
+    "section": "Actualités gaming"
+  },
+  "/news/darktide-sisters-novitiate-7-decembre": {
+    "title": "DARKTIDE LA QUATRIÈME CLASSE. — Let’s Play",
+    "description": "Warhammer 40,000: Darktide accueille ce 7 décembre sa quatrième classe payante, les Sisters Novitiate : six Actes de foi au lieu d’un blitz, une ressource de Foi, et un Meltagun offert à tous dans la mise à jour gratuite.",
+    "image": "news/2026-12-07/darktide-sisters-novitiate.jpg",
+    "type": "article",
+    "published": "2026-12-07",
+    "section": "Actualités gaming"
+  },
+  "/news/cinema/spider-man-beyond-the-spider-verse-bande-annonce-7-decembre": {
+    "title": "SPIDER-MAN LA VRAIE BANDE-ANNONCE. — Let’s Play",
+    "description": "Sony Pictures a mis en ligne ce 7 décembre la bande-annonce officielle de « Spider-Man: Beyond the Spider-Verse », trois minutes qui posent le choix de Miles Morales avant la sortie du 18 juin 2027.",
+    "image": "news/2026-12-07/spider-verse-3-trailer.jpg",
+    "type": "article",
+    "published": "2026-12-07",
+    "section": "Actualités cinéma"
   }
 };

@@ -207,6 +207,11 @@ function App() {
             {/* Actus gaming du 05.12.2026 : les trois clés sans préfixe de
                 l'édition du jour reçoivent leur route explicite. L'actu cinéma
                 est servie par /news/cinema/:slug (clé « cinema/gift-… »). */}
+            {/* Actus gaming du 07.12.2026 : les deux clés sans préfixe de
+                l'édition du jour reçoivent leur route explicite. L'actu cinéma
+                est servie par /news/cinema/:slug (clé « cinema/spider-man-… »). */}
+            <Route path="/news/coral-island-switch-2-7-decembre" element={<CurrentNews slug="coral-island-switch-2-7-decembre" />} />
+            <Route path="/news/darktide-sisters-novitiate-7-decembre" element={<CurrentNews slug="darktide-sisters-novitiate-7-decembre" />} />
             {/* Actus gaming du 06.12.2026 : les trois clés sans préfixe de
                 l'édition du jour reçoivent leur route explicite. L'actu cinéma
                 est servie par /news/cinema/:slug (clé « cinema/spider-man-… »). */}
