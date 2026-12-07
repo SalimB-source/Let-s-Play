@@ -13,6 +13,13 @@
 // moitié, trois quarts de la vidéo), via youTubeFrameUrl() — aucun fichier
 // local à déposer, et les URL passent par la fabrique unique de
 // src/lib/videoThumbnails.js (règle `npm run check:thumbs`).
+//
+// Disposition : les dossiers et les tests portent `layout: 'columns'`. La
+// galerie passe alors en deux colonnes pleines (y compris sur téléphone) au
+// lieu d’étaler la première capture sur toute la largeur : les deux premiers
+// visuels gardent exactement la même taille, et la troisième capture, seule
+// sur la dernière ligne, occupe la moitié de la largeur sans case vide en
+// face. Les actus gardent la disposition d’origine (grande première image).
 
 import { youTubeFrameUrl } from './lib/videoThumbnails';
 import { getBodyTranslation } from './news/localized/index.js';
@@ -21,6 +28,7 @@ export const articleGalleries = {
   // Clé propre au test : la news /news/rayman-legends-retold possède déjà une
   // galerie de l'original de 2013, qui ne doit pas être présentée comme Retold.
   'reviews/rayman-legends-retold': {
+    layout: 'columns',
     label: 'RAYMAN LEGENDS RETOLD',
     meta: 'UBISOFT · CAPTURES OFFICIELLES',
     items: [
@@ -34,6 +42,7 @@ export const articleGalleries = {
   // Test original de Chaft : visuels promotionnels de S-GAME, distincts des
   // captures de sa partie et publiés sur les pages officielles du jeu.
   'phantom-blade-zero': {
+    layout: 'columns',
     label: 'PHANTOM BLADE ZERO',
     meta: 'S-GAME · VISUELS OFFICIELS',
     items: [
@@ -52,6 +61,7 @@ export const articleGalleries = {
   // Test original de Chaft : visuels promotionnels officiels de Bandai Namco,
   // distincts des images de sa propre partie.
   'ace-combat-8-wings-of-theve': {
+    layout: 'columns',
     label: 'ACE COMBAT 8',
     meta: 'BANDAI NAMCO · VISUELS OFFICIELS',
     items: [
@@ -68,6 +78,7 @@ export const articleGalleries = {
   // Test original de Chaft : visuels de campagne publiés par l'éditeur, et
   // non des captures de la partie PC de la rédaction.
   'call-of-duty-modern-warfare-4': {
+    layout: 'columns',
     label: 'MODERN WARFARE 4',
     meta: 'ACTIVISION · CAMPAGNE',
     items: [
@@ -839,6 +850,7 @@ export const articleGalleries = {
 // images de l’épisode. Les légendes reprennent le thème du passage où chaque
 // photogramme est capturé, sans promettre une seconde précise.
   'dossier-souls': {
+    layout: 'columns',
     label: 'LES SOULS', meta: 'PHOTOGRAMMES · YOUTUBE',
     items: [
       { src: youTubeFrameUrl('OH51fSHznwg', 1), alt: 'Photogramme de l’épisode sur les Souls — segment sur la dopamine de la victoire', caption: '01 / La dopamine de la victoire' },
@@ -851,6 +863,7 @@ export const articleGalleries = {
     ],
   },
   'dossier-awards': {
+    layout: 'columns',
     label: 'LP AWARDS 2025', meta: 'PHOTOGRAMMES · YOUTUBE',
     items: [
       { src: youTubeFrameUrl('0ThNyFItASM', 1), alt: 'Photogramme de l’épisode des Let’s Play Awards 2025 — segment sur la direction artistique', caption: '01 / La direction artistique à l’honneur' },
@@ -863,6 +876,7 @@ export const articleGalleries = {
     ],
   },
   'dossier-comiccon': {
+    layout: 'columns',
     label: 'COMIC CON DZAIR', meta: 'PHOTOGRAMMES · YOUTUBE',
     items: [
       { src: youTubeFrameUrl('HzigJZOxz2o', 1), alt: 'Photogramme du reportage Games & Comic Con Dzair 2026 — ambiance des allées du salon', caption: '01 / L’ambiance des allées' },
@@ -875,6 +889,7 @@ export const articleGalleries = {
     ],
   },
   'dossier-generations': {
+    layout: 'columns',
     label: 'GÉNÉRATIONS', meta: 'PHOTOGRAMMES · YOUTUBE',
     items: [
       { src: youTubeFrameUrl('t1Re8ki_gsw', 1), alt: 'Photogramme de l’épisode Old School vs New School — entretien avec El Joueur', caption: '01 / Le parcours d’El Joueur' },
@@ -887,6 +902,7 @@ export const articleGalleries = {
     ],
   },
   'dossier-goya': {
+    layout: 'columns',
     label: 'HICOSOFT STUDIO', meta: 'PHOTOGRAMMES · YOUTUBE',
     items: [
       { src: youTubeFrameUrl('aTs0zhm6Leg', 1), alt: 'Photogramme de l’épisode sur HicoSoft Studio — segment sur les outils du pipeline', caption: '01 / Les outils du pipeline' },
@@ -898,7 +914,21 @@ export const articleGalleries = {
       { label: 'l’épisode sur YouTube', href: 'https://www.youtube.com/watch?v=aTs0zhm6Leg' },
     ],
   },
+  'dossier-samsung': {
+    layout: 'columns',
+    label: 'S85F OLED', meta: 'PHOTOGRAMMES · YOUTUBE',
+    items: [
+      { src: youTubeFrameUrl('xMb0k-M425s', 1), alt: 'Photogramme de l’épisode au showroom Samsung — segment sur le S85F OLED 77 pouces', caption: '01 / Le S85F OLED 77 pouces' },
+      { src: youTubeFrameUrl('xMb0k-M425s', 2), alt: 'Photogramme de l’épisode au showroom Samsung — segment sur les jeux testés sur le téléviseur', caption: '02 / Les jeux testés sur la dalle' },
+      { src: youTubeFrameUrl('xMb0k-M425s', 3), alt: 'Photogramme de l’épisode au showroom Samsung — segment sur l’expérience visuelle du S85F OLED', caption: '03 / L’expérience visuelle' },
+    ],
+    credit: 'Photogrammes extraits automatiquement de l’épisode par YouTube (quart, moitié, trois quarts de la vidéo) — chaîne Let’s Play Official.',
+    creditSources: [
+      { label: 'l’épisode sur YouTube', href: 'https://www.youtube.com/watch?v=xMb0k-M425s' },
+    ],
+  },
   'dossier-playstation-1': {
+    layout: 'columns',
     label: 'PLAYSTATION 1', meta: 'PHOTOGRAMMES · YOUTUBE',
     items: [
       { src: youTubeFrameUrl('oOyW_rjiZ5w', 1), alt: 'Photogramme de l’épisode sur la PlayStation 1 — segment sur Ken Kutaragi et le projet Sony', caption: '01 / Le projet de Ken Kutaragi' },
@@ -911,6 +941,7 @@ export const articleGalleries = {
     ],
   },
   'dossier-playstation-2': {
+    layout: 'columns',
     label: 'PLAYSTATION 2', meta: 'PHOTOGRAMMES · YOUTUBE',
     items: [
       { src: youTubeFrameUrl('A2VPhWOUMHI', 1), alt: 'Photogramme de l’épisode sur les 25 ans de la PS2 — segment sur les fonctionnalités de la console', caption: '01 / Les fonctionnalités de la machine' },
@@ -923,6 +954,7 @@ export const articleGalleries = {
     ],
   },
   'dossier-xbox-360': {
+    layout: 'columns',
     label: 'XBOX 360', meta: 'PHOTOGRAMMES · YOUTUBE',
     items: [
       { src: youTubeFrameUrl('8NqnTzVh5O0', 1), alt: 'Photogramme de l’épisode sur les 20 ans de la Xbox 360 — segment sur les jeux légendaires de la machine', caption: '01 / Les jeux légendaires' },

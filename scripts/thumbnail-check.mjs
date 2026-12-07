@@ -184,7 +184,7 @@ for (const id of Object.keys(VIDEOS_WITHOUT_HD_THUMB)) {
 check('accueil : l’épisode HicoSoft garde la qualité HD', home.some((thumb) => (thumb.src || '').includes(`/vi/${WITH_HD}/maxresdefault.jpg`)), true);
 
 const dossiers = dossierThumbs();
-check('dossiers : huit vignettes', dossiers.length, 8);
+check('dossiers : neuf vignettes', dossiers.length, 9);
 check('dossiers : qualité demandée inchangée (hqdefault)', dossiers.every((src) => qualityOf(src) === THUMB_BASELINE), true);
 
 /* ------------------------------- Miniatures maison des quizz (locales) ---- */

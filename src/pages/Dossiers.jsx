@@ -13,6 +13,19 @@ export default function Dossiers(){
       <section className="dossier-feature-card wrap">
         <div className="dossier-feature-card-copy">
           <p className="eyebrow"><span className="live-dot" /> Nouveau dossier</p>
+          <h2>L’ÉCRAN<br/><em>COMPTE AUSSI.</em></h2>
+          <p>Dans le showroom Samsung, Aya Ngamiw teste le S85F OLED 77 pouces : GTA VI, 60 fps, entrées HDMI 2.1 et vraie question de la taille d’écran.</p>
+          <Link className="arrow-link" to="/dossiers/samsung-s85f-gta-6">Lire le dossier <Arrow/></Link>
+        </div>
+        <Link className="dossier-feature-card-media hud-frame" to="/dossiers/samsung-s85f-gta-6" aria-label="Lire le dossier sur le Samsung S85F OLED 77 pouces et GTA VI">
+          <VideoThumb id="xMb0k-M425s" alt="Samsung S85F 77 pouces OLED et GTA VI" quality="hq" />
+          <span>07:28 · MATÉRIEL &amp; JEU</span>
+        </Link>
+      </section>
+
+      <section className="dossier-feature-card wrap">
+        <div className="dossier-feature-card-copy">
+          <p className="eyebrow"><span className="live-dot" /> Nouveau dossier</p>
           <h2>LA PS2,<br/><em>LA REINE.</em></h2>
           <p>Vingt-cinq ans après son lancement, retour sur la console qui a réuni DVD, rétrocompatibilité et une bibliothèque devenue légendaire.</p>
           <Link className="arrow-link" to="/dossiers/25-ans-playstation-2">Lire le dossier <Arrow/></Link>

@@ -41,6 +41,7 @@ import DossierPlayStation1 from '../src/pages/DossierPlayStation1';
 import DossierGenerations from '../src/pages/DossierGenerations';
 import DossierXbox360 from '../src/pages/DossierXbox360';
 import DossierPlayStation2 from '../src/pages/DossierPlayStation2';
+import DossierSamsungS85F from '../src/pages/DossierSamsungS85F';
 import Search from '../src/pages/Search';
 import QuizzesPage from '../src/quizzes/QuizzesPage';
 import QuizPage from '../src/quizzes/QuizPage';
@@ -141,6 +142,7 @@ export const ROUTES = [
   ['/dossiers/choc-generations-gaming', DossierGenerations],
   ['/dossiers/20-ans-xbox-360', DossierXbox360],
   ['/dossiers/25-ans-playstation-2', DossierPlayStation2],
+  ['/dossiers/samsung-s85f-gta-6', DossierSamsungS85F],
   ['/search', Search],
   ['/quizz', QuizzesPage],
   ...QUIZ_SLUGS.map((slug) => [`/quizz/${slug}`, QuizPage, '/quizz/:slug']),
