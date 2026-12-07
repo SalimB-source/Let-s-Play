@@ -61,14 +61,14 @@ test('un tireur terrestre couvre toujours le sorcier derrière une volante', () 
   assert.equal(rpgAttaquerSorcier(d, 'joueur', melee.id).ok, false);
 });
 
-test('une mêlée volante peut viser le tireur volant et ne passe pas sa couverture', () => {
+test('une mêlée volante peut viser le tireur volant ou survoler sa couverture', () => {
   const { d, poser, ennemi } = table('joueur');
   const melee = poser('joueur', 'chien-du-guet');
   melee.envol = true;
   const volante = poser(ennemi, 'tengu-du-mont-ardent');
   const choix = rpgCiblesIndividuellesClassique(d, 'joueur', melee.id);
   assert.deepEqual(choix.cibles, [volante.id]);
-  assert.equal(choix.directe, false);
+  assert.equal(choix.directe, true);
 });
 
 test('la couverture est revérifiée après une réponse et le raccourci suit la même règle', () => {

@@ -27,7 +27,7 @@ import { peutViserEnCombat, possedeClairvoyance } from './rpgClairvoyance.js';
  * que les créatures de la colonne de l’attaquant. Une infiltrée qu'on ne peut pas viser ne protège
  * pas le fond : sinon il serait impossible de dégager la ligne. Avec
  * Clairvoyance ou Infiltration, elle est visible et fait à nouveau écran.
- * L'**Attaque ciblée** (`coupRapide`) passe la ligne. L'Infiltration ignore
+ * **Envol** et l'**Attaque ciblée** (`coupRapide`) passent la ligne. L'Infiltration ignore
  * la priorité des Défenseurs, mais ne donne pas de portée supplémentaire.
  *
  * Le **Défenseur** attire les attaques accessibles depuis sa ligne — les
@@ -191,11 +191,11 @@ export function frontTient(creatures = []) {
 /** Cette cible est-elle abritée derrière la ligne de son camp, pour cet
  *  attaquant-là ? Une infiltrée invisible ne fait pas écran : on ne peut
  *  pas la combattre pour dégager le fond. Clairvoyance (ou Infiltration)
- *  la rend visible et rétablit sa protection. Seule l’Attaque ciblée passe
- *  une ligne visible. */
+ *  la rend visible et rétablit sa protection. Envol et l’Attaque ciblée
+ *  passent au-dessus de cette ligne. */
 export function ligneProtege(attaquant, cible, creaturesCible = []) {
   if (ligneDe(cible) !== RPG_LIGNE_FOND) return false;
-  if (attaquant?.coupRapide) return false;
+  if (attaquant?.coupRapide || attaquant?.envol) return false;
   return creaturesCible.some((entite) => ligneDe(entite) === RPG_LIGNE_FRONT
     && peutViserEnCombat(attaquant, entite) && (attaquant?.envol || attaquant?.distance || !entite?.envol));
 }
@@ -218,7 +218,8 @@ export function filtreLigne(attaquant, creaturesCible = [], cibles = []) {
  * une règle de **portée** : le sorcier se tient derrière le fond de son camp,
  * et ce qui le protège dépend de la nature de l'attaquant.
  *
- * - une **mêlée** ne le frappe pas tant qu'un **tireur** adverse se tient
+ * - **Envol** survole ces écrans, sous réserve de Défenseur et Clairvoyance ;
+ * - une **mêlée au sol** ne le frappe pas tant qu'un **tireur** adverse se tient
  *   derrière — le tireur au sol couvre le sorcier, même s'il y a une volante
  *   devant. Un tireur volant ne couvre pas contre une mêlée au sol : elle ne
  *   peut pas le viser ;
@@ -250,13 +251,16 @@ export function attaqueDirecteSurLesLignes(duel, attaquant, creaturesAdverses = 
     return !(atteignables.length && adverses.some(estDefenseur));
   }
   if (!attaqueDirectePermise(attaquant, adverses, ciblesAtteignables)) return false;
+  // Envol survole les écrans du front et du fond. Défenseur et Clairvoyance
+  // ont déjà été vérifiés : un tireur ordinaire ne couvre pas le sorcier.
+  if (attaquant?.envol) return true;
   // À distance : les mêlées au sol font écran au sorcier. Une mêlée volante ne
   // fait pas écran — elle ne couvre pas le sol. Les cibles atteignables
   // restent soumises aux conditions de frappe directe, plus haut.
   if (estTireur(attaquant)) return !adverses.some((entite) => peutViserEnCombat(attaquant, entite) && !estTireur(entite) && !entite.envol);
   // Mêlée : un tireur au sol protège le sorcier, même derrière une volante.
   // Mais une mêlée terrestre ne peut pas viser un tireur volant : lui seul
-  // ne doit pas empêcher la frappe directe. Une mêlée volante peut le viser.
+  // ne doit pas empêcher la frappe directe. Les volantes sont traitées plus haut.
   return !adverses.some((entite) => peutViserEnCombat(attaquant, entite) && estTireur(entite) && (attaquant?.envol || !entite.envol));
 }
 
