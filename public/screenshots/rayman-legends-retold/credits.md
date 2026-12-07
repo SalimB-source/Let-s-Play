@@ -13,5 +13,5 @@ Les trois captures figurent sur la [page officielle du jeu chez Ubisoft](https:/
 
 Vidéos intégrées :
 
-- [La review de Rayman Legends Retold](https://www.youtube.com/watch?v=TeSl9ltABP8&t=113s), publiée par Let’s Play Official. Le lecteur démarre au passage partagé (1 min 53 s) ; un lien permet aussi de voir la vidéo depuis le début.
+- [La review de Rayman Legends Retold](https://www.youtube.com/watch?v=TeSl9ltABP8&t=113s), publiée par Let’s Play Official. Sa miniature YouTube sert d’affiche au lecteur dans Actus et dans le test ; si elle est indisponible, la couverture officielle Ubisoft est affichée en repli. Le lecteur démarre au passage partagé (1 min 53 s) ; un lien permet aussi de voir la vidéo depuis le début.
 - [Rayman Legends Retold - Game Overview Trailer](https://www.youtube.com/watch?v=w3JsAX5cuho), publiée le 22 septembre 2026 par la chaîne officielle Ubisoft. Le lien YouTube direct reste disponible sous le lecteur.

@@ -1,6 +1,7 @@
-/* Mise en avant éditoriale distincte des quatre rubriques du hub Actus. */
-.actus-feature{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:clamp(24px,3vw,42px);margin:0 0 42px;padding:clamp(24px,3vw,38px);border:1px solid var(--line-strong);background:var(--panel);box-shadow:0 22px 60px -40px rgba(34,211,238,.4)}
-.actus-feature-copy{min-width:0;text-align:start}
+/* Une seule carte horizontale : le test vidéo et son verdict côte à côte. */
+.actus-feature{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:stretch;margin:0 0 42px;overflow:hidden;border:1px solid var(--line-strong);border-inline-start:3px solid var(--cyan);background:var(--panel);box-shadow:0 22px 60px -40px rgba(34,211,238,.4)}
+.actus-feature-video{display:flex;flex-direction:column;justify-content:center;padding:clamp(20px,2.2vw,30px);border-inline-end:1px solid var(--line);background:var(--panel-2)}
+.actus-feature-copy{display:flex;min-width:0;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(24px,3.5vw,48px);text-align:start}
 .actus-feature-kicker{color:var(--cyan);font:700 10px/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase}
 .actus-feature-copy h2{margin:16px 0 14px;color:var(--ink);font:800 clamp(27px,3vw,42px)/1.08 var(--display);letter-spacing:-.02em;overflow-wrap:anywhere}
 .actus-feature-copy p{max-width:48ch;margin:0;color:var(--muted);font-size:15px;line-height:1.65}
@@ -8,13 +9,40 @@
 .actus-feature-score{display:inline-flex;align-items:center;gap:9px;padding:8px 11px;background:var(--yellow);color:#10142b}
 .actus-feature-score small{font:700 9px/1.3 var(--mono)}
 .actus-feature-score bdi{font:800 18px/1 var(--display)}
-.actus-feature-link{display:inline-flex;align-items:center;gap:10px;margin-top:24px;padding-bottom:5px;border-bottom:1px solid var(--yellow-ink);color:var(--ink);font:700 11px/1.5 var(--mono);letter-spacing:.06em;text-decoration:none}
+.actus-feature-link{display:inline-flex;align-items:center;gap:10px;min-height:40px;margin-top:18px;border-bottom:1px solid var(--yellow-ink);color:var(--ink);font:700 11px/1.5 var(--mono);letter-spacing:.06em;text-decoration:none}
 .actus-feature-link:hover{color:var(--cyan)}
 .actus-feature-link:focus-visible{outline:2px solid var(--cyan);outline-offset:5px}
+/* YouTube demande au moins 200 px de haut pour son lecteur intégré. */
+.actus-feature.is-activated .review-video-frame{min-height:200px}
 @media(max-width:800px), (hover:none) and (pointer:coarse) and (max-device-width:600px){
-  .actus-feature{grid-template-columns:1fr;gap:22px;margin-bottom:28px;padding:20px}
-  .actus-feature-copy h2{font-size:clamp(25px,7vw,34px);margin:12px 0}
-  .actus-feature-copy p{font-size:14px}
+  .actus-feature{margin-bottom:28px}
+  .actus-feature-video{padding:18px}
+  .actus-feature-copy{padding:22px}
+  .actus-feature-copy h2{font-size:clamp(24px,3.6vw,30px);margin:12px 0}
+  .actus-feature-copy p{font-size:14px;line-height:1.5}
   .actus-feature-meta{margin-top:16px}
-  .actus-feature-link{margin-top:18px}
+}
+@media(max-width:600px), (hover:none) and (pointer:coarse) and (max-device-width:600px){
+  .actus-feature{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}
+  .actus-feature-video{justify-content:flex-start;padding:14px}
+  .actus-feature-copy{justify-content:flex-start;padding:16px 14px}
+  .actus-feature-kicker{font-size:9px;letter-spacing:.06em}
+  .actus-feature-copy h2{font-size:clamp(19px,5.1vw,26px);line-height:1.1;margin:10px 0}
+  .actus-feature-copy p{font-size:13px;line-height:1.45}
+  .actus-feature-meta{gap:10px;margin-top:14px;font-size:9px}
+  .actus-feature-score{gap:6px;padding:7px 8px}
+  .actus-feature-score small{font-size:8px}
+  .actus-feature-link{margin-top:12px;font-size:10px;letter-spacing:.02em}
+  .actus-feature-video .review-video-play{width:44px;height:44px;font-size:16px}
+  .actus-feature-video .review-video-poster-label{display:none}
+  .actus-feature-video .review-video-poster::after{background:none}
+  .actus-feature-video .review-video-caption{gap:6px;margin-top:10px}
+  .actus-feature-video .review-video-meta{font-size:10px;gap:4px}
+  .actus-feature-video .review-video-links{flex-direction:column;align-items:flex-start;gap:2px}
+  .actus-feature-video .review-video-links a{display:block;min-height:40px;font-size:11px;line-height:1.35}
+  /* Sur téléphone, l'aperçu reste horizontal ; au clic, le lecteur grandit
+     sur toute la largeur pour que ses commandes restent utilisables. */
+  .actus-feature.is-activated{grid-template-columns:minmax(0,1fr)}
+  .actus-feature.is-activated .actus-feature-video{border-inline-end:0;border-bottom:1px solid var(--line)}
+  .actus-feature.is-activated .review-video-links{flex-direction:row;gap:4px 18px}
 }

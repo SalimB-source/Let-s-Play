@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
 import { regenerateLocalizedIndex } from './lib/translate.mjs';
+import { youTubeThumbUrl } from '../src/lib/videoThumbnails.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = path.join(root, 'node_modules', '.cache', 'written-review-smoke');
@@ -306,15 +307,18 @@ for (const lang of ['en', 'ar']) {
 // La review vidéo est visible depuis Actus et dans le test existant, dans les
 // trois langues. Le lien horodaté et celui de la vidéo complète sont distincts.
 const videoText = {
-  fr: { kicker: /À LA UNE · TEST VIDÉO/, byline: /PAR CHAFT/, play: /REGARDER LE TEST VIDÉO/, start: /Lecture à partir de/, full: /Voir depuis le début/ },
-  en: { kicker: /FEATURED · VIDEO REVIEW/, byline: /BY CHAFT/, play: /WATCH THE VIDEO REVIEW/, start: /Starts at/, full: /Watch from the beginning/ },
-  ar: { kicker: /المختارة · مراجعة فيديو/, byline: /بقلم شافت/, play: /شاهد المراجعة بالفيديو/, start: /يبدأ الفيديو عند/, full: /شاهد من البداية/ },
+  fr: { kicker: /DERNIER TEST VIDÉO/, byline: /PAR CHAFT/, play: /REGARDER LE TEST VIDÉO/, start: /Lecture à partir de/, full: /Voir depuis le début/, fallback: /REPLI/ },
+  en: { kicker: /LATEST VIDEO REVIEW/, byline: /BY CHAFT/, play: /WATCH THE VIDEO REVIEW/, start: /Starts at/, full: /Watch from the beginning/, fallback: /FALLBACK/ },
+  ar: { kicker: /أحدث مراجعة بالفيديو/, byline: /بقلم شافت/, play: /شاهد المراجعة بالفيديو/, start: /يبدأ الفيديو عند/, full: /شاهد من البداية/, fallback: /البديل/ },
 };
 for (const lang of ['fr', 'en', 'ar']) {
   const expected = videoText[lang];
   const actus = new JSDOM(renderReviewPage('/actus', lang)).window.document;
   const feature = actus.querySelector('.actus-feature');
   assert.ok(feature, `${lang} : mise en avant Actus présente`);
+  assert.ok(feature.children[0].matches('figure.actus-feature-video'), 'la vidéo ouvre le bandeau horizontal');
+  assert.ok(feature.children[1].matches('.actus-feature-copy'), 'le texte et le verdict suivent la vidéo');
+  assert.equal(feature.querySelector('.review-video-poster img').getAttribute('loading'), 'eager', 'l’affiche à la une est chargée sans attendre');
   assert.match(feature.textContent, expected.kicker);
   assert.match(feature.textContent, expected.byline);
   assert.match(feature.textContent, /RAYMAN LEGENDS RETOLD/);
@@ -331,12 +335,14 @@ for (const lang of ['fr', 'en', 'ar']) {
     assert.equal(play.getAttribute('type'), 'button');
     assert.match(play.getAttribute('aria-label'), expected.play);
     assert.match(play.getAttribute('aria-label'), /1:53/);
-    assert.ok(play.querySelector('img').getAttribute('src').endsWith('reviews/rayman-legends-retold.webp'));
+    assert.equal(play.querySelector('img').getAttribute('src'), youTubeThumbUrl(rayman.reviewVideo.id), 'miniature de la review, pas celle de la bande-annonce');
+    assert.match(play.getAttribute('style'), /reviews\/rayman-legends-retold\.webp/, 'affiche locale en repli');
     assert.equal(play.querySelector('img').alt, '', 'image décorative dans le bouton nommé');
     assert.match(video.textContent, /Let’s Play Official/);
     assert.match(video.textContent, expected.start);
     assert.match(video.textContent, /1:53/);
-    assert.match(video.textContent, /© UBISOFT/i, 'crédit du visuel officiel');
+    assert.match(video.textContent, expected.fallback);
+    assert.match(video.textContent, /© UBISOFT/i, 'crédit du visuel de repli');
     const links = [...video.querySelectorAll('.review-video-links a')];
     assert.equal(links.length, 2);
     const shared = new URL(links[0].href);
@@ -449,7 +455,9 @@ await React.act(async () => actusRoot.render(React.createElement(ActusInteractiv
 const posterButton = actusNode.querySelector('.actus-feature .review-video-poster');
 assert.ok(posterButton);
 assert.equal(actusNode.querySelector('.actus-feature iframe'), null);
+assert.equal(actusNode.querySelector('.actus-feature').classList.contains('is-activated'), false);
 await React.act(async () => posterButton.click());
+assert.equal(actusNode.querySelector('.actus-feature').classList.contains('is-activated'), true, 'le bandeau peut agrandir le lecteur sur téléphone');
 const reviewFrame = actusNode.querySelector('.actus-feature iframe');
 assert.ok(reviewFrame, 'le clic ouvre le lecteur de la review');
 const reviewEmbed = new URL(reviewFrame.src);
