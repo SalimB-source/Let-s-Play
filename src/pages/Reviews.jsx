@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import '../written-review.css';
 import { Link } from 'react-router-dom';
 import { getTest, scoreTier, scoreLabel } from '../reviewsData';
@@ -7,6 +7,7 @@ import { useArticleListingsReady } from '../news/localized/useLocalizedArticle';
 import { localizeReviewFeature } from '../news/localized/reviews';
 import { reviewCopy } from '../reviewCopy';
 import VideoModal from '../components/VideoModal';
+import VideoReviewCard from '../components/VideoReviewCard';
 import FeaturedVideoReview from '../components/FeaturedVideoReview';
 import { youTubeEmbedUrl } from '../lib/videoPlayback';
 
@@ -42,9 +43,30 @@ const shortReviewVideo = {
   score: 8.5,
 };
 
-// Tests écrits de la rédaction : le plus récent en premier, sans masquer les
-// précédents. La portée de chaque note et le crédit visuel restent explicites.
-const writtenReviewFeatures = [
+// Review complète distincte du Short ci-dessus. La note et le contexte PS5
+// sont ceux indiqués dans la description de la vidéo Let’s Play Official.
+const blackFlagReview = {
+  kind: 'video',
+  slug: 'black-flag-resynced-video',
+  name: 'Assassin’s Creed Black Flag Resynced',
+  video: { id: '0e5yXxfchLA', channel: 'Let’s Play Official' },
+  score: 8.5,
+  platform: 'PS5',
+  duration: '9:39',
+  description: {
+    fr: 'Graphismes, combats navals et exploration : retrouvez le test complet en vidéo.',
+    en: 'Graphics, naval combat and exploration: watch the full video review.',
+    ar: 'الرسوم والمعارك البحرية والاستكشاف: شاهد المراجعة الكاملة بالفيديو.',
+  },
+};
+
+// Dernier test vidéo éditorialisé : une bande-annonce d'un test écrit plus
+// récent ne remplace pas la review. Le bandeau garde le lien vers le test écrit.
+const featuredVideoReview = getTest('rayman-legends-retold');
+
+// Tests de la rédaction : le plus récent en premier. Le test déjà mis en
+// avant en vidéo est masqué dans la grille pour éviter une carte en double.
+const reviewFeatures = [
   {
     slug: 'rayman-legends-retold',
     kicker: 'UBISOFT · PLATEFORME',
@@ -73,6 +95,7 @@ const writtenReviewFeatures = [
     detail: 'TESTÉ SUR PC · ENV. 9 H',
     scoreScope: 'Note de la campagne',
   },
+  blackFlagReview,
 ];
 
 // Palier de la note → libellé affiché à côté du score.
@@ -87,20 +110,23 @@ export default function Reviews(){
   const sr = t.reviews.shortReview;
   const written = reviewCopy(lang);
   const listingsReady = useArticleListingsReady(lang);
-  const featuredReviews = writtenReviewFeatures.flatMap((feature) => {
+  const featuredReviews = reviewFeatures.flatMap((feature) => {
+    if (feature.kind === 'video') return [feature];
     const review = getTest(feature.slug);
-    if (!review) return [];
+    if (!review || (featuredVideoReview?.reviewVideo && feature.slug === featuredVideoReview.slug)) return [];
     // Un test sans traduction garde sa carte en français (bandeau affiché sur
     // la page du test) : la liste ne perd jamais une entrée.
     return [localizeReviewFeature(feature, review, lang) || { ...feature, review }];
   });
+  const latestWrittenReview = featuredReviews.find((feature) => feature.review)?.review;
   const tcl = tclFeature[lang] || tclFeature.fr;
   const [player, setPlayer] = useState(null);
-  const openVideo = (e, test) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const videoTriggerRef = useRef(null);
+  const openVideo = (event, test) => {
+    videoTriggerRef.current = event.currentTarget;
     setPlayer(test);
   };
+  const closeVideo = useCallback(() => setPlayer(null), []);
 
   // Les deux dossiers à la une de la page Tests, réunis dans une seule section
   // placée sous la grille des tests. Le dossier TCL garde sa copy locale, le
@@ -120,8 +146,8 @@ export default function Reviews(){
     },
     {
       id: 'black-flag',
-      video: '0e5yXxfchLA',
-      href: 'https://youtu.be/0e5yXxfchLA',
+      video: blackFlagReview.video.id,
+      href: `https://youtu.be/${blackFlagReview.video.id}`,
       meta: t.dossiers.featuredLabel2,
       eyebrow: t.dossiers.featuredEyebrow,
       titleA: t.dossiers.featuredH2a,
@@ -134,45 +160,55 @@ export default function Reviews(){
 
   return (
     <>
-      {/* Test vidéo à la une, puis tests écrits ; le short et les dossiers restent ci-dessous. */}
-      {featuredReviews.length > 0 && (
+      {/* Test vidéo à la une, puis grille de tests écrits et vidéo ; le short et les dossiers restent ci-dessous. */}
+      {(featuredVideoReview?.reviewVideo || featuredReviews.length > 0) && (
         <section className="written-review-section wrap" id="test-a-la-une" data-reveal>
           <div className="written-review-heading">
             <p className="eyebrow"><span className="live-dot" /> {written.eyebrow}</p>
             <h1>{written.title} <em>{written.titleAccent}</em></h1>
           </div>
-          <FeaturedVideoReview />
-          <div className="section-label written-review-list-label"><span><b>{written.written}</b> / {written.featured}</span><span>{written.latest} · {getTest(featuredReviews[0].slug).date}</span></div>
-          <div className="written-review-list">
-            {featuredReviews.map(({ slug, review, kicker, credit, detail, scoreScope }) => review ? (
-              <article className="written-review-card" key={slug}>
-                <Link className="written-review-link" to={review.route}>
-                  <div className="written-review-image">
-                    <img src={review.image} alt={review.alt} style={review.imagePosition ? { objectPosition: review.imagePosition } : undefined} />
-                    <span className="written-review-image-credit">{written.officialVisual} · {credit}</span>
-                    <span className="written-review-score" aria-label={`${review.localized ? scoreScope : scoreScope === 'Note du jeu' ? written.gameScore : written.campaignScore} : ${scoreLabel(review.score, lang)} ${written.outOfTen}`}>
-                      <small>{written.ourScore}</small>
-                      <strong>{scoreLabel(review.score, lang)}<i>/10</i></strong>
-                    </span>
-                  </div>
-                  <div className="written-review-copy">
-                    <span className="written-review-kicker">{kicker}</span>
-                    <h2>{review.headingName}</h2>
-                    <p>{review.excerpt}</p>
-                    <div className="written-review-meta">
-                      <span>{review.byline}</span>
-                      <span>{detail} · {review.readTime} {written.readLabel}</span>
-                    </div>
-                    <span className="written-review-read">{written.read} <Arrow /></span>
-                  </div>
-                </Link>
-              </article>
-            ) : (
-              <article className="written-review-card written-review-pending" key={slug} role="status" aria-busy={!listingsReady}>
-                {listingsReady ? written.unavailable : written.loading}
-              </article>
-            ))}
-          </div>
+          <FeaturedVideoReview featuredReview={featuredVideoReview} />
+          {featuredReviews.length > 0 && (
+            <>
+              <div className="section-label written-review-list-label"><span><b>{written.list}</b> / {written.featured}</span>{latestWrittenReview && <span>{written.latest} · {latestWrittenReview.date}</span>}</div>
+              <div className="written-review-list">
+                {featuredReviews.map((feature) => {
+                  const { slug, review, kicker, credit, detail, scoreScope } = feature;
+                  if (feature.kind === 'video') {
+                    return <VideoReviewCard key={slug} review={feature} onPlay={(event) => openVideo(event, feature)} />;
+                  }
+                  return review ? (
+                    <article className="written-review-card" key={slug}>
+                      <Link className="written-review-link" to={review.route}>
+                        <div className="written-review-image">
+                          <img src={review.image} alt={review.alt} style={review.imagePosition ? { objectPosition: review.imagePosition } : undefined} />
+                          <span className="written-review-image-credit">{written.officialVisual} · {credit}</span>
+                          <span className="written-review-score" aria-label={`${review.localized ? scoreScope : scoreScope === 'Note du jeu' ? written.gameScore : written.campaignScore} : ${scoreLabel(review.score, lang)} ${written.outOfTen}`}>
+                            <small>{written.ourScore}</small>
+                            <strong>{scoreLabel(review.score, lang)}<i>/10</i></strong>
+                          </span>
+                        </div>
+                        <div className="written-review-copy">
+                          <span className="written-review-kicker">{kicker}</span>
+                          <h2>{review.headingName}</h2>
+                          <p>{review.excerpt}</p>
+                          <div className="written-review-meta">
+                            <span>{review.byline}</span>
+                            <span>{detail} · {review.readTime} {written.readLabel}</span>
+                          </div>
+                          <span className="written-review-read">{written.read} <Arrow /></span>
+                        </div>
+                      </Link>
+                    </article>
+                  ) : (
+                    <article className="written-review-card written-review-pending" key={slug} role="status" aria-busy={!listingsReady}>
+                      {listingsReady ? written.unavailable : written.loading}
+                    </article>
+                  );
+                })}
+              </div>
+            </>
+          )}
         </section>
       )}
 
@@ -267,12 +303,13 @@ export default function Reviews(){
 
       {player && player.video && (
         <VideoModal
-          video={player.video}
+          video={{ ...player.video, label: written.videoReview }}
           title={player.name}
-          kicker={c.videoKicker}
+          kicker={written.videoReview}
           watchLabel={c.watchOnYoutube}
           closeLabel={c.closeVideo}
-          onClose={() => setPlayer(null)}
+          returnFocusRef={videoTriggerRef}
+          onClose={closeVideo}
         />
       )}
     </>

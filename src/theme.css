@@ -1159,8 +1159,6 @@
     linear-gradient(145deg,#12142c,#05060f);
 }
 [data-theme='light'] .live-offline strong,
-[data-theme='light'] .video-modal-head strong,
-[data-theme='light'] .video-modal-kicker,
 [data-theme='light'] .article-lightbox-nav,
 [data-theme='light'] .page-hero-visual-content strong,
 [data-theme='light'] .score-badge b,
