@@ -57,7 +57,9 @@ export default function VideoThumb({ id, quality, lead, alt = '', fallbackLabel,
   useEffect(() => {
     const img = imgRef.current;
     if (!img || thumb.failed) return;
-    if (isThumbMissing(img)) thumb.reportMissing();
+    // Un événement ou un effet en retard ne doit pas sauter la qualité qui
+    // vient d'être choisie : il ne vaut que pour la source encore affichée.
+    if (img.getAttribute('src') === thumb.src && isThumbMissing(img)) thumb.reportMissing();
   }, [thumb, thumb.src, thumb.failed]);
 
   if (thumb.failed) {
@@ -72,13 +74,16 @@ export default function VideoThumb({ id, quality, lead, alt = '', fallbackLabel,
 
   return (
     <img
+      key={thumb.src}
       ref={imgRef}
       className={className}
       src={thumb.src}
       alt={alt}
       loading="lazy"
       decoding="async"
-      onError={() => thumb.reportMissing()}
+      onError={(event) => {
+        if (event.currentTarget.getAttribute('src') === thumb.src) thumb.reportMissing();
+      }}
       {...rest}
     />
   );

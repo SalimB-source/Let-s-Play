@@ -120,6 +120,19 @@ try {
         return image.src;
       });
       assert.ok(fallbackImage.endsWith('/reviews/rayman-legends-retold.webp'), 'le visuel Ubisoft reste disponible en repli');
+      if (width === 1440) {
+        // Deux notifications tardives pour la même image ne doivent pas faire
+        // sauter la qualité suivante (notamment avec une erreur en cache).
+        await poster.locator('img').evaluate((image) => {
+          image.dispatchEvent(new Event('error'));
+          image.dispatchEvent(new Event('error'));
+        });
+        await page.waitForFunction((src) => {
+          const image = document.querySelector('.actus-feature .review-video-poster img');
+          return image?.src === src && image.complete && image.naturalWidth > 0;
+        }, thumbChain[1]);
+        assert.deepEqual([...new Set(thumbRequests)], thumbChain.slice(0, 2), 'une seule descente pour deux erreurs de la même source');
+      }
       assert.equal(await feature.locator('iframe').count(), 0, 'pas de chargement YouTube avant le clic');
       assert.match(await feature.locator('.actus-feature-kicker').innerText(), expected[lang].kicker);
       assert.match(await poster.getAttribute('aria-label'), expected[lang].play);
