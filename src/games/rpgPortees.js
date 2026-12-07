@@ -15,7 +15,7 @@ import { casesEmpreinte, largeurEntite } from './rpgEmpreinteBase.js';
  * - **À distance** (`portee: 2`, mot-clé `distance`) : **deux cases**, sans
  *   attaque en diagonale. Un tireur du fond atteint le front adverse ; pour
  *   atteindre le fond adverse il doit avancer d'une case.
- * - **Attaque ciblée** (`coupRapide`) : ne contourne pas l’interdiction des diagonales.
+ * - **Attaque ciblée** (`coupRapide`) : toutes les créatures du plateau, sans limite de distance ni de colonne.
  *
  * ## Le sorcier
  *
@@ -60,11 +60,8 @@ export function colonneDeCase(index) {
   return caseConnue(index) ? index % RPG_LIGNES_CASES : 0;
 }
 
-/** La portée d'attaque d'une créature, en cases de grille.
- *
- * L'**Attaque ciblée** n'a plus de portée infinie : c'est un tir, il se mesure
- * comme les autres. Elle garde son avantage — frapper avant le combat et
- * arrêter là son attaque — mais doit, elle aussi, être à deux cases. */
+/** Portée géométrique ordinaire, notamment pour la frappe directe au sorcier.
+ * Attaque ciblée ignore cette mesure contre les créatures uniquement. */
 export function porteeDe(entite) {
   if (entite?.distance || entite?.coupRapide) return RPG_PORTEE_DISTANCE;
   return RPG_PORTEE_MELEE;
@@ -87,6 +84,7 @@ export function distanceDeCases(caseA, caseB) {
  *  supposées dans leur propre camp, sauf `campPose` explicite. Le filtre
  *  de liste reçoit en plus le camp propriétaire de la source. */
 export function cibleAPortee(attaquant, cible) {
+  if (attaquant?.coupRapide) return true;
   const portee = porteeDe(attaquant);
   const distance = distanceEntreCreatures(attaquant, 'joueur', cible, 'sorcier');
   if (distance === null) return true; // pas de case : aucune règle de portée
@@ -103,6 +101,7 @@ export function cibleAPortee(attaquant, cible) {
 export function filtrePortee(duel, attaquant, creaturesCible = [], cibles = [], cote = null) {
   if (!lignesActives(duel) || duel?.moba) return cibles;
   if (!Number.isInteger(attaquant?.emplacement)) return [];
+  if (attaquant.coupRapide) return cibles;
   const camp = cote ?? campDeLaCreature(duel, attaquant);
   if (!camp) return cibles;
   const portee = porteeDe(attaquant);
@@ -155,8 +154,8 @@ export function casesAPortee(duel, attaquant, creaturesCible = [], cote = null) 
     // camp. On rend la case **du camp adverse**, celle que le survol dessine.
     if (position.camp !== campAdverse(camp)) continue;
     const distance = distanceEntreCreatures(attaquant, camp, entite, campAdverse(camp));
-    if (distance !== null && distance <= portee
-      && !attaqueEnDiagonale(attaquant, camp, entite, campAdverse(camp))) {
+    if (attaquant?.coupRapide || (distance !== null && distance <= portee
+      && !attaqueEnDiagonale(attaquant, camp, entite, campAdverse(camp)))) {
       for (const caseIndex of casesEmpreinte(index, largeurEntite(entite)) ?? [index]) {
         cases.push({ index: caseIndex, ligne: position.rangee % 2 === 1 ? 'front' : 'fond', colonne: caseIndex % RPG_LIGNES_CASES });
       }

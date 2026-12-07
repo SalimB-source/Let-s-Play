@@ -43,8 +43,7 @@ function ecartColonnes(duel, coteA, a, coteB, b) {
 }
 /** L'arc d'un corps à corps : les deux cases qui l'encadrent, sur la rangée qui
  *  lui fait face. Une mêlée frappe donc les trois cases devant elle — sa
- *  colonne et ses deux diagonales. Ni un tireur ni une Attaque ciblée n'y ont
- *  droit : eux gardent la colonne stricte. */
+ *  colonne et ses deux diagonales. Attaque ciblée ne dépend pas de cet arc. */
 function arcDeMelee(cote, attaquant, adv, cible) {
   if (attaquant.coupRapide) return false;
   return meleeFrappeEnDiagonale(attaquant, cote, cible, adv);
@@ -58,17 +57,15 @@ function optionsAttaque(duel, cote, attaquant, ciblee) {
     : { ...e, emplacement: duel[camp].creatures.findIndex(candidate => candidate.id === e.id) };
   const source = position(attaquant, cote);
   const plateau = lignesActives(duel) || duel.modeMana === RPG_MODE_MANA_ESSAI;
-  // Envol, Infiltration et priorité Défenseur n'élargissent jamais la portée.
-  // À distance garde ses diagonales même avec Attaque ciblée : ce dernier
-  // mot-clé traverse les écrans de mêlée, il ne réduit pas la portée du tir.
-  // Sans À distance, Attaque ciblée seule reste limitée à l’axe.
+  // Attaque ciblée atteint toutes les colonnes et rangées, avec ou sans
+  // À distance. Les protections et priorités de combat restent applicables.
   const dansArc = (cible) => {
     if (attaquant.distance || attaquant.coupRapide) return ecartColonnes(duel, cote, source, adv, cible) === 1;
     return meleeFrappeEnDiagonale(source, cote, cible, adv);
   };
   const adversaires = (duel[adv]?.creatures ?? []).filter((e) => {
     if (!(creature(e) || rpgSiteEveille(e))) return false;
-    if (!plateau || !attaqueEnDiagonale(source, cote, position(e, adv), adv)) return true;
+    if (ciblee || !plateau || !attaqueEnDiagonale(source, cote, position(e, adv), adv)) return true;
     return (attaquant.distance || !ciblee) && dansArc(position(e, adv));
   });
   const colonneAttaquant = colonne(duel, cote, attaquant);
@@ -112,8 +109,8 @@ export function rpgDefenseursPrioritairesClassique(duel, cote, attaquantId) {
   return optionsAttaque(duel, cote, source, Boolean(attaquant.coupRapide)).prioritaires;
 }
 
-/** Cibles du duel classique et PvP : axe et diagonales selon la portée ;
- * Attaque ciblée conserve celles d’À distance et traverse les écrans. */
+/** Cibles du duel classique et PvP : Attaque ciblée traverse les écrans
+ * et atteint toutes les colonnes, sans limite de distance. */
 export function rpgCiblesIndividuellesClassique(duel, cote, attaquantId) {
   if (!soloClassique(duel, cote)) return { cibles: [], directe: false };
   const attaquant = duel[cote]?.creatures.find((e) => e.id === attaquantId);
