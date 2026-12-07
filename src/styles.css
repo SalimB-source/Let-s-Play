@@ -139,15 +139,12 @@ img{max-width:100%}
 .wrap{width:min(1240px,calc(100% - 56px));margin:auto}
 
 /* ============ NAV — GLASS ISLAND (Option A) ============ */
-/* Île flottante centrée : verre dépoli, bords bien arrondis (pilule,
-   radius 999px → 32px sur la hauteur de 64px), ombre douce.
+/* Île flottante centrée : verre dépoli sombre, bords bien arrondis
+   (pilule, radius 999px → 32px sur la hauteur de 64px), ombre douce.
    Au scroll elle se resserre (64px → 58px) et s'opacifie.
    Sur l'accueil (hero plein écran) elle démarre semi-transparente puis
    rejoint le même verre au scroll. Le mobile (≤800px) repasse en barre
-   pleine largeur — voir media query plus bas.
-   Ces valeurs sont le VERRE SOMBRE du thème par défaut ; le thème clair
-   reprend le même dessin avec un voile blanc (transparent, flou, bordure
-   claire) dans theme.css, section 6 (« glass island claire »). */
+   pleine largeur — voir media query plus bas. */
 .nav{
   position:fixed;top:16px;left:50%;right:auto;transform:translateX(-50%);
   z-index:1000;width:min(1240px,calc(100% - 32px));height:64px;
