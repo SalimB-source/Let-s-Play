@@ -1,9 +1,9 @@
 /**
- * Vérifie le bandeau Actus dans un vrai navigateur, avant et après activation.
+ * Vérifie le bandeau de la page Tests dans un vrai navigateur, avant et après activation.
  * Les réponses YouTube sont simulées : le contrôle ne lit pas le flux distant.
  *
- * npm run check:actus-feature
- * ACTUS_TEST_CHROMIUM=/chemin/vers/chromium npm run check:actus-feature
+ * npm run check:reviews-feature
+ * REVIEWS_TEST_CHROMIUM=/chemin/vers/chromium npm run check:reviews-feature
  */
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -27,7 +27,8 @@ try {
   const address = `http://127.0.0.1:${server.httpServer.address().port}`;
   const base = server.config.base;
   const env = { ...process.env };
-  let executablePath = process.env.ACTUS_TEST_CHROMIUM;
+  // L'ancien nom reste accepté pour les lancements déjà configurés.
+  let executablePath = process.env.REVIEWS_TEST_CHROMIUM || process.env.ACTUS_TEST_CHROMIUM;
   if (!executablePath && process.platform === 'linux') {
     executablePath = await serverlessChromium.executablePath();
     // Les bibliothèques NSS sont fournies avec Chromium pour les environnements
@@ -89,12 +90,12 @@ try {
       return route.abort();
     });
     try {
-      await page.goto(`${address}${base}actus`, { waitUntil: 'domcontentloaded' });
+      await page.goto(`${address}${base}reviews`, { waitUntil: 'domcontentloaded' });
       await page.waitForFunction((language) => document.documentElement.lang === language
         && document.documentElement.dir === (language === 'ar' ? 'rtl' : 'ltr'), lang);
-      const feature = page.locator('.actus-feature');
+      const feature = page.locator('.video-review-feature');
       const poster = feature.locator('.review-video-poster');
-      const copy = feature.locator('.actus-feature-copy');
+      const copy = feature.locator('.video-review-feature-copy');
       const frame = feature.locator('.review-video-frame');
       await poster.waitFor({ state: 'visible' });
       if (test.thumbnail === 'offline') {
@@ -105,7 +106,7 @@ try {
       } else {
         const expectedThumb = thumbChain[test.thumbnail === 'next-quality' ? 1 : 0];
         await page.waitForFunction((src) => {
-          const image = document.querySelector('.actus-feature .review-video-poster img');
+          const image = document.querySelector('.video-review-feature .review-video-poster img');
           return image?.src === src && image.complete && image.naturalWidth > 0;
         }, expectedThumb);
         await poster.locator('img').evaluate((image) => image.decode());
@@ -128,29 +129,37 @@ try {
           image.dispatchEvent(new Event('error'));
         });
         await page.waitForFunction((src) => {
-          const image = document.querySelector('.actus-feature .review-video-poster img');
+          const image = document.querySelector('.video-review-feature .review-video-poster img');
           return image?.src === src && image.complete && image.naturalWidth > 0;
         }, thumbChain[1]);
         assert.deepEqual([...new Set(thumbRequests)], thumbChain.slice(0, 2), 'une seule descente pour deux erreurs de la même source');
       }
       assert.equal(await feature.locator('iframe').count(), 0, 'pas de chargement YouTube avant le clic');
-      assert.match(await feature.locator('.actus-feature-kicker').innerText(), expected[lang].kicker);
+      assert.match(await feature.locator('.video-review-feature-kicker').innerText(), expected[lang].kicker);
       assert.match(await poster.getAttribute('aria-label'), expected[lang].play);
       assert.match(await copy.innerText(), expected[lang].byline);
       assert.match(await copy.innerText(), /9\s*\/10/);
-      assert.match(await feature.locator('.actus-feature-link').innerText(), expected[lang].read);
-      assert.equal(await feature.locator('.actus-feature-link').getAttribute('href'), `${base}reviews/rayman-legends-retold`);
-      const rubriques = await page.locator('.actus-card').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
-      assert.deepEqual(rubriques, ['news', 'reviews', 'dossiers', 'dz-dev'].map((route) => `${base}${route}`));
+      assert.match(await feature.locator('.video-review-feature-link').innerText(), expected[lang].read);
+      assert.equal(await feature.locator('.video-review-feature-link').getAttribute('href'), `${base}reviews/rayman-legends-retold`);
+      const writtenCards = await page.locator('.written-review-link').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+      assert.deepEqual(writtenCards, [
+        'rayman-legends-retold', 'phantom-blade-zero', 'ace-combat-8-wings-of-theve', 'call-of-duty-modern-warfare-4',
+      ].map((slug) => `${base}reviews/${slug}`), 'les quatre tests écrits restent accessibles');
+      assert.ok(await feature.evaluate((element) => element.compareDocumentPosition(document.querySelector('.written-review-list')) & Node.DOCUMENT_POSITION_FOLLOWING),
+        'le bandeau est placé avant les tests écrits');
+      assert.ok((await feature.boundingBox()).y < height, 'le bandeau est visible dès le haut de la page Tests');
+      for (const selector of ['#short-review', '#dossiers-tests', '#reels-tests']) {
+        assert.equal(await page.locator(selector).count(), 1, `${selector} reste disponible`);
+      }
 
       const before = await feature.evaluate((element) => {
         const rect = (selector) => {
           const r = element.querySelector(selector).getBoundingClientRect();
           return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height };
         };
-        const outside = [...element.querySelectorAll('h2, p, .actus-feature-meta, .actus-feature-link, .review-video-meta, .review-video-links')]
+        const outside = [...element.querySelectorAll('h2, p, .video-review-feature-meta, .video-review-feature-link, .review-video-meta, .review-video-links')]
           .filter((node) => node.scrollWidth > node.clientWidth + 1).map((node) => node.className || node.tagName);
-        return { video: rect('.review-video-frame'), copy: rect('.actus-feature-copy'), button: rect('.review-video-poster'),
+        return { video: rect('.review-video-frame'), copy: rect('.video-review-feature-copy'), button: rect('.review-video-poster'),
           overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1, outside };
       });
       assert.equal(before.overflow, false, 'aucun défilement horizontal');
@@ -182,7 +191,7 @@ try {
         await page.keyboard.press('Enter');
       }
       await feature.locator('iframe').waitFor();
-      await page.waitForFunction(() => document.activeElement?.matches('.actus-feature iframe'));
+      await page.waitForFunction(() => document.activeElement?.matches('.video-review-feature iframe'));
       assert.ok((await feature.getAttribute('class')).includes('is-activated'));
       const embed = new URL(await feature.locator('iframe').getAttribute('src'));
       assert.equal(embed.pathname, '/embed/TeSl9ltABP8');
@@ -207,12 +216,17 @@ try {
       }
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
 
-      await feature.locator('.actus-feature-link').click();
+      await feature.locator('.video-review-feature-link').click();
       await page.waitForURL(`**${base}reviews/rayman-legends-retold`);
       await page.locator('#review-video .review-video-poster').waitFor();
       assert.ok(await page.locator('.article-video--trailer iframe[src*="w3JsAX5cuho"]').count(), 'la bande-annonce Ubisoft reste distincte');
+      await page.goto(`${address}${base}actus`, { waitUntil: 'domcontentloaded' });
+      await page.locator('.actus-card').first().waitFor();
+      const rubriques = await page.locator('.actus-card').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+      assert.deepEqual(rubriques, ['news', 'reviews', 'dossiers', 'dz-dev'].map((route) => `${base}${route}`));
+      assert.equal(await page.locator('.video-review-feature').count(), 0, 'le bandeau ne reste pas sur Actus');
       assert.deepEqual(errors, [], 'aucune erreur JavaScript');
-      console.log(`  OK ${width}×${height} ${lang.toUpperCase()} ${theme} : bandeau, lecteur, test et rubriques`);
+      console.log(`  OK ${width}×${height} ${lang.toUpperCase()} ${theme} : bandeau Tests, lecteur, cartes et rubriques Actus`);
     } finally {
       await context.close();
     }

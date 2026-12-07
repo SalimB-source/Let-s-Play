@@ -7,6 +7,7 @@ import { useArticleListingsReady } from '../news/localized/useLocalizedArticle';
 import { localizeReviewFeature } from '../news/localized/reviews';
 import { reviewCopy } from '../reviewCopy';
 import VideoModal from '../components/VideoModal';
+import FeaturedVideoReview from '../components/FeaturedVideoReview';
 import { youTubeEmbedUrl } from '../lib/videoPlayback';
 
 function Arrow(){ return <span aria-hidden="true">↗</span>; }
@@ -133,14 +134,15 @@ export default function Reviews(){
 
   return (
     <>
-      {/* Tests originaux à la une ; le short review et les dossiers restent ci-dessous. */}
+      {/* Test vidéo à la une, puis tests écrits ; le short et les dossiers restent ci-dessous. */}
       {featuredReviews.length > 0 && (
         <section className="written-review-section wrap" id="test-a-la-une" data-reveal>
-          <div className="section-label"><span><b>{written.written}</b> / {written.featured}</span><span>{written.latest} · {getTest(featuredReviews[0].slug).date}</span></div>
           <div className="written-review-heading">
             <p className="eyebrow"><span className="live-dot" /> {written.eyebrow}</p>
             <h1>{written.title} <em>{written.titleAccent}</em></h1>
           </div>
+          <FeaturedVideoReview />
+          <div className="section-label written-review-list-label"><span><b>{written.written}</b> / {written.featured}</span><span>{written.latest} · {getTest(featuredReviews[0].slug).date}</span></div>
           <div className="written-review-list">
             {featuredReviews.map(({ slug, review, kicker, credit, detail, scoreScope }) => review ? (
               <article className="written-review-card" key={slug}>

@@ -17,8 +17,8 @@ export { loadArticleListings, loadArticleBody, hasArticleBody } from '../src/new
 export { getListingTranslation, getBodyTranslation, searchTextFor, normalizeArticleKey } from '../src/news/localized/index';
 export { isCompleteReviewTranslation, localizeReview, localizeReviewFeature } from '../src/news/localized/reviews';
 
-export function ActusInteractive({ lang = 'fr' }) {
-  return <LanguageProvider lang={lang}><MemoryRouter initialEntries={['/actus']}><Actus /></MemoryRouter></LanguageProvider>;
+export function ReviewsInteractive({ lang = 'fr' }) {
+  return <LanguageProvider lang={lang}><MemoryRouter initialEntries={['/reviews']}><Reviews /></MemoryRouter></LanguageProvider>;
 }
 
 // Le contrôle monte aussi le vrai composant SEO : ses métadonnées sont posées
