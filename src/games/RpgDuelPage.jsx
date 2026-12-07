@@ -16224,12 +16224,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                     {!combatCollectif && combatEntrant.cibleIndividuelle ? '⚔ Résoudre l’attaque' : combatEntrant.coteAttaquant === 'joueur' ? '✓ Accepter les blocages' : combatEntrant.blocagesDeclares ? '⚔ Résoudre le combat' : '✓ Déclarer les bloqueurs'}
                   </button>
                 )}
-                {cibleEnCours && !attenteSiteBimini && !duel.arriveeEnAttente?.retour && (
+                {cibleEnCours && duel.arriveeEnAttente?.cote === 'joueur' && !attenteSiteBimini && !duel.arriveeEnAttente.retour && (
                   <button type="button" className="rpg-btn rpg-btn--ghost" onClick={() => {
-                    // « Annuler la cible » n'annule que la **désignation** : une
-                    // créature déjà posée reste en jeu, son arrivée ciblée
-                    // renonce simplement à sa victime. Le bouton d'annulation
-                    // de la dernière action, lui, défait la pose entière.
+                    // Une créature déjà posée reste en jeu : seul son effet
+                    // d’arrivée renonce à sa cible, sans annuler la pose.
                     setCibleEnCours(null);
                     carteCibleeHandIndexRef.current = null;
                     if (duel.arriveeEnAttente?.cote === 'joueur') {
@@ -16238,7 +16236,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                     }
                     force();
                   }}>
-                    {duel.arriveeEnAttente?.cote === 'joueur' ? 'Renoncer à la cible' : 'Annuler la cible'}
+                    Renoncer à la cible
                   </button>
                 )}
                 {duel.magieGratuite?.cote === 'joueur' && !cibleEnCours && (
