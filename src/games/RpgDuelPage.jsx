@@ -117,6 +117,7 @@ import './rpg-navigation-bas.css';
 import './rpg-or.css';
 import './rpg-main-eventail-mobile.css';
 import './rpg-main-eventail-pc.css';
+import './rpg-annuler-attaque-mobile.css';
 import './rpg-rail-identite-pc.css';
 import { ManaCost, RpgGoldCounter } from './RpgOr.jsx';
 import RpgZonesMobile from './RpgZonesMobile.jsx';
@@ -16142,6 +16143,16 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           <span className="rpg-table-zones__item"><span className="rpg-table-zones__long">Cimetière</span><span className="rpg-table-zones__court" aria-hidden="true">Cim</span> <b>{duel.joueur.cimetiere.length}</b></span>
         </div>
 
+        {phase && viewport.mobile && <button type="button"
+          className="rpg-btn rpg-btn--cancel-attack rpg-btn--cancel-attack-mobile"
+          aria-label="Annuler l’attaque" title="Annuler l’attaque"
+          inert={selectionAscension.rituel ? true : undefined}
+          onClick={annulerAttaque}>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>}
+
         <div className="rpg-bottombar" inert={selectionAscension.rituel ? true : undefined}>
           <div className="rpg-console-log" aria-live="polite">
             <div className="rpg-console-log__header">&gt; Invite de commandes</div>
@@ -16186,12 +16197,12 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                       disabled={!attaquants.length || Boolean(cibleAttaqueEnCours) || attaqueCibleeSansCibleLegale} onClick={() => lancerAttaque()}>
                       <CombatActionIcon type="confirm" /> Confirmer l’attaque ({attaquants.length})
                     </button>}
-                    <button type="button" className="rpg-btn rpg-btn--ghost rpg-btn--cancel-attack"
+                    {!viewport.mobile && <button type="button" className="rpg-btn rpg-btn--ghost rpg-btn--cancel-attack"
                       data-key-hint="Z"
                       title="Raccourci clavier : Z"
                       onClick={annulerAttaque}>
                       Annuler l’attaque
-                    </button>
+                    </button>}
                   </>
                 )}
                 {combatEntrant && !resolutionAttaqueAutomatique && (

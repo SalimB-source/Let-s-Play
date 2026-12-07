@@ -1,0 +1,56 @@
+/* Une vraie rangée entre le champ allié (sa deuxième ligne) et la main :
+   le X ne flotte ni sur une carte ni dans la colonne de confirmation.
+   La place n'est réservée que pendant la sélection d'une attaque. */
+.rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class]:has(> .rpg-btn--cancel-attack-mobile) {
+  grid-template-rows: var(--rpg-avatar-nav) minmax(0, 1fr) minmax(0, 1fr) 44px var(--rpg-touch-hand);
+  grid-template-areas:
+    "coin nav nav"
+    "enemy-mana enemy controls"
+    "mana allies controls"
+    ". cancel-attack ."
+    "hand hand hand";
+  /* Les deux lignes suivent aussi le budget réduit en paysage court. */
+  --rpg-board-band: max(0px, calc((100dvh - 2 * var(--rpg-touch-pad) - 4 * var(--rpg-touch-gap) - var(--rpg-avatar-nav) - var(--rpg-touch-hand) - 44px) / 2));
+}
+@supports (height: 100svh) {
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class]:has(> .rpg-btn--cancel-attack-mobile) {
+    --rpg-board-band: max(0px, calc((100svh - 2 * var(--rpg-touch-pad) - 4 * var(--rpg-touch-gap) - var(--rpg-avatar-nav) - var(--rpg-touch-hand) - 44px) / 2));
+  }
+}
+.rpg-battle--touch .card-table > .rpg-btn--cancel-attack-mobile {
+  grid-area: cancel-attack;
+  position: relative;
+  align-self: center;
+  justify-self: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 10px;
+  z-index: 43;
+  border: 1px solid #d65a5a;
+  border-radius: 50%;
+  background: rgba(25, 5, 8, .94);
+  color: #ff6464;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.rpg-btn--cancel-attack-mobile svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.rpg-battle--touch .card-table > .rpg-btn--cancel-attack-mobile:focus-visible {
+  outline: 2px solid #ffb5b5;
+  outline-offset: 2px;
+}
+@media (orientation: portrait) {
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class]:has(> .rpg-btn--cancel-attack-mobile) {
+    grid-template-rows: var(--rpg-touch-nav) var(--rpg-avatar-nav) minmax(0, 1fr) minmax(0, 1fr) 44px var(--rpg-touch-hand) var(--rpg-avatar-nav) auto;
+    grid-template-areas: "tete" "haut" "ennemi" "equipe" "cancel-attack" "main" "bas" "commandes";
+  }
+}
