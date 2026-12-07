@@ -1248,7 +1248,7 @@
 /* Le fond reste légèrement en retrait visuellement, sans afficher de case vide au repos. */
 .card-row[data-lignes="true"] > [data-ligne="fond"] { opacity: .95; }
 
-/* Au doigt, les deux rangées se mesurent sur la carte du champ, à 66 % — mais
+/* Au doigt, les deux rangées se mesurent sur la carte du champ, à 72 % — mais
    **plafonnées par la hauteur d'une bande de camp** (`--rpg-board-band`, posée
    sur la table par `rpg-avatars-plateau.css`) : c'est la vraie contrainte d'un
    téléphone en paysage, où le bandeau d'avatar et la main mangent 40 % de la
@@ -1261,8 +1261,8 @@
   /* Un peu plus d’air, sauf sur les téléphones paysage les plus courts. */
   --rpg-lignes-gap: clamp(4px, calc(10vh - 28px), 8px);
   --essai-colonne: clamp(24px,
-    min(calc(var(--rpg-field-card, var(--duel-card, 64px)) * .66),
-      calc((var(--rpg-board-band, 120px) - var(--rpg-lignes-gap) - 12px) / 2.72)),
+    min(calc(var(--rpg-field-card, var(--duel-card, 64px)) * .72),
+      calc((var(--rpg-board-band, 120px) - var(--rpg-lignes-gap) - 12px) / 2.6)),
     var(--rpg-field-card, var(--duel-card, 64px)));
   column-gap: max(6px, calc(var(--duel-card, 64px) * .12));
   row-gap: var(--rpg-lignes-gap);

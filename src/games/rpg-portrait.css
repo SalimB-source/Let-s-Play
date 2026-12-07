@@ -166,20 +166,20 @@
      La variante « deux rangées » du paysage réduisait chaque colonne à 72 %
      de la carte du champ pour tenir dans une bande de 120 px en écran couché.
      Debout, chaque camp a sa propre rangée de grille (225 px sur 390 × 844) :
-     le portrait garde des cartes légèrement plus petites pour dégager les
-     colonnes. Les cartes posées et les cases dessinées suivent la même mesure,
+     le portrait agrandit légèrement les cartes posées, sans changer la main.
+     Le plafond de largeur préserve les quatre colonnes. Les cartes posées et les cases dessinées suivent la même mesure,
      avec les mêmes gouttières et les mêmes deux hauteurs de carte. */
   .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .card-row,
   .rpg-battle[data-scene="duel"][data-mode-mana="essai"].rpg-battle--touch .card-table > .card-row {
     /* Longueur absolue, jamais un pourcentage : la variable est héritée par
        les cases et les cartes, où `100%` ne mesurerait plus la rangée mais
        leur propre colonne (et les réduirait à neuf pixels). */
-    --essai-colonne: min(calc(var(--rpg-field-card) * 1.02), calc((100vw - 16px - 3 * var(--rpg-field-gap)) / 4));
+    --essai-colonne: min(calc(var(--rpg-field-card) * 1.10), calc((100vw - 16px - 3 * var(--rpg-field-gap)) / 4));
     column-gap: var(--rpg-field-gap);
   }
   .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .card-row[data-lignes="true"],
   .rpg-battle[data-scene="duel"][data-mode-mana="essai"].rpg-battle--touch .card-table > .card-row[data-lignes="true"] {
-    --essai-colonne: min(calc(var(--rpg-field-card) * 1.02), calc((100vw - 16px - 3 * var(--rpg-field-gap)) / 4));
+    --essai-colonne: min(calc(var(--rpg-field-card) * 1.10), calc((100vw - 16px - 3 * var(--rpg-field-gap)) / 4));
     column-gap: var(--rpg-field-gap);
     --rpg-lignes-gap: 8px;
     row-gap: var(--rpg-lignes-gap);

@@ -3,7 +3,7 @@
  *  Le champ tient en deux bandes (une par camp) sous le bandeau d'avatar et
  *  au-dessus de la main. En paysage, ces deux bandes ne mesurent que la moitié
  *  de la table : la colonne d'une case ne peut donc pas se contenter d'être
- *  « 66 % d'une carte », sinon les deux rangées du joueur débordent de leur
+ *  « 72 % d'une carte », sinon les deux rangées du joueur débordent de leur
  *  bande, passent par-dessus l'avatar et poussent la main hors de l'écran.
  *
  *  Deux vérifications : les feuilles de style portent bien le plafond (regex,
@@ -41,7 +41,7 @@ function mesures(largeur, hauteur) {
   const bande = Math.min(0.5 * hauteur - PAD - nav - 1.5 * GAP, libre / 2); // --rpg-board-band
   const gapLignes = clamp(4, 0.1 * hauteur - 28, 8);       // --rpg-lignes-gap
   const colonne = clamp(24,
-    Math.min(champ * 0.66, (bande - gapLignes - 12) / 2.72),           // --essai-colonne (doigt)
+    Math.min(champ * 0.72, (bande - gapLignes - 12) / 2.6),           // --essai-colonne (doigt)
     champ);
   // Une rangée : deux hauteurs de carte (4/5), la gouttière des deux rangées
   // et sa marge intérieure haute et basse (4 px chacune).
@@ -64,7 +64,7 @@ test('la colonne du plateau au doigt est plafonnée par la bande, pas par la car
   const corps = regle[1];
   assert.match(corps, /--rpg-lignes-gap: clamp\(4px, calc\(10vh - 28px\), 8px\)/);
   assert.match(corps, /--essai-colonne: clamp\(24px,/, 'un plancher de 24 px');
-  assert.match(corps, /var\(--rpg-field-card[^}]*\* \.66\)/, 'la mesure de la carte reste la borne de départ');
+  assert.match(corps, /var\(--rpg-field-card[^}]*\* \.72\)/, 'la mesure de la carte reste la borne de départ');
   assert.match(corps, /var\(--rpg-board-band, 120px\)/, 'la hauteur de la bande plafonne la colonne');
   assert.match(corps, /min-height: calc\(var\(--essai-colonne\) \* 2\.5 \+ var\(--rpg-lignes-gap\)\)/, 'la rangée garde la hauteur de ses deux lignes');
 });

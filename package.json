@@ -40,6 +40,7 @@
     "check:mirage-flow": "node scripts/mirage-flow-check.mjs",
     "check:mirage-engine": "node --test tests/mirage-engine.test.js",
     "check:progression": "node --test tests/progression-scope.test.js tests/progression-per-player-db.test.js",
+    "check:rpg-cartes-plateau": "node --test tests/rpg-plateau-mobile.test.js tests/rpg-duel-portrait.test.js tests/rpg-moba-mobile-cartes.test.js && node scripts/rpg-cartes-plateau-taille-check.mjs",
     "check:rpg-rail-identite-pc": "node scripts/rpg-rail-identite-pc-check.mjs",
     "check:rpg-defenseurs": "node --test tests/rpg-carte-bouclier.test.js tests/rpg-griffon-des-dunes-gelees.test.js tests/rpg-guerrier-bouclier-rond.test.js tests/rpg-berserk-sans-defenseur.test.js tests/rpg-nouveaux-defenseurs.test.js tests/rpg-remplacement-provocation.test.js tests/rpg-classique-combat-individuel.test.js tests/rpg-moba-combat-individuel-preparation.test.js tests/rpg-effets-icones.test.js tests/rpg-descriptions-combat-individuel.test.js tests/rpg-garde-aura-visuel.test.js",
     "check:rpg-pvp": "node --test tests/rpg-pvp.test.js tests/rpg-pvp-db.test.js tests/rpg-pvp-salon.test.js tests/sablier-arbitre.test.js tests/rpg-pvp-ui.test.js tests/rpg-pvp-legacy-ui.test.js",

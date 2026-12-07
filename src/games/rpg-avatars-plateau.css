@@ -768,11 +768,15 @@
   margin-left: auto;
   margin-right: 14px;
 }
+/* Environ 8 % de lisibilité en plus sur le plateau uniquement : cartes et
+   cases partagent la colonne, sans zoom visuel ni changement de la main. */
 .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-row {
-  --essai-colonne: clamp(86px, min(13vw, 22vh), 185px);
+  --essai-colonne: clamp(92px, min(14vw, 23.5vh), 200px);
 }
 .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-row[data-lignes="true"] {
-  --essai-colonne: clamp(64px, min(9.5vw, 13.5vh), 140px);
+  --essai-colonne: clamp(68px, min(10.2vw, 14.5vh), 150px);
+  /* Récupérer l’espace dans la gouttière plutôt que pousser le fond sous la main. */
+  --rpg-lignes-gap: clamp(16px, 2vh, 24px);
 }
 
 /* Relief discret des cartes du plateau. Les .rpg-creature-slot sont les cases
