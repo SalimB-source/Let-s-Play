@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import '../actus.css';
 import '../actus-feature.css';
 import { Link } from 'react-router-dom';
@@ -7,7 +7,8 @@ import { getTest, scoreLabel } from '../reviewsData';
 import { reviewCopy } from '../reviewCopy';
 import ReviewVideo from '../components/ReviewVideo';
 
-// La mise en avant pointe vers le test existant, sans créer une seconde actu.
+// Dernier test vidéo éditorialisé : une bande-annonce d'un test écrit plus
+// récent ne remplace pas la review. Le lien mène au test existant.
 const featuredReview = getTest('rayman-legends-retold');
 
 const copyByLanguage = {
@@ -16,7 +17,7 @@ const copyByLanguage = {
     title: 'ACTUS',
     intro: 'Toute la pop culture en un seul endroit : les dernières infos, nos tests, des dossiers pour aller plus loin et les talents du jeu vidéo algérien.',
     feature: {
-      kicker: 'À LA UNE · TEST VIDÉO',
+      kicker: 'DERNIER TEST VIDÉO',
       description: 'Plateforme précise, niveaux musicaux et dragons : Chaft retrouve la magie de Rayman et partage son verdict.',
       byline: 'PAR CHAFT · RÉDACTEUR EN CHEF',
       score: 'NOTE DE CHAFT',
@@ -34,7 +35,7 @@ const copyByLanguage = {
     title: 'EDITORIAL',
     intro: 'All of pop culture in one place: the latest news, our reviews, in-depth features, and the people shaping Algeria’s game scene.',
     feature: {
-      kicker: 'FEATURED · VIDEO REVIEW',
+      kicker: 'LATEST VIDEO REVIEW',
       description: 'Precise platforming, musical stages and dragons: Chaft rediscovers Rayman’s magic and shares his verdict.',
       byline: 'BY CHAFT · EDITOR-IN-CHIEF',
       score: 'CHAFT’S SCORE',
@@ -52,7 +53,7 @@ const copyByLanguage = {
     title: 'أخبار ومقالات',
     intro: 'كل ثقافة الألعاب في مكان واحد: آخر الأخبار، مراجعاتنا، ملفات معمّقة، ومبدعو ألعاب الفيديو في الجزائر.',
     feature: {
-      kicker: 'المختارة · مراجعة فيديو',
+      kicker: 'أحدث مراجعة بالفيديو',
       description: 'مراحل منصات دقيقة وموسيقية وتنانين: يستعيد شافت سحر رايمان ويشاركنا رأيه.',
       byline: 'بقلم شافت · رئيس التحرير',
       score: 'تقييم شافت',
@@ -82,6 +83,7 @@ export default function Actus() {
   const { lang } = useLanguage();
   const copy = copyByLanguage[lang] || copyByLanguage.fr;
   const written = reviewCopy(lang);
+  const [videoActivated, setVideoActivated] = useState(false);
 
   return (
     <main className="actus-page">
@@ -93,7 +95,16 @@ export default function Actus() {
             <p>{copy.intro}</p>
           </header>
           {featuredReview?.reviewVideo && (
-            <section className="actus-feature" aria-labelledby="actus-feature-title">
+            <section className={`actus-feature${videoActivated ? ' is-activated' : ''}`} aria-labelledby="actus-feature-title">
+              <ReviewVideo
+                className="actus-feature-video"
+                video={featuredReview.reviewVideo}
+                name={featuredReview.name}
+                poster={featuredReview.image}
+                posterLoading="eager"
+                posterCredit={`${written.officialVisual} · © UBISOFT`}
+                onActivate={() => setVideoActivated(true)}
+              />
               <div className="actus-feature-copy">
                 <span className="actus-feature-kicker">{copy.feature.kicker}</span>
                 <h2 id="actus-feature-title"><bdi dir="ltr">{featuredReview.name}</bdi></h2>
@@ -106,12 +117,6 @@ export default function Actus() {
                 </div>
                 <Link className="actus-feature-link" to={featuredReview.route}>{copy.feature.read} <span aria-hidden="true">↗</span></Link>
               </div>
-              <ReviewVideo
-                video={featuredReview.reviewVideo}
-                name={featuredReview.name}
-                poster={featuredReview.image}
-                posterCredit={`${written.officialVisual} · © UBISOFT`}
-              />
             </section>
           )}
           <div className="actus-grid">

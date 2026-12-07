@@ -3,13 +3,16 @@ import '../review-video.css';
 import { useLanguage } from '../i18n/LanguageContext';
 import { reviewCopy } from '../reviewCopy';
 import { pauseAllPlayback, youTubeEmbedUrl, youTubeWatchUrl } from '../lib/videoPlayback';
+import VideoThumb from './VideoThumb';
 
 /**
- * Un test vidéo avec une affiche locale, puis le lecteur YouTube à la demande.
+ * Un test vidéo avec sa miniature YouTube (et une affiche locale de repli),
+ * puis le lecteur à la demande.
  * Le lien partagé peut viser un passage précis ; la vidéo complète reste
  * accessible séparément, même si l'intégration YouTube ne fonctionne pas.
+ * `onActivate` permet au conteneur d'agrandir le lecteur sur petit écran.
  */
-export default function ReviewVideo({ video, name, poster, posterCredit, id, className = '' }) {
+export default function ReviewVideo({ video, name, poster, posterCredit, posterLoading = 'lazy', id, className = '', onActivate }) {
   const { lang } = useLanguage();
   const copy = reviewCopy(lang);
   const [activated, setActivated] = useState(false);
@@ -27,6 +30,7 @@ export default function ReviewVideo({ video, name, poster, posterCredit, id, cla
   const play = () => {
     pauseAllPlayback();
     setActivated(true);
+    onActivate?.();
   };
 
   return (
@@ -45,9 +49,10 @@ export default function ReviewVideo({ video, name, poster, posterCredit, id, cla
             className="review-video-poster"
             type="button"
             onClick={play}
+            style={poster ? { backgroundImage: `url("${poster}")` } : undefined}
             aria-label={`${copy.videoPlay} — ${name}${start ? `, ${copy.videoStartsAt} ${time}` : ''}`}
           >
-            <img src={poster} alt="" loading="lazy" decoding="async" />
+            <VideoThumb id={video.id} alt="" loading={posterLoading} aria-hidden="true" />
             <span className="review-video-play" aria-hidden="true">▶</span>
             <span className="review-video-poster-label">{copy.videoPlay}</span>
           </button>
@@ -57,7 +62,7 @@ export default function ReviewVideo({ video, name, poster, posterCredit, id, cla
         <div className="review-video-meta">
           <span>{copy.videoReview} · <bdi dir="ltr">{video.channel}</bdi></span>
           {start > 0 && <span>{copy.videoStartsAt} <bdi dir="ltr">{time}</bdi></span>}
-          {posterCredit && <span>{posterCredit}</span>}
+          {posterCredit && <span>{copy.videoFallback} · {posterCredit}</span>}
         </div>
         <div className="review-video-links">
           {start > 0 && <a href={sharedUrl} target="_blank" rel="noopener noreferrer">{copy.videoYoutubeAt} · <bdi dir="ltr">{time}</bdi> <span aria-hidden="true">↗</span></a>}
