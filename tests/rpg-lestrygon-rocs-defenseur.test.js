@@ -1,0 +1,27 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { cardById } from '../src/games/rpgCards.js';
+import { pastillesPourCarte } from '../src/games/effetIcons.js';
+import { estDefenseur } from '../src/games/rpgDefenseur.js';
+import { rpgNouveauDuel, rpgJouerCreature } from '../src/games/rpgDuel.js';
+
+const ID = 'lestrygon-lanceur-de-rocs';
+test('Lestrygon lanceur de rocs : Défenseur sans changer les statistiques ni l’arrivée', () => {
+  const carte = cardById(ID);
+  assert.equal(carte.defenseur, true);
+  assert.equal(carte.distance, true);
+  assert.deepEqual([carte.cost, carte.atk, carte.def], [4, 5, 5]);
+  assert.deepEqual(carte.arrivee, { type: 'detruire-site-legendaire' });
+  assert.match(carte.text, /Défenseur/);
+  assert.equal(pastillesPourCarte(carte).filter(p => p.cle === 'defenseur').length, 1);
+});
+for (const cote of ['joueur', 'sorcier']) test(`${cote} : le Lestrygon entre en jeu avec Défenseur et le conserve après sauvegarde`, () => {
+  const d = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], joueurCouleurs: ['sable'], sorcierCouleurs: ['sable'], pvp: true, rng: () => .99 });
+  Object.assign(d, { tour: cote, phase: 'principale', numeroTour: 10, premierTour: false, manaEssaiDemarre: true, mulliganFait: { joueur: true, sorcier: true } });
+  Object.assign(d[cote], { or: 20, main: [ID], manaChoixEnAttente: false });
+  const resultat = rpgJouerCreature(d, cote, ID);
+  assert.ok(resultat.ok, JSON.stringify(resultat));
+  assert.equal(resultat.entite.defenseur, true);
+  assert.equal(resultat.entite.distance, true);
+  assert.equal(estDefenseur(JSON.parse(JSON.stringify(resultat.entite))), true);
+});

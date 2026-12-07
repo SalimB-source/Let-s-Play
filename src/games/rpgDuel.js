@@ -11172,14 +11172,17 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
         if (ciblee || attaquant.distance) {
           const defenseur = duel[adv].creatures.find((e) => e.id === cibleId) ?? cibleAvant;
           if (!sansReponse && coup.contreAttaqueAtteinte) riposteDeContreAttaque(duel, defenseur, { type: 'creature', cote, entiteId: attaquantId });
-          if (!sansReponse && defenseur && attaquantId) {
-            const totalEpines = armesPortees(defenseur).reduce((acc, armeId) => acc + (Number(duelCardById(armeId)?.epines) || 0), 0);
-            const attaquant = duel[cote]?.creatures?.find((c) => c.id === attaquantId);
-            if (totalEpines > 0 && attaquant && attaquant.pv > 0) {
-              attaquant.pv = Math.max(0, attaquant.pv - totalEpines);
-              duel.log.push(`Épines : ${defenseur.name} inflige ${totalEpines} dégât${totalEpines > 1 ? 's' : ''} à ${attaquant.name}.`);
-              if (attaquant.pv <= 0) detruireCreature(duel, cote, attaquant.id);
-            }
+        }
+        // Les épines répondent aussi à une attaque de mêlée, en plus de la
+        // riposte ordinaire. L'instantané garde l'armure si le porteur meurt.
+        const defenseurEpines = duel[adv].creatures.find((e) => e.id === cibleId) ?? cibleAvant;
+        if (!sansReponse && defenseurEpines && attaquantId) {
+          const totalEpines = armesPortees(defenseurEpines).reduce((acc, armeId) => acc + (Number(armeById(armeId)?.epines) || 0), 0);
+          const assaillant = duel[cote]?.creatures?.find((c) => c.id === attaquantId);
+          if (totalEpines > 0 && assaillant && assaillant.pv > 0) {
+            assaillant.pv = Math.max(0, assaillant.pv - totalEpines);
+            duel.log.push(`Épines : ${defenseurEpines.name} inflige ${totalEpines} dégât${totalEpines > 1 ? 's' : ''} à ${assaillant.name}.`);
+            if (assaillant.pv <= 0) enterrer(duel, cote, assaillant, cardColors(duelCardById(defenseurEpines.carteId)), null, { cote: adv, id: defenseurEpines.id }, adv);
           }
         }
         if (exces > 0 && touche && !duel.moba?.winner) {

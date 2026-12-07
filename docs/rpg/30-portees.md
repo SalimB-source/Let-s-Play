@@ -211,7 +211,7 @@ Régressions de l'arc de mêlée, des diagonales d'effet et de la hache :
 
 ### Cape de feu et Armure de défi (mêlée uniquement)
 
-Deux équipements sans bonus de statistiques, disponibles dans le catalogue
+Deux équipements disponibles dans le catalogue
 classique / PvP et dans les boosters du Souk :
 
 - **Cape de feu**, 3 pièces d’or : au début du tour de son contrôleur,
@@ -221,7 +221,7 @@ classique / PvP et dans les boosters du Souk :
   propriétaire après le franchissement de la médiane. Les alliés, Sites et
   sorciers ne sont pas touchés. Ce sont des dégâts d’équipement, pas une
   attaque consommée ni une brûlure persistante.
-- **Armure de défi**, 4 pièces d’or : au début du tour adverse, après les
+- **Armure de défi**, 4 pièces d’or : **+0/+2** ; inflige **1 dégât à l’attaquant** quand le porteur est attaqué, en plus de sa riposte ordinaire. Au début du tour adverse, après les
   capes de ce camp, chaque ennemi **pouvant légalement attaquer le porteur**
   l’attaque automatiquement. L’attaque est consommée, avec les dégâts,
   ripostes et déclencheurs ordinaires. Gel, interdiction d’attaquer,
