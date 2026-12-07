@@ -1,3 +1,4 @@
+import { rpgValeurEconomieIA, rpgValeurGrosseCreatureIA } from './rpgEconomieIA.js';
 import { estEtourdie } from './rpgEtourdissement.js';
 import { porteurEquipementPertinentIA } from './rpgEquipementIA.js';
 import { candidatsRenfortChoisi } from './rpgRenforts.js';
@@ -260,8 +261,9 @@ function valeurCreature(entity) {
 function valeurPosition(duel, side) {
   const enemy = autre(side);
   if (duel.moba.winner) return duel.moba.winner === side ? 10000 : -10000;
-  let score = duel[side].creatures.reduce((sum, e) => sum + valeurCreature(e), 0)
-    - duel[enemy].creatures.reduce((sum, e) => sum + valeurCreature(e), 0);
+  let score = rpgValeurEconomieIA(duel, side) - rpgValeurEconomieIA(duel, enemy)
+    + duel[side].creatures.reduce((sum, e) => sum + valeurCreature(e) + rpgValeurGrosseCreatureIA(e), 0)
+    - duel[enemy].creatures.reduce((sum, e) => sum + valeurCreature(e) + rpgValeurGrosseCreatureIA(e), 0);
   for (const lane of duel.moba.lanes) {
     if (lane.conqueredBy) score += lane.conqueredBy === side ? 40 : -40;
     else score += (lane.hp[side] - lane.hp[enemy]) * 2;

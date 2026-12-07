@@ -1,3 +1,4 @@
+import { rpgValeurEconomieIA, rpgBonusSourceOrIA, rpgValeurGrosseCreatureIA } from './rpgEconomieIA.js';
 import { estEtourdie } from './rpgEtourdissement.js';
 import { porteurEquipementPertinentIA } from './rpgEquipementIA.js';
 import { rpgCibleSortVisible } from './rpgInfiltration.js';
@@ -1826,11 +1827,11 @@ function scoreCarte(duel, cote, carte, profil, rng, ciblesCondamnees = null) {
       .reduce((somme, entite) => somme + (entite.atk ?? 0), 0);
     const pvDefense = Math.max(0, camp.pv ?? 0) + (camp.bouclier ?? 0);
     if (menaceAdverse >= pvDefense * 0.6 || camp.creatures.length >= 4) score *= 0.5;
-    return { score, cibleId: null };
+    return { score: score + rpgBonusSourceOrIA(duel, cote, carte), cibleId: null };
   }
 
   // Créature ou héros : le corps sur la table, les arrivées modulent.
-  let score = 4 + cout * 0.8;
+  let score = 4 + cout * 0.8 + rpgValeurGrosseCreatureIA({ carteId: carte.id, atk: carte.atk, pv: carte.def });
   // Les capacités de clan du Nord : un corps qui grandit sous les coups, ou
   // une aura qui renforce tout le type déjà posé (Samouraï, Viking…).
   if (carte.furie) score += 0.8 + carte.furie * 0.7;
@@ -2633,7 +2634,7 @@ function evaluerPositionIA(duel, cote) {
       const tempo = moteur.rpgPeutAttaquer(entite)
         ? Math.max(0, entite.atk ?? 0) * 0.12
         : 0;
-      return total + valeurEntite(entite) + tempo;
+      return total + valeurEntite(entite) + tempo + rpgValeurGrosseCreatureIA(entite);
     }, 0);
     const terrains = (camp.terrains ?? []).length * 1.15;
     const cartes = Math.min(12, camp.main?.length ?? 0) * 1.35;
@@ -2641,7 +2642,8 @@ function evaluerPositionIA(duel, cote) {
     return vie + creatures + terrains + cartes + mana;
   };
 
-  return valeurCamp(duel[cote]) - valeurCamp(duel[autre(cote)]);
+  return valeurCamp(duel[cote]) - valeurCamp(duel[autre(cote)])
+    + rpgValeurEconomieIA(duel, cote) - rpgValeurEconomieIA(duel, autre(cote));
 }
 
 /** Recherche bornée des meilleurs coups de la phase principale. */
