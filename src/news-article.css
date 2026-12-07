@@ -538,12 +538,19 @@
    encadré « En bref » de la colonne latérale. Avec trois visuels ou plus,
    la première capture s’étale sur toute la largeur ; sinon la grille
    se partage en deux colonnes.
+
+   Variante `layout: 'columns'` (dossiers et tests) : toutes les captures
+   restent en deux colonnes, y compris sur téléphone. Avec un nombre impair
+   de visuels (trois dans les dossiers), la dernière capture occupe seule la
+   dernière ligne, à demi-largeur : les deux premières gardent exactement la
+   même taille, et la grille ne laisse jamais de case vide.
    -------------------------------------------------------------------------- */
 .article-gallery{margin:44px 0 38px}
 .article-gallery .section-label{margin-bottom:14px}
 .article-gallery-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .article-gallery-item{margin:0;position:relative;background:var(--panel);border:1px solid var(--line-strong);overflow:hidden;box-shadow:0 18px 44px -30px rgba(0,0,0,.9)}
 .article-gallery-item:first-child:nth-last-child(n+3){grid-column:1/-1}
+.article-gallery-columns .article-gallery-item:first-child:nth-last-child(n+3){grid-column:auto}
 .article-gallery-item img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;filter:saturate(.92);transition:transform .45s ease,filter .45s ease}
 .article-gallery-item:hover img{transform:scale(1.03);filter:saturate(1)}
 .article-gallery-item figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 16px 13px;background:linear-gradient(transparent,rgba(5,6,15,.92));font:500 10px var(--mono);letter-spacing:.15em;color:#ffd619;text-transform:uppercase;text-align:left;pointer-events:none}
@@ -626,6 +633,7 @@
   .article-gallery{margin:32px 0 28px}
   .article-gallery-grid{grid-template-columns:1fr;gap:12px}
   .article-gallery-item:first-child:nth-last-child(n+3){grid-column:auto}
+  .article-gallery-columns .article-gallery-grid{grid-template-columns:1fr 1fr;gap:10px}
   .article-gallery-portrait .article-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .article-gallery-portrait .article-gallery-item figcaption{padding:8px 9px;font-size:9px;letter-spacing:.08em}
   /* Pas de survol au doigt : la loupe reste visible en permanence. */
