@@ -142,11 +142,12 @@ test('le fond est hors de portée d’une attaque de mêlée', () => {
   assert.equal(ligneProtege(melee, archer, ligne), true);
 });
 
-test('Seule Attaque ciblée passe la ligne (pas Infiltration)', () => {
+test('Envol et Attaque ciblée passent la ligne (pas Infiltration)', () => {
   const archer = creature('archere', 4);
   const ligne = [creature('garde', 0), archer];
   assert.equal(ligneProtege({ id: 'tislit', coupRapide: true }, archer, ligne), false);
   assert.equal(ligneProtege({ id: 'takouba', infiltration: true }, archer, ligne), true);
+  assert.equal(ligneProtege({ id: 'dragon', envol: true }, archer, ligne), false);
 });
 
 test('front tombé, le fond redevient une cible ordinaire', () => {

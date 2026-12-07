@@ -357,6 +357,7 @@ function retournerPartie(vue) {
   if (Array.isArray(vue.combatAnimations)) vue.combatAnimations = vue.combatAnimations.map((item) => ({
     ...item,
     ...(item.cote ? { cote: remplace(item.cote) } : {}),
+    ...(item.zone?.camp ? { zone: { ...item.zone, camp: remplace(item.zone.camp) } } : {}),
     ...Object.fromEntries(['source', 'depuis', 'cible'].flatMap((cle) =>
       item?.[cle]?.cote ? [[cle, { ...item[cle], cote: remplace(item[cle].cote),
         ...(item[cle].campPose ? { campPose: remplace(item[cle].campPose) } : {}),

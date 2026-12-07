@@ -65,6 +65,8 @@ import { sacrificesInvocation, invocationPossible, rpgInvocationSpecialeSurSonTo
 import { CardHourglass } from './CardHourglass.jsx';
 import { projectilesCombat } from './rpgProjectilesCombat.js';
 import RpgFauchageArc from './RpgFauchageArc.jsx';
+import RpgSortZoneFx from './RpgSortZoneFx.jsx';
+import { animationsSortsZone, SORT_ZONE_ANIMATION_DUREE } from './rpgSortZoneAnimation.js';
 import { fauchagesCombat, positionsCasesFauchage, FAUCHAGE_ANIMATION_DUREE } from './rpgFauchageAnimation.js';
 import { cinematiqueCombatClassique, positionsCombatClassique } from './rpgCombatClassiqueCinematique.js';
 import { rpgMobaDecalerChiffres } from './rpgMobaImpact.js';
@@ -8197,10 +8199,12 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const [impactEcran, setImpactEcran] = useState(null);
   const [projectilesVisibles, setProjectilesVisibles] = useState([]);
   const [fauchagesVisibles, setFauchagesVisibles] = useState([]);
+  const [sortsZoneVisibles, setSortsZoneVisibles] = useState([]);
   const positionsProjectilesRef = useRef({ duel: null, positions: new Map() });
   useEffect(() => {
     setProjectilesVisibles([]);
     setFauchagesVisibles([]);
+    setSortsZoneVisibles([]);
     setImpactsCombatClassique([]);
     positionsProjectilesRef.current = { duel: null, positions: new Map() };
   }, [ecran]);
@@ -9157,6 +9161,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     setImpactEcran(null);
     setProjectilesVisibles([]);
     setFauchagesVisibles([]);
+    setSortsZoneVisibles([]);
     positionsProjectilesRef.current.positions.clear();
     setGelMasseFx(null);
     if (timerGelMasseRef.current) window.clearTimeout(timerGelMasseRef.current);
@@ -11131,6 +11136,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     setImpactEcran(null);
     setProjectilesVisibles([]);
     setFauchagesVisibles([]);
+    setSortsZoneVisibles([]);
     positionsProjectilesRef.current.positions.clear();
     const token = ++sequenceVolRef.current;
     actionVolRef.current = { token, resoudre: resoudreAction };
@@ -11372,6 +11378,13 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     journalBlessuresRef.current = { duel, position: rpgNombreBlessures(duel) };
     // Les sacrifices ont déjà joué leur sceau : ce ne sont ni des renvois,
     // ni des exils, et ils ne doivent pas recevoir un deuxième effet de sortie.
+    const vaguesZone = animationsSortsZone((duel.combatAnimations ?? [])
+      .filter(a => !avant?.combatAnimationIds?.has(a.id)), avant?.casesFauchage ?? [], animationsReduites());
+    if (vaguesZone.length) {
+      setSortsZoneVisibles(courants => [...courants, ...vaguesZone].slice(-12));
+      const ids = new Set(vaguesZone.map(e => e.id));
+      programmerNettoyageVisuel(() => setSortsZoneVisibles(courants => courants.filter(e => !ids.has(e.id))), dureeAnimation(SORT_ZONE_ANIMATION_DUREE));
+    }
     if (!avant?.length) return;
     avant = instantaneSansSacrificesAnimes(avant, entitesDejaAnimees);
     const vivants = new Map([
@@ -11535,7 +11548,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         const carteSource = fraiche && blessure.sourceCarteId
           ? cardById(blessure.sourceCarteId)
           : null;
-        if (carteSource && rpgSortViseUneZone(carteSource)) {
+        if (carteSource && rpgSortViseUneZone(carteSource) && !zoneFormeCarte(carteSource.id)) {
           const camp = blessure.cote === 'sorcier' ? 'sorcier' : 'joueur';
           if (!zonesSable.has(camp)) zonesSable.set(camp, { camp, carteId: blessure.sourceCarteId });
         }
@@ -15939,6 +15952,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         </Fragment>)}
         <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{impactsCombatClassique.map((impact) => impact.annonce).filter(Boolean).join(' ; ')}</p>
 
+        {sortsZoneVisibles.map(effet => <RpgSortZoneFx key={effet.id} effet={effet} />)}
         {fauchagesVisibles.map((effet) => <RpgFauchageArc key={effet.id} effet={effet} />)}
 
         {projectilesVisibles.map((tir) => (

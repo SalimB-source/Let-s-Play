@@ -4936,6 +4936,9 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
   const zoneEffet = duel.moba && ['archere-viking-du-givre', 'dragon-du-brasier'].includes(sourceCarteId) ? options?.zone : formeZoneEffet
     ? (zoneValide(options?.zone) ? options.zone : meilleureZone(duel, cote, formeZoneEffet, peseeZone))
     : null;
+  if (!duel.moba && sourceType === 'magie' && zoneEffet) {
+    journaliserAnimationCombat(duel, { type: 'sort-zone', cote, carteId: sourceCarteId, zone: { ...zoneEffet } });
+  }
   const dansLaZone = (campEntite, entite) => !zoneEffet
     || ((options?.activationAssociee || entite.id !== sauf) && (zoneEffet.forme === 'colonne-moba' ? entite.emplacement === zoneEffet.colonne : zoneEffet.forme === 'rangee3-moba'
       ? campEntite === adv && Number.isInteger(entite.emplacement) && entite.emplacement >= zoneEffet.colonne && entite.emplacement < zoneEffet.colonne + 3
