@@ -16,7 +16,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { SITE_LANG } from '../../i18n/languages.js';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { localizeListing, localizeStory } from './index.js';
-import { loadArticleBody, loadArticleListings } from './load.js';
+import { localizeDossier } from './dossiers.js';
+import { loadArticleBody, loadArticleListings, loadDossierBody } from './load.js';
 
 // Une seule promesse de métadonnées par langue, partagée par tous les écrans :
 // deux grilles montées en même temps ne téléchargent qu'un fichier.
@@ -86,13 +87,44 @@ export function useLocalizedStory(story, lang) {
   }, [active, key, story]);
 
   const ready = active === SITE_LANG || loadedKey === `${active}:${key}`;
+  // Rien à charger quand l’article n’a pas de traduction : dans ce cas, il ne
+  // doit pas être annoncé « en cours de traduction » — il est en français.
+  const requested = Boolean(story) && active !== SITE_LANG;
 
   return useMemo(() => {
     const localized = localizeStory(story, active);
     return {
       story: localized,
       translated: Boolean(localized?.translated),
-      loading: !ready && active !== SITE_LANG,
+      loading: requested && !ready,
     };
-  }, [story, active, ready]);
+  }, [story, active, ready, requested]);
+}
+
+/**
+ * Contenu d’un dossier traduit. Le dossier français s’affiche tout de suite ;
+ * la version traduite le remplace dès que son fichier est chargé. Un dossier
+ * jamais traduit garde le français, `translated: false` — la page affiche alors
+ * la mention « Version française ».
+ */
+export function useLocalizedDossier(dossier, lang) {
+  const active = lang || SITE_LANG;
+  const slug = dossier?.slug || '';
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    if (!slug) return undefined;
+    let cancelled = false;
+    setReady(false);
+    loadDossierBody(slug, active).then(() => {
+      if (!cancelled) setReady(true);
+    });
+    return () => { cancelled = true; };
+  }, [slug, active]);
+
+  return useMemo(
+    () => localizeDossier(dossier, active),
+    // `ready` force le recalcul dès que le fichier de langue arrive.
+    [dossier, active, ready],
+  );
 }

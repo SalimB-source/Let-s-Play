@@ -36,7 +36,8 @@ execFileSync(
 const {
   TRANSLATED_LANGS, loadArticleListings, loadArticleBody, countLocalized,
   localizeListing, localizeStory, searchTextFor, searchContent, renderArticle,
-  renderPage, PAGE_ROUTES,
+  renderPage, PAGE_ROUTES, renderDossier, DOSSIER_ROUTES, loadDossierBody,
+  localizeDossier, getDossier,
 } = await import(pathToFileURL(path.join(outDir, 'localized-smoke.js')).href);
 const { JSDOM } = await import('jsdom');
 
@@ -218,6 +219,86 @@ assert.match(new JSDOM(frenchFallback).window.document.querySelector('.article-d
   'en / article non traduit : le contenu reste en français (et le bandeau le dit)');
 
 
+// --------------------------------------------------------------- dossiers
+//
+// Les dossiers suivent le contrat des articles : contenu traduit s'il existe,
+// sinon français + mention « Version française ». Ce contrôle vérifie les deux
+// à la fois : aucun dossier traduit ne doit garder du français de contenu, et
+// aucun dossier ne doit afficher une page vide ou un bandeau mensonger.
+// Noms propres et marques qui ne se traduisent pas : ils restent identiques
+// dans les trois langues, il ne faut donc pas les prendre pour du français.
+const PROPER_NOUNS = /Journal du Geek|Algérie Télécom|Let’s Play (?:Official|Awards)|Games & Comic Con Dzair|HicoSoft Studio|Idoom Market/g;
+
+async function dossierLeftovers(lang, slug) {
+  const html = await renderDossier(lang, slug);
+  const document = new JSDOM(html).window.document;
+  const root = document.querySelector('main') || document.body;
+  const found = new Set();
+  const walker = document.createTreeWalker(root, 4 /* SHOW_TEXT */);
+  while (walker.nextNode()) {
+    const parent = walker.currentNode.parentElement;
+    if (!parent) continue;
+    if (parent.closest('[lang="fr"], script, style')) continue;
+    const text = walker.currentNode.textContent
+      .replace(PROPER_NOUNS, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (text.length < 5) continue;
+    if (FRENCH_WORDS.test(text)) found.add(text.slice(0, 80));
+  }
+  return { found: [...found], document };
+}
+
+for (const lang of TRANSLATED_LANGS) {
+  for (const slug of DOSSIER_ROUTES.map((route) => route.replace('/dossiers/', ''))) {
+    await loadDossierBody(slug, lang);
+    const dossier = localizeDossier(getDossier(slug), lang);
+    assert.equal(dossier.translated, true, `${lang} /dossiers/${slug} : dossier traduit`);
+    assert.equal(dossier.contentLang, lang, `${lang} /dossiers/${slug} : langue du contenu`);
+    // Le titre complet doit changer de langue (le nom propre seul peut rester).
+    const source = getDossier(slug);
+    assert.notEqual(dossier.dek, source.dek, `${lang} /dossiers/${slug} : le chapô change de langue`);
+    assert.notEqual(JSON.stringify(dossier.h1), JSON.stringify(source.h1), `${lang} /dossiers/${slug} : le titre change de langue`);
+    // Toutes les parties du corps suivent : blocs, chapitres, point de vue.
+    assert.equal(dossier.blocks.length, source.blocks.length, `${lang} /dossiers/${slug} : même nombre de blocs`);
+    assert.notEqual(JSON.stringify(dossier.blocks.map((b) => b.ps)), JSON.stringify(source.blocks.map((b) => b.ps)),
+      `${lang} /dossiers/${slug} : les paragraphes changent de langue`);
+    assert.notEqual(dossier.take.p, source.take.p, `${lang} /dossiers/${slug} : le point de vue change de langue`);
+    if (source.chapters.length) {
+      assert.equal(dossier.chapters.length, source.chapters.length, `${lang} /dossiers/${slug} : chapitrage complet`);
+      // « Introduction » s’écrit pareil dans les trois langues : on vérifie
+      // qu’au moins un libellé change, et que les temps ne bougent jamais.
+      assert.notEqual(
+        dossier.chapters.map((c) => c[2]).join(' | '),
+        source.chapters.map((c) => c[2]).join(' | '),
+        `${lang} /dossiers/${slug} : libellés de chapitre traduits`,
+      );
+      assert.deepEqual(dossier.chapters.map((c) => c[0]), source.chapters.map((c) => c[0]),
+        `${lang} /dossiers/${slug} : les temps du chapitrage sont intacts`);
+    }
+    // Aucun français de contenu ne doit rester dans le rendu.
+    const { found } = await dossierLeftovers(lang, slug);
+    assert.deepEqual(found, [], `${lang} /dossiers/${slug} : plus aucun texte français dans la page`);
+    if (lang === 'ar') {
+      assert.match(`${dossier.h1.join(' ')} ${dossier.dek}`, /[\u0600-\u06FF]/, `ar /dossiers/${slug} : contenu en caractères arabes`);
+    } else {
+      assert.doesNotMatch(`${dossier.h1.join(' ')} ${dossier.dek}`, /[\u0600-\u06FF]/, `en /dossiers/${slug} : pas de caractères arabes`);
+    }
+  }
+}
+
+// Dossier sans traduction : contenu français assumé + bandeau visible.
+{
+  const missing = getDossier('pourquoi-les-souls');
+  const fake = { ...missing };
+  const previous = await loadDossierBody('dossier-sans-traduction', 'en');
+  assert.equal(previous, null, 'un dossier inconnu ne charge rien');
+  const fallback = localizeDossier(fake, 'xx');
+  assert.equal(fallback.translated, false, 'langue inconnue : contenu français, signalé comme non traduit');
+  assert.equal(fallback.contentLang, 'fr', 'langue inconnue : repli français');
+  assert.equal(fallback.dek, missing.dek, 'langue inconnue : chapô français intact');
+}
+
 // ------------------------------------- pages liste : le chrome suit la langue
 //
 // Deuxième garde-fou, né d'un vrai ratage : les traductions d'articles
@@ -266,4 +347,4 @@ for (const lang of TRANSLATED_LANGS) {
   }
 }
 
-console.log(`OK — traductions d’articles : ${TRANSLATED_LANGS.join(', ')} · ${bodyCount} corps, repli français, recherche, page article et pages liste sans français résiduel.\n`);
+console.log(`OK — traductions : ${TRANSLATED_LANGS.join(', ')} · ${bodyCount} corps d’articles, ${DOSSIER_ROUTES.length} dossiers, repli français, recherche, page article, dossiers et pages liste sans français résiduel.\n`);

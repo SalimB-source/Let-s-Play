@@ -3075,7 +3075,12 @@ dictionnaire ne peut le traduire. Chaque traduction est donc un fichier, rangé
 - `src/news/localized/<langue>/index.js` — les listings (titre, chapô, accroche,
   catégorie, temps de lecture) de tous les articles traduits dans cette langue ;
 - `src/news/localized/<langue>/<slug>.js` — le corps de l'article, chargé à la
-  demande quand le visiteur ouvre la page.
+  demande quand le visiteur ouvre la page ;
+- `src/news/localized/<langue>/dossiers/<slug>.js` — le contenu d'un **dossier**
+  (`/dossiers/<slug>`), chargé à l'ouverture de cette page seulement. Les
+  dossiers sont écrits en données dans `src/dossiersData.js` et rendus par un
+  gabarit unique, `src/pages/DossierPage.jsx` : la traduction n'a donc que des
+  textes à fournir, jamais de mise en page.
 
 Les deux sont **générés** par `npm run news:translate` ; il ne faut pas les
 écrire à la main. Le contrat d'affichage : un article non traduit reste lisible
@@ -3099,6 +3104,21 @@ npm run news:translate -- --dry-run         # liste ce qui manque, sans IA
 
 Sans clé IA, la commande s'arrête en le disant, sans rien casser : les
 articles restent en français et seront traduits plus tard.
+
+Les dossiers suivent le même chemin, avec leurs propres options :
+
+```bash
+npm run news:translate -- --kind=dossiers              # les 9 dossiers, en et ar
+npm run news:translate -- --kind=dossiers --slug=samsung-s85f-gta-6
+npm run news:translate -- --kind=dossiers --dry-run    # liste ce qui manque
+```
+
+`--kind=news` ne traite que les actus, et l'absence d'option fait les deux.
+Un dossier sans traduction s'affiche **en français**, avec le bandeau
+« Version française » ; ses photogrammes gardent leurs images et reçoivent des
+légendes traduites (`localizedArticleGalleries` dans `src/articleGalleries.js`).
+`npm run check:localized` vérifie les deux : chaque dossier traduit ne doit plus
+contenir un mot de français, et aucun dossier ne doit rendre une page vide.
 
 ### Succès « Polyglotte » et « Trilingue »
 

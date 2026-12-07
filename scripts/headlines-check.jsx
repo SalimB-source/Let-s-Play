@@ -33,15 +33,7 @@ import CurrentNews from '../src/pages/CurrentNews';
 import Reviews from '../src/pages/Reviews';
 import TestArticle from '../src/pages/TestArticle';
 import Dossiers from '../src/pages/Dossiers';
-import DossierSouls from '../src/pages/DossierSouls';
-import DossierGoya from '../src/pages/DossierGoya';
-import DossierComicCon from '../src/pages/DossierComicCon';
-import DossierAwards from '../src/pages/DossierAwards';
-import DossierPlayStation1 from '../src/pages/DossierPlayStation1';
-import DossierGenerations from '../src/pages/DossierGenerations';
-import DossierXbox360 from '../src/pages/DossierXbox360';
-import DossierPlayStation2 from '../src/pages/DossierPlayStation2';
-import DossierSamsungS85F from '../src/pages/DossierSamsungS85F';
+import DossierPage from '../src/pages/DossierPage';
 import Search from '../src/pages/Search';
 import QuizzesPage from '../src/quizzes/QuizzesPage';
 import QuizPage from '../src/quizzes/QuizPage';
@@ -134,15 +126,15 @@ export const ROUTES = [
   ['/reviews', Reviews],
   ...gameTests.filter((test) => !test.legacy).map((test) => [test.route, TestArticle, '/reviews/:slug']),
   ['/dossiers', Dossiers],
-  ['/dossiers/pourquoi-les-souls', DossierSouls],
-  ['/dossiers/goya-hicosoft', DossierGoya],
-  ['/dossiers/games-comic-con-dzair', DossierComicCon],
-  ['/dossiers/let-play-awards-2025', DossierAwards],
-  ['/dossiers/heritage-playstation-1', DossierPlayStation1],
-  ['/dossiers/choc-generations-gaming', DossierGenerations],
-  ['/dossiers/20-ans-xbox-360', DossierXbox360],
-  ['/dossiers/25-ans-playstation-2', DossierPlayStation2],
-  ['/dossiers/samsung-s85f-gta-6', DossierSamsungS85F],
+  ['/dossiers/pourquoi-les-souls', DossierPage, null, { slug: 'pourquoi-les-souls' }],
+  ['/dossiers/goya-hicosoft', DossierPage, null, { slug: 'goya-hicosoft' }],
+  ['/dossiers/games-comic-con-dzair', DossierPage, null, { slug: 'games-comic-con-dzair' }],
+  ['/dossiers/let-play-awards-2025', DossierPage, null, { slug: 'let-play-awards-2025' }],
+  ['/dossiers/heritage-playstation-1', DossierPage, null, { slug: 'heritage-playstation-1' }],
+  ['/dossiers/choc-generations-gaming', DossierPage, null, { slug: 'choc-generations-gaming' }],
+  ['/dossiers/20-ans-xbox-360', DossierPage, null, { slug: '20-ans-xbox-360' }],
+  ['/dossiers/25-ans-playstation-2', DossierPage, null, { slug: '25-ans-playstation-2' }],
+  ['/dossiers/samsung-s85f-gta-6', DossierPage, null, { slug: 'samsung-s85f-gta-6' }],
   ['/search', Search],
   ['/quizz', QuizzesPage],
   ...QUIZ_SLUGS.map((slug) => [`/quizz/${slug}`, QuizPage, '/quizz/:slug']),

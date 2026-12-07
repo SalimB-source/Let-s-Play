@@ -927,6 +927,8 @@ export const frenchSiteDictionary = {
     }
   },
   "dossiers": {
+    "chapterAria": "شاهد الفيديو من {time}: {label}",
+    "watchAria": "شاهد الفيديو من البداية",
     "label1": "PAGE / DOSSIERS",
     "label2": "ALLEZ PLUS LOIN",
     "eyebrow": "Lectures longues",

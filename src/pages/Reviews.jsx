@@ -89,9 +89,9 @@ export default function Reviews(){
   const featuredReviews = writtenReviewFeatures.flatMap((feature) => {
     const review = getTest(feature.slug);
     if (!review) return [];
-    // Les anciennes reviews non traduites gardent leur comportement historique.
-    // Une nouvelle traduction obligatoire ne clignote jamais en français.
-    return [localizeReviewFeature(feature, review, lang) || { ...feature, review: null }];
+    // Un test sans traduction garde sa carte en français (bandeau affiché sur
+    // la page du test) : la liste ne perd jamais une entrée.
+    return [localizeReviewFeature(feature, review, lang) || { ...feature, review }];
   });
   const tcl = tclFeature[lang] || tclFeature.fr;
   const [player, setPlayer] = useState(null);
