@@ -1,13 +1,27 @@
 import React from 'react';
 import '../actus.css';
+import '../actus-feature.css';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../i18n/LanguageContext';
+import { getTest, scoreLabel } from '../reviewsData';
+import { reviewCopy } from '../reviewCopy';
+import ReviewVideo from '../components/ReviewVideo';
+
+// La mise en avant pointe vers le test existant, sans créer une seconde actu.
+const featuredReview = getTest('rayman-legends-retold');
 
 const copyByLanguage = {
   fr: {
     eyebrow: 'LE MAGAZINE LET’S PLAY',
     title: 'ACTUS',
     intro: 'Toute la pop culture en un seul endroit : les dernières infos, nos tests, des dossiers pour aller plus loin et les talents du jeu vidéo algérien.',
+    feature: {
+      kicker: 'À LA UNE · TEST VIDÉO',
+      description: 'Plateforme précise, niveaux musicaux et dragons : Chaft retrouve la magie de Rayman et partage son verdict.',
+      byline: 'PAR CHAFT · RÉDACTEUR EN CHEF',
+      score: 'NOTE DE CHAFT',
+      read: 'LIRE LE TEST ÉCRIT',
+    },
     cards: [
       { title: 'News', category: 'À LA UNE', description: 'Les dernières actualités gaming, cinéma, séries et tech.', href: '/news', icon: 'news', tone: 'news' },
       { title: 'Tests', category: 'ON A JOUÉ', description: 'Nos avis, analyses et verdicts sur les jeux du moment.', href: '/reviews', icon: 'tests', tone: 'tests' },
@@ -19,6 +33,13 @@ const copyByLanguage = {
     eyebrow: 'THE LET’S PLAY MAGAZINE',
     title: 'EDITORIAL',
     intro: 'All of pop culture in one place: the latest news, our reviews, in-depth features, and the people shaping Algeria’s game scene.',
+    feature: {
+      kicker: 'FEATURED · VIDEO REVIEW',
+      description: 'Precise platforming, musical stages and dragons: Chaft rediscovers Rayman’s magic and shares his verdict.',
+      byline: 'BY CHAFT · EDITOR-IN-CHIEF',
+      score: 'CHAFT’S SCORE',
+      read: 'READ THE WRITTEN REVIEW',
+    },
     cards: [
       { title: 'News', category: 'LATEST', description: 'The latest in gaming, film, series, and technology.', href: '/news', icon: 'news', tone: 'news' },
       { title: 'Reviews', category: 'WE PLAYED', description: 'Our reviews, analysis, and verdicts on new games.', href: '/reviews', icon: 'tests', tone: 'tests' },
@@ -30,6 +51,13 @@ const copyByLanguage = {
     eyebrow: 'مجلة ليتس بلاي',
     title: 'أخبار ومقالات',
     intro: 'كل ثقافة الألعاب في مكان واحد: آخر الأخبار، مراجعاتنا، ملفات معمّقة، ومبدعو ألعاب الفيديو في الجزائر.',
+    feature: {
+      kicker: 'المختارة · مراجعة فيديو',
+      description: 'مراحل منصات دقيقة وموسيقية وتنانين: يستعيد شافت سحر رايمان ويشاركنا رأيه.',
+      byline: 'بقلم شافت · رئيس التحرير',
+      score: 'تقييم شافت',
+      read: 'اقرأ المراجعة المكتوبة',
+    },
     cards: [
       { title: 'أخبار', category: 'الأحدث', description: 'آخر أخبار الألعاب والسينما والمسلسلات والتقنية.', href: '/news', icon: 'news', tone: 'news' },
       { title: 'مراجعات', category: 'جرّبناها', description: 'آراؤنا وتحليلاتنا حول أحدث الألعاب.', href: '/reviews', icon: 'tests', tone: 'tests' },
@@ -53,6 +81,7 @@ function CardIcon({ kind }) {
 export default function Actus() {
   const { lang } = useLanguage();
   const copy = copyByLanguage[lang] || copyByLanguage.fr;
+  const written = reviewCopy(lang);
 
   return (
     <main className="actus-page">
@@ -63,6 +92,28 @@ export default function Actus() {
             <h1 id="actus-title">{copy.title}<span>.</span></h1>
             <p>{copy.intro}</p>
           </header>
+          {featuredReview?.reviewVideo && (
+            <section className="actus-feature" aria-labelledby="actus-feature-title">
+              <div className="actus-feature-copy">
+                <span className="actus-feature-kicker">{copy.feature.kicker}</span>
+                <h2 id="actus-feature-title"><bdi dir="ltr">{featuredReview.name}</bdi></h2>
+                <p>{copy.feature.description}</p>
+                <div className="actus-feature-meta">
+                  <span>{copy.feature.byline}</span>
+                  <span className="actus-feature-score" aria-label={`${copy.feature.score} : ${scoreLabel(featuredReview.score, lang)} ${written.outOfTen}`}>
+                    <small>{copy.feature.score}</small> <bdi dir="ltr">{scoreLabel(featuredReview.score, lang)}/10</bdi>
+                  </span>
+                </div>
+                <Link className="actus-feature-link" to={featuredReview.route}>{copy.feature.read} <span aria-hidden="true">↗</span></Link>
+              </div>
+              <ReviewVideo
+                video={featuredReview.reviewVideo}
+                name={featuredReview.name}
+                poster={featuredReview.image}
+                posterCredit={`${written.officialVisual} · © UBISOFT`}
+              />
+            </section>
+          )}
           <div className="actus-grid">
             {copy.cards.map((card, index) => (
               <Link className={`actus-card actus-card--${card.tone}`} to={card.href} key={card.href}>

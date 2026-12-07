@@ -5,6 +5,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { LanguageProvider } from '../src/i18n/LanguageContext';
 import { AuthProvider } from '../src/auth/AuthContext';
 import Reviews from '../src/pages/Reviews';
+import Actus from '../src/pages/Actus';
 import TestArticle from '../src/pages/TestArticle';
 import SEO from '../src/components/SEO';
 import { getTest } from '../src/reviewsData';
@@ -15,6 +16,10 @@ export { getTest, getArticleGallery, searchContent };
 export { loadArticleListings, loadArticleBody, hasArticleBody } from '../src/news/localized/load';
 export { getListingTranslation, getBodyTranslation, searchTextFor, normalizeArticleKey } from '../src/news/localized/index';
 export { isCompleteReviewTranslation, localizeReview, localizeReviewFeature } from '../src/news/localized/reviews';
+
+export function ActusInteractive({ lang = 'fr' }) {
+  return <LanguageProvider lang={lang}><MemoryRouter initialEntries={['/actus']}><Actus /></MemoryRouter></LanguageProvider>;
+}
 
 // Le contrôle monte aussi le vrai composant SEO : ses métadonnées sont posées
 // dans un effet côté client, donc un rendu HTML serveur ne suffit pas.
@@ -32,6 +37,7 @@ export function renderReviewPage(path, lang = 'fr') {
       <AuthProvider>
         <MemoryRouter initialEntries={[path]}>
           <Routes>
+            <Route path="/actus" element={<Actus />} />
             <Route path="/reviews" element={<Reviews />} />
             <Route path="/reviews/:slug" element={<TestArticle />} />
           </Routes>
