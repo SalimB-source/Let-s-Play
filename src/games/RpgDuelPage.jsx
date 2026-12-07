@@ -9646,7 +9646,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   }, [modeManaEssai, essaiTactile, ecran, duel]);
   // La barre de combat ferme la colonne de droite, juste au-dessus
   // de la main, et sa hauteur varie d'une à trois commandes empilées
-  // (« Confirmer l'attaque », « Annuler l'attaque », « Résoudre le combat »…).
+  // (« Confirmer l'attaque », « Résoudre le combat »…).
   // Sa hauteur réelle est publiée en variable CSS : le rail du tour s'ancre
   // juste au-dessus d'elle, sans jamais la recouvrir ni passer sous la main.
   useLayoutEffect(() => {
@@ -10023,7 +10023,12 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
 
       // Ctrl+Z / Cmd+Z ou Z seul : Annuler la dernière action ou Annuler l'attaque
       if (touche === 'z') {
-        const btnUndo = coque.querySelector('.rpg-btn--undo:not(:disabled), .rpg-btn--cancel-attack:not(:disabled)');
+        if (phase) {
+          event.preventDefault();
+          annulerAttaque();
+          return;
+        }
+        const btnUndo = coque.querySelector('.rpg-btn--undo:not(:disabled)');
         if (btnUndo) {
           event.preventDefault();
           btnUndo.click();
@@ -10109,7 +10114,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     };
     window.addEventListener('keydown', surRaccourciDuel);
     return () => window.removeEventListener('keydown', surRaccourciDuel);
-  }, [ecran, apercuAppui, apercuCatalogue, reserveAscensionOuverte, navMenuOuvert, navParametresOuvert, messagerieVoletOuvert, monteeNiveau]);
+  }, [ecran, apercuAppui, apercuCatalogue, reserveAscensionOuverte, navMenuOuvert, navParametresOuvert, messagerieVoletOuvert, monteeNiveau, phase]);
 
   const demarrerEtage = (etageId, { campagne = false } = {}) => {
     try {
@@ -13323,6 +13328,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       : combatCollectif ? [...attaquants, entite.id] : [entite.id];
     const cibles = combatCollectif ? { ...ciblesAttaque } : {};
     if (dejaSelectionnee) delete cibles[entite.id];
+    // Retirer le dernier attaquant ferme aussi le ciblage, sur PC et au doigt.
+    if (!ids.length) setPhase(false);
     setAttaquants(ids);
     setCiblesAttaque(cibles);
     force();
@@ -13729,6 +13736,19 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     setAttaquants([]);
     setCiblesAttaque({});
     force();
+  };
+
+  // Le vide annule uniquement une sélection encore réversible. Un clic sur
+  // une carte, une cible, une commande ou une case interactive garde son rôle.
+  const cliquerVidePlateau = (event) => {
+    if (!phase || combatEntrant || reponseActive || cibleEnCours || activationEnCours
+      || cibleArmeEnCours || poseEnCours || zoneSortEnCours || sacrificeEnCours) return;
+    const cible = event.target;
+    if (cible.closest?.('button, a, input, select, textarea, [role="button"]')) return;
+    const vide = cible === event.currentTarget
+      || cible.matches?.('.card-row, .rpg-creature-slots, .rpg-plateau-fond, .rpg-plateau-vignette, .rpg-plateau-moitie, .rpg-plateau-lisere')
+      || cible.closest?.('.rpg-creature-slot.is-empty');
+    if (vide) annulerAttaque();
   };
 
   // Le Lien qui exige une cible supplémentaire détourne la désignation vers la
@@ -15082,6 +15102,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           ? `Table de jeu du duel de sorciers — ${plateauAdverse.nom} côté sorcier, ${plateau.nom} côté joueur — territoire joueur ${territoire.partJoueur} %`
           : `Table de jeu du duel de sorciers — ${plateau.nom}`}
         onPointerDown={commencerGlisserTactile}
+        onClick={cliquerVidePlateau}
         onDragOver={survolerTablePourDepot}
         onDragLeave={quitterZoneDepot}
         onDrop={deposerCarteSurTable}
@@ -16186,12 +16207,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                       disabled={!attaquants.length || Boolean(cibleAttaqueEnCours) || attaqueCibleeSansCibleLegale} onClick={() => lancerAttaque()}>
                       <CombatActionIcon type="confirm" /> Confirmer l’attaque ({attaquants.length})
                     </button>}
-                    <button type="button" className="rpg-btn rpg-btn--ghost rpg-btn--cancel-attack"
-                      data-key-hint="Z"
-                      title="Raccourci clavier : Z"
-                      onClick={annulerAttaque}>
-                      Annuler l’attaque
-                    </button>
                   </>
                 )}
                 {combatEntrant && !resolutionAttaqueAutomatique && (
