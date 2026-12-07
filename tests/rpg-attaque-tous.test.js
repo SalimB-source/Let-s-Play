@@ -9,9 +9,13 @@ import { rpgMulligan, rpgDemarrerManaEssai, rpgFinDeTour } from '../src/games/rp
 
 function duel(cote = 'joueur', pvp = false) {
   const d = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], rng: () => .9 });
-  for (const camp of ['joueur', 'sorcier']) d[camp].mana = Object.fromEntries(RPG_ELEMENTS.map((e) => [e, 40]));
+  for (const camp of ['joueur', 'sorcier']) {
+    d[camp].mana = Object.fromEntries(RPG_ELEMENTS.map((e) => [e, 40]));
+    d[camp].or = 100;
+  }
+  d.numeroTour = 10; d.premierTour = false;
   d.pvp = pvp; d.tour = cote;
-  const poser = (camp, id = 'ashigaru-des-braises') => {
+  const poser = (camp, id = 'chien-du-guet') => {
     d[camp].invocationNormaleJouee = false; d[camp].main.push(id);
     const avant = d.tour; d.tour = camp;
     const result = rpgJouerCreature(d, camp, id); d.tour = avant;
@@ -44,13 +48,13 @@ test('champ adverse peuplé de volantes hors de portée : la vague reste offerte
   assert.equal(rpgAttaqueTousDisponible(d, 'joueur'), true);
 });
 
-test('une seule cible atteignable ferme la vague : on combat l’atteignable', () => {
+test('une cible atteignable ferme la vague directe, pas le bouton Attaquer avec tous', () => {
   const { d, poser } = duel();
   poser('joueur');
   const volante = poser('sorcier'); volante.envol = true;
   const auSol = poser('sorcier');
   assert.equal(rpgVagueDirecteClassique(d, 'joueur').length, 0);
-  assert.equal(rpgAttaqueTousDisponible(d, 'joueur'), false);
+  assert.equal(rpgAttaqueTousDisponible(d, 'joueur'), true);
   // La volante ne suffit pas non plus : c'est bien la créature au sol qui bloque.
   d.sorcier.creatures = d.sorcier.creatures.filter((e) => e !== auSol);
   assert.equal(rpgAttaqueTousDisponible(d, 'joueur'), true);
@@ -93,27 +97,29 @@ test('le MOBA garde ses voies : pas de vague classique', () => {
 });
 
 function conquete() {
-  const deck = Array(30).fill('ashigaru-des-braises');
+  const deck = Array(30).fill('chien-du-guet');
   const d = rpgMobaNouveauDuel2({ joueurDeck: deck, sorcierDeck: deck, rng: () => .5 });
+  for (const camp of ['joueur', 'sorcier']) d[camp].or = 100;
+  d.numeroTour = 10;
   rpgMulligan(d, 'joueur', []); rpgMulligan(d, 'sorcier', []); rpgDemarrerManaEssai(d);
   if (d.tour !== 'sorcier') rpgFinDeTour(d);
-  d.sorcier.main = ['ashigaru-des-braises'];
-  const proie = rpgMobaJouerCreature(d, 'sorcier', 'ashigaru-des-braises', 'left', 0).entite;
-  rpgFinDeTour(d); d.joueur.main = ['ashigaru-des-braises'];
-  const attaquant = rpgMobaJouerCreature(d, 'joueur', 'ashigaru-des-braises', 'left', 0).entite;
+  d.sorcier.main = ['chien-du-guet'];
+  const proie = rpgMobaJouerCreature(d, 'sorcier', 'chien-du-guet', 'left', 0).entite;
+  rpgFinDeTour(d); d.joueur.main = ['chien-du-guet'];
+  const attaquant = rpgMobaJouerCreature(d, 'joueur', 'chien-du-guet', 'left', 0).entite;
   attaquant.ready = true; attaquant.malInvocation = false;
   return { d, proie, attaquant };
 }
 
 test('Conquête : vague offerte quand rien n’est atteignable dans les voies', () => {
   const { d, proie, attaquant } = conquete();
-  assert.equal(rpgAttaqueTousMobaDisponible(d, 'joueur'), false, 'une créature au sol reste atteignable');
+  assert.equal(rpgAttaqueTousMobaDisponible(d, 'joueur'), true, 'la vague peut viser la créature au sol');
   proie.envol = true;
   assert.equal(rpgAttaqueTousMobaDisponible(d, 'joueur'), true);
   assert.deepEqual(rpgVagueDirecteMoba(d, 'joueur'), [{ id: attaquant.id, voie: 'left' }]);
   // Une créature au sol ailleurs ramène une cible atteignable dans sa voie.
   d.sorcier.main = []; proie.envol = false;
-  assert.equal(rpgAttaqueTousMobaDisponible(d, 'joueur'), false);
+  assert.equal(rpgAttaqueTousMobaDisponible(d, 'joueur'), true);
 });
 
 test('Conquête : une créature en retrait des voies n’entre pas dans la vague', () => {

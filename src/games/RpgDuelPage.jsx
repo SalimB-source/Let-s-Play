@@ -53,7 +53,7 @@ import { MOBA_EMBUSCADES_IMPRIMEES } from './rpgMobaEmbuscadesImprimees.js';
 import ReserveAscension, { ZoneReserveAscension, useReserveAscension } from './RpgReserveAscension.jsx';
 import { CimetiereVols, useCimetiereVols } from './RpgCimetiereVols.jsx';
 import { ascensionDisponible, validerMateriauxAscension } from './rpgAscension.js';
-import { rpgAttaqueTousDisponible, rpgVagueDirecteClassique } from './rpgAttaqueTous.js';
+import { rpgAttaqueTousDisponible, rpgPlanAttaqueTousClassique, rpgProchaineAttaqueTous } from './rpgAttaqueTous.js';
 import { rpgCiblesIndividuellesClassique, rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique, rpgChoisirAttaqueIndividuelleClassiqueIA } from './rpgCombatIndividuelClassique.js';
 import { rpgIADeplacementLateralEnAttente, rpgIADeplacerLateralementUneCreature } from './rpgDeplacementLateralIA.js';
 import { TourbillonEau } from './TourbillonEau.jsx';
@@ -8568,14 +8568,15 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const repriseSorcierRef = useRef(null);
   const [attaquants, setAttaquants] = useState([]);
   // File d'attente de « Attaquer avec tous » en combat individuel : les
-  // créatures frappent le sorcier l'une après l'autre, jamais d'un seul bloc.
+  // créatures attaquent leurs cibles légales l’une après l’autre.
   const fileAttaqueTousRef = useRef([]);
+  const tourAttaqueTousRef = useRef(null);
   // Enchaîneur de la vague, posé pendant le rendu de l'écran « partie » : les
   // écrans qui sortent plus tôt ne l'instancient pas, l'effet ci-dessous reste
   // donc muet chez eux (aucune lecture d'une liaison encore non initialisée).
   const poursuiteVagueRef = useRef(null);
   const [ciblesAttaque, setCiblesAttaque] = useState({});
-  // Chaque rendu tente d'enchaîner la vague directe : file vide, rien ne se
+  // Chaque rendu tente d'enchaîner la vague : file vide, rien ne se
   // passe ; file pleine, la frappe suivante part dès que la table est au repos.
   useEffect(() => {
     poursuiteVagueRef.current?.();
@@ -10815,12 +10816,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
             ? 'debut'
             : duel.phase ?? 'principale';
   const prets = duel.joueur.creatures.filter((e) => rpgPeutAttaquer(e));
-  // Frappe directe en vague : aucune créature adverse n'est atteignable par les
-  // créatures prêtes, le sorcier est donc à découvert pour toutes — y compris
-  // quand le champ adverse ne porte que des volantes ou des infiltrées hors de
-  // portée. Une seule cible atteignable suffit à fermer le raccourci : on garde
-  // alors le combat contre l'atteignable.
-  const vagueDirecte = combatCollectif ? [] : rpgVagueDirecteClassique(duel, 'joueur');
+  // Inclure les attaques vers les Défenseurs, pas seulement les frappes directes.
+  const vagueAttaqueTous = combatCollectif ? [] : rpgPlanAttaqueTousClassique(duel, 'joueur');
   const attaqueTousDisponible = combatCollectif
     ? prets.length > 0
     : rpgAttaqueTousDisponible(duel, 'joueur');
@@ -13677,41 +13674,35 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     force();
   };
 
-  /** « Attaquer avec tous » en combat individuel : le sorcier est à découvert,
-   * chaque créature prête frappe donc directement, l'une après l'autre. Chaque
-   * frappe garde sa propre déclaration et sa propre résolution : la vague
-   * n'ouvre jamais un combat de groupe. */
+  /** Chaque frappe conserve sa déclaration, sa réponse et sa résolution. */
   const lancerVagueDirecte = () => {
-    const ids = vagueDirecte.map((entite) => entite.id);
-    if (!ids.length || phase || combatEntrant || !monTour || vainqueur) { jouerSfx('erreur'); return; }
-    // Une vague d'archers ne lève pas de lames : la flèche parlera à la
-    // résolution (`rpgAttackAudio.js`), comme pour l'attaque de groupe.
-    const tousAuxArcs = ids.every((id) => duel.joueur.creatures
-      .find((entite) => entite.id === id)?.coupRapide);
+    if (!vagueAttaqueTous.length || phase || combatEntrant || !monTour || vainqueur) { jouerSfx('erreur'); return; }
+    const ids = vagueAttaqueTous.map((attaque) => attaque.id);
+    const tousAuxArcs = ids.every((id) => duel.joueur.creatures.find((entite) => entite.id === id)?.coupRapide);
     if (!tousAuxArcs) jouerSfx('attackers_confirm');
     signalerTutoriel('attaque-declaree', { entites: ids });
+    tourAttaqueTousRef.current = duel.numeroTour;
     fileAttaqueTousRef.current = ids.slice(1);
-    lancerAttaque('sorcier', ids[0]);
+    const premiere = vagueAttaqueTous[0];
+    lancerAttaque(premiere.cibleId ?? 'sorcier', premiere.id);
   };
 
-  /** Enchaîne la vague après chaque frappe. Appelée à chaque rendu : la file
-   * vide ne coûte rien, et la file se vide d'elle-même dès qu'une cible
-   * redevient atteignable, qu'une créature n'est plus prête ou que le tour
-   * bascule — un Envol gagné en réponse arrête la suite, pas la frappe en
-   * cours. */
+  /** Recalculer la cible à chaque frappe, après les réponses et les morts. */
   const poursuivreVagueDirecte = () => {
     if (!fileAttaqueTousRef.current.length) return;
-    if (modePvp && pvpEnVolCountRef.current > 0) return;
-    if (!monTour || vainqueur || phase || combatEntrant || duel.combatDeclare || duel.fenetreReponse) return;
-    const id = fileAttaqueTousRef.current[0];
-    const entite = duel.joueur.creatures.find((e) => e.id === id);
-    const choix = entite ? rpgCiblesIndividuellesClassique(duel, 'joueur', id) : null;
-    if (!entite || !rpgPeutAttaquer(entite) || !choix?.directe || choix.cibles.length) {
+    if (duel.tour !== 'joueur' || vainqueur || duel.finDeTour || tourAttaqueTousRef.current !== duel.numeroTour) {
       fileAttaqueTousRef.current = [];
       return;
     }
-    fileAttaqueTousRef.current = fileAttaqueTousRef.current.slice(1);
-    lancerAttaque('sorcier', id);
+    if (modePvp && pvpEnVolCountRef.current > 0) return;
+    if (!monTour || phase || combatEntrant || duel.combatDeclare || duel.fenetreReponse
+      || duel.arriveeEnAttente || duel.effetCreatureEnAttente || duel.destructionsEnAttente?.length
+      || duel.defausseEnAttente || duel.siteEnAttente || duel.renfortChoixEnAttente || duel.annonce
+      || duel.boualemEnAttente || duel.joueur.manaChoixEnAttente) return;
+    const prochaine = rpgProchaineAttaqueTous(duel, 'joueur', fileAttaqueTousRef.current);
+    if (!prochaine) { fileAttaqueTousRef.current = []; return; }
+    fileAttaqueTousRef.current = fileAttaqueTousRef.current.slice(fileAttaqueTousRef.current.indexOf(prochaine.id) + 1);
+    lancerAttaque(prochaine.cibleId ?? 'sorcier', prochaine.id);
   };
   poursuiteVagueRef.current = poursuivreVagueDirecte;
 
@@ -16421,11 +16412,11 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                     data-key-hint={attaqueJouee ? undefined : 'A'}
                     data-attaque-directe={!combatCollectif ? 'tous' : undefined}
                     data-attaque-totale={!attaqueJouee && puissancePrets > 0 ? puissancePrets : undefined}
-                    title={attaqueJouee ? undefined : `Puissance prête : ${puissancePrets} ATQ · Raccourci : A`}
+                    title={attaqueJouee ? undefined : `Puissance prête : ${puissancePrets} ATQ · Raccourci : A${combatCollectif ? '' : ' · Cibles légales choisies automatiquement, Défenseurs prioritaires'}`}
                     disabled={!monTour || attaqueJouee || !prets.length || Boolean(combatEntrant) || Boolean(sacrificeEnCours) || defausseOuverte}
                     onClick={attaquerAvecTous}
                   >
-                    <CombatActionIcon type="attack-all" /> {attaqueJouee ? 'Attaque jouée ce tour' : `Attaquer avec tous (${prets.length})`}
+                    <CombatActionIcon type="attack-all" /> {attaqueJouee ? 'Attaque jouée ce tour' : `Attaquer avec tous (${combatCollectif ? prets.length : vagueAttaqueTous.length})`}
                   </button>
             )}
             {annulationDisponible && monTour && !phase && !cibleEnCours && !combatEntrant && !defausseOuverte && (
