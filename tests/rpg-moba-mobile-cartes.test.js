@@ -47,8 +47,8 @@ test('mise en page commune : statistiques en colonne à gauche sur ordinateur et
   assert.match(mobile, /\.rpg-card-icones--colonne:has\(\.rpg-card-icone:nth-child\(4\)\)/);
   assert.match(mobile, /\.moba__slots \.rpg-card \.rpg-card-icones--colonne\.is-moba-compact-overflow/);
   assert.match(mobile, /\[data-scene="duel"\] \.card-table > \.card-row \.rpg-card--img \.rpg-card__foot/);
-  assert.match(css, /--moba-card-size: min\(17vw, 11\.3vh, 86px\)/);
-  assert.match(css, /--moba-card-size: min\(12\.6vw, 16\.5vh, 196px\)/);
+  assert.match(css, /--moba-card-size: min\(18\.3vw, 12\.2vh, 93px\)/);
+  assert.match(css, /--moba-card-size: min\(13\.6vw, 17\.8vh, 212px\)/);
 });
 
 test('badges React : réduction seulement sur la carte MOBA qui déborde, puis retour à la taille normale', async () => {
