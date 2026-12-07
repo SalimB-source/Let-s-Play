@@ -17,7 +17,7 @@ async function avecTable(callback) {
   dom.window.HTMLMediaElement.prototype.load = () => {};
   const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
   const root = createRoot(document.getElementById('root'));
-  const click = async element => { assert.ok(element, 'bouton présent'); assert.equal(element.disabled, false); await act(async () => element.click()); };
+  const click = async element => { assert.ok(element, 'bouton présent'); assert.notEqual(element.disabled, true); await act(async () => element.click()); };
   try { await callback({ vite, root, click }); }
   finally {
     await act(async () => root.unmount()); await vite.close(); dom.window.close();
@@ -25,13 +25,13 @@ async function avecTable(callback) {
   }
 }
 
-for (const mobile of [true, false]) test(`annuler la sélection : ${mobile ? 'mobile, X sous le champ' : 'PC, bouton inchangé'}`, async () => avecTable(async ({ vite, root, click }) => {
+for (const mobile of [true, false]) test(`annulation sans bouton : ${mobile ? 'mobile' : 'PC'}`, async () => avecTable(async ({ vite, root, click }) => {
   window.matchMedia = query => ({ matches: mobile ? query.includes('coarse') : query.includes('hover'), addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
   const { default: Page } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
   const { rpgNouveauDuel, rpgJouerCreature } = await vite.ssrLoadModule('/src/games/rpgDuel.js');
   const d = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], modeMana: 'essai', joueurCouleurs: ['sable'], sorcierCouleurs: ['sable'], lignes: true, pvp: true, rng: () => .99 });
   Object.assign(d, { tour: 'joueur', numeroTour: 10, phase: 'principale', premierTour: false, manaEssaiDemarre: true, mulliganFait: { joueur: true, sorcier: true } });
-  let attaquant;
+  let attaquant, ennemi;
   for (const side of ['joueur', 'sorcier']) {
     Object.assign(d[side], { or: 100, main: ['chien-du-guet'], manaChoixEnAttente: false });
     d.tour = side;
@@ -39,25 +39,50 @@ for (const mobile of [true, false]) test(`annuler la sélection : ${mobile ? 'mo
     assert.ok(r.ok);
     Object.assign(r.entite, { ready: true, malInvocation: false, tourPose: 0 });
     if (side === 'joueur') attaquant = r.entite;
+    else ennemi = r.entite;
   }
   d.tour = 'joueur';
   const intentions = [];
   await act(async () => root.render(React.createElement(Page, { pvp: { vue: structuredClone(d), seq: 1, onIntention: async i => { intentions.push(i); return { ok: true }; }, onQuitter() {}, onAbandon() {} } })));
-  await click(document.querySelector(`[data-entity-id="${attaquant.id}"]`));
-  await click(document.querySelector('[aria-label="Attaquer"]'));
-  const boutons = document.querySelectorAll('.rpg-btn--cancel-attack');
-  assert.equal(boutons.length, 1, 'une seule commande accessible');
-  const bouton = boutons[0];
-  if (mobile) {
-    assert.equal(bouton.parentElement.classList.contains('card-table'), true);
-    assert.equal(bouton.getAttribute('aria-label'), 'Annuler l’attaque');
-    assert.equal(bouton.querySelector('svg').getAttribute('aria-hidden'), 'true');
-    assert.equal(bouton.textContent.trim(), '', 'icône seule');
-  } else {
-    assert.ok(bouton.closest('.rpg-actions__combat'));
-    assert.equal(bouton.textContent.trim(), 'Annuler l’attaque');
+  const carte = () => document.querySelector(`[data-entity-id="${attaquant.id}"]`);
+  const selectionner = async () => {
+    await click(carte());
+    const commande = document.querySelector('.rpg-card__effet-menu:not([data-sortie]) [aria-label="Attaquer"]');
+    if (commande) await click(commande);
+    assert.ok(carte().classList.contains('is-selected'), 'attaque en cours de sélection');
+    assert.equal(document.querySelector('.rpg-btn--attaque-tous'), null, 'la phase de ciblage est ouverte');
+    assert.equal(document.querySelector('.rpg-btn--cancel-attack'), null, 'aucun bouton d’annulation sur PC ni mobile');
+  };
+  const verifierAnnulation = () => {
+    assert.equal(carte().classList.contains('is-selected'), false, 'créature désélectionnée');
+    assert.ok(document.querySelector('.rpg-btn--attaque-tous'), 'le ciblage est fermé, pas seulement vidé');
+    assert.equal(intentions.length, 0, 'annuler ne déclare aucune attaque');
+  };
+
+  await selectionner();
+  await click(carte().querySelector('img'));
+  verifierAnnulation();
+
+  for (const selecteur of ['.card-table', '.card-row--equipe', '.card-row--ennemi .rpg-creature-slot.is-empty .rpg-creature-slot__numero', '.card-row--equipe .rpg-creature-slot.is-empty']) {
+    await selectionner();
+    await click(document.querySelector(selecteur));
+    verifierAnnulation();
   }
-  await click(bouton);
-  assert.equal(document.querySelector('.rpg-btn--cancel-attack'), null);
-  assert.equal(intentions.length, 0, 'annuler ne déclare aucune attaque');
+
+  await selectionner();
+  await act(async () => window.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'z', bubbles: true, cancelable: true })));
+  verifierAnnulation();
+
+  // Les vrais contrôles ne sont pas du vide, même lorsqu'ils sont désactivés.
+  await selectionner();
+  await act(async () => document.querySelector('.rpg-btn--endturn').dispatchEvent(new window.MouseEvent('click', { bubbles: true })));
+  assert.ok(carte().classList.contains('is-selected'));
+  assert.equal(intentions.length, 0);
+
+  // Une cible légale continue de déclarer l’attaque, sans être avalée par le
+  // gestionnaire de vide qui reçoit aussi l’événement par propagation.
+  await click(document.querySelector(`[data-entity-id="${ennemi.id}"] img`));
+  assert.equal(intentions.length, 1);
+  assert.equal(intentions[0].type, 'attaquer');
+  assert.equal(intentions[0].cibleId, ennemi.id);
 }));
