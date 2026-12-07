@@ -100,7 +100,7 @@ export function armesPortees(entite) {
  */
 /** Même gris que la carte elle-même, Rapidité comprise. */
 export function rpgEtatVisuelPile(entite) {
-  if (entite?.attaquee) return 'engagee';
+  if (entite?.attaquee || entite?.defensePreparee) return 'engagee';
   return rpgSouffreMalInvocation(entite) ? 'mal-invocation' : 'degagee';
 }
 

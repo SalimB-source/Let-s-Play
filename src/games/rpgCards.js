@@ -2808,8 +2808,8 @@ const RPG_ARME_CARDS_ARCHIVES = [
     id: 'armure-de-defi', name: 'Armure de défi', art: 'armure-de-defi',
     element: 'sable', kind: 'arme', cost: 4,
     porteeArme: 'melee', typeLine: 'Arme — Armure', rarity: 'rare',
-    bonus: { atk: 0, def: 0 }, forceAttaqueDebutTourAdverse: true,
-    text: 'Arme (Mêlée) — Au début du tour adverse, chaque créature ennemie pouvant légalement attaquer le porteur l’attaque automatiquement. Cette attaque consomme son attaque du tour.',
+    bonus: { atk: 0, def: 2 }, epines: 1, forceAttaqueDebutTourAdverse: true,
+    text: 'Arme (Mêlée) — +0/+2. Quand le porteur est attaqué, inflige 1 dégât à l’attaquant. Au début du tour adverse, chaque ennemi pouvant l’attaquer le fait automatiquement et consomme son attaque.',
     flavor: 'Son défi résonne plus fort que l’instinct de survie.',
   },
   {

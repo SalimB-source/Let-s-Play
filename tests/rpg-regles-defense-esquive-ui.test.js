@@ -43,6 +43,8 @@ test('le bouclier affiche le Blocage préparé avec les effets de la créature',
     assert.match(document.querySelector('.rpg-card__effet-btn--defense').title, /16 %.*\+2 DEF/);
     await click(document.querySelector('.rpg-card__effet-btn--defense'));
     assert.equal(pose.entite.defensePreparee, true);
+    assert.ok(carte().classList.contains('is-attacked'), 'la défense grise immédiatement la carte');
+    assert.equal(carte().classList.contains('is-pret'), false);
     assert.ok(carte().querySelector('[data-effet="blocage"]'));
     assert.equal(carte().querySelector('[data-effet="esquive"]'), null);
     assert.equal(carte().querySelectorAll('[data-effet="blocage"]').length, 1);
@@ -67,6 +69,7 @@ test('le bouclier affiche le Blocage préparé avec les effets de la créature',
     doc.window.close();
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 1500)); });
     pose.entite.defensePreparee = false; await render();
+    assert.equal(carte().classList.contains('is-attacked'), false, 'la carte retrouve ses couleurs à la fin du mode défense');
     assert.equal(carte().querySelector('[data-effet="blocage"]'), null);
     assert.equal(carte().querySelector('[data-effet="esquive"]'), null);
     const garde = { ...pose.entite, carteId: 'garde-du-voile', name: 'Garde du voile', defenseur: true };

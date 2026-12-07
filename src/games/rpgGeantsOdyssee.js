@@ -85,9 +85,9 @@ export const RPG_GEANTS_ODYSSEE_CREATURES = [
     id: 'lestrygon-lanceur-de-rocs', name: 'Lestrygon lanceur de rocs',
     element: 'sable', cost: 4, atk: 5, def: 5, rarity: 'rare',
     typeLine: 'Créature — Géant · Lestrygon',
-    distance: true,
+    distance: true, defenseur: true,
     arrivee: { type: 'detruire-site-legendaire' },
-    text: 'À distance. À son arrivée : détruit un site légendaire adverse.',
+    text: 'À distance. Défenseur. À son arrivée : détruit un site légendaire adverse.',
     flavor: 'Les pyramides montent, et les monuments ennemis s’effondrent.',
   }),
   carte({

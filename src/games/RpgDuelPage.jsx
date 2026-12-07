@@ -3443,9 +3443,9 @@ export function TableCard({
         selected ? 'is-selected' : '',
         selectedBlocker ? 'is-blocker-selected' : '',
         blocking ? 'is-blocking' : '',
-        (entite.attaquee || entite.aActiveEffetCeTour) ? 'is-attacked' : '',
+        (entite.attaquee || entite.aActiveEffetCeTour || entite.defensePreparee) ? 'is-attacked' : '',
         declaredAttacker && !entite.attaquee && !entite.aActiveEffetCeTour ? 'is-declared-attacker' : '',
-        (pretAAgir ?? rpgPeutAttaquer(entite)) ? 'is-pret' : '',
+        !entite.defensePreparee && (pretAAgir ?? rpgPeutAttaquer(entite)) ? 'is-pret' : '',
         malInvocation ? 'is-summoning-sick' : '',
         blessee ? 'is-wounded' : '',
         entite.furieDeclenchee ? 'is-furie' : '',
@@ -12633,10 +12633,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     if (!monTour && !peutRepondre) return;
     if (carte.kind === 'arme') {
       signalerTutoriel('arme-choisie', { cardId: carteId });
-      // On désigne la créature alliée qui portera l'arme. Une arme vivante
-      // n'a besoin de personne : jouée la table vide, elle crée son porteur
-      // et s'y attache.
-      if (!duel.joueur.creatures.length) {
+      // Sans porteur compatible, une arme vivante crée le sien, même si
+      // les seules alliées sont des Murs ou des créatures à distance.
+      if (!duel.joueur.creatures.some((c) => !c.mur && rpgArmeCompatible(carte, c) && !rpgEstProtegee(c, cardColors(carte)))) {
         if (!carte.armeVivante) { jouerSfx('erreur'); force(); return; }
         equiperArme(carteId, null);
         return;
@@ -16489,7 +16488,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
               // La même règle commande le halo, le clic et le glisser :
               // une carte allumée mais injouable enfermerait le joueur.
               const baseJouable = !defausseOuverte && peutJouerCarte(carte)
-                && (!carteEstArme(carte) || duel.joueur.creatures.some((c) => rpgArmeCompatible(carte, c) && !rpgEstProtegee(c, cardColors(carte))));
+                && (!carteEstArme(carte) || carte.armeVivante || duel.joueur.creatures.some((c) => !c.mur && rpgArmeCompatible(carte, c) && !rpgEstProtegee(c, cardColors(carte))));
               const jouable = defausseOuverte || baseJouable;
               // Or uniquement pour une invocation spéciale réellement disponible,
               // pendant son tour, jamais pour une pose normale ou défausse.
