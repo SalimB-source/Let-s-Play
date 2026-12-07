@@ -171,6 +171,7 @@ const news = [
 ].map(([title, description, route, keywords, image]) => ({ type: 'news', title, description, route, keywords, image: /^https?:\/\//i.test(image) ? image : `${base}${image}` }));
 
 const dossiers = [
+  ['Le Samsung S85F OLED 77 pouces', 'Aya Ngamiw teste le téléviseur Samsung S85F OLED 77 pouces : GTA VI, 60 fps et choix d’écran.', '/dossiers/samsung-s85f-gta-6', 'samsung oled téléviseur gta 6 60 fps hdmi 2.1 matériel', 'xMb0k-M425s'],
   ['La PS2, la reine', 'Vingt-cinq ans après son lancement, retour sur la PlayStation 2.', '/dossiers/25-ans-playstation-2', 'playstation sony histoire', 'A2VPhWOUMHI'],
   ['La Xbox 360, une génération', 'Retour sur Xbox Live, la haute définition et le Red Ring of Death.', '/dossiers/20-ans-xbox-360', 'xbox microsoft histoire', '8NqnTzVh5O0'],
   ['Le choc des générations', 'Les consoles, les jeux et les communautés qui ont façonné notre manière de jouer.', '/dossiers/choc-generations-gaming', 'culture gaming consoles', 't1Re8ki_gsw'],
