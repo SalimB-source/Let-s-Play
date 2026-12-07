@@ -19,7 +19,7 @@ execFileSync(process.platform === 'win32' ? 'npx.cmd' : 'npx', [
 ], { cwd: root, stdio: 'inherit' });
 
 const {
-  getTest, getArticleGallery, searchContent, renderReviewPage, ReviewSeo, ActusInteractive,
+  getTest, getArticleGallery, searchContent, renderReviewPage, ReviewSeo, ReviewsInteractive,
   loadArticleListings, loadArticleBody, hasArticleBody, getListingTranslation,
   getBodyTranslation, searchTextFor, normalizeArticleKey, isCompleteReviewTranslation,
   localizeReview, localizeReviewFeature,
@@ -304,7 +304,7 @@ for (const lang of ['en', 'ar']) {
   }
 }
 
-// La review vidéo est visible depuis Actus et dans le test existant, dans les
+// La review vidéo est visible sur la page Tests et dans le test existant, dans les
 // trois langues. Le lien horodaté et celui de la vidéo complète sont distincts.
 const videoText = {
   fr: { kicker: /DERNIER TEST VIDÉO/, byline: /PAR CHAFT/, play: /REGARDER LE TEST VIDÉO/, start: /Lecture à partir de/, full: /Voir depuis le début/, fallback: /REPLI/ },
@@ -313,17 +313,22 @@ const videoText = {
 };
 for (const lang of ['fr', 'en', 'ar']) {
   const expected = videoText[lang];
-  const actus = new JSDOM(renderReviewPage('/actus', lang)).window.document;
-  const feature = actus.querySelector('.actus-feature');
-  assert.ok(feature, `${lang} : mise en avant Actus présente`);
-  assert.ok(feature.children[0].matches('figure.actus-feature-video'), 'la vidéo ouvre le bandeau horizontal');
-  assert.ok(feature.children[1].matches('.actus-feature-copy'), 'le texte et le verdict suivent la vidéo');
+  const reviews = new JSDOM(renderReviewPage('/reviews', lang)).window.document;
+  const feature = reviews.querySelector('.video-review-feature');
+  assert.ok(feature, `${lang} : mise en avant présente sur la page Tests`);
+  assert.ok(feature.children[0].matches('figure.video-review-feature-video'), 'la vidéo ouvre le bandeau horizontal');
+  assert.ok(feature.children[1].matches('.video-review-feature-copy'), 'le texte et le verdict suivent la vidéo');
+  assert.ok(feature.compareDocumentPosition(reviews.querySelector('.written-review-list')) & 4,
+    'la review vidéo précède les cartes de tests écrits');
+  assert.equal(reviews.querySelectorAll('.written-review-card').length, 4, 'les quatre cartes écrites restent visibles');
   assert.equal(feature.querySelector('.review-video-poster img').getAttribute('loading'), 'eager', 'l’affiche à la une est chargée sans attendre');
   assert.match(feature.textContent, expected.kicker);
   assert.match(feature.textContent, expected.byline);
   assert.match(feature.textContent, /RAYMAN LEGENDS RETOLD/);
   assert.match(feature.textContent, /9\s*\/10/);
-  assert.equal(feature.querySelector('.actus-feature-link').getAttribute('href'), raymanRoute);
+  assert.equal(feature.querySelector('.video-review-feature-link').getAttribute('href'), raymanRoute);
+  const actus = new JSDOM(renderReviewPage('/actus', lang)).window.document;
+  assert.equal(actus.querySelector('.video-review-feature'), null, 'le bandeau a quitté Actus');
   assert.deepEqual([...actus.querySelectorAll('.actus-card')].map((link) => link.getAttribute('href')),
     ['/news', '/reviews', '/dossiers', '/dz-dev'], 'les quatre rubriques restent accessibles');
 
@@ -448,17 +453,17 @@ await React.act(async () => seoRoot.unmount());
 
 // Activation réelle du bouton : l'iframe n'est créée qu'au clic, commence à
 // 1:53 et rejoint le coordinateur des lecteurs grâce à enablejsapi=1.
-const actusNode = document.createElement('div');
-document.body.append(actusNode);
-const actusRoot = createRoot(actusNode);
-await React.act(async () => actusRoot.render(React.createElement(ActusInteractive)));
-const posterButton = actusNode.querySelector('.actus-feature .review-video-poster');
+const reviewsNode = document.createElement('div');
+document.body.append(reviewsNode);
+const reviewsRoot = createRoot(reviewsNode);
+await React.act(async () => reviewsRoot.render(React.createElement(ReviewsInteractive)));
+const posterButton = reviewsNode.querySelector('.video-review-feature .review-video-poster');
 assert.ok(posterButton);
-assert.equal(actusNode.querySelector('.actus-feature iframe'), null);
-assert.equal(actusNode.querySelector('.actus-feature').classList.contains('is-activated'), false);
+assert.equal(reviewsNode.querySelector('.video-review-feature iframe'), null);
+assert.equal(reviewsNode.querySelector('.video-review-feature').classList.contains('is-activated'), false);
 await React.act(async () => posterButton.click());
-assert.equal(actusNode.querySelector('.actus-feature').classList.contains('is-activated'), true, 'le bandeau peut agrandir le lecteur sur téléphone');
-const reviewFrame = actusNode.querySelector('.actus-feature iframe');
+assert.equal(reviewsNode.querySelector('.video-review-feature').classList.contains('is-activated'), true, 'le bandeau peut agrandir le lecteur sur téléphone');
+const reviewFrame = reviewsNode.querySelector('.video-review-feature iframe');
 assert.ok(reviewFrame, 'le clic ouvre le lecteur de la review');
 const reviewEmbed = new URL(reviewFrame.src);
 assert.equal(reviewEmbed.pathname, '/embed/TeSl9ltABP8');
@@ -467,11 +472,11 @@ assert.equal(reviewEmbed.searchParams.get('autoplay'), '1');
 assert.equal(reviewEmbed.searchParams.get('enablejsapi'), '1');
 assert.match(reviewFrame.title, /TEST VIDÉO.*Let’s Play Official/);
 assert.equal(document.activeElement, reviewFrame, 'le focus suit le bouton remplacé par le lecteur');
-await React.act(async () => actusRoot.unmount());
-actusNode.remove();
+await React.act(async () => reviewsRoot.unmount());
+reviewsNode.remove();
 seoDom.window.close();
 delete globalThis.window;
 delete globalThis.document;
 delete globalThis.IS_REACT_ACT_ENVIRONMENT;
 
-console.log('Reviews Rayman, Phantom Blade Zero, Ace Combat 8 et MW4 : cartes homogènes, traductions, repli français des tests non traduits, review vidéo dans Actus, bandes-annonces, vidéos officielles, galeries, crédits, SEO et recherche OK.');
+console.log('Reviews Rayman, Phantom Blade Zero, Ace Combat 8 et MW4 : cartes homogènes, traductions, repli français des tests non traduits, review vidéo sur la page Tests, bandes-annonces, vidéos officielles, galeries, crédits, SEO et recherche OK.');

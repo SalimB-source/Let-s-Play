@@ -1,0 +1,48 @@
+/* Une seule carte horizontale : le test vidéo et son verdict côte à côte. */
+.video-review-feature{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:stretch;margin:0 0 42px;overflow:hidden;border:1px solid var(--line-strong);border-inline-start:3px solid var(--cyan);background:var(--panel);box-shadow:0 22px 60px -40px rgba(34,211,238,.4)}
+.video-review-feature-video{display:flex;flex-direction:column;justify-content:center;padding:clamp(20px,2.2vw,30px);border-inline-end:1px solid var(--line);background:var(--panel-2)}
+.video-review-feature-copy{display:flex;min-width:0;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(24px,3.5vw,48px);text-align:start}
+.video-review-feature-kicker{color:var(--cyan);font:700 10px/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.video-review-feature-copy h2{margin:16px 0 14px;color:var(--ink);font:800 clamp(27px,3vw,42px)/1.08 var(--display);letter-spacing:-.02em;overflow-wrap:anywhere}
+.video-review-feature-copy p{max-width:48ch;margin:0;color:var(--muted);font-size:15px;line-height:1.65}
+.video-review-feature-meta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin-top:22px;color:var(--cyan);font:700 10px/1.5 var(--mono)}
+.video-review-feature-score{display:inline-flex;align-items:center;gap:9px;padding:8px 11px;background:var(--yellow);color:#10142b}
+.video-review-feature-score small{font:700 9px/1.3 var(--mono)}
+.video-review-feature-score bdi{font:800 18px/1 var(--display)}
+.video-review-feature-link{display:inline-flex;align-items:center;gap:10px;min-height:40px;margin-top:18px;border-bottom:1px solid var(--yellow-ink);color:var(--ink);font:700 11px/1.5 var(--mono);letter-spacing:.06em;text-decoration:none}
+.video-review-feature-link:hover{color:var(--cyan)}
+.video-review-feature-link:focus-visible{outline:2px solid var(--cyan);outline-offset:5px}
+/* YouTube demande au moins 200 px de haut pour son lecteur intégré. */
+.video-review-feature.is-activated .review-video-frame{min-height:200px}
+@media(max-width:800px), (hover:none) and (pointer:coarse) and (max-device-width:600px){
+  .video-review-feature{margin-bottom:28px}
+  .video-review-feature-video{padding:18px}
+  .video-review-feature-copy{padding:22px}
+  .video-review-feature-copy h2{font-size:clamp(24px,3.6vw,30px);margin:12px 0}
+  .video-review-feature-copy p{font-size:14px;line-height:1.5}
+  .video-review-feature-meta{margin-top:16px}
+}
+@media(max-width:600px), (hover:none) and (pointer:coarse) and (max-device-width:600px){
+  .video-review-feature{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}
+  .video-review-feature-video{justify-content:flex-start;padding:14px}
+  .video-review-feature-copy{justify-content:flex-start;padding:16px 14px}
+  .video-review-feature-kicker{font-size:9px;letter-spacing:.06em}
+  .video-review-feature-copy h2{font-size:clamp(19px,5.1vw,26px);line-height:1.1;margin:10px 0}
+  .video-review-feature-copy p{font-size:13px;line-height:1.45}
+  .video-review-feature-meta{gap:10px;margin-top:14px;font-size:9px}
+  .video-review-feature-score{gap:6px;padding:7px 8px}
+  .video-review-feature-score small{font-size:8px}
+  .video-review-feature-link{margin-top:12px;font-size:10px;letter-spacing:.02em}
+  .video-review-feature-video .review-video-play{width:44px;height:44px;font-size:16px}
+  .video-review-feature-video .review-video-poster-label{display:none}
+  .video-review-feature-video .review-video-poster::after{background:none}
+  .video-review-feature-video .review-video-caption{gap:6px;margin-top:10px}
+  .video-review-feature-video .review-video-meta{font-size:10px;gap:4px}
+  .video-review-feature-video .review-video-links{flex-direction:column;align-items:flex-start;gap:2px}
+  .video-review-feature-video .review-video-links a{display:block;min-height:40px;font-size:11px;line-height:1.35}
+  /* Sur téléphone, l'aperçu reste horizontal ; au clic, le lecteur grandit
+     sur toute la largeur pour que ses commandes restent utilisables. */
+  .video-review-feature.is-activated{grid-template-columns:minmax(0,1fr)}
+  .video-review-feature.is-activated .video-review-feature-video{border-inline-end:0;border-bottom:1px solid var(--line)}
+  .video-review-feature.is-activated .review-video-links{flex-direction:row;gap:4px 18px}
+}
