@@ -12,6 +12,57 @@ import { useLanguage } from '../i18n/LanguageContext';
 // des pages actus.
 const imageUrl = (src) => (/^https?:\/\//i.test(src) ? src : `${base}${src}`);
 
+// Une capture peut arriver avec plusieurs sources de la MÊME image, de la
+// meilleure qualité à la plus sûre (`youTubeFrameSources` : maxres1 → sd1 →
+// hq1). La grille et la visionneuse descendent cette échelle quand une qualité
+// manque chez YouTube, plutôt que d'afficher un cadre vide. Une capture à
+// source unique se comporte exactement comme avant.
+const sourcesOf = (item) => (Array.isArray(item.sources) && item.sources.length ? item.sources : [item.src]);
+
+function GalleryImage({ item, ...rest }) {
+  const [index, setIndex] = useState(0);
+  const imgRef = useRef(null);
+  // Un changement de source est TOUJOURS un progrès, jamais un retour en
+  // arrière : deux signaux peuvent arriver pour la même image (`error`, puis
+  // la relecture de taille) et seul le premier doit compter.
+  const advancedTo = useRef(0);
+  const list = sourcesOf(item);
+  // Tous les hooks sont déclarés avant le moindre retour : le nombre de hooks
+  // ne doit pas dépendre de l'état de chargement.
+  useEffect(() => { setIndex(0); advancedTo.current = 0; }, [item.src, item.sources]);
+
+  const advance = () => {
+    const next = Math.min(advancedTo.current + 1, list.length);
+    if (next === advancedTo.current) return;
+    advancedTo.current = next;
+    setIndex(next);
+  };
+
+  // Une image peut se révéler absente sans `error` : YouTube répond 200 avec un
+  // **placeholder gris 120×90** quand une qualité n'a jamais été générée
+  // (`maxres1.jpg` d'une vidéo non HD). La taille réelle est donc relue après
+  // chaque rendu, comme le fait `VideoThumb` pour les miniatures.
+  const looksMissing = () => {
+    const img = imgRef.current;
+    return Boolean(img) && img.complete === true && img.naturalWidth > 0 && img.naturalWidth <= 120;
+  };
+  useEffect(() => { if (looksMissing()) advance(); }, [index, item.src]);
+
+  if (index >= list.length) {
+    return <span className="article-gallery-fallback" role="img" aria-label={rest.alt} />;
+  }
+  return (
+    <img
+      {...rest}
+      ref={imgRef}
+      src={imageUrl(list[index])}
+      // Un vrai chargement ne change rien ; un placeholder gris, si.
+      onLoad={() => { if (looksMissing()) advance(); }}
+      onError={advance}
+    />
+  );
+}
+
 const pad = (value) => String(value).padStart(2, '0');
 
 // Galerie de captures d'écran / photogrammes intégrée au corps des articles.
@@ -123,7 +174,7 @@ export default function ArticleGallery({ label, meta, kind = 'captures', layout,
               aria-haspopup="dialog"
               aria-label={fill(text('zoom', 'Agrandir le visuel {n} sur {total} : {alt}'), { n: i + 1, total, alt: item.alt })}
             >
-              <img src={imageUrl(item.src)} alt={item.alt} loading="lazy" />
+              <GalleryImage item={item} alt={item.alt} loading="lazy" decoding="async" />
               <span className="article-gallery-zoom" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" width="15" height="15">
                   <circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.4 15.4 21 21M10.5 7.8v5.4M7.8 10.5h5.4" />
@@ -171,7 +222,10 @@ export default function ArticleGallery({ label, meta, kind = 'captures', layout,
               <button type="button" ref={closeRef} className="article-lightbox-close" onClick={close} aria-label={text('closeViewer', 'Fermer la visionneuse')}>✕</button>
             </div>
             <div className="article-lightbox-stage">
-              <img src={imageUrl(current.full || current.src)} alt={current.alt} />
+              <GalleryImage
+                item={current.full ? { ...current, src: current.full, sources: null } : current}
+                alt={current.alt}
+              />
               {total > 1 ? (
                 <>
                   <button type="button" className="article-lightbox-nav article-lightbox-prev" onClick={() => step(-1)} aria-label={text('previous', 'Visuel précédent')}>‹</button>

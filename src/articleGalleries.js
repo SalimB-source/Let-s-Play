@@ -21,7 +21,7 @@
 // sur la dernière ligne, occupe la moitié de la largeur sans case vide en
 // face. Les actus gardent la disposition d’origine (grande première image).
 
-import { youTubeFrameUrl } from './lib/videoThumbnails';
+import { youTubeFrameUrl, youTubeFrameSources } from './lib/videoThumbnails';
 import { getBodyTranslation } from './news/localized/index.js';
 
 export const articleGalleries = {
@@ -94,43 +94,43 @@ export const articleGalleries = {
   // aux trois quarts) sur les vidéos officielles citées : les légendes situent
   // le plan dans le montage sans décrire un contenu non vérifié image par image.
   'zelda-ocarina-of-time-switch-2-affichages-hud': { label: 'ZELDA OCARINA OF TIME', meta: 'NINTENDO · PRÉSENTATION OFFICIELLE', items: [
-    { src: youTubeFrameUrl('8v8eDMh1o3g', 1), alt: 'The Legend of Zelda: Ocarina of Time sur Switch 2 — photogramme du premier quart de la présentation officielle de Nintendo of America', caption: '01 / Début de la présentation : Hyrule avant l’interface' },
-    { src: youTubeFrameUrl('8v8eDMh1o3g', 2), alt: 'The Legend of Zelda: Ocarina of Time sur Switch 2 — photogramme du milieu de la présentation officielle de Nintendo of America', caption: '02 / Vers la moitié : les deux âges de Link' },
-    { src: youTubeFrameUrl('8v8eDMh1o3g', 3), alt: 'The Legend of Zelda: Ocarina of Time sur Switch 2 — photogramme du dernier quart de la présentation officielle de Nintendo of America', caption: '03 / Fin du montage : le rendez-vous du 5 novembre' },
+    { src: youTubeFrameUrl('8v8eDMh1o3g', 1), sources: youTubeFrameSources('8v8eDMh1o3g', 1), alt: 'The Legend of Zelda: Ocarina of Time sur Switch 2 — photogramme du premier quart de la présentation officielle de Nintendo of America', caption: '01 / Début de la présentation : Hyrule avant l’interface' },
+    { src: youTubeFrameUrl('8v8eDMh1o3g', 2), sources: youTubeFrameSources('8v8eDMh1o3g', 2), alt: 'The Legend of Zelda: Ocarina of Time sur Switch 2 — photogramme du milieu de la présentation officielle de Nintendo of America', caption: '02 / Vers la moitié : les deux âges de Link' },
+    { src: youTubeFrameUrl('8v8eDMh1o3g', 3), sources: youTubeFrameSources('8v8eDMh1o3g', 3), alt: 'The Legend of Zelda: Ocarina of Time sur Switch 2 — photogramme du dernier quart de la présentation officielle de Nintendo of America', caption: '03 / Fin du montage : le rendez-vous du 5 novembre' },
   ], credit: 'Photogrammes prélevés automatiquement par YouTube sur la présentation officielle « The Legend of Zelda: Ocarina of Time – Overview Trailer – Nintendo Switch 2 », publiée par Nintendo of America le 14 octobre 2026. Aucune image retouchée ni générée.', creditSources: [{ label: 'la présentation officielle sur YouTube', href: 'https://www.youtube.com/watch?v=8v8eDMh1o3g' }] },
   'peak-console-edition-crossplay-22-octobre': { label: 'PEAK', meta: 'AGGRO CRAB · LANDFALL', items: [
-    { src: youTubeFrameUrl('OsO0Dpt9OPs', 1), alt: 'PEAK: Console Edition — photogramme du premier quart de l’annonce officielle d’Aggro Crab', caption: '01 / Début de l’annonce : la montagne' },
-    { src: youTubeFrameUrl('OsO0Dpt9OPs', 2), alt: 'PEAK: Console Edition — photogramme du milieu de l’annonce officielle d’Aggro Crab', caption: '02 / Vers la moitié : l’escalade en cordée' },
-    { src: youTubeFrameUrl('OsO0Dpt9OPs', 3), alt: 'PEAK: Console Edition — photogramme du dernier quart de l’annonce officielle d’Aggro Crab', caption: '03 / La date : 22 octobre sur consoles' },
+    { src: youTubeFrameUrl('OsO0Dpt9OPs', 1), sources: youTubeFrameSources('OsO0Dpt9OPs', 1), alt: 'PEAK: Console Edition — photogramme du premier quart de l’annonce officielle d’Aggro Crab', caption: '01 / Début de l’annonce : la montagne' },
+    { src: youTubeFrameUrl('OsO0Dpt9OPs', 2), sources: youTubeFrameSources('OsO0Dpt9OPs', 2), alt: 'PEAK: Console Edition — photogramme du milieu de l’annonce officielle d’Aggro Crab', caption: '02 / Vers la moitié : l’escalade en cordée' },
+    { src: youTubeFrameUrl('OsO0Dpt9OPs', 3), sources: youTubeFrameSources('OsO0Dpt9OPs', 3), alt: 'PEAK: Console Edition — photogramme du dernier quart de l’annonce officielle d’Aggro Crab', caption: '03 / La date : 22 octobre sur consoles' },
   ], credit: 'Photogrammes prélevés automatiquement par YouTube sur l’annonce officielle « PEAK: Console Edition | Coming October 22nd », publiée par Aggro Crab le 15 octobre 2026. Aucune image retouchée ni générée.', creditSources: [{ label: 'l’annonce officielle sur YouTube', href: 'https://www.youtube.com/watch?v=OsO0Dpt9OPs' }] },
   'cinema/ramayana-rise-of-a-legend-nouvelle-bande-annonce': { label: 'RAMAYANA', meta: 'SONY PICTURES · NOUVELLE BANDE-ANNONCE', items: [
-    { src: youTubeFrameUrl('AYkPRN874m8', 1), alt: 'Ramayana: Rise of a Legend — photogramme du premier quart de la nouvelle bande-annonce officielle de Sony Pictures Entertainment', caption: '01 / « Avant que l’histoire ne soit écrite… » : le récit des origines' },
-    { src: youTubeFrameUrl('AYkPRN874m8', 2), alt: 'Ramayana: Rise of a Legend — photogramme du milieu de la nouvelle bande-annonce officielle de Sony Pictures Entertainment', caption: '02 / Vers la moitié : Ravana, « né du feu et de la fureur »' },
-    { src: youTubeFrameUrl('AYkPRN874m8', 3), alt: 'Ramayana: Rise of a Legend — photogramme du dernier quart de la nouvelle bande-annonce officielle de Sony Pictures Entertainment', caption: '03 / Ram face à son destin, avant le 5 novembre' },
+    { src: youTubeFrameUrl('AYkPRN874m8', 1), sources: youTubeFrameSources('AYkPRN874m8', 1), alt: 'Ramayana: Rise of a Legend — photogramme du premier quart de la nouvelle bande-annonce officielle de Sony Pictures Entertainment', caption: '01 / « Avant que l’histoire ne soit écrite… » : le récit des origines' },
+    { src: youTubeFrameUrl('AYkPRN874m8', 2), sources: youTubeFrameSources('AYkPRN874m8', 2), alt: 'Ramayana: Rise of a Legend — photogramme du milieu de la nouvelle bande-annonce officielle de Sony Pictures Entertainment', caption: '02 / Vers la moitié : Ravana, « né du feu et de la fureur »' },
+    { src: youTubeFrameUrl('AYkPRN874m8', 3), sources: youTubeFrameSources('AYkPRN874m8', 3), alt: 'Ramayana: Rise of a Legend — photogramme du dernier quart de la nouvelle bande-annonce officielle de Sony Pictures Entertainment', caption: '03 / Ram face à son destin, avant le 5 novembre' },
   ], credit: 'Photogrammes prélevés automatiquement par YouTube sur la nouvelle bande-annonce officielle « RAMAYANA: RISE OF A LEGEND - NEW TRAILER », publiée par Sony Pictures Entertainment le 15 octobre 2026. Légendes tirées du récit en voix off de la bande-annonce. Aucune image retouchée ni générée.', creditSources: [{ label: 'la nouvelle bande-annonce sur YouTube', href: 'https://www.youtube.com/watch?v=AYkPRN874m8' }] },
 
   // ---- Édition du samedi 17.10.2026 ----------------------------------------
   'total-war-shogun-2-complete-edition-retiree': { label: 'TOTAL WAR: SHOGUN 2', meta: 'TOTAL WAR · COMPLETE EDITION', items: [
-    { src: youTubeFrameUrl('7GhrQYfOPPw', 1), alt: 'Total War: SHOGUN 2 - Complete Edition — photogramme du premier quart du trailer de lancement officiel', caption: '01 / Début du trailer : le Japon féodal' },
-    { src: youTubeFrameUrl('7GhrQYfOPPw', 2), alt: 'Total War: SHOGUN 2 - Complete Edition — photogramme du milieu du trailer de lancement officiel', caption: '02 / Vers la moitié : les batailles en temps réel' },
-    { src: youTubeFrameUrl('7GhrQYfOPPw', 3), alt: 'Total War: SHOGUN 2 - Complete Edition — photogramme du dernier quart du trailer de lancement officiel', caption: '03 / Le lancement du 13 octobre' },
+    { src: youTubeFrameUrl('7GhrQYfOPPw', 1), sources: youTubeFrameSources('7GhrQYfOPPw', 1), alt: 'Total War: SHOGUN 2 - Complete Edition — photogramme du premier quart du trailer de lancement officiel', caption: '01 / Début du trailer : le Japon féodal' },
+    { src: youTubeFrameUrl('7GhrQYfOPPw', 2), sources: youTubeFrameSources('7GhrQYfOPPw', 2), alt: 'Total War: SHOGUN 2 - Complete Edition — photogramme du milieu du trailer de lancement officiel', caption: '02 / Vers la moitié : les batailles en temps réel' },
+    { src: youTubeFrameUrl('7GhrQYfOPPw', 3), sources: youTubeFrameSources('7GhrQYfOPPw', 3), alt: 'Total War: SHOGUN 2 - Complete Edition — photogramme du dernier quart du trailer de lancement officiel', caption: '03 / Le lancement du 13 octobre' },
   ], credit: 'Photogrammes prélevés automatiquement par YouTube sur le trailer de lancement officiel « Total War: SHOGUN 2 - Complete Edition - Launch Trailer », publié par la chaîne Total War le 13 octobre 2026 — quatre jours avant le retrait de cette édition de la vente. Aucune image retouchée ni générée.', creditSources: [{ label: 'le trailer de lancement sur YouTube', href: 'https://www.youtube.com/watch?v=7GhrQYfOPPw' }] },
   'cinema/daredevil-born-again-saison-3-finale': { label: 'DAREDEVIL: BORN AGAIN', meta: 'MARVEL TELEVISION · SAISON 2', items: [
-    { src: youTubeFrameUrl('U1MqJBVn8Rk', 1), alt: 'Daredevil: Born Again saison 2 — photogramme du premier quart de la bande-annonce officielle Marvel Entertainment', caption: '01 / Début de la bande-annonce : Matt Murdock' },
-    { src: youTubeFrameUrl('U1MqJBVn8Rk', 2), alt: 'Daredevil: Born Again saison 2 — photogramme du milieu de la bande-annonce officielle Marvel Entertainment', caption: '02 / Vers la moitié : la guerre avec Wilson Fisk' },
-    { src: youTubeFrameUrl('U1MqJBVn8Rk', 3), alt: 'Daredevil: Born Again saison 2 — photogramme du dernier quart de la bande-annonce officielle Marvel Entertainment', caption: '03 / New York sous le costume rouge' },
+    { src: youTubeFrameUrl('U1MqJBVn8Rk', 1), sources: youTubeFrameSources('U1MqJBVn8Rk', 1), alt: 'Daredevil: Born Again saison 2 — photogramme du premier quart de la bande-annonce officielle Marvel Entertainment', caption: '01 / Début de la bande-annonce : Matt Murdock' },
+    { src: youTubeFrameUrl('U1MqJBVn8Rk', 2), sources: youTubeFrameSources('U1MqJBVn8Rk', 2), alt: 'Daredevil: Born Again saison 2 — photogramme du milieu de la bande-annonce officielle Marvel Entertainment', caption: '02 / Vers la moitié : la guerre avec Wilson Fisk' },
+    { src: youTubeFrameUrl('U1MqJBVn8Rk', 3), sources: youTubeFrameSources('U1MqJBVn8Rk', 3), alt: 'Daredevil: Born Again saison 2 — photogramme du dernier quart de la bande-annonce officielle Marvel Entertainment', caption: '03 / New York sous le costume rouge' },
   ], credit: 'Photogrammes prélevés automatiquement par YouTube sur la bande-annonce officielle de la saison 2 de Daredevil: Born Again, publiée par Marvel Entertainment le 24 mars 2026. Aucune vidéo de la saison 3 n’ayant été publiée, ces images illustrent les déclarations de Brad Winderbaum. Aucune image retouchée ni générée.', creditSources: [{ label: 'la bande-annonce de la saison 2 sur YouTube', href: 'https://www.youtube.com/watch?v=U1MqJBVn8Rk' }] },
 
   // ---- Édition du vendredi 16.10.2026 ----------------------------------------
   'modern-warfare-4-campagne-acces-anticipe': { label: 'MODERN WARFARE 4', meta: 'CALL OF DUTY · CAMPAGNE', items: [
-    { src: youTubeFrameUrl('yLFRQaQT0qM', 1), alt: 'Call of Duty: Modern Warfare 4 — photogramme du premier quart de la bande-annonce officielle de la campagne', caption: '01 / Début du montage : la Task Force 141' },
-    { src: youTubeFrameUrl('yLFRQaQT0qM', 2), alt: 'Call of Duty: Modern Warfare 4 — photogramme du milieu de la bande-annonce officielle de la campagne', caption: '02 / Vers la moitié : une guerre sans frontières' },
-    { src: youTubeFrameUrl('yLFRQaQT0qM', 3), alt: 'Call of Duty: Modern Warfare 4 — photogramme du dernier quart de la bande-annonce officielle de la campagne', caption: '03 / Le capitaine Price, avant la sortie du 23 octobre' },
+    { src: youTubeFrameUrl('yLFRQaQT0qM', 1), sources: youTubeFrameSources('yLFRQaQT0qM', 1), alt: 'Call of Duty: Modern Warfare 4 — photogramme du premier quart de la bande-annonce officielle de la campagne', caption: '01 / Début du montage : la Task Force 141' },
+    { src: youTubeFrameUrl('yLFRQaQT0qM', 2), sources: youTubeFrameSources('yLFRQaQT0qM', 2), alt: 'Call of Duty: Modern Warfare 4 — photogramme du milieu de la bande-annonce officielle de la campagne', caption: '02 / Vers la moitié : une guerre sans frontières' },
+    { src: youTubeFrameUrl('yLFRQaQT0qM', 3), sources: youTubeFrameSources('yLFRQaQT0qM', 3), alt: 'Call of Duty: Modern Warfare 4 — photogramme du dernier quart de la bande-annonce officielle de la campagne', caption: '03 / Le capitaine Price, avant la sortie du 23 octobre' },
   ], credit: 'Photogrammes prélevés automatiquement par YouTube sur la bande-annonce officielle « Call of Duty: Modern Warfare 4 - Official Campaign Trailer », publiée par la chaîne Call of Duty le 17 septembre 2026. Aucune image retouchée ni générée.', creditSources: [{ label: 'la bande-annonce de la campagne sur YouTube', href: 'https://www.youtube.com/watch?v=yLFRQaQT0qM' }] },
   'beast-of-reincarnation-fin-cycle-mises-a-jour': { label: 'BEAST OF REINCARNATION', meta: 'GAME FREAK · PLAYSTATION', items: [
-    { src: youTubeFrameUrl('YBAuVSnS0ls', 1), alt: 'Beast of Reincarnation — photogramme du premier quart du trailer de lancement officiel PlayStation', caption: '01 / Début du trailer : le Japon ravagé' },
-    { src: youTubeFrameUrl('YBAuVSnS0ls', 2), alt: 'Beast of Reincarnation — photogramme du milieu du trailer de lancement officiel PlayStation', caption: '02 / Vers la moitié : Emma et Koo face aux Bêtes' },
-    { src: youTubeFrameUrl('YBAuVSnS0ls', 3), alt: 'Beast of Reincarnation — photogramme du dernier quart du trailer de lancement officiel PlayStation', caption: '03 / « Il ne reste qu’un seul espoir… vous. »' },
+    { src: youTubeFrameUrl('YBAuVSnS0ls', 1), sources: youTubeFrameSources('YBAuVSnS0ls', 1), alt: 'Beast of Reincarnation — photogramme du premier quart du trailer de lancement officiel PlayStation', caption: '01 / Début du trailer : le Japon ravagé' },
+    { src: youTubeFrameUrl('YBAuVSnS0ls', 2), sources: youTubeFrameSources('YBAuVSnS0ls', 2), alt: 'Beast of Reincarnation — photogramme du milieu du trailer de lancement officiel PlayStation', caption: '02 / Vers la moitié : Emma et Koo face aux Bêtes' },
+    { src: youTubeFrameUrl('YBAuVSnS0ls', 3), sources: youTubeFrameSources('YBAuVSnS0ls', 3), alt: 'Beast of Reincarnation — photogramme du dernier quart du trailer de lancement officiel PlayStation', caption: '03 / « Il ne reste qu’un seul espoir… vous. »' },
   ], credit: 'Photogrammes prélevés automatiquement par YouTube sur le trailer de lancement officiel « Beast of Reincarnation - Launch Trailer | PS5 Games », publié par la chaîne PlayStation le 4 août 2026. Game Freak n’ayant diffusé aucune vidéo pour la fin du cycle de mises à jour, ces images servent d’illustration. Aucune image retouchée ni générée.', creditSources: [{ label: 'le trailer de lancement sur YouTube', href: 'https://www.youtube.com/watch?v=YBAuVSnS0ls' }] },
 
   // ---- Édition du jeudi 15.10.2026 ----------------------------------------
@@ -140,17 +140,17 @@ export const articleGalleries = {
   // les légendes situent donc le plan dans le montage, sans décrire un contenu
   // que nous n'aurions pas pu vérifier image par image le jour même.
   'gta-6-trailer-de-lancement': { label: 'GTA VI', meta: 'ROCKSTAR GAMES · TRAILER DE LANCEMENT', items: [
-    { src: youTubeFrameUrl('rz1B4B2yBZY', 1), alt: 'Grand Theft Auto VI — photogramme du premier quart de la bande-annonce de lancement officielle de Rockstar Games', caption: '01 / Début du montage : le passé de Jason' },
-    { src: youTubeFrameUrl('rz1B4B2yBZY', 2), alt: 'Grand Theft Auto VI — photogramme du milieu de la bande-annonce de lancement officielle de Rockstar Games', caption: '02 / Vers la moitié : Jason et Lucia, le couple au centre de l’histoire' },
-    { src: youTubeFrameUrl('rz1B4B2yBZY', 3), alt: 'Grand Theft Auto VI — photogramme du dernier quart de la bande-annonce de lancement officielle de Rockstar Games', caption: '03 / Fin du montage : l’action, avant le rendez-vous du 19 novembre' },
+    { src: youTubeFrameUrl('rz1B4B2yBZY', 1), sources: youTubeFrameSources('rz1B4B2yBZY', 1), alt: 'Grand Theft Auto VI — photogramme du premier quart de la bande-annonce de lancement officielle de Rockstar Games', caption: '01 / Début du montage : le passé de Jason' },
+    { src: youTubeFrameUrl('rz1B4B2yBZY', 2), sources: youTubeFrameSources('rz1B4B2yBZY', 2), alt: 'Grand Theft Auto VI — photogramme du milieu de la bande-annonce de lancement officielle de Rockstar Games', caption: '02 / Vers la moitié : Jason et Lucia, le couple au centre de l’histoire' },
+    { src: youTubeFrameUrl('rz1B4B2yBZY', 3), sources: youTubeFrameSources('rz1B4B2yBZY', 3), alt: 'Grand Theft Auto VI — photogramme du dernier quart de la bande-annonce de lancement officielle de Rockstar Games', caption: '03 / Fin du montage : l’action, avant le rendez-vous du 19 novembre' },
   ], credit: 'Photogrammes prélevés automatiquement par YouTube (au quart, à la moitié et aux trois quarts) sur la bande-annonce de lancement officielle de Grand Theft Auto VI, publiée par Rockstar Games le 15 octobre 2026. Aucune image retouchée ni générée.', creditSources: [{ label: 'la bande-annonce de lancement sur YouTube', href: 'https://www.youtube.com/watch?v=rz1B4B2yBZY' }] },
 
   // ---- Actus du mercredi 07.10.2026 ----------------------------------------
   // Gaming : photogrammes du trailer officiel de GTA VI montrant Vice City.
   'gta-6-cloud-pc-dementi-xbox': { label: 'GTA VI', meta: 'ROCKSTAR GAMES · XBOX CLOUD', items: [
-    { src: youTubeFrameUrl('VQRLujxTm3c', 1), alt: 'Grand Theft Auto VI — photogramme du trailer 2 officiel de Rockstar Games', caption: '01 / Vice City sous les néons, terrain exclusif aux consoles au lancement' },
-    { src: youTubeFrameUrl('VQRLujxTm3c', 2), alt: 'Grand Theft Auto VI — plan du trailer 2 officiel montrant l’action dans Leonida', caption: '02 / Leonida, inaccessible aux joueurs PC lors de la sortie du 19 novembre' },
-    { src: youTubeFrameUrl('VQRLujxTm3c', 3), alt: 'Grand Theft Auto VI — duo Jason et Lucia dans le trailer officiel', caption: '03 / Le lancement console le plus attendu de l’année' },
+    { src: youTubeFrameUrl('VQRLujxTm3c', 1), sources: youTubeFrameSources('VQRLujxTm3c', 1), alt: 'Grand Theft Auto VI — photogramme du trailer 2 officiel de Rockstar Games', caption: '01 / Vice City sous les néons, terrain exclusif aux consoles au lancement' },
+    { src: youTubeFrameUrl('VQRLujxTm3c', 2), sources: youTubeFrameSources('VQRLujxTm3c', 2), alt: 'Grand Theft Auto VI — plan du trailer 2 officiel montrant l’action dans Leonida', caption: '02 / Leonida, inaccessible aux joueurs PC lors de la sortie du 19 novembre' },
+    { src: youTubeFrameUrl('VQRLujxTm3c', 3), sources: youTubeFrameSources('VQRLujxTm3c', 3), alt: 'Grand Theft Auto VI — duo Jason et Lucia dans le trailer officiel', caption: '03 / Le lancement console le plus attendu de l’année' },
   ], credit: 'Photogrammes extraits du trailer officiel de Grand Theft Auto VI (Rockstar Games).', creditSources: [{ label: 'le trailer 2 sur YouTube', href: 'https://www.youtube.com/watch?v=VQRLujxTm3c' }] },
 
   // ---- Actus du mardi 06.10.2026 ------------------------------------------
@@ -158,74 +158,74 @@ export const articleGalleries = {
   // (06.05.2025), le dernier avant l’Extended Look du 27.08.2026 — c’est lui
   // qui montre le mieux l’État fictif de Leonida dont parle l’article.
   'gta-6-satire-monde-invente': { label: 'GTA VI', meta: 'ROCKSTAR GAMES · LEONIDA', items: [
-    { src: youTubeFrameUrl('VQRLujxTm3c', 1), alt: 'Grand Theft Auto VI — photogramme du trailer 2 officiel de Rockstar Games', caption: '01 / Leonida, la Floride fictive de Rockstar' },
-    { src: youTubeFrameUrl('VQRLujxTm3c', 2), alt: 'Grand Theft Auto VI — plan du trailer 2 officiel, entre Vice City et ses excès', caption: '02 / Vice City, matière première d’une satire plus grande que nature' },
-    { src: youTubeFrameUrl('VQRLujxTm3c', 3), alt: 'Grand Theft Auto VI — dernier plan du trailer 2 officiel de Rockstar Games', caption: '03 / Jason et Lucia, le duo du prochain Grand Theft Auto' },
+    { src: youTubeFrameUrl('VQRLujxTm3c', 1), sources: youTubeFrameSources('VQRLujxTm3c', 1), alt: 'Grand Theft Auto VI — photogramme du trailer 2 officiel de Rockstar Games', caption: '01 / Leonida, la Floride fictive de Rockstar' },
+    { src: youTubeFrameUrl('VQRLujxTm3c', 2), sources: youTubeFrameSources('VQRLujxTm3c', 2), alt: 'Grand Theft Auto VI — plan du trailer 2 officiel, entre Vice City et ses excès', caption: '02 / Vice City, matière première d’une satire plus grande que nature' },
+    { src: youTubeFrameUrl('VQRLujxTm3c', 3), sources: youTubeFrameSources('VQRLujxTm3c', 3), alt: 'Grand Theft Auto VI — dernier plan du trailer 2 officiel de Rockstar Games', caption: '03 / Jason et Lucia, le duo du prochain Grand Theft Auto' },
   ], credit: 'Photogrammes extraits du trailer 2 officiel de Rockstar Games, publié le 06.05.2025.', creditSources: [{ label: 'le trailer 2 sur YouTube', href: 'https://www.youtube.com/watch?v=VQRLujxTm3c' }] },
   // Cinéma : la suite n’a montré qu’un camera test diffusé par Matt Reeves en
   // juillet 2026 (Vimeo, hors YouTube) — les captures viennent donc de la
   // bande-annonce de The Batman (2022), et le crédit le dit.
   'cinema/the-batman-part-ii-tournage-suspendu': { label: 'THE BATMAN', meta: 'WARNER BROS. · 2022', items: [
-    { src: youTubeFrameUrl('mqqft2x_Aa4', 1), alt: 'The Batman (2022) — photogramme de la bande-annonce officielle Warner Bros.', caption: '01 / Gotham City, sous la pluie et les néons de Matt Reeves' },
-    { src: youTubeFrameUrl('mqqft2x_Aa4', 2), alt: 'The Batman (2022) — plan de la bande-annonce officielle Warner Bros.', caption: '02 / Robert Pattinson dans la campagne de 2022' },
-    { src: youTubeFrameUrl('mqqft2x_Aa4', 3), alt: 'The Batman (2022) — dernier plan de la bande-annonce officielle Warner Bros.', caption: '03 / Le dernier aperçu en mouvement de l’univers de The Batman' },
+    { src: youTubeFrameUrl('mqqft2x_Aa4', 1), sources: youTubeFrameSources('mqqft2x_Aa4', 1), alt: 'The Batman (2022) — photogramme de la bande-annonce officielle Warner Bros.', caption: '01 / Gotham City, sous la pluie et les néons de Matt Reeves' },
+    { src: youTubeFrameUrl('mqqft2x_Aa4', 2), sources: youTubeFrameSources('mqqft2x_Aa4', 2), alt: 'The Batman (2022) — plan de la bande-annonce officielle Warner Bros.', caption: '02 / Robert Pattinson dans la campagne de 2022' },
+    { src: youTubeFrameUrl('mqqft2x_Aa4', 3), sources: youTubeFrameSources('mqqft2x_Aa4', 3), alt: 'The Batman (2022) — dernier plan de la bande-annonce officielle Warner Bros.', caption: '03 / Le dernier aperçu en mouvement de l’univers de The Batman' },
   ], credit: 'Photogrammes extraits de la bande-annonce officielle de The Batman (2022), reprise à titre d’illustration : The Batman Part II n’a publié aucune image animée — la suite n’a montré qu’un camera test diffusé par Matt Reeves en juillet 2026.', creditSources: [{ label: 'la bande-annonce de 2022 sur YouTube', href: 'https://www.youtube.com/watch?v=mqqft2x_Aa4' }] },
 
   // ---- Actus du lundi 05.10.2026 ------------------------------------------
   'gears-of-war-e-day-sortie-mondiale': { label: 'GEARS OF WAR: E-DAY', meta: 'THE COALITION · XBOX', items: [
-    { src: youTubeFrameUrl('TOEuNKz3XW8', 1), alt: 'Gears of War: E-Day — photogramme du trailer de lancement officiel', caption: '01 / Marcus et Dom au premier jour de l’Emergence' },
-    { src: youTubeFrameUrl('TOEuNKz3XW8', 2), alt: 'Gears of War: E-Day — plan de Kalona dans le trailer de lancement', caption: '02 / Kalona, sous le feu de la Horde Locuste' },
-    { src: youTubeFrameUrl('TOEuNKz3XW8', 3), alt: 'Gears of War: E-Day — dernière partie du trailer de lancement officiel', caption: '03 / Le préquel arrive sur Xbox Series X|S et PC' },
+    { src: youTubeFrameUrl('TOEuNKz3XW8', 1), sources: youTubeFrameSources('TOEuNKz3XW8', 1), alt: 'Gears of War: E-Day — photogramme du trailer de lancement officiel', caption: '01 / Marcus et Dom au premier jour de l’Emergence' },
+    { src: youTubeFrameUrl('TOEuNKz3XW8', 2), sources: youTubeFrameSources('TOEuNKz3XW8', 2), alt: 'Gears of War: E-Day — plan de Kalona dans le trailer de lancement', caption: '02 / Kalona, sous le feu de la Horde Locuste' },
+    { src: youTubeFrameUrl('TOEuNKz3XW8', 3), sources: youTubeFrameSources('TOEuNKz3XW8', 3), alt: 'Gears of War: E-Day — dernière partie du trailer de lancement officiel', caption: '03 / Le préquel arrive sur Xbox Series X|S et PC' },
   ], credit: 'Photogrammes extraits du trailer de lancement officiel de la chaîne Gears of War.', creditSources: [{ label: 'le trailer « Official Launch Trailer » sur YouTube', href: 'https://www.youtube.com/watch?v=TOEuNKz3XW8' }] },
   'cinema/les-miserables-cavaye-14-octobre': { label: 'LES MISÉRABLES', meta: 'PATHÉ · FRED CAVAYÉ', items: [
-    { src: youTubeFrameUrl('ZZRo2fIbomE', 1), alt: 'Les Misérables de Fred Cavayé — photogramme de la bande-annonce française', caption: '01 / Vincent Lindon en Jean Valjean' },
-    { src: youTubeFrameUrl('ZZRo2fIbomE', 2), alt: 'Les Misérables — plan de la bande-annonce française de Pathé Cinémas', caption: '02 / Le face-à-face avec l’inspecteur Javert' },
-    { src: youTubeFrameUrl('ZZRo2fIbomE', 3), alt: 'Les Misérables — dernier plan de la bande-annonce française', caption: '03 / Le rendez-vous du 14 octobre en salles' },
+    { src: youTubeFrameUrl('ZZRo2fIbomE', 1), sources: youTubeFrameSources('ZZRo2fIbomE', 1), alt: 'Les Misérables de Fred Cavayé — photogramme de la bande-annonce française', caption: '01 / Vincent Lindon en Jean Valjean' },
+    { src: youTubeFrameUrl('ZZRo2fIbomE', 2), sources: youTubeFrameSources('ZZRo2fIbomE', 2), alt: 'Les Misérables — plan de la bande-annonce française de Pathé Cinémas', caption: '02 / Le face-à-face avec l’inspecteur Javert' },
+    { src: youTubeFrameUrl('ZZRo2fIbomE', 3), sources: youTubeFrameSources('ZZRo2fIbomE', 3), alt: 'Les Misérables — dernier plan de la bande-annonce française', caption: '03 / Le rendez-vous du 14 octobre en salles' },
   ], credit: 'Photogrammes extraits de la bande-annonce française publiée par Pathé Cinémas.', creditSources: [{ label: 'la bande-annonce sur YouTube', href: 'https://www.youtube.com/watch?v=ZZRo2fIbomE' }] },
   'aion-2-ouverture-occidentale': { label: 'AION 2', meta: 'NCSOFT · MMORPG', items: [
-    { src: youTubeFrameUrl('YYelxy0eEsA', 1), alt: 'Aion 2 — photogramme du trailer de lancement officiel « Heirs of the Broken Sky »', caption: '01 / L’ouverture de la campagne occidentale' },
-    { src: youTubeFrameUrl('YYelxy0eEsA', 2), alt: 'Aion 2 — plan du monde ouvert sous Unreal Engine 5 dans le trailer de lancement', caption: '02 / Le monde de la version globale' },
-    { src: youTubeFrameUrl('YYelxy0eEsA', 3), alt: 'Aion 2 — dernière partie du trailer de lancement officiel NCSOFT', caption: '03 / Le free-to-play ouvre ses serveurs' },
+    { src: youTubeFrameUrl('YYelxy0eEsA', 1), sources: youTubeFrameSources('YYelxy0eEsA', 1), alt: 'Aion 2 — photogramme du trailer de lancement officiel « Heirs of the Broken Sky »', caption: '01 / L’ouverture de la campagne occidentale' },
+    { src: youTubeFrameUrl('YYelxy0eEsA', 2), sources: youTubeFrameSources('YYelxy0eEsA', 2), alt: 'Aion 2 — plan du monde ouvert sous Unreal Engine 5 dans le trailer de lancement', caption: '02 / Le monde de la version globale' },
+    { src: youTubeFrameUrl('YYelxy0eEsA', 3), sources: youTubeFrameSources('YYelxy0eEsA', 3), alt: 'Aion 2 — dernière partie du trailer de lancement officiel NCSOFT', caption: '03 / Le free-to-play ouvre ses serveurs' },
   ], credit: 'Photogrammes extraits du trailer de lancement officiel NCSOFT.', creditSources: [{ label: 'le trailer « Heirs of the Broken Sky » sur YouTube', href: 'https://www.youtube.com/watch?v=YYelxy0eEsA' }] },
   'cinema/marshals-saison-2-paramount-france': { label: 'MARSHALS', meta: 'PARAMOUNT+ · SAISON 2', items: [
-    { src: youTubeFrameUrl('mtk4ZZutvLc', 1), alt: 'Marshals: A Yellowstone Story saison 2 — photogramme du trailer officiel CBS', caption: '01 / Kayce Dutton reprend le badge' },
-    { src: youTubeFrameUrl('mtk4ZZutvLc', 2), alt: 'Marshals saison 2 — l’unité des U.S. Marshals en intervention dans le trailer officiel', caption: '02 / Les interventions de l’unité fédérale' },
-    { src: youTubeFrameUrl('mtk4ZZutvLc', 3), alt: 'Marshals saison 2 — plan du Montana dans le trailer officiel CBS', caption: '03 / Le Montana, entre patrouilles et héritage' },
+    { src: youTubeFrameUrl('mtk4ZZutvLc', 1), sources: youTubeFrameSources('mtk4ZZutvLc', 1), alt: 'Marshals: A Yellowstone Story saison 2 — photogramme du trailer officiel CBS', caption: '01 / Kayce Dutton reprend le badge' },
+    { src: youTubeFrameUrl('mtk4ZZutvLc', 2), sources: youTubeFrameSources('mtk4ZZutvLc', 2), alt: 'Marshals saison 2 — l’unité des U.S. Marshals en intervention dans le trailer officiel', caption: '02 / Les interventions de l’unité fédérale' },
+    { src: youTubeFrameUrl('mtk4ZZutvLc', 3), sources: youTubeFrameSources('mtk4ZZutvLc', 3), alt: 'Marshals saison 2 — plan du Montana dans le trailer officiel CBS', caption: '03 / Le Montana, entre patrouilles et héritage' },
   ], credit: 'Photogrammes extraits de la bande-annonce officielle CBS.', creditSources: [{ label: 'le trailer de la saison 2 sur YouTube', href: 'https://www.youtube.com/watch?v=mtk4ZZutvLc' }] },
   'tech/super-intelligence-force-spacexsi': { label: 'SUPER INTELLIGENCE', meta: 'MAISON-BLANCHE · IA', items: [
-    { src: youTubeFrameUrl('6UBA8iL3x54', 1), alt: 'La Maison-Blanche — photogramme de la réunion consacrée à la « super intelligence »', caption: '01 / La rencontre avec les dirigeants de l’IA' },
-    { src: youTubeFrameUrl('6UBA8iL3x54', 2), alt: 'La Maison-Blanche — photogramme du déjeuner sur la « super intelligence »', caption: '02 / Le déjeuner du 29 septembre' },
-    { src: youTubeFrameUrl('6UBA8iL3x54', 3), alt: 'La Maison-Blanche — dernier plan de la vidéo officielle sur la « super intelligence »', caption: '03 / La séquence qui précède la « Super Intelligence Force »' },
+    { src: youTubeFrameUrl('6UBA8iL3x54', 1), sources: youTubeFrameSources('6UBA8iL3x54', 1), alt: 'La Maison-Blanche — photogramme de la réunion consacrée à la « super intelligence »', caption: '01 / La rencontre avec les dirigeants de l’IA' },
+    { src: youTubeFrameUrl('6UBA8iL3x54', 2), sources: youTubeFrameSources('6UBA8iL3x54', 2), alt: 'La Maison-Blanche — photogramme du déjeuner sur la « super intelligence »', caption: '02 / Le déjeuner du 29 septembre' },
+    { src: youTubeFrameUrl('6UBA8iL3x54', 3), sources: youTubeFrameSources('6UBA8iL3x54', 3), alt: 'La Maison-Blanche — dernier plan de la vidéo officielle sur la « super intelligence »', caption: '03 / La séquence qui précède la « Super Intelligence Force »' },
   ], credit: 'Photogrammes extraits de la vidéo officielle de la Maison-Blanche (réunion et déjeuner sur la « super intelligence », 29.09.2026).', creditSources: [{ label: 'la vidéo de la Maison-Blanche sur YouTube', href: 'https://www.youtube.com/watch?v=6UBA8iL3x54' }] },
 
   'ghost-yotei-complete-edition-1er-octobre': { label: 'GHOST OF YŌTEI', meta: 'PLAYSTATION · SUCKER PUNCH', items: [
-    { src: youTubeFrameUrl('2bQrrWCRkMY', 1), alt: 'Ghost of Yōtei Complete Edition — photogramme du trailer officiel', caption: '01 / Echoes of Sekigahara, nouvelle région' },
-    { src: youTubeFrameUrl('2bQrrWCRkMY', 2), alt: 'Ghost of Yōtei Complete Edition — combat dans le trailer officiel', caption: '02 / Le retour du combat au katana' },
-    { src: youTubeFrameUrl('2bQrrWCRkMY', 3), alt: 'Ghost of Yōtei Complete Edition — Atsu dans le trailer officiel', caption: '03 / Atsu reprend la route' },
+    { src: youTubeFrameUrl('2bQrrWCRkMY', 1), sources: youTubeFrameSources('2bQrrWCRkMY', 1), alt: 'Ghost of Yōtei Complete Edition — photogramme du trailer officiel', caption: '01 / Echoes of Sekigahara, nouvelle région' },
+    { src: youTubeFrameUrl('2bQrrWCRkMY', 2), sources: youTubeFrameSources('2bQrrWCRkMY', 2), alt: 'Ghost of Yōtei Complete Edition — combat dans le trailer officiel', caption: '02 / Le retour du combat au katana' },
+    { src: youTubeFrameUrl('2bQrrWCRkMY', 3), sources: youTubeFrameSources('2bQrrWCRkMY', 3), alt: 'Ghost of Yōtei Complete Edition — Atsu dans le trailer officiel', caption: '03 / Atsu reprend la route' },
   ], credit: 'Photogrammes extraits de la bande-annonce officielle PlayStation (01.09.2026).', creditSources: [{ label: 'annonce PlayStation', href: 'https://blog.playstation.com/2026/08/12/ghost-of-yotei-complete-edition-comes-to-ps5-october-1/' }] },
   // ---- Actus cinéma & séries ---------------------------------------------
   'cinema/a-l-est-d-eden-netflix': { label: 'À L’EST D’ÉDEN', meta: 'NETFLIX · ZOE KAZAN', items: [
-    { src: youTubeFrameUrl('M9NWvGZViCg', 1), alt: 'À l’Est d’Éden — Florence Pugh dans la bande-annonce Netflix', caption: '01 / Florence Pugh en Cathy Ames' },
-    { src: youTubeFrameUrl('M9NWvGZViCg', 2), alt: 'À l’Est d’Éden — les frères Trask dans la bande-annonce Netflix', caption: '02 / Une famille prise dans ses héritages' },
-    { src: youTubeFrameUrl('M9NWvGZViCg', 3), alt: 'À l’Est d’Éden — paysage de la vallée de Salinas', caption: '03 / La vallée de Salinas' },
+    { src: youTubeFrameUrl('M9NWvGZViCg', 1), sources: youTubeFrameSources('M9NWvGZViCg', 1), alt: 'À l’Est d’Éden — Florence Pugh dans la bande-annonce Netflix', caption: '01 / Florence Pugh en Cathy Ames' },
+    { src: youTubeFrameUrl('M9NWvGZViCg', 2), sources: youTubeFrameSources('M9NWvGZViCg', 2), alt: 'À l’Est d’Éden — les frères Trask dans la bande-annonce Netflix', caption: '02 / Une famille prise dans ses héritages' },
+    { src: youTubeFrameUrl('M9NWvGZViCg', 3), sources: youTubeFrameSources('M9NWvGZViCg', 3), alt: 'À l’Est d’Éden — paysage de la vallée de Salinas', caption: '03 / La vallée de Salinas' },
   ], credit: 'Photogrammes extraits de la bande-annonce officielle Netflix.', creditSources: [{ label: 'Netflix Tudum', href: 'https://www.netflix.com/tudum/articles/east-of-eden-trailer' }] },
   // ---- Actus tech ---------------------------------------------------------
   'dynasty-warriors-3-remastered-sortie': { label: 'DYNASTY WARRIORS 3', meta: 'KOEI TECMO · REMASTER', items: [
-    { src: youTubeFrameUrl('O8hfaFyKMq0', 1), alt: 'Dynasty Warriors 3 Remastered — bataille du trailer officiel Koei Tecmo', caption: '01 / Une armée face à un seul officier' },
-    { src: youTubeFrameUrl('O8hfaFyKMq0', 2), alt: 'Dynasty Warriors 3 Remastered — combat rapproché du trailer officiel', caption: '02 / Les combos au cœur de la mêlée' },
-    { src: youTubeFrameUrl('O8hfaFyKMq0', 3), alt: 'Dynasty Warriors 3 Remastered — coopération à deux joueurs', caption: '03 / Le coop entre dans la bataille' },
+    { src: youTubeFrameUrl('O8hfaFyKMq0', 1), sources: youTubeFrameSources('O8hfaFyKMq0', 1), alt: 'Dynasty Warriors 3 Remastered — bataille du trailer officiel Koei Tecmo', caption: '01 / Une armée face à un seul officier' },
+    { src: youTubeFrameUrl('O8hfaFyKMq0', 2), sources: youTubeFrameSources('O8hfaFyKMq0', 2), alt: 'Dynasty Warriors 3 Remastered — combat rapproché du trailer officiel', caption: '02 / Les combos au cœur de la mêlée' },
+    { src: youTubeFrameUrl('O8hfaFyKMq0', 3), sources: youTubeFrameSources('O8hfaFyKMq0', 3), alt: 'Dynasty Warriors 3 Remastered — coopération à deux joueurs', caption: '03 / Le coop entre dans la bataille' },
   ], credit: 'Photogrammes extraits de la vidéo officielle Koei Tecmo.', creditSources: [{ label: 'annonce Koei Tecmo America', href: 'https://www.koeitecmoamerica.com/news/dynasty-warriors-3-complete-edition-remastered-sharpens-blades-for-an-oct-1-2026-release/' }] },
   // ---- Actus cinéma & séries ---------------------------------------------
   'cinema/matthew-perry-documentaire-netflix': { label: 'MATTHEW PERRY', meta: 'NETFLIX · DOCUMENTAIRE', items: [
-    { src: youTubeFrameUrl('_iM1AOFxoDI', 1), alt: 'The One About Matthew Perry — photogramme du trailer Netflix', caption: '01 / Une carrière racontée de l’intérieur' },
-    { src: youTubeFrameUrl('_iM1AOFxoDI', 2), alt: 'The One About Matthew Perry — témoignage dans le trailer Netflix', caption: '02 / La parole des proches' },
-    { src: youTubeFrameUrl('_iM1AOFxoDI', 3), alt: 'The One About Matthew Perry — archive de l’acteur dans le trailer Netflix', caption: '03 / Au-delà de Chandler' },
+    { src: youTubeFrameUrl('_iM1AOFxoDI', 1), sources: youTubeFrameSources('_iM1AOFxoDI', 1), alt: 'The One About Matthew Perry — photogramme du trailer Netflix', caption: '01 / Une carrière racontée de l’intérieur' },
+    { src: youTubeFrameUrl('_iM1AOFxoDI', 2), sources: youTubeFrameSources('_iM1AOFxoDI', 2), alt: 'The One About Matthew Perry — témoignage dans le trailer Netflix', caption: '02 / La parole des proches' },
+    { src: youTubeFrameUrl('_iM1AOFxoDI', 3), sources: youTubeFrameSources('_iM1AOFxoDI', 3), alt: 'The One About Matthew Perry — archive de l’acteur dans le trailer Netflix', caption: '03 / Au-delà de Chandler' },
   ], credit: 'Photogrammes extraits de la bande-annonce officielle Netflix.', creditSources: [{ label: 'Netflix Tudum', href: 'https://www.netflix.com/tudum/articles/the-one-about-matthew-perry-release-date-news' }] },
   // ---- Actus tech ---------------------------------------------------------
   'tech/project-suncatcher-lancement-test': { label: 'SUNCATCHER · TEST 01', meta: 'GOOGLE RESEARCH · ORBITE', items: [
-    { src: youTubeFrameUrl('o1JK79jszqo', 1), alt: 'Project Suncatcher — prototype orbital dans la vidéo Google', caption: '01 / Le prototype quitte le concept' },
-    { src: youTubeFrameUrl('o1JK79jszqo', 2), alt: 'Project Suncatcher — panneaux solaires et calcul IA', caption: '02 / Mesurer l’énergie disponible' },
-    { src: youTubeFrameUrl('o1JK79jszqo', 3), alt: 'Project Suncatcher — réseau de satellites Google', caption: '03 / Le calcul entre deux orbites' },
+    { src: youTubeFrameUrl('o1JK79jszqo', 1), sources: youTubeFrameSources('o1JK79jszqo', 1), alt: 'Project Suncatcher — prototype orbital dans la vidéo Google', caption: '01 / Le prototype quitte le concept' },
+    { src: youTubeFrameUrl('o1JK79jszqo', 2), sources: youTubeFrameSources('o1JK79jszqo', 2), alt: 'Project Suncatcher — panneaux solaires et calcul IA', caption: '02 / Mesurer l’énergie disponible' },
+    { src: youTubeFrameUrl('o1JK79jszqo', 3), sources: youTubeFrameSources('o1JK79jszqo', 3), alt: 'Project Suncatcher — réseau de satellites Google', caption: '03 / Le calcul entre deux orbites' },
   ], credit: 'Photogrammes extraits de la vidéo officielle Google Research.', creditSources: [{ label: 'dossier officiel Project Suncatcher', href: 'https://blog.google/innovation-and-ai/models-and-research/google-research/google-project-suncatcher-facts/' }] },
   // ---- Actus gaming -------------------------------------------------------
   'physint-budget-400-millions-xbox': {
@@ -853,9 +853,9 @@ export const articleGalleries = {
     layout: 'columns',
     label: 'LES SOULS', meta: 'PHOTOGRAMMES · YOUTUBE',
     items: [
-      { src: youTubeFrameUrl('OH51fSHznwg', 1), alt: 'Photogramme de l’épisode sur les Souls — segment sur la dopamine de la victoire', caption: '01 / La dopamine de la victoire' },
-      { src: youTubeFrameUrl('OH51fSHznwg', 2), alt: 'Photogramme de l’épisode sur les Souls — segment sur la narration cryptique', caption: '02 / Un récit qui se reconstitue par fragments' },
-      { src: youTubeFrameUrl('OH51fSHznwg', 3), alt: 'Photogramme de l’épisode sur les Souls — segment sur la communauté', caption: '03 / Une communauté qui transmet' },
+      { src: youTubeFrameUrl('OH51fSHznwg', 1), sources: youTubeFrameSources('OH51fSHznwg', 1), alt: 'Photogramme de l’épisode sur les Souls — segment sur la dopamine de la victoire', caption: '01 / La dopamine de la victoire' },
+      { src: youTubeFrameUrl('OH51fSHznwg', 2), sources: youTubeFrameSources('OH51fSHznwg', 2), alt: 'Photogramme de l’épisode sur les Souls — segment sur la narration cryptique', caption: '02 / Un récit qui se reconstitue par fragments' },
+      { src: youTubeFrameUrl('OH51fSHznwg', 3), sources: youTubeFrameSources('OH51fSHznwg', 3), alt: 'Photogramme de l’épisode sur les Souls — segment sur la communauté', caption: '03 / Une communauté qui transmet' },
     ],
     credit: 'Photogrammes extraits automatiquement de l’épisode par YouTube (quart, moitié, trois quarts de la vidéo) — chaîne Let’s Play Official.',
     creditSources: [
@@ -866,9 +866,9 @@ export const articleGalleries = {
     layout: 'columns',
     label: 'LP AWARDS 2025', meta: 'PHOTOGRAMMES · YOUTUBE',
     items: [
-      { src: youTubeFrameUrl('0ThNyFItASM', 1), alt: 'Photogramme de l’épisode des Let’s Play Awards 2025 — segment sur la direction artistique', caption: '01 / La direction artistique à l’honneur' },
-      { src: youTubeFrameUrl('0ThNyFItASM', 2), alt: 'Photogramme de l’épisode des Let’s Play Awards 2025 — segment sur l’action-aventure', caption: '02 / L’action-aventure sous les projecteurs' },
-      { src: youTubeFrameUrl('0ThNyFItASM', 3), alt: 'Photogramme de l’épisode des Let’s Play Awards 2025 — segment sur la surprise de l’année, avant le jeu de l’année', caption: '03 / Avant l’annonce du jeu de l’année' },
+      { src: youTubeFrameUrl('0ThNyFItASM', 1), sources: youTubeFrameSources('0ThNyFItASM', 1), alt: 'Photogramme de l’épisode des Let’s Play Awards 2025 — segment sur la direction artistique', caption: '01 / La direction artistique à l’honneur' },
+      { src: youTubeFrameUrl('0ThNyFItASM', 2), sources: youTubeFrameSources('0ThNyFItASM', 2), alt: 'Photogramme de l’épisode des Let’s Play Awards 2025 — segment sur l’action-aventure', caption: '02 / L’action-aventure sous les projecteurs' },
+      { src: youTubeFrameUrl('0ThNyFItASM', 3), sources: youTubeFrameSources('0ThNyFItASM', 3), alt: 'Photogramme de l’épisode des Let’s Play Awards 2025 — segment sur la surprise de l’année, avant le jeu de l’année', caption: '03 / Avant l’annonce du jeu de l’année' },
     ],
     credit: 'Photogrammes extraits automatiquement de l’épisode par YouTube (quart, moitié, trois quarts de la vidéo) — chaîne Let’s Play Official.',
     creditSources: [
@@ -879,9 +879,9 @@ export const articleGalleries = {
     layout: 'columns',
     label: 'COMIC CON DZAIR', meta: 'PHOTOGRAMMES · YOUTUBE',
     items: [
-      { src: youTubeFrameUrl('HzigJZOxz2o', 1), alt: 'Photogramme du reportage Games & Comic Con Dzair 2026 — ambiance des allées du salon', caption: '01 / L’ambiance des allées' },
-      { src: youTubeFrameUrl('HzigJZOxz2o', 2), alt: 'Photogramme du reportage Games & Comic Con Dzair 2026 — invités et cosplay', caption: '02 / Invités, cosplay et culture populaire' },
-      { src: youTubeFrameUrl('HzigJZOxz2o', 3), alt: 'Photogramme du reportage Games & Comic Con Dzair 2026 — la communauté réunie', caption: '03 / La communauté réunie' },
+      { src: youTubeFrameUrl('HzigJZOxz2o', 1), sources: youTubeFrameSources('HzigJZOxz2o', 1), alt: 'Photogramme du reportage Games & Comic Con Dzair 2026 — ambiance des allées du salon', caption: '01 / L’ambiance des allées' },
+      { src: youTubeFrameUrl('HzigJZOxz2o', 2), sources: youTubeFrameSources('HzigJZOxz2o', 2), alt: 'Photogramme du reportage Games & Comic Con Dzair 2026 — invités et cosplay', caption: '02 / Invités, cosplay et culture populaire' },
+      { src: youTubeFrameUrl('HzigJZOxz2o', 3), sources: youTubeFrameSources('HzigJZOxz2o', 3), alt: 'Photogramme du reportage Games & Comic Con Dzair 2026 — la communauté réunie', caption: '03 / La communauté réunie' },
     ],
     credit: 'Photogrammes extraits automatiquement du reportage par YouTube (quart, moitié, trois quarts de la vidéo) — chaîne Let’s Play Official.',
     creditSources: [
@@ -892,9 +892,9 @@ export const articleGalleries = {
     layout: 'columns',
     label: 'GÉNÉRATIONS', meta: 'PHOTOGRAMMES · YOUTUBE',
     items: [
-      { src: youTubeFrameUrl('t1Re8ki_gsw', 1), alt: 'Photogramme de l’épisode Old School vs New School — entretien avec El Joueur', caption: '01 / Le parcours d’El Joueur' },
-      { src: youTubeFrameUrl('t1Re8ki_gsw', 2), alt: 'Photogramme de l’épisode Old School vs New School — segment sur les jeux qui ont marqué', caption: '02 / Les jeux qui nous ont marqués' },
-      { src: youTubeFrameUrl('t1Re8ki_gsw', 3), alt: 'Photogramme de l’épisode Old School vs New School — débat graphismes ou gameplay', caption: '03 / Graphismes ou gameplay ?' },
+      { src: youTubeFrameUrl('t1Re8ki_gsw', 1), sources: youTubeFrameSources('t1Re8ki_gsw', 1), alt: 'Photogramme de l’épisode Old School vs New School — entretien avec El Joueur', caption: '01 / Le parcours d’El Joueur' },
+      { src: youTubeFrameUrl('t1Re8ki_gsw', 2), sources: youTubeFrameSources('t1Re8ki_gsw', 2), alt: 'Photogramme de l’épisode Old School vs New School — segment sur les jeux qui ont marqué', caption: '02 / Les jeux qui nous ont marqués' },
+      { src: youTubeFrameUrl('t1Re8ki_gsw', 3), sources: youTubeFrameSources('t1Re8ki_gsw', 3), alt: 'Photogramme de l’épisode Old School vs New School — débat graphismes ou gameplay', caption: '03 / Graphismes ou gameplay ?' },
     ],
     credit: 'Photogrammes extraits automatiquement de l’épisode par YouTube (quart, moitié, trois quarts de la vidéo) — chaîne Let’s Play Official.',
     creditSources: [
@@ -905,9 +905,9 @@ export const articleGalleries = {
     layout: 'columns',
     label: 'HICOSOFT STUDIO', meta: 'PHOTOGRAMMES · YOUTUBE',
     items: [
-      { src: youTubeFrameUrl('aTs0zhm6Leg', 1), alt: 'Photogramme de l’épisode sur HicoSoft Studio — segment sur les outils du pipeline', caption: '01 / Les outils du pipeline' },
-      { src: youTubeFrameUrl('aTs0zhm6Leg', 2), alt: 'Photogramme de l’épisode sur HicoSoft Studio — segment sur les défis locaux', caption: '02 / Les défis d’un studio algérien' },
-      { src: youTubeFrameUrl('aTs0zhm6Leg', 3), alt: 'Photogramme de l’épisode sur HicoSoft Studio — segment sur le jeu indé de l’année 2025', caption: '03 / Cap sur le jeu indé de l’année' },
+      { src: youTubeFrameUrl('aTs0zhm6Leg', 1), sources: youTubeFrameSources('aTs0zhm6Leg', 1), alt: 'Photogramme de l’épisode sur HicoSoft Studio — segment sur les outils du pipeline', caption: '01 / Les outils du pipeline' },
+      { src: youTubeFrameUrl('aTs0zhm6Leg', 2), sources: youTubeFrameSources('aTs0zhm6Leg', 2), alt: 'Photogramme de l’épisode sur HicoSoft Studio — segment sur les défis locaux', caption: '02 / Les défis d’un studio algérien' },
+      { src: youTubeFrameUrl('aTs0zhm6Leg', 3), sources: youTubeFrameSources('aTs0zhm6Leg', 3), alt: 'Photogramme de l’épisode sur HicoSoft Studio — segment sur le jeu indé de l’année 2025', caption: '03 / Cap sur le jeu indé de l’année' },
     ],
     credit: 'Photogrammes extraits automatiquement de l’épisode par YouTube (quart, moitié, trois quarts de la vidéo) — chaîne Let’s Play Official.',
     creditSources: [
@@ -918,9 +918,9 @@ export const articleGalleries = {
     layout: 'columns',
     label: 'S85F OLED', meta: 'PHOTOGRAMMES · YOUTUBE',
     items: [
-      { src: youTubeFrameUrl('xMb0k-M425s', 1), alt: 'Photogramme de l’épisode au showroom Samsung — segment sur le S85F OLED 77 pouces', caption: '01 / Le S85F OLED 77 pouces' },
-      { src: youTubeFrameUrl('xMb0k-M425s', 2), alt: 'Photogramme de l’épisode au showroom Samsung — segment sur les jeux testés sur le téléviseur', caption: '02 / Les jeux testés sur la dalle' },
-      { src: youTubeFrameUrl('xMb0k-M425s', 3), alt: 'Photogramme de l’épisode au showroom Samsung — segment sur l’expérience visuelle du S85F OLED', caption: '03 / L’expérience visuelle' },
+      { src: youTubeFrameUrl('xMb0k-M425s', 1), sources: youTubeFrameSources('xMb0k-M425s', 1), alt: 'Photogramme de l’épisode au showroom Samsung — segment sur le S85F OLED 77 pouces', caption: '01 / Le S85F OLED 77 pouces' },
+      { src: youTubeFrameUrl('xMb0k-M425s', 2), sources: youTubeFrameSources('xMb0k-M425s', 2), alt: 'Photogramme de l’épisode au showroom Samsung — segment sur les jeux testés sur le téléviseur', caption: '02 / Les jeux testés sur la dalle' },
+      { src: youTubeFrameUrl('xMb0k-M425s', 3), sources: youTubeFrameSources('xMb0k-M425s', 3), alt: 'Photogramme de l’épisode au showroom Samsung — segment sur l’expérience visuelle du S85F OLED', caption: '03 / L’expérience visuelle' },
     ],
     credit: 'Photogrammes extraits automatiquement de l’épisode par YouTube (quart, moitié, trois quarts de la vidéo) — chaîne Let’s Play Official.',
     creditSources: [
@@ -931,9 +931,9 @@ export const articleGalleries = {
     layout: 'columns',
     label: 'PLAYSTATION 1', meta: 'PHOTOGRAMMES · YOUTUBE',
     items: [
-      { src: youTubeFrameUrl('oOyW_rjiZ5w', 1), alt: 'Photogramme de l’épisode sur la PlayStation 1 — segment sur Ken Kutaragi et le projet Sony', caption: '01 / Le projet de Ken Kutaragi' },
-      { src: youTubeFrameUrl('oOyW_rjiZ5w', 2), alt: 'Photogramme de l’épisode sur la PlayStation 1 — segment sur les jeux qui ont fait aimer la console', caption: '02 / Les jeux qui nous ont fait aimer' },
-      { src: youTubeFrameUrl('oOyW_rjiZ5w', 3), alt: 'Photogramme de l’épisode sur la PlayStation 1 — segment sur les souvenirs de console', caption: '03 / Souvenirs de la première PlayStation' },
+      { src: youTubeFrameUrl('oOyW_rjiZ5w', 1), sources: youTubeFrameSources('oOyW_rjiZ5w', 1), alt: 'Photogramme de l’épisode sur la PlayStation 1 — segment sur Ken Kutaragi et le projet Sony', caption: '01 / Le projet de Ken Kutaragi' },
+      { src: youTubeFrameUrl('oOyW_rjiZ5w', 2), sources: youTubeFrameSources('oOyW_rjiZ5w', 2), alt: 'Photogramme de l’épisode sur la PlayStation 1 — segment sur les jeux qui ont fait aimer la console', caption: '02 / Les jeux qui nous ont fait aimer' },
+      { src: youTubeFrameUrl('oOyW_rjiZ5w', 3), sources: youTubeFrameSources('oOyW_rjiZ5w', 3), alt: 'Photogramme de l’épisode sur la PlayStation 1 — segment sur les souvenirs de console', caption: '03 / Souvenirs de la première PlayStation' },
     ],
     credit: 'Photogrammes extraits automatiquement de l’épisode par YouTube (quart, moitié, trois quarts de la vidéo) — chaîne Let’s Play Official.',
     creditSources: [
@@ -944,9 +944,9 @@ export const articleGalleries = {
     layout: 'columns',
     label: 'PLAYSTATION 2', meta: 'PHOTOGRAMMES · YOUTUBE',
     items: [
-      { src: youTubeFrameUrl('A2VPhWOUMHI', 1), alt: 'Photogramme de l’épisode sur les 25 ans de la PS2 — segment sur les fonctionnalités de la console', caption: '01 / Les fonctionnalités de la machine' },
-      { src: youTubeFrameUrl('A2VPhWOUMHI', 2), alt: 'Photogramme de l’épisode sur les 25 ans de la PS2 — segment sur les jeux qui ont marqué', caption: '02 / Les jeux qui nous ont marqués' },
-      { src: youTubeFrameUrl('A2VPhWOUMHI', 3), alt: 'Photogramme de l’épisode sur les 25 ans de la PS2 — segment sur le modèle des consoles suivantes', caption: '03 / Le modèle des consoles suivantes' },
+      { src: youTubeFrameUrl('A2VPhWOUMHI', 1), sources: youTubeFrameSources('A2VPhWOUMHI', 1), alt: 'Photogramme de l’épisode sur les 25 ans de la PS2 — segment sur les fonctionnalités de la console', caption: '01 / Les fonctionnalités de la machine' },
+      { src: youTubeFrameUrl('A2VPhWOUMHI', 2), sources: youTubeFrameSources('A2VPhWOUMHI', 2), alt: 'Photogramme de l’épisode sur les 25 ans de la PS2 — segment sur les jeux qui ont marqué', caption: '02 / Les jeux qui nous ont marqués' },
+      { src: youTubeFrameUrl('A2VPhWOUMHI', 3), sources: youTubeFrameSources('A2VPhWOUMHI', 3), alt: 'Photogramme de l’épisode sur les 25 ans de la PS2 — segment sur le modèle des consoles suivantes', caption: '03 / Le modèle des consoles suivantes' },
     ],
     credit: 'Photogrammes extraits automatiquement de l’épisode par YouTube (quart, moitié, trois quarts de la vidéo) — chaîne Let’s Play Official.',
     creditSources: [
@@ -957,9 +957,9 @@ export const articleGalleries = {
     layout: 'columns',
     label: 'XBOX 360', meta: 'PHOTOGRAMMES · YOUTUBE',
     items: [
-      { src: youTubeFrameUrl('8NqnTzVh5O0', 1), alt: 'Photogramme de l’épisode sur les 20 ans de la Xbox 360 — segment sur les jeux légendaires de la machine', caption: '01 / Les jeux légendaires' },
-      { src: youTubeFrameUrl('8NqnTzVh5O0', 2), alt: 'Photogramme de l’épisode sur les 20 ans de la Xbox 360 — segment sur Kinect', caption: '02 / Kinect, le jeu sans manette' },
-      { src: youTubeFrameUrl('8NqnTzVh5O0', 3), alt: 'Photogramme de l’épisode sur les 20 ans de la Xbox 360 — segment sur l’héritage de la console', caption: '03 / L’héritage de la Xbox 360' },
+      { src: youTubeFrameUrl('8NqnTzVh5O0', 1), sources: youTubeFrameSources('8NqnTzVh5O0', 1), alt: 'Photogramme de l’épisode sur les 20 ans de la Xbox 360 — segment sur les jeux légendaires de la machine', caption: '01 / Les jeux légendaires' },
+      { src: youTubeFrameUrl('8NqnTzVh5O0', 2), sources: youTubeFrameSources('8NqnTzVh5O0', 2), alt: 'Photogramme de l’épisode sur les 20 ans de la Xbox 360 — segment sur Kinect', caption: '02 / Kinect, le jeu sans manette' },
+      { src: youTubeFrameUrl('8NqnTzVh5O0', 3), sources: youTubeFrameSources('8NqnTzVh5O0', 3), alt: 'Photogramme de l’épisode sur les 20 ans de la Xbox 360 — segment sur l’héritage de la console', caption: '03 / L’héritage de la Xbox 360' },
     ],
     credit: 'Photogrammes extraits automatiquement de l’épisode par YouTube (quart, moitié, trois quarts de la vidéo) — chaîne Let’s Play Official.',
     creditSources: [
@@ -1013,9 +1013,9 @@ const localizedArticleGalleries = {
     'dossier-souls': {
       label: 'THE SOULS', meta: 'FRAMES · YOUTUBE',
       items: [
-        { src: youTubeFrameUrl('OH51fSHznwg', 1), alt: 'Frame from the Souls episode — segment on the dopamine of victory', caption: '01 / The dopamine of victory' },
-        { src: youTubeFrameUrl('OH51fSHznwg', 2), alt: 'Frame from the Souls episode — segment on the cryptic narrative', caption: '02 / A story rebuilt in fragments' },
-        { src: youTubeFrameUrl('OH51fSHznwg', 3), alt: 'Frame from the Souls episode — segment on the community', caption: '03 / A community that hands it down' }
+        { src: youTubeFrameUrl('OH51fSHznwg', 1), sources: youTubeFrameSources('OH51fSHznwg', 1), alt: 'Frame from the Souls episode — segment on the dopamine of victory', caption: '01 / The dopamine of victory' },
+        { src: youTubeFrameUrl('OH51fSHznwg', 2), sources: youTubeFrameSources('OH51fSHznwg', 2), alt: 'Frame from the Souls episode — segment on the cryptic narrative', caption: '02 / A story rebuilt in fragments' },
+        { src: youTubeFrameUrl('OH51fSHznwg', 3), sources: youTubeFrameSources('OH51fSHznwg', 3), alt: 'Frame from the Souls episode — segment on the community', caption: '03 / A community that hands it down' }
       ],
       credit: 'Frames extracted automatically from the episode by YouTube (quarter, halfway, three quarters of the video) — Let’s Play Official channel.',
       creditSources: [
@@ -1025,9 +1025,9 @@ const localizedArticleGalleries = {
     'dossier-awards': {
       label: 'LP AWARDS 2025', meta: 'FRAMES · YOUTUBE',
       items: [
-        { src: youTubeFrameUrl('0ThNyFItASM', 1), alt: 'Frame from the Let’s Play Awards 2025 episode — segment on art direction', caption: '01 / Art direction in the spotlight' },
-        { src: youTubeFrameUrl('0ThNyFItASM', 2), alt: 'Frame from the Let’s Play Awards 2025 episode — segment on action-adventure', caption: '02 / Action-adventure under the spotlight' },
-        { src: youTubeFrameUrl('0ThNyFItASM', 3), alt: 'Frame from the Let’s Play Awards 2025 episode — segment on the surprise of the year, before the game of the year', caption: '03 / Before the game of the year announcement' }
+        { src: youTubeFrameUrl('0ThNyFItASM', 1), sources: youTubeFrameSources('0ThNyFItASM', 1), alt: 'Frame from the Let’s Play Awards 2025 episode — segment on art direction', caption: '01 / Art direction in the spotlight' },
+        { src: youTubeFrameUrl('0ThNyFItASM', 2), sources: youTubeFrameSources('0ThNyFItASM', 2), alt: 'Frame from the Let’s Play Awards 2025 episode — segment on action-adventure', caption: '02 / Action-adventure under the spotlight' },
+        { src: youTubeFrameUrl('0ThNyFItASM', 3), sources: youTubeFrameSources('0ThNyFItASM', 3), alt: 'Frame from the Let’s Play Awards 2025 episode — segment on the surprise of the year, before the game of the year', caption: '03 / Before the game of the year announcement' }
       ],
       credit: 'Frames extracted automatically from the episode by YouTube (quarter, halfway, three quarters of the video) — Let’s Play Official channel.',
       creditSources: [
@@ -1037,9 +1037,9 @@ const localizedArticleGalleries = {
     'dossier-comiccon': {
       label: 'COMIC CON DZAIR', meta: 'FRAMES · YOUTUBE',
       items: [
-        { src: youTubeFrameUrl('HzigJZOxz2o', 1), alt: 'Frame from the Games & Comic Con Dzair 2026 report — atmosphere in the convention aisles', caption: '01 / The atmosphere in the aisles' },
-        { src: youTubeFrameUrl('HzigJZOxz2o', 2), alt: 'Frame from the Games & Comic Con Dzair 2026 report — guests and cosplay', caption: '02 / Guests, cosplay and pop culture' },
-        { src: youTubeFrameUrl('HzigJZOxz2o', 3), alt: 'Frame from the Games & Comic Con Dzair 2026 report — the community gathered', caption: '03 / The community gathered' }
+        { src: youTubeFrameUrl('HzigJZOxz2o', 1), sources: youTubeFrameSources('HzigJZOxz2o', 1), alt: 'Frame from the Games & Comic Con Dzair 2026 report — atmosphere in the convention aisles', caption: '01 / The atmosphere in the aisles' },
+        { src: youTubeFrameUrl('HzigJZOxz2o', 2), sources: youTubeFrameSources('HzigJZOxz2o', 2), alt: 'Frame from the Games & Comic Con Dzair 2026 report — guests and cosplay', caption: '02 / Guests, cosplay and pop culture' },
+        { src: youTubeFrameUrl('HzigJZOxz2o', 3), sources: youTubeFrameSources('HzigJZOxz2o', 3), alt: 'Frame from the Games & Comic Con Dzair 2026 report — the community gathered', caption: '03 / The community gathered' }
       ],
       credit: 'Frames extracted automatically from the report by YouTube (quarter, halfway, three quarters of the video) — Let’s Play Official channel.',
       creditSources: [
@@ -1049,9 +1049,9 @@ const localizedArticleGalleries = {
     'dossier-generations': {
       label: 'GENERATIONS', meta: 'FRAMES · YOUTUBE',
       items: [
-        { src: youTubeFrameUrl('t1Re8ki_gsw', 1), alt: 'Frame from the Old School vs New School episode — interview with El Joueur', caption: '01 / El Joueur’s journey' },
-        { src: youTubeFrameUrl('t1Re8ki_gsw', 2), alt: 'Frame from the Old School vs New School episode — segment on the games that marked us', caption: '02 / The games that marked us' },
-        { src: youTubeFrameUrl('t1Re8ki_gsw', 3), alt: 'Frame from the Old School vs New School episode — graphics versus gameplay debate', caption: '03 / Graphics or gameplay?' }
+        { src: youTubeFrameUrl('t1Re8ki_gsw', 1), sources: youTubeFrameSources('t1Re8ki_gsw', 1), alt: 'Frame from the Old School vs New School episode — interview with El Joueur', caption: '01 / El Joueur’s journey' },
+        { src: youTubeFrameUrl('t1Re8ki_gsw', 2), sources: youTubeFrameSources('t1Re8ki_gsw', 2), alt: 'Frame from the Old School vs New School episode — segment on the games that marked us', caption: '02 / The games that marked us' },
+        { src: youTubeFrameUrl('t1Re8ki_gsw', 3), sources: youTubeFrameSources('t1Re8ki_gsw', 3), alt: 'Frame from the Old School vs New School episode — graphics versus gameplay debate', caption: '03 / Graphics or gameplay?' }
       ],
       credit: 'Frames extracted automatically from the episode by YouTube (quarter, halfway, three quarters of the video) — Let’s Play Official channel.',
       creditSources: [
@@ -1061,9 +1061,9 @@ const localizedArticleGalleries = {
     'dossier-goya': {
       label: 'HICOSOFT STUDIO', meta: 'FRAMES · YOUTUBE',
       items: [
-        { src: youTubeFrameUrl('aTs0zhm6Leg', 1), alt: 'Frame from the HicoSoft Studio episode — segment on the pipeline tools', caption: '01 / The pipeline tools' },
-        { src: youTubeFrameUrl('aTs0zhm6Leg', 2), alt: 'Frame from the HicoSoft Studio episode — segment on local challenges', caption: '02 / The challenges of an Algerian studio' },
-        { src: youTubeFrameUrl('aTs0zhm6Leg', 3), alt: 'Frame from the HicoSoft Studio episode — segment on the 2025 indie game', caption: '03 / Heading for the indie game of the year' }
+        { src: youTubeFrameUrl('aTs0zhm6Leg', 1), sources: youTubeFrameSources('aTs0zhm6Leg', 1), alt: 'Frame from the HicoSoft Studio episode — segment on the pipeline tools', caption: '01 / The pipeline tools' },
+        { src: youTubeFrameUrl('aTs0zhm6Leg', 2), sources: youTubeFrameSources('aTs0zhm6Leg', 2), alt: 'Frame from the HicoSoft Studio episode — segment on local challenges', caption: '02 / The challenges of an Algerian studio' },
+        { src: youTubeFrameUrl('aTs0zhm6Leg', 3), sources: youTubeFrameSources('aTs0zhm6Leg', 3), alt: 'Frame from the HicoSoft Studio episode — segment on the 2025 indie game', caption: '03 / Heading for the indie game of the year' }
       ],
       credit: 'Frames extracted automatically from the episode by YouTube (quarter, halfway, three quarters of the video) — Let’s Play Official channel.',
       creditSources: [
@@ -1073,9 +1073,9 @@ const localizedArticleGalleries = {
     'dossier-samsung': {
       label: 'S85F OLED', meta: 'FRAMES · YOUTUBE',
       items: [
-        { src: youTubeFrameUrl('xMb0k-M425s', 1), alt: 'Frame from the Samsung showroom episode — segment on the 77-inch S85F OLED', caption: '01 / The 77-inch S85F OLED' },
-        { src: youTubeFrameUrl('xMb0k-M425s', 2), alt: 'Frame from the Samsung showroom episode — segment on the games tested on the TV', caption: '02 / The games tested on the panel' },
-        { src: youTubeFrameUrl('xMb0k-M425s', 3), alt: 'Frame from the Samsung showroom episode — segment on the S85F OLED’s visual experience', caption: '03 / The visual experience' }
+        { src: youTubeFrameUrl('xMb0k-M425s', 1), sources: youTubeFrameSources('xMb0k-M425s', 1), alt: 'Frame from the Samsung showroom episode — segment on the 77-inch S85F OLED', caption: '01 / The 77-inch S85F OLED' },
+        { src: youTubeFrameUrl('xMb0k-M425s', 2), sources: youTubeFrameSources('xMb0k-M425s', 2), alt: 'Frame from the Samsung showroom episode — segment on the games tested on the TV', caption: '02 / The games tested on the panel' },
+        { src: youTubeFrameUrl('xMb0k-M425s', 3), sources: youTubeFrameSources('xMb0k-M425s', 3), alt: 'Frame from the Samsung showroom episode — segment on the S85F OLED’s visual experience', caption: '03 / The visual experience' }
       ],
       credit: 'Frames extracted automatically from the episode by YouTube (quarter, halfway, three quarters of the video) — Let’s Play Official channel.',
       creditSources: [
@@ -1085,9 +1085,9 @@ const localizedArticleGalleries = {
     'dossier-playstation-1': {
       label: 'PLAYSTATION 1', meta: 'FRAMES · YOUTUBE',
       items: [
-        { src: youTubeFrameUrl('oOyW_rjiZ5w', 1), alt: 'Frame from the PlayStation 1 episode — segment on Ken Kutaragi and the Sony project', caption: '01 / Ken Kutaragi’s project' },
-        { src: youTubeFrameUrl('oOyW_rjiZ5w', 2), alt: 'Frame from the PlayStation 1 episode — segment on the games that made us love the console', caption: '02 / The games that made us love it' },
-        { src: youTubeFrameUrl('oOyW_rjiZ5w', 3), alt: 'Frame from the PlayStation 1 episode — segment on console memories', caption: '03 / Memories of the first PlayStation' }
+        { src: youTubeFrameUrl('oOyW_rjiZ5w', 1), sources: youTubeFrameSources('oOyW_rjiZ5w', 1), alt: 'Frame from the PlayStation 1 episode — segment on Ken Kutaragi and the Sony project', caption: '01 / Ken Kutaragi’s project' },
+        { src: youTubeFrameUrl('oOyW_rjiZ5w', 2), sources: youTubeFrameSources('oOyW_rjiZ5w', 2), alt: 'Frame from the PlayStation 1 episode — segment on the games that made us love the console', caption: '02 / The games that made us love it' },
+        { src: youTubeFrameUrl('oOyW_rjiZ5w', 3), sources: youTubeFrameSources('oOyW_rjiZ5w', 3), alt: 'Frame from the PlayStation 1 episode — segment on console memories', caption: '03 / Memories of the first PlayStation' }
       ],
       credit: 'Frames extracted automatically from the episode by YouTube (quarter, halfway, three quarters of the video) — Let’s Play Official channel.',
       creditSources: [
@@ -1097,9 +1097,9 @@ const localizedArticleGalleries = {
     'dossier-playstation-2': {
       label: 'PLAYSTATION 2', meta: 'FRAMES · YOUTUBE',
       items: [
-        { src: youTubeFrameUrl('A2VPhWOUMHI', 1), alt: 'Frame from the PS2 25th anniversary episode — segment on the console’s features', caption: '01 / The machine’s features' },
-        { src: youTubeFrameUrl('A2VPhWOUMHI', 2), alt: 'Frame from the PS2 25th anniversary episode — segment on the games that marked us', caption: '02 / The games that marked us' },
-        { src: youTubeFrameUrl('A2VPhWOUMHI', 3), alt: 'Frame from the PS2 25th anniversary episode — segment on the model for later consoles', caption: '03 / The model for later consoles' }
+        { src: youTubeFrameUrl('A2VPhWOUMHI', 1), sources: youTubeFrameSources('A2VPhWOUMHI', 1), alt: 'Frame from the PS2 25th anniversary episode — segment on the console’s features', caption: '01 / The machine’s features' },
+        { src: youTubeFrameUrl('A2VPhWOUMHI', 2), sources: youTubeFrameSources('A2VPhWOUMHI', 2), alt: 'Frame from the PS2 25th anniversary episode — segment on the games that marked us', caption: '02 / The games that marked us' },
+        { src: youTubeFrameUrl('A2VPhWOUMHI', 3), sources: youTubeFrameSources('A2VPhWOUMHI', 3), alt: 'Frame from the PS2 25th anniversary episode — segment on the model for later consoles', caption: '03 / The model for later consoles' }
       ],
       credit: 'Frames extracted automatically from the episode by YouTube (quarter, halfway, three quarters of the video) — Let’s Play Official channel.',
       creditSources: [
@@ -1109,9 +1109,9 @@ const localizedArticleGalleries = {
     'dossier-xbox-360': {
       label: 'XBOX 360', meta: 'FRAMES · YOUTUBE',
       items: [
-        { src: youTubeFrameUrl('8NqnTzVh5O0', 1), alt: 'Frame from the Xbox 360 20th anniversary episode — segment on the machine’s legendary games', caption: '01 / The legendary games' },
-        { src: youTubeFrameUrl('8NqnTzVh5O0', 2), alt: 'Frame from the Xbox 360 20th anniversary episode — segment on Kinect', caption: '02 / Kinect, gaming without a controller' },
-        { src: youTubeFrameUrl('8NqnTzVh5O0', 3), alt: 'Frame from the Xbox 360 20th anniversary episode — segment on the console’s legacy', caption: '03 / The Xbox 360 legacy' }
+        { src: youTubeFrameUrl('8NqnTzVh5O0', 1), sources: youTubeFrameSources('8NqnTzVh5O0', 1), alt: 'Frame from the Xbox 360 20th anniversary episode — segment on the machine’s legendary games', caption: '01 / The legendary games' },
+        { src: youTubeFrameUrl('8NqnTzVh5O0', 2), sources: youTubeFrameSources('8NqnTzVh5O0', 2), alt: 'Frame from the Xbox 360 20th anniversary episode — segment on Kinect', caption: '02 / Kinect, gaming without a controller' },
+        { src: youTubeFrameUrl('8NqnTzVh5O0', 3), sources: youTubeFrameSources('8NqnTzVh5O0', 3), alt: 'Frame from the Xbox 360 20th anniversary episode — segment on the console’s legacy', caption: '03 / The Xbox 360 legacy' }
       ],
       credit: 'Frames extracted automatically from the episode by YouTube (quarter, halfway, three quarters of the video) — Let’s Play Official channel.',
       creditSources: [
@@ -1144,9 +1144,9 @@ const localizedArticleGalleries = {
     'dossier-souls': {
       label: 'ألعاب السولز', meta: 'لقطات · يوتيوب',
       items: [
-        { src: youTubeFrameUrl('OH51fSHznwg', 1), alt: 'لقطة من حلقة السولز — مقطع عن متعة الفوز', caption: '01 / متعة الفوز' },
-        { src: youTubeFrameUrl('OH51fSHznwg', 2), alt: 'لقطة من حلقة السولز — مقطع عن السرد الغامض', caption: '02 / حكاية تُبنى من شظايا' },
-        { src: youTubeFrameUrl('OH51fSHznwg', 3), alt: 'لقطة من حلقة السولز — مقطع عن المجتمع', caption: '03 / مجتمع ينقلها' }
+        { src: youTubeFrameUrl('OH51fSHznwg', 1), sources: youTubeFrameSources('OH51fSHznwg', 1), alt: 'لقطة من حلقة السولز — مقطع عن متعة الفوز', caption: '01 / متعة الفوز' },
+        { src: youTubeFrameUrl('OH51fSHznwg', 2), sources: youTubeFrameSources('OH51fSHznwg', 2), alt: 'لقطة من حلقة السولز — مقطع عن السرد الغامض', caption: '02 / حكاية تُبنى من شظايا' },
+        { src: youTubeFrameUrl('OH51fSHznwg', 3), sources: youTubeFrameSources('OH51fSHznwg', 3), alt: 'لقطة من حلقة السولز — مقطع عن المجتمع', caption: '03 / مجتمع ينقلها' }
       ],
       credit: 'لقطات يستخرجها يوتيوب تلقائيًا من الحلقة (الربع والمنتصف وثلاثة أرباع الفيديو) — قناة Let’s Play Official.',
       creditSources: [
@@ -1156,9 +1156,9 @@ const localizedArticleGalleries = {
     'dossier-awards': {
       label: 'LP AWARDS 2025', meta: 'لقطات · يوتيوب',
       items: [
-        { src: youTubeFrameUrl('0ThNyFItASM', 1), alt: 'لقطة من حلقة جوائز Let’s Play 2025 — مقطع عن الإخراج الفني', caption: '01 / الإخراج الفني في الصدارة' },
-        { src: youTubeFrameUrl('0ThNyFItASM', 2), alt: 'لقطة من حلقة جوائز Let’s Play 2025 — مقطع عن الأكشن والمغامرة', caption: '02 / الأكشن والمغامرة تحت الأضواء' },
-        { src: youTubeFrameUrl('0ThNyFItASM', 3), alt: 'لقطة من حلقة جوائز Let’s Play 2025 — مقطع عن مفاجأة العام قبل لعبة العام', caption: '03 / قبل إعلان لعبة العام' }
+        { src: youTubeFrameUrl('0ThNyFItASM', 1), sources: youTubeFrameSources('0ThNyFItASM', 1), alt: 'لقطة من حلقة جوائز Let’s Play 2025 — مقطع عن الإخراج الفني', caption: '01 / الإخراج الفني في الصدارة' },
+        { src: youTubeFrameUrl('0ThNyFItASM', 2), sources: youTubeFrameSources('0ThNyFItASM', 2), alt: 'لقطة من حلقة جوائز Let’s Play 2025 — مقطع عن الأكشن والمغامرة', caption: '02 / الأكشن والمغامرة تحت الأضواء' },
+        { src: youTubeFrameUrl('0ThNyFItASM', 3), sources: youTubeFrameSources('0ThNyFItASM', 3), alt: 'لقطة من حلقة جوائز Let’s Play 2025 — مقطع عن مفاجأة العام قبل لعبة العام', caption: '03 / قبل إعلان لعبة العام' }
       ],
       credit: 'لقطات يستخرجها يوتيوب تلقائيًا من الحلقة (الربع والمنتصف وثلاثة أرباع الفيديو) — قناة Let’s Play Official.',
       creditSources: [
@@ -1168,9 +1168,9 @@ const localizedArticleGalleries = {
     'dossier-comiccon': {
       label: 'COMIC CON DZAIR', meta: 'لقطات · يوتيوب',
       items: [
-        { src: youTubeFrameUrl('HzigJZOxz2o', 1), alt: 'لقطة من ريبورتاج Games & Comic Con Dzair 2026 — أجواء ممرات المعرض', caption: '01 / أجواء الممرات' },
-        { src: youTubeFrameUrl('HzigJZOxz2o', 2), alt: 'لقطة من ريبورتاج Games & Comic Con Dzair 2026 — الضيوف والكوسبلاي', caption: '02 / ضيوف وكوسبلاي وثقافة شعبية' },
-        { src: youTubeFrameUrl('HzigJZOxz2o', 3), alt: 'لقطة من ريبورتاج Games & Comic Con Dzair 2026 — المجتمع مجتمعًا', caption: '03 / المجتمع يلتقي' }
+        { src: youTubeFrameUrl('HzigJZOxz2o', 1), sources: youTubeFrameSources('HzigJZOxz2o', 1), alt: 'لقطة من ريبورتاج Games & Comic Con Dzair 2026 — أجواء ممرات المعرض', caption: '01 / أجواء الممرات' },
+        { src: youTubeFrameUrl('HzigJZOxz2o', 2), sources: youTubeFrameSources('HzigJZOxz2o', 2), alt: 'لقطة من ريبورتاج Games & Comic Con Dzair 2026 — الضيوف والكوسبلاي', caption: '02 / ضيوف وكوسبلاي وثقافة شعبية' },
+        { src: youTubeFrameUrl('HzigJZOxz2o', 3), sources: youTubeFrameSources('HzigJZOxz2o', 3), alt: 'لقطة من ريبورتاج Games & Comic Con Dzair 2026 — المجتمع مجتمعًا', caption: '03 / المجتمع يلتقي' }
       ],
       credit: 'لقطات يستخرجها يوتيوب تلقائيًا من الريبورتاج (الربع والمنتصف وثلاثة أرباع الفيديو) — قناة Let’s Play Official.',
       creditSources: [
@@ -1180,9 +1180,9 @@ const localizedArticleGalleries = {
     'dossier-generations': {
       label: 'الأجيال', meta: 'لقطات · يوتيوب',
       items: [
-        { src: youTubeFrameUrl('t1Re8ki_gsw', 1), alt: 'لقطة من حلقة القديم في مقابل الجديد — حوار مع El Joueur', caption: '01 / مسار El Joueur' },
-        { src: youTubeFrameUrl('t1Re8ki_gsw', 2), alt: 'لقطة من حلقة القديم في مقابل الجديد — مقطع عن الألعاب التي طبعتنا', caption: '02 / الألعاب التي طبعتنا' },
-        { src: youTubeFrameUrl('t1Re8ki_gsw', 3), alt: 'لقطة من حلقة القديم في مقابل الجديد — نقاش الرسوميات وأسلوب اللعب', caption: '03 / الرسوميات أم أسلوب اللعب؟' }
+        { src: youTubeFrameUrl('t1Re8ki_gsw', 1), sources: youTubeFrameSources('t1Re8ki_gsw', 1), alt: 'لقطة من حلقة القديم في مقابل الجديد — حوار مع El Joueur', caption: '01 / مسار El Joueur' },
+        { src: youTubeFrameUrl('t1Re8ki_gsw', 2), sources: youTubeFrameSources('t1Re8ki_gsw', 2), alt: 'لقطة من حلقة القديم في مقابل الجديد — مقطع عن الألعاب التي طبعتنا', caption: '02 / الألعاب التي طبعتنا' },
+        { src: youTubeFrameUrl('t1Re8ki_gsw', 3), sources: youTubeFrameSources('t1Re8ki_gsw', 3), alt: 'لقطة من حلقة القديم في مقابل الجديد — نقاش الرسوميات وأسلوب اللعب', caption: '03 / الرسوميات أم أسلوب اللعب؟' }
       ],
       credit: 'لقطات يستخرجها يوتيوب تلقائيًا من الحلقة (الربع والمنتصف وثلاثة أرباع الفيديو) — قناة Let’s Play Official.',
       creditSources: [
@@ -1192,9 +1192,9 @@ const localizedArticleGalleries = {
     'dossier-goya': {
       label: 'HICOSOFT STUDIO', meta: 'لقطات · يوتيوب',
       items: [
-        { src: youTubeFrameUrl('aTs0zhm6Leg', 1), alt: 'لقطة من حلقة HicoSoft Studio — مقطع عن أدوات خط الإنتاج', caption: '01 / أدوات خط الإنتاج' },
-        { src: youTubeFrameUrl('aTs0zhm6Leg', 2), alt: 'لقطة من حلقة HicoSoft Studio — مقطع عن التحديات المحلية', caption: '02 / تحديات استوديو جزائري' },
-        { src: youTubeFrameUrl('aTs0zhm6Leg', 3), alt: 'لقطة من حلقة HicoSoft Studio — مقطع عن لعبة العام المستقلة 2025', caption: '03 / نحو لعبة العام المستقلة' }
+        { src: youTubeFrameUrl('aTs0zhm6Leg', 1), sources: youTubeFrameSources('aTs0zhm6Leg', 1), alt: 'لقطة من حلقة HicoSoft Studio — مقطع عن أدوات خط الإنتاج', caption: '01 / أدوات خط الإنتاج' },
+        { src: youTubeFrameUrl('aTs0zhm6Leg', 2), sources: youTubeFrameSources('aTs0zhm6Leg', 2), alt: 'لقطة من حلقة HicoSoft Studio — مقطع عن التحديات المحلية', caption: '02 / تحديات استوديو جزائري' },
+        { src: youTubeFrameUrl('aTs0zhm6Leg', 3), sources: youTubeFrameSources('aTs0zhm6Leg', 3), alt: 'لقطة من حلقة HicoSoft Studio — مقطع عن لعبة العام المستقلة 2025', caption: '03 / نحو لعبة العام المستقلة' }
       ],
       credit: 'لقطات يستخرجها يوتيوب تلقائيًا من الحلقة (الربع والمنتصف وثلاثة أرباع الفيديو) — قناة Let’s Play Official.',
       creditSources: [
@@ -1204,9 +1204,9 @@ const localizedArticleGalleries = {
     'dossier-samsung': {
       label: 'S85F OLED', meta: 'لقطات · يوتيوب',
       items: [
-        { src: youTubeFrameUrl('xMb0k-M425s', 1), alt: 'لقطة من حلقة صالة عرض سامسونغ — مقطع عن تلفاز S85F OLED مقاس 77 بوصة', caption: '01 / تلفاز S85F OLED مقاس 77 بوصة' },
-        { src: youTubeFrameUrl('xMb0k-M425s', 2), alt: 'لقطة من حلقة صالة عرض سامسونغ — مقطع عن الألعاب المجرّبة على التلفاز', caption: '02 / الألعاب المجرّبة على الشاشة' },
-        { src: youTubeFrameUrl('xMb0k-M425s', 3), alt: 'لقطة من حلقة صالة عرض سامسونغ — مقطع عن التجربة البصرية للتلفاز', caption: '03 / التجربة البصرية' }
+        { src: youTubeFrameUrl('xMb0k-M425s', 1), sources: youTubeFrameSources('xMb0k-M425s', 1), alt: 'لقطة من حلقة صالة عرض سامسونغ — مقطع عن تلفاز S85F OLED مقاس 77 بوصة', caption: '01 / تلفاز S85F OLED مقاس 77 بوصة' },
+        { src: youTubeFrameUrl('xMb0k-M425s', 2), sources: youTubeFrameSources('xMb0k-M425s', 2), alt: 'لقطة من حلقة صالة عرض سامسونغ — مقطع عن الألعاب المجرّبة على التلفاز', caption: '02 / الألعاب المجرّبة على الشاشة' },
+        { src: youTubeFrameUrl('xMb0k-M425s', 3), sources: youTubeFrameSources('xMb0k-M425s', 3), alt: 'لقطة من حلقة صالة عرض سامسونغ — مقطع عن التجربة البصرية للتلفاز', caption: '03 / التجربة البصرية' }
       ],
       credit: 'لقطات يستخرجها يوتيوب تلقائيًا من الحلقة (الربع والمنتصف وثلاثة أرباع الفيديو) — قناة Let’s Play Official.',
       creditSources: [
@@ -1216,9 +1216,9 @@ const localizedArticleGalleries = {
     'dossier-playstation-1': {
       label: 'PLAYSTATION 1', meta: 'لقطات · يوتيوب',
       items: [
-        { src: youTubeFrameUrl('oOyW_rjiZ5w', 1), alt: 'لقطة من حلقة البلايستيشن 1 — مقطع عن Ken Kutaragi ومشروع سوني', caption: '01 / مشروع Ken Kutaragi' },
-        { src: youTubeFrameUrl('oOyW_rjiZ5w', 2), alt: 'لقطة من حلقة البلايستيشن 1 — مقطع عن الألعاب التي جعلتنا نحب الجهاز', caption: '02 / الألعاب التي جعلتنا نحبها' },
-        { src: youTubeFrameUrl('oOyW_rjiZ5w', 3), alt: 'لقطة من حلقة البلايستيشن 1 — مقطع عن ذكريات الجهاز', caption: '03 / ذكريات البلايستيشن الأولى' }
+        { src: youTubeFrameUrl('oOyW_rjiZ5w', 1), sources: youTubeFrameSources('oOyW_rjiZ5w', 1), alt: 'لقطة من حلقة البلايستيشن 1 — مقطع عن Ken Kutaragi ومشروع سوني', caption: '01 / مشروع Ken Kutaragi' },
+        { src: youTubeFrameUrl('oOyW_rjiZ5w', 2), sources: youTubeFrameSources('oOyW_rjiZ5w', 2), alt: 'لقطة من حلقة البلايستيشن 1 — مقطع عن الألعاب التي جعلتنا نحب الجهاز', caption: '02 / الألعاب التي جعلتنا نحبها' },
+        { src: youTubeFrameUrl('oOyW_rjiZ5w', 3), sources: youTubeFrameSources('oOyW_rjiZ5w', 3), alt: 'لقطة من حلقة البلايستيشن 1 — مقطع عن ذكريات الجهاز', caption: '03 / ذكريات البلايستيشن الأولى' }
       ],
       credit: 'لقطات يستخرجها يوتيوب تلقائيًا من الحلقة (الربع والمنتصف وثلاثة أرباع الفيديو) — قناة Let’s Play Official.',
       creditSources: [
@@ -1228,9 +1228,9 @@ const localizedArticleGalleries = {
     'dossier-playstation-2': {
       label: 'PLAYSTATION 2', meta: 'لقطات · يوتيوب',
       items: [
-        { src: youTubeFrameUrl('A2VPhWOUMHI', 1), alt: 'لقطة من حلقة 25 عامًا على PS2 — مقطع عن وظائف الجهاز', caption: '01 / وظائف الجهاز' },
-        { src: youTubeFrameUrl('A2VPhWOUMHI', 2), alt: 'لقطة من حلقة 25 عامًا على PS2 — مقطع عن الألعاب التي طبعتنا', caption: '02 / الألعاب التي طبعتنا' },
-        { src: youTubeFrameUrl('A2VPhWOUMHI', 3), alt: 'لقطة من حلقة 25 عامًا على PS2 — مقطع عن نموذج الأجهزة التالية', caption: '03 / نموذج الأجهزة التالية' }
+        { src: youTubeFrameUrl('A2VPhWOUMHI', 1), sources: youTubeFrameSources('A2VPhWOUMHI', 1), alt: 'لقطة من حلقة 25 عامًا على PS2 — مقطع عن وظائف الجهاز', caption: '01 / وظائف الجهاز' },
+        { src: youTubeFrameUrl('A2VPhWOUMHI', 2), sources: youTubeFrameSources('A2VPhWOUMHI', 2), alt: 'لقطة من حلقة 25 عامًا على PS2 — مقطع عن الألعاب التي طبعتنا', caption: '02 / الألعاب التي طبعتنا' },
+        { src: youTubeFrameUrl('A2VPhWOUMHI', 3), sources: youTubeFrameSources('A2VPhWOUMHI', 3), alt: 'لقطة من حلقة 25 عامًا على PS2 — مقطع عن نموذج الأجهزة التالية', caption: '03 / نموذج الأجهزة التالية' }
       ],
       credit: 'لقطات يستخرجها يوتيوب تلقائيًا من الحلقة (الربع والمنتصف وثلاثة أرباع الفيديو) — قناة Let’s Play Official.',
       creditSources: [
@@ -1240,9 +1240,9 @@ const localizedArticleGalleries = {
     'dossier-xbox-360': {
       label: 'XBOX 360', meta: 'لقطات · يوتيوب',
       items: [
-        { src: youTubeFrameUrl('8NqnTzVh5O0', 1), alt: 'لقطة من حلقة 20 عامًا على Xbox 360 — مقطع عن ألعاب الجهاز الأسطورية', caption: '01 / الألعاب الأسطورية' },
-        { src: youTubeFrameUrl('8NqnTzVh5O0', 2), alt: 'لقطة من حلقة 20 عامًا على Xbox 360 — مقطع عن Kinect', caption: '02 / Kinect، اللعب دون ذراع تحكم' },
-        { src: youTubeFrameUrl('8NqnTzVh5O0', 3), alt: 'لقطة من حلقة 20 عامًا على Xbox 360 — مقطع عن إرث الجهاز', caption: '03 / إرث Xbox 360' }
+        { src: youTubeFrameUrl('8NqnTzVh5O0', 1), sources: youTubeFrameSources('8NqnTzVh5O0', 1), alt: 'لقطة من حلقة 20 عامًا على Xbox 360 — مقطع عن ألعاب الجهاز الأسطورية', caption: '01 / الألعاب الأسطورية' },
+        { src: youTubeFrameUrl('8NqnTzVh5O0', 2), sources: youTubeFrameSources('8NqnTzVh5O0', 2), alt: 'لقطة من حلقة 20 عامًا على Xbox 360 — مقطع عن Kinect', caption: '02 / Kinect، اللعب دون ذراع تحكم' },
+        { src: youTubeFrameUrl('8NqnTzVh5O0', 3), sources: youTubeFrameSources('8NqnTzVh5O0', 3), alt: 'لقطة من حلقة 20 عامًا على Xbox 360 — مقطع عن إرث الجهاز', caption: '03 / إرث Xbox 360' }
       ],
       credit: 'لقطات يستخرجها يوتيوب تلقائيًا من الحلقة (الربع والمنتصف وثلاثة أرباع الفيديو) — قناة Let’s Play Official.',
       creditSources: [

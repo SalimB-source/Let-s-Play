@@ -86,27 +86,49 @@ export function youTubeThumbUrl(id, quality = THUMB_QUALITIES[0]) {
 }
 
 /**
- * URL d'un photogramme auto-capturé par YouTube.
+ * URL d'un photogramme auto-capturé par YouTube, dans la meilleure qualité.
  *
  * En plus de la miniature choisie par la chaîne, YouTube extrait trois images
  * **de la vidéo elle-même** (autour du quart, de la moitié et des trois quarts
  * de sa durée) : les fichiers `1.jpg`, `2.jpg`, `3.jpg`, publiés aux mêmes
- * qualités que les miniatures (`hq1.jpg` = 480×360, comme `hqdefault`). Ces
- * trois photogrammes existent pour toute vidéo visible, comme `hqdefault`.
+ * qualités que les miniatures.
  *
- * Le site les utilise pour les galeries « captures de l'épisode » des
- * dossiers : ce sont de vraies images tirées de la vidéo, servies par le même
- * hôte que les miniatures. Les galeries les affichent dans un cadre 16/9
- * (`object-fit: cover`), qui recadre la marge 4:3 que YouTube ajoute autour
- * des photogrammes des vidéos au format large.
+ * Le piège, mesuré le 07/12/2026 : `hq1.jpg` ne fait que **480×360**, et le
+ * site le demandait — les captures des dossiers étaient donc agrandies×2,7
+ * dans un cadre 16/9, d'où une image molle. Les mêmes photogrammes existent en
+ * `maxres1.jpg` (**1280×720**) dès que la vidéo a été encodée en HD, ce qui est
+ * le cas de tous les épisodes du site. `maxres1.jpg` est la meilleure qualité
+ * que YouTube publie pour un photogramme : il n'existe ni 1080p ni 4K.
+ *
+ * L'échelle reprend celle des miniatures (`maxres` → `sd` → `hq`), et
+ * `youTubeFrameSources()` donne la chaîne complète : l'afficheur de galerie
+ * descend d'un cran quand une qualité manque, au lieu d'afficher un trou.
  *
  * @param {string} id identifiant de la vidéo YouTube
  * @param {1|2|3} [frame] photogramme demandé (1 = quart de la vidéo)
+ * @param {string} [quality] `maxres` par défaut (alias : maxres/hd, sd, hq)
  * @returns {string}
  */
-export function youTubeFrameUrl(id, frame = 1) {
+export function youTubeFrameUrl(id, frame = 1, quality = THUMB_QUALITIES[0]) {
   const index = Math.min(3, Math.max(1, Math.round(Number(frame) || 1)));
-  return `${YT_IMG_ORIGIN}/vi/${id}/hq${index}.jpg`;
+  const resolved = normalizeThumbQuality(quality) || THUMB_QUALITIES[0];
+  const prefix = resolved.replace(/default$/, '');
+  return `${YT_IMG_ORIGIN}/vi/${id}/${prefix}${index}.jpg`;
+}
+
+/**
+ * Les URL d'un même photogramme, de la meilleure qualité à la plus sûre.
+ *
+ * `maxres1.jpg` manque sur les vidéos jamais encodées en HD ; `hq1.jpg`, lui,
+ * existe pour toute vidéo visible. La galerie essaie donc la première, puis
+ * descend — la dernière URL de la liste est toujours servie.
+ *
+ * @param {string} id identifiant de la vidéo YouTube
+ * @param {1|2|3} [frame] photogramme demandé
+ * @returns {string[]} au moins une URL, la dernière étant `hq<n>.jpg`
+ */
+export function youTubeFrameSources(id, frame = 1) {
+  return THUMB_QUALITIES.map((quality) => youTubeFrameUrl(id, frame, quality));
 }
 
 /**
