@@ -4,11 +4,14 @@ import '../news-article.css';
 import { Link, useParams } from 'react-router-dom';
 import { getTest, scoreTier, scoreLabel, videoEmbedUrl, videoWatchUrl } from '../reviewsData';
 import { useLanguage } from '../i18n/LanguageContext';
+import { SITE_LANG } from '../i18n/languages.js';
+import ArticleLanguageNotice from '../components/ArticleLanguageNotice';
 import Comments from '../components/Comments';
 import ArticleGallery from '../components/ArticleGallery';
 import ReviewVideo from '../components/ReviewVideo';
 import { getArticleGallery } from '../articleGalleries';
 import { useLocalizedStory } from '../news/localized/useLocalizedArticle';
+import { hasArticleBody } from '../news/localized/load.js';
 import { localizeReview } from '../news/localized/reviews';
 import { reviewCopy } from '../reviewCopy';
 import NotFound from './NotFound';
@@ -59,16 +62,21 @@ const COVER_NAMES = {
 export default function TestArticle(){
   const { slug } = useParams();
   const original = getTest(slug);
-  const { t, lang, pending } = useLanguage();
+  const { t, lang, pending, setLang } = useLanguage();
   // Le même chargeur paresseux que les articles d'actualité enregistre le
-  // corps du test. Les anciennes reviews n'ont pas encore de traduction.
+  // corps du test. Un test pas encore traduit s'affiche en français, avec la
+  // mention « Version française » — jamais un écran d'attente définitif.
   const { loading } = useLocalizedStory(original?.localized ? original : null, lang);
   if (!original) return <NotFound />;
   const c = t.reviews.article;
   const written = reviewCopy(lang);
   const a = localizeReview(original, lang);
-  const waiting = loading || (original.localized && pending);
-  if (!a || (original.localized && pending)) return (
+  // Un test sans fichier de traduction n’attend rien : il s’affiche tout de
+  // suite en français, avec le bandeau. Seul un test réellement traduit attend
+  // le chargement de son corps.
+  const hasBody = Boolean(original.localized) && hasArticleBody(original.route, lang);
+  const waiting = hasBody && (loading || pending);
+  if (!a) return (
     <main className="review-translation-status wrap" role="status" aria-live="polite" aria-busy={waiting}>
       <p>{waiting ? written.loading : written.unavailable}</p>
       <Link className="arrow-link" to="/reviews">{written.review} <Arrow /></Link>
@@ -78,6 +86,17 @@ export default function TestArticle(){
   const gallery = getArticleGallery(a.galleryKey || slug, lang);
 
   return <>
+    {a.contentLang !== undefined ? (
+      <div className="wrap">
+        <ArticleLanguageNotice
+          translated={a.translated}
+          // Si le contenu affiché est déjà dans la langue demandée, il ne fait
+          // pas semblant d’attendre : le bandeau annonce ce qui est à l’écran.
+          state={waiting ? 'loading' : 'ready'}
+          onReadOriginal={() => setLang(SITE_LANG)}
+        />
+      </div>
+    ) : null}
     <section className="article-hero wrap">
       <div className="section-label">
         <span><b>{written.review}</b> / {a.genre}</span>

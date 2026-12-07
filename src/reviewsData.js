@@ -11,6 +11,7 @@ export const scoreLabel = (score, lang = 'fr') => String(score).replace('.', lan
 
 export const gameTests = [
   {
+    localized: true,
     slug: 'rayman-legends-retold',
     route: '/reviews/rayman-legends-retold',
     // La galerie de la news homonyme montre le Rayman Legends de 2013 : le
@@ -100,6 +101,7 @@ export const gameTests = [
     video: { id: 'w3JsAX5cuho', label: 'Présentation officielle du jeu', channel: 'Ubisoft' },
   },
   {
+    localized: true,
     slug: 'phantom-blade-zero',
     route: '/reviews/phantom-blade-zero',
     name: 'PHANTOM BLADE ZERO',
@@ -188,6 +190,7 @@ export const gameTests = [
     video: { id: 'qgJBFa952mY', label: 'Bande-annonce de lancement', channel: 'Phantom Blade Zero · S-GAME' },
   },
   {
+    localized: true,
     slug: 'ace-combat-8-wings-of-theve',
     route: '/reviews/ace-combat-8-wings-of-theve',
     name: 'ACE COMBAT 8: WINGS OF THEVE',
@@ -276,6 +279,7 @@ export const gameTests = [
     video: { id: 'F54vGYxj0ts', label: 'Bande-annonce de lancement', channel: 'Bandai Namco Entertainment America' },
   },
   {
+    localized: true,
     slug: 'call-of-duty-modern-warfare-4',
     route: '/reviews/call-of-duty-modern-warfare-4',
     name: 'CALL OF DUTY: MODERN WARFARE 4',
@@ -358,6 +362,7 @@ export const gameTests = [
     video: { id: 'yLFRQaQT0qM', label: 'Bande-annonce de la campagne', channel: 'Call of Duty' },
   },
   {
+    localized: true,
     slug: 'wolverine',
     route: '/reviews/wolverine',
     name: "MARVEL'S WOLVERINE",
@@ -420,6 +425,7 @@ export const gameTests = [
     sourceUrl: 'https://www.actugaming.net/test-marvels-wolverine-review-821408/',
   },
   {
+    localized: true,
     slug: 'orbitals',
     route: '/reviews/orbitals',
     name: 'ORBITALS',
@@ -482,6 +488,7 @@ export const gameTests = [
     sourceUrl: 'https://www.actugaming.net/test-orbitals-review-823213/',
   },
   {
+    localized: true,
     slug: 'zero-company',
     route: '/reviews/zero-company',
     name: 'STAR WARS ZERO COMPANY',
@@ -544,6 +551,7 @@ export const gameTests = [
     sourceUrl: 'https://www.actugaming.net/test-star-wars-zero-company-un-tres-bon-jeu-tactique-dans-lunivers-de-la-guerre-des-etoiles-821024/',
   },
   {
+    localized: true,
     slug: 'onimusha',
     route: '/reviews/onimusha',
     legacy: true,
@@ -567,6 +575,7 @@ export const gameTests = [
     sourceUrl: 'https://www.actugaming.net/test-onimusha-way-of-the-sword-review-818222/',
   },
   {
+    localized: true,
     slug: 'dawnwalker',
     route: '/reviews/dawnwalker',
     name: 'THE BLOOD OF DAWNWALKER',
@@ -629,6 +638,7 @@ export const gameTests = [
     sourceUrl: 'https://www.actugaming.net/test-the-blood-of-dawnwalker-821035/',
   },
   {
+    localized: true,
     slug: 'boomerang-x',
     route: '/reviews/boomerang-x',
     name: 'BOOMERANG X',
@@ -692,6 +702,7 @@ export const gameTests = [
     sourceUrl: 'https://www.actugaming.net/test-boomerang-x-chef-doeuvre-dun-studio-mort-avant-la-gloire-812967/',
   },
   {
+    localized: true,
     slug: 'resonance',
     route: '/reviews/resonance',
     name: 'RESONANCE',
@@ -755,6 +766,7 @@ export const gameTests = [
     sourceUrl: 'https://www.actugaming.net/test-resonance-a-plague-tale-legacy-819939/',
   },
   {
+    localized: true,
     slug: 'duskfade',
     route: '/reviews/duskfade',
     name: 'DUSKFADE',
@@ -817,6 +829,7 @@ export const gameTests = [
     sourceUrl: 'https://www.actugaming.net/test-duskfade-review-817934/',
   },
   {
+    localized: true,
     slug: 'metal-gear-solid-vol2',
     route: '/reviews/metal-gear-solid-vol2',
     name: 'MGS: MASTER COLLECTION VOL. 2',
@@ -880,6 +893,7 @@ export const gameTests = [
     sourceUrl: 'https://www.actugaming.net/test-metal-gear-solid-master-collection-vol-2-review-817039/',
   },
   {
+    localized: true,
     slug: 'marvel-tokon',
     route: '/reviews/marvel-tokon',
     name: 'MARVEL TŌKON',

@@ -1007,6 +1007,117 @@ const localizedArticleGalleries = {
         { label: 'the official nominees list', href: 'https://thegameawards.com/nominees' },
       ],
     },
+
+
+    // ---- Dossiers : mêmes photogrammes, légendes traduites ----
+    'dossier-souls': {
+      label: 'THE SOULS', meta: 'FRAMES · YOUTUBE',
+      items: [
+        { src: youTubeFrameUrl('OH51fSHznwg', 1), alt: 'Frame from the Souls episode — segment on the dopamine of victory', caption: '01 / The dopamine of victory' },
+        { src: youTubeFrameUrl('OH51fSHznwg', 2), alt: 'Frame from the Souls episode — segment on the cryptic narrative', caption: '02 / A story rebuilt in fragments' },
+        { src: youTubeFrameUrl('OH51fSHznwg', 3), alt: 'Frame from the Souls episode — segment on the community', caption: '03 / A community that hands it down' }
+      ],
+      credit: 'Frames extracted automatically from the episode by YouTube (quarter, halfway, three quarters of the video) — Let’s Play Official channel.',
+      creditSources: [
+        { label: 'the episode on YouTube', href: 'https://www.youtube.com/watch?v=OH51fSHznwg' },
+      ],
+    },
+    'dossier-awards': {
+      label: 'LP AWARDS 2025', meta: 'FRAMES · YOUTUBE',
+      items: [
+        { src: youTubeFrameUrl('0ThNyFItASM', 1), alt: 'Frame from the Let’s Play Awards 2025 episode — segment on art direction', caption: '01 / Art direction in the spotlight' },
+        { src: youTubeFrameUrl('0ThNyFItASM', 2), alt: 'Frame from the Let’s Play Awards 2025 episode — segment on action-adventure', caption: '02 / Action-adventure under the spotlight' },
+        { src: youTubeFrameUrl('0ThNyFItASM', 3), alt: 'Frame from the Let’s Play Awards 2025 episode — segment on the surprise of the year, before the game of the year', caption: '03 / Before the game of the year announcement' }
+      ],
+      credit: 'Frames extracted automatically from the episode by YouTube (quarter, halfway, three quarters of the video) — Let’s Play Official channel.',
+      creditSources: [
+        { label: 'the episode on YouTube', href: 'https://www.youtube.com/watch?v=0ThNyFItASM' },
+      ],
+    },
+    'dossier-comiccon': {
+      label: 'COMIC CON DZAIR', meta: 'FRAMES · YOUTUBE',
+      items: [
+        { src: youTubeFrameUrl('HzigJZOxz2o', 1), alt: 'Frame from the Games & Comic Con Dzair 2026 report — atmosphere in the convention aisles', caption: '01 / The atmosphere in the aisles' },
+        { src: youTubeFrameUrl('HzigJZOxz2o', 2), alt: 'Frame from the Games & Comic Con Dzair 2026 report — guests and cosplay', caption: '02 / Guests, cosplay and pop culture' },
+        { src: youTubeFrameUrl('HzigJZOxz2o', 3), alt: 'Frame from the Games & Comic Con Dzair 2026 report — the community gathered', caption: '03 / The community gathered' }
+      ],
+      credit: 'Frames extracted automatically from the report by YouTube (quarter, halfway, three quarters of the video) — Let’s Play Official channel.',
+      creditSources: [
+        { label: 'the report on YouTube', href: 'https://www.youtube.com/watch?v=HzigJZOxz2o' },
+      ],
+    },
+    'dossier-generations': {
+      label: 'GENERATIONS', meta: 'FRAMES · YOUTUBE',
+      items: [
+        { src: youTubeFrameUrl('t1Re8ki_gsw', 1), alt: 'Frame from the Old School vs New School episode — interview with El Joueur', caption: '01 / El Joueur’s journey' },
+        { src: youTubeFrameUrl('t1Re8ki_gsw', 2), alt: 'Frame from the Old School vs New School episode — segment on the games that marked us', caption: '02 / The games that marked us' },
+        { src: youTubeFrameUrl('t1Re8ki_gsw', 3), alt: 'Frame from the Old School vs New School episode — graphics versus gameplay debate', caption: '03 / Graphics or gameplay?' }
+      ],
+      credit: 'Frames extracted automatically from the episode by YouTube (quarter, halfway, three quarters of the video) — Let’s Play Official channel.',
+      creditSources: [
+        { label: 'the episode on YouTube', href: 'https://www.youtube.com/watch?v=t1Re8ki_gsw' },
+      ],
+    },
+    'dossier-goya': {
+      label: 'HICOSOFT STUDIO', meta: 'FRAMES · YOUTUBE',
+      items: [
+        { src: youTubeFrameUrl('aTs0zhm6Leg', 1), alt: 'Frame from the HicoSoft Studio episode — segment on the pipeline tools', caption: '01 / The pipeline tools' },
+        { src: youTubeFrameUrl('aTs0zhm6Leg', 2), alt: 'Frame from the HicoSoft Studio episode — segment on local challenges', caption: '02 / The challenges of an Algerian studio' },
+        { src: youTubeFrameUrl('aTs0zhm6Leg', 3), alt: 'Frame from the HicoSoft Studio episode — segment on the 2025 indie game', caption: '03 / Heading for the indie game of the year' }
+      ],
+      credit: 'Frames extracted automatically from the episode by YouTube (quarter, halfway, three quarters of the video) — Let’s Play Official channel.',
+      creditSources: [
+        { label: 'the episode on YouTube', href: 'https://www.youtube.com/watch?v=aTs0zhm6Leg' },
+      ],
+    },
+    'dossier-samsung': {
+      label: 'S85F OLED', meta: 'FRAMES · YOUTUBE',
+      items: [
+        { src: youTubeFrameUrl('xMb0k-M425s', 1), alt: 'Frame from the Samsung showroom episode — segment on the 77-inch S85F OLED', caption: '01 / The 77-inch S85F OLED' },
+        { src: youTubeFrameUrl('xMb0k-M425s', 2), alt: 'Frame from the Samsung showroom episode — segment on the games tested on the TV', caption: '02 / The games tested on the panel' },
+        { src: youTubeFrameUrl('xMb0k-M425s', 3), alt: 'Frame from the Samsung showroom episode — segment on the S85F OLED’s visual experience', caption: '03 / The visual experience' }
+      ],
+      credit: 'Frames extracted automatically from the episode by YouTube (quarter, halfway, three quarters of the video) — Let’s Play Official channel.',
+      creditSources: [
+        { label: 'the episode on YouTube', href: 'https://www.youtube.com/watch?v=xMb0k-M425s' },
+      ],
+    },
+    'dossier-playstation-1': {
+      label: 'PLAYSTATION 1', meta: 'FRAMES · YOUTUBE',
+      items: [
+        { src: youTubeFrameUrl('oOyW_rjiZ5w', 1), alt: 'Frame from the PlayStation 1 episode — segment on Ken Kutaragi and the Sony project', caption: '01 / Ken Kutaragi’s project' },
+        { src: youTubeFrameUrl('oOyW_rjiZ5w', 2), alt: 'Frame from the PlayStation 1 episode — segment on the games that made us love the console', caption: '02 / The games that made us love it' },
+        { src: youTubeFrameUrl('oOyW_rjiZ5w', 3), alt: 'Frame from the PlayStation 1 episode — segment on console memories', caption: '03 / Memories of the first PlayStation' }
+      ],
+      credit: 'Frames extracted automatically from the episode by YouTube (quarter, halfway, three quarters of the video) — Let’s Play Official channel.',
+      creditSources: [
+        { label: 'the episode on YouTube', href: 'https://www.youtube.com/watch?v=oOyW_rjiZ5w' },
+      ],
+    },
+    'dossier-playstation-2': {
+      label: 'PLAYSTATION 2', meta: 'FRAMES · YOUTUBE',
+      items: [
+        { src: youTubeFrameUrl('A2VPhWOUMHI', 1), alt: 'Frame from the PS2 25th anniversary episode — segment on the console’s features', caption: '01 / The machine’s features' },
+        { src: youTubeFrameUrl('A2VPhWOUMHI', 2), alt: 'Frame from the PS2 25th anniversary episode — segment on the games that marked us', caption: '02 / The games that marked us' },
+        { src: youTubeFrameUrl('A2VPhWOUMHI', 3), alt: 'Frame from the PS2 25th anniversary episode — segment on the model for later consoles', caption: '03 / The model for later consoles' }
+      ],
+      credit: 'Frames extracted automatically from the episode by YouTube (quarter, halfway, three quarters of the video) — Let’s Play Official channel.',
+      creditSources: [
+        { label: 'the episode on YouTube', href: 'https://www.youtube.com/watch?v=A2VPhWOUMHI' },
+      ],
+    },
+    'dossier-xbox-360': {
+      label: 'XBOX 360', meta: 'FRAMES · YOUTUBE',
+      items: [
+        { src: youTubeFrameUrl('8NqnTzVh5O0', 1), alt: 'Frame from the Xbox 360 20th anniversary episode — segment on the machine’s legendary games', caption: '01 / The legendary games' },
+        { src: youTubeFrameUrl('8NqnTzVh5O0', 2), alt: 'Frame from the Xbox 360 20th anniversary episode — segment on Kinect', caption: '02 / Kinect, gaming without a controller' },
+        { src: youTubeFrameUrl('8NqnTzVh5O0', 3), alt: 'Frame from the Xbox 360 20th anniversary episode — segment on the console’s legacy', caption: '03 / The Xbox 360 legacy' }
+      ],
+      credit: 'Frames extracted automatically from the episode by YouTube (quarter, halfway, three quarters of the video) — Let’s Play Official channel.',
+      creditSources: [
+        { label: 'the episode on YouTube', href: 'https://www.youtube.com/watch?v=8NqnTzVh5O0' },
+      ],
+    },
   },
   ar: {
     'game-awards-2026-les-6-nommes-jeu-annee': {
@@ -1025,6 +1136,117 @@ const localizedArticleGalleries = {
       credit: 'بطاقات تحريرية من Let’s Play (4:5) أُنجزت انطلاقًا من الملصقات الرسمية للمرشحين الستة (Rockstar Games وCapcom وS-Game وIO Interactive وRemedy / Annapurna وNintendo). تشير الأرقام إلى ترتيب العرض لا إلى تصنيف تفضيلي.',
       creditSources: [
         { label: 'القائمة الرسمية للمرشحين', href: 'https://thegameawards.com/nominees' },
+      ],
+    },
+
+
+    // ---- Dossiers : mêmes photogrammes, légendes traduites ----
+    'dossier-souls': {
+      label: 'ألعاب السولز', meta: 'لقطات · يوتيوب',
+      items: [
+        { src: youTubeFrameUrl('OH51fSHznwg', 1), alt: 'لقطة من حلقة السولز — مقطع عن متعة الفوز', caption: '01 / متعة الفوز' },
+        { src: youTubeFrameUrl('OH51fSHznwg', 2), alt: 'لقطة من حلقة السولز — مقطع عن السرد الغامض', caption: '02 / حكاية تُبنى من شظايا' },
+        { src: youTubeFrameUrl('OH51fSHznwg', 3), alt: 'لقطة من حلقة السولز — مقطع عن المجتمع', caption: '03 / مجتمع ينقلها' }
+      ],
+      credit: 'لقطات يستخرجها يوتيوب تلقائيًا من الحلقة (الربع والمنتصف وثلاثة أرباع الفيديو) — قناة Let’s Play Official.',
+      creditSources: [
+        { label: 'the episode on YouTube', href: 'https://www.youtube.com/watch?v=OH51fSHznwg' },
+      ],
+    },
+    'dossier-awards': {
+      label: 'LP AWARDS 2025', meta: 'لقطات · يوتيوب',
+      items: [
+        { src: youTubeFrameUrl('0ThNyFItASM', 1), alt: 'لقطة من حلقة جوائز Let’s Play 2025 — مقطع عن الإخراج الفني', caption: '01 / الإخراج الفني في الصدارة' },
+        { src: youTubeFrameUrl('0ThNyFItASM', 2), alt: 'لقطة من حلقة جوائز Let’s Play 2025 — مقطع عن الأكشن والمغامرة', caption: '02 / الأكشن والمغامرة تحت الأضواء' },
+        { src: youTubeFrameUrl('0ThNyFItASM', 3), alt: 'لقطة من حلقة جوائز Let’s Play 2025 — مقطع عن مفاجأة العام قبل لعبة العام', caption: '03 / قبل إعلان لعبة العام' }
+      ],
+      credit: 'لقطات يستخرجها يوتيوب تلقائيًا من الحلقة (الربع والمنتصف وثلاثة أرباع الفيديو) — قناة Let’s Play Official.',
+      creditSources: [
+        { label: 'the episode on YouTube', href: 'https://www.youtube.com/watch?v=0ThNyFItASM' },
+      ],
+    },
+    'dossier-comiccon': {
+      label: 'COMIC CON DZAIR', meta: 'لقطات · يوتيوب',
+      items: [
+        { src: youTubeFrameUrl('HzigJZOxz2o', 1), alt: 'لقطة من ريبورتاج Games & Comic Con Dzair 2026 — أجواء ممرات المعرض', caption: '01 / أجواء الممرات' },
+        { src: youTubeFrameUrl('HzigJZOxz2o', 2), alt: 'لقطة من ريبورتاج Games & Comic Con Dzair 2026 — الضيوف والكوسبلاي', caption: '02 / ضيوف وكوسبلاي وثقافة شعبية' },
+        { src: youTubeFrameUrl('HzigJZOxz2o', 3), alt: 'لقطة من ريبورتاج Games & Comic Con Dzair 2026 — المجتمع مجتمعًا', caption: '03 / المجتمع يلتقي' }
+      ],
+      credit: 'لقطات يستخرجها يوتيوب تلقائيًا من الريبورتاج (الربع والمنتصف وثلاثة أرباع الفيديو) — قناة Let’s Play Official.',
+      creditSources: [
+        { label: 'the report on YouTube', href: 'https://www.youtube.com/watch?v=HzigJZOxz2o' },
+      ],
+    },
+    'dossier-generations': {
+      label: 'الأجيال', meta: 'لقطات · يوتيوب',
+      items: [
+        { src: youTubeFrameUrl('t1Re8ki_gsw', 1), alt: 'لقطة من حلقة القديم في مقابل الجديد — حوار مع El Joueur', caption: '01 / مسار El Joueur' },
+        { src: youTubeFrameUrl('t1Re8ki_gsw', 2), alt: 'لقطة من حلقة القديم في مقابل الجديد — مقطع عن الألعاب التي طبعتنا', caption: '02 / الألعاب التي طبعتنا' },
+        { src: youTubeFrameUrl('t1Re8ki_gsw', 3), alt: 'لقطة من حلقة القديم في مقابل الجديد — نقاش الرسوميات وأسلوب اللعب', caption: '03 / الرسوميات أم أسلوب اللعب؟' }
+      ],
+      credit: 'لقطات يستخرجها يوتيوب تلقائيًا من الحلقة (الربع والمنتصف وثلاثة أرباع الفيديو) — قناة Let’s Play Official.',
+      creditSources: [
+        { label: 'the episode on YouTube', href: 'https://www.youtube.com/watch?v=t1Re8ki_gsw' },
+      ],
+    },
+    'dossier-goya': {
+      label: 'HICOSOFT STUDIO', meta: 'لقطات · يوتيوب',
+      items: [
+        { src: youTubeFrameUrl('aTs0zhm6Leg', 1), alt: 'لقطة من حلقة HicoSoft Studio — مقطع عن أدوات خط الإنتاج', caption: '01 / أدوات خط الإنتاج' },
+        { src: youTubeFrameUrl('aTs0zhm6Leg', 2), alt: 'لقطة من حلقة HicoSoft Studio — مقطع عن التحديات المحلية', caption: '02 / تحديات استوديو جزائري' },
+        { src: youTubeFrameUrl('aTs0zhm6Leg', 3), alt: 'لقطة من حلقة HicoSoft Studio — مقطع عن لعبة العام المستقلة 2025', caption: '03 / نحو لعبة العام المستقلة' }
+      ],
+      credit: 'لقطات يستخرجها يوتيوب تلقائيًا من الحلقة (الربع والمنتصف وثلاثة أرباع الفيديو) — قناة Let’s Play Official.',
+      creditSources: [
+        { label: 'the episode on YouTube', href: 'https://www.youtube.com/watch?v=aTs0zhm6Leg' },
+      ],
+    },
+    'dossier-samsung': {
+      label: 'S85F OLED', meta: 'لقطات · يوتيوب',
+      items: [
+        { src: youTubeFrameUrl('xMb0k-M425s', 1), alt: 'لقطة من حلقة صالة عرض سامسونغ — مقطع عن تلفاز S85F OLED مقاس 77 بوصة', caption: '01 / تلفاز S85F OLED مقاس 77 بوصة' },
+        { src: youTubeFrameUrl('xMb0k-M425s', 2), alt: 'لقطة من حلقة صالة عرض سامسونغ — مقطع عن الألعاب المجرّبة على التلفاز', caption: '02 / الألعاب المجرّبة على الشاشة' },
+        { src: youTubeFrameUrl('xMb0k-M425s', 3), alt: 'لقطة من حلقة صالة عرض سامسونغ — مقطع عن التجربة البصرية للتلفاز', caption: '03 / التجربة البصرية' }
+      ],
+      credit: 'لقطات يستخرجها يوتيوب تلقائيًا من الحلقة (الربع والمنتصف وثلاثة أرباع الفيديو) — قناة Let’s Play Official.',
+      creditSources: [
+        { label: 'the episode on YouTube', href: 'https://www.youtube.com/watch?v=xMb0k-M425s' },
+      ],
+    },
+    'dossier-playstation-1': {
+      label: 'PLAYSTATION 1', meta: 'لقطات · يوتيوب',
+      items: [
+        { src: youTubeFrameUrl('oOyW_rjiZ5w', 1), alt: 'لقطة من حلقة البلايستيشن 1 — مقطع عن Ken Kutaragi ومشروع سوني', caption: '01 / مشروع Ken Kutaragi' },
+        { src: youTubeFrameUrl('oOyW_rjiZ5w', 2), alt: 'لقطة من حلقة البلايستيشن 1 — مقطع عن الألعاب التي جعلتنا نحب الجهاز', caption: '02 / الألعاب التي جعلتنا نحبها' },
+        { src: youTubeFrameUrl('oOyW_rjiZ5w', 3), alt: 'لقطة من حلقة البلايستيشن 1 — مقطع عن ذكريات الجهاز', caption: '03 / ذكريات البلايستيشن الأولى' }
+      ],
+      credit: 'لقطات يستخرجها يوتيوب تلقائيًا من الحلقة (الربع والمنتصف وثلاثة أرباع الفيديو) — قناة Let’s Play Official.',
+      creditSources: [
+        { label: 'the episode on YouTube', href: 'https://www.youtube.com/watch?v=oOyW_rjiZ5w' },
+      ],
+    },
+    'dossier-playstation-2': {
+      label: 'PLAYSTATION 2', meta: 'لقطات · يوتيوب',
+      items: [
+        { src: youTubeFrameUrl('A2VPhWOUMHI', 1), alt: 'لقطة من حلقة 25 عامًا على PS2 — مقطع عن وظائف الجهاز', caption: '01 / وظائف الجهاز' },
+        { src: youTubeFrameUrl('A2VPhWOUMHI', 2), alt: 'لقطة من حلقة 25 عامًا على PS2 — مقطع عن الألعاب التي طبعتنا', caption: '02 / الألعاب التي طبعتنا' },
+        { src: youTubeFrameUrl('A2VPhWOUMHI', 3), alt: 'لقطة من حلقة 25 عامًا على PS2 — مقطع عن نموذج الأجهزة التالية', caption: '03 / نموذج الأجهزة التالية' }
+      ],
+      credit: 'لقطات يستخرجها يوتيوب تلقائيًا من الحلقة (الربع والمنتصف وثلاثة أرباع الفيديو) — قناة Let’s Play Official.',
+      creditSources: [
+        { label: 'the episode on YouTube', href: 'https://www.youtube.com/watch?v=A2VPhWOUMHI' },
+      ],
+    },
+    'dossier-xbox-360': {
+      label: 'XBOX 360', meta: 'لقطات · يوتيوب',
+      items: [
+        { src: youTubeFrameUrl('8NqnTzVh5O0', 1), alt: 'لقطة من حلقة 20 عامًا على Xbox 360 — مقطع عن ألعاب الجهاز الأسطورية', caption: '01 / الألعاب الأسطورية' },
+        { src: youTubeFrameUrl('8NqnTzVh5O0', 2), alt: 'لقطة من حلقة 20 عامًا على Xbox 360 — مقطع عن Kinect', caption: '02 / Kinect، اللعب دون ذراع تحكم' },
+        { src: youTubeFrameUrl('8NqnTzVh5O0', 3), alt: 'لقطة من حلقة 20 عامًا على Xbox 360 — مقطع عن إرث الجهاز', caption: '03 / إرث Xbox 360' }
+      ],
+      credit: 'لقطات يستخرجها يوتيوب تلقائيًا من الحلقة (الربع والمنتصف وثلاثة أرباع الفيديو) — قناة Let’s Play Official.',
+      creditSources: [
+        { label: 'the episode on YouTube', href: 'https://www.youtube.com/watch?v=8NqnTzVh5O0' },
       ],
     },
   },

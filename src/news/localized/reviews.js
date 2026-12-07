@@ -1,5 +1,10 @@
 // Les tests utilisent le même registre et les mêmes chargements que les actus,
 // mais leur corps contient des sections et des listes plutôt que p1/p2/p3.
+//
+// Contrat d'affichage, identique à celui des actus : un test sans traduction
+// complète reste lisible EN FRANÇAIS, avec la mention « Version française ».
+// `localizeReview` renvoie donc le test français (`translated: false`) plutôt
+// que `null` : une page vide n'a jamais aidé un lecteur arabophone.
 import { SITE_LANG } from '../../i18n/languages.js';
 import { getBodyTranslation, getListingTranslation, REVIEW_LISTING_FIELDS } from './index.js';
 
@@ -34,11 +39,21 @@ export function isCompleteReviewTranslation(review, fields) {
   return true;
 }
 
-/** Test intégral, ou null si une traduction obligatoire manque / se charge. */
+/**
+ * Test dans la langue demandée.
+ *
+ *   - `translated: true` : la traduction complète est chargée ;
+ *   - `translated: false` : pas de traduction (ou incomplète) — le test reste
+ *     celui du français, et la page affiche « Version française ».
+ */
 export function localizeReview(review, lang) {
-  if (!review || !review.localized || !lang || lang === SITE_LANG) return review;
-  const fields = getBodyTranslation(review.route, lang);
-  if (!isCompleteReviewTranslation(review, fields)) return null;
+  if (!review || !lang || lang === SITE_LANG) {
+    return review ? { ...review, translated: true, contentLang: SITE_LANG } : review;
+  }
+  const fields = review.localized ? getBodyTranslation(review.route, lang) : null;
+  if (!isCompleteReviewTranslation(review, fields)) {
+    return { ...review, translated: false, contentLang: SITE_LANG };
+  }
   const translated = Object.fromEntries(REVIEW_TEXT_FIELDS.map((field) => [field, fields[field]]));
   return {
     ...review,
@@ -49,15 +64,21 @@ export function localizeReview(review, lang) {
     pros: fields.pros,
     cons: fields.cons,
     video: { ...review.video, label: fields.videoLabel },
+    translated: true,
+    contentLang: lang,
   };
 }
 
-/** Carte d'un test : les métadonnées sont dans l'index léger de la langue. */
+/**
+ * Carte d'un test : les métadonnées sont dans l'index léger de la langue.
+ * Une carte qui n'a pas de traduction garde le français — elle ne disparaît
+ * pas de la liste pour autant.
+ */
 export function localizeReviewFeature(feature, review, lang) {
   if (!review) return null;
   if (!review.localized || !lang || lang === SITE_LANG) return { ...feature, review };
   const fields = getListingTranslation(review.route, lang);
-  if (!fields || !REVIEW_LISTING_FIELDS.every((field) => hasText(fields[field]))) return null;
+  if (!fields || !REVIEW_LISTING_FIELDS.every((field) => hasText(fields[field]))) return { ...feature, review };
   return {
     ...feature,
     kicker: fields.kicker,
