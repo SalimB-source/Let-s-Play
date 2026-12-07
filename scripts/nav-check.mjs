@@ -11,6 +11,10 @@ assert.match(styles, /\.nav-primary \.nav-submenu a\{\s*display:flex;align-items
 assert.match(themeStyles, /\.nav \.nav-primary \.nav-submenu a,[\s\S]{0,160}color:var\(--ink\) !important/, 'liens dropdown lisibles sur le panneau clair');
 assert.match(themeStyles, /\[data-theme='light'\] \.actus-card\{[\s\S]{0,120}background:#4f3494/, 'cartes Actus violettes en thème clair');
 assert.match(themeStyles, /\[data-theme='light'\] \.actus-card-copy p\{color:rgba\(255,255,255,\.9\)\}/, 'descriptions des cartes Actus lisibles en thème clair');
+assert.match(themeStyles, /\[data-theme='light'\] \.nav,\n\[data-theme='light'\] \.nav\.scrolled,[\s\S]{0,260}background:rgba\(255,255,255,\.88\);/,
+  'île claire : verre blanc translucide (voile laiteux), plus l\'aplat violet opaque');
+assert.match(themeStyles, /background:rgba\(255,255,255,\.88\);\n  backdrop-filter:blur\(20px\) saturate\(1\.4\);/,
+  'île claire : le flou du verre accompagne le voile translucide');
 execFileSync('npx', ['vite', 'build', '--ssr', 'scripts/nav-smoke.jsx', '--outDir', 'node_modules/.cache/nav', '--emptyOutDir', '--logLevel', 'error'], { stdio: 'inherit' });
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost' });
 globalThis.window = dom.window;

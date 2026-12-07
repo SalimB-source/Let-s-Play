@@ -283,7 +283,7 @@ for (const { path: route, html } of pages) {
   );
   const { document, getComputedStyle } = dom.window;
   // La barre de navigation est un <nav> frère de <main> : balayer `main` seul
-  // laissait passer l'île violette du thème clair, où le sélecteur de langue
+  // laissait passer l'île du thème clair, où le sélecteur de langue
   // tombait à 1,5:1. On mesure les deux zones.
   const zones = [document.querySelector('.nav'), document.querySelector('main')].filter(Boolean);
   const seen = new Set();
@@ -344,7 +344,7 @@ for (const { path: route, html } of pages) {
 
 // Contrôle ciblé du chrome de navigation : ce sont les commandes les plus
 // consultées du site, et elles vivent sur un fond qui change avec le thème
-// (verre sombre en sombre, violet de marque en clair). On exige le seuil AA
+// (verre sombre en sombre, verre blanc en clair). On exige le seuil AA
 // (4,5:1) pour la langue, le thème et le menu — pas seulement « pas noir ».
 {
   const { document, getComputedStyle } = new JSDOM(
@@ -369,10 +369,10 @@ for (const { path: route, html } of pages) {
 }
 
 // Menus déroulants posés sur la barre : le menu du compte et le menu
-// « Actus » sont des panneaux CLAIRS en thème clair, alors que la barre qui
-// les porte est violette. Les commandes de l'île ont leurs propres encres
-// (section 6bis) : un sélecteur trop large blanchissait les liens du panneau,
-// blanc sur blanc. On mesure ces deux panneaux directement, sans dépendre
+// « Actus » sont des panneaux OPAQUES en thème clair, posés sur le verre
+// translucide de l'île (§6). Les commandes de l'île ont leurs propres encres
+// (section 6bis) : un sélecteur trop large posait l'encre du verre sur le
+// panneau, illisible. On mesure ces deux panneaux directement, sans dépendre
 // d'une session (le menu du compte n'existe qu'une fois connecté).
 {
   const { document, getComputedStyle } = new JSDOM(
@@ -412,14 +412,14 @@ for (const { path: route, html } of pages) {
   }
 }
 
-/* ---- Barre de recherche (format bureau, île violette) ------------------- */
-/* La pilule de recherche est l'un des rares blocs de l'île à passer au BLANC en
-   thème clair (`§6bis`, requête média bureau). Ses encres doivent donc être
-   celles du thème clair : texte, loupe, raccourci et bouton d'envoi. Un blanc
-   sur blanc y était invisible (texte, loupe et « ⌘K » à 1:1), et le balayage
-   générique ne pouvait pas le voir : jsdom n'évalue pas la requête média, donc
-   il mesurait les règles « île violette » où le blanc est correct.
-   On mesure ici les sélecteurs explicitement demandés au propriétaire du site. */
+/* ---- Barre de recherche (format bureau, verre clair) -------------------- */
+/* La pilule de recherche est posée sur le verre clair de l'île en thème clair
+   (voile blanc à 88 %, §6). Ses encres doivent donc être celles du thème
+   clair : texte, loupe, raccourci et bouton d'envoi. Un blanc sur blanc y
+   était invisible (texte, loupe et « ⌘K » à 1:1), et le balayage générique ne
+   pouvait pas le voir : jsdom n'évalue pas la requête média bureau, où vit la
+   règle. On mesure ici les sélecteurs explicitement demandés au propriétaire
+   du site. */
 {
   const { document, getComputedStyle } = new JSDOM(
     `<!doctype html><html data-theme="light"><head><style>${desktopSheet}</style></head><body>${pages[0].html}</body></html>`,
