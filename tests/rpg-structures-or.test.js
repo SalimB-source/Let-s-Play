@@ -22,7 +22,7 @@ function jouer(d, mode, cote, carteId, slot = 0) {
   return mode === 'moba' ? rpgMobaJouerCreature(d, cote, carteId, slot === 1 ? 'left' : 'right', 0)
     : mode === 'pvp' ? rpgPvpAppliquer(d, cote, { type: 'jouer-carte', carteId }) : rpgJouerCreature(d, cote, carteId);
 }
-const revenu = camp => camp.toursRevenuOr % 2 ? 1 : 2;
+const revenu = () => 1;
 
 test('cinq structures de coût 2, une par couleur, illustrées et disponibles dans les deux modes', () => {
   assert.equal(RPG_STRUCTURES.length, 5);
@@ -30,8 +30,9 @@ test('cinq structures de coût 2, une par couleur, illustrées et disponibles da
   for (const fiche of RPG_STRUCTURES) {
     const c = cardById(fiche.id);
     assert.ok(RPG_DUEL_CARDS.includes(c)); assert.ok(c.structure);
-    assert.equal(cardTypeLine(c), 'Structure'); assert.equal(c.cost, 2); assert.equal(c.def, 3);
-    assert.equal(c.site.orParTour, 1); assert.equal(c.site.compteurs, 0);
+    assert.equal(cardTypeLine(c), 'Structure'); assert.equal(c.cost, 2); assert.equal(c.def, 5);
+    assert.equal(c.site.orParTour, 1); assert.equal(c.site.compteurs, 0); assert.equal(c.site.pv, 5);
+    assert.match(c.detailsRegles, /5 PV/);
     assert.ok(carteJouableSansTerrain(c)); assert.ok(MOBA_CARTES_AUTORISEES.includes(c.id));
     assert.equal(c.text, 'Au début de votre tour : gagnez 1 or. Ne combat pas.');
     assert.match(c.detailsRegles, /prochain tour/);
@@ -50,7 +51,7 @@ for (const mode of ['classique', 'pvp', 'moba']) for (const cote of ['joueur', '
     assert.ok(pose.ok, JSON.stringify(pose));
     let entite = d[cote].creatures.find(e => e.carteId === carte.id);
     assert.equal(d[cote].or, avant - 2, 'pas de revenu à la pose');
-    assert.equal(entite.pv, 3); assert.equal(entite.indestructible, false);
+    assert.equal(entite.pv, 5); assert.equal(entite.pvMax, 5); assert.equal(entite.indestructible, false);
     assert.equal(entite.heures, null, 'aucune fouille ni résolution différée');
     assert.equal(entite.siteEveille, true, 'ciblable immédiatement');
     assert.equal(rpgPeutAttaquer(entite), false);
@@ -61,7 +62,7 @@ for (const mode of ['classique', 'pvp', 'moba']) for (const cote of ['joueur', '
       assert.equal(d[cote].or, or, 'aucun revenu au tour adverse');
       rpgFinDeTour(d); assert.equal(d.tour, cote);
       assert.equal(d[cote].or, or + revenu(d[cote]) + 1, 'revenu normal + exactement 1 or');
-      assert.equal(d[cote].creatures.find(e => e.id === entite.id).pv, 3);
+      assert.equal(d[cote].creatures.find(e => e.id === entite.id).pv, 5);
       if (mode === 'moba') assert.ok(rpgMobaPlacementCoherent(d));
       d = JSON.parse(JSON.stringify(d)); // le revenu survit à la sauvegarde / synchronisation PvP
     }
@@ -104,7 +105,7 @@ for (const mode of ['classique', 'moba']) test(`${mode} : une structure est atta
   d.tour = 'sorcier';
   assert.ok(jouer(d, mode, 'sorcier', 'chien-du-guet').ok);
   const attaquant = d.sorcier.creatures[0];
-  Object.assign(attaquant, { ready: true, malInvocation: false, interditePremierTour: false, atk: 3 });
+  Object.assign(attaquant, { ready: true, malInvocation: false, interditePremierTour: false, atk: 5 });
   rpgReglerHasard(d, () => .99);
   const pv = attaquant.pv;
   const cibles = mode === 'moba' ? rpgMobaCiblesIndividuelles(d, 'sorcier', attaquant.id) : rpgCiblesIndividuellesClassique(d, 'sorcier', attaquant.id);
@@ -126,7 +127,7 @@ test('les structures prennent des dégâts dès leur arrivée, contrairement à 
   assert.ok(jouer(d, 'classique', 'joueur', RPG_STRUCTURES[0].id).ok);
   const cible = d.joueur.creatures[0];
   const r = rpgBlesserCreature(d, 'joueur', cible.id, 1);
-  assert.equal(r.recus, 1); assert.equal(cible.pv, 2);
+  assert.equal(r.recus, 1); assert.equal(cible.pv, 4);
   assert.ok(jouer(d, 'classique', 'joueur', 'forge-des-rois-cendres').ok);
   const site = d.joueur.creatures.at(-1);
   assert.equal(rpgBlesserCreature(d, 'joueur', site.id, 1).protegee, true);

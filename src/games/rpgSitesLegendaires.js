@@ -56,12 +56,12 @@ const SITES_ELEMENTAIRES = definitions.map(([id, name, element, cost, compteurs,
 // Chaque trésor commence à produire après son éveil, jamais pendant la fouille.
 const sitesOr = [
   ['forge-des-monnaies-ardentes', 'La Forge des monnaies ardentes', 'braise', 4, 3, 9, 1, 1],
-  ['epave-des-tributs-engloutis', 'L’Épave des tributs engloutis', 'eau', 3, 2, 7, 1, 2],
-  ['caravansarail-des-dinars', 'Le Caravansérail des dinars', 'sable', 4, 2, 8, 1, 2],
+  ['epave-des-tributs-engloutis', 'L’Épave des tributs engloutis', 'eau', 3, 2, 7, 1, 1],
+  ['caravansarail-des-dinars', 'Le Caravansérail des dinars', 'sable', 4, 2, 8, 1, 1],
   ['mine-du-roi-sous-la-glace', 'La Mine du roi sous la glace', 'neige', 5, 3, 11, 1, 1],
 ];
 export const RPG_SITES_LEGENDAIRES = [...SITES_ELEMENTAIRES, ...sitesOr.map(([id, name, element, cost, compteurs, pv, orParTour, intervalleOr]) => ({
   id, name, element, cost, atk: 0, def: 0, kind: 'site', rarity: 'rare', typeLine: 'Site légendaire', art: id,
   site: { compteurs, pv, recompense: 'effets', effets: [], orParTour, intervalleOr, arts: { [compteurs]: id, 1: id, 0: id } },
-  text: `Au dernier : ce site s’éveille avec ${pv} PV ; gagnez ensuite ${orParTour} pièce d’or ${intervalleOr === 1 ? 'au début de chacun de vos tours suivants' : 'un tour sur deux, à partir de votre deuxième tour suivant'}, tant qu’il reste en jeu. Site — Posez-le sur une case libre avec ${compteurs} compteurs d’Heures ; retirez-en un au début de chacun de vos tours. Protégé jusqu’à son éveil puis ciblable et destructible, il ne peut ni attaquer ni riposter et peut être sacrifié pendant votre tour. En Conquête, son or appartient à votre réserve commune.`,
+  text: `Au dernier : ce site s’éveille avec ${pv} PV ; gagnez ensuite ${orParTour} pièce d’or au début de chacun de vos tours suivants, tant qu’il reste en jeu. Site — Posez-le sur une case libre avec ${compteurs} compteurs d’Heures ; retirez-en un au début de chacun de vos tours. Protégé jusqu’à son éveil puis ciblable et destructible, il ne peut ni attaquer ni riposter et peut être sacrifié pendant votre tour. En Conquête, son or appartient à votre réserve commune.`,
 }))];

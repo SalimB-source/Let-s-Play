@@ -1,8 +1,12 @@
 /** Un sort ne peut désigner une créature tant que son Infiltration est active,
  * même alliée. Une attaque ou un effet activé / de réponse la consomme dès
- * son annonce ; les zones et les effets de créatures ne sont pas des sorts
- * ciblants et gardent leurs règles. */
+ * son annonce ; les zones, arrivées et morts
+ * gardent leurs règles. Les effets activés ne peuvent pas non plus la cibler. */
 export const rpgCibleSortVisible = (entite) => Boolean(entite && !entite.infiltration);
+
+/** Même protection contre les effets activés, alliés ou adverses, sans
+ * exception pour Infiltration ou Clairvoyance sur leur source. */
+export const rpgCibleActivationVisible = (entite) => Boolean(entite && !entite.infiltration);
 
 /** Dépense toutes les sources actives de cette présence. Une nouvelle arme ou
  * un nouvel effet peut ensuite accorder une nouvelle Infiltration. */

@@ -2,9 +2,10 @@ import { estEtourdie, estNeutraliseeEnCombat } from './rpgEtourdissement.js';
 import { origineGainOr } from './rpgGainsOr.js';
 import { rpgNoterPrixPv } from './rpgPrixPv.js';
 import { rpgOrSacrifice } from './rpgEconomie.js';
+import { RPG_REVENU_OR_BASE, rpgProchainRevenuSiteOr } from './rpgRevenuOr.js';
 import { largeurCarteDuel, largeurEntite, casesEmpreinte } from './rpgEmpreinteBase.js';
 import { ciblesFauchage, ciblesDerriereOverkill } from './rpgFauchageCombat.js';
-import { rpgConsommerInfiltration, rpgAttaquantPourInfiltration, rpgCibleSortVisible } from './rpgInfiltration.js';
+import { rpgConsommerInfiltration, rpgAttaquantPourInfiltration, rpgCibleSortVisible, rpgCibleActivationVisible } from './rpgInfiltration.js';
 import { rpgCiblesIndividuellesClassique } from './rpgCombatIndividuelClassique.js';
 import { possedeClairvoyance, peutViserEnCombat, frappeSansReponse } from './rpgClairvoyance.js';
 import { equipementRetire } from './rpgEquipementsRetires.js';
@@ -1185,6 +1186,7 @@ export function rpgCiblesActivationLegales(duel, cote, entiteId, { plusieursCibl
   for (const camp of camps) {
     if ((['lame-de-mer', 'courant-de-retour'].includes(activation.sortAssocie) || activation.effet?.choixDegats || activation.effet?.adversaireSeulement) && camp === cote) continue;
     for (const candidate of duel[camp].creatures) {
+      if (!rpgCibleActivationVisible(candidate)) continue;
       if (effet.type === 'destruction-site-legendaire') {
         if (cibleDestructionSiteLegale(duel, cote, entite, camp, candidate, couleur)) cibles.push(candidate.id);
         continue;
@@ -1209,7 +1211,7 @@ export function rpgChampionsActivationLegales(duel, cote, entiteId) {
   const carte = entite && duelCardById(entite.carteId);
   const activation = carte?.activation;
   if (activation?.effet?.type !== 'combat' || activation.effet.sourceCible !== 'creature-amie') return [];
-  return duel[cote].creatures.filter((candidate) => !estEtourdie(candidate) && !rpgEstProtegee(candidate, activation.couleur ?? carte.element))
+  return duel[cote].creatures.filter((candidate) => rpgCibleActivationVisible(candidate) && !estEtourdie(candidate) && !rpgEstProtegee(candidate, activation.couleur ?? carte.element))
     .map((candidate) => candidate.id);
 }
 
@@ -1385,6 +1387,10 @@ function resoudreActivationPayee(duel, cote, carteId, entiteId, cibleId, zone = 
   const cibleCamp = sansCible ? null : ['joueur', 'sorcier'].find((camp) => duel[camp].creatures.some((candidate) => candidate.id === cibleId));
   const cible = (!sansCible && cibleCamp) && duel[cibleCamp].creatures.find((candidate) => candidate.id === cibleId);
   if (!sansCible && !cible) { duel.log.push(`La cible de ${carte.name} a disparu : l'effet se dissipe.`); return { ok: true, dissipe: true }; }
+  if (!sansCible && !rpgCibleActivationVisible(cible)) {
+    duel.log.push(`La cible de ${carte.name} est cachée par Infiltration : l’effet se dissipe.`);
+    return { ok: true, dissipe: true };
+  }
   if (['retour-main', 'renvoi-main'].includes(activation.effet?.type) && estSite(cible)) {
     duel.log.push(`La cible de ${carte.name} n’est pas une créature : l’effet se dissipe.`);
     return { ok: true, dissipe: true };
@@ -1430,14 +1436,14 @@ function resoudreActivationPayee(duel, cote, carteId, entiteId, cibleId, zone = 
   }
   if (activation.effet?.type === 'combat' && activation.effet.sourceCible === 'creature-amie') {
     const champion = duel[cote].creatures.find((candidate) => candidate.id === championId);
-    if (!champion || estEtourdie(champion) || rpgEstProtegee(champion, couleur) || rpgEstProtegee(cible, couleur)
+    if (!rpgCibleActivationVisible(champion) || estEtourdie(champion) || rpgEstProtegee(champion, couleur) || rpgEstProtegee(cible, couleur)
       || (duel.moba && !mobaPartageVoie(duel.moba, champion.mobaLane, cible.mobaLane))) {
       duel.log.push(`Le combat de ${carte.name} se dissipe : un combattant a disparu ou est protégé.`);
       return { ok: true, dissipe: true };
     }
     duel.log.push(`${entite?.name ?? carte.name} déclenche le défi.`);
     appliquer(duel, cote, activation.effet, cibleId, championId, couleur, 'effet-creature', carte.id,
-      cibleCamp, { activationAssociee: true, activationSourceId: entiteId });
+      cibleCamp, { activationAssociee: true, activationSourceId: entiteId, ciblageActivation: true });
     projectilesActivation(duel, cote, entiteId, varianteFxActivation(carte, activation.effet),
       [{ type: 'creature', cote: cibleCamp, entiteId: cibleId }]);
     rpgActionsEtat(duel);
@@ -1577,7 +1583,7 @@ function resoudreActivationPayee(duel, cote, carteId, entiteId, cibleId, zone = 
     const effet = activation.sortAssocie && activation.effet?.type === 'buff'
       ? { ...activation.effet, inclutSource: true } : activation.effet;
     appliquer(duel, cote, effet, sansCible ? null : cibleId, entiteId, couleur, 'effet-creature', carte.id,
-      cibleCamp, { ...((activation.effet?.soinAllies || carte.id === 'sonneur-fele' || (duel.moba && ['archere-viking-du-givre', 'dragon-du-brasier'].includes(carte.id))) ? { toutesVoies: true } : {}), ...(duel.moba ? { mobaLane: entite?.mobaLane ?? sourceActivation?.mobaLane,
+      cibleCamp, { ciblageActivation: true, ...((activation.effet?.soinAllies || carte.id === 'sonneur-fele' || (duel.moba && ['archere-viking-du-givre', 'dragon-du-brasier'].includes(carte.id))) ? { toutesVoies: true } : {}), ...(duel.moba ? { mobaLane: entite?.mobaLane ?? sourceActivation?.mobaLane,
         ...(activation.effet?.etJoueur ? { resoudreSoinSorcier: ({ amount }) => {
           const events = soinsCreatureMoba.get(duel) ?? [];
           for (const laneId of (voieSoin ? [voieSoin] : mobaVoiesCombat(duel.moba, entite?.mobaLane))) {
@@ -4651,10 +4657,11 @@ function controleurHumain(duel, cote) {
  * protégée contre la couleur de la source. C'est la liste EXACTE dans laquelle
  * le contrôleur de Boualem a le droit de choisir.
  */
-function ciblesContresortBoualem(duel, defenseur, cibleId, sourceElement, sourceType = null, effet = null, combattantId = null, sourceActivation = null, sourceCote = null, sourceEffet = null) {
+function ciblesContresortBoualem(duel, defenseur, cibleId, sourceElement, sourceType = null, effet = null, combattantId = null, sourceActivation = null, sourceCote = null, sourceEffet = null, ciblageActivation = false) {
   return ['joueur', 'sorcier'].flatMap((camp) => duel[camp].creatures
     .filter((entite) => entite.id !== cibleId && entite.id !== combattantId && entite.pv > 0
       && (sourceType !== 'magie' || rpgCibleSortVisible(entite))
+      && (!(ciblageActivation || sourceActivation) || rpgCibleActivationVisible(entite))
       && cibleActivationRespecteRestrictions(entite, effet ?? cardById(sourceActivation?.carteId)?.activation?.effet)
       && (!sourceActivation || cibleDegatsActivationAccessible(duel, sourceCote, sourceActivation, camp, entite))
       && (!sourceEffet || cibleEffetCreatureAccessible(duel, sourceCote, sourceEffet, camp, entite))
@@ -4947,6 +4954,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
   // des DEUX camps (`cibleCamp`). Par défaut, la cible est adverse.
   let campCible = cibleCamp ?? (cibleId && duel[cote].creatures.some((entite) => entite.id === cibleId) ? cote : adv);
   const cibleDirecte = cibleId && duel[campCible]?.creatures.find((entite) => entite.id === cibleId);
+  if (options?.ciblageActivation && cibleDirecte && !rpgCibleActivationVisible(cibleDirecte)) return;
   if (sourceType === 'magie' && cibleDirecte && !rpgSortViseUneZone({ effet }) && !rpgCibleSortVisible(cibleDirecte)) return;
   // Seules les créatures désignées par une arrivée ou une mort sont
   // soumises à la géométrie commune ; les zones et sorciers n'y passent pas.
@@ -4979,7 +4987,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
     const cibleBoualem = duel[adv].creatures.find((entite) => entite.id === cibleId);
     if (cibleBoualem?.carteId === 'boualem' && cibleBoualem.boualemContresortDisponible) {
       cibleBoualem.boualemContresortDisponible = false;
-      const legales = ciblesContresortBoualem(duel, adv, cibleId, sourceElement, sourceType, effet, options?.activationAssociee && effet.type === 'combat' ? sauf : null, options?.sourceActivation ?? null, cote, estArriveeOuMort ? sourcePresence : null);
+      const legales = ciblesContresortBoualem(duel, adv, cibleId, sourceElement, sourceType, effet, options?.activationAssociee && effet.type === 'combat' ? sauf : null, options?.sourceActivation ?? null, cote, estArriveeOuMort ? sourcePresence : null, Boolean(options?.ciblageActivation));
       if (!legales.length) {
         duel.log.push('Boualem contre l’effet qui le ciblait ; aucune nouvelle cible légale, l’effet est annulé.');
         return;
@@ -4999,7 +5007,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
           sourceCarteId,
           ...(estArriveeOuMort && sourcePresence ? { sourceEffet: sourceEffetDepuisPresence(duel, cote, sourcePresence) } : {}),
           ...(options?.sourceActivation ? { sourceActivation: options.sourceActivation } : {}),
-          ...(options?.activationAssociee ? { optionsActivation: { activationAssociee: true, activationSourceId: options.activationSourceId ?? null } } : {}),
+          ...((options?.activationAssociee || options?.ciblageActivation) ? { optionsActivation: { activationAssociee: Boolean(options.activationAssociee), ciblageActivation: Boolean(options.ciblageActivation), activationSourceId: options.activationSourceId ?? null } } : {}),
           montant: null,
           couleur: null,
         };
@@ -8807,13 +8815,13 @@ export function rpgCiblesContresortBoualem(duel) {
   const a = duel?.boualemEnAttente;
   if (!a) return [];
   return ciblesContresortBoualem(duel, a.cote, a.cibleId, a.sourceElement, a.sourceType, a.effet,
-    a.optionsActivation && a.effet?.type === 'combat' ? a.sauf : null, a.sourceActivation, a.sourceCote, a.sourceEffet).map(({ entite }) => entite.id);
+    a.optionsActivation && a.effet?.type === 'combat' ? a.sauf : null, a.sourceActivation, a.sourceCote, a.sourceEffet, Boolean(a.optionsActivation?.ciblageActivation)).map(({ entite }) => entite.id);
 }
 
 export function rpgResoudreContresortBoualem(duel, cote, cibleId) {
   const attente = duel.boualemEnAttente;
   if (!attente || attente.cote !== cote) return { ok: false, raison: 'aucune-attente' };
-  const legales = ciblesContresortBoualem(duel, cote, attente.cibleId, attente.sourceElement, attente.sourceType, attente.effet, attente.optionsActivation && attente.effet?.type === 'combat' ? attente.sauf : null, attente.sourceActivation, attente.sourceCote, attente.sourceEffet);
+  const legales = ciblesContresortBoualem(duel, cote, attente.cibleId, attente.sourceElement, attente.sourceType, attente.effet, attente.optionsActivation && attente.effet?.type === 'combat' ? attente.sauf : null, attente.sourceActivation, attente.sourceCote, attente.sourceEffet, Boolean(attente.optionsActivation?.ciblageActivation));
   if (!legales.length) {
     duel.boualemEnAttente = null;
     duel.log.push('Boualem contre l’effet qui le ciblait ; aucune nouvelle cible légale, l’effet est annulé.');
@@ -8848,7 +8856,7 @@ export function rpgResoudreContresortBoualem(duel, cote, cibleId) {
 export function rpgDissiperContresortBoualem(duel) {
   const attente = duel.boualemEnAttente;
   if (!attente) return false;
-  const legales = ciblesContresortBoualem(duel, attente.cote, attente.cibleId, attente.sourceElement, attente.sourceType, attente.effet, attente.optionsActivation && attente.effet?.type === 'combat' ? attente.sauf : null, attente.sourceActivation, attente.sourceCote, attente.sourceEffet);
+  const legales = ciblesContresortBoualem(duel, attente.cote, attente.cibleId, attente.sourceElement, attente.sourceType, attente.effet, attente.optionsActivation && attente.effet?.type === 'combat' ? attente.sauf : null, attente.sourceActivation, attente.sourceCote, attente.sourceEffet, Boolean(attente.optionsActivation?.ciblageActivation));
   if (legales.length) return false;
   duel.boualemEnAttente = null;
   duel.log.push('Boualem contre l’effet qui le ciblait ; aucune nouvelle cible légale, l’effet est annulé.');
@@ -11927,12 +11935,13 @@ function commencerNouveauTour(duel) {
   const campRevenu = duel[duel.tour];
   const toursPasses = duel.tour === 'joueur' ? Math.ceil(rpgNumeroTour(duel) / 2) : Math.floor(rpgNumeroTour(duel) / 2);
   campRevenu.toursRevenuOr = (campRevenu.toursRevenuOr ?? toursPasses) + 1;
-  gagnerOr(duel, duel.tour, campRevenu.toursRevenuOr % 2 ? 1 : 2, 'début du tour', null, 'tour');
+  gagnerOr(duel, duel.tour, RPG_REVENU_OR_BASE, 'début du tour', null, 'tour');
   for (const site of duel[duel.tour].creatures) {
     const config = duelCardById(site.carteId)?.site;
     if (!site.siteEveille || site.pv <= 0 || !config?.orParTour) continue;
+    const revenu = rpgProchainRevenuSiteOr(site);
     site.toursProductionOr = (site.toursProductionOr ?? 0) + 1;
-    if (site.toursProductionOr % (config.intervalleOr ?? 1) === 0) gagnerOr(duel, duel.tour, config.orParTour, site.name, origineGainOr(duel, duel.tour, site));
+    if (revenu) gagnerOr(duel, duel.tour, revenu, site.name, origineGainOr(duel, duel.tour, site));
   }
   duel.numeroTour = rpgNumeroTour(duel) + 1;
   duel.premierTour = false;

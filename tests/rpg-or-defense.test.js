@@ -10,12 +10,12 @@ function duel() { const d = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], pv
 function poser(d, side, id) { d.tour = side; d[side].main.push(id); d[side].invocationNormaleJouee = false; const r = rpgJouerCreature(d, side, id); assert.ok(r.ok, JSON.stringify(r)); return r.entite; }
 function cycle(d) { rpgFinDeTour(d); rpgFinDeTour(d); }
 
-test('or : chaque camp alterne 1 et 2 à chacun de ses tours', () => {
+test('or : chaque camp gagne 1 à chacun de ses tours', () => {
  const d = duel(); assert.equal(d.joueur.or, 1); assert.equal(d.sorcier.or, 0);
  d.joueur.main = ['chien-du-guet']; assert.equal(rpgJouerCreature(d, 'joueur', 'chien-du-guet').ok, false); assert.equal(d.joueur.or, 1);
- cycle(d); assert.equal(d.joueur.or, 3); assert.equal(d.sorcier.or, 1);
- assert.ok(rpgJouerCreature(d, 'joueur', 'chien-du-guet').ok); assert.equal(d.joueur.or, 1);
- cycle(d); assert.equal(d.joueur.or, 2); assert.equal(d.sorcier.or,3); cycle(d); assert.equal(d.joueur.or, 4); assert.equal(d.sorcier.or,4);
+ cycle(d); assert.equal(d.joueur.or, 2); assert.equal(d.sorcier.or, 1);
+ assert.ok(rpgJouerCreature(d, 'joueur', 'chien-du-guet').ok); assert.equal(d.joueur.or, 0);
+ cycle(d); assert.equal(d.joueur.or, 1); assert.equal(d.sorcier.or,2); cycle(d); assert.equal(d.joueur.or, 2); assert.equal(d.sorcier.or,3);
 });
 
 test('sacrifice : une pièce pour une créature peu coûteuse, deux pour un site protégé', () => {
@@ -66,7 +66,7 @@ test('les quatre sites ne produisent qu’après éveil, selon leur cadence, et 
  const sites=RPG_SITES_LEGENDAIRES.filter(c=>c.site.orParTour); assert.equal(sites.length,4);
  for (const carte of sites) {
   const d=duel(); d.joueur.or=30; const site=poser(d,'joueur',carte.id); const debut=d.joueur.or;
-  const revenu = (n, deja) => Array.from({length:n},(_,i)=>(deja+i+1)%2 ? 1 : 2).reduce((a,b)=>a+b,0);
+  const revenu = n => n;
   let tours = d.joueur.toursRevenuOr;
   for(let i=0;i<carte.site.compteurs;i++) cycle(d);
   assert.equal(d.joueur.or,debut+revenu(carte.site.compteurs,tours),carte.id); assert.ok(site.siteEveille);
@@ -201,9 +201,9 @@ test('Conquête : activation du Négociant rapporte une pièce', () => {
 });
 
 
-test('une ancienne sauvegarde reconstitue la cadence du revenu par camp', () => {
+test('une ancienne sauvegarde conserve les compteurs par camp sans doubler le revenu', () => {
  const d=duel(); d.numeroTour=5; d.tour='joueur'; delete d.joueur.toursRevenuOr; delete d.sorcier.toursRevenuOr;
  d.joueur.or=d.sorcier.or=0;
  rpgFinDeTour(d); assert.equal(d.sorcier.or,1); assert.equal(d.sorcier.toursRevenuOr,3);
- rpgFinDeTour(d); assert.equal(d.joueur.or,2); assert.equal(d.joueur.toursRevenuOr,4);
+ rpgFinDeTour(d); assert.equal(d.joueur.or,1); assert.equal(d.joueur.toursRevenuOr,4);
 });

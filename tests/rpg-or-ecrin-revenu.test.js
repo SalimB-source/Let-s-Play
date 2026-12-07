@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { JSDOM } from 'jsdom';
 import { createServer } from 'vite';
 import { readFileSync } from 'node:fs';
+import { rpgProchainRevenuOr } from '../src/games/rpgRevenuOr.js';
 
 const lire = (nom) => readFileSync(new URL(`../src/games/${nom}`, import.meta.url), 'utf8');
 
@@ -20,16 +21,17 @@ test('la prévision « Tour suivant : +N or » vit dans l’écrin du coffre', a
   try {
     const { RpgGoldCounter } = await vite.ssrLoadModule('/src/games/RpgOr.jsx');
     root = createRoot(document.getElementById('root'));
+    const d = { joueur: { creatures: [{ carteId: 'echoppe-des-dinars', siteEveille: true, pv: 3 }] } };
     await act(async () => root.render(React.createElement('div', { className: 'rpg-battle' },
       React.createElement('div', { className: 'rpg-wizard-plate rpg-wizard-plate--joueur' },
-        React.createElement(RpgGoldCounter, { cote: 'joueur', montant: 12, label: 'Votre or', prochainRevenu: 2 })))));
+        React.createElement(RpgGoldCounter, { cote: 'joueur', montant: 12, label: 'Votre or', prochainRevenu: rpgProchainRevenuOr(d) })))));
 
     const ecrin = document.querySelector('.rpg-wizard-plate .rpg-gold-counter');
     assert.ok(ecrin, 'l’écrin du coffre est rendu');
     const revenu = ecrin.querySelector('.rpg-gold-counter__revenu');
     assert.ok(revenu, 'la prévision est rendue par défaut, sans `afficherRevenu={false}`');
     assert.match(revenu.textContent, /Tour suivant : \+2 or/, 'le texte demandé est là');
-    assert.match(revenu.textContent, /de base/, 'la mention « de base » est conservée');
+    assert.doesNotMatch(revenu.textContent, /de base/, 'la prévision comprend les sources supplémentaires');
     // Les trois variantes restent dans le DOM : c'est la feuille qui choisit.
     for (const variante of ['long', 'court', 'portrait']) {
       assert.ok(ecrin.querySelector(`.rpg-gold-counter__revenu-${variante}`), `variante ${variante} présente`);
@@ -38,7 +40,11 @@ test('la prévision « Tour suivant : +N or » vit dans l’écrin du coffre', a
     assert.ok(ecrin.querySelector('.rpg-gold-counter__piece'), 'le coffre est dans l’écrin');
     assert.equal(ecrin.querySelector('.rpg-gold-counter__montant').textContent, '12');
     // L'accessibilité ne double pas l'annonce : elle reste sur l'écrin.
-    assert.match(ecrin.getAttribute('aria-label'), /prochain tour : \+2 or de base/);
+    assert.match(ecrin.getAttribute('aria-label'), /prochain tour : \+2 or, sources actives incluses/);
+    d.joueur.creatures = [];
+    await act(async () => root.render(React.createElement(RpgGoldCounter, { prochainRevenu: rpgProchainRevenuOr(d) })));
+    assert.match(document.querySelector('.rpg-gold-counter__revenu').textContent, /Tour suivant : \+1 or/,
+      'l’estimation affichée baisse quand la source sort du plateau');
   } finally {
     if (root) await act(async () => root.unmount());
     await vite.close();
