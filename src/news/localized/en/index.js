@@ -147,6 +147,14 @@ export const listings = {
     "category": "FILM & TV · NETFLIX",
     "readTime": "3 MIN READ"
   },
+  "/news/cinema/spider-man-beyond-the-spider-verse-bande-annonce-7-decembre": {
+    "title": "SPIDER-MAN",
+    "accent": "THE REAL TRAILER.",
+    "dek": "Sony Pictures posted the official trailer for “Spider-Man: Beyond the Spider-Verse” this 7 December: three minutes that set up Miles Morales’s choice ahead of the 18 June 2027 release.",
+    "imageAlt": "Official still from the “Spider-Man: Beyond the Spider-Verse” trailer: in the foreground, the masked Prowler of Earth-42; on the left, Miles Morales in costume, mid-leap in a colourful cityscape. © Sony Pictures Animation / Marvel.",
+    "category": "CINEMA · SONY PICTURES ANIMATION",
+    "readTime": "4 MIN READ"
+  },
   "/news/cinema/spider-man-beyond-the-spider-verse-teaser-6-decembre": {
     "title": "SPIDER-VERSE 3",
     "accent": "MILES AGAINST HIMSELF.",
@@ -194,6 +202,22 @@ export const listings = {
     "imageAlt": "Official Trinity poster: Gugu Mbatha-Raw and Richard Madden above a submarine, with the line “only on Netflix, December 1”. © Netflix / 20th Television.",
     "category": "FILM & TV · NETFLIX",
     "readTime": "3 MIN READ"
+  },
+  "/news/coral-island-switch-2-7-decembre": {
+    "title": "CORAL ISLAND",
+    "accent": "THE HANDHELD FARM.",
+    "dek": "Coral Island is finally out on Nintendo Switch 2 at $29.99 on the US eShop, with the free 1.4 “Kids Grow Up” update landing the same day on Steam, PS5 and Xbox Series X|S.",
+    "imageAlt": "Official Coral Island artwork: two farmers on a tropical beach, the town of Starlet Town and its residents behind them, and an underwater kingdom with fish and a mermaid in the foreground. © Stairway Games.",
+    "category": "GAMING · STAIRWAY GAMES",
+    "readTime": "4 MIN READ"
+  },
+  "/news/darktide-sisters-novitiate-7-decembre": {
+    "title": "DARKTIDE",
+    "accent": "THE FOURTH CLASS.",
+    "dek": "Warhammer 40,000: Darktide adds its fourth paid class this 7 December, the Sisters Novitiate: six Acts of Faith instead of a blitz, a Faith resource, and a Meltagun given to everyone in the free update.",
+    "imageAlt": "Official Sisters Novitiate artwork for Warhammer 40,000: Darktide: three armoured Sisters, weapons raised, in front of a wall of flame and sparks. © Games Workshop / Fatshark.",
+    "category": "GAMING · FATSHARK",
+    "readTime": "4 MIN READ"
   },
   "/news/dawn-of-war-4-acces-anticipe-30-novembre": {
     "title": "DAWN OF WAR 4",

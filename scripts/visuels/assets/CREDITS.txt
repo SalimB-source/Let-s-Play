@@ -223,3 +223,22 @@ cinema-spider-verse-3.jpg
     Visuel officiel du teaser « Location Found » de Spider-Man: Beyond the
     Spider-Verse (Miles Morales face au Prowler).
     © Sony Pictures Animation / Marvel. Source : marvel.com, 04.12.2026.
+
+Édition du 07.12.2026 (récapitulatif `make_social_3_actus_1207.py`, slides
+`make_social_actu_slides_1207.py`)
+-------------------------------------------------------------------------
+gaming-coral-island.jpg
+    Visuel officiel de Coral Island (Starlet Town, la plage et le royaume
+    sous-marin). © Stairway Games. Source : blog.stairwaygames.com, billet
+    d’annonce de la sortie Switch 2 du 07.12.2026.
+
+gaming-darktide-sisters.jpg
+    Visuel officiel de la classe Sisters Novitiate (trois Sœurs devant un mur
+    de flammes). © Games Workshop / Fatshark. Source : fatshark.se, billet de
+    présentation de la classe.
+
+cinema-spider-verse-trailer.jpg
+    Photogramme officiel de la bande-annonce de Spider-Man: Beyond the
+    Spider-Verse (Miles Morales face au Prowler de la Terre-42).
+    © Sony Pictures Animation / Marvel. Source : youtube.com,
+    Sony Pictures Entertainment, 07.12.2026.

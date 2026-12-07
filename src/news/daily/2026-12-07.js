@@ -1,0 +1,127 @@
+// Édition du 7 décembre 2026 : la journée est celle des sorties annoncées de
+// longue date. Coral Island arrive sur Nintendo Switch 2 avec la mise à jour
+// 1.4 « Kids Grow Up », Warhammer 40,000: Darktide accueille sa quatrième
+// classe payante, les Sisters Novitiate, et Sony Pictures Entertainment met en
+// ligne la première vraie bande-annonce de « Spider-Man: Beyond the
+// Spider-Verse ». Aucune actu tech solide n’a été publiée ce jour-là : nous
+// n’en fabriquons pas une pour équilibrer l’édition, et les faits des 2 au 5
+// décembre (NSA, OpenAI/Anthropic, Gemini) ne sont pas requalifiés en actus du
+// jour — voir les éditions qui les ont couverts à leur date.
+export const editionDate = "07.12.2026";
+export const editionIsoDate = "2026-12-07";
+export const dailyStories = {
+  "coral-island-switch-2-7-decembre": {
+    "accent": "LA FERME PORTABLE.",
+    "category": "GAMING · STAIRWAY GAMES",
+    "dek": "Coral Island est enfin disponible sur Nintendo Switch 2, à 29,99 $ sur l’eShop américain, avec la mise à jour gratuite 1.4 « Kids Grow Up » le même jour sur Steam, PS5 et Xbox Series X|S.",
+    "lead": "Le billet de Stairway Games accompagne la sortie du jour : c’est la première fois que le jeu de ferme tourne sur une console Nintendo, pas la première fois qu’il sort. La version Switch 2 embarque la mise à jour 1.4 dès le premier lancement.",
+    "intro": "Cet article s’appuie sur le billet officiel de Stairway Games, sur la fiche eShop de Nintendo et sur la bande-annonce de date du 19 novembre, consultés le 7 décembre 2026. Nous n’avons pas joué à cette version.",
+    "h2": "CE QUE LA VERSION SWITCH 2 PROMET",
+    "p1": "Stairway Games donne des chiffres plutôt qu’un discours. En solo comme en invité multijoueur, le jeu vise 40 images par seconde en mode portable et 60 en mode docké ; l’hôte d’une partie multijoueur, lui, reste à 30 images par seconde dans les deux modes. Le studio reconnaît que faire tourner un jeu de cette taille sur une console portable n’avait rien d’évident.",
+    "p2": "La fiche officielle de Nintendo complète le tableau : 16,7 Go d’espace requis, modes télévision, sur table et portable, un à quatre joueurs en ligne et cross-play. Le prix affiché sur l’eShop américain est de 29,99 $, sans réduction de lancement. Aucune version Switch première du nom n’est proposée.",
+    "quote": "Getting it to run on a handheld console was no small feat.",
+    "quoteBy": "STAIRWAY GAMES, BILLET DE SORTIE DU 7 DÉCEMBRE 2026 (TRADUCTION)",
+    "h2b": "LA MISE À JOUR 1.4, POUR TOUT LE MONDE",
+    "p3": "La mise à jour « Kids Grow Up » n’est pas réservée à la Switch 2 : elle arrive le même jour sur Steam, PlayStation 5 et Xbox Series X|S. Les enfants du joueur grandissent de bébé à adolescent, avec des centres d’intérêt — musique, sport, pâtisserie — qui influencent la suite, et les enfants du village, Archie et Zoe, grandissent aussi. Côté confort, Stairway ajoute des filtres de recettes par bonus et par goûts des habitants, des icônes au-dessus des personnages pour repérer qui saluer, une boutique repensée avec un onglet sac à dos, et des bourses de 20 emplacements supplémentaires, vendues jusqu’à trois chez Sam’s General Store.",
+    "p4": "Un point de méthode : le billet ne donne ni heure de déverrouillage mondiale ni prix hors États-Unis, et les clés Switch 2 promises aux contributeurs Kickstarter passent par BackerKit — le studio visait le 7 décembre pour les clés du jeu de base, les contenus additionnels pouvant arriver séparément. La question ouverte : une ferme aussi bavarde que Coral Island reste-t-elle lisible sur un écran de 8 pouces, ou le confort passe-t-il toujours par le dock ?",
+    "takeText": "Coral Island sort le 7 décembre 2026 sur Nintendo Switch 2, à 29,99 $ sur l’eShop américain, avec la mise à jour 1.4 « Kids Grow Up » incluse dès le premier lancement. Le jeu vise 40 images par seconde en portable et 60 docké, mais 30 images par seconde pour l’hôte multijoueur ; la mise à jour arrive le même jour et gratuitement sur Steam, PS5 et Xbox Series X|S.",
+    "title": "CORAL ISLAND",
+    "cover": "CORAL ISLAND · NINTENDO SWITCH 2",
+    "credit": "Visuel officiel de Coral Island publié par Stairway Games. © Stairway Games. Illustration promotionnelle, pas une capture de notre rédaction.",
+    "imageCredit": "Visuel officiel de Coral Island publié par Stairway Games. © Stairway Games. Illustration promotionnelle, pas une capture de notre rédaction.",
+    "imageAlt": "Visuel officiel de Coral Island : deux fermiers au milieu d’une plage tropicale, la ville de Starlet Town et ses habitants à l’arrière-plan, et un royaume sous-marin peuplé de poissons et d’une sirène au premier plan. © Stairway Games.",
+    "readTime": "4 MIN DE LECTURE",
+    "take": "À RETENIR",
+    "sourceDetail": "Consulter la source officielle",
+    "source": "Source officielle : STAIRWAY GAMES, billet « Coral Island Launches on Nintendo Switch 2 on December 7, 2026! » publié le 2026-11-19 et mis à jour pour la sortie du 7 décembre, complété par la fiche officielle du jeu sur nintendo.com et par la bande-annonce de date de sortie du 19 novembre 2026.",
+    "sourceName": "STAIRWAY GAMES",
+    "sourceUrl": "https://blog.stairwaygames.com/post/coral-island-launches-on-nintendo-switch-2-on-december-7-2026",
+    "sourceDate": "2026-12-07",
+    "image": "news/2026-12-07/coral-island-switch-2.jpg",
+    "thumbnail": "news/2026-12-07/coral-island-switch-2.jpg",
+    "date": "07.12.2026",
+    "sentiment": "positive",
+    "keywords": "CORAL ISLAND NINTENDO SWITCH 2 7 DÉCEMBRE 2026 STAIRWAY GAMES MISE À JOUR 1.4 KIDS GROW UP CROSS-PLAY 4 JOUEURS 29,99 $ 40 FPS 60 FPS 30 FPS HÔTE MULTIJOUEUR SAM’S GENERAL STORE BOURSES BACKERKIT",
+    "fallbackImage": "news/2026-12-07/gaming-coral-island-switch-2.svg"
+  },
+  "darktide-sisters-novitiate-7-decembre": {
+    "accent": "LA QUATRIÈME CLASSE.",
+    "category": "GAMING · FATSHARK",
+    "dek": "Warhammer 40,000: Darktide accueille ce 7 décembre sa quatrième classe payante, les Sisters Novitiate : six Actes de foi au lieu d’un blitz, une ressource de Foi, et un Meltagun offert à tous dans la mise à jour gratuite.",
+    "lead": "Fatshark publie ce 7 décembre la classe Sisters Novitiate sur PC, PlayStation 5, Xbox Series X|S et via le Game Pass, au prix de 11,99 $ ou 11,99 €. Le studio la présente comme la quatrième classe additionnelle de Darktide, après l’Ogryn, le Zealot et le Psyker, et l’accompagne d’une mise à jour gratuite pour tous les joueurs.",
+    "intro": "Cet article s’appuie sur le billet officiel de Fatshark, « New Darktide Class Revealed: The Sisters Novitiate Class is Coming to Darktide Dec 7 », sur sa fiche Steam et sur les deux vidéos publiées par la chaîne du studio, consultés le 7 décembre 2026. Nous n’avons pas joué la classe : aucune impression de jeu n’est formulée ici.",
+    "h2": "SIX ACTES DE FOI AU LIEU D’UN BLITZ",
+    "p1": "La rupture est dans la structure. Les Sisters Novitiate ne disposent ni d’un blitz ni d’une capacité de combat classiques : elles choisissent parmi six Actes de foi, dont seuls deux peuvent être équipés à la fois. Ces Actes consomment une réserve de Foi, que la joueuse ou le joueur alimente en combat par des Doctrines et des Pledges de l’arbre de talents — c’est cet arbre qui décide à la fois comment la Foi s’accumule et comment elle se dépense.",
+    "p2": "Fatshark cite le Neural Whip, l’Icon of Purity et plusieurs prières protectrices. La classe est décrite comme un soutien de première ligne : encaisser, affaiblir, contrôler le terrain et garder les alliés dans la mêlée. Elle arrive avec son arsenal : Condemnor Stakethrower, Ministorum Hand Flamer, Mace of the Righteous, Penitent Eviscerator, et une épée et un bouclier de Novitiate.",
+    "quote": "Faith must be proven.",
+    "quoteBy": "FATSHARK, BILLET DE PRÉSENTATION DE LA CLASSE (TRADUCTION)",
+    "h2b": "LE MELTAGUN POUR TOUT LE MONDE",
+    "p3": "La mise à jour qui accompagne la sortie n’est pas payante. Elle introduit le Meltagun, arme emblématique réclamée de longue date, utilisable par les Sisters Novitiate comme par le Veteran : « différentes mains, même dessein consacré », résume le studio. D’autres détails arriveront plus tard, sans calendrier précis.",
+    "p4": "L’édition Deluxe de la classe débloque le Cherub, un compagnon mécanique purement cosmétique qui volette autour de la Sœur. Un point de méthode : le billet ne donne ni heure de mise en ligne ni poids du téléchargement, et ne précise pas si les Actes de foi seront rééquilibrés après le lancement — Fatshark avait déjà publié une première présentation détaillée des talents le 27 novembre. La question ouverte : une classe qui joue le soutien trouve-t-elle sa place dans un jeu où la méta récompense surtout les dégâts ?",
+    "takeText": "Les Sisters Novitiate rejoignent Warhammer 40,000: Darktide le 7 décembre 2026 sur PC, PS5, Xbox Series X|S et Game Pass, pour 11,99 $ ou 11,99 € : six Actes de foi dont deux équipables, une Foi alimentée par Doctrines et Pledges, cinq armes propres à la classe. La mise à jour gratuite ajoute le Meltagun, partagé avec le Veteran.",
+    "title": "DARKTIDE",
+    "cover": "WARHAMMER 40,000: DARKTIDE · SISTERS NOVITIATE",
+    "credit": "Visuel officiel de la classe Sisters Novitiate publié par Fatshark. © Games Workshop / Fatshark. Illustration promotionnelle, pas une capture de notre rédaction.",
+    "imageCredit": "Visuel officiel de la classe Sisters Novitiate publié par Fatshark. © Games Workshop / Fatshark. Illustration promotionnelle, pas une capture de notre rédaction.",
+    "imageAlt": "Visuel officiel des Sisters Novitiate de Warhammer 40,000: Darktide : trois Sœurs en armure, armes au poing, devant un mur de flammes et d’étincelles. © Games Workshop / Fatshark.",
+    "readTime": "4 MIN DE LECTURE",
+    "take": "À RETENIR",
+    "sourceDetail": "Consulter la source officielle",
+    "source": "Source officielle : FATSHARK, billet « New Darktide Class Revealed: The Sisters Novitiate Class is Coming to Darktide Dec 7 » et mise à jour Steam de Warhammer 40,000: Darktide, consultés le 2026-12-07.",
+    "sourceName": "FATSHARK",
+    "sourceUrl": "https://www.fatshark.se/news/new-darktide-class-sisters-novitiate-coming-dec-7",
+    "sourceDate": "2026-12-07",
+    "image": "news/2026-12-07/darktide-sisters-novitiate.jpg",
+    "thumbnail": "news/2026-12-07/darktide-sisters-novitiate.jpg",
+    "date": "07.12.2026",
+    "sentiment": "positive",
+    "keywords": "WARHAMMER 40K DARKTIDE SISTERS NOVITIATE 7 DÉCEMBRE 2026 FATSHARK QUATRIÈME CLASSE 11,99 € ACTES DE FOI FOI DOCTRINES PLEDGES MELTAGUN VETERAN CONDEMNOR STAKETHROWER MINISTORUM HAND FLAMER CHERUB PS5 XBOX GAME PASS",
+    "fallbackImage": "news/2026-12-07/gaming-darktide-sisters-novitiate.svg"
+  },
+  "cinema/spider-man-beyond-the-spider-verse-bande-annonce-7-decembre": {
+    "accent": "LA VRAIE BANDE-ANNONCE.",
+    "category": "CINÉMA · SONY PICTURES ANIMATION",
+    "dek": "Sony Pictures a mis en ligne ce 7 décembre la bande-annonce officielle de « Spider-Man: Beyond the Spider-Verse », trois minutes qui posent le choix de Miles Morales avant la sortie du 18 juin 2027.",
+    "lead": "Après un teaser de 27 secondes le 4 décembre, Sony Pictures Entertainment publie ce 7 décembre la première bande-annonce complète du troisième volet animé : trois minutes et deux secondes, mises en ligne le matin, qui donnent enfin un aperçu du film attendu le 18 juin 2027.",
+    "intro": "Cet article s’appuie sur la bande-annonce publiée par Sony Pictures Entertainment le 7 décembre 2026 et sur sa description officielle, ainsi que sur la reprise de Marvel Entertainment. Nous n’avons vu que ces images, et aucune information de coulisses non publiée.",
+    "h2": "CE QUE MONTRE LA BANDE-ANNONCE",
+    "p1": "Le trailer s’ouvre sur des images de famille : Jefferson, le père de Miles, raconte qu’il aimait son fils avant même sa naissance. Puis le ton se durcit. Miguel O’Hara, Spider-Man 2099, prévient que Miles « devait être l’un des nôtres » et lui promet de lui rendre ce qu’on lui a pris ; ailleurs, il assène que si Miles sauve son père, « nous pourrions tout perdre ».",
+    "p2": "Le cœur de la séquence est la rencontre avec l’autre Miles : celui de la Terre-42, devenu le Prowler, dans un monde où son père est mort. « Je suis Miles Morales. Et toi, tu es qui ? » répond le double masqué, avant de corriger la prononciation de son nom — « c’est Morales, j’ai eu un B en espagnol » — et de lancer : « ce que font les héros, c’est mourir ». Gwen, de son côté, avoue simplement que son meilleur ami lui manque.",
+    "quote": "You gotta make a choice. Or the choice makes you.",
+    "quoteBy": "SONY PICTURES ENTERTAINMENT, BANDE-ANNONCE OFFICIELLE (TRADUCTION)",
+    "h2b": "CE QUE LE STUDIO CONFIRME, ET CE QU’IL TAIT",
+    "p3": "La description officielle présente Beyond the Spider-Verse comme « le premier film d’animation tourné pour l’IMAX » et rappelle la date du 18 juin 2027. Le film reste réalisé par Bob Persichetti et Justin K. Thompson, sur un scénario de Phil Lord, Christopher Miller et Dave Callaham. Le casting réunit Shameik Moore, Hailee Steinfeld, Oscar Isaac, Brian Tyree Henry, Issa Rae, Jason Schwartzman, Nicolas Cage, Daniel Kaluuya, Mahershala Ali et Liev Schreiber.",
+    "p4": "Deux précisions de méthode : la description porte la mention « credits not final », donc la liste peut encore bouger, et aucune classification MPA n’est annoncée à ce stade. Le film a déjà connu une avant-première en salle le 4 décembre : la mise en ligne du 7 décembre est une mise à disposition, pas une première mondiale. La question ouverte : trois minutes suffisent-elles à rassurer après quatre ans d’attente ?",
+    "takeText": "Sony Pictures Entertainment a publié le 7 décembre 2026 la bande-annonce officielle de « Spider-Man: Beyond the Spider-Verse », longue de 3 min 02, après un teaser de 27 secondes le 4 décembre. On y voit Miles Morales traqué par la Spider Society de Miguel O’Hara et confronté au Prowler de la Terre-42 ; le film sort le 18 juin 2027 et se présente comme le premier film d’animation tourné pour l’IMAX.",
+    "title": "SPIDER-MAN",
+    "cover": "SPIDER-MAN: BEYOND THE SPIDER-VERSE · BANDE-ANNONCE",
+    "credit": "Photogramme officiel de la bande-annonce de « Spider-Man: Beyond the Spider-Verse » publiée par Sony Pictures Entertainment le 7 décembre 2026. © Sony Pictures Animation / Marvel. Image promotionnelle, pas une capture de notre rédaction.",
+    "imageCredit": "Photogramme officiel de la bande-annonce de « Spider-Man: Beyond the Spider-Verse » publiée par Sony Pictures Entertainment le 7 décembre 2026. © Sony Pictures Animation / Marvel. Image promotionnelle, pas une capture de notre rédaction.",
+    "imageAlt": "Photogramme officiel de la bande-annonce de « Spider-Man: Beyond the Spider-Verse » : au premier plan, le Prowler masqué de la Terre-42 ; à gauche, Miles Morales en tenue, en plein saut dans un décor urbain coloré. © Sony Pictures Animation / Marvel.",
+    "readTime": "4 MIN DE LECTURE",
+    "take": "À RETENIR",
+    "sourceDetail": "Consulter la source officielle",
+    "source": "Source officielle : SONY PICTURES ENTERTAINMENT, bande-annonce « Spider-Man: Beyond the Spider-Verse – Official Trailer » mise en ligne le 2026-12-07, complétée par la reprise de MARVEL Entertainment publiée le même jour.",
+    "sourceName": "SONY PICTURES ENTERTAINMENT",
+    "sourceUrl": "https://www.youtube.com/watch?v=pDFKv81BxFU",
+    "sourceDate": "2026-12-07",
+    "image": "news/2026-12-07/spider-verse-3-trailer.jpg",
+    "thumbnail": "news/2026-12-07/spider-verse-3-trailer.jpg",
+    "date": "07.12.2026",
+    "sentiment": "positive",
+    "keywords": "SPIDER-MAN BEYOND THE SPIDER-VERSE BANDE-ANNONCE OFFICIELLE 7 DÉCEMBRE 2026 SONY PICTURES ANIMATION MILES MORALES PROWLER TERRE-42 MIGUEL O’HARA SPIDER SOCIETY GWEN 18 JUIN 2027 IMAX",
+    "fallbackImage": "news/2026-12-07/cinema-spider-verse-3-trailer.svg"
+  },
+};
+export const dailyNewsListing = Object.entries(dailyStories).map(([key, story]) => ({
+  to: `/news/${key}`, image: story.thumbnail, poster: story.thumbnail, fallbackImage: story.fallbackImage,
+  alt: story.imageAlt, imageCredit: story.imageCredit, badge: story.category,
+  kicker: `${story.date} · ${story.sourceName}`, title: `${story.title} ${story.accent}`,
+  excerpt: story.dek, read: 'LIRE L’ARTICLE', sentiment: story.sentiment, keywords: story.keywords,
+}));
+export const gamingNews = dailyNewsListing.filter((s) => !s.to.startsWith('/news/cinema/') && !s.to.startsWith('/news/tech/'));
+export const dailySeoEntries = Object.fromEntries(Object.entries(dailyStories).map(([key, story]) => [
+  `/news/${key}`, { title: `${story.title} ${story.accent} — Let’s Play`, description: story.dek,
+    image: story.thumbnail, type: 'article', published: editionIsoDate,
+    section: key.startsWith('cinema/') ? 'Actualités cinéma' : key.startsWith('tech/') ? 'Actualités tech' : 'Actualités gaming' },
+]));
