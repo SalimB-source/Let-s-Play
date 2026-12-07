@@ -27,6 +27,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { callProvider, detectLlm } from './llm.mjs';
 import { LOCALIZED_FIELDS, REVIEW_LISTING_FIELDS } from '../../src/news/localized/index.js';
+import { dossierSlugs, getDossier } from '../../src/dossiersData.js';
 
 export const TRANSLATE_LANGS = ['en', 'ar'];
 
@@ -122,6 +123,158 @@ export async function translateStory(story, lang, llm = detectLlm()) {
   } catch (error) {
     return { fields: null, reason: error.message };
   }
+}
+
+
+// ------------------------------------------------------------------ dossiers
+
+// Un dossier n’a pas la forme d’une actu : son corps est une suite de blocs
+// (section, encadré sombre, statistique). Le prompt ne fournit donc que les
+// TEXTES, à plat et numérotés, et la réponse est recomposée dans la structure
+// française — le traducteur ne peut ni ajouter un bloc, ni en retirer un.
+const DOSSIER_STYLE = `${STYLE}
+
+Spécificités d’un dossier :
+- « *texte* » encadre un titre d’œuvre (jeu, film, émission) : recopie-le tel quel, avec ses astérisques.
+- Les titres « h1 » et « h2 » sont donnés en deux lignes : rends exactement deux lignes, la seconde garde son astérisque final.
+- Les libellés de statistique (« statLabel », « statFoot ») restent courts et en capitales ; « | » marque un retour à la ligne, conserve-le.
+- Ne traduis jamais un nom propre de jeu, de studio ou de personne.`;
+
+function flattenDossier(dossier) {
+  const texts = {};
+  const put = (key, value) => { if (typeof value === 'string' && value.trim()) texts[key] = value; };
+  put('eyebrow', dossier.eyebrow);
+  put('dek', dossier.dek);
+  put('videoTitle', dossier.videoTitle);
+  put('videoNote', dossier.videoNote);
+  ['dossier', 'section', 'meta'].forEach((k) => put(`label.${k}`, dossier.label?.[k]));
+  ['kicker', 'title', 'button', 'note'].forEach((k) => put(`sidebar.${k}`, dossier.sidebar?.[k]));
+  (dossier.byline || []).forEach((line, i) => put(`byline.${i}`, line));
+  ['kicker', 'lead'].forEach((k) => put(`intro.${k}`, dossier.intro?.[k]));
+  (dossier.intro?.ps || []).forEach((p, i) => put(`intro.${i}`, p));
+  (dossier.h1 || []).forEach((line, i) => put(`h1.${i}`, line));
+  (dossier.chapters || []).forEach(([, , label], i) => put(`chapter.${i}`, label));
+  (dossier.blocks || []).forEach((block, i) => {
+    ['kicker', 'quote'].forEach((k) => put(`block.${i}.${k}`, block[k]));
+    (block.h2 || []).forEach((line, j) => put(`block.${i}.h2.${j}`, line));
+    (block.ps || []).forEach((p, j) => put(`block.${i}.p.${j}`, p));
+    if (block.stat) {
+      (block.stat.label || []).forEach((line, j) => put(`block.${i}.statLabel.${j}`, line));
+      put(`block.${i}.statFoot`, block.stat.foot);
+    }
+  });
+  put('take.eyebrow', dossier.take?.eyebrow);
+  (dossier.take?.h2 || []).forEach((line, i) => put(`take.h2.${i}`, line));
+  put('take.p', dossier.take?.p);
+  put('next.kicker', dossier.next?.kicker);
+  (dossier.next?.h2 || []).forEach((line, i) => put(`next.h2.${i}`, line));
+  put('next.label', dossier.next?.label);
+  return texts;
+}
+
+/** Contrôle d’un dossier traduit : mêmes clés, textes non vides, pas de HTML. */
+function validateDossier(translated, source) {
+  const problems = [];
+  for (const key of Object.keys(source)) {
+    const value = translated[key];
+    if (typeof value !== 'string' || !value.trim()) { problems.push(`${key} manquant`); continue; }
+    if (/[<>]/.test(value)) problems.push(`${key} : HTML non autorisé`);
+    if (key.includes('h1') || key.includes('h2')) {
+      if (!value.startsWith('*')) problems.push(`${key} : ligne d’accent sans astérisque`);
+    }
+  }
+  if (Object.keys(translated).length > Object.keys(source).length) problems.push('clés en trop');
+  return problems;
+}
+
+/** Recompose la structure d’un dossier à partir des textes traduits. */
+export function rebuildDossier(dossier, texts) {
+  const out = {};
+  const pick = (key, fallback) => (typeof texts[key] === 'string' && texts[key].trim() ? texts[key] : fallback);
+  out.eyebrow = pick('eyebrow', dossier.eyebrow);
+  out.dek = pick('dek', dossier.dek);
+  out.videoTitle = pick('videoTitle', dossier.videoTitle);
+  out.videoNote = pick('videoNote', dossier.videoNote);
+  out.label = {
+    dossier: pick('label.dossier', dossier.label.dossier),
+    section: pick('label.section', dossier.label.section),
+    meta: pick('label.meta', dossier.label.meta),
+  };
+  out.sidebar = { ...dossier.sidebar };
+  ['kicker', 'title', 'button', 'note'].forEach((k) => { if (dossier.sidebar?.[k]) out.sidebar[k] = pick(`sidebar.${k}`, dossier.sidebar[k]); });
+  if (dossier.byline) out.byline = dossier.byline.map((line, i) => pick(`byline.${i}`, line));
+  out.intro = {
+    kicker: pick('intro.kicker', dossier.intro.kicker),
+    lead: pick('intro.lead', dossier.intro.lead),
+    ps: (dossier.intro.ps || []).map((p, i) => pick(`intro.${i}`, p)),
+  };
+  out.h1 = (dossier.h1 || []).map((line, i) => pick(`h1.${i}`, line));
+  out.chapters = (dossier.chapters || []).map(([, , label], i) => pick(`chapter.${i}`, label));
+  out.blocks = (dossier.blocks || []).map((block, i) => {
+    const next = { ...block };
+    ['kicker', 'quote'].forEach((k) => { if (block[k]) next[k] = pick(`block.${i}.${k}`, block[k]); });
+    if (block.h2) next.h2 = block.h2.map((line, j) => pick(`block.${i}.h2.${j}`, line));
+    if (block.ps) next.ps = block.ps.map((p, j) => pick(`block.${i}.p.${j}`, p));
+    if (block.stat) next.stat = {
+      ...block.stat,
+      label: (block.stat.label || []).map((line, j) => pick(`block.${i}.statLabel.${j}`, line)),
+      foot: pick(`block.${i}.statFoot`, block.stat.foot),
+    };
+    return next;
+  });
+  out.take = {
+    eyebrow: pick('take.eyebrow', dossier.take.eyebrow),
+    h2: (dossier.take.h2 || []).map((line, i) => pick(`take.h2.${i}`, line)),
+    p: pick('take.p', dossier.take.p),
+  };
+  out.next = {
+    ...dossier.next,
+    kicker: pick('next.kicker', dossier.next.kicker),
+    h2: (dossier.next.h2 || []).map((line, i) => pick(`next.h2.${i}`, line)),
+    label: pick('next.label', dossier.next.label),
+  };
+  return out;
+}
+
+/** Traduit un dossier vers une langue. Résout avec les champs, ou `null`. */
+export async function translateDossier(dossier, lang, llm = detectLlm()) {
+  if (!llm) return { fields: null, reason: 'pas de clé IA configurée' };
+  const source = flattenDossier(dossier);
+  if (!source.dek || !source.lead) return { fields: null, reason: 'dossier source incomplet' };
+  try {
+    const raw = await callProvider(llm, `Langue cible : ${LANG_NAMES[lang]}.\n\nTraduis les textes de ce dossier. Renvoie un objet JSON dont les clés sont EXACTEMENT celles fournies.\n\n${JSON.stringify(source, null, 2)}`, DOSSIER_STYLE);
+    const translated = extractJson(raw);
+    const kept = {};
+    for (const key of Object.keys(source)) {
+      if (typeof translated[key] === 'string') kept[key] = translated[key].trim().replace(/\s+/g, ' ');
+    }
+    const problems = validateDossier(kept, source);
+    if (problems.length) return { fields: null, reason: `réponse refusée (${problems.slice(0, 2).join('; ')})` };
+    return { fields: rebuildDossier(dossier, kept), reason: null };
+  } catch (error) {
+    return { fields: null, reason: error.message };
+  }
+}
+
+/** Écrit le contenu traduit d’un dossier (`<lang>/dossiers/<slug>.js`). */
+export function writeDossierTranslation(root, slug, lang, fields) {
+  if (!TRANSLATE_LANGS.includes(lang) || !fields) return null;
+  const dir = path.join(root, 'src/news/localized', lang, 'dossiers');
+  ensureDir(dir);
+  const file = path.join(dir, `${slug}.js`);
+  const body = `// Traduction ${lang} du dossier /dossiers/${slug} — générée par \`npm run news:translate\`.\n// Ne pas éditer à la main : relancer la commande.\nconst fields = ${JSON.stringify(fields, null, 2)};\nexport default fields;\n`;
+  fs.writeFileSync(file, body);
+  return path.relative(root, file);
+}
+
+/** Vrai si le dossier a déjà sa traduction dans cette langue. */
+export function hasDossierTranslation(root, slug, lang) {
+  return fs.existsSync(path.join(root, 'src/news/localized', lang, 'dossiers', `${slug}.js`));
+}
+
+/** Dossiers, du plus récent au plus ancien (ordre du hub). */
+export function dossierCatalog() {
+  return dossierSlugs.map((slug) => getDossier(slug)).filter(Boolean);
 }
 
 // ------------------------------------------------------------------ écriture

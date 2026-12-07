@@ -66,7 +66,11 @@ export function normalizeArticleKey(key) {
     }
   }
   value = value.replace(/^\/+/, '').replace(/\/+$/, '');
-  if (!value.startsWith('news/') && !value.startsWith('reviews/')) value = `news/${value}`;
+  // Les dossiers ont leurs propres fichiers (`localized/<langue>/dossiers/`) :
+  // les préfixer en `news/` casserait la correspondance.
+  if (!value.startsWith('news/') && !value.startsWith('reviews/') && !value.startsWith('dossiers/')) {
+    value = `news/${value}`;
+  }
   return `/${value}`;
 }
 

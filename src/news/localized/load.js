@@ -14,6 +14,7 @@
 
 import { SITE_LANG } from '../../i18n/languages.js';
 import { registerBody, registerListings, getBodyTranslation } from './index.js';
+import { registerDossier, getDossierTranslation } from './dossiers.js';
 import { registerTrailerTranslations } from '../../articleTrailers.js';
 
 export const TRANSLATED_LANGS = ['en', 'ar'];
@@ -29,6 +30,13 @@ const listingLoaders = {
 const bodyModules = {
   ...import.meta.glob(['./en/**/*.js', '!./en/media/**', '!./en/index.js']),
   ...import.meta.glob(['./ar/**/*.js', '!./ar/media/**', '!./ar/index.js']),
+};
+
+// Contenu des dossiers : un fichier par langue et par dossier, chargé seulement
+// quand le lecteur ouvre CE dossier dans CETTE langue.
+const dossierModules = {
+  ...import.meta.glob(['./en/dossiers/*.js', '!./en/dossiers/index.js']),
+  ...import.meta.glob(['./ar/dossiers/*.js', '!./ar/dossiers/index.js']),
 };
 
 // Phrases éditoriales des blocs vidéo (note, crédit, mention d'absence).
@@ -115,6 +123,43 @@ export function loadArticleBody(key, lang) {
     });
   bodyPromises.set(id, promise);
   return promise;
+}
+
+/**
+ * Charge le contenu traduit d’un dossier. Résout avec les champs, ou `null` si
+ * le dossier n’a pas (encore) de traduction dans cette langue.
+ */
+const dossierPromises = new Map();
+
+export function loadDossierBody(slug, lang) {
+  if (!lang || lang === SITE_LANG || !slug) return Promise.resolve(null);
+  const cached = getDossierTranslation(slug, lang);
+  if (cached) return Promise.resolve(cached);
+
+  const id = `${lang}:${slug}`;
+  if (dossierPromises.has(id)) return dossierPromises.get(id);
+
+  const loader = dossierModules[`./${lang}/dossiers/${slug}.js`];
+  if (!loader) return Promise.resolve(null);
+
+  const promise = loader()
+    .then((module) => {
+      const fields = module.default || module.fields || null;
+      if (fields) registerDossier(lang, slug, fields);
+      return fields;
+    })
+    .catch((error) => {
+      console.warn(`[i18n] traduction "${lang}" du dossier ${slug} illisible : ${error.message}`);
+      return null;
+    });
+  dossierPromises.set(id, promise);
+  return promise;
+}
+
+/** Vrai si le fichier existe pour ce dossier (sans le charger). */
+export function hasDossierBody(slug, lang) {
+  if (!lang || lang === SITE_LANG || !slug) return false;
+  return Boolean(dossierModules[`./${lang}/dossiers/${slug}.js`]);
 }
 
 /** Vrai si le fichier de corps existe pour cet article (sans le charger). */

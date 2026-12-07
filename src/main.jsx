@@ -81,17 +81,9 @@ const CurrentNews = lazy(() => import('./pages/CurrentNews'));
 const Reviews = lazy(() => import('./pages/Reviews'));
 const TestArticle = lazy(() => import('./pages/TestArticle'));
 const Dossiers = lazy(() => import('./pages/Dossiers'));
+const DossierPage = lazy(() => import('./pages/DossierPage'));
 const DzDev = lazy(() => import('./pages/DzDev'));
 const DzDevHicosoft = lazy(() => import('./pages/DzDevHicosoft'));
-const DossierSouls = lazy(() => import('./pages/DossierSouls'));
-const DossierGoya = lazy(() => import('./pages/DossierGoya'));
-const DossierComicCon = lazy(() => import('./pages/DossierComicCon'));
-const DossierAwards = lazy(() => import('./pages/DossierAwards'));
-const DossierPlayStation1 = lazy(() => import('./pages/DossierPlayStation1'));
-const DossierGenerations = lazy(() => import('./pages/DossierGenerations'));
-const DossierXbox360 = lazy(() => import('./pages/DossierXbox360'));
-const DossierPlayStation2 = lazy(() => import('./pages/DossierPlayStation2'));
-const DossierSamsungS85F = lazy(() => import('./pages/DossierSamsungS85F'));
 const Search = lazy(() => import('./pages/Search'));
 const QuizzesPage = lazy(() => import('./quizzes/QuizzesPage'));
 const QuizPage = lazy(() => import('./quizzes/QuizPage'));
@@ -265,15 +257,15 @@ function App() {
             <Route path="/dossiers" element={<Dossiers />} />
             <Route path="/dz-dev" element={<DzDev />} />
             <Route path="/dz-dev/hicosoft" element={<DzDevHicosoft />} />
-            <Route path="/dossiers/pourquoi-les-souls" element={<DossierSouls />} />
-            <Route path="/dossiers/goya-hicosoft" element={<DossierGoya />} />
-            <Route path="/dossiers/games-comic-con-dzair" element={<DossierComicCon />} />
-            <Route path="/dossiers/let-play-awards-2025" element={<DossierAwards />} />
-            <Route path="/dossiers/heritage-playstation-1" element={<DossierPlayStation1 />} />
-            <Route path="/dossiers/choc-generations-gaming" element={<DossierGenerations />} />
-            <Route path="/dossiers/20-ans-xbox-360" element={<DossierXbox360 />} />
-            <Route path="/dossiers/25-ans-playstation-2" element={<DossierPlayStation2 />} />
-            <Route path="/dossiers/samsung-s85f-gta-6" element={<DossierSamsungS85F />} />
+            <Route path="/dossiers/pourquoi-les-souls" element={<DossierPage slug="pourquoi-les-souls" />} />
+            <Route path="/dossiers/goya-hicosoft" element={<DossierPage slug="goya-hicosoft" />} />
+            <Route path="/dossiers/games-comic-con-dzair" element={<DossierPage slug="games-comic-con-dzair" />} />
+            <Route path="/dossiers/let-play-awards-2025" element={<DossierPage slug="let-play-awards-2025" />} />
+            <Route path="/dossiers/heritage-playstation-1" element={<DossierPage slug="heritage-playstation-1" />} />
+            <Route path="/dossiers/choc-generations-gaming" element={<DossierPage slug="choc-generations-gaming" />} />
+            <Route path="/dossiers/20-ans-xbox-360" element={<DossierPage slug="20-ans-xbox-360" />} />
+            <Route path="/dossiers/25-ans-playstation-2" element={<DossierPage slug="25-ans-playstation-2" />} />
+            <Route path="/dossiers/samsung-s85f-gta-6" element={<DossierPage slug="samsung-s85f-gta-6" />} />
             <Route path="/search" element={<Search />} />
             {/* Quizz gaming : grille + quizz du jour (`/quizz`), partie par
                 slug, alias anglais `/quiz` comme `/calendar` pour le

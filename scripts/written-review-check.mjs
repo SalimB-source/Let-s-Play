@@ -281,6 +281,29 @@ for (const lang of ['en', 'ar']) {
   }
 }
 
+// Un test pas encore traduit ne laisse jamais une page vide : il s’affiche en
+// français, avec la mention « Version française », et garde sa carte dans la
+// liste. C’est le contrat des actus, appliqué aux tests écrits.
+for (const lang of ['en', 'ar']) {
+  // Deux cas : un test à la une (carte de la page Tests) et un test qui n’a
+  // jamais eu de traduction (aucune carte à la une, mais sa page existe).
+  for (const untranslated of ['phantom-blade-zero', 'marvel-tokon', 'wolverine']) {
+    const page = new JSDOM(renderReviewPage(`/reviews/${untranslated}`, lang)).window.document;
+    const notice = page.querySelector('.article-lang');
+    assert.ok(notice, `${lang} / ${untranslated} : bandeau de langue présent`);
+    assert.ok(notice.classList.contains('article-lang--french'), `${lang} / ${untranslated} : bandeau « version française »`);
+    assert.ok(page.querySelector('.article-hero h1'), `${lang} / ${untranslated} : le test est bien rendu`);
+    assert.ok(page.querySelector('.article-body .article-lead'), `${lang} / ${untranslated} : le corps est lisible`);
+    assert.equal(page.querySelector('.review-translation-status'), null, `${lang} / ${untranslated} : plus d’écran « traduction indisponible »`);
+    const listing = new JSDOM(renderReviewPage('/reviews', lang)).window.document;
+    assert.equal(listing.querySelector('.written-review-pending'), null, `${lang} / ${untranslated} : aucune carte en attente`);
+    if (untranslated === 'phantom-blade-zero') {
+      assert.ok(listing.querySelector(`.written-review-link[href="/reviews/${untranslated}"]`),
+        `${lang} / ${untranslated} : la carte à la une reste dans la liste`);
+    }
+  }
+}
+
 // La review vidéo est visible depuis Actus et dans le test existant, dans les
 // trois langues. Le lien horodaté et celui de la vidéo complète sont distincts.
 const videoText = {
@@ -451,4 +474,4 @@ delete globalThis.window;
 delete globalThis.document;
 delete globalThis.IS_REACT_ACT_ENVIRONMENT;
 
-console.log('Reviews Rayman, Phantom Blade Zero, Ace Combat 8 et MW4 : cartes, traductions, review vidéo dans Actus, bandes-annonces, galeries, crédits, SEO et recherche OK.');
+console.log('Reviews Rayman, Phantom Blade Zero, Ace Combat 8 et MW4 : cartes homogènes, traductions, repli français des tests non traduits, review vidéo dans Actus, bandes-annonces, vidéos officielles, galeries, crédits, SEO et recherche OK.');
