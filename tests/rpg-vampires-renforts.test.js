@@ -11,10 +11,18 @@ import { pastillesPourCarte } from '../src/games/effetIcons.js';
 
 const renforts = [
   ['messagere-des-cendres', 'braise', 1, 1, 1, 'commune', ['rapidite']],
-  ['garde-du-voile', 'tenebres', 1, 1, 2, 'commune', ['defenseur']],
+  ['garde-du-voile', 'tenebres', 3, 0, 3, 'commune', ['defenseur']],
   ['rodeuse-des-tombes', 'tenebres', 2, 2, 1, 'inhabituelle', ['infiltration']],
   ['sentinelle-du-brasier', 'braise', 2, 1, 3, 'inhabituelle', ['volDeVie', 'defenseur']],
 ];
+
+test('Garde du voile : coût 3, statistiques 0/3 et capacités conservées', () => {
+  const carte = cardById('garde-du-voile');
+  assert.deepEqual([carte.cost, carte.atk, carte.def], [3, 0, 3]);
+  assert.equal(carte.defenseur, true);
+  assert.equal(carte.activation.nom, 'Écueil');
+  assert.deepEqual(carte.activation.effet, { type: 'contresort', cible: 'creature' });
+});
 
 function duel() {
   const d = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], rng: () => 0.9 });
@@ -30,7 +38,7 @@ function poser(d, cote, id) {
   return resultat.entite;
 }
 
-test('quatre Vampires illustrés renforcent les coûts 1 et 2, sans Embuscade', () => {
+test('quatre Vampires illustrés renforcent les coûts 1 à 3, sans Embuscade', () => {
   assert.equal(RPG_CREATURE_CARDS.length, 138);
   for (const [id, element, cost, atk, def, rarity, capacites] of renforts) {
     const carte = cardById(id);

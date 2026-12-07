@@ -555,7 +555,7 @@ export const RPG_CREATURE_CARDS = [
   {
     id: 'garde-du-voile', name: 'Garde du voile',
     activation: { nom: 'Écueil', cible: 'aucune', uneFoisParMatch: true, effet: { type: 'contresort', cible: 'creature' } },
-    element: 'tenebres', cost: 1, atk: 1, def: 2, rarity: 'commune',
+    element: 'tenebres', cost: 3, atk: 0, def: 3, rarity: 'commune',
     typeLine: 'Créature — Humain et Vampire', art: 'garde-du-voile',
     defenseur: true,
     text: 'Défenseur — Peut attaquer les créatures de mêlée et les sites légendaires éveillés, jamais le sorcier adverse ; les créatures adverses doivent le viser en priorité si elles le peuvent.',
