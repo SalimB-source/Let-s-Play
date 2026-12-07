@@ -2,13 +2,9 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import '../video-review-feature.css';
 import { useLanguage } from '../i18n/LanguageContext';
-import { getTest, scoreLabel } from '../reviewsData';
+import { scoreLabel } from '../reviewsData';
 import { reviewCopy } from '../reviewCopy';
 import ReviewVideo from './ReviewVideo';
-
-// Dernier test vidéo éditorialisé : une bande-annonce d'un test écrit plus
-// récent ne remplace pas la review. Le lien mène au test existant.
-const featuredReview = getTest('rayman-legends-retold');
 
 const copyByLanguage = {
   fr: {
@@ -34,7 +30,7 @@ const copyByLanguage = {
   },
 };
 
-export default function FeaturedVideoReview() {
+export default function FeaturedVideoReview({ featuredReview }) {
   const { lang } = useLanguage();
   const copy = copyByLanguage[lang] || copyByLanguage.fr;
   const written = reviewCopy(lang);

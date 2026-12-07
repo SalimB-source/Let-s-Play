@@ -143,8 +143,9 @@ try {
       assert.equal(await feature.locator('.video-review-feature-link').getAttribute('href'), `${base}reviews/rayman-legends-retold`);
       const writtenCards = await page.locator('.written-review-link').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
       assert.deepEqual(writtenCards, [
-        'rayman-legends-retold', 'phantom-blade-zero', 'ace-combat-8-wings-of-theve', 'call-of-duty-modern-warfare-4',
-      ].map((slug) => `${base}reviews/${slug}`), 'les quatre tests écrits restent accessibles');
+        'phantom-blade-zero', 'ace-combat-8-wings-of-theve', 'call-of-duty-modern-warfare-4',
+      ].map((slug) => `${base}reviews/${slug}`), 'les autres tests écrits restent accessibles, sans carte Rayman en double');
+      assert.equal(await page.locator('.video-review-feature').count(), 1, 'un seul bandeau Rayman');
       assert.ok(await feature.evaluate((element) => element.compareDocumentPosition(document.querySelector('.written-review-list')) & Node.DOCUMENT_POSITION_FOLLOWING),
         'le bandeau est placé avant les tests écrits');
       assert.ok((await feature.boundingBox()).y < height, 'le bandeau est visible dès le haut de la page Tests');

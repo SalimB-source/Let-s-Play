@@ -42,8 +42,12 @@ const shortReviewVideo = {
   score: 8.5,
 };
 
-// Tests écrits de la rédaction : le plus récent en premier, sans masquer les
-// précédents. La portée de chaque note et le crédit visuel restent explicites.
+// Dernier test vidéo éditorialisé : une bande-annonce d'un test écrit plus
+// récent ne remplace pas la review. Le bandeau garde le lien vers le test écrit.
+const featuredVideoReview = getTest('rayman-legends-retold');
+
+// Tests écrits de la rédaction : le plus récent en premier. Le test déjà mis
+// en avant en vidéo est masqué dans la grille pour éviter une carte en double.
 const writtenReviewFeatures = [
   {
     slug: 'rayman-legends-retold',
@@ -89,7 +93,7 @@ export default function Reviews(){
   const listingsReady = useArticleListingsReady(lang);
   const featuredReviews = writtenReviewFeatures.flatMap((feature) => {
     const review = getTest(feature.slug);
-    if (!review) return [];
+    if (!review || (featuredVideoReview?.reviewVideo && feature.slug === featuredVideoReview.slug)) return [];
     // Un test sans traduction garde sa carte en français (bandeau affiché sur
     // la page du test) : la liste ne perd jamais une entrée.
     return [localizeReviewFeature(feature, review, lang) || { ...feature, review }];
@@ -135,44 +139,48 @@ export default function Reviews(){
   return (
     <>
       {/* Test vidéo à la une, puis tests écrits ; le short et les dossiers restent ci-dessous. */}
-      {featuredReviews.length > 0 && (
+      {(featuredVideoReview?.reviewVideo || featuredReviews.length > 0) && (
         <section className="written-review-section wrap" id="test-a-la-une" data-reveal>
           <div className="written-review-heading">
             <p className="eyebrow"><span className="live-dot" /> {written.eyebrow}</p>
             <h1>{written.title} <em>{written.titleAccent}</em></h1>
           </div>
-          <FeaturedVideoReview />
-          <div className="section-label written-review-list-label"><span><b>{written.written}</b> / {written.featured}</span><span>{written.latest} · {getTest(featuredReviews[0].slug).date}</span></div>
-          <div className="written-review-list">
-            {featuredReviews.map(({ slug, review, kicker, credit, detail, scoreScope }) => review ? (
-              <article className="written-review-card" key={slug}>
-                <Link className="written-review-link" to={review.route}>
-                  <div className="written-review-image">
-                    <img src={review.image} alt={review.alt} style={review.imagePosition ? { objectPosition: review.imagePosition } : undefined} />
-                    <span className="written-review-image-credit">{written.officialVisual} · {credit}</span>
-                    <span className="written-review-score" aria-label={`${review.localized ? scoreScope : scoreScope === 'Note du jeu' ? written.gameScore : written.campaignScore} : ${scoreLabel(review.score, lang)} ${written.outOfTen}`}>
-                      <small>{written.ourScore}</small>
-                      <strong>{scoreLabel(review.score, lang)}<i>/10</i></strong>
-                    </span>
-                  </div>
-                  <div className="written-review-copy">
-                    <span className="written-review-kicker">{kicker}</span>
-                    <h2>{review.headingName}</h2>
-                    <p>{review.excerpt}</p>
-                    <div className="written-review-meta">
-                      <span>{review.byline}</span>
-                      <span>{detail} · {review.readTime} {written.readLabel}</span>
-                    </div>
-                    <span className="written-review-read">{written.read} <Arrow /></span>
-                  </div>
-                </Link>
-              </article>
-            ) : (
-              <article className="written-review-card written-review-pending" key={slug} role="status" aria-busy={!listingsReady}>
-                {listingsReady ? written.unavailable : written.loading}
-              </article>
-            ))}
-          </div>
+          <FeaturedVideoReview featuredReview={featuredVideoReview} />
+          {featuredReviews.length > 0 && (
+            <>
+              <div className="section-label written-review-list-label"><span><b>{written.written}</b> / {written.featured}</span><span>{written.latest} · {getTest(featuredReviews[0].slug).date}</span></div>
+              <div className="written-review-list">
+                {featuredReviews.map(({ slug, review, kicker, credit, detail, scoreScope }) => review ? (
+                  <article className="written-review-card" key={slug}>
+                    <Link className="written-review-link" to={review.route}>
+                      <div className="written-review-image">
+                        <img src={review.image} alt={review.alt} style={review.imagePosition ? { objectPosition: review.imagePosition } : undefined} />
+                        <span className="written-review-image-credit">{written.officialVisual} · {credit}</span>
+                        <span className="written-review-score" aria-label={`${review.localized ? scoreScope : scoreScope === 'Note du jeu' ? written.gameScore : written.campaignScore} : ${scoreLabel(review.score, lang)} ${written.outOfTen}`}>
+                          <small>{written.ourScore}</small>
+                          <strong>{scoreLabel(review.score, lang)}<i>/10</i></strong>
+                        </span>
+                      </div>
+                      <div className="written-review-copy">
+                        <span className="written-review-kicker">{kicker}</span>
+                        <h2>{review.headingName}</h2>
+                        <p>{review.excerpt}</p>
+                        <div className="written-review-meta">
+                          <span>{review.byline}</span>
+                          <span>{detail} · {review.readTime} {written.readLabel}</span>
+                        </div>
+                        <span className="written-review-read">{written.read} <Arrow /></span>
+                      </div>
+                    </Link>
+                  </article>
+                ) : (
+                  <article className="written-review-card written-review-pending" key={slug} role="status" aria-busy={!listingsReady}>
+                    {listingsReady ? written.unavailable : written.loading}
+                  </article>
+                ))}
+              </div>
+            </>
+          )}
         </section>
       )}
 

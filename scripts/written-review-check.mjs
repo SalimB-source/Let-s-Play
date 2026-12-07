@@ -146,11 +146,11 @@ for (const image of ['reviews/phantom-blade-zero.webp', ...phantomGallery.items.
   assert.ok(fs.statSync(path.join(root, 'public', image)).size > 0, `image absente : ${image}`);
 }
 assert.ok(fs.existsSync(path.join(root, 'public/screenshots/phantom-blade-zero/credits.md')));
-assert.equal(cards[0]?.getAttribute('href'), '/reviews/rayman-legends-retold', 'Rayman est à la une');
-assert.equal(cards[1]?.getAttribute('href'), phantomRoute, 'Phantom reste visible');
-assert.equal(cards[2]?.getAttribute('href'), aceRoute, 'Ace reste visible');
-assert.equal(cards[3]?.getAttribute('href'), route, 'MW4 reste visible');
-const phantomCard = cards[1];
+assert.equal(cards.length, 3, 'les trois autres tests restent dans la grille');
+assert.equal(cards[0]?.getAttribute('href'), phantomRoute, 'Phantom reste visible');
+assert.equal(cards[1]?.getAttribute('href'), aceRoute, 'Ace reste visible');
+assert.equal(cards[2]?.getAttribute('href'), route, 'MW4 reste visible');
+const phantomCard = cards[0];
 assert.match(phantomCard.textContent, /CHAFT.*RÉDACTEUR EN CHEF/);
 assert.match(phantomCard.textContent, /8,5\s*\/10/);
 assert.match(phantomCard.textContent, /S-GAME.*PLAYSTATION/);
@@ -202,11 +202,14 @@ assert.ok(getArticleGallery(raymanSlug).items.every(({ src }) => src.startsWith(
 assert.ok(raymanGallery.items.every(({ src }) => src.startsWith('screenshots/rayman-legends-retold/')));
 assert.equal(normalizeArticleKey(raymanRoute), raymanRoute);
 assert.equal(normalizeArticleKey(`/news/${raymanSlug}`), `/news/${raymanSlug}`);
-const raymanCard = cards[0];
-assert.match(raymanCard.textContent, /CHAFT.*RÉDACTEUR EN CHEF/);
-assert.match(raymanCard.textContent, /9\s*\/10/);
-assert.match(raymanCard.textContent, /UBISOFT/);
-assert.match(raymanCard.querySelector('.written-review-score').getAttribute('aria-label'), /Note du jeu/);
+const raymanFeature = listing.querySelector('.video-review-feature');
+assert.ok(raymanFeature, 'le bandeau Rayman reste présent');
+assert.equal(listing.querySelectorAll('.video-review-feature').length, 1, 'un seul bandeau vidéo');
+assert.equal(listing.querySelectorAll(`.written-review-link[href="${raymanRoute}"]`).length, 0, 'la carte Rayman en double est masquée');
+assert.equal(raymanFeature.querySelector('.video-review-feature-link').getAttribute('href'), raymanRoute, 'le test écrit reste accessible');
+assert.match(raymanFeature.textContent, /CHAFT.*RÉDACTEUR EN CHEF/);
+assert.match(raymanFeature.textContent, /9\s*\/10/);
+assert.match(raymanFeature.textContent, /UBISOFT/);
 const raymanArticle = new JSDOM(renderReviewPage(raymanRoute)).window.document;
 assert.match(raymanArticle.querySelector('h1').textContent, /RAYMAN LEGENDS RETOLD/);
 assert.match(raymanArticle.querySelector('.review-test-context').textContent, /clé.*3 décembre 2026/i);
@@ -224,7 +227,7 @@ for (const query of ['Rayman Legends Retold', 'Chaft', 'رايمان']) {
 assert.ok(fs.readFileSync(path.join(root, 'public/sitemap.xml'), 'utf8').includes(`${raymanRoute}</loc>`));
 
 // Les fichiers et métadonnées doivent être chargés pour de vrai, sans repli
-// français dans le corps, la carte, la galerie ni la vidéo.
+// français dans le corps, les métadonnées, la galerie ni la vidéo.
 for (const lang of ['en', 'ar']) {
   assert.equal(hasArticleBody(raymanRoute, lang), true, `${lang} : fichier du test présent`);
   await loadArticleListings(lang);
@@ -256,11 +259,13 @@ for (const lang of ['en', 'ar']) {
     assert.notEqual(galleryInLanguage.items[i].caption, raymanGallery.items[i].caption);
   }
   const translatedListing = new JSDOM(renderReviewPage('/reviews', lang)).window.document;
-  const translatedCard = translatedListing.querySelector(`.written-review-link[href="${raymanRoute}"]`);
-  assert.ok(translatedCard, `${lang} : la carte traduite est rendue`);
-  assert.equal(translatedCard.querySelector('.written-review-copy > p').textContent, listingFields.dek);
-  assert.equal(translatedCard.querySelector('img').alt, listingFields.imageAlt);
-  assert.match(translatedCard.textContent, /9\s*\/10/);
+  assert.equal(translatedListing.querySelector(`.written-review-link[href="${raymanRoute}"]`), null,
+    `${lang} : pas de carte Rayman en double`);
+  const translatedBanner = translatedListing.querySelector('.video-review-feature');
+  assert.ok(translatedBanner, `${lang} : le bandeau Rayman reste présent`);
+  assert.equal(translatedBanner.querySelector('.video-review-feature-link').getAttribute('href'), raymanRoute);
+  assert.match(translatedBanner.textContent, /9\s*\/10/);
+  assert.equal(translatedFeature.review.alt, listingFields.imageAlt);
   const translatedArticle = new JSDOM(renderReviewPage(raymanRoute, lang)).window.document;
   assert.equal(translatedArticle.querySelector('.article-lead').textContent, fields.lead);
   assert.equal(translatedArticle.querySelector('.article-dek').textContent, fields.dek);
@@ -272,7 +277,7 @@ for (const lang of ['en', 'ar']) {
   assert.equal(searchTextFor(searchResult, lang).description, listingFields.dek);
   if (lang === 'ar') {
     assert.match(translatedArticle.querySelector('.article-lead').textContent, /[\u0600-\u06FF]/);
-    assert.match(translatedCard.querySelector('h2').textContent, /[\u0600-\u06FF]/);
+    assert.match(translatedFeature.review.headingName, /[\u0600-\u06FF]/);
   }
   const frenchWords = /\b(le|la|les|du|des|une|dans|pour|avec|sur|est|sont|qui|que|aux|cette|ces|nous|vous|après|avant)\b|[àâçéèêëîïôûùœ]/i;
   for (const selector of ['.article-hero', '.article-body', '.article-aside-test']) {
@@ -320,7 +325,9 @@ for (const lang of ['fr', 'en', 'ar']) {
   assert.ok(feature.children[1].matches('.video-review-feature-copy'), 'le texte et le verdict suivent la vidéo');
   assert.ok(feature.compareDocumentPosition(reviews.querySelector('.written-review-list')) & 4,
     'la review vidéo précède les cartes de tests écrits');
-  assert.equal(reviews.querySelectorAll('.written-review-card').length, 4, 'les quatre cartes écrites restent visibles');
+  assert.equal(reviews.querySelectorAll('.written-review-card').length, 3, 'les trois autres cartes écrites restent visibles');
+  assert.equal(reviews.querySelectorAll(`.written-review-link[href="${raymanRoute}"]`).length, 0, 'aucune carte Rayman en double');
+  assert.equal(reviews.querySelectorAll('.video-review-feature').length, 1, 'un seul bandeau Rayman');
   assert.equal(feature.querySelector('.review-video-poster img').getAttribute('loading'), 'eager', 'l’affiche à la une est chargée sans attendre');
   assert.match(feature.textContent, expected.kicker);
   assert.match(feature.textContent, expected.byline);
