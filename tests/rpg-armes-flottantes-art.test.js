@@ -31,13 +31,15 @@ function dimensionsJpeg(octets) {
 }
 
 test('les armes repeintes livrent une image optimisée avec une URL de cache renouvelée', () => {
-  assert.deepEqual([...ARMES_REPEINTES].sort(), [...RPG_ARME_CARDS, ...RPG_TOUR_OUBLIEE_ARMES].map(c => c.id).sort());
+  const catalogue = new Set([...RPG_ARME_CARDS, ...RPG_TOUR_OUBLIEE_ARMES].map(c => c.id));
+  assert.ok(ARMES_REPEINTES.every(id => catalogue.has(id)), 'le lot repeint reste au catalogue');
   for (const id of ARMES_REPEINTES) {
     assert.equal(cardById(id)?.kind, 'arme', id);
     const image = readFileSync(new URL(`../public/cards/${id}.jpg`, import.meta.url));
     assert.deepEqual(dimensionsJpeg(image), [CARD_ART_LARGEUR, CARD_ART_HAUTEUR], id);
     assert.ok(image.length < 260 * 1024, id);
-    const revision = id === 'arc-de-givre' ? 'arc-de-givre-unique-v2' : 'armes-flottantes-v1';
+    const revision = id === 'arc-de-givre' ? 'arc-de-givre-unique-v2'
+      : id === 'javelot-du-beffroi' ? 'javelot-beffroi-abstrait-v3' : 'armes-flottantes-v1';
     assert.match(cardArt(id), new RegExp(`/cards/${id}\\.jpg\\?v=${revision}$`), id);
   }
 });

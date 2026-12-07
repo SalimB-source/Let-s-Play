@@ -2978,12 +2978,13 @@ const RPG_ARME_CARDS_ARCHIVES = [
     rarity: 'commune',
     bonus: { atk: 0, def: 2 },
     donne: { esquive: true },
+    arrivee: { type: 'soin-creatures', cible: 'creature-amie', amount: 1 },
     // Le Lien de Bouchra : la cuirasse couvre un cran de plus (+0/+4), rien
     // de plus — le texte ne dit que la différence. Le CUMUL d'Esquive
     // (8 % de base + 8 % imprimés + 8 % de l’arme = 24 % sur la guerrière) est une règle générale du
     // mot-clé, portée par la fiche de base et par `recalculerEsquive`.
     lien: { ancre: 'bouchra-guerriere-des-cretes', bonus: { atk: 0, def: 4 } },
-    text: 'Arme (À distance) — Le porteur gagne +0/+2 et Esquive. Avec Bouchra, guerrière des crêtes en jeu : +0/+4 au lieu de +0/+2.',
+    text: 'Arme (À distance) — Le porteur gagne +0/+2 et Esquive. À l’arrivée : soigne son porteur de 1 PV. Avec Bouchra, guerrière des crêtes en jeu : +0/+4 au lieu de +0/+2.',
     flavor: 'Le sel tient mieux que le fer quand le fer chauffe.',
   },
   {
@@ -2996,9 +2997,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
 
     rarity: 'commune',
     bonus: { atk: 2, def: 0 },
-    activation: { nom: 'Lancer du beffroi', cible: 'ennemi', uneFoisParPresence: true,
-      effet: { type: 'degats', cible: 'creature', amount: 1 } },
-    text: 'Arme (À distance) — Le porteur gagne +2/+0. Une fois par créature : inflige 1 dégât à une créature adverse ciblée.',
+    text: 'Arme (À distance) — Le porteur gagne +2/+0.',
     flavor: 'Il ne vise pas l’homme. Il vise la fenêtre derrière lui.',
   },
   {
@@ -3092,7 +3091,8 @@ const RPG_ARME_CARDS_ARCHIVES = [
 
     rarity: 'mythique',
     bonus: { atk: 2, def: 2 },
-    text: 'Arme (Mêlée) — Le porteur gagne +2/+2.',
+    porteurMeurt: { type: 'gain-or', amount: 1 },
+    text: 'Arme (Mêlée) — Le porteur gagne +2/+2. À la mort du porteur : gagnez 1 or.',
     flavor: 'La mère des pistes ne ferme jamais la porte : elle la laisse derrière elle.',
   },
   {
@@ -3172,7 +3172,8 @@ const RPG_ARME_CARDS_ARCHIVES = [
     element: 'sable', kind: 'arme', cost: 2, rarity: 'rare',
     typeLine: 'Arme — Lunette', bonus: { atk: 0, def: 1 },
     donne: { clairvoyance: true },
-    text: 'Arme — Le porteur gagne +0/+1 et Clairvoyance : il peut viser les créatures avec Infiltration, leur riposter et empêche les créatures avec Envol de frapper directement son sorcier.',
+    arrivee: { type: 'pioche-defausse', pioche: 1, defausse: 1 },
+    text: 'Arme — Le porteur gagne +0/+1 et Clairvoyance. À l’arrivée : piochez puis défaussez une carte.',
     flavor: 'Même dans la brume, son œil trouve la silhouette cachée.',
   },
   {

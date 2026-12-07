@@ -221,7 +221,7 @@ const CARD_ART_CACHE_VERSIONS = {
   'takouba-des-pistes': 'armes-flottantes-v1',
   'sandales-de-tislit': 'armes-flottantes-v1',
   'cuirasse-de-sel': 'armes-flottantes-v1',
-  'javelot-du-beffroi': 'armes-flottantes-v1',
+  'javelot-du-beffroi': 'javelot-beffroi-abstrait-v3',
   'licou-du-chien-de-sable': 'armes-flottantes-v1',
   'harnais-du-mehari': 'armes-flottantes-v1',
   'masque-du-guetteur': 'armes-flottantes-v1',

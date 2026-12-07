@@ -143,12 +143,11 @@ test('la Cuirasse de sel donne +0/+3 et Esquive contre les attaques comme contre
   assert.equal(porteur.pv, 2, 'à 25 %, l’Esquive échoue et la magie retire ses 3 points');
 });
 
-test('le Javelot du beffroi donne +2/+0 et un lancer activé, pas Attaque ciblée', () => {
+test('le Javelot du beffroi donne +2/+0 sans effet activé ni Attaque ciblée', () => {
   const javelot = armeById('javelot-du-beffroi');
   assert.deepEqual(javelot.bonus, { atk: 2, def: 0 });
   assert.equal(javelot.donne?.coupRapide, undefined);
-  assert.equal(javelot.activation.uneFoisParTour, true);
-  assert.equal(javelot.activation.effet.amount, 1);
+  assert.equal(javelot.activation, undefined);
 });
 
 // ── Le Licou du chien de sable ──────────────────────────────────────────────

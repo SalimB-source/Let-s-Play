@@ -988,7 +988,7 @@ export function rpgMobaCiblesArme(duel, side, sourceId) {
     || duel.defausseEnAttente || duel.siteEnAttente || duel.renfortChoixEnAttente
     || duel.annonce || duel.boualemEnAttente || duel[side].manaChoixEnAttente) return [];
   const source = duel[side].creatures.find(e => e.id === sourceId);
-  if (!['marteau-du-tonnerre', 'javelot-du-beffroi'].includes(source?.arme?.carteId) || !rpgPeutActiverArme(duel, side, sourceId)) return [];
+  if (source?.arme?.carteId !== 'marteau-du-tonnerre' || !rpgPeutActiverArme(duel, side, sourceId)) return [];
   if (MOBA_SIDES.some(c => duel[c].creatures.some(e => !combatAudite(e) || !equipementAudite(e) || !caleAuditee(duel, c, e)))) return [];
   return rpgCiblesArmeLegales(duel, side, sourceId);
 }
