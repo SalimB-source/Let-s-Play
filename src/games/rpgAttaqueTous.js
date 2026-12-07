@@ -1,10 +1,6 @@
-/** « Attaquer avec tous » : la vague de frappes directes du combat individuel.
- * Une créature prête qui n'a plus aucune cible atteignable n'a qu'une action
- * légale — frapper le sorcier. Quand toutes les créatures prêtes sont dans ce
- * cas (champ adverse vide, ou peuplé de volantes et d'infiltrées hors de
- * portée), la vague peut partir d'un seul geste. Dès qu'une seule créature
- * adverse reste atteignable, la vague n'a plus lieu d'être : on garde le
- * combat contre l'atteignable. */
+/** « Attaquer avec tous » enchaîne des combats individuels, sans contourner
+ * les cibles légales ni les priorités Défenseur. Le plan est recalculé avant
+ * chaque déclaration : une cible morte ne bloque pas le reste de la vague. */
 import { rpgPeutAttaquer } from './rpgDuel.js';
 import { rpgCiblesIndividuellesClassique } from './rpgCombatIndividuelClassique.js';
 import { rpgMobaCiblesIndividuelles } from './rpgMobaAttaqueIndividuelle.js';
@@ -21,12 +17,21 @@ export function rpgVagueDirecteClassique(duel, cote) {
   });
 }
 
-/** La vague est-elle proposée ? Il faut au moins une créature prête, et aucune
- * créature prête ne doit conserver une cible atteignable. */
+/** Une attaque automatique par créature prête : frappe directe si légale,
+ * sinon première cible légale dans l’ordre du champ (Défenseur prioritaire
+ * compris). Les créatures sans aucune attaque légale sont laissées au repos. */
+export function rpgPlanAttaqueTousClassique(duel, cote) {
+  if (!duel || duel.moba || !duel[cote]?.creatures) return [];
+  return duel[cote].creatures.flatMap((entite) => {
+    if (!rpgPeutAttaquer(entite)) return [];
+    const choix = rpgCiblesIndividuellesClassique(duel, cote, entite.id);
+    if (choix.directe) return [{ id: entite.id, cibleId: null }];
+    return choix.cibles.length ? [{ id: entite.id, cibleId: choix.cibles[0] }] : [];
+  });
+}
+
 export function rpgAttaqueTousDisponible(duel, cote) {
-  const prets = (duel?.[cote]?.creatures ?? []).filter((entite) => rpgPeutAttaquer(entite));
-  if (!prets.length) return false;
-  return rpgVagueDirecteClassique(duel, cote).length === prets.length;
+  return rpgPlanAttaqueTousClassique(duel, cote).length > 0;
 }
 
 /** Même règle en Conquête, voie par voie : chaque créature prête dont aucune
@@ -44,10 +49,34 @@ export function rpgVagueDirecteMoba(duel, side) {
   });
 }
 
-/** La vague est-elle proposée en Conquête ? Comme en duel classique, il faut
- * que TOUTES les créatures prêtes n'aient plus rien d'atteignable. */
-export function rpgAttaqueTousMobaDisponible(duel, side) {
-  const prets = (duel?.[side]?.creatures ?? []).filter((entite) => rpgPeutAttaquer(entite));
-  if (!prets.length) return false;
-  return rpgVagueDirecteMoba(duel, side).length === prets.length;
+/** Même choix en Conquête, dans une voie active de l’attaquant. La priorité
+ * Défenseur est lue dans chaque voie, sans inventer de frappe hors voie. */
+export function rpgPlanAttaqueTousMoba(duel, cote) {
+  if (!duel?.moba || !duel[cote]?.creatures) return [];
+  return duel[cote].creatures.flatMap((entite) => {
+    if (!rpgPeutAttaquer(entite)) return [];
+    const options = mobaVoiesCombat(duel.moba, entite.mobaLane).map((voie) => ({
+      voie, choix: rpgMobaCiblesIndividuelles(duel, cote, entite.id, voie),
+    }));
+    const directe = options.find(({ choix }) => choix.directe);
+    if (directe) return [{ id: entite.id, cibleId: null, voie: directe.voie }];
+    const cible = options.find(({ choix }) => choix.cibles.length);
+    return cible ? [{ id: entite.id, cibleId: cible.choix.cibles[0], voie: cible.voie }] : [];
+  });
+}
+
+export function rpgAttaqueTousMobaDisponible(duel, cote) {
+  return rpgPlanAttaqueTousMoba(duel, cote).length > 0;
+}
+
+/** Revalider les attaquants encore en file, dans leur ordre initial. On saute
+ * ceux devenus incapables d’attaquer, sans annuler les suivants ni ajouter
+ * une créature arrivée après le lancement de la vague. */
+export function rpgProchaineAttaqueTous(duel, cote, ids = []) {
+  const plan = duel?.moba ? rpgPlanAttaqueTousMoba(duel, cote) : rpgPlanAttaqueTousClassique(duel, cote);
+  for (const id of ids) {
+    const attaque = plan.find((candidate) => candidate.id === id);
+    if (attaque) return attaque;
+  }
+  return null;
 }
