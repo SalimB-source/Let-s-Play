@@ -2846,7 +2846,7 @@ test('Guetteur counts its controller turns, earns one gold then draws without la
   const voies = duel.moba.lanes.map(l => ({ ...l.hp }));
   rpgFinDeTour(duel);
   const deck = duel.joueur.deck.length; const wizard = duel.sorcier.pv;
-  const or = duel.joueur.or, revenu = (duel.joueur.toursRevenuOr + 1) % 2 ? 1 : 2;
+  const or = duel.joueur.or, revenu = 1;
   rpgFinDeTour(duel);
   assert.equal(watch.heures, null); assert.equal(duel.joueur.deck.length, deck - 2);
   assert.equal(duel.joueur.or, or + revenu + 1);
@@ -2864,7 +2864,7 @@ test('two Guetteurs in the same lane each earn gold and draw without conquering 
   first.heures.restants = second.heures.restants = 1;
   mobaInfliger(duel.moba, 'joueur', 'left', 8);
   rpgFinDeTour(duel); const deck = duel.joueur.deck.length;
-  const or = duel.joueur.or, revenu = (duel.joueur.toursRevenuOr + 1) % 2 ? 1 : 2;
+  const or = duel.joueur.or, revenu = 1;
   rpgFinDeTour(duel);
   assert.equal(mobaVoie(duel.moba, 'left').hp.sorcier, 2);
   assert.ok(!mobaVoie(duel.moba, 'left').conqueredBy);
@@ -2883,7 +2883,7 @@ test('Guetteur cannot win by ringing and does not stop the other Guetteur’s re
   first.heures.restants = second.heures.restants = 1;
   mobaInfliger(duel.moba, 'joueur', 'center', 30); mobaInfliger(duel.moba, 'joueur', 'right', 8);
   rpgFinDeTour(duel); const deck = duel.joueur.deck.length;
-  const or = duel.joueur.or, revenu = (duel.joueur.toursRevenuOr + 1) % 2 ? 1 : 2;
+  const or = duel.joueur.or, revenu = 1;
   rpgFinDeTour(duel);
   assert.ok(!duel.moba.winner); assert.ok(!duel.fin?.gagnant);
   assert.equal(duel.joueur.deck.length, deck - 3);
@@ -2939,7 +2939,7 @@ test('opposing Guetteur earns gold and draws during an authoritative turn transi
   mobaInfliger(duel.moba, 'sorcier', 'right', 10); mobaInfliger(duel.moba, 'sorcier', 'left', 8);
   assert.equal(terminerEtPasser(duel, 'sorcier').ok, true);
   const deck = duel.sorcier.deck.length; const wizard = duel.joueur.pv;
-  const or = duel.sorcier.or, revenu = (duel.sorcier.toursRevenuOr + 1) % 2 ? 1 : 2;
+  const or = duel.sorcier.or, revenu = 1;
   const voies = duel.moba.lanes.map(l => ({ ...l.hp }));
   assert.equal(terminerEtPasser(duel, 'joueur').ok, true);
   assert.ok(!duel.moba.winner); assert.ok(!duel.fin?.gagnant);

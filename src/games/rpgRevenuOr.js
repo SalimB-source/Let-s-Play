@@ -1,12 +1,32 @@
-import { rpgNumeroTour } from './rpgInvocation.js';
+import { duelCardById } from './rpgCards.js';
 
-/** Revenu de base au prochain tour personnel, sans compter les sites ou effets.
- * En PvP la vue du second siège inverse les noms de camp mais pas le numéro. */
+export const RPG_REVENU_OR_BASE = 1;
+
+/** Revenu au prochain début de tour, avant le retrait des compteurs d’Heures.
+ * Un site qui s’éveillera à ce moment-là ne produit donc pas encore d’or.
+ * Lecture seule : aucun compteur de production ni état du duel n’est modifié. */
+export function rpgProchainRevenuSiteOr(entite) {
+  const config = duelCardById(entite.carteId)?.site;
+  if (!entite.siteEveille || entite.pv <= 0 || !config?.orParTour) return 0;
+  const prochain = (entite.toursProductionOr ?? 0) + 1;
+  return prochain % (config.intervalleOr ?? 1) === 0 ? config.orParTour : 0;
+}
+
+/** Prime d’Heures déjà programmée pour le prochain tour (ex. Guetteur).
+ * Comme le moteur, les anciennes sauvegardes du Guetteur lisent sa fiche. */
+function prochainGainHeuresOr(entite) {
+  if (entite.pv <= 0 || !entite.heures || entite.heures.restants > 1) return 0;
+  const carte = duelCardById(entite.carteId);
+  if (carte?.kind === 'site') return 0;
+  const final = carte?.id === 'guetteur-du-beffroi' ? carte.arrivee.effetFinal : entite.heures.effet;
+  const effets = Array.isArray(final) ? final : (final ? [final] : []);
+  return effets.reduce((total, effet) => total + (effet.type === 'gain-or'
+    ? Math.max(0, Math.floor(Number(effet.amount) || 0)) : 0), 0);
+}
+
+/** Revenu prévu à plateau inchangé : base, sources actives et primes d’Heures.
+ * Les gains conditionnels (combat, sacrifice, mort, activation…) sont exclus. */
 export function rpgProchainRevenuOr(duel, cote = 'joueur') {
-  const compteur = duel[cote].toursRevenuOr;
-  if (compteur != null) return (compteur + 1) % 2 ? 1 : 2;
-  const numeroAvantProchainTour = rpgNumeroTour(duel) + (duel.tour === cote ? 1 : 0);
-  const coteInitial = duel.siege === 'sorcier' ? (cote === 'joueur' ? 'sorcier' : 'joueur') : cote;
-  const toursPasses = coteInitial === 'joueur' ? Math.ceil(numeroAvantProchainTour / 2) : Math.floor(numeroAvantProchainTour / 2);
-  return (toursPasses + 1) % 2 ? 1 : 2;
+  return RPG_REVENU_OR_BASE + (duel[cote]?.creatures ?? [])
+    .reduce((total, entite) => total + rpgProchainRevenuSiteOr(entite) + prochainGainHeuresOr(entite), 0);
 }

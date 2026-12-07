@@ -8,7 +8,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Types de cartes',
     cardIds: ['tislit-des-aures', 'tin-hinan'],
     title: 'Des cartes à jouer, aucun terrain',
-    text: 'Le deck contient 30 cartes sans terrain. Chaque camp gagne une pièce à son premier tour, deux au deuxième, puis alterne 1 et 2 pièces par tour ; il conserve les pièces non dépensées. Le coût imprimé des cartes se paie en or ; sacrifier une créature rapporte 1 pièce si son coût imprimé est de 0 à 4, 2 pièces pour 5 ou 6 et 3 pièces à partir de 7 ; un site rapporte 1 pièce, et tuer une créature ennemie rapporte 1 à 3 pièces selon son coût. Vous pouvez invoquer plusieurs créatures par tour, tant que vous pouvez payer leur coût et avez de la place. Il n’y a plus de retour de carte au deck pour invoquer ; créatures et héros occupent le champ de bataille et combattent ; une magie produit son effet puis rejoint le cimetière. Un héros est donc une carte à part dans la collection, mais une créature en jeu.',
+    text: 'Le deck contient 30 cartes sans terrain. Chaque camp gagne 1 pièce au début de chacun de ses tours ; il conserve les pièces non dépensées. Le coût imprimé des cartes se paie en or ; sacrifier une créature rapporte 1 pièce si son coût imprimé est de 0 à 4, 2 pièces pour 5 ou 6 et 3 pièces à partir de 7 ; un site rapporte 1 pièce, et tuer une créature ennemie rapporte 1 à 3 pièces selon son coût. Vous pouvez invoquer plusieurs créatures par tour, tant que vous pouvez payer leur coût et avez de la place. Il n’y a plus de retour de carte au deck pour invoquer ; créatures et héros occupent le champ de bataille et combattent ; une magie produit son effet puis rejoint le cimetière. Un héros est donc une carte à part dans la collection, mais une créature en jeu.',
   },
   {
     id: 'armes',
@@ -162,7 +162,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Capacités des créatures',
     cardIds: ['takouba-des-pistes'],
     title: 'Infiltration contourne les Défenseurs',
-    text: 'Le Takouba des pistes confère Infiltration : son porteur ignore la priorité des Défenseurs et frappe sans riposte, sauf face à Clairvoyance. Seules les créatures avec Infiltration ou Clairvoyance peuvent le viser en combat ; les sorts ne peuvent pas le cibler tant qu’il a Infiltration, même les sorts alliés. Les zones et les effets de créature restent possibles. Elle perd Infiltration dès la déclaration de sa première attaque, qui conserve ces avantages. Un nouvel effet peut la lui accorder de nouveau. Une Tour ou la Lunette du guetteur confère Clairvoyance.',
+    text: 'Le Takouba des pistes confère Infiltration : son porteur ignore la priorité des Défenseurs et frappe sans riposte, sauf face à Clairvoyance. Seules les créatures avec Infiltration ou Clairvoyance peuvent le viser en combat ; les sorts ne peuvent pas le cibler tant qu’il a Infiltration, même les sorts alliés. Les effets activés ne peuvent pas non plus la cibler. Les zones, arrivées et morts restent possibles. Elle perd Infiltration dès la déclaration de sa première attaque, qui conserve ces avantages. Un nouvel effet peut la lui accorder de nouveau. Une Tour ou la Lunette du guetteur confère Clairvoyance.',
   },
   {
     id: 'a-distance',
