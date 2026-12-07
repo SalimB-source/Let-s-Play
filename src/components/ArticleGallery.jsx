@@ -19,6 +19,9 @@ const pad = (value) => String(value).padStart(2, '0');
 // items [{ src, alt, caption, full? }] et credit (ligne de mention sous la
 // grille). Avec trois visuels ou plus, la première capture s'étale sur toute
 // la largeur ; les suivantes se partagent la ligne en deux colonnes.
+// `layout: 'columns'` (dossiers et tests) change la règle : toutes les captures
+// restent en deux colonnes, et une capture orpheline (nombre impair) occupe
+// seule la dernière ligne, sans case vide.
 //
 // Chaque capture est cliquable : elle ouvre la visionneuse (lightbox), qui
 // affiche le visuel en grand, sans recadrage, avec sa légende et un compteur.
@@ -101,9 +104,11 @@ export default function ArticleGallery({ label, meta, kind = 'captures', layout,
 
   const current = isOpen ? items[openIndex] : null;
   const headingWord = kind === 'visuals' ? text('visuals', 'VISUELS') : text('captures', 'CAPTURES');
+  const layoutClass = layout === 'portrait' ? ' article-gallery-portrait'
+    : layout === 'columns' ? ' article-gallery-columns' : '';
 
   return (
-    <figure className={`article-gallery${layout === 'portrait' ? ' article-gallery-portrait' : ''}`}>
+    <figure className={`article-gallery${layoutClass}`}>
       <div className="section-label">
         <span><b>{headingWord}</b> / {label}</span>
         {meta ? <span>{meta}</span> : null}
