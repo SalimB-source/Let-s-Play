@@ -22,6 +22,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { JSDOM } from 'jsdom';
+import fs from 'node:fs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = path.join(root, 'node_modules', '.cache', 'gallery-lightbox-smoke');
@@ -46,7 +47,7 @@ globalThis.localStorage = dom.window.localStorage;
 Object.defineProperty(globalThis, 'navigator', { value: dom.window.navigator, configurable: true });
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
-const { React, ArticleGallery, articleGalleries, renderGallery } = await import(
+const { React, ArticleGallery, articleGalleries, renderGallery, dossierSlugs, getDossier, gameTests } = await import(
   path.join(outDir, 'gallery-lightbox-smoke.js')
 );
 const { createRoot } = await import('react-dom/client');
@@ -175,6 +176,65 @@ await click(lightbox());
 ok('un clic sur le fond ferme', !lightbox());
 check('le défilement est rendu une fois de plus', doc.body.style.overflow, '');
 
+/* ------------------------------------------ 4 bis. repli de qualité d'image */
+
+console.log('\n[4 bis] Une qualité absente : on descend la chaîne, jamais de trou\n');
+
+const CHAINED = {
+  label: 'S85F OLED',
+  items: [{
+    src: 'https://i.ytimg.com/vi/xMb0k-M425s/maxres1.jpg',
+    sources: [
+      'https://i.ytimg.com/vi/xMb0k-M425s/maxres1.jpg',
+      'https://i.ytimg.com/vi/xMb0k-M425s/sd1.jpg',
+      'https://i.ytimg.com/vi/xMb0k-M425s/hq1.jpg',
+    ],
+    alt: 'Photogramme de l’épisode au showroom Samsung',
+    caption: '01 / Le S85F OLED 77 pouces',
+  }],
+};
+// Le banc d'essai ne charge aucune image réseau : on simule ce que le
+// navigateur rapporte, image par image. Une source n'est « chargée » qu'après
+// son propre événement — c'est exactement comme en vrai, et cela évite qu'une
+// taille de 120 px reste collée à une source suivante jamais chargée.
+const loadedWidths = new Map();
+Object.defineProperty(dom.window.HTMLImageElement.prototype, 'naturalWidth', {
+  get() { return loadedWidths.get(this.getAttribute('src')) ?? 0; }, configurable: true,
+});
+Object.defineProperty(dom.window.HTMLImageElement.prototype, 'complete', {
+  get() { return loadedWidths.has(this.getAttribute('src')); }, configurable: true,
+});
+const galleryImg = () => q('.article-gallery-open img');
+const fire = async (type, width) => {
+  await act(async () => {
+    const img = galleryImg();
+    if (!img) return;
+    if (type === 'load') loadedWidths.set(img.getAttribute('src'), width);
+    img.dispatchEvent(new dom.window.Event(type, { bubbles: false }));
+  });
+  await act(async () => { await Promise.resolve(); });
+};
+
+await act(async () => { root2.render(React.createElement(ArticleGallery, CHAINED)); });
+check('la meilleure qualité est demandée d’abord', galleryImg().getAttribute('src'), CHAINED.items[0].sources[0]);
+// Une image bien chargée (1280 px) ne déclenche aucune descente.
+await fire('load', 1280);
+check('une capture nette ne change pas de source', galleryImg().getAttribute('src'), CHAINED.items[0].sources[0]);
+// 404 de YouTube : `error` → on descend d'un cran.
+await fire('error', 0);
+check('un 404 fait descendre d’un cran', galleryImg()?.getAttribute('src'), CHAINED.items[0].sources[1]);
+// 200 avec un placeholder gris 120×90 : aucun `error`, seule la taille le dit.
+await fire('load', 120);
+check('un placeholder 120 px fait aussi descendre', galleryImg()?.getAttribute('src'), CHAINED.items[0].sources[2]);
+// Dernière source en échec : le cadre de repli remplace l'image, sans boucle.
+await fire('error', 0);
+const fallbackFrame = q('.article-gallery-fallback');
+ok('chaîne épuisée : cadre de repli nommé par son texte alternatif', fallbackFrame
+  && fallbackFrame.getAttribute('role') === 'img'
+  && fallbackFrame.getAttribute('aria-label') === CHAINED.items[0].alt);
+check('plus aucune requête d’image en boucle', qa('.article-gallery-open img').length, 0);
+// La racine reste montée : la section suivante s'en sert pour ses cas limites.
+
 /* ------------------------------------------------------------ 5. cas limites */
 
 console.log('\n[5/7] Cas limites : une seule capture, galerie vide\n');
@@ -204,6 +264,27 @@ ok('les captures y sont déjà des boutons', html.includes('article-gallery-open
 ok('aucune visionneuse dans le HTML initial', !html.includes('article-lightbox'));
 ok('le crédit est rendu', html.includes('Santa Monica Studio.'));
 
+// Largeur d'une image, sans dépendance : en-tête WebP ou segment SOF du JPEG.
+function imageWidth(buffer) {
+  if (buffer.slice(0, 4).toString() === 'RIFF') {
+    const chunk = buffer.slice(12, 16).toString();
+    if (chunk === 'VP8X') return buffer.readUIntLE(24, 3) + 1;
+    if (chunk === 'VP8 ') return buffer.readUInt16LE(26) & 0x3fff;
+    if (chunk === 'VP8L') return 1 + (((buffer[22] & 0x3f) << 8) | buffer[21]);
+    return null;
+  }
+  if (buffer[0] === 0xff && buffer[1] === 0xd8) {
+    let i = 2;
+    while (i < buffer.length - 9) {
+      if (buffer[i] !== 0xff) { i += 1; continue; }
+      const marker = buffer[i + 1];
+      if (marker >= 0xc0 && marker <= 0xc3) return buffer.readUInt16BE(i + 7);
+      i += 2 + buffer.readUInt16BE(i + 2);
+    }
+  }
+  return null;
+}
+
 /* --------------------------------------------------------------- 7. données */
 
 console.log('\n[7/7] Catalogue : chaque visuel porte un texte alternatif\n');
@@ -218,6 +299,60 @@ const missingSrc = entries.flatMap(([key, gallery]) => (gallery.items || [])
 check('galeries au catalogue', entries.length > 0, true);
 check('aucun visuel sans texte alternatif', missingAlt.join(', ') || 'aucun', 'aucun');
 check('aucun visuel sans source', missingSrc.join(', ') || 'aucun', 'aucun');
+
+// ------------------------------------------------- 8. qualité des captures
+//
+// Une capture de dossier est un photogramme YouTube : elle doit être demandée
+// dans la meilleure qualité publiée (`maxres<n>.jpg`, 1280×720), pas en
+// `hq<n>.jpg` (480×360) — agrandie dans un cadre 16/9, cette dernière donnait
+// une image molle. Et quand une qualité manque, la chaîne de repli doit
+// exister, sinon la grille laisse un trou à la place de la capture.
+console.log('\n[8/8] Qualité des captures : photogrammes et fichiers locaux\n');
+
+const frameItems = entries.flatMap(([key, gallery]) => (gallery.items || [])
+  .filter((item) => /i\.ytimg\.com\/vi\//.test(item.src || ''))
+  .map((item) => ({ key, item })));
+check('des photogrammes YouTube dans les galeries', frameItems.length > 0, true);
+const notMaxres = frameItems.filter(({ item }) => !/\/maxres[123]\.jpg$/.test(item.src)).map(({ key, item }) => `${key} → ${item.src}`);
+check('photogrammes demandés en meilleure qualité (maxres)', notMaxres.slice(0, 3).join(' | ') || 'aucun', 'aucun');
+const withoutChain = frameItems.filter(({ item }) => !Array.isArray(item.sources) || item.sources.length < 2
+  || item.sources[0] !== item.src || !/\/hq[123]\.jpg$/.test(item.sources[item.sources.length - 1]));
+check('chaîne de repli complète (maxres → sd → hq)', withoutChain.slice(0, 3).map(({ key }) => key).join(', ') || 'aucun', 'aucun');
+
+// Taille réelle des fichiers locaux : une capture de galerie s'affiche au plus
+// sur la moitié du contenu (≈ 800 px de large sur grand écran) et jusqu'à
+// ~1800 px dans la visionneuse. En dessous de 1 280 px de large, elle est
+// agrandie et se voit ; le seuil est donc une largeur, pas un poids.
+// Périmètre : les DOSSIERS et les TESTS — les deux formats éditoriaux dont les
+// captures sont des visuels de jeu montrés en grand. Les tests n'ont pas tous
+// de clé `reviews/…` : leurs galeries portent le slug du test (`phantom-blade-zero`,
+// `ace-combat-8-wings-of-theve`…), d'où la lecture de `reviewsData`. Les
+// galeries d'actus gardent leurs sources d'origine (souvent des visuels presse
+// déjà compressés par l'éditeur) et ne sont pas concernées par cette règle.
+const PHANTOM_WIDE_OK = new Set([
+  'screenshots/phantom-blade-zero/wulin.webp',
+  'screenshots/phantom-blade-zero/lame.webp',
+]);
+const dossierGalleryKeys = new Set(dossierSlugs.map((slug) => getDossier(slug)?.galleryKey).filter(Boolean));
+const reviewGalleryKeys = new Set(gameTests.map((test) => test.galleryKey || test.slug));
+const editorialKeys = new Set([...dossierGalleryKeys, ...reviewGalleryKeys]);
+const localItems = entries.flatMap(([key, gallery]) => (!editorialKeys.has(key) || gallery.layout === 'portrait' ? [] : (gallery.items || [])
+  .map((item) => ({ key, src: item.src || '' }))
+  .filter(({ src }) => /^(screenshots|reviews)\//.test(src) && /\.(webp|jpe?g|png)$/i.test(src))));
+const tooSmall = [];
+for (const { key, src } of localItems) {
+  const file = path.join(root, 'public', src);
+  if (!fs.existsSync(file)) { tooSmall.push(`${key} → ${src} (absent)`); continue; }
+  const width = imageWidth(fs.readFileSync(file));
+  // Exception documentée : PlayStation Blog ne sert ses visuels Phantom Blade
+  // Zero qu'en 1088 px de large (`?resize=1088,612`, la taille de la page
+  // source). Aucune version plus grande n'est publiée, et la capture ne doit
+  // pas être agrandie artificiellement. Voir
+  // `public/screenshots/phantom-blade-zero/credits.md`.
+  const documented = PHANTOM_WIDE_OK.has(src);
+  if (width && width < 1280 && !documented) tooSmall.push(`${key} → ${src} (${width} px)`);
+}
+check('captures des dossiers et tests au moins 1 280 px de large', tooSmall.slice(0, 6).join(' | ') || 'aucune', 'aucune');
 
 console.log(failures === 0
   ? '\n  OK — les captures des articles s’ouvrent en grand, se parcourent et se referment.\n'

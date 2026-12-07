@@ -13,8 +13,10 @@ import { renderToString } from 'react-dom/server';
 import Gallery from '../src/components/ArticleGallery';
 import { LanguageProvider } from '../src/i18n/LanguageContext';
 import { articleGalleries, getArticleGallery } from '../src/articleGalleries';
+import { dossierSlugs, getDossier } from '../src/dossiersData.js';
+import { gameTests } from '../src/reviewsData.js';
 
-export { React, renderToString, articleGalleries, getArticleGallery };
+export { React, renderToString, articleGalleries, getArticleGallery, dossierSlugs, getDossier, gameTests };
 
 // Comme dans le site, la vraie galerie reçoit son contexte d’interface.
 // La langue imposée garde les assertions du banc d’essai déterministes.

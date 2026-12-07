@@ -9,6 +9,14 @@ La couverture et les trois images sont des visuels promotionnels officiels du je
 - `lame.webp` : [lame ondulée au premier plan](https://blog.playstation.com/tachyon/2026/08/73753f4b9c4fae867024267f70e4a7ba40c055b4.png?resize=1088%2C612&crop_strategy=smart), depuis la [présentation de S-GAME sur PlayStation Blog](https://blog.playstation.com/2026/08/17/phantom-blade-zero-state-of-play-dives-deep-into-combat-and-the-wulin-world/).
 - `boss.webp` : [affrontement sous les lanternes](https://cdn1.epicgames.com/spt-assets/c424b46a7aea429eba3f457097994ae2/phantom-blade-zero-1akzd.jpg), depuis la [page officielle du jeu sur Epic Games Store](https://store.epicgames.com/p/phantom-blade-zero-e78a35), où S-GAME est identifié comme développeur et éditeur.
 
+**Qualité des captures.** PlayStation Blog ne publie ces deux visuels qu'en
+1088 px de large (`?resize=1088,612&crop_strategy=smart`, la taille servie par
+la page d'origine) : il n'existe pas de version plus grande à récupérer. Les
+images sont donc affichées telles quelles, sans agrandissement — c'est le
+maximum disponible à la source. `boss.webp` fait 1400 px de large (Epic Games
+Store). Le contrôle `npm run check:gallery` connaît cette exception et vérifie
+que toute autre capture de dossier ou de test atteint au moins 1 280 px.
+
 Bande-annonce intégrée : [Phantom Blade Zero - Official Launch Trailer](https://www.youtube.com/watch?v=qgJBFa952mY), publiée sur la chaîne officielle Phantom Blade Zero / S-GAME, référencée par la page Epic Games Store du jeu.
 
 © PARAWULIN PRODUCTION LIMITED / S-GAME. Les visuels sont utilisés pour illustrer le test.

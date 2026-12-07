@@ -706,3 +706,8 @@
   .article-trailer-choice{transition:none}
   .article-trailer-choice:hover{transform:none}
 }
+
+/* Repli d'une capture quand aucune qualité de l'image ne répond : le cadre
+   garde ses proportions, avec le texte alternatif accessible — jamais un trou. */
+.article-gallery-fallback{display:block;width:100%;aspect-ratio:16/9;background:var(--panel);border-bottom:1px solid var(--line)}
+.article-gallery-portrait .article-gallery-fallback{aspect-ratio:4/5}
