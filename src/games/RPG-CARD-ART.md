@@ -1589,7 +1589,7 @@ Règles de tir propres à ces dix cartes :
 |---|---|
 | Sandales de Tislit | la paire de sandales de cuir posée sur le seuil de pierre d'une maison du ksar, porte entrouverte |
 | Cuirasse de sel | la cuirasse de cuir incrustée de sel, dressée sur un support de bois sombre |
-| Javelot du beffroi | le javelot planté en biais dans un monticule de sable |
+| Javelot du beffroi | le javelot flottant sur un fond abstrait de brumes anthracite et ocre |
 | Licou du chien de sable | le collier et le harnais tressés posés à plat sur une dalle de grès |
 | Boussole du Hoggar | la boussole de laiton ouverte, posée à plat sur un rocher |
 | Harnais du méhari | le harnais de méhari pendu à un piquet de bois, glands rouges et disques de laiton |

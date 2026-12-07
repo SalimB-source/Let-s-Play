@@ -18,7 +18,7 @@ execFileSync(process.platform === 'win32' ? 'npx.cmd' : 'npx', [
 ], { cwd: root, stdio: 'inherit' });
 
 const {
-  getTest, getArticleGallery, searchContent, renderReviewPage, ReviewSeo,
+  getTest, getArticleGallery, searchContent, renderReviewPage, ReviewSeo, ActusInteractive,
   loadArticleListings, loadArticleBody, hasArticleBody, getListingTranslation,
   getBodyTranslation, searchTextFor, normalizeArticleKey, isCompleteReviewTranslation,
   localizeReview, localizeReviewFeature,
@@ -183,6 +183,7 @@ const raymanRoute = `/reviews/${raymanSlug}`;
 const rayman = getTest(raymanSlug);
 const raymanGallery = getArticleGallery(rayman.galleryKey);
 assert.equal(rayman.score, 9);
+assert.deepEqual(rayman.reviewVideo, { id: 'TeSl9ltABP8', channel: 'Let’s Play Official', sharedAt: 113 });
 assert.match(rayman.byline, /CHAFT.*RÉDACTEUR EN CHEF/);
 assert.match(rayman.testContext, /Ubisoft a fourni une clé.*prévu le 3 décembre 2026/i);
 assert.doesNotMatch(rayman.testContext, /test[ée].*(?:sur|en)\s+(?:PC|PS5|Xbox|\d)/i);
@@ -302,6 +303,55 @@ for (const lang of ['en', 'ar']) {
   }
 }
 
+// La review vidéo est visible depuis Actus et dans le test existant, dans les
+// trois langues. Le lien horodaté et celui de la vidéo complète sont distincts.
+const videoText = {
+  fr: { kicker: /À LA UNE · TEST VIDÉO/, byline: /PAR CHAFT/, play: /REGARDER LE TEST VIDÉO/, start: /Lecture à partir de/, full: /Voir depuis le début/ },
+  en: { kicker: /FEATURED · VIDEO REVIEW/, byline: /BY CHAFT/, play: /WATCH THE VIDEO REVIEW/, start: /Starts at/, full: /Watch from the beginning/ },
+  ar: { kicker: /المختارة · مراجعة فيديو/, byline: /بقلم شافت/, play: /شاهد المراجعة بالفيديو/, start: /يبدأ الفيديو عند/, full: /شاهد من البداية/ },
+};
+for (const lang of ['fr', 'en', 'ar']) {
+  const expected = videoText[lang];
+  const actus = new JSDOM(renderReviewPage('/actus', lang)).window.document;
+  const feature = actus.querySelector('.actus-feature');
+  assert.ok(feature, `${lang} : mise en avant Actus présente`);
+  assert.match(feature.textContent, expected.kicker);
+  assert.match(feature.textContent, expected.byline);
+  assert.match(feature.textContent, /RAYMAN LEGENDS RETOLD/);
+  assert.match(feature.textContent, /9\s*\/10/);
+  assert.equal(feature.querySelector('.actus-feature-link').getAttribute('href'), raymanRoute);
+  assert.deepEqual([...actus.querySelectorAll('.actus-card')].map((link) => link.getAttribute('href')),
+    ['/news', '/reviews', '/dossiers', '/dz-dev'], 'les quatre rubriques restent accessibles');
+
+  const articleInLanguage = new JSDOM(renderReviewPage(raymanRoute, lang)).window.document;
+  for (const video of [feature.querySelector('.review-video'), articleInLanguage.querySelector('#review-video')]) {
+    assert.ok(video, `${lang} : test vidéo présent`);
+    assert.equal(video.querySelector('iframe'), null, 'le lecteur ne se charge qu’après activation');
+    const play = video.querySelector('button.review-video-poster');
+    assert.equal(play.getAttribute('type'), 'button');
+    assert.match(play.getAttribute('aria-label'), expected.play);
+    assert.match(play.getAttribute('aria-label'), /1:53/);
+    assert.ok(play.querySelector('img').getAttribute('src').endsWith('reviews/rayman-legends-retold.webp'));
+    assert.equal(play.querySelector('img').alt, '', 'image décorative dans le bouton nommé');
+    assert.match(video.textContent, /Let’s Play Official/);
+    assert.match(video.textContent, expected.start);
+    assert.match(video.textContent, /1:53/);
+    assert.match(video.textContent, /© UBISOFT/i, 'crédit du visuel officiel');
+    const links = [...video.querySelectorAll('.review-video-links a')];
+    assert.equal(links.length, 2);
+    const shared = new URL(links[0].href);
+    const full = new URL(links[1].href);
+    assert.equal(shared.origin, 'https://www.youtube.com');
+    assert.equal(shared.searchParams.get('v'), rayman.reviewVideo.id);
+    assert.equal(shared.searchParams.get('t'), '113s');
+    assert.equal(full.searchParams.get('v'), rayman.reviewVideo.id);
+    assert.equal(full.searchParams.has('t'), false);
+    assert.match(links[1].textContent, expected.full);
+    assert.ok(links.every((link) => link.target === '_blank' && link.rel.includes('noopener')));
+  }
+  assert.ok(articleInLanguage.querySelector('.article-video--trailer iframe'), 'la vidéo officielle Ubisoft reste dans le test');
+}
+
 // Régénérer l’index des actus ne doit pas effacer ou déplacer les reviews.
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'letsplay-review-i18n-'));
 try {
@@ -389,9 +439,31 @@ for (const lang of ['en', 'ar']) {
   assert.equal(articleData.author.name, 'Chaft');
 }
 await React.act(async () => seoRoot.unmount());
+
+// Activation réelle du bouton : l'iframe n'est créée qu'au clic, commence à
+// 1:53 et rejoint le coordinateur des lecteurs grâce à enablejsapi=1.
+const actusNode = document.createElement('div');
+document.body.append(actusNode);
+const actusRoot = createRoot(actusNode);
+await React.act(async () => actusRoot.render(React.createElement(ActusInteractive)));
+const posterButton = actusNode.querySelector('.actus-feature .review-video-poster');
+assert.ok(posterButton);
+assert.equal(actusNode.querySelector('.actus-feature iframe'), null);
+await React.act(async () => posterButton.click());
+const reviewFrame = actusNode.querySelector('.actus-feature iframe');
+assert.ok(reviewFrame, 'le clic ouvre le lecteur de la review');
+const reviewEmbed = new URL(reviewFrame.src);
+assert.equal(reviewEmbed.pathname, '/embed/TeSl9ltABP8');
+assert.equal(reviewEmbed.searchParams.get('start'), '113');
+assert.equal(reviewEmbed.searchParams.get('autoplay'), '1');
+assert.equal(reviewEmbed.searchParams.get('enablejsapi'), '1');
+assert.match(reviewFrame.title, /TEST VIDÉO.*Let’s Play Official/);
+assert.equal(document.activeElement, reviewFrame, 'le focus suit le bouton remplacé par le lecteur');
+await React.act(async () => actusRoot.unmount());
+actusNode.remove();
 seoDom.window.close();
 delete globalThis.window;
 delete globalThis.document;
 delete globalThis.IS_REACT_ACT_ENVIRONMENT;
 
-console.log('Reviews Rayman, Phantom Blade Zero, Ace Combat 8 et MW4 : cartes homogènes, traductions, repli français des tests non traduits, vidéos officielles, galeries, crédits, SEO et recherche OK.');
+console.log('Reviews Rayman, Phantom Blade Zero, Ace Combat 8 et MW4 : cartes homogènes, traductions, repli français des tests non traduits, review vidéo dans Actus, bandes-annonces, vidéos officielles, galeries, crédits, SEO et recherche OK.');

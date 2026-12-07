@@ -8,6 +8,7 @@ import { SITE_LANG } from '../i18n/languages.js';
 import ArticleLanguageNotice from '../components/ArticleLanguageNotice';
 import Comments from '../components/Comments';
 import ArticleGallery from '../components/ArticleGallery';
+import ReviewVideo from '../components/ReviewVideo';
 import { getArticleGallery } from '../articleGalleries';
 import { useLocalizedStory } from '../news/localized/useLocalizedArticle';
 import { hasArticleBody } from '../news/localized/load.js';
@@ -18,6 +19,28 @@ import NotFound from './NotFound';
 function Arrow(){ return <span aria-hidden="true">↗</span>; }
 function Check(){ return <span aria-hidden="true">✓</span>; }
 function Cross(){ return <span aria-hidden="true">–</span>; }
+
+function OfficialVideo({ review, copy }) {
+  return (
+    <figure className="article-video article-video--trailer">
+      <div className="article-video-frame hud-frame">
+        <iframe
+          src={videoEmbedUrl(review.video.id)}
+          title={`${review.name} — ${review.video.label} (${review.video.channel})`}
+          loading="lazy"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowFullScreen
+        />
+      </div>
+      <figcaption>
+        <span className="article-video-badge"><span className="live-dot" /> {copy.videoKicker}</span>
+        <strong className="article-video-title">{review.name}</strong>
+        <em className="article-video-sub">{review.video.label} · {review.video.channel}</em>
+        <a className="arrow-link" href={videoWatchUrl(review.video.id)} target="_blank" rel="noreferrer">{copy.watchOnYoutube} <Arrow/></a>
+      </figcaption>
+    </figure>
+  );
+}
 
 const COVER_NAMES = {
   'rayman-legends-retold': 'RAYMAN RETOLD',
@@ -104,25 +127,20 @@ export default function TestArticle(){
           </div>
         )}
 
-        {a.video && (
-          <figure className="article-video">
-            <div className="article-video-frame hud-frame">
-              <iframe
-                src={videoEmbedUrl(a.video.id)}
-                title={`${a.name} — ${a.video.label} (${a.video.channel})`}
-                loading="lazy"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-              />
-            </div>
-            <figcaption>
-              <span className="article-video-badge"><span className="live-dot" /> {c.videoKicker}</span>
-              <strong className="article-video-title">{a.name}</strong>
-              <em className="article-video-sub">{a.video.label} · {a.video.channel}</em>
-              <a className="arrow-link" href={videoWatchUrl(a.video.id)} target="_blank" rel="noreferrer">{c.watchOnYoutube} <Arrow/></a>
-            </figcaption>
-          </figure>
+        {a.reviewVideo && (
+          <ReviewVideo
+            key={a.slug}
+            id="review-video"
+            className="review-video--article"
+            video={a.reviewVideo}
+            name={a.name}
+            poster={a.image}
+            posterCredit={a.imageCredit}
+          />
         )}
+        {/* Si un test dispose aussi de sa propre review vidéo, sa bande-annonce
+            reste accessible après le texte plutôt que d'empiler deux lecteurs. */}
+        {a.video && !a.reviewVideo && <OfficialVideo review={a} copy={c} />}
 
         {a.sections.map((section, index) => (
           <React.Fragment key={index}>
@@ -138,6 +156,8 @@ export default function TestArticle(){
             {index === 0 && gallery ? <ArticleGallery {...gallery} /> : null}
           </React.Fragment>
         ))}
+
+        {a.video && a.reviewVideo && <OfficialVideo review={a} copy={c} />}
 
         <div className="proscons">
           <div className="pc-col pc-pros">

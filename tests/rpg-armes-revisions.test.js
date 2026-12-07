@@ -85,12 +85,11 @@ test('l’Armure accorde une vraie Contre-attaque et son remplacement la retire'
   assert.equal(b.contreAttaque, false);
 });
 
-test('le Javelot conserve son bonus, sans gel ni Attaque ciblée, et possède un lancer activé', () => {
+test('le Javelot conserve son bonus, sans gel ni Attaque ciblée, sans effet activé', () => {
   const carte = armeById('javelot-du-beffroi');
   assert.deepEqual(carte.bonus, { atk: 2, def: 0 });
   assert.equal(carte.donne?.coupRapide, undefined);
   assert.equal(carte.porteurAvantDegats, undefined);
   assert.doesNotMatch(carte.text, /gel/i);
-  assert.equal(carte.activation.effet.amount, 1);
-  assert.equal(carte.activation.uneFoisParTour, true);
+  assert.equal(carte.activation, undefined);
 });

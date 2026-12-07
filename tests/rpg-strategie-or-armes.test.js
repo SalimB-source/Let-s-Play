@@ -37,10 +37,10 @@ for (const moba of [false,true]) {
  test(`${mode} : arme activée une seule fois par présence et flash de la carte`,()=>{
   const d=partie(moba), cible=poser(d,'sorcier','chien-du-guet'), p=poser(d,'joueur','guetteuse-des-marees');
   cible.pv=cible.pvMax=cible.def=20; cible.esquive=false; cible.bouclier=0;
-  equiper(d,'joueur',p,'javelot-du-beffroi');
+  equiper(d,'joueur',p,'marteau-du-tonnerre');
   const f=d.flashCarteSeq??0;
   const r=moba?rpgMobaActiverArme(d,'joueur',p.id,cible.id):rpgActiverArme(d,'joueur',p.id,{cibleId:cible.id});
-  assert.ok(r.ok,JSON.stringify(r)); assert.ok(d.flashCartes.some(x=>x.id>f&&x.carteId==='javelot-du-beffroi'&&rpgFlashCarteAffichable(x)));
+  assert.ok(r.ok,JSON.stringify(r)); assert.ok(d.flashCartes.some(x=>x.id>f&&x.carteId==='marteau-du-tonnerre'&&rpgFlashCarteAffichable(x)));
   assert.equal(rpgPeutActiverArme(d,'joueur',p.id),false);
   d.numeroTour+=2; assert.equal(rpgActiverArme(d,'joueur',p.id,{cibleId:cible.id}).raison,'deja-activee');
   equiper(d,'joueur',p,'marteau-du-tonnerre'); assert.equal(rpgPeutActiverArme(d,'joueur',p.id),false);
@@ -115,14 +115,14 @@ test('destruction alliée et mort sans source ne distribuent pas la prime hostil
 test('les descriptions et la vue PvP conservent la limite et le flash', async ()=>{
  const { texteActivation } = await import('../src/games/rpgActivationTexte.js');
  const { rpgPvpVue } = await import('../src/games/rpgPvp.js');
- assert.match(texteActivation(cardById('javelot-du-beffroi')), /Une fois par créature/);
+ assert.match(texteActivation(cardById('marteau-du-tonnerre')), /Une fois par créature/);
  const d=partie(), cible=poser(d,'sorcier','chien-du-guet'), p=poser(d,'joueur','guetteuse-des-marees');
  cible.pv=cible.pvMax=cible.def=20; cible.bouclier=0;cible.esquive=false;
- equiper(d,'joueur',p,'javelot-du-beffroi');
+ equiper(d,'joueur',p,'marteau-du-tonnerre');
  assert.ok(rpgActiverArme(d,'joueur',p.id,{cibleId:cible.id}).ok);
  const vue=rpgPvpVue(d,'joueur');
  assert.equal(vue.joueur.creatures.find(e=>e.id===p.id).activationArmeUtilisee,true);
- assert.ok(vue.flashCartes.some(e=>e.carteId==='javelot-du-beffroi'&&e.type==='activation'));
+ assert.ok(vue.flashCartes.some(e=>e.carteId==='marteau-du-tonnerre'&&e.type==='activation'));
 });
 
 test('Duel : l’IA échange une petite créature contre une menace plus forte', async ()=>{
