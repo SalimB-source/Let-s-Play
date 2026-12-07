@@ -38,10 +38,10 @@ test('Distance : Tchebychev sur la grille — une case d’écart vaut 1, en dia
   assert.equal(distanceDeCases(undefined, front(0)), null);
 });
 
-test('Portée : une case pour la mêlée, deux pour un tir — Attaque ciblée comprise', () => {
+test('Portée ordinaire et directe : une case pour la mêlée, deux pour un tir', () => {
   assert.equal(porteeDe(melee(0)), 1);
   assert.equal(porteeDe(tireur(0)), 2);
-  assert.equal(porteeDe(cibleur(0)), 2, 'l’Attaque ciblée est un tir, pas une portée infinie');
+  assert.equal(porteeDe(cibleur(0)), 2, 'la frappe directe garde la portée du tir');
   assert.equal(porteeDe({}), 1);
 });
 

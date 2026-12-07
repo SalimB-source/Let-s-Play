@@ -5766,19 +5766,14 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   --rpg-card-element-marker-top: 5%;
   --rpg-card-element-marker-left: 6%;
 }
-/* Le mulligan vit dans `.rpg-battle` : la règle du coût d'or de `rpg-or.css`
-   (`.rpg-battle .rpg-mana-cost--or`, spécificité 0,4,0) est plus forte qu'une
-   simple `.rpg-mulligan__card .rpg-mana-cost` (0,2,0) et arrache le coût au
-   repère en haut à gauche pour le laisser dans le flux — en bas. On reprend la
-   main en ciblant la carte mulligan par son attribut, ce qui dépasse la
-   spécificité de la règle d'or et replace le coût sous l'hexagone de couleur. */
+/* La pièce du mulligan partage le repère haut de la première pierre d’effet,
+   au lieu d’être décalée d’une hauteur de pierre sous celle-ci. La spécificité
+   conserve le positionnement absolu face à la règle commune de rpg-or.css. */
 .rpg-battle .rpg-mulligan__card[data-mulligan-index] .rpg-mana-cost.rpg-mana-cost--or {
   position: absolute;
   z-index: 4;
-  /* Comme sur l'aperçu : le coût se range **sous** l'hexagone de couleur, dans
-     le même coin. Le mulligan, l'aperçu et la table lisent donc leurs repères
-     dans le même ordre — ce que la carte est, puis ce qu'elle coûte. */
-  top: calc(var(--rpg-card-element-marker-top, 5%) + var(--rpg-plaque-taille, 24px));
+  top: var(--rpg-card-element-marker-top, 5%);
+  bottom: auto;
   right: auto;
   left: var(--rpg-card-element-marker-left, 6%);
   aspect-ratio: 1;
@@ -17159,6 +17154,24 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-battle .rpg-card--img .rpg-card__effet-badge--reponse > .rpg-spirale-reponse {
   width: 30px;
   height: 30px;
+}
+
+/* Pictogrammes agrandis dans toutes les previews seulement : survol,
+   appui long, annonce, catalogue et cimetière. La table et le mulligan
+   conservent leurs dimensions ; les SVG restent sans fond et décoratifs. */
+.rpg-hover-card-preview__face .rpg-card__effet-badge.rpg-card__effet-badge {
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  padding-top: 0;
+}
+.rpg-hover-card-preview__face .rpg-card__effet-badge > .rpg-eclair-activation {
+  width: 38px;
+  height: 44px;
+}
+.rpg-hover-card-preview__face .rpg-card__effet-badge > .rpg-spirale-reponse {
+  width: 42px;
+  height: 42px;
 }
 
 /* Forcer l'affichage de la liste dans l'invite de commandes (même sur desktop) */

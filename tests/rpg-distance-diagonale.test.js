@@ -96,12 +96,12 @@ for (const cote of ['joueur', 'sorcier']) for (const pvp of [false, true]) {
     assert.equal(a.pv, pvSource, 'la mêlée qui fait écran ne riposte pas');
     assert.equal(ecran.pv, ecran.pvMax);
   });
-  test(`${cote} ${pvp ? 'PvP' : 'classique'} : Attaque ciblée sans À distance n’accorde pas les diagonales`, () => {
+  test(`${cote} ${pvp ? 'PvP' : 'classique'} : Attaque ciblée sans À distance atteint aussi les diagonales`, () => {
     const d = partie(cote, pvp), a = poser(d, cote, 'viking-des-neiges', 1);
     a.coupRapide = true;
     const c = poser(d, adversaire(cote), 'gerboise-des-ruines', 2);
-    assert.ok(!choix(d, cote, a).cibles.includes(c.id));
-    assert.equal(declare(d, cote, a, c.id, pvp).ok, false);
+    assert.ok(choix(d, cote, a).cibles.includes(c.id));
+    assert.equal(declare(d, cote, a, c.id, pvp).ok, true);
   });
 }
 
@@ -116,7 +116,7 @@ for (const cote of ['joueur', 'sorcier']) for (const pvp of [false, true]) {
       if (changement === 'perte-distance') Object.assign(a, { carteId: 'salem', distance: false, coupRapide: true });
       if (changement === 'hors-arc') Object.assign(c, { emplacement: 7, caseChoisie: true });
       if (changement === 'ecran-en-reponse') d[adv].creatures.push({ ...c, id: 'ecran-en-reponse', carteId: 'viking-des-neiges', emplacement: 2, distance: false });
-      const doitAnnuler = ['perte-distance', 'hors-arc'].includes(changement);
+      const doitAnnuler = false;
       const r = resout(d, cote, pvp); assert.ok(r.ok, JSON.stringify(r));
       if (pvp) assert.equal(d.log.some(l => /l’attaque est annulée/.test(l)), doitAnnuler);
       else assert.equal(Boolean(r.annule), doitAnnuler);

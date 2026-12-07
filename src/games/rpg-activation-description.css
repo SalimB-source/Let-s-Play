@@ -74,3 +74,16 @@
 }
 .rpg-regle-notes > summary::-webkit-details-marker { display: none; }
 .rpg-regle-notes > summary:focus-visible { outline: 2px solid #b8efff; outline-offset: 2px; }
+
+/* Les deux symboles de la règle restent lisibles dans les previews, sans
+   agrandir les fiches de l’éditeur ni dévoiler les explications optionnelles. */
+.rpg-hover-card-preview .rpg-activation-description__icone {
+  display: grid;
+  place-items: center;
+  width: 1.8em;
+  min-height: 1.8em;
+}
+.rpg-hover-card-preview .rpg-activation-description__icone > :is(.rpg-eclair-activation, .rpg-spirale-reponse) {
+  width: 1.6em;
+  height: 1.6em;
+}
