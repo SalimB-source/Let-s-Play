@@ -12,8 +12,8 @@ import { peutViserEnCombat, possedeClairvoyance } from './rpgClairvoyance.js';
  *   recevoir de coup en retour, c'est frapper de loin — Salem, Fériel,
  *   l'Ifrit al-Ahmar et les autres tireurs se rangent donc derrière ;
  * - les autres — les corps à corps — tiennent le front ;
- * - le **Défenseur** est devant, toujours : c'est le mur, et sa ligne gagne
- *   sur tout le reste (un Défenseur « à distance » resterait devant).
+ * - **Défenseur** ne change pas la ligne de pose : un Défenseur à distance
+ *   arrive au fond, un Défenseur de mêlée au front.
  *
  * `poserCarte(…, emplacement)` peut encore désigner une case précise (glisser
  * une carte sur une case, raccourci) : la case est refusée si elle n'est pas
@@ -30,8 +30,8 @@ import { peutViserEnCombat, possedeClairvoyance } from './rpgClairvoyance.js';
  * L'**Attaque ciblée** (`coupRapide`) passe la ligne. L'Infiltration ignore
  * la priorité des Défenseurs, mais ne donne pas de portée supplémentaire.
  *
- * Le **Défenseur** reste devant : sa ligne est imposée (`ligneObligee`), et il
- * continue d'attirer les attaques — les deux règles se composent, le filtre de
+ * Le **Défenseur** attire les attaques accessibles depuis sa ligne — les
+ * deux règles se composent, le filtre de
  * ligne s'applique **avant** la priorité des Défenseurs (voir
  * `rpgCiblesIndividuellesClassique`).
  *
@@ -99,7 +99,7 @@ export function casesDeLigne(ligne) {
 /**
  * La ligne où **cette** carte entre en jeu : celle que sa fiche porte.
  *
- * Un corps à corps et un Défenseur arrivent **devant**, une créature « À
+ * Un corps à corps arrive **devant**, une créature « À
  * distance » ou à l'Attaque ciblée **derrière** — le champ se lit comme la
  * carte le dit, sans temps de mise en place. Le pas reste possible ensuite
  * (`rpgMouvement.js`) : un tireur peut monter au front, un corps à corps
@@ -110,18 +110,16 @@ export function ligneDePose(carte) {
   return fiche ? ligneObligee(fiche) : RPG_LIGNE_FRONT;
 }
 
-/** La ligne d'une carte, telle que sa fiche la décrit. **Défenseur** devant,
- *  **À distance** et **Attaque ciblée** derrière, les corps à corps devant.
+/** La ligne d'une carte, telle que sa fiche la décrit : **À distance** et
+ *  **Attaque ciblée** derrière, les corps à corps devant, Défenseur compris.
  *  Ce n'est plus une contrainte de pose : c'est le repère de lecture d'une
  *  carte qui n'a pas encore de case (voir `ligneDePose`).
  *
  *  L'**Attaque ciblée** est un tir, pas une mêlée : la créature choisit sa
  *  cible et frappe sans recevoir de coup en retour. Elle se range donc au fond
  *  comme une carte marquée « À distance », sans qu'il faille imprimer les deux
- *  mots-clés sur la même fiche. Le **Défenseur** garde la priorité : c'est un
- *  mur, il reste devant, même s'il attaque de loin. */
+ *  mots-clés sur la même fiche. **Défenseur** ne modifie pas cette ligne. */
 export function ligneObligee(carte) {
-  if (estDefenseur(carte)) return RPG_LIGNE_FRONT;
   return carte?.distance || carte?.coupRapide ? RPG_LIGNE_FOND : RPG_LIGNE_FRONT;
 }
 
@@ -135,7 +133,7 @@ export function caseAutorisee(carte, index) {
 /**
  * Cette case est-elle **choisissable** à la pose ? Le joueur choisit la
  * colonne, la **ligne est imposée par la carte** : les quatre cases du front
- * s'allument pour un corps à corps ou un Défenseur, celles du fond pour une
+ * s'allument pour un corps à corps, celles du fond pour une
  * créature « À distance » ou à l'Attaque ciblée. L'**Envol** n'y change rien :
  * il décide du passage au-dessus des corps (`rpgCheminLibre`), pas du
  * placement. Un **site** ne combat pas : toutes les cases libres, front ou

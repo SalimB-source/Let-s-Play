@@ -41,12 +41,12 @@ test('chaque carte entre par sa ligne : mêlée devant, tir derrière', () => {
   const defenseur = { id: 'gardienne', name: 'Gardienne', defenseur: true };
   const melee = { id: 'viking', name: 'Viking' };
   const archer = { id: 'archere', name: 'Archère', distance: true };
-  // La fiche dit la ligne, et la pose la suit : Défenseur et mêlée devant,
+  // La fiche dit la ligne, et la pose la suit : mêlée devant,
   // « À distance » et Attaque ciblée derrière.
   assert.equal(ligneObligee(defenseur), RPG_LIGNE_FRONT);
   assert.equal(ligneObligee(melee), RPG_LIGNE_FRONT);
   assert.equal(ligneObligee(archer), RPG_LIGNE_FOND);
-  assert.equal(ligneObligee({ id: 'garde', defenseur: true, distance: true }), RPG_LIGNE_FRONT);
+  assert.equal(ligneObligee({ id: 'garde', defenseur: true, distance: true }), RPG_LIGNE_FOND);
   assert.equal(ligneDePose(defenseur), RPG_LIGNE_FRONT);
   assert.equal(ligneDePose(melee), RPG_LIGNE_FRONT);
   assert.equal(ligneDePose(archer), RPG_LIGNE_FOND);
@@ -91,8 +91,8 @@ test('la case par défaut : la première libre de la ligne de la carte', () => {
   assert.equal(caseParDefaut({ id: 'viking' }, libres), 0, 'la mêlée entre devant');
   assert.equal(caseParDefaut({ id: 'garde', defenseur: true }, libres), 0, 'le Défenseur aussi');
   assert.equal(caseParDefaut({ id: 'archere', distance: true }, libres), 4, 'le tir entre derrière');
-  assert.equal(caseParDefaut({ id: 'garde', coupRapide: true, defenseur: true }, libres), 0,
-    'un Défenseur reste devant, même avec l’Attaque ciblée');
+  assert.equal(caseParDefaut({ id: 'garde', coupRapide: true, defenseur: true }, libres), 4,
+    'un Défenseur tireur se pose derrière, même avec l’Attaque ciblée');
   assert.equal(caseParDefaut({ id: 'viking' }, [1, 2, 4, 5]), 1);
   assert.equal(caseParDefaut({ id: 'archere', distance: true }, [1, 2, 4, 5]), 4);
   assert.equal(caseParDefaut({ id: 'viking' }, [4, 5, 6]), null,
