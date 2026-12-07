@@ -1,0 +1,51 @@
+/* Calque local : aucun mouvement de la table, ni débordement sur la main.
+   Uniquement transform/opacity animés, douze particules au plus par portion. */
+.rpg-sort-zone-fx {
+  --zone-couleur: #e3b464;
+  --zone-clair: #fff0b6;
+  position: absolute;
+  z-index: 28;
+  pointer-events: none;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 12px;
+  animation: rpg-zone-vie calc(1.1s * var(--rpg-anim-scale, 1)) ease-out both;
+}
+.rpg-sort-zone-fx--braise { --zone-couleur: #f46627; --zone-clair: #ffe7aa; }
+.rpg-sort-zone-fx--neige { --zone-couleur: #73c5ef; --zone-clair: #efffff; }
+.rpg-sort-zone-fx--eau { --zone-couleur: #448fff; --zone-clair: #b8ffff; }
+.rpg-sort-zone-fx--tenebres { --zone-couleur: #a278df; --zone-clair: #e4c9ff; }
+.rpg-sort-zone-fx--foudre { --zone-couleur: #9bb0ff; --zone-clair: #fff8d0; }
+.rpg-sort-zone-fx > i { position: absolute; display: block; pointer-events: none; }
+.rpg-sort-zone-fx__sceau {
+  inset: 5%; border: 1px solid var(--zone-couleur); border-radius: 10px;
+  box-shadow: inset 0 0 22px color-mix(in srgb, var(--zone-couleur) 30%, transparent);
+  animation: rpg-zone-sceau calc(1.1s * var(--rpg-anim-scale, 1)) ease-out both;
+}
+.rpg-sort-zone-fx__vague {
+  inset: -50% 0; opacity: 0;
+  background: linear-gradient(180deg, transparent 30%, color-mix(in srgb, var(--zone-couleur) 15%, transparent) 44%, color-mix(in srgb, var(--zone-couleur) 65%, transparent) 50%, var(--zone-clair) 51%, transparent 55%);
+  animation: rpg-zone-vague calc(1.1s * var(--rpg-anim-scale, 1)) cubic-bezier(.16,.7,.3,1) both;
+}
+.rpg-sort-zone-fx__impact {
+  inset: 0;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--zone-clair) 42%, transparent), color-mix(in srgb, var(--zone-couleur) 18%, transparent) 48%, transparent 75%);
+  animation: rpg-zone-impact calc(1.1s * var(--rpg-anim-scale, 1)) ease-out both;
+}
+.rpg-sort-zone-fx__particule {
+  left: var(--x); top: var(--y); width: 3px; height: 9px;
+  border-radius: 50%; background: var(--zone-clair);
+  box-shadow: 0 0 6px var(--zone-couleur);
+  animation: rpg-zone-particule calc(.8s * var(--rpg-anim-scale, 1)) ease-out both;
+  animation-delay: calc((180ms + var(--delai)) * var(--rpg-anim-scale, 1));
+}
+.rpg-sort-zone-fx--neige .rpg-sort-zone-fx__particule { border-radius: 0; width: 5px; height: 5px; }
+.rpg-sort-zone-fx--eau .rpg-sort-zone-fx__sceau { border-radius: 45%; }
+.rpg-sort-zone-fx--foudre .rpg-sort-zone-fx__vague { clip-path: polygon(42% 0,65% 0,48% 43%,72% 43%,30% 100%,43% 57%,24% 57%); background: var(--zone-clair); }
+@keyframes rpg-zone-vie { 0% { opacity: 0; } 12%,76% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes rpg-zone-sceau { 0% { opacity: 0; transform: scale(.9); } 18% { opacity: .9; transform: scale(1); } 55%,100% { opacity: 0; transform: scale(1.04); } }
+@keyframes rpg-zone-vague { 0%,12% { opacity: 0; transform: translateY(-30%); } 24%,60% { opacity: .85; } 100% { opacity: 0; transform: translateY(40%); } }
+@keyframes rpg-zone-impact { 0%,25% { opacity: 0; transform: scale(.6); } 42% { opacity: .8; transform: scale(1); } 100% { opacity: 0; transform: scale(1.15); } }
+@keyframes rpg-zone-particule { 0% { opacity: 0; transform: rotate(var(--angle)) translateY(6px) scale(.5); } 22% { opacity: .9; } 100% { opacity: 0; transform: rotate(var(--angle)) translateY(-32px) scale(.2); } }
+@media (prefers-reduced-motion: reduce) { .rpg-sort-zone-fx { display: none; } .rpg-sort-zone-fx, .rpg-sort-zone-fx > i { animation: none; } }
+.rpg-battle.is-reduced .rpg-sort-zone-fx { display: none; }
