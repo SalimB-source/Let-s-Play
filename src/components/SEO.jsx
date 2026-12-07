@@ -86,6 +86,15 @@ const pageMeta = {
     description: 'Des dossiers de fond sur l’histoire du jeu vidéo, les générations de consoles, les studios et la culture gaming.',
     type: 'website',
   },
+  '/dossiers/samsung-s85f-gta-6': {
+    title: 'Samsung S85F OLED 77 pouces : GTA VI à 60 fps ? — Let’s Play',
+    description: 'Aya Ngamiw teste le téléviseur Samsung S85F OLED 77 pouces dans le showroom : GTA VI, 60 fps, HDMI 2.1, burn-in et choix d’écran pour jouer.',
+    image: youTubeThumbUrl('xMb0k-M425s'),
+    imageAlt: 'Vignette de l’épisode Let’s Play consacré au téléviseur Samsung S85F OLED 77 pouces et à GTA VI.',
+    type: 'article',
+    published: '2026-12-04',
+    section: 'Dossiers',
+  },
   '/dz-dev': {
     title: 'Dz Game Dev — Les développeurs de jeux vidéo algériens — Let’s Play',
     description: 'Un répertoire des studios et développeurs de jeux vidéo algériens. Premier portrait : HicoSoft Studio, basé à Alger.',

@@ -898,6 +898,18 @@ export const articleGalleries = {
       { label: 'l’épisode sur YouTube', href: 'https://www.youtube.com/watch?v=aTs0zhm6Leg' },
     ],
   },
+  'dossier-samsung': {
+    label: 'S85F OLED', meta: 'PHOTOGRAMMES · YOUTUBE',
+    items: [
+      { src: youTubeFrameUrl('xMb0k-M425s', 1), alt: 'Photogramme de l’épisode au showroom Samsung — segment sur le S85F OLED 77 pouces', caption: '01 / Le S85F OLED 77 pouces' },
+      { src: youTubeFrameUrl('xMb0k-M425s', 2), alt: 'Photogramme de l’épisode au showroom Samsung — segment sur les jeux testés sur le téléviseur', caption: '02 / Les jeux testés sur la dalle' },
+      { src: youTubeFrameUrl('xMb0k-M425s', 3), alt: 'Photogramme de l’épisode au showroom Samsung — segment sur l’expérience visuelle du S85F OLED', caption: '03 / L’expérience visuelle' },
+    ],
+    credit: 'Photogrammes extraits automatiquement de l’épisode par YouTube (quart, moitié, trois quarts de la vidéo) — chaîne Let’s Play Official.',
+    creditSources: [
+      { label: 'l’épisode sur YouTube', href: 'https://www.youtube.com/watch?v=xMb0k-M425s' },
+    ],
+  },
   'dossier-playstation-1': {
     label: 'PLAYSTATION 1', meta: 'PHOTOGRAMMES · YOUTUBE',
     items: [

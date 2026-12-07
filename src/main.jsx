@@ -91,6 +91,7 @@ const DossierPlayStation1 = lazy(() => import('./pages/DossierPlayStation1'));
 const DossierGenerations = lazy(() => import('./pages/DossierGenerations'));
 const DossierXbox360 = lazy(() => import('./pages/DossierXbox360'));
 const DossierPlayStation2 = lazy(() => import('./pages/DossierPlayStation2'));
+const DossierSamsungS85F = lazy(() => import('./pages/DossierSamsungS85F'));
 const Search = lazy(() => import('./pages/Search'));
 const QuizzesPage = lazy(() => import('./quizzes/QuizzesPage'));
 const QuizPage = lazy(() => import('./quizzes/QuizPage'));
@@ -272,6 +273,7 @@ function App() {
             <Route path="/dossiers/choc-generations-gaming" element={<DossierGenerations />} />
             <Route path="/dossiers/20-ans-xbox-360" element={<DossierXbox360 />} />
             <Route path="/dossiers/25-ans-playstation-2" element={<DossierPlayStation2 />} />
+            <Route path="/dossiers/samsung-s85f-gta-6" element={<DossierSamsungS85F />} />
             <Route path="/search" element={<Search />} />
             {/* Quizz gaming : grille + quizz du jour (`/quizz`), partie par
                 slug, alias anglais `/quiz` comme `/calendar` pour le
