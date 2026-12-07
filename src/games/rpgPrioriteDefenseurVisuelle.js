@@ -1,5 +1,5 @@
 import { peutViserEnCombat } from './rpgClairvoyance.js';
-import { estDefenseur } from './rpgDefenseur.js';
+import { defenseurImposePriorite } from './rpgDefenseur.js';
 import { rpgCiblesIndividuellesClassique, rpgDefenseursPrioritairesClassique } from './rpgCombatIndividuelClassique.js';
 import { rpgMobaCiblesIndividuelles } from './rpgMobaAttaqueIndividuelle.js';
 import { mobaPartageVoie, mobaVoiesCombat } from './rpgMoba.js';
@@ -24,7 +24,7 @@ export function prioriteDefenseurVisuelle(duel, cote, attaquantId) {
     const ids = new Set();
     for (const voie of mobaVoiesCombat(duel.moba, attaquant.mobaLane)) {
       const options = rpgMobaCiblesIndividuelles(duel, cote, attaquantId, voie);
-      for (const e of ennemis) if (options.cibles.includes(e.id) && estDefenseur(e) && mobaPartageVoie(duel.moba, e.mobaLane, voie)) ids.add(e.id);
+      for (const e of ennemis) if (options.cibles.includes(e.id) && defenseurImposePriorite(e, ennemis, { duel, cote: adverse }) && mobaPartageVoie(duel.moba, e.mobaLane, voie)) ids.add(e.id);
     }
     prioritaires = choix.cibles.filter((id) => ids.has(id));
   } else {
@@ -43,11 +43,11 @@ export function prioriteDefenseurVisuelle(duel, cote, attaquantId) {
 /** Ancien combat collectif : seule l'Attaque ciblée choisit une créature. */
 export function prioriteDefenseurCollective(attaquant, possibles = []) {
   if (!attaquant?.coupRapide || attaquant.infiltration) return null;
-  const gardes = possibles.filter(estDefenseur);
+  const gardes = possibles.filter((e) => defenseurImposePriorite(e, possibles));
   if (!gardes.length) return null;
   return {
     prioritaires: new Set(gardes.map((e) => e.id)),
-    protegees: new Set(possibles.filter((e) => !estDefenseur(e)).map((e) => e.id)),
+    protegees: new Set(possibles.filter((e) => !gardes.includes(e)).map((e) => e.id)),
     directe: false, uniquementDefenseurs: true,
   };
 }

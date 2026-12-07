@@ -1,3 +1,5 @@
+import { positionDe } from './rpgChamp.js';
+import { mobaPartageVoie } from './rpgMoba.js';
 import { possedeClairvoyance, peutViserEnCombat } from './rpgClairvoyance.js';
 import { duelCardById } from './rpgCards.js';
 
@@ -34,6 +36,28 @@ export function estDefenseur(entite) {
     || (entite?.carteId && duelCardById(entite.carteId)?.defenseur));
 }
 
+/** Un Défenseur À distance derrière une mêlée ne provoque pas. La créature
+ * reste Défenseur (restrictions d'attaque intactes) et reste ciblable suivant
+ * la portée normale. L'écran se lit sur tout son camp, pas sur les seules
+ * cibles accessibles à l'attaquant. Sans grille, la mêlée forme le front ;
+ * en Conquête, seul le front de sa voie compte. */
+export function defenseurImposePriorite(entite, allies = [], { duel = null, cote = null } = {}) {
+  if (!estDefenseur(entite)) return false;
+  if (!entite.distance) return true;
+  return !allies.some((allie) => {
+    if (allie === entite || (entite.id != null && allie.id === entite.id)
+      || allie.distance || allie.coupRapide || allie.pv <= 0
+      || duelCardById(allie.carteId)?.kind === 'site') return false;
+    if (duel?.moba) return mobaPartageVoie(duel.moba, allie.mobaLane, entite.mobaLane);
+    if (duel?.lignes && cote) {
+      const devant = positionDe(allie, cote), derriere = positionDe(entite, cote);
+      if (devant && derriere) return devant.colonne === derriere.colonne
+        && (cote === 'joueur' ? devant.rangee < derriere.rangee : devant.rangee > derriere.rangee);
+    }
+    return true;
+  });
+}
+
 /** Restriction des attaques déclarées, pas des blocages, ripostes ou capacités.
  * La mêlée est le statut actuel (absence d'À distance), pas la rangée occupée.
  * Les sites sont aussi admis ; leur éveil et leur portée sont vérifiés par
@@ -44,10 +68,10 @@ export function cibleAttaquePermiseDefenseur(attaquant, cible) {
     && (duelCardById(cible.carteId)?.kind === 'site' || !cible.distance));
 }
 
-export function ciblesDefenseur(cibles = [], attaquant = null) {
+export function ciblesDefenseur(cibles = [], attaquant = null, allies = cibles, contexte = {}) {
   cibles = cibles.filter((cible) => cibleAttaquePermiseDefenseur(attaquant, cible));
   if (attaquant?.infiltration) return cibles;
-  const defenseurs = cibles.filter(estDefenseur);
+  const defenseurs = cibles.filter((e) => defenseurImposePriorite(e, allies, contexte));
   return defenseurs.length ? defenseurs : cibles;
 }
 
@@ -66,12 +90,12 @@ export function ciblesDefenseur(cibles = [], attaquant = null) {
  *
  * Sinon, champ vide, unique infiltrée ou Envol sans Défenseur autorisent la
  * frappe. */
-export function attaqueDirectePermise(attaquant, creaturesAdverses = [], ciblesAtteignables = null) {
+export function attaqueDirectePermise(attaquant, creaturesAdverses = [], ciblesAtteignables = null, contexte = {}) {
   // Défenseur limite les cibles d'attaque, pas les dégâts de ses capacités.
   if (estDefenseur(attaquant)) return false;
   if (attaquant?.envol && creaturesAdverses.some(possedeClairvoyance)) return false;
   if (Array.isArray(ciblesAtteignables) && ciblesAtteignables.length === 0) return true;
   return creaturesAdverses.length === 0
     || (creaturesAdverses.length === 1 && Boolean(creaturesAdverses[0]?.infiltration) && !peutViserEnCombat(attaquant, creaturesAdverses[0]))
-    || Boolean(attaquant?.envol && !creaturesAdverses.some(estDefenseur));
+    || Boolean(attaquant?.envol && !creaturesAdverses.some((e) => defenseurImposePriorite(e, creaturesAdverses, contexte)));
 }

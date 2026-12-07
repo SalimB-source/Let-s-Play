@@ -10084,7 +10084,7 @@ export function rpgLancerAttaque(
         : ciblesLegales;
       const cibles = !duel.moba && duel.modeMana === RPG_MODE_MANA_ESSAI
         ? rpgCiblesIndividuellesClassique(duel, cote, attaquant.id).cibles
-        : ciblesDefenseur(atteignables, attaquant).map((entite) => entite.id);
+        : ciblesDefenseur(atteignables, attaquant, duel[adv].creatures, { duel, cote: adv }).map((entite) => entite.id);
       if (!cibles.includes(cible.id)) return { ok: false, raison: 'defenseur' };
     }
   }

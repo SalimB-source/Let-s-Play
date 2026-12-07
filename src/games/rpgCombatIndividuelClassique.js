@@ -3,7 +3,7 @@ import { largeurEntite } from './rpgEmpreinteBase.js';
 import { rpgConsommerInfiltration, rpgAttaquantPourInfiltration } from './rpgInfiltration.js';
 import { attaqueEnDiagonale, campPoseDe, colonneDeCaseLocale, meleeFrappeEnDiagonale } from './rpgChamp.js';
 import { frappeSansReponse, peutViserEnCombat } from './rpgClairvoyance.js';
-import { estDefenseur, cibleAttaquePermiseDefenseur } from './rpgDefenseur.js';
+import { estDefenseur, defenseurImposePriorite, cibleAttaquePermiseDefenseur } from './rpgDefenseur.js';
 import { attaqueDirecteSurLesLignes, champMax, filtreLigne, lignesActives } from './rpgLignes.js';
 /** Combat individuel du duel classique et PvP, indépendant des voies du MOBA. */
 import { cardColors, duelCardById } from './rpgCards.js';
@@ -87,7 +87,7 @@ function optionsAttaque(duel, cote, attaquant, ciblee) {
   // la diagonale que la mêlée vient d'ouvrir, ou à côté de l'attaquant sur sa
   // propre rangée. Hors de portée, il ne couvre personne. Infiltration ignore
   // cette priorité sans gagner de nouvelles cibles.
-  const prioritaires = attaquant.infiltration ? [] : adversaires.filter((e) => estDefenseur(e)
+  const prioritaires = attaquant.infiltration ? [] : adversaires.filter((e) => defenseurImposePriorite(e, duel[adv].creatures, { duel, cote: adv })
     && colonneAttaquant !== null && colonne(duel, adv, e) !== null
     && ecartColonnes(duel, cote, attaquant, adv, e) <= 1
     && accessible(attaquant, e, ciblee));

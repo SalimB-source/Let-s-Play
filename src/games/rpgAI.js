@@ -810,7 +810,7 @@ export function choisirCiblesRapidesIA(duel, cote, attaquantIds = [], options = 
 
   const candidats = attaquants.map((attaquant) => ({
     attaquant,
-    cibles: ciblesDefenseur(ciblesLegales(duel, cote, duelCardById(attaquant.carteId), 'combat').filter(cible => peutViserEnCombat(attaquant, cible)), attaquant),
+    cibles: ciblesDefenseur(ciblesLegales(duel, cote, duelCardById(attaquant.carteId), 'combat').filter(cible => peutViserEnCombat(attaquant, cible)), attaquant, duel[autre(cote)].creatures, { duel, cote: autre(cote) }),
   }));
   const attribution = {};
   let meilleureAttribution = {};

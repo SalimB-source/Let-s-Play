@@ -57,7 +57,7 @@ import { peutViserEnCombat, possedeClairvoyance } from './rpgClairvoyance.js';
  */
 
 import { campDeLaCreature } from './rpgChamp.js';
-import { attaqueDirectePermise, estDefenseur } from './rpgDefenseur.js';
+import { attaqueDirectePermise, estDefenseur, defenseurImposePriorite } from './rpgDefenseur.js';
 import { duelCardById } from './rpgCards.js';
 
 export const RPG_LIGNE_FRONT = 'front';
@@ -244,13 +244,15 @@ const estTireur = (entite) => Boolean(entite?.distance || entite?.coupRapide);
 export function attaqueDirecteSurLesLignes(duel, attaquant, creaturesAdverses = [], ciblesAtteignables = null, cote = null) {
   if (estDefenseur(attaquant)) return false;
   const adverses = (creaturesAdverses ?? []).filter(Boolean);
-  if (!lignesActives(duel) || duel?.moba) return attaqueDirectePermise(attaquant, adverses, ciblesAtteignables);
+  const contexte = { duel, cote: cote === 'joueur' ? 'sorcier' : cote === 'sorcier' ? 'joueur' : null };
+  const defenseurPrioritaire = (e) => defenseurImposePriorite(e, adverses, contexte);
+  if (!lignesActives(duel) || duel?.moba) return attaqueDirectePermise(attaquant, adverses, ciblesAtteignables, contexte);
   if (attaquant?.envol && adverses.some(possedeClairvoyance)) return false;
   if (attaquant?.coupRapide) {
     const atteignables = Array.isArray(ciblesAtteignables) ? ciblesAtteignables : adverses;
-    return !(atteignables.length && adverses.some(estDefenseur));
+    return !(atteignables.length && adverses.some(defenseurPrioritaire));
   }
-  if (!attaqueDirectePermise(attaquant, adverses, ciblesAtteignables)) return false;
+  if (!attaqueDirectePermise(attaquant, adverses, ciblesAtteignables, contexte)) return false;
   // Envol survole les écrans du front et du fond. Défenseur et Clairvoyance
   // ont déjà été vérifiés : un tireur ordinaire ne couvre pas le sorcier.
   if (attaquant?.envol) return true;
