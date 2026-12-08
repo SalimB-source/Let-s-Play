@@ -5836,57 +5836,26 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                   const prochainDefi = tourLibre.etages.find((etage) => etage.id === resumeLibre.prochainId);
                   return (
                     <section key={tourLibre.id} className="rpg-story-tour">
-                      <header className="rpg-story-tour__header">
-                        <RpgStoryTowerPreview tour={tourLibre} className="rpg-story-tour__banner" detail detruite={termineeLibre} />
-                        <div className="rpg-story-tour__heading">
-                          <span className="rpg-mode-menu__eyebrow">CONQUÊTE · {resumeLibre.vaincus} / {resumeLibre.total} ÉTAGES DÉBLAYÉS</span>
-                          <h3>{tourLibre.nom}</h3>
-                          <p>{tourLibre.resume}</p>
-                        </div>
-                      </header>
-                      <div className="rpg-story-tour__progress" role="progressbar" aria-label="Étages déblayés dans cette tour"
-                        aria-valuenow={resumeLibre.vaincus} aria-valuemin={0} aria-valuemax={resumeLibre.total}>
-                        <span style={{ width: `${resumeLibre.total ? (resumeLibre.vaincus / resumeLibre.total) * 100 : 0}%` }} />
-                      </div>
-                      {gainsLibre && (
-                        <div className="rpg-story-tour__gains" data-tour-butin={tourLibre.id} data-butin-gagne={gainsLibre.butinGagne ? 'oui' : 'non'}>
-                          <span className="rpg-story-tour__gains-total">
-                            <RpgCreditIcon />
-                            <b>{creditsLisible(gainsLibre.dejaGagne)}</b> / {creditsLisible(gainsLibre.total)} crédits gagnés sur cette tour
-                          </span>
-                          <span className={`rpg-story-tour__gains-butin${gainsLibre.butinGagne ? ' is-gagne' : gainsLibre.complete ? ' is-due' : ''}`}>
-                            <b>Butin de la tour : +{creditsLisible(gainsLibre.butin)} crédits</b>
-                            {/* Deux longueurs pour la même phrase : au doigt, la version
-                                longue poussait le bloc sur deux lignes et coûtait aux
-                                étages la place de la dernière carte. */}
-                            <span className="rpg-story-tour__gains-note">
-                              {gainsLibre.butinGagne
-                                ? ' — encaissé ✓'
-                                : gainsLibre.complete
-                                  ? ' — tous les étages sont déblayés : il tombera à votre prochaine victoire ici'
-                                  : ' — versé quand tous les étages seront déblayés'}
-                            </span>
-                            <span className="rpg-story-tour__gains-note-courte" aria-hidden="true">
-                              {gainsLibre.butinGagne ? ' ✓' : gainsLibre.complete ? ' — prochaine victoire' : ' — tour complète'}
-                            </span>
-                          </span>
-                        </div>
-                      )}
                       {prochainDefi && (
-                        <section className="rpg-tour-prochain" aria-label="Prochain défi">
+                        <section className="rpg-tour-prochain" aria-label="Prochain défi" data-prochain-etage={prochainDefi.id}>
                           <div>
-                            <span className="rpg-tour-prochain__eyebrow">PROCHAIN DÉFI</span>
+                            <span className="rpg-tour-prochain__eyebrow">PROCHAIN DÉFI · ÉTAGE {tourLibre.etages.findIndex(etage => etage.id === prochainDefi.id) + 1} / {resumeLibre.total}</span>
+                            <span>{tourLibre.nom}</span>
                             <strong>{prochainDefi.nom} · puissance {prochainDefi.puissance}</strong>
                             <span>{prochainDefi.note}</span>
                             {libellePacteEtage(prochainDefi.atouts) && <span>{libellePacteEtage(prochainDefi.atouts)}</span>}
                             <span>Première victoire : +{creditsLisible(recompenseEtage(prochainDefi.id, { premiere: true }))} crédits</span>
                           </div>
                           <button type="button" className="rpg-narrative-button" onClick={() => { play('select'); onStartEtage(prochainDefi.id); }}>
-                            Affronter <span aria-hidden="true">→</span>
+                            Jouer cet étage <span aria-hidden="true">→</span>
                           </button>
                         </section>
                       )}
-                      <ul className="rpg-story-tour__floors">
+                      {termineeLibre && <section className="rpg-tour-terminee" aria-label="Tour conquise">
+                        <strong>{tourLibre.nom} — tour conquise</strong>
+                        <p>Tous les étages sont déblayés. Vous pouvez les rejouer dans la liste ci-dessous.</p>
+                      </section>}
+                      <ul className="rpg-story-tour__floors" aria-label="Tous les étages de la tour">
                         {tourLibre.etages.map((etage, index) => {
                           const vaincu = etageEstVaincu(progressionHistoire, etage.id);
                           const debloque = etageEstDebloque(progressionHistoire, etage.id); // Progression dans les tours
@@ -5931,6 +5900,42 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                           );
                         })}
                       </ul>
+                      <header className="rpg-story-tour__header">
+                        <RpgStoryTowerPreview tour={tourLibre} className="rpg-story-tour__banner" detail detruite={termineeLibre} />
+                        <div className="rpg-story-tour__heading">
+                          <span className="rpg-mode-menu__eyebrow">CONQUÊTE · {resumeLibre.vaincus} / {resumeLibre.total} ÉTAGES DÉBLAYÉS</span>
+                          <h3>{tourLibre.nom}</h3>
+                          <p>{tourLibre.resume}</p>
+                        </div>
+                      </header>
+                      <div className="rpg-story-tour__progress" role="progressbar" aria-label="Étages déblayés dans cette tour"
+                        aria-valuenow={resumeLibre.vaincus} aria-valuemin={0} aria-valuemax={resumeLibre.total}>
+                        <span style={{ width: `${resumeLibre.total ? (resumeLibre.vaincus / resumeLibre.total) * 100 : 0}%` }} />
+                      </div>
+                      {gainsLibre && (
+                        <div className="rpg-story-tour__gains" data-tour-butin={tourLibre.id} data-butin-gagne={gainsLibre.butinGagne ? 'oui' : 'non'}>
+                          <span className="rpg-story-tour__gains-total">
+                            <RpgCreditIcon />
+                            <b>{creditsLisible(gainsLibre.dejaGagne)}</b> / {creditsLisible(gainsLibre.total)} crédits gagnés sur cette tour
+                          </span>
+                          <span className={`rpg-story-tour__gains-butin${gainsLibre.butinGagne ? ' is-gagne' : gainsLibre.complete ? ' is-due' : ''}`}>
+                            <b>Butin de la tour : +{creditsLisible(gainsLibre.butin)} crédits</b>
+                            {/* Deux longueurs pour la même phrase : au doigt, la version
+                                longue poussait le bloc sur deux lignes et coûtait aux
+                                étages la place de la dernière carte. */}
+                            <span className="rpg-story-tour__gains-note">
+                              {gainsLibre.butinGagne
+                                ? ' — encaissé ✓'
+                                : gainsLibre.complete
+                                  ? ' — tous les étages sont déblayés : il tombera à votre prochaine victoire ici'
+                                  : ' — versé quand tous les étages seront déblayés'}
+                            </span>
+                            <span className="rpg-story-tour__gains-note-courte" aria-hidden="true">
+                              {gainsLibre.butinGagne ? ' ✓' : gainsLibre.complete ? ' — prochaine victoire' : ' — tour complète'}
+                            </span>
+                          </span>
+                        </div>
+                      )}
                     </section>
                   );
                 })()}

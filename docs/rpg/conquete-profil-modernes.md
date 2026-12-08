@@ -59,3 +59,16 @@ Jusqu’à 700 px, l’explorateur passe avant l’introduction et le bilan ; da
 Validation : 11 tests réussis (UI intégrée, carrousel, profil/Conquête, défilement tactile jusqu’en bas). Le test de cascade vérifie explicitement que l’aperçu des tours est avant l’introduction, le bilan et la navigation à 320×568 et 390×844. Le défilement reste aussi testé à 844×390, où l’ordre grand écran est conservé.
 
 Contrôle Chromium de la page réelle montée localement à 320×568, 390×844 et 1440×1000 : tour affichée dès 96 px du haut sur téléphone, ordre bureau conservé, pas de débordement horizontal ni d’erreur JavaScript. Build réussi (avertissement de taille de certains bundles), `git diff --check` réussi. Pas de partie complète ni de parcours connecté dans ce contrôle.
+
+## Prochain étage en premier dans une tour
+
+Le détail d’une tour affiche désormais le prochain défi débloqué avant la bannière et les gains, avec numéro d’étage, nom de tour, adversaire, puissance, note/pacte et récompense de première victoire existante. Le bouton pleine largeur « Jouer cet étage » appelle le même lancement d’étage qu’auparavant. La liste complète des étages suit immédiatement (étages déblayés rejouables et futurs étages toujours verrouillés). La bannière et le bilan de tour sont conservés plus bas.
+
+Une tour entièrement conquise affiche un message de fin et sa liste de rejeu, sans inventer de prochain défi. Aucun changement du calcul de progression, des gains, des sauvegardes ou des decks.
+
+Validation :
+- `npm run check:rpg-tour-prochain` : 14 tests réussis. Inclut les suites Conquête existantes et une UI intégrée pour une tour neuve, une progression de deux étages et une tour complète. Vérifie l’ordre, les verrouillages, la conservation de la progression, le retour aux tours et le lancement réel du bon troisième étage sans marquage de victoire.
+- Chromium sur la page réelle montée localement : 320×568, 390×844 et 1440×1000, pour les trois états de progression. Bouton de 52 px entièrement visible dès l’ouverture, carte de prochain défi en premier, état terminé sans bouton fictif, pas de débordement horizontal ni d’erreur JavaScript. Les données du harnais sont simulées localement ; pas de partie complète ni de synchronisation distante.
+- `npm run build` réussi, avertissement de taille de certains bundles ; `git diff --check` réussi.
+- Une vérification élargie incluant `tests/rpg-story.test.js` donne 31/32 tests réussis. L’échec historique de « la Tour du Sablier renversé aligne sept étages… » attend `bouchra-guerriere-des-cretes` dans `deckHistoire('veilleurs-absolus')`. Même échec reproduit dans une archive propre de HEAD avant ce lot. Le test et les recettes de decks sont laissés inchangés.
+- Pas de validation navigateur paysage pour ce nouveau bloc ; le test de défilement existant continue de couvrir 844×390.
