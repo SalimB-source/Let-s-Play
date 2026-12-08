@@ -181,3 +181,21 @@
   .rpg-free-tours > .rpg-conquete-explorer { order: -1; }
   .rpg-conquete-explorer > .rpg-conquete-explorer__apercu { order: -1; }
 }
+
+/* Détail : accès au prochain duel avant la bannière et les gains. */
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-tour-prochain {
+  display: flex; flex-direction: column; align-items: stretch; gap: 16px;
+  width: 100%; max-width: none; margin: 0; box-sizing: border-box;
+}
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-tour-prochain .rpg-narrative-button {
+  display: block; width: 100%; min-height: 52px; padding: 14px 18px;
+  border: 1px solid #f3d49e; border-radius: 10px; background: #e6c58a;
+  color: #211b10; font: 650 16px/1.4 system-ui; white-space: normal;
+}
+.rpg-tour-prochain .rpg-narrative-button:focus-visible { outline: 2px solid #fff1d6; outline-offset: 3px; }
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-tour-terminee {
+  display: block; width: 100%; max-width: none; margin: 0; padding: 18px;
+  box-sizing: border-box; border: 1px solid #83b7a650; border-radius: 14px; background: #172823;
+}
+.rpg-tour-terminee strong { color: #c7e5d8; font: 600 17px/1.4 system-ui; }
+.rpg-tour-terminee p { margin: 8px 0 0; color: #c2cbd8; font: 400 13px/1.6 system-ui; }
