@@ -124,6 +124,8 @@ import RpgCardPileStack from './RpgCardPileStack.jsx';
 import './rpg-zones-mobile.css';
 import { RpgAccueilOverview, RpgAccueilRaccourcis } from './RpgAccueilOverview.jsx';
 import './rpg-interface-moderne.css';
+import RpgConqueteNavigation from './RpgConqueteNavigation.jsx';
+import './rpg-conquete-profil-moderne.css';
 import { rpgProchainRevenuOr } from './rpgRevenuOr.js';
 import { CompteurCarte, PlaqueVie } from './RpgVieCompteurs.jsx';
 import useRpgMythicImpact from './useRpgMythicImpact.js';
@@ -5834,7 +5836,8 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                           <p>{tourLibre.resume}</p>
                         </div>
                       </header>
-                      <div className="rpg-story-tour__progress" aria-hidden="true">
+                      <div className="rpg-story-tour__progress" role="progressbar" aria-label="Étages déblayés dans cette tour"
+                        aria-valuenow={resumeLibre.vaincus} aria-valuemin={0} aria-valuemax={resumeLibre.total}>
                         <span style={{ width: `${resumeLibre.total ? (resumeLibre.vaincus / resumeLibre.total) * 100 : 0}%` }} />
                       </div>
                       {gainsLibre && (
@@ -5929,7 +5932,8 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                 <header className="rpg-free-tours__heading">
                   <div>
                     <span className="rpg-mode-menu__eyebrow">CONQUÊTE · LES TOURS DE BAB EL</span>
-                    <h2>Choisissez votre défi</h2>
+                    <h2>Gravissez les tours de Bab El.</h2>
+                    <p className="rpg-conquete-intro">Choisissez votre défi, terrassez ses gardiens et remportez le butin du sommet.</p>
                   </div>
                   {!confirmerResetHistoire && (
                     <button
@@ -5953,6 +5957,16 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                   <span><b>{creditsLisible(bilanConquete.gains)}</b> crédits de progression*</span>
                   <small>* Premières victoires et butins encaissés, hors récompenses de rejeu.</small>
                 </div>
+                <div className="rpg-conquete-explorer">
+                <RpgConqueteNavigation bilan={bilanConquete} selection={tourAffichee?.tour.id}
+                  onSelect={(id) => {
+                    play('select'); setDerniereTour(id);
+                    if (window.matchMedia?.('(max-width: 700px)').matches) {
+                      window.requestAnimationFrame(() => libreRef.current?.querySelector('.rpg-conquete-explorer__apercu')?.scrollIntoView?.({ block: 'start', behavior: 'auto' }));
+                    }
+                  }}
+                  onOpen={(id) => { play('select'); ouvrirTourLibre(id); }} />
+                <div className="rpg-conquete-explorer__apercu">
                 <div
                   className="rpg-story__tours rpg-conquete-carrousel"
                   role="group"
@@ -6059,6 +6073,9 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                       />
                     ))}
                   </div>
+                </div>
+                </div>
+
                 </div>
               </section>
             )}
