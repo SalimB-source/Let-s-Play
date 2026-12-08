@@ -129,6 +129,7 @@ import './rpg-zones-mobile.css';
 import { RpgAccueilOverview, RpgAccueilRaccourcis } from './RpgAccueilOverview.jsx';
 import './rpg-interface-moderne.css';
 import RpgConqueteNavigation from './RpgConqueteNavigation.jsx';
+import RpgConqueteAccesRapide from './RpgConqueteAccesRapide.jsx';
 import './rpg-conquete-profil-moderne.css';
 import { rpgProchainRevenuOr } from './rpgRevenuOr.js';
 import { CompteurCarte, PlaqueVie } from './RpgVieCompteurs.jsx';
@@ -5395,6 +5396,10 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
   }, [partieRapideOuverte]);
   // Quitter l'écran Tours / Conquête referme la tour libre ouverte : la galerie réapparaît.
   useEffect(() => { if (screen !== 'tours') setTourLibreOuverteId(null); }, [screen]);
+  // L’entrée en Conquête repart en haut, même après une carte d’accueil située plus bas.
+  useLayoutEffect(() => {
+    if (screen === 'tours') menuScrollRef.current?.scrollTo?.({ top: 0, behavior: 'auto' });
+  }, [screen]);
   // Scroll vers la tour libre ouverte comme pour le mode Histoire.
   useLayoutEffect(() => {
     if (screen !== 'tours') { derniereTourLibreRef.current = null; return; }
@@ -5933,6 +5938,9 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
               </div>
             ) : (
               <section className="rpg-free-tours">
+                <RpgConqueteAccesRapide bilan={bilanConquete} selection={tourAffichee?.tour.id}
+                  onSelect={(id) => { play('select'); setDerniereTour(id); }}
+                  onVoir={() => libreRef.current?.querySelector('.rpg-conquete-explorer__apercu')?.scrollIntoView?.({ block: 'start', behavior: 'auto' })} />
                 <header className="rpg-free-tours__heading">
                   <div>
                     <span className="rpg-mode-menu__eyebrow">CONQUÊTE · LES TOURS DE BAB EL</span>

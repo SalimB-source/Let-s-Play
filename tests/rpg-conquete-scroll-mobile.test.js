@@ -25,7 +25,11 @@ test('Conquête : un glissement tactile fait défiler la galerie et les étages,
       for (const mode of ['conquete-galerie', 'tours']) {
         // Coque immersive et structure des deux écrans, sans réseau ni WebGL.
         const contenu = mode === 'conquete-galerie'
-          ? `<div class="rpg-free-tours"><h2>Conquête</h2>
+          ? `<div class="rpg-free-tours">
+              <div class="rpg-conquete-acces" role="group" aria-label="Accès rapide aux tours">
+                <label for="tour-rapide">Choisir une tour</label>
+                <div class="rpg-conquete-acces__controles"><select id="tour-rapide"><option>La Tour des Listes</option></select><button>Voir ↓</button></div>
+              </div><h2>Conquête</h2>
               <div class="rpg-conquete-explorer"><div class="rpg-conquete-navigation">
                 <div class="rpg-conquete-reprise" style="min-height:450px">Continuer</div>
                 <ol class="rpg-conquete-navigation__liste">${Array.from({ length: 11 }, (_, i) => `<li><button>Tour ${i + 1}</button></li>`).join('')}</ol>
@@ -46,6 +50,18 @@ test('Conquête : un glissement tactile fait défiler la galerie et les étages,
             overflow: getComputedStyle(menu).overflowY,
             horizontal: menu.scrollWidth - menu.clientWidth };
         });
+        if (mode === 'conquete-galerie') {
+          const acces = await page.$eval('.rpg-conquete-acces', el => ({
+            display: getComputedStyle(el).display, top: el.getBoundingClientRect().top,
+            bottom: el.getBoundingClientRect().bottom,
+            selectHeight: el.querySelector('select').getBoundingClientRect().height,
+          }));
+          if (width <= 700) {
+            assert.equal(acces.display, 'grid');
+            assert.ok(acces.top >= 0 && acces.bottom <= height - 64, `${width} : tours accessibles dès l’entrée`);
+            assert.ok(acces.selectHeight >= 44, 'cible tactile suffisante');
+          } else assert.equal(acces.display, 'none');
+        }
         const before = await state();
         assert.equal(before.overflow, 'auto', `${width} ${mode} : coque déverrouillée`);
         assert.ok(before.max > 100, `${width} ${mode} : contenu dépassant la fenêtre`);
@@ -66,6 +82,10 @@ test('Conquête : un glissement tactile fait défiler la galerie et les étages,
           const current = await state();
           if (current.top >= current.max - 2) break;
           await swipe();
+        }
+        if (mode === 'conquete-galerie' && width <= 700) {
+          const acces = await page.$eval('.rpg-conquete-acces', el => el.getBoundingClientRect().toJSON());
+          assert.ok(acces.top >= 0 && acces.bottom <= height - 64, `${width} : choix encore accessible après défilement`);
         }
         const after = await state();
         assert.ok(after.top >= after.max - 2, `${width} ${mode} : bas accessible`);

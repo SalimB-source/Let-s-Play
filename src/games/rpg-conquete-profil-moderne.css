@@ -174,3 +174,27 @@
 .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-story.rpg-story--solo { padding-top: 28px; }
 .rpg-profil__confirmation { margin: 0; color: #d6c39e; font-size: 12px; line-height: 1.5; }
 .rpg-profil__confirmation:empty { display: none; }
+
+/* Le choix de toutes les tours est disponible avant l’introduction et le bilan,
+   sans remplacer le parcours détaillé ni modifier les verrouillages. */
+.rpg-conquete-acces { display: none; }
+@media (max-width: 700px) {
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-conquete-acces {
+    position: sticky; top: 76px; z-index: 4;
+    display: grid; gap: 8px; width: 100%; min-width: 0; padding: 12px;
+    box-sizing: border-box; border: 1px solid #e6c58a60; border-radius: 14px; background: #151b25;
+  }
+  .rpg-conquete-acces label { color: #f3d49e; font: 600 14px/1.4 system-ui; }
+  .rpg-conquete-acces__controles { display: flex; gap: 8px; min-width: 0; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-conquete-acces select {
+    flex: 1 1 0; width: 0; min-width: 0; max-width: 100%; min-height: 48px;
+    padding: 8px; border: 1px solid #ffffff35; border-radius: 8px; background: #101722;
+    color: #f4f3ef; font: 400 16px/1.4 system-ui; text-overflow: ellipsis;
+  }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-conquete-acces button {
+    flex: 0 0 auto; min-height: 48px; padding: 8px 12px; border: 0; border-radius: 8px;
+    background: #e6c58a; color: #211b10; font: 600 12px/1.4 system-ui; cursor: pointer;
+  }
+  .rpg-conquete-explorer__apercu { scroll-margin-top: 194px; }
+  .rpg-conquete-acces :is(select, button):focus-visible { outline: 2px solid #f3d49e; outline-offset: 2px; }
+}
