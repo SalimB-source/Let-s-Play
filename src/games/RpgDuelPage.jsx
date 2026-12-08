@@ -5503,20 +5503,6 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
             </a>
           )}
           <nav className="rpg-mode-menu__switch" aria-label="Navigation du jeu">
-            {/* Action principale en premier, aussi bien visuellement qu’au clavier. */}
-            <button
-              type="button"
-              className={`rpg-mode-menu__jouer${screen === 'jouer' ? ' is-active' : ''}`}
-              aria-current={screen === 'jouer' ? 'page' : undefined}
-              aria-label="Jouer"
-              onClick={() => {
-                play('gameplay_menu_open_up');
-                onChangeScreen('jouer');
-                menuScrollRef.current?.scrollTo?.({ top: 0, behavior: 'auto' });
-              }}
-            >
-              <span className="rpg-mode-menu__onglet-libelle">Jouer</span>
-            </button>
             {/* Les neuf destinations restent accessibles dans la navigation persistante. */}
             <button
               type="button"
@@ -5651,6 +5637,21 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                 </span>
               )}
             </button>
+            {/* Action principale en fin de navigation, aussi bien visuellement qu’au clavier. */}
+            <button
+              type="button"
+              className={`rpg-mode-menu__jouer${screen === 'jouer' ? ' is-active' : ''}`}
+              aria-current={screen === 'jouer' ? 'page' : undefined}
+              aria-label="Jouer"
+              onClick={() => {
+                play('gameplay_menu_open_up');
+                onChangeScreen('jouer');
+                menuScrollRef.current?.scrollTo?.({ top: 0, behavior: 'auto' });
+              }}
+            >
+              <span className="rpg-mode-menu__onglet-libelle">Jouer</span>
+            </button>
+
 
 
           </nav>
