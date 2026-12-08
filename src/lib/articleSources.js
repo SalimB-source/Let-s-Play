@@ -68,6 +68,14 @@ const officialDomains = [
   // 6 décembre 2026 : article et visuels officiels du teaser de « Spider-Man:
   // Beyond the Spider-Verse » publiés le 4 décembre sur marvel.com.
   'marvel.com',
+  // VR Games Showcase, relu pour l'édition du 8 décembre 2026 : le site de
+  // l'événement (édité par ses organisateurs) porte la page de l'édition
+  // d'hiver — date, heure, jeux annoncés — et la chaîne officielle pour la
+  // bande-annonce. Aucun contenu utilisateur.
+  'vrgamesshowcase.com',
+  // Interoperable Context, relu pour la même édition : le site porte la lettre
+  // publique elle-même (texte des quatre signataires), pas un relais de presse.
+  'interoperable-context.org',
 ];
 
 export function officialSourceUrl(value) {
@@ -81,6 +89,11 @@ export function officialSourceUrl(value) {
       'https://developers.googleblog.com/agent-anomaly-detection-safeguarding-agents-across-other-clouds/'].includes(url.href)) return url.href;
     // Official Miami HEAT event page reviewed for the 18 November edition.
     if (url.href === 'https://www.nba.com/heat/uniforms/2627-heat-vice-city-uniform-collection') return url.href;
+    // Jagex : la rubrique actualités de RuneScape: Dragonwilds est éditée par
+    // le studio, mais le domaine runescape.com héberge aussi des espaces
+    // communautaires — seule cette page d'entretien est donc liée, relue pour
+    // l'édition du 8 décembre 2026 (Luminance, 3 décembre).
+    if (url.href === 'https://dragonwilds.runescape.com/news/luminance-preview') return url.href;
     // Official Discord product announcement, not a community server or user content.
     if (url.href === 'https://discord.com/blog/vice-city-theme-available-in-discord') return url.href;
     if (url.href === 'https://www.facebook.com/photo/?fbid=1787284180064227&set=pb.100063479863011.-2207520000') return url.href;

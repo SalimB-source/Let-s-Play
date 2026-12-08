@@ -33,3 +33,6 @@ docs/plateau-deux-lignes.html
 # Visuels éditoriaux téléchargés à la main (postés hors du dépôt)
 /visuels/
 image-search/
+
+# Environnement Python de l'atelier visuels (Pillow, uharfbuzz…)
+.venv-visuels/

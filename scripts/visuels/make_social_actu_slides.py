@@ -1,26 +1,27 @@
 #!/usr/bin/env python3
-"""Trois slides « une actu, une image » — édition du 27.11.2026.
+"""Quatre slides « une actu, une image » — édition du 08.12.2026.
 
-Complète `make_social_3_actus.py` (le récapitulatif) par **trois slides
+Complète `make_social_3_actus.py` (le récapitulatif) par **quatre slides
 1080 × 1350 (4:5)** qui résument chacun une actu, en trois langues :
 
-    python3 scripts/visuels/make_social_actu_slides.py               # les neuf
-    python3 scripts/visuels/make_social_actu_slides.py --lang fr     # trois
+    python3 scripts/visuels/make_social_actu_slides.py               # les douze
+    python3 scripts/visuels/make_social_actu_slides.py --lang fr     # quatre
     python3 scripts/visuels/make_social_actu_slides.py --slug tech   # une actu
     python3 scripts/visuels/make_social_actu_slides.py --out /tmp
 
 Fichiers produits dans `visuels/social/` :
 
-    2026-11-27-slide-1-gaming-{fr,en,ar}.png    Cherry Time
-    2026-11-27-slide-2-tech-{fr,en,ar}.png      Neuralink
-    2026-11-27-slide-3-cinema-{fr,en,ar}.png    Quasimodo
+    2026-12-08-slide-1-gaming-{fr,en,ar}.png     Dragonwilds · Luminance
+    2026-12-08-slide-2-gaming-{fr,en,ar}.png     Minecraft · Deep Freeze
+    2026-12-08-slide-3-cinema-{fr,en,ar}.png     Only Murders in London
+    2026-12-08-slide-4-tech-{fr,en,ar}.png       Interoperable Context
 
 Structure d'un slide : la vignette de l'actu occupe le haut de l'image (recadrée
 en 4:3, assombrie vers le bas), puis le titre, l'accroche, trois points clés
 numérotés et le rappel de la source. Version arabe en RTL (texte composé via
 HarfBuzz, voir `arabic_text.py`).
 
-Les faits sont figés ici, repris de l'édition publiée (`src/news/daily/2026-11-27.js`)
+Les faits sont figés ici, repris de l'édition publiée (`src/news/daily/2026-12-08.js`)
 et de ses traductions : une image datée ne se régénère pas depuis le site.
 """
 from __future__ import annotations
@@ -47,7 +48,7 @@ MUTED = (196, 184, 230)     # lilas — texte secondaire
 RULE = (140, 118, 208)
 NUMBER_INK = (36, 22, 72)
 
-EDITION = "27.11.2026"
+EDITION = "08.12.2026"
 PHOTO_H = 520               # bande illustrée du haut
 PHOTO_TOP = 196
 
@@ -59,163 +60,211 @@ SLIDES = [
     {
         "slug": "gaming",
         "index": 1,
-        "asset": "gaming-sea-of-sorrow.webp",
-        "focus": 0.50,
+        "asset": "gaming-dragonwilds-luminance.jpg",
+        "focus": 0.42,
         "langues": {
             "fr": {
                 "rubrique": "GAMING",
-                "titre": "CHERRY TIME",
-                "accroche": "Team Cherry présente Sea of Sorrow, l’extension "
-                            "gratuite de Hollow Knight: Silksong.",
+                "titre": "DRAGONWILDS",
+                "accroche": "Luminance, la mise à jour gratuite de RuneScape: "
+                            "Dragonwilds, arrive aujourd’hui.",
                 "points": [
-                    "Rendez-vous le 27 novembre à 15 h UTC, soit 16 h à Alger, "
-                    "sur la chaîne YouTube du studio.",
-                    "Le studio promet « un paquet d’annonces excitantes » en plus "
-                    "de la mise à jour sur l’extension.",
-                    "Sea of Sorrow a été dévoilée le 15 décembre 2025 ; aucune "
-                    "date de sortie n’a été confirmée depuis.",
+                    "Zone boisée de Disgleiried, au-delà des marais de "
+                    "Brynmoor, et Elven Outpost pour les elfes en fuite.",
+                    "La Lyre résonne avec les cercles de fées et les "
+                    "songstones, qui paient en cristaux harmonisés.",
+                    "Nouvelle compétence Prayer : pouvoirs divins temporaires "
+                    "payés en points, rechargés aux autels.",
                 ],
-                "source": "SOURCE : TEAMCHERRY.COM.AU · BILLET DU 25.11.2026",
+                "source": "SOURCE : DRAGONWILDS.RUNESCAPE.COM · 03.12.2026",
             },
             "en": {
                 "rubrique": "GAMING",
-                "titre": "CHERRY TIME",
-                "accroche": "Team Cherry unveils Sea of Sorrow, the free "
-                            "Hollow Knight: Silksong expansion.",
+                "titre": "DRAGONWILDS",
+                "accroche": "Luminance, the free RuneScape: Dragonwilds "
+                            "update, lands today.",
                 "points": [
-                    "The show airs on 27 November at 15:00 UTC — 16:00 in "
-                    "Algiers — on the studio’s YouTube channel.",
-                    "Team Cherry promises “a bunch of exciting announcements” "
-                    "on top of the Sea of Sorrow update.",
-                    "Sea of Sorrow was revealed on 15 December 2025; no release "
-                    "date has been confirmed since.",
+                    "The wooded region of Disgleiried, beyond the Brynmoor "
+                    "swamps, and the Elven Outpost for refugee elves.",
+                    "The Lyre resonates with fairy rings and songstones, "
+                    "which pay out in harmonised crystals.",
+                    "A new Prayer skill: temporary divine powers paid for in "
+                    "points, refilled at altars.",
                 ],
-                "source": "SOURCE: TEAMCHERRY.COM.AU · POST OF 25 NOV 2026",
+                "source": "SOURCE: DRAGONWILDS.RUNESCAPE.COM · 3 DEC 2026",
             },
             "ar": {
                 "rubrique": "ألعاب",
-                "titre": "تشيري تايم",
-                "accroche": "فريق تشيري يكشف «بحر الأحزان»، التوسعة المجانية "
-                            "لهولوك نايت: سيلكسونغ.",
+                "titre": "دراغون ويلدز",
+                "accroche": "تحديث Luminance المجاني لـ RuneScape: Dragonwilds "
+                            "يصل اليوم.",
                 "points": [
-                    "الموعد في 27 نوفمبر عند 15:00 بالتوقيت العالمي، أي 16:00 "
-                    "في الجزائر، على قناة الاستوديو في يوتيوب.",
-                    "يَعِد الاستوديو بـ«حزمة من الإعلانات المثيرة» إضافة إلى "
-                    "مستجدّات التوسعة.",
-                    "كُشف عن بحر الأحزان في 15 ديسمبر 2025، ولم يُؤكَّد أي تاريخ "
-                    "إصدار منذ ذلك الحين.",
+                    "منطقة Disgleiried الحرجية وراء مستنقعات Brynmoor، "
+                    "مع Elven Outpost للآلاف الهاربين.",
+                    "القيثارة تتناغم مع حلقات الجنّيات؛ أما songstones فتدفع "
+                    "ببلّورات متناغمة.",
+                    "مهارة Prayer جديدة: قوى إلهية مؤقتة تُدفع بالنقاط وتُستعاد "
+                    "عند المذابح.",
                 ],
-                "source": "المصدر: TEAMCHERRY.COM.AU · تدوينة 25.11.2026",
+                "source": "المصدر: DRAGONWILDS.RUNESCAPE.COM · 03.12.2026",
             },
         },
     },
     {
-        "slug": "tech",
+        "slug": "gaming2",
         "index": 2,
-        "asset": "tech-neuralink-n1.jpg",
-        "focus": 0.52,
+        "asset": "gaming-minecraft-deep-freeze.jpg",
+        "focus": 0.50,
         "langues": {
             "fr": {
-                "rubrique": "TECH",
-                "titre": "NEURALINK",
-                "accroche": "La FDA autorise le premier essai pivot d’un implant "
-                            "cérébral aux États-Unis.",
+                "rubrique": "GAMING",
+                "titre": "MINECRAFT",
+                "accroche": "The Deep Freeze débarque aujourd’hui dans "
+                            "Minecraft.",
                 "points": [
-                    "L’essai LINK Pivotal vise des personnes atteintes de "
-                    "paralysie sévère due à la sclérose latérale amyotrophique.",
-                    "L’objectif : évaluer sûreté et efficacité, avec un suivi "
-                    "dans le temps sur plusieurs sites cliniques.",
-                    "L’autorisation porte sur l’étude, pas sur un usage général : "
-                    "l’implant N1 reste un dispositif expérimental.",
+                    "Nouveau biome de grottes de glace, avec ses stalactites "
+                    "et ses cristaux.",
+                    "Le frostbite, zombie glacé, attaque à distance avec des "
+                    "boules de glace — et ses bébés existent aussi.",
+                    "La glace fragile craquelle si l’on s’y attarde ; deux jeux "
+                    "de briques et un disque de Hyper Potions.",
                 ],
-                "source": "SOURCE : NEURALINK.COM · MISE À JOUR DU 25.11.2026",
+                "source": "SOURCE : MINECRAFT.NET · 04.12.2026",
             },
             "en": {
-                "rubrique": "TECH",
-                "titre": "NEURALINK",
-                "accroche": "The FDA clears the first pivotal trial of a brain "
-                            "implant in the United States.",
+                "rubrique": "GAMING",
+                "titre": "MINECRAFT",
+                "accroche": "The Deep Freeze lands in Minecraft today.",
                 "points": [
-                    "The LINK Pivotal Study targets people with severe paralysis "
-                    "caused by ALS.",
-                    "It aims to assess safety and effectiveness, with long-term "
-                    "follow-up across several clinical sites.",
-                    "The clearance covers the study, not general use: the N1 "
-                    "implant remains an investigational device.",
+                    "A new ice cave biome, with its icicles and crystals.",
+                    "The frostbite, a frozen zombie, attacks at range with ice "
+                    "balls — and the babies exist too.",
+                    "Brittle ice cracks if you linger; two brick sets and a "
+                    "Hyper Potions disc.",
                 ],
-                "source": "SOURCE: NEURALINK.COM · UPDATE OF 25 NOV 2026",
+                "source": "SOURCE: MINECRAFT.NET · 4 DEC 2026",
             },
             "ar": {
-                "rubrique": "تقنية",
-                "titre": "نيورالينك",
-                "accroche": "الـ FDA تُجيز أول تجربة حاسمة لشريحة دماغية في "
-                            "الولايات المتحدة.",
+                "rubrique": "ألعاب",
+                "titre": "ماينكرافت",
+                "accroche": "تحديث The Deep Freeze يصل اليوم إلى Minecraft.",
                 "points": [
-                    "تستهدف تجربة LINK المحورية أشخاصًا يعانون شللًا شديدًا بسبب "
-                    "التصلّب الجانبي الضموري.",
-                    "الهدف تقييم السلامة والفعالية، مع متابعة على المدى الطويل في "
-                    "عدّة مواقع سريرية.",
-                    "الإجازة تخصّ الدراسة لا الاستخدام العام: شريحة N1 لا تزال "
-                    "جهازًا تجريبيًا.",
+                    "بيئة كهوف جليدية جديدة، بنوازلها البلّورية وبلّوراتها.",
+                    "الـ frostbite، زومبي متجمّد، يهجم عن بُعد بكرات جليد — "
+                    "وصغاره موجودون أيضًا.",
+                    "الجليد الهشّ يتشقّق إن تأخّرت عليه؛ وطقما طوب وأسطوانة "
+                    "من Hyper Potions.",
                 ],
-                "source": "المصدر: NEURALINK.COM · تحديث 25.11.2026",
+                "source": "المصدر: MINECRAFT.NET · 04.12.2026",
             },
         },
     },
     {
         "slug": "cinema",
         "index": 3,
-        "asset": "cinema-quasimodo.jpg",
-        "focus": 0.34,
+        "asset": "cinema-only-murders-london.jpg",
+        "focus": 0.30,
         "langues": {
             "fr": {
                 "rubrique": "CINÉMA",
-                "titre": "QUASIMODO",
-                "accroche": "Vincent Cassel en Quasimodo : le Paris de 1830 de "
-                            "Jean-François Richet arrive sur Netflix.",
+                "titre": "ONLY MURDERS",
+                "accroche": "« Only Murders in London » ouvre la saison 6 ce "
+                            "8 décembre.",
                 "points": [
-                    "Paris, 1830 : le choléra menace la ville, entre troubles "
-                    "politiques et amour impossible.",
-                    "Le film réimagine l’homme qui aurait inspiré Quasimodo, "
-                    "d’après un scénario d’Éric Besnard et Edgar Marie.",
-                    "1 h 43, classé TV-MA, en VF originale — à vérifier dans le "
-                    "catalogue algérien le jour de la sortie.",
+                    "Deux épisodes d’entrée, puis un chaque mardi, jusqu’au "
+                    "final du 26 janvier 2027.",
+                    "Cinda Canning meurt devant l’Arconia et envoie le trio "
+                    "à Londres.",
+                    "Tina Fey, Olivia Colman, Meryl Streep, David Tennant et "
+                    "Martin Freeman parmi les invités.",
                 ],
-                "source": "SOURCE : NETFLIX.COM · FICHE OFFICIELLE",
+                "source": "SOURCE : PRESS.DISNEY.CO.UK · 17.11.2026",
             },
             "en": {
                 "rubrique": "CINEMA",
-                "titre": "QUASIMODO",
-                "accroche": "Vincent Cassel as Quasimodo: Jean-François Richet’s "
-                            "1830 Paris reaches Netflix.",
+                "titre": "ONLY MURDERS",
+                "accroche": "“Only Murders in London” opens season 6 this "
+                            "8 December.",
                 "points": [
-                    "Paris, 1830: cholera threatens the city, between political "
-                    "unrest and an impossible love.",
-                    "The film reimagines the man who inspired Quasimodo, from a "
-                    "script by Éric Besnard and Edgar Marie.",
-                    "1 h 43, rated TV-MA, in original French — check your local "
-                    "Netflix catalogue on release day.",
+                    "Two episodes up front, then one every Tuesday, until the "
+                    "26 January 2027 finale.",
+                    "Cinda Canning dies in front of the Arconia and sends the "
+                    "trio to London.",
+                    "Tina Fey, Olivia Colman, Meryl Streep, David Tennant and "
+                    "Martin Freeman among the guests.",
                 ],
-                "source": "SOURCE: NETFLIX.COM · OFFICIAL TITLE PAGE",
+                "source": "SOURCE: PRESS.DISNEY.CO.UK · 17 NOV 2026",
             },
             "ar": {
                 "rubrique": "سينما",
-                "titre": "كازيمودو",
-                "accroche": "فينسان كاسل في دور كازيمودو: باريس 1830 لجان فرانسوا "
-                            "ريشيه تصل إلى نتفليكس.",
+                "titre": "أونلي موردرز",
+                "accroche": "«Only Murders in London» يفتتح الموسم السادس في "
+                            "8 ديسمبر.",
                 "points": [
-                    "باريس 1830: الكوليرا تهدّد المدينة، بين اضطراب سياسي وحبّ "
-                    "مستحيل.",
-                    "يعيد الفيلم تصوّر الرجل الذي ألهم شخصية كازيمودو، بسيناريو "
-                    "إريك بونار وإدغار ماري.",
-                    "مدّته ساعة و43 دقيقة، بتصنيف TV-MA وبالفرنسية الأصلية — "
-                    "تحقّق من الكتالوج الجزائري يوم الإصدار.",
+                    "حلقتان في البداية، ثم حلقة كل ثلاثاء، حتى خاتمة 26 "
+                    "يناير 2027.",
+                    "Cinda Canning تموت أمام الأركونيا وترسل الثلاثي إلى لندن.",
+                    "ضيوف الموسم: Tina Fey · Olivia Colman · Meryl Streep · "
+                    "David Tennant · Martin Freeman.",
                 ],
-                "source": "المصدر: NETFLIX.COM · الصفحة الرسمية",
+                "source": "المصدر: PRESS.DISNEY.CO.UK · 17.11.2026",
+            },
+        },
+    },
+    {
+        "slug": "tech",
+        "index": 4,
+        "asset": "tech-contexte-interoperable.jpg",
+        "focus": 0.50,
+        "langues": {
+            "fr": {
+                "rubrique": "TECH",
+                "titre": "INTEROPÉRABLE",
+                "accroche": "Notion, OpenAI, Microsoft et NVIDIA veulent faire "
+                            "circuler le contexte des agents.",
+                "points": [
+                    "Une lettre publique publiée le 7 décembre : bases de "
+                    "connaissances, compétences et documents doivent suivre.",
+                    "Quatre standards cités : MCP, AGENTS.md, Agent Skills et "
+                    "Agent Plugins.",
+                    "Ni calendrier ni gouvernance — et Anthropic comme Google "
+                    "ne figurent pas parmi les signataires.",
+                ],
+                "source": "SOURCE : INTEROPERABLE-CONTEXT.ORG · 07.12.2026",
+            },
+            "en": {
+                "rubrique": "TECH",
+                "titre": "INTEROPERABLE",
+                "accroche": "Notion, OpenAI, Microsoft and NVIDIA want agent "
+                            "context to travel.",
+                "points": [
+                    "A public letter published on 7 December: knowledge bases, "
+                    "skills and documents should follow the user.",
+                    "Four standards named: MCP, AGENTS.md, Agent Skills and "
+                    "Agent Plugins.",
+                    "No schedule and no governance — and neither Anthropic nor "
+                    "Google signed.",
+                ],
+                "source": "SOURCE: INTEROPERABLE-CONTEXT.ORG · 7 DEC 2026",
+            },
+            "ar": {
+                "rubrique": "تقنية",
+                "titre": "التشغيل البيني",
+                "accroche": "أربع شركات تريد نقل سياق الوكلاء: Notion · OpenAI · "
+                            "Microsoft · NVIDIA.",
+                "points": [
+                    "رسالة علنية في 7 ديسمبر: قواعد المعرفة والمهارات "
+                    "والمستندات يجب أن ترافق المستخدم.",
+                    "أربعة معايير مذكورة: MCP · AGENTS.md · Agent Skills · "
+                    "Agent Plugins.",
+                    "لا جدول زمني ولا حوكمة، ولم توقّع Anthropic ولا Google.",
+                ],
+                "source": "المصدر: INTEROPERABLE-CONTEXT.ORG · 07.12.2026",
             },
         },
     },
 ]
+
 
 LANG_NAMES = {"fr": "fr", "en": "en", "ar": "ar"}
 
@@ -396,7 +445,7 @@ def main() -> None:
     )
     parser.add_argument("--lang", choices=["fr", "en", "ar", "toutes"],
                         default="toutes", help="langue (défaut : les trois)")
-    parser.add_argument("--slug", choices=["gaming", "tech", "cinema", "tous"],
+    parser.add_argument("--slug", choices=["gaming", "gaming2", "tech", "cinema", "tous"],
                         default="tous", help="actu (défaut : les trois)")
     args = parser.parse_args()
 
@@ -411,7 +460,7 @@ def main() -> None:
     for slide in slides:
         for lang in langues:
             img = rendre(slide, lang)
-            nom = f"2026-11-27-slide-{slide['index']}-{slide['slug']}-{lang}.png"
+            nom = f"2026-12-08-slide-{slide['index']}-{slide['slug']}-{lang}.png"
             target = out_dir / nom
             img.save(target, optimize=True)
             print(f"Slide écrit : {target} ({W} × {H})")

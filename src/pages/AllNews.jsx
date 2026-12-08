@@ -1,3 +1,4 @@
+import { dailyNewsListing as news20261208 } from '../news/daily/2026-12-08';
 import { dailyNewsListing as news20261207 } from '../news/daily/2026-12-07';
 import { dailyNewsListing as news20261206 } from '../news/daily/2026-12-06';
 import { dailyNewsListing as news20261205 } from '../news/daily/2026-12-05';
@@ -57,7 +58,7 @@ export const allNewsArticles = [...new Map(
 // Réutiliser les données éditoriales lorsqu’elles sont disponibles : mêmes
 // titres, badges, dates/sources, miniatures et sentiments que les cartes Actus.
 const newsListingByRoute = new Map(
-  [...news20261207, ...news20261206, ...news20261205, ...news20261204, ...news20261203, ...news20261202, ...news20261201, ...news20261130, ...news20261129, ...news20261128, ...news20261127, ...news20261125, ...news20261123, ...news20261121, ...news20261120, ...news20261119, ...news20261118, ...news20261117, ...news20261116, ...news20261115, ...news20261114, ...news20261113, ...news20261112, ...news20261111, ...news20261110, ...news20261109, ...news20261108, ...news20261105, ...news20261104, ...news20261103, ...news20261102, ...edition20261101, ...dailyNewsListing20261011, ...dailyNewsListing20261014, ...dailyNewsListing20261015, ...dailyNewsListing20261016, ...dailyNewsListing20261017, ...dailyNewsListing, ...gamingNews20261029, ...cultureTechNews20261029].map((story) => [story.to, story]),
+  [...news20261208, ...news20261207, ...news20261206, ...news20261205, ...news20261204, ...news20261203, ...news20261202, ...news20261201, ...news20261130, ...news20261129, ...news20261128, ...news20261127, ...news20261125, ...news20261123, ...news20261121, ...news20261120, ...news20261119, ...news20261118, ...news20261117, ...news20261116, ...news20261115, ...news20261114, ...news20261113, ...news20261112, ...news20261111, ...news20261110, ...news20261109, ...news20261108, ...news20261105, ...news20261104, ...news20261103, ...news20261102, ...edition20261101, ...dailyNewsListing20261011, ...dailyNewsListing20261014, ...dailyNewsListing20261015, ...dailyNewsListing20261016, ...dailyNewsListing20261017, ...dailyNewsListing, ...gamingNews20261029, ...cultureTechNews20261029].map((story) => [story.to, story]),
 );
 
 const COPY = {

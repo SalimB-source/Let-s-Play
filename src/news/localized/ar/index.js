@@ -123,6 +123,14 @@ export const listings = {
     "category": "سينما · نتفليكس",
     "readTime": "قراءة في 3 دقائق"
   },
+  "/news/cinema/only-murders-in-london-saison-6-8-decembre": {
+    "title": "ONLY MURDERS",
+    "accent": "الثلاثي في لندن.",
+    "dek": "يفتتح «Only Murders in London» موسمه السادس اليوم 8 ديسمبر على Hulu في الولايات المتحدة وعلى Disney+ دوليًا: حلقتان في البداية، ثم حلقة كل ثلاثاء، حتى الخاتمة في 26 يناير 2027.",
+    "imageAlt": "صورة رسمية لـ «Only Murders in London»: Steve Martin وSelena Gomez وMartin Short في حافلة طابقين، أمام ساعة بيغ بن والعلم البريطاني، مع عبارة «Murder crosses the pond» وتاريخ 8 ديسمبر. © 2026 Disney and its related entities.",
+    "category": "مسلسلات · HULU / DISNEY+",
+    "readTime": "4 دقائق قراءة"
+  },
   "/news/cinema/orgueil-et-prejuges-netflix-3-decembre": {
     "title": "كبرياء وهوى",
     "accent": "ست حلقات.",
@@ -250,6 +258,14 @@ export const listings = {
     "imageAlt": "صورة مصغّرة للإعلان الرسمي عن Slaughter Mode، نشرته Bethesda Softworks في 12 نوفمبر 2026. © Bethesda Softworks / id Software.",
     "category": "ألعاب · ID SOFTWARE",
     "readTime": "قراءة في 3 دقائق"
+  },
+  "/news/dragonwilds-luminance-8-decembre": {
+    "title": "DRAGONWILDS",
+    "accent": "الآلاف يصلون.",
+    "dek": "تحصل RuneScape: Dragonwilds اليوم 8 ديسمبر على تحديثها المجاني Luminance: منطقة Disgleiried الحرجية، ومهارة Prayer جديدة، وآلة القيثارة، وطقم بناء إلفي.",
+    "imageAlt": "صورة رسمية لتحديث Luminance في RuneScape: Dragonwilds: إلفية تحمل طفلة أمام مبنى إلفي أبيض وأخضر، وإلفي ثانٍ يعزف على القيثارة قرب حجر منقوش، وعبارة «Luminance — December 8, 2026» في الوسط. © Jagex Ltd.",
+    "category": "ألعاب · JAGEX",
+    "readTime": "4 دقائق قراءة"
   },
   "/news/fortnite-infinite-nouvelle-ere-6-decembre": {
     "title": "FORTNITE INFINITE",
@@ -395,6 +411,14 @@ export const listings = {
     "category": "ألعاب · MARVEL",
     "readTime": "3 دقائق قراءة"
   },
+  "/news/minecraft-deep-freeze-8-decembre": {
+    "title": "MINECRAFT",
+    "accent": "كهف الجليد.",
+    "dek": "تنشر Minecraft اليوم 8 ديسمبر تحديث The Deep Freeze: بيئة كهوف جليدية، والـ frostbite وصغاره، وطقمان من الطوب — جليد مضغوط وثلج — وأسطوانة لـ Hyper Potions مع قائمة تشغيل للمشغّل.",
+    "imageAlt": "صورة رسمية لتحديث The Deep Freeze: شخصيتان من Minecraft في قارب طائر فوق وادٍ أزرق من الجليد، تحيط بهما كائنات frostbite وgolems ثلجية على الحواف، وشعار «Minecraft Deep Freeze» في الوسط. © Mojang Studios / Microsoft.",
+    "category": "ألعاب · MOJANG",
+    "readTime": "4 دقائق قراءة"
+  },
   "/news/monster-hunter-wilds-switch-2-4-decembre": {
     "title": "WILDS",
     "accent": "يصل إلى SWITCH 2.",
@@ -507,6 +531,14 @@ export const listings = {
     "category": "تقنية · هندسة الذكاء الاصطناعي",
     "readTime": "4 دقائق قراءة"
   },
+  "/news/tech/contexte-interoperable-agents-7-decembre": {
+    "title": "INTEROPERABLE",
+    "accent": "التحدّث باللغة نفسها.",
+    "dek": "تُطلق Notion وOpenAI وMicrosoft وNVIDIA فريق عمل «interoperable context»: رسالة علنية، وأربعة معايير مذكورة، وطموح نقل المستندات والمهارات من وكيل إلى آخر.",
+    "imageAlt": "رسم تحريري من Let’s Play لإعلان فريق عمل «interoperable context»: أربعة مستطيلات تربطها أسهم، تمثّل وكلاء يتبادلون المستند نفسه.",
+    "category": "تقنية · NOTION, OPENAI, MICROSOFT, NVIDIA",
+    "readTime": "4 دقائق قراءة"
+  },
   "/news/tech/figma-images-multiples-modeles-18-novembre": {
     "title": "FIGMA AI",
     "accent": "طلب واحد واتجاهات متعددة.",
@@ -602,6 +634,14 @@ export const listings = {
     "imageAlt": "رسم رسمي لـ Xbox Playback نُشر في 12 نوفمبر 2026. لا يمثل الإحصاءات الشخصية لفريق التحرير.",
     "category": "تقنية · الحسابات والبيانات",
     "readTime": "قراءة في 3 دقائق"
+  },
+  "/news/vr-games-showcase-hiver-2026": {
+    "title": "VR SHOWCASE",
+    "accent": "عشرون لعبة في ساعة.",
+    "dek": "يقيم VR Games Showcase نسخته الشتوية اليوم 8 ديسمبر عند 11:00 بتوقيت المحيط الهادئ، أي 20:00 في باريس: أكثر من عشرين لعبة، وعرض تمهيدي للألعاب المستقلة عند 10:40، وإضاءة على Meta Quest وPS VR2 وSteam Frame.",
+    "imageAlt": "صورة رسمية لـ VR Games Showcase في ديسمبر 2026: شعار «VR games showcase» على اليسار، وتاريخ «Tuesday, December 8, 11 AM PT»، وعلى اليمين ثلاثة أشرطة عمودية تُظهر فارسًا مدرّعًا وجنديًا مجهّزًا وعينًا بنفسجية. © VR Games Showcase.",
+    "category": "ألعاب · VR GAMES SHOWCASE",
+    "readTime": "4 دقائق قراءة"
   },
   "/news/wholesome-snack-2026-recapitulatif-5-decembre": {
     "title": "WHOLESOME SNACK",
