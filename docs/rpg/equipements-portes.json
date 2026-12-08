@@ -1,0 +1,223 @@
+{
+  "direction": "Dark fantasy sombre et cinématographique. Équipement porté ou utilisé, détaillé et éclairé au premier plan. Le porteur devient une silhouette d’ombre sans traits, en conservant sa forme, son espèce reconnaissable par les contours et sa posture. Les armures/capes/casques restent matériels, pas leurs porteurs. Format vertical 4:5 sans texte ni cadre. Fonds abstraits, notamment pour le Javelot du beffroi. Ne pas modifier les illustrations des cartes de créatures, les règles, decks ou alternatives choisies.",
+  "revision": "equipements-portes-v1",
+  "equipements": [
+    {
+      "id": "la-lance-d-ares",
+      "nom": "La Lance d’Arès",
+      "statut": "refait",
+      "ombreStatut": "refait",
+      "revision": "equipements-ombres-v1"
+    },
+    {
+      "id": "cape-de-feu",
+      "nom": "Cape de feu",
+      "statut": "refait",
+      "ombreStatut": "refait",
+      "revision": "equipements-ombres-v1"
+    },
+    {
+      "id": "armure-de-defi",
+      "nom": "Armure de défi",
+      "statut": "refait",
+      "ombreStatut": "refait",
+      "revision": "equipements-ombres-v1"
+    },
+    {
+      "id": "hache-du-faucheur",
+      "nom": "Hache du faucheur",
+      "statut": "refait",
+      "ombreStatut": "refait",
+      "revision": "equipements-ombres-v1"
+    },
+    {
+      "id": "sabre-maudit",
+      "nom": "Sabre maudit",
+      "statut": "refait",
+      "ombreStatut": "refait",
+      "revision": "equipements-ombres-v1"
+    },
+    {
+      "id": "braise-et-sable",
+      "nom": "Braise et sable",
+      "statut": "refait",
+      "ombreStatut": "refait",
+      "revision": "equipements-ombres-v1"
+    },
+    {
+      "id": "khopesh-d-or",
+      "nom": "Khopesh d’or",
+      "statut": "refait",
+      "ombreStatut": "refait",
+      "revision": "equipements-ombres-v1"
+    },
+    {
+      "id": "grappin-d-abordage",
+      "nom": "Grappin d’abordage",
+      "statut": "refait",
+      "ombreStatut": "refait",
+      "revision": "equipements-ombres-v1"
+    },
+    {
+      "id": "armure-d-epines",
+      "nom": "Armure d’épines",
+      "statut": "refait",
+      "ombreStatut": "refait",
+      "revision": "equipements-ombres-v1"
+    },
+    {
+      "id": "casque-d-epines",
+      "nom": "Casque d’épines",
+      "statut": "refait",
+      "ombreStatut": "refait",
+      "revision": "equipements-ombres-v1"
+    },
+    {
+      "id": "cape-de-soin",
+      "nom": "Cape de soin",
+      "statut": "refait",
+      "ombreStatut": "refait",
+      "revision": "equipements-ombres-v1"
+    },
+    {
+      "id": "marteau-du-tonnerre",
+      "nom": "Marteau du tonnerre",
+      "statut": "refait",
+      "ombreStatut": "refait",
+      "revision": "equipements-ombres-v1"
+    },
+    {
+      "id": "takouba-des-pistes",
+      "nom": "Takouba des pistes",
+      "statut": "refait",
+      "ombreStatut": "refait",
+      "revision": "equipements-ombres-v1"
+    },
+    {
+      "id": "baton-des-citernes",
+      "nom": "Bâton des citernes",
+      "statut": "refait",
+      "ombreStatut": "refait",
+      "revision": "equipements-ombres-v1"
+    },
+    {
+      "id": "armure-de-cendres",
+      "nom": "Armure de cendres",
+      "statut": "refait",
+      "revision": "equipements-ombres-v1",
+      "ombreStatut": "refait"
+    },
+    {
+      "id": "lance-de-givre",
+      "nom": "Lance de givre",
+      "statut": "refait",
+      "ombreStatut": "refait",
+      "revision": "equipements-ombres-v1"
+    },
+    {
+      "id": "hache-de-la-banquise",
+      "nom": "Hache de la banquise",
+      "statut": "refait",
+      "ombreStatut": "refait",
+      "revision": "equipements-ombres-v1"
+    },
+    {
+      "id": "sandales-de-tislit",
+      "nom": "Sandales de Tislit",
+      "statut": "refait",
+      "ombreStatut": "refait",
+      "revision": "equipements-ombres-v1"
+    },
+    {
+      "id": "cuirasse-de-sel",
+      "nom": "Cuirasse de sel",
+      "statut": "refait",
+      "ombreStatut": "refait",
+      "revision": "equipements-ombres-v1"
+    },
+    {
+      "id": "javelot-du-beffroi",
+      "nom": "Javelot du beffroi",
+      "statut": "refait",
+      "ombreStatut": "refait",
+      "revision": "equipements-ombres-v1"
+    },
+    {
+      "id": "jitte-d-amayas",
+      "nom": "Jitte d’Amayas",
+      "statut": "refait",
+      "revision": "equipements-ombres-v1",
+      "ombreStatut": "refait"
+    },
+    {
+      "id": "lame-des-ergs",
+      "nom": "Lame des ergs",
+      "statut": "refait",
+      "ombreStatut": "refait",
+      "revision": "equipements-ombres-v1"
+    },
+    {
+      "id": "takouba-de-tin-hinan",
+      "nom": "Takouba de Tin Hinan",
+      "statut": "refait",
+      "ombreStatut": "refait",
+      "revision": "equipements-ombres-v1"
+    },
+    {
+      "id": "sphere-de-rotation",
+      "nom": "Sphère de rotation",
+      "statut": "refait",
+      "ombreStatut": "refait",
+      "revision": "equipements-ombres-v1"
+    },
+    {
+      "id": "arc-long-des-dunes",
+      "nom": "Arc long des dunes",
+      "statut": "refait",
+      "ombreStatut": "refait",
+      "revision": "equipements-ombres-v1"
+    },
+    {
+      "id": "carquois-de-braise",
+      "nom": "Carquois de braise",
+      "statut": "refait",
+      "ombreStatut": "refait",
+      "revision": "equipements-ombres-v1"
+    },
+    {
+      "id": "arbalete-de-precision",
+      "nom": "Arbalète de précision",
+      "statut": "refait",
+      "ombreStatut": "refait",
+      "revision": "equipements-ombres-corbeau-v3"
+    },
+    {
+      "id": "arc-de-givre",
+      "nom": "Arc de givre",
+      "statut": "refait",
+      "ombreStatut": "refait",
+      "revision": "equipements-ombres-v1"
+    },
+    {
+      "id": "lunette-du-guetteur",
+      "nom": "Lunette du guetteur",
+      "statut": "refait",
+      "ombreStatut": "refait",
+      "revision": "equipements-ombres-v1"
+    },
+    {
+      "id": "sabre-du-croissant-noir",
+      "nom": "Sabre du croissant noir",
+      "statut": "refait",
+      "ombreStatut": "refait",
+      "revision": "equipements-ombres-v1"
+    },
+    {
+      "id": "lance-de-la-lune-givree",
+      "nom": "Lance de la lune givrée",
+      "statut": "refait",
+      "ombreStatut": "refait",
+      "revision": "equipements-ombres-v1"
+    }
+  ]
+}

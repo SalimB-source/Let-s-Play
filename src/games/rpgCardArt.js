@@ -59,13 +59,36 @@ const SET_NEIGE_SOULS_VERSION = 'neige-souls-cendres-v1';
  */
 const SANS_TEINTE = 'sans-teinte-v1';
 
+// Refonte portée : seuls les équipements effectivement repeints changent de cache.
 const CARD_ART_CACHE_VERSIONS = {
+  // Portraits des porteurs devenus créatures jouables.
+  'chevalier-reptile-du-sel': 'porteurs-creatures-v1',
+  'ours-du-tonnerre': 'porteurs-creatures-v1',
+  'orc-des-cendres': 'porteurs-creatures-v1',
+  'chacal-de-la-garde-d-amayas': 'porteurs-creatures-v1',
+  'minotaure-du-tonnerre': 'porteurs-creatures-v1',
+  'gardien-du-croissant-givre': 'porteurs-creatures-v1',
+  'loup-briseur-de-banquise': 'porteurs-creatures-v1',
+  'veilleur-des-citernes': 'porteurs-creatures-v1',
+  'lionne-des-pistes-royales': 'lionne-course-v2',
+  'guetteur-corbeau': 'porteurs-creatures-v1',
+
+  'lunette-du-guetteur': 'equipements-ombres-v1',
+
+  'cape-de-soin': 'equipements-ombres-v1',
+
+  'cape-de-feu': 'equipements-ombres-v1',
+  'armure-de-defi': 'equipements-ombres-v1',
+  'hache-du-faucheur': 'equipements-ombres-v1',
+  'armure-d-epines': 'equipements-ombres-v1',
+  'casque-d-epines': 'equipements-ombres-v1',
+
   'polypheme-l-aveugle': 'cyclope-oeil-unique-v2',
-  'marteau-du-tonnerre': 'armes-flottantes-v1',
-  'arc-de-givre': 'arc-de-givre-unique-v2',
-  'arbalete-de-precision': 'armes-flottantes-v1',
-  'carquois-de-braise': 'armes-flottantes-v1',
-  'arc-long-des-dunes': 'armes-flottantes-v1',
+  'marteau-du-tonnerre': 'equipements-ombres-v1',
+  'arc-de-givre': 'equipements-ombres-v1',
+  'arbalete-de-precision': 'equipements-ombres-corbeau-v3',
+  'carquois-de-braise': 'equipements-ombres-v1',
+  'arc-long-des-dunes': 'equipements-ombres-v1',
   'chevalier-sacre-des-braises': 'chevalier-blond-balafre-v5',
   'gardienne-des-sables-ensevelis': 'sables-ensevelis-ames-grises-v1',
   'valkyrie-de-la-derniere-aurore': 'ascension-pegase-dore-v3',
@@ -105,8 +128,8 @@ const CARD_ART_CACHE_VERSIONS = {
   'souverain-de-la-lune-noire': 'lune-heros-v4',
   'voile-de-la-lune-noire': 'lune-magie-v4',
   'ressac-de-la-lune-noire': 'lune-magie-v4',
-  'sabre-du-croissant-noir': 'armes-flottantes-v1',
-  'lance-de-la-lune-givree': 'armes-flottantes-v1',
+  'sabre-du-croissant-noir': 'equipements-ombres-v1',
+  'lance-de-la-lune-givree': 'equipements-ombres-v1',
   // Lettres de Marque : les Sites changent de peinture à chaque Heure.
   // Devenue « La légende du Hollandais volant » : vaisseau fantôme
   // photoréaliste, repeint sous son ancien nom de fichier.
@@ -133,7 +156,7 @@ const CARD_ART_CACHE_VERSIONS = {
   // Tojiro refait de zéro : trois sabres en plein bond, cheveux blancs
   // argentés et aura de flammes en spirale au-dessus des ruines.
   'tojiro-le-pourfendeur': 'tojiro-souls-aura-brasier-v9',
-  'sabre-maudit': 'armes-flottantes-v1',
+  'sabre-maudit': 'equipements-ombres-v1',
   'montagne-du-soleil-rouge': 'montagne-kaiga-soleil-rouge-v1',
   // Soleil rouge uniquement : refonte kaiga / nihonga, personnages en action.
   // L'archer samouraï arrive avec sa peinture dédiée, refaite dans l'huile
@@ -171,7 +194,7 @@ const CARD_ART_CACHE_VERSIONS = {
   'faucon-du-zenith': 'faucon-deesse-solaire-v1',
   'geant-au-tyrannosaure': 'geant-trex-face-camera-v3',
   'lestrygon-en-armure': 'lestrygon-armure-foret-v1',
-  'la-lance-d-ares': 'lance-abstrait-rouge-sable-v5',
+  'la-lance-d-ares': 'equipements-ombres-v1',
   'chasseur-des-epreuves': 'chasseur-cimier-sang-v3',
   'dune-marchante': 'sable-souls-desore-v3',
   'fennec-des-decombres': 'fennec-esquive-pieges-v1',
@@ -216,18 +239,18 @@ const CARD_ART_CACHE_VERSIONS = {
   'kusayla-roi-des-imazighen': 'kusayla-roi-imazigh-v3',
   'guepard': 'guepard-jeton-v1',
   'chien-du-guet': 'sable-souls-desore-v3',
-  // Peintures d’équipements : les nouvelles pièces flottent sur un fond élémentaire.
-  'grappin-d-abordage': 'armes-flottantes-v1',
-  'takouba-des-pistes': 'armes-flottantes-v1',
-  'sandales-de-tislit': 'armes-flottantes-v1',
-  'cuirasse-de-sel': 'armes-flottantes-v1',
-  'javelot-du-beffroi': 'javelot-beffroi-abstrait-v3',
+  // Équipements : la refonte portée remplace progressivement les objets flottants.
+  'grappin-d-abordage': 'equipements-ombres-v1',
+  'takouba-des-pistes': 'equipements-ombres-v1',
+  'sandales-de-tislit': 'equipements-ombres-v1',
+  'cuirasse-de-sel': 'equipements-ombres-v1',
+  'javelot-du-beffroi': 'equipements-ombres-v1',
   'licou-du-chien-de-sable': 'armes-flottantes-v1',
   'harnais-du-mehari': 'armes-flottantes-v1',
   'masque-du-guetteur': 'armes-flottantes-v1',
-  'jitte-d-amayas': 'armes-flottantes-v1',
-  'lame-des-ergs': 'armes-flottantes-v1',
-  'takouba-de-tin-hinan': 'armes-flottantes-v1',
+  'jitte-d-amayas': 'equipements-ombres-v1',
+  'lame-des-ergs': 'equipements-ombres-v1',
+  'takouba-de-tin-hinan': 'equipements-ombres-v1',
   'lettre-de-marque': 'sable-souls-desore-v3',
   'le-grand-debarquement': 'sable-souls-desore-v3',
   'rapport-du-greffier': 'sable-souls-desore-v3',
@@ -266,8 +289,8 @@ const CARD_ART_CACHE_VERSIONS = {
   // repensée : un serpent unique et anatomiquement cohérent encercle le globe.
   // Sa révision dédiée l’emporte sur celle du set Neige.
   'serpent-du-monde': 'serpent-terre-nihonga-v1',
-  'armure-de-cendres': 'armes-flottantes-v1',
-  'baton-des-citernes': 'armes-flottantes-v1',
+  'armure-de-cendres': 'equipements-ombres-v1',
+  'baton-des-citernes': 'equipements-ombres-v1',
   'djinn-de-foudre': 'sable-souls-desore-v3',
   'sonneur-fele': 'plein-art-cloche-v1',
   // La Dame protège une enfant sous ses ailes dorées.
@@ -299,7 +322,7 @@ const CARD_ART_CACHE_VERSIONS = {
   'pere-des-corbeaux': 'neige-souls-cendres-v1',
   'poigne-de-givre': 'neige-loup-gele-souls-v2',
   'volva-soigneuse': 'volva-soigneuse-souls-v1',
-  'braise-et-sable': 'armes-flottantes-v1',
+  'braise-et-sable': 'equipements-ombres-v1',
   'verglas': 'neige-souls-cendres-v1',
   'embuscade': 'neige-souls-cendres-v1',
   'defi-du-jarl': 'neige-souls-cendres-v1',
@@ -361,7 +384,7 @@ const CARD_ART_CACHE_VERSIONS = {
   // appliqué à la peinture — a ensuite été **retiré** : ces cartes sont
   // revenues à l'os et à la suie, sans virage. Les six cartes du Corbeau des
   // neuf nuits, elles, n'ont jamais reçu de teinte.
-  'khopesh-d-or': 'armes-flottantes-v1',
+  'khopesh-d-or': 'equipements-ombres-v1',
   'chacal-du-seuil': SANS_TEINTE,
   'ouvrier-du-natron': SANS_TEINTE,
   'gardienne-de-la-balance': SANS_TEINTE,
@@ -395,7 +418,7 @@ const CARD_ART_CACHE_VERSIONS = {
   // virage est **retiré**, les peintures reviennent à l'ardoise froide.
   'yamina': SANS_TEINTE,
   'boualem': SANS_TEINTE,
-  'baton-des-citernes': 'armes-flottantes-v1',
+  'baton-des-citernes': 'equipements-ombres-v1',
   'porteuse-de-cruches': SANS_TEINTE,
   'pilote-de-la-carreira': SANS_TEINTE,
   'source-de-bimini': SANS_TEINTE,
@@ -429,10 +452,10 @@ const CARD_ART_CACHE_VERSIONS = {
   'maree-contraire': SANS_TEINTE,
   'ressac': SANS_TEINTE,
   'courant-de-retour': SANS_TEINTE,
-  // La lance et la hache flottent désormais dans une tempête de givre colorée.
-  'lance-de-givre': 'armes-flottantes-v1',
-  'hache-de-la-banquise': 'armes-flottantes-v1',
-  'sphere-de-rotation': 'armes-flottantes-v1',
+  // La lance et la hache sont tenues par leurs porteurs, au premier plan.
+  'lance-de-givre': 'equipements-ombres-v1',
+  'hache-de-la-banquise': 'equipements-ombres-v1',
+  'sphere-de-rotation': 'equipements-ombres-v1',
   'pilon-du-fossoyeur': 'armes-flottantes-v1',
 };
 /**

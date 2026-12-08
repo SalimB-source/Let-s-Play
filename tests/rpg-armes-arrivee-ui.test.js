@@ -27,12 +27,12 @@ test('les fiches montrent les petites arrivées et le Javelot sans effet activé
           if (id === 'javelot-du-beffroi') {
             assert.equal(doc.querySelector('.rpg-activation-description'), null);
             assert.doesNotMatch(doc.body.textContent, /Lancer du beffroi|Une fois par créature|inflige 1 dégât/);
-            assert.match(doc.querySelector('img').src, /javelot-du-beffroi\.jpg\?v=javelot-beffroi-abstrait-v3/);
+            assert.match(doc.querySelector('img').src, /javelot-du-beffroi\.jpg\?v=equipements-ombres-v1/);
           }
         } finally { dom.window.close(); }
       }
     }
     assert.equal(renderToStaticMarkup(React.createElement(RpgActivationDescription, { carte: cardById('javelot-du-beffroi') })), '');
-    assert.match(cardArt('javelot-du-beffroi'), /javelot-beffroi-abstrait-v3/);
+    assert.match(cardArt('javelot-du-beffroi'), /equipements-ombres-v1/);
   } finally { await vite.close(); }
 });

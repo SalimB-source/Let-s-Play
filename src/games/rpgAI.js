@@ -2819,6 +2819,7 @@ function activationSansCibleVaut(duel, cote, entite, effet) {
       return duel[cote].pvMax - duel[cote].pv >= montant;
     case 'soin-tout':
     case 'soin-creatures':
+      if (effet.cibleSoi) return !entite.brulure && pvManquants(entite) > 0;
       return allies.reduce((total, allie) => total + pvManquants(allie), 0)
         + (effet.etJoueur ? Math.min(effet.etJoueur, Math.max(0, duel[cote].pvMax - duel[cote].pv)) : 0) >= montant;
     case 'buff-allies-tour':
@@ -2890,7 +2891,7 @@ export function choisirActivationIA(duel, cote, options = {}) {
     if (!activation?.effet) continue;
     if (!moteur.rpgPeutActiverCapacite(duel, cote, entite.id)) continue;
     const effet = activation.effet;
-    const montant = Math.max(0, Number(effet.amount) || 0);
+    const montant = Math.max(0, Number(effet.selonAttaque ? entite.atk : effet.amount) || 0);
     if (effet.type === 'destruction-site-legendaire') {
       const legales = new Set(moteur.rpgCiblesActivationLegales(duel, cote, entite.id) ?? []);
       const cible = duel[adv].creatures.filter(e => legales.has(e.id))
@@ -2992,6 +2993,7 @@ export function choisirActivationIA(duel, cote, options = {}) {
       continue;
     }
     const sort = sortDeActivation(carte, activation);
+    if (effet.selonAttaque) sort.effet.amount = montant;
     const cibleId = cibleActivationIA(duel, cote, entite, sort, activation, { ...options, profil, rng });
     if (!cibleId) continue;
     const cible = [...duel[cote].creatures, ...duel[adv].creatures].find((candidate) => candidate.id === cibleId);

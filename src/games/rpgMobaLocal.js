@@ -31,7 +31,7 @@ const JETONS_COMBAT_AUDITES = new Set(['petit-orochi', 'shabti', 'samourai-du-da
 const combatAudite = (entite) => CARTES_COMBAT_AUDITEES.has(entite.carteId)
   || (entite.jeton === true && JETONS_COMBAT_AUDITES.has(entite.carteId));
 // Only the explicitly audited printed weapons may enter. Printed Vol de vie and the audited sabres are lane-adapted; arbitrary grants stay gated.
-export const MOBA_ARMES = Object.freeze(['la-lance-d-ares', 'hache-du-faucheur', 'lunette-du-guetteur', 'marteau-du-tonnerre', 'sabre-maudit', 'javelot-du-beffroi', 'cuirasse-de-sel', 'braise-et-sable', 'takouba-des-pistes', 'armure-de-cendres', 'sabre-du-croissant-noir', 'hache-de-la-banquise', 'lance-de-givre', 'khopesh-d-or', 'jitte-d-amayas', 'lance-de-la-lune-givree', 'sandales-de-tislit', 'grappin-d-abordage', 'baton-des-citernes', 'lame-des-ergs', 'takouba-de-tin-hinan', 'sphere-de-rotation']);
+export const MOBA_ARMES = Object.freeze(['la-lance-d-ares', 'hache-du-faucheur', 'lunette-du-guetteur', 'marteau-du-tonnerre', 'sabre-maudit', 'javelot-du-beffroi', 'arbalete-de-precision', 'cuirasse-de-sel', 'braise-et-sable', 'takouba-des-pistes', 'armure-de-cendres', 'sabre-du-croissant-noir', 'hache-de-la-banquise', 'lance-de-givre', 'khopesh-d-or', 'jitte-d-amayas', 'lance-de-la-lune-givree', 'sandales-de-tislit', 'grappin-d-abordage', 'baton-des-citernes', 'lame-des-ergs', 'takouba-de-tin-hinan', 'sphere-de-rotation']);
 const equipementAudite = (entite) => (!entite.arme || MOBA_ARMES.includes(entite.arme.carteId)) && (entite.armes ?? []).every((id) => id === 'sabre-maudit')
   && (!entite.volDeVie || Boolean(duelCardById(entite.carteId)?.volDeVie) || (entite.armes ?? []).includes('sabre-maudit') || ['la-lance-d-ares', 'sabre-du-croissant-noir', 'sabre-maudit'].includes(entite.arme?.carteId));
 
@@ -928,10 +928,10 @@ export function rpgMobaChoixActivation(duel, side, sourceId) {
     || duel.annonce || duel.boualemEnAttente || duel[side].manaChoixEnAttente) return [];
   const source = duel[side].creatures.find(e => e.id === sourceId);
   const effet = duelCardById(source?.carteId)?.activation?.effet;
-  const sansCible = ['dragon-du-brasier', 'dragon-de-la-malediction', 'archere-viking-du-givre'].includes(source?.carteId) || effet?.type === 'gain-or' || ['rapport-du-greffier', 'les-feuillets', 'le-routier', 'lettre-de-marque'].includes(duelCardById(source?.carteId)?.activation?.sortAssocie) || ['djinn-des-cendres-vengeresses', 'veilleuse-des-citernes', 'ifrit-al-ahmar', 'dragon-des-sables', 'sahir-des-braises', 'braisier-du-souk', 'scalde-des-runes', 'salem'].includes(source?.carteId);
+  const sansCible = Boolean(effet?.cibleSoi) || ['dragon-du-brasier', 'dragon-de-la-malediction', 'archere-viking-du-givre'].includes(source?.carteId) || effet?.type === 'gain-or' || ['rapport-du-greffier', 'les-feuillets', 'le-routier', 'lettre-de-marque'].includes(duelCardById(source?.carteId)?.activation?.sortAssocie) || ['djinn-des-cendres-vengeresses', 'veilleuse-des-citernes', 'ifrit-al-ahmar', 'dragon-des-sables', 'sahir-des-braises', 'braisier-du-souk', 'scalde-des-runes', 'salem'].includes(source?.carteId);
   const renvoiSonneur = source?.carteId === 'sonneur-fele';
   const degatsCibles = ['degats', 'etourdissement'].includes(effet?.type) && !effet?.choixDegats && duelCardById(source?.carteId)?.activation?.cible !== 'aucune';
-  if (!source || (!sansCible && !degatsCibles && !renvoiSonneur && !effet?.ouSorcier && !effet?.choixDegats && !['combat', 'equiper-cimetiere', 'destruction-site-legendaire'].includes(effet?.type)) || !rpgPeutActiverCapacite(duel, side, sourceId)) return [];
+  if (!source || (!sansCible && !degatsCibles && !renvoiSonneur && !effet?.ouSorcier && !effet?.choixDegats && !['combat', 'equiper-cimetiere', 'destruction-site-legendaire', 'destruction-arme'].includes(effet?.type)) || !rpgPeutActiverCapacite(duel, side, sourceId)) return [];
   if (MOBA_SIDES.some(c => duel[c].creatures.some(e => !combatAudite(e) || !equipementAudite(e) || !caleAuditee(duel, c, e)))) return [];
   if (source.carteId === 'scalde-des-runes') return duel.moba.lanes.filter(lane => mobaVoieJouable(duel.moba, side, lane.id)).map(lane => ({ cibleId: null, voieSoin: lane.id }));
   if (source.carteId === 'archere-viking-du-givre') return [0, 1, 2].map(colonne => ({ cibleId: null, zone: { forme: 'rangee3-moba', colonne } }));
@@ -946,7 +946,7 @@ export function rpgMobaChoixActivation(duel, side, sourceId) {
   if (effet?.type === 'destruction-site-legendaire') return duel[side === 'joueur' ? 'sorcier' : 'joueur'].creatures
     .filter(e => cibles.has(e.id) && enJeu(side === 'joueur' ? 'sorcier' : 'joueur', e)).map(e => ({ cibleId: e.id }));
   if (renvoiSonneur) return duel[side === 'joueur' ? 'sorcier' : 'joueur'].creatures.filter(e => cibles.has(e.id) && enJeu(side === 'joueur' ? 'sorcier' : 'joueur', e)).map(e => ({ cibleId: e.id }));
-  if (degatsCibles) return [...duel.joueur.creatures, ...duel.sorcier.creatures].filter(e => cibles.has(e.id)
+  if (degatsCibles || effet.type === 'destruction-arme') return [...duel.joueur.creatures, ...duel.sorcier.creatures].filter(e => cibles.has(e.id)
     && enJeu(duel.joueur.creatures.includes(e) ? 'joueur' : 'sorcier', e)).map(c => ({ cibleId: c.id }));
   if (effet.choixDegats) {
     const adv = side === 'joueur' ? 'sorcier' : 'joueur';

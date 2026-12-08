@@ -75,6 +75,9 @@ export function rpgMobaChoisirActivationIA(duel, side = 'sorcier') {
           const effet = cardById(source.carteId)?.activation?.effet;
           score = candidatsRenfortChoisi(duel[side], effet).length ? 4 : 0;
         }
+        else if (type === 'soin-creatures' && cardById(source.carteId)?.activation?.effet?.cibleSoi) {
+          score = source.brulure ? 0 : Math.max(0, Math.min(2, source.pvMax - source.pv));
+        }
         else if (type === 'soin-creatures') {
           score = duel[side].creatures
             .reduce((n, e) => n + Math.max(0, Math.min(2, e.pvMax - e.pv)), 0);
@@ -102,7 +105,8 @@ export function rpgMobaChoisirActivationIA(duel, side = 'sorcier') {
           - Math.min(recoit, pvChampion) - (recoit >= pvChampion ? valeurCreature(champion) : 0)
           + (recoit < pvChampion ? (cardById(source.carteId)?.activation?.effet?.orSiSurvit ?? 0) : 0);
       } else if (cardById(source.carteId)?.activation?.effet?.type === 'degats' && !cardById(source.carteId)?.activation?.effet?.choixDegats) {
-        const amount = cardById(source.carteId).activation.effet.amount ?? 0;
+        const effet = cardById(source.carteId).activation.effet;
+        const amount = effet.selonAttaque ? source.atk : (effet.amount ?? 0);
         if (!cible || duel[side].creatures.includes(cible) || cible.bouclier || cible.bouclierLumiere) continue;
         score = Math.min(amount, cible.pv) + (cible.pv <= amount ? valeurCreature(cible) : 0);
       } else if (cardById(source.carteId)?.activation?.effet?.choixDegats) {
@@ -113,6 +117,9 @@ export function rpgMobaChoisirActivationIA(duel, side = 'sorcier') {
       } else if (cardById(source.carteId)?.activation?.effet?.type === 'etourdissement') {
         score = cible && !estEtourdie(cible) && !cible.bouclier && !cible.bouclierLumiere
           ? Math.max(1, cible.atk ?? 0) + valeurCreature(cible) * .4 : 0;
+      } else if (cardById(source.carteId)?.activation?.effet?.type === 'destruction-arme') {
+        if (!cible || duel[side].creatures.includes(cible) || cible.bouclier || cible.bouclierLumiere) continue;
+        score = 2 + Math.min(cardById(source.carteId).activation.effet.degatsPorteur ?? 0, cible.pv);
       } else if (cardById(source.carteId)?.activation?.effet?.type === 'retour-main') {
         score = cible && !cible.bouclier && !cible.bouclierLumiere ? valeurCreature(cible) : 0;
       } else {
