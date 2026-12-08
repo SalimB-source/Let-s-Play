@@ -5,6 +5,7 @@ import * as dec01 from '../src/news/daily/2026-12-01.js';
 import {dailySeoEntries as seo} from '../src/news/daily/seo-index.js';
 import {articleFooterSource,officialSourceUrl} from '../src/lib/articleSources.js';
 import {getArticleTrailerEntry} from '../src/articleTrailers.js';
+import {resolvePublishedDailyNews} from '../scripts/lib/latest-published-news.mjs';
 const read=(f)=>fs.readFileSync(f,'utf8');
 const stories=dec01.dailyStories;
 const keys=Object.keys(stories);
@@ -62,22 +63,21 @@ test('traductions EN et AR complètes, listées et rattachées aux médias',()=>
   }
 });
 
-test('édition du 1er en une, archives du 30 conservées',()=>{
-  // La une a depuis cédé la place au 2 décembre : on vérifie qu'une édition au
-  // moins aussi récente que le 1er est chargée en tête, et que le 1er reste
-  // dans les hubs et la recherche.
-  for(const p of ['Home','News']){
-    const text=read(`src/pages/${p}.jsx`);
-    const latest=text.match(/daily\/(\d{4}-\d{2}-\d{2})'/);
-    assert.ok(latest,`${p} : édition chargée`);
-    assert.ok(latest[1]>='2026-12-01',`${p} : édition du 1er ou plus récente (${latest[1]})`);
-  }
+test('édition du 1er en une, archives du 30 conservées',async()=>{
+  // Home importe son édition directement ; News suit le registre des éditions
+  // publiées. Les deux restent au moins aussi récents que cette archive.
+  const home=read('src/pages/Home.jsx').match(/daily\/(\d{4}-\d{2}-\d{2})'/);
+  assert.ok(home&&home[1]>='2026-12-01',`Home : édition du 1er ou plus récente (${home?.[1]})`);
+  assert.match(read('src/pages/News.jsx'),/from 'virtual:latest-published-news'/);
+  const latest=await resolvePublishedDailyNews(process.cwd());
+  assert.ok(latest?.isoDate>='2026-12-01',`News : édition du 1er ou plus récente (${latest?.isoDate})`);
   for(const f of ['src/pages/CurrentNews.jsx','src/pages/AllNews.jsx','src/pages/GamingNews.jsx','src/pages/CinemaNews.jsx','src/pages/TechNews.jsx','src/search/searchIndex.js']){
     const text=read(f);
     assert.ok(text.includes("daily/2026-12-01'"),`${f} : édition du 1er`);
     assert.ok(text.indexOf("daily/2026-12-01'")<text.indexOf("daily/2026-11-30'"),`${f} : ordre`);
   }
-  assert.ok(read('scripts/daily-news-check.mjs').includes("daily/2026-12-01.js'"),'contrôle : édition courante');
+  const checked=read('scripts/daily-news-check.mjs').match(/currentEditionStories[^\n]*daily\/(\d{4}-\d{2}-\d{2})\.js/);
+  assert.ok(checked&&checked[1]>='2026-12-01',`contrôle : édition courante (${checked?.[1]})`);
   assert.ok(read('scripts/daily-news-smoke.jsx').includes("'2026-12-01'"),'smoke : clés de l’édition');
 });
 

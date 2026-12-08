@@ -29,6 +29,7 @@
     "check:written-review": "node scripts/written-review-check.mjs",
     "check:reviews-feature": "node scripts/reviews-feature-browser-check.mjs",
     "check:actus-feature": "npm run check:reviews-feature",
+    "check:latest-news": "node --test tests/latest-news-feature.test.js && node scripts/latest-news-feature-browser-check.mjs",
     "check:light-news": "node scripts/light-news-check.mjs",
     "check:light-mobile-menu": "node scripts/light-mobile-menu-check.mjs",
     "check:headlines": "node scripts/headlines-check.mjs",

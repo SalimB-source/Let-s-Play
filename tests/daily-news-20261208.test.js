@@ -69,7 +69,8 @@ test('traductions EN et AR complètes, listées et rattachées aux médias',()=>
 });
 
 test('édition du 8 en une, archives du 7 conservées',()=>{
-  for(const p of ['Home','News']) assert.ok(read(`src/pages/${p}.jsx`).includes("from '../news/daily/2026-12-08'"),p);
+  assert.ok(read('src/pages/Home.jsx').includes("from '../news/daily/2026-12-08'"),'Home');
+  assert.ok(read('src/pages/News.jsx').includes("from 'virtual:latest-published-news'"),'News : édition publiée sélectionnée automatiquement');
   for(const f of ['src/pages/CurrentNews.jsx','src/pages/AllNews.jsx','src/pages/GamingNews.jsx','src/pages/CinemaNews.jsx','src/search/searchIndex.js']){
     const text=read(f);
     assert.ok(text.includes("daily/2026-12-08'"),`${f} : édition du 8`);

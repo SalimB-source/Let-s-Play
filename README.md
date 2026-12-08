@@ -31,6 +31,22 @@ Pour produire la version de production :
 npm run build
 ```
 
+## Dernière actu à la une
+
+La page `/news` affiche automatiquement en horizontal la première carte de
+l'édition publiée la plus récente, sans modifier le hub `/actus`. Le module Vite
+`scripts/lib/latest-published-news.mjs` repère les éditions `dailyStories`
+effectivement enregistrées dans `CurrentNews.jsx` : ajouter une édition au
+registre habituel suffit, sans modifier le bandeau. À date égale, l'ordre des
+éditions dans ce registre, puis l'ordre de leur `dailyNewsListing`, sert de
+départage ; aucune heure de publication n'est supposée. La carte est retirée
+de la grille `/news` pour éviter le doublon. Seules les métadonnées des cartes
+sont transmises au navigateur, pas les corps de toutes les éditions.
+
+Les étapes habituelles de publication restent nécessaires, notamment les
+traductions FR/EN/AR, les routes, le sitemap et l'index SEO. Vérification :
+`npm run check:latest-news` (sélection, publication simulée et navigateur).
+
 ## Jeu de conduite : version actuelle
 
 La route `/jeu/vice-city-rush` propose désormais **l’auto-école (23 situations)** et **la conduite libre**, accessible depuis son accueil. Les anciens modes course, histoire et tournoi et leurs ressources dédiées ont été retirés. Le moteur 3D est chargé seulement au lancement de la conduite.
