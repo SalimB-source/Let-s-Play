@@ -1,6 +1,14 @@
 import * as THREE from 'three';
 import { seededRandom, tableSceneBudget } from './rpgTableSceneThemes.js';
 
+/** Palette commune à la vue animée et à l’export du fond fixe. */
+export const RPG_GALAXY_PALETTE = Object.freeze({
+  background: '#242957',
+  core: '#e1f6ff',
+  spiral: '#8bd4ff',
+  stars: '#bceaff',
+});
+
 /** Un tour en trois minutes : seul le ciel tourne, jamais les cartes. */
 export function galaxyAngle(seconds) {
   return ((Math.max(0, Number.isFinite(seconds) ? seconds : 0) / 180) % 1) * Math.PI * 2;
@@ -13,7 +21,9 @@ export function galaxyLayout(count = 6500, seed = 8123) {
   const colors = new Float32Array(count * 3);
   const sizes = new Float32Array(count);
   const phases = new Float32Array(count);
-  const warm = new THREE.Color('#ffe0ab'), violet = new THREE.Color('#9c70ff'), blue = new THREE.Color('#68cfff');
+  const core = new THREE.Color(RPG_GALAXY_PALETTE.core);
+  const blue = new THREE.Color(RPG_GALAXY_PALETTE.spiral);
+  const pale = new THREE.Color(RPG_GALAXY_PALETTE.stars);
   for (let i = 0; i < count; i++) {
     const radius = Math.pow(random(), 1.55) * 4.7;
     const angle = (i % 4) * Math.PI / 2 + radius * 1.18 + (random() - .5) * (.22 + radius * .13);
@@ -23,7 +33,7 @@ export function galaxyLayout(count = 6500, seed = 8123) {
       Math.sin(angle) * radius + (random() - .5) * spread,
       (random() - .5) * (.12 + .35 * (1 - radius / 4.7)),
     ], i * 3);
-    const color = warm.clone().lerp(i % 3 ? blue : violet, Math.min(1, radius / 2.3));
+    const color = core.clone().lerp(i % 3 ? blue : pale, Math.min(1, radius / 2.3));
     colors.set([color.r, color.g, color.b], i * 3);
     sizes[i] = .45 + random() * 1.7;
     phases[i] = random() * Math.PI * 2;
@@ -69,9 +79,15 @@ export function createGalaxyModel({ coarse = false } = {}) {
   });
   group.add(new THREE.Points(geometry, material));
   const haloMaterial = new THREE.ShaderMaterial({
+    uniforms: {
+      armTint: { value: new THREE.Color(RPG_GALAXY_PALETTE.spiral) },
+      coreTint: { value: new THREE.Color(RPG_GALAXY_PALETTE.core) },
+    },
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: 'varying vec2 uvAt; void main(){uvAt=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: `varying vec2 uvAt;
+      uniform vec3 armTint;
+      uniform vec3 coreTint;
       void main(){
         vec2 p=(uvAt-.5)*10.5;
         float r=length(p);
@@ -80,8 +96,8 @@ export function createGalaxyModel({ coarse = false } = {}) {
         float cloud=.78+.22*sin(p.x*13.+sin(p.y*9.))*sin(p.y*17.);
         float core=exp(-r*r*5.);
         float fog=arms*exp(-r*.6)*(1.-smoothstep(3.5,5.1,r))*cloud;
-        vec3 tint=mix(vec3(.20,.12,.55),vec3(.16,.47,.9),clamp(r/4.,0.,1.));
-        vec3 light=tint*fog*.30+vec3(1.,.68,.3)*core*.44;
+        vec3 tint=mix(coreTint,armTint,clamp(r/4.,0.,1.));
+        vec3 light=tint*fog*.42+coreTint*core*.44;
         float grain=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);
         gl_FragColor=vec4(light+grain/512.,.85);
         #include <colorspace_fragment>
@@ -108,7 +124,7 @@ export function mountGalaxyScene({ host, canvas, coarse = false, onReady = () =>
   let elapsed = 0, previous = null, painted = 0, width = 1, height = 1;
   const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#030611');
+  scene.background = new THREE.Color(RPG_GALAXY_PALETTE.background);
   const camera = new THREE.PerspectiveCamera(48, 1, .1, 50);
   camera.position.set(0, 0, 10.8);
   const { group, material } = createGalaxyModel({ coarse });
@@ -117,7 +133,7 @@ export function mountGalaxyScene({ host, canvas, coarse = false, onReady = () =>
   const random = seededRandom(94), sky = new Float32Array((coarse ? 300 : 650) * 3);
   for (let i = 0; i < sky.length; i += 3) sky.set([(random() - .5) * 22, (random() - .5) * 22, -2 - random() * 4], i);
   starsGeometry.setAttribute('position', new THREE.BufferAttribute(sky, 3));
-  scene.add(new THREE.Points(starsGeometry, new THREE.PointsMaterial({ color: '#abbfea', size: .018, transparent: true, opacity: .6, depthWrite: false })));
+  scene.add(new THREE.Points(starsGeometry, new THREE.PointsMaterial({ color: RPG_GALAXY_PALETTE.stars, size: .018, transparent: true, opacity: .6, depthWrite: false })));
   const stop = () => { if (raf) window.cancelAnimationFrame(raf); raf = 0; previous = null; };
   const draw = () => {
     if (!renderer || disposed || failed) return;
