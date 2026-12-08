@@ -23,6 +23,7 @@ export const RPG_STORY_TOWER_THEMES = Object.freeze({
   // registre. C'est la seule tour dont la pierre ne reçoit aucune lumière
   // chaude — elle est plus sombre que la Nécropole, et plus froide.
   'tour-oubliee': Object.freeze({ stone: '#3b3140', dark: '#1a1620', tile: '#5b3f7a', ground: '#2a2431', accent: '#c9b37a', fill: '#b9a0e0', particles: '#e8d3a0' }),
+  'tour-des-souverains': Object.freeze({ stone: '#648274', dark: '#263f39', tile: '#284e61', ground: '#344b43', accent: '#ffdc88', fill: '#b7e7d0', particles: '#ffe7ac' }),
 });
 
 function randomFrom(seed) {
@@ -746,6 +747,27 @@ function buildOubliee(k) {
   k.window(-0.36, 4.02, 0.62, 0.22, 0.36, -0.2);
 }
 
+/** Six couronnes étagées et six obélisques : silhouette propre au défi terminal. */
+function buildSouverains(k) {
+  const { materials: m } = k;
+  k.feature('six-couronnes'); k.feature('obelisques-des-souverains'); k.feature('trone-du-sommet');
+  for (let i = 0; i < 6; i++) {
+    const y = .34 + i * .91;
+    const rayon = 1.38 - i * .14;
+    k.roundTier(y, rayon, .9);
+    k.ring(m.gold, 0, y + .86, 0, rayon + .08, .045, [Math.PI / 2, 0, 0]);
+  }
+  for (let i = 0; i < 6; i++) {
+    const a = i * Math.PI / 3;
+    const x = Math.cos(a) * 1.72, z = Math.sin(a) * 1.72;
+    k.cylinder(m.dark, x, 1.4, z, .13, 2.2, 1, 6);
+    k.sphere(m.gold, x, 2.55, z, [.15, .25, .15]);
+  }
+  k.dome(0, 5.8, 0, .65, .7);
+  k.cylinder(m.gold, 0, 6.65, 0, .08, .6, 1, 8);
+  k.sphere(m.ice, 0, 7.02, 0, [.2, .2, .2]);
+}
+
 const BUILDERS = {
   'tour-des-listes': buildLists,
   'tour-du-souk': buildSouk,
@@ -758,6 +780,7 @@ const BUILDERS = {
   'tour-du-corbeau': buildCorbeau,
   'tour-du-sablier-renverse': buildSablierRenverse,
   'tour-oubliee': buildOubliee,
+  'tour-des-souverains': buildSouverains,
 };
 
 /** Une maquette autonome. L'identifiant inconnu ne produit pas une autre tour. */

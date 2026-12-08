@@ -7,6 +7,7 @@ import { createStoryTowerModel, disposeStoryTowerModel, RPG_STORY_TOWER_THEMES }
 import { storyTowerFrame } from '../src/games/rpgStoryTowerScene.js';
 
 const FEATURES = {
+  'tour-des-souverains': ['six-couronnes', 'obelisques-des-souverains', 'trone-du-sommet'],
   'tour-des-listes': ['sablier', 'astrolabe', 'parchemins'],
   'tour-du-souk': ['etals-suspendus', 'auvents-colores', 'domes-dores'],
   'tour-des-sables': ['portail-ouvert', 'sommet-en-ruines', 'dunes'],

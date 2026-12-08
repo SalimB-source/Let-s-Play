@@ -27,6 +27,7 @@ import { RPG_DECKS_THEMATIQUES } from './rpgDecksThematiques.js';
 import { niveauRenfortEtage, renforcerDeckHistoire } from './rpgStoryDeckRenforts.js';
 import { appliquerPressionTours } from './rpgDifficulteTours.js';
 import { RPG_TOUR_OUBLIEE } from './rpgTourOubliee.js';
+import { RPG_TOUR_SOUVERAINS, RPG_SOUVERAINS_DECKS, RPG_SOUVERAINS_THEMES } from './rpgTourSouverains.js';
 
 /** Identifiants historiques de progression conservés dans les sauvegardes.
  * Le noyau vient des listes communes ; les renforts restent réservés aux
@@ -89,6 +90,7 @@ export const RPG_STORY_DECK_THEMES = Object.freeze({
   'cauchemars-du-registre': 'vampires',
   'bestiaire-oublie': 'vampires',
   'le-roi-sans-nom': 'vampires',
+  ...RPG_SOUVERAINS_THEMES,
 });
 const themes = new Map(RPG_DECKS_THEMATIQUES.map((theme) => [theme.id, theme.cardIds]));
 
@@ -598,10 +600,10 @@ const TOURS_SANS_PRESSION = [
       },
     ],
   },
-  // La onzième tour — et la dernière. Elle n'appartient pas au récit, ses
-  // cartes ne sont pas au catalogue, et elle ne s'ouvre qu'à qui a renversé le
-  // Sablier (`deblocage`, lu par `etageEstDebloque`).
+  // La onzième tour garde ses identités narratives et s’ouvre après le Sablier.
+  // Ses decks joués restent les renforts publics ci-dessous.
   RPG_TOUR_OUBLIEE,
+  RPG_TOUR_SOUVERAINS,
 ];
 
 export const RPG_STORY_TOURS = appliquerPressionTours(TOURS_SANS_PRESSION);
@@ -614,9 +616,9 @@ for (const tour of RPG_STORY_TOURS) tour.etages.forEach((etage, index) => {
     niveauRenfortEtage(etage, index, tour.id)));
 });
 export const RPG_STORY_DECKS = Object.fromEntries(Object.entries(RPG_STORY_DECK_THEMES)
-  .map(([id, themeId]) => [id, renfortParDeck.has(id)
+  .map(([id, themeId]) => [id, RPG_SOUVERAINS_DECKS[id] ?? (renfortParDeck.has(id)
     ? renforcerDeckHistoire(themeId, renfortParDeck.get(id))
-    : themes.get(themeId)]));
+    : themes.get(themeId))]));
 
 /** Tous les étages, dans l’ordre de gravée (tours puis étages). */
 export function tousLesEtages() {

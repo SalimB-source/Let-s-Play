@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RPG_STORY_TOURS, RPG_STORY_DECKS, RPG_STORY_DECK_THEMES, deckHistoire, tousLesEtages } from '../src/games/rpgStoryTours.js';
+import { RPG_SOUVERAINS_DECKS } from '../src/games/rpgTourSouverains.js';
 import { RPG_DECKS_THEMATIQUES } from '../src/games/rpgDecksThematiques.js';
 import { RPG_RENFORTS_TOURS, renforcerDeckHistoire, niveauRenfortEtage } from '../src/games/rpgStoryDeckRenforts.js';
 import { RPG_DUEL_CARDS, RPG_DECKS_ARCHETYPES, cardById, cardColors, cardCopyLimit, rpgValiderDeck, convertirDeckSansTerrain } from '../src/games/rpgCards.js';
@@ -48,16 +49,16 @@ test('chaque palier de renfort est légal et augmente le score du paquet sans le
   }
 });
 
-test('les 49 étages reçoivent réellement leurs renforts ; les decks hors étages restent inchangés', () => {
+test('les 55 étages reçoivent leurs renforts ou leur liste de souverain ; les decks hors étages restent inchangés', () => {
   const etages = tousLesEtages();
-  assert.equal(etages.length, 49);
+  assert.equal(etages.length, 55);
   const joues = new Set(etages.map(({ etage }) => etage.deck));
   for (const { tour, etage, index } of etages) {
     const themeId = RPG_STORY_DECK_THEMES[etage.deck];
     const ids = deckHistoire(etage.deck);
     const base = themes.get(themeId).cardIds;
     verifierListe(ids, themeId, etage.id);
-    assert.deepEqual(ids, renforcerDeckHistoire(themeId, niveauRenfortEtage(etage, index, tour.id)));
+    assert.deepEqual(ids, RPG_SOUVERAINS_DECKS[etage.deck] ?? renforcerDeckHistoire(themeId, niveauRenfortEtage(etage, index, tour.id)));
     assert.ok(score(ids) > score(base), etage.id);
     assert.notDeepEqual(ids, base, etage.id);
     assert.ok(Object.isFrozen(ids), 'impossible de modifier une liste partagée pendant une partie');

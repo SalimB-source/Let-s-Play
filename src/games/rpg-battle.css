@@ -17552,3 +17552,14 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 @media (prefers-reduced-motion: reduce) {
   .rpg-etourdissement-spirale { animation: none; }
 }
+
+/* La galaxie reste sous les cartes ; en terrain partagé elle ne déborde
+   jamais chez l'autre duelliste. La frontière suit les territoires réels. */
+.rpg-table-3d--joueur {
+  clip-path: inset(var(--rpg-frontiere, 50%) 0 0 0);
+}
+.rpg-table-3d--adverse {
+  clip-path: inset(0 0 calc(100% - var(--rpg-frontiere, 50%)) 0);
+}
+.card-table--plateau-galaxie-des-heures::before { transform: scale(1); }
+.rpg-plateau-moitie--plateau-galaxie-des-heures { background-color: #030611; }

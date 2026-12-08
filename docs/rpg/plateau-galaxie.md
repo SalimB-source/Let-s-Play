@@ -1,0 +1,23 @@
+# Plateau — La Galaxie des Heures
+
+## Utilisation
+
+Dans le profil, ouvrir le choix du plateau et sélectionner **La Galaxie des Heures**. En duel classique, activer **Paramètres → Option 3D**. Le choix reste une préférence cosmétique : il ne modifie ni les decks, ni les cartes, ni les sauvegardes de campagne.
+
+Comme les autres plateaux choisis, il habille le territoire du joueur. Si l’adversaire joue sur un autre terrain, la galaxie est découpée à la frontière réelle des territoires ; elle ne repeint pas le camp adverse. Si les deux terrains sont identiques, elle remplit toute la table.
+
+## Rendu
+
+- Galaxie procédurale Three.js, quatre bras en volume, nébuleuse et cœur doré, ciel d’étoiles en arrière-plan. Aucune ressource réseau ni post-traitement.
+- Rotation uniforme : un tour en trois minutes. Scintillement lent, sans flash. Cartes et commandes immobiles, canvas non interactif et masqué aux lecteurs d’écran.
+- 7 600 étoiles galactiques sur ordinateur, 3 800 sur pointeur tactile ; ciel de 650/300 points. Trois appels de dessin, limite de 30 images/s, résolution adaptée au budget existant du plateau.
+- Pause lors des aperçus, glissers, mulligan et volets ; arrêt de la boucle quand l’onglet est masqué. Le réglage local de réduction d’animations ou `prefers-reduced-motion` fige le décor.
+- Fond JPEG 3 840 × 2 560 local si la 3D est désactivée ou WebGL indisponible. La perte du contexte réaffiche le fond ; la restauration reconstruit le rendu. Désactivation et démontage libèrent les ressources et le contexte.
+
+## Vérifications
+
+- `npm run check:rpg-galaxie` : disposition déterministe, rotation, budgets, ressources, catalogue et intégration décorative.
+- `npm run check:rpg-galaxie-ui` avec Vite lancé : vrai duel sur un banc isolé sans authentification, 1 440 / 390 / 320 px, territoire partagé, appels GPU effectifs, arrêt sous mouvement réduit et Paramètres, bascule 3D, perte/restauration du contexte, repli sans WebGL2. Variables `RPG_URL`, `CHROMIUM_EXECUTABLE_PATH`, `CHROMIUM_ARGS` disponibles.
+- Captures locales ignorées par Git dans `visuels/plateaux/galaxie-duel-*.png`.
+
+Le banc `scripts/rpg-galaxy-smoke.html` ne modifie pas les protections de connexion de l’application : il monte directement le composant de jeu, comme les autres bancs visuels du dépôt.

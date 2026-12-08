@@ -11,7 +11,7 @@ import { tablePlaqueFile } from './rpgTableSceneThemes.js';
  * perdu — c'est elle que le joueur voit, exactement comme avant.
  * Three.js n'est téléchargé qu'à l'ouverture d'un duel avec le décor activé.
  */
-export default function RpgTableScene3D({ plateau, enabled = true, paused = false }) {
+export default function RpgTableScene3D({ plateau, enabled = true, paused = false, cote = 'entier' }) {
   const hostRef = useRef(null);
   const canvasRef = useRef(null);
   const sceneRef = useRef(null);
@@ -25,7 +25,9 @@ export default function RpgTableScene3D({ plateau, enabled = true, paused = fals
     let disposed = false;
     const start = async () => {
       try {
-        const { mountTableScene } = await import('./rpgTableScene.js');
+        const { mountTableScene } = plateau.id === 'galaxie-des-heures'
+          ? { mountTableScene: (await import('./rpgGalaxyScene.js')).mountGalaxyScene }
+          : await import('./rpgTableScene.js');
         if (disposed) return;
         const scene = mountTableScene({
           host: hostRef.current,
@@ -58,7 +60,7 @@ export default function RpgTableScene3D({ plateau, enabled = true, paused = fals
   return (
     <div
       ref={hostRef}
-      className={`rpg-table-3d${ready ? ' is-ready' : ''}`}
+      className={`rpg-table-3d rpg-table-3d--${cote}${ready ? ' is-ready' : ''}`}
       data-table-3d={plateau.id}
       data-renderer={ready ? '3d' : 'fallback'}
       aria-hidden="true"
