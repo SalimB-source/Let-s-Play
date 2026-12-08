@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { readFileSync, existsSync } from 'node:fs';
-import { galaxyAngle, galaxyLayout, createGalaxyModel, disposeGalaxyModel } from '../src/games/rpgGalaxyScene.js';
+import { RPG_GALAXY_PALETTE, galaxyAngle, galaxyLayout, createGalaxyModel, disposeGalaxyModel } from '../src/games/rpgGalaxyScene.js';
 import { plateauParId, resoudrePlateauxDuDuel, vignettePlateauRelative } from '../src/games/rpgPlateaux.js';
 
 const source = path => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -95,4 +95,24 @@ test('la boucle respecte la visibilité, la pause, le mouvement réduit et la pe
   const page = source('../src/games/RpgDuelPage.jsx');
   assert.match(page, /plateauAdverse.id === 'galaxie-des-heures'/);
   assert.match(page, /paused=\{animReduite \|\| Boolean/);
+});
+
+
+test('la spirale est bleu clair, sur un fond bleu nuit violet moins sombre', () => {
+  assert.ok(source('../src/games/rpg-battle.css').includes(`background-color: ${RPG_GALAXY_PALETTE.background}`), 'le repli CSS garde le même bleu indigo');
+  const fond = new THREE.Color(RPG_GALAXY_PALETTE.background);
+  const ancien = new THREE.Color('#030611');
+  const luminance = c => .2126 * c.r + .7152 * c.g + .0722 * c.b;
+  assert.ok(luminance(fond) > luminance(ancien) * 5);
+  assert.ok(fond.b > fond.g && fond.b > fond.r, 'fond bleu indigo');
+  const { colors } = galaxyLayout(1000);
+  for (let i = 0; i < colors.length; i += 3) {
+    assert.ok(colors[i + 2] >= colors[i + 1] && colors[i + 1] >= colors[i], 'étoiles bleu clair, sans ancien cœur doré');
+  }
+  const { group } = createGalaxyModel();
+  try {
+    const halo = group.children.find(part => part.isMesh);
+    assert.equal(halo.material.uniforms.armTint.value.getHexString(), new THREE.Color(RPG_GALAXY_PALETTE.spiral).getHexString());
+    assert.equal(halo.material.uniforms.coreTint.value.getHexString(), new THREE.Color(RPG_GALAXY_PALETTE.core).getHexString());
+  } finally { disposeGalaxyModel(group); }
 });
