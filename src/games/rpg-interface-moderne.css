@@ -1,0 +1,169 @@
+/* Modernisation du menu uniquement : aucun sélecteur ne vise la table de duel.
+   Le thème reste partagé entre accueil, collection et paramètres. */
+.rpg-battle .rpg-interface--modern.rpg-mode-menu {
+  --ui-surface: #151a22;
+  --ui-line: #ffffff18;
+  --ui-muted: #b1b8c4;
+  --ui-gold: #e6c58a;
+  color: #f4f3ef;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background-color: #0c1017;
+  background-blend-mode: multiply;
+  scrollbar-color: #697180 #10141b;
+  scrollbar-width: thin;
+}
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header {
+  min-height: 68px;
+  padding: 10px 24px;
+  background: #0e131cf5;
+  border-bottom: 1px solid var(--ui-line);
+  box-shadow: none;
+}
+.rpg-interface--modern .rpg-mode-menu__brand-copy h1 { font-size: 24px; letter-spacing: -.04em; }
+.rpg-interface--modern .rpg-mode-menu__brand-copy > p { display: none; }
+.rpg-interface--modern .rpg-mode-menu__brand-copy .rpg-mode-menu__eyebrow { color: var(--ui-muted); font-size: 9px; letter-spacing: .14em; }
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__content { min-width: 0; }
+.rpg-battle .rpg-interface--modern.rpg-mode-menu.rpg-mode-menu--jouer .rpg-mode-menu__play:not(.rpg-mode-menu__play--full) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+  grid-template-rows: auto minmax(360px, auto) auto auto;
+  gap: 24px;
+  align-content: start;
+  align-items: stretch;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  max-width: 1480px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 32px clamp(18px, 3vw, 48px);
+  box-sizing: border-box;
+  overflow: visible;
+}
+.rpg-dashboard-intro { grid-column: 1 / -1; grid-row: 1; display: flex; align-items: center; justify-content: space-between; gap: 24px; min-width: 0; }
+.rpg-dashboard-kicker { margin: 0 0 10px; color: var(--ui-gold); font-size: 10px; font-weight: 650; letter-spacing: .18em; }
+.rpg-dashboard-intro h2 { margin: 0; font: 600 clamp(24px, 2.7vw, 38px)/1.2 Inter, system-ui, sans-serif; letter-spacing: -.04em; overflow-wrap: anywhere; }
+.rpg-dashboard-intro h2 > span { color: var(--ui-gold); }
+.rpg-dashboard-intro h2 + p { margin: 10px 0 0; color: var(--ui-muted); font-size: 14px; line-height: 1.6; }
+.rpg-dashboard-wallet { display: flex; flex-shrink: 0; border: 1px solid var(--ui-line); border-radius: 14px; background: #161c26; padding: 6px; }
+.rpg-dashboard-wallet button { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 16px; border: 0; border-radius: 8px; background: transparent; color: #f4f3ef; cursor: pointer; text-align: start; }
+.rpg-dashboard-wallet button + button { border-left: 1px solid var(--ui-line); }
+.rpg-dashboard-wallet button > svg { width: 26px; height: 26px; color: var(--ui-gold); }
+.rpg-dashboard-wallet small, .rpg-dashboard-wallet strong { display: block; }
+.rpg-dashboard-wallet small { color: var(--ui-muted); font-size: 11px; margin-bottom: 4px; }
+.rpg-dashboard-wallet strong { font: 600 14px/1.3 Inter, system-ui, sans-serif; }
+.rpg-dashboard-level { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid #e6c58a55; border-radius: 50%; color: var(--ui-gold); font-weight: 650; }
+.rpg-battle .rpg-interface--modern.rpg-mode-menu.rpg-mode-menu--jouer .rpg-mode-menu__hero { grid-column: 1; grid-row: 2; min-height: 360px; height: 100%; max-height: none; border: 1px solid var(--ui-line); border-radius: 20px; box-shadow: 0 12px 40px #0003; }
+.rpg-interface--modern .rpg-mode-menu__hero-copy { padding: 28px; }
+.rpg-interface--modern .rpg-mode-menu__hero-copy h2 { font-size: clamp(25px, 2.7vw, 40px); line-height: 1.15; }
+.rpg-battle .rpg-interface--modern.rpg-mode-menu.rpg-mode-menu--jouer .rpg-mode-menu__modes-col { grid-column: 2; grid-row: 2; height: auto; max-height: none; gap: 14px; }
+.rpg-dashboard-section-title { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.rpg-dashboard-section-title > span { font-size: 14px; font-weight: 600; }
+.rpg-dashboard-section-title small { color: var(--ui-muted); font-size: 10px; text-transform: uppercase; letter-spacing: .12em; }
+.rpg-battle .rpg-interface--modern.rpg-mode-menu.rpg-mode-menu--jouer .rpg-mode-menu__hero-actions { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(3, minmax(100px, 1fr)); gap: 12px; height: auto; }
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__hero-actions > .rpg-mode-carte { min-height: 100px; border-radius: 14px; text-align: start; box-shadow: none !important; }
+.rpg-interface--modern .rpg-mode-carte__art { opacity: .5; object-position: 75% 25%; }
+.rpg-interface--modern .rpg-mode-carte::after { background: linear-gradient(90deg, #111722f5 5%, #111722b0 65%, #11172222); }
+.rpg-interface--modern .rpg-mode-carte .rpg-mode-carte__texte { text-align: start; justify-content: space-between; gap: 10px; padding: 18px 20px; }
+.rpg-interface--modern .rpg-mode-carte .rpg-mode-carte__infos { text-align: start; align-items: flex-start; }
+.rpg-interface--modern .rpg-mode-carte .rpg-mode-carte__infos strong { font: 600 19px/1.3 Inter, system-ui, sans-serif; letter-spacing: -.025em; }
+.rpg-interface--modern .rpg-mode-carte__description { color: #c3cad6; font: 400 12px/1.6 Inter, system-ui, sans-serif; }
+.rpg-interface--modern .rpg-mode-carte__jouer { color: var(--ui-gold); font-size: 12px; white-space: nowrap; }
+.rpg-dashboard-shortcuts { grid-column: 1 / -1; grid-row: 3; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.rpg-dashboard-shortcuts button { display: flex; align-items: center; gap: 16px; text-align: start; padding: 20px; border: 1px solid var(--ui-line); border-radius: 14px; background: #151b25; color: #f4f3ef; cursor: pointer; }
+.rpg-dashboard-shortcuts button > svg { width: 36px; height: 36px; color: var(--ui-gold); flex-shrink: 0; }
+.rpg-dashboard-shortcuts button > span:last-child { margin-left: auto; color: var(--ui-muted); font-size: 22px; }
+.rpg-dashboard-shortcuts strong, .rpg-dashboard-shortcuts small { display: block; }
+.rpg-dashboard-shortcuts strong { font: 600 14px/1.5 Inter, system-ui, sans-serif; }
+.rpg-dashboard-shortcuts small { margin-top: 3px; font: 400 12px/1.6 Inter, system-ui, sans-serif; color: var(--ui-muted); }
+.rpg-battle .rpg-interface--modern.rpg-mode-menu.rpg-mode-menu--jouer .rpg-quests-jour { grid-column: 1 / -1; grid-row: 4; height: auto; max-height: none; padding: 20px; border: 1px solid var(--ui-line); border-radius: 16px; background: #111721; }
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__footer { color: var(--ui-muted); opacity: .8; font-size: 9px; letter-spacing: .12em; }
+/* Focus clair, mouvements discrets et surfaces tactiles prévisibles. */
+.rpg-interface--modern :is(button, a, input, select, summary):focus-visible { outline: 2px solid #f0d49f; outline-offset: 4px; }
+.rpg-interface--modern :is(.rpg-dashboard-shortcuts, .rpg-dashboard-wallet) button:hover { background: #202a38; }
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__switch button { border-radius: 10px; transition: background .15s, color .15s; }
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__switch button.is-active { color: #f5dbac; background: #e6c58a16; }
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__switch button:hover { background-color: #ffffff0c; }
+@media (min-width: 1200px) {
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu { --rpg-navigation-hauteur: 0px; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__content { padding-left: 112px; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch {
+    left: 0; right: auto; top: 0; bottom: 0; width: 112px; height: 100dvh;
+    display: flex; flex-direction: column; justify-content: flex-start;
+    padding: 18px 10px; gap: 6px; overflow-y: auto; overflow-x: hidden;
+    border: 0; border-right: 1px solid var(--ui-line); background: #10151e; box-shadow: none;
+  }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button {
+    flex: 0 0 auto; width: 100%; max-width: none; min-height: 68px; padding: 8px 4px;
+    flex-direction: column; gap: 5px; border: 0; background-image: none; box-shadow: none; font-size: 11px;
+  }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__switch .rpg-mode-menu__jouer { min-height: 48px; margin-bottom: 10px; background: #e6c58a; color: #18140e; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__switch .rpg-mode-menu__icone-3d { width: 28px; height: 28px; flex-basis: 28px; filter: none; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__switch button.is-active::after { display: none; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__switch .rpg-mode-menu__apprendre-texte { font-size: 10px; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-menu-button--resume.rpg-menu-button--floating { left: 112px; }
+}
+@media (max-width: 850px) {
+  .rpg-dashboard-intro { align-items: flex-start; flex-wrap: wrap; gap: 16px; }
+  .rpg-dashboard-wallet { padding: 4px; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu.rpg-mode-menu--jouer .rpg-mode-menu__play:not(.rpg-mode-menu__play--full) { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto auto; padding: 20px 16px; gap: 20px; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu.rpg-mode-menu--jouer .rpg-mode-menu__hero { grid-column: 1; grid-row: 2; min-height: 260px; height: 34svh; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu.rpg-mode-menu--jouer .rpg-mode-menu__modes-col { grid-column: 1; grid-row: 3; }
+  .rpg-dashboard-shortcuts { grid-row: 4; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu.rpg-mode-menu--jouer .rpg-quests-jour { grid-row: 5; }
+}
+@media (max-width: 600px) {
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu { --rpg-navigation-hauteur: 78px; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header { padding: 10px 16px; }
+  .rpg-dashboard-shortcuts { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .rpg-dashboard-shortcuts button { padding: 16px; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch {
+    display: flex; justify-content: flex-start; gap: 6px; padding: 6px 10px;
+    overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-padding-inline: 10px;
+    background: #10151efa; border-top: 1px solid var(--ui-line);
+  }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch > button { flex: 0 0 78px; width: 78px; min-height: 60px; padding: 6px; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch button span.rpg-mode-menu__onglet-libelle,
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch button .rpg-mode-menu__apprendre-texte { display: block; font-size: 10px; line-height: 1.3; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__switch .rpg-mode-menu__jouer { background: #e6c58a; color: #18140e; }
+  .rpg-dashboard-wallet button { padding-inline: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rpg-interface--modern *, .rpg-interface--modern *::before, .rpg-interface--modern *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+.rpg-interface--modern[data-motion-reduced="true"] *,
+.rpg-interface--modern[data-motion-reduced="true"] *::before,
+.rpg-interface--modern[data-motion-reduced="true"] *::after { animation: none !important; transition: none !important; }
+
+.rpg-interface--modern .rpg-mode-carte { text-decoration: none; }
+.rpg-interface--modern .rpg-mode-carte .rpg-mode-carte__jouer { color: #211b10; text-shadow: none; }
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header .rpg-mode-menu__switch .rpg-mode-menu__jouer { background: #e6c58a; color: #211b10; text-shadow: none; }
+@media (max-width: 600px) {
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu.rpg-mode-menu--jouer .rpg-mode-menu__hero { min-height: 200px; height: 25svh; }
+}
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 700px) {
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__header { min-height: 48px; padding-block: 4px; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu.rpg-mode-menu--jouer .rpg-mode-menu__play:not(.rpg-mode-menu__play--full) { grid-template-columns: minmax(0, 1fr) minmax(300px, 1fr); grid-template-rows: auto auto auto auto; gap: 16px; padding-top: 16px; }
+  .rpg-dashboard-kicker { margin-bottom: 5px; }
+  .rpg-dashboard-intro h2 { font-size: 24px; }
+  .rpg-dashboard-intro h2 + p { margin-top: 5px; font-size: 12px; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu.rpg-mode-menu--jouer .rpg-mode-menu__hero { grid-column: 1; grid-row: 2; height: 100%; min-height: 270px; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu.rpg-mode-menu--jouer .rpg-mode-menu__modes-col { grid-column: 2; grid-row: 2; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu.rpg-mode-menu--jouer .rpg-mode-menu__hero-actions { grid-template-rows: repeat(3, minmax(80px, 1fr)); gap: 8px; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__hero-actions > .rpg-mode-carte { min-height: 80px; }
+  .rpg-dashboard-section-title small { display: none; }
+  .rpg-dashboard-shortcuts { grid-row: 3; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu.rpg-mode-menu--jouer .rpg-quests-jour { grid-row: 4; }
+}
+.rpg-interface--modern .rpg-dashboard-slideshow-toggle {
+  position: absolute; top: 14px; right: 14px; z-index: 6;
+  width: 44px; height: 44px; display: grid; place-items: center;
+  border: 1px solid #ffffff40; border-radius: 10px; color: #f5dbac;
+  background: #0c1017db; cursor: pointer;
+}
+.rpg-dashboard-slideshow-toggle svg { width: 20px; height: 20px; fill: currentColor; }
+.rpg-interface--modern .rpg-quests-jour > h3.sr-only {
+  position: static; width: auto; height: auto; padding: 0; margin: 0 0 16px;
+  overflow: visible; clip: auto; white-space: normal; font-size: 16px;
+}
+.rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__quitter { min-width: 44px; min-height: 44px; display: grid; place-items: center; }

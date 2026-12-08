@@ -122,6 +122,8 @@ import { ManaCost, RpgGoldCounter } from './RpgOr.jsx';
 import RpgZonesMobile from './RpgZonesMobile.jsx';
 import RpgCardPileStack from './RpgCardPileStack.jsx';
 import './rpg-zones-mobile.css';
+import { RpgAccueilOverview, RpgAccueilRaccourcis } from './RpgAccueilOverview.jsx';
+import './rpg-interface-moderne.css';
 import { rpgProchainRevenuOr } from './rpgRevenuOr.js';
 import { CompteurCarte, PlaqueVie } from './RpgVieCompteurs.jsx';
 import useRpgMythicImpact from './useRpgMythicImpact.js';
@@ -5153,6 +5155,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
     return () => { window.clearInterval(timer); if (fin !== null) window.clearTimeout(fin); document.removeEventListener('visibilitychange', actualiser); };
   }, []);
   const [diapo, setDiapo] = useState(0);
+  const [diaporamaEnPause, setDiaporamaEnPause] = useState(false);
   const [annonceDiapo, setAnnonceDiapo] = useState('');
   const [mouvementReduitSysteme, setMouvementReduitSysteme] = useState(
     () => typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches),
@@ -5169,10 +5172,10 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
     return () => media.removeEventListener?.('change', actualiser);
   }, []);
   useEffect(() => {
-    if (screen !== 'jouer' || animReduite || mouvementReduitSysteme) return undefined;
+    if (screen !== 'jouer' || animReduite || mouvementReduitSysteme || diaporamaEnPause) return undefined;
     const timer = window.setTimeout(() => setDiapo(diapoSuivante(diapoAffichee, 1, nombreDiapos)), promoAffichee || (offreActive && diapoAffichee === RPG_OFFRE_DIAPO) ? 9000 : 6000);
     return () => window.clearTimeout(timer);
-  }, [screen, animReduite, mouvementReduitSysteme, diapoAffichee, nombreDiapos, promoAffichee]);
+  }, [screen, animReduite, mouvementReduitSysteme, diaporamaEnPause, diapoAffichee, nombreDiapos, promoAffichee]);
   const naviguerDiapo = (direction) => {
     const suivante = diapoSuivante(diapoAffichee, direction, nombreDiapos);
     setDiapo(suivante);
@@ -5446,8 +5449,9 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
   return (
     <section
       ref={menuScrollRef}
-      className={`rpg-mode-menu rpg-mode-menu--${screen}${hasGame ? ' rpg-mode-menu--reprise' : ''}${screen === 'tours' && !tourLibreOuverteId ? ' rpg-mode-menu--conquete-galerie' : ''}`}
+      className={`rpg-mode-menu rpg-interface--modern rpg-mode-menu--${screen}${hasGame ? ' rpg-mode-menu--reprise' : ''}${screen === 'tours' && !tourLibreOuverteId ? ' rpg-mode-menu--conquete-galerie' : ''}`}
       inert={bloqueAccueil || undefined}
+      data-motion-reduced={animReduite ? 'true' : undefined}
       style={{ backgroundImage: menuBackground }}
       // L'aperçu au survol est placé d'après la position de la carte au moment
       // du survol : dès que l'écran défile, il désignerait la mauvaise ligne.
@@ -5496,8 +5500,22 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
               </svg>
             </a>
           )}
-          <nav className="rpg-mode-menu__switch" aria-label="Modes de jeu">
-            {/* Les onglets restent accessibles dans la barre fixée au bas du menu. */}
+          <nav className="rpg-mode-menu__switch" aria-label="Navigation du jeu">
+            {/* Action principale en premier, aussi bien visuellement qu’au clavier. */}
+            <button
+              type="button"
+              className={`rpg-mode-menu__jouer${screen === 'jouer' ? ' is-active' : ''}`}
+              aria-current={screen === 'jouer' ? 'page' : undefined}
+              aria-label="Jouer"
+              onClick={() => {
+                play('gameplay_menu_open_up');
+                onChangeScreen('jouer');
+                menuScrollRef.current?.scrollTo?.({ top: 0, behavior: 'auto' });
+              }}
+            >
+              <span className="rpg-mode-menu__onglet-libelle">Jouer</span>
+            </button>
+            {/* Les neuf destinations restent accessibles dans la navigation persistante. */}
             <button
               type="button"
               className={screen === 'decks' ? 'is-active' : ''}
@@ -5632,25 +5650,14 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
               )}
             </button>
 
-            {/* Le bouton « Jouer » garde son dégradé dans la barre du bas. */}
-            <button
-              type="button"
-              className={`rpg-mode-menu__jouer${screen === 'jouer' ? ' is-active' : ''}`}
-              aria-current={screen === 'jouer' ? 'page' : undefined}
-              aria-label="Jouer"
-              onClick={() => {
-                play('gameplay_menu_open_up');
-                onChangeScreen('jouer');
-                menuScrollRef.current?.scrollTo?.({ top: 0, behavior: 'auto' });
-              }}
-            >
-              <span className="rpg-mode-menu__onglet-libelle">Jouer</span>
-            </button>
+
           </nav>
         </header>
 
         {screen === 'jouer' ? (
           <main className="rpg-mode-menu__play">
+            <RpgAccueilOverview nomCompte={nomCompte} niveau={niveauOnglet} credits={credits}
+              onNavigate={(destination) => { play('menu'); onChangeScreen(destination); }} />
             {/* Les décors remplissent la vitrine ; paquets et textes restent dans des calques indépendants pour tous les ratios. */}
             <section className="rpg-mode-menu__hero" data-motion-reduced={animReduite ? 'true' : undefined} data-offre-visible={offreActive && diapoAffichee === RPG_OFFRE_DIAPO ? 'true' : undefined} data-promo-visible={promoAffichee ? 'true' : undefined}>
               <div className={`rpg-mode-menu__diaporama${offreActive ? ' has-offre' : ''}`}>
@@ -5681,6 +5688,15 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
               <button type="button" className="rpg-mode-menu__diapo-fleche rpg-mode-menu__diapo-fleche--suivant" aria-label="Illustration suivante" onClick={() => naviguerDiapo(1)}>
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7m7-7H5" /></svg>
               </button>
+              {!animReduite && !mouvementReduitSysteme && (
+                <button type="button" className="rpg-dashboard-slideshow-toggle"
+                  aria-label={diaporamaEnPause ? 'Relancer le diaporama' : 'Mettre le diaporama en pause'}
+                  aria-pressed={diaporamaEnPause} onClick={() => setDiaporamaEnPause(pause => !pause)}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    {diaporamaEnPause ? <path d="m9 5 10 7-10 7Z" /> : <path d="M7 5h3v14H7ZM14 5h3v14h-3Z" />}
+                  </svg>
+                </button>
+              )}
               <span className="sr-only" aria-live="polite" aria-atomic="true">{annonceDiapo}</span>
               {promoAffichee && <p className="sr-only">{promoAffichee.description}</p>}
               {offreActive && <p className="sr-only">Offre de lancement : 10 boosters pour 5 euros au lieu de 10 euros, jusqu’au 30 décembre 2026 inclus, heure d’Alger. Paiement bientôt disponible dans le Souk.</p>}
@@ -5705,6 +5721,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                 de l'autre en largeur, chacun illustré d'une miniature et doté
                 d'un appel à jouer. Toute la bannière reste cliquable. */}
             <section className="rpg-mode-menu__modes-col" aria-label="Modes de jeu">
+              <div className="rpg-dashboard-section-title"><span>Choisissez votre aventure</span><small>Modes de jeu</small></div>
               <div className="rpg-mode-menu__hero-actions">
                 <button
                   type="button"
@@ -5769,6 +5786,8 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                 </button>
               </div>
             </section>
+
+            <RpgAccueilRaccourcis onNavigate={(destination) => { play('menu'); onChangeScreen(destination); }} />
 
             {/* Rampe inférieure sur toute la largeur : les quêtes du jour et
                 les jalons en médaillons alignés sous la vitrine et les modes. */}
