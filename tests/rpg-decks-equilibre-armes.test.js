@@ -15,7 +15,7 @@ for (const deck of [...RPG_DECKS_PRECONSTRUITS, ...RPG_DECKS_THEMATIQUES]) {
     const creatures = cards.filter(c => ['creature', 'hero'].includes(c.kind));
     assert.equal(cards.length, 30);
     assert.ok(cards.every(c => c && cardColors(c).every(color => deck.elements.includes(color))));
-    assert.equal(weapons.length, deck.element === 'tenebres' ? 0 : deck.id.endsWith('sable') ? 2 : 1);
+    assert.equal(weapons.length, 2, 'exactement deux armes, armes-sort comprises');
     assert.equal(new Set(weapons.map(c => c.id)).size, weapons.length, 'pas de doublon d’équipement');
     assert.ok(creatures.length >= 18);
     assert.ok(creatures.filter(c => c.cost <= 3).length >= 10);
