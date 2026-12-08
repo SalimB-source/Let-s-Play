@@ -1,7 +1,8 @@
 /** Cinq préconstruits de départ gratuits, sans dépendance au catalogue.
  * Une couleur principale par deck ; une alliée complète les listes de
  * trente cartes sans déroger aux quotas ni à l’audit Conquête. Chaque deck
- * inclut deux structures économiques, un dragon de sa couleur principale, deux menaces supplémentaires
+ * limite les équipements à une ou deux cartes (aucune pour Ténèbres) afin
+ * de privilégier les créatures ; chaque liste inclut deux structures économiques, un dragon de sa couleur principale, deux menaces supplémentaires
  * et six sorcelleries : deux soutiens en double et deux sorts complémentaires,
  * utilisables uniquement pendant son tour. Les identifiants restent stables ;
  * aucune liste personnelle sauvegardée n’est réécrite. */
@@ -25,7 +26,7 @@ export const RPG_DECKS_DEBUTANTS = Object.freeze([
   deck('eau', 'Veille des marées', ['eau', 'neige'], 'drake-des-marees',
     'Veilleurs et Bâton des citernes soutiennent le front ; le Loup brise les armes et le Gardien lunaire vise les menaces.', [
       ...paires('guetteuse-des-marees', 'veilleur-des-citernes', 'sonneur-fele', 'viking-des-neiges',
-        'guerrier-au-bouclier-rond', 'volva-soigneuse', 'gardien-viking-du-fjord'), 'hache-de-la-banquise', 'baton-des-citernes',
+        'guerrier-au-bouclier-rond', 'volva-soigneuse', 'gardien-viking-du-fjord'), 'loup-des-neiges', 'baton-des-citernes',
       'drake-des-marees', 'comptoir-des-marees',
       'loup-briseur-de-banquise', 'pilote-de-la-carreira', 'veilleuse-des-citernes', 'mine-des-deniers-givres',
       'gardien-du-croissant-givre', 'jarl-au-marteau-de-guerre', 'verglas', 'appel-des-marees',
@@ -35,18 +36,18 @@ export const RPG_DECKS_DEBUTANTS = Object.freeze([
     'Le Chevalier de sel protège vos tireurs, le Chacal chasse les créatures À distance et la Lionne équipée fonce sur les pistes.', [
       ...paires('tislit-des-aures', 'chien-du-guet', 'guetteur-du-beffroi', 'tiziri-du-djurdjura'),
       'gardienne-des-portes-de-sable', 'chevalier-reptile-du-sel', 'amayas-du-hoggar', 'chacal-de-la-garde-d-amayas',
-      'arbalete-de-precision', 'jitte-d-amayas', 'cuirasse-de-sel', 'takouba-de-tin-hinan',
+      'amayas-du-hoggar', 'jitte-d-amayas', 'fennec-des-decombres', 'takouba-de-tin-hinan',
       'dragon-des-sables', 'lionne-des-pistes-royales',
       'echoppe-des-dinars', 'atelier-des-deniers-ardents', 'faiseur-de-passage', 'gardien-de-la-porte-ardente',
       'tarek', 'salem', 'vent-rouge', 'feux-de-kitsune',
       ...paires('rapport-du-greffier', 'tempete-de-sable'),
     ]),
   deck('neige', 'Premier hiver', ['neige', 'sable'], 'dragon-du-givre',
-    'Vikings et soins préparent le Gardien du croissant givré et l’Ours du tonnerre, soutenus par la Hache de la banquise et le Marteau.', [
+    'Vikings et soins préparent le Gardien du croissant givré et l’Ours du tonnerre, soutenus par le Marteau du tonnerre.', [
       ...paires('guerrier-au-bouclier-rond', 'volva-soigneuse', 'gardien-viking-du-fjord',
         'archere-viking-du-givre', 'tislit-des-aures',
         'gardienne-des-portes-de-sable'),
-      'scalde-des-runes', 'berserk-des-trois-hivers', 'valkyrie-au-corbeau', 'hache-de-la-banquise', 'marteau-du-tonnerre', 'dragon-du-givre',
+      'scalde-des-runes', 'berserk-des-trois-hivers', 'valkyrie-au-corbeau', 'viking-des-neiges', 'marteau-du-tonnerre', 'dragon-du-givre',
       'viking-des-neiges', 'ours-du-tonnerre', 'mine-des-deniers-givres', 'echoppe-des-dinars',
       'geant-des-banquises', 'gardien-du-croissant-givre', 'verglas', 'tempete-de-sable',
       ...paires('mur-de-boucliers', 'festin-des-vaillants'),

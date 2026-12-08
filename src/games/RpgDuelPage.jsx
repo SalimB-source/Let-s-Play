@@ -13018,6 +13018,23 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     force();
   };
 
+  // Annuler uniquement ce qui est encore en main : jamais une arrivée,
+  // un choix obligatoire ou un paiement déjà engagé.
+  const annulerCarteMain = () => {
+    if (carteEnVol || sacrificeFx || sacrificeEnCoursRef.current || duel.arriveeEnAttente || duel.effetCreatureEnAttente
+      || duel.destructionsEnAttente?.length || duel.siteEnAttente || duel.defausseEnAttente
+      || duel.renfortChoixEnAttente || duel.boualemEnAttente || activationEnCours || activationZoneSource) return false;
+    const ciblageMain = cibleEnCours && duel.joueur.main.includes(cibleEnCours);
+    if (!ciblageMain && !poseEnCours && !zoneSortEnCours && !retourDeckEnCours && !sacrificeEnCours) return false;
+    carteCibleeHandIndexRef.current = null;
+    choixCoutRef.current = null;
+    setCibleEnCours(null); setCibleAllieeMagie(null); setPoseEnCours(null);
+    setZoneSortEnCours(null); setZoneAncre(null);
+    setRetourDeckEnCours(null); setRetourDeckChoisis([]); setSacrificesChoisis([]); setSacrificeEnCours(null);
+    masquerApercuSurvol(); jouerSfx('annuler'); force();
+    return true;
+  };
+
   const cliquerCarteMain = (carteId, handIndex) => {
     if (clicApresGlisserRef.current) {
       clicApresGlisserRef.current = false;
@@ -13027,6 +13044,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     unlockSfx();
     const carte = cardById(carteId);
     if (!carte) return;
+    if (cibleEnCours === carteId && annulerCarteMain()) return;
     if (carteEnVol || cibleEnCours || cibleAttaqueEnCours || sacrificeEnCours) return;
     // Le prix d'invocation se choisit dans la main : chaque clic coche une
     // carte à remettre dans le deck, et la carte à invoquer elle-même annule.
@@ -13046,6 +13064,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
 
   const resoudreCible = (entite, cote) => {
     if (!cibleEnCours) return false;
+    if (carteEstArme(cardById(cibleEnCours)) && cardById(entite.carteId)?.kind === 'site' && annulerCarteMain()) return true;
     if (modeCible === 'allie' && cote !== 'joueur') {
       jouerSfx('erreur');
       force();
@@ -13776,14 +13795,16 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // Le vide annule uniquement une sélection encore réversible. Un clic sur
   // une carte, une cible, une commande ou une case interactive garde son rôle.
   const cliquerVidePlateau = (event) => {
+    const cible = event.target;
+    if (cible.closest?.('button, a, input, select, textarea, summary, [role="button"], [role="dialog"], .rpg-card, .rpg-hand__card')) return;
+    const vide = cible === event.currentTarget
+      || cible.matches?.('.card-table, .card-row, .rpg-creature-slots, .rpg-hand, .rpg-hand-dock, .rpg-plateau-fond, .rpg-plateau-vignette, .rpg-plateau-moitie, .rpg-plateau-lisere')
+      || cible.closest?.('.rpg-creature-slot.is-empty');
+    if (!vide) return;
+    if (annulerCarteMain()) return;
     if (!phase || combatEntrant || reponseActive || cibleEnCours || activationEnCours
       || cibleArmeEnCours || poseEnCours || zoneSortEnCours || sacrificeEnCours) return;
-    const cible = event.target;
-    if (cible.closest?.('button, a, input, select, textarea, [role="button"]')) return;
-    const vide = cible === event.currentTarget
-      || cible.matches?.('.card-row, .rpg-creature-slots, .rpg-plateau-fond, .rpg-plateau-vignette, .rpg-plateau-moitie, .rpg-plateau-lisere')
-      || cible.closest?.('.rpg-creature-slot.is-empty');
-    if (vide) annulerAttaque();
+    annulerAttaque();
   };
 
   // Le Lien qui exige une cible supplémentaire détourne la désignation vers la
@@ -15060,6 +15081,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       onPointerDownCapture={selectionAscension.intercepterPointer}
       onContextMenuCapture={selectionAscension.intercepterContexte}
       onKeyDownCapture={selectionAscension.intercepterClavier}
+      onClick={cliquerVidePlateau}
       onPointerDown={demarrerAppuiLongCarte}
       data-mode-mana={duel.modeMana ?? undefined}
       data-anim-vitesse={String(vitesseAnim)}
@@ -15137,7 +15159,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           ? `Table de jeu du duel de sorciers — ${plateauAdverse.nom} côté sorcier, ${plateau.nom} côté joueur — territoire joueur ${territoire.partJoueur} %`
           : `Table de jeu du duel de sorciers — ${plateau.nom}`}
         onPointerDown={commencerGlisserTactile}
-        onClick={cliquerVidePlateau}
         onDragOver={survolerTablePourDepot}
         onDragLeave={quitterZoneDepot}
         onDrop={deposerCarteSurTable}
