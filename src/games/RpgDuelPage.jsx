@@ -1,3 +1,7 @@
+import RpgDeckLecture from './RpgDeckLecture.jsx';
+import RpgActionsFinEtage from './RpgActionsFinEtage.jsx';
+import RpgAideMain, { useCarteExpliquee } from './RpgAideMain.jsx';
+import { raisonCarteIndisponible } from './rpgAideMain.js';
 import { lectureCarte } from './rpgLectureCarte.js';
 import RpgRegleDetails from './RpgRegleDetails.jsx';
 import RpgDecorAnime from './RpgDecorAnime.jsx';
@@ -5296,7 +5300,6 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
   // (et la liste n'est même pas calculée) tant que le joueur n'a rien ouvert.
   const openDeck = decksVisibles.find((deck) => deck.id === openDeckId) ?? null;
   const openJouable = openDeck ? deckSeJoue(openDeck, collection, exemplaires) : false;
-  const openStats = openDeck ? deckStats(openDeck) : { terrains: 0, creatures: 0, magies: 0, armes: 0 };
   const openCards = openDeck ? deckCardList(openDeck) : [];
   // La liste se lit par familles : créatures, puis sorts, puis terrains. Une
   // famille sans carte ne s'affiche pas, et les totaux additionnent les
@@ -6284,12 +6287,9 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                 <p className="rpg-deck-detail__description">{openDeck.description}</p>
                 <div className="rpg-deck-detail__stats" aria-label="Répartition du deck">
                   <span><b>{openDeck.cardIds.length}</b><small>cartes</small></span>
-                  <span><b>{openStats.terrains}</b><small>terrains</small></span>
-                  <span><b>{openStats.creatures}</b><small>créatures</small></span>
-                  <span><b>{openStats.magies}</b><small>magies</small></span>
-                  <span><b>{openStats.armes ?? 0}</b><small>armes</small></span>
                   <span className={openValidation.ok ? 'is-valid' : 'is-invalid'}><b>{openValidation.ok ? '✓' : '!'}</b><small>{openValidation.ok ? 'validé' : (openValidation.raisons ?? [openValidation.raison]).filter(Boolean).join(' · ')}</small></span>
                 </div>
+                <RpgDeckLecture deck={openDeck} onOpenCard={onOpenCardPreview} />
                 <div className="rpg-deck-detail__list-heading"><h3>Liste des cartes</h3><span>{openCards.length} références · quantités incluses</span></div>
                 <div className="rpg-deck-list-panel">
                   {openFamilles.map((famille) => (
@@ -8600,6 +8600,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const sequenceImpactRef = useRef(0);
   const timerImpactRef = useRef(null);
   const [phase, setPhase] = useState(false);
+  const [carteExpliquee, expliquerCarte] = useCarteExpliquee();
   // Début de tour : la phase s'allume le temps de la pioche, avant la phase principale.
   const [debutVisible, setDebutVisible] = useState(false);
   // Le sorcier est en deuxième phase principale (après son combat).
@@ -11957,6 +11958,26 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     return (reponseApresBlocage ? carte.instant : monTour || (reponseActive && carte.instant))
       && (lancementGratuit || rpgPeutPayer(duel.joueur, carte));
   };
+  const raisonIndisponible = (carte) => {
+    if (!carte || !duel.joueur.main.includes(carte.id)) return null;
+    const sansPorteur = carteEstArme(carte) && !carte.armeVivante
+      && !duel.joueur.creatures.some(c => !c.mur && rpgArmeCompatible(carte, c) && !rpgEstProtegee(c, cardColors(carte)));
+    return raisonCarteIndisponible({
+      jouable: defausseOuverte || (peutJouerCarte(carte) && !sansPorteur),
+      terminee: Boolean(vainqueur),
+      attente: mulliganOuvert ? 'Validez votre main de départ.' : choixManaEssaiOuvert ? 'Choisissez d’abord votre ressource.'
+        : retourDeckEnCours || sacrificeEnCours ? 'Terminez ou annulez le coût d’invocation en cours.'
+        : duel.arriveeEnAttente || duel.effetCreatureEnAttente || duel.siteEnAttente || duel.renfortChoixEnAttente || carteEnVol || sacrificeFx ? 'Terminez d’abord l’action en cours.' : null,
+      horsTour: !monTour && !reponseActive,
+      phaseIncompatible: reponseApresBlocage && !carte.instant,
+      or: duel.joueur.or ?? 0, cout: carte.kind === 'terrain' ? 0 : carte.cost ?? 0,
+      gratuite: carte.kind === 'magie' && carte.effet?.type !== 'contresort' && duel.magieGratuite?.cote === 'joueur',
+      sansPorteur, sansCible: carte.kind === 'magie' && !rpgSortACibleValide(duel, 'joueur', carte),
+      sansPlace: cartePrendUneCase(carte) && duel.modeMana === RPG_MODE_MANA_ESSAI && !casesLibresJoueur(carte).length && !invocationPossible(duel, 'joueur', carte),
+      condition: !rpgContreJouable(duel, 'joueur', carte) ? 'Aucune annonce compatible à contrer.'
+        : carte.kind === 'terrain' && duel.joueur.terrainPose ? 'Vous avez déjà posé un terrain ce tour.' : null,
+    });
+  };
   /* L'or de la ligne de Lien dans l'aperçu : le renfort doit être RÉEL
      (l'ancre tient la rangée du joueur) ET la carte prête à partir — les deux
      conditions du filet doré de la main. Tant qu'il en manque une, la phrase
@@ -13031,7 +13052,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     setCibleEnCours(null); setCibleAllieeMagie(null); setPoseEnCours(null);
     setZoneSortEnCours(null); setZoneAncre(null);
     setRetourDeckEnCours(null); setRetourDeckChoisis([]); setSacrificesChoisis([]); setSacrificeEnCours(null);
-    masquerApercuSurvol(); jouerSfx('annuler'); force();
+    expliquerCarte(null); masquerApercuSurvol(); jouerSfx('annuler'); force();
     return true;
   };
 
@@ -13059,6 +13080,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       defausserCarteMain(carteId, handIndex);
       return;
     }
+    if (!poseEnCours && raisonIndisponible(carte)) { expliquerCarte(carteId); return; }
+    expliquerCarte(null);
     jouerCarteDepuisMain(carteId, handIndex);
   };
 
@@ -15064,11 +15087,23 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                     }
                     : null;
 
+  const selectionMainId = poseEnCours?.carteId ?? retourDeckEnCours?.carteId ?? (!activationZoneSource ? zoneSortEnCours : null)
+    ?? (duel.joueur.main.includes(cibleEnCours) ? cibleEnCours : null);
+  const aideMainActive = Boolean(selectionMainId && !duel.arriveeEnAttente && !duel.effetCreatureEnAttente && !sacrificeFx && !selectionAscension.rituel);
+  const instructionMain = !aideMainActive ? null : retourDeckEnCours
+    ? `Choisissez les cartes à remettre au deck : ${retourDeckChoisis.length} / ${retoursAuDeckInvocation(cardById(retourDeckEnCours.carteId), duel, 'joueur', false, retourDeckEnCours.normale ? false : undefined)}.`
+    : poseEnCours ? 'Choisissez une case libre illuminée pour invoquer.'
+    : zoneSortEnCours ? (zoneAncre ? 'Choisissez la même case pour confirmer la zone, ou utilisez Lancer.' : 'Choisissez une case pour préparer la zone du sort.')
+    : carteEstArme(cardById(selectionMainId)) ? 'Choisissez une créature alliée à équiper.'
+    : inviteActionJoueur?.texte;
+  const raisonMain = carteExpliquee ? raisonIndisponible(cardById(carteExpliquee)) : null;
+
   return (
     <div
       ref={shellRef}
       className={`rpg-battle${selectionAscension.rituel ? ' is-ascension-selecting' : ''}${viewport.mobile ? ' rpg-battle--touch' : ''}${pleinEcran ? ' is-immersive' : ''}${rpgAnimationsReduites(animReduite) ? ' is-reduced' : ''}`}
       data-scene="duel"
+      data-main-ciblage={aideMainActive ? 'true' : undefined}
       style={{ ...DOS_DE_CARTE_STYLE, '--rpg-anim-scale': String(vitesseAnim),
         // Durée de l'éclatement du perdant : la feuille s'en sert pour retarder
         // l'extension du plateau et l'arrivée du bilan (voir rpg-battle.css).
@@ -15406,7 +15441,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         <RpgFlashCarte evenement={flashCarte} />
         <AnnonceTour annonce={annonceTour} />
         <RpgVagueTour annonce={!vainqueur ? annonceTour : null} />
-        <AnnonceActionJoueur invite={inviteActionJoueur} decalee={Boolean(annonceTour)} />
+        <RpgAideMain nom={cardById(raisonMain ? carteExpliquee : selectionMainId)?.name} raison={raisonMain}
+          instruction={instructionMain} annulable={aideMainActive} />
+        <AnnonceActionJoueur invite={aideMainActive && !inviteActionJoueur?.action ? null : inviteActionJoueur} decalee={Boolean(annonceTour)} />
         {/* Les sorts qui viennent d'être joués : la fiche rectangulaire se pose
             au milieu du plateau, que le lanceur soit le joueur (turquoise) ou
             le sorcier (rouge). Elles vivaient autrefois accrochées aux piles
@@ -16610,6 +16647,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                 <button
                   type="button"
                   disabled={groupe.enRenvoi}
+                  aria-disabled={!jouable && !poseEnCours && !cibleEnCours && !retourDeckEnCours ? true : undefined}
+                  aria-description={!jouable ? raisonIndisponible(carte) ?? undefined : undefined}
                   aria-hidden={groupe.enRenvoi ? true : undefined}
                   draggable={jouable && !defausseOuverte && !groupe.enRenvoi}
                   onClick={() => cliquerCarteMain(carteId, i)}
@@ -16751,8 +16790,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         )}
 
         {vainqueur && (
-          <div className={`rpg-overlay${vainqueur === 'joueur' ? ' rpg-overlay--win' : ' rpg-overlay--loss'}${eclatementActif ? ' rpg-overlay--apres-eclat' : ''}`}>
-            <h2>
+          <div className={`rpg-overlay rpg-fin-moderne${vainqueur === 'joueur' ? ' rpg-overlay--win' : ' rpg-overlay--loss'}${eclatementActif ? ' rpg-overlay--apres-eclat' : ''}`} role="region" aria-labelledby="rpg-fin-duel-titre">
+            <h2 id="rpg-fin-duel-titre">
               {modePvp
                 ? (vainqueur === 'joueur' ? 'Victoire !' : vainqueur === 'sorcier' ? 'Défaite' : 'Match nul')
                 : etageHistoire
@@ -16809,6 +16848,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                 « Rejouer » l'emporte avec l'ancien duel. */}
             {!modePvp && vainqueur === 'joueur' && annonceGain && annonceGain.session === sessionDuelRef.current && (
               <p className="rpg-overlay__gains" role="status" data-victoire-gain={annonceGain.gain} data-victoire-butin={annonceGain.butin} data-victoire-xp={annonceGain.xp ?? 0} data-victoire-niveaux={annonceGain.niveaux ?? 0}>
+                <strong className="rpg-overlay__total">+{creditsLisible(annonceGain.gain)} crédits au total</strong>
                 <span className="rpg-overlay__gain">
                   <RpgCreditIcon />
                   +{creditsLisible(annonceGain.gain - annonceGain.butin)} crédits — {annonceGain.libre
@@ -16871,23 +16911,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                 </button>
               </div>
             ) : etageHistoire ? (
-              <div className="rpg-overlay__actions">
-                {vainqueur === 'joueur' && etageSuivant && !campagneDuelRef.current && (
-                  <button type="button" className="rpg-btn rpg-btn--primary" onClick={() => demarrerEtage(etageSuivant.id)}>
-                    Étage suivant : {etageSuivant.nom} <span aria-hidden="true">→</span>
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className={`rpg-btn ${vainqueur === 'joueur' && !etageSuivant ? 'rpg-btn--primary' : 'rpg-btn--ghost'}`}
-                  onClick={() => demarrerEtage(etageHistoire.id, { campagne: Boolean(campagneDuelRef.current) })}
-                >
-                  {vainqueur === 'joueur' ? 'Rejouer l’étage' : 'Recommencer l’étage'}
-                </button>
-                <button type="button" className="rpg-btn rpg-btn--ghost" onClick={() => setEcran(campagneDuelRef.current ? 'histoire' : 'tours')}>
-                  {vainqueur === 'joueur' && !etageSuivant ? 'Tour terminée — retour aux tours' : 'Retour aux tours'}
-                </button>
-              </div>
+              <RpgActionsFinEtage victoire={vainqueur === 'joueur'} suivant={etageSuivant} campagne={Boolean(campagneDuelRef.current)}
+                onSuivant={() => demarrerEtage(etageSuivant.id)}
+                onRejouer={() => demarrerEtage(etageHistoire.id, { campagne: Boolean(campagneDuelRef.current) })}
+                onRetour={() => setEcran(campagneDuelRef.current ? 'histoire' : 'tours')} />
             ) : (
               <button type="button" className="rpg-btn rpg-btn--primary" onClick={() => nouvellePartie(duel.modeMana === RPG_MODE_MANA_ESSAI ? { etageId: null, essaiManaId: duel.essaiDeckId } : {})}>
                 {'Nouvelle partie'}
