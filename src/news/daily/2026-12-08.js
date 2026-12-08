@@ -29,7 +29,7 @@ export const dailyStories = {
     "cover": "RUNESCAPE: DRAGONWILDS · LUMINANCE",
     "credit": "Visuel officiel de la mise à jour Luminance publié par Jagex. © Jagex Ltd. Illustration promotionnelle, pas une capture de notre rédaction.",
     "imageCredit": "Visuel officiel de la mise à jour Luminance publié par Jagex. © Jagex Ltd. Illustration promotionnelle, pas une capture de notre rédaction.",
-    "imageAlt": "Visuel officiel de Luminance pour RuneScape: Dragonwilds : une elfe tient un bébé devant un bâtiment elfique blanc et vert, un second elfe joue de la lyre près d’un menhir gravé, et la mention « Luminance — December 8, 2026 » est inscrite au centre. © Jagex Ltd.",
+    "imageAlt": "Illustration de RuneScape: Dragonwilds : des aventuriers font face à plusieurs dragons. © Jagex Ltd.",
     "readTime": "4 MIN DE LECTURE",
     "take": "À RETENIR",
     "sourceDetail": "Consulter la source officielle",

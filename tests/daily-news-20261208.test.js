@@ -5,6 +5,8 @@ import * as dec08 from '../src/news/daily/2026-12-08.js';
 import {dailySeoEntries as seo} from '../src/news/daily/seo-index.js';
 import {articleFooterSource,officialSourceUrl} from '../src/lib/articleSources.js';
 import {getArticleTrailerEntry} from '../src/articleTrailers.js';
+import dragonwildsEn from '../src/news/localized/en/dragonwilds-luminance-8-decembre.js';
+import dragonwildsAr from '../src/news/localized/ar/dragonwilds-luminance-8-decembre.js';
 const read=(f)=>fs.readFileSync(f,'utf8');
 const stories=dec08.dailyStories;
 const keys=Object.keys(stories);
@@ -89,6 +91,16 @@ test('édition du 8 en une, archives du 7 conservées',()=>{
   }
   assert.ok(read('scripts/daily-news-check.mjs').includes("'../src/news/daily/2026-12-08.js'"),'contrôle : édition courante');
   assert.ok(read('scripts/daily-news-smoke.jsx').includes("'2026-12-08'"),'smoke : clés de l’édition');
+});
+
+test('Dragonwilds : description du visuel et référence aux elfes dans les trois langues',()=>{
+  const dw=stories['dragonwilds-luminance-8-decembre'];
+  assert.match(dw.imageAlt,/aventuriers.*dragons/);
+  assert.match(dragonwildsEn.imageAlt,/adventurers.*dragons/);
+  assert.match(dragonwildsAr.imageAlt,/مغامرون.*تنانين/);
+  assert.match(dragonwildsAr.accent,/الإلف/);
+  assert.match(dragonwildsAr.p1,/للإلف/);
+  assert.doesNotMatch(`${dragonwildsAr.accent} ${dragonwildsAr.p1}`,/الآلاف/);
 });
 
 test('contenus : Luminance, Deep Freeze, showcase, Only Murders et la lettre du 7',()=>{

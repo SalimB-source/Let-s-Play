@@ -263,7 +263,7 @@ export const listings = {
     "title": "DRAGONWILDS",
     "accent": "THE ELVES ARRIVE.",
     "dek": "RuneScape: Dragonwilds gets its free Luminance update this 8 December: the wooded region of Disgleiried, a new Prayer skill, the Lyre and an elven building kit.",
-    "imageAlt": "Official Luminance artwork for RuneScape: Dragonwilds: an elf holds a baby in front of a white and green elven building, a second elf plays a lyre beside a carved standing stone, and the words “Luminance — December 8, 2026” sit in the centre. © Jagex Ltd.",
+    "imageAlt": "RuneScape: Dragonwilds illustration: adventurers facing several dragons. © Jagex Ltd.",
     "category": "GAMING · JAGEX",
     "readTime": "4 MIN READ"
   },

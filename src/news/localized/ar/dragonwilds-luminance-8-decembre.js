@@ -1,12 +1,12 @@
 // Traduction ar de l’article /news/dragonwilds-luminance-8-decembre — vérifiée à la publication (aucun repli français).
 const fields = {
   "title": "DRAGONWILDS",
-  "accent": "الآلاف يصلون.",
+  "accent": "الإلف يصلون.",
   "dek": "تحصل RuneScape: Dragonwilds اليوم 8 ديسمبر على تحديثها المجاني Luminance: منطقة Disgleiried الحرجية، ومهارة Prayer جديدة، وآلة القيثارة، وطقم بناء إلفي.",
   "lead": "تنشر Jagex تحديث Luminance في 8 ديسمبر، مجانًا، على كل المنصّات التي تعمل عليها اللعبة. ويشدّد الاستوديو على نقطة واحدة: التحديث ليس حكرًا على من أنهوا المحتوى — المنطقة الجديدة ومهارة Prayer تُفتحان في الساعات الأولى.",
   "intro": "يعتمد هذا المقال على المقابلة الرسمية «Eye on Ashenfall | Luminance» المنشورة في 3 ديسمبر 2026 من Jagex، وعلى إعلانات قناة اللعبة الرسمية، بالمطالعة في 8 ديسمبر 2026. لم نلعب التحديث.",
   "h2": "Disgleiried، ما وراء المستنقعات",
-  "p1": "تسمى المنطقة الجديدة Disgleiried: غابة معزولة مستوحاة من غابات Tirannwn، مخبّأة وراء مستنقعات Brynmoor. وإذا توغّلت بما يكفي بين الأشجار وصلت إلى Elven Outpost، ملاذ للآلاف الذين هربوا من Ashenfall. هناك تعيش Ceridwen مع طفلتها Elowyn.",
+  "p1": "تسمى المنطقة الجديدة Disgleiried: غابة معزولة مستوحاة من غابات Tirannwn، مخبّأة وراء مستنقعات Brynmoor. وإذا توغّلت بما يكفي بين الأشجار وصلت إلى Elven Outpost، ملاذ للإلف الذين هربوا من Ashenfall. هناك تعيش Ceridwen مع طفلتها Elowyn.",
   "p2": "تتلخّص المهمة الجانبية في جملة: Ceridwen هاربة، وصيّاد جوائز من بلدها يطاردها هي وطفلتها. الأداة الأساسية هي القيثارة، آلة تتناغم مع حلقات الجنّيات وتتيح تتبّع آثار الصيّاد في عدّة مناطق من Ashenfall. وتَعِد Jagex بمغامرة أقصر من المهام الكبرى، تُستهلك على دفعات.",
   "quote": "Luminance is for everyone.",
   "quoteBy": "JAGEX، مقابلة «EYE ON ASHENFALL | LUMINANCE» في 3 ديسمبر 2026 (ترجمة)",
@@ -17,7 +17,7 @@ const fields = {
   "cover": "RUNESCAPE: DRAGONWILDS · LUMINANCE",
   "credit": "صورة رسمية لتحديث Luminance نشرتها Jagex. © Jagex Ltd. صورة ترويجية، وليست لقطة من غرفة أخبارنا.",
   "imageCredit": "صورة رسمية لتحديث Luminance نشرتها Jagex. © Jagex Ltd. صورة ترويجية، وليست لقطة من غرفة أخبارنا.",
-  "imageAlt": "صورة رسمية لتحديث Luminance في RuneScape: Dragonwilds: إلفية تحمل طفلة أمام مبنى إلفي أبيض وأخضر، وإلفي ثانٍ يعزف على القيثارة قرب حجر منقوش، وعبارة «Luminance — December 8, 2026» في الوسط. © Jagex Ltd.",
+  "imageAlt": "صورة RuneScape: Dragonwilds: مغامرون يواجهون عدة تنانين. © Jagex Ltd.",
   "readTime": "4 دقائق قراءة",
   "take": "للعلم",
   "category": "ألعاب · JAGEX",

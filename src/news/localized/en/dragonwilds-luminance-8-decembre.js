@@ -17,7 +17,7 @@ const fields = {
   "cover": "RUNESCAPE: DRAGONWILDS · LUMINANCE",
   "credit": "Official Luminance artwork published by Jagex. © Jagex Ltd. Promotional illustration, not a capture from our newsroom.",
   "imageCredit": "Official Luminance artwork published by Jagex. © Jagex Ltd. Promotional illustration, not a capture from our newsroom.",
-  "imageAlt": "Official Luminance artwork for RuneScape: Dragonwilds: an elf holds a baby in front of a white and green elven building, a second elf plays a lyre beside a carved standing stone, and the words “Luminance — December 8, 2026” sit in the centre. © Jagex Ltd.",
+  "imageAlt": "RuneScape: Dragonwilds illustration: adventurers facing several dragons. © Jagex Ltd.",
   "readTime": "4 MIN READ",
   "take": "KEY TAKEAWAY",
   "category": "GAMING · JAGEX",
