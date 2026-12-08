@@ -1695,6 +1695,82 @@ export const articleTrailers = {
           }
       ]
   },
+  // ---- Édition du 8 décembre 2026 ------------------------------------------
+  "dragonwilds-luminance-8-decembre": {
+      "label": "RUNESCAPE: DRAGONWILDS · LUMINANCE",
+      "meta": "JAGEX · MISE À JOUR GRATUITE",
+      "credit": "Miniature et bande-annonce officielles : RuneScape: Dragonwilds, « Luminance Gameplay Trailer | Releasing December 8 », publiée le 7 décembre 2026 sur la chaîne officielle du jeu. © Jagex Ltd. Vidéo promotionnelle, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "ROqApD00Zak",
+              "kind": "trailer",
+              "title": "Luminance Gameplay Trailer | Releasing December 8",
+              "channel": "RuneScape: Dragonwilds",
+              "note": "Bande-annonce de gameplay publiée le 7 décembre 2026 par la chaîne officielle du jeu : elle montre Disgleiried, l’Elven Outpost et le kit de construction elfique, et annonce la sortie du 8 décembre, sans séquence jouée par notre rédaction.",
+              "verified": "08.12.2026"
+          },
+          {
+              "id": "eriuXTZAwjA",
+              "kind": "trailer",
+              "title": "RuneScape: Dragonwilds - Luminance World Trailer",
+              "channel": "RuneScape: Dragonwilds",
+              "note": "Bande-annonce de monde publiée le 28 novembre 2026 par la même chaîne officielle : plus courte, elle présente le ton et les paysages de Luminance avant la sortie.",
+              "verified": "08.12.2026"
+          }
+      ]
+  },
+  "minecraft-deep-freeze-8-decembre": {
+      "label": "MINECRAFT · THE DEEP FREEZE",
+      "meta": "MOJANG STUDIOS · GAME DROP",
+      "items": [],
+      "credit": "Visuel officiel de The Deep Freeze publié par Mojang Studios le 4 décembre 2026 sur minecraft.net. © Mojang Studios / Microsoft. Illustration promotionnelle, pas une capture de notre rédaction.",
+      "pending": "Aucune bande-annonce YouTube officielle de The Deep Freeze n’a été vérifiée à ce jour : Mojang a illustré l’annonce par un article et un visuel, pas par un trailer dédié. Le format court publié par la chaîne officielle du jeu n’est pas intégré, faute de contrôle suffisant le jour de la publication."
+  },
+  "vr-games-showcase-hiver-2026": {
+      "label": "VR GAMES SHOWCASE · HIVER 2026",
+      "meta": "ÉDITION DU 8 DÉCEMBRE · 11 H PT",
+      "credit": "Miniature et bande-annonce officielles : VR Games Showcase, « VR Games Showcase December 2026 Announcement Trailer | December 8, 2026, 11 AM PT », publiée le 2 décembre 2026 sur la chaîne officielle de l’événement. © VR Games Showcase. Vidéo promotionnelle, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "14EU2QlDNPs",
+              "kind": "trailer",
+              "title": "VR Games Showcase December 2026 Announcement Trailer | December 8, 2026, 11 AM PT",
+              "channel": "VR Games Showcase",
+              "note": "Bande-annonce d’annonce publiée le 2 décembre 2026 par la chaîne officielle de l’événement : elle donne la date, l’heure et l’affiche de l’édition d’hiver, sans séquence capturée par notre rédaction.",
+              "verified": "08.12.2026"
+          }
+      ]
+  },
+  "cinema/only-murders-in-london-saison-6-8-decembre": {
+      "label": "ONLY MURDERS IN LONDON · SAISON 6",
+      "meta": "HULU / DISNEY+ · BANDE-ANNONCE",
+      "credit": "Miniature et bande-annonce officielles : Hulu, « Only Murders in London | Official Trailer | Hulu », publiée le 17 novembre 2026 sur la chaîne officielle du diffuseur américain. © 2026 Disney and its related entities. Vidéo promotionnelle, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "Pqb80zv19V4",
+              "kind": "trailer",
+              "title": "Only Murders in London | Official Trailer | Hulu",
+              "channel": "Hulu",
+              "note": "Bande-annonce officielle publiée le 17 novembre 2026 par Hulu, le diffuseur américain : elle annonce la première du 8 décembre et montre le trio à Londres, sans extrait de notre rédaction.",
+              "verified": "08.12.2026"
+          },
+          {
+              "id": "WTfQ_bbUelQ",
+              "kind": "trailer",
+              "title": "Only Murders In London | Official Trailer | Disney+",
+              "channel": "Disney Plus UK",
+              "note": "Même bande-annonce publiée le 17 novembre 2026 par Disney+ Royaume-Uni, pour la diffusion internationale : c’est celle que cite le communiqué de presse britannique.",
+              "verified": "08.12.2026"
+          }
+      ]
+  },
+  "tech/contexte-interoperable-agents-7-decembre": {
+      "label": "INTEROPERABLE CONTEXT",
+      "meta": "NOTION · OPENAI · MICROSOFT · NVIDIA",
+      "items": [],
+      "credit": "Illustration éditoriale Let’s Play réalisée pour cet article, dans la charte du site. Aucun visuel fourni par les signataires de la lettre n’est utilisé.",
+      "pending": "Aucune vidéo officielle n’accompagne la lettre du 7 décembre 2026 : les quatre signataires ont publié un texte, sans trailer ni captation. L’annonce est donc illustrée par un schéma éditorial, pas par une démonstration."
+  },
   // ---- Édition du 7 décembre 2026 ------------------------------------------
   "coral-island-switch-2-7-decembre": {
       "label": "CORAL ISLAND",

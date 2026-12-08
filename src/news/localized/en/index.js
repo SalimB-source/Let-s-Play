@@ -123,6 +123,14 @@ export const listings = {
     "category": "CINEMA · NETFLIX",
     "readTime": "3 MIN READ"
   },
+  "/news/cinema/only-murders-in-london-saison-6-8-decembre": {
+    "title": "ONLY MURDERS",
+    "accent": "THE TRIO IN LONDON.",
+    "dek": "“Only Murders in London” opens season 6 this 8 December on Hulu in the US and on Disney+ internationally: two episodes up front, then one every Tuesday, until the finale on 26 January 2027.",
+    "imageAlt": "Official artwork for “Only Murders in London”: Steve Martin, Selena Gomez and Martin Short on a double-decker bus, in front of Big Ben and a Union Jack, with the line “Murder crosses the pond” and the 8 December date. © 2026 Disney and its related entities.",
+    "category": "SERIES · HULU / DISNEY+",
+    "readTime": "4 MIN READ"
+  },
   "/news/cinema/orgueil-et-prejuges-netflix-3-decembre": {
     "title": "PRIDE AND PREJUDICE",
     "accent": "SIX EPISODES.",
@@ -250,6 +258,14 @@ export const listings = {
     "imageAlt": "Official Slaughter Mode trailer thumbnail published by Bethesda Softworks on 12 November 2026. © Bethesda Softworks / id Software.",
     "category": "GAMING · ID SOFTWARE",
     "readTime": "3 MIN READ"
+  },
+  "/news/dragonwilds-luminance-8-decembre": {
+    "title": "DRAGONWILDS",
+    "accent": "THE ELVES ARRIVE.",
+    "dek": "RuneScape: Dragonwilds gets its free Luminance update this 8 December: the wooded region of Disgleiried, a new Prayer skill, the Lyre and an elven building kit.",
+    "imageAlt": "Official Luminance artwork for RuneScape: Dragonwilds: an elf holds a baby in front of a white and green elven building, a second elf plays a lyre beside a carved standing stone, and the words “Luminance — December 8, 2026” sit in the centre. © Jagex Ltd.",
+    "category": "GAMING · JAGEX",
+    "readTime": "4 MIN READ"
   },
   "/news/fortnite-infinite-nouvelle-ere-6-decembre": {
     "title": "FORTNITE INFINITE",
@@ -395,6 +411,14 @@ export const listings = {
     "category": "GAMING · MARVEL",
     "readTime": "3 MIN READ"
   },
+  "/news/minecraft-deep-freeze-8-decembre": {
+    "title": "MINECRAFT",
+    "accent": "THE ICE CAVE.",
+    "dek": "Minecraft ships The Deep Freeze this 8 December: an ice cave biome, the frostbite and its babies, two brick sets — packed ice and snow — and a Hyper Potions disc with a jukebox playlist.",
+    "imageAlt": "Official The Deep Freeze artwork: two Minecraft characters in a flying boat above a blue ice ravine, surrounded by frostbites and snow golems on ledges, with the “Minecraft Deep Freeze” logo in the centre. © Mojang Studios / Microsoft.",
+    "category": "GAMING · MOJANG",
+    "readTime": "4 MIN READ"
+  },
   "/news/monster-hunter-wilds-switch-2-4-decembre": {
     "title": "WILDS",
     "accent": "OUT ON SWITCH 2.",
@@ -507,6 +531,14 @@ export const listings = {
     "category": "TECH · AI ENGINEERING",
     "readTime": "4 MIN READ"
   },
+  "/news/tech/contexte-interoperable-agents-7-decembre": {
+    "title": "INTEROPERABLE",
+    "accent": "SPEAKING THE SAME LANGUAGE.",
+    "dek": "Notion, OpenAI, Microsoft and NVIDIA launch the “interoperable context” working group: a public letter, four standards named, and the ambition of moving documents and skills from one agent to another.",
+    "imageAlt": "Let’s Play editorial illustration for the “interoperable context” working group announcement: four rectangles linked by arrows, standing for agents exchanging the same document.",
+    "category": "TECH · NOTION, OPENAI, MICROSOFT, NVIDIA",
+    "readTime": "4 MIN READ"
+  },
   "/news/tech/figma-images-multiples-modeles-18-novembre": {
     "title": "FIGMA AI",
     "accent": "ONE PROMPT, MULTIPLE DIRECTIONS.",
@@ -602,6 +634,14 @@ export const listings = {
     "imageAlt": "Official Xbox Playback visual published on 12 November 2026. It does not represent our team’s personal statistics.",
     "category": "TECH · ACCOUNTS & DATA",
     "readTime": "3 MIN READ"
+  },
+  "/news/vr-games-showcase-hiver-2026": {
+    "title": "VR SHOWCASE",
+    "accent": "TWENTY GAMES, ONE HOUR.",
+    "dek": "The VR Games Showcase holds its winter edition this 8 December at 11 a.m. PT, 8 p.m. in Paris: more than twenty games, an indie pre-show at 10:40, and a spotlight on Meta Quest, PS VR2 and Steam Frame.",
+    "imageAlt": "Official artwork for the December 2026 VR Games Showcase: the “VR games showcase” logo on the left, the date “Tuesday, December 8, 11 AM PT”, and on the right three vertical strips showing an armoured knight, a soldier in gear and a purple eye. © VR Games Showcase.",
+    "category": "GAMING · VR GAMES SHOWCASE",
+    "readTime": "4 MIN READ"
   },
   "/news/wholesome-snack-2026-recapitulatif-5-decembre": {
     "title": "WHOLESOME SNACK",

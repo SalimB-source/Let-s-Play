@@ -18,8 +18,8 @@ import { JSDOM } from 'jsdom';
 import { dailyStories, dailyNewsListing, dailySeoEntries, editionDate, editionIsoDate } from '../src/news/daily/2026-10-18.js';
 import { dailyStories as cultureTechStories20261029, dailyNewsListing as cultureTechListing20261029, dailySeoEntries as cultureTechSeo20261029 } from '../src/news/daily/2026-10-29-cinema-tech.js';
 import { dailyStories as gamingStories20261029, dailyNewsListing as gamingListing20261029, dailySeoEntries as gamingSeo20261029, editionDate as gamingDate20261029 } from '../src/news/daily/2026-10-29-gaming.js';
-import { dailyStories as currentEditionStories, dailyNewsListing as currentEditionListing, dailySeoEntries as currentEditionSeoEntries, editionDate as currentEditionDate, editionIsoDate as currentEditionIsoDate } from '../src/news/daily/2026-12-07.js';
-import { dailyStories as previousEditionStories, dailySeoEntries as previousEditionSeoEntries, editionDate as previousEditionDate, editionIsoDate as previousEditionIsoDate } from '../src/news/daily/2026-12-06.js';
+import { dailyStories as currentEditionStories, dailyNewsListing as currentEditionListing, dailySeoEntries as currentEditionSeoEntries, editionDate as currentEditionDate, editionIsoDate as currentEditionIsoDate } from '../src/news/daily/2026-12-08.js';
+import { dailyStories as previousEditionStories, dailySeoEntries as previousEditionSeoEntries, editionDate as previousEditionDate, editionIsoDate as previousEditionIsoDate } from '../src/news/daily/2026-12-07.js';
 import { dailyStories as thirdEditionStories } from '../src/news/daily/2026-11-27.js';
 import { dailySeoEntries as generatedDailySeoEntries } from '../src/news/daily/seo-index.js';
 import { dailyStories as dailyStories20261011, dailyNewsListing as dailyNewsListing20261011, dailySeoEntries as dailySeoEntries20261011, editionDate as editionDate20261011, editionIsoDate as editionIsoDate20261011 } from '../src/news/daily/2026-10-11.js';
@@ -112,6 +112,12 @@ const EXPECTED_VIDEOS = {
   'zelda-ocarina-of-time-switch-2-affichages-hud': { id: '8v8eDMh1o3g', channel: 'Nintendo of America' },
   'peak-console-edition-crossplay-22-octobre': { id: 'OsO0Dpt9OPs', channel: 'Aggro Crab' },
   'cinema/ramayana-rise-of-a-legend-nouvelle-bande-annonce': { id: 'AYkPRN874m8', channel: 'Sony Pictures Entertainment' },
+  // Édition du 8 décembre 2026 : trois vidéos officielles vérifiées sur
+  // oEmbed le jour de la publication (titre exact + chaîne du studio ou du
+  // diffuseur). Minecraft n'en a pas — son entrée porte une mention d'absence.
+  'dragonwilds-luminance-8-decembre': { id: 'ROqApD00Zak', channel: 'RuneScape: Dragonwilds' },
+  'vr-games-showcase-hiver-2026': { id: '14EU2QlDNPs', channel: 'VR Games Showcase' },
+  'cinema/only-murders-in-london-saison-6-8-decembre': { id: 'Pqb80zv19V4', channel: 'Hulu' },
 };
 
 // Miniatures : vidéos officielles (i.ytimg.com, via la fabrique du site),
@@ -135,13 +141,25 @@ for (const [key, story] of Object.entries(dailyStories)) {
   if (key.startsWith('tech/')) {
     assert.ok(entry.pending, 'absence de vidéo officielle explicitée');
     assert.equal(entryItems.length, 0);
+  } else if (!entryItems.length) {
+    // Une actu gaming sans vidéo officielle (Minecraft, 8 décembre) le dit :
+    // mention explicite, jamais d'identifiant inventé.
+    assert.ok(entry.pending && entry.pending.length > 40, `${key} : absence de vidéo explicitée`);
+    assert.ok(!/^https?:\/\//.test(story.image), `${key} : visuel local sans vidéo`);
   } else {
     const { id: expectedId, channel: expectedChannel } = EXPECTED_VIDEOS[key];
     assert.equal(entryItems[0].id, expectedId, `${key} : vidéo officielle`);
     assert.equal(entryItems[0].channel, expectedChannel, `${key} : chaîne officielle`);
     assert.equal(entryItems[0].verified, editionDate);
-    assert.ok(story.image.includes(`/vi/${expectedId}/`));
-    assert.ok(story.fallbackImage.endsWith('/hqdefault.jpg'));
+    // La miniature YouTube n'est exigée que si l'article l'a choisie comme
+    // visuel : une actu qui illustre son sujet avec un visuel officiel local
+    // garde ce visuel, et son repli reste alors le SVG de la charte.
+    if (/^https?:\/\//.test(story.image)) {
+      assert.ok(story.image.includes(`/vi/${expectedId}/`), `${key} : miniature de la vidéo`);
+      assert.ok(story.fallbackImage.endsWith('/hqdefault.jpg'), `${key} : repli de miniature`);
+    } else {
+      assert.ok(story.fallbackImage.endsWith('.svg'), `${key} : repli SVG`);
+    }
     assert.ok(!entry.pending);
   }
   assert.equal(dailySeoEntries[`/news/${key}`].published, editionIsoDate);

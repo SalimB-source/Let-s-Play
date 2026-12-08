@@ -1143,5 +1143,45 @@ export const dailySeoEntries = {
     "type": "article",
     "published": "2026-12-07",
     "section": "Actualités cinéma"
+  },
+  "/news/dragonwilds-luminance-8-decembre": {
+    "title": "DRAGONWILDS LES ELFES ARRIVENT. — Let’s Play",
+    "description": "RuneScape: Dragonwilds reçoit ce 8 décembre sa mise à jour gratuite Luminance : la zone boisée de Disgleiried, une nouvelle compétence Prayer, la Lyre et un kit de construction elfique.",
+    "image": "news/2026-12-08/luminance-gameplay.jpg",
+    "type": "article",
+    "published": "2026-12-08",
+    "section": "Actualités gaming"
+  },
+  "/news/minecraft-deep-freeze-8-decembre": {
+    "title": "MINECRAFT LA GROTTE DE GLACE. — Let’s Play",
+    "description": "Minecraft déploie ce 8 décembre The Deep Freeze : un biome de grottes de glace, le frostbite et ses bébés, deux jeux de briques — glace compactée et neige — et un disque de Hyper Potions avec playlist de jukebox.",
+    "image": "news/2026-12-08/deep-freeze-keyart.jpg",
+    "type": "article",
+    "published": "2026-12-08",
+    "section": "Actualités gaming"
+  },
+  "/news/vr-games-showcase-hiver-2026": {
+    "title": "VR SHOWCASE VINGT JEUX, UNE HEURE. — Let’s Play",
+    "description": "Le VR Games Showcase tient son édition d’hiver ce 8 décembre à 11 h PT, soit 20 h à Paris : plus de vingt jeux, un pré-show d’indés à 10 h 40, et une mise à l’honneur de Meta Quest, PS VR2 et Steam Frame.",
+    "image": "news/2026-12-08/vr-showcase-hiver.jpg",
+    "type": "article",
+    "published": "2026-12-08",
+    "section": "Actualités gaming"
+  },
+  "/news/cinema/only-murders-in-london-saison-6-8-decembre": {
+    "title": "ONLY MURDERS LE TRIO À LONDRES. — Let’s Play",
+    "description": "« Only Murders in London » ouvre la saison 6 ce 8 décembre sur Hulu aux États-Unis et sur Disney+ à l’international : deux épisodes d’entrée, puis un chaque mardi, jusqu’au final du 26 janvier 2027.",
+    "image": "news/2026-12-08/only-murders-london-keyart.jpg",
+    "type": "article",
+    "published": "2026-12-08",
+    "section": "Actualités cinéma"
+  },
+  "/news/tech/contexte-interoperable-agents-7-decembre": {
+    "title": "INTEROPÉRABLE PARLER LA MÊME LANGUE. — Let’s Play",
+    "description": "Notion, OpenAI, Microsoft et NVIDIA lancent le groupe de travail « interoperable context » : une lettre publique, quatre standards cités, et l’ambition de faire circuler les documents et compétences d’un agent à l’autre.",
+    "image": "news/2026-12-08/contexte-interoperable.jpg",
+    "type": "article",
+    "published": "2026-12-08",
+    "section": "Actualités tech"
   }
 };

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Visuel social multilingue — les trois actus du 27.11.2026.
+"""Visuel social multilingue — les actus du 08.12.2026.
 
 Trois versions d'une même image **1080 × 1350 (4:5, Instagram / Facebook /
 LinkedIn)**, dans la charte violette de Let's Play (`#4F3494`, jaune
@@ -9,17 +9,17 @@ LinkedIn)**, dans la charte violette de Let's Play (`#4F3494`, jaune
     python3 scripts/visuels/make_social_3_actus.py --lang fr    # une seule
     python3 scripts/visuels/make_social_3_actus.py --out /tmp
 
-- `2026-11-27-trois-actus-fr.png` — français
-- `2026-11-27-trois-actus-en.png` — anglais
-- `2026-11-27-trois-actus-ar.png` — arabe (mise en page de droite à gauche,
+- `2026-12-08-quatre-actus-fr.png` — français
+- `2026-12-08-quatre-actus-en.png` — anglais
+- `2026-12-08-quatre-actus-ar.png` — arabe (mise en page de droite à gauche,
   composition HarfBuzz/FreeType via `arabic_text.py`)
 
 Chaque actu porte un **bandeau illustré** derrière son texte : vignette
 recadrée, assombrie, voilée vers le violet du fond et légèrement floutée, puis
 effacée en dégradé pour que rubrique, titre et résumé restent nets.
 
-Les vignettes sont dans `scripts/visuels/assets/` (© Team Cherry, © Neuralink,
-© Netflix — voir `CREDITS.txt`). Si l'une manque, le bloc retombe sur le fond
+Les vignettes sont dans `scripts/visuels/assets/` (© Jagex, © Mojang Studios,
+© VR Games Showcase, © Disney — voir `CREDITS.txt`). Si l'une manque, le bloc retombe sur le fond
 uni. Les textes sont figés ici : une image datée ne se régénère pas depuis les
 données du site.
 
@@ -49,12 +49,13 @@ MUTED = (196, 184, 230)     # violet très clair — texte secondaire
 RULE = (140, 118, 208)      # filet violet clair
 NUMBER_INK = (36, 22, 72)   # chiffre des pastilles, sur le jaune
 
-EDITION = "27.11.2026"
+EDITION = "08.12.2026"
 
-# Blocs d'actus : un bandeau illustré de 216 px par actu.
-BLOCK_TOP = 516
-BLOCK_H = 216
-BLOCK_GAP = 16
+# Blocs d'actus : un bandeau illustré de 166 px par actu — quatre actus cette
+# fois, derniers pixels à 1182, sous le filet du pied de page (1216 px).
+BLOCK_TOP = 482
+BLOCK_H = 166
+BLOCK_GAP = 12
 BLOCK_LEFT = 40
 BLOCK_RIGHT = W - 40
 
@@ -66,72 +67,80 @@ LANGUES = {
     "fr": {
         "dir": "ltr",
         "kicker": "ACTUS DU JOUR",
-        "titre": ["TROIS ACTUS,", "UNE JOURNÉE."],
+        "titre": ["QUATRE ACTUS,", "UNE JOURNÉE."],
         "actus": [
-            ("01", "GAMING", "CHERRY TIME",
-             "Team Cherry présente Sea of Sorrow, l’extension gratuite\n"
-             "de Hollow Knight: Silksong — 16 h, sur YouTube.",
-             "gaming-sea-of-sorrow.webp", 0.50),
-            ("02", "TECH", "NEURALINK",
-             "La FDA autorise le premier essai pivot d’un implant\n"
-             "cérébral aux États-Unis, chez des patients SLA.",
-             "tech-neuralink-n1.jpg", 0.52),
-            ("03", "CINÉMA", "QUASIMODO",
-             "Vincent Cassel en Quasimodo : le Paris de 1830\n"
-             "de Jean-François Richet arrive sur Netflix.",
-             "cinema-quasimodo.jpg", 0.34),
+            ("01", "GAMING", "DRAGONWILDS",
+             "Luminance, la mise à jour gratuite : elfes, Disgleiried\n"
+             "et la compétence Prayer. Dès aujourd’hui.",
+             "gaming-dragonwilds-luminance.jpg", 0.42),
+            ("02", "GAMING", "MINECRAFT",
+             "The Deep Freeze : grottes de glace, frostbites et\n"
+             "briques de glace compactée.",
+             "gaming-minecraft-deep-freeze.jpg", 0.50),
+            ("03", "CINÉMA", "ONLY MURDERS",
+             "« Only Murders in London » ouvre sa saison 6 :\n"
+             "deux épisodes, puis un chaque mardi.",
+             "cinema-only-murders-london.jpg", 0.30),
+            ("04", "TECH", "INTEROPÉRABLE",
+             "Notion, OpenAI, Microsoft et NVIDIA veulent faire\n"
+             "circuler le contexte d’un agent à l’autre.",
+             "tech-contexte-interoperable.jpg", 0.50),
         ],
-        "sources": ("SOURCES OFFICIELLES · TEAMCHERRY.COM.AU · "
-                    "NEURALINK.COM · NETFLIX.COM"),
+        "sources": ("SOURCES OFFICIELLES · JAGEX · MOJANG · DISNEY+ · "
+                    "INTEROPERABLE-CONTEXT.ORG"),
     },
     "en": {
         "dir": "ltr",
         "kicker": "TODAY’S STORIES",
-        "titre": ["THREE STORIES,", "ONE DAY."],
+        "titre": ["FOUR STORIES,", "ONE DAY."],
         "actus": [
-            ("01", "GAMING", "CHERRY TIME",
-             "Team Cherry unveils Sea of Sorrow, the free Hollow\n"
-             "Knight: Silksong expansion — 4 p.m., on YouTube.",
-             "gaming-sea-of-sorrow.webp", 0.50),
-            ("02", "TECH", "NEURALINK",
-             "The FDA clears the first pivotal trial of a brain\n"
-             "implant in the US, in patients with ALS.",
-             "tech-neuralink-n1.jpg", 0.52),
-            ("03", "CINEMA", "QUASIMODO",
-             "Vincent Cassel as Quasimodo: Jean-François Richet’s\n"
-             "1830 Paris reaches Netflix.",
-             "cinema-quasimodo.jpg", 0.34),
+            ("01", "GAMING", "DRAGONWILDS",
+             "Luminance, the free update: elves, Disgleiried and\n"
+             "the Prayer skill. Out today.",
+             "gaming-dragonwilds-luminance.jpg", 0.42),
+            ("02", "GAMING", "MINECRAFT",
+             "The Deep Freeze: ice caves, frostbites and packed\n"
+             "ice bricks.",
+             "gaming-minecraft-deep-freeze.jpg", 0.50),
+            ("03", "CINEMA", "ONLY MURDERS",
+             "“Only Murders in London” opens season 6: two\n"
+             "episodes, then one every Tuesday.",
+             "cinema-only-murders-london.jpg", 0.30),
+            ("04", "TECH", "INTEROPERABLE",
+             "Notion, OpenAI, Microsoft and NVIDIA want context\n"
+             "to travel from one agent to another.",
+             "tech-contexte-interoperable.jpg", 0.50),
         ],
-        "sources": ("OFFICIAL SOURCES · TEAMCHERRY.COM.AU · "
-                    "NEURALINK.COM · NETFLIX.COM"),
+        "sources": ("OFFICIAL SOURCES · JAGEX · MOJANG · DISNEY+ · "
+                    "INTEROPERABLE-CONTEXT.ORG"),
     },
     "ar": {
         "dir": "rtl",
         "kicker": "أخبار اليوم",
-        "titre": ["ثلاثة أخبار،", "في يوم واحد."],
+        "titre": ["أربعة أخبار،", "في يوم واحد."],
         "actus": [
-            ("01", "ألعاب", "تشيري تايم",
-             "فريق تشيري يكشف «بحر الأحزان»، التوسعة المجانية لهولوك نايت: "
-             "سيلكسونغ — 16:00 على يوتيوب.",
-             "gaming-sea-of-sorrow.webp", 0.50),
-            ("02", "تقنية", "نيورالينك",
-             "الـ FDA تُجيز أول تجربة حاسمة لشريحة دماغية في الولايات المتحدة، "
-             "لدى مرضى التصلّب الجانبي الضموري.",
-             "tech-neuralink-n1.jpg", 0.52),
-            ("03", "سينما", "كازيمودو",
-             "فينسان كاسل في دور كازيمودو: باريس 1830 لجان فرانسوا ريشيه "
-             "تصل إلى نتفليكس.",
-             "cinema-quasimodo.jpg", 0.34),
+            ("01", "ألعاب", "دراغون ويلدز",
+             "تحديث Luminance المجاني: الآلاف وDisgleiried ومهارة Prayer، اليوم.",
+             "gaming-dragonwilds-luminance.jpg", 0.42),
+            ("02", "ألعاب", "ماينكرافت",
+             "تحديث The Deep Freeze: كهوف جليدية وfrostbites وطوب جليد مضغوط.",
+             "gaming-minecraft-deep-freeze.jpg", 0.50),
+            ("03", "سينما", "أونلي موردرز",
+             "«Only Murders in London» يفتتح موسمه السادس: حلقتان ثم حلقة كل ثلاثاء.",
+             "cinema-only-murders-london.jpg", 0.30),
+            ("04", "تقنية", "التشغيل البيني",
+             "Notion وOpenAI وMicrosoft وNVIDIA يريدون نقل السياق بين الوكلاء.",
+             "tech-contexte-interoperable.jpg", 0.50),
         ],
-        "sources": ("مصادر رسمية · TEAMCHERRY.COM.AU · NEURALINK.COM · "
-                    "NETFLIX.COM"),
+        "sources": ("مصادر رسمية · JAGEX · MOJANG · DISNEY+ · "
+                    "INTEROPERABLE-CONTEXT.ORG"),
     },
 }
 
 FICHIERS = {
-    "fr": "2026-11-27-trois-actus-fr.png",
-    "en": "2026-11-27-trois-actus-en.png",
-    "ar": "2026-11-27-trois-actus-ar.png",
+    "fr": "2026-12-08-quatre-actus-fr.png",
+    "en": "2026-12-08-quatre-actus-en.png",
+    "ar": "2026-12-08-quatre-actus-ar.png",
 }
 
 
@@ -197,19 +206,19 @@ def rendre(lang: str) -> str:
     # Polices : Anton/Inter en latin, Tajawal en arabe (titres plus gras).
     if rtl:
         f_kicker = ArabicText(FONTS / "Tajawal-Bold.ttf", 27)
-        f_titre = ArabicText(FONTS / "Tajawal-Black.ttf", 58)
+        f_titre = ArabicText(FONTS / "Tajawal-Black.ttf", 50)
         f_cat = ArabicText(FONTS / "Tajawal-Bold.ttf", 24)
-        f_titre_actu = ArabicText(FONTS / "Tajawal-Black.ttf", 42)
-        f_resume = ArabicText(FONTS / "Tajawal-Regular.ttf", 27)
+        f_titre_actu = ArabicText(FONTS / "Tajawal-Black.ttf", 34)
+        f_resume = ArabicText(FONTS / "Tajawal-Regular.ttf", 22)
         f_sources = ArabicText(FONTS / "Tajawal-Bold.ttf", 21)
     else:
         f_kicker = latin("Inter-700.ttf", 26)
-        f_titre = latin("Anton.ttf", 74)
+        f_titre = latin("Anton.ttf", 64)
         f_cat = latin("Inter-700.ttf", 23)
-        f_titre_actu = latin("Anton.ttf", 46)
-        f_resume = latin("Inter-400.ttf", 25)
+        f_titre_actu = latin("Anton.ttf", 38)
+        f_resume = latin("Inter-400.ttf", 22)
         f_sources = latin("Inter-600.ttf", 20)
-    f_date = latin("Anton.ttf", 92)
+    f_date = latin("Anton.ttf", 86)
     f_num = latin("Anton.ttf", 40)
 
     img = Image.new("RGB", (W, H), INK)
@@ -254,12 +263,12 @@ def rendre(lang: str) -> str:
     if rtl:
         draw.text((W - 64, 232), EDITION, font=f_date, fill=BAR, anchor="ra")
         for n, ligne in enumerate(data["titre"]):
-            f_titre.draw(img, (W - 64, 384 + n * 84), ligne,
+            f_titre.draw(img, (W - 64, 376 + n * 74), ligne,
                          WHITE if n == 0 else TITLE, anchor="ra")
     else:
         draw.text((64, 232), EDITION, font=f_date, fill=BAR)
-        draw.text((64, 336), data["titre"][0], font=f_titre, fill=WHITE)
-        draw.text((64, 416), data["titre"][1], font=f_titre, fill=TITLE)
+        draw.text((64, 330), data["titre"][0], font=f_titre, fill=WHITE)
+        draw.text((64, 404), data["titre"][1], font=f_titre, fill=TITLE)
 
     # 2. Le texte des actus par-dessus les bandeaux.
     for index, (number, category, title, summary, _, _) in enumerate(data["actus"]):
@@ -270,25 +279,25 @@ def rendre(lang: str) -> str:
             x0, x1, xc = W - 132, W - 64, W - 98
         else:
             x0, x1, xc = 64, 132, 98
-        draw.rounded_rectangle([x0, y + 50, x1, y + 118], radius=10, fill=BAR)
-        draw.text((xc, y + 84), number, font=f_num, fill=NUMBER_INK, anchor="mm")
+        draw.rounded_rectangle([x0, y + 40, x1, y + 100], radius=10, fill=BAR)
+        draw.text((xc, y + 70), number, font=f_num, fill=NUMBER_INK, anchor="mm")
 
         texte_x = W - 152 if rtl else 152
         ancre = "ra" if rtl else "la"
 
         if rtl:
-            f_cat.draw(img, (texte_x, y + 28), category, MUTED, anchor=ancre)
-            f_titre_actu.draw(img, (texte_x, y + 76), title, TITLE, anchor=ancre)
-            # Résumé : retour à la ligne automatique, trois lignes au plus.
+            f_cat.draw(img, (texte_x, y + 20), category, MUTED, anchor=ancre)
+            f_titre_actu.draw(img, (texte_x, y + 58), title, TITLE, anchor=ancre)
+            # Résumé : retour à la ligne automatique, deux lignes au plus.
             lignes = f_resume.wrap(summary, texte_x - 170)
-            for n, ligne in enumerate(lignes[:3]):
-                f_resume.draw(img, (texte_x, y + 130 + n * 34), ligne, WHITE,
+            for n, ligne in enumerate(lignes[:2]):
+                f_resume.draw(img, (texte_x, y + 102 + n * 30), ligne, WHITE,
                               anchor=ancre)
         else:
-            draw.text((texte_x, y + 36), category, font=f_cat, fill=MUTED)
-            draw.text((texte_x, y + 64), title, font=f_titre_actu, fill=TITLE)
+            draw.text((texte_x, y + 22), category, font=f_cat, fill=MUTED)
+            draw.text((texte_x, y + 48), title, font=f_titre_actu, fill=TITLE)
             draw.multiline_text(
-                (texte_x, y + 124), summary, font=f_resume, fill=WHITE, spacing=8
+                (texte_x, y + 94), summary, font=f_resume, fill=WHITE, spacing=5
             )
 
     # Pied : rappel des sources.
