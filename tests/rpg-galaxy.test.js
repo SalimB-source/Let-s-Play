@@ -1,0 +1,79 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import { readFileSync, existsSync } from 'node:fs';
+import { galaxyAngle, galaxyLayout, createGalaxyModel, disposeGalaxyModel } from '../src/games/rpgGalaxyScene.js';
+import { plateauParId, resoudrePlateauxDuDuel, vignettePlateauRelative } from '../src/games/rpgPlateaux.js';
+
+const source = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+
+test('la galaxie est un plateau choisi, avec fond 4K et vignette locale', () => {
+  const plateau = plateauParId('galaxie-des-heures');
+  assert.equal(plateau.choixSeulement, true);
+  assert.ok(existsSync(new URL(`../public/${plateau.fichier}`, import.meta.url)));
+  assert.ok(existsSync(new URL(`../public/${vignettePlateauRelative(plateau)}`, import.meta.url)));
+  const resolved = resoudrePlateauxDuDuel({ plateauChoisi: plateau.id, deckJoueur: 'cour-des-djinns', deckAdverse: 'veilleurs-du-desert', rng: () => .5 });
+  // Le choix ne remplace pas le terrain de l’adversaire.
+  assert.ok(JSON.stringify(resolved).includes('galaxie-des-heures'));
+  assert.ok(JSON.stringify(resolved).includes('erg-du-sahara'));
+});
+
+test('la rotation fait un tour régulier en trois minutes, sans dérive infinie', () => {
+  assert.equal(galaxyAngle(0), 0);
+  assert.equal(galaxyAngle(45), Math.PI / 2);
+  assert.equal(galaxyAngle(90), Math.PI);
+  assert.equal(galaxyAngle(180), 0);
+  assert.equal(galaxyAngle(180000045), galaxyAngle(45));
+  for (const t of [-1, NaN, Infinity]) assert.equal(galaxyAngle(t), 0);
+});
+
+test('les étoiles sont déterministes, colorées et disposées dans un volume fini', () => {
+  const layout = galaxyLayout(1000);
+  assert.deepEqual(layout, galaxyLayout(1000));
+  assert.notDeepEqual(layout.positions, galaxyLayout(1000, 9).positions);
+  assert.equal(layout.positions.length, 3000);
+  assert.ok(layout.positions.every(Number.isFinite));
+  assert.ok(layout.positions.every(value => Math.abs(value) < 5));
+  assert.ok(layout.colors.every(value => value >= 0 && value <= 1));
+  const zs = layout.positions.filter((_, i) => i % 3 === 2);
+  assert.ok(Math.min(...zs) < -.1 && Math.max(...zs) > .1, 'épaisseur 3D, pas une simple image');
+});
+
+test('le modèle mobile réduit le nombre d’étoiles et libère toutes ses ressources', () => {
+  for (const coarse of [false, true]) {
+    const { group, material } = createGalaxyModel({ coarse });
+    const points = group.children.find(object => object.isPoints);
+    assert.equal(points.geometry.attributes.position.count, coarse ? 3800 : 7600);
+    assert.equal(group.children.length, 2, 'un nuage et une nébuleuse, sans post-traitement');
+    assert.equal(material.depthWrite, false);
+    assert.equal(material.blending, THREE.AdditiveBlending);
+    const freed = [];
+    group.traverse(object => {
+      object.geometry?.addEventListener('dispose', () => freed.push('geometry'));
+      object.material?.addEventListener('dispose', () => freed.push('material'));
+    });
+    disposeGalaxyModel(group);
+    assert.deepEqual(freed.sort(), ['geometry', 'geometry', 'material', 'material']);
+  }
+});
+
+test('le décor est chargé à la demande, non interactif et découpé sur la vraie frontière', () => {
+  const component = source('../src/games/RpgTableScene3D.jsx');
+  assert.match(component, /import\('\.\/rpgGalaxyScene\.js'\)/);
+  assert.match(component, /aria-hidden="true"/);
+  const css = source('../src/games/rpg-battle.css');
+  assert.match(css, /\.rpg-table-3d\s*\{[^}]*pointer-events: none/s);
+  assert.match(css, /\.rpg-table-3d--joueur\s*\{[^}]*clip-path: inset\(var\(--rpg-frontiere/s);
+  assert.match(css, /\.rpg-table-3d--adverse\s*\{[^}]*--rpg-frontiere/s);
+});
+
+test('la boucle respecte la visibilité, la pause, le mouvement réduit et la perte du contexte', () => {
+  const renderer = source('../src/games/rpgGalaxyScene.js');
+  for (const hook of ['visibilitychange', 'prefers-reduced-motion: reduce', 'webglcontextlost', 'webglcontextrestored', 'cancelAnimationFrame', 'observer?.disconnect()', 'renderer.dispose()']) {
+    assert.ok(renderer.includes(hook), hook);
+  }
+  assert.match(renderer, /paused \|\| document.hidden \|\| motion\?\.matches/);
+  const page = source('../src/games/RpgDuelPage.jsx');
+  assert.match(page, /plateauAdverse.id === 'galaxie-des-heures'/);
+  assert.match(page, /paused=\{animReduite \|\| Boolean/);
+});

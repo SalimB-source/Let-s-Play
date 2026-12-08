@@ -240,7 +240,9 @@
     "check:rpg-atelier": "node --test tests/rpg-atelier-lecture.test.js tests/rpg-atelier-lecture-ui.test.js tests/rpg-deck-atelier-mobile.test.js tests/rpg-deck-atelier-mtga.test.js tests/rpg-deck-builder.test.js",
     "check:rpg-decks-bilan": "node --test tests/rpg-lecture-deck.test.js tests/rpg-decks-bilan-modernes-ui.test.js tests/rpg-bilan-duel.test.js tests/rpg-decks-preconstruits-ui.test.js",
     "check:rpg-aide-main": "node --test tests/rpg-aide-main.test.js tests/rpg-aide-main-ui.test.js tests/rpg-annuler-carte-main-ui.test.js tests/rpg-arme-site-annulation.test.js tests/rpg-annuler-attaque-ui.test.js tests/rpg-sans-bouton-annuler-cible-ui.test.js",
-    "check:rpg-interface": "node --test tests/rpg-interface-moderne.test.js tests/rpg-conquete-profil-moderne.test.js tests/rpg-conquete-scroll-mobile.test.js tests/rpg-navigation-bas.test.js tests/rpg-navigation-retour-ui.test.js tests/rpg-navigation-mobile-fixe.test.js tests/rpg-mode-accueil.test.js tests/rpg-diaporama.test.js"
+    "check:rpg-interface": "node --test tests/rpg-interface-moderne.test.js tests/rpg-conquete-profil-moderne.test.js tests/rpg-conquete-scroll-mobile.test.js tests/rpg-navigation-bas.test.js tests/rpg-navigation-retour-ui.test.js tests/rpg-navigation-mobile-fixe.test.js tests/rpg-mode-accueil.test.js tests/rpg-diaporama.test.js",
+    "check:rpg-galaxie": "node --test tests/rpg-galaxy.test.js",
+    "check:rpg-galaxie-ui": "node scripts/rpg-galaxy-check.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.8",

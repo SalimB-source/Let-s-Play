@@ -277,7 +277,7 @@ test('les six listes historiques restent valides ; la campagne joue des Vampires
 test('la rampe monte sans trou : puissances, IA, pactes et primes croissantes', () => {
   const tour = tourHistoireParId('tour-oubliee');
   assert.ok(tour, 'la tour fait partie des tours de Bab El');
-  assert.equal(RPG_STORY_TOURS.at(-1).id, 'tour-oubliee', 'elle se dresse après le Sablier renversé');
+  assert.equal(RPG_STORY_TOURS.at(-2).id, 'tour-oubliee', 'elle se dresse après le Sablier renversé');
   assert.equal(tour.etages.length, 6, 'six étages');
   assert.equal(tour.deblocage.tour, 'tour-du-sablier-renverse', 'elle s’ouvre après le Sablier');
 

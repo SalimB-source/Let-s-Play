@@ -80,6 +80,14 @@ import { cardById, cardColors } from './rpgCards.js';
 /** Le catalogue des plateaux, dans l'ordre de la galerie d'origine. */
 export const RPG_PLATEAUX = [
   {
+    id: 'galaxie-des-heures',
+    choixSeulement: true,
+    nom: 'La Galaxie des Heures',
+    lieu: 'Au-delà du Sablier, la spirale des étoiles',
+    fichier: 'plateau-galaxie-des-heures-4k.jpg',
+    resume: 'Une galaxie à quatre bras tourne lentement dans un ciel profond. Des milliers d’étoiles bleues et violettes scintillent autour d’un cœur doré, sous les cartes immobiles. Activez le décor 3D pour voir la rotation.',
+  },
+  {
     id: 'table-des-heures',
     nom: 'La Table des Heures',
     lieu: 'Bab El, salle haute de la Chambre',
@@ -253,6 +261,12 @@ export const RPG_PLATEAU_DE_REPLI = 'table-des-heures';
  * (`rpgCards.js`) et les clés des decks de campagne (`rpgStoryTours.js`).
  */
 export const RPG_PLATEAUX_PAR_DECK = {
+  'souverains-braises': 'table-des-heures',
+  'souverains-tempetes': 'village-viking',
+  'souverains-eclipses': 'necropole-des-dalles',
+  'souverains-conquetes': 'navire-pirate',
+  'souverains-jugements': 'palais-du-pharaon',
+  'souverains-couronne': 'cour-de-l-empereur',
   // Catalogue — chaque deck se bat chez lui.
   'veilleurs-du-desert': 'erg-du-sahara',
   // La Cour des Djinns garde la table d'origine.

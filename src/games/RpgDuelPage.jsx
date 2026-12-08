@@ -9494,7 +9494,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // s'efface quand la table est découpée (le réglage du joueur, lui, reste).
   const plateauAdverse = plateauParId(plateauAdverseId) ?? plateau;
   const plateauDecoupe = plateauAdverse.id !== plateau.id;
-  const decor3dVisible = decor3dActif && !plateauDecoupe;
+  // La galaxie est procédurale et peut être découpée sans déplacer la caméra.
+  const decor3dDisponible = !plateauDecoupe || [plateau.id, plateauAdverse.id].includes('galaxie-des-heures');
+  const decor3dVisible = decor3dActif && decor3dDisponible;
   // Bandeau d'ouverture de tour : chaque bascule de `duel.tour` — le tour du
   // joueur rendu, celui du sorcier rendu, une partie neuve, une reprise —
   // annonce 1,5 s en grand le camp qui prend la main, puis s'efface.
@@ -15273,7 +15275,11 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         {/* Le décor 3D se met en pause sous un aperçu ou un volet : il est
             masqué ou flouté, et un canvas animé ne vaut pas la peine d'être
             recomposé à chaque image derrière un voile sur mobile. */}
-        <RpgTableScene3D plateau={plateau} enabled={decor3dVisible} paused={Boolean(carteGlissee || carteEnVol || bloqueurGlisse || apercuCarte || mulliganOuvert || choixManaEssaiOuvert || retourDeckEnCours || navMenuOuvert)} />
+        <RpgTableScene3D plateau={plateau} cote={plateauDecoupe ? 'joueur' : 'entier'} enabled={decor3dVisible && (!plateauDecoupe || plateau.id === 'galaxie-des-heures')} paused={animReduite || Boolean(carteGlissee || carteEnVol || bloqueurGlisse || apercuCarte || mulliganOuvert || choixManaEssaiOuvert || retourDeckEnCours || navMenuOuvert || navParametresOuvert || messagerieVoletOuvert)} />
+        {plateauDecoupe && plateauAdverse.id === 'galaxie-des-heures' && (
+          <RpgTableScene3D plateau={plateauAdverse} cote="adverse" enabled={decor3dVisible}
+            paused={animReduite || Boolean(carteGlissee || carteEnVol || bloqueurGlisse || apercuCarte || mulliganOuvert || choixManaEssaiOuvert || retourDeckEnCours || navMenuOuvert || navParametresOuvert || messagerieVoletOuvert)} />
+        )}
         <RpgDecorAnime plateau={plateau.id} cote={plateauDecoupe ? 'joueur' : 'entier'} />
         {plateauDecoupe && <RpgDecorAnime plateau={plateauAdverse.id} cote="adverse" />}
         <RpgRiviereNil plateau={plateau.id} cote={plateauDecoupe ? 'joueur' : 'entier'} />
@@ -15381,18 +15387,18 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                   type="button"
                   className={`rpg-duel-nav__decor3d${decor3dVisible ? ' is-on' : ''}`}
                   onClick={basculerDecor3d}
-                  disabled={plateauDecoupe || undefined}
+                  disabled={!decor3dDisponible || undefined}
                   aria-pressed={decor3dVisible}
-                  title={plateauDecoupe
+                  title={!decor3dDisponible
                     ? 'Décor 3D indisponible : les deux terrains se partagent la table'
                     : decor3dActif ? 'Désactiver le décor 3D de la table' : 'Activer le décor 3D de la table'}
-                  aria-label={plateauDecoupe
+                  aria-label={!decor3dDisponible
                     ? 'Décor 3D indisponible : les deux terrains se partagent la table'
                     : decor3dActif ? 'Désactiver le décor 3D de la table' : 'Activer le décor 3D de la table'}
                 >
                   <span aria-hidden="true">3D</span>
                   <span className="rpg-duel-nav__decor3d-state">
-                    {plateauDecoupe ? 'Indisponible' : decor3dVisible ? 'Activé' : 'Désactivé'}
+                    {!decor3dDisponible ? 'Indisponible' : decor3dVisible ? 'Activé' : 'Désactivé'}
                   </span>
                 </button>
               </div>

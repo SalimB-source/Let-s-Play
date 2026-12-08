@@ -84,6 +84,7 @@ const light = (options) => Object.freeze({
 });
 
 export const RPG_TABLE_SCENE_THEMES = Object.freeze({
+  'galaxie-des-heures': theme({ ambient: '#809bff', key: '#c9b9ff', relief: .1, particles: motes({ count: 60, color: '#abbfea' }) }),
   'cour-du-fleau': theme({
     ambient: '#e2d6d4', ambientIntensity: 0.57, key: '#e8c7b2', keyIntensity: 0.46,
     relief: 1.15, roughness: 0.92,

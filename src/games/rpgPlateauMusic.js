@@ -26,6 +26,8 @@ const RPG_JAPANESE_MUSIC_FILES = Object.freeze([
 ]);
 
 export const RPG_PLATEAU_MUSIC_FILES = Object.freeze({
+  // Ambiance spatiale : réemploi de la piste atmosphérique locale, sans téléchargement.
+  'galaxie-des-heures': `${RPG_AUDIO_BASE}deep-sea-underwater-ambience.mp3`,
   'table-des-heures': `${RPG_PUBLIC_BASE}Acoustic Guitar Solo (Cover).mp3`,
   'erg-du-sahara': `${RPG_AUDIO_BASE}ArabianMeditativeFantasyCover.mp3`,
   'caravane-de-gourara': `${RPG_AUDIO_BASE}arabian-travel.mp3`,

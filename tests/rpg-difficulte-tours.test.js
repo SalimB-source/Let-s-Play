@@ -169,11 +169,11 @@ test('les onze tours arrivent à la table avec un pacte et un cerveau à la haut
     }
   }
 
-  // La Tour du Sablier renversé est bien la plus dure du jeu.
+  // La Tour du Sablier renversé dépasse les neuf tours qui la précèdent.
   const sablier = tourHistoireParId('tour-du-sablier-renverse');
   const pvSablier = rpgAtoutsSorcier(sablier.etages.at(-1).atouts).pv;
   const pvAutres = tours
-    .filter((tour) => tour.id !== 'tour-du-sablier-renverse' && tour.id !== 'tour-oubliee')
+    .filter((tour) => tours.indexOf(tour) < tours.indexOf(sablier))
     .map((tour) => rpgAtoutsSorcier(tour.etages.at(-1).atouts).pv);
   assert.ok(pvSablier > Math.max(...pvAutres), 'le Sablier donne plus de PV que les neuf tours du récit');
 });
