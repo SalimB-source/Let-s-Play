@@ -42,7 +42,8 @@
  *   monde jusqu'à ce qu'il choisisse ;
  * - `resoudrePlateauxDuDuel({ plateauChoisi })` peint alors la **moitié basse**
  *   de la table avec ce terrain, `motif: 'choix-du-joueur'`. La moitié haute
- *   reste celle du deck adverse : l'adversaire joue toujours chez lui ;
+ *   reste celle du deck adverse, sauf pour la Galaxie des Heures choisie,
+ *   qui couvre les deux camps d’un seul tenant ;
  * - le plateau du joueur restant le **principal**, le choix pilote la musique
  *   dédiée et le décor 3D ;
  * - un terrain choisi n'est **jamais** échangé contre son double merveilleux :
@@ -608,7 +609,11 @@ export function resoudrePlateauxDuDuel({ deckJoueur = null, deckAdverse = null, 
   const joueur = choisi
     ? { plateau: choisi, motif: RPG_PLATEAU_MOTIF_CHOIX, variante: false }
     : resoudre(deckJoueur);
-  const adversaire = resoudre(deckAdverse);
+  // La galaxie choisie est un décor panoramique : elle remplace aussi le
+  // terrain adverse sur ce client, y compris son ancien fond en bois.
+  // Résoudre d’abord l’adversaire conserve la consommation du hasard du duel.
+  const terrainAdverse = resoudre(deckAdverse);
+  const adversaire = choisi?.id === 'galaxie-des-heures' ? { ...joueur } : terrainAdverse;
   return {
     joueur,
     adversaire,

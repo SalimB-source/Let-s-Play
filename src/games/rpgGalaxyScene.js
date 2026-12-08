@@ -130,7 +130,14 @@ export function mountGalaxyScene({ host, canvas, coarse = false, onReady = () =>
   const fail = () => { failed = true; stop(); onUnavailable(); };
   const tick = (now) => {
     raf = 0;
-    if (disposed || failed || paused || document.hidden || motion?.matches) return;
+    if (disposed || failed || paused || document.hidden) return;
+    // Le changement média peut être visible avant son événement « change ».
+    // Peindre une dernière image fixe évite de laisser l’état « animated »
+    // sur un canvas dont la boucle vient de s’arrêter.
+    if (motion?.matches) {
+      try { draw(); } catch { fail(); }
+      return;
+    }
     if (previous !== null) elapsed += Math.min(.1, (now - previous) / 1000);
     previous = now;
     if (now - painted >= 1000 / 30) {

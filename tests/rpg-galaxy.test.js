@@ -13,9 +13,27 @@ test('la galaxie est un plateau choisi, avec fond 4K et vignette locale', () => 
   assert.ok(existsSync(new URL(`../public/${plateau.fichier}`, import.meta.url)));
   assert.ok(existsSync(new URL(`../public/${vignettePlateauRelative(plateau)}`, import.meta.url)));
   const resolved = resoudrePlateauxDuDuel({ plateauChoisi: plateau.id, deckJoueur: 'cour-des-djinns', deckAdverse: 'veilleurs-du-desert', rng: () => .5 });
-  // Le choix ne remplace pas le terrain de l’adversaire.
-  assert.ok(JSON.stringify(resolved).includes('galaxie-des-heures'));
-  assert.ok(JSON.stringify(resolved).includes('erg-du-sahara'));
+  assert.equal(resolved.joueur.plateau.id, plateau.id);
+  assert.equal(resolved.adversaire.plateau.id, plateau.id, 'la galaxie remplace aussi le terrain adverse');
+  assert.equal(resolved.principal.plateau.id, plateau.id);
+  assert.equal(resolved.decouper, false, 'une seule galaxie sur toute la table');
+});
+
+test('la galaxie choisie remplace le bois sans changer les autres plateaux ni le hasard', () => {
+  const args = { deckJoueur: 'cour-des-djinns', deckAdverse: 'cour-des-djinns' };
+  assert.equal(resoudrePlateauxDuDuel(args).adversaire.plateau.id, 'table-des-heures');
+  const galaxie = resoudrePlateauxDuDuel({ ...args, plateauChoisi: 'galaxie-des-heures' });
+  assert.equal(galaxie.adversaire.plateau.id, 'galaxie-des-heures');
+  assert.equal(galaxie.decouper, false);
+  const classique = resoudrePlateauxDuDuel({ ...args, plateauChoisi: 'erg-du-sahara' });
+  assert.equal(classique.adversaire.plateau.id, 'table-des-heures');
+  assert.equal(classique.decouper, true, 'les autres choix restent limités au camp du joueur');
+  let appelsGalaxie = 0, appelsClassique = 0;
+  const variantes = { deckAdverse: 'serment-des-neuf-hivers', variantesFantaisistes: true };
+  resoudrePlateauxDuDuel({ ...variantes, plateauChoisi: 'galaxie-des-heures', rng: () => { appelsGalaxie++; return .8; } });
+  resoudrePlateauxDuDuel({ ...variantes, plateauChoisi: 'erg-du-sahara', rng: () => { appelsClassique++; return .8; } });
+  assert.equal(appelsGalaxie, appelsClassique);
+  assert.equal(appelsGalaxie, 1);
 });
 
 test('la rotation fait un tour régulier en trois minutes, sans dérive infinie', () => {
@@ -72,7 +90,8 @@ test('la boucle respecte la visibilité, la pause, le mouvement réduit et la pe
   for (const hook of ['visibilitychange', 'prefers-reduced-motion: reduce', 'webglcontextlost', 'webglcontextrestored', 'cancelAnimationFrame', 'observer?.disconnect()', 'renderer.dispose()']) {
     assert.ok(renderer.includes(hook), hook);
   }
-  assert.match(renderer, /paused \|\| document.hidden \|\| motion\?\.matches/);
+  assert.match(renderer, /paused \|\| document.hidden/);
+  assert.match(renderer, /if \(motion\?\.matches\) \{\s*try \{ draw\(\); \}/);
   const page = source('../src/games/RpgDuelPage.jsx');
   assert.match(page, /plateauAdverse.id === 'galaxie-des-heures'/);
   assert.match(page, /paused=\{animReduite \|\| Boolean/);

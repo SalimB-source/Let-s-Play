@@ -50,8 +50,12 @@ try {
     const layers = await host.evaluate(el => ({ pointer: getComputedStyle(el).pointerEvents, clip: getComputedStyle(el).clipPath, side: el.className, table: el.parentElement.dataset.plateauJoueur }));
     assert.equal(layers.pointer, 'none');
     assert.equal(layers.table, 'galaxie-des-heures');
-    assert.ok(layers.side.includes('--joueur'));
-    assert.notEqual(layers.clip, 'none');
+    assert.ok(layers.side.includes('--entier'));
+    assert.equal(layers.clip, 'none');
+    assert.equal(await page.locator('.card-table--decoupee').count(), 0);
+    assert.equal(await page.locator('.rpg-plateau-moitie').count(), 0, 'aucune moitié bois derrière la galaxie');
+    assert.equal(await page.locator('[data-table-3d]').count(), 1, 'un seul canvas pour les deux camps');
+    assert.match(await page.locator('.card-table').evaluate(el => el.style.backgroundImage), /plateau-galaxie-des-heures/);
     const before = await page.evaluate(() => window.galaxyDraws);
     await page.waitForFunction(n => window.galaxyDraws > n, before);
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -85,7 +89,7 @@ try {
       await page.evaluate(() => window.galaxyContext.restoreContext());
       await page.waitForFunction(() => document.querySelector('[data-table-3d]').dataset.renderer === '3d');
     }
-    console.log(`✓ ${width}px : vrai duel, moitié 3D, rotation, mouvement réduit et interrupteur`);
+    console.log(`✓ ${width}px : vrai duel, galaxie plein cadre, rotation, mouvement réduit et interrupteur`);
     await context.close();
   }
   {
