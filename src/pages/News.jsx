@@ -4,20 +4,24 @@ import '../news-carousel.css';
 import '../news-article.css';
 import { Link } from 'react-router-dom';
 import { baseUrl as base } from '../data';
-import { dailyNewsListing, editionDate } from '../news/daily/2026-12-08';
 import NewsCard from '../components/NewsCard';
+import LatestNewsFeature from '../components/LatestNewsFeature';
+import { latestPublishedNews } from 'virtual:latest-published-news';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useLocalizedListings } from '../news/localized/useLocalizedArticle.js';
 import { Arrow } from '../components/ReleasesCalendar';
 
-// Toute l’édition du jour, y compris les compléments gaming.
-const todayStories = dailyNewsListing;
+const noStories = [];
 
 // Page intermédiaire : elle ouvre sur les actus du jour, puis laisse choisir
 // son univers — les trois grandes cartes mènent aux hubs GAMING, CINÉMA /
 // SÉRIES et TECH.
 export default function News() {
   const { lang } = useLanguage();
+  const latestNews = latestPublishedNews;
+  // La grille et sa date suivent elles aussi la dernière édition publiée.
+  const todayStories = latestNews?.listing || noStories;
+  const editionDate = latestNews?.date || '';
   // Les cartes suivent la langue de lecture : titre et chapô traduits quand ils
   // existent, français sinon (voir src/news/localized/).
   const localizedToday = useLocalizedListings(todayStories, lang);
@@ -194,8 +198,8 @@ export default function News() {
           il reste la première chose lue sans s'afficher. */}
       <h1 className="sr-only">{copy.h1a} {copy.h1b}</h1>
 
-      {/* LES ACTUS DU JOUR ouvrent la page — trois cartes sur trois colonnes
-          avec leurs miniatures dédiées, avant le bandeau du hub. */}
+      {/* La dernière actu ouvre l'édition du jour ; les autres restent dans
+          la grille avant le bandeau des univers. */}
       <section className="featured-dossiers featured-dossiers--news news-hub-headlines wrap" id="actus-du-jour" data-reveal>
         <div className="section-label">
           <span>{todaySectionCopy.label}</span>
@@ -211,8 +215,9 @@ export default function News() {
           </Link>
         </div>
 
+        <LatestNewsFeature latest={latestNews} />
         <div className="news-carousel is-grid">
-          {localizedToday.map((story) => (
+          {localizedToday.filter((story) => story.to !== latestNews?.story.to).map((story) => (
             <NewsCard key={story.to} story={story} readLabel={todaySectionCopy.read} />
           ))}
         </div>

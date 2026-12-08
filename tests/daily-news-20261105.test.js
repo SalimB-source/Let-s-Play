@@ -70,7 +70,11 @@ test('compléments Laufey et GTA : dates, réserves commerciales et vidéos d’
     assert.match(trailer.note, /illustr/);
     assert.match(trailer.note, /Ce n’est pas une/);
   }
-  assert.match(read('src/pages/News.jsx'), /const todayStories = dailyNewsListing;/);
+  // La page utilise désormais la liste de l'édition publiée automatiquement ;
+  // sa première carte figure dans le bandeau plutôt qu'une deuxième fois dans la grille.
+  const news = read('src/pages/News.jsx');
+  assert.match(news, /const todayStories = latestNews\?\.listing \|\| noStories;/);
+  assert.match(news, /<LatestNewsFeature latest=\{latestNews\}/);
 });
 
 test('AGA : partenariat transparent, date exacte et affiche sans données Facebook', () => {

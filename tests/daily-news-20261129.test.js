@@ -5,6 +5,7 @@ import * as nov29 from '../src/news/daily/2026-11-29.js';
 import {dailySeoEntries as seo} from '../src/news/daily/seo-index.js';
 import {articleFooterSource,officialSourceUrl} from '../src/lib/articleSources.js';
 import {getArticleTrailerEntry} from '../src/articleTrailers.js';
+import {resolvePublishedDailyNews} from '../scripts/lib/latest-published-news.mjs';
 const read=(f)=>fs.readFileSync(f,'utf8');
 const stories=nov29.dailyStories;
 const keys=Object.keys(stories);
@@ -61,16 +62,14 @@ test('traductions EN et AR complètes, listées et rattachées aux médias',()=>
   }
 });
 
-test('édition du 29 archivée, les éditions suivantes ont pris la une',()=>{
-  // Les tests d'une édition restent vrais après coup : la une est passée au 30,
-  // puis au 1er décembre. On vérifie qu'une édition PLUS RÉCENTE que le 29 est
-  // chargée en tête, pas que le 30 soit encore la dernière.
-  for(const p of ['Home','News']){
-    const text=read(`src/pages/${p}.jsx`);
-    const latest=text.match(/daily\/(\d{4}-\d{2}-\d{2})'/);
-    assert.ok(latest,`${p} : édition chargée`);
-    assert.ok(latest[1]>'2026-11-30',`${p} : une édition postérieure au 30 ouvre le site (${latest[1]})`);
-  }
+test('édition du 29 archivée, les éditions suivantes ont pris la une',async()=>{
+  // Home importe son édition directement ; News suit le registre des éditions
+  // publiées. Les deux doivent rester postérieurs à cette archive.
+  const home=read('src/pages/Home.jsx').match(/daily\/(\d{4}-\d{2}-\d{2})'/);
+  assert.ok(home&&home[1]>'2026-11-30',`Home : édition postérieure au 30 (${home?.[1]})`);
+  assert.match(read('src/pages/News.jsx'),/from 'virtual:latest-published-news'/);
+  const latest=await resolvePublishedDailyNews(process.cwd());
+  assert.ok(latest?.isoDate>'2026-11-30',`News : édition postérieure au 30 (${latest?.isoDate})`);
   for(const f of ['src/pages/CurrentNews.jsx','src/pages/AllNews.jsx','src/pages/GamingNews.jsx','src/pages/CinemaNews.jsx','src/pages/TechNews.jsx','src/search/searchIndex.js']){
     const text=read(f);
     for(const day of ['30','29','28','27','25','23','21']) assert.ok(text.includes(`daily/2026-11-${day}'`),`${f} : édition du ${day}`);

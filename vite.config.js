@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { latestPublishedNewsPlugin } from './scripts/lib/latest-published-news.mjs';
 
 const pickEnv = (...names) => {
   for (const name of names) {
@@ -123,7 +124,7 @@ function sablierArbitreVitePlugin() {
 const CIBLES = ['chrome80', 'safari13.1', 'firefox78', 'edge80'];
 
 export default defineConfig({
-  plugins: [react(), sablierArbitreVitePlugin(), sablierVersionJsonPlugin(buildId)],
+  plugins: [react(), latestPublishedNewsPlugin(), sablierArbitreVitePlugin(), sablierVersionJsonPlugin(buildId)],
   base: desktopBuild || process.env.VERCEL ? '/' : '/Let-s-Play/',
   server: {
     allowedHosts: true,

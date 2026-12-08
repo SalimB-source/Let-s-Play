@@ -263,7 +263,7 @@ export const listings = {
     "title": "DRAGONWILDS",
     "accent": "THE ELVES ARRIVE.",
     "dek": "RuneScape: Dragonwilds gets its free Luminance update this 8 December: the wooded region of Disgleiried, a new Prayer skill, the Lyre and an elven building kit.",
-    "imageAlt": "Official Luminance artwork for RuneScape: Dragonwilds: an elf holds a baby in front of a white and green elven building, a second elf plays a lyre beside a carved standing stone, and the words “Luminance — December 8, 2026” sit in the centre. © Jagex Ltd.",
+    "imageAlt": "RuneScape: Dragonwilds illustration: adventurers facing several dragons. © Jagex Ltd.",
     "category": "GAMING · JAGEX",
     "readTime": "4 MIN READ"
   },
@@ -533,7 +533,7 @@ export const listings = {
   },
   "/news/tech/contexte-interoperable-agents-7-decembre": {
     "title": "INTEROPERABLE",
-    "accent": "SPEAKING THE SAME LANGUAGE.",
+    "accent": "SAME LANGUAGE.",
     "dek": "Notion, OpenAI, Microsoft and NVIDIA launch the “interoperable context” working group: a public letter, four standards named, and the ambition of moving documents and skills from one agent to another.",
     "imageAlt": "Let’s Play editorial illustration for the “interoperable context” working group announcement: four rectangles linked by arrows, standing for agents exchanging the same document.",
     "category": "TECH · NOTION, OPENAI, MICROSOFT, NVIDIA",

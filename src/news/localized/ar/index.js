@@ -261,9 +261,9 @@ export const listings = {
   },
   "/news/dragonwilds-luminance-8-decembre": {
     "title": "DRAGONWILDS",
-    "accent": "الآلاف يصلون.",
+    "accent": "الإلف يصلون.",
     "dek": "تحصل RuneScape: Dragonwilds اليوم 8 ديسمبر على تحديثها المجاني Luminance: منطقة Disgleiried الحرجية، ومهارة Prayer جديدة، وآلة القيثارة، وطقم بناء إلفي.",
-    "imageAlt": "صورة رسمية لتحديث Luminance في RuneScape: Dragonwilds: إلفية تحمل طفلة أمام مبنى إلفي أبيض وأخضر، وإلفي ثانٍ يعزف على القيثارة قرب حجر منقوش، وعبارة «Luminance — December 8, 2026» في الوسط. © Jagex Ltd.",
+    "imageAlt": "صورة RuneScape: Dragonwilds: مغامرون يواجهون عدة تنانين. © Jagex Ltd.",
     "category": "ألعاب · JAGEX",
     "readTime": "4 دقائق قراءة"
   },
