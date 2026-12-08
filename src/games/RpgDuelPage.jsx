@@ -9093,7 +9093,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     setDeckAdverseId(adversaireEssai?.id ?? deckAdverse?.id ?? deckTutorielAdverse?.id ?? null);
     // En Conquête (les étages des Tours), tout le champ utilise le décor de
     // l'adversaire : aucune frontière entre deux peintures, même si le joueur
-    // a choisi un plateau dans son profil. Les autres modes gardent leur
+    // a choisi un plateau dans son profil (sauf la galaxie panoramique,
+    // qui remplace déjà les deux terrains dans la résolution). Les autres modes gardent leur
     // répartition existante. Les variantes éventuelles sont tirées une seule
     // fois et le décor 3D ainsi que la musique suivent la même table.
     const resolutionPlateaux = resoudrePlateauxDuDuel({

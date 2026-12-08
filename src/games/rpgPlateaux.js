@@ -42,7 +42,8 @@
  *   monde jusqu'à ce qu'il choisisse ;
  * - `resoudrePlateauxDuDuel({ plateauChoisi })` peint alors la **moitié basse**
  *   de la table avec ce terrain, `motif: 'choix-du-joueur'`. La moitié haute
- *   reste celle du deck adverse : l'adversaire joue toujours chez lui ;
+ *   reste celle du deck adverse, sauf pour la Galaxie des Heures choisie,
+ *   qui couvre les deux camps d’un seul tenant ;
  * - le plateau du joueur restant le **principal**, le choix pilote la musique
  *   dédiée et le décor 3D ;
  * - un terrain choisi n'est **jamais** échangé contre son double merveilleux :
@@ -81,7 +82,6 @@ import { cardById, cardColors } from './rpgCards.js';
 export const RPG_PLATEAUX = [
   {
     id: 'galaxie-des-heures',
-    choixSeulement: true,
     nom: 'La Galaxie des Heures',
     lieu: 'Au-delà du Sablier, la spirale des étoiles',
     fichier: 'plateau-galaxie-des-heures-4k.jpg',
@@ -261,12 +261,13 @@ export const RPG_PLATEAU_DE_REPLI = 'table-des-heures';
  * (`rpgCards.js`) et les clés des decks de campagne (`rpgStoryTours.js`).
  */
 export const RPG_PLATEAUX_PAR_DECK = {
-  'souverains-braises': 'table-des-heures',
-  'souverains-tempetes': 'village-viking',
-  'souverains-eclipses': 'necropole-des-dalles',
-  'souverains-conquetes': 'navire-pirate',
-  'souverains-jugements': 'palais-du-pharaon',
-  'souverains-couronne': 'cour-de-l-empereur',
+  // Toute la Tour des Souverains se joue dans la galaxie, sans choix de profil.
+  'souverains-braises': 'galaxie-des-heures',
+  'souverains-tempetes': 'galaxie-des-heures',
+  'souverains-eclipses': 'galaxie-des-heures',
+  'souverains-conquetes': 'galaxie-des-heures',
+  'souverains-jugements': 'galaxie-des-heures',
+  'souverains-couronne': 'galaxie-des-heures',
   // Catalogue — chaque deck se bat chez lui.
   'veilleurs-du-desert': 'erg-du-sahara',
   // La Cour des Djinns garde la table d'origine.
@@ -608,7 +609,11 @@ export function resoudrePlateauxDuDuel({ deckJoueur = null, deckAdverse = null, 
   const joueur = choisi
     ? { plateau: choisi, motif: RPG_PLATEAU_MOTIF_CHOIX, variante: false }
     : resoudre(deckJoueur);
-  const adversaire = resoudre(deckAdverse);
+  // La galaxie choisie est un décor panoramique : elle remplace aussi le
+  // terrain adverse sur ce client, y compris son ancien fond en bois.
+  // Résoudre d’abord l’adversaire conserve la consommation du hasard du duel.
+  const terrainAdverse = resoudre(deckAdverse);
+  const adversaire = choisi?.id === 'galaxie-des-heures' ? { ...joueur } : terrainAdverse;
   return {
     joueur,
     adversaire,
