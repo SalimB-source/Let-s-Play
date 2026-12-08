@@ -51,6 +51,9 @@ test('accueil moderne : valeurs réelles, raccourcis et pause, sans changer les 
     await act(async () => root.render(React.createElement(Page)));
     assert.ok(document.querySelector('.rpg-interface--modern'));
     assert.equal(document.querySelectorAll('nav[aria-label="Navigation du jeu"] button').length, 9);
+    const jouer = document.querySelector('nav[aria-label="Navigation du jeu"] > button:last-child');
+    assert.equal(jouer.getAttribute('aria-label'), 'Jouer');
+    assert.match(css, /min-height: 96px; margin-top: auto; margin-bottom: 0; font-size: 16px/);
     assert.equal(document.querySelectorAll('.rpg-mode-carte').length, 3);
     assert.ok(document.querySelector('.rpg-quests-jour'));
     const toggle = document.querySelector('.rpg-dashboard-slideshow-toggle');
@@ -76,6 +79,8 @@ test('accueil moderne : valeurs réelles, raccourcis et pause, sans changer les 
     await cliquer('[aria-label="Accueil — Jouer"]');
     await cliquer('.rpg-dashboard-wallet button:nth-child(2)');
     assert.ok(document.querySelector('.rpg-mode-menu--souk'));
+    await cliquer('.rpg-mode-menu__jouer');
+    assert.ok(document.querySelector('.rpg-mode-menu--jouer'));
   } finally {
     if (root) await act(async () => root.unmount());
     await vite.close();

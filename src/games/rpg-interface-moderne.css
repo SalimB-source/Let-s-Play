@@ -97,7 +97,13 @@
     flex: 0 0 auto; width: 100%; max-width: none; min-height: 68px; padding: 8px 4px;
     flex-direction: column; gap: 5px; border: 0; background-image: none; box-shadow: none; font-size: 11px;
   }
-  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__switch .rpg-mode-menu__jouer { min-height: 48px; margin-bottom: 10px; background: #e6c58a; color: #18140e; }
+  /* Dernier dans le DOM et ancré en bas quand la hauteur le permet.
+     Sur un écran court, il reste accessible avec le défilement de la barre. */
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__switch .rpg-mode-menu__jouer {
+    min-height: 96px; margin-top: auto; margin-bottom: 0; font-size: 16px;
+    font-weight: 700; background: #e6c58a; color: #18140e;
+  }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__switch .rpg-mode-menu__jouer:hover { background: #f2d7a6; }
   .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__switch .rpg-mode-menu__icone-3d { width: 28px; height: 28px; flex-basis: 28px; filter: none; }
   .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__switch button.is-active::after { display: none; }
   .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__switch .rpg-mode-menu__apprendre-texte { font-size: 10px; }
