@@ -1,0 +1,15 @@
+/* Un seul libellé compact, sans nouvelle cible tactile ni animation.
+   Les effets visuels et les repères de sélection existants restent intacts. */
+.rpg-card__etat-action { display: none; pointer-events: none; }
+@media (max-width: 700px) {
+  .rpg-card .rpg-card__etat-action {
+    display: block; position: absolute; z-index: 18; left: 50%; bottom: 45%;
+    transform: translateX(-50%); max-width: 94%; padding: 2px 4px;
+    border: 1px solid #b9c2cf; border-radius: 5px; background: #111923ed;
+    color: #f0f3f7; font: 600 9px/1.2 system-ui; white-space: nowrap;
+    box-sizing: border-box;
+  }
+  .rpg-card__etat-action[data-etat-action="prete"] { border-color: #8fd6b5; color: #b9f2d5; }
+  .rpg-card__etat-action[data-etat-action="gelee"] { border-color: #8cc9ef; color: #c6e9ff; }
+  .rpg-card__etat-action[data-etat-action="etourdie"] { border-color: #d8b0f0; color: #eed7ff; }
+}
