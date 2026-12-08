@@ -1,3 +1,5 @@
+import { etatActionCreature } from './rpgEtatActionCreature.js';
+import './rpg-etat-action-creature.css';
 import RpgDeckLecture from './RpgDeckLecture.jsx';
 import RpgActionsFinEtage from './RpgActionsFinEtage.jsx';
 import RpgAideMain, { useCarteExpliquee } from './RpgAideMain.jsx';
@@ -3313,6 +3315,8 @@ export function TableCard({
       .map((couleur) => ELEMENT_LABELS[couleur] ?? couleur).join(' et ')
     : null;
   const gelee = !estSite && (entite.gelToursRestants ?? 0) > 0;
+  const etatAction = !moba && !estSite && !reserveAscension && !ascensionSelection && cote === 'joueur'
+    ? etatActionCreature(entite, { peutAttaquer: rpgPeutAttaquer(entite), actionLegale: pretAAgir === true, monTour: playerTurn }) : null;
   const armure = armureArme(entite);
   const blessee = !estSite && entite.pv < plafondSoinCreature(entite, entite.pvMax ?? carte?.def ?? entite.pv);
   // La prisonnière de la cale (Abordage) : sa fiche, pour la mini-face qui
@@ -3516,7 +3520,7 @@ export function TableCard({
       data-ascension-order={ascensionSelection?.numero || undefined}
       data-card-id={carte?.id}
       data-defenseur-ciblage={statutDefenseur ?? undefined}
-      aria-description={[auraGarde && 'Défenseur : peut attaquer les créatures de mêlée et les sites légendaires éveillés, jamais le sorcier adverse', descriptionPrioriteDefenseur(statutDefenseur), descriptionAttractionDefenseur(attractionDefenseur), activationEnAttente && 'Effet activé indisponible jusqu’au prochain tour de son camp'].filter(Boolean).join('. ') || undefined}
+      aria-description={[etatAction?.description, auraGarde && 'Défenseur : peut attaquer les créatures de mêlée et les sites légendaires éveillés, jamais le sorcier adverse', descriptionPrioriteDefenseur(statutDefenseur), descriptionAttractionDefenseur(attractionDefenseur), activationEnAttente && 'Effet activé indisponible jusqu’au prochain tour de son camp'].filter(Boolean).join('. ') || undefined}
       data-soin={soin ? soin.montant : undefined}
       data-miss={miss ? 'true' : undefined}
       data-sort-bloque-bouclier={sortBloqueParBouclier ? 'true' : undefined}
@@ -3560,6 +3564,7 @@ export function TableCard({
       <RpgLueurArme armes={armes} token={armeFx} />
       <RpgDepartArme effet={armeDepartFx} />
       <RpgEffetNefaste token={effetNefaste} />
+      {etatAction && <span className="rpg-card__etat-action" data-etat-action={etatAction.id} aria-hidden="true">{etatAction.label}</span>}
       <RpgPrioriteDefenseur statut={statutDefenseur} />
       {!estSite && <RpgContourDefenseur carte={carte} />}
       <RpgAttractionDefenseur attraction={attractionDefenseur} />
@@ -8610,6 +8615,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const timerImpactRef = useRef(null);
   const [phase, setPhase] = useState(false);
   const [carteExpliquee, expliquerCarte] = useCarteExpliquee();
+  const [creatureExpliquee, expliquerCreature] = useCarteExpliquee();
   // Début de tour : la phase s'allume le temps de la pioche, avant la phase principale.
   const [debutVisible, setDebutVisible] = useState(false);
   // Le sorcier est en deuxième phase principale (après son combat).
@@ -13061,7 +13067,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     setCibleEnCours(null); setCibleAllieeMagie(null); setPoseEnCours(null);
     setZoneSortEnCours(null); setZoneAncre(null);
     setRetourDeckEnCours(null); setRetourDeckChoisis([]); setSacrificesChoisis([]); setSacrificeEnCours(null);
-    expliquerCarte(null); masquerApercuSurvol(); jouerSfx('annuler'); force();
+    expliquerCarte(null); expliquerCreature(null); masquerApercuSurvol(); jouerSfx('annuler'); force();
     return true;
   };
 
@@ -13403,6 +13409,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
 
   const basculerAttaquant = (entite) => {
     if (attaqueJouee || !rpgPeutAttaquer(entite)) {
+      expliquerCreature(entite.id);
       jouerSfx('erreur');
       force();
       return;
@@ -13446,6 +13453,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   };
 
   const cliquerCreatureJoueur = (entite) => {
+    expliquerCreature(null);
+    expliquerCarte(null);
     // Le déchirement est en cours : la table attend la pose qui le suit.
     if (sacrificeEnCoursRef.current) return;
     // Une créature attend sa case : seule une case libre la pose (Échap ou
@@ -13481,6 +13490,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       resoudreActivationArme(entite);
       return;
     }
+    // Information seulement : le menu et les actions légales continuent leur chemin.
+    if (monTour && !activationEnCours && !reponseActive && !rpgPeutAttaquer(entite)) expliquerCreature(entite.id);
     // Une créature dont le menu d'actions vient d'être consommé ne le rouvre
     // pas : ce clic retombe sur le jeu ordinaire (déclarer l'attaque, choisir
     // un attaquant de plus, etc.) au lieu de faire réapparaître les commandes.
@@ -13523,6 +13534,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       // Une seule phase d'attaque par tour : celle du camp est jouée, on ne
       // rouvre plus la sélection d'attaquants de ce tour.
       if (attaqueJouee) {
+        expliquerCreature(entite.id);
         jouerSfx('erreur');
         force();
         return;
@@ -13539,6 +13551,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         return;
       }
       if (!combatCollectif && !rpgPeutAttaquer(entite)) {
+        expliquerCreature(entite.id);
         jouerSfx('erreur');
         force();
         return;
@@ -15106,6 +15119,11 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     : carteEstArme(cardById(selectionMainId)) ? 'Choisissez une créature alliée à équiper.'
     : inviteActionJoueur?.texte;
   const raisonMain = carteExpliquee ? raisonIndisponible(cardById(carteExpliquee)) : null;
+  const entiteExpliquee = monTour && !vainqueur && !aideMainActive && !raisonMain && !cibleEnCours && !activationEnCours && !sacrificeEnCours
+    ? duel.joueur.creatures.find(e => e.id === creatureExpliquee) : null;
+  const raisonCreature = entiteExpliquee && (attaqueJouee || !rpgPeutAttaquer(entiteExpliquee)) && (etatActionCreature(entiteExpliquee)?.description
+    ?? (attaqueJouee ? 'La phase d’attaque de ce tour est déjà jouée.' : 'Attaque indisponible dans la situation actuelle.'));
+
 
   return (
     <div
@@ -15450,7 +15468,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         <RpgFlashCarte evenement={flashCarte} />
         <AnnonceTour annonce={annonceTour} />
         <RpgVagueTour annonce={!vainqueur ? annonceTour : null} />
-        <RpgAideMain nom={cardById(raisonMain ? carteExpliquee : selectionMainId)?.name} raison={raisonMain}
+        <RpgAideMain nom={raisonCreature ? entiteExpliquee.name : cardById(raisonMain ? carteExpliquee : selectionMainId)?.name} raison={raisonMain || raisonCreature}
           instruction={instructionMain} annulable={aideMainActive} />
         <AnnonceActionJoueur invite={aideMainActive && !inviteActionJoueur?.action ? null : inviteActionJoueur} decalee={Boolean(annonceTour)} />
         {/* Les sorts qui viennent d'être joués : la fiche rectangulaire se pose
@@ -15641,6 +15659,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                       defenseVisuelleFx={deployee ? defenseVisuelle[`${proprietaire}:${entite.id}`] : defenseVisuellePourPile(defenseVisuelle, pile.entites.map((membre) => `${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`))}
                       retourTenaciteFx={deployee ? retoursTenaciteFx[`${proprietaire}:${entite.id}`] : retourTenacitePourPile(retoursTenaciteFx, pile.entites.map((membre) => `${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`))}
                       cote={coteCarte}
+                      playerTurn={tourDuJoueur && !attaqueJouee && !vainqueur}
                       attractionDefenseur={attractions.get(`${proprietaire}:${entite.id}`)}
                       statutDefenseur={proprietaire === 'sorcier' ? (prioriteDefenseur?.prioritaires.has(entite.id) ? 'prioritaire' : prioriteDefenseur?.protegees.has(entite.id) ? 'protegee' : null) : null}
                       lienActif={lienActifSurTable(entite, 'sorcier')}
@@ -15813,6 +15832,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                       defenseVisuelleFx={deployee ? defenseVisuelle[`${proprietaire}:${entite.id}`] : defenseVisuellePourPile(defenseVisuelle, pile.entites.map((membre) => `${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`))}
                       retourTenaciteFx={deployee ? retoursTenaciteFx[`${proprietaire}:${entite.id}`] : retourTenacitePourPile(retoursTenaciteFx, pile.entites.map((membre) => `${campDeLaCreature(duel, membre) ?? proprietaire}:${membre.id}`))}
                       cote={coteCarte}
+                      playerTurn={tourDuJoueur && !attaqueJouee && !vainqueur}
                       attractionDefenseur={attractions.get(`${proprietaire}:${entite.id}`)}
                       lienActif={lienActifSurTable(entite, 'joueur')}
                       caseEssai={casesJoueur?.get(entite.id) ?? null}
@@ -15897,7 +15917,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                       engagementManaDispo={!modePvp && monTour
                         && rpgPeutEngagerPourMana(duel, 'joueur', entite.id)}
                       onEngagerMana={() => engagerPourMana(entite)}
-                      playerTurn={tourDuJoueur}
                       onInspectWeapon={(arme, event) => {
                         // Brise-lame vise le porteur : cliquer l'arme désigne
                         // aussi ce porteur, sans changer les règles du sort.
