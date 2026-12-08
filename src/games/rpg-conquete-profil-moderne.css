@@ -1,4 +1,13 @@
 /* Conquête et Profil : même système visuel que l’accueil, aucun style de combat. */
+/* L’ancienne galerie tenait sur un écran et verrouillait la coque en
+   overflow:hidden, notamment au tactile. Le nouveau parcours et les étages
+   ont une hauteur naturelle : c’est le menu qui défile, pas le document
+   (verrouillé en mode immersif). Même correction en portrait et paysage. */
+.rpg-battle .rpg-interface--modern.rpg-mode-menu:is(.rpg-mode-menu--conquete-galerie, .rpg-mode-menu--tours) {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
 .rpg-battle .rpg-interface--modern.rpg-mode-menu :is(.rpg-story--solo, .rpg-profil) {
   width: 100%; max-width: 1440px; min-width: 0; height: auto; max-height: none;
   margin: 0 auto; padding: 32px clamp(16px, 3vw, 44px) 40px; box-sizing: border-box;

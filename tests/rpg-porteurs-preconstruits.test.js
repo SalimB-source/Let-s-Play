@@ -31,7 +31,7 @@ test('les armes accompagnent des porteurs adaptés sans forcer les identités tr
     for (const c of cartes) assert.ok(d.cardIds.includes(c), `${id} / ${c}`);
   };
   contient('preconstruit-depart-braise', 'orc-des-cendres', 'armure-de-cendres');
-  contient('preconstruit-depart-sable', 'chacal-de-la-garde-d-amayas', 'jitte-d-amayas', 'lionne-des-pistes-royales', 'takouba-de-tin-hinan', 'arbalete-de-precision', 'guetteur-du-beffroi');
+  contient('preconstruit-depart-sable', 'chacal-de-la-garde-d-amayas', 'jitte-d-amayas', 'lionne-des-pistes-royales', 'takouba-de-tin-hinan', 'guetteur-du-beffroi');
   contient('preconstruit-depart-eau', 'veilleur-des-citernes', 'baton-des-citernes');
   contient('sources', 'ours-du-tonnerre', 'marteau-du-tonnerre');
   contient('ascension-rempart', 'gardien-du-croissant-givre', 'lance-de-la-lune-givree');

@@ -5239,7 +5239,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
     }
     case 'arme': {
       const porteur = duel[cote].creatures.find((entite) => entite.id === cibleId);
-      if (!porteur || rpgEstProtegee(porteur, sourceElement)
+      if (!porteur || cardById(porteur.carteId)?.kind === 'site' || rpgEstProtegee(porteur, sourceElement)
         || rpgEstProtegeeDesSorts(porteur, sourceElement, sourceType)) return;
       porteur.armes ??= [];
       porteur.armes.push(sourceCarteId);
@@ -8883,6 +8883,7 @@ export function rpgDissiperContresortBoualem(duel) {
  */
 export const rpgArmeCompatible = (arme, entite) => {
   if (!arme || !entite) return true;
+  if (cardById(entite.carteId)?.kind === 'site') return false;
   const estDistance = Boolean(entite.distance || entite.coupRapide);
   if (arme.porteeArme === 'melee' && estDistance) return false;
   if (arme.porteeArme === 'distance' && !estDistance) return false;
@@ -9574,6 +9575,7 @@ export function rpgLancerMagie(duel, cote, carteId, cibleId = null, cibleAllieeI
   const adv = autre(cote);
   const carte = magieById(carteId);
   if (!carte) return { ok: false, raison: 'inconnue' };
+  if (carte.effet?.type === 'arme' && cardById(camp.creatures.find(e => e.id === cibleId)?.carteId)?.kind === 'site') return { ok: false, raison: 'cible' };
   const attenteMoba = duel.moba && options?.resoudreSortMoba && duel.mobaSortEnAttente;
   const dejaPayee = Boolean(attenteMoba && attenteMoba.cote === cote && attenteMoba.carteId === carteId
     && attenteMoba.cibleId === cibleId && (attenteMoba.cibleSecondaireId ?? null) === (cibleAllieeId ?? null));
