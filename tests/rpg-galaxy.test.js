@@ -9,7 +9,7 @@ const source = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 
 test('la galaxie est un plateau choisi, avec fond 4K et vignette locale', () => {
   const plateau = plateauParId('galaxie-des-heures');
-  assert.equal(plateau.choixSeulement, true);
+  assert.notEqual(plateau.choixSeulement, true, 'également imposée par les decks des Souverains');
   assert.ok(existsSync(new URL(`../public/${plateau.fichier}`, import.meta.url)));
   assert.ok(existsSync(new URL(`../public/${vignettePlateauRelative(plateau)}`, import.meta.url)));
   const resolved = resoudrePlateauxDuDuel({ plateauChoisi: plateau.id, deckJoueur: 'cour-des-djinns', deckAdverse: 'veilleurs-du-desert', rng: () => .5 });

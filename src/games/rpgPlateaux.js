@@ -82,7 +82,6 @@ import { cardById, cardColors } from './rpgCards.js';
 export const RPG_PLATEAUX = [
   {
     id: 'galaxie-des-heures',
-    choixSeulement: true,
     nom: 'La Galaxie des Heures',
     lieu: 'Au-delà du Sablier, la spirale des étoiles',
     fichier: 'plateau-galaxie-des-heures-4k.jpg',
@@ -262,12 +261,13 @@ export const RPG_PLATEAU_DE_REPLI = 'table-des-heures';
  * (`rpgCards.js`) et les clés des decks de campagne (`rpgStoryTours.js`).
  */
 export const RPG_PLATEAUX_PAR_DECK = {
-  'souverains-braises': 'table-des-heures',
-  'souverains-tempetes': 'village-viking',
-  'souverains-eclipses': 'necropole-des-dalles',
-  'souverains-conquetes': 'navire-pirate',
-  'souverains-jugements': 'palais-du-pharaon',
-  'souverains-couronne': 'cour-de-l-empereur',
+  // Toute la Tour des Souverains se joue dans la galaxie, sans choix de profil.
+  'souverains-braises': 'galaxie-des-heures',
+  'souverains-tempetes': 'galaxie-des-heures',
+  'souverains-eclipses': 'galaxie-des-heures',
+  'souverains-conquetes': 'galaxie-des-heures',
+  'souverains-jugements': 'galaxie-des-heures',
+  'souverains-couronne': 'galaxie-des-heures',
   // Catalogue — chaque deck se bat chez lui.
   'veilleurs-du-desert': 'erg-du-sahara',
   // La Cour des Djinns garde la table d'origine.

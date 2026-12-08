@@ -8,6 +8,9 @@ import { cardById, cardCopyLimit, carteEstArme, rpgValiderDeck } from '../src/ga
 import { rpgMobaValiderDeck } from '../src/games/rpgMobaLocal.js';
 import { puissanceCarte } from '../src/games/rpgCardPower.js';
 import { tourEstDebloquee, etageEstDebloque, normaliserProgressionHistoire } from '../src/games/rpgStory.js';
+import { plateauDeDeck, resoudrePlateauxDuDuel } from '../src/games/rpgPlateaux.js';
+import { RPG_PLATEAUX_MUSICAUX } from '../src/games/rpgPlateauMusic.js';
+import { tableSceneTheme } from '../src/games/rpgTableSceneThemes.js';
 import { butinDeTour, recompenseEtage } from '../src/games/rpgCredits.js';
 
 const tour = tourHistoireParId('tour-des-souverains');
@@ -63,5 +66,33 @@ test('les primes déclarées sont lues par le système existant', () => {
   for (const etage of tour.etages) {
     assert.equal(recompenseEtage(etage.id), etage.recompense.premiere);
     assert.equal(recompenseEtage(etage.id, { premiere: false }), etage.recompense.rejoue);
+  }
+});
+
+
+test('les six étages imposent la galaxie sans sélection de plateau dans le profil', () => {
+  for (const etage of tour.etages) {
+    const terrain = plateauDeDeck(etage.deck);
+    assert.equal(terrain.motif, 'deck', etage.id);
+    assert.equal(terrain.plateau.id, 'galaxie-des-heures', etage.id);
+    for (const plateauChoisi of [null, 'table-des-heures', 'cour-de-l-empereur', 'galaxie-des-heures']) {
+      const resolution = resoudrePlateauxDuDuel({
+        deckJoueur: 'cour-des-djinns', deckAdverse: etage.deck,
+        plateauChoisi, variantesFantaisistes: true, rng: () => .9,
+      });
+      // En Conquête, le lancement pose le terrain adverse sur les deux camps.
+      assert.equal(resolution.adversaire.plateau.id, 'galaxie-des-heures', `${etage.id}/${plateauChoisi}`);
+      assert.equal(resolution.adversaire.variante, false);
+    }
+  }
+  assert.ok(RPG_PLATEAUX_MUSICAUX.has('galaxie-des-heures'));
+  assert.ok(tableSceneTheme('galaxie-des-heures'));
+});
+
+test('les decks et terrains des autres tours ne sont pas remplacés par la galaxie', () => {
+  for (const autre of RPG_STORY_TOURS.filter(t => t.id !== tour.id)) {
+    for (const etage of autre.etages) {
+      assert.notEqual(plateauDeDeck(etage.deck).plateau.id, 'galaxie-des-heures', etage.id);
+    }
   }
 });

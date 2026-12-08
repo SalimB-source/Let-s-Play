@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
+import { RPG_STORY_TOURS } from '../src/games/rpgStoryTours.js';
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined,
   args: process.env.CHROMIUM_ARGS?.split(/ +/) || ['--no-sandbox', '--disable-dev-shm-usage', '--enable-unsafe-swiftshader'],
@@ -104,6 +105,39 @@ try {
     assert.equal(await host.getAttribute('data-renderer'), 'fallback');
     assert.match(await page.locator('.card-table').evaluate(el => el.style.backgroundImage), /plateau-galaxie-des-heures/);
     console.log('✓ Sans WebGL2 : fond galaxie fixe, duel utilisable');
+    await context.close();
+  }
+  // Le profil ne choisit pas la galaxie : chaque étage de la nouvelle tour
+  // doit néanmoins la poser automatiquement sur les deux camps.
+  const souverains = RPG_STORY_TOURS.find(tour => tour.id === 'tour-des-souverains');
+  const precedents = RPG_STORY_TOURS.slice(0, RPG_STORY_TOURS.indexOf(souverains))
+    .flatMap(tour => tour.etages.map(etage => etage.id));
+  for (const [index, etage] of souverains.etages.entries()) {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await context.addInitScript(({ vaincus, plateau }) => {
+      Math.random = () => .425;
+      localStorage.setItem('letsplay_sablier_sound_v1', 'off');
+      localStorage.setItem('letsplay_sablier_decor3d_v1', 'on');
+      localStorage.setItem('letsplay_sablier_profil_v1', JSON.stringify({ version: 1, plateau }));
+      localStorage.setItem('letsplay_sablier_histoire_v1', JSON.stringify({ version: 2, etagesVaincus: vaincus }));
+    }, { vaincus: [...precedents, ...souverains.etages.slice(0, index).map(e => e.id)], plateau: index % 2 ? 'table-des-heures' : null });
+    const page = await context.newPage();
+    page.on('pageerror', e => errors.push(e.message));
+    await page.goto(url);
+    await page.locator('[aria-label="Jouer en Conquête"]').click();
+    await page.locator('[data-conquete-selection="tour-des-souverains"]').click();
+    await page.locator('.rpg-conquete-carrousel [data-tour="tour-des-souverains"]').click();
+    await page.locator(`[data-etage="${etage.id}"]`).click();
+    await page.locator('.rpg-mulligan__valider').click();
+    if (await page.locator('.rpg-mulligan__commencer').count()) await page.locator('.rpg-mulligan__commencer').click();
+    const host = page.locator('[data-table-3d="galaxie-des-heures"]');
+    await host.locator('canvas[data-motion="animated"]').waitFor({ timeout: 20000 });
+    assert.equal(await page.locator('[data-table-3d]').count(), 1);
+    assert.equal(await page.locator('.card-table--decoupee, .rpg-plateau-moitie').count(), 0);
+    assert.equal(await host.evaluate(el => getComputedStyle(el).clipPath), 'none');
+    assert.match(await page.locator('.card-table').evaluate(el => el.style.backgroundImage), /plateau-galaxie-des-heures/);
+    await page.screenshot({ path: `visuels/plateaux/galaxie-${etage.id}.png` });
+    console.log(`✓ ${etage.id} : galaxie automatique sur toute la table, sans choix galaxie dans le profil`);
     await context.close();
   }
   assert.deepEqual(errors, []);

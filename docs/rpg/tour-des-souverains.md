@@ -4,7 +4,7 @@ Douzième tour de Conquête, après les six étages de la Tour Oubliée. Six com
 
 Les listes partent des noyaux thématiques renforcés au maximum, puis remplacent plusieurs soutiens par des menaces et des figures supplémentaires. Chaque liste garde deux armes distinctes, deux Structures économiques, deux Sites, au moins dix créatures à coût ≤ 3, des couleurs légales et les limites d’exemplaires. Leur indicateur de puissance dépasse celui du renfort maximal de leur thème. Cet indicateur n’est pas une preuve de victoire : aucun taux de victoire ni caractère imbattable n’est revendiqué.
 
-La difficulté affichée monte de 18 à 23. Le pacte utilise les plafonds existants : +20 PV, bouclier 10, +2 cartes au départ ; les deux derniers étages passent à +3 cartes. Aucun bonus de mana ajouté. Les terrains gardent les identités des six stratégies ; la galaxie reste un choix cosmétique séparé dans le profil.
+La difficulté affichée monte de 18 à 23. Le pacte utilise les plafonds existants : +20 PV, bouclier 10, +2 cartes au départ ; les deux derniers étages passent à +3 cartes. Aucun bonus de mana ajouté. Les six étages utilisent automatiquement **La Galaxie des Heures** sur toute la table, des deux côtés, sans sélection dans le profil. Le réglage 3D active sa rotation ; sans WebGL ou avec la 3D désactivée, le fond galaxie fixe reste affiché. Les autres tours conservent leurs terrains.
 
 Primes de première victoire : 200, 250, 300, 350, 400 et 1 000 crédits. Reprises : 25, 30, 35, 40, 45 et 60. Butin de tour : 1 000 crédits, via le système de réclamation existant. Maquette 3D à six couronnes et six obélisques, palette et miniature propres.
 
