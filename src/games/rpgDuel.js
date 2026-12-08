@@ -1152,6 +1152,7 @@ export function rpgPeutActiverCapacite(duel, cote, entiteId) {
   if (entite.activationUtiliseeMatch || entite.activationUtiliseeCeTour) return false;
   if (activation.effet?.type === 'degats' && activation.cible !== 'aucune' && !activation.effet?.choixDegats && !rpgCiblesActivationLegales(duel, cote, entiteId)?.length) return false;
   if (entite.carteId === 'sonneur-fele' && !rpgCiblesActivationLegales(duel, cote, entiteId)?.length) return false;
+  if (activation.effet?.type === 'destruction-arme' && !rpgCiblesActivationLegales(duel, cote, entiteId)?.length) return false;
   if (activation.effet?.type === 'destruction-site-legendaire' && !rpgCiblesActivationLegales(duel, cote, entiteId)?.length) return false;
   if (activation.effet?.type === 'equiper-cimetiere' && (!duel[cote].cimetiere.some((id) => !equipementRetire(id) && carteEstArme(cardById(id))) || !rpgCiblesActivationLegales(duel, cote, entiteId)?.length)) return false;
   if (activation.effet?.type === 'etourdissement' && !rpgCiblesActivationLegales(duel, cote, entiteId)?.length) return false;
@@ -1313,7 +1314,7 @@ export function rpgActiverCapacite(duel, cote, entiteId, cibleId, { attendreRepo
   entite.aActiveEffetCeTour = true;
   entite.ready = false;
   journaliserFlashCarte(duel, cote, entite.id, carte.id, 'activation');
-  const sourceActivation = { id: entite.id, carteId: entite.carteId, emplacement: Number.isInteger(entite.emplacement) ? entite.emplacement : camp.creatures.indexOf(entite), campPose: entite.campPose, distance: entite.distance, coupRapide: entite.coupRapide, mobaLane: entite.mobaLane };
+  const sourceActivation = { id: entite.id, carteId: entite.carteId, atk: entite.atk, emplacement: Number.isInteger(entite.emplacement) ? entite.emplacement : camp.creatures.indexOf(entite), campPose: entite.campPose, distance: entite.distance, coupRapide: entite.coupRapide, mobaLane: entite.mobaLane };
   const attente = { cote, carteId: carte.id, entiteId, cibleId, zone: zoneChoisie, armeCarteId, championId, cibleSecondaireId, voieSoin, attendreReponse, sourceActivation };
   if (differerResolution) {
     duel.activationFlashEnAttente = attente;
@@ -1622,7 +1623,8 @@ function resoudreActivationPayee(duel, cote, carteId, entiteId, cibleId, zone = 
   }
   // Boualem ne contre que l'effet qui le **cible vraiment** — la foudre l'a
   // bien pris pour cible : elle se paie, puis se dénoue.
-  const montant = montantOverride ?? Math.max(0, Number(activation.effet?.amount) || 0);
+  const montant = montantOverride ?? Math.max(0, Number(activation.effet?.selonAttaque
+    ? (entite?.atk ?? sourceActivation?.atk ?? carte.atk) : activation.effet?.amount) || 0);
   let cibleFinale = cible;
   let campFinal = cibleCamp;
   if (paradeZoneBloque(duel, cible, 'effet-creature', cibleCamp, cote, couleur)) return { ok: true, cibleId: cible.id, bouclier: true };
@@ -6574,6 +6576,11 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
       }
       const source = cardById(sourceCarteId)?.name ?? 'Le sort';
       duel.log.push(`${source} brise ${armes.map((id) => cardById(id)?.name ?? id).join(', ')} : ${porteur.name} perd son équipement.`);
+      // L'impact suit la perte des bonus d'équipement et ne se produit
+      // que si une arme était encore attachée lors de la résolution.
+      if (Number(effet.degatsPorteur) > 0) {
+        rpgBlesserCreature(duel, campCible, porteur.id, effet.degatsPorteur, sourceElement, null, sourceType, sourceCarteId, null, cote);
+      }
       for (let i = 0; i < (effet.pioche ?? 0); i += 1) rpgPiocher(duel, cote);
       rafraichirAuras(duel);
       rpgActionsEtat(duel);

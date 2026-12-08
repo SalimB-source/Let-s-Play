@@ -1,3 +1,4 @@
+import { RPG_PORTEURS_EQUIPEMENTS } from './rpgPorteursEquipements.js';
 import { RPG_DECKS_DEBUTANTS } from './rpgDecksDebutants.js';
 import { RPG_EQUIPEMENTS_RETIRES, equipementRetire } from './rpgEquipementsRetires.js';
 import { RPG_SITES_LEGENDAIRES } from './rpgSitesLegendaires.js';
@@ -619,6 +620,7 @@ export const RPG_CREATURE_CARDS = [
   ...RPG_SOLEIL_ROUGE_CREATURES,
   ...RPG_TENEBRES_CREATURES,
   ...RPG_DRAGONS_CREATURES,
+  ...RPG_PORTEURS_EQUIPEMENTS,
   // Le Chant des Géants : cycle de géants et gardien en armure Sable / Ténèbres.
   ...RPG_GEANTS_ODYSSEE_CREATURES,
   ...RPG_LETTRES_DE_MARQUE_CREATURES,

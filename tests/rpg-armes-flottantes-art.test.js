@@ -1,9 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+
 import { cardArt, CARD_ART_LARGEUR, CARD_ART_HAUTEUR } from '../src/games/rpgCardArt.js';
 import { RPG_ARME_CARDS, cardById } from '../src/games/rpgCards.js';
 import { RPG_TOUR_OUBLIEE_ARMES } from '../src/games/rpgTourOubliee.js';
+
+const suivi = JSON.parse(readFileSync(new URL('../docs/rpg/equipements-portes.json', import.meta.url), 'utf8'));
+const portes = new Map(suivi.equipements.filter(e => e.statut === 'refait')
+  .map(e => [e.id, e.revision ?? suivi.revision]));
 
 // Les armes du catalogue et celles de la Tour oubliée ont chacune leur peinture.
 const ARMES_REPEINTES = [
@@ -38,7 +43,7 @@ test('les armes repeintes livrent une image optimisée avec une URL de cache ren
     const image = readFileSync(new URL(`../public/cards/${id}.jpg`, import.meta.url));
     assert.deepEqual(dimensionsJpeg(image), [CARD_ART_LARGEUR, CARD_ART_HAUTEUR], id);
     assert.ok(image.length < 260 * 1024, id);
-    const revision = id === 'arc-de-givre' ? 'arc-de-givre-unique-v2'
+    const revision = portes.has(id) ? portes.get(id) : id === 'arc-de-givre' ? 'arc-de-givre-unique-v2'
       : id === 'javelot-du-beffroi' ? 'javelot-beffroi-abstrait-v3' : 'armes-flottantes-v1';
     assert.match(cardArt(id), new RegExp(`/cards/${id}\\.jpg\\?v=${revision}$`), id);
   }

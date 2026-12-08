@@ -46,6 +46,7 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
     case 'etourdissement':
       return `Étourdit une créature adverse ciblée ${moba ? 'en face, dans la même colonne physique' : 'dans sa zone d’attaque en mêlée (devant elle ou en diagonale, à une case)'} : elle ne peut effectuer aucune action jusqu’à la fin de son prochain tour (ni attaquer, ni bloquer, ni riposter, ni esquiver, ni se déplacer, ni activer de capacité).`;
     case 'degats': {
+      if (effet.selonAttaque && effet.distanceSeulement) return 'Inflige des dégâts égaux à son attaque à une créature adverse À distance ciblée.';
       if (effet.soinAllies) return `Inflige ${montant} ${degats(montant)} à chaque créature adverse et soigne chacune de vos créatures de ${effet.soinAllies} PV.`;
       if (effet.choixDegats) return `Inflige ${montant} dégâts à une créature adverse ou ${effet.secondAmount ?? 2} dégâts à chacune de deux créatures adverses ciblées.`;
       const gel = effet.gel ? (zone ? ' et les gèle' : ' et la gèle') : '';
@@ -78,6 +79,7 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
     case 'soin-tout':
       return `Soigne vos créatures et vous de ${montant} PV.`;
     case 'soin-creatures':
+      if (effet.cibleSoi) return `Récupère ${montant} PV, sans dépasser ses PV maximum.`;
       if (effet.ouSorcier) return `Soigne une créature alliée ou votre sorcier de ${montant} PV.`;
       return effet.cible === 'creature-amie'
         ? `Une créature alliée ciblée récupère ${montant} PV.`
@@ -158,6 +160,7 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
     case 'destruction-site-legendaire':
       return 'Détruisez un Site légendaire adverse ciblé, même avant son éveil. Une fois par présence en jeu, à partir de votre prochain tour, à la place de l’attaque.';
     case 'destruction-arme':
+      if (Number(effet.degatsPorteur) > 0) return `Détruit une arme équipée à une créature ciblée, puis inflige ${effet.degatsPorteur} dégâts à cette créature.`;
       return `Détruisez une arme équipée à une créature ciblée${Number(effet.pioche) > 0 ? `, puis piochez ${nombreCartes(Number(effet.pioche))}` : ''}.`;
     case 'exil':
       return Number.isFinite(effet.coutMax)

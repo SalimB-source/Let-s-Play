@@ -8,7 +8,7 @@ import { RPG_DECKS_THEMATIQUES } from './rpgDecksThematiques.js';
 const renforts = {
   sable: [
     ['guetteur-du-beffroi', 'gardien-viking-du-fjord'],
-    ['gerboise-des-ruines', 'eirik-du-premier-serment'],
+    ['chevalier-reptile-du-sel', 'eirik-du-premier-serment'],
     ['hache-de-la-banquise', 'lance-de-givre'],
     ['viking-des-neiges', 'valkyrie-au-corbeau'],
     ['viking-des-neiges', 'dame-des-neuf-mondes'],
@@ -19,7 +19,7 @@ const renforts = {
   ],
   sources: [
     ['veilleuse-des-citernes', 'volva-soigneuse'],
-    ['veilleuse-des-citernes', 'valkyrie-au-corbeau'],
+    ['veilleur-des-citernes', 'valkyrie-au-corbeau'],
     ['viking-des-neiges', 'eirik-du-premier-serment'],
     ['loup-des-neiges', 'sonneur-fele'],
     ['loup-des-neiges', 'yamina'],
@@ -34,7 +34,7 @@ const renforts = {
     ['javelot-du-beffroi', 'takouba-de-tin-hinan'],
     ['ashigaru-des-braises', 'salem'],
     ['gardienne-des-portes-de-sable', 'feriel'],
-    ['vampire-des-braises', 'djinn-du-dernier-brasier'],
+    ['orc-des-cendres', 'djinn-du-dernier-brasier'],
     ['ashigaru-des-braises', 'oni-de-la-fournaise'],
     ['djinn-de-foudre', 'djinn-de-la-fleche-ardente'],
     ['lame-des-ergs', 'armure-de-cendres'],
@@ -54,7 +54,7 @@ const renforts = {
     ['scarabee-du-natron', 'garde-du-trone-givre'],
     ['scarabee-du-natron', 'pretre-de-la-bouche'],
     ['corbeau-de-givre', 'valkyrie-au-corbeau'],
-    ['corbeau-de-givre', 'valkyrie-des-neuf-nuits'],
+    ['guetteur-corbeau', 'valkyrie-des-neuf-nuits'],
     ['offrande-de-lin', 'retour-des-ensevelis'],
     ['viking-des-neiges', 'dame-des-neuf-mondes'],
     ['viking-des-neiges', 'la-devoreuse'],

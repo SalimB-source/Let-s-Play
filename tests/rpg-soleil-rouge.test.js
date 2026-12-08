@@ -418,8 +418,8 @@ test('les seize illustrations du set et leurs refontes ont une version de cache'
       // bond à trois lames, cheveux blancs et aura de flammes en spirale.
       'tojiro-le-pourfendeur': 'tojiro-souls-aura-brasier-v9',
       'feux-de-kitsune': 'braise-souls-cendres-v6',
-      'braise-et-sable': 'armes-flottantes-v1',
-      'sabre-maudit': 'armes-flottantes-v1',
+      'braise-et-sable': 'equipements-ombres-v1',
+      'sabre-maudit': 'equipements-ombres-v1',
       'frappe-iaijutsu': 'braise-souls-cendres-v6',
       'montagne-du-soleil-rouge': 'montagne-kaiga-soleil-rouge-v1',
     };
