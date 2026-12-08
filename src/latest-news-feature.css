@@ -29,6 +29,7 @@ html[dir='rtl'] .latest-news-feature-kicker,html[dir='rtl'] .latest-news-feature
   .latest-news-feature-copy{justify-content:flex-start;padding:16px 10px}
   .latest-news-feature-kicker{font-size:9px;letter-spacing:.06em}
   .latest-news-feature-copy h2{font-size:clamp(16px,4.5vw,22px);line-height:1.1;margin:10px 0}
+  html[dir='rtl'] .latest-news-feature-copy h2{line-height:1.25}
   .latest-news-feature-copy p{font-size:13px;line-height:1.45}
   .latest-news-feature-meta{gap:6px 10px;margin-top:14px;font-size:9px}
   .latest-news-feature-action{margin-top:12px;font-size:10px;letter-spacing:.02em}
