@@ -129,7 +129,6 @@ import './rpg-zones-mobile.css';
 import { RpgAccueilOverview, RpgAccueilRaccourcis } from './RpgAccueilOverview.jsx';
 import './rpg-interface-moderne.css';
 import RpgConqueteNavigation from './RpgConqueteNavigation.jsx';
-import RpgConqueteAccesRapide from './RpgConqueteAccesRapide.jsx';
 import './rpg-conquete-profil-moderne.css';
 import { rpgProchainRevenuOr } from './rpgRevenuOr.js';
 import { CompteurCarte, PlaqueVie } from './RpgVieCompteurs.jsx';
@@ -5938,9 +5937,6 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
               </div>
             ) : (
               <section className="rpg-free-tours">
-                <RpgConqueteAccesRapide bilan={bilanConquete} selection={tourAffichee?.tour.id}
-                  onSelect={(id) => { play('select'); setDerniereTour(id); }}
-                  onVoir={() => libreRef.current?.querySelector('.rpg-conquete-explorer__apercu')?.scrollIntoView?.({ block: 'start', behavior: 'auto' })} />
                 <header className="rpg-free-tours__heading">
                   <div>
                     <span className="rpg-mode-menu__eyebrow">CONQUÊTE · LES TOURS DE BAB EL</span>

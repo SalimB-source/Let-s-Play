@@ -50,15 +50,12 @@ La refonte porte sur les menus Conquête/Profil, pas sur le plateau de combat.
   de contrôle est ignoré par Git : aucune route contournant la connexion n’est
   ajoutée au produit livré.
 
-## Accès mobile aux tours
+## Tours en haut sur mobile
 
-Un sélecteur natif « Choisir une tour » apparaît avant l’introduction et le bilan sur les écrans jusqu’à 700 px. Il présente toutes les tours avec leur état (disponible, conquise, verrouillée) et partage la sélection du carrousel et de la navigation existante. « Voir » amène directement à l’aperçu. Le sélecteur reste ancré sous l’en-tête pendant le défilement ; une marge de défilement évite qu’il recouvre le début de l’aperçu. Le choix reste consultatif : aucun déverrouillage, lancement de duel ou enregistrement de progression. Le détail des tours et le parcours de bureau sont conservés.
+Correction du précédent raccourci : ce sont les tours illustrées elles-mêmes qui doivent apparaître en premier, pas un sélecteur supplémentaire. Le sélecteur et son composant sont supprimés.
 
-L’entrée dans l’écran Conquête remet également le défilement du menu en haut : la position de la carte d’accueil ne doit pas masquer ce raccourci.
+Jusqu’à 700 px, l’explorateur passe avant l’introduction et le bilan ; dans l’explorateur, le carrousel passe avant la reprise et la navigation détaillée. Les flèches, la pagination, les verrouillages et les actions existantes restent inchangés. La disposition de bureau est conservée. Le retour en haut à l’entrée de Conquête est conservé.
 
-Validation de ce correctif :
-- 13 tests réussis : `rpg-conquete-acces-rapide-ui`, `rpg-conquete-scroll-mobile`, `rpg-conquete-accueil`, `rpg-conquete-carrousel`, `rpg-conquete-profil-moderne`.
-- Test UI intégré : raccourci avant le bilan, toutes les tours présentes, synchronisation avec la navigation, tour verrouillée toujours verrouillée, aperçu ciblé et aucune écriture de progression.
-- Test Chromium de cascade : contrôle visible dès l’entrée puis après glissement tactile à 320×568 et 390×844 ; défilement des galeries et étages jusqu’en bas toujours vérifié, y compris à 844×390 (sans raccourci à cette largeur).
-- Vérification navigateur supplémentaire sur le vrai composant de page monté localement : entrée à scrollTop 0, sélecteur entièrement visible dès l’arrivée à 320×568 et 390×844, choix d’une tour verrouillée et bouton Voir fonctionnels, aperçu non recouvert, absence de débordement horizontal et d’erreur JavaScript. À 1440×1000, raccourci masqué et parcours bureau inchangé. Pas de parcours connecté ni de partie complète dans ce contrôle.
-- Build réussi ; avertissement de taille de certains bundles. `git diff --check` réussi.
+Validation : 11 tests réussis (UI intégrée, carrousel, profil/Conquête, défilement tactile jusqu’en bas). Le test de cascade vérifie explicitement que l’aperçu des tours est avant l’introduction, le bilan et la navigation à 320×568 et 390×844. Le défilement reste aussi testé à 844×390, où l’ordre grand écran est conservé.
+
+Contrôle Chromium de la page réelle montée localement à 320×568, 390×844 et 1440×1000 : tour affichée dès 96 px du haut sur téléphone, ordre bureau conservé, pas de débordement horizontal ni d’erreur JavaScript. Build réussi (avertissement de taille de certains bundles), `git diff --check` réussi. Pas de partie complète ni de parcours connecté dans ce contrôle.

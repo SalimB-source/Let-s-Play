@@ -25,37 +25,22 @@ async function avecTable(callback) {
   }
 }
 
-test('Conquête mobile : choix rapide avant le bilan, consultation sans déverrouillage ni écriture', async () => avecTable(async ({ vite, root, click }) => {
+test('Conquête : carrousel réel conservé, sans raccourci ajouté ni changement des verrouillages', async () => avecTable(async ({ vite, root, click }) => {
   const { default: Page } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
   const { RPG_STORY_TOURS } = await vite.ssrLoadModule('/src/games/rpgStoryTours.js');
-  const defilements = [];
   const scrolls = [];
   window.HTMLElement.prototype.scrollTo = function (options) { scrolls.push({ element: this, options }); };
-  window.HTMLElement.prototype.scrollIntoView = function () { defilements.push(this.className); };
+  window.HTMLElement.prototype.scrollIntoView = function () {};
   await act(async () => root.render(React.createElement(Page)));
   await click(document.querySelector('[aria-label="Jouer en Conquête"]'));
-  const acces = document.querySelector('.rpg-conquete-acces');
-  assert.ok(acces);
-  assert.ok(scrolls.some(({element, options}) => element.matches('.rpg-mode-menu') && options.top === 0), 'entrée en haut de Conquête');
-  assert.equal(document.querySelector('.rpg-free-tours').firstElementChild, acces);
-  const select = acces.querySelector('select');
-  assert.equal(select.labels[0].textContent, 'Choisir une tour');
-  assert.equal(select.options.length, RPG_STORY_TOURS.length);
+  assert.equal(document.querySelector('.rpg-conquete-acces'), null);
+  assert.ok(scrolls.some(({element, options}) => element.matches('.rpg-mode-menu') && options.top === 0));
   const sauvegardeAvant = JSON.stringify(window.localStorage);
   const derniere = RPG_STORY_TOURS.at(-1);
-  await act(async () => { select.value = derniere.id; select.dispatchEvent(new window.Event('change', { bubbles: true })); });
-  assert.equal(select.value, derniere.id);
-  const carte = document.querySelector(`[data-tour="${derniere.id}"]`);
-  assert.ok(carte);
-  assert.equal(carte.disabled, true, 'une tour verrouillée reste verrouillée');
-  assert.ok(select.selectedOptions[0].textContent.includes('Verrouillée'));
+  await click(document.querySelector(`[data-conquete-selection="${derniere.id}"]`));
+  assert.equal(document.querySelector(`[data-tour="${derniere.id}"]`).disabled, true);
   assert.equal(document.querySelector('.rpg-story__detail'), null);
-  defilements.length = 0;
-  await click(acces.querySelector('button'));
-  assert.deepEqual(defilements, ['rpg-conquete-explorer__apercu']);
   assert.equal(JSON.stringify(window.localStorage), sauvegardeAvant);
-  // La navigation existante et le raccourci partagent la même sélection.
   await click(document.querySelector(`[data-conquete-selection="${RPG_STORY_TOURS[0].id}"]`));
-  assert.equal(select.value, RPG_STORY_TOURS[0].id);
   assert.equal(document.querySelector(`[data-tour="${RPG_STORY_TOURS[0].id}"]`).disabled, false);
 }));
