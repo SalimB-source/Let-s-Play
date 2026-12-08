@@ -1,3 +1,4 @@
+import { familleCarteAtelier, normaliserRechercheAtelier } from './rpgAtelierLecture.js';
 import { equipementRetire } from './rpgEquipementsRetires.js';
 import RpgCadreCarte from './RpgCadreCarte.jsx';
 /**
@@ -56,19 +57,18 @@ const RARETE_ORDRE = { commune: 0, inhabituelle: 1, rare: 2, mythique: 3 };
 
 /** Les familles d’un deck de duel pour l’affichage groupé optionnel. */
 const GROUPES = [
-  { id: 'creature', titre: 'Créatures', accepte: (carte) => carte.kind === 'creature' || carte.kind === 'hero' },
-  { id: 'magie', titre: 'Magies', accepte: (carte) => carte.kind === 'instant' || carte.kind === 'sorcery' },
-  { id: 'arme', titre: 'Armes', accepte: (carte) => carte.kind === 'weapon' },
-  { id: 'site', titre: 'Sites', accepte: (carte) => carte.kind === 'site' },
+  { id: 'creature', titre: 'Créatures', accepte: (c) => ['creature', 'hero'].includes(familleCarteAtelier(c)) },
+  { id: 'magie', titre: 'Magies', accepte: (c) => familleCarteAtelier(c) === 'magie' },
+  { id: 'arme', titre: 'Armes', accepte: (c) => familleCarteAtelier(c) === 'arme' },
+  { id: 'structure', titre: 'Structures', accepte: (c) => familleCarteAtelier(c) === 'structure' },
+  { id: 'site', titre: 'Sites légendaires', accepte: (c) => familleCarteAtelier(c) === 'site' },
 ];
 
 const TYPES_FILTRE = [
   { id: 'tous', label: 'Tous' },
-  { id: 'creature', label: 'Créat.', test: (c) => c.kind === 'creature' },
-  { id: 'hero', label: 'Héros', test: (c) => c.kind === 'hero' },
-  { id: 'site', label: 'Sites', test: (c) => c.kind === 'site' },
-  { id: 'magie', label: 'Magies', test: (c) => c.kind === 'instant' || c.kind === 'sorcery' },
-  { id: 'arme', label: 'Armes', test: (c) => c.kind === 'weapon' },
+  ...[['creature', 'Créat.'], ['hero', 'Héros'], ['structure', 'Structures'],
+    ['site', 'Sites'], ['magie', 'Magies'], ['arme', 'Armes']]
+    .map(([id, label]) => ({ id, label, test: (c) => familleCarteAtelier(c) === id })),
 ];
 
 const RARETES_FILTRE = [
@@ -113,7 +113,7 @@ function Cout({ carte }) {
   return (
     <span
       className={`rpg-atelier__cout rpg-atelier__cout--${modificateur}`}
-      aria-label={`Coût ${cardCost(carte)} mana${exigences ? `, dont ${exigences}` : ''}`}
+      aria-label={`Coût ${cardCost(carte)} or${exigences ? `, dont ${exigences}` : ''}`}
     >
       <b>{cardCost(carte)}</b>
     </span>
@@ -331,7 +331,7 @@ export function RpgDeckAtelier({
   );
 
   const cartesFiltrees = useMemo(() => {
-    const requete = recherche.trim().toLowerCase();
+    const requete = normaliserRechercheAtelier(recherche);
     const specType = TYPES_FILTRE.find((entree) => entree.id === typeFiltre);
     const retenues = cartesCatalogue.filter((carte) => {
       if (seulementPossedees && !collectionSet.has(carte.id)) return false;
@@ -348,7 +348,7 @@ export function RpgDeckAtelier({
       }
       if (rareteFiltre !== 'toutes' && carte.rarity !== rareteFiltre) return false;
       if (requete) {
-        const texte = `${carte.name} ${cardTypeLine(carte)} ${carte.text ?? ''}`.toLowerCase();
+        const texte = normaliserRechercheAtelier(`${carte.name} ${cardTypeLine(carte)} ${carte.text ?? ''}`);
         if (!texte.includes(requete)) return false;
       }
       return true;
@@ -378,6 +378,7 @@ export function RpgDeckAtelier({
       magies: map.magie ?? 0,
       armes: map.arme ?? 0,
       sites: map.site ?? 0,
+      structures: map.structure ?? 0,
       coutMoyen: courbe.moyenne ? courbe.moyenne.toFixed(1) : '0.0',
     };
   }, [deckParGroupe, courbe.moyenne]);
@@ -503,7 +504,7 @@ export function RpgDeckAtelier({
   };
 
   const maxCourbe = Math.max(1, courbe.max);
-  const resumeCourbe = courbe.paliers.map((palier) => `${palier.label} mana : ${palier.nombre}`).join(', ');
+  const resumeCourbe = courbe.paliers.map((palier) => `${palier.label} or : ${palier.nombre}`).join(', ');
 
   /** Une barre horizontale de carte dans la colonne de droite (style MTG Arena). */
   const rendreLigneDeck = ({ carte, nombre }) => {
@@ -651,9 +652,20 @@ export function RpgDeckAtelier({
             </div>
           </div>
 
+          {filtresActifs && <div className="rpg-atelier__filtres-actifs" role="group" aria-label="Filtres actifs">
+            {recherche.trim() && <button type="button" onClick={() => setRecherche('')} aria-label="Retirer la recherche">Recherche : {recherche.trim()} ×</button>}
+            {[...couleursActives].map(c => <button type="button" key={c} onClick={() => basculerDansSet(setCouleursActives, c)} aria-label={`Retirer le filtre ${COULEUR_LABELS[c]}`}>{COULEUR_LABELS[c]} ×</button>)}
+            {typeFiltre !== 'tous' && <button type="button" onClick={() => setTypeFiltre('tous')} aria-label="Retirer le filtre de type">{TYPES_FILTRE.find(t => t.id === typeFiltre)?.label} ×</button>}
+            {[...coutsActifs].sort((a, b) => a - b).map(c => <button type="button" key={`cout-${c}`} onClick={() => basculerDansSet(setCoutsActifs, c)} aria-label={`Retirer le coût ${c === 7 ? '7+' : c}`}>{c === 7 ? '7+' : c} or ×</button>)}
+            {rareteFiltre !== 'toutes' && <button type="button" onClick={() => setRareteFiltre('toutes')} aria-label="Retirer le filtre de rareté">{RARETES_FILTRE.find(r => r.id === rareteFiltre)?.label} ×</button>}
+            {seulementPossedees && <button type="button" onClick={() => { filtrePossedeesChoisi.current = true; setSeulementPossedees(false); }} aria-label="Retirer le filtre possédées">Possédées ×</button>}
+            {tri !== 'cout' && <button type="button" onClick={() => setTri('cout')} aria-label="Rétablir le tri par coût croissant">{TRIS.find(t => t.id === tri)?.label} ×</button>}
+            <button type="button" className="rpg-atelier__effacer-filtres" onClick={reinitialiserFiltres}>Réinitialiser les filtres</button>
+          </div>}
+
           {filtresAvances && (
             <div id="rpg-atelier-filtres-avances" className="rpg-atelier__filtres-avances" role="region" aria-label="Filtres avancés">
-              <div className="rpg-atelier__toggles" role="group" aria-label="Filtrer par coût de mana">
+              <div className="rpg-atelier__toggles" role="group" aria-label="Filtrer par coût en or">
                 <span className="rpg-atelier__filtres-label">Coût</span>
                 {RPG_COURBE_PALIERS.map((cout) => {
                   const libelle = cout === 7 ? '7+' : String(cout);
@@ -859,11 +871,11 @@ export function RpgDeckAtelier({
               <button type="button" className="rpg-atelier__mobile-courbe"
                 aria-expanded={courbeMobileOuverte} aria-controls="rpg-atelier-courbe"
                 onClick={() => setCourbeMobileOuverte((ouverte) => !ouverte)}>
-                Courbe de mana {courbeMobileOuverte ? '−' : '+'}
+                Courbe des coûts {courbeMobileOuverte ? '−' : '+'}
               </button>
               <figure id="rpg-atelier-courbe" className={`rpg-atelier__courbe${courbeMobileOuverte ? ' is-mobile-open' : ''}`}
-                aria-label={`Courbe de mana — ${resumeCourbe}`} title={`Courbe de mana : ${resumeCourbe}`}>
-                <figcaption className="sr-only">Courbe de mana</figcaption>
+                aria-label={`Courbe des coûts — ${resumeCourbe}`} title={`Courbe des coûts : ${resumeCourbe}`}>
+                <figcaption className="sr-only">Courbe des coûts</figcaption>
                 <div className="rpg-atelier__barres" aria-hidden="true">
                   {courbe.paliers.map(({ cout, label, nombre }) => {
                     const hauteur = nombre ? Math.max(16, Math.round((nombre / maxCourbe) * 100)) : 0;
@@ -883,9 +895,10 @@ export function RpgDeckAtelier({
               <p className="rpg-atelier__mini-stats">
                 <span title="Créatures et héros">⚔ <b>{statsTypes.creatures}</b> créat.</span>
                 <span aria-hidden="true">·</span>
-                <span title="Sorcelleries — uniquement pendant votre tour">✦ <b>{statsTypes.magies}</b> magies</span>
+                <span title="Magies, hors armes magiques">✦ <b>{statsTypes.magies}</b> magies</span>
                 <span aria-hidden="true">·</span>
                 <span title="Armes">🗡 <b>{statsTypes.armes}</b> armes</span>
+                <span title="Structures économiques">▤ <b>{statsTypes.structures}</b> structures</span>
                 <span title="Sites légendaires">⌛ <b>{statsTypes.sites}</b> sites</span>
                 <span aria-hidden="true">·</span>
                 <span title="Coût imprimé moyen des cartes ayant un coût">Ø <b>{statsTypes.coutMoyen}</b></span>
@@ -896,6 +909,13 @@ export function RpgDeckAtelier({
                   ? '✓ Deck complet, prêt à jouer'
                   : validation.raisons[0]}
               </p>
+              {!validation.ok && <div className="rpg-atelier__validation-aide">
+                {validation.raisons.length > 1 && <details>
+                  <summary>Voir les {validation.raisons.length} points à corriger</summary>
+                  <ul>{validation.raisons.map((raison, i) => <li key={i}>{raison}</li>)}</ul>
+                </details>}
+                <p>Vous pouvez enregistrer un brouillon sans perdre vos cartes. Il sera jouable une fois ces points corrigés.</p>
+              </div>}
             </div>
 
             <details className="rpg-atelier__options">

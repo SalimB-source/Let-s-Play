@@ -2064,3 +2064,25 @@
     grid-template-rows: auto minmax(0, 1fr) auto;
   }
 }
+
+/* Repères de filtrage toujours visibles, même lorsque les options sont repliées. */
+.rpg-atelier__filtres-actifs {
+  display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 12px;
+  max-height: 112px; overflow-y: auto; flex-shrink: 0;
+}
+.rpg-battle .rpg-atelier__filtres-actifs button {
+  min-height: 44px; max-width: 100%; padding: 6px 10px; border-radius: 12px;
+  border: 1px solid #e6c58a45; background: #e6c58a12; color: #f3d49e;
+  font: 500 12px/1.4 var(--mono, monospace); overflow-wrap: anywhere; white-space: normal; cursor: pointer;
+}
+.rpg-atelier__filtres-actifs button:focus-visible { outline: 2px solid #f3d49e; outline-offset: -2px; }
+.rpg-atelier__validation-aide { font: 400 12px/1.5 var(--mono, monospace); color: #c2cbd8; }
+.rpg-atelier__validation-aide summary { min-height: 44px; padding-block: 10px; cursor: pointer; color: #f3d49e; }
+.rpg-atelier__validation-aide ul { margin: 0 0 8px; padding-left: 18px; overflow-wrap: anywhere; }
+.rpg-atelier__validation-aide p { margin: 4px 0 0; }
+@media (max-width: 960px) {
+  /* Les motifs dépliés ne doivent jamais repousser la liste hors du téléphone. */
+  .rpg-atelier__state {
+    max-height: 52%; overflow-y: auto; overscroll-behavior: contain;
+  }
+}
