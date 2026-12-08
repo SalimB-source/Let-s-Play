@@ -167,7 +167,9 @@ try {
         assert.ok(geometry.bodyContrast >= 4.5, `${route}: contraste du résumé ${geometry.bodyContrast}`);
 
         const cards = await page.locator('#actus-du-jour .news-carousel-card').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
-        assert.deepEqual(cards, latest.listing.slice(1).map((item) => `${base}${item.to.slice(1)}`), 'autres actus conservées sans doublon');
+        const remaining = latest.listing.filter((item) => item.to !== latest.story.to).slice(0, 3);
+        assert.deepEqual(cards, remaining.map((item) => `${base}${item.to.slice(1)}`), 'trois autres actus au maximum, sans doublon');
+        assert.equal(cards.length + 1, Math.min(4, latest.listing.length), 'quatre actus au maximum, bandeau compris');
         assert.equal(await page.locator('.news-hub-card').count(), 3, 'les trois univers restent accessibles');
         assert.equal(await page.locator('.news-headlines-all').getAttribute('href'), `${base}news/articles`);
         if (width === 1440 && lang === 'fr') {
@@ -186,6 +188,15 @@ try {
         await page.waitForURL(`${address}${base}${latest.story.to.slice(1)}`);
         await page.locator('.article-body').waitFor();
         assert.ok(await page.locator('h1').count(), 'le lien mène à un article, pas à une 404');
+        if (width === 1440 && lang === 'fr') {
+          const extra = latest.listing.filter((item) => item.to !== latest.story.to).slice(3);
+          if (extra.length) {
+            await page.goto(`${address}${base}news/articles`, { waitUntil: 'domcontentloaded' });
+            await page.locator('.news-archive').waitFor();
+            const archived = await page.locator('.news-archive .news-carousel-card').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+            for (const item of extra) assert.ok(archived.includes(`${base}${item.to.slice(1)}`), `${item.to} reste dans les archives`);
+          }
+        }
       }
       assert.deepEqual(errors, [], 'aucune erreur JavaScript');
       console.log(`OK ${width} × ${height} · ${lang} · ${theme}`);
@@ -193,6 +204,38 @@ try {
       await context.close();
     }
   }
+
+  // Le plafond de quatre reste vrai quelle que soit la taille de l'édition,
+  // y compris si moins d'articles ont été publiés.
+  for (const count of [0, 1, 3, 4, 7]) {
+    const listing = count ? [latest.story, ...Array.from({ length: count - 1 }, (_, index) => ({
+      ...latest.story, to: `/news/fiche-test-${index + 1}`, title: `ACTU ${index + 1}`,
+    }))] : [];
+    const payload = count ? { ...latest, listing } : null;
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    let intercepted = false;
+    try {
+      await context.addInitScript(() => localStorage.setItem('letsplay-lang', 'fr'));
+      await context.route('**/*', (route) => {
+        const url = new URL(route.request().url());
+        if (url.origin === address && url.pathname.endsWith('/@id/__x00__virtual:latest-published-news')) {
+          intercepted = true;
+          return route.fulfill({ status: 200, contentType: 'application/javascript', body: `export const latestPublishedNews = ${JSON.stringify(payload)};` });
+        }
+        return url.origin === address ? route.continue() : route.abort();
+      });
+      const page = await context.newPage();
+      await page.goto(`${address}${base}news`, { waitUntil: 'domcontentloaded' });
+      await page.locator('.news-hub-section').waitFor();
+      assert.ok(intercepted, 'édition de test chargée');
+      assert.equal(await page.locator('#actus-du-jour .latest-news-feature').count(), Number(count > 0));
+      const cards = await page.locator('#actus-du-jour .news-carousel-card').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+      assert.deepEqual(cards, listing.slice(1, 4).map((item) => `${base}${item.to.slice(1)}`), `${count} articles publiés : une et trois cartes au plus`);
+    } finally {
+      await context.close();
+    }
+  }
+  console.log('OK limite de quatre actus pour des éditions de 0, 1, 3, 4 et 7 articles');
 
   // Un projet miniature teste le vrai serveur Vite : un fichier daté mais non
   // enregistré reste invisible, puis le spread publié actualise la une sans

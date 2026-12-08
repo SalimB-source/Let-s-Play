@@ -198,8 +198,8 @@ export default function News() {
           il reste la première chose lue sans s'afficher. */}
       <h1 className="sr-only">{copy.h1a} {copy.h1b}</h1>
 
-      {/* La dernière actu ouvre l'édition du jour ; les autres restent dans
-          la grille avant le bandeau des univers. */}
+      {/* La dernière actu ouvre l'édition du jour ; trois autres au maximum
+          suivent dans la grille avant le bandeau des univers. */}
       <section className="featured-dossiers featured-dossiers--news news-hub-headlines wrap" id="actus-du-jour" data-reveal>
         <div className="section-label">
           <span>{todaySectionCopy.label}</span>
@@ -217,7 +217,7 @@ export default function News() {
 
         <LatestNewsFeature latest={latestNews} />
         <div className="news-carousel is-grid">
-          {localizedToday.filter((story) => story.to !== latestNews?.story.to).map((story) => (
+          {localizedToday.filter((story) => story.to !== latestNews?.story.to).slice(0, 3).map((story) => (
             <NewsCard key={story.to} story={story} readLabel={todaySectionCopy.read} />
           ))}
         </div>

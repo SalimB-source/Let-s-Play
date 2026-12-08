@@ -247,16 +247,16 @@ const cards = [...hub.querySelectorAll('.news-carousel-card')];
 const todayListing = currentEditionListing;
 const featured = hub.querySelector('.latest-news-feature-link');
 const featuredStory = todayListing[0];
-const remainingListing = todayListing.filter((story) => story.to !== featuredStory.to);
-// Toute l'édition reste accessible : la première actu ouvre le hub en
-// horizontal et les autres conservent leurs cartes, sans doublon.
+const remainingListing = todayListing.filter((story) => story.to !== featuredStory.to).slice(0, 3);
+// La première actu ouvre le hub en horizontal, suivie d'au plus trois cartes.
+// Toute l'édition reste accessible dans l'archive.
 assert.ok(featured, 'la dernière actu ouvre le hub en bandeau');
 assert.equal(featured.getAttribute('href'), featuredStory.to);
 assert.equal(featured.querySelector('h2').textContent, featuredStory.title);
 assert.equal(featured.querySelector('img').getAttribute('src'), imageUrl(featuredStory.image));
 assert.equal(featured.querySelector('img').getAttribute('alt'), featuredStory.alt);
 assert.equal(featured.querySelector('time').getAttribute('datetime'), currentEditionIsoDate);
-assert.equal(cards.length + 1, todayListing.length, 'toutes les actus de l’édition restent accessibles');
+assert.equal(cards.length + 1, Math.min(4, todayListing.length), 'une actu en bandeau et au plus trois cartes');
 assert.match(read('src/news-carousel.css'), /\.news-hub-section\s+\.news-hub-headlines\s+\.news-carousel\.is-grid\{[^}]*grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/, 'la grille des actus du jour garde 3 colonnes');
 const archiveLink = hub.querySelector('.news-headlines-head .news-headlines-all');
 assert.ok(archiveLink, 'bouton dans l’en-tête des actualités du jour');
@@ -449,12 +449,12 @@ assert.equal(home.querySelector('.daily-news-copy').getAttribute('href'), `/news
 assert.equal(home.querySelector('img').getAttribute('src'), imageUrl(currentGamingStory[1].thumbnail));
 assert.ok(home.querySelector('.news-kicker').textContent.includes(currentEditionDate));
 
-// EN et AR conservent aussi la date de publication et toutes les cartes de
-// l'édition (le nombre suit la donnée, comme en français).
+// EN et AR conservent la date et les mêmes trois cartes au maximum.
 for (const lang of ['en', 'ar']) {
   const html = renderPages(lang).find((page) => page.route === '/news').html;
   const doc = new JSDOM(html).window.document;
-  assert.equal(doc.querySelectorAll('#actus-du-jour .news-carousel-card').length, remainingListing.length);
+  const localizedCards = [...doc.querySelectorAll('#actus-du-jour .news-carousel-card')];
+  assert.deepEqual(localizedCards.map((card) => card.getAttribute('href')), remainingListing.map((story) => story.to));
   assert.equal(doc.querySelector('#actus-du-jour .latest-news-feature-link').getAttribute('href'), featuredStory.to);
   assert.ok(doc.querySelector('#actus-du-jour .section-label').textContent.includes(currentEditionDate));
   const button = doc.querySelector('#actus-du-jour .news-headlines-all');

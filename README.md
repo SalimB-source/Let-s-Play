@@ -39,9 +39,10 @@ l'édition publiée la plus récente, sans modifier le hub `/actus`. Le module V
 effectivement enregistrées dans `CurrentNews.jsx` : ajouter une édition au
 registre habituel suffit, sans modifier le bandeau. À date égale, l'ordre des
 éditions dans ce registre, puis l'ordre de leur `dailyNewsListing`, sert de
-départage ; aucune heure de publication n'est supposée. La carte est retirée
-de la grille `/news` pour éviter le doublon. Seules les métadonnées des cartes
-sont transmises au navigateur, pas les corps de toutes les éditions.
+départage ; aucune heure de publication n'est supposée. La grille `/news`
+affiche au plus trois autres cartes, sans doublon avec la une : les articles
+supplémentaires restent accessibles dans les archives. Seules les métadonnées
+des cartes sont transmises au navigateur, pas les corps de toutes les éditions.
 
 Les étapes habituelles de publication restent nécessaires, notamment les
 traductions FR/EN/AR, les routes, le sitemap et l'index SEO. Vérification :
