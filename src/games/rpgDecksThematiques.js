@@ -3,8 +3,7 @@
 const deux = (id) => [id, id];
 
 /** 30 cartes, exactement deux couleurs, deux sites et deux structures économiques adaptés à leur stratégie.
- * Une ou deux armes maximum, sans doublon : les places libérées renforcent
- * le début de partie avec des créatures. Chaque liste contient un dragon de sa couleur principale.
+ * Exactement deux armes distinctes par liste, avec une majorité de créatures. Chaque liste contient un dragon de sa couleur principale.
  * Les quotas de rareté restent respectés. Chaque liste garde assez de petites
  * créatures, quatre sorcelleries et peu de finisseurs, ainsi que ses matériaux
  * d’Ascension. Les sorcelleries se jouent uniquement pendant son propre tour. */
@@ -31,7 +30,7 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       ...deux('guetteuse-des-marees'), ...deux('loup-des-neiges'), 'volva-soigneuse',
       'veilleuse-des-citernes', 'veilleur-des-citernes', 'mine-des-deniers-givres',
       'ours-du-tonnerre', 'tour-des-flots', 'dragon-du-givre',
-      'marteau-du-tonnerre', 'veilleur-des-citernes',
+      'marteau-du-tonnerre', 'baton-des-citernes',
       'observatoire-des-marees', 'citadelle-du-dernier-hiver', 'loup-briseur-de-banquise', 'gardien-viking-du-fjord', 'comptoir-des-marees',
       ...deux('archere-viking-du-givre'), 'tour-de-neige',
       // Sorcelleries de soutien, uniquement pendant votre tour.
@@ -45,7 +44,7 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       ...deux('ashigaru-des-braises'), 'ghul-des-cendres', ...deux('djinn-de-la-premiere-etincelle'),
       ...deux('djinn-de-foudre'), ...deux('djinn-des-braises-voilees'), 'echoppe-des-dinars',
       'sahir-des-braises', 'atelier-des-deniers-ardents', ...deux('djinn-de-la-flamme-mourante'), 'tarek', 'dragon-des-sables',
-      'ghul-des-cendres', ...deux('dune-marchante'), 'lame-des-ergs',
+      'javelot-du-beffroi', ...deux('dune-marchante'), 'lame-des-ergs',
       'orc-des-cendres', 'minotaure-du-tonnerre', 'chasseuse-de-braise', 'gardienne-des-portes-de-sable',
       'forge-des-rois-cendres', 'tombeau-des-soleils',
       // Sorcelleries de soutien, uniquement pendant votre tour.
@@ -60,7 +59,7 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       'guerrier-au-bouclier-rond', ...deux('ronin-du-soleil-rouge'), ...deux('kenshi-de-la-forge'),
       ...deux('samourai-du-torii'), 'mine-des-deniers-givres', 'daimyo-du-soleil-rouge',
       'dragon-du-givre', 'cavalier-des-deux-sabres', 'tojiro-le-pourfendeur',
-      'viking-des-neiges', 'armure-de-cendres', 'atelier-des-deniers-ardents',
+      'hache-de-la-banquise', 'armure-de-cendres', 'atelier-des-deniers-ardents',
        'chasseuse-de-braise', 'sanctuaire-du-phoenix', 'citadelle-du-dernier-hiver', 'scalde-des-runes', ...deux('onna-musha-des-cendres'),
       // Sorcelleries de soutien, uniquement pendant votre tour.
       'feux-de-kitsune', 'tempete-de-foudre-et-de-givre', 'mur-de-boucliers', 'defi-du-jarl',
@@ -74,7 +73,7 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       ...deux('scarabee-du-natron'), 'mine-des-deniers-givres', ...deux('momie-de-lin'),
       ...deux('veuve-des-urnes'), 'corbeau-de-givre', 'guetteur-corbeau', 'garde-du-trone-givre',
       'dragon-du-givre', 'maitre-des-hieroglyphes', 'celui-qui-juge',
-      'chacal-du-seuil', 'lance-de-la-lune-givree',
+      'khopesh-d-or', 'lance-de-la-lune-givree',
       'necropole-des-noms-perdus', 'clairiere-des-neuf-givres', 'tribut-des-cryptes', 'archere-viking-du-givre', 'chacal-du-seuil',
       // Sorcelleries de soutien, uniquement pendant votre tour.
       'offrande-de-lin', 'nom-efface', 'neige-noire', 'retour-des-ensevelis',
@@ -89,7 +88,7 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       'valkyrie-au-corbeau', 'mine-des-deniers-givres', ...deux('archere-viking-du-givre'),
       ...deux('pilote-de-la-carreira'), 'jarl-au-marteau-de-guerre', 'drakkar-a-tete-de-dragon',
       'le-cavalier-du-ressac-gele',
-      'hache-de-la-banquise', 'loup-des-neiges', 'comptoir-des-marees',
+      'hache-de-la-banquise', 'baton-des-citernes', 'comptoir-des-marees',
       'dragon-du-givre', 'abysses-des-sirens', 'clairiere-des-neuf-givres',
       // Sorcelleries de soutien, uniquement pendant votre tour.
       'ralliement-des-neiges', 'defi-du-jarl', 'grand-hiver', 'brume-du-fjord',
@@ -105,7 +104,7 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       'veilleur-du-dernier-crepuscule', 'porte-etendard-de-leclipse',
       'gardienne-du-croissant', 'tribut-des-cryptes', 'archonte-du-sablier-noir', 'dragon-des-sables',
       'sabre-du-croissant-noir', 'echoppe-des-dinars',
-      'puits-de-la-lune-noire', 'temple-des-dunes-sans-fin', 'pretre-de-la-bouche', 'chacal-du-seuil',
+      'puits-de-la-lune-noire', 'temple-des-dunes-sans-fin', 'khopesh-d-or', 'chacal-du-seuil',
       // Sorcelleries de soutien, uniquement pendant votre tour.
       'offrande-de-lin', 'rapport-du-greffier', 'effacement-des-faibles', 'reanimation',
     ]),
@@ -118,7 +117,7 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       ...deux('rais-de-la-galiote'), ...deux('cotre-de-course'), ...deux('le-renegat'),
       ...deux('guetteuse-des-marees'), ...deux('galion-de-la-flotte'),
       ...deux('la-vengeance-de-la-reine-anne'), 'la-barbe-rousse', 'comptoir-des-marees',
-      'grappin-d-abordage', 'porteuse-de-cruches', 'echoppe-des-dinars',
+      'grappin-d-abordage', 'arbalete-de-precision', 'echoppe-des-dinars',
       'dragon-des-sables', 'source-de-bimini', 'le-tresor-de-lima',
       // Sorcelleries de soutien, uniquement pendant votre tour.
       'lettre-de-marque', 'le-routier', 'le-grand-debarquement', 'appel-des-marees',
@@ -133,7 +132,7 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       'echoppe-des-dinars', 'tribut-des-cryptes',
       ...deux('ureus-du-seuil'), ...deux('momie-de-lin'), ...deux('veuve-des-urnes'),
       ...deux('gardienne-des-portes-de-sable'), 'gardienne-des-sables-ensevelis',
-      ...deux('sentinelle-des-sables'), 'chacal-du-seuil', 'gardien-des-sept-sceaux', 'guetteur-corbeau',
+      ...deux('sentinelle-des-sables'), 'jitte-d-amayas', 'gardien-des-sept-sceaux', 'guetteur-corbeau',
       'dragon-des-sables', 'celle-qui-pese',
       'chevalier-reptile-du-sel', 'arbalete-de-precision', 'tombeau-des-soleils', 'necropole-des-noms-perdus',
       // Sorcelleries de soutien, uniquement pendant votre tour.
@@ -150,7 +149,7 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       ...deux('dune-marchante'), 'sabre-maudit', 'ghul-des-cendres', ...deux('gardien-de-la-porte-ardente'),
       'fennec-des-decombres', ...deux('djinn-de-foudre'),
       'sahir-des-braises', 'djinn-des-cendres-vengeresses', 'tarek', 'dragon-du-brasier',
-      'atelier-des-deniers-ardents', 'echoppe-des-dinars', 'orc-des-cendres', 'forge-des-rois-cendres', 'temple-des-dunes-sans-fin', 'fennec-des-decombres',
+      'atelier-des-deniers-ardents', 'echoppe-des-dinars', 'orc-des-cendres', 'forge-des-rois-cendres', 'temple-des-dunes-sans-fin', 'braise-et-sable',
       // Sorcelleries de soutien, uniquement pendant votre tour.
       'eveil-des-dunes', 'confluence-des-etincelles', 'serment-de-la-forge', 'vent-rouge',
     ]),
@@ -165,7 +164,7 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       ...deux('onna-musha-des-cendres'), ...deux('samourai-du-torii'),
       ...deux('convoi-des-dunes'), 'atelier-des-deniers-ardents', 'gardienne-des-sables-ensevelis', ...deux('tiziri-du-djurdjura'),
       'daimyo-du-soleil-rouge', 'dragon-du-brasier',
-      'ghul-des-cendres', 'echoppe-des-dinars', 'sanctuaire-du-phoenix', 'tombeau-des-soleils',
+      'sabre-maudit', 'echoppe-des-dinars', 'sanctuaire-du-phoenix', 'tombeau-des-soleils',
       'orc-des-cendres', 'armure-de-cendres',
       // Sorcelleries de soutien, uniquement pendant votre tour.
       'reanimation', 'rapport-du-greffier', 'feux-de-kitsune', 'memoire-de-l-armurerie',
@@ -178,7 +177,7 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
     cardIds: Object.freeze([
       ...deux('viking-des-neiges'), ...deux('guerrier-au-bouclier-rond'),
       ...deux('gardien-viking-du-fjord'), ...deux('garde-du-trone-givre'), ...deux('veilleuse-de-la-lune-givree'),
-      ...deux('berserk-des-trois-hivers'), 'volva-soigneuse', ...deux('valkyrie-au-corbeau'),
+      ...deux('berserk-des-trois-hivers'), 'khopesh-d-or', ...deux('valkyrie-au-corbeau'),
       ...deux('jarl-au-marteau-de-guerre'), 'valkyrie-des-neuf-nuits', 'gardien-du-croissant-givre',
       'mine-des-deniers-givres', 'citadelle-du-dernier-hiver', 'puits-de-la-lune-noire',
       'guetteur-corbeau', 'lance-de-la-lune-givree', 'tribut-des-cryptes', 'dragon-du-givre',
