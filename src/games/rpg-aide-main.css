@@ -1,0 +1,39 @@
+/* Aide du plateau seulement : aucune interception du toucher ni fenêtre modale. */
+.rpg-aide-main {
+  position: absolute; z-index: 65; top: max(70px, env(safe-area-inset-top, 0px));
+  left: 50%; transform: translateX(-50%); width: min(440px, calc(100% - 24px));
+  pointer-events: none; box-sizing: border-box;
+}
+.rpg-aide-main__contenu {
+  display: grid; gap: 5px; padding: 12px 16px; border: 1px solid #e6c58a80;
+  border-radius: 12px; background: #111923f5; color: #f4f3ef;
+  box-shadow: 0 6px 20px #0005; font: 400 13px/1.45 system-ui, sans-serif;
+  overflow-wrap: anywhere; text-align: center;
+}
+.rpg-aide-main strong { color: #f3d49e; font-size: 13px; }
+.rpg-aide-main small { color: #c2cbd7; font-size: 11px; }
+.rpg-aide-main.is-refus .rpg-aide-main__contenu { border-color: #e4ab8870; }
+.rpg-battle[data-main-ciblage="true"] .rpg-card.is-ciblable,
+.moba[data-main-ciblage="true"] [data-rpg-guide-cible="true"] {
+  outline: 2px dashed #a6e0d4; outline-offset: 3px;
+}
+.rpg-hand__card.is-targeting, .moba__hand .moba__card.is-selected {
+  outline: 3px solid #f3d49e; outline-offset: 2px;
+}
+.moba__hand .moba__card[aria-disabled="true"] { cursor: help; filter: brightness(.65); }
+@media (max-height: 500px) {
+  .rpg-aide-main { top: max(46px, env(safe-area-inset-top, 0px)); width: min(380px, calc(100% - 24px)); }
+  .rpg-aide-main__contenu { padding: 7px 12px; gap: 2px; font-size: 12px; }
+}
+/* Sur téléphone haut, conserver les réserves du bandeau adverse visibles. */
+@media (max-width: 600px) and (min-height: 700px) {
+  .rpg-aide-main { top: max(112px, env(safe-area-inset-top, 0px)); }
+}
+/* Petit portrait : une consigne compacte dans l’espace au-dessus du champ,
+   plutôt qu’une grande carte d’aide recouvrant la première rangée. */
+@media (max-width: 360px) and (min-height: 501px) {
+  .rpg-aide-main { top: 106px; }
+  .rpg-aide-main__contenu { padding: 6px 10px; gap: 2px; font-size: 11px; }
+  .rpg-aide-main strong { display: none; }
+  .rpg-aide-main small { font-size: 10px; }
+}
