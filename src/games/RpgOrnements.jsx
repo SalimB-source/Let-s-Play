@@ -88,7 +88,7 @@ export function useArmesRetirees(duel, session) {
       for (const entite of duel?.[cote]?.creatures ?? []) vue.set(`${cote}:${entite.id}`, [...armesPortees(entite)]);
     }
     const ancien = precedent.current;
-    precedent.current = { session, vue };
+    precedent.current = { session, vue, animationsIds: new Set((duel?.combatAnimations ?? []).map(e => e.id)) };
     if (!ancien || ancien.session !== session) {
       timers.current.forEach(clearTimeout); timers.current.clear();
       setEffets((courants) => Object.keys(courants).length ? {} : courants);
@@ -102,7 +102,15 @@ export function useArmesRetirees(duel, session) {
       return suivants;
     });
     if (rpgAnimationsReduites()) return;
-    const retraits = retraitsArmesVue(ancien.vue, vue).map(({ cle, armes }) => [cle, { armes, token: ++sequence.current }]);
+    const bris = new Map();
+    for (const event of duel?.combatAnimations ?? []) {
+      if (event.type !== 'arme-brisee' || ancien.animationsIds.has(event.id)) continue;
+      const cle = `${event.cote}:${event.entiteId}`;
+      bris.set(cle, [...(bris.get(cle) ?? []), ...(event.armes ?? [])]);
+    }
+    const retraits = retraitsArmesVue(ancien.vue, vue).map(({ cle, armes }) => [cle, {
+      armes, armesBrisees: armes.filter(id => bris.get(cle)?.includes(id)), token: ++sequence.current,
+    }]);
     if (!retraits.length) return;
     setEffets((courants) => ({ ...courants, ...Object.fromEntries(retraits) }));
     const timer = setTimeout(() => {
@@ -118,14 +126,21 @@ export function useArmesRetirees(duel, session) {
   return effets;
 }
 
-/** Fantôme de l'ancienne arme, même lors d'un remplacement : le décor ne dit
- * pas qu'elle est détruite et ne capture jamais le geste sur la créature. */
+/** Le départ normal reste distinct du bris confirmé par le moteur.
+ * Une seule couche sur la vignette, même quand plusieurs armes tombent. */
 export function RpgDepartArme({ effet }) {
   if (!effet?.armes?.length) return null;
-  return <span key={effet.token} className="rpg-arme-depart" data-arme-depart={effet.armes.join(' ')} aria-hidden="true">
-    {effet.armes.slice(0, 3).map((id, index) => <span key={`${id}-${index}`} className="rpg-arme-depart__piece" style={{ '--arme-depart-index': index }}>
-      <img src={cardArt(id)} alt="" /><i />
-    </span>)}
+  return <span key={effet.token} className="rpg-arme-depart" data-arme-depart={effet.armes.join(' ')}
+    data-arme-brisee={effet.armesBrisees?.length ? effet.armesBrisees.join(' ') : undefined} aria-hidden="true">
+    {effet.armes.slice(0, 3).map((id, index) => {
+      const brisee = effet.armesBrisees?.includes(id);
+      return <span key={`${id}-${index}`} className={`rpg-arme-depart__piece${brisee ? ' is-brisee' : ''}`} style={{ '--arme-depart-index': index }}>
+        {brisee ? <>
+          {[0, 1, 2, 3].map(i => <span key={i} className={`rpg-arme-bris__fragment rpg-arme-bris__fragment--${i}`} style={{ '--bris-x': `${i % 2 ? 26 : -26}px`, '--bris-y': `${i < 2 ? -18 : 26}px`, '--bris-angle': `${i % 2 ? 32 : -32}deg` }}><img src={cardArt(id)} alt="" /></span>)}
+          <svg className="rpg-arme-bris__fissure" viewBox="0 0 100 100"><path d="m49 0-8 27 15 14-14 17 11 15-7 27M0 46l25 8 17 4m14-17 19 8 25-4" /></svg>
+        </> : <><img src={cardArt(id)} alt="" /><i /></>}
+      </span>;
+    })}
     <span className="rpg-arme-depart__etincelles"><i /><i /><i /></span>
   </span>;
 }

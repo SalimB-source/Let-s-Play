@@ -19,22 +19,25 @@ const centre = (rect) => rect && ({ x: rect.left + rect.width / 2, y: rect.top +
  * Une Sphère ou une cible devenue illégale annule le tir, sans projectile. */
 export function rpgMobaProjectiles(avant, duel, combat = null, resultat = null) {
   const animations = (duel.combatAnimations ?? []).filter((e) => e.id > avant.animationSeq && e.type === 'projectile-combat' && e.variante !== 'ciblee');
-  const tirs = animations.map((e) => ({ id: `animation-${e.id}`, variante: e.variante,
-    source: e.source?.entiteId, cible: e.cible?.entiteId, cibleSorcier: e.cible?.type === 'sorcier' ? e.cible.cote : null, cibleVoies: e.cible?.mobaVoies }));
+  const tirs = animations.map((e) => ({ id: `animation-${e.id}`, variante: e.variante, ...(e.variation ? { variation: e.variation } : {}),
+    source: e.source?.entiteId, sourceSorcier: e.source?.type === 'sorcier' ? e.source.cote : null, cible: e.cible?.entiteId, cibleSorcier: e.cible?.type === 'sorcier' ? e.cible.cote : null, cibleVoies: e.cible?.mobaVoies }));
   if (combat?.cibleIndividuelle?.ciblee && resultat?.ok && !resultat.annule) {
     const shot = resultat.resume?.coupsRapides?.find((e) => !e.annule);
     if (shot && (shot.rate || shot.degats > 0)) tirs.push({ id: 'attaque-ciblee', variante: 'ciblee', source: shot.attaquantId, cible: shot.cibleId, rate: Boolean(shot.rate) });
   }
   return tirs.flatMap((tir) => {
-    const source = centre(caseEntite(tir.source, avant, duel));
-    if (!source) return [];
+    const sourceCreature = centre(caseEntite(tir.source, avant, duel));
+    if (!sourceCreature && !tir.sourceSorcier) return [];
     const sourceCarte = avant.cartes.find((item) => item.entityId === tir.source);
     const sourceLane = sourceCarte?.laneId ?? duel.moba.lanes.find((lane) =>
       ['joueur', 'sorcier'].some((side) => lane.slots?.[side]?.includes(tir.source)))?.id;
     const cibles = tir.cibleSorcier
-      ? (tir.cibleVoies ?? mobaVoiesCombat(duel.moba, sourceLane)).map((lane) => avant.positions?.voies?.[`@moba:${lane}:${tir.cibleSorcier}`])
+      ? (tir.cibleVoies ?? (sourceLane ? mobaVoiesCombat(duel.moba, sourceLane) : duel.moba.lanes.filter(lane => lane.active).map(lane => lane.id))).map((lane) => avant.positions?.voies?.[`@moba:${lane}:${tir.cibleSorcier}`])
       : [caseEntite(tir.cible, avant, duel)];
     return cibles.map(centre).filter(Boolean).map((cible, index) => {
+      // Un contre lancé depuis la main n’a pas de porteur ; le sceau est
+      // centré sur la destination, sans inventer de créature source.
+      const source = sourceCreature ?? cible;
       const facteur = tir.rate ? .8 : 1;
       return { ...tir, id: cibles.length > 1 ? `${tir.id}-${index}` : tir.id,
         ...trajectoireProjectile(tir.variante, source, cible, facteur) };

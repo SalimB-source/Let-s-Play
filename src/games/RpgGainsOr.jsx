@@ -46,6 +46,17 @@ export function positionGainOr(root, evenement, anciennes = new Map()) {
   return pointHaut(coffre?.querySelector('.rpg-gold-counter__piece')) ?? pointHaut(coffre);
 }
 
+/** Centre du compteur du bénéficiaire, en coordonnées du portail plein écran.
+ * Une cible non mesurable conserve l’ancien saut local plutôt qu’un vol arbitraire. */
+export function destinationGainOr(root, evenement) {
+  if (evenement.origine?.type !== 'creature') return null;
+  const compteur = root?.querySelector(`[data-or-cote="${evenement.cote}"]`);
+  const cible = compteur?.querySelector('.rpg-gold-counter__piece') ?? compteur;
+  const rect = cible?.getBoundingClientRect?.();
+  return rect?.width > 0 && rect?.height > 0
+    ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 + 15 } : null;
+}
+
 /** Cache indépendant du duel mutable : le rectangle d'une victime reste
  * disponible après sa suppression du DOM. Le journal survit aux clones PvP. */
 export function useRpgGainsOr({ duel, session, actif = true, rootRef, jouerSfx }) {
@@ -70,6 +81,7 @@ export function useRpgGainsOr({ duel, session, actif = true, rootRef, jouerSfx }
     const ajouts = evenements.flatMap(event => {
       const point = positionGainOr(rootRef.current, event, positions.current);
       if (!point) return [];
+      const destination = reduit ? null : destinationGainOr(rootRef.current, event);
       const token = ++sequence.current;
       const x = Math.max(20, Math.min(window.innerWidth - 20, point.x));
       const y = Math.max(36, Math.min(window.innerHeight - 12, point.y));
@@ -78,7 +90,7 @@ export function useRpgGainsOr({ duel, session, actif = true, rootRef, jouerSfx }
         setPieces(courantes => courantes.filter(p => p.token !== token));
       }, duree + 50);
       timers.current.add(timer);
-      return [{ ...event, token, x, y, duree, reduit, saut: Math.min(68, Math.max(8, y - 36)) }];
+      return [{ ...event, token, x, y, duree, reduit, destination, saut: Math.min(68, Math.max(8, y - 36)) }];
     });
     if (ajouts.length) setPieces(courantes => [...courantes, ...ajouts].slice(-32));
   });
@@ -98,9 +110,9 @@ export function useRpgGainsOr({ duel, session, actif = true, rootRef, jouerSfx }
 export function GainsOr({ pieces }) {
   if (!pieces.length || typeof document === 'undefined') return null;
   return createPortal(<div className="rpg-gains-or" aria-hidden="true">
-    {pieces.map(p => <span key={p.token} className={`rpg-gain-or${p.reduit ? ' is-reduced' : ''}`}
-      data-gain-or={p.cause} data-or-source={p.origine?.entiteId ?? p.cote}
-      style={{ left: p.x, top: p.y, '--or-duree': `${p.duree}ms`, '--or-saut': `${p.saut}px` }}>
+    {pieces.map(p => <span key={p.token} className={`rpg-gain-or${p.reduit ? ' is-reduced' : ''}${p.destination ? ' is-collecting' : ''}`}
+      data-gain-or={p.cause} data-or-trajet={p.destination ? 'compteur' : undefined} data-or-source={p.origine?.entiteId ?? p.cote}
+      style={{ left: p.x, top: p.y, '--or-duree': `${p.duree}ms`, '--or-saut': `${p.saut}px`, '--or-dx': `${p.destination ? p.destination.x - p.x : 0}px`, '--or-dy': `${p.destination ? p.destination.y - p.y : 0}px` }}>
       <span className="rpg-gain-or__bond"><img className="rpg-gain-or__piece" src={piece} alt="" draggable="false" /></span>
       {p.montant > 0 && <b className="rpg-gain-or__montant">+{p.montant}</b>}
     </span>)}

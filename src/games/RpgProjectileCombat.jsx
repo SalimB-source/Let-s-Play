@@ -1,7 +1,9 @@
+import RpgSignatureActivation from './RpgSignatureActivation.jsx';
 import './rpg-salve-givre.css';
 
 /** Calque décoratif partagé : aucune interaction ni règle de gel ici. */
 export default function RpgProjectileCombat({ tir, moba = false }) {
+  if (['soin', 'renvoi', 'reanimation', 'bonus-stats', 'malus-stats', 'contre', 'portail-jeton'].includes(tir.variante)) return <RpgSignatureActivation tir={tir} moba={moba} />;
   if (tir.variante === 'fleches-glace') return (
     <span className="rpg-salve-givre" data-salve-givre="" data-moba-projectile={moba ? tir.variante : undefined}
       aria-hidden="true" style={{ left: tir.x + tir.dx, top: tir.y + tir.dy, '--givre-hauteur': `${tir.dy}px` }}>

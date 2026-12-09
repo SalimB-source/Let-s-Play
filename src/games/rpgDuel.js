@@ -1352,7 +1352,29 @@ function continuerActivationPayee(duel, attente) {
 
 /** Résout une capacité déjà payée ; retirer sa source pendant la réponse ne
  * contre pas l'effet, mais retirer sa cible le dissipe. */
-function resoudreActivationPayee(duel, cote, carteId, entiteId, cibleId, zone = null, armeCarteId = null, championId = null, cibleSecondaireId = null, montantOverride = null, voieSoin = null, sourceActivation = null) {
+/** Les signatures chiffrées suivent la résolution réelle : une cible protégée
+ * ou un malus plafonné ne reçoit jamais les valeurs simplement imprimées. */
+function resoudreActivationPayee(duel, cote, carteId, entiteId, ...choix) {
+  const effet = duelCardById(carteId)?.activation?.effet;
+  const suivreStats = ['buff', 'debuff', 'buff-allies-tour'].includes(effet?.type) || effet?.bonusAvantCombat;
+  const avant = suivreStats ? ['joueur', 'sorcier'].flatMap(camp => duel[camp].creatures
+    .filter(e => !estSite(e)).map(e => ({ camp, entite: e, atk: e.atk, def: e.pvMax ?? e.def }))) : [];
+  const resultat = resoudreActivationPayeeAvecRegles(duel, cote, carteId, entiteId, ...choix);
+  if (resultat.ok && suivreStats) {
+    for (const ancien of avant) {
+      const actuelle = duel[ancien.camp].creatures.find(e => e.id === ancien.entite.id) ?? ancien.entite;
+      const variation = { atk: actuelle.atk - ancien.atk, def: (actuelle.pvMax ?? actuelle.def) - ancien.def };
+      if (!variation.atk && !variation.def) continue;
+      journaliserAnimationCombat(duel, { type: 'projectile-combat',
+        variante: variation.atk < 0 || variation.def < 0 ? 'malus-stats' : 'bonus-stats', variation,
+        source: { type: 'creature', cote, entiteId },
+        cible: { type: 'creature', cote: ancien.camp, entiteId: actuelle.id } });
+    }
+  }
+  return resultat;
+}
+
+function resoudreActivationPayeeAvecRegles(duel, cote, carteId, entiteId, cibleId, zone = null, armeCarteId = null, championId = null, cibleSecondaireId = null, montantOverride = null, voieSoin = null, sourceActivation = null) {
   const carte = duelCardById(carteId);
   const entite = duel[cote].creatures.find((candidate) => candidate.id === entiteId);
   const activation = carte.activation;
@@ -1486,8 +1508,7 @@ function resoudreActivationPayee(duel, cote, carteId, entiteId, cibleId, zone = 
       allie.pvMax = (Number(allie.pvMax) || allie.pv) + pv;
       allie.pv += pv;
     }
-    projectilesActivation(duel, cote, entiteId, varianteFxActivation(carte, activation.effet),
-      ciblesFxActivationCamp(duel, cote, entiteId));
+    // Les runes sont émises par le relevé de statistiques après résolution.
     duel.log.push(`${carte.name} renforce vos créatures (+${atk}/+${pv}).`);
     rpgActionsEtat(duel);
     return { ok: true };
@@ -1517,7 +1538,7 @@ function resoudreActivationPayee(duel, cote, carteId, entiteId, cibleId, zone = 
       synchroniserFurieEntite(duel, allie);
     }
     projectilesActivation(duel, cote, entiteId, varianteFxActivation(carte, activation.effet), [
-      ...soignes.filter((id) => id !== entiteId)
+      ...soignes
         .map((id) => ({ type: 'creature', cote, entiteId: id })),
       ...(gagneSorcier > 0 ? [{ type: 'sorcier', cote }] : []),
     ]);
@@ -1552,7 +1573,7 @@ function resoudreActivationPayee(duel, cote, carteId, entiteId, cibleId, zone = 
   }
   const typeEffet = activation.effet?.type ?? 'degats';
   if (typeEffet !== 'degats' || FX_ACTIVATION_ZONE.has(activation.effet?.cible)) {
-    let ciblesFx = ciblesFxActivationEffet(duel, cote, entiteId, activation.effet, cible, cibleCamp);
+    let ciblesFx = ['reanimation', 'destruction-arme', 'gain-or', 'buff', 'debuff', 'jetons'].includes(activation.effet?.type) ? [] : ciblesFxActivationEffet(duel, cote, entiteId, activation.effet, cible, cibleCamp);
     if (activation.effet?.soinAllies) ciblesFx = ciblesFx.filter(fx => fx.cote === autre(cote)
       && !estSite(duel[fx.cote].creatures.find(e => e.id === fx.entiteId)));
     const voiesSoignees = [];
@@ -1613,7 +1634,7 @@ function resoudreActivationPayee(duel, cote, carteId, entiteId, cibleId, zone = 
       projectilesActivation(duel, cote, entiteId, 'soin', soignees);
     }
     if (soinsAvant) {
-      ciblesFx = duel[cote].creatures.filter(e => e.id !== entiteId && e.pv > (soinsAvant.creatures.get(e.id) ?? e.pv))
+      ciblesFx = duel[cote].creatures.filter(e => e.pv > (soinsAvant.creatures.get(e.id) ?? e.pv))
         .map(e => ({ type: 'creature', cote, entiteId: e.id }));
       if (duel[cote].pv > soinsAvant.pv) ciblesFx.push({ type: 'sorcier', cote });
       for (const laneId of voiesSoignees) ciblesFx.push({ type: 'sorcier', cote, mobaVoies: [laneId] });
@@ -1633,6 +1654,7 @@ function resoudreActivationPayee(duel, cote, carteId, entiteId, cibleId, zone = 
   if (paradeZoneBloque(duel, cible, 'effet-creature', cibleCamp, cote, couleur)) return { ok: true, cibleId: cible.id, bouclier: true };
   if (cible.carteId === 'boualem' && cible.boualemContresortDisponible) {
     cible.boualemContresortDisponible = false;
+    projectilesActivation(duel, cibleCamp, cible.id, 'contre', [{ type: 'creature', cote, entiteId }]);
     const geometrie = sourceActivation ?? entite;
     const legales = ciblesContresortBoualem(duel, cibleCamp, cible.id, couleur, 'effet-creature', null, null, geometrie, cote);
     if (!legales.length) {
@@ -4835,6 +4857,12 @@ export function rpgResoudreRenfortChoisi(duel, cote, index = null) {
     if (!mobaPlacer(duel.moba, cote, place.voie.id, place.slot, entite.id).ok) throw new Error('Placement de renfort MOBA incohérent');
   }
   if (effet.zone === 'cimetiere') noterSortieCimetiere(duel, cote, id, 'jeu', entite.id);
+  // La brume ne naît qu’après le choix et le placement effectifs, jamais
+  // sur la plaque du sorcier pendant que le cimetière attend sa sélection.
+  if (effet.reanimation && attente.origine === 'activation') {
+    projectilesActivation(duel, cote, entite.id, 'reanimation',
+      [{ type: 'creature', cote, entiteId: entite.id }]);
+  }
   journaliserArriveeCreature(duel, cote, entite, 'renfort-choisi');
   duel.log.push(`${carteSource.name} invoque spécialement ${carte.name}.`);
   if (effet.bouclierRenfort) {
@@ -5719,6 +5747,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
           jeton.emplacement = offsets[voie.id] + slot;
           if (!mobaPlacer(duel.moba, cote, voie.id, slot, jeton.id).ok) throw new Error('Placement MOBA du jeton incohérent');
           duel[cote].creatures.push(jeton);
+          projectilesActivation(duel, cote, jeton.id, 'portail-jeton', [{ type: 'creature', cote, entiteId: jeton.id }]);
           crees += 1;
         }
       } else {
@@ -5729,6 +5758,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
           if (effet.ephemere) jeton.detruireFinDuTour = true;
           duel[cote].creatures.push(jeton);
           placerDansEmplacement(duel, cote, jeton);
+          projectilesActivation(duel, cote, jeton.id, 'portail-jeton', [{ type: 'creature', cote, entiteId: jeton.id }]);
           crees += 1;
         }
       }
@@ -6588,6 +6618,10 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
         }
         duel[campCible].cimetiere.push(...armesSorts);
       }
+      // Le signal décrit un bris réellement résolu, jamais un remplacement
+      // d’équipement ni une activation bloquée par une protection.
+      journaliserAnimationCombat(duel, { type: 'arme-brisee', cote: campCible,
+        entiteId: porteur.id, armes: [...armes] });
       const source = cardById(sourceCarteId)?.name ?? 'Le sort';
       duel.log.push(`${source} brise ${armes.map((id) => cardById(id)?.name ?? id).join(', ')} : ${porteur.name} perd son équipement.`);
       // L'impact suit la perte des bonus d'équipement et ne se produit
@@ -8110,7 +8144,6 @@ export function rpgActiverEffetReponse(duel, cote, entiteId, { reprendre = true,
     return { ok: true, contre: true, effetContre: true };
   }
   const resultat = contrerAnnonce(duel, cote, { id: entite.carteId, name: entite.name, effet: activation.effet }, annonce, entite);
-  if (resultat.ok) projectilesActivation(duel, cote, entiteId, 'contre', [cibleReponse]);
   return resultat;
 }
 
@@ -9617,6 +9650,9 @@ function contrerAnnonce(duel, cote, carte, annonce = duel.annonce, source = null
   duel.log.push(cote === 'joueur'
     ? `Vous contrez ${cible.name} avec ${carte.name}.`
     : `Le sorcier contre ${cible.name} avec ${carte.name}.`);
+  journaliserAnimationCombat(duel, { type: 'projectile-combat', variante: 'contre',
+    source: source ? { type: 'creature', cote, entiteId: source.id } : { type: 'sorcier', cote },
+    cible: { type: 'sorcier', cote: annonce.cote, ...(annonce.laneId ? { mobaVoies: [annonce.laneId] } : {}) } });
   return { ok: true, contre: true, parIA: cote === 'sorcier', carteContree: annonce.carteId, carteContre: carte.id };
 }
 

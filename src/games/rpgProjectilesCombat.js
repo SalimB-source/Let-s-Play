@@ -1,3 +1,6 @@
+/** Les signatures ciblées finissent avant ce nettoyage, vitesse de jeu incluse. */
+export const DUREE_PROJECTILES_COMBAT = 1300;
+
 /** Une Salve descend du ciel vers chaque case, quel que soit le camp.
  * Les autres projectiles gardent leur trajectoire depuis le lanceur. */
 export function trajectoireProjectile(variante, source, cible, facteur = 1) {
@@ -10,13 +13,16 @@ export function trajectoireProjectile(variante, source, cible, facteur = 1) {
 /** Géométrie figée avant résolution : les cibles mortes restent joignables. */
 export function projectilesCombat(animations, instantane, positionsSources = []) {
   return animations.filter((a) => a.type === 'projectile-combat').flatMap((a) => {
-    const source = instantane.find((e) => e.entityId === a.source?.entiteId)
-      ?? positionsSources.find((e) => e.entityId === a.source?.entiteId);
+    const source = a.source?.type === 'sorcier'
+      ? instantane.avatarRects?.[a.source.cote]
+      : instantane.find((e) => e.entityId === a.source?.entiteId)
+        ?? positionsSources.find((e) => e.entityId === a.source?.entiteId);
     const cible = a.cible?.type === 'sorcier'
       ? instantane.avatarRects?.[a.cible.cote]
-      : instantane.find((e) => e.entityId === a.cible?.entiteId);
+      : instantane.find((e) => e.entityId === a.cible?.entiteId)
+        ?? positionsSources.find((e) => e.entityId === a.cible?.entiteId);
     if (!source || !cible) return [];
-    return [{ id: a.id, variante: a.variante,
+    return [{ id: a.id, variante: a.variante, ...(a.variation ? { variation: a.variation } : {}),
       ...trajectoireProjectile(a.variante,
         { x: source.left + source.width / 2, y: source.top + source.height / 2 },
         { x: cible.left + cible.width / 2, y: cible.top + cible.height / 2 }) }];
