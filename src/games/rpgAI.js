@@ -1598,7 +1598,7 @@ function scoreCarte(duel, cote, carte, profil, rng, ciblesCondamnees = null) {
       const cible = duel[adv].creatures.find((entite) => entite.id === cibleId);
       if (!cible) return null;
       if (paradeContreSort(cible, carte)) return { score: 0, cibleId };
-      return { score: Math.max(0, 4 + valeurEntite(cible) - cout * 0.3), cibleId };
+      return { score: Math.max(0, 4 + valeurEntite(cible) - (effet.piocheControleur ?? 0) * 2 - cout * 0.3), cibleId };
     }
     if (effet.type === 'destruction-arme') {
       const cibleId = choisirCibleAutoIA(duel, cote, carte, { profil, rng });

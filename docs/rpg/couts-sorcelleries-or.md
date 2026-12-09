@@ -1,6 +1,6 @@
 # Coûts en or des sorcelleries
 
-Les 41 sorcelleries jouables utilisent le champ imprimé `cost`, déjà lu par les aperçus et le paiement en Duel, PvP et Conquête. Aucun nouveau système de ressource.
+Les 42 sorcelleries jouables utilisent le champ imprimé `cost`, déjà lu par les aperçus et le paiement en Duel, PvP et Conquête. Aucun nouveau système de ressource.
 
 ## Principes du barème
 
@@ -41,6 +41,7 @@ Le barème tient compte de la puissance avec Lien, de la portée, de la durée, 
 | Hurlement du blizzard | 5 |
 | Lame de mer | 4 |
 | Le Grand Débarquement | 4 |
+| Le Dernier Savoir | 4 |
 | Mémoire de l’armurerie | 4 |
 | Neige noire | 5 |
 | Nuage de cendres | 5 |
@@ -75,3 +76,11 @@ Le barème tient compte de la puissance avec Lien, de la portée, de la durée, 
 - Les douze sorts de zone offensifs et de destruction globale ci-dessus coûtent 1 or de plus. Les capacités associées restent inchangées.
 - Chute des cieux, Effacement des faibles et Le Jugement des colosses rendent au propriétaire de la créature effectivement détruite la moitié de son coût imprimé en or, arrondie à l’inférieur.
 - Aucun remboursement pour un jeton, un sort empêché, une destruction de zone, des dégâts mortels ou une capacité de créature. La prime habituelle du destructeur reste inchangée.
+
+## Le Dernier Savoir
+
+- Sorcellerie Ténèbres inhabituelle, **4 or** : « Détruisez une créature ciblée. Son contrôleur pioche une carte. »
+- Cible alliée ou adverse, sans plafond de coût ou de défense. La pioche revient au camp qui contrôlait la victime au moment de sa destruction, pas systématiquement au lanceur.
+- Conserve l’indemnisation habituelle de la destruction ciblée en or et les déclenchements de mort ; ne remplace aucune carte des decks existants.
+- Aucun effet si le sort est contré ; pas de pioche si la destruction est bloquée ou si la cible a disparu. Un deck vide ne donne aucune carte, selon la règle de pioche existante.
+- Disponible dans le catalogue, les viviers de boosters et en Duel/PvP/Conquête. Illustration locale : `public/cards/le-dernier-savoir.jpg` (768 × 960).

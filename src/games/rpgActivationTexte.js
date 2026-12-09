@@ -147,6 +147,7 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
     case 'prochaine-arrivee-abordage':
       return 'La prochaine créature jouée ce tour gagne Abordage au seuil de son coût moins un. Piochez une carte.';
     case 'destruction-cible':
+      if (effet.piocheControleur) return `Détruisez une créature ciblée. Son contrôleur pioche ${effet.piocheControleur === 1 ? 'une carte' : `${effet.piocheControleur} cartes`}.`;
       if (effet.envolSeulement) return 'Détruisez une créature ciblée avec Envol.';
       if (Number.isFinite(effet.coutMax)) return `Détruisez une créature ciblée de coût ${effet.coutMax} ou moins.`;
       if (Number.isFinite(effet.coutMin)) return `Détruisez une créature ciblée de coût ${effet.coutMin} ou plus.`;
