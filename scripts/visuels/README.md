@@ -54,6 +54,23 @@ python3 scripts/visuels/make_social_actu_slides.py --slug tech    # une actu
 
 Ordre de carrousel conseillé : récapitulatif, puis slide 1 → 2 → 3.
 
+## Édition du 09.12.2026 — quatre actus
+
+Les scripts de la journée sont datés : `make_social_3_actus_1209.py` et
+`make_social_actu_slides_1209.py`. Le reste de l’atelier ne bouge pas.
+
+Le récapitulatif produit trois images `2026-12-09-quatre-actus-{fr,en,ar}.png`
+(Riders Republic · Arkheron · Maxton Hall · Anthropic). Les slides —
+`2026-12-09-slide-1-gaming`, `-2-gaming2`, `-3-cinema`, `-4-tech` — suivent la
+même charte, trois langues chacune, et reprennent les faits des articles
+(`src/news/daily/2026-12-09.js`) : dates de fermeture d’Arkheron, calendrier de
+Maxton Hall, seuil de 0,006 % cité par Anthropic.
+
+```bash
+.venv-visuels/bin/python scripts/visuels/make_social_3_actus_1209.py
+.venv-visuels/bin/python scripts/visuels/make_social_actu_slides_1209.py
+```
+
 ## Édition du 29.11.2026 — trois actus
 
 Deux scripts datés reprennent le gabarit du 27.11 (aucun numéro, puces en

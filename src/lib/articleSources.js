@@ -76,6 +76,18 @@ const officialDomains = [
   // Interoperable Context, relu pour la même édition : le site porte la lettre
   // publique elle-même (texte des quatre signataires), pas un relais de presse.
   'interoperable-context.org',
+  // Bonfire Studios, éditeur d'Arkheron, relu pour l'édition du 9 décembre
+  // 2026 : le site du jeu porte la lettre d'adieu signée Rob Pardo (7 décembre)
+  // et le détail de la mise à jour finale, sans contenu utilisateur.
+  'arkheron.com',
+  // Prime Video / Amazon, diffuseur de Maxton Hall, relu pour la même édition :
+  // la page « Maxton Hall Season 3 on Prime Video » est éditée par le service
+  // de presse d'Amazon (aboutamazon.com) — date, calendrier, distribution.
+  'aboutamazon.com',
+  // Anthropic, déjà présent pour la recherche : le journal des mises à jour du
+  // modèle (claude.com) porte l'entrée du 8 décembre sur la politique d'usage et
+  // les garde-fous cyber. Page produit, pas un blog tiers.
+  'claude.com',
 ];
 
 export function officialSourceUrl(value) {

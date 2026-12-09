@@ -19,6 +19,14 @@ export const listings = {
     "category": "ألعاب · أليين: أيزوليشن 2",
     "readTime": "3 دقائق قراءة"
   },
+  "/news/arkheron-bonfire-fermeture-9-decembre": {
+    "title": "أركيرون",
+    "accent": "وداع أخير.",
+    "dek": "يُغلق Bonfire Studios بعد عشرة أيام من الوصول المبكر لـ Arkheron: تتوقّف الخوادم في 31 ديسمبر، وستُردّ المشتريات، ويصل التحديث الأخير في 9 ديسمبر.",
+    "imageAlt": "صورة رسمية لـ Arkheron: صفّ طويل من محاربين مدرّعين يسير على أرض عاكسة، أمام عنوان «ARKHERON» بحروف بيضاء كبيرة. © Bonfire Studios.",
+    "category": "ألعاب · BONFIRE STUDIOS",
+    "readTime": "4 دقائق قراءة"
+  },
   "/news/cherry-time-team-cherry-27-novembre": {
     "title": "تشيري تايم",
     "accent": "بحر الأحزان.",
@@ -98,6 +106,14 @@ export const listings = {
     "imageAlt": "المظهر الرسمي لمسلسل The December Breeze نشرته Netflix: المؤدّيات الأربع مستلقيات رأسًا إلى رأس على أرض مبلّطة بنقوش، بفساتين من خمسينيات القرن الماضي. © Netflix / Dynamo.",
     "category": "سينما ومسلسلات · NETFLIX",
     "readTime": "3 دقائق قراءة"
+  },
+  "/news/cinema/maxton-hall-saison-3-final-9-decembre": {
+    "title": "ماكستون هول",
+    "accent": "الجرس الأخير.",
+    "dek": "يصل الموسم الثالث والأخير من Maxton Hall إلى Prime Video في 9 ديسمبر: حلقتان في البداية، ثم حلقتان كل أسبوع حتى الخاتمة في 23 ديسمبر.",
+    "imageAlt": "لقطة رسمية من الموسم الثالث لـ Maxton Hall: Harriet Herbig-Matten وDamian Hardung بالزيّ المدرسي أمام قوس حجري في Marienburg. © 2026 Amazon Content Services LLC.",
+    "category": "سينما ومسلسلات · PRIME VIDEO",
+    "readTime": "4 دقائق قراءة"
   },
   "/news/cinema/mike-ward-modeste-netflix-17-novembre": {
     "title": "MIKE WARD: MODEST",
@@ -459,6 +475,14 @@ export const listings = {
     "category": "ألعاب · UBISOFT",
     "readTime": "3 دقائق قراءة"
   },
+  "/news/riders-republic-switch-2-9-decembre": {
+    "title": "رايدرز ريبابليك",
+    "accent": "دون اتصال، في كل مكان.",
+    "dek": "تصل Riders Republic إلى Nintendo Switch 2 في 9 ديسمبر، بعد خمس سنوات من المنصّات الأخرى، ويصل وضع اللعب دون اتصال Nomad في اليوم نفسه إلى كل الأجهزة الحالية.",
+    "imageAlt": "صورة رسمية لـ Riders Republic: في المقدّمة درّاج جبال يقفز من منصّة خشبية وسط سحابة غبار، بينما يتزلّج راكب لوح ثلجي وآخر على الزلاجات فوق منحدرات مثلجة، وشعار اللعبة في أعلى الوسط. © Ubisoft Entertainment.",
+    "category": "ألعاب · UBISOFT",
+    "readTime": "4 دقائق قراءة"
+  },
   "/news/silksong-sea-of-sorrow-11-decembre-29-novembre": {
     "title": "سيلكسونغ",
     "accent": "11 ديسمبر.",
@@ -498,6 +522,14 @@ export const listings = {
     "imageAlt": "صورة رسمية نشرتها أنثروبيك على غرفة أخبارها بمناسبة طرحها العام الأولي في نوفمبر 2026. © أنثروبيك.",
     "category": "تقنية · ذكاء اصطناعي",
     "readTime": "3 دقائق قراءة"
+  },
+  "/news/tech/anthropic-usage-policy-cryptanalyse-8-decembre": {
+    "title": "أنثروبيك",
+    "accent": "لا كسر بعد اليوم.",
+    "dek": "تمنع Anthropic اليوم استخدام Claude لكسر التشفير المنتشر: ضوابط جديدة على Opus 5.5 وFable 5.2 وMythos 5.2، وقسم «Do Not Develop Cryptographic Attacks».",
+    "imageAlt": "رسم تحريري من إعداد Let’s Play عن تحديث سياسة استخدام Anthropic: قفل مغلق ومفتاح مُبعَد، على خلفية بنفسجية، مع عبارة «cryptanalysis».",
+    "category": "تقنية · ANTHROPIC",
+    "readTime": "4 دقائق قراءة"
   },
   "/news/tech/app-store-connect-descripteurs-age-16-novembre": {
     "title": "APP STORE CONNECT",

@@ -1183,5 +1183,37 @@ export const dailySeoEntries = {
     "type": "article",
     "published": "2026-12-08",
     "section": "Actualités tech"
+  },
+  "/news/riders-republic-switch-2-9-decembre": {
+    "title": "RIDERS REPUBLIC HORS LIGNE, PARTOUT. — Let’s Play",
+    "description": "Riders Republic sort ce 9 décembre sur Nintendo Switch 2, cinq ans après les autres plateformes, et le mode hors ligne Nomad arrive le même jour sur tous les supports.",
+    "image": "news/2026-12-09/riders-republic-switch-2.jpg",
+    "type": "article",
+    "published": "2026-12-09",
+    "section": "Actualités gaming"
+  },
+  "/news/arkheron-bonfire-fermeture-9-decembre": {
+    "title": "ARKHERON UN DERNIER ADIEU. — Let’s Play",
+    "description": "Bonfire Studios ferme dix jours après l’accès anticipé d’Arkheron : les serveurs s’arrêtent le 31 décembre, les achats seront remboursés et l’ultime mise à jour arrive ce 9 décembre.",
+    "image": "news/2026-12-09/arkheron-adieu.jpg",
+    "type": "article",
+    "published": "2026-12-09",
+    "section": "Actualités gaming"
+  },
+  "/news/cinema/maxton-hall-saison-3-final-9-decembre": {
+    "title": "MAXTON HALL LA DERNIÈRE CLOCHE. — Let’s Play",
+    "description": "La saison 3 et dernière de Maxton Hall arrive ce 9 décembre sur Prime Video : deux épisodes d’entrée, puis deux chaque semaine jusqu’au final du 23 décembre.",
+    "image": "news/2026-12-09/maxton-hall-saison-3.jpg",
+    "type": "article",
+    "published": "2026-12-09",
+    "section": "Actualités cinéma"
+  },
+  "/news/tech/anthropic-usage-policy-cryptanalyse-8-decembre": {
+    "title": "ANTHROPIC ON NE CASSE PLUS. — Let’s Play",
+    "description": "Anthropic interdit désormais d’utiliser Claude pour casser la cryptographie déployée : nouveaux garde-fous sur Opus 5.5, Fable 5.2 et Mythos 5.2, et une section « Do Not Develop Cryptographic Attacks ».",
+    "image": "news/2026-12-09/anthropic-cryptanalyse.jpg",
+    "type": "article",
+    "published": "2026-12-09",
+    "section": "Actualités tech"
   }
 };

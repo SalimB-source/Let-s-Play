@@ -200,6 +200,12 @@ function App() {
             {/* Actus gaming du 05.12.2026 : les trois clés sans préfixe de
                 l'édition du jour reçoivent leur route explicite. L'actu cinéma
                 est servie par /news/cinema/:slug (clé « cinema/gift-… »). */}
+            {/* Actus gaming du 09.12.2026 : les deux clés sans préfixe de
+                l'édition du jour reçoivent leur route explicite. L'actu cinéma
+                est servie par /news/cinema/:slug (clé « cinema/maxton-… »)
+                et l'actu tech par /news/tech/:slug (clé « tech/anthropic-… »). */}
+            <Route path="/news/riders-republic-switch-2-9-decembre" element={<CurrentNews slug="riders-republic-switch-2-9-decembre" />} />
+            <Route path="/news/arkheron-bonfire-fermeture-9-decembre" element={<CurrentNews slug="arkheron-bonfire-fermeture-9-decembre" />} />
             {/* Actus gaming du 08.12.2026 : les trois clés sans préfixe de
                 l'édition du jour reçoivent leur route explicite. L'actu cinéma
                 est servie par /news/cinema/:slug (clé « cinema/only-murders-… »)
