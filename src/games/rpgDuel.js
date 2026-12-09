@@ -7967,12 +7967,23 @@ export function rpgDefendre(duel, cote, entiteId) {
   return { ok: true };
 }
 
-/** Cibles d’une réponse à la déclaration d’attaque : tout le champ adverse,
- * sans portée ni contrainte de voie, mais avec les protections habituelles. */
+/** Cibles d’une réponse à la déclaration d’attaque : l’intercepteur lui-même,
+ * ou tout le champ adverse pour l’Orbe (sans portée ni contrainte de voie). */
 export function rpgCiblesReponseAttaque(duel, cote, entiteId) {
   const source = duel?.[cote]?.creatures.find(e => e.id === entiteId);
   const carte = source && duelCardById(source.carteId);
   if (!carte?.activation?.reponseAttaque) return [];
+  if (carte.activation.effet.type === 'redirection-attaque') {
+    const combat = duel.combatDeclare;
+    const attaque = combat?.cibleIndividuelle;
+    const attaquant = duel[autre(cote)]?.creatures.find(e => e.id === combat?.attaquants?.[0]);
+    const cible = duel[cote].creatures.find(e => e.id === attaque?.cibleId);
+    return reponseAttaqueOuverte(duel, cote) && combat.attaquants.length === 1
+      && !attaque?.interrompueParEmbuscade && attaquant?.pv > 0 && attaquant.distance && !estEtourdie(attaquant)
+      && cible?.pv > 0 && !estSite(cible) && cible.id !== source.id
+      && source.pv > 0 && !rpgEstProtegee(source, cardColors(duelCardById(attaquant.carteId)))
+      ? [source.id] : [];
+  }
   return (duel[autre(cote)]?.creatures ?? []).filter(e => e.pv > 0 && !estSite(e)
     && rpgCibleActivationVisible(e) && !rpgEstProtegee(e, cardColors(carte))
     && !rpgEstProtegeeDesSorts(e, cardColors(carte), 'effet-creature'))
@@ -7981,12 +7992,26 @@ export function rpgCiblesReponseAttaque(duel, cote, entiteId) {
 /** L’IA privilégie une élimination, surtout celle de l’attaquant déclaré. */
 export function rpgChoisirCibleReponseAttaque(duel, cote, entiteId) {
   const ids = new Set(rpgCiblesReponseAttaque(duel, cote, entiteId));
+  if (ids.has(entiteId)) return entiteId;
   const score = e => (e.pv <= 3 ? 100 : 0) + (duel.combatDeclare?.attaquants.includes(e.id) ? 30 : 0) + e.atk;
   return duel[autre(cote)].creatures.filter(e => ids.has(e.id)).sort((a, b) => score(b) - score(a))[0]?.id ?? null;
 }
 function reponseAttaqueOuverte(duel, cote) {
   return Boolean(duel.combatDeclare?.cote === autre(cote) && duel.fenetreReponse
     && !duel.annonce && !duel.effetCreatureEnAttente && !duel.mobaCreatureEnAttente && !duel.mobaSortEnAttente);
+}
+
+/** Une interception imposée ne redevient pas un choix de portée normal.
+ * Une disparition, une immunité ou un attaquant neutralisé annulent toutefois la frappe. */
+export function rpgRedirectionAttaqueEncoreLegale(duel, cote, attaquantId, cibleId) {
+  const combat = duel?.combatDeclare;
+  const attaquant = duel?.[cote]?.creatures.find(e => e.id === attaquantId);
+  const cible = duel?.[autre(cote)]?.creatures.find(e => e.id === cibleId);
+  return Boolean(combat?.cote === cote && combat.attaquants?.[0] === attaquantId
+    && combat.cibleIndividuelle?.redirigeePar === cibleId && combat.cibleIndividuelle.cibleId === cibleId
+    && attaquant?.pv > 0 && attaquant.distance && !estEtourdie(attaquant) && !estDefenseur(attaquant)
+    && cible?.pv > 0 && !estSite(cible) && peutViserEnCombat(attaquant, cible)
+    && !rpgEstProtegee(cible, cardColors(duelCardById(attaquant.carteId))));
 }
 
 /** Réponse directe sans préparation, même après une attaque ou dès l’arrivée.
@@ -8026,6 +8051,8 @@ export function rpgActiverEffetReponse(duel, cote, entiteId, { reprendre = true,
   if (!entite) return { ok: false, raison: 'reponse-indisponible' };
   const carteReponse = duelCardById(entite.carteId);
   if (carteReponse.activation?.reponseAttaque) {
+    const redirection = carteReponse.activation.effet.type === 'redirection-attaque';
+    if (redirection && cibleId === null) cibleId = entiteId;
     if (typeof cibleId !== 'string' || !rpgCiblesReponseAttaque(duel, cote, entiteId).includes(cibleId))
       return { ok: false, raison: 'cible' };
     const activation = carteReponse.activation;
@@ -8038,6 +8065,23 @@ export function rpgActiverEffetReponse(duel, cote, entiteId, { reprendre = true,
     entite.ready = false;
     journaliserFlashCarte(duel, cote, entiteId, carteReponse.id, 'reponse');
     duel.log.push(`${entite.name} répond à la déclaration d’attaque avec ${activation.nom}.`);
+    if (redirection) {
+      const combat = duel.combatDeclare;
+      const cibleOriginaleId = combat.cibleIndividuelle.cibleId;
+      // Modifier la même déclaration : aucun nouveau choix de cible ni d’attaque.
+      combat.cibleIndividuelle.cibleId = entiteId;
+      combat.cibleIndividuelle.redirigeePar = entiteId;
+      combat.ciblesAttaque = { ...combat.ciblesAttaque, [combat.attaquants[0]]: entiteId };
+      const bonus = activation.effet.def;
+      entite.def += bonus;
+      entite.pv += bonus;
+      entite.pvMax = (entite.pvMax ?? entite.def - bonus) + bonus;
+      (duel[cote].bonusTemporaires ??= []).push({ entiteId, atk: 0, def: bonus, pvDelta: bonus, tour: duel.tour });
+      duel.log.push(`${entite.name} redirige l’attaque sur lui et gagne +0/+${bonus} jusqu’à la fin du tour.`);
+      journaliserAnimationCombat(duel, { type: 'blocage', cible: { type: 'creature', cote, entiteId } });
+      rpgActionsEtat(duel);
+      return { ok: true, reponseAttaque: true, redirection: true, cibleId, cibleOriginaleId, carteId: carteReponse.id };
+    }
     projectilesActivation(duel, cote, entiteId, 'degats', [{ type: 'creature', cote: autre(cote), entiteId: cibleId }]);
     appliquer(duel, cote, activation.effet, cibleId, entiteId, cardColors(carteReponse), 'effet-creature', carteReponse.id,
       autre(cote), { ciblageActivation: true, activationAssociee: true, toutesVoies: true });

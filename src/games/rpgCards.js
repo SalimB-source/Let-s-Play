@@ -1482,12 +1482,13 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'veilleur-du-dernier-crepuscule', name: 'Veilleur du dernier crépuscule',
-    activation: { nom: 'Veille du crépuscule', cible: 'aucune', uneFoisParMatch: true, effet: { type: 'contresort', cible: 'effet-creature' } },
+    activation: { nom: 'Veille du crépuscule', cible: 'soi', reponseAttaque: true, uneFoisParMatch: true,
+      effet: { type: 'redirection-attaque', def: 2 } },
     element: 'sable', colors: ['sable', 'tenebres'], colorCost: { sable: 1, tenebres: 1 },
     cost: 4, atk: 3, def: 3, rarity: 'inhabituelle',
     typeLine: 'Créature — Humain et Vampire',
     defenseur: true, contreAttaque: true,
-    text: 'Défenseur. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite.',
+    text: 'Défenseur. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite. Réponse — Lorsqu’une créature adverse À distance attaque une autre de vos créatures : redirigez cette attaque sur le Veilleur ; il gagne +0/+2 avant le combat, jusqu’à la fin du tour. Une fois par présence.',
     flavor: 'Le dernier rayon s’éteint ; sa garde ne finit jamais.',
   },
   {

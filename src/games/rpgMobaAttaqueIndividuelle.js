@@ -4,7 +4,7 @@ import { peutViserEnCombat } from './rpgClairvoyance.js';
 import { attaqueDirectePermise, defenseurImposePriorite, cibleAttaquePermiseDefenseur } from './rpgDefenseur.js';
 /** Règles de ciblage et bonus propres au combat individuel MOBA. */
 import { cardColors, duelCardById } from './rpgCards.js';
-import { rpgEstProtegee, rpgSiteEveille } from './rpgDuel.js';
+import { rpgRedirectionAttaqueEncoreLegale, rpgEstProtegee, rpgSiteEveille } from './rpgDuel.js';
 import { mobaVoie, mobaVoiesCombat, mobaPartageVoie, MOBA_SIDES } from './rpgMoba.js';
 
 const autre = (side) => side === 'joueur' ? 'sorcier' : 'joueur';
@@ -52,6 +52,8 @@ export function rpgMobaCibleIndividuelleEncoreLegale(duel, side, attackerId, cib
   const attaquant = duel[side]?.creatures.find((e) => e.id === attackerId);
   if (!creature(attaquant) || estEtourdie(attaquant) || !mobaVoiesCombat(duel.moba, attaquant.mobaLane).includes(voieAnnoncee) || !mobaVoie(duel.moba, voieAnnoncee)?.active) return false;
   if (cibleeAnnoncee && !attaquant.coupRapide) return false;
+  if (duel.combatDeclare?.cibleIndividuelle?.redirigeePar)
+    return rpgRedirectionAttaqueEncoreLegale(duel, side, attackerId, cibleId);
   const source = rpgAttaquantPourInfiltration(attaquant, infiltrationAnnoncee);
   if (cibleId === null) {
     const adversaires = duel[autre(side)].creatures.filter((e) => (creature(e) || rpgSiteEveille(e)) && mobaPartageVoie(duel.moba, e.mobaLane, voieAnnoncee));
