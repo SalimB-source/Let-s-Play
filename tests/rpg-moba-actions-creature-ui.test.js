@@ -45,7 +45,14 @@ test('Conquête : menus du Défenseur, de la créature et du site, avec envoi au
     assert.ok(carte().querySelector('.rpg-card__stat--atk svg'), 'la statistique de riposte conserve son icône');
     assert.ok(carte().querySelector('.rpg-card__stat--atk .rpg-stat-value'));
     await click(carte());
-    assert.ok(document.querySelector('.rpg-card__effet-btn--atk'), 'Défenseur peut attaquer');
+    assert.equal(document.querySelector('.rpg-card__effet-btn--atk'), null, 'Défenseur ne propose pas Attaquer');
+    assert.ok(document.querySelector('.rpg-card__effet-btn--defense'), 'Défendre reste disponible');
+    pose.entite.defenseurSuspendu = true;
+    await render();
+    assert.ok(document.querySelector('.rpg-card__effet-btn--atk'), 'la suspension de Défenseur rétablit le bouton');
+    delete pose.entite.defenseurSuspendu;
+    await render();
+    assert.equal(document.querySelector('.rpg-card__effet-btn--atk'), null, 'le bouton disparaît au retour de Défenseur');
     assert.equal(document.querySelector('.rpg-card__effet-btn--oeil'), null);
     assert.equal(Boolean(pose.entite.contrePrepare), false);
     await click(document.querySelector('.rpg-card__effet-btn--cimetiere'));
