@@ -510,7 +510,7 @@ test('la page découpe la table : chaque camp reçoit le plateau de son deck', (
   assert.match(page, /rpg-plateau-moitie--adverse/, 'la moitié haute porte la peinture adverse');
   assert.match(page, /rpg-plateau-moitie--joueur/, 'la moitié basse porte la peinture du joueur');
   assert.match(page, /enabled=\{decor3dVisible\}/,
-    'le décor 3D suit le réglage du joueur, y compris sur une table découpée');
+    'le décor 3D s’efface quand la table est découpée');
 });
 
 test('le tirage reste déterministe avec le rng du duel', () => {
