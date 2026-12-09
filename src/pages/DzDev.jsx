@@ -8,6 +8,65 @@ function Arrow() {
   return <span aria-hidden="true">↗</span>;
 }
 
+/*
+ * Annuaire « DZ Game Dev » — studios, créateurs et communautés du jeu vidéo
+ * algérien. Une seule source de vérité : le compte du hero, le libellé de la
+ * section et la grille découlent de cette liste.
+ * `to` = lien interne (portrait sur le site), `href` = lien externe.
+ */
+const ACTORS = [
+  {
+    name: 'Jana Games',
+    type: 'STUDIO · SÉTIF',
+    description:
+      'Fondé en 2014 par Seifeddine Wassim Haddar. Acteur historique de la scène indépendante algérienne.',
+    href: 'https://jana.games/',
+    linkLabel: 'VISITER LE SITE',
+  },
+  {
+    name: 'Ahras Studio',
+    type: 'STUDIO · ALGÉRIE',
+    description:
+      'Fondé par Fatma Meheni, productrice formée à Isart Digital, avec une ambition de production et d’édition de jeux vidéo à identité culturelle algérienne.',
+    href: 'https://www.lexpressiondz.com/culture/notre-mission-est-d-editer-des-jeux-video-made-in-algeria-392469',
+    linkLabel: 'LIRE L’ARTICLE',
+  },
+  {
+    name: 'Xerise',
+    type: 'STUDIO INDÉPENDANT · ALGÉRIE',
+    description:
+      'Studio indépendant cité parmi les acteurs algériens du jeu vidéo, actif sur PC et mobile.',
+    href: 'https://www.xerise.net/',
+    linkLabel: 'VISITER LE SITE',
+  },
+  {
+    name: 'HicoSoft Studio',
+    type: 'STUDIO INDÉPENDANT · ALGÉRIE',
+    description:
+      'Studio indépendant basé en Algérie, actif sur les jeux et les assets pour mobile, PC et console.',
+    to: '/dz-dev/hicosoft',
+    linkLabel: 'LIRE LE PORTRAIT',
+  },
+  {
+    name: 'Dztfix Studio',
+    type: 'STUDIO · ALGÉRIE',
+    description:
+      'Développeur algérien actif sur PC, avec une expérience de distribution sur catalogue.',
+    href: 'https://dztfix.com/',
+    linkLabel: 'VISITER LE SITE',
+  },
+  {
+    name: 'Micro Club / AGC',
+    type: 'COMMUNAUTÉ & GAME JAM · USTHB, ALGER',
+    description:
+      'Communauté étudiante de l’USTHB et organisatrice de l’Algeria Game Challenge — formation et mise en réseau des jeunes créateurs.',
+    href: 'https://agc.microclub.tech/',
+    linkLabel: 'VISITER LE SITE',
+  },
+];
+
+const actorCount = String(ACTORS.length).padStart(2, '0');
+
 export default function DzDev() {
   return (
     <main className="dzdev-page">
@@ -15,18 +74,18 @@ export default function DzDev() {
         <div className="dzdev-hero-copy">
           <p className="eyebrow"><span className="live-dot" /> SCÈNE ALGÉRIENNE / INDEX OUVERT</p>
           <h1>DZ <em>GAME DEV</em></h1>
-          <p className="dzdev-hero-dek">Les studios et créateurs algériens du jeu vidéo, répertoriés au fil des portraits.</p>
+          <p className="dzdev-hero-dek">Les studios, créateurs et communautés algériens du jeu vidéo, répertoriés au fil des portraits.</p>
           <a className="button button-yellow" href="#annuaire">Parcourir les portraits <Arrow /></a>
         </div>
-        <div className="dzdev-hero-index" aria-label="Un studio référencé">
-          <span>STUDIOS RÉFÉRENCÉS</span>
-          <strong>01</strong>
-          <b>PREMIER PORTRAIT</b>
+        <div className="dzdev-hero-index" aria-label={`${ACTORS.length} acteurs référencés`}>
+          <span>ACTEURS RÉFÉRENCÉS</span>
+          <strong>{actorCount}</strong>
+          <b>1 PORTRAIT · {ACTORS.length - 1} FICHES</b>
         </div>
       </header>
 
       <section className="dzdev-directory wrap" id="annuaire">
-        <div className="section-label"><span>ANNUAIRE / ALGÉRIE</span><span>01 — OUVERT</span></div>
+        <div className="section-label"><span>ANNUAIRE / ALGÉRIE</span><span>{actorCount} — ACTEURS</span></div>
         <div className="dzdev-section-heading">
           <div>
             <p className="dzdev-kicker">LES PREMIERS VISAGES</p>
@@ -48,9 +107,42 @@ export default function DzDev() {
           </div>
         </Link>
 
+        <div className="dzdev-list-heading">
+          <div>
+            <p className="dzdev-kicker">STUDIOS, CRÉATEURS &amp; COMMUNAUTÉS</p>
+            <h3>TOUS LES<br /><em>ACTEURS.</em></h3>
+          </div>
+          <p>De Sétif à l’USTHB : les studios, créateurs et communautés qui font vivre le jeu vidéo algérien.</p>
+        </div>
+
+        <ul className="dzdev-actor-list">
+          {ACTORS.map((actor, index) => {
+            const content = (
+              <>
+                <span className="dzdev-actor-top">
+                  <b className="dzdev-actor-index">{String(index + 1).padStart(2, '0')}</b>
+                  <span className="dzdev-actor-type">{actor.type}</span>
+                </span>
+                <h4>{actor.name}</h4>
+                <p>{actor.description}</p>
+                <span className="dzdev-actor-link">{actor.linkLabel} <Arrow /></span>
+              </>
+            );
+            return (
+              <li key={actor.name}>
+                {actor.to ? (
+                  <Link className="dzdev-actor" to={actor.to}>{content}</Link>
+                ) : (
+                  <a className="dzdev-actor" href={actor.href} target="_blank" rel="noreferrer">{content}</a>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+
         <div className="dzdev-next-note">
           <span className="live-dot" aria-hidden="true" />
-          <p><strong>Le répertoire commence ici.</strong> D’autres studios et développeurs algériens rejoindront cette page au fil des prochains portraits.</p>
+          <p><strong>Le répertoire grandit.</strong> D’autres studios, développeurs et communautés algériens rejoindront cette page au fil des prochains portraits.</p>
         </div>
       </section>
     </main>

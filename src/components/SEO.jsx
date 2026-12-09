@@ -97,7 +97,7 @@ const pageMeta = {
   },
   '/dz-dev': {
     title: 'Dz Game Dev — Les développeurs de jeux vidéo algériens — Let’s Play',
-    description: 'Un répertoire des studios et développeurs de jeux vidéo algériens. Premier portrait : HicoSoft Studio, basé à Alger.',
+    description: 'Un répertoire des studios, créateurs et communautés du jeu vidéo algérien : Jana Games, Ahras Studio, Xerise, HicoSoft Studio, Dztfix Studio et Micro Club / AGC.',
     image: 'hicosoft-studio-lets-play.jpg',
     type: 'website',
   },
