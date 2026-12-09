@@ -1058,6 +1058,12 @@ function gagnerOr(duel, cote, montant, raison, origine = null, cause = 'effet') 
     origine: origine ?? origineGainOr(duel, cote) }].slice(-96);
   duel.log.push(`${cote === 'joueur' ? 'Vous gagnez' : 'Le sorcier gagne'} ${montant} pièce${montant > 1 ? 's' : ''} d’or${raison ? ` (${raison})` : ''}.`);
 }
+/** Une carte contrée rend à son propriétaire la moitié de son coût imprimé
+ * en or, arrondie à l’inférieur. Ni les PV ni les sacrifices ne sont rendus.
+ * Commun aux annonces de duel et aux cartes déjà payées en Conquête. */
+function rembourserCarteContree(duel, cote, carte) {
+  gagnerOr(duel, cote, Math.floor(coutOr(carte) / 2), `carte contrée : ${carte.name}`);
+}
 /** Une carte renvoyée du champ de bataille en main rembourse son propriétaire, sur son
  * coût imprimé (ni bonus d'équipement ni prix payé). Les Ascensions vont dans
  * leur réserve, pas en main ; les jetons ne sont jamais remboursables. */
@@ -8329,6 +8335,7 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
     const mainAdverse = estCarteAscension(cible) ? duel[annonceReponse.cote].reserveAscension : duel[annonceReponse.cote].main;
     mainAdverse.splice(mainAdverse.indexOf(cible.id), 1);
     duel[annonceReponse.cote].cimetiere.push(cible.id);
+    rembourserCarteContree(duel, annonceReponse.cote, cible);
     carteContree = cible.id;
     if (annonceReponse === duel.annonce) {
       duel.annonce = null;
@@ -9425,6 +9432,7 @@ export function rpgSortACibleValide(duel, cote, carte) {
 /** Contrer : répond à une annonce adverse (ou à la carte du joueur que l'IA contre).
  * La carte visée et le contre paient tous deux leur coût, puis vont au cimetière
  * sans résoudre l'effet de la carte visée (Déflection fait aussi piocher).
+ * Son propriétaire récupère la moitié du coût imprimé en or, arrondie à l’inférieur.
  * `annonce` : { cote, carteId } ; par défaut l'annonce en cours du sorcier. */
 function contrerAnnonce(duel, cote, carte, annonce = duel.annonce, source = null) {
   const camp = duel[cote];
@@ -9475,6 +9483,7 @@ function contrerAnnonce(duel, cote, carte, annonce = duel.annonce, source = null
   const main = estCarteAscension(cible) ? (campAnnonce.reserveAscension ?? []) : campAnnonce.main;
   if (!reserveMoba && main.includes(annonce.carteId)) main.splice(main.indexOf(annonce.carteId), 1);
   duel[annonce.cote].cimetiere.push(annonce.carteId);
+  rembourserCarteContree(duel, annonce.cote, cible);
   if (source) {
     source.activationUtiliseeMatch = true;
     source.activationUtiliseeCeTour = true;

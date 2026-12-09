@@ -59,7 +59,7 @@ Le barème tient compte de la puissance avec Lien, de la portée, de la durée, 
 
 - Sorcelleries uniquement pendant son tour ; magies rapides et contresorts retirés toujours retirés.
 - Prix en PV payé en plus de l’or ; la faveur du Kraken dispense de l’or, pas des PV.
-- Annonce : paiement à la réservation, pas de second prélèvement à la résolution après sérialisation. Un sort contrecarré n’est pas remboursé.
+- Annonce : paiement à la réservation, pas de second prélèvement à la résolution après sérialisation. Une carte contrecarrée rembourse à son propriétaire la moitié de son coût imprimé en or, arrondie à l’inférieur (aucun remboursement de PV ou de sacrifices). Le gain est journalisé et animé, y compris en Conquête après réservation du coût ; contrer seulement un effet de créature ne rembourse pas la carte.
 - Les capacités associées des créatures gardent leurs propres coûts.
 - Aucun effacement ou réinitialisation des decks sauvegardés.
 

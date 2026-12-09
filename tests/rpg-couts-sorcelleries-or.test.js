@@ -87,7 +87,7 @@ for (const side of ['joueur', 'sorcier']) test(`Conquête ${side} : la réservat
   assert.equal(d[side].main.length, 2);
 });
 
-test('Conquête : un sort contrecarré a bien dépensé son or sans résoudre son effet', () => {
+test('Conquête : un sort contrecarré récupère la moitié de son coût sans résoudre son effet', () => {
   const d = partie('conquete', 'sorcier');
   d.sorcier.main = ['ombre-des-hauts-fonds'];
   const contre = rpgMobaJouerCreature(d, 'sorcier', 'ombre-des-hauts-fonds', 'left', 0).entite;
@@ -97,7 +97,7 @@ test('Conquête : un sort contrecarré a bien dépensé son or sans résoudre so
   d.joueur.main = ['rapport-du-greffier']; d.joueur.deck = ['chien-du-guet', 'loup-des-neiges'];
   assert.ok(lancer(d, 'conquete', 'joueur', 'rapport-du-greffier', null, { ouvrirReponse: true }).sortEnAttente);
   assert.ok(rpgMobaActiverEffetReponse(d, 'sorcier', contre.id).ok);
-  assert.equal(d.joueur.or, 0);
+  assert.equal(d.joueur.or, 1);
   assert.equal(d.joueur.deck.length, 2);
   assert.deepEqual(d.joueur.main, []);
   assert.ok(d.joueur.cimetiere.includes('rapport-du-greffier'));
