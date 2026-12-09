@@ -43,9 +43,12 @@
 .dzdev-toc a{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .18s}
 .dzdev-toc a:hover{color:var(--yellow)}
 .dzdev-toc a b{color:var(--yellow);margin-right:9px;font-weight:800}
-.dzdev-article-banner{margin:0 0 62px}
-.dzdev-article-banner img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:center;border:1px solid var(--line-strong);background:var(--panel)}
-.dzdev-article-banner figcaption{margin-top:10px;color:var(--dim);font:500 10px/1.5 var(--mono);letter-spacing:.06em}
+/* Miniature centrée : plaque compacte sous le hero, plus la bannière
+   plein-cadre d’avant (le `margin:auto` du wrap doit survivre — un
+   raccourci `margin:0` la collait au bord gauche de la fenêtre). */
+.dzdev-article-banner{display:flex;flex-direction:column;align-items:center;gap:14px;margin:4px auto 54px;text-align:center}
+.dzdev-article-banner img{display:block;width:auto;max-width:260px;max-height:150px;object-fit:contain;padding:18px 22px;background:var(--panel);border:1px solid var(--line-strong)}
+.dzdev-article-banner figcaption{margin:0;color:var(--dim);font:500 10px/1.5 var(--mono);letter-spacing:.06em}
 .dzdev-quote{margin:32px 0 30px;padding:26px 30px;background:rgba(255,214,25,.05);border-left:2px solid var(--yellow)}
 .dzdev-quote p{margin:0 0 14px;color:#fff;font-size:19px;line-height:1.55;font-weight:600}
 .dzdev-quote p[lang="en"]{font-style:italic}
