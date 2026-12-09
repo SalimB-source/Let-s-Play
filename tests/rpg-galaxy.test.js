@@ -93,7 +93,7 @@ test('la boucle respecte la visibilité, la pause, le mouvement réduit et la pe
   assert.match(renderer, /paused \|\| document.hidden/);
   assert.match(renderer, /if \(motion\?\.matches\) \{\s*try \{ draw\(\); \}/);
   const page = source('../src/games/RpgDuelPage.jsx');
-  assert.match(page, /plateauAdverse.id === 'galaxie-des-heures'/);
+  assert.match(page, /plateau=\{plateauAdverse\} cote="adverse" enabled=\{decor3dVisible\}/);
   assert.match(page, /paused=\{animReduite \|\| Boolean/);
 });
 

@@ -17563,3 +17563,11 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 .card-table--plateau-galaxie-des-heures::before { transform: scale(1); }
 .rpg-plateau-moitie--plateau-galaxie-des-heures { background-color: #242957; }
+
+/* Les anciennes surcouches photographiques ne recouvrent pas les nouveaux
+   volumes. Sans contexte WebGL prêt, elles restent disponibles en repli. */
+.card-table:has(> .rpg-table-3d.is-ready) > .rpg-decor-anime,
+.card-table:has(> .rpg-table-3d.is-ready) > .rpg-riviere-nil,
+.card-table:has(> .rpg-table-3d.is-ready) > .rpg-ambiance,
+.card-table:has(> .rpg-table-3d.is-ready) > .rpg-braises-vikings,
+.card-table:has(> .rpg-table-3d.is-ready) > .rpg-plumes-vikings { display: none; }

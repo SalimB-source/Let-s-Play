@@ -6727,7 +6727,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                   <span className="rpg-settings__toggle-badge" aria-hidden="true">3D</span>
                   <span className="rpg-settings__toggle-copy">
                     <strong>Décor 3D de la table</strong>
-                    <small>{decor3dActif ? 'Relief, lumière et particules actifs' : 'Table en peinture 2D classique'}</small>
+                    <small>{decor3dActif ? 'Décors en volume et animations actifs' : 'Table en peinture 2D classique'}</small>
                   </span>
                   <span className="rpg-settings__toggle-pill" aria-hidden="true">{decor3dActif ? 'ON' : 'OFF'}</span>
                 </button>
@@ -9491,13 +9491,12 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const plateau = plateauParId(plateauId) ?? PLATEAU_PAR_DEFAUT;
   // La moitié haute de la table : le terrain du deck adverse. La table n'est
   // découpée que si les deux terrains diffèrent ; sinon, un seul tenant, sans
-  // couture. Le décor 3D couvre la table entière d'une seule peinture : il
-  // s'efface quand la table est découpée (le réglage du joueur, lui, reste).
+  // couture. Chaque monde 3D conserve son cadrage et suit la même découpe
+  // que le territoire, sans déplacer les cartes ni les commandes.
   const plateauAdverse = plateauParId(plateauAdverseId) ?? plateau;
   const plateauDecoupe = plateauAdverse.id !== plateau.id;
-  // La galaxie est procédurale et peut être découpée sans déplacer la caméra.
-  const decor3dDisponible = !plateauDecoupe || [plateau.id, plateauAdverse.id].includes('galaxie-des-heures');
-  const decor3dVisible = decor3dActif && decor3dDisponible;
+  // Chaque monde est géométrique et supporte aussi une moitié de territoire.
+  const decor3dVisible = decor3dActif;
   // Bandeau d'ouverture de tour : chaque bascule de `duel.tour` — le tour du
   // joueur rendu, celui du sorcier rendu, une partie neuve, une reprise —
   // annonce 1,5 s en grand le camp qui prend la main, puis s'efface.
@@ -15276,8 +15275,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         {/* Le décor 3D se met en pause sous un aperçu ou un volet : il est
             masqué ou flouté, et un canvas animé ne vaut pas la peine d'être
             recomposé à chaque image derrière un voile sur mobile. */}
-        <RpgTableScene3D plateau={plateau} cote={plateauDecoupe ? 'joueur' : 'entier'} enabled={decor3dVisible && (!plateauDecoupe || plateau.id === 'galaxie-des-heures')} paused={animReduite || Boolean(carteGlissee || carteEnVol || bloqueurGlisse || apercuCarte || mulliganOuvert || choixManaEssaiOuvert || retourDeckEnCours || navMenuOuvert || navParametresOuvert || messagerieVoletOuvert)} />
-        {plateauDecoupe && plateauAdverse.id === 'galaxie-des-heures' && (
+        <RpgTableScene3D plateau={plateau} cote={plateauDecoupe ? 'joueur' : 'entier'} enabled={decor3dVisible} paused={animReduite || Boolean(carteGlissee || carteEnVol || bloqueurGlisse || apercuCarte || mulliganOuvert || choixManaEssaiOuvert || retourDeckEnCours || navMenuOuvert || navParametresOuvert || messagerieVoletOuvert)} />
+        {plateauDecoupe && (
           <RpgTableScene3D plateau={plateauAdverse} cote="adverse" enabled={decor3dVisible}
             paused={animReduite || Boolean(carteGlissee || carteEnVol || bloqueurGlisse || apercuCarte || mulliganOuvert || choixManaEssaiOuvert || retourDeckEnCours || navMenuOuvert || navParametresOuvert || messagerieVoletOuvert)} />
         )}
@@ -15388,18 +15387,13 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                   type="button"
                   className={`rpg-duel-nav__decor3d${decor3dVisible ? ' is-on' : ''}`}
                   onClick={basculerDecor3d}
-                  disabled={!decor3dDisponible || undefined}
                   aria-pressed={decor3dVisible}
-                  title={!decor3dDisponible
-                    ? 'Décor 3D indisponible : les deux terrains se partagent la table'
-                    : decor3dActif ? 'Désactiver le décor 3D de la table' : 'Activer le décor 3D de la table'}
-                  aria-label={!decor3dDisponible
-                    ? 'Décor 3D indisponible : les deux terrains se partagent la table'
-                    : decor3dActif ? 'Désactiver le décor 3D de la table' : 'Activer le décor 3D de la table'}
+                  title={decor3dActif ? 'Désactiver le décor 3D de la table' : 'Activer le décor 3D de la table'}
+                  aria-label={decor3dActif ? 'Désactiver le décor 3D de la table' : 'Activer le décor 3D de la table'}
                 >
                   <span aria-hidden="true">3D</span>
                   <span className="rpg-duel-nav__decor3d-state">
-                    {!decor3dDisponible ? 'Indisponible' : decor3dVisible ? 'Activé' : 'Désactivé'}
+                    {decor3dVisible ? 'Activé' : 'Désactivé'}
                   </span>
                 </button>
               </div>
