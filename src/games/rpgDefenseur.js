@@ -60,18 +60,14 @@ export function defenseurImposePriorite(entite, allies = [], { duel = null, cote
   });
 }
 
-/** Restriction des attaques déclarées, pas des blocages, ripostes ou capacités.
- * La mêlée est le statut actuel (absence d'À distance), pas la rangée occupée.
- * Les sites sont aussi admis ; leur éveil et leur portée sont vérifiés par
- * les règles de ciblage communes. Ni Attaque ciblée, ni Envol, ni Infiltration
- * ne permettent de viser une créature À distance. */
-export function cibleAttaquePermiseDefenseur(attaquant, cible) {
-  return !estDefenseur(attaquant) || Boolean(cible
-    && (duelCardById(cible.carteId)?.kind === 'site' || !cible.distance));
+/** Défenseur interdit toute déclaration d’attaque, sans empêcher blocages,
+ * ripostes ou effets. La suspension temporaire du mot-clé reste respectée. */
+export function cibleAttaquePermiseDefenseur(attaquant) {
+  return !estDefenseur(attaquant);
 }
 
 export function ciblesDefenseur(cibles = [], attaquant = null, allies = cibles, contexte = {}) {
-  cibles = cibles.filter((cible) => cibleAttaquePermiseDefenseur(attaquant, cible));
+  cibles = cibles.filter((cible) => cibleAttaquePermiseDefenseur(attaquant));
   if (attaquant?.infiltration) return cibles;
   const defenseurs = cibles.filter((e) => defenseurImposePriorite(e, allies, contexte));
   return defenseurs.length ? defenseurs : cibles;

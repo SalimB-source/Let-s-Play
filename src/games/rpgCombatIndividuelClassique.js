@@ -155,7 +155,7 @@ export function rpgDeclarerAttaqueIndividuelleClassique(duel, cote, attaquantId,
   const ciblee = Boolean(attaquant.coupRapide);
   const cible = duel[autre(cote)].creatures.find((e) => e.id === cibleId);
   attaquant.attaquee = true;
-  duel.log.push(`${attaquant.name} annonce une attaque ${cible ? `contre ${cible.name}` : 'directe contre le sorcier'}.`);
+  duel.log.push(`La créature ${attaquant.name} déclare une attaque ${cible ? `contre ${cible.name}` : 'directe contre le sorcier'}.`);
   rpgDeclencherBlocage(duel, autre(cote), cible);
   duel.phase = 'blocage';
   duel.fenetreReponse = true;

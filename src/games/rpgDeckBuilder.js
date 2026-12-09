@@ -34,6 +34,7 @@ import {
   cardColorCost,
   cardColors,
   cardCopyLimit,
+  carteEstArme,
   rpgValiderDeck,
   terrainManaColors,
 } from './rpgCards.js';
@@ -310,7 +311,7 @@ export function peutAjouterCarte(cardId, cardIds, collection = null, comptes = n
   const mobilisables = collection ? exemplairesPossedables(collection, cardId, comptes) : cardCopyLimit(carte);
   const quota = cardCopyLimit(carte);
   if (possedees >= mobilisables) {
-    if (quota === 1) return { ok: false, raison: 'Un seul exemplaire autorisé pour cette rareté.' };
+    if (quota === 1) return { ok: false, raison: carteEstArme(carte) ? 'Un seul exemplaire de chaque arme par deck.' : 'Un seul exemplaire autorisé pour cette rareté.' };
     if (collection && mobilisables < quota) {
       const mot = mobilisables > 1 ? `${mobilisables} exemplaires` : 'Un seul exemplaire';
       return { ok: false, raison: `${mot} en collection : la copie suivante s'achète au Souk.` };

@@ -448,7 +448,7 @@ export const RPG_CREATURE_CARDS = [
     typeLine: 'Créature — Humaine · Archère',
     defenseur: true, distance: true,
     activation: { nom: 'Tir des remparts', cible: 'creature-adverse', uneFoisParMatch: true, effet: { type: 'degats', amount: 2, cible: 'creature', adversaireSeulement: true, distanceSeulement: true } },
-    text: 'Défenseur. À distance — Peut tirer sur les créatures de mêlée et les sites légendaires éveillés à portée, y compris en diagonale, mais jamais sur le sorcier adverse.',
+    text: 'Défenseur. À distance. Ne peut pas attaquer.',
     flavor: 'Depuis les tours d’ocre, aucune approche ne lui échappe.',
   },
   {
@@ -457,7 +457,7 @@ export const RPG_CREATURE_CARDS = [
     typeLine: 'Créature — Humaine · Viking · Arbalétrière',
     defenseur: true, distance: true,
     clairvoyance: true,
-    text: 'Défenseur. À distance — Peut tirer sur les créatures de mêlée et les sites légendaires éveillés à portée, y compris en diagonale, mais jamais sur le sorcier adverse. Clairvoyance — Peut voir et viser les créatures infiltrées.',
+    text: 'Défenseur. À distance. Ne peut pas attaquer. Clairvoyance — Peut voir et viser les créatures infiltrées.',
     flavor: 'Dans le silence du col, le déclic de son arbalète suffit.',
   },
   {
@@ -466,7 +466,7 @@ export const RPG_CREATURE_CARDS = [
     typeLine: 'Créature — Humain · Gardien',
     defenseur: true, distance: true,
     arrivee: { type: 'soin', amount: 2 },
-    text: 'Défenseur. À distance — Peut tirer sur les créatures de mêlée et les sites légendaires éveillés à portée, y compris en diagonale, mais jamais sur le sorcier adverse. À son arrivée : vous récupérez 2 PV.',
+    text: 'Défenseur. À distance. Ne peut pas attaquer. À son arrivée : vous récupérez 2 PV.',
     flavor: 'La vague repousse les navires ; son harpon retient les intrus.',
   },
   {
@@ -559,7 +559,7 @@ export const RPG_CREATURE_CARDS = [
     element: 'tenebres', cost: 3, atk: 0, def: 3, rarity: 'commune',
     typeLine: 'Créature — Humain et Vampire', art: 'garde-du-voile',
     defenseur: true,
-    text: 'Défenseur — Peut attaquer les créatures de mêlée et les sites légendaires éveillés, jamais le sorcier adverse ; les créatures adverses doivent le viser en priorité si elles le peuvent.',
+    text: 'Défenseur — Ne peut pas attaquer ; les créatures adverses doivent le viser en priorité si elles le peuvent.',
     flavor: 'Derrière lui, même les ombres peuvent dormir.',
   },
   {
@@ -1466,8 +1466,9 @@ export const RPG_CREATURE_CARDS = [
     element: 'sable', colors: ['sable', 'tenebres'], colorCost: { sable: 1, tenebres: 1 },
     cost: 5, atk: 4, def: 4, rarity: 'inhabituelle',
     typeLine: 'Créature — Humain et Vampire',
-    arrivee: { type: 'buff', atk: 2, def: 0, tours: 1, typeSeulement: 'Vampire', inclutSource: true },
-    text: 'À distance — Il mène le combat sans y entrer. Quand l’Archonte arrive : vos Vampires gagnent +2/+0 jusqu’à la fin du tour.',
+    activation: { nom: 'Orbe du chaos', cible: 'creature-adverse', reponseAttaque: true, uneFoisParMatch: true,
+      effet: { type: 'degats', cible: 'creature', adversaireSeulement: true, amount: 3, atteintFond: true } },
+    text: 'À distance. Réponse — Lorsqu’une créature adverse déclare une attaque : infligez 3 dégâts à une créature adverse ciblée en jeu, sans limite de portée. Une fois par présence.',
     flavor: 'Il mesure les siècles au nombre des royaumes engloutis.',
   },
   {
@@ -2117,9 +2118,10 @@ export const RPG_ART_PROVISOIRE = [];
 export const CARD_UNIQUE_RARITIES = ['mythique'];
 
 /** Exemplaires autorisés dans un deck : terrains illimités, raretés d'exception
- *  à un exemplaire, tout le reste à deux. */
+ *  et chaque arme à un exemplaire, tout le reste à deux. */
 export function cardCopyLimit(card) {
   if (card?.kind === 'terrain') return Infinity;
+  if (carteEstArme(card)) return 1;
   return CARD_UNIQUE_RARITIES.includes(card?.rarity) ? 1 : 2;
 }
 

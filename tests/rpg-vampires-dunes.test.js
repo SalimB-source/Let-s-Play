@@ -42,13 +42,13 @@ test('La Danseuse attaque immédiatement et ne peut pas être bloquée', () => {
   assert.ok(rpgPeutAttaquer(danseuse));
   assert.equal(rpgPeutBloquerAttaquant(chien, danseuse), false);
 });
-test('L’Archonte renforce les Vampires alliés, lui compris, jusqu’à la fin du tour', () => {
+test('L’Archonte ne renforce plus les Vampires à son arrivée', () => {
   const d = duel(); d.joueur.main.push(ids[1], 'chien-du-guet'); d.sorcier.main.push('sentinelle-des-sables');
   const danseuse = rpgJouerCreature(d, 'joueur', ids[1]).entite;
   const chien = rpgJouerCreature(d, 'joueur', 'chien-du-guet').entite;
   d.tour = 'sorcier'; const ennemi = rpgJouerCreature(d, 'sorcier', 'sentinelle-des-sables').entite; d.tour = 'joueur';
   const archonte = jouerArchonte(d).entite;
-  assert.deepEqual([danseuse.atk, archonte.atk, chien.atk, ennemi.atk], [4, 6, 2, 3]);
+  assert.deepEqual([danseuse.atk, archonte.atk, chien.atk, ennemi.atk], [2, 4, 2, 3]);
   rpgFinDeTour(d);
   assert.deepEqual([danseuse.atk, archonte.atk, chien.atk, ennemi.atk], [2, 4, 2, 3]);
 });

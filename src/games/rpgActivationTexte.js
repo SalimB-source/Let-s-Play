@@ -183,6 +183,7 @@ export function texteActivation(carte) {
   const prix = activation.prixPv > 0 ? `Payez ${activation.prixPv} PV : ` : '';
   const forme = zoneFormeCarte(activation.zoneCarteId ?? activation.sortAssocie);
   const effet = activation.effet;
+  if (activation.reponseAttaque) return `${nom}Réponse à la déclaration d’une attaque adverse : inflige ${effet.amount} dégâts à une créature adverse ciblée en jeu, sans limite de portée. Une fois par présence.`;
   if (carte.kind === 'arme' && activation.cible && effet?.type === 'degats') {
     const cible = activation.cible === 'ennemi' ? 'une créature adverse ciblée' : 'une créature ciblée';
     const voisins = effet.degatsAdjacents ? ` et ${effet.degatsAdjacents} dégât à chaque créature adjacente, alliée ou adverse` : '';

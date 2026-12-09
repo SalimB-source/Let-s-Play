@@ -49,7 +49,7 @@ test('aucun Défenseur ne possède Blocage hors mode défense', () => {
 });
 
 for (const mode of ['duel', 'pvp', 'conquete']) for (const cote of ['joueur', 'sorcier']) for (const [id] of cartes) {
-  test(`${mode} ${cote} ${id} : tir sur mêlée, sans riposte, mais ni tir sur À distance ni frappe directe`, () => {
+  test(`${mode} ${cote} ${id} : aucune attaque de mêlée, à distance ou directe`, () => {
     const moba = mode === 'conquete';
     const adv = cote === 'joueur' ? 'sorcier' : 'joueur';
     const d = (moba ? m.rpgMobaNouveauDuel : e.rpgNouveauDuel)({ joueurDeck: [], sorcierDeck: [], pvp: mode === 'pvp', joueurCouleurs: [...new Set(['sable', cardById(id).element])], sorcierCouleurs: [...new Set(['sable', cardById(id).element])], rng: () => .99 });
@@ -87,20 +87,17 @@ for (const mode of ['duel', 'pvp', 'conquete']) for (const cote of ['joueur', 's
     assert.equal(declarer(c.id).ok, false);
     actualiser();
     c.distance = false;
-    assert.ok(choix().cibles.includes(c.id));
-    assert.ok(declarer(c.id).ok);
-    const hp = a.pv;
-    const res = moba ? m.rpgMobaResoudreAttaqueIndividuelle(d, cote) : mode === 'pvp'
-      ? rpgPvpAppliquer(d, adv, { type: 'bloquer', blocages: {} }) : solo.rpgResoudreAttaqueIndividuelleClassique(d, cote);
-    assert.ok(res.ok, JSON.stringify(res));
+    assert.ok(!choix().cibles.includes(c.id));
+    assert.equal(e.rpgPeutAttaquer(a), false, 'Défenseur reste non attaquant même prêt');
+    assert.equal(declarer(c.id).ok, false);
     actualiser();
-    assert.equal(c.pv, 10 - a.atk);
-    assert.equal(a.pv, hp, 'une cible de mêlée ne riposte pas au tir');
+    assert.equal(c.pv, 10);
+    assert.ok(!a.attaquee, 'un refus ne consomme aucune attaque');
     if (moba) assert.ok(m.rpgMobaPlacementCoherent(d));
   });
 }
 
-for (const cote of ['joueur', 'sorcier']) for (const [id] of cartes) test(`${cote} ${id} : tir diagonal en Duel à lignes`, () => {
+for (const cote of ['joueur', 'sorcier']) for (const [id] of cartes) test(`${cote} ${id} : attaque diagonale interdite en Duel à lignes`, () => {
   const adv = cote === 'joueur' ? 'sorcier' : 'joueur';
   const d = e.rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], pvp: true, modeMana: 'essai', lignes: true, joueurCouleurs: [...new Set(['sable', cardById(id).element])], sorcierCouleurs: [...new Set(['sable', cardById(id).element])], rng: () => .99 });
   Object.assign(d, { numeroTour: 10, premierTour: false, manaEssaiDemarre: true, mulliganFait: { joueur: true, sorcier: true } });
@@ -112,9 +109,9 @@ for (const cote of ['joueur', 'sorcier']) for (const [id] of cartes) test(`${cot
   };
   const a = poser(cote, id, 1), c = poser(adv, 'chien-du-guet', 0);
   d.tour = cote;
-  assert.ok(solo.rpgCiblesIndividuellesClassique(d, cote, a.id).cibles.includes(c.id));
-  assert.ok(solo.rpgDeclarerAttaqueIndividuelleClassique(d, cote, a.id, c.id).ok);
-  assert.ok(solo.rpgResoudreAttaqueIndividuelleClassique(d, cote).ok);
+  assert.ok(!solo.rpgCiblesIndividuellesClassique(d, cote, a.id).cibles.includes(c.id));
+  assert.equal(solo.rpgDeclarerAttaqueIndividuelleClassique(d, cote, a.id, c.id).ok, false);
+  assert.ok(!a.attaquee);
 });
 
 for (const moba of [false, true]) test(`${moba ? 'Conquête' : 'Duel'} : le Tercio ne reçoit Blocage qu’en mode défense`, () => {
