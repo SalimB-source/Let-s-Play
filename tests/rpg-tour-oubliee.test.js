@@ -284,7 +284,7 @@ test('la rampe monte sans trou : puissances, IA, pactes et primes croissantes', 
   const puissances = tour.etages.map((etage) => etage.puissance);
   assert.deepEqual(puissances, [4, 5, 7, 9, 12, 16], 'la pente est celle du dossier 23');
   const primes = tour.etages.map((etage) => recompenseEtage(etage.id, { premiere: true }));
-  assert.deepEqual(primes, [60, 70, 90, 120, 180, 1500], 'la prime du sommet écrase les autres');
+  assert.deepEqual(primes, [12, 14, 16, 18, 20, 30], 'le sommet reste mieux payé sans offrir plusieurs boosters');
   for (let i = 1; i < primes.length; i += 1) {
     assert.ok(primes[i] > primes[i - 1], `prime croissante à l’étage ${i + 1}`);
     assert.ok(puissances[i] > puissances[i - 1], `puissance croissante à l’étage ${i + 1}`);
@@ -467,27 +467,27 @@ test('la tour a deux tables : le cimetière des noms effacés, et la Fosse', () 
 });
 
 test('le barème de l’étage remplace le barème global, sans toucher aux autres tours', () => {
-  assert.equal(recompenseEtage('oubliee-6', { premiere: true }), 1500);
-  assert.equal(recompenseEtage('oubliee-6', { premiere: false }), 80);
-  assert.equal(recompenseEtage('oubliee-1', { premiere: true }), 60);
+  assert.equal(recompenseEtage('oubliee-6', { premiere: true }), 30);
+  assert.equal(recompenseEtage('oubliee-6', { premiere: false }), 5);
+  assert.equal(recompenseEtage('oubliee-1', { premiere: true }), 12);
   assert.equal(recompenseEtage('listes-1', { premiere: true }), GAINS.etagePremiere, 'les autres étages gardent GAINS');
   assert.equal(recompenseEtage('etage-inconnu', { premiere: false }), GAINS.etageRejoue);
-  assert.equal(butinDeTour('tour-oubliee'), 600);
+  assert.equal(butinDeTour('tour-oubliee'), 30);
   assert.equal(butinDeTour('tour-du-souk'), GAINS.tourTerminee);
 
-  assert.equal(creditsDeVictoire({ mode: 'histoire', premiere: true, etageId: 'oubliee-6' }), 1500);
-  assert.equal(creditsDeVictoire({ mode: 'histoire', premiere: false, etageId: 'oubliee-6' }), 80);
+  assert.equal(creditsDeVictoire({ mode: 'histoire', premiere: true, etageId: 'oubliee-6' }), 30);
+  assert.equal(creditsDeVictoire({ mode: 'histoire', premiere: false, etageId: 'oubliee-6' }), 5);
   const evenement = normaliserEvenementDuel({
     type: 'duel-gagne', mode: 'histoire', etageId: 'oubliee-6', tourId: 'tour-oubliee', premiere: true,
   });
-  assert.equal(creditsDeLEvenement(evenement), 1500, 'l’événement porte l’étage jusqu’au barème');
+  assert.equal(creditsDeLEvenement(evenement), 30, 'l’événement porte l’étage jusqu’au barème');
 });
 
 test('le butin de la Tour Oubliée ne tombe qu’une fois', () => {
   const vide = normaliserPortefeuille(portefeuilleVide());
   const paiement = reclamerButinTour(vide, 'tour-oubliee');
   assert.equal(paiement.ok, true);
-  assert.equal(paiement.gain, 600);
+  assert.equal(paiement.gain, 30);
   const encore = reclamerButinTour(paiement.portefeuille, 'tour-oubliee');
   assert.equal(encore.ok, false);
   assert.equal(encore.raison, 'deja-payee');
@@ -495,7 +495,7 @@ test('le butin de la Tour Oubliée ne tombe qu’une fois', () => {
 
   const gains = gainsDeTour('tour-oubliee', { etagesVaincus: RPG_TOUR_OUBLIEE.etages.map((e) => e.id) });
   assert.equal(gains.complete, true);
-  assert.equal(gains.total, 60 + 70 + 90 + 120 + 180 + 1500 + 600);
+  assert.equal(gains.total, 12 + 14 + 16 + 18 + 20 + 30 + 30);
   assert.equal(gains.dejaGagne, gains.total - butinDeTour('tour-oubliee'), 'le butin reste à réclamer');
 });
 

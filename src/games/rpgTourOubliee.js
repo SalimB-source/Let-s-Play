@@ -539,7 +539,7 @@ export const RPG_TOUR_OUBLIEE_DECKS = {
  *   sources de mana offertes, cartes de départ supplémentaires et bouclier
  *   initial. Tout est affiché sur la fiche d'étage — aucune triche cachée.
  * - `recompense` remplace le barème global pour cet étage : la première
- *   victoire contre L'Oublié paie 1 500 crédits, le rejeu 80.
+ *   victoire contre L'Oublié paie 30 crédits, le rejeu 5.
  */
 export const RPG_TOUR_OUBLIEE = {
   id: 'tour-oubliee',
@@ -550,7 +550,7 @@ export const RPG_TOUR_OUBLIEE = {
   // doivent être vaincus (voir `etageEstDebloque` dans `rpgStory.js`).
   deblocage: { tour: 'tour-du-sablier-renverse' },
   // Le butin de la tour, versé une seule fois quand les six étages sont conquis.
-  butin: 600,
+  butin: 30,
   etages: [
     {
       id: 'oubliee-1',
@@ -561,7 +561,7 @@ export const RPG_TOUR_OUBLIEE = {
       puissance: 4,
       ia: { niveau: 'normale', style: 'prudent' },
       atouts: null,
-      recompense: { premiere: 60, rejoue: 10 },
+      recompense: { premiere: 12, rejoue: 2 },
       note: 'La Horde à l’état pur : des communes et des inhabituelles, aucune figure. Étage d’entrée — on y apprend que ces morts reviennent en nombre.',
     },
     {
@@ -573,7 +573,7 @@ export const RPG_TOUR_OUBLIEE = {
       puissance: 5,
       ia: { niveau: 'normale', style: 'agressif' },
       atouts: { main: 1 },
-      recompense: { premiere: 70, rejoue: 10 },
+      recompense: { premiere: 14, rejoue: 2 },
       note: 'Le vol de vie commence à punir chaque échange manqué. Elle arrive avec une carte de plus en main : le premier contact se paie.',
     },
     {
@@ -585,7 +585,7 @@ export const RPG_TOUR_OUBLIEE = {
       puissance: 7,
       ia: { niveau: 'veilleur', style: 'agressif' },
       atouts: null,
-      recompense: { premiere: 90, rejoue: 15 },
+      recompense: { premiere: 16, rejoue: 3 },
       note: 'Les rares entrent. Bou Jeloud donne +1/+0 à toute la meute : laisser une créature en vie un tour de trop coûte la table. L’IA passe en Veilleur.',
     },
     {
@@ -597,7 +597,7 @@ export const RPG_TOUR_OUBLIEE = {
       puissance: 9,
       ia: { niveau: 'veilleur', style: 'controle' },
       atouts: { mana: 1 },
-      recompense: { premiere: 120, rejoue: 20 },
+      recompense: { premiere: 18, rejoue: 3 },
       note: 'Elle ouvre avec un mana d’avance, gèle et empêche les blocages, puis exile ce qui dépasse. Le contrôle est total : il faudra tuer avant de poser.',
     },
     {
@@ -609,7 +609,7 @@ export const RPG_TOUR_OUBLIEE = {
       puissance: 12,
       ia: { niveau: 'sablier', style: 'equilibre' },
       atouts: { pv: 4, mana: 1 },
-      recompense: { premiere: 180, rejoue: 30 },
+      recompense: { premiere: 20, rejoue: 4 },
       note: 'Les trois tribus réunies et le meilleur cerveau du jeu. Quatre PV et un mana d’avance : la course est perdue d’avance si vous jouez petit.',
     },
     {
@@ -621,8 +621,8 @@ export const RPG_TOUR_OUBLIEE = {
       puissance: 16,
       ia: { niveau: 'oubliee', style: 'controle' },
       atouts: { pv: 12, mana: 1, main: 1, bouclier: 6 },
-      recompense: { premiere: 1500, rejoue: 80 },
-      note: '**boss** — quasi imbattable. 37 PV, un mana d’avance dès le premier tour, une carte de plus en main et un bouclier de 6 à briser avant de le toucher. Ses quatre mythiques effacent la table, exilent et reviennent en lambeaux. On ne le bat pas avec un bon deck : on le bat avec un deck parfait, et souvent au second essai. Prime : **1 500 crédits**, une seule fois.',
+      recompense: { premiere: 30, rejoue: 5 },
+      note: '**boss** — quasi imbattable. 37 PV, un mana d’avance dès le premier tour, une carte de plus en main et un bouclier de 6 à briser avant de le toucher. Ses quatre mythiques effacent la table, exilent et reviennent en lambeaux. On ne le bat pas avec un bon deck : on le bat avec un deck parfait, et souvent au second essai. Prime : **30 crédits**, une seule fois.',
     },
   ],
 };

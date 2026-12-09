@@ -88,7 +88,7 @@ test('un duel gagné paie selon le mode et le premier déblayage', () => {
   assert.equal(creditsDeLEvenement({ type: 'duel-gagne', mode: 'histoire', premiere: false }), GAINS.etageRejoue);
   assert.equal(creditsDeLEvenement({ type: 'duel-gagne', mode: 'inconnu' }), 0);
   assert.equal(GAINS.etagePremiere > GAINS.etageRejoue, true, 'le premier déblayage vaut plus que le rejeu');
-  assert.equal(GAINS.etageRejoue > GAINS.duelLibre, true, 'et le rejeu vaut plus qu’un duel libre');
+  assert.equal(GAINS.etageRejoue < GAINS.duelLibre, true, 'le rejeu d’un étage paie moins qu’un duel libre pour limiter le farm');
 });
 
 test('etage-deblaye ne paie pas : le duel a déjà payé', () => {
