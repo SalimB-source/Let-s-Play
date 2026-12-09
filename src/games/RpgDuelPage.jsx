@@ -1,3 +1,4 @@
+import RpgEffetArmeIcon from './RpgEffetArmeIcon.jsx';
 import RpgReponseAttaque from './RpgReponseAttaque.jsx';
 import { etatActionCreature } from './rpgEtatActionCreature.js';
 import './rpg-etat-action-creature.css';
@@ -3120,7 +3121,7 @@ export const DUREE_FERMETURE_MENU_ACTIONS = 150;
 
 // Hors de la carte et de ses rangées rognées : les deux boutons restent de
 // vraies commandes indépendantes, même sur une carte équipée ou animée.
-function MenuActionsCreature({ cardRef, carte, entiteId, sortie = false, onAttaquer, onActiver, onFermer, onEnvoyerCimetiere, onDefendre, defensePossible, peutAttaquer = true }) {
+function MenuActionsCreature({ cardRef, carte, entiteId, sortie = false, onAttaquer, onActiver, actionsArme = [], onFermer, onEnvoyerCimetiere, onDefendre, defensePossible, peutAttaquer = true }) {
   const infobulleId = useId();
   const infobulleCimetiereId = useId();
   const boutonEffetRef = useRef(null);
@@ -3204,6 +3205,9 @@ function MenuActionsCreature({ cardRef, carte, entiteId, sortie = false, onAttaq
         onClick={(event) => { event.stopPropagation(); onActiver(); }}>
         <span className="rpg-activation-bolt" aria-hidden="true"><RpgEclairActivation /></span>
       </button>}
+      {actionsArme.map(action => <button type="button" key={action.id} className="rpg-card__effet-btn rpg-card__effet-btn--arme"
+        aria-label={action.label} title={action.description ?? action.label} disabled={action.disabled}
+        onClick={event => { event.stopPropagation(); action.onActiver(); }}><RpgEffetArmeIcon /></button>)}
       {onDefendre && <button type="button" className="rpg-card__effet-btn rpg-card__effet-btn--defense" aria-label="Défendre" disabled={!defensePossible} title="Renonce à attaquer : 16 % de chances de gagner +2 DEF à chaque attaque subie, jusqu’au prochain tour. Indisponible au tour d’arrivée." onClick={(event) => { event.stopPropagation(); onDefendre(); }}><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22"><path fill="currentColor" d="M12 2 3 5v6c0 5.4 3.8 9.4 9 11 5.2-1.6 9-5.6 9-11V5zm0 3 6 2v4c0 3.8-2.3 6.6-6 8-3.7-1.4-6-4.2-6-8V7z"/></svg></button>}
       {onEnvoyerCimetiere && <button ref={boutonCimetiereRef} type="button" className="rpg-card__effet-btn rpg-card__effet-btn--cimetiere" aria-label={carte?.structure ? 'Envoyer la structure au cimetière' : carte?.kind === 'site' ? 'Envoyer le site au cimetière' : 'Envoyer la créature au cimetière'} aria-describedby={infoCimetiere ? infobulleCimetiereId : undefined} onMouseEnter={() => setInfoCimetiere(true)} onMouseLeave={() => setInfoCimetiere(false)} onFocus={() => setInfoCimetiere(true)} onBlur={() => setInfoCimetiere(false)} onClick={(event) => { event.stopPropagation(); onEnvoyerCimetiere(); }}>☠</button>}
       {infoCimetiere && onEnvoyerCimetiere && <InfobulleEffetActive id={infobulleCimetiereId} texte={carte?.structure ? `Envoyer la structure au cimetière : gagnez ${rpgOrSacrifice(carte)} pièces d’or.` : carte?.kind === 'site' ? 'Envoyer le site au cimetière : gagnez une pièce d’or.' : `Envoyer la créature au cimetière : gagnez ${rpgOrSacrifice(carte)} pièce${rpgOrSacrifice(carte) > 1 ? 's' : ''} d’or. Après avoir attaqué, elle ne peut plus être sacrifiée avant le début de son prochain tour.`} titre={null} boutonRef={boutonCimetiereRef} hote={hote.closest('.rpg-battle') ?? hote.ownerDocument.body} />}
@@ -3275,6 +3279,7 @@ export function TableCard({
   // sur l'ancienne lecture (« peut attaquer » dans l'absolu).
   pretAAgir = null,
   activationDispo = false,
+  actionsArme = [],
   peutDeplacerGauche = false,
   peutDeplacerDroite = false,
   onDeplacerLateralement = null,
@@ -3344,7 +3349,7 @@ export function TableCard({
   const activationEnAttente = Boolean(activation && activation.effet?.type !== 'contresort' && rpgActivationAttendProchainTour(entite));
   // Les commandes sortent de la carte et de ses conteneurs rognés.
   const boutonEffetVisible = Boolean(!entite.attaquee && !entite.defensePreparee && !ascensionSelection && cote === 'joueur' && effetMenuOuvert
-    && ((activation && onActiver && activationDispo) || onEnvoyerCimetiere || onDefendre));
+    && ((activation && onActiver && activationDispo) || actionsArme.length > 0 || onEnvoyerCimetiere || onDefendre));
   // Fermeture animée : quand les commandes se referment — une action choisie,
   // Échap, un clic ailleurs — le menu reste affiché le temps de son repli.
   // L'horloge vit ici et non dans `MenuActionsCreature` : le menu n'est monté
@@ -3715,7 +3720,7 @@ export function TableCard({
   // leur consultation ne déclenche jamais l'action de combat du porteur.
   // Le statut Défenseur actuel masque l’attaque, y compris pour les anciennes
   // sauvegardes, mais pas pendant sa suspension temporaire.
-  const menuActions = (boutonEffetVisible || menuSortie) && <MenuActionsCreature cardRef={cardRef} carte={carte} entiteId={entite.id} sortie={menuSortie} peutAttaquer={!estDefenseur(entite) && !estEtourdie(entite) && !estSite && !entite.attaquee && !entite.mur && !carte?.mur && !entite.nePeutPasAttaquer && !carte?.nePeutPasAttaquer} onAttaquer={onAttaquerMenu ?? onClick} onActiver={activationDispo && activation && activation.effet?.type !== 'contresort' ? onActiver : null} onEnvoyerCimetiere={(!estEtourdie(entite) && !entite.attaquee && !rpgActivationAttendProchainTour(entite)) ? onEnvoyerCimetiere : null} onDefendre={onDefendre} defensePossible={defensePossible} onFermer={onFermerMenuEffet} />;
+  const menuActions = (boutonEffetVisible || menuSortie) && <MenuActionsCreature cardRef={cardRef} carte={carte} entiteId={entite.id} actionsArme={actionsArme} sortie={menuSortie} peutAttaquer={!estDefenseur(entite) && !estEtourdie(entite) && !estSite && !entite.attaquee && !entite.mur && !carte?.mur && !entite.nePeutPasAttaquer && !carte?.nePeutPasAttaquer} onAttaquer={onAttaquerMenu ?? onClick} onActiver={activationDispo && activation && activation.effet?.type !== 'contresort' ? onActiver : null} onEnvoyerCimetiere={(!estEtourdie(entite) && !entite.attaquee && !rpgActivationAttendProchainTour(entite)) ? onEnvoyerCimetiere : null} onDefendre={onDefendre} defensePossible={defensePossible} onFermer={onFermerMenuEffet} />;
   const empreinte = caseEssai && largeurEntite(entite) > 1 && <span className="rpg-empreinte-large" aria-label={`Occupe ${largeurEntite(entite)} cases`} data-ligne={ligneDeCase(caseEssai - 1)} style={{ '--case-col': ((caseEssai - 1) % RPG_LIGNES_CASES) + 1, '--largeur-cases': largeurEntite(entite) }} />;
   const hote = cardRef.current?.closest('.rpg-battle') ?? cardRef.current?.ownerDocument?.body ?? null;
   const r = hote ? cardRef.current?.getBoundingClientRect() : null;
@@ -12699,6 +12704,20 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     force();
   };
 
+  const actionsArmePourCreature = (entite) => {
+    const arme = armeById(entite.arme?.carteId ?? '');
+    if (!arme?.activation || !monTour || phase || combatEntrant || cibleEnCours || defausseOuverte) return [];
+    const disponible = rpgPeutActiverArme(duel, 'joueur', entite.id);
+    const prix = arme.activation.compteurs ? `${arme.activation.compteurs} compteur(s) de sable` : arme.activation.cout ? `${arme.activation.cout} or` : 'gratuit';
+    return rpgModesArme(duel, 'joueur', entite.id).map((mode, index) => ({
+      id: mode.id ?? `${arme.id}-${index}`,
+      label: `Activer l’effet de l’arme ${arme.name}${mode.label ? ` : ${mode.label}` : ''}`,
+      description: `${mode.description ?? arme.text} — ${prix}`,
+      disabled: !disponible,
+      onActiver: () => { setMenuEffetEntiteId(null); activerArmePorteur(entite, mode.id ? mode : null); },
+    }));
+  };
+
   /** La proie d'un mode d'arme est désignée : le Trait de sable tombe. */
   const resoudreActivationArme = (entite) => {
     const { entiteId, mode } = cibleArmeEnCours ?? {};
@@ -13491,7 +13510,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       resoudreCible(entite, 'joueur');
       return;
     }
-    if (cibleArmeEnCours && armeById(cibleArmeEnCours.armeId)?.activation?.effet?.degatsAdjacents) {
+    if (cibleArmeEnCours) {
       resoudreActivationArme(entite);
       return;
     }
@@ -13851,6 +13870,22 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       || cible.matches?.('.card-table, .card-row, .rpg-creature-slots, .rpg-hand, .rpg-hand-dock, .rpg-plateau-fond, .rpg-plateau-vignette, .rpg-plateau-moitie, .rpg-plateau-lisere')
       || cible.closest?.('.rpg-creature-slot.is-empty');
     if (!vide) return;
+    // Une sélection de capacité n'a encore rien payé ni annoncé. Nettoyer
+    // aussi le premier choix d'une capacité à deux cibles et son éventuelle zone.
+    if ((activationEnCours || activationZoneSource || cibleArmeEnCours) && !duel.activationFlashEnAttente
+      && !duel.effetCreatureEnAttente && !duel.arriveeEnAttente && !duel.renfortChoixEnAttente
+      && !duel.destructionsEnAttente?.length && !duel.boualemEnAttente && !duel.siteEnAttente
+      && !duel.defausseEnAttente && !sacrificeFx && !carteEnVol) {
+      const sourceId = activationEnCours ?? activationZoneSource;
+      setMenusActionsConsommes((anciens) => { const suivants = new Set(anciens); suivants.delete(sourceId); return suivants; });
+      setActivationEnCours(null);
+      setChampionActivationId(null);
+      setCibleArmeEnCours(null);
+      if (activationZoneSource) annulerZoneSort();
+      else { jouerSfx('annuler'); force(); }
+      masquerApercuSurvol();
+      return;
+    }
     if (annulerCarteMain()) return;
     if (!phase || combatEntrant || reponseActive || cibleEnCours || activationEnCours
       || cibleArmeEnCours || poseEnCours || zoneSortEnCours || sacrificeEnCours) return;
@@ -15739,6 +15774,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                       onLeaveHoverCard={quitterCarteSurvol}
                       ascensionSelection={selectionAscension.pourCreature(duel, 'sorcier', entite, reserveAscensionDisponible)}
                       activationDispo={proprietaire === 'joueur' && monTour && !phase && !cibleEnCours && !cibleAttaqueEnCours && !combatEntrant && !reponseActive && rpgPeutActiverCapacite(duel, 'joueur', entite.id)}
+                      actionsArme={proprietaire === 'joueur' ? actionsArmePourCreature(entite) : []}
                       onActiver={proprietaire === 'joueur' ? () => { consommerMenuActions(entite.id); activerCapacite(entite); } : null}
                       onDefendre={proprietaire === 'joueur' && monTour && !phase && !cibleEnCours && !cibleAttaqueEnCours && !combatEntrant && !reponseActive && cardById(entite.carteId)?.kind !== 'site' ? () => defendreCreature(entite) : null}
                       defensePossible={rpgPeutDefendre(duel, 'joueur', entite.id)}
@@ -15907,6 +15943,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                       activationDispo={Boolean(monTour && !phase && !cibleEnCours && !cibleAttaqueEnCours
                         && !combatEntrant && !reponseActive
                         && (activationEnCours === entite.id || rpgPeutActiverCapacite(duel, 'joueur', entite.id)))}
+                      actionsArme={actionsArmePourCreature(entite)}
                       onActiver={() => { consommerMenuActions(entite.id); activerCapacite(entite); }}
                       onDefendre={monTour && !phase && !cibleEnCours && !cibleAttaqueEnCours && !combatEntrant && !reponseActive && proprietaire === 'joueur' && cardById(entite.carteId)?.kind !== 'site' ? () => defendreCreature(entite) : null}
                       defensePossible={rpgPeutDefendre(duel, 'joueur', entite.id)}
@@ -16396,36 +16433,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                     Renoncer
                   </button>
                 )}
-                {monTour && !phase && !combatEntrant && !cibleEnCours && !defausseOuverte && duel.joueur.creatures
-                  .filter((entite) => armeById(entite.arme?.carteId ?? '')?.activation)
-                  .flatMap((entite) => {
-                    const carteArme = armeById(entite.arme.carteId);
-                    const compteurs = Math.max(0, Number(carteArme.activation.compteurs) || 0);
-                    const dispo = rpgPeutActiverArme(duel, 'joueur', entite.id);
-                    const prix = compteurs
-                      ? `${compteurs} compteur${compteurs > 1 ? 's' : ''} de sable`
-                      : 'sans coût de mana';
-                    // Un bouton par mode : la Jitte d’Amayas en propose trois,
-                    // le Bâton des citernes un seul (sans libellé).
-                    return rpgModesArme(duel, 'joueur', entite.id).map((mode) => {
-                      const enCours = cibleArmeEnCours?.entiteId === entite.id
-                        && cibleArmeEnCours?.mode === mode.id;
-                      return (
-                        <button
-                          key={`${entite.id}-${mode.id ?? 'seul'}`}
-                          type="button"
-                          className="rpg-btn rpg-btn--activation"
-                          aria-pressed={enCours}
-                          disabled={!dispo}
-                          aria-label={`Activer ${carteArme.name}, portée par ${entite.name}, pour ${prix}${mode.label ? ` : ${mode.label}, ${mode.description ?? ''}` : ''}`}
-                          onClick={() => activerArmePorteur(entite, mode.id ? mode : null)}
-                        >
-                          {compteurs || carteArme.activation.cible ? '⚔' : '🐍'} {carteArme.name}{mode.label ? ` · ${mode.label}` : ''}
-                          {' '}({entite.activationArmeUtilisee ? 'déjà utilisé' : '1 fois par créature'})
-                        </button>
-                      );
-                    });
-                  })}
+
               </div>
             </div>
             {fenetreSort && !apercuAnnonceOuvert && (

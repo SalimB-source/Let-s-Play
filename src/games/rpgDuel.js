@@ -33,7 +33,7 @@ import { rpgMobaConditionImprimee, MOBA_EMBUSCADES_IMPRIMEES, rpgCandidatsCoutIn
 /**
  * Le duel de sorciers — moteur « façon Magic » des règles v3.
  *
- * Règles : la partie commence avec une main de 4 cartes et une table vide
+ * Règles : la partie commence avec une main de 3 cartes et une table vide
  * dans tous les modes (voir aussi `rpgManaEssai.js`).
  * Les terrains produisent du mana coloré. Seules les créatures avec Rapidité
  * peuvent attaquer dès leur arrivée ; les attaquants sont déclarés avant le combat et le défenseur
@@ -104,7 +104,7 @@ export const RPG_PV_JOUEUR = 25;
 export const RPG_PV_SORCIER_BASE = 25;
 export const RPG_PV_SORCIER_PAR_PUISSANCE = 0;
 export const RPG_PV_PLAFOND = null;
-export const RPG_MAIN_DEPART = 4;
+export const RPG_MAIN_DEPART = 3;
 /**
  * Esquive : chaque créature a 8 % de base, plus 8 % par source imprimée
  * ou accordée, contre les attaques et capacités hostiles de créatures :
@@ -619,7 +619,7 @@ export function rpgDeclencherBlocage(duel, cote, cible) {
 }
 
 /**
- * Nouveau duel : tables vides, 0 sable, puis chaque camp pioche 4 cartes.
+ * Nouveau duel : tables vides, 0 sable, puis chaque camp pioche 3 cartes.
  * `decks` : listes d'identifiants de cartes (créatures pour l'instant).
  * `sorcierIA` : profil de l'IA ({ niveau, style }) — voir rpgAI.js. Chaque
  * sorcier du mode Histoire peut porter le sien.
@@ -708,7 +708,7 @@ export function rpgNouveauDuel({ joueurDeck = [], sorcierDeck = [], joueurReserv
   // Témoin de la main de départ : le mulligan n'est légal que tant qu'elle est
   // intacte (et il la conserve, puisque l'on pioche autant qu'on écarte).
   duel.mainDepart = { joueur: duel.joueur.main.length, sorcier: duel.sorcier.main.length };
-  // Le premier joueur ne pioche pas de cinquième carte au tour 1. Son premier
+  // Le premier joueur ne pioche pas de quatrième carte au tour 1. Son premier
   // mana (même en mono) n'arrive qu'après les mulligans des deux camps.
 
   return duel;
@@ -945,11 +945,8 @@ function ouvrirDefausseEnAttente(duel, cote, restant, sourceCarteId = null, moti
   return duel.defausseEnAttente;
 }
 
-/** Cartes à défausser en fin de tour dans le mode sans terrains : au-delà de
- * six cartes en main, l'excédent part au cimetière. Hors essai, aucune limite
- * de fin de tour ne s'applique (la main classique n'est pas plafonnée ici). */
+/** Au-delà de six cartes en fin de tour, l’excédent est défaussé. */
 export function rpgExcesMainFinDeTour(duel, cote) {
-  if (duel?.modeMana !== RPG_MODE_MANA_ESSAI) return 0;
   const camp = duel?.[cote];
   if (!camp) return 0;
   return Math.max(0, camp.main.length - RPG_MANA_ESSAI_MAIN_MAX);
@@ -9126,8 +9123,8 @@ function resoudreAttachementArme(duel, cote, carte, cible, porteurCree = false) 
 export function rpgCiblesArmeLegales(duel, cote, entiteId) {
   const porteur = duel?.[cote]?.creatures.find(e => e.id === entiteId);
   const carte = armeCarteDe(porteur);
-  if (!['tous', 'ennemi'].includes(carte?.activation?.cible)) return [];
-  const camps = carte.activation.cible === 'tous' ? [cote, autre(cote)] : [autre(cote)];
+  if (!['tous', 'ennemi', 'allie'].includes(carte?.activation?.cible)) return [];
+  const camps = carte.activation.cible === 'tous' ? [cote, autre(cote)] : carte.activation.cible === 'allie' ? [cote] : [autre(cote)];
   return camps.flatMap(camp => duel[camp].creatures
     .filter(e => !siteProtege(e) && !rpgEstProtegee(e, cardColors(carte))
       && (!duel.moba || mobaPartageVoie(duel.moba, porteur.mobaLane, e.mobaLane)))

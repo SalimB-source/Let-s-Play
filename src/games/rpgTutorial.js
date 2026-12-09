@@ -157,7 +157,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="hand"]',
         eyebrow: 'ÉTAPE 1 · VOTRE MAIN',
         title: 'Vos cartes, vos options',
-        text: 'Votre main de départ contient quatre cartes. Les cartes jouables s’allument d’un halo. Le coût imprimé de chaque carte se paie en pièces d’or. Vous gagnez 1 pièce au début de chacun de vos tours et conservez celles qui restent. La main ne peut pas dépasser six cartes à la fin de votre tour.',
+        text: 'Votre main de départ contient trois cartes. Les cartes jouables s’allument d’un halo. Le coût imprimé de chaque carte se paie en pièces d’or. Vous gagnez 1 pièce au début de chacun de vos tours et conservez celles qui restent. La main ne peut pas dépasser six cartes à la fin de votre tour.',
         nextLabel: 'Comprendre l’invocation',
         side: 'top',
       },

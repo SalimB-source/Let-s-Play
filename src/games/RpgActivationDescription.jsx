@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { carteEstArme } from './rpgCards.js';
 import { texteActivation, texteActivationCourte } from './rpgActivationTexte.js';
 import RpgEclairActivation from './RpgEclairActivation.jsx';
 import RpgSpiraleReponse from './RpgSpiraleReponse.jsx';
@@ -14,7 +15,9 @@ export function RpgActivationDescription({ carte, epuisee = false, enAttente = f
   const aideOuverte = aideOuvertePour === cleCarte;
   const aideId = useId();
   const texte = texteActivation(carte);
-  if (!texte) return null;
+  // Les armes impriment déjà toutes leurs règles d’activation dans leur texte.
+  // Ne pas les réimprimer dans un second encadré.
+  if (!texte || carteEstArme(carte)) return null;
   const reponse = carte.activation.effet?.type === 'contresort';
   const explication = [compact && texte, reponse && EXPLICATION_EFFET_REPONSE].filter(Boolean).join(' ');
   const labelAide = compact ? `Détails de ${carte.activation.nom ?? 'l’effet activé'}` : 'Comment fonctionne l’effet-réponse ?';
