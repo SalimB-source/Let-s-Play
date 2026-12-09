@@ -187,7 +187,7 @@ const dossiers = [
 ].map(([title, description, route, keywords, videoId]) => ({ type: 'dossier', title, description, route, keywords, image: youTubeThumbUrl(videoId, 'hq') }));
 
 const dzDev = [
-  ['Dz Game Dev — développeurs de jeux vidéo algériens', 'Le répertoire des studios et créateurs algériens du jeu vidéo, avec HicoSoft Studio en premier portrait.', '/dz-dev', 'dz game dev algérie algérien studio développeurs créateurs jeux vidéo gamedev', `${base}hicosoft-studio-lets-play.jpg`],
+  ['Dz Game Dev — développeurs de jeux vidéo algériens', 'Le répertoire des studios, créateurs et communautés algériens du jeu vidéo : Jana Games, Ahras Studio, Xerise, HicoSoft Studio, Dztfix Studio et Micro Club / AGC.', '/dz-dev', 'dz game dev algérie algérien studio développeurs créateurs jeux vidéo gamedev jana games ahras xerise hicosoft dztfix micro club agc usthb algeria game challenge', `${base}hicosoft-studio-lets-play.jpg`],
   ['HicoSoft Studio, studio de jeux vidéo algérien', 'Portrait du studio basé à Alger, de son projet annoncé Eulogy: Cries of War et du reportage Let’s Play.', '/dz-dev/hicosoft', 'hicosoft algérie alger chéraga studio jeux vidéo eulogy cries of war amazigh unreal engine goya', `${base}hicosoft-studio-lets-play.jpg`],
 ].map(([title, description, route, keywords, image]) => ({ type: 'dossier', title, description, route, keywords, image }));
 
