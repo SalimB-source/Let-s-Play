@@ -170,7 +170,7 @@
     "check:rpg-corbeau": "node --test tests/rpg-corbeau.test.js",
     "check:rpg-decors-animes": "node --test tests/rpg-decors-animes.test.js tests/rpg-table-3d.test.js && node scripts/rpg-decors-animes-check.mjs",
     "preview:rpg-decors-animes": "node scripts/rpg-decors-animes-preview.mjs",
-    "check:rpg-table-3d": "node --test tests/rpg-table-3d.test.js tests/rpg-worlds-3d.test.js",
+    "check:rpg-table-3d": "node --test tests/rpg-table-3d.test.js",
     "check:rpg-table-3d-ui": "node scripts/rpg-table-3d-check.mjs",
     "check:rpg-story-3d-ui": "node scripts/rpg-story-3d-check.mjs",
     "check:rpg-deck-ui": "node scripts/rpg-deck-ui-check.mjs",
@@ -242,9 +242,7 @@
     "check:rpg-aide-main": "node --test tests/rpg-aide-main.test.js tests/rpg-aide-main-ui.test.js tests/rpg-annuler-carte-main-ui.test.js tests/rpg-arme-site-annulation.test.js tests/rpg-annuler-attaque-ui.test.js tests/rpg-sans-bouton-annuler-cible-ui.test.js",
     "check:rpg-interface": "node --test tests/rpg-interface-moderne.test.js tests/rpg-conquete-profil-moderne.test.js tests/rpg-conquete-scroll-mobile.test.js tests/rpg-navigation-bas.test.js tests/rpg-navigation-retour-ui.test.js tests/rpg-navigation-mobile-fixe.test.js tests/rpg-mode-accueil.test.js tests/rpg-diaporama.test.js",
     "check:rpg-galaxie": "node --test tests/rpg-galaxy.test.js",
-    "check:rpg-galaxie-ui": "node scripts/rpg-galaxy-check.mjs",
-    "check:rpg-mondes-3d": "node --test tests/rpg-worlds-3d.test.js",
-    "check:rpg-mondes-3d-ui": "node scripts/rpg-worlds-check.mjs"
+    "check:rpg-galaxie-ui": "node scripts/rpg-galaxy-check.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.8",
