@@ -84,6 +84,7 @@ const Dossiers = lazy(() => import('./pages/Dossiers'));
 const DossierPage = lazy(() => import('./pages/DossierPage'));
 const DzDev = lazy(() => import('./pages/DzDev'));
 const DzDevHicosoft = lazy(() => import('./pages/DzDevHicosoft'));
+const DzDevArticle = lazy(() => import('./pages/DzDevArticle'));
 const Search = lazy(() => import('./pages/Search'));
 const QuizzesPage = lazy(() => import('./quizzes/QuizzesPage'));
 const QuizPage = lazy(() => import('./quizzes/QuizPage'));
@@ -270,6 +271,10 @@ function App() {
             <Route path="/dossiers" element={<Dossiers />} />
             <Route path="/dz-dev" element={<DzDev />} />
             <Route path="/dz-dev/hicosoft" element={<DzDevHicosoft />} />
+            {/* Portraits génériques (slug → dzDevArticlesData.js) : les slugs
+                statiques ci-dessus restent prioritaires ; un slug inconnu
+                redirige vers l’annuaire (DzDevArticle rend Navigate). */}
+            <Route path="/dz-dev/:slug" element={<DzDevArticle />} />
             <Route path="/dossiers/pourquoi-les-souls" element={<DossierPage slug="pourquoi-les-souls" />} />
             <Route path="/dossiers/goya-hicosoft" element={<DossierPage slug="goya-hicosoft" />} />
             <Route path="/dossiers/games-comic-con-dzair" element={<DossierPage slug="games-comic-con-dzair" />} />
