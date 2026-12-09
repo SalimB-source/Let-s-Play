@@ -1118,11 +1118,11 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'archere-viking-du-givre', distance: true, name: 'Archère viking du givre', element: 'neige',
-    activation: { nom: 'Salve de givre', cible: 'aucune', uneFoisParMatch: true, zoneCarteId: 'archere-viking-du-givre', effet: { type: 'degats', cible: 'toutes-creatures', amount: 1, exclutSites: true } },
+    activation: { nom: 'Salve de givre', cible: 'aucune', uneFoisParMatch: true, zoneCarteId: 'archere-viking-du-givre', effet: { type: 'degats', cible: 'toutes-creatures', amount: 1, exclutSites: true, gelChance: 0.16 } },
     cost: 4, atk: 2, def: 5, rarity: 'inhabituelle',
     typeLine: 'Créature — Archère viking',
-    coupRapide: true, gelCombatChance: 0.08,
-    text: 'Attaque ciblée — Si elle attaque et qu’une créature adverse est en jeu, elle doit en viser une : elle lui inflige ses dégâts sans riposte, avec 8 % de chances de rater. Sinon, elle peut attaquer le sorcier avec 100 % de chances de toucher. Avant les dégâts de combat : 8 % de chances de geler chaque créature adverse qu’elle combat.',
+    gelCombatChance: 0.16,
+    text: 'Avant les dégâts de combat : 16 % de chances de geler chaque créature adverse qu’elle combat.',
     flavor: 'Ses flèches portent le froid des longs hivers.',
   },
   {

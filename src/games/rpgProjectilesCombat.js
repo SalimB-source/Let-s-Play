@@ -1,3 +1,12 @@
+/** Une Salve descend du ciel vers chaque case, quel que soit le camp.
+ * Les autres projectiles gardent leur trajectoire depuis le lanceur. */
+export function trajectoireProjectile(variante, source, cible, facteur = 1) {
+  const depart = variante === 'fleches-glace' ? { x: cible.x - 24, y: cible.y - 140 } : source;
+  const dx = (cible.x - depart.x) * facteur;
+  const dy = (cible.y - depart.y) * facteur;
+  return { x: depart.x, y: depart.y, dx, dy, angle: Math.atan2(dy, dx) * 180 / Math.PI };
+}
+
 /** Géométrie figée avant résolution : les cibles mortes restent joignables. */
 export function projectilesCombat(animations, instantane, positionsSources = []) {
   return animations.filter((a) => a.type === 'projectile-combat').flatMap((a) => {
@@ -7,11 +16,9 @@ export function projectilesCombat(animations, instantane, positionsSources = [])
       ? instantane.avatarRects?.[a.cible.cote]
       : instantane.find((e) => e.entityId === a.cible?.entiteId);
     if (!source || !cible) return [];
-    const x = source.left + source.width / 2;
-    const y = source.top + source.height / 2;
-    const dx = cible.left + cible.width / 2 - x;
-    const dy = cible.top + cible.height / 2 - y;
-    return [{ id: a.id, variante: a.variante, x, y, dx, dy,
-      angle: Math.atan2(dy, dx) * 180 / Math.PI }];
+    return [{ id: a.id, variante: a.variante,
+      ...trajectoireProjectile(a.variante,
+        { x: source.left + source.width / 2, y: source.top + source.height / 2 },
+        { x: cible.left + cible.width / 2, y: cible.top + cible.height / 2 }) }];
   });
 }

@@ -1,3 +1,4 @@
+import RpgProjectileCombat from './RpgProjectileCombat.jsx';
 import RpgEffetArmeIcon from './RpgEffetArmeIcon.jsx';
 import RpgReponseAttaque from './RpgReponseAttaque.jsx';
 import { rpgChoisirCibleReponseAttaque } from './rpgDuel.js';
@@ -1866,7 +1867,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     <div className="moba__battlefield" ref={terrainRef}>
     <RpgLiensDefenseur surfaceRef={terrainRef} attractions={attractions} />
     <RpgAmbiancePlateau plateau={plateauMoba.id} />
-    {Object.entries(projectilesVisuels).map(([id, tir]) => <span key={id} className={`rpg-projectile-combat rpg-projectile-combat--${tir.variante}`} data-moba-projectile={tir.variante} aria-hidden="true" style={{ left: tir.x, top: tir.y, '--tir-dx': `${tir.dx}px`, '--tir-dy': `${tir.dy}px`, '--tir-angle': `${tir.angle}deg` }}><span className="rpg-projectile-combat__tete" /></span>)}
+    {Object.entries(projectilesVisuels).map(([id, tir]) => <RpgProjectileCombat key={id} tir={tir} moba />)}
     {Object.entries(signaturesVisuelles).map(([id, effet]) => {
       const Composant = effet.type === 'feu' ? rendu?.RoueDeFeu : effet.type === 'sable' ? rendu?.TempeteSable : rendu?.EclairDuMarteau;
       return Composant ? <Composant key={id} effet={effet} /> : null;
