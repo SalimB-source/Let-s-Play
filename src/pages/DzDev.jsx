@@ -13,6 +13,8 @@ function Arrow() {
  * algérien. Une seule source de vérité : le compte du hero, le libellé de la
  * section et la grille découlent de cette liste.
  * `to` = lien interne (portrait sur le site), `href` = lien externe.
+ * `image` / `imageAlt` : vignette réelle tirée du site, du jeu ou de
+ * l'événement de chaque acteur (aucun visuel généré).
  */
 const ACTORS = [
   {
@@ -20,6 +22,8 @@ const ACTORS = [
     type: 'STUDIO · SÉTIF',
     description:
       'Fondé en 2014 par Seifeddine Wassim Haddar. Acteur historique de la scène indépendante algérienne.',
+    image: `${base}images/dz-dev/jana-games.webp`,
+    imageAlt: 'Vignette du jeu Shadowstalk de Jana Games',
     href: 'https://jana.games/',
     linkLabel: 'VISITER LE SITE',
   },
@@ -28,6 +32,8 @@ const ACTORS = [
     type: 'STUDIO · ALGÉRIE',
     description:
       'Fondé par Fatma Meheni, productrice formée à Isart Digital, avec une ambition de production et d’édition de jeux vidéo à identité culturelle algérienne.',
+    image: `${base}images/dz-dev/ahras-studio.jpg`,
+    imageAlt: 'Fatma Meheni, fondatrice d’Ahras Studio, sur le plateau d’AL24 News',
     href: 'https://www.lexpressiondz.com/culture/notre-mission-est-d-editer-des-jeux-video-made-in-algeria-392469',
     linkLabel: 'LIRE L’ARTICLE',
   },
@@ -36,6 +42,8 @@ const ACTORS = [
     type: 'STUDIO INDÉPENDANT · ALGÉRIE',
     description:
       'Studio indépendant cité parmi les acteurs algériens du jeu vidéo, actif sur PC et mobile.',
+    image: `${base}images/dz-dev/xerise.png`,
+    imageAlt: 'BIVERSE, un jeu du studio Xerise',
     href: 'https://www.xerise.net/',
     linkLabel: 'VISITER LE SITE',
   },
@@ -44,6 +52,8 @@ const ACTORS = [
     type: 'STUDIO INDÉPENDANT · ALGÉRIE',
     description:
       'Studio indépendant basé en Algérie, actif sur les jeux et les assets pour mobile, PC et console.',
+    image: `${base}images/dz-dev/hicosoft-studio.jpg`,
+    imageAlt: 'Affiche du jeu Eulogy: Cries of War de HicoSoft Studio',
     to: '/dz-dev/hicosoft',
     linkLabel: 'LIRE LE PORTRAIT',
   },
@@ -52,6 +62,8 @@ const ACTORS = [
     type: 'STUDIO · ALGÉRIE',
     description:
       'Développeur algérien actif sur PC, avec une expérience de distribution sur catalogue.',
+    image: `${base}images/dz-dev/dztfix-studio.jpg`,
+    imageAlt: 'Key art d’un jeu du studio Dztfix',
     href: 'https://dztfix.com/',
     linkLabel: 'VISITER LE SITE',
   },
@@ -60,6 +72,8 @@ const ACTORS = [
     type: 'COMMUNAUTÉ & GAME JAM · USTHB, ALGER',
     description:
       'Communauté étudiante de l’USTHB et organisatrice de l’Algeria Game Challenge — formation et mise en réseau des jeunes créateurs.',
+    image: `${base}images/dz-dev/micro-club-agc.jpg`,
+    imageAlt: 'Bannière de l’Algeria Game Challenge, organisée par Micro Club / AGC à l’USTHB',
     href: 'https://agc.microclub.tech/',
     linkLabel: 'VISITER LE SITE',
   },
@@ -119,6 +133,9 @@ export default function DzDev() {
           {ACTORS.map((actor, index) => {
             const content = (
               <>
+                <span className="dzdev-actor-image">
+                  <img src={actor.image} alt={actor.imageAlt} loading="lazy" />
+                </span>
                 <span className="dzdev-actor-top">
                   <b className="dzdev-actor-index">{String(index + 1).padStart(2, '0')}</b>
                   <span className="dzdev-actor-type">{actor.type}</span>
