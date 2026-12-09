@@ -19,7 +19,7 @@ test('pièces : ancrage, victimes retirées, piles, PvP, préférences et nettoy
   const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
   const root = createRoot(document.getElementById('root'));
   try {
-    const { GainsOr, useRpgGainsOr, positionGainOr, mesurerSourcesOr } = await vite.ssrLoadModule('/src/games/RpgGainsOr.jsx');
+    const { GainsOr, useRpgGainsOr, positionGainOr, mesurerSourcesOr, destinationGainOr } = await vite.ssrLoadModule('/src/games/RpgGainsOr.jsx');
     const { writeRpgReducedPref, writeRpgVitessePref } = await vite.ssrLoadModule('/src/games/rpgAnimations.js');
     const sons = [];
     const jouerSfx = (...args) => sons.push(args);
@@ -47,6 +47,13 @@ test('pièces : ancrage, victimes retirées, piles, PvP, préférences et nettoy
     assert.equal(sons.length, 2); assert.equal(coins().length, 2);
     const mort = document.querySelector('[data-or-source="victime"]');
     assert.equal(mort.style.left, '280px'); assert.equal(mort.style.top, '296px');
+    assert.equal(mort.dataset.orTrajet, 'compteur');
+    assert.equal(mort.style.getPropertyValue('--or-dx'), '-180px');
+    assert.equal(mort.style.getPropertyValue('--or-dy'), '339px');
+    assert.deepEqual(destinationGainOr(document.querySelector('main'), { cote: 'sorcier', origine: { type: 'creature' } }), { x: 200, y: 155 });
+    assert.equal(destinationGainOr(document.querySelector('main'), { cote: 'joueur', origine: { type: 'coffre' } }), null);
+    assert.equal(destinationGainOr(document.createElement('div'), { cote: 'joueur', origine: { type: 'creature' } }), null);
+
     await render(structuredClone(d), { visible: false });
     assert.equal(sons.length, 2); assert.equal(coins().length, 2, 'snapshot identique sans rejeu');
     await render(d, { actif: false }); assert.equal(coins().length, 0, 'désactivation immédiate');

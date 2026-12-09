@@ -72,7 +72,7 @@ import { SACRIFICE_ANIMATION, instantaneSansSacrificesAnimes } from './rpgSacrif
 import { instantanePrisesAnimation, prisesPourAnimation } from './rpgPrisesAnimation.js';
 import { sacrificesInvocation, invocationPossible, rpgInvocationSpecialeSurSonTour, rpgInvocationNormalePossible, retoursAuDeckInvocation, retourDeckPossible, retourDeckAdmissible, rpgNumeroTour } from './rpgInvocation.js';
 import { CardHourglass } from './CardHourglass.jsx';
-import { projectilesCombat } from './rpgProjectilesCombat.js';
+import { projectilesCombat, DUREE_PROJECTILES_COMBAT } from './rpgProjectilesCombat.js';
 import RpgFauchageArc from './RpgFauchageArc.jsx';
 import RpgSortZoneFx from './RpgSortZoneFx.jsx';
 import { animationsSortsZone, SORT_ZONE_ANIMATION_DUREE } from './rpgSortZoneAnimation.js';
@@ -11527,7 +11527,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         const ids = new Set(tirs.map((tir) => tir.id));
         const timer = window.setTimeout(() => {
           setProjectilesVisibles((courant) => courant.filter((tir) => !ids.has(tir.id)));
-        }, dureeAnimation(650));
+        }, dureeAnimation(DUREE_PROJECTILES_COMBAT));
         timersRef.current.push(timer);
       }, 0);
       timersRef.current.push(mesure);

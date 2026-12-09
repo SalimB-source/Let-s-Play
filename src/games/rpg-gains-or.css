@@ -55,3 +55,18 @@
 @media (prefers-reduced-motion: reduce) {
   .rpg-gain-or, .rpg-gain-or__bond, .rpg-gain-or__piece { animation: none; }
 }
+
+/* Le même gain et son même tintement : la pièce rejoint le compteur au lieu
+   de sauter une seconde fois. Le montant reste lisible à son point de départ. */
+.rpg-gain-or.is-collecting .rpg-gain-or__bond {
+  animation-name: rpg-or-collecte;
+}
+.rpg-gain-or.is-collecting .rpg-gain-or__bond::after {
+  content: ''; position: absolute; inset: 8%; border-radius: 50%;
+  box-shadow: 0 0 12px #ffdf80, 0 0 22px #ffd24b66;
+}
+@keyframes rpg-or-collecte {
+  0% { transform: translate(0, 0) scale(.7); }
+  25% { transform: translate(0, calc(-.5 * var(--or-saut, 68px))) scale(1.1); }
+  82%, 100% { transform: translate(var(--or-dx), var(--or-dy)) scale(.4); }
+}

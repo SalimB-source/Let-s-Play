@@ -1,3 +1,4 @@
+import { DUREE_PROJECTILES_COMBAT } from './rpgProjectilesCombat.js';
 import RpgProjectileCombat from './RpgProjectileCombat.jsx';
 import RpgEffetArmeIcon from './RpgEffetArmeIcon.jsx';
 import RpgReponseAttaque from './RpgReponseAttaque.jsx';
@@ -386,7 +387,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
   const [combatFx, setCombatFx] = useState({});
   const [retoursCombat, ajouterRetourCombat, effacerRetoursCombat] = useEffetsTemporairesMoba(1500);
   const [ripostesVisuelles, ajouterRipostes, effacerRipostes] = useEffetsTemporairesMoba(800);
-  const [projectilesVisuels, ajouterProjectiles, effacerProjectiles] = useEffetsTemporairesMoba(650);
+  const [projectilesVisuels, ajouterProjectiles, effacerProjectiles] = useEffetsTemporairesMoba(DUREE_PROJECTILES_COMBAT);
   const [signaturesVisuelles, ajouterSignatures, effacerSignatures] = useEffetsTemporairesMoba(1000);
   const [chocsVisuels, ajouterChocs, effacerChocs] = useEffetsTemporairesMoba(700);
   const [secousseEcran, ajouterSecousseEcran, effacerSecousseEcran] = useEffetsTemporairesMoba(900);
