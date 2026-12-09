@@ -119,6 +119,67 @@ export function trailerWatchUrl(id, playlistId) {
 }
 
 export const articleTrailers = {
+  // ---- Édition du 9 décembre 2026 ------------------------------------------
+  "riders-republic-switch-2-9-decembre": {
+      "label": "RIDERS REPUBLIC · NINTENDO SWITCH 2",
+      "meta": "UBISOFT · SORTIE DU 9 DÉCEMBRE",
+      "credit": "Miniature et bandes-annonces officielles : Ubisoft, « Riders Republic: Nintendo Switch 2 Announcement » publiée le 20 octobre 2026 et « Riders Republic: Season 21 Launch Trailer » publiée le 8 décembre 2026 sur la chaîne officielle de l’éditeur. © Ubisoft Entertainment. Vidéos promotionnelles, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "jVJoNF8RRqE",
+              "kind": "trailer",
+              "title": "Riders Republic: Nintendo Switch 2 Announcement",
+              "channel": "Ubisoft",
+              "note": "Bande-annonce d’annonce publiée le 20 octobre 2026 par la chaîne officielle d’Ubisoft : elle donne la date du 9 décembre et présente le jeu hors ligne, sans séquence jouée par notre rédaction.",
+              "verified": "09.12.2026"
+          },
+          {
+              "id": "CnmosNYLipI",
+              "kind": "trailer",
+              "title": "Riders Republic: Season 21 Launch Trailer",
+              "channel": "Ubisoft",
+              "note": "Bande-annonce de lancement de la saison 21, « Concrete x Powder », publiée le 8 décembre 2026 par la même chaîne officielle : elle ouvre l’année 6 du jeu, la veille de la sortie Switch 2.",
+              "verified": "09.12.2026"
+          }
+      ]
+  },
+  "arkheron-bonfire-fermeture-9-decembre": {
+      "label": "ARKHERON · FIN DE SERVICE",
+      "meta": "BONFIRE STUDIOS · 31 DÉCEMBRE",
+      "items": [],
+      "credit": "Visuel officiel d’Arkheron publié par Bonfire Studios. © Bonfire Studios. Illustration promotionnelle, pas une capture de notre rédaction.",
+      "pending": "Aucune vidéo officielle dédiée à la fermeture n’a été vérifiée à ce jour : Bonfire Studios a publié une lettre écrite, sans trailer d’adieu. La bande-annonce de lancement du jeu n’est pas présentée comme celle de cette annonce."
+  },
+  "cinema/maxton-hall-saison-3-final-9-decembre": {
+      "label": "MAXTON HALL · SAISON 3",
+      "meta": "PRIME VIDEO · DERNIÈRE SAISON",
+      "credit": "Miniature et bandes-annonces officielles : Prime Video, « Maxton Hall: Season 3 - Official Trailer | Prime Video » et « Maxton Hall Season 3 - Official Teaser | Prime Video », publiées sur la chaîne officielle du diffuseur. © 2026 Amazon Content Services LLC. Vidéos promotionnelles, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "DT_0VPfvDko",
+              "kind": "trailer",
+              "title": "Maxton Hall: Season 3 - Official Trailer | Prime Video",
+              "channel": "Prime Video",
+              "note": "Bande-annonce officielle publiée par Prime Video : elle annonce la dernière saison et sa première du 9 décembre, sans extrait de notre rédaction.",
+              "verified": "09.12.2026"
+          },
+          {
+              "id": "VoZ1bc0YUo0",
+              "kind": "teaser",
+              "title": "Maxton Hall Season 3 - Official Teaser | Prime Video",
+              "channel": "Prime Video",
+              "note": "Teaser officiel publié plus tôt par le même diffuseur : plus court, il pose le retour à Maxton Hall pour une dernière année.",
+              "verified": "09.12.2026"
+          }
+      ]
+  },
+  "tech/anthropic-usage-policy-cryptanalyse-8-decembre": {
+      "label": "ANTHROPIC · POLITIQUE D’USAGE",
+      "meta": "CLAUDE · GARDE-FOUS CYBER",
+      "items": [],
+      "credit": "Illustration éditoriale Let’s Play réalisée pour cet article, dans la charte du site. Aucun visuel fourni par Anthropic n’est utilisé.",
+      "pending": "Aucune vidéo officielle n’accompagne la mise à jour de la politique d’usage : Anthropic a publié un billet daté, sans trailer ni captation. L’annonce est donc illustrée par un schéma éditorial, pas par une démonstration."
+  },
 
   "gta-6-the-album-34-titres-20-novembre": {
     "label": "GTA VI: THE ALBUM",

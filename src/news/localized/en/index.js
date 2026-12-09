@@ -19,6 +19,14 @@ export const listings = {
     "category": "GAMING · ALIEN: ISOLATION 2",
     "readTime": "3 MIN READ"
   },
+  "/news/arkheron-bonfire-fermeture-9-decembre": {
+    "title": "ARKHERON",
+    "accent": "ONE LAST GOODBYE.",
+    "dek": "Bonfire Studios closes ten days after Arkheron’s early access: the servers stop on 31 December, purchases will be refunded, and the final update lands this 9 December.",
+    "imageAlt": "Official Arkheron visual: a long line of armoured warriors walks across a reflective floor, in front of the title “ARKHERON” in large white letters. © Bonfire Studios.",
+    "category": "GAMING · BONFIRE STUDIOS",
+    "readTime": "4 MIN READ"
+  },
   "/news/cherry-time-team-cherry-27-novembre": {
     "title": "CHERRY TIME",
     "accent": "SEA OF SORROW.",
@@ -98,6 +106,14 @@ export const listings = {
     "imageAlt": "Official The December Breeze visual published by Netflix: the four leads lying head to head on a patterned tile floor in 1950s dresses. © Netflix / Dynamo.",
     "category": "CINEMA & SERIES · NETFLIX",
     "readTime": "3 MIN READ"
+  },
+  "/news/cinema/maxton-hall-saison-3-final-9-decembre": {
+    "title": "MAXTON HALL",
+    "accent": "THE LAST BELL.",
+    "dek": "The third and final season of Maxton Hall arrives on Prime Video this 9 December: two episodes at the start, then two a week until the 23 December finale.",
+    "imageAlt": "Official season 3 still from Maxton Hall: Harriet Herbig-Matten and Damian Hardung, in uniform, in front of a stone archway at Marienburg. © 2026 Amazon Content Services LLC.",
+    "category": "CINEMA & SERIES · PRIME VIDEO",
+    "readTime": "4 MIN READ"
   },
   "/news/cinema/mike-ward-modeste-netflix-17-novembre": {
     "title": "MIKE WARD: MODEST",
@@ -459,6 +475,14 @@ export const listings = {
     "category": "GAMING · UBISOFT",
     "readTime": "3 MIN READ"
   },
+  "/news/riders-republic-switch-2-9-decembre": {
+    "title": "RIDERS REPUBLIC",
+    "accent": "OFFLINE, ANYWHERE.",
+    "dek": "Riders Republic launches on Nintendo Switch 2 this 9 December, five years after the other platforms, and the Nomad offline mode arrives the same day on every current device.",
+    "imageAlt": "Official Riders Republic visual: in the foreground a mountain biker jumps off a wooden ramp in a cloud of dust, while a snowboarder and a skier ride the snowy slopes, with the game logo at the top centre. © Ubisoft Entertainment.",
+    "category": "GAMING · UBISOFT",
+    "readTime": "4 MIN READ"
+  },
   "/news/silksong-sea-of-sorrow-11-decembre-29-novembre": {
     "title": "SILKSONG",
     "accent": "DECEMBER 11.",
@@ -498,6 +522,14 @@ export const listings = {
     "imageAlt": "Official illustration published by Anthropic on its newsroom for its November 2026 initial public offering. © Anthropic.",
     "category": "TECH · ARTIFICIAL INTELLIGENCE",
     "readTime": "3 MIN READ"
+  },
+  "/news/tech/anthropic-usage-policy-cryptanalyse-8-decembre": {
+    "title": "ANTHROPIC",
+    "accent": "NO BREAKING ANY MORE.",
+    "dek": "Anthropic now bans using Claude to break deployed cryptography: new safeguards on Opus 5.5, Fable 5.2 and Mythos 5.2, and a “Do Not Develop Cryptographic Attacks” section.",
+    "imageAlt": "Let’s Play editorial illustration for Anthropic’s usage policy update: a closed padlock and a key set aside, on a purple background, with the word “cryptanalysis”.",
+    "category": "TECH · ANTHROPIC",
+    "readTime": "4 MIN READ"
   },
   "/news/tech/app-store-connect-descripteurs-age-16-novembre": {
     "title": "APP STORE CONNECT",

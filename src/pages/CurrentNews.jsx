@@ -1,3 +1,4 @@
+import { dailyStories as stories20261209 } from '../news/daily/2026-12-09';
 import { dailyStories as stories20261208 } from '../news/daily/2026-12-08';
 import { dailyStories as stories20261207 } from '../news/daily/2026-12-07';
 import { dailyStories as stories20261206 } from '../news/daily/2026-12-06';
@@ -77,6 +78,7 @@ const stories = {
   // communes aux articles, aux cartes des hubs, à la une de l'accueil, à la
   // recherche et au SEO. Chaque édition vit dans son fichier
   // (src/news/daily/<date>.js) ; l'import nu désigne l'édition du jour.
+  ...stories20261209,
   ...stories20261208,
   ...stories20261207,
   ...stories20261206,
