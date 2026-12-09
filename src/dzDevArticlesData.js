@@ -44,9 +44,9 @@ export const DZ_DEV_ARTICLES = {
       { label: 'Plateformes', value: 'PC · Web · Mobile' },
     ],
     banner: {
-      src: 'images/dz-dev/jana-logo.jpg',
-      alt: 'Logo de Jana Games, studio fondé à Sétif en 2014.',
-      caption: 'Logo de Jana Games · jana.games',
+      src: 'images/dz-dev/jana-games.webp',
+      alt: 'Key art du jeu Shadowstalk de Jana Games : quatre figures mythologiques devant un temple.',
+      caption: 'Shadowstalk, en développement sous Unity · jana.games',
     },
     lead: 'Fondé le 13 août 2014 par Seifeddine Wassim Haddar, Jana Games (anciennement Jana Games Studios) est un studio indépendant basé à Sétif. Douze ans plus tard, le studio revendique une bibliothèque de titres originaux et une équipe de 2 à 10 personnes qui conçoit, programme et dessine ses jeux en interne — « qualité mieux que la réalité », comme le dit sa devise.',
     sections: [
@@ -162,9 +162,9 @@ export const DZ_DEV_ARTICLES = {
       { label: 'Plateformes', value: 'PC · Mobile · VR · AR' },
     ],
     banner: {
-      src: 'images/dz-dev/xerise-logo.png',
-      alt: 'Logo du studio Xerise.',
-      caption: 'Logo de Xerise · xerise.net',
+      src: 'images/dz-dev/xerise.png',
+      alt: 'BiVERSE, un jeu d’énigmes du studio Xerise : titre en pixels et sous-titre en arabe.',
+      caption: 'BiVERSE, développé sous Unity par Xerise · xerise.net',
     },
     lead: 'Xerise est un studio algérien fondé en 2015 à Alger par un groupe de jeunes créatifs issus de l’informatique et de l’ingénierie. Sur son site, le studio se décrit comme une équipe « de créatifs passionnés » qui mêle expertise technique et design pour fabriquer des jeux — et des expériences de marque.',
     sections: [
@@ -213,9 +213,9 @@ export const DZ_DEV_ARTICLES = {
       { label: 'Catalogue', value: '+120 assets' },
     ],
     banner: {
-      src: 'images/dz-dev/dztfix-logo.png',
-      alt: 'Wordmark de Dztfix Studio, game development studio.',
-      caption: 'Logo de Dztfix Studio · dztfix.com',
+      src: 'images/dz-dev/dztfix-studio.jpg',
+      alt: 'Key art coloré d’un jeu Dztfix : un chevalier et des créatures pixel devant un monument algérien.',
+      caption: 'Key art d’un jeu Dztfix · dztfix.com',
     },
     lead: 'Dztfix Studio est une startup algérienne qui résume sa promesse en une phrase : innover dans les jeux et applications intelligents, « avec une identité algérienne et une qualité mondiale ». Sur son site arabe, le studio se présente comme un atelier à trois entrées — jeux, assets numériques, anime et VFX — doublé d’une académie de formation.',
     sections: [

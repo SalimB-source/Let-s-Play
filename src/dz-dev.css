@@ -28,6 +28,9 @@
    les titres visibles sur les visuels carrés comme sur les key arts 16/9. */
 .dzdev-actor-image{display:block;width:calc(100% + 52px);margin:-26px -26px 20px;aspect-ratio:4/3;overflow:hidden;border-bottom:1px solid var(--line-strong)}
 .dzdev-actor-image img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .45s}
+/* Miniature-logo : le logo du studio reste entier dans le cadre (letterbox
+   sur fond `--panel`), au lieu d’un recadrage `cover`. */
+.dzdev-actor-image img.is-logo{object-fit:contain;background:var(--panel);padding:16px}
 .dzdev-actor:hover .dzdev-actor-image img{transform:scale(1.04)}
 
 /* Portraits : grille hero (copie + fiche de faits), sommaire, bannière,
@@ -43,12 +46,12 @@
 .dzdev-toc a{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .18s}
 .dzdev-toc a:hover{color:var(--yellow)}
 .dzdev-toc a b{color:var(--yellow);margin-right:9px;font-weight:800}
-/* Miniature centrée : plaque compacte sous le hero, plus la bannière
-   plein-cadre d’avant (le `margin:auto` du wrap doit survivre — un
-   raccourci `margin:0` la collait au bord gauche de la fenêtre). */
-.dzdev-article-banner{display:flex;flex-direction:column;align-items:center;gap:14px;margin:4px auto 54px;text-align:center}
-.dzdev-article-banner img{display:block;width:auto;max-width:260px;max-height:150px;object-fit:contain;padding:18px 22px;background:var(--panel);border:1px solid var(--line-strong)}
-.dzdev-article-banner figcaption{margin:0;color:var(--dim);font:500 10px/1.5 var(--mono);letter-spacing:.06em}
+/* Image d’article à taille normale : largeur de la colonne de texte
+   (780), centrée — le `margin:auto` du wrap doit survivre : un raccourci
+   `margin:0` la collait au bord gauche de la fenêtre. */
+.dzdev-article-banner{margin:4px auto 54px}
+.dzdev-article-banner img{display:block;width:100%;max-width:780px;margin:0 auto;aspect-ratio:16/9;object-fit:cover;object-position:center;border:1px solid var(--line-strong);background:var(--panel)}
+.dzdev-article-banner figcaption{max-width:780px;margin:10px auto 0;color:var(--dim);font:500 10px/1.5 var(--mono);letter-spacing:.06em}
 .dzdev-quote{margin:32px 0 30px;padding:26px 30px;background:rgba(255,214,25,.05);border-left:2px solid var(--yellow)}
 .dzdev-quote p{margin:0 0 14px;color:#fff;font-size:19px;line-height:1.55;font-weight:600}
 .dzdev-quote p[lang="en"]{font-style:italic}
