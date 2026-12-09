@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { tablePlaqueFile } from './rpgTableSceneThemes.js';
 
 /**
- * Le décor 3D de la table du duel (voir `rpgTableScene.js`).
+ * Les scènes procédurales de la table : galaxie ou monde construit en volumes.
  *
  * Décoratif et jamais interactif : `aria-hidden`, `pointer-events: none`, sous
  * tout le chrome du duel (`z-index: -1` dans l'isolat de `.card-table`). La
  * peinture CSS de la table reste en dessous : tant que la 3D n'est pas prête
- * — et pour toujours sans WebGL2, sans la peinture, ou si le contexte est
+ * — et pour toujours sans WebGL2, ou si le contexte est
  * perdu — c'est elle que le joueur voit, exactement comme avant.
  * Three.js n'est téléchargé qu'à l'ouverture d'un duel avec le décor activé.
  */
@@ -27,14 +26,12 @@ export default function RpgTableScene3D({ plateau, enabled = true, paused = fals
       try {
         const { mountTableScene } = plateau.id === 'galaxie-des-heures'
           ? { mountTableScene: (await import('./rpgGalaxyScene.js')).mountGalaxyScene }
-          : await import('./rpgTableScene.js');
+          : { mountTableScene: (await import('./rpgWorldScene.js')).mountWorldScene };
         if (disposed) return;
         const scene = mountTableScene({
           host: hostRef.current,
           canvas: canvasRef.current,
           plateauId: plateau.id,
-          // La plaque « vide » quand le plateau pose des objets 3D ; sinon la peinture.
-          imageUrl: `${import.meta.env.BASE_URL}${tablePlaqueFile(plateau)}`,
           coarse: window.matchMedia?.('(pointer: coarse)')?.matches ?? false,
           onReady: () => { if (!disposed) setReady(true); },
           onUnavailable: () => { if (!disposed) setReady(false); },
