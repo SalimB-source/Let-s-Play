@@ -1,3 +1,4 @@
+import { trajectoireProjectile } from './rpgProjectilesCombat.js';
 import { mobaVoiesCombat } from './rpgMoba.js';
 
 /** Présentation issue des événements résolus, sans lire ni modifier les règles.
@@ -35,9 +36,8 @@ export function rpgMobaProjectiles(avant, duel, combat = null, resultat = null) 
       : [caseEntite(tir.cible, avant, duel)];
     return cibles.map(centre).filter(Boolean).map((cible, index) => {
       const facteur = tir.rate ? .8 : 1;
-      const dx = (cible.x - source.x) * facteur, dy = (cible.y - source.y) * facteur;
       return { ...tir, id: cibles.length > 1 ? `${tir.id}-${index}` : tir.id,
-        x: source.x, y: source.y, dx, dy, angle: Math.atan2(dy, dx) * 180 / Math.PI };
+        ...trajectoireProjectile(tir.variante, source, cible, facteur) };
     });
   });
 }

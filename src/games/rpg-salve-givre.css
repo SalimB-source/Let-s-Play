@@ -1,0 +1,68 @@
+/* Trois flèches cristallines par victime, puis éclats au point d’impact.
+   Dernière flèche et éclats terminés avant le nettoyage du calque à 650 ms. */
+.rpg-salve-givre {
+  position: absolute;
+  z-index: 1700;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  color: #bcefff;
+}
+.rpg-salve-givre__fleche {
+  position: absolute;
+  width: 16px;
+  height: 76px;
+  left: -8px;
+  top: -76px;
+  overflow: visible;
+  filter: drop-shadow(0 0 4px #60cfff);
+  animation: rpg-givre-plongeon calc(420ms * var(--rpg-anim-scale, 1)) cubic-bezier(.45, .05, .85, .6) both;
+  animation-delay: calc(var(--givre-delai) * var(--rpg-anim-scale, 1));
+}
+.rpg-salve-givre__trainee { fill: none; stroke: #b3edff; stroke-width: 3; opacity: .35; }
+.rpg-salve-givre__empennage { fill: #69c9f8; stroke: #dcf9ff; stroke-width: .7; }
+.rpg-salve-givre__hampe { fill: none; stroke: #ecfcff; stroke-width: 2.5; }
+.rpg-salve-givre__pointe { fill: #ecfcff; stroke: #8de0ff; stroke-width: .8; }
+.rpg-salve-givre__facette { fill: #69bced; }
+.rpg-salve-givre__impact {
+  position: absolute;
+  left: -26px;
+  top: -12px;
+  width: 52px;
+  height: 24px;
+  border: 2px solid #bfefff;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #e6fcff99, #84dbff33 50%, transparent 70%);
+  box-shadow: 0 0 12px #6dd7ff88;
+  animation: rpg-givre-onde calc(260ms * var(--rpg-anim-scale, 1)) ease-out both;
+  animation-delay: calc(330ms * var(--rpg-anim-scale, 1));
+}
+.rpg-salve-givre__eclat {
+  position: absolute;
+  width: 4px;
+  height: 12px;
+  background: linear-gradient(#fff, #75d2ff);
+  clip-path: polygon(50% 0, 100% 60%, 50% 100%, 0 60%);
+  animation: rpg-givre-eclats calc(270ms * var(--rpg-anim-scale, 1)) ease-out both;
+  animation-delay: calc(330ms * var(--rpg-anim-scale, 1));
+}
+@keyframes rpg-givre-plongeon {
+  0% { opacity: 0; transform: translate(calc(var(--givre-decalage) - 24px), calc(-1 * var(--givre-hauteur))) rotate(-10deg); }
+  18% { opacity: 1; }
+  78% { opacity: 1; transform: translate(var(--givre-decalage), 0) rotate(-10deg); }
+  100% { opacity: 0; transform: translate(var(--givre-decalage), 8px) rotate(-10deg); }
+}
+@keyframes rpg-givre-onde {
+  0% { opacity: 0; transform: scale(.3); }
+  15% { opacity: .85; }
+  100% { opacity: 0; transform: scale(1.8); }
+}
+@keyframes rpg-givre-eclats {
+  0% { opacity: 0; transform: rotate(var(--givre-angle)) translateY(0) scale(.5); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--givre-angle)) translateY(-36px) scale(.2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rpg-salve-givre { display: none; }
+  .rpg-salve-givre *, .rpg-salve-givre::before, .rpg-salve-givre::after { animation: none; }
+}

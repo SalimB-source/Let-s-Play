@@ -3296,6 +3296,7 @@ function activationFoudre(carte) {
 }
 
 function varianteFxActivation(carte, effet) {
+  if (carte?.id === 'archere-viking-du-givre') return 'fleches-glace';
   // Le renfort retourné contre la table adverse (l'Embuscade) est un
   // maléfice : il part à l'ombre, pas à la braise qui grandit un allié.
   if (effet?.type === 'buff' && effet?.cible === 'creatures-adverses') return 'ombre';

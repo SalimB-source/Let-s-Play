@@ -1,3 +1,4 @@
+import RpgProjectileCombat from './RpgProjectileCombat.jsx';
 import RpgEffetArmeIcon from './RpgEffetArmeIcon.jsx';
 import RpgReponseAttaque from './RpgReponseAttaque.jsx';
 import { etatActionCreature } from './rpgEtatActionCreature.js';
@@ -16143,13 +16144,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         {sortsZoneVisibles.map(effet => <RpgSortZoneFx key={effet.id} effet={effet} />)}
         {fauchagesVisibles.map((effet) => <RpgFauchageArc key={effet.id} effet={effet} />)}
 
-        {projectilesVisibles.map((tir) => (
-          <span key={tir.id} className={`rpg-projectile-combat rpg-projectile-combat--${tir.variante}`}
-            aria-hidden="true" style={{ left: tir.x, top: tir.y,
-              '--tir-dx': `${tir.dx}px`, '--tir-dy': `${tir.dy}px`, '--tir-angle': `${tir.angle}deg` }}>
-            <span className="rpg-projectile-combat__tete" />
-          </span>
-        ))}
+        {projectilesVisibles.map((tir) => <RpgProjectileCombat key={tir.id} tir={tir} />)}
 
         {/* Ténèbres : le fil de sable du Tribut, de la créature à la plaque qui paye. */}
         {filsTribut.map((effet) => (
