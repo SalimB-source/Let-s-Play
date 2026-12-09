@@ -1,0 +1,297 @@
+/*
+ * Portraits « Dz Game Dev » — données éditoriaux des articles.
+ *
+ * Une seule source de vérité pour le générique `DzDevArticle` : contenu,
+ * numérotation, voisins (portrait précédent/suivant) et chemins. Le portrait
+ * HicoSoft reste une page sur mesure (`DzDevHicosoft.jsx`) mais figure dans
+ * l’ordre et les métadonnées pour la navigation.
+ *
+ * Tous les faits proviennent de sources publiques citées dans les articles
+ * (sites des studios, L’Expression, Games Industry Africa, itch.io, Google
+ * Play…) — aucune citation inventée.
+ */
+
+export const DZ_DEV_ARTICLE_ORDER = ['hicosoft', 'jana-games', 'ahras-studio', 'xerise', 'dztfix', 'rewindscape'];
+
+export const DZ_DEV_ARTICLE_META = {
+  hicosoft: { num: '01', label: 'HicoSoft Studio', path: '/dz-dev/hicosoft' },
+  'jana-games': { num: '02', label: 'Jana Games', path: '/dz-dev/jana-games' },
+  'ahras-studio': { num: '03', label: 'Ahras Studio', path: '/dz-dev/ahras-studio' },
+  xerise: { num: '04', label: 'Xerise', path: '/dz-dev/xerise' },
+  dztfix: { num: '05', label: 'Dztfix Studio', path: '/dz-dev/dztfix' },
+  rewindscape: { num: '06', label: 'RewindScape', path: '/dz-dev/rewindscape' },
+};
+
+/** Portrait qui suit celui donné dans l’ordre de lecture, ou null. */
+export function dzDevNextArticle(slug) {
+  const index = DZ_DEV_ARTICLE_ORDER.indexOf(slug);
+  if (index === -1 || index === DZ_DEV_ARTICLE_ORDER.length - 1) return null;
+  const nextSlug = DZ_DEV_ARTICLE_ORDER[index + 1];
+  return { slug: nextSlug, ...DZ_DEV_ARTICLE_META[nextSlug] };
+}
+
+export const DZ_DEV_ARTICLES = {
+  'jana-games': {
+    eyebrow: 'STUDIO INDÉPENDANT · SÉTIF',
+    titleA: 'JANA',
+    titleB: 'GAMES.',
+    dek: 'À Sétif, depuis août 2014, Seifeddine Wassim Haddar et son équipe publient sur PC, web et mobile — et préparent Shadowstalk, leur tactique stealth multijoueur.',
+    facts: [
+      { label: 'Fondé', value: 'Août 2014' },
+      { label: 'Siège', value: 'Sétif, Algérie' },
+      { label: 'Fondateur', value: 'S. W. Haddar' },
+      { label: 'Équipe', value: '2 – 10 personnes' },
+      { label: 'Plateformes', value: 'PC · Web · Mobile' },
+    ],
+    banner: {
+      src: 'images/dz-dev/jana-games.webp',
+      alt: 'Key art du jeu Shadowstalk de Jana Games : quatre figures mythologiques devant un temple.',
+      caption: 'Shadowstalk, en développement sous Unity · jana.games',
+    },
+    lead: 'Fondé le 13 août 2014 par Seifeddine Wassim Haddar, Jana Games (anciennement Jana Games Studios) est un studio indépendant basé à Sétif. Douze ans plus tard, le studio revendique une bibliothèque de titres originaux et une équipe de 2 à 10 personnes qui conçoit, programme et dessine ses jeux en interne — « qualité mieux que la réalité », comme le dit sa devise.',
+    sections: [
+      {
+        kicker: 'UNE DÉCENNIE DE TITRES',
+        titleA: 'CONÇUS À',
+        titleB: 'SÉTIF.',
+        paragraphs: [
+          'Justice Seeker: Unsafe Data, l’enquête noïr autour du détective Axel Zakon, a été récompensée ; Sefar, aventure au cœur d’une cité perdue du désert algérien, a été distinguée à plusieurs reprises ; The Rootkit, Atomica et PENGUI complètent le catalogue. En août 2025, le studio célébrait « The Eleven-Year Journey », onze années de production continue.',
+          'Au-delà de ses jeux, Jana Games vend un savoir-faire complet : architecture logicielle et ingénierie Unity, netcode multijoueur autoritatif, portage PC, console et mobile, game design et art prêt pour la production — du concept à la production, comme le résume son site officiel.',
+        ],
+        quote: {
+          text: 'The games industry in Algeria is a bit low, there are no constant activities for game developers except for us and few other studios as far as I know, but I’m pretty sure there are a lot of people that are actually interested or working on projects.',
+          source: 'Seifeddine Wassim Haddar — Games Industry Africa, janvier 2022',
+          lang: 'en',
+        },
+        links: [{ href: 'https://jana.games/', label: 'Voir le site officiel de Jana Games' }],
+      },
+      {
+        panel: true,
+        kicker: 'PROJET EN COURS',
+        titleA: 'SHADOWSTALK,',
+        titleB: 'DANS L’OMBRE.',
+        paragraphs: [
+          'Shadowstalk est un jeu de tactique et de furtivité multijoueur en vue du dessus, développé sous Unity. Quatre légendes mythologiques s’affrontent en temps réel — Kage no Akuma, Lila The Nightfall ou Claw of Incas — chacune avec ses capacités spéciales, sur des cartes inspirées du Pérou, de l’Égypte, du Japon et du Cambodge. Trois manches rapides, un seul survivant.',
+          'Le jeu tourne en bêta Steam, en Windows et Linux, avec une interface traduite en anglais, arabe, français, portugais et allemand. Les devlogs d’octobre 2026 évoquent de nouvelles arènes, l’historique des matchs et des optimisations réseau : le studio publie son avancement en grand public depuis dix ans.',
+        ],
+        links: [
+          { href: 'https://jana.games/', label: 'Suivre le développement de Shadowstalk' },
+          { href: 'https://www.linkedin.com/company/janagamesstudios', label: 'Suivre Jana Games sur LinkedIn' },
+        ],
+      },
+    ],
+  },
+
+  'ahras-studio': {
+    eyebrow: 'PRODUCTION & ÉDITION · ALGÉRIE',
+    titleA: 'AHRAS',
+    titleB: 'STUDIO.',
+    dek: 'Fondé début 2025 par Fatma Meheni pour éditer des jeux made in Algeria, Ahras Studio poursuit aujourd’hui sous la bannière Last Lion Studio.',
+    facts: [
+      { label: 'Fondé', value: 'Début 2025' },
+      { label: 'Fondatrice', value: 'Fatma Meheni' },
+      { label: 'Formation', value: 'Isart Digital — M2' },
+      { label: 'Équipe', value: '8 personnes (2025)' },
+      { label: 'Suite', value: 'Last Lion Studio' },
+    ],
+    banner: {
+      src: 'images/dz-dev/ahras-studio.jpg',
+      alt: 'Fatma Meheni, fondatrice d’Ahras Studio, sur le plateau d’AL24 News.',
+      caption: 'Fatma Meheni, fondatrice d’Ahras Studio · AL24 News',
+    },
+    lead: 'Ahras Studio est un studio algérien de développement et d’édition de jeux vidéo fondé début 2025 par l’entrepreneuse et productrice Fatma Meheni. « C’est tout récent », résumait-elle à L’Expression en avril 2025 : après la télévision, l’incubation franco-algérienne Mawa Hub et un master de game producer à Isart Digital, elle est rentrée chez elle pour éditer des jeux « made in Algeria ». La suite s’écrit aujourd’hui sous une autre bannière : Last Lion Studio.',
+    sections: [
+      {
+        kicker: 'LE PARCOURS',
+        titleA: 'REVENIR',
+        titleB: 'CHEZ SOI.',
+        paragraphs: [
+          'Née et élevée à Alger, Fatma Meheni a d’abord travaillé à la télévision — El Djazairia One, puis la rédaction d’AL24 News — avant de bifurquer vers l’industrie du jeu. Elle fonde et dirige Zolizola de 2019 à 2024, passe par la communication de Yassir, puis rejoint Mawa Hub, le premier programme d’incubation franco-algérien dédié aux industries culturelles et créatives.',
+          'En France, elle suit le master Game Producer d’Isart Digital (2023-2024) et exerce comme cheffe de projet et game producer chez Magic Pockets, studio français, entre fin 2023 et juillet 2024 — « la production et l’édition du jeu vidéo », dit-elle. « La décision a été rapidement prise, celle de rentrer chez moi. »',
+        ],
+        quote: {
+          text: 'J’ai découvert l’industrie du jeu vidéo grâce à eux… j’ai donc pensé à faire tout ça ici, chez moi ; en Algérie, après avoir étudié en France, à Isart Digital.',
+          source: 'Fatma Meheni — L’Expression, avril 2025',
+        },
+        links: [
+          { href: 'https://www.lexpressiondz.com/culture/notre-mission-est-d-editer-des-jeux-video-made-in-algeria-392469', label: 'Lire l’entretien dans L’Expression' },
+        ],
+      },
+      {
+        kicker: 'LA MISSION',
+        titleA: 'DES JEUX',
+        titleB: 'MADE IN ALGERIA.',
+        paragraphs: [
+          'Le périmètre du studio va du développement à l’édition : conception du jeu, mais aussi marketing, communication et partenariats. En avril 2025, l’équipe compte huit personnes et travaille sur un premier jeu annoncé pour « d’ici un an ».',
+          'La ligne éditoriale est assumée : « créer des jeux qu’on aurait envie de jouer et qu’on ne trouve pas », avec un rappel de la culture algérienne et de la région MENA dans chacun d’eux. Ahras Studio veut éditer, pas seulement développer — une fonction encore rare dans l’écosystème local.',
+        ],
+        quote: {
+          text: 'Notre mission dans notre studio, en tout cas, c’est que tous les jeux qu’on va sortir et éditer porteront une touche algérienne dedans.',
+          source: 'Fatma Meheni — L’Expression, avril 2025',
+        },
+        links: [
+          { href: 'https://www.ecomnewsmed.com/2025/06/25/lalgerie-nouvel-eldorado-des-createurs-de-jeux-video/', label: 'Lire le portrait dans Ecomnews Med' },
+        ],
+      },
+      {
+        kicker: 'LA SUITE',
+        titleA: 'LAST LION',
+        titleB: 'STUDIO.',
+        paragraphs: [
+          'Aucun titre commercial n’a été publié sous le nom Ahras Studio. Dès avril 2025, Fatma Meheni apparaît cofondatrice, PDG et directrice de studio de Last Lion Studio — tout en devenant rédactrice en chef de Beyond Good Games. La mission reste la même : créer et éditer des jeux qui valorisent les cultures d’Afrique du Nord et de la région MENA.',
+          'Sous cette nouvelle bannière, l’équipe développe Quantum Warriors — un RPG tactique né de Quantum Warriors: Le Pacte d’Azao, inspiré des cultures sahariennes — annoncé pour début 2028. Depuis juillet 2025, Fatma Meheni préside par ailleurs la Commission Jeu Vidéo du groupement algérien du numérique (GAAN).',
+          'Le dossier n’est pas resté sans écho : Grand Prix aux Smala AwarDz 2026 pour Last Lion Studio, et Fatma Meheni finaliste du Rising Star Award aux GamesBeat Summit 2026 — avant une présence annoncée aux gamescom asia x Thailand Game Show, en octobre 2026.',
+        ],
+        links: [
+          { href: 'https://www.instagram.com/reel/DfAWAbepnB-/', label: 'Voir la dernière vidéo du studio' },
+          { href: 'https://www.instagram.com/fatma.meheni/', label: 'Suivre Fatma Meheni sur Instagram' },
+        ],
+      },
+    ],
+  },
+
+  xerise: {
+    eyebrow: 'STUDIO INDÉPENDANT · ALGER',
+    titleA: 'XERISE',
+    titleB: 'STUDIO.',
+    dek: 'Quatre créatifs algérois, des game jams pan-arabes et un catalogue qui va du puzzle au shoot ’em up — depuis 2015.',
+    facts: [
+      { label: 'Fondé', value: '2015' },
+      { label: 'Siège', value: 'Alger, Algérie' },
+      { label: 'Équipe', value: '4 fondateurs' },
+      { label: 'Plateformes', value: 'PC · Mobile · VR · AR' },
+    ],
+    banner: {
+      src: 'images/dz-dev/xerise.png',
+      alt: 'BiVERSE, un jeu d’énigmes du studio Xerise : titre en pixels et sous-titre en arabe.',
+      caption: 'BiVERSE, développé sous Unity par Xerise · xerise.net',
+    },
+    lead: 'Xerise est un studio algérien fondé en 2015 à Alger par un groupe de jeunes créatifs issus de l’informatique et de l’ingénierie. Sur son site, le studio se décrit comme une équipe « de créatifs passionnés » qui mêle expertise technique et design pour fabriquer des jeux — et des expériences de marque.',
+    sections: [
+      {
+        kicker: 'L’ÉQUIPE',
+        titleA: 'QUATRE',
+        titleB: 'CRÉATIFS.',
+        paragraphs: [
+          'Mohamed Walid Yousfi, cofondateur et game developer ; Imad Eddine Toubal, designer graphique et motion ; Lotfi Bouchama, game designer et développeur ; Jalal Chachoua, ingénieur électricien et informaticien passionné d’infographie. Autour de ces quatre-là, Xerise a grandi jusqu’à une équipe de 2 à 10 personnes.',
+          'Le studio partage son savoir-faire au-delà du jeu : advergames, campagnes gamifiées et développement mobile « de bout en bout », avec conservation des droits pour le client — tout en restant un studio de jeux avant tout.',
+        ],
+        links: [{ href: 'https://www.xerise.net/', label: 'Voir le site de Xerise' }],
+      },
+      {
+        kicker: 'PALMARÈS',
+        titleA: 'DES JAMS',
+        titleB: 'AUX PRIX.',
+        paragraphs: [
+          'Colorica est sacrée meilleur jeu d’Algérie à l’Algeria Game Challenge 2015 ; le studio remporte le Festival algérien du jeu vidéo 2015 et les Algeria Web Awards 2016, et organise la copie algérienne du Global Game Jam 2016.',
+          'Côté pan-arabe : premier prix du Game Zanga 7 en 2017, puis, au Game Zanga 9 en 2020, BiVERSE — développé solo par Imad en 48 heures — termine second quand Back to the Universe l’emporte. KYO: Dark Quest est finaliste de l’International Mobile Gaming Awards 2017.',
+        ],
+        links: [{ href: 'https://www.xerise.net/game/biverse/', label: 'Jouer à BiVERSE' }],
+      },
+      {
+        kicker: 'CATALOGUE',
+        titleA: 'DU PUZZLE',
+        titleB: 'AU SHOOT ’EM UP.',
+        paragraphs: [
+          'KYO: Dark Quest, OverGun — shoot ’em up 2D en pixel art, créé pour le GMTK Jam 2020 —, BiVERSE, Back to the Universe, Pinou (Arabic Game Jam Zanga 2016), What Home Means to You? (Global Game Jam 2019), Dreaded Drafts (GM48 2019), Tower Attack ou encore Gharsoon’s Adventures : une vingtaine de jeux couvrant puzzle, plateforme, action et éducation.',
+          'Xerise co-fonde l’Algerian Game Developers Association et tuteure les événements de la scène, dont l’Algeria Game Challenge. « Nous visons à promouvoir l’industrie du développement de jeux dans la prochaine génération en Algérie », résume le studio.',
+        ],
+        links: [{ href: 'https://www.xerise.net/', label: 'Explorer le catalogue de Xerise' }],
+      },
+    ],
+  },
+
+  dztfix: {
+    eyebrow: 'STUDIO · ALGÉRIE',
+    titleA: 'DZTFIX',
+    titleB: 'STUDIO.',
+    dek: 'Jeux multijoueur, assets et académie : un studio algérien qui produit des mondes jouables — de Chamo Rush aux pipelines Unreal et Unity.',
+    facts: [
+      { label: 'Moteurs', value: 'Unreal Engine · Unity' },
+      { label: 'Jeu phare', value: 'Chamo Rush' },
+      { label: 'Note Google Play', value: '4,8★ · 10 K+ téléch.' },
+      { label: 'Catalogue', value: '+120 assets' },
+    ],
+    banner: {
+      src: 'images/dz-dev/dztfix-studio.jpg',
+      alt: 'Key art coloré d’un jeu Dztfix : un chevalier et des créatures pixel devant un monument algérien.',
+      caption: 'Key art d’un jeu Dztfix · dztfix.com',
+    },
+    lead: 'Dztfix Studio est une startup algérienne qui résume sa promesse en une phrase : innover dans les jeux et applications intelligents, « avec une identité algérienne et une qualité mondiale ». Sur son site arabe, le studio se présente comme un atelier à trois entrées — jeux, assets numériques, anime et VFX — doublé d’une académie de formation.',
+    sections: [
+      {
+        kicker: 'TROIS PARCOURS',
+        titleA: 'JOUABLE,',
+        titleB: 'ASSETS, VFX.',
+        paragraphs: [
+          'Le premier parcours va du concept au jeu fini sur Unreal Engine et Unity — mobile et PC, systèmes de jeu, intelligence artificielle, multiplayer et outils sur mesure. Le second propose plus de 120 assets prêts à l’emploi — personnages, environnements, systèmes — à une communauté annoncée à plus de 3 500 développeurs. Le troisième produit anime et effets visuels.',
+          'Dztfix Adventurers Academy complète le dispositif : une formation interactive en arabe, structurée en missions — Unreal Blueprints, VFX, art de niveau — du débutant au professionnel, pour « apprendre par les missions et bâtir un projet réel à chaque niveau ».',
+        ],
+        links: [{ href: 'https://dztfix.com/', label: 'Voir le site de Dztfix' }],
+      },
+      {
+        panel: true,
+        kicker: 'JEU PHARE',
+        titleA: 'CHAMO',
+        titleB: 'RUSH.',
+        paragraphs: [
+          'Chamo Rush est un jeu de cache-cache multijoueur dans des arènes colorées : les chasseurs traquent des cacheurs malins, les équipes coopèrent pour rester dans l’ombre et déjouer l’adversaire. « Choisissez votre stratégie, poursuivez vos cibles, maîtrisez chaque arène. »',
+          'Disponible sur Android et Windows, le titre affiche une note de 4,8 sur 5 pour plus de 10 000 téléchargements sur Google Play (mise à jour en septembre 2026). Les avis y saluent explicitement le travail du « développeur algérien » — une reconnaissance directe, adressée au studio.',
+        ],
+        links: [
+          { href: 'https://play.google.com/store/apps/details?id=com.dztfix.chamorush', label: 'Télécharger Chamo Rush' },
+          { href: 'https://dztfix.com/', label: 'Voir le catalogue Dztfix' },
+        ],
+      },
+    ],
+  },
+
+  rewindscape: {
+    eyebrow: 'DEV INDÉPENDANT · ALGÉRIE',
+    titleA: 'REWIND',
+    titleB: 'SCAPE.',
+    dek: 'Nidal, 19 ans, a construit seul un plateforme 3D où la seule issue est de rembobiner tout le jeu. Sorti le 11 novembre 2026.',
+    facts: [
+      { label: 'Auteur', value: 'Nidal — Evil Nidal' },
+      { label: 'Âge', value: '19 ans' },
+      { label: 'Développement', value: '5 mois, seul' },
+      { label: 'Sortie', value: '11 novembre 2026' },
+      { label: 'Plateformes', value: 'Windows · Android' },
+    ],
+    video: {
+      id: 'nFb-3BgCTh8',
+      caption: 'La bande-annonce de RewindScape: Out of Tracking · YouTube.',
+    },
+    lead: 'RewindScape: Out of Tracking est un jeu d’aventure et de plateforme en 3D signé Evil Nidal — de son vrai nom Nidal, 19 ans, développeur indépendant algérien. Cinq mois de travail solitaire, une sortie le 11 novembre 2026 sur itch.io, en Windows et Android : « mon plus grand projet jusqu’ici », écrit-il.',
+    sections: [
+      {
+        kicker: 'L’HISTOIRE',
+        titleA: 'ANDY, LES ANNÉES',
+        titleB: '90, ET LE JEU.',
+        paragraphs: [
+          'Andy est un enfant des années 90 qui voulait juste jouer à un jeu — il se retrouve aspiré dedans. Il atterrit dans un monde construit avec les idées inachevées du développeur : rien ne tient, rien n’est sûr, et Andy, aussi effrayé soit-il, doit s’en faire un chemin.',
+          'La seule issue : retrouver le Livre du Temps et rembobiner tout le jeu, jusqu’à l’instant où il n’a pas été aspiré. Andy n’est pas un héros — il essaie juste de rentrer chez lui.',
+        ],
+        links: [{ href: 'https://evil-nidal.itch.io/rewindscape-out-of-tracking', label: 'Voir RewindScape sur itch.io' }],
+      },
+      {
+        kicker: 'GAMEPLAY',
+        titleA: 'DIX NIVEAUX,',
+        titleB: 'LE TEMPS EN BOUCLE.',
+        paragraphs: [
+          'Dix niveaux d’aventure pleins d’énigmes, d’ennemis, d’obstacles et de choses à découvrir. Andy apprend à rembobiner le temps — une mécanique centrale, qui devient la clé de progression. Fidèle à son pitch : le seul moyen de sortir est de rembobiner tout le jeu.',
+          'Sur Windows, on joue à la manette ou au clavier-souris, au choix ; une version mobile est aussi disponible. Sur itch.io, le jeu est proposé libre (« name your own price »), noté 5 sur 5, et l’auteur précise qu’aucune IA générative n’a été utilisée.',
+        ],
+        quote: {
+          text: 'I’d be happy for you to test it, and if you like it, feel free to share some clips or your opinion on it with your audience.',
+          source: 'Nidal — message adressé à la rédaction Let’s Play',
+          lang: 'en',
+        },
+        links: [
+          { href: 'https://evil-nidal.itch.io/rewindscape-out-of-tracking', label: 'Télécharger sur itch.io' },
+          { href: 'https://www.youtube.com/watch?v=nFb-3BgCTh8', label: 'Voir la vidéo sur YouTube' },
+        ],
+      },
+    ],
+  },
+};

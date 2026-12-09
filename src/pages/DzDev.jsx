@@ -24,18 +24,18 @@ const ACTORS = [
       'Fondé en 2014 par Seifeddine Wassim Haddar. Acteur historique de la scène indépendante algérienne.',
     image: `${base}images/dz-dev/jana-games.webp`,
     imageAlt: 'Vignette du jeu Shadowstalk de Jana Games',
-    href: 'https://jana.games/',
-    linkLabel: 'VISITER LE SITE',
+    to: '/dz-dev/jana-games',
+    linkLabel: 'LIRE LE PORTRAIT',
   },
   {
     name: 'Ahras Studio',
     type: 'STUDIO · ALGÉRIE',
     description:
-      'Fondé par Fatma Meheni, productrice formée à Isart Digital, avec une ambition de production et d’édition de jeux vidéo à identité culturelle algérienne.',
+      'Fondé début 2025 par Fatma Meheni pour éditer des jeux made in Algeria — la mission poursuit aujourd’hui sous la bannière Last Lion Studio.',
     image: `${base}images/dz-dev/ahras-studio.jpg`,
     imageAlt: 'Fatma Meheni, fondatrice d’Ahras Studio, sur le plateau d’AL24 News',
-    href: 'https://www.lexpressiondz.com/culture/notre-mission-est-d-editer-des-jeux-video-made-in-algeria-392469',
-    linkLabel: 'LIRE L’ARTICLE',
+    to: '/dz-dev/ahras-studio',
+    linkLabel: 'LIRE LE PORTRAIT',
   },
   {
     name: 'Xerise',
@@ -44,8 +44,8 @@ const ACTORS = [
       'Studio indépendant cité parmi les acteurs algériens du jeu vidéo, actif sur PC et mobile.',
     image: `${base}images/dz-dev/xerise.png`,
     imageAlt: 'BIVERSE, un jeu du studio Xerise',
-    href: 'https://www.xerise.net/',
-    linkLabel: 'VISITER LE SITE',
+    to: '/dz-dev/xerise',
+    linkLabel: 'LIRE LE PORTRAIT',
   },
   {
     name: 'HicoSoft Studio',
@@ -64,8 +64,8 @@ const ACTORS = [
       'Développeur algérien actif sur PC, avec une expérience de distribution sur catalogue.',
     image: `${base}images/dz-dev/dztfix-studio.jpg`,
     imageAlt: 'Key art d’un jeu du studio Dztfix',
-    href: 'https://dztfix.com/',
-    linkLabel: 'VISITER LE SITE',
+    to: '/dz-dev/dztfix',
+    linkLabel: 'LIRE LE PORTRAIT',
   },
   {
     name: 'Micro Club / AGC',
@@ -74,12 +74,26 @@ const ACTORS = [
       'Communauté étudiante de l’USTHB et organisatrice de l’Algeria Game Challenge — formation et mise en réseau des jeunes créateurs.',
     image: `${base}images/dz-dev/micro-club-agc.jpg`,
     imageAlt: 'Bannière de l’Algeria Game Challenge, organisée par Micro Club / AGC à l’USTHB',
-    href: 'https://agc.microclub.tech/',
+    href: 'http://microclub.info',
     linkLabel: 'VISITER LE SITE',
+  },
+  {
+    name: 'RewindScape — Nidal',
+    type: 'DEV INDÉPENDANT · ALGÉRIE',
+    description:
+      'Nidal, 19 ans, développe seul RewindScape : un plateforme 3D où Andy, un enfant des années 90, rembobine un jeu inachevé pour s’en échapper. Windows et Android.',
+    image: `${base}images/dz-dev/rewindscape.png`,
+    imageAlt: 'Écran-titre du jeu RewindScape de Nidal',
+    to: '/dz-dev/rewindscape',
+    linkLabel: 'LIRE LE PORTRAIT',
   },
 ];
 
 const actorCount = String(ACTORS.length).padStart(2, '0');
+// Portraits = acteurs dotés d’un article sur le site ; le reste sont des
+// fiches externes (liens vers les sites des acteurs).
+const portraitCount = ACTORS.filter((actor) => actor.to).length;
+const sheetCount = ACTORS.length - portraitCount;
 
 export default function DzDev() {
   return (
@@ -94,7 +108,7 @@ export default function DzDev() {
         <div className="dzdev-hero-index" aria-label={`${ACTORS.length} acteurs référencés`}>
           <span>ACTEURS RÉFÉRENCÉS</span>
           <strong>{actorCount}</strong>
-          <b>1 PORTRAIT · {ACTORS.length - 1} FICHES</b>
+          <b>{portraitCount} PORTRAITS · {sheetCount} FICHE{sheetCount > 1 ? 'S' : ''}</b>
         </div>
       </header>
 

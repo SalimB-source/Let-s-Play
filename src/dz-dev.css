@@ -29,3 +29,34 @@
 .dzdev-actor-image{display:block;width:calc(100% + 52px);margin:-26px -26px 20px;aspect-ratio:4/3;overflow:hidden;border-bottom:1px solid var(--line-strong)}
 .dzdev-actor-image img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .45s}
 .dzdev-actor:hover .dzdev-actor-image img{transform:scale(1.04)}
+
+/* Portraits : grille hero (copie + fiche de faits), sommaire, bannière,
+   citations et lien « portrait suivant ». */
+.dzdev-article-hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:56px;align-items:end}
+.dzdev-article-facts{display:flex;flex-direction:column;margin:0;border-top:2px solid var(--yellow);padding-top:14px}
+.dzdev-article-facts>div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:9px 0;border-bottom:1px solid var(--line)}
+.dzdev-article-facts dt{font:500 10px var(--mono);letter-spacing:.14em;color:var(--muted);text-transform:uppercase;margin:0}
+.dzdev-article-facts dd{font:700 12px var(--mono);letter-spacing:.05em;color:#fff;text-align:right;margin:0}
+.dzdev-toc{display:flex;flex-wrap:wrap;align-items:center;gap:14px 34px;margin:6px auto 48px;padding:20px 26px;background:rgba(255,255,255,.02);border:1px solid var(--line)}
+.dzdev-toc-label{font:500 10px var(--mono);letter-spacing:.2em;color:var(--cyan);flex:none}
+.dzdev-toc ol{display:flex;flex-wrap:wrap;gap:14px 30px;list-style:none;margin:0;padding:0}
+.dzdev-toc a{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .18s}
+.dzdev-toc a:hover{color:var(--yellow)}
+.dzdev-toc a b{color:var(--yellow);margin-right:9px;font-weight:800}
+.dzdev-article-banner{margin:0 0 62px}
+.dzdev-article-banner img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:center;border:1px solid var(--line-strong);background:var(--panel)}
+.dzdev-article-banner figcaption{margin-top:10px;color:var(--dim);font:500 10px/1.5 var(--mono);letter-spacing:.06em}
+.dzdev-quote{margin:32px 0 30px;padding:26px 30px;background:rgba(255,214,25,.05);border-left:2px solid var(--yellow)}
+.dzdev-quote p{margin:0 0 14px;color:#fff;font-size:19px;line-height:1.55;font-weight:600}
+.dzdev-quote p[lang="en"]{font-style:italic}
+.dzdev-quote-source{display:block;font:500 10px var(--mono);letter-spacing:.12em;color:var(--cyan);text-transform:uppercase}
+.dzdev-article-next{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--yellow);text-decoration:none}
+.dzdev-article-next span{display:inline-block;margin-left:8px;transition:transform .2s}
+.dzdev-article-next:hover span{transform:translate(3px,-3px)}
+.dzdev-story-section[id],.dzdev-project-panel[id]{scroll-margin-top:96px}
+@media(max-width:900px){
+  .dzdev-article-hero-grid{grid-template-columns:1fr;gap:34px}
+  .dzdev-article-facts{max-width:360px}
+  .dzdev-toc{margin:0 auto 38px;padding:16px 18px}
+  .dzdev-quote p{font-size:17px}
+}
