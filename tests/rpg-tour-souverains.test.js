@@ -62,7 +62,7 @@ test('les anciennes sauvegardes sont conservées et le verrou exige les six éta
 });
 
 test('les primes déclarées sont lues par le système existant', () => {
-  assert.equal(butinDeTour(tour.id), 1000);
+  assert.equal(butinDeTour(tour.id), 40);
   for (const etage of tour.etages) {
     assert.equal(recompenseEtage(etage.id), etage.recompense.premiere);
     assert.equal(recompenseEtage(etage.id, { premiere: false }), etage.recompense.rejoue);

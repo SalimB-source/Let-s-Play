@@ -95,7 +95,7 @@ test('le remboursement des doublons suit le barème, carte inconnue comprise', (
 // ── Le butin des tours ───────────────────────────────────────────────────────
 
 test('le barème promet un butin de tour plus gros qu’un étage', () => {
-  assert.equal(GAINS.tourTerminee, 200);
+  assert.equal(GAINS.tourTerminee, 20);
   assert.ok(GAINS.tourTerminee > GAINS.etagePremiere, 'le sommet paie mieux qu’un premier déblayage');
 });
 
@@ -111,7 +111,7 @@ test('le butin d’une tour se verse une fois, et jamais pour une tour inconnue'
   assert.equal(second.ok, false);
   assert.equal(second.raison, 'deja-payee');
   assert.equal(second.gain, 0);
-  assert.equal(second.portefeuille.credits, 300, 'un refus ne crédite rien');
+  assert.equal(second.portefeuille.credits, 100 + GAINS.tourTerminee, 'un refus ne crédite rien');
 
   const inconnue = reclamerButinTour(depart, 'tour-qui-nexiste-pas');
   assert.equal(inconnue.ok, false);
@@ -147,7 +147,7 @@ test('gainsDeTour affiche le barème de chaque étage, le butin et ce qui est en
   for (const tour of RPG_STORY_TOURS) {
     const affiche = gainsDeTour(tour.id);
     // Chaque étage peut déclarer son propre barème (`recompense`), et la tour
-    // son propre butin : la Tour Oubliée paie 1 500 crédits au sommet et 600 de
+    // son propre butin : la Tour Oubliée paie 30 crédits au sommet et 30 de
     // butin, les autres gardent `GAINS`.
     const promis = tour.etages.reduce((somme, etage) => somme + recompenseEtage(etage.id, { premiere: true }), 0)
       + butinDeTour(tour.id);

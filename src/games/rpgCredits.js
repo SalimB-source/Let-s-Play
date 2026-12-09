@@ -63,16 +63,17 @@ export const BAREME_DOUBLON = Object.freeze({
  */
 export const JOURNAL_MAX = 20;
 
-/** Les gains du jeu, une bonne fois pour toutes. */
+/** Les gains du jeu : un booster à 140 demande plusieurs étapes de progression.
+ * Une tour standard de six étages rapporte 80 (60 + 20), un rejeu 2. */
 export const GAINS = Object.freeze({
   /** Premier déblayage d'un étage : la récompense du récit. */
-  etagePremiere: 50,
+  etagePremiere: 10,
   /** Étage déjà déblayé, regagné : le jeu paie le duel, pas le farm. */
-  etageRejoue: 10,
+  etageRejoue: 2,
   /** Le butin de la tour : tous ses étages déblayés. Plus gros que n'importe
    *  quel étage — c'est le sommet qui paie — mais versé **une fois par tour** :
    *  `toursPayees` le retient, comme `tutoriels` retient les leçons payées. */
-  tourTerminee: 200,
+  tourTerminee: 20,
   /** Partie libre gagnée, sans étage : de quoi entretenir la boucle. */
   duelLibre: 8,
   /** Le Cachet du cycle : les trois quêtes du jour terminées. */
@@ -529,7 +530,7 @@ export function noterOuvertureJournal(portefeuille, { rayonId, cartes, mythique 
 /**
  * Le barème d'un étage : `{ premiere, rejoue }`. Un étage peut déclarer son
  * propre barème (`recompense` dans `rpgStoryTours.js`) — c'est ainsi que la
- * Tour Oubliée paie 1 500 crédits au sommet. Sans déclaration, l'étage suit le
+ * Tour Oubliée paie 30 crédits au sommet. Sans déclaration, l'étage suit le
  * barème global `GAINS` ; un identifiant inconnu aussi.
  */
 export function recompenseEtage(etageId, { premiere = true } = {}) {
