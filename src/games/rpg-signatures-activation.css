@@ -104,3 +104,23 @@
 @media (prefers-reduced-motion: reduce) {
   .rpg-signature-activation__runes i, .rpg-signature-activation__liens i, .rpg-signature-activation__variation { animation: none; }
 }
+
+/* Contre : un sceau se fend ; jeton : une ouverture sous la nouvelle case. */
+.rpg-signature-activation--contre { --signature-clair: #e4faff; --signature-vif: #52bce9; }
+.rpg-signature-activation--portail-jeton { --signature-clair: #f7e4ff; --signature-vif: #b580ec; }
+.rpg-signature-activation__contre { position: absolute; left: -48px; top: -48px; width: 96px; height: 96px; fill: #264c7355; stroke: var(--signature-clair); stroke-width: 2; filter: drop-shadow(0 0 6px var(--signature-vif)); overflow: visible; }
+.rpg-signature-activation__sceau-gauche { --sens: -1; }
+.rpg-signature-activation__sceau-droite { --sens: 1; }
+.rpg-signature-activation__sceau-gauche, .rpg-signature-activation__sceau-droite { transform-origin: center; animation: rpg-signature-briser calc(1100ms * var(--rpg-anim-scale, 1)) ease-out both; }
+.rpg-signature-activation__fissure { fill: none; stroke: #fff; stroke-width: 3; animation: rpg-signature-halo calc(750ms * var(--rpg-anim-scale, 1)) ease-out both; }
+.rpg-signature-activation__fragment { position: absolute; width: 5px; height: 10px; background: var(--signature-clair); clip-path: polygon(0 0,100% 35%,35% 100%); animation: rpg-signature-fragment calc(1100ms * var(--rpg-anim-scale, 1)) ease-out both; }
+.rpg-signature-activation__portail { position: absolute; left: -52px; top: 12px; width: 104px; height: 38px; border: 3px solid var(--signature-clair); border-radius: 50%; background: radial-gradient(ellipse, #211336dd 25%, #ba8debaa 60%, transparent 70%); box-shadow: 0 0 16px var(--signature-vif), inset 0 0 12px var(--signature-vif); animation: rpg-signature-portail calc(1150ms * var(--rpg-anim-scale, 1)) ease-out both; }
+.rpg-signature-activation__colonne { position: absolute; left: -33px; top: -64px; width: 66px; height: 96px; background: linear-gradient(0deg, #c494ee88, transparent); clip-path: polygon(15% 100%,0 0,100% 0,85% 100%); animation: rpg-signature-halo calc(1100ms * var(--rpg-anim-scale, 1)) ease-out both; }
+.rpg-signature-activation__etincelle { position: absolute; width: 4px; height: 4px; background: var(--signature-clair); border-radius: 50%; box-shadow: 0 0 5px var(--signature-vif); animation: rpg-signature-etincelle calc(1000ms * var(--rpg-anim-scale, 1)) ease-out both; animation-delay: calc(var(--i) * 25ms * var(--rpg-anim-scale, 1)); }
+@keyframes rpg-signature-briser { 0% { opacity: 0; transform: scale(.6); } 25%, 40% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: translate(calc(var(--sens) * 30px), 14px) rotate(calc(var(--sens) * 20deg)) scale(.8); } }
+@keyframes rpg-signature-fragment { 0%, 35% { opacity: 0; transform: rotate(var(--angle)) translateY(10px); } 45% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--angle)) translateY(70px) scale(.3); } }
+@keyframes rpg-signature-portail { 0% { opacity: 0; transform: scale(.1); } 25%, 60% { opacity: .95; transform: scale(1); } 100% { opacity: 0; transform: scale(.2); } }
+@keyframes rpg-signature-etincelle { 0% { opacity: 0; transform: rotate(var(--angle)) translateY(34px); } 30% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--angle)) translateY(-42px) scale(.2); } }
+@media (prefers-reduced-motion: reduce) {
+  .rpg-signature-activation--contre *, .rpg-signature-activation--portail-jeton * { animation: none; }
+}

@@ -13,8 +13,10 @@ export function trajectoireProjectile(variante, source, cible, facteur = 1) {
 /** Géométrie figée avant résolution : les cibles mortes restent joignables. */
 export function projectilesCombat(animations, instantane, positionsSources = []) {
   return animations.filter((a) => a.type === 'projectile-combat').flatMap((a) => {
-    const source = instantane.find((e) => e.entityId === a.source?.entiteId)
-      ?? positionsSources.find((e) => e.entityId === a.source?.entiteId);
+    const source = a.source?.type === 'sorcier'
+      ? instantane.avatarRects?.[a.source.cote]
+      : instantane.find((e) => e.entityId === a.source?.entiteId)
+        ?? positionsSources.find((e) => e.entityId === a.source?.entiteId);
     const cible = a.cible?.type === 'sorcier'
       ? instantane.avatarRects?.[a.cible.cote]
       : instantane.find((e) => e.entityId === a.cible?.entiteId)

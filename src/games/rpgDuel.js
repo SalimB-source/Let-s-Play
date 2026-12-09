@@ -1573,7 +1573,7 @@ function resoudreActivationPayeeAvecRegles(duel, cote, carteId, entiteId, cibleI
   }
   const typeEffet = activation.effet?.type ?? 'degats';
   if (typeEffet !== 'degats' || FX_ACTIVATION_ZONE.has(activation.effet?.cible)) {
-    let ciblesFx = ['reanimation', 'destruction-arme', 'gain-or', 'buff', 'debuff'].includes(activation.effet?.type) ? [] : ciblesFxActivationEffet(duel, cote, entiteId, activation.effet, cible, cibleCamp);
+    let ciblesFx = ['reanimation', 'destruction-arme', 'gain-or', 'buff', 'debuff', 'jetons'].includes(activation.effet?.type) ? [] : ciblesFxActivationEffet(duel, cote, entiteId, activation.effet, cible, cibleCamp);
     if (activation.effet?.soinAllies) ciblesFx = ciblesFx.filter(fx => fx.cote === autre(cote)
       && !estSite(duel[fx.cote].creatures.find(e => e.id === fx.entiteId)));
     const voiesSoignees = [];
@@ -1654,6 +1654,7 @@ function resoudreActivationPayeeAvecRegles(duel, cote, carteId, entiteId, cibleI
   if (paradeZoneBloque(duel, cible, 'effet-creature', cibleCamp, cote, couleur)) return { ok: true, cibleId: cible.id, bouclier: true };
   if (cible.carteId === 'boualem' && cible.boualemContresortDisponible) {
     cible.boualemContresortDisponible = false;
+    projectilesActivation(duel, cibleCamp, cible.id, 'contre', [{ type: 'creature', cote, entiteId }]);
     const geometrie = sourceActivation ?? entite;
     const legales = ciblesContresortBoualem(duel, cibleCamp, cible.id, couleur, 'effet-creature', null, null, geometrie, cote);
     if (!legales.length) {
@@ -5746,6 +5747,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
           jeton.emplacement = offsets[voie.id] + slot;
           if (!mobaPlacer(duel.moba, cote, voie.id, slot, jeton.id).ok) throw new Error('Placement MOBA du jeton incohérent');
           duel[cote].creatures.push(jeton);
+          projectilesActivation(duel, cote, jeton.id, 'portail-jeton', [{ type: 'creature', cote, entiteId: jeton.id }]);
           crees += 1;
         }
       } else {
@@ -5756,6 +5758,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
           if (effet.ephemere) jeton.detruireFinDuTour = true;
           duel[cote].creatures.push(jeton);
           placerDansEmplacement(duel, cote, jeton);
+          projectilesActivation(duel, cote, jeton.id, 'portail-jeton', [{ type: 'creature', cote, entiteId: jeton.id }]);
           crees += 1;
         }
       }
@@ -8141,7 +8144,6 @@ export function rpgActiverEffetReponse(duel, cote, entiteId, { reprendre = true,
     return { ok: true, contre: true, effetContre: true };
   }
   const resultat = contrerAnnonce(duel, cote, { id: entite.carteId, name: entite.name, effet: activation.effet }, annonce, entite);
-  if (resultat.ok) projectilesActivation(duel, cote, entiteId, 'contre', [cibleReponse]);
   return resultat;
 }
 
@@ -9648,6 +9650,9 @@ function contrerAnnonce(duel, cote, carte, annonce = duel.annonce, source = null
   duel.log.push(cote === 'joueur'
     ? `Vous contrez ${cible.name} avec ${carte.name}.`
     : `Le sorcier contre ${cible.name} avec ${carte.name}.`);
+  journaliserAnimationCombat(duel, { type: 'projectile-combat', variante: 'contre',
+    source: source ? { type: 'creature', cote, entiteId: source.id } : { type: 'sorcier', cote },
+    cible: { type: 'sorcier', cote: annonce.cote, ...(annonce.laneId ? { mobaVoies: [annonce.laneId] } : {}) } });
   return { ok: true, contre: true, parIA: cote === 'sorcier', carteContree: annonce.carteId, carteContre: carte.id };
 }
 

@@ -9,7 +9,18 @@ export default function RpgSignatureActivation({ tir, moba = false }) {
     style={{ left: tir.x + tir.dx, top: tir.y + tir.dy }}>
     <span className="rpg-signature-activation__halo" />
     <span className="rpg-signature-activation__anneau" />
-    {['bonus-stats', 'malus-stats'].includes(type) ? <>
+    {type === 'contre' ? <>
+      <svg className="rpg-signature-activation__contre" viewBox="0 0 100 100">
+        <g className="rpg-signature-activation__sceau-gauche"><path d="M48 10a40 40 0 0 0 0 80L42 64l12-17-15-15z" /><path d="m28 30 44 40" /></g>
+        <g className="rpg-signature-activation__sceau-droite"><path d="M52 10a40 40 0 0 1 0 80L46 64l12-17-15-15z" /><path d="M72 30 28 70" /></g>
+        <path className="rpg-signature-activation__fissure" d="m50 9-10 23 16 15-12 17 7 27" />
+      </svg>
+      {Array.from({ length: 6 }, (_, i) => <i key={i} className="rpg-signature-activation__fragment" style={{ '--angle': `${i * 60}deg` }} />)}
+    </> : type === 'portail-jeton' ? <>
+      <span className="rpg-signature-activation__portail" />
+      <span className="rpg-signature-activation__colonne" />
+      {Array.from({ length: 8 }, (_, i) => <i key={i} className="rpg-signature-activation__etincelle" style={{ '--i': i, '--angle': `${i * 45}deg` }} />)}
+    </> : ['bonus-stats', 'malus-stats'].includes(type) ? <>
       {type === 'bonus-stats' ? <span className="rpg-signature-activation__runes">
         {['ᛉ', 'ᛞ', 'ᛟ', 'ᛇ'].map((rune, i) => <i key={i} style={{ '--angle': `${i * 90}deg` }}>{rune}</i>)}
       </span> : <span className="rpg-signature-activation__liens">
