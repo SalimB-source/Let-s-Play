@@ -18,8 +18,8 @@ function lancer(d, mode, side, id, cibleId = null, options = {}) {
       : rpgLancerMagie(d, side, id, cibleId);
 }
 
-test('les 41 sorcelleries ont un coût imprimé entier, positif et commun au catalogue et au moteur', () => {
-  assert.equal(RPG_MAGIE_CARDS.length, 41);
+test('les 42 sorcelleries ont un coût imprimé entier, positif et commun au catalogue et au moteur', () => {
+  assert.equal(RPG_MAGIE_CARDS.length, 42);
   for (const c of RPG_MAGIE_CARDS) {
     assert.ok(Number.isInteger(c.cost) && c.cost >= 1 && c.cost <= 8, c.id);
     assert.equal(cardById(c.id).cost, c.cost);

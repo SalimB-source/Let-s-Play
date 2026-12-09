@@ -354,6 +354,15 @@ export const RPG_TENEBRES_FIGURES = RPG_TENEBRES_CREATURES.slice(-5);
 
 export const RPG_TENEBRES_MAGIES = [
   carte({
+    id: 'le-dernier-savoir', cost: 4, name: 'Le Dernier Savoir',
+    kind: 'magie', rarity: 'inhabituelle',
+    typeLine: 'Sorcellerie — Ténèbres',
+    effet: { type: 'destruction-cible', cible: 'creature', piocheControleur: 1 },
+    cibles: ['creature', 'creature-amie'],
+    text: 'Détruisez une créature ciblée. Son contrôleur pioche une carte. Son propriétaire récupère la moitié de son coût imprimé en or, arrondie à l’inférieur.',
+    flavor: 'Le corps retourne au sable. Le savoir trouve une autre main.',
+  }),
+  carte({
     id: 'effacement-des-faibles', cost: 3, name: 'Effacement des faibles',
     kind: 'magie',  rarity: 'inhabituelle',
     typeLine: 'Sorcellerie — Ténèbres',

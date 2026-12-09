@@ -5094,8 +5094,11 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
       const origineOr = remboursement ? origineGainOr(duel, campCible, victime) : null;
       journaliserEffetNefaste(duel, campCible, victime);
       enterrer(duel, campCible, victime, sourceElement, null, estCapacite(sourceType) && sauf ? { cote, id: sauf } : null);
-      if (remboursement && !duel[campCible].creatures.includes(victime)) {
-        gagnerOr(duel, campCible, remboursement, `destruction ciblée de ${nom}`, origineOr);
+      if (!duel[campCible].creatures.includes(victime)) {
+        if (remboursement) gagnerOr(duel, campCible, remboursement, `destruction ciblée de ${nom}`, origineOr);
+        // Le camp est retenu avant la mort : c’est le contrôleur de la victime,
+        // jamais automatiquement le lanceur du sort, qui reçoit les cartes.
+        for (let i = 0; i < (effet.piocheControleur ?? 0); i += 1) rpgPiocher(duel, campCible);
       }
       duel.log.push(`${cardById(sourceCarteId)?.name ?? 'Le sort'} détruit ${nom}.`);
       rafraichirAuras(duel);

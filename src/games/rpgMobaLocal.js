@@ -91,7 +91,7 @@ export const MOBA_SORTS_REPONSE = Object.freeze([
   'retour-des-ensevelis', 'confluence-des-etincelles', 'eveil-des-dunes',
   'poigne-de-givre', 'ressac', 'eclair-du-marteau', 'trait-de-braise',
   'appat-de-la-meute', 'frappe-iaijutsu', 'courant-de-retour', 'haut-fond', 'lame-de-mer',
-  'essor-des-dragons', 'soif-du-dragon', 'chute-des-cieux', 'effacement-des-faibles', 'le-jugement-des-colosses', 'parade-du-verre', 'voile-de-la-lune-noire', 'feux-de-kitsune', 'defi-du-jarl', 'reanimation', 'memoire-de-l-armurerie', 'brise-lame',
+  'essor-des-dragons', 'soif-du-dragon', 'chute-des-cieux', 'effacement-des-faibles', 'le-jugement-des-colosses', 'le-dernier-savoir', 'parade-du-verre', 'voile-de-la-lune-noire', 'feux-de-kitsune', 'defi-du-jarl', 'reanimation', 'memoire-de-l-armurerie', 'brise-lame',
   'eau-de-la-source', 'festin-des-vaillants', 'le-poids', 'la-grande-pesee', 'grand-voile-blanc',
   ...MOBA_MAGIES_PIOCHE_REPONSE, ...MOBA_MAGIES_MAIN_REPONSE, ...MOBA_MAGIES_ZONE_REPONSE, ...MOBA_MAGIES_RENFORT_REPONSE,
 ]);
@@ -103,7 +103,7 @@ export const MOBA_MAGIES_TRANSFERT = Object.freeze(['le-poids', 'la-grande-pesee
 export const MOBA_MAGIES_SOINS = Object.freeze(['festin-des-vaillants', 'eau-de-la-source']);
 export const MOBA_MAGIES_PRIX = Object.freeze(['papyrus', 'neige-noire', 'offrande-de-lin', 'la-grande-pesee']);
 export const MOBA_MAGIES_REANIMATION = Object.freeze(['reanimation', 'retour-des-ensevelis']);
-export const MOBA_MAGIES_NEUTRES = Object.freeze(['essor-des-dragons', 'soif-du-dragon', 'chute-des-cieux', 'effacement-des-faibles', 'le-jugement-des-colosses']);
+export const MOBA_MAGIES_NEUTRES = Object.freeze(['essor-des-dragons', 'soif-du-dragon', 'chute-des-cieux', 'effacement-des-faibles', 'le-jugement-des-colosses', 'le-dernier-savoir']);
 export const MOBA_MAGIES_ALLIEES = Object.freeze(['parade-du-verre', 'voile-de-la-lune-noire', 'memoire-de-l-armurerie']);
 export const MOBA_MAGIES_CIBLEES = Object.freeze([
   'poigne-de-givre', 'ressac', 'appat-de-la-meute', 'frappe-iaijutsu', 'courant-de-retour', 'haut-fond', 'lame-de-mer', 'feux-de-kitsune', 'defi-du-jarl', 'brise-lame',
