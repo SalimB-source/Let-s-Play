@@ -90,14 +90,18 @@ test('les actions de créature restent indépendantes de la carte, même équip�
     assert.equal(attaques, 2); assert.equal(activations, 2); assert.equal(ferme, 2);
     for (const defenseur of [
       { ...entite, defenseurAccorde: true },
-      { ...entite, carteId: 'gardien-de-la-porte-ardente', name: 'Gardien de la porte ardente' },
+      { ...entite, carteId: 'gardien-de-la-porte-ardente', name: 'Gardien de la porte ardente', defenseur: false },
+      { ...entite, defenseur: true },
+      { ...entite, provocation: true },
+      { ...entite, prioriteAttaqueRapide: true },
+      { ...entite, defenseur: true, distance: true },
     ]) {
       await render(defenseur);
       const menu = document.querySelector('.rpg-card__effet-menu');
-      assert.ok(menu.querySelector('.rpg-card__effet-btn--atk'), 'le Défenseur conserve son bouton d’attaque');
-      assert.match(document.querySelector('.rpg-card').getAttribute('aria-label'), /Défenseur : peut attaquer/);
-      assert.doesNotMatch(document.querySelector('.rpg-card').getAttribute('aria-description'), /ne peut pas attaquer/);
-      assert.equal(menu.querySelectorAll('button').length, 2);
+      assert.equal(menu.querySelector('.rpg-card__effet-btn--atk'), null, 'Défenseur masque le bouton d’attaque');
+      assert.match(document.querySelector('.rpg-card').getAttribute('aria-label'), /Défenseur : ne peut pas attaquer/);
+      assert.match(document.querySelector('.rpg-card').getAttribute('aria-description'), /ne peut pas attaquer/);
+      assert.equal(menu.querySelectorAll('button').length, 1);
       const effet = menu.querySelector('.rpg-card__effet-btn--effet');
       assert.ok(effet && !effet.disabled, 'l’effet activé reste disponible');
       assert.ok(document.querySelector('.rpg-card__stat--atk .rpg-stat-icon'), 'le pictogramme de la statistique reste visible pour la riposte');
@@ -105,7 +109,12 @@ test('les actions de créature restent indépendantes de la carte, même équip�
       await act(async () => effet.click());
       assert.equal(attaques, 2, 'l’effet ne lance aucune attaque');
     }
-    assert.equal(activations, 4);
+    assert.equal(activations, 8);
+    const chevalier = { ...entite, carteId: 'chevalier-reptile-du-sel', defenseur: true };
+    await render({ ...chevalier, defenseurSuspendu: true });
+    assert.ok(document.querySelector('.rpg-card__effet-btn--atk'), 'suspension de Défenseur : bouton visible');
+    await render(chevalier);
+    assert.equal(document.querySelector('.rpg-card__effet-btn--atk'), null, 'restauration de Défenseur : bouton masqué');
     await render(entite);
     assert.ok(document.querySelector('.rpg-card__effet-btn--atk'), 'le bouton revient si Défenseur est retiré');
     await render(entite, true, false);
@@ -121,7 +130,7 @@ test('les actions de créature restent indépendantes de la carte, même équip�
     await renderActions({ ...entite, carteId: 'chien-du-guet', malInvocation: true }, null, false);
     const defense = document.querySelector('.rpg-card__effet-btn--defense');
     assert.ok(defense.disabled, 'défense indisponible au tour de l’arrivée');
-    assert.match(defense.title, /8 % de chances de Blocage/);
+    assert.match(defense.title, /16 % de chances de gagner \+2 DEF/);
     await act(async () => defense.click()); assert.equal(defenses, 0);
     await renderActions({ ...entite, carteId: 'chien-du-guet' });
     assert.equal(document.querySelector('.rpg-card__effet-btn--defense').disabled, false);
@@ -139,13 +148,10 @@ test('les actions de créature restent indépendantes de la carte, même équip�
     await renderActions({ ...entite, carteId: 'chien-du-guet', attaquee: true }, { className: 'moba__slot', ariaLabel: 'Engagée : ne peut pas être sacrifiée' });
     assert.equal(document.querySelector('.rpg-card__effet-btn--cimetiere'), null, 'en Conquête aussi');
     await renderActions({ ...entite, carteId: 'garde-du-voile' });
-    assert.ok(document.querySelector('.rpg-card__effet-btn--atk'), 'Défenseur peut attaquer');
+    assert.equal(document.querySelector('.rpg-card__effet-btn--atk'), null, 'Défenseur ne propose pas Attaquer');
     assert.ok(document.querySelector('.rpg-card__effet-btn--cimetiere'), 'Défenseur peut quitter le champ');
     const oeil = document.querySelector('.rpg-card__effet-btn--oeil');
     assert.equal(oeil, null);
-    const avantAttaqueDefenseur = attaques;
-    await act(async () => document.querySelector('.rpg-card__effet-btn--atk').click());
-    assert.equal(attaques, avantAttaqueDefenseur + 1, 'la commande lance bien l’attaque du Défenseur');
     for (const carteId of ['tour-de-neige', 'drakkar-a-tete-de-dragon']) {
       await renderActions({ ...entite, carteId });
       assert.equal(document.querySelector('.rpg-card__effet-btn--atk'), null, 'une restriction imprimée distincte reste applicable');
@@ -212,7 +218,7 @@ test('duel PvP : ouvrir puis choisir attaque ou effet de Salem', async () => {
     d2.joueur.creatures = [chien, garde];
     await act(async () => root.render(React.createElement(Page, { pvp: { vue: d2, seq: 1, onIntention: async i => { intentions.push(i); return { ok: true }; }, onQuitter() {}, onAbandon() {} } })));
     await click(document.querySelector('[data-entity-id="garde-test"]'));
-    assert.ok(document.querySelector('.rpg-card__effet-btn--atk'));
+    assert.equal(document.querySelector('.rpg-card__effet-btn--atk'), null, 'Défenseur masque Attaquer en PvP aussi');
     assert.equal(document.querySelector('.rpg-card__effet-btn--oeil'), null);
     assert.equal(intentions.some(i => i.type === 'preparer-contre'), false);
     await click(document.querySelector('[data-entity-id="chien-test"]'));
