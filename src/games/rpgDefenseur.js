@@ -26,6 +26,8 @@ const cartesSansDefenseurImprime = new Set([
 // Les anciennes sauvegardes peuvent encore porter l'ancien marqueur : il
 // représente désormais Défenseur, sans conserver ses anciennes règles.
 export function estDefenseur(entite) {
+  // La suspension prime aussi sur le mot-clé imprimé et les anciens instantanés.
+  if (entite?.defenseurSuspendu) return false;
   // Un Défenseur donné par un effet reste actif.
   if (cartesSansDefenseurImprime.has(entite?.carteId ?? entite?.id)) {
     return Boolean(entite.defenseurAccorde || entite.prioriteAttaqueRapide);

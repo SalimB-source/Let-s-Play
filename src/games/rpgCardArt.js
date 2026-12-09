@@ -62,7 +62,7 @@ const SANS_TEINTE = 'sans-teinte-v1';
 // Refonte portée : seuls les équipements effectivement repeints changent de cache.
 const CARD_ART_CACHE_VERSIONS = {
   // Portraits des porteurs devenus créatures jouables.
-  'chevalier-reptile-du-sel': 'porteurs-creatures-v1',
+  'chevalier-reptile-du-sel': 'reptile-epee-bouclier-sel-v2',
   'ours-du-tonnerre': 'porteurs-creatures-v1',
   'orc-des-cendres': 'porteurs-creatures-v1',
   'chacal-de-la-garde-d-amayas': 'porteurs-creatures-v1',

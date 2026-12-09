@@ -54,7 +54,7 @@ export const RPG_PORTEURS_EQUIPEMENTS = [
     cost: 4, atk: 4, def: 4, rarity: 'inhabituelle', typeLine: 'Créature — Reptile · Chevalier',
     defenseur: true, text: 'Défenseur.',
     activation: { nom: 'Cristallisation réparatrice', cible: 'aucune', uneFoisParMatch: true,
-      effet: { type: 'soin-creatures', cible: 'creature-amie', cibleSoi: true, amount: 2 } },
+      effet: { type: 'soin-creatures', cible: 'creature-amie', cibleSoi: true, amount: 2, perdDefenseurProchainTour: true } },
     flavor: 'Le sel referme ce que la bataille a ouvert.',
     equipementInspiration: 'cuirasse-de-sel',
   },

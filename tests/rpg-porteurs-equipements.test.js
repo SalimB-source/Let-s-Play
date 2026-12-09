@@ -42,7 +42,10 @@ for (const brut of RPG_PORTEURS_EQUIPEMENTS) {
     assert.ok(carteAuVivier(c.id));
     assert.ok(MOBA_CARTES_AUTORISEES.includes(c.id));
     assert.ok(cardById(c.equipementInspiration));
-    const revision = c.id === 'lionne-des-pistes-royales' ? 'lionne-course-v2' : 'porteurs-creatures-v1';
+    const revision = ({
+      'lionne-des-pistes-royales': 'lionne-course-v2',
+      'chevalier-reptile-du-sel': 'reptile-epee-bouclier-sel-v2',
+    })[c.id] ?? 'porteurs-creatures-v1';
     assert.equal(cardArt(c.id), `/cards/${c.id}.jpg?v=${revision}`);
     const image = art(c.id);
     assert.deepEqual(dimensionsJpeg(image), [768, 960]);

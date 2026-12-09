@@ -5595,6 +5595,13 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
         }
         // Le soin peut refermer la blessure qui tenait la Furie allumée.
         synchroniserFurieEntite(duel, entite);
+        // L'effet secondaire reste valable même à pleine vie ou sous Brûlure.
+        // Il attend le prochain tour du contrôleur, sans retirer la garde
+        // pendant le tour adverse qui le précède.
+        if (effet.perdDefenseurProchainTour) {
+          entite.defenseurSuspenduProchainTour = true;
+          duel.log.push(`${entite.name} perdra Défenseur pendant son prochain tour.`);
+        }
       }
       if (soins.length) {
         const source = sourceCarteId ? cardById(sourceCarteId)?.name : null;
@@ -11841,6 +11848,10 @@ function terminerFinDeTour(duel) {
   // interdits de combat (le venin de la Vipère, la lune de Bakunawa) suivent
   // la même horloge.
   for (const entite of [...duel[duel.tour].creatures, ...prisonnieresMoba(duel, duel.tour)]) {
+    if (entite.defenseurSuspendu) {
+      delete entite.defenseurSuspendu;
+      duel.log.push(`${entite.name} retrouve Défenseur.`);
+    }
     if (entite.etourdissementToursRestants > 0) {
       entite.etourdissementToursRestants -= 1;
       if (entite.etourdissementToursRestants <= 0) duel.log.push(`${entite.name} n’est plus étourdie.`);
@@ -11966,6 +11977,12 @@ function commencerNouveauTour(duel) {
   }
   duel.numeroTour = rpgNumeroTour(duel) + 1;
   duel.premierTour = false;
+  for (const entite of [...duel[duel.tour].creatures, ...prisonnieresMoba(duel, duel.tour)]) {
+    if (!entite.defenseurSuspenduProchainTour) continue;
+    delete entite.defenseurSuspenduProchainTour;
+    entite.defenseurSuspendu = true;
+    duel.log.push(`${entite.name} perd Défenseur jusqu’à la fin de ce tour.`);
+  }
   for (const cote of ['joueur', 'sorcier']) {
     for (const entite of [...duel[cote].creatures, ...prisonnieresMoba(duel, cote)]) entite.interditePremierTour = false;
   }

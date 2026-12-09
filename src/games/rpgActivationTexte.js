@@ -79,7 +79,7 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
     case 'soin-tout':
       return `Soigne vos créatures et vous de ${montant} PV.`;
     case 'soin-creatures':
-      if (effet.cibleSoi) return `Récupère ${montant} PV, sans dépasser ses PV maximum.`;
+      if (effet.cibleSoi) return `Récupère ${montant} PV, sans dépasser ses PV maximum.${effet.perdDefenseurProchainTour ? ' Perd Défenseur pendant son prochain tour, puis le récupère à la fin de ce tour.' : ''}`;
       if (effet.ouSorcier) return `Soigne une créature alliée ou votre sorcier de ${montant} PV.`;
       return effet.cible === 'creature-amie'
         ? `Une créature alliée ciblée récupère ${montant} PV.`
