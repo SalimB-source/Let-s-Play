@@ -1,0 +1,13 @@
+.rpg-attack-response {
+  flex: 1 0 100%;
+  padding: .8rem 1rem;
+  margin-block: .6rem;
+  border: 1px solid #a985d9;
+  border-radius: .7rem;
+  background: #191126f0;
+  color: #f5eaff;
+  text-align: left;
+}
+.rpg-attack-response p { margin: 0 0 .6rem; }
+.rpg-attack-response .moba__buttons { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .7rem; }
+.rpg-attack-response button { white-space: normal; }

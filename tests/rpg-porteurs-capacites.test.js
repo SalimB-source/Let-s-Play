@@ -1,14 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { estDefenseur, attaqueDirectePermise } from '../src/games/rpgDefenseur.js';
+import { pastillesPourCarte } from '../src/games/effetIcons.js';
 import { cardById } from '../src/games/rpgCards.js';
 import { texteEffetActivation } from '../src/games/rpgActivationTexte.js';
 import { choisirActivationIA } from '../src/games/rpgAI.js';
 import { rpgMobaChoisirActivationIA } from '../src/games/rpgMobaAI.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgActiverCapacite, rpgCiblesActivationLegales,
-  rpgPeutActiverCapacite, rpgReprendreActivationApresFlash } from '../src/games/rpgDuel.js';
+  rpgPeutActiverCapacite, rpgActiverEffetReponse, rpgReglerHasard, rpgFinDeTour, rpgReprendreActivationApresFlash } from '../src/games/rpgDuel.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaJouerArme, rpgMobaActiverCapacite,
-  rpgMobaChoixActivation, rpgMobaReprendreActivationApresFlash } from '../src/games/rpgMobaLocal.js';
+  rpgMobaTerminerTour, rpgMobaPasserFinDeTour, rpgMobaChoixActivation, rpgMobaReprendreActivationApresFlash } from '../src/games/rpgMobaLocal.js';
 
 const CHACAL = 'chacal-de-la-garde-d-amayas', LOUP = 'loup-briseur-de-banquise', REPTILE = 'chevalier-reptile-du-sel';
 const autre = c => c === 'joueur' ? 'sorcier' : 'joueur';
@@ -48,7 +50,7 @@ test('profils demandés et textes activés complets', () => {
   assert.deepEqual([reptile.cost, reptile.atk, reptile.def, reptile.defenseur], [4, 4, 4, true]);
   assert.match(texteEffetActivation(chacal.activation.effet), /égaux à son attaque.*À distance/);
   assert.match(texteEffetActivation(loup.activation.effet), /arme.*4 dégâts/);
-  assert.match(texteEffetActivation(reptile.activation.effet), /2 PV/);
+  assert.match(texteEffetActivation(reptile.activation.effet), /2 PV.*perd Défenseur pendant son prochain tour.*fin de ce tour/i);
 });
 
 for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', 'sorcier']) {
@@ -120,7 +122,7 @@ for (const mode of ['Duel', 'Conquête']) {
     let d = partie(mode), s = poser(d, 'joueur', CHACAL), c = poser(d, 'sorcier', 'guetteur-corbeau');
     c.infiltration = false; c.pv = c.pvMax = c.def = 20; pret(s);
     assert.ok(activer(d, mode, 'joueur', s, c.id, { differerResolution: true }).ok);
-    d = JSON.parse(JSON.stringify(d)); s = d.joueur.creatures[0]; c = d.sorcier.creatures[0]; s.atk = 7;
+    d = JSON.parse(JSON.stringify(d)); rpgReglerHasard(d, () => .99); s = d.joueur.creatures[0]; c = d.sorcier.creatures[0]; s.atk = 7;
     assert.ok((d.moba ? rpgMobaReprendreActivationApresFlash(d) : rpgReprendreActivationApresFlash(d)).ok);
     assert.equal(c.pv, 13);
   });
@@ -186,3 +188,87 @@ for (const mode of ['Duel', 'Conquête']) {
     assert.equal(d.sorcier.cimetiere.filter(id => id === 'hache-du-faucheur').length, 1);
   });
 }
+
+
+function finirTour(d, mode) {
+  const avant = d.tour;
+  if (mode === 'Conquête') {
+    const r = rpgMobaTerminerTour(d, avant);
+    assert.ok(r.ok, JSON.stringify(r));
+    if (r.reponse) assert.ok(rpgMobaPasserFinDeTour(d, r.reponse).ok);
+  } else if (mode === 'PvP') {
+    assert.ok(rpgPvpAppliquer(d, avant, { type: 'fin-de-tour' }).ok);
+    if (d.tour === avant) assert.ok(rpgPvpAppliquer(d, autre(avant), { type: 'passer-fin-de-tour' }).ok);
+  } else rpgFinDeTour(d);
+  assert.equal(d.tour, autre(avant));
+}
+
+for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', 'sorcier']) {
+  test(`${mode} ${side} : Défenseur est perdu uniquement pendant le prochain tour du reptile`, () => {
+    let d = partie(mode, side), s = poser(d, side, REPTILE); pret(s); s.pv = s.def = 1;
+    assert.ok(estDefenseur(s)); assert.equal(attaqueDirectePermise(s), false);
+    assert.ok(activer(d, mode, side, s).ok);
+    assert.equal(s.pv, 3); assert.ok(estDefenseur(s), 'pas de perte immédiate');
+    assert.ok(s.defenseurSuspenduProchainTour);
+    d = JSON.parse(JSON.stringify(d)); rpgReglerHasard(d, () => .99);
+    finirTour(d, mode); s = d[side].creatures.find(e => e.carteId === REPTILE);
+    assert.ok(estDefenseur(s), 'Défenseur conservé pendant le tour adverse');
+    finirTour(d, mode); s = d[side].creatures.find(e => e.carteId === REPTILE);
+    assert.equal(estDefenseur(s), false); assert.equal(attaqueDirectePermise(s), true);
+    assert.ok(!pastillesPourCarte({ ...cardById(REPTILE), ...s }).some(p => p.cle === 'defenseur'));
+    assert.ok(s.defenseurSuspendu); assert.ok(!s.defenseurSuspenduProchainTour);
+    d = JSON.parse(JSON.stringify(d)); rpgReglerHasard(d, () => .99);
+    finirTour(d, mode); s = d[side].creatures.find(e => e.carteId === REPTILE);
+    assert.ok(estDefenseur(s), 'Défenseur rétabli à la fin du tour');
+    assert.equal(attaqueDirectePermise(s), false);
+    finirTour(d, mode); s = d[side].creatures.find(e => e.carteId === REPTILE);
+    assert.ok(estDefenseur(s), 'pas de répétition au tour suivant');
+  });
+  test(`${mode} ${side} : le retrait futur de Défenseur ne dépend pas du soin effectif`, () => {
+    for (const brulure of [false, true]) {
+      const d = partie(mode, side), s = poser(d, side, REPTILE); pret(s);
+      s.brulure = brulure; if (brulure) s.pv = 2;
+      assert.ok(activer(d, mode, side, s).ok);
+      assert.equal(s.pv, brulure ? 2 : 4);
+      assert.ok(s.defenseurSuspenduProchainTour);
+    }
+  });
+  test(`${mode} ${side} : la Gardienne coûte 6 or et entre comme une 2/2`, () => {
+    const d = partie(mode, side); d[side].or = 6;
+    const s = poser(d, side, 'gardienne-des-sables-ensevelis');
+    assert.equal(d[side].or, 0);
+    assert.deepEqual([s.atk, s.pv, s.pvMax], [2, 2, 2]);
+    assert.equal(estDefenseur(s), false);
+    const c = cardById(s.carteId);
+    assert.equal(c.cost, 6); assert.equal(c.arrivee.coutMax, 6);
+    assert.ok(c.arrivee.bouclierRenfort, 'effet d’arrivée inchangé');
+  });
+}
+
+
+for (const mode of ['Duel', 'Conquête']) test(`${mode} : la suspension du reptile attend la résolution après le flash`, () => {
+  let d = partie(mode), s = poser(d, 'joueur', REPTILE); pret(s); s.pv = s.def = 1;
+  assert.ok(activer(d, mode, 'joueur', s, null, { differerResolution: true }).ok);
+  assert.equal(s.pv, 1); assert.ok(!s.defenseurSuspenduProchainTour);
+  d = JSON.parse(JSON.stringify(d)); rpgReglerHasard(d, () => .99);
+  assert.ok((d.moba ? rpgMobaReprendreActivationApresFlash(d) : rpgReprendreActivationApresFlash(d)).ok);
+  s = d.joueur.creatures.find(e => e.carteId === REPTILE);
+  assert.equal(s.pv, 3); assert.ok(s.defenseurSuspenduProchainTour); assert.ok(estDefenseur(s));
+});
+
+test('un contre de la capacité du reptile empêche aussi le retrait futur de Défenseur', () => {
+  const d = partie('PvP', 'joueur'), s = poser(d, 'joueur', REPTILE), contre = poser(d, 'sorcier', 'sentinelle-du-brasier');
+  pret(s); s.pv = s.def = 1;
+  assert.ok(rpgActiverCapacite(d, 'joueur', s.id, null, { attendreReponse: true }).effetEnAttente);
+  assert.ok(rpgActiverEffetReponse(d, 'sorcier', contre.id).ok);
+  assert.equal(s.pv, 1); assert.ok(!s.defenseurSuspenduProchainTour); assert.ok(estDefenseur(s));
+});
+
+for (const mode of ['Duel', 'PvP', 'Conquête']) test(`${mode} : cinq pièces ne suffisent plus pour la Gardienne`, () => {
+  const d = partie(mode), id = 'gardienne-des-sables-ensevelis';
+  d.joueur.or = 5; d.joueur.main = [id];
+  const avant = JSON.stringify(d);
+  const r = mode === 'Conquête' ? rpgMobaJouerCreature(d, 'joueur', id, 'left', 0)
+    : mode === 'PvP' ? rpgPvpAppliquer(d, 'joueur', { type: 'jouer-carte', carteId: id }) : rpgJouerCreature(d, 'joueur', id);
+  assert.equal(r.ok, false); assert.equal(JSON.stringify(d), avant);
+});

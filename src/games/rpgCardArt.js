@@ -61,8 +61,9 @@ const SANS_TEINTE = 'sans-teinte-v1';
 
 // Refonte portée : seuls les équipements effectivement repeints changent de cache.
 const CARD_ART_CACHE_VERSIONS = {
+  'archonte-du-sablier-noir': 'orbe-chaos-v2',
   // Portraits des porteurs devenus créatures jouables.
-  'chevalier-reptile-du-sel': 'porteurs-creatures-v1',
+  'chevalier-reptile-du-sel': 'reptile-epee-bouclier-sel-v2',
   'ours-du-tonnerre': 'porteurs-creatures-v1',
   'orc-des-cendres': 'porteurs-creatures-v1',
   'chacal-de-la-garde-d-amayas': 'porteurs-creatures-v1',
@@ -646,7 +647,7 @@ export function cardArtPaysagePlateau(entite, largeur) {
     }
     if (!entite?.furieDeclenchee && !illustrationAlternativeAffichee(entite?.carteId)
         && ARTS_PAYSAGE_PLEIN.has(artId)) {
-      return `${CARD_ART_BASE_URL}cards/landscape/plein/${artId}.jpg?v=2`;
+      return `${CARD_ART_BASE_URL}cards/landscape/plein/${artId}.jpg?v=${artId === 'archonte-du-sablier-noir' ? 'orbe-chaos-v2' : 2}`;
     }
   }
   return cardArtPaysage(entite);
@@ -667,5 +668,5 @@ export function cardArtPaysage(entite) {
     ? `${CARD_ART_BASE_URL}cards/landscape/${artId}-furie.jpg?v=landscape-v1` : null;
   if (illustrationAlternativeAffichee(entite.carteId)) return ARTS_PAYSAGE_ALTERNATIFS.has(artId)
     ? `${CARD_ART_BASE_URL}cards/landscape/alt/${artId}.jpg?v=landscape-v1` : null;
-  return ARTS_PAYSAGE.has(artId) ? `${CARD_ART_BASE_URL}cards/landscape/${artId}.jpg?v=landscape-v1` : null;
+  return ARTS_PAYSAGE.has(artId) ? `${CARD_ART_BASE_URL}cards/landscape/${artId}.jpg?v=${artId === 'archonte-du-sablier-noir' ? 'orbe-chaos-v2' : 'landscape-v1'}` : null;
 }

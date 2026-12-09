@@ -8377,7 +8377,7 @@ for (const side of ['joueur', 'sorcier']) {
     const d = nouvellePartie(), danseuse = pose(d, side, 'danseuse-des-ombres-de-dune', 'left');
     const chien = pose(d, side, 'chien-du-guet', 'right'); const foe = pose(d, enemy, 'novice-des-cendres', 'center');
     const archonte = pose(d, side, 'archonte-du-sablier-noir', 'center');
-    assert.deepEqual([danseuse.atk, chien.atk, foe.atk, archonte.atk], [4, 2, 1, 6]);
+    assert.deepEqual([danseuse.atk, chien.atk, foe.atk, archonte.atk], [2, 2, 1, 4]);
     rpgFinDeTour(d); assert.deepEqual([danseuse.atk, archonte.atk], [2, 4]); assert.equal(rpgMobaPlacementCoherent(d), true);
   });
 }

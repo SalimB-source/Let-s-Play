@@ -543,7 +543,7 @@ function executerIntention(duel, cote, intention) {
     case 'passer-effet':
       return rpgResoudreEffetCreatureEnAttente(duel, cote);
     case 'activer-reponse':
-      return rpgActiverEffetReponse(duel, cote, intention.entiteId);
+      return rpgActiverEffetReponse(duel, cote, intention.entiteId, { cibleId: intention.cibleId ?? null });
     case 'defendre':
       return rpgDefendre(duel, cote, intention.entiteId);
     case 'envoyer-cimetiere':

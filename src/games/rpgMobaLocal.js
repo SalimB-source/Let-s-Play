@@ -53,7 +53,7 @@ export const MOBA_ARRIVEES_NEUTRES = Object.freeze(['valkyrie-des-neuf-nuits', '
 // Chercheuse keeps the classic random search for kind === 'arme'.
 // Sabre maudit is included among the audited printed weapons.
 // Re-audit the search and its UX before enabling further printed weapons.
-const MOBA_ARRIVEES_GLOBALES = Object.freeze(['geant-au-tyrannosaure', 'veuve-des-urnes', 'scorpion-de-l-eclipse', 'gardienne-des-sables-ensevelis', 'colosse-du-verre-ardent', 'convoi-des-dunes', 'porteur-de-la-plume', 'passeur-au-masque-de-chacal', 'lecteur-du-dernier-nom', 'archonte-du-sablier-noir', 'geant-des-banquises', 'leviathan', 'rempart-des-sables-eternels', 'tin-hinan', 'serpent-du-monde', 'celle-qui-pese', 'ibis-des-comptes', 'amayas-du-hoggar', 'jormungandr', 'celui-qui-juge', 'daimyo-du-soleil-rouge', 'tarek', 'guetteur-du-beffroi', 'faussoyeur-des-dunes', 'chercheuse-des-armes-ensevelies', 'braisier-du-souk', 'valkyrie-des-glaces', 'le-cavalier-du-ressac-gele', 'le-cavalier-des-dunes-gelees', 'la-barbe-rousse', 'salem', 'kusayla-roi-des-imazighen', 'dame-aux-ailes-d-or', 'tour-des-tenebres', 'porte-etendard-de-leclipse', 'sanguinaire-des-dunes']);
+const MOBA_ARRIVEES_GLOBALES = Object.freeze(['geant-au-tyrannosaure', 'veuve-des-urnes', 'scorpion-de-l-eclipse', 'gardienne-des-sables-ensevelis', 'colosse-du-verre-ardent', 'convoi-des-dunes', 'porteur-de-la-plume', 'passeur-au-masque-de-chacal', 'lecteur-du-dernier-nom', 'geant-des-banquises', 'leviathan', 'rempart-des-sables-eternels', 'tin-hinan', 'serpent-du-monde', 'celle-qui-pese', 'ibis-des-comptes', 'amayas-du-hoggar', 'jormungandr', 'celui-qui-juge', 'daimyo-du-soleil-rouge', 'tarek', 'guetteur-du-beffroi', 'faussoyeur-des-dunes', 'chercheuse-des-armes-ensevelies', 'braisier-du-souk', 'valkyrie-des-glaces', 'le-cavalier-du-ressac-gele', 'le-cavalier-des-dunes-gelees', 'la-barbe-rousse', 'salem', 'kusayla-roi-des-imazighen', 'dame-aux-ailes-d-or', 'tour-des-tenebres', 'porte-etendard-de-leclipse', 'sanguinaire-des-dunes']);
 // Keep the original starter list independent of additions to the editor pool.
 export const MOBA_CARTES_ESSAI = Object.freeze([
   'ashigaru-des-braises', 'mousse-des-galiotes', 'viking-des-neiges',
@@ -535,10 +535,10 @@ function reprendreReponseSuspendue(duel) {
 }
 
 /** Contre l'annonce prépayée et rend la priorité à une éventuelle embuscade suspendue. */
-export function rpgMobaActiverEffetReponse(duel, cote, entiteId) {
+export function rpgMobaActiverEffetReponse(duel, cote, entiteId, { cibleId = null } = {}) {
   if (!duel?.moba || !rpgMobaPlacementCoherent(duel)) return fail('etat-incoherent');
   const attente = duel.effetCreatureEnAttente ?? duel.mobaCreatureEnAttente ?? duel.mobaSortEnAttente;
-  const result = rpgActiverEffetReponse(duel, cote, entiteId);
+  const result = rpgActiverEffetReponse(duel, cote, entiteId, { cibleId });
   if (!result.ok) return result;
   synchroniserSorties(duel);
   if (result.effetContre && duel.mobaEmbuscadeArrivee) {
@@ -549,6 +549,8 @@ export function rpgMobaActiverEffetReponse(duel, cote, entiteId) {
   } else if (attente?.embuscadeSuspendue) reprendreReponseSuspendue(duel);
   else if (attente?.origineCreature) { duel.mobaCreatureEnAttente = attente.origineCreature; duel.fenetreReponse = true; }
   else if (attente?.embuscadeCombat && duel.combatDeclare) duel.fenetreReponse = true;
+  if (result.reponseAttaque) return { ...result, healingEvents: rpgConsommerSoinsCreatureMoba(duel),
+    damageEvents: rpgConsommerDegatsCapaciteMoba(duel) };
   return result;
 }
 
@@ -839,7 +841,7 @@ export function rpgMobaDeclarerAttaqueIndividuelle(duel, side, attackerId, cible
   const ciblee = Boolean(attaquant.coupRapide);
   const infiltrationAnnoncee = rpgConsommerInfiltration(attaquant);
   attaquant.attaquee = true;
-  duel.log.push(`${attaquant.name} annonce une attaque${cibleId ? ` contre ${duel[side === 'joueur' ? 'sorcier' : 'joueur'].creatures.find((e) => e.id === cibleId)?.name ?? 'une créature'}` : ' directe sur sa voie'}.`);
+  duel.log.push(`La créature ${attaquant.name} déclare une attaque${cibleId ? ` contre ${duel[side === 'joueur' ? 'sorcier' : 'joueur'].creatures.find((e) => e.id === cibleId)?.name ?? 'une créature'}` : ' directe sur sa voie'}.`);
   rpgDeclencherBlocage(duel, side === 'joueur' ? 'sorcier' : 'joueur', cible);
   duel.phase = 'blocage'; // Réutilisation des fenêtres de réponse, pas de blocage.
   duel.fenetreReponse = true;

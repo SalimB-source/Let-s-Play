@@ -79,7 +79,7 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
     case 'soin-tout':
       return `Soigne vos créatures et vous de ${montant} PV.`;
     case 'soin-creatures':
-      if (effet.cibleSoi) return `Récupère ${montant} PV, sans dépasser ses PV maximum.`;
+      if (effet.cibleSoi) return `Récupère ${montant} PV, sans dépasser ses PV maximum.${effet.perdDefenseurProchainTour ? ' Perd Défenseur pendant son prochain tour, puis le récupère à la fin de ce tour.' : ''}`;
       if (effet.ouSorcier) return `Soigne une créature alliée ou votre sorcier de ${montant} PV.`;
       return effet.cible === 'creature-amie'
         ? `Une créature alliée ciblée récupère ${montant} PV.`
@@ -183,6 +183,8 @@ export function texteActivation(carte) {
   const prix = activation.prixPv > 0 ? `Payez ${activation.prixPv} PV : ` : '';
   const forme = zoneFormeCarte(activation.zoneCarteId ?? activation.sortAssocie);
   const effet = activation.effet;
+  if (activation.reponseAttaque && effet.type === 'redirection-attaque') return `${nom}Réponse — Lorsqu’une créature adverse À distance attaque une autre de vos créatures : redirigez l’attaque sur cette créature. Elle gagne +0/+${effet.def} avant le combat, jusqu’à la fin du tour. Une fois par présence.`;
+  if (activation.reponseAttaque) return `${nom}Réponse à la déclaration d’une attaque adverse : inflige ${effet.amount} dégâts à une créature adverse ciblée en jeu, sans limite de portée. Une fois par présence.`;
   if (carte.kind === 'arme' && activation.cible && effet?.type === 'degats') {
     const cible = activation.cible === 'ennemi' ? 'une créature adverse ciblée' : 'une créature ciblée';
     const voisins = effet.degatsAdjacents ? ` et ${effet.degatsAdjacents} dégât à chaque créature adjacente, alliée ou adverse` : '';

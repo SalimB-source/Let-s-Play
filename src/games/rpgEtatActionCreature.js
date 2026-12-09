@@ -1,3 +1,4 @@
+import { estDefenseur } from './rpgDefenseur.js';
 import { cardById } from './rpgCards.js';
 import { estEtourdie } from './rpgEtourdissement.js';
 import { rpgSouffreMalInvocation } from './rpgStatutsCreature.js';
@@ -10,6 +11,7 @@ export function etatActionCreature(entite, { peutAttaquer = false, actionLegale 
   if (entite.gelToursRestants > 0) return etat('gelee', 'Gelée', 'Gelée : ne peut ni attaquer ni bloquer tant que le gel est actif.');
   if (entite.attaquee) return etat('engagee', 'Engagée', 'Cette créature est engagée : elle ne peut plus attaquer avant son dégagement.');
   if (entite.defensePreparee) return etat('defense', 'Défense', 'Défense préparée : cette créature ne peut pas attaquer.');
+  if (estDefenseur(entite)) return etat('defenseur', 'Défenseur', 'Défenseur : ne peut pas attaquer.');
   if (entite.mur || entite.nePeutPasAttaquer) return etat('sans-attaque', 'Sans ATQ', 'Cette créature ne peut pas attaquer.');
   if (entite.interditePremierTour) return etat('premier-tour', '1er tour', 'Attaque indisponible au premier tour de la partie.');
   if (rpgSouffreMalInvocation(entite)) return etat('invocation', 'Arrivée', 'Mal d’invocation : ne peut pas encore attaquer. Rapidité permet d’ignorer ce mal.');

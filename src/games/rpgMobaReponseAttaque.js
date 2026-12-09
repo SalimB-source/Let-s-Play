@@ -1,6 +1,6 @@
 import { cardById } from './rpgCards.js';
 import { mobaVoieJouable } from './rpgMoba.js';
-import { rpgReglerHasard } from './rpgDuel.js';
+import { rpgReglerHasard, rpgEffetsReponseDisponibles } from './rpgDuel.js';
 import {
   MOBA_CONTRESORTS, MOBA_MAGIES_ALLIEES, MOBA_MAGIES_CIBLEES, MOBA_MAGIES_NEUTRES,
   MOBA_MAGIES_PRIX, MOBA_MAGIES_REANIMATION, MOBA_MAGIES_SOINS, MOBA_MAGIES_SPATIALES,
@@ -46,6 +46,7 @@ function* candidatsMagie(duel, side, id) {
 export function rpgMobaPeutRepondreAttaque(duel, side) {
   if (!duel?.moba || !duel[side] || !duel.combatDeclare?.cibleIndividuelle
     || duel.combatDeclare.cote === side || !duel.fenetreReponse) return false;
+  if (rpgEffetsReponseDisponibles(duel, side).length) return true;
   for (const id of new Set(duel[side].main)) {
     const carte = cardById(id);
     if (!carte) continue;

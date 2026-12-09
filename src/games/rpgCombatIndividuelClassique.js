@@ -8,7 +8,7 @@ import { attaqueDirecteSurLesLignes, champMax, filtreLigne, lignesActives } from
 /** Combat individuel du duel classique et PvP, indépendant des voies du MOBA. */
 import { cardColors, duelCardById } from './rpgCards.js';
 import { RPG_MANA_ESSAI_CHAMP_MAX, RPG_MANA_ESSAI_MAIN_MAX, RPG_MODE_MANA_ESSAI } from './rpgManaEssai.js';
-import { rpgAppliquerBannieresAttaque, rpgDeclencherBlocage, rpgAvecCompteurEntitesIsole, rpgEstProtegee, rpgSiteEveille, rpgPeutAttaquer, rpgPeutPayer, rpgReglerHasard, rpgResoudreDestructionCiblee, rpgResoudreEchangeIndividuelClassique, rpgVainqueur, RPG_COUP_CRITIQUE_CHANCE } from './rpgDuel.js';
+import { rpgRedirectionAttaqueEncoreLegale, rpgAppliquerBannieresAttaque, rpgDeclencherBlocage, rpgAvecCompteurEntitesIsole, rpgEstProtegee, rpgSiteEveille, rpgPeutAttaquer, rpgPeutPayer, rpgReglerHasard, rpgResoudreDestructionCiblee, rpgResoudreEchangeIndividuelClassique, rpgVainqueur, RPG_COUP_CRITIQUE_CHANCE } from './rpgDuel.js';
 
 const camps = ['joueur', 'sorcier'];
 const autre = (cote) => cote === 'joueur' ? 'sorcier' : 'joueur';
@@ -125,6 +125,8 @@ export function rpgCibleIndividuelleClassiqueEncoreLegale(duel, cote, attaquantI
   if (!soloClassique(duel, cote) || rpgVainqueur(duel)) return false;
   const attaquant = duel[cote]?.creatures.find((e) => e.id === attaquantId);
   if (!creature(attaquant) || estEtourdie(attaquant) || (cibleeAnnoncee && !attaquant.coupRapide)) return false;
+  if (duel.combatDeclare?.cibleIndividuelle?.redirigeePar)
+    return rpgRedirectionAttaqueEncoreLegale(duel, cote, attaquantId, cibleId);
   const source = rpgAttaquantPourInfiltration(attaquant, infiltrationAnnoncee);
   const { possibles, directe } = optionsAttaque(duel, cote, source, Boolean(cibleeAnnoncee));
   if (cibleId === null) return directe;
@@ -155,7 +157,7 @@ export function rpgDeclarerAttaqueIndividuelleClassique(duel, cote, attaquantId,
   const ciblee = Boolean(attaquant.coupRapide);
   const cible = duel[autre(cote)].creatures.find((e) => e.id === cibleId);
   attaquant.attaquee = true;
-  duel.log.push(`${attaquant.name} annonce une attaque ${cible ? `contre ${cible.name}` : 'directe contre le sorcier'}.`);
+  duel.log.push(`La créature ${attaquant.name} déclare une attaque ${cible ? `contre ${cible.name}` : 'directe contre le sorcier'}.`);
   rpgDeclencherBlocage(duel, autre(cote), cible);
   duel.phase = 'blocage';
   duel.fenetreReponse = true;
