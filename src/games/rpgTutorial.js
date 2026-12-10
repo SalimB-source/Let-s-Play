@@ -589,12 +589,9 @@ export const RPG_TUTORIELS = Object.freeze([
         id: 'attaque-chacal',
         kind: 'action',
         target: '.rpg-card[data-card-id="chacal-du-seuil"]',
-        // Le sorcier ne se frappe plus de loin (`rpgPortees.js`) : la scène
-        // place le Chacal au fond adverse, à une case de lui.
-        prepare: { percer: ['chacal-du-seuil'] },
         eyebrow: 'ÉTAPE 3 · ATTAQUE',
         title: 'Faites frapper le Tribut',
-        text: 'Le Chacal s’est glissé jusqu’au fond adverse : il est à une case du sorcier. Touchez-le, puis la plaque du sorcier — ses blessures déclenchent son Tribut.',
+        text: 'Touchez le Chacal, puis la plaque du sorcier adverse pour l’attaquer. Ses blessures déclenchent son Tribut.',
         on: 'attaque-confirmee',
         side: 'top',
       },
@@ -890,12 +887,9 @@ export const RPG_TUTORIELS = Object.freeze([
         id: 'charge',
         kind: 'action',
         target: '.rpg-card[data-card-id="ashigaru-des-braises"]',
-        // Le sorcier ne se frappe que de près : l'Ashigaru a percé jusqu'à son
-        // fond, à une case de lui (`rpgPortees.js`).
-        prepare: { percer: ['ashigaru-des-braises'] },
         eyebrow: 'ÉTAPE 6 · LA CHARGE',
         title: 'Une lame à la fois',
-        text: 'L’Ashigaru a percé jusqu’au fond adverse : il est à une case du sorcier. Touchez-le : il attaque seul avec son bonus de Résonance. Vos autres Samouraïs pourront attaquer séparément.',
+        text: 'Touchez l’Ashigaru : il attaque seul avec son bonus de Résonance. Choisissez ensuite le sorcier adverse comme cible. Vos autres Samouraïs pourront attaquer séparément.',
         on: 'attaque-confirmee',
         side: 'top',
       },
