@@ -59,16 +59,31 @@ test('détail Conquête : prochain étage en premier, reprises et fin de tour sa
     etages.forEach((el, index) => {
       assert.equal(el.disabled, index > nombre, 'verrouillage existant conservé');
       assert.equal(el.classList.contains('is-cleared'), index < nombre);
+      const miniature = el.querySelector('[data-etage-miniature] img');
+      assert.ok(miniature, 'chaque étage, même verrouillé ou conquis, porte une miniature');
+      assert.equal(miniature.alt, '');
+      assert.equal(miniature.getAttribute('loading'), 'lazy');
+      assert.equal(miniature.getAttribute('draggable'), 'false');
+      assert.equal(el.querySelector('[data-etage-miniature]').dataset.etageMiniature, tour.etages[index].id);
+
     });
     assert.equal(JSON.stringify(chargerProgressionHistoire()), avant);
     if (nombre === 2) {
-      await click(prochain.querySelector('button'));
+      await click(panneau.querySelector(`[data-etage="${tour.etages[nombre].id}"] .rpg-story-floor__miniature img`));
       assert.ok(document.querySelector('.rpg-battle[data-scene="duel"]'));
       assert.match(document.querySelector('.rpg-duel-nav__story-floor').textContent, new RegExp(tour.etages[nombre].nom));
       assert.equal(JSON.stringify(chargerProgressionHistoire()), avant, 'lancer le duel ne marque pas sa victoire');
     } else {
+      if (nombre === 0) {
+        const image = etages[0].querySelector('.rpg-story-floor__miniature img');
+        await act(async () => image.dispatchEvent(new window.Event('error')));
+        assert.ok(image.src.endsWith(`/sablier-tours/${tour.miniature}`), 'repli sur la peinture de la tour sans boucle');
+        await act(async () => image.dispatchEvent(new window.Event('error')));
+        assert.equal(image.hidden, true);
+        assert.ok(etages[0].querySelector('.rpg-story-floor__step'), 'le numéro reste visible même sans réseau');
+      }
       await click(document.querySelector('.rpg-story__back'));
-      assert.ok(document.querySelector('.rpg-conquete-carrousel'));
+      assert.ok(document.querySelector('.rpg-atlas'));
     }
   }
 }));

@@ -137,6 +137,7 @@ import './rpg-zones-mobile.css';
 import { RpgAccueilOverview, RpgAccueilRaccourcis } from './RpgAccueilOverview.jsx';
 import './rpg-interface-moderne.css';
 import RpgConqueteCarte from './RpgConqueteCarte.jsx';
+import RpgEtageMiniature from './RpgEtageMiniature.jsx';
 import './rpg-conquete-profil-moderne.css';
 import { rpgProchainRevenuOr } from './rpgRevenuOr.js';
 import { CompteurCarte, PlaqueVie } from './RpgVieCompteurs.jsx';
@@ -5863,16 +5864,18 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                                 data-etage={etage.id}
                                 onClick={() => { play('select'); onStartEtage(etage.id); }}
                               >
-                                <span className="rpg-story-floor__step" aria-hidden="true">
-                                  {/* Une coche gravée : le glyphe « ✓ » manque dans
-                                      certaines polices mobiles et laissait la pastille
-                                      vide, sans rien dire de l'étage déblayé. */}
-                                  {vaincu ? (
-                                    <svg viewBox="0 0 24 24" focusable="false">
-                                      <path d="M5 12.5 10 17.5 19 7" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-                                    </svg>
-                                  ) : index + 1}
-                                </span>
+                                <RpgEtageMiniature etage={etage} tour={tourLibre}>
+                                  <span className="rpg-story-floor__step" aria-hidden="true">
+                                    {/* Une coche gravée : le glyphe « ✓ » manque dans
+                                        certaines polices mobiles et laissait la pastille
+                                        vide, sans rien dire de l'étage déblayé. */}
+                                    {vaincu ? (
+                                      <svg viewBox="0 0 24 24" focusable="false">
+                                        <path d="M5 12.5 10 17.5 19 7" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                                      </svg>
+                                    ) : index + 1}
+                                  </span>
+                                </RpgEtageMiniature>
                                 <span className="rpg-story-floor__copy">
                                   <strong>{etage.nom}</strong>
                                   <small>{etage.note}</small>
