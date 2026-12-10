@@ -110,7 +110,7 @@ export function rpgSignaturePile(entite) {
   const activation = cardById(entite.carteId)?.activation
     ? (entite.activationUtiliseeMatch || entite.activationUtiliseeCeTour ? 'epuisee' : rpgActivationAttendProchainTour(entite) ? 'attente' : 'prete')
     : 'sans-activation';
-  return `${entite.carteId}:${rpgEtatVisuelPile(entite)}:${estDefenseur(entite) ? 'defenseur' : 'normal'}:${entite.envol ? 'envol' : 'sol'}:${activation}`;
+  return `${entite.carteId}:${entite.niveauEvolution ?? 1}:${rpgEtatVisuelPile(entite)}:${estDefenseur(entite) ? 'defenseur' : 'normal'}:${entite.envol ? 'envol' : 'sol'}:${activation}`;
 }
 
 export function groupEntitesParCarte(entites = []) {

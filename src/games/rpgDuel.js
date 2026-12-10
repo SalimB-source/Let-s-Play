@@ -1,3 +1,4 @@
+import { rpgFormeEvolution, rpgAvancerEvolution } from './rpgEvolution.js';
 import { estEtourdie, estNeutraliseeEnCombat } from './rpgEtourdissement.js';
 import { origineGainOr } from './rpgGainsOr.js';
 import { rpgNoterPrixPv } from './rpgPrixPv.js';
@@ -2357,6 +2358,7 @@ function creerEntiteCreature(carte, duel) {
   return {
     id: nextId(),
     carteId: carte.id,
+    ...(carte.evolution ? { niveauEvolution: 1 } : {}),
     largeurCases: largeurCarteDuel(duel, carte),
     kind: carte.kind ?? 'creature',
     // Sites et structures occupent une case sans combattre. Seuls les Sites
@@ -2534,7 +2536,8 @@ function ancienneArmeAttachee(id) {
 }
 
 function calculerCoupCritique(entite, temporaire = entite?.coupCritiqueTemporaire) {
-  const fiche = duelCardById(entite?.carteId)?.coupCritique ?? null;
+  const carte = duelCardById(entite?.carteId);
+  const fiche = rpgFormeEvolution(carte, entite)?.coupCritique ?? carte?.coupCritique ?? null;
   let chance = 0;
   let fois = 0;
   const ajouter = (chanceSource, foisSource) => {
@@ -2775,6 +2778,7 @@ export function rpgCoutEntite(entite) {
 function recalculerVolDeVie(entite) {
   entite.volDeVie = (entite.volDeVieTemporaire ?? 0) > 0
     || Boolean(duelCardById(entite.carteId)?.volDeVie)
+    || Boolean(rpgFormeEvolution(duelCardById(entite.carteId), entite)?.volDeVie)
     || Boolean(armeCarteDe(entite)?.donne?.volDeVie)
     || (entite.armes ?? []).some((id) => Boolean(ancienneArmeAttachee(id)?.effet?.volDeVie));
 }
@@ -2886,7 +2890,7 @@ function retirerArme(duel, cote, entite) {
   }
   if (carteArme.donne?.fauchage) entite.fauchage = Boolean(duelCardById(entite.carteId)?.fauchage);
   if (carteArme.donne?.clairvoyance) entite.clairvoyance = Boolean(duelCardById(entite.carteId)?.clairvoyance);
-  if (carteArme.donne?.infiltration) entite.infiltration = (Boolean(duelCardById(entite.carteId)?.infiltration) && !entite.infiltrationImprimeeConsommee)
+  if (carteArme.donne?.infiltration) entite.infiltration = (Boolean(duelCardById(entite.carteId)?.infiltration || rpgFormeEvolution(duelCardById(entite.carteId), entite)?.infiltration) && !entite.infiltrationImprimeeConsommee)
     || Boolean(entite.infiltrationTour);
   if (carteArme.donne?.coupRapide) entite.coupRapide = Boolean(duelCardById(entite.carteId)?.coupRapide)
     || (entite.coupRapideTemporaire ?? 0) > 0
@@ -4202,7 +4206,7 @@ function annulerInfiltrations(duel) {
     for (const entite of [...duel[cote].creatures, ...prisonnieresMoba(duel, cote)]) {
       entite.infiltrationTour = false;
       entite.rapiditeAccordee = false;
-      entite.infiltration = (Boolean(duelCardById(entite.carteId)?.infiltration) && !entite.infiltrationImprimeeConsommee)
+      entite.infiltration = (Boolean(duelCardById(entite.carteId)?.infiltration || rpgFormeEvolution(duelCardById(entite.carteId), entite)?.infiltration) && !entite.infiltrationImprimeeConsommee)
         || (Boolean(armeCarteDe(entite)?.donne?.infiltration) && !entite.arme?.infiltrationConsommee);
     }
   }
@@ -12135,6 +12139,11 @@ function commencerNouveauTour(duel) {
     duel.moba.embuscadesJouees = { joueur: false, sorcier: false };
     duel.moba.sortsJoues = { joueur: false, sorcier: false };
     duel.moba.armesJouees = { joueur: false, sorcier: false };
+  }
+  for (const entite of duel[duel.tour].creatures) {
+    if (!rpgAvancerEvolution(duelCardById(entite.carteId), entite)) continue;
+    recalculerCoupCritique(entite);
+    duel.log.push(`${entite.name} évolue au niveau ${entite.niveauEvolution}.`);
   }
   for (const entite of duel[duel.tour].creatures) {
     const croissance = duelCardById(entite.carteId)?.croissanceTour;

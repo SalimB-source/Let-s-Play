@@ -8,7 +8,7 @@ export const MOBA_SITES_AUDITES = Object.freeze(['le-tresor-de-lima', 'source-de
 export const MOBA_TOURS_AUDITEES = Object.freeze(['tour-de-braise', 'tour-des-flots', 'tour-de-sable', 'tour-de-neige', 'tour-des-tenebres']);
 export const CARTES_COMBAT_AUDITEES = new Set([
   ...RPG_PORTEURS_EQUIPEMENTS.map(carte => carte.id),
-  'ba-du-dernier-souffle', 'voileuse-des-abysses', 'lestrygon-en-armure', 'cyclope-berger',
+  'le-ninja-de-la-vengeance', 'ba-du-dernier-souffle', 'voileuse-des-abysses', 'lestrygon-en-armure', 'cyclope-berger',
   'dragon-des-sables', 'dragon-du-brasier', 'drake-des-marees', 'dragon-de-la-malediction', 'dragon-du-givre',
   ...MOBA_TOURS_AUDITEES, ...MOBA_SITES_AUDITES,
   'archere-des-remparts-d-ocre', 'vigie-des-glaces', 'harponneur-des-digues',

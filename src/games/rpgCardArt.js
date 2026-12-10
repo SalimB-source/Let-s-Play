@@ -1,3 +1,4 @@
+import { rpgFormeEvolution } from './rpgEvolution.js';
 /**
  * L'illustration des cartes du Sablier — un seul endroit pour les URL.
  * -------------------------------------------------------------------
@@ -519,6 +520,8 @@ export const cardArt = (id) => {
 export const cardArtEntite = (entite) => {
   const carte = cardById(entite?.carteId);
   if (!carte) return '';
+  const forme = rpgFormeEvolution(carte, entite);
+  if (forme?.art) return cardArt(forme.art);
   if (carte.kind === 'site' && carte.site?.arts) {
     const restants = Math.max(0, Math.trunc(Number(entite?.heures?.restants) || 0));
     return cardArt(carte.site.arts[restants] ?? (entite.siteEveille ? carte.site.arts[1] : null) ?? carte.art ?? carte.id);

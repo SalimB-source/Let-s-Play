@@ -1,3 +1,4 @@
+import { rpgFormeEvolution } from './rpgEvolution.js';
 import { rpgConsommerInfiltration } from './rpgInfiltration.js';
 import { RPG_DECKS_DEBUTANTS } from './rpgDecksDebutants.js';
 import { sortTransfere } from './rpgSortsTransferes.js';
@@ -33,7 +34,7 @@ const combatAudite = (entite) => CARTES_COMBAT_AUDITEES.has(entite.carteId)
 // Only the explicitly audited printed weapons may enter. Printed Vol de vie and the audited sabres are lane-adapted; arbitrary grants stay gated.
 export const MOBA_ARMES = Object.freeze(['la-lance-d-ares', 'hache-du-faucheur', 'lunette-du-guetteur', 'marteau-du-tonnerre', 'sabre-maudit', 'javelot-du-beffroi', 'arbalete-de-precision', 'cuirasse-de-sel', 'braise-et-sable', 'takouba-des-pistes', 'armure-de-cendres', 'sabre-du-croissant-noir', 'hache-de-la-banquise', 'lance-de-givre', 'khopesh-d-or', 'jitte-d-amayas', 'lance-de-la-lune-givree', 'sandales-de-tislit', 'grappin-d-abordage', 'baton-des-citernes', 'lame-des-ergs', 'takouba-de-tin-hinan', 'sphere-de-rotation']);
 const equipementAudite = (entite) => (!entite.arme || MOBA_ARMES.includes(entite.arme.carteId)) && (entite.armes ?? []).every((id) => id === 'sabre-maudit')
-  && (!entite.volDeVie || Boolean(duelCardById(entite.carteId)?.volDeVie) || (entite.armes ?? []).includes('sabre-maudit') || ['la-lance-d-ares', 'sabre-du-croissant-noir', 'sabre-maudit'].includes(entite.arme?.carteId));
+  && (!entite.volDeVie || Boolean(duelCardById(entite.carteId)?.volDeVie) || Boolean(rpgFormeEvolution(duelCardById(entite.carteId), entite)?.volDeVie) || (entite.armes ?? []).includes('sabre-maudit') || ['la-lance-d-ares', 'sabre-du-croissant-noir', 'sabre-maudit'].includes(entite.arme?.carteId));
 
 // Only captures of audited presences, made by the lane-aware bridge, are
 // accepted. The held entity keeps its original assignment but occupies no slot.

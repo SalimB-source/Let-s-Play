@@ -1,3 +1,4 @@
+import { rpgCarteEvolution } from './rpgEvolution.js';
 import { rpgPvpZoneArbitre } from './rpgPvp.js';
 import RpgProjectileCombat from './RpgProjectileCombat.jsx';
 import RpgEffetArmeIcon from './RpgEffetArmeIcon.jsx';
@@ -3305,7 +3306,8 @@ export function TableCard({
   moba = null,
 }) {
   const miss = signalMissCarte(attaqueRatee, defenseVisuelleFx);
-  const carte = moba ? rpgMobaCartePourApercu(cardById(entite.carteId)) : cardById(entite.carteId);
+  const carteEvoluee = rpgCarteEvolution(cardById(entite.carteId), entite);
+  const carte = moba ? rpgMobaCartePourApercu(carteEvoluee) : carteEvoluee;
   const estSite = carte?.kind === 'site';
   const siteEveille = rpgSiteEveille(entite);
   const siteCube = estSite;
@@ -3529,6 +3531,7 @@ export function TableCard({
       data-ascension-material={ascensionSelection?.eligible ? entite.id : undefined}
       data-ascension-order={ascensionSelection?.numero || undefined}
       data-card-id={carte?.id}
+      data-niveau-evolution={entite.niveauEvolution}
       data-defenseur-ciblage={statutDefenseur ?? undefined}
       aria-description={[etatAction?.description, auraGarde && 'Défenseur : ne peut pas attaquer', descriptionPrioriteDefenseur(statutDefenseur), descriptionAttractionDefenseur(attractionDefenseur), activationEnAttente && 'Effet activé indisponible jusqu’au prochain tour de son camp'].filter(Boolean).join('. ') || undefined}
       data-soin={soin ? soin.montant : undefined}
@@ -3538,7 +3541,7 @@ export function TableCard({
       data-bouclier-lumiere={entite.bouclierLumiere ? 'true' : undefined}
       data-armes={armes.length ? armes.join(' ') : undefined}
       data-apercu-entite={JSON.stringify({
-        ...Object.fromEntries(['id', 'carteId', 'atk', 'pv', 'malInvocation', 'rapidite', 'rapiditeAccordee', 'infiltration', 'clairvoyance', 'volDeVie', 'envol', 'coupRapide', 'defenseur', 'defenseurAccorde', 'defenseurSuspendu', 'defenseurSuspenduProchainTour', 'provocation', 'prioriteAttaqueRapide', 'overkill', 'fauchage', 'esquive', 'arme', 'armes', 'contreAttaque', 'bouclier', 'bouclierEpuise', 'bouclierLumiere', 'protection', 'tenaciteDisponible', 'defensePreparee', 'blocage', 'poison', 'empecheAttaqueToursRestants', 'empecheBlocageToursRestants', 'furieDeclenchee', 'etourdissementToursRestants', 'gelToursRestants', 'heures', 'activationUtiliseeCeTour', 'activationUtiliseeMatch', 'brulure'].map((cle) => [cle, entite[cle]])),
+        ...Object.fromEntries(['id', 'carteId', 'niveauEvolution', 'coupCritique', 'atk', 'pv', 'malInvocation', 'rapidite', 'rapiditeAccordee', 'infiltration', 'clairvoyance', 'volDeVie', 'envol', 'coupRapide', 'defenseur', 'defenseurAccorde', 'defenseurSuspendu', 'defenseurSuspenduProchainTour', 'provocation', 'prioriteAttaqueRapide', 'overkill', 'fauchage', 'esquive', 'arme', 'armes', 'contreAttaque', 'bouclier', 'bouclierEpuise', 'bouclierLumiere', 'protection', 'tenaciteDisponible', 'defensePreparee', 'blocage', 'poison', 'empecheAttaqueToursRestants', 'empecheBlocageToursRestants', 'furieDeclenchee', 'etourdissementToursRestants', 'gelToursRestants', 'heures', 'activationUtiliseeCeTour', 'activationUtiliseeMatch', 'brulure'].map((cle) => [cle, entite[cle]])),
         bouclierVisuel: Boolean(classeBouclier(carte, entite)), blessee, art: cardArtEntite(entite),
         compteursArme: entite.arme?.compteurs, armure: armure?.restant,
       })}
@@ -3602,6 +3605,7 @@ export function TableCard({
         <b>{ascensionSelection.numero || '+'}</b><span>Coût <strong>{ascensionSelection.cout}</strong></span>
       </span>}
       {sortBloqueParBouclier && <span className="rpg-card__avertissement-bouclier" aria-hidden="true">Sort bloqué</span>}
+      {carte?.evolution && <span className="rpg-card__niveau-evolution">Niv. {entite.niveauEvolution ?? 1}</span>}
       {entite.furieDeclenchee && <VignetteFurie />}
       {((entite.bouclier ?? 0) > 0 || entite.bouclierLumiere) && (
         <EgideBouclier montant={entite.bouclier ?? 0} lumiere={Boolean(entite.bouclierLumiere)} />
@@ -4013,6 +4017,7 @@ function useLumiereCartes(actif = true) {
 export function HoverCardPreview({ carte, style = null, variante = '', cible = null, controls = null, panelRef = null, armes = [], furieDeclenchee = false, statsFurie = null, entite = null, effetsEpuises = [], surface = null, interactif = false, onPointerEnter = null, onPointerLeave = null, prisonniere = null, lienActif = false, faceSeulement = false }) {
   // Aperçu statique : aucun suivi du curseur ni boucle de mesure 3D.
   if (!carte) return null;
+  carte = rpgCarteEvolution(carte, entite);
   const estCreature = carte.kind === 'creature' || carte.kind === 'hero';
   const estTerrain = carte.kind === 'terrain';
   // Les fiches illustrées montrent la peinture de Furie ; l'aperçu rapide
@@ -4095,7 +4100,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
     <>
       {variante === 'annonce' && <span className="rpg-hover-card-preview__eyebrow">CARTE ANNONCÉE</span>}
       {estFiche && <span className="rpg-hover-card-preview__eyebrow">{surface ? `${surface} · ` : ''}{carteFamille(carte).toUpperCase()}</span>}
-      <strong className="rpg-hover-card-preview__name">{carte.name}</strong>
+      <strong className="rpg-hover-card-preview__name">{carte.name}{carte.evolution && <small className="rpg-evolution-niveau">Niveau {entite?.niveauEvolution ?? 1}/{carte.evolution.niveaux.length}</small>}</strong>
       <p className={`rpg-hover-card-preview__type${ligneFamille}`}>{cardFaceTypeLine(carte)}</p>
       {estApercuRapide && (estCreature || (!estTerrain && carte.cost != null)) && (
         <p className="rpg-hover-card-preview__chiffres">
@@ -4204,7 +4209,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
       data-furie-declenchee={estEnFurie ? 'true' : undefined}
       aria-hidden="true"
     >
-      <img src={estEnFurie ? cardArtFurie(carte) : (entite?.art ?? cardArt(carte))} alt="" loading={faceSeulement ? 'lazy' : undefined} />
+      <img src={estEnFurie ? cardArtFurie(carte) : (carte.evolution && entite?.carteId ? cardArtEntite(entite) : (entite?.art ?? cardArt(carte)))} alt="" loading={faceSeulement ? 'lazy' : undefined} />
       <RpgCadreCarte carte={carte} afficherActivation={false} />
       {estEnFurie && <VignetteFurie />}
       {entite && ((entite.bouclier ?? 0) > 0 || entite.bouclierLumiere) && <EgideBouclier montant={entite.bouclier ?? 0} lumiere={Boolean(entite.bouclierLumiere)} />}
