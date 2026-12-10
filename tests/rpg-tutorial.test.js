@@ -16,7 +16,7 @@ import {
   rpgSorcierResoudreAnnonce,
 } from '../src/games/rpgDuel.js';
 import { RPG_DECKS_ARCHETYPES, cardById, cardHasPrintedType } from '../src/games/rpgCards.js';
-import { RPG_MODE_MANA_ESSAI, validerDeckManaEssai } from '../src/games/rpgManaEssai.js';
+import { RPG_MANA_ESSAI_MAIN_DEPART, RPG_MODE_MANA_ESSAI, validerDeckManaEssai } from '../src/games/rpgManaEssai.js';
 import { portefeuilleVide, reclamerRecompenseTutoriel } from '../src/games/rpgCredits.js';
 import {
   RPG_TUTORIELS,
@@ -92,11 +92,11 @@ test('chaque carte manipulée existe et chaque annonce scénarisée est en main 
 test('la préparation installe les mains et les scènes sans créer de mana', () => {
   for (const tutoriel of RPG_TUTORIELS) {
     const duel = duelDeLecon(tutoriel);
-    assert.equal(duel.joueur.main.length, 5, `${tutoriel.id} : cinq cartes en main`);
+    assert.equal(duel.joueur.main.length, RPG_MANA_ESSAI_MAIN_DEPART, `${tutoriel.id} : main de départ mana-essai`);
     assert.deepEqual(duel.joueur.main.slice(0, tutoriel.openingHand.length), tutoriel.openingHand, `${tutoriel.id} : cartes guidées conservées`);
     assert.ok(tutoriel.playerDraws?.every((id) => duel.joueur.deck.includes(id)) ?? true, `${tutoriel.id} : pioches scénarisées réservées`);
     assert.equal(rpgPeutMulligan(duel, 'joueur'), false, `${tutoriel.id} : pas de mulligan`);
-    assert.equal(duel.sorcier.main.length, 5, `${tutoriel.id} : main adverse de cinq cartes`);
+    assert.equal(duel.sorcier.main.length, RPG_MANA_ESSAI_MAIN_DEPART, `${tutoriel.id} : main adverse de départ mana-essai`);
     assert.deepEqual(duel.sorcier.main.slice(0, tutoriel.opponentHand.length), tutoriel.opponentHand);
     const autreTirage = rpgNouveauDuel({ joueurDeck: paquetDeLaLecon(tutoriel),
       sorcierDeck: deckDe(tutoriel.opponentDeckId), modeMana: RPG_MODE_MANA_ESSAI, rng: () => .91 });
@@ -131,29 +131,36 @@ test('les tours guidés ne demandent ni ne produisent de mana', () => {
   }
 });
 
-test('la leçon Eau active une capacité, joue une magie rapide puis un contre', () => {
+test('la leçon Eau soigne à l’arrivée, active une capacité puis joue des sorcelleries', () => {
   const tutoriel = tutorielParId('maree-des-abysses');
   const duel = duelDeLecon(tutoriel);
-  assert.equal(rpgJouerCreature(duel, 'joueur', 'porteuse-de-cruches').ok, true);
-  assert.equal(duel.joueur.pv, 23, 'la Porteuse rend 3 PV');
-  const scalde = duel.joueur.creatures.find((entite) => entite.carteId === 'scalde-des-runes');
-  assert.equal(rpgActiverCapacite(duel, 'joueur', scalde.id).ok, true);
-  assert.equal(duel.joueur.pv, 25, 'la capacité rend 2 PV');
-  const vipere = duel.sorcier.creatures[0];
-  assert.equal(rpgLancerMagie(duel, 'joueur', 'ressac', vipere.id).ok, true);
-  assert.equal(duel.sorcier.creatures.length, 0, 'Ressac renvoie la Vipère en main');
-  assert.equal(duel.joueur.mana.eau, 0, 'les cartes ne consomment ni ne produisent de mana');
+  assert.equal(duel.joueur.pv, 20, 'la scène commence à 20 PV');
 
-  rpgFinDeTour(duel);
-  duel.annonce = { cote: 'sorcier', carteId: 'haut-fond', cibleId: duel.joueur.creatures[0].id, cibleAllieeId: null };
-  duel.fenetreReponse = true;
-  const contre = rpgLancerMagie(duel, 'joueur', 'contresort-des-abimes');
-  assert.equal(contre.ok, true);
-  assert.equal(contre.contre, true, 'le Contresort défait l’annonce');
-  assert.equal(duel.annonce, null);
-  assert.ok(duel.sorcier.cimetiere.includes('haut-fond'), 'la carte contredite paie puis va au cimetière');
-  assert.equal(duel.sorcier.mana.eau, 0, 'aucun mana adverse n’a été dépensé');
-  assert.equal(scalde.pv, 2, 'le Haut-fond n’a pas résolu son effet');
+  const porteuse = rpgJouerCreature(duel, 'joueur', 'porteuse-de-cruches');
+  assert.equal(porteuse.ok, true, JSON.stringify(porteuse));
+  assert.equal(duel.joueur.pv, 23, 'l’arrivée de la Porteuse rend 3 PV');
+
+  const scalde = duel.joueur.creatures.find((entite) => entite.carteId === 'scalde-des-runes');
+  assert.ok(scalde, 'le Scalde est déjà en scène');
+  const activation = rpgActiverCapacite(duel, 'joueur', scalde.id);
+  assert.equal(activation.ok, true, JSON.stringify(activation));
+  assert.equal(scalde.aActiveEffetCeTour, true, 'la capacité remplace l’action du tour');
+  assert.equal(scalde.activationUtiliseeMatch, true, 'la capacité est épuisée pour ce match');
+  assert.equal(scalde.ready, false, 'le Scalde ne peut plus attaquer ce tour');
+  assert.equal(duel.joueur.pv, 25, 'le Festin soigne le joueur de 2');
+
+  const vipere = duel.sorcier.creatures.find((entite) => entite.carteId === 'vipere-de-verre');
+  assert.ok(vipere, 'la Vipère adverse est en scène');
+  const courant = rpgLancerMagie(duel, 'joueur', 'courant-de-retour', vipere.id);
+  assert.equal(courant.ok, true, JSON.stringify(courant));
+  assert.ok(!duel.sorcier.creatures.some((entite) => entite.carteId === 'vipere-de-verre'), 'la Vipère est renvoyée en main');
+  assert.ok(duel.sorcier.main.includes('vipere-de-verre'), 'la Vipère retourne dans la main adverse');
+  assert.ok(duel.joueur.main.includes('eau-de-la-source'), 'Eau de la source reste en main après la pioche du Courant');
+
+  const pvAvantSoin = duel.joueur.pv;
+  const soin = rpgLancerMagie(duel, 'joueur', 'eau-de-la-source');
+  assert.equal(soin.ok, true, JSON.stringify(soin));
+  assert.equal(duel.joueur.pv, pvAvantSoin + 4, 'Eau de la source rend 4 PV');
 });
 
 test('la leçon Ténèbres montre le Tribut, le Prix et les jetons de mort', () => {
@@ -170,15 +177,16 @@ test('la leçon Ténèbres montre le Tribut, le Prix et les jetons de mort', () 
   rpgFinDeTour(duel); rpgFinDeTour(duel);
   assert.equal(rpgJouerCreature(duel, 'joueur', 'pretre-de-la-bouche').ok, true);
   assert.equal(duel.joueur.pv, 27);
-  const pvAvantPapyrus = duel.joueur.pv;
-  assert.equal(rpgLancerMagie(duel, 'joueur', 'papyrus').ok, true);
-  assert.equal(duel.joueur.pv, pvAvantPapyrus - 2, 'le Prix du Papyrus se paie en PV');
+  const pvAvantOffrande = duel.joueur.pv;
+  const offrande = rpgLancerMagie(duel, 'joueur', 'offrande-de-lin');
+  assert.equal(offrande.ok, true, JSON.stringify(offrande));
+  assert.equal(duel.joueur.pv, pvAvantOffrande - 1, 'le Prix de l’Offrande se paie en PV');
   rpgFinDeTour(duel); rpgFinDeTour(duel);
   const momie = rpgJouerCreature(duel, 'joueur', 'scarabee-du-natron');
   assert.equal(momie.ok, true);
 
   rpgFinDeTour(duel);
-  duel.annonce = { cote: 'sorcier', carteId: 'trait-de-braise', cibleId: momie.entite.id, cibleAllieeId: null };
+  duel.annonce = { cote: 'sorcier', carteId: 'feux-de-kitsune', cibleId: momie.entite.id, cibleAllieeId: null };
   duel.fenetreReponse = true;
   const resAnnonce = rpgSorcierResoudreAnnonce(duel);
   assert.equal(resAnnonce.ok, true, JSON.stringify(resAnnonce));
@@ -212,63 +220,52 @@ test('la leçon Samouraï installe la Résonance et les deux jetons', () => {
     'seule la Résonance renforce les Samouraïs');
 });
 
-test('la leçon Neige appelle un Viking, bloque un sort et active la Furie', () => {
+test('la leçon Neige montre l’aura adjacente, l’appel Viking et la Furie', () => {
   const tutoriel = tutorielParId('serment-des-neuf-hivers');
   assert.ok(tutoriel.steps.some((etape) => etape.id === 'appel-viking'),
-    'la leçon nomme la nouvelle arrivée de la Valkyrie');
+    'la leçon nomme l’arrivée de la Valkyrie');
   const duel = duelDeLecon(tutoriel);
   const guerrier = rpgJouerCreature(duel, 'joueur', 'guerrier-au-bouclier-rond', null, { cibleDifferee: true });
   assert.equal(guerrier.ok, true);
   assert.equal(duel.arriveeEnAttente == null, true);
   assert.equal(guerrier.entite.bouclier ?? 0, 0);
+  assert.deepEqual([guerrier.entite.atk, guerrier.entite.def, guerrier.entite.pv], [2, 3, 3],
+    'le Guerrier est un Défenseur 2/3');
   rpgFinDeTour(duel); rpgFinDeTour(duel);
   const mainAvantValkyrie = duel.joueur.main.length;
   const valkyrie = rpgJouerCreature(duel, 'joueur', 'valkyrie-au-corbeau');
   assert.equal(valkyrie.ok, true);
-  assert.deepEqual([valkyrie.entite.atk, valkyrie.entite.def, valkyrie.entite.pv], [2, 4, 4]);
+  assert.deepEqual([valkyrie.entite.atk, valkyrie.entite.def, valkyrie.entite.pv], [2, 5, 5],
+    'la Valkyrie profite de l’aura adjacente du Guerrier (+0/+1)');
   assert.deepEqual(
-    [guerrier.entite.atk, guerrier.entite.pv, guerrier.entite.pvMax, guerrier.entite.resonance],
-    [2, 3, 3, 0],
-    'la Valkyrie ne porte plus de Résonance : le Guerrier reste une 2/3',
+    [guerrier.entite.atk, guerrier.entite.pv, guerrier.entite.pvMax],
+    [2, 3, 3],
+    'l’aura du Guerrier ne le renforce pas lui-même',
   );
   assert.equal(duel.joueur.main.length, mainAvantValkyrie,
     'poser la Valkyrie et piocher son arrivée laisse le même nombre de cartes en main');
   assert.equal(cardHasPrintedType(cardById(duel.joueur.main.at(-1)), 'viking'), true,
     'la carte amenée par la Valkyrie porte le type Viking');
 
-  const ennemi = duel.sorcier.creatures.find((entite) => entite.carteId === 'guerrier-au-bouclier-rond');
-  const poigne = rpgLancerMagie(duel, 'joueur', 'poigne-de-givre', ennemi.id);
-  assert.equal(poigne.ok, true);
-  assert.equal(poigne.bouclierBloque, true, 'la parade du Guerrier bloque la Poigne');
-  assert.equal(ennemi.gelToursRestants ?? 0, 0, 'le sort entier est bloqué : aucun gel');
-  assert.equal(ennemi.bouclier, 0, 'la parade tombe après avoir bloqué son sort');
-  assert.equal(ennemi.bouclierEpuise, true, 'et se marque comme tombée');
-  assert.deepEqual(
-    [ennemi.atk, ennemi.pv, ennemi.pvMax],
-    [2, 3, 3],
-    'le sort bloqué ne fait aucun dégât : la 2/3 reste intacte',
-  );
-  assert.ok(!ennemi.furieDeclenchee, 'le Guerrier n’a plus de Furie');
-  assert.equal(duel.joueur.mana.neige, 0, 'les cartes ne demandent pas de mana');
-
   preparerEtapeTutoriel(duel, tutoriel.steps.find((etape) => etape.id === 'furie'));
   const berserk = duel.joueur.creatures.find((entite) => entite.carteId === 'berserk-des-trois-hivers');
-  assert.deepEqual([berserk.atk, berserk.def, berserk.pv], [2, 4, 4],
-    'la leçon installe le Berserk 2/4 comme défenseur de la riposte');
+  assert.ok(berserk, 'le Berserk est en scène');
+  assert.deepEqual([berserk.atk, berserk.def, berserk.pv], [2, 5, 5],
+    'le Berserk 2/4 reçoit +0/+1 de l’aura adjacente du Guerrier');
   rpgFinDeTour(duel);
-  // Le Guerrier adverse n'était pas gelé : c'est lui qui charge. Sa parade
-  // tombée n'encaisse aucun dégât de combat.
-  assert.deepEqual([ennemi.atk, ennemi.def, ennemi.pv], [2, 3, 3]);
-  assert.equal(rpgLancerAttaque(duel, 'sorcier', [ennemi.id], { [ennemi.id]: [berserk.id] }, null,
-    [ennemi.id], {}, { attaqueDeclaree: true }).ok, true);
+  const ennemi = duel.sorcier.creatures.find((entite) => entite.carteId === 'viking-des-neiges');
+  assert.ok(ennemi, 'le Viking adverse est en scène');
+  assert.deepEqual([ennemi.atk, ennemi.def, ennemi.pv], [2, 1, 1]);
+  const attaque = rpgLancerAttaque(duel, 'sorcier', [ennemi.id], { [ennemi.id]: [berserk.id] }, null,
+    [ennemi.id], {}, { attaqueDeclaree: true });
+  assert.equal(attaque.ok, true, JSON.stringify(attaque));
   assert.deepEqual(
     [berserk.furieDeclenchee, berserk.furieBonusAtk, berserk.atk, berserk.pv, berserk.pvMax],
-    [true, 2, 4, 2, 4],
-    'le Berserk tombe à 2 PV : sa Furie 2 lui donne +2/+0',
+    [true, 2, 4, 3, 5],
+    'le Berserk tombe à 3 PV : sa Furie 2 lui donne +2/+0',
   );
-  assert.equal(duel.sorcier.creatures.includes(ennemi), true,
-    'le Guerrier 2/3 survit aux 2 dégâts du Berserk');
-  assert.equal(ennemi.pv, 1);
+  assert.equal(duel.sorcier.creatures.includes(ennemi), false,
+    'le Viking 2/1 meurt sous la riposte du Berserk');
   assert.equal(duel.joueur.pv, 25, 'aucun dégât ne passe au joueur');
 });
 
