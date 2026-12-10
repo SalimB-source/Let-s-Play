@@ -158,6 +158,21 @@ test('atlas en navigateur : tactile, zoom, vue d’ensemble, verrous et ouvertur
         }
         await page.$eval('.rpg-atlas-fiche__jouer', b => b.click());
         await page.waitForSelector('.rpg-story__detail');
+        assert.equal(await page.$$eval('.rpg-story-floor__miniature img', els => els.length), RPG_STORY_TOURS[0].etages.length);
+        for (const etage of RPG_STORY_TOURS[0].etages) {
+          const selecteur = `[data-etage="${etage.id}"]`;
+          await page.$eval(selecteur, el => el.scrollIntoView({block:'center'}));
+          await page.waitForFunction(sel => { const img = document.querySelector(`${sel} .rpg-story-floor__miniature img`); return img.complete && img.naturalWidth > 0; }, {}, selecteur);
+          const geometrie = await page.$eval(selecteur, el => {
+            const portrait = el.querySelector('.rpg-story-floor__miniature').getBoundingClientRect();
+            const texte = el.querySelector('.rpg-story-floor__copy').getBoundingClientRect();
+            return { largeur:portrait.width, hauteur:portrait.height, droite:portrait.right, texteGauche:texte.left, debordement:el.scrollWidth>el.clientWidth+1 };
+          });
+          assert.ok(geometrie.largeur >= 64 && geometrie.hauteur >= 80, `${width} : miniature lisible`);
+          assert.ok(geometrie.droite <= geometrie.texteGauche, 'le portrait ne recouvre pas le texte');
+          assert.equal(geometrie.debordement, false, 'aucun débordement horizontal dans la carte d’étage');
+        }
+
         assert.ok(await page.$('.rpg-tour-prochain .rpg-narrative-button'), 'la tour conserve son accès au prochain duel');
         await page.$eval('.rpg-story__back', b => b.click());
         await page.waitForSelector('.rpg-atlas');
