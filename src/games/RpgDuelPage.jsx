@@ -66,6 +66,7 @@ import { ascensionDisponible, validerMateriauxAscension } from './rpgAscension.j
 import { rpgAttaqueTousDisponible, rpgPlanAttaqueTousClassique, rpgProchaineAttaqueTous } from './rpgAttaqueTous.js';
 import { rpgCiblesIndividuellesClassique, rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique, rpgChoisirAttaqueIndividuelleClassiqueIA } from './rpgCombatIndividuelClassique.js';
 import { rpgIADeplacementLateralEnAttente, rpgIADeplacerLateralementUneCreature } from './rpgDeplacementLateralIA.js';
+import { rpgIAMouvementEnAttente, rpgIABougerUneCreature } from './rpgMouvementIA.js';
 import { TourbillonEau } from './TourbillonEau.jsx';
 export { TourbillonEau } from './TourbillonEau.jsx';
 import { rpgMobaCartePourApercu } from './rpgMobaPresentation.js';
@@ -88,6 +89,7 @@ import { classeBouclier } from './rpgBouclier.js';
 import { menuActionsOuvrable } from './rpgMenuActionsCreature.js';
 import { champMax, ligneDeCase, casesDeLigne, caseChoisissable, ligneChoisissable, ligneDePose, frontTient, lignesActives,
   RPG_LIGNE_FOND, RPG_LIGNES_CASES } from './rpgLignes.js';
+import { deplacementsLegaux, rpgDeplacerCreature } from './rpgMouvement.js';
 import { zoneFormeCarte } from './rpgZoneCartes.js';
 import { casesDeZone, libelleZone } from './rpgZones.js';
 import { campDeLaCreature, campPoseDe, caseLocale, envahisseurs, occupantsDeCamp, positionDe } from './rpgChamp.js';
@@ -11004,12 +11006,38 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // légales du pas s'allument en bleu, sans rien engager (aucun clic n'y est
   // posé — c'est un aperçu). Pendant la phase d'attaque, la créature choisie
   // garde son signal doré et le bleu se tait, pour ne pas doubler.
-  const survolMouvant = null;
+  const survolMouvant = (() => {
+    const entiteId = survolEntiteId;
+    if (!entiteId || modePvp || phase || !lignesActives(duel) || !duel?.joueur) return null;
+    const entite = duel.joueur.creatures.find((c) => c.id === entiteId);
+    if (!entite) return null;
+    const cases = deplacementsLegaux(duel, 'joueur', entiteId);
+    if (!cases.length) return null;
+    return {
+      sorcier: cases.filter((c) => c.camp === 'sorcier').map((c) => c.index),
+      joueur: cases.filter((c) => c.camp === 'joueur').map((c) => c.index),
+      nom: entite.name,
+    };
+  })();
 
-  const attaquantMobile = null;
-  const deplacementsAttaquant = [];
-  const nomAttaquantMobile = null;
-  const deplacerAttaquant = () => {};
+  const attaquantMobile = (!combatCollectif && phase && attaquants.length === 1)
+    ? (duel?.joueur?.creatures?.find((entite) => entite.id === attaquants[0]) ?? null)
+    : null;
+  const deplacementsAttaquant = (attaquantMobile && !prioriteDefenseur)
+    ? deplacementsLegaux(duel, 'joueur', attaquantMobile.id)
+    : [];
+  const nomAttaquantMobile = attaquantMobile?.name ?? null;
+  const deplacerAttaquant = (camp, index) => {
+    if (!attaquantMobile || !duel) return;
+    const destination = deplacementsAttaquant.find((c) => c.camp === camp && c.index === index);
+    if (!destination) return;
+    const res = rpgDeplacerCreature(duel, 'joueur', attaquantMobile.id, destination);
+    if (!res?.ok) return;
+    setPhase(null);
+    setAttaquants([]);
+    setCiblesAttaque({});
+    force();
+  };
   // Ce que la créature choisie peut encore faire. Une créature qui a un pas
   // devant elle ne se voit **pas** réclamer une cible : marcher est une
   // réponse complète, et le jeu le dit.
@@ -14682,7 +14710,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // temps entre deux pas, comme le reste de son tour. Il vient **avant** les
   // frappes — se repositionner ne sert plus à rien une fois l'attaque déclarée.
   // Chaque pas marque `deplacementLateralUtilise`, donc la file s'arrête
-  // d'elle-même ; quand plus rien ne rapporte, on passe au combat.
+  // d'elle-même ; quand plus rien ne rapporte, on passe au mouvement vertical.
   const deplacerSorcierLateralement = () => {
     if (pauseSiAttenteJoueur(deplacerSorcierLateralement)) return;
     try {
@@ -14693,7 +14721,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         : (rpgIADeplacementLateralEnAttente(duel, 'sorcier')
             ? rpgIADeplacerLateralementUneCreature(duel, 'sorcier')
             : null);
-      if (!pas) { declarerAttaqueSorcier(); return; }
+      if (!pas) { deplacerSorcierVerticalement(); return; }
       setDeplacementFx({ entiteId: pas.entiteId, dir: pas.direction });
       window.setTimeout(() => setDeplacementFx((prev) => (prev?.entiteId === pas.entiteId ? null : prev)), 360);
       jouerSfx('select');
@@ -14701,8 +14729,29 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       later(deplacerSorcierLateralement, delaiReflexionSorcier());
     } catch (err) {
       // Une erreur dans le calcul du pas ne doit pas laisser le tour IA
-      // suspendu : on abandonne le repositionnement et on passe au combat.
+      // suspendu : on abandonne le repositionnement et on passe au mouvement.
       console.error('[IA] deplacerSorcierLateralement:', err);
+      deplacerSorcierVerticalement();
+    }
+  };
+
+  // Puis le sorcier avance ses créatures qui gagnent à se rapprocher (une case
+  // par tour, une créature à la fois) avant de déclarer l'attaque.
+  const deplacerSorcierVerticalement = () => {
+    if (pauseSiAttenteJoueur(deplacerSorcierVerticalement)) return;
+    try {
+      if (rpgVainqueur(duel)) { force(); return; }
+      const pas = (tutorielActif && etapeTutorielIdRef.current)
+        ? null
+        : (rpgIAMouvementEnAttente(duel, 'sorcier')
+            ? rpgIABougerUneCreature(duel, 'sorcier')
+            : null);
+      if (!pas) { declarerAttaqueSorcier(); return; }
+      jouerSfx('select');
+      force();
+      later(deplacerSorcierVerticalement, delaiReflexionSorcier());
+    } catch (err) {
+      console.error('[IA] deplacerSorcierVerticalement:', err);
       declarerAttaqueSorcier();
     }
   };

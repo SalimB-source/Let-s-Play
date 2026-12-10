@@ -1298,7 +1298,11 @@ export function preparerEtapeTutoriel(duel, etape) {
     const occupees = new Set(duel.sorcier.creatures
       .filter((autre) => campPoseDe(autre, 'sorcier') === 'sorcier')
       .map((autre) => autre.emplacement));
-    const libre = [5, 6, 7, 8, 9].find((index) => !occupees.has(index));
+    const colonne = Number.isInteger(entite.emplacement) ? entite.emplacement % 4 : 0;
+    // Fond adverse (cases 4-7), en préférant la même colonne pour que la
+    // créature « perce » droit devant.
+    const ordre = [4 + colonne, 4, 5, 6, 7];
+    const libre = ordre.find((index) => index >= 4 && index <= 7 && !occupees.has(index));
     if (libre === undefined) continue;
     entite.campPose = 'sorcier';
     entite.emplacement = libre;
