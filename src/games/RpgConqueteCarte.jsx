@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useRef, useState, useId } from 'react';
-import RpgStoryTowerPreview from './RpgStoryTowerPreview.jsx';
 import { creditsLisible } from './rpgCredits.js';
 import { RPG_CONQUETE_LIEUX, RPG_CARTE_LARGEUR, RPG_CARTE_HAUTEUR, RPG_CARTE_ZOOM_MAX,
   prochaineTourCarte, prerequisTourCarte, etatLieuConquete, zoomCarteBorne, cheminCarte } from './rpgConqueteCarte.js';
@@ -15,38 +14,14 @@ function AtlasIcon({ type, ...props }) {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}><path d={chemins[type] ?? chemins.carte} /></svg>;
 }
 
-/** Silhouettes légères : douze repères lisibles, un seul aperçu WebGL sélectionné. */
-export function MonumentCarte({ lieu, terminee }) {
-  const id = useId().replace(/:/g, '');
-  const nord = ['fjord', 'corbeau'].includes(lieu.type);
-  const pagode = lieu.type === 'soleil';
-  const pyramide = lieu.type === 'necropole';
-  const couronne = lieu.type === 'souverains';
-  return <svg className="rpg-atlas-monument" viewBox="0 0 100 116" aria-hidden="true">
-    <defs>
-      <linearGradient id={`${id}-pierre`} x1="0" x2="1"><stop stopColor="#37343c" /><stop offset=".45" stopColor={lieu.couleur} /><stop offset="1" stopColor="#51454b" /></linearGradient>
-      <linearGradient id={`${id}-toit`} x2="0" y2="1"><stop stopColor={lieu.couleur} /><stop offset="1" stopColor="#252c39" /></linearGradient>
-    </defs>
-    <ellipse cx="50" cy="103" rx="43" ry="9" fill="#060a10" opacity=".65" />
-    <path d="m9 94 41-15 41 15-41 16Z" fill="#29323a" stroke={lieu.couleur} strokeOpacity=".6" />
-    {pyramide ? <><path d="m13 92 37-72 37 72-37 12Z" fill={`url(#${id}-pierre)`} stroke="#f9dc97" strokeWidth="1.2" /><path d="M50 20v84l37-12Z" fill="#201d29" opacity=".45" /><path d="m40 96 10-23 10 23" fill="#171520" /><path d="M33 58h34M26 72h48M19 85h62" stroke="#201d29" opacity=".4" /></>
-      : <>
-        <path d="M22 92V57l14-6v45Zm42 4V51l14 6v35Z" fill={`url(#${id}-pierre)`} stroke="#241f29" />
-        <path d={terminee ? 'M34 96V49l6-11 6 10 7-20 5 18 8-9v59l-16 6Z' : 'M34 96V31l16-7 16 7v65l-16 6Z'} fill={`url(#${id}-pierre)`} stroke="#27212c" strokeWidth="1.2" />
-        <path d="M50 25v76l16-5V31Z" fill="#171d29" opacity=".35" />
-        {!terminee && (pagode ? <><path d="m19 39 31-21 31 21-31 7Z" fill={`url(#${id}-toit)`} stroke="#ef9b74" /><path d="m25 23 25-20 25 20-25 6Z" fill={`url(#${id}-toit)`} stroke="#ef9b74" /><path d="M50 0v9" stroke="#f8c98f" /></>
-          : nord ? <><path d="m26 35 24-29 24 29-24 7Z" fill={`url(#${id}-toit)`} stroke="#d4eaf4" /><path d="m13 61 15-21 14 15m16 0 14-15 15 21" fill="#516b84" stroke="#d6e8f0" /></>
-            : <><path d="M30 34V22h9v6h8v-8h8v8h8v-6h8v12L50 43Z" fill={`url(#${id}-toit)`} stroke={lieu.couleur} />
-              <path d="M50 22V5m0 0 18 5-18 6" fill={lieu.couleur} stroke={lieu.couleur} strokeWidth="1.4" /></>)}
-        <path d="M42 91V77q8-12 16 0v14" fill="#171720" stroke={lieu.couleur} strokeOpacity=".55" />
-        {[46, 59].map(y => <g key={y}><path d={`M40 ${y}v6m17-6v6`} stroke={terminee ? '#776f7b' : '#ffe6ac'} strokeWidth="3" /><path d={`M24 ${y + 19}v5m50-5v5`} stroke="#d6b878" strokeWidth="2" /></g>)}
-        {couronne && <path d="m32 24-6-13 17 5 7-14 7 14 17-5-6 13" fill="#d3b571" stroke="#ffe4a4" />}
-        {lieu.type === 'sablier' && <path d="M43 45h14l-13 20h12Z" fill="none" stroke="#f9e1a6" strokeWidth="2" />}
-        {lieu.type === 'corsaires' && <path d="M7 87h18l-4 9H12Zm8-1V62l16 16H15" fill="#d6bd8c" stroke="#3a2e29" />}
-        {lieu.type === 'abysses' && <path d="M8 104q10-9 20 0t20 0t20 0t20 0" fill="none" stroke="#8fe5e0" strokeWidth="2" />}
-      </>}
-    {terminee && <path d="M47 40q-15-15 1-26T46 0" fill="none" stroke="#b2a4a1" opacity=".45" strokeWidth="7" strokeLinecap="round" />}
-  </svg>;
+/** Rendus fixes des vraies maquettes : même architecture, aucun contexte WebGL
+ * ni mouvement sur la carte. Voir scripts/generate-conquete-towers.mjs.
+ */
+export function MonumentCarte({ tourId, terminee }) {
+  return <img className="rpg-atlas-monument"
+    src={`${import.meta.env.BASE_URL}sablier-conquete/tours/${tourId}${terminee ? '-ruine' : ''}.webp`}
+    width="320" height="384" alt="" aria-hidden="true" draggable="false" decoding="async" loading="lazy"
+    data-tower-model={tourId} data-tower-detruite={terminee ? 'oui' : 'non'} />;
 }
 
 export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen }) {
@@ -193,7 +168,7 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen })
                 aria-label={`${entree.tour.nom} — ${ETATS[etat]} — ${entree.resume.vaincus} sur ${entree.resume.total} étages`}
                 onClick={() => choisir(entree.tour.id, false, true)}>
                 <span className="rpg-atlas-lieu__socle" />
-                <MonumentCarte lieu={repere} terminee={entree.terminee} />
+                <MonumentCarte tourId={entree.tour.id} terminee={entree.terminee} />
                 <span className="rpg-atlas-lieu__numero" aria-hidden="true">{entree.terminee ? <AtlasIcon type="coche" /> : !entree.ouverte ? <AtlasIcon type="cadenas" /> : String(i + 1).padStart(2, '0')}</span>
                 <span className="rpg-atlas-lieu__nom">{repere.nom}<small>{entree.resume.vaincus}/{entree.resume.total} <span>étages</span></small></span>
               </button>;
@@ -214,7 +189,7 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen })
       <aside ref={ficheRef} className="rpg-atlas-fiche" aria-label="Tour sélectionnée" style={{ '--lieu-couleur': lieu.couleur }}>
         <div className="rpg-atlas-fiche__region"><span />{lieu.region}</div>
         <button type="button" className="rpg-atlas-fiche__retour" onClick={() => { setListe(false); viewportRef.current?.scrollIntoView?.({ block: 'start', behavior: 'auto' }); viewportRef.current?.focus?.({ preventScroll: true }); }}><AtlasIcon type="carte" /> Retour à la carte</button>
-        <div className="rpg-atlas-fiche__visuel"><MonumentCarte lieu={lieu} terminee={active.terminee} /><RpgStoryTowerPreview key={active.tour.id} tour={active.tour} detruite={active.terminee} /><span className={`rpg-atlas-fiche__etat is-${etatLieuConquete(active)}`}>{!active.ouverte && <AtlasIcon type="cadenas" />}{ETATS[etatLieuConquete(active)]}</span></div>
+        <div className="rpg-atlas-fiche__visuel"><MonumentCarte tourId={active.tour.id} terminee={active.terminee} /><span className={`rpg-atlas-fiche__etat is-${etatLieuConquete(active)}`}>{!active.ouverte && <AtlasIcon type="cadenas" />}{ETATS[etatLieuConquete(active)]}</span></div>
         <div className="rpg-atlas-fiche__texte" aria-live="polite" aria-atomic="true">
           <small>TOUR {String(tours.indexOf(active) + 1).padStart(2, '0')} / {String(tours.length).padStart(2, '0')}</small>
           <h3>{active.tour.nom}</h3><p>{active.tour.resume}</p>
