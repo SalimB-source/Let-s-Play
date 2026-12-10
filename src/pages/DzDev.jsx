@@ -54,8 +54,9 @@ const ACTORS = [
     type: 'STUDIO INDÉPENDANT · ALGÉRIE',
     description:
       'Studio indépendant basé en Algérie, actif sur les jeux et les assets pour mobile, PC et console.',
-    image: `${base}images/dz-dev/hicosoft-studio.jpg`,
-    imageAlt: 'Affiche du jeu Eulogy: Cries of War de HicoSoft Studio',
+    image: `${base}images/dz-dev/hicosoft-logo.jpg`,
+    imageAlt: 'Logo de HicoSoft Studio',
+    logo: true,
     to: '/dz-dev/hicosoft',
     linkLabel: 'LIRE LE PORTRAIT',
   },
@@ -117,27 +118,6 @@ export default function DzDev() {
 
       <section className="dzdev-directory wrap" id="annuaire">
         <div className="section-label"><span>ANNUAIRE / ALGÉRIE</span><span>{actorCount} — ACTEURS</span></div>
-        <div className="dzdev-section-heading">
-          <div>
-            <p className="dzdev-kicker">LES PREMIERS VISAGES</p>
-            <h2>STUDIOS<br /><em>À DÉCOUVRIR.</em></h2>
-          </div>
-          <p>Un répertoire appelé à grandir : chaque fiche met en lumière une équipe, ses jeux et son parcours.</p>
-        </div>
-
-        <Link className="dzdev-feature" to="/dz-dev/hicosoft" aria-label="Lire le portrait de HicoSoft Studio">
-          <div className="dzdev-feature-image">
-            <img src={`${base}hicosoft-studio-lets-play.jpg`} alt="Vignette officielle du reportage Let’s Play consacré à HicoSoft Studio" loading="lazy" />
-            <span className="dzdev-image-tag">PORTRAIT 01 · ALGER</span>
-          </div>
-          <div className="dzdev-feature-copy">
-            <p className="dzdev-kicker">STUDIO ALGÉRIEN / CHÉRAGA</p>
-            <h3>HicoSoft<br /><em>Studio</em></h3>
-            <p>Une équipe basée à Alger, entre développement, game design et direction artistique. Son projet annoncé, <i>Eulogy: Cries of War</i>, puise dans les mythologies nord-africaines et le patrimoine amazigh.</p>
-            <span className="dzdev-read-link">DÉCOUVRIR LE PORTRAIT <Arrow /></span>
-          </div>
-        </Link>
-
         <div className="dzdev-list-heading">
           <div>
             <p className="dzdev-kicker">STUDIOS, CRÉATEURS &amp; COMMUNAUTÉS</p>
