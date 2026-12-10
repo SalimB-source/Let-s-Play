@@ -1,7 +1,7 @@
 /**
  * DIAPORAMA DU HÉROS — ACCUEIL
  * --------------------------------------------------------------------------
- * Le héros de l'accueil fait défiler cinq visuels fournis par le propriétaire
+ * Le héros de l'accueil fait défiler sept visuels fournis par le propriétaire
  * du site, en fondu enchaîné automatique toutes les 2,5 secondes :
  *
  *   1. Phantom Blade Zero — key art officiel déjà en place (reste le premier) ;
@@ -10,11 +10,13 @@
  *      dans le héros : le logotype du jeu doublonnait) ;
  *   3. The Legend of Zelda — key art fourni (Link et la fée dans la forêt) ;
  *   4. Cyberpunk — visuel fourni, titre d'origine retiré de l'image ;
- *   5. Grand Theft Auto VI — key art fourni.
+ *   5. Grand Theft Auto VI — key art fourni ;
+ *   6. Drift au Japon — illustration du coupé rouge et du mont Fuji ;
+ *   7. Wolverine — illustration jaune du héros aux griffes.
  *
- * Les fichiers sources d'origine (`launch-art-fhd.jpg`, `1414762.png`) ne sont
- * pas versionnés : `public/*-hero*.jpg` contient les recadrages 16:9 (bureau)
- * et portrait (téléphone) prêts à servir.
+ * Les visuels et leurs recadrages 16:9 (bureau) et portrait (téléphone) sont
+ * versionnés dans `public/*-hero*.jpg`. Les variantes mobiles des deux
+ * nouveaux visuels recentrent le coupé et Wolverine.
  *
  * Cadrages :
  * - Dawnwalker : sur bureau, le personnage est à droite → le voile de gauche
@@ -89,5 +91,22 @@ export const heroSlides = [
     // Key art Grand Theft Auto VI fourni : scène lumineuse / néon. Voile
     // standard (le titre du héros reste lisible).
     light: false,
+  },
+  {
+    id: 'japan-car',
+    label: 'Drift au Japon',
+    image: asset('japan-car-hero.jpg'),
+    portrait: asset('japan-car-hero-portrait.jpg'),
+    // L'illustration est très claire : voile renforcé pour le texte du héros.
+    // Le recadrage portrait recentre le coupé rouge.
+    light: true,
+  },
+  {
+    id: 'wolverine',
+    label: 'Wolverine',
+    image: asset('wolverine-hero.jpg'),
+    portrait: asset('wolverine-hero-portrait.jpg'),
+    // Le fond jaune est lumineux ; le portrait est centré sur Wolverine.
+    light: true,
   },
 ];

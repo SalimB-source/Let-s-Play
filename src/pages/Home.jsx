@@ -234,10 +234,10 @@ export default function Home() {
     <>
       <section className="hero" id="top">
         {/* Visuel du héros : diaporama automatique en fondu enchaîné, un
-            visuel toutes les 3 s (voir `src/theme/homeHero.js`). Les trois clés
-            d'art — Phantom Blade Zero, The Blood of Dawnwalker (emblème et
-            titre retirés de l'image), The Legend of Zelda — sont fournies par
-            le propriétaire du site.
+            visuel toutes les 2,5 s (voir `src/theme/homeHero.js`). Les sept
+            illustrations du diaporama sont fournies par le propriétaire du
+            site ; les variantes mobiles sont cadrées pour garder le sujet au
+            centre.
             Toutes les images sont montées et empilées : le fondu est purement
             CSS (`opacity`), donc aucune n'est rechargée au changement. La
             première est prioritaire, les suivantes se chargent en différé.
