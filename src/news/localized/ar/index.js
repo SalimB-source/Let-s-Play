@@ -123,6 +123,14 @@ export const listings = {
     "category": "سينما / عروض · نتفليكس",
     "readTime": "قراءة في 3 دقائق"
   },
+  "/news/cinema/murder-jonbenet-ramsey-netflix-10-decembre": {
+    "title": "جونبنيه رامزي",
+    "accent": "بلد منقسم.",
+    "dek": "تعرض Netflix في 10 ديسمبر الحلقات الثماني من «The Murder of JonBenét Ramsey»: ميليسا مكارثي وكلايف أوين في دور باتسي وجون، في ملفّ لم يُحلّ منذ 1996.",
+    "imageAlt": "الملصق الرسمي لـ«The Murder of JonBenét Ramsey»: ميليسا مكارثي وكلايف أوين، في دور باتسي وجون رامزي، محاطين بحشد من المصوّرين، تحت عنوان المسلسل وعبارة «December 10». © 2026 Netflix.",
+    "category": "سينما ومسلسلات · NETFLIX",
+    "readTime": "4 دقائق قراءة"
+  },
   "/news/cinema/netflix-sorties-23-novembre-2026": {
     "title": "نتفليكس 23 نوفمبر",
     "accent": "ثلاثة مواعيد.",
@@ -467,6 +475,14 @@ export const listings = {
     "category": "ألعاب · بلايستيشن بلس",
     "readTime": "قراءة في 3 دقائق"
   },
+  "/news/professor-layton-new-world-of-steam-10-decembre": {
+    "title": "البروفيسور لايتون",
+    "accent": "عودة ربطة العنق.",
+    "dek": "يصدر Professor Layton and the New World of Steam في 10 ديسمبر على Switch وSwitch 2 وPS5 وSteam: أوّل مرّة تخرج السلسلة من Nintendo وحدها، بعد ثلاثة عشر عامًا من آخر إصدار على منصّة.",
+    "imageAlt": "لقطة رسمية من Professor Layton and the New World of Steam: البروفيسور، وقبعته العالية في يده، يحيّي الشارع في ستيم بايسون، بين واجهات من الآجر وممرّات معدنية وسيّارة بخارية. © LEVEL-5 Inc.",
+    "category": "ألعاب · LEVEL-5",
+    "readTime": "4 دقائق قراءة"
+  },
   "/news/rayman-legends-retold-horaires-3-decembre": {
     "title": "رايمان ريتولد",
     "accent": "منتصف الليل على الأجهزة.",
@@ -498,6 +514,14 @@ export const listings = {
     "imageAlt": "الصورة الرسمية لتحديث 0.33 من سكيت، وفيها متزلّج فوق منحدر في محطة تزلّج شتوية. © Electronic Arts.",
     "category": "ألعاب · سكيت",
     "readTime": "3 دقائق قراءة"
+  },
+  "/news/stage-tour-redoctane-10-decembre": {
+    "title": "ستايج تور",
+    "accent": "الجولة تبدأ.",
+    "dek": "يصدر Stage Tour في 10 ديسمبر على PS5 وXbox Series وSwitch 2 وSteam وEpic: 95 أغنية، وأكثر من 180 غيتار Gibson بترخيص، ونمط يُلعب بذراع التحكّم دون غيتار بلاستيكي.",
+    "imageAlt": "صورة رسمية لـStage Tour: شعار اللعبة، بحروف بيضاء وصفراء، يبرز أمام مسرح حفل بشاشة عملاقة، فوق مسار نغمات بخمسة ألوان. © RedOctane Games.",
+    "category": "ألعاب · REDOCTANE",
+    "readTime": "4 دقائق قراءة"
   },
   "/news/subnautica-2-leap-forward-showcase-28-novembre": {
     "title": "SUBNAUTICA 2",
@@ -578,6 +602,14 @@ export const listings = {
     "imageAlt": "لقطة رسمية من مساعدة Figma تعرض صورة محددة وشريط التحرير. © Figma. للتوضيح العام، لا لقطة لمحدد الصور المتعددة الجديد.",
     "category": "تقنية · إنشاء بصري",
     "readTime": "قراءة في 3 دقائق"
+  },
+  "/news/tech/gemini-agent-minis-9-decembre": {
+    "title": "جيميني",
+    "accent": "مينيز في المكتب.",
+    "dek": "تفتح Google وكيل Gemini لكل المؤسسات، أيًّا كان حجمها: «minis» بعنوان بريد إلكتروني خاص، في نسخة أوّلية، وClaude Opus 5.5 قابل للتفعيل الآن.",
+    "imageAlt": "رسم تحريري من Let’s Play لإطلاق وكيل Gemini: عنوان «Gemini agent» على خلفية داكنة، تحته خطّ أخضر حامضي، إلى جانب أربع نقاط أساسية عن الـminis والبريد الإلكتروني وClaude Opus 5.5 ونماذج OpenAI المعلنة.",
+    "category": "تقنية · GOOGLE",
+    "readTime": "4 دقائق قراءة"
   },
   "/news/tech/gemini-notebook-sites-interactifs": {
     "title": "GEMINI NOTEBOOK",
@@ -666,6 +698,14 @@ export const listings = {
     "imageAlt": "رسم رسمي لـ Xbox Playback نُشر في 12 نوفمبر 2026. لا يمثل الإحصاءات الشخصية لفريق التحرير.",
     "category": "تقنية · الحسابات والبيانات",
     "readTime": "قراءة في 3 دقائق"
+  },
+  "/news/the-game-awards-2026-10-decembre": {
+    "title": "ذا غيم أووردز",
+    "accent": "ثمانية ترشيحات لـGTA VI",
+    "dek": "تُقام حفل The Game Awards هذه الليلة في لوس أنجلوس، ويُبثّ للمرّة الأولى على Disney+ وداخل Roblox: GTA VI يتصدّر بثمانية ترشيحات، منها جائزة لعبة العام.",
+    "imageAlt": "صورة رسمية لـThe Game Awards 2026: تمثال ذهبي وأزرق لمحارب مجنّح يبرز أمام أفق ليلي من ناطحات السحاب، إلى جانب شعار الحدث وعبارة «December 10». © The Game Awards.",
+    "category": "ألعاب · THE GAME AWARDS",
+    "readTime": "4 دقائق قراءة"
   },
   "/news/vr-games-showcase-hiver-2026": {
     "title": "VR SHOWCASE",

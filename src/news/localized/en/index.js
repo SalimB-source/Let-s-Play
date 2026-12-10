@@ -123,6 +123,14 @@ export const listings = {
     "category": "CINEMA / SPECIALS · NETFLIX",
     "readTime": "3 MIN READ"
   },
+  "/news/cinema/murder-jonbenet-ramsey-netflix-10-decembre": {
+    "title": "JONBENÉT RAMSEY",
+    "accent": "A COUNTRY DIVIDED",
+    "dek": "Netflix releases all eight episodes of “The Murder of JonBenét Ramsey” this 10 December: Melissa McCarthy and Clive Owen as Patsy and John, in a case never solved since 1996.",
+    "imageAlt": "Official poster for “The Murder of JonBenét Ramsey”: Melissa McCarthy and Clive Owen, as Patsy and John Ramsey, surrounded by a pack of photographers, under the series title and the words “December 10”. © 2026 Netflix.",
+    "category": "CINEMA & SERIES · NETFLIX",
+    "readTime": "4 MIN READ"
+  },
   "/news/cinema/netflix-sorties-23-novembre-2026": {
     "title": "NETFLIX, 23 NOV",
     "accent": "THREE APPOINTMENTS.",
@@ -467,6 +475,14 @@ export const listings = {
     "category": "GAMING · PLAYSTATION PLUS",
     "readTime": "3 MIN READ"
   },
+  "/news/professor-layton-new-world-of-steam-10-decembre": {
+    "title": "PROFESSOR LAYTON",
+    "accent": "THE BOW TIE RETURNS",
+    "dek": "Professor Layton and the New World of Steam is out this 10 December on Switch, Switch 2, PS5 and Steam: the first time the series leaves Nintendo alone, thirteen years after the last console entry.",
+    "imageAlt": "Official screenshot of Professor Layton and the New World of Steam: the professor, top hat in hand, greets the street in Steam Bison, between brick façades, metal walkways and a steam car. © LEVEL-5 Inc.",
+    "category": "GAMING · LEVEL-5",
+    "readTime": "4 MIN READ"
+  },
   "/news/rayman-legends-retold-horaires-3-decembre": {
     "title": "RAYMAN RETOLD",
     "accent": "MIDNIGHT ON CONSOLES.",
@@ -498,6 +514,14 @@ export const listings = {
     "imageAlt": "Official visual for skate.’s Update 0.33, showing a skater above a ramp in a winter resort. © Electronic Arts.",
     "category": "GAMING · SKATE.",
     "readTime": "3 MIN READ"
+  },
+  "/news/stage-tour-redoctane-10-decembre": {
+    "title": "STAGE TOUR",
+    "accent": "THE TOUR BEGINS",
+    "dek": "Stage Tour is out this 10 December on PS5, Xbox Series, Switch 2, Steam and Epic: 95 songs, more than 180 licensed Gibson guitars, and a mode you can play on a gamepad, with no plastic guitar.",
+    "imageAlt": "Official Stage Tour visual: the game logo, white and yellow letters, stands out in front of a concert stage with a giant screen, above a five-colour note track. © RedOctane Games.",
+    "category": "GAMING · REDOCTANE",
+    "readTime": "4 MIN READ"
   },
   "/news/subnautica-2-leap-forward-showcase-28-novembre": {
     "title": "SUBNAUTICA 2",
@@ -578,6 +602,14 @@ export const listings = {
     "imageAlt": "Official Figma help screenshot showing a selected image and editing toolbar. © Figma. General illustration, not a screenshot of the new multi-image selector.",
     "category": "TECH · VISUAL CREATION",
     "readTime": "3 MIN READ"
+  },
+  "/news/tech/gemini-agent-minis-9-decembre": {
+    "title": "GEMINI",
+    "accent": "MINIS AT THE OFFICE",
+    "dek": "Google opens its Gemini agent to every organisation, whatever its size: “minis” with their own email address, in preview, and Claude Opus 5.5 available right now.",
+    "imageAlt": "Editorial illustration by Let’s Play for the Gemini agent rollout: the title “Gemini agent” on a dark background, underlined with an acid-green rule, alongside four key points on minis, the email address, Claude Opus 5.5 and the announced OpenAI models.",
+    "category": "TECH · GOOGLE",
+    "readTime": "4 MIN READ"
   },
   "/news/tech/gemini-notebook-sites-interactifs": {
     "title": "GEMINI NOTEBOOK",
@@ -666,6 +698,14 @@ export const listings = {
     "imageAlt": "Official Xbox Playback visual published on 12 November 2026. It does not represent our team’s personal statistics.",
     "category": "TECH · ACCOUNTS & DATA",
     "readTime": "3 MIN READ"
+  },
+  "/news/the-game-awards-2026-10-decembre": {
+    "title": "THE GAME AWARDS",
+    "accent": "EIGHT FOR GTA VI TONIGHT",
+    "dek": "The Game Awards ceremony takes place tonight in Los Angeles, streamed for the first time on Disney+ and inside Roblox: GTA VI leads with eight nominations, including Game of the Year.",
+    "imageAlt": "Official The Game Awards 2026 visual: the gold and blue statuette of a winged warrior stands out against a night skyline of skyscrapers, next to the event logo and the words “December 10”. © The Game Awards.",
+    "category": "GAMING · THE GAME AWARDS",
+    "readTime": "4 MIN READ"
   },
   "/news/vr-games-showcase-hiver-2026": {
     "title": "VR SHOWCASE",

@@ -1,3 +1,4 @@
+import { dailyNewsListing as news20261210 } from '../news/daily/2026-12-10';
 import { dailyNewsListing as news20261209 } from '../news/daily/2026-12-09';
 import { dailyNewsListing as news20261208 } from '../news/daily/2026-12-08';
 import { dailyNewsListing as news20261207 } from '../news/daily/2026-12-07';
@@ -47,6 +48,7 @@ import { dailyNewsListing as dailyNewsListing20261016 } from '../news/daily/2026
 import { dailyNewsListing as dailyNewsListing20261017 } from '../news/daily/2026-10-17';
 
 const news = [
+  ...news20261210.map((story) => [story.title, story.excerpt, story.to, story.keywords, story.image]),
   ...news20261209.map((story) => [story.title, story.excerpt, story.to, story.keywords, story.image]),
   ...news20261208.map((story) => [story.title, story.excerpt, story.to, story.keywords, story.image]),
   ...news20261207.map((story) => [story.title, story.excerpt, story.to, story.keywords, story.image]),

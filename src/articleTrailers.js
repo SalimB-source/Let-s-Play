@@ -119,6 +119,67 @@ export function trailerWatchUrl(id, playlistId) {
 }
 
 export const articleTrailers = {
+  // ---- Édition du 10 décembre 2026 -----------------------------------------
+  "professor-layton-new-world-of-steam-10-decembre": {
+      "label": "PROFESSOR LAYTON · NOUVEAU MONDE À VAPEUR",
+      "meta": "LEVEL-5 · SORTIE DU 10 DÉCEMBRE",
+      "credit": "Miniature et bande-annonce officielles : LEVEL5ch, « 【PV】『レイトン教授と蒸気の新世界』ファイナルトレーラー » publiée le 1er décembre 2026 sur la chaîne officielle de l’éditeur. © LEVEL-5 Inc. Vidéo promotionnelle, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "wgEG0yOmbLw",
+              "kind": "trailer",
+              "title": "【PV】『レイトン教授と蒸気の新世界』ファイナルトレーラー",
+              "channel": "LEVEL5ch【公式】",
+              "note": "Bande-annonce finale publiée le 1er décembre 2026 par la chaîne officielle de Level-5 : elle présente Steam Bison, Luke et la date de sortie, sans séquence jouée par notre rédaction.",
+              "verified": "10.12.2026"
+          }
+      ]
+  },
+  "stage-tour-redoctane-10-decembre": {
+      "label": "STAGE TOUR · REDOCTANE",
+      "meta": "REDOCTANE · LANCEMENT DU 10 DÉCEMBRE",
+      "items": [],
+      "credit": "Visuel officiel de Stage Tour publié par RedOctane Games. © RedOctane Games. Illustration promotionnelle, pas une capture de notre rédaction.",
+      "pending": "Aucune bande-annonce de lancement n’a été vérifiée sur la chaîne officielle de RedOctane à l’heure de publication : l’éditeur a accompagné la sortie de notes écrites (mise à jour communautaire, expéditions). La vidéo de présentation de la gamescom n’est pas présentée comme celle du lancement."
+  },
+  "the-game-awards-2026-10-decembre": {
+      "label": "THE GAME AWARDS · 10 DÉCEMBRE",
+      "meta": "DIFFUSION OFFICIELLE · 16 H 30 PT",
+      "credit": "Miniature et diffusion officielles : chaîne YouTube de The Game Awards, « THE GAME AWARDS 2026: Official 4K60 Livestream », vérifiée le 10 décembre 2026. © The Game Awards. Vidéo de l’organisation, pas une captation de notre rédaction.",
+      "items": [
+          {
+              "id": "2BzzL39yxYU",
+              "kind": "replay",
+              "title": "THE GAME AWARDS 2026: Official 4K60 Livestream (Thursday, Dec 10 - 7:30p ET/4:30p PT/12:30a GMT)",
+              "channel": "The Game Awards",
+              "note": "Flux officiel de la cérémonie, publié par l’organisation : la page du lecteur porte les horaires (19 h 30 HE / 16 h 30 PT / 00 h 30 GMT). Au moment de la rédaction, la diffusion n’a pas encore commencé.",
+              "verified": "10.12.2026"
+          }
+      ]
+  },
+  "cinema/murder-jonbenet-ramsey-netflix-10-decembre": {
+      "label": "THE MURDER OF JONBENÉT RAMSEY",
+      "meta": "NETFLIX · HUIT ÉPISODES",
+      "credit": "Miniature et bande-annonce officielles : Netflix, « The Murder of JonBenét Ramsey | Official Trailer | Netflix », publiée le 24 novembre 2026 sur la chaîne officielle du diffuseur. © 2026 Netflix. Vidéo promotionnelle, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "3cSNBmJxHhg",
+              "kind": "trailer",
+              "title": "The Murder of JonBenét Ramsey | Official Trailer | Netflix",
+              "channel": "Netflix",
+              "note": "Bande-annonce officielle publiée le 24 novembre 2026 par Netflix : elle ouvre sur l’appel du 26 décembre 1996 et la lettre de rançon, sans extrait de notre rédaction.",
+              "verified": "10.12.2026"
+          }
+      ]
+  },
+  "tech/gemini-agent-minis-9-decembre": {
+      "label": "GEMINI · AGENT ET MINIS",
+      "meta": "GOOGLE WORKSPACE · PRÉVERSION",
+      "items": [],
+      "credit": "Illustration éditoriale Let’s Play réalisée pour cet article, dans la charte du site. Aucun visuel fourni par Google n’est utilisé.",
+      "pending": "Aucune vidéo officielle n’accompagne l’ouverture de l’agent Gemini : Google a publié deux billets datés, sans démonstration filmée. L’article est donc illustré par une carte éditoriale, pas par une capture du produit."
+  },
+
   // ---- Édition du 9 décembre 2026 ------------------------------------------
   "riders-republic-switch-2-9-decembre": {
       "label": "RIDERS REPUBLIC · NINTENDO SWITCH 2",

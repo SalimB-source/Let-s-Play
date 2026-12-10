@@ -88,6 +88,14 @@ const officialDomains = [
   // modèle (claude.com) porte l'entrée du 8 décembre sur la politique d'usage et
   // les garde-fous cyber. Page produit, pas un blog tiers.
   'claude.com',
+  // Level-5, éditeur de Professeur Layton, relu pour l'édition du 10 décembre
+  // 2026 : le site japonais du jeu (layton.jp) est édité par le studio — date de
+  // sortie, plateformes, prix et notes de mise à jour, sans contenu utilisateur.
+  'layton.jp',
+  // RedOctane Games, éditeur de Stage Tour, relu pour la même édition : le site
+  // du jeu porte le communiqué de date du 25 août et les notes de lancement du
+  // 3, 9 et 10 décembre. Boutique officielle de l'éditeur, pas un revendeur.
+  'stagetour.com',
 ];
 
 export function officialSourceUrl(value) {
