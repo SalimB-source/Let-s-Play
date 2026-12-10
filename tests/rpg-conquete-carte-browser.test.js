@@ -159,6 +159,11 @@ test('atlas en navigateur : tactile, zoom, vue d’ensemble, verrous et ouvertur
         await page.$eval('.rpg-atlas-fiche__jouer', b => b.click());
         await page.waitForSelector('.rpg-story__detail');
         assert.equal(await page.$$eval('.rpg-story-floor__miniature img', els => els.length), RPG_STORY_TOURS[0].etages.length);
+        const cadreTour = await page.$eval('.rpg-story-tour', el => {
+          const css = getComputedStyle(el);
+          return { bord: css.borderWidth, fond: css.backgroundColor, ombre: css.boxShadow };
+        });
+        assert.deepEqual(cadreTour, { bord: '0px', fond: 'rgba(0, 0, 0, 0)', ombre: 'none' }, 'aucun cadre général autour du détail de tour');
         for (const etage of RPG_STORY_TOURS[0].etages) {
           const selecteur = `[data-etage="${etage.id}"]`;
           await page.$eval(selecteur, el => el.scrollIntoView({block:'center'}));
@@ -166,9 +171,20 @@ test('atlas en navigateur : tactile, zoom, vue d’ensemble, verrous et ouvertur
           const geometrie = await page.$eval(selecteur, el => {
             const portrait = el.querySelector('.rpg-story-floor__miniature').getBoundingClientRect();
             const texte = el.querySelector('.rpg-story-floor__copy').getBoundingClientRect();
-            return { largeur:portrait.width, hauteur:portrait.height, droite:portrait.right, texteGauche:texte.left, debordement:el.scrollWidth>el.clientWidth+1 };
+            const carte = el.getBoundingClientRect();
+            const css = getComputedStyle(el);
+            const image = el.querySelector('.rpg-story-floor__miniature img').getBoundingClientRect();
+            return { largeur:portrait.width, hauteur:portrait.height, droite:portrait.right, texteGauche:texte.left, debordement:el.scrollWidth>el.clientWidth+1,
+              gauche: portrait.left - carte.left - parseFloat(css.borderLeftWidth),
+              haut: portrait.top - carte.top - parseFloat(css.borderTopWidth),
+              bas: carte.bottom - portrait.bottom - parseFloat(css.borderBottomWidth),
+              imageHauteur: image.height, imageLargeur: image.width };
+
           });
-          assert.ok(geometrie.largeur >= 64 && geometrie.hauteur >= 80, `${width} : miniature lisible`);
+          assert.ok(geometrie.largeur >= 96 && geometrie.hauteur >= 140, `${width} : miniature lisible`);
+          for (const bord of ['gauche', 'haut', 'bas']) assert.ok(Math.abs(geometrie[bord]) < 1.1, `${width} : portrait bord à bord (${bord})`);
+          assert.ok(Math.abs(geometrie.imageHauteur - geometrie.hauteur) < 1, 'l’image remplit toute la hauteur');
+          assert.ok(Math.abs(geometrie.imageLargeur - geometrie.largeur) < 1, 'l’image remplit toute la largeur du volet gauche');
           assert.ok(geometrie.droite <= geometrie.texteGauche, 'le portrait ne recouvre pas le texte');
           assert.equal(geometrie.debordement, false, 'aucun débordement horizontal dans la carte d’étage');
         }
