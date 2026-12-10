@@ -3,23 +3,21 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { HERO_SLIDE_MS, heroSlides, heroFallbackImage } from '../src/theme/homeHero.js';
 
-/* Diaporama du héros de l'accueil : les visuels fournis par le propriétaire
-   (The Blood of Dawnwalker sans emblème ni titre, The Legend of Zelda, puis le
-   visuel Cyberpunk dont le titre a été retiré) ont rejoint la clé d'art
-   Phantom Blade Zero, en fondu automatique toutes les 2,5 secondes. */
+/* Diaporama du héros : sept visuels fournis par le propriétaire, avec un
+   recadrage portrait dédié sur téléphone pour garder les sujets visibles. */
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
 
-test('diaporama : cinq visuels, 2,5 secondes, ordre Phantom → Dawnwalker → Zelda → Cyberpunk → GTA VI', () => {
+test('diaporama : sept visuels, 2,5 secondes, avec les ajouts Japon et Wolverine en fin de liste', () => {
   assert.equal(HERO_SLIDE_MS, 2500);
   assert.deepEqual(
     heroSlides.map((slide) => slide.id),
-    ['phantom-blade-zero', 'dawnwalker', 'zelda', 'cyberpunk', 'gta-vi'],
+    ['phantom-blade-zero', 'dawnwalker', 'zelda', 'cyberpunk', 'gta-vi', 'japan-car', 'wolverine'],
   );
   assert.deepEqual(
     heroSlides.map((slide) => slide.label),
-    ['Phantom Blade Zero', 'The Blood of Dawnwalker', 'The Legend of Zelda', 'Cyberpunk', 'Grand Theft Auto VI'],
+    ['Phantom Blade Zero', 'The Blood of Dawnwalker', 'The Legend of Zelda', 'Cyberpunk', 'Grand Theft Auto VI', 'Drift au Japon', 'Wolverine'],
   );
 });
 
@@ -37,14 +35,14 @@ test('diaporama : chaque visuel a sa variante portrait et un fichier présent', 
   }
 });
 
-test('diaporama : seul le visuel lumineux demande un voile renforcé', () => {
+test('diaporama : les visuels lumineux demandent un voile renforcé', () => {
   assert.deepEqual(
     heroSlides.map((slide) => slide.light),
-    [false, false, true, false, false],
+    [false, false, true, false, false, true, true],
   );
 });
 
-test('accueil : le héros monte les cinq visuels et fait tourner l’index toutes les 2,5 s', () => {
+test('accueil : le héros monte les sept visuels et fait tourner l’index toutes les 2,5 s', () => {
   const home = read('src/pages/Home.jsx');
   assert.match(home, /import \{ HERO_SLIDE_MS, heroFallbackImage, heroSlides \} from '\.\.\/theme\/homeHero';/);
   assert.match(home, /heroSlides\.map\(/);
