@@ -95,8 +95,8 @@ export const DZ_DEV_ARTICLES = {
       { label: 'Suite', value: 'Last Lion Studio' },
     ],
     banner: {
-      src: 'images/dz-dev/ahras-studio.jpg',
-      alt: 'Fatma Meheni, fondatrice d’Ahras Studio, sur le plateau d’AL24 News.',
+      src: 'images/dz-dev/ahras-studio-banner.jpg',
+      alt: 'Fatma Meheni, fondatrice d’Ahras Studio, interviewée sur le plateau d’AL24 News.',
       caption: 'Fatma Meheni, fondatrice d’Ahras Studio · AL24 News',
     },
     lead: 'Ahras Studio est un studio algérien de développement et d’édition de jeux vidéo fondé début 2025 par l’entrepreneuse et productrice Fatma Meheni. « C’est tout récent », résumait-elle à L’Expression en avril 2025 : après la télévision, l’incubation franco-algérienne Mawa Hub et un master de game producer à Isart Digital, elle est rentrée chez elle pour éditer des jeux « made in Algeria ». La suite s’écrit aujourd’hui sous une autre bannière : Last Lion Studio.',

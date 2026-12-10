@@ -34,7 +34,7 @@ const ACTORS = [
     description:
       'Fondé début 2025 par Fatma Meheni pour éditer des jeux made in Algeria — la mission poursuit aujourd’hui sous la bannière Last Lion Studio.',
     image: `${base}images/dz-dev/ahras-studio.jpg`,
-    imageAlt: 'Fatma Meheni, fondatrice d’Ahras Studio, sur le plateau d’AL24 News',
+    imageAlt: 'Fatma Meheni, fondatrice d’Ahras Studio, photographiée sur le plateau d’AL24 News',
     to: '/dz-dev/ahras-studio',
     linkLabel: 'LIRE LE PORTRAIT',
   },
