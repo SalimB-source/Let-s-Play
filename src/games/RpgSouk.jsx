@@ -779,16 +779,17 @@ export default function RpgSouk({
             garantit sont déjà écrits sur le sachet (`PaquetDuRayon`). Aucune
             fiche de détails ne s'étale plus dessous — seul un refus (rayon
             fermé, bourse trop légère) s'explique, parce qu'il empêche un geste. */}
-        <div className="rpg-souk__rayons-carrousel">
+        <div className="rpg-souk__rayons-carrousel" role="region" aria-roledescription="carrousel" aria-label="Les boosters du Souk">
           <button
             type="button"
             className="rpg-souk__carrousel-btn rpg-souk__carrousel-btn--prev"
             onClick={() => setBoosterIndex((i) => (i - 1 + rayons.length) % rayons.length)}
             aria-label="Booster précédent"
+            aria-controls="souk-boosters"
           >
-            ‹
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
           </button>
-          <ul className="rpg-souk__rayons" data-souk-rayons-nombre={rayons.length}>
+          <ul id="souk-boosters" className="rpg-souk__rayons" data-souk-rayons-nombre={rayons.length}>
             {rayons.map((etat, index) => {
               const ferme = raisonFermeture(etat);
               const assez = credits >= etat.prix;
@@ -797,6 +798,7 @@ export default function RpgSouk({
               return (
                 <li
                   key={etat.rayon.id}
+                  hidden={index !== boosterIndex}
                   className={`rpg-souk__rayon rpg-souk__rayon--${etat.rayon.id}${etat.ouvert ? '' : ' is-ferme'}${etat.complet ? ' is-complet' : ''}${index === boosterIndex ? ' is-mobile-active' : ''}`}
                   data-souk-rayon={etat.rayon.id}
                 data-souk-rayon-etat={ferme ? 'ferme' : refus ? 'sans-solde' : 'ouvert'}
@@ -843,8 +845,9 @@ export default function RpgSouk({
             className="rpg-souk__carrousel-btn rpg-souk__carrousel-btn--next"
             onClick={() => setBoosterIndex((i) => (i + 1) % rayons.length)}
             aria-label="Booster suivant"
+            aria-controls="souk-boosters"
           >
-            ›
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
           </button>
         </div>
       </section>

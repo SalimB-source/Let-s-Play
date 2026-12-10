@@ -183,7 +183,6 @@
 .rpg-souk__pris { color: rgba(247, 237, 218, .62); font: 800 10px/1.4 var(--mono, monospace); letter-spacing: .12em; text-transform: uppercase; }
 .rpg-souk__quete-note { margin: 0; color: rgba(247, 237, 218, .62); font: 700 10px/1.4 var(--mono, monospace); letter-spacing: .06em; }
 
-.rpg-souk__carrousel-btn { display: none; }
 
 /* ── Les cartes à l'unité : cinq offres, un rafraîchissement par jour ────── */
 .rpg-souk__direct {
@@ -1039,12 +1038,42 @@
 /* ── Le comptoir : tous les boosters partagent le catalogue de cartes ───── */
 .rpg-souk__rayons {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(16px, 2vw, 24px);
   margin: 0;
   padding: 0;
   list-style: none;
 }
+/* Un seul booster visible sur tous les écrans, encadré de deux flèches.
+   Les autres rayons restent hors affichage ET hors navigation au clavier. */
+.rpg-souk__rayons-carrousel {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 480px) 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+}
+.rpg-souk__rayons-carrousel .rpg-souk__rayons { min-width: 0; width: 100%; }
+.rpg-souk__rayons .rpg-souk__rayon[hidden] { display: none; }
+.rpg-souk__carrousel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 52px;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 214, 130, .35);
+  background: rgba(20, 16, 18, .88);
+  color: #ffe2a8;
+  cursor: pointer;
+}
+.rpg-souk__carrousel-btn:hover { background: rgba(255, 214, 130, .12); }
+.rpg-souk__carrousel-btn:focus-visible { outline: 2px solid #ffe2a8; outline-offset: 3px; }
+.rpg-souk__carrousel-btn svg { display: block; width: 24px; height: 24px; flex: none; }
 /* Un seul paquet : il se pose au centre de l'étagère, assez large pour que le
    sachet et son étiquette respirent — et il rétrécit avec l'écran. */
 .rpg-souk__rayons[data-souk-rayons-nombre="1"] {
@@ -1328,11 +1357,6 @@
 }
 
 /* ── Le téléphone et la tablette ──────────────────────────────────────────── */
-/* Deux grands boosters de front sur ordinateur et tablette ; le téléphone
-   montre un sachet à la fois pour garder les illustrations bien lisibles. */
-@media (max-width: 980px) {
-  .rpg-souk__rayons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 @media (max-width: 820px) {
   .rpg-souk__header { gap: 12px; }
   .rpg-souk__bourse { flex: 1 1 100%; min-width: 0; }
@@ -1354,36 +1378,6 @@
   }
   .rpg-souk__ceremonie-cartes .rpg-souk__carte-place {
     width: min(100%, 34cqh);
-  }
-  /* Carrousel de boosters sur mobile : un seul booster visible avec flèches. */
-  .rpg-souk__rayons-carrousel {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .rpg-souk__carrousel-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    width: 36px;
-    height: 48px;
-    border-radius: 10px;
-    border: 1px solid rgba(255, 214, 130, .35);
-    background: rgba(20, 16, 18, .88);
-    color: #ffe2a8;
-    font-size: 26px;
-    line-height: 1;
-    cursor: pointer;
-  }
-  .rpg-souk__rayons-carrousel .rpg-souk__rayons {
-    flex: 1 1 auto;
-    min-width: 0;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .rpg-souk__rayons-carrousel .rpg-souk__rayon:not(.is-mobile-active) {
-    display: none;
   }
   /* Cartes à l'unité sur mobile : 3 colonnes, sans les noms des cartes. */
   .rpg-souk__direct-cartes {
