@@ -28,15 +28,15 @@
 .rpg-atlas__mer { position: absolute; z-index: 1; left: 3%; top: 34%; transform: rotate(-63deg); color: #f4efce75; font: italic 12px/1.4 Georgia, serif; letter-spacing: .3em; pointer-events: none; }
 .rpg-atlas__rose { position: absolute; display: grid; justify-items: center; right: 6%; bottom: 6%; color: #f0d29aa6; text-shadow: 0 1px 5px #08252c; font: 11px Georgia, serif; pointer-events: none; }
 .rpg-atlas__rose span { font-size: 65px; line-height: 1; }
-.rpg-atlas-lieu { position: absolute; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 118px; height: 126px; padding: 0; border: 0; outline-offset: 4px !important; border-radius: 12px; background: none; transform: translate(-50%, -73%); color: #fff2d4; text-align: center; transition: filter .15s ease; }
+.rpg-atlas-lieu { position: absolute; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 132px; height: 144px; padding: 0; border: 0; outline-offset: 4px !important; border-radius: 12px; background: none; transform: translate(-50%, -73%); color: #fff2d4; text-align: center; transition: filter .15s ease; }
 .rpg-atlas-lieu:hover, .rpg-atlas-lieu:focus-visible, .rpg-atlas-lieu.is-selectionne { z-index: 4; filter: drop-shadow(0 0 9px #ffe3a15e); }
-.rpg-atlas-lieu__socle { position: absolute; z-index: -1; width: 75px; height: 27px; bottom: 34px; border: 1px solid #f7e3ab73; border-radius: 50%; background: #172b2580; box-shadow: 0 3px 12px #0007; }
-.rpg-atlas-lieu.is-selectionne .rpg-atlas-lieu__socle { width: 87px; height: 35px; border: 2px solid #ffdf88; background: #c5a96455; box-shadow: 0 0 20px #ffe19773, inset 0 0 14px #ffecac44; }
+.rpg-atlas-lieu__socle { position: absolute; z-index: -1; width: 86px; height: 30px; bottom: 34px; border: 1px solid #f7e3ab73; border-radius: 50%; background: #172b2580; box-shadow: 0 3px 12px #0007; }
+.rpg-atlas-lieu.is-selectionne .rpg-atlas-lieu__socle { width: 98px; height: 39px; border: 2px solid #ffdf88; background: #c5a96455; box-shadow: 0 0 20px #ffe19773, inset 0 0 14px #ffecac44; }
 /* Les ombres suivent l'alpha du rendu : détourage de la silhouette, pas
    du rectangle de l'image. La teinte des tours verrouillées est appliquée
    avant le contour pour qu'il reste lisible, même sur les régions sombres. */
 .rpg-atlas-monument {
-  display: block; object-fit: contain; width: 96px; height: 108px; flex: none; overflow: visible;
+  display: block; object-fit: contain; width: 112px; height: 126px; flex: none; overflow: visible;
   filter: var(--atlas-tour-tonalite, saturate(1) brightness(1))
     drop-shadow(.5px 0 0 #fff0c8c7) drop-shadow(-.5px 0 0 #fff0c8c7)
     drop-shadow(0 .5px 0 #fff0c8c7) drop-shadow(0 -.5px 0 #fff0c8c7)
@@ -53,10 +53,10 @@
 .rpg-atlas-lieu__nom small { display: block; margin-top: 3px; color: #bbbcae; font: 500 9px/1.2 system-ui; }
 .rpg-atlas-lieu.is-selectionne .rpg-atlas-lieu__nom { border-color: #ffe0a4; color: #ffe6b4; background: #2e2b23f5; }
 .rpg-atlas-lieu.is-verrouillee .rpg-atlas-lieu__nom { color: #bcc2c0; }
-.rpg-atlas__terrain[data-vue-ensemble="oui"] .rpg-atlas-lieu { width: 52px; height: 68px; transform: translate(-50%, -35%); }
-.rpg-atlas__terrain[data-vue-ensemble="oui"] .rpg-atlas-monument { width: 54px; height: 63px; }
+.rpg-atlas__terrain[data-vue-ensemble="oui"] .rpg-atlas-lieu { width: 62px; height: 78px; transform: translate(-50%, -35%); }
+.rpg-atlas__terrain[data-vue-ensemble="oui"] .rpg-atlas-monument { width: 62px; height: 72px; }
 .rpg-atlas__terrain[data-vue-ensemble="oui"] .rpg-atlas-lieu__nom { display: none; }
-.rpg-atlas__terrain[data-vue-ensemble="oui"] .rpg-atlas-lieu__socle { bottom: 9px; width: 42px; height: 18px; }
+.rpg-atlas__terrain[data-vue-ensemble="oui"] .rpg-atlas-lieu__socle { bottom: 9px; width: 50px; height: 21px; }
 .rpg-atlas__terrain[data-vue-ensemble="oui"] .rpg-atlas-lieu__numero { width: 20px; height: 20px; top: 0; left: -1px; font-size: 8px; }
 .rpg-atlas__zoom { position: absolute; bottom: 55px; right: 16px; z-index: 6; display: flex; align-items: center; gap: 0; padding: 4px; border: 1px solid #e9d0a14d; border-radius: 8px; background: #101c24f0; box-shadow: 0 5px 18px #0006; color: #eed5a2; }
 .rpg-atlas__zoom button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 5px; background: transparent; color: inherit; }

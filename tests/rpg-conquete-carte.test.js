@@ -93,3 +93,14 @@ test('atlas : une tour conquise montre exactement sa maquette en ruine sur la ca
     } finally { dom.window.close(); }
   } finally { await vite.close(); }
 });
+
+
+test('atlas : la tour du Souk est posée dans l’enceinte du marché peint', () => {
+  const souk = RPG_CONQUETE_LIEUX['tour-du-souk'];
+  assert.equal(souk.x, 36);
+  assert.equal(souk.y, 71);
+  assert.equal(souk.type, 'souk');
+  // Les chemins utilisent ces mêmes coordonnées, sans changer les prérequis.
+  const trajet = cheminCarte(RPG_CONQUETE_LIEUX['tour-des-listes'], souk);
+  assert.ok(trajet.endsWith(`${36 * 1264 / 100} ${71 * 848 / 100}`));
+});

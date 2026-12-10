@@ -7,7 +7,8 @@ export const RPG_CARTE_HAUTEUR = 848;
 export const RPG_CARTE_ZOOM_MAX = 2;
 export const RPG_CONQUETE_LIEUX = Object.freeze({
   'tour-des-listes': { x: 30, y: 59, nom: 'Les Listes', region: 'LA CITÉ DES NOMS', couleur: '#eac891', type: 'cite' },
-  'tour-du-souk': { x: 42, y: 68, nom: 'Le Souk', region: 'LES ROUTES MARCHANDES', couleur: '#f3bd70', type: 'souk' },
+  // Dans l'enceinte du marché, au milieu des étals côté est.
+  'tour-du-souk': { x: 36, y: 71, nom: 'Le Souk', region: 'LES ROUTES MARCHANDES', couleur: '#f3bd70', type: 'souk' },
   'tour-des-sables': { x: 65, y: 77, nom: 'Les Sables', region: 'LA MER DE DUNES', couleur: '#f2c477', type: 'desert' },
   'tour-des-abysses': { x: 22, y: 85, nom: 'Les Abysses', region: 'LES EAUX OUBLIÉES', couleur: '#87dfdd', type: 'abysses' },
   'tour-des-corsaires': { x: 14, y: 52, nom: 'Les Corsaires', region: 'LA CÔTE DES PRISES', couleur: '#84c3cf', type: 'corsaires' },

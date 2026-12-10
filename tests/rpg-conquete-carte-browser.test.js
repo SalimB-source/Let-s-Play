@@ -68,6 +68,8 @@ test('atlas en navigateur : tactile, zoom, vue d’ensemble, verrous et ouvertur
         await page.hover('[data-conquete-selection="tour-des-listes"]');
         assert.deepEqual(await page.$eval('[data-conquete-selection="tour-des-listes"] img', img => ({ src: img.src, transform: getComputedStyle(img).transform })), sourceFixe);
 
+        const tailleTour = await page.$eval('[data-conquete-selection="tour-du-souk"] img', img => ({ width: getComputedStyle(img).width, height: getComputedStyle(img).height }));
+        assert.deepEqual(tailleTour, { width: '112px', height: '126px' }, 'les tours sont légèrement agrandies');
         const sauvegarde = await page.evaluate(key => localStorage.getItem(key), RPG_STORY_STORAGE_KEY);
         const zoom = () => page.$eval('.rpg-atlas__zoom output', el => parseInt(el.textContent));
         const avantZoom = await zoom();
