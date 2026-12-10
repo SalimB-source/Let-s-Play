@@ -1202,10 +1202,8 @@ function desktopAccountName(user) {
 
 const CAPACITES_CATALOGUE = capacitesDuCatalogue(RPG_DUEL_CARDS);
 
-// Même vignette illustrée dans le catalogue et dans la collection de l'atelier.
-// Les boutons de lecture/ajout restent propres à chaque écran ; les repères de
-// coût et d’effets gardent les mêmes formes, même si le
-// catalogue les réduit pour laisser respirer sa grille.
+// Face compacte de la collection de l'atelier. Le catalogue utilise désormais
+// directement la face de HoverCardPreview, sans réduction de ses repères.
 function CatalogueCardFace({ carte, exemplaires, verrouillee }) {
   return (
     <>
@@ -4008,7 +4006,7 @@ function useLumiereCartes(actif = true) {
   }, [actif]);
 }
 
-export function HoverCardPreview({ carte, style = null, variante = '', cible = null, controls = null, panelRef = null, armes = [], furieDeclenchee = false, statsFurie = null, entite = null, effetsEpuises = [], surface = null, interactif = false, onPointerEnter = null, onPointerLeave = null, prisonniere = null, lienActif = false }) {
+export function HoverCardPreview({ carte, style = null, variante = '', cible = null, controls = null, panelRef = null, armes = [], furieDeclenchee = false, statsFurie = null, entite = null, effetsEpuises = [], surface = null, interactif = false, onPointerEnter = null, onPointerLeave = null, prisonniere = null, lienActif = false, faceSeulement = false }) {
   // Aperçu statique : aucun suivi du curseur ni boucle de mesure 3D.
   if (!carte) return null;
   const estCreature = carte.kind === 'creature' || carte.kind === 'hero';
@@ -4202,7 +4200,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
       data-furie-declenchee={estEnFurie ? 'true' : undefined}
       aria-hidden="true"
     >
-      <img src={estEnFurie ? cardArtFurie(carte) : (entite?.art ?? cardArt(carte))} alt="" />
+      <img src={estEnFurie ? cardArtFurie(carte) : (entite?.art ?? cardArt(carte))} alt="" loading={faceSeulement ? 'lazy' : undefined} />
       <RpgCadreCarte carte={carte} afficherActivation={false} />
       {estEnFurie && <VignetteFurie />}
       {entite && ((entite.bouclier ?? 0) > 0 || entite.bouclierLumiere) && <EgideBouclier montant={entite.bouclier ?? 0} lumiere={Boolean(entite.bouclierLumiere)} />}
@@ -4245,6 +4243,9 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
     </div>
     </div>
   );
+  // Le catalogue rend cette même face, sans le panneau de détails autour :
+  // cadre, statistiques, sceaux et tailles d'icônes ne peuvent plus diverger.
+  if (faceSeulement) return face;
   return (
     <aside
       ref={panelRef}
@@ -6650,7 +6651,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                   const famille = carteFamille(carte);
                   const verrouillee = !possedeCarte(collection, carte.id);
                   const prix = verrouillee ? prixCarteCatalogue(carte.id) : null;
-                  const exemplaires = nombreExemplaires(collection, carte.id);
+                  const copies = nombreExemplaires(collection, carte.id, exemplaires);
                   // Le sceau de la famille au coin libre de la vignette : c'est
                   // là qu'on feuillette la collection, et c'est là qu'il faut
                   // repérer un sort sans ouvrir sa fiche.
@@ -6676,12 +6677,12 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                         aria-label={`Agrandir ${carte.name} — ${famille}${estTerrain || carte.cost == null ? '' : `, coût ${cardCostLabel(carte)}`}${verrouillee ? ', carte verrouillée' : ''}${prix !== null ? `, disponible pour ${creditsLisible(prix)} crédits` : ''}`}
                         onClick={() => onOpenCardPreview?.(carte)}
                       />
-                      <div
-                        className={`rpg-card-catalogue__art ${cardFrameClass(carte)} ${cardMotifClass(carte)} ${classeBouclier(carte)}`}
-                        style={cardFrameStyle(carte)}
-                      >
-                        <CatalogueCardFace carte={carte} exemplaires={exemplaires} verrouillee={verrouillee} />
-                        {prix !== null && <span className="rpg-card-catalogue__prix" aria-hidden="true">{creditsLisible(prix)} ◈</span>}
+                      <div className="rpg-card-catalogue__stock-prix">
+                        <RpgCardCopyBadge nombre={copies} />
+                        {prix !== null && <span className="rpg-card-catalogue__prix">{creditsLisible(prix)} ◈</span>}
+                      </div>
+                      <div className="rpg-card-catalogue__visuel" aria-hidden="true">
+                        <HoverCardPreview carte={carte} faceSeulement />
                       </div>
                     </article>
                   );

@@ -63,8 +63,8 @@ test('contrats statiques et invariants CSS de RpgDeckAtelier', () => {
   assert.match(atelierSource, /onOpenCardPreview\?\.\(carte\)/, 'le clic sur la face ouvre la fiche');
   const menu = lire('../src/games/RpgDuelPage.jsx');
   assert.match(menu, /function CatalogueCardFace\(/);
-  assert.equal((menu.match(/<CatalogueCardFace carte=\{carte\}/g) ?? []).length, 2,
-    'le catalogue et l’atelier réutilisent la même face et ses pictogrammes');
+  assert.equal((menu.match(/<CatalogueCardFace carte=\{carte\}/g) ?? []).length, 1,
+    'l’atelier conserve sa face compacte ; le catalogue utilise directement la preview');
   assert.match(menu, /renderCatalogueFace=\{\(carte, etat\) => <CatalogueCardFace/);
   assert.match(menu, /onOpenCardPreview=\{onOpenCardPreview\}/);
   assert.match(menu, /className="rpg-deck-list__ouvrir"[^>]*onClick=\{\(\) => onOpenCardPreview\?\.\(carte\)\}/,
