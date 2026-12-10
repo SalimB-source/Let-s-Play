@@ -136,7 +136,7 @@ import RpgCardPileStack from './RpgCardPileStack.jsx';
 import './rpg-zones-mobile.css';
 import { RpgAccueilOverview, RpgAccueilRaccourcis } from './RpgAccueilOverview.jsx';
 import './rpg-interface-moderne.css';
-import RpgConqueteNavigation from './RpgConqueteNavigation.jsx';
+import RpgConqueteCarte from './RpgConqueteCarte.jsx';
 import './rpg-conquete-profil-moderne.css';
 import { rpgProchainRevenuOr } from './rpgRevenuOr.js';
 import { CompteurCarte, PlaqueVie } from './RpgVieCompteurs.jsx';
@@ -5202,10 +5202,8 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
   const [confirmation, setConfirmation] = useState(null);
   // Mode Tours (Conquête) : galerie puis détail d'une tour sélectionnée.
   const [tourLibreOuverteId, setTourLibreOuverteId] = useState(null);
-  // La dernière tour jouée est mémorisée : à la prochaine connexion, le
-  // carrousel de la Conquête rouvre dessus. Les flèches gauche/droite changent
-  // la tour affichée ; seule l'ouverture d'une tour (ouvrirTourLibre) enregistre
-  // ce repère pour la session suivante.
+  // La carte mémorise seulement l'ouverture effective d'une tour, jamais
+  // sa simple consultation. Aucun identifiant de progression ne change.
   const [derniereTour, setDerniereTour] = useState(lireDerniereTour);
   const ouvrirTourLibre = (id) => {
     if (!tourEstDebloquee(progressionHistoire, id)) return;
@@ -5214,15 +5212,6 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
     setTourLibreOuverteId(id);
   };
   const bilanConquete = screen === 'tours' ? resumeConquete(progressionHistoire, portefeuille) : null;
-  const toursConquete = bilanConquete?.tours ?? [];
-  // Sans tour mémorisée (première visite), le carrousel s'ouvre sur la première.
-  const indexTourAffichee = Math.max(0, toursConquete.findIndex(({ tour }) => tour.id === derniereTour));
-  const tourAffichee = toursConquete[indexTourAffichee] ?? null;
-  const naviguerTours = (delta) => {
-    if (toursConquete.length < 2) return;
-    const suivant = (indexTourAffichee + delta + toursConquete.length) % toursConquete.length;
-    setDerniereTour(toursConquete[suivant].tour.id);
-  };
   const [confirmerResetHistoire, setConfirmerResetHistoire] = useState(false);
   const [erreurResetHistoire, setErreurResetHistoire] = useState(false);
   const storyRef = useRef(null);
@@ -5416,7 +5405,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
       detail?.scrollIntoView?.({ behavior: 'auto', block: 'start' });
       detail?.querySelector('.rpg-story__back')?.focus?.({ preventScroll: true });
     } else if (derniereTourLibreRef.current) {
-      const carte = libreRef.current?.querySelector(`[data-tour="${derniereTourLibreRef.current}"]`) || libreRef.current?.querySelector(`[data-tour-libre="${derniereTourLibreRef.current}"]`);
+      const carte = libreRef.current?.querySelector(`[data-conquete-selection="${derniereTourLibreRef.current}"]`) || libreRef.current?.querySelector(`[data-tour="${derniereTourLibreRef.current}"]`) || libreRef.current?.querySelector(`[data-tour-libre="${derniereTourLibreRef.current}"]`);
       carte?.focus?.({ preventScroll: true });
       carte?.scrollIntoView?.({ behavior: 'auto', block: 'nearest' });
     }
@@ -5942,7 +5931,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                 })()}
               </div>
             ) : (
-              <section className="rpg-free-tours">
+              <section className="rpg-free-tours rpg-free-tours--atlas">
                 <header className="rpg-free-tours__heading">
                   <div>
                     <span className="rpg-mode-menu__eyebrow">CONQUÊTE · LES TOURS DE BAB EL</span>
@@ -5965,131 +5954,17 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                   <button type="button" className="rpg-narrative-button" onClick={() => { play('annuler'); const ok = onResetHistoire(); setErreurResetHistoire(!ok); if (ok) setConfirmerResetHistoire(false); }}>Confirmer l’effacement</button>
                   <button type="button" className="rpg-narrative-button rpg-narrative-button--quiet" onClick={() => setConfirmerResetHistoire(false)}>Annuler</button>
                 </div>}
+                <RpgConqueteCarte
+                  bilan={bilanConquete}
+                  selection={derniereTour}
+                  onSelect={(id) => { play('select'); setDerniereTour(id); }}
+                  onOpen={(id) => { play('select'); ouvrirTourLibre(id); }}
+                />
                 <div className="rpg-conquete-bilan" aria-label="Progression de la Conquête">
                   <span><b>{bilanConquete.etages} / {bilanConquete.totalEtages}</b> étages déblayés</span>
                   <span><b>{bilanConquete.terminees} / {bilanConquete.tours.length}</b> tours conquises</span>
                   <span><b>{creditsLisible(bilanConquete.gains)}</b> crédits de progression*</span>
                   <small>* Premières victoires et butins encaissés, hors récompenses de rejeu.</small>
-                </div>
-                <div className="rpg-conquete-explorer">
-                <RpgConqueteNavigation bilan={bilanConquete} selection={tourAffichee?.tour.id}
-                  onSelect={(id) => {
-                    play('select'); setDerniereTour(id);
-                    if (window.matchMedia?.('(max-width: 700px)').matches) {
-                      window.requestAnimationFrame(() => libreRef.current?.querySelector('.rpg-conquete-explorer__apercu')?.scrollIntoView?.({ block: 'start', behavior: 'auto' }));
-                    }
-                  }}
-                  onOpen={(id) => { play('select'); ouvrirTourLibre(id); }} />
-                <div className="rpg-conquete-explorer__apercu">
-                <div
-                  className="rpg-story__tours rpg-conquete-carrousel"
-                  role="group"
-                  aria-label="Les tours de Bab El — une tour à la fois"
-                  onKeyDown={(e) => {
-                    if (e.key === 'ArrowLeft') { e.preventDefault(); play('select'); naviguerTours(-1); }
-                    else if (e.key === 'ArrowRight') { e.preventDefault(); play('select'); naviguerTours(1); }
-                  }}
-                >
-                  <button
-                    type="button"
-                    className="rpg-conquete-carrousel__fleche"
-                    data-carrousel="precedente"
-                    aria-label="Tour précédente"
-                    onClick={() => { play('select'); naviguerTours(-1); }}
-                  >
-                    {/* Un chevron gravé, pas le glyphe « ← » : la police du
-                        mobile ne le rend pas partout, et une flèche invisible
-                        laisse le carrousel sans issue visible. */}
-                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                      <path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </button>
-                  {tourAffichee && (() => {
-                    const tour = tourAffichee.tour;
-                    const resume = resumeTourHistoire(tour.id, progressionHistoire);
-                    const ouverte = tourEstDebloquee(progressionHistoire, tour.id);
-                    const prerequis = tour.deblocage?.tour ? tourHistoireParId(tour.deblocage.tour) : tourPrecedente(tour.id);
-                    // Ce que la tour rapporte — étages et butin du sommet — et
-                    // ce qui est déjà en poche : les deux se lisent sur la carte.
-                    const gains = gainsDeTour(tour.id, {
-                      etagesVaincus: progressionHistoire?.etagesVaincus,
-                      toursPayees: portefeuille?.toursPayees,
-                    });
-                    // Tour terminée : tous les étages déblayés. La maquette
-                    // passe alors en ruine fumante (`RpgStoryTowerPreview`).
-                    const terminee = tourEstTerminee(tour.id, progressionHistoire);
-                    return (
-                      <button
-                        key={tour.id}
-                        type="button"
-                        className={`rpg-story-tower${ouverte ? '' : ' is-verrouillee'}${terminee ? ' is-terminee' : ''}`}
-                        data-tour={tour.id}
-                        data-tour-libre={tour.id}
-                        data-tour-verrouillee={ouverte ? 'non' : 'oui'}
-                        data-tour-terminee={terminee ? 'oui' : 'non'}
-                        disabled={!ouverte}
-                        title={ouverte ? undefined : `Verrouillée — terminez ${prerequis?.nom ?? 'la tour précédente'}`}
-                        onClick={() => { play('select'); ouvrirTourLibre(tour.id); }}
-                      >
-                        <RpgStoryTowerPreview tour={tour} className="rpg-story-tower__art" detruite={terminee} />
-                        <span className="rpg-story-tower__body">
-                          <span className="rpg-mode-menu__eyebrow">{resume.vaincus} / {resume.total} ÉTAGES DÉBLAYÉS</span>
-                          <strong className="rpg-story-tower__name">{tour.nom}</strong>
-                          <small className="rpg-story-tower__resume">{tour.resume}</small>
-                          {gains && (
-                            <span
-                              className={`rpg-story-tower__loot${gains.reste === 0 ? ' is-complet' : ''}`}
-                              data-tour-gains={tour.id}
-                              data-gains-gagnes={gains.dejaGagne}
-                              data-gains-total={gains.total}
-                            >
-                              <RpgCreditIcon />
-                              <b>{creditsLisible(gains.dejaGagne)}</b> / {creditsLisible(gains.total)} crédits gagnés
-                              {gains.reste > 0 && <small>encore {creditsLisible(gains.reste)} à gagner</small>}
-                            </span>
-                          )}
-                          <span className="rpg-story-tower__progress" aria-hidden="true">
-                            <span style={{ width: `${resume.total ? (resume.vaincus / resume.total) * 100 : 0}%` }} />
-                          </span>
-                          <span className="rpg-story-tower__cta">
-                            {ouverte
-                              ? <>Voir les étages <span aria-hidden="true">→</span></>
-                              : <>Verrouillée — terminez {prerequis?.nom ?? 'la tour précédente'} <span aria-hidden="true">🔒</span></>}
-                          </span>
-                        </span>
-                      </button>
-                    );
-                  })()}
-                  <button
-                    type="button"
-                    className="rpg-conquete-carrousel__fleche"
-                    data-carrousel="suivante"
-                    aria-label="Tour suivante"
-                    onClick={() => { play('select'); naviguerTours(1); }}
-                  >
-                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                      <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </button>
-                </div>
-                <div className="rpg-conquete-carrousel__pagination">
-                  <span className="rpg-conquete-carrousel__compteur" role="status">
-                    TOUR {indexTourAffichee + 1} / {toursConquete.length}
-                  </span>
-                  <div className="rpg-conquete-carrousel__points" role="group" aria-label="Aller directement à une tour">
-                    {toursConquete.map(({ tour }, i) => (
-                      <button
-                        key={tour.id}
-                        type="button"
-                        aria-label={`Tour ${i + 1} : ${tour.nom}`}
-                        aria-current={i === indexTourAffichee ? 'true' : undefined}
-                        onClick={() => { play('select'); setDerniereTour(tour.id); }}
-                      />
-                    ))}
-                  </div>
-                </div>
-                </div>
-
                 </div>
               </section>
             )}

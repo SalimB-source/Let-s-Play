@@ -1,0 +1,138 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'vite';
+import puppeteer from 'puppeteer-core';
+import chromium from '@sparticuz/chromium';
+import { RPG_STORY_STORAGE_KEY } from '../src/games/rpgStory.js';
+import { RPG_STORY_TOURS } from '../src/games/rpgStoryTours.js';
+
+// Vraie page, vrais événements et toute la cascade CSS ; aucun compte distant.
+test('atlas en navigateur : tactile, zoom, vue d’ensemble, verrous et ouverture PC/mobile', { timeout: 180000 }, async () => {
+  const serveur = await createServer({
+    server: { host: '0.0.0.0', port: 0 }, logLevel: 'silent',
+    plugins: [{ name: 'atlas-test-page', configureServer(vite) {
+      vite.middlewares.use(async (req, res, next) => {
+        if (!req.url?.endsWith('/__atlas-test__')) return next();
+        try {
+          const html = await vite.transformIndexHtml(req.url, '<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0;background:#101820}</style></head><body><div id="root"></div><script type="module">import React from "react";import {createRoot} from "react-dom/client";import Page from "/src/games/RpgDuelPage.jsx";createRoot(document.getElementById("root")).render(React.createElement(Page));</script></body></html>');
+          res.setHeader('content-type', 'text/html'); res.end(html);
+        } catch (error) { next(error); }
+      });
+    } }],
+  });
+  let browser;
+  try {
+    await serveur.listen();
+    const port = serveur.httpServer.address().port;
+    browser = await puppeteer.launch({ executablePath: process.env.PUPPETEER_EXECUTABLE_PATH ?? await chromium.executablePath(), args: [...chromium.args, '--disable-webgl'], headless: true });
+    for (const [width, height] of [[1440, 1000], [390, 844], [844, 390]]) {
+      const page = await browser.newPage();
+      try {
+        const erreurs = []; page.on('pageerror', e => erreurs.push(e.message));
+        await page.setViewport({ width, height, isMobile: width < 900, hasTouch: width < 900 });
+        await page.evaluateOnNewDocument(() => { try { localStorage.clear(); } catch {} });
+        await page.goto(`http://localhost:${port}/Let-s-Play/__atlas-test__`, { waitUntil: 'networkidle0' });
+        await page.waitForSelector('[aria-label="Jouer en Conquête"]', {timeout: 15000}).catch(async error => {
+          console.error('Atlas fixture:', erreurs); throw error;
+        });
+        await page.$eval('[aria-label="Jouer en Conquête"]', b => b.click());
+        await page.waitForSelector('.rpg-atlas');
+        await page.waitForFunction(() => document.querySelector('.rpg-atlas__viewport').clientWidth > 0);
+        assert.equal(await page.$$eval('[data-conquete-selection]', els => els.length), RPG_STORY_TOURS.length);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${width} : pas de débordement horizontal`);
+        assert.ok(await page.$('.rpg-atlas-fiche__visuel > .rpg-atlas-monument'), 'la fiche reste illustrée sans WebGL');
+        const sauvegarde = await page.evaluate(key => localStorage.getItem(key), RPG_STORY_STORAGE_KEY);
+        const zoom = () => page.$eval('.rpg-atlas__zoom output', el => parseInt(el.textContent));
+        const avantZoom = await zoom();
+        await page.$eval('[aria-label="Zoomer la carte"]', b => b.click());
+        assert.ok(await zoom() > avantZoom);
+        await page.$eval('[aria-label="Voir toute la carte"]', b => b.click());
+        assert.equal(await page.$eval('[aria-label="Dézoomer la carte"]', b => b.disabled), true);
+        await page.$eval('[aria-label="Recentrer sur mon ascension"]', b => b.click());
+        await page.$eval('.rpg-atlas__viewport', el => el.scrollIntoView({ block: 'start' }));
+        const v = await page.$eval('.rpg-atlas__viewport', el => ({ rect: el.getBoundingClientRect().toJSON(), x: el.scrollLeft, y: el.scrollTop }));
+        // Chercher une zone de terrain sans monument et sans bouton superposé.
+        const depart = await page.evaluate(() => {
+          const v = document.querySelector('.rpg-atlas__viewport'), r = v.getBoundingClientRect();
+          for (const fx of [.6, .4, .7, .3]) for (const fy of [.35, .5, .25]) {
+            const x = r.left + r.width * fx, y = r.top + Math.min(r.height * fy, 160);
+            const cible = document.elementFromPoint(x, y);
+            if (cible && v.contains(cible) && !cible.closest('button')) return { x, y };
+          }
+          return null;
+        });
+        assert.ok(depart, `${width} : terrain manipulable`);
+        if (width < 900) {
+          const cdp = await page.createCDPSession();
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: depart.x, y: depart.y }] });
+          for (let n = 1; n <= 8; n++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: depart.x - n * 10, y: depart.y - n * 3 }] });
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        } else {
+          await page.mouse.move(depart.x, depart.y); await page.mouse.down();
+          await page.mouse.move(depart.x - 80, depart.y - 24, { steps: 8 }); await page.mouse.up();
+        }
+        const apres = await page.$eval('.rpg-atlas__viewport', el => ({ x: el.scrollLeft, y: el.scrollTop }));
+        assert.ok(Math.abs(apres.x - v.x) > 10 || Math.abs(apres.y - v.y) > 10, `${width} : glisser déplace bien la carte`);
+        if (width < 900) {
+          const centre = await page.evaluate(() => {
+            const v = document.querySelector('.rpg-atlas__viewport'), r = v.getBoundingClientRect();
+            for (const fy of [.25, .35, .45]) for (const fx of [.5, .6, .4]) {
+              const x = r.left + r.width * fx, y = r.top + Math.min(r.height * fy, 140);
+              const cibles = [x - 24, x + 24].map(px => document.elementFromPoint(px, y));
+              if (cibles.every(e => e && v.contains(e) && !e.closest('button'))) return { x, y };
+            }
+            return null;
+          });
+          assert.ok(centre, 'zone de pincement sans contrôle superposé');
+          const cdp = await page.createCDPSession(), avantPincement = await zoom();
+
+          const contacts = rayon => [{ id: 1, x: centre.x - rayon, y: centre.y }, { id: 2, x: centre.x + rayon, y: centre.y }];
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: contacts(24) });
+          for (const rayon of [28, 34, 40, 46]) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: contacts(rayon) });
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+
+          assert.ok(await zoom() > avantPincement, `${width} : un vrai pincement zoome la carte`);
+          assert.ok(await zoom() <= 200);
+        } else {
+          await page.focus('.rpg-atlas__viewport');
+          await page.keyboard.press('ArrowRight');
+          assert.ok(await page.$eval('.rpg-atlas__viewport', el => el.scrollLeft) > apres.x, 'navigation au clavier');
+        }
+        await page.$eval('[aria-label="Afficher la liste des tours"]', b => b.click());
+        assert.equal(await page.$$eval('.rpg-atlas__liste button', b => b.length), RPG_STORY_TOURS.length);
+        await page.$eval('.rpg-atlas__liste button:last-child', b => b.click());
+        assert.equal(await page.$eval('.rpg-atlas-fiche__jouer', b => b.disabled), true);
+        assert.match(await page.$eval('.rpg-atlas-fiche__verrou', el => el.textContent), /Terminez/);
+        await page.$eval('.rpg-atlas-fiche__jouer', b => b.click());
+        assert.equal(await page.$('.rpg-story__detail'), null);
+        assert.equal(await page.evaluate(key => localStorage.getItem(key), RPG_STORY_STORAGE_KEY), sauvegarde);
+        await page.$eval('[aria-label="Recentrer sur mon ascension"]', b => b.click());
+        assert.equal(await page.$('.rpg-atlas__liste'), null);
+        assert.equal(await page.$eval('.rpg-atlas-fiche__jouer', b => b.disabled), false);
+        await page.$eval('.rpg-atlas__viewport', el => el.scrollIntoView({ block: 'start' }));
+        const repere = await page.$eval('[data-conquete-selection="tour-des-listes"]', el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+        if (width < 900) {
+          await page.touchscreen.tap(repere.x, repere.y);
+
+          await page.waitForFunction(() => {
+            const r = document.querySelector('.rpg-atlas-fiche').getBoundingClientRect();
+            return r.top >= 70 && r.top < 130;
+          });
+          assert.equal(await page.$('.rpg-story__detail'), null, 'toucher le repère consulte sans lancer le duel');
+          await page.$eval('.rpg-atlas-fiche__retour', b => b.click());
+          assert.equal(await page.evaluate(() => document.activeElement.classList.contains('rpg-atlas__viewport')), true);
+        } else {
+          await page.mouse.click(repere.x, repere.y);
+          assert.equal(await page.$('.rpg-story__detail'), null);
+        }
+        await page.$eval('.rpg-atlas-fiche__jouer', b => b.click());
+        await page.waitForSelector('.rpg-story__detail');
+        assert.ok(await page.$('.rpg-tour-prochain .rpg-narrative-button'), 'la tour conserve son accès au prochain duel');
+        await page.$eval('.rpg-story__back', b => b.click());
+        await page.waitForSelector('.rpg-atlas');
+        assert.equal(await page.$eval('.rpg-atlas-fiche__jouer', b => b.dataset.tour), RPG_STORY_TOURS[0].id);
+        assert.deepEqual(erreurs, [], `${width} : pas d’erreur JavaScript`);
+      } finally { await page.close(); }
+    }
+  } finally { await browser?.close(); await serveur.close(); }
+});
