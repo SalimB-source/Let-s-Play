@@ -97,7 +97,7 @@ const pageMeta = {
   },
   '/dz-dev': {
     title: 'Dz Game Dev — Les développeurs de jeux vidéo algériens — Let’s Play',
-    description: 'Un répertoire des studios, créateurs et communautés du jeu vidéo algérien : Jana Games, Ahras Studio, Xerise, HicoSoft Studio, Dztfix Studio et Micro Club / AGC.',
+    description: 'Un répertoire des studios, créateurs et communautés du jeu vidéo algérien : Jana Games, Last Lion Studio, Xerise, HicoSoft Studio, Dztfix Studio, RewindScape et Micro Club / AGC.',
     image: 'hicosoft-studio-lets-play.jpg',
     type: 'website',
   },
@@ -118,11 +118,11 @@ const pageMeta = {
     published: '2026-12-09',
     section: 'Dz Game Dev',
   },
-  '/dz-dev/ahras-studio': {
-    title: 'Ahras Studio → Last Lion Studio : le parcours de Fatma Meheni — Let’s Play',
-    description: 'Portrait d’Ahras Studio (2025) et de Fatma Meheni : de l’édition made in Algeria à Last Lion Studio, Quantum Warriors et la Commission Jeu Vidéo du GAAN.',
-    image: 'images/dz-dev/ahras-studio-banner.jpg',
-    imageAlt: 'Fatma Meheni, cofondatrice de Last Lion Studio, tenant le roman Quantum Warriors.',
+  '/dz-dev/last-lion': {
+    title: 'Last Lion Studio : Quantum Warriors et Fatma Meheni — Let’s Play',
+    description: 'Portrait de Last Lion Studio, cofondé par Fatma Meheni à Alger : Quantum Warriors, un RPG tactique nourri des cultures sahariennes, et la Commission Jeu Vidéo du GAAN.',
+    image: 'images/dz-dev/last-lion-banner.jpg',
+    imageAlt: 'Logo de Last Lion Studio : un œil de lion noir et or.',
     type: 'article',
     published: '2026-12-09',
     section: 'Dz Game Dev',
