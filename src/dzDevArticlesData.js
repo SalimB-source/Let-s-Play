@@ -11,12 +11,12 @@
  * Play…) — aucune citation inventée.
  */
 
-export const DZ_DEV_ARTICLE_ORDER = ['hicosoft', 'jana-games', 'ahras-studio', 'xerise', 'dztfix', 'rewindscape', 'micro-club'];
+export const DZ_DEV_ARTICLE_ORDER = ['hicosoft', 'jana-games', 'last-lion', 'xerise', 'dztfix', 'rewindscape', 'micro-club'];
 
 export const DZ_DEV_ARTICLE_META = {
   hicosoft: { num: '01', label: 'HicoSoft Studio', path: '/dz-dev/hicosoft' },
   'jana-games': { num: '02', label: 'Jana Games', path: '/dz-dev/jana-games' },
-  'ahras-studio': { num: '03', label: 'Ahras Studio', path: '/dz-dev/ahras-studio' },
+  'last-lion': { num: '03', label: 'Last Lion Studio', path: '/dz-dev/last-lion' },
   xerise: { num: '04', label: 'Xerise', path: '/dz-dev/xerise' },
   dztfix: { num: '05', label: 'Dztfix Studio', path: '/dz-dev/dztfix' },
   rewindscape: { num: '06', label: 'RewindScape', path: '/dz-dev/rewindscape' },
@@ -83,24 +83,24 @@ export const DZ_DEV_ARTICLES = {
     ],
   },
 
-  'ahras-studio': {
+  'last-lion': {
     eyebrow: 'PRODUCTION & ÉDITION · ALGÉRIE',
-    titleA: 'AHRAS',
+    titleA: 'LAST LION',
     titleB: 'STUDIO.',
-    dek: 'Fondé début 2025 par Fatma Meheni pour éditer des jeux made in Algeria, Ahras Studio poursuit aujourd’hui sous la bannière Last Lion Studio.',
+    dek: 'Cofondé à Alger par Fatma Meheni, Last Lion Studio développe Quantum Warriors — un RPG tactique nourri des cultures sahariennes, attendu début 2028.',
     facts: [
-      { label: 'Fondé', value: 'Début 2025' },
-      { label: 'Fondatrice', value: 'Fatma Meheni' },
-      { label: 'Formation', value: 'Isart Digital — M2' },
-      { label: 'Équipe', value: '8 personnes (2025)' },
-      { label: 'Suite', value: 'Last Lion Studio' },
+      { label: 'Cofondatrice', value: 'Fatma Meheni' },
+      { label: 'Siège', value: 'Alger, Algérie' },
+      { label: 'Projet', value: 'Quantum Warriors' },
+      { label: 'Sortie visée', value: 'Début 2028' },
+      { label: 'Distinction', value: 'Grand Prix Smala AwarDz 2026' },
     ],
     banner: {
-      src: 'images/dz-dev/ahras-studio-banner.jpg',
-      alt: 'Fatma Meheni, cofondatrice de Last Lion Studio, tenant le roman Quantum Warriors à la librairie Aïcha, à Paris, aux côtés de l’auteur Red Naks.',
-      caption: 'Fatma Meheni et l’auteur Red Naks, à la rencontre Dzdia autour de Quantum Warriors · Dzdia',
+      src: 'images/dz-dev/last-lion-banner.jpg',
+      alt: 'Logo de Last Lion Studio : un œil de lion stylisé, noir et or, à côté du nom du studio.',
+      caption: 'Last Lion Studio, « for the unseen » · lastlionstudio.com',
     },
-    lead: 'Ahras Studio est un studio algérien de développement et d’édition de jeux vidéo fondé début 2025 par l’entrepreneuse et productrice Fatma Meheni. « C’est tout récent », résumait-elle à L’Expression en avril 2025 : après la télévision, l’incubation franco-algérienne Mawa Hub et un master de game producer à Isart Digital, elle est rentrée chez elle pour éditer des jeux « made in Algeria ». La suite s’écrit aujourd’hui sous une autre bannière : Last Lion Studio.',
+    lead: 'Last Lion Studio est un studio indépendant de développement de jeux vidéo cofondé à Alger par l’entrepreneuse et productrice Fatma Meheni. Sa promesse, affichée sur son site : des jeux originaux « for the unseen » — des jeux pour ceux qu’on ne voit pas. Son premier projet, Quantum Warriors, est un RPG tactique au tour par tour inspiré des cultures sahariennes, attendu début 2028 sur PC et console. Le studio cultive une conviction : « des milliards de personnes se reconnaissent peu dans les jeux auxquels elles jouent », et c’est exactement ce qu’il veut changer.',
     sections: [
       {
         kicker: 'LE PARCOURS',
@@ -120,11 +120,12 @@ export const DZ_DEV_ARTICLES = {
       },
       {
         kicker: 'LA MISSION',
-        titleA: 'DES JEUX',
-        titleB: 'MADE IN ALGERIA.',
+        titleA: 'POUR CEUX',
+        titleB: 'QU’ON NE VOIT PAS.',
         paragraphs: [
-          'Le périmètre du studio va du développement à l’édition : conception du jeu, mais aussi marketing, communication et partenariats. En avril 2025, l’équipe compte huit personnes et travaille sur un premier jeu annoncé pour « d’ici un an ».',
-          'La ligne éditoriale est assumée : « créer des jeux qu’on aurait envie de jouer et qu’on ne trouve pas », avec un rappel de la culture algérienne et de la région MENA dans chacun d’eux. Ahras Studio veut éditer, pas seulement développer — une fonction encore rare dans l’écosystème local.',
+          'La promesse tient en trois mots, affichés en tête du site : « for the unseen ». Last Lion veut créer des jeux originaux inspirés de cultures, d’histoires et de points de vue encore absents du médium — plutôt que de recycler des références empruntées à d’autres.',
+          'Le périmètre va du développement à l’édition : conception du jeu, direction artistique, production, mais aussi marketing, communication et partenariats. Une fonction encore rare dans l’écosystème algérien, où beaucoup de studios développent sans jamais éditer.',
+          'La ligne éditoriale vient de loin : Fatma Meheni rappelait dès avril 2025 vouloir « créer des jeux qu’on aurait envie de jouer et qu’on ne trouve pas », avec un ancrage algérien et MENA dans chacun d’eux.',
         ],
         quote: {
           text: 'Notre mission dans notre studio, en tout cas, c’est que tous les jeux qu’on va sortir et éditer porteront une touche algérienne dedans.',
@@ -135,15 +136,17 @@ export const DZ_DEV_ARTICLES = {
         ],
       },
       {
-        kicker: 'LA SUITE',
-        titleA: 'LAST LION',
-        titleB: 'STUDIO.',
+        kicker: 'LE PROJET',
+        titleA: 'QUANTUM',
+        titleB: 'WARRIORS.',
         paragraphs: [
-          'Aucun titre commercial n’a été publié sous le nom Ahras Studio. Dès avril 2025, Fatma Meheni apparaît cofondatrice, PDG et directrice de studio de Last Lion Studio — tout en devenant rédactrice en chef de Beyond Good Games. La mission reste la même : créer et éditer des jeux qui valorisent les cultures d’Afrique du Nord et de la région MENA.',
-          'Sous cette nouvelle bannière, l’équipe développe Quantum Warriors — un RPG tactique né de Quantum Warriors: Le Pacte d’Azao, inspiré des cultures sahariennes — annoncé pour début 2028. Depuis juillet 2025, Fatma Meheni préside par ailleurs la Commission Jeu Vidéo du groupement algérien du numérique (GAAN).',
+          'C’est le jeu qui porte le studio. Quantum Warriors est un RPG tactique au tour de tour — combat stratégique, mécaniques temporelles, univers immersif — inspiré des cultures sahariennes et de l’Algérie. Le site du studio annonce PC et console, pour un statut « en développement », avec une sortie visée début 2028.',
+          'L’univers vient de Quantum Warriors: Le Pacte d’Azao, le roman de Red Naks : une fantasy urbaine qui traverse plusieurs siècles d’histoire algérienne, de la culture touareg aux peintures rupestres de Sefar. Last Lion en tire un jeu original, et non une adaptation directe.',
+          'Depuis juillet 2025, Fatma Meheni préside en parallèle la Commission Jeu Vidéo du groupement algérien du numérique (GAAN) — la même logique de structuration de la filière, à l’échelle du pays.',
           'Le dossier n’est pas resté sans écho : Grand Prix aux Smala AwarDz 2026 pour Last Lion Studio, et Fatma Meheni finaliste du Rising Star Award aux GamesBeat Summit 2026 — avant une présence annoncée aux gamescom asia x Thailand Game Show, en octobre 2026.',
         ],
         links: [
+          { href: 'https://www.lastlionstudio.com/', label: 'Voir le site de Last Lion Studio' },
           { href: 'https://www.instagram.com/reel/DfAWAbepnB-/', label: 'Voir la dernière vidéo du studio' },
           { href: 'https://www.instagram.com/fatma.meheni/', label: 'Suivre Fatma Meheni sur Instagram' },
         ],

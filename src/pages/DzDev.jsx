@@ -28,13 +28,13 @@ const ACTORS = [
     linkLabel: 'LIRE LE PORTRAIT',
   },
   {
-    name: 'Ahras Studio',
-    type: 'STUDIO · ALGÉRIE',
+    name: 'Last Lion Studio',
+    type: 'STUDIO · ALGER',
     description:
-      'Fondé début 2025 par Fatma Meheni pour éditer des jeux made in Algeria — la mission poursuit aujourd’hui sous la bannière Last Lion Studio.',
-    image: `${base}images/dz-dev/ahras-studio.jpg`,
-    imageAlt: 'Fatma Meheni, cofondatrice de Last Lion Studio, tenant le roman Quantum Warriors',
-    to: '/dz-dev/ahras-studio',
+      'Cofondé par Fatma Meheni : des jeux inspirés de cultures sous-représentées, à commencer par le RPG tactique Quantum Warriors.',
+    image: `${base}images/dz-dev/last-lion-logo.jpg`,
+    imageAlt: 'Logo de Last Lion Studio : un œil de lion noir et or, et le nom du studio',
+    to: '/dz-dev/last-lion',
     linkLabel: 'LIRE LE PORTRAIT',
   },
   {

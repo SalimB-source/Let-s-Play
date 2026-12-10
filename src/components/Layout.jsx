@@ -421,7 +421,7 @@ export default function Layout({ children }) {
         { to: '/news', label: t.nav.news, desc: 'NEWS / DROPS' },
         { to: '/reviews', label: t.nav.reviews, desc: 'REVIEWS / TESTS' },
         { to: '/dossiers', label: t.nav.dossiers, desc: 'DOSSIERS / DEEP DIVES' },
-        { to: '/dz-dev', label: 'Dz Game Dev', desc: 'STUDIOS / ALGÉRIE', aliases: ['/dz-dev/hicosoft', '/dz-dev/jana-games', '/dz-dev/ahras-studio', '/dz-dev/xerise', '/dz-dev/dztfix', '/dz-dev/rewindscape', '/dz-dev/micro-club'] },
+        { to: '/dz-dev', label: 'Dz Game Dev', desc: 'STUDIOS / ALGÉRIE', aliases: ['/dz-dev/hicosoft', '/dz-dev/jana-games', '/dz-dev/last-lion', '/dz-dev/xerise', '/dz-dev/dztfix', '/dz-dev/rewindscape', '/dz-dev/micro-club'] },
       ],
     },
     { to: '/communaute', label: t.nav.community || 'Communauté', num: '03', desc: 'COMMUNITY / TALK' },

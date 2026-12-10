@@ -271,6 +271,10 @@ function App() {
             <Route path="/dossiers" element={<Dossiers />} />
             <Route path="/dz-dev" element={<DzDev />} />
             <Route path="/dz-dev/hicosoft" element={<DzDevHicosoft />} />
+            {/* L’ancien portrait s’appelait « Ahras Studio » et vivait à
+                /dz-dev/ahras-studio : on renvoie l’URL historique vers le
+                nouveau slug pour ne pas casser les liens et le référencement. */}
+            <Route path="/dz-dev/ahras-studio" element={<Navigate to="/dz-dev/last-lion" replace />} />
             {/* Portraits génériques (slug → dzDevArticlesData.js) : les slugs
                 statiques ci-dessus restent prioritaires ; un slug inconnu
                 redirige vers l’annuaire (DzDevArticle rend Navigate). */}
