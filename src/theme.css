@@ -2101,12 +2101,6 @@
 [data-theme='light'] .dzdev-list-heading h3 em,
 [data-theme='light'] .dzdev-story-section h2 em,
 [data-theme='light'] .dzdev-project-panel h2 em{text-shadow:none}
-/* Vignette-logo : sur papier, le letterbox `--panel` est blanc ; un liseré
-   discret détache les logos à fond blanc (HicoSoft) du cadre. */
-[data-theme='light'] .dzdev-actor-image img.is-logo{
-  background:var(--panel-2);
-  box-shadow:inset 0 0 0 1px var(--line);
-}
 /* Bandeau « le répertoire grandit » : teinte cyan diluée, encre sombre. */
 [data-theme='light'] .dzdev-next-note{
   background:rgba(14,116,144,.06);

@@ -24,7 +24,6 @@ const ACTORS = [
       'Fondé en 2014 par Seifeddine Wassim Haddar. Acteur historique de la scène indépendante algérienne.',
     image: `${base}images/dz-dev/jana-logo.jpg`,
     imageAlt: 'Logo de Jana Games',
-    logo: true,
     to: '/dz-dev/jana-games',
     linkLabel: 'LIRE LE PORTRAIT',
   },
@@ -45,7 +44,6 @@ const ACTORS = [
       'Studio indépendant cité parmi les acteurs algériens du jeu vidéo, actif sur PC et mobile.',
     image: `${base}images/dz-dev/xerise-logo.png`,
     imageAlt: 'Logo de Xerise',
-    logo: true,
     to: '/dz-dev/xerise',
     linkLabel: 'LIRE LE PORTRAIT',
   },
@@ -56,7 +54,6 @@ const ACTORS = [
       'Studio indépendant basé en Algérie, actif sur les jeux et les assets pour mobile, PC et console.',
     image: `${base}images/dz-dev/hicosoft-logo.jpg`,
     imageAlt: 'Logo de HicoSoft Studio',
-    logo: true,
     to: '/dz-dev/hicosoft',
     linkLabel: 'LIRE LE PORTRAIT',
   },
@@ -67,7 +64,6 @@ const ACTORS = [
       'Développeur algérien actif sur PC, avec une expérience de distribution sur catalogue.',
     image: `${base}images/dz-dev/dztfix-logo.png`,
     imageAlt: 'Logo de Dztfix Studio',
-    logo: true,
     to: '/dz-dev/dztfix',
     linkLabel: 'LIRE LE PORTRAIT',
   },
@@ -130,7 +126,7 @@ export default function DzDev() {
             const content = (
               <>
                 <span className="dzdev-actor-image">
-                  <img src={actor.image} alt={actor.imageAlt} loading="lazy" className={actor.logo ? 'is-logo' : undefined} />
+                  <img src={actor.image} alt={actor.imageAlt} loading="lazy" />
                 </span>
                 <span className="dzdev-actor-top">
                   <b className="dzdev-actor-index">{String(index + 1).padStart(2, '0')}</b>

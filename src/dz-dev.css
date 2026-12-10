@@ -27,13 +27,12 @@
 @media(max-width:800px),(hover:none) and (pointer:coarse) and (max-device-width:600px),(hover:none) and (pointer:coarse) and (orientation:portrait){.dzdev-list-heading{grid-template-columns:1fr;gap:16px;margin:48px 0 24px;padding-top:34px}.dzdev-actor-list{grid-template-columns:1fr}.dzdev-actor{min-height:0}.dzdev-actor h4{font-size:26px}}
 
 /* Vignette en tête de carte : image plein cadre (marges négatives sur le
-   padding de .dzdev-actor), recadrage cover en 4/3 pour garder les logos et
-   les titres visibles sur les visuels carrés comme sur les key arts 16/9. */
+   padding de .dzdev-actor), recadrage `cover` en 4/3 — même traitement pour
+   tous les acteurs, logos compris : la vignette remplit le cadre, sans
+   letterbox ni marge. Visuels carrés comme key arts 16/9 passent par le même
+   recadrage centré. */
 .dzdev-actor-image{display:block;width:calc(100% + 52px);margin:-26px -26px 20px;aspect-ratio:4/3;overflow:hidden;border-bottom:1px solid var(--line-strong)}
 .dzdev-actor-image img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .45s}
-/* Miniature-logo : le logo du studio reste entier dans le cadre (letterbox
-   sur fond `--panel`), au lieu d’un recadrage `cover`. */
-.dzdev-actor-image img.is-logo{object-fit:contain;background:var(--panel);padding:16px}
 .dzdev-actor:hover .dzdev-actor-image img{transform:scale(1.04)}
 
 /* Portraits : grille hero (copie + fiche de faits), sommaire, bannière,
