@@ -1,3 +1,4 @@
+import { rpgDansColonneSource } from './rpgColonneSource.js';
 import { rpgValeurEconomieIA, rpgBonusSourceOrIA, rpgValeurGrosseCreatureIA } from './rpgEconomieIA.js';
 import { estEtourdie } from './rpgEtourdissement.js';
 import { porteurEquipementPertinentIA } from './rpgEquipementIA.js';
@@ -2836,6 +2837,10 @@ function activationSansCibleVaut(duel, cote, entite, effet) {
     case 'defaussePaquet':
       return duel[adv].deck.length > 0;
     case 'degats': {
+      if (effet.colonneSource) return duel[adv].creatures.some(cible => cardById(cible.carteId)?.kind !== 'site'
+        && rpgDansColonneSource(duel, entite, cote, cible, adv)
+        && !cible.bouclier && !cible.bouclierLumiere
+        && !moteur.rpgEstProtegee(cible, cardColors(cardById(entite.carteId))));
       if (effet.soinAllies) return duel[adv].creatures.some(e => cardById(e.carteId)?.kind !== 'site' && (Number(e.pv) || 0) > 0)
         || allies.some(e => cardById(e.carteId)?.kind !== 'site' && !e.brulure && pvManquants(e) > 0);
       // La vague ne part que si elle rapporte plus qu'elle ne coûte : ce

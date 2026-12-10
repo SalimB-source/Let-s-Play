@@ -1,3 +1,4 @@
+import { rpgDansColonneSource } from './rpgColonneSource.js';
 import { rpgValeurEconomieIA, rpgValeurGrosseCreatureIA } from './rpgEconomieIA.js';
 import { estEtourdie } from './rpgEtourdissement.js';
 import { porteurEquipementPertinentIA } from './rpgEquipementIA.js';
@@ -64,7 +65,13 @@ export function rpgMobaChoisirActivationIA(duel, side = 'sorcier') {
           .reduce((n, e) => n + 1 + (e.pv <= 1 ? valeurCreature(e) : 0), 0);
       } else if (choix.cibleId === null) {
         const type = cardById(source.carteId)?.activation?.effet?.type;
-        if (type === 'souffle-drain') score = mobaVoiesCombat(duel.moba, source.mobaLane).reduce((n, id) => {
+        if (cardById(source.carteId)?.activation?.effet?.colonneSource) {
+          score = duel[autre(side)].creatures.filter(e => cardById(e.carteId)?.kind !== 'site'
+            && rpgDansColonneSource(duel, source, side, e, autre(side))
+            && !e.bouclier && !e.bouclierLumiere && !rpgEstProtegee(e, cardColors(cardById(source.carteId))))
+            .reduce((n, e) => n + Math.min(2.5, e.pv) + (e.pv <= 2 ? valeurCreature(e) : 0), 0);
+        }
+        else if (type === 'souffle-drain') score = mobaVoiesCombat(duel.moba, source.mobaLane).reduce((n, id) => {
           const voie = duel.moba.lanes.find(v => v.id === id);
           return n + Math.min(3, voie.hp[autre(side)]) + Math.min(3, Math.max(0, mobaVieMaxPourCamp(duel.moba, side, id) - voie.hp[side]));
         }, 0);

@@ -177,13 +177,14 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
 /** La ligne entière : le nom, le prix éventuel, puis la règle. */
 export function texteActivation(carte) {
   const activation = carte?.activation;
-  if (!activation) return null;
+  if (!activation || activation.niveauMinimum > (carte.niveauEvolution ?? 1)) return null;
   const nom = `${activation.nom ?? 'Effet activé'} — `;
   const blessure = activation.blessureSoi > 0 ? `S’inflige ${activation.blessureSoi} ${degats(activation.blessureSoi)}, puis ` : '';
   const sacrifice = activation.sacrificeSoi ? 'Se sacrifie, puis ' : '';
   const prix = activation.prixPv > 0 ? `Payez ${activation.prixPv} PV : ` : '';
   const forme = zoneFormeCarte(activation.zoneCarteId ?? activation.sortAssocie);
   const effet = activation.effet;
+  if (effet?.colonneSource && effet.type === 'degats') return `${nom}Inflige ${effet.amount} ou ${effet.amountMax} dégâts au hasard à chaque créature adverse de sa colonne (tirage indépendant par créature). Une fois par présence.`;
   if (activation.sacrificeSoi && effet?.type === 'degats' && effet.cible === 'toutes-creatures' && !effet.inclutAllies) return `${nom}Se sacrifie, puis inflige ${effet.amount} ${degats(effet.amount)} à toutes les créatures adverses.`;
   if (activation.reponseAttaque && effet.type === 'redirection-attaque') return `${nom}Réponse — Lorsqu’une créature adverse À distance attaque une autre de vos créatures : redirigez l’attaque sur cette créature. Elle gagne +0/+${effet.def} avant le combat, jusqu’à la fin du tour. Une fois par présence.`;
   if (activation.reponseAttaque) return `${nom}Réponse à la déclaration d’une attaque adverse : inflige ${effet.amount} dégâts à une créature adverse ciblée en jeu, sans limite de portée. Une fois par présence.`;

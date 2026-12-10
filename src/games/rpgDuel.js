@@ -1,4 +1,5 @@
-import { rpgFormeEvolution, rpgAvancerEvolution } from './rpgEvolution.js';
+import { rpgDansColonneSource } from './rpgColonneSource.js';
+import { rpgFormeEvolution, rpgAvancerEvolution, rpgNiveauEvolution } from './rpgEvolution.js';
 import { estEtourdie, estNeutraliseeEnCombat } from './rpgEtourdissement.js';
 import { origineGainOr } from './rpgGainsOr.js';
 import { rpgNoterPrixPv } from './rpgPrixPv.js';
@@ -1140,6 +1141,7 @@ function coutActivation(activation) {
 export function rpgPeutActiverCapacite(duel, cote, entiteId) {
   const entite = duel[cote].creatures.find((candidate) => candidate.id === entiteId);
   const activation = entite ? duelCardById(entite.carteId)?.activation : null;
+  if (activation?.niveauMinimum > rpgNiveauEvolution(duelCardById(entite?.carteId), entite)) return false;
   if (estEtourdie(entite) || !activation || activation.effet?.type === 'contresort' || activation.reponseAttaque || duel.tour !== cote) return false;
   // Ces familles nécessitent encore un adaptateur Conquête : ne jamais
   // débiter le sorcier ni appliquer la géométrie classique aux voies.
@@ -1248,6 +1250,7 @@ export function rpgActiverCapacite(duel, cote, entiteId, cibleId, { attendreRepo
   const entite = camp.creatures.find((candidate) => candidate.id === entiteId);
   const activation = entite ? duelCardById(entite.carteId)?.activation : null;
   if (estEtourdie(entite)) return { ok: false, raison: 'etourdie' };
+  if (activation?.niveauMinimum > rpgNiveauEvolution(duelCardById(entite?.carteId), entite)) return { ok: false, raison: 'niveau-insuffisant' };
   if (!entite || !activation || activation.effet?.type === 'contresort' || activation.reponseAttaque) return { ok: false, raison: 'capacite' };
   if (duel.moba && activation.effet?.soinAllies && !optionsMobaValide) return { ok: false, raison: 'adaptateur-voie' };
   if (duel.moba && activation.effet?.ouSorcier && !optionsMobaValide) return { ok: false, raison: 'adaptateur-voie' };
@@ -1582,6 +1585,9 @@ function resoudreActivationPayeeAvecRegles(duel, cote, carteId, entiteId, cibleI
   const typeEffet = activation.effet?.type ?? 'degats';
   if (typeEffet !== 'degats' || FX_ACTIVATION_ZONE.has(activation.effet?.cible)) {
     let ciblesFx = ['reanimation', 'destruction-arme', 'gain-or', 'buff', 'debuff', 'jetons'].includes(activation.effet?.type) ? [] : ciblesFxActivationEffet(duel, cote, entiteId, activation.effet, cible, cibleCamp);
+    if (activation.effet?.colonneSource) ciblesFx = ciblesFx.filter(fx => fx.cote === autre(cote)
+      && !estSite(duel[fx.cote].creatures.find(e => e.id === fx.entiteId))
+      && rpgDansColonneSource(duel, entite ?? sourceActivation, cote, duel[fx.cote].creatures.find(e => e.id === fx.entiteId), fx.cote));
     if (activation.effet?.soinAllies) ciblesFx = ciblesFx.filter(fx => fx.cote === autre(cote)
       && !estSite(duel[fx.cote].creatures.find(e => e.id === fx.entiteId)));
     const voiesSoignees = [];
@@ -1631,7 +1637,7 @@ function resoudreActivationPayeeAvecRegles(duel, cote, carteId, entiteId, cibleI
         ...(activation.effet?.etSorcier ? { resoudreDegatsSorcier: ({ amount }) => {
           const damage = mobaPerdreVieAdverse(duel, cote, entite?.mobaLane, amount);
           if (damage.ok) journaliserDegatsCapaciteMoba(duel, { cote, cardId: carte.id, laneId: entite?.mobaLane, ...damage });
-        } } : {}) } : {}), ...((activation.effet?.zoneAttaque || activation.effet?.porteeMelee) ? { sourceActivation: { ...(entite ?? sourceActivation) } } : {}), activationAssociee: Boolean(activation.sortAssocie || activation.zoneCarteId || activation.effet?.type === 'reanimation' || activation.effet?.type === 'renfort-choisi' || activation.effet?.type === 'combat' || activation.effet?.type === 'etourdissement'),
+        } } : {}) } : {}), ...((activation.effet?.zoneAttaque || activation.effet?.porteeMelee || activation.effet?.colonneSource) ? { sourceActivation: { ...(entite ?? sourceActivation) } } : {}), activationAssociee: Boolean(activation.sortAssocie || activation.zoneCarteId || activation.effet?.type === 'reanimation' || activation.effet?.type === 'renfort-choisi' || activation.effet?.type === 'combat' || activation.effet?.type === 'etourdissement'),
         ...(zone ? { zone, zoneCarteId: activation.zoneCarteId ?? activation.sortAssocie } : {}) });
     if (activation.effet?.soinAllies && !duel.moba?.winner) {
       const avant = new Map(duel[cote].creatures.map(e => [e.id, e.pv]));
@@ -2884,11 +2890,11 @@ function retirerArme(duel, cote, entite) {
   if (carteArme.donne?.esquive) recalculerEsquive(entite);
   if (carteArme.donne?.envol) {
     // L'arme rendue ne retire pas l'Envol que la Furie prête encore.
-    entite.envol = Boolean(duelCardById(entite.carteId)?.envol)
+    entite.envol = Boolean(duelCardById(entite.carteId)?.envol || rpgFormeEvolution(duelCardById(entite.carteId), entite)?.envol)
       || (entite.envolTemporaire ?? 0) > 0
       || Boolean(gainsFurieActifs(duel, entite)?.envol);
   }
-  if (carteArme.donne?.fauchage) entite.fauchage = Boolean(duelCardById(entite.carteId)?.fauchage);
+  if (carteArme.donne?.fauchage) entite.fauchage = Boolean(duelCardById(entite.carteId)?.fauchage || rpgFormeEvolution(duelCardById(entite.carteId), entite)?.fauchage);
   if (carteArme.donne?.clairvoyance) entite.clairvoyance = Boolean(duelCardById(entite.carteId)?.clairvoyance);
   if (carteArme.donne?.infiltration) entite.infiltration = (Boolean(duelCardById(entite.carteId)?.infiltration || rpgFormeEvolution(duelCardById(entite.carteId), entite)?.infiltration) && !entite.infiltrationImprimeeConsommee)
     || Boolean(entite.infiltrationTour);
@@ -4155,7 +4161,7 @@ function annulerBonusTemporaires(duel, tourFerme) {
       }
       if (entry.envol) {
         entite.envolTemporaire = Math.max(0, (entite.envolTemporaire ?? 0) - entry.envol);
-        entite.envol = entite.envolTemporaire > 0 || Boolean(duelCardById(entite.carteId)?.envol)
+        entite.envol = entite.envolTemporaire > 0 || Boolean(duelCardById(entite.carteId)?.envol || rpgFormeEvolution(duelCardById(entite.carteId), entite)?.envol)
           || Boolean(armeCarteDe(entite)?.donne?.envol) || Boolean(gainsFurieActifs(duel, entite)?.envol);
       }
       if (entry.volDeVie) {
@@ -6179,7 +6185,8 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
             .flatMap((camp) => duel[camp].creatures.map((entite) => ({ entite, camp })))
             .filter(({ entite }) => !(effet.exclutSoi && entite.id === sauf))
           : duel[adv].creatures.map((entite) => ({ entite, camp: adv })))
-        .filter(({ entite, camp }) => (!effet.exclutSites || !estSite(entite)) && dansVoie(entite) && dansLaZone(camp, entite))
+        .filter(({ entite, camp }) => (!effet.exclutSites || !estSite(entite)) && dansVoie(entite) && dansLaZone(camp, entite)
+          && (!effet.colonneSource || rpgDansColonneSource(duel, options?.sourceActivation, cote, entite, camp)))
         : duel[campCible].creatures.filter((entite) => entite.id === cibleId || entite.id === cibleSecondaire?.id)
           .map((entite) => ({ entite, camp: campCible }));
       // MOBA's Oni reserves explicit targets before any impact. Never let
@@ -6237,7 +6244,9 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
         const dernierEtat = { ...cible };
         // Une vague qui blesse aussi les alliés est hostile à ses victimes ;
         // seul le prix d'un équipement allié échappe volontairement au jet.
-        const blessure = rpgBlesserCreature(duel, campCible, cible.id, amountParCible, sourceElement, null, sourceType, sourceCarteId, estCapacite(sourceType) && sauf ? { cote, id: sauf } : null,
+        const amountTire = effet.amountMax > amountParCible
+          ? amountParCible + Math.floor(rngGel() * (effet.amountMax - amountParCible + 1)) : amountParCible;
+        const blessure = rpgBlesserCreature(duel, campCible, cible.id, amountTire, sourceElement, null, sourceType, sourceCarteId, estCapacite(sourceType) && sauf ? { cote, id: sauf } : null,
           estCapacite(sourceType) && campCible === cote ? null : cote, options?.projectileSource ?? null);
         // La protection de couleur ou le Serpent du monde écartent la vague :
         // la créature n'est pas atteinte et ne riposte pas.

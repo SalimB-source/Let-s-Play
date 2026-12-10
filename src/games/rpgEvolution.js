@@ -5,7 +5,7 @@
  */
 export function rpgNiveauEvolution(carte, entite) {
   const maximum = carte?.evolution?.niveaux?.length ?? 1;
-  return Math.min(maximum, Math.max(1, Math.trunc(Number(entite?.niveauEvolution) || 1)));
+  return Math.min(maximum, Math.max(1, Math.trunc(Number(entite?.niveauEvolution ?? carte?.niveauEvolution) || 1)));
 }
 
 export function rpgFormeEvolution(carte, entite) {
@@ -14,9 +14,11 @@ export function rpgFormeEvolution(carte, entite) {
 
 /** Fiche de lecture seulement ; ne modifie jamais le catalogue ni l'entité. */
 export function rpgCarteEvolution(carte, entite) {
-  if (!carte?.evolution || !entite) return carte;
+  if (!carte?.evolution) return carte;
+  const niveau = rpgNiveauEvolution(carte, entite);
   return {
-    ...carte, ...rpgFormeEvolution(carte, entite),
+    ...carte, ...rpgFormeEvolution(carte, entite), niveauEvolution: niveau,
+    ...(carte.activation?.niveauMinimum > niveau ? { activation: null } : {}),
     text: carte.text,
   };
 }
@@ -39,6 +41,8 @@ export function rpgAvancerEvolution(carte, entite) {
     entite.infiltration = true;
     entite.infiltrationImprimeeConsommee = false;
   }
+  if (suivant.fauchage) entite.fauchage = true;
+  if (suivant.envol) entite.envol = true;
   if (suivant.volDeVie) entite.volDeVie = true;
   return true;
 }

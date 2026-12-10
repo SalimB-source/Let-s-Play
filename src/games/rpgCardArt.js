@@ -521,7 +521,7 @@ export const cardArtEntite = (entite) => {
   const carte = cardById(entite?.carteId);
   if (!carte) return '';
   const forme = rpgFormeEvolution(carte, entite);
-  if (forme?.art) return cardArt(forme.art);
+  if (forme?.art) return entite.furieDeclenchee ? cardArtFurie(forme.art) : cardArt(forme.art);
   if (carte.kind === 'site' && carte.site?.arts) {
     const restants = Math.max(0, Math.trunc(Number(entite?.heures?.restants) || 0));
     return cardArt(carte.site.arts[restants] ?? (entite.siteEveille ? carte.site.arts[1] : null) ?? carte.art ?? carte.id);
@@ -659,7 +659,8 @@ export function cardArtPaysagePlateau(entite, largeur) {
 /** La face réellement montrée sur la table, conservée aussi pour son départ. */
 export function cardArtSurTable(entite, largeur = 1) {
   const paysage = largeur > 1;
-  const portrait = entite?.furieDeclenchee ? cardArtFurie(entite.carteId) : cardArtEntite(entite);
+  const portrait = cardById(entite?.carteId)?.evolution ? cardArtEntite(entite)
+    : entite?.furieDeclenchee ? cardArtFurie(entite.carteId) : cardArtEntite(entite);
   const src = paysage ? (cardArtPaysagePlateau(entite, largeur) ?? portrait) : portrait;
   return { src, paysage, prolonge: paysage && src.includes('/cards/landscape/plein/') };
 }

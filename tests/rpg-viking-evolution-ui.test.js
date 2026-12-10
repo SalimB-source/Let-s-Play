@@ -1,0 +1,48 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'vite';
+import puppeteer from 'puppeteer-core';
+import chromium from '@sparticuz/chromium';
+
+test('Haldor : trois niveaux et trois Furies, images et activation débloquées au bon niveau', { timeout: 90000 }, async () => {
+ const vite = await createServer({logLevel:'silent',server:{host:'0.0.0.0',port:0},plugins:[{name:'viking-evolution-test',configureServer(server){
+  server.middlewares.use(async(req,res,next)=>{
+   if(!req.url?.endsWith('/__viking-evolution-test__')) return next();
+   try {
+    const html=await server.transformIndexHtml(req.url,`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="background:#15121a"><div id="root"></div><script type="module">
+     import React from 'react';import{createRoot}from'react-dom/client';import{HoverCardPreview}from'/src/games/RpgDuelPage.jsx';import{cardById}from'/src/games/rpgCards.js';
+     const carte=cardById('haldor-elu-des-tempetes');
+     const faces=[false,true].flatMap(furie=>[1,2,3].map(n=>React.createElement('section',{'data-niveau':n,'data-furie':String(furie),style:{width:320}},React.createElement(HoverCardPreview,{carte,variante:'catalogue',furieDeclenchee:furie,style:{position:'relative',width:'100%',maxHeight:'none',gridTemplateColumns:'1fr',boxSizing:'border-box',animation:'none'},entite:{carteId:carte.id,niveauEvolution:n,atk:[1,2,5][n-1]+(furie?2:0),pv:furie?2:n===1?3:4,furieDeclenchee:furie,fauchage:n>=2,envol:n===3}}))));
+     createRoot(document.getElementById('root')).render(React.createElement('main',{className:'rpg-battle',style:{display:'flex',flexWrap:'wrap',gap:20}},...faces));
+    </script></body></html>`);
+    res.setHeader('content-type','text/html');res.end(html);
+   }catch(err){next(err);}
+  });
+ }}]});
+ let browser;
+ try {
+  await vite.listen();
+  browser=await puppeteer.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true});
+  const page=await browser.newPage();
+  for(const width of [390,1200]){
+   await page.setViewport({width,height:1000});
+   await page.goto(`http://localhost:${vite.httpServer.address().port}/Let-s-Play/__viking-evolution-test__`,{waitUntil:'networkidle0'});
+   await page.waitForSelector('[data-niveau="3"] .rpg-evolution-niveau');
+   const formes=await page.evaluate(()=>[...document.querySelectorAll('section[data-niveau]')].map(el=>{
+    const image=el.querySelector('.rpg-hover-card-preview__face > img');
+    return {niveau:el.querySelector('.rpg-evolution-niveau').textContent,src:image.src,chargee:image.complete&&image.naturalWidth===768,mots:[...el.querySelectorAll('.rpg-hover-card-preview__face [data-effet]')].map(e=>e.dataset.effet).sort(),activation:Boolean(el.querySelector('.rpg-hover-card-preview__face .rpg-eclair-activation')),texte:el.textContent};
+   }));
+   for(let i=0;i<6;i++){
+    const n=i%3+1,furie=i>=3;
+    assert.equal(formes[i].niveau,`Niveau ${n}/3`);assert.ok(formes[i].chargee,formes[i].src);
+    assert.match(formes[i].src,new RegExp(`haldor-elu-des-tempetes${n>1?'-niveau-'+n:''}${furie?'-furie':''}\\.jpg`));
+    assert.equal(formes[i].activation,n===3);
+    assert.deepEqual(formes[i].mots,n===1?['furie']:n===2?['fauchage','furie']:['envol','fauchage','furie']);
+    if(n===3) assert.match(formes[i].texte,/2 ou 3 dégâts.*chaque créature adverse de sa colonne.*indépendant/s);
+   }
+   assert.equal(new Set(formes.map(f=>f.src)).size,6);
+   if(process.env.VIKING_SCREENSHOT && width===1200) await page.screenshot({path:process.env.VIKING_SCREENSHOT,fullPage:true});
+  }
+  await page.close();
+ }finally{await browser?.close();await vite.close();}
+});
