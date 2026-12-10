@@ -1,14 +1,49 @@
 // Édition du 10 décembre 2026 : la journée la plus chargée de la fin d'année.
-// Un jeu attendu depuis quatre ans sort enfin, un autre relance la guerre des
-// guitares en plastique, la cérémonie qui distribue les prix se tient le soir
-// même à Los Angeles, une mini-série Netflix rouvre le dossier Ramsey trente
-// ans après, et Google ouvre son agent de bureau à toutes les organisations.
-// Cinq actus : trois gaming (la une, une deuxième carte, une troisième place
-// de la journée), une cinéma et une tech — la structure attendue depuis la
-// refonte du hub.
+// Elle ouvre sur la cérémonie qui distribue les prix le soir même à Los
+// Angeles — c'est elle qui fait l'actualité du jour, les autres sujets étant
+// des sorties ou des mises en ligne datées. Suivent le jeu attendu depuis
+// quatre ans qui sort enfin, un autre qui relance la guerre des guitares en
+// plastique, une mini-série Netflix qui rouvre le dossier Ramsey trente ans
+// après, et l'ouverture de l'agent de bureau de Google à toutes les
+// organisations. Cinq actus : trois gaming (la une, puis deux cartes), une
+// cinéma et une tech — la structure attendue depuis la refonte du hub.
 export const editionDate = "10.12.2026";
 export const editionIsoDate = "2026-12-10";
 export const dailyStories = {
+  "the-game-awards-2026-10-decembre": {
+    "accent": "CE SOIR, 8 POUR GTA VI",
+    "category": "GAMING · THE GAME AWARDS",
+    "dek": "La cérémonie des Game Awards se tient ce soir à Los Angeles, diffusée pour la première fois sur Disney+ et dans Roblox : GTA VI part avec huit nominations, dont celle du jeu de l’année.",
+    "lead": "Le compte à rebours est terminé : le spectacle de Geoff Keighley ouvre à 16 h 30, heure du Pacifique, avec une pré-cérémonie, puis le show principal à 17 h. En France, il faudra veiller : la diffusion commence à 1 h 30 du matin, heure de Paris.",
+    "intro": "Cet article s’appuie sur le site officiel thegameawards.com, consulté le 10 décembre 2026 — date, horaires et liens de diffusion —, et sur la diffusion officielle publiée sur la chaîne YouTube de l’événement, vérifiée le même jour. Les nominations relèvent d’annonces publiques de l’organisation.",
+    "h2": "HUIT NOMINATIONS, UNE NUIT",
+    "p1": "GTA VI domine la liste avec huit nominations, dont celle du titre de l’année. Derrière, Resident Evil Requiem et CONTROL Resonant en comptent six chacun, et 007 First Light quatre. La cérémonie de 2025 avait cumulé 171 millions de diffusions en direct selon l’organisation : c’est le chiffre que The Game Awards met en avant pour vendre ses écrans aux annonceurs.",
+    "p2": "Le format s’élargit cette année : en plus de YouTube, Twitch et Steam, la soirée est diffusée sur Disney+ et dans Roblox, deux premières. Le programme mêle remises de prix et annonces de jeux, avec The Witcher 4, Resident Evil Veronica, EXODUS, Spyro: A Realm Beyond ou NAKWON cités comme présents sur scène. Deux performances sont prévues : « The Music of Grand Theft Auto VI » et un hommage aux trente ans de Persona.",
+    "quote": "THE GAME AWARDS 2026: Official 4K60 Livestream",
+    "quoteBy": "TITRE DE LA DIFFUSION OFFICIELLE, CHAÎNE YOUTUBE THE GAME AWARDS",
+    "h2b": "CE QUI RESTE À PROUVER",
+    "p3": "L’événement est aussi une machine commerciale : bandes-annonces exclusives, packs d’annonceurs, boutique partenaire. Le site officiel renvoie vers les plateformes de diffusion sans publier de programme horaire détaillé, et la durée annoncée tourne autour de trois heures et demie — un chiffre de communication, pas un horaire garanti.",
+    "p4": "Deux réserves de méthode. Les horaires du site sont ceux de l’Est et du Pacifique ; en heure algérienne (UTC+1), comptez 1 h 30 pour la pré-cérémonie et 2 h pour le show, dans la nuit du 10 au 11. Ensuite, nous n’avons pas vérifié nous-mêmes la liste complète des nominations, et la présence d’un jeu au programme ne garantit aucune date de sortie. La question ouverte : une cérémonie qui vend des annonces peut-elle encore récompenser des jeux ?",
+    "takeText": "The Game Awards 2026 se tient le 10 décembre au Peacock Theater de Los Angeles, diffusé à partir de 16 h 30 heure du Pacifique (1 h 30 à Paris, 1 h 30 à Alger) sur YouTube, Twitch, Steam, mais aussi pour la première fois sur Disney+ et dans Roblox. GTA VI mène avec huit nominations, devant Resident Evil Requiem et CONTROL Resonant (six chacun) et 007 First Light (quatre) ; la soirée promet des annonces, dont The Witcher 4 et Spyro: A Realm Beyond, et deux performances musicales.",
+    "title": "THE GAME AWARDS",
+    "cover": "THE GAME AWARDS · 10 DÉCEMBRE 2026",
+    "credit": "Visuel officiel des Game Awards 2026 publié par l’organisation. © The Game Awards. Illustration promotionnelle, pas une capture de notre rédaction.",
+    "imageCredit": "Visuel officiel des Game Awards 2026 publié par l’organisation. © The Game Awards. Illustration promotionnelle, pas une capture de notre rédaction.",
+    "imageAlt": "Visuel officiel des Game Awards 2026 : la statuette dorée et bleue d’un ange guerrier se détache sur un fond de gratte-ciel nocturne, à côté du logo de l’événement et de la mention « December 10 ». © The Game Awards.",
+    "readTime": "4 MIN DE LECTURE",
+    "take": "À RETENIR",
+    "sourceDetail": "Consulter la source officielle",
+    "source": "Source officielle : THE GAME AWARDS, site officiel de l’événement consulté le 2026-12-10 (date, horaires, plateformes de diffusion), complété par la diffusion officielle « THE GAME AWARDS 2026: Official 4K60 Livestream » de la chaîne YouTube de l’événement.",
+    "sourceName": "THE GAME AWARDS",
+    "sourceUrl": "https://thegameawards.com/",
+    "sourceDate": "2026-12-10",
+    "image": "news/2026-12-10/the-game-awards-2026.jpg",
+    "thumbnail": "news/2026-12-10/the-game-awards-2026.jpg",
+    "date": "10.12.2026",
+    "sentiment": "positive",
+    "keywords": "THE GAME AWARDS 2026 10 DÉCEMBRE GTA VI HUIT NOMINATIONS RESIDENT EVIL REQUIEM CONTROL RESONANT 007 FIRST LIGHT PEACOCK THEATER GEOFF KEIGHLEY DISNEY PLUS ROBLOX PERSONA WITCHER 4",
+    "fallbackImage": "news/2026-12-10/gaming-the-game-awards-2026.svg"
+  },
   "professor-layton-new-world-of-steam-10-decembre": {
     "accent": "LE RETOUR DU NŒUD PAP’",
     "category": "GAMING · LEVEL-5",
@@ -76,40 +111,6 @@ export const dailyStories = {
     "sentiment": "positive",
     "keywords": "STAGE TOUR REDOCTANE 10 DÉCEMBRE 2026 GUITAR HERO JEU DE RYTHME 95 MORCEAUX SETLIST GIBSON KRAMER MANETTE MODE ARCADE PS5 XBOX SWITCH 2 STEAM EPIC",
     "fallbackImage": "news/2026-12-10/gaming-stage-tour-redoctane.svg"
-  },
-  "the-game-awards-2026-10-decembre": {
-    "accent": "CE SOIR, 8 POUR GTA VI",
-    "category": "GAMING · THE GAME AWARDS",
-    "dek": "La cérémonie des Game Awards se tient ce soir à Los Angeles, diffusée pour la première fois sur Disney+ et dans Roblox : GTA VI part avec huit nominations, dont celle du jeu de l’année.",
-    "lead": "Le compte à rebours est terminé : le spectacle de Geoff Keighley ouvre à 16 h 30, heure du Pacifique, avec une pré-cérémonie, puis le show principal à 17 h. En France, il faudra veiller : la diffusion commence à 1 h 30 du matin, heure de Paris.",
-    "intro": "Cet article s’appuie sur le site officiel thegameawards.com, consulté le 10 décembre 2026 — date, horaires et liens de diffusion —, et sur la diffusion officielle publiée sur la chaîne YouTube de l’événement, vérifiée le même jour. Les nominations relèvent d’annonces publiques de l’organisation.",
-    "h2": "HUIT NOMINATIONS, UNE NUIT",
-    "p1": "GTA VI domine la liste avec huit nominations, dont celle du titre de l’année. Derrière, Resident Evil Requiem et CONTROL Resonant en comptent six chacun, et 007 First Light quatre. La cérémonie de 2025 avait cumulé 171 millions de diffusions en direct selon l’organisation : c’est le chiffre que The Game Awards met en avant pour vendre ses écrans aux annonceurs.",
-    "p2": "Le format s’élargit cette année : en plus de YouTube, Twitch et Steam, la soirée est diffusée sur Disney+ et dans Roblox, deux premières. Le programme mêle remises de prix et annonces de jeux, avec The Witcher 4, Resident Evil Veronica, EXODUS, Spyro: A Realm Beyond ou NAKWON cités comme présents sur scène. Deux performances sont prévues : « The Music of Grand Theft Auto VI » et un hommage aux trente ans de Persona.",
-    "quote": "THE GAME AWARDS 2026: Official 4K60 Livestream",
-    "quoteBy": "TITRE DE LA DIFFUSION OFFICIELLE, CHAÎNE YOUTUBE THE GAME AWARDS",
-    "h2b": "CE QUI RESTE À PROUVER",
-    "p3": "L’événement est aussi une machine commerciale : bandes-annonces exclusives, packs d’annonceurs, boutique partenaire. Le site officiel renvoie vers les plateformes de diffusion sans publier de programme horaire détaillé, et la durée annoncée tourne autour de trois heures et demie — un chiffre de communication, pas un horaire garanti.",
-    "p4": "Deux réserves de méthode. Les horaires du site sont ceux de l’Est et du Pacifique ; en heure algérienne (UTC+1), comptez 1 h 30 pour la pré-cérémonie et 2 h pour le show, dans la nuit du 10 au 11. Ensuite, nous n’avons pas vérifié nous-mêmes la liste complète des nominations, et la présence d’un jeu au programme ne garantit aucune date de sortie. La question ouverte : une cérémonie qui vend des annonces peut-elle encore récompenser des jeux ?",
-    "takeText": "The Game Awards 2026 se tient le 10 décembre au Peacock Theater de Los Angeles, diffusé à partir de 16 h 30 heure du Pacifique (1 h 30 à Paris, 1 h 30 à Alger) sur YouTube, Twitch, Steam, mais aussi pour la première fois sur Disney+ et dans Roblox. GTA VI mène avec huit nominations, devant Resident Evil Requiem et CONTROL Resonant (six chacun) et 007 First Light (quatre) ; la soirée promet des annonces, dont The Witcher 4 et Spyro: A Realm Beyond, et deux performances musicales.",
-    "title": "THE GAME AWARDS",
-    "cover": "THE GAME AWARDS · 10 DÉCEMBRE 2026",
-    "credit": "Visuel officiel des Game Awards 2026 publié par l’organisation. © The Game Awards. Illustration promotionnelle, pas une capture de notre rédaction.",
-    "imageCredit": "Visuel officiel des Game Awards 2026 publié par l’organisation. © The Game Awards. Illustration promotionnelle, pas une capture de notre rédaction.",
-    "imageAlt": "Visuel officiel des Game Awards 2026 : la statuette dorée et bleue d’un ange guerrier se détache sur un fond de gratte-ciel nocturne, à côté du logo de l’événement et de la mention « December 10 ». © The Game Awards.",
-    "readTime": "4 MIN DE LECTURE",
-    "take": "À RETENIR",
-    "sourceDetail": "Consulter la source officielle",
-    "source": "Source officielle : THE GAME AWARDS, site officiel de l’événement consulté le 2026-12-10 (date, horaires, plateformes de diffusion), complété par la diffusion officielle « THE GAME AWARDS 2026: Official 4K60 Livestream » de la chaîne YouTube de l’événement.",
-    "sourceName": "THE GAME AWARDS",
-    "sourceUrl": "https://thegameawards.com/",
-    "sourceDate": "2026-12-10",
-    "image": "news/2026-12-10/the-game-awards-2026.jpg",
-    "thumbnail": "news/2026-12-10/the-game-awards-2026.jpg",
-    "date": "10.12.2026",
-    "sentiment": "positive",
-    "keywords": "THE GAME AWARDS 2026 10 DÉCEMBRE GTA VI HUIT NOMINATIONS RESIDENT EVIL REQUIEM CONTROL RESONANT 007 FIRST LIGHT PEACOCK THEATER GEOFF KEIGHLEY DISNEY PLUS ROBLOX PERSONA WITCHER 4",
-    "fallbackImage": "news/2026-12-10/gaming-the-game-awards-2026.svg"
   },
   "cinema/murder-jonbenet-ramsey-netflix-10-decembre": {
     "accent": "LE PAYS DIVISÉ",

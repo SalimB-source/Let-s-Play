@@ -1216,6 +1216,14 @@ export const dailySeoEntries = {
     "published": "2026-12-09",
     "section": "Actualités tech"
   },
+  "/news/the-game-awards-2026-10-decembre": {
+    "title": "THE GAME AWARDS CE SOIR, 8 POUR GTA VI — Let’s Play",
+    "description": "La cérémonie des Game Awards se tient ce soir à Los Angeles, diffusée pour la première fois sur Disney+ et dans Roblox : GTA VI part avec huit nominations, dont celle du jeu de l’année.",
+    "image": "news/2026-12-10/the-game-awards-2026.jpg",
+    "type": "article",
+    "published": "2026-12-10",
+    "section": "Actualités gaming"
+  },
   "/news/professor-layton-new-world-of-steam-10-decembre": {
     "title": "PROFESSOR LAYTON LE RETOUR DU NŒUD PAP’ — Let’s Play",
     "description": "Professeur Layton et le Nouveau Monde à vapeur sort ce 10 décembre sur Switch, Switch 2, PS5 et Steam : première fois que la série quitte le seul Nintendo, treize ans après le dernier épisode de console.",
@@ -1228,14 +1236,6 @@ export const dailySeoEntries = {
     "title": "STAGE TOUR LA TOURNÉE COMMENCE — Let’s Play",
     "description": "Stage Tour sort ce 10 décembre sur PS5, Xbox Series, Switch 2, Steam et Epic : 95 morceaux, plus de 180 guitares Gibson sous licence et un mode qui se joue à la manette, sans fausse guitare.",
     "image": "news/2026-12-10/stage-tour-redoctane.jpg",
-    "type": "article",
-    "published": "2026-12-10",
-    "section": "Actualités gaming"
-  },
-  "/news/the-game-awards-2026-10-decembre": {
-    "title": "THE GAME AWARDS CE SOIR, 8 POUR GTA VI — Let’s Play",
-    "description": "La cérémonie des Game Awards se tient ce soir à Los Angeles, diffusée pour la première fois sur Disney+ et dans Roblox : GTA VI part avec huit nominations, dont celle du jeu de l’année.",
-    "image": "news/2026-12-10/the-game-awards-2026.jpg",
     "type": "article",
     "published": "2026-12-10",
     "section": "Actualités gaming"

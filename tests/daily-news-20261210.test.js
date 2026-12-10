@@ -20,13 +20,16 @@ test('édition du 10 décembre : cinq articles sourcés, SEO, sitemap et médias
   assert.equal(dec10.editionIsoDate,'2026-12-10');
   assert.equal(dec10.dailyNewsListing.length,5);
   assert.equal(dec10.gamingNews.length,3);
+  // La cérémonie ouvre l'édition : c'est l'actualité du jour, les autres
+  // sujets sont des sorties ou des mises en ligne datées.
   assert.deepEqual(keys,[
+    'the-game-awards-2026-10-decembre',
     'professor-layton-new-world-of-steam-10-decembre',
     'stage-tour-redoctane-10-decembre',
-    'the-game-awards-2026-10-decembre',
     'cinema/murder-jonbenet-ramsey-netflix-10-decembre',
     'tech/gemini-agent-minis-9-decembre',
   ]);
+  assert.equal(dec10.dailyNewsListing[0].to,'/news/the-game-awards-2026-10-decembre','la une de l’accueil et du hub');
   for(const [key,s] of Object.entries(stories)){
     assert.equal(s.date,'10.12.2026',key);
     assert.equal(s.sourceDate,'2026-12-10',key);
