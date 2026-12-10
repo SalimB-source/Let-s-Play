@@ -8,13 +8,12 @@ import { readFileSync } from 'node:fs';
 
 const lire = (fichier) => readFileSync(new URL(fichier, import.meta.url), 'utf8');
 
-test('Conquête PC : le carrousel occupe la largeur disponible et centre sa tour', () => {
-  const css = lire('../src/games/rpg-story.css');
-  const bureau = css.slice(css.indexOf('Conquête sur PC : la tour et sa description sans défiler'), css.indexOf('Conquête dans une tour, sur PC'));
-  assert.match(bureau, /\.rpg-mode-menu--conquete-galerie \.rpg-free-tours\s*\{[^}]*width: 100%/s,
-    'la colonne du carrousel remplit le panneau à droite de la navigation');
-  assert.match(css, /\.rpg-story__tours\.rpg-conquete-carrousel\s*\{[^}]*justify-content: center/s,
-    'la tour est centrée dans la colonne et non alignée à gauche');
+test('Conquête : la carte est responsive, tactile et indépendante du moteur de combat', () => {
+  const css = lire('../src/games/rpg-conquete-carte.css');
+  assert.match(css, /grid-template-columns: minmax\(0, 1fr\) 292px/);
+  assert.match(css, /touch-action: none/);
+  assert.match(css, /prefers-reduced-motion/);
+  assert.match(css, /\.rpg-atlas__viewport:focus-visible/);
 });
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -60,10 +59,8 @@ function installerDom() {
   return dom;
 }
 
-/* ── La Conquête en carrousel ──────────────────────────────────────────────
-   Une seule tour, en grand ; les flèches gauche/droite changent de tour (en
-   boucle) ; et à la prochaine connexion, le carrousel rouvre sur la dernière
-   tour jouée (mémorisée par `enregistrerDerniereTour`). */
+/* Carte interactive : consultation sans écriture et reprise d'une tour
+   réellement ouverte, sur les deux coques du jeu. */
 
 for (const mobile of [false, true]) test(`Conquête ${mobile ? 'mobile' : 'PC'} : navigation et retour sur la dernière tour jouée`, async () => {
   const dom = installerDom();
@@ -88,7 +85,7 @@ for (const mobile of [false, true]) test(`Conquête ${mobile ? 'mobile' : 'PC'} 
     const boutonTexte = (container, selecteur, texte) => [...container.querySelectorAll(selecteur)]
       .find((el) => el.textContent.replace(/\s+/g, ' ').trim().includes(texte)) ?? null;
     const tourAffichee = (container) => container
-      .querySelector('.rpg-conquete-carrousel .rpg-story-tower')?.getAttribute('data-tour') ?? null;
+      .querySelector('.rpg-atlas-fiche__jouer')?.getAttribute('data-tour') ?? null;
     const allerConquete = (container) => cliquer(
       boutonTexte(container, '.rpg-mode-menu__hero-actions .rpg-menu-button--conquete', 'Conquête'),
       'carte Conquête',
@@ -105,36 +102,33 @@ for (const mobile of [false, true]) test(`Conquête ${mobile ? 'mobile' : 'PC'} 
     window.localStorage.setItem(RPG_STORY_STORAGE_KEY, JSON.stringify({ version: 2, etagesVaincus: [], recit: null }));
     window.localStorage.setItem(RPG_PROFIL_STORAGE_KEY, JSON.stringify({ version: 1, xp: xpTotalDuNiveau(2), boostersOfferts: 0 }));
 
-    // ── Première visite : aucune tour mémorisée, le carrousel ouvre la première.
+    // ── Première visite : aucune tour mémorisée, la carte ouvre la première.
     const container = document.createElement('div');
     document.body.appendChild(container);
     const root = await monterSession(container);
     try {
       await allerConquete(container);
       assert.ok(container.querySelector('.rpg-mode-menu')?.classList.contains('rpg-mode-menu--conquete-galerie'),
-        'la galerie porte la coque mobile « un seul écran »');
-      assert.equal(container.querySelectorAll('.rpg-conquete-carrousel .rpg-story-tower').length, 1,
-        'une seule tour est affichée à la fois');
+        'la carte porte la coque de Conquête');
+      assert.equal(container.querySelectorAll('[data-conquete-selection]').length, RPG_STORY_TOURS.length,
+        'toutes les tours sont placées sur la carte');
       assert.equal(tourAffichee(container), RPG_STORY_TOURS[0].id, 'sans mémorisation, la première tour');
 
-      // Les flèches font défiler les tours, et reviennent en boucle.
-      await cliquer(container.querySelector('[data-carrousel="suivante"]'), 'flèche droite');
-      assert.equal(tourAffichee(container), RPG_STORY_TOURS[1].id, 'la flèche droite avance d’une tour');
-      await cliquer(container.querySelector('[data-carrousel="precedente"]'), 'flèche gauche');
-      assert.equal(tourAffichee(container), RPG_STORY_TOURS[0].id, 'la flèche gauche recule d’une tour');
-      await cliquer(container.querySelector('[data-carrousel="precedente"]'), 'flèche gauche (boucle)');
-      assert.equal(tourAffichee(container), RPG_STORY_TOURS[RPG_STORY_TOURS.length - 1].id,
-        'depuis la première, la flèche gauche boucle sur la dernière');
-
-      // Les points de navigation sautent directement à une tour.
-      await cliquer(container.querySelector('.rpg-conquete-carrousel__points button:nth-child(2)'), 'deuxième point');
-      assert.equal(tourAffichee(container), RPG_STORY_TOURS[1].id, 'un point saute à sa tour');
-
-      // Ouvrir une tour débloquée la mémorise ; au retour, le carrousel reste
-      // dessus. (Seule la première tour est ouverte au départ : on y revient.)
-      await cliquer(container.querySelector('.rpg-conquete-carrousel__points button:nth-child(1)'), 'premier point');
-      assert.equal(tourAffichee(container), RPG_STORY_TOURS[0].id, 'retour sur la première tour');
-      await cliquer(container.querySelector(`.rpg-story-tower[data-tour="${RPG_STORY_TOURS[0].id}"]`), 'la première tour (débloquée)');
+      const sauvegardeAvant = JSON.stringify(window.localStorage);
+      await cliquer(container.querySelector(`[data-conquete-selection="${RPG_STORY_TOURS.at(-1).id}"]`));
+      assert.equal(tourAffichee(container), RPG_STORY_TOURS.at(-1).id);
+      assert.equal(container.querySelector('.rpg-atlas-fiche__jouer').disabled, true);
+      assert.ok(container.querySelector('.rpg-atlas-fiche__verrou'));
+      assert.equal(JSON.stringify(window.localStorage), sauvegardeAvant, 'consulter un lieu ne modifie aucune sauvegarde');
+      await cliquer(container.querySelector('[aria-label="Zoomer la carte"]'));
+      assert.match(container.querySelector('.rpg-atlas__zoom output').textContent, /120/);
+      await cliquer(container.querySelector('[aria-label="Afficher la liste des tours"]'));
+      assert.ok(container.querySelector('.rpg-atlas__viewport').hidden);
+      assert.equal(container.querySelectorAll('.rpg-atlas__liste button').length, RPG_STORY_TOURS.length);
+      await cliquer(container.querySelector('[aria-label="Afficher la carte"]'));
+      assert.equal(container.querySelector('.rpg-atlas__viewport').hidden, false);
+      await cliquer(container.querySelector(`[data-conquete-selection="${RPG_STORY_TOURS[0].id}"]`));
+      await cliquer(container.querySelector('.rpg-atlas-fiche__jouer'));
       assert.ok(!container.querySelector('.rpg-mode-menu')?.classList.contains('rpg-mode-menu--conquete-galerie'),
         'le détail d’une tour garde son défilement propre (la coque ne s’applique qu’à la galerie)');
       await cliquer(container.querySelector('.rpg-story__back'), 'retour aux tours');
@@ -148,7 +142,7 @@ for (const mobile of [false, true]) test(`Conquête ${mobile ? 'mobile' : 'PC'} 
       container.remove();
     }
 
-    // ── Nouvelle connexion : le carrousel rouvre sur la dernière tour mémorisée.
+    // ── Nouvelle connexion : la carte rouvre sur la dernière tour mémorisée.
     window.localStorage.setItem('letsplay_sablier_derniere_tour_v1', RPG_STORY_TOURS[2].id);
     const container2 = document.createElement('div');
     document.body.appendChild(container2);
@@ -156,7 +150,7 @@ for (const mobile of [false, true]) test(`Conquête ${mobile ? 'mobile' : 'PC'} 
     try {
       await allerConquete(container2);
       assert.equal(tourAffichee(container2), RPG_STORY_TOURS[2].id,
-        'à la reconnexion, le carrousel rouvre sur la dernière tour jouée');
+        'à la reconnexion, la carte rouvre sur la dernière tour jouée');
     } finally {
       await act(async () => root2.unmount());
       container2.remove();

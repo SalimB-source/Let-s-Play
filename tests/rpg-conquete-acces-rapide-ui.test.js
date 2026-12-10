@@ -25,7 +25,7 @@ async function avecTable(callback) {
   }
 }
 
-test('Conquête : carrousel réel conservé, sans raccourci ajouté ni changement des verrouillages', async () => avecTable(async ({ vite, root, click }) => {
+test('Conquête : carte interactive, consultation sans changement des verrouillages', async () => avecTable(async ({ vite, root, click }) => {
   const { default: Page } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
   const { RPG_STORY_TOURS } = await vite.ssrLoadModule('/src/games/rpgStoryTours.js');
   const scrolls = [];
