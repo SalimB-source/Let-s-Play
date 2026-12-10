@@ -179,6 +179,14 @@ export function rpgPvpCodeDuLien(lien) {
 /* Qui a la main                                                       */
 /* ------------------------------------------------------------------ */
 
+/** Convertit une ancre de zone de la table locale vers les sièges du serveur.
+ * Les identifiants d'entités et les coordonnées locales des cases ne changent pas.
+ */
+export function rpgPvpZoneArbitre(zone, siege) {
+  if (!zone || siege !== 'sorcier' || !['joueur', 'sorcier'].includes(zone.camp)) return zone;
+  return { ...zone, camp: rpgPvpAutreCote(zone.camp) };
+}
+
 /**
  * Le camp qui doit agir MAINTENANT. Pendant la phase de blocage et pendant la
  * fenêtre de réponse, c'est le défenseur — donc l'autre camp que `duel.tour`.
@@ -322,7 +330,8 @@ function retournerPartie(vue) {
       ...(vue.boualemEnAttente.sourceEffet?.campPose ? { sourceEffet: { ...vue.boualemEnAttente.sourceEffet, campPose: remplace(vue.boualemEnAttente.sourceEffet.campPose) } } : {}),
       ...(vue.boualemEnAttente.sourceActivation?.campPose ? { sourceActivation: { ...vue.boualemEnAttente.sourceActivation, campPose: remplace(vue.boualemEnAttente.sourceActivation.campPose) } } : {}) };
   }
-  if (vue.annonce?.cote) vue.annonce = { ...vue.annonce, cote: remplace(vue.annonce.cote) };
+  if (vue.annonce?.cote) vue.annonce = { ...vue.annonce, cote: remplace(vue.annonce.cote),
+    ...(vue.annonce.zone ? { zone: rpgPvpZoneArbitre(vue.annonce.zone, 'sorcier') } : {}) };
   if (vue.effetCreatureEnAttente?.cote) {
     vue.effetCreatureEnAttente = { ...vue.effetCreatureEnAttente, cote: remplace(vue.effetCreatureEnAttente.cote),
       ...(vue.effetCreatureEnAttente.zone?.camp ? { zone: { ...vue.effetCreatureEnAttente.zone, camp: remplace(vue.effetCreatureEnAttente.zone.camp) } } : {}),

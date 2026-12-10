@@ -1,5 +1,39 @@
 # Le Sablier en ligne — le PvP
 
+## Alignement Conquête (décembre 2026)
+
+- L'accueil propose **PvP · Duel en ligne** à la place du prototype MOBA.
+  Le moteur MOBA reste dans le dépôt ; il n'est plus une entrée du menu Jouer.
+- Le PvP conserve la table et le moteur `RpgDuelPage` / `rpgDuel` de la
+  Conquête : deux lignes, main initiale de trois cartes, économie en or,
+  Structures, attaques individuelles et fenêtres de réponse arbitrées côté serveur.
+  Les bonus propres aux boss des Tours ne sont pas appliqués aux joueurs.
+- Les cinq préconstruits actuels sont gratuits aux deux sièges, comme en
+  Conquête. Leurs métadonnées publiques servent aussi aux portraits et décors.
+  Les listes historiques restent reconnues pour les anciens défis.
+- Un deck personnel est vérifié avec `rpgValiderDeckMaison` et le stock du
+  compte synchronisé (`collection`, `acquis`, `bourse.cartes` et
+  `bourse.exemplaires`), à la création comme à la jonction. Une carte possédée
+  une seule fois ne permet plus de jouer arbitrairement une seconde copie.
+- Les ancrages des sorts **et** des capacités de zone sont convertis du point
+  de vue local aux sièges de l'arbitre ; les annonces sont retournées avec la
+  vue adverse. Les mains et pioches adverses restent cachées.
+
+**Activation :** ce changement ne déverrouille pas les déploiements.
+`VITE_ONLINE_MODE_ENABLED=true` au build et `ONLINE_MODE_ENABLED=true` côté
+serveur restent nécessaires (voir `.env.example`), ainsi que la configuration
+Supabase de l'arbitre. Ces drapeaux concernent également les modes en ligne
+Mirage : ne pas les activer globalement sans valider ce périmètre. Lorsque le
+client est verrouillé, la carte PvP le signale et ouvre l'écran d'indisponibilité,
+sans lancer de requête de jeu. Aucune configuration distante n'est modifiée.
+
+Régressions dédiées : `tests/rpg-pvp-conquete.test.js` et tests
+`Conquête PvP` dans `tests/sablier-arbitre.test.js` (les deux sièges, les cinq
+préconstruits, le stock, les Structures et les zones).
+
+---
+
+
 > **Réponse courte.** Les deux, mais pas en même temps, et pas dans cet ordre :
 > **l'invitation cliquable d'abord**, la file d'attente ensuite. La raison n'est
 > pas technique, elle est dans le jeu : le Sablier est un duel **tour par tour
