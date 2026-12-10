@@ -259,7 +259,7 @@ import RpgSouk from './RpgSouk.jsx';
 import RpgCatalogueAchat from './RpgCatalogueAchat.jsx';
 import { prixCarteCatalogue } from './rpgCatalogueAchat.js';
 import RpgOffreLancement from './RpgOffreLancement.jsx';
-import { FIN_OFFRE_LANCEMENT, offreLancementActive } from './rpgOffreLancement.js';
+import { offreLancementActive } from './rpgOffreLancement.js';
 import { diapoSuivante } from './rpgDiaporama.js';
 import { RPG_PROMO_DEBUT, RPG_PROMO_SLIDES, RPG_OFFRE_DIAPO } from './rpgPromoSlides.js';
 import RpgProfilJoueur from './RpgProfilJoueur.jsx';
@@ -5155,24 +5155,10 @@ function CarteIllustrationAlternative({ carte, niveau, portefeuille = null, onPl
   );
 }
 
-function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectDeck, onChangeScreen, onStartGame, onStartManaEssai, onStartTutorial, onStartCardGuide, onResumeGame, hasGame, progressionHistoire, onStartEtage, onResetHistoire, onContinueRecit, onJournalRecit, onRestartRecit, sauvegardeHistoireOk, duelEnCours, campagneEnCours, decksMaison, collection, exemplaires = null, statutSync, onEnregistrerDeckMaison, onSupprimerDeckMaison, onLeaveHoverCard, onOpenCardPreview, onPlaySfx, credits, aReclamer, quetes, onReclamerQuete, onRemplacerQuete, onReclamerCachet, onReclamerSemaine, onOuvrirPaquetCoffre = null, mobile = false, portefeuille, progression, ouverture, onOuvrirBooster, onOuvrirCoffret, onAcheterCarteDirecte, onAcheterIllustration = null, onBasculerIllustration = null, onRafraichirEtal, onFermerOuverture, profil = null, barreXp = null, paquetsDePalierEnAttente = 0, nomCompte = null, onRenommerProfil = null, onChoisirEmbleme = null, onChoisirAvatar = null, onChoisirPlateau = null, onChoisirCadre = null, onChoisirTitre = null, decor3dActif = true, onToggleDecor3d, animReduite = false, onToggleAnimReduite, vitessesAnimation = RPG_VITESSES_ANIMATION, vitesseAnimation = 1, onChoisirVitesseAnimation, sonActif = true, onToggleSound, volumeSfx = 1, onChangeVolumeSfx, onToggleSfxMute, volumeVoix = 1, onChangeVolumeVoix, onToggleVoiceMute, volumeMusique = 1, onChangeVolumeMusique, onToggleMusicMute, desktopMode = false, desktopAccount = null, onSignOut }) {
+function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectDeck, onChangeScreen, onStartGame, onStartManaEssai, onStartTutorial, onStartCardGuide, onResumeGame, hasGame, progressionHistoire, onStartEtage, onResetHistoire, onContinueRecit, onJournalRecit, onRestartRecit, sauvegardeHistoireOk, duelEnCours, campagneEnCours, decksMaison, collection, exemplaires = null, statutSync, onEnregistrerDeckMaison, onSupprimerDeckMaison, onLeaveHoverCard, onOpenCardPreview, onPlaySfx, credits, aReclamer, quetes, onReclamerQuete, onRemplacerQuete, onReclamerCachet, onReclamerSemaine, onOuvrirPaquetCoffre = null, mobile = false, portefeuille, progression, ouverture, statutSyncBourse = statutSync, onReclamerLancement, onOuvrirBooster, onOuvrirCoffret, onAcheterCarteDirecte, onAcheterIllustration = null, onBasculerIllustration = null, onRafraichirEtal, onFermerOuverture, profil = null, barreXp = null, paquetsDePalierEnAttente = 0, nomCompte = null, onRenommerProfil = null, onChoisirEmbleme = null, onChoisirAvatar = null, onChoisirPlateau = null, onChoisirCadre = null, onChoisirTitre = null, decor3dActif = true, onToggleDecor3d, animReduite = false, onToggleAnimReduite, vitessesAnimation = RPG_VITESSES_ANIMATION, vitesseAnimation = 1, onChoisirVitesseAnimation, sonActif = true, onToggleSound, volumeSfx = 1, onChangeVolumeSfx, onToggleSfxMute, volumeVoix = 1, onChangeVolumeVoix, onToggleVoiceMute, volumeMusique = 1, onChangeVolumeMusique, onToggleMusicMute, desktopMode = false, desktopAccount = null, onSignOut }) {
   const onlineText = onlineModeText(useContext(LanguageContext)?.lang);
   const indicationsModes = rpgIndicationsModes(progressionHistoire, { hasGame, campagneEnCours });
-  const [offreActive, setOffreActive] = useState(() => offreLancementActive());
-  useEffect(() => {
-    const actualiser = () => setOffreActive(offreLancementActive());
-    const timer = window.setInterval(actualiser, 30000);
-    // Un réveil précis à la fin de l'offre, en plus de la vérification périodique.
-    let fin = null;
-    const programmerFin = () => {
-      const delai = FIN_OFFRE_LANCEMENT - Date.now();
-      if (delai <= 0) { actualiser(); return; }
-      fin = window.setTimeout(programmerFin, Math.min(delai, 2147483647));
-    };
-    programmerFin();
-    document.addEventListener('visibilitychange', actualiser);
-    return () => { window.clearInterval(timer); if (fin !== null) window.clearTimeout(fin); document.removeEventListener('visibilitychange', actualiser); };
-  }, []);
+  const offreActive = offreLancementActive(portefeuille);
   const [diapo, setDiapo] = useState(0);
   const [diaporamaEnPause, setDiaporamaEnPause] = useState(false);
   const [annonceDiapo, setAnnonceDiapo] = useState('');
@@ -5243,6 +5229,11 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
   // L'atelier : `null` (fermé), `{ mode: 'nouveau' }`, `{ mode: 'edition', id }`
   // ou `{ mode: 'copie', deck }` — partir d'un deck du catalogue pour l'adapter.
   const [atelier, setAtelier] = useState(null);
+  const ouvrirDeckDepuisBooster = (id) => {
+    onFermerOuverture?.();
+    onChangeScreen('decks');
+    setAtelier(id && decksMaison.some(deck => deck.id === id) ? { mode: 'edition', id } : { mode: 'nouveau' });
+  };
   const [partieRapideOuverte, setPartieRapideOuverte] = useState(false);
   const [partieRapideChoix, setPartieRapideChoix] = useState(null);
   const detailRef = useRef(null);
@@ -5722,7 +5713,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
               )}
               <span className="sr-only" aria-live="polite" aria-atomic="true">{annonceDiapo}</span>
               {promoAffichee && <p className="sr-only">{promoAffichee.description}</p>}
-              {offreActive && <p className="sr-only">Offre de lancement : 10 boosters pour 5 euros au lieu de 10 euros, jusqu’au 30 décembre 2026 inclus, heure d’Alger. Paiement bientôt disponible dans le Souk.</p>}
+              {offreActive && <p className="sr-only">Cadeau de lancement : 3 boosters gratuits pour tous les joueurs, une seule fois par joueur. À récupérer dans le Souk, sans achat.</p>}
               {/* Effet visuel thématique : grains de sable qui tombent */}
               <div className="rpg-sand-fx" aria-hidden="true">
                 {Array.from({ length: 18 }).map((_, i) => (
@@ -6533,7 +6524,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
             quetes={quetes}
             credits={credits}
             aReclamer={aReclamer}
-            statutSync={statutSync}
+            statutSync={statutSyncBourse}
             portefeuille={portefeuille}
             progression={progression}
             collection={collection}
@@ -6542,6 +6533,9 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
             onReclamerQuete={onReclamerQuete}
             onReclamerCachet={onReclamerCachet}
             onReclamerSemaine={onReclamerSemaine}
+            decks={decksMaison}
+            onVoirDecks={ouvrirDeckDepuisBooster}
+            onReclamerLancement={onReclamerLancement}
             onOuvrirBooster={onOuvrirBooster}
             onOuvrirCoffret={onOuvrirCoffret}
             onAcheterCarteDirecte={onAcheterCarteDirecte}
@@ -6959,6 +6953,9 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
           laisse la main au Souk quand c'est lui qui a ouvert le paquet. */}
       {ouverture && !coffreOuvert && screen !== 'souk' && (
         <RpgBoosterOuverture
+          key={ouverture.lancementIndex ?? 'standard'}
+          decks={decksMaison}
+          onVoirDecks={ouvrirDeckDepuisBooster}
           ouverture={ouverture}
           cardArt={cardArt}
           onFermer={onFermerOuverture}
@@ -7655,7 +7652,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     noterEvenementDuel: noterEvenementDuelReel, reclamerUneQuete, remplacerUneQuete, reclamerTutoriel,
     reclamerLeCachet, reclamerLeCachetDeLaSemaine,
     acheterBooster, acheterCoffret, rangerCoffret, fermerOuverture, ouverture: ouvertureSouk,
-    ouvrirPaquetCoffre,
+    ouvrirPaquetCoffre, reclamerLancement,
     acheterCarteDirecte, acheterCarteCatalogue, rafraichirEtal,
     acheterIllustration, basculerIllustration,
     // Le profil du joueur (dossier 20) : la barre d'XP, le niveau, et le paquet
@@ -10479,6 +10476,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           portefeuille={portefeuilleSouk}
           progression={progressionHistoire}
           ouverture={ouvertureSouk}
+          statutSyncBourse={statutSyncBourse}
+          onReclamerLancement={reclamerLancement}
           onOuvrirBooster={acheterBooster}
           onOuvrirCoffret={acheterCoffret}
           onAcheterCarteDirecte={acheterCarteDirecte}

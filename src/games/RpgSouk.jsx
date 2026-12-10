@@ -590,7 +590,7 @@ function CarteDeLEtal({
 }
 
 export default function RpgSouk({
-  offreLancementActive = estOffreLancementActive(),
+  offreLancementActive = true,
   quetes = null,
   credits = 0,
   aReclamer = 0,
@@ -602,6 +602,9 @@ export default function RpgSouk({
   onReclamerQuete,
   onReclamerCachet,
   onReclamerSemaine,
+  onReclamerLancement,
+  decks = [],
+  onVoirDecks,
   onOuvrirBooster,
   onOuvrirCoffret,
   onAcheterCarteDirecte,
@@ -718,7 +721,10 @@ export default function RpgSouk({
     <main className="rpg-souk" aria-label="Le Souk de Bab El" data-souk>
       {ouverture && (
         <RpgBoosterOuverture
+          key={ouverture.lancementIndex ?? 'standard'}
           ouverture={ouverture}
+          decks={decks}
+          onVoirDecks={onVoirDecks}
           cardArt={cardArt}
           onFermer={onFermerOuverture}
           onPlaySfx={onPlaySfx}
@@ -768,7 +774,7 @@ export default function RpgSouk({
               : 'Le comptoir ouvrira à votre première victoire'}
           </p>
         </div>
-        {offreLancementActive && <RpgOffreLancement illustration={cardArt?.('salem')} />}
+        {offreLancementActive && estOffreLancementActive(portefeuille) && <RpgOffreLancement illustration={cardArt?.('salem')} onReclamer={onReclamerLancement} indisponible={Boolean(ouverture) || !['local', 'synchronise'].includes(statutSync)} />}
         {/* Le paquet se suffit à lui-même : son nom, son prix et ce qu'il
             garantit sont déjà écrits sur le sachet (`PaquetDuRayon`). Aucune
             fiche de détails ne s'étale plus dessous — seul un refus (rayon

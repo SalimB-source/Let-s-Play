@@ -89,7 +89,7 @@ export const GAINS = Object.freeze({
  *  `exemplaires` compte les copies achetées à l'unité à l'étal du Souk — voir
  *  `normaliserExemplaires`. */
 export function portefeuilleVide() {
-  return { version: 1, credits: 0, cartes: [], ouvertures: 0, pitie: 0, journal: [], tutoriels: [], toursPayees: [], exemplaires: {}, etal: etalVide(), illustrations: illustrationsVides(), majLe: null };
+  return { version: 1, lancementReclame: false, credits: 0, cartes: [], ouvertures: 0, pitie: 0, journal: [], tutoriels: [], toursPayees: [], exemplaires: {}, etal: etalVide(), illustrations: illustrationsVides(), majLe: null };
 }
 
 /** Entier positif ou nul, quelle que soit l'entrée (chaîne, `NaN`, négatif). */
@@ -425,6 +425,7 @@ export function normaliserPortefeuille(value) {
   const brut = value && typeof value === 'object' ? value : {};
   return {
     version: 1,
+    lancementReclame: brut.lancementReclame === true,
     credits: entierPositif(brut.credits),
     cartes: normaliserCollection(brut.cartes),
     ouvertures: entierPositif(brut.ouvertures),
@@ -739,6 +740,7 @@ export function fusionnerPortefeuilles(local, distant) {
   const cartes = normaliserCollection([...ici.cartes, ...la.cartes]);
   const fusion = {
     version: 1,
+    lancementReclame: ici.lancementReclame || la.lancementReclame,
     credits: Math.max(ici.credits, la.credits),
     cartes,
     ouvertures: Math.max(ici.ouvertures, la.ouvertures),

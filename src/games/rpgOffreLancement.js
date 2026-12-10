@@ -1,8 +1,26 @@
-/** Fin de l'offre au 30 décembre 2026 inclus, heure d'Alger (UTC+1). */
-export const FIN_OFFRE_LANCEMENT = Date.parse('2026-12-30T23:00:00Z');
-export const OFFRE_LANCEMENT = Object.freeze({ boosters: 10, prix: '5 €', prixInitial: '10 €', fin: '30 décembre 2026' });
+import { normaliserPortefeuille } from './rpgCredits.js';
+import { ouvrirBoosterOffert } from './rpgBoosters.js';
 
-/** L'offre cesse à minuit le 31 décembre, même si la page reste ouverte. */
-export function offreLancementActive(maintenant = Date.now()) {
-  return Number.isFinite(maintenant) && maintenant < FIN_OFFRE_LANCEMENT;
+/** Cadeau unique, sans paiement ni date limite, pour les anciens et nouveaux joueurs. */
+export const OFFRE_LANCEMENT = Object.freeze({ boosters: 3, rayonId: 'souk', prix: 0 });
+
+export function offreLancementActive(portefeuille = null) {
+  return portefeuille?.lancementReclame !== true;
+}
+
+/** Prépare les trois paquets et leur reçu ensemble : aucun versement partiel.
+ * Les cartes sont acquises avant la cérémonie ; la fermer ne perd aucun gain. */
+export function reclamerOffreLancement({ portefeuille, collection = [], progression = null, rng = Math.random } = {}) {
+  const base = normaliserPortefeuille(portefeuille);
+  if (!offreLancementActive(base)) return { ok: false, raison: 'deja-reclame', portefeuille: base, paquets: [] };
+  let suivant = base;
+  const paquets = [];
+  for (let i = 0; i < OFFRE_LANCEMENT.boosters; i += 1) {
+    const resultat = ouvrirBoosterOffert({ portefeuille: suivant, collection: [...new Set([...collection, ...suivant.cartes])],
+      progression, rayonId: OFFRE_LANCEMENT.rayonId, rng });
+    if (!resultat.ok) return { ok: false, raison: resultat.raison, portefeuille: base, paquets: [] };
+    suivant = resultat.portefeuille;
+    paquets.push(resultat.tirage);
+  }
+  return { ok: true, raison: null, portefeuille: { ...suivant, lancementReclame: true }, paquets };
 }

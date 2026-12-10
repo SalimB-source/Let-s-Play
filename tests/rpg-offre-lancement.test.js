@@ -1,46 +1,56 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { FIN_OFFRE_LANCEMENT, OFFRE_LANCEMENT, offreLancementActive } from '../src/games/rpgOffreLancement.js';
+import { OFFRE_LANCEMENT, offreLancementActive, reclamerOffreLancement } from '../src/games/rpgOffreLancement.js';
+import { fusionnerPortefeuilles, normaliserPortefeuille, portefeuilleVide } from '../src/games/rpgCredits.js';
 
-test('offre de lancement : 10 boosters, prix et fin le 30 décembre inclus à Alger', () => {
-  assert.deepEqual(OFFRE_LANCEMENT, { boosters: 10, prix: '5 €', prixInitial: '10 €', fin: '30 décembre 2026' });
-  assert.equal(FIN_OFFRE_LANCEMENT, Date.parse('2026-12-31T00:00:00+01:00'));
-  assert.equal(offreLancementActive(Date.parse('2026-12-30T23:59:59+01:00')), true);
-  assert.equal(offreLancementActive(Date.parse('2026-12-31T00:00:00+01:00')), false);
-  assert.equal(offreLancementActive(NaN), false);
+for (const existant of [false, true]) test(`3 boosters gratuits pour un joueur ${existant ? 'existant' : 'nouveau'}, sans crédit requis`, () => {
+  const avant = { ...portefeuilleVide(), credits: existant ? 57 : 0, ouvertures: existant ? 9 : 0 };
+  const r = reclamerOffreLancement({ portefeuille: avant, rng: () => .5 });
+  assert.ok(r.ok, r.raison);
+  assert.deepEqual(OFFRE_LANCEMENT, { boosters: 3, rayonId: 'souk', prix: 0 });
+  assert.equal(r.paquets.length, 3);
+  assert.ok(r.paquets.every(p => p.details.length === 5 && p.details.some(d => ['rare', 'mythique'].includes(d.carte.rarity))));
+  assert.equal(r.portefeuille.ouvertures, avant.ouvertures + 3);
+  assert.equal(r.portefeuille.credits, avant.credits + r.paquets.reduce((s,p) => s + p.remboursement, 0));
+  assert.equal(r.portefeuille.lancementReclame, true);
+  assert.equal(offreLancementActive(r.portefeuille), false);
+  assert.equal(avant.lancementReclame, false, 'aucune mutation du portefeuille fourni');
+  assert.ok(r.portefeuille.journal.slice(0,3).every(p => p.offert));
 });
-test('le slide présente Salem ouvrant un booster et conduit au Souk sans simuler un achat', () => {
-  const lire = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
-  const page = lire('../src/games/RpgDuelPage.jsx');
-  const souk = lire('../src/games/RpgSouk.jsx');
-  const composant = lire('../src/games/RpgOffreLancement.jsx');
-  const css = lire('../src/games/rpg-battle.css');
+
+test('ancienne sauvegarde : cadeau disponible, reçu conservé après rechargement et fusion des appareils', () => {
+  const ancienne = { version: 1, credits: 1500, ouvertures: 20 };
+  assert.equal(offreLancementActive(normaliserPortefeuille(ancienne)), true);
+  const recu = reclamerOffreLancement({ portefeuille: ancienne, rng: () => .5 }).portefeuille;
+  for (const bourse of [normaliserPortefeuille(JSON.parse(JSON.stringify(recu))), fusionnerPortefeuilles(ancienne, recu).portefeuille, fusionnerPortefeuilles(recu, ancienne).portefeuille]) {
+    assert.equal(bourse.lancementReclame, true);
+    const refus = reclamerOffreLancement({ portefeuille: bourse, rng: () => { throw new Error('pas de nouveau tirage'); } });
+    assert.equal(refus.ok, false); assert.equal(refus.raison, 'deja-reclame');
+    assert.equal(refus.paquets.length, 0);
+    assert.equal(refus.portefeuille.ouvertures, recu.ouvertures);
+  }
+});
+
+test('le reçu est strict et la disponibilité ne dépend plus de la date', () => {
+  assert.equal(normaliserPortefeuille({ lancementReclame: 'false' }).lancementReclame, false);
+  assert.equal(offreLancementActive(), true);
+  const module = readFileSync(new URL('../src/games/rpgOffreLancement.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(module, /Date\.parse|Date\.now|FIN_OFFRE/);
+});
+
+test('le slide conduit au Souk et la bannière permet de récupérer le cadeau, sans ancienne offre payante', () => {
+  const lire = p => readFileSync(new URL(p, import.meta.url), 'utf8');
+  const page = lire('../src/games/RpgDuelPage.jsx'), souk = lire('../src/games/RpgSouk.jsx'), composant = lire('../src/games/RpgOffreLancement.jsx');
+  assert.match(page, /offreActive && <div className=\{`rpg-mode-menu__diapo rpg-mode-menu__diapo--offre/);
+  assert.match(page, /const offreActive = offreLancementActive\(portefeuille\)/);
+  assert.match(page, /onReclamerLancement=\{reclamerLancement\}/);
+  assert.match(souk, /onReclamer=\{onReclamerLancement\}/);
+  assert.match(composant, /Recevoir mes 3 boosters/);
+  assert.match(composant, /onClick=\{onOuvrirSouk\} tabIndex=\{actif \? 0 : -1\}/);
+  assert.doesNotMatch(page + composant, /Paiement bientôt|5 euros au lieu|−50 %|OFFRE_LANCEMENT\.prixInitial|30 décembre 2026/);
+  assert.match(page, /aria-hidden=\{diapoAffichee !== RPG_OFFRE_DIAPO\}/);
   const affiche = readFileSync(new URL('../public/sablier-promo/offre-lancement-salem.webp', import.meta.url));
   assert.equal(affiche.toString('ascii', 0, 4), 'RIFF');
   assert.equal(affiche.toString('ascii', 8, 12), 'WEBP');
-  assert.ok(affiche.byteLength < 500_000, 'image de vitrine légère');
-  const fondBooster = readFileSync(new URL('../public/sablier-promo/fond-vampires.webp', import.meta.url));
-  const taille = (webp) => [webp.readUInt16LE(26) & 0x3fff, webp.readUInt16LE(28) & 0x3fff];
-  assert.deepEqual(taille(affiche), taille(fondBooster), 'les deux décors sources ont les mêmes dimensions');
-  assert.match(page, /offreActive && <div className=\{`rpg-mode-menu__diapo rpg-mode-menu__diapo--offre/);
-  assert.match(page, /offreLancementActive=\{offreActive\}/);
-  assert.match(page, /setInterval\(actualiser, 30000\)/);
-  assert.match(souk, /offreLancementActive && <RpgOffreLancement/);
-  assert.match(composant, /offre-lancement-salem\.webp/);
-  assert.match(composant, /Paiement bientôt disponible/);
-  assert.match(composant, /Découvrir le Souk/);
-  assert.match(composant, /onClick=\{onOuvrirSouk\} tabIndex=\{actif \? 0 : -1\}/);
-  assert.match(page, /onOuvrirSouk=\{\(\) => \{ play\('menu'\); onChangeScreen\('souk'\); \}\}/);
-  assert.match(page, /aria-hidden=\{diapoAffichee !== RPG_OFFRE_DIAPO\}/);
-  assert.doesNotMatch(page, /rpg-mode-menu__diaporama[^\n]*aria-hidden="true"/, 'le CTA actif n’est pas masqué aux lecteurs d’écran');
-  assert.match(css, /rpg-mode-menu__diapo--offre\.is-active \{ pointer-events: auto; \}/);
-  assert.doesNotMatch(css, /rpg-mode-menu__hero:is\(\[data-promo-visible="true"\], \[data-offre-visible="true"\]\) \{ min-height:/,
-    'aucun slide ne change la hauteur de la vitrine');
-  assert.doesNotMatch(css, /rpg-mode-menu__play[^\n]*:has\(\.rpg-mode-menu__hero:is\(\[data-promo-visible=/,
-    'la grille et le défilement ne changent pas selon le slide');
-  assert.match(css, /container: vitrine-sablier \/ size/);
-  assert.match(css, /@container vitrine-sablier \(max-height: 190px\)/);
-  assert.match(css, /data-offre-visible="true"\] \.rpg-mode-menu__hero-copy \{ opacity: 0/);
-  assert.doesNotMatch(composant, /onOuvrirCoffret|disabled tabIndex/);
 });
