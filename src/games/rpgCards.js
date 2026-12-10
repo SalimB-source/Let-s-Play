@@ -759,7 +759,7 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'dune-marchante',
-    activation: { nom: 'Combat des dunes', cible: 'creature', uneFoisParMatch: true, effet: { type: 'combat', cible: 'creature', adversaireSeulement: true } },
+    activation: { nom: 'Effondrement des dunes', cible: 'aucune', sacrificeSoi: true, effet: { type: 'degats', cible: 'toutes-creatures', amount: 1, toutesVoies: true, exclutSites: true } },
     name: 'Dune marchante',
     element: 'sable',
     cost: 4,

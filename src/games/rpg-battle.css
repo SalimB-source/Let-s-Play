@@ -17595,3 +17595,17 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 .card-table--plateau-galaxie-des-heures::before { transform: scale(1); }
 .rpg-plateau-moitie--plateau-galaxie-des-heures { background-color: #242957; }
+
+/* Le catalogue mobile réutilise la face d’aperçu, mais ses petites vignettes
+   n’ont pas besoin des grands repères réservés à la fiche ouverte. */
+@media (max-width: 900px) {
+  .rpg-card-catalogue__visuel .rpg-hover-card-preview__face .rpg-card__effet-badge.rpg-card__effet-badge {
+    width: 28px; height: 28px; padding: 0; font-size: 16px;
+  }
+  .rpg-card-catalogue__visuel .rpg-hover-card-preview__face .rpg-card__effet-badge > .rpg-eclair-activation {
+    width: 20px; height: 24px;
+  }
+  .rpg-card-catalogue__visuel .rpg-hover-card-preview__face .rpg-card__effet-badge > .rpg-spirale-reponse {
+    width: 24px; height: 24px;
+  }
+}

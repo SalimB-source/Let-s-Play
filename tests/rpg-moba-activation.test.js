@@ -132,16 +132,17 @@ test('Lettre de marque : prépare la prochaine arrivée et pioche une carte', ()
 
 
 
-test('Dune combat elle-même une cible dans sa voie, et refuse les autres', () => {
+test('Dune se sacrifie et blesse les adversaires de toutes les voies', () => {
   const d = partie(); const dune = poser(d, 'joueur', 'dune-marchante', 'left');
   const cible = poser(d, 'sorcier', 'chien-du-guet', 'left');
   const loin = poser(d, 'sorcier', 'chien-du-guet', 'right');
+  const avant = [cible.pv, loin.pv];
   d.tour = 'joueur'; d.sorcier.main = [];
-  const choix = rpgMobaChoixActivation(d, 'joueur', dune.id);
-  assert.ok(choix.some(c => c.cibleId === cible.id && !c.championId));
-  assert.ok(!choix.some(c => c.cibleId === loin.id));
-  assert.ok(rpgMobaActiverCapacite(d, 'joueur', dune.id, { cibleId: cible.id }).ok);
-  assert.ok(!d.sorcier.creatures.some(c => c.id === cible.id));
+  assert.deepEqual(rpgMobaChoixActivation(d, 'joueur', dune.id), [{ cibleId: null }]);
+  assert.ok(rpgMobaActiverCapacite(d, 'joueur', dune.id, { cibleId: null }).ok);
+  if (d.effetCreatureEnAttente) assert.ok(rpgMobaPasserEffetCreature(d, 'sorcier').ok);
+  assert.ok(!d.joueur.creatures.includes(dune));
+  assert.deepEqual([cible.pv, loin.pv], avant.map(pv => pv - 1));
   assert.ok(rpgMobaPlacementCoherent(d));
 });
 

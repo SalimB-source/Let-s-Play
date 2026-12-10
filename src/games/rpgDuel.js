@@ -1378,6 +1378,13 @@ function resoudreActivationPayeeAvecRegles(duel, cote, carteId, entiteId, cibleI
   const carte = duelCardById(carteId);
   const entite = duel[cote].creatures.find((candidate) => candidate.id === entiteId);
   const activation = carte.activation;
+  // Sacrifice à la résolution, pas une destruction ni un coût d'annonce :
+  // un effet contré ne sacrifie donc pas la source. La vague reste indépendante.
+  if (activation.sacrificeSoi && entite) {
+    if (duel.moba) mobaRetirer(duel.moba, cote, entite.id);
+    sacrifierCreature(duel, cote, entite);
+    rafraichirAuras(duel);
+  }
   if (activation.blessureSoi > 0 && entite) {
     rpgBlesserCreature(duel, cote, entite.id, activation.blessureSoi, carte.element, null, 'effet-creature', carte.id, null, cote);
     if (duel.moba?.winner || duel.fin?.gagnant) return { ok: true };
@@ -1608,7 +1615,7 @@ function resoudreActivationPayeeAvecRegles(duel, cote, carteId, entiteId, cibleI
     const effet = activation.sortAssocie && activation.effet?.type === 'buff'
       ? { ...activation.effet, inclutSource: true } : activation.effet;
     appliquer(duel, cote, effet, sansCible ? null : cibleId, entiteId, couleur, 'effet-creature', carte.id,
-      cibleCamp, { ciblageActivation: true, ...((activation.effet?.soinAllies || carte.id === 'sonneur-fele' || (duel.moba && ['archere-viking-du-givre', 'dragon-du-brasier'].includes(carte.id))) ? { toutesVoies: true } : {}), ...(duel.moba ? { mobaLane: entite?.mobaLane ?? sourceActivation?.mobaLane,
+      cibleCamp, { ciblageActivation: true, ...((activation.effet?.toutesVoies || activation.effet?.soinAllies || carte.id === 'sonneur-fele' || (duel.moba && ['archere-viking-du-givre', 'dragon-du-brasier'].includes(carte.id))) ? { toutesVoies: true } : {}), ...(duel.moba ? { mobaLane: entite?.mobaLane ?? sourceActivation?.mobaLane,
         ...(activation.effet?.etJoueur ? { resoudreSoinSorcier: ({ amount }) => {
           const events = soinsCreatureMoba.get(duel) ?? [];
           for (const laneId of (voieSoin ? [voieSoin] : mobaVoiesCombat(duel.moba, entite?.mobaLane))) {

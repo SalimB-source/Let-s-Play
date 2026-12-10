@@ -180,9 +180,11 @@ export function texteActivation(carte) {
   if (!activation) return null;
   const nom = `${activation.nom ?? 'Effet activé'} — `;
   const blessure = activation.blessureSoi > 0 ? `S’inflige ${activation.blessureSoi} ${degats(activation.blessureSoi)}, puis ` : '';
+  const sacrifice = activation.sacrificeSoi ? 'Se sacrifie, puis ' : '';
   const prix = activation.prixPv > 0 ? `Payez ${activation.prixPv} PV : ` : '';
   const forme = zoneFormeCarte(activation.zoneCarteId ?? activation.sortAssocie);
   const effet = activation.effet;
+  if (activation.sacrificeSoi && effet?.type === 'degats' && effet.cible === 'toutes-creatures' && !effet.inclutAllies) return `${nom}Se sacrifie, puis inflige ${effet.amount} ${degats(effet.amount)} à toutes les créatures adverses.`;
   if (activation.reponseAttaque && effet.type === 'redirection-attaque') return `${nom}Réponse — Lorsqu’une créature adverse À distance attaque une autre de vos créatures : redirigez l’attaque sur cette créature. Elle gagne +0/+${effet.def} avant le combat, jusqu’à la fin du tour. Une fois par présence.`;
   if (activation.reponseAttaque) return `${nom}Réponse à la déclaration d’une attaque adverse : inflige ${effet.amount} dégâts à une créature adverse ciblée en jeu, sans limite de portée. Une fois par présence.`;
   if (carte.kind === 'arme' && activation.cible && effet?.type === 'degats') {
@@ -212,7 +214,7 @@ export function texteActivation(carte) {
     return `${nom}${prix}Inflige ${effet.amount} ${degats(effet.amount)} ${cibles} dans ${zone}${effet.exclutSoi ? ', sauf elle-même' : ''}${gel}${effet.etSorcier ? ` et ${effet.etSorcier} dégât au sorcier adverse` : ''}${echo}.`;
   }
   const description = texteEffetActivation(effet, { moba: carte.presentationCombatMoba });
-  return `${nom}${prix}${blessure}${blessure ? description.charAt(0).toLocaleLowerCase('fr') + description.slice(1) : description}`;
+  return `${nom}${prix}${sacrifice}${blessure}${blessure || sacrifice ? description.charAt(0).toLocaleLowerCase('fr') + description.slice(1) : description}`;
 }
 
 /** La preview annonce TOUS les résultats de l’effet (dégâts ET gel, soin,
