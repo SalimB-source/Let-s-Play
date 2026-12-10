@@ -43,6 +43,14 @@ test('atlas en navigateur : tactile, zoom, vue d’ensemble, verrous et ouvertur
         assert.ok(await page.$('.rpg-atlas-fiche__visuel > .rpg-atlas-monument'), 'la fiche reste illustrée sans WebGL');
         await page.waitForFunction(() => [...document.querySelectorAll('.rpg-atlas-monument')].filter(el => el.getBoundingClientRect().top < innerHeight && el.getBoundingClientRect().bottom > 0).every(el => el.complete && el.naturalWidth > 0));
         assert.equal(await page.$$eval('.rpg-atlas canvas', els => els.length), 0, 'aucune scène ni rotation sur la carte, fiche incluse');
+        for (const selector of ['.rpg-atlas-lieu.is-selectionne img', '.rpg-atlas-lieu.is-verrouillee img', '.rpg-atlas-fiche__visuel img']) {
+          const style = await page.$eval(selector, img => { const css = getComputedStyle(img); return { filter: css.filter, animation: css.animationName, pointerEvents: css.pointerEvents }; });
+          assert.equal((style.filter.match(/drop-shadow\(/g) ?? []).length, 6, `${width} ${selector} : contour sur quatre côtés, halo et ombre`);
+          assert.match(style.filter, /4px/);
+          assert.equal(style.animation, 'none', 'halo fixe, sans pulsation');
+          assert.equal(style.pointerEvents, 'none', 'le détourage ne bloque pas les interactions');
+        }
+
         assert.equal(await page.$eval('[data-conquete-selection="tour-des-listes"] img', img => new URL(img.src).pathname), '/Let-s-Play/sablier-conquete/tours/tour-des-listes.webp');
         const sourceFixe = await page.$eval('[data-conquete-selection="tour-des-listes"] img', img => ({ src: img.src, transform: getComputedStyle(img).transform }));
         await page.hover('[data-conquete-selection="tour-des-listes"]');

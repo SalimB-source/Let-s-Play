@@ -32,8 +32,18 @@
 .rpg-atlas-lieu:hover, .rpg-atlas-lieu:focus-visible, .rpg-atlas-lieu.is-selectionne { z-index: 4; filter: drop-shadow(0 0 9px #ffe3a15e); }
 .rpg-atlas-lieu__socle { position: absolute; z-index: -1; width: 75px; height: 27px; bottom: 34px; border: 1px solid #f7e3ab73; border-radius: 50%; background: #172b2580; box-shadow: 0 3px 12px #0007; }
 .rpg-atlas-lieu.is-selectionne .rpg-atlas-lieu__socle { width: 87px; height: 35px; border: 2px solid #ffdf88; background: #c5a96455; box-shadow: 0 0 20px #ffe19773, inset 0 0 14px #ffecac44; }
-.rpg-atlas-monument { display: block; object-fit: contain; width: 96px; height: 108px; flex: none; overflow: visible; filter: drop-shadow(0 3px 2px #001016b3); pointer-events: none; }
-.rpg-atlas-lieu.is-verrouillee .rpg-atlas-monument { filter: saturate(.65) brightness(.8) drop-shadow(0 3px 2px #001016b3); }
+/* Les ombres suivent l'alpha du rendu : détourage de la silhouette, pas
+   du rectangle de l'image. La teinte des tours verrouillées est appliquée
+   avant le contour pour qu'il reste lisible, même sur les régions sombres. */
+.rpg-atlas-monument {
+  display: block; object-fit: contain; width: 96px; height: 108px; flex: none; overflow: visible;
+  filter: var(--atlas-tour-tonalite, saturate(1) brightness(1))
+    drop-shadow(.5px 0 0 #fff0c8c7) drop-shadow(-.5px 0 0 #fff0c8c7)
+    drop-shadow(0 .5px 0 #fff0c8c7) drop-shadow(0 -.5px 0 #fff0c8c7)
+    drop-shadow(0 0 4px #ffe0a65c) drop-shadow(0 3px 2px #001016b3);
+  pointer-events: none;
+}
+.rpg-atlas-lieu.is-verrouillee .rpg-atlas-monument { --atlas-tour-tonalite: saturate(.65) brightness(.8); }
 .rpg-atlas-lieu__numero { position: absolute; top: 4px; left: 14px; display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid #f2d6a17d; border-radius: 50%; background: #13222aed; box-shadow: 0 2px 7px #0006; color: #f9dca1; font: 700 10px/1 system-ui; }
 .rpg-atlas-lieu__numero svg { width: 13px !important; height: 13px !important; }
 .rpg-atlas-lieu.is-conquise .rpg-atlas-lieu__numero { background: #254c40; color: #cbebcd; border-color: #adcda2; }
