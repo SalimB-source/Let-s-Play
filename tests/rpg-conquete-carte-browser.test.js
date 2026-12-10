@@ -174,6 +174,18 @@ test('atlas en navigateur : tactile, zoom, vue d’ensemble, verrous et ouvertur
         }
 
         assert.ok(await page.$('.rpg-tour-prochain .rpg-narrative-button'), 'la tour conserve son accès au prochain duel');
+        await page.$eval('.rpg-story-floor:not(:disabled) .rpg-story-floor__miniature img', img => img.click());
+        await page.waitForSelector('dialog[data-chargement-etage][open]');
+        assert.equal(await page.$('.rpg-battle[data-scene="duel"]'), null, 'le duel attend les trois secondes');
+        await page.waitForFunction(() => { const img = document.querySelector('.rpg-chargement-etage img'); return img?.complete && img.naturalWidth > 0; });
+        const ratioChargement = await page.$eval('.rpg-chargement-etage__illustration', el => el.clientWidth / el.clientHeight);
+        assert.ok(Math.abs(ratioChargement - 16 / 9) < .02, 'illustration au format 16:9');
+        assert.ok(await page.$eval('.rpg-chargement-etage__conseil', el => el.textContent.length > 30));
+        assert.equal(await page.$eval('.rpg-chargement-etage', el => el.scrollWidth > el.clientWidth + 1), false);
+        await page.click('.rpg-chargement-etage button');
+        await page.waitForSelector('dialog[data-chargement-etage]', {hidden:true});
+        assert.ok(await page.$('.rpg-story__detail'), 'annuler retrouve la liste d’étages');
+
         await page.$eval('.rpg-story__back', b => b.click());
         await page.waitForSelector('.rpg-atlas');
         assert.equal(await page.$eval('.rpg-atlas-fiche__jouer', b => b.dataset.tour), RPG_STORY_TOURS[0].id);
@@ -186,6 +198,20 @@ test('atlas en navigateur : tactile, zoom, vue d’ensemble, verrous et ouvertur
         await page.waitForSelector('[aria-label="Jouer en Conquête"]');
         assert.equal(await page.$('.rpg-atlas--plein-ecran'), null);
         assert.notEqual(await page.evaluate(() => document.body.style.overflow), 'hidden', 'verrou de scroll nettoyé');
+        if (width === 1440) {
+          await page.$eval('[aria-label="Jouer en Conquête"]', b => b.click());
+          await page.waitForSelector('.rpg-atlas');
+          await page.$eval('.rpg-atlas-fiche__jouer', b => b.click());
+          await page.waitForSelector('.rpg-story__detail');
+          const debut = Date.now();
+          await page.$eval('.rpg-story-floor:not(:disabled)', b => { b.click(); b.click(); });
+          await page.waitForSelector('dialog[data-chargement-etage][open]');
+          await page.waitForSelector('.rpg-battle[data-scene="duel"]');
+          assert.ok(Date.now() - debut >= 2900, 'le délai réel de trois secondes précède le duel');
+          assert.equal(await page.$('dialog[data-chargement-etage]'), null);
+          assert.equal(await page.evaluate(key => localStorage.getItem(key), RPG_STORY_STORAGE_KEY), sauvegarde, 'le chargement ne donne aucune victoire');
+        }
+
 
         assert.deepEqual(erreurs, [], `${width} : pas d’erreur JavaScript`);
       } finally { await page.close(); }
