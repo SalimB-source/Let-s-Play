@@ -5202,6 +5202,8 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
   const [confirmation, setConfirmation] = useState(null);
   // Mode Tours (Conquête) : galerie puis détail d'une tour sélectionnée.
   const [tourLibreOuverteId, setTourLibreOuverteId] = useState(null);
+  const [cartePleinEcran, setCartePleinEcran] = useState(true);
+  useEffect(() => { if (screen === 'tours') setCartePleinEcran(true); }, [screen]);
   // La carte mémorise seulement l'ouverture effective d'une tour, jamais
   // sa simple consultation. Aucun identifiant de progression ne change.
   const [derniereTour, setDerniereTour] = useState(lireDerniereTour);
@@ -5955,6 +5957,9 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                   <button type="button" className="rpg-narrative-button rpg-narrative-button--quiet" onClick={() => setConfirmerResetHistoire(false)}>Annuler</button>
                 </div>}
                 <RpgConqueteCarte
+                  pleinEcran={cartePleinEcran}
+                  onToggleFullscreen={() => setCartePleinEcran((actif) => !actif)}
+                  onExit={() => { play('menu'); onChangeScreen('jouer'); }}
                   bilan={bilanConquete}
                   selection={derniereTour}
                   onSelect={(id) => { play('select'); setDerniereTour(id); }}

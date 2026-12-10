@@ -153,3 +153,53 @@
 @media (prefers-reduced-motion: reduce) {
   .rpg-atlas *, .rpg-atlas *::before, .rpg-atlas *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Conquête immersive : le terrain occupe le viewport, les commandes et la
+   fiche flottent au-dessus sans réserver de colonne ni de bandeau. */
+.rpg-atlas [hidden] { display: none !important; }
+.rpg-atlas.rpg-atlas--plein-ecran {
+  position: fixed; inset: 0; z-index: 1200; width: 100%; height: 100vh; height: 100dvh;
+  margin: 0; border: 0; border-radius: 0; box-shadow: none;
+}
+.rpg-atlas--plein-ecran .rpg-atlas__corps,
+.rpg-atlas--plein-ecran .rpg-atlas__monde { display: block; position: absolute; inset: 0; min-height: 0; }
+.rpg-atlas--plein-ecran .rpg-atlas__viewport { position: relative; width: 100%; height: 100%; scroll-margin: 0; scrollbar-width: none; }
+.rpg-atlas--plein-ecran .rpg-atlas__viewport::-webkit-scrollbar { display: none; }
+.rpg-atlas--plein-ecran .rpg-atlas__barre {
+  position: absolute; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right));
+  min-height: 64px; padding: 10px 14px; border: 1px solid #e1c38a40; border-radius: 12px;
+  background: #101e25ed; box-shadow: 0 6px 24px #0005;
+}
+.rpg-atlas--plein-ecran .rpg-atlas__titre { margin-right: auto; }
+.rpg-atlas__sortie { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 10px; border: 1px solid #ddc18b55; border-radius: 7px; background: #e7cc9710; color: #f2d9a7; }
+.rpg-atlas--plein-ecran .rpg-atlas__zoom { position: absolute; bottom: max(38px, env(safe-area-inset-bottom)); right: max(16px, env(safe-area-inset-right)); }
+.rpg-atlas--plein-ecran .rpg-atlas__aide { position: absolute; bottom: env(safe-area-inset-bottom, 0px); left: 0; right: 0; padding: 6px; border: 0; background: #101e25c9; pointer-events: none; }
+.rpg-atlas--plein-ecran .rpg-atlas__legende { display: none; }
+.rpg-atlas--plein-ecran .rpg-atlas__liste { position: absolute; z-index: 7; top: 90px; bottom: 100px; left: 12px; width: min(380px, calc(100% - 24px)); height: auto; border: 1px solid #e1c38a40; border-radius: 12px; background: #101e25f5; }
+.rpg-atlas--plein-ecran .rpg-atlas-fiche {
+  position: absolute; z-index: 8; right: 16px; top: 90px; bottom: 108px; width: 310px;
+  display: flex; overflow: auto; overscroll-behavior: contain; padding: 18px; border: 1px solid #e1c38a55; border-radius: 12px; box-shadow: 0 12px 40px #0008;
+}
+.rpg-atlas--plein-ecran .rpg-atlas-fiche__retour { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; order: -1; margin: 0 0 8px; padding: 0; border: 0; background: none; color: #efd3a0; font-size: 12px; }
+.rpg-atlas--plein-ecran .rpg-atlas-fiche__visuel { flex: none; height: 130px; }
+.rpg-atlas--plein-ecran .rpg-atlas-fiche__jouer { flex: none; }
+@media (max-width: 600px), (max-height: 600px) {
+  .rpg-atlas--plein-ecran .rpg-atlas__titre > svg,
+  .rpg-atlas--plein-ecran .rpg-atlas__titre small { display: none; }
+  .rpg-atlas--plein-ecran .rpg-atlas__titre strong { font-size: 17px; }
+  .rpg-atlas--plein-ecran .rpg-atlas__barre { gap: 8px; min-height: 60px; padding: 8px; }
+  .rpg-atlas--plein-ecran .rpg-atlas__outils button { width: 44px; padding: 10px; }
+  .rpg-atlas--plein-ecran .rpg-atlas__outils button > span { display: none; }
+  .rpg-atlas--plein-ecran .rpg-atlas-fiche { top: auto; bottom: max(100px, env(safe-area-inset-bottom)); left: 12px; right: 12px; width: auto; max-height: calc(100dvh - 190px); }
+  .rpg-atlas--plein-ecran .rpg-atlas-fiche__visuel { display: none; }
+  .rpg-atlas--plein-ecran .rpg-atlas-fiche__texte > p:not(.rpg-atlas-fiche__verrou) { display: none; }
+  .rpg-atlas--plein-ecran .rpg-atlas-fiche__butin { margin: 8px 0; padding: 8px 0; }
+  .rpg-atlas--plein-ecran .rpg-atlas-fiche__note { display: none; }
+}
+@media (max-width: 400px) {
+  .rpg-atlas--plein-ecran .rpg-atlas__titre { min-width: 0; }
+  .rpg-atlas--plein-ecran .rpg-atlas__titre strong { max-width: 100%; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* La vue d’ensemble reste centrée si le monde est plus petit que l’écran. */
+.rpg-atlas--plein-ecran .rpg-atlas__terrain { margin-inline: auto; top: max(0px, calc((100dvh - var(--atlas-hauteur-monde)) / 2)); }
