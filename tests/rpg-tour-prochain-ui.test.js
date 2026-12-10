@@ -69,7 +69,17 @@ test('détail Conquête : prochain étage en premier, reprises et fin de tour sa
     });
     assert.equal(JSON.stringify(chargerProgressionHistoire()), avant);
     if (nombre === 2) {
-      await click(panneau.querySelector(`[data-etage="${tour.etages[nombre].id}"] .rpg-story-floor__miniature img`));
+      const planifier = window.setTimeout;
+      let finirChargement;
+      window.setTimeout = (fn, delai, ...args) => delai === 3000 ? (finirChargement = fn, 987654) : planifier(fn, delai, ...args);
+      try {
+        await click(panneau.querySelector(`[data-etage="${tour.etages[nombre].id}"] .rpg-story-floor__miniature img`));
+        assert.ok(document.querySelector(`[data-chargement-etage="${tour.etages[nombre].id}"]`));
+        assert.equal(document.querySelector('.rpg-battle[data-scene="duel"]'), null, 'aucun duel avant le chargement');
+        assert.equal(JSON.stringify(chargerProgressionHistoire()), avant);
+        assert.equal(typeof finirChargement, 'function');
+        await act(async () => finirChargement());
+      } finally { window.setTimeout = planifier; }
       assert.ok(document.querySelector('.rpg-battle[data-scene="duel"]'));
       assert.match(document.querySelector('.rpg-duel-nav__story-floor').textContent, new RegExp(tour.etages[nombre].nom));
       assert.equal(JSON.stringify(chargerProgressionHistoire()), avant, 'lancer le duel ne marque pas sa victoire');

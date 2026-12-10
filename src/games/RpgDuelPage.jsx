@@ -6,6 +6,7 @@ import { etatActionCreature } from './rpgEtatActionCreature.js';
 import './rpg-etat-action-creature.css';
 import RpgDeckLecture from './RpgDeckLecture.jsx';
 import RpgActionsFinEtage from './RpgActionsFinEtage.jsx';
+import RpgChargementEtage from './RpgChargementEtage.jsx';
 import RpgAideMain, { useCarteExpliquee } from './RpgAideMain.jsx';
 import { raisonCarteIndisponible } from './rpgAideMain.js';
 import { lectureCarte } from './rpgLectureCarte.js';
@@ -7500,6 +7501,12 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const [plateauAdverseId, setPlateauAdverseId] = useState(PLATEAU_PAR_DEFAUT.id);
   // Mode Histoire : l'étage en cours (null = duel libre).
   const [histoireEtageId, setHistoireEtageId] = useState(null);
+  const [preparationEtage, setPreparationEtage] = useState(null);
+  const preparationEtageRef = useRef(null);
+  const annulerPreparationEtage = () => { preparationEtageRef.current = null; setPreparationEtage(null); };
+  useEffect(() => {
+    if (preparationEtageRef.current && preparationEtageRef.current.ecran !== ecran) annulerPreparationEtage();
+  }, [ecran]);
   const {
     progression: progressionHistoire, progressionRef: progressionHistoireRef,
     sauvegardeOk: sauvegardeHistoireOk, statutSync: statutSyncHistoire, ouvrirRecit, agirRecit,
@@ -10057,7 +10064,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     return () => window.removeEventListener('keydown', surRaccourciDuel);
   }, [ecran, apercuAppui, apercuCatalogue, reserveAscensionOuverte, navMenuOuvert, navParametresOuvert, messagerieVoletOuvert, monteeNiveau, phase]);
 
-  const demarrerEtage = (etageId, { campagne = false } = {}) => {
+  const lancerEtagePrepare = (etageId, { campagne = false } = {}) => {
     try {
       if (!etageEstDebloque(progressionHistoireRef.current, etageId)) {
         window.alert?.(`Étage verrouillé : ${etageId}`);
@@ -10072,14 +10079,37 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       setHistoireEtageId(etageId);
       nouvellePartie({ etageId, campagne });
       reprendrePartie();
-      // Le contexte audio naît dans le geste qui lance l'étage : les navigateurs
-      // n'accordent le son qu'à un tel geste, l'effet ci-dessus ne sert qu'aux
-      // reprises (retour au duel, préférence rendue).
+      // Le son a déjà été déverrouillé dans le geste de choix, avant le
+      // chargement. On réveille ici le contexte s'il a été suspendu depuis.
       sfxRef.current?.unlock();
     } catch (err) {
       window.alert?.(`Erreur au lancement de l'étage ${etageId} : ${err?.message || err}`);
       console.error(err);
     }
+  };
+
+  // Seuls les lancements explicites passent par cette préparation. Les
+  // règles de duel, de victoire et d'automatisation restent inchangées.
+  const demarrerEtage = (etageId, { campagne = false } = {}) => {
+    if (preparationEtageRef.current) return; // Double clic : un seul délai/duel.
+    const fiche = etageHistoireParId(etageId);
+    if (!fiche || !etageEstDebloque(progressionHistoireRef.current, etageId)) return;
+    if (campagne) {
+      const curseur = progressionHistoireRef.current.recit?.curseur;
+      if (curseur?.type !== 'duel' || curseur.etageId !== etageId) return;
+    }
+    unlockSfx(); // Déverrouillage audio dans le geste utilisateur, avant le délai.
+    sfxRef.current?.unlock();
+    const demande = { ...fiche, campagne, ecran };
+    preparationEtageRef.current = demande;
+    setPreparationEtage(demande);
+  };
+  const terminerPreparationEtage = (demande) => {
+    if (preparationEtageRef.current !== demande) return;
+    preparationEtageRef.current = null;
+    setPreparationEtage(null);
+    // Le lanceur relit les verrous et le récit après les trois secondes.
+    lancerEtagePrepare(demande.etage.id, { campagne: demande.campagne });
   };
 
   const demarrerPartie = (deckId) => {
@@ -10237,6 +10267,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     return (
       <div ref={shellRef} className={`rpg-battle rpg-battle--menu${pleinEcran ? ' is-immersive' : ''}`} data-scene={ecran} onPointerDown={demarrerAppuiLongCarte} onContextMenu={surMenuContextuel}>
         <EffetsSprite />
+        <RpgChargementEtage demande={preparationEtage} onPret={terminerPreparationEtage} onAnnuler={annulerPreparationEtage} />
         {ecran === 'bab-el' ? (
           <RpgStoryBabEl
             onCommencer={commencerCampagne}
@@ -10313,6 +10344,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     return (
       <div ref={shellRef} className={`rpg-battle rpg-battle--menu${pleinEcran ? ' is-immersive' : ''}`} data-scene="menu" onPointerDown={demarrerAppuiLongCarte} onContextMenu={surMenuContextuel}>
         <EffetsSprite />
+        <RpgChargementEtage demande={preparationEtage} onPret={terminerPreparationEtage} onAnnuler={annulerPreparationEtage} />
         <GameModeMenu
           bloqueAccueil={!modePvp && (!accueilPret || bienvenueActive)}
           screen={ecran}
@@ -15148,6 +15180,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         </div>;
       })()}
       <EffetsSprite />
+      <RpgChargementEtage demande={preparationEtage} onPret={terminerPreparationEtage} onAnnuler={annulerPreparationEtage} />
       <CimetiereVols vols={volsCimetiere} />
       <GainsOr pieces={piecesOr} />
       <SfxReactifsDuel
