@@ -54,6 +54,33 @@ python3 scripts/visuels/make_social_actu_slides.py --slug tech    # une actu
 
 Ordre de carrousel conseillé : récapitulatif, puis slide 1 → 2 → 3.
 
+## Édition du 10.12.2026 — cinq actus
+
+Scripts datés de la journée : `make_social_3_actus_1210.py` et
+`make_social_actu_slides_1210.py` (le reste de l’atelier ne bouge pas).
+
+Le récapitulatif produit `2026-12-10-cinq-actus-{fr,en,ar}.png` — Professor
+Layton · Stage Tour · The Game Awards · JonBenét Ramsey · Gemini. Cinq blocs
+obligent à resserrer le gabarit : bandeaux de **134 px** (au lieu de 166) avec
+8 px d’écart, titres d’actu à 32 px en latin et 30 px en arabe, résumés à 20 px ;
+le dernier bloc finit à 1 184 px, sous le filet du pied de page (1 216 px).
+
+Les slides — `2026-12-10-slide-1-gaming`, `-2-gaming2`, `-3-gaming3`,
+`-4-cinema`, `-5-tech` — reprennent les faits de
+`src/news/daily/2026-12-10.js`. Deux détails de fabrication :
+
+- le visuel de l’actu tech est une **illustration éditoriale** (pas de capture
+  Google) ; le bandeau du slide utilise `assets/tech-gemini-band.jpg`, une
+  version **sans texte** du même motif, pour éviter la superposition avec le
+  titre du slide ;
+- en arabe, pas de « و » collé à un nom latin (fonte Tajawal) : les énumérations
+  s’écrivent `A · B · C`.
+
+```bash
+.venv-visuels/bin/python scripts/visuels/make_social_3_actus_1210.py
+.venv-visuels/bin/python scripts/visuels/make_social_actu_slides_1210.py
+```
+
 ## Édition du 09.12.2026 — quatre actus
 
 Les scripts de la journée sont datés : `make_social_3_actus_1209.py` et
