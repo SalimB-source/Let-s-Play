@@ -9788,9 +9788,11 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     annulerAppuiLong();
     jouerSfx('annuler');
     carteSourceApercuRef.current = null;
+    const cardId = apercuAppui;
     setApercuAppuiFurie(null);
     setApercuAppuiEffetsEpuises([]);
     setApercuAppui(null);
+    if (cardId) signalerTutoriel('apercu-ferme', { cardId });
   };
   /** Un seul geste pour toute la page : toute carte affichée porte un
    * `data-card-id`, en main, sur la table, dans un rail de terrains, sur le
@@ -9827,6 +9829,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         setApercuAppuiEntite(entiteDeLaCarte);
         setApercuAppuiEffetsEpuises(effetsEpuisesDeLaCarte);
         setApercuAppui(carte.id);
+        signalerTutoriel('apercu-ouvert', { cardId: carte.id });
       },
     });
   };
@@ -9834,11 +9837,13 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const fermerApercuCatalogue = () => {
     jouerSfx('annuler');
     carteSourceApercuRef.current = null;
+    const cardId = apercuCatalogue;
     setApercuCatalogueFurie(null);
     setApercuCatalogueEffetsEpuises([]);
     setApercuCataloguePrisonniere(null);
     setApercuCatalogueClicDroit(null);
     setApercuCatalogue(null);
+    if (cardId) signalerTutoriel('apercu-ferme', { cardId });
   };
   /** Le jeu est une surface de lecture : cliquer ou cliquer droit une carte
    * l'agrandit — illustration entière et effets — sans rien jouer ni quitter
@@ -9915,6 +9920,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       surface: dansCeremonieSouk ? 'LE SOUK' : (SURFACE_FICHE[ecran] ?? 'LE SABLIER'),
       clicDroit: { x: Number(event.clientX) || 0, y: Number(event.clientY) || 0 },
     });
+    signalerTutoriel('apercu-ouvert', { cardId: carte.id });
   };
   // Le plateau se floute derrière la carte consultée, elle seule reste nette :
   // `data-apercu-source` est posé sur l'élément qui a ouvert l'aperçu — en main,
