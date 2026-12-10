@@ -122,7 +122,7 @@ const pageMeta = {
     title: 'Ahras Studio → Last Lion Studio : le parcours de Fatma Meheni — Let’s Play',
     description: 'Portrait d’Ahras Studio (2025) et de Fatma Meheni : de l’édition made in Algeria à Last Lion Studio, Quantum Warriors et la Commission Jeu Vidéo du GAAN.',
     image: 'images/dz-dev/ahras-studio-banner.jpg',
-    imageAlt: 'Fatma Meheni, fondatrice d’Ahras Studio, sur le plateau d’AL24 News.',
+    imageAlt: 'Fatma Meheni, cofondatrice de Last Lion Studio, tenant le roman Quantum Warriors.',
     type: 'article',
     published: '2026-12-09',
     section: 'Dz Game Dev',
