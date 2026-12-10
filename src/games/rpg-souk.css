@@ -1898,3 +1898,21 @@
   }
   .rpg-souk__paquet-ombre { filter: none; }
 }
+
+/* Révélation choisie : une vraie commande clavier/tactile au-dessus du dos. */
+.rpg-souk__retourner { position: absolute; inset: 0; z-index: 3; border: 0; border-radius: var(--rpg-card-radius, 6px); background: transparent; cursor: pointer; color: #ffe3ad; min-width: 0; touch-action: manipulation; }
+.rpg-souk__retourner span { position: absolute; bottom: 12%; left: 5%; right: 5%; padding: 6px 2px; border: 1px solid #eacb8b99; background: #281e17e8; border-radius: 5px; font: 700 clamp(9px, 1.5vw, 13px)/1.2 system-ui, sans-serif; }
+.rpg-souk__retourner:disabled { visibility: hidden; }
+.rpg-souk__retourner:focus-visible { outline: 3px solid #ffe1a0; outline-offset: 3px; }
+.rpg-souk__carte-place[data-booster-eclat='rare'] { --booster-lueur: #6fc8ff; }
+.rpg-souk__carte-place[data-booster-eclat='mythique'] { --booster-lueur: #ffd078; }
+.rpg-souk__carte-place:is([data-booster-eclat='rare'], [data-booster-eclat='mythique'])::after { content: ''; position: absolute; inset: -4px; border: 2px solid var(--booster-lueur); border-radius: var(--rpg-card-radius, 6px); pointer-events: none; animation: rpg-booster-decouverte .8s ease-out both; }
+@keyframes rpg-booster-decouverte { 0% { opacity: 0; box-shadow: 0 0 0 transparent; } 35% { opacity: .85; box-shadow: 0 0 18px var(--booster-lueur); } 100% { opacity: 0; box-shadow: 0 0 0 transparent; } }
+.rpg-souk__ceremonie-corps:has(.rpg-souk__conseils) { grid-template-rows: auto minmax(0, 1fr) auto auto; }
+.rpg-souk__conseils { font-size: 12px; max-height: 140px; overflow: auto; padding: 6px 0; }
+.rpg-souk__conseils summary { cursor: pointer; color: #f4d49b; }
+.rpg-souk__conseils p { margin: 6px 0; }
+.rpg-souk__conseils .rpg-menu-button { min-height: 38px; padding: 5px 8px; }
+@media (prefers-reduced-motion: reduce) {
+  .rpg-souk__carte-place[data-booster-eclat]::after { animation: none; display: none; }
+}

@@ -55,6 +55,7 @@ import {
   reclamerRecompenseTutoriel,
   sauverPortefeuille,
 } from './rpgCredits.js';
+import { reclamerOffreLancement } from './rpgOffreLancement.js';
 import { prixIllustration } from './rpgCardArtAlternatives.js';
 import {
   chargerEtatQuetes,
@@ -169,6 +170,7 @@ export function useSablierBourse({
   // qui tombe pendant qu'un paquet acheté se retourne **attend** sa fermeture
   // plutôt que d'empiler deux cérémonies l'une sur l'autre.
   const ouvertureRef = useRef(null);
+  const fileLancementRef = useRef([]);
   const rngRef = useRef(rng);
   rngRef.current = rng;
   // Le palier en cours d'annonce — `null` hors d'une montée de niveau. La dette
@@ -189,6 +191,9 @@ export function useSablierBourse({
   // de stockage porte son compte (voir `lib/progressionScope.js`) — avant
   // toute écriture, pour ne jamais verser l'état d'un joueur à un autre.
   useEffect(() => {
+    fileLancementRef.current = [];
+    ouvertureRef.current = null;
+    setOuverture(null);
     const graine = chargerGraine(compteId);
     const journee = ouvrirJournee({
       etat: chargerEtatQuetes(),
@@ -651,6 +656,31 @@ export function useSablierBourse({
     return paquets.length;
   }, [appliquer, pousser, onCartesRangees]);
 
+  /** Cadeau unique : les 15 cartes et le reçu sont sauvegardés avant le premier sachet. */
+  const reclamerLancement = useCallback(() => {
+    if (authContext?.loading || (compteId && statutSync !== 'synchronise')
+      || partieEnCoursRef.current || ouvertureRef.current || monteeRef.current) return false;
+    const avant = etatRef.current;
+    // Relire aussi le stockage pour un cadeau déjà réclamé dans un autre onglet.
+    const base = fusionnerPortefeuilles(avant.bourse, chargerPortefeuille()).portefeuille;
+    const collection = collectionJoueur({ acquis: chargerAcquis(), distante: chargerCollectionDistante(), souk: base.cartes });
+    const resultat = reclamerOffreLancement({ portefeuille: base, collection, progression: progressionRef.current, rng: rngRef.current });
+    if (!resultat.ok) return false;
+    let suite = { bourse: resultat.portefeuille, quetes: avant.quetes, profil: avant.profil };
+    for (let i = 0; i < resultat.paquets.length; i += 1) suite = appliquerEvenementDuel(suite, { type: 'booster-ouvert', rayonId: 'souk' });
+    fileLancementRef.current = resultat.paquets.map((paquet, i) => ({
+      offert: true, lancement: true, lancementIndex: i + 1, lancementTotal: resultat.paquets.length,
+      rayonId: 'souk', paquets: 1, prix: 0, cartes: paquet.details,
+      remboursement: paquet.remboursement, nouvelles: paquet.details.filter(carte => !carte.doublon).length, mythique: paquet.mythique,
+    }));
+    ouvertureRef.current = fileLancementRef.current.shift();
+    appliquer(suite.bourse, suite.quetes, suite.profil);
+    setOuverture(ouvertureRef.current);
+    pousser();
+    onCartesRangees?.();
+    return true;
+  }, [authContext?.loading, compteId, statutSync, appliquer, pousser, onCartesRangees]);
+
   /** Une carte de l'étal quotidien : un débit, un exemplaire, zéro tirage. */
   const acheterCarteDirecte = useCallback((cardId) => {
     const avant = etatRef.current;
@@ -764,6 +794,12 @@ export function useSablierBourse({
    * de l'XP, il peut donc faire monter un niveau).
    */
   const fermerOuverture = useCallback(() => {
+    const prochaine = fileLancementRef.current.shift();
+    if (prochaine) {
+      ouvertureRef.current = prochaine;
+      setOuverture(prochaine);
+      return;
+    }
     ouvertureRef.current = null;
     setOuverture(null);
     reglerPaliers();
@@ -943,6 +979,7 @@ export function useSablierBourse({
     acheterBooster,
     acheterCoffret,
     ouvrirPaquetCoffre,
+    reclamerLancement,
     rangerCoffret,
     acheterCarteDirecte,
     acheterCarteCatalogue,

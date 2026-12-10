@@ -86,7 +86,7 @@ test('Booster : les coffrets sont paginés et la cérémonie reste dans la fenê
   const composant = fs.readFileSync(path.join(ROOT, 'src/games/RpgBoosterOuverture.jsx'), 'utf8');
   assert.match(composant, /Math\.ceil\(cartes\.length \/ 5\)/);
   assert.match(composant, /cartes\.slice\(pageCourante \* 5, pageCourante \* 5 \+ 5\)/);
-  assert.match(composant, /pageCourante \* 5 \+ index < revelees/);
+  assert.match(composant, /indicesReveles\.includes\(pageCourante \* 5 \+ index\)/);
   assert.match(composant, /disabled=\{pageCourante === 0\}/);
   assert.match(composant, /disabled=\{pageCourante >= nombrePages - 1\}/);
   assert.match(composant, /setPage\(0\)/);
