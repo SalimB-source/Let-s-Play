@@ -45,8 +45,9 @@ function duelDeLecon(tutoriel) {
   return duel;
 }
 
-test('le menu propose six leçons — cinq decks et le mot-clé Embuscade — chacune récompensée', () => {
+test('le menu propose sept leçons — anatomie des cartes, cinq decks et le mot-clé Embuscade — chacune récompensée', () => {
   assert.deepEqual(RPG_TUTORIELS.map((tutoriel) => tutoriel.id), [
+    'anatomie-des-cartes',
     'fondations-du-sablier',
     'maree-des-abysses',
     'balance-des-heures',
@@ -55,6 +56,7 @@ test('le menu propose six leçons — cinq decks et le mot-clé Embuscade — ch
     'embuscade-de-la-lune-noire',
   ]);
   assert.deepEqual(RPG_TUTORIELS.map((tutoriel) => tutoriel.deckId), [
+    'veilleurs-du-desert',
     'veilleurs-du-desert',
     'maree-des-abysses',
     'balance-des-heures',
