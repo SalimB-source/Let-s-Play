@@ -68,6 +68,9 @@ const KEEP = new RegExp([
   'button-ghost', 'ticker', 'cta', 'partner-mark-badge', 'messages-bubble.is-mine',
   'delete-account-confirm', 'nav-register', 'filter.active', '\\.play\\b',
   'button-yellow', 'awaited-band',
+  // libellé du bouton lecture posé SUR une vidéo (portraits Dz Game Dev) :
+  // la fenêtre vidéo reste un écran sombre, son jaune de marque aussi.
+  'dzdev-video-play',
   // pastilles de statut pleines : le fond saturé porte l'encre claire
   'sentiment', 'article-views-inline',
   // appels vocaux/vidéo : écran, sombre dans les deux thèmes
