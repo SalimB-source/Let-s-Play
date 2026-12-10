@@ -214,9 +214,10 @@ export function createStoryTowerRuin(model, theme, tourId) {
 /**
  * Le cycle de vie appartient à la vue React : dispose() coupe observateurs,
  * écouteurs, RAF, géométries, textures, matériaux ET contexte WebGL.
- * Un contexte perdu repasse immédiatement à la peinture de repli.
+ * `carte` est réservé au générateur de rendus fixes : pas de décor ni de
+ * particules en fond, image exportable et aucune animation.
  */
-export function mountStoryTowerScene({ host, canvas, tourId, detail = false, detruite = false, onReady = () => {}, onUnavailable = () => {} }) {
+export function mountStoryTowerScene({ host, canvas, tourId, detail = false, detruite = false, carte = false, onReady = () => {}, onUnavailable = () => {} }) {
   const theme = RPG_STORY_TOWER_THEMES[tourId];
   if (!theme) { onUnavailable(); return null; }
   let renderer, model, shadow, motes, ruin, decor;
@@ -293,7 +294,7 @@ export function mountStoryTowerScene({ host, canvas, tourId, detail = false, det
   };
 
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
+    renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power', preserveDrawingBuffer: carte });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.06;
@@ -314,7 +315,7 @@ export function mountStoryTowerScene({ host, canvas, tourId, detail = false, det
     scene.add(shadow);
     // Le décor de fond : sol teinté et silhouettes thématiques derrière la tour.
     // Groupe séparé du modèle, donc jamais rogné par les coupes de la ruine.
-    decor = createStoryTowerDecor(tourId, theme);
+    if (!carte) decor = createStoryTowerDecor(tourId, theme);
     if (decor) scene.add(decor.group);
     if (detruite) {
       // La tour terminée : brisée par trois coupes, noircie, et sa brèche fume.
@@ -331,7 +332,7 @@ export function mountStoryTowerScene({ host, canvas, tourId, detail = false, det
         }
       });
       scene.add(ruin.group);
-    } else {
+    } else if (!carte) {
       motes = makeMotes(theme, tourId === 'tour-du-fjord');
       scene.add(motes);
     }
@@ -361,9 +362,9 @@ export function mountStoryTowerScene({ host, canvas, tourId, detail = false, det
       render();
     };
     const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-    calm = motionQuery?.matches ?? false;
+    calm = carte || (motionQuery?.matches ?? false);
     const motionChanged = () => {
-      calm = motionQuery.matches;
+      calm = carte || motionQuery.matches;
       if (calm) { pointerYaw = pointerTarget = 0; model.rotation.y = BASE_YAW; }
       resume();
     };

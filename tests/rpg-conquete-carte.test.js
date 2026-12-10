@@ -52,3 +52,44 @@ test('atlas : zoom borné à la vue d’ensemble et à la limite haute, même ap
     assert.equal(zoomCarteBorne(1.5, minimum), 1.5);
   }
 });
+
+test('atlas : rendus fixes des douze maquettes et de leurs ruines livrés en WebP', async () => {
+  const { readFile, readdir } = await import('node:fs/promises');
+  const dossier = new URL('../public/sablier-conquete/tours/', import.meta.url);
+  assert.equal((await readdir(dossier)).length, RPG_STORY_TOURS.length * 2);
+  for (const tour of RPG_STORY_TOURS) for (const suffixe of ['', '-ruine']) {
+    const bytes = await readFile(new URL(`${tour.id}${suffixe}.webp`, dossier));
+    assert.equal(bytes.toString('ascii', 0, 4), 'RIFF');
+    assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
+    assert.ok(bytes.length > 1000 && bytes.length < 60000, `${tour.id}${suffixe} : rendu non vide et léger`);
+  }
+  const source = await readFile(new URL('../src/games/RpgConqueteCarte.jsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(source, /RpgStoryTowerPreview|mountStoryTowerScene|<canvas/);
+  assert.match(source, /draggable="false"/);
+});
+
+test('atlas : une tour conquise montre exactement sa maquette en ruine sur la carte et dans la fiche', async () => {
+  const { createServer } = await import('vite');
+  const { default: React } = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'silent' });
+  try {
+    const { default: Carte } = await vite.ssrLoadModule('/src/games/RpgConqueteCarte.jsx');
+    const progression = { etagesVaincus: RPG_STORY_TOURS[0].etages.map(e => e.id) };
+    const avant = structuredClone(progression);
+    const html = renderToStaticMarkup(React.createElement(Carte, { bilan: resumeConquete(progression, {}), selection: RPG_STORY_TOURS[0].id }));
+    const { JSDOM } = await import('jsdom');
+    const dom = new JSDOM(html);
+    try {
+      const doc = dom.window.document;
+      const repere = doc.querySelector('[data-conquete-selection="tour-des-listes"]');
+      assert.ok(repere.classList.contains('is-conquise'));
+      assert.match(repere.querySelector('img').getAttribute('src'), /tour-des-listes-ruine\.webp$/);
+      assert.equal(repere.querySelector('img').getAttribute('src'), doc.querySelector('.rpg-atlas-fiche__visuel img').getAttribute('src'));
+      assert.match(doc.querySelector('[data-conquete-selection="tour-du-souk"] img').getAttribute('src'), /tour-du-souk\.webp$/);
+      assert.equal(doc.querySelectorAll('canvas').length, 0);
+      assert.equal(doc.querySelectorAll('.rpg-atlas-monument').length, RPG_STORY_TOURS.length + 1);
+      assert.deepEqual(progression, avant);
+    } finally { dom.window.close(); }
+  } finally { await vite.close(); }
+});

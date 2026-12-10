@@ -41,6 +41,13 @@ test('atlas en navigateur : tactile, zoom, vue d’ensemble, verrous et ouvertur
         assert.equal(await page.$$eval('[data-conquete-selection]', els => els.length), RPG_STORY_TOURS.length);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${width} : pas de débordement horizontal`);
         assert.ok(await page.$('.rpg-atlas-fiche__visuel > .rpg-atlas-monument'), 'la fiche reste illustrée sans WebGL');
+        await page.waitForFunction(() => [...document.querySelectorAll('.rpg-atlas-monument')].filter(el => el.getBoundingClientRect().top < innerHeight && el.getBoundingClientRect().bottom > 0).every(el => el.complete && el.naturalWidth > 0));
+        assert.equal(await page.$$eval('.rpg-atlas canvas', els => els.length), 0, 'aucune scène ni rotation sur la carte, fiche incluse');
+        assert.equal(await page.$eval('[data-conquete-selection="tour-des-listes"] img', img => new URL(img.src).pathname), '/Let-s-Play/sablier-conquete/tours/tour-des-listes.webp');
+        const sourceFixe = await page.$eval('[data-conquete-selection="tour-des-listes"] img', img => ({ src: img.src, transform: getComputedStyle(img).transform }));
+        await page.hover('[data-conquete-selection="tour-des-listes"]');
+        assert.deepEqual(await page.$eval('[data-conquete-selection="tour-des-listes"] img', img => ({ src: img.src, transform: getComputedStyle(img).transform })), sourceFixe);
+
         const sauvegarde = await page.evaluate(key => localStorage.getItem(key), RPG_STORY_STORAGE_KEY);
         const zoom = () => page.$eval('.rpg-atlas__zoom output', el => parseInt(el.textContent));
         const avantZoom = await zoom();
