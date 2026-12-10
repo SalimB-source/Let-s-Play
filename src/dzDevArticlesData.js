@@ -96,8 +96,8 @@ export const DZ_DEV_ARTICLES = {
     ],
     banner: {
       src: 'images/dz-dev/ahras-studio-banner.jpg',
-      alt: 'Fatma Meheni, fondatrice d’Ahras Studio, interviewée sur le plateau d’AL24 News.',
-      caption: 'Fatma Meheni, fondatrice d’Ahras Studio · AL24 News',
+      alt: 'Fatma Meheni, cofondatrice de Last Lion Studio, tenant le roman Quantum Warriors à la librairie Aïcha, à Paris, aux côtés de l’auteur Red Naks.',
+      caption: 'Fatma Meheni et l’auteur Red Naks, à la rencontre Dzdia autour de Quantum Warriors · Dzdia',
     },
     lead: 'Ahras Studio est un studio algérien de développement et d’édition de jeux vidéo fondé début 2025 par l’entrepreneuse et productrice Fatma Meheni. « C’est tout récent », résumait-elle à L’Expression en avril 2025 : après la télévision, l’incubation franco-algérienne Mawa Hub et un master de game producer à Isart Digital, elle est rentrée chez elle pour éditer des jeux « made in Algeria ». La suite s’écrit aujourd’hui sous une autre bannière : Last Lion Studio.',
     sections: [
