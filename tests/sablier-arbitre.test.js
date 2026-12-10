@@ -16,7 +16,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { cardById, RPG_DECKS_ARCHETYPES } from '../src/games/rpgCards.js';
+import { cardById, rpgValiderDeck, RPG_DECKS_PRECONSTRUITS, RPG_DECKS_ARCHETYPES } from '../src/games/rpgCards.js';
 import { creerArbitre, etatInitial, OUBLIS_AVANT_ABANDON } from '../src/server/sablierArbitre.js';
 import { RPG_PVP_HORLOGES } from '../src/games/rpgPvp.js';
 import { rngSeme } from '../src/games/rpgHasard.js';
@@ -74,7 +74,7 @@ function creerMonde({ collections = {}, amis = [[HOTE, INVITE], [HOTE, AMI]], de
       return amis.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
     },
     async etatSablier(uid) {
-      return etats[uid] ? { collection: etats[uid] } : null;
+      return Array.isArray(etats[uid]) ? { collection: etats[uid] } : etats[uid] ?? null;
     },
   };
   const horloge = { t: Date.parse('2026-10-20T12:00:00Z') };
@@ -747,4 +747,41 @@ test('PvP : le ring du Défi du Jarl prolonge la pause de son activation', async
   monde.horloge.t += 1000;
   const reprise = await api(monde, HOTE, { action: 'jouer', code, seq: coup.seq, intention: { type: 'fin-de-tour' } });
   assert.notEqual(reprise.raison, 'flash-en-cours');
+});
+
+for (const deck of RPG_DECKS_PRECONSTRUITS) test(`Conquête PvP : préconstruit gratuit ${deck.id} accepté aux deux sièges`, async () => {
+  const monde = creerMonde();
+  const { jointure } = await duelEnCours(monde, { deckHote: deck.cardIds, deckInvite: deck.cardIds });
+  assert.equal(jointure.decks.joueur.id, deck.id);
+  assert.equal(jointure.decks.sorcier.id, deck.id);
+  assert.equal(jointure.etat.pvp, true);
+  assert.equal(jointure.etat.lignes, true);
+  assert.equal(jointure.etat.joueur.main.length, 3);
+  assert.equal(jointure.etat.sorcier.main.length, 0);
+  assert.equal(jointure.etat.sorcier.mainCount, 3);
+  assert.equal(jointure.etat.joueur.or, 0);
+  assert.equal(jointure.etat.sorcier.or, 1);
+});
+
+test('Conquête PvP : les copies du deck personnel sont contrôlées depuis la bourse du compte', async () => {
+  const base = RPG_DECKS_PRECONSTRUITS[2].cardIds;
+  let compose;
+  for (const id of base) {
+    const candidat = [...base.slice(1), id];
+    if (id !== base[0] && rpgValiderDeck(candidat).ok
+      && ![...RPG_DECKS_PRECONSTRUITS, ...RPG_DECKS_ARCHETYPES].some(d => [...d.cardIds].sort().join() === [...candidat].sort().join())) {
+      compose = candidat; break;
+    }
+  }
+  assert.ok(compose, 'une liste personnelle valide distincte du catalogue');
+  const cartes = [...new Set(compose)];
+  const monde = creerMonde({ departs: { [HOTE]: { collection: cartes, bourse: { cartes } } } });
+  const refuse = await api(monde, HOTE, { action: 'ouvrir', deck: compose, visibilite: 'lien' });
+  assert.equal(refuse.raison, 'deck-non-possede', 'posséder une carte ne donne pas sa seconde copie');
+  const exemplaires = Object.fromEntries(cartes.map(id => [id, compose.filter(c => c === id).length]));
+  const avecStock = creerMonde({ departs: { [HOTE]: { bourse: { cartes, exemplaires } } } });
+  assert.equal((await api(avecStock, HOTE, { action: 'ouvrir', deck: compose, visibilite: 'lien' })).ok, true,
+    'les cartes et les copies du coffret/Souk rendent le deck jouable même sans ancien champ collection');
+  const ouvert = await api(monde, INVITE, { action: 'ouvrir', deck: base, visibilite: 'lien' });
+  assert.equal((await api(monde, HOTE, { action: 'rejoindre', code: ouvert.code, deck: compose })).raison, 'deck-non-possede');
 });

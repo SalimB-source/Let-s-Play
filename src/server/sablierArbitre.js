@@ -32,9 +32,12 @@ import { nouveauxFlashsCartes, rpgFlashCarteAffichable, RPG_FLASH_CARTE_DUREE } 
  * JSON : `{ ok: true, ... }` ou `{ ok: false, raison, ... }`.
  */
 
-import { rpgValiderDeck, RPG_DECKS_ARCHETYPES } from '../games/rpgCards.js';
+import { rpgValiderDeck, RPG_DECKS_ARCHETYPES, RPG_DECKS_PRECONSTRUITS } from '../games/rpgCards.js';
 import { rpgNouveauDuel, rpgDemarrerManaEssai, rpgCartesRenfortChoisi, rpgChoisirBloqueurs } from '../games/rpgDuel.js';
 import { RPG_MODE_MANA_ESSAI } from '../games/rpgManaEssai.js';
+import { collectionJoueur } from '../games/rpgCollection.js';
+import { exemplairesDuPortefeuille } from '../games/rpgCredits.js';
+import { rpgValiderDeckMaison } from '../games/rpgDeckBuilder.js';
 import { rngSeme } from '../games/rpgHasard.js';
 import {
   RPG_PVP_HORLOGES,
@@ -129,7 +132,7 @@ function memeDeck(a, b) {
  */
 function infoDeckPublic(deckIds, couleursFallback = []) {
   if (!Array.isArray(deckIds)) return null;
-  const catalogue = RPG_DECKS_ARCHETYPES.find((candidat) => memeDeck(candidat.cardIds, deckIds));
+  const catalogue = [...RPG_DECKS_PRECONSTRUITS, ...RPG_DECKS_ARCHETYPES].find((candidat) => memeDeck(candidat.cardIds, deckIds));
   if (catalogue) {
     return {
       id: catalogue.id,
@@ -220,20 +223,23 @@ export function creerArbitre({
   }
 
   /**
-   * Le deck est-il jouable ici ? Format d'abord (`rpgValiderDeck` : 30 cartes,
-   * 1–2 couleurs, limites d'exemplaires), puis **possession** : un deck du
-   * répertoire (archétypes d'entraînement, celui du sorcier, des leçons) est
-   * ouvert à tous, un deck du joueur — le seul qui existe depuis les coffrets —
-   * exige que chaque carte soit dans la collection du compte
-   * (`rpg_sablier_progress.state.collection`).
+   * Même catalogue gratuit et mêmes quotas de possession qu'en Conquête.
+   * Les archétypes restent reconnus pour les invitations historiques.
+   * La collection et le stock proviennent du compte, jamais de la requête.
    */
   async function deckAutorise(uid, deck) {
     if (!rpgValiderDeck(deck).ok) return { ok: false, raison: 'deck-invalide' };
-    if (RPG_DECKS_ARCHETYPES.some((catalogue) => memeDeck(catalogue.cardIds, deck))) return { ok: true };
+    if ([...RPG_DECKS_PRECONSTRUITS, ...RPG_DECKS_ARCHETYPES].some((catalogue) => memeDeck(catalogue.cardIds, deck))) return { ok: true };
     const etat = await magasin.etatSablier(uid);
-    const collection = new Set(Array.isArray(etat?.collection) ? etat.collection : []);
-    if (!collection.size) return { ok: false, raison: 'deck-non-possede' };
-    return deck.every((id) => collection.has(id))
+    if (!etat) return { ok: false, raison: 'deck-non-possede' };
+    const collection = collectionJoueur({
+      acquis: etat.acquis ?? { cartes: [] },
+      distante: etat.collection ?? [],
+      souk: etat.bourse?.cartes ?? [],
+      // Le compte synchronise déjà les cartes du coffret dans la bourse.
+      coffret: null,
+    });
+    return rpgValiderDeckMaison(deck, collection, exemplairesDuPortefeuille(etat.bourse)).ok
       ? { ok: true }
       : { ok: false, raison: 'deck-non-possede' };
   }

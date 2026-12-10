@@ -49,25 +49,13 @@ test('le bouton Retour de l’APK remonte les écrans du Sablier et reste au men
     await act(async () => dom.window.letsPlayGameBack());
     assert.ok(document.querySelector('.rpg-mode-menu--jouer'), 'Retour au menu ne quitte pas le jeu');
     assert.ok(document.querySelector('.rpg-battle.is-immersive'));
-    const lancerMoba = document.querySelector('[aria-label="Jouer à MOBA — contre l’IA (BETA)"]');
-    assert.ok(lancerMoba);
-    await act(async () => lancerMoba.click());
-    assert.ok(document.querySelector('.rpg-battle--moba'));
-    const commencer = [...document.querySelectorAll('.moba__setup-actions button')]
-      .find((element) => element.textContent.includes('Commencer le duel'));
-    assert.ok(commencer);
-    await act(async () => commencer.click());
-    assert.ok(document.querySelector('.moba__mulligan-overlay'));
-    await act(async () => dom.window.letsPlayGameBack());
-    assert.ok(document.querySelector('.moba__quit-modal'), 'Retour demande confirmation pendant une partie');
-    await act(async () => dom.window.letsPlayGameBack());
-    assert.equal(document.querySelector('.moba__quit-modal'), null, 'Retour ferme la confirmation');
-    await act(async () => dom.window.letsPlayGameBack());
-    const quitter = [...document.querySelectorAll('.moba__quit-modal button')]
-      .find((element) => element.textContent.includes('Quitter sans sauvegarder'));
-    assert.ok(quitter);
-    await act(async () => quitter.click());
-    assert.ok(document.querySelector('.rpg-mode-menu--jouer'), 'Quitter le MOBA revient au menu du jeu');
+    const pvp = document.querySelector('a.rpg-menu-button--en-ligne');
+    assert.ok(pvp, 'le PvP est proposé à la place du MOBA');
+    assert.ok(pvp.href.endsWith('/jeu/sablier-de-bab-el/defi'));
+    assert.match(pvp.textContent, /PvP/);
+    assert.equal(document.querySelector('[href="#moba"]'), null);
+    assert.equal(document.querySelector('.rpg-battle--moba'), null);
+
   } finally {
     if (root) await act(async () => root.unmount());
     await vite.close();

@@ -79,23 +79,21 @@ test('trois bannières illustrées avec appel à jouer', () => {
     'les trois modes restent des enfants directs de la pile');
 });
 
-test('la vignette MOBA présente la carte et le badge BETA, sans changer le mode en ligne', () => {
-  assert.match(grilleModesSeulement, /src=\{isOnlineModeEnabled\(\) \? cardArt\('bouchra-guerriere-des-cretes'\) : `\$\{import\.meta\.env\.BASE_URL\}sablier-moba\/champ-trois-voies-rapprochees\.webp`\}/);
-  assert.match(grilleModesSeulement, /!isOnlineModeEnabled\(\) && <span className="rpg-mode-carte__beta" aria-hidden="true">BETA<\/span>/);
-  assert.match(grilleModesSeulement, /Jouer à MOBA — contre l’IA \(BETA\)/);
-  assert.match(battleCss, /\.rpg-mode-carte__beta\s*\{[^}]*position:\s*absolute;[^}]*top:\s*6px;[^}]*left:\s*7px;/s);
-  assert.match(battleCss, /\.rpg-mode-carte--moba \.rpg-mode-carte__texte\s*\{[^}]*padding-left:\s*60px;/s);
-  const image = readFileSync(new URL('../public/sablier-moba/champ-trois-voies-rapprochees.webp', import.meta.url));
-  assert.equal(image.toString('ascii', 8, 12), 'WEBP');
+test('le PvP remplace le MOBA à l’accueil sans supprimer son moteur', () => {
+  assert.match(grilleModesSeulement, /src=\{cardArt\('bouchra-guerriere-des-cretes'\)\}/);
+  assert.doesNotMatch(grilleModesSeulement, /MOBA|#moba|onChangeScreen\('moba'\)/);
+  assert.match(grilleModesSeulement, /PvP ·/);
+  assert.match(grilleModesSeulement, /Bientôt disponible · règles de Conquête/);
+  assert.match(page, /<RpgMobaBoard/);
 });
 
-test('la carte centrale ouvre l’essai MOBA local quand le mode en ligne est désactivé', () => {
+test('la carte centrale mène toujours au salon PvP', () => {
   assert.equal((grilleModesSeulement.match(/className="rpg-mode-carte__jouer"/g) ?? []).length, 3, 'chaque mode possède un appel Jouer');
-  for (const label of ['Jouer au mode histoire', 'Jouer à MOBA — contre l’IA', 'Jouer en Conquête']) {
+  for (const label of ['Jouer au mode histoire', 'Jouer en Conquête']) {
     assert.ok(grilleModesSeulement.includes(label), `commande accessible : ${label}`);
   }
-  assert.match(grilleModesSeulement, /isOnlineModeEnabled\(\) \? onlineText\.onlineDuel : 'MOBA'/);
-  assert.match(grilleModesSeulement, /onChangeScreen\('moba'\)/);
+  assert.match(grilleModesSeulement, /PvP · \{onlineText\.onlineDuel\}/);
+  assert.match(grilleModesSeulement, /href=\{`\$\{import\.meta\.env\.BASE_URL\}jeu\/sablier-de-bab-el\/defi`\}/);
   assert.match(grilleModesSeulement, /onlineText\.playDuel/);
   for (const id of ['mode-histoire-description', 'mode-ligne-description', 'mode-conquete-description']) {
     assert.ok(grilleModesSeulement.includes(`aria-describedby="${id}"`));

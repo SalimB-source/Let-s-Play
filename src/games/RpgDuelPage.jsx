@@ -1,3 +1,4 @@
+import { rpgPvpZoneArbitre } from './rpgPvp.js';
 import RpgProjectileCombat from './RpgProjectileCombat.jsx';
 import RpgEffetArmeIcon from './RpgEffetArmeIcon.jsx';
 import RpgReponseAttaque from './RpgReponseAttaque.jsx';
@@ -5755,28 +5756,21 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                   </span>
                 </button>
                 <a
-                  className={`rpg-mode-carte rpg-menu-button rpg-menu-button--en-ligne${!isOnlineModeEnabled() ? ' rpg-mode-carte--moba' : ''}`}
-                  aria-label={!isOnlineModeEnabled() ? 'Jouer à MOBA — contre l’IA (BETA)' : onlineText.playDuel}
+                  className={`rpg-mode-carte rpg-menu-button rpg-menu-button--en-ligne${!isOnlineModeEnabled() ? ' is-locked' : ''}`}
+                  aria-label={onlineText.playDuel}
                   aria-describedby="mode-ligne-description"
                   style={{ '--art-pos': '50% 24%' }}
-                  href={isOnlineModeEnabled() ? `${import.meta.env.BASE_URL}jeu/sablier-de-bab-el/defi` : '#moba'}
-                  onClick={(e) => {
-                    play('select');
-                    if (!isOnlineModeEnabled()) {
-                      e.preventDefault();
-                      onChangeScreen('moba');
-                    }
-                  }}
+                  href={`${import.meta.env.BASE_URL}jeu/sablier-de-bab-el/defi`}
+                  onClick={() => play('select')}
                 >
-                  <img className="rpg-mode-carte__art" src={isOnlineModeEnabled() ? cardArt('bouchra-guerriere-des-cretes') : `${import.meta.env.BASE_URL}sablier-moba/champ-trois-voies-rapprochees.webp`} alt="" aria-hidden="true" />
-                  {!isOnlineModeEnabled() && <span className="rpg-mode-carte__beta" aria-hidden="true">BETA</span>}
+                  <img className="rpg-mode-carte__art" src={cardArt('bouchra-guerriere-des-cretes')} alt="" aria-hidden="true" />
                   <span className="rpg-mode-carte__texte rpg-menu-button__text">
                     <span className="rpg-mode-carte__infos">
                       <strong>
-                        {isOnlineModeEnabled() ? onlineText.onlineDuel : 'MOBA'} {!isOnlineModeEnabled() && <span className="rpg-soon-badge">Solo · IA</span>}
+                        PvP · {onlineText.onlineDuel}
                         {isOnlineModeEnabled() && <span className="rpg-menu-button__live" aria-hidden="true" />}
                       </strong>
-                      <span id="mode-ligne-description" className="rpg-mode-carte__description">{!isOnlineModeEnabled() ? 'Contre l’IA · trois voies · cartes limitées' : 'Défiez un autre joueur'}</span>
+                      <span id="mode-ligne-description" className="rpg-mode-carte__description">{isOnlineModeEnabled() ? 'Les règles de Conquête · contre un joueur' : 'Bientôt disponible · règles de Conquête'}</span>
                     </span>
                     <span className="rpg-mode-carte__jouer" aria-hidden="true">Jouer <span>→</span></span>
                   </span>
@@ -7690,10 +7684,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // obéit au joueur qui a choisi une table chez lui.
   useEffect(() => {
     if (!modePvp || !pvp?.vue) return;
-    const deckJ = (pvp.decks?.joueur?.id ? RPG_DECKS_ARCHETYPES.find((d) => d.id === pvp.decks.joueur.id) : null)
+    const deckJ = (pvp.decks?.joueur?.id ? [...RPG_DECKS_PRECONSTRUITS, ...RPG_DECKS_ARCHETYPES].find((d) => d.id === pvp.decks.joueur.id) : null)
       ?? (pvp.decks?.joueur?.cardIds?.length ? { id: pvp.decks.joueur.id ?? 'pvp-joueur', elements: pvp.vue.joueur?.couleurs, cardIds: pvp.decks.joueur.cardIds } : null)
       ?? (pvp.vue.joueur?.couleurs?.length ? { id: 'pvp-joueur', elements: pvp.vue.joueur.couleurs, cardIds: [] } : null);
-    const deckS = (pvp.decks?.sorcier?.id ? RPG_DECKS_ARCHETYPES.find((d) => d.id === pvp.decks.sorcier.id) : null)
+    const deckS = (pvp.decks?.sorcier?.id ? [...RPG_DECKS_PRECONSTRUITS, ...RPG_DECKS_ARCHETYPES].find((d) => d.id === pvp.decks.sorcier.id) : null)
       ?? (pvp.decks?.sorcier?.cardIds?.length ? { id: pvp.decks.sorcier.id ?? 'pvp-sorcier', elements: pvp.vue.sorcier?.couleurs, cardIds: pvp.decks.sorcier.cardIds } : null)
       ?? (pvp.vue.sorcier?.couleurs?.length ? { id: 'pvp-sorcier', elements: pvp.vue.sorcier.couleurs, cardIds: [] } : null);
     const plateaux = resoudrePlateauxDuDuel({
@@ -10676,7 +10670,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const cibleTutoriel = (nom) => Boolean(tutorielActif
     && etapeTutoriel?.target?.includes(`data-tutorial-target="${nom}"`));
   const deckPvpJoueur = modePvp
-    ? (RPG_DECKS_ARCHETYPES.find((deck) => deck.id === pvp?.decks?.joueur?.id)
+    ? ([...RPG_DECKS_PRECONSTRUITS, ...RPG_DECKS_ARCHETYPES].find((deck) => deck.id === pvp?.decks?.joueur?.id)
       // Une reconnexion à une table déjà lancée n'a pas nécessairement de
       // deck local ni de couleurs publiques : le plateau reste jouable sans
       // attendre l'accueil ou inventer un deck dans la collection du joueur.
@@ -10688,7 +10682,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       })
     : null;
   const deckPvpAdverse = modePvp
-    ? (RPG_DECKS_ARCHETYPES.find((deck) => deck.id === pvp?.decks?.sorcier?.id)
+    ? ([...RPG_DECKS_PRECONSTRUITS, ...RPG_DECKS_ARCHETYPES].find((deck) => deck.id === pvp?.decks?.sorcier?.id)
       ?? (duel.sorcier.couleurs?.length ? {
         id: 'pvp-sorcier',
         name: pvp?.decks?.sorcier?.name ?? 'Deck adverse',
@@ -12274,7 +12268,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         carteId,
         cibleId: cibleEffective ?? null,
         cibleAllieeId: cibleAllieeId ?? null,
-        ...(zone ? { zone } : {}),
+        ...(zone ? { zone: rpgPvpZoneArbitre(zone, pvp?.siege) } : {}),
       });
     }
     // Le sort a-t-il été lancé ? Le Souk n'est prévenu qu'après `force()`.
@@ -12966,8 +12960,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     if (res.ok) {
       // L'invité voit son siège comme « joueur », alors que l'arbitre le
       // connaît comme « sorcier » : convertir le camp de l'ancre uniquement.
-      const zoneArbitre = zone && modePvp && pvp?.siege === 'sorcier' && zone.camp
-        ? { ...zone, camp: zone.camp === 'joueur' ? 'sorcier' : 'joueur' } : zone;
+      const zoneArbitre = rpgPvpZoneArbitre(zone, pvp?.siege);
       if (modePvp) void envoyerIntentionPvp({ type: 'activer', capacite: true, entiteId: sourceId, zone: zoneArbitre ?? null });
       conserverAnnulation(etatAvantAction);
       if (res.activationDifferee) activationDiffereeRef.current = { duel, avant: champAvantAction, debut: debutJournalDestructions, flashId: duel.flashCarteSeq, vu: false, son: 'sort' };
