@@ -27,7 +27,7 @@ test('Souk : le booster est nettement agrandi et ne rétrécit pas quand le sold
   assert.ok(maxPx >= 340, `largeur maximale du booster agrandie (${maxPx}px >= 340px, contre 240px avant)`);
   assert.match(paquet, /--pw:\s*min\(clamp\([^;]+88cqw\)/, 'le sachet est borné par la largeur disponible');
   const grille = blocRegle(soukCss, /(?:^|\n)\.rpg-souk__rayons\s*\{([^}]*)\}/);
-  assert.match(grille, /grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/, 'deux grands boosters par rangée sur ordinateur');
+  assert.match(grille, /grid-template-columns:\s*minmax\(0,\s*1fr\)/, 'un seul booster par rangée, aussi sur ordinateur');
 
   const matchEpaisseur = paquet.match(/--pd:\s*calc\(var\(--pw\)\s*\*\s*(0?\.\d+)\)/);
   assert.ok(matchEpaisseur, '.rpg-souk__paquet définit son épaisseur 3D --pd proportionnelle à --pw');

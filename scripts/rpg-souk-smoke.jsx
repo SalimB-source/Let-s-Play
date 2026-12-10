@@ -178,8 +178,8 @@ export async function checkRpgSoukEcran(assert) {
   try {
     await act(async () => rendre(root));
 
-    // Le carrousel mobile garde exactement un booster sélectionné et boucle.
-    const rayonActif = () => conteneur.querySelectorAll('.rpg-souk__rayon.is-mobile-active');
+    // Le carrousel garde exactement un booster visible sur tous les écrans et boucle.
+    const rayonActif = () => conteneur.querySelectorAll('.rpg-souk__rayon:not([hidden])');
     assert.equal(rayonActif().length, 1);
     assert.equal(rayonActif()[0].dataset.soukRayon, RAYONS[0].id);
     await act(async () => conteneur.querySelector('[aria-label="Booster suivant"]').click());
