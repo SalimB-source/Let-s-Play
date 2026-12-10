@@ -107,7 +107,6 @@ export default function DzDev() {
           <p className="eyebrow"><span className="live-dot" /> SCÈNE ALGÉRIENNE / INDEX OUVERT</p>
           <h1>DZ <em>GAME DEV</em></h1>
           <p className="dzdev-hero-dek">Les studios, créateurs et communautés algériens du jeu vidéo, répertoriés au fil des portraits.</p>
-          <a className="button button-yellow" href="#annuaire">Parcourir les portraits <Arrow /></a>
         </div>
         <div className="dzdev-hero-index" aria-label={`${ACTORS.length} acteurs référencés`}>
           <span>ACTEURS RÉFÉRENCÉS</span>
