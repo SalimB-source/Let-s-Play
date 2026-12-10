@@ -664,7 +664,7 @@ export const RPG_CREATURE_CARDS = [
     flavor: 'La piqûre est brève ; le désert prend son temps.',
   },
   {
-    id: 'manticore-des-dunes', distance: true, name: 'Manticore des dunes',
+    id: 'manticore-des-dunes', name: 'Manticore des dunes',
     element: 'sable', cost: 6, atk: 3, def: 6, rarity: 'rare',
     typeLine: 'Créature — Manticore', art: 'manticore-des-dunes',
     defenseur: true,
@@ -2897,7 +2897,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
     donne: { infiltration: true },
     lien: { ancre: 'tin-hinan', bonus: { atk: 3, def: 1 } },
     text: 'Arme (Mêlée) — Le porteur gagne +2/+1 et Infiltration. Avec Tin Hinan, mère des pistes en jeu : +3/+1 au lieu de +2/+1.',
-    flavor: 'Une lame droite pour les pistes qui ne pardonnent pas.',
+    flavor: 'Une lame sinueuse pour les pistes qui ne pardonnent pas.',
   },
   {
     id: 'baton-des-citernes',

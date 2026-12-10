@@ -6,11 +6,11 @@ import { estDefenseur } from '../src/games/rpgDefenseur.js';
 import { rpgNouveauDuel, rpgJouerCreature } from '../src/games/rpgDuel.js';
 
 const ID = 'lestrygon-lanceur-de-rocs';
-test('Lestrygon lanceur de rocs : Défenseur sans changer les statistiques ni l’arrivée', () => {
+test('Lestrygon lanceur de rocs : 4/2, à distance et Défenseur, sans changer l’arrivée', () => {
   const carte = cardById(ID);
   assert.equal(carte.defenseur, true);
   assert.equal(carte.distance, true);
-  assert.deepEqual([carte.cost, carte.atk, carte.def], [4, 5, 5]);
+  assert.deepEqual([carte.cost, carte.atk, carte.def], [4, 4, 2]);
   assert.deepEqual(carte.arrivee, { type: 'detruire-site-legendaire' });
   assert.match(carte.text, /Défenseur/);
   assert.equal(pastillesPourCarte(carte).filter(p => p.cle === 'defenseur').length, 1);
@@ -23,5 +23,6 @@ for (const cote of ['joueur', 'sorcier']) test(`${cote} : le Lestrygon entre en 
   assert.ok(resultat.ok, JSON.stringify(resultat));
   assert.equal(resultat.entite.defenseur, true);
   assert.equal(resultat.entite.distance, true);
+  assert.deepEqual([resultat.entite.atk, resultat.entite.pvMax, resultat.entite.pv], [4, 2, 2]);
   assert.equal(estDefenseur(JSON.parse(JSON.stringify(resultat.entite))), true);
 });

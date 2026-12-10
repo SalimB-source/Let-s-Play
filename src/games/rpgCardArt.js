@@ -207,7 +207,7 @@ const CARD_ART_CACHE_VERSIONS = {
   'manticore-des-dunes': 'sable-manticore-poison-v1',
   'tour-de-sable': 'tours-souls-2026-v1',
   'pourfendeur-des-djinns': 'pourfendeur-nuit-v2',
-  'tislit-des-aures': 'sable-souls-desore-v3',
+  'tislit-des-aures': 'tislit-tir-fleche-v1',
   'cavalier-amazigh-du-desert': 'sable-souls-desore-v3',
   'amayas-du-hoggar': 'sable-souls-desore-v3',
   'faussoyeur-des-dunes': 'sable-souls-desore-v3',
@@ -242,7 +242,7 @@ const CARD_ART_CACHE_VERSIONS = {
   'chien-du-guet': 'sable-souls-desore-v3',
   // Équipements : la refonte portée remplace progressivement les objets flottants.
   'grappin-d-abordage': 'equipements-ombres-v1',
-  'takouba-des-pistes': 'equipements-ombres-v1',
+  'takouba-des-pistes': 'takouba-sabre-brumes-v1',
   'sandales-de-tislit': 'equipements-ombres-v1',
   'cuirasse-de-sel': 'equipements-ombres-v1',
   'javelot-du-beffroi': 'equipements-ombres-v1',

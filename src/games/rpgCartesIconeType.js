@@ -23,9 +23,8 @@ const SANS_ARME_VISIBLE = new Set([
   // Le feuillet et le nom lu à voix haute.
   'scribe-des-feuillets',
   'lecteur-du-dernier-nom',
-  // Les ailes du Tengu, la queue de la Manticore.
+  // Les ailes du Tengu. La Manticore combat désormais en mêlée.
   'tengu-du-mont-ardent',
-  'manticore-des-dunes',
   // La pique du Tercio est d' melee : rien ne tire dans la peinture.
   'tercio-de-cuivre',
   // Le guet, le glas et la lanterne : rien qu'un cri qui porte.
