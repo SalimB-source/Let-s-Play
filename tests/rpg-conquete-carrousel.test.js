@@ -123,7 +123,7 @@ for (const mobile of [false, true]) test(`Conquête ${mobile ? 'mobile' : 'PC'} 
       await cliquer(container.querySelector('[aria-label="Zoomer la carte"]'));
       assert.match(container.querySelector('.rpg-atlas__zoom output').textContent, /120/);
       await cliquer(container.querySelector('[aria-label="Afficher la liste des tours"]'));
-      assert.ok(container.querySelector('.rpg-atlas__viewport').hidden);
+      assert.equal(container.querySelector('.rpg-atlas__viewport').hidden, false, 'la liste flotte au-dessus du terrain plein écran');
       assert.equal(container.querySelectorAll('.rpg-atlas__liste button').length, RPG_STORY_TOURS.length);
       await cliquer(container.querySelector('[aria-label="Afficher la carte"]'));
       assert.equal(container.querySelector('.rpg-atlas__viewport').hidden, false);

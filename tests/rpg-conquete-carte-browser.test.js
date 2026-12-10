@@ -25,7 +25,7 @@ test('atlas en navigateur : tactile, zoom, vue d’ensemble, verrous et ouvertur
     await serveur.listen();
     const port = serveur.httpServer.address().port;
     browser = await puppeteer.launch({ executablePath: process.env.PUPPETEER_EXECUTABLE_PATH ?? await chromium.executablePath(), args: [...chromium.args, '--disable-webgl'], headless: true });
-    for (const [width, height] of [[1440, 1000], [390, 844], [844, 390]]) {
+    for (const [width, height] of [[1440, 1000], [390, 844], [320, 568], [844, 390]]) {
       const page = await browser.newPage();
       try {
         const erreurs = []; page.on('pageerror', e => erreurs.push(e.message));
@@ -38,6 +38,18 @@ test('atlas en navigateur : tactile, zoom, vue d’ensemble, verrous et ouvertur
         await page.$eval('[aria-label="Jouer en Conquête"]', b => b.click());
         await page.waitForSelector('.rpg-atlas');
         await page.waitForFunction(() => document.querySelector('.rpg-atlas__viewport').clientWidth > 0);
+        const ecran = await page.$eval('.rpg-atlas__viewport', el => el.getBoundingClientRect().toJSON());
+        assert.equal(ecran.x, 0, 'carte bord à bord à gauche');
+        assert.equal(ecran.y, 0, 'carte bord à bord en haut');
+        assert.equal(ecran.width, width, 'la carte prend toute la largeur');
+        assert.equal(ecran.height, height, 'la carte prend toute la hauteur');
+        assert.equal(await page.$eval('.rpg-atlas-fiche', el => el.hidden), true, 'aucune fiche ne masque la carte au départ');
+        await page.focus('[aria-label="Voir toute la carte"]'); await page.keyboard.press('Tab');
+        assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Retour au menu', 'le focus reste dans la carte immersive');
+        await page.keyboard.down('Shift'); await page.keyboard.press('Tab'); await page.keyboard.up('Shift');
+        assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Voir toute la carte');
+
+
         assert.equal(await page.$$eval('[data-conquete-selection]', els => els.length), RPG_STORY_TOURS.length);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${width} : pas de débordement horizontal`);
         assert.ok(await page.$('.rpg-atlas-fiche__visuel > .rpg-atlas-monument'), 'la fiche reste illustrée sans WebGL');
@@ -61,6 +73,11 @@ test('atlas en navigateur : tactile, zoom, vue d’ensemble, verrous et ouvertur
         const avantZoom = await zoom();
         await page.$eval('[aria-label="Zoomer la carte"]', b => b.click());
         assert.ok(await zoom() > avantZoom);
+        const avantMolette = await zoom();
+        await page.mouse.move(width * .45, height * .45);
+        await page.mouse.wheel({deltaY: -100});
+        await page.waitForFunction(avant => parseInt(document.querySelector('.rpg-atlas__zoom output').textContent) > avant, {}, avantMolette);
+
         await page.$eval('[aria-label="Voir toute la carte"]', b => b.click());
         assert.equal(await page.$eval('[aria-label="Dézoomer la carte"]', b => b.disabled), true);
         await page.$eval('[aria-label="Recentrer sur mon ascension"]', b => b.click());
@@ -129,10 +146,7 @@ test('atlas en navigateur : tactile, zoom, vue d’ensemble, verrous et ouvertur
         if (width < 900) {
           await page.touchscreen.tap(repere.x, repere.y);
 
-          await page.waitForFunction(() => {
-            const r = document.querySelector('.rpg-atlas-fiche').getBoundingClientRect();
-            return r.top >= 70 && r.top < 130;
-          });
+          await page.waitForFunction(() => !document.querySelector('.rpg-atlas-fiche').hidden);
           assert.equal(await page.$('.rpg-story__detail'), null, 'toucher le repère consulte sans lancer le duel');
           await page.$eval('.rpg-atlas-fiche__retour', b => b.click());
           assert.equal(await page.evaluate(() => document.activeElement.classList.contains('rpg-atlas__viewport')), true);
@@ -146,6 +160,16 @@ test('atlas en navigateur : tactile, zoom, vue d’ensemble, verrous et ouvertur
         await page.$eval('.rpg-story__back', b => b.click());
         await page.waitForSelector('.rpg-atlas');
         assert.equal(await page.$eval('.rpg-atlas-fiche__jouer', b => b.dataset.tour), RPG_STORY_TOURS[0].id);
+        await page.$eval('[aria-label="Réduire la carte"]', b => b.click());
+        assert.equal(await page.$('.rpg-atlas--plein-ecran'), null);
+        assert.ok(await page.$('.rpg-story__reset'), 'gestion de progression toujours accessible en vue réduite');
+        await page.$eval('[aria-label="Agrandir la carte"]', b => b.click());
+        assert.ok(await page.$('.rpg-atlas--plein-ecran'));
+        await page.focus('.rpg-atlas__viewport'); await page.keyboard.press('Escape');
+        await page.waitForSelector('[aria-label="Jouer en Conquête"]');
+        assert.equal(await page.$('.rpg-atlas--plein-ecran'), null);
+        assert.notEqual(await page.evaluate(() => document.body.style.overflow), 'hidden', 'verrou de scroll nettoyé');
+
         assert.deepEqual(erreurs, [], `${width} : pas d’erreur JavaScript`);
       } finally { await page.close(); }
     }
