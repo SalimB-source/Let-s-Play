@@ -73,9 +73,9 @@ const ACTORS = [
     description:
       'Communauté étudiante de l’USTHB et organisatrice de l’Algeria Game Challenge — formation et mise en réseau des jeunes créateurs.',
     image: `${base}images/dz-dev/micro-club-agc.jpg`,
-    imageAlt: 'Bannière de l’Algeria Game Challenge, organisée par Micro Club / AGC à l’USTHB',
-    href: 'http://microclub.info',
-    linkLabel: 'VISITER LE SITE',
+    imageAlt: 'Affiche de l’Algeria Game Challenge 16, le concours de jeux vidéo du Micro Club à l’USTHB',
+    to: '/dz-dev/micro-club',
+    linkLabel: 'LIRE LE PORTRAIT',
   },
   {
     name: 'RewindScape — Nidal',

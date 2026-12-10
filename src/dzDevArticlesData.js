@@ -11,7 +11,7 @@
  * Play…) — aucune citation inventée.
  */
 
-export const DZ_DEV_ARTICLE_ORDER = ['hicosoft', 'jana-games', 'ahras-studio', 'xerise', 'dztfix', 'rewindscape'];
+export const DZ_DEV_ARTICLE_ORDER = ['hicosoft', 'jana-games', 'ahras-studio', 'xerise', 'dztfix', 'rewindscape', 'micro-club'];
 
 export const DZ_DEV_ARTICLE_META = {
   hicosoft: { num: '01', label: 'HicoSoft Studio', path: '/dz-dev/hicosoft' },
@@ -20,6 +20,7 @@ export const DZ_DEV_ARTICLE_META = {
   xerise: { num: '04', label: 'Xerise', path: '/dz-dev/xerise' },
   dztfix: { num: '05', label: 'Dztfix Studio', path: '/dz-dev/dztfix' },
   rewindscape: { num: '06', label: 'RewindScape', path: '/dz-dev/rewindscape' },
+  'micro-club': { num: '07', label: 'Micro Club / AGC', path: '/dz-dev/micro-club' },
 };
 
 /** Portrait qui suit celui donné dans l’ordre de lecture, ou null. */
@@ -290,6 +291,77 @@ export const DZ_DEV_ARTICLES = {
         links: [
           { href: 'https://evil-nidal.itch.io/rewindscape-out-of-tracking', label: 'Télécharger sur itch.io' },
           { href: 'https://www.youtube.com/watch?v=nFb-3BgCTh8', label: 'Voir la vidéo sur YouTube' },
+        ],
+      },
+    ],
+  },
+
+  'micro-club': {
+    eyebrow: 'COMMUNAUTÉ & GAME JAM · USTHB, ALGER',
+    titleA: 'MICRO',
+    titleB: 'CLUB.',
+    dek: 'Le premier club scientifique d’Algérie (1985) a inventé l’Algeria Game Challenge en 2011 — et n’a plus jamais lâché la scène du jeu vidéo étudiant.',
+    facts: [
+      { label: 'Fondé', value: '5 mars 1985' },
+      { label: 'Siège', value: 'USTHB, Bab Ezzouar' },
+      { label: 'Statut', value: 'Club scientifique étudiant' },
+      { label: 'Événements', value: '80 organisés' },
+      { label: 'AGC', value: 'Depuis 2011' },
+    ],
+    banner: {
+      src: 'images/dz-dev/micro-club-agc-banner.jpg',
+      alt: 'Affiche de l’Algeria Game Challenge 15, édition spéciale « jeux sur mobile », organisée par le Micro Club de l’USTHB.',
+      caption: 'AGC 15, édition spéciale jeux sur mobile · microclub.info',
+    },
+    lead: 'Le Micro Club n’est pas un studio : c’est une institution. Fondé le 5 mars 1985 à l’Université des sciences et de la technologie Houari Boumediene (USTHB) de Bab Ezzouar, à Alger, il revendique le titre de premier club scientifique d’Algérie — et le site du club rappelle qu’il a été reconnu « meilleur club » par le président de la République en 2024. De cette longévité est née une filiation : la plupart des créateurs de jeux vidéo algériens d’aujourd’hui sont passés, un jour, par une salle du Micro Club.',
+    sections: [
+      {
+        kicker: 'LE CLUB',
+        titleA: 'SAVOIR,',
+        titleB: 'TRANSMETTRE.',
+        paragraphs: [
+          'Association à but non lucratif animée par des étudiants bénévoles, le Micro Club s’est donné une mission simple : rendre l’informatique accessible et enthousiasmante. Le club revendique aujourd’hui 80 événements, 188 ateliers et 31 formations à son actif.',
+          'Trois sections structurent son activité : IT (intelligence artificielle, cybersécurité, développement web et mobile), Game Dev (programmation de jeux, design 2D et 3D, projets collaboratifs) et Robotics (conception, construction et programmation de robots). Huit départements — design, marketing, développement, communication, multimédia, relations extérieures, ressources humaines et logistique — font tourner la machine.',
+        ],
+        links: [{ href: 'http://microclub.info', label: 'Voir le site du Micro Club' }],
+      },
+      {
+        kicker: 'L’AGC',
+        titleA: 'LE CONCOURS',
+        titleB: 'QUI A TOUT LANCÉ.',
+        paragraphs: [
+          'Tout commence en 2010 : de jeunes membres du Micro Club, passionnés de développement, veulent offrir une scène à la communauté naissante. Microsoft, alors partenaire du club, met à disposition son framework XNA — la compétition s’appellera donc XNA Game Challenge, et sa première édition se tient en avril 2011. La presse algérienne en parle comme d’une première nationale, avec Xbox 360, Kinect et comptes BizSpark à la clé.',
+          'Le concours deviendra l’Algeria Game Challenge (AGC). À partir de 2012–2013, le règlement s’ouvre à tous les outils — y compris open source — et le concours quitte le seul giron Microsoft. Les équipes de 2 à 5 personnes y développent un prototype, le présentent au public, et le club y ajoute conférences, ateliers et rencontres avec les studios.',
+          'AGC en est aujourd’hui à sa dixième édition (« AGC X »). L’ambition affichée sur la page du concours dépasse le simple prix : présenter le potentiel des développeurs algériens, faire découvrir le métier, structurer la communauté, soutenir les studios émergents et ouvrir la voie aux investisseurs.',
+        ],
+        links: [
+          { href: 'https://algeria-game-challenge.itch.io/', label: 'Page du concours AGC sur itch.io' },
+          { href: 'https://www.itmag.dz/2011/02/24/les-inscriptions-sont-ouvertes-depuis-novembre-2010-xna-game-challenge-pour-la-premiere-fois-en-algerie/', label: 'L’annonce du XNA Game Challenge en 2011 (ITMag)' },
+        ],
+      },
+      {
+        kicker: 'LES JEUX',
+        titleA: 'DES PROTOTYPES',
+        titleB: 'DEVENUS DES NOMS.',
+        paragraphs: [
+          'Une quinzaine d’années de concours, cela produit un catalogue. Alilo, Haraga, Ikozio, GOOP, Indigo Dream, Cavitary, The Right Way, Zeo, Pepiro, Lotus of Prophecy, Hubby the Clay Cube : autant de jeux nés dans le cadre de l’AGC, présentés dans les supports de présentation du club au fil des éditions.',
+          'La section Game Dev continue de publier hors concours. Parmi les projets mis en avant sur le site du club : Area 9 to 5 (un serveur alien qui doit garder son plateau en équilibre), Unstable Connection (un puzzle game dont la télé ne cesse de glitcher), Don’t implode (horreur sous-marine en style PSX) et Crowd Rush Hour (arcade frénétique de mini-jeux). Tous sont jouables et signés par des membres.',
+        ],
+        links: [
+          { href: 'https://www.microclub.info/', label: 'Voir les projets du Micro Club' },
+        ],
+      },
+      {
+        kicker: 'L’ÉCOSYSTÈME',
+        titleA: 'LA RAMPE',
+        titleB: 'DE LANCEMENT.',
+        paragraphs: [
+          'Le rôle du Micro Club ne s’arrête pas à ses murs. Les studios portraiturés dans ce dossier — Xerise, Jana Games, et d’autres — citent l’AGC et les game jams algériennes comme leurs premières scènes. Xerise a d’ailleurs cofondé l’Algerian Game Developers Association et tuteure les événements de la scène, dont l’AGC.',
+          'Le club s’est aussi donné une vitrine technique avec des projets open source : une bibliothèque de composants React (Mcoli UI), un service d’identité centralisé pour ses projets (MCID), un service d’IA documentaire (mAIcro) ou encore un SDK de sécurité écrit en Rust pour Flutter (M-security). La même logique : apprendre en construisant, puis partager.',
+          'Quarante ans après sa fondation, le Micro Club reste ce qu’il a toujours été — la porte d’entrée. Pas un studio qui signe des jeux, mais la structure qui permet aux suivants de commencer à en faire.',
+        ],
+        links: [
+          { href: 'https://gamesindustryafrica.com/2022/01/31/state-of-the-industry-algeria/', label: 'State of the Industry — Algeria (Games Industry Africa)' },
         ],
       },
     ],

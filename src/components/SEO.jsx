@@ -154,6 +154,15 @@ const pageMeta = {
     published: '2026-12-09',
     section: 'Dz Game Dev',
   },
+  '/dz-dev/micro-club': {
+    title: 'Micro Club / AGC : le club qui a inventé le jeu vidéo étudiant algérien — Let’s Play',
+    description: 'Micro Club (USTHB, 1985), premier club scientifique d’Algérie : l’Algeria Game Challenge depuis 2011, ses jeux (Alilo, Haraga, Don’t implode) et la rampe de lancement de la scène.',
+    image: 'images/dz-dev/micro-club-agc-banner.jpg',
+    imageAlt: 'Affiche de l’Algeria Game Challenge 15, organisée par le Micro Club de l’USTHB.',
+    type: 'article',
+    published: '2026-12-10',
+    section: 'Dz Game Dev',
+  },
   '/quizz': {
     title: 'Quizz gaming & quizz du jour — Let’s Play',
     description: 'Teste tes connaissances gaming : culture générale, rétro, souls-like, RPG, e-sport et studios. Un quizz du jour, des succès et de l’XP à gagner.',
