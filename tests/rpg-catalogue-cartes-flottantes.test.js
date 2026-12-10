@@ -8,12 +8,8 @@ test('le catalogue montre seulement les faces avec coût et effets, en gardant l
   const page = lire('RpgDuelPage.jsx');
   const debut = page.indexOf('{cartesCatalogue.map((carte) => {');
   const catalogue = page.slice(debut, page.indexOf("{screen === 'parametres'", debut));
-  // La face est partagée avec l'atelier : ses repères vivent dans le composant,
-  // tandis que le bouton d'ouverture appartient à la grille du catalogue.
-  const debutFace = page.indexOf('function CatalogueCardFace(');
-  const face = page.slice(debutFace, page.indexOf('\nfunction ', debutFace + 1));
-  assert.match(face, /<ManaCost carte=\{carte\} showElement=\{false\}/);
-  assert.match(face, /<IconesCarte carte=\{carte\} className="rpg-card-icones--colonne rpg-card-icones--catalogue"/);
+  assert.match(catalogue, /<HoverCardPreview carte=\{carte\} faceSeulement \/>/);
+  assert.doesNotMatch(catalogue, /rpg-card-catalogue__zoom|<CatalogueCardFace/);
   assert.doesNotMatch(catalogue, /rpg-card-catalogue__details|rpg-card-catalogue__meta|<CarteIllustrationAlternative/);
   assert.match(catalogue, /aria-label=\{`Agrandir/);
   assert.match(catalogue, /onClick=\{\(\) => onOpenCardPreview\?\.\(carte\)\}/);
@@ -44,7 +40,11 @@ test('le vrai coût en or reste ancré sur l’illustration après chargement de
     assert.equal(cout.bottom, 'auto'); assert.equal(cout.transform, 'none');
     assert.equal(dom.window.getComputedStyle(dom.window.document.querySelector('#autre-cout')).position, 'relative', 'ne change pas les coûts hors catalogue');
     const page = lire('RpgDuelPage.jsx');
-    assert.match(page, /<CatalogueCardFace carte=\{carte\} exemplaires=\{exemplaires\} verrouillee=\{verrouillee\} \/>\s*\{prix !== null && <span className="rpg-card-catalogue__prix"[^\n]+\n\s*<\/div>/, 'le prix d’achat est lui aussi dans la face');
+    const debut = page.indexOf('{cartesCatalogue.map((carte) => {');
+    const catalogue = page.slice(debut, page.indexOf("{screen === 'parametres'", debut));
+    assert.ok(catalogue.indexOf('rpg-card-catalogue__stock-prix') < catalogue.indexOf('rpg-card-catalogue__visuel'));
+    assert.match(catalogue, /rpg-card-catalogue__stock-prix[\s\S]*<RpgCardCopyBadge nombre=\{copies\} \/>[\s\S]*rpg-card-catalogue__prix/);
+
   } finally { dom.window.close(); }
 });
 

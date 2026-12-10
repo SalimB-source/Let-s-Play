@@ -55,12 +55,28 @@ test('catalogue : achat, stock et persistance, solde insuffisant et double clic'
     const carte = () => host.querySelector(`[data-card-id="${id}"].rpg-card-catalogue__card`);
     assert.equal(carte()?.dataset.locked, 'true');
     assert.match(carte().textContent, /40 ◈/);
+    const stock = carte().querySelector('.rpg-card-catalogue__stock-prix');
+    const visuel = carte().querySelector('.rpg-card-catalogue__visuel');
+    assert.ok(stock && visuel);
+    assert.ok(stock.compareDocumentPosition(visuel) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING);
+    assert.equal(stock.querySelector('[data-card-copies]')?.dataset.cardCopies, '0');
+    assert.match(stock.querySelector('.rpg-card-catalogue__prix').textContent, /40 ◈/);
+    assert.equal(visuel.querySelector('[data-card-copies], .rpg-card-catalogue__prix, .rpg-card-catalogue__zoom'), null);
+    assert.equal(carte().querySelector('.rpg-card-catalogue__zoom'), null);
     await click(host.querySelector(`[data-catalogue-open="${id}"]`));
+    const faceCatalogue = visuel.querySelector('.rpg-hover-card-preview__face');
+    const facePreview = host.querySelector('.rpg-card-peek .rpg-hover-card-preview__face');
+    const sansChargement = (html) => html.replace(/ loading="lazy"/g, '');
+    assert.equal(sansChargement(faceCatalogue.outerHTML), sansChargement(facePreview.outerHTML),
+      'même face dans la grille et dans la preview, y compris pour une carte manquante');
     const bouton = host.querySelector(`[data-catalogue-acheter="${id}"]`);
     assert.ok(bouton && !bouton.disabled);
     await act(async () => { bouton.click(); bouton.click(); });
     assert.match(host.querySelector('.rpg-catalogue-achat [role="status"]').textContent, /ajoutée à votre collection/);
     assert.equal(carte()?.dataset.locked, 'false');
+    assert.equal(carte().querySelector('.rpg-card-catalogue__stock-prix [data-card-copies]')?.dataset.cardCopies, '2', 'les communes possédées restent disponibles en playset, comme dans l’atelier');
+    assert.equal(carte().querySelector('.rpg-card-catalogue__prix'), null);
+
     const sauvegarde = JSON.parse(window.localStorage.getItem(RPG_BOURSE_STORAGE_KEY));
     assert.equal(sauvegarde.credits, 110);
     assert.ok(sauvegarde.cartes.includes(id));
