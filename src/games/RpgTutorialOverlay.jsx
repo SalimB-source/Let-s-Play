@@ -33,6 +33,7 @@ export default function RpgTutorialOverlay({
 }) {
   const panelRef = useRef(null);
   const [spotlight, setSpotlight] = useState(null);
+  const [shadeRect, setShadeRect] = useState(null);
   const [position, setPosition] = useState(null);
   const [menuRect, setMenuRect] = useState(null);
   const [reduit, setReduit] = useState(false);
@@ -64,6 +65,7 @@ export default function RpgTutorialOverlay({
       }
       if (!target?.getBoundingClientRect) {
         setSpotlight((current) => current === null ? current : null);
+        setShadeRect((current) => current === null ? current : null);
         setMenuRect((current) => current === null ? current : null);
         if (menuOuvert) { menuOuvert = false; setReduit(false); }
         return null;
@@ -95,14 +97,35 @@ export default function RpgTutorialOverlay({
       }
       if (!rect.width || !rect.height || rect.bottom <= 0 || rect.right <= 0 || rect.top >= height || rect.left >= width) {
         setSpotlight((current) => current === null ? current : null);
+        setShadeRect((current) => current === null ? current : null);
         return target;
       }
-      const left = Math.max(0, Math.min(rect.left, menuVisible ? r.left : rect.left) - SPOTLIGHT_GUTTER);
-      const top = Math.max(0, Math.min(rect.top, menuVisible ? r.top : rect.top) - SPOTLIGHT_GUTTER);
-      const right = Math.min(width, Math.max(rect.right, menuVisible ? r.right : rect.right) + SPOTLIGHT_GUTTER);
-      const bottom = Math.min(height, Math.max(rect.bottom, menuVisible ? r.bottom : rect.bottom) + SPOTLIGHT_GUTTER);
-      const measured = { left, top, width: right - left, height: bottom - top };
+      // Pendant une étape d'action, les cibles légales marquées par le jeu
+      // (attaque, sort, capacité...) doivent rester cliquables : la leçon peut
+      // demander de viser une carte ou le sorcier après avoir touché l'attaquant.
+      const extraRects = [];
+      if (step.kind === 'action') {
+        for (const el of document.querySelectorAll('.rpg-card.is-ciblable, .rpg-wizard-plate.is-ciblable')) {
+          if (el === target || target.contains?.(el) || el.contains?.(target)) continue;
+          const er = el.getBoundingClientRect();
+          if (er.width > 0 && er.height > 0 && er.bottom > 0 && er.right > 0 && er.top < height && er.left < width) {
+            extraRects.push(er);
+          }
+        }
+      }
+      const rects = [rect];
+      if (menuVisible) rects.push(r);
+      const toMeasured = (items) => {
+        const left = Math.max(0, Math.min(...items.map((rr) => rr.left)) - SPOTLIGHT_GUTTER);
+        const top = Math.max(0, Math.min(...items.map((rr) => rr.top)) - SPOTLIGHT_GUTTER);
+        const right = Math.min(width, Math.max(...items.map((rr) => rr.right)) + SPOTLIGHT_GUTTER);
+        const bottom = Math.min(height, Math.max(...items.map((rr) => rr.bottom)) + SPOTLIGHT_GUTTER);
+        return { left, top, width: right - left, height: bottom - top };
+      };
+      const measured = toMeasured(rects);
+      const shadeMeasured = extraRects.length ? toMeasured([...rects, ...extraRects]) : measured;
       setSpotlight((current) => almostSameRect(current, measured) ? current : measured);
+      setShadeRect((current) => almostSameRect(current, shadeMeasured) ? current : shadeMeasured);
       return target;
     };
 
@@ -118,7 +141,9 @@ export default function RpgTutorialOverlay({
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['data-card-id', 'data-entity-id', 'data-tutorial-target'],
+      // `class` réagit à l'apparition des cibles légales (`is-ciblable`) pendant
+      // une étape d'attaque ; les autres attributs repèrent les cibles du tutoriel.
+      attributeFilter: ['class', 'data-card-id', 'data-entity-id', 'data-tutorial-target'],
     });
     let frame = 0;
     let essais = 0;
@@ -214,7 +239,7 @@ export default function RpgTutorialOverlay({
   const popupStyle = position
     ? { left: `${position.left}px`, top: `${position.top}px`, transform: 'none' }
     : undefined;
-  const fullScreenShade = !spotlight;
+  const fullScreenShade = !shadeRect;
   const interactiveTarget = step.kind === 'action';
 
   return (
@@ -223,22 +248,24 @@ export default function RpgTutorialOverlay({
         <div className="rpg-tutorial__shade rpg-tutorial__shade--full" aria-hidden="true" />
       ) : (
         <>
-          <div className="rpg-tutorial__shade" aria-hidden="true" style={{ inset: `0 0 calc(100% - ${spotlight.top}px) 0` }} />
-          <div className="rpg-tutorial__shade" aria-hidden="true" style={{ inset: `${spotlight.top + spotlight.height}px 0 0 0` }} />
-          <div className="rpg-tutorial__shade" aria-hidden="true" style={{ inset: `${spotlight.top}px calc(100% - ${spotlight.left}px) calc(100% - ${spotlight.top + spotlight.height}px) 0` }} />
-          <div className="rpg-tutorial__shade" aria-hidden="true" style={{ inset: `${spotlight.top}px 0 calc(100% - ${spotlight.top + spotlight.height}px) ${spotlight.left + spotlight.width}px` }} />
-          {!interactiveTarget && (
+          <div className="rpg-tutorial__shade" aria-hidden="true" style={{ inset: `0 0 calc(100% - ${shadeRect.top}px) 0` }} />
+          <div className="rpg-tutorial__shade" aria-hidden="true" style={{ inset: `${shadeRect.top + shadeRect.height}px 0 0 0` }} />
+          <div className="rpg-tutorial__shade" aria-hidden="true" style={{ inset: `${shadeRect.top}px calc(100% - ${shadeRect.left}px) calc(100% - ${shadeRect.top + shadeRect.height}px) 0` }} />
+          <div className="rpg-tutorial__shade" aria-hidden="true" style={{ inset: `${shadeRect.top}px 0 calc(100% - ${shadeRect.top + shadeRect.height}px) ${shadeRect.left + shadeRect.width}px` }} />
+          {!interactiveTarget && spotlight && (
             <div
               className="rpg-tutorial__target-guard"
               aria-hidden="true"
               style={{ left: `${spotlight.left}px`, top: `${spotlight.top}px`, width: `${spotlight.width}px`, height: `${spotlight.height}px` }}
             />
           )}
-          <div
-            className="rpg-tutorial__spotlight"
-            aria-hidden="true"
-            style={{ left: `${spotlight.left}px`, top: `${spotlight.top}px`, width: `${spotlight.width}px`, height: `${spotlight.height}px` }}
-          />
+          {spotlight && (
+            <div
+              className="rpg-tutorial__spotlight"
+              aria-hidden="true"
+              style={{ left: `${spotlight.left}px`, top: `${spotlight.top}px`, width: `${spotlight.width}px`, height: `${spotlight.height}px` }}
+            />
+          )}
         </>
       )}
 
