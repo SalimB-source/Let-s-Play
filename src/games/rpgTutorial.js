@@ -121,6 +121,159 @@ function poserCreatureSurChamp(duel, cote, cardId, { ready = false, emplacement 
 /** Une leçon par archétype : le choix du menu « Apprendre à jouer ». */
 export const RPG_TUTORIELS = Object.freeze([
   {
+    id: 'anatomie-des-cartes',
+    name: 'Lire une carte',
+    eyebrow: 'LES BASES · CARTE',
+    level: 'Débutant',
+    duration: '≈ 2 min',
+    icon: '🂠',
+    deckId: 'veilleurs-du-desert',
+    deckName: 'Éclaireurs des pistes',
+    element: 'sable',
+    reward: 80,
+    tagline: 'Coût, attaque, défense, icônes : apprendre à lire une carte avant de jouer.',
+    description: 'Un tour de carte : le coût en or, les statistiques d’attaque et de défense, puis les icônes d’effets qui résument les mots-clés.',
+    opponentDeckId: 'veilleurs-du-desert',
+    opponentName: 'Sorcier d’entraînement',
+    openingHand: ['tislit-des-aures', 'chien-du-guet', 'convoi-des-dunes'],
+    playerDraws: [],
+    opponentHand: ['gardienne-des-portes-de-sable'],
+    opponentDraws: [],
+    opponentDeckFill: 'gardienne-des-portes-de-sable',
+    steps: [
+      {
+        id: 'bienvenue',
+        kind: 'info',
+        target: '[data-tutorial-target="hand"]',
+        eyebrow: 'LIRE UNE CARTE · OBJECTIF',
+        title: 'Une carte, plusieurs informations',
+        text: 'Avant de jouer, il faut savoir lire une carte. Cette leçon fait le tour des éléments importants : coût, attaque, défense et icônes d’effet.',
+        nextLabel: 'Voir une carte',
+        side: 'top',
+      },
+      {
+        id: 'carte',
+        kind: 'info',
+        target: '.rpg-hand__card[data-card-id="tislit-des-aures"]',
+        eyebrow: 'ÉTAPE 1 · LA CARTE',
+        title: 'Tislit, éclaireuse des Aurès',
+        text: 'Voici une carte de créature. Son illustration, son nom et sa couleur de cadre indiquent son identité et son élément. Les autres repères servent à savoir quand et comment la jouer.',
+        nextLabel: 'Voir le coût',
+        side: 'top',
+      },
+      {
+        id: 'cout',
+        kind: 'info',
+        target: '.rpg-hand__card[data-card-id="tislit-des-aures"] .rpg-mana-cost',
+        eyebrow: 'ÉTAPE 2 · COÛT',
+        title: 'Le coût en or',
+        text: 'La pièce d’or indique le coût de la carte. Pour la jouer, vous devez payer ce nombre de pièces. Tislit coûte 1 : vous pouvez l’invoquer dès que vous avez 1 or.',
+        nextLabel: 'Comprendre le coût',
+        side: 'top',
+      },
+      {
+        id: 'cout-regle',
+        kind: 'info',
+        target: '.rpg-hand__card[data-card-id="tislit-des-aures"]',
+        eyebrow: 'RÈGLE · OR',
+        title: 'Payer pour jouer',
+        text: 'L’or se gagne au fil du duel. Une carte chère est plus lente à poser, mais elle est souvent plus puissante. Toujours comparer le coût à l’effet obtenu.',
+        nextLabel: 'Voir l’attaque',
+        side: 'top',
+      },
+      {
+        id: 'attaque',
+        kind: 'info',
+        target: '.rpg-hand__card[data-card-id="tislit-des-aures"] .rpg-hand__stat--atk',
+        eyebrow: 'ÉTAPE 3 · ATTAQUE',
+        title: 'L’attaque',
+        text: 'Le nombre d’attaque indique les dégâts que la créature inflige en combat ou au sorcier adverse. Ici, Tislit a 1 d’attaque.',
+        nextLabel: 'Voir la défense',
+        side: 'top',
+      },
+      {
+        id: 'defense',
+        kind: 'info',
+        target: '.rpg-hand__card[data-card-id="tislit-des-aures"] .rpg-hand__stat--def',
+        eyebrow: 'ÉTAPE 4 · DÉFENSE',
+        title: 'La défense',
+        text: 'Le nombre de défense représente les points de vie de la créature. Quand elle subit des dégâts, sa défense baisse. À 0, elle quitte le champ.',
+        nextLabel: 'Lire les stats',
+        side: 'top',
+      },
+      {
+        id: 'stats-regle',
+        kind: 'info',
+        target: '.rpg-hand__card[data-card-id="tislit-des-aures"] .rpg-hand__stats',
+        eyebrow: 'RÈGLE · COMBAT',
+        title: 'Attaque et défense ensemble',
+        text: 'Les deux chiffres se lisent ensemble : 1/1 signifie 1 d’attaque pour 1 de défense. Une créature plus solide survit mieux ; une créature plus forte frappe plus fort.',
+        nextLabel: 'Voir les icônes',
+        side: 'top',
+      },
+      {
+        id: 'icones',
+        kind: 'info',
+        target: '.rpg-hand__card[data-card-id="tislit-des-aures"] .rpg-card-icones',
+        eyebrow: 'ÉTAPE 5 · ICÔNES',
+        title: 'Les icônes d’effet',
+        text: 'Les icônes résument les mots-clés de la carte. Elles permettent de repérer vite un effet important sans lire tout le texte : portée, défense, déclencheur, capacité spéciale…',
+        nextLabel: 'Comprendre ces icônes',
+        side: 'top',
+      },
+      {
+        id: 'icones-detail',
+        kind: 'info',
+        target: '.rpg-hand__card[data-card-id="tislit-des-aures"] .rpg-card-icones',
+        eyebrow: 'RÈGLE · MOTS-CLÉS',
+        title: 'Ce que Tislit sait faire',
+        text: 'Tislit a « À distance » : elle peut attaquer depuis la ligne du fond. Elle a aussi « Coup critique » : une chance de doubler ses dégâts. Chaque icône correspond à un mot-clé du jeu.',
+        nextLabel: 'Voir le texte',
+        side: 'top',
+      },
+      {
+        id: 'texte',
+        kind: 'info',
+        target: '.rpg-hand__card[data-card-id="tislit-des-aures"]',
+        eyebrow: 'ÉTAPE 6 · TEXTE',
+        title: 'Le texte de règle',
+        text: 'Le texte de la carte explique son effet complet. Les icônes donnent le repère rapide ; le texte donne le détail exact. En cas de doute, lisez le texte.',
+        nextLabel: 'Comparer les cartes',
+        side: 'top',
+      },
+      {
+        id: 'types',
+        kind: 'info',
+        target: '[data-tutorial-target="hand"]',
+        eyebrow: 'ÉTAPE 7 · TYPES',
+        title: 'Toutes les cartes ne se lisent pas pareil',
+        text: 'Une créature a une attaque et une défense. Une magie se joue pour son effet. Une arme s’équipe sur une créature. Un site reste sur le champ. Le coût, lui, concerne les cartes jouées depuis la main.',
+        nextLabel: 'Retenir l’essentiel',
+        side: 'top',
+      },
+      {
+        id: 'resume',
+        kind: 'info',
+        target: '.rpg-hand__card[data-card-id="tislit-des-aures"]',
+        eyebrow: 'À RETENIR',
+        title: 'Lire vite, bien jouer',
+        text: 'Avant de jouer une carte, regardez quatre choses : son coût, son attaque, sa défense et ses icônes. Vous saurez déjà si elle sert à attaquer, tenir, ou déclencher un effet.',
+        nextLabel: 'Terminer la leçon',
+        side: 'top',
+      },
+      {
+        id: 'termine',
+        kind: 'complete',
+        target: '[data-tutorial-target="hand"]',
+        eyebrow: 'CARTE LUE',
+        title: 'Vous savez lire une carte',
+        text: 'Coût, attaque, défense, icônes et texte : vous avez les repères pour comprendre une carte du Sablier. La leçon suivante vous fera jouer votre premier tour.',
+        nextLabel: 'Terminer le tutoriel',
+        side: 'top',
+      },
+    ],
+  },
+  {
     id: FONDATIONS,
     name: 'Les Fondations du Sablier',
     eyebrow: 'PREMIER DUEL',
@@ -1206,13 +1359,14 @@ export function cartesDeLaLecon(tutoriel) {
   return [...ids];
 }
 
-/* ── Les alias du premier tutoriel, conservés pour la page et les tests ────── */
+/* ── Les alias historiques du tutoriel débutant (Fondations) ─────────────── */
 
-export const RPG_TUTORIAL_PLAYER_DECK = Object.freeze(cartesDuDeck(RPG_TUTORIELS[0].deckId));
-export const RPG_TUTORIAL_OPPONENT_DECK = Object.freeze(cartesDuDeck(RPG_TUTORIELS[0].opponentDeckId));
-export const RPG_TUTORIAL_OPENING_HAND = Object.freeze([...RPG_TUTORIELS[0].openingHand]);
-export const RPG_TUTORIAL_OPPONENT_HAND = Object.freeze([...RPG_TUTORIELS[0].opponentHand]);
-export const RPG_TUTORIAL_STEPS = Object.freeze(RPG_TUTORIELS[0].steps);
+const FONDATIONS_TUTORIEL = RPG_TUTORIELS.find((tutoriel) => tutoriel.id === FONDATIONS) ?? RPG_TUTORIELS[0];
+export const RPG_TUTORIAL_PLAYER_DECK = Object.freeze(cartesDuDeck(FONDATIONS_TUTORIEL.deckId));
+export const RPG_TUTORIAL_OPPONENT_DECK = Object.freeze(cartesDuDeck(FONDATIONS_TUTORIEL.opponentDeckId));
+export const RPG_TUTORIAL_OPENING_HAND = Object.freeze([...FONDATIONS_TUTORIEL.openingHand]);
+export const RPG_TUTORIAL_OPPONENT_HAND = Object.freeze([...FONDATIONS_TUTORIEL.opponentHand]);
+export const RPG_TUTORIAL_STEPS = Object.freeze(FONDATIONS_TUTORIEL.steps);
 
 /**
  * Prépare la partie d'entraînement d'une leçon : mains connues, pioches
@@ -1227,7 +1381,8 @@ export function preparerDuelTutoriel(duel, tutorielOuId = RPG_TUTORIELS[0]) {
   const tutoriel = typeof tutorielOuId === 'string' ? tutorielParId(tutorielOuId) : (tutorielOuId ?? RPG_TUTORIELS[0]);
   // Les leçons spécialisées sont des scènes déjà en cours, pas un tour
   // d'ouverture : elles peuvent enseigner l'attaque immédiate.
-  if (tutoriel.id !== RPG_TUTORIELS[0].id) {
+  const leconOuverture = tutoriel.id === FONDATIONS || tutoriel.id === 'anatomie-des-cartes';
+  if (!leconOuverture) {
     duel.premierTour = false;
     // Les leçons avancées commencent au milieu d'une partie déjà en cours.
     duel.joueur.or = duel.sorcier.or = 12;
