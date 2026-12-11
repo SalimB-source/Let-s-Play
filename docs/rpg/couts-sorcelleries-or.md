@@ -75,7 +75,7 @@ Le barème tient compte de la puissance avec Lien, de la portée, de la durée, 
 
 - Les douze sorts de zone offensifs et de destruction globale ci-dessus coûtent 1 or de plus. Les capacités associées restent inchangées.
 - Chute des cieux, Effacement des faibles et Le Jugement des colosses rendent au propriétaire de la créature effectivement détruite la moitié de son coût imprimé en or, arrondie à l’inférieur.
-- Aucun remboursement pour un jeton, un sort empêché, une destruction de zone, des dégâts mortels ou une capacité de créature. La prime habituelle du destructeur reste inchangée.
+- Aucun remboursement pour un jeton, un sort empêché, une destruction de zone, des dégâts mortels ou une capacité de créature. Le destructeur ne reçoit aucune prime d’or.
 
 ## Le Dernier Savoir
 

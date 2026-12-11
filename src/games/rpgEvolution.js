@@ -18,7 +18,7 @@ export function rpgCarteEvolution(carte, entite) {
   const niveau = rpgNiveauEvolution(carte, entite);
   return {
     ...carte, ...rpgFormeEvolution(carte, entite), niveauEvolution: niveau,
-    ...(carte.activation?.niveauMinimum > niveau ? { activation: null } : {}),
+    ...((rpgFormeEvolution(carte, entite)?.activation ?? carte.activation)?.niveauMinimum > niveau ? { activation: null } : {}),
     text: carte.text,
   };
 }
@@ -37,7 +37,15 @@ export function rpgAvancerEvolution(carte, entite) {
   // Ajouter le Tribut gagné sans écraser un éventuel bonus temporaire.
   const tribut = (Number(suivant.tribut) || 0) - (Number(actuel.tribut) || 0);
   if (tribut) entite.tribut = (Number(entite.tribut) || 0) + tribut;
+  // Une capacité différente acquise à l'évolution possède sa propre charge :
+  // ce n'est pas une recharge de l'ancienne (Solde devient l'Entaille au N3).
+  if (suivant.activation && suivant.activation !== actuel.activation) {
+    entite.activationUtiliseeMatch = false;
+    entite.activationUtiliseeCeTour = false;
+  }
   entite.niveauEvolution = niveau + 1;
+  // Certaines créatures changent de rang et de nom sans changer de carte.
+  if (suivant.name) entite.name = suivant.name;
   // L'Infiltration est acquise au niveau 2, pas renouvelée à chaque tour
   // ni au niveau 3 si la première attaque l'a déjà consommée.
   if (suivant.infiltration && !actuel.infiltration) {

@@ -50,8 +50,8 @@ test('défense ne retire pas un bouclier préexistant', () => {
  assert.ok(rpgDefendre(d,'joueur',c.id).ok); cycle(d); assert.equal(c.bouclier,1);
 });
 
-test('prime de destruction fixe quelle que soit la créature et selon la source, sans prime pour la mort alliée', () => {
- for (const [cost, expected] of [[1,1],[4,1],[7,1]]) {
+test('aucune prime de destruction quelle que soit la créature ou la source', () => {
+ for (const [cost, expected] of [[1,0],[4,0],[7,0]]) {
   const d=duel(); d.sorcier.or=30; const c=poser(d,'sorcier','chien-du-guet'); c.cost=cost; c.cout=cost;
   // Le coût imprimé de la fiche est l’autorité ; simuler via des cartes réelles ci-dessous.
   const id=RPG_DUEL_CARDS.find(x=>['creature','hero'].includes(x.kind)&&x.cost===cost&&!x.ascension)?.id;
@@ -85,7 +85,7 @@ test('Conquête : paiement, défense et sacrifice libèrent la bonne case', () =
  p.entite.ready=true; p.entite.malInvocation=false; assert.ok(rpgDefendre(d,'joueur',p.entite.id).ok); assert.ok(rpgEnvoyerCreatureCimetiere(d,'joueur',p.entite.id).ok); assert.equal(d.joueur.or,2); assert.ok(rpgMobaPlacementCoherent(d));
 });
 
-test('une mort en échange de combat attribue la prime aux deux camps, une fois chacun', async () => {
+test('les morts simultanées en mêlée ne rapportent pas d’or', async () => {
  const { rpgResoudreEchangeIndividuelClassique } = await import('../src/games/rpgDuel.js');
  const d=duel(); d.joueur.or=d.sorcier.or=20;
  const a=poser(d,'joueur','chien-du-guet'); const b=poser(d,'sorcier','chien-du-guet');
@@ -94,7 +94,7 @@ test('une mort en échange de combat attribue la prime aux deux camps, une fois 
  d.phase='blocage'; d.fenetreReponse=true; d.combatDeclare={cote:'joueur',attaquants:[a.id],cibleIndividuelle:{cibleId:b.id,ciblee:false}};
  const avantJ=d.joueur.or, avantS=d.sorcier.or; rpgReglerHasard(d,()=>.99);
  assert.ok(rpgResoudreEchangeIndividuelClassique(d,'joueur',a.id,b.id,false).ok);
- assert.equal(d.joueur.or,avantJ+2); assert.equal(d.sorcier.or,avantS+2);
+ assert.equal(d.joueur.or,avantJ); assert.equal(d.sorcier.or,avantS);
 });
 
 test('seul le crâne rapporte de l’or, pas un sacrifice comme coût de jeu', async () => {
@@ -112,7 +112,7 @@ test('les dégâts différés conservent leur camp source et une mort sans sourc
   else { cible.brulure=true; if(type==='brulure') cible.brulureSourceCote='joueur'; }
   d.tour='joueur'; d.joueur.or=0; rpgFinDeTour(d);
   assert.equal(d.sorcier.creatures.includes(cible),false,type);
-  assert.equal(d.joueur.or,type==='inconnue'?0:1,type);
+  assert.equal(d.joueur.or,0,type);
  }
 });
 
@@ -143,7 +143,7 @@ test('défendre ne protège pas des capacités par un bouclier gratuit', async (
  vampire.ready=true; vampire.malInvocation=false; vampire.tourPose=0; d.tour='joueur';
  const avant=d.joueur.or; rpgReglerHasard(d,()=>.99);
  const r=rpgActiverCapacite(d,'joueur',vampire.id,cible.id); assert.ok(r.ok,JSON.stringify(r));
- assert.equal(cible.bouclier,0); assert.equal(d.sorcier.creatures.includes(cible),false); assert.equal(d.joueur.or,avant+1);
+ assert.equal(cible.bouclier,0); assert.equal(d.sorcier.creatures.includes(cible),false); assert.equal(d.joueur.or,avant);
 });
 
 
@@ -152,7 +152,7 @@ test('Blocage préparé : seuil 16 %, expiration et aucune capacité imprimée',
  assert.ok(rpgDefendre(d,'joueur',c.id).ok); const def=c.def;
  rpgReglerHasard(d,()=>.16); assert.equal(rpgDeclencherBlocage(d,'joueur',c),false);
  rpgReglerHasard(d,()=>.159); assert.equal(rpgDeclencherBlocage(d,'joueur',c),true); assert.equal(c.def,def+2);
- cycle(d); assert.equal(c.def,def); assert.equal(rpgDeclencherBlocage(d,'joueur',c),false);
+ cycle(d); assert.equal(c.def,def+1, 'défense temporaire expirée, évolution N2 conservée'); assert.equal(rpgDeclencherBlocage(d,'joueur',c),false);
  const imprime=poser(d,'joueur','gardien-des-sept-sceaux'); imprime.ready=true; imprime.malInvocation=false;
  assert.ok(rpgDefendre(d,'joueur',imprime.id).ok); cycle(d);
  assert.equal(rpgDeclencherBlocage(d,'joueur',imprime),false);

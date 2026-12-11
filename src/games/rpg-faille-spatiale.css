@@ -1,0 +1,38 @@
+.rpg-faille { position: fixed; inset: 0; z-index: 1600; pointer-events: none; overflow: hidden; }
+.rpg-faille__portail { position: absolute; width: calc(var(--faille-largeur) * 1.35); height: calc(var(--faille-hauteur) * 1.2); translate: -50% -50%; filter: drop-shadow(0 0 9px #27aeff) drop-shadow(0 0 22px #006eff); animation: rpg-faille-portail 650ms ease-out both; }
+.rpg-faille__portail svg { width: 100%; height: 100%; overflow: visible; fill: #041739bb; stroke: #b4f7ff; stroke-width: 2; }
+.rpg-faille__portail .rpg-faille__bord { fill: none; stroke: #208eff; stroke-width: 4; stroke-dasharray: 8 12; }
+.rpg-faille__portail path:not(.rpg-faille__dechirure) { stroke: #e8fbff; stroke-width: 3; }
+.rpg-faille__portail .rpg-faille__dechirure { fill: none; stroke: white; stroke-width: 5; filter: drop-shadow(0 0 7px #20baff); }
+.rpg-faille__portail--arrivee { animation-delay: 240ms; }
+.rpg-faille__echo { position: absolute; translate: -50% -50%; object-fit: cover; border-radius: 8px; filter: saturate(.25) brightness(1.7) drop-shadow(0 0 18px #008dff); animation: rpg-faille-disparition 420ms ease-in both; }
+.rpg-faille__apparition { position: absolute; translate: -50% -50%; border-radius: 9px; background: linear-gradient(125deg, transparent, #0062ffa6, #e8ffff, #157cffaa, transparent); box-shadow: 0 0 45px #008dff; mix-blend-mode: screen; animation: rpg-faille-apparition 600ms 220ms ease-out both; }
+.rpg-faille__lame { position: absolute; height: 5px; transform-origin: left center; rotate: var(--faille-angle); border-radius: 50%; background: #fff; box-shadow: 0 0 5px 2px #c1faff, 0 0 18px 7px #139aff, 0 0 36px 10px #0838c4; animation: rpg-faille-entaille 600ms 460ms ease-out both; }
+.rpg-faille__lame::after { content: ''; position: absolute; inset: -14px 0; border-block: 1px solid #8beaff; background: linear-gradient(transparent, #020627, transparent); clip-path: polygon(0 50%, 30% 8%, 65% 27%, 100% 50%, 68% 75%, 20% 100%); }
+.rpg-faille__impact { position: absolute; width: 90px; height: 130px; translate: -50% -50%; border-radius: 50%; background: radial-gradient(ellipse, #fff 0%, #a7eeff 8%, #0d88ff88 30%, transparent 65%); animation: rpg-faille-impact 600ms 580ms ease-out both; }
+.rpg-faille__impact i { position: absolute; inset: 12% 46%; background: #fff; box-shadow: 0 0 12px #29b6ff; rotate: 35deg; }
+.rpg-faille__impact i:nth-child(2) { rotate: -40deg; scale: .5; }
+.rpg-faille__impact i:nth-child(3) { rotate: 80deg; scale: .3; }
+.moba__slot.is-faille-destination { border-color: #79e5ff; box-shadow: inset 0 0 28px #0078ff77, 0 0 16px #008cff; cursor: crosshair; }
+.moba__slot.is-faille-destination .moba__empty-label { color: #b8f5ff; }
+@keyframes rpg-faille-portail { 0% { opacity: 0; scale: .05 1.3; } 25% { opacity: 1; scale: 1.06; } 65% { opacity: 1; scale: .9 1; } 100% { opacity: 0; scale: .02 1.6; } }
+@keyframes rpg-faille-disparition { 0% { opacity: .9; clip-path: inset(0); } 100% { opacity: 0; clip-path: inset(0 49%); scale: .2 1.15; } }
+@keyframes rpg-faille-apparition { 0% { opacity: 0; scale: .1 1; } 30% { opacity: .95; scale: 1.08; } 100% { opacity: 0; scale: 1.3; } }
+@keyframes rpg-faille-entaille { 0% { opacity: 0; scale: .01 1; } 20% { opacity: 1; scale: 1 1; } 55% { opacity: .95; scale: 1 1.5; } 100% { opacity: 0; scale: 1.03 .1; } }
+@keyframes rpg-faille-impact { 0% { opacity: 0; scale: .1; } 25% { opacity: 1; scale: 1.1; } 100% { opacity: 0; scale: 1.5; } }
+@media (prefers-reduced-motion: reduce) {
+  .rpg-faille__echo, .rpg-faille__lame, .rpg-faille__impact { display: none; }
+  .rpg-faille__portail, .rpg-faille__apparition { animation: rpg-faille-reduit 700ms ease-out both; }
+  @keyframes rpg-faille-reduit { 0%, 100% { opacity: 0; } 35% { opacity: .8; } }
+}
+
+.rpg-slash-creature { position: absolute; translate: -50% -50%; filter: drop-shadow(0 0 6px #fff0ba) drop-shadow(0 0 11px #e6a54e); animation: rpg-slash-creature-impact 620ms ease-out both; }
+.rpg-slash-creature svg { width: 100%; height: 100%; overflow: visible; }
+.rpg-slash-creature__trainee { fill: #ffe7a8aa; animation: rpg-slash-creature-trainee 560ms ease-out both; }
+.rpg-slash-creature__lame { fill: none; stroke: #fffdf2; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 180; stroke-dashoffset: 180; animation: rpg-slash-creature-lame 420ms ease-out both; }
+.rpg-slash-creature__eclats { fill: none; stroke: #fff2c5; stroke-width: 2; animation: rpg-slash-creature-eclats 530ms ease-out both; transform-origin: center; }
+@keyframes rpg-slash-creature-lame { 0% { stroke-dashoffset: 180; } 40% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: -180; opacity: 0; } }
+@keyframes rpg-slash-creature-trainee { 0% { opacity: 0; clip-path: inset(0 0 100% 0); } 25% { opacity: 1; clip-path: inset(0); } 100% { opacity: 0; clip-path: inset(0); } }
+@keyframes rpg-slash-creature-eclats { 0%, 15% { opacity: 0; scale: .1; } 40% { opacity: 1; } 100% { opacity: 0; scale: 1.6; } }
+@keyframes rpg-slash-creature-impact { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .rpg-slash-creature { display: none; } }

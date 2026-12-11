@@ -73,7 +73,7 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const cote of ['joueur', '
     const or = d[cote].or, adv = d[autre(cote)].or;
     rpgBlesserCreature(d, cote, c.id, 999, null, null, 'sort', null, null, autre(cote));
     assert.equal(d[cote].or, or, 'aucun secours instantané à la mort');
-    assert.equal(d[autre(cote)].or, adv + 1);
+    assert.equal(d[autre(cote)].or, adv);
     cycle(d, mode, cote, 3);
   });
 
@@ -98,7 +98,7 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const cote of ['joueur', '
     assert.equal(rpgProchainRevenuOr(d, cote), 2);
   });
 
-  for (const cout of [1, 4, 5, 6, 7, 8]) test(`${mode} ${cote} : prime d’effet 1 or pour coût ${cout}`, () => {
+  for (const cout of [1, 4, 5, 6, 7, 8]) test(`${mode} ${cote} : aucune prime d’effet pour coût ${cout}`, () => {
     const d = partie(mode, cote), c = poser(d, mode, cote, 'chien-du-guet');
     const carte = RPG_DUEL_CARDS.find(e => ['creature', 'hero'].includes(e.kind) && e.cost === cout
       && !e.ascension && !e.destruction && !e.honneur && !e.tenacite && e.id !== 'polypheme-le-cyclope');
@@ -106,10 +106,10 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const cote of ['joueur', '
     c.carteId = carte.id;
     const or = d[cote].or, adv = d[autre(cote)].or;
     rpgBlesserCreature(d, cote, c.id, 999, null, null, 'sort', null, null, autre(cote));
-    assert.equal(d[autre(cote)].or, adv + 1);
+    assert.equal(d[autre(cote)].or, adv);
     assert.equal(d[cote].or, or);
     rpgBlesserCreature(d, cote, c.id, 999, null, null, 'sort', null, null, autre(cote));
-    assert.equal(d[autre(cote)].or, adv + 1, 'pas de deuxième prime sur un mort');
+    assert.equal(d[autre(cote)].or, adv, 'aucune prime même sur un mort');
   });
 }
 

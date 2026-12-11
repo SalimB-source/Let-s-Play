@@ -7,7 +7,7 @@ import { useSonGainOr } from '../src/games/useSonGainOr.js';
 import { rpgNouveauDuel, rpgFinDeTour, rpgJouerCreature, rpgEnvoyerCreatureCimetiere, rpgBlesserCreature } from '../src/games/rpgDuel.js';
 import { rpgPvpVue } from '../src/games/rpgPvp.js';
 
-test('revenus, sacrifices et destructions jouent une fois, sans rejeu des snapshots PvP', async () => {
+test('revenus et sacrifices jouent une fois, les mises à mort restent silencieuses, sans rejeu des snapshots PvP', async () => {
   const dom = new JSDOM('<div id="root"></div>');
   const keys = ['window', 'document', 'navigator', 'IS_REACT_ACT_ENVIRONMENT'];
   const saved = Object.fromEntries(keys.map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
@@ -29,18 +29,18 @@ test('revenus, sacrifices et destructions jouent une fois, sans rejeu des snapsh
     const ennemi = rpgJouerCreature(d, 'sorcier', 'chien-du-guet').entite; assert.ok(ennemi);
     d.tour = 'joueur'; const gainsAvant = d.gainsOr;
     rpgBlesserCreature(d, 'sorcier', ennemi.id, 99, null, null, 'attaque', null, null, 'joueur');
-    assert.equal(d.gainsOr, gainsAvant + 2, 'la destruction attribue de l’or aux deux camps');
-    await rendre(d); assert.equal(sons.length, 3, 'un tintement pour la mort, pas deux pour ses deux bénéficiaires');
-    d.gainsOr += 3; await rendre(d); assert.equal(sons.length, 3, 'un compteur sans événement ne fabrique pas de gain');
-    rpgFinDeTour(d); await rendre(rpgPvpVue(d, 'sorcier')); assert.equal(sons.length, 4);
-    await rendre(rpgPvpVue(d, 'joueur')); assert.equal(sons.length, 4, 'snapshot répété silencieux');
-    d.gainsOr += 4; await rendre(d); assert.equal(sons.length, 4);
-    rpgFinDeTour(d); await rendre(d); assert.equal(sons.length, 5);
+    assert.equal(d.gainsOr, gainsAvant, 'aucune prime pour une mise à mort');
+    await rendre(d); assert.equal(sons.length, 2, 'pas de tintement pour une mise à mort sans gain');
+    d.gainsOr += 3; await rendre(d); assert.equal(sons.length, 2, 'un compteur sans événement ne fabrique pas de gain');
+    rpgFinDeTour(d); await rendre(rpgPvpVue(d, 'sorcier')); assert.equal(sons.length, 3);
+    await rendre(rpgPvpVue(d, 'joueur')); assert.equal(sons.length, 3, 'snapshot répété silencieux');
+    d.gainsOr += 4; await rendre(d); assert.equal(sons.length, 3);
+    rpgFinDeTour(d); await rendre(d); assert.equal(sons.length, 4);
     await rendre(d, false); rpgFinDeTour(d); await rendre(d, false); await rendre(d);
-    assert.equal(sons.length, 5, 'aucun rattrapage après une période inactive');
-    await rendre(d, true, 'autre-session'); assert.equal(sons.length, 5, 'reprise sans historique');
+    assert.equal(sons.length, 4, 'aucun rattrapage après une période inactive');
+    await rendre(d, true, 'autre-session'); assert.equal(sons.length, 4, 'reprise sans historique');
     const nouvelle = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], pvp: true });
-    await rendre(nouvelle, true, 'nouvelle-session'); assert.equal(sons.length, 6, 'nouvelle partie');
+    await rendre(nouvelle, true, 'nouvelle-session'); assert.equal(sons.length, 5, 'nouvelle partie');
   } finally {
     await act(async () => root.unmount()); dom.window.close();
     for (const key of keys) saved[key] ? Object.defineProperty(globalThis, key, saved[key]) : delete globalThis[key];

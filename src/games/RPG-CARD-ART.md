@@ -2110,3 +2110,49 @@ Rapidité, Attaque ciblée et Le Sondeur sont conservés à tous les niveaux.
 L'évolution ne réarme pas Le Sondeur : une seule utilisation par présence,
 1 dégât à chaque créature adverse et 1 PV soigné à chaque créature alliée.
 Aucune invocation de chiens : cet effet reste propre à Tarek.
+
+### Mousse des galiotes — du mousse au capitaine
+
+L'identité de collection `mousse-des-galiotes` et l'illustration historique
+restent au niveau 1 (1/2). Au début des tours de son contrôleur, il devient
+**Matelot des galiotes** au niveau 2 (2/3), puis **Capitaine des galiotes**
+au niveau 3 (4/3). Le coût reste 1. **Solde** rapporte 1 or une seule fois
+par présence aux N1/N2, sans recharge au N2. Au N3, elle est remplacée par
+**Entaille spatio-temporelle**, dont la charge est indépendante de Solde :
+choisir une case vide légale de son camp, s'y téléporter puis infliger son
+ATQ actuelle à la première créature, Structure ou Site légendaire adverse
+dans la colonne, sans riposte de combat (Contre-attaque conserve ses règles).
+Une seule utilisation par présence ; sans cible, téléportation seule. Une
+première présence protégée ou infiltrée ne permet pas de frapper derrière.
+Le Site peut être blessé avant son éveil, sans activer ses effets ; ses
+blessures sont conservées à l'éveil. Les mouvements ordinaires restent retirés.
+
+Le N3 conserve **Abordage 3**, automatique une seule fois au passage N2 → N3 :
+meilleure prise légale à portée, sans écraser une cale occupée ni réessayer
+aux tours suivants faute de cible. **Aucune Malédiction** sur ce personnage.
+
+`mousse-des-galiotes-niveau-2.jpg` montre le matelot réparant une voile dans
+la mâture. L'illustration N3 est entièrement refaite : **vue de dos**, capitaine
+à l'**aura bleue**, sabre ouvrant une **grande entaille diagonale effilée**
+dans l'espace-temps. Un **orc en armure sur une terre brûlée** est visible à
+travers l'ouverture ; aucun portail rond ni carré. Révisions N2
+`mousse-capitaine-evolution-v1`, N3 `capitaine-faille-bleue-v3`, format 768 × 960.
+
+Le nom, les stats, l'effet activé et les images suivent la forme sur la table,
+dans les journaux, vues PvP et aperçus. Une nouvelle présence repart au N1,
+sans nouvelle carte de collection ni migration des sauvegardes personnelles.
+
+### Signatures de combat — Entaille et slash diagonal
+
+`RpgFailleSpatiale.jsx` partage les calques Duel/Conquête : disparition dans
+une déchirure bleue **en forme de slash**, réapparition sur la case choisie,
+puis entaille vers la cible. Le journal `faille-spatiale` reste sérialisable
+et les positions des cases permettent d'animer aussi les victimes détruites.
+Les effets respectent le mouvement réduit, ne capturent aucun clic et ne
+rejouent pas les événements déjà lus ou chargés depuis une sauvegarde.
+
+Lorsqu'une créature en frappe réellement une autre, le moteur émet
+`slash-creature` après la protection, la prévention et l'Esquive : un trait
+lumineux diagonal et ses éclats s'affichent sur la victime, même morte pendant
+le combat. Les deux coups d'un échange simultané gardent chacun leur impact.
+Aucun slash sur le sorcier, les PV d'une voie, un sort ou un coup non reçu.

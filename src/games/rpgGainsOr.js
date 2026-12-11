@@ -13,8 +13,9 @@ export function instantaneGainsOr(duel) {
   return { compteur: Number(duel?.gainsOr) || 0, tour: rpgNumeroTour(duel) };
 }
 
-/** Une mort crédite les deux camps : un seul saut/tintement sur la victime,
- * sans doubler ni modifier les montants réellement accordés par le moteur. */
+/** Compatibilité des anciens journaux où une mort créditait les deux camps :
+ * un seul saut/tintement, sans modifier les montants historiques. Les nouvelles
+ * parties ne récompensent plus le tueur ; seule une compensation peut subsister. */
 export function regrouperGainsOr(evenements) {
   let prime = null;
   return evenements.filter(event => {
