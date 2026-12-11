@@ -24,7 +24,7 @@ import { entiteDansZone, libelleZone, meilleureZone, zoneValide } from './rpgZon
 import { sacrificesInvocation, victimesInvocation, invocationPossible, limiteInvocationMoba, limiteTourArme, limiteTourSite, marquerInvocationMoba, rpgInvocationSpecialeSurSonTour, retoursAuDeckInvocation, rpgNumeroTour } from './rpgInvocation.js';
 import { ciblesDefenseur, estDefenseur, cibleAttaquePermiseDefenseur } from './rpgDefenseur.js';
 import { procElementDistance, RPG_PROC_ELEMENT_CHANCE } from './rpgCartesIconeType.js';
-import { attaqueDirecteSurLesLignes, caseAutorisee, caseChoisissable, caseParDefaut, casesDeLigne, casesLibresPour, champMax, filtreLigne, ligneDeCase, ligneDePose, lignesActives, RPG_LIGNE_FOND, RPG_LIGNE_FRONT, positionDeCase, RPG_LIGNES_CASES } from './rpgLignes.js';
+import { attaqueDirecteSurLesLignes, caseAutorisee, caseChoisissable, caseParDefaut, casesLibresPour, champMax, filtreLigne, ligneDeCase, ligneDePose, lignesActives, RPG_LIGNE_FOND, RPG_LIGNE_FRONT, positionDeCase, RPG_LIGNES_CASES } from './rpgLignes.js';
 import { armurePrototype, defenseSansArmure, defenseMaxSansArmure, plafondSoinCreature, absorberDegatsArmure } from './rpgArmure.js';
 import { mobaInfliger, mobaPlacer, mobaRetirer, mobaSoigner, mobaVoie, mobaVoieCombat, mobaVoiesCombat, mobaPartageVoie, mobaVoieJouable } from './rpgMoba.js';
 import { CARTES_COMBAT_AUDITEES } from './rpgMobaAudit.js';
@@ -12233,10 +12233,6 @@ function commencerNouveauTour(duel) {
     }
     entite.ready = true;
     entite.attaquee = false;
-    // L'avancée se recharge comme l'attaque : une case par tour.
-    entite.bouge = false;
-    entite.deplacementLateralUtilise = false;
-    entite.deplacementUtilise = 0;
     const soinEquipement = armesPortees(entite).reduce((acc, armeId) => acc + (Number(duelCardById(armeId)?.soinPorteurTour) || 0), 0);
     if (soinEquipement > 0 && entite.pv > 0 && entite.pv < entite.pvMax) {
       const avant = entite.pv;
@@ -12628,40 +12624,6 @@ export function rpgVainqueur(duel) {
   return null;
 }
 
-/** La case qu'occuperait cette créature après un pas latéral d'une case sur sa
- *  ligne, ou `null` quand le pas est illégal (bout de la ligne, case prise,
- *  créature gelée, morte ou déjà déplacée ce tour). Le moteur et l'IA lisent la
- *  même règle : celle-ci ne doit jamais envisager un pas que
- *  `rpgDeplacerCreatureLateralement` refuserait. */
-export function rpgCaseLateraleLibre(duel, cote, entite, direction) {
-  if (!duel || duel.tour !== cote || rpgVainqueur(duel)) return null;
-  if (direction !== -1 && direction !== 1) return null;
-  const camp = duel[cote];
-  if (!entite || entite.pv <= 0 || entite.deplacementLateralUtilise) return null;
-  if (estNeutraliseeEnCombat(entite)) return null;
-  const maxDep = Number(duelCardById(entite.carteId)?.deplacement ?? entite.deplacement ?? 0);
-  if (maxDep <= 0 || (entite.deplacementUtilise ?? 0) >= maxDep) return null;
-  const cases = casesDeLigne(ligneDeCase(entite.emplacement));
-  const pos = cases.indexOf(entite.emplacement);
-  if (pos < 0) return null;
-  const cibleIndex = pos + direction;
-  if (cibleIndex < 0 || cibleIndex >= cases.length) return null;
-  const caseCible = cases[cibleIndex];
-  if (camp.creatures.some((c) => c.emplacement === caseCible)) return null;
-  return caseCible;
-}
-
-/** Déplace une créature latéralement d'une case sur sa ligne (une fois par tour, sans empêcher d'attaquer). */
-export function rpgDeplacerCreatureLateralement(duel, cote, entiteId, direction) {
-  const entite = duel?.[cote]?.creatures?.find((c) => c.id === entiteId);
-  const caseCible = rpgCaseLateraleLibre(duel, cote, entite, direction);
-  if (caseCible === null) return false;
-  entite.emplacement = caseCible;
-  const maxDep = Number(duelCardById(entite.carteId)?.deplacement ?? entite.deplacement ?? 0);
-  entite.deplacementUtilise = (entite.deplacementUtilise ?? 0) + 1;
-  entite.deplacementLateralUtilise = entite.deplacementUtilise >= maxDep;
-  entite.ready = false;
-  entite.activationUtilisee = true;
-  duel.log.push(`${entite.name} se déplace latéralement vers la ${direction < 0 ? 'gauche' : 'droite'}.`);
-  return true;
-}
+/** Anciens points d'entrée conservés sans mutation : les déplacements sont retirés. */
+export const rpgCaseLateraleLibre = () => null;
+export const rpgDeplacerCreatureLateralement = () => false;

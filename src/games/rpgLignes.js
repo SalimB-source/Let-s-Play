@@ -101,9 +101,8 @@ export function casesDeLigne(ligne) {
  *
  * Un corps à corps arrive **devant**, une créature « À
  * distance » ou à l'Attaque ciblée **derrière** — le champ se lit comme la
- * carte le dit, sans temps de mise en place. Le pas reste possible ensuite
- * (`rpgMouvement.js`) : un tireur peut monter au front, un corps à corps
- * reculer au fond, et le Défenseur ne quitte jamais son camp.
+ * carte le dit, sans temps de mise en place. Les créatures conservent leur
+ * case après la pose : aucun déplacement ni recul ne la change.
  */
 export function ligneDePose(carte) {
   const fiche = typeof carte === 'string' ? duelCardById(carte) : carte;

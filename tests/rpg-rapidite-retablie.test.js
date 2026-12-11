@@ -99,11 +99,11 @@ test('Rapidité acquise ou perdue et anciennes sauvegardes', () => {
   assert.equal(rpgActivationAttendProchainTour({ ...e, rapidite: true }), true);
 });
 
-test('le mal empêche seulement l’attaque : blocage et déplacement restent permis', () => {
+test('le mal empêche l’attaque, le blocage reste permis sans déplacement', () => {
   const d = partie({ lignes: true }); passer(d); passer(d);
   const e = poser(d, 'joueur', 'chien-du-guet');
   assert.equal(rpgSouffreMalInvocation(e), true);
-  assert.equal(rpgPeutBouger(d, 'joueur', e), true);
+  assert.equal(rpgPeutBouger(d, 'joueur', e), false);
   assert.equal(rpgPeutAttaquer(e), false);
   const fake = { id: 'attaquant', carteId: 'chien-du-guet', ready: true, atk: 1, pv: 2, emplacement: 0 };
   d.sorcier.creatures.push(fake);

@@ -1,11 +1,10 @@
-/** Le mouvement : une case par tour, puis la frappe — et les portées qui en
- * découlent (une case pour la mêlée, deux pour un tir, sorcier compris). */
+/** Géométrie et portées conservées pour la lecture des anciennes positions. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RPG_ELEMENTS } from '../src/games/rpgCards.js';
 import { rpgNouveauDuel, rpgJouerCreature } from '../src/games/rpgDuel.js';
 import { rpgCiblesIndividuellesClassique } from '../src/games/rpgCombatIndividuelClassique.js';
-import { deplacementsLegaux, rpgDeplacerCreature, rpgPeutBouger } from '../src/games/rpgMouvement.js';
+import { deplacementsLegaux, rpgPeutBouger } from '../src/games/rpgMouvement.js';
 import { distanceAuSorcierAdverse, distanceEntreCreatures, positionDe } from '../src/games/rpgChamp.js';
 import { cardById } from '../src/games/rpgCards.js';
 import { ligneObligee } from '../src/games/rpgLignes.js';
@@ -108,70 +107,6 @@ test('un tireur frappe à deux cases : le front adverse, pas son fond', () => {
   assert.equal(distanceEntreCreatures(archer, 'joueur', fond, 'sorcier'), 3);
 });
 
-test('le tireur avancé gagne le fond adverse — et ne perd pas son tir', () => {
-  const { d, poserOk } = table();
-  const archer = poserOk('joueur', DISTANCE);
-  const front = poserOk('sorcier', MELEE);
-  const fond = poserOk('sorcier', DISTANCE);
-  // Il avance d'une case, de son fond vers son front.
-  const pas = deplacementsLegaux(d, 'joueur', archer.id)
-    .find((c) => c.rangee === 2 && c.colonne === positionDe(archer, 'joueur').colonne);
-  assert.ok(pas, 'le tireur peut avancer au front');
-  assert.equal(rpgDeplacerCreature(d, 'joueur', archer.id, pas).ok, true);
-  assert.equal(positionDe(archer, 'joueur').rangee, 2);
-  assert.equal(rpgPeutBouger(d, 'joueur', archer), false, 'une seule avancée par tour');
-  assert.ok(!archer.attaquee, 'avancer n’est pas attaquer');
-  const choix = rpgCiblesIndividuellesClassique(d, 'joueur', archer.id);
-  assert.deepEqual(choix.cibles.sort(), [front.id, fond.id].sort(),
-    'à deux cases du fond adverse, il le voit enfin');
-});
-
-test('on n’avance que d’une case, et jamais sur un corps', () => {
-  const { d, poserOk } = table();
-  const melee = poserOk('joueur', MELEE);
-  const voisin = poserOk('joueur', MELEE);
-  const colonne = positionDe(melee, 'joueur').colonne;
-  const cases = deplacementsLegaux(d, 'joueur', melee.id);
-  assert.ok(cases.length, 'des cases restent libres');
-  assert.ok(cases.every((c) => Math.abs(c.rangee - 2) <= 1 && Math.abs(c.colonne - colonne) <= 1),
-    'aucune case à plus d’une case');
-  // La case du voisin (front, colonne suivante) n'est jamais proposée.
-  const caseVoisin = positionDe(voisin, 'joueur');
-  assert.ok(!cases.some((c) => c.camp === 'joueur' && c.index === voisin.emplacement),
-    `la case du voisin (${caseVoisin.colonne}) est occupée`);
-});
-
-test('on ne franchit la ligne neutre que par une trouée, droit devant', () => {
-  const { d, poserOk } = table();
-  const melee = poserOk('joueur', MELEE);
-  const colonne = positionDe(melee, 'joueur').colonne;
-  const avant = deplacementsLegaux(d, 'joueur', melee.id);
-  const traversee = avant.filter((c) => c.camp === 'sorcier');
-  assert.equal(traversee.length, 1, 'une seule case de l’autre côté, celle d’en face');
-  assert.equal(traversee[0].colonne, colonne);
-
-  // Un corps adverse en face bouche la trouée : plus aucun passage.
-  const garde = poserOk('sorcier', MELEE);
-  surCase(garde, colonne);
-  const apres = deplacementsLegaux(d, 'joueur', melee.id).filter((c) => c.camp === 'sorcier');
-  assert.deepEqual(apres, [], 'aucun passage à travers un corps');
-});
-
-test('avancer chez l’adversaire change la grille, pas la propriété', () => {
-  const { d, poserOk } = table();
-  const melee = poserOk('joueur', MELEE);
-  const colonne = positionDe(melee, 'joueur').colonne;
-  const pas = deplacementsLegaux(d, 'joueur', melee.id).find((c) => c.camp === 'sorcier');
-  const res = rpgDeplacerCreature(d, 'joueur', melee.id, pas);
-  assert.equal(res.ok, true);
-  assert.equal(res.franchit, true);
-  const position = positionDe(melee, 'joueur');
-  assert.equal(position.camp, 'sorcier', 'elle occupe une case du camp adverse');
-  assert.equal(position.rangee, 1, 'le front adverse');
-  assert.equal(position.colonne, colonne);
-  assert.ok(d.joueur.creatures.includes(melee), 'elle reste une créature du joueur');
-});
-
 test('chez l’adversaire, la mêlée atteint le fond — et le sorcier', () => {
   const { d, poserOk } = table();
   const melee = poserOk('joueur', MELEE);
@@ -218,29 +153,4 @@ test('sans les lignes, personne ne bouge : le champ de cinq cases reste figé', 
   delete d.lignes;
   assert.equal(rpgPeutBouger(d, 'joueur', melee), false);
   assert.deepEqual(deplacementsLegaux(d, 'joueur', melee.id), []);
-});
-
-test('l’IA avance vers la proie la plus proche, et ne bouge pas si elle frappe', async () => {
-  const { rpgIABougerCreatures, destinationIA } = await import('../src/games/rpgMouvementIA.js');
-  const { d, poserOk } = table();
-  // Le sorcier a une mêlée au fond (elle doit avancer) et une mêlée au front
-  // qui a déjà une proie à une case.
-  const fondAdverse = poserOk('sorcier', MELEE);
-  fondAdverse.emplacement = 5;
-  const avantAdverse = poserOk('sorcier', MELEE);
-  const notreFront = poserOk('joueur', MELEE);
-  d.tour = 'sorcier';
-
-  assert.equal(destinationIA(d, 'sorcier', avantAdverse), null, 'elle a une proie à une case : elle reste');
-  const cible = destinationIA(d, 'sorcier', fondAdverse);
-  assert.ok(cible, 'la mêlée du fond veut avancer');
-  assert.ok(cible.rangee < 3, 'elle avance vers le joueur');
-
-  const bouges = rpgIABougerCreatures(d, 'sorcier');
-  assert.equal(bouges.length, 1, 'une seule créature avait à gagner');
-  assert.equal(fondAdverse.bouge, true);
-  assert.equal(notreFront.emplacement >= 0, true);
-  // Elle est maintenant à une case de sa proie : elle pourra frapper.
-  const { distanceEntreCreatures } = await import('../src/games/rpgChamp.js');
-  assert.equal(distanceEntreCreatures(fondAdverse, 'sorcier', notreFront, 'joueur'), 1);
 });

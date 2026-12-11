@@ -4,7 +4,7 @@
  * Les lignes (`rpgLignes.js`) disent à quelle ligne d'un camp appartient une
  * case. Les portées (`rpgPortees.js`) ont besoin d'autre chose : d'une
  * **position absolue**, comparable entre deux créatures qui ne sont pas du
- * même camp — et, depuis que les créatures avancent, entre une créature et la
+ * même camp — et, pour les anciennes sauvegardes, entre une créature et la
  * case qu'elle occupe parfois **chez l'adversaire**.
  *
  * ## Les quatre rangées
@@ -17,11 +17,9 @@
  *     rangée 2   front du joueur        (cases locales 0-3)
  *     rangée 3   fond du joueur         (cases locales 4-7)
  *
- * Une créature peut **avancer d'une case** et franchir la ligne neutre par une
- * trouée : elle occupe alors une case du camp adverse. Sa position ne se lit
- * donc plus dans le camp de son propriétaire, mais dans le camp dont elle
- * occupe la case : c'est ce que dit `campPose`, absent tant qu'elle n'a pas
- * bougé (elle occupe alors les cases de son propre camp).
+ * Les créatures conservent leur case de pose. `campPose` reste lu pour
+ * respecter les positions enregistrées par les anciennes versions du jeu ;
+ * il ne donne aucun droit de déplacement.
  *
  * ## Les deux sorciers
  *
@@ -36,7 +34,7 @@
  *
  * **Tchebychev** : `max(|Δrangée|, |Δcolonne|)`. Une case adjacente — devant,
  * en diagonale ou derrière — vaut donc `1`, et deux cases valent `2` dans
- * toutes les directions. C'est la mesure des **effets** et des déplacements,
+ * toutes les directions. C'est la mesure des **effets**,
  * pas celle du combat.
  *
  * ## L'arc du combat
@@ -153,7 +151,7 @@ export function distanceEntreCreatures(a, coteA, b, coteB) {
 
 /** Une attaque est diagonale si les corps ne partagent ni rangée ni
  * colonne. Une empreinte large est alignée dès qu'une de ses colonnes l'est.
- * La distance de voisinage reste inchangée pour les effets et déplacements. */
+ * La distance de voisinage reste inchangée pour les effets. */
 export function attaqueEnDiagonale(a, coteA, b, coteB) {
   const pa = positionDe(a, coteA), pb = positionDe(b, coteB);
   if (!pa || !pb || pa.rangee === pb.rangee) return false;

@@ -69,13 +69,13 @@ for (const mode of ['duel', 'moba', 'pvp']) test(`${mode} : le remplacement ne r
   assert.equal(porteur.envol, true);
 });
 
-test('le déplacement consulte Envol en jeu, y compris celui des Sandales', () => {
+test('Envol accordé par les Sandales ne rétablit aucun déplacement', () => {
   const { d, porteur } = table('duel');
   const depart = { rangee: 2, colonne: 2 }, arrivee = { rangee: 0, colonne: 2 };
   d.sorcier.creatures.push({ id: 'obstacle', carteId: 'chien-du-guet', emplacement: 2 });
   assert.equal(rpgCheminLibre(d, depart, arrivee, porteur), false);
   assert.ok(equiper(d, 'duel', 'sandales-de-tislit', porteur.id).ok);
-  assert.equal(rpgCheminLibre(d, depart, arrivee, porteur), true);
+  assert.equal(rpgCheminLibre(d, depart, arrivee, porteur), false);
   d.sorcier.creatures = [];
   assert.ok(equiper(d, 'duel', 'cuirasse-de-sel', porteur.id).ok);
   d.sorcier.creatures.push({ id: 'obstacle', carteId: 'chien-du-guet', emplacement: 2 });

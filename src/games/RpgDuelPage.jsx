@@ -67,8 +67,6 @@ import { CimetiereVols, useCimetiereVols } from './RpgCimetiereVols.jsx';
 import { ascensionDisponible, validerMateriauxAscension } from './rpgAscension.js';
 import { rpgAttaqueTousDisponible, rpgPlanAttaqueTousClassique, rpgProchaineAttaqueTous } from './rpgAttaqueTous.js';
 import { rpgCiblesIndividuellesClassique, rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique, rpgChoisirAttaqueIndividuelleClassiqueIA } from './rpgCombatIndividuelClassique.js';
-import { rpgIADeplacementLateralEnAttente, rpgIADeplacerLateralementUneCreature } from './rpgDeplacementLateralIA.js';
-import { rpgIAMouvementEnAttente, rpgIABougerUneCreature } from './rpgMouvementIA.js';
 import { TourbillonEau } from './TourbillonEau.jsx';
 export { TourbillonEau } from './TourbillonEau.jsx';
 import { rpgMobaCartePourApercu } from './rpgMobaPresentation.js';
@@ -89,9 +87,8 @@ import { ciblesDefenseur, estDefenseur } from './rpgDefenseur.js';
 import { rpgPossedeEffetEsquive } from './rpgEsquiveEffet.js';
 import { classeBouclier } from './rpgBouclier.js';
 import { menuActionsOuvrable } from './rpgMenuActionsCreature.js';
-import { champMax, ligneDeCase, casesDeLigne, caseChoisissable, ligneChoisissable, ligneDePose, frontTient, lignesActives,
+import { champMax, ligneDeCase, caseChoisissable, ligneChoisissable, ligneDePose, frontTient, lignesActives,
   RPG_LIGNE_FOND, RPG_LIGNES_CASES } from './rpgLignes.js';
-import { deplacementsLegaux, rpgDeplacerCreature } from './rpgMouvement.js';
 import { zoneFormeCarte } from './rpgZoneCartes.js';
 import { casesDeZone, libelleZone } from './rpgZones.js';
 import { campDeLaCreature, campPoseDe, caseLocale, envahisseurs, occupantsDeCamp, positionDe } from './rpgChamp.js';
@@ -341,7 +338,7 @@ import {
   rpgCibleAuto,
   rpgChoisirAttaquants,
   rpgContreJouable,
-  rpgEffetsReponseDisponibles, rpgActiverEffetReponse, rpgDefendre, rpgPeutDefendre, rpgEnvoyerCreatureCimetiere, rpgDeplacerCreatureLateralement,
+  rpgEffetsReponseDisponibles, rpgActiverEffetReponse, rpgDefendre, rpgPeutDefendre, rpgEnvoyerCreatureCimetiere,
   rpgSortACibleValide,
   rpgChampionsActivationLegales,
   rpgCartesRenfortChoisi,
@@ -1019,16 +1016,6 @@ export function CreatureSlots({
   nomCartePose = null,
   onChoisirEmplacement = null,
   emplacementSurvole = null,
-  // L'avancée d'une créature choisie : les cases vides où elle peut aller
-  // deviennent des boutons (`rpgMouvement.js` calcule la liste). Une créature
-  // avancée chez l'adversaire se choisit dans la rangée adverse, d'où la même
-  // mécanique des deux côtés.
-  casesDeplacement = null,
-  onChoisirDeplacement = null,
-  nomCarteDeplacee = null,
-  // Le survol d'une créature : ses cases de pas s'allument en bleu. Aperçu
-  // seul — la case n'est pas un bouton, rien ne s'engage au clic.
-  casesSurvol = null,
   // **La zone d'un sort.** Pendant la désignation, chaque case du champ est
   // une ancre possible : elle s'allume en bleu, en relief, et le clic y pose
   // l'ancre. `zoneSort.cases` dit quelles cases tombent dans la zone déjà
@@ -1074,10 +1061,6 @@ export function CreatureSlots({
         const choisissable = choixEmplacement && !occupant && onChoisirEmplacement
           && (!Array.isArray(casesPoseLegales) || casesPoseLegales.includes(index))
           && (ligneChoisissable === null || ligneChoisissable === ligne);
-        const deplacable = !occupant && !choisissable && onChoisirDeplacement
-          && Array.isArray(casesDeplacement) && casesDeplacement.includes(index);
-        const survolee = !occupant && !choisissable && !deplacable
-          && Array.isArray(casesSurvol) && casesSurvol.includes(index);
         // La zone du sort primes sur tout le reste : tant qu'elle se désigne,
         // la case est une ancre, pas une cible de créature.
         const zoneCandidate = Boolean(zoneSort && onChoisirZone);
@@ -1085,7 +1068,6 @@ export function CreatureSlots({
         const classes = `rpg-creature-slot${occupant ? ' is-occupied' : ' is-empty'}`
           + `${ligne === RPG_LIGNE_FOND ? ' is-fond' : ' is-front'}`
           + `${emplacementSurvole === index ? ' is-survole' : ''}`
-          + `${survolee ? ' rpg-creature-slot--survol-deplacement' : ''}`
           + `${zoneCandidate ? ' rpg-creature-slot--zone-sort' : ''}`
           + `${zoneAtteinte ? ' is-dans-zone-sort' : ''}`;
         const style = colonnes ? { '--case-col': colonne } : undefined;
@@ -1106,26 +1088,6 @@ export function CreatureSlots({
               aria-label={`Poser la zone du sort sur la colonne ${colonne} ${libelleLigne(ligne)}`}
             >
               <span className="rpg-creature-slot__numero">{colonne}</span>
-            </button>
-          );
-        }
-        if (deplacable) {
-          return (
-            <button
-              type="button"
-              key={index}
-              className={`${classes} rpg-creature-slot--deplacement`}
-              style={style}
-              data-creature-slot={index + 1}
-              data-creature-slot-col={colonne}
-              data-case-index={index}
-              data-ligne={ligne}
-              data-creature-slot-occupe="false"
-              data-creature-slot-deplacement="true"
-              onClick={() => onChoisirDeplacement(index)}
-              aria-label={`Avancer ${nomCarteDeplacee ?? 'la créature choisie'} sur la colonne ${colonne} ${libelleLigne(ligne)}`}
-            >
-              <span className="rpg-creature-slot__numero" aria-hidden="true">→</span>
             </button>
           );
         }
@@ -3280,15 +3242,11 @@ export function TableCard({
   attractionDefenseur = null,
   playerTurn = false,
   // `true` : la carte a une action **légale** ce tour-ci (frapper une cible,
-  // toucher le sorcier, ou avancer). `null` : pas de calcul fourni, on retombe
+  // toucher le sorcier). `null` : pas de calcul fourni, on retombe
   // sur l'ancienne lecture (« peut attaquer » dans l'absolu).
   pretAAgir = null,
   activationDispo = false,
   actionsArme = [],
-  peutDeplacerGauche = false,
-  peutDeplacerDroite = false,
-  onDeplacerLateralement = null,
-  moveFx = 0,
   onActiver = null,
   onAttaquerMenu = null,
   onEnvoyerCimetiere = null,
@@ -3444,8 +3402,6 @@ export function TableCard({
       data-prisonniere={entite.enCale?.carteId}
       className={[
         `rpg-card rpg-card--img rpg-card--elem-${carte?.element ?? 'sable'} rpg-card--type-${cardFrameType(carte)}`,
-        moveFx < 0 && 'is-moving-left',
-        moveFx > 0 && 'is-moving-right',
         cote === 'ennemi' ? 'rpg-card--ennemi' : 'rpg-card--equipe',
         entite.furieDeclenchee ? '' : cardFrameClass(carte),
         cardMotifClass(carte),
@@ -3730,64 +3686,7 @@ export function TableCard({
   // sauvegardes, mais pas pendant sa suspension temporaire.
   const menuActions = (boutonEffetVisible || menuSortie) && <MenuActionsCreature cardRef={cardRef} carte={carte} entiteId={entite.id} actionsArme={actionsArme} sortie={menuSortie} peutAttaquer={!estDefenseur(entite) && !estEtourdie(entite) && !estSite && !entite.attaquee && !entite.mur && !carte?.mur && !entite.nePeutPasAttaquer && !carte?.nePeutPasAttaquer} onAttaquer={onAttaquerMenu ?? onClick} onActiver={activationDispo && activation && activation.effet?.type !== 'contresort' ? onActiver : null} onEnvoyerCimetiere={(!estEtourdie(entite) && !entite.attaquee && !rpgActivationAttendProchainTour(entite)) ? onEnvoyerCimetiere : null} onDefendre={onDefendre} defensePossible={defensePossible} onFermer={onFermerMenuEffet} />;
   const empreinte = caseEssai && largeurEntite(entite) > 1 && <span className="rpg-empreinte-large" aria-label={`Occupe ${largeurEntite(entite)} cases`} data-ligne={ligneDeCase(caseEssai - 1)} style={{ '--case-col': ((caseEssai - 1) % RPG_LIGNES_CASES) + 1, '--largeur-cases': largeurEntite(entite) }} />;
-  const hote = cardRef.current?.closest('.rpg-battle') ?? cardRef.current?.ownerDocument?.body ?? null;
-  const r = hote ? cardRef.current?.getBoundingClientRect() : null;
-  const base = hote ? hote.getBoundingClientRect() : null;
-  const top = r && base ? (r.top - base.top + r.height / 2) : 0;
-  const leftX = r && base ? (r.left - base.left - 26) : 0;
-  const rightX = r && base ? (r.right - base.left + 4) : 0;
-  const flechesDeplacement = Boolean(hote && !ascensionSelection && cote === 'joueur' && effetMenuOuvert && r && (peutDeplacerGauche || peutDeplacerDroite)) && createPortal(
-    <>
-      {peutDeplacerGauche && (
-        <button
-          type="button"
-          className="rpg-card__move-btn rpg-card__move-btn--left"
-          style={{ left: `${leftX}px`, top: `${top}px` }}
-          aria-label="Déplacer d’une case à gauche"
-          title="Déplacer à gauche (1 fois par tour)"
-          onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); onDeplacerLateralement?.(-1); }}
-          onClick={(e) => { e.stopPropagation(); }}
-        >
-          <svg viewBox="0 0 28 34" aria-hidden="true">
-            <defs>
-              <linearGradient id="rpgMoveGradL" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#fde68a" />
-                <stop offset="50%" stopColor="#f59e0b" />
-                <stop offset="100%" stopColor="#92400e" />
-              </linearGradient>
-            </defs>
-            <polygon points="25,3 3,17 25,31" fill="url(#rpgMoveGradL)" stroke="#fef3c7" strokeWidth="1.8" strokeLinejoin="round" />
-            <polyline points="23,6 6,17" fill="none" stroke="#fffbeb" strokeWidth="1.5" strokeLinecap="round" opacity="0.85" />
-          </svg>
-        </button>
-      )}
-      {peutDeplacerDroite && (
-        <button
-          type="button"
-          className="rpg-card__move-btn rpg-card__move-btn--right"
-          style={{ left: `${rightX}px`, top: `${top}px` }}
-          aria-label="Déplacer d’une case à droite"
-          title="Déplacer à droite (1 fois par tour)"
-          onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); onDeplacerLateralement?.(1); }}
-          onClick={(e) => { e.stopPropagation(); }}
-        >
-          <svg viewBox="0 0 28 34" aria-hidden="true">
-            <defs>
-              <linearGradient id="rpgMoveGradR" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#fde68a" />
-                <stop offset="50%" stopColor="#f59e0b" />
-                <stop offset="100%" stopColor="#92400e" />
-              </linearGradient>
-            </defs>
-            <polygon points="3,3 25,17 3,31" fill="url(#rpgMoveGradR)" stroke="#fef3c7" strokeWidth="1.8" strokeLinejoin="round" />
-            <polyline points="5,6 22,17" fill="none" stroke="#fffbeb" strokeWidth="1.5" strokeLinecap="round" opacity="0.85" />
-          </svg>
-        </button>
-      )}
-    </>,
-    hote,
-  );
-  if (!prisonniereCarte && !cartesArmes.length && !empreinte) return <>{carteRendue}{flechesDeplacement}{menuActions}</>;
+  if (!prisonniereCarte && !cartesArmes.length && !empreinte) return <>{carteRendue}{menuActions}</>;
   return (
     <>
     {empreinte}
@@ -3824,7 +3723,7 @@ export function TableCard({
       })}
       {carteRendue}
     </span>
-    {flechesDeplacement}
+
     {menuActions}
     </>
   );
@@ -8564,7 +8463,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // rouvre plus avant son prochain tour — le clic redevient un clic de jeu
   // ordinaire (déclarer l'attaque, bloquer, désigner une cible…).
   const [menusActionsConsommes, setMenusActionsConsommes] = useState(() => new Set());
-  const [deplacementFx, setDeplacementFx] = useState(null);
   // Le lot du Sable : un mode d'arme qui désigne une proie (le Trait de sable
   // de la Jitte) se joue en deux clics — le bouton, puis la créature adverse.
   const [cibleArmeEnCours, setCibleArmeEnCours] = useState(null);
@@ -10928,59 +10826,17 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     return { cibles: new Set(cibles ?? []), directe: Boolean(directe) };
   })();
 
-  // Le survol d'une créature montre **où elle peut marcher** : les cases
-  // légales du pas s'allument en bleu, sans rien engager (aucun clic n'y est
-  // posé — c'est un aperçu). Pendant la phase d'attaque, la créature choisie
-  // garde son signal doré et le bleu se tait, pour ne pas doubler.
-  const survolMouvant = (() => {
-    const entiteId = survolEntiteId;
-    if (!entiteId || modePvp || phase || !lignesActives(duel) || !duel?.joueur) return null;
-    const entite = duel.joueur.creatures.find((c) => c.id === entiteId);
-    if (!entite) return null;
-    const cases = deplacementsLegaux(duel, 'joueur', entiteId);
-    if (!cases.length) return null;
-    return {
-      sorcier: cases.filter((c) => c.camp === 'sorcier').map((c) => c.index),
-      joueur: cases.filter((c) => c.camp === 'joueur').map((c) => c.index),
-      nom: entite.name,
-    };
-  })();
-
-  const attaquantMobile = (!combatCollectif && phase && attaquants.length === 1)
-    ? (duel?.joueur?.creatures?.find((entite) => entite.id === attaquants[0]) ?? null)
-    : null;
-  const deplacementsAttaquant = (attaquantMobile && !prioriteDefenseur)
-    ? deplacementsLegaux(duel, 'joueur', attaquantMobile.id)
-    : [];
-  const nomAttaquantMobile = attaquantMobile?.name ?? null;
-  const deplacerAttaquant = (camp, index) => {
-    if (!attaquantMobile || !duel) return;
-    const destination = deplacementsAttaquant.find((c) => c.camp === camp && c.index === index);
-    if (!destination) return;
-    const res = rpgDeplacerCreature(duel, 'joueur', attaquantMobile.id, destination);
-    if (!res?.ok) return;
-    setPhase(null);
-    setAttaquants([]);
-    setCiblesAttaque({});
-    force();
-  };
-  // Ce que la créature choisie peut encore faire. Une créature qui a un pas
-  // devant elle ne se voit **pas** réclamer une cible : marcher est une
-  // réponse complète, et le jeu le dit.
   const inviteAttaqueIndividuelle = (() => {
     if (!attaquants.length) return 'Choisissez une créature attaquante';
     if (prioriteDefenseur) return textePrioriteDefenseur(prioriteDefenseur);
-    const nom = nomAttaquantMobile ?? 'Cette créature';
+    const nom = duel.joueur.creatures.find((e) => e.id === attaquants[0])?.name ?? 'Cette créature';
     const peutFrapper = choixIndividuel.directe || choixIndividuel.cibles.length > 0;
-    const peutMarcher = deplacementsAttaquant.length > 0;
-    if (peutMarcher && peutFrapper) return `${nom} — cliquez une case libre pour avancer, ou une cible pour attaquer`;
-    if (peutMarcher) return `${nom} — cliquez une case libre pour avancer (aucune cible à portée)`;
     if (peutFrapper) return duel.joueur.creatures.find((e) => e.id === attaquants[0])?.coupRapide
       ? 'Attaque ciblée : choisissez une cible légale, même dans une autre colonne'
       : duel.joueur.creatures.find((e) => e.id === attaquants[0])?.distance
         ? 'À distance : ciblez votre colonne, une diagonale adjacente ou une mêlée à deux rangées en diagonale ; sorcier si colonne libre'
         : 'Choisissez une créature dans votre colonne ou en diagonale adjacente, ou le sorcier si la colonne est libre';
-    return `${nom} ne peut ni avancer ni frapper ce tour`;
+    return `${nom} n’a aucune cible à portée ce tour`;
   })();
   const attaqueCibleeSansCibleLegale = combatCollectif && phase && duel.sorcier.creatures.length > 0
     && attaquants.some((id) => {
@@ -13514,8 +13370,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       // Si aucune créature adverse n'est atteignable (champ vide, volantes ou
       // infiltrées hors de portée), il n'y a aucune cible à choisir : un seul
       // clic déclare directement l'attaque contre le sorcier.
-      // Une créature qui peut encore avancer ouvre la phase même si le sorcier
-      // est à portée : elle choisit de frapper ou de gagner une case d'abord.
       if (!combatCollectif && rpgPeutAttaquer(entite)
         && ((choix) => choix.directe && !choix.cibles.length)(rpgCiblesIndividuellesClassique(duel, 'joueur', entite.id))) {
         signalerTutoriel('attaque-declaree', { entiteId: entite.id });
@@ -14499,7 +14353,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         force();
         return;
       }
-      deplacerSorcierLateralement();
+      declarerAttaqueSorcier();
       return;
     }
     // L'annonce prend la scène : un aperçu déjà ouvert se range, un glisser en
@@ -14629,56 +14483,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         duel.effetCreatureEnAttente = null;
       }
       later(annoncerSuivantSorcier, delaiReflexionSorcier());
-    }
-  };
-
-  // Le pas de côté du sorcier se **voit** : une créature à la fois, avec un
-  // temps entre deux pas, comme le reste de son tour. Il vient **avant** les
-  // frappes — se repositionner ne sert plus à rien une fois l'attaque déclarée.
-  // Chaque pas marque `deplacementLateralUtilise`, donc la file s'arrête
-  // d'elle-même ; quand plus rien ne rapporte, on passe au mouvement vertical.
-  const deplacerSorcierLateralement = () => {
-    if (pauseSiAttenteJoueur(deplacerSorcierLateralement)) return;
-    try {
-      if (rpgVainqueur(duel)) { force(); return; }
-      // Une leçon scénarise le tour adverse : on ne décale pas ses plateaux.
-      const pas = (tutorielActif && etapeTutorielIdRef.current)
-        ? null
-        : (rpgIADeplacementLateralEnAttente(duel, 'sorcier')
-            ? rpgIADeplacerLateralementUneCreature(duel, 'sorcier')
-            : null);
-      if (!pas) { deplacerSorcierVerticalement(); return; }
-      setDeplacementFx({ entiteId: pas.entiteId, dir: pas.direction });
-      window.setTimeout(() => setDeplacementFx((prev) => (prev?.entiteId === pas.entiteId ? null : prev)), 360);
-      jouerSfx('select');
-      force();
-      later(deplacerSorcierLateralement, delaiReflexionSorcier());
-    } catch (err) {
-      // Une erreur dans le calcul du pas ne doit pas laisser le tour IA
-      // suspendu : on abandonne le repositionnement et on passe au mouvement.
-      console.error('[IA] deplacerSorcierLateralement:', err);
-      deplacerSorcierVerticalement();
-    }
-  };
-
-  // Puis le sorcier avance ses créatures qui gagnent à se rapprocher (une case
-  // par tour, une créature à la fois) avant de déclarer l'attaque.
-  const deplacerSorcierVerticalement = () => {
-    if (pauseSiAttenteJoueur(deplacerSorcierVerticalement)) return;
-    try {
-      if (rpgVainqueur(duel)) { force(); return; }
-      const pas = (tutorielActif && etapeTutorielIdRef.current)
-        ? null
-        : (rpgIAMouvementEnAttente(duel, 'sorcier')
-            ? rpgIABougerUneCreature(duel, 'sorcier')
-            : null);
-      if (!pas) { declarerAttaqueSorcier(); return; }
-      jouerSfx('select');
-      force();
-      later(deplacerSorcierVerticalement, delaiReflexionSorcier());
-    } catch (err) {
-      console.error('[IA] deplacerSorcierVerticalement:', err);
-      declarerAttaqueSorcier();
     }
   };
 
@@ -14949,12 +14753,12 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const casesEnnemi = casesParId('sorcier');
   const casesJoueur = casesParId('joueur');
   // **Disponible** : la carte a quelque chose à faire ce tour-ci — frapper une
-  // cible légale, toucher le sorcier, ou avancer d'une case. Le liseré doré
+  // cible légale ou toucher le sorcier. Le liseré doré
   // (`.is-pret`) ne promet donc plus une action qui n'existe pas.
   const pretAAgir = (entite, proprietaire) => {
     if (!entite || !rpgPeutAttaquer(entite)) return false;
     // Le duel collectif (PvP historique) et les champs sans lignes n'ont pas
-    // de pas à mesurer : la lecture d'origine reste la bonne.
+    // de ciblage individuel : la lecture d'origine reste la bonne.
     if (combatCollectif || !lignesActives(duel)) return true;
     const choix = rpgCiblesIndividuellesClassique(duel, proprietaire, entite.id);
     return Boolean(choix.directe || choix.cibles.length);
@@ -14989,7 +14793,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           cle: `pose:${poseEnCours.carteId}:${poseEnCours.handIndex}`,
           classe: 'rpg-target-prompt',
           ciblageVisuel: true,
-          texte: `Choisissez l’emplacement de ${cardById(poseEnCours.carteId)?.name ?? 'votre créature'} — une case libre de l’arrière, ou un envahisseur : il reculera d’une case (Échap pour renoncer)`,
+          texte: `Choisissez l’emplacement de ${cardById(poseEnCours.carteId)?.name ?? 'votre créature'} — une case libre du champ (Échap pour renoncer)`,
         }
       : defausseOuverte
         ? {
@@ -15630,11 +15434,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
               cote="ennemi"
               maximum={champMax(duel)}
               deuxLignes={lignesActives(duel)}
-              casesDeplacement={deplacementsAttaquant.filter((c) => c.camp === 'sorcier').map((c) => c.index)}
-              onChoisirDeplacement={deplacementsAttaquant.some((c) => c.camp === 'sorcier')
-                ? (index) => deplacerAttaquant('sorcier', index) : null}
-              casesSurvol={survolMouvant?.sorcier ?? null}
-              nomCarteDeplacee={nomAttaquantMobile}
               zoneSort={zoneSortEnCours ? { cases: casesZoneSort('sorcier') } : null}
               onChoisirZone={zoneSortEnCours ? (index) => choisirZoneSort('sorcier', index) : null}
             />
@@ -15804,11 +15603,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
               nomCartePose={poseEnCours ? cardById(poseEnCours.carteId)?.name ?? null : null}
               onChoisirEmplacement={choisirEmplacement}
               emplacementSurvole={emplacementSurvole}
-              casesSurvol={survolMouvant?.joueur ?? null}
-              casesDeplacement={deplacementsAttaquant.filter((c) => c.camp === 'joueur').map((c) => c.index)}
-              onChoisirDeplacement={deplacementsAttaquant.some((c) => c.camp === 'joueur')
-                ? (index) => deplacerAttaquant('joueur', index) : null}
-              nomCarteDeplacee={nomAttaquantMobile}
               zoneSort={zoneSortEnCours ? { cases: casesZoneSort('joueur') } : null}
               onChoisirZone={zoneSortEnCours ? (index) => choisirZoneSort('joueur', index) : null}
             />
@@ -15860,32 +15654,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                       // croire à une attaque engagée.
                       declaredAttacker={Boolean((phase && attaquants.includes(entite.id) && (combatCollectif || ciblesAttaque[entite.id]))
                         || (reponseApresBlocage && combatEntrant?.attaquants.includes(entite.id)))}
-                      peutDeplacerGauche={(() => {
-                        const carteDepl = cardById(entite.carteId);
-                        const maxDep = Number(carteDepl?.deplacement ?? entite.deplacement ?? 0);
-                        if (proprietaire !== 'joueur' || duel.tour !== 'joueur' || maxDep <= 0 || entite.deplacementLateralUtilise || entite.gel > 0) return false;
-                        const cases = casesDeLigne(ligneDeCase(entite.emplacement));
-                        const pos = cases.indexOf(entite.emplacement);
-                        return pos > 0 && !duel.joueur.creatures.some((c) => c.emplacement === cases[pos - 1]);
-                      })()}
-                      peutDeplacerDroite={(() => {
-                        const carteDepl = cardById(entite.carteId);
-                        const maxDep = Number(carteDepl?.deplacement ?? entite.deplacement ?? 0);
-                        if (proprietaire !== 'joueur' || duel.tour !== 'joueur' || maxDep <= 0 || entite.deplacementLateralUtilise || entite.gel > 0) return false;
-                        const cases = casesDeLigne(ligneDeCase(entite.emplacement));
-                        const pos = cases.indexOf(entite.emplacement);
-                        return pos >= 0 && pos < cases.length - 1 && !duel.joueur.creatures.some((c) => c.emplacement === cases[pos + 1]);
-                      })()}
-                      onDeplacerLateralement={(dir) => {
-                        if (rpgDeplacerCreatureLateralement(duel, 'joueur', entite.id, dir)) {
-                          setMenuEffetEntiteId(null);
-                          setDeplacementFx({ entiteId: entite.id, dir });
-                          window.setTimeout(() => setDeplacementFx((prev) => (prev?.entiteId === entite.id ? null : prev)), 360);
-                          jouerSfx('select');
-                          force();
-                        }
-                      }}
-                      moveFx={deplacementFx?.entiteId === entite.id ? deplacementFx.dir : 0}
                       spellTarget={Boolean(sortJoue?.cible.targetIds.includes(entite.id)) || idsVisesParAnnonce.has(entite.id) || idsCiblesBoualem.has(entite.id) || idsCiblesDestruction.has(entite.id) || Boolean(!combatCollectif && combatEntrant?.cibleIndividuelle?.cibleId === entite.id)}
                       blocking={bloqueursSelectionnes.has(entite.id)}
                       selectedBlocker={bloqueurSelectionne === entite.id}

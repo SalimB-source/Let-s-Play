@@ -102,16 +102,15 @@ test('Ascension n’exige plus trois cases contiguës et conserve ses sacrifices
   assert.equal(d.joueur.creatures.filter(e => ['obstacle', 'obstacle2'].includes(e.id)).length, 2);
 });
 
-for (const cote of ['joueur', 'sorcier']) test(`une ancienne largeur 3 n’empêche pas le mouvement latéral (${cote})`, () => {
+for (const cote of ['joueur', 'sorcier']) test(`une ancienne largeur 3 ne permet aucun mouvement (${cote})`, () => {
   const d = partie(); d.tour = cote;
   const creature = ent('ancien', 1, 3, 'orochi');
   d[cote].creatures = [creature, ent('obstacle', 3)];
-  const destination = deplacementsLegaux(d, cote, creature.id).find(p => p.camp === cote && p.index === 2);
-  assert.ok(destination, 'une seule case libre suffit pour le déplacement');
-  assert.equal(rpgDeplacerCreature(d, cote, creature.id, destination).ok, true);
+  assert.deepEqual(deplacementsLegaux(d, cote, creature.id), []);
+  assert.equal(rpgDeplacerCreature(d, cote, creature.id, { camp: cote, index: 2 }).ok, false);
   const occupees = casesOccupees(d);
-  assert.equal(occupees.has(`${cote}:1`), false);
-  assert.equal(occupees.get(`${cote}:2`).entite, creature);
+  assert.equal(occupees.get(`${cote}:1`).entite, creature);
+  assert.equal(occupees.has(`${cote}:2`), false);
   assert.equal(occupees.get(`${cote}:3`).entite.id, 'obstacle');
 });
 

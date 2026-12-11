@@ -281,8 +281,8 @@ for (const cote of ['joueur', 'sorcier']) test(`Duel ${cote} : aucun mouvement, 
   assert.equal(rpgDeplacerCreatureLateralement(d, autre(cote), b.id, 1), false);
   assert.equal(b.emplacement, 0);
   b.etourdissementToursRestants = 0;
-  assert.equal(rpgPeutBouger(d, autre(cote), b), true);
-  assert.equal(rpgCaseLateraleLibre(d, autre(cote), b, 1), 1);
+  assert.equal(rpgPeutBouger(d, autre(cote), b), false);
+  assert.equal(rpgCaseLateraleLibre(d, autre(cote), b, 1), null);
 });
 
 for (const moba of [false, true]) test(`${moba ? 'Conquête' : 'Duel'} : une attaque déjà déclarée est annulée si l’attaquant est étourdi en réponse`, () => {

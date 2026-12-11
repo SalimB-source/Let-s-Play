@@ -82,7 +82,7 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
     flavor: 'Avant les noms gravés dans les chroniques, il y eut ceux qui tinrent la ligne.',
   }),
   carte({
-    id: 'archer-samourai-des-cendres', distance: true, deplacement: 1, name: 'Archer samouraï des cendres',
+    id: 'archer-samourai-des-cendres', distance: true, name: 'Archer samouraï des cendres',
     cost: 2, atk: 2, def: 1, rarity: 'commune',
     typeLine: 'Créature — Humain · Samouraï',
     text: 'À distance — Il bande son yumi depuis la ligne du fond, hors de portée des lames. Harakiri 1.',

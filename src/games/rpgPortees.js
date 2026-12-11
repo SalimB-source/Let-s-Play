@@ -2,10 +2,9 @@ import { casesEmpreinte, largeurEntite } from './rpgEmpreinteBase.js';
 /**
  * Le Sablier — les **portées** du champ.
  *
- * Une créature peut **avancer d'une case par tour** (`rpgMouvement.js`) puis
- * frapper. Ce module ne dit qu'une chose : *à quelle distance elle peut
- * frapper*. La géométrie du champ (rangées absolues 0 à 3, colonnes 0 à 4, les
- * deux sorciers derrière leur fond) vit dans `rpgChamp.js`.
+ * Les créatures restent sur leur case de pose. Ce module détermine seulement
+ * les distances de frappe ; la géométrie et les anciennes positions
+ * sauvegardées restent lues dans `rpgChamp.js`.
  *
  * ## Les portées
  *
@@ -13,8 +12,7 @@ import { casesEmpreinte, largeurEntite } from './rpgEmpreinteBase.js';
  *   Le voisinage de grille (`rpgChamp.js`) reste celui de Tchebychev ;
  *   l'interdiction d'attaquer en diagonale est un filtre distinct.
  * - **À distance** (`portee: 2`, mot-clé `distance`) : **deux cases**, sans
- *   attaque en diagonale. Un tireur du fond atteint le front adverse ; pour
- *   atteindre le fond adverse il doit avancer d'une case.
+ *   attaque en diagonale. Un tireur du fond atteint le front adverse ; sa case reste fixe.
  * - **Attaque ciblée** (`coupRapide`) : toutes les créatures du plateau, sans limite de distance ni de colonne.
  *
  * ## Le sorcier
