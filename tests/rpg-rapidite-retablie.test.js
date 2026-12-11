@@ -127,10 +127,14 @@ for (const moba of [false, true]) for (const [source, token] of [['tarek', 'chie
     const d = partie({ moba }); passer(d); passer(d);
     d.numeroTour = 20;
     const parent = poser(d, 'joueur', source);
+    if (source === 'tarek') {
+      assert.equal(d.joueur.creatures.some(c => c.carteId === token), false);
+      passer(d); passer(d); passer(d); passer(d);
+    }
     const e = d.joueur.creatures.find(c => c.carteId === token);
     assert.ok(e, token); assert.equal(e.malInvocation, true);
     assert.equal(rpgPeutAttaquer(e), true);
-    assert.equal(rpgPeutAttaquer(parent), false);
+    assert.equal(rpgPeutAttaquer(parent), source === 'tarek');
   });
 }
 
