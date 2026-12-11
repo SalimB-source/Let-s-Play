@@ -1,3 +1,4 @@
+import { rpgEstEffetReponse } from './rpgEffetReponse.js';
 /**
  * Le Sablier — piles de cartes (présentation tactile et équipement).
  *
@@ -108,7 +109,7 @@ export function rpgEtatVisuelPile(entite) {
 export function rpgSignaturePile(entite) {
   // Deux éclairs différents ne doivent jamais se cacher dans la même pile.
   const activation = cardById(entite.carteId)?.activation
-    ? (entite.activationUtiliseeMatch || entite.activationUtiliseeCeTour ? 'epuisee' : rpgActivationAttendProchainTour(entite) ? 'attente' : 'prete')
+    ? (entite.activationUtiliseeMatch || entite.activationUtiliseeCeTour ? 'epuisee' : !rpgEstEffetReponse(cardById(entite.carteId)) && rpgActivationAttendProchainTour(entite) ? 'attente' : 'prete')
     : 'sans-activation';
   return `${entite.carteId}:${entite.niveauEvolution ?? 1}:${rpgEtatVisuelPile(entite)}:${estDefenseur(entite) ? 'defenseur' : 'normal'}:${entite.envol ? 'envol' : 'sol'}:${activation}`;
 }
