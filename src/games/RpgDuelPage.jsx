@@ -5800,7 +5800,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                         })}
                       </ul>
                       <header className="rpg-story-tour__header">
-                        <RpgStoryTowerPreview tour={tourLibre} className="rpg-story-tour__banner" detail detruite={termineeLibre} />
+                        <RpgStoryTowerPreview tour={tourLibre} className="rpg-story-tour__banner" detail />
                         <div className="rpg-story-tour__heading">
                           <span className="rpg-mode-menu__eyebrow">CONQUÊTE · {resumeLibre.vaincus} / {resumeLibre.total} ÉTAGES DÉBLAYÉS</span>
                           <h3>{tourLibre.nom}</h3>

@@ -157,7 +157,7 @@ test('la scène monte le décor derrière la tour et le libère avec elle', () =
   assert.match(scene, /decor = createStoryTowerDecor\(tourId, theme\)/, 'le décor est créé au montage');
   assert.match(scene, /if \(decor\) scene\.add\(decor\.group\)/, 'le décor entre dans la scène');
   assert.match(scene, /decor\?\.dispose\(\)/, 'le décor est libéré au démontage');
-  // Le décor est un groupe séparé du modèle : les plans de coupe de la ruine ne
-  // le rognent pas (ils ne parcourent que `model`).
-  assert.match(scene, /model\.traverse\(\(part\) => \{[\s\S]{0,200}material\.clippingPlanes = ruin\.planes/, 'seul le modèle est rogné par la ruine');
+  // Les vues de jeu gardent maintenant la maquette intacte après conquête.
+  const montage = scene.split('export function mountStoryTowerScene')[1];
+  assert.doesNotMatch(montage, /clippingPlanes|createStoryTowerRuin/);
 });
