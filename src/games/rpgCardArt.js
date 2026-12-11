@@ -242,6 +242,8 @@ const CARD_ART_CACHE_VERSIONS = {
   'reanimation': 'sable-souls-desore-v3',
   // Les héros du désert, leur chien et les premiers équipements.
   'salem': 'sable-souls-desore-v3',
+  'salem-niveau-1': 'salem-evolution-jeunesse-v1',
+  'salem-niveau-2': 'salem-evolution-jeunesse-v1',
   'tarek': 'sable-souls-desore-v3',
   'tarek-niveau-1': 'tarek-evolution-v1',
   'tarek-niveau-2': 'tarek-evolution-v1',

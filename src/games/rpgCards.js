@@ -1889,8 +1889,8 @@ export const RPG_HERO_CARDS = [
     role: 'Le Sondeur',
     element: 'sable',
     cost: 4,
-    atk: 3,
-    def: 4,
+    atk: 1,
+    def: 2,
     coupRapide: true,
     rarity: 'mythique',
     kind: 'hero',
@@ -1901,7 +1901,13 @@ export const RPG_HERO_CARDS = [
 
     // La vague touche les adversaires et soigne toutes les créatures alliées.
     activation: { nom: 'Le Sondeur', cible: 'aucune', uneFoisParMatch: true, effet: { type: 'degats', cible: 'toutes-creatures', amount: 1, soinAllies: 1, exclutSites: true } },
-    text: 'Rapidité. Attaque ciblée — Il peut viser une créature adverse en attaquant.',
+    art: 'salem-niveau-1',
+    evolution: { niveaux: [
+      { atk: 1, def: 2, art: 'salem-niveau-1' },
+      { atk: 2, def: 3, art: 'salem-niveau-2' },
+      { atk: 3, def: 4, art: 'salem' },
+    ] },
+    text: 'Rapidité. Attaque ciblée — Il peut viser une créature adverse en attaquant. Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : 1/2. Niveau 2 : 2/3. Niveau 3 : 3/4. Conserve Rapidité, Attaque ciblée et Le Sondeur à tous les niveaux.',
     flavor: 'On ne monte pas un étage condamné sans redescendre.',
   },
   {
