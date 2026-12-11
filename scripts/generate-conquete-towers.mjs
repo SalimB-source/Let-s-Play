@@ -20,8 +20,8 @@ try {
   await page.goto(`http://localhost:${port}/Let-s-Play/`);
   const dossier = new URL('../public/sablier-conquete/tours/', import.meta.url);
   await mkdir(dossier, { recursive: true });
-  for (const tour of RPG_STORY_TOURS) for (const detruite of [false, true]) {
-    const image = await page.evaluate(async ({ id, detruite }) => {
+  for (const tour of RPG_STORY_TOURS) {
+    const image = await page.evaluate(async ({ id }) => {
       const { mountStoryTowerScene } = await import('/Let-s-Play/src/games/rpgStoryTowerScene.js');
       const host = document.createElement('div'), canvas = document.createElement('canvas');
       host.style.cssText = 'position:fixed;inset:0 auto auto 0;width:320px;height:384px';
@@ -29,13 +29,13 @@ try {
       let scene;
       try {
         await new Promise((resolve, reject) => {
-          scene = mountStoryTowerScene({ host, canvas, tourId: id, detruite, carte: true, onReady: resolve, onUnavailable: () => reject(new Error(`WebGL indisponible : ${id}`)) });
+          scene = mountStoryTowerScene({ host, canvas, tourId: id, carte: true, onReady: resolve, onUnavailable: () => reject(new Error(`WebGL indisponible : ${id}`)) });
         });
         return canvas.toDataURL('image/webp', .94);
       } finally { scene?.dispose(); host.remove(); }
-    }, { id: tour.id, detruite });
+    }, { id: tour.id });
     if (!image.startsWith('data:image/webp;base64,')) throw new Error('Encodage WebP indisponible');
-    const chemin = new URL(`${tour.id}${detruite ? '-ruine' : ''}.webp`, dossier);
+    const chemin = new URL(`${tour.id}.webp`, dossier);
     const bytes = Buffer.from(image.split(',')[1], 'base64');
     await writeFile(chemin, bytes);
     console.log(`${fileURLToPath(chemin)} (${bytes.length} octets)`);

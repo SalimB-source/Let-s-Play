@@ -19,11 +19,11 @@ function AtlasIcon({ type, ...props }) {
 /** Rendus fixes des vraies maquettes : même architecture, aucun contexte WebGL
  * ni mouvement sur la carte. Voir scripts/generate-conquete-towers.mjs.
  */
-export function MonumentCarte({ tourId, terminee }) {
+export function MonumentCarte({ tourId }) {
   return <img className="rpg-atlas-monument"
-    src={`${import.meta.env.BASE_URL}sablier-conquete/tours/${tourId}${terminee ? '-ruine' : ''}.webp`}
+    src={`${import.meta.env.BASE_URL}sablier-conquete/tours/${tourId}.webp`}
     width="320" height="384" alt="" aria-hidden="true" draggable="false" decoding="async" loading="lazy"
-    data-tower-model={tourId} data-tower-detruite={terminee ? 'oui' : 'non'} />;
+    data-tower-model={tourId} data-tower-detruite="non" />;
 }
 
 export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, pleinEcran = false, onExit, onToggleFullscreen }) {
@@ -210,7 +210,7 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
                 aria-label={`${entree.tour.nom} — ${ETATS[etat]} — ${entree.resume.vaincus} sur ${entree.resume.total} étages`}
                 onClick={() => choisir(entree.tour.id, false, true)}>
                 <span className="rpg-atlas-lieu__socle" />
-                <MonumentCarte tourId={entree.tour.id} terminee={entree.terminee} />
+                <MonumentCarte tourId={entree.tour.id} />
                 <span className="rpg-atlas-lieu__numero" aria-hidden="true">{entree.terminee ? <AtlasIcon type="coche" /> : !entree.ouverte ? <AtlasIcon type="cadenas" /> : String(i + 1).padStart(2, '0')}</span>
                 <span className="rpg-atlas-lieu__nom">{repere.nom}<small>{entree.resume.vaincus}/{entree.resume.total} <span>étages</span></small></span>
               </button>;
@@ -231,7 +231,7 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
       <aside ref={ficheRef} hidden={pleinEcran && !ficheOuverte} className="rpg-atlas-fiche" aria-label="Tour sélectionnée" style={{ '--lieu-couleur': lieu.couleur }}>
         <div className="rpg-atlas-fiche__region"><span />{lieu.region}</div>
         <button type="button" className="rpg-atlas-fiche__retour" onClick={() => { fermerFiche(); if (!pleinEcran) viewportRef.current?.scrollIntoView?.({ block: 'start', behavior: 'auto' }); viewportRef.current?.focus?.({ preventScroll: true }); }}><AtlasIcon type="carte" /> Retour à la carte</button>
-        <div className="rpg-atlas-fiche__visuel"><MonumentCarte tourId={active.tour.id} terminee={active.terminee} /><span className={`rpg-atlas-fiche__etat is-${etatLieuConquete(active)}`}>{!active.ouverte && <AtlasIcon type="cadenas" />}{ETATS[etatLieuConquete(active)]}</span></div>
+        <div className="rpg-atlas-fiche__visuel"><MonumentCarte tourId={active.tour.id} /><span className={`rpg-atlas-fiche__etat is-${etatLieuConquete(active)}`}>{!active.ouverte && <AtlasIcon type="cadenas" />}{ETATS[etatLieuConquete(active)]}</span></div>
         <div className="rpg-atlas-fiche__texte" aria-live="polite" aria-atomic="true">
           <small>TOUR {String(tours.indexOf(active) + 1).padStart(2, '0')} / {String(tours.length).padStart(2, '0')}</small>
           <h3>{active.tour.nom}</h3><p>{active.tour.resume}</p>

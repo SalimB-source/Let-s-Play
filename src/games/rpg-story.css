@@ -132,45 +132,10 @@
 .rpg-story-stage.is-ready .rpg-story-stage__badge { display: inline-flex; }
 .rpg-story-stage__badge > span { width: 4px; height: 4px; border-radius: 50%; background: #ebc888; }
 
-/* ── La tour détruite : la brèche fume ───────────────────────────────────────
-   Une tour dont tous les étages sont déblayés ne se présente plus debout. En
-   3D, la maquette est réellement brisée et la fumée est un nuage de particules
-   (`rpgStoryTowerScene.js`), sans flammes. Ici on ne fait que la teinte de la
-   scène en ruine ; il n'y a plus de peinture de repli. */
-.rpg-story-stage.is-detruite {
-  --tower-glow: rgba(120, 96, 74, .2);
-  background:
-    radial-gradient(ellipse at 50% 86%, rgba(122, 100, 78, .22), transparent 68%),
-    radial-gradient(ellipse at 50% 28%, rgba(84, 78, 82, .18), transparent 72%),
-    linear-gradient(155deg, #191b20, #090a0f 78%);
-}
-/* L'étiquette de la ruine : la même pastille que « VUE 3D », en bas à gauche,
-   visible même quand la 3D n'a pas démarré. */
-.rpg-story-stage__badge.rpg-story-stage__badge--ruine {
-  display: inline-flex;
-  top: auto;
-  right: auto;
-  bottom: 12px;
-  left: 12px;
-  border-color: rgba(226, 154, 116, .38);
-  background: rgba(26, 14, 11, .78);
-  color: #f0c3a2;
-}
-.rpg-story-stage__badge--ruine > span {
-  background: #e0764d;
-  box-shadow: 0 0 7px rgba(224, 118, 77, .9);
-  animation: rpg-story-braise 2.6s ease-in-out infinite;
-}
-@keyframes rpg-story-braise {
-  0%, 100% { opacity: .55; }
-  50% { opacity: 1; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .rpg-story-tower { transition: none; }
   .rpg-story-tower:hover,
   .rpg-story-tower:focus-visible { transform: none; }
-  .rpg-story-stage__badge--ruine > span { animation: none; }
 }
 
 .rpg-story-tower__body {
@@ -1766,7 +1731,7 @@
   .rpg-mode-menu--conquete-galerie .rpg-conquete-carrousel__points button { width: 10px; height: 10px; }
   /* La pastille « VUE 3D » chevaucherait la flèche droite ; la ruine, elle,
      reste signalée en bas à gauche de la maquette. */
-  .rpg-mode-menu--conquete-galerie .rpg-story-stage__badge:not(.rpg-story-stage__badge--ruine) { display: none; }
+  .rpg-mode-menu--conquete-galerie .rpg-story-stage__badge { display: none; }
 
   /* Portrait : maquette au-dessus, texte en dessous. */
   .rpg-mode-menu--conquete-galerie .rpg-conquete-carrousel .rpg-story-tower__art {
