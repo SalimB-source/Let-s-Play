@@ -1,3 +1,4 @@
+import useRpgTracesDragon from './useRpgTracesDragon.js';
 import { rpgEstEffetReponse } from './rpgEffetReponse.js';
 import { rpgCarteEvolution } from './rpgEvolution.js';
 import { rpgPvpZoneArbitre } from './rpgPvp.js';
@@ -9284,6 +9285,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   });
   const delaiReflexionSorcier = () => rpgDelaiReflexionIA(duel, 'sorcier');
   useRpgMythicImpact(duel, ecran, tableRef, cardById, jouerSfx);
+  useRpgTracesDragon(duel, ecran === 'partie', tableRef, modePvp ? `pvp:${pvp?.code ?? ''}` : duel);
   const plateau = plateauParId(plateauId) ?? PLATEAU_PAR_DEFAUT;
   // La moitié haute de la table : le terrain du deck adverse. La table n'est
   // découpée que si les deux terrains diffèrent ; sinon, un seul tenant, sans

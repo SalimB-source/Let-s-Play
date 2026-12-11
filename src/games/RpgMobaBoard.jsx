@@ -1,3 +1,4 @@
+import useRpgTracesDragon from './useRpgTracesDragon.js';
 import { rpgEstEffetReponse } from './rpgEffetReponse.js';
 import { rpgCarteEvolution } from './rpgEvolution.js';
 import { DUREE_PROJECTILES_COMBAT } from './rpgProjectilesCombat.js';
@@ -471,6 +472,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
   const glissementRef = useRef(null);
   const toucherGlisseRef = useRef(null);
   const terrainRef = useRef(null);
+  useRpgTracesDragon(duel, etape !== 'choix' && etape !== 'mulligan', terrainRef);
   const appuiLong = useRef(null);
   const sourceApercu = useRef(null);
   const focusApercu = useRef(null);
