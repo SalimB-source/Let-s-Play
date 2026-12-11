@@ -30,7 +30,7 @@ test('la prévision « Tour suivant : +N or » vit dans l’écrin du coffre', a
     assert.ok(ecrin, 'l’écrin du coffre est rendu');
     const revenu = ecrin.querySelector('.rpg-gold-counter__revenu');
     assert.ok(revenu, 'la prévision est rendue par défaut, sans `afficherRevenu={false}`');
-    assert.match(revenu.textContent, /Tour suivant : \+2 or/, 'le texte demandé est là');
+    assert.match(revenu.textContent, /Tour suivant : \+4 or/, 'le texte demandé est là');
     assert.doesNotMatch(revenu.textContent, /de base/, 'la prévision comprend les sources supplémentaires');
     // Les trois variantes restent dans le DOM : c'est la feuille qui choisit.
     for (const variante of ['long', 'court', 'portrait']) {
@@ -40,10 +40,10 @@ test('la prévision « Tour suivant : +N or » vit dans l’écrin du coffre', a
     assert.ok(ecrin.querySelector('.rpg-gold-counter__piece'), 'le coffre est dans l’écrin');
     assert.equal(ecrin.querySelector('.rpg-gold-counter__montant').textContent, '12');
     // L'accessibilité ne double pas l'annonce : elle reste sur l'écrin.
-    assert.match(ecrin.getAttribute('aria-label'), /prochain tour : \+2 or, sources actives incluses/);
+    assert.match(ecrin.getAttribute('aria-label'), /prochain tour : \+4 or, sources actives incluses/);
     d.joueur.creatures = [];
     await act(async () => root.render(React.createElement(RpgGoldCounter, { prochainRevenu: rpgProchainRevenuOr(d) })));
-    assert.match(document.querySelector('.rpg-gold-counter__revenu').textContent, /Tour suivant : \+1 or/,
+    assert.match(document.querySelector('.rpg-gold-counter__revenu').textContent, /Tour suivant : \+3 or/,
       'l’estimation affichée baisse quand la source sort du plateau');
   } finally {
     if (root) await act(async () => root.unmount());

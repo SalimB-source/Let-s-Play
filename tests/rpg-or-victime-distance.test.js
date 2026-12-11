@@ -41,7 +41,7 @@ for (const moba of [false, true]) for (const side of ['joueur', 'sorcier']) {
     assert.ok(resoudre(d, tireur).ok);
     const attendu = cout <= 4 ? 1 : cout <= 6 ? 2 : 3;
     assert.equal(d[victime].or, avant + attendu);
-    assert.equal(d[tireur].or, avantTireur + (cout <= 3 ? 1 : cout <= 6 ? 2 : 3), 'prime du tueur inchangée');
+    assert.equal(d[tireur].or, avantTireur + 1, 'prime du tueur fixe à 1 or');
     const gains = d.animationsOr.filter(e => e.cote === victime && e.cause === 'destruction');
     assert.equal(gains.length, 1, 'une seule compensation');
     assert.equal(gains[0].montant, attendu, 'animation au bon montant');

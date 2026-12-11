@@ -22,8 +22,8 @@ function pret(d) {
 test('prévision du revenu personnel à chaque étape et en Conquête', () => {
   for (const d of [pret(rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], pvp: true })),
     pret(rpgMobaNouveauDuel({ joueurDeck: Array(30).fill('ashigaru-des-braises'), sorcierDeck: Array(30).fill('ashigaru-des-braises') }))]) {
-    assert.equal(rpgProchainRevenuOr(d, 'joueur'), 1);
-    assert.equal(rpgProchainRevenuOr(d, 'sorcier'), 1);
+    assert.equal(rpgProchainRevenuOr(d, 'joueur'), 3);
+    assert.equal(rpgProchainRevenuOr(d, 'sorcier'), 3);
     for (let i = 0; i < 4; i++) {
       const suivant = d.tour === 'joueur' ? 'sorcier' : 'joueur';
       verifierProchainTour(d, suivant);
@@ -63,32 +63,32 @@ for (const mode of ['Duel', 'Conquête']) for (const cote of ['joueur', 'sorcier
     const a = poser(d, cote, 'echoppe-des-dinars');
     poser(d, cote, 'comptoir-des-marees', 1);
     const avant = JSON.stringify(d);
-    assert.equal(rpgProchainRevenuOr(d, cote), 3);
+    assert.equal(rpgProchainRevenuOr(d, cote), 5);
     assert.equal(JSON.stringify(d), avant, 'calcul sans mutation');
     for (let i = 0; i < 3; i++) verifierProchainTour(d, cote);
     assert.ok(rpgEnvoyerCreatureCimetiere(d, cote, a.id).ok);
-    assert.equal(rpgProchainRevenuOr(d, cote), 2);
+    assert.equal(rpgProchainRevenuOr(d, cote), 4);
     verifierProchainTour(d, cote);
     if (!d.moba) {
       const vue = JSON.parse(JSON.stringify(rpgPvpVue(d, 'sorcier')));
-      assert.equal(rpgProchainRevenuOr(vue, cote === 'joueur' ? 'sorcier' : 'joueur'), 2);
+      assert.equal(rpgProchainRevenuOr(vue, cote === 'joueur' ? 'sorcier' : 'joueur'), 4);
     }
   });
   for (const id of sitesOr) test(`${mode} ${cote} : ${id} donne 1 or chaque tour après l’éveil, jamais pendant la fouille`, () => {
     const d = partie(mode, cote);
     const site = poser(d, cote, id);
     while (!site.siteEveille) {
-      assert.equal(rpgProchainRevenuOr(d, cote), 1, 'y compris le tour du dernier compteur d’Heures');
+      assert.equal(rpgProchainRevenuOr(d, cote), 3, 'y compris le tour du dernier compteur d’Heures');
       verifierProchainTour(d, cote);
     }
     for (let i = 0; i < 3; i++) {
-      assert.equal(rpgProchainRevenuOr(d, cote), 2);
+      assert.equal(rpgProchainRevenuOr(d, cote), 4);
       verifierProchainTour(d, cote);
     }
     const copie = JSON.parse(JSON.stringify(d));
-    assert.equal(rpgProchainRevenuOr(copie, cote), 2, 'sauvegarde conservée');
+    assert.equal(rpgProchainRevenuOr(copie, cote), 4, 'sauvegarde conservée');
     site.pv = 0;
-    assert.equal(rpgProchainRevenuOr(d, cote), 1, 'un site détruit ne produit plus');
+    assert.equal(rpgProchainRevenuOr(d, cote), 3, 'un site détruit ne produit plus');
   });
 }
 
@@ -96,7 +96,7 @@ test('revenu de base constant même avec les anciens compteurs pairs ou impairs'
   for (const n of [0, 1, 2, 3, 8, 9]) {
     const d = pret(rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], pvp: true }));
     d.joueur.toursRevenuOr = n; d.sorcier.toursRevenuOr = n;
-    assert.equal(rpgProchainRevenuOr(d), 1);
+    assert.equal(rpgProchainRevenuOr(d), 3);
     verifierProchainTour(d, 'joueur');
     verifierProchainTour(d, 'sorcier');
   }
@@ -106,12 +106,12 @@ for (const mode of ['Duel', 'Conquête']) test(`${mode} : la prime du Guetteur p
   const d = partie(mode, 'joueur');
   const guetteur = poser(d, 'joueur', 'guetteur-du-beffroi');
   poser(d, 'joueur', 'echoppe-des-dinars', 1);
-  assert.equal(rpgProchainRevenuOr(d), 2, 'la sonnerie n’arrive pas encore au prochain tour');
+  assert.equal(rpgProchainRevenuOr(d), 3, 'la sonnerie n’arrive pas encore au prochain tour');
   verifierProchainTour(d, 'joueur');
   assert.equal(guetteur.heures.restants, 1);
-  assert.equal(rpgProchainRevenuOr(d), 3, 'base + Structure + prime finale');
+  assert.equal(rpgProchainRevenuOr(d), 4, 'base + Structure + prime finale');
   verifierProchainTour(d, 'joueur');
-  assert.equal(rpgProchainRevenuOr(d), 2, 'la prime ne se répète pas');
+  assert.equal(rpgProchainRevenuOr(d), 3, 'la prime ne se répète pas');
 });
 
 for (const mode of ['Duel', 'Conquête']) test(`${mode} : le total cumule un Site éveillé et une Structure, sans compter l’adversaire`, () => {
@@ -119,12 +119,12 @@ for (const mode of ['Duel', 'Conquête']) test(`${mode} : le total cumule un Sit
   const site = poser(d, 'joueur', 'epave-des-tributs-engloutis');
   while (!site.siteEveille) verifierProchainTour(d, 'joueur');
   poser(d, 'joueur', 'echoppe-des-dinars', 1);
-  assert.equal(rpgProchainRevenuOr(d), 3);
-  assert.equal(rpgProchainRevenuOr(d, 'sorcier'), 1);
+  assert.equal(rpgProchainRevenuOr(d), 5);
+  assert.equal(rpgProchainRevenuOr(d, 'sorcier'), 3);
   verifierProchainTour(d, 'joueur');
   if (!d.moba) {
     const vue = rpgPvpVue(d, 'sorcier');
-    assert.equal(rpgProchainRevenuOr(vue, 'sorcier'), 3);
-    assert.equal(rpgProchainRevenuOr(vue), 1);
+    assert.equal(rpgProchainRevenuOr(vue, 'sorcier'), 5);
+    assert.equal(rpgProchainRevenuOr(vue), 3);
   }
 });

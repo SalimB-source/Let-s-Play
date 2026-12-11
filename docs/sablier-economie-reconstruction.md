@@ -1,0 +1,25 @@
+# Économie de reconstruction — Duel, PvP et Conquête
+
+## Règles
+
+- Chaque camp reçoit **2 or au début de chacun de ses tours**.
+- À cet instant, s’il ne contrôle **aucune créature combattante vivante**, il reçoit **1 or supplémentaire**. Les Sites (éveillés ou non) et les Structures ne bloquent pas ce secours. Un Défenseur, un jeton, une créature gelée, étourdie ou sans attaque reste une présence combattante.
+- La destruction d’une créature ennemie rapporte **1 or à son auteur**, indépendamment du coût imprimé de la victime.
+- L’or non dépensé reste en réserve. Les prix imprimés, les revenus des Sites et Structures, Butin, les gains d’effets, les sacrifices volontaires et les remboursements de contre restent inchangés. La compensation du propriétaire d’une victime d’attaque à distance reste également inchangée.
+
+Le premier joueur commence donc avec **3 or** (2 + secours, plateau vide). L’autre camp attend son premier tour pour recevoir son revenu. Les mulligans ne répètent pas le versement.
+
+Le secours est évalué **avant les effets de début de tour**. Une créature qui revient ensuite ne retire pas l’or déjà gagné ; une créature qui meurt ensuite par brûlure n’ajoute pas un secours rétroactif. Sacrifier sa dernière créature ne paie que le sacrifice habituel : le secours attend le prochain début de tour propre.
+
+## Implémentation
+
+`rpgRevenuOr.js` partage le calcul entre le moteur et la prévision du coffre, sans mutation. `rpgDuel.js` crédite le premier tour et les tours suivants avec ce même calcul, dans un événement unique au coffre. Les sources de cartes conservent leurs événements propres. Les trois modes utilisent le moteur commun, y compris les vues inversées PvP et les parties rechargées. Aucune migration de collection/deck ni modification de version de sauvegarde.
+
+Les règles du tutoriel et de la Conquête sont actualisées. Leur mention du sacrifice d’un Site est corrigée à 2 or pour refléter le moteur existant, sans changer ce dernier.
+
+## Vérifications
+
+- **260/260** : reconstruction (63 nouveaux tests), prévision de revenu, Structures, compensation à distance et prime fixe (coûts 1 à 8), IA économique, Butin, animations d’or, remboursements de contre.
+- **11/11** ciblés : affichage React du revenu, règles économiques du moteur, pose réelle par l’API arbitre et cinq préconstruits PvP avec le nouvel or initial.
+- Build production réussi ; `git diff --check` propre.
+- Comparaison de 480 tests historiques avec la base `c9fbf24b9b39431b5464106145f29eb9594a6fed` : **aucun nouveau scénario en échec**. La base en a 321, cette version 313 (tests anciens sur mana, règles/catalogues, sacrifices et interface notamment). Ces suites ne sont donc pas présentées comme entièrement vertes ; leurs problèmes préexistants ne sont pas corrigés ici.

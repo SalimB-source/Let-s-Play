@@ -1,6 +1,26 @@
 import { duelCardById } from './rpgCards.js';
 
-export const RPG_REVENU_OR_BASE = 1;
+export const RPG_REVENU_OR_BASE = 2;
+export const RPG_BONUS_RECONSTRUCTION_OR = 1;
+
+/** Le plateau du propriétaire fait foi, pas l'aptitude à attaquer ce tour-ci.
+ * Défenseurs, jetons, créatures gelées/étourdies comptent ; ni Sites ni
+ * Structures, ni morts, ni cartes en main, en cale ou en attente de retour.
+ * Lecture seule, identique dans les vues PvP et les anciennes sauvegardes. */
+export function rpgBonusReconstructionOr(duel, cote = 'joueur') {
+  const combattant = (duel?.[cote]?.creatures ?? []).some((entite) => {
+    const carte = duelCardById(entite.carteId);
+    // Les fiches brutes de créature n'ont pas toujours de champ `kind`.
+    return entite.pv > 0 && !entite.site && !entite.structure
+      && carte?.kind !== 'site' && !carte?.structure;
+  });
+  return combattant ? 0 : RPG_BONUS_RECONSTRUCTION_OR;
+}
+
+/** Revenu garanti à cet instant, hors sources et effets de cartes. */
+export function rpgRevenuDebutTourOr(duel, cote = 'joueur') {
+  return RPG_REVENU_OR_BASE + rpgBonusReconstructionOr(duel, cote);
+}
 
 /** Revenu au prochain début de tour, avant le retrait des compteurs d’Heures.
  * Un site qui s’éveillera à ce moment-là ne produit donc pas encore d’or.
@@ -24,9 +44,9 @@ function prochainGainHeuresOr(entite) {
     ? Math.max(0, Math.floor(Number(effet.amount) || 0)) : 0), 0);
 }
 
-/** Revenu prévu à plateau inchangé : base, sources actives et primes d’Heures.
+/** Revenu prévu à plateau inchangé : base, reconstruction, sources actives et primes d’Heures.
  * Les gains conditionnels (combat, sacrifice, mort, activation…) sont exclus. */
 export function rpgProchainRevenuOr(duel, cote = 'joueur') {
-  return RPG_REVENU_OR_BASE + (duel[cote]?.creatures ?? [])
+  return rpgRevenuDebutTourOr(duel, cote) + (duel?.[cote]?.creatures ?? [])
     .reduce((total, entite) => total + rpgProchainRevenuSiteOr(entite) + prochainGainHeuresOr(entite), 0);
 }

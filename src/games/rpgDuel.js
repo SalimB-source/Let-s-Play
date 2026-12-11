@@ -4,7 +4,7 @@ import { estEtourdie, estNeutraliseeEnCombat } from './rpgEtourdissement.js';
 import { origineGainOr } from './rpgGainsOr.js';
 import { rpgNoterPrixPv } from './rpgPrixPv.js';
 import { rpgOrSacrifice } from './rpgEconomie.js';
-import { RPG_REVENU_OR_BASE, rpgProchainRevenuSiteOr } from './rpgRevenuOr.js';
+import { RPG_REVENU_OR_BASE, rpgRevenuDebutTourOr, rpgProchainRevenuSiteOr } from './rpgRevenuOr.js';
 import { largeurCarteDuel, largeurEntite, casesEmpreinte } from './rpgEmpreinteBase.js';
 import { ciblesFauchage, ciblesDerriereOverkill } from './rpgFauchageCombat.js';
 import { rpgConsommerInfiltration, rpgAttaquantPourInfiltration, rpgCibleSortVisible, rpgCibleActivationVisible } from './rpgInfiltration.js';
@@ -641,7 +641,7 @@ export function rpgNouveauDuel({ joueurDeck = [], sorcierDeck = [], joueurReserv
     tour: 'joueur',
     numeroTour: 1,
     premierTour: true,
-    joueur: { or: 1, toursRevenuOr: 1, pv: RPG_PV_JOUEUR, pvMax: RPG_PV_JOUEUR, degatsRecus: 0, mana: manaVide(), ...(essaiMana ? etatManaEssai(identiteJoueur) : {}), bouclier: 0, terrainPose: false, deck: melangerDeck(joueurDeck.filter((id) => !estCarteAscension(id)), rng), reserveAscension: reserveAscensionInitiale(joueurReserveAscension), main: [], creatures: [], terrains: [], cimetiere: [], retoursProgrammes: [], bonusTemporaires: [], degatsEchos: [] },
+    joueur: { or: 0, toursRevenuOr: 1, pv: RPG_PV_JOUEUR, pvMax: RPG_PV_JOUEUR, degatsRecus: 0, mana: manaVide(), ...(essaiMana ? etatManaEssai(identiteJoueur) : {}), bouclier: 0, terrainPose: false, deck: melangerDeck(joueurDeck.filter((id) => !estCarteAscension(id)), rng), reserveAscension: reserveAscensionInitiale(joueurReserveAscension), main: [], creatures: [], terrains: [], cimetiere: [], retoursProgrammes: [], bonusTemporaires: [], degatsEchos: [] },
     sorcier: {
       or: 0, toursRevenuOr: 0,
       pv: rpgSorcierPv(sorcierPuissance) + atouts.pv,
@@ -690,10 +690,12 @@ export function rpgNouveauDuel({ joueurDeck = [], sorcierDeck = [], joueurReserv
     mulliganFait: { joueur: false, sorcier: false },
     log: [],
     combatFeed: [],
-    gainsOr: 1, // La pièce du premier tour a déjà été créditée.
-    animationsOr: [{ id: 1, cote: 'joueur', montant: 1, cause: 'tour', origine: { type: 'coffre', cote: 'joueur' } }],
+    gainsOr: 0,
+    animationsOr: [],
   };
   hasardParDuel.set(duel, rng);
+  // Le premier tour reçoit le même revenu que tous les suivants.
+  crediterRevenuDebutTour(duel);
   // Même pioche de départ dans tous les modes (classique, sans terrains,
   // MOBA et PvP). Les éventuels atouts du sorcier s'ajoutent ensuite.
   const mainDepart = essaiMana ? RPG_MANA_ESSAI_MAIN_DEPART : RPG_MAIN_DEPART;
@@ -1056,6 +1058,17 @@ function gagnerOr(duel, cote, montant, raison, origine = null, cause = 'effet') 
   duel.animationsOr = [...(duel.animationsOr ?? []), { id: duel.gainsOr, cote, montant, cause,
     origine: origine ?? origineGainOr(duel, cote) }].slice(-96);
   duel.log.push(`${cote === 'joueur' ? 'Vous gagnez' : 'Le sorcier gagne'} ${montant} pièce${montant > 1 ? 's' : ''} d’or${raison ? ` (${raison})` : ''}.`);
+}
+/** Un seul versement au coffre, au début du tour uniquement. Le montant est
+ * fixé avant les effets de début de tour : aucune mort ou invocation ultérieure
+ * ne déclenche/rétire rétroactivement le secours. La transition sérialisable
+ * n'exécute cette étape qu'une fois, même si un choix suspend la suite. */
+function crediterRevenuDebutTour(duel) {
+  const montant = rpgRevenuDebutTourOr(duel, duel.tour);
+  const raison = montant > RPG_REVENU_OR_BASE
+    ? 'début du tour, dont 1 or de reconstruction : aucune créature combattante'
+    : 'début du tour';
+  gagnerOr(duel, duel.tour, montant, raison, null, 'tour');
 }
 /** Une carte contrée rend à son propriétaire la moitié de son coût imprimé
  * en or, arrondie à l’inférieur. Ni les PV ni les sacrifices ne sont rendus.
@@ -6969,8 +6982,7 @@ function programmerRetourTenacite(duel, cote, entite) {
 const sourceOrParDuel = new WeakMap();
 function primeDestruction(duel, cote, entite, sourceCote, tueur = null) {
   if (!entite || estSite(entite) || !sourceCote || sourceCote === cote || !duel[sourceCote]) return;
-  const cout = Math.max(0, Number(duelCardById(entite.carteId)?.cost ?? cardById(entite.carteId)?.cost) || 0);
-  const montant = cout <= 3 ? 1 : cout <= 6 ? 2 : 3;
+  const montant = 1; // Prime fixe, indépendante du coût imprimé.
   const origine = origineGainOr(duel, cote, entite);
   gagnerOr(duel, sourceCote, montant, `destruction de ${entite.name}`, origine, 'destruction');
   // Le tueur peut être une référence { cote, id } ou une photographie du
@@ -6979,6 +6991,8 @@ function primeDestruction(duel, cote, entite, sourceCote, tueur = null) {
     ? duel[tueur?.cote ?? sourceCote]?.creatures.find((candidate) => candidate.id === tueur?.id)
     : tueur;
   if (source?.distance) {
+    // La compensation de la victime d'un tir reste inchangée.
+    const cout = Math.max(0, Number(duelCardById(entite.carteId)?.cost ?? cardById(entite.carteId)?.cost) || 0);
     const compensation = cout <= 4 ? 1 : cout <= 6 ? 2 : 3;
     gagnerOr(duel, cote, compensation, `perte de ${entite.name}`, origine, 'destruction');
   }
@@ -12141,7 +12155,7 @@ function commencerNouveauTour(duel) {
   const campRevenu = duel[duel.tour];
   const toursPasses = duel.tour === 'joueur' ? Math.ceil(rpgNumeroTour(duel) / 2) : Math.floor(rpgNumeroTour(duel) / 2);
   campRevenu.toursRevenuOr = (campRevenu.toursRevenuOr ?? toursPasses) + 1;
-  gagnerOr(duel, duel.tour, RPG_REVENU_OR_BASE, 'début du tour', null, 'tour');
+  crediterRevenuDebutTour(duel);
   for (const site of duel[duel.tour].creatures) {
     const config = duelCardById(site.carteId)?.site;
     if (!site.siteEveille || site.pv <= 0 || !config?.orParTour) continue;
