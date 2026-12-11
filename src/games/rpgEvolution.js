@@ -38,6 +38,8 @@ export function rpgAvancerEvolution(carte, entite) {
   const tribut = (Number(suivant.tribut) || 0) - (Number(actuel.tribut) || 0);
   if (tribut) entite.tribut = (Number(entite.tribut) || 0) + tribut;
   entite.niveauEvolution = niveau + 1;
+  // Certaines créatures changent de rang et de nom sans changer de carte.
+  if (suivant.name) entite.name = suivant.name;
   // L'Infiltration est acquise au niveau 2, pas renouvelée à chaque tour
   // ni au niveau 3 si la première attaque l'a déjà consommée.
   if (suivant.infiltration && !actuel.infiltration) {

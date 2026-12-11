@@ -2110,3 +2110,19 @@ Rapidité, Attaque ciblée et Le Sondeur sont conservés à tous les niveaux.
 L'évolution ne réarme pas Le Sondeur : une seule utilisation par présence,
 1 dégât à chaque créature adverse et 1 PV soigné à chaque créature alliée.
 Aucune invocation de chiens : cet effet reste propre à Tarek.
+
+### Mousse des galiotes — du mousse au capitaine
+
+L'identité de collection `mousse-des-galiotes` et l'illustration historique
+restent au niveau 1 (1/2). Au début des tours de son contrôleur, il devient
+**Matelot des galiotes** au niveau 2 (2/3), puis **Capitaine des galiotes**
+au niveau 3 (3/4). Le coût reste 1. Sa solde rapporte toujours une pièce,
+une seule fois par présence : monter de niveau ne recharge pas l'activation.
+
+Deux nouvelles scènes gardent la même identité à des âges différents :
+`mousse-des-galiotes-niveau-2.jpg` montre le matelot réparant une voile dans
+la mâture ; `mousse-des-galiotes-niveau-3.jpg` montre le capitaine à sa table
+à cartes. Révision `mousse-capitaine-evolution-v1`, format 768 × 960.
+Le nom de l'entité change avec son niveau, dans les journaux, les vues PvP
+et les aperçus ouverts ; le retour en main ou la prochaine présence après
+une mort recommence au niveau 1, sans ajouter de nouvelle carte à collectionner.

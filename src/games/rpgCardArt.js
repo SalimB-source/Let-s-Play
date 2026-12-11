@@ -230,6 +230,8 @@ const CARD_ART_CACHE_VERSIONS = {
   'le-renegat': 'sable-souls-desore-v3',
   'negociant-des-ranscons': 'sable-souls-desore-v3',
   'mousse-des-galiotes': 'sable-souls-desore-v3',
+  'mousse-des-galiotes-niveau-2': 'mousse-capitaine-evolution-v1',
+  'mousse-des-galiotes-niveau-3': 'mousse-capitaine-evolution-v1',
   'rais-de-la-galiote': 'sable-souls-desore-v3',
   'tiziri-du-djurdjura': 'sable-souls-desore-v3',
   'amani-des-ksour': 'sable-souls-desore-v3',

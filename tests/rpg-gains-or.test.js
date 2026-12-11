@@ -47,23 +47,17 @@ test('sacrifice volontaire : événement sur la carte retirée, aucun pour un re
   assert.deepEqual(nouveauxGainsOr(d, avant), [], 'les sacrifices comme coût ne créent pas d’or');
 });
 
-test('mort causée par un effet : une animation par victime, sans doubler les primes', () => {
+test('mort causée par un effet : aucun gain, aucune animation de prime', () => {
   const d = partie(); const victime = poser(d, 'sorcier');
   const avant = instantaneGainsOr(d); const j = d.joueur.or, s = d.sorcier.or;
   rpgReglerHasard(d, () => .99);
   rpgBlesserCreature(d, 'sorcier', victime.id, 99, null, null, 'effet-creature', null, null, 'joueur');
-  const events = nouveauxGainsOr(d, avant);
-  assert.equal(d.gainsOr - avant.compteur, 2);
-  assert.equal(d.joueur.or, j + 1); assert.equal(d.sorcier.or, s + 1);
-  assert.equal(events.length, 1); assert.equal(events[0].cause, 'destruction');
-  assert.equal(events[0].origine.entiteId, victime.id);
-  // Le compteur ne sert pas à mesurer le solde : un paiement simultané ne
-  // doit jamais masquer la récompense ou la confondre avec un revenu.
-  d.joueur.or = 0;
-  assert.equal(nouveauxGainsOr(d, avant).length, 1);
+  assert.equal(d.gainsOr, avant.compteur);
+  assert.equal(d.joueur.or, j); assert.equal(d.sorcier.or, s);
+  assert.deepEqual(nouveauxGainsOr(d, avant), []);
 });
 
-test('échange de combat : une pièce sur chacune des deux victimes', () => {
+test('échange de combat : aucune pièce pour les morts simultanées', () => {
   const d = partie(); const a = poser(d, 'joueur'), b = poser(d, 'sorcier');
   Object.assign(a, { ready: true, malInvocation: false, atk: 20, pv: 1, def: 1 });
   Object.assign(b, { atk: 20, pv: 1, def: 1, bouclier: 0, esquive: false });
@@ -72,7 +66,7 @@ test('échange de combat : une pièce sur chacune des deux victimes', () => {
   rpgReglerHasard(d, () => .99);
   const avant = instantaneGainsOr(d);
   assert.ok(rpgResoudreEchangeIndividuelClassique(d, 'joueur', a.id, b.id, false).ok);
-  assert.deepEqual(new Set(nouveauxGainsOr(d, avant).map(e => e.origine.entiteId)), new Set([a.id, b.id]));
+  assert.deepEqual(nouveauxGainsOr(d, avant), []);
 });
 
 test('Conquête : la case d’une victime est conservée avant sa libération', () => {
@@ -83,7 +77,12 @@ test('Conquête : la case d’une victime est conservée avant sa libération', 
     assert.ok(res.ok, JSON.stringify(res)); res.entite.malInvocation = false;
     const avant = instantaneGainsOr(d);
     if (sacrifice) assert.ok(rpgEnvoyerCreatureCimetiere(d, cote, res.entite.id).ok);
-    else { rpgReglerHasard(d, () => .99); rpgBlesserCreature(d, cote, res.entite.id, 99, null, null, 'attaque', null, null, 'joueur'); }
+    else {
+      rpgReglerHasard(d, () => .99);
+      // Seule la compensation de la victime d'un tir reste animée.
+      rpgBlesserCreature(d, cote, res.entite.id, 99, null, null, 'attaque', null,
+        { cote: 'joueur', id: 'tireur', distance: true }, 'joueur');
+    }
     const [event] = nouveauxGainsOr(d, avant);
     assert.equal(event.origine.mobaLane, 'left'); assert.equal(event.origine.mobaSlot, 0);
     const inverse = rpgPvpVue(d, 'sorcier').animationsOr.find(e => e.id === event.id);

@@ -106,7 +106,12 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
     rarity: 'commune',
     typeLine: 'Créature — Humain · Mousse',
     activation: { nom: 'Solde du mousse', cible: 'aucune', effet: { type: 'gain-or', amount: 1 } },
-    text: 'Activation (une fois par présence) : gagnez une pièce d’or.',
+    evolution: { niveaux: [
+      { name: 'Mousse des galiotes', atk: 1, def: 2, art: 'mousse-des-galiotes' },
+      { name: 'Matelot des galiotes', atk: 2, def: 3, art: 'mousse-des-galiotes-niveau-2', typeLine: 'Créature — Humain · Marin' },
+      { name: 'Capitaine des galiotes', atk: 3, def: 4, art: 'mousse-des-galiotes-niveau-3', typeLine: 'Créature — Humain · Capitaine' },
+    ] },
+    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : Mousse des galiotes 1/2. Niveau 2 : Matelot des galiotes 2/3. Niveau 3 : Capitaine des galiotes 3/4. Activation (une fois par présence, sans recharge à l’évolution) : gagnez une pièce d’or.',
     flavor: 'Il ne sait pas encore signer. Il sait déjà hisser.',
   }),
   carte({

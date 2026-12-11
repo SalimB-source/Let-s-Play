@@ -3921,7 +3921,7 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
     // La Prime lit la victime avant que sa mort n'ouvre sa cale et n'éteigne
     // un éventuel Butin conditionnel.
     mort.donnePrime = estProieDuChasseur(mort.entite);
-    primeDestruction(duel, mort.cote, mort.entite, mort.campsSourcesOr.find((source) => source !== mort.cote),
+    indemniserPerteDistance(duel, mort.cote, mort.entite, mort.campsSourcesOr.find((source) => source !== mort.cote),
       mort.sources.find((source) => source.cote !== mort.cote && source.distance));
     // Un capteur qui meurt en combat rend sa cale — et la détenue revient EN
     // JEU, avec ses statistiques de prise.
@@ -7046,13 +7046,12 @@ function programmerRetourTenacite(duel, cote, entite) {
   duel.log.push(`Tenacité : ${entite.name} reviendra en jeu au prochain tour de son camp avec 1 point de défense.`);
 }
 
-/** Retire une créature morte, puis déclenche sa capacité de destruction. */
+/** Attribution du camp source des effets, sans récompense pour une mise à mort. */
 const sourceOrParDuel = new WeakMap();
-function primeDestruction(duel, cote, entite, sourceCote, tueur = null) {
+/** Seul le propriétaire d’une victime de tir reçoit sa compensation habituelle. */
+function indemniserPerteDistance(duel, cote, entite, sourceCote, tueur = null) {
   if (!entite || estSite(entite) || !sourceCote || sourceCote === cote || !duel[sourceCote]) return;
-  const montant = 1; // Prime fixe, indépendante du coût imprimé.
   const origine = origineGainOr(duel, cote, entite);
-  gagnerOr(duel, sourceCote, montant, `destruction de ${entite.name}`, origine, 'destruction');
   // Le tueur peut être une référence { cote, id } ou une photographie du
   // combat simultané (conservée même si le tireur meurt dans cet échange).
   const source = tueur?.distance == null
@@ -7066,7 +7065,7 @@ function primeDestruction(duel, cote, entite, sourceCote, tueur = null) {
   }
 }
 function enterrer(duel, cote, entite, sourceElements = [], declenchements = null, tueur = null, sourceCote = null, detruireSiteLegendaire = false) {
-  if (duel[cote]?.creatures.includes(entite) && (!siteProtege(entite) || (detruireSiteLegendaire && estSiteLegendaire(entite)))) primeDestruction(duel, cote, entite, sourceCote ?? tueur?.cote ?? sourceOrParDuel.get(duel), tueur);
+  if (duel[cote]?.creatures.includes(entite) && (!siteProtege(entite) || (detruireSiteLegendaire && estSiteLegendaire(entite)))) indemniserPerteDistance(duel, cote, entite, sourceCote ?? tueur?.cote ?? sourceOrParDuel.get(duel), tueur);
   rejoindreCimetiere(duel, cote, entite, sourceElements, 'est détruite et rejoint le cimetière.', declenchements, tueur, detruireSiteLegendaire);
 }
 

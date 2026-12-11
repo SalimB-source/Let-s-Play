@@ -67,12 +67,12 @@ test('lance de givre de mêlée et sabre sans infiltration',()=>{
  assert.equal(cardById('sabre-du-croissant-noir').donne.volDeVie,true);
  assert.equal(cardById('lance-de-la-lune-givree').donne.coupCritique,undefined);
 });
-for (const cost of [1,3,4,6,7]) test(`destruction hostile coût ${cost} : prime aux deux camps`,()=>{
+for (const cost of [1,3,4,6,7]) test(`destruction hostile coût ${cost} : aucune prime aux deux camps`,()=>{
  const id=RPG_DUEL_CARDS.find(x=>['creature','hero'].includes(x.kind)&&x.cost===cost&&!x.ascension)?.id;
  assert.ok(id); const d=partie(), c=poser(d,'sorcier','chien-du-guet'); c.carteId=id; c.esquive=false;c.bouclier=0;c.indestructible=false;
- const avant=[d.joueur.or,d.sorcier.or]; const prime=cost<=3?1:cost<=6?2:3;
+ const avant=[d.joueur.or,d.sorcier.or];
  rpgBlesserCreature(d,'sorcier',c.id,999,null,null,'attaque',null,null,'joueur');
- assert.equal(d.joueur.or,avant[0]+prime); assert.equal(d.sorcier.or,avant[1]+prime);
+ assert.equal(d.joueur.or,avant[0]); assert.equal(d.sorcier.or,avant[1]);
 });
 
 test('Conquête : l’IA choisit une voie menacée à défendre',()=>{
