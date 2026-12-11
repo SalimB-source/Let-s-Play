@@ -36,3 +36,21 @@
 @keyframes rpg-slash-creature-eclats { 0%, 15% { opacity: 0; scale: .1; } 40% { opacity: 1; } 100% { opacity: 0; scale: 1.6; } }
 @keyframes rpg-slash-creature-impact { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .rpg-slash-creature { display: none; } }
+
+/* Rupture du rempart : grand écu de fer et d’or, puis six pans détachés. */
+.rpg-bouclier-detruit { position: absolute; translate: -50% -50%; pointer-events: none; filter: drop-shadow(0 0 12px #eab95e); animation: rpg-rupture-voile 1150ms ease-out both; }
+.rpg-bouclier-detruit svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.rpg-bouclier-detruit__pan { fill: #292c32; stroke: #e4bc70; stroke-width: 2.5; transform-box: view-box; transform-origin: 60px 72px; animation: rpg-rupture-pan 1050ms ease-out both; }
+.rpg-bouclier-detruit__pan:nth-child(even) { fill: #444247; }
+.rpg-bouclier-detruit__fissure { fill: none; stroke: #fff4cd; stroke-width: 3; stroke-linejoin: bevel; stroke-dasharray: 650; stroke-dashoffset: 650; filter: drop-shadow(0 0 4px #ffb82e); animation: rpg-rupture-fissure 1000ms ease-out both; }
+.rpg-bouclier-detruit__onde { position: absolute; inset: 18% 6%; border: 3px solid #ffe5a6; border-radius: 50%; box-shadow: 0 0 24px #f4ae47, inset 0 0 14px #f4ae47; animation: rpg-rupture-onde 1000ms ease-out both; }
+@keyframes rpg-rupture-voile { 0% { opacity: 0; scale: .8; } 12%, 65% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1.05; } }
+@keyframes rpg-rupture-pan { 0%, 28% { transform: translate(0, 0) rotate(0); opacity: 1; } 100% { transform: translate(var(--bris-x), var(--bris-y)) rotate(var(--bris-angle)); opacity: 0; } }
+@keyframes rpg-rupture-fissure { 0%, 8% { stroke-dashoffset: 650; opacity: 0; } 30%, 40% { stroke-dashoffset: 0; opacity: 1; } 70%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes rpg-rupture-onde { 0%, 22% { opacity: 0; scale: .4; } 35% { opacity: .9; } 100% { opacity: 0; scale: 2; } }
+@media (prefers-reduced-motion: reduce) {
+  .rpg-bouclier-detruit { animation: none; opacity: .8; filter: none; }
+  .rpg-bouclier-detruit__pan { animation: none; }
+  .rpg-bouclier-detruit__fissure { animation: none; stroke-dashoffset: 0; }
+  .rpg-bouclier-detruit__onde { display: none; }
+}

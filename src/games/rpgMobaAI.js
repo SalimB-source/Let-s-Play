@@ -1,3 +1,4 @@
+import { cibleDegatsActivationAccessible } from './rpgCiblageActivation.js';
 import { rpgCarteEvolution } from './rpgEvolution.js';
 import { rpgDansColonneSource } from './rpgColonneSource.js';
 import { rpgValeurEconomieIA, rpgValeurGrosseCreatureIA } from './rpgEconomieIA.js';
@@ -50,6 +51,16 @@ export function rpgMobaChoisirActivationIA(duel, side = 'sorcier') {
     for (const choix of rpgMobaChoixActivation(duel, side, source.id)) {
       const cible = [...duel.joueur.creatures, ...duel.sorcier.creatures].find(e => e.id === choix.cibleId);
       let score = 0;
+      const effetZone = rpgCarteEvolution(cardById(source.carteId), source)?.activation?.effet;
+      if (effetZone?.zoneAttaqueSource) {
+        score = duel[autre(side)].creatures.filter(e => cardById(e.carteId)?.kind !== 'site' && !cardById(e.carteId)?.structure
+          && cibleDegatsActivationAccessible(duel, side, source, autre(side), e, effetZone)
+          && !e.bouclier && !e.bouclierLumiere && !rpgEstProtegee(e, cardColors(cardById(source.carteId))))
+          .reduce((n, e) => n + Math.min(effetZone.amount, e.pv) + (e.pv <= effetZone.amount ? valeurCreature(e) : 0), 0)
+          - Math.max(0, source.pv - 1);
+        if (score > (meilleur?.score ?? 0)) meilleur = { sourceId: source.id, choix, score };
+        continue;
+      }
       if (rpgCarteEvolution(cardById(source.carteId), source)?.activation?.effet?.type === 'teleportation-frappe') {
         const cibleFaille = rpgPremiereCibleFaille(duel, side, Number(choix.cibleId.slice(7)));
         if (!cibleFaille || cibleFaille.infiltration || cibleFaille.bouclier || cibleFaille.bouclierLumiere) continue;

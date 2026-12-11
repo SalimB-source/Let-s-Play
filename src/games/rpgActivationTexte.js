@@ -46,6 +46,7 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
     case 'etourdissement':
       return `Étourdit une créature adverse ciblée ${moba ? 'en face, dans la même colonne physique' : 'dans sa zone d’attaque en mêlée (devant elle ou en diagonale, à une case)'} : elle ne peut effectuer aucune action jusqu’à la fin de son prochain tour (ni attaquer, ni bloquer, ni riposter, ni esquiver, ni activer de capacité).`;
     case 'degats': {
+      if (effet.zoneAttaqueSource) return `Inflige ${montant} dégâts à chaque créature adverse dans sa zone d’attaque${moba ? ', dans la même colonne physique' : ''}.`;
       if (effet.selonAttaque && effet.distanceSeulement) return 'Inflige des dégâts égaux à son attaque à une créature adverse À distance ciblée.';
       if (effet.soinAllies) return `Inflige ${montant} ${degats(montant)} à chaque créature adverse et soigne chacune de vos créatures de ${effet.soinAllies} PV.`;
       if (effet.choixDegats) return `Inflige ${montant} dégâts à une créature adverse ou ${effet.secondAmount ?? 2} dégâts à chacune de deux créatures adverses ciblées.`;
@@ -187,6 +188,7 @@ export function texteActivation(carte) {
   if (effet?.type === 'teleportation-frappe') return `${nom}Choisissez un emplacement vide légal de votre camp. S’y téléporte, puis inflige son ATQ à la première créature, Structure ou Site légendaire adverse de sa colonne, même non éveillé, sans riposte de combat. Sans cible, se téléporte seulement. Une fois par présence, indépendamment de Solde.`;
   if (effet?.colonneSource && effet.type === 'exil') return `${nom}Exilez une créature adverse de coût ${effet.coutMin} ou plus dans sa colonne. Une fois par présence.`;
   if (effet?.colonneSource && effet.type === 'degats') return `${nom}Inflige ${effet.amount} ou ${effet.amountMax} dégâts au hasard à chaque créature adverse de sa colonne (tirage indépendant par créature). Une fois par présence.`;
+  if (activation.defenseFinale && effet?.zoneAttaqueSource) return `${nom}Passe à ${activation.defenseFinale} DEF (actuelle et maximale), perd son Bouclier, puis ${texteEffetActivation(effet).replace(/^Inflige/, 'inflige')} Une fois par présence. Conserve Défenseur.`;
   if (activation.sacrificeSoi && effet?.type === 'degats' && effet.cible === 'toutes-creatures' && !effet.inclutAllies) return `${nom}Se sacrifie, puis inflige ${effet.amount} ${degats(effet.amount)} à toutes les créatures adverses.`;
   if (activation.reponseAttaque && effet.type === 'redirection-attaque') return `${nom}Réponse — Lorsqu’une créature adverse À distance attaque une autre de vos créatures : redirigez l’attaque sur cette créature. Elle gagne +0/+${effet.def} avant le combat, jusqu’à la fin du tour. Une fois par présence.`;
   if (activation.reponseAttaque) return `${nom}Réponse à la déclaration d’une attaque adverse : inflige ${effet.amount} dégâts à une créature adverse ciblée en jeu, sans limite de portée. Une fois par présence.`;
@@ -228,6 +230,7 @@ export function texteActivation(carte) {
 export function texteActivationCourte(carte) {
   const texte = texteActivation(carte);
   if (!texte) return null;
+  if (carte?.activation?.effet?.zoneAttaqueSource) return texte;
   return texte
     .replace(/ dans sa colonne à (?:sa )?portée ou sur une case adjacente(?:, y compris en diagonale)?/gu, '')
     .replace(/ dans sa zone d’attaque en mêlée \(devant elle ou en diagonale, à une case\)/gu, '')

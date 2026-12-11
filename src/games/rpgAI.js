@@ -1,3 +1,4 @@
+import { cibleDegatsActivationAccessible } from './rpgCiblageActivation.js';
 import { rpgCarteEvolution } from './rpgEvolution.js';
 import { rpgDansColonneSource } from './rpgColonneSource.js';
 import { rpgValeurEconomieIA, rpgBonusSourceOrIA, rpgValeurGrosseCreatureIA } from './rpgEconomieIA.js';
@@ -2838,6 +2839,11 @@ function activationSansCibleVaut(duel, cote, entite, effet) {
     case 'defaussePaquet':
       return duel[adv].deck.length > 0;
     case 'degats': {
+      if (effet.zoneAttaqueSource) return duel[adv].creatures.some(cible => cardById(cible.carteId)?.kind !== 'site'
+        && !cardById(cible.carteId)?.structure
+        && cibleDegatsActivationAccessible(duel, cote, entite, adv, cible, effet)
+        && cible.pv <= montant && !cible.bouclier && !cible.bouclierLumiere
+        && !moteur.rpgEstProtegee(cible, cardColors(cardById(entite.carteId))));
       if (effet.colonneSource) return duel[adv].creatures.some(cible => cardById(cible.carteId)?.kind !== 'site'
         && rpgDansColonneSource(duel, entite, cote, cible, adv)
         && !cible.bouclier && !cible.bouclierLumiere

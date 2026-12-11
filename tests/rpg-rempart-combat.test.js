@@ -80,12 +80,13 @@ test('PvP : déclaration puis blocage résolvent la règle', () => {
   const res = rpgPvpAppliquer(s.d, 'sorcier', { type: 'bloquer', blocages: { [s.a.id]: [s.bloc.id] } });
   assert.equal(res.ok, true, JSON.stringify(res)); assert.equal(s.d.sorcier.pv, pv - s.a.atk);
 });
-test('Rempart mythique légendaire : toutes les créatures alliées et lui reçoivent un Bouclier', () => {
+test('Rempart mythique légendaire : commence N1, protection collective réservée au N3', () => {
   const c = cardById('rempart-des-sables-eternels');
-  assert.deepEqual([c.element, c.cost, c.atk, c.def, c.rarity, c.defenseur], ['sable', 6, 5, 6, 'mythique', true]);
+  assert.deepEqual([c.element, c.cost, c.atk, c.def, c.rarity, c.defenseur], ['sable', 4, 3, 5, 'mythique', true]);
   assert.match(c.typeLine, /légendaire.*Géant.*Gardien/); assert.equal(cardCopyLimit(c), 1);
   assert.ok(RPG_REVELATIONS_PAR_ETAGE['sables-3'].includes(c.id)); assert.ok(existsSync('public/cards/rempart-des-sables-eternels.jpg'));
   const d = creer(); const allie = poser(d, 'joueur', 'chien-du-guet'); const ennemi = poser(d, 'sorcier', 'chien-du-guet');
   const rempart = poser(d, 'joueur', c.id);
-  assert.equal(allie.bouclier, 1); assert.equal(rempart.bouclier, 1); assert.ok(!ennemi.bouclier);
+  assert.equal(allie.bouclier, 0); assert.equal(rempart.bouclier, 0); assert.ok(!ennemi.bouclier);
+  assert.equal(rempart.niveauEvolution, 1);
 });
