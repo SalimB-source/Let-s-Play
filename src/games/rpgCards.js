@@ -1951,7 +1951,15 @@ export const RPG_HERO_CARDS = [
     typeLine: 'Créature légendaire — Héros',
 
     coupRapide: true,
-    text: 'Rapidité. Attaque ciblée — Sélectionnée pour attaquer, Fériel peut frapper une créature adverse de votre choix sans chance de rater : elle lui inflige ses dégâts d’attaque, sans riposte, et son attaque s’arrête là. Si une créature adverse est en jeu, elle doit la viser ; sinon elle peut attaquer le sorcier.',
+    activation: { nom: 'Tempête de verre', niveauMinimum: 3, cible: 'creature-adverse', uneFoisParMatch: true,
+      effet: { type: 'degats', amount: 4, secondAmount: 2, choixDegats: true, cible: 'creature', adversaireSeulement: true, exclutSites: true } },
+    art: 'feriel',
+    evolution: { niveaux: [
+      { atk: 3, def: 2, art: 'feriel' },
+      { atk: 4, def: 3, art: 'feriel-niveau-2', clairvoyance: true },
+      { atk: 5, def: 4, art: 'feriel-niveau-3', clairvoyance: true },
+    ] },
+    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. N1 : 3/2, Rapidité et Attaque ciblée. N2 : 4/3, gagne Clairvoyance. N3 : 5/4, conserve Clairvoyance et gagne Tempête de verre : activation une fois par présence, à la place de son attaque, inflige 4 dégâts à une créature adverse à portée ou 2 dégâts à chacune de deux créatures adverses distinctes. En Conquête, les cibles restent dans des voies partagées. Clairvoyance voit les infiltrés en combat, pas avec les effets activés. Attaque ciblée — Sélectionnée pour attaquer, Fériel peut frapper une créature adverse de votre choix sans chance de rater : elle lui inflige ses dégâts d’attaque, sans riposte, et son attaque s’arrête là. Si une créature adverse est en jeu, elle doit la viser ; sinon elle peut attaquer le sorcier.',
     flavor: 'Le verre se souvient du feu.',
   },
   {

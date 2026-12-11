@@ -1,9 +1,10 @@
+import { rpgCarteEvolution } from './rpgEvolution.js';
 import { armeById, duelCardById } from './rpgCards.js';
 
 /** Relit les fiches pour que les Tours et armes des sauvegardes existantes
  * bénéficient des règles actuelles sans réécrire les parties en cours. */
 export function possedeClairvoyance(entite) {
-  return Boolean(entite?.clairvoyance || duelCardById(entite?.carteId)?.clairvoyance
+  return Boolean(entite?.clairvoyance || rpgCarteEvolution(duelCardById(entite?.carteId), entite)?.clairvoyance
     || armeById(entite?.arme?.carteId)?.donne?.clairvoyance);
 }
 

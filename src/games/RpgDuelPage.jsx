@@ -10660,7 +10660,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const idsCiblesActivation = activationEnCours
     ? new Set(activationDuel && !championActivationId
       ? rpgChampionsActivationLegales(duel, 'joueur', activationEnCours)
-      : rpgCiblesActivationLegales(duel, 'joueur', activationEnCours) ?? [])
+      : rpgCiblesActivationLegales(duel, 'joueur', activationEnCours, { plusieursCibles: Boolean(championActivationId && sourceActivationCarte?.activation?.effet?.choixDegats) }) ?? [])
     : null;
   const carteAttenteDestruction = attenteDestruction ? cardById(attenteDestruction.carteId) : null;
   const idsCiblesDestruction = new Set(attenteDestruction
