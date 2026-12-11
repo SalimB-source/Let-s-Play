@@ -1118,6 +1118,7 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'haldor-elu-des-tempetes', name: 'Haldor, l’Élu des tempêtes', element: 'neige',
+    colors: ['neige', 'tenebres'], colorCost: { neige: 1, tenebres: 1 },
     set: 'serment-des-neuf-hivers', cost: 2, atk: 1, def: 3, rarity: 'rare',
     typeLine: 'Créature — Guerrier viking', furie: 2,
     activation: { nom: 'Colère de la tempête', niveauMinimum: 3, cible: 'aucune', uneFoisParMatch: true,
@@ -1125,9 +1126,9 @@ export const RPG_CREATURE_CARDS = [
     evolution: { niveaux: [
       { atk: 1, def: 3, art: 'haldor-elu-des-tempetes' },
       { atk: 2, def: 4, art: 'haldor-elu-des-tempetes-niveau-2', fauchage: true },
-      { atk: 5, def: 4, art: 'haldor-elu-des-tempetes-niveau-3', fauchage: true, envol: true },
+      { atk: 3, def: 5, art: 'haldor-elu-des-tempetes-niveau-3', fauchage: true, envol: true, tribut: 2 },
     ] },
-    text: 'Furie 2. Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : 1/3. Niveau 2 : 2/4 et Fauchage. Niveau 3 : 5/4, Fauchage et Envol ; gagne Colère de la tempête : inflige 2 ou 3 dégâts au hasard à chaque créature adverse de sa colonne, avec un tirage indépendant par créature, une fois par présence. Conserve Furie 2 à tous les niveaux.',
+    text: 'Furie 2. Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : 1/3. Niveau 2 : 2/4 et Fauchage. Niveau 3 : 3/5, Fauchage, Envol et Tribut 2 ; gagne Colère de la tempête : inflige 2 ou 3 dégâts au hasard à chaque créature adverse de sa colonne, avec un tirage indépendant par créature, une fois par présence. Conserve Furie 2 à tous les niveaux.',
     flavor: 'Le fjord lui prête sa colère ; le ciel finit par lui prêter ses ailes.',
   },
   {

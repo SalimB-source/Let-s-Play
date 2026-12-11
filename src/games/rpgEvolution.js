@@ -34,6 +34,9 @@ export function rpgAvancerEvolution(carte, entite) {
   entite.def += def;
   entite.pv += def;
   entite.pvMax += def;
+  // Ajouter le Tribut gagné sans écraser un éventuel bonus temporaire.
+  const tribut = (Number(suivant.tribut) || 0) - (Number(actuel.tribut) || 0);
+  if (tribut) entite.tribut = (Number(entite.tribut) || 0) + tribut;
   entite.niveauEvolution = niveau + 1;
   // L'Infiltration est acquise au niveau 2, pas renouvelée à chaque tour
   // ni au niveau 3 si la première attaque l'a déjà consommée.

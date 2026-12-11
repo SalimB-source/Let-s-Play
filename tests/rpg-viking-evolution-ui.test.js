@@ -12,7 +12,7 @@ test('Haldor : trois niveaux et trois Furies, images et activation débloquées 
     const html=await server.transformIndexHtml(req.url,`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="background:#15121a"><div id="root"></div><script type="module">
      import React from 'react';import{createRoot}from'react-dom/client';import{HoverCardPreview}from'/src/games/RpgDuelPage.jsx';import{cardById}from'/src/games/rpgCards.js';
      const carte=cardById('haldor-elu-des-tempetes');
-     const faces=[false,true].flatMap(furie=>[1,2,3].map(n=>React.createElement('section',{'data-niveau':n,'data-furie':String(furie),style:{width:320}},React.createElement(HoverCardPreview,{carte,variante:'catalogue',furieDeclenchee:furie,style:{position:'relative',width:'100%',maxHeight:'none',gridTemplateColumns:'1fr',boxSizing:'border-box',animation:'none'},entite:{carteId:carte.id,niveauEvolution:n,atk:[1,2,5][n-1]+(furie?2:0),pv:furie?2:n===1?3:4,furieDeclenchee:furie,fauchage:n>=2,envol:n===3}}))));
+     const faces=[false,true].flatMap(furie=>[1,2,3].map(n=>React.createElement('section',{'data-niveau':n,'data-furie':String(furie),style:{width:320}},React.createElement(HoverCardPreview,{carte,variante:'catalogue',furieDeclenchee:furie,style:{position:'relative',width:'100%',maxHeight:'none',gridTemplateColumns:'1fr',boxSizing:'border-box',animation:'none'},entite:{carteId:carte.id,niveauEvolution:n,atk:[1,2,3][n-1]+(furie?2:0),pv:furie?2:[3,4,5][n-1],furieDeclenchee:furie,fauchage:n>=2,envol:n===3}}))));
      createRoot(document.getElementById('root')).render(React.createElement('main',{className:'rpg-battle',style:{display:'flex',flexWrap:'wrap',gap:20}},...faces));
     </script></body></html>`);
     res.setHeader('content-type','text/html');res.end(html);
@@ -37,7 +37,7 @@ test('Haldor : trois niveaux et trois Furies, images et activation débloquées 
     assert.equal(formes[i].niveau,`Niveau ${n}/3`);assert.ok(formes[i].chargee,formes[i].src);
     assert.match(formes[i].src,new RegExp(`haldor-elu-des-tempetes${n>1?'-niveau-'+n:''}${furie?'-furie':''}\\.jpg`));
     assert.equal(formes[i].activation,n===3);
-    assert.deepEqual(formes[i].mots,n===1?['furie']:n===2?['fauchage','furie']:['envol','fauchage','furie']);
+    assert.deepEqual(formes[i].mots,n===1?['furie']:n===2?['fauchage','furie']:['envol','fauchage','furie','tribut']);
     if(n===3) assert.match(formes[i].texte,/2 ou 3 dégâts.*chaque créature adverse de sa colonne.*indépendant/s);
    }
    assert.equal(new Set(formes.map(f=>f.src)).size,6);
