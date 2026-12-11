@@ -51,6 +51,7 @@ test('Aksil : Sable, mêlée, coût 3, trois formes humaines distinctes sans Bou
   assert.equal(Boolean(c.overkill),niveauEvolution===3);
   assert.equal(Boolean(c.bouclierInitial||c.activation),false);
   const art=cardArtEntite(e);assert.equal(cardArtSurTable(e).src,art);
+  assert.match(art,/\?v=histoire-du-rempart-v2$/,'chaque chapitre invalide l’ancienne peinture en cache');
   images.push(readFileSync(`public/${art.split('?')[0].replace(/^.*?cards\//,'cards/')}`).toString('base64'));
  }
  assert.equal(new Set(images).size,3);

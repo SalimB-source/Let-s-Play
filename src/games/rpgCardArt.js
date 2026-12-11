@@ -62,6 +62,9 @@ const SANS_TEINTE = 'sans-teinte-v1';
 
 // Refonte portée : seuls les équipements effectivement repeints changent de cache.
 const CARD_ART_CACHE_VERSIONS = {
+  'aksil-le-rempart-des-ergs': 'histoire-du-rempart-v2',
+  'aksil-le-rempart-des-ergs-niveau-2': 'histoire-du-rempart-v2',
+  'aksil-le-rempart-des-ergs-niveau-3': 'histoire-du-rempart-v2',
   // Haldor : corruption nordique progressive, y compris les trois Furies.
   'haldor-elu-des-tempetes': 'corruption-nordique-v2',
   'haldor-elu-des-tempetes-furie': 'corruption-nordique-v2',
