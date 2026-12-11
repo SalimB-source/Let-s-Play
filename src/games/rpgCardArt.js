@@ -303,7 +303,7 @@ const CARD_ART_CACHE_VERSIONS = {
   // repensée : un serpent unique et anatomiquement cohérent encercle le globe.
   // Sa révision dédiée l’emporte sur celle du set Neige.
   'serpent-du-monde': 'serpent-terre-nihonga-v1',
-  'armure-de-cendres': 'equipements-ombres-v1',
+  'armure-de-cendres': 'armure-feu-explosive-v2',
   'baton-des-citernes': 'equipements-ombres-v1',
   'djinn-de-foudre': 'sable-souls-desore-v3',
   'sonneur-fele': 'plein-art-cloche-v1',
