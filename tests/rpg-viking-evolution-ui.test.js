@@ -34,7 +34,7 @@ test('Haldor : trois niveaux et trois Furies, images et activation débloquées 
    }));
    for(let i=0;i<6;i++){
     const n=i%3+1,furie=i>=3;
-    assert.equal(formes[i].niveau,`Niveau ${n}/3`);assert.ok(formes[i].chargee,formes[i].src);
+    assert.equal(formes[i].niveau,`Niv. ${n}`);assert.ok(formes[i].chargee,formes[i].src);
     assert.match(formes[i].src,new RegExp(`haldor-elu-des-tempetes${n>1?'-niveau-'+n:''}${furie?'-furie':''}\\.jpg`));
     assert.equal(formes[i].activation,n===3);
     assert.deepEqual(formes[i].mots,n===1?['furie']:n===2?['fauchage','furie']:['envol','fauchage','furie','tribut']);

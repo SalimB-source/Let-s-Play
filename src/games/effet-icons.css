@@ -145,14 +145,14 @@
   color: #ffe9a0;
 }
 
-/* La main : en colonne verticale le long du bord droit, sous le disque de coût
+/* La main : en colonne verticale le long du bord droit, face au coût
    — la colonne reste à l'intérieur du cadre, voir plus bas. */
 .rpg-card-icones--main {
   bottom: 34px;
 }
 
 .rpg-card-icones--colonne.rpg-card-icones--main {
-  top: var(--rpg-card-element-marker-top, 5%);
+  top: var(--rpg-hand-effects-top, 2%);
   right: 0;
   bottom: auto;
   left: auto;
@@ -379,9 +379,9 @@
   .rpg-pastille-bulle { animation: none; }
 }
 
-/* En main, la première pierre part du haut de la face, pas sous la couleur
-   (celle-ci est sur l’autre bord). Même ancrage au doigt et à la souris. */
+/* En main, remonter la première pierre près du bord supérieur. Le coût
+   et le niveau occupent le bord opposé ; aucun espace ne leur est réservé. */
 .rpg-battle .rpg-hand__card--img .rpg-card-icones--colonne.rpg-card-icones--main {
-  top: var(--rpg-card-element-marker-top, 5%);
+  top: var(--rpg-hand-effects-top, 2%);
   bottom: auto;
 }

@@ -1644,7 +1644,7 @@
    redonner les 24 px du bureau après ces règles (voir son commentaire). */
 @media (max-width: 620px), (hover: none) and (pointer: coarse) and (max-device-width: 600px) {
   .rpg-battle .rpg-hand__card .rpg-card-icones.rpg-card-icones--colonne {
-    top: calc(5% + var(--rpg-card-marker-size, 22px) + 2px);
+    top: var(--rpg-hand-effects-top, 2%);
     width: var(--rpg-plaque-taille, 18px);
     gap: 2px;
     /* Même avec peu d'espace entre les cartes, la pierre reste dans la face. */
@@ -1669,7 +1669,7 @@
 
 .rpg-battle--touch .rpg-hand__card .rpg-card-icones.rpg-card-icones--colonne {
   --rpg-plaque-bord: 0%;
-  top: calc(5% + var(--rpg-card-marker-size, 22px) + 2px);
+  top: var(--rpg-hand-effects-top, 2%);
   width: var(--rpg-plaque-taille, 18px);
   gap: 2px;
 }

@@ -367,3 +367,24 @@
     transform: none;
   }
 }
+
+/* Le niveau suit le coût : son parent est déjà ancré sur la face, quelle
+   que soit la taille de la pièce (table, main, fiche, mobile ou Conquête). */
+.rpg-mana-cost--or > .rpg-card__niveau-evolution {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  display: block;
+  margin: 0;
+  padding: 2px 3px;
+  border: 1px solid #bd985c;
+  border-radius: 4px;
+  background: #181116ed;
+  color: #f3d295;
+  font: 700 clamp(8px, calc(var(--rpg-cout-taille, 30px) * .3), 11px)/1.2 system-ui, sans-serif;
+  text-shadow: none;
+  white-space: nowrap;
+  pointer-events: none;
+}

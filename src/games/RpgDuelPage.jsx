@@ -3563,7 +3563,6 @@ export function TableCard({
         <b>{ascensionSelection.numero || '+'}</b><span>Coût <strong>{ascensionSelection.cout}</strong></span>
       </span>}
       {sortBloqueParBouclier && <span className="rpg-card__avertissement-bouclier" aria-hidden="true">Sort bloqué</span>}
-      {carte?.evolution && <span className="rpg-card__niveau-evolution">Niv. {entite.niveauEvolution ?? 1}</span>}
       {entite.furieDeclenchee && <VignetteFurie />}
       {((entite.bouclier ?? 0) > 0 || entite.bouclierLumiere) && (
         <EgideBouclier montant={entite.bouclier ?? 0} lumiere={Boolean(entite.bouclierLumiere)} />
@@ -3628,7 +3627,7 @@ export function TableCard({
         </span>
       )}
       <header className="rpg-card__title">
-        <ManaCost carte={carte} compact />
+        <ManaCost carte={carte} compact entite={entite} />
       </header>
       {/* Les icônes d'effets restent en haut à droite : le badge de capacité
           activée se trouve désormais au centre du bord inférieur. */}
@@ -4001,7 +4000,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
     <>
       {variante === 'annonce' && <span className="rpg-hover-card-preview__eyebrow">CARTE ANNONCÉE</span>}
       {estFiche && <span className="rpg-hover-card-preview__eyebrow">{surface ? `${surface} · ` : ''}{carteFamille(carte).toUpperCase()}</span>}
-      <strong className="rpg-hover-card-preview__name">{carte.name}{carte.evolution && <small className="rpg-evolution-niveau">Niveau {entite?.niveauEvolution ?? 1}/{carte.evolution.niveaux.length}</small>}</strong>
+      <strong className="rpg-hover-card-preview__name">{carte.name}</strong>
       <p className={`rpg-hover-card-preview__type${ligneFamille}`}>{cardFaceTypeLine(carte)}</p>
       {estApercuRapide && (estCreature || (!estTerrain && carte.cost != null)) && (
         <p className="rpg-hover-card-preview__chiffres">
