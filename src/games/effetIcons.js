@@ -332,7 +332,8 @@ export function pastillesPourCarte(carte) {
   // Les Lettres de Marque : l'Abordage imprimé (créature au seuil « coût − 1 »,
   // Grappin à l'attachement — la pastille porte le seuil), la Cargaison du
   // convoi, et le déclencheur de prise du Négociant.
-  if (carte.abordage) ajouter('abordage', 'Abordage', Number.isFinite(carte.abordage) ? carte.abordage : null);
+  if (carte.abordage) ajouter('abordage', 'Abordage', Number.isFinite(carte.abordage) ? carte.abordage : null,
+    carte.effetEvolution?.type === 'abordage-automatique' ? { evolutionAutomatique: true } : {});
   // Le Grappin dynamique : son seuil se lit sur le porteur, pas sur la fiche —
   // la pastille nomme le mot-clé sans chiffre.
   if (carte.abordageDynamique) ajouter('abordage', 'Abordage');
@@ -697,9 +698,11 @@ export const EFFET_DEFINITIONS = {
   honneur: (n) => `Quand cette créature meurt, elle inflige ${n ?? 'X'} dégât${n > 1 ? 's' : ''} à une créature adverse choisie au hasard, ou au sorcier adverse s’il n’y en a aucune.`,
   butin: 'Quand cette créature touche directement l’adversaire, son contrôleur gagne 1 or.',
   poison: 'Quand cette créature blesse une créature, la victime perd 1 PV au début de chacun de ses deux prochains tours. Une nouvelle blessure renouvelle la durée sans cumuler les dégâts.',
-  abordage: (n) => `${n == null
+  abordage: (n, evolutionAutomatique = false) => `${n == null
     ? 'L’Abordage met une créature adverse éligible en cale, selon le seuil et le moment indiqués sur la carte.'
-    : `À son arrivée, cette créature prend en cale une créature adverse éligible de coût ${n} ou moins.`} La prise ne déclenche pas de mort et ne peut pas être rachetée. Si le capteur meurt, elle revient en jeu avec ses statistiques de prise, sans effet d’arrivée ; s’il est renvoyé ou exilé, elle revient en main. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.`,
+    : evolutionAutomatique
+      ? `Au passage au niveau 3, cette créature prend automatiquement en cale une créature adverse éligible de coût ${n} ou moins à portée, une seule fois. La prise éligible de plus grande valeur est choisie ; sans cible ou avec une cale occupée, aucun effet ni nouvelle tentative aux tours suivants.`
+      : `À son arrivée, cette créature prend en cale une créature adverse éligible de coût ${n} ou moins.`} La prise ne déclenche pas de mort et ne peut pas être rachetée. Si le capteur meurt, elle revient en jeu avec ses statistiques de prise, sans effet d’arrivée ; s’il est renvoyé ou exilé, elle revient en main. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.`,
   malediction: (n) => `Tant qu’elle est en jeu, les créatures du camp adverse perdent ${n ?? 'N'} point${n > 1 ? 's' : ''} d’attaque (et aucun de défense). Aucune adjacence en duel ; en MOBA, seules les voies partagées sont touchées. Les créatures arrivées ensuite sont aussi maudites ; les sources se cumulent et leur malus disparaît lorsqu’elles quittent le jeu.`,
   cargaison: (n) => `Quand cette créature meurt ou est prise en cale, son propriétaire pioche ${n ?? 'N'} carte${n > 1 ? 's' : ''} : le convoi est assuré.`,
   prise: (n) => `Chaque fois qu’une créature est prise en cale, vous piochez ${n ?? 1} carte${n > 1 ? 's' : ''} : la commission du négociant.`,
@@ -885,7 +888,9 @@ export function definitionPastille(pastille) {
     const couleurs = pastille.contres?.map((couleur) => capitaliser(couleur)).join(' et ');
     return definition(couleurs || null);
   }
-  return definition(pastille.valeur ?? null);
+  return pastille.cle === 'abordage'
+    ? definition(pastille.valeur ?? null, pastille.evolutionAutomatique)
+    : definition(pastille.valeur ?? null);
 }
 
 /**

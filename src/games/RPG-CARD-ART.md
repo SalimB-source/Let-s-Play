@@ -2128,3 +2128,12 @@ N2 `mousse-capitaine-evolution-v1`, N3 `capitaine-duel-epique-v2`, format 768 ×
 Le nom de l'entité change avec son niveau, dans les journaux, les vues PvP
 et les aperçus ouverts ; le retour en main ou la prochaine présence après
 une mort recommence au niveau 1, sans ajouter de nouvelle carte à collectionner.
+
+
+Le Capitaine N3 possède **Abordage 3**, résolu automatiquement une seule fois
+lors du passage N2 → N3, sans ciblage manuel ni consommation de Solde. La
+meilleure prise légale à portée est choisie (coût, puis attaque et PV), sans
+écraser une cale occupée ni réessayer aux tours suivants faute de cible.
+Il possède aussi **Malédiction 1**, continue tant qu’il reste en jeu, sur
+les créatures adverses (voies partagées seulement en Conquête). Les N1/N2
+ne possèdent aucun de ces deux mots-clés.

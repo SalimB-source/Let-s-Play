@@ -30,6 +30,10 @@ test('Mousse : illustrations et niveaux corrects sur les fiches et plateaux Duel
         assert.ok([...dom.window.document.images].some(img => img.src.includes(`/cards/${art}.jpg`)));
         assert.equal(dom.window.document.querySelector('.rpg-hover-card-preview__name').textContent,entite.name);
         assert.match(dom.window.document.body.textContent, /une pièce d’or/);
+        for (const label of ['Abordage 3', 'Malédiction 1']) {
+          const badges = [...dom.window.document.querySelectorAll('.rpg-card-icones')];
+          assert.equal(badges.some(b => b.getAttribute('aria-label').includes(label)), niveauEvolution === 3, label);
+        }
       } finally { dom.window.close(); }
     }
   } finally { await vite.close(); }

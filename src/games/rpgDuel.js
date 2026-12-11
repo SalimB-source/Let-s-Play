@@ -1,6 +1,6 @@
 import { rpgDetailsVisuelsCreature } from './rpgEffetsCreatureVisuels.js';
 import { rpgDansColonneSource } from './rpgColonneSource.js';
-import { rpgFormeEvolution, rpgAvancerEvolution, rpgNiveauEvolution } from './rpgEvolution.js';
+import { rpgFormeEvolution, rpgAvancerEvolution, rpgNiveauEvolution, rpgCarteEvolution } from './rpgEvolution.js';
 import { estEtourdie, estNeutraliseeEnCombat } from './rpgEtourdissement.js';
 import { origineGainOr } from './rpgGainsOr.js';
 import { rpgNoterPrixPv } from './rpgPrixPv.js';
@@ -2086,7 +2086,7 @@ function appliquerCompagnies(duel) {
 /**
  * Malédiction (La Barbe Noire, set Lettres de Marque) : tant que la source est
  * en jeu, **toutes les créatures du camp adverse** perdent l'attaque imprimée
- * (`malediction.atk`, ici 2). Contrairement à l'Aura, il n'y a **aucune
+ * (`malediction.atk`, selon sa forme actuelle). Contrairement à l'Aura, il n'y a **aucune
  * adjacence** : le camp entier est touché, où que soient les cases, y compris
  * les créatures qui arrivent APRÈS la source. Le malus est un effet de
  * présence : il se lève dès que la dernière source quitte la table, et deux
@@ -2102,9 +2102,9 @@ function appliquerMaledictions(duel) {
   for (const cote of ['joueur', 'sorcier']) {
     const opposant = autre(cote);
     const sources = duel[cote].creatures.filter((entite) => entite.pv > 0
-      && duelCardById(entite.carteId)?.malediction);
+      && rpgCarteEvolution(duelCardById(entite.carteId), entite)?.malediction);
     const voulu = -sources.reduce((total, source) => {
-      const malediction = duelCardById(source.carteId).malediction;
+      const malediction = rpgCarteEvolution(duelCardById(source.carteId), source).malediction;
       return total + Math.max(0, Number(malediction.atk ?? malediction) || 0);
     }, 0);
     const camp = duel[opposant];
@@ -2129,7 +2129,7 @@ function appliquerMaledictions(duel) {
       entite.maledictionsBloquees = bloquees;
       const cible = estSite(entite) ? 0 : -sources.reduce((total, source) => {
         if (bloquees.includes(source.id) || (duel.moba && !mobaPartageVoie(duel.moba, source.mobaLane, entite.mobaLane))) return total;
-        const effet = duelCardById(source.carteId).malediction;
+        const effet = rpgCarteEvolution(duelCardById(source.carteId), source).malediction;
         return total + Math.max(0, Number(effet.atk ?? effet) || 0);
       }, 0);
       const deja = entite.maledictionBonus ?? 0;
@@ -3424,7 +3424,7 @@ function ciblesFxActivationEffet(duel, cote, entiteId, effet, cible, cibleCamp) 
  */
 function estProieDuChasseur(entite) {
   if (!entite) return false;
-  const carte = duelCardById(entite.carteId);
+  const carte = rpgCarteEvolution(duelCardById(entite.carteId), entite);
   return Boolean(carte?.abordage
     || (entite.butin ?? carte?.butin)
     || entite.enCale);
@@ -4512,9 +4512,9 @@ export function rpgPriseEnCaleLegale(victime, couleurs, seuil) {
  * La prize que l'IA (ou la pose sans désignation) tire de la table : la
  * créature légale au meilleur butin — le coût d'abord, la menace ensuite.
  */
-function meilleurePriseAbordage(duel, coteVictime, couleurs, seuil) {
+function meilleurePriseAbordage(duel, coteVictime, couleurs, seuil, accessible = () => true) {
   return duel[coteVictime].creatures
-    .filter((victime) => rpgPriseEnCaleLegale(victime, couleurs, seuil))
+    .filter((victime) => accessible(victime) && rpgPriseEnCaleLegale(victime, couleurs, seuil))
     .map((victime) => ({
       victime,
       score: rpgCoutEntite(victime) * 10 + (victime.atk ?? 0) + (victime.pv ?? 0),
@@ -5787,6 +5787,20 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
         // la Tour oubliée) : elle continue d'additionner les points.
         duel[cote].bouclier = (duel[cote].bouclier ?? 0) + (effet.amount ?? 0);
       }
+      return;
+    }
+    case 'abordage-automatique': {
+      const capteur = duel[cote].creatures.find((entite) => entite.id === sauf && entite.pv > 0);
+      if (!capteur || capteur.enCale || duel.moba?.winner) return;
+      const couleurs = cardColors(duelCardById(capteur.carteId));
+      // Déclenchement de niveau, pas une activation : même portée et mêmes
+      // exclusions que l'Abordage d'arrivée, choix automatique de la prise.
+      const victime = meilleurePriseAbordage(duel, adv, couleurs, effet.seuil, (candidate) =>
+        candidate.pv > 0 && !estSite(candidate)
+        && cibleEffetCreatureAccessible(duel, cote, capteur, adv, candidate)
+        && (!duel.moba || (mobaPartageVoie(duel.moba, capteur.mobaLane, candidate.mobaLane)
+          && duel.moba.lanes.some((voie) => mobaVoieJouable(duel.moba, adv, voie.id) && voie.slots[adv].includes(candidate.id)))));
+      if (victime) prendreEnCale(duel, capteur, victime, null, adv);
       return;
     }
     case 'jetons': {

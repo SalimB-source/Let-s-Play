@@ -109,9 +109,10 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
     evolution: { niveaux: [
       { name: 'Mousse des galiotes', atk: 1, def: 2, art: 'mousse-des-galiotes' },
       { name: 'Matelot des galiotes', atk: 2, def: 3, art: 'mousse-des-galiotes-niveau-2', typeLine: 'Créature — Humain · Marin' },
-      { name: 'Capitaine des galiotes', atk: 3, def: 4, art: 'mousse-des-galiotes-niveau-3', typeLine: 'Créature — Humain · Capitaine' },
+      { name: 'Capitaine des galiotes', atk: 3, def: 4, art: 'mousse-des-galiotes-niveau-3', typeLine: 'Créature — Humain · Capitaine',
+        abordage: 3, malediction: { atk: 1, def: 0 }, effetEvolution: { type: 'abordage-automatique', seuil: 3 } },
     ] },
-    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : Mousse des galiotes 1/2. Niveau 2 : Matelot des galiotes 2/3. Niveau 3 : Capitaine des galiotes 3/4. Activation (une fois par présence, sans recharge à l’évolution) : gagnez une pièce d’or.',
+    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : Mousse des galiotes 1/2. Niveau 2 : Matelot des galiotes 2/3. Niveau 3 : Capitaine des galiotes 3/4, Abordage 3 et Malédiction 1. Au passage au niveau 3, prend automatiquement en cale une créature adverse éligible de coût 3 ou moins à portée, une seule fois ; sans prise possible ou si sa cale est occupée, rien ne se passe. Malédiction 1 — Tant que le Capitaine est en jeu, les créatures adverses perdent 1 ATQ ; en Conquête, seules les voies partagées sont affectées. Activation (une fois par présence, sans recharge à l’évolution) : gagnez une pièce d’or.',
     flavor: 'Il ne sait pas encore signer. Il sait déjà hisser.',
   }),
   carte({
