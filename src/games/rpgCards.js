@@ -1304,7 +1304,7 @@ export const RPG_CREATURE_CARDS = [
     furie: 2,
     overkill: true,
     fauchage: true,
-    text: 'Furie 2. Overkill. Fauchage — Quand il frappe une créature, il inflige aussi la moitié des dégâts, arrondie à l’inférieur, aux créatures adverses adjacentes à la cible.',
+    text: 'Furie 2. Overkill. Fauchage — Quand il frappe une créature, il inflige aussi la moitié des dégâts, arrondie à l’inférieur, aux créatures adverses adjacentes à la cible sur la même rangée uniquement.',
     flavor: 'Le vieux chef ne crie pas : il encaisse, puis il avance.',
   },
   {
@@ -2876,7 +2876,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
     porteeArme: 'melee', typeLine: 'Arme — Hache', rarity: 'inhabituelle',
     bonus: { atk: 2, def: 0 },
     donne: { fauchage: true },
-    text: 'Arme (Mêlée) — Le porteur gagne +2/+0 et Fauchage : quand il frappe une créature, il inflige aussi la moitié des dégâts, arrondie à l’inférieur, aux créatures adverses adjacentes à la cible.',
+    text: 'Arme (Mêlée) — Le porteur gagne +2/+0 et Fauchage : quand il frappe une créature, il inflige aussi la moitié des dégâts, arrondie à l’inférieur, aux créatures adverses adjacentes à la cible sur la même rangée uniquement.',
     flavor: 'Une seule lame. Toute une rangée qui ploie.',
   },
   ...RPG_SOLEIL_ROUGE_ARMES,

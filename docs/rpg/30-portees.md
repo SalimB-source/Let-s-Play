@@ -34,10 +34,14 @@ restent celles des voies.
 
 ### Fauchage et Hache du faucheur
 
-Fauchage inflige aux voisins adverses de la cible la moitié des dégâts de la
+Fauchage inflige aux voisins adverses immédiatement à gauche et à droite de
+la cible, **sur la même rangée uniquement**, la moitié des dégâts de la
 frappe, arrondie à l'inférieur. Ce sont des **dégâts collatéraux**, pas une
-attaque contre ces voisins : les voisins diagonaux restent donc concernés.
-Les alliés ne sont pas touchés. Ce voisinage reste inactif en Conquête.
+attaque contre ces voisins : les diagonales et les autres rangées sont exclues.
+La rangée de référence est celle de la créature frappée, pas celle du porteur
+de Fauchage, y compris en riposte. Les alliés ne sont pas touchés. Ce voisinage
+reste inactif en Conquête. Overkill peut toujours toucher une créature juste
+derrière la cible : c'est un effet distinct.
 
 Fauchage est aussi porté par le **Berserk des trois hivers**, le **Berserk du
 crépuscule**, l'**Oni de la fournaise** et le **Kraken**. La nouvelle **Hache du

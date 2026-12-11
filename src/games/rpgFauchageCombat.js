@@ -8,10 +8,13 @@ function ciblesSurCases(duel, cote, cible, cases) {
     && cardById(entite.carteId)?.kind !== 'site'
     && positionsEmpreinte(duel, entite, cote).some((position) => visees.has(cle(position))));
 }
-/** Les créatures adjacentes au bloc, chacune touchée une seule fois. */
+/** Voisins horizontaux de la cible : ni autre rangée, ni diagonale. */
 export function ciblesFauchage(duel, coteCible, cible) {
   if (!duel?.lignes || duel.moba) return [];
-  return ciblesSurCases(duel, coteCible, cible, casesVoisinesEmpreinte(duel, cible, coteCible));
+  const rangee = positionsEmpreinte(duel, cible, coteCible)[0]?.rangee;
+  const voisines = casesVoisinesEmpreinte(duel, cible, coteCible)
+    .filter((position) => position.rangee === rangee);
+  return ciblesSurCases(duel, coteCible, cible, voisines);
 }
 /** Les créatures alignées juste derrière l'empreinte, vers leur sorcier. */
 export function ciblesDerriereOverkill(duel, coteCible, cible) {

@@ -26,7 +26,7 @@ test('Overkill touche aussi la créature derrière sans retirer les dégâts au 
   assert.equal(derriere.pv, 7); assert.equal(autre.pv, 10); assert.equal(d.sorcier.pv, avant - 3);
 });
 
-test('Fauchage des Jarls et des nouveaux porteurs blesse les voisins adverses, diagonales comprises', () => {
+test('Fauchage des Jarls et des nouveaux porteurs ne blesse que les voisins adverses de la même rangée', () => {
   for (const carteId of ['jarl-au-marteau-de-guerre', 'jarl-du-dernier-rempart', 'berserk-des-trois-hivers', 'oni-de-la-fournaise', 'kraken']) {
     const d = duel(); const a = creature('jarl', carteId, 1, 5, 20);
     const cible = creature('cible', 'chien-du-guet', 1, 0, 10);
@@ -36,7 +36,7 @@ test('Fauchage des Jarls et des nouveaux porteurs blesse les voisins adverses, d
     const allie = creature('allie', 'chien-du-guet', 0, 0, 10);
     d.joueur.creatures = [a, allie]; d.sorcier.creatures = [cible, gauche, diagonale, loin];
     assert.ok(combat(d, a, cible).ok);
-    assert.equal(cible.pv, 5); assert.equal(gauche.pv, 8); assert.equal(diagonale.pv, 8);
+    assert.equal(cible.pv, 5); assert.equal(gauche.pv, 8); assert.equal(diagonale.pv, 10);
     assert.equal(loin.pv, 10); assert.equal(allie.pv, 10);
   }
 });
@@ -47,8 +47,8 @@ test('Fauchage en riposte et géométrie symétrique, pas de débordement MOBA',
   const cible = creature('jarl', 'jarl-au-marteau-de-guerre', 1, 3, 10);
   d.joueur.creatures = [a, voisin]; d.sorcier.creatures = [cible];
   assert.equal(cibleDerriereOverkill(d, 'joueur', a)?.id, 'voisin');
-  assert.equal(ciblesFauchage(d, 'joueur', a)[0]?.id, 'voisin');
-  assert.ok(combat(d, a, cible).ok); assert.equal(voisin.pv, 9);
+  assert.deepEqual(ciblesFauchage(d, 'joueur', a), []);
+  assert.ok(combat(d, a, cible).ok); assert.equal(voisin.pv, 10);
   d.moba = {}; assert.deepEqual(ciblesFauchage(d, 'joueur', a), []);
   assert.equal(cibleDerriereOverkill(d, 'joueur', a), null);
 });
@@ -91,7 +91,7 @@ test('les deux Jarls affichent Fauchage et la différence du mode Conquête', as
     assert.ok(pastillesPourCarte(carte).some((p) => p.cle === 'fauchage'));
     assert.match(rpgMobaNotesCarte(carte).join(' '), /Fauchage.*ne s’applique pas/);
   }
-  assert.match(EFFET_DEFINITIONS.fauchage, /moitié.*diagonales/);
+  assert.match(EFFET_DEFINITIONS.fauchage, /moitié.*même rangée uniquement.*sans toucher les diagonales/);
   assert.match(EFFET_DEFINITIONS.overkill, /créature juste derrière/);
 });
 
@@ -103,6 +103,6 @@ test('Fauchage et Overkill du Jarl se cumulent sans frapper le sorcier une secon
   jarl.overkill = true; d.joueur.creatures = [jarl]; d.sorcier.creatures = [cible, derriere];
   const pv = d.sorcier.pv;
   assert.ok(combat(d, jarl, cible).ok);
-  assert.equal(derriere.pv, 5, '3 d’Overkill plus 2 de Fauchage');
+  assert.equal(derriere.pv, 7, '3 d’Overkill uniquement : Fauchage ne change pas de rangée');
   assert.equal(d.sorcier.pv, pv - 3);
 });
