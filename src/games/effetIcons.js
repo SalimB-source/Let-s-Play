@@ -1,3 +1,4 @@
+import { rpgCarteEvolution } from './rpgEvolution.js';
 import { estDefenseur } from './rpgDefenseur.js';
 import { rpgCarteEmbuscade } from './rpgEmbuscade.js';
 /**
@@ -489,6 +490,7 @@ export function effetsFurieInactifs(carte, entite = null) {
  */
 export function effetsEpuisesPourEntite(carte, entite) {
   if (!carte || !entite) return [];
+  carte = rpgCarteEvolution(carte, entite);
   const epuises = [];
   if (carte.infiltration && entite.infiltrationImprimeeConsommee && !entite.infiltration) epuises.push('infiltration');
   if (carte.tenacite && entite.tenaciteDisponible === false) epuises.push('tenacite');

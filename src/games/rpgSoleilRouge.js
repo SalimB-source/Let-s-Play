@@ -89,12 +89,24 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
     flavor: 'La corde chante une fois ; l’ennemi n’entend jamais la seconde.',
   }),
   carte({
-    id: 'ninja-samourai-des-toits', distance: true, infiltration: true,
+    id: 'ninja-samourai-des-toits', infiltration: true,
     name: 'Ninja samouraï des toits',
     cost: 2, atk: 2, def: 1, rarity: 'inhabituelle',
     typeLine: 'Créature — Humain · Ninja · Samouraï',
-    text: 'À distance. Infiltration — Seules les créatures avec Infiltration ou Clairvoyance peuvent le viser en combat ; il frappe sans riposte sauf face à Clairvoyance et perd Infiltration dès la déclaration de sa première attaque. Harakiri 1.',
+    text: 'Infiltration — Seules les créatures avec Infiltration ou Clairvoyance peuvent le viser en combat ; il frappe sans riposte sauf face à Clairvoyance et perd Infiltration dès la déclaration de sa première attaque. Harakiri 1.',
     flavor: 'Le premier shuriken annonce le second ; aucun des deux ne prévient.',
+  }),
+  carte({
+    id: 'le-ninja-de-la-vengeance', name: 'Le Ninja de la vengeance',
+    cost: 3, atk: 2, def: 3, rarity: 'rare', honneur: 0,
+    typeLine: 'Créature — Humain · Ninja · Samouraï',
+    evolution: { niveaux: [
+      { atk: 2, def: 3, art: 'le-ninja-de-la-vengeance' },
+      { atk: 3, def: 3, art: 'le-ninja-de-la-vengeance-niveau-2', infiltration: true },
+      { atk: 4, def: 4, art: 'le-ninja-de-la-vengeance-niveau-3', infiltration: true, volDeVie: true, coupCritique: { chance: 0.08, fois: 2 } },
+    ] },
+    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : 2/3, sans effet. Niveau 2 : 3/3, Infiltration. Niveau 3 : 4/4, Infiltration, Vol de vie et Coup critique.',
+    flavor: 'Il ne compte plus les nuits. Seulement les noms.',
   }),
   carte({
     id: 'ninja-samourai-des-ombres', infiltration: true,

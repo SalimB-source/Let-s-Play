@@ -50,7 +50,7 @@ const CYCLE = [
   { id: BERGER, element: 'braise', palier: [4, 4, 5], rarete: 'inhabituelle', prix: 80 },
   { id: POLYPHEME, element: 'braise', palier: [8, 9, 8], rarete: 'mythique', prix: 300 },
   { id: ANTIPHATES, element: 'eau', palier: [6, 7, 7], rarete: 'mythique', prix: 300 },
-  { id: ROCS, element: 'sable', palier: [4, 5, 5], rarete: 'rare', prix: 150 },
+  { id: ROCS, element: 'sable', palier: [4, 4, 2], rarete: 'rare', prix: 150 },
   { id: BRUMES, element: 'neige', palier: [5, 5, 8], rarete: 'rare', prix: 150 },
   { id: AVEUGLE, element: 'tenebres', palier: [5, 6, 6], rarete: 'rare', prix: 150 },
 ];
@@ -150,9 +150,11 @@ test('les géants varient leurs forces : Écrasement, Fauchage, destruction de s
 
 test('la signature des géants : beaucoup de vie et une force de destruction', () => {
   // Un géant est une masse : attaque et défense élevées pour son coût. Chaque
-  // géant du cycle tient la table (DEF ≥ 5) et la brise (ATK ≥ 4).
+  // géant du cycle tient la table (DEF ≥ 5) et la brise (ATK ≥ 4),
+  // sauf le lanceur de rocs, rééquilibré en tireur fragile 4/2.
   for (const { id } of CYCLE) {
     const c = cardById(id);
+    if (id === ROCS) { assert.deepEqual([c.atk, c.def], [4, 2]); continue; }
     assert.ok(c.atk >= 4, `${id} frappe fort : ${c.atk} ATK`);
     assert.ok(c.def >= 5, `${id} encaisse beaucoup : ${c.def} DEF`);
     assert.ok(c.atk + c.def >= 9, `${id} est une masse : ${c.atk + c.def} points de corps`);

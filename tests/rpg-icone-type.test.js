@@ -21,7 +21,7 @@ const lire = (nom) => readFileSync(fileURLToPath(new URL(`../src/games/${nom}`, 
 
 const PAR_ELEMENT = {
   braise: ['tengu-du-mont-ardent'],
-  sable: ['tercio-de-cuivre', 'manticore-des-dunes', 'guetteur-du-beffroi', 'tiziri-du-djurdjura', 'eclipse-silencieuse', 'archonte-du-sablier-noir'],
+  sable: ['tercio-de-cuivre', 'guetteur-du-beffroi', 'tiziri-du-djurdjura', 'eclipse-silencieuse', 'archonte-du-sablier-noir'],
   tenebres: ['scribe-des-feuillets', 'pretre-de-la-bouche', 'lecteur-du-dernier-nom'],
   eau: ['guetteuse-des-marees', 'sonneur-fele', 'veilleuse-des-citernes', 'sorcier-du-ressac-noir'],
   neige: ['volva-soigneuse', 'scalde-des-runes', 'veilleuse-au-corbeau-noir', 'veilleuse-de-la-lune-givree', 'pere-des-corbeaux', 'dame-des-neuf-mondes'],

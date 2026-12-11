@@ -1,3 +1,4 @@
+import { rpgCarteEvolution } from './rpgEvolution.js';
 import { estDefenseur } from './rpgDefenseur.js';
 import { rpgPossedeEffetEsquive } from './rpgEsquiveEffet.js';
 /**
@@ -396,6 +397,7 @@ function estBouclierDeLumiere(carte) {
  */
 
 export function IconesCarte({ carte, entite = null, className = '', effetsEpuises = null, effetsInactifs = null, effetsActives = null }) {
+  carte = rpgCarteEvolution(carte, entite);
   const pastilles = pastillesPourCarte(carte);
   const ajouter = (cle, label, valeur = null, details = {}) => {
     if (!cle || pastilles.some((pastille) => pastille.cle === cle)) return;

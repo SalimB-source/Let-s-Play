@@ -664,7 +664,7 @@ export const RPG_CREATURE_CARDS = [
     flavor: 'La piqûre est brève ; le désert prend son temps.',
   },
   {
-    id: 'manticore-des-dunes', distance: true, name: 'Manticore des dunes',
+    id: 'manticore-des-dunes', name: 'Manticore des dunes',
     element: 'sable', cost: 6, atk: 3, def: 6, rarity: 'rare',
     typeLine: 'Créature — Manticore', art: 'manticore-des-dunes',
     defenseur: true,
@@ -759,7 +759,7 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'dune-marchante',
-    activation: { nom: 'Combat des dunes', cible: 'creature', uneFoisParMatch: true, effet: { type: 'combat', cible: 'creature', adversaireSeulement: true } },
+    activation: { nom: 'Effondrement des dunes', cible: 'aucune', sacrificeSoi: true, effet: { type: 'degats', cible: 'toutes-creatures', amount: 1, toutesVoies: true, exclutSites: true } },
     name: 'Dune marchante',
     element: 'sable',
     cost: 4,
@@ -1115,6 +1115,21 @@ export const RPG_CREATURE_CARDS = [
     cost: 1, atk: 2, def: 1, rarity: 'commune',
     typeLine: 'Créature — Guerrier viking',
     text: '', flavor: 'Il marche le premier dans la neige fraîche.',
+  },
+  {
+    id: 'haldor-elu-des-tempetes', name: 'Haldor, l’Élu des tempêtes', element: 'neige',
+    colors: ['neige', 'tenebres'], colorCost: { neige: 1, tenebres: 1 },
+    set: 'serment-des-neuf-hivers', cost: 2, atk: 1, def: 3, rarity: 'rare',
+    typeLine: 'Créature — Guerrier viking', furie: 2,
+    activation: { nom: 'Colère de la tempête', niveauMinimum: 3, cible: 'aucune', uneFoisParMatch: true,
+      effet: { type: 'degats', cible: 'toutes-creatures', amount: 2, amountMax: 3, colonneSource: true, toutesVoies: true, exclutSites: true } },
+    evolution: { niveaux: [
+      { atk: 1, def: 3, art: 'haldor-elu-des-tempetes' },
+      { atk: 2, def: 4, art: 'haldor-elu-des-tempetes-niveau-2', fauchage: true },
+      { atk: 3, def: 5, art: 'haldor-elu-des-tempetes-niveau-3', fauchage: true, envol: true, tribut: 2 },
+    ] },
+    text: 'Furie 2. Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : 1/3. Niveau 2 : 2/4 et Fauchage. Niveau 3 : 3/5, Fauchage, Envol et Tribut 2 ; gagne Colère de la tempête : inflige 2 ou 3 dégâts au hasard à chaque créature adverse de sa colonne, avec un tirage indépendant par créature, une fois par présence. Conserve Furie 2 à tous les niveaux.',
+    flavor: 'Le fjord lui prête sa colère ; le ciel finit par lui prêter ses ailes.',
   },
   {
     id: 'archere-viking-du-givre', distance: true, name: 'Archère viking du givre', element: 'neige',
@@ -2897,7 +2912,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
     donne: { infiltration: true },
     lien: { ancre: 'tin-hinan', bonus: { atk: 3, def: 1 } },
     text: 'Arme (Mêlée) — Le porteur gagne +2/+1 et Infiltration. Avec Tin Hinan, mère des pistes en jeu : +3/+1 au lieu de +2/+1.',
-    flavor: 'Une lame droite pour les pistes qui ne pardonnent pas.',
+    flavor: 'Une lame sinueuse pour les pistes qui ne pardonnent pas.',
   },
   {
     id: 'baton-des-citernes',

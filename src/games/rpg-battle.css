@@ -17595,3 +17595,27 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 .card-table--plateau-galaxie-des-heures::before { transform: scale(1); }
 .rpg-plateau-moitie--plateau-galaxie-des-heures { background-color: #242957; }
+
+/* Le catalogue mobile réutilise la face d’aperçu, mais ses petites vignettes
+   n’ont pas besoin des grands repères réservés à la fiche ouverte. */
+@media (max-width: 900px) {
+  .rpg-card-catalogue__visuel .rpg-hover-card-preview__face .rpg-card__effet-badge.rpg-card__effet-badge {
+    width: 28px; height: 28px; padding: 0; font-size: 16px;
+  }
+  .rpg-card-catalogue__visuel .rpg-hover-card-preview__face .rpg-card__effet-badge > .rpg-eclair-activation {
+    width: 20px; height: 24px;
+  }
+  .rpg-card-catalogue__visuel .rpg-hover-card-preview__face .rpg-card__effet-badge > .rpg-spirale-reponse {
+    width: 24px; height: 24px;
+  }
+}
+
+.rpg-evolution-niveau { display: block; margin-top: .25rem; font-size: .72em; color: #e2bd7c; letter-spacing: .04em; }
+
+.rpg-card__niveau-evolution {
+  position: absolute; left: 50%; top: 6px; transform: translateX(-50%);
+  z-index: 7; padding: 2px 5px; border: 1px solid #bd985c;
+  border-radius: 5px; background: #181116e8; color: #f3d295;
+  font-size: 10px; font-weight: 700; line-height: 1.2; white-space: nowrap;
+  pointer-events: none;
+}

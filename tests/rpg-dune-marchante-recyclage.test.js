@@ -17,10 +17,12 @@ function partie(moba, cote, deck, pvp = true) {
   return d;
 }
 
-test('Dune conserve son coût, ses statistiques, Défenseur et Combat des dunes', () => {
+test('Dune conserve son coût, ses statistiques, Défenseur et reçoit son activation sacrificielle', () => {
   const c = cardById('dune-marchante');
   assert.equal(c.cost, 4); assert.equal(c.atk, 2); assert.equal(c.def, 4);
-  assert.equal(c.defenseur, true); assert.equal(c.activation.nom, 'Combat des dunes');
+  assert.equal(c.defenseur, true); assert.equal(c.activation.nom, 'Effondrement des dunes');
+  assert.equal(c.activation.sacrificeSoi, true);
+  assert.deepEqual(c.activation.effet, { type: 'degats', cible: 'toutes-creatures', amount: 1, toutesVoies: true, exclutSites: true });
   assert.equal(c.destruction, undefined);
   assert.match(c.text, /cherchez une sorcellerie/);
 });

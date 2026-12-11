@@ -1,6 +1,6 @@
-/** Le ninja samouraï des toits — le tireur à invocation spéciale du set.
+/** Le ninja samouraï des toits — le combattant de mêlée du set.
  *
- *  2/1 pour 2, « À distance », Braise, Harakiri 1. Il s'invoque **sans
+ *  2/1 pour 2, « Mêlée », Braise, Harakiri 1. Il s'invoque **sans
  *  consommer l'invocation normale** (Invocation spéciale) dès que l'adversaire
  *  tient la table — `conditionEmbuscade: 'adversaire-a-une-creature'`, registre
  *  `MOBA_EMBUSCADES_IMPRIMEES`. Sans créature en face, il s'invoque
@@ -49,12 +49,12 @@ function partie({ creatureAdverse = false, invocationJouee = false } = {}) {
   return duel;
 }
 
-test('la fiche : un 2/1 pour 2, à distance, Braise, Harakiri 1', () => {
+test('la fiche : un 2/1 pour 2, de mêlée, Braise, Harakiri 1', () => {
   const carte = cardById(ID);
   assert.equal(carte.name, 'Ninja samouraï des toits');
   assert.equal(cardCost(carte), 2);
   assert.deepEqual([carte.atk, carte.def], [2, 1]);
-  assert.equal(carte.distance, true);
+  assert.equal(Boolean(carte.distance), false);
   assert.equal(carte.honneur, 1);
   assert.equal(carte.typeLine, 'Créature — Humain · Ninja · Samouraï');
   assert.equal(carte.rarity, 'inhabituelle');
@@ -62,7 +62,7 @@ test('la fiche : un 2/1 pour 2, à distance, Braise, Harakiri 1', () => {
   assert.equal(carte.conditionEmbuscade, 'adversaire-a-une-creature');
   assert.ok(rpgCarteEmbuscade(carte), 'la carte est au registre des Embuscades');
   assert.match(carte.text, /^Invocation spéciale — /);
-  assert.match(carte.text, /À distance — /);
+  assert.doesNotMatch(carte.text, /À distance/);
   assert.match(carte.text, /Harakiri — /);
 });
 
@@ -85,7 +85,7 @@ test('avec une créature en face, il entre sans consommer l’invocation normale
   const duel = partie({ creatureAdverse: true, invocationJouee: true });
   const res = rpgJouerCreature(duel, 'joueur', ID);
   assert.equal(res.ok, true, res.raison);
-  assert.deepEqual([res.entite.atk, res.entite.pv, res.entite.distance], [2, 1, true]);
+  assert.deepEqual([res.entite.atk, res.entite.pv, res.entite.distance], [2, 1, false]);
 });
 
 test('sans créature en face, il entre comme invocation normale', () => {

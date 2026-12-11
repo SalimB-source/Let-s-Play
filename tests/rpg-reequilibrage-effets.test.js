@@ -23,7 +23,8 @@ test('les fiches actualisées gardent les effets demandés et retirent les ancie
   assert.equal(c('manticore-des-dunes').defenseur, true);
   assert.equal(c('guetteur-du-beffroi').activation, undefined);
   assert.deepEqual(c('guetteur-du-beffroi').arrivee.effetFinal, [{ type: 'gain-or', amount: 1 }, { type: 'pioche', amount: 1 }]);
-  assert.equal(c('dune-marchante').activation.effet.type, 'combat');
+  assert.equal(c('dune-marchante').activation.effet.type, 'degats');
+  assert.equal(c('dune-marchante').activation.sacrificeSoi, true);
   assert.ok(c('veilleuse-des-citernes').activation); assert.equal(c('veilleuse-des-citernes').arrivee, undefined);
   assert.equal(c('sahir-des-braises').combat.amount, 1);
   assert.equal(c('djinn-des-cendres-vengeresses').activation.effet.typeImprime, 'Djinn');

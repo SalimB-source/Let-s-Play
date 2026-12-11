@@ -1,3 +1,4 @@
+import { rpgFormeEvolution } from './rpgEvolution.js';
 import { rpgConsommerInfiltration } from './rpgInfiltration.js';
 import { RPG_DECKS_DEBUTANTS } from './rpgDecksDebutants.js';
 import { sortTransfere } from './rpgSortsTransferes.js';
@@ -33,7 +34,7 @@ const combatAudite = (entite) => CARTES_COMBAT_AUDITEES.has(entite.carteId)
 // Only the explicitly audited printed weapons may enter. Printed Vol de vie and the audited sabres are lane-adapted; arbitrary grants stay gated.
 export const MOBA_ARMES = Object.freeze(['la-lance-d-ares', 'hache-du-faucheur', 'lunette-du-guetteur', 'marteau-du-tonnerre', 'sabre-maudit', 'javelot-du-beffroi', 'arbalete-de-precision', 'cuirasse-de-sel', 'braise-et-sable', 'takouba-des-pistes', 'armure-de-cendres', 'sabre-du-croissant-noir', 'hache-de-la-banquise', 'lance-de-givre', 'khopesh-d-or', 'jitte-d-amayas', 'lance-de-la-lune-givree', 'sandales-de-tislit', 'grappin-d-abordage', 'baton-des-citernes', 'lame-des-ergs', 'takouba-de-tin-hinan', 'sphere-de-rotation']);
 const equipementAudite = (entite) => (!entite.arme || MOBA_ARMES.includes(entite.arme.carteId)) && (entite.armes ?? []).every((id) => id === 'sabre-maudit')
-  && (!entite.volDeVie || Boolean(duelCardById(entite.carteId)?.volDeVie) || (entite.armes ?? []).includes('sabre-maudit') || ['la-lance-d-ares', 'sabre-du-croissant-noir', 'sabre-maudit'].includes(entite.arme?.carteId));
+  && (!entite.volDeVie || Boolean(duelCardById(entite.carteId)?.volDeVie) || Boolean(rpgFormeEvolution(duelCardById(entite.carteId), entite)?.volDeVie) || (entite.armes ?? []).includes('sabre-maudit') || ['la-lance-d-ares', 'sabre-du-croissant-noir', 'sabre-maudit'].includes(entite.arme?.carteId));
 
 // Only captures of audited presences, made by the lane-aware bridge, are
 // accepted. The held entity keeps its original assignment but occupies no slot.
@@ -930,7 +931,7 @@ export function rpgMobaChoixActivation(duel, side, sourceId) {
     || duel.annonce || duel.boualemEnAttente || duel[side].manaChoixEnAttente) return [];
   const source = duel[side].creatures.find(e => e.id === sourceId);
   const effet = duelCardById(source?.carteId)?.activation?.effet;
-  const sansCible = Boolean(effet?.cibleSoi) || ['dragon-du-brasier', 'dragon-de-la-malediction', 'archere-viking-du-givre'].includes(source?.carteId) || effet?.type === 'gain-or' || ['rapport-du-greffier', 'les-feuillets', 'le-routier', 'lettre-de-marque'].includes(duelCardById(source?.carteId)?.activation?.sortAssocie) || ['djinn-des-cendres-vengeresses', 'veilleuse-des-citernes', 'ifrit-al-ahmar', 'dragon-des-sables', 'sahir-des-braises', 'braisier-du-souk', 'scalde-des-runes', 'salem'].includes(source?.carteId);
+  const sansCible = source?.carteId === 'dune-marchante' || Boolean(effet?.colonneSource) || Boolean(effet?.cibleSoi) || ['dragon-du-brasier', 'dragon-de-la-malediction', 'archere-viking-du-givre'].includes(source?.carteId) || effet?.type === 'gain-or' || ['rapport-du-greffier', 'les-feuillets', 'le-routier', 'lettre-de-marque'].includes(duelCardById(source?.carteId)?.activation?.sortAssocie) || ['djinn-des-cendres-vengeresses', 'veilleuse-des-citernes', 'ifrit-al-ahmar', 'dragon-des-sables', 'sahir-des-braises', 'braisier-du-souk', 'scalde-des-runes', 'salem'].includes(source?.carteId);
   const renvoiSonneur = source?.carteId === 'sonneur-fele';
   const degatsCibles = ['degats', 'etourdissement'].includes(effet?.type) && !effet?.choixDegats && duelCardById(source?.carteId)?.activation?.cible !== 'aucune';
   if (!source || (!sansCible && !degatsCibles && !renvoiSonneur && !effet?.ouSorcier && !effet?.choixDegats && !['combat', 'equiper-cimetiere', 'destruction-site-legendaire', 'destruction-arme'].includes(effet?.type)) || !rpgPeutActiverCapacite(duel, side, sourceId)) return [];

@@ -1,3 +1,4 @@
+import { rpgFormeEvolution } from './rpgEvolution.js';
 /**
  * L'illustration des cartes du Sablier — un seul endroit pour les URL.
  * -------------------------------------------------------------------
@@ -61,6 +62,13 @@ const SANS_TEINTE = 'sans-teinte-v1';
 
 // Refonte portée : seuls les équipements effectivement repeints changent de cache.
 const CARD_ART_CACHE_VERSIONS = {
+  // Haldor : corruption nordique progressive, y compris les trois Furies.
+  'haldor-elu-des-tempetes': 'corruption-nordique-v2',
+  'haldor-elu-des-tempetes-furie': 'corruption-nordique-v2',
+  'haldor-elu-des-tempetes-niveau-2': 'corruption-nordique-v2',
+  'haldor-elu-des-tempetes-niveau-2-furie': 'corruption-nordique-v2',
+  'haldor-elu-des-tempetes-niveau-3': 'corruption-nordique-v2',
+  'haldor-elu-des-tempetes-niveau-3-furie': 'corruption-nordique-v2',
   'archonte-du-sablier-noir': 'orbe-chaos-v2',
   // Portraits des porteurs devenus créatures jouables.
   'chevalier-reptile-du-sel': 'reptile-epee-bouclier-sel-v2',
@@ -207,7 +215,7 @@ const CARD_ART_CACHE_VERSIONS = {
   'manticore-des-dunes': 'sable-manticore-poison-v1',
   'tour-de-sable': 'tours-souls-2026-v1',
   'pourfendeur-des-djinns': 'pourfendeur-nuit-v2',
-  'tislit-des-aures': 'sable-souls-desore-v3',
+  'tislit-des-aures': 'tislit-tir-fleche-v1',
   'cavalier-amazigh-du-desert': 'sable-souls-desore-v3',
   'amayas-du-hoggar': 'sable-souls-desore-v3',
   'faussoyeur-des-dunes': 'sable-souls-desore-v3',
@@ -242,7 +250,7 @@ const CARD_ART_CACHE_VERSIONS = {
   'chien-du-guet': 'sable-souls-desore-v3',
   // Équipements : la refonte portée remplace progressivement les objets flottants.
   'grappin-d-abordage': 'equipements-ombres-v1',
-  'takouba-des-pistes': 'equipements-ombres-v1',
+  'takouba-des-pistes': 'takouba-sabre-brumes-v1',
   'sandales-de-tislit': 'equipements-ombres-v1',
   'cuirasse-de-sel': 'equipements-ombres-v1',
   'javelot-du-beffroi': 'equipements-ombres-v1',
@@ -519,6 +527,8 @@ export const cardArt = (id) => {
 export const cardArtEntite = (entite) => {
   const carte = cardById(entite?.carteId);
   if (!carte) return '';
+  const forme = rpgFormeEvolution(carte, entite);
+  if (forme?.art) return entite.furieDeclenchee ? cardArtFurie(forme.art) : cardArt(forme.art);
   if (carte.kind === 'site' && carte.site?.arts) {
     const restants = Math.max(0, Math.trunc(Number(entite?.heures?.restants) || 0));
     return cardArt(carte.site.arts[restants] ?? (entite.siteEveille ? carte.site.arts[1] : null) ?? carte.art ?? carte.id);
@@ -656,7 +666,8 @@ export function cardArtPaysagePlateau(entite, largeur) {
 /** La face réellement montrée sur la table, conservée aussi pour son départ. */
 export function cardArtSurTable(entite, largeur = 1) {
   const paysage = largeur > 1;
-  const portrait = entite?.furieDeclenchee ? cardArtFurie(entite.carteId) : cardArtEntite(entite);
+  const portrait = cardById(entite?.carteId)?.evolution ? cardArtEntite(entite)
+    : entite?.furieDeclenchee ? cardArtFurie(entite.carteId) : cardArtEntite(entite);
   const src = paysage ? (cardArtPaysagePlateau(entite, largeur) ?? portrait) : portrait;
   return { src, paysage, prolonge: paysage && src.includes('/cards/landscape/plein/') };
 }

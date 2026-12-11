@@ -35,7 +35,7 @@ function invoquer(d, side, id) {
 test('fiches et texte : les trois changements conservent les autres capacités',()=>{
  const b=cardById('berserk-des-trois-hivers'), m=cardById('maitre-du-marteau'), n=cardById('ninja-samourai-des-toits'), i=cardById('ifrit-al-ahmar');
  assert.equal(b.activation,undefined); assert.deepEqual(m.activation, { nom: 'Éclair du marteau', cible: 'creature', uneFoisParMatch: true, effet: { type: 'degats', amount: 3, cible: 'creature' } }); assert.equal(m.arrivee.amount,3); assert.equal(m.tenacite,true);
- assert.match(texteActivation(m),/3 dégâts/i); assert.equal(n.infiltration,true); assert.match(n.text,/Infiltration/); assert.equal(n.distance,true); assert.equal(n.honneur,1);
+ assert.match(texteActivation(m),/3 dégâts/i); assert.equal(n.infiltration,true); assert.match(n.text,/Infiltration/); assert.equal(Boolean(n.distance),false); assert.equal(n.honneur,1);
  assert.ok(pastillesPourCarte(n).some(p=>p.cle==='infiltration')); assert.match(texteActivation(i),/deux.*Djinns de coût 3 ou moins.*main/i);
 });
 for(const moba of [false,true]) for(const side of ['joueur','sorcier']) {

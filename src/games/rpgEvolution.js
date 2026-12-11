@@ -1,0 +1,51 @@
+/** Évolution permanente d'une présence : la carte et son identité ne changent pas.
+ * Les blessures et les bonus extérieurs sont conservés par des deltas de stats.
+ * Le retour en main/cimetière ne conserve que carteId : la prochaine présence
+ * recommence donc au niveau 1. Aucun niveau gagné hors du champ de bataille.
+ */
+export function rpgNiveauEvolution(carte, entite) {
+  const maximum = carte?.evolution?.niveaux?.length ?? 1;
+  return Math.min(maximum, Math.max(1, Math.trunc(Number(entite?.niveauEvolution ?? carte?.niveauEvolution) || 1)));
+}
+
+export function rpgFormeEvolution(carte, entite) {
+  return carte?.evolution?.niveaux?.[rpgNiveauEvolution(carte, entite) - 1] ?? null;
+}
+
+/** Fiche de lecture seulement ; ne modifie jamais le catalogue ni l'entité. */
+export function rpgCarteEvolution(carte, entite) {
+  if (!carte?.evolution) return carte;
+  const niveau = rpgNiveauEvolution(carte, entite);
+  return {
+    ...carte, ...rpgFormeEvolution(carte, entite), niveauEvolution: niveau,
+    ...(carte.activation?.niveauMinimum > niveau ? { activation: null } : {}),
+    text: carte.text,
+  };
+}
+
+export function rpgAvancerEvolution(carte, entite) {
+  if (!carte?.evolution || !(entite?.pv > 0)) return false;
+  const niveau = rpgNiveauEvolution(carte, entite);
+  const suivant = carte.evolution.niveaux[niveau];
+  if (!suivant) return false;
+  const actuel = rpgFormeEvolution(carte, entite);
+  const atk = suivant.atk - actuel.atk, def = suivant.def - actuel.def;
+  entite.atk += atk;
+  entite.def += def;
+  entite.pv += def;
+  entite.pvMax += def;
+  // Ajouter le Tribut gagné sans écraser un éventuel bonus temporaire.
+  const tribut = (Number(suivant.tribut) || 0) - (Number(actuel.tribut) || 0);
+  if (tribut) entite.tribut = (Number(entite.tribut) || 0) + tribut;
+  entite.niveauEvolution = niveau + 1;
+  // L'Infiltration est acquise au niveau 2, pas renouvelée à chaque tour
+  // ni au niveau 3 si la première attaque l'a déjà consommée.
+  if (suivant.infiltration && !actuel.infiltration) {
+    entite.infiltration = true;
+    entite.infiltrationImprimeeConsommee = false;
+  }
+  if (suivant.fauchage) entite.fauchage = true;
+  if (suivant.envol) entite.envol = true;
+  if (suivant.volDeVie) entite.volDeVie = true;
+  return true;
+}

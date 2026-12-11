@@ -33,7 +33,7 @@ function fondCadre(carte) {
 
 /** Le badge reste indépendant du cadre. */
 export function RpgBadgeActivation({ carte, decoratif = false, indisponible = false }) {
-  if (!carte?.activation) return null;
+  if (!carte?.activation || carte.activation.niveauMinimum > (carte.niveauEvolution ?? 1)) return null;
   const reponse = carte.activation.effet?.type === 'contresort';
   return <span className={`rpg-card__effet-badge${reponse ? ' rpg-card__effet-badge--reponse' : ''}${indisponible ? ' is-indisponible' : ''}`} title={indisponible ? `${carte.activation.nom} — disponible au prochain tour` : carte.activation.nom} aria-hidden={decoratif || undefined} aria-label={decoratif ? undefined : `${reponse ? 'Effet-réponse' : 'Effet activé'} : ${carte.activation.nom}${indisponible ? ', disponible au prochain tour' : ''}`}>{reponse ? <RpgSpiraleReponse /> : <RpgEclairActivation />}</span>;
 }

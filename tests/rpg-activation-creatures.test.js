@@ -640,14 +640,14 @@ test('Confluence invoque les premiers Djinns admissibles et ne retire pas la sou
   assert.ok(d.joueur.creatures.includes(ifrit));
 });
 
-test('Dune marchante combat une cible adverse, sans choisir de champion', () => {
+test('Dune marchante se sacrifie pour blesser les adversaires sans toucher les alliés', () => {
   const d = duel(); const dune = poser(d, 'joueur', 'dune-marchante');
   const ami = poser(d, 'joueur', 'chien-du-guet'); const cible = poser(d, 'sorcier', 'kraken');
-  const avant = [dune.pv, cible.pv];
-  assert.equal(rpgActiverCapacite(d, 'joueur', dune.id, ami.id).ok, false);
-  assert.ok(rpgActiverCapacite(d, 'joueur', dune.id, cible.id).ok);
-  assert.equal(cible.pv, avant[1] - dune.atk);
-  assert.ok(!d.joueur.creatures.includes(dune) || dune.pv === avant[0] - cible.atk);
+  const avant = [ami.pv, cible.pv];
+  assert.ok(rpgActiverCapacite(d, 'joueur', dune.id, null).ok);
+  assert.equal(cible.pv, avant[1] - 1);
+  assert.equal(ami.pv, avant[0]);
+  assert.ok(!d.joueur.creatures.includes(dune));
 });
 
 test('Veilleur ne possède plus de capacité activée', () => {
@@ -1310,24 +1310,24 @@ for (const cote of ['joueur', 'sorcier']) test(`PvP ${cote} : le Djinn choisit a
   assert.equal(rpgActiverCapacite(d, cote, source.id).raison, 'deja-activee');
 });
 
-test('IA : la Dune combat un adversaire lorsque l’échange est favorable', () => {
+test('IA : la Dune peut activer sa vague sans cible', () => {
   const d = duel(); const dune = poser(d, 'sorcier', 'dune-marchante');
   d.renfortChoixEnAttente = null; d.arriveeEnAttente = null;
   const cible = poser(d, 'joueur', 'chien-du-guet'); d.tour = 'sorcier';
   cible.pv = 1; cible.def = 1; cible.atk = 0;
   const choix = choisirActivationIA(d, 'sorcier');
-  assert.equal(choix?.entiteId, dune.id); assert.equal(choix?.cibleId, cible.id);
-  assert.ok(rpgActiverCapacite(d, 'sorcier', dune.id, cible.id).ok);
+  assert.equal(choix?.entiteId, dune.id); assert.ok(choix?.cibleId == null);
+  assert.ok(rpgActiverCapacite(d, 'sorcier', dune.id, null).ok);
 });
 
-test('Dune : sa disparition en réponse dissipe son combat payé', () => {
+test('Dune : sa disparition en réponse ne dissipe pas la vague annoncée', () => {
   const d = duel(); const source = poser(d, 'joueur', 'dune-marchante');
   const cible = poser(d, 'sorcier', 'chien-du-guet'); const pv = cible.pv;
   // État différé restauré : les anciennes magies rapides ne sont plus jouables.
   source.activationUtiliseeMatch = true; source.activationUtiliseeCeTour = true;
-  d.effetCreatureEnAttente = { cote: 'joueur', carteId: 'dune-marchante', entiteId: source.id, cibleId: cible.id, type: 'activation' };
+  d.effetCreatureEnAttente = { cote: 'joueur', carteId: 'dune-marchante', entiteId: source.id, cibleId: null, type: 'activation' };
   d.fenetreReponse = true;
   d.joueur.creatures = d.joueur.creatures.filter(e => e.id !== source.id);
   const resultat = rpgResoudreEffetCreatureEnAttente(d, 'sorcier');
-  assert.ok(resultat.ok && resultat.dissipe); assert.equal(cible.pv, pv);
+  assert.ok(resultat.ok && !resultat.dissipe); assert.equal(cible.pv, pv - 1);
 });
