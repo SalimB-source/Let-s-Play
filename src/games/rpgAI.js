@@ -2877,7 +2877,7 @@ function cibleActivationIA(duel, cote, entite, sort, activation, options) {
         : amie
           ? meilleureCibleAmie(duel, cote, sort, entite.id)
           : choisirCibleAutoIA(duel, cote, sort, { ...options, profil, rng, sourceId: entite.id });
-  return choisie && legales.has(choisie) ? choisie : (entite.carteId === 'sonneur-fele' ? duel[autre(cote)].creatures.filter(e => legales.has(e.id)).sort((a, b) => valeurEntite(b) - valeurEntite(a))[0]?.id ?? null : null);
+  return choisie && legales.has(choisie) ? choisie : (entite.carteId === 'sonneur-fele' || effet.colonneSource ? duel[autre(cote)].creatures.filter(e => legales.has(e.id)).sort((a, b) => valeurEntite(b) - valeurEntite(a))[0]?.id ?? null : null);
 }
 
 /**

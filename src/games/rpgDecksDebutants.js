@@ -54,11 +54,11 @@ export const RPG_DECKS_DEBUTANTS = Object.freeze([
       ...paires('mur-de-boucliers', 'festin-des-vaillants'),
     ]),
   deck('tenebres', 'Veilleurs du seuil', ['tenebres', 'eau'], 'dragon-de-la-malediction',
-    'Les Guetteurs corbeaux infiltrent les voies à distance ; exploitez les effets de mort et ranimez vos meilleures créatures.', [
+    'Les Guetteurs infiltrent les voies pendant qu’Ounès devient le Berger des âmes ; au niveau 3, il exile une grande menace dans sa colonne.', [
       'garde-du-voile', 'khopesh-d-or', 'guetteuse-des-marees', 'baton-des-citernes',
       ...paires('chacal-du-seuil', 'porteur-de-la-plume', 'pretre-de-la-bouche',
         'guetteur-corbeau', 'veuve-des-urnes', 'gardien-des-sept-sceaux'),
-      'dragon-de-la-malediction', 'lecteur-du-dernier-nom',
+      'dragon-de-la-malediction', 'ounes-le-berger-des-ames',
       'tribut-des-cryptes', 'comptoir-des-marees', 'momie-de-lin', 'ibis-des-comptes',
       'passeur-au-masque-de-chacal', 'la-devoreuse', 'retour-des-ensevelis', 'nom-efface',
       ...paires('offrande-de-lin', 'effacement-des-faibles'),

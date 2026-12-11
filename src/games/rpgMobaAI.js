@@ -124,6 +124,9 @@ export function rpgMobaChoisirActivationIA(duel, side = 'sorcier') {
       } else if (cardById(source.carteId)?.activation?.effet?.type === 'etourdissement') {
         score = cible && !estEtourdie(cible) && !cible.bouclier && !cible.bouclierLumiere
           ? Math.max(1, cible.atk ?? 0) + valeurCreature(cible) * .4 : 0;
+      } else if (cardById(source.carteId)?.activation?.effet?.type === 'exil') {
+        if (!cible || duel[side].creatures.includes(cible) || cible.bouclier || cible.bouclierLumiere) continue;
+        score = valeurCreature(cible);
       } else if (cardById(source.carteId)?.activation?.effet?.type === 'destruction-arme') {
         if (!cible || duel[side].creatures.includes(cible) || cible.bouclier || cible.bouclierLumiere) continue;
         score = 2 + Math.min(cardById(source.carteId).activation.effet.degatsPorteur ?? 0, cible.pv);
