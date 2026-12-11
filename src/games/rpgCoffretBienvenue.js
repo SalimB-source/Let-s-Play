@@ -8,7 +8,7 @@
  *
  * ## Ce qu'il y a dans un coffret
  *
- * Trente cartes exactement, toutes jouables ensemble :
+ * Trente cartes de collection exactement, dont on compose un deck de vingt cartes :
  *
  *   - **une mythique**, tirée au hasard dans la couleur du coffret ;
  *   - **trois rares**, distinctes, à **un exemplaire chacune** ;
@@ -52,6 +52,7 @@ import {
   cardCopyLimit,
   carteJouableSansTerrain,
   rpgValiderDeck,
+  convertirDeckSansTerrain,
 } from './rpgCards.js';
 import { ecrireProgression, lireProgression, stockageProgression } from '../lib/progressionScope.js';
 
@@ -283,11 +284,11 @@ export function vaguesDuCoffret(coffret) {
 }
 
 /**
- * Le coffret est-il un deck jouable ? Trente cartes, deux couleurs au plus,
+ * Le coffret contient-il un deck jouable ? Vingt cartes, deux couleurs au plus,
  * quotas de rareté respectés — c'est `rpgValiderDeck`, la règle du format.
  */
 export function coffretEstJouable(coffret) {
-  return Boolean(coffret) && rpgValiderDeck(coffret.cardIds).ok;
+  return Boolean(coffret) && rpgValiderDeck(coffretEnDeckMaison(coffret).cardIds).ok;
 }
 
 /** Les traces d'un joueur existant, sans compter la dotation commune par défaut. */
@@ -332,13 +333,13 @@ export function mythiqueVitrineDuCoffret(coffret) {
   return cardById(coffret.mythiqueId) ?? null;
 }
 
-/** Le coffret en deck maison : un nom, une peinture, trente cartes. */
+/** Le coffret en deck maison : un nom, une peinture, vingt cartes. Le stock du coffret reste intact. */
 export function coffretEnDeckMaison(coffret) {
   if (!coffret) return null;
   return {
     id: `maison-${coffret.id}`,
     nom: coffret.nom,
-    cardIds: [...coffret.cardIds],
+    cardIds: convertirDeckSansTerrain(coffret.cardIds, coffret.cardIds),
     boxArt: coffret.mythiqueId,
     element: coffret.couleur,
     elements: [coffret.couleur],

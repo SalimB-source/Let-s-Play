@@ -1,3 +1,4 @@
+import { RPG_DECK_TAILLE } from './rpgDeckFormat.js';
 import RpgCardRules from './RpgCardRules.jsx';
 import { equipementRetire } from './rpgEquipementsRetires.js';
 import { RpgActivationDescription, RpgActivationNote } from './RpgActivationDescription.jsx';
@@ -37,7 +38,9 @@ export default function RpgMobaDeckEditor({ deck, joueur, onCancel, onSave }) {
       && (!selection || counts.has(card.id))
       && normaliser(card.name).includes(normaliser(query.trim())))
     .sort((a, b) => (tri === 'cout' ? (a.cost ?? Infinity) - (b.cost ?? Infinity) : 0) || a.name.localeCompare(b.name, 'fr'));
-  const add = (id) => setIds((current) => [...current, id]);
+  const add = (id) => setIds((current) => current.length >= RPG_DECK_TAILLE
+    || (current.filter(c => c === id).length >= cardCopyLimit(cardById(id)))
+    || sortTransfere(id) || equipementRetire(id) ? current : [...current, id]);
   const remove = (id) => setIds((current) => {
     const index = current.lastIndexOf(id);
     return index < 0 ? current : [...current.slice(0, index), ...current.slice(index + 1)];
@@ -45,9 +48,9 @@ export default function RpgMobaDeckEditor({ deck, joueur, onCancel, onSave }) {
   const resetFilters = () => { setQuery(''); setElement('tous'); setType('tous'); setTri('nom'); setSelection(false); };
   return <div className="moba__overlay moba__editor-overlay" role="dialog" aria-modal="true" aria-label={`Composer le deck de ${joueur}`}>
     <div className="moba__modal moba__editor">
-      <div className="moba__editor-heading"><div><span>ATELIER DE DECK · {joueur.toUpperCase()}</span><h2>Composer votre deck</h2><p>30 cartes · 1 à 2 éléments · limites d’exemplaires habituelles</p></div><span className="moba__editor-crest" aria-hidden="true">✦</span></div>
+      <div className="moba__editor-heading"><div><span>ATELIER DE DECK · {joueur.toUpperCase()}</span><h2>Composer votre deck</h2><p>{RPG_DECK_TAILLE} cartes · 1 à 2 éléments · limites d’exemplaires habituelles</p></div><span className="moba__editor-crest" aria-hidden="true">✦</span></div>
       <div className="moba__editor-summary" aria-live="polite">
-        <div className="moba__editor-progress"><strong>{ids.length} / 30 cartes</strong><span className="moba__editor-meter" aria-hidden="true"><i style={{ width: `${Math.min(100, ids.length / 30 * 100)}%` }} /></span></div>
+        <div className="moba__editor-progress"><strong>{ids.length} / {RPG_DECK_TAILLE} cartes</strong><span className="moba__editor-meter" aria-hidden="true"><i style={{ width: `${Math.min(100, ids.length / RPG_DECK_TAILLE * 100)}%` }} /></span></div>
         <span>Couleurs : {elements.join(', ') || 'aucune'}</span>
         <span className={validation.ok ? 'is-valid' : 'is-invalid'}>{validation.ok ? 'Deck valide' : validation.raison}</span>
       </div>
@@ -67,7 +70,7 @@ export default function RpgMobaDeckEditor({ deck, joueur, onCancel, onSave }) {
           return <div className={`moba__editor-card${count ? ' is-in-deck' : ''}`} key={card.id}>
             <span className="moba__editor-card-art"><img src={cardArt(card.id)} alt="" loading="lazy" /><RpgBadgeActivation carte={card} /></span>
             <div><strong>{card.name}</strong>{equipementRetire(card.id) && <small>Équipement retiré du jeu : remplacez cette carte.</small>}{sortTransfere(card.id) && <small>Carte retirée : remplacez-la, son effet est devenu une capacité de créature.</small>}<small className="moba__editor-meta">{cardColors(card).join(' · ')}{card.cost != null ? ` · coût ${card.cost}` : ''} · {card.rarity}{card.structure ? ` · ${card.def} PV` : ''}</small><small><RpgCardRules carte={rpgMobaCartePourApercu(card)} /></small><RpgActivationDescription carte={rpgMobaCartePourApercu(card)} />{aNotes && <details className="rpg-regle-notes"><summary aria-label={`Précisions Conquête de ${card.name}`}>?</summary>{notesConquete.map((note) => note.startsWith('Effet activé :') ? <RpgActivationNote key={note} note={`MOBA : ${note}`} /> : <small key={note}>MOBA : {note}</small>)}{card.id === 'chercheuse-des-armes-ensevelies' && <small>MOBA : la recherche inclut aussi le Sabre maudit, qui reste une magie lorsqu’il est joué.</small>}{card.id === 'sphere-de-rotation' && <small>MOBA : le renvoi peut aussi partir en défense ou sur une Attaque ciblée ; le bouclier adverse peut l’intercepter.</small>}{card.id === 'guetteuse-des-marees' && <small>MOBA : l’alliée revient dans sa voie d’origine ; si elle est pleine, elle attend. Une voie conquise annule le retour.</small>}{card.id === 'takouba-de-tin-hinan' && <small>MOBA : blesser la voie adverse crée le Chien dans la voie du porteur, ou dans une autre voie active si nécessaire.</small>}{card.id === 'passeur-au-masque-de-chacal' && <small>MOBA : choisissez une créature auditée du cimetière ; elle revient dans une case libre d’une voie active.</small>}</details>}</div>
-            <div className="moba__editor-count"><button type="button" aria-label={`Retirer ${card.name}`} disabled={!count} onClick={() => remove(card.id)}>−</button><span aria-label={`${count} sur ${limit} exemplaires`}>{count}/{limit}</span><button type="button" aria-label={`Ajouter ${card.name}`} disabled={sortTransfere(card.id) || equipementRetire(card.id) || count >= limit || ids.length >= 30} onClick={() => add(card.id)}>+</button></div>
+            <div className="moba__editor-count"><button type="button" aria-label={`Retirer ${card.name}`} disabled={!count} onClick={() => remove(card.id)}>−</button><span aria-label={`${count} sur ${limit} exemplaires`}>{count}/{limit}</span><button type="button" aria-label={`Ajouter ${card.name}`} disabled={sortTransfere(card.id) || equipementRetire(card.id) || count >= limit || ids.length >= RPG_DECK_TAILLE} onClick={() => add(card.id)}>+</button></div>
           </div>;
         })}
         {!cards.length && <p className="moba__editor-empty">Aucune carte adaptée ne correspond à ces filtres.</p>}

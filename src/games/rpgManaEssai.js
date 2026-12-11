@@ -1,3 +1,4 @@
+import { RPG_DECK_TAILLE } from './rpgDeckFormat.js';
 import { equipementRetire } from './rpgEquipementsRetires.js';
 import { sortTransfere } from './rpgSortsTransferes.js';
 /**
@@ -14,7 +15,7 @@ import {
 } from './rpgCards.js';
 
 export const RPG_MODE_MANA_ESSAI = 'essai';
-export const RPG_MANA_ESSAI_TAILLE = 30;
+export const RPG_MANA_ESSAI_TAILLE = RPG_DECK_TAILLE;
 export const RPG_MANA_ESSAI_MAX = 10;
 /** Trois cartes au départ, comme en duel classique et dans tous les autres modes. */
 export const RPG_MANA_ESSAI_MAIN_DEPART = 3;
@@ -45,7 +46,7 @@ export const RPG_MANA_ESSAI_DECKS = Object.freeze(RPG_DECKS_THEMATIQUES.map((the
 export function validerDeckManaEssai(deck) {
   const ids = deck?.cardIds;
   const couleurs = deck?.elements;
-  if (!Array.isArray(ids) || ids.length !== RPG_MANA_ESSAI_TAILLE) return { ok: false, raison: '30 cartes exigées' };
+  if (!Array.isArray(ids) || ids.length !== RPG_MANA_ESSAI_TAILLE) return { ok: false, raison: '20 cartes exigées' };
   if (!Array.isArray(couleurs) || couleurs.length < 1 || couleurs.length > 2
     || new Set(couleurs).size !== couleurs.length || couleurs.some((c) => !RPG_ELEMENTS.includes(c))) {
     return { ok: false, raison: '1 à 2 couleurs valides exigées' };

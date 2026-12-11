@@ -20,7 +20,7 @@ for (const [element, id] of ajouts) {
     const d = deckDe(element), cartes = d.cardIds.map(cardById);
     assert.equal(MOBA_DECKS, RPG_DECKS_PRECONSTRUITS);
     assert.equal(d.cardIds.filter(c => c === id).length, 1);
-    assert.equal(d.cardIds.length, 30);
+    assert.equal(d.cardIds.length, 20);
     assert.ok(Object.isFrozen(d.cardIds));
     assert.ok(cartes.every(c => cardColors(c).every(couleur => d.elements.includes(couleur))));
     assert.ok(rpgValiderDeck(d.cardIds).ok);
@@ -29,7 +29,7 @@ for (const [element, id] of ajouts) {
     const armes = cartes.filter(carteEstArme);
     assert.equal(armes.length, 2); assert.equal(new Set(armes.map(c => c.id)).size, 2);
     assert.equal(cartes.filter(c => c.structure).length, 2);
-    assert.equal(cartes.filter(c => c.kind === 'magie').length, 6);
+    assert.equal(cartes.filter(c => c.kind === 'magie').length, 4);
   });
   for (const moba of [false, true]) for (const side of ['joueur', 'sorcier']) {
     test(`${id} : mélangé puis réellement invoqué par ${side} (${moba ? 'Conquête' : 'Duel'})`, () => {

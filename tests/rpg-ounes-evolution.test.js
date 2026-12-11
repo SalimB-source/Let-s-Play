@@ -161,10 +161,10 @@ for(const moba of [false,true])for(const side of ['joueur','sorcier']){
   assert.ok(!a.activationUtiliseeMatch);
  });
 }
-test('préconstruit Ténèbres : Ounès remplace le Lecteur, 30 cartes et deux armes distinctes',()=>{
+test('préconstruit Ténèbres : Ounès remplace le Lecteur, 20 cartes et deux armes distinctes',()=>{
  const d=RPG_DECKS_PRECONSTRUITS.find(d=>d.element==='tenebres');
  assert.equal(d.cardIds.filter(id=>id===ID).length,1);assert.equal(d.cardIds.includes('lecteur-du-dernier-nom'),false);
- assert.equal(d.cardIds.length,30);assert.ok(rpgValiderDeck(d.cardIds).ok);assert.deepEqual(rpgMobaValiderDeck(d),{ok:true});
+ assert.equal(d.cardIds.length,20);assert.ok(rpgValiderDeck(d.cardIds).ok);assert.deepEqual(rpgMobaValiderDeck(d),{ok:true});
  const armes=d.cardIds.map(cardById).filter(carteEstArme);assert.equal(armes.length,2);assert.equal(new Set(armes.map(c=>c.id)).size,2);
  const partie=rpgMobaCreerPartie(d,d,{rng:()=>.99}).duel;
  for(const s of ['joueur','sorcier'])assert.equal([...partie[s].main,...partie[s].deck].filter(id=>id===ID).length,1);

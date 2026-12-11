@@ -199,7 +199,7 @@ function BoosterDeck({ deck, selected, onSelect, category = null, autoFocus = fa
             <span className="moba__booster-seal">LE SABLIER</span>
             <span className="moba__booster-illustration"><img src={cardArt(illustration)} alt="" loading="lazy" draggable={false} /></span>
             <span className="moba__booster-face-name">{deck.name}</span>
-            <span className="moba__booster-stamp">DECK · 30 CARTES</span>
+            <span className="moba__booster-stamp">DECK · 20 CARTES</span>
           </span>
         </span>
       </span>
@@ -1805,7 +1805,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
       <div className="moba__header-meta"><span className="moba__gold-reserves"><span className="moba__gold-reserve"><span aria-hidden="true">Vous</span><RpgGoldCounter cote="joueur" montant={duel.joueur.or ?? 0} label="Votre or" prochainRevenu={rpgProchainRevenuOr(duel)} /></span><span className="moba__gold-reserve"><span aria-hidden="true">Adv.</span><RpgGoldCounter cote="sorcier" montant={duel.sorcier.or ?? 0} label="Or adverse" /></span></span><strong className="moba__turn-number" aria-label={`Tour ${rpgNumeroTour(duel)}`}>Tour {rpgNumeroTour(duel)}</strong><span className="moba__trial">{modeHistoire ? `HISTOIRE · CHAPITRE ${chapitreIndex + 1}/${MOBA_HISTOIRE.length}` : 'ESSAI · DUEL SOLO'}</span>{onToggleSound && <button type="button" className="moba__back moba__sound" aria-pressed={sonActif} aria-label={sonActif ? 'Couper tous les sons' : 'Activer tous les sons'} onClick={onToggleSound}><span aria-hidden="true">{sonActif ? '♫' : '♪'}</span> <span className="moba__sound-label">{sonActif ? 'Son activé' : 'Son coupé'}</span></button>}{rendu?.VolumesDuel && onToggleSound && onChangeVolumeSfx && onChangeVolumeVoix && onChangeVolumeMusique && <button type="button" ref={boutonParametres} className="moba__back moba__settings-button" aria-label="Paramètres audio" aria-haspopup="dialog" aria-expanded={parametresOuverts} onClick={() => setParametresOuverts(true)}><span aria-hidden="true">⚙</span></button>}<button type="button" ref={boutonQuitter} className="moba__back moba__quit" aria-label="Quitter la partie" onClick={() => setConfirmerSortie(true)}>← <span>Quitter la partie</span></button></div>
     </header>
     <div className="moba__intro">
-      <p className="moba__notice">{modeHistoire ? `${MOBA_HISTOIRE[chapitreIndex].titre} · ${deckSorcier?.name} · Conquérez 2 voies pour avancer` : 'Affrontez l’IA · Conquérez 2 voies pour gagner · Decks de 30 cartes adaptés au MOBA'}</p>
+      <p className="moba__notice">{modeHistoire ? `${MOBA_HISTOIRE[chapitreIndex].titre} · ${deckSorcier?.name} · Conquérez 2 voies pour avancer` : 'Affrontez l’IA · Conquérez 2 voies pour gagner · Decks de 20 cartes adaptés au MOBA'}</p>
       <details className="moba__rules"><summary>Règles du plateau</summary><div>
         <p>La réserve d’Ascension est hors du paquet. Sacrifiez les créatures du type demandé dont les coûts imprimés totalisent exactement le seuil : cette Ascension se joue en plus de vos poses normales.</p>
         <p>Trois voies indépendantes : 20 / 15 / 20 PV par camp et 2 / 1 / 2 emplacements. Conquérir deux voies remporte la partie.</p>

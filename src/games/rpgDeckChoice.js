@@ -21,7 +21,7 @@ import { ecrireProgression, lireProgression, stockageProgression } from '../lib/
 
 export const RPG_DECK_STORAGE_KEY = 'letsplay_sablier_deck_v1';
 
-/** Un deck se joue s'il est complet : 30 cartes qui respectent les quotas (`rpgValiderDeck`). */
+/** Un deck se joue s'il est complet : 20 cartes qui respectent les quotas (`rpgValiderDeck`). */
 export function deckEstSelectionnable(deck) {
   return Array.isArray(deck?.cardIds) && rpgValiderDeck(deck.cardIds).ok;
 }

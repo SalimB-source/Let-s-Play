@@ -215,7 +215,7 @@ test('peutAjouterCarte refuse l\'inconnu, le verrouillé et le dépassement de q
 test('rpgValiderDeckMaison liste les raisons de structure ET de collection', () => {
   const court = rpgValiderDeckMaison(['desert'], COLLECTION);
   assert.equal(court.ok, false);
-  assert.match(court.raisons[0], /30 cartes/);
+  assert.match(court.raisons[0], /20 cartes/);
   const verrouille = rpgValiderDeckMaison([...Array(40).fill('kraken')], COLLECTION);
   assert.equal(verrouille.ok, false);
   assert.ok(verrouille.raisons.some((raison) => raison.includes('hors collection')), 'les cartes non possédées sont nommées');
@@ -226,9 +226,9 @@ test('rpgValiderDeckMaison liste les raisons de structure ET de collection', () 
   assert.equal(deckMaisonEstSelectionnable(valide, null), true);
   assert.equal(deckMaisonEstSelectionnable(valide, []), false, 'une collection vide ne possède aucune carte');
   assert.equal(deckMaisonEstSelectionnable(null, COLLECTION), false);
-  const avecKraken = { ...valide, cardIds: [...valide.cardIds.slice(0, 29), 'kraken'] };
+  const avecKraken = { ...valide, cardIds: [...valide.cardIds.slice(0, RPG_DECK_TAILLE - 1), 'kraken'] };
   assert.equal(deckMaisonEstSelectionnable(avecKraken, COLLECTION), false, 'une carte hors collection rend le deck injouable');
-  const avecKrakenPossede = { ...valide, cardIds: [...valide.cardIds.slice(0, 29), 'kraken'] };
+  const avecKrakenPossede = { ...valide, cardIds: [...valide.cardIds.slice(0, RPG_DECK_TAILLE - 1), 'kraken'] };
   assert.equal(
     deckMaisonEstSelectionnable(avecKrakenPossede, collectionJoueur({ acquis: { gel: true, cartes: ['kraken'] } })),
     true,
@@ -455,9 +455,9 @@ test('une inhabituelle et une commune ne vivent pas la même règle à l’ateli
 test('la validation et la sélection du deck lisent le stock, carte par carte', () => {
   const collection = [...COLLECTION, RARE];
   const deck = deckValide('Deck surchargé');
-  // Trente cartes, dont deux copies d'une rare payée une fois : la structure est
+  // Vingt cartes, dont deux copies d'une rare payée une fois : la structure est
   // bonne, seul le stock coince — sinon ce serait le format qui parlerait.
-  const surcharge = { ...deck, cardIds: [...deck.cardIds.slice(0, 28), RARE, RARE] };
+  const surcharge = { ...deck, cardIds: [...deck.cardIds.slice(0, RPG_DECK_TAILLE - 2), RARE, RARE] };
   assert.equal(surcharge.cardIds.length, RPG_DECK_TAILLE);
   const horsStock = rpgValiderDeckMaison(surcharge.cardIds, collection, null);
   assert.equal(horsStock.ok, false);
@@ -474,16 +474,16 @@ test('la validation et la sélection du deck lisent le stock, carte par carte', 
 
 test('la réparation rend les copies de trop et complète le deck, sans rien donner', () => {
   const collection = [...COLLECTION, RARE];
-  // Trente cartes dont deux copies d’une rare payée une fois : la seconde tombe,
-  // et sa place revient à une carte légale — le deck ne reste pas à vingt-neuf.
-  const surcharge = [...deckValide('Deck surchargé').cardIds.slice(0, 28), RARE, RARE];
-  assert.equal(surcharge.length, 30);
+  // Vingt cartes dont deux copies d’une rare payée une fois : la seconde tombe,
+  // et sa place revient à une carte légale — le deck ne reste pas à dix-neuf.
+  const surcharge = [...deckValide('Deck surchargé').cardIds.slice(0, RPG_DECK_TAILLE - 2), RARE, RARE];
+  assert.equal(surcharge.length, 20);
   const repare = reparerDeckHorsStock(surcharge, collection, null);
   assert.equal(repare.modifie, true);
   assert.equal(repare.retires, 1, 'la seconde copie de RARE tombait, une seule');
   assert.equal(repare.ajoutes, 1, 'et la place libérée est reprise');
   assert.equal(repare.cardIds.filter((id) => id === RARE).length, 1);
-  assert.equal(repare.cardIds.length, 30, 'le deck ne reste pas boiteux');
+  assert.equal(repare.cardIds.length, 20, 'le deck ne reste pas boiteux');
   assert.deepEqual(rpgValiderDeckMaison(repare.cardIds, collection, null), { ok: true, raisons: [] });
   assert.ok(repare.cardIds.every((id) => collection.includes(id)), 'la réparation ne joue que des cartes possédées');
   assert.equal(reparerDeckHorsStock(repare.cardIds, collection, null).modifie, false, 'rejouée, elle ne touche plus rien');
@@ -510,7 +510,7 @@ test('le casier entier passe par la même range, et ne se re-horodate pas pour r
   const surcharge = normaliserDeckMaison({
     id: 'maison-surcharge',
     nom: 'Deck surchargé',
-    cardIds: [...conforme.cardIds.slice(0, 29), RARE, RARE],
+    cardIds: [...conforme.cardIds.slice(0, RPG_DECK_TAILLE - 2), RARE, RARE],
     majLe: '2020-01-01T00:00:00.000Z',
   });
   const casier = { decks: [conforme, surcharge], supprimes: [] };

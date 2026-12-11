@@ -1,10 +1,11 @@
+import { RPG_DECK_TAILLE } from './rpgDeckFormat.js';
 /**
  * La création assistée d'un deck maison — « l'IA » de l'atelier.
  *
  * Le joueur pose les fondations, le moteur compose. Deux choix le guident
  * désormais : les **couleurs** du deck (1 à 2), puis son **style de jeu**
  * (`aggro`, `controle` ou `mix`, voir `RPG_STYLES_JEU`). Le moteur bâtit alors
- * un deck de trente cartes **uniquement avec des cartes possédées**, en
+ * un deck de vingt cartes **uniquement avec des cartes possédées**, en
  * respectant la courbe de mana, le mix créatures / sorts et les affinités
  * d'effets du style choisi. L'ancien parcours (quatre créatures puis quatre
  * sorts choisis à la main) reste supporté par les paramètres `creatures` et
@@ -35,7 +36,7 @@
  *   - **Courbe de mana** — les places du palier cible encore ouvertes reçoivent
  *     un bonus ; une main de finisseurs appelle du jeu précoce ;
  *   - **Mix créatures / sorts** — la répartition des recettes du catalogue
- *     (environ 18 créatures sur 30) ;
+ *     (environ 12 créatures sur 20) ;
  *   - **Couleurs** — une couleur choisie encore absente du deck appelle ses
  *     cartes : le deck final porte bien les couleurs promises ;
  *   - **Puissance** (`rpgCardPower.js`) — en départage final seulement ;
@@ -57,8 +58,8 @@
 
 import { puissanceCarte } from './rpgCardPower.js';
 
-/** Le deck complet de la création assistée : 30 cartes, comme le format du duel. */
-export const RPG_ASSISTANT_TAILLE = 30;
+/** Le deck complet de la création assistée : 20 cartes, comme le format du duel. */
+export const RPG_ASSISTANT_TAILLE = RPG_DECK_TAILLE;
 
 /** Combien de créatures, puis de sorts, le joueur choisit. */
 export const RPG_ASSISTANT_CREATURES = 4;
@@ -70,12 +71,12 @@ export const RPG_ASSISTANT_COPIES = 2;
 /**
  * Les styles de jeu de la création assistée. Le joueur ne choisit plus de
  * cartes une à une : il dit ses **couleurs**, puis son **style**, et le moteur
- * compose trente cartes dans sa collection. Chaque profil règle trois leviers
+ * compose vingt cartes dans sa collection. Chaque profil règle trois leviers
  * du score (`scoreComplementarite`) :
  *
  *   - `courbe` — les places visées à chaque palier de mana (1…6, 7+) ;
  *   - `creatures` / `sorts` — le mix de familles visé (les deux nombres
- *     totalisent toujours la taille du deck, 30) ;
+ *     totalisent toujours la taille du deck, 20) ;
  *   - les affinités de `bonusStyle` — les capacités et types d'effet que le
  *     style récompense (vitesse et dégâts pour l'aggro, retraits et pioche
  *     pour le contrôle).
@@ -91,9 +92,9 @@ export const RPG_STYLES_JEU = [
     icone: '⚔️',
     accroche: 'Vite, fort, sans attendre',
     description: 'Une courbe basse, des créatures rapides et des sorts de dégâts : submerger l’adversaire avant qu’il ne s’installe.',
-    courbe: [7, 8, 7, 4, 2, 1, 1],
-    creatures: 22,
-    sorts: 8,
+    courbe: [5, 5, 4, 3, 1, 1, 1],
+    creatures: 15,
+    sorts: 5,
   },
   {
     id: 'controle',
@@ -101,9 +102,9 @@ export const RPG_STYLES_JEU = [
     icone: '🛡️',
     accroche: 'Tenir, puis dominer',
     description: 'Retraits, contres, pioche et soins pour survivre, puis de gros finishers pour prendre le dessus.',
-    courbe: [2, 3, 4, 6, 6, 5, 4],
-    creatures: 14,
-    sorts: 16,
+    courbe: [1, 2, 3, 4, 4, 3, 3],
+    creatures: 9,
+    sorts: 11,
   },
   {
     id: 'mix',
@@ -111,9 +112,9 @@ export const RPG_STYLES_JEU = [
     icone: '⊙',
     accroche: 'L’équilibre avant tout',
     description: 'Une courbe équilibrée et un mélange de créatures et de sorts, pour s’adapter à tous les plans de jeu.',
-    courbe: [4, 6, 6, 5, 4, 3, 2],
-    creatures: 18,
-    sorts: 12,
+    courbe: [3, 4, 4, 3, 3, 2, 1],
+    creatures: 12,
+    sorts: 8,
   },
 ];
 
@@ -176,7 +177,7 @@ export function mecaniquesDeCarte(carte) {
 }
 
 /** La courbe visée historique de l'atelier : celle du style `mix`. */
-const COURBE_CIBLE = [4, 6, 6, 5, 4, 3, 2];
+const COURBE_CIBLE = profilStyle('mix').courbe;
 const palierDeCout = (cout) => Math.min(Math.max(Number(cout) || 0, 1), 7);
 
 /** Le poids d'un jeton dans la synergie : une tribu lie plus qu'un effet. */
@@ -269,7 +270,7 @@ export function scoreComplementarite(carte, etat) {
   const courbe = (ouvert / cible) * 1.5;
   // 4. Mix : créatures et sorts selon la répartition visée par le style.
   const famille = familleDeCarte(carte);
-  const cibleCreatures = etat.cibleCreatures ?? 18;
+  const cibleCreatures = etat.cibleCreatures ?? profilStyle('mix').creatures;
   const cibleFamille = famille === 'creature' ? cibleCreatures : (RPG_ASSISTANT_TAILLE - cibleCreatures);
   const deficit = Math.max(0, cibleFamille - etat.parFamille[famille]);
   const mix = Math.min(1, deficit / cibleFamille) * 1.1;
@@ -486,7 +487,7 @@ export function cartesPourEtape(couleurs, famille, catalogue, collection = null)
  * courbe, raretés, refus et cartes nommées. Absente, elle ne change rien —
  * le score historique est strictement le même.
  *
- * `taille` est paramétrable pour les tests ; le deck maison réel vaut 30.
+ * `taille` est paramétrable pour les tests ; le deck maison réel vaut 20.
  * Quand la collection ne mène pas jusqu'à la taille, le deck rendu reste
  * volontairement incomplet : l'atelier l'affiche en brouillon, jamais cassé.
  */

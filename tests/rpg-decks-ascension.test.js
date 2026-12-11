@@ -15,8 +15,8 @@ const compte = (d, id) => d.cardIds.filter(c => c === id).length;
 const presences = d => d.cardIds.filter(id => ['creature', 'hero'].includes(cardById(id).kind))
   .map((carteId, i) => ({ id: `copie-${i}`, carteId, pv: cardById(carteId).def }));
 
-for (const id of THEMES) for (const moba of [false, true]) test(`${id} : 30 cartes réelles, couvertures et réserve séparée (${moba ? 'MOBA' : 'Duel'})`, () => {
-  const d = deck(id); assert.ok(d); assert.equal(d.cardIds.length, 30);
+for (const id of THEMES) for (const moba of [false, true]) test(`${id} : 20 cartes réelles, couvertures et réserve séparée (${moba ? 'MOBA' : 'Duel'})`, () => {
+  const d = deck(id); assert.ok(d); assert.equal(d.cardIds.length, 20);
   assert.ok(rpgValiderDeck(d.cardIds).ok); assert.deepEqual(validerDeckManaEssai(d), { ok: true });
   assert.deepEqual(rpgMobaValiderDeck(d), { ok: true }); assert.equal(MOBA_DECKS.some(t => t.id === id), false, 'thème historique retiré du choix de départ');
   assert.ok(cardById(d.boxArt).ascension); assert.ok(!d.cardIds.includes(d.boxArt));
@@ -166,10 +166,10 @@ for (const [theme, ascensionId] of [
   ['vikings', 'jarl-du-dernier-rempart'], ['ascension-rempart', 'jarl-du-dernier-rempart'],
 ]) test(`${theme} : matériaux nommés et Ascension ${ascensionId} dans la réserve`, () => {
   const d = deck(theme), carte = cardById(ascensionId);
-  assert.equal(d.cardIds.length, 30); assert.ok(rpgValiderDeck(d.cardIds).ok);
+  assert.equal(d.cardIds.length, 20); assert.ok(rpgValiderDeck(d.cardIds).ok);
   assert.deepEqual(rpgMobaValiderDeck(d), { ok: true });
   for (const role of carte.ascension.materiaux) {
-    const attendu = theme === 'vikings' && role.carteId === 'jarl-au-marteau-de-guerre' ? 1 : 2;
+    const attendu = theme.startsWith('ascension-') ? 2 : 1;
     assert.equal(compte(d, role.carteId), attendu, `${theme} : ${role.carteId}`);
   }
   assert.ok(combinaisonsAscension({ creatures: presences(d) }, ascensionId).length > 0);
