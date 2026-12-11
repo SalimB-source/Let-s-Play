@@ -109,11 +109,11 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
     evolution: { niveaux: [
       { name: 'Mousse des galiotes', atk: 1, def: 2, art: 'mousse-des-galiotes' },
       { name: 'Matelot des galiotes', atk: 2, def: 3, art: 'mousse-des-galiotes-niveau-2', typeLine: 'Créature — Humain · Marin' },
-      { name: 'Capitaine des galiotes', atk: 3, def: 4, art: 'mousse-des-galiotes-niveau-3', typeLine: 'Créature — Humain · Capitaine',
+      { name: 'Capitaine des galiotes', atk: 4, def: 3, art: 'mousse-des-galiotes-niveau-3', typeLine: 'Créature — Humain · Capitaine',
         abordage: 3, activation: { nom: 'Entaille spatio-temporelle', cible: 'emplacement-vide',
           effet: { type: 'teleportation-frappe' } }, effetEvolution: { type: 'abordage-automatique', seuil: 3 } },
     ] },
-    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. N1 : Mousse 1/2. N2 : Matelot 2/3. N3 : Capitaine 3/4, Abordage 3 automatique au passage de niveau, une seule fois, si sa cale est libre. N1/N2 — Solde : gagnez 1 or, une fois par présence. N3 — Entaille spatio-temporelle : choisissez un emplacement vide légal de votre camp ; s’y téléporte puis inflige son ATQ à la première créature, Structure ou Site légendaire adverse dans sa colonne, même non éveillé, sans riposte de combat. Une fois par présence, indépendamment de Solde. Sans cible dans la colonne, se téléporte seulement.',
+    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. N1 : Mousse 1/2. N2 : Matelot 2/3. N3 : Capitaine 4/3, Abordage 3 automatique au passage de niveau, une seule fois, si sa cale est libre. N1/N2 — Solde : gagnez 1 or, une fois par présence. N3 — Entaille spatio-temporelle : choisissez un emplacement vide légal de votre camp ; s’y téléporte puis inflige son ATQ à la première créature, Structure ou Site légendaire adverse dans sa colonne, même non éveillé, sans riposte de combat. Une fois par présence, indépendamment de Solde. Sans cible dans la colonne, se téléporte seulement.',
     flavor: 'Il ne sait pas encore signer. Il sait déjà hisser.',
   }),
   carte({

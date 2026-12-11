@@ -13,7 +13,7 @@ test('Mousse : illustrations et niveaux corrects sur les fiches et plateaux Duel
     const carte = cardById('mousse-des-galiotes');
     for (const niveauEvolution of [1, 2, 3]) {
       const entite = { id: 'mousse-des-galiotes-test', carteId: 'mousse-des-galiotes', name: ['Mousse des galiotes','Matelot des galiotes','Capitaine des galiotes'][niveauEvolution-1], niveauEvolution,
-        atk: niveauEvolution, pv: niveauEvolution + 1, pvMax: niveauEvolution + 1, ready: true };
+        atk: niveauEvolution === 3 ? 4 : niveauEvolution, pv: niveauEvolution === 3 ? 3 : niveauEvolution + 1, pvMax: niveauEvolution === 3 ? 3 : niveauEvolution + 1, ready: true };
       const art = niveauEvolution === 1 ? 'mousse-des-galiotes' : `mousse-des-galiotes-niveau-${niveauEvolution}`;
       for (const cote of ['joueur', 'ennemi']) for (const moba of [null, { className: 'moba__slot' }]) {
         const dom = new JSDOM(renderToStaticMarkup(React.createElement(TableCard, { entite, cote, moba })));

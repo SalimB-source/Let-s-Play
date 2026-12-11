@@ -2116,7 +2116,7 @@ Aucune invocation de chiens : cet effet reste propre à Tarek.
 L'identité de collection `mousse-des-galiotes` et l'illustration historique
 restent au niveau 1 (1/2). Au début des tours de son contrôleur, il devient
 **Matelot des galiotes** au niveau 2 (2/3), puis **Capitaine des galiotes**
-au niveau 3 (3/4). Le coût reste 1. **Solde** rapporte 1 or une seule fois
+au niveau 3 (4/3). Le coût reste 1. **Solde** rapporte 1 or une seule fois
 par présence aux N1/N2, sans recharge au N2. Au N3, elle est remplacée par
 **Entaille spatio-temporelle**, dont la charge est indépendante de Solde :
 choisir une case vide légale de son camp, s'y téléporter puis infliger son

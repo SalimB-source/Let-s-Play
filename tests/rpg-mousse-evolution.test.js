@@ -47,7 +47,7 @@ test('Mousse : coût 1, progression de noms/stats, trois scènes et une identit�
  const c=cardById(ID);assert.equal(c.cost,1);
  assert.equal(RPG_DUEL_CARDS.filter(c=>c.id===ID).length,1);
  assert.equal(RPG_DUEL_CARDS.some(c=>noms.slice(1).includes(c.name)),false);
- assert.deepEqual(c.evolution.niveaux.map(f=>[f.name,f.atk,f.def]),noms.map((nom,i)=>[nom,i+1,i+2]));
+ assert.deepEqual(c.evolution.niveaux.map(f=>[f.name,f.atk,f.def]),[[noms[0],1,2],[noms[1],2,3],[noms[2],4,3]]);
  const images=[],urls=[];
  for(const niveauEvolution of [1,2,3]) {
   const e={carteId:ID,niveauEvolution},fiche=rpgCarteEvolution(c,e);
@@ -72,14 +72,14 @@ for(const moba of [false,true])for(const side of ['joueur','sorcier']) {
   assert.deepEqual([n.name,n.niveauEvolution,n.atk,n.pv,n.pvMax],[noms[1],2,3,4,5]);
   const apercuAvant={id:n.id,carteId:ID,name:noms[0],niveauEvolution:1};
   cycle(d,side);
-  assert.deepEqual([n.name,n.niveauEvolution,n.atk,n.pv,n.pvMax],[noms[2],3,4,5,6]);
+  assert.deepEqual([n.name,n.niveauEvolution,n.atk,n.pv,n.pvMax],[noms[2],3,5,4,5]);
   assert.equal(n.carteId,ID);
   const apercu=actualiserStatsApercu(apercuAvant,d);assert.equal(apercu.name,noms[2]);assert.equal(apercu.niveauEvolution,3);
   assert.ok(d.log.some(l=>l.includes('Capitaine des galiotes évolue au niveau 3')));
   const vue=rpgPvpVue(d,autre(side));assert.equal(vue.sorcier.creatures.find(e=>e.id===n.id).name,noms[2]);
   const sauvegarde=JSON.parse(JSON.stringify(d));cycle(sauvegarde,side);
   const sauve=sauvegarde[side].creatures.find(e=>e.id===n.id);
-  assert.deepEqual([sauve.name,sauve.niveauEvolution,sauve.atk,sauve.pv,sauve.pvMax],[noms[2],3,4,5,6]);
+  assert.deepEqual([sauve.name,sauve.niveauEvolution,sauve.atk,sauve.pv,sauve.pvMax],[noms[2],3,5,4,5]);
   if(moba)assert.ok(rpgMobaPlacementCoherent(sauvegarde));
  });
  test(`${titre} : Solde N1/N2 rapporte 1 or ; le N3 acquiert une activation distincte`,()=>{
@@ -201,7 +201,7 @@ for (const moba of [false, true]) for (const side of ['joueur', 'sorcier']) {
   assert.ok(rpgCiblesActivationLegales(d, side, n.id).includes('faille:1'));
   activerFaille(d, side, n, 1);
   assert.equal(n.emplacement, 1); assert.equal(n.pv, pv);
-  assert.equal(v.pv, ciblePv - 4); assert.equal(d[side].or, gold);
+  assert.equal(v.pv, ciblePv - 5); assert.equal(d[side].or, gold);
   assert.equal(n.activationUtiliseeMatch, true); assert.equal(n.ready, false);
   const evenement = d.combatAnimations.find(e => e.type === 'faille-spatiale');
   assert.deepEqual([evenement.origine, evenement.destination, evenement.cibleId], [0, 1, v.id]);
@@ -309,13 +309,13 @@ for (const side of ['joueur', 'sorcier']) test(`Duel deux lignes ${side} : frapp
  assert.equal(rpgPremiereCibleFaille(d, side, 1).id, front.id);
  assert.equal(rpgEmplacementsFaille(d, side, n.id).some(i => i >= 4), false, 'le Capitaine reste sur une case légale de mêlée');
  activerFaille(d, side, n, 1);
- assert.equal(front.pv, 1); assert.equal(fond.pv, 4);
+ assert.equal(front.pv, 0); assert.equal(fond.pv, 4);
 });
 for (const side of ['joueur', 'sorcier']) test(`Conquête ${side} : traverse une voie par exception et conserve l’affectation cohérente`, () => {
  const d = partie(true), n = capitaine(d, side), adv = autre(side);
  const v = poser(d, adv, 'demolisseur-des-reliques', 3); d.tour = side;
  activerFaille(d, side, n, 3);
- assert.equal(n.mobaLane, 'right'); assert.equal(n.emplacement, 3); assert.equal(v.pv, 1);
+ assert.equal(n.mobaLane, 'right'); assert.equal(n.emplacement, 3); assert.equal(v.pv, 0);
  assert.equal(d.moba.assignments.find(a => a.entityId === n.id).laneId, 'right');
  assert.ok(rpgMobaPlacementCoherent(d));
 });
@@ -327,7 +327,7 @@ for (const side of ['joueur', 'sorcier']) test(`PvP ${side} : activation de case
  const r = rpgPvpAppliquer(copie, side, { type: 'activer', capacite: true, entiteId: n.id, cibleId: 'faille:1' });
  assert.ok(r.ok, JSON.stringify(r));
  assert.equal(copie[side].creatures.find(e => e.id === n.id).emplacement, 1);
- assert.equal(copie[adv].creatures.find(e => e.id === v.id).pv, 1);
+ assert.equal(copie[adv].creatures.some(e => e.id === v.id), false);
  const vue = rpgPvpVue(copie, 'sorcier');
  const signal = vue.combatAnimations.find(e => e.type === 'faille-spatiale');
  assert.equal(signal.cote, autre(side));
