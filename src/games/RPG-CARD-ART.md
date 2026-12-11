@@ -2086,7 +2086,7 @@ dans un canyon, maîtrisant un ruban de sable. Poses et scènes distinctes,
 même visage, vêtements bleu-vert et étole ocre. Révision des nouvelles faces :
 `tarek-evolution-v1`.
 
-Progression 2/3 → 3/4 → 4/5, coût 5 et aura Sable adjacente inchangés.
+Progression 2/3 → 3/4 → 4/5, coût 3 et aura Sable adjacente inchangée.
 Les deux chiens sont invoqués une seule fois, au passage au niveau 3 :
 priorité aux cases immédiatement à gauche et à droite (sans bouclage de
 rangée), puis aux autres emplacements libres autorisés si nécessaire.
