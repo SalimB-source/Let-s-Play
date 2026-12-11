@@ -2096,8 +2096,8 @@ les voies fermées exclues et l'aura ne traverse pas les frontières de voies.
 
 ### Salem — jeunesse et évolution en trois niveaux
 
-Salem garde son identité de collection, son coût 4 et son illustration
-historique `salem.jpg` au niveau 3. Le niveau 1 utilise
+Salem garde son identité de collection et son illustration historique
+`salem.jpg` au niveau 3. Son coût est désormais 2. Le niveau 1 utilise
 `salem-niveau-1.jpg` : Salem jeune adulte, visage imberbe, apprenti agenouillé
 près d'une citerne, découvrant une résonance dans l'eau. Le niveau 2 utilise
 `salem-niveau-2.jpg` : barbe légère, descente d'un escalier brisé avec son

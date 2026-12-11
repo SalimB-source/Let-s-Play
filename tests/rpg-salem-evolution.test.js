@@ -37,15 +37,15 @@ function cycle(d,side) {
  finir(d);finir(d);assert.equal(d.tour,side);
 }
 
-test('Salem : coût 4, trois formes, trois peintures et capacités conservées',()=>{
+test('Salem : coût 2, trois formes, trois peintures et capacités conservées',()=>{
  const c=cardById(ID);
- assert.equal(c.cost,4);assert.equal(RPG_DUEL_CARDS.filter(c=>c.id===ID).length,1);
+ assert.equal(c.cost,2);assert.equal(RPG_DUEL_CARDS.filter(c=>c.id===ID).length,1);
  assert.deepEqual(c.evolution.niveaux.map(f=>[f.atk,f.def]),[[1,2],[2,3],[3,4]]);
  assert.match(cardArt(c),/salem-niveau-1\.jpg\?v=salem-evolution-jeunesse-v1$/);
  const images=[],urls=[];
  for(const niveauEvolution of [1,2,3]) {
   const e={carteId:ID,niveauEvolution},fiche=rpgCarteEvolution(c,e);
-  assert.equal(fiche.rapidite,true);assert.equal(fiche.coupRapide,true);
+  assert.equal(fiche.cost,2);assert.equal(fiche.rapidite,true);assert.equal(fiche.coupRapide,true);
   assert.equal(fiche.activation,c.activation);
   assert.equal(fiche.activation.uneFoisParMatch,true);
   assert.deepEqual(fiche.activation.effet,{type:'degats',cible:'toutes-creatures',amount:1,soinAllies:1,exclutSites:true});

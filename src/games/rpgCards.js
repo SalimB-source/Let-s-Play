@@ -1888,7 +1888,7 @@ export const RPG_HERO_CARDS = [
     name: 'SALEM',
     role: 'Le Sondeur',
     element: 'sable',
-    cost: 4,
+    cost: 2,
     atk: 1,
     def: 2,
     coupRapide: true,
