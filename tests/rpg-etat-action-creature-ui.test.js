@@ -25,17 +25,19 @@ async function avecTable(callback) {
   }
 }
 
-test('états des cartes : libellés accessibles, clics conservés, pas de badge MOBA/réserve', async () => avecTable(async ({vite,root,click}) => {
+test('états des cartes : aucun texte superposé, descriptions accessibles et clics conservés', async () => avecTable(async ({vite,root,click}) => {
   const { TableCard } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
   const base = {id:'test',carteId:'chien-du-guet',name:'Chien',atk:2,pv:3,pvMax:3,ready:true};
   let clicks=0;
-  for(const [props, attendu] of [[{},'prete'],[{gelToursRestants:1},'gelee'],[{etourdissementToursRestants:1},'etourdie'],[{attaquee:true},'engagee']]){
+  for(const [props, attendu] of [[{},/Prête au combat/],[{interditePremierTour:true},/premier tour/],[{malInvocation:true},/Mal d’invocation/],[{gelToursRestants:1},/Gelée/],[{etourdissementToursRestants:1},/Étourdie/],[{attaquee:true},/engagée/],[{defensePreparee:true},/Défense préparée/],[{defenseur:true},/Défenseur/]]){
     await act(async()=>root.render(React.createElement(TableCard,{entite:{...base,...props},cote:'joueur',playerTurn:true,pretAAgir:true,onClick:()=>clicks++})));
-    assert.equal(document.querySelector('[data-etat-action]').dataset.etatAction,attendu);
-    assert.ok(document.querySelector('.rpg-card').getAttribute('aria-description'));
+    assert.equal(document.querySelector('[data-etat-action], .rpg-card__etat-action'),null);
+    assert.match(document.querySelector('.rpg-card').getAttribute('aria-description'),attendu);
+    assert.equal(document.querySelectorAll('.rpg-card__foot .rpg-stat-value').length,2);
+    assert.doesNotMatch(document.querySelector('.rpg-card').textContent,/1er tour|Arrivée|Prête|Gelée|Étourdie|Engagée/);
     await click(document.querySelector('.rpg-card'));
   }
-  assert.equal(clicks,4);
+  assert.equal(clicks,8);
   for(const extra of [{moba:{}},{reserveAscension:true},{cote:'ennemi'}]){
     await act(async()=>root.render(React.createElement(TableCard,{entite:base,cote:'joueur',playerTurn:true,pretAAgir:true,...extra})));
     assert.equal(document.querySelector('[data-etat-action]'),null);
@@ -64,4 +66,32 @@ test('duel : toucher une créature gelée explique sans intention et le motif di
   await click(document.querySelector(`[data-entity-id="${pose.entite.id}"]`));
   assert.equal(intentions.length,1,'la créature gelée reste une cible légale pour son équipement');
   assert.doesNotMatch(document.querySelector('.rpg-aide-main').textContent,/Gelée/);
+}));
+
+test('Conquête simplifiée : aucun texte d’état sur les deux camps, explications accessibles conservées', async () => avecTable(async ({vite,root}) => {
+  const { default: Board } = await vite.ssrLoadModule('/src/games/RpgMobaBoard.jsx');
+  const { rpgMobaNouveauDuel, rpgMobaJouerCreature } = await vite.ssrLoadModule('/src/games/rpgMobaLocal.js');
+  const d = rpgMobaNouveauDuel({ joueurDeck: [], sorcierDeck: [], pvp: true, modeMana: 'essai', joueurCouleurs: ['sable'], sorcierCouleurs: ['sable'], rng: () => .99 });
+  Object.assign(d, { phase: 'principale', numeroTour: 10, premierTour: false, manaEssaiDemarre: true, mulliganFait: { joueur: true, sorcier: true } });
+  const ids = [];
+  for (const side of ['joueur', 'sorcier']) {
+    d.tour = side;
+    Object.assign(d[side], { or: 100, main: ['chien-du-guet'], manaChoixEnAttente: false });
+    d.moba.creaturesJouees[side] = false;
+    const r = rpgMobaJouerCreature(d, side, 'chien-du-guet', 'left', 0);
+    assert.ok(r.ok, JSON.stringify(r));
+    Object.assign(r.entite, { ready: false, malInvocation: true, interditePremierTour: true });
+    ids.push(r.entite.id);
+  }
+  d.tour = 'joueur';
+  await act(async () => root.render(React.createElement(Board, { initialiser: () => d, onQuitter() {} })));
+  assert.equal(document.querySelector('.moba__slot-states'), null);
+  const slots = [...document.querySelectorAll('.moba__slot.has-creature')];
+  assert.equal(slots.length, ids.length);
+  for (const slot of slots) {
+    assert.match(slot.getAttribute('aria-label'), /premier tour/);
+    assert.doesNotMatch(slot.textContent, /Non prête|Mal d’invocation|premier tour/);
+    assert.ok(slot.querySelector('.moba__slot-label small'), 'statistiques conservées');
+    assert.ok(slot.querySelector('img'), 'illustration conservée');
+  }
 }));

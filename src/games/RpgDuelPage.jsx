@@ -6,7 +6,6 @@ import RpgProjectileCombat from './RpgProjectileCombat.jsx';
 import RpgEffetArmeIcon from './RpgEffetArmeIcon.jsx';
 import RpgReponseAttaque from './RpgReponseAttaque.jsx';
 import { etatActionCreature } from './rpgEtatActionCreature.js';
-import './rpg-etat-action-creature.css';
 import RpgDeckLecture from './RpgDeckLecture.jsx';
 import RpgActionsFinEtage from './RpgActionsFinEtage.jsx';
 import RpgChargementEtage from './RpgChargementEtage.jsx';
@@ -3535,7 +3534,6 @@ export function TableCard({
       <RpgLueurArme armes={armes} token={armeFx} />
       <RpgDepartArme effet={armeDepartFx} />
       <RpgEffetNefaste token={effetNefaste} />
-      {etatAction && <span className="rpg-card__etat-action" data-etat-action={etatAction.id} aria-hidden="true">{etatAction.label}</span>}
       <RpgPrioriteDefenseur statut={statutDefenseur} />
       {!estSite && <RpgContourDefenseur carte={carte} />}
       <RpgAttractionDefenseur attraction={attractionDefenseur} />
