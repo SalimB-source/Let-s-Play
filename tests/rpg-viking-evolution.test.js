@@ -56,7 +56,8 @@ test('Haldor : coût 2, 1/3, trois niveaux précis, six peintures différentes e
   for(const furieDeclenchee of [false,true]) {
    const e={carteId:ID,niveauEvolution:niveau,furieDeclenchee};const art=cardArtEntite(e);
    assert.equal(cardArtSurTable(e).src,art);
-   images.push(readFileSync(`public/${art.replace(/^.*?cards\//,'cards/')}`));
+   assert.match(art, /\?v=corruption-nordique-v2$/, 'les six nouvelles peintures invalident l’ancien cache');
+   images.push(readFileSync(`public/${art.split('?')[0].replace(/^.*?cards\//,'cards/')}`));
   }
  }
  assert.equal(new Set(images.map(b=>b.toString('base64'))).size,6);

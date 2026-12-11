@@ -62,6 +62,13 @@ const SANS_TEINTE = 'sans-teinte-v1';
 
 // Refonte portée : seuls les équipements effectivement repeints changent de cache.
 const CARD_ART_CACHE_VERSIONS = {
+  // Haldor : corruption nordique progressive, y compris les trois Furies.
+  'haldor-elu-des-tempetes': 'corruption-nordique-v2',
+  'haldor-elu-des-tempetes-furie': 'corruption-nordique-v2',
+  'haldor-elu-des-tempetes-niveau-2': 'corruption-nordique-v2',
+  'haldor-elu-des-tempetes-niveau-2-furie': 'corruption-nordique-v2',
+  'haldor-elu-des-tempetes-niveau-3': 'corruption-nordique-v2',
+  'haldor-elu-des-tempetes-niveau-3-furie': 'corruption-nordique-v2',
   'archonte-du-sablier-noir': 'orbe-chaos-v2',
   // Portraits des porteurs devenus créatures jouables.
   'chevalier-reptile-du-sel': 'reptile-epee-bouclier-sel-v2',
