@@ -17490,50 +17490,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   font: 800 10px/1.2 var(--mono, monospace); pointer-events: none;
 }
 
-/* Flèches triangulaires 3D en relief pour le déplacement latéral (1 fois par tour) */
-.rpg-card__move-btn {
-  position: absolute;
-  top: 50%;
-  z-index: 9999;
-  width: 34px;
-  height: 38px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  transform: translateY(-50%);
-  filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 8px rgba(251, 191, 36, 0.65));
-  transition: transform 0.14s ease, filter 0.14s ease;
-}
-.rpg-card__move-btn svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.rpg-card__move-btn:hover {
-  transform: translateY(-50%) scale(1.16);
-  filter: drop-shadow(0 5px 7px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 12px rgba(253, 224, 71, 0.95));
-}
-.rpg-card__move-btn:active {
-  transform: translateY(-45%) scale(0.94);
-}
-@keyframes rpg-move-slide-left {
-  0% { transform: translateX(48px) scale(1.04); }
-  65% { transform: translateX(-4px) scale(1.02); }
-  100% { transform: translateX(0) scale(1); }
-}
-@keyframes rpg-move-slide-right {
-  0% { transform: translateX(-48px) scale(1.04); }
-  65% { transform: translateX(4px) scale(1.02); }
-  100% { transform: translateX(0) scale(1); }
-}
-.rpg-card.is-moving-left {
-  animation: rpg-move-slide-left 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-.rpg-card.is-moving-right {
-  animation: rpg-move-slide-right 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
 /* Prix en PV : retour rouge sans secousse, sans le confondre avec une blessure.
    Une couche propre évite d'écraser la vignette des dégâts simultanés. */
 .rpg-prix-pv-vignette {

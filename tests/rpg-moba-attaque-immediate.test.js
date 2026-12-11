@@ -34,7 +34,7 @@ function poser(d, side, id, slot = 0) {
 function passer(d) { const avant = d.tour; rpgFinDeTour(d); assert.notEqual(d.tour, avant); }
 
 for (const side of ['joueur', 'sorcier']) {
-  test(`classique ${side} : elle frappe le tour de son arrivée, le pas attend le suivant`, () => {
+  test(`classique ${side} : elle frappe le tour de son arrivée, sans déplacement aux tours suivants`, () => {
     const d = commencer(false, false, true); if (side === 'sorcier') passer(d);
     const e = poser(d, side, 'chien-du-guet');
     assert.equal(e.malInvocation, true, 'elle arrive avec son mal d’invocation');
@@ -42,7 +42,7 @@ for (const side of ['joueur', 'sorcier']) {
     assert.equal(rpgPeutBouger(d, side, e), false, 'le pas, lui, attend le prochain tour');
     assert.deepEqual(deplacementsLegaux(d, side, e.id), []);
     passer(d); passer(d);
-    assert.equal(e.malInvocation, false); assert.equal(rpgPeutBouger(d, side, e), true);
+    assert.equal(e.malInvocation, false); assert.equal(rpgPeutBouger(d, side, e), false);
   });
   test(`classique ${side} : attaque acceptée dès l’arrivée`, () => {
     const d = commencer(false, false, false); if (side === 'sorcier') passer(d);
@@ -83,15 +83,15 @@ for (const moba of [false, true]) test(`${moba ? 'MOBA' : 'classique'} : la réa
   passer(d); passer(d); assert.equal(e.malInvocation, false); assert.equal(rpgPeutAttaquer(e), true);
 });
 
-test('Sandales classiques : le pas revient avec la Rapidité, s’en va avec elle', () => {
+test('Sandales classiques : la Rapidité ne rétablit aucun pas', () => {
   const d = commencer(false, false, true); const e = poser(d, 'joueur', 'chien-du-guet');
   assert.equal(rpgPeutBouger(d, 'joueur', e), false);
   d.joueur.main = ['sandales-de-tislit', 'cuirasse-de-sel'];
   assert.ok(rpgJouerArme(d, 'joueur', 'sandales-de-tislit', e.id).ok);
-  assert.equal(rpgPeutBouger(d, 'joueur', e), true, 'la Rapidité lève le mal');
+  assert.equal(rpgPeutBouger(d, 'joueur', e), false, 'les déplacements sont retirés');
   assert.ok(rpgJouerArme(d, 'joueur', 'cuirasse-de-sel', e.id).ok);
   assert.equal(rpgPeutBouger(d, 'joueur', e), false, 'sans Rapidité, le pas attend');
-  passer(d); passer(d); assert.equal(rpgPeutBouger(d, 'joueur', e), true);
+  passer(d); passer(d); assert.equal(rpgPeutBouger(d, 'joueur', e), false, 'les déplacements sont retirés');
 });
 
 test('Sandales MOBA : elles ne donnent pas Rapidité', () => {
@@ -100,7 +100,7 @@ test('Sandales MOBA : elles ne donnent pas Rapidité', () => {
   assert.equal(e.rapidite, false); assert.equal(e.malInvocation, true);
 });
 
-test('Invocation spéciale sans Rapidité : elle frappe son tour, se déplace au suivant', () => {
+test('Invocation spéciale sans Rapidité : elle frappe son tour, sans déplacement', () => {
   const d = commencer(); const ennemi = poser(d, 'joueur', 'chien-du-guet');
   d.sorcier.main = ['pilote-de-la-carreira']; assert.ok(rpgOuvrirFinDeTour(d));
   assert.equal(rpgJouerCreature(d, 'sorcier', 'pilote-de-la-carreira').raison, 'pas-votre-tour');

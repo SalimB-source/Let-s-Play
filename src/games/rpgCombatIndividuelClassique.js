@@ -447,9 +447,8 @@ export function scoreFrappeDirecteIndividuelle(duel, cote, attaquant) {
 
 /** Ce que vaut une frappe individuelle sur cette cible : les dégâts qu'elle
  * inflige, la mise à mort qu'elle achète (seule ou avec la meute), moins le
- * corps qu'elle perd dans la riposte. Le choix de l'attaque et celui du
- * déplacement latéral lisent la même valeur — sinon l'IA pourrait se déplacer
- * vers une case d'où elle refuserait ensuite de frapper.
+ * corps qu'elle perd dans la riposte. L'IA évalue les frappes depuis la case
+ * actuelle de chaque créature, sans repositionnement.
  *
  * @param {number} forceSurCible force déjà réunie sur cette proie ce tour-ci,
  * toutes créatures prêtes confondues (la « meute »). */

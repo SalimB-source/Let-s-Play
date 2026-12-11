@@ -1,27 +1,19 @@
-/** Le liseré doré dit « cette carte a quelque chose à faire **maintenant** » :
- *  frapper une cible légale, toucher le sorcier, ou avancer. Il ne promet plus
- *  une action qui n'existe pas — et les Défenseurs disponibles le portent comme
- *  les autres créatures (`rpgDefenseur.js` n'y change rien).
- *
- * Les calculs sont ceux du moteur : `rpgCiblesIndividuellesClassique` pour les
- * cibles (portée, lignes, priorité Défenseur) et `deplacementsLegaux` pour le
- * pas. La page ne réinvente aucune règle.
- */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const page = readFileSync(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
 
-test('la page calcule la disponibilité sur les cibles et le pas', () => {
+test('la page calcule la disponibilité uniquement sur les cibles', () => {
   const debut = page.indexOf('const pretAAgir = (entite, proprietaire) => {');
   assert.ok(debut > 0, 'le calcul existe');
   const bloc = page.slice(debut, debut + 900);
   assert.match(bloc, /if \(!entite \|\| !rpgPeutAttaquer\(entite\)\) return false;/, 'engagée, gelée, malade : jamais disponible');
   assert.match(bloc, /if \(combatCollectif \|\| !lignesActives\(duel\)\) return true;/, 'hors des lignes, la lecture historique reste');
   assert.match(bloc, /const choix = rpgCiblesIndividuellesClassique\(duel, proprietaire, entite\.id\);/, 'les cibles viennent du moteur');
-  assert.match(bloc, /if \(choix\.directe \|\| choix\.cibles\.length\) return true;/, 'frapper une cible ou le sorcier suffit');
-  assert.match(bloc, /return deplacementsLegaux\(duel, proprietaire, entite\.id\)\.length > 0;/, 'sinon, une case de pas suffit');
+  assert.match(bloc, /return Boolean\(choix\.directe \|\| choix\.cibles\.length\);/, 'frapper une cible ou le sorcier suffit');
+  assert.match(bloc, /return false;/, 'sans cible légale, pas de déplacement de secours');
+  assert.doesNotMatch(bloc, /deplacementsLegaux/);
 });
 
 test('les deux rangées passent la disponibilité à leur carte', () => {

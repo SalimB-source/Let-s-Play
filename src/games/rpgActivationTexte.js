@@ -44,7 +44,7 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
   const zone = CIBLES_ZONE[effet.cible];
   switch (effet.type) {
     case 'etourdissement':
-      return `Étourdit une créature adverse ciblée ${moba ? 'en face, dans la même colonne physique' : 'dans sa zone d’attaque en mêlée (devant elle ou en diagonale, à une case)'} : elle ne peut effectuer aucune action jusqu’à la fin de son prochain tour (ni attaquer, ni bloquer, ni riposter, ni esquiver, ni se déplacer, ni activer de capacité).`;
+      return `Étourdit une créature adverse ciblée ${moba ? 'en face, dans la même colonne physique' : 'dans sa zone d’attaque en mêlée (devant elle ou en diagonale, à une case)'} : elle ne peut effectuer aucune action jusqu’à la fin de son prochain tour (ni attaquer, ni bloquer, ni riposter, ni esquiver, ni activer de capacité).`;
     case 'degats': {
       if (effet.selonAttaque && effet.distanceSeulement) return 'Inflige des dégâts égaux à son attaque à une créature adverse À distance ciblée.';
       if (effet.soinAllies) return `Inflige ${montant} ${degats(montant)} à chaque créature adverse et soigne chacune de vos créatures de ${effet.soinAllies} PV.`;
@@ -55,7 +55,7 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
         : '';
       if (zone) return `Inflige ${montant} ${degats(montant)} à ${zone}${effet.exclutSoi ? ', sauf elle-même' : ''}${gelProbable}${gel}.`;
       if (effet.distanceSeulement) return `Inflige ${montant} ${degats(montant)} à une créature adverse À distance ciblée ${moba ? 'en face, dans la même colonne physique' : (effet.atteintFond ? 'dans sa zone d’attaque, y compris derrière le front dans sa colonne' : 'dans sa colonne à portée ou sur une case adjacente')}.`;
-      if (effet.etourdissement) return `Inflige ${montant} ${degats(montant)} à une créature adverse dans sa zone d’attaque${effet.atteintFond && !moba ? ', même une créature à distance derrière le front' : ''}, et l’étourdit : elle ne peut effectuer aucune action jusqu’à la fin de son prochain tour (ni attaquer, ni bloquer, ni riposter, ni se déplacer, ni activer de capacité).`;
+      if (effet.etourdissement) return `Inflige ${montant} ${degats(montant)} à une créature adverse dans sa zone d’attaque${effet.atteintFond && !moba ? ', même une créature à distance derrière le front' : ''}, et l’étourdit : elle ne peut effectuer aucune action jusqu’à la fin de son prochain tour (ni attaquer, ni bloquer, ni riposter, ni activer de capacité).`;
       const portee = moba ? 'en face, dans la même colonne physique'
         : 'dans sa colonne à sa portée ou sur une case adjacente, y compris en diagonale';
       return `Inflige ${montant} ${degats(montant)} à une créature${effet.adversaireSeulement ? ' adverse' : ''} ciblée ${portee}${gelProbable}${gel}.`;

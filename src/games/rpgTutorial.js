@@ -1450,27 +1450,6 @@ export function appliquerManaInitialTutoriel(duel) { return duel; }
 export function preparerEtapeTutoriel(duel, etape) {
   if (!duel?.sorcier || !duel?.joueur || !etape?.prepare) return [];
   const creees = [];
-  // Une leçon peut montrer une créature **déjà passée** chez l'adversaire :
-  // depuis le palier 2, le sorcier ne se frappe plus de loin, il faut être à
-  // sa portée. La scène évite deux tours de marche et garde son sujet.
-  for (const cardId of etape.prepare.percer ?? []) {
-    const entite = duel.joueur.creatures.find((candidate) => candidate.carteId === cardId);
-    if (!entite || campPoseDe(entite, 'joueur') === 'sorcier') continue;
-    const occupees = new Set(duel.sorcier.creatures
-      .filter((autre) => campPoseDe(autre, 'sorcier') === 'sorcier')
-      .map((autre) => autre.emplacement));
-    const colonne = Number.isInteger(entite.emplacement) ? entite.emplacement % 4 : 0;
-    // Fond adverse (cases 4-7), en préférant la même colonne pour que la
-    // créature « perce » droit devant.
-    const ordre = [4 + colonne, 4, 5, 6, 7];
-    const libre = ordre.find((index) => index >= 4 && index <= 7 && !occupees.has(index));
-    if (libre === undefined) continue;
-    entite.campPose = 'sorcier';
-    entite.emplacement = libre;
-    entite.avancee = true;
-    entite.bouge = true;
-    creees.push(entite);
-  }
   // Le moteur ne laisse pas un camp invoquer hors de son tour : la scène
   // attend le tour de son camp (l'appel est rejoué quand le tour bascule).
   for (const cardId of etape.prepare.stageOpponent ?? []) {

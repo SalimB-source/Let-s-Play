@@ -686,8 +686,8 @@
 
   /* ── 8. Le plateau se lit d'un coup d'œil ────────────────────────────────
      Les camps et la ligne médiane restent lisibles, mais les emplacements
-     vides au repos sont transparents comme sur PC. Les repères de pose, de
-     déplacement et de zone ne sont pas masqués : ils restent interactifs. */
+     vides au repos sont transparents comme sur PC. Les repères de pose et
+     de zone ne sont pas masqués : ils restent interactifs. */
 
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table > .card-row {
     isolation: isolate;
