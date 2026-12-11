@@ -47,5 +47,10 @@ export function rpgAvancerEvolution(carte, entite) {
   if (suivant.fauchage) entite.fauchage = true;
   if (suivant.envol) entite.envol = true;
   if (suivant.volDeVie) entite.volDeVie = true;
+  if (suivant.contreAttaque) entite.contreAttaque = true;
+  if (suivant.overkill) entite.overkill = true;
+  // Le marqueur imprimé peut disparaître ; un Défenseur accordé par un
+  // autre effet reste distinct et continue de protéger le camp.
+  if (suivant.defenseur != null) entite.defenseur = suivant.defenseur;
   return true;
 }
