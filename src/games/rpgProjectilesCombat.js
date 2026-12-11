@@ -1,3 +1,4 @@
+import { rpgTransmettreDetailsVisuels } from './rpgEffetsCreatureVisuels.js';
 /** Les signatures ciblées finissent avant ce nettoyage, vitesse de jeu incluse. */
 export const DUREE_PROJECTILES_COMBAT = 1300;
 
@@ -22,7 +23,7 @@ export function projectilesCombat(animations, instantane, positionsSources = [])
       : instantane.find((e) => e.entityId === a.cible?.entiteId)
         ?? positionsSources.find((e) => e.entityId === a.cible?.entiteId);
     if (!source || !cible) return [];
-    return [{ id: a.id, variante: a.variante, ...(a.variation ? { variation: a.variation } : {}),
+    return [{ id: a.id, variante: a.variante, ...rpgTransmettreDetailsVisuels(a), ...(a.variation ? { variation: a.variation } : {}),
       ...trajectoireProjectile(a.variante,
         { x: source.left + source.width / 2, y: source.top + source.height / 2 },
         { x: cible.left + cible.width / 2, y: cible.top + cible.height / 2 }) }];

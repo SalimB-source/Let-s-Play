@@ -1,3 +1,4 @@
+import { rpgDetailsVisuelsCreature } from './rpgEffetsCreatureVisuels.js';
 import { rpgDansColonneSource } from './rpgColonneSource.js';
 import { rpgFormeEvolution, rpgAvancerEvolution, rpgNiveauEvolution } from './rpgEvolution.js';
 import { estEtourdie, estNeutraliseeEnCombat } from './rpgEtourdissement.js';
@@ -1607,7 +1608,7 @@ function resoudreActivationPayeeAvecRegles(duel, cote, carteId, entiteId, cibleI
   }
   const typeEffet = activation.effet?.type ?? 'degats';
   if (typeEffet !== 'degats' || FX_ACTIVATION_ZONE.has(activation.effet?.cible)) {
-    let ciblesFx = ['reanimation', 'destruction-arme', 'gain-or', 'buff', 'debuff', 'jetons'].includes(activation.effet?.type) ? [] : ciblesFxActivationEffet(duel, cote, entiteId, activation.effet, cible, cibleCamp);
+    let ciblesFx = ['reanimation', 'renfort-choisi', 'renfort-ascension', 'destruction-arme', 'gain-or', 'buff', 'debuff', 'jetons'].includes(activation.effet?.type) ? [] : ciblesFxActivationEffet(duel, cote, entiteId, activation.effet, cible, cibleCamp);
     if (activation.effet?.colonneSource) ciblesFx = ciblesFx.filter(fx => fx.cote === autre(cote)
       && !estSite(duel[fx.cote].creatures.find(e => e.id === fx.entiteId))
       && rpgDansColonneSource(duel, entite ?? sourceActivation, cote, duel[fx.cote].creatures.find(e => e.id === fx.entiteId), fx.cote));
@@ -1642,6 +1643,8 @@ function resoudreActivationPayeeAvecRegles(duel, cote, carteId, entiteId, cibleI
     duel.log.push(`${(entite?.name ?? carte.name)} active son effet${cible ? ` sur ${cible.name}` : ''}.`);
     // Les buffs de sort touchent aussi leur porteur, contrairement aux
     // anciens effets de créature qui excluent souvent leur source.
+    const orAvantEffet = duel[cote].or;
+    const exilAvantEffet = duel[autre(cote)].exil?.length ?? 0;
     const effet = activation.sortAssocie && activation.effet?.type === 'buff'
       ? { ...activation.effet, inclutSource: true } : activation.effet;
     appliquer(duel, cote, effet, sansCible ? null : cibleId, entiteId, couleur, 'effet-creature', carte.id,
@@ -1677,6 +1680,10 @@ function resoudreActivationPayeeAvecRegles(duel, cote, carteId, entiteId, cibleI
       for (const laneId of voiesSoignees) ciblesFx.push({ type: 'sorcier', cote, mobaVoies: [laneId] });
     } else if (activation.effet?.type === 'buff' && activation.effet.cible !== 'creatures-adverses') {
       ciblesFx = ciblesFx.filter(fx => !estSite(duel[cote].creatures.find(e => e.id === fx.entiteId)));
+    }
+    if (typeEffet === 'exil-cimetiere-adverse' && (duel[autre(cote)].exil?.length ?? 0) === exilAvantEffet) ciblesFx = [];
+    if (typeEffet === 'gain-or' && duel[cote].or > orAvantEffet) {
+      projectilesActivation(duel, cote, entiteId, 'or', [{ type: 'creature', cote, entiteId }]);
     }
     projectilesActivation(duel, cote, entiteId, varianteFxActivation(carte, activation.effet), ciblesFx);
     rpgActionsEtat(duel);
@@ -3346,6 +3353,7 @@ const FX_ACTIVATION_PORTEE = Object.freeze({
   'defausse-adverse': 'sorcier-adverse',
   defaussePaquet: 'sorcier-adverse',
   transfert: 'sorcier-adverse',
+  'exil-cimetiere-adverse': 'sorcier-adverse',
   'soin-creatures': 'allies',
   'buff-allies-tour': 'allies',
   buff: 'allies',
@@ -3372,9 +3380,11 @@ function varianteFxActivation(carte, effet) {
  *  même respect du mouvement réduit — aucune règle ajoutée. */
 function projectilesActivation(duel, cote, entiteId, variante, cibles) {
   if (!entiteId || !variante) return;
+  const sourceCarte = duelCardById(duel[cote]?.creatures.find(e => e.id === entiteId)?.carteId);
+  const details = rpgDetailsVisuelsCreature(sourceCarte, variante);
   for (const cible of cibles) {
     if (!cible) continue;
-    journaliserAnimationCombat(duel, { type: 'projectile-combat', variante,
+    journaliserAnimationCombat(duel, { type: 'projectile-combat', variante, ...details,
       source: { type: 'creature', cote, entiteId }, cible });
   }
 }
@@ -4906,6 +4916,10 @@ export function rpgResoudreRenfortChoisi(duel, cote, index = null) {
     projectilesActivation(duel, cote, entite.id, 'reanimation',
       [{ type: 'creature', cote, entiteId: entite.id }]);
   }
+  if (!effet.reanimation && attente.origine === 'activation') {
+    projectilesActivation(duel, cote, entite.id, 'portail-jeton',
+      [{ type: 'creature', cote, entiteId: entite.id }]);
+  }
   journaliserArriveeCreature(duel, cote, entite, 'renfort-choisi');
   duel.log.push(`${carteSource.name} invoque spécialement ${carte.name}.`);
   if (effet.bouclierRenfort) {
@@ -5453,7 +5467,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
       const indicesCreatures = [];
       for (let i = 0; i < cimetiereAdv.length; i += 1) {
         const carte = cardById(cimetiereAdv[i]);
-        if (carte && carte.type === 'creature') indicesCreatures.push(i);
+        if (carte?.kind === 'creature') indicesCreatures.push(i);
       }
       if (indicesCreatures.length === 0) {
         duel.log.push(`Aucune créature dans le cimetière adverse à exiler.`);
@@ -8166,6 +8180,7 @@ export function rpgActiverEffetReponse(duel, cote, entiteId, { reprendre = true,
       (duel[cote].bonusTemporaires ??= []).push({ entiteId, atk: 0, def: bonus, pvDelta: bonus, tour: duel.tour });
       duel.log.push(`${entite.name} redirige l’attaque sur lui et gagne +0/+${bonus} jusqu’à la fin du tour.`);
       journaliserAnimationCombat(duel, { type: 'blocage', cible: { type: 'creature', cote, entiteId } });
+      projectilesActivation(duel, cote, entiteId, 'interception', [{ type: 'creature', cote, entiteId }]);
       rpgActionsEtat(duel);
       return { ok: true, reponseAttaque: true, redirection: true, cibleId, cibleOriginaleId, carteId: carteReponse.id };
     }
