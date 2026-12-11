@@ -36,7 +36,7 @@ function cycle(d,side) {
 
 test('Tarek : trois formes et trois illustrations distinctes, une seule carte de collection', () => {
  const c=cardById(ID);
- assert.equal(c.cost,5);assert.equal(c.arrivee,undefined);
+ assert.equal(c.cost,3);assert.equal(c.arrivee,undefined);
  assert.equal(RPG_DUEL_CARDS.filter(c=>c.id===ID).length,1);
  assert.deepEqual(c.evolution.niveaux.map(f=>[f.atk,f.def]),[[2,3],[3,4],[4,5]]);
  const arts=[1,2,3].map(niveauEvolution=>cardArtEntite({carteId:ID,niveauEvolution}));

@@ -1953,7 +1953,7 @@ export const RPG_HERO_CARDS = [
     name: 'TAREK',
     role: 'Le Porteur',
     element: 'sable',
-    cost: 5,
+    cost: 3,
     atk: 2,
     def: 3,
     rarity: 'mythique',
