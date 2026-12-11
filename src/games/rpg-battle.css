@@ -17565,13 +17565,3 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
     width: 24px; height: 24px;
   }
 }
-
-.rpg-evolution-niveau { display: block; margin-top: .25rem; font-size: .72em; color: #e2bd7c; letter-spacing: .04em; }
-
-.rpg-card__niveau-evolution {
-  position: absolute; left: 50%; top: 6px; transform: translateX(-50%);
-  z-index: 7; padding: 2px 5px; border: 1px solid #bd985c;
-  border-radius: 5px; background: #181116e8; color: #f3d295;
-  font-size: 10px; font-weight: 700; line-height: 1.2; white-space: nowrap;
-  pointer-events: none;
-}

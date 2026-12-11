@@ -32,7 +32,7 @@ test('Ounès : trois peintures chargées et niveaux/mots-clés corrects dans les
     return {niveau:el.querySelector('.rpg-evolution-niveau').textContent,src:image.src,chargee:image.complete&&image.naturalWidth===768,mots:[...el.querySelectorAll('.rpg-hover-card-preview__face [data-effet]')].map(e=>e.dataset.effet).sort(),activation:Boolean(el.querySelector('.rpg-hover-card-preview__face .rpg-eclair-activation')),texte:el.textContent};
    }));
    for(let i=0;i<3;i++){
-    assert.equal(formes[i].niveau,`Niveau ${i+1}/3`);assert.ok(formes[i].chargee,formes[i].src);
+    assert.equal(formes[i].niveau,`Niv. ${i+1}`);assert.ok(formes[i].chargee,formes[i].src);
     assert.match(formes[i].src,new RegExp(`ounes-le-berger-des-ames${i?'-niveau-'+(i+1):''}\\.jpg`));
    }
    assert.equal(new Set(formes.map(f=>f.src)).size,3);

@@ -188,7 +188,7 @@ test('le coût reste affiché sur le plateau, au doigt comme à la souris', () =
 test('les effets de la main commencent en haut sur les deux formats', () => {
   for (const touch of [false, true]) {
     const { colonne } = mesurer(touch, CARTE_MAIN);
-    assert.equal(colonne.top, 'var(--rpg-card-element-marker-top, 5%)');
+    assert.equal(colonne.top, 'var(--rpg-hand-effects-top, 2%)');
   }
 });
 
