@@ -1,3 +1,4 @@
+import RpgFailleSpatiale from './RpgFailleSpatiale.jsx';
 import useRpgTracesDragon from './useRpgTracesDragon.js';
 import { rpgEstEffetReponse } from './rpgEffetReponse.js';
 import { rpgCarteEvolution } from './rpgEvolution.js';
@@ -10650,8 +10651,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
      du moteur et le choix de l'IA lisent la même règle — protection contre la
      couleur de l'effet, seuil de coût, site indestructible, arme à briser.
      `null` quand l'effet ne désigne personne (le camp, un sorcier, la main). */
+  const sourceActivationEntite = duel.joueur.creatures.find(e => e.id === activationEnCours);
   const sourceActivationCarte = activationEnCours
-    ? cardById(duel.joueur.creatures.find((entite) => entite.id === activationEnCours)?.carteId) : null;
+    ? rpgCarteEvolution(cardById(sourceActivationEntite?.carteId), sourceActivationEntite) : null;
+  const activationFaille = sourceActivationCarte?.activation?.effet?.type === 'teleportation-frappe';
   const activationDuel = sourceActivationCarte?.activation?.effet?.type === 'combat'
     && sourceActivationCarte.activation.effet.sourceCible === 'creature-amie';
   const idsCiblesActivation = activationEnCours
@@ -13116,7 +13119,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       force();
       return;
     }
-    const activation = cardById(entite.carteId)?.activation;
+    const activation = rpgCarteEvolution(cardById(entite.carteId), entite)?.activation;
     const formeZone = !duel.moba && zoneFormeCarte(activation?.zoneCarteId ?? activation?.sortAssocie);
     if (formeZone) {
       if (!rpgPeutActiverCapacite(duel, 'joueur', entite.id) || zoneSortEnCours) {
@@ -13335,6 +13338,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     }
     if (menuEffetEntiteId === entite.id) setMenuEffetEntiteId(null);
     if (activationEnCours) {
+      if (activationFaille && entite.id === activationEnCours) { setActivationEnCours(null); jouerSfx('annuler'); force(); return; }
       resoudreActivation(entite);
       return;
     }
@@ -14874,7 +14878,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                 classe: 'rpg-target-prompt',
               ciblageVisuel: true,
                 ...(sourceActivationCarte?.activation?.effet?.ouSorcier ? { action: { label: 'Me soigner', onClick: () => { const sourceId = activationEnCours; setActivationEnCours(null); executerActivation(sourceId, 'sorcier'); } } } : {}),
-                texte: sourceActivationCarte?.activation?.effet?.ouSorcier ? 'Choisissez une créature alliée ou votre sorcier à soigner' : activationDuel
+                texte: activationFaille ? 'Choisissez une case vide légale : téléportation puis frappe dans sa colonne' : sourceActivationCarte?.activation?.effet?.ouSorcier ? 'Choisissez une créature alliée ou votre sorcier à soigner' : activationDuel
                   ? (championActivationId ? 'Choisissez la créature adverse à affronter' : 'Choisissez votre champion pour le défi')
                   : sourceActivationCarte?.activation?.effet?.choixDegats
                     ? (championActivationId ? 'Choisissez une seconde cible pour 2 dégâts chacune, ou retouchez la première pour 4 dégâts' : 'Choisissez une créature adverse pour Feux de kitsune')
@@ -15597,11 +15601,11 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
               cote="joueur"
               maximum={champMax(duel)}
               deuxLignes={lignesActives(duel)}
-              choixEmplacement={Boolean(poseEnCours)}
-              casesPoseLegales={poseEnCours ? casesLibresJoueur(cardById(poseEnCours.carteId)) : null}
+              choixEmplacement={Boolean(poseEnCours || activationFaille)}
+              casesPoseLegales={activationFaille ? [...(idsCiblesActivation ?? [])].map(id => Number(id.slice(7))) : poseEnCours ? casesLibresJoueur(cardById(poseEnCours.carteId)) : null}
               ligneChoisissable={poseEnCours ? ligneChoisissable(poseEnCours.carteId) : null}
-              nomCartePose={poseEnCours ? cardById(poseEnCours.carteId)?.name ?? null : null}
-              onChoisirEmplacement={choisirEmplacement}
+              nomCartePose={activationFaille ? 'le Capitaine — téléportation' : poseEnCours ? cardById(poseEnCours.carteId)?.name ?? null : null}
+              onChoisirEmplacement={activationFaille ? (index) => { const sourceId = activationEnCours; setActivationEnCours(null); executerActivation(sourceId, `faille:${index}`); } : choisirEmplacement}
               emplacementSurvole={emplacementSurvole}
               zoneSort={zoneSortEnCours ? { cases: casesZoneSort('joueur') } : null}
               onChoisirZone={zoneSortEnCours ? (index) => choisirZoneSort('joueur', index) : null}
@@ -15881,6 +15885,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         {sortsZoneVisibles.map(effet => <RpgSortZoneFx key={effet.id} effet={effet} />)}
         {fauchagesVisibles.map((effet) => <RpgFauchageArc key={effet.id} effet={effet} />)}
 
+        <RpgFailleSpatiale duel={duel} surfaceRef={tableRef} />
         {projectilesVisibles.map((tir) => <RpgProjectileCombat key={tir.id} tir={tir} />)}
 
         {/* Ténèbres : le fil de sable du Tribut, de la créature à la plaque qui paye. */}

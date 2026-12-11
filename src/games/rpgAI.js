@@ -1,3 +1,4 @@
+import { rpgCarteEvolution } from './rpgEvolution.js';
 import { rpgDansColonneSource } from './rpgColonneSource.js';
 import { rpgValeurEconomieIA, rpgBonusSourceOrIA, rpgValeurGrosseCreatureIA } from './rpgEconomieIA.js';
 import { estEtourdie } from './rpgEtourdissement.js';
@@ -2891,11 +2892,19 @@ export function choisirActivationIA(duel, cote, options = {}) {
   const { profil = rpgProfilIA(duel?.[cote]?.ia), rng = Math.random } = options;
   const adv = autre(cote);
   for (const entite of duel[cote].creatures) {
-    const carte = duelCardById(entite.carteId);
+    const carte = rpgCarteEvolution(duelCardById(entite.carteId), entite);
     const activation = carte?.activation;
     if (!activation?.effet) continue;
     if (!moteur.rpgPeutActiverCapacite(duel, cote, entite.id)) continue;
     const effet = activation.effet;
+    if (effet.type === 'teleportation-frappe') {
+      const destination = (moteur.rpgCiblesActivationLegales(duel, cote, entite.id) ?? [])
+        .map(cibleId => ({ cibleId, cible: moteur.rpgPremiereCibleFaille(duel, cote, Number(cibleId.slice(7))) }))
+        .filter(c => c.cible && !c.cible.infiltration)
+        .sort((a, b) => valeurEntite(b.cible) - valeurEntite(a.cible))[0];
+      if (destination) return { entiteId: entite.id, cibleId: destination.cibleId };
+      continue;
+    }
     const montant = Math.max(0, Number(effet.selonAttaque ? entite.atk : effet.amount) || 0);
     if (effet.type === 'destruction-site-legendaire') {
       const legales = new Set(moteur.rpgCiblesActivationLegales(duel, cote, entite.id) ?? []);

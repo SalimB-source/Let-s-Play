@@ -1,3 +1,4 @@
+import { rpgCarteEvolution } from './rpgEvolution.js';
 import { rpgDansColonneSource } from './rpgColonneSource.js';
 import { rpgValeurEconomieIA, rpgValeurGrosseCreatureIA } from './rpgEconomieIA.js';
 import { estEtourdie } from './rpgEtourdissement.js';
@@ -12,7 +13,7 @@ import { limiteInvocationMoba, limiteTourSite } from './rpgInvocation.js';
 import { mobaVieMaxPourCamp, mobaVoiesCombat, mobaPartageVoie, mobaVoieJouable } from './rpgMoba.js';
 import { rpgMobaCiblesIndividuelles } from './rpgMobaAttaqueIndividuelle.js';
 import { choisirCouleurManaIA, rpgCombinaisonsSacrificesIA } from './rpgAI.js';
-import { rpgPeutAttaquer, rpgPeutBloquerAttaquant, rpgEstProtegee, rpgReglerHasard, rpgFinDeTour, rpgChoisirCouleurMana, rpgAvecCompteurEntitesIsole, rpgChanceEsquive } from './rpgDuel.js';
+import { rpgPremiereCibleFaille, rpgPeutAttaquer, rpgPeutBloquerAttaquant, rpgEstProtegee, rpgReglerHasard, rpgFinDeTour, rpgChoisirCouleurMana, rpgAvecCompteurEntitesIsole, rpgChanceEsquive } from './rpgDuel.js';
 import {
   MOBA_ARMES, MOBA_ARRIVEES_ALLIEES, MOBA_ARRIVEES_NEUTRES, MOBA_MAGIES_ALLIEES, MOBA_MAGIES_CIBLEES, MOBA_MAGIES_ESSAI, MOBA_MAGIES_SPATIALES,
   MOBA_CONTRESORTS, MOBA_MAGIES_IMMEDIATES, MOBA_MAGIES_REANIMATION, MOBA_MAGIES_PRIX, MOBA_MAGIES_SOINS, MOBA_MAGIES_TRANSFERT, MOBA_MAGIES_VOIES,
@@ -49,6 +50,13 @@ export function rpgMobaChoisirActivationIA(duel, side = 'sorcier') {
     for (const choix of rpgMobaChoixActivation(duel, side, source.id)) {
       const cible = [...duel.joueur.creatures, ...duel.sorcier.creatures].find(e => e.id === choix.cibleId);
       let score = 0;
+      if (rpgCarteEvolution(cardById(source.carteId), source)?.activation?.effet?.type === 'teleportation-frappe') {
+        const cibleFaille = rpgPremiereCibleFaille(duel, side, Number(choix.cibleId.slice(7)));
+        if (!cibleFaille || cibleFaille.infiltration || cibleFaille.bouclier || cibleFaille.bouclierLumiere) continue;
+        score = Math.min(source.atk, cibleFaille.pv) + (cibleFaille.pv <= source.atk ? valeurCreature(cibleFaille) : 0);
+        if (score > (meilleur?.score ?? 0)) meilleur = { sourceId: source.id, choix, score };
+        continue;
+      }
       if (cardById(source.carteId)?.activation?.effet?.ouSorcier) {
         if (choix.cibleId === 'sorcier') {
           const voie = duel.moba.lanes.find(v => v.id === choix.voieSoin);

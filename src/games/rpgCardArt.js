@@ -231,7 +231,7 @@ const CARD_ART_CACHE_VERSIONS = {
   'negociant-des-ranscons': 'sable-souls-desore-v3',
   'mousse-des-galiotes': 'sable-souls-desore-v3',
   'mousse-des-galiotes-niveau-2': 'mousse-capitaine-evolution-v1',
-  'mousse-des-galiotes-niveau-3': 'capitaine-duel-epique-v2',
+  'mousse-des-galiotes-niveau-3': 'capitaine-faille-bleue-v3',
   'rais-de-la-galiote': 'sable-souls-desore-v3',
   'tiziri-du-djurdjura': 'sable-souls-desore-v3',
   'amani-des-ksour': 'sable-souls-desore-v3',
