@@ -68,6 +68,9 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', '
     const combat = JSON.stringify(d.combatDeclare), pv = a.pv;
     const r = activer(d, mode, side, s, c.id);
     assert.ok(r.ok, JSON.stringify(r)); assert.equal(c.pv, 7); assert.equal(a.pv, pv);
+    const orbes = d.combatAnimations.filter(e => e.type === 'projectile-combat' && e.variante === 'orbe-chaos');
+    assert.equal(orbes.length, 1, 'un orbe par réponse réussie, y compris IA et PvP');
+    assert.equal(orbes[0].source.entiteId, s.id); assert.equal(orbes[0].cible.entiteId, c.id);
     assert.equal(JSON.stringify(d.combatDeclare), combat);
     assert.equal(rpgEffetsReponseDisponibles(d, side).length, 0);
     assert.equal(activer(d, mode, side, s, a.id).ok, false);
@@ -87,6 +90,7 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', '
   test(`${mode} ${side} : cibles falsifiées/infiltrées refusées sans consommation`, () => {
     const { d, s, a, c } = scene(mode, side); c.infiltration = true;
     for (const id of [null, 'inconnu', s.id, c.id]) assert.equal(activer(d, mode, side, s, id).ok, false);
+    assert.equal((d.combatAnimations ?? []).filter(e => e.variante === 'orbe-chaos').length, 0, 'pas de tir sur un refus');
     assert.ok(!d[side].creatures.find(e => e.id === s.id).activationUtiliseeMatch);
     assert.ok(activer(d, mode, side, s, a.id).ok);
   });

@@ -8169,7 +8169,8 @@ export function rpgActiverEffetReponse(duel, cote, entiteId, { reprendre = true,
       rpgActionsEtat(duel);
       return { ok: true, reponseAttaque: true, redirection: true, cibleId, cibleOriginaleId, carteId: carteReponse.id };
     }
-    projectilesActivation(duel, cote, entiteId, 'degats', [{ type: 'creature', cote: autre(cote), entiteId: cibleId }]);
+    projectilesActivation(duel, cote, entiteId, carteReponse.id === 'archonte-du-sablier-noir' ? 'orbe-chaos' : 'degats',
+      [{ type: 'creature', cote: autre(cote), entiteId: cibleId }]);
     appliquer(duel, cote, activation.effet, cibleId, entiteId, cardColors(carteReponse), 'effet-creature', carteReponse.id,
       autre(cote), { ciblageActivation: true, activationAssociee: true, toutesVoies: true });
     rpgActionsEtat(duel);

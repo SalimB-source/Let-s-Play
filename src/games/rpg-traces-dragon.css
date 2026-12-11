@@ -1,0 +1,35 @@
+/* Empreinte au sol uniquement : aucune peinture, statistique ou cible modifiée. */
+.rpg-traces-dragon {
+  --dragon-couleur: #ffd17b;
+  --dragon-coeur: #fff4c9;
+  position: absolute;
+  z-index: 2;
+  width: var(--dragon-largeur);
+  aspect-ratio: 1.6;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  isolation: isolate;
+  animation: rpg-dragon-effacement calc(2.6s * var(--rpg-anim-scale, 1)) ease-out both;
+}
+.rpg-traces-dragon--braise { --dragon-couleur: #ff521d; --dragon-coeur: #ffe9a0; }
+.rpg-traces-dragon--neige { --dragon-couleur: #55bfff; --dragon-coeur: #e6ffff; }
+.rpg-traces-dragon--eau { --dragon-couleur: #169bea; --dragon-coeur: #9cfff1; }
+.rpg-traces-dragon--tenebres { --dragon-couleur: #913dff; --dragon-coeur: #e8b8ff; }
+.rpg-traces-dragon__traits { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--dragon-coeur); stroke-width: 1.2; filter: drop-shadow(0 0 3px var(--dragon-couleur)) drop-shadow(0 0 6px var(--dragon-couleur)); }
+.rpg-traces-dragon__traits path { stroke-dasharray: 100; animation: rpg-dragon-traits calc(.65s * var(--rpg-anim-scale, 1)) ease-out both; animation-delay: calc(var(--dragon-delai) * var(--rpg-anim-scale, 1)); }
+.rpg-traces-dragon--braise .rpg-traces-dragon__traits { stroke-width: 1.8; }
+.rpg-traces-dragon--neige .rpg-traces-dragon__traits { stroke-width: 1; }
+.rpg-traces-dragon--eau .rpg-traces-dragon__traits { stroke-linecap: round; opacity: .7; }
+.rpg-traces-dragon--sable .rpg-traces-dragon__traits { stroke-dasharray: 3 2; }
+.rpg-traces-dragon__onde { position: absolute; inset: 22% 15%; border: 2px solid var(--dragon-couleur); border-radius: 50%; box-shadow: 0 0 12px var(--dragon-couleur), inset 0 0 8px var(--dragon-couleur); animation: rpg-dragon-onde calc(1.5s * var(--rpg-anim-scale, 1)) ease-out both; }
+.rpg-traces-dragon--eau .rpg-traces-dragon__onde { border-width: 4px; outline: 1px solid var(--dragon-coeur); outline-offset: 9px; }
+.rpg-traces-dragon__grain { position: absolute; left: 50%; top: 50%; width: 4px; height: 7px; background: var(--dragon-coeur); border-radius: 50%; box-shadow: 0 0 8px var(--dragon-couleur); transform: rotate(var(--dragon-angle)); animation: rpg-dragon-grains calc(1.6s * var(--rpg-anim-scale, 1)) ease-out both; animation-delay: calc(var(--dragon-delai) * var(--rpg-anim-scale, 1)); }
+.rpg-traces-dragon--neige .rpg-traces-dragon__grain { width: 5px; height: 14px; border-radius: 0; clip-path: polygon(50% 0, 100% 70%, 50% 100%, 0 70%); }
+.rpg-traces-dragon--braise .rpg-traces-dragon__grain { height: 12px; border-radius: 70% 20% 60% 30%; background: linear-gradient(#fff9d2, #ff9d24, #d72e08); }
+.rpg-traces-dragon--tenebres .rpg-traces-dragon__grain { width: 13px; height: 13px; background: #6b1ab9; filter: blur(3px); }
+@keyframes rpg-dragon-traits { from { stroke-dashoffset: 100; opacity: 0; } 20% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes rpg-dragon-onde { from { transform: scale(.15); opacity: 0; } 18% { opacity: .9; } to { transform: scale(1.55); opacity: 0; } }
+@keyframes rpg-dragon-grains { from { transform: rotate(var(--dragon-angle)) translateX(12px) scale(.3); opacity: 0; } 20% { opacity: 1; } to { transform: rotate(var(--dragon-angle)) translateX(95px) scale(.15); opacity: 0; } }
+@keyframes rpg-dragon-effacement { 0% { opacity: 0; } 12%, 48% { opacity: .95; } 100% { opacity: 0; } }
+.is-reduced .rpg-traces-dragon { display: none; }
+@media (prefers-reduced-motion: reduce) { .rpg-traces-dragon { display: none; } }
