@@ -748,6 +748,19 @@ export const RPG_CREATURE_CARDS = [
     flavor: 'Sous son pas, les empires redeviennent poussière.',
   },
   {
+    id: 'aksil-le-rempart-des-ergs', name: 'Aksil, le Rempart des ergs',
+    element: 'sable', cost: 3, atk: 1, def: 4, rarity: 'rare',
+    typeLine: 'Créature — Humain · Guerrier amazigh', art: 'aksil-le-rempart-des-ergs',
+    defenseur: true,
+    evolution: { niveaux: [
+      { atk: 1, def: 4, art: 'aksil-le-rempart-des-ergs', defenseur: true },
+      { atk: 2, def: 5, art: 'aksil-le-rempart-des-ergs-niveau-2', defenseur: true, contreAttaque: true },
+      { atk: 4, def: 5, art: 'aksil-le-rempart-des-ergs-niveau-3', defenseur: false, contreAttaque: true, overkill: true, soinCompletEvolution: true },
+    ] },
+    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : 1/4 et Défenseur. Niveau 2 : 2/5, Défenseur et Contre-attaque. Niveau 3 : 4/5, Contre-attaque et Overkill ; perd Défenseur et se soigne entièrement une seule fois en atteignant ce niveau.',
+    flavor: 'Il fut le rempart. Il devient la tempête qui le dépasse.',
+  },
+  {
     id: 'chasseur-des-epreuves', name: 'Chasseur des épreuves',
     element: 'sable', cost: 4, atk: 3, def: 3, rarity: 'rare',
     typeLine: 'Créature — Humain · Chasseur', art: 'chasseur-des-epreuves',

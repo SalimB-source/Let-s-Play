@@ -2902,9 +2902,9 @@ function retirerArme(duel, cote, entite) {
     || (entite.coupRapideTemporaire ?? 0) > 0
     || (entite.armes ?? []).some((id) => Boolean(magieById(id)?.effet?.coupRapide));
   if (carteArme.donne?.volDeVie) recalculerVolDeVie(entite);
-  if (carteArme.donne?.overkill) entite.overkill = Boolean(duelCardById(entite.carteId)?.overkill)
+  if (carteArme.donne?.overkill) entite.overkill = Boolean(rpgFormeEvolution(duelCardById(entite.carteId), entite)?.overkill ?? duelCardById(entite.carteId)?.overkill)
     || Boolean(gainsFurieActifs(duel, entite)?.overkill) || (Number(entite.overkillTemporaire) || 0) > 0;
-  if (carteArme.donne?.contreAttaque) entite.contreAttaque = Boolean(duelCardById(entite.carteId)?.contreAttaque);
+  if (carteArme.donne?.contreAttaque) entite.contreAttaque = Boolean(rpgFormeEvolution(duelCardById(entite.carteId), entite)?.contreAttaque ?? duelCardById(entite.carteId)?.contreAttaque);
   // Le crochet rendu, le coût du porteur retombe à son imprimé.
   if (carteArme.coutPorteur) {
     entite.coutBonusArme = Math.max(0, (Number(entite.coutBonusArme) || 0) - carteArme.coutPorteur);
@@ -4152,7 +4152,7 @@ function annulerBonusTemporaires(duel, tourFerme) {
           0,
           (entite.overkillTemporaire ?? entry.overkill) - entry.overkill,
         );
-        entite.overkill = Boolean(duelCardById(entite.carteId)?.overkill)
+        entite.overkill = Boolean(rpgFormeEvolution(duelCardById(entite.carteId), entite)?.overkill ?? duelCardById(entite.carteId)?.overkill)
           || Boolean(armeCarteDe(entite)?.donne?.overkill)
           || entite.overkillTemporaire > 0
           // L'Overkill prêté par la Furie (le Maître du marteau) ne part pas
@@ -12151,6 +12151,15 @@ function commencerNouveauTour(duel) {
   }
   for (const entite of duel[duel.tour].creatures) {
     if (!rpgAvancerEvolution(duelCardById(entite.carteId), entite)) continue;
+    // Déclenché uniquement par une transition réussie, jamais aux tours
+    // suivants au niveau maximum. Comme tout soin, respecte brûlure et armure.
+    if (rpgFormeEvolution(duelCardById(entite.carteId), entite)?.soinCompletEvolution && !entite.brulure) {
+      const avant = entite.pv;
+      entite.pv = Math.max(avant, plafondSoinCreature(entite, entite.pvMax));
+      entite.def = Math.max(entite.def, entite.pv);
+      journaliserSoin(duel, duel.tour, entite.pv - avant, entite.id);
+      synchroniserFurieEntite(duel, entite);
+    }
     recalculerCoupCritique(entite);
     duel.log.push(`${entite.name} évolue au niveau ${entite.niveauEvolution}.`);
   }

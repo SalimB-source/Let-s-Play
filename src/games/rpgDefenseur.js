@@ -1,3 +1,4 @@
+import { rpgFormeEvolution } from './rpgEvolution.js';
 import { positionDe } from './rpgChamp.js';
 import { mobaPartageVoie } from './rpgMoba.js';
 import { possedeClairvoyance, peutViserEnCombat } from './rpgClairvoyance.js';
@@ -32,10 +33,12 @@ export function estDefenseur(entite) {
   if (cartesSansDefenseurImprime.has(entite?.carteId ?? entite?.id)) {
     return Boolean(entite.defenseurAccorde || entite.prioriteAttaqueRapide);
   }
+  const carte = entite?.carteId && duelCardById(entite.carteId);
+  const defenseurImprime = rpgFormeEvolution(carte, entite)?.defenseur ?? carte?.defenseur;
   return Boolean(entite?.defenseur || entite?.defenseurAccorde || entite?.prioriteAttaqueRapide || entite?.provocation
     // Une sauvegarde antérieure peut contenir un ancien instantané de la
     // carte : ses capacités imprimées actuelles restent applicables.
-    || (entite?.carteId && duelCardById(entite.carteId)?.defenseur));
+    || defenseurImprime);
 }
 
 /** Un Défenseur À distance derrière une mêlée ne provoque pas. La créature
