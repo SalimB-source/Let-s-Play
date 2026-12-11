@@ -52,6 +52,7 @@ test('Mousse : coût 1, progression de noms/stats, trois scènes et une identit�
   assert.equal(cardArtSurTable(e).src,cardArtEntite(e));
  }
  assert.equal(new Set(images).size,3);assert.equal(new Set(urls).size,3);
+ assert.match(urls[2],/mousse-des-galiotes-niveau-3\.jpg\?v=capitaine-duel-epique-v2$/);
  assert.match(urls[0],/mousse-des-galiotes\.jpg\?v=sable-souls-desore-v3$/);
 });
 for(const moba of [false,true])for(const side of ['joueur','sorcier']) {

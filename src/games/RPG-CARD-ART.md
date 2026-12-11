@@ -2121,8 +2121,10 @@ une seule fois par présence : monter de niveau ne recharge pas l'activation.
 
 Deux nouvelles scènes gardent la même identité à des âges différents :
 `mousse-des-galiotes-niveau-2.jpg` montre le matelot réparant une voile dans
-la mâture ; `mousse-des-galiotes-niveau-3.jpg` montre le capitaine à sa table
-à cartes. Révision `mousse-capitaine-evolution-v1`, format 768 × 960.
+la mâture ; `mousse-des-galiotes-niveau-3.jpg` montre le capitaine en plein
+duel au sabre sur le pont, manteau au vent, lames croisées sous une lumière
+dramatique et embruns. La scène épique remplace la table à cartes. Révision
+N2 `mousse-capitaine-evolution-v1`, N3 `capitaine-duel-epique-v2`, format 768 × 960.
 Le nom de l'entité change avec son niveau, dans les journaux, les vues PvP
 et les aperçus ouverts ; le retour en main ou la prochaine présence après
 une mort recommence au niveau 1, sans ajouter de nouvelle carte à collectionner.
