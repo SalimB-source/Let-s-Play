@@ -286,6 +286,8 @@ const CARD_ART_CACHE_VERSIONS = {
   // archère au sommet d’une tour, une flèche électrique encochée, et donc
   // une révision dédiée.
   feriel: 'braise-souls-cendres-v3',
+  'feriel-niveau-2': 'feriel-verre-evolution-v1',
+  'feriel-niveau-3': 'feriel-verre-evolution-v1',
 
 
 

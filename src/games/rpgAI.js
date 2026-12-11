@@ -2985,7 +2985,7 @@ export function choisirActivationIA(duel, cote, options = {}) {
       continue;
     }
     if (effet.choixDegats) {
-      const legales = new Set(moteur.rpgCiblesActivationLegales(duel, cote, entite.id) ?? []);
+      const legales = new Set(moteur.rpgCiblesActivationLegales(duel, cote, entite.id, { plusieursCibles: true }) ?? []);
       const faibles = duel[adv].creatures.filter(c => legales.has(c.id) && c.pv > 0 && c.pv <= 2
         && !moteur.rpgBouclierEstActif(c)).sort((a, b) => valeurEntite(b) - valeurEntite(a));
       if (faibles.length >= 2) return { entiteId: entite.id, cibleId: faibles[0].id, cibleSecondaireId: faibles[1].id };

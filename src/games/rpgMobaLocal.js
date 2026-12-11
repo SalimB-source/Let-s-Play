@@ -956,10 +956,11 @@ export function rpgMobaChoixActivation(duel, side, sourceId) {
     && enJeu(duel.joueur.creatures.includes(e) ? 'joueur' : 'sorcier', e)).map(c => ({ cibleId: c.id }));
   if (effet.choixDegats) {
     const adv = side === 'joueur' ? 'sorcier' : 'joueur';
-    const ennemis = duel[adv].creatures.filter(e => cibles.has(e.id) && enJeu(adv, e)
+    const ciblesMultiples = new Set(rpgCiblesActivationLegales(duel, side, sourceId, { plusieursCibles: true }) ?? []);
+    const ennemis = duel[adv].creatures.filter(e => ciblesMultiples.has(e.id) && enJeu(adv, e)
       && mobaPartageVoie(duel.moba, source.mobaLane, e.mobaLane));
     return ennemis.flatMap((cible, index) => [
-      { cibleId: cible.id },
+      ...(cibles.has(cible.id) ? [{ cibleId: cible.id }] : []),
       ...ennemis.slice(index + 1).filter(secondaire => mobaPartageVoie(duel.moba, cible.mobaLane, secondaire.mobaLane))
         .map(secondaire => ({ cibleId: cible.id, cibleSecondaireId: secondaire.id })),
     ]);
