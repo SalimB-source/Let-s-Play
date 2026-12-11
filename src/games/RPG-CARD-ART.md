@@ -2093,3 +2093,20 @@ rangée), puis aux autres emplacements libres autorisés si nécessaire.
 Aucune créature existante n'est déplacée ; le champ plein limite le nombre
 réellement invoqué. En Conquête, les emplacements et voies sont synchronisés,
 les voies fermées exclues et l'aura ne traverse pas les frontières de voies.
+
+### Salem — jeunesse et évolution en trois niveaux
+
+Salem garde son identité de collection et son illustration historique
+`salem.jpg` au niveau 3. Son coût est désormais 2. Le niveau 1 utilise
+`salem-niveau-1.jpg` : Salem jeune adulte, visage imberbe, apprenti agenouillé
+près d'une citerne, découvrant une résonance dans l'eau. Le niveau 2 utilise
+`salem-niveau-2.jpg` : barbe légère, descente d'un escalier brisé avec son
+journal ouvert et son bâton à clochette. Même identité, poses et actions
+distinctes ; nouvelles faces en 768 × 960, cache
+`salem-evolution-jeunesse-v1`.
+
+Progression 1/2 → 2/3 → 3/4 au début des tours du contrôleur, jusqu'au niveau 3.
+Rapidité, Attaque ciblée et Le Sondeur sont conservés à tous les niveaux.
+L'évolution ne réarme pas Le Sondeur : une seule utilisation par présence,
+1 dégât à chaque créature adverse et 1 PV soigné à chaque créature alliée.
+Aucune invocation de chiens : cet effet reste propre à Tarek.
