@@ -33,7 +33,7 @@ export const RPG_ASCENSION_CARDS = Object.freeze([
     overkill: true, bouclierInitial: true, furie: 4, fauchage: true,
     ascension: Object.freeze({ nombre: 2, type: 'viking', typeLabel: 'Viking', coutTotal: 8, materiaux: Object.freeze([Object.freeze({ carteId: 'berserk-des-trois-hivers' }), Object.freeze({ carteId: 'jarl-au-marteau-de-guerre' })]) }),
     typeLine: 'Créature d’Ascension — Jarl · Viking',
-    text: 'Ascension — Berserk des trois hivers + Jarl au marteau de guerre. Coût total : 8. Overkill. Bouclier. Furie 4. Fauchage — Quand il frappe une créature, il inflige aussi la moitié des dégâts, arrondie à l’inférieur, aux créatures adverses adjacentes à la cible.',
+    text: 'Ascension — Berserk des trois hivers + Jarl au marteau de guerre. Coût total : 8. Overkill. Bouclier. Furie 4. Fauchage — Quand il frappe une créature, il inflige aussi la moitié des dégâts, arrondie à l’inférieur, aux créatures adverses adjacentes à la cible sur la même rangée uniquement.',
     flavor: 'Le dernier mur n’est pas fait de pierre.',
   }),
   Object.freeze({
