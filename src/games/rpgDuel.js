@@ -1158,6 +1158,7 @@ export function rpgPeutActiverCapacite(duel, cote, entiteId) {
   if (entite.activationUtiliseeMatch || entite.activationUtiliseeCeTour) return false;
   if (activation.effet?.type === 'degats' && activation.cible !== 'aucune' && !activation.effet?.choixDegats && !rpgCiblesActivationLegales(duel, cote, entiteId)?.length) return false;
   if (entite.carteId === 'sonneur-fele' && !rpgCiblesActivationLegales(duel, cote, entiteId)?.length) return false;
+  if (activation.effet?.type === 'exil' && !rpgCiblesActivationLegales(duel, cote, entiteId)?.length) return false;
   if (activation.effet?.type === 'destruction-arme' && !rpgCiblesActivationLegales(duel, cote, entiteId)?.length) return false;
   if (activation.effet?.type === 'destruction-site-legendaire' && !rpgCiblesActivationLegales(duel, cote, entiteId)?.length) return false;
   if (activation.effet?.type === 'equiper-cimetiere' && (!duel[cote].cimetiere.some((id) => !equipementRetire(id) && carteEstArme(cardById(id))) || !rpgCiblesActivationLegales(duel, cote, entiteId)?.length)) return false;
@@ -1185,6 +1186,7 @@ export function rpgCiblesActivationLegales(duel, cote, entiteId, { plusieursCibl
   const carte = entite ? duelCardById(entite.carteId) : null;
   const activation = carte?.activation;
   if (!activation || activation.cible === 'aucune') return null;
+  if (activation.niveauMinimum > rpgNiveauEvolution(carte, entite)) return [];
   const couleur = activation.couleur ?? carte.element;
   const effet = activation.effet ?? {};
   const camps = ['creature-amie', 'creature-amie-ou-sorcier'].includes(activation.cible) ? [cote]
@@ -1199,6 +1201,7 @@ export function rpgCiblesActivationLegales(duel, cote, entiteId, { plusieursCibl
         continue;
       }
       if (!cibleActivationRespecteRestrictions(candidate, effet)) continue;
+      if (effet.colonneSource && !rpgDansColonneSource(duel, entite, cote, candidate, camp)) continue;
       if (effet.etourdissement && estSite(candidate)) continue;
       if ((effet.type === 'degats' || effet.zoneAttaque || effet.porteeMelee) && !plusieursCibles && !cibleDegatsActivationAccessible(duel, cote, entite, camp, candidate, effet)) continue;
       if (rpgEstProtegee(candidate, couleur) || rpgEstProtegeeDesSorts(candidate, couleur, 'effet-creature')) continue;
@@ -1439,6 +1442,13 @@ function resoudreActivationPayeeAvecRegles(duel, cote, carteId, entiteId, cibleI
       || (activation.effet.zoneAttaque && (!entite || estEtourdie(entite)))
       || !cibleDegatsActivationAccessible(duel, cote, entite ?? sourceActivation, cibleCamp, cible, activation.effet))) {
     duel.log.push(`La cible de ${carte.name} n’est plus admissible : l’effet se dissipe.`);
+    return { ok: true, dissipe: true };
+  }
+  if (activation.effet?.colonneSource && !sansCible
+    && ((activation.effet.adversaireSeulement && cibleCamp === cote) || !cibleActivationRespecteRestrictions(cible, activation.effet)
+      || !cibleRespecteCoutMax({ effet: activation.effet }, cible)
+      || !rpgDansColonneSource(duel, entite ?? sourceActivation, cote, cible, cibleCamp))) {
+    duel.log.push(`La cible de ${carte.name} n’est plus admissible dans sa colonne : l’effet se dissipe.`);
     return { ok: true, dissipe: true };
   }
   // La Dune est elle-même combattante : si elle a quitté le jeu pendant la
@@ -4708,7 +4718,10 @@ function ciblesContresortBoualem(duel, defenseur, cibleId, sourceElement, source
       && (sourceType !== 'magie' || rpgCibleSortVisible(entite))
       && (!(ciblageActivation || sourceActivation) || rpgCibleActivationVisible(entite))
       && cibleActivationRespecteRestrictions(entite, effet ?? cardById(sourceActivation?.carteId)?.activation?.effet)
-      && (!sourceActivation || cibleDegatsActivationAccessible(duel, sourceCote, sourceActivation, camp, entite))
+      && (!sourceActivation || (effet?.colonneSource
+        ? (!effet.adversaireSeulement || camp !== sourceCote) && rpgDansColonneSource(duel, sourceActivation, sourceCote, entite, camp)
+          && cibleRespecteCoutMax({ effet }, entite)
+        : cibleDegatsActivationAccessible(duel, sourceCote, sourceActivation, camp, entite)))
       && (!sourceEffet || cibleEffetCreatureAccessible(duel, sourceCote, sourceEffet, camp, entite))
       && (!duel.moba || mobaPartageVoie(duel.moba, entite.mobaLane, duel[defenseur].creatures.find((e) => e.id === cibleId)?.mobaLane))
       && !(effet?.type === 'destruction-cible' && (siteProtege(entite) || !cibleRespecteCoutMax({ effet }, entite)))
@@ -5006,6 +5019,14 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
   let campCible = cibleCamp ?? (cibleId && duel[cote].creatures.some((entite) => entite.id === cibleId) ? cote : adv);
   const cibleDirecte = cibleId && duel[campCible]?.creatures.find((entite) => entite.id === cibleId);
   if (options?.ciblageActivation && cibleDirecte && !rpgCibleActivationVisible(cibleDirecte)) return;
+  // Relire les contraintes après une réponse/redirection, y compris si la
+  // source a quitté le champ : son instantané conserve sa colonne physique.
+  if (effet.colonneSource && cibleDirecte
+    && ((effet.adversaireSeulement && campCible === cote)
+      || !cibleActivationRespecteRestrictions(cibleDirecte, effet)
+      || !cibleRespecteCoutMax({ effet }, cibleDirecte)
+      || !rpgDansColonneSource(duel, options?.sourceActivation, cote, cibleDirecte, campCible))) return;
+
   if (sourceType === 'magie' && cibleDirecte && !rpgSortViseUneZone({ effet }) && !rpgCibleSortVisible(cibleDirecte)) return;
   // Seules les créatures désignées par une arrivée ou une mort sont
   // soumises à la géométrie commune ; les zones et sorciers n'y passent pas.
@@ -5058,7 +5079,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
           sourceCarteId,
           ...(estArriveeOuMort && sourcePresence ? { sourceEffet: sourceEffetDepuisPresence(duel, cote, sourcePresence) } : {}),
           ...(options?.sourceActivation ? { sourceActivation: options.sourceActivation } : {}),
-          ...((options?.activationAssociee || options?.ciblageActivation) ? { optionsActivation: { activationAssociee: Boolean(options.activationAssociee), ciblageActivation: Boolean(options.ciblageActivation), activationSourceId: options.activationSourceId ?? null } } : {}),
+          ...((options?.activationAssociee || options?.ciblageActivation) ? { optionsActivation: { activationAssociee: Boolean(options.activationAssociee), ciblageActivation: Boolean(options.ciblageActivation), activationSourceId: options.activationSourceId ?? null, ...(effet.colonneSource && options.sourceActivation ? { sourceActivation: { ...options.sourceActivation } } : {}) } } : {}),
           montant: null,
           couleur: null,
         };

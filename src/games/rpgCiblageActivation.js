@@ -79,7 +79,7 @@ export function ciblesSonneur(duel, cote, source) {
  * une réponse ou une redirection. « À distance » n'est pas « Attaque ciblée ». */
 export function cibleActivationRespecteRestrictions(cible, effet = {}) {
   if (!cible || cible.pv <= 0) return false;
-  if ((effet.distanceSeulement || effet.zoneAttaque || effet.porteeMelee
+  if ((effet.exclutSites || effet.distanceSeulement || effet.zoneAttaque || effet.porteeMelee
     || ['retour-main', 'renvoi-main'].includes(effet.type)) && cardById(cible.carteId)?.kind === 'site') return false;
   if (effet.distanceSeulement && !cible.distance) return false;
   return true;
