@@ -14,8 +14,9 @@ const deck = (id, name, elements, boxArt, description, cardIds) => Object.freeze
 });
 export const RPG_DECKS_DEBUTANTS = Object.freeze([
   deck('braise', 'Premières braises', ['braise', 'sable'], 'dragon-du-brasier',
-    'Les Orcs des cendres tiennent le front ; équipez-les avant de lancer le Minotaure, l’Oni et votre dragon.', [
-      ...paires('ashigaru-des-braises', 'hatamoto-des-cendres', 'ronin-du-soleil-rouge',
+    'Les Orcs tiennent le front pendant que le Ninja de la vengeance évolue ; équipez vos guerriers avant de lancer vos grandes menaces.', [
+      ...paires('ashigaru-des-braises'), 'hatamoto-des-cendres', 'le-ninja-de-la-vengeance',
+      ...paires('ronin-du-soleil-rouge',
         'orc-des-cendres', 'vampire-des-braises', 'tislit-des-aures', 'chien-du-guet',
         'gardienne-des-portes-de-sable'),
       'dragon-du-brasier', 'javelot-du-beffroi',
@@ -33,23 +34,23 @@ export const RPG_DECKS_DEBUTANTS = Object.freeze([
       ...paires('eau-de-la-source', 'courant-de-retour'),
     ]),
   deck('sable', 'Gardiens des pistes', ['sable', 'braise'], 'dragon-des-sables',
-    'Le Chevalier de sel protège vos tireurs, le Chacal chasse les créatures À distance et la Lionne équipée fonce sur les pistes.', [
+    'Aksil protège vos tireurs avant de passer à l’offensive au niveau 3 ; le Chacal traque les tireurs adverses et la Lionne équipée fonce sur les pistes.', [
       ...paires('tislit-des-aures', 'chien-du-guet', 'guetteur-du-beffroi', 'tiziri-du-djurdjura'),
       'gardienne-des-portes-de-sable', 'chevalier-reptile-du-sel', 'amayas-du-hoggar', 'chacal-de-la-garde-d-amayas',
-      'amayas-du-hoggar', 'jitte-d-amayas', 'fennec-des-decombres', 'takouba-de-tin-hinan',
+      'aksil-le-rempart-des-ergs', 'jitte-d-amayas', 'fennec-des-decombres', 'takouba-de-tin-hinan',
       'dragon-des-sables', 'lionne-des-pistes-royales',
       'echoppe-des-dinars', 'atelier-des-deniers-ardents', 'faiseur-de-passage', 'gardien-de-la-porte-ardente',
       'tarek', 'salem', 'vent-rouge', 'feux-de-kitsune',
       ...paires('rapport-du-greffier', 'tempete-de-sable'),
     ]),
-  deck('neige', 'Premier hiver', ['neige', 'sable'], 'dragon-du-givre',
-    'Vikings et soins préparent le Gardien du croissant givré et l’Ours du tonnerre, soutenus par la Hache de la banquise et le Marteau du tonnerre.', [
+  deck('neige', 'Premier hiver', ['neige', 'tenebres'], 'dragon-du-givre',
+    'Vikings et soins protègent l’évolution de Haldor ; le Tribut des Ténèbres soutient le front avant l’arrivée de l’Ours du tonnerre et du dragon.', [
       ...paires('guerrier-au-bouclier-rond', 'volva-soigneuse', 'gardien-viking-du-fjord',
-        'archere-viking-du-givre', 'tislit-des-aures',
-        'gardienne-des-portes-de-sable'),
+        'archere-viking-du-givre', 'garde-du-voile'),
+      'haldor-elu-des-tempetes', 'chacal-du-seuil',
       'scalde-des-runes', 'berserk-des-trois-hivers', 'valkyrie-au-corbeau', 'hache-de-la-banquise', 'marteau-du-tonnerre', 'dragon-du-givre',
-      'viking-des-neiges', 'ours-du-tonnerre', 'mine-des-deniers-givres', 'echoppe-des-dinars',
-      'geant-des-banquises', 'gardien-du-croissant-givre', 'verglas', 'tempete-de-sable',
+      'viking-des-neiges', 'ours-du-tonnerre', 'mine-des-deniers-givres', 'tribut-des-cryptes',
+      'geant-des-banquises', 'gardien-du-croissant-givre', 'verglas', 'neige-noire',
       ...paires('mur-de-boucliers', 'festin-des-vaillants'),
     ]),
   deck('tenebres', 'Veilleurs du seuil', ['tenebres', 'eau'], 'dragon-de-la-malediction',
