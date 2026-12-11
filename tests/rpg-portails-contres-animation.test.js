@@ -23,7 +23,7 @@ function poser(d, c, id, slot = 0, lane = 'left') {
 }
 for (const moba of [false, true]) for (const c of ['joueur', 'sorcier']) {
   test(`${moba ? 'Conquête' : 'Duel/PvP'} ${c} : un portail par jeton réellement créé`, () => {
-    const d = partie(moba), r = poser(d, c, 'tarek');
+    const d = partie(moba), r = poser(d, c, 'kusayla-roi-des-imazighen');
     assert.ok(r.ok, JSON.stringify(r));
     const jetons = d[c].creatures.filter(e => e.jeton);
     assert.equal(jetons.length, 1);
@@ -43,7 +43,7 @@ for (const moba of [false, true]) for (const c of ['joueur', 'sorcier']) {
     } else {
       for (let i = 1; i < 6; i++) d[c].creatures.push({ id: `plein-${i}`, carteId: 'chien-du-guet', emplacement: i, pv: 4, pvMax: 4, atk: 1, def: 4 });
     }
-    const r = poser(d, c, 'tarek');
+    const r = poser(d, c, 'kusayla-roi-des-imazighen');
     assert.ok(r.ok, JSON.stringify(r));
     assert.equal(effets(d, 'portail-jeton').length, 0);
   });

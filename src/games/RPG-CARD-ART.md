@@ -2076,3 +2076,20 @@ interstices brûlent ; le plastron reste clairement lisible. Cette nouvelle
 illustration accompagne le bris explosif infligeant 4 dégâts à l'attaquant,
 qui remplace la Contre-attaque de l'équipement. Identifiant et collection
 inchangés ; cache d'illustration `armure-feu-explosive-v2`.
+
+### Tarek — trois niveaux
+
+Tarek conserve son identité de collection et son illustration historique
+`tarek.jpg` au niveau 3. `tarek-niveau-1.jpg` le montre agenouillé avec un
+petit coffre dans un caravansérail ; `tarek-niveau-2.jpg` le montre en marche
+dans un canyon, maîtrisant un ruban de sable. Poses et scènes distinctes,
+même visage, vêtements bleu-vert et étole ocre. Révision des nouvelles faces :
+`tarek-evolution-v1`.
+
+Progression 2/3 → 3/4 → 4/5, coût 5 et aura Sable adjacente inchangés.
+Les deux chiens sont invoqués une seule fois, au passage au niveau 3 :
+priorité aux cases immédiatement à gauche et à droite (sans bouclage de
+rangée), puis aux autres emplacements libres autorisés si nécessaire.
+Aucune créature existante n'est déplacée ; le champ plein limite le nombre
+réellement invoqué. En Conquête, les emplacements et voies sont synchronisés,
+les voies fermées exclues et l'aura ne traverse pas les frontières de voies.

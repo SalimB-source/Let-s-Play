@@ -1954,16 +1954,21 @@ export const RPG_HERO_CARDS = [
     role: 'Le Porteur',
     element: 'sable',
     cost: 5,
-    atk: 4,
-    def: 5,
+    atk: 2,
+    def: 3,
     rarity: 'mythique',
     kind: 'hero',
     typeLine: 'Créature légendaire — Héros',
     // Aura de voisinage : seules les créatures Sable des deux cases qui
     // entourent Tarek reçoivent le bonus ; Tarek ne se renforce plus lui-même.
     aura: { type: 'buff-element', element: 'sable', atk: 1, def: 1, camps: 'camp' },
-    arrivee: { type: 'jetons', jeton: 'chien-de-sable', nombre: 1 },
-    text: 'Quand Tarek arrive en jeu, il crée un chien de sable 1/1 avec Rapidité de coût 1, sans payer de mana. Tant que Tarek est en jeu, vos créatures Sable adjacentes gagnent +1/+1.',
+    evolution: { niveaux: [
+      { atk: 2, def: 3, art: 'tarek-niveau-1' },
+      { atk: 3, def: 4, art: 'tarek-niveau-2' },
+      { atk: 4, def: 5, art: 'tarek', effetEvolution: { type: 'jetons', jeton: 'chien-de-sable', nombre: 2, prioriteGaucheDroite: true } },
+    ] },
+    art: 'tarek-niveau-1',
+    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : 2/3. Niveau 2 : 3/4. Niveau 3 : 4/5 ; en atteignant ce niveau, invoque gratuitement deux chiens de sable 1/1 de coût 1 avec Rapidité, de préférence un à sa gauche et un à sa droite ; sinon sur les autres cases libres autorisées. Tant que Tarek est en jeu, vos créatures Sable adjacentes gagnent +1/+1.',
     flavor: 'Il frappe avec ce qu’il porte.',
   },
   {

@@ -5802,7 +5802,37 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
       if (!nombre || duel.moba?.winner) return;
       const source = duel[cote].creatures.find((entite) => entite.id === sauf);
       let crees = 0;
-      if (duel.moba) {
+      if (effet.prioriteGaucheDroite) {
+        // Priorité aux deux côtés, puis aux autres cases légales disponibles.
+        // Aucun déplacement ni écrasement des créatures présentes.
+        const maximum = duel.moba ? 5 : champMax(duel);
+        const cases = rpgEmplacementsChamp(duel[cote], maximum, cote);
+        const origine = source && (Number.isInteger(source.emplacement) ? source.emplacement : cases.indexOf(source));
+        const reservee = reservationsInvocation.get(duel[cote]);
+        const offsets = { left: 0, center: 2, right: 3 };
+        const classiquesLibres = !duel.moba && lignesActives(duel) ? casesPoseOuvertes(duel, cote, [], modele) : null;
+        const voisins = [origine - 1, origine + 1].filter(index => duel.moba
+          || Math.floor(index / RPG_LIGNES_CASES) === Math.floor(origine / RPG_LIGNES_CASES));
+        const priorites = [...new Set([...voisins, ...Array.from({ length: maximum }, (_, i) => i)])];
+        for (const index of priorites) {
+          if (crees >= nombre) break;
+          if (!source || !Number.isInteger(origine) || origine < 0 || index < 0 || index >= maximum || index === reservee || cases[index]) continue;
+          if (classiquesLibres && !classiquesLibres.includes(index)) continue;
+          const voie = duel.moba?.lanes.find(v => index >= offsets[v.id] && index < offsets[v.id] + v.slots[cote].length);
+          const slot = voie ? index - offsets[voie.id] : null;
+          if (duel.moba && (!voie || !mobaVoieJouable(duel.moba, cote, voie.id) || voie.slots[cote][slot] !== null)) continue;
+          const jeton = creerEntiteCreature(modele, duel);
+          jeton.emplacement = index;
+          if (voie) {
+            jeton.mobaLane = mobaVoieCombat(duel.moba, cote, voie.id);
+            if (!mobaPlacer(duel.moba, cote, voie.id, slot, jeton.id).ok) throw new Error('Placement adjacent MOBA incohérent');
+          }
+          duel[cote].creatures.push(jeton);
+          cases[index] = jeton;
+          projectilesActivation(duel, cote, jeton.id, 'portail-jeton', [{ type: 'creature', cote, entiteId: jeton.id }]);
+          crees += 1;
+        }
+      } else if (duel.moba) {
         // Death waves remove all victims before their triggers run. Discard
         // their stale slot references before choosing legal token positions.
         for (const camp of ['joueur', 'sorcier']) {
@@ -12250,7 +12280,8 @@ function commencerNouveauTour(duel) {
     duel.moba.sortsJoues = { joueur: false, sorcier: false };
     duel.moba.armesJouees = { joueur: false, sorcier: false };
   }
-  for (const entite of duel[duel.tour].creatures) {
+  const effetsEvolution = [];
+  for (const entite of [...duel[duel.tour].creatures]) {
     if (!rpgAvancerEvolution(duelCardById(entite.carteId), entite)) continue;
     // Déclenché uniquement par une transition réussie, jamais aux tours
     // suivants au niveau maximum. Comme tout soin, respecte brûlure et armure.
@@ -12263,6 +12294,8 @@ function commencerNouveauTour(duel) {
     }
     recalculerCoupCritique(entite);
     duel.log.push(`${entite.name} évolue au niveau ${entite.niveauEvolution}.`);
+    const effetEvolution = rpgFormeEvolution(duelCardById(entite.carteId), entite)?.effetEvolution;
+    if (effetEvolution) effetsEvolution.push({ entite, effet: effetEvolution });
   }
   for (const entite of duel[duel.tour].creatures) {
     const croissance = duelCardById(entite.carteId)?.croissanceTour;
@@ -12320,6 +12353,13 @@ function commencerNouveauTour(duel) {
       if (entite.pv > avant) duel.log.push(`Cape de soin : ${entite.name} récupère ${entite.pv - avant} PV.`);
     }
   }
+  // Les invocations du nouveau niveau arrivent après le dégagement : elles
+  // gardent leur mal d’invocation et leurs marqueurs normaux d’arrivée.
+  for (const { entite, effet } of effetsEvolution) {
+    appliquer(duel, duel.tour, effet, null, entite.id,
+      cardColors(duelCardById(entite.carteId)), 'effet-creature', entite.carteId);
+  }
+  if (effetsEvolution.length) rafraichirAuras(duel);
   const file = [];
   for (const cote of ['joueur', 'sorcier']) {
     for (const retour of duel[cote].retoursProgrammes ?? []) file.push({ cote, retour });

@@ -243,6 +243,8 @@ const CARD_ART_CACHE_VERSIONS = {
   // Les héros du désert, leur chien et les premiers équipements.
   'salem': 'sable-souls-desore-v3',
   'tarek': 'sable-souls-desore-v3',
+  'tarek-niveau-1': 'tarek-evolution-v1',
+  'tarek-niveau-2': 'tarek-evolution-v1',
   'tin-hinan-des-pistes': 'sable-souls-desore-v3',
   // Bouchra, la guerrière des crêtes : peinture neuve, révision dédiée.
   'bouchra-guerriere-des-cretes': 'bouchra-souls-v4',
@@ -533,7 +535,9 @@ export const cardArtEntite = (entite) => {
   const carte = cardById(entite?.carteId);
   if (!carte) return '';
   const forme = rpgFormeEvolution(carte, entite);
-  if (forme?.art) return entite.furieDeclenchee ? cardArtFurie(forme.art) : cardArt(forme.art);
+  // Une forme fournit déjà une clé d’illustration : ne pas la résoudre à
+  // nouveau comme carte (Tarek N3 réutilise « tarek », dont la face est N1).
+  if (forme?.art) return entite.furieDeclenchee ? cardArtFurie({ art: forme.art }) : cardArt({ art: forme.art });
   if (carte.kind === 'site' && carte.site?.arts) {
     const restants = Math.max(0, Math.trunc(Number(entite?.heures?.restants) || 0));
     return cardArt(carte.site.arts[restants] ?? (entite.siteEveille ? carte.site.arts[1] : null) ?? carte.art ?? carte.id);
