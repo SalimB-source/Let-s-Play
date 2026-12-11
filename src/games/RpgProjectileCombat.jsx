@@ -1,11 +1,15 @@
+import RpgEffetCreature from './RpgEffetCreature.jsx';
+import { RPG_SIGNATURES_CREATURE_NOUVELLES } from './rpgEffetsCreatureVisuels.js';
 import RpgOrbeChaos from './RpgOrbeChaos.jsx';
 import RpgSignatureActivation from './RpgSignatureActivation.jsx';
 import './rpg-salve-givre.css';
 
 /** Calque décoratif partagé : aucune interaction ni règle de gel ici. */
 export default function RpgProjectileCombat({ tir, moba = false }) {
-  if (tir.variante === 'orbe-chaos') return <RpgOrbeChaos tir={tir} moba={moba} />;
-  if (['soin', 'renvoi', 'reanimation', 'bonus-stats', 'malus-stats', 'contre', 'portail-jeton'].includes(tir.variante)) return <RpgSignatureActivation tir={tir} moba={moba} />;
+  const signature = tir.effetVisuel ?? tir.variante;
+  if (RPG_SIGNATURES_CREATURE_NOUVELLES.includes(signature)) return <RpgEffetCreature tir={{ ...tir, effetVisuel: signature }} moba={moba} />;
+  if (signature === 'orbe-chaos') return <RpgOrbeChaos tir={tir} moba={moba} />;
+  if (['soin', 'renvoi', 'reanimation', 'bonus-stats', 'malus-stats', 'contre', 'portail-jeton'].includes(signature)) return <RpgSignatureActivation tir={{ ...tir, variante: signature }} moba={moba} />;
   if (tir.variante === 'fleches-glace') return (
     <span className="rpg-salve-givre" data-salve-givre="" data-moba-projectile={moba ? tir.variante : undefined}
       aria-hidden="true" style={{ left: tir.x + tir.dx, top: tir.y + tir.dy, '--givre-hauteur': `${tir.dy}px` }}>

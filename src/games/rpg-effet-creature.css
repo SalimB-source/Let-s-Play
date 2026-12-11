@@ -1,0 +1,52 @@
+/* Calques décoratifs : trajet 480ms, impact 780ms après 420ms (< 1300ms).
+   Aucun compteur chiffré : les vrais dégâts/soins/or restent au moteur. */
+.rpg-effet-creature {
+  --effet-vif: #eac773; --effet-clair: #fff3c8; --effet-sombre: #70512a;
+  --effet-delai: .42s;
+  position: absolute; width: 0; height: 0; z-index: 1700; pointer-events: none;
+}
+.rpg-effet-creature--feu, .rpg-effet-creature--element-braise { --effet-vif: #ff691c; --effet-clair: #fff2b0; --effet-sombre: #8a170c; }
+.rpg-effet-creature--tempete, .rpg-effet-creature--element-neige { --effet-vif: #51c3ff; --effet-clair: #e8ffff; --effet-sombre: #15508d; }
+.rpg-effet-creature--vague, .rpg-effet-creature--element-eau { --effet-vif: #23cfda; --effet-clair: #d0fffa; --effet-sombre: #0a547c; }
+.rpg-effet-creature--ombre, .rpg-effet-creature--element-tenebres { --effet-vif: #a96be3; --effet-clair: #f1d6ff; --effet-sombre: #33164e; }
+.rpg-effet-creature--drain, .rpg-effet-creature--entrave { --effet-vif: #bb5de6; --effet-clair: #f8d2ff; --effet-sombre: #361247; }
+.rpg-effet-creature--or, .rpg-effet-creature--forge { --effet-vif: #ffc547; --effet-clair: #fff4be; --effet-sombre: #996219; }
+.rpg-effet-creature--interception { --effet-vif: #739cff; --effet-clair: #e3edff; --effet-sombre: #293d82; }
+.rpg-effet-creature.is-sur-place { --effet-delai: 0s; }
+.rpg-effet-creature__vol { position: absolute; width: 0; height: 0; animation: rpg-creature-vol calc(.48s * var(--rpg-anim-scale, 1)) cubic-bezier(.22,.12,.6,1) both; }
+.rpg-effet-creature__noyau { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 36% 32%, var(--effet-clair), var(--effet-vif) 45%, var(--effet-sombre) 76%, transparent 80%); box-shadow: 0 0 14px var(--effet-vif); }
+.rpg-effet-creature__trainee { position: absolute; left: -65px; top: -7px; width: 65px; height: 14px; transform-origin: right center; transform: rotate(var(--effet-angle)); border-radius: 65%; background: linear-gradient(90deg, transparent, var(--effet-vif)); filter: blur(3px); }
+.rpg-effet-creature--feu .rpg-effet-creature__noyau { width: 32px; height: 22px; border-radius: 75% 15% 70% 30%; transform: rotate(var(--effet-angle)); box-shadow: -4px 0 9px #ff3420, 0 0 20px #ff8f22; }
+.rpg-effet-creature--tempete .rpg-effet-creature__noyau { left: -20px; top: -8px; width: 40px; height: 16px; border-radius: 0; clip-path: polygon(0 25%,70% 0,100% 50%,70% 100%,0 75%,20% 50%); background: linear-gradient(15deg,#277caf,#b3f4ff,#fff); transform: rotate(var(--effet-angle)); }
+.rpg-effet-creature--vague .rpg-effet-creature__noyau { border-radius: 70% 20% 60% 40%; border: 2px solid #b4fffd; transform: rotate(var(--effet-angle)); }
+.rpg-effet-creature--sable .rpg-effet-creature__trainee { filter: none; height: 20px; background: radial-gradient(circle,#ffdfa4 1px,transparent 2px) 0 0 / 9px 7px; }
+.rpg-effet-creature--ombre .rpg-effet-creature__noyau { background: #251232; border: 3px solid #b978df; border-left-color: transparent; box-shadow: 0 0 18px #66329f; }
+.rpg-effet-creature--drain .rpg-effet-creature__vol { animation-name: rpg-creature-drain; }
+.rpg-effet-creature__destination { position: absolute; left: var(--effet-dx); top: var(--effet-dy); }
+.rpg-effet-creature__halo { position: absolute; left: -48px; top: -48px; width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(circle,var(--effet-vif),transparent 65%); animation: rpg-creature-halo calc(.72s * var(--rpg-anim-scale, 1)) ease-out both; }
+.rpg-effet-creature__onde { position: absolute; left: -32px; top: -32px; width: 64px; height: 64px; border: 2px solid var(--effet-clair); border-radius: 50%; box-shadow: 0 0 8px var(--effet-vif); animation: rpg-creature-onde calc(.72s * var(--rpg-anim-scale, 1)) ease-out both; }
+.rpg-effet-creature__sceau { position: absolute; left: -32px; top: -32px; width: 64px; height: 64px; fill: none; stroke: var(--effet-clair); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 5px var(--effet-vif)); animation: rpg-creature-sceau calc(.78s * var(--rpg-anim-scale, 1)) ease-out both; }
+.rpg-effet-creature__fragment { position: absolute; left: -2px; top: -4px; width: 4px; height: 8px; background: var(--effet-clair); box-shadow: 0 0 5px var(--effet-vif); animation: rpg-creature-fragments calc(.7s * var(--rpg-anim-scale, 1)) ease-out both; }
+.rpg-effet-creature--tempete .rpg-effet-creature__fragment { clip-path: polygon(50% 0,100% 75%,50% 100%,0 75%); width: 7px; height: 17px; }
+.rpg-effet-creature--ruine .rpg-effet-creature__fragment, .rpg-effet-creature--bris .rpg-effet-creature__fragment { width: 12px; height: 9px; background: linear-gradient(45deg,var(--effet-sombre),var(--effet-clair)); clip-path: polygon(0 0,100% 30%,60% 100%,10% 80%); }
+.rpg-effet-creature--vague .rpg-effet-creature__onde { transform: scaleY(.5); border-width: 4px; }
+.rpg-effet-creature--egide .rpg-effet-creature__onde, .rpg-effet-creature--interception .rpg-effet-creature__onde { border-radius: 35% 35% 50% 50%; height: 85px; top: -42px; }
+.rpg-effet-creature--defausse .rpg-effet-creature__sceau, .rpg-effet-creature--bris .rpg-effet-creature__sceau { animation-name: rpg-creature-fracture; }
+.rpg-effet-creature__liens i { position: absolute; left: -38px; top: calc(-21px + var(--effet-i) * 16px); width: 76px; height: 15px; border: 2px solid var(--effet-clair); border-radius: 50%; box-shadow: 0 0 6px var(--effet-vif); animation: rpg-creature-entrave calc(.78s * var(--rpg-anim-scale, 1)) ease-out both; }
+.rpg-effet-creature__portail i { position: absolute; left: -25px; top: -43px; width: 50px; height: 86px; border: 3px solid var(--effet-clair); border-radius: 50%; box-shadow: 0 0 14px var(--effet-vif), inset 0 0 12px var(--effet-sombre); animation: rpg-creature-portail calc(.78s * var(--rpg-anim-scale, 1)) ease-in both; }
+.rpg-effet-creature__portail i + i { rotate: 35deg; }
+.rpg-effet-creature__pieces i { position: absolute; left: calc(-28px + var(--effet-i) * 16px); top: 0; width: 12px; height: 16px; border-radius: 50%; border: 2px solid #fff1ac; background: #c99020; box-shadow: 0 0 8px #ffc54b; animation: rpg-creature-pieces calc(.78s * var(--rpg-anim-scale, 1)) ease-out both; }
+/* Un seul délai partagé : aucune signature n'est jouée avant l'arrivée du trait. */
+.rpg-effet-creature__destination :is(i, svg) { animation-delay: calc(var(--effet-delai) * var(--rpg-anim-scale, 1)); }
+@keyframes rpg-creature-vol { 0% { opacity: 0; transform: translate(0,0) scale(.3); } 12%,85% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--effet-dx),var(--effet-dy)) scale(1); } }
+@keyframes rpg-creature-drain { 0% { opacity: 0; transform: translate(var(--effet-dx),var(--effet-dy)) scale(1); } 12%,85% { opacity: 1; } 100% { opacity: 0; transform: translate(0,0) scale(.3); } }
+@keyframes rpg-creature-halo { 0% { opacity: 0; transform: scale(.2); } 25% { opacity: .55; } 100% { opacity: 0; transform: scale(1.4); } }
+@keyframes rpg-creature-onde { from { opacity: 0; scale: .3; } 18% { opacity: .9; } to { opacity: 0; scale: 1.6; } }
+@keyframes rpg-creature-sceau { from { opacity: 0; transform: translateY(12px) scale(.6); } 22%,60% { opacity: 1; } to { opacity: 0; transform: translateY(-8px) scale(1.1); } }
+@keyframes rpg-creature-fragments { from { opacity: 0; transform: rotate(var(--fragment-angle)) translateX(5px); } 25% { opacity: 1; } to { opacity: 0; transform: rotate(var(--fragment-angle)) translateX(55px) rotate(90deg) scale(.1); } }
+@keyframes rpg-creature-fracture { from { opacity: 0; transform: scale(.7); } 30% { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.5) rotate(12deg); } }
+@keyframes rpg-creature-entrave { from { opacity: 0; transform: scale(1.5) rotate(-20deg); } 30%,60% { opacity: 1; transform: scale(.8) rotate(10deg); } to { opacity: 0; transform: scale(.7); } }
+@keyframes rpg-creature-portail { from { opacity: 0; transform: scale(.2); } 25% { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(.05) rotate(180deg); } }
+@keyframes rpg-creature-pieces { from { opacity: 0; transform: translateY(18px) scaleX(.2); } 25% { opacity: 1; } to { opacity: 0; transform: translateY(-40px) scaleX(1); } }
+.is-reduced .rpg-effet-creature { display: none; }
+@media (prefers-reduced-motion: reduce) { .rpg-effet-creature { display: none; } .rpg-effet-creature * { animation: none; } }

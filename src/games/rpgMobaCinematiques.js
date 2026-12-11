@@ -1,3 +1,4 @@
+import { rpgTransmettreDetailsVisuels } from './rpgEffetsCreatureVisuels.js';
 import { trajectoireProjectile } from './rpgProjectilesCombat.js';
 import { mobaVoiesCombat } from './rpgMoba.js';
 
@@ -19,7 +20,7 @@ const centre = (rect) => rect && ({ x: rect.left + rect.width / 2, y: rect.top +
  * Une Sphère ou une cible devenue illégale annule le tir, sans projectile. */
 export function rpgMobaProjectiles(avant, duel, combat = null, resultat = null) {
   const animations = (duel.combatAnimations ?? []).filter((e) => e.id > avant.animationSeq && e.type === 'projectile-combat' && e.variante !== 'ciblee');
-  const tirs = animations.map((e) => ({ id: `animation-${e.id}`, variante: e.variante, ...(e.variation ? { variation: e.variation } : {}),
+  const tirs = animations.map((e) => ({ id: `animation-${e.id}`, variante: e.variante, ...rpgTransmettreDetailsVisuels(e), ...(e.variation ? { variation: e.variation } : {}),
     source: e.source?.entiteId, sourceSorcier: e.source?.type === 'sorcier' ? e.source.cote : null, cible: e.cible?.entiteId, cibleSorcier: e.cible?.type === 'sorcier' ? e.cible.cote : null, cibleVoies: e.cible?.mobaVoies }));
   if (combat?.cibleIndividuelle?.ciblee && resultat?.ok && !resultat.annule) {
     const shot = resultat.resume?.coupsRapides?.find((e) => !e.annule);

@@ -124,3 +124,11 @@
 @media (prefers-reduced-motion: reduce) {
   .rpg-signature-activation--contre *, .rpg-signature-activation--portail-jeton * { animation: none; }
 }
+
+/* Les réponses gardent leur sceau de contre, teinté par leur créature. */
+.rpg-signature-activation--element-braise { --signature-clair: #fff0b3; --signature-vif: #ff681f; }
+.rpg-signature-activation--element-eau { --signature-clair: #d2ffff; --signature-vif: #36cde5; }
+.rpg-signature-activation--element-neige { --signature-clair: #eeffff; --signature-vif: #84beff; }
+.rpg-signature-activation--element-sable { --signature-clair: #fff0b5; --signature-vif: #d9ac51; }
+.rpg-signature-activation--element-tenebres { --signature-clair: #efd1ff; --signature-vif: #aa65dc; }
+.is-reduced .rpg-signature-activation { display: none; }

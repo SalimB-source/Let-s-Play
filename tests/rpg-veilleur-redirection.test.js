@@ -58,6 +58,10 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', '
     assert.ok(rpgEffetsReponseDisponibles(d, side).some(e => e.id === v.id));
     if (d.moba) assert.equal(rpgMobaPeutRepondreAttaque(d, side), true);
     assert.ok(activer(d, mode, side, v.id).ok);
+    const visuel = d.combatAnimations.filter(e => e.type === 'projectile-combat' && e.effetVisuel === 'interception');
+    assert.equal(visuel.length, 1);
+    assert.equal(visuel[0].cible.entiteId, v.id);
+    assert.deepEqual(JSON.parse(JSON.stringify(visuel)), visuel);
     assert.deepEqual([v.atk, v.def, v.pv, v.pvMax], [attaque, 5, 5, 5]);
     assert.equal(d.combatDeclare.cibleIndividuelle.cibleId, v.id);
     assert.equal(d.combatDeclare.ciblesAttaque[a.id], v.id);
@@ -94,6 +98,10 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', '
   test(`${mode} ${side} : disparition du Veilleur après interception annule sans frapper la cible initiale`, () => {
     const { d, v, cible, adv } = scene(mode, side), pv = cible.pv;
     assert.ok(activer(d, mode, side, v.id).ok);
+    const visuel = d.combatAnimations.filter(e => e.type === 'projectile-combat' && e.effetVisuel === 'interception');
+    assert.equal(visuel.length, 1);
+    assert.equal(visuel[0].cible.entiteId, v.id);
+    assert.deepEqual(JSON.parse(JSON.stringify(visuel)), visuel);
     d[side].creatures = d[side].creatures.filter(e => e.id !== v.id);
     if (d.moba) for (const l of d.moba.lanes) l.slots[side] = l.slots[side].map(id => id === v.id ? null : id);
     const r = resoudre(d, adv); assert.ok(r.ok, JSON.stringify(r)); assert.equal(r.annule, true);

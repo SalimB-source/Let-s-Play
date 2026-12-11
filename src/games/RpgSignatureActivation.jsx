@@ -4,7 +4,8 @@ import './rpg-signatures-activation.css';
  * Les chiffres des PV, le retour de carte et les règles restent à leurs calques. */
 export default function RpgSignatureActivation({ tir, moba = false }) {
   const type = tir.variante;
-  return <span className={`rpg-signature-activation rpg-signature-activation--${type}`}
+  const element = ['braise', 'eau', 'neige', 'sable', 'tenebres'].includes(tir.elementVisuel) ? tir.elementVisuel : null;
+  return <span className={`rpg-signature-activation rpg-signature-activation--${type}${type === 'contre' && element ? ` rpg-signature-activation--element-${element}` : ''}`}
     data-signature-activation={type} data-moba-projectile={moba ? type : undefined} aria-hidden="true"
     style={{ left: tir.x + tir.dx, top: tir.y + tir.dy }}>
     <span className="rpg-signature-activation__halo" />
