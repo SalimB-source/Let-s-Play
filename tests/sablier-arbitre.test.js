@@ -478,7 +478,9 @@ test('une carte jouée par le protocole arrive sur la table, et l’adversaire l
     const main = [...vue.etat.joueur.main];
     for (const carteId of main) {
       const carte = cardById(carteId);
-      if (!carte) continue;
+      // Ce scénario vérifie une pose simple, pas les pioches d'arrivée :
+      // le revenu accru peut rendre ces dernières abordables plus tôt.
+      if (!carte || carte.kind !== 'creature' || carte.arrivee) continue;
       // eslint-disable-next-line no-await-in-loop
       const essai = await api(monde, HOTE, {
         action: 'jouer', code, seq: vue.seq, intention: { type: 'jouer-carte', carteId },
@@ -775,7 +777,7 @@ for (const deck of RPG_DECKS_PRECONSTRUITS) test(`Conquête PvP : préconstruit 
   assert.equal(jointure.etat.sorcier.main.length, 0);
   assert.equal(jointure.etat.sorcier.mainCount, 3);
   assert.equal(jointure.etat.joueur.or, 0);
-  assert.equal(jointure.etat.sorcier.or, 1);
+  assert.equal(jointure.etat.sorcier.or, 3);
 });
 
 test('Conquête PvP : les copies du deck personnel sont contrôlées depuis la bourse du compte', async () => {
