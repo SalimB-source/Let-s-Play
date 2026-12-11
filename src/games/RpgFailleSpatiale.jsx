@@ -47,8 +47,8 @@ export default function RpgFailleSpatiale({ duel, surfaceRef }) {
     if (!nouveaux.length) return;
     derniere.current = Math.max(derniere.current, ...nouveaux.map(e => e.id));
     const surface = surfaceRef?.current;
-    const ajouts = nouveaux.filter(e => ['faille-spatiale', 'slash-creature'].includes(e.type)).flatMap(e => {
-      if (e.type === 'slash-creature') {
+    const ajouts = nouveaux.filter(e => ['faille-spatiale', 'slash-creature', 'bouclier-detruit'].includes(e.type)).flatMap(e => {
+      if (['slash-creature', 'bouclier-detruit'].includes(e.type)) {
         const impact = rectangleCaseFaille(surface, e.cote, e.emplacement, Boolean(duel.moba));
         return impact ? [{ ...e, impact }] : [];
       }
@@ -70,6 +70,7 @@ export default function RpgFailleSpatiale({ duel, surfaceRef }) {
   if (!effets.length || typeof document === 'undefined') return null;
   return createPortal(<div className="rpg-faille" aria-hidden="true" data-faille-spatiale="">
     {effets.map(e => {
+      if (e.type === 'bouclier-detruit') return <BouclierDetruit key={e.id} position={e.impact} />;
       if (e.type === 'slash-creature') return <SlashCreature key={e.id} position={e.impact} />;
       const cible = e.cible ?? { x: e.destination.x, y: e.destination.y - 100 };
       const dx = cible.x - e.destination.x, dy = cible.y - e.destination.y;
@@ -95,5 +96,28 @@ export function SlashCreature({ position }) {
     <svg viewBox="0 0 120 160"><path className="rpg-slash-creature__trainee" d="M112 7 69 91 8 153 52 67Z" />
       <path className="rpg-slash-creature__lame" d="M112 7 8 153" />
       <path className="rpg-slash-creature__eclats" d="m62 78-24-19m27 26 24 15m-32-13-22 7m30-13 12-23" /></svg>
+  </span>;
+}
+
+
+/** Rupture volontaire du grand écu : fissure puis projection des six pans.
+ * Ancré à la case, il reste visible si la Contre-attaque retire la créature. */
+export function BouclierDetruit({ position }) {
+  const pans = [
+    ['60,72 16,18 60,5', -24, -36, -22],
+    ['60,72 60,5 104,18', 24, -36, 22],
+    ['60,72 104,18 101,88 87,119', 48, 2, 32],
+    ['60,72 87,119 60,151', 26, 42, 18],
+    ['60,72 60,151 33,119', -26, 42, -18],
+    ['60,72 33,119 19,88 16,18', -48, 2, -32],
+  ];
+  return <span className="rpg-bouclier-detruit" data-bouclier-detruit="" aria-hidden="true"
+    style={{ left: position.x, top: position.y, width: Math.max(80, position.width * 1.1), height: Math.max(110, position.height * 1.05) }}>
+    <i className="rpg-bouclier-detruit__onde" />
+    <svg viewBox="0 0 120 160">
+      {pans.map(([points, x, y, angle], i) => <polygon key={i} points={points}
+        className="rpg-bouclier-detruit__pan" style={{ '--bris-x': `${x}px`, '--bris-y': `${y}px`, '--bris-angle': `${angle}deg` }} />)}
+      <path className="rpg-bouclier-detruit__fissure" d="m60 5-8 29 15 18-7 20 12 24-19 27 7 28M16 18l44 54 44-54M19 88l41-16 41 16M33 119l27-47 27 47" />
+    </svg>
   </span>;
 }

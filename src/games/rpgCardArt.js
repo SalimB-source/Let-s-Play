@@ -133,6 +133,8 @@ const CARD_ART_CACHE_VERSIONS = {
   'guetteuse-des-marees': 'guetteuse-v1',
   'memoire-de-l-armurerie': 'armurerie-epique-v2',
   'rempart-des-sables-eternels': 'rempart-sables-v1',
+  'rempart-des-sables-eternels-niveau-1': 'rempart-entrainement-v1',
+  'rempart-des-sables-eternels-niveau-2': 'rempart-protecteur-robuste-v2',
   'effacement-des-faibles': 'sort-tenebres-v1',
   'le-jugement-des-colosses': 'sort-tenebres-v1',
   'general-du-croissant-noir': 'general-cavalier-v3',

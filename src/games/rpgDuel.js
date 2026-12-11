@@ -1493,6 +1493,22 @@ function resoudreActivationPayeeAvecRegles(duel, cote, carteId, entiteId, cibleI
   const carte = rpgCarteEvolution(duelCardById(carteId), entite ?? sourceActivation);
   const activation = carte.activation;
   if (activation.effet?.type === 'teleportation-frappe') return resoudreFailleSpatiale(duel, cote, entite, cibleId);
+  // La rupture fait partie de l'effet : un contre annule aussi cette perte.
+  // Fixer le plafond évite qu'un soin annule immédiatement le prix du rempart.
+  if (activation.defenseFinale && entite) {
+    if (activation.perdBouclier) {
+      // Signal explicite : le bouclier physique éclate même si la parade
+      // magique avait déjà été consommée, ou si la riposte tue le porteur.
+      journaliserAnimationCombat(duel, { type: 'bouclier-detruit', cote,
+        entiteId: entite.id, carteId: entite.carteId,
+        emplacement: Number.isInteger(entite.emplacement) ? entite.emplacement : duel[cote].creatures.indexOf(entite) });
+      briserBouclier(entite);
+      entite.bouclierLumiere = false;
+      entite.bouclierTemporaire = 0;
+    }
+    entite.pv = entite.def = entite.pvMax = activation.defenseFinale;
+    duel.log.push(`${entite.name} passe à ${activation.defenseFinale} DEF et perd son Bouclier.`);
+  }
   // Sacrifice à la résolution, pas une destruction ni un coût d'annonce :
   // un effet contré ne sacrifie donc pas la source. La vague reste indépendante.
   if (activation.sacrificeSoi && entite) {
@@ -1703,6 +1719,9 @@ function resoudreActivationPayeeAvecRegles(duel, cote, carteId, entiteId, cibleI
   const typeEffet = activation.effet?.type ?? 'degats';
   if (typeEffet !== 'degats' || FX_ACTIVATION_ZONE.has(activation.effet?.cible)) {
     let ciblesFx = ['reanimation', 'renfort-choisi', 'renfort-ascension', 'destruction-arme', 'gain-or', 'buff', 'debuff', 'jetons'].includes(activation.effet?.type) ? [] : ciblesFxActivationEffet(duel, cote, entiteId, activation.effet, cible, cibleCamp);
+    if (activation.effet?.zoneAttaqueSource) ciblesFx = ciblesFx.filter(fx => fx.cote === autre(cote)
+      && cibleDegatsActivationAccessible(duel, cote, entite ?? sourceActivation, fx.cote,
+        duel[fx.cote].creatures.find(e => e.id === fx.entiteId), activation.effet));
     if (activation.effet?.colonneSource) ciblesFx = ciblesFx.filter(fx => fx.cote === autre(cote)
       && !estSite(duel[fx.cote].creatures.find(e => e.id === fx.entiteId))
       && rpgDansColonneSource(duel, entite ?? sourceActivation, cote, duel[fx.cote].creatures.find(e => e.id === fx.entiteId), fx.cote));
@@ -1757,7 +1776,7 @@ function resoudreActivationPayeeAvecRegles(duel, cote, carteId, entiteId, cibleI
         ...(activation.effet?.etSorcier ? { resoudreDegatsSorcier: ({ amount }) => {
           const damage = mobaPerdreVieAdverse(duel, cote, entite?.mobaLane, amount);
           if (damage.ok) journaliserDegatsCapaciteMoba(duel, { cote, cardId: carte.id, laneId: entite?.mobaLane, ...damage });
-        } } : {}) } : {}), ...((activation.effet?.zoneAttaque || activation.effet?.porteeMelee || activation.effet?.colonneSource) ? { sourceActivation: { ...(entite ?? sourceActivation) } } : {}), activationAssociee: Boolean(activation.sortAssocie || activation.zoneCarteId || activation.effet?.type === 'reanimation' || activation.effet?.type === 'renfort-choisi' || activation.effet?.type === 'combat' || activation.effet?.type === 'etourdissement'),
+        } } : {}) } : {}), ...((activation.effet?.zoneAttaque || activation.effet?.zoneAttaqueSource || activation.effet?.porteeMelee || activation.effet?.colonneSource) ? { sourceActivation: { ...(entite ?? sourceActivation) } } : {}), activationAssociee: Boolean(activation.sortAssocie || activation.zoneCarteId || activation.effet?.type === 'reanimation' || activation.effet?.type === 'renfort-choisi' || activation.effet?.type === 'combat' || activation.effet?.type === 'etourdissement'),
         ...(zone ? { zone, zoneCarteId: activation.zoneCarteId ?? activation.sortAssocie } : {}) });
     if (activation.effet?.soinAllies && !duel.moba?.winner) {
       const avant = new Map(duel[cote].creatures.map(e => [e.id, e.pv]));
@@ -6300,6 +6319,22 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
       return;
     }
     case 'degats': {
+      if (effet.zoneAttaqueSource) {
+        // Photographie de la zone : une Contre-attaque peut abattre le
+        // rempart à 1 DEF, sans interrompre les autres impacts de sa vague.
+        const source = options?.sourceActivation ?? duel[cote].creatures.find(e => e.id === sauf);
+        const atteintes = duel[adv].creatures.filter(e => !estSite(e)
+          && cibleDegatsActivationAccessible(duel, cote, source, adv, e, effet)
+          && !rpgEstProtegee(e, sourceElement) && !rpgEstProtegeeDesSorts(e, sourceElement, sourceType)
+          && !paradeZoneBloque(duel, e, sourceType, adv, cote, sourceElement))
+          .map(e => ({ entiteId: e.id, dernierEtat: { ...e } }));
+        appliquerDegatsDeCombatSimultanes(duel, atteintes.map(({ entiteId }) => ({
+          cote: adv, entiteId, amount: effet.amount, sourceElement, sourceType, sourceCarteId,
+          sourceCote: cote, sourceId: sauf, effetSourceCote: cote,
+        })));
+        ripostesDeZone(duel, cote, sauf, sourceType, atteintes.map(e => ({ ...e, camp: adv })));
+        return;
+      }
       if (effet.degatsAdjacents && cibleId) {
         const cible = duel[campCible]?.creatures.find(e => e.id === cibleId);
         if (!cible || siteProtege(cible)) return;
@@ -12485,7 +12520,8 @@ function commencerNouveauTour(duel) {
   // gardent leur mal d’invocation et leurs marqueurs normaux d’arrivée.
   for (const { entite, effet } of effetsEvolution) {
     appliquer(duel, duel.tour, effet, null, entite.id,
-      cardColors(duelCardById(entite.carteId)), 'effet-creature', entite.carteId);
+      cardColors(duelCardById(entite.carteId)), 'effet-creature', entite.carteId,
+      null, effet.toutesVoies ? { toutesVoies: true } : null);
   }
   if (effetsEvolution.length) rafraichirAuras(duel);
   const file = [];

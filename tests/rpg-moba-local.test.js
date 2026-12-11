@@ -1792,7 +1792,7 @@ test('a disappeared targeted creature does not redirect its attack to lane HP', 
   assert.equal(rpgMobaPlacementCoherent(duel), true);
 });
 
-test('Rempart grants shields to allies across lanes including itself, but not the enemy', () => {
+test('Rempart starts at level 1 without granting the level 3 shields on entry', () => {
   const duel = partieCombat(); duel.joueur.mana.sable = 20;
   const a = rpgMobaJouerCreature(duel, 'joueur', 'ashigaru-des-braises', 'left', 0).entite;
   const b = rpgMobaJouerCreature(duel, 'joueur', 'ashigaru-des-braises', 'right', 0).entite;
@@ -1801,7 +1801,8 @@ test('Rempart grants shields to allies across lanes including itself, but not th
   rpgFinDeTour(duel); duel.joueur.mana.sable = 20; duel.joueur.main.push('rempart-des-sables-eternels');
   const result = rpgMobaJouerCreature(duel, 'joueur', 'rempart-des-sables-eternels', 'center', 0);
   assert.equal(result.ok, true, JSON.stringify(result));
-  assert.ok(a.bouclier > 0); assert.ok(b.bouclier > 0); assert.ok(result.entite.bouclier > 0);
+  assert.equal(a.bouclier, 0); assert.equal(b.bouclier, 0); assert.equal(result.entite.bouclier, 0);
+  assert.equal(result.entite.niveauEvolution, 1);
   assert.equal(enemy.bouclier, 0); assert.equal(rpgMobaPlacementCoherent(duel), true);
 });
 

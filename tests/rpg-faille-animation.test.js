@@ -33,14 +33,20 @@ test('Faille et slash : rendu partagé, case vide après décès, non-répétiti
    await render();
    duel.combatAnimations.push({ id: ++duel.combatAnimationSeq, type: 'faille-spatiale', cote: 'joueur', carteId: 'mousse-des-galiotes', origine: 0, destination: 1, cibleEmplacement: 1 });
    duel.combatAnimations.push({ id: ++duel.combatAnimationSeq, type: 'slash-creature', cote: 'sorcier', emplacement: 1 });
+   duel.combatAnimations.push({ id: ++duel.combatAnimationSeq, type: 'bouclier-detruit', cote: 'sorcier', emplacement: 1 });
    await render();
    assert.equal(document.querySelectorAll('[data-slash-creature]').length, 1);
+   assert.equal(document.querySelectorAll('[data-bouclier-detruit]').length, 1);
+   assert.equal(document.querySelectorAll('.rpg-bouclier-detruit__pan').length, 6);
+   assert.ok(document.querySelector('.rpg-bouclier-detruit__fissure'));
+   assert.equal(document.querySelector('[data-bouclier-detruit]').style.left, '310px');
    assert.equal(document.querySelectorAll('.rpg-faille__portail').length, 2);
    assert.equal(document.querySelectorAll('.rpg-faille__portail ellipse, .rpg-faille__portail rect').length, 0, 'une faille effilée, pas ronde ni carrée');
    assert.equal(document.querySelectorAll('.rpg-faille__impact').length, 1);
    assert.match(document.querySelector('.rpg-faille__echo').src, /mousse-des-galiotes-niveau-3/);
    await render();
    assert.equal(document.querySelectorAll('[data-slash-creature]').length, 1, 'pas de rejeu sur rerendu');
+   assert.equal(document.querySelectorAll('[data-bouclier-detruit]').length, 1, 'pas de double rupture au rerendu');
    await act(async () => { await new Promise(resolve => setTimeout(resolve, DUREE_FAILLE_SPATIALE + 40)); });
    assert.equal(document.querySelector('[data-faille-spatiale]'), null);
   }
@@ -48,7 +54,7 @@ test('Faille et slash : rendu partagé, case vide après décès, non-répétiti
   assert.equal(slash.window.document.querySelector('.rpg-slash-creature__lame').getAttribute('d'), 'M112 7 8 153');
   slash.window.close();
   await act(() => root.unmount()); root = null;
-  const dejaJoue = { combatAnimationSeq: 2, combatAnimations: [{ id: 2, type: 'slash-creature', cote: 'sorcier', emplacement: 1 }] };
+  const dejaJoue = { combatAnimationSeq: 2, combatAnimations: [{ id: 2, type: 'bouclier-detruit', cote: 'sorcier', emplacement: 1 }] };
   root = createRoot(document.querySelector('#root'));
   await act(() => root.render(React.createElement(Animation, { duel: dejaJoue, surfaceRef: ref })));
   assert.equal(document.querySelector('[data-faille-spatiale]'), null, 'une sauvegarde ne rejoue pas les anciens coups');
