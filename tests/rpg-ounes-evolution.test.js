@@ -62,6 +62,8 @@ test('Ounès : Ténèbres, coût 2, trois niveaux exacts et trois scènes distin
  for(const niveauEvolution of [1,2,3]){
   const e={carteId:ID,niveauEvolution},c=rpgCarteEvolution(carte,e),art=cardArtEntite(e);
   assert.equal(cardArtSurTable(e).src,art);
+  if(niveauEvolution>1) assert.match(art,/\?v=divinite-loup-blanc-v2$/,'les formes de loup blanc remplacent les anciennes images en cache');
+  else assert.ok(!art.includes('?v='),'le berger humain reste inchangé');
   images.push(readFileSync(`public/${art.split('?')[0].replace(/^.*?cards\//,'cards/')}`).toString('base64'));
   assert.equal(Boolean(c.infiltration),niveauEvolution>1);assert.equal(Boolean(c.activation),niveauEvolution===3);
   assert.equal(Boolean(c.fauchage||c.volDeVie),false,'aucun mot-clé de la proposition abandonnée');
