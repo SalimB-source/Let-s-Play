@@ -43,7 +43,7 @@ function seauDe(carte) {
 }
 
 /**
- * Compose la liste de 40 cartes d'une recette.
+ * Compose la liste de cartes d'une recette (20 pour le format courant).
  *
  * `catalogue` : `{ cartes, couleursDe, limiteDe }` — les cartes du duel
  * (terrains compris), la lecture des couleurs d'une carte (`cardColors`) et la

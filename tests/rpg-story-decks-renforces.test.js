@@ -18,15 +18,15 @@ const publics = new Set(RPG_DUEL_CARDS.map(c => c.id));
 
 function verifierListe(ids, themeId, label) {
   const theme = themes.get(themeId);
-  assert.equal(ids.length, 30, label);
+  assert.equal(ids.length, 20, label);
   assert.equal(rpgValiderDeck(ids).ok, true, label);
   const moba = rpgMobaValiderDeck({ cardIds: ids, elements: theme.elements });
   assert.equal(moba.ok, true, `${label} : ${moba.raison}`);
   assert.deepEqual([...new Set(ids.flatMap(id => cardColors(id)))].sort(), [...theme.elements].sort(), label);
   assert.equal(ids.filter(id => cardById(id).kind === 'site' && !cardById(id).structure).length, 2, label);
   assert.equal(ids.filter(id => cardById(id).structure).length, 2, `${label} : deux structures économiques`);
-  assert.ok(ids.filter(id => estCorps(cardById(id))).length >= 18, `${label} : assez de créatures`);
-  assert.ok(ids.filter(id => estCorps(cardById(id)) && cardById(id).cost <= 3).length >= 10, `${label} : dix petits corps au moins`);
+  assert.ok(ids.filter(id => estCorps(cardById(id))).length >= 10, `${label} : assez de créatures`);
+  assert.ok(ids.filter(id => estCorps(cardById(id)) && cardById(id).cost <= 3).length >= 5, `${label} : cinq petits corps au moins`);
   assert.ok(ids.filter(id => cardById(id).cost >= 5).length <= 8, `${label} : les finisseurs ne saturent pas le paquet`);
   for (const [id, n] of compte(ids)) {
     assert.ok(publics.has(id), `${label} : pas de carte secrète/réservée dans les renforts`);
@@ -81,7 +81,7 @@ test('chaque tour gagne des renforts en montant et les six étages de l’Oubli�
   assert.equal(niveauRenfortEtage(RPG_STORY_TOURS[0].etages[0], 0, 'tour-des-listes'), 1, 'initiation : un seul renfort, pas une avalanche de mythiques');
 });
 
-test('les moteurs classique et MOBA reçoivent les trente cartes renforcées sans perte ni mutation', () => {
+test('les moteurs classique et MOBA reçoivent les vingt cartes renforcées sans perte ni mutation', () => {
   for (const tour of RPG_STORY_TOURS) {
     const e = tour.etages.at(-1);
     const ids = deckHistoire(e.deck);

@@ -5624,7 +5624,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
               <div className="rpg-mode-menu__hero-copy" aria-hidden={promoAffichee || (offreActive && diapoAffichee === RPG_OFFRE_DIAPO) ? 'true' : undefined}>
                 <span className="rpg-mode-menu__eyebrow">
                   <span className="rpg-eyebrow-dot" />
-                  PORTES DE BAB EL · 30 CARTES · SANS TERRAIN
+                  PORTES DE BAB EL · 20 CARTES · SANS TERRAIN
                 </span>
                 <h2>Le sable se souvient. <em>À vous d’écrire la suite.</em></h2>
                 <p>Bâtissez votre deck, ouvrez vos paquets au Souk et affrontez les sorciers des cinq éléments.</p>

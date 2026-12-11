@@ -1,3 +1,4 @@
+import { RPG_DECK_TAILLE } from './rpgDeckFormat.js';
 import { RPG_DECKS_VERSION, decksApresReset } from './rpgDecksVersion.js';
 import { equipementRetire } from './rpgEquipementsRetires.js';
 import { sortTransfere } from './rpgSortsTransferes.js';
@@ -52,7 +53,7 @@ import { fusionnerProgressionHistoire, normaliserProgressionHistoire } from './r
 import { ecrireProgression, lireProgression, stockageProgression } from '../lib/progressionScope.js';
 
 /** La taille d'un deck du Sablier, et la part minimale de terrains. */
-export const RPG_DECK_TAILLE = 30;
+export { RPG_DECK_TAILLE } from './rpgDeckFormat.js';
 export const RPG_DECK_PART_TERRAINS = 0;
 
 export const RPG_DECKS_MAISON_STORAGE_KEY = 'letsplay_sablier_decks_maison_v1';
@@ -303,7 +304,7 @@ export function peutAjouterCarte(cardId, cardIds, collection = null, comptes = n
   if (equipementRetire(cardId)) return { ok: false, raison: 'Cet équipement est retiré du jeu et ne peut plus être ajouté.' };
   if (sortTransfere(cardId)) return { ok: false, raison: 'Ce sort est devenu une capacité de créature et ne peut plus être ajouté.' };
   if (!carteJouableSansTerrain(carte)) return { ok: false, raison: 'Carte hors format : le mana est automatique, sans terrain.' };
-  if (cardIds.length >= RPG_DECK_TAILLE) return { ok: false, raison: 'Deck plein : 30 cartes au maximum.' };
+  if (cardIds.length >= RPG_DECK_TAILLE) return { ok: false, raison: 'Deck plein : 20 cartes au maximum.' };
   if (collection && !collection.includes(cardId)) {
     return { ok: false, raison: 'Carte verrouillée : elle se débloque dans les Tours de Bab El.' };
   }
@@ -364,7 +365,7 @@ export function remplacerSortsDansDeck(cardIds, collection = null, comptes = nul
  * Répare un deck maison construit sous la règle du playset : les copies qui
  * dépassent le stock **tombent**, et la place libérée est reprise par des
  * cartes légales — la même mécanique que la conversion des anciennes recettes
- * (`convertirDeckSansTerrain`), donc le deck revient à trente cartes sans trou.
+ * (`convertirDeckSansTerrain`), donc le deck revient à vingt cartes sans trou.
  *
  * Un deck conforme ressort **identique** : la passe peut donc se rejouer à
  * chaque lecture du casier, y compris après une fusion de compte qui ramènerait
@@ -376,9 +377,9 @@ export function remplacerSortsDansDeck(cardIds, collection = null, comptes = nul
 export function reparerDeckHorsStock(cardIds, collection = null, comptes = null) {
   const bruts = Array.isArray(cardIds) ? cardIds : [];
   const rendu = { cardIds: [...bruts], retires: 0, ajoutes: 0, modifie: false };
-  // Ne jamais réécrire un deck personnel contenant un équipement retiré :
-  // son propriétaire choisira lui-même le remplacement dans l'atelier.
-  if (bruts.some(equipementRetire)) return rendu;
+  // Ne jamais tronquer un ancien deck de plus de 20 cartes ni réécrire un
+  // équipement retiré : le propriétaire choisit ses retraits dans l'atelier.
+  if (bruts.length > RPG_DECK_TAILLE || bruts.some(equipementRetire)) return rendu;
   // Les sorts ne sont remplacés qu'après lecture du stock complet : aucune
   // autre carte du deck n'est retirée pendant cette migration.
   if (bruts.some(sortTransfere)) return remplacerSortsDansDeck(bruts, collection, comptes);
@@ -493,7 +494,7 @@ export function completerEnTerrains(cardIds, collection = null) {
 }
 
 /**
- * Valide un deck maison : les règles du duel (`rpgValiderDeck` — 30 cartes,
+ * Valide un deck maison : les règles du duel (`rpgValiderDeck` — 20 cartes,
  * sans terrain, quotas) **et** la collection : chaque carte doit être possédée.
  * Rend `{ ok, raisons: [] }` — les deux familles de raisons sont listées
  * ensemble, pour que la fiche explique tout d'un coup.

@@ -18,13 +18,13 @@ const tri = ids => [...ids].sort();
 const compte = (ids, id) => ids.filter(c => c === id).length;
 
 for (const deck of listes) {
-  const nombreSorts = RPG_DECKS_DEBUTANTS.includes(deck) ? 6 : 4;
-  test(`${deck.id} : 30 cartes dont ${nombreSorts} sorcelleries adaptées aux couleurs, sans magies rapides`, () => {
-    assert.equal(deck.cardIds.length, 30);
+  const nombreSorts = RPG_DECKS_DEBUTANTS.includes(deck) ? 4 : 2;
+  test(`${deck.id} : 20 cartes dont ${nombreSorts} sorcelleries adaptées aux couleurs, sans magies rapides`, () => {
+    assert.equal(deck.cardIds.length, 20);
     assert.ok(Object.isFrozen(deck.cardIds));
     assert.equal(sortsDe(deck).length, nombreSorts);
     assert.ok(sortsDe(deck).every(c => !c.instant && c.effet.type !== 'contresort'));
-    assert.ok(deck.cardIds.filter(id => ['creature', 'hero'].includes(cardById(id).kind)).length >= 18, 'la liste conserve une armée suffisante');
+    assert.ok(deck.cardIds.filter(id => ['creature', 'hero'].includes(cardById(id).kind)).length >= 12, 'la liste conserve une armée suffisante');
     for (const id of deck.cardIds) {
       const c = cardById(id);
       assert.ok(cardColors(c).every(couleur => deck.elements.includes(couleur)), id);
@@ -48,14 +48,14 @@ for (const deck of listes) {
   });
 }
 
-for (const deck of RPG_DECKS_DEBUTANTS) test(`${deck.id} : deux soutiens en double et deux sorts complémentaires pour apprendre leurs effets`, () => {
+for (const deck of RPG_DECKS_DEBUTANTS) test(`${deck.id} : quatre sorts complémentaires pour apprendre leurs effets`, () => {
   const sorts = sortsDe(deck);
   const repartition = [...new Set(sorts.map(c => c.id))].map(id => compte(deck.cardIds, id)).sort();
-  assert.deepEqual(repartition, [1, 1, 2, 2]);
+  assert.deepEqual(repartition, [1, 1, 1, 1]);
 });
 
 test('les sites et les matériaux nommés des Ascensions sont conservés', () => {
-  for (const deck of RPG_DECKS_THEMATIQUES) assert.equal(deck.cardIds.filter(id => cardById(id).kind === 'site').length, 2, deck.id);
+  for (const deck of RPG_DECKS_THEMATIQUES) assert.equal(deck.cardIds.filter(id => cardById(id).kind === 'site' && !cardById(id).structure).length, 2, deck.id);
   const materiaux = {
     'ascension-eclipse': ['scorpion-du-seuil', 'ureus-du-seuil', 'momie-de-lin'],
     'ascension-verre': ['djinn-de-la-premiere-etincelle', 'djinn-de-la-flamme-mourante', 'dune-marchante'],

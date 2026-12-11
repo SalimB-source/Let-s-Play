@@ -39,7 +39,7 @@ export function couleursDominantes(collection, { max = 2 } = {}) {
 /**
  * Compose un premier deck dans les couleurs dominantes de la collection.
  * Rend un deck de la maison valide (`rpgValiderDeck`), ou `null` si la
- * collection ne tient pas les trente cartes — un deck incomplet vaudrait moins
+ * collection ne tient pas les vingt cartes — un deck incomplet vaudrait moins
  * que pas de deck : l'atelier est là pour ça.
  */
 export function deckDeDepartDepuisCollection(collection, { nom = 'Mon premier deck' } = {}) {

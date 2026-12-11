@@ -8,7 +8,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Types de cartes',
     cardIds: ['tislit-des-aures', 'tin-hinan'],
     title: 'Des cartes à jouer, aucun terrain',
-    text: 'Le deck contient 30 cartes sans terrain. Chaque camp gagne 1 pièce au début de chacun de ses tours ; il conserve les pièces non dépensées. Le coût imprimé des cartes se paie en or ; sacrifier une créature rapporte 1 pièce si son coût imprimé est de 0 à 4, 2 pièces pour 5 ou 6 et 3 pièces à partir de 7 ; un site rapporte 1 pièce, et tuer une créature ennemie rapporte 1 à 3 pièces selon son coût. Vous pouvez invoquer plusieurs créatures par tour, tant que vous pouvez payer leur coût et avez de la place. Il n’y a plus de retour de carte au deck pour invoquer ; créatures et héros occupent le champ de bataille et combattent ; une magie produit son effet puis rejoint le cimetière. Un héros est donc une carte à part dans la collection, mais une créature en jeu.',
+    text: 'Le deck contient 20 cartes sans terrain. Chaque camp gagne 1 pièce au début de chacun de ses tours ; il conserve les pièces non dépensées. Le coût imprimé des cartes se paie en or ; sacrifier une créature rapporte 1 pièce si son coût imprimé est de 0 à 4, 2 pièces pour 5 ou 6 et 3 pièces à partir de 7 ; un site rapporte 1 pièce, et tuer une créature ennemie rapporte 1 à 3 pièces selon son coût. Vous pouvez invoquer plusieurs créatures par tour, tant que vous pouvez payer leur coût et avez de la place. Il n’y a plus de retour de carte au deck pour invoquer ; créatures et héros occupent le champ de bataille et combattent ; une magie produit son effet puis rejoint le cimetière. Un héros est donc une carte à part dans la collection, mais une créature en jeu.',
   },
   {
     id: 'armes',

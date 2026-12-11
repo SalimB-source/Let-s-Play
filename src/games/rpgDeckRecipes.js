@@ -28,7 +28,7 @@
  * Les plafonds facultatifs de campagne (`mythiquesMax`, `raresMax`) restent
  * comptés par famille : ils règlent la rampe des Tours sans laisser de place vide.
  *
- * La somme `creatures + magies + armes` doit faire 30 ; `terrains` reste vide — c'est le
+ * La somme `creatures + magies + armes` doit faire 20 ; `terrains` reste vide — c'est le
  * contrôle de `tests/rpg-decks-puissance.test.js`, avec bien d'autres.
  */
 
@@ -56,7 +56,7 @@ export function rampeEtage(etage, etages) {
   // chiffre qu'on lit sur la table, toutes familles confondues — zéro figure au
   // premier étage, une au deuxième, et toutes au sommet. Les rares, elles,
   // gardent le plafond **par famille** (`raresMax`, créatures et sorts
-  // séparément) : le vivier d'une couleur est trop mince pour tenir trente
+  // séparément) : le vivier d'une couleur est trop mince pour tenir vingt
   // cartes si l'on plafonne les rares en bloc, et un paquet incomplet n'est pas
   // une rampe, c'est un bug.
   return { mythiquesTotalMax: rang - 1, raresMax: rang + 2 };
@@ -77,9 +77,9 @@ export const RPG_RECETTES_DECKS = {
   'veilleurs-du-desert': {
     identite: ['sable'],
     terrains: [],
-    creatures: 18,
-    magies: 6,
-    armes: 6,
+    creatures: 14,
+    magies: 4,
+    armes: 2,
     raresTotalMax: 5,
     mythiquesTotalMax: 1,
     signature: [
@@ -100,8 +100,8 @@ export const RPG_RECETTES_DECKS = {
   'cour-des-djinns': {
     identite: ['braise'],
     terrains: [],
-    creatures: 21,
-    magies: 9,
+    creatures: 14,
+    magies: 6,
     armes: 0,
     raresTotalMax: 10,
     mythiquesTotalMax: 1,
@@ -124,9 +124,9 @@ export const RPG_RECETTES_DECKS = {
   'sentiers-de-cendre': {
     identite: ['sable', 'braise'],
     terrains: [],
-    creatures: 16,
-    magies: 8,
-    armes: 6,
+    creatures: 12,
+    magies: 6,
+    armes: 2,
     raresTotalMax: 6,
     mythiquesTotalMax: 1,
     signature: [
@@ -146,8 +146,8 @@ export const RPG_RECETTES_DECKS = {
   'maree-des-abysses': {
     identite: ['eau'],
     terrains: [],
-    creatures: 10,
-    magies: 18,
+    creatures: 6,
+    magies: 12,
     armes: 2,
     raresTotalMax: 7,
     mythiquesTotalMax: 1,
@@ -169,8 +169,8 @@ export const RPG_RECETTES_DECKS = {
   'serment-des-neuf-hivers': {
     identite: ['neige'],
     terrains: [],
-    creatures: 17,
-    magies: 12,
+    creatures: 11,
+    magies: 8,
     armes: 1,
     raresTotalMax: 10,
     mythiquesTotalMax: 2,
@@ -193,8 +193,8 @@ export const RPG_RECETTES_DECKS = {
   'serment-du-soleil-rouge': {
     identite: ['braise'],
     terrains: [],
-    creatures: 20,
-    magies: 10,
+    creatures: 13,
+    magies: 7,
     armes: 0,
     raresTotalMax: 10,
     mythiquesTotalMax: 2,
@@ -223,8 +223,8 @@ export const RPG_RECETTES_DECKS = {
   'balance-des-heures': {
     identite: ['tenebres'],
     terrains: [],
-    creatures: 19,
-    magies: 10,
+    creatures: 12,
+    magies: 7,
     armes: 1,
     raresTotalMax: 6,
     mythiquesTotalMax: 1,
@@ -255,8 +255,8 @@ export const RPG_RECETTES_DECKS = {
   'lettres-de-marque': {
     identite: ['sable', 'eau'],
     terrains: [],
-    creatures: 19,
-    magies: 9,
+    creatures: 12,
+    magies: 6,
     armes: 2,
     raresTotalMax: 7,
     mythiquesTotalMax: 1,
@@ -289,8 +289,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'souffleuse-de-verre': {
     identite: ['sable', 'braise'],
     terrains: [],
-    creatures: 20,
-    magies: 10,
+    creatures: 13,
+    magies: 7,
     armes: 0,
     ...rampeEtage(4, 5),
     signature: [
@@ -310,8 +310,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'gardes-du-fjord': {
     identite: ['neige'],
     terrains: [],
-    creatures: 12,
-    magies: 16,
+    creatures: 8,
+    magies: 10,
     armes: 2,
     ...rampeEtage(1, 4),
     signature: [
@@ -331,8 +331,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'meute-des-neiges': {
     identite: ['neige'],
     terrains: [],
-    creatures: 12,
-    magies: 16,
+    creatures: 8,
+    magies: 10,
     armes: 2,
     ...rampeEtage(2, 4),
     signature: [
@@ -350,8 +350,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'maitre-des-neuf-hivers': {
     identite: ['neige'],
     terrains: [],
-    creatures: 20,
-    magies: 10,
+    creatures: 13,
+    magies: 7,
     armes: 0,
     ...rampeEtage(4, 4),
     signature: [
@@ -370,8 +370,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'grand-horloger': {
     identite: ['sable', 'braise'],
     terrains: [],
-    creatures: 20,
-    magies: 10,
+    creatures: 13,
+    magies: 7,
     armes: 0,
     ...rampeEtage(5, 5),
     signature: [
@@ -387,8 +387,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'gardes-du-soleil': {
     identite: ['braise'],
     terrains: [],
-    creatures: 18,
-    magies: 12,
+    creatures: 12,
+    magies: 8,
     armes: 0,
     ...rampeEtage(1, 4),
     // Le vivier Braise manque de communes pour 20 créatures : un quatrième
@@ -409,8 +409,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'lames-du-soleil': {
     identite: ['braise'],
     terrains: [],
-    creatures: 18,
-    magies: 12,
+    creatures: 12,
+    magies: 8,
     armes: 0,
     ...rampeEtage(2, 4),
     signature: [
@@ -429,8 +429,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'maitre-du-soleil-rouge': {
     identite: ['braise'],
     terrains: [],
-    creatures: 20,
-    magies: 10,
+    creatures: 13,
+    magies: 7,
     armes: 0,
     ...rampeEtage(4, 4),
     signature: [
@@ -449,8 +449,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'momies-de-la-necropole': {
     identite: ['tenebres'],
     terrains: [],
-    creatures: 19,
-    magies: 10,
+    creatures: 12,
+    magies: 7,
     armes: 1,
     ...rampeEtage(1, 4),
     signature: [
@@ -467,8 +467,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'chacals-du-seuil': {
     identite: ['tenebres'],
     terrains: [],
-    creatures: 19,
-    magies: 10,
+    creatures: 12,
+    magies: 7,
     armes: 1,
     ...rampeEtage(2, 4),
     signature: [
@@ -486,8 +486,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'juges-de-la-necropole': {
     identite: ['tenebres'],
     terrains: [],
-    creatures: 19,
-    magies: 10,
+    creatures: 12,
+    magies: 7,
     armes: 1,
     ...rampeEtage(4, 4),
     signature: [
@@ -518,9 +518,9 @@ export const RPG_RECETTES_HISTOIRE = {
   'veilleurs-absolus': {
     identite: ['sable'],
     terrains: [],
-    creatures: 19,
-    magies: 8,
-    armes: 3,
+    creatures: 13,
+    magies: 5,
+    armes: 2,
     signature: [
       ['tislit-des-aures', 2],
       ['fennec-des-decombres', 2],
@@ -536,8 +536,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'flamme-absolue': {
     identite: ['braise'],
     terrains: [],
-    creatures: 21,
-    magies: 9,
+    creatures: 14,
+    magies: 6,
     armes: 0,
     signature: [
       ['ghul-des-cendres', 2],
@@ -554,8 +554,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'maree-absolue': {
     identite: ['eau'],
     terrains: [],
-    creatures: 14,
-    magies: 14,
+    creatures: 9,
+    magies: 9,
     armes: 2,
     signature: [
       ['sonneur-fele', 2],
@@ -573,8 +573,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'hiver-absolu': {
     identite: ['neige'],
     terrains: [],
-    creatures: 19,
-    magies: 10,
+    creatures: 12,
+    magies: 7,
     armes: 1,
     signature: [
       ['eirik-du-premier-serment', 1],
@@ -591,8 +591,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'jugement-absolu': {
     identite: ['tenebres'],
     terrains: [],
-    creatures: 19,
-    magies: 10,
+    creatures: 12,
+    magies: 7,
     armes: 1,
     signature: [
       ['chacal-du-seuil', 2],
@@ -610,8 +610,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'course-absolue': {
     identite: ['sable', 'eau'],
     terrains: [],
-    creatures: 20,
-    magies: 8,
+    creatures: 13,
+    magies: 5,
     armes: 2,
     signature: [
       ['mousse-des-galiotes', 2],
@@ -629,8 +629,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'le-sablier': {
     identite: ['sable', 'braise'],
     terrains: [],
-    creatures: 20,
-    magies: 9,
+    creatures: 13,
+    magies: 6,
     armes: 1,
     signature: [
       ['tislit-des-aures', 2],
@@ -648,8 +648,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'corbeaux-du-givre': {
     identite: ['neige', 'tenebres'],
     terrains: [],
-    creatures: 20,
-    magies: 10,
+    creatures: 13,
+    magies: 7,
     armes: 0,
     ...rampeEtage(1, 4),
     signature: [
@@ -662,8 +662,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'serment-des-neuf-nuits': {
     identite: ['neige', 'tenebres'],
     terrains: [],
-    creatures: 20,
-    magies: 10,
+    creatures: 13,
+    magies: 7,
     armes: 0,
     ...rampeEtage(2, 4),
     signature: [
@@ -677,8 +677,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'veille-du-corbeau': {
     identite: ['neige', 'tenebres'],
     terrains: [],
-    creatures: 20,
-    magies: 10,
+    creatures: 13,
+    magies: 7,
     armes: 0,
     ...rampeEtage(3, 4),
     signature: [
@@ -697,8 +697,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'maitre-des-corbeaux': {
     identite: ['neige', 'tenebres'],
     terrains: [],
-    creatures: 20,
-    magies: 10,
+    creatures: 13,
+    magies: 7,
     armes: 0,
     // Quatre figures du Nord dans la famille des créatures, plus la
     // Dernière Pesée que le remplissage des sorts s'accorde : cinq mythiques
@@ -727,8 +727,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'guetteur-de-palier': {
     identite: ['sable', 'braise'],
     terrains: [],
-    creatures: 20,
-    magies: 8,
+    creatures: 13,
+    magies: 5,
     armes: 2,
     ...rampeEtage(1, 5),
     signature: [
@@ -740,8 +740,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'scribe-de-la-liste': {
     identite: ['sable', 'braise'],
     terrains: [],
-    creatures: 19,
-    magies: 9,
+    creatures: 12,
+    magies: 6,
     armes: 2,
     ...rampeEtage(2, 5),
     signature: [
@@ -753,8 +753,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'puisatier-des-cendres': {
     identite: ['sable', 'braise'],
     terrains: [],
-    creatures: 20,
-    magies: 8,
+    creatures: 13,
+    magies: 5,
     armes: 2,
     ...rampeEtage(3, 5),
     signature: [
@@ -766,8 +766,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'marchand-de-sable': {
     identite: ['sable', 'braise'],
     terrains: [],
-    creatures: 20,
-    magies: 8,
+    creatures: 13,
+    magies: 5,
     armes: 2,
     ...rampeEtage(1, 4),
     signature: [
@@ -779,9 +779,9 @@ export const RPG_RECETTES_HISTOIRE = {
   'gardienne-des-ksour': {
     identite: ['sable', 'braise'],
     terrains: [],
-    creatures: 19,
-    magies: 8,
-    armes: 3,
+    creatures: 13,
+    magies: 5,
+    armes: 2,
     ...rampeEtage(2, 4),
     signature: [
       ['amani-des-ksour', 2], ['amayas-du-hoggar', 2],
@@ -792,8 +792,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'djinn-du-tournant': {
     identite: ['sable', 'braise'],
     terrains: [],
-    creatures: 19,
-    magies: 10,
+    creatures: 12,
+    magies: 7,
     armes: 1,
     ...rampeEtage(3, 4),
     signature: [
@@ -805,8 +805,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'reine-des-etals': {
     identite: ['sable', 'braise'],
     terrains: [],
-    creatures: 20,
-    magies: 9,
+    creatures: 13,
+    magies: 6,
     armes: 1,
     ...rampeEtage(4, 4),
     signature: [
@@ -818,8 +818,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'veille-des-ergs': {
     identite: ['sable', 'braise'],
     terrains: [],
-    creatures: 21,
-    magies: 7,
+    creatures: 14,
+    magies: 4,
     armes: 2,
     ...rampeEtage(1, 3),
     signature: [
@@ -831,8 +831,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'ifrit-des-sables': {
     identite: ['sable', 'braise'],
     terrains: [],
-    creatures: 20,
-    magies: 9,
+    creatures: 13,
+    magies: 6,
     armes: 1,
     ...rampeEtage(2, 3),
     signature: [
@@ -844,8 +844,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'horloger-du-zenith': {
     identite: ['sable', 'braise'],
     terrains: [],
-    creatures: 20,
-    magies: 9,
+    creatures: 13,
+    magies: 6,
     armes: 1,
     ...rampeEtage(3, 3),
     signature: [
@@ -857,8 +857,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'pecheur-de-perles': {
     identite: ['eau'],
     terrains: [],
-    creatures: 10,
-    magies: 18,
+    creatures: 6,
+    magies: 12,
     armes: 2,
     ...rampeEtage(1, 4),
     signature: [
@@ -869,8 +869,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'nageuse-des-puits': {
     identite: ['eau'],
     terrains: [],
-    creatures: 11,
-    magies: 17,
+    creatures: 7,
+    magies: 11,
     armes: 2,
     ...rampeEtage(2, 4),
     signature: [
@@ -882,8 +882,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'sonneur-d-ecume': {
     identite: ['eau'],
     terrains: [],
-    creatures: 11,
-    magies: 17,
+    creatures: 7,
+    magies: 11,
     armes: 2,
     ...rampeEtage(3, 4),
     signature: [
@@ -895,8 +895,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'devoreur-de-l-abime': {
     identite: ['eau'],
     terrains: [],
-    creatures: 12,
-    magies: 16,
+    creatures: 8,
+    magies: 10,
     armes: 2,
     ...rampeEtage(4, 4),
     signature: [
@@ -908,8 +908,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'equipage-des-galiotes': {
     identite: ['sable', 'eau'],
     terrains: [],
-    creatures: 19,
-    magies: 9,
+    creatures: 12,
+    magies: 6,
     armes: 2,
     ...rampeEtage(1, 4),
     signature: [
@@ -920,8 +920,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'marche-des-ranscons': {
     identite: ['sable', 'eau'],
     terrains: [],
-    creatures: 19,
-    magies: 9,
+    creatures: 12,
+    magies: 6,
     armes: 2,
     ...rampeEtage(2, 4),
     signature: [
@@ -933,8 +933,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'flotte-du-rais': {
     identite: ['sable', 'eau'],
     terrains: [],
-    creatures: 19,
-    magies: 9,
+    creatures: 12,
+    magies: 6,
     armes: 2,
     ...rampeEtage(3, 4),
     signature: [
@@ -946,8 +946,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'amiral-des-deux-mers': {
     identite: ['sable', 'eau'],
     terrains: [],
-    creatures: 19,
-    magies: 9,
+    creatures: 12,
+    magies: 6,
     armes: 2,
     ...rampeEtage(4, 4),
     signature: [
@@ -960,8 +960,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'valkyrie-du-fjord': {
     identite: ['neige'],
     terrains: [],
-    creatures: 18,
-    magies: 12,
+    creatures: 12,
+    magies: 8,
     armes: 0,
     ...rampeEtage(3, 4),
     signature: [
@@ -973,8 +973,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'kenshi-du-torii': {
     identite: ['braise'],
     terrains: [],
-    creatures: 20,
-    magies: 10,
+    creatures: 13,
+    magies: 7,
     armes: 0,
     ...rampeEtage(3, 4),
     signature: [
@@ -986,8 +986,8 @@ export const RPG_RECETTES_HISTOIRE = {
   'peseuse-des-ames': {
     identite: ['tenebres'],
     terrains: [],
-    creatures: 19,
-    magies: 10,
+    creatures: 12,
+    magies: 7,
     armes: 1,
     ...rampeEtage(3, 4),
     signature: [

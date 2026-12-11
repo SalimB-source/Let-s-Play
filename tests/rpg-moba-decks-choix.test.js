@@ -39,7 +39,7 @@ test('les cinq préconstruits de départ précèdent les decks personnels et res
     assert.equal(ui.button(MOBA_DECKS[0].name).getAttribute('aria-pressed'), 'false');
     assert.equal(interdit.disabled, true);
     assert.match(maison.textContent, /Personnel/);
-    assert.match(interdit.closest('.moba__booster-item').textContent, /30 cartes exigées/);
+    assert.match(interdit.closest('.moba__booster-item').textContent, /20 cartes exigées/);
     assert.ok(maison.querySelector('.moba__booster-face img')); assert.ok(maison.querySelector('.moba__booster-edge'));
     for (const theme of MOBA_DECKS) {
       const bouton = ui.button(theme.name);
@@ -54,7 +54,7 @@ test('les cinq préconstruits de départ précèdent les decks personnels et res
     assert.equal(second.getAttribute('aria-pressed'), 'true'); assert.equal(maison.getAttribute('aria-pressed'), 'false');
     await ui.render([invalide, valide, { ...autre, cardIds: [] }]);
     assert.equal(ui.button('Commencer le duel').disabled, true);
-    assert.match(document.querySelector('.moba__setup-warning').textContent, /30 cartes exigées/);
+    assert.match(document.querySelector('.moba__setup-warning').textContent, /20 cartes exigées/);
     await act(async () => maison.click());
     assert.equal(ui.button('Commencer le duel').disabled, false);
     await act(async () => ui.button('Commencer le duel').click());

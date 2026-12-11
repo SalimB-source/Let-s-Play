@@ -1,3 +1,4 @@
+import { RPG_DECK_TAILLE } from './rpgDeckFormat.js';
 import { RPG_PORTEURS_EQUIPEMENTS } from './rpgPorteursEquipements.js';
 import { RPG_DECKS_DEBUTANTS } from './rpgDecksDebutants.js';
 import { RPG_EQUIPEMENTS_RETIRES, equipementRetire } from './rpgEquipementsRetires.js';
@@ -2200,7 +2201,7 @@ export function convertirDeckSansTerrain(ids, collection = null, limiteDe = card
   const retenues = resultat.filter((id) => {
     comptes[id] = (comptes[id] ?? 0) + 1;
     return comptes[id] <= limiteDe(cardById(id));
-  }).slice(0, 30);
+  }).slice(0, RPG_DECK_TAILLE);
   const candidats = RPG_DUEL_CARDS.filter((carte) => carteJouableSansTerrain(carte)
     && cardColors(carte).every((c) => couleurs.includes(c))
     && (!collection || collection.includes(carte.id)))
@@ -2209,15 +2210,15 @@ export function convertirDeckSansTerrain(ids, collection = null, limiteDe = card
   const ordre = [...new Set([...retenues, ...candidats.map((c) => c.id)])];
   for (const id of ordre) {
     if (collection && !collection.includes(id)) continue;
-    while (retenues.length < 30 && retenues.filter((c) => c === id).length < limiteDe(cardById(id))) retenues.push(id);
-    if (retenues.length === 30) break;
+    while (retenues.length < RPG_DECK_TAILLE && retenues.filter((c) => c === id).length < limiteDe(cardById(id))) retenues.push(id);
+    if (retenues.length === RPG_DECK_TAILLE) break;
   }
   return retenues;
 }
 
-/** Format commun : trente cartes, zéro terrain, une à deux couleurs. */
+/** Format commun : vingt cartes, zéro terrain, une à deux couleurs. */
 export function rpgValiderDeck(deck) {
-  if (!Array.isArray(deck) || deck.length !== 30) return { ok: false, raison: '30 cartes exigées' };
+  if (!Array.isArray(deck) || deck.length !== RPG_DECK_TAILLE) return { ok: false, raison: '20 cartes exigées' };
   const comptes = {};
   const couleurs = new Set();
   for (const id of deck) {

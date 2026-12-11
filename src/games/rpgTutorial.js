@@ -1,3 +1,4 @@
+import { RPG_DECK_TAILLE } from './rpgDeckFormat.js';
 /**
  * Les tutoriels du Sablier.
  *
@@ -1414,7 +1415,7 @@ export function preparerDuelTutoriel(duel, tutorielOuId = RPG_TUTORIELS[0]) {
   // Compléter la main adverse à cinq avec des cartes inoffensives : les
   // annonces scénarisées restent en place, sans surprise pendant la leçon.
   if (tutoriel.opponentDeckFill) {
-    duel.sorcier.deck = Array(30).fill(tutoriel.opponentDeckFill);
+    duel.sorcier.deck = Array(RPG_DECK_TAILLE).fill(tutoriel.opponentDeckFill);
     while (duel.sorcier.main.length < RPG_MANA_ESSAI_MAIN_DEPART) {
       duel.sorcier.main.push(duel.sorcier.deck.pop());
     }

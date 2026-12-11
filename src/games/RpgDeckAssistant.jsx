@@ -1,3 +1,4 @@
+import { RPG_DECK_TAILLE } from './rpgDeckFormat.js';
 /**
  * L'assistant de création assistée — le wizard en trois pas de l'atelier.
  *
@@ -21,7 +22,7 @@
  *      `rpgDeckAuto.js`), pré-rempli lui aussi.
  *
  * « Générer le deck » appelle `onGenerer({ couleurs, style, intention })` : le
- * moteur (`genererDeckAssiste`) compose alors trente cartes — ou un brouillon
+ * moteur (`genererDeckAssiste`) compose alors vingt cartes — ou un brouillon
  * si la collection ne suffit pas — uniquement avec des cartes possédées, en
  * servant d'abord le thème demandé, puis les sorts et les armes qui vont avec.
  * Le deck généré atterrit dans l'atelier manuel, où chaque carte reste
@@ -30,7 +31,7 @@
  *
  * Composant présentationnel : pas de persistance ici. Il annonce en revanche
  * la taille maximale que la collection permet pour les couleurs retenues,
- * pour ne pas promettre un deck de 30 cartes qu'il ne pourrait pas tenir.
+ * pour ne pas promettre un deck de 20 cartes qu'il ne pourrait pas tenir.
  */
 
 import { useMemo, useState } from 'react';
@@ -215,7 +216,7 @@ export function RpgDeckAssistant({
     });
   };
 
-  const collectionTropJuste = couleurs.size > 0 && potentiel.copies < 30;
+  const collectionTropJuste = couleurs.size > 0 && potentiel.copies < RPG_DECK_TAILLE;
 
   return (
     <section className="rpg-assistant" aria-label="Création assistée de deck">
@@ -406,7 +407,7 @@ export function RpgDeckAssistant({
           {collectionTropJuste && (
             <p className="rpg-assistant__message rpg-assistant__message--alerte" role="status">
               Votre collection de ces couleurs permet {potentiel.copies} cartes au plus : le deck généré sera un
-              brouillon incomplet. Élargissez vos couleurs ou débloquez des cartes au Souk pour atteindre 30.
+              brouillon incomplet. Élargissez vos couleurs ou débloquez des cartes au Souk pour atteindre {RPG_DECK_TAILLE}.
             </p>
           )}
           <div className="rpg-assistant__styles" role="group" aria-label="Style de jeu">
@@ -431,7 +432,7 @@ export function RpgDeckAssistant({
       {collectionTropJuste && etape !== 'style' && (
         <p className="rpg-assistant__message rpg-assistant__message--alerte" role="status">
           Votre collection de ces couleurs permet {potentiel.copies} cartes au plus : le deck généré sera un
-          brouillon incomplet. Élargissez vos couleurs ou débloquez des cartes au Souk pour atteindre 30.
+          brouillon incomplet. Élargissez vos couleurs ou débloquez des cartes au Souk pour atteindre {RPG_DECK_TAILLE}.
         </p>
       )}
 

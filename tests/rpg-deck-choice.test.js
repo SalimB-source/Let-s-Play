@@ -84,8 +84,8 @@ test('les cinq decks gratuits servent de défaut sans masquer un deck personnel 
   assert.equal(deckEstSelectionnable(undefined), false);
   assert.equal(deckEstSelectionnable(null), false);
   assert.equal(deckEstSelectionnable({ id: 'sans-cartes' }), false);
-  assert.equal(deckEstSelectionnable({ id: 'incomplet', role: 'joueur', cardIds: ['desert', 'desert'] }), false, '30 cartes exigées');
-  assert.equal(deckEstSelectionnable({ id: 'quotas', cardIds: Array(30).fill('amani-des-ksour') }), false, '30 cartes, mais 2 exemplaires maximum');
+  assert.equal(deckEstSelectionnable({ id: 'incomplet', role: 'joueur', cardIds: ['desert', 'desert'] }), false, '20 cartes exigées');
+  assert.equal(deckEstSelectionnable({ id: 'quotas', cardIds: Array(30).fill('amani-des-ksour') }), false, '20 cartes, mais 2 exemplaires maximum');
 
   // Sans collection ni création, on peut commencer immédiatement.
   assert.equal(deckParDefaut(), RPG_DECKS_PRECONSTRUITS[0]);

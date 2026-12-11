@@ -1,3 +1,4 @@
+import { carteEnPlayset } from '../src/games/rpgCollection.js';
 /**
  * L'arbitre du Sablier, testé de bout en bout — sans réseau, sans Supabase.
  *
@@ -173,10 +174,24 @@ test('un deck invalide ou non possédé est refusé à l’ouverture', async () 
   assert.equal(catalogue.ok, true);
 
   // Un deck composé de cartes non possédées est refusé…
-  const compose = [...DECK_A.slice(0, 29), DECK_B.at(-1)];
+  const compose = [...DECK_A.slice(0, DECK_A.length - 1), DECK_B.at(-1)];
   const vole = await api(monde, HOTE, { action: 'ouvrir', deck: compose, visibilite: 'lien' });
   assert.equal(vole.ok, false);
   assert.equal(vole.raison, 'deck-non-possede');
+});
+
+test('format 20 : l’arbitre refuse 19, 21 ou 30 cartes à l’ouverture et à la jointure', async () => {
+  const monde = creerMonde();
+  const ouverture = await api(monde, HOTE, { action: 'ouvrir', deck: DECK_A, visibilite: 'lien' });
+  assert.equal(ouverture.ok, true);
+  assert.equal(DECK_A.length, 20);
+  for (const taille of [19, 21, 30]) {
+    const deck = Array.from({ length: taille }, (_, i) => DECK_A[i % 20]);
+    assert.equal((await api(monde, TIERS, { action: 'ouvrir', deck, visibilite: 'lien' })).raison, 'deck-invalide');
+    assert.equal((await api(monde, INVITE, { action: 'rejoindre', code: ouverture.code, deck })).raison, 'deck-invalide');
+  }
+  const rejoint = await api(monde, INVITE, { action: 'rejoindre', code: ouverture.code, deck: DECK_B });
+  assert.equal(rejoint.ok, true, '20 cartes restent acceptées après les tentatives refusées');
 });
 
 test('un défi nominatif exige l’amitié, un autre joueur ne peut pas le rejoindre', async () => {
@@ -768,7 +783,7 @@ test('Conquête PvP : les copies du deck personnel sont contrôlées depuis la b
   let compose;
   for (const id of base) {
     const candidat = [...base.slice(1), id];
-    if (id !== base[0] && rpgValiderDeck(candidat).ok
+    if (id !== base[0] && !carteEnPlayset(id) && rpgValiderDeck(candidat).ok
       && ![...RPG_DECKS_PRECONSTRUITS, ...RPG_DECKS_ARCHETYPES].some(d => [...d.cardIds].sort().join() === [...candidat].sort().join())) {
       compose = candidat; break;
     }

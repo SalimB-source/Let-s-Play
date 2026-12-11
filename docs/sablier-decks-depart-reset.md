@@ -2,14 +2,14 @@
 
 ## Catalogue
 
-`src/games/rpgDecksDebutants.js` contient les cinq listes explicites de 30 cartes :
+`src/games/rpgDecksDebutants.js` contient les cinq listes explicites de 20 cartes :
 
 | Deck | Élément principal | Allié |
 | --- | --- | --- |
 | Premières braises | Braise | Sable |
 | Veille des marées | Eau | Neige |
 | Gardiens des pistes | Sable | Braise |
-| Premier hiver | Neige | Sable |
+| Premier hiver | Neige | Ténèbres |
 | Veilleurs du seuil | Ténèbres | Eau |
 
 Les listes respectent les quotas de copies et l’audit Conquête, sans terrains,
@@ -24,6 +24,21 @@ plus proposées dans le catalogue de decks du joueur.
 Le coffret obligatoire et la restauration automatique d’un ancien deck sont
 désactivés : ils ne doivent pas ajouter un sixième deck après le reset. Les
 acquisitions des coffrets déjà ouverts restent intactes.
+
+## Format courant : 20 cartes
+
+La taille est centralisée dans `rpgDeckFormat.js` : exactement 20 cartes pour
+valider et jouer un deck, avec les mêmes quotas et la même identité de 1 à 2
+couleurs. L’atelier refuse la 21e carte. L’assistant, les préconstruits, les
+leçons et les paquets adverses utilisent ce format ; la réserve d’Ascension
+reste séparée et la main initiale reste à 3 cartes.
+
+Ce changement de format **ne relance pas le reset** décrit ci-dessous : la
+version reste à 1. Les listes personnelles de 30 cartes et leurs dates sont
+conservées, y compris à la synchronisation et à la réparation du stock. Elles
+sont non sélectionnables jusqu’à leur ajustement manuel dans l’atelier.
+Les anciens coffrets conservent leurs 30 cartes possédées : seul leur deck
+extrait est limité à 20 cartes, sans retrait de cartes de la collection.
 
 ## Reset versionné
 

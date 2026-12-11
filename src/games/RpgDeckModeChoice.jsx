@@ -20,7 +20,7 @@ export function RpgDeckModeChoice({ onAssiste, onManuel, onRetour, surSfx = () =
           <span className="rpg-mode-menu__eyebrow">ATELIER · NOUVEAU DECK</span>
           <h2>Comment voulez-vous construire votre deck ?</h2>
           <p className="rpg-creation__aide">
-            Deux chemins mènent au même boîtier de 30 cartes, gardé sur votre étagère et retouchable par la suite.
+            Deux chemins mènent au même boîtier de 20 cartes, gardé sur votre étagère et retouchable par la suite.
           </p>
         </div>
         <button type="button" className="rpg-menu-link" onClick={() => { surSfx('annuler'); onRetour(); }}>
@@ -50,7 +50,7 @@ export function RpgDeckModeChoice({ onAssiste, onManuel, onRetour, surSfx = () =
           <span className="rpg-creation__desc">
             Dites le deck que vous voulez — « un deck viking neige ténèbres, avec quelques sorts de contrôle » —
             et l’atelier cherche les cartes pour vous. Ou choisissez une à deux couleurs, puis un plan de jeu :
-            aggro, contrôle ou mix. Dans les deux cas, 30 cartes prises dans votre collection.
+            aggro, contrôle ou mix. Dans les deux cas, 20 cartes prises dans votre collection.
           </span>
           <span className="rpg-creation__cta">Commencer →</span>
         </button>
@@ -73,7 +73,7 @@ export function RpgDeckModeChoice({ onAssiste, onManuel, onRetour, surSfx = () =
           </span>
           <span className="rpg-creation__desc">
             Un constructeur minimaliste : votre collection à gauche, votre deck à droite. Clic pour ajouter,
-            clic droit pour retirer, 30 cartes et c’est tout.
+            clic droit pour retirer, 20 cartes et c’est tout.
           </span>
           <span className="rpg-creation__cta">Ouvrir l’atelier →</span>
         </button>

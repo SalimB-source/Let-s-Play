@@ -13,7 +13,7 @@ import RpgCadreCarte from './RpgCadreCarte.jsx';
  *    surmontées de losanges d'exemplaires (`◆` dans le deck, `◇` en stock).
  *    La fiche s'ouvre au clic ; l'ajout et le retrait utilisent « + » et « − ».
  *  - À droite (~27 %), la colonne du deck : boîtier miniature + titre éditable
- *    + compteur `N / 30 cartes` + mini-courbe de mana intégrée en tête, pile
+ *    + compteur `N / 20 cartes` + mini-courbe de mana intégrée en tête, pile
  *    verticale de barres horizontales triées par coût (`1x` · Nom · Coût) au
  *    centre, et bouton principal doré/orangé « Enregistrer » ancré en bas.
  *  - Sur mobile, ces panneaux deviennent deux vues exclusives « Cartes » et

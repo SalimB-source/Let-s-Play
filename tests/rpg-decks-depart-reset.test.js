@@ -13,7 +13,7 @@ const ancien = { id: 'maison-ancien', nom: 'Ancien', cardIds: RPG_DECKS_ARCHETYP
 const creation = (id = 'maison-neuf') => enregistrerDeckDansCasier({ decks: [], supprimes: [] }, { ...ancien, id });
 
 for (const deck of RPG_DECKS_PRECONSTRUITS) test(`${deck.name} : gratuit, complet, audité, jouable en Conquête`, () => {
-  assert.equal(deck.cardIds.length, 30);
+  assert.equal(deck.cardIds.length, 20);
   assert.ok(rpgValiderDeck(deck.cardIds).ok);
   assert.ok(deck.cardIds.every(id => cardById(id)));
   assert.ok(deck.cardIds.every(id => cardColors(cardById(id)).every(c => deck.elements.includes(c))));
@@ -21,7 +21,7 @@ for (const deck of RPG_DECKS_PRECONSTRUITS) test(`${deck.name} : gratuit, comple
   assert.deepEqual(rpgMobaValiderDeck(deck), { ok: true });
   const partie = rpgMobaCreerPartie(deck, deck, { rng: () => .5 });
   assert.equal(partie.ok, true);
-  assert.equal(partie.duel.joueur.main.length + partie.duel.joueur.deck.length, 30);
+  assert.equal(partie.duel.joueur.main.length + partie.duel.joueur.deck.length, 20);
 });
 
 test('exactement cinq nouveaux choix communs aux modes, un élément principal chacun', () => {

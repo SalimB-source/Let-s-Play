@@ -18,7 +18,7 @@ test('un catalogue commun : douze listes bicolores complètes et jouables dans l
   assert.equal(MOBA_DECKS.length, 5);
   const listes = new Set();
   for (const deck of RPG_DECKS_THEMATIQUES) {
-    assert.equal(deck.cardIds.length, 30, deck.id);
+    assert.equal(deck.cardIds.length, 20, deck.id);
     assert.equal(deck.elements.length, 2, deck.id);
     assert.deepEqual(rpgMobaValiderDeck(deck), { ok: true }, deck.id);
     assert.deepEqual(validerDeckManaEssai(deck), { ok: true }, deck.id);

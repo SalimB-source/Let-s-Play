@@ -171,18 +171,19 @@ test('chaque coffret est un deck valide, deux cents tirages de suite', () => {
     const couleur = COFFRET_COULEURS[tirage % COFFRET_COULEURS.length];
     const coffret = composerCoffret(couleur, { rng });
     assert.ok(coffret, `${couleur} : le tirage ${tirage} compose un coffret`);
-    const validation = rpgValiderDeck(coffret.cardIds);
+    const validation = rpgValiderDeck(coffretEnDeckMaison(coffret).cardIds);
     assert.equal(validation.ok, true, `${couleur} : ${validation.raison}`);
     assert.equal(coffretEstJouable(coffret), true, `${couleur} : coffretEstJouable suit la règle du format`);
   }
 });
 
-test('un coffret se lit en deck maison : trente cartes, sa mythique en peinture', () => {
+test('un coffret se lit en deck maison : vingt cartes, sa mythique en peinture', () => {
   const coffret = composerCoffret('neige', { rng: suite(3) });
   const deck = coffretEnDeckMaison(coffret);
   assert.equal(deck.maison, true);
-  assert.equal(deck.cardIds.length, 30);
-  assert.deepEqual(deck.cardIds, coffret.cardIds, 'le deck du coffret est son contenu, dans l’ordre');
+  assert.equal(deck.cardIds.length, 20);
+  assert.deepEqual(deck.cardIds, coffret.cardIds.slice(0, 20), 'seul le deck est réduit ; les 30 cartes possédées restent intactes');
+  assert.equal(coffret.cardIds.length, 30);
   assert.equal(deck.boxArt, coffret.mythiqueId, 'le boîtier montre la mythique');
   assert.equal(deck.element, 'neige');
 });
