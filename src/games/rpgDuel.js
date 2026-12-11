@@ -3597,6 +3597,30 @@ function etourdirEntite(duel, camp, cible) {
   duel.log.push(`${cible.name} est étourdie : elle ne peut effectuer aucune action jusqu’à la fin de son prochain tour.`);
 }
 
+/** Piège de l’équipement, pas une Contre-attaque du porteur : il fonctionne
+ * aussi à distance, sur un tir raté et lorsque le porteur est neutralisé.
+ * Le bris est consommé AVANT les dégâts, sans soigner ni toucher le sorcier. */
+function declencherArmureAttaque(duel, coteAttaquant, attaquant, porteur) {
+  const cotePorteur = autre(coteAttaquant);
+  const arme = armeCarteDe(porteur);
+  const effet = arme?.reactionAttaque;
+  if (effet?.type !== 'bris-degats' || !(attaquant?.pv > 0) || !(porteur?.pv > 0)
+    || !duel[coteAttaquant].creatures.some(e => e.id === attaquant.id)
+    || !duel[cotePorteur].creatures.some(e => e.id === porteur.id)) return false;
+  retirerArme(duel, cotePorteur, porteur);
+  presenterEffet(duel, cotePorteur, arme.id);
+  journaliserAnimationCombat(duel, { type: 'projectile-combat', variante: 'bris',
+    source: { type: 'creature', cote: cotePorteur, entiteId: porteur.id },
+    cible: { type: 'creature', cote: cotePorteur, entiteId: porteur.id } });
+  duel.log.push(`${arme.name} se brise : ${effet.amount} dégâts à ${attaquant.name}, qui attaque ${porteur.name}.`);
+  if (!rpgEstProtegee(attaquant, cardColors(arme))
+    && paradeZoneBloque(duel, attaquant, 'effet-creature', coteAttaquant, cotePorteur, cardColors(arme))) return true;
+  rpgBlesserCreature(duel, coteAttaquant, attaquant.id, effet.amount, cardColors(arme), null,
+    'effet-creature', arme.id, { cote: cotePorteur, id: porteur.id }, cotePorteur);
+  rpgActionsEtat(duel);
+  return true;
+}
+
 /** Réplique imprimée à toute attaque déclarée : ajoutée à la même liste
  * simultanée que les blessures normales, pas avant et pas sur un coup en retour. */
 function ajouterRiposteAttaque(duel, coups, coteAttaquant, attaquant, defenseur) {
@@ -9399,6 +9423,9 @@ export function rpgAttaquerCreature(duel, cote, entiteId, cibleId) {
   // l'attaquant Samouraï avant les blessures, comme dans `rpgLancerAttaque`.
   appliquerBannieresAttaque(duel, cote, [attaquant]);
   attaquant.attaquee = true;
+  declencherArmureAttaque(duel, cote, attaquant, cible);
+  if (!duel[cote].creatures.some(e => e.id === entiteId)
+    || !duel[autre(cote)].creatures.some(e => e.id === cibleId)) return { ok: true };
   rpgDeclencherBlocage(duel, autre(cote), cible);
 
   gelerAdversaireDePorteur(duel, attaquant, cible);
@@ -10578,8 +10605,22 @@ export function rpgLancerAttaque(
     return { disparus, coups: coups.filter((coup) => !disparus.has(coup.sourceId) && !disparus.has(coup.entiteId)
       && (!coup.rapide || !frappes.some((frappe) => frappe.attaquantId === coup.sourceId && frappe.annule))) };
   };
-  const apresCapacites = degatsAvantCombat.length || sphereCibleeMoba ? JSON.parse(JSON.stringify(duel)) : duel;
-  if (degatsAvantCombat.length || sphereCibleeMoba) {
+  const ciblesArmures = attaquants.flatMap(a => (ciblesRapides[a.id]
+    ? [ciblesRapides[a.id]] : (affectations[a.id] ?? [])).map(cibleId => ({ attaquantId: a.id, cibleId })));
+  const armureExplosive = ciblesArmures.some(({ cibleId }) => armeCarteDe(duel[adv].creatures.find(e => e.id === cibleId))?.reactionAttaque?.type === 'bris-degats');
+  const resoudreArmures = (etat, frappes, coups) => {
+    if (!armureExplosive) return coups;
+    for (const { attaquantId, cibleId } of ciblesArmures) {
+      declencherArmureAttaque(etat, cote, etat[cote].creatures.find(e => e.id === attaquantId), etat[adv].creatures.find(e => e.id === cibleId));
+    }
+    const vivants = new Set(['joueur', 'sorcier'].flatMap(side => etat[side].creatures.map(e => e.id)));
+    for (const frappe of frappes) if (!vivants.has(frappe.attaquantId) || !vivants.has(frappe.cibleId)) {
+      frappe.annule = true; frappe.degats = 0;
+    }
+    return coups.filter(coup => vivants.has(coup.entiteId) && (!coup.sourceId || vivants.has(coup.sourceId)));
+  };
+  const apresCapacites = degatsAvantCombat.length || sphereCibleeMoba || armureExplosive ? JSON.parse(JSON.stringify(duel)) : duel;
+  if (degatsAvantCombat.length || sphereCibleeMoba || armureExplosive) {
     // La copie sert à valider la répartition, la partie réelle à la résoudre.
     // Enregistrer puis rejouer les jets évite qu’une Esquive réussie sur la
     // copie soit différente sur la table (ce qui ferait disparaître une
@@ -10591,9 +10632,11 @@ export function rpgLancerAttaque(
       jets.push(jet);
       return jet;
     });
+    const frappesSimulees = frappesRapides.map(frappe => ({ ...frappe }));
+    const coupsApresArmures = resoudreArmures(apresCapacites, frappesSimulees, degatsAvantCombat);
     const coupsSimules = sphereCibleeMoba
-      ? resoudreSpheresCiblees(apresCapacites, frappesRapides.map((frappe) => ({ ...frappe })), degatsAvantCombat).coups
-      : degatsAvantCombat;
+      ? resoudreSpheresCiblees(apresCapacites, frappesSimulees, coupsApresArmures).coups
+      : coupsApresArmures;
     appliquerDegatsDeCombatSimultanes(apresCapacites, coupsSimules);
     for (const attaquant of attaquants) {
       for (const bloqueurId of affectations[attaquant.id] ?? []) {
@@ -10746,6 +10789,7 @@ export function rpgLancerAttaque(
   // La déclaration passe à l'histoire : la phase d'attaque de ce camp est jouée,
   // aucun second combat ne s'ouvrira avant le tour suivant (`rpgFinDeTour`).
   duel.attaqueJouee = cote;
+  degatsAvantCombat = resoudreArmures(duel, frappesRapides, degatsAvantCombat);
   let renvoisCiblesSphere = new Set();
   if (sphereCibleeMoba) {
     const resolution = resoudreSpheresCiblees(duel, frappesRapides, degatsAvantCombat);
@@ -11246,6 +11290,12 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
     declencherArmesAttaquants(duel, cote, [{ id: attaquantId, armeId, creature: 0, sorcier: 0 }], { seulementAttaque: true });
   }
   if (cible) {
+    declencherArmureAttaque(duel, cote, attaquant, cible);
+    if (!duel[cote].creatures.some(e => e.id === attaquantId)
+      || !duel[adv].creatures.some(e => e.id === cibleId) || duel.moba?.winner) {
+      duel.log.push(`${attaquant.name} ne peut plus poursuivre son attaque après le bris de l’armure.`);
+      return { ok: true, annule: true, resume };
+    }
     const cibleAvant = { ...cible };
     const sansReponse = estSite(cible) || frappeSansReponse(rpgAttaquantPourInfiltration(attaquant, infiltrationAnnoncee), cible);
     const rate = (

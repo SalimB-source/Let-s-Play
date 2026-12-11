@@ -2067,3 +2067,12 @@ restent intacts (pierre Défenseur rouge, sonar orange à trois ondes, pastilles
 ATQ/DÉF, pierres d'effets, icône d'arme) et peuvent déborder librement de la
 silhouette. La main, le mulligan, la main du MOBA et les aperçus restent des
 cartes rectangulaires : ils ne portent pas `.rpg-card`.
+
+### Révision : Armure de cendres — armure de feu
+
+`armure-de-cendres.jpg` montre désormais une armure matérielle de métal sombre,
+vide et suspendue, parcourue de flammes orange et or. Les épaulières et les
+interstices brûlent ; le plastron reste clairement lisible. Cette nouvelle
+illustration accompagne le bris explosif infligeant 4 dégâts à l'attaquant,
+qui remplace la Contre-attaque de l'équipement. Identifiant et collection
+inchangés ; cache d'illustration `armure-feu-explosive-v2`.

@@ -2963,8 +2963,8 @@ const RPG_ARME_CARDS_ARCHIVES = [
 
     rarity: 'mythique',
     bonus: { atk: 0, def: 2 },
-    donne: { contreAttaque: true },
-    text: 'Arme — Le porteur gagne +0/+2 et Contre-attaque.',
+    reactionAttaque: { type: 'bris-degats', amount: 4 },
+    text: 'Arme — Le porteur gagne +0/+2. Quand une créature attaque le porteur, avant les blessures de combat, cette armure se brise et inflige 4 dégâts à la créature attaquante.',
     flavor: 'Forgée dans le cratère même : aucune flamme ne mord deux fois cet acier-là.',
   },
   {
