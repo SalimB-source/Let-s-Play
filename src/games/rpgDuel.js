@@ -66,6 +66,8 @@ import {
 } from './rpgCards.js';
 import {
   choisirActivationIA,
+  choisirReponseCombatIA,
+  choisirSourceContreIA,
   choisirAttaquantsIA,
   choisirBloqueursIA,
   choisirCarteIA,
@@ -1454,7 +1456,7 @@ function continuerActivationPayee(duel, attente) {
   if ((duel.pvp || attendreReponse || reponseIA)
     && attendreEffetCreature(duel, cote, carteId, entiteId, cibleId, 'activation', zone, championId, cibleSecondaireId, { armeCarteId, voieSoin, sourceActivation })) {
     if (reponseIA) {
-      const repondante = rpgEffetsReponseDisponibles(duel, 'sorcier')[0];
+      const repondante = choisirSourceContreIA(duel, 'sorcier');
       if (repondante) return rpgActiverEffetReponse(duel, 'sorcier', repondante.id, { reprendre: false });
       duel.effetCreatureEnAttente = null;
       duel.fenetreReponse = false;
@@ -7407,7 +7409,7 @@ function declencherCapaciteDestruction(duel, cote, carte, carteId, entite = null
     if (!ciblee && attendreEffetCreature(duel, cote, carteId, entite?.id ?? null, null, 'destruction', null, null, null,
       { mortSansCible: true, sourceMort: entite ? { ...entite } : null, ...(tueur ? { tueur: { cote: tueur.cote, id: tueur.id } } : {}), ...(entite?.mobaLane ? { mobaLane: entite.mobaLane } : {}) })) {
       if (!duel.pvp && !duel.moba && cote === 'joueur') {
-        const repondante = rpgEffetsReponseDisponibles(duel, 'sorcier')[0];
+        const repondante = choisirSourceContreIA(duel, 'sorcier');
         if (repondante) rpgActiverEffetReponse(duel, 'sorcier', repondante.id, { reprendre: false });
         else { duel.effetCreatureEnAttente = null; duel.fenetreReponse = Boolean(duel.finDeTour || duel.combatDeclare || duel.annonce); }
         if (!repondante) declencherCapaciteDestruction(duel, cote, carte, carteId, entite, true, tueur, true);
@@ -8076,7 +8078,7 @@ function appliquerArriveeDeRetour(duel, cote, carte, entite, options = null) {
     && attendreEffetCreature(duel, cote, carte.id, entite.id, null, 'arrivee', null, null, null,
       { retourAutomatique: true, ...(entite.mobaLane ? { mobaLane: entite.mobaLane } : {}) })) {
     if (!duel.pvp && !duel.moba && cote === 'joueur') {
-      const repondante = rpgEffetsReponseDisponibles(duel, 'sorcier')[0];
+      const repondante = choisirSourceContreIA(duel, 'sorcier');
       if (repondante) { rpgActiverEffetReponse(duel, 'sorcier', repondante.id, { reprendre: false }); return true; }
       duel.effetCreatureEnAttente = null;
       duel.fenetreReponse = Boolean(duel.finDeTour || duel.combatDeclare || duel.annonce);
@@ -8437,7 +8439,7 @@ function choisirEffetReponseIA(duel, annonce) {
   if (duel.pvp || duel.moba || duel.annonce || duel.fenetreReponse) return null;
   duel.annonce = annonce;
   duel.fenetreReponse = true;
-  const source = rpgEffetsReponseDisponibles(duel, 'sorcier')[0];
+  const source = choisirSourceContreIA(duel, 'sorcier');
   const resultat = source ? rpgActiverEffetReponse(duel, 'sorcier', source.id) : null;
   duel.annonce = null;
   duel.fenetreReponse = false;
@@ -8926,7 +8928,7 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
         { sourceArrivee: sourceEffetDepuisPresence(duel, cote, entite), ...(entite.mobaLane ? { mobaLane: entite.mobaLane } : {}) });
     let effetContreIA = false;
     if (effetReserve && reponseIA) {
-      const repondante = rpgEffetsReponseDisponibles(duel, 'sorcier')[0];
+      const repondante = choisirSourceContreIA(duel, 'sorcier');
       if (repondante) effetContreIA = rpgActiverEffetReponse(duel, 'sorcier', repondante.id).ok;
       else { duel.effetCreatureEnAttente = null; duel.fenetreReponse = false; }
       effetReserve = false;
@@ -9075,7 +9077,7 @@ export function rpgResoudreArriveeCiblee(duel, cote, cibleId, options = null) {
         { ...(entite.mobaLane ? { mobaLane: entite.mobaLane } : {}) });
     let contreIA = false;
     if (effetEnAttente && reponseIA) {
-      const repondante = rpgEffetsReponseDisponibles(duel, autre(cote))[0];
+      const repondante = choisirSourceContreIA(duel, autre(cote));
       if (repondante) contreIA = rpgActiverEffetReponse(duel, autre(cote), repondante.id, { reprendre: false }).ok;
       else { duel.effetCreatureEnAttente = null; duel.fenetreReponse = Boolean(duel.finDeTour || duel.combatDeclare || duel.annonce); }
       effetEnAttente = false;
@@ -9136,7 +9138,7 @@ export function rpgResoudreArriveeCiblee(duel, cote, cibleId, options = null) {
         ...(options?.ciblesOniMoba ? { ciblesOniMoba: [...options.ciblesOniMoba] } : {}) });
   let contreIA = false;
   if (effetEnAttente && reponseIA) {
-    const repondante = rpgEffetsReponseDisponibles(duel, autre(cote))[0];
+    const repondante = choisirSourceContreIA(duel, autre(cote));
     if (repondante) contreIA = rpgActiverEffetReponse(duel, autre(cote), repondante.id, { reprendre: false }).ok;
     else { duel.effetCreatureEnAttente = null; duel.fenetreReponse = Boolean(duel.finDeTour || duel.combatDeclare || duel.annonce); }
     effetEnAttente = false;
@@ -9221,7 +9223,7 @@ export function rpgResoudreDestructionCiblee(duel, cote, cibleId) {
     && attendreEffetCreature(duel, cote, attente.carteId, attente.sourceEntiteId, cible.id, 'destruction', null, null, null, { sourceMort: attente.sourceMort })) {
     if (attente.mobaLane) duel.effetCreatureEnAttente.mobaLane = attente.mobaLane;
     if (!duel.pvp && !duel.moba) {
-      const repondante = rpgEffetsReponseDisponibles(duel, autre(cote))[0];
+      const repondante = choisirSourceContreIA(duel, autre(cote));
       if (repondante) return rpgActiverEffetReponse(duel, autre(cote), repondante.id, { reprendre: false });
       duel.effetCreatureEnAttente = null;
       duel.fenetreReponse = false;
@@ -12139,6 +12141,14 @@ export function rpgPeutRepondre(duel, cote) {
 /** Une magie rapide de l'IA (fin de tour du joueur, blocage d'une attaque du
  *  joueur) : au plus une carte, la plus utile selon son profil. */
 export function rpgSorcierMagieRapide(duel, rng = Math.random, combat = null) {
+  const tactique = choisirReponseCombatIA(duel, 'sorcier');
+  if (tactique !== undefined) {
+    if (!tactique) return null;
+    if (tactique.type === 'reponse') return rpgActiverEffetReponse(duel, 'sorcier', tactique.entiteId, { cibleId: tactique.cibleId });
+    const res = rpgLancerMagie(duel, 'sorcier', tactique.carteId, tactique.cibleId, tactique.cibleAllieeId);
+    return res.ok ? { ...res, carteId: tactique.carteId, cibleId: tactique.cibleId ?? null, cibleAllieeId: tactique.cibleAllieeId ?? null } : null;
+  }
+
   const sourceReponse = rpgEffetsReponseDisponibles(duel, 'sorcier')
     .find(e => duelCardById(e.carteId)?.activation?.reponseAttaque);
   if (sourceReponse) {

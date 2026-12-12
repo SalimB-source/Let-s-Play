@@ -1,3 +1,4 @@
+import { texteSansActivationDecrite } from './rpgApercuActivation.js';
 /**
  * Le Sablier — le texte court des aperçus de cartes.
  *
@@ -96,8 +97,8 @@ export function raccourcirTexte(texte, limite = LIMITE_RESUME) {
  * `lecture` est la lecture de `effetsDetailles` (sections explicites déjà
  * transférées vers leurs pastilles), jamais le texte brut de la carte.
  */
-export function texteApercuSansDoublons(lecture) {
-  const texte = lecture?.texte?.trim();
+export function texteApercuSansDoublons(lecture, carte = null) {
+  const texte = (carte ? texteSansActivationDecrite(carte, lecture?.texte ?? '') : lecture?.texte)?.trim();
   if (!texte) return '';
   const pastilles = lecture.pastilles ?? [];
   const mots = (phrase) => String(phrase).normalize('NFD').replace(/[\u0300-\u036f]/gu, '')

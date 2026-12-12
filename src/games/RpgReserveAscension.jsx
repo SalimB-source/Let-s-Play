@@ -155,7 +155,7 @@ function ApercuAscension({ carte, selection, consultation, disponible, duel, Hov
     <div className="rpg-card-peek__backdrop" aria-hidden="true" />
     <div className="rpg-card-peek__panel">
       {HoverCardPreview ? <HoverCardPreview carte={cartePourApercu?.(carte) ?? carte} variante="catalogue" surface="RÉSERVE D’ASCENSION" />
-        : <figure className="rpg-ascension-preview-fallback"><span className="rpg-ascension-preview-fallback-art"><img src={cardArt(carte.id)} alt={carte.name} /><RpgCadreCarte carte={carte} /></span><figcaption><h2>{carte.name}</h2>{carte.text && <p><RpgCardRules carte={carte} /></p>}<RpgActivationDescription carte={carte} /></figcaption></figure>}
+        : <figure className="rpg-ascension-preview-fallback"><span className="rpg-ascension-preview-fallback-art"><img src={cardArt(carte.id)} alt={carte.name} /><RpgCadreCarte carte={carte} /></span><figcaption><h2>{carte.name}</h2>{carte.text && <p><RpgCardRules activationSeparee carte={carte} /></p>}<RpgActivationDescription carte={carte} /></figcaption></figure>}
       {(notesPourApercu?.(carte) ?? []).map((note) => note.startsWith('Effet activé :') ? <RpgActivationNote key={note} className="rpg-ascension-note" note={note} /> : <p key={note} className="rpg-ascension-note">{note}</p>)}
     </div>
     <div className="rpg-card-peek__bar">
