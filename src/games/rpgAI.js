@@ -2624,15 +2624,17 @@ function simulerCoupCarte(duel, cote, coup) {
  * cartes) et mana encore disponible. Le contenu de la main adverse n'est
  * jamais consulté : l'IA ne s'accorde pas de connaissance cachée.
  */
-function evaluerPositionIA(duel, cote) {
+export function evaluerPositionIA(duel, cote) {
   const vainqueur = moteur.rpgVainqueur(duel);
   if (vainqueur === cote) return 100000;
   if (vainqueur && vainqueur !== 'egalite') return -100000;
   if (vainqueur === 'egalite') return 0;
 
   const valeurCamp = (camp) => {
-    const poidsVie = camp.pv <= 7 ? 1.45 : 1.1;
-    const vie = (camp.pv ?? 0) * poidsVie + (camp.bouclier ?? 0) * 0.8;
+    // Chaque PV gagné doit améliorer la position, y compris autour du seuil
+    // de danger : pas de saut de coefficient qui ferait préférer 7 PV à 8.
+    const pv = Math.max(0, camp.pv ?? 0);
+    const vie = pv * 1.1 + Math.min(pv, 7) * .35 + (camp.bouclier ?? 0) * 0.8;
     const creatures = (camp.creatures ?? []).reduce((total, entite) => {
       const tempo = moteur.rpgPeutAttaquer(entite)
         ? Math.max(0, entite.atk ?? 0) * 0.12
@@ -2647,6 +2649,104 @@ function evaluerPositionIA(duel, cote) {
 
   return valeurCamp(duel[cote]) - valeurCamp(duel[autre(cote)])
     + rpgValeurEconomieIA(duel, cote) - rpgValeurEconomieIA(duel, autre(cote));
+}
+
+/** Les contres étroits sont dépensés avant les réponses universelles.
+ * À portée égale, conserver l'Infiltration et l'attaque d'une source prête.
+ * La liste est fournie par le moteur : aucun contournement de légalité. */
+export function choisirSourceContreIA(duel, cote = 'sorcier') {
+  const cout = (entite) => {
+    const effet = duelCardById(entite.carteId)?.activation?.effet;
+    const souplesse = { creature: 0, sort: 1, 'effet-creature': 1, 'sort-ou-activation': 3, carte: 4 }[effet?.cible] ?? 0;
+    return souplesse * 3 + (entite.infiltration ? 2 : 0)
+      + (moteur.rpgPeutAttaquer(entite) ? Math.max(0, entite.atk) * 0.25 : 0);
+  };
+  return moteur.rpgEffetsReponseDisponibles(duel, cote)
+    .filter(e => duelCardById(e.carteId)?.activation?.effet?.type === 'contresort')
+    .sort((a, b) => cout(a) - cout(b))[0] ?? null;
+}
+
+/** Le renfort qui dépasse le plafond permanent n'est pas un soin gagné :
+ * sans cela, +0/+2 ferait dépenser le Veilleur même contre un tir à zéro. */
+function evaluerApresReponseIA(duel, cote) {
+  const vue = { ...duel };
+  for (const side of ['joueur', 'sorcier']) {
+    const camp = duel[side];
+    vue[side] = { ...camp, creatures: camp.creatures.map(e => {
+      const bonus = (camp.bonusTemporaires ?? []).filter(b => b.entiteId === e.id)
+        .reduce((total, b) => total + Math.max(0, b.def ?? 0), 0);
+      return bonus ? { ...e, pv: Math.min(e.pv, Math.max(0, (e.pvMax ?? e.def) - bonus)) } : e;
+    }) };
+  }
+  return evaluerPositionIA(vue, cote);
+}
+
+/** Choisir entre passer, une réponse de plateau et une magie rapide APRÈS
+ * leur effet sur l'attaque annoncée. Évite les interceptions suicidaires,
+ * les tirs absorbés et les sorts qui ne sauvent personne.
+ * undefined = mode non pris en charge ; null = conserver ses ressources.
+ * Recherche bornée, sans dérouler le prochain tour ni prédire les pioches.
+ */
+export function choisirReponseCombatIA(duel, cote = 'sorcier') {
+  if (duel.moba || duel.brouillardCombat || !duel.combatDeclare?.cibleIndividuelle
+    || duel.combatDeclare.cote === cote || !duel.fenetreReponse
+    || rpgProfilIA(duel[cote]?.ia).niveau === 'recit') return undefined;
+  return moteur.rpgAvecCompteurEntitesIsole(() => {
+    try {
+      const profil = rpgProfilIA(duel[cote]?.ia);
+      const choix = moteur.rpgEffetsReponseDisponibles(duel, cote)
+        .filter(e => duelCardById(e.carteId)?.activation?.reponseAttaque)
+        .flatMap(e => moteur.rpgCiblesReponseAttaque(duel, cote, e.id)
+          .map(cibleId => ({ type: 'reponse', entiteId: e.id, cibleId })));
+      const magies = candidatsCartesIA(duel, cote, { seulementInstants: true, rng: () => .5, ia: duel[cote].ia })
+        .slice(0, profil.largeur * 2)
+        .map(coup => ({ ...coup, type: 'magie' }));
+      if (!choix.length && !magies.length) return null;
+      // Trois scénarios indépendants de l'aléatoire réel : issue ordinaire et
+      // deux extrêmes pour ne pas prendre un critique/esquive pour une certitude.
+      const scenarios = [{ jet: .03, poids: .1 }, { jet: .5, poids: .8 }, { jet: .97, poids: .1 }];
+      const noter = (coup) => {
+        let score = 0;
+        for (const { jet, poids } of scenarios) {
+          const probe = copierDuelPourRecherche(duel);
+          // L'identité des pioches et de la main adverse ne fait pas partie
+          // des connaissances de l'IA. Seuls leurs effectifs sont conservés.
+          for (const side of ['joueur', 'sorcier']) {
+            probe[side].deck = probe[side].deck.map(() => 'chien-du-guet');
+            if (side !== cote) probe[side].main = probe[side].main.map(() => 'chien-du-guet');
+          }
+          moteur.rpgReglerHasard(probe, () => jet);
+          if (coup) {
+            const res = coup.type === 'reponse'
+              ? moteur.rpgActiverEffetReponse(probe, cote, coup.entiteId, { cibleId: coup.cibleId })
+              : moteur.rpgLancerMagie(probe, cote, coup.carteId, coup.cibleId, coup.cibleAllieeId);
+            if (!res?.ok) return null;
+          }
+          if (!moteur.rpgVainqueur(probe)
+            && !rpgResoudreAttaqueIndividuelleClassique(probe, duel.combatDeclare.cote).ok) return null;
+          // Les choix suspendus ne sont pas un résultat acquis.
+          if (probe.renfortChoixEnAttente || probe.arriveeEnAttente || probe.effetCreatureEnAttente
+            || probe.destructionsEnAttente?.length || probe.defausseEnAttente || probe.siteEnAttente
+            || probe.boualemEnAttente || probe.annonce) return null;
+          score += poids * evaluerApresReponseIA(probe, cote);
+        }
+        // Une réponse par présence a une valeur future, même sans coût en or.
+        return score - (coup?.type === 'reponse' ? 1.5 : 0);
+      };
+      const passer = noter(null);
+      if (passer === null) return undefined;
+      let meilleur = null;
+      let maximum = passer + .1;
+      for (const coup of [...choix, ...magies]) {
+        const score = noter(coup);
+        if (score !== null && score > maximum) { maximum = score; meilleur = coup; }
+      }
+      return meilleur;
+    } catch {
+      // Une sauvegarde ancienne ou un effet non simulable ne bloque pas le jeu.
+      return undefined;
+    }
+  });
 }
 
 /** Recherche bornée des meilleurs coups de la phase principale. */

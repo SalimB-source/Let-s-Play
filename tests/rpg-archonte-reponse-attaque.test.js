@@ -119,6 +119,7 @@ test('étourdissement interdit la réponse, pas le mal d’invocation', () => {
 });
 test('l’IA répond à la déclaration en éliminant l’attaquant', () => {
   const { d, a } = scene('Duel', 'sorcier');
+  a.atk = 8; // Menace réelle : sans réponse, l'Archonte serait détruit.
   rpgReglerHasard(d, () => .99);
   assert.ok(rpgSorcierMagieRapide(d)?.reponseAttaque);
   assert.ok(!d.joueur.creatures.some(e => e.id === a.id));
