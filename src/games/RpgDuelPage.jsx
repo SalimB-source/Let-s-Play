@@ -386,6 +386,7 @@ import {
   rpgNombreTributs,
   rpgTributsDepuis,
   rpgOuvrirFenetreReponse,
+  rpgDeclencherReponsesAttaqueAuto,
   rpgOuvrirFinDeTour,
   rpgPeutRepondre,
   rpgSorcierMagieRapide,
@@ -13584,13 +13585,30 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     // grandit ses Samouraïs tout de suite, avant même que le sorcier choisisse
     // ses bloqueurs. La résolution saura ne pas la déclencher une seconde fois.
     const bannieresAppliquees = rpgAppliquerBannieresAttaque(duel, 'joueur', ids);
-    const blocages = rpgChoisirBloqueurs(duel, 'joueur', ids, ciblesFinales);
+    // Pièges de réponse automatiques (le sorcier défend) avant les blocages.
+    duel.combatDeclare = { cote: 'joueur', attaquants: ids, ciblesAttaque: ciblesFinales, bannieresAppliquees };
+    rpgDeclencherReponsesAttaqueAuto(duel, 'sorcier');
+    const idsVivants = (duel.combatDeclare?.attaquants ?? ids).filter((aid) => duel.joueur.creatures.some((e) => e.id === aid && e.pv > 0));
+    const ciblesFinalesVivantes = Object.fromEntries(
+      Object.entries(duel.combatDeclare?.ciblesAttaque ?? ciblesFinales).filter(([aid]) => idsVivants.includes(aid)),
+    );
+    duel.combatDeclare = null;
+    if (!duel.effetCreatureEnAttente) duel.fenetreReponse = false;
+    if (!idsVivants.length) {
+      invaliderAnnulation();
+      setPhase(false);
+      setAttaquants([]);
+      setCiblesAttaque({});
+      force();
+      return;
+    }
+    const blocages = rpgChoisirBloqueurs(duel, 'joueur', idsVivants, ciblesFinalesVivantes);
     const attaquantsBloques = Object.entries(blocages)
       .filter(([, bloqueurs]) => bloqueurs.length > 0)
       .map(([id]) => id);
     const combat = {
       coteAttaquant: 'joueur',
-      attaquants: ids,
+      attaquants: idsVivants,
       blocages,
       attaquantsBloques,
       // Le partage est précalculé dès la déclaration : l'IA peut interposer
@@ -13600,8 +13618,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       // `repartitionValide` exige une somme égale à la force de l'attaquant,
       // tandis que la résolution, elle, ne reçoit jamais la main (null :
       // le moteur partage ses blessures tout seul).
-      repartitions: recalculerRepartitions(ids, blocages, 'joueur'),
-      ciblesAttaque: ciblesFinales,
+      repartitions: recalculerRepartitions(idsVivants, blocages, 'joueur'),
+      ciblesAttaque: ciblesFinalesVivantes,
       bannieresAppliquees,
     };
     invaliderAnnulation();
@@ -13612,7 +13630,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       resoudreAttaqueJoueur(combat);
       return;
     }
-    animerEntites(ids, 'attack', 650);
+    animerEntites(idsVivants, 'attack', 650);
     setCombatEntrant(combat);
     force();
   };
@@ -14595,12 +14613,29 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       // Même déclaration que le PvP : les effets de réaction modifient la
       // cible dans l'état du duel, pas seulement dans l'interface.
       duel.combatDeclare = { cote: 'sorcier', attaquants: ids, ciblesAttaque: ciblesRapides, bannieresAppliquees };
+      // Les pièges de réponse se déclenchent automatiquement (comme des pièges).
+      rpgDeclencherReponsesAttaqueAuto(duel, 'joueur');
+      const vivants = (duel.combatDeclare?.attaquants ?? []).filter((aid) => duel.sorcier.creatures.some((e) => e.id === aid && e.pv > 0));
+      if (duel.combatDeclare) {
+        duel.combatDeclare.attaquants = vivants;
+        duel.combatDeclare.ciblesAttaque = Object.fromEntries(
+          Object.entries(duel.combatDeclare.ciblesAttaque ?? {}).filter(([aid]) => vivants.includes(aid)),
+        );
+      }
+      if (!vivants.length) {
+        duel.combatDeclare = null;
+        duel.fenetreReponse = false;
+        duel.phase = 'principale';
+        force();
+        apresCombatSorcier();
+        return;
+      }
       setCombatEntrant({
         coteAttaquant: 'sorcier',
-        attaquants: ids,
+        attaquants: vivants,
         blocages: {},
         repartitions: {},
-        ciblesAttaque: ciblesRapides,
+        ciblesAttaque: duel.combatDeclare?.ciblesAttaque ?? {},
         bannieresAppliquees,
       });
       force();

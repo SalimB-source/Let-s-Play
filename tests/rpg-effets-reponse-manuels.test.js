@@ -19,13 +19,15 @@ function annonce(d, id, side = 'sorcier') {
   d[side].main.push(id); d.annonce = { cote: side, carteId: id, cibleId: null }; d.fenetreReponse = true;
 }
 
-test('le joueur peut laisser passer une créature sans dépenser sa réponse', () => {
+test('le piège du joueur contre automatiquement une créature annoncée par l’IA', () => {
   const d = duel(), e = source(d, 'garde-du-voile');
   d.tour = 'sorcier'; annonce(d, 'chien-du-guet');
-  assert.deepEqual(rpgEffetsReponseDisponibles(d, 'joueur').map(e => e.id), [e.id]);
-  assert.equal(rpgSorcierResoudreAnnonce(d).ok, true);
-  assert.ok(d.sorcier.creatures.some(e => e.carteId === 'chien-du-guet'));
-  assert.equal(e.activationUtiliseeMatch, undefined);
+  assert.deepEqual(rpgEffetsReponseDisponibles(d, 'joueur').map(x => x.id), [e.id]);
+  const r = rpgSorcierResoudreAnnonce(d);
+  assert.ok(r.ok || r.contre);
+  assert.ok(!d.sorcier.creatures.some(x => x.carteId === 'chien-du-guet'), 'créature contrée');
+  assert.ok(d.sorcier.cimetiere.includes('chien-du-guet'));
+  assert.equal(e.activationUtiliseeMatch, true);
 });
 
 test('choix explicite entre plusieurs créatures et coût payé exactement une fois', () => {
@@ -68,11 +70,13 @@ test('Jörmungandr contre un effet de créature sans pioche bonus', () => {
   assert.deepEqual(d.joueur.deck, ['chien-du-guet']);
 });
 
-test('un jeu direct sans fenêtre ne déclenche pas un contre implicite côté joueur', () => {
+test('un jeu direct déclenche automatiquement le piège de réponse du joueur', () => {
   const d = duel(), e = source(d, 'garde-du-voile'); d.tour = 'sorcier'; d.sorcier.main = ['chien-du-guet'];
-  assert.equal(rpgJouerCreature(d, 'sorcier', 'chien-du-guet').ok, true);
-  assert.equal(e.activationUtiliseeMatch, undefined);
-  assert.equal(d.sorcier.creatures[0].carteId, 'chien-du-guet');
+  const r = rpgJouerCreature(d, 'sorcier', 'chien-du-guet');
+  assert.ok(r.ok);
+  assert.equal(e.activationUtiliseeMatch, true);
+  assert.equal(d.sorcier.creatures.some(x => x.carteId === 'chien-du-guet'), false);
+  assert.ok(d.sorcier.cimetiere.includes('chien-du-guet'));
 });
 
 test('IA solo choisit une réponse légale à une annonce du joueur', () => {

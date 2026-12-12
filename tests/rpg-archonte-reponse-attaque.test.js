@@ -58,28 +58,24 @@ test('Archonte : plus d’arrivée, texte de réponse sans restriction de colonn
   assert.match(texteActivation(carte), /déclaration.*attaque.*3 dégâts.*sans limite de portée/);
 });
 for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', 'sorcier']) {
-  test(`${mode} ${side} : réponse dès l’arrivée sur une autre créature, hors voie/portée`, () => {
+  test(`${mode} ${side} : l'Orbe du chaos se déclenche automatiquement sur l'attaquant`, () => {
     const { d, s, a, c } = scene(mode, side);
-    assert.ok(s.malInvocation || !s.ready);
-    assert.deepEqual(rpgEffetsReponseDisponibles(d, side).map(e => e.id), [s.id]);
-    assert.ok(rpgCiblesReponseAttaque(d, side, s.id).includes(c.id));
-    if (d.moba) assert.equal(rpgMobaPeutRepondreAttaque(d, side), true, 'ne pas résoudre automatiquement');
-    c.pv = c.def = c.pvMax = 10;
-    const combat = JSON.stringify(d.combatDeclare), pv = a.pv;
-    const r = activer(d, mode, side, s, c.id);
-    assert.ok(r.ok, JSON.stringify(r)); assert.equal(c.pv, 7); assert.equal(a.pv, pv);
+    // Le piège a tiré automatiquement sur la créature qui attaque (pas sur c).
+    assert.ok(s.activationUtiliseeMatch, 'utilisé automatiquement');
+    assert.ok(!d[autre(side)].creatures.some(e => e.id === a.id), 'attaquant éliminé');
+    const cibleNonVisee = d[autre(side)].creatures.find(e => e.id === c.id);
+    assert.ok(cibleNonVisee && cibleNonVisee.pv === cibleNonVisee.pvMax, 'autre créature intacte');
     const orbes = d.combatAnimations.filter(e => e.type === 'projectile-combat' && e.variante === 'orbe-chaos');
-    assert.equal(orbes.length, 1, 'un orbe par réponse réussie, y compris IA et PvP');
-    assert.equal(orbes[0].source.entiteId, s.id); assert.equal(orbes[0].cible.entiteId, c.id);
-    assert.equal(JSON.stringify(d.combatDeclare), combat);
-    assert.equal(rpgEffetsReponseDisponibles(d, side).length, 0);
-    assert.equal(activer(d, mode, side, s, a.id).ok, false);
+    assert.equal(orbes.length, 1, 'un orbe par réponse automatique');
+    assert.equal(orbes[0].source.entiteId, s.id);
+    assert.equal(orbes[0].cible.entiteId, a.id);
     if (d.moba) assert.ok(rpgMobaPlacementCoherent(d));
   });
-  test(`${mode} ${side} : éliminer l’attaquant annule sa frappe sans dégâts au sorcier`, () => {
+  test(`${mode} ${side} : la réponse automatique annule la frappe de l’attaquant éliminé`, () => {
     const { d, s, a, adv } = scene(mode, side), pv = s.pv;
     const hp = JSON.stringify(d.moba?.lanes.map(l => l.hp) ?? [d.joueur.pv, d.sorcier.pv]);
-    assert.ok(activer(d, mode, side, s, a.id).ok);
+    // Déjà déclenché automatiquement à la déclaration.
+    assert.ok(s.activationUtiliseeMatch);
     assert.ok(!d[adv].creatures.some(e => e.id === a.id));
     const r = d.moba ? rpgMobaResoudreAttaqueIndividuelle(d, adv) : rpgResoudreAttaqueIndividuelleClassique(d, adv);
     assert.ok(r.ok, JSON.stringify(r)); assert.ok(r.annule);
@@ -87,12 +83,11 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', '
     assert.equal(JSON.stringify(d.moba?.lanes.map(l => l.hp) ?? [d.joueur.pv, d.sorcier.pv]), hp);
     if (d.moba) assert.ok(rpgMobaPlacementCoherent(d));
   });
-  test(`${mode} ${side} : cibles falsifiées/infiltrées refusées sans consommation`, () => {
-    const { d, s, a, c } = scene(mode, side); c.infiltration = true;
-    for (const id of [null, 'inconnu', s.id, c.id]) assert.equal(activer(d, mode, side, s, id).ok, false);
-    assert.equal((d.combatAnimations ?? []).filter(e => e.variante === 'orbe-chaos').length, 0, 'pas de tir sur un refus');
-    assert.ok(!d[side].creatures.find(e => e.id === s.id).activationUtiliseeMatch);
-    assert.ok(activer(d, mode, side, s, a.id).ok);
+  test(`${mode} ${side} : impossible de réactiver manuellement après le déclenchement automatique`, () => {
+    const { d, s, a } = scene(mode, side);
+    assert.ok(s.activationUtiliseeMatch);
+    // La cible peut avoir disparu (attaquant tué) : dans tous les cas, pas de seconde activation.
+    assert.equal(activer(d, mode, side, s, a.id).ok, false);
   });
   test(`${mode} ${side} : Défenseur ne peut attaquer aucune cible`, () => {
     const d = partie(mode, side); d.tour = side;
@@ -106,22 +101,29 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', '
   });
 }
 test('pas de réponse pendant une phase ordinaire ni via une activation normale', () => {
-  const { d, s, a } = scene('Duel');
+  const d = partie('Duel', 'joueur');
+  const s = poser(d, 'joueur', ARCHONTE);
+  const a = poser(d, 'sorcier', 'chien-du-guet');
   d.fenetreReponse = false; d.combatDeclare = null; d.phase = 'principale'; d.tour = 'joueur';
   assert.deepEqual(rpgEffetsReponseDisponibles(d, 'joueur'), []);
   assert.equal(rpgActiverCapacite(d, 'joueur', s.id, a.id).ok, false);
   assert.equal(rpgActiverEffetReponse(d, 'joueur', s.id, { cibleId: a.id }).ok, false);
 });
-test('étourdissement interdit la réponse, pas le mal d’invocation', () => {
-  const { d, s } = scene('Duel');
+test('étourdissement interdit la réponse automatique', () => {
+  const d = partie('Duel', 'joueur'), adv = 'sorcier';
+  const s = poser(d, 'joueur', ARCHONTE);
+  const a = poser(d, adv, 'chien-du-guet');
   s.etourdissementToursRestants = 1;
-  assert.deepEqual(rpgEffetsReponseDisponibles(d, 'joueur'), []);
+  a.ready = true; a.malInvocation = false;
+  const r = rpgDeclarerAttaqueIndividuelleClassique(d, adv, a.id, s.id);
+  assert.ok(r.ok, JSON.stringify(r));
+  assert.equal(s.activationUtiliseeMatch, undefined);
+  assert.ok(d[adv].creatures.some(e => e.id === a.id), 'attaquant intact');
 });
-test('l’IA répond à la déclaration en éliminant l’attaquant', () => {
-  const { d, a } = scene('Duel', 'sorcier');
-  a.atk = 8; // Menace réelle : sans réponse, l'Archonte serait détruit.
-  rpgReglerHasard(d, () => .99);
-  assert.ok(rpgSorcierMagieRapide(d)?.reponseAttaque);
+test('la réponse automatique se déclenche aussi côté IA (défenseur sorcier)', () => {
+  const { d, s, a } = scene('Duel', 'sorcier');
+  // L'Archonte côté sorcier a tiré automatiquement sur l'attaquant joueur.
+  assert.ok(s.activationUtiliseeMatch);
   assert.ok(!d.joueur.creatures.some(e => e.id === a.id));
 });
 test('les deux plateaux affichent la même annonce et le sélecteur, sans saut automatique', () => {
@@ -135,7 +137,14 @@ test('les deux plateaux affichent la même annonce et le sélecteur, sans saut a
 });
 
 test('une cible protégée est refusée ; un bouclier absorbe la réponse et la consomme', () => {
-  const { d, s, c } = scene('Duel');
+  const d = partie('Duel', 'joueur'), adv = 'sorcier';
+  const s = poser(d, 'joueur', ARCHONTE);
+  const a = poser(d, adv, 'chien-du-guet');
+  const c = poser(d, adv, 'chien-du-guet', 3, 'right');
+  a.ready = true; a.malInvocation = false;
+  // État de réponse manuelle (sans auto-déclenchement) pour tester le moteur.
+  d.tour = adv; d.phase = 'blocage'; d.fenetreReponse = true;
+  d.combatDeclare = { cote: adv, attaquants: [a.id], ciblesAttaque: {}, bannieresAppliquees: true, cibleIndividuelle: { cibleId: s.id, ciblee: true, infiltrationAnnoncee: false } };
   c.protectionSorts = true;
   assert.equal(rpgActiverEffetReponse(d, 'joueur', s.id, { cibleId: c.id }).ok, false);
   assert.ok(!s.activationUtiliseeMatch);
@@ -144,12 +153,20 @@ test('une cible protégée est refusée ; un bouclier absorbe la réponse et la 
   assert.ok(rpgActiverEffetReponse(d, 'joueur', s.id, { cibleId: c.id }).ok);
   assert.equal(c.pv, pv); assert.ok(!c.bouclier); assert.ok(s.activationUtiliseeMatch);
 });
-test('sans réponse utilisée, la déclaration suit sa résolution normale', () => {
-  const { d, s, a } = scene('Duel');
+test('sans cible valide, le piège ne se déclenche pas et l’attaque se résout normalement', () => {
+  const d = partie('Duel', 'joueur'), adv = 'sorcier';
+  const s = poser(d, 'joueur', ARCHONTE);
+  const a = poser(d, adv, 'chien-du-guet');
+  a.ready = true; a.malInvocation = false;
   a.atk = 1; s.esquive = false; s.esquiveChance = 0;
+  // L'attaquant est protégé contre les sorts/effets adverses : pas de cible valide.
+  a.protectionSorts = true;
   const pv = s.pv;
+  const r = rpgDeclarerAttaqueIndividuelleClassique(d, adv, a.id, s.id);
+  assert.ok(r.ok, JSON.stringify(r));
+  assert.ok(!s.activationUtiliseeMatch, 'piège non consommé');
   assert.ok(rpgResoudreAttaqueIndividuelleClassique(d, 'sorcier').ok);
-  assert.equal(s.pv, pv - 1); assert.ok(!s.activationUtiliseeMatch);
+  assert.equal(s.pv, pv - 1);
 });
 test('la suspension de Défenseur permet toujours au chevalier d’attaquer', () => {
   const d = partie('Duel');
@@ -174,7 +191,14 @@ test('le panneau rendu réunit annonce, cible non attaquante et refus explicite'
   const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
   try {
     const { default: Panel } = await vite.ssrLoadModule('/src/games/RpgReponseAttaque.jsx');
-    const { d, s, a, c } = scene('Duel');
+    const d = partie('Duel', 'joueur'), adv = 'sorcier';
+    const s = poser(d, 'joueur', ARCHONTE);
+    const a = poser(d, adv, 'chien-du-guet');
+    const c = poser(d, adv, 'chien-du-guet', 3, 'right');
+    a.ready = true; a.malInvocation = false;
+    // On prépare l'état manuellement (sans déclenchement auto) pour tester le rendu du panneau.
+    d.tour = adv; d.phase = 'blocage'; d.fenetreReponse = true;
+    d.combatDeclare = { cote: adv, attaquants: [a.id], ciblesAttaque: {}, bannieresAppliquees: true, cibleIndividuelle: { cibleId: s.id, ciblee: true, infiltrationAnnoncee: false } };
     c.name = 'Autre cible éloignée';
     const html = renderToStaticMarkup(createElement(Panel, { duel: d, sources: [s], onActiver() {}, onPasser() {} }));
     assert.ok(html.includes(`La créature ${a.name} déclare une attaque.`));

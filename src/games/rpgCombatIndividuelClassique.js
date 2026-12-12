@@ -8,7 +8,7 @@ import { attaqueDirecteSurLesLignes, champMax, filtreLigne, lignesActives } from
 /** Combat individuel du duel classique et PvP, indépendant des voies du MOBA. */
 import { cardColors, duelCardById } from './rpgCards.js';
 import { RPG_MANA_ESSAI_CHAMP_MAX, RPG_MANA_ESSAI_MAIN_MAX, RPG_MODE_MANA_ESSAI } from './rpgManaEssai.js';
-import { rpgRedirectionAttaqueEncoreLegale, rpgAppliquerBannieresAttaque, rpgDeclencherBlocage, rpgAvecCompteurEntitesIsole, rpgEstProtegee, rpgSiteEveille, rpgPeutAttaquer, rpgPeutPayer, rpgReglerHasard, rpgResoudreDestructionCiblee, rpgResoudreEchangeIndividuelClassique, rpgVainqueur, RPG_COUP_CRITIQUE_CHANCE } from './rpgDuel.js';
+import { rpgRedirectionAttaqueEncoreLegale, rpgAppliquerBannieresAttaque, rpgDeclencherBlocage, rpgAvecCompteurEntitesIsole, rpgDeclencherReponsesAttaqueAuto, rpgEstProtegee, rpgSiteEveille, rpgPeutAttaquer, rpgPeutPayer, rpgReglerHasard, rpgResoudreDestructionCiblee, rpgResoudreEchangeIndividuelClassique, rpgVainqueur, RPG_COUP_CRITIQUE_CHANCE } from './rpgDuel.js';
 
 const camps = ['joueur', 'sorcier'];
 const autre = (cote) => cote === 'joueur' ? 'sorcier' : 'joueur';
@@ -165,7 +165,9 @@ export function rpgDeclarerAttaqueIndividuelleClassique(duel, cote, attaquantId,
     cote, attaquants: [attaquantId], ciblesAttaque: ciblee && cible ? { [attaquantId]: cibleId } : {},
     bannieresAppliquees, cibleIndividuelle: { cibleId, ciblee, infiltrationAnnoncee },
   };
-  return { ok: true };
+  // Les réponses à l'attaque se déclenchent automatiquement (pièges).
+  const pieges = rpgDeclencherReponsesAttaqueAuto(duel, autre(cote));
+  return { ok: true, pieges };
 }
 
 /** Résout la cible d'origine après la réponse ; une cible disparue n'est pas
