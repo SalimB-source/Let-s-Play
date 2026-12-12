@@ -5200,11 +5200,13 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
   if (options?.ciblageActivation && cibleDirecte && !rpgCibleActivationVisible(cibleDirecte)) return;
   // Relire les contraintes après une réponse/redirection, y compris si la
   // source a quitté le champ : son instantané conserve sa colonne physique.
+  const sourceColonne = options?.sourceActivation ?? options?.sourceArrivee ?? options?.sourceMort
+    ?? (sauf ? duel[cote].creatures.find((entite) => entite.id === sauf) : null);
   if (effet.colonneSource && cibleDirecte
     && ((effet.adversaireSeulement && campCible === cote)
       || !cibleActivationRespecteRestrictions(cibleDirecte, effet)
       || !cibleRespecteCoutMax({ effet }, cibleDirecte)
-      || !rpgDansColonneSource(duel, options?.sourceActivation, cote, cibleDirecte, campCible))) return;
+      || !rpgDansColonneSource(duel, sourceColonne, cote, cibleDirecte, campCible))) return;
 
   if (sourceType === 'magie' && cibleDirecte && !rpgSortViseUneZone({ effet }) && !rpgCibleSortVisible(cibleDirecte)) return;
   // Seules les créatures désignées par une arrivée ou une mort sont
@@ -8188,9 +8190,10 @@ export function arriveeACibleLegale(duel, cote, carte, entiteId = null, attaquan
   }
   const sourceArrivee = duel[cote].creatures.find((e) => e.id === entiteId) ?? sourcePrevue;
   const sourceLane = duel.moba && sourceArrivee?.mobaLane;
+  const colonneSource = Boolean(carte?.arrivee?.colonneSource);
   return campsDePortee(cote, portee)
     .some((camp) => duel[camp].creatures.some((entite) => entite.id !== entiteId
-      && (!sourceArrivee || cibleEffetCreatureAccessible(duel, cote, sourceArrivee, camp, entite))
+      && (!sourceArrivee || cibleEffetCreatureAccessible(duel, cote, sourceArrivee, camp, entite, { colonneSource }))
       && (!sourceLane || portee === 'allie' || mobaPartageVoie(duel.moba, entite.mobaLane, sourceLane))
       && (carte?.id !== 'gardienne-du-croissant' || !estSite(entite))
       && (!carte?.arrivee?.donneDefenseur || !estSite(entite))
@@ -8210,7 +8213,7 @@ export function rpgCibleArriveeAPortee(duel, cote, cible) {
   const source = duel[cote]?.creatures.find((entite) => entite.id === attente.entiteId);
   const carte = duelCardById(attente.carteId);
   const camp = duel[cote]?.creatures.includes(cible) ? cote : autre(cote);
-  return cibleEffetCreatureAccessible(duel, cote, source, camp, cible, { cibleSoi: Boolean(carte?.arrivee?.cibleSoi) });
+  return cibleEffetCreatureAccessible(duel, cote, source, camp, cible, { cibleSoi: Boolean(carte?.arrivee?.cibleSoi), colonneSource: Boolean(carte?.arrivee?.colonneSource) });
 }
 
 /**
@@ -8607,7 +8610,7 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
   if (cibleId && cibleId !== 'sorcier' && arriveeCiblePortee(carte)) {
     const campCible = duel[cote].creatures.some((e) => e.id === cibleId) ? cote : autre(cote);
     const cible = duel[campCible].creatures.find((e) => e.id === cibleId);
-    if (cible && !cibleEffetCreatureAccessible(duel, cote, sourcePrevue, campCible, cible)) return { ok: false, raison: 'portee' };
+    if (cible && !cibleEffetCreatureAccessible(duel, cote, sourcePrevue, campCible, cible, { colonneSource: Boolean(carte.arrivee?.colonneSource) })) return { ok: false, raison: 'portee' };
   }
   if (cibleId && arriveeCiblePortee(carte)) {
     const cibleArrivee = [...duel.joueur.creatures, ...duel.sorcier.creatures].find((candidate) => candidate.id === cibleId);
@@ -9136,7 +9139,7 @@ export function rpgResoudreArriveeCiblee(duel, cote, cibleId, options = null) {
     .find((candidate) => candidate.id === cibleId);
   if (!cible || ((carte?.id === 'gardienne-du-croissant' || carte?.arrivee?.donneDefenseur) && estSite(cible))) return { ok: false, raison: 'cible' };
   const campCibleArrivee = duel[cote].creatures.includes(cible) ? cote : autre(cote);
-  if (!cibleEffetCreatureAccessible(duel, cote, entite, campCibleArrivee, cible, { cibleSoi: Boolean(carte?.arrivee?.cibleSoi) })) return { ok: false, raison: 'portee' };
+  if (!cibleEffetCreatureAccessible(duel, cote, entite, campCibleArrivee, cible, { cibleSoi: Boolean(carte?.arrivee?.cibleSoi), colonneSource: Boolean(carte?.arrivee?.colonneSource) })) return { ok: false, raison: 'portee' };
   if (!rpgCibleEmbuscadeLegale(duel, cote, carte, cible)) return { ok: false, raison: 'cible' };
   if (['renvoi-ou-destruction', 'exil-temporaire'].includes(carte?.arrivee?.type) && siteProtege(cible)) return { ok: false, raison: 'cible' };
   if (rpgArriveeExigeAttaquant(duel, carte) && !(attente.attaquants ?? []).includes(cible.id)) return { ok: false, raison: 'cible' };
@@ -9161,7 +9164,7 @@ export function rpgResoudreArriveeCiblee(duel, cote, cibleId, options = null) {
     if (!Array.isArray(ids) || ids.length < 1 || ids.length > 2 || ids[0] !== cibleId
       || new Set(ids).size !== ids.length || ids.some((id) => {
         const target = duel[autre(cote)].creatures.find((entity) => entity.id === id);
-        return !target || !cibleEffetCreatureAccessible(duel, cote, entite, autre(cote), target) || rpgEstProtegee(target, cardColors(carte))
+        return !target || !cibleEffetCreatureAccessible(duel, cote, entite, autre(cote), target, { colonneSource: Boolean(carte?.arrivee?.colonneSource) }) || rpgEstProtegee(target, cardColors(carte))
           || !duel.moba.lanes.some((lane) => lane.active && lane.slots[autre(cote)].includes(id));
       })) return { ok: false, raison: 'cible' };
   }
