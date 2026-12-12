@@ -203,3 +203,40 @@
 
 /* La vue d’ensemble reste centrée si le monde est plus petit que l’écran. */
 .rpg-atlas--plein-ecran .rpg-atlas__terrain { margin-inline: auto; top: max(0px, calc((100dvh - var(--atlas-hauteur-monde)) / 2)); }
+
+/* Déblocage : seule la lumière bouge, jamais la maquette de la tour. */
+.rpg-atlas { position: relative; }
+.rpg-atlas__deblocage-annonce { position: absolute; z-index: 8; top: 88px; left: 50%; translate: -50% 0; width: min(90%, 380px); pointer-events: none; }
+.rpg-atlas__deblocage-message { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 14px 20px; border: 1px solid #ffe1a899; border-radius: 10px; color: #fff2cf; background: linear-gradient(120deg, #15242bf5, #383024f5); box-shadow: 0 8px 28px #0008, 0 0 24px #ebc37435; }
+.rpg-atlas__deblocage-message > svg { color: #ffe1a0; }
+.rpg-atlas__deblocage-message small { display: block; font: 700 10px/1.5 system-ui; letter-spacing: .18em; color: #ecc983; }
+.rpg-atlas__deblocage-message strong { display: block; font: 500 20px/1.25 Georgia, serif; }
+.rpg-atlas-deblocage { position: absolute; inset: -25px -35px -5px; z-index: 5; pointer-events: none; }
+.rpg-atlas-deblocage__halo { position: absolute; inset: 5% 8%; background: radial-gradient(ellipse, #ffedb58c, #e9b75136 40%, transparent 70%); animation: rpg-atlas-eveil calc(2800ms * var(--rpg-anim-scale, 1)) ease-out both; }
+.rpg-atlas-deblocage__onde { position: absolute; left: 50%; top: 75%; width: 85px; height: 32px; margin: -16px -42px; border: 2px solid #ffe7a8; border-radius: 50%; box-shadow: 0 0 16px #eac678; animation: rpg-atlas-onde calc(2400ms * var(--rpg-anim-scale, 1)) ease-out both; }
+.rpg-atlas-deblocage__cadenas { position: absolute; top: 35%; left: 50%; width: 44px; height: 48px; margin-left: -22px; color: #fff0bb; filter: drop-shadow(0 0 7px #f4b94d); animation: rpg-atlas-cadenas calc(1800ms * var(--rpg-anim-scale, 1)) ease-in both; }
+.rpg-atlas .rpg-atlas-deblocage__cadenas svg { width: 44px; height: 48px; }
+.rpg-atlas-deblocage__demi { position: absolute; inset: 0; --cadenas-direction: -1; clip-path: polygon(0 0, 52% 0, 47% 45%, 55% 65%, 48% 100%, 0 100%); animation: rpg-atlas-cadenas-brise calc(1800ms * var(--rpg-anim-scale, 1)) ease-out both; }
+.rpg-atlas-deblocage__demi.is-droite { --cadenas-direction: 1; clip-path: polygon(52% 0, 100% 0, 100% 100%, 48% 100%, 55% 65%, 47% 45%); }
+@keyframes rpg-atlas-cadenas-brise { 0%, 40% { transform: translateX(0) rotate(0); } 100% { transform: translateX(calc(var(--cadenas-direction) * 28px)) rotate(calc(var(--cadenas-direction) * 35deg)); } }
+.rpg-atlas-deblocage__cadenas > i { position: absolute; top: 55%; left: 50%; width: 5px; height: 36px; background: #fff8e2; rotate: 30deg; animation: rpg-atlas-fissure calc(1500ms * var(--rpg-anim-scale, 1)) ease-out both; }
+.rpg-atlas-deblocage__cadenas > i:last-child { rotate: -35deg; height: 24px; }
+.rpg-atlas-deblocage__eclats { position: absolute; inset: 0; }
+.rpg-atlas-deblocage__eclats i { position: absolute; left: 50%; top: 50%; width: 4px; height: 10px; background: #fff0b8; rotate: var(--eclat-angle); box-shadow: 0 0 7px #ffd47a; animation: rpg-atlas-eclat calc(2400ms * var(--rpg-anim-scale, 1)) ease-out both; }
+.rpg-atlas__chemins path.is-deblocage { stroke: #fff0b8; stroke-width: 4; stroke-dasharray: 1; filter: drop-shadow(0 0 5px #ffd274); animation: rpg-atlas-chemin calc(2200ms * var(--rpg-anim-scale, 1)) ease-out both; }
+@keyframes rpg-atlas-eveil { 0% { opacity: 0; } 25%, 55% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes rpg-atlas-onde { 0%, 20% { opacity: 0; transform: scale(.6); } 35% { opacity: 1; } 100% { opacity: 0; transform: scale(2.8); } }
+@keyframes rpg-atlas-cadenas { 0%, 25% { opacity: 1; transform: translateY(0); } 35% { transform: translateY(-7px) rotate(-8deg); } 48% { opacity: 1; transform: translateY(-4px) rotate(7deg); } 100% { opacity: 0; transform: translateY(32px) rotate(30deg) scale(.6); } }
+@keyframes rpg-atlas-fissure { 0%, 32% { opacity: 0; scale: .2; } 48% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1.5; } }
+@keyframes rpg-atlas-eclat { 0%, 30% { opacity: 0; transform: translateY(0); } 38% { opacity: 1; } 100% { opacity: 0; transform: translateY(-95px); } }
+@keyframes rpg-atlas-chemin { 0% { stroke-dashoffset: 1; opacity: 0; } 45%, 100% { stroke-dashoffset: 0; opacity: 1; } }
+.rpg-atlas-lieu.is-mouvement-reduit .rpg-atlas-deblocage * { animation: none; }
+.rpg-atlas-lieu.is-mouvement-reduit .rpg-atlas-deblocage__cadenas,
+.rpg-atlas-lieu.is-mouvement-reduit .rpg-atlas-deblocage__onde,
+.rpg-atlas-lieu.is-mouvement-reduit .rpg-atlas-deblocage__eclats { display: none; }
+.rpg-atlas-lieu.is-mouvement-reduit .rpg-atlas-deblocage__halo { opacity: .55; }
+@media (prefers-reduced-motion: reduce) {
+  .rpg-atlas-deblocage * { animation: none !important; }
+  .rpg-atlas-deblocage__cadenas, .rpg-atlas-deblocage__onde, .rpg-atlas-deblocage__eclats { display: none; }
+  .rpg-atlas__chemins path.is-deblocage { animation: none; }
+}
