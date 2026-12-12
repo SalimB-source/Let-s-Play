@@ -159,6 +159,7 @@ for (const mode of ['Duel', 'Conquête']) {
       const d = partie(mode), s = poser(d, 'joueur', id), c = poser(d, 'sorcier', 'ours-du-tonnerre'); pret(s);
       if (id === CHACAL) { c.distance = true; c.pv = c.def = 2; s.atk = 5; }
       else equiper(d, 'sorcier', c);
+      if (mode === 'Duel') s.defenseur = true; // Tester la capacité sans concurrence d'une attaque gratuite.
       const choix = mode === 'Conquête' ? rpgMobaChoisirActivationIA(d, 'joueur') : choisirActivationIA(d, 'joueur');
       assert.ok(choix, id);
       assert.equal(choix.choix?.cibleId ?? choix.cibleId, c.id);

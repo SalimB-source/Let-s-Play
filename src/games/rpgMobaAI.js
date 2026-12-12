@@ -489,6 +489,29 @@ function adversaireGagneProchainCombatMoba(duel, side) {
   } catch { return null; }
 }
 
+/** Une case physique peut donner une cible de capacité que sa voisine ne
+ * donne pas. Projection de disponibilité sur une copie de la source seulement :
+ * aucune activation, consommation ou modification de la présence réelle. */
+function valeurPorteePlacement(duel, side, source) {
+  const effet = rpgCarteEvolution(cardById(source?.carteId), source)?.activation?.effet;
+  if (!effet || !['degats', 'retour-main', 'etourdissement', 'exil', 'destruction-cible', 'destruction-arme', 'soin', 'soin-creatures'].includes(effet.type)) return 0;
+  const projection = { ...duel, [side]: { ...duel[side], creatures: duel[side].creatures.map(e => e.id === source.id
+    ? { ...e, ready: true, malInvocation: false, attaquee: false, tourPose: 0 } : e) } };
+  let meilleur = 0;
+  for (const choix of rpgMobaChoixActivation(projection, side, source.id)) {
+    const cible = [...duel[side].creatures, ...duel[autre(side)].creatures].find(e => e.id === choix.cibleId);
+    if (!cible) continue;
+    if (['soin', 'soin-creatures'].includes(effet.type)) {
+      meilleur = Math.max(meilleur, Math.min(effet.amount ?? 0, Math.max(0, (cible.pvMax ?? cible.def) - cible.pv)) * .6);
+    } else if (effet.type === 'degats') {
+      const degats = effet.selonAttaque ? source.atk : effet.amount ?? 0;
+      if (!cible.bouclier && !cible.bouclierLumiere) meilleur = Math.max(meilleur,
+        Math.min(degats, cible.pv) * .4 + (degats >= cible.pv ? valeurCreature(cible) * .3 : 0));
+    } else meilleur = Math.max(meilleur, Math.min(5, valeurCreature(cible) * .3));
+  }
+  return meilleur;
+}
+
 export function rpgMobaChoisirCreatureIA(duel, side = 'sorcier') {
   return rpgAvecCompteurEntitesIsole(() => rpgMobaChoisirCreatureIASurCopie(duel, side));
 }
@@ -526,7 +549,7 @@ function rpgMobaChoisirCreatureIASurCopie(duel, side = 'sorcier') {
   for (const card of cards) for (const lane of lanes) for (const victimes of (rpgMobaInvocationSpecialeDisponible(duel, side, card.id) ? [[]] : rpgCombinaisonsSacrificesIA(duel, side, card)))
   for (const slot of (victimes.length
       ? lane.slots[side].flatMap((id, index) => victimes.some((e) => e.id === id) ? [index] : [])
-      : [lane.slots[side].indexOf(null)].filter((index) => index >= 0))) {
+      : lane.slots[side].flatMap((id, index) => id === null ? [index] : []))) {
     const sacrificeIds = victimes.map((e) => e.id);
     const simulation = copie(duel);
     const pose = rpgMobaJouerCreature(simulation, side, card.id, lane.id, slot, { sacrificeIds, choixCoutAuto: true });
@@ -614,7 +637,7 @@ function rpgMobaChoisirCreatureIASurCopie(duel, side = 'sorcier') {
       const danger = ennemis.reduce((n, e) => n + Math.max(0, e.atk ?? 0), 0);
       return total + Math.min(8, danger * 0.8 + (voie && danger >= voie.hp[side] ? 4 : 0));
     }, 0) : 0;
-    const score = gain - cout + couverture;
+    const score = gain - cout + couverture + (corps ? valeurPorteePlacement(simulation, side, corps) : 0);
     const choix = { id: card.id, lane: lane.id, slot, sacrificeIds };
     if (!meilleur || priorite > meilleur.priorite
       || (priorite === meilleur.priorite && score > meilleur.score)) meilleur = { choix, priorite, score };
