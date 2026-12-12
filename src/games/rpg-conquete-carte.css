@@ -19,12 +19,32 @@
 .rpg-atlas__viewport[hidden] { display: none; }
 .rpg-atlas__viewport:active { cursor: grabbing; }
 .rpg-atlas__terrain { position: relative; isolation: isolate; flex: none; user-select: none; }
-.rpg-atlas__peinture { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: fill; pointer-events: none; filter: saturate(.84) brightness(.86); }
+.rpg-atlas__fond { position: absolute; inset: 0; background:
+  radial-gradient(ellipse 60% 45% at 35% 50%, #28454a 0%, transparent 70%),
+  radial-gradient(ellipse 40% 35% at 78% 28%, #3a3428 0%, transparent 60%),
+  linear-gradient(180deg, #152830 0%, #1a2e2a 30%, #2a2a22 65%, #1a2320 100%); }
+.rpg-atlas__peinture { position: absolute; display: block; object-fit: fill; pointer-events: none; filter: saturate(.84) brightness(.86); border-radius: 2px; box-shadow: 0 0 0 1px #c8a86a22, 0 0 80px 20px #0a1a1a66; }
 .rpg-atlas__terrain::after { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; box-shadow: inset 0 0 90px 22px #08202780; background: linear-gradient(180deg, #08232b12, transparent 35%, #0e17192b); }
 .rpg-atlas__chemins { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: visible; }
 .rpg-atlas__chemins path { fill: none; stroke: #1c262bb0; stroke-width: 3; stroke-dasharray: 2 8; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .rpg-atlas__chemins path.is-ouvert { stroke: #ffe9b5; stroke-width: 2.2; filter: drop-shadow(0 1px 3px #141a1b); stroke-dasharray: 3 7; }
 .rpg-atlas__chemins path.is-conquis { stroke: #b8d4b5; stroke-width: 2; stroke-dasharray: none; }
+.rpg-atlas__region rect { fill: #ead9a806; stroke: #e8d2a32e; stroke-width: 1.5; stroke-dasharray: 7 10; vector-effect: non-scaling-stroke; }
+.rpg-atlas__region-nom { position: absolute; transform: translateX(-50%); color: #eadbbf59; font: 700 10px/1.2 system-ui; letter-spacing: .28em; text-transform: uppercase; pointer-events: none; white-space: nowrap; text-shadow: 0 1px 10px #000e, 0 0 24px #0a1a1488; z-index: 1; }
+/* Brouillard épais : terres futures / inexplorées. */
+.rpg-atlas__brouillard { position: absolute; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border-radius: 18px; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 92% 88% at 50% 50%, #000 55%, #000c 72%, transparent 100%);
+  mask-image: radial-gradient(ellipse 92% 88% at 50% 50%, #000 55%, #000c 72%, transparent 100%); }
+.rpg-atlas__brouillard-voile { position: absolute; inset: 0; background:
+  radial-gradient(ellipse 70% 60% at 50% 45%, #dfe7ee62 0%, #9aaab8b8 35%, #667a8ce0 100%),
+  linear-gradient(180deg, #c8d5de8a, #718596c8);
+  box-shadow: inset 0 0 90px 34px #8a9caccf, inset 0 0 0 1px #eef4f844; }
+.rpg-atlas__brouillard-voile::before, .rpg-atlas__brouillard-voile::after { content: ''; position: absolute; border-radius: 50%; background: radial-gradient(ellipse, #f4f7f9b8 0%, #d8e2ea70 40%, transparent 72%); filter: blur(8px); }
+.rpg-atlas__brouillard-voile::before { width: 75%; height: 58%; left: -8%; top: 8%; }
+.rpg-atlas__brouillard-voile::after { width: 68%; height: 52%; right: -6%; bottom: 4%; background: radial-gradient(ellipse, #eef2f5ad 0%, #cbd6de5c 40%, transparent 72%); }
+.rpg-atlas__brouillard-nom { position: relative; z-index: 1; color: #f5f1eae3; font: 700 13px/1.3 Georgia, serif; letter-spacing: .12em; text-transform: uppercase; text-shadow: 0 2px 12px #3a4652d6, 0 0 30px #9aaab8aa; }
+.rpg-atlas__brouillard-icone { position: relative; z-index: 1; display: grid; place-items: center; width: 52px; height: 52px; border: 1px solid #f0eadf66; border-radius: 50%; background: #8d9aa852; color: #f6f0e4d6; font: 700 28px/1 Georgia, serif; box-shadow: 0 0 30px #c8d4de66; text-shadow: 0 2px 8px #44505a99; }
+.rpg-atlas__brouillard-note { position: relative; z-index: 1; color: #eef2f5cc; font: 600 9px/1.4 system-ui; letter-spacing: .16em; text-transform: uppercase; text-shadow: 0 1px 6px #3a4652bb; }
 .rpg-atlas__mer { position: absolute; z-index: 1; left: 3%; top: 34%; transform: rotate(-63deg); color: #f4efce75; font: italic 12px/1.4 Georgia, serif; letter-spacing: .3em; pointer-events: none; }
 .rpg-atlas__rose { position: absolute; display: grid; justify-items: center; right: 6%; bottom: 6%; color: #f0d29aa6; text-shadow: 0 1px 5px #08252c; font: 11px Georgia, serif; pointer-events: none; }
 .rpg-atlas__rose span { font-size: 65px; line-height: 1; }
@@ -43,16 +63,20 @@
     drop-shadow(0 0 4px #ffe0a65c) drop-shadow(0 3px 2px #001016b3);
   pointer-events: none;
 }
-.rpg-atlas-lieu.is-verrouillee .rpg-atlas-monument { --atlas-tour-tonalite: saturate(.65) brightness(.8); }
+.rpg-atlas-lieu.is-verrouillee { --lieu-couleur: #9f9a92; }
+.rpg-atlas-lieu.is-verrouillee .rpg-atlas-lieu__socle { background: radial-gradient(ellipse at 50% 38%, #9a958d70, #5a575388 58%, #181716cc); filter: grayscale(1) brightness(.7); border-color: #a7a29a55; }
+.rpg-atlas-lieu.is-verrouillee .rpg-atlas-monument { --atlas-tour-tonalite: grayscale(1) saturate(0) brightness(.56) contrast(.96); filter: var(--atlas-tour-tonalite) drop-shadow(0 7px 10px #000000b0); opacity: .78; }
+.rpg-atlas-lieu.is-verrouillee:hover .rpg-atlas-monument, .rpg-atlas-lieu.is-verrouillee:focus-visible .rpg-atlas-monument, .rpg-atlas-lieu.is-verrouillee.is-selectionne .rpg-atlas-monument { opacity: .92; --atlas-tour-tonalite: grayscale(.85) saturate(.05) brightness(.68) contrast(.98); }
 .rpg-atlas-lieu__numero { position: absolute; top: 4px; left: 14px; display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid #f2d6a17d; border-radius: 50%; background: #13222aed; box-shadow: 0 2px 7px #0006; color: #f9dca1; font: 700 10px/1 system-ui; }
 .rpg-atlas-lieu__numero svg { width: 13px !important; height: 13px !important; }
 .rpg-atlas-lieu.is-conquise .rpg-atlas-lieu__numero { background: #254c40; color: #cbebcd; border-color: #adcda2; }
 .rpg-atlas-lieu.is-en-cours .rpg-atlas-lieu__numero { background: #795525; color: #fff1cf; }
-.rpg-atlas-lieu.is-verrouillee .rpg-atlas-lieu__numero { color: #b2b7b7; border-color: #86948b; }
+.rpg-atlas-lieu.is-verrouillee .rpg-atlas-lieu__numero { background: #5a5754; color: #d8d0c4; border-color: #8f8a82; box-shadow: 0 2px 8px #00000066; }
 .rpg-atlas-lieu__nom { display: block; min-width: 86px; max-width: 140px; padding: 5px 8px; border: 1px solid #e8d3a256; border-radius: 4px; background: #101d24ee; box-shadow: 0 3px 9px #0005; color: #f3e5ca; font: 600 11px/1.25 Georgia, serif; white-space: nowrap; }
 .rpg-atlas-lieu__nom small { display: block; margin-top: 3px; color: #bbbcae; font: 500 9px/1.2 system-ui; }
 .rpg-atlas-lieu.is-selectionne .rpg-atlas-lieu__nom { border-color: #ffe0a4; color: #ffe6b4; background: #2e2b23f5; }
-.rpg-atlas-lieu.is-verrouillee .rpg-atlas-lieu__nom { color: #bcc2c0; }
+.rpg-atlas-lieu.is-verrouillee .rpg-atlas-lieu__nom { background: #342f2ae8; color: #b9b1a4; border-color: #8a837933; text-shadow: none; }
+.rpg-atlas-lieu.is-verrouillee .rpg-atlas-lieu__nom small { color: #a39b90; }
 .rpg-atlas__terrain[data-vue-ensemble="oui"] .rpg-atlas-lieu { width: 62px; height: 78px; transform: translate(-50%, -35%); }
 .rpg-atlas__terrain[data-vue-ensemble="oui"] .rpg-atlas-monument { width: 62px; height: 72px; }
 .rpg-atlas__terrain[data-vue-ensemble="oui"] .rpg-atlas-lieu__nom { display: none; }
@@ -95,11 +119,16 @@
 .rpg-atlas__legende i { width: 6px; height: 6px; border-radius: 50%; background: #eac88b; }
 .rpg-atlas__legende i.is-en-cours { background: #e9a353; }
 .rpg-atlas__legende i.is-conquise { background: #8ab89a; }
-.rpg-atlas__legende i.is-verrouillee { background: #7f8c8f; }
+.rpg-atlas__legende i.is-verrouillee { background: #8a8a86; box-shadow: inset 0 0 0 1px #b5b2ab55; }
 .rpg-atlas__legende > strong { margin-left: auto; color: #e1c68e; font-weight: 500; }
 .rpg-atlas__liste { display: grid; gap: 8px; height: clamp(500px, 68vh, 740px); padding: 16px; overflow-y: auto; }
 .rpg-atlas__liste button { display: flex; align-items: center; gap: 12px; min-height: 65px; padding: 12px; border: 1px solid #c5ab7933; border-radius: 7px; background: #16272c; color: #e7decb; text-align: start; }
 .rpg-atlas__liste button[aria-pressed="true"] { background: #30372f; border-color: #e8cc98; }
+.rpg-atlas__liste button.is-verrouillee { background: #1a2224; border-color: #8a8a8630; color: #9b9a95; filter: grayscale(.45); }
+.rpg-atlas__liste button.is-verrouillee > b { color: #8e8b84; }
+.rpg-atlas__liste button.is-verrouillee strong { color: #b0aca5; }
+.rpg-atlas__liste button.is-verrouillee small { color: #848783; }
+.rpg-atlas__liste button.is-verrouillee[aria-pressed="true"] { background: #252827; border-color: #a7a39a66; filter: grayscale(.25); }
 .rpg-atlas__liste button > b { color: #c7ad7a; font: 500 20px Georgia, serif; }
 .rpg-atlas__liste button > span { flex: 1; }
 .rpg-atlas__liste strong, .rpg-atlas__liste small { display: block; }
