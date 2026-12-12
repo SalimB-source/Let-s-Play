@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useId } from 'react';
 import { creditsLisible } from './rpgCredits.js';
 import { RPG_CONQUETE_LIEUX, RPG_CARTE_LARGEUR, RPG_CARTE_HAUTEUR, RPG_CARTE_ZOOM_MAX,
+  RPG_CARTE_PEINTURE, RPG_CONQUETE_REGIONS, RPG_CONQUETE_BROUILLARD,
   prochaineTourCarte, prerequisTourCarte, etatLieuConquete, zoomCarteBorne, cheminCarte } from './rpgConqueteCarte.js';
 import { cleProgression } from '../lib/progressionScope.js';
 import { dureeAnimation, rpgAnimationsReduites } from './rpgAnimations.js';
@@ -225,16 +226,29 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
           onClickCapture={e => { if (clicBloque.current) { e.preventDefault(); e.stopPropagation(); clicBloque.current = false; } }}
           onKeyDown={e => { if (e.target !== e.currentTarget) return; const delta = { ArrowLeft: [-100, 0], ArrowRight: [100, 0], ArrowUp: [0, -100], ArrowDown: [0, 100] }[e.key]; if (delta) { e.preventDefault(); e.currentTarget.scrollLeft += delta[0]; e.currentTarget.scrollTop += delta[1]; } if (e.key === '+' || e.key === '=') { e.preventDefault(); changerZoom(zoom * 1.2); } if (e.key === '-') { e.preventDefault(); changerZoom(zoom / 1.2); } }}>
           <div ref={terrainRef} className="rpg-atlas__terrain" data-vue-ensemble={zoom < .6 ? 'oui' : 'non'} style={{ width: `${RPG_CARTE_LARGEUR * zoom}px`, height: `${RPG_CARTE_HAUTEUR * zoom}px` }}>
-            <img className="rpg-atlas__peinture" src={`${import.meta.env.BASE_URL}sablier-conquete/carte-bab-el.webp`} alt="" draggable="false" width={RPG_CARTE_LARGEUR} height={RPG_CARTE_HAUTEUR} />
+            <div className="rpg-atlas__fond" aria-hidden="true" />
+            <img className="rpg-atlas__peinture" src={`${import.meta.env.BASE_URL}sablier-conquete/carte-bab-el.webp`} alt="" draggable="false"
+              width={RPG_CARTE_PEINTURE.largeur} height={RPG_CARTE_PEINTURE.hauteur}
+              style={{ left: `${RPG_CARTE_PEINTURE.x / RPG_CARTE_LARGEUR * 100}%`, top: `${RPG_CARTE_PEINTURE.y / RPG_CARTE_HAUTEUR * 100}%`, width: `${RPG_CARTE_PEINTURE.largeur / RPG_CARTE_LARGEUR * 100}%`, height: `${RPG_CARTE_PEINTURE.hauteur / RPG_CARTE_HAUTEUR * 100}%` }} />
             <svg className="rpg-atlas__chemins" viewBox={`0 0 ${RPG_CARTE_LARGEUR} ${RPG_CARTE_HAUTEUR}`} aria-hidden="true">
+              {RPG_CONQUETE_REGIONS.map((region) => <g key={region.id} className="rpg-atlas__region">
+                <rect x={region.x / 100 * RPG_CARTE_LARGEUR} y={region.y / 100 * RPG_CARTE_HAUTEUR} width={region.w / 100 * RPG_CARTE_LARGEUR} height={region.h / 100 * RPG_CARTE_HAUTEUR} rx="22" />
+              </g>)}
               {tours.map(entree => {
                 const precedent = prerequisTourCarte(tours, entree.tour.id);
                 const a = precedent && RPG_CONQUETE_LIEUX[precedent.id], b = RPG_CONQUETE_LIEUX[entree.tour.id];
                 return a && b ? <path key={entree.tour.id} d={cheminCarte(a, b)} pathLength={deblocage === entree.tour.id && !mouvementReduit ? 1 : undefined} className={`${entree.terminee ? 'is-conquis' : entree.ouverte ? 'is-ouvert' : ''}${deblocage === entree.tour.id && !mouvementReduit ? ' is-deblocage' : ''}`} /> : null;
               })}
             </svg>
-            <span className="rpg-atlas__mer" aria-hidden="true">LA MER DES ÉCHOS</span>
-            <span className="rpg-atlas__rose" aria-hidden="true">N<span>✦</span>S</span>
+            {RPG_CONQUETE_REGIONS.map((region) => <span key={region.id} className="rpg-atlas__region-nom" style={{ left: `${region.x + region.w / 2}%`, top: `${region.y + 1.5}%` }}>{region.nom}</span>)}
+            {RPG_CONQUETE_BROUILLARD.map((zone) => <div key={zone.id} className="rpg-atlas__brouillard" style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%` }}>
+              <div className="rpg-atlas__brouillard-voile" />
+              <span className="rpg-atlas__brouillard-nom">{zone.nom}</span>
+              <span className="rpg-atlas__brouillard-icone" aria-hidden="true">?</span>
+              <small className="rpg-atlas__brouillard-note">Région à venir</small>
+            </div>)}
+            <span className="rpg-atlas__mer" aria-hidden="true" style={{ left: `${(3 / 100 * RPG_CARTE_PEINTURE.largeur + RPG_CARTE_PEINTURE.x) / RPG_CARTE_LARGEUR * 100}%`, top: `${(34 / 100 * RPG_CARTE_PEINTURE.hauteur + RPG_CARTE_PEINTURE.y) / RPG_CARTE_HAUTEUR * 100}%` }}>LA MER DES ÉCHOS</span>
+            <span className="rpg-atlas__rose" aria-hidden="true" style={{ right: `${(1 - (RPG_CARTE_PEINTURE.x + RPG_CARTE_PEINTURE.largeur - RPG_CARTE_PEINTURE.largeur * 0.04) / RPG_CARTE_LARGEUR) * 100}%`, bottom: `${(1 - (RPG_CARTE_PEINTURE.y + RPG_CARTE_PEINTURE.hauteur - RPG_CARTE_PEINTURE.hauteur * 0.06) / RPG_CARTE_HAUTEUR) * 100}%` }}>N<span>✦</span>S</span>
             {tours.map((entree, i) => {
               const repere = RPG_CONQUETE_LIEUX[entree.tour.id];
               if (!repere) return null;
@@ -259,7 +273,10 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
           </div>
         </div>
         {liste && <div className="rpg-atlas__liste" role="group" aria-label="Toutes les tours de Bab El">
-          {tours.map((entree, i) => <button type="button" key={entree.tour.id} aria-pressed={active.tour.id === entree.tour.id} onClick={() => choisir(entree.tour.id, false, true)}><b>{String(i + 1).padStart(2, '0')}</b><span><strong>{entree.tour.nom}</strong><small>{ETATS[etatLieuConquete(entree)]} · {entree.resume.vaincus}/{entree.resume.total} étages</small></span><AtlasIcon type={!entree.ouverte ? 'cadenas' : entree.terminee ? 'coche' : 'fleche'} /></button>)}
+          {tours.map((entree, i) => {
+            const etat = etatLieuConquete(entree);
+            return <button type="button" key={entree.tour.id} className={`is-${etat}`} aria-pressed={active.tour.id === entree.tour.id} onClick={() => choisir(entree.tour.id, false, true)}><b>{String(i + 1).padStart(2, '0')}</b><span><strong>{entree.tour.nom}</strong><small>{ETATS[etat]} · {entree.resume.vaincus}/{entree.resume.total} étages</small></span><AtlasIcon type={!entree.ouverte ? 'cadenas' : entree.terminee ? 'coche' : 'fleche'} /></button>;
+          })}
         </div>}
         {!liste && <div className="rpg-atlas__zoom" role="group" aria-label="Zoom de la carte">
           <button type="button" aria-label="Dézoomer la carte" disabled={zoom <= minimum + .001} onClick={() => changerZoom(zoom / 1.2)}><AtlasIcon type="moins" /></button>
