@@ -1,6 +1,11 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { readdirSync, readFileSync } from 'node:fs';
+import { resolve, relative, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { latestPublishedNewsPlugin } from './scripts/lib/latest-published-news.mjs';
+
+const __dirname = fileURLToPath(new URL('.', import.meta.url));
 
 const pickEnv = (...names) => {
   for (const name of names) {
@@ -71,6 +76,102 @@ function sablierVersionJsonPlugin(jeton) {
   };
 }
 
+function sablierPrecacheAssetsPlugin() {
+  const publicDir = resolve(__dirname, 'public');
+
+  function listPublicFiles() {
+    const out = [];
+    function walk(dir) {
+      let entries;
+      try {
+        entries = readdirSync(dir, { withFileTypes: true });
+      } catch {
+        return;
+      }
+      for (const entry of entries) {
+        if (entry.name.startsWith('.')) continue;
+        const full = join(dir, entry.name);
+        if (entry.isDirectory()) {
+          walk(full);
+        } else if (entry.isFile()) {
+          const rel = relative(publicDir, full).split('\\').join('/');
+          // Le manifeste est généré ; le SW est déjà mis en cache explicitement.
+          if (rel === 'precache-assets.json') continue;
+          out.push(rel);
+        }
+      }
+    }
+    walk(publicDir);
+    out.sort();
+    return out;
+  }
+
+  function buildManifest(extra = []) {
+    const assets = Array.from(new Set([...listPublicFiles(), ...extra]))
+      .filter((p) => !['precache-assets.json', 'version.json', 'sw.js'].includes(p) && !p.endsWith('.map'))
+      .sort();
+    return `${JSON.stringify({ version: 1, total: assets.length, assets })}\n`;
+  }
+
+  function buildSw() {
+    const swPath = resolve(__dirname, 'src/sw.js');
+    let source = '';
+    try {
+      source = readFileSync(swPath, 'utf-8');
+    } catch {
+      return '';
+    }
+    // Injecte l'identité du build pour forcer une réinstallation du SW
+    // (et donc un nouveau précache) à chaque déploiement.
+    return source.replace(
+      "const CACHE_VERSION = 'lp-precache-v1';",
+      `const CACHE_VERSION = 'lp-precache-v1-${buildId}';`,
+    );
+  }
+
+  const servir = (req, res, next) => {
+    const chemin = (req.url || '').split('?')[0];
+    if (chemin === '/precache-assets.json' || chemin === '/Let-s-Play/precache-assets.json') {
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-store, max-age=0');
+      res.end(buildManifest());
+      return;
+    }
+    if (chemin === '/sw.js' || chemin === '/Let-s-Play/sw.js') {
+      const sw = buildSw();
+      if (sw) {
+        res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-store, max-age=0');
+        res.end(sw);
+        return;
+      }
+    }
+    next();
+  };
+
+  return {
+    name: 'sablier-precache-assets',
+    configureServer(server) { server.middlewares.use(servir); },
+    configurePreviewServer(server) { server.middlewares.use(servir); },
+    generateBundle(_options, bundle) {
+      const extra = Object.keys(bundle).filter((name) => !name.endsWith('.map'));
+      this.emitFile({
+        type: 'asset',
+        fileName: 'precache-assets.json',
+        source: buildManifest(extra),
+      });
+      const sw = buildSw();
+      if (sw) {
+        this.emitFile({
+          type: 'asset',
+          fileName: 'sw.js',
+          source: sw,
+        });
+      }
+    },
+  };
+}
+
 function sablierArbitreVitePlugin() {
   const middleware = async (req, res, next) => {
     const url = (req.url || '').split('?')[0];
@@ -124,7 +225,7 @@ function sablierArbitreVitePlugin() {
 const CIBLES = ['chrome80', 'safari13.1', 'firefox78', 'edge80'];
 
 export default defineConfig({
-  plugins: [react(), latestPublishedNewsPlugin(), sablierArbitreVitePlugin(), sablierVersionJsonPlugin(buildId)],
+  plugins: [react(), latestPublishedNewsPlugin(), sablierArbitreVitePlugin(), sablierVersionJsonPlugin(buildId), sablierPrecacheAssetsPlugin()],
   base: desktopBuild || process.env.VERCEL ? '/' : '/Let-s-Play/',
   server: {
     allowedHosts: true,

@@ -409,3 +409,20 @@ requestAnimationFrame(retirerAmorce);
 
 setTimeout(normalizePhoneViewport, 400);
 setTimeout(normalizePhoneViewport, 1500);
+
+// PWA : enregistre le service worker pour précacher les assets du jeu
+// (images, audio, etc.) dès l'installation, afin qu'ils soient disponibles
+// hors ligne. Le SW télécharge la liste générée au build (precache-assets.json).
+function enregistrerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  const swUrl = `${import.meta.env.BASE_URL}sw.js`;
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(swUrl, { scope: import.meta.env.BASE_URL }).catch((err) => {
+      console.warn('[PWA] Enregistrement du service worker impossible :', err);
+    });
+  });
+}
+
+if (import.meta.env.PROD) {
+  enregistrerServiceWorker();
+}
