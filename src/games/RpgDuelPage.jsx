@@ -8863,6 +8863,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     // une attaque du sorcier encore en vol atterrissait sur la table neuve.
     sessionDuelRef.current += 1;
     annulerMinuteriesDuTour();
+    sorcierApresCombatRef.current = false;
+    repriseSorcierRef.current = null;
     // La barre de fin de duel part d'ici : c'est l'XP du joueur au moment où
     // la table se met en place, avant la première carte posée.
     xpAvantDuelRef.current = { session: sessionDuelRef.current, xp: xpProfilRef.current };
@@ -14166,14 +14168,20 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         setApercuSurvol(null);
       }
       force();
+      if (rpgVainqueur(duel) || duel.tour !== 'sorcier') return;
       const commencerSorcier = () => {
-        if (pauseSiAttenteJoueur(commencerSorcier)) return;
-        if (duel.tour !== 'sorcier' || rpgVainqueur(duel)) return;
-        const champAvantIA = prendreInstantaneChamp();
-        const debutJournalDestructions = rpgNombreDestructions(duel);
-        rpgSorcierPrepareTerrain(duel);
-        animerModificationsChamp(champAvantIA, [], debutJournalDestructions);
-        annoncerSuivantSorcier();
+        try {
+          if (pauseSiAttenteJoueur(commencerSorcier)) return;
+          if (duel.tour !== 'sorcier' || rpgVainqueur(duel)) return;
+          const champAvantIA = prendreInstantaneChamp();
+          const debutJournalDestructions = rpgNombreDestructions(duel);
+          rpgSorcierPrepareTerrain(duel);
+          animerModificationsChamp(champAvantIA, [], debutJournalDestructions);
+          annoncerSuivantSorcier();
+        } catch (err) {
+          console.error('[IA] commencerSorcier:', err);
+          if (duel.tour === 'sorcier' && !rpgVainqueur(duel)) finirTourSorcier();
+        }
       };
       later(commencerSorcier, Math.max(700, delaiReflexionSorcier()));
     };
@@ -14187,25 +14195,30 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     }
     force();
     later(() => {
-      const champAvant = prendreInstantaneChamp();
-      const debutJournalDestructions = rpgNombreDestructions(duel);
-      const degatsAvant = prendreInstantaneDegatsJoueur();
-      const reponse = rpgSorcierMagieRapide(duel, rng);
-      if (reponse) {
-        const carte = cardById(reponse.carteId);
-        const sonReponse = reponse.renvoiMain
-          ? 'creature_return'
-          : sonSortAuLancement(carte);
-        if (sonReponse) jouerSfx(sonReponse);
-        annoncerMagieSorcier(carte, describeAnnouncedMagicTarget(
-          carte, reponse.cibleId ?? null, duel, sorcierArtId, portraitSorcierAdverse,
-        ));
-        animerModificationsChamp(champAvant, [], debutJournalDestructions,
-          [reponse.renvoiEntityId]);
-        if (joueurToucheDepuis(degatsAvant)) declencherImpactEcran('received');
+      try {
+        const champAvant = prendreInstantaneChamp();
+        const debutJournalDestructions = rpgNombreDestructions(duel);
+        const degatsAvant = prendreInstantaneDegatsJoueur();
+        const reponse = rpgSorcierMagieRapide(duel, rng);
+        if (reponse) {
+          const carte = cardById(reponse.carteId);
+          const sonReponse = reponse.renvoiMain
+            ? 'creature_return'
+            : sonSortAuLancement(carte);
+          if (sonReponse) jouerSfx(sonReponse);
+          annoncerMagieSorcier(carte, describeAnnouncedMagicTarget(
+            carte, reponse.cibleId ?? null, duel, sorcierArtId, portraitSorcierAdverse,
+          ));
+          animerModificationsChamp(champAvant, [], debutJournalDestructions,
+            [reponse.renvoiEntityId]);
+          if (joueurToucheDepuis(degatsAvant)) declencherImpactEcran('received');
+        }
+        force();
+        if (!pauseSiAttenteJoueur(fermerTour)) later(fermerTour, reponse ? 1100 : 300);
+      } catch (err) {
+        console.error('[IA] réponse fin de tour:', err);
+        if (!pauseSiAttenteJoueur(fermerTour)) later(fermerTour, 300);
       }
-      force();
-      if (!pauseSiAttenteJoueur(fermerTour)) later(fermerTour, reponse ? 1100 : 300);
     }, 600);
   };
 
@@ -14322,7 +14335,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // Le résultat attend la même file de minuteries que le tour : afficher un
   // flash de carte ne doit pas faire jouer le coup suivant en arrière-plan.
   const demanderDecisionSorcier = (type, suite) => {
-    if (calculSorcierRef.current) return;
+    if (calculSorcierRef.current) {
+      calculSorcierRef.current.abort();
+      calculSorcierRef.current = null;
+    }
     const controle = new AbortController();
     const session = sessionDuelRef.current;
     const instantane = rpgInstantaneIA(duel);
