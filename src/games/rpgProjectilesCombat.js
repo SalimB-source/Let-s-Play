@@ -1,6 +1,6 @@
 import { rpgTransmettreDetailsVisuels } from './rpgEffetsCreatureVisuels.js';
 /** Les signatures ciblées finissent avant ce nettoyage, vitesse de jeu incluse. */
-export const DUREE_PROJECTILES_COMBAT = 1300;
+export const DUREE_PROJECTILES_COMBAT = 3000;
 
 /** Une Salve descend du ciel vers chaque case, quel que soit le camp.
  * Les autres projectiles gardent leur trajectoire depuis le lanceur. */
