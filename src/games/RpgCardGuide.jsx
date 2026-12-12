@@ -69,7 +69,7 @@ export function GuideCard({ carte, cardArt }) {
             Statistiques : ⚔ {modifAtk} · 🛡 {modifDef}
           </p>
         )}
-        {(carte.text && carte.text !== '—' || !carte.activation) && <p className="rpg-card-guide__rules"><RpgCardRules carte={carte} /></p>}
+        {(carte.text && carte.text !== '—' || !carte.activation) && <p className="rpg-card-guide__rules"><RpgCardRules activationSeparee carte={carte} /></p>}
         <RpgActivationDescription carte={carte} />
       </div>
     </article>

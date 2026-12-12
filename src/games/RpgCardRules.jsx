@@ -1,3 +1,4 @@
+import { texteSansActivationDecrite } from './rpgApercuActivation.js';
 import { lectureCarte } from './rpgLectureCarte.js';
 import RpgRegleDetails from './RpgRegleDetails.jsx';
 import { terrainManaColors } from './rpgCards.js';
@@ -28,7 +29,12 @@ const MANA_ICONS = {
  *   `lienActif` est calculé par l'écran de duel — l'ancre en jeu **et** la
  *   carte jouable —, la fiche du catalogue le laisse à `false`.
  */
-export default function RpgCardRules({ carte, text = carte?.text, effetsEpuises = [], lienActif = false, compact = true, aideInteractive = true }) {
+export default function RpgCardRules({ carte, text = carte?.text, effetsEpuises = [], lienActif = false, compact = true, aideInteractive = true, activationSeparee = false }) {
+  if (activationSeparee) {
+    const texteInitial = text;
+    text = texteSansActivationDecrite(carte, text);
+    if (texteInitial && !text.trim()) return null;
+  }
   if (!text || text === '—') return 'Aucune capacité.';
   if (carte?.kind !== 'terrain') {
     const ligneRegle = (ligne) => {
