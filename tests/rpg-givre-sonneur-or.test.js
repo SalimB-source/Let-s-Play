@@ -111,6 +111,7 @@ test('la zone en attente est inversée dans la vue du second siège PvP',()=>{
 for (const moba of [false,true]) test(`${moba ? 'Conquête' : 'Duel'} : l’IA choisit la zone de l’Archère`,()=>{
  const d=partie(moba), a=poser(d,'sorcier','archere-viking-du-givre',4,'left',0);
  const c=poser(d,'joueur','chien-du-guet',0,'left',0); d.tour='sorcier'; pret(a);
+ if (!moba) a.atk=0; // Isoler le choix de zone, sans attaque à 2 préférable au tir à 1.
  const choix=moba ? rpgMobaChoisirActivationIA(d,'sorcier') : choisirActivationIA(d,'sorcier');
  assert.ok(choix, 'une cible dans la zone doit intéresser l’IA');
  assert.equal(moba ? choix.sourceId : choix.entiteId,a.id);

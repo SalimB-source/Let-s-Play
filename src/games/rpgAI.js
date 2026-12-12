@@ -1,3 +1,5 @@
+import { rpgChoisirPlacementIA } from './rpgPlacementIA.js';
+import { planifierActivationIA } from './rpgPlanActivationIA.js';
 import { cibleDegatsActivationAccessible } from './rpgCiblageActivation.js';
 import { rpgCarteEvolution } from './rpgEvolution.js';
 import { rpgDansColonneSource } from './rpgColonneSource.js';
@@ -2461,39 +2463,6 @@ function etincellePrepareSacrifice(duel, cote, carte, exclus) {
   }
 }
 
-/**
- * Case de pose choisie par l'IA pour une créature qui entre en jeu.
- * La **ligne est imposée par la fiche** (`ligneDePose`) ; l'IA choisit la
- * **colonne**. Elle cale la créature dans une case libre de sa ligne, en
- * privilégiant la cohésion de formation (voisinage d'alliés de même ligne)
- * puis une case centrale — un défenseur au centre du front, un tireur au
- * fond près des autres archers. `null` si la ligne est pleine.
- */
-function emplacementIA(camp, carte, sansIds = []) {
-  const libres = casesLibresPour(camp, carte, RPG_LIGNES_CHAMP_MAX, sansIds);
-  if (!libres.length) return null;
-  const ligne = ligneDePose(carte);
-  const centre = ligne === RPG_LIGNE_FOND ? RPG_LIGNES_CASES + 1.5 : 1.5;
-  const allies = camp.creatures.filter((entite) => !sansIds.includes(entite.id)
-    && Number.isInteger(entite.emplacement));
-  let meilleure = libres[0];
-  let meilleurScore = -Infinity;
-  for (const index of libres) {
-    // Proximité du centre : une formation compacte, pas éparpillée.
-    let score = -Math.abs(index - centre) * 0.15;
-    // Cohésion : un allié de la même ligne sur une case adjacente renforce
-    // le front (défenseurs) ou le tir (archers), et protège le nouveau corps.
-    for (const allie of allies) {
-      if (ligneDe(allie) !== ligne) continue;
-      const distance = Math.abs(allie.emplacement - index);
-      if (distance === 1) score += 1.2;
-      else if (distance === 2) score += 0.4;
-    }
-    if (score > meilleurScore) { meilleurScore = score; meilleure = index; }
-  }
-  return meilleure;
-}
-
 /** Coups actuellement jouables, ordonnés par l'heuristique historique. */
 function candidatsCartesIA(duel, cote, options = {}) {
   const { profil, rng } = optionsIA(duel, cote, options);
@@ -2565,8 +2534,8 @@ function candidatsCartesIA(duel, cote, options = {}) {
     // L'IA choisit la colonne de pose de la créature qui entre en jeu : la
     // ligne est imposée par la fiche, la case libre la mieux placée est choisie
     // ici et transmise au moteur, au lieu de laisser le premier trou libre.
-    const emplacement = ['creature', 'hero'].includes(carte.kind)
-      ? emplacementIA(camp, carte, retourIds ?? []) : null;
+    const emplacement = ['creature', 'hero', 'site'].includes(carte.kind)
+      ? rpgChoisirPlacementIA(duel, cote, carte, { sansIds: retourIds ?? [], cibleId: evaluation.cibleId ?? null }) : null;
     candidats.push({
       carteId,
       ...(retourIds.length ? { retourIds } : {}),
@@ -2995,9 +2964,34 @@ function cibleActivationIA(duel, cote, entite, sort, activation, options) {
  * rien ne mérite d'être dépensé.
  */
 export function choisirActivationIA(duel, cote, options = {}) {
+  const profil = options.profil ?? rpgProfilIA(options.ia ?? duel?.[cote]?.ia);
+  if (duel.moba || duel.brouillardCombat || profil.niveau === 'recit'
+    || duel.tour !== cote || !['principale', 'principale2'].includes(duel.phase)
+    || duel.combatDeclare || duel.fenetreReponse) return choisirActivationHeuristiqueIA(duel, cote, options);
+  const candidats = [];
+  for (const e of duel[cote].creatures) {
+    if (!moteur.rpgPeutActiverCapacite(duel, cote, e.id)) continue;
+    const activation = rpgCarteEvolution(duelCardById(e.carteId), e)?.activation;
+    const coup = choisirActivationHeuristiqueIA(duel, cote, { ...options, profil, rng: () => .5, sourceId: e.id });
+    if (coup) candidats.push(coup);
+    // Pour les effets ciblés simples, explorer aussi les cibles qui préparent
+    // une seconde frappe plutôt que se limiter à une élimination immédiate.
+    if (activation && activation.cible !== 'aucune' && !activation.effet.choixDegats
+      && ['degats', 'debuff', 'soin', 'exil'].includes(activation.effet.type)) {
+      for (const cibleId of moteur.rpgCiblesActivationLegales(duel, cote, e.id) ?? []) {
+        if (cibleId !== coup?.cibleId) candidats.push({ entiteId: e.id, cibleId });
+      }
+    }
+  }
+  const plan = planifierActivationIA(duel, cote, candidats, profil);
+  return plan === undefined ? choisirActivationHeuristiqueIA(duel, cote, options) : plan;
+}
+
+function choisirActivationHeuristiqueIA(duel, cote, options = {}) {
   const { profil = rpgProfilIA(duel?.[cote]?.ia), rng = Math.random } = options;
   const adv = autre(cote);
   for (const entite of duel[cote].creatures) {
+    if (options.sourceId && entite.id !== options.sourceId) continue;
     const carte = rpgCarteEvolution(duelCardById(entite.carteId), entite);
     const activation = carte?.activation;
     if (!activation?.effet) continue;

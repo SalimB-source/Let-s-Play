@@ -148,6 +148,7 @@ for(const moba of [false,true])for(const side of ['joueur','sorcier']){
  test(`${titre} : l’IA n’active que sur une menace légale de sa colonne`,()=>{
   const d=partie(moba),n=mature(d,side),adv=autre(side),c=poser(d,adv,'minotaure-du-tonnerre');
   poser(d,adv,'ours-du-tonnerre',1);d.tour=side;
+  if (!moba) c.pv=c.pvMax=c.def=20; // L'exil doit apporter plus qu'une attaque ordinaire.
   const r=moba?rpgMobaChoisirActivationIA(d,side):choisirActivationIA(d,side);
   assert.ok(r);assert.equal(moba?r.sourceId:r.entiteId,n.id);assert.equal(moba?r.choix.cibleId:r.cibleId,c.id);
   c.infiltration=true;

@@ -1,3 +1,4 @@
+import { rpgChoisirPlacementIA } from './rpgPlacementIA.js';
 import { rpgDetailsVisuelsCreature } from './rpgEffetsCreatureVisuels.js';
 import { rpgDansColonneSource } from './rpgColonneSource.js';
 import { rpgFormeEvolution, rpgAvancerEvolution, rpgNiveauEvolution, rpgCarteEvolution } from './rpgEvolution.js';
@@ -12694,6 +12695,8 @@ export function rpgSorcierAnnonceSuivante(duel, rng = Math.random) {
         const indexVictime = victime ? duel.sorcier.creatures.findIndex((e) => e.id === victime.id) : -1;
         casePrevue = indexVictime < 0 ? duel.sorcier.creatures.length - exclus.length : Math.min(indexVictime, duel.sorcier.creatures.length - exclus.length);
       }
+      if (duel.modeMana === RPG_MODE_MANA_ESSAI && libres.includes(coup.emplacement)
+        && casesPoseOuvertes(duel, 'sorcier', exclus, carte).includes(coup.emplacement)) casePrevue = coup.emplacement;
       const source = { id: '__arrivee__', carteId: carte.id, emplacement: casePrevue, largeurCases: largeurCarteDuel(duel, carte), distance: Boolean(carte.distance), coupRapide: Boolean(carte.coupRapide) };
       const vueLegale = { ...vueCible };
       for (const camp of ['joueur', 'sorcier']) vueLegale[camp] = { ...vueCible[camp], creatures: vueCible[camp].creatures.filter((e) => !exclus.includes(e.id) && cibleEffetCreatureAccessible(duel, 'sorcier', source, camp, e)) };
@@ -12731,39 +12734,24 @@ export function rpgSacrificesAnnonceSorcier(duel) {
 /** Choisir une colonne légale pour couvrir ses soutiens et répondre aux
  * menaces. Les cartes à arrivée ciblée gardent leur placement vérifié lors
  * de l'annonce : déplacer leur source pourrait rendre la cible illégale. */
-export function rpgEmplacementSorcierIA(duel, carte, sacrifices = []) {
-  if (!lignesActives(duel) || duel.moba || duel.modeMana !== RPG_MODE_MANA_ESSAI
-      || !carte || carte.kind === 'site' || arriveeCiblePortee(carte)) return null;
-  const ids = (sacrifices ?? []).map(e => typeof e === 'string' ? e : e.id);
-  const ouvertes = casesPoseOuvertes(duel, 'sorcier', ids, carte);
-  const libres = casesLibresPour(duel.sorcier, carte, champMax(duel), ids).filter(i => ouvertes.includes(i));
-  const largeur = largeurCarteDuel(duel, carte);
-  const score = (index) => {
-    const colonnes = (casesEmpreinte(index, largeur) ?? [index]).map(i => i % RPG_LIGNES_CASES);
-    const croise = (e) => (casesEmpreinte(e.emplacement, largeurEntite(e)) ?? [])
-      .some(i => colonnes.includes(i % RPG_LIGNES_CASES));
-    const menace = duel.joueur.creatures.filter(e => croise(e)
-      && duelCardById(e.carteId)?.kind !== 'site').reduce((n, e) => n + Math.max(0, Number(e.atk) || 0), 0);
-    const alliees = duel.sorcier.creatures.filter(e => !ids.includes(e.id) && croise(e));
-    const fond = ligneDeCase(index) === RPG_LIGNE_FOND;
-    const couvertes = alliees.filter(e => ligneDeCase(e.emplacement) === (fond ? RPG_LIGNE_FRONT : RPG_LIGNE_FOND));
-    return menace + couvertes.length * (fond ? 2 : 4) + (fond && menace && !couvertes.length ? -2 : 0);
-  };
-  return libres.sort((a, b) => score(b) - score(a) || a - b)[0] ?? null;
+export function rpgEmplacementSorcierIA(duel, carte, sacrifices = [], { cibleId = null } = {}) {
+  if (duel.modeMana !== RPG_MODE_MANA_ESSAI) return null;
+  const sansIds = (sacrifices ?? []).map(e => typeof e === 'string' ? e : e.id);
+  return rpgChoisirPlacementIA(duel, 'sorcier', carte, { sansIds, cibleId });
 }
 
 /** Laisser passer : résout la carte annoncée (paiement et effet). */
 /** Emplacement de pose pour l'annonce du sorcier : l'IA a choisi une colonne
  * (`annonce.emplacement`) lors de sa décision ; on l'utilise si elle est encore
  * légale après les sacrifices, sinon on retombe sur l'heuristique du moteur.
- * Les cartes à arrivée ciblée gardent le placement vérifié à l'annonce. */
-function emplacementAnnonce(duel, carte, sacrifices = [], emplacementIA = null) {
+ * Cela inclut les arrivées ciblées : leur case vérifiée n'est plus ignorée. */
+function emplacementAnnonce(duel, carte, sacrifices = [], emplacementIA = null, cibleId = null) {
   if (!lignesActives(duel) || duel.moba || duel.modeMana !== RPG_MODE_MANA_ESSAI
-    || !carte || carte.kind === 'site' || arriveeCiblePortee(carte)) return null;
-  if (!Number.isInteger(emplacementIA)) return rpgEmplacementSorcierIA(duel, carte, sacrifices);
+    || !carte) return null;
+  if (!Number.isInteger(emplacementIA)) return rpgEmplacementSorcierIA(duel, carte, sacrifices, { cibleId });
   const ids = (sacrifices ?? []).map((e) => typeof e === 'string' ? e : e.id);
   const ouvertes = casesPoseOuvertes(duel, 'sorcier', ids, carte);
-  return ouvertes.includes(emplacementIA) ? emplacementIA : rpgEmplacementSorcierIA(duel, carte, sacrifices);
+  return ouvertes.includes(emplacementIA) ? emplacementIA : rpgEmplacementSorcierIA(duel, carte, sacrifices, { cibleId });
 }
 
 export function rpgSorcierResoudreAnnonce(duel, { sacrificesPrepares = undefined } = {}) {
@@ -12783,7 +12771,7 @@ export function rpgSorcierResoudreAnnonce(duel, { sacrificesPrepares = undefined
   const res = armeById(annonce.carteId)
     ? rpgJouerArme(duel, 'sorcier', annonce.carteId, annonce.cibleId)
     : duelCardById(annonce.carteId)
-      ? rpgJouerCreature(duel, 'sorcier', annonce.carteId, annonce.cibleId, { attendreReponseEffet: true, sacrificeIds: sacrifices, emplacement: emplacementAnnonce(duel, creature, sacrifices, annonce.emplacement), choixCoutInvocation: annonce.choixCoutInvocation ?? null })
+      ? rpgJouerCreature(duel, 'sorcier', annonce.carteId, annonce.cibleId, { attendreReponseEffet: true, sacrificeIds: sacrifices, emplacement: emplacementAnnonce(duel, creature, sacrifices, annonce.emplacement, annonce.cibleId), choixCoutInvocation: annonce.choixCoutInvocation ?? null })
       : rpgLancerMagie(duel, 'sorcier', annonce.carteId, annonce.cibleId, annonce.cibleAllieeId ?? null);
   rpgActionsEtat(duel);
   return { ...res, carteId: annonce.carteId };
