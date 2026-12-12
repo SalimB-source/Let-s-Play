@@ -2,6 +2,10 @@ import { useEffect, useLayoutEffect, useRef, useState, useId } from 'react';
 import { creditsLisible } from './rpgCredits.js';
 import { RPG_CONQUETE_LIEUX, RPG_CARTE_LARGEUR, RPG_CARTE_HAUTEUR, RPG_CARTE_ZOOM_MAX,
   prochaineTourCarte, prerequisTourCarte, etatLieuConquete, zoomCarteBorne, cheminCarte } from './rpgConqueteCarte.js';
+import { cleProgression } from '../lib/progressionScope.js';
+import { dureeAnimation, rpgAnimationsReduites } from './rpgAnimations.js';
+import { RPG_CARTE_DEBLOCAGES_CLE, RPG_CARTE_DEBLOCAGE_DUREE, etatDeblocagesCarte,
+  nouveauxDeblocagesCarte, lireDeblocagesCarte, enregistrerDeblocagesCarte } from './rpgConqueteDeblocage.js';
 import './rpg-conquete-carte.css';
 
 const ETATS = { conquise: 'Conquise', disponible: 'Disponible', 'en-cours': 'En cours', verrouillee: 'Verrouillée' };
@@ -43,6 +47,29 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
   const zoomRef = useRef(zoom); zoomRef.current = zoom;
   const minimumRef = useRef(minimum); minimumRef.current = minimum;
   const aideId = useId();
+  const precedentDeblocage = useRef(null);
+  const [debloquages, setDebloquages] = useState([]);
+  const [mouvementReduit, setMouvementReduit] = useState(false);
+  const porteeDeblocages = cleProgression(RPG_CARTE_DEBLOCAGES_CLE);
+  const signatureDeblocages = JSON.stringify(etatDeblocagesCarte(tours));
+  const deblocage = debloquages[0] ?? null;
+  useEffect(() => {
+    if (!tours.length) return;
+    const etat = JSON.parse(signatureDeblocages);
+    const memeJoueur = precedentDeblocage.current?.portee === porteeDeblocages;
+    const avant = memeJoueur ? precedentDeblocage.current.etat : lireDeblocagesCarte();
+    const ajouts = nouveauxDeblocagesCarte(avant, etat).filter(id => RPG_CONQUETE_LIEUX[id]);
+    precedentDeblocage.current = { portee: porteeDeblocages, etat };
+    enregistrerDeblocagesCarte(etat);
+    setDebloquages(file => [...new Set([...(memeJoueur ? file : []), ...ajouts])].filter(id => etat[id]));
+  }, [signatureDeblocages, porteeDeblocages]);
+  useEffect(() => {
+    if (!deblocage) return;
+    setMouvementReduit(rpgAnimationsReduites());
+    const timer = window.setTimeout(() => setDebloquages(file => file[0] === deblocage ? file.slice(1) : file), dureeAnimation(RPG_CARTE_DEBLOCAGE_DUREE));
+    return () => window.clearTimeout(timer);
+  }, [deblocage]);
+
 
   useEffect(() => {
     const viewport = viewportRef.current;
@@ -159,6 +186,12 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
   useEffect(() => {
     if (pleinEcran && ficheOuverte) ficheRef.current?.querySelector('button')?.focus?.({ preventScroll: true });
   }, [pleinEcran, ficheOuverte, active?.tour.id]);
+  useEffect(() => {
+    if (!deblocage || !largeur) return;
+    // Montrer le nouveau lieu sans ouvrir sa fiche ni changer la sélection.
+    setListe(false); setFicheOuverte(false);
+    centrer(deblocage, Math.max(minimumRef.current, zoomRef.current, .85));
+  }, [deblocage, largeur]);
   const prerequis = active ? prerequisTourCarte(tours, active.tour.id) : null;
   if (!active || !lieu) return null;
   return <section ref={atlasRef} className={`rpg-atlas${pleinEcran ? ' rpg-atlas--plein-ecran' : ''}`} aria-label="Carte interactive des tours de Bab El"
@@ -181,6 +214,9 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
         <button type="button" aria-label="Recentrer sur mon ascension" onClick={() => { setListe(false); setFicheOuverte(false); choisir(prochaine?.tour.id ?? active.tour.id, true); }}><AtlasIcon type="cible" /><span>Mon ascension</span></button>
       </div>
     </div>
+    <div className="rpg-atlas__deblocage-annonce" role="status" aria-live="polite" aria-atomic="true">
+      {deblocage && <span key={deblocage} className="rpg-atlas__deblocage-message"><AtlasIcon type="coche" /><span><small>TOUR DÉBLOQUÉE</small><strong>{tours.find(e => e.tour.id === deblocage)?.tour.nom}</strong></span></span>}
+    </div>
     <div className="rpg-atlas__corps">
       <div className="rpg-atlas__monde">
         <div className="rpg-atlas__viewport" ref={viewportRef} style={{ '--atlas-hauteur-monde': `${RPG_CARTE_HAUTEUR * zoom}px` }} tabIndex={liste ? -1 : 0} hidden={liste && !pleinEcran}
@@ -194,7 +230,7 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
               {tours.map(entree => {
                 const precedent = prerequisTourCarte(tours, entree.tour.id);
                 const a = precedent && RPG_CONQUETE_LIEUX[precedent.id], b = RPG_CONQUETE_LIEUX[entree.tour.id];
-                return a && b ? <path key={entree.tour.id} d={cheminCarte(a, b)} className={entree.terminee ? 'is-conquis' : entree.ouverte ? 'is-ouvert' : ''} /> : null;
+                return a && b ? <path key={entree.tour.id} d={cheminCarte(a, b)} pathLength={deblocage === entree.tour.id && !mouvementReduit ? 1 : undefined} className={`${entree.terminee ? 'is-conquis' : entree.ouverte ? 'is-ouvert' : ''}${deblocage === entree.tour.id && !mouvementReduit ? ' is-deblocage' : ''}`} /> : null;
               })}
             </svg>
             <span className="rpg-atlas__mer" aria-hidden="true">LA MER DES ÉCHOS</span>
@@ -204,11 +240,16 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
               if (!repere) return null;
               const etat = etatLieuConquete(entree);
               return <button type="button" key={entree.tour.id}
-                className={`rpg-atlas-lieu is-${etat}${active.tour.id === entree.tour.id ? ' is-selectionne' : ''}`}
+                className={`rpg-atlas-lieu is-${etat}${active.tour.id === entree.tour.id ? ' is-selectionne' : ''}${deblocage === entree.tour.id ? ' is-debloquee' : ''}${mouvementReduit ? ' is-mouvement-reduit' : ''}`}
                 style={{ left: `${repere.x}%`, top: `${repere.y}%`, '--lieu-couleur': repere.couleur }}
                 data-conquete-selection={entree.tour.id} aria-pressed={active.tour.id === entree.tour.id}
                 aria-label={`${entree.tour.nom} — ${ETATS[etat]} — ${entree.resume.vaincus} sur ${entree.resume.total} étages`}
                 onClick={() => choisir(entree.tour.id, false, true)}>
+                {deblocage === entree.tour.id && <span key={deblocage} className="rpg-atlas-deblocage" data-deblocage-tour={deblocage} aria-hidden="true">
+                  <i className="rpg-atlas-deblocage__halo" /><i className="rpg-atlas-deblocage__onde" />
+                  <span className="rpg-atlas-deblocage__cadenas"><span className="rpg-atlas-deblocage__demi is-gauche"><AtlasIcon type="cadenas" /></span><span className="rpg-atlas-deblocage__demi is-droite"><AtlasIcon type="cadenas" /></span><i /><i /></span>
+                  <span className="rpg-atlas-deblocage__eclats">{Array.from({ length: 8 }, (_, j) => <i key={j} style={{ '--eclat-angle': `${j * 45}deg` }} />)}</span>
+                </span>}
                 <span className="rpg-atlas-lieu__socle" />
                 <MonumentCarte tourId={entree.tour.id} />
                 <span className="rpg-atlas-lieu__numero" aria-hidden="true">{entree.terminee ? <AtlasIcon type="coche" /> : !entree.ouverte ? <AtlasIcon type="cadenas" /> : String(i + 1).padStart(2, '0')}</span>
