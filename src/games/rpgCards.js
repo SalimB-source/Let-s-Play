@@ -1521,7 +1521,7 @@ export const RPG_CREATURE_CARDS = [
   {
     id: 'archonte-du-sablier-noir', distance: true, name: 'Archonte du sablier noir',
     element: 'sable', colors: ['sable', 'tenebres'], colorCost: { sable: 1, tenebres: 1 },
-    cost: 5, atk: 4, def: 4, rarity: 'inhabituelle',
+    cost: 5, atk: 3, def: 4, rarity: 'inhabituelle',
     typeLine: 'Créature — Humain et Vampire',
     activation: { nom: 'Orbe du chaos', cible: 'creature-adverse', reponseAttaque: true, uneFoisParMatch: true,
       effet: { type: 'degats', cible: 'creature', adversaireSeulement: true, amount: 3, atteintFond: true } },
