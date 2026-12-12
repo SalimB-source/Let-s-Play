@@ -62,6 +62,8 @@ const SANS_TEINTE = 'sans-teinte-v1';
 
 // Refonte portée : seuls les équipements effectivement repeints changent de cache.
 const CARD_ART_CACHE_VERSIONS = {
+  'sentinelle-des-sables-niveau-2': 'sentinelle-evolution-v1',
+  'sentinelle-des-sables-niveau-3': 'sentinelle-original-victoire-v7',
   'ounes-le-berger-des-ames-niveau-2': 'divinite-loup-blanc-v2',
   'ounes-le-berger-des-ames-niveau-3': 'divinite-loup-blanc-v2',
   'aksil-le-rempart-des-ergs': 'histoire-du-rempart-v2',

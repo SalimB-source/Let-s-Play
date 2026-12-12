@@ -1,3 +1,4 @@
+import { rpgAvancerEvolution } from '../src/games/rpgEvolution.js';
 import { cardById } from '../src/games/rpgCards.js';
 import { retoursAuDeckInvocation } from '../src/games/rpgInvocation.js';
 import test from 'node:test';
@@ -86,6 +87,7 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const cote of ['joueur', '
   }
   test(`${mode} ${cote} : bonus avant le combat sans confondre les blessures avec un malus de DEF`, () => {
     const d = partie(mode, cote), source = poser(d, cote, 'sentinelle-des-sables');
+    rpgAvancerEvolution(cardById(source.carteId),source);rpgAvancerEvolution(cardById(source.carteId),source);
     const cible = poser(d, autre(cote), 'chien-du-guet');
     Object.assign(cible, { atk: 1, def: 15, pv: 15, pvMax: 15 });
     activer(mode, d, cote, source, cible.id);
