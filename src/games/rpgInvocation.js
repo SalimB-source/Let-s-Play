@@ -1,7 +1,7 @@
 import { combinaisonsAscension } from './rpgAscension.js';
 import { cardById } from './rpgCards.js';
 import { RPG_MODE_MANA_ESSAI } from './rpgManaEssai.js';
-import { champMax, ligneDePose, RPG_LIGNE_FOND } from './rpgLignes.js';
+import { casesLibresPour, champMax, ligneDePose, lignesActives, RPG_LIGNE_FOND } from './rpgLignes.js';
 
 /** Les invocations normales ne demandent plus de retour de cartes au deck. */
 export function retoursAuDeckInvocation() { return 0; }
@@ -90,11 +90,20 @@ export function invocationPossible(duel, cote, carte, specialeMoba = false, spec
   }
   if (limiteInvocationMoba(duel, cote, carte, specialeMoba, specialeForcee)) return false;
   const nombre = retoursAuDeckInvocation(carte, duel, cote, specialeMoba, specialeForcee);
-  if (!nombre) return true;
+  if (!nombre) {
+    // Pas de coût de retour : la créature n'est jouable que s'il reste une
+    // case libre sur sa ligne (sinon l'IA annonce en boucle une carte qui
+    // échoue à la pose).
+    if (duel.modeMana !== RPG_MODE_MANA_ESSAI) return true;
+    if (lignesActives(duel)) return casesLibresPour(camp, carte, champMax(duel), []).length > 0;
+    return camp.creatures.length < champMax(duel);
+  }
   // Le prix se paie **depuis la main** : le plateau ne se vide plus, il faut
   // donc une case libre devant soi.
-  return retourDeckPossible(duel, cote, carte, nombre)
-    && (duel.modeMana !== RPG_MODE_MANA_ESSAI || camp.creatures.length < champMax(duel));
+  if (!retourDeckPossible(duel, cote, carte, nombre)) return false;
+  if (duel.modeMana !== RPG_MODE_MANA_ESSAI) return true;
+  if (lignesActives(duel)) return casesLibresPour(camp, carte, champMax(duel), []).length > 0;
+  return camp.creatures.length < champMax(duel);
 }
 /** Vérifie la disponibilité d'une invocation normale. */
 export function rpgInvocationNormalePossible(duel, cote, carte) {
