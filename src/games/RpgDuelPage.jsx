@@ -1,3 +1,4 @@
+import { creerClientIAWorker, rpgInstantaneIA, rpgInstantaneIAToujoursValide } from './rpgIAWorkerClient.js';
 import RpgFailleSpatiale from './RpgFailleSpatiale.jsx';
 import useRpgTracesDragon from './useRpgTracesDragon.js';
 import { rpgEstEffetReponse } from './rpgEffetReponse.js';
@@ -8590,6 +8591,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const timerSortRef = useRef(null);
   const timerSortSorcierRef = useRef(null);
   const timersRef = useRef([]);
+  const iaWorkerRef = useRef(null);
+  const calculSorcierRef = useRef(null);
+  if (!iaWorkerRef.current) iaWorkerRef.current = creerClientIAWorker();
   const minuteriesJeuRef = useRef(null);
   if (!minuteriesJeuRef.current) minuteriesJeuRef.current = creerMinuteriesPause();
   // Un seul enchaînement de pas du sorcier peut courir à la fois : deux files
@@ -8616,6 +8620,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     }, ms);
   };
   const annulerMinuteriesDuTour = () => {
+    calculSorcierRef.current?.abort();
+    calculSorcierRef.current = null;
+    iaWorkerRef.current.annuler();
     minuteriesJeuRef.current.vider();
     timersRef.current.forEach((id) => window.clearTimeout(id));
     timersRef.current = [];
@@ -8624,6 +8631,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     filePasSorcierRef.current = false;
   };
   useEffect(() => () => {
+    calculSorcierRef.current?.abort();
+    calculSorcierRef.current = null;
+    iaWorkerRef.current.detruire();
     minuteriesJeuRef.current.vider();
     timersRef.current.forEach((id) => window.clearTimeout(id));
     animationsVisuellesTimersRef.current.forEach((id) => window.clearTimeout(id));
@@ -14291,6 +14301,39 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     return true;
   };
 
+  // Le résultat attend la même file de minuteries que le tour : afficher un
+  // flash de carte ne doit pas faire jouer le coup suivant en arrière-plan.
+  const demanderDecisionSorcier = (type, suite) => {
+    if (calculSorcierRef.current) return;
+    const controle = new AbortController();
+    const session = sessionDuelRef.current;
+    const instantane = rpgInstantaneIA(duel);
+    calculSorcierRef.current = controle;
+    const actuelle = () => !controle.signal.aborted && duelRef.current === duel
+      && sessionDuelRef.current === session && duel.tour === 'sorcier' && !rpgVainqueur(duel);
+    void iaWorkerRef.current.calculer(type, instantane, { signal: controle.signal }).then(valeur => {
+      if (!actuelle()) { if (calculSorcierRef.current === controle) calculSorcierRef.current = null; return; }
+      later(() => {
+        if (calculSorcierRef.current === controle) calculSorcierRef.current = null;
+        if (!actuelle()) return;
+        try {
+          if (!rpgInstantaneIAToujoursValide(duel, instantane)) { annoncerSuivantSorcier(); return; }
+          if (pauseSiAttenteJoueur(annoncerSuivantSorcier)) return;
+          suite(valeur);
+        } catch (erreur) {
+          console.error('[IA] résultat asynchrone:', erreur);
+          finirTourSorcier();
+        }
+      }, 0);
+    }).catch(erreur => {
+      if (calculSorcierRef.current === controle) calculSorcierRef.current = null;
+      if (erreur.name !== 'AbortError' && actuelle()) {
+        console.error('[IA] calcul asynchrone:', erreur);
+        later(finirTourSorcier, 0);
+      }
+    });
+  };
+
   // Le sorcier annonce sa carte suivante. Le joueur répond avec une magie rapide, ou laisse passer.
   const annoncerSuivantSorcier = () => {
     try {
@@ -14319,9 +14362,25 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         return;
       }
     }
+    // Les scénarios à générateur injecté gardent leur chemin synchrone :
+    // une fonction RNG de test ne peut pas être transférée au worker.
+    if (!tutorielActif && rng === Math.random) {
+      demanderDecisionSorcier('classique-annonce', ({ annonce, messages }) => {
+        if (annonce) {
+          duel.annonce = annonce;
+          duel.fenetreReponse = true;
+          duel.log.push(...messages);
+        }
+        poursuivreAnnonceSorcier(annonce);
+      });
+      return;
+    }
     const annonce = (tutorielActif && etapeTutorielIdRef.current)
       ? null
       : rpgSorcierAnnonceSuivante(duel, rng);
+    poursuivreAnnonceSorcier(annonce);
+  };
+  const poursuivreAnnonceSorcier = (annonce) => {
     if (!annonce && sorcierApresCombatRef.current) {
       // Même sélecteur que la déclaration réelle : un assaut collectif
       // jugé possible n’est pas forcément une frappe individuelle utile.
@@ -14349,15 +14408,19 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         later(annoncerSuivantSorcier, delaiReflexionSorcier());
         return;
       }
-      const capacitesActivees = rpgSorcierActiverCapacitesIA(duel, rng, { differerResolution: true });
-      if (capacitesActivees.length) {
-        if (capacitesActivees[0].activationDifferee) {
-          activationDiffereeRef.current = { duel, avant: champAvantActivation, debut: debutJournalActivation, flashId: duel.flashCarteSeq, vu: false, reprendre: annoncerSuivantSorcier };
-        } else animerModificationsChamp(champAvantActivation, [], debutJournalActivation);
-        force();
-        return;
-      }
-      declarerAttaqueSorcier();
+      const activerPuisAttaquer = (options = {}) => {
+        const capacitesActivees = rpgSorcierActiverCapacitesIA(duel, rng, { differerResolution: true, ...options });
+        if (capacitesActivees.length) {
+          if (capacitesActivees[0].activationDifferee) {
+            activationDiffereeRef.current = { duel, avant: champAvantActivation, debut: debutJournalActivation, flashId: duel.flashCarteSeq, vu: false, reprendre: annoncerSuivantSorcier };
+          } else animerModificationsChamp(champAvantActivation, [], debutJournalActivation);
+          force();
+          return;
+        }
+        declarerAttaqueSorcier();
+      };
+      if (!tutorielActif && rng === Math.random) demanderDecisionSorcier('classique-activation', coupPrepare => activerPuisAttaquer({ coupPrepare }));
+      else activerPuisAttaquer();
       return;
     }
     // L'annonce prend la scène : un aperçu déjà ouvert se range, un glisser en

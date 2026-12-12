@@ -1,3 +1,4 @@
+import { creerClientIAWorker, rpgInstantaneIA, rpgInstantaneIAToujoursValide } from './rpgIAWorkerClient.js';
 import RpgFailleSpatiale from './RpgFailleSpatiale.jsx';
 import useRpgTracesDragon from './useRpgTracesDragon.js';
 import { rpgEstEffetReponse } from './rpgEffetReponse.js';
@@ -103,7 +104,7 @@ import { MOBA_PLATEAUX, MOBA_PLATEAU_PAR_DEFAUT } from './rpgMobaPlateaux.js';
 import { MOBA_HISTOIRE, prochainChapitreMoba } from './rpgMobaHistoire.js';
 import { RpgConqueteMusic } from './rpgConqueteMusic.js';
 import { choisirDefausseIA, choisirMulliganIA } from './rpgAI.js';
-import { rpgMobaChoisirArmeIA, rpgMobaChoisirActivationIA, rpgMobaChoisirAttaqueIndividuelleIA, rpgMobaChoisirRechercheIA, rpgMobaChoisirSiteIA, rpgMobaChoisirArriveeIA, rpgMobaChoisirAttaquantsIA, rpgMobaChoisirCiblesAttaqueIA, rpgMobaChoisirBlocagesIA, rpgMobaChoisirEmbuscadeIA, rpgMobaChoisirCreatureIA, rpgMobaChoisirMagieIA } from './rpgMobaAI.js';
+import { rpgMobaChoisirRechercheIA, rpgMobaChoisirSiteIA, rpgMobaChoisirArriveeIA, rpgMobaChoisirAttaquantsIA, rpgMobaChoisirCiblesAttaqueIA, rpgMobaChoisirBlocagesIA } from './rpgMobaAI.js';
 import './rpg-moba.css';
 import './rpg-or.css';
 import { ManaCost, RpgGoldCounter } from './RpgOr.jsx';
@@ -315,6 +316,9 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
   const [cible, setCible] = useState(null);
   const [etape, setEtape] = useState(initialiser === nouveau ? 'choix' : 'mulligan');
   const plateauRef = useRef(null);
+  const iaWorkerRef = useRef(null);
+  if (!iaWorkerRef.current) iaWorkerRef.current = creerClientIAWorker();
+  useEffect(() => () => iaWorkerRef.current.detruire(), []);
   const piecesOr = useRpgGainsOr({ duel, session: duel, actif: etape !== 'choix' && etape !== 'mulligan',
     rootRef: plateauRef, jouerSfx: onPlaySfx });
   const activationDiffereeRef = useRef(null);
@@ -1591,24 +1595,32 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
 
   useEffect(() => {
     if (flashCarte || !iaAgit || iaBloquee || duel.moba.centerChoice || cerclesSacrifice.length) return undefined;
-    const timer = window.setTimeout(() => {
-      if (site && !destruction && !recherche && !defausse) {
-        const choix = rpgMobaChoisirSiteIA(duel, site.cote);
-        if (choix) choisirCibleSite(choix);
-        else { setErreur("L’IA ne trouve pas de cible pour le Site."); setIaBloquee(true); }
-      } else if (recherche) {
-        const choix = rpgMobaChoisirRechercheIA(duel, 'sorcier');
-        if (choix || recherche.renfort) choisirRecherche('sorcier', choix ?? null);
-        else { setErreur("L’IA ne trouve pas de carte dans son deck."); setIaBloquee(true); }
-      } else if (defausse) {
-        const finDeTour = duel.defausseEnAttente?.motif === 'fin-de-tour';
-        const result = rpgMobaDefausser(duel, 'sorcier', choisirDefausseIA(duel, 'sorcier'));
-        if (afficherResultat(result) && !result.restant && finDeTour) finTour();
-      } else if (etape === 'tour') {
-          const armeIA = rpgMobaChoisirArmeIA(duel);
-          const activationIA = rpgMobaChoisirActivationIA(duel);
-          const creature = rpgMobaChoisirCreatureIA(duel);
-          const magie = rpgMobaChoisirMagieIA(duel);
+    const controle = new AbortController();
+    const timer = window.setTimeout(async () => {
+      try {
+        // Les interactions et animations peuvent continuer pendant la recherche.
+        // Aucun résultat d'une ancienne version du plateau ne doit être appliqué.
+        let decision = null;
+        if (!(site && !destruction && !recherche && !defausse) && !recherche && !defausse && etape !== 'arrivee') {
+          const instantane = rpgInstantaneIA(duel);
+          decision = await iaWorkerRef.current.calculer(etape === 'tour' ? 'moba-tour' : 'moba-reponse', instantane, { signal: controle.signal });
+          if (controle.signal.aborted) return;
+          if (!rpgInstantaneIAToujoursValide(duel, instantane)) { redraw(); return; }
+        }
+        if (site && !destruction && !recherche && !defausse) {
+          const choix = rpgMobaChoisirSiteIA(duel, site.cote);
+          if (choix) choisirCibleSite(choix);
+          else { setErreur("L’IA ne trouve pas de cible pour le Site."); setIaBloquee(true); }
+        } else if (recherche) {
+          const choix = rpgMobaChoisirRechercheIA(duel, 'sorcier');
+          if (choix || recherche.renfort) choisirRecherche('sorcier', choix ?? null);
+          else { setErreur("L’IA ne trouve pas de carte dans son deck."); setIaBloquee(true); }
+        } else if (defausse) {
+          const finDeTour = duel.defausseEnAttente?.motif === 'fin-de-tour';
+          const result = rpgMobaDefausser(duel, 'sorcier', choisirDefausseIA(duel, 'sorcier'));
+          if (afficherResultat(result) && !result.restant && finDeTour) finTour();
+        } else if (etape === 'tour') {
+          const { armeIA, activationIA, creature, magie } = decision;
           if (armeIA) activerArmeCiblee(armeIA.sourceId, armeIA.cibleId, 'sorcier');
           else if (activationIA) activerCapacite('sorcier', activationIA.sourceId, activationIA.choix);
           else if (magie && (!creature || magie.score >= 35)) lancerMagie(magie.id, magie.cible, magie.lane, magie.prixLane, magie.cibleSecondaire ?? null, magie.emplacementArme ?? magie.emplacementReanimation ?? null);
@@ -1618,7 +1630,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
             const result = rpgMobaJouerCreature(duel, 'sorcier', choixCreature.id, choixCreature.lane, choixCreature.slot, { ouvrirReponse: true, sacrificeIds: choixCreature.sacrificeIds, choixCoutAuto: true });
             if (afficherResultat(result)) { montrerDestructions(avant, false, result.sacrificeIds, result.entite?.id); if (result.damageEvents?.length) setEvents(result.damageEvents); if (result.damageEvents?.some((event) => event.damage > 0)) onPlaySfx?.('degats_sorcier'); if (result.creatureEnAttente) setEtape('reponse-creature'); else if (result.arriveeEnAttente) setEtape('arrivee'); else if (result.effetEnAttente) setEtape('reponse-arrivee'); }
           } else {
-            const choix = rpgMobaChoisirAttaqueIndividuelleIA(duel, 'sorcier');
+            const choix = decision.attaque;
             if (choix) {
               const ids = [choix.attaquantId];
               const ciblesIA = choix.cibleId ? { [choix.attaquantId]: choix.cibleId } : {};
@@ -1631,27 +1643,32 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
               finTour();
             }
           }
-      } else if (etape === 'arrivee') {
-        const cibleIA = rpgMobaChoisirArriveeIA(duel, arriveeSide);
-        if (cibleIA) choisirCibleArrivee(cibleIA);
-        else { setErreur("L’IA ne trouve pas de cible pour sa capacité."); setIaBloquee(true); }
-      } else {
-        const effetReponse = rpgEffetsReponseDisponibles(duel, 'sorcier')[0];
-        const embuscade = rpgMobaChoisirEmbuscadeIA(duel, 'sorcier');
-        const magie = rpgMobaChoisirMagieIA(duel, 'sorcier', true);
-        if (effetReponse) activerReponse('sorcier', effetReponse.id, rpgChoisirCibleReponseAttaque(duel, 'sorcier', effetReponse.id));
-        else if (embuscade && (!magie || embuscade.score >= magie.score)) {
-          const result = rpgMobaJouerCreature(duel, 'sorcier', embuscade.id, embuscade.lane, embuscade.slot, { ouvrirReponse: true, sacrificeIds: [] });
-          if (afficherResultat(result)) { if (result.creatureEnAttente) setEtape('reponse-creature'); else if (result.arriveeEnAttente) setEtape('arrivee'); }
-        } else if (magie) lancerMagie(magie.id, magie.cible, magie.lane, magie.prixLane, magie.cibleSecondaire ?? null, magie.emplacementArme ?? magie.emplacementReanimation ?? null);
-        else if (etape === 'blocage') resoudre(duel.combatDeclare?.cibleIndividuelle ? {} : (duel.combatDeclare?.blocages ?? rpgMobaChoisirBlocagesIA(duel, actif, attaquants)));
-        else if (etape === 'fin') passerFinTour();
-        else if (etape === 'reponse-sort') passerSort();
-        else if (etape === 'reponse-creature') passerCreature();
-        else passerEffetCreature();
+        } else if (etape === 'arrivee') {
+          const cibleIA = rpgMobaChoisirArriveeIA(duel, arriveeSide);
+          if (cibleIA) choisirCibleArrivee(cibleIA);
+          else { setErreur("L’IA ne trouve pas de cible pour sa capacité."); setIaBloquee(true); }
+        } else {
+          const effetReponse = rpgEffetsReponseDisponibles(duel, 'sorcier')[0];
+          const { embuscade, magie } = decision;
+          if (effetReponse) activerReponse('sorcier', effetReponse.id, rpgChoisirCibleReponseAttaque(duel, 'sorcier', effetReponse.id));
+          else if (embuscade && (!magie || embuscade.score >= magie.score)) {
+            const result = rpgMobaJouerCreature(duel, 'sorcier', embuscade.id, embuscade.lane, embuscade.slot, { ouvrirReponse: true, sacrificeIds: [] });
+            if (afficherResultat(result)) { if (result.creatureEnAttente) setEtape('reponse-creature'); else if (result.arriveeEnAttente) setEtape('arrivee'); }
+          } else if (magie) lancerMagie(magie.id, magie.cible, magie.lane, magie.prixLane, magie.cibleSecondaire ?? null, magie.emplacementArme ?? magie.emplacementReanimation ?? null);
+          else if (etape === 'blocage') resoudre(duel.combatDeclare?.cibleIndividuelle ? {} : (duel.combatDeclare?.blocages ?? rpgMobaChoisirBlocagesIA(duel, actif, attaquants)));
+          else if (etape === 'fin') passerFinTour();
+          else if (etape === 'reponse-sort') passerSort();
+          else if (etape === 'reponse-creature') passerCreature();
+          else passerEffetCreature();
+        }
+      } catch (erreur) {
+        if (erreur.name !== 'AbortError' && !controle.signal.aborted) {
+          setErreur("Le calcul de l’IA a échoué. Réessayez ou reprenez la partie.");
+          setIaBloquee(true);
+        }
       }
     }, 450);
-    return () => window.clearTimeout(timer);
+    return () => { window.clearTimeout(timer); controle.abort(); };
   // Mutations are made by the adapter; version is incremented after each action.
   }, [duel, version, etape, iaAgit, iaBloquee, cerclesSacrifice.length, flashCarte]); // eslint-disable-line react-hooks/exhaustive-deps
 

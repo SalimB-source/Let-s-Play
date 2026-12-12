@@ -12849,11 +12849,16 @@ export function rpgSorcierActiverArmes(duel) {
 
 /** Le sorcier déclenche les effets activés de ses créatures, tant qu'un coup
  *  en vaut la peine — chacun se paie de l'attaque de la créature. */
-export function rpgSorcierActiverCapacitesIA(duel, rng = Math.random, { differerResolution = false } = {}) {
+export function rpgSorcierActiverCapacitesIA(duel, rng = Math.random, options = {}) {
+  const { differerResolution = false } = options;
+  let prepare = Object.prototype.hasOwnProperty.call(options, 'coupPrepare');
   const actives = [];
   let garde = 6;
   while (garde-- > 0) {
-    const coup = choisirActivationIA(duel, 'sorcier', { ia: duel.sorcier.ia, rng });
+    // La première recherche peut avoir été faite sur un worker. Après chaque
+    // activation réellement résolue, les décisions suivantes restent recalculées.
+    const coup = prepare ? options.coupPrepare : choisirActivationIA(duel, 'sorcier', { ia: duel.sorcier.ia, rng });
+    prepare = false;
     if (!coup) break;
     const res = rpgActiverCapacite(duel, 'sorcier', coup.entiteId, coup.cibleId, { attendreReponse: !duel.pvp, zone: coup.zone ?? null, armeCarteId: coup.armeCarteId ?? null, championId: coup.championId ?? null, cibleSecondaireId: coup.cibleSecondaireId ?? null, differerResolution });
     if (!res.ok) break;

@@ -32,7 +32,7 @@ function scenario({ collectif = false, main = ['djinn-de-foudre'], choisir = ind
     finirTourSorcier: () => { terminaisons++; moteur.rpgOuvrirFinDeTour(duel); },
     setCombatEntrant: noop,
   };
-  const noms = ['apresCombatSorcier', 'annoncerSuivantSorcier', 'annoncerSuivantSorcierInterne', 'declarerAttaqueSorcier'];
+  const noms = ['apresCombatSorcier', 'annoncerSuivantSorcier', 'annoncerSuivantSorcierInterne', 'poursuivreAnnonceSorcier', 'declarerAttaqueSorcier'];
   const actions = new Function(...Object.keys(dependances), `
     ${noms.map(callback).join('\n')}
     const deplacerSorcierLateralement = () => declarerAttaqueSorcier();
