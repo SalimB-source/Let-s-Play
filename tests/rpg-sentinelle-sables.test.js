@@ -1,3 +1,4 @@
+import { rpgAvancerEvolution, rpgCarteEvolution } from '../src/games/rpgEvolution.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cardById } from '../src/games/rpgCards.js';
@@ -28,6 +29,8 @@ function poser(d, cote, carteId, emplacement = 0) {
   const r = d.moba ? rpgMobaJouerCreature(d, cote, carteId, 'left', emplacement)
     : rpgJouerCreature(d, cote, carteId);
   assert.ok(r.ok, JSON.stringify(r));
+  // Ces scénarios couvrent Défi des sables, désormais réservé au N3.
+  if (carteId === sentinelle) { rpgAvancerEvolution(cardById(carteId),r.entite); rpgAvancerEvolution(cardById(carteId),r.entite); }
   Object.assign(r.entite, { ready: true, malInvocation: false, interditePremierTour: false });
   if (!d.moba) r.entite.emplacement = emplacement;
   return r.entite;
@@ -53,9 +56,9 @@ test('les deux cartes perdent leur arrivée et gardent leurs caractéristiques',
   assert.deepEqual([s.cost, s.atk, s.def], [4, 3, 2]);
   for (const moba of [false, true]) {
     assert.match(texteActivation(a, { moba }), /2 dégâts.*À distance ciblée/);
-    assert.match(texteActivation(s, { moba }), /gagne \+2\/\+2, puis affronte.*zone d’attaque/);
+    assert.match(texteActivation(rpgCarteEvolution(s,{niveauEvolution:3}), { moba }), /gagne \+2\/\+2, puis affronte.*zone d’attaque/);
   }
-  assert.match(texteActivation(s), /derrière le front/);
+  assert.match(texteActivation(rpgCarteEvolution(s,{niveauEvolution:3})), /derrière le front/);
 });
 
 for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
@@ -91,31 +94,31 @@ for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
       assert.equal(JSON.stringify(d), avant);
     }
   });
-  test(`${mode} : la Sentinelle devient 5/4 avant le combat et reçoit le coup adverse`, () => {
+  test(`${mode} : la Sentinelle N3 devient 7/6 avant le combat et reçoit le coup adverse`, () => {
     const d = partie(moba), a = poser(d, cote, sentinelle), b = poser(d, autre(cote), 'chien-du-guet');
     Object.assign(b, { atk: 3, pv: 8, def: 8, pvMax: 8 });
     activer(d, cote, a, b);
-    assert.equal(a.atk, 5);
-    assert.equal(a.pvMax, 4);
-    assert.equal(a.pv, 1, '4 PV après bonus, puis 3 dégâts de riposte');
-    assert.equal(b.pv, 3, 'elle combat déjà avec 5 ATQ');
+    assert.equal(a.atk, 7);
+    assert.equal(a.pvMax, 6);
+    assert.equal(a.pv, 3, '6 PV après bonus, puis 3 dégâts de riposte');
+    assert.equal(b.pv, 1, 'elle combat déjà avec 7 ATQ');
     assert.equal(a.activationUtiliseeMatch, true);
     rpgFinDeTour(d);
-    assert.equal(a.atk, 5, 'le bonus reste pour cette présence en jeu');
-    assert.equal(a.pvMax, 4);
+    assert.equal(a.atk, 7, 'le bonus reste pour cette présence en jeu');
+    assert.equal(a.pvMax, 6);
   });
   test(`${mode} : les deux combattants meurent simultanément`, () => {
     const d = partie(moba), a = poser(d, cote, sentinelle), b = poser(d, autre(cote), 'chien-du-guet');
-    Object.assign(b, { atk: 4, pv: 5, def: 5, pvMax: 5 });
+    Object.assign(b, { atk: 6, pv: 7, def: 7, pvMax: 7 });
     activer(d, cote, a, b);
     assert.ok(!d[cote].creatures.includes(a));
     assert.ok(!d[autre(cote)].creatures.includes(b));
   });
   test(`${mode} : la cible peut être À distance mais riposte quand même pendant l’affrontement`, () => {
     const d = partie(moba), a = poser(d, cote, sentinelle), b = poser(d, autre(cote), 'chien-du-guet');
-    Object.assign(b, { distance: true, atk: 2, pv: 7, def: 7, pvMax: 7 });
+    Object.assign(b, { distance: true, atk: 2, pv: 9, def: 9, pvMax: 9 });
     activer(d, cote, a, b);
-    assert.equal(a.pv, 2); assert.equal(b.pv, 2);
+    assert.equal(a.pv, 4); assert.equal(b.pv, 2);
   });
 }
 
@@ -126,7 +129,7 @@ for (const cote of ['joueur', 'sorcier']) test(`Duel ${cote} : la Sentinelle peu
   assert.ok(rpgCiblesActivationLegales(d, cote, a.id).includes(b.id));
   assert.ok(!rpgCiblesActivationLegales(d, cote, a.id).includes(loin.id));
   activer(d, cote, a, b);
-  assert.equal(a.pv, 2); assert.equal(b.pv, 3); assert.equal(front.pv, 2);
+  assert.equal(a.pv, 4); assert.equal(b.pv, 1); assert.equal(front.pv, 2);
 });
 
 test('Conquête : le combat de la Sentinelle reste dans sa colonne physique', () => {
@@ -151,5 +154,5 @@ test('Sentinelle : une cible sortie de sa zone pendant la réponse annule aussi 
   assert.ok(rpgActiverCapacite(d, 'joueur', a.id, b.id, { differerResolution: true }).ok);
   b.emplacement = 6;
   assert.ok(rpgReprendreActivationApresFlash(d).dissipe);
-  assert.equal(a.atk, 3); assert.equal(a.pv, 2); assert.equal(b.pv, 2);
+  assert.equal(a.atk, 5); assert.equal(a.pv, 4); assert.equal(b.pv, 2);
 });
