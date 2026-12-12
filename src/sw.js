@@ -105,17 +105,20 @@ async function handleRangeRequest(req) {
 }
 
 self.addEventListener('install', (event) => {
-  event.waitUntil((async () => {
-    await precacheAll();
-    await self.skipWaiting();
-  })());
+  // Activation immédiate pour ne pas bloquer sur le précache (344 Mo) :
+  // le nouveau SW prend le contrôle tout de suite (corrige les boucles de reload).
+  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)));
     await self.clients.claim();
+    try {
+      await precacheAll();
+    } finally {
+      const keys = await caches.keys();
+      await Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)));
+    }
   })());
 });
 
@@ -134,12 +137,36 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Navigation HTML : réseau d'abord pour récupérer les nouveaux déploiements,
+  // repli cache hors ligne. (Cache-first ici cassait la mise à jour en boucle.)
+  if (req.mode === 'navigate') {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      try {
+        const res = await fetch(req);
+        if (res && res.ok) {
+          cache.put(req, res.clone()).catch(() => {});
+        }
+        return res;
+      } catch (_) {
+        const fallback = await cache.match(scopeUrl('index.html'), { ignoreSearch: true })
+          || await cache.match(req, { ignoreSearch: true });
+        if (fallback) return fallback;
+        const root = await cache.match(scopeUrl(''), { ignoreSearch: true });
+        if (root) return root;
+        return new Response('Hors ligne', { status: 503, statusText: 'Offline', headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+      }
+    })());
+    return;
+  }
+
   // Lecture média (audio/vidéo) : répondre correctement aux requêtes Range.
   if (req.headers.has('range')) {
     event.respondWith(handleRangeRequest(req));
     return;
   }
 
+  // Assets : cache d'abord, puis réseau + mise en cache.
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
     const cached = await cache.match(req, { ignoreSearch: true });
@@ -147,20 +174,11 @@ self.addEventListener('fetch', (event) => {
 
     try {
       const res = await fetch(req);
-      // Met en cache les réponses valides (y compris les assets build hashés).
       if (res && res.ok) {
-        const copy = res.clone();
-        cache.put(req, copy).catch(() => {});
+        cache.put(req, res.clone()).catch(() => {});
       }
       return res;
     } catch (_) {
-      // Hors ligne : repli sur index.html pour la navigation SPA.
-      if (req.mode === 'navigate') {
-        const fallback = await cache.match(scopeUrl('index.html'), { ignoreSearch: true });
-        if (fallback) return fallback;
-        const root = await cache.match(scopeUrl(''), { ignoreSearch: true });
-        if (root) return root;
-      }
       return new Response('Hors ligne', { status: 503, statusText: 'Offline', headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
     }
   })());
