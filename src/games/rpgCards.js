@@ -1464,8 +1464,8 @@ export const RPG_CREATURE_CARDS = [
     id: 'eclipse-silencieuse', infiltration: true, set: 'soldats-de-la-lune', name: 'Éclipse silencieuse',
     element: 'sable', colors: ['sable', 'tenebres'], colorCost: { sable: 1, tenebres: 1 },
     cost: 3, atk: 2, def: 2, rarity: 'inhabituelle', typeLine: 'Créature — Humain et Vampire',
-    arrivee: { type: 'debuff', cible: 'creature', atk: -2, def: 0, tours: 1, jusquaFinTourAdverse: true },
-    text: 'Infiltration — Seules les créatures avec Infiltration ou Clairvoyance peuvent la viser en combat ; elle ignore les Défenseurs et frappe sans riposte, sauf face à Clairvoyance. À son arrivée : une créature adverse ciblée gagne −2/+0 jusqu’à la fin du prochain tour.',
+    arrivee: { type: 'debuff', cible: 'creature', atk: -2, def: 0, tours: 1, jusquaFinTourAdverse: true, colonneSource: true },
+    text: 'Infiltration — Seules les créatures avec Infiltration ou Clairvoyance peuvent la viser en combat ; elle ignore les Défenseurs et frappe sans riposte, sauf face à Clairvoyance. À son arrivée : une créature adverse ciblée sur sa colonne gagne −2/+0 jusqu’à la fin du prochain tour.',
     flavor: 'La lumière s’éteint avant que la lame ne frappe.',
   },
   {

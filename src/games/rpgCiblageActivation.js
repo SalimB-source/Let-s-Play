@@ -41,9 +41,14 @@ export function cibleDegatsActivationAccessible(duel, cote, source, campCible, c
 /** Même géométrie qu'une activation ciblée pour les arrivées et les morts.
  * Les alliés voisins en Conquête occupent deux cases distinctes d'une même
  * voie ; l'exception soi est réservée aux cartes qui l'autorisent. */
-export function cibleEffetCreatureAccessible(duel, cote, source, campCible, cible, { cibleSoi = false } = {}) {
+export function cibleEffetCreatureAccessible(duel, cote, source, campCible, cible, { cibleSoi = false, colonneSource = false } = {}) {
   if (!source || !cible) return false;
   if (source.id && source.id === cible.id) return cibleSoi;
+  if (colonneSource) {
+    const colonne = duel?.moba ? source?.emplacement : positionDe(source, cote)?.colonne;
+    const colonneCible = duel?.moba ? cible?.emplacement : positionDe(cible, campCible)?.colonne;
+    return Number.isInteger(colonne) && Number.isInteger(colonneCible) && colonne === colonneCible;
+  }
   if (duel?.moba && cote === campCible) {
     return mobaPartageVoie(duel.moba, source.mobaLane, cible.mobaLane)
       && Number.isInteger(source.emplacement) && Number.isInteger(cible.emplacement)
