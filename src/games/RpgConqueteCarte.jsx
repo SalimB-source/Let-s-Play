@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useId } from 'react';
 import { creditsLisible } from './rpgCredits.js';
 import { RPG_CONQUETE_LIEUX, RPG_CARTE_LARGEUR, RPG_CARTE_HAUTEUR, RPG_CARTE_ZOOM_MAX,
-  RPG_CARTE_PEINTURE, RPG_CONQUETE_REGIONS, RPG_CONQUETE_BROUILLARD,
+  RPG_CARTE_PEINTURE, RPG_CONQUETE_REGIONS,
   prochaineTourCarte, prerequisTourCarte, etatLieuConquete, zoomCarteBorne, cheminCarte } from './rpgConqueteCarte.js';
 import { cleProgression } from '../lib/progressionScope.js';
 import { dureeAnimation, rpgAnimationsReduites } from './rpgAnimations.js';
@@ -241,12 +241,6 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
               })}
             </svg>
             {RPG_CONQUETE_REGIONS.map((region) => <span key={region.id} className="rpg-atlas__region-nom" style={{ left: `${region.x + region.w / 2}%`, top: `${region.y + 1.5}%` }}>{region.nom}</span>)}
-            {RPG_CONQUETE_BROUILLARD.map((zone) => <div key={zone.id} className="rpg-atlas__brouillard" style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%` }}>
-              <div className="rpg-atlas__brouillard-voile" />
-              <span className="rpg-atlas__brouillard-nom">{zone.nom}</span>
-              <span className="rpg-atlas__brouillard-icone" aria-hidden="true">?</span>
-              <small className="rpg-atlas__brouillard-note">Région à venir</small>
-            </div>)}
             <span className="rpg-atlas__mer" aria-hidden="true" style={{ left: `${(3 / 100 * RPG_CARTE_PEINTURE.largeur + RPG_CARTE_PEINTURE.x) / RPG_CARTE_LARGEUR * 100}%`, top: `${(34 / 100 * RPG_CARTE_PEINTURE.hauteur + RPG_CARTE_PEINTURE.y) / RPG_CARTE_HAUTEUR * 100}%` }}>LA MER DES ÉCHOS</span>
             <span className="rpg-atlas__rose" aria-hidden="true" style={{ right: `${(1 - (RPG_CARTE_PEINTURE.x + RPG_CARTE_PEINTURE.largeur - RPG_CARTE_PEINTURE.largeur * 0.04) / RPG_CARTE_LARGEUR) * 100}%`, bottom: `${(1 - (RPG_CARTE_PEINTURE.y + RPG_CARTE_PEINTURE.hauteur - RPG_CARTE_PEINTURE.hauteur * 0.06) / RPG_CARTE_HAUTEUR) * 100}%` }}>N<span>✦</span>S</span>
             {tours.map((entree, i) => {

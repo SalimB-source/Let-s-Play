@@ -31,12 +31,6 @@ export const RPG_CONQUETE_REGIONS = Object.freeze([
   { id: 'orient', nom: 'ORIENT BRÛLÉ', x: 52, y: 28, w: 24, h: 36 },
 ]);
 
-/** Zones de brouillard épais cachant les terres futures. */
-export const RPG_CONQUETE_BROUILLARD = Object.freeze([
-  { id: 'est', x: 78.4, y: 10.8, w: 21.6, h: 73.5, nom: 'Terres inconnues' },
-  { id: 'sud', x: 6, y: 84.8, w: 72, h: 15.2, nom: 'Au-delà des dunes' },
-]);
-
 export function etatLieuConquete(entree) {
   return entree.terminee ? 'conquise' : !entree.ouverte ? 'verrouillee' : entree.resume.vaincus > 0 ? 'en-cours' : 'disponible';
 }
