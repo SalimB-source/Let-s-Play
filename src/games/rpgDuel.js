@@ -1904,7 +1904,7 @@ export function rpgResoudreEffetCreatureEnAttente(duel, cote) {
       : duel[attente.cote].creatures.find((e) => e.id === attente.entiteId) ?? attente.sourceArrivee;
     const campCible = duel[attente.cote].creatures.includes(cible) ? attente.cote : autre(attente.cote);
     if (source && (attente.type !== 'destruction' || Number.isInteger(source.emplacement)) && !cibleEffetCreatureAccessible(duel, attente.cote, source, campCible, cible,
-      { cibleSoi: Boolean(carte?.arrivee?.cibleSoi) })) {
+      { cibleSoi: Boolean(carte?.arrivee?.cibleSoi), colonneSource: Boolean((attente.type === 'destruction' ? carte?.destruction : carte?.arrivee)?.colonneSource) })) {
       duel.log.push(`${cible.name} n'est plus à portée : l'effet se dissipe.`);
       traiterEffetsMortEnFile(duel); reprendreTransitionRetours(duel);
       return { ok: true, dissipe: true };
@@ -5217,7 +5217,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
     && (options?.sourceMort || options?.sourceArrivee || (sourcePresence && duelCardById(sourceCarteId)?.arrivee === effet));
   if (estArriveeOuMort && cibleDirecte && sourcePresence && (!options?.sourceMort || Number.isInteger(sourcePresence.emplacement))
     && !cibleEffetCreatureAccessible(duel, cote, sourcePresence, campCible, cibleDirecte,
-      { cibleSoi: Boolean(duelCardById(sourceCarteId)?.arrivee?.cibleSoi) })) {
+      { cibleSoi: Boolean(duelCardById(sourceCarteId)?.arrivee?.cibleSoi), colonneSource: Boolean(effet.colonneSource) })) {
     duel.log.push(`${cibleDirecte.name ?? 'La créature'} est hors de portée de ${cardById(sourceCarteId)?.name ?? 'l’effet'}.`);
     return;
   }
@@ -6456,7 +6456,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
       const ciblesOniMoba = duel.moba && sourceCarteId === 'oni-de-la-fournaise'
         && Array.isArray(options?.ciblesOniMoba) ? options.ciblesOniMoba : null;
       if (ciblesOniMoba) cibles = ciblesOniMoba.map((id) => duel[adv].creatures.find((entity) => entity.id === id))
-        .filter((entite) => entite && (!estArriveeOuMort || !sourcePresence || cibleEffetCreatureAccessible(duel, cote, sourcePresence, adv, entite)))
+        .filter((entite) => entite && (!estArriveeOuMort || !sourcePresence || cibleEffetCreatureAccessible(duel, cote, sourcePresence, adv, entite, { colonneSource: Boolean(effet.colonneSource) })))
         .map((entite) => ({ entite, camp: adv }));
       // Le mode « deux cibles » a son propre montant (`secondAmount`, 2 par
       // défaut) : le Lien du Feux de kitsune le porte à 3, sans toucher au
@@ -6476,7 +6476,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
         if (besoin > 0) {
           const voieCible = voieEffet ?? cibles[0]?.entite.mobaLane;
           const restantes = duel[adv].creatures.filter((entite) => !deja.has(entite.id)
-            && (!estArriveeOuMort || !sourcePresence || cibleEffetCreatureAccessible(duel, cote, sourcePresence, adv, entite))
+            && (!estArriveeOuMort || !sourcePresence || cibleEffetCreatureAccessible(duel, cote, sourcePresence, adv, entite, { colonneSource: Boolean(effet.colonneSource) }))
             && (!duel.moba || (voieCible && mobaPartageVoie(duel.moba, entite.mobaLane, voieCible))));
           // Si aucune cible initiale (résolution automatique sans désignation),
           // on complète jusqu’à `nombre` avec les adversaires disponibles.
@@ -9213,7 +9213,7 @@ export function rpgCiblesDestructionLegales(duel, attente = duel?.destructionsEn
   const source = attente.sourceMort;
   return duel[camp].creatures.filter((entite) =>
     // Les anciennes sauvegardes ne contiennent pas de position de mort.
-    (!Number.isInteger(source?.emplacement) || cibleEffetCreatureAccessible(duel, attente.cote, source, camp, entite))
+    (!Number.isInteger(source?.emplacement) || cibleEffetCreatureAccessible(duel, attente.cote, source, camp, entite, { colonneSource: Boolean(carte?.destruction?.colonneSource ?? carte?.mort?.colonneSource) }))
     && (allie ? !siteProtege(entite) : !rpgEstProtegee(entite, cardColors(carte))
       && !rpgEstProtegeeDesSorts(entite, cardColors(carte), 'effet-creature'))
     && (!duel.moba || duel.moba.lanes.some((voie) => mobaVoieJouable(duel.moba, camp, voie.id) && voie.slots[camp].includes(entite.id)))
@@ -12753,7 +12753,7 @@ export function rpgSorcierAnnonceSuivante(duel, rng = Math.random) {
         && casesPoseOuvertes(duel, 'sorcier', exclus, carte).includes(coup.emplacement)) casePrevue = coup.emplacement;
       const source = { id: '__arrivee__', carteId: carte.id, emplacement: casePrevue, largeurCases: largeurCarteDuel(duel, carte), distance: Boolean(carte.distance), coupRapide: Boolean(carte.coupRapide) };
       const vueLegale = { ...vueCible };
-      for (const camp of ['joueur', 'sorcier']) vueLegale[camp] = { ...vueCible[camp], creatures: vueCible[camp].creatures.filter((e) => !exclus.includes(e.id) && cibleEffetCreatureAccessible(duel, 'sorcier', source, camp, e)) };
+      for (const camp of ['joueur', 'sorcier']) vueLegale[camp] = { ...vueCible[camp], creatures: vueCible[camp].creatures.filter((e) => !exclus.includes(e.id) && cibleEffetCreatureAccessible(duel, 'sorcier', source, camp, e, { colonneSource: Boolean(carte?.arrivee?.colonneSource) })) };
       cibleDisponibleAnnonce = arriveeACibleLegale(vueCible, 'sorcier', carte, null, null, source);
       const candidate = ['joueur', 'sorcier'].some((camp) => vueLegale[camp].creatures.some((e) => e.id === cibleId));
       if (cibleId !== 'sorcier' && !candidate) cibleId = rpgCibleAuto(vueLegale, 'sorcier', carte);
