@@ -16216,6 +16216,21 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           </div>
           <RpgReponseAttaque duel={duel} sources={reponsesSurPlateau.filter(e => cardById(e.carteId)?.activation?.reponseAttaque)} onActiver={activerEffetReponseAnnonce} onPasser={resoudreCombat} />
           <div className="rpg-actions">
+            {!vainqueur && !mulliganOuvert && !choixManaEssaiOuvert && !combatEntrant && !phase && !fenetreSort && !fenetreEffetCreature && !fenetreFinTour && !sacrificeEnCours && !cibleEnCours && !defausseOuverte && !retourDeckEnCours && !duel.magieGratuite && !poseEnCours && monTour && (
+              <p className="rpg-actions__hint" role="status">Votre tour — jouez une carte, attaquez ou terminez le tour.</p>
+            )}
+            {!vainqueur && !mulliganOuvert && !choixManaEssaiOuvert && !combatEntrant && !phase && !fenetreSort && !fenetreEffetCreature && !fenetreFinTour && !sacrificeEnCours && !cibleEnCours && !defausseOuverte && !retourDeckEnCours && !monTour && !mulliganAttenteAdverse && (
+              <p className="rpg-actions__hint is-waiting" role="status">{modePvp ? `Tour de ${nomSorcierAdverse}…` : 'Tour du sorcier…'}</p>
+            )}
+            {!vainqueur && phase && combatCollectif && (
+              <p className="rpg-actions__hint is-attack" role="status">Sélectionnez vos attaquants, puis confirmez l’attaque.</p>
+            )}
+            {!vainqueur && combatEntrant && !resolutionAttaqueAutomatique && (
+              <p className="rpg-actions__hint is-attack" role="status">{!combatCollectif && combatEntrant.cibleIndividuelle ? 'Attaque en cours — résolvez quand vous êtes prêt.' : combatEntrant.coteAttaquant === 'joueur' ? 'Bloqueurs adverses assignés — résolvez le combat.' : combatEntrant.blocagesDeclares ? 'Bloqueurs déclarés — résolvez le combat.' : 'Déclarez vos bloqueurs, puis confirmez.'}</p>
+            )}
+            {!vainqueur && cibleEnCours && (
+              <p className="rpg-actions__hint is-target" role="status">Choisissez une cible sur le plateau.</p>
+            )}
             {!modePvp && combatEntrant?.coteAttaquant === 'joueur' && apercuBlocages.some((echange) => echange.bloqueurs.length > 1) && (
               <details className="rpg-repartition-menu">
                 <summary>Répartition</summary>

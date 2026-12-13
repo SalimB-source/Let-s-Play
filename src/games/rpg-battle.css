@@ -17652,3 +17652,36 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
     height: 46px;
   }
 }
+
+/* Indication contextuelle de la barre d'action. */
+.rpg-actions__hint {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(226, 196, 120, .22);
+  background: rgba(10, 10, 16, .52);
+  color: #f0dfb5;
+  font: 700 12px/1.35 Georgia, serif;
+  letter-spacing: .01em;
+}
+.rpg-actions__hint.is-waiting { color: #d8c9a8; border-color: rgba(226, 196, 120, .14); }
+.rpg-actions__hint.is-attack { color: #ffe3a0; border-color: rgba(255, 166, 72, .34); background: rgba(40, 18, 8, .5); }
+.rpg-actions__hint.is-target { color: #a5f4e4; border-color: rgba(114, 230, 208, .32); background: rgba(8, 26, 28, .5); }
+@media (min-width: 1100px) {
+  .rpg-battle:not(.rpg-battle--touch) .rpg-actions__hint { font-size: 14px; padding: 10px 14px; }
+}
+
+@media (min-width: 1100px) {
+  .rpg-battle:not(.rpg-battle--touch) .rpg-bottombar {
+    grid-template-columns: minmax(280px, 440px) minmax(0, 1fr);
+    align-items: end;
+    gap: 10px 18px;
+  }
+  .rpg-battle:not(.rpg-battle--touch) .rpg-bottombar .rpg-actions {
+    justify-self: end;
+    width: min(100%, 760px);
+  }
+  .rpg-battle:not(.rpg-battle--touch) .rpg-actions__row {
+    justify-content: flex-end;
+  }
+}
