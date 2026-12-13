@@ -1,3 +1,5 @@
+import { useImpactOrbe, RpgCiblesAvantImpactOrbe } from './RpgImpactOrbe.jsx';
+import { instantaneCarteOrbe } from './rpgOrbeChaosTiming.js';
 import { creerClientIAWorker, rpgInstantaneIA, rpgInstantaneIAToujoursValide } from './rpgIAWorkerClient.js';
 import RpgFailleSpatiale from './RpgFailleSpatiale.jsx';
 import useRpgTracesDragon from './useRpgTracesDragon.js';
@@ -9185,8 +9187,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const activationDiffereeRef = useRef(null);
   const flashCarte = useFlashCartes(duel, modePvp ? `pvp:${pvp?.code ?? ''}` : duel, ecran === 'partie');
   const effetsNefastes = useEffetsNefastes(duel, modePvp ? `pvp:${pvp?.code ?? ''}` : duel, flashCarte, ecran === 'partie');
-  useBloquerInteractionsFlash(Boolean(flashCarte));
-  useLayoutEffect(() => { minuteriesJeuRef.current.suspendre(Boolean(flashCarte)); }, [flashCarte]);
+  const impactOrbe = useImpactOrbe(modePvp ? `pvp:${pvp?.code ?? ''}` : duel);
+  useBloquerInteractionsFlash(Boolean(flashCarte) || impactOrbe.actif);
+  useLayoutEffect(() => { minuteriesJeuRef.current.suspendre(Boolean(flashCarte) || impactOrbe.actif); }, [flashCarte, impactOrbe.actif]);
   useEffect(() => {
     const attente = activationDiffereeRef.current;
     if (!attente) return;
@@ -11194,6 +11197,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       const centerY = rect.top + rect.height / 2 - tableRect.top;
       return {
         entityId: entite.id,
+        faceAvantImpact: instantaneCarteOrbe(element, table),
         cardId: entite.carteId,
         name: entite.name,
         isTerrain: entite.isTerrain,
@@ -11242,10 +11246,25 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     return instantane;
   };
 
-  const animerModificationsChamp = (avant, attaquantsIds = [], debutJournalDestructions = null, entitesRenvoyees = [], entitesDejaAnimees = []) => {
+  const animerModificationsChamp = (avant, attaquantsIds = [], debutJournalDestructions = null, entitesRenvoyees = [], entitesDejaAnimees = [], contactOrbe = false, blessuresOrbe = null) => {
     // En PvP le nouvel état vient d'être posé dans la ref, avant le rendu React.
     const duel = duelRef.current;
     if (!duel) return;
+    const blessuresPourOrbe = blessuresOrbe ?? blessuresVisuelles(rpgBlessuresDepuis(duel,
+      journalBlessuresRef.current.duel === duel ? journalBlessuresRef.current.position : 0), duel.combatAnimations, avant?.combatAnimationIds);
+    if (!contactOrbe && impactOrbe.differer(
+      (duel.combatAnimations ?? []).filter(e => !avant?.combatAnimationIds?.has(e.id)), avant ?? [],
+      (orbes) => {
+        const tirs = projectilesCombat(orbes, avant);
+        if (!tirs.length) return false;
+        setProjectilesVisibles(courant => [...courant, ...tirs].slice(-32));
+        const ids = new Set(tirs.map(t => t.id));
+        programmerNettoyageVisuel(() => setProjectilesVisibles(courant => courant.filter(t => !ids.has(t.id))), dureeAnimation(DUREE_PROJECTILES_COMBAT));
+        return true;
+      },
+      () => animerModificationsChamp(avant, attaquantsIds, debutJournalDestructions, entitesRenvoyees, entitesDejaAnimees, true,
+        blessuresPourOrbe),
+    )) return;
     // Le Maître frappe à chaque arrivée réelle, y compris sa renaissance par
     // Tenacité. Comparer les identifiants d'entité couvre ces retours sans
     // confondre son effet avec une créature déjà installée.
@@ -11263,7 +11282,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     const positionBlessures = journalBlessuresRef.current.duel === duel
       ? journalBlessuresRef.current.position
       : 0;
-    const blessuresNouvelles = blessuresVisuelles(rpgBlessuresDepuis(duel, positionBlessures),
+    const blessuresNouvelles = blessuresOrbe ?? blessuresVisuelles(rpgBlessuresDepuis(duel, positionBlessures),
       duel.combatAnimations, avant?.combatAnimationIds);
     journalBlessuresRef.current = { duel, position: rpgNombreBlessures(duel) };
     // Les sacrifices ont déjà joué leur sceau : ce ne sont ni des renvois,
@@ -11344,7 +11363,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         if (duelRef.current !== duelProjectile) return;
         const actuelles = prendreInstantaneChamp();
         const historique = [...positionsProjectilesRef.current.positions.values()];
-        const tirs = projectilesCombat(animationsCombatNouvelles, avant, [...actuelles, ...historique]);
+        const tirs = projectilesCombat(animationsCombatNouvelles.filter(e => !contactOrbe || e.variante !== 'orbe-chaos'), avant, [...actuelles, ...historique]);
         if (!tirs.length || animationsReduites()) return;
         setProjectilesVisibles((courant) => [...courant, ...tirs].slice(-32));
         const ids = new Set(tirs.map((tir) => tir.id));
@@ -13514,7 +13533,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       animerModificationsChamp(avantDeclaration, [], debutDestructionsDeclaration);
       invaliderAnnulation(); setPhase(false); setAttaquants([]); setCiblesAttaque({});
       const combat = { coteAttaquant: 'joueur', attaquants: [id], blocages: {}, repartitions: {}, ciblesAttaque: {}, cibleIndividuelle: duel.combatDeclare.cibleIndividuelle };
-      resoudreAttaqueJoueur(combat);
+      if (!impactOrbe.apresImpact(() => resoudreAttaqueJoueur(combat))) resoudreAttaqueJoueur(combat);
       return;
     }
     const ids = [...new Set(attaquants)];
@@ -14103,7 +14122,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // Le tutoriel conserve son choix de bloqueurs. En duel
   // individuel, seuls les choix déjà ouverts ou une carte jouable retiennent
   // l'attaque ; on revérifie après chaque réponse et à l'expiration du délai.
-  const resolutionAttaqueAutomatique = Boolean(!flashCarte && !modePvp && !tutorielActif && !combatCollectif && combatEntrant?.coteAttaquant === 'sorcier'
+  const resolutionAttaqueAutomatique = Boolean(!flashCarte && !impactOrbe.actif && !modePvp && !tutorielActif && !combatCollectif && combatEntrant?.coteAttaquant === 'sorcier'
     && combatEntrant.cibleIndividuelle && duel.combatDeclare?.cote === 'sorcier' && duel.fenetreReponse
     && !rpgVainqueur(duel) && !duel.annonce && !duel.arriveeEnAttente && !duel.effetCreatureEnAttente
     && !duel.destructionsEnAttente?.length && !duel.siteEnAttente && !duel.boualemEnAttente && !duel.defausseEnAttente
@@ -16034,6 +16053,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         {fauchagesVisibles.map((effet) => <RpgFauchageArc key={effet.id} effet={effet} />)}
 
         <RpgFailleSpatiale duel={duel} surfaceRef={tableRef} />
+        <RpgCiblesAvantImpactOrbe attentes={impactOrbe.attentes} />
         {projectilesVisibles.map((tir) => <RpgProjectileCombat key={tir.id} tir={tir} />)}
 
         {/* Ténèbres : le fil de sable du Tribut, de la créature à la plaque qui paye. */}

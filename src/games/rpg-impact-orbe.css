@@ -1,0 +1,4 @@
+/* Face intacte, au même emplacement, jusqu'au contact de l'orbe. */
+.rpg-orbe-cible-attente { position: absolute; z-index: 1600; pointer-events: none; }
+.rpg-orbe-cible-attente > * { width: 100% !important; height: 100% !important; margin: 0 !important; transform: none !important; visibility: visible !important; }
+.rpg-orbe-cible-attente, .rpg-orbe-cible-attente * { animation: none !important; transition: none !important; pointer-events: none !important; }
