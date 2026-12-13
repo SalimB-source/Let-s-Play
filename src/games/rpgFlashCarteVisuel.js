@@ -1,9 +1,13 @@
 import { cardArt, cardArtEntite } from './rpgCardArt.js';
 
-/** Illustration de l'étape signalée, même après le retrait du site du plateau. */
+/** Illustration de l'étape ou de la forme figée dans le signal, même après
+ * le retrait de la source du plateau. Les anciens signaux gardent l'art de base. */
 export function visuelFlashCarte(carte, evenement) {
   if (evenement.type !== 'site') {
-    return { art: cardArt(carte), titre: evenement.type === 'activation' ? 'Effet activé' : 'Effet réponse', description: '' };
+    const art = carte.evolution && evenement.niveauEvolution != null
+      ? cardArtEntite({ carteId: carte.id, niveauEvolution: evenement.niveauEvolution, furieDeclenchee: evenement.furieDeclenchee })
+      : cardArt(carte);
+    return { art, titre: evenement.type === 'activation' ? 'Effet activé' : 'Effet réponse', description: '' };
   }
   const restants = evenement.restants;
   // Les sites élémentaires n'ont pas de peinture 0 ; conserver leur dernière
