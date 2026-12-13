@@ -1162,7 +1162,7 @@ export const RPG_CREATURE_CARDS = [
   {
     id: 'haldor-elu-des-tempetes', name: 'Haldor, l’Élu des tempêtes', element: 'neige',
     colors: ['neige', 'tenebres'], colorCost: { neige: 1, tenebres: 1 },
-    set: 'serment-des-neuf-hivers', cost: 2, atk: 1, def: 3, rarity: 'rare',
+    set: 'serment-des-neuf-hivers', cost: 3, atk: 1, def: 3, rarity: 'rare',
     typeLine: 'Créature — Guerrier viking', furie: 2,
     activation: { nom: 'Colère de la tempête', niveauMinimum: 3, cible: 'aucune', uneFoisParMatch: true,
       effet: { type: 'degats', cible: 'toutes-creatures', amount: 2, amountMax: 3, colonneSource: true, toutesVoies: true, exclutSites: true } },
