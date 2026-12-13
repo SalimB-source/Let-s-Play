@@ -60,8 +60,10 @@ export async function checkRpgTurnBanner(assert) {
   await passerMulligan(container, cliquer);
   await act(async () => { await wait(60); });
   assert.ok(bandeau(), 'la table rendue au joueur annonce son tour');
-  assert.equal(texte(), 'Votre tour', 'le bandeau nomme le tour du joueur');
+  assert.equal(texte(), 'Votre tour · Tour 1', 'le bandeau nomme et numérote le tour du joueur');
   assert.equal(camp(), 'joueur', 'le bandeau du joueur porte sa teinte (is-joueur)');
+  assert.equal(container.querySelector('.rpg-actions__hint'), null,
+    'aucune bulle d’instruction générique « jouez une carte » ne s’ajoute au tour');
   const zone = container.querySelector('.rpg-annonce-tour');
   assert.equal(zone?.getAttribute('role'), 'status', 'le bandeau est une zone d’état pour les lecteurs d’écran');
   assert.equal(zone?.getAttribute('aria-live'), 'polite', 'l’annonce est polie : elle ne coupe pas la lecture en cours');
@@ -72,7 +74,7 @@ export async function checkRpgTurnBanner(assert) {
 
   // ── 2. Le battement dure 1,5 s, puis le bandeau s’efface ───────────────────
   await act(async () => { await wait(1200); });
-  assert.equal(texte(), 'Votre tour', 'après 1,2 s, le bandeau tient encore sa place');
+  assert.equal(texte(), 'Votre tour · Tour 1', 'après 1,2 s, le bandeau tient encore sa place');
   await act(async () => { await wait(600); });
   assert.equal(bandeau(), null, 'après 1,8 s, le bandeau du joueur s’est effacé');
 
@@ -82,7 +84,7 @@ export async function checkRpgTurnBanner(assert) {
   // battement — le bandeau suit la bascule, pas le clic.
   await cliquer(bouton('Fin du tour'), 'le bouton de fin de tour est là');
   await act(async () => { await wait(900); });
-  assert.equal(texte(), 'Tour de l’adversaire', 'la main passée au sorcier s’annonce aussitôt après la fenêtre');
+  assert.equal(texte(), 'Tour de l’adversaire · Tour 2', 'la main passée au sorcier s’annonce aussitôt après la fenêtre');
   assert.equal(camp(), 'sorcier', 'le bandeau du sorcier porte sa teinte (is-sorcier)');
   await act(async () => { await wait(900); });
   assert.equal(camp(), 'sorcier', 'après 0,9 s, le bandeau du sorcier est toujours là');

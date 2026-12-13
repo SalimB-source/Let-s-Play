@@ -17651,7 +17651,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   font: 700 12px/1.35 Georgia, serif;
   letter-spacing: .01em;
 }
-.rpg-actions__hint.is-waiting { color: #d8c9a8; border-color: rgba(226, 196, 120, .14); }
 .rpg-actions__hint.is-attack { color: #ffe3a0; border-color: rgba(255, 166, 72, .34); background: rgba(40, 18, 8, .5); }
 .rpg-actions__hint.is-target { color: #a5f4e4; border-color: rgba(114, 230, 208, .32); background: rgba(8, 26, 28, .5); }
 @media (min-width: 1100px) {
