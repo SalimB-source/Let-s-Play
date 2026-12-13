@@ -41,9 +41,9 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
   const terrainRef = useRef(null);
   const viewportRef = useRef(null), points = useRef(new Map()), geste = useRef(null), clicBloque = useRef(false);
   const ancreZoom = useRef(null), initialisee = useRef(false);
-  const [dimensions, setDimensions] = useState({ largeur: 0, hauteur: 0 }), [zoom, setZoom] = useState(1), [liste, setListe] = useState(false);
+  const [dimensions, setDimensions] = useState({ largeur: 0, hauteur: 0 }), [zoom, setZoom] = useState(RPG_CARTE_ZOOM_MAX), [liste, setListe] = useState(false);
   const { largeur, hauteur } = dimensions;
-  const minimum = pleinEcran && largeur && hauteur ? Math.min(largeur / RPG_CARTE_LARGEUR, hauteur / RPG_CARTE_HAUTEUR, RPG_CARTE_ZOOM_MAX) : largeur ? Math.min(1, largeur / RPG_CARTE_LARGEUR) : .3;
+  const minimum = RPG_CARTE_ZOOM_MAX;
   const echelleRemplissage = Math.max(largeur / RPG_CARTE_LARGEUR, hauteur / RPG_CARTE_HAUTEUR);
   const zoomRef = useRef(zoom); zoomRef.current = zoom;
   const minimumRef = useRef(minimum); minimumRef.current = minimum;
@@ -82,29 +82,70 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
     return () => { observer?.disconnect(); window.removeEventListener('resize', mesurer); };
   }, []);
 
+  const bornerDefilement = (gauche, haut, echelle = zoomRef.current) => {
+    const v = viewportRef.current;
+    const t = terrainRef.current;
+    if (!v) return { left: gauche, top: haut };
+    const ox = t?.offsetLeft ?? 0;
+    const oy = t?.offsetTop ?? 0;
+    const minX = RPG_CARTE_PEINTURE.x * echelle + ox;
+    const minY = RPG_CARTE_PEINTURE.y * echelle + oy;
+    const maxX = (RPG_CARTE_PEINTURE.x + RPG_CARTE_PEINTURE.largeur) * echelle + ox - v.clientWidth;
+    const maxY = (RPG_CARTE_PEINTURE.y + RPG_CARTE_PEINTURE.hauteur) * echelle + oy - v.clientHeight;
+    return {
+      left: maxX < minX ? (minX + maxX) / 2 : Math.min(maxX, Math.max(minX, gauche)),
+      top: maxY < minY ? (minY + maxY) / 2 : Math.min(maxY, Math.max(minY, haut)),
+    };
+  };
+  const appliquerDefilement = (gauche, haut, echelle = zoomRef.current) => {
+    const v = viewportRef.current;
+    if (!v) return;
+    const borne = bornerDefilement(gauche, haut, echelle);
+    v.scrollLeft = borne.left;
+    v.scrollTop = borne.top;
+  };
   const centrer = (id, nouvelleEchelle = zoomRef.current) => {
     const position = RPG_CONQUETE_LIEUX[id];
     if (!position) return;
     ancreZoom.current = { x: position.x * RPG_CARTE_LARGEUR / 100, y: position.y * RPG_CARTE_HAUTEUR / 100, centre: true };
+    const zoomChange = nouvelleEchelle !== zoomRef.current;
     setZoom(nouvelleEchelle);
     const viewport = viewportRef.current;
     if (viewport) {
-      viewport.scrollLeft = position.x * RPG_CARTE_LARGEUR * nouvelleEchelle / 100 - viewport.clientWidth / 2 + (terrainRef.current?.offsetLeft ?? 0);
-      viewport.scrollTop = position.y * RPG_CARTE_HAUTEUR * nouvelleEchelle / 100 - viewport.clientHeight / 2 + (terrainRef.current?.offsetTop ?? 0);
+      appliquerDefilement(
+        position.x * RPG_CARTE_LARGEUR * nouvelleEchelle / 100 - viewport.clientWidth / 2 + (terrainRef.current?.offsetLeft ?? 0),
+        position.y * RPG_CARTE_HAUTEUR * nouvelleEchelle / 100 - viewport.clientHeight / 2 + (terrainRef.current?.offsetTop ?? 0),
+        nouvelleEchelle,
+      );
     }
+    if (!zoomChange) ancreZoom.current = null;
+  };
+  const defiler = (dx, dy) => {
+    const v = viewportRef.current;
+    if (!v) return;
+    const cible = bornerDefilement(v.scrollLeft + dx, v.scrollTop + dy);
+    v.scrollTo({ left: cible.left, top: cible.top, behavior: rpgAnimationsReduites() ? 'auto' : 'smooth' });
   };
   useLayoutEffect(() => {
     if (!largeur) return;
     if (!initialisee.current) {
       initialisee.current = true;
-      centrer(active?.tour.id, pleinEcran ? Math.min(RPG_CARTE_ZOOM_MAX, Math.max(.85, echelleRemplissage)) : largeur >= 700 ? minimum : Math.max(minimum, .85));
-    } else if (zoomRef.current < minimum) setZoom(minimum);
+      centrer(active?.tour.id, RPG_CARTE_ZOOM_MAX);
+    } else if (zoomRef.current < minimum) {
+      setZoom(minimum);
+    } else {
+      const v = viewportRef.current;
+      if (v) appliquerDefilement(v.scrollLeft, v.scrollTop);
+    }
   }, [largeur, hauteur, minimum, pleinEcran]);
   useLayoutEffect(() => {
     const a = ancreZoom.current, v = viewportRef.current;
     if (!a || !v) return;
-    v.scrollLeft = a.x * zoom - (a.centre ? v.clientWidth / 2 : a.localX) + (terrainRef.current?.offsetLeft ?? 0);
-    v.scrollTop = a.y * zoom - (a.centre ? v.clientHeight / 2 : a.localY) + (terrainRef.current?.offsetTop ?? 0);
+    appliquerDefilement(
+      a.x * zoom - (a.centre ? v.clientWidth / 2 : a.localX) + (terrainRef.current?.offsetLeft ?? 0),
+      a.y * zoom - (a.centre ? v.clientHeight / 2 : a.localY) + (terrainRef.current?.offsetTop ?? 0),
+      zoom,
+    );
     ancreZoom.current = null;
   });
 
@@ -114,8 +155,9 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
     const rect = v.getBoundingClientRect();
     const localX = clientX == null ? v.clientWidth / 2 : clientX - rect.left;
     const localY = clientY == null ? v.clientHeight / 2 : clientY - rect.top;
-    ancreZoom.current = { x: (v.scrollLeft + localX - (terrainRef.current?.offsetLeft ?? 0)) / zoomRef.current, y: (v.scrollTop + localY - (terrainRef.current?.offsetTop ?? 0)) / zoomRef.current, localX, localY };
     const valeurBornee = zoomCarteBorne(valeur, minimumRef.current);
+    if (valeurBornee === zoomRef.current) return;
+    ancreZoom.current = { x: (v.scrollLeft + localX - (terrainRef.current?.offsetLeft ?? 0)) / zoomRef.current, y: (v.scrollTop + localY - (terrainRef.current?.offsetTop ?? 0)) / zoomRef.current, localX, localY };
     zoomRef.current = valeurBornee;
     setZoom(valeurBornee);
   };
@@ -124,6 +166,11 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
     const v = viewportRef.current;
     const molette = (event) => {
       event.preventDefault();
+      if (minimumRef.current >= RPG_CARTE_ZOOM_MAX - .001) {
+        const facteur = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? v.clientHeight : 1;
+        appliquerDefilement(v.scrollLeft + event.deltaX * facteur, v.scrollTop + event.deltaY * facteur);
+        return;
+      }
       const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? v.clientHeight : 1);
       zoomActionRef.current(zoomRef.current * Math.exp(-Math.max(-180, Math.min(180, delta)) * .002), event.clientX, event.clientY);
     };
@@ -141,7 +188,7 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
   const fermerFiche = () => { setFicheOuverte(false); setListe(false); viewportRef.current?.focus?.({ preventScroll: true }); };
   const choisir = (id, recentrer = false, lireFiche = false) => {
     onSelect?.(id);
-    if (recentrer) centrer(id, Math.min(RPG_CARTE_ZOOM_MAX, Math.max(zoomRef.current, .85, pleinEcran ? echelleRemplissage * 1.15 : 0)));
+    if (recentrer) centrer(id, RPG_CARTE_ZOOM_MAX);
     if (lireFiche && pleinEcran) { setFicheOuverte(true); setListe(false); }
     else if (lireFiche && window.matchMedia?.('(max-width: 850px)').matches) {
       window.requestAnimationFrame(() => ficheRef.current?.scrollIntoView?.({ block: 'start', behavior: 'auto' }));
@@ -173,8 +220,7 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
       geste.current.distance = distance; geste.current.bouge = true;
     } else if (geste.current) {
       if (Math.hypot(e.clientX - geste.current.x, e.clientY - geste.current.y) > 5) geste.current.bouge = true;
-      viewportRef.current.scrollLeft -= e.clientX - ancien.x;
-      viewportRef.current.scrollTop -= e.clientY - ancien.y;
+      appliquerDefilement(viewportRef.current.scrollLeft - (e.clientX - ancien.x), viewportRef.current.scrollTop - (e.clientY - ancien.y));
     }
   };
   const pointerUp = (e) => {
@@ -191,7 +237,7 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
     if (!deblocage || !largeur) return;
     // Montrer le nouveau lieu sans ouvrir sa fiche ni changer la sélection.
     setListe(false); setFicheOuverte(false);
-    centrer(deblocage, Math.max(minimumRef.current, zoomRef.current, .85));
+    centrer(deblocage, RPG_CARTE_ZOOM_MAX);
   }, [deblocage, largeur]);
   const prerequis = active ? prerequisTourCarte(tours, active.tour.id) : null;
   if (!active || !lieu) return null;
@@ -224,7 +270,7 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
           role="region" aria-label="Explorer la carte" aria-describedby={aideId}
           onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}
           onClickCapture={e => { if (clicBloque.current) { e.preventDefault(); e.stopPropagation(); clicBloque.current = false; } }}
-          onKeyDown={e => { if (e.target !== e.currentTarget) return; const delta = { ArrowLeft: [-100, 0], ArrowRight: [100, 0], ArrowUp: [0, -100], ArrowDown: [0, 100] }[e.key]; if (delta) { e.preventDefault(); e.currentTarget.scrollLeft += delta[0]; e.currentTarget.scrollTop += delta[1]; } if (e.key === '+' || e.key === '=') { e.preventDefault(); changerZoom(zoom * 1.2); } if (e.key === '-') { e.preventDefault(); changerZoom(zoom / 1.2); } }}>
+          onKeyDown={e => { if (e.target !== e.currentTarget) return; const delta = { ArrowLeft: [-100, 0], ArrowRight: [100, 0], ArrowUp: [0, -100], ArrowDown: [0, 100] }[e.key]; if (delta) { e.preventDefault(); appliquerDefilement(e.currentTarget.scrollLeft + delta[0], e.currentTarget.scrollTop + delta[1]); } if (e.key === '+' || e.key === '=') { e.preventDefault(); changerZoom(zoom * 1.2); } if (e.key === '-') { e.preventDefault(); changerZoom(zoom / 1.2); } }}>
           <div ref={terrainRef} className="rpg-atlas__terrain" data-vue-ensemble={zoom < .6 ? 'oui' : 'non'} style={{ width: `${RPG_CARTE_LARGEUR * zoom}px`, height: `${RPG_CARTE_HAUTEUR * zoom}px` }}>
             <div className="rpg-atlas__fond" aria-hidden="true" />
             <img className="rpg-atlas__peinture" src={`${import.meta.env.BASE_URL}sablier-conquete/carte-bab-el.webp`} alt="" draggable="false"
@@ -272,13 +318,13 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
             return <button type="button" key={entree.tour.id} className={`is-${etat}`} aria-pressed={active.tour.id === entree.tour.id} onClick={() => choisir(entree.tour.id, false, true)}><b>{String(i + 1).padStart(2, '0')}</b><span><strong>{entree.tour.nom}</strong><small>{ETATS[etat]} · {entree.resume.vaincus}/{entree.resume.total} étages</small></span><AtlasIcon type={!entree.ouverte ? 'cadenas' : entree.terminee ? 'coche' : 'fleche'} /></button>;
           })}
         </div>}
-        {!liste && <div className="rpg-atlas__zoom" role="group" aria-label="Zoom de la carte">
-          <button type="button" aria-label="Dézoomer la carte" disabled={zoom <= minimum + .001} onClick={() => changerZoom(zoom / 1.2)}><AtlasIcon type="moins" /></button>
-          <output aria-label="Niveau de zoom">{Math.round(zoom * 100)} %</output>
-          <button type="button" aria-label="Zoomer la carte" disabled={zoom >= RPG_CARTE_ZOOM_MAX - .001} onClick={() => changerZoom(zoom * 1.2)}><AtlasIcon type="plus" /></button>
-          <button type="button" aria-label="Voir toute la carte" onClick={() => centrer('tour-du-corbeau', minimum)}><AtlasIcon type="carte" /></button>
+        {!liste && <div className="rpg-atlas__defilements" aria-label="Défilement de la carte">
+          <button type="button" className="rpg-atlas__defilement is-gauche" aria-label="Défiler la carte vers la gauche" onClick={() => defiler(-320, 0)}><AtlasIcon type="fleche" /></button>
+          <button type="button" className="rpg-atlas__defilement is-droite" aria-label="Défiler la carte vers la droite" onClick={() => defiler(320, 0)}><AtlasIcon type="fleche" /></button>
+          <button type="button" className="rpg-atlas__defilement is-haut" aria-label="Défiler la carte vers le haut" onClick={() => defiler(0, -320)}><AtlasIcon type="fleche" /></button>
+          <button type="button" className="rpg-atlas__defilement is-bas" aria-label="Défiler la carte vers le bas" onClick={() => defiler(0, 320)}><AtlasIcon type="fleche" /></button>
         </div>}
-        <p id={aideId} className="rpg-atlas__aide">Glissez pour explorer · Molette, pincement ou + / − pour zoomer · Choisissez une tour</p>
+        <p id={aideId} className="rpg-atlas__aide">Glissez pour explorer · Utilisez les flèches pour déplacer la carte · Choisissez une tour</p>
       </div>
       <aside ref={ficheRef} hidden={pleinEcran && !ficheOuverte} className="rpg-atlas-fiche" aria-label="Tour sélectionnée" style={{ '--lieu-couleur': lieu.couleur }}>
         <div className="rpg-atlas-fiche__region"><span />{lieu.region}</div>
