@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { avancerEcranJeu, reculerEcranJeu } from '../src/games/rpgNavigationBack.js';
+import { avancerEcranJeu, normaliserEcranJeu, reculerEcranJeu } from '../src/games/rpgNavigationBack.js';
 
 const lire = (fichier) => readFileSync(new URL(fichier, import.meta.url), 'utf8');
 
@@ -18,6 +18,17 @@ test('Retour remonte chaque écran et s’arrête au menu principal', () => {
   assert.deepEqual(historique, []);
 });
 
+test('les anciens écrans narratifs redirigent vers la chronique de Conquête', () => {
+  for (const ecran of ['histoire', 'recit', 'journal', 'bab-el']) {
+    assert.equal(normaliserEcranJeu(ecran), 'tours');
+  }
+  assert.equal(normaliserEcranJeu('jouer'), 'jouer');
+  assert.deepEqual(reculerEcranJeu(['jouer', 'histoire'], 'parametres'), {
+    ecran: 'tours', historique: ['jouer'],
+  });
+  assert.deepEqual(avancerEcranJeu(['jouer'], 'histoire', 'tours'), ['jouer']);
+});
+
 test('un retour volontaire au menu efface l’historique, jamais le site dans la pile', () => {
   assert.deepEqual(avancerEcranJeu(['jouer', 'tours'], 'partie', 'jouer'), []);
   assert.deepEqual(reculerEcranJeu([], 'moba'), { ecran: 'jouer', historique: [] });
@@ -27,8 +38,10 @@ test('un retour volontaire au menu efface l’historique, jamais le site dans la
 test('le Sablier ne propose plus de sortie vers le mode fenêtré', () => {
   const page = lire('../src/games/RpgDuelPage.jsx');
   const moba = lire('../src/games/RpgMobaBoard.jsx');
-  assert.doesNotMatch(page, /onToggleFullscreen|basculerPleinEcran|rpg-mode-menu__fullscreen|rpg-duel-nav__fullscreen/);
-  assert.doesNotMatch(moba, /onToggleFullscreen|moba__fullscreen/);
+  // The map inside Conquête can toggle its own fullscreen state; that is not
+  // a game/window toggle. Guard only the removed game and menu controls.
+  assert.doesNotMatch(page, /basculerPleinEcran|rpg-mode-menu__fullscreen|rpg-duel-nav__fullscreen/);
+  assert.doesNotMatch(moba, /moba__fullscreen/);
   assert.match(page, /entrerPleinEcran\(\{ pinned: true, native: false \}\)/);
   assert.match(page, /if \(window\.LetsPlayAndroid\) return undefined;/);
   assert.match(page, /if \(!window\.LetsPlayAndroid && window\.matchMedia\?\.\('\(pointer: coarse\)'\)\.matches\) entrerPleinEcran\(\);/);

@@ -34,7 +34,7 @@ test('détail Conquête : prochain étage en premier, reprises et fin de tour sa
   window.HTMLElement.prototype.scrollTo = function () {};
   for (const nombre of [0, 2, tour.etages.length]) {
     await act(async () => root.render(null));
-    sauverProgressionHistoire({ version: 2, etagesVaincus: tour.etages.slice(0, nombre).map(e => e.id) });
+    sauverProgressionHistoire({ version: 3, etagesVaincus: tour.etages.slice(0, nombre).map(e => e.id) });
     await act(async () => root.render(React.createElement(Page, { key: nombre })));
     const avant = JSON.stringify(chargerProgressionHistoire());
     await click(document.querySelector('[aria-label="Jouer en Conquête"]'));

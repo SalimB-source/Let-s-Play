@@ -193,10 +193,12 @@ test('avec « réduire les animations », la barre d’XP arrive tout de suite �
   }
 });
 
-/* ── La vraie table : la barre apparaît sur l'écran de fin, victoire comme
-   défaite, et repart de zéro à la partie suivante. ───────────────────────── */
+/* ── La vraie table vérifie ici la victoire ; son intégration de défaite
+   (barre, cible du profil et XP conservée) est testée dans
+   `rpg-montee-niveau-fin-partie.test.js`. Le composant seul est aussi rendu
+   avec sa légende de défaite plus haut. ─ */
 
-test('la table du Sablier montre la barre d’XP à la fin du duel, gagné comme perdu', async () => {
+test('la vraie table du Sablier montre la barre d’XP à la victoire', async () => {
   const dom = installerDom();
   const vite = await createServer({
     server: { middlewareMode: true },
@@ -214,11 +216,15 @@ test('la table du Sablier montre la barre d’XP à la fin du duel, gagné comme
     const { lancerDuelDepuisMenu, passerMulligan } = await vite.ssrLoadModule('/scripts/rpg-duel-start.js');
 
     const etagesPremiereTour = RPG_STORY_TOURS[0].etages.map((etage) => etage.id);
-    const trait = cardById('trait-de-braise');
-    const originalTrait = { cost: trait.cost, effet: { ...trait.effet } };
-    const baseSansTest = convertirDeckSansTerrain(['eau-de-la-source', 'trait-de-braise'])
-      .filter((id) => id !== 'eau-de-la-source' && id !== 'trait-de-braise');
-    const deckTest = ['eau-de-la-source', ...baseSansTest.slice(0, 27), 'trait-de-braise', 'trait-de-braise'];
+    // Trait de braise a migré vers une capacité et n’est plus jouable comme
+    // carte. Le scénario utilise donc Eau de la source, bien dans le format,
+    // dont l’effet est temporairement renforcé pour conclure vite le duel.
+    const sortTest = cardById('eau-de-la-source');
+    const originalSort = { cost: sortTest.cost, effet: { ...sortTest.effet }, cibles: sortTest.cibles };
+    const deckBase = convertirDeckSansTerrain(['eau-de-la-source']);
+    // Avec rng=0, le moteur tire la première carte du dessus de la pile : le
+    // sort reste en tête de la recette et arrive donc dans la main initiale.
+    const deckTest = deckBase;
 
     const cliquer = async (el, label = 'élément cliquable') => {
       assert.ok(el, `${label} présent dans le DOM`);
@@ -236,10 +242,13 @@ test('la table du Sablier montre la barre d’XP à la fin du duel, gagné comme
         if (valeur) return valeur;
         await act(async () => { await wait(50); });
       }
-      throw new Error(`Délai dépassé : ${label}`);
+      const main = [...container.querySelectorAll('.rpg-hand__card')]
+        .map((carte) => `${carte.dataset.cardId}:${carte.className}`).join(', ');
+      const ennemi = container.querySelector('.rpg-wizard-plate--ennemi')?.textContent.replace(/\s+/g, ' ').trim();
+      throw new Error(`Délai dépassé : ${label}${main ? ` (main : ${main})` : ''}${ennemi ? ` (ennemi : ${ennemi})` : ''}`);
     };
 
-    const lancerSource = async (container) => {
+    const lancerSortSurSorcier = async (container) => {
       const carte = await attendre(
         () => container.querySelector('.rpg-hand__card[data-card-id="eau-de-la-source"].is-playable'),
         'Eau de la source jouable en main',
@@ -247,19 +256,6 @@ test('la table du Sablier montre la barre d’XP à la fin du duel, gagné comme
         container,
       );
       await cliquer(carte, 'carte Eau de la source');
-      const confirmer = container.querySelector('.rpg-spell-confirm .rpg-btn--primary');
-      if (confirmer) await cliquer(confirmer, 'confirmer Lancer le sort');
-      await act(async () => { await wait(80); });
-    };
-
-    const lancerTraitDeBraise = async (container) => {
-      const carte = await attendre(
-        () => container.querySelector('.rpg-hand__card[data-card-id="trait-de-braise"].is-playable'),
-        'Trait de braise jouable en main',
-        8000,
-        container,
-      );
-      await cliquer(carte, 'carte Trait de braise');
       const confirmer = container.querySelector('.rpg-spell-confirm .rpg-btn--primary');
       if (confirmer) await cliquer(confirmer, 'confirmer Lancer le sort');
       const cible = await attendre(
@@ -276,7 +272,7 @@ test('la table du Sablier montre la barre d’XP à la fin du duel, gagné comme
       window.localStorage.clear();
       window.localStorage.setItem('letsplay_sablier_sound_v1', 'off');
       window.localStorage.setItem(RPG_STORY_STORAGE_KEY, JSON.stringify({
-        version: 2,
+        version: 3,
         etagesVaincus: etagesPremiereTour,
         recit: null,
       }));
@@ -288,8 +284,9 @@ test('la table du Sablier montre la barre d’XP à la fin du duel, gagné comme
     };
 
     try {
-      trait.cost = 0;
-      trait.effet = { ...originalTrait.effet, amount: 99 };
+      sortTest.cost = 0;
+      sortTest.cibles = ['sorcier'];
+      sortTest.effet = { type: 'degats', amount: 99, cible: 'sorcier' };
 
       // ── Victoire : la barre monte, et son total est celui du profil écrit.
       preparer();
@@ -310,7 +307,7 @@ test('la table du Sablier montre la barre d’XP à la fin du duel, gagné comme
         assert.equal(containerVictoire.querySelector('[data-xp-fin-de-duel]'), null,
           'aucune barre de fin ne s’affiche pendant la partie');
 
-        await lancerTraitDeBraise(containerVictoire);
+        await lancerSortSurSorcier(containerVictoire);
         await attendre(
           () => containerVictoire.querySelector('.rpg-overlay:not(.rpg-overlay--loss)'),
           'écran de victoire',
@@ -340,55 +337,10 @@ test('la table du Sablier montre la barre d’XP à la fin du duel, gagné comme
         containerVictoire.remove();
       }
 
-      // ── Défaite : les cartes posées comptent quand même, la barre le dit.
-      preparer();
-      const containerDefaite = document.createElement('div');
-      document.body.appendChild(containerDefaite);
-      const rootDefaite = createRoot(containerDefaite);
-      try {
-        await act(async () => {
-          rootDefaite.render(React.createElement(RpgDuelPage, {
-            joueurDeck: deckTest,
-            sorcierDeck: deckTest,
-            rng: () => 0,
-          }));
-        });
-        await lancerDuelDepuisMenu(containerDefaite, cliquer);
-        await passerMulligan(containerDefaite, cliquer);
-
-        // Une carte posée avant de perdre : 2 XP au fil de la table.
-        await lancerSource(containerDefaite);
-
-        const btnFinTour = await attendre(
-          () => containerDefaite.querySelector('.rpg-btn--endturn:not(:disabled)'),
-          'bouton Fin du tour actif',
-          8000,
-          containerDefaite,
-        );
-        await cliquer(btnFinTour, 'Fin du tour');
-        await attendre(
-          () => containerDefaite.querySelector('.rpg-overlay.rpg-overlay--loss'),
-          'écran de défaite',
-          10000,
-          containerDefaite,
-        );
-
-        const barreDefaite = containerDefaite.querySelector('[data-xp-fin-de-duel]');
-        assert.ok(barreDefaite, 'la barre d’XP monte aussi sur l’écran de défaite');
-        assert.equal(barreDefaite.dataset.xpCible,
-          String(JSON.parse(window.localStorage.getItem(RPG_PROFIL_STORAGE_KEY)).xp),
-          'la cible de la barre est le total écrit après la défaite');
-        assert.ok(Number(barreDefaite.dataset.xpGain) >= 2,
-          'les 2 XP de la carte posée sont comptées, même perdu');
-        assert.match(containerDefaite.querySelector('.rpg-overlay__xp-legende').textContent, /perdu/i,
-          'la défaite le dit sans effacer le gain');
-      } finally {
-        await act(async () => rootDefaite.unmount());
-        containerDefaite.remove();
-      }
     } finally {
-      trait.cost = originalTrait.cost;
-      trait.effet = originalTrait.effet;
+      sortTest.cost = originalSort.cost;
+      sortTest.effet = originalSort.effet;
+      sortTest.cibles = originalSort.cibles;
     }
   } finally {
     await vite.close();

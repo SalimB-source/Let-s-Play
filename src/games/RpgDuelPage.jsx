@@ -112,7 +112,7 @@ import { convertirDeckSansTerrain } from './rpgCards.js';
  * pendant la fenêtre de réponse de l'adversaire.
  */
 
-import { Fragment, memo, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, memo, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import './rpg-battle.css';
 import './rpg-relief-visuel.css';
@@ -149,7 +149,7 @@ import useRpgMythicImpact from './useRpgMythicImpact.js';
 import FullscreenIcon from './FullscreenIcon.jsx';
 import RpgMessagerieBouton from './RpgMessagerieBouton.jsx';
 import RpgMessageriePanel from './RpgMessageriePanel.jsx';
-import { avancerEcranJeu, reculerEcranJeu } from './rpgNavigationBack.js';
+import { avancerEcranJeu, normaliserEcranJeu, reculerEcranJeu } from './rpgNavigationBack.js';
 import useGameFullscreen from './useGameFullscreen.js';
 import { gesteSurMiseAJourDesktop } from './gameFullscreen.js';
 import { AuthContext } from '../auth/AuthContext';
@@ -207,9 +207,7 @@ import {
 import { useRpgStory } from './useRpgStory.js';
 import { rpgIndicationsModes } from './rpgModeAccueil.js';
 import { enregistrerDerniereTour, lireDerniereTour, resumeConquete } from './rpgConqueteAccueil.js';
-import RpgStoryCampaign from './RpgStoryCampaign.jsx';
-import RpgStoryScene from './RpgStoryScene.jsx';
-import RpgStoryJournal from './RpgStoryJournal.jsx';
+import RpgConqueteRecit from './RpgConqueteRecit.jsx';
 import { personnageEtage, portraitHistoire } from './rpgStoryCast.js';
 import { avatarDuel } from './rpgDuelAvatars.js';
 import { sauverCollectionDistante, collectionJoueur, possedeCarte, nombreExemplaires } from './rpgCollection.js';
@@ -272,7 +270,6 @@ import { diapoSuivante } from './rpgDiaporama.js';
 import { RPG_PROMO_DEBUT, RPG_PROMO_SLIDES, RPG_OFFRE_DIAPO } from './rpgPromoSlides.js';
 import RpgProfilJoueur from './RpgProfilJoueur.jsx';
 import RpgPisteGains from './RpgPisteGains.jsx';
-import RpgStoryBabEl from './RpgStoryBabEl.jsx';
 import RpgBoosterOuverture from './RpgBoosterOuverture.jsx';
 import RpgCoffretBienvenue from './RpgCoffretBienvenue.jsx';
 import { coffretEnDeckMaison } from './rpgCoffretBienvenue.js';
@@ -5070,9 +5067,9 @@ function CarteIllustrationAlternative({ carte, niveau, portefeuille = null, onPl
   );
 }
 
-function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectDeck, onChangeScreen, onStartGame, onStartManaEssai, onStartTutorial, onStartCardGuide, onResumeGame, hasGame, progressionHistoire, onStartEtage, onResetHistoire, onContinueRecit, onJournalRecit, onRestartRecit, sauvegardeHistoireOk, duelEnCours, campagneEnCours, decksMaison, collection, exemplaires = null, statutSync, onEnregistrerDeckMaison, onSupprimerDeckMaison, onLeaveHoverCard, onOpenCardPreview, onPlaySfx, credits, aReclamer, quetes, onReclamerQuete, onRemplacerQuete, onReclamerCachet, onReclamerSemaine, onOuvrirPaquetCoffre = null, mobile = false, portefeuille, progression, ouverture, statutSyncBourse = statutSync, onReclamerLancement, onOuvrirBooster, onOuvrirCoffret, onAcheterCarteDirecte, onAcheterIllustration = null, onBasculerIllustration = null, onRafraichirEtal, onFermerOuverture, profil = null, barreXp = null, paquetsDePalierEnAttente = 0, nomCompte = null, onRenommerProfil = null, onChoisirEmbleme = null, onChoisirAvatar = null, onChoisirPlateau = null, onChoisirCadre = null, onChoisirTitre = null, decor3dActif = true, onToggleDecor3d, animReduite = false, onToggleAnimReduite, vitessesAnimation = RPG_VITESSES_ANIMATION, vitesseAnimation = 1, onChoisirVitesseAnimation, sonActif = true, onToggleSound, volumeSfx = 1, onChangeVolumeSfx, onToggleSfxMute, volumeVoix = 1, onChangeVolumeVoix, onToggleVoiceMute, volumeMusique = 1, onChangeVolumeMusique, onToggleMusicMute, desktopMode = false, desktopAccount = null, onSignOut }) {
+function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectDeck, onChangeScreen, onStartGame, onStartManaEssai, onStartTutorial, onStartCardGuide, onResumeGame, hasGame, progressionHistoire, onStartEtage, onLireSceneConquete, onResetConquete, sauvegardeHistoireOk, decksMaison, collection, exemplaires = null, statutSync, onEnregistrerDeckMaison, onSupprimerDeckMaison, onLeaveHoverCard, onOpenCardPreview, onPlaySfx, credits, aReclamer, quetes, onReclamerQuete, onRemplacerQuete, onReclamerCachet, onReclamerSemaine, onOuvrirPaquetCoffre = null, mobile = false, portefeuille, progression, ouverture, statutSyncBourse = statutSync, onReclamerLancement, onOuvrirBooster, onOuvrirCoffret, onAcheterCarteDirecte, onAcheterIllustration = null, onBasculerIllustration = null, onRafraichirEtal, onFermerOuverture, profil = null, barreXp = null, paquetsDePalierEnAttente = 0, nomCompte = null, onRenommerProfil = null, onChoisirEmbleme = null, onChoisirAvatar = null, onChoisirPlateau = null, onChoisirCadre = null, onChoisirTitre = null, decor3dActif = true, onToggleDecor3d, animReduite = false, onToggleAnimReduite, vitessesAnimation = RPG_VITESSES_ANIMATION, vitesseAnimation = 1, onChoisirVitesseAnimation, sonActif = true, onToggleSound, volumeSfx = 1, onChangeVolumeSfx, onToggleSfxMute, volumeVoix = 1, onChangeVolumeVoix, onToggleVoiceMute, volumeMusique = 1, onChangeVolumeMusique, onToggleMusicMute, desktopMode = false, desktopAccount = null, onSignOut }) {
   const onlineText = onlineModeText(useContext(LanguageContext)?.lang);
-  const indicationsModes = rpgIndicationsModes(progressionHistoire, { hasGame, campagneEnCours });
+  const indicationsModes = rpgIndicationsModes(progressionHistoire);
   const offreActive = offreLancementActive(portefeuille);
   const [diapo, setDiapo] = useState(0);
   const [diaporamaEnPause, setDiaporamaEnPause] = useState(false);
@@ -5125,9 +5122,8 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
     setTourLibreOuverteId(id);
   };
   const bilanConquete = screen === 'tours' ? resumeConquete(progressionHistoire, portefeuille) : null;
-  const [confirmerResetHistoire, setConfirmerResetHistoire] = useState(false);
-  const [erreurResetHistoire, setErreurResetHistoire] = useState(false);
-  const storyRef = useRef(null);
+  const [confirmerResetConquete, setConfirmerResetConquete] = useState(false);
+  const [erreurResetConquete, setErreurResetConquete] = useState(false);
   const libreRef = useRef(null);
   const derniereTourLibreRef = useRef(null);
   // La suppression d'un deck maison se confirme en deux temps (jamais de `window.confirm`).
@@ -5578,6 +5574,52 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
           <main className="rpg-mode-menu__play">
             <RpgAccueilOverview nomCompte={nomCompte} niveau={niveauOnglet} credits={credits}
               onNavigate={(destination) => { play('menu'); onChangeScreen(destination); }} />
+            {/* Colonne gauche : les trois modes de jeu empilés l'un au-dessus
+                de l'autre en largeur, chacun illustré d'une miniature et doté
+                d'un appel à jouer. Toute la bannière reste cliquable. */}
+            <section className="rpg-mode-menu__modes-col" aria-label="Modes de jeu">
+              <div className="rpg-dashboard-section-title"><span>Choisissez votre aventure</span><small>Modes de jeu</small></div>
+              <div className="rpg-mode-menu__hero-actions">
+                <a
+                  className={`rpg-mode-carte rpg-menu-button rpg-menu-button--en-ligne${!isOnlineModeEnabled() ? ' is-locked' : ''}`}
+                  aria-label={onlineText.playDuel}
+                  aria-describedby="mode-ligne-description"
+                  style={{ '--art-pos': '50% 24%' }}
+                  href={`${import.meta.env.BASE_URL}jeu/sablier-de-bab-el/defi`}
+                  onClick={() => play('select')}
+                >
+                  <img className="rpg-mode-carte__art" src={cardArt('bouchra-guerriere-des-cretes')} alt="" aria-hidden="true" />
+                  <span className="rpg-mode-carte__texte rpg-menu-button__text">
+                    <span className="rpg-mode-carte__infos">
+                      <strong>
+                        PvP · {onlineText.onlineDuel}
+                        {isOnlineModeEnabled() && <span className="rpg-menu-button__live" aria-hidden="true" />}
+                      </strong>
+                      <span id="mode-ligne-description" className="rpg-mode-carte__description">{isOnlineModeEnabled() ? 'Les règles de Conquête · contre un joueur' : 'Bientôt disponible · règles de Conquête'}</span>
+                    </span>
+                    <span className="rpg-mode-carte__jouer" aria-hidden="true">Jouer <span>→</span></span>
+                  </span>
+                </a>
+                <button
+                  type="button"
+                  className="rpg-mode-carte rpg-menu-button rpg-menu-button--conquete"
+                  aria-label="Jouer en Conquête"
+                  aria-describedby="mode-conquete-description"
+                  style={{ '--art-pos': '50% 30%' }}
+                  onClick={() => { play('select'); onChangeScreen('tours'); }}
+                >
+                  <img className="rpg-mode-carte__art" src={cardArt('tour-des-tenebres')} alt="" aria-hidden="true" />
+                  <span className="rpg-mode-carte__texte rpg-menu-button__text">
+                    <span className="rpg-mode-carte__infos">
+                      <strong>Conquête</strong>
+                      <span id="mode-conquete-description" className="rpg-mode-carte__description">Gravissez les tours · {indicationsModes.conquete}</span>
+                    </span>
+                    <span className="rpg-mode-carte__jouer" aria-hidden="true">Jouer <span>→</span></span>
+                  </span>
+                </button>
+              </div>
+            </section>
+
             {/* Les décors remplissent la vitrine ; paquets et textes restent dans des calques indépendants pour tous les ratios. */}
             <section className="rpg-mode-menu__hero" data-motion-reduced={animReduite ? 'true' : undefined} data-offre-visible={offreActive && diapoAffichee === RPG_OFFRE_DIAPO ? 'true' : undefined} data-promo-visible={promoAffichee ? 'true' : undefined}>
               <div className={`rpg-mode-menu__diaporama${offreActive ? ' has-offre' : ''}`}>
@@ -5637,69 +5679,6 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
               <div className="rpg-mode-menu__hero-glow" aria-hidden="true" />
             </section>
 
-            {/* Colonne gauche : les trois modes de jeu empilés l'un au-dessus
-                de l'autre en largeur, chacun illustré d'une miniature et doté
-                d'un appel à jouer. Toute la bannière reste cliquable. */}
-            <section className="rpg-mode-menu__modes-col" aria-label="Modes de jeu">
-              <div className="rpg-dashboard-section-title"><span>Choisissez votre aventure</span><small>Modes de jeu</small></div>
-              <div className="rpg-mode-menu__hero-actions">
-                <button
-                  type="button"
-                  className="rpg-mode-carte rpg-menu-button rpg-menu-button--primary rpg-menu-button--histoire"
-                  aria-label={indicationsModes.reprendreHistoire ? 'Reprendre le duel de campagne' : 'Jouer au mode histoire'}
-                  aria-describedby="mode-histoire-description"
-                  style={{ '--art-pos': '50% 20%' }}
-                  onClick={() => { play('select'); onContinueRecit?.(); }}
-                >
-                  <img className="rpg-mode-carte__art" src={cardArt('salem')} alt="" aria-hidden="true" />
-                  <span className="rpg-mode-carte__texte rpg-menu-button__text">
-                    <span className="rpg-mode-carte__infos">
-                      <strong>Mode histoire</strong>
-                      <span id="mode-histoire-description" className="rpg-mode-carte__description">Vivez l’aventure solo · {indicationsModes.histoire}</span>
-                    </span>
-                    <span className="rpg-mode-carte__jouer" aria-hidden="true">{indicationsModes.reprendreHistoire ? 'Reprendre' : 'Jouer'} <span>→</span></span>
-                  </span>
-                </button>
-                <a
-                  className={`rpg-mode-carte rpg-menu-button rpg-menu-button--en-ligne${!isOnlineModeEnabled() ? ' is-locked' : ''}`}
-                  aria-label={onlineText.playDuel}
-                  aria-describedby="mode-ligne-description"
-                  style={{ '--art-pos': '50% 24%' }}
-                  href={`${import.meta.env.BASE_URL}jeu/sablier-de-bab-el/defi`}
-                  onClick={() => play('select')}
-                >
-                  <img className="rpg-mode-carte__art" src={cardArt('bouchra-guerriere-des-cretes')} alt="" aria-hidden="true" />
-                  <span className="rpg-mode-carte__texte rpg-menu-button__text">
-                    <span className="rpg-mode-carte__infos">
-                      <strong>
-                        PvP · {onlineText.onlineDuel}
-                        {isOnlineModeEnabled() && <span className="rpg-menu-button__live" aria-hidden="true" />}
-                      </strong>
-                      <span id="mode-ligne-description" className="rpg-mode-carte__description">{isOnlineModeEnabled() ? 'Les règles de Conquête · contre un joueur' : 'Bientôt disponible · règles de Conquête'}</span>
-                    </span>
-                    <span className="rpg-mode-carte__jouer" aria-hidden="true">Jouer <span>→</span></span>
-                  </span>
-                </a>
-                <button
-                  type="button"
-                  className="rpg-mode-carte rpg-menu-button rpg-menu-button--conquete"
-                  aria-label="Jouer en Conquête"
-                  aria-describedby="mode-conquete-description"
-                  style={{ '--art-pos': '50% 30%' }}
-                  onClick={() => { play('select'); onChangeScreen('tours'); }}
-                >
-                  <img className="rpg-mode-carte__art" src={cardArt('tour-des-tenebres')} alt="" aria-hidden="true" />
-                  <span className="rpg-mode-carte__texte rpg-menu-button__text">
-                    <span className="rpg-mode-carte__infos">
-                      <strong>Conquête</strong>
-                      <span id="mode-conquete-description" className="rpg-mode-carte__description">Gravissez les tours · {indicationsModes.conquete}</span>
-                    </span>
-                    <span className="rpg-mode-carte__jouer" aria-hidden="true">Jouer <span>→</span></span>
-                  </span>
-                </button>
-              </div>
-            </section>
-
             <RpgAccueilRaccourcis onNavigate={(destination) => { play('menu'); onChangeScreen(destination); }} />
 
             {/* Rampe inférieure sur toute la largeur : les quêtes du jour et
@@ -5718,7 +5697,8 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
             />
           </main>
         ) : screen === 'tours' ? (
-          <main className="rpg-mode-menu__play rpg-mode-menu__play--full rpg-story rpg-story--solo" ref={libreRef} aria-label="Conquête — les Tours de Bab El">
+          <main className="rpg-mode-menu__play rpg-mode-menu__play--full rpg-story rpg-story--solo" ref={libreRef} aria-label="Conquête — l’Atlas des douze seuils">
+            <RpgConqueteRecit progression={progressionHistoire} onLireScene={onLireSceneConquete} sauvegardeOk={sauvegardeHistoireOk} />
             {tourLibreOuverteId ? (
               <div className="rpg-story__detail">
                 <button type="button" className="rpg-story__back" onClick={() => { play('menu'); setTourLibreOuverteId(null); }}>
@@ -5849,25 +5829,25 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
               <section className="rpg-free-tours rpg-free-tours--atlas">
                 <header className="rpg-free-tours__heading">
                   <div>
-                    <span className="rpg-mode-menu__eyebrow">CONQUÊTE · LES TOURS DE BAB EL</span>
-                    <h2>Gravissez les tours de Bab El.</h2>
-                    <p className="rpg-conquete-intro">Choisissez votre défi, terrassez ses gardiens et remportez le butin du sommet.</p>
+                  <span className="rpg-mode-menu__eyebrow">CONQUÊTE · LES MARCHES DE VEYRA</span>
+                  <h2>Parcourez l’Atlas des douze seuils.</h2>
+                  <p className="rpg-conquete-intro">Douze tours, cinquante-cinq étages et une chronique qui se révèle à mesure que vous les conquérez.</p>
                   </div>
-                  {!confirmerResetHistoire && (
+                  {!confirmerResetConquete && (
                     <button
                       type="button"
                       className="rpg-story__reset"
-                      onClick={() => { play('menu'); setErreurResetHistoire(false); setConfirmerResetHistoire(true); }}
+                      onClick={() => { play('menu'); setErreurResetConquete(false); setConfirmerResetConquete(true); }}
                     >
                       Effacer la progression
                     </button>
                   )}
                 </header>
-                {confirmerResetHistoire && <div className="rpg-story__reset-confirm" role="group" aria-label="Confirmer l’effacement de la progression">
-                  {erreurResetHistoire && <p role="status">La progression n’a pas été effacée : impossible de conserver vos cartes sur cet appareil. Libérez de l’espace avant de réessayer.</p>}
-                  <p>Effacer les victoires d’étages sur cet appareil ? Les étages seront verrouillés de nouveau. Vos cartes et decks seront conservés.</p>
-                  <button type="button" className="rpg-narrative-button" onClick={() => { play('annuler'); const ok = onResetHistoire(); setErreurResetHistoire(!ok); if (ok) setConfirmerResetHistoire(false); }}>Confirmer l’effacement</button>
-                  <button type="button" className="rpg-narrative-button rpg-narrative-button--quiet" onClick={() => setConfirmerResetHistoire(false)}>Annuler</button>
+                {confirmerResetConquete && <div className="rpg-story__reset-confirm" role="group" aria-label="Confirmer l’effacement de la progression">
+                  {erreurResetConquete && <p role="status">La progression n’a pas été effacée : impossible de conserver vos cartes sur cet appareil. Libérez de l’espace avant de réessayer.</p>}
+                  <p>Effacer les victoires d’étage et la chronique de la Conquête sur cet appareil ? Les tours seront verrouillées de nouveau ; vos cartes et decks seront conservés.</p>
+                  <button type="button" className="rpg-narrative-button" onClick={() => { play('annuler'); const ok = onResetConquete(); setErreurResetConquete(!ok); if (ok) setConfirmerResetConquete(false); }}>Confirmer l’effacement</button>
+                  <button type="button" className="rpg-narrative-button rpg-narrative-button--quiet" onClick={() => setConfirmerResetConquete(false)}>Annuler</button>
                 </div>}
                 <RpgConqueteCarte
                   pleinEcran={cartePleinEcran}
@@ -5886,37 +5866,6 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                 </div>
               </section>
             )}
-          </main>
-        ) : screen === 'histoire' ? (
-          <main ref={storyRef} className="rpg-story" aria-label="Mode Histoire — La Dernière Liste">
-            <RpgStoryCampaign
-              recit={progressionHistoire.recit}
-              etagesVaincus={progressionHistoire.etagesVaincus}
-              cardArt={cardArt}
-              onContinue={onContinueRecit}
-              onJournal={onJournalRecit}
-              onRestart={onRestartRecit}
-              sauvegardeOk={sauvegardeHistoireOk}
-              duelEnCours={duelEnCours} campagneEnCours={campagneEnCours}
-            >
-            <div className="rpg-story__footer">
-              {!confirmerResetHistoire && (
-                <button
-                  type="button"
-                  className="rpg-story__reset"
-                  onClick={() => { play('menu'); setErreurResetHistoire(false); setConfirmerResetHistoire(true); }}
-                >
-                  Effacer la progression
-                </button>
-              )}
-              {confirmerResetHistoire && <div className="rpg-story__reset-confirm" role="group" aria-label="Confirmer l’effacement de la progression">
-                {erreurResetHistoire && <p role="status">La progression n’a pas été effacée : impossible de conserver vos cartes sur cet appareil. Libérez de l’espace avant de réessayer.</p>}
-                <p>Effacer le récit et les victoires sur cet appareil ? Les étages seront verrouillés de nouveau. Vos cartes et decks seront conservés.</p>
-                <button type="button" className="rpg-narrative-button" onClick={() => { play('annuler'); const ok = onResetHistoire(); setErreurResetHistoire(!ok); if (ok) setConfirmerResetHistoire(false); }}>Confirmer l’effacement</button>
-                <button type="button" className="rpg-narrative-button rpg-narrative-button--quiet" onClick={() => setConfirmerResetHistoire(false)}>Annuler</button>
-              </div>}
-            </div>
-            </RpgStoryCampaign>
           </main>
         ) : screen === 'decks' ? (atelier ? (
           <main className="rpg-deck-catalog rpg-deck-catalog--atelier" aria-label="Atelier de deck">
@@ -6984,7 +6933,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const pvpSeqAppliqueRef = useRef(null);
   const pvpHorlogeExpireeRef = useRef(null);
   const [confirmerAbandonPvp, setConfirmerAbandonPvp] = useState(false);
-  const [ecran, setEcran] = useState(() => (pvp ? 'partie' : 'jouer'));
+  const [ecran, setEcranBrut] = useState(() => (pvp ? 'partie' : 'jouer'));
+  const setEcran = useCallback((destination) => setEcranBrut((courant) => (
+    normaliserEcranJeu(typeof destination === 'function' ? destination(courant) : destination)
+  )), []);
   const selectionAscension = useReserveAscension();
   const reserveAscensionOuverte = selectionAscension.cote;
   const ouvrirReserveAscension = (cote, bouton) => selectionAscension.ouvrir(duelRef.current, cote, bouton);
@@ -7000,10 +6952,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     ecranPrecedentRef.current = ecran;
   }, [ecran]);
   const duelRef = useRef(null);
-  // D'où vient-on quand le seuil de Bab El s'ouvre ? « Plus tard » rend cet
-  // écran-là : le joueur repart d'où il a lancé le mode Histoire (Jouer, le
-  // plus souvent), pas d'un menu qu'il n'a pas demandé.
-  const seuilHistoireVenuDe = useRef('jouer');
   // Seul le guide porte encore du foil : pas de suivi global dans les menus
   // et catalogues lorsque leurs aperçus statiques sont ouverts.
   useLumiereCartes(ecran === 'guide');
@@ -7266,22 +7214,20 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [modePvp, pvp?.seq, pvp?.statut, pvp?.vue]);
 
-  // Un résultat est traité UNE fois par session. Le récit et la victoire sont
-  // sauvegardés atomiquement avant d'afficher l'après-duel ; la collection garde
-  // son chemin habituel. Un duel libre n'avance jamais le récit par accident.
+  // Une victoire d'étage est traitée UNE fois par session. Les étages sont
+  // sauvegardés avant l'après-duel ; la chronique reste une lecture séparée dans
+  // l'Atlas et ne s'avance jamais au simple résultat d'un combat.
   useEffect(() => {
     const duelCourant = duelRef.current;
     if (!duelCourant || !histoireEtageId || rpgVainqueur(duelCourant) !== 'joueur') return;
     const session = sessionDuelRef.current;
     if (histoireVictoireMarqueeRef.current === session) return;
     histoireVictoireMarqueeRef.current = session;
-    const contexte = campagneDuelRef.current;
-    const campagne = contexte?.session === session && contexte.etageId === histoireEtageId;
     // Le premier déblayage est celui qui paie : l'état de la tour est lu AVANT
     // `enregistrerVictoire`, sinon tout étage paraîtrait déjà conquis.
     const premiere = !etageEstVaincu(progressionHistoireRef.current, histoireEtageId);
     const tourId = etageHistoireParId(histoireEtageId)?.tour?.id ?? null;
-    const maj = enregistrerVictoire(histoireEtageId, campagne ? contexte.curseur : null);
+    const maj = enregistrerVictoire(histoireEtageId);
     // Depuis le Souk (dossier 13), une victoire ne donne plus de cartes : elle
     // **ouvre** celles de l'étage au Souk — et elle paie (50 ◈ au premier
     // déblayage, 10 ◈ au rejeu). Les deux événements du contrat font avancer
@@ -7293,7 +7239,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     const sommet = tourId ? resumeTourHistoire(tourId, maj) : null;
     const tourComplete = Boolean(sommet && sommet.total > 0 && sommet.vaincus >= sommet.total);
     noterVictoireEtage(histoireEtageId, maj);
-    const paiement = noterEvenementDuel({ type: 'duel-gagne', mode: 'histoire', etageId: histoireEtageId, tourId, premiere, tourComplete });
+    const paiement = noterEvenementDuel({ type: 'duel-gagne', mode: 'tours', etageId: histoireEtageId, tourId, premiere, tourComplete });
     if (paiement?.gain || paiement?.xp) {
       setAnnonceGain({
         session,
@@ -7306,16 +7252,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       });
     }
     if (premiere) noterEvenementDuel({ type: 'etage-deblaye', etageId: histoireEtageId, tourId, premiere: true });
-    if (campagne) {
-      annulerMinuteriesDuTour();
-      sessionDuelRef.current += 1;
-      campagneDuelRef.current = null;
-      duelRef.current = null;
-      setHistoireEtageId(null);
-      // Au menu, une victoire arrivée juste après le clic reste sauvegardée
-      // sans arracher au joueur l'écran qu'il est en train de consulter.
-      setEcran((courant) => courant === 'partie' ? 'recit' : courant);
-    }
   });
   // Un **duel libre** gagné paie 8 ◈ — une fois par session, comme les étages :
   // « Nouvelle partie » incrémente la session, et le duel suivant sera compté.
@@ -7418,8 +7354,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   }, [ecran]);
   const {
     progression: progressionHistoire, progressionRef: progressionHistoireRef,
-    sauvegardeOk: sauvegardeHistoireOk, statutSync: statutSyncHistoire, ouvrirRecit, agirRecit,
-    enregistrerVictoire, recommencerRecit, effacerProgression,
+    sauvegardeOk: sauvegardeHistoireOk, statutSync: statutSyncHistoire,
+    enregistrerVictoire, enregistrerFragmentConquete, effacerProgression,
   } = useRpgStory();
   // La bourse du Souk (dossier 13, lot 2) : les gestes du duel l'alimentent par
   // `noterEvenementDuel`, le solde et les quêtes du jour en sortent. Aucun écran
@@ -7521,7 +7457,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const libreVictoireMarqueeRef = useRef(null);
   // Dégâts cumulés annoncés au Souk pour le duel en cours (voir l'effet dédié).
   const degatsSorcierRef = useRef({ duel: null, annonces: 0 });
-  const campagneDuelRef = useRef(null);
   // Son du jeu : la musique vient de la table (`rpgPlateauMusic.js` /
   // `rpgConqueteMusic.js`) et les bruitages tactiles de `rpgAudio.js`. Les
   // deux lecteurs partagent le même réglage et sont libérés au démontage.
@@ -7633,10 +7568,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     setVolumeMusique((actuel) => (actuel > 0 ? 0 : (dernierVolumeMusiqueRef.current || 1)));
   };
   // La tour de l'étage en cours commande la boucle (null : duel libre).
-  // `bab-el` est le seuil du récit : l'histoire de la cité, pour qui n'a encore
-  // rien vécu de la campagne. Même famille que le récit et le journal — plein
-  // écran, hors duel.
-  const lectureHistoire = ecran === 'recit' || ecran === 'journal' || ecran === 'bab-el';
   useEffect(() => {
     const musiqueTheme = musiqueThemeRef.current;
     if (!musiqueTheme) return;
@@ -8877,10 +8808,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     const adversaireEssai = deckEssai ? adversaireManaEssai(deckEssai) : null;
     const etageId = deckEssai ? null : options.etageId !== undefined ? options.etageId : histoireEtageId;
     const etageCourant = etageId ? etageHistoireParId(etageId)?.etage ?? null : null;
-    const campagnePrecedente = campagneDuelRef.current;
-    const campagneEffective = options.campagne ?? Boolean(
-      campagnePrecedente && etageId && campagnePrecedente.etageId === etageId,
-    );
     const deckChoisiId = modeTutoriel ? tutoriel.deckId : options.deckId ?? deckSelectionneId;
     // Les leçons prêtent leur deck : il ne dépend pas de la collection du
     // joueur. Le plateau et les couleurs se lisent donc dans le catalogue.
@@ -8917,14 +8844,13 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       variantesFantaisistes: variantesPlateaux,
       plateauChoisi: modeTutoriel ? null : plateauChoisiDuProfil,
     });
-    const plateau = etageCourant && !campagneEffective
-      ? resolutionPlateaux.adversaire.plateau : resolutionPlateaux.joueur.plateau;
+    const plateau = etageCourant ? resolutionPlateaux.adversaire.plateau : resolutionPlateaux.joueur.plateau;
     setPlateauId(plateau.id);
     setPlateauAdverseId(resolutionPlateaux.adversaire.plateau.id);
     // `play()` doit partir directement du geste qui lance le duel : un effet
     // React différé peut être refusé par la politique d'autoplay du navigateur.
     // Toutes les tables ont leur piste — plus d'ambiance de tour pour démarrer
-    // à la place —, donc le duel du récit comme le duel libre lance sa musique ici.
+    // à la place —, donc le duel de Conquête comme le duel libre lance sa musique ici.
     const musiquePlateau = musiquePlateauRef.current;
     musiquePlateau?.setPlateau(plateau.id, { reroll: true });
     if (sonActif && RPG_PLATEAUX_MUSICAUX.has(plateau.id)) {
@@ -8961,10 +8887,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       appliquerManaInitialTutoriel(duelRef.current, tutoriel);
     }
     histoireVictoireMarqueeRef.current = null;
-    campagneDuelRef.current = campagneEffective ? {
-      session: sessionDuelRef.current, etageId,
-      curseur: progressionHistoireRef.current.recit?.curseur ?? campagnePrecedente?.curseur,
-    } : null;
     instantanePiocheRef.current = {
       joueur: { deck: duelRef.current.joueur.deck.length + duelRef.current.joueur.main.length, main: 0 },
       sorcier: { deck: duelRef.current.sorcier.deck.length + duelRef.current.sorcier.main.length, main: 0 },
@@ -9991,20 +9913,16 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     return () => window.removeEventListener('keydown', surRaccourciDuel);
   }, [ecran, apercuAppui, apercuCatalogue, reserveAscensionOuverte, navMenuOuvert, navParametresOuvert, messagerieVoletOuvert, monteeNiveau, phase]);
 
-  const lancerEtagePrepare = (etageId, { campagne = false } = {}) => {
+  const lancerEtagePrepare = (etageId) => {
     try {
       if (!etageEstDebloque(progressionHistoireRef.current, etageId)) {
         window.alert?.(`Étage verrouillé : ${etageId}`);
         return;
       }
-      if (campagne) {
-        const curseur = progressionHistoireRef.current.recit?.curseur;
-        if (curseur?.type !== 'duel' || curseur.etageId !== etageId) return;
-      }
       unlockSfx();
       jouerSfx('select');
       setHistoireEtageId(etageId);
-      nouvellePartie({ etageId, campagne });
+      nouvellePartie({ etageId });
       reprendrePartie();
       // Le son a déjà été déverrouillé dans le geste de choix, avant le
       // chargement. On réveille ici le contexte s'il a été suspendu depuis.
@@ -10017,17 +9935,13 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
 
   // Seuls les lancements explicites passent par cette préparation. Les
   // règles de duel, de victoire et d'automatisation restent inchangées.
-  const demarrerEtage = (etageId, { campagne = false } = {}) => {
+  const demarrerEtage = (etageId) => {
     if (preparationEtageRef.current) return; // Double clic : un seul délai/duel.
     const fiche = etageHistoireParId(etageId);
     if (!fiche || !etageEstDebloque(progressionHistoireRef.current, etageId)) return;
-    if (campagne) {
-      const curseur = progressionHistoireRef.current.recit?.curseur;
-      if (curseur?.type !== 'duel' || curseur.etageId !== etageId) return;
-    }
     unlockSfx(); // Déverrouillage audio dans le geste utilisateur, avant le délai.
     sfxRef.current?.unlock();
-    const demande = { ...fiche, campagne, ecran };
+    const demande = { ...fiche, ecran };
     preparationEtageRef.current = demande;
     setPreparationEtage(demande);
   };
@@ -10035,8 +9949,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     if (preparationEtageRef.current !== demande) return;
     preparationEtageRef.current = null;
     setPreparationEtage(null);
-    // Le lanceur relit les verrous et le récit après les trois secondes.
-    lancerEtagePrepare(demande.etage.id, { campagne: demande.campagne });
+    // Le lanceur relit le verrou après les trois secondes.
+    lancerEtagePrepare(demande.etage.id);
   };
 
   const demarrerPartie = (deckId) => {
@@ -10069,12 +9983,11 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     sfxRef.current?.unlock();
   };
 
-  // Le lecteur ne laisse ni ancien tour adverse, ni sort en vol s'exécuter
-  // derrière une scène. Le plateau n'est pas une sauvegarde du récit.
+  // Quitter un tutoriel ne laisse ni tour adverse, ni sort en vol s'exécuter
+  // derrière le menu. L'état du duel n'est pas une progression de Conquête.
   const libererDuelPourLecture = () => {
     sessionDuelRef.current += 1;
     annulerMinuteriesDuTour();
-    campagneDuelRef.current = null;
     duelRef.current = null;
     actionVolRef.current = null;
     if (timerVolRef.current) window.clearTimeout(timerVolRef.current);
@@ -10101,53 +10014,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     setApercuSurvol(null);
     setApercuAppui(null);
   };
-  const sonLecture = () => {
-    unlockSfx();
-    if (sonActif) void musiqueThemeRef.current?.start();
-  };
-  // Un nouveau joueur n'a ni récit en cours ni étage déblayé. Rien n'est écrit
-  // pour s'en souvenir : « nouveau » se **lit** dans la progression, donc
-  // commencer la campagne suffit à ne plus l'être — et revenir en arrière sans
-  // commencer ramène le seuil la fois suivante.
-  const nouveauJoueurHistoire = !progressionHistoire?.recit
-    && (progressionHistoire?.etagesVaincus?.length ?? 0) === 0;
-  const continuerCampagne = () => {
-    // Un duel encore en mémoire se reprend normalement depuis le menu.
-    if (campagneDuelRef.current?.session === sessionDuelRef.current
-      && duelRef.current && !rpgVainqueur(duelRef.current)) {
-      reprendrePartie();
-      return;
-    }
-    libererDuelPourLecture();
-    if (nouveauJoueurHistoire) {
-      // L'histoire de Bab El d'abord : c'est ici qu'elle sert, pas sur Jouer.
-      seuilHistoireVenuDe.current = ecran;
-      sonLecture();
-      setEcran('bab-el');
-      return;
-    }
-    ouvrirRecit();
-    sonLecture();
-    setEcran('recit');
-  };
-  /** Le seuil est franchi : le récit naît, et la première scène enchaîne. */
-  const commencerCampagne = () => {
-    ouvrirRecit();
-    sonLecture();
-    setEcran('recit');
-  };
-  const ouvrirJournal = () => {
-    libererDuelPourLecture();
-    sonLecture();
-    setEcran('journal');
-  };
-  const nouveauRecit = () => {
-    libererDuelPourLecture();
-    recommencerRecit();
-    sonLecture();
-    setEcran('recit');
-  };
-
   // Les hooks doivent aussi être appelés depuis les menus et le MOBA : la
   // transition vers la table ne doit pas changer leur nombre. Un retour peut
   // interrompre le tour et attendre une cible dès que la table est affichée.
@@ -10186,69 +10052,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     minuterieAttaqueAutoRef.current = null;
   }, []);
 
-  if (lectureHistoire) {
-    const decksJouablesHistoire = decksTous.filter((deck) => deckSeJoue(deck, collection, exemplaires));
-    const deckActifHistoire = decksJouablesHistoire.find((deck) => deck.id === deckSelectionneId)
-      ?? decksJouablesHistoire[0]
-      ?? deckParDefaut(decksMaison, collection, exemplaires);
-    return (
-      <div ref={shellRef} className={`rpg-battle rpg-battle--menu${pleinEcran ? ' is-immersive' : ''}`} data-scene={ecran} onPointerDown={demarrerAppuiLongCarte} onContextMenu={surMenuContextuel}>
-        <EffetsSprite />
-        <RpgChargementEtage demande={preparationEtage} onPret={terminerPreparationEtage} onAnnuler={annulerPreparationEtage} />
-        {ecran === 'bab-el' ? (
-          <RpgStoryBabEl
-            onCommencer={commencerCampagne}
-            onPlusTard={() => setEcran(seuilHistoireVenuDe.current)}
-            onPlaySfx={jouerSfx}
-          />
-        ) : ecran === 'journal' ? (
-          <RpgStoryJournal recit={progressionHistoire.recit} cardArt={cardArt}
-            onExit={() => setEcran('histoire')} onContinue={continuerCampagne}
-            sauvegardeOk={sauvegardeHistoireOk} sonActif={sonActif} onToggleSound={basculerSon} />
-        ) : (
-          <RpgStoryScene recit={progressionHistoire.recit} etagesVaincus={progressionHistoire.etagesVaincus}
-            deckNom={deckActifHistoire?.name ?? deckActifHistoire?.nom ?? 'Aucun deck jouable'}
-            deckActifId={deckActifHistoire?.id ?? null}
-            decksJouables={decksJouablesHistoire}
-            onSelectDeck={choisirDeck}
-            cardArt={cardArt} onEvent={agirRecit} onStartDuel={(id) => demarrerEtage(id, { campagne: true })}
-            onExit={() => setEcran('histoire')} onJournal={ouvrirJournal}
-            sauvegardeOk={sauvegardeHistoireOk} sonActif={sonActif} onToggleSound={basculerSon}
-            onSfx={jouerSfx} />
-        )}
-        <MonteeDeNiveau
-          montee={monteeNiveau}
-          profil={profilJoueur}
-          cardArt={cardArt}
-          onFermer={fermerMonteeNiveau}
-          onPlaySfx={jouerSfx}
-        />
-        {apercuAppui && <ApercuCarteAppuiLong carte={cardById(apercuAppui)} furieDeclenchee={Boolean(apercuAppuiFurie)} statsFurie={apercuAppuiFurie} entite={apercuAppuiEntite} effetsEpuises={apercuAppuiEffetsEpuises} onFermer={fermerApercuAppui} />}
-        {apercuCatalogue && (
-          <ApercuCarteCatalogue
-            carte={cardById(apercuCatalogue)}
-            armes={cartesDesIds(apercuCatalogueArmes)}
-            prisonniere={apercuCataloguePrisonniere ? cardById(apercuCataloguePrisonniere) : null}
-            furieDeclenchee={Boolean(apercuCatalogueFurie)}
-            statsFurie={apercuCatalogueFurie} entite={apercuCatalogueEntite}
-            effetsEpuises={apercuCatalogueEffetsEpuises}
-            surface={apercuCatalogueSurface}
-            niveau={niveauDuJoueur}
-            portefeuille={portefeuilleSouk}
-            credits={credits}
-            possede={possedeCarte(collection, apercuCatalogue)}
-            onAcheterIllustration={acheterIllustration}
-            onBasculerIllustration={basculerIllustration}
-            onAcheterCarte={ecran === 'catalogue' ? acheterCarteCatalogue : null}
-            onPlaySfx={jouerSfx}
-            clicDroit={apercuCatalogueClicDroit}
-            onFermer={fermerApercuCatalogue}
-          />
-        )}
-      </div>
-    );
-  }
-
   if (ecran === 'moba') {
     return <div ref={shellRef} className={`rpg-battle rpg-battle--moba${pleinEcran ? ' is-immersive' : ''}${rpgAnimationsReduites(animReduite) ? ' is-reduced' : ''}`} style={{ '--rpg-anim-scale': String(vitesseAnim) }} data-scene="moba" data-screen-motion={viewport.mobile ? 'stable' : undefined}>
       <RpgMobaBoard onQuitter={() => setEcran('jouer')} onBackRef={retourMobaRef} decksMaison={decksMaison} rendu={RPG_RENDU_MOBA} onPlaySfx={jouerSfx} onArriveesAudio={jouerArriveesMoba} onPreloadVoice={prechargerVoixCarte}
@@ -10286,7 +10089,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           hasGame={partieReprenable}
           progressionHistoire={progressionHistoire}
           onStartEtage={demarrerEtage}
-          onResetHistoire={() => {
+          onLireSceneConquete={enregistrerFragmentConquete}
+          onResetConquete={() => {
             // Les cartes déjà acquises ne disparaissent pas en réinitialisant
             // les verrous des tours (la collection locale est sinon dérivée).
             if (!sauverCollectionDistante(collection)) return false;
@@ -10294,12 +10098,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
             effacerProgression();
             return true;
           }}
-          onContinueRecit={continuerCampagne}
-          onJournalRecit={ouvrirJournal}
-          onRestartRecit={nouveauRecit}
           sauvegardeHistoireOk={sauvegardeHistoireOk}
-          duelEnCours={partieReprenable}
-          campagneEnCours={Boolean(campagneDuelRef.current)}
           decksMaison={decksMaison}
           collection={collection}
           exemplaires={exemplaires}
@@ -15289,7 +15088,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           {tutorielActif && <span className="rpg-duel-nav__tutorial">PARTIE D’ENTRAÎNEMENT</span>}
           {etageHistoire && (
             <span className="rpg-duel-nav__story">
-              <span className="rpg-duel-nav__story-mode">MODE </span>HISTOIRE<span className="rpg-duel-nav__story-floor"> · {etageHistoire.nom}</span>
+              <span className="rpg-duel-nav__story-mode">CONQUÊTE</span><span className="rpg-duel-nav__story-floor"> · {etageHistoire.nom}</span>
             </span>
           )}
           <div
@@ -15344,7 +15143,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
               </>
             ) : (
               <>
-                <button type="button" onClick={() => { setNavMenuOuvert(false); setNavParametresOuvert(false); setEcran(histoireEtageId ? (campagneDuelRef.current ? 'histoire' : 'tours') : 'jouer'); }}>Menu</button>
+                <button type="button" onClick={() => { setNavMenuOuvert(false); setNavParametresOuvert(false); setEcran(histoireEtageId ? 'tours' : 'jouer'); }}>Menu</button>
                 <button type="button" onClick={() => { setNavMenuOuvert(false); setNavParametresOuvert(false); setEcran('decks'); }}>Deck</button>
                 <button type="button" onClick={() => { setNavMenuOuvert(false); setNavParametresOuvert(false); setEcran('catalogue'); }}>Catalogue</button>
               </>
@@ -16798,8 +16597,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                     ? `${etageHistoire.nom} ne tient plus son palier. La suite de la tour vous attend.`
                     : `${etageHistoire.nom} vous attend au même étage : chaque duel repart à zéro.`
                   : vainqueur === 'joueur'
-                      ? 'Bab El respire : le cycle tient encore un soir.'
-                      : 'Le sable recouvre votre Nom. L’Astrolabe sonne pour quelqu’un d’autre.'}
+                      ? 'Le passage est ouvert : un nouveau trait rejoint votre Atlas.'
+                      : 'Le passage tient encore. Vous pourrez reprendre ce duel quand vous le souhaitez.'}
             </p>
             <details className="rpg-bilan-fin" data-bilan-fin>
               <summary>Voir le bilan du duel</summary>
@@ -16886,10 +16685,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                 </button>
               </div>
             ) : etageHistoire ? (
-              <RpgActionsFinEtage victoire={vainqueur === 'joueur'} suivant={etageSuivant} campagne={Boolean(campagneDuelRef.current)}
+              <RpgActionsFinEtage victoire={vainqueur === 'joueur'} suivant={etageSuivant}
                 onSuivant={() => demarrerEtage(etageSuivant.id)}
-                onRejouer={() => demarrerEtage(etageHistoire.id, { campagne: Boolean(campagneDuelRef.current) })}
-                onRetour={() => setEcran(campagneDuelRef.current ? 'histoire' : 'tours')} />
+                onRejouer={() => demarrerEtage(etageHistoire.id)}
+                onRetour={() => setEcran('tours')} />
             ) : (
               <button type="button" className="rpg-btn rpg-btn--primary" onClick={() => nouvellePartie(duel.modeMana === RPG_MODE_MANA_ESSAI ? { etageId: null, essaiManaId: duel.essaiDeckId } : {})}>
                 {'Nouvelle partie'}

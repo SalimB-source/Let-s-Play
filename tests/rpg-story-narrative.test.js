@@ -7,7 +7,7 @@ import { collectionJoueur } from '../src/games/rpgCollection.js';
 import { RPG_STORY_CAST, RPG_STORY_DECORS, SITUATIONS_POSE_HISTOIRE, ECHELLE_STAND_PLAN_LARGE, personnageEtage, personnageHistoire, portraitHistoire, poseHistoire, situationsPoseHistoire, standHistoire } from '../src/games/rpgStoryCast.js';
 import { RPG_STORY_ACTES, RPG_STORY_ALL_SCENES, RPG_STORY_CAMPAIGN_FLOORS, RPG_STORY_CHOICES, RPG_STORY_REGISTRES, RPG_STORY_SCENES, RPG_STORY_SURVIVANTS, RPG_STORY_LIST_CHOICE, registresDebloques, sceneHistoire, statutSurvivantsHistoire, texteEpilogueActe, texteRegistre, texteReplique } from '../src/games/rpgStoryScenes.js';
 import { acteCourantRecit, etapesRecitHistoire, recitHistoireVide, resumeActesHistoire, normaliserRecitHistoire, transitionRecitHistoire, resumeRecitHistoire } from '../src/games/rpgStoryFlow.js';
-import { RPG_STORY_STORAGE_KEY, RPG_STORY_LEGACY_STORAGE_KEY, abonnerProgressionHistoire, progressionHistoireVide, normaliserProgressionHistoire, marquerEtageVaincu, fusionnerProgressionHistoire, chargerProgressionHistoire, sauverProgressionHistoire, reinitialiserProgressionHistoire } from '../src/games/rpgStory.js';
+import { RPG_STORY_STORAGE_KEY, RPG_STORY_PREVIOUS_STORAGE_KEY, RPG_STORY_LEGACY_STORAGE_KEY, abonnerProgressionHistoire, progressionHistoireVide, normaliserProgressionHistoire, marquerEtageVaincu, marquerSceneConqueteLue, fusionnerProgressionHistoire, chargerProgressionHistoire, sauverProgressionHistoire, reinitialiserProgressionHistoire } from '../src/games/rpgStory.js';
 import { RPG_STORY_TOURS, etageHistoireParId } from '../src/games/rpgStoryTours.js';
 
 function agir(recit, type, extra = {}, victoires = RPG_STORY_CAMPAIGN_FLOORS) {
@@ -358,18 +358,42 @@ test('normalisation : scène inconnue, positions invalides et faux progrès ne c
   assert.deepEqual(bloque.choix, {});
 });
 
-test('migration v1 : toutes les victoires sont gardées, aucun choix ni lecture inventés', () => avecStockage((stockage) => {
+test('migration v1 : les victoires sont gardées et aucune scène n’est inventée', () => avecStockage((stockage) => {
   const ancien = JSON.stringify({ etagesVaincus: ['listes-1', 'souk-1', 'listes-1', 'obsolete'] });
   stockage.set(RPG_STORY_LEGACY_STORAGE_KEY, ancien);
   const migree = chargerProgressionHistoire();
-  assert.deepEqual(migree, { version: 2, etagesVaincus: ['listes-1', 'souk-1'], recit: null });
+  assert.deepEqual(migree, {
+    ...progressionHistoireVide(),
+    etagesVaincus: ['listes-1', 'souk-1'],
+  });
+  assert.equal(migree.recitConquete.scenesVues.length, 0);
   assert.equal(sauverProgressionHistoire(migree), true);
   assert.equal(stockage.get(RPG_STORY_LEGACY_STORAGE_KEY), ancien, 'copie v1 intacte');
   assert.deepEqual(chargerProgressionHistoire(), migree);
 }));
 
-test('une v2 vide valide prime sur v1 ; une v2 illisible utilise le secours v1', () => avecStockage((stockage) => {
-  stockage.set(RPG_STORY_LEGACY_STORAGE_KEY, JSON.stringify({ etagesVaincus: ['listes-1'] }));
+test('migration v2 : l’ancienne campagne reste archivée, sans se convertir en chronique Conquête', () => avecStockage((stockage) => {
+  const recitArchive = jusquAuChoix();
+  const ancien = {
+    version: 2,
+    etagesVaincus: ['listes-1', 'listes-2', 'listes-2'],
+    recit: recitArchive,
+  };
+  stockage.set(RPG_STORY_PREVIOUS_STORAGE_KEY, JSON.stringify(ancien));
+  const migree = chargerProgressionHistoire();
+  assert.equal(migree.version, 3);
+  assert.deepEqual(migree.etagesVaincus, ['listes-1', 'listes-2']);
+  assert.deepEqual(migree.recit, normaliserRecitHistoire(recitArchive, migree.etagesVaincus),
+    'la progression narrative précédente est conservée en archive');
+  assert.deepEqual(migree.recitConquete, progressionHistoireVide().recitConquete,
+    'les victoires déjà acquises ne créent pas de fragments de la nouvelle histoire');
+}));
+
+test('une v3 valide prime sur v2 ; une v3 illisible reprend le secours v2 avant v1', () => avecStockage((stockage) => {
+  stockage.set(RPG_STORY_LEGACY_STORAGE_KEY, JSON.stringify({ etagesVaincus: ['souk-1'] }));
+  stockage.set(RPG_STORY_PREVIOUS_STORAGE_KEY, JSON.stringify({
+    version: 2, etagesVaincus: ['listes-1'], recit: null,
+  }));
   sauverProgressionHistoire(progressionHistoireVide());
   assert.deepEqual(chargerProgressionHistoire(), progressionHistoireVide());
   for (const invalide of ['{corrompu', 'null', '{}', '[]', '"texte"']) {
@@ -392,14 +416,16 @@ test('victoire et scène après-duel reprennent ensemble, puis décision et posi
   assert.deepEqual(chargerProgressionHistoire(), etat);
 }));
 
-test('recommencer le récit préserve victoires et collection ; l’effacement complet enlève les deux clés', () => avecStockage((stockage) => {
+test('réinitialiser la Conquête préserve les cartes et efface les trois générations de sauvegarde', () => avecStockage((stockage) => {
   const ancien = { version: 2, etagesVaincus: ['listes-1', 'listes-2'], recit: jusquAuChoix() };
   const neuf = { ...ancien, recit: recitHistoireVide() };
   assert.deepEqual(collectionJoueur(), collectionJoueur(), 'la collection ignore le récit');
   stockage.set(RPG_STORY_LEGACY_STORAGE_KEY, JSON.stringify(ancien));
+  stockage.set(RPG_STORY_PREVIOUS_STORAGE_KEY, JSON.stringify({ version: 2, etagesVaincus: ['listes-1'] }));
   sauverProgressionHistoire(neuf);
   reinitialiserProgressionHistoire();
   assert.equal(stockage.has(RPG_STORY_STORAGE_KEY), false);
+  assert.equal(stockage.has(RPG_STORY_PREVIOUS_STORAGE_KEY), false);
   assert.equal(stockage.has(RPG_STORY_LEGACY_STORAGE_KEY), false);
   assert.deepEqual(chargerProgressionHistoire(), progressionHistoireVide());
 }));

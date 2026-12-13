@@ -113,11 +113,13 @@ test('accueil mobile : les quêtes deviennent des coffres, et seul un coffre pr�
 
       // Les pastilles de mode changent l'arène et le bouton de jeu.
       const modes = [...container.querySelectorAll('[data-accueil-mode]')];
-      assert.deepEqual(modes.map((m) => m.dataset.accueilMode), ['conquete', 'histoire', 'ligne']);
+      assert.deepEqual(modes.map((m) => m.dataset.accueilMode), ['conquete', 'ligne']);
+      assert.equal(container.querySelector('[data-accueil-mode="histoire"]'), null, 'aucune porte autonome vers l’ancienne campagne');
+      assert.doesNotMatch(container.textContent, /La Dernière Liste|Mode Histoire/);
       assert.equal(container.querySelector('[data-accueil-jouer]').dataset.accueilJouer, 'conquete');
       await act(async () => { modes[1].click(); });
-      assert.equal(container.querySelector('[data-accueil-jouer]').dataset.accueilJouer, 'histoire');
-      assert.equal(container.querySelector('[data-accueil-arene]').dataset.accueilArene, 'histoire');
+      assert.equal(container.querySelector('[data-accueil-jouer]').dataset.accueilJouer, 'ligne');
+      assert.equal(container.querySelector('[data-accueil-arene]').dataset.accueilArene, 'ligne');
 
       // Le gros bouton lance le mode choisi.
       await act(async () => { modes[0].click(); });
@@ -156,7 +158,7 @@ test('au doigt, la page utilise l’accueil PC et un coffre prêt verse ses cré
 
     window.localStorage.clear();
     window.localStorage.setItem('letsplay_sablier_sound_v1', 'off');
-    window.localStorage.setItem(RPG_STORY_STORAGE_KEY, JSON.stringify({ version: 2, etagesVaincus: [], recit: null }));
+    window.localStorage.setItem(RPG_STORY_STORAGE_KEY, JSON.stringify({ version: 3, etagesVaincus: [], recit: null }));
     window.localStorage.setItem(RPG_PROFIL_STORAGE_KEY, JSON.stringify({ version: 1, xp: 0, boostersOfferts: 0 }));
     window.localStorage.setItem(RPG_QUETES_STORAGE_KEY, JSON.stringify(journeeQuetes()));
 
@@ -169,8 +171,12 @@ test('au doigt, la page utilise l’accueil PC et un coffre prêt verse ses cré
     try {
       assert.equal(container.querySelector('.rpg-accueil-mobile'), null);
       assert.ok(container.querySelector('.rpg-mode-menu__play'), 'la vitrine du bureau est présente');
-      assert.ok(container.querySelector('.rpg-mode-menu__play').firstElementChild.classList.contains('rpg-mode-menu__hero'), 'le diaporama est le premier contenu de l’accueil');
-      assert.equal(container.querySelectorAll('.rpg-mode-menu__hero-actions > .rpg-mode-carte').length, 3);
+      const contenuAccueil = container.querySelector('.rpg-mode-menu__play');
+      assert.ok(contenuAccueil.firstElementChild.classList.contains('rpg-dashboard-intro'), 'la présentation du profil ouvre l’accueil');
+      assert.ok(contenuAccueil.children[1].classList.contains('rpg-mode-menu__modes-col'), 'les modes suivent la présentation');
+      assert.ok(contenuAccueil.children[2].classList.contains('rpg-mode-menu__hero'), 'le diaporama suit les modes dans l’ordre de lecture');
+      assert.equal(container.querySelectorAll('.rpg-mode-menu__hero-actions > .rpg-mode-carte').length, 2,
+        'les seules portes de l’accueil sont le PvP et la Conquête');
       assert.equal(container.querySelectorAll('.rpg-quests-jour__bonus').length, 2, 'les boosters des jalons sont annoncés');
       assert.equal(container.querySelectorAll('.rpg-quests-jour [data-coffre-dore]').length, 3, 'seules les trois quêtes utilisent des coffres');
 
@@ -295,7 +301,7 @@ test('accueil PC au doigt : les coffres cycle et semaine gardent leurs boosters'
     const { default: RpgDuelPage } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
     window.localStorage.clear();
     window.localStorage.setItem('letsplay_sablier_sound_v1', 'off');
-    window.localStorage.setItem(RPG_STORY_STORAGE_KEY, JSON.stringify({ version: 2, etagesVaincus: [RPG_STORY_TOURS[0].etages[0].id], recit: null }));
+    window.localStorage.setItem(RPG_STORY_STORAGE_KEY, JSON.stringify({ version: 3, etagesVaincus: [RPG_STORY_TOURS[0].etages[0].id], recit: null }));
     window.localStorage.setItem(RPG_PROFIL_STORAGE_KEY, JSON.stringify({ version: 1, xp: xpTotalDuNiveau(20), boostersOfferts: 19 }));
     window.localStorage.setItem(RPG_QUETES_STORAGE_KEY, JSON.stringify(journeeQuetes({ reclamations: ['creatures-10', 'duels-2', 'duels-3'], serie: 7 })));
     const container = document.createElement('div');

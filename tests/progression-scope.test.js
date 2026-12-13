@@ -34,6 +34,7 @@ import {
   sauverPortefeuille,
 } from '../src/games/rpgCredits.js';
 import {
+  RPG_STORY_PREVIOUS_STORAGE_KEY,
   RPG_STORY_STORAGE_KEY,
   chargerProgressionHistoire,
   marquerEtageVaincu,
@@ -247,14 +248,16 @@ test('sans stockage utilisable, rien ne casse (mode privé, iframe sandboxée)',
   }
 });
 
-test('la clé de progression Histoire reste lisible dans son ancienne version', () => {
+test('la sauvegarde v2 archivée est reprise dans la portée du compte lors de la migration', () => {
   withStockage((donnees) => {
-    // Sauvegarde v2 d'un visiteur, puis connexion : la reprise lit la même clé.
+    // Sauvegarde v2 d'un visiteur, puis connexion : elle reste lisible sous sa clé d'origine.
     const ancienne = { version: 2, etagesVaincus: [SECOND_ETAGE], recit: null };
-    donnees.set(RPG_STORY_STORAGE_KEY, JSON.stringify(ancienne));
+    donnees.set(RPG_STORY_PREVIOUS_STORAGE_KEY, JSON.stringify(ancienne));
     definirProprietaireProgression(COMPTE_A);
     assert.deepEqual(chargerProgressionHistoire().etagesVaincus, [SECOND_ETAGE]);
-    assert.ok(donnees.has(`${RPG_STORY_STORAGE_KEY}:user:${COMPTE_A}`));
+    assert.ok(donnees.has(`${RPG_STORY_PREVIOUS_STORAGE_KEY}:user:${COMPTE_A}`));
+    assert.equal(donnees.has(RPG_STORY_STORAGE_KEY), false,
+      'la lecture seule ne réécrit pas encore la progression v3');
   });
 });
 

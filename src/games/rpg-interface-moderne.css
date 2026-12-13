@@ -60,7 +60,7 @@
 .rpg-dashboard-section-title { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .rpg-dashboard-section-title > span { font-size: 14px; font-weight: 600; }
 .rpg-dashboard-section-title small { color: var(--ui-muted); font-size: 10px; text-transform: uppercase; letter-spacing: .12em; }
-.rpg-battle .rpg-interface--modern.rpg-mode-menu.rpg-mode-menu--jouer .rpg-mode-menu__hero-actions { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(3, minmax(100px, 1fr)); gap: 12px; height: auto; }
+.rpg-battle .rpg-interface--modern.rpg-mode-menu.rpg-mode-menu--jouer .rpg-mode-menu__hero-actions { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(100px, 1fr)); gap: 12px; height: auto; }
 .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__hero-actions > .rpg-mode-carte { min-height: 100px; border-radius: 14px; text-align: start; box-shadow: none !important; }
 .rpg-interface--modern .rpg-mode-carte__art { opacity: .5; object-position: 75% 25%; }
 .rpg-interface--modern .rpg-mode-carte::after { background: linear-gradient(90deg, #111722f5 5%, #111722b0 65%, #11172222); }
@@ -155,7 +155,7 @@
   .rpg-dashboard-intro h2 + p { margin-top: 5px; font-size: 12px; }
   .rpg-battle .rpg-interface--modern.rpg-mode-menu.rpg-mode-menu--jouer .rpg-mode-menu__hero { grid-column: 1; grid-row: 2; height: 100%; min-height: 270px; }
   .rpg-battle .rpg-interface--modern.rpg-mode-menu.rpg-mode-menu--jouer .rpg-mode-menu__modes-col { grid-column: 2; grid-row: 2; }
-  .rpg-battle .rpg-interface--modern.rpg-mode-menu.rpg-mode-menu--jouer .rpg-mode-menu__hero-actions { grid-template-rows: repeat(3, minmax(80px, 1fr)); gap: 8px; }
+  .rpg-battle .rpg-interface--modern.rpg-mode-menu.rpg-mode-menu--jouer .rpg-mode-menu__hero-actions { grid-template-rows: repeat(2, minmax(80px, 1fr)); gap: 8px; }
   .rpg-battle .rpg-interface--modern.rpg-mode-menu .rpg-mode-menu__hero-actions > .rpg-mode-carte { min-height: 80px; }
   .rpg-dashboard-section-title small { display: none; }
   .rpg-dashboard-shortcuts { grid-row: 3; }

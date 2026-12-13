@@ -54,7 +54,7 @@ illustrées ne sont donc pas forcées au détriment des couleurs.
 - Six sorcelleries par départ, quatre par liste thématique.
 - Matériaux d’Ascension doublés, quotas de copies et noyaux tribaux conservés.
 - Quatre sources de remplacement des renforts de campagne adaptées aux
-  nouvelles listes ; les 49 étages et tous les paliers restent valides.
+  nouvelles listes ; les 55 étages de Conquête et tous les paliers restent valides.
 - Aucun deck personnel réécrit, aucune nouvelle version de reset.
 
 ## Vérifications

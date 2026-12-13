@@ -1,11 +1,22 @@
-# 10 — La Dernière Liste : scénario et plan de campagne
+# 10 — La Dernière Liste : archive de scénario et de campagne
 
-> **Campagne étendue : Actes I à VIII, 8 tours, 32 duels et 64 scènes.** Les trois voies du Portail restent des choix intermédiaires ; elles convergent vers les Corsaires, puis le voyage temporel à l’ère Edo (Tour du Soleil rouge) et la conclusion dans la Tour de la Nécropole. Le dossier compte désormais 10 registres.
-> État de réalisation et références de personnages :
-> [`11-bible-visuelle.md`](11-bible-visuelle.md).
-> Conception et intégration au 12 octobre 2026. Ce document adapte l'univers de
-> [`02-histoire.md`](02-histoire.md) au **duel de cartes actuellement jouable**,
-> et non à l'ancien prototype de RPG en équipe.
+> **Archive — cette campagne n’est plus un parcours jouable.** L’accueil ne
+> propose aucune entrée et Conquête ne contient aucun écran autonome pour
+> « La Dernière Liste ». Le parcours solo actuel est la Conquête et sa chronique
+> intégrée, **« L’Atlas des douze seuils »** (voir
+> [`06-mode-histoire.md`](06-mode-histoire.md)).
+>
+> Le contenu ci-dessous est conservé comme archive de conception et pour
+> documenter la compatibilité des anciennes sauvegardes. Les données v1/v2 et
+> l’ancien champ `recit` ne sont pas supprimés par la migration ; ils ne
+> deviennent pas des fragments de l’Atlas.
+>
+> **État historique du document : campagne étendue, Actes I à VIII, 8 tours,
+> 32 duels et 64 scènes.** La conception et l’intégration décrites ici datent
+> du 12 octobre 2026 ; elles ne décrivent pas le parcours actif.
+> Références historiques de personnages : [`11-bible-visuelle.md`](11-bible-visuelle.md).
+> Ce document adapte l’univers de [`02-histoire.md`](02-histoire.md) au duel de
+> cartes, et non à l’ancien prototype de RPG en équipe.
 
 ## 1. L'idée centrale
 
@@ -145,7 +156,7 @@ restent accessibles et les mêmes cartes sont gagnables. Le choix change les
 scènes, les relations et l'épilogue, **pas les PV ni une difficulté invisible**.
 Une relecture depuis le journal ne remplace pas le choix enregistré.
 
-## 5. Ce que le code permet déjà
+## 5. Ce que le code permettait alors (état historique)
 
 | Élément vérifié | Point d'appui |
 | --- | --- |
@@ -165,7 +176,7 @@ Certains passages des anciens documents parlent encore de combats en équipe
 ou de boss en deux manches. Le socle à préserver ici est bien le duel actuel :
 PV pleins et deck complet à chaque étage, aucun report de ressources.
 
-## 6. Implémentation proposée
+## 6. Ancien plan d’implémentation (archivé)
 
 ### A. Des données narratives, séparées des règles de combat
 
@@ -329,7 +340,7 @@ existante sous **« Tours libres »**.
   l'actuelle réinitialisation complète : la collection locale dépend des
   victoires sauvegardées.
 
-## 7. Découpage de réalisation et critères d'acceptation
+## 7. Découpage et critères d'acceptation historiques (non actifs)
 
 ### Lot 1 — Un trajet complet sur le Guetteur
 

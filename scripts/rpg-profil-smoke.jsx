@@ -90,6 +90,8 @@ function Sonde({ surPret, sons, nomCompte = null }) {
 
 const donnee = (selecteur, cle) => document.querySelector(selecteur)?.dataset?.[cle] ?? null;
 const noeud = (selecteur) => document.querySelector(selecteur);
+const svgEmbleme = (element) => element?.querySelector('.rpg-profil__embleme-svg') ?? null;
+const dessinEmbleme = (element) => svgEmbleme(element)?.innerHTML ?? null;
 const nombre = (selecteur, cle) => Number(donnee(selecteur, cle));
 
 export async function checkRpgProfilEcran(assert) {
@@ -118,8 +120,10 @@ export async function checkRpgProfilEcran(assert) {
     assert.match(texte(noeud('[data-profil-xp-reste]')), new RegExp(`^0 / ${seuilDuNiveau(1)} XP$`),
       'la lecture dit ce que la barre a avalé et ce que le palier demande — rien d’autre');
     assert.match(texte(noeud('[data-profil-niveau]')), /^Niveau 1$/, 'le niveau s’écrit en toutes lettres');
-    assert.equal(texte(noeud('.rpg-profil__medaillon')), EMBLEMES[0].glyphe,
-      'le médaillon porte l’emblème du joueur');
+    const iconeInitiale = svgEmbleme(noeud('.rpg-profil__medaillon'));
+    assert.ok(iconeInitiale?.innerHTML.trim(), 'le médaillon porte le dessin vectoriel de l’emblème');
+    assert.equal(iconeInitiale.getAttribute('aria-hidden'), 'true', 'le dessin décoratif est masqué aux lecteurs d’écran');
+    const dessinInitial = iconeInitiale.innerHTML;
     assert.equal(donnee('[data-profil-pseudo]', 'profilPseudo'), 'Gardien de Bab El',
       'sans compte et sans pseudo, la ville nomme le joueur');
 
@@ -132,9 +136,11 @@ export async function checkRpgProfilEcran(assert) {
       assert.equal(noeud(absent), null, `${absent} n’est plus sur la carte`);
     }
     assert.equal(document.querySelectorAll('.rpg-profil__section').length, 0, 'plus aucune section à titre');
-    assert.ok(document.querySelectorAll('[data-profil] *').length < 120,
-      `toute la carte tient en quelques noeuds (${document.querySelectorAll('[data-profil] *').length}) — trois bandeaux de choix compris`);
-    assert.equal(document.querySelectorAll('[data-profil] h3').length, 0, 'et pas un titre de section');
+    assert.ok(document.querySelectorAll('[data-profil] *').length < 150,
+      `la carte reste compacte malgré ses emblèmes vectoriels et ses choix cosmétiques (${document.querySelectorAll('[data-profil] *').length} nœuds)`);
+    assert.equal(document.querySelectorAll('[data-profil] h3').length, 1, 'une seule rubrique de personnalisation est titrée');
+    assert.equal(noeud('[data-profil] h3')?.textContent, 'Personnalisez votre présence',
+      'le titre accessible nomme le panneau de choix sans réintroduire un tableau de bord');
 
     // ── Ce que la carte fait des gains : elle les porte ─────────────────────
     // La piste des gains (les tuiles, les paquets, les rangs) a quitté la carte
@@ -304,7 +310,9 @@ export async function checkRpgProfilEcran(assert) {
     const embleme = EMBLEMES[3];
     await act(async () => noeud(`[data-profil-embleme="${embleme.id}"]`).click());
     assert.equal(bourse.profil.embleme, embleme.id, 'l’emblème choisi est retenu');
-    assert.equal(texte(noeud('.rpg-profil__medaillon')), embleme.glyphe, 'et le médaillon le porte');
+    assert.ok(dessinEmbleme(noeud('.rpg-profil__medaillon')), 'et le médaillon porte son dessin vectoriel');
+    assert.notEqual(dessinEmbleme(noeud('.rpg-profil__medaillon')), dessinInitial,
+      'l’emblème sélectionné remplace le dessin du sablier');
     assert.ok(noeud(`[data-profil-embleme="${embleme.id}"]`).classList.contains('is-choisi'),
       'le bouton choisi se marque');
     assert.equal(
@@ -345,8 +353,10 @@ export async function checkRpgProfilEcran(assert) {
     // Le visage peint, l'emblème ne disparaît pas : il se pose en sceau sur le
     // médaillon. Les deux choix se lisent ensemble, et changer d'emblème change
     // le sceau — c'est ce qui manquait quand l'emblème semblait inerte.
-    assert.equal(texte(noeud('[data-profil-cachet]')), embleme.glyphe, 'le sceau porte l’emblème choisi par-dessus le visage');
+    assert.ok(dessinEmbleme(noeud('[data-profil-cachet]')), 'le sceau porte le dessin vectoriel de l’emblème');
     assert.equal(donnee('[data-profil-cachet]', 'profilCachet'), embleme.id, 'et son identifiant, pour les vérifications');
+    assert.notEqual(dessinEmbleme(noeud('[data-profil-cachet]')), dessinInitial,
+      'le sceau garde l’emblème choisi par-dessus le visage');
     assert.ok(visage.classList.contains('is-choisi'), 'le visage choisi se marque');
     assert.equal(
       [...document.querySelectorAll('[data-profil-avatar]')].filter((bouton) => bouton.classList.contains('is-choisi')).length,
@@ -452,22 +462,23 @@ export async function checkRpgProfilEcran(assert) {
     assert.equal(noeud('[data-profil-pastille]'), null, 'sans palier dû, pas de pastille');
     assert.equal(noeud('[data-profil]'), null, 'l’écran n’est pas encore là');
 
-    // ── La piste des gains est sur Jouer, pas sur la carte ───────────────────
-    // Le menu vient de se monter : on regarde l'écran où l'on décide de sa
-    // soirée, avant même d'ouvrir le profil.
-    assert.ok(noeud('[data-piste]'), 'la piste des gains est sur l’écran Jouer');
-    assert.equal(donnee('[data-piste-rang]', 'pisteRang'), 'lanterne', 'elle nomme le prochain rang');
+    // ── La piste des gains est sur Progression, pas sur la carte ────────────
+    // Le menu vient de se monter : la piste s’ouvre dans son écran dédié,
+    // distinct de la carte de profil.
+    await act(async () => noeud('[data-progression-onglet]').click());
+    assert.ok(noeud('[data-piste]'), 'la piste des gains est sur l’écran Progression');
+    assert.equal(donnee('[data-piste]', 'pisteRang'), 'lanterne', 'elle nomme le prochain rang');
+    assert.match(texte(noeud('[data-piste-accroche]')), /Porteur de lanterne.*niv\. 3/,
+      'la piste écrit le nom et le niveau du prochain rang');
     assert.equal(document.querySelectorAll('[data-palier]').length,
       nombre('[data-piste-paliers]', 'pistePaliers'), 'autant de tuiles qu’elle l’annonce');
     assert.equal(document.querySelectorAll('[data-palier]').length, 10,
       'dix niveaux d’un coup : le rang du niveau 3, puis huit au-delà');
     assert.equal(donnee('[data-palier="2"]', 'palierEtat'), 'courant', 'elle part du niveau relu sur l’appareil');
     assert.equal(noeud('[data-palier="2"]').getAttribute('aria-current'), 'step', 'et le dit');
-    assert.equal(donnee('[data-palier-jalon]', 'palierJalon'), '3', 'le prochain rang est en jalon');
-    // Chaque niveau promet son paquet. Là où c'est tout le gain, la tuile montre
-    // la carte à gagner en miniature et son sachet ; là où un rang ou un
-    // cosmétique occupe la tuile, le sachet se pose en coin — le `::after` de la
-    // feuille de style, que la garde vérifie, et que la classe du palier annonce.
+    assert.equal(donnee('[data-palier="3"]', 'palierGain'), 'rang', 'le niveau 3 porte le prochain rang');
+    // Chaque niveau garde sa récompense visible dans la grille : un paquet,
+    // un rang ou un cosmétique, avec les paliers verrouillés clairement marqués.
     assert.equal(donnee('[data-palier="7"]', 'palierGain'), 'paquet', 'le niveau 7 n’attend qu’un paquet');
     assert.ok(noeud('[data-palier="7"] .rpg-piste__carte'), 'sa tuile montre la carte à gagner en miniature');
     assert.match(noeud('[data-palier="7"] .rpg-piste__carte').style.backgroundImage, /dos-de-carte\.webp/,
@@ -480,25 +491,30 @@ export async function checkRpgProfilEcran(assert) {
     assert.ok(noeud('[data-palier="3"]').classList.contains('rpg-piste__palier--rang'),
       'et porte la classe qui lui pose le sachet en coin');
     assert.equal(document.querySelectorAll('[data-palier]').length,
-      document.querySelectorAll('[data-palier] .rpg-piste__tuile').length, 'chaque palier a sa tuile');
-    // Une colonne par niveau, comme une passe de maîtrise : le repère au-dessus
-    // de celui en cours, la coche sur ceux déjà passés, le cadenas sur ceux à
-    // venir.
-    assert.equal(texte(noeud('[data-palier="2"] .rpg-piste__ici')), 'niveau actuel',
+      document.querySelectorAll('[data-palier] .rpg-piste__tuile-face').length, 'chaque palier a sa tuile de récompense');
+    // Une colonne par niveau : repère au-dessus du niveau en cours, coche sur
+    // les paliers atteints, point de verrou sur les suivants.
+    assert.equal(texte(noeud('[data-palier="2"] .rpg-piste__ici')), 'Niveau actuel',
       'le niveau en cours porte son repère');
     assert.equal(texte(noeud('[data-palier="3"] .rpg-piste__ici')), '', 'et lui seul');
-    assert.equal(document.querySelectorAll('[data-palier] .rpg-piste__coche').length,
-      document.querySelectorAll('[data-palier]').length, 'chaque colonne a sa case de coche');
+    assert.equal(document.querySelectorAll('[data-palier]:not(.is-verrouille) .rpg-piste__coche-svg').length, 2,
+      'les paliers atteints et le niveau courant portent leur coche');
+    assert.equal(document.querySelectorAll('[data-palier].is-verrouille .rpg-piste__point-attente').length, 8,
+      'les niveaux à venir restent visuellement verrouillés');
     assert.equal(noeud('[data-palier="2"] .rpg-piste__verrou'), null, 'un niveau passé n’est pas cadenassé');
     assert.ok(noeud('[data-palier="7"] .rpg-piste__verrou'), 'un niveau à venir porte son cadenas');
-    // Ce qu'il y a à gagner se lit sans deviner : la famille en toutes lettres,
-    // dans sa couleur, puis le nom du gain — et le sachet est un volume de trois
-    // faces, pas une silhouette plate.
-    assert.equal(texte(noeud('[data-palier="7"] .rpg-piste__famille')), 'paquet',
-      'la colonne dit la famille de son gain');
-    assert.equal(texte(noeud('[data-palier="3"] .rpg-piste__famille')), 'rang', 'et chacune la sienne');
-    assert.match(texte(noeud('[data-palier="7"] .rpg-piste__gain-nom')), /paquet du Souk/i,
-      'puis le nom de ce gain');
+    // Le nom du gain est également annoncé au bouton, puis détaillé dans le
+    // panneau accessible lorsque le niveau est sélectionné.
+    assert.match(noeud('[data-palier="7"] .rpg-piste__colonne').getAttribute('aria-label'), /Paquet du Souk/i,
+      'le bouton annonce le paquet du niveau 7');
+    assert.match(noeud('[data-palier="3"] .rpg-piste__colonne').getAttribute('aria-label'), /Rang : Porteur de lanterne/i,
+      'le bouton annonce le prochain rang');
+    await act(async () => noeud('[data-palier="7"] .rpg-piste__colonne').click());
+    assert.ok(noeud('[data-piste-detail="7"] .rpg-piste__detail-chip--paquet'),
+      'la sélection du niveau 7 détaille son paquet');
+    await act(async () => noeud('[data-palier="3"] .rpg-piste__colonne').click());
+    assert.match(texte(noeud('[data-piste-detail="3"] .rpg-piste__detail-chip--rang')), /Porteur de lanterne/,
+      'la sélection du niveau 3 détaille le rang');
     assert.equal(document.querySelectorAll('[data-palier="7"] .rpg-piste__sachet > i').length, 3,
       'le sachet est un volume : trois faces montées');
     assert.equal(noeud('.rpg-flux-menu'), null, 'le décor de Bab El n’est plus posé sur Jouer');
@@ -520,8 +536,10 @@ export async function checkRpgProfilEcran(assert) {
     await act(async () => noeud('[data-profil-avatar="salem"]').click());
     assert.equal(donnee('[data-profil-medaille]', 'profilMedaille'), 'salem',
       'le visage se peint, à travers la page');
-    assert.equal(texte(noeud('[data-profil-cachet]')), EMBLEMES[1].glyphe,
-      'et le sceau garde l’emblème lisible par-dessus le visage');
+    assert.ok(dessinEmbleme(noeud('[data-profil-cachet]')),
+      'le sceau porte le dessin vectoriel lisible par-dessus le visage');
+    assert.equal(donnee('[data-profil-cachet]', 'profilCachet'), 'astre',
+      'le sceau correspond au bon emblème');
     await act(async () => noeud('[data-profil-plateau="erg-du-sahara"]').click());
     assert.ok(noeud('[data-profil-plateau="erg-du-sahara"]').classList.contains('is-choisi'),
       'la table se choisit, à travers la page');
@@ -540,15 +558,19 @@ export async function checkRpgProfilEcran(assert) {
     assert.equal(noeud('[data-profil-onglet] .rpg-mode-menu__profil-embleme').tagName, 'IMG',
       'la vignette y remplace le glyphe');
 
-    // ── Le gain se porte depuis Jouer, et la carte le relit ─────────────────
+    // ── Le gain se porte depuis Progression, et la carte le relit ──────────
     // Au niveau 2 le titre est gagné : sa tuile n'est pas verrouillée, un clic
     // la marque portée, l'appareil l'écrit, et rouvrir le profil l'affiche sous
     // le pseudo — les deux écrans lisent la même sauvegarde.
+    await act(async () => noeud('[data-progression-onglet]').click());
+    assert.ok(noeud('[data-piste]'), 'la piste réapparaît dans son écran Progression');
     assert.equal(noeud('[data-gain-titre="arpenteur"]').getAttribute('aria-disabled'), null,
       'le titre du niveau 2 n’est pas verrouillé sur la piste');
     await act(async () => noeud('[data-gain-titre="arpenteur"]').click());
-    assert.equal(noeud('[data-gain-titre="arpenteur"]').getAttribute('aria-pressed'), 'true',
-      'sa tuile se marque portée');
+    assert.equal(texte(noeud('[data-gain-titre="arpenteur"]')), 'Porté ✓',
+      'le panneau de détail affiche que le titre est porté');
+    assert.ok(noeud('[data-gain-titre="arpenteur"]').classList.contains('is-porte'),
+      'le titre porté reçoit son état visuel');
     const ecritPage = JSON.parse(window.localStorage.getItem(RPG_PROFIL_STORAGE_KEY) ?? 'null');
     assert.equal(ecritPage.titre, 'arpenteur', 'le titre porté s’écrit sur l’appareil');
     assert.equal(ecritPage.xp, xpTotalDuNiveau(2), 'sans toucher à l’XP : un gain se porte, il ne s’achète pas');
@@ -559,32 +581,25 @@ export async function checkRpgProfilEcran(assert) {
     assert.match(texte(noeud('[data-profil-titre]')), /l’Arpenteur/, 'et l’écrit en toutes lettres');
     await act(async () => noeud('[data-profil-retour]').click());
 
-    // ── L'histoire de Bab El : un seuil, pour un nouveau joueur ─────────────
-    // Partie de Jouer, elle attend au lancement du mode Histoire — et seulement
-    // quand rien n'a encore été vécu de la campagne.
-    await act(async () => noeud('.rpg-menu-button--histoire').click());
-    assert.ok(noeud('[data-bab-el]'), 'un nouveau joueur découvre Bab El en lançant le mode Histoire');
-    assert.equal(noeud('[data-scene]')?.dataset.scene, 'bab-el',
-      'c’est un écran de lecture plein écran, de la famille du récit');
-    assert.match(texte(noeud('[data-bab-el]')), /Bab El/, 'la cité est nommée');
-    assert.match(texte(noeud('[data-bab-el]')), /la Liste/, 'et ce que la Chambre des Heures publie aussi');
-    assert.match(texte(noeud('[data-bab-el]')), /Salem/, 'avec celui par qui l’histoire commence');
-    assert.ok(noeud('[data-bab-el-commencer]'), 'il ouvre la campagne');
-    assert.ok(noeud('[data-bab-el-plus-tard]'), 'et il se referme sans rien écrire');
-
-    await act(async () => noeud('[data-bab-el-plus-tard]').click());
-    assert.equal(noeud('[data-bab-el]'), null, '« Plus tard » rend le menu');
-    assert.ok(noeud('[data-profil-onglet]'), 'avec son onglet Profil');
-    assert.equal(window.localStorage.getItem(RPG_STORY_STORAGE_KEY) ?? '', '',
-      'et rien n’est écrit : le seuil reviendra tant que la campagne n’a pas commencé');
-
-    await act(async () => noeud('.rpg-menu-button--histoire').click());
-    assert.ok(noeud('[data-bab-el]'), 'il revient, en effet');
-    await act(async () => noeud('[data-bab-el-commencer]').click());
-    assert.equal(noeud('[data-bab-el]'), null, '« Commencer la campagne » franchit le seuil');
-    assert.equal(noeud('[data-scene]')?.dataset.scene, 'recit', 'et enchaîne sur le récit');
-    assert.ok(window.localStorage.getItem(RPG_STORY_STORAGE_KEY),
-      'la progression est écrite : le seuil ne reviendra plus');
+    // ── La chronique active s’ouvre depuis Conquête, dans l’Atlas ──────────
+    await act(async () => noeud('.rpg-mode-menu__hero-actions .rpg-menu-button--conquete').click());
+    assert.ok(noeud('.rpg-atlas'), 'la carte de Conquête ouvre l’Atlas');
+    const chronique = noeud('[data-conquete-chronique]');
+    assert.ok(chronique, 'la chronique est intégrée au même écran');
+    assert.equal(noeud('.rpg-mode-menu__hero-actions .rpg-menu-button--histoire'), null,
+      'aucune carte autonome « Histoire » n’est proposée');
+    assert.equal(noeud('[data-bab-el]'), null, 'l’ancien écran-seuil Bab El n’est plus monté');
+    assert.equal(noeud('.rpg-narrative'), null, 'le lecteur de campagne archivé ne s’ouvre pas');
+    await act(async () => chronique.querySelector('.rpg-conquete-chronique__prochain button').click());
+    assert.equal(chronique.querySelector('.rpg-conquete-chronique__lecture h3')?.textContent, 'Le trait sans nord',
+      'le premier fragment se lit directement dans l’Atlas');
+    await act(async () => chronique.querySelector('.rpg-conquete-chronique__actions button').click());
+    const progressionConquete = JSON.parse(window.localStorage.getItem(RPG_STORY_STORAGE_KEY));
+    assert.equal(progressionConquete.version, 3, 'la lecture écrit la progression Conquête v3');
+    assert.deepEqual(progressionConquete.etagesVaincus, [], 'lire le fragment ne crée aucune victoire');
+    assert.deepEqual(progressionConquete.recitConquete.scenesVues, ['atlas-01-entree'],
+      'seule la lecture du premier fragment est conservée');
+    assert.equal(progressionConquete.recit, null, 'la nouvelle chronique n’écrit pas dans l’archive historique');
   } finally {
     try { await act(async () => rootPage.unmount()); } catch { /* déjà démonté */ }
     conteneurPage.remove();

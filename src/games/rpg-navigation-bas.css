@@ -257,7 +257,7 @@
   }
   .rpg-battle .rpg-mode-menu--jouer .rpg-mode-menu__hero-actions {
     height: auto;
-    grid-template-rows: repeat(3, minmax(72px, auto));
+    grid-template-rows: repeat(2, minmax(72px, auto));
     gap: 8px;
   }
   .rpg-battle .rpg-mode-menu--jouer .rpg-quests-jour {

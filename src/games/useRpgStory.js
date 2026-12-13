@@ -10,21 +10,15 @@ import { chargerEtatQuetes } from './rpgQuetes.js';
 import { chargerEtatSablier, sauverEtatSablier, programmerSauvegardeSablier } from './rpgSablierRemote.js';
 import { useStatutSyncSablier } from './useStatutSyncSablier.js';
 import {
-  RPG_STORY_LEGACY_STORAGE_KEY,
-  RPG_STORY_STORAGE_KEY,
+  RPG_STORY_STORAGE_KEYS,
   abonnerProgressionHistoire,
   chargerProgressionHistoire,
   marquerEtageVaincu,
+  marquerSceneConqueteLue,
   normaliserProgressionHistoire,
   reinitialiserProgressionHistoire,
   sauverProgressionHistoire,
 } from './rpgStory.js';
-import {
-  acteCourantRecit,
-  recitHistoireVide,
-  transitionRecitHistoire,
-} from './rpgStoryFlow.js';
-import { acteSuivantHistoire } from './rpgStoryScenes.js';
 
 function compteSablierActif() {
   try {
@@ -73,7 +67,7 @@ export function useRpgStory() {
     };
     const desabonner = abonnerProgressionHistoire(synchroniser);
     const surStorage = (event) => {
-      if (!event || !event.key || event.key === RPG_STORY_STORAGE_KEY || event.key === RPG_STORY_LEGACY_STORAGE_KEY) {
+      if (!event || !event.key || RPG_STORY_STORAGE_KEYS.includes(event.key)) {
         synchroniser(chargerProgressionHistoire());
       }
     };
@@ -134,43 +128,17 @@ export function useRpgStory() {
     return apres;
   }, [pousserHistoire]);
 
-  const ouvrirRecit = useCallback(() => modifier((etat) => {
-    if (!etat.recit) return { ...etat, recit: recitHistoireVide() };
-    if (etat.recit.curseur?.type === 'fin') {
-      const suivant = acteSuivantHistoire(acteCourantRecit(etat.recit));
-      if (suivant) {
-        const recit = transitionRecitHistoire(etat.recit, {
-          type: 'ouvrir-acte', curseur: etat.recit.curseur, acteId: suivant.id,
-        }, etat.etagesVaincus);
-        return recit === etat.recit ? etat : { ...etat, recit };
-      }
-    }
-    return etat;
-  }), [modifier]);
+  // Un étage ne modifie que les victoires. L'ancienne campagne est conservée
+  // en archive à la migration, mais ne s'avance plus au terme d'un duel.
+  const enregistrerVictoire = useCallback((etageId) => modifier((etat) => (
+    marquerEtageVaincu(etat, etageId)
+  )), [modifier]);
 
-  const agirRecit = useCallback((evenement) => modifier((etat) => {
-    const recit = transitionRecitHistoire(etat.recit, evenement, etat.etagesVaincus);
-    return recit === etat.recit ? etat : { ...etat, recit };
-  }), [modifier]);
-
-  // Victoire et scène de sortie dans le MÊME objet sauvegardé : fermer la page
-  // ne peut pas conserver l'un sans l'autre. Le caller valide la session du duel.
-  const enregistrerVictoire = useCallback((etageId, curseurCampagne = null) => modifier((etat) => {
-    const maj = marquerEtageVaincu(etat, etageId);
-    const curseurDuel = curseurCampagne
-      ?? (maj.recit?.curseur?.type === 'duel' && maj.recit.curseur.etageId === etageId ? maj.recit.curseur : null);
-    if (!curseurDuel) return maj;
-    const recit = transitionRecitHistoire(maj.recit, {
-      type: 'victoire', etageId, curseur: curseurDuel,
-    }, maj.etagesVaincus);
-    return recit === maj.recit ? maj : { ...maj, recit };
-  }), [modifier]);
-
-  const recommencerRecit = useCallback(() => modifier((etat) => ({
-    ...etat, recit: recitHistoireVide(),
-  })), [modifier]);
+  const enregistrerFragmentConquete = useCallback((sceneId, choixFin = null) => modifier((etat) => (
+    marquerSceneConqueteLue(etat, sceneId, choixFin)
+  )), [modifier]);
 
   const effacerProgression = useCallback(() => modifier(() => reinitialiserProgressionHistoire()), [modifier]);
 
-  return { progression, progressionRef, sauvegardeOk, statutSync, ouvrirRecit, agirRecit, enregistrerVictoire, recommencerRecit, effacerProgression };
+  return { progression, progressionRef, sauvegardeOk, statutSync, enregistrerVictoire, enregistrerFragmentConquete, effacerProgression };
 }

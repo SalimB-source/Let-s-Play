@@ -1,16 +1,16 @@
 # 23 — La Tour Oubliée (le deck secret de l'IA)
 
-**Statut : codée et jouable** dans le Jeu Solo (les Tours de Bab El), après la
-Tour du Sablier renversé — qu'elle ne remplace pas : le Sablier reste la tour
-d'épreuves terminale du récit, l'Oubliée est l'épreuve d'après, celle qui n'est
-écrite nulle part.
+**Statut : codée et jouable** dans la Conquête, après la Tour du Sablier
+renversé — qu'elle ne remplace pas : le Sablier reste l'épreuve terminale avant
+la Tour Oubliée, onzième tour du parcours de 12 tours et 55 étages. La chronique
+intégrée de Conquête révèle un fragment à l’entrée et un au sommet de l’Oubliée.
 
 > La onzième tour de Bab El n'existe pas. Elle n'a jamais existé : la Chambre a
 > effacé son nom du registre, ses gardiens de la Liste, ses cartes du catalogue.
 > Il reste une porte en bas des Tours, un deck que personne ne peut collectionner,
 > et une créature qui attend qu'on se souvienne d'elle.
 
-Ce dossier décrit une tour **post-campagne**, jouée **uniquement par l'IA**, avec
+Ce dossier décrit une tour **post-Sablier** de la Conquête, jouée **uniquement par l'IA**, avec
 un set de cartes **hors catalogue** (invisibles au Souk, à l'atelier de decks, à
 la collection, à l'essai mana et au PvP), une rampe de difficulté qui commence
 équilibrée et finit quasi imbattable, et une **prime de première victoire** de
@@ -31,7 +31,7 @@ tout.
 | Économie | `src/games/rpgCredits.js`, `rpgEvenementsDuel.js` | `GAINS`, `creditsDeVictoire`, `gainsDeTour`, butin de tour payé **une fois** |
 | Hors catalogue | `rpgCards.js` (`RPG_JETON_CARDS`, `CATALOG`) | un précédent existe : les jetons sont peints par `cardById` **sans** entrer dans `RPG_DUEL_CARDS` |
 | Appareil des tours | `rpgStoryTowerModels.js`, `rpgPlateaux.js` | maquette 3D, plateau attitré |
-| Progression | `rpgStory.js` | victoires, récit, fusion entre appareils |
+| Progression | `rpgStory.js` | étages, chronique Conquête, archive de l’ancien récit et fusion entre appareils |
 
 **Le levier central** : `RPG_DUEL_CARDS` est la définition du *catalogue*. Une
 carte peut être connue du moteur (`cardById`, `duelCardById`, `magieById`,
@@ -45,8 +45,9 @@ carte peut être connue du moteur (`cardById`, `duelCardById`, `magieById`,
 - **La Tour Oubliée** se dresse **après** la Tour du Sablier renversé : elle est
   la onzième et dernière carte de la galerie. Elle est **verrouillée** tant que
   les sept maîtres du Sablier ne sont pas vaincus (`deblocage.tour`).
-- Tour **libre** : aucun acte, aucune scène, aucun registre du récit
-  « La Dernière Liste ».
+- La Tour Oubliée n’appartient pas à l’ancienne campagne « La Dernière Liste ».
+  Elle possède deux fragments de la chronique intégrée de Conquête ; elle ne
+  crée ni acte ni progression de campagne autonome.
 - Son identité chromatique est **Ténèbres**, mais une Ténèbres d'une autre
   facture que la Nécropole : ni Égypte, ni pesée des âmes — **l'Encre du
   registre effacé**, les morts sans nom, les crocs, les cauchemars du Maghreb.

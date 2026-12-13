@@ -19,11 +19,12 @@ La dixième tour renverse le principe — et le Sablier avec :
 > le gardien joue **les meilleures cartes de son identité, sans aucun
 > plafond**, avec le cerveau le plus fort du jeu.
 
-La tour est une **tour d'épreuves de la Conquête** : elle n'ajoute ni acte ni
-scène au récit « La Dernière Liste » (`rpgStoryScenes.js` reste à huit actes
-et 32 étages de campagne), mais elle hérite de tout l'appareil des tours
-libres — progression étage par étage, crédits au premier déblayage, butin de
-la tour, maquette 3D, musique d'ambiance, peinture de repli.
+La tour est une **tour d'épreuves de la Conquête**. Elle ne prolonge pas
+l’ancienne campagne archivée « La Dernière Liste » ; la chronique active,
+« L’Atlas des douze seuils », y révèle ses fragments d’entrée et de sommet
+selon la progression des étages. Elle hérite de l'appareil commun des tours —
+progression étage par étage, récompenses, maquette, musique et peinture de repli —
+sans écran de campagne autonome.
 
 ## 2. Les sept étages : un type différent à chaque marche
 

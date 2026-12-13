@@ -116,7 +116,7 @@ test('après « Retour aux tours », un duel terminé ne propose plus de le repr
       window.localStorage.setItem('letsplay_sablier_sound_v1', 'off');
       // Le premier étage de la première tour est ouvert, aucun n'est déblayé.
       window.localStorage.setItem(RPG_STORY_STORAGE_KEY, JSON.stringify({
-        version: 2,
+        version: 3,
         etagesVaincus: [],
         recit: null,
       }));
