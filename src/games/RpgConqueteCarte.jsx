@@ -43,7 +43,7 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
   const ancreZoom = useRef(null), initialisee = useRef(false);
   const [dimensions, setDimensions] = useState({ largeur: 0, hauteur: 0 }), [zoom, setZoom] = useState(1), [liste, setListe] = useState(false);
   const { largeur, hauteur } = dimensions;
-  const minimum = pleinEcran && largeur && hauteur ? Math.min(largeur / RPG_CARTE_LARGEUR, hauteur / RPG_CARTE_HAUTEUR, RPG_CARTE_ZOOM_MAX) : largeur ? Math.min(1, largeur / RPG_CARTE_LARGEUR) : .3;
+  const minimum = RPG_CARTE_ZOOM_MAX;
   const echelleRemplissage = Math.max(largeur / RPG_CARTE_LARGEUR, hauteur / RPG_CARTE_HAUTEUR);
   const zoomRef = useRef(zoom); zoomRef.current = zoom;
   const minimumRef = useRef(minimum); minimumRef.current = minimum;
@@ -93,11 +93,14 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
       viewport.scrollTop = position.y * RPG_CARTE_HAUTEUR * nouvelleEchelle / 100 - viewport.clientHeight / 2 + (terrainRef.current?.offsetTop ?? 0);
     }
   };
+  const defiler = (dx, dy) => {
+    viewportRef.current?.scrollBy?.({ left: dx, top: dy, behavior: rpgAnimationsReduites() ? 'auto' : 'smooth' });
+  };
   useLayoutEffect(() => {
     if (!largeur) return;
     if (!initialisee.current) {
       initialisee.current = true;
-      centrer(active?.tour.id, pleinEcran ? Math.min(RPG_CARTE_ZOOM_MAX, Math.max(.85, echelleRemplissage)) : largeur >= 700 ? minimum : Math.max(minimum, .85));
+      centrer(active?.tour.id, RPG_CARTE_ZOOM_MAX);
     } else if (zoomRef.current < minimum) setZoom(minimum);
   }, [largeur, hauteur, minimum, pleinEcran]);
   useLayoutEffect(() => {
@@ -272,13 +275,13 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
             return <button type="button" key={entree.tour.id} className={`is-${etat}`} aria-pressed={active.tour.id === entree.tour.id} onClick={() => choisir(entree.tour.id, false, true)}><b>{String(i + 1).padStart(2, '0')}</b><span><strong>{entree.tour.nom}</strong><small>{ETATS[etat]} · {entree.resume.vaincus}/{entree.resume.total} étages</small></span><AtlasIcon type={!entree.ouverte ? 'cadenas' : entree.terminee ? 'coche' : 'fleche'} /></button>;
           })}
         </div>}
-        {!liste && <div className="rpg-atlas__zoom" role="group" aria-label="Zoom de la carte">
-          <button type="button" aria-label="Dézoomer la carte" disabled={zoom <= minimum + .001} onClick={() => changerZoom(zoom / 1.2)}><AtlasIcon type="moins" /></button>
-          <output aria-label="Niveau de zoom">{Math.round(zoom * 100)} %</output>
-          <button type="button" aria-label="Zoomer la carte" disabled={zoom >= RPG_CARTE_ZOOM_MAX - .001} onClick={() => changerZoom(zoom * 1.2)}><AtlasIcon type="plus" /></button>
-          <button type="button" aria-label="Voir toute la carte" onClick={() => centrer('tour-du-corbeau', minimum)}><AtlasIcon type="carte" /></button>
+        {!liste && <div className="rpg-atlas__defilements" aria-label="Défilement de la carte">
+          <button type="button" className="rpg-atlas__defilement is-gauche" aria-label="Défiler la carte vers la gauche" onClick={() => defiler(-320, 0)}><AtlasIcon type="fleche" /></button>
+          <button type="button" className="rpg-atlas__defilement is-droite" aria-label="Défiler la carte vers la droite" onClick={() => defiler(320, 0)}><AtlasIcon type="fleche" /></button>
+          <button type="button" className="rpg-atlas__defilement is-haut" aria-label="Défiler la carte vers le haut" onClick={() => defiler(0, -320)}><AtlasIcon type="fleche" /></button>
+          <button type="button" className="rpg-atlas__defilement is-bas" aria-label="Défiler la carte vers le bas" onClick={() => defiler(0, 320)}><AtlasIcon type="fleche" /></button>
         </div>}
-        <p id={aideId} className="rpg-atlas__aide">Glissez pour explorer · Molette, pincement ou + / − pour zoomer · Choisissez une tour</p>
+        <p id={aideId} className="rpg-atlas__aide">Glissez pour explorer · Utilisez les flèches pour déplacer la carte · Choisissez une tour</p>
       </div>
       <aside ref={ficheRef} hidden={pleinEcran && !ficheOuverte} className="rpg-atlas-fiche" aria-label="Tour sélectionnée" style={{ '--lieu-couleur': lieu.couleur }}>
         <div className="rpg-atlas-fiche__region"><span />{lieu.region}</div>
