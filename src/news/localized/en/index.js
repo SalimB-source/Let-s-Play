@@ -211,6 +211,14 @@ export const listings = {
     "category": "FILM & TV · NETFLIX",
     "readTime": "3 MIN READ"
   },
+  "/news/cinema/tantara-netflix-trois-parties-13-decembre": {
+    "title": "TANTARA",
+    "accent": "TWENTY-TWO EPISODES",
+    "dek": "Netflix put the first eight episodes of “Tantara” online on 11 December and will spread all 22 over three Fridays. Song Hye-kyo and Gong Yoo cross twenty years of the Korean entertainment industry.",
+    "imageAlt": "Let’s Play editorial card for “Tantara”: the series title, the line “VINGT-DEUX ÉPISODES” and the three parts of the Netflix schedule.",
+    "category": "CINEMA & SERIES · NETFLIX",
+    "readTime": "4 MIN READ"
+  },
   "/news/cinema/the-altruists-netflix-19-novembre": {
     "title": "THE ALTRUISTS",
     "accent": "A CRYPTO EMPIRE BECOMES DRAMA.",
@@ -459,6 +467,14 @@ export const listings = {
     "category": "GAMING · GRINDING GEAR GAMES",
     "readTime": "4 MIN READ"
   },
+  "/news/pgc-2026-finale-istanbul-13-decembre": {
+    "title": "PUBG PGC",
+    "accent": "SIXTEEN TEAMS, ONE TITLE",
+    "dek": "The PUBG Global Championship final is played this 13 December in Istanbul: sixteen teams, five matches, and $500,000 for the champion. Last day of the tournament, last world title of the year.",
+    "imageAlt": "Let’s Play editorial card for the PUBG Global Championship 2026 final: the title “PGC 2026”, the subtitle “LA FINALE D’ISTANBUL” and three key points — sixteen teams, $1.5 million, final day on 13 December.",
+    "category": "GAMING · ESPORTS",
+    "readTime": "4 MIN READ"
+  },
   "/news/playstation-link-accessoires-tiers-6-decembre": {
     "title": "PLAYSTATION LINK",
     "accent": "THE SOUND OPENS UP.",
@@ -506,6 +522,14 @@ export const listings = {
     "imageAlt": "Thumbnail of the Hollow Knight: Silksong – Sea of Sorrow launch trailer, published by Team Cherry on 27 November 2026. © Team Cherry.",
     "category": "GAMING · HOLLOW KNIGHT: SILKSONG",
     "readTime": "3 MIN READ"
+  },
+  "/news/silver-palace-lancement-mondial-14-decembre": {
+    "title": "SILVER PALACE",
+    "accent": "35 MILLION AHEAD",
+    "dek": "Silver Palace launches on 14 December at 03:00 UTC on PC, PS5, iOS and Android: Elementa’s detective game arrives with 35 million pre-registrations and its milestone rewards unlocked.",
+    "imageAlt": "Let’s Play editorial card for Silver Palace: the game title, the line “LANCEMENT LE 14 DÉCEMBRE” and the 35 million pre-registrations claimed by Elementa.",
+    "category": "GAMING · ELEMENTA",
+    "readTime": "4 MIN READ"
   },
   "/news/skate-fin-des-saisons-0-33-1-1-decembre": {
     "title": "SKATE",
@@ -643,6 +667,14 @@ export const listings = {
     "category": "TECH · GOOGLE NEST",
     "readTime": "3 MIN READ"
   },
+  "/news/tech/gpt-6-3-astra-openai-11-decembre": {
+    "title": "GPT-6.3 ASTRA",
+    "accent": "THE AI SEES MOTION",
+    "dek": "OpenAI released GPT-6.3 Astra on 11 December: the model understands audio and video natively, can work more than twenty-four hours in a row in persistent mode, and keeps its pricing.",
+    "imageAlt": "Let’s Play editorial illustration for GPT-6.3 Astra: a dark card with the model’s name, an acid-green rule and four key points on native audio and video, persistent mode, unchanged pricing and the critical cybersecurity threshold.",
+    "category": "TECH · OPENAI",
+    "readTime": "4 MIN READ"
+  },
   "/news/tech/neuralink-link-essai-pivotal-fda": {
     "title": "NEURALINK",
     "accent": "TRIAL CLEARED.",
@@ -704,6 +736,14 @@ export const listings = {
     "accent": "EIGHT FOR GTA VI TONIGHT",
     "dek": "The Game Awards ceremony takes place tonight in Los Angeles, streamed for the first time on Disney+ and inside Roblox: GTA VI leads with eight nominations, including Game of the Year.",
     "imageAlt": "Official The Game Awards 2026 visual: the gold and blue statuette of a winged warrior stands out against a night skyline of skyscrapers, next to the event logo and the words “December 10”. © The Game Awards.",
+    "category": "GAMING · THE GAME AWARDS",
+    "readTime": "4 MIN READ"
+  },
+  "/news/the-game-awards-2026-palmares-11-decembre": {
+    "title": "THE GAME AWARDS",
+    "accent": "GTA VI, EIGHT TIMES",
+    "dek": "GTA VI took Game of the Year at The Game Awards in the night of 10 to 11 December, and eight trophies in total. Only art direction escaped it, going to the Ocarina of Time remake.",
+    "imageAlt": "Let’s Play editorial card for The Game Awards 2026 results: the title “GTA VI SACRÉ”, the subtitle “HUIT TROPHÉES SUR NEUF” and the categories won by Rockstar’s game.",
     "category": "GAMING · THE GAME AWARDS",
     "readTime": "4 MIN READ"
   },
