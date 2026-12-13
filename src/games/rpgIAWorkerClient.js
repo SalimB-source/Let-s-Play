@@ -13,7 +13,7 @@ export function creerClientIAWorker({
     if (!active()) throw abandon();
     return calculerDecisionIA(demande);
   },
-  delaiMax = 30000,
+  delaiMax = 4000,
 } = {}) {
   let worker = null;
   let indisponible = false;
