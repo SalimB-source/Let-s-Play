@@ -18,8 +18,8 @@ import { JSDOM } from 'jsdom';
 import { dailyStories, dailyNewsListing, dailySeoEntries, editionDate, editionIsoDate } from '../src/news/daily/2026-10-18.js';
 import { dailyStories as cultureTechStories20261029, dailyNewsListing as cultureTechListing20261029, dailySeoEntries as cultureTechSeo20261029 } from '../src/news/daily/2026-10-29-cinema-tech.js';
 import { dailyStories as gamingStories20261029, dailyNewsListing as gamingListing20261029, dailySeoEntries as gamingSeo20261029, editionDate as gamingDate20261029 } from '../src/news/daily/2026-10-29-gaming.js';
-import { dailyStories as currentEditionStories, dailyNewsListing as currentEditionListing, dailySeoEntries as currentEditionSeoEntries, editionDate as currentEditionDate, editionIsoDate as currentEditionIsoDate } from '../src/news/daily/2026-12-10.js';
-import { dailyStories as previousEditionStories, dailySeoEntries as previousEditionSeoEntries, editionDate as previousEditionDate, editionIsoDate as previousEditionIsoDate } from '../src/news/daily/2026-12-09.js';
+import { dailyStories as currentEditionStories, dailyNewsListing as currentEditionListing, dailySeoEntries as currentEditionSeoEntries, editionDate as currentEditionDate, editionIsoDate as currentEditionIsoDate } from '../src/news/daily/2026-12-13.js';
+import { dailyStories as previousEditionStories, dailySeoEntries as previousEditionSeoEntries, editionDate as previousEditionDate, editionIsoDate as previousEditionIsoDate } from '../src/news/daily/2026-12-10.js';
 import { dailyStories as thirdEditionStories } from '../src/news/daily/2026-11-27.js';
 import { dailySeoEntries as generatedDailySeoEntries } from '../src/news/daily/seo-index.js';
 import { dailyStories as dailyStories20261011, dailyNewsListing as dailyNewsListing20261011, dailySeoEntries as dailySeoEntries20261011, editionDate as editionDate20261011, editionIsoDate as editionIsoDate20261011 } from '../src/news/daily/2026-10-11.js';
@@ -126,6 +126,13 @@ const EXPECTED_VIDEOS = {
   'professor-layton-new-world-of-steam-10-decembre': { id: 'wgEG0yOmbLw', channel: 'LEVEL5ch【公式】' },
   'the-game-awards-2026-10-decembre': { id: '2BzzL39yxYU', channel: 'The Game Awards' },
   'cinema/murder-jonbenet-ramsey-netflix-10-decembre': { id: '3cSNBmJxHhg', channel: 'Netflix' },
+  // Édition du 13 décembre 2026 : deux vidéos officielles vérifiées sur oEmbed
+  // le jour de la publication (le flux des Game Awards et la présentation de
+  // Silver Palace), plus la bande-annonce Tantara. Le PGC et OpenAI n'en ont
+  // pas — leurs entrées portent une mention d'absence explicite.
+  'the-game-awards-2026-palmares-11-decembre': { id: '2BzzL39yxYU', channel: 'The Game Awards' },
+  'silver-palace-lancement-mondial-14-decembre': { id: 'HzGn6Ywz0Sk', channel: 'Silver Palace' },
+  'cinema/tantara-netflix-trois-parties-13-decembre': { id: 'jotnnMcKTBU', channel: 'Netflix K-Content' },
 };
 
 // Miniatures : vidéos officielles (i.ytimg.com, via la fabrique du site),

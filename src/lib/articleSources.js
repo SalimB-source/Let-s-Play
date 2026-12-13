@@ -96,6 +96,18 @@ const officialDomains = [
   // du jeu porte le communiqué de date du 25 août et les notes de lancement du
   // 3, 9 et 10 décembre. Boutique officielle de l'éditeur, pas un revendeur.
   'stagetour.com',
+  // PUBG Esports (Krafton), organisateur du PGC, relu pour l'édition du
+  // 13 décembre 2026 : les billets d'organisation portent le format, la
+  // dotation et la liste des seize finalistes — site édité par l'organisateur,
+  // sans contenu utilisateur.
+  'pubgesports.com',
+  // Elementa, éditeur de Silver Palace, relu pour la même édition : le site du
+  // jeu (silverpalace.elementagames.com) porte la date, les plateformes et les
+  // langues ; c'est une page produit, pas une boutique tierce.
+  'elementagames.com',
+  // Netflix (fiche de presse Tantara) est déjà couvert par « netflix.com » et
+  // « about.netflix.com » : le service de presse du diffuseur est édité par lui.
+  'about.netflix.com',
 ];
 
 export function officialSourceUrl(value) {

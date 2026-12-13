@@ -201,6 +201,13 @@ function App() {
             {/* Actus gaming du 05.12.2026 : les trois clés sans préfixe de
                 l'édition du jour reçoivent leur route explicite. L'actu cinéma
                 est servie par /news/cinema/:slug (clé « cinema/gift-… »). */}
+            {/* Actus gaming du 13.12.2026 : les trois clés sans préfixe de
+                l'édition du jour reçoivent leur route explicite. L'actu cinéma
+                est servie par /news/cinema/:slug (clé « cinema/tantara-… »)
+                et l'actu tech par /news/tech/:slug (clé « tech/gpt-6-3-… »). */}
+            <Route path="/news/pgc-2026-finale-istanbul-13-decembre" element={<CurrentNews slug="pgc-2026-finale-istanbul-13-decembre" />} />
+            <Route path="/news/the-game-awards-2026-palmares-11-decembre" element={<CurrentNews slug="the-game-awards-2026-palmares-11-decembre" />} />
+            <Route path="/news/silver-palace-lancement-mondial-14-decembre" element={<CurrentNews slug="silver-palace-lancement-mondial-14-decembre" />} />
             {/* Actus gaming du 09.12.2026 : les deux clés sans préfixe de
                 l'édition du jour reçoivent leur route explicite. L'actu cinéma
                 est servie par /news/cinema/:slug (clé « cinema/maxton-… »)

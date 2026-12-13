@@ -119,6 +119,67 @@ export function trailerWatchUrl(id, playlistId) {
 }
 
 export const articleTrailers = {
+  // ---- Édition du 13 décembre 2026 -----------------------------------------
+  "pgc-2026-finale-istanbul-13-decembre": {
+      "label": "PUBG PGC 2026 · FINALE D’ISTANBUL",
+      "meta": "PUBG ESPORTS · FINALE DU 13 DÉCEMBRE",
+      "items": [],
+      "credit": "Visuel officiel du PUBG Global Championship 2026 publié par PUBG Esports (Krafton). © Krafton Inc. Illustration promotionnelle, pas une capture de notre rédaction.",
+      "pending": "Aucune vidéo officielle du troisième jour de finale n’a été vérifiée comme un flux intégrable à l’heure de publication : PUBG Esports annonce ses diffusions sur son site et sa chaîne YouTube sans vidéo fixe pour la journée du 13. Le visuel illustre donc l’événement, et les matchs se suivent sur les canaux officiels de l’organisateur."
+  },
+  "the-game-awards-2026-palmares-11-decembre": {
+      "label": "THE GAME AWARDS · 10 DÉCEMBRE",
+      "meta": "DIFFUSION OFFICIELLE · 19 H 30 HE",
+      "credit": "Miniature et diffusion officielles : chaîne YouTube de The Game Awards, « THE GAME AWARDS 2026: Official 4K60 Livestream (The Weeknd, The Witcher 4, Lady Gaga + More) », vérifiée le 13 décembre 2026. © The Game Awards. Vidéo de l’organisation, pas une captation de notre rédaction.",
+      "items": [
+          {
+              "id": "2BzzL39yxYU",
+              "kind": "replay",
+              "title": "THE GAME AWARDS 2026: Official 4K60 Livestream (The Weeknd, The Witcher 4, Lady Gaga + More)",
+              "channel": "The Game Awards",
+              "note": "Flux officiel de la cérémonie, publié par l’organisation : la page du lecteur porte les horaires (19 h 30 HE / 16 h 30 PT / 00 h 30 GMT). À la publication, le 13 décembre 2026, la cérémonie a déjà eu lieu : la vidéo sert de rediffusion, pas de compte à rebours.",
+              "verified": "13.12.2026"
+          }
+      ]
+  },
+  "silver-palace-lancement-mondial-14-decembre": {
+      "label": "SILVER PALACE · LANCEMENT MONDIAL",
+      "meta": "ELEMENTA · 14 DÉCEMBRE, 3 H UTC",
+      "credit": "Visuel officiel de Silver Palace publié par Elementa et vidéo de présentation du lancement de l’éditeur. © Elementa. Matériel promotionnel, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "HzGn6Ywz0Sk",
+              "kind": "presentation",
+              "title": "Silver Palace | Official Launch Special Preview",
+              "channel": "Silver Palace",
+              "note": "Présentation de lancement officielle publiée le 5 décembre 2026 par Elementa : elle détaille le contenu de la version 1.0, les récompenses d’ouverture et les collaborations, sans séquence jouée par notre rédaction.",
+              "verified": "13.12.2026"
+          }
+      ]
+  },
+  "cinema/tantara-netflix-trois-parties-13-decembre": {
+      "label": "TANTARA · NETFLIX",
+      "meta": "NETFLIX · VINGT-DEUX ÉPISODES",
+      "credit": "Miniature et bande-annonce officielles : Netflix, « Tantara | Official Trailer | Netflix [ENG SUB] », publiée sur la chaîne Netflix K-Content. © 2026 Netflix. Vidéo promotionnelle, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "jotnnMcKTBU",
+              "kind": "trailer",
+              "title": "Tantara | Official Trailer | Netflix [ENG SUB]",
+              "channel": "Netflix K-Content",
+              "note": "Bande-annonce officielle publiée par Netflix sur sa chaîne de contenus coréens : elle présente Min-ja, Dong-gu et Min-hui ainsi que le calendrier en trois parties, sans extrait de notre rédaction.",
+              "verified": "13.12.2026"
+          }
+      ]
+  },
+  "tech/gpt-6-3-astra-openai-11-decembre": {
+      "label": "GPT-6.3 ASTRA · OPENAI",
+      "meta": "OPENAI · PUBLIÉ LE 11 DÉCEMBRE",
+      "items": [],
+      "credit": "Illustration éditoriale Let’s Play réalisée pour cet article, dans la charte du site. Aucun visuel fourni par OpenAI n’est utilisé.",
+      "pending": "Aucune vidéo officielle n’accompagne la sortie de GPT-6.3 Astra : OpenAI a publié une annonce écrite et une fiche de sûreté, sans démonstration filmée. L’article est donc illustré par une carte éditoriale, pas par une capture du produit."
+  },
+
   // ---- Édition du 10 décembre 2026 -----------------------------------------
   "professor-layton-new-world-of-steam-10-decembre": {
       "label": "PROFESSOR LAYTON · NOUVEAU MONDE À VAPEUR",

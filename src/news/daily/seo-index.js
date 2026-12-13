@@ -1255,5 +1255,45 @@ export const dailySeoEntries = {
     "type": "article",
     "published": "2026-12-10",
     "section": "Actualités tech"
+  },
+  "/news/pgc-2026-finale-istanbul-13-decembre": {
+    "title": "PUBG PGC SEIZE ÉQUIPES, UN TITRE — Let’s Play",
+    "description": "La finale du PUBG Global Championship se joue ce 13 décembre à Istanbul : seize équipes, cinq matchs, et 500 000 dollars pour le champion. Dernier jour du tournoi, dernier titre mondial de l’année.",
+    "image": "news/2026-12-13/pgc-2026-finale-istanbul.jpg",
+    "type": "article",
+    "published": "2026-12-13",
+    "section": "Actualités gaming"
+  },
+  "/news/the-game-awards-2026-palmares-11-decembre": {
+    "title": "THE GAME AWARDS GTA VI, HUIT FOIS — Let’s Play",
+    "description": "GTA VI a remporté le titre de jeu de l’année aux Game Awards, dans la nuit du 10 au 11 décembre, et huit trophées au total. Seule la direction artistique lui a échappé, au profit du remake d’Ocarina of Time.",
+    "image": "news/2026-12-13/the-game-awards-2026-palmares.jpg",
+    "type": "article",
+    "published": "2026-12-13",
+    "section": "Actualités gaming"
+  },
+  "/news/silver-palace-lancement-mondial-14-decembre": {
+    "title": "SILVER PALACE 35 MILLIONS D’AVANCE — Let’s Play",
+    "description": "Silver Palace sort le 14 décembre à 3 h UTC sur PC, PS5, iOS et Android : le jeu de détective d’Elementa arrive avec 35 millions de pré-inscriptions et ses récompenses de palier débloquées.",
+    "image": "news/2026-12-13/silver-palace-lancement.jpg",
+    "type": "article",
+    "published": "2026-12-13",
+    "section": "Actualités gaming"
+  },
+  "/news/cinema/tantara-netflix-trois-parties-13-decembre": {
+    "title": "TANTARA VINGT-DEUX ÉPISODES — Let’s Play",
+    "description": "Netflix a mis en ligne les huit premiers épisodes de « Tantara » le 11 décembre, et étalera les 22 au total sur trois vendredis. Song Hye-kyo et Gong Yoo y traversent vingt ans de l’industrie du spectacle coréenne.",
+    "image": "news/2026-12-13/tantara-netflix.jpg",
+    "type": "article",
+    "published": "2026-12-13",
+    "section": "Actualités cinéma"
+  },
+  "/news/tech/gpt-6-3-astra-openai-11-decembre": {
+    "title": "GPT-6.3 ASTRA L’IA VOIT LE MOUVEMENT — Let’s Play",
+    "description": "OpenAI a publié GPT-6.3 Astra le 11 décembre : le modèle comprend nativement l’audio et la vidéo, peut travailler plus de vingt-quatre heures d’affilée en mode persistant, et garde ses tarifs.",
+    "image": "news/2026-12-13/gpt-6-3-astra.jpg",
+    "type": "article",
+    "published": "2026-12-13",
+    "section": "Actualités tech"
   }
 };

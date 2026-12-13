@@ -211,6 +211,14 @@ export const listings = {
     "category": "سينما ومسلسلات · نتفليكس",
     "readTime": "3 دقائق قراءة"
   },
+  "/news/cinema/tantara-netflix-trois-parties-13-decembre": {
+    "title": "تانتارا",
+    "accent": "اثنتان وعشرون حلقة.",
+    "dek": "طرحت Netflix الحلقات الثماني الأولى من «Tantara» في 11 ديسمبر، وستوزّع الحلقات الـ22 كلها على ثلاثة أيام جمعة. تعبر سونغ هي-كيو وغونغ يو عشرين سنة من صناعة الترفيه الكورية.",
+    "imageAlt": "بطاقة تحريرية من Let’s Play لـ«Tantara»: عنوان المسلسل، وعبارة «VINGT-DEUX ÉPISODES»، والأجزاء الثلاثة من جدول Netflix.",
+    "category": "سينما ومسلسلات · نتفليكس",
+    "readTime": "4 دقائق قراءة"
+  },
   "/news/cinema/the-altruists-netflix-19-novembre": {
     "title": "THE ALTRUISTS",
     "accent": "إمبراطورية العملات المشفرة تتحول إلى دراما.",
@@ -459,6 +467,14 @@ export const listings = {
     "category": "ألعاب · GRINDING GEAR GAMES",
     "readTime": "4 دقائق قراءة"
   },
+  "/news/pgc-2026-finale-istanbul-13-decembre": {
+    "title": "PUBG PGC",
+    "accent": "ستة عشر فريقًا",
+    "dek": "تُقام نهائيات PUBG Global Championship اليوم 13 ديسمبر في إسطنبول: ستة عشر فريقًا، خمس مباريات، و500 ألف دولار للبطل. آخر أيام البطولة، وآخر لقب عالمي في السنة.",
+    "imageAlt": "بطاقة تحريرية من Let’s Play لنهائي PUBG Global Championship 2026: عنوان «PGC 2026»، وعنوان فرعي «LA FINALE D’ISTANBUL»، وثلاث نقاط عن الفرق الستة عشر وجوائز 1,5 مليون ويوم 13 ديسمبر.",
+    "category": "ألعاب · رياضة إلكترونية",
+    "readTime": "4 دقائق قراءة"
+  },
   "/news/playstation-link-accessoires-tiers-6-decembre": {
     "title": "PLAYSTATION LINK",
     "accent": "الصوت ينفتح.",
@@ -506,6 +522,14 @@ export const listings = {
     "imageAlt": "صورة مصغّرة لباندب-البداية الرسمي لهولوك نايت: سيلكسونغ – بحر الأحزان، نشره فريق تشيري في 27 نوفمبر 2026. © فريق تشيري.",
     "category": "ألعاب · هولوك نايت: سيلكسونغ",
     "readTime": "3 دقائق قراءة"
+  },
+  "/news/silver-palace-lancement-mondial-14-decembre": {
+    "title": "سيلفر بالاس",
+    "accent": "35 مليون تسجيل",
+    "dek": "يصدر Silver Palace في 14 ديسمبر عند 3:00 بتوقيت UTC على PC وPS5 وiOS وAndroid: لعبة التحقيق من Elementa تصل بـ35 مليون تسجيل مسبق ومكافآت مراحلها مفتوحة كلها.",
+    "imageAlt": "بطاقة تحريرية من Let’s Play لـSilver Palace: عنوان اللعبة، وعبارة «LANCEMENT LE 14 DÉCEMBRE»، و35 مليون تسجيل مسبق تعلنه Elementa.",
+    "category": "ألعاب · Elementa",
+    "readTime": "4 دقائق قراءة"
   },
   "/news/skate-fin-des-saisons-0-33-1-1-decembre": {
     "title": "سكيت",
@@ -643,6 +667,14 @@ export const listings = {
     "category": "تقنية · GOOGLE NEST",
     "readTime": "قراءة في 3 دقائق"
   },
+  "/news/tech/gpt-6-3-astra-openai-11-decembre": {
+    "title": "GPT-6.3 أسترا",
+    "accent": "الذكاء يرى الحركة.",
+    "dek": "أصدرت OpenAI نموذج GPT-6.3 Astra في 11 ديسمبر: يفهم الصوت والفيديو فهمًا أصليًّا، ويستطيع العمل أكثر من أربع وعشرين ساعة متواصلة في الوضع المستمر، مع بقاء تسعيره.",
+    "imageAlt": "رسم تحريري من Let’s Play لـGPT-6.3 Astra: بطاقة داكنة تحمل اسم النموذج، وخطًّا أخضر ليمونيًّا، وأربع نقاط عن الصوت والفيديو الأصليين والوضع المستمر والتسعير الثابت والعتبة الحرجة في الأمن السيبراني.",
+    "category": "تقنية · OpenAI",
+    "readTime": "4 دقائق قراءة"
+  },
   "/news/tech/neuralink-link-essai-pivotal-fda": {
     "title": "نيورالينك",
     "accent": "تجربة مُجازة.",
@@ -705,6 +737,14 @@ export const listings = {
     "dek": "تُقام حفل The Game Awards هذه الليلة في لوس أنجلوس، ويُبثّ للمرّة الأولى على Disney+ وداخل Roblox: GTA VI يتصدّر بثمانية ترشيحات، منها جائزة لعبة العام.",
     "imageAlt": "صورة رسمية لـThe Game Awards 2026: تمثال ذهبي وأزرق لمحارب مجنّح يبرز أمام أفق ليلي من ناطحات السحاب، إلى جانب شعار الحدث وعبارة «December 10». © The Game Awards.",
     "category": "ألعاب · THE GAME AWARDS",
+    "readTime": "4 دقائق قراءة"
+  },
+  "/news/the-game-awards-2026-palmares-11-decembre": {
+    "title": "ذا غيم أووردز",
+    "accent": "ثماني جوائز",
+    "dek": "نال GTA VI لقب لعبة العام في The Game Awards ليلة 10 إلى 11 ديسمبر، وثماني جوائز في المجموع. لم تفلت منه سوى جائزة الإخراج الفني، التي ذهبت إلى ريميك Ocarina of Time.",
+    "imageAlt": "بطاقة تحريرية من Let’s Play لنتائج The Game Awards 2026: عنوان «GTA VI SACRÉ»، وعنوان فرعي «HUIT TROPHÉES SUR NEUF»، والفئات التي نالتها لعبة Rockstar.",
+    "category": "ألعاب · The Game Awards",
     "readTime": "4 دقائق قراءة"
   },
   "/news/vr-games-showcase-hiver-2026": {

@@ -54,6 +54,43 @@ python3 scripts/visuels/make_social_actu_slides.py --slug tech    # une actu
 
 Ordre de carrousel conseillé : récapitulatif, puis slide 1 → 2 → 3.
 
+## Édition du 13.12.2026 — cinq actus
+
+Scripts datés de la journée : `make_social_3_actus_1213.py`,
+`make_social_actu_slides_1213.py`, plus deux outils propres à cette édition :
+
+- `make_news_1213.py` produit les **cinq visuels d’article** (1600 × 900) et
+  leur SVG de repli dans `public/news/2026-12-13/` — cette édition n’a aucun
+  visuel d’éditeur utilisable, les cartes sont donc éditoriales, et le crédit
+  des articles le dit ;
+- `make_bands_1213.py` dessine quatre **bandeaux sans texte** (1600 × 900) dans
+  `assets/` — `band-1213-pgc`, `-silver`, `-tantara`, `-astra` — pour les fonds
+  des visuels sociaux. Comme pour Gemini le 10.12, la règle est de ne jamais
+  incruster un titre dans un bandeau réutilisé : le texte vient du script
+  social. Le cinquième sujet (Game Awards) réutilise `gaming-tga.jpg`.
+
+Le récapitulatif produit `2026-12-13-cinq-actus-{fr,en,ar}.png` — PUBG PGC ·
+The Game Awards · Silver Palace · Tantara · GPT-6.3 Astra. Le gabarit reste
+celui du 10.12 (bandeaux de 134 px, écart de 8 px), les cinq résumés tiennent
+sur deux lignes.
+
+Les slides — `2026-12-13-slide-1-gaming`, `-2-gaming2`, `-3-gaming3`,
+`-4-cinema`, `-5-tech` — reprennent les faits de `src/news/daily/2026-12-13.js`
+et de ses traductions. Deux points d’écriture, hérités du 10.12 :
+
+- en arabe, aucun « و » collé à un nom latin (fonte Tajawal) : les énumérations
+  s’écrivent `A · B · C` ;
+- les sujets sans visuel d’éditeur (PGC, Silver Palace, Tantara, Astra) sont
+  illustrés par les bandeaux maison, jamais par une capture présentée comme une
+  démonstration.
+
+```bash
+.venv-visuels/bin/python scripts/visuels/make_news_1213.py
+.venv-visuels/bin/python scripts/visuels/make_bands_1213.py
+.venv-visuels/bin/python scripts/visuels/make_social_3_actus_1213.py
+.venv-visuels/bin/python scripts/visuels/make_social_actu_slides_1213.py
+```
+
 ## Édition du 10.12.2026 — cinq actus
 
 Scripts datés de la journée : `make_social_3_actus_1210.py` et
