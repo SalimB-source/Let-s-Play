@@ -45,9 +45,9 @@ function activer(d,s,n) {
 function resoudre(d,s) {
  if(d.effetCreatureEnAttente){const r=(d.moba?rpgMobaPasserEffetCreature:rpgResoudreEffetCreatureEnAttente)(d,autre(s));assert.ok(r.ok,JSON.stringify(r));}
 }
-test('Haldor : coût 2, 1/3, trois niveaux précis, six peintures différentes et texte complet',()=>{
+test('Haldor : coût 3, 1/3, trois niveaux précis, six peintures différentes et texte complet',()=>{
  assert.equal(RPG_DUEL_CARDS.filter(c=>c.id===ID).length,1);
- assert.deepEqual([carte.cost,carte.atk,carte.def,carte.furie,Boolean(carte.distance)],[2,1,3,2,false]);
+ assert.deepEqual([carte.cost,carte.atk,carte.def,carte.furie,Boolean(carte.distance)],[3,1,3,2,false]);
  assert.deepEqual(carte.evolution.niveaux.map(f=>[f.atk,f.def]),[[1,3],[2,4],[3,5]]);
  assert.deepEqual(cardColors(carte),['neige','tenebres']);
  assert.deepEqual(carte.colorCost,{neige:1,tenebres:1});
@@ -207,3 +207,18 @@ for(const moba of [false,true]) for(const side of ['joueur','sorcier']) test(`${
   assert.equal(d[side].pv,12);assert.equal(d[adv].pv,15,'3 dégâts et 2 PV de Tribut');
  }
 });
+
+
+for (const moba of [false, true]) for (const side of ['joueur', 'sorcier']) {
+ test(`${moba ? 'Conquête' : 'Duel'} ${side} : Haldor exige et dépense 3 pièces d’or`, () => {
+  const d = partie(moba); d.tour = side; d[side].main = [ID]; d[side].or = 2;
+  const invoquer = () => moba ? rpgMobaJouerCreature(d, side, ID, 'left', 0)
+   : rpgJouerCreature(d, side, ID, null, { emplacement: 0 });
+  assert.equal(invoquer().ok, false, '2 pièces ne suffisent plus');
+  assert.equal(d[side].or, 2); assert.deepEqual(d[side].main, [ID]);
+  d[side].or = 3;
+  const res = invoquer(); assert.ok(res.ok, JSON.stringify(res));
+  assert.equal(d[side].or, 0, '3 pièces sont payées');
+  assert.equal(res.entite.niveauEvolution, 1);
+ });
+}
