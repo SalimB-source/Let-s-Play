@@ -14361,10 +14361,29 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       }, 0);
     }).catch(erreur => {
       if (calculSorcierRef.current === controle) calculSorcierRef.current = null;
-      if (erreur.name !== 'AbortError' && actuelle()) {
-        console.error('[IA] calcul asynchrone:', erreur);
-        later(finirTourSorcier, 0);
-      }
+      if (erreur.name === 'AbortError' || !actuelle()) return;
+      console.error('[IA] calcul asynchrone:', erreur);
+      void (async () => {
+        try {
+          const { calculerDecisionIA } = await import('./rpgIAWorkerTasks.js');
+          if (!actuelle()) return;
+          const valeur = calculerDecisionIA({ type, instantane, graine: Math.floor(Math.random() * 4294967296) });
+          later(() => {
+            if (!actuelle()) return;
+            try {
+              if (!rpgInstantaneIAToujoursValide(duel, instantane)) { annoncerSuivantSorcier(); return; }
+              if (pauseSiAttenteJoueur(annoncerSuivantSorcier)) return;
+              suite(valeur);
+            } catch (e) {
+              console.error('[IA] secours résultat:', e);
+              finirTourSorcier();
+            }
+          }, 0);
+        } catch (e2) {
+          console.error('[IA] secours calcul:', e2);
+          later(finirTourSorcier, 0);
+        }
+      })();
     });
   };
 
