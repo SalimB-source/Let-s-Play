@@ -417,17 +417,11 @@ function enregistrerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
   const swUrl = `${import.meta.env.BASE_URL}sw.js`;
   window.addEventListener('load', () => {
-    // Quand un nouveau SW remplace un ancien, recharger une fois pour que la
-    // page reparte sur le nouvel index.html (évite la boucle "nouvelle version
-    // disponible" quand l'ancien SW servait la navigation depuis son cache).
-    const avaitControleur = Boolean(navigator.serviceWorker.controller);
-    let rechargementEnCours = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (!avaitControleur || rechargementEnCours) return;
-      rechargementEnCours = true;
-      window.location.reload();
-    });
-
+    // Ne pas recharger automatiquement au `controllerchange` : un reload
+    // interrompt une partie en cours et renvoie au menu. Le nouveau SW prend
+    // le contrôle via skipWaiting/clients.claim (sw.js) et la navigation est
+    // network-first, donc la bannière MiseAJourDisponible suffit pour proposer
+    // le rechargement quand l'utilisateur est prêt.
     navigator.serviceWorker.register(swUrl, { scope: import.meta.env.BASE_URL }).catch((err) => {
       console.warn('[PWA] Enregistrement du service worker impossible :', err);
     });
