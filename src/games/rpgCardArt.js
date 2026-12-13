@@ -63,7 +63,7 @@ const SANS_TEINTE = 'sans-teinte-v1';
 // Refonte portée : seuls les équipements effectivement repeints changent de cache.
 const CARD_ART_CACHE_VERSIONS = {
   'sentinelle-des-sables-niveau-2': 'sentinelle-evolution-v1',
-  'sentinelle-des-sables-niveau-3': 'sentinelle-original-victoire-v7',
+  'sentinelle-des-sables-niveau-3': 'sentinelle-refonte-face-v13',
   'ounes-le-berger-des-ames-niveau-2': 'divinite-loup-blanc-v2',
   'ounes-le-berger-des-ames-niveau-3': 'divinite-loup-blanc-v2',
   'aksil-le-rempart-des-ergs': 'histoire-du-rempart-v2',
@@ -80,7 +80,7 @@ const CARD_ART_CACHE_VERSIONS = {
   // Portraits des porteurs devenus créatures jouables.
   'chevalier-reptile-du-sel': 'reptile-epee-bouclier-sel-v2',
   'ours-du-tonnerre': 'porteurs-creatures-v1',
-  'orc-des-cendres': 'porteurs-creatures-v1',
+  'orc-des-cendres': 'orc-hache-cendres-v2',
   'chacal-de-la-garde-d-amayas': 'porteurs-creatures-v1',
   'minotaure-du-tonnerre': 'porteurs-creatures-v1',
   'gardien-du-croissant-givre': 'porteurs-creatures-v1',

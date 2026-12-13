@@ -1,3 +1,5 @@
+import { useImpactOrbe, RpgCiblesAvantImpactOrbe } from './RpgImpactOrbe.jsx';
+import { instantaneCarteOrbe } from './rpgOrbeChaosTiming.js';
 import { creerClientIAWorker, rpgInstantaneIA, rpgInstantaneIAToujoursValide } from './rpgIAWorkerClient.js';
 import RpgFailleSpatiale from './RpgFailleSpatiale.jsx';
 import useRpgTracesDragon from './useRpgTracesDragon.js';
@@ -324,7 +326,8 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
   const activationDiffereeRef = useRef(null);
   const flashCarte = useFlashCartes(duel, duel);
   const effetsNefastes = useEffetsNefastes(duel, duel, flashCarte);
-  useBloquerInteractionsFlash(Boolean(flashCarte));
+  const impactOrbe = useImpactOrbe(duel);
+  useBloquerInteractionsFlash(Boolean(flashCarte) || impactOrbe.actif);
   const armesAjoutees = useArmesAjoutees(duel, duel);
   const armesRetirees = useArmesRetirees(duel, duel);
   const effetsEnvol = useEnvolTransitions(duel, duel);
@@ -775,15 +778,26 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     cartes: duel.moba.lanes.flatMap((lane) => ['joueur', 'sorcier'].flatMap((side) =>
       lane.slots[side].flatMap((id, slot) => {
         const entity = id && getEntity(side, id);
-        return entity ? [{ entityId: id, cardId: entity.carteId, name: entity.name, laneId: lane.id, side, slot, bouclier: entity.bouclier, bouclierLumiere: entity.bouclierLumiere }] : [];
+        return entity ? [{ entityId: id, cardId: entity.carteId, name: entity.name, laneId: lane.id, side, slot, bouclier: entity.bouclier, bouclierLumiere: entity.bouclierLumiere,
+          faceAvantImpact: instantaneCarteOrbe(terrainRef.current?.querySelector(`[data-moba-entity="${id}"] .rpg-card, [data-moba-entity="${id}"] button`), terrainRef.current),
+        }] : [];
       }))),
   });
-  const montrerDestructions = (avant, impactCombat = false, sacrificeIds = [], entiteArriveeId = null, sacrificesDejaAnimes = false) => {
+  const montrerDestructions = (avant, impactCombat = false, sacrificeIds = [], entiteArriveeId = null, sacrificesDejaAnimes = false, contactOrbe = false) => {
+    if (!contactOrbe && impactOrbe.differer((duel.combatAnimations ?? []).filter(e => e.id > avant.animationSeq), avant.cartes,
+      () => {
+        const tirs = rpgMobaProjectiles(avant, duel).filter(t => t.variante === 'orbe-chaos');
+        if (!tirs.length) return false;
+        ajouterProjectiles(Object.fromEntries(tirs.map(effet => [`${++sequenceFx.current}-${effet.id}`, effet])));
+        return true;
+      },
+      () => montrerDestructions(avant, impactCombat, sacrificeIds, entiteArriveeId, sacrificesDejaAnimes, true),
+    )) return;
     if ((duel.combatAnimations ?? []).some((event) => event.id > avant.animationSeq && event.type === 'foudre-activation')) onPlaySfx?.('foudre_marteau');
     if (!rpgAnimationsReduites()) {
       const ripostes = rpgMobaCiblesContreAttaque(avant, duel);
       ajouterRipostes(Object.fromEntries(ripostes.map((effet) => [`${++sequenceFx.current}-${effet.id}`, effet])));
-      const tirs = rpgMobaProjectiles(avant, duel);
+      const tirs = rpgMobaProjectiles(avant, duel).filter(t => !contactOrbe || t.variante !== 'orbe-chaos');
       ajouterProjectiles(Object.fromEntries(tirs.map((effet) => [`${++sequenceFx.current}-${effet.id}`, effet])));
       const signatures = rpgMobaSignatures(avant, duel, rpgBlessuresDepuis(duel, avant.blessures));
       ajouterSignatures(Object.fromEntries(signatures.map((effet) => [`${++sequenceFx.current}-${effet.type}-${effet.entityId}`, effet])));
@@ -1597,7 +1611,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
   }, [flashCarte, duel]);
 
   useEffect(() => {
-    if (flashCarte || !iaAgit || iaBloquee || duel.moba.centerChoice || cerclesSacrifice.length) return undefined;
+    if (flashCarte || impactOrbe.actif || !iaAgit || iaBloquee || duel.moba.centerChoice || cerclesSacrifice.length) return undefined;
     const controle = new AbortController();
     const timer = window.setTimeout(async () => {
       try {
@@ -1674,7 +1688,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     }, 450);
     return () => { window.clearTimeout(timer); controle.abort(); };
   // Mutations are made by the adapter; version is incremented after each action.
-  }, [duel, version, etape, iaAgit, iaBloquee, cerclesSacrifice.length, flashCarte]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [duel, version, etape, iaAgit, iaBloquee, cerclesSacrifice.length, flashCarte, impactOrbe.actif]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // L'attaque individuelle ne demande aucun choix de bloqueur. Si le joueur
   // n'a plus de réponse légale, résoudre par la même voie que le bouton Passer,
@@ -1684,7 +1698,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
   const attaqueTousDisponible = etape === 'tour' && !carte && !defausse && !fini && !cibleRapideEnCours
     && !camp.manaChoixEnAttente && rpgAttaqueTousMobaDisponible(duel, actif);
 
-  const resolutionAutomatique = Boolean(!flashCarte && etape === 'blocage' && actif === 'sorcier' && defenseur === 'joueur'
+  const resolutionAutomatique = Boolean(!flashCarte && !impactOrbe.actif && etape === 'blocage' && actif === 'sorcier' && defenseur === 'joueur'
     && duel.combatDeclare?.cibleIndividuelle && !fini && !carte && !destruction && !recherche && !site && !defausse
     && !duel.arriveeEnAttente && !duel.effetCreatureEnAttente && !duel.mobaCreatureEnAttente && !duel.mobaSortEnAttente
     && !duel.moba.centerChoice && !duel.joueur.manaChoixEnAttente && !cerclesSacrifice.length
@@ -1700,7 +1714,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
   }, [duel, version, resolutionAutomatique]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (!flashCarte) poursuivreAttaqueTous();
+    if (!flashCarte && !impactOrbe.actif) poursuivreAttaqueTous();
   });
 
   const phaseVisuelle = etape === 'blocage' ? 'blocage' : etape === 'fin' ? 'fin' : 'principale';
@@ -1898,6 +1912,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     <div className="moba__battlefield" ref={terrainRef}>
     <RpgLiensDefenseur surfaceRef={terrainRef} attractions={attractions} />
     <RpgAmbiancePlateau plateau={plateauMoba.id} />
+    <RpgCiblesAvantImpactOrbe attentes={impactOrbe.attentes} />
     {Object.entries(projectilesVisuels).map(([id, tir]) => <RpgProjectileCombat key={id} tir={tir} moba />)}
     {Object.entries(signaturesVisuelles).map(([id, effet]) => {
       const Composant = effet.type === 'feu' ? rendu?.RoueDeFeu : effet.type === 'sable' ? rendu?.TempeteSable : rendu?.EclairDuMarteau;

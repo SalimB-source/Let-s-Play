@@ -5,6 +5,8 @@ import { createServer } from 'vite';
 import { chromium } from 'playwright';
 import serverlessChromium, { inflate } from '@sparticuz/chromium';
 
+const controleImpact = process.argv.includes('--impact');
+
 // Monte les vrais plateaux et appelle leurs handlers de déclaration, pas un
 // renderer isolé : la cible meurt avant le rendu React de la boule d'énergie.
 const entree = `
@@ -30,6 +32,7 @@ function poser(cote, id) {
 }
 const archonte = poser(defense, 'archonte-du-sablier-noir'), attaquant = poser(side, 'chien-du-guet');
 d.tour = side; attaquant.ready = true; attaquant.malInvocation = false;
+const pv = Number(params.get('pv') || attaquant.pv); attaquant.pv = pv; attaquant.pvMax = pv; attaquant.def = pv;
 d.flashCartes = []; d.combatAnimations = [];
 window.__ORBE_DUEL__ = d; window.__ORBE_IDS__ = { source: archonte.id, cible: attaquant.id };
 createRoot(document.getElementById('root')).render(moba
@@ -75,35 +78,53 @@ try {
     env.LD_LIBRARY_PATH = [path.join(await inflate(archive), 'lib'), env.LD_LIBRARY_PATH].filter(Boolean).join(':');
   }
   browser = await chromium.launch({ executablePath, env, headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
-  for (const mode of ['duel', 'moba']) for (const side of ['joueur', 'sorcier']) {
+  for (const mode of ['duel', 'moba']) for (const side of ['joueur', 'sorcier']) for (const pv of (controleImpact ? [2, 8] : [2])) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'no-preference' });
     const erreurs = []; page.on('pageerror', e => { erreurs.push(e.message); console.error(e); });
-    await page.addInitScript(() => {
+    await page.addInitScript(({ controleImpact }) => {
+      const timing = window.__ORBE_TIMING__ = { depart: null, contact: null, fin: null, pv: [], mortAvantContact: false };
+      window.addEventListener('animationend', e => {
+        if (e.animationName === 'rpg-orbe-vol') timing.contact = performance.now();
+      }, true);
       new MutationObserver(() => {
         const el = document.querySelector('[data-orbe-chaos]');
+        const attente = document.querySelector('[data-orbe-cible-attente]');
+        if (attente) {
+          timing.depart ??= performance.now();
+          timing.pv.push(attente.querySelector('.rpg-card__foot .rpg-card__pt:last-child .rpg-stat-value')?.textContent);
+        } else if (timing.depart && !timing.fin) timing.fin = performance.now();
+        if (timing.depart && !timing.contact && document.querySelector('.rpg-card-destruction-fx')) timing.mortAvantContact = true;
         if (!el || window.__ORBE_VISIBLE__) return;
         // Figer le vol après son départ : vérifier la visibilité CSS effective,
         // la géométrie et le contenu, sans course avec la durée du flash carte.
-        for (const a of el.getAnimations({ subtree: true })) { a.pause(); const t = a.effect.getTiming(); a.currentTime = Number(t.delay) + Number(t.duration) / 2; }
+        for (const a of (controleImpact ? [] : el.getAnimations({ subtree: true }))) { a.pause(); const t = a.effect.getTiming(); a.currentTime = Number(t.delay) + Number(t.duration) / 2; }
         const boule = el.querySelector('.rpg-orbe-chaos__boule'), vol = boule.parentElement;
         const rect = boule.getBoundingClientRect();
         window.__ORBE_VISIBLE__ = { dx: parseFloat(el.style.getPropertyValue('--orbe-dx')), dy: parseFloat(el.style.getPropertyValue('--orbe-dy')), opacity: getComputedStyle(vol).opacity, display: getComputedStyle(el).display, width: rect.width, height: rect.height, x: rect.x, y: rect.y, count: document.querySelectorAll('[data-orbe-chaos]').length };
       }).observe(document, { subtree: true, childList: true });
-    });
-    await page.goto(`http://127.0.0.1:${serveur.httpServer.address().port}/__orbe-test?mode=${mode}&side=${side}`);
+    }, { controleImpact });
+    await page.goto(`http://127.0.0.1:${serveur.httpServer.address().port}/__orbe-test?mode=${mode}&side=${side}&pv=${pv}`);
     await page.waitForFunction(() => window.__ORBE_DECLARER__ && document.querySelector('.rpg-card')).catch(async e => { console.error(await page.locator('body').innerText()); throw e; });
     if (side === 'joueur') await page.evaluate(() => window.__ORBE_DECLARER__());
     else if (mode === 'duel') await page.evaluate(() => window.__ORBE_IA_DECLARER__());
     await page.waitForFunction(() => window.__ORBE_VISIBLE__, null, { timeout: 15000 });
     const visible = await page.evaluate(() => window.__ORBE_VISIBLE__);
     assert.equal(visible.count, 1, `${mode} : un seul orbe`);
-    assert.notEqual(visible.display, 'none'); assert.ok(Number(visible.opacity) > 0, JSON.stringify(visible));
+    assert.notEqual(visible.display, 'none'); if (!controleImpact) assert.ok(Number(visible.opacity) > 0, JSON.stringify(visible));
     assert.ok(visible.width > 10 && visible.height > 10); assert.ok(Math.hypot(visible.dx, visible.dy) > 20);
     assert.ok(visible.x >= 0 && visible.x < 1280 && visible.y >= 0 && visible.y < 900, JSON.stringify(visible));
-    assert.equal(await page.evaluate(() => [...window.__ORBE_DUEL__.joueur.creatures, ...window.__ORBE_DUEL__.sorcier.creatures].some(e => e.id === window.__ORBE_IDS__.cible)), false, 'attaquant bien éliminé');
+    if (!controleImpact) assert.equal(await page.evaluate(() => [...window.__ORBE_DUEL__.joueur.creatures, ...window.__ORBE_DUEL__.sorcier.creatures].some(e => e.id === window.__ORBE_IDS__.cible)), false, 'attaquant bien éliminé');
     assert.deepEqual(erreurs, []);
     await page.waitForFunction(() => !document.querySelector('[data-orbe-chaos]'), null, { timeout: 15000 });
-    console.log(`${mode} / attaquant ${side} : orbe affiché par le vrai handler, trajectoire visible vers la cible éliminée, puis nettoyage.`);
+    if (controleImpact) {
+      const timing = await page.evaluate(() => window.__ORBE_TIMING__);
+      assert.ok(timing.depart && timing.contact && timing.fin, JSON.stringify(timing));
+      assert.ok(timing.fin >= timing.contact, 'la cible attend le contact réel de la boule : ' + JSON.stringify(timing));
+      assert.ok(timing.contact - timing.depart >= 1800, JSON.stringify(timing));
+      assert.equal(timing.mortAvantContact, false, 'aucun adieu avant le contact');
+      assert.ok(timing.pv.length && timing.pv.every(valeur => valeur === String(pv)), JSON.stringify(timing));
+    }
+    console.log(`${mode} / attaquant ${side} / ${pv} PV : ${controleImpact ? 'PV intacts et aucun adieu avant le contact CSS réel' : 'orbe visible via le vrai handler'}, puis nettoyage.`);
     await page.close();
   }
 } finally { await browser?.close(); await serveur.close(); }
