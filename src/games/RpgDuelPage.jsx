@@ -16202,11 +16202,11 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
 
         <div className="rpg-bottombar" inert={selectionAscension.rituel ? true : undefined}>
           <div className="rpg-console-log" aria-live="polite">
-            <div className="rpg-console-log__header">&gt; Invite de commandes</div>
+            <div className="rpg-console-log__header">&gt; Journal du duel</div>
             <ol className="rpg-log">
-              {duel.log.slice(-5).map((line, index, arr) => (
+              {duel.log.slice(-8).map((line, index, arr) => (
                 <li
-                  key={`${duel.log.length}-${index}-${line}`}
+                  key={`${duel.log.length - arr.length + index}-${line}`}
                   className={`rpg-log__line${index === arr.length - 1 ? ' is-latest' : ''}`}
                 >
                   {index === arr.length - 1 ? '▶ ' : '· '}{line}
@@ -16437,7 +16437,16 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
             <span className="rpg-turn-indicator__lamp" aria-hidden="true" />
             <strong>Tour {rpgNumeroTour(duel)} · {indicateurTour}</strong>
           </div>
-          {/* Phases du duel masquées */}
+          <PhaseTrack
+            current={phaseDuelActive}
+            jouees={(() => {
+              const indexPhase = RPG_PHASE_STEPS.findIndex((step) => step.id === phaseDuelActive);
+              return RPG_PHASE_STEPS
+                .filter((_, i) => i < indexPhase)
+                .map((step) => step.id)
+                .filter((id) => id !== 'attaque' || attaqueJouee);
+            })()}
+          />
           <div className="rpg-actions__turn" role="group" aria-label="Actions de tour">
             {!phase && (combatCollectif || attaqueTousDisponible) && (
                   <button

@@ -1773,13 +1773,16 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 
 .rpg-bottombar .rpg-log {
-  max-height: 62px;
-  overflow: hidden;
-  padding: 6px 10px;
+  max-height: 96px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 12px;
   border: 0;
   border-radius: 10px;
-  background: rgba(6, 6, 14, .5);
-  font-size: 11px;
+  background: rgba(6, 6, 14, .58);
+  font-size: 12px;
+  line-height: 1.45;
+  scrollbar-width: thin;
 }
 
 .rpg-bottombar .rpg-scene__msg { position: static; }
@@ -9840,12 +9843,39 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   50% { box-shadow: 0 0 12px var(--rpg-phase-glow), inset 0 0 6px rgba(255, 255, 255, .12); }
 }
 @media (max-width: 620px), (hover:none) and (pointer:coarse) and (max-device-width:600px) {
-  .rpg-turn-rail { gap: 4px; max-width: clamp(118px, 26vw, 148px); }
-  .rpg-phase-track { gap: 2px; }
-  .rpg-phase-step { gap: 5px; padding: 1px 6px 1px 2px; }
+  .rpg-turn-rail { gap: 4px; max-width: min(240px, 46vw); }
+  .rpg-phase-track {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px;
+    padding: 4px 6px;
+    border: 1px solid rgba(242, 154, 74, .2);
+    border-radius: 10px;
+    background: rgba(8, 7, 9, .55);
+  }
+  .rpg-phase-step {
+    flex: 1 1 0;
+    justify-content: center;
+    gap: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    min-width: 0;
+  }
   .rpg-phase-step__icon { width: 22px; height: 22px; }
   .rpg-phase-step__icon svg { width: 13px; height: 13px; }
-  .rpg-phase-step__label { font-size: 10px; letter-spacing: .04em; }
+  .rpg-phase-step__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .rpg-phase-step.is-active .rpg-phase-step__icon { animation: none; }
@@ -16828,7 +16858,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 
 .rpg-console-log__header {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: .06em;
   text-transform: uppercase;
@@ -17092,9 +17122,9 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 
 .rpg-console-log .rpg-log__line {
-  font-size: 12px;
-  line-height: 1.4;
-  color: rgba(226, 232, 240, 0.72);
+  font-size: inherit;
+  line-height: 1.45;
+  color: rgba(226, 232, 240, 0.76);
 }
 
 .rpg-console-log .rpg-log__line.is-latest {
@@ -17563,5 +17593,62 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   }
   .rpg-card-catalogue__visuel .rpg-hover-card-preview__face .rpg-card__effet-badge > .rpg-spirale-reponse {
     width: 24px; height: 24px;
+  }
+}
+
+/* ── Lisibilité PC : UI in-game plus grande et plus claire sur ordinateur ─── */
+@media (min-width: 1100px) {
+  .rpg-battle:not(.rpg-battle--touch) .rpg-wizard-plate {
+    width: 256px;
+    min-height: 100px;
+    gap: 4px 10px;
+    padding: 12px 14px;
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+  }
+  .rpg-battle:not(.rpg-battle--touch) .rpg-wizard-plate__avatar {
+    width: 52px;
+    height: 52px;
+    font-size: 28px;
+  }
+  .rpg-battle:not(.rpg-battle--touch) .rpg-wizard-plate__identity strong { font-size: 12px; letter-spacing: .12em; }
+  .rpg-battle:not(.rpg-battle--touch) .rpg-wizard-plate__identity small { font-size: 11px; }
+  .rpg-battle:not(.rpg-battle--touch) .rpg-wizard-plate__pv { font-size: 24px; }
+  .rpg-battle:not(.rpg-battle--touch) .rpg-wizard-plate__sable,
+  .rpg-battle:not(.rpg-battle--touch) .rpg-wizard-plate__zones { font-size: 12px; }
+  .rpg-battle:not(.rpg-battle--touch) .rpg-wizard-plate > .rpg-gold-counter {
+    font-size: 12px;
+    padding: 2px 6px;
+  }
+
+  .rpg-battle:not(.rpg-battle--touch) .rpg-bottombar .rpg-log {
+    max-height: 132px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .rpg-battle:not(.rpg-battle--touch) .rpg-console-log__header {
+    font-size: 12px;
+    margin-bottom: 6px;
+  }
+
+  .rpg-battle:not(.rpg-battle--touch) .rpg-actions .rpg-btn {
+    min-height: 46px;
+    padding: 10px 18px;
+    font-size: 13px;
+  }
+  .rpg-battle:not(.rpg-battle--touch) .rpg-actions .rpg-btn--endturn,
+  .rpg-battle:not(.rpg-battle--touch) .rpg-actions .rpg-btn--confirmer-attaque,
+  .rpg-battle:not(.rpg-battle--touch) .rpg-actions .rpg-btn--resolve-combat {
+    font-size: 14px;
+    min-height: 50px;
+    padding: 12px 22px;
+  }
+
+  .rpg-battle:not(.rpg-battle--touch) .rpg-turn-rail .rpg-turn-indicator strong { font-size: 16px; }
+
+  .rpg-battle:not(.rpg-battle--touch) .rpg-hand__card { width: 140px; }
+
+  .rpg-battle:not(.rpg-battle--touch) .rpg-nav-bubble {
+    width: 46px;
+    height: 46px;
   }
 }
