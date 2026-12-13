@@ -1275,6 +1275,25 @@ export function rpgPeutActiverCapacite(duel, cote, entiteId) {
   return rpgPeutPayer(duel[cote], coutActivation(activation));
 }
 
+/** Une cible adverse unique ignore la portée héritée, sauf règle de portée
+ * explicitement inscrite sur la capacité : zone, zone d'attaque, mêlée ou
+ * colonne. Les contraintes de cible (Distance, coût, protection) et le champion
+ * requis par un combat restent vérifiés séparément. */
+export function rpgActivationCibleUnique(activation) {
+  const effet = activation?.effet ?? {};
+  return ['creature', 'creature-adverse'].includes(activation?.cible)
+    && !['toutes-creatures', 'toutes-autres', 'toutes-alliees', 'creatures-adverses', 'site-legendaire'].includes(effet.cible)
+    && effet.type !== 'destruction-site-legendaire'
+    && !zoneFormeCarte(activation?.zoneCarteId ?? activation?.sortAssocie)
+    && !effet.zoneAttaqueSource
+    && !effet.zoneAttaque
+    && !effet.porteeMelee
+    && !effet.colonneSource
+    && !effet.choixDegats
+    && !(Number(effet.nombre) > 1)
+    && !(Number(effet.degatsAdjacents) > 0);
+}
+
 /**
  * Les cibles légales de l'effet activé d'une créature — la même liste pour le
  * surlignage de la page, le refus du moteur et le choix de l'IA. Renvoie
@@ -1284,7 +1303,9 @@ export function rpgPeutActiverCapacite(duel, cote, entiteId) {
  * Une cible est écartée quand l'effet ne peut pas l'atteindre : protection
  * contre la couleur de l'effet, seuil de coût (`coutMax`/`coutMin` de
  * l'Effacement des faibles), site indestructible pour ce qui détruit ou
- * exile, créature sans arme pour ce qui brise les armes.
+ * exile, créature sans arme pour ce qui brise les armes. Une cible adverse
+ * unique ignore la portée héritée, mais conserve toute restriction géométrique
+ * explicitement portée par sa capacité (zone, mêlée ou colonne).
  */
 export function rpgCiblesActivationLegales(duel, cote, entiteId, { plusieursCibles = false } = {}) {
   const entite = duel?.[cote]?.creatures.find((candidate) => candidate.id === entiteId);
@@ -1300,7 +1321,8 @@ export function rpgCiblesActivationLegales(duel, cote, entiteId, { plusieursCibl
     : activation.effet?.type === 'combat' && activation.effet.sourceCible === 'creature-amie' ? [autre(cote)] : ['joueur', 'sorcier'];
   const cibles = [];
   for (const camp of camps) {
-    if ((['lame-de-mer', 'courant-de-retour'].includes(activation.sortAssocie) || activation.effet?.choixDegats || activation.effet?.adversaireSeulement) && camp === cote) continue;
+    if ((activation.cible === 'creature-adverse' || ['lame-de-mer', 'courant-de-retour'].includes(activation.sortAssocie)
+      || activation.effet?.choixDegats || activation.effet?.adversaireSeulement) && camp === cote) continue;
     for (const candidate of duel[camp].creatures) {
       if (!rpgCibleActivationVisible(candidate)) continue;
       if (effet.type === 'destruction-site-legendaire') {
@@ -1308,9 +1330,12 @@ export function rpgCiblesActivationLegales(duel, cote, entiteId, { plusieursCibl
         continue;
       }
       if (!cibleActivationRespecteRestrictions(candidate, effet)) continue;
-      if (effet.colonneSource && !rpgDansColonneSource(duel, entite, cote, candidate, camp)) continue;
+      const cibleUniqueAdverse = rpgActivationCibleUnique(activation) && camp === autre(cote);
+      if (effet.colonneSource && !cibleUniqueAdverse && !rpgDansColonneSource(duel, entite, cote, candidate, camp)) continue;
       if (effet.etourdissement && estSite(candidate)) continue;
-      if ((effet.type === 'degats' || effet.zoneAttaque || effet.porteeMelee) && !plusieursCibles && !cibleDegatsActivationAccessible(duel, cote, entite, camp, candidate, effet)) continue;
+      if ((effet.type === 'degats' || effet.zoneAttaque || effet.porteeMelee)
+        && !plusieursCibles && !cibleUniqueAdverse
+        && !cibleDegatsActivationAccessible(duel, cote, entite, camp, candidate, effet)) continue;
       if (rpgEstProtegee(candidate, couleur) || rpgEstProtegeeDesSorts(candidate, couleur, 'effet-creature')) continue;
       if (!cibleRespecteCoutMax({ effet }, candidate)) continue;
       if (siteProtege(candidate) && (effet.choixDegats || ['destruction-cible', 'exil', 'retour-main', 'renvoi-main', 'debuff'].includes(effet.type))) continue;
@@ -1555,36 +1580,52 @@ function resoudreActivationPayeeAvecRegles(duel, cote, carteId, entiteId, cibleI
   }
   const cibleCamp = sansCible ? null : ['joueur', 'sorcier'].find((camp) => duel[camp].creatures.some((candidate) => candidate.id === cibleId));
   const cible = (!sansCible && cibleCamp) && duel[cibleCamp].creatures.find((candidate) => candidate.id === cibleId);
+  const cibleUniqueAdverse = rpgActivationCibleUnique(activation) && cibleCamp === autre(cote);
   if (!sansCible && !cible) { duel.log.push(`La cible de ${carte.name} a disparu : l'effet se dissipe.`); return { ok: true, dissipe: true }; }
   if (!sansCible && !rpgCibleActivationVisible(cible)) {
     duel.log.push(`La cible de ${carte.name} est cachée par Infiltration : l’effet se dissipe.`);
     return { ok: true, dissipe: true };
   }
-  if (['retour-main', 'renvoi-main'].includes(activation.effet?.type) && estSite(cible)) {
-    duel.log.push(`La cible de ${carte.name} n’est pas une créature : l’effet se dissipe.`);
-    return { ok: true, dissipe: true };
-  }
-  // Ces restrictions continuent de valoir après une réponse (perte de
-  // portée À distance, déplacement ou disparition de la source du combat).
-  if ((activation.effet?.distanceSeulement || activation.effet?.zoneAttaque || activation.effet?.porteeMelee)
-    && (!cibleActivationRespecteRestrictions(cible, activation.effet)
-      || (activation.effet.zoneAttaque && (!entite || estEtourdie(entite)))
-      || !cibleDegatsActivationAccessible(duel, cote, entite ?? sourceActivation, cibleCamp, cible, activation.effet))) {
+  // L’adversaire seul, les seuils, les Sites exclus, l’état de la cible et les
+  // protections restent vérifiés après une réponse ; seule la géométrie d’une
+  // cible unique adverse est ignorée.
+  const effet = activation.effet ?? {};
+  const cibleAdverseSeulement = activation.cible === 'creature-adverse' || effet.adversaireSeulement;
+  const sitesExclusParEffet = effet.choixDegats
+    || ['destruction-cible', 'exil', 'retour-main', 'renvoi-main', 'debuff'].includes(effet.type);
+  const cibleProtegee = effet.type !== 'destruction-site-legendaire'
+    && (rpgEstProtegee(cible, couleur) || rpgEstProtegeeDesSorts(cible, couleur, 'effet-creature'));
+  if (!sansCible && ((cibleAdverseSeulement && cibleCamp !== autre(cote))
+    || !cibleActivationRespecteRestrictions(cible, effet)
+    || !cibleRespecteCoutMax({ effet }, cible)
+    || (sitesExclusParEffet && siteProtege(cible))
+    || (effet.etourdissement && estSite(cible))
+    || (effet.type === 'destruction-arme' && !armesPortees(cible).length)
+    || (effet.type === 'equiper-cimetiere' && cible.mur)
+    || cibleProtegee)) {
     duel.log.push(`La cible de ${carte.name} n’est plus admissible : l’effet se dissipe.`);
     return { ok: true, dissipe: true };
   }
-  if (activation.effet?.colonneSource && !sansCible
-    && ((activation.effet.adversaireSeulement && cibleCamp === cote) || !cibleActivationRespecteRestrictions(cible, activation.effet)
-      || !cibleRespecteCoutMax({ effet: activation.effet }, cible)
-      || !rpgDansColonneSource(duel, entite ?? sourceActivation, cote, cible, cibleCamp))) {
-    duel.log.push(`La cible de ${carte.name} n’est plus admissible dans sa colonne : l’effet se dissipe.`);
+  if (!sansCible && effet.zoneAttaque && (!entite || estEtourdie(entite))) {
+    duel.log.push(`La cible de ${carte.name} n’est plus admissible : l’effet se dissipe.`);
     return { ok: true, dissipe: true };
   }
-  // La Dune est elle-même combattante : si elle a quitté le jeu pendant la
-  // réponse, ou si les combattants ne partagent plus une voie, le duel échoue.
+  if (!sansCible && !cibleUniqueAdverse && (effet.distanceSeulement || effet.zoneAttaque || effet.porteeMelee)
+    && !cibleDegatsActivationAccessible(duel, cote, entite ?? sourceActivation, cibleCamp, cible, effet)) {
+    duel.log.push(`La cible de ${carte.name} n’est plus admissible : l’effet se dissipe.`);
+    return { ok: true, dissipe: true };
+  }
+  if (!sansCible && effet.colonneSource && !cibleUniqueAdverse
+    && !rpgDansColonneSource(duel, entite ?? sourceActivation, cote, cible, cibleCamp)) {
+    duel.log.push(`La cible de ${carte.name} n’est plus admissible : l’effet se dissipe.`);
+    return { ok: true, dissipe: true };
+  }
+  // Un combat activé exige encore ses deux combattants, mais pas une voie
+  // commune : la désignation de sa cible n'est plus bornée par le plateau.
   if (activation.effet?.type === 'combat' && activation.effet.sourceCible !== 'creature-amie'
-    && (!entite || (duel.moba && !mobaPartageVoie(duel.moba, entite.mobaLane, cible?.mobaLane)))) {
-    duel.log.push(`Le combat de ${carte.name} se dissipe : les combattants ne peuvent plus se rencontrer.`);
+    && (!entite || (!cibleUniqueAdverse && duel.moba
+      && !mobaPartageVoie(duel.moba, entite.mobaLane, cible?.mobaLane)))) {
+    duel.log.push(`Le combat de ${carte.name} se dissipe : les combattants ne sont plus admissibles.`);
     return { ok: true, dissipe: true };
   }
   if (activation.effet?.type === 'destruction-site-legendaire') {
@@ -1613,13 +1654,14 @@ function resoudreActivationPayeeAvecRegles(duel, cote, carteId, entiteId, cibleI
   if (activation.effet?.type === 'combat' && activation.effet.sourceCible === 'creature-amie') {
     const champion = duel[cote].creatures.find((candidate) => candidate.id === championId);
     if (!rpgCibleActivationVisible(champion) || estEtourdie(champion) || rpgEstProtegee(champion, couleur) || rpgEstProtegee(cible, couleur)
-      || (duel.moba && !mobaPartageVoie(duel.moba, champion.mobaLane, cible.mobaLane))) {
+      || (!cibleUniqueAdverse && duel.moba && !mobaPartageVoie(duel.moba, champion.mobaLane, cible.mobaLane))) {
       duel.log.push(`Le combat de ${carte.name} se dissipe : un combattant a disparu ou est protégé.`);
       return { ok: true, dissipe: true };
     }
     duel.log.push(`${entite?.name ?? carte.name} déclenche le défi.`);
     appliquer(duel, cote, activation.effet, cibleId, championId, couleur, 'effet-creature', carte.id,
-      cibleCamp, { activationAssociee: true, activationSourceId: entiteId, ciblageActivation: true });
+      cibleCamp, { activationAssociee: true, activationSourceId: entiteId, ciblageActivation: true,
+        ...(cibleUniqueAdverse ? { cibleUniqueActivation: true } : {}) });
     projectilesActivation(duel, cote, entiteId, varianteFxActivation(carte, activation.effet),
       [{ type: 'creature', cote: cibleCamp, entiteId: cibleId }]);
     rpgActionsEtat(duel);
@@ -1727,7 +1769,7 @@ function resoudreActivationPayeeAvecRegles(duel, cote, carteId, entiteId, cibleI
     if (activation.effet?.zoneAttaqueSource) ciblesFx = ciblesFx.filter(fx => fx.cote === autre(cote)
       && cibleDegatsActivationAccessible(duel, cote, entite ?? sourceActivation, fx.cote,
         duel[fx.cote].creatures.find(e => e.id === fx.entiteId), activation.effet));
-    if (activation.effet?.colonneSource) ciblesFx = ciblesFx.filter(fx => fx.cote === autre(cote)
+    if (activation.effet?.colonneSource && !cibleUniqueAdverse) ciblesFx = ciblesFx.filter(fx => fx.cote === autre(cote)
       && !estSite(duel[fx.cote].creatures.find(e => e.id === fx.entiteId))
       && rpgDansColonneSource(duel, entite ?? sourceActivation, cote, duel[fx.cote].creatures.find(e => e.id === fx.entiteId), fx.cote));
     if (activation.effet?.soinAllies) ciblesFx = ciblesFx.filter(fx => fx.cote === autre(cote)
@@ -1766,7 +1808,7 @@ function resoudreActivationPayeeAvecRegles(duel, cote, carteId, entiteId, cibleI
     const effet = activation.sortAssocie && activation.effet?.type === 'buff'
       ? { ...activation.effet, inclutSource: true } : activation.effet;
     appliquer(duel, cote, effet, sansCible ? null : cibleId, entiteId, couleur, 'effet-creature', carte.id,
-      cibleCamp, { ciblageActivation: true, ...((activation.effet?.toutesVoies || activation.effet?.soinAllies || carte.id === 'sonneur-fele' || (duel.moba && ['archere-viking-du-givre', 'dragon-du-brasier'].includes(carte.id))) ? { toutesVoies: true } : {}), ...(duel.moba ? { mobaLane: entite?.mobaLane ?? sourceActivation?.mobaLane,
+      cibleCamp, { ciblageActivation: true, ...(cibleUniqueAdverse ? { cibleUniqueActivation: true } : {}), ...((activation.effet?.toutesVoies || activation.effet?.soinAllies || carte.id === 'sonneur-fele' || (duel.moba && ['archere-viking-du-givre', 'dragon-du-brasier'].includes(carte.id))) ? { toutesVoies: true } : {}), ...(duel.moba ? { mobaLane: entite?.mobaLane ?? sourceActivation?.mobaLane,
         ...(activation.effet?.etJoueur ? { resoudreSoinSorcier: ({ amount }) => {
           const events = soinsCreatureMoba.get(duel) ?? [];
           for (const laneId of (voieSoin ? [voieSoin] : mobaVoiesCombat(duel.moba, entite?.mobaLane))) {
@@ -1818,7 +1860,7 @@ function resoudreActivationPayeeAvecRegles(duel, cote, carteId, entiteId, cibleI
     cible.boualemContresortDisponible = false;
     projectilesActivation(duel, cibleCamp, cible.id, 'contre', [{ type: 'creature', cote, entiteId }]);
     const geometrie = sourceActivation ?? entite;
-    const legales = ciblesContresortBoualem(duel, cibleCamp, cible.id, couleur, 'effet-creature', null, null, geometrie, cote);
+    const legales = ciblesContresortBoualem(duel, cibleCamp, cible.id, couleur, 'effet-creature', activation.effet, null, geometrie, cote, null, true, cibleUniqueAdverse);
     if (!legales.length) {
       duel.log.push('Boualem contre l’effet adverse qui le ciblait ; aucune nouvelle cible légale.');
       rpgActionsEtat(duel);
@@ -1841,6 +1883,7 @@ function resoudreActivationPayeeAvecRegles(duel, cote, carteId, entiteId, cibleI
         sourceNom: (entite?.name ?? carte.name),
         effetActivation: activation.effet,
         sourceActivation: geometrie ? { ...geometrie } : null,
+        optionsActivation: { ciblageActivation: true, cibleUniqueActivation: cibleUniqueAdverse },
       };
       duel.log.push(cibleCamp === 'joueur'
         ? `Boualem contre la capacité qui le ciblait : choisissez la créature de votre camp qui subira ${montant} blessure${montant > 1 ? 's' : ''}.`
@@ -4898,21 +4941,32 @@ function controleurHumain(duel, cote) {
  * protégée contre la couleur de la source. C'est la liste EXACTE dans laquelle
  * le contrôleur de Boualem a le droit de choisir.
  */
-function ciblesContresortBoualem(duel, defenseur, cibleId, sourceElement, sourceType = null, effet = null, combattantId = null, sourceActivation = null, sourceCote = null, sourceEffet = null, ciblageActivation = false) {
+function ciblesContresortBoualem(duel, defenseur, cibleId, sourceElement, sourceType = null, effet = null, combattantId = null, sourceActivation = null, sourceCote = null, sourceEffet = null, ciblageActivation = false, cibleUniqueActivation = false) {
+  const effetCible = effet ?? cardById(sourceActivation?.carteId)?.activation?.effet ?? null;
   return ['joueur', 'sorcier'].flatMap((camp) => duel[camp].creatures
-    .filter((entite) => entite.id !== cibleId && entite.id !== combattantId && entite.pv > 0
-      && (sourceType !== 'magie' || rpgCibleSortVisible(entite))
-      && (!(ciblageActivation || sourceActivation) || rpgCibleActivationVisible(entite))
-      && cibleActivationRespecteRestrictions(entite, effet ?? cardById(sourceActivation?.carteId)?.activation?.effet)
-      && (!sourceActivation || (effet?.colonneSource
-        ? (!effet.adversaireSeulement || camp !== sourceCote) && rpgDansColonneSource(duel, sourceActivation, sourceCote, entite, camp)
-          && cibleRespecteCoutMax({ effet }, entite)
-        : cibleDegatsActivationAccessible(duel, sourceCote, sourceActivation, camp, entite)))
-      && (!sourceEffet || cibleEffetCreatureAccessible(duel, sourceCote, sourceEffet, camp, entite))
-      && (!duel.moba || mobaPartageVoie(duel.moba, entite.mobaLane, duel[defenseur].creatures.find((e) => e.id === cibleId)?.mobaLane))
-      && !(effet?.type === 'destruction-cible' && (siteProtege(entite) || !cibleRespecteCoutMax({ effet }, entite)))
-      && !rpgEstProtegee(entite, sourceElement)
-      && !rpgEstProtegeeDesSorts(entite, sourceElement, sourceType))
+    .filter((entite) => {
+      const cibleUniqueAdverse = ciblageActivation && cibleUniqueActivation
+        && sourceCote && camp === autre(sourceCote);
+      return entite.id !== cibleId && entite.id !== combattantId && entite.pv > 0
+        && (sourceType !== 'magie' || rpgCibleSortVisible(entite))
+        && (!(ciblageActivation || sourceActivation) || rpgCibleActivationVisible(entite))
+        && cibleActivationRespecteRestrictions(entite, effetCible)
+        && (!sourceActivation || cibleUniqueAdverse || (effetCible?.colonneSource
+          ? (!effetCible.adversaireSeulement || camp !== sourceCote)
+            && rpgDansColonneSource(duel, sourceActivation, sourceCote, entite, camp)
+          : cibleDegatsActivationAccessible(duel, sourceCote, sourceActivation, camp, entite)))
+        && (!(ciblageActivation || effetCible?.colonneSource || effetCible?.type === 'destruction-cible')
+          || cibleRespecteCoutMax({ effet: effetCible }, entite))
+        && (!sourceEffet || cibleEffetCreatureAccessible(duel, sourceCote, sourceEffet, camp, entite))
+        && (cibleUniqueAdverse || !duel.moba
+          || mobaPartageVoie(duel.moba, entite.mobaLane, duel[defenseur].creatures.find((e) => e.id === cibleId)?.mobaLane))
+        && !(ciblageActivation && siteProtege(entite)
+          && (effetCible?.choixDegats || ['destruction-cible', 'exil', 'retour-main', 'renvoi-main', 'debuff'].includes(effetCible?.type)))
+        && !(effetCible?.type === 'destruction-cible'
+          && (siteProtege(entite) || !cibleRespecteCoutMax({ effet: effetCible }, entite)))
+        && !rpgEstProtegee(entite, sourceElement)
+        && !rpgEstProtegeeDesSorts(entite, sourceElement, sourceType);
+    })
     .map((entite) => ({ entite, camp })));
 }
 
@@ -5209,15 +5263,17 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
   let campCible = cibleCamp ?? (cibleId && duel[cote].creatures.some((entite) => entite.id === cibleId) ? cote : adv);
   const cibleDirecte = cibleId && duel[campCible]?.creatures.find((entite) => entite.id === cibleId);
   if (options?.ciblageActivation && cibleDirecte && !rpgCibleActivationVisible(cibleDirecte)) return;
-  // Relire les contraintes après une réponse/redirection, y compris si la
-  // source a quitté le champ : son instantané conserve sa colonne physique.
+  // Relire les conditions de cible après une réponse/redirection, y compris
+  // si la source a quitté le champ. Une activation à cible unique adverse
+  // ignore seulement la colonne, jamais le coût ni les autres restrictions.
   const sourceColonne = options?.sourceActivation ?? options?.sourceArrivee ?? options?.sourceMort
     ?? (sauf ? duel[cote].creatures.find((entite) => entite.id === sauf) : null);
   if (effet.colonneSource && cibleDirecte
     && ((effet.adversaireSeulement && campCible === cote)
       || !cibleActivationRespecteRestrictions(cibleDirecte, effet)
       || !cibleRespecteCoutMax({ effet }, cibleDirecte)
-      || !rpgDansColonneSource(duel, sourceColonne, cote, cibleDirecte, campCible))) return;
+      || (!options?.cibleUniqueActivation
+        && !rpgDansColonneSource(duel, sourceColonne, cote, cibleDirecte, campCible)))) return;
 
   if (sourceType === 'magie' && cibleDirecte && !rpgSortViseUneZone({ effet }) && !rpgCibleSortVisible(cibleDirecte)) return;
   // Seules les créatures désignées par une arrivée ou une mort sont
@@ -5232,8 +5288,10 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
     duel.log.push(`${cibleDirecte.name ?? 'La créature'} est hors de portée de ${cardById(sourceCarteId)?.name ?? 'l’effet'}.`);
     return;
   }
-  // Targeted creature abilities cannot jump from their source lane.
-  if (duel.moba && !options?.toutesVoies && estCapacite(sourceType) && voieEffet && cibleDirecte && !dansVoie(cibleDirecte)) return;
+  // Les activations à cible unique adverse ignorent la voie pour leur cible
+  // directe. Les zones et les effets d'arrivée ou de mort gardent leurs voies.
+  if (duel.moba && !options?.toutesVoies && !options?.cibleUniqueActivation
+    && estCapacite(sourceType) && voieEffet && cibleDirecte && !dansVoie(cibleDirecte)) return;
   const effetCible = Boolean(cibleId && (effet.cible === 'creature' || ['debuff', 'empeche-blocage', 'blocage-force'].includes(effet.type)));
   if (estCapacite(sourceType) && effetCible && effet.type !== 'degats' && cibleDirecte
     && !rpgEstProtegee(cibleDirecte, sourceElement)
@@ -5251,7 +5309,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
     const cibleBoualem = duel[adv].creatures.find((entite) => entite.id === cibleId);
     if (cibleBoualem?.carteId === 'boualem' && cibleBoualem.boualemContresortDisponible) {
       cibleBoualem.boualemContresortDisponible = false;
-      const legales = ciblesContresortBoualem(duel, adv, cibleId, sourceElement, sourceType, effet, options?.activationAssociee && effet.type === 'combat' ? sauf : null, options?.sourceActivation ?? null, cote, estArriveeOuMort ? sourcePresence : null, Boolean(options?.ciblageActivation));
+      const legales = ciblesContresortBoualem(duel, adv, cibleId, sourceElement, sourceType, effet, options?.activationAssociee && effet.type === 'combat' ? sauf : null, options?.sourceActivation ?? null, cote, estArriveeOuMort ? sourcePresence : null, Boolean(options?.ciblageActivation), Boolean(options?.cibleUniqueActivation));
       if (!legales.length) {
         duel.log.push('Boualem contre l’effet qui le ciblait ; aucune nouvelle cible légale, l’effet est annulé.');
         return;
@@ -5271,7 +5329,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
           sourceCarteId,
           ...(estArriveeOuMort && sourcePresence ? { sourceEffet: sourceEffetDepuisPresence(duel, cote, sourcePresence) } : {}),
           ...(options?.sourceActivation ? { sourceActivation: options.sourceActivation } : {}),
-          ...((options?.activationAssociee || options?.ciblageActivation) ? { optionsActivation: { activationAssociee: Boolean(options.activationAssociee), ciblageActivation: Boolean(options.ciblageActivation), activationSourceId: options.activationSourceId ?? null, ...(effet.colonneSource && options.sourceActivation ? { sourceActivation: { ...options.sourceActivation } } : {}) } } : {}),
+          ...((options?.activationAssociee || options?.ciblageActivation) ? { optionsActivation: { activationAssociee: Boolean(options.activationAssociee), ciblageActivation: Boolean(options.ciblageActivation), cibleUniqueActivation: Boolean(options.cibleUniqueActivation), toutesVoies: Boolean(options.toutesVoies), activationSourceId: options.activationSourceId ?? null, ...(effet.colonneSource && options.sourceActivation ? { sourceActivation: { ...options.sourceActivation } } : {}) } } : {}),
           montant: null,
           couleur: null,
         };
@@ -9303,14 +9361,15 @@ export function rpgResoudreDestructionCiblee(duel, cote, cibleId) {
 export function rpgCiblesContresortBoualem(duel) {
   const a = duel?.boualemEnAttente;
   if (!a) return [];
-  return ciblesContresortBoualem(duel, a.cote, a.cibleId, a.sourceElement, a.sourceType, a.effet,
-    a.optionsActivation && a.effet?.type === 'combat' ? a.sauf : null, a.sourceActivation, a.sourceCote, a.sourceEffet, Boolean(a.optionsActivation?.ciblageActivation)).map(({ entite }) => entite.id);
+  return ciblesContresortBoualem(duel, a.cote, a.cibleId, a.sourceElement, a.sourceType, a.effet ?? a.effetActivation ?? null,
+    a.optionsActivation && a.effet?.type === 'combat' ? a.sauf : null, a.sourceActivation, a.sourceCote, a.sourceEffet,
+    Boolean(a.optionsActivation?.ciblageActivation), Boolean(a.optionsActivation?.cibleUniqueActivation)).map(({ entite }) => entite.id);
 }
 
 export function rpgResoudreContresortBoualem(duel, cote, cibleId) {
   const attente = duel.boualemEnAttente;
   if (!attente || attente.cote !== cote) return { ok: false, raison: 'aucune-attente' };
-  const legales = ciblesContresortBoualem(duel, cote, attente.cibleId, attente.sourceElement, attente.sourceType, attente.effet, attente.optionsActivation && attente.effet?.type === 'combat' ? attente.sauf : null, attente.sourceActivation, attente.sourceCote, attente.sourceEffet, Boolean(attente.optionsActivation?.ciblageActivation));
+  const legales = ciblesContresortBoualem(duel, cote, attente.cibleId, attente.sourceElement, attente.sourceType, attente.effet ?? attente.effetActivation ?? null, attente.optionsActivation && attente.effet?.type === 'combat' ? attente.sauf : null, attente.sourceActivation, attente.sourceCote, attente.sourceEffet, Boolean(attente.optionsActivation?.ciblageActivation), Boolean(attente.optionsActivation?.cibleUniqueActivation));
   if (!legales.length) {
     duel.boualemEnAttente = null;
     duel.log.push('Boualem contre l’effet qui le ciblait ; aucune nouvelle cible légale, l’effet est annulé.');
@@ -9321,9 +9380,11 @@ export function rpgResoudreContresortBoualem(duel, cote, cibleId) {
   duel.boualemEnAttente = null;
   duel.log.push(`Boualem contre l’effet qui le ciblait : il est relancé sur ${cible.entite.name}.`);
   if (attente.effet) {
+    const optionsActivation = attente.optionsActivation ? { ...attente.optionsActivation,
+      cibleUniqueActivation: Boolean(attente.optionsActivation.cibleUniqueActivation && cible.camp === autre(attente.sourceCote)) } : null;
     appliquer(duel, attente.sourceCote, attente.effet, cible.entite.id,
       attente.sauf ?? null, attente.sourceElement, attente.sourceType, attente.sourceCarteId,
-      cible.camp, attente.sourceEffet ? { sourceArrivee: attente.sourceEffet } : attente.optionsActivation ?? null);
+      cible.camp, attente.sourceEffet ? { sourceArrivee: attente.sourceEffet } : optionsActivation);
   } else if (attente.montant !== null && attente.montant !== undefined) {
     if (!paradeZoneBloque(duel, cible.entite, attente.sourceType, cible.camp, attente.sourceCote, attente.couleur)) {
       const blessure = rpgBlesserCreature(duel, cible.camp, cible.entite.id, attente.montant, attente.couleur, null, attente.sourceType, attente.sourceCarteId, null, attente.sourceCote);
@@ -9345,7 +9406,7 @@ export function rpgResoudreContresortBoualem(duel, cote, cibleId) {
 export function rpgDissiperContresortBoualem(duel) {
   const attente = duel.boualemEnAttente;
   if (!attente) return false;
-  const legales = ciblesContresortBoualem(duel, attente.cote, attente.cibleId, attente.sourceElement, attente.sourceType, attente.effet, attente.optionsActivation && attente.effet?.type === 'combat' ? attente.sauf : null, attente.sourceActivation, attente.sourceCote, attente.sourceEffet, Boolean(attente.optionsActivation?.ciblageActivation));
+  const legales = ciblesContresortBoualem(duel, attente.cote, attente.cibleId, attente.sourceElement, attente.sourceType, attente.effet ?? attente.effetActivation ?? null, attente.optionsActivation && attente.effet?.type === 'combat' ? attente.sauf : null, attente.sourceActivation, attente.sourceCote, attente.sourceEffet, Boolean(attente.optionsActivation?.ciblageActivation), Boolean(attente.optionsActivation?.cibleUniqueActivation));
   if (legales.length) return false;
   duel.boualemEnAttente = null;
   duel.log.push('Boualem contre l’effet qui le ciblait ; aucune nouvelle cible légale, l’effet est annulé.');

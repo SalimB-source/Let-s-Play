@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { duelCardById } from '../src/games/rpgCards.js';
 import { rpgMulligan, rpgDemarrerManaEssai, rpgChoisirCouleurMana, rpgReglerHasard } from '../src/games/rpgDuel.js';
-import { mobaInfliger } from '../src/games/rpgMoba.js';
+import { mobaInfliger, mobaRetirer } from '../src/games/rpgMoba.js';
 import { retoursAuDeckInvocation } from '../src/games/rpgInvocation.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaChoixActivation, rpgMobaActiverCapacite, rpgMobaLancerMagie, rpgMobaPasserEffetCreature, rpgMobaPlacementCoherent, rpgMobaResoudreRecherche, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaChoixActivation, rpgMobaActiverCapacite, rpgMobaLancerMagie, rpgMobaPasserEffetCreature, rpgMobaPlacementCoherent, rpgMobaResoudreRecherche, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle, rpgMobaReprendreActivationApresFlash } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaChoisirActivationIA } from '../src/games/rpgMobaAI.js';
 
 function partie() {
@@ -16,7 +16,7 @@ function partie() {
   return d;
 }
 function poser(d, side, id, lane, slot = 0) {
-  d.tour = side; d[side].main = [id, 'chien-du-guet', 'chien-du-guet'];
+  d.tour = side; d[side].main = [id, 'chien-du-guet', 'chien-du-guet']; d[side].or = 100;
   d[side].manaChoixEnAttente = false; d.moba.creaturesJouees[side] = false;
   for (const color of Object.keys(d[side].mana)) d[side].mana[color] = 20;
   const n = retoursAuDeckInvocation(duelCardById(id), d, side);
@@ -24,32 +24,34 @@ function poser(d, side, id, lane, slot = 0) {
   assert.ok(r.ok, `${id}: ${JSON.stringify(r)}`); r.entite.malInvocation = false; return r.entite;
 }
 
-test('Jarl : seules les paires partageant une voie sont acceptées, paiement atomique et cases libérées', () => {
+test('Jarl : le champion reste obligatoire même si la cible est dans une autre voie', () => {
   const d = partie(); const jarl = poser(d, 'joueur', 'jarl-au-marteau-de-guerre', 'left');
   const allie = poser(d, 'joueur', 'chien-du-guet', 'right');
   const cible = poser(d, 'sorcier', 'chien-du-guet', 'left');
   d.tour = 'joueur'; d.sorcier.main = []; allie.atk = 1; jarl.atk = 10; cible.pv = 1; cible.def = 1;
   const choix = rpgMobaChoixActivation(d, 'joueur', jarl.id);
   assert.ok(choix.some(x => x.championId === jarl.id && x.cibleId === cible.id));
-  assert.ok(!choix.some(x => x.championId === allie.id && x.cibleId === cible.id));
+  assert.ok(choix.some(x => x.championId === allie.id && x.cibleId === cible.id), 'le champion et la cible peuvent être dans deux voies distinctes');
   const avant = JSON.stringify(d);
-  assert.equal(rpgMobaActiverCapacite(d, 'joueur', jarl.id, { championId: allie.id, cibleId: cible.id }).ok, false);
-  assert.equal(JSON.stringify(d), avant);
-  assert.ok(rpgMobaActiverCapacite(d, 'joueur', jarl.id, { championId: jarl.id, cibleId: cible.id }).ok);
+  assert.equal(rpgMobaActiverCapacite(d, 'joueur', jarl.id, { cibleId: cible.id }).ok, false, 'le champion reste obligatoire');
+  assert.equal(JSON.stringify(d), avant, 'un choix incomplet ne dépense rien');
+  assert.ok(rpgMobaActiverCapacite(d, 'joueur', jarl.id, { championId: allie.id, cibleId: cible.id }).ok);
   assert.ok(!d.sorcier.creatures.some(e => e.id === cible.id));
   assert.ok(rpgMobaPlacementCoherent(d)); assert.equal(jarl.activationUtiliseeMatch, true);
   assert.deepEqual(rpgMobaChoixActivation(d, 'joueur', jarl.id), []);
 });
 
-test('Jarl : centre partagé, et réponse payée puis passée', () => {
+test('Jarl : le centre partagé ouvre une réponse de capacité, puis le défi se résout au passage', () => {
   const d = partie(); assert.ok(mobaInfliger(d.moba, 'joueur', 'center', 15).conquered);
   const jarl = poser(d, 'joueur', 'jarl-au-marteau-de-guerre', 'center');
   const cible = poser(d, 'sorcier', 'chien-du-guet', 'right');
-  d.tour = 'joueur'; d.sorcier.main = ['parade-du-verre']; for (const c of Object.keys(d.sorcier.mana)) d.sorcier.mana[c] = 20;
+  poser(d, 'sorcier', 'sentinelle-du-brasier', 'left');
+  d.tour = 'joueur'; d.sorcier.main = [];
   assert.ok(rpgMobaChoixActivation(d, 'joueur', jarl.id).some(x => x.championId === jarl.id && x.cibleId === cible.id));
   const r = rpgMobaActiverCapacite(d, 'joueur', jarl.id, { championId: jarl.id, cibleId: cible.id });
   assert.ok(r.ok); assert.equal(r.effetEnAttente, true); assert.equal(jarl.activationUtiliseeMatch, true);
-  assert.ok(rpgMobaPasserEffetCreature(d, 'sorcier').ok); assert.ok(rpgMobaPlacementCoherent(d));
+  assert.ok(rpgMobaPasserEffetCreature(d, 'sorcier').ok);
+  assert.ok(!d.sorcier.creatures.some(e => e.id === cible.id)); assert.ok(rpgMobaPlacementCoherent(d));
 });
 
 test('Chercheuse : arme du cimetière et porteur réels, protections et garde du Bâton', () => {
@@ -77,18 +79,17 @@ test('IA Conquête choisit une activation favorable sans muter le plateau', () =
   assert.ok(rpgMobaPlacementCoherent(d));
 });
 
-test('Jarl : une magie rapide détruit la source sans supprimer le défi déjà annoncé', () => {
+test('Jarl : le défi annoncé survit au retrait de sa source avant résolution', () => {
   const d = partie(); const jarl = poser(d, 'joueur', 'jarl-au-marteau-de-guerre', 'left');
   const champion = poser(d, 'joueur', 'chien-du-guet', 'left', 1);
   const cible = poser(d, 'sorcier', 'chien-du-guet', 'left');
-  d.tour = 'joueur'; d.sorcier.main = ['trait-de-braise'];
+  d.tour = 'joueur'; d.sorcier.main = [];
   jarl.pv = 1; jarl.def = 1; champion.atk = 10; cible.pv = 1; cible.def = 1;
-  const r = rpgMobaActiverCapacite(d, 'joueur', jarl.id, { championId: champion.id, cibleId: cible.id });
-  assert.ok(r.ok); assert.equal(r.effetEnAttente, true);
-  const reaction = rpgMobaLancerMagie(d, 'sorcier', 'trait-de-braise', jarl.id);
-  assert.ok(reaction.ok, JSON.stringify(reaction));
-  assert.ok(!d.joueur.creatures.some(e => e.id === jarl.id));
-  assert.ok(rpgMobaPasserEffetCreature(d, 'sorcier').ok);
+  const r = rpgMobaActiverCapacite(d, 'joueur', jarl.id, { championId: champion.id, cibleId: cible.id }, { differerResolution: true });
+  assert.ok(r.ok); assert.equal(r.activationDifferee, true);
+  d.joueur.creatures = d.joueur.creatures.filter(e => e.id !== jarl.id); mobaRetirer(d.moba, 'joueur', jarl.id);
+  const reprise = rpgMobaReprendreActivationApresFlash(d);
+  assert.ok(reprise.ok, JSON.stringify(reprise));
   assert.ok(!d.sorcier.creatures.some(e => e.id === cible.id));
   assert.ok(rpgMobaPlacementCoherent(d));
 });
@@ -115,11 +116,12 @@ test('le Guetteur du beffroi ne propose plus de pioche activée', () => {
   assert.ok(rpgMobaPlacementCoherent(d));
 });
 
-test('Le Scribe des feuillets ne propose plus d’activation en Conquête', () => {
+test('Le Scribe des feuillets peut encore gagner de l’or en Conquête', () => {
   const d = partie(); const source = poser(d, 'joueur', 'scribe-des-feuillets', 'left');
-  d.tour = 'joueur';
-  assert.deepEqual(rpgMobaChoixActivation(d, 'joueur', source.id), []);
-  assert.equal(rpgMobaActiverCapacite(d, 'joueur', source.id, { cibleId: null }).ok, false);
+  d.tour = 'joueur'; const avant = d.joueur.or;
+  assert.deepEqual(rpgMobaChoixActivation(d, 'joueur', source.id), [{ cibleId: null }]);
+  assert.ok(rpgMobaActiverCapacite(d, 'joueur', source.id, { cibleId: null }).ok);
+  assert.equal(d.joueur.or, avant + 1);
 });
 
 test('Lettre de marque : prépare la prochaine arrivée et pioche une carte', () => {
@@ -182,18 +184,20 @@ test('Scalde soigne tous les alliés et une voie active au choix', () => {
   assert.equal(ami.pv, 2); assert.equal(loin.pv, 2); assert.equal(voie.hp.joueur, pv + 2);
 });
 
-test('Lionne : activation cible seulement une créature adverse dans sa voie', () => {
+test('Lionne : activation vise une créature adverse de n’importe quelle voie, jamais un allié', () => {
   const d = partie(); const lionne = poser(d, 'joueur', 'lionne-du-midi-ardent', 'left');
   const ami = poser(d, 'joueur', 'chien-du-guet', 'left', 1);
-  const cible = poser(d, 'sorcier', 'chien-du-guet', 'left'); cible.pv = 8; cible.pvMax = 8; cible.def = 8;
-  const loin = poser(d, 'sorcier', 'chien-du-guet', 'right');
+  const proche = poser(d, 'sorcier', 'chien-du-guet', 'left'); proche.pv = 8; proche.pvMax = 8; proche.def = 8;
+  const loin = poser(d, 'sorcier', 'chien-du-guet', 'right'); loin.pv = 8; loin.pvMax = 8; loin.def = 8;
   d.tour = 'joueur'; d.sorcier.main = [];
   const choix = rpgMobaChoixActivation(d, 'joueur', lionne.id);
-  assert.ok(choix.some(c => c.cibleId === cible.id));
-  assert.ok(!choix.some(c => c.cibleId === ami.id || c.cibleId === loin.id));
-  const pv = cible.pv;
-  assert.ok(rpgMobaActiverCapacite(d, 'joueur', lionne.id, { cibleId: cible.id }).ok);
-  assert.equal(cible.pv, pv - 4);
+  assert.ok(choix.some(c => c.cibleId === proche.id));
+  assert.ok(choix.some(c => c.cibleId === loin.id), 'la cible ennemie peut être dans une autre voie');
+  assert.ok(!choix.some(c => c.cibleId === ami.id), 'adversaireSeulement reste respecté');
+  const pv = loin.pv;
+  assert.ok(rpgMobaActiverCapacite(d, 'joueur', lionne.id, { cibleId: loin.id }).ok);
+  assert.equal(loin.pv, pv - 4);
+  assert.equal(proche.pv, 8);
 });
 
 test('IA Conquête : les nouveaux effets ciblés et le Braisier sont évalués', () => {
@@ -220,27 +224,30 @@ test('Veilleuse des citernes : choix des trois cartes en Conquête', () => {
 });
 
 
-for (const [jet, gele] of [[.249, true], [.25, false]]) test(`Archère Conquête : seuil de gel ${jet}`, () => {
+for (const [jet, gele] of [[.159, true], [.16, false]]) test(`Archère Conquête : seuil de gel ${jet}`, () => {
   const d = partie(); const a = poser(d, 'joueur', 'archere-viking-du-givre', 'left');
   const cible = poser(d, 'sorcier', 'chien-du-guet', 'left');
   d.tour = 'joueur'; d.sorcier.main = []; a.ready = true; cible.pv = 8; cible.pvMax = 8; cible.def = 8;
-  const jets = [.9, .9, .9, jet]; rpgReglerHasard(d, () => jets.shift() ?? .9);
+  const jets = [.9, jet]; rpgReglerHasard(d, () => jets.shift() ?? .9);
   assert.ok(rpgMobaDeclarerAttaqueIndividuelle(d, 'joueur', a.id, cible.id).ok);
   assert.ok(rpgMobaResoudreAttaqueIndividuelle(d, 'joueur').ok);
   assert.equal(cible.gelToursRestants > 0, gele);
 });
 
-test('Vampire : deux dégâts dans sa voie et choix invalide sans paiement', () => {
+test('Vampire : trois dégâts ciblés traversent les voies et un identifiant invalide ne paie pas', () => {
   const d = partie(); const vampire = poser(d, 'joueur', 'vampire-des-braises', 'left');
-  const cible = poser(d, 'sorcier', 'chien-du-guet', 'left'); cible.pv = 8; cible.pvMax = 8; cible.def = 8;
-  const loin = poser(d, 'sorcier', 'chien-du-guet', 'right');
+  const proche = poser(d, 'sorcier', 'chien-du-guet', 'left'); proche.pv = 8; proche.pvMax = 8; proche.def = 8;
+  const loin = poser(d, 'sorcier', 'chien-du-guet', 'right'); loin.pv = 8; loin.pvMax = 8; loin.def = 8;
   d.tour = 'joueur'; d.sorcier.main = [];
+  const choix = rpgMobaChoixActivation(d, 'joueur', vampire.id);
+  assert.ok(choix.some(c => c.cibleId === proche.id));
+  assert.ok(choix.some(c => c.cibleId === loin.id));
   const avant = JSON.stringify(d);
-  assert.equal(rpgMobaActiverCapacite(d, 'joueur', vampire.id, { cibleId: loin.id }).ok, false);
+  assert.equal(rpgMobaActiverCapacite(d, 'joueur', vampire.id, { cibleId: 'creature-absente' }).ok, false);
   assert.equal(JSON.stringify(d), avant);
-  const res = rpgMobaActiverCapacite(d, 'joueur', vampire.id, { cibleId: cible.id });
+  const res = rpgMobaActiverCapacite(d, 'joueur', vampire.id, { cibleId: loin.id });
   assert.ok(res.ok); assert.equal(vampire.activationUtiliseeMatch, true);
-  assert.equal(cible.pv, 6);
+  assert.equal(proche.pv, 8); assert.equal(loin.pv, 5);
   assert.ok(rpgMobaPlacementCoherent(d));
 });
 

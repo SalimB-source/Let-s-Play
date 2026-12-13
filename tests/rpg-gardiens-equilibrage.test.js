@@ -68,10 +68,10 @@ test('le texte de la Gardienne décrit dégâts, portée arrière et étourdisse
   const c = cardById(gardienne);
   for (const moba of [false, true]) {
     const texte = texteActivation(c, { moba });
-    assert.match(texte, /1 dégât.*zone d’attaque.*étourdit.*aucune action.*prochain tour/);
-    assert.doesNotMatch(texte, /gèle|DEF/);
+    assert.match(texte, /1 dégât.*créature adverse ciblée.*étourdit.*aucune action.*prochain tour/);
+    assert.doesNotMatch(texte, /zone d’attaque|colonne physique|portée|gèle|DEF/);
   }
-  assert.match(texteActivation(c), /derrière le front/);
+  assert.doesNotMatch(texteActivation(c), /zone d’attaque|colonne physique|portée|derrière le front/);
   assert.ok(c.activation.uneFoisParMatch);
 });
 
@@ -86,8 +86,9 @@ for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
     assert.equal(d[autre(cote)].creatures.includes(b), !lethal);
     assert.equal(b.pv, lethal ? 0 : 3);
   });
-  test(`${mode} : Gardien attaquant ne déclenche pas son +1 sur le coup en retour`, () => {
+  test(`${mode} : Défenseur suspendu, le Gardien attaquant ne déclenche pas son +1 sur le coup en retour`, () => {
     const d = partie(moba), a = poser(d, cote, gardien), b = poser(d, autre(cote), 'chien-du-guet');
+    a.defenseurSuspendu = true; // Exerce le chemin d’attaque de cette carte Défenseur.
     Object.assign(b, { pv: 10, pvMax: 10, def: 10 });
     combattre(d, cote, a, b);
     assert.equal(b.pv, 8);
@@ -141,22 +142,22 @@ for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
   });
 }
 
-for (const cote of ['joueur', 'sorcier']) test(`Duel ${cote} : la Gardienne atteint le tireur derrière un écran, pas une autre colonne éloignée`, () => {
+for (const cote of ['joueur', 'sorcier']) test(`Duel ${cote} : la Gardienne peut cibler un ennemi distant malgré un écran`, () => {
   const d = partie(), a = poser(d, cote, gardienne), front = poser(d, autre(cote), 'chien-du-guet'), fond = poser(d, autre(cote), 'ashigaru-des-braises', 4);
   const horsZone = poser(d, autre(cote), 'chien-du-guet', 6);
   const cibles = rpgCiblesActivationLegales(d, cote, a.id);
-  assert.ok(cibles.includes(front.id)); assert.ok(cibles.includes(fond.id)); assert.ok(!cibles.includes(horsZone.id));
+  assert.ok(cibles.includes(front.id)); assert.ok(cibles.includes(fond.id)); assert.ok(cibles.includes(horsZone.id));
   Object.assign(fond, { pv: 3, pvMax: 3, def: 3 });
   activer(d, cote, a, fond);
   assert.equal(fond.pv, 2); assert.equal(fond.etourdissementToursRestants, 1);
   assert.equal(front.pv, 2);
 });
 
-test('Conquête : la Gardienne reste dans sa colonne physique', () => {
+test('Conquête : la Gardienne peut cibler un ennemi dans une autre colonne', () => {
   const d = partie(true), a = poser(d, 'joueur', gardienne), b = poser(d, 'sorcier', 'chien-du-guet'), c = poser(d, 'sorcier', 'chien-du-guet', 1);
   d.tour = 'joueur';
-  assert.deepEqual(rpgMobaChoixActivation(d, 'joueur', a.id), [{ cibleId: b.id }]);
-  assert.ok(!rpgCiblesActivationLegales(d, 'joueur', a.id).includes(c.id));
+  assert.deepEqual(new Set(rpgMobaChoixActivation(d, 'joueur', a.id).map(choix => choix.cibleId)), new Set([b.id, c.id]));
+  assert.ok(rpgCiblesActivationLegales(d, 'joueur', a.id).includes(c.id));
 });
 
 test('Boualem redirige aussi l’étourdissement, pas seulement le dégât', () => {
@@ -241,12 +242,13 @@ for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
     assert.equal(rpgPeutActiverArme(d, autre(cote), b.id), true);
   });
   test(`${mode} : étourdi, le Gardien ne riposte ni à l'effet qui l'étourdit ni au combat suivant`, () => {
-    const d = partie(moba), a = poser(d, cote, gardienne), b = poser(d, autre(cote), gardien);
+    const d = partie(moba), a = poser(d, cote, gardienne, moba ? 0 : 1), b = poser(d, autre(cote), gardien);
     activer(d, cote, a, b);
     assert.equal(a.pv, 3, 'l’étourdissement fait partie de l’effet avant la réponse');
-    Object.assign(a, { ready: true, attaquee: false, atk: 1, pv: 10, def: 10, pvMax: 10 });
-    combattre(d, cote, a, b);
-    assert.equal(a.pv, 10, 'ni coup en retour, ni +1 imprimé');
+    const attaquant = poser(d, cote, 'chien-du-guet', moba ? 1 : 0);
+    Object.assign(attaquant, { ready: true, attaquee: false, atk: 1, pv: 10, def: 10, pvMax: 10 });
+    combattre(d, cote, attaquant, b);
+    assert.equal(attaquant.pv, 10, 'le Gardien étourdi ne riposte pas avec son +1 imprimé');
     assert.equal(b.pv, 2);
   });
   test(`${mode} : un contre préparé est inutilisable pendant l’étourdissement`, () => {
@@ -256,7 +258,8 @@ for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
     assert.equal(rpgPeutPreparerContre(d, autre(cote), b.id), false);
     assert.equal(rpgPreparerContre(d, autre(cote), b.id).ok, false);
     b.etourdissementToursRestants = 0;
-    assert.equal(rpgPeutPreparerContre(d, autre(cote), b.id), true);
+    assert.equal(rpgPeutPreparerContre(d, autre(cote), b.id), false, 'la préparation de contre a été retirée');
+    assert.equal(rpgPreparerContre(d, autre(cote), b.id).raison, 'preparation-retiree');
     b.etourdissementToursRestants = 1;
     b.contrePrepare = true; d.tour = cote; d.fenetreReponse = true;
     d.effetCreatureEnAttente = { cote, carteId: gardienne, entiteId: a.id, type: 'activation', cibleId: b.id };

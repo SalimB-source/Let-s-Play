@@ -9,7 +9,7 @@ function scene(mode) {
   const moba = mode === 'conquete';
   const duel = (moba ? rpgMobaNouveauDuel : rpgNouveauDuel)({ joueurDeck: [], sorcierDeck: [], modeMana: 'essai', lignes: !moba, joueurCouleurs: ['braise', 'sable'], sorcierCouleurs: ['braise', 'sable'], pvp: mode === 'pvp', rng: () => .99 });
   Object.assign(duel, { numeroTour: 20, premierTour: false, manaEssaiDemarre: true, mulliganFait: { joueur: true, sorcier: true }, phase: 'principale' });
-  for (const cote of ['joueur', 'sorcier']) Object.assign(duel[cote], { mana: { braise: 50, sable: 50, neige: 50, eau: 50, tenebres: 50 }, manaChoixEnAttente: false });
+  for (const cote of ['joueur', 'sorcier']) Object.assign(duel[cote], { or: 100, mana: { braise: 50, sable: 50, neige: 50, eau: 50, tenebres: 50 }, manaChoixEnAttente: false });
   const poser = (cote, id, slot, defer = false) => {
     duel.tour = cote; duel[cote].main = [id]; duel[cote].invocationNormaleJouee = false;
     if (moba) duel.moba.creaturesJouees[cote] = false;

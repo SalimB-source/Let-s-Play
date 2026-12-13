@@ -8,7 +8,7 @@ function partie(moba = false) {
   const options = { joueurDeck: deck, sorcierDeck: deck, modeMana: 'essai', lignes: !moba, rng: () => .99 };
   const d = moba ? rpgMobaNouveauDuel(options) : rpgNouveauDuel(options);
   Object.assign(d, { numeroTour: 10, premierTour: false, manaEssaiDemarre: true, tour: 'joueur', phase: 'principale', mulliganFait: { joueur: true, sorcier: true } });
-  for (const camp of ['joueur', 'sorcier']) Object.assign(d[camp], { mana: { eau: 50, sable: 50, braise: 50, neige: 50, tenebres: 50 }, manaChoixEnAttente: false, main: [] });
+  for (const camp of ['joueur', 'sorcier']) Object.assign(d[camp], { or: 100, mana: { eau: 50, sable: 50, braise: 50, neige: 50, tenebres: 50 }, manaChoixEnAttente: false, main: [] });
   d.joueur.main = ['scalde-des-runes'];
   const r = moba ? rpgMobaJouerCreature(d, 'joueur', 'scalde-des-runes', 'left', 1) : rpgJouerCreature(d, 'joueur', 'scalde-des-runes');
   assert.ok(r.ok, JSON.stringify(r)); r.entite.malInvocation = false; r.entite.pv = 1;

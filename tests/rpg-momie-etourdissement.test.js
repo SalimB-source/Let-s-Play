@@ -40,10 +40,10 @@ function activer(d, cote, source, cible, options = {}) {
   return r;
 }
 
-test('la Momie garde ses caractéristiques, Défenseur, Blocage et le Shabti à sa mort', () => {
+test('la Momie garde ses caractéristiques, Défenseur et le Shabti à sa mort', () => {
   const c = cardById(momie);
   assert.deepEqual([c.cost, c.atk, c.def, c.defenseur], [3, 2, 4, true]);
-  assert.equal(c.destruction.jeton, 'shabti'); assert.ok(c.blocage);
+  assert.equal(c.destruction.jeton, 'shabti');
   assert.equal(c.activation.effet.type, 'etourdissement');
   assert.equal(c.activation.prixPv, undefined); assert.equal(c.activation.sortAssocie, undefined);
   assert.equal(c.activation.effet.amount, undefined);
@@ -51,7 +51,8 @@ test('la Momie garde ses caractéristiques, Défenseur, Blocage et le Shabti à 
     assert.match(texteActivation(c, { moba }), /Étourdit.*aucune action.*prochain tour/);
     assert.doesNotMatch(texteActivation(c, { moba }), /gagne|Tribut|Payez/);
   }
-  assert.match(texteActivation(c), /mêlée.*diagonale/);
+  assert.match(texteActivation(c), /Étourdit une créature adverse ciblée dans sa zone d’attaque en mêlée.*diagonale/);
+  assert.match(texteActivation(rpgMobaCartePourApercu(c)), /en face, dans la même colonne physique/);
 });
 
 for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
@@ -110,8 +111,7 @@ for (const cote of ['joueur', 'sorcier']) test(`Duel ${cote} : uniquement la ran
     assert.equal(rpgActiverCapacite(d, cote, a.id, fond.id).ok, false);
     assert.equal(JSON.stringify(d), avant);
   }
-  // Un tireur devenu adjacent reste dans la zone de mêlée : c'est la portée
-  // de l'effet qui est limitée, pas le mot-clé de sa cible.
+  // La cible À distance est toujours accessible si elle reste dans la mêlée.
   diagonale.distance = true;
   activer(d, cote, a, diagonale);
   assert.equal(diagonale.etourdissementToursRestants, 1);

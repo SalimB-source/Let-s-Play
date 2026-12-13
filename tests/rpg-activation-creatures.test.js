@@ -20,6 +20,7 @@ function duel(rng = () => 0.9) {
   const d = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], rng });
   d.premierTour = false; // Les cas généraux commencent après le tour d'ouverture.
   for (const c of ['joueur', 'sorcier']) {
+    d[c].or = 100;
     d[c].mana = Object.fromEntries(RPG_ELEMENTS.map((e) => [e, 20]));
     d[c].deck = Array(12).fill('gerboise-des-ruines');
   }
@@ -86,7 +87,7 @@ test('chaque effet activé est annoncé, jouable et dit ce qu’il fait', () => 
   for (const carte of hotes) {
     const { activation } = carte;
     assert.equal(activation.uneFoisParMatch, true, `${carte.id} : une fois par présence`);
-    assert.ok(['aucune', 'creature', 'creature-amie'].includes(activation.cible),
+    assert.ok(['aucune', 'creature', 'creature-adverse', 'creature-amie', 'creature-amie-ou-sorcier', 'soi', 'allie', 'tous'].includes(activation.cible),
       `${carte.id} : portée lisible (${activation.cible})`);
     assert.ok(activation.effet?.type, `${carte.id} : un effet, pas seulement un coût`);
 
