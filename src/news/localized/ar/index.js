@@ -215,7 +215,7 @@ export const listings = {
     "title": "تانتارا",
     "accent": "اثنتان وعشرون حلقة.",
     "dek": "طرحت Netflix الحلقات الثماني الأولى من «Tantara» في 11 ديسمبر، وستوزّع الحلقات الـ22 كلها على ثلاثة أيام جمعة. تعبر سونغ هي-كيو وغونغ يو عشرين سنة من صناعة الترفيه الكورية.",
-    "imageAlt": "بطاقة تحريرية من Let’s Play لـ«Tantara»: عنوان المسلسل، وعبارة «VINGT-DEUX ÉPISODES»، والأجزاء الثلاثة من جدول Netflix.",
+    "imageAlt": "صورة مصغّرة من الإعلان الرسمي لـ«Tantara»، نشرتها قناة Netflix K-Content.",
     "category": "سينما ومسلسلات · نتفليكس",
     "readTime": "4 دقائق قراءة"
   },
@@ -471,7 +471,7 @@ export const listings = {
     "title": "PUBG PGC",
     "accent": "ستة عشر فريقًا",
     "dek": "تُقام نهائيات PUBG Global Championship اليوم 13 ديسمبر في إسطنبول: ستة عشر فريقًا، خمس مباريات، و500 ألف دولار للبطل. آخر أيام البطولة، وآخر لقب عالمي في السنة.",
-    "imageAlt": "بطاقة تحريرية من Let’s Play لنهائي PUBG Global Championship 2026: عنوان «PGC 2026»، وعنوان فرعي «LA FINALE D’ISTANBUL»، وثلاث نقاط عن الفرق الستة عشر وجوائز 1,5 مليون ويوم 13 ديسمبر.",
+    "imageAlt": "صورة مصغّرة من البثّ الرسمي لليوم الثالث من نهائي PUBG Global Championship 2026، نشرتها قناة PUBG: BATTLEGROUNDS.",
     "category": "ألعاب · رياضة إلكترونية",
     "readTime": "4 دقائق قراءة"
   },
@@ -527,7 +527,7 @@ export const listings = {
     "title": "سيلفر بالاس",
     "accent": "35 مليون تسجيل",
     "dek": "يصدر Silver Palace في 14 ديسمبر عند 3:00 بتوقيت UTC على PC وPS5 وiOS وAndroid: لعبة التحقيق من Elementa تصل بـ35 مليون تسجيل مسبق ومكافآت مراحلها مفتوحة كلها.",
-    "imageAlt": "بطاقة تحريرية من Let’s Play لـSilver Palace: عنوان اللعبة، وعبارة «LANCEMENT LE 14 DÉCEMBRE»، و35 مليون تسجيل مسبق تعلنه Elementa.",
+    "imageAlt": "صورة مصغّرة من عرض الإطلاق الرسمي لـSilver Palace، نشرته قناة Silver Palace.",
     "category": "ألعاب · Elementa",
     "readTime": "4 دقائق قراءة"
   },
@@ -671,7 +671,7 @@ export const listings = {
     "title": "GPT-6.3 أسترا",
     "accent": "الذكاء يرى الحركة.",
     "dek": "أصدرت OpenAI نموذج GPT-6.3 Astra في 11 ديسمبر: يفهم الصوت والفيديو فهمًا أصليًّا، ويستطيع العمل أكثر من أربع وعشرين ساعة متواصلة في الوضع المستمر، مع بقاء تسعيره.",
-    "imageAlt": "رسم تحريري من Let’s Play لـGPT-6.3 Astra: بطاقة داكنة تحمل اسم النموذج، وخطًّا أخضر ليمونيًّا، وأربع نقاط عن الصوت والفيديو الأصليين والوضع المستمر والتسعير الثابت والعتبة الحرجة في الأمن السيبراني.",
+    "imageAlt": "صورة مصغّرة من فيلم الإطلاق الرسمي لـGPT-6.3 Astra، نشرته قناة OpenAI.",
     "category": "تقنية · OpenAI",
     "readTime": "4 دقائق قراءة"
   },
@@ -743,7 +743,7 @@ export const listings = {
     "title": "ذا غيم أووردز",
     "accent": "ثماني جوائز",
     "dek": "نال GTA VI لقب لعبة العام في The Game Awards ليلة 10 إلى 11 ديسمبر، وثماني جوائز في المجموع. لم تفلت منه سوى جائزة الإخراج الفني، التي ذهبت إلى ريميك Ocarina of Time.",
-    "imageAlt": "بطاقة تحريرية من Let’s Play لنتائج The Game Awards 2026: عنوان «GTA VI SACRÉ»، وعنوان فرعي «HUIT TROPHÉES SUR NEUF»، والفئات التي نالتها لعبة Rockstar.",
+    "imageAlt": "صورة مصغّرة من البثّ الرسمي لحفل The Game Awards 2026، نشرتها قناة The Game Awards.",
     "category": "ألعاب · The Game Awards",
     "readTime": "4 دقائق قراءة"
   },

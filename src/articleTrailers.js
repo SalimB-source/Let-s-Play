@@ -123,9 +123,17 @@ export const articleTrailers = {
   "pgc-2026-finale-istanbul-13-decembre": {
       "label": "PUBG PGC 2026 · FINALE D’ISTANBUL",
       "meta": "PUBG ESPORTS · FINALE DU 13 DÉCEMBRE",
-      "items": [],
-      "credit": "Visuel officiel du PUBG Global Championship 2026 publié par PUBG Esports (Krafton). © Krafton Inc. Illustration promotionnelle, pas une capture de notre rédaction.",
-      "pending": "Aucune vidéo officielle du troisième jour de finale n’a été vérifiée comme un flux intégrable à l’heure de publication : PUBG Esports annonce ses diffusions sur son site et sa chaîne YouTube sans vidéo fixe pour la journée du 13. Le visuel illustre donc l’événement, et les matchs se suivent sur les canaux officiels de l’organisateur."
+      "items": [
+          {
+              "id": "cIMFXMK4NLk",
+              "kind": "replay",
+              "title": "PUBG Global Championship - Grand Finals - Day 3",
+              "channel": "PUBG: BATTLEGROUNDS",
+              "note": "Diffusion officielle de la troisième journée de finale, ouverte à 9 h UTC (10 h à Alger) : l’Anglais y est assuré par les canaux PUBG Esports, et la vidéo sert de replay une fois les cinq matchs joués, pas de compte à rebours.",
+              "verified": "13.12.2026"
+          }
+      ],
+      "credit": "Miniature et diffusion officielles : chaîne YouTube PUBG: BATTLEGROUNDS (Krafton), « PUBG Global Championship - Grand Finals - Day 3 », vérifiée le 13 décembre 2026. © Krafton Inc. Vidéo de l’organisateur, pas une capture de notre rédaction."
   },
   "the-game-awards-2026-palmares-11-decembre": {
       "label": "THE GAME AWARDS · 10 DÉCEMBRE",
@@ -145,7 +153,7 @@ export const articleTrailers = {
   "silver-palace-lancement-mondial-14-decembre": {
       "label": "SILVER PALACE · LANCEMENT MONDIAL",
       "meta": "ELEMENTA · 14 DÉCEMBRE, 3 H UTC",
-      "credit": "Visuel officiel de Silver Palace publié par Elementa et vidéo de présentation du lancement de l’éditeur. © Elementa. Matériel promotionnel, pas une capture de notre rédaction.",
+      "credit": "Miniature et présentation officielles : chaîne YouTube Silver Palace, « Silver Palace | Official Launch Special Preview », vérifiée le 13 décembre 2026. © Elementa. Matériel promotionnel, pas une capture de notre rédaction.",
       "items": [
           {
               "id": "HzGn6Ywz0Sk",
@@ -174,10 +182,18 @@ export const articleTrailers = {
   },
   "tech/gpt-6-3-astra-openai-11-decembre": {
       "label": "GPT-6.3 ASTRA · OPENAI",
-      "meta": "OPENAI · PUBLIÉ LE 11 DÉCEMBRE",
-      "items": [],
-      "credit": "Illustration éditoriale Let’s Play réalisée pour cet article, dans la charte du site. Aucun visuel fourni par OpenAI n’est utilisé.",
-      "pending": "Aucune vidéo officielle n’accompagne la sortie de GPT-6.3 Astra : OpenAI a publié une annonce écrite et une fiche de sûreté, sans démonstration filmée. L’article est donc illustré par une carte éditoriale, pas par une capture du produit."
+      "meta": "OPENAI · FILM DE LANCEMENT DU 11 DÉCEMBRE",
+      "items": [
+          {
+              "id": "DqJv5m-Tr6s",
+              "kind": "presentation",
+              "title": "Introducing GPT-6.3 Astra",
+              "channel": "OpenAI",
+              "note": "Film de lancement publié le 11 décembre 2026 par OpenAI, qui indique que la vidéo a été fabriquée de bout en bout avec GPT-6.3 Astra : elle montre ce que l’éditeur annonce, pas un essai de notre rédaction.",
+              "verified": "13.12.2026"
+          }
+      ],
+      "credit": "Miniature et film de lancement officiels : chaîne YouTube OpenAI, « Introducing GPT-6.3 Astra », publiée le 11 décembre 2026 et vérifiée le 13. © OpenAI. Vidéo de l’éditeur, fabriquée avec le modèle selon lui, pas une capture de notre rédaction."
   },
 
   // ---- Édition du 10 décembre 2026 -----------------------------------------

@@ -247,6 +247,20 @@ const OFFICIAL_CHANNELS = new Set([
   // 2026 (ZjszXAWjBTY, 5 decembre 2026), chaîne de l'organisation elle-même.
   'DevolverDigital',
   'Wholesome Games',
+  // Chaînes vérifiées le 13.12.2026 pour l'édition du 13 décembre 2026, toutes
+  // contrôlées sur YouTube (titre exact et auteur, oEmbed) :
+  // - « PUBG: BATTLEGROUNDS » pour la diffusion du troisième jour de finale
+  //   (cIMFXMK4NLk), et non la chaîne régionale KRAFTON INDIA ESPORTS qui
+  //   reprend le même flux en anglais ;
+  // - « Silver Palace », chaîne de l'éditeur Elementa, pour la présentation de
+  //   lancement (HzGn6Ywz0Sk) ;
+  // - « Netflix K-Content », compte de Netflix qui publie la bande-annonce de
+  //   « Tantara » (jotnnMcKTBU) ;
+  // - « OpenAI » pour le film de lancement de GPT-6.3 Astra (DqJv5m-Tr6s).
+  'PUBG: BATTLEGROUNDS',
+  'Silver Palace',
+  'Netflix K-Content',
+  'OpenAI',
 ]);
 
 /* -------------------------------------------- 1. Les données des vidéos */

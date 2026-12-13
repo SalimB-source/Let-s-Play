@@ -5356,6 +5356,52 @@ sa couleur d’univers (violet #a855f7, #6d28d9 en thème clair) déclinée dans
 `src/news-carousel.css` et `src/theme.css` — la grille passe à trois colonnes
 sur desktop, deux sous 1100 px, une sous 780 px.
 
+## Édition du 13.12.2026 : cinq actus, cinq miniatures officielles
+
+L’édition du 13 décembre 2026 (PGC 2026, palmarès des Game Awards, Silver
+Palace, « Tantara », GPT-6.3 Astra) a d’abord été publiée avec des cartes
+éditoriales locales, faute d’identifiants vérifiés. Les cinq actus passent
+maintenant au gabarit des éditions de novembre : la **miniature de la vidéo
+officielle** sert de visuel (`image === thumbnail`), le JPEG éditorial reste le
+repli, et chaque article porte son bloc vidéo.
+
+| Article | Vidéo (identifiant · chaîne · nature) |
+| --- | --- |
+| `/news/pgc-2026-finale-istanbul-13-decembre` | `cIMFXMK4NLk` · PUBG: BATTLEGROUNDS · REPLAY (jour 3, 9 h UTC) |
+| `/news/the-game-awards-2026-palmares-11-decembre` | `2BzzL39yxYU` · The Game Awards · REPLAY |
+| `/news/silver-palace-lancement-mondial-14-decembre` | `HzGn6Ywz0Sk` · Silver Palace · PRÉSENTATION |
+| `/news/cinema/tantara-netflix-trois-parties-13-decembre` | `jotnnMcKTBU` · Netflix K-Content · BANDE-ANNONCE |
+| `/news/tech/gpt-6-3-astra-openai-11-decembre` | `DqJv5m-Tr6s` · OpenAI · PRÉSENTATION (film de lancement) |
+
+Règles tenues par cette fournée :
+
+- **miniature par la fabrique** — `youTubeThumbUrl("<id>")` dans
+  `src/news/daily/2026-12-13.js` (`maxresdefault`, avec la chaîne de repli de
+  `VideoThumb`) : aucune URL `i.ytimg.com` codée en dur, ce que vérifie
+  `npm run check:thumbs` ;
+- **chaîne officielle seulement** — l’upload de l’ayant droit, jamais la
+  reprise d’une chaîne régionale ou d’un agrégateur : le flux du jour 3 est
+  signé PUBG: BATTLEGROUNDS (pas KRAFTON INDIA ESPORTS, qui rediffuse la même
+  journée), la présentation de Silver Palace vient de la chaîne de l’éditeur,
+  la bande-annonce de « Tantara » de Netflix K-Content et le film de GPT‑6.3
+  Astra de la chaîne OpenAI ;
+- **vérification datée** — titre exact et auteur relus sur YouTube (oEmbed) le
+  13.12.2026, identifiant, chaîne et `verified` recopiés dans
+  `EXPECTED_VIDEOS` (`scripts/daily-news-check.mjs`) et dans la liste des
+  chaînes admises (`scripts/trailer-check.mjs`) ;
+- **crédits réécrits** — le texte de la carte, du corps et du bloc vidéo dit
+  désormais « Miniature de la diffusion officielle publiée par … sur YouTube.
+  Illustration éditoriale locale en repli uniquement. », en FR, EN et AR (les
+  fichiers `src/news/localized/<langue>/` et leur sous-dossier `media/`) ;
+- **plus de mention d’absence** — les cinq entrées du 13 ont une vidéo, donc
+  plus de `pending` ; une actu tech qui n’aurait pas de vidéo garde, elle, sa
+  mention explicite (`check:daily-news` n’exige plus `pending` pour une clé
+  `tech/` qui déclare une vidéo vérifiée).
+
+Le contrôle `tests/daily-news-20261213.test.js` suit : il exige une miniature
+`i.ytimg.com/vi/<id>/maxresdefault.jpg`, un visuel de repli local présent, et
+les cinq identifiants ci-dessus aux côtés de leur chaîne.
+
 ## Hub Actus : les actus du jour ouvrent la page
 
 Le hub (`/news`) commence par **les actus du jour** (`id="actus-du-jour"` :

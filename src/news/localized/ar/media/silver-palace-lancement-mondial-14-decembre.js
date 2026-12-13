@@ -7,6 +7,6 @@ export default   {
           "note": "عرض الإطلاق الرسمي نشره Elementa في 5 ديسمبر 2026: يستعرض محتوى 1.0 ومكافآت الإطلاق والتعاونات، دون أي مشهد لعبه فريقنا."
         }
       ],
-      "credit": "مرئي Silver Palace الرسمي من Elementa وفيديو عرض الإطلاق للناشر. © Elementa. مواد ترويجية، وليست لقطة من غرفة أخبارنا."
+      "credit": "الصورة المصغّرة والعرض الرسميان: قناة Silver Palace في YouTube، «Silver Palace | Official Launch Special Preview»، تُحقّق منه في 13 ديسمبر 2026. © Elementa. مواد ترويجية، وليست لقطة من غرفة أخبارنا.",
     }
   };
