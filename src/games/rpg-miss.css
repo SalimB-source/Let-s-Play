@@ -15,8 +15,8 @@
   bottom: calc(100% + 6px);
   z-index: 30;
   color: #ffe238;
-  font: italic 900 clamp(18px, 23cqw, 32px)/1 var(--display, Georgia, serif);
-  letter-spacing: .06em;
+  font: italic 900 clamp(14px, 18cqw, 28px)/1 var(--display, Georgia, serif);
+  letter-spacing: .04em;
   white-space: nowrap;
   pointer-events: none;
   -webkit-text-stroke: .6px #4b2600;
