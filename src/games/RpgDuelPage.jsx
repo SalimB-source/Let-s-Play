@@ -11338,7 +11338,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       // Attendre le rendu pour mesurer une source qui vient d’arriver. Les
       // victimes et les morts gardent leur emplacement d’avant l’action.
       const duelProjectile = duel;
-      const mesure = window.setTimeout(() => {
+      // Une réponse peut tuer le dernier attaquant et terminer le tour :
+      // ne pas annuler le vol avec les minuteries de décision de l'IA.
+      programmerNettoyageVisuel(() => {
         if (duelRef.current !== duelProjectile) return;
         const actuelles = prendreInstantaneChamp();
         const historique = [...positionsProjectilesRef.current.positions.values()];
@@ -11346,12 +11348,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         if (!tirs.length || animationsReduites()) return;
         setProjectilesVisibles((courant) => [...courant, ...tirs].slice(-32));
         const ids = new Set(tirs.map((tir) => tir.id));
-        const timer = window.setTimeout(() => {
+        programmerNettoyageVisuel(() => {
           setProjectilesVisibles((courant) => courant.filter((tir) => !ids.has(tir.id)));
         }, dureeAnimation(DUREE_PROJECTILES_COMBAT));
-        timersRef.current.push(timer);
       }, 0);
-      timersRef.current.push(mesure);
     }
     const idsEsquives = new Set(animationsCombatNouvelles
       .filter((animation) => animation.type === 'esquive')
@@ -13505,8 +13505,13 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         void envoyerIntentionPvp({ type: 'attaquer', declarer: true, attaquants: [id], cibleId: cible === 'sorcier' ? null : cible });
         return;
       }
+      // Les réponses automatiques frappent dès la déclaration, pas lors
+      // de la résolution : conserver aussi la position des cibles éliminées.
+      const avantDeclaration = prendreInstantaneChamp();
+      const debutDestructionsDeclaration = rpgNombreDestructions(duel);
       const res = rpgDeclarerAttaqueIndividuelleClassique(duel, 'joueur', id, cible === 'sorcier' ? null : cible);
       if (!res.ok) { jouerSfx('erreur'); force(); return; }
+      animerModificationsChamp(avantDeclaration, [], debutDestructionsDeclaration);
       invaliderAnnulation(); setPhase(false); setAttaquants([]); setCiblesAttaque({});
       const combat = { coteAttaquant: 'joueur', attaquants: [id], blocages: {}, repartitions: {}, ciblesAttaque: {}, cibleIndividuelle: duel.combatDeclare.cibleIndividuelle };
       resoudreAttaqueJoueur(combat);
@@ -13581,6 +13586,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       return;
     }
 
+    const avantDeclaration = prendreInstantaneChamp();
+    const debutDestructionsDeclaration = rpgNombreDestructions(duel);
     if (!rpgOuvrirFenetreReponse(duel, 'joueur')) {
       return;
     }
@@ -13591,6 +13598,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     // Pièges de réponse automatiques (le sorcier défend) avant les blocages.
     duel.combatDeclare = { cote: 'joueur', attaquants: ids, ciblesAttaque: ciblesFinales, bannieresAppliquees };
     rpgDeclencherReponsesAttaqueAuto(duel, 'sorcier');
+    animerModificationsChamp(avantDeclaration, [], debutDestructionsDeclaration);
     const idsVivants = (duel.combatDeclare?.attaquants ?? ids).filter((aid) => duel.joueur.creatures.some((e) => e.id === aid && e.pv > 0));
     const ciblesFinalesVivantes = Object.fromEntries(
       Object.entries(duel.combatDeclare?.ciblesAttaque ?? ciblesFinales).filter(([aid]) => idsVivants.includes(aid)),
@@ -14622,8 +14630,11 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           : rpgChoisirAttaqueIndividuelleClassiqueIA(duel, 'sorcier', attaquantImpose)
             ?? (attaquantImpose ? rpgChoisirAttaqueIndividuelleClassiqueIA(duel, 'sorcier') : null);
         if (!choix) { apresCombatSorcier(); return; }
+        const avantDeclaration = prendreInstantaneChamp();
+        const debutDestructionsDeclaration = rpgNombreDestructions(duel);
         const res = rpgDeclarerAttaqueIndividuelleClassique(duel, 'sorcier', choix.attaquantId, choix.cibleId);
         if (!res.ok) { apresCombatSorcier(); return; }
+        animerModificationsChamp(avantDeclaration, [], debutDestructionsDeclaration);
         setCombatEntrant({ coteAttaquant: 'sorcier', attaquants: [choix.attaquantId], blocages: {}, repartitions: {}, ciblesAttaque: {}, cibleIndividuelle: duel.combatDeclare.cibleIndividuelle });
         force(); return;
       }
@@ -14640,6 +14651,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         finirTourSorcier();
         return;
       }
+      const avantDeclaration = prendreInstantaneChamp();
+      const debutDestructionsDeclaration = rpgNombreDestructions(duel);
       rpgDefinirPhase(duel, 'attaque');
       rpgOuvrirFenetreReponse(duel);
       // Déclaration verrouillée : la bannière grandit ses Samouraïs avant que
@@ -14651,6 +14664,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       duel.combatDeclare = { cote: 'sorcier', attaquants: ids, ciblesAttaque: ciblesRapides, bannieresAppliquees };
       // Les pièges de réponse se déclenchent automatiquement (comme des pièges).
       rpgDeclencherReponsesAttaqueAuto(duel, 'joueur');
+      animerModificationsChamp(avantDeclaration, [], debutDestructionsDeclaration);
       const vivants = (duel.combatDeclare?.attaquants ?? []).filter((aid) => duel.sorcier.creatures.some((e) => e.id === aid && e.pv > 0));
       if (duel.combatDeclare) {
         duel.combatDeclare.attaquants = vivants;

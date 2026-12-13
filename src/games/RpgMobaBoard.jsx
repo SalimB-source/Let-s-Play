@@ -1449,7 +1449,10 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     setAttaquants([]); setCiblesRapides({}); setCibleRapideEnCours(null); setBlocages({}); setCible(null); setEtape(duel.effetCreatureEnAttente ? 'reponse-arrivee' : 'tour'); setCarte(null);
   };
   const declarer = (attaquantId, cibleId, voie = null) => {
+    // L'Archonte peut déjà éliminer l'attaquant pendant cette déclaration.
+    const avantDeclaration = instantaneDestructions();
     if (!afficherResultat(rpgMobaDeclarerAttaqueIndividuelle(duel, actif, attaquantId, cibleId, voie))) return;
+    montrerDestructions(avantDeclaration);
     const ids = [attaquantId];
     const cibles = cibleId ? { [attaquantId]: cibleId } : {};
     if (rpgVagueAnnonceAcier(ids, cibles)) onPlaySfx?.('attackers_confirm');
@@ -1634,8 +1637,9 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
             if (choix) {
               const ids = [choix.attaquantId];
               const ciblesIA = choix.cibleId ? { [choix.attaquantId]: choix.cibleId } : {};
+              const avantDeclaration = instantaneDestructions();
               const result = rpgMobaDeclarerAttaqueIndividuelle(duel, 'sorcier', choix.attaquantId, choix.cibleId, choix.voie);
-              if (afficherResultat(result)) { setAttaquants(ids); setCiblesRapides(ciblesIA); setCible(null); setEtape('blocage'); if (rpgVagueAnnonceAcier(ids, ciblesIA)) onPlaySfx?.('attackers_confirm'); }
+              if (afficherResultat(result)) { montrerDestructions(avantDeclaration); setAttaquants(ids); setCiblesRapides(ciblesIA); setCible(null); setEtape('blocage'); if (rpgVagueAnnonceAcier(ids, ciblesIA)) onPlaySfx?.('attackers_confirm'); }
             } else {
               for (const entite of duel.sorcier.creatures) {
                 if (rpgPeutDefendre(duel, 'sorcier', entite.id)) rpgDefendre(duel, 'sorcier', entite.id);
