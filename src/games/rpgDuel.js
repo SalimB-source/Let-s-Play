@@ -9778,14 +9778,16 @@ export function rpgAttaquerCreature(duel, cote, entiteId, cibleId) {
     });
     if (traque > 0) duel.log.push(`Traque : ${attaquant.name} gagne +${traque}/+0 contre ${cible.name} pour ce combat.`);
   }
-  if (!sansReponse && duel[autre(cote)].creatures.some((entite) => entite.id === cible.id)) {
+  if (!sansReponse && !(attaquant.distance && !cible.distance && !cible.coupRapide && !cible.contreAttaque)
+    && duel[autre(cote)].creatures.some((entite) => entite.id === cible.id)) {
     coupsNormaux.push({
       cote, entiteId: attaquant.id, amount: estNeutraliseeEnCombat(cible) ? 0 : cible.atk,
       sourceElement: couleursCible, sourceType: 'attaque',
       sourceCote: autre(cote), sourceId: cible.id,
     });
   }
-  const esquivesCombat = appliquerDegatsDeCombatSimultanes(duel, coupsNormaux);
+  const esquivesCombat = appliquerDegatsDeCombatSimultanes(duel, coupsNormaux) ?? [];
+  esquivesCombat.push(...riposteMeleeApresTir(duel, cote, attaquant, cible, { sansReponse }));
   // Le renvoi de la Tour des Flots se résout après les blessures : l’attaquant
   // a d’abord le temps d’infliger les siennes à la Tour.
   if (!sansReponse) resoudreCapaciteBlocage(duel, autre(cote), cible.id, attaquant.id, true, cible);
@@ -11161,6 +11163,20 @@ export function rpgLancerAttaque(
       }
     },
   });
+  for (const frappe of frappesRapides) {
+    if (frappe.annule) continue;
+    const source = attaquants.find(e => e.id === frappe.attaquantId);
+    const cible = duel[adv].creatures.find(e => e.id === frappe.cibleId);
+    const esquivesRiposte = riposteMeleeApresTir(duel, cote, source, cible, {
+      sansReponse: frappeSansReponse(source, cible), voieCombat: source?.mobaLane,
+      onBlessure: (hit, montant) => (resume.blessures ??= []).push({ entiteId: hit.entiteId, sourceId: hit.sourceId, montant }),
+      onFurie: (entite, camp) => resume.furies.push({ entiteId: entite.id, carteId: entite.carteId, cote: camp }),
+    });
+    for (const esquive of esquivesRiposte) {
+      const defenseur = duel[esquive.cote]?.creatures.find(e => e.id === esquive.entiteId);
+      if (defenseur) riposteDeContreAttaque(duel, defenseur, esquive.source);
+    }
+  }
   if (duel.moba?.winner) return { ok: true, resume };
   const ciblesRapidesDetruites = new Set(rpgDestructionsDepuis(duel, destructionsAvantFrappes).map((evenement) => evenement.entityId));
   for (const attaquant of attaquants) {
@@ -11578,8 +11594,48 @@ export function rpgLancerAttaque(
   }
 }
 
-/** Échange individuel commun : les blessures des deux combattants sont
- * recueillies avant toute destruction. Les adaptateurs valident les cibles. */
+/** Une mêlée ne rend un tir qu'après l'avoir subi et seulement si elle
+ * survit. Ce n'est ni un blocage, ni Contre-attaque, ni une nouvelle attaque
+ * déclarée : pas de boucle de réponses et pas de consommation de son action. */
+function riposteMeleeApresTir(duel, cote, attaquant, cible, { sansReponse = false, voieCombat = null, calculForce = null, onBlessure = null, onFurie = null, secondaires = false } = {}) {
+  const adv = autre(cote);
+  const survivante = duel[adv].creatures.find(e => e.id === cible?.id);
+  const assaillant = duel[cote].creatures.find(e => e.id === attaquant?.id);
+  if (!attaquant?.distance || !survivante || survivante.pv <= 0 || !assaillant || assaillant.pv <= 0
+    || survivante.distance || survivante.coupRapide || survivante.contreAttaque || estSite(survivante)
+    || sansReponse || estNeutraliseeEnCombat(survivante) || duel.moba?.winner) return [];
+  const force = calculForce ? calculForce(survivante, 0, assaillant) : survivante.atk;
+  const coups = [{ cote, entiteId: assaillant.id, amount: force,
+    sourceElement: cardColors(duelCardById(survivante.carteId)), sourceType: 'attaque',
+    sourceCote: adv, sourceId: survivante.id, voieCombat }];
+  duel.log.push(`${survivante.name} survit au tir et riposte contre ${assaillant.name}.`);
+  const coupPrincipal = coups[0];
+  return appliquerDegatsDeCombatSimultanes(duel, coups, {
+    onFurie,
+    onBlessure: (hit, montant) => {
+      onBlessure?.(hit, montant);
+      if (!secondaires || hit !== coupPrincipal) return;
+      const ajouter = (entite, amount, typeSecondaire) => coups.push({ ...coupPrincipal, entiteId: entite.id, amount, typeSecondaire });
+      const exces = survivante.overkill ? Math.max(0, force - Math.max(0, Number(assaillant.def) || 0)) : 0;
+      if (exces > 0) for (const derriere of ciblesDerriereOverkill(duel, cote, assaillant)) ajouter(derriere, exces, 'overkill');
+      if (survivante.fauchage || duelCardById(survivante.carteId)?.fauchage || armeCarteDe(survivante)?.donne?.fauchage) {
+        const montantFauchage = Math.floor(force / 2);
+        if (montantFauchage > 0 && duel.lignes) {
+          journaliserAnimationCombat(duel, {
+            type: 'fauchage', source: { type: 'creature', cote: adv, entiteId: survivante.id },
+            cible: { type: 'creature', cote, entiteId: assaillant.id, emplacement: assaillant.emplacement,
+              campPose: assaillant.campPose ?? cote, largeurCases: largeurEntite(assaillant) },
+          });
+          for (const voisine of ciblesFauchage(duel, cote, assaillant)) ajouter(voisine, montantFauchage, 'fauchage');
+        }
+      }
+    },
+  }) ?? [];
+}
+
+/** Échange individuel commun : mêlées et volées croisées sont simultanées ;
+ * une mêlée visée par À distance ne répond qu'après survie au tir.
+ * Les adaptateurs valident les cibles. */
 function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { resoudreDegatsDirects, surTransfertMoba, voieAttaque = null, classique = false, infiltrationAnnoncee = duel?.combatDeclare?.cibleIndividuelle?.infiltrationAnnoncee } = {}) {
   if (!duel || !['joueur', 'sorcier'].includes(cote) || typeof resoudreDegatsDirects !== 'function') return { ok: false, raison: 'combat' };
   const adv = autre(cote);
@@ -11625,15 +11681,15 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
     // frappent ensemble, la cible déclenche ses capacités « au blocage », et
     // son porteur peut geler ou renvoyer l'attaquant. Un tir n'a pas de
     // contact : l'Attaque ciblée n'en a jamais eu, et « À distance » frappe de
-    // loin, sans recevoir de coup en retour — sauf contre une autre créature
-    // « À distance » (voir `echangeDeTireurs`). Elle ne voit pas le fond
-    // adverse pour autant (voir `rpgLignes.js`).
+    // loin. Une mêlée survivante lui répond ensuite, sans déclencher les
+    // capacités « au blocage ». Les autres tireurs gardent leur échange
+    // simultané. La portée du tir reste inchangée (voir `rpgLignes.js`).
     const auContact = !ciblee && !attaquant.distance;
     // **L'échange de tirs.** Deux tireurs qui se visent se répondent : la
     // cible riposte de sa propre volée, comme au contact, mais sans contact —
     // ni capacités « au blocage », ni gel du porteur adverse, ni renvoi après
-    // les blessures. Un tireur face à un corps à corps garde son tir sans
-    // réponse : l'autre ne l'atteint pas.
+    // les blessures. Face à une mêlée, la réponse est au contraire différée
+    // jusqu'après le tir et exige que la cible ait survécu.
     const echangeDeTireurs = !ciblee && Boolean(attaquant.distance) && Boolean(cible.distance) && !cible.contreAttaque;
     // **Deux Attaques ciblées se répondent.** Un tir n'a pas de contact, et
     // l'Attaque ciblée n'en a jamais eu — mais une créature qui riposte du même
@@ -11806,6 +11862,15 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
         const repliques = [];
         ajouterRiposteAttaque(duel, repliques, cote, attaquant, cibleAvant);
         appliquerDegatsDeCombatSimultanes(duel, repliques);
+      }
+      const esquivesRiposte = riposteMeleeApresTir(duel, cote, attaquant, cible, {
+        sansReponse, voieCombat: lane, calculForce, secondaires: !duel.moba,
+        onBlessure: (hit, montant) => resume.blessures.push({ entiteId: hit.entiteId, sourceId: hit.sourceId, montant }),
+        onFurie: (entite, camp) => resume.furies.push({ entiteId: entite.id, carteId: entite.carteId, cote: camp }),
+      });
+      for (const esquive of esquivesRiposte) {
+        const defenseur = duel[esquive.cote]?.creatures.find(e => e.id === esquive.entiteId);
+        if (defenseur) riposteDeContreAttaque(duel, defenseur, esquive.source);
       }
     }
   } else if (!duel.brouillardCombat && !duel.brouillardCombatVoies?.includes(lane)) {

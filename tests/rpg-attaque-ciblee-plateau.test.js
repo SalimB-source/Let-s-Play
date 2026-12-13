@@ -48,7 +48,8 @@ for (const cote of ['joueur', 'sorcier']) for (const pvp of [false, true]) for (
         : rpgResoudreAttaqueIndividuelleClassique(copie, cote);
       assert.ok(resolution.ok, JSON.stringify(resolution));
       assert.equal(copie[adverse(cote)].creatures.find(e => e.id === cible.id).pv, cible.pv - a.atk);
-      assert.equal(copie[cote].creatures.find(e => e.id === a.id).pv, a.pv, 'pas de riposte ordinaire');
+      assert.equal(copie[cote].creatures.find(e => e.id === a.id).pv, a.pv - (distance ? cible.atk : 0),
+        distance ? 'la mêlée survivante répond au tir, même hors de sa portée d’attaque' : 'pas de riposte ordinaire sans À distance');
     }
   });
   test(`${nom} : le déplacement de la cible n’annule plus la frappe, mais perdre Attaque ciblée l’annule`, () => {

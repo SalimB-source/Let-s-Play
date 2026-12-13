@@ -464,11 +464,12 @@ export function scoreFrappeIndividuelle(duel, cote, attaquant, cible, forceSurCi
   // meute : dans les deux cas la perte de l'attaquant achète une mise à
   // mort, et c'est elle que le score récompense.
   const abattue = tue || forceSurCible >= cible.pv;
-  // Riposte : l'Attaque ciblée n'en reçoit jamais, et une créature « À
-  // distance » seulement d'une autre créature « À distance » — deux
-  // tireurs qui se visent échangent leurs volées.
-  const meurt = !frappeSansReponse(attaquant, cible) && !attaquant.coupRapide && cible.atk >= attaquant.pv
-    && (!attaquant.distance || cible.distance);
+  // Une mêlée survivante répond désormais au tir, même ciblé si l'attaquant
+  // est À distance. Une cible abattue ne rend pas ce coup différé.
+  const retourMelee = attaquant.distance && !cible.distance && !cible.coupRapide && !tue;
+  const meurt = !frappeSansReponse(attaquant, cible) && !estEtourdie(cible) && !(cible.gelToursRestants > 0)
+    && cible.atk >= attaquant.pv
+    && (retourMelee || (!attaquant.coupRapide && (!attaquant.distance || cible.distance)));
   const perte = meurt && !mortEphemereSansCout(attaquant)
     && !ephemereBlesseSansAutrePerte(duel, cote, attaquant, cible, true)
     ? 5 + attaquant.atk + attaquant.pv : 0;
