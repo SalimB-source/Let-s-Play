@@ -1,16 +1,36 @@
 import { RPG_DECKS_MAISON_STORAGE_KEY } from '../src/games/rpgDeckBuilder.js';
+import { RPG_DECKS_VERSION } from '../src/games/rpgDecksVersion.js';
 import { RPG_ACQUIS_STORAGE_KEY } from '../src/games/rpgCollection.js';
+import { RPG_BOURSE_STORAGE_KEY } from '../src/games/rpgCredits.js';
 
 /** Prépare une étagère maison jouable pour les tests de navigation UI. */
 export function installerDeckMaisonDeTest(cardIds, id = 'maison-test-ui') {
-  const cartes = [...new Set(Array.isArray(cardIds) ? cardIds : [])];
+  const listeCartes = Array.isArray(cardIds) ? cardIds : [];
+  const cartes = [...new Set(listeCartes)];
   const stockage = globalThis.window?.localStorage ?? globalThis.localStorage;
   if (!stockage) return;
   stockage.setItem(RPG_DECKS_MAISON_STORAGE_KEY, JSON.stringify({
-    decks: [{ id, nom: 'Deck test', cardIds, boxArt: cartes[0] ?? null }],
+    decksVersion: RPG_DECKS_VERSION,
+    decks: [{ id, nom: 'Deck test', cardIds, boxArt: cartes[0] ?? null, decksVersion: RPG_DECKS_VERSION }],
     supprimes: [],
   }));
   stockage.setItem(RPG_ACQUIS_STORAGE_KEY, JSON.stringify({ version: 1, gel: true, cartes }));
+
+  // Les decks personnels réclament aussi le stock de copies payé au Souk.
+  // Une fixture de table doit fournir exactement les exemplaires alignés, pas
+  // seulement une possession par identifiant (règle du vrai atelier).
+  let bourse = {};
+  try { bourse = JSON.parse(stockage.getItem(RPG_BOURSE_STORAGE_KEY) ?? '{}') ?? {}; } catch { /* fixture vide */ }
+  const comptes = { ...(bourse.exemplaires && typeof bourse.exemplaires === 'object' ? bourse.exemplaires : {}) };
+  for (const idCarte of cartes) {
+    const copies = listeCartes.filter((id) => id === idCarte).length;
+    if (copies > 1) comptes[idCarte] = Math.max(Number(comptes[idCarte]) || 0, copies);
+  }
+  stockage.setItem(RPG_BOURSE_STORAGE_KEY, JSON.stringify({
+    ...bourse,
+    cartes: [...new Set([...(Array.isArray(bourse.cartes) ? bourse.cartes : []), ...cartes])],
+    exemplaires: comptes,
+  }));
 }
 
 /**

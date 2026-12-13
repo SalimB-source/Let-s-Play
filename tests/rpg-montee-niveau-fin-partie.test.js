@@ -62,7 +62,7 @@ test('Montée de niveau : aucun paquet ne s’ouvre pendant une partie en cours,
     const { RPG_STORY_STORAGE_KEY } = await vite.ssrLoadModule('/src/games/rpgStory.js');
     const { recitHistoireVide } = await vite.ssrLoadModule('/src/games/rpgStoryFlow.js');
     const { rngSeme } = await vite.ssrLoadModule('/src/games/rpgHasard.js');
-    const { cardById, convertirDeckSansTerrain } = await vite.ssrLoadModule('/src/games/rpgCards.js');
+    const { cardById, convertirDeckSansTerrain, rpgValiderDeck } = await vite.ssrLoadModule('/src/games/rpgCards.js');
     const { useSablierBourse } = await vite.ssrLoadModule('/src/games/useSablierBourse.js');
     const { default: RpgDuelPage } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
     const { passerMulligan, installerDeckMaisonDeTest } = await vite.ssrLoadModule('/scripts/rpg-duel-start.js');
@@ -159,13 +159,20 @@ test('Montée de niveau : aucun paquet ne s’ouvre pendant une partie en cours,
     }
 
     // ── 2. Vraie table `<RpgDuelPage>` : aucune ouverture en cours de duel, ouverture en fin de duel (victoire & défaite)
-    const trait = cardById('trait-de-braise');
     const source = cardById('eau-de-la-source');
-    const originalTrait = { cost: trait.cost, effet: { ...trait.effet } };
+    const finisseur = cardById('lettre-de-marque');
     const originalSourceCost = source.cost;
-    const baseSansTest = convertirDeckSansTerrain(['eau-de-la-source', 'trait-de-braise'])
-      .filter((id) => id !== 'eau-de-la-source' && id !== 'trait-de-braise');
-    const deckTest = ['eau-de-la-source', ...baseSansTest.slice(0, 27), 'trait-de-braise', 'trait-de-braise'];
+    const originalFinisseur = {
+      cost: finisseur.cost,
+      effet: { ...finisseur.effet },
+      cibles: [...finisseur.cibles],
+    };
+    // Deux cartes valides du deck bicolore Eau/Sable. Avec rng=0, le moteur
+    // pioche la première et la dernière d'abord : le finisseur reste au fond.
+    const deckBase = convertirDeckSansTerrain([source.id, finisseur.id]);
+    const deckTest = [deckBase[0], ...deckBase.slice(2), deckBase[1]];
+    const validationDeckTest = rpgValiderDeck(deckTest);
+    assert.ok(validationDeckTest.ok, `deck d’intégration valide : ${validationDeckTest.raison ?? ''}`);
     const premierEtage = premiereTour.etages[0];
     const originalDeckEtage = RPG_STORY_DECKS[premierEtage.deck];
 
@@ -179,9 +186,11 @@ test('Montée de niveau : aucun paquet ne s’ouvre pendant une partie en cours,
         .find((bouton) => bouton.textContent.replace(/\s+/g, ' ').trim().endsWith('Deck'));
       await cliquer(ongletDeck, 'onglet Deck');
       const boitierJoueur = [...container.querySelectorAll('.rpg-deck-choice__button')]
-        .find((bouton) => /DECK (?:JOUEUR|MAISON)/.test(bouton.textContent));
-      await cliquer(boitierJoueur, 'boîtier DECK JOUEUR');
-      await cliquer(container.querySelector('.rpg-deck-detail__play'), 'bouton Jouer avec ce deck');
+        .find((bouton) => /DECK PERSONNEL/.test(bouton.textContent));
+      await cliquer(boitierJoueur, 'boîtier DECK PERSONNEL');
+      const boutonJouer = container.querySelector('.rpg-deck-detail__play');
+      const detailDeck = container.querySelector('.rpg-deck-detail')?.textContent.replace(/\s+/g, ' ').trim() ?? 'fiche absente';
+      await cliquer(boutonJouer, `bouton Jouer avec ce deck (${detailDeck})`);
     };
 
     const attendre = async (lecteur, label, delaiMax = 5000, container = document) => {
@@ -200,9 +209,11 @@ test('Montée de niveau : aucun paquet ne s’ouvre pendant une partie en cours,
         await act(async () => { await wait(50); });
       }
       const detail = [...container.querySelectorAll('.rpg-hand__card')].map((el) => `${el.dataset.cardId}:${el.className}`).join('|');
-      const tour = container.querySelector('.rpg-turn-badge')?.textContent ?? '';
-      const mana = container.querySelector('.rpg-flux-track')?.textContent ?? '';
-      throw new Error(`Délai dépassé : ${label} (tour=${tour}, mana=${mana}, main=${detail}, overlay=${Boolean(container.querySelector('.rpg-overlay'))})`);
+      const scene = container.querySelector('.rpg-battle')?.dataset.scene ?? '';
+      const tour = container.querySelector('.rpg-actions__hint')?.textContent.replace(/\s+/g, ' ').trim() ?? '';
+      const joueur = container.querySelector('.rpg-wizard-plate--joueur')?.getAttribute('aria-label') ?? '';
+      const journal = container.querySelector('.rpg-log')?.textContent.replace(/\s+/g, ' ').trim() ?? '';
+      throw new Error(`Délai dépassé : ${label} (scene=${scene}, tour=${tour}, joueur=${joueur}, main=${detail}, journal=${journal}, overlay=${Boolean(container.querySelector('.rpg-overlay'))})`);
     };
 
     const lancerSource = async (container) => {
@@ -215,28 +226,20 @@ test('Montée de niveau : aucun paquet ne s’ouvre pendant une partie en cours,
       await cliquer(carte, 'carte Eau de la source');
       const confirmer = container.querySelector('.rpg-spell-confirm .rpg-btn--primary');
       if (confirmer) await cliquer(confirmer, 'confirmer Lancer le sort');
-      await act(async () => { await wait(50); });
+      await act(async () => { await wait(300); });
     };
 
-    const lancerTraitDeBraise = async (container, selecteurCible) => {
+    const lancerFinisseur = async (container) => {
       const carte = await attendre(
-        () => container.querySelector('.rpg-hand__card[data-card-id="trait-de-braise"].is-playable'),
-        'Trait de braise jouable en main',
+        () => container.querySelector(`.rpg-hand__card[data-card-id="${finisseur.id}"].is-playable`),
+        `${finisseur.name} jouable en main`,
         6000,
         container,
       );
-      await cliquer(carte, 'carte Trait de braise');
+      await cliquer(carte, `carte ${finisseur.name}`);
       const confirmer = container.querySelector('.rpg-spell-confirm .rpg-btn--primary');
       if (confirmer) await cliquer(confirmer, 'confirmer Lancer le sort');
-      const cible = await attendre(
-        () => container.querySelector(selecteurCible),
-        `cible ${selecteurCible}`,
-        5000,
-        container,
-      );
-      await cliquer(cible, `cibler ${selecteurCible}`);
-      // Laisse la résolution / le vol éventuel du sort s'achever.
-      await act(async () => { await wait(300); });
+      await act(async () => { await wait(500); });
     };
 
     try {
@@ -244,7 +247,7 @@ test('Montée de niveau : aucun paquet ne s’ouvre pendant une partie en cours,
       window.localStorage.clear();
       window.localStorage.setItem('letsplay_sablier_sound_v1', 'off');
       window.localStorage.setItem(RPG_STORY_STORAGE_KEY, JSON.stringify({
-        version: 2,
+        version: 3,
         etagesVaincus: etagesPremiereTour,
         recit: null,
       }));
@@ -255,8 +258,9 @@ test('Montée de niveau : aucun paquet ne s’ouvre pendant une partie en cours,
       }));
 
       source.cost = 0;
-      trait.cost = 0;
-      trait.effet = { ...originalTrait.effet, amount: 99 };
+      finisseur.cost = 0;
+      finisseur.cibles = ['sorcier'];
+      finisseur.effet = { type: 'degats', amount: 99, cible: 'sorcier' };
 
       installerDeckMaisonDeTest(deckTest, 'maison-ui-victoire');
       const containerVictoire = document.createElement('div');
@@ -286,7 +290,7 @@ test('Montée de niveau : aucun paquet ne s’ouvre pendant une partie en cours,
         assert.equal(containerVictoire.querySelector('.rpg-overlay'), null, 'le duel est toujours en cours');
 
         // Coup fatal : la partie se termine par une victoire.
-        await lancerTraitDeBraise(containerVictoire, '.rpg-wizard-plate--ennemi');
+        await lancerFinisseur(containerVictoire);
 
         assert.ok(containerVictoire.querySelector('.rpg-overlay:not(.rpg-overlay--loss)'),
           'le duel est maintenant terminé sur une victoire');
@@ -327,7 +331,7 @@ test('Montée de niveau : aucun paquet ne s’ouvre pendant une partie en cours,
       window.localStorage.clear();
       window.localStorage.setItem('letsplay_sablier_sound_v1', 'off');
       window.localStorage.setItem(RPG_STORY_STORAGE_KEY, JSON.stringify({
-        version: 2,
+        version: 3,
         etagesVaincus: etagesPremiereTour,
         recit: null,
       }));
@@ -358,7 +362,7 @@ test('Montée de niveau : aucun paquet ne s’ouvre pendant une partie en cours,
         assert.equal(containerDefaite.querySelector('[data-souk-ceremonie]'), null,
           'toujours aucune ouverture de paquet pendant le duel');
 
-        // Le joueur passe son tour : le sorcier adverse lance Trait de braise (99 dégâts) → défaite !
+        // Le joueur passe son tour : le sorcier joue Lettre de marque (99 dégâts) → défaite !
         const btnFinTour = await attendre(
           () => containerDefaite.querySelector('.rpg-btn--endturn:not(:disabled)'),
           'bouton Fin du tour actif',
@@ -372,6 +376,17 @@ test('Montée de niveau : aucun paquet ne s’ouvre pendant une partie en cours,
           8000,
           containerDefaite,
         );
+        const barreXpDefaite = containerDefaite.querySelector('[data-xp-fin-de-duel]');
+        const profilApresDefaite = JSON.parse(window.localStorage.getItem(RPG_PROFIL_STORAGE_KEY));
+        assert.ok(barreXpDefaite, 'la vraie table montre la barre d’XP sur l’écran de défaite');
+        assert.equal(barreXpDefaite.dataset.xpDepart, String(xpTotalDuNiveau(2) - XP.carteJouee),
+          'la barre de défaite part du total relevé avant le duel');
+        assert.equal(barreXpDefaite.dataset.xpCible, String(profilApresDefaite.xp),
+          'la cible de la barre de défaite correspond au total réellement écrit dans le profil');
+        assert.ok(Number(barreXpDefaite.dataset.xpGain) >= XP.carteJouee,
+          'la carte posée conserve son XP malgré la défaite');
+        assert.match(containerDefaite.querySelector('.rpg-overlay__xp-legende')?.textContent ?? '', /duel perdu/i,
+          'la légende de la vraie table explique que les cartes posées comptent après une défaite');
         const ceremonieDefaite = containerDefaite.querySelector('[data-souk-ceremonie]');
         assert.ok(ceremonieDefaite, 'le paquet gagné en cours de partie s’ouvre dès la fin du duel, même en cas de défaite');
         assert.equal(ceremonieDefaite.dataset.soukCeremonieOffert, 'true');
@@ -379,14 +394,14 @@ test('Montée de niveau : aucun paquet ne s’ouvre pendant une partie en cours,
         await cliquer(containerDefaite.querySelector('[data-souk-ceremonie-passer]'));
         await cliquer(containerDefaite.querySelector('[data-souk-ceremonie-ranger]'));
         assert.equal(containerDefaite.querySelector('[data-souk-ceremonie]'), null);
-        const profilApresDefaite = JSON.parse(window.localStorage.getItem(RPG_PROFIL_STORAGE_KEY));
-        assert.equal(boostersDus(profilApresDefaite), 0);
+        const profilRangeApresDefaite = JSON.parse(window.localStorage.getItem(RPG_PROFIL_STORAGE_KEY));
+        assert.equal(boostersDus(profilRangeApresDefaite), 0);
       } finally {
         await act(async () => rootDefaite.unmount());
         containerDefaite.remove();
       }
 
-      // ── 2c. Campagne narrative : un duel d'histoire gagné bascule sur `recit` et ouvre bien le paquet en fin de combat
+      // ── 2c. Campagne Conquête : victoire d'étage, progression enregistrée et paquet ouvert à la fin du combat
       window.localStorage.clear();
       window.localStorage.setItem('letsplay_sablier_sound_v1', 'off');
       const recitPretAuDuel = {
@@ -394,7 +409,7 @@ test('Montée de niveau : aucun paquet ne s’ouvre pendant une partie en cours,
         curseur: { type: 'duel', etageId: 'listes-1' },
       };
       window.localStorage.setItem(RPG_STORY_STORAGE_KEY, JSON.stringify({
-        version: 2,
+        version: 3,
         etagesVaincus: etagesPremiereTour.slice(1),
         recit: recitPretAuDuel,
       }));
@@ -419,19 +434,17 @@ test('Montée de niveau : aucun paquet ne s’ouvre pendant une partie en cours,
         });
         await act(async () => { await wait(20); });
 
-        // Ouvrir le mode Histoire et avancer jusqu'au briefing du duel `listes-1`.
-        const btnHistoire = containerCampagne.querySelector('.rpg-menu-button--histoire');
-        await cliquer(btnHistoire, 'bouton Mode histoire');
-        if (containerCampagne.querySelector('[data-bab-el-commencer]')) {
-          await cliquer(containerCampagne.querySelector('[data-bab-el-commencer]'), 'Commencer la campagne');
-        }
-        if (containerCampagne.querySelector('[data-story-summary]')) {
-          await cliquer(containerCampagne.querySelector('[data-story-summary]'), 'Résumé');
-        }
-        if (containerCampagne.querySelector('[data-story-next]')) {
-          await cliquer(containerCampagne.querySelector('[data-story-next]'), 'Continuer vers le duel');
-        }
-        await cliquer(containerCampagne.querySelector('[data-story-start-duel]'), 'Lancer le duel de campagne');
+        // Conquête est la porte de la campagne : carte, tour, puis étage.
+        await cliquer(containerCampagne.querySelector('.rpg-mode-menu__hero-actions .rpg-menu-button--conquete'), 'carte Conquête');
+        await cliquer(containerCampagne.querySelector(`[data-conquete-selection="${premiereTour.id}"]`), 'première tour sur l’Atlas');
+        await cliquer(containerCampagne.querySelector('.rpg-atlas-fiche__jouer'), 'explorer la première tour');
+        await cliquer(containerCampagne.querySelector(`[data-etage="${premierEtage.id}"]`), 'lancer le duel du premier étage');
+        await attendre(
+          () => containerCampagne.querySelector('.rpg-mulligan__valider'),
+          'mulligan du duel de campagne après préparation de l’étage',
+          8000,
+          containerCampagne,
+        );
         await passerMulligan(containerCampagne, cliquer);
 
         // Carte non létale : franchit le niveau 2 en plein duel de campagne → pas d'ouverture.
@@ -439,11 +452,15 @@ test('Montée de niveau : aucun paquet ne s’ouvre pendant une partie en cours,
         assert.equal(containerCampagne.querySelector('[data-souk-ceremonie]'), null,
           'aucun paquet ne s’ouvre au milieu d’un duel de campagne');
 
-        // Coup fatal : fin du duel de campagne → retour sur `recit` + ouverture immédiate du paquet !
-        await lancerTraitDeBraise(containerCampagne, '.rpg-wizard-plate--ennemi');
+        // Coup fatal : la vraie table garde son écran de duel ; l'étage est
+        // enregistré avant la chronique séparée de l'Atlas.
+        await lancerFinisseur(containerCampagne);
 
-        assert.equal(containerCampagne.querySelector('[data-scene]')?.dataset.scene, 'recit',
-          'la victoire de campagne enchaîne sur la scène d’après-duel');
+        assert.ok(containerCampagne.querySelector('.rpg-overlay:not(.rpg-overlay--loss)'),
+          'la victoire de campagne s’affiche sur la vraie table');
+        const progressionApresCampagne = JSON.parse(window.localStorage.getItem(RPG_STORY_STORAGE_KEY));
+        assert.ok(progressionApresCampagne.etagesVaincus.includes(premierEtage.id),
+          'l’étage gagné est rangé dans la progression Conquête');
         const ceremonieCampagne = containerCampagne.querySelector('[data-souk-ceremonie]');
         assert.ok(ceremonieCampagne, 'et le paquet de niveau s’ouvre dès la fin du duel de campagne');
         assert.equal(ceremonieCampagne.dataset.soukCeremonieOffert, 'true');
@@ -453,8 +470,9 @@ test('Montée de niveau : aucun paquet ne s’ouvre pendant une partie en cours,
       }
     } finally {
       source.cost = originalSourceCost;
-      trait.cost = originalTrait.cost;
-      trait.effet = originalTrait.effet;
+      finisseur.cost = originalFinisseur.cost;
+      finisseur.effet = originalFinisseur.effet;
+      finisseur.cibles = originalFinisseur.cibles;
       RPG_STORY_DECKS[premierEtage.deck] = originalDeckEtage;
     }
   } finally {

@@ -395,8 +395,8 @@ en 64 s, arrêté par `prefers-reduced-motion`) et l'éclipse.
 | `src/games/RpgPisteGains.jsx` | **la piste des gains** : la timeline scrollable de l'écran Jouer, et le seul endroit où un cosmétique se porte |
 | `src/games/RpgPaquetChemin.jsx` | **le vrai paquet** : le sachet du Souk en miniature, sa vitrine et le dos de carte |
 | `src/games/rpg-piste-gains.css` | la timeline, ses jalons espacés, le filet continu, les icônes libres, le cadenas et la coche — feuille à part pour ne pas toucher la queue de `rpg-profil.css` |
-| `src/games/RpgStoryBabEl.jsx` | **le seuil de Bab El** : l'histoire de la cité, montrée à un nouveau joueur au lancement du mode Histoire |
-| `src/games/rpg-story-bab-el.css` | le seuil : le keyart en fond, le voile, la carte de texte |
+| `src/games/RpgStoryBabEl.jsx` | ancien écran de seuil, conservé en archive et non importé par le parcours actif |
+| `src/games/rpg-story-bab-el.css` | styles de l’ancien seuil archivé ; la Conquête active utilise sa propre chronique |
 | `src/games/rpg-profil.css` | la carte de profil, l'annonce de palier, l'onglet du menu, les cadres du médaillon, la ligne du titre |
 | `src/games/rpg-battle.css` | l'overlay de fin de duel, dont la barre d'XP qui monte (`BarreXpFinDeDuel`) |
 | `src/games/RpgDuelPage.jsx` | l'onglet Profil, la branche `screen === 'profil'`, `MonteeDeNiveau`, `BarreXpFinDeDuel` |
@@ -412,7 +412,7 @@ Deux règles d'import, toutes deux vérifiées :
   règle d'écriture : `localStorage`, `chargerProfil`, `sauverProfil`,
   `gagnerXp` et `useSablierBourse` y sont absents, et le contrôle le vérifie.
   `RpgPisteGains.jsx` de même, plus strict encore : pas même un `useState` ;
-  `RpgStoryBabEl.jsx` aussi — le seuil ne fait que lire ses props et son décor.
+  `RpgStoryBabEl.jsx` reste lui aussi présentationnel, mais aucun écran actif ne l’importe.
 - `rpgProfilGains.js` ne connaît ni les visages, ni les tables, ni les cartes —
   seulement `rpgProfil.js` (la courbe et les rangs). Et `rpgProfil.js` ne
   connaît pas les gains : il garde deux chaînes, la validation se fait à la
@@ -642,29 +642,31 @@ Sur la page : `data-profil-onglet`, `data-profil-xp-onglet`,
 **Retirée** : `data-victoire-xp-ligne` — la pastille d'XP de la victoire est
 remplacée par la barre de `BarreXpFinDeDuel`.
 
-### 6.3 Le seuil de Bab El — l'histoire au lancement du mode Histoire
+### 6.3 La chronique de Conquête — intégrée, sans seuil autonome
 
-Le bloc « L'HISTOIRE · BAB EL » ne siège plus sur l'écran Jouer : une
-présentation qu'on relit à chaque passage ne vaut pas un seuil qu'on franchit
-une fois. Il attend un **nouveau joueur** au moment où il compte — quand il
-lance le mode Histoire (bouton « Mode histoire ») : ni récit en cours
-(`progression.recit`), ni étage déblayé (`progression.etagesVaincus`). Rien
-n'est écrit pour s'en souvenir : commencer la campagne suffit à ne plus être
-neuf, et « Plus tard » ramène le seuil la fois suivante.
+L’ancien seuil de Bab El et le lecteur autonome de « La Dernière Liste » ne sont
+plus montés dans `RpgDuelPage`. L’écran Jouer mène à **Conquête** ; l’écran des
+tours contient maintenant **« L’Atlas des douze seuils »**, dans
+`RpgConqueteRecit.jsx`. La chronique ne crée pas une troisième porte et ne
+conditionne pas l’accès aux combats au-delà des déblocages déjà définis pour les
+tours.
 
-- **l'ouverture** — `continuerCampagne()` lit la progression : un joueur neuf
-  passe par `ecran = 'bab-el'`, un écran de lecture de la famille du récit et du
-  journal (plein écran, hors duel) ; sinon le récit reprend où il en était, et
-  un duel en mémoire se reprend d'abord ;
-- **le seuil** — `RpgStoryBabEl` : le keyart du mode Histoire en fond
-  (`--bab-el-decor`, pas de `<img>`), un voile, une carte portant les **deux
-  paragraphes d'origine mot pour mot**, « Commencer la campagne » (qui prend le
-  focus : Entrée suffit) et « Plus tard ». Ce dernier rend l'écran d'où l'on
-  vient — noté dans une référence au moment de l'ouverture ;
-- **le franchissement** — « Commencer la campagne » appelle `ouvrirRecit()` :
-  le récit naît, la première scène enchaîne, et le seuil ne revient plus.
-  « Plus tard » n'écrit rien : la progression reste vide, et le seuil attendra.
+- **les révélations** — `rpgConqueteRecit.js` fournit 24 fragments : une entrée
+  et un sommet pour chacune des 12 tours. Une entrée suit l’ouverture de la tour ;
+  un sommet attend la conquête de tous ses étages ;
+- **la lecture** — le joueur ouvre un fragment depuis la Conquête, peut relire
+  ceux déjà conservés dans le journal et choisit l’un des deux dénouements au
+  dernier seuil. Aucun passage de la chronique ne modifie les decks, PV,
+  récompenses ou règles ;
+- **les sauvegardes** — `recitConquete` est séparé de `recit`, qui conserve
+  l’ancienne campagne lors de la migration v2/v1. Les anciennes clés restent
+  disponibles jusqu’à l’effacement explicite de la progression ;
+- **les anciennes destinations** `histoire`, `recit`, `journal` et `bab-el`
+  sont normalisées vers l’écran `tours`. Les anciens composants et assets restent
+  archivés pour vérifier les sauvegardes, pas comme écrans du parcours actif.
 
+Voir [`06-mode-histoire.md`](06-mode-histoire.md) pour les 12 tours, 55 étages,
+le contrat de duel neuf et le détail de la migration.
 ## 6.4 La barre d'XP de fin de duel
 
 L'overlay de fin de duel ne se contente plus d'annoncer un montant : il
@@ -702,8 +704,8 @@ total final tout de suite et coupe le reflet de la piste.
 fois :
 
 - **le paquet offert** — la cérémonie du Souk, montée par la page hors partie
-  en cours (au menu, au retour sur le récit après un duel de campagne, et à la
-  fin d'un duel par-dessus le bilan de victoire ou de défaite). Dans
+  en cours (au menu Conquête et à la fin d'un duel, par-dessus le bilan de
+  victoire ou de défaite). Dans
   `.rpg-battle`, elle passe à `z-index: 10045` : la navigation de la table est à
   900 et le journal du combat à 80, donc une cérémonie à 60 (sa valeur au Souk)
   serait passée **sous** la table ;
@@ -739,8 +741,8 @@ sous 1 100 px, où le libellé s'efface).
 | niveau 60 | 442 471 | 22 124 | 6 321 |
 
 Les deux colonnes de droite bornent la courbe : personne ne monte au seul duel
-libre (le farm le moins rentable), et le campagnard qui déblaie ses vingt
-étages arrive vers le niveau 5–6 en finissant la première tour. Une journée de
+libre (le farm le moins rentable), et un joueur qui conquiert la première tour
+(5 étages) arrive vers le niveau 5–6. Une journée de
 jeu ordinaire — trois quêtes, deux Cachets, un étage, un paquet — verse
 environ 200 XP : de quoi franchir un palier tous les deux ou trois jours au
 début, un par semaine vers le niveau 15, un par mois vers le niveau 30.
@@ -787,12 +789,12 @@ que là. Dès le montage, la **piste de l'écran Jouer** est vérifiée elle aus
 ses colonnes, le repère du niveau en cours, la coche des niveaux passés, le
 cadenas des niveaux à venir, la miniature du dos de carte et le sachet du niveau
 qui n'attend qu'un paquet — puis le titre gagné se porte **depuis la piste**, et
-se relit sous le pseudo en rouvrant la carte. Vient enfin le **seuil de Bab El** :
-un joueur neuf le découvre en lançant le mode Histoire, « Plus tard » rend le
-menu sans rien écrire (le seuil reviendra), « Commencer la campagne » franchit le
-seuil, écrit la progression et enchaîne le récit. La page est montée sur un profil
-semé au **niveau 2** (`boostersOfferts: 1`, donc aucune dette) : la piste y a un
-titre gagné à faire porter, sans rejouer un duel entier.
+se relit sous le pseudo en rouvrant la carte. La garde de source vérifie
+maintenant que l’Atlas est intégré à `tours`, qu’aucun lecteur autonome n’est
+monté, que la chronique utilise ses 24 fragments et que les alias historiques
+reviennent vers Conquête. La page est montée sur un profil semé au **niveau 2**
+(`boostersOfferts: 1`, donc aucune dette) : la piste y a un titre gagné à faire
+porter, sans rejouer un duel entier.
 
 La carte et la piste sont vérifiées séparément. Dans la sonde, la carte **ne
 monte plus la piste** (c'est asserté) et se contente de porter : au niveau 3, le
@@ -835,11 +837,10 @@ gestes de cosmétiques, le Souk, les sons) — ; et les styles : la piste a **sa
 propre feuille** (`rpg-profil.css` n'en parle pas), elle défile vraiment, son
 filet se remplit en propriétés personnalisées, le jalon est écrit, les cadres du
 médaillon sont peints en CSS dans `rpg-profil.css`, et l'astrolabe s'arrête pour
-qui demande moins de mouvement. La section 12 garde le seuil de Bab El : le bloc
-parti de Jouer avec ses règles, « nouveau joueur » lu dans la progression, le
-seuil ouvert avant le récit et rendu à l'écran d'où l'on vient, les deux
-paragraphes d'origine mot pour mot, le keyart en fond et les deux boutons du
-menu.
+qui demande moins de mouvement. La section 12 garde la Conquête : chronique
+intégrée à la carte des tours, aucun écran autonome pour « La Dernière Liste »,
+destinations historiques renvoyées vers `tours` et données de sauvegarde
+archivées lors de la migration.
 
 L'identité élargie, dans le même fichier : un profil neuf n'a ni visage, ni
 table, ni cadre, ni titre ; `choisirAvatar` / `choisirPlateau` / `choisirCadre` /

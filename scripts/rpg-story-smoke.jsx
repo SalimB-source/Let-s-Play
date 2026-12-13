@@ -1,11 +1,12 @@
-// Rendu réel du mode Histoire dans jsdom : galerie des maquettes 3D,
-// page d'une tour (étages dévoilés), étages verrouillés, lancement d'un étage
-// (deck et profil IA de l'étage) et retour au menu.
+// Rendu réel de la Conquête dans jsdom : chronique intégrée, carte Atlas,
+// fiche de tour, étages verrouillés, lancement de duel et relecture v3.
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { act } from 'react';
 import RpgDuelPage from '../src/games/RpgDuelPage.jsx';
+import { RPG_STORY_STORAGE_KEY } from '../src/games/rpgStory.js';
 import { RPG_STORY_TOURS } from '../src/games/rpgStoryTours.js';
+import { RPG_CONQUETE_RECIT_SCENES } from '../src/games/rpgConqueteRecit.js';
 import { rpgSorcierPv } from '../src/games/rpgDuel.js';
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -13,133 +14,160 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 export async function checkRpgStory(assert) {
   const container = document.createElement('div');
   document.body.appendChild(container);
-  const root = createRoot(container);
-  const progressKey = 'letsplay_sablier_histoire_v1';
+  let root = createRoot(container);
+  const etagesClefs = ['listes-1', 'listes-2', 'listes-3'];
+  const premiereScene = RPG_CONQUETE_RECIT_SCENES[0];
 
-  await act(async () => {
+  const rendre = async () => act(async () => {
     root.render(<RpgDuelPage
       joueurDeck={['desert', 'desert', 'desert', 'desert', 'chien-du-guet', 'parade-du-verre', 'mer', 'djinn-de-foudre', 'fennec-des-decombres', 'desert']}
       sorcierDeck={['chien-du-guet', 'desert', 'chien-du-guet', 'desert', 'desert', 'desert', 'desert', 'desert', 'desert', 'desert']}
       rng={() => 0.999}
     />);
   });
-
-  const buttons = () => [...container.querySelectorAll('button')];
-  const click = async (button, hint = '?') => {
-    assert.ok(button, `le bouton attendu existe (${hint})`);
-    await act(async () => { button.click(); });
+  const boutons = () => [...container.querySelectorAll('button')];
+  const cliquer = async (bouton, indice = '?') => {
+    assert.ok(bouton, `le contrôle attendu existe (${indice})`);
+    await act(async () => { bouton.click(); });
     await wait(30);
-    await act(async () => { });
-    await wait(60);
-    await act(async () => { });
+    await act(async () => {});
+  };
+  const progressionSauvee = () => {
+    const brut = window.localStorage.getItem(RPG_STORY_STORAGE_KEY);
+    assert.ok(brut, 'la progression v3 est sauvegardée dans la clé active');
+    return JSON.parse(brut);
+  };
+  const ouvrirConquete = async (indice = 'carte Conquête') => {
+    await cliquer(container.querySelector('.rpg-mode-menu__hero-actions .rpg-menu-button--conquete'), indice);
+    assert.ok(container.querySelector('.rpg-story[aria-label="Conquête — l’Atlas des douze seuils"]'),
+      'l’écran actif est la Conquête');
+  };
+  const ouvrirFicheTour = async (tourId) => {
+    const liste = container.querySelector('[aria-label="Afficher la liste des tours"]');
+    if (liste) await cliquer(liste, 'liste des tours de l’Atlas');
+    const choix = container.querySelector(`.rpg-atlas__liste button:nth-child(${RPG_STORY_TOURS.findIndex(tour => tour.id === tourId) + 1})`);
+    assert.ok(choix?.textContent.includes(RPG_STORY_TOURS.find(tour => tour.id === tourId)?.nom),
+      `${tourId} est présent dans la liste actuelle de l’Atlas`);
+    await cliquer(choix, `sélection de ${tourId}`);
+    const fiche = container.querySelector('.rpg-atlas-fiche');
+    assert.ok(fiche && !fiche.hidden, 'la sélection ouvre la fiche de la tour');
+    assert.equal(fiche.querySelector('.rpg-atlas-fiche__jouer')?.dataset.tour, tourId,
+      'la fiche propose la tour sélectionnée');
+    return fiche;
   };
 
-  // --- Accès à la Conquête : la carte de Jouer ouvre la galerie des maquettes 3D ---
-  await click(container.querySelector('.rpg-mode-menu__hero-actions .rpg-menu-button--conquete'), 'carte Conquête depuis le menu');
-  assert.ok(container.querySelector('.rpg-story'), 'la carte du mode Histoire s’affiche');
-  assert.equal(container.querySelectorAll('.rpg-story-tower').length, RPG_STORY_TOURS.length,
-    'les tours du catalogue sont toutes présentées en maquettes 3D');
-  assert.ok(container.textContent.includes('La Tour du Fjord'), 'la Tour du Fjord (la Neige) est présentée');
-  assert.ok(container.textContent.includes('La Tour des Abysses'), 'la Tour des Abysses (l’Eau) est présentée');
-  assert.equal(container.querySelectorAll('.rpg-story-floor').length, 0,
-    'les étages restent masqués tant qu’une tour n’est pas ouverte');
-  for (const tour of RPG_STORY_TOURS) {
-    const vignette = container.querySelector(`.rpg-story-tower[data-tour="${tour.id}"] .rpg-story-tower__art`);
-    assert.ok(vignette, `${tour.nom} porte une vue de maquette`);
-    assert.equal(vignette.dataset.towerModel, tour.id, `${tour.nom} demande son propre modèle 3D`);
-    assert.equal(vignette.getAttribute('aria-hidden'), 'true', 'la vue reste décorative, le bouton garde son nom');
-    assert.ok(vignette.querySelector('canvas'), 'une vraie surface de rendu est réservée à la 3D');
-    assert.equal(vignette.dataset.renderer, 'fallback', 'sans WebGL (jsdom), la peinture prend le relais');
-    assert.match(vignette.querySelector('.rpg-story-stage__fallback')?.getAttribute('style') ?? '', new RegExp(`sablier-tours/${tour.miniature}`),
-      `${tour.nom} garde sa peinture de repli`);
+  await rendre();
+  await ouvrirConquete('carte Conquête depuis le menu');
+
+  // La carte actuelle est l’Atlas illustré, pas l’ancienne galerie autonome.
+  const carte = container.querySelector('.rpg-atlas');
+  assert.ok(carte, 'la carte interactive de Bab El s’affiche');
+  assert.equal(container.querySelectorAll('.rpg-atlas-lieu').length, RPG_STORY_TOURS.length,
+    'les douze tours du catalogue sont repérées sur l’Atlas');
+  assert.equal(container.querySelectorAll('.rpg-atlas canvas').length, 0,
+    'la carte Atlas n’instancie pas les anciennes maquettes 3D');
+  assert.equal(container.querySelectorAll('.rpg-story-tower').length, 0,
+    'la galerie historique de maquettes n’est pas rendue');
+  assert.equal(container.querySelectorAll('.rpg-narrative').length, 0,
+    'aucun lecteur autonome de « La Dernière Liste » n’est monté');
+  assert.ok([...container.querySelectorAll('.rpg-atlas-lieu img')]
+    .every(image => image.dataset.towerModel && image.getAttribute('src').includes('sablier-conquete/tours/')),
+  'les repères de l’Atlas chargent les monuments fixes du catalogue');
+
+  // La nouvelle chronique est intégrée au même écran. La lire n’accorde pas de
+  // victoire et ne touche pas au verrouillage des étages.
+  const chronique = container.querySelector('[data-conquete-chronique]');
+  assert.ok(chronique, 'la chronique est intégrée à l’écran Conquête');
+  assert.ok(chronique.textContent.includes('L’Atlas des douze seuils'), 'le titre de la chronique est affiché');
+  const compteur = chronique.querySelector('[role="progressbar"]');
+  assert.equal(compteur?.getAttribute('aria-valuemax'), '24', 'la chronique annonce ses 24 fragments');
+  assert.equal(compteur?.getAttribute('aria-valuenow'), '0', 'aucun fragment n’est lu au départ');
+  await cliquer(chronique.querySelector('.rpg-conquete-chronique__prochain button'), 'lecture du premier fragment');
+  assert.equal(chronique.querySelector('.rpg-conquete-chronique__lecture h3')?.textContent, premiereScene.titre,
+    'le fragment d’entrée de la première tour s’ouvre dans la chronique');
+  await cliquer(chronique.querySelector('.rpg-conquete-chronique__actions button'), 'enregistrement de lecture');
+  const apresLecture = progressionSauvee();
+  assert.equal(apresLecture.version, 3, 'la lecture utilise le format de progression v3');
+  assert.deepEqual(apresLecture.etagesVaincus, [], 'lire un fragment ne donne aucune victoire');
+  assert.deepEqual(apresLecture.recitConquete.scenesVues, [premiereScene.id], 'seul le fragment lu est conservé');
+  assert.equal(chronique.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow'), '1',
+    'le compteur de lecture progresse indépendamment des étages');
+  await cliquer(chronique.querySelector('.rpg-conquete-chronique__fermer'), 'fermeture du fragment');
+  assert.equal(container.querySelector('.rpg-atlas')?.querySelectorAll('.rpg-atlas-lieu').length, 12,
+    'la lecture ne quitte pas la carte de Conquête');
+
+  // La carte permet de consulter la fiche, puis de lancer une tour déverrouillée.
+  let fiche = await ouvrirFicheTour('tour-des-listes');
+  assert.match(fiche.textContent, /La Tour des Listes/);
+  assert.equal(fiche.querySelector('.rpg-atlas-fiche__jouer').disabled, false,
+    'la première tour est jouable dans une progression neuve');
+  await cliquer(fiche.querySelector('.rpg-atlas-fiche__jouer'), 'entrée dans la Tour des Listes');
+  assert.ok(container.querySelector('.rpg-story__detail'), 'le détail d’étage actuel remplace la carte');
+  assert.ok(container.querySelector('.rpg-story__back'), 'le détail permet de retourner à l’Atlas');
+  assert.equal(container.querySelectorAll('.rpg-story-floor').length, RPG_STORY_TOURS[0].etages.length,
+    'le détail présente les cinq étages de la première tour');
+  const etage = id => container.querySelector(`.rpg-story-floor[data-etage="${id}"]`);
+  assert.ok(etage('listes-1') && !etage('listes-1').disabled, 'le premier étage est jouable');
+  assert.equal(container.querySelectorAll('.rpg-story-floor:disabled').length, 4,
+    'les étages suivants restent verrouillés avant la victoire');
+  assert.equal(container.querySelector('.rpg-tour-prochain')?.dataset.prochainEtage, 'listes-1',
+    'le détail met le prochain défi en évidence');
+
+  // Chaque étage est lancé depuis le détail et prépare un duel dédié à son
+  // identifiant, avec le deck et le sorcier prévus pour cet étage.
+  await cliquer(etage('listes-1'), 'lancement de listes-1');
+  const preparation = container.querySelector('.rpg-chargement-etage');
+  assert.equal(preparation?.dataset.chargementEtage, 'listes-1',
+    'la préparation annonce le duel neuf de l’étage choisi');
+  await act(async () => { await wait(3100); });
+  await act(async () => {});
+  assert.ok(container.querySelector('.rpg-battle'), 'le duel de l’étage remplace l’écran de sélection');
+  assert.equal(container.querySelector('.rpg-atlas'), null, 'le duel ne laisse pas la carte active derrière lui');
+  const navEtage = container.querySelector('.rpg-duel-nav__story');
+  assert.match(navEtage?.textContent ?? '', /CONQUÊTE/);
+  assert.match(navEtage?.textContent ?? '', /Le Guetteur de palier/);
+  const plaque = container.querySelector('.rpg-wizard-plate--ennemi');
+  assert.match(plaque?.textContent ?? '', /Le Guetteur de palier/,
+    'la plaque adverse porte le gardien de listes-1');
+  assert.match(plaque?.textContent ?? '', /Vigie de la Chambre/,
+    'la plaque précise la fonction du gardien');
+  assert.equal(plaque?.querySelector('.rpg-wizard-plate__hp-value')?.textContent.trim(), String(rpgSorcierPv(0)),
+    'le duel utilise la puissance déclarée de l’étage');
+  const apresLancement = progressionSauvee();
+  assert.deepEqual(apresLancement.etagesVaincus, [], 'lancer un duel ne marque pas l’étage comme vaincu');
+
+  // Le menu du duel rend la main au détail de la Conquête ; Retour aux tours
+  // retrouve la carte et permet de relire la progression plus tard.
+  await cliquer(boutons().find(bouton => bouton.textContent.trim() === 'Menu'), 'retour au menu Conquête');
+  assert.ok(container.querySelector('.rpg-story'), 'le menu de Conquête revient après le duel');
+  if (container.querySelector('.rpg-story__detail')) {
+    await cliquer(container.querySelector('.rpg-story__back'), 'retour du détail à la carte');
   }
+  assert.ok(container.querySelector('.rpg-atlas'), 'la carte Atlas est à nouveau accessible');
 
-  // --- Ouverture d'une tour : ses étages se dévoilent sur sa page ---
-  const tourCard = (tourId) => container.querySelector(`.rpg-story-tower[data-tour="${tourId}"]`);
-  const ouvrirTour = async (tourId, hint) => {
-    await click(tourCard(tourId), hint);
-    assert.ok(container.querySelector('.rpg-story-tour'), 'la page de la tour dévoile ses étages');
-    assert.ok(container.querySelector('.rpg-story__back'), 'la page de la tour propose le retour à la galerie');
-    assert.equal(document.activeElement, container.querySelector('.rpg-story__back'), 'le focus clavier accompagne l’ouverture de la tour');
-  };
-  await ouvrirTour('tour-des-listes', 'ouverture de la Tour des Listes');
-  const banner = container.querySelector('.rpg-story-tour__banner');
-  assert.equal(banner?.dataset.towerModel, 'tour-des-listes', 'la page reprend la même maquette, dans un cadre plus grand');
-  assert.equal(banner?.dataset.renderer, 'fallback', 'la bannière reste disponible sans WebGL');
-  assert.match(banner.querySelector('.rpg-story-stage__fallback')?.getAttribute('style') ?? '', /sablier-tours\/tour-des-listes\.jpg/,
-    'la page de la tour garde sa peinture de repli');
-
-  // --- Étages : le premier est ouvert, les suivants verrouillés ---
-  const floors = () => [...container.querySelectorAll('.rpg-story-floor')];
-  const floorById = (id) => floors().find((floor) => floor.getAttribute('data-etage') === id);
-  assert.ok(floorById('listes-1'), 'l’étage de départ est rendu');
-  assert.ok(!floorById('listes-1').disabled, 'le premier étage est jouable');
-  assert.ok(floorById('listes-1').className.includes('is-next'), 'le premier étage est proposé comme prochaine étape');
-  assert.ok(floorById('listes-2')?.disabled, 'le deuxième étage reste verrouillé tant que le premier tient');
-  assert.match(floorById('listes-2').textContent, /verrouillé/i, 'le verrouillage est annoncé');
-  assert.equal(floors().length, 5, 'la page ne dévoile que les étages de la tour ouverte');
-  assert.ok(!container.querySelector('.rpg-story-tower'), 'les autres tours restent sur la galerie');
-
-  // --- Retour à la galerie : les étages se referment ---
-  await click(container.querySelector('.rpg-story__back'), 'bouton Retour aux tours');
-  assert.equal(container.querySelectorAll('.rpg-story-floor').length, 0,
-    'revenir à la galerie masque de nouveau les étages');
-  assert.equal(container.querySelectorAll('.rpg-story-tower').length, RPG_STORY_TOURS.length,
-    'la galerie des maquettes revient');
-  assert.equal(document.activeElement, tourCard('tour-des-listes'), 'le retour à la galerie retrouve le focus de la carte');
-
-  // --- Lancement de l'étage : deck, puissance et profil de l'étage ---
-  await ouvrirTour('tour-des-listes', 'réouverture de la Tour des Listes');
-  assert.ok(!floorById('listes-1').disabled, 'le premier étage est toujours jouable');
-  await click(floorById('listes-1'), 'étage listes-1 au lancement');
-  await wait(120);
-  await act(async () => { });
-  assert.ok(!container.querySelector('.rpg-story'), 'le duel de l’étage remplace la carte des tours');
-  const navStory = container.querySelector('.rpg-duel-nav__story');
-  assert.ok(navStory?.textContent.includes('MODE HISTOIRE'), 'la navigation rappelle le mode Histoire');
-  assert.ok(navStory.textContent.includes('Le Guetteur de palier'), 'la navigation nomme le sorcier affronté');
-  const plate = container.querySelector('.rpg-wizard-plate--ennemi');
-  assert.match(plate.textContent, /Le Guetteur de palier/, 'la plaque adverse porte le nom du sorcier de l’étage');
-  assert.match(plate.textContent, /Vigie de la Chambre/, 'la fonction du sorcier remplace la ligne habituelle');
-  assert.equal(plate.querySelector('.rpg-wizard-plate__hp-value')?.textContent.trim(), String(rpgSorcierPv(0)),
-    `la puissance 0 du guetteur donne bien ${rpgSorcierPv(0)} PV`);
-
-  // --- Retour au menu : on retrouve la galerie des tours ---
-  await click(buttons().find((button) => button.textContent.trim() === 'Menu'), 'bouton Menu');
-  await wait(120);
-  await act(async () => { });
-  assert.ok(container.querySelector('.rpg-story'), 'le bouton Menu ramène au mode Histoire');
-  assert.ok(container.querySelector('.rpg-story-tower'), 'les tours restent consultables en maquettes');
-  assert.equal(container.querySelectorAll('.rpg-story-floor').length, 0,
-    'le retour au menu laisse la galerie fermée sur ses étages');
-
-  // --- Reprendre le même étage en rouvrant sa tour ---
-  await ouvrirTour('tour-des-listes', 'Tour des Listes après le duel');
-  await click(floorById('listes-1'), 'étage listes-1 bis');
-  await wait(120);
-  await act(async () => { });
-  assert.match(container.querySelector('.rpg-duel-nav__story')?.textContent ?? '', /Le Guetteur de palier/,
-    'rejouer le même étage relance bien le duel');
-
-  // --- Un nouveau montage relit la progression sauvegardée dans localStorage ---
+  // Remonter une sauvegarde v3 avec trois étages déjà déblayés : la carte et le
+  // détail reprennent la bonne ascension, sans réinitialiser les données lues.
   await act(async () => { root.unmount(); });
-  const root2 = createRoot(container);
-  await act(async () => {
-    window.localStorage.setItem(progressKey, JSON.stringify({ version: 1, etagesVaincus: ['listes-1', 'listes-2', 'listes-3'] }));
-    root2.render(<RpgDuelPage
-      joueurDeck={['desert', 'desert', 'desert', 'desert', 'chien-du-guet', 'parade-du-verre', 'mer', 'djinn-de-foudre', 'fennec-des-decombres', 'desert']}
-      sorcierDeck={['chien-du-guet', 'desert', 'chien-du-guet', 'desert', 'desert', 'desert', 'desert', 'desert', 'desert', 'desert']}
-      rng={() => 0.999}
-    />);
-  });
-  await click(container.querySelector('.rpg-mode-menu__hero-actions .rpg-menu-button--conquete'), 'carte Conquête après remontage');
-  assert.ok(container.querySelector('.rpg-story-tower'), 'la galerie des tours est rendue après remontage');
-  await ouvrirTour('tour-des-listes', 'Tour des Listes après remontage');
-  assert.ok(floorById('listes-2') && !floorById('listes-2').disabled,
-    'un étage sauvegardé comme vaincu reste jouable');
-  assert.ok(floorById('listes-2').className.includes('is-cleared'), 'les étages vaincus sont marqués');
-  assert.ok(floorById('listes-5')?.disabled, 'les étages non atteints restent verrouillés');
-  assert.ok(container.textContent.includes('3 / 5 ÉTAGES DÉBLAYÉS'), 'le compteur de progression suit');
+  window.localStorage.setItem(RPG_STORY_STORAGE_KEY, JSON.stringify({
+    version: 3,
+    etagesVaincus: etagesClefs,
+    recit: null,
+    recitConquete: { version: 1, scenesVues: [premiereScene.id], choixFin: null },
+  }));
+  root = createRoot(container);
+  await rendre();
+  await ouvrirConquete('carte Conquête après remontage');
+  assert.equal(container.querySelector('.rpg-conquete-chronique [role="progressbar"]')?.getAttribute('aria-valuenow'), '1',
+    'le fragment lu est conservé après remontage');
+  fiche = await ouvrirFicheTour('tour-des-listes');
+  assert.match(fiche.querySelector('.rpg-atlas-fiche__jouer')?.textContent ?? '', /Reprendre l’ascension/,
+    'la fiche annonce la reprise d’une tour déjà commencée');
+  await cliquer(fiche.querySelector('.rpg-atlas-fiche__jouer'), 'reprise de la Tour des Listes');
+  assert.equal(container.querySelector('.rpg-story-tour__heading')?.textContent.includes('3 / 5 ÉTAGES DÉBLAYÉS'), true,
+    'le détail restitue le compteur de trois étages');
+  assert.ok(etage('listes-4') && !etage('listes-4').disabled,
+    'l’étage suivant est jouable après relecture de la sauvegarde');
+  assert.ok(etage('listes-5')?.disabled, 'les étages non atteints restent verrouillés après remontage');
 
-  await act(async () => { root2.unmount(); });
+  await act(async () => { root.unmount(); });
 }

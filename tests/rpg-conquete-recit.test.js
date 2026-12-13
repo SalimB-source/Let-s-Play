@@ -1,0 +1,190 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { RPG_STORY_TOURS, tousLesEtages, tourHistoireParId } from '../src/games/rpgStoryTours.js';
+import {
+  RPG_CONQUETE_RECIT_FINS,
+  RPG_CONQUETE_RECIT_ID,
+  RPG_CONQUETE_RECIT_SCENES,
+  RPG_CONQUETE_RECIT_TITRE,
+  RPG_CONQUETE_RECIT_MONDE,
+  conqueteSceneEstDisponible,
+  lireSceneConquete,
+  normaliserRecitConquete,
+  prochaineSceneConquete,
+  resumeRecitConquete,
+} from '../src/games/rpgConqueteRecit.js';
+import { recitHistoireVide } from '../src/games/rpgStoryFlow.js';
+import {
+  RPG_STORY_PREVIOUS_STORAGE_KEY,
+  RPG_STORY_STORAGE_KEY,
+  chargerProgressionHistoire,
+  fusionnerProgressionHistoire,
+  marquerEtageVaincu,
+  marquerSceneConqueteLue,
+  normaliserProgressionHistoire,
+  progressionHistoireVide,
+  sauverProgressionHistoire,
+} from '../src/games/rpgStory.js';
+
+function avecStockage(fn) {
+  const donnees = new Map();
+  const precedent = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: (cle) => donnees.get(cle) ?? null,
+      setItem: (cle, valeur) => donnees.set(cle, String(valeur)),
+      removeItem: (cle) => donnees.delete(cle),
+    },
+  });
+  try { return fn(donnees); } finally {
+    if (precedent) Object.defineProperty(globalThis, 'localStorage', precedent);
+    else delete globalThis.localStorage;
+  }
+}
+
+function finirTour(progression, tourId) {
+  const tour = tourHistoireParId(tourId);
+  assert.ok(tour, `tour connue : ${tourId}`);
+  return tour.etages.reduce((etat, etage) => marquerEtageVaincu(etat, etage.id), progression);
+}
+
+test('le récit neuf garde l’Atlas solo : 12 tours, 55 étages et 24 fragments aux entrées et sommets', () => {
+  assert.equal(RPG_CONQUETE_RECIT_ID, 'atlas-des-douze-seuils');
+  assert.equal(RPG_CONQUETE_RECIT_TITRE, 'L’Atlas des douze seuils');
+  assert.equal(RPG_CONQUETE_RECIT_MONDE, 'Les Marches de Veyra');
+  assert.equal(RPG_STORY_TOURS.length, 12);
+  assert.equal(tousLesEtages().length, 55);
+  assert.equal(RPG_CONQUETE_RECIT_SCENES.length, 24);
+  assert.equal(new Set(RPG_CONQUETE_RECIT_SCENES.map((scene) => scene.id)).size, 24);
+
+  RPG_STORY_TOURS.forEach((tour, index) => {
+    const entree = RPG_CONQUETE_RECIT_SCENES[index * 2];
+    const sommet = RPG_CONQUETE_RECIT_SCENES[index * 2 + 1];
+    assert.equal(entree.tourId, tour.id, `${tour.id} : entrée`);
+    assert.equal(entree.moment, 'entree');
+    assert.equal(entree.etageId, tour.etages[0].id);
+    assert.equal(sommet.tourId, tour.id, `${tour.id} : sommet`);
+    assert.equal(sommet.moment, 'sommet');
+    assert.equal(sommet.etageId, tour.etages.at(-1).id);
+    assert.ok(Object.isFrozen(entree) && Object.isFrozen(sommet));
+  });
+  assert.equal(RPG_CONQUETE_RECIT_FINS.length, 2);
+  assert.deepEqual(RPG_CONQUETE_RECIT_FINS.map((fin) => fin.id), ['relier', 'preserver']);
+  assert.ok(RPG_CONQUETE_RECIT_SCENES.at(-1).choixFinal);
+});
+
+test('une entrée attend l’ouverture de sa tour, un sommet attend sa conquête complète', () => {
+  let progression = progressionHistoireVide();
+  assert.equal(conqueteSceneEstDisponible(RPG_CONQUETE_RECIT_SCENES[0], progression), true,
+    'la première entrée est disponible sans combat préalable');
+  assert.equal(conqueteSceneEstDisponible(RPG_CONQUETE_RECIT_SCENES[1], progression), false,
+    'le sommet des Listes attend les cinq étages');
+  assert.equal(conqueteSceneEstDisponible(RPG_CONQUETE_RECIT_SCENES[2], progression), false,
+    'le Souk attend la Tour des Listes');
+
+  progression = finirTour(progression, 'tour-des-listes');
+  assert.equal(conqueteSceneEstDisponible(RPG_CONQUETE_RECIT_SCENES[1], progression), true);
+  assert.equal(conqueteSceneEstDisponible(RPG_CONQUETE_RECIT_SCENES[2], progression), true);
+  assert.equal(conqueteSceneEstDisponible(RPG_CONQUETE_RECIT_SCENES[4], progression), false,
+    'aucune entrée ne saute la tour précédente');
+
+  const sablier = finirTour(progression, 'tour-du-sablier-renverse');
+  assert.equal(conqueteSceneEstDisponible(RPG_CONQUETE_RECIT_SCENES[20], sablier), true,
+    'le verrou spécial de la Tour Oubliée suit le Sablier renversé');
+});
+
+test('le modèle ne permet ni saut de fragment, ni lecture d’un sommet prématuré', () => {
+  let progression = progressionHistoireVide();
+  assert.equal(prochaineSceneConquete(progression).id, 'atlas-01-entree');
+  assert.deepEqual(lireSceneConquete(progression, 'atlas-01-sommet'), progression.recitConquete,
+    'une scène autre que la prochaine est refusée');
+
+  progression = marquerSceneConqueteLue(progression, 'atlas-01-entree');
+  assert.deepEqual(progression.recitConquete.scenesVues, ['atlas-01-entree']);
+  assert.equal(prochaineSceneConquete(progression), null,
+    'le sommet reste verrouillé après lecture de l’entrée tant que les étages ne sont pas conquis');
+  assert.equal(marquerSceneConqueteLue(progression, 'atlas-01-sommet'), progression,
+    'la scène verrouillée ne modifie pas l’état');
+
+  progression = finirTour(progression, 'tour-des-listes');
+  assert.equal(prochaineSceneConquete(progression).id, 'atlas-01-sommet');
+  progression = marquerSceneConqueteLue(progression, 'atlas-01-sommet');
+  assert.equal(prochaineSceneConquete(progression).id, 'atlas-02-entree');
+});
+
+test('la chronique complète se termine par un choix valide sans modifier les tours jouables', () => {
+  let progression = progressionHistoireVide();
+  for (const scene of RPG_CONQUETE_RECIT_SCENES) {
+    if (scene.moment === 'sommet') progression = finirTour(progression, scene.tourId);
+    if (scene.choixFinal) {
+      const avant = progression;
+      progression = marquerSceneConqueteLue(progression, scene.id, 'choix-invalide');
+      assert.equal(progression, avant, 'aucun choix inconnu ne clôt le récit');
+      progression = marquerSceneConqueteLue(progression, scene.id, 'relier');
+    } else {
+      progression = marquerSceneConqueteLue(progression, scene.id);
+    }
+  }
+
+  const resume = resumeRecitConquete(progression);
+  assert.equal(resume.lues, 24);
+  assert.equal(resume.total, 24);
+  assert.equal(resume.terminee, true);
+  assert.equal(resume.choixFin, 'relier');
+  assert.equal(prochaineSceneConquete(progression), null);
+  assert.equal(progression.etagesVaincus.length, 55, 'les scènes ne créent ni ne suppriment d’étage');
+  assert.equal(new Set(progression.etagesVaincus).size, 55);
+});
+
+test('normalisation coupe les faux fragments et migrations v2 gardent l’ancien récit en archive', () => {
+  const progressionTruquee = normaliserProgressionHistoire({
+    version: 3,
+    etagesVaincus: [],
+    recit: null,
+    recitConquete: {
+      version: 1,
+      scenesVues: RPG_CONQUETE_RECIT_SCENES.map((scene) => scene.id),
+      choixFin: 'relier',
+    },
+  });
+  assert.deepEqual(progressionTruquee.recitConquete.scenesVues, ['atlas-01-entree']);
+  assert.equal(progressionTruquee.recitConquete.choixFin, null);
+
+  avecStockage((stockage) => {
+    const recitArchive = recitHistoireVide();
+    stockage.set(RPG_STORY_PREVIOUS_STORAGE_KEY, JSON.stringify({
+      version: 2,
+      etagesVaincus: ['listes-1', 'listes-2'],
+      recit: recitArchive,
+    }));
+    const migree = chargerProgressionHistoire();
+    assert.equal(migree.version, 3);
+    assert.deepEqual(migree.etagesVaincus, ['listes-1', 'listes-2']);
+    assert.ok(migree.recit, 'l’ancienne campagne reste conservée pour ne pas perdre sa sauvegarde');
+    assert.deepEqual(migree.recitConquete.scenesVues, [],
+      'le curseur de l’ancienne campagne n’est jamais converti en fragments nouveaux');
+    migree.recitConquete = marquerSceneConqueteLue(migree, 'atlas-01-entree').recitConquete;
+    assert.equal(sauverProgressionHistoire(migree), true);
+    const relue = chargerProgressionHistoire();
+    assert.deepEqual(relue.etagesVaincus, ['listes-1', 'listes-2']);
+    assert.deepEqual(relue.recit, migree.recit);
+    assert.deepEqual(relue.recitConquete.scenesVues, ['atlas-01-entree']);
+    assert.ok(stockage.has(RPG_STORY_STORAGE_KEY));
+  });
+});
+
+test('la fusion distante est monotone pour étages et fragments, sans mélanger les anciens récits', () => {
+  let local = progressionHistoireVide();
+  local = marquerSceneConqueteLue(local, 'atlas-01-entree');
+  const distant = finirTour({
+    ...progressionHistoireVide(),
+    recit: { campagneId: 'derniere-liste', scenesVues: ['listes-1-avant'], choix: {} },
+  }, 'tour-des-listes');
+  const distantAvecRecit = marquerSceneConqueteLue(marquerSceneConqueteLue(distant, 'atlas-01-entree'), 'atlas-01-sommet');
+  const fusion = fusionnerProgressionHistoire(local, distantAvecRecit);
+  assert.equal(fusion.progression.etagesVaincus.length, 5);
+  assert.deepEqual(fusion.progression.recitConquete.scenesVues, ['atlas-01-entree', 'atlas-01-sommet']);
+  assert.deepEqual(fusion.progression.recit, distantAvecRecit.recit,
+    'la chronique de Conquête fusionne séparément de l’archive historique');
+});

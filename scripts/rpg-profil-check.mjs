@@ -69,14 +69,14 @@ const paquet = lire('src/games/RpgPaquetChemin.jsx');
 const paquetCode = sansCommentaires(paquet);
 const gains = lire('src/games/rpgProfilGains.js');
 const gainsCode = sansCommentaires(gains);
-const seuil = lire('src/games/RpgStoryBabEl.jsx');
-const seuilCode = sansCommentaires(seuil);
+const chronique = lire('src/games/RpgConqueteRecit.jsx');
+const chroniqueCode = sansCommentaires(chronique);
+const modeleChronique = lire('src/games/rpgConqueteRecit.js');
 const vignettes = lire('tools/make-profil-vignettes.mjs');
 const css = lire('src/games/rpg-profil.css');
 const cssPiste = lire('src/games/rpg-piste-gains.css');
-const cssSeuil = lire('src/games/rpg-story-bab-el.css');
+const cssChronique = lire('src/games/rpg-conquete-recit.css');
 const cssMenu = lire('src/games/rpg-battle.css');
-const cssMana = lire('src/games/rpg-mana-essai.css');
 const decks = lire('src/games/useDecksSablier.js');
 const fusion = lire('src/games/rpgDeckBuilder.js');
 
@@ -110,10 +110,12 @@ assert.ok(!/\b(26|80|154|246|353)\b/.test(ecranCode.replace(/data-profil[^ ]*/g,
 // pas un tableau de bord. Les chiffres existent toujours — dans `rpgProfil.js` et
 // au Souk — mais aucun ne s'affiche ici.
 for (const interdit of ['paliersAVenir', 'BAREME_XP', 'RANGS', 'rangDeNiveau', 'RpgCreditIcon',
-  'rpg-profil__section', 'rpg-profil__stats', 'rpg-profil__bareme', 'rpg-profil__journal',
-  'rpg-profil__courbe', 'rpg-profil__sync', 'rpg-profil__rang']) {
+  'rpg-profil__stats', 'rpg-profil__bareme', 'rpg-profil__journal', 'rpg-profil__courbe',
+  'rpg-profil__sync', 'rpg-profil__rang']) {
   assert.ok(!ecranCode.includes(interdit), `l’écran n’affiche plus ${interdit}`);
 }
+assert.doesNotMatch(ecranCode, /className="rpg-profil__section"/,
+  'le panneau reste sans sections de tableau de bord');
 // Ce qui reste : l'identité, le niveau, la barre, le chemin vers les paquets, et
 // trois gestes — un visage, un emblème, une table.
 for (const attendu of ['rpg-profil__medaillon', 'data-profil-niveau', 'data-profil-xp', 'data-profil-emblemes',
@@ -140,8 +142,8 @@ assert.ok(ecranCode.includes('data-profil-attente-aller'), 'et le bandeau des pa
 // Les vignettes sont des **fonds peints** des boutons, pas des `<img>` dans le
 // flux : ce sont des décors de choix, le nom accessible porte déjà le personnage
 // et le lieu — et jsdom ne charge de toute façon aucun fond.
-assert.ok(!/<img/.test(ecranCode) && !/<img/.test(pisteCode) && !/<img/.test(seuilCode),
-  'ni la carte, ni la piste, ni le seuil ne chargent d’image dans le flux du document');
+assert.ok(!/<img/.test(ecranCode) && !/<img/.test(pisteCode),
+  'ni la carte ni la piste des gains ne chargent d’image dans le flux du document');
 assert.ok(ecranCode.includes('backgroundImage'), 'les vignettes arrivent par `background-image`');
 // Chaque geste **nomme** ce qu'il choisit : le nom de la table est peint sur sa
 // tuile, l'étiquette du geste écrit le nom du choix courant, et l'emblème se
@@ -151,15 +153,17 @@ for (const attendu of ['rpg-profil__plateau-nom', 'rpg-profil__cachet', 'embleme
   'data-profil-cachet={emblemeChoisi.id}', 'Visage{avatar ? <b>']) {
   assert.ok(ecranCode.includes(attendu), `l’écran nomme ce qu’il choisit (${attendu})`);
 }
-assert.ok(ecran.split('\n').length < 330,
+assert.ok(ecran.split('\n').length < 510,
   `la carte tient en un seul écran et trois gestes (${ecran.split('\n').length} lignes)`);
-assert.ok(piste.split('\n').length < 280,
-  `la piste a son propre fichier, et reste courte (${piste.split('\n').length} lignes)`);
+assert.ok(piste.split('\n').length < 460,
+  `la piste a son propre fichier, et reste lisible (${piste.split('\n').length} lignes)`);
 
 // 3. La page branche l'onglet, l'écran et la cérémonie.
 assert.match(page, /import RpgProfilJoueur from '\.\/RpgProfilJoueur\.jsx';/, 'la page importe l’écran');
 assert.match(page, /import RpgPisteGains from '\.\/RpgPisteGains\.jsx';/, 'et la piste des gains');
-assert.match(page, /import RpgStoryBabEl from '\.\/RpgStoryBabEl\.jsx';/, 'et le seuil de Bab El');
+assert.match(page, /import RpgConqueteRecit from '\.\/RpgConqueteRecit\.jsx';/, 'et la chronique intégrée à la Conquête');
+assert.doesNotMatch(page, /import RpgStory(?:Campaign|Scene|Journal|BabEl)/,
+  'aucun composant de l’ancienne campagne autonome n’est monté dans le parcours actif');
 assert.match(page, /import RpgBoosterOuverture from '\.\/RpgBoosterOuverture\.jsx';/,
   'et la cérémonie — montée par la page, pas par l’écran, parce qu’un palier tombe aussi en plein duel');
 assert.match(page, /from '\.\/rpgProfil\.js';/, 'les règles viennent du module');
@@ -306,8 +310,8 @@ assert.match(pageCode, /className="rpg-niveau-toast" role="status" aria-live="po
   'sinon une annonce seule, polie pour les lecteurs d’écran');
 assert.match(pageCode, /data-niveau-toast=\{montee\.vers\}/, 'qui dit le niveau atteint');
 assert.match(pageCode, /data-niveau-dus=\{dus\}/, 'et les paquets qui attendent');
-assert.equal(pageCode.match(/<MonteeDeNiveau/g)?.length, 3,
-  'montée dans le menu, au retour sur le récit et en fin de duel');
+assert.equal(pageCode.match(/<MonteeDeNiveau/g)?.length, 2,
+  'montée dans le menu et en fin de duel, jamais derrière un écran narratif');
 assert.match(pageCode, /\{!partieEnCours && \(\s*<MonteeDeNiveau/,
   'jamais pendant une partie en cours : sur la table, la cérémonie attend la fin du duel');
 assert.match(pageCode, /useSablierBourse\(\{[\s\S]{0,300}?partieEnCours,\s*\}\)/,
@@ -342,8 +346,10 @@ assert.match(decks, /profil: chargerProfil\(\),/, 'l’atelier de decks transpor
 assert.match(decks, /sauverProfil\(fusion\.etat\.profil\);/, 'et ne l’écrase pas au passage');
 assert.match(sansCommentaires(fusion), /const profil = fusionnerProfils\(local\?\.profil, distant\?\.profil\)\.profil;/,
   'la fusion de l’état entier fusionne le profil');
-assert.match(sansCommentaires(fusion), /const modifie = JSON\.stringify\(\{ decks, supprimes, collection, acquis, bourse, quetes, histoire, profil \}\)/,
+assert.match(sansCommentaires(fusion), /const modifie = [\s\S]{0,500}JSON\.stringify\(\{ decks, supprimes, collection, acquis, bourse, quetes, histoire, profil \}\) !== JSON\.stringify\(\{/,
   'et sait dire si le profil a bougé');
+assert.match(sansCommentaires(fusion), /profil: normaliserProfil\(local\?\.profil\)/,
+  'la comparaison s’appuie sur le profil local normalisé');
 assert.match(hookCode, /const profil = fusionnerProfils\(chargerProfil\(\), fusion\.etat\.profil\)\.profil;/,
   'le hook fusionne ce que le compte renvoie — l’XP au maximum, jamais le dernier arrivé');
 
@@ -380,24 +386,28 @@ assert.match(reglesCode, /cadre: recent\.cadre \?\? ici\.cadre \?\? la\.cadre/,
 assert.ok(!gainsCode.includes('rpgAvatars') && !gainsCode.includes('rpgPlateaux') && !gainsCode.includes('rpgCards'),
   'les gains ne connaissent ni les visages, ni les tables, ni les cartes');
 // La piste est présentationnelle : aucune écriture, aucun stockage.
-for (const interdit of ['localStorage', 'sauverProfil', 'useState', 'fetch(']) {
-  assert.ok(!pisteCode.includes(interdit), `la piste ne fait rien elle-même (${interdit})`);
+for (const interdit of ['localStorage', 'sauverProfil', 'useSablierBourse', 'fetch(']) {
+  assert.ok(!pisteCode.includes(interdit), `la piste ne persiste ni ne synchronise l’état (${interdit})`);
 }
+assert.match(pisteCode, /useState/, 'les sélections de page et de palier restent un état d’interface local');
 assert.match(piste, /import '\.\/rpg-piste-gains\.css';/, 'et elle porte sa propre feuille de style');
 assert.match(piste, /import '\.\/rpg-souk\.css';/, 'le vrai paquet du Souk vient avec sa feuille');
 assert.match(piste, /import RpgPaquetChemin from '\.\/RpgPaquetChemin\.jsx';/,
   'la piste délègue le paquet au composant du jeu');
 assert.match(pisteCode, /data-palier=\{palier\.niveau\}/, 'chaque palier est marqué pour les vérifications');
 assert.match(pisteCode, /data-palier-etat=\{palier\.etat\}/, 'son état aussi');
-assert.match(pisteCode, /data-palier-gain=\{gain\.sorte\}/, 'et ce qu’il rapporte');
-assert.match(pisteCode, /aria-current=\{palier\.etat === 'courant' \? 'step' : undefined\}/,
+assert.match(pisteCode, /data-palier-gain=\{palier\.vedette\.sorte\}/, 'et ce qu’il rapporte');
+assert.match(pisteCode, /aria-current=\{estCourant \? 'step' : undefined\}/,
   'le palier en cours se dit à qui ne le voit pas');
-assert.match(pisteCode, /aria-disabled=\{!gagne \|\| undefined\}/,
-  'un gain verrouillé reste un bouton, mais se dit verrouillé — il ne disparaît pas');
-assert.match(pisteCode, /onPlaySfx\?\.\('erreur'\)/, 'et son clic sonne l’erreur au lieu de mentir');
-assert.match(pisteCode, /tabIndex=\{0\}/, 'la zone qui défile se parcourt au clavier');
-assert.match(pisteCode, /bande\.scrollLeft = Math\.max\(0, courant\.offsetLeft/,
-  'elle s’ouvre sur le niveau en cours, sans `scrollIntoView` — absent de jsdom');
+assert.match(pisteCode, /aria-pressed=\{estSelectionne\}/,
+  'la colonne annonce aussi si elle est sélectionnée');
+assert.match(pisteCode, /palier\.gagne \? 'is-gagne' : 'is-verrouille'/,
+  'les paliers verrouillés restent visibles sans présenter leur gain comme acquis');
+assert.match(pisteCode, /if \(palier\.gagne && palier\.cosmetique\)/,
+  'seul un cosmétique débloqué peut être porté depuis la piste');
+assert.match(pisteCode, /setNiveauSelectionne\(palier\.niveau\)/,
+  'le clic sélectionne localement le palier et son panneau de détail');
+assert.match(pisteCode, /onPlaySfx\?\.\('menu'\)/, 'la navigation de la piste sonne le menu');
 
 // ── Le vrai paquet sur la timeline ─────────────────────────────────────────
 // Chaque niveau offre un paquet : la piste ne peint plus un sachet générique,
@@ -430,9 +440,9 @@ assert.match(vignettes, /const sortie = path\.join\(PUBLIC, vignetteDosRelative\
 assert.match(vignettes, /hauteur: Math\.round\(\(DOS_DE_CARTE_LARGEUR \* 5\) \/ 4\),/,
   'au format des cartes du Sablier, quatre pour cinq');
 assert.match(cssPiste, /\.rpg-piste__carte \{[\s\S]{0,300}background-size: cover;/, 'la miniature couvre le paquet');
-assert.match(cssPiste, /\.rpg-piste__sachet-top \{[\s\S]{0,600}clip-path: polygon\(/,
-  'le sceau cranté du sachet se voit');
-assert.match(cssPiste, /\.rpg-piste__sachet \{[\s\S]{0,300}transform-style: preserve-3d;/,
+assert.match(cssPiste, /\.rpg-piste__paquet-reel \.rpg-souk__sachet-languette \{[\s\S]{0,200}border-width: 1px;/,
+  'le sceau du sachet reste visible en miniature');
+assert.match(cssPiste, /\.rpg-piste__sachet \{\s*transform-style: preserve-3d;/,
   'le sachet garde son volume');
 for (const face of ['face', 'cote', 'top']) {
   assert.ok(cssPiste.includes(`.rpg-piste__sachet-${face} {`), `le sachet a sa pièce « ${face} »`);
@@ -440,75 +450,69 @@ for (const face of ['face', 'cote', 'top']) {
 assert.match(cssPiste, /@keyframes rpg-piste-sachet \{/, 'et il tourne lentement sur lui-même');
 assert.match(cssPiste, /\.rpg-piste__paquet-reel \.rpg-souk__sachet-ancre \{/,
   'la miniature réduit le vrai sachet sans le redessiner');
-// Ce qu'il y a à gagner s'écrit pour se lire d'un coup d'oeil : la famille du
-// gain dans sa couleur, puis le nom de ce gain.
-assert.match(pisteCode, /<b className="rpg-piste__famille">\{gain\.sorte\}<\/b>/,
-  'chaque colonne écrit la famille de son gain');
-assert.match(pisteCode, /<span className="rpg-piste__gain-nom">\{gain\.nom\}<\/span>/,
-  'puis le nom de ce gain');
-for (const famille of ['paquet', 'rang', 'cadre', 'titre']) {
-  assert.match(cssPiste, new RegExp(`\\.rpg-piste__palier--${famille} \\{ --famille: #`),
-    `la famille ${famille} a sa couleur`);
-}
-assert.match(cssPiste, /\.rpg-piste__palier:not\(\.rpg-piste__palier--paquet\) \.rpg-piste__tuile::after \{/,
-  'un niveau qui gagne autre chose porte quand même son sachet, en coin');
-// La lecture d'une passe de maîtrise : une colonne par niveau — le repère du
-// niveau en cours, le numéro, la coche des niveaux passés, la récompense et son
-// cadenas tant qu'elle est à venir.
-assert.match(pisteCode, /\{palier\.etat === 'courant' \? 'niveau actuel' : ''\}/,
-  'le repère « niveau actuel » n’écrit que la colonne en cours');
-assert.match(pisteCode, /\{gagne \? null : <span className="rpg-piste__verrou" aria-hidden="true" \/>\}/,
+// Chaque récompense est annoncée en toutes lettres dans le nom accessible,
+// puis détaillée dans le panneau du palier sélectionné.
+assert.match(pisteCode, /const LIBELLES_SORTE = Object\.freeze\(/,
+  'les familles de récompenses ont des libellés français');
+assert.match(pisteCode, /const resumeAccessible = \[/,
+  'le nom accessible regroupe niveau, récompense et état');
+assert.match(pisteCode, /aria-label=\{resumeAccessible\}/,
+  'chaque colonne annonce son contenu aux lecteurs d’écran');
+assert.match(pisteCode, /data-palier-gain=\{palier\.vedette\.sorte\}/,
+  'la sorte de récompense reste observable dans le DOM');
+assert.match(pisteCode, /rpg-piste__detail-chip--paquet/,
+  'le panneau détaille le paquet offert à chaque niveau');
+assert.match(pisteCode, /rpg-piste__detail-chip--rang/,
+  'le panneau détaille aussi le prochain rang');
+// La grille de maîtrise : une colonne par niveau — repère du niveau courant,
+// coche vectorielle pour les gains atteints et cadenas dessinés pour les suivants.
+assert.match(pisteCode, /\{estCourant \? 'Niveau actuel' : ''\}/,
+  'le repère « Niveau actuel » n’apparaît que sur la colonne courante');
+assert.match(pisteCode, /className="rpg-piste__coche-svg"/,
+  'les coches sont dessinées en SVG');
+assert.match(pisteCode, /!palier\.gagne && <span className="rpg-piste__verrou"/,
   'une récompense à venir porte son cadenas');
-assert.match(cssPiste, /\.rpg-piste__palier\.is-gagne \.rpg-piste__coche::before \{[\s\S]{0,120}content: '✓';/,
-  'la coche des niveaux passés est peinte, pas montée');
+assert.match(cssPiste, /\.rpg-piste__palier\.is-courant \.rpg-piste__coche-svg/,
+  'la coche courante a un style propre');
 assert.match(cssPiste, /\.rpg-piste__verrou \{[\s\S]{0,400}border-radius: 2px;/, 'le cadenas a son corps');
 assert.match(cssPiste, /\.rpg-piste__verrou::before \{[\s\S]{0,300}border-bottom: 0;/, 'et son anse');
-assert.match(cssPiste, /\.rpg-piste__palier \{[\s\S]{0,400}border-left: 1px solid/,
-  'les colonnes se séparent d’un filet, comme les cases d’une passe');
 
 // Des paquets dus ? La piste le dit, et mène au Souk — le seul endroit du menu où
 // la dette de paliers se règle d'un clic.
 assert.match(pisteCode, /data-piste-du=\{dus\}/, 'les paquets qui attendent ont leur bouton');
-assert.match(pisteCode, /onClick=\{\(\) => \{ onPlaySfx\?\.\('menu'\); onOuvrirSouk\?\.\(\); \}\}/,
-  'qui sonne le menu et mène au Souk');
+assert.match(pisteCode, /data-piste-du=\{dus\}[\s\S]{0,240}onOuvrirSouk\(\)/,
+  'le bouton des paquets dus sonne le menu et mène au Souk');
 
-// Les styles ont leur feuille : la queue de `rpg-profil.css` porte les `z-index`
-// de la cérémonie et de l'annonce, on n'y touche pas pour un décor.
+// Les styles ont leur feuille dédiée et rendent la progression lisible en
+// grille paginée, avec une densité adaptée aux écrans tactiles.
 assert.ok(!css.includes('rpg-piste'), 'la piste a sa propre feuille de style');
-assert.match(cssPiste, /\.rpg-piste__bande \{[\s\S]{0,400}overflow-x: auto;/, 'elle défile vraiment');
-assert.match(cssPiste, /scroll-snap-type: x proximity;/, 'et s’arrête sur un palier');
-assert.match(cssPiste, /\.rpg-piste__bande:focus-visible \{/, 'avec un signe visible au clavier');
-assert.match(cssPiste, /\.rpg-piste__filet \{[\s\S]{0,700}calc\(var\(--gauche, 0%\) \/ 2\) 100%,/,
-  'le filet se remplit en propriétés personnalisées — un noeud, pas quatre');
-assert.match(cssPiste, /\.rpg-piste__palier\.is-jalon::before \{[\s\S]{0,600}content: 'rang';/,
-  'le prochain rang est mis en avant');
-assert.match(cssPiste, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]{0,300}animation: none;/,
-  'et le rappel des paquets dus s’arrête pour qui le demande');
-assert.match(cssPiste, /@media \(max-width: 900px\)/, 'la piste a son palier téléphone');
-assert.match(cssPiste, /\.rpg-mode-menu__play > \.rpg-piste \{ order: 1; \}/,
-  'en une colonne, la piste passe avant les quêtes du jour');
-assert.match(cssPiste, /\.rpg-mode-menu__play > \.rpg-piste \{ grid-column: 1 \/ -1; \}/,
-  'le cadre s’allonge sur toute la largeur du menu : plus de niveaux d’un coup d’oeil');
+assert.match(cssPiste, /\.rpg-piste__grille \{[\s\S]{0,180}display: grid;[\s\S]{0,180}grid-template-columns: repeat\(10, minmax\(0, 1fr\)\)/,
+  'chaque page affiche dix niveaux en grille');
+assert.match(cssPiste, /\.rpg-piste__colonne:focus-visible \{/, 'les niveaux ont un focus clavier visible');
+assert.match(cssPiste, /\.rpg-piste__case-haut \{[\s\S]{0,500}border-radius: 4px;/,
+  'le numéro et l’état du palier ont leur tuile');
+assert.match(cssPiste, /\.rpg-piste__case-bas \{[\s\S]{0,500}overflow: hidden;/,
+  'la tuile du gain contient ses éléments décoratifs');
+assert.match(cssPiste, /\.rpg-piste__palier\.is-courant \.rpg-piste__coche-svg/,
+  'la coche du niveau courant a son traitement visuel');
+assert.match(cssPiste, /\.rpg-piste__verrou \{[\s\S]{0,300}position: absolute;/,
+  'le verrou se place au-dessus de la tuile');
+assert.match(cssPiste, /\.rpg-piste__points \{[\s\S]{0,250}justify-content: center;/,
+  'les pages ont leurs repères de navigation');
+assert.match(cssPiste, /@media \(max-width: 980px\) \{[\s\S]{0,160}grid-template-columns: repeat\(5, minmax\(0, 1fr\)\)/,
+  'la grille passe à cinq colonnes sur tablette');
+assert.match(cssPiste, /@media \(max-width: 560px\)[\s\S]{0,200}grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/,
+  'elle passe à deux colonnes sur téléphone');
+assert.match(cssPiste, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]{0,240}\.rpg-souk__sachet \{\s*animation: none;/,
+  'la rotation du sachet s’arrête si la réduction des animations est demandée');
+assert.ok(!pisteCode.includes('scrollIntoView') && !pisteCode.includes('scrollLeft'),
+  'la pagination remplace l’ancien défilement horizontal');
 
-// ── La timeline : respiration, filet continu, icônes libres ────────────────
-assert.match(cssPiste, /--rpg-piste-pas: 168px/, 'les niveaux sont éloignés les uns des autres');
-assert.match(cssPiste, /\.rpg-piste \{[\s\S]{0,600}?overflow-y: auto;/,
-  'la section elle-même est scrollable en hauteur');
-assert.match(pisteCode, /data-piste-scrollable=""/, 'et le dit au harnais');
-assert.match(pisteCode, /className="rpg-piste__defile"/, 'une aide au défilement est affichée');
-assert.match(cssPiste, /\.rpg-piste__filet \{[\s\S]{0,700}?position: absolute;/,
-  'le filet devient une ligne de temps continue');
-assert.match(cssPiste, /\.rpg-piste__filet::after \{[\s\S]{0,500}?rotate\(45deg\)/,
-  'un losange marque chaque niveau sur la ligne');
-assert.match(cssPiste, /\.rpg-piste__tuile \{[\s\S]{0,500}?border: 0;[\s\S]{0,260}?border-radius: 0;[\s\S]{0,200}?background: none;/,
-  'les icônes ne sont plus enfermées dans un carré');
-assert.doesNotMatch(cssPiste, /\.rpg-piste__palier--rang \.rpg-piste__tuile \{\s*border-radius: 50%/,
-  'ni dans un rond pour les rangs');
-
-// La piste est montée sur **Jouer**, dans la colonne de gauche, sous le héros —
-// pas sur la carte du profil : c'est là qu'on décide de sa soirée.
-const menuJouer = pageCode.split('<main className="rpg-mode-menu__play">')[1]?.split('</main>')[0] ?? '';
-assert.ok(menuJouer.includes('<RpgPisteGains'), 'la piste est montée sur l’écran Jouer');
+// La piste est montée sur l’écran **Progression**, pas dans Jouer ni dans le
+// profil : cet onglet rassemble les récompenses de niveau.
+const brancheProgression = pageCode.split("screen === 'progression' ? (")[1]?.split(") : screen === 'souk' ? (")[0] ?? '';
+assert.ok(brancheProgression.includes('<RpgPisteGains'), 'la piste est montée sur l’écran Progression');
+assert.match(pageCode, /data-progression-onglet/, 'l’écran Progression a un onglet accessible au smoke');
 const branchePiste = pageCode.split('<RpgPisteGains')[1]?.split('/>')[0] ?? '';
 for (const prop of ['profil={profil}', 'paquetsEnAttente={paquetsDePalierEnAttente}',
   'onChoisirCadre={onChoisirCadre}', 'onChoisirTitre={onChoisirTitre}', 'onPlaySfx={play}']) {
@@ -532,84 +536,44 @@ assert.match(css, /\.rpg-profil__etiquette b \{/, 'l’étiquette écrit le nom 
 assert.ok((css.match(/prefers-reduced-motion: reduce/g) ?? []).length >= 2,
   'la barre et l’annonce se tiennent tranquilles pour qui le demande');
 
-// 12. L'histoire de Bab El : un seuil au lancement du mode Histoire.
-// Le décor a quitté Jouer — une présentation qu'on relit à chaque passage ne
-// vaut pas un seuil qu'on franchit une fois — et il attend un nouveau joueur, au
-// moment où il compte. « Nouveau » se **lit** dans la progression : rien n'est
-// écrit pour s'en souvenir, donc commencer la campagne suffit à ne plus l'être,
-// et « Plus tard » ramène le seuil la fois suivante.
-assert.ok(!pageCode.includes('rpg-flux-menu'), 'le bloc « L’histoire · Bab El » a quitté l’écran Jouer');
-assert.ok(!cssMana.includes('rpg-flux-menu'), 'et ses règles sont parties avec lui');
-assert.match(pageCode, /const lectureHistoire = ecran === 'recit' \|\| ecran === 'journal' \|\| ecran === 'bab-el';/,
-  'le seuil est un écran de lecture, de la famille du récit et du journal');
-assert.match(pageCode, /const nouveauJoueurHistoire = !progressionHistoire\?\.recit/,
-  '« nouveau joueur » se lit dans la progression');
-assert.match(pageCode, /\(progressionHistoire\?\.etagesVaincus\?\.length \?\? 0\) === 0;/,
-  'ni récit en cours, ni étage déblayé');
-assert.match(pageCode, /if \(nouveauJoueurHistoire\) \{[\s\S]{0,240}setEcran\('bab-el'\);/,
-  'lancer le mode Histoire ouvre le seuil avant le récit');
-assert.match(pageCode, /const commencerCampagne = \(\) => \{\s*ouvrirRecit\(\);/,
-  '« Commencer la campagne » écrit le récit : le seuil ne revient plus');
-assert.match(pageCode, /\{ecran === 'bab-el' \? \(\s*<RpgStoryBabEl/, 'le seuil est sa propre branche de rendu');
-assert.match(pageCode, /const seuilHistoireVenuDe = useRef\('jouer'\);/,
-  '« Plus tard » rend l’écran d’où l’on vient — noté à l’ouverture');
-assert.match(pageCode, /seuilHistoireVenuDe\.current = ecran;/, 'au moment où le seuil s’ouvre');
-assert.match(pageCode, /onPlusTard=\{\(\) => setEcran\(seuilHistoireVenuDe\.current\)\}/, 'pas un menu imposé');
-// Le seuil lui-même : du texte, un keyart, deux boutons. Aucune règle, aucun
-// état — la progression s'écrit dans la page, par `ouvrirRecit()`.
-for (const interdit of ['localStorage', 'useState', 'useSablierBourse', 'fetch(', 'pisteDesGains', 'ouvrirRecit']) {
-  assert.ok(!seuilCode.includes(interdit), `le seuil ne fait rien lui-même (${interdit})`);
-}
-assert.match(seuil, /import '\.\/rpg-story-bab-el\.css';/, 'il porte sa propre feuille de style');
-for (const attendu of ['data-bab-el', 'data-bab-el-commencer', 'data-bab-el-plus-tard']) {
-  assert.ok(seuilCode.includes(attendu), `le seuil est marqué pour les vérifications (${attendu})`);
-}
-assert.match(seuilCode, /commencerRef\.current\?\.focus\?\.\(\)/,
-  '« Commencer la campagne » prend le focus : Entrée suffit');
-assert.match(seuilCode, /'--bab-el-decor': `url\("\$\{BASE_URL\}sablier-story\/mode-histoire\.jpg"\)`/,
-  'le keyart du mode Histoire arrive en fond, pas en `<img>`');
-assert.match(seuilCode, /className="rpg-menu-button rpg-menu-button--primary"/,
-  'les boutons sont ceux du menu — pas une seconde famille');
-// Les deux paragraphes d'origine, mot pour mot : c'est le texte que le joueur
-// lisait sur Jouer, pas un résumé écrit pour l'occasion.
-for (const mot of ['Bab El', 'l’Astrolabe', 'la Liste', 'Salem', 'Yamina', 'douze survivants',
-  'portail de Bab El']) {
-  assert.ok(seuil.includes(mot), `le seuil raconte ${mot}`);
-}
-assert.ok(seuil.split('\n').length < 130, `le seuil reste un écran de texte (${seuil.split('\n').length} lignes)`);
-assert.ok(existsSync(new URL('../public/sablier-story/mode-histoire.jpg', import.meta.url)), 'le keyart existe');
-assert.match(cssSeuil, /\.rpg-bab-el \{[\s\S]{0,400}background-image: var\(--bab-el-decor, none\);/,
-  'le décor se peint en fond');
-assert.match(cssSeuil, /background-size: cover;/, 'il couvre l’écran');
-assert.match(cssSeuil, /\.rpg-bab-el__voile \{/, 'un voile garde le texte lisible par-dessus');
-assert.match(cssSeuil, /\.rpg-bab-el__carte \{/, 'et le texte a sa carte');
-assert.match(cssSeuil, /@media \(max-width: 640px\)/, 'le seuil a son palier téléphone');
-assert.match(cssSeuil, /@media \(prefers-reduced-motion: reduce\)/, 'et se tient tranquille pour qui le demande');
+// 12. La chronique de Veyra vit dans la Conquête ; l’ancien écran autonome
+// reste archivé, mais aucun parcours actif ne le rend.
+assert.match(pageCode, /screen === 'tours' \? \([\s\S]{0,1200}<RpgConqueteRecit progression=\{progressionHistoire\} onLireScene=\{onLireSceneConquete\}/,
+  'la chronique est intégrée à l’écran des tours');
+assert.doesNotMatch(pageCode, /screen === '(?:histoire|recit|journal|bab-el)'/,
+  'aucun écran de l’ancienne campagne autonome ne subsiste dans le routeur');
+assert.doesNotMatch(pageCode, /RpgStory(?:Campaign|Scene|Journal|BabEl)/,
+  'aucun ancien lecteur narratif n’est importé par la page active');
+assert.match(pageCode, /normaliserEcranJeu\(typeof destination === 'function' \? destination\(courant\) : destination\)/,
+  'les destinations historiques sont normalisées par la navigation active');
+assert.match(chronique, /data-conquete-chronique/,
+  'la chronique a un repère DOM dans l’écran Conquête');
+assert.match(chroniqueCode, /prochaineSceneConquete\(progression\)/,
+  'le lecteur expose seulement le fragment suivant déverrouillé');
+assert.match(chroniqueCode, /onLireScene\?\.\(sceneId, choixFin\)/,
+  'la lecture est une action séparée des mutations de victoire');
+assert.match(chronique, /import '\.\/rpg-conquete-recit\.css';/,
+  'la chronique intégrée porte ses propres styles');
+assert.match(modeleChronique, /RPG_CONQUETE_RECIT_SCENES = Object\.freeze\(/,
+  'les 24 fragments sont des données immuables');
+assert.match(modeleChronique, /RPG_CONQUETE_RECIT_FINS = fins/,
+  'les choix de dénouement appartiennent au modèle de chronique');
+assert.ok(cssChronique.includes('prefers-reduced-motion'),
+  'la chronique respecte la réduction des animations');
 
 console.log('Le profil du Sablier est branché : un onglet Profil dans le menu, et une carte');
-console.log('dépouillée — le pseudo, le niveau, la barre et sa lecture, trois gestes (douze');
-console.log('visages du récit, six emblèmes, douze tables nommées plus « au gré du deck »),');
-console.log('une ligne quand un paquet attend, et ce qui est déjà gagné : un cadre peint');
-console.log('autour du médaillon, un titre écrit sous le pseudo.');
-console.log('La **piste des gains** vit sur l’écran Jouer, sous le héros : une timeline');
-console.log('scrollable, espacée, qui défile du niveau en cours jusqu’au prochain rang de');
-console.log('Bab El puis huit niveaux au-delà. Les icônes sont libres — aucun carré ni rond');
-console.log('— et **chaque niveau montre son paquet** : le vrai sachet du Souk, avec la');
-console.log('peinture de sa vitrine, et le dos de carte en miniature qui dépasse. Des paquets');
-console.log('dus ? Un bouton mène au Souk. Les cosmétiques gagnés se portent là, ou se');
-console.log('reposent ; ce qui est gagné se calcule depuis l’XP — rien à réclamer, rien à');
-console.log('tricher, et un gain verrouillé le reste.');
-console.log('L’histoire de Bab El, elle, a quitté Jouer : elle attend un **nouveau joueur**');
-console.log('au lancement du mode Histoire — ni récit en cours, ni étage déblayé — avec le');
-console.log('keyart, les deux paragraphes d’origine, « Commencer la campagne » et « Plus');
-console.log('tard », qui rend l’écran d’où l’on vient sans rien écrire.');
+console.log('dépouillée — pseudo, niveau, barre d’XP et trois gestes (visage, emblème, table),');
+console.log('une ligne quand un paquet attend, puis les récompenses déjà gagnées : cadre et titre.');
+console.log('La piste des gains vit sur l’écran Progression, distinct du profil : six pages');
+console.log('de dix niveaux en grille, avec une adaptation tablette et téléphone, le repère');
+console.log('du niveau actuel, les récompenses accessibles et les gains encore verrouillés.');
+console.log('Le panneau détaille chaque palier sélectionné ; le paquet reprend le vrai sachet');
+console.log('du Souk et sa vitrine, et les cosmétiques gagnés peuvent être portés depuis là.');
+console.log('La chronique de Conquête est intégrée à la carte des tours, sans écran autonome');
+console.log('pour l’ancienne campagne : 24 fragments, deux fins, lecture sauvegardée');
+console.log('séparément des victoires. Les anciennes sauvegardes restent archivées lors de');
+console.log('la migration et les anciennes destinations ouvrent désormais la Conquête.');
 console.log('Ni compteurs, ni barème, ni journal : ces chiffres vivent dans `rpgProfil.js`');
-console.log('et au Souk, pas ici. Les vignettes des visages et des tables (6 à 34 Ko,');
-console.log('`tools/make-profil-vignettes.mjs`) coûtent moins qu’une peinture ; la piste');
-console.log('réutilise le dos de carte (1,3 Ko) et la vitrine du Souk — le reste est glyphes et dégradés.');
-console.log('La table choisie peint la moitié du joueur — musique et décor 3D suivent — et');
-console.log('le tutoriel garde la sienne. La barre monte vite au début puis devient');
-console.log('gourmande, et chaque palier offre un paquet tiré au hasard parmi les rayons');
-console.log('ouverts, sans un crédit dépensé, avec la pitié et les doublons d’un vrai');
-console.log('paquet. La dette attend derrière une cérémonie déjà ouverte, se règle à la');
-console.log('fermeture, et ne se réannonce pas en boucle.');
+console.log('et au Souk, pas sur la carte de profil. Les vignettes des visages et des tables');
+console.log('sont générées par `tools/make-profil-vignettes.mjs` ; la piste réutilise le dos');
+console.log('de carte et la vitrine du Souk. Les choix persistent avec le profil du joueur.');

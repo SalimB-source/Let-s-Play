@@ -8716,18 +8716,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   transform: none;
   box-shadow: none;
 }
-/* Le bouton « Mode histoire » se distingue du duel : bleu clair, pas le laiton. */
-.rpg-menu-button--primary.rpg-menu-button--histoire {
-  background: linear-gradient(135deg, #bfe2f7, #6fb3dc);
-  border-color: #dcf1fd;
-  color: #10314a;
-  box-shadow: 0 8px 28px rgba(96, 165, 210, .28);
-}
-.rpg-menu-button--primary.rpg-menu-button--histoire:hover,
-.rpg-menu-button--primary.rpg-menu-button--histoire:focus-visible {
-  background: linear-gradient(135deg, #dbf1ff, #8cc6e9);
-  color: #0b2739;
-}
 .rpg-menu-button--resume { width: 100%; margin-top: auto; border-color: rgba(163, 203, 164, .44); color: #c8e4c1; }
 .rpg-menu-button--resume:hover { background: rgba(49, 90, 57, .36); }
 .rpg-menu-button--resume-pulse { position: relative; animation: resume-pulse 2.2s ease-in-out infinite; }
@@ -13313,12 +13301,11 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 
 
 /* ══════════════════════════════════════════════════════════════════════════
-   ACCUEIL DU SABLIER — LES QUATRE BANNIÈRES DE MODES (FAÇON MTG ARENA)
+   ACCUEIL DU SABLIER — LES DEUX PORTES DE JEU
    ──────────────────────────────────────────────────────────────────────────
-   Les quatre modes (« Mode histoire », « Duel en ligne », « Jouer »,
-   « Conquête ») sont empilés l'un au-dessus de l'autre sur toute la largeur de
-   leur colonne. Chaque bannière affiche en plein cadre une miniature tirée des
-   cartes du jeu et ne porte que son titre sur un ruban sombre en bas.
+   Le Duel en ligne et la Conquête sont empilés dans la colonne des modes.
+   Chaque bannière affiche une miniature tirée des cartes du jeu et son appel
+   à jouer ; la chronique est lue depuis l'Atlas de Conquête, pas depuis l'accueil.
    ══════════════════════════════════════════════════════════════════════════ */
 .rpg-mode-menu__hero-actions > .rpg-mode-carte {
   position: relative;
@@ -13532,9 +13519,8 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
     linear-gradient(180deg, rgba(8, 8, 11, .84), rgba(8, 8, 11, .93) 40%, rgba(6, 6, 8, .97));
 }
 /* Une seule gouttière pour toute la maison : 14 px au téléphone, 56 px au
-   plus large, et le même retrait sous la barre d'onglets. Chaque écran garde
-   sa propre largeur de colonne (Souk 1220, Histoire 1180, Paramètres 980). */
-.rpg-mode-menu--histoire .rpg-story,
+   plus large, et le même retrait sous la barre d'onglets. La Conquête garde
+   sa propre largeur de colonne, ainsi que Souk, Paramètres et les autres écrans. */
 .rpg-mode-menu--tours .rpg-story,
 .rpg-mode-menu--catalogue .rpg-card-catalogue,
 .rpg-mode-menu--parametres .rpg-settings,
@@ -14755,7 +14741,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   flex: 1 1 auto;
   min-height: 0;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
 }
 
 /* Rampe inférieure pleine largeur : quêtes du jour flottant librement sans fond */
@@ -15961,7 +15947,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 
 /* Les teintes et éclats restent au service des illustrations des modes. */
 .rpg-mode-carte { --mode-lueur: 225, 179, 91; }
-.rpg-mode-carte.rpg-menu-button--histoire { --mode-lueur: 132, 194, 246; }
 .rpg-mode-carte.rpg-menu-button--en-ligne { --mode-lueur: 244, 118, 101; }
 .rpg-mode-carte.rpg-menu-button--conquete { --mode-lueur: 199, 157, 244; }
 .rpg-mode-menu__hero-actions > .rpg-mode-carte::before {
@@ -15988,7 +15973,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
     overflow-y: auto;
     overscroll-behavior: contain;
   }
-  .rpg-mode-menu--jouer .rpg-mode-menu__hero-actions { grid-template-rows: repeat(3, minmax(72px, auto)); }
+  .rpg-mode-menu--jouer .rpg-mode-menu__hero-actions { grid-template-rows: repeat(2, minmax(72px, auto)); }
   .rpg-mode-menu--jouer .rpg-mode-carte__description { font-size: 11px; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
@@ -16131,7 +16116,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
     grid-template-rows: auto auto auto;
   }
   .rpg-mode-menu--jouer .rpg-mode-menu__modes-col { height: auto; }
-  .rpg-mode-menu--jouer .rpg-mode-menu__hero-actions { grid-template-rows: repeat(3, minmax(64px, auto)); }
+  .rpg-mode-menu--jouer .rpg-mode-menu__hero-actions { grid-template-rows: repeat(2, minmax(64px, auto)); }
   .rpg-mode-menu--jouer .rpg-quests-jour { max-height: none; overflow: visible; }
   .rpg-quests-jour__bonus { display: block; color: #f2d48c; font-size: 10px; text-align: center; }
 }
@@ -16153,7 +16138,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
     overflow: hidden; align-content: stretch; gap: 4px; padding: 5px 8px;
     grid-template-rows: minmax(132px, 1fr) minmax(35px, .65fr) auto;
   }
-  .rpg-mode-menu--jouer .rpg-mode-menu__hero-actions { height: 100%; gap: 3px; grid-template-rows: repeat(3, minmax(44px, 1fr)); }
+  .rpg-mode-menu--jouer .rpg-mode-menu__hero-actions { height: 100%; gap: 3px; grid-template-rows: repeat(2, minmax(44px, 1fr)); }
   .rpg-mode-menu--jouer .rpg-mode-menu__hero-actions > .rpg-mode-carte { min-height: 44px; }
   .rpg-mode-menu--jouer .rpg-mode-menu__hero { min-height: 35px; height: 100%; max-height: none; }
   .rpg-mode-menu--jouer .rpg-mode-menu__hero-copy { padding: 5px 9px; }

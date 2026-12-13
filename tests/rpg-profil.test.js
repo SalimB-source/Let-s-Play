@@ -63,7 +63,7 @@ import {
   statsDeLEvenement,
   xpDeLEvenement,
 } from '../src/games/rpgEvenementsDuel.js';
-import { ouvrirBooster, ouvrirBoosterOffert, rayonsOuverts } from '../src/games/rpgBoosters.js';
+import { RAYONS, ouvrirBooster, ouvrirBoosterOffert, rayonsOuverts } from '../src/games/rpgBoosters.js';
 import { GAINS, portefeuilleVide } from '../src/games/rpgCredits.js';
 import { etatQuetesVide } from '../src/games/rpgQuetes.js';
 import { rngSeme, tirerParmi } from '../src/games/rpgHasard.js';
@@ -433,17 +433,19 @@ test('un paquet offert fait avancer la pitié et rembourse ses doublons', () => 
   assert.ok(bourse.cartes.length > 0, 'les cartes sont rangées');
 });
 
-test('le rayon offert sort du même tirage au hasard, même réduit à un seul paquet', () => {
-  // Les boosters sont fondus en un seul paquet : le comptoir n'a plus qu'un
-  // choix, mais le geste du hook (`tirerParmi` sur les rayons ouverts) reste
-  // le même — il ne doit pas casser avec une liste à un seul élément.
+test('le rayon offert est choisi par le même tirage semé parmi les rayons ouverts', () => {
+  // Les paquets thématiques sont de retour au comptoir. Le hook choisit le
+  // rayon avec `tirerParmi` dans la liste actuelle, puis ouvre ce rayon sans
+  // caisse : tous les choix doivent rester valides et reproductibles.
   const ouverts = rayonsOuverts(null, []);
-  assert.equal(ouverts.length, 1, 'un seul paquet se tient désormais au comptoir');
-  assert.equal(ouverts[0].rayon.id, 'souk');
+  assert.deepEqual(ouverts.map(({ rayon }) => rayon.id), RAYONS.map(({ id }) => id),
+    'un joueur neuf voit les rayons actifs du catalogue dans le même ordre');
   const choix = rngSeme('paliers');
+  const rayonsTires = new Set();
   for (let index = 0; index < 10; index += 1) {
     const rayon = tirerParmi(ouverts, choix);
-    assert.equal(rayon.rayon.id, 'souk', 'le seul paquet disponible est toujours celui-là');
+    assert.ok(ouverts.includes(rayon), 'le tirage ne sort pas de la liste des rayons ouverts');
+    rayonsTires.add(rayon.rayon.id);
     const offert = ouvrirBoosterOffert({
       portefeuille: portefeuilleVide(),
       rayonId: rayon.rayon.id,
@@ -452,6 +454,7 @@ test('le rayon offert sort du même tirage au hasard, même réduit à un seul p
     assert.equal(offert.ok, true);
     assert.equal(offert.portefeuille.journal[0].rayonId, rayon.rayon.id);
   }
+  assert.ok(rayonsTires.size > 1, 'la sélection semée varie quand plusieurs rayons sont ouverts');
 });
 
 // ── L'identité ───────────────────────────────────────────────────────────────

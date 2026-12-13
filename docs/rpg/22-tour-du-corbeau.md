@@ -19,11 +19,12 @@ La Tour du Corbeau les fait se rencontrer dans **un seul oiseau** :
 > sommet une figure qui réunit l'Envol et la Tenacité du Nord avec le Tribut
 > et l'exil de la Balance des Heures.
 
-La tour est une **tour libre** de la Conquête : elle n'ajoute ni acte ni scène
-au récit « La Dernière Liste » (`rpgStoryScenes.js` reste à huit actes et 32
-étages de campagne), mais elle hérite de tout l'appareil des tours — maquette
-3D, peinture de repli, musique d'ambiance, plateau dédié, révélations de
-cartes, et progression étage par étage.
+La tour fait partie de la **Conquête**. Elle ne prolonge pas l’ancienne
+campagne archivée « La Dernière Liste » ; la chronique active, « L’Atlas des
+douze seuils », y révèle ses fragments d’entrée et de sommet selon la
+progression des étages. La tour utilise l'appareil commun — maquette, peinture
+de repli, musique, plateau dédié, révélations de cartes et progression
+étage par étage — sans écran de campagne autonome.
 
 ## 2. Les quatre étages
 

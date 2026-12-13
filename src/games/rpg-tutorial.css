@@ -177,15 +177,15 @@
 }
 @keyframes rpg-tutorial-spinner { to { transform: rotate(360deg); } }
 
-/* Les trois modes de l'accueil Jouer : empilés verticalement l'un au-dessus
-   de l'autre en pleine largeur de leur colonne, chacun illustré d'une carte du
+/* Les deux portes de jeu de l'accueil : Conquête et duel en ligne, empilés
+   verticalement en pleine largeur de leur colonne, chacun illustré d'une carte du
    jeu et ne portant que son titre. Le lien « Apprendre à jouer » vit désormais
    dans la barre de navigation verticale, juste au-dessus du trait qui précède
    Profil. */
 .rpg-mode-menu__hero-actions {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
   gap: clamp(8px, 1.1vh, 12px);
   width: 100%;
   flex: 1 1 auto;

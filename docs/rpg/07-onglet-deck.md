@@ -33,7 +33,7 @@ Ouvrir un boîtier et le choisir sont deux gestes distincts :
 | Clic sur le boîtier | montre la fiche et la liste ; **ne change pas** le deck de jeu |
 | **« Sélectionner »** (sous le boîtier) | le deck devient le deck de jeu et est **mémorisé** |
 | « Jouer avec ce deck » (dans la fiche) | sélectionne, mémorise **et** lance un duel avec ce deck |
-| « Mode histoire » (écran Jouer) | ouvre le récit de la campagne ; le duel rapide passe par « Jouer avec ce deck » |
+| « Conquête » (écran Jouer) | ouvre les 12 tours et leur chronique intégrée ; chaque étage lance un duel neuf |
 
 - **Qui est sélectionnable** : **tous les decks complets** — Veilleurs du Désert,
   Sentiers de cendre, la Cour des Djinns, **la Marée des abysses** (le deck
@@ -51,8 +51,8 @@ Ouvrir un boîtier et le choisir sont deux gestes distincts :
   **Veilleurs du Désert** (le deck de départ du joueur) — jamais le même paquet
   que vous. La carte « ADVERSAIRE » de l'écran Jouer (nom, couleur, phrase
   `affrontement`, illustration) et la plaque « LE SORCIER » du duel (nom du deck,
-  avatar) annoncent le deck réellement joué. Le mode Histoire garde le deck de
-  chaque étage.
+  avatar) annoncent le deck réellement joué. En Conquête, chaque étage garde
+  son deck déclaré et démarre une nouvelle partie sans reprendre la table précédente.
 - **Retour visuel** : le bouton du deck de jeu passe à « ✓ Sélectionné » (vert,
   `aria-disabled` : il reste focalisable mais sans effet), la carte reçoit un
   liseré vert (`.is-active`), et une ligne d'état (`role="status"`) nomme le

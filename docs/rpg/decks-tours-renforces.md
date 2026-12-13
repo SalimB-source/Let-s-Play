@@ -1,6 +1,6 @@
 # Decks renforcés des Tours
 
-Les **49 étages des 11 Tours** reçoivent des listes de campagne renforcées, au lieu de rejouer exactement les préconstruits communs.
+Les **55 étages des 12 Tours** reçoivent des listes d’adversaire renforcées, au lieu de rejouer exactement les préconstruits communs. Le catalogue de référence est la Conquête de `rpgStoryTours.js`.
 
 ## Construction
 
@@ -41,7 +41,7 @@ Les préconstruits publics, les decks personnels, les leçons, la collection, le
 
 ## Vérifications
 
-`npm run check:rpg-tours-decks` contrôle les renforts de chaque palier, les 49 étages, la progression des listes, les noyaux conservés, leur chargement dans les moteurs classique/MOBA et la sauvegarde de progression du mode Histoire.
+`npm run check:rpg-tours-decks` contrôle les renforts de chaque palier, les 55 étages, la progression des listes, les noyaux conservés, leur chargement dans les moteurs classique/MOBA et la sauvegarde de progression de la Conquête.
 
 Les suites historiques plus larges conservent huit échecs déjà reproduits sur le commit de départ : recettes anciennes, répartition des sites, révélations de collection, comptage de cartes secrètes et attentes de main initiale. Les assertions qui exigeaient que la campagne rejoue exactement les préconstruits ont été adaptées au nouveau contrat ; les autres échecs n’ont pas été masqués.
 

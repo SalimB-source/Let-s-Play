@@ -255,7 +255,7 @@ export default function RpgEntryChoice({ variantesPlateaux = false } = {}) {
               Immédiat, sans rien installer. Decks, collection et progression sont
               enregistrés sur cet appareil.
             </span>
-            <span className="rpg-entry-choice__option-meta">Duel, mode histoire, souk et tours</span>
+            <span className="rpg-entry-choice__option-meta">Duels, Conquête des tours, Souk et chronique</span>
           </button>
         </div>
 

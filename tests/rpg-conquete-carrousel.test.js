@@ -99,7 +99,7 @@ for (const mobile of [false, true]) test(`Conquête ${mobile ? 'mobile' : 'PC'} 
 
     window.localStorage.clear();
     window.localStorage.setItem('letsplay_sablier_sound_v1', 'off');
-    window.localStorage.setItem(RPG_STORY_STORAGE_KEY, JSON.stringify({ version: 2, etagesVaincus: [], recit: null }));
+    window.localStorage.setItem(RPG_STORY_STORAGE_KEY, JSON.stringify({ version: 3, etagesVaincus: [], recit: null }));
     window.localStorage.setItem(RPG_PROFIL_STORAGE_KEY, JSON.stringify({ version: 1, xp: xpTotalDuNiveau(2), boostersOfferts: 0 }));
 
     // ── Première visite : aucune tour mémorisée, la carte ouvre la première.

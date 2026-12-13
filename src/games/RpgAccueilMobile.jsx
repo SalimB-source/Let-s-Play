@@ -7,12 +7,12 @@
  *   - un bandeau haut : médaillon de niveau, pseudo, barre d'XP, bourse ◈ et
  *     l'accès au Souk — tout ce qui dit « qui je suis, ce que j'ai » ;
  *   - une **arène** au centre : la tour de Conquête en 3D, avec son nom et ses
- *     étages déblayés. Les trois modes se choisissent par des pastilles, et
- *     l'arène change avec eux ;
+ *     étages déblayés. La chronique fait partie de la Conquête ; seul le duel
+ *     en ligne constitue une porte distincte ;
  *   - un gros bouton **JOUER**, doré, en relief : le seul geste qui compte ;
  *   - la rangée des **coffres de quêtes** en bas (`RpgCoffresQuetes.jsx`).
  *
- * L'accueil du bureau garde sa vitrine et ses trois bannières : ce composant
+ * L'accueil du bureau garde sa vitrine et ses deux portes de jeu : ce composant
  * n'est monté que sur appareil tactile (`viewport.mobile`), donc aucune règle
  * du grand écran n'est déplacée.
  *
@@ -32,7 +32,7 @@ import RpgStoryTowerPreview from './RpgStoryTowerPreview.jsx';
 import './rpg-accueil-mobile.css';
 
 /**
- * Les trois modes, en pastilles : l'arène et le bouton suivent le choix.
+ * Les deux modes, en pastilles : l'arène et le bouton suivent le choix.
  * Les pictogrammes sont **gravés en vectoriel**, jamais des emoji : la police
  * emoji du mobile n'est pas fiable d'un appareil à l'autre (même règle que
  * `RpgBoosterOuverture`).
@@ -45,15 +45,6 @@ const MODES = Object.freeze([
         <path d="M4 15V6l4-3 4 3v9Z" fill="currentColor" opacity=".9" />
         <path d="M6.4 15v-3.4h3.2V15Z" fill="#0d0b12" />
         <path d="M8 1.2 9 3H7Z" fill="currentColor" />
-      </svg>
-    ),
-  },
-  {
-    id: 'histoire', nom: 'Histoire',
-    icone: (
-      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-        <path d="M3.2 2.6h9.6v10.8H3.2Z" fill="currentColor" opacity=".9" />
-        <path d="M5.4 5.4h5.2M5.4 8h5.2M5.4 10.6h3.4" stroke="#0d0b12" strokeWidth="1.2" strokeLinecap="round" />
       </svg>
     ),
   },
@@ -71,7 +62,7 @@ const MODES = Object.freeze([
 export default function RpgAccueilMobile({
   quetes, credits = 0, barreXp = null, nomCompte = null,
   progressionHistoire = null, portefeuille = null,
-  onContinueRecit, onChangeScreen, onOuvrirQuete, onRemplacerQuete, onOuvrirCycle, onOuvrirSemaine,
+  onChangeScreen, onOuvrirQuete, onRemplacerQuete, onOuvrirCycle, onOuvrirSemaine,
   onPlaySfx,
 }) {
   const [mode, setMode] = useState('conquete');
@@ -94,7 +85,6 @@ export default function RpgAccueilMobile({
 
   const jouer = () => {
     onPlaySfx?.('select');
-    if (mode === 'histoire') { onContinueRecit?.(); return; }
     if (mode === 'ligne') {
       // Le duel en ligne vit sur sa propre route : c'est un vrai lien, comme
       // la bannière du bureau, pour que le partage et le retour fonctionnent.
@@ -195,21 +185,21 @@ export default function RpgAccueilMobile({
             <>
               <img
                 className="rpg-accueil-mobile__keyart"
-                src={cardArt(mode === 'histoire' ? 'salem' : 'bouchra-guerriere-des-cretes')}
+                src={cardArt('bouchra-guerriere-des-cretes')}
                 alt=""
                 aria-hidden="true"
               />
               <span className="rpg-accueil-mobile__plaque">
-                <b>{mode === 'histoire' ? 'CAMPAGNE' : 'DUEL'}</b>
-                <em>{mode === 'histoire' ? 'La Dernière Liste' : 'Duel en ligne'}</em>
-                <small>{mode === 'histoire' ? 'L’aventure solo, étage par étage' : 'Défiez un autre joueur'}</small>
+                <b>DUEL</b>
+                <em>Duel en ligne</em>
+                <small>Défiez un autre joueur</small>
               </span>
             </>
           )}
         </div>
 
         <button type="button" className="rpg-accueil-mobile__jouer" data-accueil-jouer={mode} onClick={jouer}>
-          {mode === 'conquete' ? 'Conquérir' : mode === 'histoire' ? 'Aventure' : 'Combattre'}
+          {mode === 'conquete' ? 'Conquérir' : 'Combattre'}
         </button>
       </div>
 

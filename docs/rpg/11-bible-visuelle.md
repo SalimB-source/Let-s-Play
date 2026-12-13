@@ -1,5 +1,11 @@
 # 11 — La Dernière Liste : bible visuelle et intégration
 
+> **Référence visuelle archivée.** Les scènes autonomes de « La Dernière Liste »
+ne sont plus un parcours jouable. Les portraits du registre peuvent toujours
+> servir aux adversaires d’étage ; la chronique active de Conquête est intégrée
+> à l’Atlas et n’ouvre pas ce lecteur. Voir
+> [`06-mode-histoire.md`](06-mode-histoire.md) pour le parcours actuel.
+
 ## Règle absolue : un personnage, un portrait de référence
 
 Les personnages récurrents **ne sont pas générés de nouveau pour chaque scène**.

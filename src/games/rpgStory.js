@@ -1,8 +1,9 @@
 /**
- * Progression du mode Histoire (les Tours de Bab El).
+ * Progression de la Conquête (anciennement « mode Histoire »).
  *
- * Les victoires et le récit sont sauvegardés ensemble (v2, migration v1).
- * Un étage est débloqué s'il est le premier de sa tour, ou si l'étage
+ * Les victoires, l’archive de l’ancienne campagne et la nouvelle chronique
+ * sont sauvegardées ensemble (v3, migrations v2 et v1). Un étage est
+ * débloqué s'il est le premier de sa tour, ou si l'étage
  * précédent de la même tour est déblayé. Chaque duel repart à zéro (deck
  * complet, PV pleins) — rien n'est reporté d'un étage à l'autre.
  *
@@ -21,9 +22,21 @@ import {
 } from '../lib/progressionScope.js';
 
 import { normaliserRecitHistoire } from './rpgStoryFlow.js';
+import {
+  conqueteRecitVide,
+  fusionnerRecitsConquete,
+  normaliserRecitConquete,
+  lireSceneConquete,
+} from './rpgConqueteRecit.js';
 
 export const RPG_STORY_LEGACY_STORAGE_KEY = 'letsplay_sablier_histoire_v1';
-export const RPG_STORY_STORAGE_KEY = 'letsplay_sablier_histoire_v2';
+export const RPG_STORY_PREVIOUS_STORAGE_KEY = 'letsplay_sablier_histoire_v2';
+export const RPG_STORY_STORAGE_KEY = 'letsplay_sablier_histoire_v3';
+export const RPG_STORY_STORAGE_KEYS = Object.freeze([
+  RPG_STORY_STORAGE_KEY,
+  RPG_STORY_PREVIOUS_STORAGE_KEY,
+  RPG_STORY_LEGACY_STORAGE_KEY,
+]);
 
 const ecouteursProgression = new Set();
 
@@ -46,9 +59,9 @@ function notifierProgressionHistoire(progression) {
   }
 }
 
-/** État vide : rien n'est encore déblayé. */
+/** État vide : aucun étage conquis, aucune page encore lue. */
 export function progressionHistoireVide() {
-  return { version: 2, etagesVaincus: [], recit: null };
+  return { version: 3, etagesVaincus: [], recit: null, recitConquete: conqueteRecitVide() };
 }
 
 /** Ne garde que des identifiants d'étages connus, sans doublon. */
@@ -61,7 +74,13 @@ export function normaliserProgressionHistoire(value) {
     vus.add(etageId);
     etagesVaincus.push(etageId);
   }
-  return { version: 2, etagesVaincus, recit: normaliserRecitHistoire(value?.recit, etagesVaincus) };
+  const base = { etagesVaincus };
+  return {
+    version: 3,
+    etagesVaincus,
+    recit: normaliserRecitHistoire(value?.recit, etagesVaincus),
+    recitConquete: normaliserRecitConquete(value?.recitConquete, base),
+  };
 }
 
 /** L'étage est-il déblayé ? */
@@ -121,7 +140,17 @@ export function marquerEtageVaincu(progression, etageId) {
   return { ...normalisee, etagesVaincus: [...normalisee.etagesVaincus, etageId] };
 }
 
-/** Résumé d'une tour pour l'écran Histoire : { total, vaincus, prochainId }. */
+/** Enregistre uniquement le prochain fragment narratif déverrouillé. */
+export function marquerSceneConqueteLue(progression, sceneId, choixFin = null) {
+  const normalisee = normaliserProgressionHistoire(progression);
+  const recitConquete = lireSceneConquete(normalisee, sceneId, choixFin);
+  if (JSON.stringify(recitConquete) === JSON.stringify(normalisee.recitConquete)) {
+    return JSON.stringify(normalisee) === JSON.stringify(progression) ? progression : normalisee;
+  }
+  return { ...normalisee, recitConquete };
+}
+
+/** Résumé d'une tour pour l'écran Conquête : { total, vaincus, prochainId }. */
 export function resumeTourHistoire(tourId, progression) {
   const tour = tourHistoireParId(tourId);
   if (!tour) return { total: 0, vaincus: 0, prochainId: null };
@@ -144,18 +173,20 @@ function browserStorage() {
   return stockageProgression();
 }
 
-/** Charge la v2, puis la v1 si nécessaire. L'original v1 reste un secours.
- *  Aucun choix n'est déduit des victoires et aucun plateau de duel n'est stocké. */
+/** Charge la v3, puis migre v2 et v1 sans perdre les victoires d'étage.
+ *  Les scènes de l'ancienne campagne restent archivées ; aucune victoire
+ *  ancienne n'invente un fragment de la nouvelle chronique. */
 export function chargerProgressionHistoire() {
   const stockage = browserStorage();
   if (!stockage) return progressionHistoireVide();
-  for (const cle of [RPG_STORY_STORAGE_KEY, RPG_STORY_LEGACY_STORAGE_KEY]) {
+  for (const cle of RPG_STORY_STORAGE_KEYS) {
     try {
       // Chaque joueur a sa clé (`:user:<id>`) : sur un même appareil — le PC
       // de la maison, la coque installée — deux comptes ne partagent rien.
       const value = JSON.parse(lireProgression(cle, stockage) ?? 'null');
       if (!value || typeof value !== 'object' || !Array.isArray(value.etagesVaincus)) continue;
-      if (cle === RPG_STORY_STORAGE_KEY && value.version !== 2) continue;
+      if (cle === RPG_STORY_STORAGE_KEY && value.version !== 3) continue;
+      if (cle === RPG_STORY_PREVIOUS_STORAGE_KEY && value.version !== 2) continue;
       return normaliserProgressionHistoire(cle === RPG_STORY_LEGACY_STORAGE_KEY
         ? { etagesVaincus: value.etagesVaincus } : value);
     } catch {
@@ -213,7 +244,9 @@ export function fusionnerProgressionHistoire(local, distant) {
     }, etagesVaincus);
   }
 
-  const progression = normaliserProgressionHistoire({ version: 2, etagesVaincus, recit });
+  const base = { etagesVaincus };
+  const recitConquete = fusionnerRecitsConquete(localNorm.recitConquete, distantNorm.recitConquete, base);
+  const progression = normaliserProgressionHistoire({ version: 3, etagesVaincus, recit, recitConquete });
   const modifie = JSON.stringify(progression) !== JSON.stringify(distantNorm);
   return { progression, modifie };
 }
@@ -230,7 +263,7 @@ export function sauverProgressionHistoire(progression) {
 export function reinitialiserProgressionHistoire() {
   const vide = progressionHistoireVide();
   const stockage = browserStorage();
-  for (const cle of [RPG_STORY_STORAGE_KEY, RPG_STORY_LEGACY_STORAGE_KEY]) {
+  for (const cle of RPG_STORY_STORAGE_KEYS) {
     effacerProgression(cle, stockage ?? undefined);
   }
   notifierProgressionHistoire(vide);

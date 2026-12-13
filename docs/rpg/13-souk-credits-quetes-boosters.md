@@ -1,5 +1,13 @@
 # 13 — Le Souk : crédits, quêtes du jour, boosters
 
+> **Note de portée.** Les projections et taux chiffrés plus bas décrivent
+> l’ancienne version économique de ce dossier, bâtie autour d’un parcours à 20
+> ou 43 étages et d’une « Histoire » autonome. Le catalogue actif est désormais
+> la **Conquête : 12 tours, 55 étages**, avec l’Atlas intégré. Pour les taux
+> actuellement appliqués, se référer à `rpgCredits.js`, `rpgStoryTours.js` et
+> `rpgEvenementsDuel.js`. La chronique « La Dernière Liste » reste archivée pour
+> la migration des sauvegardes, pas comme mode de jeu.
+>
 > Le Sablier avait **une seule source de cartes** : la dotation de départ, puis
 > les récompenses d'étage. Ce document ouvre la **deuxième** — un Souk où l'on
 > dépense des **crédits** gagnés en jouant (quêtes du jour, victoires, premières
@@ -28,7 +36,7 @@
 ## 1. La boucle visée
 
 ```
-   duel (Histoire · Tours · partie libre)
+   duel (Conquête · partie libre)
               │
               ├──────────► victoire d'étage ──┐
               │                               ▼
@@ -38,12 +46,13 @@
         └──────────────── événements du duel ◄──── doublons ◈    decks maison
 ```
 
-Deux façons de jouer y mènent, et c'est voulu : le **campagnard** monte ses
-vingt étages (1 000 ◈ de premières, ses cartes révélées au fil des marches),
-le **quotidien** fait ses quêtes (jusqu'à 310 ◈ par jour) et achète au rythme
-de deux paquets par jour. Dans les deux cas, le Souk ne vend rien que la ville
-n'ait montré : le vivier suit les marches, et **l'avance d'une marche** — la
-carte du boss qu'on n'a pas encore affronté — est le seul luxe offert.
+Deux rythmes de jeu alimentent le Souk : la **Conquête** (12 tours, 55 étages,
+cartes révélées au fil des marches) et le jeu **quotidien** (quêtes, achats et
+ouvertures de paquets). Le détail des gains chiffrés ci-dessous est un instantané
+historique ; les fonctions actives du portefeuille et des étages font foi. Dans
+les deux cas, le Souk ne vend rien que la ville n'ait montré : le vivier suit
+les marches, et **l'avance d'une marche** — la carte du boss qu'on n'a pas
+encore affronté — reste le seul luxe offert.
 
 ## 2. Ce qui existe déjà, et sur quoi on se branche
 
@@ -53,7 +62,7 @@ carte du boss qu'on n'a pas encore affronté — est le seul luxe offert.
 | `rpgDeckBuilder.js` | casier local, `fusionnerEtatsSablier` (union monotone, pierres tombales) | la fusion prend aussi `bourse` et `quetes` |
 | `useDecksSablier.js` | état local + synchronisation du compte, défensif hors provider | sert de patron à `useSablierBourse.js` |
 | `rpgSablierRemote.js` | `state` jsonb dans `rpg_sablier_progress`, RLS stricte | **aucune nouvelle table, aucun SQL à écrire** |
-| `RpgDuelPage.jsx` | menu à onglets (`jouer`, `histoire`, `tours`, `decks`, `catalogue`), boucle de duel, `enregistrerVictoire` | gagne un onglet **Souk**, un badge et un point d'émission d'événements |
+| `RpgDuelPage.jsx` | menu à onglets (`jouer`, `tours`, `decks`, `catalogue`), boucle de duel, `enregistrerVictoire` | gagne un onglet **Souk**, un badge et un point d'émission d'événements |
 | `rpgAudio.js`, `rpg-mobile.css`, plein écran | bruitages (tous en fichiers), ergonomie tactile | l'ouverture du booster s'y adosse, sans nouvel asset |
 
 ## 3. Les décisions structurantes
@@ -170,7 +179,7 @@ neuf (il n'a rien à reprendre).
 
 | | Avant | Après |
 | --- | --- | --- |
-| Ce qu'un étage donne | 2 à 4 cartes | des **crédits** (+50 ◈ au premier déblayage) et un récit |
+| Ce qu'un étage donne | 2 à 4 cartes | des **crédits** selon `recompenseEtage` (10 ◈ par défaut, exceptions déclarées) ; les cartes sont révélées, le récit se lit séparément |
 | Où l'on obtient une carte | en montant | au **Souk**, avec le produit des quêtes et des victoires |
 | Ce que voit l'écran de fin d'étage | « CARTES RENDUES À VOTRE COLLECTION » | « CE QUE L'ÉTAGE RÉVÈLE — À PRENDRE AU SOUK » |
 | Ce que dit l'atelier sur une carte verrouillée | « Vainquez « tel étage » » | « Le Souk la vendra après « tel étage » » |
@@ -348,9 +357,9 @@ Terminer **les trois quêtes du jour** ouvre le **Cachet du cycle** : +80 ◈.
 
 | Source | Gain |
 | --- | --- |
-| Premier déblayage d'un étage | **50 ◈** |
-| Étage rejoué | **10 ◈** |
-| **Tour terminée** — tous ses étages déblayés | **+200 ◈**, une seule fois par tour |
+| Premier déblayage d'un étage | **10 ◈ par défaut** ; 12–35 ◈ pour les étages à barème déclaré |
+| Étage rejoué | **2 ◈ par défaut** ; 2–6 ◈ pour les étages à barème déclaré |
+| **Tour terminée** — tous ses étages déblayés | **+20 ◈ par défaut**, 30 ◈ pour l’Oubliée et 40 ◈ pour les Souverains, une fois par tour |
 | Duel libre gagné | **8 ◈** |
 | Duel perdu | 0 ◈ |
 | Quête facile terminée | 55 ◈ |
@@ -366,13 +375,14 @@ moins, et une journée ratée ne se rattrape pas (D6). Le calibrage visé —
 nets** qui bouclent la collection (37 paquets, doublons réinvestis) représentent
 ainsi ≈ 12 journées de quêtes, crédits des étages compris.
 
-**Ce que la campagne entière rapporte** : 20 étages × 50 ◈ = **1 000 ◈**, plus
-le butin des cinq tours gravies (5 × 200 ◈) = **2 000 ◈**, soit quatorze
-paquets. Toute la galerie des Tours (10 tours, 43 étages) rapporte
-43 × 50 ◈ + 10 × 200 ◈ = **4 150 ◈**. Le butin ne se rejoue pas : une tour
-terminée l'a versé une fois (`toursPayees` dans le portefeuille), les reprises
-d'étages ne paient que 10 ◈. Les Tours paient l'entrée au Souk, pas sa
-totalité — c'est la boucle quotidienne qui porte le reste, et c'est voulu.
+**Ce que la Conquête entière rapporte selon le catalogue actuel** : les 55
+premières victoires d’étage valent **675 ◈** au total (barèmes spécifiques
+inclus), et les 12 butins de tour ajoutent **270 ◈** — soit **945 ◈** avant
+les quêtes, duels libres et récompenses de rejeu. Le butin ne se rejoue pas :
+`toursPayees` dans le portefeuille retient les tours déjà payées. La première
+victoire d’étage utilise `recompenseEtage` ; la valeur standard est 10 ◈, et
+les tours finales déclarent leurs barèmes. Les valeurs sont calculées depuis
+`rpgStoryTours.js` et `rpgCredits.js`, pas depuis les anciens totaux de campagne.
 
 ## 4. Le contenu (données pures)
 
@@ -583,7 +593,7 @@ appliquerEvenementDuel({ bourse, quetes }, e) -> { bourse, quetes, gain, eveneme
 compterReclamations(quetes) -> 0..4                    // ce que la pastille affiche
 
 // rpgCollection.js — le changement de nature des étages (D9)
-RPG_REVELATIONS_PAR_ETAGE (20 étages) · RPG_ACQUIS_STORAGE_KEY = 'letsplay_sablier_acquis_v1'
+RPG_REVELATIONS_PAR_ETAGE (55 étages) · RPG_ACQUIS_STORAGE_KEY = 'letsplay_sablier_acquis_v1'
 cartesReveleesParEtage(etageId) · carteReveleePar(cardId) · revelationsDepuisEtages(etageIds)
 acquisVide() · normaliserAcquis(v) · fusionnerAcquisitions(...a) · figerAcquisitions({ acquis, progression })
 chargerAcquis() · sauverAcquis(a)
@@ -756,7 +766,7 @@ achat refusé.
 | --- | --- |
 | Combien de cartes dans le jeu ? | 144 entrées au catalogue, terrains compris ; la dotation et les révélations en couvrent 118, dont **105 cartes jouables** entrent au vivier du Souk |
 | Ce que le joueur possède sans jouer | **49 cartes** — la dotation de départ (communes et inhabituelles, Ténèbres exclues) |
-| Ce qu'un étage donne après D9 | des crédits (50 ◈ au premier déblayage) et le récit ; ses cartes deviennent **achetables** |
+| Ce qu'un étage donne après D9 | des crédits (barème de `recompenseEtage`) ; ses cartes sont révélées, et les fragments de chronique se lisent dans l’Atlas |
 | Ce qu'un booster ajoute | de l'**avance** dans une tour déjà ouverte, du **choix**, et des **mythiques** hors boss |
 | Une journée de jeu | 250–310 ◈ ⇒ deux boosters, ≈ 10 cartes dont **6 neuves** quand le vivier suit |
 | Boucler la collection | **≈ 37 paquets** une fois toutes les marches révélées, ≈ **3 500 ◈ nets** (les doublons remboursent), soit ≈ 12 journées à 280 ◈/jour |
