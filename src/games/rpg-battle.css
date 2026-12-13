@@ -1227,8 +1227,10 @@
 /* Effet activé (1/match) déjà déclenché : la peinture s'éteint, comme un sort
    dépensé. Seule l'illustration grise — le cadre, les pierres d'effets et les
    chiffres ATQ/DÉF restent lisibles, et le givre d'une créature gelée continue
-   de se voir par-dessus (`.rpg-card__frost`). */
-.rpg-card.is-activation-epuisee .rpg-card__img {
+   de se voir par-dessus (`.rpg-card__frost`). On ne grise pas l'image si la
+   créature est encore prête à attaquer : l'activation est épuisée, mais la
+   carte reste jouable. */
+.rpg-card.is-activation-epuisee:not(.is-pret) .rpg-card__img {
   filter: grayscale(.92) brightness(.6);
 }
 
