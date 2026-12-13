@@ -16050,12 +16050,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           </div>
           <RpgReponseAttaque duel={duel} sources={reponsesSurPlateau.filter(e => cardById(e.carteId)?.activation?.reponseAttaque)} onActiver={activerEffetReponseAnnonce} onPasser={resoudreCombat} />
           <div className="rpg-actions">
-            {!vainqueur && !mulliganOuvert && !choixManaEssaiOuvert && !combatEntrant && !phase && !fenetreSort && !fenetreEffetCreature && !fenetreFinTour && !sacrificeEnCours && !cibleEnCours && !defausseOuverte && !retourDeckEnCours && !duel.magieGratuite && !poseEnCours && monTour && (
-              <p className="rpg-actions__hint" role="status">Votre tour — jouez une carte, attaquez ou terminez le tour.</p>
-            )}
-            {!vainqueur && !mulliganOuvert && !choixManaEssaiOuvert && !combatEntrant && !phase && !fenetreSort && !fenetreEffetCreature && !fenetreFinTour && !sacrificeEnCours && !cibleEnCours && !defausseOuverte && !retourDeckEnCours && !monTour && !mulliganAttenteAdverse && (
-              <p className="rpg-actions__hint is-waiting" role="status">{modePvp ? `Tour de ${nomSorcierAdverse}…` : 'Tour du sorcier…'}</p>
-            )}
             {!vainqueur && phase && combatCollectif && (
               <p className="rpg-actions__hint is-attack" role="status">Sélectionnez vos attaquants, puis confirmez l’attaque.</p>
             )}

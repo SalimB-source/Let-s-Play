@@ -36,6 +36,12 @@ try {
 const battleCss = readFileSync(new URL('../src/games/rpg-battle.css', import.meta.url), 'utf8');
 const battlePage = readFileSync(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
 
+// ── Les consignes génériques de tour ne sont plus affichées en bulle ────────
+assert.doesNotMatch(battlePage, /Votre tour — jouez une carte, attaquez ou terminez le tour\./,
+  'le tour du joueur ne répète plus les commandes dans une bulle');
+assert.doesNotMatch(battlePage, /Tour du sorcier…/,
+  'le tour du sorcier n’affiche plus de bulle d’attente');
+
 // ── Le contrat de temps : une seule source pour la durée ────────────────────
 assert.match(battlePage, /const RPG_ANNONCE_TOUR_DUREE = 1500;/,
   'la durée du bandeau est fixée à 1,5 s, en un seul endroit');
@@ -53,8 +59,8 @@ assert.match(battlePage, /if \(dejaAnnonce\.session === session && dejaAnnonce\.
   'un camp déjà annoncé ne se réannonce pas tant que le tour n’a pas basculé');
 assert.match(battlePage, /annonceTourRef\.current = \{ session, camp: campDuTour \};/,
   'le témoin garde la session du duel : une partie neuve s’annonce même sur le même camp');
-assert.match(battlePage, /\}, \[campDuTour, ecran, voletMulliganOuvert, duelTermine\]\);/,
-  'le bandeau se déclenche sur la bascule du tour, l’écran, le mulligan et la fin du duel');
+assert.match(battlePage, /\}, \[campDuTour, numeroTourActuel, ecran, voletMulliganOuvert, duelTermine\]\);/,
+  'le bandeau se déclenche sur la bascule et le numéro du tour, l’écran, le mulligan et la fin du duel');
 assert.match(battlePage, /setAnnonceTour\(\(courant\) => \(courant\?\.token === token \? null : courant\)\);/,
   'seul le bandeau du tour en cours se retire : une minuterie en retard n’efface pas le suivant');
 
