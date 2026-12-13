@@ -215,7 +215,7 @@ export const listings = {
     "title": "TANTARA",
     "accent": "TWENTY-TWO EPISODES",
     "dek": "Netflix put the first eight episodes of “Tantara” online on 11 December and will spread all 22 over three Fridays. Song Hye-kyo and Gong Yoo cross twenty years of the Korean entertainment industry.",
-    "imageAlt": "Let’s Play editorial card for “Tantara”: the series title, the line “VINGT-DEUX ÉPISODES” and the three parts of the Netflix schedule.",
+    "imageAlt": "Thumbnail of the official “Tantara” trailer, published by the Netflix K-Content channel.",
     "category": "CINEMA & SERIES · NETFLIX",
     "readTime": "4 MIN READ"
   },
@@ -471,7 +471,7 @@ export const listings = {
     "title": "PUBG PGC",
     "accent": "SIXTEEN TEAMS, ONE TITLE",
     "dek": "The PUBG Global Championship final is played this 13 December in Istanbul: sixteen teams, five matches, and $500,000 for the champion. Last day of the tournament, last world title of the year.",
-    "imageAlt": "Let’s Play editorial card for the PUBG Global Championship 2026 final: the title “PGC 2026”, the subtitle “LA FINALE D’ISTANBUL” and three key points — sixteen teams, $1.5 million, final day on 13 December.",
+    "imageAlt": "Thumbnail of the official stream of day three of the PUBG Global Championship 2026 final, published by the PUBG: BATTLEGROUNDS channel.",
     "category": "GAMING · ESPORTS",
     "readTime": "4 MIN READ"
   },
@@ -527,7 +527,7 @@ export const listings = {
     "title": "SILVER PALACE",
     "accent": "35 MILLION AHEAD",
     "dek": "Silver Palace launches on 14 December at 03:00 UTC on PC, PS5, iOS and Android: Elementa’s detective game arrives with 35 million pre-registrations and its milestone rewards unlocked.",
-    "imageAlt": "Let’s Play editorial card for Silver Palace: the game title, the line “LANCEMENT LE 14 DÉCEMBRE” and the 35 million pre-registrations claimed by Elementa.",
+    "imageAlt": "Thumbnail of the official Silver Palace launch preview, published by the Silver Palace channel.",
     "category": "GAMING · ELEMENTA",
     "readTime": "4 MIN READ"
   },
@@ -671,7 +671,7 @@ export const listings = {
     "title": "GPT-6.3 ASTRA",
     "accent": "THE AI SEES MOTION",
     "dek": "OpenAI released GPT-6.3 Astra on 11 December: the model understands audio and video natively, can work more than twenty-four hours in a row in persistent mode, and keeps its pricing.",
-    "imageAlt": "Let’s Play editorial illustration for GPT-6.3 Astra: a dark card with the model’s name, an acid-green rule and four key points on native audio and video, persistent mode, unchanged pricing and the critical cybersecurity threshold.",
+    "imageAlt": "Thumbnail of the official GPT-6.3 Astra launch film, published by the OpenAI channel.",
     "category": "TECH · OPENAI",
     "readTime": "4 MIN READ"
   },
@@ -743,7 +743,7 @@ export const listings = {
     "title": "THE GAME AWARDS",
     "accent": "GTA VI, EIGHT TIMES",
     "dek": "GTA VI took Game of the Year at The Game Awards in the night of 10 to 11 December, and eight trophies in total. Only art direction escaped it, going to the Ocarina of Time remake.",
-    "imageAlt": "Let’s Play editorial card for The Game Awards 2026 results: the title “GTA VI SACRÉ”, the subtitle “HUIT TROPHÉES SUR NEUF” and the categories won by Rockstar’s game.",
+    "imageAlt": "Thumbnail of the official stream of The Game Awards 2026 ceremony, published by The Game Awards channel.",
     "category": "GAMING · THE GAME AWARDS",
     "readTime": "4 MIN READ"
   },

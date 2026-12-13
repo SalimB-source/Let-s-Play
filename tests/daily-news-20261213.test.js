@@ -46,8 +46,10 @@ test('édition du 13 décembre : cinq articles sourcés, SEO, sitemap et médias
     assert.deepEqual(seo[`/news/${key}`],dec13.dailySeoEntries[`/news/${key}`]);
     assert.equal(seo[`/news/${key}`].published,'2026-12-13',key);
     assert.equal(s.image,s.thumbnail,key);
-    assert.ok(fs.existsSync(`public/${s.thumbnail}`),`${key} : visuel local vérifié`);
-    assert.ok(fs.statSync(`public/${s.thumbnail}`).size>10000,`${key} : visuel non vide`);
+    // Depuis le 13.12, les cinq actus illustrent leur sujet avec la miniature
+    // de la vidéo officielle (i.ytimg.com) ; le visuel éditorial local reste le
+    // repli, servi si YouTube ne répond pas.
+    assert.match(s.thumbnail,/^https:\/\/i\.ytimg\.com\/vi\/[\w-]{11}\/maxresdefault\.jpg$/,`${key} : miniature officielle`);
     assert.ok(fs.existsSync(`public/${s.fallbackImage}`),`${key} : visuel de secours`);
     assert.equal(read('public/sitemap.xml').split(`/news/${key}</loc>`).length-1,1,`${key} : une route au sitemap`);
     for(const f of FIELDS) assert.ok(s[f].length>100,`${key} : ${f}`);
@@ -112,8 +114,10 @@ test('contenus : PGC, palmarès des Game Awards, Silver Palace, Tantara et Astra
   assert.match(pgc.p4,/9 h UTC/);
   assert.match(pgc.p4,/vainqueur n’est pas connu/,'aucun résultat inventé');
   const pgcMedia=getArticleTrailerEntry('pgc-2026-finale-istanbul-13-decembre');
-  assert.equal(pgcMedia.items.length,0,'aucune vidéo non vérifiée');
-  assert.ok(pgcMedia.pending.length>40,'absence de vidéo explicitée');
+  assert.equal(pgcMedia.items[0].id,'cIMFXMK4NLk');
+  assert.equal(pgcMedia.items[0].channel,'PUBG: BATTLEGROUNDS');
+  assert.equal(pgcMedia.items[0].kind,'replay','diffusion, pas une bande-annonce');
+  assert.ok(!pgcMedia.pending,'une vidéo vérifiée ne porte pas de mention d’absence');
 
   const tga=stories['the-game-awards-2026-palmares-11-decembre'];
   assert.equal(tga.sourceUrl,'https://thegameawards.com/winners');
@@ -155,8 +159,10 @@ test('contenus : PGC, palmarès des Game Awards, Silver Palace, Tantara et Astra
   assert.match(as.p3,/90 %/);
   assert.match(as.p4,/propres bancs/);
   const asMedia=getArticleTrailerEntry('tech/gpt-6-3-astra-openai-11-decembre');
-  assert.equal(asMedia.items.length,0);
-  assert.ok(asMedia.pending.length>40,'absence de vidéo explicitée pour la tech');
+  assert.equal(asMedia.items[0].id,'DqJv5m-Tr6s');
+  assert.equal(asMedia.items[0].channel,'OpenAI');
+  assert.equal(asMedia.items[0].kind,'presentation');
+  assert.ok(!asMedia.pending,'le film de lancement remplace la mention d’absence');
 });
 
 test('traductions : les faits du jour ne bougent pas d’une langue à l’autre',()=>{
@@ -178,6 +184,6 @@ test('traductions : les faits du jour ne bougent pas d’une langue à l’autre
   assert.match(astraEn.p3,/90%/);
   assert.match(astraAr.p2,/gpt-6\.3-astra/);
   // Les noms propres restent en alphabet latin dans la version arabe.
-  assert.match(pgcAr.imageAlt,/PGC 2026/);
+  assert.match(pgcAr.imageAlt,/PUBG Global Championship 2026/);
   assert.match(astraAr.credit,/OpenAI/);
 });

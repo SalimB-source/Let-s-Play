@@ -126,13 +126,17 @@ const EXPECTED_VIDEOS = {
   'professor-layton-new-world-of-steam-10-decembre': { id: 'wgEG0yOmbLw', channel: 'LEVEL5ch【公式】' },
   'the-game-awards-2026-10-decembre': { id: '2BzzL39yxYU', channel: 'The Game Awards' },
   'cinema/murder-jonbenet-ramsey-netflix-10-decembre': { id: '3cSNBmJxHhg', channel: 'Netflix' },
-  // Édition du 13 décembre 2026 : deux vidéos officielles vérifiées sur oEmbed
-  // le jour de la publication (le flux des Game Awards et la présentation de
-  // Silver Palace), plus la bande-annonce Tantara. Le PGC et OpenAI n'en ont
-  // pas — leurs entrées portent une mention d'absence explicite.
+  // Édition du 13 décembre 2026 : cinq vidéos officielles, toutes vérifiées
+  // sur YouTube (titre et chaîne, oEmbed) le jour de la publication — le flux
+  // du troisième jour de finale du PGC, celui des Game Awards, la présentation
+  // de lancement de Silver Palace, la bande-annonce Tantara et le film de
+  // lancement de GPT-6.3 Astra. Aucune entrée du 13 ne porte donc de mention
+  // d'absence.
+  'pgc-2026-finale-istanbul-13-decembre': { id: 'cIMFXMK4NLk', channel: 'PUBG: BATTLEGROUNDS' },
   'the-game-awards-2026-palmares-11-decembre': { id: '2BzzL39yxYU', channel: 'The Game Awards' },
   'silver-palace-lancement-mondial-14-decembre': { id: 'HzGn6Ywz0Sk', channel: 'Silver Palace' },
   'cinema/tantara-netflix-trois-parties-13-decembre': { id: 'jotnnMcKTBU', channel: 'Netflix K-Content' },
+  'tech/gpt-6-3-astra-openai-11-decembre': { id: 'DqJv5m-Tr6s', channel: 'OpenAI' },
 };
 
 // Miniatures : vidéos officielles (i.ytimg.com, via la fabrique du site),
@@ -153,9 +157,11 @@ for (const [key, story] of Object.entries(dailyStories)) {
   const entry = getArticleTrailerEntry(key);
   assert.ok(entry, `${key} : entrée du lecteur (vidéo ou mention)`);
   const entryItems = entry.items || [];
-  if (key.startsWith('tech/')) {
+  if (!entryItems.length && key.startsWith('tech/')) {
+    // Une actu tech sans vidéo officielle le dit : mention explicite, jamais
+    // d'identifiant inventé. Une actu tech qui a sa vidéo vérifiée suit le
+    // chemin commun (identifiant, chaîne et miniature contrôlés plus bas).
     assert.ok(entry.pending, 'absence de vidéo officielle explicitée');
-    assert.equal(entryItems.length, 0);
   } else if (!entryItems.length) {
     // Une actu gaming sans vidéo officielle (Minecraft, 8 décembre) le dit :
     // mention explicite, jamais d'identifiant inventé.
