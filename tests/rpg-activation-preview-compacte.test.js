@@ -48,7 +48,7 @@ test('les previews gardent une ligne courte et ouvrent les règles complètes au
       assert.doesNotMatch(frappe.textContent, /colonne|diagonale/);
       await act(async () => frappe.querySelector('button').click());
       assert.equal(frappe.querySelector('.rpg-activation-description__explication').textContent, texteActivation(gardien));
-      assert.match(frappe.querySelector('.rpg-activation-description__explication').textContent, /colonne.*diagonale/);
+      assert.doesNotMatch(frappe.querySelector('.rpg-activation-description__explication').textContent, /colonne|diagonale|zone d’attaque/);
     }
     const carte = cardById('garde-du-voile');
     await act(async () => root.render(React.createElement(RpgActivationDescription, { carte, compact: true, epuisee: true })));

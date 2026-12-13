@@ -1973,7 +1973,7 @@ export const RPG_HERO_CARDS = [
       { atk: 4, def: 3, art: 'feriel-niveau-2', clairvoyance: true },
       { atk: 5, def: 4, art: 'feriel-niveau-3', clairvoyance: true },
     ] },
-    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. N1 : 3/2, Rapidité. N2 : 4/3, gagne Clairvoyance. N3 : 5/4, conserve Clairvoyance et gagne Tempête de verre : activation une fois par présence, à la place de son attaque, inflige 4 dégâts à une créature adverse à portée ou 2 dégâts à chacune de deux créatures adverses distinctes. En Conquête, les cibles restent dans des voies partagées. Clairvoyance voit les infiltrés en combat, pas avec les effets activés.',
+    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. N1 : 3/2, Rapidité. N2 : 4/3, gagne Clairvoyance. N3 : 5/4, conserve Clairvoyance et gagne Tempête de verre : activation une fois par présence, à la place de son attaque, inflige 4 dégâts à une créature adverse à portée ou 2 dégâts à chacune de deux créatures adverses distinctes. En Conquête, la cible unique reste dans sa colonne physique et le choix de deux cibles reste limité aux voies partagées. Clairvoyance voit les infiltrés en combat, pas avec les effets activés.',
     flavor: 'Le verre se souvient du feu.',
   },
   {

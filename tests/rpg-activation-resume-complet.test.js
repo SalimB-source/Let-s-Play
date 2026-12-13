@@ -9,7 +9,8 @@ test('le Gardien du fjord et la Garde du trône annoncent les dégâts ET le gel
   for (const id of ['gardien-viking-du-fjord', 'garde-du-trone-givre']) {
     assert.match(courte(id), /Inflige 2 dégâts à une créature ciblée et la gèle\./);
     assert.doesNotMatch(courte(id), /colonne|diagonale/);
-    assert.match(texteActivation(cardById(id)), /colonne.*diagonale/);
+    assert.match(texteActivation(cardById(id)), /à une créature ciblée et la gèle\./);
+    assert.doesNotMatch(texteActivation(cardById(id)), /colonne|diagonale|portée/);
   }
 });
 
@@ -49,15 +50,17 @@ test('un gel probabiliste ne devient pas certain et les invocations gardent leur
   assert.match(courte('valkyrie-au-corbeau'), /coût 5.*main/);
 });
 
-test('la Momie reste concise ; le détail de l’étourdissement demeure dans le ?', () => {
-  assert.equal(courte('momie-de-lin'), 'Étreinte de lin — Étourdit une créature adverse ciblée.');
+test('la portée de mêlée de la Momie apparaît dans l’aperçu compact et le détail reste dans le texte complet', () => {
+  assert.equal(courte('momie-de-lin'), 'Étreinte de lin — Étourdit une créature adverse ciblée dans sa zone d’attaque en mêlée (devant elle ou en diagonale, à une case).');
+  assert.doesNotMatch(courte('momie-de-lin'), /aucune action/);
   assert.match(texteActivation(cardById('momie-de-lin')), /aucune action.*ni attaquer.*ni bloquer.*ni riposter/);
 });
 
 test('aucune capacité du catalogue ne se réduit à son nom dans les previews', () => {
   for (const carte of RPG_DUEL_CARDS.filter(c => c.activation)) {
-    const texte = texteActivationCourte(carte);
-    assert.ok(texte.startsWith(`${carte.activation.nom} — `), carte.id);
+    const niveau = carte.activation.niveauMinimum ?? 1;
+    const texte = texteActivationCourte(niveau > 1 ? { ...carte, niveauEvolution: niveau } : carte);
+    assert.ok(texte?.startsWith(`${carte.activation.nom} — `), carte.id);
     assert.ok(texte.length > carte.activation.nom.length + 5, carte.id);
     assert.doesNotMatch(texte, /Active son effet\./, carte.id);
   }

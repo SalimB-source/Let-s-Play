@@ -49,7 +49,8 @@ test('le Berger vise une créature À distance et non une colonne entière', () 
   assert.equal(c.activation.effet.atteintFond, true);
   assert.match(c.text, /une créature adverse À distance ciblée/);
   assert.doesNotMatch(c.text, /aux créatures/);
-  assert.match(texteActivation(c), /3 dégâts.*À distance.*zone d’attaque.*derrière le front/);
+  assert.match(texteActivation(c), /3 dégâts.*À distance.*ciblée/);
+  assert.doesNotMatch(texteActivation(c), /zone d’attaque|colonne physique|portée|derrière le front/);
 });
 for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
   test(`${moba ? 'Conquête' : 'Duel'} ${cote} : trois dégâts à une seule cible À distance, même derrière le front`, () => {

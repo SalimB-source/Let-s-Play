@@ -55,15 +55,17 @@ for(const side of ['joueur','sorcier']) test(`Conquête ${side} : salve sur troi
  if(d.effetCreatureEnAttente) assert.ok(rpgMobaPasserEffetCreature(d,adv).ok);
  victimes.forEach((e,i)=>assert.equal(e.pv,pv[i]-(i<2?1:0))); assert.ok(rpgMobaPlacementCoherent(d));
 });
-for(const side of ['joueur','sorcier']) test(`Duel ${side} : Sonneur atteint aussi le fond dans sa zone d’attaque`,()=>{
+for(const side of ['joueur','sorcier']) test(`Duel ${side} : le Sonneur respecte sa zone d’attaque et atteint le fond de sa colonne`,()=>{
  const adv=side==='joueur'?'sorcier':'joueur', d=partie();
  const source=poser(d,side,'sonneur-fele',1);
  const devant=poser(d,adv,'chien-du-guet',1), diagonal=poser(d,adv,'chien-du-guet',2), loin=poser(d,adv,'chien-du-guet',3), fond=poser(d,adv,'scribe-des-feuillets',5);
  if (!d.moba) source.emplacement=1; // Le Sonneur a avancé au front.
  d.tour=side; pret(source);
  assert.deepEqual(new Set(rpgCiblesActivationLegales(d,side,source.id)),new Set([devant.id,diagonal.id,fond.id]));
+ const avant=JSON.stringify(d);
  assert.equal(rpgActiverCapacite(d,side,source.id,loin.id).ok,false);
- assert.ok(rpgActiverCapacite(d,side,source.id,devant.id).ok);
+ assert.equal(JSON.stringify(d),avant);
+ assert.ok(rpgActiverCapacite(d,side,source.id,fond.id).ok);
 });
 for(const side of ['joueur','sorcier']) test(`Duel ${side} : Sonneur atteint le fond quand le front accessible est vide`,()=>{
  const adv=side==='joueur'?'sorcier':'joueur', d=partie(); const source=poser(d,side,'sonneur-fele',1);
@@ -71,13 +73,12 @@ for(const side of ['joueur','sorcier']) test(`Duel ${side} : Sonneur atteint le 
  source.emplacement=1; d.tour=side; pret(source);
  assert.deepEqual(rpgCiblesActivationLegales(d,side,source.id),[fond.id]); assert.ok(rpgActiverCapacite(d,side,source.id,fond.id).ok);
 });
-for(const side of ['joueur','sorcier']) test(`Conquête ${side} : Sonneur vise la colonne physique en face`,()=>{
+for(const side of ['joueur','sorcier']) test(`Conquête ${side} : le Sonneur reste dans sa colonne physique`,()=>{
  const adv=side==='joueur'?'sorcier':'joueur', d=partie(true);
  const source=poser(d,side,'sonneur-fele',null,'left',0), devant=poser(d,adv,'chien-du-guet',null,'left',0), diagonal=poser(d,adv,'chien-du-guet',null,'left',1), loin=poser(d,adv,'chien-du-guet',null,'right',0);
- if (!d.moba) source.emplacement=1; // Le Sonneur a avancé au front.
  d.tour=side; pret(source);
  assert.deepEqual(new Set(rpgMobaChoixActivation(d,side,source.id).map(c=>c.cibleId)),new Set([devant.id]));
- assert.equal(rpgMobaActiverCapacite(d,side,source.id,{cibleId:loin.id}).ok,false);
+ assert.ok(!rpgMobaChoixActivation(d,side,source.id).some(c=>c.cibleId===diagonal.id || c.cibleId===loin.id));
  const avant=d[adv].or; assert.ok(rpgMobaActiverCapacite(d,side,source.id,{cibleId:devant.id}).ok);
  if(d.effetCreatureEnAttente) assert.ok(rpgMobaPasserEffetCreature(d,adv).ok);
  assert.ok(d[adv].main.includes('chien-du-guet')); assert.equal(d[adv].or,avant+1); assert.ok(rpgMobaPlacementCoherent(d));
@@ -136,11 +137,10 @@ test('Conquête : le flash conserve la zone choisie jusqu’à la résolution',(
  assert.equal(c.pv,1);
 });
 
-test('Conquête : le Sonneur ne renvoie pas une cible hors de sa colonne',()=>{
+test('Conquête : le Sonneur ne renvoie pas une cible hors de sa colonne physique',()=>{
  const d=partie(true), a=poser(d,'joueur','sonneur-fele',null,'left',1), c=poser(d,'sorcier','chien-du-guet',null,'center',0);
  d.tour='joueur'; pret(a); assert.equal(a.emplacement,1); assert.equal(c.emplacement,2);
  assert.ok(!rpgMobaChoixActivation(d,'joueur',a.id).some(x=>x.cibleId===c.id));
  assert.equal(rpgMobaActiverCapacite(d,'joueur',a.id,{cibleId:c.id}).ok, false);
- if(d.effetCreatureEnAttente) assert.ok(rpgMobaPasserEffetCreature(d,'sorcier').ok);
- assert.ok(d.sorcier.creatures.some(e=>e.id===c.id)); assert.ok(rpgMobaPlacementCoherent(d));
+ assert.ok(d.sorcier.creatures.some(e=>e.id===c.id)); assert.ok(!d.sorcier.main.includes('chien-du-guet')); assert.ok(rpgMobaPlacementCoherent(d));
 });

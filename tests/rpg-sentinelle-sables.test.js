@@ -56,9 +56,12 @@ test('les deux cartes perdent leur arrivée et gardent leurs caractéristiques',
   assert.deepEqual([s.cost, s.atk, s.def], [4, 3, 2]);
   for (const moba of [false, true]) {
     assert.match(texteActivation(a, { moba }), /2 dégâts.*À distance ciblée/);
-    assert.match(texteActivation(rpgCarteEvolution(s,{niveauEvolution:3}), { moba }), /gagne \+2\/\+2, puis affronte.*zone d’attaque/);
+    const carteDefi = rpgCarteEvolution(s,{niveauEvolution:3});
+    const texteDefi = texteActivation(moba ? rpgMobaCartePourApercu(carteDefi) : carteDefi);
+    assert.match(texteDefi, /gagne \+2\/\+2, puis affronte une créature adverse ciblée/);
+    if (moba) assert.match(texteDefi, /même colonne physique/);
+    else assert.match(texteDefi, /zone d’attaque.*derrière le front/);
   }
-  assert.match(texteActivation(rpgCarteEvolution(s,{niveauEvolution:3})), /derrière le front/);
 });
 
 for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
@@ -153,6 +156,15 @@ test('Sentinelle : une cible sortie de sa zone pendant la réponse annule aussi 
   d.tour = 'joueur';
   assert.ok(rpgActiverCapacite(d, 'joueur', a.id, b.id, { differerResolution: true }).ok);
   b.emplacement = 6;
+  assert.ok(rpgReprendreActivationApresFlash(d).dissipe);
+  assert.equal(a.atk, 5); assert.equal(a.pv, 4); assert.equal(b.pv, 2);
+});
+
+test('Sentinelle : la source étourdie pendant la réponse ne gagne pas son bonus', () => {
+  const d = partie(), a = poser(d, 'joueur', sentinelle), b = poser(d, 'sorcier', 'chien-du-guet');
+  d.tour = 'joueur';
+  assert.ok(rpgActiverCapacite(d, 'joueur', a.id, b.id, { differerResolution: true }).ok);
+  a.etourdissementToursRestants = 1;
   assert.ok(rpgReprendreActivationApresFlash(d).dissipe);
   assert.equal(a.atk, 5); assert.equal(a.pv, 4); assert.equal(b.pv, 2);
 });

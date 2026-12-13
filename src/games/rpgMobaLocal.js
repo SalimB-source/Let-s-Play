@@ -13,7 +13,7 @@ import { rpgMobaCiblesIndividuelles, rpgMobaCibleIndividuelleEncoreLegale } from
 import { MOBA_ABORDAGE_IMPRIME, CARTES_COMBAT_AUDITEES } from './rpgMobaAudit.js';
 import { candidatsRenfortChoisi } from './rpgRenforts.js';
 import {
-  rpgActiverArme, rpgPeutActiverArme, rpgCiblesArmeLegales, rpgActiverEffetReponse, rpgPeutActiverCapacite, rpgCiblesActivationLegales, rpgChampionsActivationLegales, rpgActiverCapacite, rpgReprendreActivationApresFlash, rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi, rpgAppliquerBannieresAttaque, rpgDeclencherReponsesAttaqueAuto, rpgDeclencherBlocage, rpgDefausserCarte, rpgDemarrerManaEssai, rpgFinDeTour, rpgJouerCreature, rpgJouerArme, rpgSortACibleValide,
+  rpgActiverArme, rpgPeutActiverArme, rpgCiblesArmeLegales, rpgActiverEffetReponse, rpgPeutActiverCapacite, rpgCiblesActivationLegales, rpgActivationCibleUnique, rpgChampionsActivationLegales, rpgActiverCapacite, rpgReprendreActivationApresFlash, rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi, rpgAppliquerBannieresAttaque, rpgDeclencherReponsesAttaqueAuto, rpgDeclencherBlocage, rpgDefausserCarte, rpgDemarrerManaEssai, rpgFinDeTour, rpgJouerCreature, rpgJouerArme, rpgSortACibleValide,
   rpgEstProtegee, rpgEstProtegeeDesSorts, rpgPeutAttaquer, rpgPeutPayer, rpgConditionEmbuscadeRemplie, rpgConsommerSoinsCreatureMoba, rpgConsommerDegatsCapaciteMoba, rpgConsommerPiochesRetourExilMoba, rpgPriseEnCaleLegale, arriveeACibleLegale,
   rpgResoudreEchangeIndividuelMoba, rpgRessacMobaArrivee, rpgLancerMagie, rpgMulligan, rpgNouveauDuel, rpgPiocher, rpgPresenterRechercheMoba,
   rpgOuvrirFinDeTour, rpgPreparerDefausseFinDeTour, rpgResoudreSiteCible, rpgDissiperSiteSansCibleMoba, rpgCiblesDestructionLegales, rpgCibleArriveeAPortee, rpgResoudreDestructionCiblee, rpgDissiperDestructionsSansCible, rpgResoudreArriveeCiblee, rpgResoudreEffetCreatureEnAttente, rpgRetirerEntitesConquete,
@@ -934,7 +934,8 @@ export function rpgMobaChoixActivation(duel, side, sourceId) {
     || duel.defausseEnAttente || duel.siteEnAttente || duel.renfortChoixEnAttente
     || duel.annonce || duel.boualemEnAttente || duel[side].manaChoixEnAttente) return [];
   const source = duel[side].creatures.find(e => e.id === sourceId);
-  const effet = rpgCarteEvolution(duelCardById(source?.carteId), source)?.activation?.effet;
+  const activation = rpgCarteEvolution(duelCardById(source?.carteId), source)?.activation;
+  const effet = activation?.effet;
   const sansCible = Boolean(effet?.zoneAttaqueSource) || source?.carteId === 'dune-marchante' || Boolean(effet?.colonneSource && rpgCarteEvolution(duelCardById(source?.carteId), source)?.activation?.cible === 'aucune') || Boolean(effet?.cibleSoi) || ['dragon-du-brasier', 'dragon-de-la-malediction', 'archere-viking-du-givre'].includes(source?.carteId) || effet?.type === 'gain-or' || ['rapport-du-greffier', 'les-feuillets', 'le-routier', 'lettre-de-marque'].includes(rpgCarteEvolution(duelCardById(source?.carteId), source)?.activation?.sortAssocie) || ['djinn-des-cendres-vengeresses', 'veilleuse-des-citernes', 'ifrit-al-ahmar', 'dragon-des-sables', 'sahir-des-braises', 'braisier-du-souk', 'scalde-des-runes', 'salem'].includes(source?.carteId);
   const renvoiSonneur = source?.carteId === 'sonneur-fele';
   const degatsCibles = ['degats', 'etourdissement'].includes(effet?.type) && !effet?.choixDegats && rpgCarteEvolution(duelCardById(source?.carteId), source)?.activation?.cible !== 'aucune';
@@ -960,23 +961,29 @@ export function rpgMobaChoixActivation(duel, side, sourceId) {
   if (effet.choixDegats) {
     const adv = side === 'joueur' ? 'sorcier' : 'joueur';
     const ciblesMultiples = new Set(rpgCiblesActivationLegales(duel, side, sourceId, { plusieursCibles: true }) ?? []);
-    const ennemis = duel[adv].creatures.filter(e => ciblesMultiples.has(e.id) && enJeu(adv, e)
-      && mobaPartageVoie(duel.moba, source.mobaLane, e.mobaLane));
-    return ennemis.flatMap((cible, index) => [
-      ...(cibles.has(cible.id) ? [{ cibleId: cible.id }] : []),
-      ...ennemis.slice(index + 1).filter(secondaire => mobaPartageVoie(duel.moba, cible.mobaLane, secondaire.mobaLane))
-        .map(secondaire => ({ cibleId: cible.id, cibleSecondaireId: secondaire.id })),
-    ]);
+    const ennemis = duel[adv].creatures.filter(e => ciblesMultiples.has(e.id) && enJeu(adv, e));
+    const ennemisVoiesSource = ennemis.filter(e => mobaPartageVoie(duel.moba, source.mobaLane, e.mobaLane));
+    return [
+      ...ennemisVoiesSource.filter(cible => cibles.has(cible.id)).map(cible => ({ cibleId: cible.id })),
+      ...ennemisVoiesSource.flatMap((cible, index) =>
+        ennemisVoiesSource.slice(index + 1).filter(secondaire => mobaPartageVoie(duel.moba, cible.mobaLane, secondaire.mobaLane))
+          .map(secondaire => ({ cibleId: cible.id, cibleSecondaireId: secondaire.id }))),
+    ];
   }
   if (effet.type === 'combat') {
     if (effet.sourceCible !== 'creature-amie') {
       const adv = side === 'joueur' ? 'sorcier' : 'joueur';
-      return duel[adv].creatures.filter(e => cibles.has(e.id) && enJeu(adv, e) && mobaPartageVoie(duel.moba, source.mobaLane, e.mobaLane)).map(cible => ({ cibleId: cible.id }));
+      const cibleUniqueAdverse = rpgActivationCibleUnique(activation);
+      return duel[adv].creatures.filter(e => cibles.has(e.id) && enJeu(adv, e)
+        && (cibleUniqueAdverse || mobaPartageVoie(duel.moba, source.mobaLane, e.mobaLane)))
+        .map(cible => ({ cibleId: cible.id }));
     }
     const champions = new Set(rpgChampionsActivationLegales(duel, side, sourceId));
     const adv = side === 'joueur' ? 'sorcier' : 'joueur';
+    const cibleUniqueAdverse = rpgActivationCibleUnique(activation);
     return duel[side].creatures.filter(e => champions.has(e.id) && enJeu(side, e)).flatMap(champion =>
-      duel[adv].creatures.filter(e => cibles.has(e.id) && enJeu(adv, e) && mobaPartageVoie(duel.moba, champion.mobaLane, e.mobaLane))
+      duel[adv].creatures.filter(e => cibles.has(e.id) && enJeu(adv, e)
+        && (cibleUniqueAdverse || mobaPartageVoie(duel.moba, champion.mobaLane, e.mobaLane)))
         .map(cible => ({ championId: champion.id, cibleId: cible.id })));
   }
   // Le Bâton crée un jeton à son attachement : son placement explicite n'est

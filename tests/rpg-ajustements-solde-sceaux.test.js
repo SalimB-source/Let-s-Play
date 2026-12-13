@@ -54,8 +54,15 @@ test('fiches et textes : statistiques, mort du Scarabée, fin de la redondance d
   assert.equal(chasseur.activation.effet.type, 'combat');
   assert.match(effetsDetailles(chasseur).texte, /survit/);
   assert.match(texteActivation(chasseur), /se bat/);
-  assert.match(texteActivation(cardById('tercio-de-cuivre')), /zone d’attaque.*derrière le front.*Si elle survit.*une pièce/);
-  assert.match(texteActivation(cardById('sonneur-fele')), /zone d’attaque.*derrière le front/);
+  const tercio = cardById('tercio-de-cuivre'), sonneur = cardById('sonneur-fele');
+  assert.match(texteActivation(tercio), /créature adverse ciblée.*Si elle survit.*une pièce/);
+  assert.match(texteActivation(tercio), /zone d’attaque/);
+  assert.match(texteActivation(rpgMobaCartePourApercu(tercio)), /colonne physique/);
+  assert.match(texteActivation(tercio), /derrière le front/);
+  assert.match(texteActivation(sonneur), /Renvoyez dans la main.*créature adverse ciblée dans sa zone d’attaque/);
+  assert.match(texteActivation(sonneur), /zone d’attaque/);
+  assert.match(texteActivation(rpgMobaCartePourApercu(sonneur)), /colonne physique/);
+  assert.match(texteActivation(sonneur), /derrière le front/);
   assert.doesNotMatch(texteActivation(cardById('sonneur-fele')), /première rangée/);
 });
 
@@ -109,13 +116,13 @@ for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
   });
 }
 
-test('Tercio : une cible qui sort de la zone pendant le flash ne rapporte pas d’or', () => {
+test('Tercio : une cible sortie de la zone pendant le flash ne rapporte pas d’or', () => {
   const d = partie(), a = poser(d, 'joueur', 'tercio-de-cuivre'), b = poser(d, 'sorcier', 'chien-du-guet');
   d.tour = 'joueur'; const or = d.joueur.or;
   assert.ok(rpgActiverCapacite(d, 'joueur', a.id, b.id, { differerResolution: true }).ok);
   b.emplacement = 3;
   assert.ok(rpgReprendreActivationApresFlash(d).dissipe);
-  assert.equal(d.joueur.or, or); assert.equal(a.pv, 4);
+  assert.equal(d.joueur.or, or); assert.equal(a.pv, 4); assert.equal(b.pv, 2);
 });
 
 for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
@@ -128,12 +135,12 @@ for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
   });
 }
 
-test('Sonneur : une cible déplacée hors de sa zone pendant le flash n’est pas renvoyée', () => {
+test('Sonneur : une cible sortie de la zone pendant le flash n’est pas renvoyée', () => {
   const d = partie(), a = poser(d, 'joueur', 'sonneur-fele'), b = poser(d, 'sorcier', 'chien-du-guet');
   d.tour = 'joueur';
   assert.ok(rpgActiverCapacite(d, 'joueur', a.id, b.id, { differerResolution: true }).ok);
   b.emplacement = 3;
   assert.ok(rpgReprendreActivationApresFlash(d).dissipe);
   assert.ok(d.sorcier.creatures.some(e => e.id === b.id));
-  assert.deepEqual(d.sorcier.main, []);
+  assert.ok(!d.sorcier.main.includes(b.carteId));
 });

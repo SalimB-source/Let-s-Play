@@ -58,7 +58,7 @@ export const RPG_GEANTS_ODYSSEE_CREATURES = [
       cible: 'creature-adverse',
       effet: { type: 'degats', amount: 3, cible: 'creature', adversaireSeulement: true, distanceSeulement: true, atteintFond: true },
     },
-    text: `${ECRASEMENT} Effet activé — Inflige 3 dégâts à une créature adverse À distance ciblée dans sa zone d’attaque, y compris derrière le front.`,
+    text: `${ECRASEMENT} Effet activé — Inflige 3 dégâts à une créature adverse À distance ciblée.`,
     flavor: 'Il a troqué le bâton de berger contre une lame de braise.',
   }),
   carte({

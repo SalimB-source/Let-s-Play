@@ -183,10 +183,11 @@ for(const moba of [false,true])for(const side of ['joueur','sorcier'])for(const 
  if(niveau>1)assert.equal(n.infiltration,false);
 });
 for(const side of ['joueur','sorcier']){
- test(`Duel ${side} : l’exil atteint aussi le fond de sa colonne, pas une diagonale`,()=>{
+ test(`Duel ${side} : l’exil atteint le fond de sa colonne, pas une diagonale`,()=>{
   const d=partie(false),n=mature(d,side),adv=autre(side),c=poser(d,adv,'minotaure-du-tonnerre');c.emplacement=4;
-  poser(d,adv,'ours-du-tonnerre',1);d.tour=side;
+  const diagonale=poser(d,adv,'ours-du-tonnerre',1);d.tour=side;
   assert.deepEqual(rpgCiblesActivationLegales(d,side,n.id),[c.id]);
+  assert.ok(!rpgCiblesActivationLegales(d,side,n.id).includes(diagonale.id));
   assert.ok(activer(d,side,n,c.id).ok);resoudre(d,side);assert.ok(d[adv].exil.includes(c.carteId));
  });
  test(`Conquête ${side} : aucune confusion entre colonnes 0 et 4`,()=>{
@@ -199,7 +200,7 @@ for(const side of ['joueur','sorcier']){
 for(const side of ['joueur','sorcier'])test(`Duel ${side} : Boualem ne redirige que sur un ennemi de coût 5+ dans la colonne`,()=>{
  const d=partie(false),n=mature(d,side),adv=autre(side),b=poser(d,adv,'boualem');b.coutBonusArme=1;
  const c=poser(d,adv,'minotaure-du-tonnerre',1);c.emplacement=4;
- const hors=poser(d,adv,'ours-du-tonnerre',2),ami=poser(d,side,'ours-du-tonnerre',1);ami.emplacement=4;
+ const hors=poser(d,adv,'chien-du-guet',2),ami=poser(d,side,'ours-du-tonnerre',1);ami.emplacement=4;
  d.tour=side;
  assert.ok(activer(d,side,n,b.id).ok);resoudre(d,side);assert.ok(d.boualemEnAttente);
  assert.deepEqual(rpgCiblesContresortBoualem(d),[c.id]);
