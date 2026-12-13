@@ -3564,8 +3564,17 @@ function bonusTraquePirates(attaquant, cible) {
  * Les effets sont signalés à leur déclenchement, y compris s'ils sont contrés. */
 function journaliserFlashCarte(duel, cote, entiteId, carteId, type, details = {}) {
   const id = (Number(duel.flashCarteSeq) || 0) + 1;
+  // Figer la forme au déclenchement : le flash peut attendre dans la file,
+  // alors que sa source évolue, quitte le champ ou revient au niveau 1.
+  // Une arme garde sa propre illustration, pas celle de son porteur.
+  const source = ['activation', 'reponse'].includes(type)
+    ? duel[cote]?.creatures.find(e => e.id === entiteId && e.carteId === carteId) : null;
+  const carte = source && duelCardById(carteId);
+  const forme = carte?.evolution ? {
+    niveauEvolution: rpgNiveauEvolution(carte, source), furieDeclenchee: Boolean(source.furieDeclenchee),
+  } : {};
   duel.flashCarteSeq = id;
-  duel.flashCartes = [...(duel.flashCartes ?? []).slice(-127), { id, cote, entiteId, carteId, type, ...details }];
+  duel.flashCartes = [...(duel.flashCartes ?? []).slice(-127), { id, cote, entiteId, carteId, type, ...forme, ...details }];
 }
 
 function journaliserEtapeSite(duel, cote, entite, carte, restants) {

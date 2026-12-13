@@ -4,11 +4,17 @@ import { rpgNiveauEvolution } from './rpgEvolution.js';
 const piece = `${import.meta.env?.BASE_URL ?? '/'}images/sablier-piece-or.svg`;
 const coffre = `${import.meta.env?.BASE_URL ?? '/'}images/sablier-coffre-or.svg`;
 
+/** Même valeur sur la pièce, dans le texte et dans le libellé d'un aperçu.
+ * Une fiche évoluée peut porter son niveau même sans entité de plateau. */
+export function rpgCoutCarteAffiche(carte, entite = null) {
+  const bonusNiveau = carte?.evolution ? Math.max(0, rpgNiveauEvolution(carte, entite) - 1) : 0;
+  const bonusArme = Math.max(0, Number(entite?.coutBonusArme) || 0);
+  return Math.max(0, Number(carte?.cost) || 0) + bonusArme + bonusNiveau;
+}
+
 export function ManaCost({ carte, compact = false, entite = null }) {
   if (!carte || carte.cost == null || carte.kind === 'terrain') return null;
-  const bonusNiveau = carte.evolution && entite ? Math.max(0, rpgNiveauEvolution(carte, entite) - 1) : 0;
-  const bonusArme = Math.max(0, Number(entite?.coutBonusArme) || 0);
-  const cout = Math.max(0, Number(carte.cost) || 0) + bonusArme + bonusNiveau;
+  const cout = rpgCoutCarteAffiche(carte, entite);
   return <span className={`rpg-mana-cost rpg-mana-cost--or${compact ? ' is-compact' : ''}`} aria-label={`Coût : ${cout} pièce${cout > 1 ? 's' : ''} d’or${carte.evolution ? ` ; niveau ${rpgNiveauEvolution(carte, entite)} sur ${carte.evolution.niveaux.length}` : ''}`}>
     <img className="rpg-mana-cost__piece" src={piece} alt="" aria-hidden="true" draggable="false" />
     <b>{cout}</b>

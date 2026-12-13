@@ -10,7 +10,7 @@ export function actualiserStatsApercu(visuel, duel) {
   if (!entite) return visuel;
   const carte = cardById(entite.carteId);
   return { ...visuel, name: entite.name ?? visuel.name, atk: entite.atk, pv: entite.pv,
-    niveauEvolution: entite.niveauEvolution, furieDeclenchee: entite.furieDeclenchee,
+    niveauEvolution: entite.niveauEvolution, coutBonusArme: entite.coutBonusArme, furieDeclenchee: entite.furieDeclenchee,
     infiltration: entite.infiltration, fauchage: entite.fauchage, envol: entite.envol,
     contreAttaque: entite.contreAttaque, overkill: entite.overkill,
     volDeVie: entite.volDeVie, coupCritique: entite.coupCritique,

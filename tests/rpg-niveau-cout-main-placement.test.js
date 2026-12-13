@@ -22,6 +22,7 @@ test('niveau ancré au coût : main, niveau courant, absence sur les cartes ordi
         const dom = new JSDOM(html);
         const badge = dom.window.document.querySelector('.rpg-mana-cost > .rpg-card__niveau-evolution');
         assert.equal(badge.textContent, `Niv. ${niveau ?? 1}`);
+        assert.equal(Number(badge.parentElement.querySelector('b').textContent), carte.cost + (niveau ?? 1) - 1);
         assert.match(badge.parentElement.getAttribute('aria-label'), new RegExp(`niveau ${niveau ?? 1} sur ${carte.evolution.niveaux.length}`));
         assert.equal(dom.window.document.querySelectorAll('.rpg-card__niveau-evolution').length, 1);
         assert.equal(JSON.stringify(carte), avant, 'aucune mutation de la fiche');
@@ -45,14 +46,24 @@ test('vraies faces Duel/Conquête et aperçus : un seul niveau sous le coût, ja
         [TableCard, { entite, cote: 'joueur' }],
         [TableCard, { entite, cote: 'sorcier', moba: {} }],
         [HoverCardPreview, { carte, entite, variante: 'catalogue' }],
+        [HoverCardPreview, { carte, entite, variante: 'appui-long' }],
+        [HoverCardPreview, { carte, entite }],
         [HoverCardPreview, { carte, entite, faceSeulement: true }],
       ];
       for (const [Composant, props] of cas) {
         const dom = new JSDOM(renderToStaticMarkup(React.createElement(Composant, props)));
         const doc = dom.window.document;
-        assert.equal(doc.querySelectorAll('.rpg-card__niveau-evolution').length, 1);
+        const texteSeul = Composant === HoverCardPreview && !props.variante && !props.faceSeulement;
+        assert.equal(doc.querySelectorAll('.rpg-card__niveau-evolution').length, texteSeul ? 0 : 1);
         const badge = doc.querySelector('.rpg-mana-cost > .rpg-card__niveau-evolution');
-        assert.equal(badge.textContent, `Niv. ${niveau}`);
+        if (badge) {
+          assert.equal(badge.textContent, `Niv. ${niveau}`);
+          assert.equal(Number(badge.parentElement.querySelector('b').textContent), carte.cost + niveau - 1);
+        }
+        const chiffres = doc.querySelector('.rpg-hover-card-preview__chiffres');
+        if (chiffres) assert.match(chiffres.textContent, new RegExp(`Coût ${carte.cost + niveau - 1}`));
+        const apercu = doc.querySelector('.rpg-hover-card-preview');
+        if (apercu) assert.match(apercu.getAttribute('aria-label'), new RegExp(`coût ${carte.cost + niveau - 1} pièces d’or`));
         assert.equal(doc.querySelector('.rpg-hover-card-preview__name .rpg-evolution-niveau'), null);
         dom.window.close();
       }
@@ -78,4 +89,46 @@ test('CSS : niveau sous la pièce et colonne de main remontée, sans changer la 
   const mobile = feuille('rpg-mobile.css');
   assert.ok(!mobile.includes('top: calc(5% + var(--rpg-card-marker-size, 22px) + 2px)'));
   assert.match(feuille('effet-icons.css'), /rpg-card-icones--apercu\s*\{[^}]*top: var\(--rpg-card-element-marker-top, 5%\)/);
+});
+
+
+test('aperçu : surcharge d’arme, fiche évoluée seule et coût imprimé de la main restent cohérents', async () => {
+  const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
+  try {
+    const { ManaCost, rpgCoutCarteAffiche } = await vite.ssrLoadModule('/src/games/RpgOr.jsx');
+    const { HoverCardPreview, TableCard } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
+    const { rpgCarteEvolution } = await vite.ssrLoadModule('/src/games/rpgEvolution.js');
+    const { actualiserStatsApercu } = await vite.ssrLoadModule('/src/games/rpgApercuStatistiques.js');
+    const { rpgCoutEntite } = await vite.ssrLoadModule('/src/games/rpgDuel.js');
+    const carte = cardById('salem');
+    const entite = { id: 'salem-en-jeu', carteId: carte.id, niveauEvolution: 3, coutBonusArme: 1, atk: 3, pv: 4, pvMax: 4 };
+    const attendu = carte.cost + 3;
+    const avant = JSON.stringify([carte, entite]);
+    assert.equal(rpgCoutCarteAffiche(carte, entite), rpgCoutEntite(entite));
+    for (const variante of ['', 'appui-long', 'catalogue', 'annonce']) {
+      const dom = new JSDOM(renderToStaticMarkup(React.createElement(HoverCardPreview, { carte, entite, variante })));
+      const doc = dom.window.document;
+      if (variante) assert.equal(doc.querySelector('.rpg-mana-cost b').textContent, String(attendu));
+      assert.match(doc.querySelector('.rpg-hover-card-preview').getAttribute('aria-label'), new RegExp(`coût ${attendu} pièces d’or`));
+      if (!variante) assert.match(doc.querySelector('.rpg-hover-card-preview__chiffres').textContent, new RegExp(`Coût ${attendu}`));
+      dom.window.close();
+    }
+    // La fiche seule porte déjà le niveau, mais pas une surcharge de porteur.
+    const fiche = rpgCarteEvolution(carte, entite);
+    const detache = new JSDOM(renderToStaticMarkup(React.createElement(ManaCost, { carte: fiche })));
+    assert.equal(detache.window.document.querySelector('b').textContent, String(carte.cost + 2)); detache.window.close();
+    const main = new JSDOM(renderToStaticMarkup(React.createElement(ManaCost, { carte })));
+    assert.equal(main.window.document.querySelector('b').textContent, String(carte.cost)); main.window.close();
+    const table = new JSDOM(renderToStaticMarkup(React.createElement(TableCard, { entite, cote: 'joueur' })));
+    const visuel = JSON.parse(table.window.document.querySelector('[data-apercu-entite]').dataset.apercuEntite);
+    assert.equal(visuel.coutBonusArme, 1); table.window.close();
+    // L’aperçu déjà ouvert relit le niveau et l’équipement de son exemplaire.
+    const live = { ...entite, niveauEvolution: 2, coutBonusArme: 0 };
+    const duel = { joueur: { creatures: [live] }, sorcier: { creatures: [] } };
+    const actualise = actualiserStatsApercu(visuel, duel);
+    assert.equal(rpgCoutCarteAffiche(carte, actualise), carte.cost + 1);
+    delete live.coutBonusArme;
+    assert.equal(actualiserStatsApercu(visuel, duel).coutBonusArme, undefined, 'ancienne surcharge effacée');
+    assert.equal(JSON.stringify([carte, entite]), avant, 'aucune modification du catalogue ni du coût d’invocation');
+  } finally { await vite.close(); }
 });
