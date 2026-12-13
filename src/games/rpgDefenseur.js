@@ -89,11 +89,17 @@ export function ciblesDefenseur(cibles = [], attaquant = null, allies = cibles, 
  * suffit à interdire la frappe directe) pour les appelants qui n'ont pas
  * encore calculé l'atteignabilité.
  *
- * Sinon, champ vide, unique infiltrée ou Envol sans Défenseur autorisent la
+ * Attaque ciblée exige une colonne / voie vide de créatures, indépendamment
+ * de leur atteignabilité. Pour les autres attaques, champ vide, unique
+ * infiltrée ou Envol sans Défenseur autorisent la
  * frappe. */
 export function attaqueDirectePermise(attaquant, creaturesAdverses = [], ciblesAtteignables = null, contexte = {}) {
   // Défenseur limite les cibles d'attaque, pas les dégâts de ses capacités.
   if (estDefenseur(attaquant)) return false;
+  // L'appelant fournit la colonne / voie qui fait face à l'attaquant.
+  // Attaque ciblée traverse les écrans pour viser une créature, jamais pour
+  // contourner sa présence et tirer sur le sorcier (même avec Envol).
+  if (attaquant?.coupRapide) return !creaturesAdverses.some(e => duelCardById(e.carteId)?.kind !== 'site');
   if (attaquant?.envol && creaturesAdverses.some(possedeClairvoyance)) return false;
   if (Array.isArray(ciblesAtteignables) && ciblesAtteignables.length === 0) return true;
   return creaturesAdverses.length === 0

@@ -94,9 +94,13 @@ function optionsAttaque(duel, cote, attaquant, ciblee) {
   const possibles = ciblee
     ? adversaires.filter((e) => accessible(attaquant, e, true))
     : adversaires.filter((e) => possiblesColonne.includes(e) || diagonales.includes(e) || prioritaires.includes(e));
-  // Seuls les adversaires réellement attaquables peuvent couvrir le sorcier.
-  const directe = !estDefenseur(attaquant) && prioritaires.length === 0 && (possiblesColonne.length === 0
-    || attaqueDirecteSurLesLignes(duel, attaquant, dansColonne, possiblesColonne, cote));
+  // Attaque ciblée n'ouvre le sorcier que si sa colonne est vide de
+  // créatures, même si celles présentes sont protégées ou infiltrées.
+  // Les attaques ordinaires conservent leur règle d'atteignabilité.
+  const directe = !estDefenseur(attaquant) && prioritaires.length === 0 && (ciblee
+    ? !dansColonne.some(creature)
+    : possiblesColonne.length === 0
+      || attaqueDirecteSurLesLignes(duel, attaquant, dansColonne, possiblesColonne, cote));
   return { possibles, prioritaires, directe };
 }
 

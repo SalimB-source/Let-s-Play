@@ -30,7 +30,7 @@ test('un Défenseur hors de portée ne provoque pas d’avertissement', () => {
   assert.equal(prioriteDefenseurVisuelle(partie(a, [garde, cible]), 'joueur', a.id), null);
 });
 
-test('Conquête : une autre voie et la frappe directe restent possibles', () => {
+test('Conquête : une autre voie reste ciblable, mais les créatures couvrent la frappe directe', () => {
   const m = mobaNouveau(); m.centerJoined = { side: 'joueur', laneId: null };
   const a = creature('a', { mobaLane: 'center', coupRapide: true, envol: true });
   const garde = creature('g', { mobaLane: 'left', defenseur: true });
@@ -40,8 +40,8 @@ test('Conquête : une autre voie et la frappe directe restent possibles', () => 
   const info = prioriteDefenseurVisuelle(d, 'joueur', a.id);
   assert.deepEqual([...info.prioritaires], ['g']);
   assert.equal(info.protegees.has('c'), false);
-  assert.ok(choix.cibles.includes('c')); assert.equal(choix.directe, true);
-  assert.match(textePrioriteDefenseur(info), /autres cibles et attaque directe possibles/);
+  assert.ok(choix.cibles.includes('c')); assert.equal(choix.directe, false);
+  assert.match(textePrioriteDefenseur(info), /autres cibles éclairées restent possibles/);
   cible.defenseur = true;
   const deux = prioriteDefenseurVisuelle(d, 'joueur', a.id);
   assert.deepEqual([...deux.prioritaires].sort(), ['c', 'g']);
@@ -51,9 +51,9 @@ test('Conquête : une autre voie et la frappe directe restent possibles', () => 
   assert.equal(prioriteDefenseurVisuelle(d, 'joueur', a.id), null);
 });
 
-test('Défenseur seul avec Infiltration : expliquer que la frappe directe reste possible', () => {
+test('Défenseur seul avec Infiltration : pas de priorité visible, mais pas de frappe ciblée directe', () => {
   const a = creature('a', { coupRapide: true }), garde = creature('g', { defenseur: true, infiltration: true });
   const info = prioriteDefenseurVisuelle(partie(a, [garde]), 'joueur', a.id);
-  assert.equal(info.directe, true);
-  assert.match(textePrioriteDefenseur(info), /directe reste possible/);
+  assert.equal(info, null);
+  assert.equal(rpgCiblesIndividuellesClassique(partie(a, [garde]), 'joueur', a.id).directe, false);
 });
