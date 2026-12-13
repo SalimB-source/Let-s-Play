@@ -2920,13 +2920,15 @@ function briserBouclierColore(duel, entite) {
 /**
  * Le coût que vaut une créature **en jeu** : son coût imprimé plus le
  * surcoût de l’arme qu’elle porte (le Grappin d’abordage : +1 tant qu’il est
- * attaché). C’est ce chiffre que lisent la légalité d’une prise en cale et
- * les plafonds de coût.
+ * attaché), plus +1 par niveau d'évolution gagné (niveau 2 = +1, niveau 3 = +2).
+ * C’est ce chiffre que lisent la légalité d’une prise en cale et les plafonds de coût.
  */
 export function rpgCoutEntite(entite) {
   if (!entite) return Math.max(1, Number(duelCardById(entite?.carteId)?.cost) || 1);
-  const imprime = Math.max(0, Number(duelCardById(entite.carteId)?.cost) || 0);
-  return Math.max(1, imprime + Math.max(0, Number(entite.coutBonusArme) || 0));
+  const carte = duelCardById(entite.carteId);
+  const imprime = Math.max(0, Number(carte?.cost) || 0);
+  const bonusNiveau = carte?.evolution ? Math.max(0, rpgNiveauEvolution(carte, entite) - 1) : 0;
+  return Math.max(1, imprime + Math.max(0, Number(entite.coutBonusArme) || 0) + bonusNiveau);
 }
 
 function recalculerVolDeVie(entite) {

@@ -6,9 +6,12 @@ const coffre = `${import.meta.env?.BASE_URL ?? '/'}images/sablier-coffre-or.svg`
 
 export function ManaCost({ carte, compact = false, entite = null }) {
   if (!carte || carte.cost == null || carte.kind === 'terrain') return null;
-  return <span className={`rpg-mana-cost rpg-mana-cost--or${compact ? ' is-compact' : ''}`} aria-label={`Coût : ${carte.cost} pièce${carte.cost > 1 ? 's' : ''} d’or${carte.evolution ? ` ; niveau ${rpgNiveauEvolution(carte, entite)} sur ${carte.evolution.niveaux.length}` : ''}`}>
+  const bonusNiveau = carte.evolution && entite ? Math.max(0, rpgNiveauEvolution(carte, entite) - 1) : 0;
+  const bonusArme = Math.max(0, Number(entite?.coutBonusArme) || 0);
+  const cout = Math.max(0, Number(carte.cost) || 0) + bonusArme + bonusNiveau;
+  return <span className={`rpg-mana-cost rpg-mana-cost--or${compact ? ' is-compact' : ''}`} aria-label={`Coût : ${cout} pièce${cout > 1 ? 's' : ''} d’or${carte.evolution ? ` ; niveau ${rpgNiveauEvolution(carte, entite)} sur ${carte.evolution.niveaux.length}` : ''}`}>
     <img className="rpg-mana-cost__piece" src={piece} alt="" aria-hidden="true" draggable="false" />
-    <b>{carte.cost}</b>
+    <b>{cout}</b>
     {carte.evolution && <span className="rpg-card__niveau-evolution rpg-evolution-niveau" aria-label={`Niveau ${rpgNiveauEvolution(carte, entite)} sur ${carte.evolution.niveaux.length}`}>Niv. {rpgNiveauEvolution(carte, entite)}</span>}
   </span>;
 }
