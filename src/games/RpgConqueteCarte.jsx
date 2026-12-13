@@ -273,7 +273,7 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
           onKeyDown={e => { if (e.target !== e.currentTarget) return; const delta = { ArrowLeft: [-100, 0], ArrowRight: [100, 0], ArrowUp: [0, -100], ArrowDown: [0, 100] }[e.key]; if (delta) { e.preventDefault(); appliquerDefilement(e.currentTarget.scrollLeft + delta[0], e.currentTarget.scrollTop + delta[1]); } if (e.key === '+' || e.key === '=') { e.preventDefault(); changerZoom(zoom * 1.2); } if (e.key === '-') { e.preventDefault(); changerZoom(zoom / 1.2); } }}>
           <div ref={terrainRef} className="rpg-atlas__terrain" data-vue-ensemble={zoom < .6 ? 'oui' : 'non'} style={{ width: `${RPG_CARTE_LARGEUR * zoom}px`, height: `${RPG_CARTE_HAUTEUR * zoom}px` }}>
             <div className="rpg-atlas__fond" aria-hidden="true" />
-            <img className="rpg-atlas__peinture" src={`${import.meta.env.BASE_URL}sablier-conquete/carte-bab-el.webp`} alt="" draggable="false"
+            <img className="rpg-atlas__peinture" src={`${import.meta.env.BASE_URL}sablier-conquete/carte-bab-el.webp?v=carte-bab-el-4k`} alt="" draggable="false"
               width={RPG_CARTE_PEINTURE.largeur} height={RPG_CARTE_PEINTURE.hauteur}
               style={{ left: `${RPG_CARTE_PEINTURE.x / RPG_CARTE_LARGEUR * 100}%`, top: `${RPG_CARTE_PEINTURE.y / RPG_CARTE_HAUTEUR * 100}%`, width: `${RPG_CARTE_PEINTURE.largeur / RPG_CARTE_LARGEUR * 100}%`, height: `${RPG_CARTE_PEINTURE.hauteur / RPG_CARTE_HAUTEUR * 100}%` }} />
             <svg className="rpg-atlas__chemins" viewBox={`0 0 ${RPG_CARTE_LARGEUR} ${RPG_CARTE_HAUTEUR}`} aria-hidden="true">

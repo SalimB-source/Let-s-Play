@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RPG_STORY_TOURS } from '../src/games/rpgStoryTours.js';
 import { resumeConquete } from '../src/games/rpgConqueteAccueil.js';
-import { RPG_CONQUETE_LIEUX, RPG_CARTE_ZOOM_MAX, prochaineTourCarte, prerequisTourCarte, etatLieuConquete, zoomCarteBorne, cheminCarte } from '../src/games/rpgConqueteCarte.js';
+import { RPG_CONQUETE_LIEUX, RPG_CARTE_PEINTURE, RPG_CARTE_ZOOM_MAX, prochaineTourCarte, prerequisTourCarte, etatLieuConquete, zoomCarteBorne, cheminCarte } from '../src/games/rpgConqueteCarte.js';
 
 test('atlas : chaque tour sauvegardée possède un lieu distinct sur le fond de carte', () => {
   assert.deepEqual(Object.keys(RPG_CONQUETE_LIEUX).sort(), RPG_STORY_TOURS.map(t => t.id).sort());
@@ -107,4 +107,19 @@ test('atlas : la tour du Souk est posée dans l’enceinte du marché peint', ()
   // Les chemins utilisent ces mêmes coordonnées, sans changer les prérequis.
   const trajet = cheminCarte(RPG_CONQUETE_LIEUX['tour-des-listes'], souk);
   assert.ok(trajet.endsWith(`${36 * 1264 / 100} ${71 * 848 / 100}`));
+});
+
+test('atlas : la peinture de Bab El est livrée en 4K et garde les proportions du canevas', async () => {
+  const { readFile, stat } = await import('node:fs/promises');
+  const chemin = new URL('../public/sablier-conquete/carte-bab-el.webp', import.meta.url);
+  const octets = await readFile(chemin);
+  assert.equal(octets.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(octets.toString('ascii', 8, 16), 'WEBPVP8 ');
+  // En-tête VP8 (peinture sans alpha) : largeur et hauteur tiennent sur 14 bits.
+  assert.deepEqual([...octets.subarray(23, 26)], [0x9d, 0x01, 0x2a]);
+  const [largeur, hauteur] = [octets.readUInt16LE(26) & 0x3fff, octets.readUInt16LE(28) & 0x3fff];
+  assert.deepEqual([largeur, hauteur], [3840, 2576], 'peinture 4K exacte');
+  assert.ok(Math.abs(largeur / hauteur - RPG_CARTE_PEINTURE.largeur / RPG_CARTE_PEINTURE.hauteur) < 0.002,
+    'les proportions restent celles de la zone RPG_CARTE_PEINTURE : les 12 repères ne bougent pas');
+  assert.ok((await stat(chemin)).size <= 1.6 * 1024 * 1024, 'peinture 4K sous le plafond de poids');
 });
