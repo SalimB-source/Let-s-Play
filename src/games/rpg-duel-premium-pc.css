@@ -448,3 +448,16 @@
     box-shadow: none !important;
   }
 }
+
+
+/* Rapprocher encore la colonne latérale du plateau sur PC. */
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] {
+    --rpg-identite-left: clamp(50px, 4vw, 62px);
+  }
+}
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) and (max-height: 740px) {
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] {
+    --rpg-identite-left: clamp(46px, 3.7vw, 56px);
+  }
+}
