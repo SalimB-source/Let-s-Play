@@ -83,3 +83,25 @@
     transition: none;
   }
 }
+
+/* Les cartes posées se détachent du plateau sans modifier leur taille. */
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-row > .rpg-card:not(.rpg-card-flight),
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-row > .rpg-card-prison > .rpg-card:not(.rpg-card-flight) {
+    filter: drop-shadow(0 5px 8px rgba(0, 0, 0, .32));
+  }
+
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-row > .rpg-card:is(:hover, :focus-visible):not(.rpg-card-flight),
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-row > .rpg-card-prison > .rpg-card:is(:hover, :focus-visible):not(.rpg-card-flight) {
+    filter:
+      drop-shadow(0 7px 11px rgba(0, 0, 0, .38))
+      drop-shadow(0 0 5px rgba(231, 190, 111, .16));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-row > .rpg-card,
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-row > .rpg-card-prison > .rpg-card {
+    transition: none;
+  }
+}
