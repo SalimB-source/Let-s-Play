@@ -309,3 +309,62 @@
     box-shadow: 0 4px 12px rgba(0,0,0,.26), inset 0 1px rgba(255,230,183,.07);
   }
 }
+
+
+/* Panneau adverse : la jauge de vie se place immédiatement sous le coffre.
+   L'ancien style du médaillon la positionnait sous le portrait (top: 100%).
+   On neutralise explicitement ces coordonnées avant de l'ancrer à la grille. */
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .card-table[class] > .rpg-wizard-plate--ennemi {
+    display: grid;
+    grid-template-columns: var(--rpg-identite-avatar) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 6px;
+  }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .card-table[class] > .rpg-wizard-plate--ennemi > .rpg-gold-counter {
+    position: relative;
+    inset: auto;
+    grid-column: 2;
+    grid-row: 1;
+    order: 0;
+    align-self: end;
+    justify-self: stretch;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .card-table[class] > .rpg-wizard-plate--ennemi > .rpg-wizard-plate__pv.rpg-jauge-vie {
+    position: relative;
+    inset: auto;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    grid-column: 2;
+    grid-row: 2;
+    order: 0;
+    align-self: start;
+    justify-self: stretch;
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    height: 28px;
+    margin: 0;
+    padding: 0;
+    transform: none;
+    z-index: auto;
+  }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .rpg-wizard-plate--ennemi .rpg-jauge-vie__rond {
+    width: 100%;
+    height: 28px;
+  }
+}
