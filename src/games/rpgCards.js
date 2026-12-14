@@ -1910,14 +1910,14 @@ export const RPG_HERO_CARDS = [
     rarity: 'mythique',
     kind: 'hero',
     typeLine: 'Créature légendaire — Héros',
-    activation: { nom: 'Le Sondeur', cible: 'creature', uneFoisParMatch: true, effet: { type: 'degats', cible: 'creature', amount: 3, adversaireSeulement: true, etourdissement: true } },
+    activation: { nom: 'Le Sondeur', niveauMinimum: 3, cible: 'creature', uneFoisParMatch: true, effet: { type: 'degats', cible: 'creature', amount: 3, adversaireSeulement: true, etourdissement: true } },
     art: 'salem-niveau-1',
     evolution: { niveaux: [
       { atk: 1, def: 2, art: 'salem-niveau-1' },
       { atk: 2, def: 3, art: 'salem-niveau-2' },
       { atk: 3, def: 4, art: 'salem' },
     ] },
-    text: 'Rapidité. Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : 1/2. Niveau 2 : 2/3. Niveau 3 : 3/4. Conserve Rapidité et Le Sondeur à tous les niveaux.',
+    text: 'Rapidité. Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : 1/2. Niveau 2 : 2/3. Niveau 3 : 3/4. Conserve Rapidité à tous les niveaux. Le Sondeur est disponible uniquement au niveau 3.',
     flavor: 'On ne monte pas un étage condamné sans redescendre.',
   },
   {

@@ -26,6 +26,7 @@ function scene(mode = 'Duel', cote = 'joueur') {
     return r.entite;
   };
   const salem = poser(cote, 'salem', 0), allie = poser(cote, 'chien-du-guet', 3);
+  Object.assign(salem, { niveauEvolution: 3, atk: 3, pv: 4, pvMax: 4, def: 4 });
   const cible = poser(autre(cote), 'chien-du-guet', 3), voisin = poser(autre(cote), 'chien-du-guet', 0);
   Object.assign(cible, { pv: 8, pvMax: 8, def: 8 });
   allie.pv = 1; d.tour = cote;
@@ -42,12 +43,26 @@ test('Salem perd Attaque ciblée et annonce 3 dégâts avec étourdissement sans
   assert.equal(c.cost, 2); assert.equal(c.rapidite, true);
   assert.equal(c.activation.cible, 'creature');
   assert.deepEqual(c.activation.effet, { type: 'degats', cible: 'creature', amount: 3, adversaireSeulement: true, etourdissement: true });
-  assert.match(texteActivation(c), /3 dégâts à une créature adverse ciblée.*étourdit/);
-  assert.doesNotMatch(texteActivation(c), /soigne|chaque créature/);
+  assert.equal(c.activation.niveauMinimum, 3);
+  assert.equal(texteActivation(c), null);
+  assert.match(texteActivation({ ...c, niveauEvolution: 3 }), /3 dégâts à une créature adverse ciblée.*étourdit/);
+  assert.doesNotMatch(texteActivation({ ...c, niveauEvolution: 3 }), /soigne|chaque créature/);
 });
 
 for (const mode of ['Duel', 'PvP', 'Conquête']) for (const cote of ['joueur', 'sorcier']) {
   const titre = `${mode}, ${cote}`;
+  for (const niveau of [1, 2]) test(`${titre} : Le Sondeur indisponible au niveau ${niveau}`, () => {
+    const { d, salem, cible, activer } = scene(mode, cote); salem.niveauEvolution = niveau;
+    assert.equal(rpgPeutActiverCapacite(d, cote, salem.id), false);
+    assert.deepEqual(rpgCiblesActivationLegales(d, cote, salem.id), []);
+    if (d.moba) assert.deepEqual(rpgMobaChoixActivation(d, cote, salem.id), []);
+    const or = d[cote].or;
+    assert.equal(activer().ok, false);
+    assert.equal(cible.pv, 8); assert.equal(cible.etourdissementToursRestants, 0);
+    assert.equal(Boolean(salem.activationUtiliseeMatch), false); assert.equal(d[cote].or, or);
+    const choixIA = d.moba ? rpgMobaChoisirActivationIA(d, cote) : choisirActivationIA(d, cote);
+    assert.equal(choixIA, null);
+  });
   test(`${titre} : une seule créature adverse subit 3 dégâts et est étourdie, sans soin allié`, () => {
     const { d, salem, cible, allie, voisin, activer } = scene(mode, cote);
     const hp = d.moba ? d.moba.lanes.map(l => ({ ...l.hp })) : [d.joueur.pv, d.sorcier.pv];
@@ -55,7 +70,7 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const cote of ['joueur', '
     assert.deepEqual(new Set(choix), new Set([cible.id, voisin.id]), 'une cible adverse quelconque, même dans une autre colonne/voie');
     assert.ok(activer().ok);
     assert.equal(cible.pv, 5); assert.ok(cible.etourdissementToursRestants > 0); assert.equal(rpgPeutAttaquer(cible), false);
-    assert.equal(voisin.pv, 2); assert.equal(allie.pv, 1); assert.equal(salem.pv, 2);
+    assert.equal(voisin.pv, 2); assert.equal(allie.pv, 1); assert.equal(salem.pv, 4);
     assert.equal(salem.activationUtiliseeMatch, true);
     assert.equal(rpgPeutActiverCapacite(d, cote, salem.id), false);
     assert.deepEqual(d.moba ? d.moba.lanes.map(l => l.hp) : [d.joueur.pv, d.sorcier.pv], hp);
