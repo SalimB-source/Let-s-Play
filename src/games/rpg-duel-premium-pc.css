@@ -461,3 +461,20 @@
     --rpg-identite-left: clamp(46px, 3.7vw, 56px);
   }
 }
+
+
+/* Ajustement du HUD adverse : le descendre légèrement et rapprocher
+   toute la colonne latérale du plateau, sans déplacer les éléments du joueur. */
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] {
+    --rpg-identite-left: clamp(68px, 5.4vw, 82px);
+    --rpg-identite-ennemi-top: 34px;
+  }
+}
+
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) and (max-height: 740px) {
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] {
+    --rpg-identite-left: clamp(62px, 5vw, 72px);
+    --rpg-identite-ennemi-top: 26px;
+  }
+}
