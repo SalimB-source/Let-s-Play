@@ -952,7 +952,7 @@ function buildBiomeRelief(env, kind) {
     return part;
   };
   if (kind === 'dunes-relief') {
-    [[-0.65,0.02,0.58,0.34],[-0.1,0.12,0.8,0.42],[0.55,-0.02,0.62,0.32]].forEach(([x,y,sx,sy],i) => add(new THREE.SphereGeometry(0.5,16,10), sand,x,y,0.06,sx,sy,0.2+i*0.025,'dune'));
+    [[-0.65,0.02,0.58,0.34],[-0.1,0.12,0.8,0.42],[0.55,-0.02,0.62,0.32]].forEach(([x,y,sx,sy],i) => add(new THREE.SphereGeometry(0.5,16,10), sand,x,y,0.12,sx,sy,0.2+i*0.025,'dune'));
   } else if (kind === 'palmiers-relief') {
     [-0.55,0.15,0.72].forEach((x,i) => {
       const trunk=add(new THREE.CylinderGeometry(0.035,0.075,0.9,7),sand,x,(i%2)*0.18,0.43,1,1,1,'tronc-palmier');
@@ -975,7 +975,7 @@ function buildBiomeRelief(env, kind) {
   } else if (kind === 'coraux-relief') {
     for(let i=0;i<5;i++){
       const x=(i-2)*0.34, h=0.42+(i%3)*0.12;
-      add(new THREE.IcosahedronGeometry(0.25,1),coral,x,0,0.13,1.1,0.9,0.7,'corail-base');
+      add(new THREE.IcosahedronGeometry(0.25,1),coral,x,0,0.19,1.1,0.9,0.7,'corail-base');
       for(let j=0;j<3;j++){const branch=add(new THREE.CylinderGeometry(0.035,0.09,h,6),coral,x+(j-1)*0.1,0,h/2,1,1,1,'branche-corail');branch.rotation.x=Math.PI/2;branch.rotation.y=(j-1)*0.24;}
     }
   } else if (kind === 'cristaux-relief') {
@@ -985,7 +985,7 @@ function buildBiomeRelief(env, kind) {
       shard.rotation.x=Math.PI/2; shard.rotation.z=(i-2)*0.12;
     }
   } else {
-    for(let i=0;i<5;i++) add(new THREE.IcosahedronGeometry(0.35,1),stone,(i-2)*0.34,0,0.16,0.8+(i%2)*0.3,0.7,0.55,'rocher');
+    for(let i=0;i<5;i++) add(new THREE.IcosahedronGeometry(0.35,1),stone,(i-2)*0.34,0,0.2,0.8+(i%2)*0.3,0.7,0.55,'rocher');
   }
   group.userData={kind,extent:2.4};
   return group;
