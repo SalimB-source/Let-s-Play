@@ -448,7 +448,7 @@ export const RPG_CREATURE_CARDS = [
     element: 'sable', cost: 3, atk: 2, def: 4, rarity: 'commune',
     typeLine: 'Créature — Humaine · Archère',
     defenseur: true, distance: true,
-    activation: { nom: 'Tir des remparts', cible: 'creature-adverse', uneFoisParMatch: true, effet: { type: 'degats', amount: 2, cible: 'creature', adversaireSeulement: true, distanceSeulement: true } },
+    activation: { nom: 'Tir des remparts', cible: 'creature-adverse', uneFoisParMatch: true, effet: { type: 'degats', amount: 2, cible: 'creature', adversaireSeulement: true, distanceSeulement: true, etourdissement: true } },
     text: 'Défenseur. À distance. Ne peut pas attaquer.',
     flavor: 'Depuis les tours d’ocre, aucune approche ne lui échappe.',
   },
