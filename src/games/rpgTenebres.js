@@ -136,7 +136,7 @@ export const RPG_TENEBRES_CREATURES = [
   }),
   carte({
     id: 'momie-de-lin',
-    activation: { nom: 'Étreinte de lin', cible: 'creature-adverse', uneFoisParMatch: true, effet: { type: 'etourdissement', cible: 'creature', adversaireSeulement: true, porteeMelee: true } },
+    activation: { nom: 'Étreinte de lin', cible: 'aucune', uneFoisParMatch: true, effet: { type: 'etourdissement', cible: 'creatures-adverses', zoneAttaqueSource: true, porteeMelee: true, exclutSites: true } },
     name: 'Momie de lin',
     cost: 3,
     atk: 2,

@@ -14,7 +14,7 @@ import { limiteInvocationMoba, limiteTourSite } from './rpgInvocation.js';
 import { mobaVieMaxPourCamp, mobaVoiesCombat, mobaPartageVoie, mobaVoieJouable } from './rpgMoba.js';
 import { rpgMobaCiblesIndividuelles } from './rpgMobaAttaqueIndividuelle.js';
 import { choisirCouleurManaIA, rpgCombinaisonsSacrificesIA } from './rpgAI.js';
-import { rpgPremiereCibleFaille, rpgPeutAttaquer, rpgPeutBloquerAttaquant, rpgEstProtegee, rpgReglerHasard, rpgFinDeTour, rpgChoisirCouleurMana, rpgAvecCompteurEntitesIsole, rpgChanceEsquive } from './rpgDuel.js';
+import { rpgPremiereCibleFaille, rpgPeutAttaquer, rpgPeutBloquerAttaquant, rpgEstProtegee, rpgEstProtegeeDesSorts, rpgReglerHasard, rpgFinDeTour, rpgChoisirCouleurMana, rpgAvecCompteurEntitesIsole, rpgChanceEsquive } from './rpgDuel.js';
 import {
   MOBA_ARMES, MOBA_ARRIVEES_ALLIEES, MOBA_ARRIVEES_NEUTRES, MOBA_MAGIES_ALLIEES, MOBA_MAGIES_CIBLEES, MOBA_MAGIES_ESSAI, MOBA_MAGIES_SPATIALES,
   MOBA_CONTRESORTS, MOBA_MAGIES_IMMEDIATES, MOBA_MAGIES_REANIMATION, MOBA_MAGIES_PRIX, MOBA_MAGIES_SOINS, MOBA_MAGIES_TRANSFERT, MOBA_MAGIES_VOIES,
@@ -56,8 +56,12 @@ export function rpgMobaChoisirActivationIA(duel, side = 'sorcier') {
         score = duel[autre(side)].creatures.filter(e => cardById(e.carteId)?.kind !== 'site' && !cardById(e.carteId)?.structure
           && cibleDegatsActivationAccessible(duel, side, source, autre(side), e, effetZone)
           && !e.bouclier && !e.bouclierLumiere && !rpgEstProtegee(e, cardColors(cardById(source.carteId))))
-          .reduce((n, e) => n + Math.min(effetZone.amount, e.pv) + (e.pv <= effetZone.amount ? valeurCreature(e) : 0), 0)
-          - Math.max(0, source.pv - 1);
+          .filter(e => effetZone.type !== 'etourdissement' || (!estEtourdie(e)
+            && !rpgEstProtegeeDesSorts(e, cardColors(cardById(source.carteId)), 'effet-creature')))
+          .reduce((n, e) => n + (effetZone.type === 'etourdissement'
+            ? Math.max(1, e.atk ?? 0) + valeurCreature(e) * .4
+            : Math.min(effetZone.amount, e.pv) + (e.pv <= effetZone.amount ? valeurCreature(e) : 0)), 0)
+          - (effetZone.type === 'etourdissement' ? 0 : Math.max(0, source.pv - 1));
         if (score > (meilleur?.score ?? 0)) meilleur = { sourceId: source.id, choix, score };
         continue;
       }

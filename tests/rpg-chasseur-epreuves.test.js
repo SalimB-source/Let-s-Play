@@ -43,9 +43,9 @@ function resoudreEffet(p) {
   return p.moba ? m.rpgMobaPasserEffetCreature(p.d, p.adv) : e.rpgResoudreEffetCreatureEnAttente(p.d, p.adv);
 }
 
-test('catalogue : Chasseur Sable 3/3 coût 4, défi une fois par présence', () => {
+test('catalogue : Chasseur Sable 3/4 coût 4, défi une fois par présence', () => {
   const c = cardById(ID);
-  assert.deepEqual([c.element, c.cost, c.atk, c.def], ['sable', 4, 3, 3]);
+  assert.deepEqual([c.element, c.cost, c.atk, c.def], ['sable', 4, 3, 4]);
   assert.ok(cardHasPrintedType(c, 'Chasseur'));
   assert.equal(c.activation.uneFoisParMatch, true);
   assert.deepEqual(c.croissanceSurvieCombat, { atk: 1, def: 1 });
@@ -54,25 +54,25 @@ for (const moba of [false, true]) for (const side of ['joueur', 'sorcier']) {
   const mode = `${moba ? 'Conquête' : 'Duel/PvP'} ${side}`;
   for (const defense of [false, true]) test(`${mode} : survit en ${defense ? 'défense' : 'attaque'} et grandit une seule fois`, () => {
     const p = partie(moba, side); combattre(p, defense);
-    assert.deepEqual([p.chasseur.atk, p.chasseur.pv, p.chasseur.pvMax], [4, 3, 4], 'le +1 DEF ne soigne pas les blessures antérieures');
+    assert.deepEqual([p.chasseur.atk, p.chasseur.pv, p.chasseur.pvMax], [4, 4, 5], 'le +1 DEF ne soigne pas les blessures antérieures');
     assert.equal(p.cible.pv, 17, 'les dégâts utilisent les statistiques avant croissance');
     e.rpgActionsEtat(p.d); e.rpgActionsEtat(p.d);
     assert.equal(p.chasseur.atk, 4, 'les actions d’état ne rejouent pas le déclenchement');
     e.rpgFinDeTour(p.d); e.rpgFinDeTour(p.d);
-    assert.equal(p.chasseur.atk, 4, 'bonus permanent'); assert.equal(p.chasseur.pvMax, 4);
+    assert.equal(p.chasseur.atk, 4, 'bonus permanent'); assert.equal(p.chasseur.pvMax, 5);
   });
   test(`${mode} : le combat activé ouvre une réponse, donne +1/+1 et ne se réactive pas`, () => {
     const p = partie(moba, side), r = activer(p);
     assert.ok(r.ok, JSON.stringify(r)); assert.ok(p.d.effetCreatureEnAttente);
     assert.equal(p.chasseur.atk, 3, 'aucun bonus à la simple annonce');
     assert.ok(resoudreEffet(p).ok);
-    assert.deepEqual([p.chasseur.atk, p.chasseur.pv, p.chasseur.pvMax], [4, 3, 4]);
+    assert.deepEqual([p.chasseur.atk, p.chasseur.pv, p.chasseur.pvMax], [4, 4, 5]);
     assert.equal(p.cible.pv, 17);
     e.rpgFinDeTour(p.d); e.rpgFinDeTour(p.d);
     assert.equal(activer(p).ok, false, 'une fois par présence, même au tour suivant');
   });
   test(`${mode} : un combat fatal ne sauve pas le Chasseur`, () => {
-    const p = partie(moba, side); p.cible.atk = 3;
+    const p = partie(moba, side); p.cible.atk = 4;
     combattre(p);
     assert.ok(!p.d[side].creatures.includes(p.chasseur));
     assert.equal(p.chasseur.atk, 3);
@@ -99,7 +99,7 @@ test('deux combats successifs cumulent deux bonus, pas les blessures de sort', (
   assert.ok(activer(p).ok); assert.ok(resoudreEffet(p).ok);
   p.chasseur.ready = true;
   combattre(p);
-  assert.deepEqual([p.chasseur.atk, p.chasseur.pvMax], [5, 5]);
+  assert.deepEqual([p.chasseur.atk, p.chasseur.pvMax], [5, 6]);
   e.rpgBlesserCreature(p.d, p.side, p.chasseur.id, 1, null, null, 'sort', null, null, p.adv);
   assert.equal(p.chasseur.atk, 5);
 });
@@ -108,11 +108,11 @@ test('frapper directement le sorcier ne donne pas de croissance', () => {
   const p = partie(); p.d[p.adv].creatures = [];
   assert.ok(solo.rpgDeclarerAttaqueIndividuelleClassique(p.d, p.side, p.chasseur.id, null).ok);
   assert.ok(solo.rpgResoudreAttaqueIndividuelleClassique(p.d, p.side).ok);
-  assert.equal(p.chasseur.atk, 3); assert.equal(p.chasseur.pvMax, 3);
+  assert.equal(p.chasseur.atk, 3); assert.equal(p.chasseur.pvMax, 4);
 });
 
 for (const moba of [false, true]) test(`${moba ? 'Conquête' : 'Duel'} : le défi fatal meurt avant toute croissance`, () => {
-  const p = partie(moba); p.cible.atk = 3;
+  const p = partie(moba); p.cible.atk = 4;
   assert.ok(activer(p).ok); assert.ok(resoudreEffet(p).ok);
   assert.ok(!p.d[p.side].creatures.includes(p.chasseur));
   assert.equal(p.chasseur.atk, 3);
@@ -123,18 +123,18 @@ for (const moba of [false, true]) test(`${moba ? 'Conquête' : 'Duel'} : contrer
   assert.ok(activer(p).ok);
   assert.ok(e.rpgActiverEffetReponse(p.d, p.adv, p.cible.id).ok);
   assert.equal(p.chasseur.atk, 3);
-  assert.equal(p.chasseur.pv, 3);
+  assert.equal(p.chasseur.pv, 4);
   assert.equal(p.chasseur.activationUtiliseeMatch, true, 'le défi contré reste dépensé');
 });
 
 test('entrée historique : le combat contre une créature déclenche aussi la croissance', () => {
   const p = partie();
   assert.ok(e.rpgAttaquerCreature(p.d, p.side, p.chasseur.id, p.cible.id).ok);
-  assert.deepEqual([p.chasseur.atk, p.chasseur.pvMax], [4, 4]);
+  assert.deepEqual([p.chasseur.atk, p.chasseur.pvMax], [4, 5]);
 });
 
 test('combat collectif : le Chasseur grandit après avoir survécu à son bloqueur', () => {
   const p = partie();
   assert.ok(e.rpgLancerAttaque(p.d, p.side, [p.chasseur.id], { [p.chasseur.id]: [p.cible.id] }).ok);
-  assert.deepEqual([p.chasseur.atk, p.chasseur.pvMax], [4, 4]);
+  assert.deepEqual([p.chasseur.atk, p.chasseur.pvMax], [4, 5]);
 });

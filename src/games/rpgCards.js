@@ -779,7 +779,7 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'chasseur-des-epreuves', name: 'Chasseur des épreuves',
-    element: 'sable', cost: 4, atk: 3, def: 3, rarity: 'rare',
+    element: 'sable', cost: 4, atk: 3, def: 4, rarity: 'rare',
     typeLine: 'Créature — Humain · Chasseur', art: 'chasseur-des-epreuves',
     croissanceSurvieCombat: { atk: 1, def: 1 },
     activation: { nom: 'Défi du chasseur', cible: 'creature', uneFoisParMatch: true,

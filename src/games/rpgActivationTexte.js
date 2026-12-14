@@ -44,6 +44,7 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
   const zone = CIBLES_ZONE[effet.cible];
   switch (effet.type) {
     case 'etourdissement': {
+      if (effet.zoneAttaqueSource) return `Étourdit toutes les créatures adverses dans sa zone d’attaque en mêlée${moba ? ', en face dans la même colonne physique' : ' (devant elle et en diagonale, à une case)'} jusqu’à la fin de leur prochain tour : elles ne peuvent effectuer aucune action. Ne cible pas.`;
       const portee = effet.porteeMelee
         ? (moba ? ' en face, dans la même colonne physique' : ' dans sa zone d’attaque en mêlée (devant elle ou en diagonale, à une case)')
         : '';
