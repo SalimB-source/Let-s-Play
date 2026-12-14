@@ -5,14 +5,14 @@
    y compris lorsque le nom, le revenu ou le compteur de bouclier grandit. */
 @media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] {
-    --rpg-identite-w: 216px;
-    --rpg-identite-avatar: 84px;
+    --rpg-identite-w: 260px;
+    --rpg-identite-avatar: 96px;
     --rpg-identite-ennemi-top: 18px;
     --rpg-identite-joueur-top: max(calc(50% - 96px), calc(var(--rpg-identite-ennemi-top) + var(--rpg-plaque-ennemi-h, 130px) + var(--rpg-identite-reserve-h) + 2 * var(--rpg-identite-gap) + var(--rpg-identite-piles-h) + 12px));
     --rpg-identite-reserve-h: 40px;
     --rpg-identite-piles-h: 132px;
     --rpg-identite-gap: 10px;
-    --rpg-pile-largeur-pc: 60px;
+    --rpg-pile-largeur-pc: 68px;
     --rpg-eclat-portee: var(--rpg-identite-avatar);
   }
 
@@ -24,13 +24,13 @@
     grid-template-columns: var(--rpg-identite-avatar) minmax(0, 1fr);
     grid-template-rows: auto auto auto;
     align-items: center;
-    gap: 6px 10px;
+    gap: 8px 12px;
     box-sizing: border-box;
     width: var(--rpg-identite-w);
     height: auto;
     min-height: 0;
     max-height: none;
-    padding: 10px;
+    padding: 12px;
     transform: none;
     border: 1px solid #b391565c;
     border-radius: 8px;
@@ -57,7 +57,7 @@
     background: none;
     box-shadow: none;
     color: #f3dfb9;
-    font: 700 12px/1.3 var(--display, system-ui);
+    font: 700 13px/1.3 var(--display, system-ui);
     letter-spacing: .04em;
     text-align: left;
     white-space: normal;
@@ -106,7 +106,7 @@
     grid-column: 2;
     grid-row: 2;
     display: grid;
-    grid-template-columns: 28px minmax(0, 1fr);
+    grid-template-columns: 32px minmax(0, 1fr);
     justify-content: start;
     align-content: center;
     align-items: center;
@@ -122,8 +122,8 @@
     background: none;
     box-shadow: none;
   }
-  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-wizard-plate > .rpg-gold-counter .rpg-gold-counter__piece { width: 28px; height: 28px; }
-  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-wizard-plate .rpg-gold-counter__montant { font: 800 23px/1 system-ui, sans-serif; text-align: left; }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-wizard-plate > .rpg-gold-counter .rpg-gold-counter__piece { width: 32px; height: 32px; }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-wizard-plate .rpg-gold-counter__montant { font: 800 26px/1 system-ui, sans-serif; text-align: left; }
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-wizard-plate .rpg-gold-counter__montant[data-chiffres="4"] { font-size: 18px; }
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-gold-counter__revenu {
     position: static;
@@ -147,10 +147,10 @@
     align-self: end;
     justify-self: stretch;
     width: 100%;
-    height: 24px;
+    height: 28px;
     transform: none;
   }
-  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-wizard-plate .rpg-jauge-vie__rond { width: 100%; height: 24px; border-radius: 4px; }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-wizard-plate .rpg-jauge-vie__rond { width: 100%; height: 28px; border-radius: 4px; }
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-jauge-vie__chiffre { font-size: 13px; }
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-jauge-vie .rpg-wizard-plate__shield-value { position: static; margin-left: 3px; font-size: 10px; }
 
@@ -186,25 +186,26 @@
   }
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-card-piles--opponent { top: calc(var(--rpg-identite-ennemi-top) + var(--rpg-plaque-ennemi-h, 130px) + var(--rpg-identite-reserve-h) + 2 * var(--rpg-identite-gap)); }
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-card-piles--player { top: calc(var(--rpg-identite-joueur-top) + var(--rpg-plaque-joueur-h, 130px) + var(--rpg-identite-reserve-h) + 2 * var(--rpg-identite-gap)); }
-  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-card-piles .rpg-card-pile { width: 82px; min-width: 0; padding: 2px; gap: 2px; }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-card-piles .rpg-card-pile { width: 94px; min-width: 0; padding: 2px; gap: 3px; }
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-card-piles :is(.rpg-card-pile__stack, .rpg-card-pile__card) { width: var(--rpg-pile-largeur-pc); height: calc(var(--rpg-pile-largeur-pc) * 4 / 3); }
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-card-pile b { font-size: 14px; }
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-card-pile small { font-size: 10px; letter-spacing: .06em; }
 
   /* La main adverse commence après la colonne ; la main du joueur garde son
      éventail à gauche, les commandes et le champ ne sont pas déplacés. */
-  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-hidden-hand { left: 246px; }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-hidden-hand { left: 290px; }
 }
 
 @media (min-width: 1101px) and (hover: hover) and (pointer: fine) and (max-height: 740px) {
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] {
-    --rpg-identite-avatar: 64px;
+    --rpg-identite-w: 236px;
+    --rpg-identite-avatar: 68px;
     --rpg-identite-ennemi-top: 12px;
     --rpg-identite-joueur-top: max(calc(50% - 20px), calc(var(--rpg-identite-ennemi-top) + var(--rpg-plaque-ennemi-h, 110px) + var(--rpg-identite-reserve-h) + 2 * var(--rpg-identite-gap) + var(--rpg-identite-piles-h) + 12px));
     --rpg-identite-reserve-h: 34px;
     --rpg-identite-piles-h: 110px;
     --rpg-identite-gap: 6px;
-    --rpg-pile-largeur-pc: 44px;
+    --rpg-pile-largeur-pc: 48px;
   }
 }
 
