@@ -18,6 +18,36 @@ const BASE_URL = import.meta.env?.BASE_URL ?? '/';
 const VISUELS_SCENE = Object.freeze({
   'atlas-10-sommet': 'archonte-du-sablier-noir',
 });
+const cheminsIllustrationsScene = (sceneId, nombre = 3) => Object.freeze(
+  Array.from({ length: nombre }, (_, index) =>
+    `${BASE_URL}sablier-conquete/recit/${sceneId}-${String(index + 1).padStart(2, '0')}.webp`),
+);
+const ILLUSTRATIONS_SCENE = Object.freeze({
+  'atlas-01-entree': cheminsIllustrationsScene('atlas-01-entree'),
+  'atlas-01-sommet': cheminsIllustrationsScene('atlas-01-sommet'),
+  'atlas-02-entree': cheminsIllustrationsScene('atlas-02-entree'),
+  'atlas-02-sommet': cheminsIllustrationsScene('atlas-02-sommet'),
+  'atlas-03-entree': cheminsIllustrationsScene('atlas-03-entree'),
+  'atlas-03-sommet': cheminsIllustrationsScene('atlas-03-sommet'),
+  'atlas-04-entree': cheminsIllustrationsScene('atlas-04-entree'),
+  'atlas-04-sommet': cheminsIllustrationsScene('atlas-04-sommet'),
+  'atlas-05-entree': cheminsIllustrationsScene('atlas-05-entree'),
+  'atlas-05-sommet': cheminsIllustrationsScene('atlas-05-sommet'),
+  'atlas-06-entree': cheminsIllustrationsScene('atlas-06-entree'),
+  'atlas-06-sommet': cheminsIllustrationsScene('atlas-06-sommet'),
+  'atlas-07-entree': cheminsIllustrationsScene('atlas-07-entree'),
+  'atlas-07-sommet': cheminsIllustrationsScene('atlas-07-sommet'),
+  'atlas-08-entree': cheminsIllustrationsScene('atlas-08-entree'),
+  'atlas-08-sommet': cheminsIllustrationsScene('atlas-08-sommet'),
+  'atlas-09-entree': cheminsIllustrationsScene('atlas-09-entree'),
+  'atlas-09-sommet': cheminsIllustrationsScene('atlas-09-sommet'),
+  'atlas-10-entree': cheminsIllustrationsScene('atlas-10-entree'),
+  'atlas-10-sommet': cheminsIllustrationsScene('atlas-10-sommet'),
+  'atlas-11-entree': cheminsIllustrationsScene('atlas-11-entree'),
+  'atlas-11-sommet': cheminsIllustrationsScene('atlas-11-sommet'),
+  'atlas-12-entree': cheminsIllustrationsScene('atlas-12-entree'),
+  'atlas-12-denouement': cheminsIllustrationsScene('atlas-12-denouement'),
+});
 
 function tourParId(id) {
   return RPG_STORY_TOURS.find((tour) => tour.id === id) ?? null;
@@ -42,9 +72,12 @@ function visuelDeScene(scene) {
   const etage = tour?.etages.find((entree) => entree.id === scene?.etageId);
   const personnageId = etage?.avatar ?? VISUELS_SCENE[scene?.id] ?? null;
   const miniature = `${BASE_URL}sablier-tours/${tour?.miniature ?? 'tour-des-listes.jpg'}`;
-  return personnageId
-    ? { src: cardArt(personnageId), miniature, type: 'personnage' }
-    : { src: miniature, miniature, type: 'tour' };
+  return {
+    src: personnageId ? cardArt(personnageId) : miniature,
+    miniature,
+    type: personnageId ? 'personnage' : 'tour',
+    illustrations: ILLUSTRATIONS_SCENE[scene?.id] ?? null,
+  };
 }
 
 function texteDeScene(scene) {
@@ -101,11 +134,22 @@ function useMachineAEcrire(texte, cleLecture, active = true) {
 
 function LecteurFragmentConquete({ scene, index, total, dejaLue, fin, onFermer, onLire, onChoisirFin }) {
   const titreRef = useRef(null);
-  const [imageEnErreur, setImageEnErreur] = useState(false);
+  const cleLectureRef = useRef(scene.id);
+  const [modesImagesEnErreur, setModesImagesEnErreur] = useState({});
   const visuel = visuelDeScene(scene);
-  const sourceImage = imageEnErreur ? visuel.miniature : visuel.src;
   const texte = texteDeScene(scene);
   const lecture = useMachineAEcrire(texte, scene.id);
+  const caracteresVisibles = cleLectureRef.current === scene.id ? lecture.visibles : 0;
+  const illustrations = visuel.illustrations;
+  const indexIllustration = illustrations?.length
+    ? Math.min(illustrations.length - 1, Math.floor((caracteresVisibles / Math.max(texte.length, 1)) * illustrations.length))
+    : 0;
+  const cleIllustration = `${scene.id}-${indexIllustration}`;
+  const modeImage = modesImagesEnErreur[cleIllustration] ?? (illustrations ? 'illustration' : 'visuel');
+  const sourceImage = modeImage === 'illustration'
+    ? illustrations[indexIllustration]
+    : modeImage === 'miniature' ? visuel.miniature : visuel.src;
+  const typeImage = modeImage === 'illustration' ? 'scene' : modeImage === 'miniature' ? 'tour' : visuel.type;
   const texteEpilogue = fin?.epilogue ?? '';
   const epilogue = useMachineAEcrire(texteEpilogue, `${scene.id}-${fin?.id ?? 'sans-fin'}`, Boolean(fin) && lecture.termine);
   const texteEnCours = !lecture.termine;
@@ -116,8 +160,21 @@ function LecteurFragmentConquete({ scene, index, total, dejaLue, fin, onFermer, 
     titreRef.current?.focus?.({ preventScroll: true });
   }, [scene.id]);
   useEffect(() => {
-    setImageEnErreur(false);
-  }, [visuel.src]);
+    cleLectureRef.current = scene.id;
+  }, [scene.id]);
+  useEffect(() => {
+    if (!illustrations?.length || typeof window === 'undefined' || typeof window.Image !== 'function') return undefined;
+    const imagesPrechargees = illustrations.map((src) => {
+      const image = new window.Image();
+      image.decoding = 'async';
+      image.src = src;
+      return image;
+    });
+    return () => imagesPrechargees.forEach((image) => {
+      image.onload = null;
+      image.onerror = null;
+    });
+  }, [scene.id, illustrations]);
 
   const passerEcriture = () => {
     if (texteEnCours) lecture.toutAfficher();
@@ -156,17 +213,25 @@ function LecteurFragmentConquete({ scene, index, total, dejaLue, fin, onFermer, 
       onKeyDown={gererClavier}
     >
       <img
-        key={scene.id}
-        className={`rpg-conquete-lecture__image rpg-conquete-lecture__image--${imageEnErreur ? 'tour' : visuel.type}`}
+        key={cleIllustration}
+        data-conquete-illustration
+        data-illustration-index={indexIllustration + 1}
+        data-illustration-count={illustrations?.length ?? 1}
+        className={`rpg-conquete-lecture__image rpg-conquete-lecture__image--${typeImage}`}
         src={sourceImage}
         alt=""
         aria-hidden="true"
         loading="eager"
         decoding="async"
-        onError={() => { if (!imageEnErreur && sourceImage !== visuel.miniature) setImageEnErreur(true); }}
+        onError={() => {
+          if (modeImage === 'illustration' || modeImage === 'visuel') {
+            setModesImagesEnErreur((modes) => ({
+              ...modes,
+              [cleIllustration]: modeImage === 'illustration' ? 'visuel' : 'miniature',
+            }));
+          }
+        }}
       />
-      <div className="rpg-conquete-lecture__voile" aria-hidden="true" />
-      <div className="rpg-conquete-lecture__grain" aria-hidden="true" />
       <span className="rpg-conquete-lecture__progression" style={{ '--lecture-avancee': `${percent}%` }} aria-hidden="true" />
 
       <div className="rpg-conquete-lecture__cadre">
@@ -330,7 +395,7 @@ export default function RpgConqueteRecit({ progression, onLireScene, sauvegardeO
 
         <div className="rpg-conquete-chronique__prochain" data-scene-a-decouvrir={sceneDisponible?.id ?? undefined}>
           {visuelProchain && <img className={`rpg-conquete-chronique__prochain-image rpg-conquete-chronique__prochain-image--${visuelProchain.type}`}
-            src={visuelProchain.src} alt="" aria-hidden="true" loading="lazy" />}
+            src={visuelProchain.illustrations?.[0] ?? visuelProchain.src} alt="" aria-hidden="true" loading="lazy" />}
           <div className="rpg-conquete-chronique__prochain-voile" aria-hidden="true" />
           <div className="rpg-conquete-chronique__prochain-contenu">
             <span className="rpg-conquete-chronique__repere">
