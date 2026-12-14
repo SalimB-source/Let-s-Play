@@ -592,7 +592,7 @@ export async function checkRpgProfilEcran(assert) {
     assert.equal(noeud('.rpg-narrative'), null, 'le lecteur de campagne archivé ne s’ouvre pas');
     await act(async () => chronique.querySelector('.rpg-conquete-chronique__prochain button').click());
     const lecteurConquete = document.body.querySelector('[data-conquete-lecture]');
-    assert.equal(lecteurConquete?.querySelector('h1')?.textContent, 'Le trait sans nord',
+    assert.equal(lecteurConquete?.querySelector('h1')?.textContent, 'La carte vide',
       'le premier fragment s’ouvre dans le lecteur plein écran');
     await act(async () => lecteurConquete?.querySelector('[data-conquete-passer-ecriture]')?.click());
     await act(async () => lecteurConquete?.querySelector('[data-conquete-sauvegarder]')?.click());

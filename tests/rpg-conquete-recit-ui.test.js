@@ -80,14 +80,14 @@ test('la chronique ouvre des scènes plein écran illustrées, avec machine à �
 
     assert.ok(conteneur.querySelector('[data-conquete-chronique]'), 'le récit est monté dans l’Atlas');
     assert.equal(document.activeElement, document.body, 'le montage de la chronique ne vole pas le focus');
-    assert.equal(conteneur.querySelector('[aria-label="Fragments de la chronique lus"]')?.getAttribute('aria-valuenow'), '0');
+    assert.equal(conteneur.querySelector('[aria-label="Scènes de l’histoire lues"]')?.getAttribute('aria-valuenow'), '0');
 
     await ouvrirProchaineScene();
     let scene = lecteur();
     assert.ok(scene, 'la lecture ouvre un vrai dialogue plein écran');
     assert.equal(scene.getAttribute('aria-modal'), 'true', 'le lecteur plein écran est annoncé comme modal accessible');
     assert.equal(document.activeElement, scene.querySelector('h1'), 'le dialogue place le focus sur son titre');
-    assert.equal(scene.querySelector('h1')?.textContent, 'Le trait sans nord');
+    assert.equal(scene.querySelector('h1')?.textContent, 'La carte vide');
     assert.ok(scene.querySelector('img')?.getAttribute('src')?.includes('sablier-tours/tour-des-listes.jpg'),
       'la scène d’ouverture montre le visuel de sa tour');
     assert.equal(conteneur.querySelector('[data-conquete-chronique]')?.getAttribute('aria-hidden'), 'true',
@@ -121,7 +121,7 @@ test('la chronique ouvre des scènes plein écran illustrées, avec machine à �
     });
     await ouvrirProchaineScene();
     scene = lecteur();
-    assert.equal(scene.querySelector('h1')?.textContent, 'Le premier azimut');
+    assert.equal(scene.querySelector('h1')?.textContent, 'La première route');
     assert.ok(scene.querySelector('img')?.getAttribute('src')?.includes('sablier-tours/tour-des-listes.jpg'));
     await passerEcriture();
     await cliquer(lecteur()?.querySelector('[data-conquete-sauvegarder]'), 'inscription du sommet');

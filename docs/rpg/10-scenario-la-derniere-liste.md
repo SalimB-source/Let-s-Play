@@ -3,7 +3,7 @@
 > **Archive — cette campagne n’est plus un parcours jouable.** L’accueil ne
 > propose aucune entrée et Conquête ne contient aucun écran autonome pour
 > « La Dernière Liste ». Le parcours solo actuel est la Conquête et sa chronique
-> intégrée, **« L’Atlas des douze seuils »** (voir
+> intégrée, **« Les routes de Veyra »** (voir
 > [`06-mode-histoire.md`](06-mode-histoire.md)).
 >
 > Le contenu ci-dessous est conservé comme archive de conception et pour

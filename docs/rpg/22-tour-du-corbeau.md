@@ -20,8 +20,8 @@ La Tour du Corbeau les fait se rencontrer dans **un seul oiseau** :
 > et l'exil de la Balance des Heures.
 
 La tour fait partie de la **Conquête**. Elle ne prolonge pas l’ancienne
-campagne archivée « La Dernière Liste » ; la chronique active, « L’Atlas des
-douze seuils », y révèle ses fragments d’entrée et de sommet selon la
+campagne archivée « La Dernière Liste » ; l’histoire active, « Les routes de
+Veyra », y révèle ses scènes de début et de sommet selon la
 progression des étages. La tour utilise l'appareil commun — maquette, peinture
 de repli, musique, plateau dédié, révélations de cartes et progression
 étage par étage — sans écran de campagne autonome.

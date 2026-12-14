@@ -1,9 +1,9 @@
-# 06 — Conquête : les Tours de Bab El et leur chronique
+# 06 — Conquête : les Tours de Bab El et leur histoire
 
 > **État actuel — décembre 2026.** Le parcours solo s’intitule **Conquête**.
-> Il contient **12 tours et 55 étages**. La chronique **« L’Atlas des douze
-> seuils »** est intégrée à l’écran Conquête : il n’existe plus d’entrée ni
-> d’écran autonome pour l’ancienne campagne **« La Dernière Liste »**.
+> Il contient **12 tours et 55 étages**. L’histoire **« Les routes de Veyra »**
+> est intégrée à l’écran Conquête : il n’existe plus d’entrée ni d’écran
+> autonome pour l’ancienne campagne **« La Dernière Liste »**.
 > Le nom de ce fichier est conservé pour ne pas casser les liens historiques.
 > Son ancien scénario reste archivé dans
 > [`10-scenario-la-derniere-liste.md`](10-scenario-la-derniere-liste.md).
@@ -49,35 +49,35 @@ Une victoire enregistre uniquement l’étage déblayé et ses récompenses usue
 Elle ne marque pas automatiquement une scène lue. La chronique a sa propre
 progression ; une lecture n’accorde ni victoire ni avantage de combat.
 
-## La chronique intégrée : « L’Atlas des douze seuils »
+## L’histoire intégrée : « Les routes de Veyra »
 
-Le nouveau récit se déroule dans **Les Marches de Veyra**. L’Atlas suit la
-Dérive des routes entre douze terres et la manière dont leurs gardiens choisissent
-de se relier sans se confondre. Son contenu est défini dans
+Le récit se passe à **Veyra**, un monde de douze terres. Les routes changent de
+place et isolent les habitants. Le joueur découvre que le Sablier déplace les
+routes pour empêcher les terres de se heurter, mais qu’il ferme aussi les chemins
+sûrs. L’Oublié a caché la clé de la machine ; à la fin, le joueur choisit avec
+les dirigeants entre ouvrir des routes sûres ou garder les frontières tout en
+partageant les alertes et l’aide. Le texte complet est défini dans
 `src/games/rpgConqueteRecit.js` :
 
-- **24 fragments**, à l’entrée et au sommet de chacune des douze tours ; le
-  dernier fragment contient le choix de dénouement ;
-- une entrée se révèle quand la tour est ouverte ; le fragment de sommet attend
-  que tous ses étages soient conquis ;
-- les deux dénouements sont **« Relier les seuils »** et
-  **« Préserver les seuils »**. Le choix change l’épilogue, pas les tours,
+- **24 scènes**, une au début et une au sommet de chacune des douze tours ; la
+  dernière scène propose le choix de la fin ;
+- une première scène apparaît quand la tour est ouverte ; la scène du sommet
+  apparaît après la victoire dans tous ses combats ;
+- les deux fins sont **« Ouvrir les routes »** et
+  **« Garder les routes fermées »**. Le choix change la fin, pas les tours,
   adversaires, decks, récompenses ou règles ;
-- les fragments déjà retrouvés se relisent dans le journal de l’Atlas. On peut
-  aussi poursuivre la Conquête sans lire un fragment : le récit ne verrouille
-  pas les combats au-delà des conditions de tour déjà en place.
+- les scènes déjà lues peuvent être relues dans le journal. On peut aussi
+  poursuivre la Conquête sans lire l’histoire : elle ne verrouille pas les
+  combats au-delà des conditions de tour déjà en place.
 
-`RpgConqueteRecit.jsx` reste intégré à l’écran `tours`, mais l’ouverture d’une
-scène lance maintenant un lecteur immersif plein écran : chaque scène privilégie
-le portrait du personnage associé à son étage lorsqu’il existe, sinon l’illustration
-de sa tour ; certaines scènes disposent d’un visuel dédié. Le texte se révèle à la
-machine à écrire. L’écriture peut être immédiatement dévoilée, respecte la
-préférence de mouvement réduit, et ne conditionne jamais la sauvegarde au délai
-d’animation. `Échap` ou le bouton de fermeture ramènent à l’Atlas ; une relecture
-depuis le journal utilise le même lecteur sans modifier la progression. Les
-destinations historiques `histoire`, `recit`, `journal` et `bab-el` sont
-normalisées vers `tours` afin qu’un ancien lien ou une ancienne pile de
-navigation ouvre la Conquête.
+`RpgConqueteRecit.jsx` reste intégré à l’écran `tours`. Chaque scène s’ouvre
+dans un lecteur plein écran : il montre le portrait du personnage associé à
+l’étage lorsqu’il existe, sinon l’image de la tour. Le texte s’affiche lettre
+par lettre, ou peut être révélé immédiatement. L’animation respecte la
+préférence de mouvement réduit et ne retarde pas la sauvegarde. `Échap` ou le
+bouton de fermeture ramènent à la Conquête. Les anciennes destinations
+`histoire`, `recit`, `journal` et `bab-el` sont normalisées vers `tours` afin
+qu’un ancien lien ouvre la Conquête.
 
 ## Sauvegardes et migration sans perte
 
@@ -108,7 +108,7 @@ ils ne sont pas importés par le parcours Conquête.
 | `src/games/RpgDuelPage.jsx` | Entrée Conquête, écran des tours, lancement d’un duel neuf et fin d’étage |
 | `src/games/RpgConqueteCarte.jsx` | Carte interactive et ouverture des tours |
 | `src/games/rpgConqueteRecit.js` | Scènes, disponibilité, normalisation et choix de fin |
-| `src/games/RpgConqueteRecit.jsx` | Chronique/journal intégré à la Conquête |
+| `src/games/RpgConqueteRecit.jsx` | Histoire/journal intégré à la Conquête |
 | `src/games/rpgStory.js` | Progression, sauvegardes v3 et compatibilité v2/v1 |
 | `src/games/useRpgStory.js` | Mutations locales et synchronisation distante |
 | `src/games/rpgNavigationBack.js` | Alias des anciens écrans vers `tours` |
@@ -124,6 +124,6 @@ node --test tests/rpg-story-narrative.test.js tests/progression-scope.test.js
 npm run build
 ```
 
-Les vérifications doivent confirmer les 24 fragments, les 55 identifiants
+Les vérifications doivent confirmer les 24 scènes, les 55 identifiants
 d’étage, la séparation entre victoire et lecture, la conservation de l’archive
 v2/v1 et l’absence de toute entrée autonome vers « La Dernière Liste ».

@@ -7,6 +7,7 @@ import {
   RPG_CONQUETE_RECIT_SCENES,
   RPG_CONQUETE_RECIT_TITRE,
   RPG_CONQUETE_RECIT_MONDE,
+  RPG_CONQUETE_RECIT_PROMESSE,
   conqueteSceneEstDisponible,
   lireSceneConquete,
   normaliserRecitConquete,
@@ -51,8 +52,8 @@ function finirTour(progression, tourId) {
 
 test('le récit neuf garde l’Atlas solo : 12 tours, 55 étages et 24 fragments aux entrées et sommets', () => {
   assert.equal(RPG_CONQUETE_RECIT_ID, 'atlas-des-douze-seuils');
-  assert.equal(RPG_CONQUETE_RECIT_TITRE, 'L’Atlas des douze seuils');
-  assert.equal(RPG_CONQUETE_RECIT_MONDE, 'Les Marches de Veyra');
+  assert.equal(RPG_CONQUETE_RECIT_TITRE, 'Les routes de Veyra');
+  assert.equal(RPG_CONQUETE_RECIT_MONDE, 'Veyra');
   assert.equal(RPG_STORY_TOURS.length, 12);
   assert.equal(tousLesEtages().length, 55);
   assert.equal(RPG_CONQUETE_RECIT_SCENES.length, 24);
@@ -72,6 +73,17 @@ test('le récit neuf garde l’Atlas solo : 12 tours, 55 étages et 24 fragments
   assert.equal(RPG_CONQUETE_RECIT_FINS.length, 2);
   assert.deepEqual(RPG_CONQUETE_RECIT_FINS.map((fin) => fin.id), ['relier', 'preserver']);
   assert.ok(RPG_CONQUETE_RECIT_SCENES.at(-1).choixFinal);
+});
+
+test('l’histoire explique simplement le problème, sa cause et les deux choix', () => {
+  assert.match(RPG_CONQUETE_RECIT_PROMESSE, /routes bougent.*douze terres s’isolent/);
+  assert.match(RPG_CONQUETE_RECIT_SCENES[0].narration, /On appelle cela la Dérive/);
+  const cause = RPG_CONQUETE_RECIT_SCENES.find((scene) => scene.id === 'atlas-10-sommet');
+  assert.match(cause.narration, /le Sablier explique son travail/);
+  assert.match(cause.narration, /ne sait pas reconnaître une route sûre/);
+  assert.deepEqual(RPG_CONQUETE_RECIT_FINS.map((fin) => fin.titre), [
+    'Ouvrir les routes', 'Garder les routes fermées',
+  ]);
 });
 
 test('une entrée attend l’ouverture de sa tour, un sommet attend sa conquête complète', () => {
