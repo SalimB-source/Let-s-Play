@@ -80,11 +80,8 @@
   border-top: 1px solid rgba(230, 193, 123, .28);
   background: linear-gradient(180deg, rgba(8, 7, 10, .08), rgba(5, 5, 8, .76));
 }
-.rpg-battle.rpg-battle--touch[data-scene="duel"] .rpg-hand-dock .rpg-hand__card:not(.rpg-card-flight) {
+.rpg-battle.rpg-battle--touch[data-scene="duel"] .rpg-hand-dock .rpg-hand__card:not(.rpg-card-flight):not(.is-playable) {
   filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .48));
-}
-.rpg-battle.rpg-battle--touch[data-scene="duel"] .rpg-hand-dock .rpg-hand__card.is-playable {
-  filter: none;
 }
 @media (orientation: landscape) {
   .rpg-battle.rpg-battle--touch[data-scene="duel"] .card-table > .rpg-wizard-plate--ennemi {
