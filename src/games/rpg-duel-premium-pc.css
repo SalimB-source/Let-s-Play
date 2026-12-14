@@ -461,3 +461,18 @@
     --rpg-identite-left: clamp(46px, 3.7vw, 56px);
   }
 }
+
+/* Coffre et montant : fond plus dense pour garder le texte lisible sur le
+   décor du plateau. Le traitement reste limité au HUD du duel sur PC. */
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .card-table[class] > .rpg-wizard-plate > .rpg-gold-counter {
+    border: 1px solid rgba(224, 184, 111, .58);
+    border-radius: 7px;
+    background: linear-gradient(135deg, rgba(7, 7, 8, .97), rgba(25, 17, 10, .97));
+    box-shadow:
+      0 3px 10px rgba(0, 0, 0, .48),
+      inset 0 1px rgba(255, 230, 183, .13),
+      inset 0 -1px rgba(0, 0, 0, .62);
+  }
+}
