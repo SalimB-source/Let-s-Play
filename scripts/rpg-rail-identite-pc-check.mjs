@@ -39,8 +39,17 @@ try {
         const el = table.querySelector(`.rpg-wizard-plate--${camp}`);
         const panel = el.getBoundingClientRect();
         const avatar = rect('.rpg-wizard-plate__avatar', el), or = rect('.rpg-gold-counter', el), pv = rect('.rpg-wizard-plate__pv', el);
+        const nom = rect('.rpg-wizard-plate__profile-name, .rpg-wizard-plate__enemy-name', el);
         const dedans = (r) => r.left >= panel.left && r.right <= panel.right + 1 && r.top >= panel.top && r.bottom <= panel.bottom + 1;
-        return { carre: Math.abs(avatar.width - avatar.height) < 1, rayon: parseFloat(getComputedStyle(el.querySelector('.rpg-wizard-plate__avatar img')).borderRadius), dedans: [avatar, or, pv].every(dedans), sansChevauchement: !overlap(avatar, or) && !overlap(avatar, pv) && !overlap(or, pv) };
+        return {
+          carre: Math.abs(avatar.width - avatar.height) < 1,
+          rayon: parseFloat(getComputedStyle(el.querySelector('.rpg-wizard-plate__avatar img')).borderRadius),
+          dedans: [avatar, or, pv, nom].every(dedans),
+          sansChevauchement: !overlap(avatar, or) && !overlap(avatar, pv) && !overlap(or, pv)
+            && !overlap(nom, avatar) && !overlap(nom, or) && !overlap(nom, pv),
+          nomAvantCoffre: camp !== 'ennemi' || nom.bottom <= or.top + 1,
+          coffreAvantVie: or.bottom <= pv.top + 1,
+        };
       });
       const cartesMain = [...table.querySelectorAll('.rpg-hand__card')].map((el) => el.getBoundingClientRect());
       return {
