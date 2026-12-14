@@ -5110,8 +5110,11 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
   const [confirmation, setConfirmation] = useState(null);
   // Mode Tours (Conquête) : galerie puis détail d'une tour sélectionnée.
   const [tourLibreOuverteId, setTourLibreOuverteId] = useState(null);
-  const [cartePleinEcran, setCartePleinEcran] = useState(true);
-  useEffect(() => { if (screen === 'tours') setCartePleinEcran(true); }, [screen]);
+  // L'Atlas reste réduit dans la galerie : en plein écran il recouvrirait la
+  // chronique placée juste au-dessus. Le joueur peut l'agrandir explicitement;
+  // chaque retour à la galerie rétablit la chronique et sa commande de lecture.
+  const [cartePleinEcran, setCartePleinEcran] = useState(false);
+  useLayoutEffect(() => { if (screen === 'tours') setCartePleinEcran(false); }, [screen]);
   // La carte mémorise seulement l'ouverture effective d'une tour, jamais
   // sa simple consultation. Aucun identifiant de progression ne change.
   const [derniereTour, setDerniereTour] = useState(lireDerniereTour);
@@ -5701,7 +5704,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
             <RpgConqueteRecit progression={progressionHistoire} onLireScene={onLireSceneConquete} sauvegardeOk={sauvegardeHistoireOk} />
             {tourLibreOuverteId ? (
               <div className="rpg-story__detail">
-                <button type="button" className="rpg-story__back" onClick={() => { play('menu'); setTourLibreOuverteId(null); }}>
+                <button type="button" className="rpg-story__back" onClick={() => { play('menu'); setTourLibreOuverteId(null); setCartePleinEcran(false); }}>
                   <span aria-hidden="true">←</span> Retour aux tours
                 </button>
                 {(() => {

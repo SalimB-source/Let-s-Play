@@ -266,6 +266,13 @@ export default function RpgConqueteRecit({ progression, onLireScene, sauvegardeO
   const [journalOuvert, setJournalOuvert] = useState(false);
   const focusRetourRef = useRef(null);
   const titreChroniqueRef = useRef(null);
+  const chroniqueRef = useRef(null);
+  // Le Sablier peut être en plein écran natif sur `.rpg-battle`. Un portail
+  // posé sur body resterait derrière cet élément et le lecteur semblerait ne
+  // pas s’ouvrir : ancrer la scène dans la coque si elle existe.
+  const hotePortail = typeof document === 'undefined'
+    ? null
+    : chroniqueRef.current?.closest?.('.rpg-battle') ?? document.body;
   const ouvertePrecedenteRef = useRef(null);
   const resume = resumeRecitConquete(progression);
   const recit = progression?.recitConquete ?? { scenesVues: [], choixFin: null };
@@ -305,7 +312,7 @@ export default function RpgConqueteRecit({ progression, onLireScene, sauvegardeO
 
   return (
     <>
-      <section className="rpg-conquete-chronique" aria-labelledby="rpg-conquete-chronique-titre"
+      <section ref={chroniqueRef} className="rpg-conquete-chronique" aria-labelledby="rpg-conquete-chronique-titre"
         data-conquete-chronique aria-hidden={ouverteId ? 'true' : undefined} inert={ouverteId ? true : undefined}>
         <header className="rpg-conquete-chronique__entete">
           <div>
@@ -362,7 +369,7 @@ export default function RpgConqueteRecit({ progression, onLireScene, sauvegardeO
         </details>
       </section>
 
-      {sceneOuverte && typeof document !== 'undefined' && createPortal(
+      {sceneOuverte && hotePortail && createPortal(
         <LecteurFragmentConquete
           key={sceneOuverte.id}
           scene={sceneOuverte}
@@ -374,7 +381,7 @@ export default function RpgConqueteRecit({ progression, onLireScene, sauvegardeO
           onLire={lire}
           onChoisirFin={lire}
         />,
-        document.body,
+        hotePortail,
       )}
     </>
   );
