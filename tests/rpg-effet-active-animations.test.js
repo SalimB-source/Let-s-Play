@@ -115,7 +115,7 @@ test('Eau — le Léviathan renvoie sa cible dans le tourbillon', () => {
 test('Sable — Salem projette Le Sondeur sur une seule cible, sans soin allié', () => {
   const d = duel(); d.premierTour = false;
   for (const camp of ['joueur', 'sorcier']) d[camp].or = 100;
-  const salem = poser(d, 'joueur', 'salem');
+  const salem = poser(d, 'joueur', 'salem'); salem.niveauEvolution = 3;
   const dune = poser(d, 'joueur', 'dune-marchante'); dune.pv = 2;
   const adverse = poser(d, 'sorcier', 'chien-du-guet'); d.tour = 'joueur';
   Object.assign(adverse, { pv: 5, pvMax: 5, def: 5 });

@@ -29,8 +29,15 @@ test('Salem : illustrations et niveaux corrects sur les fiches et plateaux Duel/
         assert.ok([...dom.window.document.images].some(img => img.src.includes(`/cards/${art}.jpg`)));
         const texte = dom.window.document.body.textContent;
         assert.match(texte, /Le Sondeur/);
-        assert.match(texte, /3 dégâts/);
-        assert.match(texte, /étourdit/);
+        const activation = dom.window.document.querySelector('.rpg-hover-card-preview__activation');
+        if (niveauEvolution === 3) {
+          assert.ok(activation);
+          assert.match(activation.textContent, /3 dégâts/);
+          assert.match(activation.textContent, /étourdit/);
+        } else {
+          assert.equal(activation, null);
+          assert.doesNotMatch(texte, /3 dégâts|étourdit/);
+        }
         assert.doesNotMatch(texte, /Attaque ciblée|soigne chacune/);
       } finally { dom.window.close(); }
     }

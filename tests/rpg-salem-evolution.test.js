@@ -46,9 +46,12 @@ test('Salem : coût 2, trois formes, trois peintures et capacités conservées',
  for(const niveauEvolution of [1,2,3]) {
   const e={carteId:ID,niveauEvolution},fiche=rpgCarteEvolution(c,e);
   assert.equal(fiche.cost,2);assert.equal(fiche.rapidite,true);assert.equal(Boolean(fiche.coupRapide),false);
-  assert.equal(fiche.activation,c.activation);
-  assert.equal(fiche.activation.uneFoisParMatch,true);
-  assert.deepEqual(fiche.activation.effet,{type:'degats',cible:'creature',amount:3,adversaireSeulement:true,etourdissement:true});
+  if (niveauEvolution < 3) assert.equal(fiche.activation,null);
+  else {
+   assert.equal(fiche.activation,c.activation);assert.equal(fiche.activation.niveauMinimum,3);
+   assert.equal(fiche.activation.uneFoisParMatch,true);
+   assert.deepEqual(fiche.activation.effet,{type:'degats',cible:'creature',amount:3,adversaireSeulement:true,etourdissement:true});
+  }
   assert.equal(cardArtSurTable(e).src,cardArtEntite(e));urls.push(cardArtEntite(e));
   images.push(readFileSync(`public/cards/${fiche.art}.jpg`).toString('base64'));
  }
@@ -77,11 +80,15 @@ for(const moba of [false,true]) for(const side of ['joueur','sorcier']) {
   assert.equal(saved[side].creatures.length,1,'pas d’invocation copiée de Tarek');
   if(moba) assert.ok(rpgMobaPlacementCoherent(saved));
  });
- test(`${titre} : Le Sondeur fonctionne au N2 et n’est pas réarmé au N3`,()=>{
+ test(`${titre} : Le Sondeur se débloque au N3 seulement et ne se réarme pas`,()=>{
   const d=partie(moba),n=poser(d,side);
   const allie=poser(d,side,'chien-du-guet',3),ennemi=poser(d,autre(side),'chien-du-guet',0);
   Object.assign(ennemi,{pv:8,pvMax:8,def:8});
+  n.malInvocation=false;
+  assert.equal(rpgPeutActiverCapacite(d,side,n.id),false,'aucun effet au N1');
   cycle(d,side);assert.equal(n.niveauEvolution,2);
+  assert.equal(rpgPeutActiverCapacite(d,side,n.id),false,'aucun effet au N2');
+  cycle(d,side);assert.equal(n.niveauEvolution,3);
   rpgBlesserCreature(d,side,n.id,1);rpgBlesserCreature(d,side,allie.id,1);
   assert.equal(rpgPeutActiverCapacite(d,side,n.id),true);
   const hp=moba?d.moba.lanes.map(l=>({...l.hp})):[d.joueur.pv,d.sorcier.pv];
@@ -91,7 +98,7 @@ for(const moba of [false,true]) for(const side of ['joueur','sorcier']) {
    const r=(moba?rpgMobaPasserEffetCreature:rpgResoudreEffetCreatureEnAttente)(d,autre(side));
    assert.ok(r.ok,JSON.stringify(r));
   }
-  assert.equal(ennemi.pv,5);assert.ok(ennemi.etourdissementToursRestants>0);assert.equal(allie.pv,1);assert.equal(n.pv,2);
+  assert.equal(ennemi.pv,5);assert.ok(ennemi.etourdissementToursRestants>0);assert.equal(allie.pv,1);assert.equal(n.pv,3);
   assert.deepEqual(moba?d.moba.lanes.map(l=>({...l.hp})):[d.joueur.pv,d.sorcier.pv],hp);
   assert.equal(n.activationUtiliseeMatch,true);
   cycle(d,side);assert.equal(n.niveauEvolution,3);
