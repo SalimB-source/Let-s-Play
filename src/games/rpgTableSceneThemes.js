@@ -59,12 +59,15 @@ const base = Object.freeze({
   // objets, c'est la peinture du plateau (`fichier`) qui sert de plan.
   plaque: null,
   objets: Object.freeze([]),
+  // Reliefs verticaux ajoutés au-dessus de la peinture, sans remplacer sa texture.
+  reliefs: Object.freeze([]),
 });
 
 const theme = (overrides) => Object.freeze({
   ...base,
   ...overrides,
   objets: Object.freeze((overrides.objets ?? []).map((objet) => Object.freeze(objet))),
+  reliefs: Object.freeze((overrides.reliefs ?? []).map((objet) => Object.freeze(objet))),
 });
 
 /**
@@ -319,7 +322,13 @@ export const RPG_TABLE_SCENE_THEMES = Object.freeze({
       light({ color: '#b782ff', intensity: 2.6, x: 0.55, y: -0.45, orbit: 0.45, orbitHz: -0.022, pulse: 0.3, pulseHz: 0.1 }),
     ],
     particles: motes({ count: 70, color: '#f4fbff', size: 0.03, opacity: 0.75, additive: true, vx: 0.02, vy: -0.05, sway: 0.2, swayHz: 0.25, z: 1 }),
-    // Nouvelle peinture complète : aucun ancien accessoire ni ancienne plaque 3D superposé.
+    // Premier plateau pilote : reliefs verticaux sur la bordure nord.
+    // La peinture reste intacte ; la glace centrale et l'anneau de jeu restent libres.
+    reliefs: [
+      { kind: 'chaine-montagne', u: 0.5, v: 0.035, size: 0.34, angle: 0 },
+      { kind: 'foret-sapins-3d', u: 0.19, v: 0.075, size: 0.2, angle: 0 },
+      { kind: 'foret-sapins-3d', u: 0.82, v: 0.075, size: 0.2, angle: 0 },
+    ],
     overlay: null,
   }),
 });
