@@ -135,6 +135,7 @@ import './rpg-main-eventail-mobile.css';
 import './rpg-main-eventail-pc.css';
 import './rpg-rail-identite-pc.css';
 import './rpg-duel-premium-pc.css';
+import './rpg-duel-plateau-pc.css';
 import { ManaCost, RpgGoldCounter, rpgCoutCarteAffiche } from './RpgOr.jsx';
 import RpgZonesMobile from './RpgZonesMobile.jsx';
 import RpgCardPileStack from './RpgCardPileStack.jsx';
