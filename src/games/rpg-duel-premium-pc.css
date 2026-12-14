@@ -54,18 +54,8 @@
     font-weight: 700;
   }
 
-  /* Zone de combat : matérialiser les lignes sans masquer le décor du sable. */
-  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-terrains,
-  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-row {
-    border: 1px solid rgba(230,190,124,.2);
-    border-radius: 12px;
-    background: linear-gradient(180deg, rgba(24,17,12,.15), rgba(15,12,11,.28));
-    box-shadow: inset 0 0 26px rgba(8,6,5,.16), 0 5px 18px rgba(0,0,0,.12);
-  }
-  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-creature-slot.is-empty {
-    border-color: rgba(232,199,145,.22);
-    background: rgba(22,16,12,.17);
-  }
+  /* Le plateau conserve son illustration sans panneau sombre ajouté.
+     Les emplacements vides gardent leur propre contour plus bas. */
 
   /* Tour et commandes : une seule famille de matériaux et de contrastes. */
   .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-turn-indicator {
