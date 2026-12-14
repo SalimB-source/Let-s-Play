@@ -159,3 +159,56 @@
     animation: none;
   }
 }
+
+
+/* Ciblage PC : séparer visuellement la carte choisie de ses cibles.
+   On renforce les couleurs déjà utilisées par le jeu, sans créer de nouvel état. */
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch)
+    .rpg-hand-dock .rpg-hand__card.is-targeting:not(.rpg-card-flight) {
+    outline: 3px solid #f3d49e;
+    outline-offset: 4px;
+    box-shadow:
+      0 0 0 2px rgba(18, 13, 9, .94),
+      0 0 0 5px rgba(243, 212, 158, .34),
+      0 0 22px rgba(232, 186, 103, .38),
+      0 14px 26px rgba(0, 0, 0, .5);
+  }
+
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch)
+    .card-row .rpg-card.is-ciblable {
+    outline-offset: 4px;
+    box-shadow:
+      0 0 0 2px rgba(8, 24, 26, .94),
+      0 0 0 5px rgba(114, 230, 208, .38),
+      0 0 26px rgba(91, 240, 218, .62),
+      0 12px 28px rgba(0, 0, 0, .72);
+  }
+
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch)
+    .card-row .rpg-card.is-blocking {
+    outline-offset: 4px;
+    box-shadow:
+      0 0 0 2px rgba(8, 24, 26, .94),
+      0 0 0 5px rgba(114, 230, 208, .3),
+      0 0 22px rgba(91, 240, 218, .48),
+      0 12px 28px rgba(0, 0, 0, .72);
+  }
+
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch)
+    .card-row .rpg-card:is(.is-spell-target, .is-coup-rapide-cible) {
+    outline-offset: 4px;
+    box-shadow:
+      0 0 0 2px rgba(35, 10, 10, .94),
+      0 0 0 5px rgba(255, 83, 76, .34),
+      0 0 25px rgba(239, 49, 43, .58),
+      0 12px 28px rgba(0, 0, 0, .72);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch)
+    .rpg-hand-dock .rpg-hand__card.is-targeting:not(.rpg-card-flight) {
+    transition: none;
+  }
+}
