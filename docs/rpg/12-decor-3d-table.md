@@ -41,6 +41,16 @@ la salle du trône, deux braseros chauds vacillent aux angles, l'albâtre polis
 renvoie l'or des incrustations et la poussière flotte, sous un voile d'ombre
 léger.
 
+## Reliefs verticaux
+
+Les thèmes peuvent aussi déclarer des `reliefs` : des volumes verticaux ajoutés
+au-dessus de la peinture, sans remplacer celle-ci et sans exiger une plaque
+retouchée. Ils utilisent le même cadrage et le même budget que les accessoires
+3D. Le premier pilote est celui des **Îles Célestes** : une chaîne de sommets
+rocheux enneigés et deux petits groupes de sapins sur la bordure nord. Le lac et
+l'anneau central restent dégagés. Les reliefs sont désactivés au même palier de
+dégradation que les autres objets 3D.
+
 ## Objets 3D posés sur le plateau
 
 Certains objets peints du plateau sont reconstruits en vrais objets 3D
