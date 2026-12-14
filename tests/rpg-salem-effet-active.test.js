@@ -1,125 +1,137 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { rpgCiblesIndividuellesClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 import { cardById } from '../src/games/rpgCards.js';
 import { texteActivation } from '../src/games/rpgActivationTexte.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgActiverCapacite, rpgCiblesActivationLegales, rpgMulligan, rpgDemarrerManaEssai, rpgResoudreEffetCreatureEnAttente, rpgActiverEffetReponse, rpgBlesserCreature } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgJouerCreature, rpgActiverCapacite, rpgPeutActiverCapacite, rpgCiblesActivationLegales, rpgResoudreEffetCreatureEnAttente, rpgActiverEffetReponse, rpgBlesserCreature, rpgPeutAttaquer, rpgFinDeTour } from '../src/games/rpgDuel.js';
 import { choisirActivationIA } from '../src/games/rpgAI.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaChoixActivation, rpgMobaActiverCapacite, rpgMobaPlacementCoherent, rpgMobaPasserEffetCreature } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaChoixActivation, rpgMobaCiblesAttaque, rpgMobaActiverCapacite, rpgMobaPlacementCoherent, rpgMobaPasserEffetCreature } from '../src/games/rpgMobaLocal.js';
 import { mobaRetirer } from '../src/games/rpgMoba.js';
 import { rpgMobaChoisirActivationIA } from '../src/games/rpgMobaAI.js';
 
-function duel(pvp = false) {
-  const d = rpgNouveauDuel({ pvp, rng: () => .9 }); d.premierTour = false; d.numeroTour = 10;
-  d.mulliganFait = { joueur: true, sorcier: true };
-  for (const c of ['joueur', 'sorcier']) d[c].mana = { braise: 30, eau: 30, sable: 30, neige: 30, tenebres: 30 };
-  const poser = (c, id) => { d.tour = c; d[c].main = [id]; d[c].invocationNormaleJouee = false; const r = rpgJouerCreature(d, c, id); assert.ok(r.ok, JSON.stringify(r)); return r.entite; };
-  return { d, poser };
-}
-function conquete() {
-  const deck = Array(30).fill('chien-du-guet');
-  const d = rpgMobaNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, rng: () => .9 });
-  rpgMulligan(d, 'joueur', []); rpgMulligan(d, 'sorcier', []); rpgDemarrerManaEssai(d); d.premierTour = false; d.numeroTour = 10;
-  for (const c of ['joueur', 'sorcier']) d[c].mana = { braise: 30, eau: 30, sable: 30, neige: 30, tenebres: 30 };
-  const poser = (c, id, lane, slot = 0) => {
-    d.tour = c; d[c].main = [id]; d.moba.creaturesJouees[c] = false;
-    if (d.moba.creaturesJoueesLignes) d.moba.creaturesJoueesLignes[c] = [];
-    const r = rpgMobaJouerCreature(d, c, id, lane, slot); assert.ok(r.ok, JSON.stringify(r)); return r.entite;
+const autre = cote => cote === 'joueur' ? 'sorcier' : 'joueur';
+function scene(mode = 'Duel', cote = 'joueur') {
+  const moba = mode === 'Conquête';
+  const d = (moba ? rpgMobaNouveauDuel : rpgNouveauDuel)({ joueurDeck: [], sorcierDeck: [], joueurCouleurs: ['sable'], sorcierCouleurs: ['sable'], modeMana: 'essai', lignes: !moba, pvp: mode === 'PvP', rng: () => .99 });
+  Object.assign(d, { premierTour: false, numeroTour: 10, manaEssaiDemarre: true, phase: 'principale', mulliganFait: { joueur: true, sorcier: true } });
+  for (const camp of ['joueur', 'sorcier']) Object.assign(d[camp], { main: [], or: 100, manaChoixEnAttente: null });
+  const poser = (camp, id, emplacement) => {
+    d.tour = camp; Object.assign(d[camp], { main: [id], invocationNormaleJouee: false });
+    if (moba) d.moba.creaturesJouees[camp] = false;
+    const r = moba ? rpgMobaJouerCreature(d, camp, id, emplacement === 0 ? 'left' : 'right', 0)
+      : rpgJouerCreature(d, camp, id, null, { emplacement });
+    assert.ok(r.ok, JSON.stringify(r));
+    Object.assign(r.entite, { malInvocation: false, ready: true });
+    return r.entite;
   };
-  return { d, poser };
+  const salem = poser(cote, 'salem', 0), allie = poser(cote, 'chien-du-guet', 3);
+  const cible = poser(autre(cote), 'chien-du-guet', 3), voisin = poser(autre(cote), 'chien-du-guet', 0);
+  Object.assign(cible, { pv: 8, pvMax: 8, def: 8 });
+  allie.pv = 1; d.tour = cote;
+  const activer = (id = cible.id, options = {}) => moba
+    ? rpgMobaActiverCapacite(d, cote, salem.id, { cibleId: id, ...options })
+    : mode === 'PvP' ? rpgPvpAppliquer(d, cote, { type: 'activer', capacite: true, entiteId: salem.id, cibleId: id })
+      : rpgActiverCapacite(d, cote, salem.id, id, options);
+  return { d, salem, cible, allie, voisin, activer };
 }
 
-test('la carte annonce une vague ennemie et un soin allié sans cible', () => {
+test('Salem perd Attaque ciblée et annonce 3 dégâts avec étourdissement sans soin de zone', () => {
   const c = cardById('salem');
-  assert.equal(c.activation.cible, 'aucune'); assert.equal(c.activation.effet.amount, 1); assert.equal(c.activation.effet.soinAllies, 1);
-  assert.match(texteActivation(c), /1 dégât à chaque créature adverse.*chacune de vos créatures de 1 PV/);
+  assert.equal(Boolean(c.coupRapide), false); assert.doesNotMatch(c.text, /Attaque ciblée/);
+  assert.equal(c.cost, 2); assert.equal(c.rapidite, true);
+  assert.equal(c.activation.cible, 'creature');
+  assert.deepEqual(c.activation.effet, { type: 'degats', cible: 'creature', amount: 3, adversaireSeulement: true, etourdissement: true });
+  assert.match(texteActivation(c), /3 dégâts à une créature adverse ciblée.*étourdit/);
+  assert.doesNotMatch(texteActivation(c), /soigne|chaque créature/);
 });
 
-test('Duel : toutes les créatures adverses subissent 1 et toutes les alliées récupèrent 1', () => {
-  const { d, poser } = duel(); const salem = poser('joueur', 'salem'); const allie = poser('joueur', 'chien-du-guet');
-  const a = poser('sorcier', 'chien-du-guet'); const b = poser('sorcier', 'chien-du-guet');
-  d.tour = 'joueur'; salem.pv = 2; allie.pv = 1; const points = [d.joueur.pv, d.sorcier.pv];
-  assert.equal(rpgCiblesActivationLegales(d, 'joueur', salem.id), null);
-  assert.ok(rpgActiverCapacite(d, 'joueur', salem.id, null).ok);
-  assert.equal(a.pv, 1); assert.equal(b.pv, 1); assert.equal(salem.pv, 3); assert.equal(allie.pv, 2);
-  assert.deepEqual([d.joueur.pv, d.sorcier.pv], points); assert.equal(salem.activationUtiliseeMatch, true);
-  assert.equal(rpgActiverCapacite(d, 'joueur', salem.id, null).raison, 'deja-activee');
+for (const mode of ['Duel', 'PvP', 'Conquête']) for (const cote of ['joueur', 'sorcier']) {
+  const titre = `${mode}, ${cote}`;
+  test(`${titre} : une seule créature adverse subit 3 dégâts et est étourdie, sans soin allié`, () => {
+    const { d, salem, cible, allie, voisin, activer } = scene(mode, cote);
+    const hp = d.moba ? d.moba.lanes.map(l => ({ ...l.hp })) : [d.joueur.pv, d.sorcier.pv];
+    const choix = d.moba ? rpgMobaChoixActivation(d, cote, salem.id).map(c => c.cibleId) : rpgCiblesActivationLegales(d, cote, salem.id);
+    assert.deepEqual(new Set(choix), new Set([cible.id, voisin.id]), 'une cible adverse quelconque, même dans une autre colonne/voie');
+    assert.ok(activer().ok);
+    assert.equal(cible.pv, 5); assert.ok(cible.etourdissementToursRestants > 0); assert.equal(rpgPeutAttaquer(cible), false);
+    assert.equal(voisin.pv, 2); assert.equal(allie.pv, 1); assert.equal(salem.pv, 2);
+    assert.equal(salem.activationUtiliseeMatch, true);
+    assert.equal(rpgPeutActiverCapacite(d, cote, salem.id), false);
+    assert.deepEqual(d.moba ? d.moba.lanes.map(l => l.hp) : [d.joueur.pv, d.sorcier.pv], hp);
+    if (d.moba) assert.ok(rpgMobaPlacementCoherent(d));
+  });
+  test(`${titre} : son attaque ordinaire est de mêlée, son effet reste ciblé à distance`, () => {
+    const { d, salem, cible, voisin } = scene(mode, cote);
+    assert.equal(Boolean(salem.coupRapide), false); assert.equal(Boolean(salem.distance), false);
+    const cibles = d.moba ? rpgMobaCiblesAttaque(d, cote, salem.id).cibles : rpgCiblesIndividuellesClassique(d, cote, salem.id).cibles;
+    assert.ok(cibles.includes(voisin.id)); assert.ok(!cibles.includes(cible.id));
+    assert.ok(rpgCiblesActivationLegales(d, cote, salem.id).includes(cible.id));
+  });
+  test(`${titre} : refuse une absence de cible, un allié et le contrôleur`, () => {
+    for (const type of ['aucune', 'allie', 'controleur']) {
+      const { salem, cible, allie, activer } = scene(mode, cote);
+      const r = activer(type === 'aucune' ? null : type === 'allie' ? allie.id : autre(cote));
+      assert.equal(r.ok, false); assert.equal(cible.pv, 8); assert.equal(Boolean(salem.activationUtiliseeMatch), false);
+    }
+  });
+  test(`${titre} : le bouclier empêche les dégâts et l’étourdissement`, () => {
+    const { cible, activer } = scene(mode, cote); cible.bouclier = 1;
+    assert.ok(activer().ok); assert.equal(cible.pv, 8); assert.equal(cible.bouclier, 0);
+    assert.equal(cible.etourdissementToursRestants, 0);
+  });
+  test(`${titre} : une esquive annule aussi l’étourdissement`, () => {
+    const { cible, activer } = scene(mode, cote); cible.esquiveChance = 1; cible.esquiveBaseIncluse = true;
+    assert.ok(activer().ok); assert.equal(cible.pv, 8); assert.equal(cible.etourdissementToursRestants, 0);
+  });
+  test(`${titre} : une cible tuée est retirée du plateau`, () => {
+    const { d, cible, voisin, activer } = scene(mode, cote); cible.pv = 3;
+    assert.ok(activer().ok); assert.equal(d[autre(cote)].creatures.includes(cible), false); assert.equal(voisin.pv, 2);
+    if (d.moba) assert.ok(rpgMobaPlacementCoherent(d));
+  });
+  test(`${titre} : ne cible pas Infiltration ni les Sites et Structures`, () => {
+    const { d, salem, cible } = scene(mode, cote); cible.infiltration = true;
+    for (const [id, carteId] of [['site', 'source-de-bimini'], ['structure', 'echoppe-des-dinars']]) {
+      d[autre(cote)].creatures.push({ id, carteId, site: true, kind: 'site', pv: 5, pvMax: 5 });
+    }
+    const choix = rpgCiblesActivationLegales(d, cote, salem.id);
+    for (const id of [cible.id, 'site', 'structure']) assert.ok(!choix.includes(id));
+  });
+}
+
+test('Duel : l’étourdissement expire à la fin du prochain tour de la cible', () => {
+  const { d, cible, activer } = scene(); assert.ok(activer().ok);
+  rpgFinDeTour(d); assert.ok(cible.etourdissementToursRestants > 0);
+  rpgFinDeTour(d); assert.equal(cible.etourdissementToursRestants, 0);
 });
 
-test('Duel : parade, brûlure et maximum de soin restent respectés', () => {
-  const { d, poser } = duel(); const salem = poser('joueur', 'salem'); const allie = poser('joueur', 'chien-du-guet');
-  const a = poser('sorcier', 'chien-du-guet'); const b = poser('sorcier', 'chien-du-guet');
-  d.tour = 'joueur'; allie.pv = 1; allie.brulure = true; a.bouclier = 1;
-  assert.ok(rpgActiverCapacite(d, 'joueur', salem.id, null).ok);
-  assert.equal(a.pv, 2); assert.equal(a.bouclier, 0); assert.equal(b.pv, 1); assert.equal(allie.pv, 1); assert.equal(salem.pv, salem.pvMax);
-});
+for (const mode of ['Duel', 'Conquête']) {
+  test(`${mode} : la capacité annoncée reste ciblée si Salem disparaît pendant la réponse`, () => {
+    const { d, salem, cible, allie, voisin } = scene(mode);
+    d.pvp = true; voisin.carteId = 'vipere-de-verre';
+    const r = d.moba ? rpgMobaActiverCapacite(d, 'joueur', salem.id, { cibleId: cible.id, attendreReponse: true })
+      : rpgActiverCapacite(d, 'joueur', salem.id, cible.id, { attendreReponse: true });
+    assert.ok(r.effetEnAttente, JSON.stringify(r));
+    assert.ok(rpgBlesserCreature(d, 'joueur', salem.id, 99).ok);
+    if (d.moba) mobaRetirer(d.moba, 'joueur', salem.id);
+    assert.ok((d.moba ? rpgMobaPasserEffetCreature : rpgResoudreEffetCreatureEnAttente)(d, 'sorcier').ok);
+    assert.equal(cible.pv, 5); assert.ok(cible.etourdissementToursRestants > 0);
+    assert.equal(allie.pv, 1); assert.equal(voisin.pv, 2);
+    if (d.moba) assert.ok(rpgMobaPlacementCoherent(d));
+  });
+  test(`${mode} : l’IA choisit une cible ennemie pour Le Sondeur`, () => {
+    const { d, salem, cible, voisin } = scene(mode, 'sorcier');
+    const choix = d.moba ? rpgMobaChoisirActivationIA(d, 'sorcier') : choisirActivationIA(d, 'sorcier');
+    assert.equal(choix?.sourceId ?? choix?.entiteId, salem.id);
+    assert.ok([cible.id, voisin.id].includes(choix.choix?.cibleId ?? choix.cibleId));
+  });
+}
 
-test('Conquête : la vague et le soin concernent toutes les voies, sans toucher aux PV des voies', () => {
-  const { d, poser } = conquete(); const salem = poser('joueur', 'salem', 'left'); const allie = poser('joueur', 'chien-du-guet', 'right');
-  const a = poser('sorcier', 'chien-du-guet', 'left'); const b = poser('sorcier', 'chien-du-guet', 'right');
-  d.tour = 'joueur'; salem.pv = 2; allie.pv = 1; const hp = d.moba.lanes.map(l => ({ ...l.hp }));
-  assert.deepEqual(rpgMobaChoixActivation(d, 'joueur', salem.id), [{ cibleId: null }]);
-  const r = rpgMobaActiverCapacite(d, 'joueur', salem.id, { cibleId: null });
-  assert.ok(r.ok, JSON.stringify(r)); assert.equal(a.pv, 1); assert.equal(b.pv, 1); assert.equal(salem.pv, 3); assert.equal(allie.pv, 2);
-  assert.deepEqual(d.moba.lanes.map(l => l.hp), hp); assert.ok(rpgMobaPlacementCoherent(d));
-});
-
-test('PvP et IA : capacité sans cible, utilisable par les deux camps', () => {
-  let { d, poser } = duel(true); const salem = poser('joueur', 'salem'); const a = poser('sorcier', 'chien-du-guet'); d.tour = 'joueur';
-  assert.ok(rpgPvpAppliquer(d, 'joueur', { type: 'activer', capacite: true, entiteId: salem.id, cibleId: null }).ok); assert.equal(a.pv, 1);
-  ({ d, poser } = duel()); const s = poser('sorcier', 'salem'); const b = poser('joueur', 'chien-du-guet'); d.tour = 'sorcier';
-  assert.deepEqual(choisirActivationIA(d, 'sorcier'), { entiteId: s.id, cibleId: null }); assert.equal(b.pv, 2);
-  ({ d, poser } = conquete()); const sm = poser('sorcier', 'salem', 'right'); poser('joueur', 'chien-du-guet', 'left'); d.tour = 'sorcier';
-  assert.equal(rpgMobaChoisirActivationIA(d, 'sorcier')?.sourceId, sm.id);
-});
-
-test('la capacité annoncée reste entière si Salem disparaît pendant la réponse', () => {
-  const { d, poser } = duel(true); const salem = poser('joueur', 'salem'); const allie = poser('joueur', 'chien-du-guet');
-  const a = poser('sorcier', 'chien-du-guet'); allie.pv = 1;
-  d.sorcier.creatures.push({ id: 'reponse', carteId: 'vipere-de-verre', name: 'Vipère', pv: 3, pvMax: 3, ready: true }); d.tour = 'joueur';
-  assert.ok(rpgActiverCapacite(d, 'joueur', salem.id, null).effetEnAttente);
-  d.joueur.creatures = d.joueur.creatures.filter(e => e.id !== salem.id);
-  assert.ok(rpgResoudreEffetCreatureEnAttente(d, 'sorcier').ok);
-  assert.equal(a.pv, 1); assert.equal(allie.pv, 2);
-});
-
-test('la vague ignore les sites qui ne sont pas des créatures', () => {
-  const { d, poser } = duel(); const salem = poser('joueur', 'salem'); d.tour = 'joueur';
-  const ami = { id: 'site-ami', carteId: 'source-de-bimini', pv: 1, pvMax: 4, def: 4 };
-  const adverse = { id: 'site-adverse', carteId: 'source-de-bimini', pv: 3, pvMax: 4, def: 4 };
-  d.joueur.creatures.push(ami); d.sorcier.creatures.push(adverse);
-  assert.ok(rpgActiverCapacite(d, 'joueur', salem.id, null).ok);
-  assert.equal(ami.pv, 1); assert.equal(adverse.pv, 3);
-});
-
-test('Conquête : les créatures tuées quittent leurs cases et les autres voies sont soignées', () => {
-  const { d, poser } = conquete(); const salem = poser('joueur', 'salem', 'left');
-  const allie = poser('joueur', 'chien-du-guet', 'right'); allie.pv = 1;
-  const a = poser('sorcier', 'chien-du-guet', 'left'); const b = poser('sorcier', 'chien-du-guet', 'right');
-  a.pv = b.pv = 1; d.tour = 'joueur';
-  assert.ok(rpgMobaActiverCapacite(d, 'joueur', salem.id, { cibleId: null }).ok);
-  assert.equal(d.sorcier.creatures.includes(a), false); assert.equal(d.sorcier.creatures.includes(b), false);
-  assert.equal(allie.pv, 2); assert.ok(rpgMobaPlacementCoherent(d));
-});
-
-
-test('une réponse contre toute la capacité, sans dégâts ni soin', () => {
-  const { d, poser } = duel(true); const salem = poser('joueur', 'salem'); const allie = poser('joueur', 'chien-du-guet');
-  const ennemi = poser('sorcier', 'chien-du-guet'); allie.pv = 1;
-  d.sorcier.creatures.push({ id: 'reponse', carteId: 'vipere-de-verre', name: 'Vipère', pv: 3, pvMax: 3, ready: true }); d.tour = 'joueur';
-  assert.ok(rpgActiverCapacite(d, 'joueur', salem.id, null).effetEnAttente);
+test('une réponse contre tout Le Sondeur : ni dégâts ni étourdissement', () => {
+  const { d, salem, cible, allie } = scene('PvP');
+  d.sorcier.creatures.push({ id: 'reponse', carteId: 'vipere-de-verre', name: 'Vipère', pv: 3, pvMax: 3, ready: true });
+  assert.ok(rpgActiverCapacite(d, 'joueur', salem.id, cible.id, { attendreReponse: true }).effetEnAttente);
   assert.ok(rpgActiverEffetReponse(d, 'sorcier', 'reponse').ok);
-  assert.equal(ennemi.pv, 2); assert.equal(allie.pv, 1); assert.equal(salem.activationUtiliseeMatch, true);
-});
-
-test('Conquête : la vague reste globale si la source disparaît pendant la réponse', () => {
-  const { d, poser } = conquete(); const salem = poser('joueur', 'salem', 'left');
-  const allie = poser('joueur', 'chien-du-guet', 'right'); allie.pv = 1;
-  const reponse = poser('sorcier', 'chien-du-guet', 'left'); reponse.carteId = 'vipere-de-verre';
-  const ennemi = poser('sorcier', 'chien-du-guet', 'right'); d.tour = 'joueur';
-  assert.ok(rpgMobaActiverCapacite(d, 'joueur', salem.id, { cibleId: null }).effetEnAttente);
-  assert.ok(rpgBlesserCreature(d, 'joueur', salem.id, 99).ok);
-  mobaRetirer(d.moba, 'joueur', salem.id);
-  const passage = rpgMobaPasserEffetCreature(d, 'sorcier'); assert.ok(passage.ok, JSON.stringify(passage));
-  assert.equal(ennemi.pv, 1); assert.equal(allie.pv, 2); assert.ok(rpgMobaPlacementCoherent(d));
+  assert.equal(cible.pv, 8); assert.equal(cible.etourdissementToursRestants, 0); assert.equal(allie.pv, 1);
+  assert.equal(salem.activationUtiliseeMatch, true);
 });

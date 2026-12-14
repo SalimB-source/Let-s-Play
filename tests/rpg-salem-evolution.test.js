@@ -45,10 +45,10 @@ test('Salem : coût 2, trois formes, trois peintures et capacités conservées',
  const images=[],urls=[];
  for(const niveauEvolution of [1,2,3]) {
   const e={carteId:ID,niveauEvolution},fiche=rpgCarteEvolution(c,e);
-  assert.equal(fiche.cost,2);assert.equal(fiche.rapidite,true);assert.equal(fiche.coupRapide,true);
+  assert.equal(fiche.cost,2);assert.equal(fiche.rapidite,true);assert.equal(Boolean(fiche.coupRapide),false);
   assert.equal(fiche.activation,c.activation);
   assert.equal(fiche.activation.uneFoisParMatch,true);
-  assert.deepEqual(fiche.activation.effet,{type:'degats',cible:'toutes-creatures',amount:1,soinAllies:1,exclutSites:true});
+  assert.deepEqual(fiche.activation.effet,{type:'degats',cible:'creature',amount:3,adversaireSeulement:true,etourdissement:true});
   assert.equal(cardArtSurTable(e).src,cardArtEntite(e));urls.push(cardArtEntite(e));
   images.push(readFileSync(`public/cards/${fiche.art}.jpg`).toString('base64'));
  }
@@ -60,14 +60,14 @@ for(const moba of [false,true]) for(const side of ['joueur','sorcier']) {
  test(`${titre} : progression au tour propre, blessures et bonus conservés`,()=>{
   const d=partie(moba),n=poser(d,side);
   assert.deepEqual([n.niveauEvolution,n.atk,n.pv,n.pvMax],[1,1,2,2]);
-  assert.equal(rpgPeutAttaquer(n),true);assert.equal(n.coupRapide,true);
+  assert.equal(rpgPeutAttaquer(n),true);assert.equal(Boolean(n.coupRapide),false);
   assert.equal(rpgPeutActiverCapacite(d,side,n.id),false,'Rapidité ne permet pas l’activation à l’arrivée');
   rpgBlesserCreature(d,side,n.id,1);
   n.atk+=2;n.def+=2;n.pv+=2;n.pvMax+=2;
   finir(d);assert.equal(n.niveauEvolution,1);finir(d);
   assert.deepEqual([n.niveauEvolution,n.atk,n.pv,n.pvMax],[2,4,4,5]);
   cycle(d,side);assert.deepEqual([n.niveauEvolution,n.atk,n.pv,n.pvMax],[3,5,5,6]);
-  assert.equal(n.rapidite,true);assert.equal(n.coupRapide,true);
+  assert.equal(n.rapidite,true);assert.equal(Boolean(n.coupRapide),false);
   const vue=rpgPvpVue(d,autre(side));assert.equal(vue.sorcier.creatures.find(e=>e.id===n.id).niveauEvolution,3);
   const apercu=actualiserStatsApercu({id:n.id,carteId:ID,niveauEvolution:1},d);
   assert.equal(apercu.niveauEvolution,3);assert.equal(apercu.atk,n.atk);
@@ -80,22 +80,23 @@ for(const moba of [false,true]) for(const side of ['joueur','sorcier']) {
  test(`${titre} : Le Sondeur fonctionne au N2 et n’est pas réarmé au N3`,()=>{
   const d=partie(moba),n=poser(d,side);
   const allie=poser(d,side,'chien-du-guet',3),ennemi=poser(d,autre(side),'chien-du-guet',0);
+  Object.assign(ennemi,{pv:8,pvMax:8,def:8});
   cycle(d,side);assert.equal(n.niveauEvolution,2);
   rpgBlesserCreature(d,side,n.id,1);rpgBlesserCreature(d,side,allie.id,1);
   assert.equal(rpgPeutActiverCapacite(d,side,n.id),true);
   const hp=moba?d.moba.lanes.map(l=>({...l.hp})):[d.joueur.pv,d.sorcier.pv];
-  const r=moba?rpgMobaActiverCapacite(d,side,n.id,{cibleId:null}):rpgActiverCapacite(d,side,n.id,null,{attendreReponse:true});
+  const r=moba?rpgMobaActiverCapacite(d,side,n.id,{cibleId:ennemi.id}):rpgActiverCapacite(d,side,n.id,ennemi.id,{attendreReponse:true});
   assert.ok(r.ok,JSON.stringify(r));
   if(d.effetCreatureEnAttente) {
    const r=(moba?rpgMobaPasserEffetCreature:rpgResoudreEffetCreatureEnAttente)(d,autre(side));
    assert.ok(r.ok,JSON.stringify(r));
   }
-  assert.equal(ennemi.pv,1);assert.equal(allie.pv,2);assert.equal(n.pv,3);
+  assert.equal(ennemi.pv,5);assert.ok(ennemi.etourdissementToursRestants>0);assert.equal(allie.pv,1);assert.equal(n.pv,2);
   assert.deepEqual(moba?d.moba.lanes.map(l=>({...l.hp})):[d.joueur.pv,d.sorcier.pv],hp);
   assert.equal(n.activationUtiliseeMatch,true);
   cycle(d,side);assert.equal(n.niveauEvolution,3);
   assert.equal(rpgPeutActiverCapacite(d,side,n.id),false);
-  assert.equal(n.activationUtiliseeMatch,true);assert.equal(ennemi.pv,1);
+  assert.equal(n.activationUtiliseeMatch,true);assert.equal(ennemi.pv,5);
   if(moba) assert.ok(rpgMobaPlacementCoherent(d));
  });
  test(`${titre} : une nouvelle présence repart jeune au niveau 1`,()=>{

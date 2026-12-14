@@ -139,10 +139,10 @@ test('la règle est symétrique : le sorcier attaque sous les mêmes conditions'
 });
 
 test('un tireur par Attaque ciblée couvre aussi son sorcier', () => {
-  // Salem, Fériel et la Chevalière du bâton sacré tirent sans le mot-clé
+  // Fériel et la Chevalière du bâton sacré tirent sans le mot-clé
   // « À distance » : ils se rangent au fond et couvrent le sorcier comme un
   // archer, face à une mêlée adverse.
-  for (const id of ['salem', 'feriel', 'chevaliere-du-baton-sacre']) {
+  for (const id of ['feriel', 'chevaliere-du-baton-sacre']) {
     const carte = cardById(id);
     assert.equal(carte.coupRapide, true, `${id} a l'Attaque ciblée`);
     const entite = { id, carteId: id, coupRapide: true, distance: Boolean(carte.distance) };

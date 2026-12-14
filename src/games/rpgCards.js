@@ -1907,23 +1907,17 @@ export const RPG_HERO_CARDS = [
     cost: 2,
     atk: 1,
     def: 2,
-    coupRapide: true,
     rarity: 'mythique',
     kind: 'hero',
     typeLine: 'Créature légendaire — Héros',
-    // Le Sondeur ne porte plus de bouclier de lumière (réservé à la Dame aux
-    // ailes d'or). Il arrive avec la Rapidité et l'Attaque ciblée, mais sans
-    // Contre-attaque : un tireur peut rendre une volée par sa règle de combat.
-
-    // La vague touche les adversaires et soigne toutes les créatures alliées.
-    activation: { nom: 'Le Sondeur', cible: 'aucune', uneFoisParMatch: true, effet: { type: 'degats', cible: 'toutes-creatures', amount: 1, soinAllies: 1, exclutSites: true } },
+    activation: { nom: 'Le Sondeur', cible: 'creature', uneFoisParMatch: true, effet: { type: 'degats', cible: 'creature', amount: 3, adversaireSeulement: true, etourdissement: true } },
     art: 'salem-niveau-1',
     evolution: { niveaux: [
       { atk: 1, def: 2, art: 'salem-niveau-1' },
       { atk: 2, def: 3, art: 'salem-niveau-2' },
       { atk: 3, def: 4, art: 'salem' },
     ] },
-    text: 'Rapidité. Attaque ciblée — Il peut viser une créature adverse en attaquant. Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : 1/2. Niveau 2 : 2/3. Niveau 3 : 3/4. Conserve Rapidité, Attaque ciblée et Le Sondeur à tous les niveaux.',
+    text: 'Rapidité. Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : 1/2. Niveau 2 : 2/3. Niveau 3 : 3/4. Conserve Rapidité et Le Sondeur à tous les niveaux.',
     flavor: 'On ne monte pas un étage condamné sans redescendre.',
   },
   {
