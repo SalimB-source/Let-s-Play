@@ -476,3 +476,119 @@
       inset 0 -1px rgba(0, 0, 0, .62);
   }
 }
+
+
+/* Agrandir la colonne HUD gauche : l'espace disponible sert à améliorer
+   la lecture des portraits, ressources, PV et piles sans déplacer le plateau.
+   Règles limitées au duel PC. */
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] {
+    --rpg-identite-w: 300px;
+    --rpg-identite-avatar: 112px;
+    --rpg-identite-piles-h: 142px;
+    --rpg-pile-largeur-pc: 78px;
+  }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .rpg-wizard-plate :is(.rpg-wizard-plate__profile-name, .rpg-wizard-plate__enemy-name) {
+    font-size: 14px;
+  }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .rpg-wizard-plate > .rpg-gold-counter {
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 4px 7px;
+    padding: 6px 8px;
+  }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .rpg-wizard-plate > .rpg-gold-counter .rpg-gold-counter__piece {
+    width: 36px;
+    height: 36px;
+  }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .rpg-wizard-plate .rpg-gold-counter__montant {
+    font-size: 30px;
+  }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .rpg-wizard-plate .rpg-gold-counter__montant[data-chiffres="4"] {
+    font-size: 21px;
+  }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .rpg-wizard-plate .rpg-wizard-plate__pv.rpg-jauge-vie,
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .rpg-wizard-plate .rpg-jauge-vie__rond {
+    height: 32px;
+  }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .rpg-wizard-plate .rpg-jauge-vie__chiffre {
+    font-size: 14px;
+  }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .card-table[class] > .rpg-card-piles {
+    gap: 12px;
+    padding: 10px 8px;
+  }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .rpg-card-piles .rpg-card-pile {
+    width: 106px;
+    padding: 4px;
+    gap: 4px;
+  }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .rpg-card-pile b {
+    font-size: 15px;
+  }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .rpg-card-pile small {
+    font-size: 11px;
+  }
+}
+
+/* Variante compacte pour les écrans PC de faible hauteur. */
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) and (max-height: 740px) {
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] {
+    --rpg-identite-w: 270px;
+    --rpg-identite-avatar: 82px;
+    --rpg-identite-piles-h: 116px;
+    --rpg-pile-largeur-pc: 58px;
+  }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .rpg-wizard-plate > .rpg-gold-counter .rpg-gold-counter__piece {
+    width: 30px;
+    height: 30px;
+  }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .rpg-wizard-plate .rpg-gold-counter__montant {
+    font-size: 26px;
+  }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .rpg-wizard-plate .rpg-wizard-plate__pv.rpg-jauge-vie,
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .rpg-wizard-plate .rpg-jauge-vie__rond {
+    height: 28px;
+  }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .card-table[class] > .rpg-card-piles {
+    gap: 8px;
+    padding: 7px 5px;
+  }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .rpg-card-piles .rpg-card-pile {
+    width: 94px;
+    padding: 2px;
+  }
+}
