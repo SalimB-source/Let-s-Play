@@ -141,14 +141,14 @@ const EXPECTED_VIDEOS = {
   // YouTube (titre exact et chaîne, oEmbed) le jour de la publication — la
   // bande-annonce de date de The Surge (11 bit studios), celle du test ouvert
   // d'Ascendance (Monster Hunter) et celle de la version 1.0 de Path of Exile 2
-  // (Path of Exile), la bande-annonce de « Girls Like Girls » (Focus Features)
-  // et la présentation de Muse, l'agent de Meta (Muse). La restriction des
+  // (Path of Exile), la bande-annonce de « Sonic the Hedgehog 4 » (Paramount
+  // Pictures) et la présentation de Muse, l'agent de Meta (Muse). La restriction des
   // agents tiers n'a pas de vidéo propre : l'actu tech s'illustre avec la
   // présentation de l'agent qui reste autorisé, et le dit dans sa note.
   'frostpunk-2-the-surge-14-decembre': { id: 'QW_7oiMLM6o', channel: '11 bit studios' },
   'monster-hunter-wilds-ascendance-fin-beta-15-decembre': { id: 'BaE1Tcs3xnE', channel: 'Monster Hunter' },
   'path-of-exile-2-958-000-joueurs-14-decembre': { id: 'NpK-q2hoazc', channel: 'Path of Exile' },
-  'cinema/girls-like-girls-netflix-14-decembre': { id: 'ZC1kEknG2ro', channel: 'Focus Features' },
+  'cinema/sonic-4-record-bande-annonce-14-decembre': { id: 'lbnbHkpQRPw', channel: 'Paramount Pictures' },
   'tech/whatsapp-agents-ia-restriction-14-decembre': { id: 'We8BTITLvb4', channel: 'Muse' },
 };
 

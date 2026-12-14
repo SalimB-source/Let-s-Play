@@ -1320,10 +1320,10 @@ export const dailySeoEntries = {
     "published": "2026-12-14",
     "section": "Actualités gaming"
   },
-  "/news/cinema/girls-like-girls-netflix-14-decembre": {
-    "title": "GIRLS LIKE GIRLS LE FILM DE KIYOKO — Let’s Play",
-    "description": "« Girls Like Girls » arrive sur Netflix aux États-Unis le 14 décembre : le premier long métrage de Hayley Kiyoko, tiré de sa chanson de 2015 et de son roman de 2023, après les salles et Peacock.",
-    "image": "https://i.ytimg.com/vi/ZC1kEknG2ro/maxresdefault.jpg",
+  "/news/cinema/sonic-4-record-bande-annonce-14-decembre": {
+    "title": "SONIC 4 LE RECORD DU HÉRISSON — Let’s Play",
+    "description": "La première bande-annonce de « Sonic the Hedgehog 4 » a réuni 161 millions de vues en 24 heures, un record pour un film tiré d’un jeu vidéo. Le chiffre a été publié le 14 décembre, cinq jours après la mise en ligne.",
+    "image": "https://i.ytimg.com/vi/lbnbHkpQRPw/maxresdefault.jpg",
     "type": "article",
     "published": "2026-12-14",
     "section": "Actualités cinéma"

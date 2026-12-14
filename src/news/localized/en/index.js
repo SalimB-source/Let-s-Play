@@ -67,14 +67,6 @@ export const listings = {
     "category": "CINEMA & SERIES · NETFLIX",
     "readTime": "3 MIN READ"
   },
-  "/news/cinema/girls-like-girls-netflix-14-decembre": {
-    "title": "GIRLS LIKE GIRLS",
-    "accent": "KIYOKO’S FIRST FILM",
-    "dek": "“Girls Like Girls” reaches Netflix in the US on 14 December: Hayley Kiyoko’s feature debut, drawn from her 2015 song and 2023 novel, after theatres and Peacock.",
-    "imageAlt": "Thumbnail of the official “Girls Like Girls” trailer, published by the Focus Features channel.",
-    "category": "CINEMA & SERIES · NETFLIX",
-    "readTime": "3 MIN READ"
-  },
   "/news/cinema/godzilla-minus-zero-sortie-france-4-novembre-2026": {
     "title": "GODZILLA MINUS ZERO",
     "accent": "OPENS IN FRANCE.",
@@ -185,6 +177,14 @@ export const listings = {
     "dek": "Salish Matter invites seven friends to a cabin for twelve Christmas challenges, with an impostor hidden among them: the competition lands on Netflix on 28 November.",
     "imageAlt": "The eight contestants of Salish’s 12 Games of Christmas in festive pyjamas on a Christmas cabin set. Official Netflix photograph.",
     "category": "FILM & TV · NETFLIX",
+    "readTime": "3 MIN READ"
+  },
+  "/news/cinema/sonic-4-record-bande-annonce-14-decembre": {
+    "title": "SONIC 4",
+    "accent": "161 MILLION VIEWS",
+    "dek": "The first “Sonic the Hedgehog 4” trailer drew 161 million views in 24 hours, a record for a video-game movie. The figure was published on 14 December, five days after the trailer went live.",
+    "imageAlt": "Thumbnail of the official “Sonic the Hedgehog 4” trailer, published by the Paramount Pictures channel.",
+    "category": "CINEMA & SERIES · PARAMOUNT",
     "readTime": "3 MIN READ"
   },
   "/news/cinema/spider-man-beyond-the-spider-verse-bande-annonce-7-decembre": {

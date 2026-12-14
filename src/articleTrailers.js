@@ -165,17 +165,17 @@ export const articleTrailers = {
           }
       ]
   },
-  "cinema/girls-like-girls-netflix-14-decembre": {
-      "label": "GIRLS LIKE GIRLS · NETFLIX",
-      "meta": "FOCUS FEATURES · SUR NETFLIX LE 14 DÉCEMBRE",
-      "credit": "Miniature et bande-annonce officielles : chaîne YouTube Focus Features, « GIRLS LIKE GIRLS - Official Trailer [HD] - Only In Theaters June 19 », vérifiée le 14 décembre 2026. © 2026 Focus Features. Bande-annonce de la sortie en salles, reprise par la plateforme de streaming, pas une capture de notre rédaction.",
+  "cinema/sonic-4-record-bande-annonce-14-decembre": {
+      "label": "SONIC 4 · PARAMOUNT",
+      "meta": "PARAMOUNT PICTURES · BANDE-ANNONCE DU 9 DÉCEMBRE",
+      "credit": "Miniature et bande-annonce officielles : chaîne YouTube Paramount Pictures, « Sonic the Hedgehog 4 | Official Trailer (2027 movie) », vérifiée le 14 décembre 2026. © 2026 Paramount Pictures. Vidéo de l’éditeur, pas une capture de notre rédaction.",
       "items": [
           {
-              "id": "ZC1kEknG2ro",
+              "id": "lbnbHkpQRPw",
               "kind": "trailer",
-              "title": "GIRLS LIKE GIRLS - Official Trailer [HD] - Only In Theaters June 19",
-              "channel": "Focus Features",
-              "note": "Bande-annonce officielle du distributeur, publiée pour la sortie en salles du 19 juin 2026 : elle précède l’arrivée sur Netflix aux États-Unis le 14 décembre. Netflix n’a pas publié de bande-annonce propre à cette fenêtre.",
+              "title": "Sonic the Hedgehog 4 | Official Trailer (2027 movie)",
+              "channel": "Paramount Pictures",
+              "note": "Bande-annonce officielle mise en ligne le 9 décembre 2026 : elle introduit Amy Rose et Metal Sonic et montre le voyage dans le temps. Les vues citées dans l’article ne sont pas celles de cette page, mais le total toutes plateformes mesuré par WaveMetrix.",
               "verified": "14.12.2026"
           }
       ]

@@ -273,10 +273,14 @@ const OFFICIAL_CHANNELS = new Set([
   //   bande-annonce de la version 1.0 (NpK-q2hoazc) ;
   // - « Muse », chaîne de l'agent personnel de Meta, pour sa présentation
   //   (We8BTITLvb4) — la restriction du 14 décembre n'a pas de vidéo propre.
-  // « Monster Hunter » (Capcom) et « Focus Features » étaient déjà admises.
+  // - « Paramount Pictures » pour la bande-annonce de Sonic 4 (lbnbHkpQRPw) :
+  //   la chaîne du studio, et non « ONE Media » (yNNzvwHjJkE), qui reprend la
+  //   même vidéo avec un titre en majuscules. « Monster Hunter » (Capcom) et
+  //   « Focus Features » étaient déjà admises.
   '11 bit studios',
   'Path of Exile',
   'Muse',
+  'Paramount Pictures',
 ]);
 
 /* -------------------------------------------- 1. Les données des vidéos */
