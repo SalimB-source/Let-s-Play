@@ -987,7 +987,7 @@ function buildBiomeRelief(env, kind) {
   } else {
     for(let i=0;i<5;i++) add(new THREE.IcosahedronGeometry(0.35,1),stone,(i-2)*0.34,0,0.2,0.8+(i%2)*0.3,0.7,0.55,'rocher');
   }
-  group.userData={kind,extent:2.4};
+  group.userData={kind,extent: kind === 'ruines-relief' || kind === 'colonnes-relief' ? 1.7 : 2.4};
   return group;
 }
 
