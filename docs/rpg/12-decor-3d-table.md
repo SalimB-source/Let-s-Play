@@ -46,10 +46,11 @@ léger.
 Les thèmes peuvent aussi déclarer des `reliefs` : des volumes verticaux ajoutés
 au-dessus de la peinture, sans remplacer celle-ci et sans exiger une plaque
 retouchée. Ils utilisent le même cadrage et le même budget que les accessoires
-3D. Le premier pilote est celui des **Îles Célestes** : une chaîne de sommets
-rocheux enneigés et deux petits groupes de sapins sur la bordure nord. Le lac et
-l'anneau central restent dégagés. Les reliefs sont désactivés au même palier de
-dégradation que les autres objets 3D.
+3D. Les **Îles Célestes** ont servi de pilote. Le système s'étend maintenant à tous
+les plateaux : montagnes et sapins au Nord, dunes et palmiers dans les décors
+sahariens, colonnes et ruines antiques, remparts, coraux ou cristaux selon le
+biome. Les volumes restent sur les bordures, loin des zones de cartes. Les
+reliefs sont désactivés au même palier de dégradation que les autres objets 3D.
 
 ## Objets 3D posés sur le plateau
 
