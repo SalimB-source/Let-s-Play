@@ -105,3 +105,57 @@
     transition: none;
   }
 }
+
+
+/* Impact de combat PC : renforce le signal sur les cartes déjà touchées.
+   La classe fx-combat-impact est posée par le moteur après les dégâts validés.
+   Aucun nouvel événement ni effet sur les esquives et attaques annulées. */
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-card.fx-combat-impact {
+    animation: rpg-duel-pc-impact .56s cubic-bezier(.2, .72, .24, 1) both;
+    transform-origin: center;
+  }
+
+  @keyframes rpg-duel-pc-impact {
+    0%, 100% {
+      translate: 0 0;
+      rotate: 0deg;
+      scale: 1;
+      filter: none;
+    }
+    14% {
+      translate: -4px 1px;
+      rotate: -1.7deg;
+      scale: .97;
+      filter: brightness(1.42) drop-shadow(0 0 8px rgba(239, 91, 65, .78));
+    }
+    29% {
+      translate: 4px -2px;
+      rotate: 1.4deg;
+      scale: 1.015;
+      filter: brightness(1.2) drop-shadow(0 0 6px rgba(244, 170, 95, .68));
+    }
+    45% {
+      translate: -2px 1px;
+      rotate: -.9deg;
+      scale: .99;
+      filter: brightness(1.08) drop-shadow(0 0 3px rgba(221, 117, 76, .42));
+    }
+    64% {
+      translate: 2px 0;
+      rotate: .45deg;
+      scale: 1;
+      filter: none;
+    }
+    82% {
+      translate: -1px 0;
+      rotate: -.2deg;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-card.fx-combat-impact {
+    animation: none;
+  }
+}
