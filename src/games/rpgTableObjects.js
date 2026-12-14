@@ -933,6 +933,64 @@ function build3dPineForest(env) {
   return group;
 }
 
+
+/** Reliefs de bordure spécialisés : volumes bas, conçus pour rester hors de l'aire de jeu. */
+function buildBiomeRelief(env, kind) {
+  const group = new THREE.Group();
+  const mat = (name, color, roughness = 0.92) => new THREE.MeshStandardMaterial({ name, color, roughness, flatShading: true, envMap: env, envMapIntensity: 0.12 });
+  const stone = mat('pierre-relief', kind === 'ruines-relief' ? '#b9a98c' : '#66636a');
+  const dark = mat('pierre-ombre', '#45454a');
+  const green = mat('feuillage-relief', '#285344');
+  const sand = mat('sable-relief', '#c69a59');
+  const coral = mat('corail-relief', '#d77b69');
+  const crystal = mat('cristal-relief', '#75c9c8', 0.28);
+  const add = (geometry, material, x, y, z, sx, sy, sz, name) => {
+    const part = mesh(geometry, material, name);
+    part.position.set(x, y, z);
+    part.scale.set(sx, sy, sz);
+    group.add(part);
+    return part;
+  };
+  if (kind === 'dunes-relief') {
+    [[-0.65,0.02,0.58,0.34],[-0.1,0.12,0.8,0.42],[0.55,-0.02,0.62,0.32]].forEach(([x,y,sx,sy],i) => add(new THREE.SphereGeometry(0.5,16,10), sand,x,y,0.06,sx,sy,0.2+i*0.025,'dune'));
+  } else if (kind === 'palmiers-relief') {
+    [-0.55,0.15,0.72].forEach((x,i) => {
+      const trunk=add(new THREE.CylinderGeometry(0.035,0.075,0.9,7),sand,x,(i%2)*0.18,0.43,1,1,1,'tronc-palmier');
+      trunk.rotation.x=Math.PI/2;
+      for(let n=0;n<6;n++){const a=n*Math.PI/3;const frond=add(new THREE.ConeGeometry(0.12,0.68,5),green,x+Math.cos(a)*0.19,(i%2)*0.18+Math.sin(a)*0.19,0.9,0.55,0.8,0.24,'palme');frond.rotation.z=a;frond.rotation.x=Math.PI/2;}
+    });
+  } else if (kind === 'ruines-relief' || kind === 'colonnes-relief' || kind === 'remparts-relief') {
+    const count=kind==='remparts-relief'?5:3;
+    for(let i=0;i<count;i++){
+      const x=(i-(count-1)/2)*0.42, h=0.45+(i%2)*0.22;
+      if(kind==='remparts-relief'){
+        add(new THREE.BoxGeometry(0.42,0.24,0.52),stone,x,0,0.26,1,1,1,'muraille');
+        add(new THREE.BoxGeometry(0.1,0.12,0.16),dark,x,0,0.58,1,1,1,'crenelage');
+      } else {
+        const column=add(new THREE.CylinderGeometry(0.11,0.14,h,8),stone,x,0,h/2,1,1,1,'colonne-brisee');
+        column.rotation.x=Math.PI/2;
+        add(new THREE.CylinderGeometry(0.17,0.17,0.09,8),dark,x,0,h,1,1,1,'chapiteau');
+      }
+    }
+  } else if (kind === 'coraux-relief') {
+    for(let i=0;i<5;i++){
+      const x=(i-2)*0.34, h=0.42+(i%3)*0.12;
+      add(new THREE.IcosahedronGeometry(0.25,1),coral,x,0,0.13,1.1,0.9,0.7,'corail-base');
+      for(let j=0;j<3;j++){const branch=add(new THREE.CylinderGeometry(0.035,0.09,h,6),coral,x+(j-1)*0.1,0,h/2,1,1,1,'branche-corail');branch.rotation.x=Math.PI/2;branch.rotation.y=(j-1)*0.24;}
+    }
+  } else if (kind === 'cristaux-relief') {
+    for(let i=0;i<5;i++){
+      const h=0.45+(i%3)*0.2, x=(i-2)*0.3;
+      const shard=add(new THREE.ConeGeometry(0.16,h,6),crystal,x,0,h/2,1,0.8,1,'cristal');
+      shard.rotation.x=Math.PI/2; shard.rotation.z=(i-2)*0.12;
+    }
+  } else {
+    for(let i=0;i<5;i++) add(new THREE.IcosahedronGeometry(0.35,1),stone,(i-2)*0.34,0,0.16,0.8+(i%2)*0.3,0.7,0.55,'rocher');
+  }
+  group.userData={kind,extent:2.4};
+  return group;
+}
+
 const BUILDERS = Object.freeze({
   bol: buildBowl,
   galets: buildPebbles,
@@ -959,6 +1017,14 @@ const BUILDERS = Object.freeze({
   'anneau-coquillages': buildShellRing,
   'chaine-montagne': buildMountainRange,
   'foret-sapins-3d': build3dPineForest,
+  'dunes-relief': (env) => buildBiomeRelief(env, 'dunes-relief'),
+  'palmiers-relief': (env) => buildBiomeRelief(env, 'palmiers-relief'),
+  'ruines-relief': (env) => buildBiomeRelief(env, 'ruines-relief'),
+  'colonnes-relief': (env) => buildBiomeRelief(env, 'colonnes-relief'),
+  'remparts-relief': (env) => buildBiomeRelief(env, 'remparts-relief'),
+  'coraux-relief': (env) => buildBiomeRelief(env, 'coraux-relief'),
+  'cristaux-relief': (env) => buildBiomeRelief(env, 'cristaux-relief'),
+  'rochers-relief': (env) => buildBiomeRelief(env, 'rochers-relief'),
   piece: buildCoin,
 });
 
