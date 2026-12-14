@@ -67,10 +67,17 @@ de se relier sans se confondre. Son contenu est défini dans
   aussi poursuivre la Conquête sans lire un fragment : le récit ne verrouille
   pas les combats au-delà des conditions de tour déjà en place.
 
-`RpgConqueteRecit.jsx` est rendu dans l’écran `tours`, au-dessus de la carte et
-des étages. Il n’a pas de route ou d’écran narratif autonome. Les destinations
-historiques `histoire`, `recit`, `journal` et `bab-el` sont normalisées vers `tours` afin qu’un ancien lien ou une ancienne pile
-de navigation ouvre la Conquête.
+`RpgConqueteRecit.jsx` reste intégré à l’écran `tours`, mais l’ouverture d’une
+scène lance maintenant un lecteur immersif plein écran : chaque scène privilégie
+le portrait du personnage associé à son étage lorsqu’il existe, sinon l’illustration
+de sa tour ; certaines scènes disposent d’un visuel dédié. Le texte se révèle à la
+machine à écrire. L’écriture peut être immédiatement dévoilée, respecte la
+préférence de mouvement réduit, et ne conditionne jamais la sauvegarde au délai
+d’animation. `Échap` ou le bouton de fermeture ramènent à l’Atlas ; une relecture
+depuis le journal utilise le même lecteur sans modifier la progression. Les
+destinations historiques `histoire`, `recit`, `journal` et `bab-el` sont
+normalisées vers `tours` afin qu’un ancien lien ou une ancienne pile de
+navigation ouvre la Conquête.
 
 ## Sauvegardes et migration sans perte
 

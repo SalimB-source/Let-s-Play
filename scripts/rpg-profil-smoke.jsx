@@ -591,9 +591,11 @@ export async function checkRpgProfilEcran(assert) {
     assert.equal(noeud('[data-bab-el]'), null, 'l’ancien écran-seuil Bab El n’est plus monté');
     assert.equal(noeud('.rpg-narrative'), null, 'le lecteur de campagne archivé ne s’ouvre pas');
     await act(async () => chronique.querySelector('.rpg-conquete-chronique__prochain button').click());
-    assert.equal(chronique.querySelector('.rpg-conquete-chronique__lecture h3')?.textContent, 'Le trait sans nord',
-      'le premier fragment se lit directement dans l’Atlas');
-    await act(async () => chronique.querySelector('.rpg-conquete-chronique__actions button').click());
+    const lecteurConquete = document.body.querySelector('[data-conquete-lecture]');
+    assert.equal(lecteurConquete?.querySelector('h1')?.textContent, 'Le trait sans nord',
+      'le premier fragment s’ouvre dans le lecteur plein écran');
+    await act(async () => lecteurConquete?.querySelector('[data-conquete-passer-ecriture]')?.click());
+    await act(async () => lecteurConquete?.querySelector('[data-conquete-sauvegarder]')?.click());
     const progressionConquete = JSON.parse(window.localStorage.getItem(RPG_STORY_STORAGE_KEY));
     assert.equal(progressionConquete.version, 3, 'la lecture écrit la progression Conquête v3');
     assert.deepEqual(progressionConquete.etagesVaincus, [], 'lire le fragment ne crée aucune victoire');

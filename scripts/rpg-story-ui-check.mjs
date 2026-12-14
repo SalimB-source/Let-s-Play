@@ -123,8 +123,8 @@ assert.ok(declared(atlasCss, '.rpg-atlas--plein-ecran .rpg-atlas__liste', 'posit
   'la liste des tours se superpose à la carte en plein écran sans la remplacer');
 assert.ok(declared(chronicleCss, '.rpg-conquete-chronique__prochain', 'flex-direction').includes('column'),
   'le prochain fragment se réorganise en colonne sur écran étroit');
-assert.ok(declared(chronicleCss, '.rpg-conquete-chronique__choix > div', 'grid-template-columns').includes('1fr'),
-  'les deux choix finaux s’empilent sur téléphone');
+assert.ok(declared(chronicleCss, '.rpg-conquete-lecture__choix > div', 'grid-template-columns').includes('1fr'),
+  'les deux choix finaux du lecteur plein écran s’empilent sur téléphone');
 assert.ok(declared(chronicleCss, '.rpg-conquete-chronique__barre i', 'transition').includes('none'),
   'la progression narrative respecte la réduction des animations');
 

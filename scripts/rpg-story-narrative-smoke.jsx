@@ -23,6 +23,10 @@ async function ouvrirConquete(assert, container) {
   assert.equal(container.querySelector('.rpg-story-tower'), null, 'l’ancienne galerie n’est pas le point d’entrée');
 }
 
+async function terminerEcriture(assert, lecteur) {
+  await cliquer(assert, lecteur?.querySelector('[data-conquete-passer-ecriture]'), 'afficher le texte complet de la scène');
+}
+
 export async function checkRpgStoryNarrative(assert) {
   const container = document.createElement('div');
   document.body.appendChild(container);
@@ -53,10 +57,14 @@ export async function checkRpgStoryNarrative(assert) {
     assert.equal(chronique.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow'), '0',
       'la lecture de l’archive n’invente pas de fragments Conquête');
 
-    await cliquer(assert, chronique.querySelector('.rpg-conquete-chronique__prochain button'), 'ouverture du premier fragment');
-    assert.equal(chronique.querySelector('.rpg-conquete-chronique__lecture h3')?.textContent, premiereScene.titre,
-      'le fragment disponible se lit dans l’Atlas');
-    await cliquer(assert, chronique.querySelector('.rpg-conquete-chronique__actions button'), 'validation de la lecture');
+    await cliquer(assert, chronique.querySelector('.rpg-conquete-chronique__prochain button'), 'ouverture de la première scène');
+    const lecteur = document.body.querySelector('[data-conquete-lecture]');
+    assert.equal(lecteur?.querySelector('h1')?.textContent, premiereScene.titre,
+      'la scène disponible s’ouvre en plein écran');
+    assert.ok(lecteur?.querySelector('img')?.getAttribute('src')?.includes('sablier-tours/tour-des-listes.jpg'),
+      'l’ouverture est illustrée par sa tour');
+    await terminerEcriture(assert, lecteur);
+    await cliquer(assert, lecteur?.querySelector('[data-conquete-sauvegarder]'), 'validation de la lecture');
 
     const migree = JSON.parse(window.localStorage.getItem(RPG_STORY_STORAGE_KEY));
     assert.equal(migree.version, 3, 'une écriture effective utilise la version 3');
@@ -75,9 +83,14 @@ export async function checkRpgStoryNarrative(assert) {
 
     const avantRelecture = window.localStorage.getItem(RPG_STORY_STORAGE_KEY);
     await cliquer(assert, chronique.querySelector('.rpg-conquete-chronique__journal summary'), 'ouverture du journal de lecture');
-    await cliquer(assert, chronique.querySelector('.rpg-conquete-chronique__journal li button'), 'relecture du fragment archivé');
+    await cliquer(assert, chronique.querySelector('.rpg-conquete-chronique__journal li button'), 'relecture de la scène archivée');
+    const lecteurRelecture = document.body.querySelector('[data-conquete-lecture]');
+    assert.equal(lecteurRelecture?.querySelector('h1')?.textContent, premiereScene.titre,
+      'le journal rouvre la scène dans le même lecteur plein écran');
+    await terminerEcriture(assert, lecteurRelecture);
+    await cliquer(assert, lecteurRelecture?.querySelector('.rpg-conquete-lecture__principal'), 'retour à l’Atlas après relecture');
     assert.equal(window.localStorage.getItem(RPG_STORY_STORAGE_KEY), avantRelecture,
-      'revoir un fragment déjà lu ne change ni progression ni victoire');
+      'revoir une scène déjà lue ne change ni progression ni victoire');
     assert.deepEqual(JSON.parse(avantRelecture).etagesVaincus, ['listes-1'],
       'lecture et relecture ne modifient pas les victoires d’étage existantes');
   } finally {
@@ -100,7 +113,9 @@ export async function checkRpgStoryStorageDenied(assert) {
     await ouvrirConquete(assert, container);
     const chronique = container.querySelector('[data-conquete-chronique]');
     await cliquer(assert, chronique.querySelector('.rpg-conquete-chronique__prochain button'), 'lecture sans stockage');
-    await cliquer(assert, chronique.querySelector('.rpg-conquete-chronique__actions button'), 'validation sans stockage');
+    const lecteur = document.body.querySelector('[data-conquete-lecture]');
+    await terminerEcriture(assert, lecteur);
+    await cliquer(assert, lecteur?.querySelector('[data-conquete-sauvegarder]'), 'validation sans stockage');
     assert.ok(chronique.querySelector('.rpg-conquete-chronique__alerte'),
       'le joueur est averti si sa sauvegarde locale est indisponible');
     assert.equal(chronique.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow'), '1',
