@@ -66,7 +66,7 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
         : effet.porteeMelee
           ? (moba ? ' en face, dans la même colonne physique' : ' dans sa zone d’attaque en mêlée (devant elle ou en diagonale, à une case)')
           : '';
-      if (effet.distanceSeulement) return `Inflige ${montant} ${degats(montant)} à une créature adverse À distance ciblée${portee}.`;
+      if (effet.distanceSeulement) return `Inflige ${montant} ${degats(montant)} à une créature adverse À distance ciblée${portee}${effet.etourdissement ? ' et l’étourdit jusqu’à la fin de son prochain tour' : ''}.`;
       if (effet.etourdissement) return `Inflige ${montant} ${degats(montant)} à une créature adverse ciblée${portee}, et l’étourdit : elle ne peut effectuer aucune action jusqu’à la fin de son prochain tour (ni attaquer, ni bloquer, ni riposter, ni activer de capacité).`;
       return `Inflige ${montant} ${degats(montant)} à une créature${effet.adversaireSeulement ? ' adverse' : ''} ciblée${portee}${gelProbable}${gel}.`;
     }

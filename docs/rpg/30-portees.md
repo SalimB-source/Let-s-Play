@@ -10,7 +10,7 @@
 En duel classique et en PvP, une **mêlée frappe les trois cases de la rangée
 qui lui fait face** : la sienne et les deux diagonales qui l'encadrent. Une
 empreinte large élargit l'arc d'autant. Rien derrière elle, rien à deux
-rangées, rien à côté d'elle sur sa propre rangée — et l'arc suit la rangée
+rangées (sauf le tireur exposé décrit ci-dessous), rien à côté d'elle sur sa propre rangée — et l'arc suit la rangée
 qu'elle occupe réellement (`campPose`), pas sa ligne d'origine.
 
 **À distance et Attaque ciblée gardent la colonne stricte** : un tireur choisit
@@ -24,6 +24,21 @@ frappe directe : chaque diagonale est filtrée par la ligne de **sa propre**
 colonne, le front adverse abrite donc toujours son fond. Une diagonale signifie
 des rangées absolues différentes et aucune colonne occupée en commun : une
 créature large reste alignée si son empreinte recoupe celle de la cible.
+
+### Tireur exposé au fond en diagonale
+
+Depuis son propre front, une créature de mêlée peut aussi attaquer une créature
+**À distance** au fond de la colonne voisine si les **deux cases du front
+adverse**, devant l’attaquante et devant la cible, sont libres de créatures.
+Une créature présente sur l’une ou l’autre ferme ce passage, même invisible ;
+les Sites et Structures ne sont pas des créatures de combat. Une créature dans
+une autre colonne ne le ferme pas. La présence d’un Défenseur ne contourne pas
+cette condition de passage.
+
+Cette exception est commune au Duel et au PvP, à la liste des cibles et à la
+revérification après les réponses. Elle conserve Envol, Infiltration, les
+protections et les priorités Défenseur. Elle ne modifie ni les attaques
+directes, ni les zones d’effets, ni les règles des voies de Conquête.
 
 Les utilitaires de portée conservent leurs limites : mêlée **1 case**, À
 distance et Attaque ciblée **2 cases**, avec le filtre anti-diagonale en plus —

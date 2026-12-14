@@ -1,10 +1,10 @@
 import { estEtourdie } from './rpgEtourdissement.js';
-import { largeurEntite } from './rpgEmpreinteBase.js';
+import { casesEmpreinte, largeurEntite } from './rpgEmpreinteBase.js';
 import { rpgConsommerInfiltration, rpgAttaquantPourInfiltration } from './rpgInfiltration.js';
-import { attaqueEnDiagonale, campPoseDe, colonneDeCaseLocale, meleeFrappeEnDiagonale } from './rpgChamp.js';
+import { attaqueEnDiagonale, campPoseDe, colonneDeCaseLocale, meleeFrappeEnDiagonale, positionDe } from './rpgChamp.js';
 import { frappeSansReponse, peutViserEnCombat } from './rpgClairvoyance.js';
 import { estDefenseur, defenseurImposePriorite, cibleAttaquePermiseDefenseur } from './rpgDefenseur.js';
-import { attaqueDirecteSurLesLignes, champMax, filtreLigne, lignesActives } from './rpgLignes.js';
+import { attaqueDirecteSurLesLignes, champMax, filtreLigne, lignesActives, RPG_LIGNES_CASES } from './rpgLignes.js';
 /** Combat individuel du duel classique et PvP, indépendant des voies du MOBA. */
 import { cardColors, duelCardById } from './rpgCards.js';
 import { RPG_MANA_ESSAI_CHAMP_MAX, RPG_MANA_ESSAI_MAIN_MAX, RPG_MODE_MANA_ESSAI } from './rpgManaEssai.js';
@@ -49,6 +49,28 @@ function arcDeMelee(cote, attaquant, adv, cible) {
   return meleeFrappeEnDiagonale(attaquant, cote, cible, adv);
 }
 
+/** Une mêlée du front peut atteindre un tireur au fond voisin si les deux
+ * cases intermédiaires sont libres. Cette exception de combat n'étend ni les
+ * zones des effets, ni les voies de Conquête, ni la frappe directe. */
+function diagonaleVersDistanceDegagee(duel, cote, source, cible) {
+  if (!lignesActives(duel) || duel.moba || source.distance || source.coupRapide || !cible.distance || !creature(cible)) return false;
+  const adv = autre(cote), a = positionDe(source, cote), b = positionDe(cible, adv);
+  if (!a || !b || a.camp !== cote || b.camp !== adv || a.index >= RPG_LIGNES_CASES || b.index < RPG_LIGNES_CASES) return false;
+  const colonnesA = casesEmpreinte(a.index, largeurEntite(source));
+  const colonnesB = casesEmpreinte(b.index, largeurEntite(cible));
+  if (!colonnesA || !colonnesB) return false;
+  return colonnesA.some(ia => colonnesB.some(ib => {
+    const ca = ia % RPG_LIGNES_CASES, cb = ib % RPG_LIGNES_CASES;
+    if (Math.abs(ca - cb) !== 1) return false;
+    return !camps.some(camp => duel[camp].creatures.some(e => {
+      if (e.id === source.id || e.id === cible.id || !creature(e) || e.pv <= 0) return false;
+      const p = positionDe(e, camp);
+      return p?.camp === adv && p.index < RPG_LIGNES_CASES
+        && (casesEmpreinte(p.index, largeurEntite(e)) ?? []).some(i => i === ca || i === cb);
+    }));
+  }));
+}
+
 function optionsAttaque(duel, cote, attaquant, ciblee) {
   const adv = autre(cote);
   // Lire la case réelle, y compris chez l'adversaire : une créature qui a
@@ -61,7 +83,7 @@ function optionsAttaque(duel, cote, attaquant, ciblee) {
   // À distance. Les protections et priorités de combat restent applicables.
   const dansArc = (cible) => {
     if (attaquant.distance || attaquant.coupRapide) return ecartColonnes(duel, cote, source, adv, cible) === 1;
-    return meleeFrappeEnDiagonale(source, cote, cible, adv);
+    return meleeFrappeEnDiagonale(source, cote, cible, adv) || diagonaleVersDistanceDegagee(duel, cote, source, cible);
   };
   const adversaires = (duel[adv]?.creatures ?? []).filter((e) => {
     if (!(creature(e) || rpgSiteEveille(e))) return false;
@@ -73,8 +95,8 @@ function optionsAttaque(duel, cote, attaquant, ciblee) {
   const atteignablesColonne = dansColonne.filter((e) => accessible(attaquant, e, ciblee));
   const possiblesColonne = lignesActives(duel) ? filtreLigne(attaquant, atteignablesColonne, atteignablesColonne) : atteignablesColonne;
   // Les deux diagonales de la mêlée. Le front adverse protège toujours le fond
-  // de sa propre colonne, en diagonale comme dans l'axe : chaque diagonale est
-  // filtrée par la ligne de sa propre colonne.
+  // de sa propre colonne, en diagonale comme dans l'axe. Le tireur au fond
+  // devient accessible si les deux cases de front du passage sont libres.
   const diagonales = adversaires.filter((e) => dansArc(position(e, adv))
     && accessible(attaquant, e, ciblee)
     && (!attaquant.distance || !lignesActives(duel) || !adversaires.some((autre) =>
