@@ -80,7 +80,7 @@ const CARD_ART_CACHE_VERSIONS = {
   // Portraits des porteurs devenus créatures jouables.
   'chevalier-reptile-du-sel': 'reptile-epee-bouclier-sel-v2',
   'ours-du-tonnerre': 'porteurs-creatures-v1',
-  'orc-des-cendres': 'orc-hache-cendres-v2',
+  'orc-des-cendres': 'orc-hache-combat-v3',
   'chacal-de-la-garde-d-amayas': 'porteurs-creatures-v1',
   'minotaure-du-tonnerre': 'porteurs-creatures-v1',
   'gardien-du-croissant-givre': 'porteurs-creatures-v1',
