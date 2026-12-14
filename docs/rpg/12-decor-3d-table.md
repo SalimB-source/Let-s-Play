@@ -153,5 +153,7 @@ Abysses (coraux, colonnes, amphores), Îles (sapins, rochers, lanterne, corde).
   objets de coin, comme leur peinture : c'est voulu.
 - Les objets sont procéduraux (formes simples) : à distance de jeu ils
   se confondent avec la peinture, de près on les reconnaît comme des maquettes.
-- Pistes : objets des autres plateaux, décor 3D
-  pour le mode Histoire.
+- Reliefs de bordure : montagnes et sapins nordiques, dunes et palmiers sahariens,
+  colonnes et ruines antiques, remparts, coraux et cristaux. Chaque thème déclare
+  ses volumes dans `reliefs`, sans modifier la peinture d'origine ni occuper le centre.
+- Le mode Histoire garde son propre système de décor 3D.
