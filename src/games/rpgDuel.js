@@ -8455,6 +8455,18 @@ export function rpgRedirectionAttaqueEncoreLegale(duel, cote, attaquantId, cible
     && !rpgEstProtegee(cible, cardColors(duelCardById(attaquant.carteId))));
 }
 
+/** Une cible de zone n'est qu'un point d'ancrage, jamais une désignation
+ * personnelle. Les deux cibles explicites d'un sort restent des cibles. */
+function annonceVisePersonnellement(duel, annonce, carte, entiteId) {
+  if (![annonce.cibleId, annonce.cibleSecondaireId, annonce.cibleAllieeId].includes(entiteId)) return false;
+  const creature = annonce === duel.effetCreatureEnAttente;
+  const activation = creature && annonce.type === 'activation' ? rpgCarteEvolution(carte, annonce.sourceActivation ?? duel[annonce.cote].creatures.find(e => e.id === annonce.entiteId))?.activation : null;
+  const effet = creature ? (activation?.effet ?? carte[annonce.type]) : carte.effet;
+  return Boolean(effet) && !annonce.zone && !rpgSortViseUneZone({ effet })
+    && !zoneFormeCarte(creature ? activation?.zoneCarteId ?? activation?.sortAssocie ?? carte.id : carte.id)
+    && !effet.zoneAttaqueSource && !effet.zoneAttaque && !effet.porteeMelee && !effet.colonneSource;
+}
+
 /** Réponse directe sans préparation, même après une attaque ou dès l’arrivée.
  * L’étourdissement, les coûts et la limite d’utilisation restent applicables. */
 export function rpgEffetsReponseDisponibles(duel, cote) {
@@ -8479,8 +8491,9 @@ export function rpgEffetsReponseDisponibles(duel, cote) {
     return !estEtourdie(entite) && entite.pv > 0 && activation?.effet?.type === 'contresort'
       && !entite.activationUtilisee && !entite.activationUtiliseeMatch && !entite.activationUtiliseeCeTour
       && rpgPeutPayer(duel[cote], coutActivation(activation))
+      && (!activation.effet.cibleSoiSeulement || annonceVisePersonnellement(duel, annonce, carte, entite.id))
       && (annonce === duel.effetCreatureEnAttente
-        ? (activation.effet.cible === 'effet-creature' && ['arrivee', 'activation', 'destruction'].includes(annonce.type))
+        ? (['effet-creature', 'sort-ou-effet-creature'].includes(activation.effet.cible) && ['arrivee', 'activation', 'destruction'].includes(annonce.type))
           || (activation.effet.cible === 'sort-ou-activation' && annonce.type === 'activation')
         : activation.effet.cible !== 'effet-creature' && contreCorrespond(activation.effet, carte));
   });
@@ -9852,7 +9865,7 @@ export function rpgCibleAuto(duel, cote, carte, sourceId = null) {
  *  `contre` restreint les couleurs visées. */
 function contreCorrespond(effet, carte) {
   if (effet.cible === 'effet-creature') return false;
-  if (['sort', 'sort-ou-activation'].includes(effet.cible) && !magieById(carte.id)) return false;
+  if (['sort', 'sort-ou-activation', 'sort-ou-effet-creature'].includes(effet.cible) && !magieById(carte.id)) return false;
   // Écueil : ne contre que les créatures (héros et jetons compris) — jamais
   // un sort, jamais une arme. Le cas `carte` (le Contresort des abîmes)
   // accepte tout, `sort` (le Silence d’écume) les seules magies.
@@ -10314,7 +10327,7 @@ export function rpgLancerMagie(duel, cote, carteId, cibleId = null, cibleAllieeI
   const optionsSort = zoneSort ? { ...(options ?? {}), zone: zoneSort } : options;
 
   if (!dejaPayee && cote === 'joueur' && !duel.annonce && !duel.pvp) {
-    const effetIA = choisirEffetReponseIA(duel, { cote, carteId });
+    const effetIA = choisirEffetReponseIA(duel, { cote, carteId, cibleId, cibleSecondaireId: cibleAllieeId, ...(zoneSort ? { zone: zoneSort } : {}) });
     if (effetIA) {
       if (lancementGratuit) duel.magieGratuite = null;
       if (carte.renfortUneFois) marquerRenfort(camp, carteId);
@@ -10330,7 +10343,7 @@ export function rpgLancerMagie(duel, cote, carteId, cibleId = null, cibleAllieeI
     }
   }
   if (!dejaPayee && cote === 'sorcier' && !duel.annonce && !duel.pvp && !duel.moba) {
-    const effetJoueur = choisirEffetReponseIA(duel, { cote, carteId }, 'joueur');
+    const effetJoueur = choisirEffetReponseIA(duel, { cote, carteId, cibleId, cibleSecondaireId: cibleAllieeId, ...(zoneSort ? { zone: zoneSort } : {}) }, 'joueur');
     if (effetJoueur) {
       if (lancementGratuit) duel.magieGratuite = null;
       if (carte.renfortUneFois) marquerRenfort(camp, carteId);

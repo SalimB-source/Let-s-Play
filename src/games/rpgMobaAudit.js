@@ -9,7 +9,7 @@ export const MOBA_TOURS_AUDITEES = Object.freeze(['tour-de-braise', 'tour-des-fl
 export const CARTES_COMBAT_AUDITEES = new Set([
   ...RPG_PORTEURS_EQUIPEMENTS.map(carte => carte.id),
   'ounes-le-berger-des-ames', 'aksil-le-rempart-des-ergs', 'haldor-elu-des-tempetes', 'le-ninja-de-la-vengeance', 'ba-du-dernier-souffle', 'voileuse-des-abysses', 'lestrygon-en-armure', 'cyclope-berger',
-  'dragon-des-sables', 'dragon-du-brasier', 'drake-des-marees', 'dragon-de-la-malediction', 'dragon-du-givre',
+  'dragon-des-sables', 'dragon-du-brasier', 'drake-des-marees', 'dragon-des-profondeurs', 'dragon-de-la-malediction', 'dragon-du-givre',
   ...MOBA_TOURS_AUDITEES, ...MOBA_SITES_AUDITES,
   'archere-des-remparts-d-ocre', 'vigie-des-glaces', 'harponneur-des-digues',
   'traqueuse-du-givre-silencieux', 'assassin-des-braises-voilees', 'archer-du-voile-funebre', 'geant-au-tyrannosaure', 'chasseur-des-epreuves', 'profanatrice-des-sanctuaires', 'demolisseur-des-reliques',

@@ -2156,3 +2156,11 @@ Lorsqu'une créature en frappe réellement une autre, le moteur émet
 lumineux diagonal et ses éclats s'affichent sur la victime, même morte pendant
 le combat. Les deux coups d'un échange simultané gardent chacun leur impact.
 Aucun slash sur le sorcier, les PV d'une voie, un sort ou un coup non reçu.
+
+### Dragon des profondeurs
+
+`dragon-des-profondeurs.jpg` : dragon d’Eau nageant sous la surface, ailes
+membraneuses déployées, écailles bleu pétrole et turquoise, ruines englouties,
+bulles et rayons filtrant depuis la surface. Illustration générée en dark
+fantasy cinématographique, export JPEG progressif 768 × 960, qualité 72,
+révision `abysses-dragon-v1`. Aucune illustration existante remplacée.

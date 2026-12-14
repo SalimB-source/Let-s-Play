@@ -27,6 +27,15 @@ export const RPG_DRAGONS_CREATURES = [
     flavor: 'Il voit le sort avant que la vague ne se lève.',
   },
   {
+    id: 'dragon-des-profondeurs', name: 'Dragon des profondeurs', element: 'eau',
+    cost: 6, atk: 5, def: 5, rarity: 'rare', typeLine: 'Créature — Dragon',
+    envol: true,
+    activation: { nom: 'Déni abyssal', cible: 'aucune', uneFoisParMatch: true,
+      effet: { type: 'contresort', cible: 'sort-ou-effet-creature', cibleSoiSeulement: true } },
+    text: 'Envol.',
+    flavor: 'Sous les flots, les maléfices se noient avant de toucher ses écailles.',
+  },
+  {
     id: 'dragon-de-la-malediction', name: 'Dragon de la malédiction', element: 'tenebres',
     cost: 7, atk: 6, def: 6, rarity: 'mythique', typeLine: 'Créature — Dragon',
     envol: true, malediction: { atk: 2, def: 0 },
