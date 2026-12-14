@@ -205,6 +205,13 @@ function App() {
                 l'édition du jour reçoivent leur route explicite. L'actu cinéma
                 est servie par /news/cinema/:slug (clé « cinema/tantara-… »)
                 et l'actu tech par /news/tech/:slug (clé « tech/gpt-6-3-… »). */}
+            {/* Actus gaming du 14.12.2026 : les trois clés sans préfixe de
+                l'édition du jour reçoivent leur route explicite. L'actu cinéma
+                est servie par /news/cinema/:slug (clé « cinema/girls-like-… »)
+                et l'actu tech par /news/tech/:slug (clé « tech/whatsapp-… »). */}
+            <Route path="/news/frostpunk-2-the-surge-14-decembre" element={<CurrentNews slug="frostpunk-2-the-surge-14-decembre" />} />
+            <Route path="/news/monster-hunter-wilds-ascendance-fin-beta-15-decembre" element={<CurrentNews slug="monster-hunter-wilds-ascendance-fin-beta-15-decembre" />} />
+            <Route path="/news/path-of-exile-2-958-000-joueurs-14-decembre" element={<CurrentNews slug="path-of-exile-2-958-000-joueurs-14-decembre" />} />
             <Route path="/news/pgc-2026-finale-istanbul-13-decembre" element={<CurrentNews slug="pgc-2026-finale-istanbul-13-decembre" />} />
             <Route path="/news/the-game-awards-2026-palmares-11-decembre" element={<CurrentNews slug="the-game-awards-2026-palmares-11-decembre" />} />
             <Route path="/news/silver-palace-lancement-mondial-14-decembre" element={<CurrentNews slug="silver-palace-lancement-mondial-14-decembre" />} />

@@ -1295,5 +1295,45 @@ export const dailySeoEntries = {
     "type": "article",
     "published": "2026-12-13",
     "section": "Actualités tech"
+  },
+  "/news/frostpunk-2-the-surge-14-decembre": {
+    "title": "FROSTPUNK 2 LA DERNIÈRE EXTENSION — Let’s Play",
+    "description": "Frostpunk 2: The Surge sort ce 14 décembre sur PC, PS5 et Xbox Series : la troisième et dernière extension de 11 bit studios emmène les survivants de Philadelphie dans la vallée de Tesla, en 1899.",
+    "image": "https://i.ytimg.com/vi/QW_7oiMLM6o/maxresdefault.jpg",
+    "type": "article",
+    "published": "2026-12-14",
+    "section": "Actualités gaming"
+  },
+  "/news/monster-hunter-wilds-ascendance-fin-beta-15-decembre": {
+    "title": "MONSTER HUNTER LA BÊTA SE REFERME — Let’s Play",
+    "description": "La bêta ouverte de Monster Hunter Wilds: Ascendance se referme le 14 décembre à 20 h 59 PST, soit 4 h 59 UTC le 15. Deux quêtes de rang Maître, un bracelet de boost et des récompenses à réclamer en 2027.",
+    "image": "https://i.ytimg.com/vi/BaE1Tcs3xnE/maxresdefault.jpg",
+    "type": "article",
+    "published": "2026-12-14",
+    "section": "Actualités gaming"
+  },
+  "/news/path-of-exile-2-958-000-joueurs-14-decembre": {
+    "title": "PATH OF EXILE 2 958 000 EN LIGNE — Let’s Play",
+    "description": "Path of Exile 2 a atteint 958 000 joueurs simultanés le 14 décembre, toutes plateformes confondues, trois jours après son passage au gratuit. Le studio néo-zélandais n’avait jamais vu un tel pic.",
+    "image": "https://i.ytimg.com/vi/NpK-q2hoazc/maxresdefault.jpg",
+    "type": "article",
+    "published": "2026-12-14",
+    "section": "Actualités gaming"
+  },
+  "/news/cinema/girls-like-girls-netflix-14-decembre": {
+    "title": "GIRLS LIKE GIRLS LE FILM DE KIYOKO — Let’s Play",
+    "description": "« Girls Like Girls » arrive sur Netflix aux États-Unis le 14 décembre : le premier long métrage de Hayley Kiyoko, tiré de sa chanson de 2015 et de son roman de 2023, après les salles et Peacock.",
+    "image": "https://i.ytimg.com/vi/ZC1kEknG2ro/maxresdefault.jpg",
+    "type": "article",
+    "published": "2026-12-14",
+    "section": "Actualités cinéma"
+  },
+  "/news/tech/whatsapp-agents-ia-restriction-14-decembre": {
+    "title": "WHATSAPP LES AGENTS IA DEHORS — Let’s Play",
+    "description": "Meta applique depuis le 14 décembre sa règle sur les assistants IA généralistes dans WhatsApp : Instinct et Twin perdent l’accès dans la plupart des pays, l’Europe, le Brésil et la Turquie exceptés.",
+    "image": "https://i.ytimg.com/vi/We8BTITLvb4/maxresdefault.jpg",
+    "type": "article",
+    "published": "2026-12-14",
+    "section": "Actualités tech"
   }
 };

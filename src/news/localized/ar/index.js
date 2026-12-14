@@ -67,6 +67,14 @@ export const listings = {
     "category": "سينما ومسلسلات · NETFLIX",
     "readTime": "3 دقائق قراءة"
   },
+  "/news/cinema/girls-like-girls-netflix-14-decembre": {
+    "title": "غيرلز لايك غيرلز",
+    "accent": "أول أفلام كيوكو",
+    "dek": "يصل «Girls Like Girls» إلى Netflix في الولايات المتحدة في 14 ديسمبر: أول فيلم طويل لـHayley Kiyoko، مأخوذ من أغنيتها في 2015 وروايتها في 2023، بعد الصالات وPeacock.",
+    "imageAlt": "صورة مصغّرة للإعلان الرسمي لفيلم «Girls Like Girls»، نشرتها قناة Focus Features.",
+    "category": "سينما ومسلسلات · NETFLIX",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/cinema/godzilla-minus-zero-sortie-france-4-novembre-2026": {
     "title": "غودزيلا مينوس زيرو",
     "accent": "يصل إلى فرنسا.",
@@ -307,6 +315,14 @@ export const listings = {
     "category": "ألعاب · EPIC GAMES",
     "readTime": "4 دقائق قراءة"
   },
+  "/news/frostpunk-2-the-surge-14-decembre": {
+    "title": "فروستبانك 2",
+    "accent": "آخر توسعة",
+    "dek": "تصدر The Surge، التوسعة الثالثة والأخيرة لـFrostpunk 2 من 11 bit studios، في 14 ديسمبر على PC وPS5 وXbox Series، وتنقل ناجين من فيلادلفيا إلى وادي تسلا سنة 1899.",
+    "imageAlt": "صورة مصغّرة لإعلان الكشف عن Frostpunk 2: The Surge، نشرتها قناة 11 bit studios.",
+    "category": "ألعاب · 11 BIT STUDIOS",
+    "readTime": "4 دقائق قراءة"
+  },
   "/news/game-awards-2026-les-6-nommes-jeu-annee": {
     "title": "جوائز الألعاب 2026",
     "accent": "المرشحون الستة.",
@@ -451,6 +467,14 @@ export const listings = {
     "category": "ألعاب · MOJANG",
     "readTime": "4 دقائق قراءة"
   },
+  "/news/monster-hunter-wilds-ascendance-fin-beta-15-decembre": {
+    "title": "مونستر هنتر",
+    "accent": "البيتا تُغلق",
+    "dek": "تُغلق بيتا Monster Hunter Wilds: Ascendance في 14 ديسمبر عند 20:59 بتوقيت PST، أي 4:59 بتوقيت UTC في 15 منه. مهمتان برتبة Master و«حاجز التعزيز» ومكافآت تُستلم في 2027.",
+    "imageAlt": "صورة مصغّرة لإعلان بيتا Monster Hunter Wilds: Ascendance، نشرتها قناة Monster Hunter.",
+    "category": "ألعاب · CAPCOM",
+    "readTime": "4 دقائق قراءة"
+  },
   "/news/monster-hunter-wilds-switch-2-4-decembre": {
     "title": "WILDS",
     "accent": "يصل إلى SWITCH 2.",
@@ -466,6 +490,14 @@ export const listings = {
     "imageAlt": "المظهر الرسمي «1.0 Full Release» لـ Path of Exile 2 نشره Grinding Gear Games مع تاريخ 11 ديسمبر 2026: شعار Path of Exile فوقه لافتة الإصدار، وتاريخ الإصدار، ومحارب Duelist بسيف في ساحة مليئة بالمشاهدين. © Grinding Gear Games.",
     "category": "ألعاب · GRINDING GEAR GAMES",
     "readTime": "4 دقائق قراءة"
+  },
+  "/news/path-of-exile-2-958-000-joueurs-14-decembre": {
+    "title": "باث أوف إكزايل 2",
+    "accent": "958 ألفًا متصلًا",
+    "dek": "بلغت Path of Exile 2 نحو 958 ألف لاعب متزامن في 14 ديسمبر على كل المنصات، بعد ثلاثة أيام من صيرورتها مجانية. رقم لم يسجّله الاستوديو النيوزيلندي من قبل.",
+    "imageAlt": "صورة مصغّرة لإعلان إصدار Path of Exile 2، نشرتها قناة Path of Exile.",
+    "category": "ألعاب · GRINDING GEAR GAMES",
+    "readTime": "3 دقائق قراءة"
   },
   "/news/pgc-2026-finale-istanbul-13-decembre": {
     "title": "PUBG PGC",
@@ -722,6 +754,14 @@ export const listings = {
     "imageAlt": "أيقونة Siri AI الرسمية التي نشرتها Apple Developer في إعلانها يوم 3 نوفمبر",
     "category": "تقنية · أبل وتطوير",
     "readTime": "قراءة دقيقتين"
+  },
+  "/news/tech/whatsapp-agents-ia-restriction-14-decembre": {
+    "title": "واتساب",
+    "accent": "وكلاء الذكاء خارجها",
+    "dek": "تطبّق Meta منذ 14 ديسمبر قاعدتها على مساعدي الذكاء الاصطناعي العامّين في واتساب: Instinct وTwin يفقدان الوصول في معظم البلدان، باستثناء أوروبا والبرازيل وتركيا.",
+    "imageAlt": "صورة مصغّرة لعرض Muse، وكيل الذكاء الاصطناعي الشخصي من Meta، نشرته قناة Muse.",
+    "category": "تقنية · META",
+    "readTime": "4 دقائق قراءة"
   },
   "/news/tech/xbox-playback-historique-compte-pays": {
     "title": "XBOX PLAYBACK",
