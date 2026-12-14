@@ -5700,7 +5700,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
             />
           </main>
         ) : screen === 'tours' ? (
-          <main className="rpg-mode-menu__play rpg-mode-menu__play--full rpg-story rpg-story--solo" ref={libreRef} aria-label="Conquête — l’Atlas des douze seuils">
+          <main className="rpg-mode-menu__play rpg-mode-menu__play--full rpg-story rpg-story--solo" ref={libreRef} aria-label="Conquête — Les routes de Veyra">
             <RpgConqueteRecit progression={progressionHistoire} onLireScene={onLireSceneConquete} sauvegardeOk={sauvegardeHistoireOk} />
             {tourLibreOuverteId ? (
               <div className="rpg-story__detail">
@@ -5832,9 +5832,9 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
               <section className="rpg-free-tours rpg-free-tours--atlas">
                 <header className="rpg-free-tours__heading">
                   <div>
-                  <span className="rpg-mode-menu__eyebrow">CONQUÊTE · LES MARCHES DE VEYRA</span>
-                  <h2>Parcourez l’Atlas des douze seuils.</h2>
-                  <p className="rpg-conquete-intro">Douze tours, cinquante-cinq étages et une chronique qui se révèle à mesure que vous les conquérez.</p>
+                  <span className="rpg-mode-menu__eyebrow">CONQUÊTE · VEYRA</span>
+                  <h2>Les routes de Veyra</h2>
+                  <p className="rpg-conquete-intro">Découvrez pourquoi les routes changent en parcourant les douze tours, puis choisissez leur avenir.</p>
                   </div>
                   {!confirmerResetConquete && (
                     <button
@@ -5848,7 +5848,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
                 </header>
                 {confirmerResetConquete && <div className="rpg-story__reset-confirm" role="group" aria-label="Confirmer l’effacement de la progression">
                   {erreurResetConquete && <p role="status">La progression n’a pas été effacée : impossible de conserver vos cartes sur cet appareil. Libérez de l’espace avant de réessayer.</p>}
-                  <p>Effacer les victoires d’étage et la chronique de la Conquête sur cet appareil ? Les tours seront verrouillées de nouveau ; vos cartes et decks seront conservés.</p>
+                  <p>Effacer les victoires et l’histoire de la Conquête sur cet appareil ? Les tours seront verrouillées de nouveau ; vos cartes et decks seront conservés.</p>
                   <button type="button" className="rpg-narrative-button" onClick={() => { play('annuler'); const ok = onResetConquete(); setErreurResetConquete(!ok); if (ok) setConfirmerResetConquete(false); }}>Confirmer l’effacement</button>
                   <button type="button" className="rpg-narrative-button rpg-narrative-button--quiet" onClick={() => setConfirmerResetConquete(false)}>Annuler</button>
                 </div>}

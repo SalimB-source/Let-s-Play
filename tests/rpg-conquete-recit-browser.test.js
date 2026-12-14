@@ -64,7 +64,7 @@ test('chronique Conquête : commande réelle, portail visible en plein écran, r
         await page.waitForSelector('[data-conquete-lecture]', { visible: true });
         assert.equal(await page.$eval('[data-conquete-lecture]', (el) => el.dataset.fragment), 'atlas-01-entree');
         assert.equal(await page.$eval('[data-conquete-lecture]', (el) => el.getAttribute('aria-modal')), 'true');
-        assert.equal(await page.$eval('[data-conquete-lecture] h1', (el) => el.textContent), 'Le trait sans nord');
+        assert.equal(await page.$eval('[data-conquete-lecture] h1', (el) => el.textContent), 'La carte vide');
 
         const hote = await page.$eval('[data-conquete-lecture]', (el) => ({
           dansCoqueJeu: Boolean(el.closest('.rpg-battle')),

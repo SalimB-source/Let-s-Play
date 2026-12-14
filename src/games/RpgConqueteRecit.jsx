@@ -24,17 +24,17 @@ function tourParId(id) {
 }
 
 function conditionDuProchainFragment(scene) {
-  if (!scene) return 'La chronique est complète.';
+  if (!scene) return 'L’histoire est terminée.';
   const tour = tourParId(scene.tourId);
-  if (!tour) return 'Le prochain fragment apparaîtra dans la Conquête.';
-  if (scene.moment === 'sommet') return `Conquérez tous les étages de ${tour.nom} pour révéler ce fragment.`;
+  if (!tour) return 'La prochaine scène apparaîtra dans la Conquête.';
+  if (scene.moment === 'sommet') return `Terminez tous les combats de ${tour.nom} pour lire cette scène.`;
   const index = RPG_STORY_TOURS.findIndex((entree) => entree.id === tour.id);
   const prerequise = tour.deblocage?.tour
     ? tourParId(tour.deblocage.tour)
     : RPG_STORY_TOURS[index - 1];
   return prerequise
-    ? `Terminez ${prerequise.nom} pour ouvrir la route vers ${tour.nom}.`
-    : `Le premier fragment de ${tour.nom} est prêt.`;
+    ? `Terminez ${prerequise.nom} pour débloquer ${tour.nom}.`
+    : `La première scène de ${tour.nom} est prête.`;
 }
 
 function visuelDeScene(scene) {
@@ -172,22 +172,22 @@ function LecteurFragmentConquete({ scene, index, total, dejaLue, fin, onFermer, 
       <div className="rpg-conquete-lecture__cadre">
         <header className="rpg-conquete-lecture__entete">
           <div className="rpg-conquete-lecture__marque">
-            <span>CHRONIQUE DE CONQUÊTE</span>
+            <span>HISTOIRE DE CONQUÊTE</span>
             <strong>{RPG_CONQUETE_RECIT_MONDE}</strong>
           </div>
-          <div className="rpg-conquete-lecture__compteur" role="progressbar" aria-label="Progression de la chronique"
+          <div className="rpg-conquete-lecture__compteur" role="progressbar" aria-label="Progression de l’histoire"
             aria-valuemin={0} aria-valuemax={total} aria-valuenow={index + 1}>
             <strong>{String(index + 1).padStart(2, '0')}<span> / {String(total).padStart(2, '0')}</span></strong>
             <i><b style={{ width: `${percent}%` }} /></i>
           </div>
           <button type="button" className="rpg-conquete-lecture__fermer" onClick={onFermer}
-            aria-label="Fermer la chronique et revenir à la Conquête">×</button>
+            aria-label="Fermer l’histoire et revenir à la Conquête">×</button>
         </header>
 
         <main className="rpg-conquete-lecture__contenu">
           <article className="rpg-conquete-lecture__panneau" data-typewriter={lecture.termine ? 'termine' : 'en-cours'}>
             <div className="rpg-conquete-lecture__surtitre">
-              <span>TOUR {String(scene.chapitre).padStart(2, '0')} · {scene.moment === 'sommet' ? 'LE SOMMET' : 'LE PREMIER SEUIL'}</span>
+              <span>TOUR {String(scene.chapitre).padStart(2, '0')} · {scene.moment === 'sommet' ? 'LE SOMMET' : 'DÉBUT'}</span>
               <span>{scene.lieu}</span>
             </div>
             <h1 id={`rpg-conquete-lecture-titre-${scene.id}`} ref={titreRef} tabIndex={-1}>{scene.titre}</h1>
@@ -208,7 +208,7 @@ function LecteurFragmentConquete({ scene, index, total, dejaLue, fin, onFermer, 
                     </button>
                   ))}
                 </div>
-                <small>Ce choix écrit l’épilogue ; il ne modifie ni les duels, ni les decks, ni les récompenses.</small>
+                <small>Ce choix change seulement la fin. Il ne change ni les combats ni les récompenses.</small>
               </section>
             )}
 
@@ -226,7 +226,7 @@ function LecteurFragmentConquete({ scene, index, total, dejaLue, fin, onFermer, 
         </main>
 
         <footer className="rpg-conquete-lecture__pied">
-          <p>{texteEnCours ? 'L’Atlas se révèle, lettre après lettre.' : epilogueEnCours ? 'Votre choix prend forme dans l’Atlas.' : 'La lecture ne change ni l’ordre, ni la difficulté, ni le résultat des duels.'}</p>
+          <p>{texteEnCours ? 'Le texte s’affiche progressivement.' : epilogueEnCours ? 'Votre choix est enregistré.' : 'Lire l’histoire ne change pas les combats ni votre progression.'}</p>
           <div className="rpg-conquete-lecture__actions">
             {(texteEnCours || epilogueEnCours) && (
               <button type="button" className="rpg-conquete-lecture__secondaire" data-conquete-passer-ecriture onClick={passerEcriture}>
@@ -236,7 +236,7 @@ function LecteurFragmentConquete({ scene, index, total, dejaLue, fin, onFermer, 
             {lecture.termine && !scene.choixFinal && !dejaLue && (
               <button type="button" className="rpg-conquete-lecture__principal" data-conquete-sauvegarder
                 onClick={() => { onLire(scene.id); onFermer(); }}>
-                Inscrire dans l’Atlas <span aria-hidden="true">→</span>
+                Marquer comme lu <span aria-hidden="true">→</span>
               </button>
             )}
             {lecture.termine && !scene.choixFinal && dejaLue && (
@@ -246,7 +246,7 @@ function LecteurFragmentConquete({ scene, index, total, dejaLue, fin, onFermer, 
             )}
             {lecture.termine && scene.choixFinal && dejaLue && fin && epilogue.termine && (
               <button type="button" className="rpg-conquete-lecture__principal" onClick={onFermer}>
-                Terminer la chronique <span aria-hidden="true">→</span>
+                Terminer l’histoire <span aria-hidden="true">→</span>
               </button>
             )}
             {lecture.termine && scene.choixFinal && dejaLue && !fin && (
@@ -316,14 +316,14 @@ export default function RpgConqueteRecit({ progression, onLireScene, sauvegardeO
         data-conquete-chronique aria-hidden={ouverteId ? 'true' : undefined} inert={ouverteId ? true : undefined}>
         <header className="rpg-conquete-chronique__entete">
           <div>
-            <span className="rpg-conquete-chronique__surtitre">CHRONIQUE DE CONQUÊTE · {RPG_CONQUETE_RECIT_MONDE.toUpperCase()}</span>
+            <span className="rpg-conquete-chronique__surtitre">HISTOIRE DE CONQUÊTE · {RPG_CONQUETE_RECIT_MONDE.toUpperCase()}</span>
             <h2 id="rpg-conquete-chronique-titre" ref={titreChroniqueRef} tabIndex={-1}>{RPG_CONQUETE_RECIT_TITRE}</h2>
             <p>{RPG_CONQUETE_RECIT_PROMESSE}</p>
           </div>
           <div className="rpg-conquete-chronique__compteur" role="progressbar"
-            aria-label="Fragments de la chronique lus" aria-valuemin={0} aria-valuemax={resume.total} aria-valuenow={resume.lues}>
+            aria-label="Scènes de l’histoire lues" aria-valuemin={0} aria-valuemax={resume.total} aria-valuenow={resume.lues}>
             <strong>{resume.lues}<span> / {resume.total}</span></strong>
-            <small>fragments retrouvés</small>
+            <small>scènes lues</small>
             <span className="rpg-conquete-chronique__barre"><i style={{ width: `${resume.total ? (resume.lues / resume.total) * 100 : 0}%` }} /></span>
           </div>
         </header>
@@ -334,16 +334,16 @@ export default function RpgConqueteRecit({ progression, onLireScene, sauvegardeO
           <div className="rpg-conquete-chronique__prochain-voile" aria-hidden="true" />
           <div className="rpg-conquete-chronique__prochain-contenu">
             <span className="rpg-conquete-chronique__repere">
-              {resume.terminee ? 'DÉNOUEMENT CHOISI' : sceneDisponible ? 'PROCHAINE SCÈNE' : 'PROCHAIN REPÈRE'}
+              {resume.terminee ? 'CHOIX ENREGISTRÉ' : 'SCÈNE SUIVANTE'}
             </span>
-            <strong>{resume.terminee ? 'La carte porte votre décision.' : sceneSuivante?.titre ?? 'Toutes les routes sont tracées'}</strong>
+            <strong>{resume.terminee ? 'Votre choix a été enregistré.' : sceneSuivante?.titre ?? 'Toutes les routes sont tracées'}</strong>
             <small>{resume.terminee ? 'La progression et les duels restent rejouables.' : sceneDisponible ? `${sceneDisponible.lieu} · ${conditionDuProchainFragment(sceneDisponible)}` : conditionDuProchainFragment(sceneSuivante)}</small>
           </div>
           {sceneDisponible && <button type="button" className="rpg-conquete-chronique__bouton"
             onClick={(event) => ouvrirScene(sceneDisponible.id, event.currentTarget)}>
-            Entrer dans la scène <span aria-hidden="true">→</span>
+            Lire la scène <span aria-hidden="true">→</span>
           </button>}
-          {!sceneDisponible && !resume.terminee && <span className="rpg-conquete-chronique__verrou" aria-label="Fragment verrouillé">◌</span>}
+          {!sceneDisponible && !resume.terminee && <span className="rpg-conquete-chronique__verrou" aria-label="Scène verrouillée">◌</span>}
         </div>
 
         {!sauvegardeOk && <p className="rpg-conquete-chronique__alerte" role="status">
@@ -351,7 +351,7 @@ export default function RpgConqueteRecit({ progression, onLireScene, sauvegardeO
         </p>}
 
         <details className="rpg-conquete-chronique__journal" open={journalOuvert} onToggle={(event) => setJournalOuvert(event.currentTarget.open)}>
-          <summary>Revoir les scènes retrouvées <span>({resume.lues})</span></summary>
+          <summary>Relire les scènes déjà lues <span>({resume.lues})</span></summary>
           {resume.lues > 0 ? (
             <ol>
               {RPG_CONQUETE_RECIT_SCENES.filter((scene) => scenesVues.has(scene.id)).map((scene) => (

@@ -39,7 +39,7 @@ export async function checkRpgStory(assert) {
   };
   const ouvrirConquete = async (indice = 'carte Conquête') => {
     await cliquer(container.querySelector('.rpg-mode-menu__hero-actions .rpg-menu-button--conquete'), indice);
-    assert.ok(container.querySelector('.rpg-story[aria-label="Conquête — l’Atlas des douze seuils"]'),
+    assert.ok(container.querySelector('.rpg-story[aria-label="Conquête — Les routes de Veyra"]'),
       'l’écran actif est la Conquête');
   };
   const ouvrirFicheTour = async (tourId) => {
@@ -78,7 +78,7 @@ export async function checkRpgStory(assert) {
   // victoire et ne touche pas au verrouillage des étages.
   const chronique = container.querySelector('[data-conquete-chronique]');
   assert.ok(chronique, 'la chronique est intégrée à l’écran Conquête');
-  assert.ok(chronique.textContent.includes('L’Atlas des douze seuils'), 'le titre de la chronique est affiché');
+  assert.ok(chronique.textContent.includes('Les routes de Veyra'), 'le titre de la chronique est affiché');
   const compteur = chronique.querySelector('[role="progressbar"]');
   assert.equal(compteur?.getAttribute('aria-valuemax'), '24', 'la chronique annonce ses 24 fragments');
   assert.equal(compteur?.getAttribute('aria-valuenow'), '0', 'aucun fragment n’est lu au départ');

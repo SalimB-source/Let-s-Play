@@ -21,7 +21,7 @@ La dixième tour renverse le principe — et le Sablier avec :
 
 La tour est une **tour d'épreuves de la Conquête**. Elle ne prolonge pas
 l’ancienne campagne archivée « La Dernière Liste » ; la chronique active,
-« L’Atlas des douze seuils », y révèle ses fragments d’entrée et de sommet
+« Les routes de Veyra », y révèle ses scènes d’entrée et de sommet
 selon la progression des étages. Elle hérite de l'appareil commun des tours —
 progression étage par étage, récompenses, maquette, musique et peinture de repli —
 sans écran de campagne autonome.

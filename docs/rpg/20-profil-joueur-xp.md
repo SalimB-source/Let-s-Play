@@ -646,18 +646,17 @@ remplacée par la barre de `BarreXpFinDeDuel`.
 
 L’ancien seuil de Bab El et le lecteur autonome de « La Dernière Liste » ne sont
 plus montés dans `RpgDuelPage`. L’écran Jouer mène à **Conquête** ; l’écran des
-tours contient maintenant **« L’Atlas des douze seuils »**, dans
+tours contient maintenant **« Les routes de Veyra »**, dans
 `RpgConqueteRecit.jsx`. La chronique ne crée pas une troisième porte et ne
 conditionne pas l’accès aux combats au-delà des déblocages déjà définis pour les
 tours.
 
-- **les révélations** — `rpgConqueteRecit.js` fournit 24 fragments : une entrée
-  et un sommet pour chacune des 12 tours. Une entrée suit l’ouverture de la tour ;
-  un sommet attend la conquête de tous ses étages ;
-- **la lecture** — le joueur ouvre un fragment depuis la Conquête, peut relire
-  ceux déjà conservés dans le journal et choisit l’un des deux dénouements au
-  dernier seuil. Aucun passage de la chronique ne modifie les decks, PV,
-  récompenses ou règles ;
+- **les scènes** — `rpgConqueteRecit.js` fournit 24 scènes : une au début et
+  une au sommet de chacune des 12 tours. La première suit l’ouverture de la tour ;
+  celle du sommet attend la conquête de tous ses étages ;
+- **la lecture** — le joueur lit les scènes depuis la Conquête, peut relire
+  celles déjà lues dans le journal et choisit l’une des deux fins à la dernière
+  tour. Aucun passage de l’histoire ne modifie les decks, PV, récompenses ou règles ;
 - **les sauvegardes** — `recitConquete` est séparé de `recit`, qui conserve
   l’ancienne campagne lors de la migration v2/v1. Les anciennes clés restent
   disponibles jusqu’à l’effacement explicite de la progression ;
@@ -791,7 +790,7 @@ cadenas des niveaux à venir, la miniature du dos de carte et le sachet du nivea
 qui n'attend qu'un paquet — puis le titre gagné se porte **depuis la piste**, et
 se relit sous le pseudo en rouvrant la carte. La garde de source vérifie
 maintenant que l’Atlas est intégré à `tours`, qu’aucun lecteur autonome n’est
-monté, que la chronique utilise ses 24 fragments et que les alias historiques
+monté, que l’histoire utilise ses 24 scènes et que les alias historiques
 reviennent vers Conquête. La page est montée sur un profil semé au **niveau 2**
 (`boostersOfferts: 1`, donc aucune dette) : la piste y a un titre gagné à faire
 porter, sans rejouer un duel entier.
