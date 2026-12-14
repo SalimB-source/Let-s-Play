@@ -140,6 +140,7 @@ import { ManaCost, RpgGoldCounter, rpgCoutCarteAffiche } from './RpgOr.jsx';
 import RpgZonesMobile from './RpgZonesMobile.jsx';
 import RpgCardPileStack from './RpgCardPileStack.jsx';
 import './rpg-zones-mobile.css';
+import './rpg-duel-mobile-polish.css';
 import { RpgAccueilOverview, RpgAccueilRaccourcis } from './RpgAccueilOverview.jsx';
 import './rpg-interface-moderne.css';
 import RpgConqueteCarte from './RpgConqueteCarte.jsx';
