@@ -4,9 +4,9 @@ import { createServer } from 'vite';
 import puppeteer from 'puppeteer-core';
 import chromium from '@sparticuz/chromium';
 
-// La chronique doit rester actionnable au-dessus du plein écran natif du jeu :
-// un clic/toucher réel ouvre le lecteur, et sa fermeture reste atteignable.
-test('chronique Conquête : commande réelle, portail visible en plein écran, retour à la galerie', { timeout: 120000 }, async () => {
+// La carte ouvre Conquête sans cinématique; la première scène correspondante
+// ne démarre qu'à l'entrée dans la tour, avec un cadre d'image PC en 16:9.
+test('Conquête : carte plein écran à l’entrée, cinématique à l’entrée d’une tour et cadre 16:9 sur PC', { timeout: 180000 }, async () => {
   const serveur = await createServer({
     server: { host: '0.0.0.0', port: 0 },
     logLevel: 'silent',
@@ -32,7 +32,7 @@ test('chronique Conquête : commande réelle, portail visible en plein écran, r
       headless: true,
     });
 
-    for (const [width, height, tactile] of [[1440, 960, false], [390, 844, true]]) {
+    for (const [width, height, tactile] of [[1920, 1080, false], [1440, 960, false], [390, 844, true]]) {
       const page = await browser.newPage();
       try {
         const erreurs = [];
@@ -55,12 +55,21 @@ test('chronique Conquête : commande réelle, portail visible en plein écran, r
 
         await cliquer('[aria-label="Jouer en Conquête"]');
         await page.waitForSelector('[data-conquete-chronique]');
+        await page.waitForSelector('.rpg-atlas--plein-ecran');
         assert.equal(await page.evaluate(() => document.fullscreenElement?.classList.contains('rpg-battle')), true,
           `${width}×${height} : le geste a bien activé le plein écran natif du jeu`);
-        await page.waitForSelector('.rpg-conquete-chronique__bouton');
-        assert.equal(await page.$('.rpg-atlas--plein-ecran'), null,
-          `${width}×${height} : l’Atlas ne recouvre pas la chronique à l’arrivée`);
-        await cliquer('.rpg-conquete-chronique__bouton');
+        const cartePleinEcran = await page.$eval('.rpg-atlas__viewport', (el) => {
+          const rect = el.getBoundingClientRect();
+          return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+        });
+        assert.deepEqual(cartePleinEcran, { x: 0, y: 0, width, height },
+          `${width}×${height} : la carte couvre le viewport dès l’entrée dans Conquête`);
+        assert.equal(await page.$('[data-conquete-lecture]'), null,
+          `${width}×${height} : aucune cinématique ne démarre avec le mode`);
+        await cliquer(`[data-conquete-selection="${RPG_STORY_TOURS[0].id}"]`);
+        await page.waitForSelector('.rpg-atlas-fiche:not([hidden])');
+        await cliquer('.rpg-atlas-fiche__jouer');
+        await page.waitForSelector('.rpg-story__detail');
         await page.waitForSelector('[data-conquete-lecture]', { visible: true });
         assert.equal(await page.$eval('[data-conquete-lecture]', (el) => el.dataset.fragment), 'atlas-01-entree');
         assert.equal(await page.$eval('[data-conquete-lecture]', (el) => el.getAttribute('aria-modal')), 'true');
@@ -81,6 +90,23 @@ test('chronique Conquête : commande réelle, portail visible en plein écran, r
         assert.equal(debutIllustrations.count, '2', 'chaque scène affichée possède exactement deux illustrations');
         assert.equal(debutIllustrations.index, '1', 'la scène commence par sa première illustration');
         assert.ok(debutIllustrations.src.includes('atlas-01-entree-01.webp'));
+        if (width >= 900) {
+          const cadreImage = await page.$eval('[data-conquete-illustration]', (image) => {
+            const style = getComputedStyle(image);
+            return {
+              largeur: parseFloat(style.width),
+              hauteur: parseFloat(style.height),
+              ajustement: style.objectFit,
+              ratioSource: image.naturalWidth / image.naturalHeight,
+            };
+          });
+          assert.ok(Math.abs(cadreImage.largeur / cadreImage.hauteur - 16 / 9) < .01,
+            `${width}×${height} : le cadre conserve le ratio 16:9`);
+          assert.ok(Math.abs(cadreImage.ratioSource - 16 / 9) < .001,
+            'l’illustration source reste au ratio 16:9');
+          assert.equal(cadreImage.ajustement, 'contain',
+            'le cadrage PC ne coupe pas les bords de l’illustration');
+        }
         assert.match(debutIllustrations.animations, /rpg-conquete-image-zoom-lent/);
         assert.equal(debutIllustrations.animationDuration, '40s', 'le zoom reste lent et discret');
         assert.match(debutIllustrations.transitionProperty, /opacity/, 'les images utilisent une transition d’opacité');
@@ -134,21 +160,18 @@ test('chronique Conquête : commande réelle, portail visible en plein écran, r
         assert.equal(hote.hitFermeture, true, 'la fermeture n’est pas recouverte par la barre du jeu');
         await cliquer('.rpg-conquete-lecture__fermer');
         await page.waitForFunction(() => !document.querySelector('[data-conquete-lecture]'));
-        assert.equal(await page.evaluate(() => document.activeElement?.classList.contains('rpg-conquete-chronique__bouton')), true,
-          'la fermeture rend le focus à la commande d’ouverture');
+        assert.equal(await page.evaluate(() => document.activeElement?.classList.contains('rpg-story__back')), true,
+          'la fermeture rend le focus à la sortie de la tour');
+        assert.ok(await page.$('.rpg-story__detail'), 'fermer la cinématique laisse la tour ouverte');
 
-        await page.$eval('[aria-label="Agrandir la carte"]', (button) => button.click());
+        await cliquer('.rpg-story__back');
         await page.waitForSelector('.rpg-atlas--plein-ecran');
-        if (!tactile) {
-          await page.$eval('.rpg-atlas-fiche__jouer', (button) => button.click());
-          await page.waitForSelector('.rpg-story__detail');
-          await page.$eval('.rpg-story__back', (button) => button.click());
-          await page.waitForFunction(() => {
-            const atlas = document.querySelector('.rpg-atlas');
-            return atlas && !atlas.classList.contains('rpg-atlas--plein-ecran');
-          });
-          assert.ok(await page.$('.rpg-conquete-chronique__bouton'), 'la chronique redevient accessible après le retour aux tours');
-        }
+        assert.equal(await page.$('[data-conquete-lecture]'), null,
+          'retourner à la carte ne relance pas automatiquement la cinématique');
+        await cliquer('[aria-label="Réduire la carte"]');
+        await page.waitForFunction(() => !document.querySelector('.rpg-atlas')?.classList.contains('rpg-atlas--plein-ecran'));
+        await cliquer('[aria-label="Agrandir la carte"]');
+        await page.waitForSelector('.rpg-atlas--plein-ecran');
         assert.deepEqual(erreurs, [], `${width}×${height} : aucune erreur JavaScript`);
       } finally { await page.close(); }
     }

@@ -34,6 +34,10 @@ test('Conquête : carte interactive, consultation sans changement des verrouilla
   await act(async () => root.render(React.createElement(Page)));
   await click(document.querySelector('[aria-label="Jouer en Conquête"]'));
   assert.equal(document.querySelector('.rpg-conquete-acces'), null);
+  assert.ok(document.querySelector('.rpg-atlas--plein-ecran'), 'la carte est immersive dès l’entrée dans le mode');
+  assert.equal(document.querySelector('[data-conquete-chronique]')?.hidden, true,
+    'le contenu derrière la carte plein écran est masqué aux interactions et aux lecteurs d’écran');
+  assert.equal(document.querySelector('[data-conquete-lecture]'), null, 'l’entrée dans Conquête ne lance pas la cinématique');
   assert.ok(scrolls.some(({element, options}) => element.matches('.rpg-mode-menu') && options.top === 0));
   const sauvegardeAvant = JSON.stringify(window.localStorage);
   const derniere = RPG_STORY_TOURS.at(-1);
@@ -43,4 +47,14 @@ test('Conquête : carte interactive, consultation sans changement des verrouilla
   assert.equal(JSON.stringify(window.localStorage), sauvegardeAvant);
   await click(document.querySelector(`[data-conquete-selection="${RPG_STORY_TOURS[0].id}"]`));
   assert.equal(document.querySelector(`[data-tour="${RPG_STORY_TOURS[0].id}"]`).disabled, false);
+  await click(document.querySelector('.rpg-atlas-fiche__jouer'));
+  assert.ok(document.querySelector('.rpg-story__detail'), 'la tour s’ouvre depuis sa fiche');
+  assert.equal(document.querySelector('[data-conquete-chronique]')?.hidden, false,
+    'la chronique redevient disponible à l’intérieur de la tour');
+  assert.equal(document.querySelector('[data-conquete-lecture]')?.dataset.fragment, 'atlas-01-entree',
+    'la cinématique ne démarre qu’à l’entrée dans la première tour');
+  await click(document.querySelector('.rpg-conquete-lecture__fermer'));
+  assert.equal(document.querySelector('[data-conquete-lecture]'), null, 'la cinématique se ferme sans quitter la tour');
+  await click(document.querySelector('.rpg-story__back'));
+  assert.ok(document.querySelector('.rpg-atlas--plein-ecran'), 'le retour aux tours retrouve la carte immersive');
 }));

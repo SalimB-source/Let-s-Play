@@ -219,6 +219,8 @@ test('les 24 scènes ont deux illustrations WebP chacune et le lecteur les fond 
     'la couche courante reste visible pendant le fondu');
   assert.match(styles, /@keyframes rpg-conquete-image-zoom-lent[\s\S]*?to\s*\{\s*scale:\s*1\.04;/,
     'le mouvement de caméra reste limité à un zoom très léger');
+  assert.match(styles, /@media \(min-width: 900px\)[\s\S]*?aspect-ratio:\s*16\s*\/\s*9;[\s\S]*?object-fit:\s*contain;/,
+    'sur PC, le cadre des illustrations reste en 16:9 sans recadrage');
   assert.match(styles, /data-conquete-image-layer-index="2"[^}]*animation-delay:\s*-20s;/,
     'les deux images ont des mouvements de zoom décalés');
   for (const scene of RPG_CONQUETE_RECIT_SCENES) {

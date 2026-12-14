@@ -79,6 +79,7 @@ test('la chronique ouvre des scènes plein écran illustrées, avec machine à �
     const ouvrirProchaineScene = async () => cliquer(commandeProchaineScene(), 'commande d’ouverture de la prochaine scène');
 
     assert.ok(conteneur.querySelector('[data-conquete-chronique]'), 'le récit est monté dans l’Atlas');
+    assert.equal(lecteur(), null, 'la chronique ne lance aucune cinématique sans entrée dans une tour');
     assert.equal(document.activeElement, document.body, 'le montage de la chronique ne vole pas le focus');
     assert.equal(conteneur.querySelector('[aria-label="Scènes de l’histoire lues"]')?.getAttribute('aria-valuenow'), '0');
 

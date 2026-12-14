@@ -5111,11 +5111,11 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
   const [confirmation, setConfirmation] = useState(null);
   // Mode Tours (Conquête) : galerie puis détail d'une tour sélectionnée.
   const [tourLibreOuverteId, setTourLibreOuverteId] = useState(null);
-  // L'Atlas reste réduit dans la galerie : en plein écran il recouvrirait la
-  // chronique placée juste au-dessus. Le joueur peut l'agrandir explicitement;
-  // chaque retour à la galerie rétablit la chronique et sa commande de lecture.
-  const [cartePleinEcran, setCartePleinEcran] = useState(false);
-  useLayoutEffect(() => { if (screen === 'tours') setCartePleinEcran(false); }, [screen]);
+  // La Conquête s'ouvre directement sur l'Atlas immersif. Le joueur peut le
+  // réduire à la demande; quitter le mode réarme le plein écran pour la
+  // prochaine entrée sans écraser ce choix pendant la navigation des tours.
+  const [cartePleinEcran, setCartePleinEcran] = useState(() => screen === 'tours');
+  useLayoutEffect(() => { setCartePleinEcran(screen === 'tours'); }, [screen]);
   // La carte mémorise seulement l'ouverture effective d'une tour, jamais
   // sa simple consultation. Aucun identifiant de progression ne change.
   const [derniereTour, setDerniereTour] = useState(lireDerniereTour);
@@ -5702,10 +5702,16 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
           </main>
         ) : screen === 'tours' ? (
           <main className="rpg-mode-menu__play rpg-mode-menu__play--full rpg-story rpg-story--solo" ref={libreRef} aria-label="Conquête — Les routes de Veyra">
-            <RpgConqueteRecit progression={progressionHistoire} onLireScene={onLireSceneConquete} sauvegardeOk={sauvegardeHistoireOk} />
+            <RpgConqueteRecit
+              progression={progressionHistoire}
+              tourOuverteId={tourLibreOuverteId}
+              chroniqueMasquee={cartePleinEcran && !tourLibreOuverteId}
+              onLireScene={onLireSceneConquete}
+              sauvegardeOk={sauvegardeHistoireOk}
+            />
             {tourLibreOuverteId ? (
               <div className="rpg-story__detail">
-                <button type="button" className="rpg-story__back" onClick={() => { play('menu'); setTourLibreOuverteId(null); setCartePleinEcran(false); }}>
+                <button type="button" className="rpg-story__back" onClick={() => { play('menu'); setTourLibreOuverteId(null); }}>
                   <span aria-hidden="true">←</span> Retour aux tours
                 </button>
                 {(() => {

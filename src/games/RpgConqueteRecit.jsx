@@ -337,10 +337,11 @@ function LecteurFragmentConquete({ scene, index, total, dejaLue, fin, onFermer, 
   );
 }
 
-export default function RpgConqueteRecit({ progression, onLireScene, sauvegardeOk = true }) {
+export default function RpgConqueteRecit({ progression, tourOuverteId = null, chroniqueMasquee = false, onLireScene, sauvegardeOk = true }) {
   const [ouverteId, setOuverteId] = useState(null);
   const [journalOuvert, setJournalOuvert] = useState(false);
   const focusRetourRef = useRef(null);
+  const tourAutoOuverteRef = useRef(null);
   const titreChroniqueRef = useRef(null);
   const chroniqueRef = useRef(null);
   // Le Sablier peut être en plein écran natif sur `.rpg-battle`. Un portail
@@ -386,10 +387,29 @@ export default function RpgConqueteRecit({ progression, onLireScene, sauvegardeO
   const fermerScene = () => setOuverteId(null);
   const lire = (sceneId, choixFin = null) => onLireScene?.(sceneId, choixFin);
 
+  // Une scène ne se lance jamais à l'entrée du mode. À l'ouverture d'une
+  // tour, on joue seulement son prochain fragment disponible; une scène
+  // déjà lue ou appartenant à une autre tour reste dans la chronique.
+  useEffect(() => {
+    if (!tourOuverteId) {
+      tourAutoOuverteRef.current = null;
+      return;
+    }
+    if (tourAutoOuverteRef.current === tourOuverteId) return;
+    tourAutoOuverteRef.current = tourOuverteId;
+    if (sceneDisponible?.tourId !== tourOuverteId) return;
+    const retour = chroniqueRef.current?.parentElement?.querySelector('.rpg-story__detail .rpg-story__back')
+      ?? document.activeElement;
+    focusRetourRef.current = retour;
+    setOuverteId(sceneDisponible.id);
+  }, [sceneDisponible, tourOuverteId]);
+
   return (
     <>
       <section ref={chroniqueRef} className="rpg-conquete-chronique" aria-labelledby="rpg-conquete-chronique-titre"
-        data-conquete-chronique aria-hidden={ouverteId ? 'true' : undefined} inert={ouverteId ? true : undefined}>
+        data-conquete-chronique hidden={chroniqueMasquee}
+        aria-hidden={ouverteId || chroniqueMasquee ? 'true' : undefined}
+        inert={ouverteId || chroniqueMasquee ? true : undefined}>
         <header className="rpg-conquete-chronique__entete">
           <div>
             <span className="rpg-conquete-chronique__surtitre">HISTOIRE DE CONQUÊTE · {RPG_CONQUETE_RECIT_MONDE.toUpperCase()}</span>
