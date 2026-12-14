@@ -30,11 +30,12 @@ function installerDom() {
     matches: false, media: '',
     addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {},
   });
+  globalThis.matchMedia = dom.window.matchMedia;
   dom.window.scrollTo = () => {};
   return dom;
 }
 
-test('la lecture depuis l’Atlas passe par useRpgStory et persiste à part des duels', async () => {
+test('la chronique ouvre des scènes plein écran illustrées, avec machine à écrire, sans mêler lectures et victoires', async () => {
   const dom = installerDom();
   const vite = await createServer({
     server: { middlewareMode: true },
@@ -68,38 +69,80 @@ test('la lecture depuis l’Atlas passe par useRpgStory et persiste à part des 
     racine = createRoot(conteneur);
     await act(async () => { racine.render(React.createElement(Harness)); await wait(20); });
 
-    assert.ok(conteneur.querySelector('[data-conquete-chronique]'), 'le récit est monté dans l’Atlas');
-    assert.equal(conteneur.querySelector('[aria-label="Fragments de la chronique lus"]')?.getAttribute('aria-valuenow'), '0');
-    await act(async () => { conteneur.querySelector('.rpg-conquete-chronique__prochain button')?.click(); });
-    assert.equal(conteneur.querySelector('.rpg-conquete-chronique__lecture h3')?.textContent, 'Le trait sans nord');
+    const cliquer = async (element, label) => {
+      assert.ok(element, `${label} présent dans le DOM`);
+      await act(async () => { element.click(); });
+    };
+    const lecteur = () => document.body.querySelector('[data-conquete-lecture]');
+    const commandeProchaineScene = () => conteneur.querySelector('.rpg-conquete-chronique__prochain button');
+    const passerEcriture = async () => cliquer(lecteur()?.querySelector('[data-conquete-passer-ecriture]'), 'commande pour afficher le texte complet');
+    const ouvrirProchaineScene = async () => cliquer(commandeProchaineScene(), 'commande d’ouverture de la prochaine scène');
 
-    await act(async () => {
-      conteneur.querySelector('.rpg-conquete-chronique__actions .rpg-conquete-chronique__bouton')?.click();
-      await wait(20);
-    });
+    assert.ok(conteneur.querySelector('[data-conquete-chronique]'), 'le récit est monté dans l’Atlas');
+    assert.equal(document.activeElement, document.body, 'le montage de la chronique ne vole pas le focus');
+    assert.equal(conteneur.querySelector('[aria-label="Fragments de la chronique lus"]')?.getAttribute('aria-valuenow'), '0');
+
+    await ouvrirProchaineScene();
+    let scene = lecteur();
+    assert.ok(scene, 'la lecture ouvre un vrai dialogue plein écran');
+    assert.equal(scene.getAttribute('aria-modal'), 'true', 'le lecteur plein écran est annoncé comme modal accessible');
+    assert.equal(document.activeElement, scene.querySelector('h1'), 'le dialogue place le focus sur son titre');
+    assert.equal(scene.querySelector('h1')?.textContent, 'Le trait sans nord');
+    assert.ok(scene.querySelector('img')?.getAttribute('src')?.includes('sablier-tours/tour-des-listes.jpg'),
+      'la scène d’ouverture montre le visuel de sa tour');
+    assert.equal(conteneur.querySelector('[data-conquete-chronique]')?.getAttribute('aria-hidden'), 'true',
+      'l’Atlas reste derrière le lecteur sans interférer avec lui');
+    assert.equal(document.body.style.overflow, 'hidden', 'le fond ne défile pas pendant la lecture immersive');
+    const texteAnime = scene.querySelector('[data-conquete-texte]');
+    assert.ok(Number(texteAnime.dataset.caracteresVisibles) < Number(texteAnime.dataset.caracteresTotal),
+      'le texte commence bien caractère par caractère');
+    await passerEcriture();
+    scene = lecteur();
+    assert.equal(scene.querySelector('[data-conquete-texte]').dataset.caracteresVisibles,
+      scene.querySelector('[data-conquete-texte]').dataset.caracteresTotal,
+      'la lecture peut dévoiler tout le texte à la demande');
+    await cliquer(scene.querySelector('[data-conquete-sauvegarder]'), 'inscription de la scène dans l’Atlas');
+    assert.equal(lecteur(), null, 'l’inscription ramène à la Conquête');
+    assert.equal(document.body.style.overflow, '', 'le défilement est rétabli au retour');
+    assert.equal(document.activeElement, conteneur.querySelector('#rpg-conquete-chronique-titre'),
+      'si la commande disparait après lecture, le focus revient au titre de la chronique');
+
     let sauvegarde = JSON.parse(window.localStorage.getItem(RPG_STORY_STORAGE_KEY));
     assert.equal(sauvegarde.version, 3);
     assert.deepEqual(sauvegarde.recitConquete.scenesVues, ['atlas-01-entree']);
-    assert.deepEqual(sauvegarde.etagesVaincus, [], 'lire un fragment ne déblaye aucun étage');
+    assert.deepEqual(sauvegarde.etagesVaincus, [], 'lire une scène ne déblaye aucun étage');
     assert.equal(sauvegarde.recit, null, 'la nouvelle chronique n’écrit pas dans l’archive de l’ancienne campagne');
 
-    // Les sommets ne deviennent disponibles qu’une fois la tour gagnée.
+    // Le sommet garde son illustration de tour ; sa lecture ne crée toujours
+    // aucune victoire. La scène suivante montrera ensuite le portrait du gardien.
     await act(async () => {
       for (const etage of RPG_STORY_TOURS[0].etages) progressionCourante.enregistrerVictoire(etage.id);
       await wait(20);
     });
-    const prochain = conteneur.querySelector('.rpg-conquete-chronique__prochain button');
-    assert.ok(prochain, 'le sommet se révèle après les victoires de la tour');
-    await act(async () => { prochain.click(); });
-    assert.equal(conteneur.querySelector('.rpg-conquete-chronique__lecture h3')?.textContent, 'Le premier azimut');
-    await act(async () => {
-      conteneur.querySelector('.rpg-conquete-chronique__actions .rpg-conquete-chronique__bouton')?.click();
-      await wait(20);
-    });
+    await ouvrirProchaineScene();
+    scene = lecteur();
+    assert.equal(scene.querySelector('h1')?.textContent, 'Le premier azimut');
+    assert.ok(scene.querySelector('img')?.getAttribute('src')?.includes('sablier-tours/tour-des-listes.jpg'));
+    await passerEcriture();
+    await cliquer(lecteur()?.querySelector('[data-conquete-sauvegarder]'), 'inscription du sommet');
     sauvegarde = JSON.parse(window.localStorage.getItem(RPG_STORY_STORAGE_KEY));
     assert.deepEqual(sauvegarde.recitConquete.scenesVues, ['atlas-01-entree', 'atlas-01-sommet']);
     assert.equal(sauvegarde.etagesVaincus.length, RPG_STORY_TOURS[0].etages.length,
       'la victoire d’étage et la lecture du fragment gardent leurs responsabilités séparées');
+
+    const boutonOuvertureRelecture = commandeProchaineScene();
+    await cliquer(boutonOuvertureRelecture, 'ouverture de la scène suivante');
+    scene = lecteur();
+    assert.equal(scene.dataset.fragment, 'atlas-02-entree');
+    assert.match(scene.querySelector('img')?.getAttribute('src') ?? '', /\/cards\/faiseur-de-passage\.jpg/,
+      'le visuel suivant suit le personnage et le sujet de la scène');
+    await act(async () => {
+      scene.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    assert.equal(lecteur(), null, 'Échap ferme le lecteur sans marquer la scène comme lue');
+    assert.equal(document.activeElement, boutonOuvertureRelecture, 'Échap rend le focus à la commande qui a ouvert le dialogue');
+    sauvegarde = JSON.parse(window.localStorage.getItem(RPG_STORY_STORAGE_KEY));
+    assert.deepEqual(sauvegarde.recitConquete.scenesVues, ['atlas-01-entree', 'atlas-01-sommet']);
   } finally {
     if (racine) await act(async () => racine.unmount());
     conteneur?.remove();
@@ -118,6 +161,7 @@ test('la lecture depuis l’Atlas passe par useRpgStory et persiste à part des 
     delete globalThis.cancelAnimationFrame;
     delete globalThis.ResizeObserver;
     delete globalThis.navigator;
+    delete globalThis.matchMedia;
     delete globalThis.IS_REACT_ACT_ENVIRONMENT;
   }
 });

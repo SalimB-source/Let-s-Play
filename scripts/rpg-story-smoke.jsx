@@ -82,17 +82,22 @@ export async function checkRpgStory(assert) {
   const compteur = chronique.querySelector('[role="progressbar"]');
   assert.equal(compteur?.getAttribute('aria-valuemax'), '24', 'la chronique annonce ses 24 fragments');
   assert.equal(compteur?.getAttribute('aria-valuenow'), '0', 'aucun fragment n’est lu au départ');
-  await cliquer(chronique.querySelector('.rpg-conquete-chronique__prochain button'), 'lecture du premier fragment');
-  assert.equal(chronique.querySelector('.rpg-conquete-chronique__lecture h3')?.textContent, premiereScene.titre,
-    'le fragment d’entrée de la première tour s’ouvre dans la chronique');
-  await cliquer(chronique.querySelector('.rpg-conquete-chronique__actions button'), 'enregistrement de lecture');
+  await cliquer(chronique.querySelector('.rpg-conquete-chronique__prochain button'), 'lecture de la première scène');
+  const lecteur = document.body.querySelector('[data-conquete-lecture]');
+  assert.equal(lecteur?.querySelector('h1')?.textContent, premiereScene.titre,
+    'le fragment d’entrée de la première tour s’ouvre en plein écran');
+  assert.ok(lecteur?.querySelector('img')?.getAttribute('src')?.includes('sablier-tours/tour-des-listes.jpg'),
+    'le lecteur montre l’illustration de la tour');
+  await cliquer(lecteur?.querySelector('[data-conquete-passer-ecriture]'), 'affichage complet du texte');
+  await cliquer(lecteur?.querySelector('[data-conquete-sauvegarder]'), 'enregistrement de lecture');
   const apresLecture = progressionSauvee();
   assert.equal(apresLecture.version, 3, 'la lecture utilise le format de progression v3');
   assert.deepEqual(apresLecture.etagesVaincus, [], 'lire un fragment ne donne aucune victoire');
   assert.deepEqual(apresLecture.recitConquete.scenesVues, [premiereScene.id], 'seul le fragment lu est conservé');
   assert.equal(chronique.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow'), '1',
     'le compteur de lecture progresse indépendamment des étages');
-  await cliquer(chronique.querySelector('.rpg-conquete-chronique__fermer'), 'fermeture du fragment');
+  assert.equal(document.body.querySelector('[data-conquete-lecture]'), null,
+    'inscrire la scène referme le lecteur plein écran');
   assert.equal(container.querySelector('.rpg-atlas')?.querySelectorAll('.rpg-atlas-lieu').length, 12,
     'la lecture ne quitte pas la carte de Conquête');
 
