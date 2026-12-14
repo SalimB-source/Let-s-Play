@@ -368,3 +368,58 @@
     height: 28px;
   }
 }
+
+
+/* Colonne gauche allégée et rapprochée du plateau.
+   Ascension reste dans le code du jeu, mais son interface PC est masquée
+   temporairement. Les piles remontent directement sous chaque plaque. */
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] {
+    --rpg-identite-left: clamp(30px, 2.6vw, 42px);
+    --rpg-identite-reserve-h: 0px;
+    --rpg-identite-gap: 8px;
+    --rpg-identite-piles-h: 120px;
+  }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .card-table[class] > .rpg-wizard-plate,
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .card-table[class] > .rpg-card-piles {
+    left: var(--rpg-identite-left);
+  }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .card-table[class] > .rpg-ascension-placement {
+    display: none !important;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .rpg-hidden-hand {
+    left: calc(var(--rpg-identite-left) + var(--rpg-identite-w) + 16px);
+  }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .card-table[class] > .rpg-flux-track--joueur {
+    left: var(--rpg-identite-left);
+  }
+}
+
+/* Sur les écrans bas, garder la même colonne compacte sans réserve. */
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) and (max-height: 740px) {
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] {
+    --rpg-identite-left: clamp(26px, 2.3vw, 34px);
+    --rpg-identite-reserve-h: 0px;
+    --rpg-identite-gap: 6px;
+    --rpg-identite-piles-h: 102px;
+  }
+}
+
+/* Sur écran bas, la main et les piles gardent leur couloir respectif. */
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) and (max-height: 850px) {
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] .rpg-hand-dock {
+    left: calc(var(--rpg-identite-left) + var(--rpg-identite-w) + 16px);
+    width: min(calc(48% - var(--rpg-identite-w)), 720px);
+  }
+}
