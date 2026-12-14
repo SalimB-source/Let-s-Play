@@ -19,8 +19,13 @@ const VISUELS_SCENE = Object.freeze({
   'atlas-10-sommet': 'archonte-du-sablier-noir',
 });
 const cheminsIllustrationsScene = (sceneId, nombre = 2) => Object.freeze(
-  Array.from({ length: nombre }, (_, index) =>
-    `${BASE_URL}sablier-conquete/recit/${sceneId}-${String(index + 1).padStart(2, '0')}.webp`),
+  Array.from({ length: nombre }, (_, index) => {
+    const nom = `${sceneId}-${String(index + 1).padStart(2, '0')}.webp`;
+    return Object.freeze({
+      desktop: `${BASE_URL}sablier-conquete/recit/${nom}`,
+      mobile: `${BASE_URL}sablier-conquete/recit/mobile/${nom}`,
+    });
+  }),
 );
 const ILLUSTRATIONS_SCENE = Object.freeze({
   'atlas-01-entree': cheminsIllustrationsScene('atlas-01-entree'),
@@ -153,7 +158,8 @@ function LecteurFragmentConquete({ scene, index, total, dejaLue, fin, onFermer, 
       index,
       active: index === indexIllustration,
       mode,
-      src: mode === 'illustration' ? illustration : mode === 'miniature' ? visuel.miniature : visuel.src,
+      src: mode === 'illustration' ? illustration.desktop : mode === 'miniature' ? visuel.miniature : visuel.src,
+      mobileSrc: mode === 'illustration' ? illustration.mobile : null,
       type: mode === 'illustration' ? 'scene' : mode === 'miniature' ? 'tour' : visuel.type,
     };
   });
@@ -171,10 +177,11 @@ function LecteurFragmentConquete({ scene, index, total, dejaLue, fin, onFermer, 
   }, [scene.id]);
   useEffect(() => {
     if (!illustrations?.length || typeof window === 'undefined' || typeof window.Image !== 'function') return undefined;
-    const imagesPrechargees = illustrations.map((src) => {
+    const largeurMobile = Boolean(window.matchMedia?.('(max-width: 899px)')?.matches);
+    const imagesPrechargees = illustrations.map((illustration) => {
       const image = new window.Image();
       image.decoding = 'async';
-      image.src = src;
+      image.src = largeurMobile ? illustration.mobile : illustration.desktop;
       return image;
     });
     return () => imagesPrechargees.forEach((image) => {
@@ -220,28 +227,32 @@ function LecteurFragmentConquete({ scene, index, total, dejaLue, fin, onFermer, 
       onKeyDown={gererClavier}
     >
       {couchesImages.map((image) => (
-        <img
-          key={image.cle}
-          data-conquete-image-layer
-          data-conquete-image-layer-index={image.index + 1}
-          data-conquete-illustration={image.active ? '' : undefined}
-          data-illustration-index={image.active ? image.index + 1 : undefined}
-          data-illustration-count={image.active ? couchesImages.length : undefined}
-          className={`rpg-conquete-lecture__image rpg-conquete-lecture__image--${image.type}${image.active ? ' rpg-conquete-lecture__image--active' : ''}`}
-          src={image.src}
-          alt=""
-          aria-hidden="true"
-          loading="eager"
-          decoding="async"
-          onError={() => {
-            if (image.mode === 'illustration' || image.mode === 'visuel') {
-              setModesImagesEnErreur((modes) => ({
-                ...modes,
-                [image.cle]: image.mode === 'illustration' ? 'visuel' : 'miniature',
-              }));
-            }
-          }}
-        />
+        <picture key={image.cle}>
+          {image.mobileSrc && <source media="(max-width: 899px)" srcSet={image.mobileSrc} data-conquete-mobile-source />}
+          <img
+            data-conquete-image-layer
+            data-conquete-image-layer-index={image.index + 1}
+            data-conquete-illustration={image.active ? '' : undefined}
+            data-illustration-index={image.active ? image.index + 1 : undefined}
+            data-illustration-count={image.active ? couchesImages.length : undefined}
+            data-conquete-desktop-src={image.mode === 'illustration' ? image.src : undefined}
+            data-conquete-mobile-src={image.mobileSrc ?? undefined}
+            className={`rpg-conquete-lecture__image rpg-conquete-lecture__image--${image.type}${image.active ? ' rpg-conquete-lecture__image--active' : ''}`}
+            src={image.src}
+            alt=""
+            aria-hidden="true"
+            loading="eager"
+            decoding="async"
+            onError={() => {
+              if (image.mode === 'illustration' || image.mode === 'visuel') {
+                setModesImagesEnErreur((modes) => ({
+                  ...modes,
+                  [image.cle]: image.mode === 'illustration' ? 'visuel' : 'miniature',
+                }));
+              }
+            }}
+          />
+        </picture>
       ))}
       <span className="rpg-conquete-lecture__progression" style={{ '--lecture-avancee': `${percent}%` }} aria-hidden="true" />
 
