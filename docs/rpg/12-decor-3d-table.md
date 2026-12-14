@@ -41,6 +41,17 @@ la salle du trône, deux braseros chauds vacillent aux angles, l'albâtre polis
 renvoie l'or des incrustations et la poussière flotte, sous un voile d'ombre
 léger.
 
+## Reliefs verticaux
+
+Les thèmes peuvent aussi déclarer des `reliefs` : des volumes verticaux ajoutés
+au-dessus de la peinture, sans remplacer celle-ci et sans exiger une plaque
+retouchée. Ils utilisent le même cadrage et le même budget que les accessoires
+3D. Les **Îles Célestes** ont servi de pilote. Le système s'étend maintenant à tous
+les plateaux : montagnes et sapins au Nord, dunes et palmiers dans les décors
+sahariens, colonnes et ruines antiques, remparts, coraux ou cristaux selon le
+biome. Les volumes restent sur les bordures, loin des zones de cartes. Les
+reliefs sont désactivés au même palier de dégradation que les autres objets 3D.
+
 ## Objets 3D posés sur le plateau
 
 Certains objets peints du plateau sont reconstruits en vrais objets 3D
@@ -143,5 +154,7 @@ Abysses (coraux, colonnes, amphores), Îles (sapins, rochers, lanterne, corde).
   objets de coin, comme leur peinture : c'est voulu.
 - Les objets sont procéduraux (formes simples) : à distance de jeu ils
   se confondent avec la peinture, de près on les reconnaît comme des maquettes.
-- Pistes : objets des autres plateaux, décor 3D
-  pour le mode Histoire.
+- Reliefs de bordure : montagnes et sapins nordiques, dunes et palmiers sahariens,
+  colonnes et ruines antiques, remparts, coraux et cristaux. Chaque thème déclare
+  ses volumes dans `reliefs`, sans modifier la peinture d'origine ni occuper le centre.
+- Le mode Histoire garde son propre système de décor 3D.

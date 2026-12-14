@@ -59,12 +59,15 @@ const base = Object.freeze({
   // objets, c'est la peinture du plateau (`fichier`) qui sert de plan.
   plaque: null,
   objets: Object.freeze([]),
+  // Reliefs verticaux ajoutés au-dessus de la peinture, sans remplacer sa texture.
+  reliefs: Object.freeze([]),
 });
 
 const theme = (overrides) => Object.freeze({
   ...base,
   ...overrides,
   objets: Object.freeze((overrides.objets ?? []).map((objet) => Object.freeze(objet))),
+  reliefs: Object.freeze((overrides.reliefs ?? []).map((objet) => Object.freeze(objet))),
 });
 
 /**
@@ -83,7 +86,7 @@ const light = (options) => Object.freeze({
   color: '#ffffff', intensity: 3, distance: 6.5, decay: 1.6, x: 0, y: 0, z: 1.2, flicker: 0, pulse: 0, pulseHz: 0.2, orbit: 0, orbitHz: 0.03, ...options,
 });
 
-export const RPG_TABLE_SCENE_THEMES = Object.freeze({
+const TABLE_SCENE_THEMES = {
   'galaxie-des-heures': theme({ ambient: '#809bff', key: '#c9b9ff', relief: .1, particles: motes({ count: 60, color: '#abbfea' }) }),
   'cour-du-fleau': theme({
     ambient: '#e2d6d4', ambientIntensity: 0.57, key: '#e8c7b2', keyIntensity: 0.46,
@@ -319,10 +322,48 @@ export const RPG_TABLE_SCENE_THEMES = Object.freeze({
       light({ color: '#b782ff', intensity: 2.6, x: 0.55, y: -0.45, orbit: 0.45, orbitHz: -0.022, pulse: 0.3, pulseHz: 0.1 }),
     ],
     particles: motes({ count: 70, color: '#f4fbff', size: 0.03, opacity: 0.75, additive: true, vx: 0.02, vy: -0.05, sway: 0.2, swayHz: 0.25, z: 1 }),
-    // Nouvelle peinture complète : aucun ancien accessoire ni ancienne plaque 3D superposé.
+    // Premier plateau pilote : reliefs verticaux sur la bordure nord.
+    // La peinture reste intacte ; la glace centrale et l'anneau de jeu restent libres.
+    reliefs: [
+      { kind: 'chaine-montagne', u: 0.5, v: 0.035, size: 0.34, angle: 0 },
+      { kind: 'foret-sapins-3d', u: 0.19, v: 0.075, size: 0.2, angle: 0 },
+      { kind: 'foret-sapins-3d', u: 0.82, v: 0.075, size: 0.2, angle: 0 },
+    ],
     overlay: null,
   }),
+};
+
+// Chaque plateau reçoit des volumes propres à son biome, posés uniquement sur les bordures.
+// La peinture 4K reste intacte et le centre reste libre pour les cartes.
+const TABLE_RELIEFS = Object.freeze({
+  'galaxie-des-heures': [{kind:'cristaux-relief',u:0.18,v:0.07,size:0.15,angle:0},{kind:'cristaux-relief',u:0.82,v:0.07,size:0.15,angle:0}],
+  'table-des-heures': [{kind:'colonnes-relief',u:0.12,v:0.1,size:0.17,angle:0},{kind:'colonnes-relief',u:0.88,v:0.1,size:0.17,angle:0}],
+  'erg-du-sahara': [{kind:'dunes-relief',u:0.18,v:0.08,size:0.22,angle:0},{kind:'dunes-relief',u:0.82,v:0.08,size:0.22,angle:0},{kind:'rochers-relief',u:0.5,v:0.93,size:0.14,angle:0}],
+  'caravane-de-gourara': [{kind:'dunes-relief',u:0.16,v:0.08,size:0.2,angle:0},{kind:'palmiers-relief',u:0.84,v:0.08,size:0.18,angle:0}],
+  'place-du-souk': [{kind:'colonnes-relief',u:0.1,v:0.12,size:0.16,angle:0},{kind:'colonnes-relief',u:0.9,v:0.12,size:0.16,angle:0}],
+  'village-viking': [{kind:'foret-sapins-3d',u:0.16,v:0.08,size:0.19,angle:0},{kind:'foret-sapins-3d',u:0.84,v:0.08,size:0.19,angle:0},{kind:'chaine-montagne',u:0.5,v:0.04,size:0.2,angle:0}],
+  'champ-de-bataille-viking': [{kind:'chaine-montagne',u:0.5,v:0.04,size:0.23,angle:0},{kind:'rochers-relief',u:0.16,v:0.08,size:0.15,angle:0},{kind:'rochers-relief',u:0.84,v:0.08,size:0.15,angle:0}],
+  'ruines-de-tipaza': [{kind:'ruines-relief',u:0.14,v:0.08,size:0.2,angle:0},{kind:'colonnes-relief',u:0.86,v:0.08,size:0.18,angle:0}],
+  'cour-de-l-empereur': [{kind:'rochers-relief',u:0.14,v:0.08,size:0.14,angle:0},{kind:'foret-sapins-3d',u:0.86,v:0.08,size:0.15,angle:0}],
+  'necropole-des-dalles': [{kind:'dunes-relief',u:0.16,v:0.08,size:0.18,angle:0},{kind:'dunes-relief',u:0.84,v:0.08,size:0.18,angle:0},{kind:'colonnes-relief',u:0.5,v:0.94,size:0.13,angle:0}],
+  'palais-du-pharaon': [{kind:'colonnes-relief',u:0.1,v:0.1,size:0.19,angle:0},{kind:'colonnes-relief',u:0.9,v:0.1,size:0.19,angle:0}],
+  'navire-pirate': [{kind:'remparts-relief',u:0.5,v:0.035,size:0.2,angle:0},{kind:'remparts-relief',u:0.5,v:0.965,size:0.2,angle:180}],
+  'cercle-des-corbeaux': [{kind:'foret-sapins-3d',u:0.16,v:0.08,size:0.19,angle:0},{kind:'foret-sapins-3d',u:0.84,v:0.08,size:0.19,angle:0}],
+  'sablier-renverse': [{kind:'cristaux-relief',u:0.14,v:0.08,size:0.16,angle:0},{kind:'cristaux-relief',u:0.86,v:0.08,size:0.16,angle:0}],
+  'fosse-de-l-oubliee': [{kind:'rochers-relief',u:0.14,v:0.08,size:0.17,angle:0},{kind:'colonnes-relief',u:0.86,v:0.08,size:0.16,angle:0}],
+  'cimetiere-des-noms-effaces': [{kind:'foret-sapins-3d',u:0.16,v:0.08,size:0.17,angle:0},{kind:'foret-sapins-3d',u:0.84,v:0.08,size:0.17,angle:0}],
+  'cour-du-fleau': [{kind:'remparts-relief',u:0.14,v:0.08,size:0.18,angle:0},{kind:'remparts-relief',u:0.86,v:0.08,size:0.18,angle:0}],
+  'desert-de-verre': [{kind:'cristaux-relief',u:0.16,v:0.08,size:0.18,angle:0},{kind:'dunes-relief',u:0.84,v:0.08,size:0.19,angle:0}],
+  'abysses-phosphorescentes': [{kind:'coraux-relief',u:0.14,v:0.08,size:0.19,angle:0},{kind:'coraux-relief',u:0.86,v:0.08,size:0.19,angle:0}],
+  'iles-celestes': TABLE_SCENE_THEMES['iles-celestes'].reliefs,
 });
+export const RPG_TABLE_SCENE_THEMES = Object.freeze(Object.fromEntries(
+  Object.entries(TABLE_SCENE_THEMES).map(([id, value]) => [id, Object.freeze({
+    ...value,
+    reliefs: Object.freeze(TABLE_RELIEFS[id] ?? value.reliefs ?? []),
+  })]),
+));
+
 
 /** Le décor d'un plateau : toujours un thème (celui de la Table des Heures au pire). */
 export function tableSceneTheme(plateauId) {

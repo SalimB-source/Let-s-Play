@@ -231,10 +231,13 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
   };
   // Construit les objets une fois, puis les repose à chaque redimensionnement.
   const syncObjects = () => {
-    const wanted = budget().objects && theme.objets.length > 0;
+    // Les reliefs verticaux sont des ajouts décoratifs : contrairement aux
+    // accessoires reconstruits, ils ne demandent pas de peinture « vide ».
+    const specs = [...theme.objets, ...(theme.reliefs ?? [])];
+    const wanted = budget().objects && specs.length > 0;
     if (!wanted) { clearObjects(); canvas.dataset.objects = '0'; return; }
     if (!objects.length) {
-      objects = theme.objets.map((spec, index) => {
+      objects = specs.map((spec, index) => {
         const group = createTableObject(spec.kind, envTexture);
         if (!group) return null;
         scene.add(group);
