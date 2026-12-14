@@ -2867,6 +2867,12 @@ function activationSansCibleVaut(duel, cote, entite, effet) {
   const montant = Math.max(0, Number(effet.amount) || 0);
   const allies = duel[cote].creatures;
   switch (effet.type) {
+    case 'etourdissement':
+      return Boolean(effet.zoneAttaqueSource) && duel[adv].creatures.some(cible => cardById(cible.carteId)?.kind !== 'site'
+        && !estEtourdie(cible) && !moteur.rpgBouclierEstActif(cible)
+        && cibleDegatsActivationAccessible(duel, cote, entite, adv, cible, effet)
+        && !moteur.rpgEstProtegee(cible, cardColors(cardById(entite.carteId)))
+        && !moteur.rpgEstProtegeeDesSorts(cible, cardColors(cardById(entite.carteId)), 'effet-creature'));
     case 'gain-or':
       return montant > 0;
     case 'renfort-ascension':

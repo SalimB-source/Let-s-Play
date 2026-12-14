@@ -1267,7 +1267,7 @@ export function rpgPeutActiverCapacite(duel, cote, entiteId) {
   if (activation.effet?.type === 'destruction-arme' && !rpgCiblesActivationLegales(duel, cote, entiteId)?.length) return false;
   if (activation.effet?.type === 'destruction-site-legendaire' && !rpgCiblesActivationLegales(duel, cote, entiteId)?.length) return false;
   if (activation.effet?.type === 'equiper-cimetiere' && (!duel[cote].cimetiere.some((id) => !equipementRetire(id) && carteEstArme(cardById(id))) || !rpgCiblesActivationLegales(duel, cote, entiteId)?.length)) return false;
-  if (activation.effet?.type === 'etourdissement' && !rpgCiblesActivationLegales(duel, cote, entiteId)?.length) return false;
+  if (activation.effet?.type === 'etourdissement' && activation.cible !== 'aucune' && !rpgCiblesActivationLegales(duel, cote, entiteId)?.length) return false;
   if (activation.effet?.type === 'combat' && ((activation.effet.sourceCible === 'creature-amie' && !rpgChampionsActivationLegales(duel, cote, entiteId).length) || !rpgCiblesActivationLegales(duel, cote, entiteId)?.length)) return false;
   if (activation.effet?.type === 'reanimation' && (!candidatsReanimation(duel, cote, activation.effet).length || !emplacementRenfort(duel, cote))) return false;
   if (activation.effet?.type === 'renfort-ascension' && (!planRenfortAscension(duel[cote], activation.effet).length || !emplacementRenfort(duel, cote))) return false;
@@ -1767,6 +1767,7 @@ function resoudreActivationPayeeAvecRegles(duel, cote, carteId, entiteId, cibleI
   if (typeEffet !== 'degats' || FX_ACTIVATION_ZONE.has(activation.effet?.cible)) {
     let ciblesFx = ['reanimation', 'renfort-choisi', 'renfort-ascension', 'destruction-arme', 'gain-or', 'buff', 'debuff', 'jetons'].includes(activation.effet?.type) ? [] : ciblesFxActivationEffet(duel, cote, entiteId, activation.effet, cible, cibleCamp);
     if (activation.effet?.zoneAttaqueSource) ciblesFx = ciblesFx.filter(fx => fx.cote === autre(cote)
+      && (!activation.effet.exclutSites || !estSite(duel[fx.cote].creatures.find(e => e.id === fx.entiteId)))
       && cibleDegatsActivationAccessible(duel, cote, entite ?? sourceActivation, fx.cote,
         duel[fx.cote].creatures.find(e => e.id === fx.entiteId), activation.effet));
     if (activation.effet?.colonneSource && !cibleUniqueAdverse) ciblesFx = ciblesFx.filter(fx => fx.cote === autre(cote)
@@ -6653,6 +6654,26 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
       return;
     }
     case 'etourdissement': {
+      if (effet.zoneAttaqueSource) {
+        // La vague n'a pas de cible désignée : Infiltration et Boualem ne
+        // l'évitent pas. La zone se lit à la résolution, depuis la source
+        // annoncée si elle a quitté le champ pendant une réponse.
+        const source = options?.sourceActivation ?? duel[cote].creatures.find(e => e.id === sauf);
+        const atteintes = duel[adv].creatures.filter(e => !estSite(e) && e.pv > 0
+          && cibleDegatsActivationAccessible(duel, cote, source, adv, e, effet));
+        const touchees = [];
+        for (const cible of atteintes) {
+          if (rpgEstProtegee(cible, sourceElement)
+            || rpgEstProtegeeDesSorts(cible, sourceElement, sourceType)
+            || paradeZoneBloque(duel, cible, sourceType, adv, cote, sourceElement)) continue;
+          touchees.push({ camp: adv, entiteId: cible.id });
+          if (!tenterEsquive(duel, cible, sourceType)) etourdirEntite(duel, adv, cible);
+        }
+        // Une cible étourdie ne peut plus répondre ; une Contre-attaque qui
+        // a esquivé conserve sa riposte, après toute la vague.
+        ripostesDeZone(duel, cote, sauf, sourceType, touchees);
+        return;
+      }
       const cible = duel[campCible].creatures.find(e => e.id === cibleId);
       // Protection, parade et esquive sont déjà résolues par le chemin ciblé.
       if (!cible || rpgEstProtegee(cible, sourceElement)
