@@ -9,7 +9,7 @@ import { peutViserEnCombat, possedeClairvoyance } from './rpgClairvoyance.js';
  *
  * - une créature **À distance** (`carte.distance`) se tient au fond ;
  * - une créature à l'**Attaque ciblée** (`coupRapide`) aussi : frapper sans
- *   recevoir de coup en retour, c'est frapper de loin — Salem, Fériel,
+ *   recevoir de coup en retour, c'est frapper de loin — Fériel,
  *   l'Ifrit al-Ahmar et les autres tireurs se rangent donc derrière ;
  * - les autres — les corps à corps — tiennent le front ;
  * - **Défenseur** ne change pas la ligne de pose : un Défenseur à distance
@@ -228,8 +228,8 @@ export function filtreLigne(attaquant, creaturesCible = [], cibles = []) {
  *   volante ou un Défenseur adverse attire toujours les coups.
  *
  * « Tireur » se lit comme partout ailleurs (`porteeDe`, `ligneObligee`) :
- * marqué « À distance » **ou** porteur de l'Attaque ciblée — Salem et Fériel
- * tirent sans le mot-clé « À distance », et couvrent leur sorcier comme les
+ * marqué « À distance » **ou** porteur de l'Attaque ciblée — Fériel
+ * tire sans le mot-clé « À distance », et couvre son sorcier comme les
  * autres tireurs, dont la Chevalière à l’arbalète.
  *
  * Hors des lignes (`duel.lignes !== true`) ou au MOBA (qui a des voies, pas de

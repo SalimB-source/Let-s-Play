@@ -112,15 +112,19 @@ test('Eau — le Léviathan renvoie sa cible dans le tourbillon', () => {
   assert.ok(d.sorcier.main.includes('dune-marchante'), 'elle est rentrée en main');
 });
 
-test('Sable — Salem distingue les projectiles de soin et de dégâts', () => {
+test('Sable — Salem projette Le Sondeur sur une seule cible, sans soin allié', () => {
   const d = duel(); d.premierTour = false;
+  for (const camp of ['joueur', 'sorcier']) d[camp].or = 100;
   const salem = poser(d, 'joueur', 'salem');
   const dune = poser(d, 'joueur', 'dune-marchante'); dune.pv = 2;
   const adverse = poser(d, 'sorcier', 'chien-du-guet'); d.tour = 'joueur';
-  const tirs = activer(d, salem.id);
-  assert.ok(tirs.some(tir => tir.variante === 'soin' && tir.cible.entiteId === dune.id));
-  assert.ok(tirs.some(tir => tir.cible.entiteId === adverse.id));
-  assert.equal(dune.pv, 3); assert.equal(adverse.pv, 1);
+  Object.assign(adverse, { pv: 5, pvMax: 5, def: 5 });
+  const tirs = activer(d, salem.id, adverse.id);
+  assert.equal(tirs.length, 1);
+  assert.equal(tirs[0].cible.entiteId, adverse.id);
+  assert.notEqual(tirs[0].variante, 'soin');
+  assert.equal(dune.pv, 2); assert.equal(adverse.pv, 2);
+  assert.ok(adverse.etourdissementToursRestants > 0);
 });
 
 test('Neige — Scalde soigne : un éclat par allié soigné et pour le sorcier', () => {

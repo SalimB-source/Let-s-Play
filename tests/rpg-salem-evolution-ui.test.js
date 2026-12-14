@@ -27,7 +27,11 @@ test('Salem : illustrations et niveaux corrects sur les fiches et plateaux Duel/
       const dom = new JSDOM(renderToStaticMarkup(React.createElement(HoverCardPreview, { carte, entite, variante: 'catalogue' })));
       try {
         assert.ok([...dom.window.document.images].some(img => img.src.includes(`/cards/${art}.jpg`)));
-        assert.match(dom.window.document.body.textContent, /Le Sondeur/);
+        const texte = dom.window.document.body.textContent;
+        assert.match(texte, /Le Sondeur/);
+        assert.match(texte, /3 dégâts/);
+        assert.match(texte, /étourdit/);
+        assert.doesNotMatch(texte, /Attaque ciblée|soigne chacune/);
       } finally { dom.window.close(); }
     }
   } finally { await vite.close(); }
