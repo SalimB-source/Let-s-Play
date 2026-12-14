@@ -11,8 +11,8 @@ import mhEn from '../src/news/localized/en/monster-hunter-wilds-ascendance-fin-b
 import mhAr from '../src/news/localized/ar/monster-hunter-wilds-ascendance-fin-beta-15-decembre.js';
 import poeEn from '../src/news/localized/en/path-of-exile-2-958-000-joueurs-14-decembre.js';
 import poeAr from '../src/news/localized/ar/path-of-exile-2-958-000-joueurs-14-decembre.js';
-import glgEn from '../src/news/localized/en/cinema/girls-like-girls-netflix-14-decembre.js';
-import glgAr from '../src/news/localized/ar/cinema/girls-like-girls-netflix-14-decembre.js';
+import sonicEn from '../src/news/localized/en/cinema/sonic-4-record-bande-annonce-14-decembre.js';
+import sonicAr from '../src/news/localized/ar/cinema/sonic-4-record-bande-annonce-14-decembre.js';
 import waEn from '../src/news/localized/en/tech/whatsapp-agents-ia-restriction-14-decembre.js';
 import waAr from '../src/news/localized/ar/tech/whatsapp-agents-ia-restriction-14-decembre.js';
 const read=(f)=>fs.readFileSync(f,'utf8');
@@ -32,7 +32,7 @@ test('édition du 14 décembre : cinq articles sourcés, SEO, sitemap et médias
     'frostpunk-2-the-surge-14-decembre',
     'monster-hunter-wilds-ascendance-fin-beta-15-decembre',
     'path-of-exile-2-958-000-joueurs-14-decembre',
-    'cinema/girls-like-girls-netflix-14-decembre',
+    'cinema/sonic-4-record-bande-annonce-14-decembre',
     'tech/whatsapp-agents-ia-restriction-14-decembre',
   ]);
   assert.equal(dec14.dailyNewsListing[0].to,'/news/frostpunk-2-the-surge-14-decembre','la une de l’accueil et du hub');
@@ -103,7 +103,7 @@ test('édition du 14 en une, archives du 13 conservées',()=>{
   assert.ok(read('scripts/daily-news-smoke.jsx').includes("'2026-12-14'"),'smoke : clés de l’édition');
 });
 
-test('contenus : The Surge, bêta d’Ascendance, Path of Exile 2, Girls Like Girls et WhatsApp',()=>{
+test('contenus : The Surge, bêta d’Ascendance, Path of Exile 2, Sonic 4 et WhatsApp',()=>{
   const fp=stories['frostpunk-2-the-surge-14-decembre'];
   assert.match(fp.sourceUrl,/store\.steampowered\.com/);
   assert.match(fp.p1,/1899/);
@@ -141,18 +141,22 @@ test('contenus : The Surge, bêta d’Ascendance, Path of Exile 2, Girls Like Gi
   assert.equal(poeMedia.items[0].id,'NpK-q2hoazc');
   assert.equal(poeMedia.items[0].channel,'Path of Exile');
 
-  const glg=stories['cinema/girls-like-girls-netflix-14-decembre'];
-  assert.match(glg.sourceUrl,/netflix\.com\/title/);
-  assert.match(glg.p1,/Hayley Kiyoko/);
-  assert.match(glg.p1,/Maya da Costa/);
-  assert.match(glg.p2,/95 minutes/);
-  // La date vaut pour les États-Unis : la réserve est dite.
-  assert.match(glg.p4,/calendrier américain/);
-  assert.match(glg.p4,/Algérie/);
-  const glgMedia=getArticleTrailerEntry('cinema/girls-like-girls-netflix-14-decembre');
-  assert.equal(glgMedia.items[0].id,'ZC1kEknG2ro');
-  assert.equal(glgMedia.items[0].channel,'Focus Features');
-  assert.equal(glgMedia.items[0].kind,'trailer');
+  const sonic=stories['cinema/sonic-4-record-bande-annonce-14-decembre'];
+  assert.equal(sonic.sourceUrl,'https://www.paramount.com/movies/sonic-hedgehog-4');
+  assert.match(sonic.dek,/161 millions de vues/);
+  assert.match(sonic.p1,/WaveMetrix/);
+  assert.match(sonic.p1,/18 millions/);
+  assert.match(sonic.p2,/Amy Rose/);
+  assert.match(sonic.p2,/Metal Sonic/);
+  assert.match(sonic.p3,/19 mars 2027/);
+  // Le record est daté du 9 décembre : l'article ne le présente pas comme neuf.
+  assert.match(sonic.p4,/la bande-annonce date du 9 décembre/);
+  assert.match(sonic.p4,/n’est pas une recette/);
+  const sonicMedia=getArticleTrailerEntry('cinema/sonic-4-record-bande-annonce-14-decembre');
+  assert.equal(sonicMedia.items[0].id,'lbnbHkpQRPw');
+  assert.equal(sonicMedia.items[0].channel,'Paramount Pictures');
+  assert.equal(sonicMedia.items[0].kind,'trailer');
+  assert.ok(!sonicMedia.pending);
 
   const wa=stories['tech/whatsapp-agents-ia-restriction-14-decembre'];
   assert.match(wa.sourceUrl,/facebook\.com\/legal\/Meta-Terms-for-WhatsApp-Business-Platform/);
@@ -181,14 +185,16 @@ test('traductions : les faits du jour ne bougent pas d’une langue à l’autre
   assert.match(poeEn.p1,/11 December 2026/);
   assert.match(poeEn.p3,/958,000/);
   assert.match(poeAr.p1,/1\.0/);
-  assert.match(glgEn.p3,/19 June 2026/);
-  assert.match(glgEn.p4,/US calendar/);
-  assert.match(glgAr.dek,/14 ديسمبر/);
+  assert.match(sonicEn.dek,/161 million views/);
+  assert.match(sonicEn.p3,/19 March 2027/);
+  assert.match(sonicEn.p4,/not a box-office result/);
+  assert.match(sonicAr.dek,/161 مليون/);
+  assert.match(sonicAr.p2,/Amy Rose/);
   assert.match(waEn.p1,/4\.7/);
   assert.match(waEn.p3,/European Economic Area/);
   assert.match(waAr.p1,/ChatGPT/);
   // Les noms propres restent en alphabet latin dans la version arabe.
   assert.match(waAr.imageAlt,/Muse/);
-  assert.match(glgAr.credit,/Focus Features/);
+  assert.match(sonicAr.credit,/Paramount Pictures/);
   assert.match(frostpunkAr.credit,/11 bit studios/);
 });

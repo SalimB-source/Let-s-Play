@@ -67,14 +67,6 @@ export const listings = {
     "category": "سينما ومسلسلات · NETFLIX",
     "readTime": "3 دقائق قراءة"
   },
-  "/news/cinema/girls-like-girls-netflix-14-decembre": {
-    "title": "غيرلز لايك غيرلز",
-    "accent": "أول أفلام كيوكو",
-    "dek": "يصل «Girls Like Girls» إلى Netflix في الولايات المتحدة في 14 ديسمبر: أول فيلم طويل لـHayley Kiyoko، مأخوذ من أغنيتها في 2015 وروايتها في 2023، بعد الصالات وPeacock.",
-    "imageAlt": "صورة مصغّرة للإعلان الرسمي لفيلم «Girls Like Girls»، نشرتها قناة Focus Features.",
-    "category": "سينما ومسلسلات · NETFLIX",
-    "readTime": "3 دقائق قراءة"
-  },
   "/news/cinema/godzilla-minus-zero-sortie-france-4-novembre-2026": {
     "title": "غودزيلا مينوس زيرو",
     "accent": "يصل إلى فرنسا.",
@@ -185,6 +177,14 @@ export const listings = {
     "dek": "تدعو Salish Matter سبعة من أصدقائها إلى كوخ من أجل اثني عشر تحدّياً احتفالياً، وبينهم متسلّل مخفي: المسابقة تصل إلى Netflix في 28 نوفمبر.",
     "imageAlt": "المشاركون الثمانية في Salish’s 12 Games of Christmas بأزياء نوم احتفالية على ديكور كوخ عيد الميلاد. صورة رسمية من Netflix.",
     "category": "سينما ومسلسلات · NETFLIX",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/cinema/sonic-4-record-bande-annonce-14-decembre": {
+    "title": "سونيك 4",
+    "accent": "161 مليون مشاهدة",
+    "dek": "حصد الإعلان الأول لـ«Sonic the Hedgehog 4» 161 مليون مشاهدة في 24 ساعة، وهو رقم قياسي لفيلم مقتبس من لعبة. نُشر الرقم في 14 ديسمبر، بعد خمسة أيام من عرض الإعلان.",
+    "imageAlt": "صورة مصغّرة للإعلان الرسمي لفيلم «Sonic the Hedgehog 4»، نشرتها قناة Paramount Pictures.",
+    "category": "سينما ومسلسلات · PARAMOUNT",
     "readTime": "3 دقائق قراءة"
   },
   "/news/cinema/spider-man-beyond-the-spider-verse-bande-annonce-7-decembre": {

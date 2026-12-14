@@ -114,6 +114,10 @@ const officialDomains = [
   // son domaine légal — la clause 4.7 y est citée telle quelle ; la fiche
   // officielle de Focus Features porte le générique et l'accroche du film.
   'monsterhunter.com', 'facebook.com', 'focusfeatures.com',
+  // Paramount Pictures (Sonic 4), relu pour l'édition du 14 décembre 2026 : la
+  // page du film porte le synopsis, le générique et la date de sortie, et la
+  // bande-annonce vient de la chaîne officielle du studio.
+  'paramount.com',
 ];
 
 export function officialSourceUrl(value) {

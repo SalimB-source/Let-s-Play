@@ -3,9 +3,9 @@
 // 11 bit studios, qui sort le jour même — c'est elle qui fait l'actualité du
 // jour. Suivent la fermeture de la bêta ouverte de Monster Hunter Wilds:
 // Ascendance (le 14 à 20 h 59 PST), le pic de 958 000 joueurs simultanés relevé
-// par Grinding Gear Games sur Path of Exile 2, l'arrivée de « Girls Like Girls »
-// sur Netflix aux États-Unis, et la mise en œuvre par Meta de sa règle sur les
-// agents IA généralistes dans WhatsApp. Cinq actus : trois gaming (la une, puis
+// par Grinding Gear Games sur Path of Exile 2, le record de vues de la
+// bande-annonce de « Sonic the Hedgehog 4 », et la mise en œuvre par Meta de sa
+// règle sur les agents IA généralistes dans WhatsApp. Cinq actus : trois gaming (la une, puis
 // deux cartes), une cinéma et une tech — la structure attendue depuis la refonte
 // du hub.
 import { youTubeThumbUrl } from '../../lib/videoThumbnails.js';
@@ -114,39 +114,39 @@ export const dailyStories = {
     "keywords": "PATH OF EXILE 2 958 000 JOUEURS SIMULTANÉS 14 DÉCEMBRE 2026 GRINDING GEAR GAMES VERSION 1.0 GRATUIT DUELLISTE OM BRE CONQUERORS OF WRAECLAST ACTES 5 ET 6 PC MAC PS5 XBOX SERIES",
     "fallbackImage": "news/2026-12-14/gaming-path-of-exile-2.svg"
   },
-  "cinema/girls-like-girls-netflix-14-decembre": {
-    "accent": "LE FILM DE KIYOKO",
-    "category": "CINÉMA & SÉRIES · NETFLIX",
-    "dek": "« Girls Like Girls » arrive sur Netflix aux États-Unis le 14 décembre : le premier long métrage de Hayley Kiyoko, tiré de sa chanson de 2015 et de son roman de 2023, après les salles et Peacock.",
-    "lead": "Coley, dix-sept ans, s’installe dans l’Oregon chez un père qu’elle connaît à peine et tombe amoureuse de Sonya : le film raconte un été de 2006, ses messageries et son premier chagrin.",
-    "intro": "Cet article s’appuie sur la page Netflix du film et sur la fiche officielle de Focus Features (synopsis, générique, date de sortie en salles), consultées le 14 décembre 2026, ainsi que sur le calendrier de décembre publié par la plateforme. Nous n’avons pas visionné le film.",
-    "h2": "UNE CHANSON DEVENUE ROMAN, PUIS FILM",
-    "p1": "Tout part du clip de « Girls Like Girls », que Hayley Kiyoko a coréalisé en 2015 et qui est devenu un hymne de coming out. Elle en a tiré un roman en 2023, puis un scénario coécrit avec Stefanie Scott. Le film suit Coley (Maya da Costa), qui arrive dans une petite ville de l’Oregon après la mort de sa mère, se lie à Sonya (Myra Molloy) et se heurte à Trenton (Levon Hawke), le petit ami jaloux de celle-ci. Zach Braff joue le père.",
-    "p2": "Le film dure 95 minutes, classé R aux États-Unis. Kiyoko en a signé la musique, avec des titres inédits, et la photographie reprend les couleurs chaudes du clip d’origine. Marc Platt figure parmi les producteurs.",
-    "quote": "Love begins when you let it in.",
-    "quoteBy": "FOCUS FEATURES, ACCROCHE OFFICIELLE DU FILM",
-    "h2b": "TROIS PASSAGES, UN SEUL PAYS",
-    "p3": "Le film est sorti en salles aux États-Unis le 19 juin 2026, sur un peu plus de cinq cents écrans, pour environ 2,7 millions de dollars de recettes domestiques. Passé sur Peacock le 14 août, il arrive sur Netflix aux États-Unis le 14 décembre, via l’accord de la plateforme avec Universal et Focus Features : un troisième passage.",
-    "p4": "Trois réserves de méthode. La date du 14 décembre est celle du calendrier américain de Netflix : elle ne dit rien des autres pays, et la page du film consultée depuis l’Algérie affiche qu’il n’y est pas disponible. Ensuite, un film déjà sorti en salles puis en streaming ne constitue pas une nouveauté, seulement une nouvelle fenêtre de diffusion. Enfin, les recettes citées sont celles du box-office américain, hors ventes numériques et hors Peacock. La question ouverte : une plateforme qui récupère les films des autres studios peut-elle encore les présenter comme des événements ?",
-    "takeText": "« Girls Like Girls », premier long métrage de Hayley Kiyoko, arrive sur Netflix aux États-Unis le 14 décembre 2026, après une sortie en salles le 19 juin (un peu plus de 500 écrans, environ 2,7 millions de dollars de recettes domestiques) et un passage sur Peacock le 14 août. Adapté de sa chanson de 2015 et de son roman de 2023, le film suit Coley (Maya da Costa), dix-sept ans, dans l’Oregon d’un été 2006, face à Sonya (Myra Molloy), Trenton (Levon Hawke) et un père joué par Zach Braff. 95 minutes, musique inédite de Kiyoko. La date et la disponibilité valent pour les États-Unis.",
-    "title": "GIRLS LIKE GIRLS",
-    "cover": "GIRLS LIKE GIRLS · NETFLIX",
-    "credit": "Miniature de la bande-annonce officielle publiée par Focus Features sur YouTube. Illustration éditoriale locale en repli uniquement.",
-    "imageCredit": "BANDE-ANNONCE OFFICIELLE · FOCUS FEATURES",
-    "imageAlt": "Miniature de la bande-annonce officielle de « Girls Like Girls », publiée par la chaîne Focus Features.",
+  "cinema/sonic-4-record-bande-annonce-14-decembre": {
+    "accent": "LE RECORD DU HÉRISSON",
+    "category": "CINÉMA & SÉRIES · PARAMOUNT",
+    "dek": "La première bande-annonce de « Sonic the Hedgehog 4 » a réuni 161 millions de vues en 24 heures, un record pour un film tiré d’un jeu vidéo. Le chiffre a été publié le 14 décembre, cinq jours après la mise en ligne.",
+    "lead": "Dévoilée le 9 décembre par Paramount, elle introduit Amy Rose et Metal Sonic et promet un voyage dans le temps. Le film sort le 19 mars 2027 aux États-Unis et le 31 mars en France.",
+    "intro": "Cet article s’appuie sur les données de WaveMetrix publiées par Variety le 11 décembre 2026 et reprises le 14 décembre, sur la page officielle du film chez Paramount (synopsis, générique, date) et sur sa bande-annonce, consultées le 14 décembre 2026. Nous n’avons pas vu le film.",
+    "h2": "UN COMPTEUR, PAS UNE RECETTE",
+    "p1": "La bande-annonce mise en ligne le mercredi 9 décembre 2026 à 9 h, heure de l’Est, a cumulé 161 millions de vues en vingt-quatre heures, selon la société d’analyse WaveMetrix. C’est le meilleur démarrage jamais mesuré pour un film adapté d’un jeu vidéo, le deuxième de l’histoire de Paramount et l’un des dix plus gros de 2026. Sur la chaîne YouTube du studio, elle dépassait 18 millions de vues le matin du 14 décembre.",
+    "p2": "Le quatrième volet garde la recette de la saga : Sonic, Tails, Knuckles et Shadow traversent les époques pour empêcher Robotnik de réécrire l’histoire. Amy Rose, hérisson au marteau capable d’ouvrir des portails temporels, est doublée par Kristen Bell ; Metal Sonic, la création du méchant, vient du jeu « Sonic CD » de 1993. Jeff Fowler réalise, Jim Carrey revient en Robotnik, Keanu Reeves, Idris Elba et Ben Schwartz reprennent leurs rôles vocaux.",
+    "quote": "Sonic is back in his biggest adventure yet!",
+    "quoteBy": "PARAMOUNT PICTURES, SYNOPSIS OFFICIEL DU FILM",
+    "h2b": "CE QUE LE RECORD PROUVE, ET CE QU’IL NE PROUVE PAS",
+    "p3": "Le film sort le 19 mars 2027 aux États-Unis et le 31 mars en France : ce sera le premier de la saga projeté en IMAX, aux côtés du Dolby Cinema et de la 4DX. Le troisième volet, sorti fin 2024, avait rapporté près de 492 millions de dollars dans le monde.",
+    "p4": "Trois réserves de méthode. Les 161 millions additionnent des vues relevées sur toutes les plateformes, y compris les reprises et les extraits : ce n’est pas un compteur YouTube, et un chiffre d’audience n’est pas une recette. Ensuite, le chiffre vient d’un prestataire cité par la presse spécialisée, pas d’un décompte public vérifiable. Enfin, la bande-annonce date du 9 décembre : notre actualité est la publication du record, pas la sortie de la vidéo. La question ouverte : une franchise qui rassemble un milliard de dollars peut-elle encore grandir en misant sur la nostalgie d’un jeu de 1993 ?",
+    "takeText": "La première bande-annonce de « Sonic the Hedgehog 4 » a cumulé 161 millions de vues en vingt-quatre heures, selon WaveMetrix, un record pour un film adapté d’un jeu vidéo : deuxième meilleur démarrage de l’histoire de Paramount et top 10 de 2026. Mise en ligne le 9 décembre, elle introduit Amy Rose (Kristen Bell) et Metal Sonic, hérités de « Sonic CD » (1993), dans un voyage dans le temps mené par Jeff Fowler. Sortie le 19 mars 2027 aux États-Unis, le 31 mars en France, avec une première projection IMAX pour la saga. Sur YouTube, la vidéo dépassait 18 millions de vues le 14 décembre au matin.",
+    "title": "SONIC 4",
+    "cover": "SONIC 4 · 161 MILLIONS DE VUES",
+    "credit": "Miniature de la bande-annonce officielle publiée par Paramount Pictures sur YouTube. Illustration éditoriale locale en repli uniquement.",
+    "imageCredit": "BANDE-ANNONCE OFFICIELLE · PARAMOUNT PICTURES",
+    "imageAlt": "Miniature de la bande-annonce officielle de « Sonic the Hedgehog 4 », publiée par la chaîne Paramount Pictures.",
     "readTime": "3 MIN DE LECTURE",
     "take": "À RETENIR",
     "sourceDetail": "Consulter la source officielle",
-    "source": "Source officielle : NETFLIX, page du film « Girls Like Girls » (synopsis, générique, classification, langues), consultée le 2026-12-14, complétée par la fiche officielle de FOCUS FEATURES (date de sortie en salles du 2026-06-19, générique, accroche).",
-    "sourceName": "NETFLIX",
-    "sourceUrl": "https://www.netflix.com/title/82715249",
+    "source": "Source officielle : PARAMOUNT PICTURES, page du film « Sonic the Hedgehog 4 » (synopsis, générique, date de sortie du 2027-03-19) et bande-annonce officielle publiée le 2026-12-09, consultées le 2026-12-14 ; les 161 millions de vues en 24 heures viennent des données WaveMetrix publiées par Variety le 2026-12-11.",
+    "sourceName": "PARAMOUNT",
+    "sourceUrl": "https://www.paramount.com/movies/sonic-hedgehog-4",
     "sourceDate": "2026-12-14",
-    "image": youTubeThumbUrl("ZC1kEknG2ro"),
-    "thumbnail": youTubeThumbUrl("ZC1kEknG2ro"),
+    "image": youTubeThumbUrl("lbnbHkpQRPw"),
+    "thumbnail": youTubeThumbUrl("lbnbHkpQRPw"),
     "date": "14.12.2026",
-    "sentiment": "neutral",
-    "keywords": "GIRLS LIKE GIRLS NETFLIX 14 DÉCEMBRE 2026 HAYLEY KIYOKO FOCUS FEATURES MAYA DA COSTA MYRA MOLLOY LEVON HAWKE ZACH BRAFF OREGON 2006 PREMIER FILM ROMAN 2023 CHANSON 2015 PEACOCK",
-    "fallbackImage": "news/2026-12-14/cinema-girls-like-girls.svg"
+    "sentiment": "positive",
+    "keywords": "SONIC 4 SONIC THE HEDGEHOG 4 BANDE-ANNONCE RECORD 161 MILLIONS VUES 24 HEURES PARAMOUNT WAVEMETRIX VARIETY AMY ROSE METAL SONIC KRISTEN BELL JIM CARREY KEANU REEVES JEFF FOWLER IMAX 19 MARS 2027 31 MARS 2027 SONIC CD 1993",
+    "fallbackImage": "news/2026-12-14/cinema-sonic-4.svg"
   },
   "tech/whatsapp-agents-ia-restriction-14-decembre": {
     "accent": "LES AGENTS IA DEHORS",

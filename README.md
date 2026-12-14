@@ -5356,9 +5356,17 @@ sa couleur d’univers (violet #a855f7, #6d28d9 en thème clair) déclinée dans
 `src/news-carousel.css` et `src/theme.css` — la grille passe à trois colonnes
 sur desktop, deux sous 1100 px, une sous 780 px.
 
-## Édition du 14.12.2026 : Frostpunk 2 en une, bêta d’Ascendance, Path of Exile 2, « Girls Like Girls » et WhatsApp
+## Édition du 14.12.2026 : Frostpunk 2 en une, bêta d’Ascendance, Path of Exile 2, Sonic 4 et WhatsApp
 
-Cinq actus, trois univers, une même journée — lundi 14 décembre 2026. La une
+Cinq actus, trois univers, une même journée — lundi 14 décembre 2026.
+
+Le volet cinéma a d’abord été publié sur « Girls Like Girls » (fenêtre Netflix
+américaine) ; il est remplacé le même jour par le record de vues de la
+bande-annonce de **Sonic the Hedgehog 4**, chiffre publié le 14 décembre. Le
+remplacement touche la clé d’article, le bloc `src/articleTrailers.js`, la
+chaîne admise (`Paramount Pictures`, jamais la reprise « ONE Media »), la
+liste blanche `paramount.com`, les traductions EN/AR, le visuel de repli, la
+`<loc>` du sitemap et le test de l’édition. La une
 n’est pas l’événement le plus attendu mais l’événement du jour : l’extension
 **Frostpunk 2: The Surge** sort le 14, ses trois voisines de page sont datées du
 14 (fin de bêta, pic de connexions, ouverture d’une fenêtre de streaming,
@@ -5369,7 +5377,7 @@ entrée en vigueur d’une règle).
 | `/news/frostpunk-2-the-surge-14-decembre` | `QW_7oiMLM6o` · 11 bit studios · BANDE-ANNONCE | billet du studio sur la page Steam de Frostpunk 2 (02.11.2026) |
 | `/news/monster-hunter-wilds-ascendance-fin-beta-15-decembre` | `BaE1Tcs3xnE` · Monster Hunter · BANDE-ANNONCE | page officielle de la bêta ouverte (Capcom) |
 | `/news/path-of-exile-2-958-000-joueurs-14-decembre` | `NpK-q2hoazc` · Path of Exile · BANDE-ANNONCE | page « Full release » de Path of Exile 2 (Grinding Gear Games) |
-| `/news/cinema/girls-like-girls-netflix-14-decembre` | `ZC1kEknG2ro` · Focus Features · BANDE-ANNONCE | fiche du film sur Netflix + page officielle Focus Features |
+| `/news/cinema/sonic-4-record-bande-annonce-14-decembre` | `lbnbHkpQRPw` · Paramount Pictures · BANDE-ANNONCE | page officielle du film chez Paramount + données WaveMetrix (via Variety) |
 | `/news/tech/whatsapp-agents-ia-restriction-14-decembre` | `We8BTITLvb4` · Muse · PRÉSENTATION | « Meta Terms for WhatsApp Business Platform », clause 4.7 (v. 23.09.2026) |
 
 Ce que cette fournée règle, et pourquoi :
@@ -5383,17 +5391,17 @@ Ce que cette fournée règle, et pourquoi :
 - **la source est celle de l’ayant droit** — le billet Steam de 11 bit studios
   est admis comme page exacte dans `src/lib/articleSources.js` (jamais le hub
   Steam entier, qui héberge aussi des éditeurs tiers) ; `monsterhunter.com`,
-  `focusfeatures.com` et `facebook.com` rejoignent la liste blanche des
-  domaines, et `officialSourceUrl(url) === url` est vérifié par le test ;
+  `paramount.com` et `facebook.com` rejoignent la liste blanche des domaines,
+  et `officialSourceUrl(url) === url` est vérifié par le test ;
 - **pas de test de jeu inventé** — trois articles sur cinq décrivent du
   matériel promotionnel (bande-annonce, page officielle, présentation) ; le
   corps le dit dans l’introduction, et la citation de Frostpunk 2 est la seule
   phrase du studio reprise mot pour mot, en anglais, avec son auteur ;
 - **les réserves sont écrites** — total de joueurs *déclaré par l’éditeur* et
-  non ventilé par plateforme (Path of Exile 2), date Netflix valable pour les
-  **États-Unis** seulement et indisponibilité constatée depuis l’Algérie
-  (« Girls Like Girls »), périmètre de la clause 4.7 que Meta ne détaille pas
-  et exception européenne suspendue à un recours (WhatsApp) ;
+  non ventilé par plateforme (Path of Exile 2), 161 millions de vues qui
+  additionnent des plateformes et **ne sont pas une recette** (Sonic 4),
+  périmètre de la clause 4.7 que Meta ne détaille pas et exception européenne
+  suspendue à un recours (WhatsApp) ;
 - **la vidéo tech est une présentation, pas une absence** — Meta n’a publié
   aucune vidéo sur la restriction du 14 ; l’actu s’illustre avec la
   présentation officielle de Muse, l’agent qui reste autorisé, et la note du
