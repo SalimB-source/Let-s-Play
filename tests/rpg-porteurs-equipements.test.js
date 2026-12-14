@@ -45,6 +45,7 @@ for (const brut of RPG_PORTEURS_EQUIPEMENTS) {
     const revision = ({
       'lionne-des-pistes-royales': 'lionne-course-v2',
       'chevalier-reptile-du-sel': 'reptile-epee-bouclier-sel-v2',
+      'orc-des-cendres': 'orc-hache-combat-v3',
     })[c.id] ?? 'porteurs-creatures-v1';
     assert.equal(cardArt(c.id), `/cards/${c.id}.jpg?v=${revision}`);
     const image = art(c.id);
