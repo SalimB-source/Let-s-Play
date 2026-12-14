@@ -137,9 +137,24 @@
 .rpg-conquete-lecture__image[data-conquete-image-layer-index="2"] { transform-origin: 53% 48%; animation-delay: -20s; }
 .rpg-conquete-lecture__image--active { opacity: 1; }
 .rpg-conquete-lecture__image--personnage { object-position: center 20%; }
-/* Les illustrations finales sont au format 3840 × 2160. Sur PC, garder leur
-   cadre 16:9 entier et centré plutôt que de le recadrer pour remplir une
-   fenêtre 16:10 ou ultralarge. Le zoom discret du lecteur reste actif. */
+/* Sur mobile, la source dédiée est un portrait 9:16 composé pour ce cadre.
+   La garder entière, centrée et sans recadrage, même sur les écrans 9:19.5. */
+@media (max-width: 899px) {
+  .rpg-conquete-lecture__image--scene {
+    inset: 0;
+    width: min(100vw, 56.25vh);
+    height: min(100vh, 177.7778vw);
+    aspect-ratio: 9 / 16;
+    margin: auto;
+    object-fit: contain;
+    object-position: center;
+  }
+  .rpg-conquete-lecture__image[data-conquete-image-layer-index="1"],
+  .rpg-conquete-lecture__image[data-conquete-image-layer-index="2"] { transform-origin: center; }
+}
+/* Les illustrations desktop restent au format 3840 × 2160. Garder leur
+   cadre 16:9 entier et centré plutôt que de le recadrer dans une fenêtre
+   16:10 ou ultralarge. Le zoom discret du lecteur reste actif. */
 @media (min-width: 900px) {
   .rpg-conquete-lecture__image {
     inset: 0;

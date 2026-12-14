@@ -4,9 +4,9 @@ import { createServer } from 'vite';
 import puppeteer from 'puppeteer-core';
 import chromium from '@sparticuz/chromium';
 
-// La carte ouvre Conquête sans cinématique; la première scène correspondante
-// ne démarre qu'à l'entrée dans la tour, avec un cadre d'image PC en 16:9.
-test('Conquête : carte plein écran à l’entrée, cinématique à l’entrée d’une tour et cadre 16:9 sur PC', { timeout: 180000 }, async () => {
+// La carte ouvre Conquête sans cinématique; à l'entrée dans une tour,
+// le lecteur sélectionne les sources 16:9 sur PC et les compositions 9:16 sur mobile.
+test('Conquête : le lecteur choisit les illustrations adaptées au format desktop ou mobile', { timeout: 180000 }, async () => {
   const serveur = await createServer({
     server: { host: '0.0.0.0', port: 0 },
     logLevel: 'silent',
@@ -82,6 +82,10 @@ test('Conquête : carte plein écran à l’entrée, cinématique à l’entrée
           count: image.dataset.illustrationCount,
           index: image.dataset.illustrationIndex,
           src: image.getAttribute('src'),
+          currentSrc: image.currentSrc,
+          mobileSrc: image.dataset.conqueteMobileSrc,
+          mobileSource: image.closest('picture')?.querySelector('[data-conquete-mobile-source]')?.getAttribute('srcset'),
+          ratioSource: image.naturalWidth / image.naturalHeight,
           animations: getComputedStyle(image).animationName,
           animationDuration: getComputedStyle(image).animationDuration,
           transitionProperty: getComputedStyle(image).transitionProperty,
@@ -90,6 +94,8 @@ test('Conquête : carte plein écran à l’entrée, cinématique à l’entrée
         assert.equal(debutIllustrations.count, '2', 'chaque scène affichée possède exactement deux illustrations');
         assert.equal(debutIllustrations.index, '1', 'la scène commence par sa première illustration');
         assert.ok(debutIllustrations.src.includes('atlas-01-entree-01.webp'));
+        assert.ok(debutIllustrations.mobileSrc.includes('/recit/mobile/atlas-01-entree-01.webp'),
+          'la couche expose une source portrait dédiée en plus de la source desktop');
         if (width >= 900) {
           const cadreImage = await page.$eval('[data-conquete-illustration]', (image) => {
             const style = getComputedStyle(image);
@@ -98,14 +104,39 @@ test('Conquête : carte plein écran à l’entrée, cinématique à l’entrée
               hauteur: parseFloat(style.height),
               ajustement: style.objectFit,
               ratioSource: image.naturalWidth / image.naturalHeight,
+              currentSrc: image.currentSrc,
             };
           });
           assert.ok(Math.abs(cadreImage.largeur / cadreImage.hauteur - 16 / 9) < .01,
             `${width}×${height} : le cadre conserve le ratio 16:9`);
           assert.ok(Math.abs(cadreImage.ratioSource - 16 / 9) < .001,
-            'l’illustration source reste au ratio 16:9');
+            'l’illustration desktop reste au ratio 16:9');
+          assert.ok(cadreImage.currentSrc.includes('/recit/atlas-01-entree-01.webp'),
+            'sur PC, picture utilise la source desktop historique');
           assert.equal(cadreImage.ajustement, 'contain',
             'le cadrage PC ne coupe pas les bords de l’illustration');
+        } else {
+          const cadreImage = await page.$eval('[data-conquete-illustration]', (image) => {
+            const style = getComputedStyle(image);
+            return {
+              largeur: parseFloat(style.width),
+              hauteur: parseFloat(style.height),
+              ajustement: style.objectFit,
+              ratioSource: image.naturalWidth / image.naturalHeight,
+              currentSrc: image.currentSrc,
+              mobileSource: image.closest('picture')?.querySelector('[data-conquete-mobile-source]')?.getAttribute('srcset'),
+            };
+          });
+          assert.ok(cadreImage.currentSrc.includes('/recit/mobile/atlas-01-entree-01.webp'),
+            'sur mobile, le navigateur charge la composition portrait et non le panorama');
+          assert.ok(cadreImage.mobileSource.includes('/recit/mobile/atlas-01-entree-01.webp'),
+            'picture annonce explicitement la source mobile');
+          assert.ok(Math.abs(cadreImage.largeur / cadreImage.hauteur - 9 / 16) < .01,
+            `${width}×${height} : le cadre mobile respecte 9:16`);
+          assert.ok(Math.abs(cadreImage.ratioSource - 9 / 16) < .001,
+            'l’illustration mobile reste au ratio 9:16');
+          assert.equal(cadreImage.ajustement, 'contain',
+            'le cadrage mobile affiche l’illustration portrait en entier');
         }
         assert.match(debutIllustrations.animations, /rpg-conquete-image-zoom-lent/);
         assert.equal(debutIllustrations.animationDuration, '40s', 'le zoom reste lent et discret');
