@@ -408,3 +408,17 @@
     grid-row: 2;
   }
 }
+
+
+/* Abaisser le HUD adverse et ses piles pour mieux équilibrer la colonne
+   agrandie, sans toucher au placement du joueur ni au plateau central. */
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] {
+    --rpg-identite-ennemi-top: 42px;
+  }
+}
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) and (max-height: 740px) {
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] {
+    --rpg-identite-ennemi-top: 32px;
+  }
+}
