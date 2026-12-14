@@ -329,3 +329,46 @@
     text-shadow: 0 1px 4px #000;
   }
 }
+
+/* Le panneau adverse conserve un ancien ordre flex (coffre, PV, nom, avatar).
+   Sur le HUD PC en grille, cet ordre plaçait parfois le coffre sur le nom.
+   On fixe chaque zone dans sa propre cellule : portrait à gauche, nom, or et
+   vie empilés à droite. */
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-wizard-plate--ennemi {
+    display: grid;
+    grid-template-columns: var(--rpg-identite-avatar) minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    align-items: center;
+    gap: 8px 12px;
+  }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-wizard-plate--ennemi > .rpg-wizard-plate__enemy-name {
+    grid-area: 1 / 2 / 2 / 3;
+    order: 0;
+    align-self: center;
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+    margin: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-wizard-plate--ennemi > .rpg-wizard-plate__avatar {
+    grid-area: 1 / 1 / 4 / 2;
+    order: 0;
+    align-self: center;
+  }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-wizard-plate--ennemi > .rpg-gold-counter {
+    grid-area: 2 / 2 / 3 / 3;
+    order: 0;
+    justify-self: stretch;
+    width: 100%;
+    min-width: 0;
+  }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-wizard-plate--ennemi > .rpg-wizard-plate__pv {
+    grid-area: 3 / 2 / 4 / 3;
+    order: 0;
+    align-self: stretch;
+    width: 100%;
+  }
+}
