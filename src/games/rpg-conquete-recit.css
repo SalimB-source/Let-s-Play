@@ -132,7 +132,10 @@
   color: #f6f0e5;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
-.rpg-conquete-lecture__image { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; pointer-events: none; animation: rpg-conquete-image-apparait 1.05s cubic-bezier(.2,.7,.2,1) both, rpg-conquete-image-zoom-lent 34s ease-in-out 1.05s infinite alternate; }
+.rpg-conquete-lecture__image { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; opacity: 0; pointer-events: none; will-change: opacity, scale; animation: rpg-conquete-image-zoom-lent 40s ease-in-out infinite alternate; transition: opacity 1.8s cubic-bezier(.22,.61,.36,1); }
+.rpg-conquete-lecture__image[data-conquete-image-layer-index="1"] { transform-origin: 47% 52%; }
+.rpg-conquete-lecture__image[data-conquete-image-layer-index="2"] { transform-origin: 53% 48%; animation-delay: -20s; }
+.rpg-conquete-lecture__image--active { opacity: 1; }
 .rpg-conquete-lecture__image--personnage { object-position: center 20%; }
 .rpg-conquete-lecture__marque > span,
 .rpg-conquete-lecture__marque > strong,
@@ -213,8 +216,7 @@
 .rpg-conquete-lecture__principal:hover,
 .rpg-conquete-lecture__secondaire:hover { transform: translateY(-1px); filter: brightness(1.08); }
 
-@keyframes rpg-conquete-image-apparait { from { opacity: .2; transform: scale(1.045); } to { opacity: 1; transform: scale(1); } }
-@keyframes rpg-conquete-image-zoom-lent { from { scale: 1; } to { scale: 1.11; } }
+@keyframes rpg-conquete-image-zoom-lent { from { scale: 1; } to { scale: 1.04; } }
 @keyframes rpg-conquete-clignote { to { visibility: hidden; } }
 @keyframes rpg-conquete-ligne { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 

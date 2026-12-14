@@ -74,15 +74,29 @@ test('chronique Conquête : commande réelle, portail visible en plein écran, r
           index: image.dataset.illustrationIndex,
           src: image.getAttribute('src'),
           animations: getComputedStyle(image).animationName,
+          animationDuration: getComputedStyle(image).animationDuration,
+          transitionProperty: getComputedStyle(image).transitionProperty,
+          transitionDuration: getComputedStyle(image).transitionDuration,
         }));
-        assert.equal(debutIllustrations.count, '3', 'chaque scène affichée possède trois illustrations successives');
+        assert.equal(debutIllustrations.count, '2', 'chaque scène affichée possède exactement deux illustrations');
         assert.equal(debutIllustrations.index, '1', 'la scène commence par sa première illustration');
         assert.ok(debutIllustrations.src.includes('atlas-01-entree-01.webp'));
         assert.match(debutIllustrations.animations, /rpg-conquete-image-zoom-lent/);
+        assert.equal(debutIllustrations.animationDuration, '40s', 'le zoom reste lent et discret');
+        assert.match(debutIllustrations.transitionProperty, /opacity/, 'les images utilisent une transition d’opacité');
+        assert.ok(parseFloat(debutIllustrations.transitionDuration) >= 1.8, 'le fondu est assez long pour rester doux');
+        const couchesImages = await page.$$eval('[data-conquete-image-layer]', (images) => images.map((image) => ({
+          src: image.getAttribute('src'),
+          complete: image.complete && image.naturalWidth > 0,
+          active: image.classList.contains('rpg-conquete-lecture__image--active'),
+        })));
+        assert.equal(couchesImages.length, 2, 'les deux illustrations restent montées en couches superposées');
+        assert.ok(couchesImages.every((image) => image.complete), 'les deux images sont chargées avant le fondu');
+        assert.deepEqual(couchesImages.map((image) => image.active), [true, false]);
         await page.waitForFunction(() => document.querySelector('[data-conquete-illustration]')?.dataset.illustrationIndex === '2', { timeout: 15000 });
         assert.ok((await page.$eval('[data-conquete-illustration]', (image) => image.getAttribute('src'))).includes('atlas-01-entree-02.webp'));
-        await page.waitForFunction(() => document.querySelector('[data-conquete-illustration]')?.dataset.illustrationIndex === '3', { timeout: 15000 });
-        assert.ok((await page.$eval('[data-conquete-illustration]', (image) => image.getAttribute('src'))).includes('atlas-01-entree-03.webp'));
+        assert.equal(await page.$$eval('[data-conquete-image-layer]', (images) => images.filter((image) => image.classList.contains('rpg-conquete-lecture__image--active')).length), 1,
+          'la transition garde une seule image active à la fois');
         const presentation = await page.$eval('[data-conquete-lecture]', (el) => {
           const contenu = el.querySelector('.rpg-conquete-lecture__contenu');
           const panneau = el.querySelector('.rpg-conquete-lecture__panneau');

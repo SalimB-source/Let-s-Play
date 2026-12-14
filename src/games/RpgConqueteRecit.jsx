@@ -18,7 +18,7 @@ const BASE_URL = import.meta.env?.BASE_URL ?? '/';
 const VISUELS_SCENE = Object.freeze({
   'atlas-10-sommet': 'archonte-du-sablier-noir',
 });
-const cheminsIllustrationsScene = (sceneId, nombre = 3) => Object.freeze(
+const cheminsIllustrationsScene = (sceneId, nombre = 2) => Object.freeze(
   Array.from({ length: nombre }, (_, index) =>
     `${BASE_URL}sablier-conquete/recit/${sceneId}-${String(index + 1).padStart(2, '0')}.webp`),
 );
@@ -141,15 +141,22 @@ function LecteurFragmentConquete({ scene, index, total, dejaLue, fin, onFermer, 
   const lecture = useMachineAEcrire(texte, scene.id);
   const caracteresVisibles = cleLectureRef.current === scene.id ? lecture.visibles : 0;
   const illustrations = visuel.illustrations;
-  const indexIllustration = illustrations?.length
-    ? Math.min(illustrations.length - 1, Math.floor((caracteresVisibles / Math.max(texte.length, 1)) * illustrations.length))
+  const nombreIllustrations = illustrations?.length ?? 0;
+  const indexIllustration = nombreIllustrations
+    ? Math.min(nombreIllustrations - 1, Math.floor((caracteresVisibles / Math.max(texte.length, 1)) * nombreIllustrations))
     : 0;
-  const cleIllustration = `${scene.id}-${indexIllustration}`;
-  const modeImage = modesImagesEnErreur[cleIllustration] ?? (illustrations ? 'illustration' : 'visuel');
-  const sourceImage = modeImage === 'illustration'
-    ? illustrations[indexIllustration]
-    : modeImage === 'miniature' ? visuel.miniature : visuel.src;
-  const typeImage = modeImage === 'illustration' ? 'scene' : modeImage === 'miniature' ? 'tour' : visuel.type;
+  const couchesImages = (illustrations?.length ? illustrations : [null]).map((illustration, index) => {
+    const cleImage = `${scene.id}-${index}`;
+    const mode = modesImagesEnErreur[cleImage] ?? (illustration ? 'illustration' : 'visuel');
+    return {
+      cle: cleImage,
+      index,
+      active: index === indexIllustration,
+      mode,
+      src: mode === 'illustration' ? illustration : mode === 'miniature' ? visuel.miniature : visuel.src,
+      type: mode === 'illustration' ? 'scene' : mode === 'miniature' ? 'tour' : visuel.type,
+    };
+  });
   const texteEpilogue = fin?.epilogue ?? '';
   const epilogue = useMachineAEcrire(texteEpilogue, `${scene.id}-${fin?.id ?? 'sans-fin'}`, Boolean(fin) && lecture.termine);
   const texteEnCours = !lecture.termine;
@@ -212,26 +219,30 @@ function LecteurFragmentConquete({ scene, index, total, dejaLue, fin, onFermer, 
       data-fragment={scene.id}
       onKeyDown={gererClavier}
     >
-      <img
-        key={cleIllustration}
-        data-conquete-illustration
-        data-illustration-index={indexIllustration + 1}
-        data-illustration-count={illustrations?.length ?? 1}
-        className={`rpg-conquete-lecture__image rpg-conquete-lecture__image--${typeImage}`}
-        src={sourceImage}
-        alt=""
-        aria-hidden="true"
-        loading="eager"
-        decoding="async"
-        onError={() => {
-          if (modeImage === 'illustration' || modeImage === 'visuel') {
-            setModesImagesEnErreur((modes) => ({
-              ...modes,
-              [cleIllustration]: modeImage === 'illustration' ? 'visuel' : 'miniature',
-            }));
-          }
-        }}
-      />
+      {couchesImages.map((image) => (
+        <img
+          key={image.cle}
+          data-conquete-image-layer
+          data-conquete-image-layer-index={image.index + 1}
+          data-conquete-illustration={image.active ? '' : undefined}
+          data-illustration-index={image.active ? image.index + 1 : undefined}
+          data-illustration-count={image.active ? couchesImages.length : undefined}
+          className={`rpg-conquete-lecture__image rpg-conquete-lecture__image--${image.type}${image.active ? ' rpg-conquete-lecture__image--active' : ''}`}
+          src={image.src}
+          alt=""
+          aria-hidden="true"
+          loading="eager"
+          decoding="async"
+          onError={() => {
+            if (image.mode === 'illustration' || image.mode === 'visuel') {
+              setModesImagesEnErreur((modes) => ({
+                ...modes,
+                [image.cle]: image.mode === 'illustration' ? 'visuel' : 'miniature',
+              }));
+            }
+          }}
+        />
+      ))}
       <span className="rpg-conquete-lecture__progression" style={{ '--lecture-avancee': `${percent}%` }} aria-hidden="true" />
 
       <div className="rpg-conquete-lecture__cadre">

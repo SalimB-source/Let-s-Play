@@ -90,6 +90,13 @@ test('la chronique ouvre des scènes plein écran illustrées, avec machine à �
     assert.equal(scene.querySelector('h1')?.textContent, 'La carte vide');
     assert.ok(scene.querySelector('[data-conquete-illustration]')?.getAttribute('src')?.includes('atlas-01-entree-01.webp'),
       'la scène d’ouverture commence par son illustration narrative haute résolution');
+    const couchesImages = [...scene.querySelectorAll('[data-conquete-image-layer]')];
+    assert.equal(couchesImages.length, 2, 'deux illustrations sont superposées pour permettre un fondu');
+    assert.deepEqual(couchesImages.map((image) => image.getAttribute('data-conquete-image-layer-index')), ['1', '2'],
+      'chaque couche garde son repère pour varier le léger zoom');
+    assert.ok(couchesImages[0].classList.contains('rpg-conquete-lecture__image--active'));
+    assert.ok(couchesImages[0].getAttribute('src')?.includes('atlas-01-entree-01.webp'));
+    assert.ok(couchesImages[1].getAttribute('src')?.includes('atlas-01-entree-02.webp'));
     assert.equal(conteneur.querySelector('[data-conquete-chronique]')?.getAttribute('aria-hidden'), 'true',
       'l’Atlas reste derrière le lecteur sans interférer avec lui');
     assert.equal(document.body.style.overflow, 'hidden', 'le fond ne défile pas pendant la lecture immersive');
