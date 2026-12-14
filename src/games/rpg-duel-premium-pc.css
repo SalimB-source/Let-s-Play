@@ -423,3 +423,41 @@
     width: min(calc(48% - var(--rpg-identite-w)), 720px);
   }
 }
+
+
+/* HUD PC : supprimer les socles communs des éléments latéraux.
+   Les modules individuels (portrait, coffre, piles) gardent leur propre style. */
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch)
+    .card-table > .rpg-wizard-plate {
+    border-color: transparent !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch)
+    .card-table > .rpg-wizard-plate::before {
+    content: none !important;
+    display: none !important;
+  }
+
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch)
+    .card-table > .rpg-card-piles {
+    border-color: transparent !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+}
+
+
+/* Rapprocher encore la colonne latérale du plateau sur PC. */
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] {
+    --rpg-identite-left: clamp(50px, 4vw, 62px);
+  }
+}
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) and (max-height: 740px) {
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] {
+    --rpg-identite-left: clamp(46px, 3.7vw, 56px);
+  }
+}
