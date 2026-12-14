@@ -18,6 +18,17 @@ import { buildTableGeometry, coverTransform, rimHeight, tableCameraPosition, tab
 import { RPG_TABLE_OBJECT_KINDS, createTableObject, disposeTableObject, updateTableObject } from '../src/games/rpgTableObjects.js';
 import { tablePlaqueFile } from '../src/games/rpgTableSceneThemes.js';
 
+test('les Îles Célestes ajoutent des montagnes et une forêt 3D sur la rive nord', () => {
+  const theme = tableSceneTheme('iles-celestes');
+  assert.deepEqual(theme.objets, [], 'la peinture d’origine reste intacte');
+  assert.equal(theme.plaque, null, 'aucune plaque retouchée nécessaire');
+  assert.equal(theme.reliefs.length, 3, 'une chaîne et deux groupes de sapins');
+  assert.ok(Object.isFrozen(theme.reliefs));
+  assert.equal(theme.reliefs[0].kind, 'chaine-montagne');
+  assert.ok(theme.reliefs.every((relief) => relief.v < 0.1), 'les reliefs restent sur la bordure nord');
+  assert.ok(theme.reliefs.every((relief) => relief.u < 0.3 || relief.u > 0.7 || relief.kind === 'chaine-montagne'));
+});
+
 test('la cour de l’Empereur garde sa peinture : des pétales, aucun objet 3D', () => {
   const plateau = plateauParId('cour-de-l-empereur');
   const theme = tableSceneTheme(plateau.id);
@@ -272,7 +283,7 @@ test('les objets 3D déclarés sont valides, et chacun a sa peinture « vide »'
 test('chaque objet se construit sous Node, posé au sol, borné et sans valeur invalide', () => {
   assert.equal(createTableObject('licorne'), null);
   // Le catalogue grandit avec les plateaux : on exige les genres déjà livrés, pas une liste figée.
-  for (const kind of ['astrolabe', 'baton', 'corde-chanvre', 'rose-rouge', 'rose-verte', 'rose-rose', 'rose-mauve', 'sapin', 'rocher', 'bol', 'compas', 'cor', 'corde', 'corde-brune', 'galets', 'gourde', 'hache', 'lanterne', 'lanterne-fer', 'tapis']) {
+  for (const kind of ['astrolabe', 'baton', 'corde-chanvre', 'rose-rouge', 'rose-verte', 'rose-rose', 'rose-mauve', 'sapin', 'rocher', 'bol', 'compas', 'cor', 'corde', 'corde-brune', 'galets', 'gourde', 'hache', 'lanterne', 'lanterne-fer', 'tapis', 'chaine-montagne', 'foret-sapins-3d']) {
     assert.ok(RPG_TABLE_OBJECT_KINDS.includes(kind), `genre livré : ${kind}`);
   }
   const byKind = {};
@@ -304,7 +315,7 @@ test('chaque objet se construit sous Node, posé au sol, borné et sans valeur i
   }
   // Le budget se tient par plateau : c'est lui qui est dessiné en même temps.
   for (const [id, theme] of Object.entries(RPG_TABLE_SCENE_THEMES)) {
-    const total = theme.objets.reduce((sum, objet) => sum + byKind[objet.kind], 0);
+    const total = [...theme.objets, ...(theme.reliefs ?? [])].reduce((sum, objet) => sum + byKind[objet.kind], 0);
     assert.ok(total < 60000, `${id} : budget de géométrie des objets : ${total} triangles`);
   }
 });
