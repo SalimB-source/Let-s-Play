@@ -120,11 +120,11 @@
   .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-hand-dock {
     filter: drop-shadow(0 12px 18px rgba(0,0,0,.36));
   }
-  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-hand__card:not(.rpg-card-flight) {
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-hand__card:not(.rpg-card-flight):not(.is-playable) {
     border-radius: 7px;
     box-shadow: 0 5px 14px rgba(0,0,0,.42);
   }
-  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-hand__card:is(:hover,:focus-visible):not(:disabled):not(.rpg-card-flight) {
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-hand__card:is(:hover,:focus-visible):not(:disabled):not(.rpg-card-flight):not(.is-playable) {
     filter: drop-shadow(0 0 10px rgba(231,190,111,.38));
   }
 }
