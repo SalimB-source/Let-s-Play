@@ -151,3 +151,116 @@
     background-color: rgba(83,61,35,.25);
   }
 }
+
+
+/* ── Finition 2 : panneaux, cases et commandes du duel PC ──────────────── */
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+  /* Panneaux des deux camps : même langage visuel, accents distincts. */
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table > .rpg-wizard-plate {
+    border-color: color-mix(in srgb, var(--hud-accent, #d9b36f) 58%, transparent);
+    background:
+      linear-gradient(125deg, color-mix(in srgb, var(--hud-accent, #d9b36f) 10%, transparent), transparent 48%),
+      linear-gradient(155deg, rgba(35, 27, 20, .985), rgba(10, 10, 11, .975) 76%);
+    box-shadow:
+      0 9px 24px rgba(0,0,0,.42),
+      inset 0 1px rgba(255,239,207,.14),
+      inset 0 -1px rgba(0,0,0,.5);
+  }
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table > .rpg-wizard-plate--joueur {
+    --hud-accent: #d9b36f;
+  }
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table > .rpg-wizard-plate--ennemi {
+    --hud-accent: #c77b60;
+  }
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-wizard-plate :is(.rpg-wizard-plate__profile-name, .rpg-wizard-plate__enemy-name) {
+    color: #fff0d0;
+    font-size: 12px;
+    letter-spacing: .075em;
+    text-shadow: 0 2px 5px #000;
+  }
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-wizard-plate .rpg-wizard-plate__avatar {
+    box-shadow:
+      0 0 0 3px rgba(0,0,0,.48),
+      0 0 0 4px color-mix(in srgb, var(--hud-accent, #d9b36f) 32%, transparent),
+      0 7px 16px rgba(0,0,0,.48);
+  }
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-wizard-plate .rpg-gold-counter {
+    border-color: color-mix(in srgb, var(--hud-accent, #d9b36f) 28%, transparent);
+    background: linear-gradient(105deg, color-mix(in srgb, var(--hud-accent, #d9b36f) 12%, transparent), rgba(0,0,0,.2));
+  }
+
+  /* Cases vides : repères fins, sans voile sombre derrière tout le plateau. */
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-creature-slot.is-empty {
+    border: 1px solid rgba(245,220,174,.38);
+    border-radius: 7px;
+    background:
+      linear-gradient(145deg, rgba(255,239,207,.075), rgba(95,66,37,.035)),
+      rgba(20,14,10,.10);
+    box-shadow:
+      inset 0 1px rgba(255,245,221,.16),
+      inset 0 -10px 22px rgba(35,22,12,.07),
+      0 1px 3px rgba(0,0,0,.12);
+    transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
+  }
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-creature-slot.is-empty:hover {
+    border-color: rgba(255,222,157,.82);
+    background:
+      linear-gradient(145deg, rgba(255,238,198,.16), rgba(135,91,42,.08)),
+      rgba(35,23,13,.12);
+    box-shadow: inset 0 1px rgba(255,248,224,.25), 0 0 0 1px rgba(222,176,99,.2), 0 0 14px rgba(214,166,91,.16);
+  }
+
+  /* Commandes : icônes cohérentes et états immédiatement identifiables. */
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-turn-rail {
+    gap: 8px;
+  }
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-turn-rail .rpg-actions__turn {
+    border-color: rgba(218,177,105,.38);
+    background:
+      linear-gradient(135deg, rgba(218,177,105,.09), transparent 48%),
+      linear-gradient(145deg, rgba(35,27,20,.94), rgba(10,10,11,.96));
+    box-shadow: 0 8px 22px rgba(0,0,0,.38), inset 0 1px rgba(255,236,195,.12);
+  }
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-turn-rail .rpg-actions__turn .rpg-btn:not(.rpg-btn--endturn) {
+    min-width: 38px;
+    min-height: 38px;
+    border: 1px solid rgba(220,180,112,.42);
+    border-radius: 50%;
+    background: linear-gradient(155deg, rgba(104,73,42,.78), rgba(24,19,15,.98));
+    color: #f5dfb7;
+    box-shadow: inset 0 1px rgba(255,239,207,.16), 0 2px 5px rgba(0,0,0,.3);
+    transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, background .16s ease;
+  }
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-turn-rail .rpg-actions__turn .rpg-btn:not(.rpg-btn--endturn):not(:disabled):hover {
+    transform: translateY(-2px);
+    border-color: #f0cf88;
+    background: linear-gradient(155deg, rgba(151,105,57,.9), rgba(43,29,18,.98));
+    box-shadow: 0 0 0 2px rgba(218,177,105,.12), 0 5px 12px rgba(0,0,0,.34);
+  }
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-turn-rail .rpg-actions__turn .rpg-btn:not(.rpg-btn--endturn):disabled {
+    opacity: .42;
+    filter: saturate(.55);
+    box-shadow: none;
+  }
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-turn-rail .rpg-btn--endturn {
+    min-height: 42px;
+    border: 1px solid #f4d38b;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #ffe5a6 0%, #dfb452 54%, #986323 100%);
+    color: #291b0b;
+    font-weight: 900;
+    text-shadow: 0 1px rgba(255,248,221,.35);
+    box-shadow: 0 5px 14px rgba(0,0,0,.34), inset 0 1px rgba(255,250,224,.8), inset 0 -2px rgba(90,52,14,.24);
+  }
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-turn-rail .rpg-btn--endturn:not(:disabled):hover {
+    filter: brightness(1.08);
+    box-shadow: 0 7px 18px rgba(0,0,0,.4), 0 0 14px rgba(240,195,105,.22), inset 0 1px rgba(255,250,224,.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-creature-slot.is-empty,
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-turn-rail .rpg-actions__turn .rpg-btn {
+    transition: none;
+  }
+}
