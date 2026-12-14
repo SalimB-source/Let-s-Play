@@ -841,6 +841,98 @@ function buildShellRing(env) {
   return group;
 }
 
+
+/**
+ * Une petite chaîne de montagnes enneigées. Les sommets facettés dépassent
+ * de la bordure du plateau ; leurs bases restent sur la rive, loin du lac jouable.
+ */
+function buildMountainRange(env) {
+  const group = new THREE.Group();
+  const rock = new THREE.Color('#52616c');
+  const shadow = new THREE.Color('#293b49');
+  const snow = new THREE.Color('#eef5f8');
+  const tint = new THREE.Color();
+  const peaks = [
+    { x: -0.72, y: 0.02, radius: 0.48, height: 0.78, seed: 1 },
+    { x: -0.12, y: 0.12, radius: 0.67, height: 1.12, seed: 2 },
+    { x: 0.62, y: -0.02, radius: 0.46, height: 0.82, seed: 3 },
+    { x: 1.02, y: 0.08, radius: 0.28, height: 0.54, seed: 4 },
+  ];
+  for (const peak of peaks) {
+    const geometry = new THREE.ConeGeometry(0.5, 1, 7, 3, false);
+    geometry.rotateX(Math.PI / 2);
+    const positions = geometry.attributes.position;
+    const colors = [];
+    const random = seededRandom(peak.seed);
+    for (let i = 0; i < positions.count; i += 1) {
+      const x = positions.getX(i), y = positions.getY(i), z = positions.getZ(i);
+      const facet = 0.88 + random() * 0.2;
+      const snowLine = 0.25 + Math.sin(x * 8 + peak.seed) * 0.08;
+      tint.copy(shadow).lerp(rock, facet);
+      if (z > snowLine) tint.lerp(snow, Math.min(1, (z - snowLine) * 2.8));
+      colors.push(tint.r, tint.g, tint.b);
+    }
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    const material = new THREE.MeshStandardMaterial({
+      name: 'roche-neigee', vertexColors: true, roughness: 0.94,
+      metalness: 0, flatShading: true, envMap: env, envMapIntensity: 0.16,
+    });
+    const summit = mesh(geometry, material, 'sommet');
+    summit.scale.set(peak.radius * 2, peak.radius * 1.35, peak.height);
+    summit.position.set(peak.x, peak.y, peak.height * 0.5);
+    group.add(summit);
+    // Une épaule rocheuse irrégulière relie visuellement les pics.
+    const shoulder = mesh(
+      new THREE.IcosahedronGeometry(0.5, 1),
+      new THREE.MeshStandardMaterial({ name: 'epaule-rocheuse', color: '#667783', roughness: 0.98, flatShading: true, envMap: env, envMapIntensity: 0.12 }),
+      'epaule',
+    );
+    shoulder.scale.set(peak.radius * 1.45, peak.radius * 0.82, peak.height * 0.32);
+    shoulder.position.set(peak.x, peak.y - peak.radius * 0.18, peak.height * 0.2);
+    group.add(shoulder);
+  }
+  group.userData = { kind: 'chaine-montagne', extent: 2.4 };
+  return group;
+}
+
+/** Groupe de sapins dressés, avec tronc, étages de branches et neige sur les pointes. */
+function build3dPineForest(env) {
+  const group = new THREE.Group();
+  const trees = [
+    { x: -0.76, y: 0.02, s: 0.78 },
+    { x: -0.28, y: 0.12, s: 1.0 },
+    { x: 0.28, y: -0.04, s: 0.88 },
+    { x: 0.76, y: 0.08, s: 0.72 },
+  ];
+  const bark = new THREE.MeshStandardMaterial({ name: 'tronc-sapin', color: '#554332', roughness: 0.95, envMap: env, envMapIntensity: 0.1 });
+  const green = new THREE.MeshStandardMaterial({ name: 'aiguilles', color: '#183d36', roughness: 0.92, flatShading: true, envMap: env, envMapIntensity: 0.12 });
+  const snow = new THREE.MeshStandardMaterial({ name: 'neige-sapin', color: '#e8f2f4', roughness: 0.9, flatShading: true, envMap: env, envMapIntensity: 0.12 });
+  for (const tree of trees) {
+    const sapin = new THREE.Group();
+    const scale = tree.s;
+    const trunk = mesh(new THREE.CylinderGeometry(0.035, 0.055, 0.34, 6), bark, 'tronc');
+    trunk.rotation.x = Math.PI / 2;
+    trunk.position.z = 0.17;
+    sapin.add(trunk);
+    [[0.25, 0.48, 0.42], [0.38, 0.72, 0.34], [0.48, 0.94, 0.25]].forEach(([base, top, radius], index) => {
+      const height = top - base;
+      const branches = mesh(new THREE.ConeGeometry(radius, height, 7, 1), green, 'branches');
+      branches.rotation.x = Math.PI / 2;
+      branches.position.z = base + height / 2;
+      sapin.add(branches);
+      const cap = mesh(new THREE.ConeGeometry(radius * 0.42, height * 0.3, 7, 1), snow, 'neige');
+      cap.rotation.x = Math.PI / 2;
+      cap.position.z = top - height * 0.13;
+      sapin.add(cap);
+    });
+    sapin.scale.setScalar(scale);
+    sapin.position.set(tree.x, tree.y, 0);
+    group.add(sapin);
+  }
+  group.userData = { kind: 'foret-sapins-3d', extent: 2.2 };
+  return group;
+}
+
 const BUILDERS = Object.freeze({
   bol: buildBowl,
   galets: buildPebbles,
@@ -865,6 +957,8 @@ const BUILDERS = Object.freeze({
   escargot: buildSnail,
   manta: buildManta,
   'anneau-coquillages': buildShellRing,
+  'chaine-montagne': buildMountainRange,
+  'foret-sapins-3d': build3dPineForest,
   piece: buildCoin,
 });
 
