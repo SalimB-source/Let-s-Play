@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { RPG_STORY_TOURS, tousLesEtages, tourHistoireParId } from '../src/games/rpgStoryTours.js';
 import {
   RPG_CONQUETE_RECIT_FINS,
@@ -199,4 +200,23 @@ test('la fusion distante est monotone pour étages et fragments, sans mélanger 
   assert.deepEqual(fusion.progression.recitConquete.scenesVues, ['atlas-01-entree', 'atlas-01-sommet']);
   assert.deepEqual(fusion.progression.recit, distantAvecRecit.recit,
     'la chronique de Conquête fusionne séparément de l’archive historique');
+});
+
+test('les 24 scènes du récit sont mappées à trois illustrations WebP chacune', () => {
+  const dossierIllustrations = new URL('../public/sablier-conquete/recit/', import.meta.url);
+  const lecteur = readFileSync(new URL('../src/games/RpgConqueteRecit.jsx', import.meta.url), 'utf8');
+  const fichiers = readdirSync(dossierIllustrations);
+  const fichiersWebp = fichiers.filter((nom) => /^atlas-\d{2}-(?:entree|sommet|denouement)-\d{2}\.webp$/.test(nom));
+
+  assert.equal(RPG_CONQUETE_RECIT_SCENES.length, 24);
+  assert.equal(fichiersWebp.length, 72, 'le dossier contient exactement 72 images finales');
+  for (const scene of RPG_CONQUETE_RECIT_SCENES) {
+    assert.ok(lecteur.includes(`'${scene.id}': cheminsIllustrationsScene('${scene.id}')`),
+      `${scene.id} est reliée au lecteur`);
+    for (let index = 1; index <= 3; index += 1) {
+      const nom = `${scene.id}-${String(index).padStart(2, '0')}.webp`;
+      assert.ok(fichiersWebp.includes(nom), `${nom} existe`);
+      assert.ok(statSync(new URL(nom, dossierIllustrations)).size > 0, `${nom} n’est pas vide`);
+    }
+  }
 });

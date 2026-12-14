@@ -86,8 +86,8 @@ export async function checkRpgStory(assert) {
   const lecteur = document.body.querySelector('[data-conquete-lecture]');
   assert.equal(lecteur?.querySelector('h1')?.textContent, premiereScene.titre,
     'le fragment d’entrée de la première tour s’ouvre en plein écran');
-  assert.ok(lecteur?.querySelector('img')?.getAttribute('src')?.includes('sablier-tours/tour-des-listes.jpg'),
-    'le lecteur montre l’illustration de la tour');
+  assert.ok(lecteur?.querySelector('[data-conquete-illustration]')?.getAttribute('src')?.includes('atlas-01-entree-01.webp'),
+    'le lecteur montre la première illustration narrative en haute résolution');
   await cliquer(lecteur?.querySelector('[data-conquete-passer-ecriture]'), 'affichage complet du texte');
   await cliquer(lecteur?.querySelector('[data-conquete-sauvegarder]'), 'enregistrement de lecture');
   const apresLecture = progressionSauvee();

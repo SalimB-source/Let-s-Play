@@ -65,6 +65,47 @@ test('chronique Conquête : commande réelle, portail visible en plein écran, r
         assert.equal(await page.$eval('[data-conquete-lecture]', (el) => el.dataset.fragment), 'atlas-01-entree');
         assert.equal(await page.$eval('[data-conquete-lecture]', (el) => el.getAttribute('aria-modal')), 'true');
         assert.equal(await page.$eval('[data-conquete-lecture] h1', (el) => el.textContent), 'La carte vide');
+        await page.waitForFunction(() => {
+          const image = document.querySelector('[data-conquete-illustration]');
+          return image?.complete && image.naturalWidth > 0;
+        }, { timeout: 15000 });
+        const debutIllustrations = await page.$eval('[data-conquete-illustration]', (image) => ({
+          count: image.dataset.illustrationCount,
+          index: image.dataset.illustrationIndex,
+          src: image.getAttribute('src'),
+          animations: getComputedStyle(image).animationName,
+        }));
+        assert.equal(debutIllustrations.count, '3', 'chaque scène affichée possède trois illustrations successives');
+        assert.equal(debutIllustrations.index, '1', 'la scène commence par sa première illustration');
+        assert.ok(debutIllustrations.src.includes('atlas-01-entree-01.webp'));
+        assert.match(debutIllustrations.animations, /rpg-conquete-image-zoom-lent/);
+        await page.waitForFunction(() => document.querySelector('[data-conquete-illustration]')?.dataset.illustrationIndex === '2', { timeout: 15000 });
+        assert.ok((await page.$eval('[data-conquete-illustration]', (image) => image.getAttribute('src'))).includes('atlas-01-entree-02.webp'));
+        await page.waitForFunction(() => document.querySelector('[data-conquete-illustration]')?.dataset.illustrationIndex === '3', { timeout: 15000 });
+        assert.ok((await page.$eval('[data-conquete-illustration]', (image) => image.getAttribute('src'))).includes('atlas-01-entree-03.webp'));
+        const presentation = await page.$eval('[data-conquete-lecture]', (el) => {
+          const contenu = el.querySelector('.rpg-conquete-lecture__contenu');
+          const panneau = el.querySelector('.rpg-conquete-lecture__panneau');
+          const pied = el.querySelector('.rpg-conquete-lecture__pied');
+          const panneauBas = panneau.getBoundingClientRect().bottom;
+          const piedHaut = pied.getBoundingClientRect().top;
+          const cadreBas = el.querySelector('.rpg-conquete-lecture__cadre').getBoundingClientRect().bottom;
+          return {
+            voileNoir: Boolean(el.querySelector('.rpg-conquete-lecture__voile')),
+            grain: Boolean(el.querySelector('.rpg-conquete-lecture__grain')),
+            imageFiltre: getComputedStyle(el.querySelector('.rpg-conquete-lecture__image')).filter,
+            texteEnBas: getComputedStyle(contenu).alignItems === 'flex-end'
+              && panneauBas > window.innerHeight * 0.7,
+            panneauAuDessusDesActions: panneauBas <= piedHaut + 1,
+            cadreAncreEnBas: Math.abs(cadreBas - window.innerHeight) < 1,
+          };
+        });
+        assert.equal(presentation.voileNoir, false, 'l’illustration n’est pas assombrie par un voile');
+        assert.equal(presentation.grain, false, 'l’illustration reste nette, sans calque de texture');
+        assert.equal(presentation.imageFiltre, 'none', 'l’illustration conserve ses couleurs');
+        assert.equal(presentation.texteEnBas, true, 'le texte est ancré en bas de l’image');
+        assert.equal(presentation.panneauAuDessusDesActions, true, 'le texte reste groupé au-dessus des commandes');
+        assert.equal(presentation.cadreAncreEnBas, true, 'le panneau entier reste ancré en bas de la scène');
 
         const hote = await page.$eval('[data-conquete-lecture]', (el) => ({
           dansCoqueJeu: Boolean(el.closest('.rpg-battle')),

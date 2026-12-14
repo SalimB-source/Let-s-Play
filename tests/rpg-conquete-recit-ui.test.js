@@ -88,8 +88,8 @@ test('la chronique ouvre des scènes plein écran illustrées, avec machine à �
     assert.equal(scene.getAttribute('aria-modal'), 'true', 'le lecteur plein écran est annoncé comme modal accessible');
     assert.equal(document.activeElement, scene.querySelector('h1'), 'le dialogue place le focus sur son titre');
     assert.equal(scene.querySelector('h1')?.textContent, 'La carte vide');
-    assert.ok(scene.querySelector('img')?.getAttribute('src')?.includes('sablier-tours/tour-des-listes.jpg'),
-      'la scène d’ouverture montre le visuel de sa tour');
+    assert.ok(scene.querySelector('[data-conquete-illustration]')?.getAttribute('src')?.includes('atlas-01-entree-01.webp'),
+      'la scène d’ouverture commence par son illustration narrative haute résolution');
     assert.equal(conteneur.querySelector('[data-conquete-chronique]')?.getAttribute('aria-hidden'), 'true',
       'l’Atlas reste derrière le lecteur sans interférer avec lui');
     assert.equal(document.body.style.overflow, 'hidden', 'le fond ne défile pas pendant la lecture immersive');
@@ -113,8 +113,8 @@ test('la chronique ouvre des scènes plein écran illustrées, avec machine à �
     assert.deepEqual(sauvegarde.etagesVaincus, [], 'lire une scène ne déblaye aucun étage');
     assert.equal(sauvegarde.recit, null, 'la nouvelle chronique n’écrit pas dans l’archive de l’ancienne campagne');
 
-    // Le sommet garde son illustration de tour ; sa lecture ne crée toujours
-    // aucune victoire. La scène suivante montrera ensuite le portrait du gardien.
+    // Le sommet ouvre son illustration narrative en premier ; sa lecture ne
+    // crée toujours aucune victoire. La scène suivante a sa propre séquence.
     await act(async () => {
       for (const etage of RPG_STORY_TOURS[0].etages) progressionCourante.enregistrerVictoire(etage.id);
       await wait(20);
@@ -122,7 +122,7 @@ test('la chronique ouvre des scènes plein écran illustrées, avec machine à �
     await ouvrirProchaineScene();
     scene = lecteur();
     assert.equal(scene.querySelector('h1')?.textContent, 'La première route');
-    assert.ok(scene.querySelector('img')?.getAttribute('src')?.includes('sablier-tours/tour-des-listes.jpg'));
+    assert.ok(scene.querySelector('[data-conquete-illustration]')?.getAttribute('src')?.includes('atlas-01-sommet-01.webp'));
     await passerEcriture();
     await cliquer(lecteur()?.querySelector('[data-conquete-sauvegarder]'), 'inscription du sommet');
     sauvegarde = JSON.parse(window.localStorage.getItem(RPG_STORY_STORAGE_KEY));
@@ -134,8 +134,8 @@ test('la chronique ouvre des scènes plein écran illustrées, avec machine à �
     await cliquer(boutonOuvertureRelecture, 'ouverture de la scène suivante');
     scene = lecteur();
     assert.equal(scene.dataset.fragment, 'atlas-02-entree');
-    assert.match(scene.querySelector('img')?.getAttribute('src') ?? '', /\/cards\/faiseur-de-passage\.jpg/,
-      'le visuel suivant suit le personnage et le sujet de la scène');
+    assert.ok(scene.querySelector('[data-conquete-illustration]')?.getAttribute('src')?.includes('atlas-02-entree-01.webp'),
+      'le visuel suivant ouvre sa propre illustration narrative');
     await act(async () => {
       scene.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     });
