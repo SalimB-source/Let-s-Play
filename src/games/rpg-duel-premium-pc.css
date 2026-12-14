@@ -264,3 +264,162 @@
     transition: none;
   }
 }
+
+
+/* HUD PC flottant : on retire les grandes plaques derrière les éléments
+   latéraux. Les informations gardent leurs petits supports individuels. */
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch)
+    .card-table > .rpg-wizard-plate {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch)
+    .card-table > .rpg-wizard-plate::before {
+    content: none;
+    display: none;
+  }
+
+  /* Le compteur d'or reste un module compact, indépendant du panneau. */
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch)
+    .rpg-wizard-plate > .rpg-gold-counter {
+    border: 1px solid rgba(220,179,103,.2);
+    border-radius: 7px;
+    background: linear-gradient(100deg, rgba(212,164,82,.13), rgba(0,0,0,.18));
+    box-shadow: inset 0 1px rgba(255,235,185,.08);
+  }
+
+  /* Les piles deviennent deux éléments séparés, sans grand socle commun. */
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch)
+    .card-table > .rpg-card-piles {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    padding-inline: 0;
+  }
+
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch)
+    .rpg-card-piles .rpg-card-pile {
+    border: 1px solid rgba(220,183,119,.22);
+    border-radius: 7px;
+    background: linear-gradient(180deg, rgba(35,27,20,.78), rgba(10,10,11,.82));
+    box-shadow: 0 4px 12px rgba(0,0,0,.26), inset 0 1px rgba(255,230,183,.07);
+  }
+}
+
+
+/* Panneau adverse : la jauge de vie se place immédiatement sous le coffre.
+   L'ancien style du médaillon la positionnait sous le portrait (top: 100%).
+   On neutralise explicitement ces coordonnées avant de l'ancrer à la grille. */
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .card-table[class] > .rpg-wizard-plate--ennemi {
+    display: grid;
+    grid-template-columns: var(--rpg-identite-avatar) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 6px;
+  }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .card-table[class] > .rpg-wizard-plate--ennemi > .rpg-gold-counter {
+    position: relative;
+    inset: auto;
+    grid-column: 2;
+    grid-row: 1;
+    order: 0;
+    align-self: end;
+    justify-self: stretch;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .card-table[class] > .rpg-wizard-plate--ennemi > .rpg-wizard-plate__pv.rpg-jauge-vie {
+    position: relative;
+    inset: auto;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    grid-column: 2;
+    grid-row: 2;
+    order: 0;
+    align-self: start;
+    justify-self: stretch;
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    height: 28px;
+    margin: 0;
+    padding: 0;
+    transform: none;
+    z-index: auto;
+  }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .rpg-wizard-plate--ennemi .rpg-jauge-vie__rond {
+    width: 100%;
+    height: 28px;
+  }
+}
+
+
+/* Colonne gauche allégée et rapprochée du plateau.
+   Ascension reste dans le code du jeu, mais son interface PC est masquée
+   temporairement. Les piles remontent directement sous chaque plaque. */
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] {
+    --rpg-identite-left: clamp(30px, 2.6vw, 42px);
+    --rpg-identite-reserve-h: 0px;
+    --rpg-identite-gap: 8px;
+    --rpg-identite-piles-h: 120px;
+  }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .card-table[class] > .rpg-wizard-plate,
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .card-table[class] > .rpg-card-piles {
+    left: var(--rpg-identite-left);
+  }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .card-table[class] > .rpg-ascension-placement {
+    display: none !important;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .rpg-hidden-hand {
+    left: calc(var(--rpg-identite-left) + var(--rpg-identite-w) + 16px);
+  }
+
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch)
+    .card-table[class] > .rpg-flux-track--joueur {
+    left: var(--rpg-identite-left);
+  }
+}
+
+/* Sur les écrans bas, garder la même colonne compacte sans réserve. */
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) and (max-height: 740px) {
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] {
+    --rpg-identite-left: clamp(26px, 2.3vw, 34px);
+    --rpg-identite-reserve-h: 0px;
+    --rpg-identite-gap: 6px;
+    --rpg-identite-piles-h: 102px;
+  }
+}
+
+/* Sur écran bas, la main et les piles gardent leur couloir respectif. */
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) and (max-height: 850px) {
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] .rpg-hand-dock {
+    left: calc(var(--rpg-identite-left) + var(--rpg-identite-w) + 16px);
+    width: min(calc(48% - var(--rpg-identite-w)), 720px);
+  }
+}
