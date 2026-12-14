@@ -119,6 +119,83 @@ export function trailerWatchUrl(id, playlistId) {
 }
 
 export const articleTrailers = {
+  // ---- Édition du 14 décembre 2026 -----------------------------------------
+  "frostpunk-2-the-surge-14-decembre": {
+      "label": "FROSTPUNK 2 · THE SURGE",
+      "meta": "11 BIT STUDIOS · SORTIE DU 14 DÉCEMBRE",
+      "credit": "Miniature et bande-annonce officielles : chaîne YouTube 11 bit studios, « Frostpunk 2: The Surge | Date Reveal Trailer », vérifiée le 14 décembre 2026. © 11 bit studios S.A. Matériel promotionnel, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "QW_7oiMLM6o",
+              "kind": "trailer",
+              "title": "Frostpunk 2: The Surge | Date Reveal Trailer",
+              "channel": "11 bit studios",
+              "note": "Bande-annonce de date publiée par le studio : elle annonce l’arrivée de l’extension et présente la vallée de Tesla, sans séquence jouée par notre rédaction. La fiche Steam de l’extension porte, elle, la date, le prix et le contenu.",
+              "verified": "14.12.2026"
+          }
+      ]
+  },
+  "monster-hunter-wilds-ascendance-fin-beta-15-decembre": {
+      "label": "MONSTER HUNTER WILDS · ASCENDANCE",
+      "meta": "CAPCOM · BÊTA OUVERTE CLOSE LE 14, 20 H 59 PST",
+      "credit": "Miniature et bande-annonce officielles : chaîne YouTube Monster Hunter (Capcom), « Monster Hunter Wilds: Ascendance - Open Beta Test Trailer », vérifiée le 14 décembre 2026. © CAPCOM CO., LTD. Vidéo de l’éditeur, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "BaE1Tcs3xnE",
+              "kind": "trailer",
+              "title": "Monster Hunter Wilds: Ascendance - Open Beta Test Trailer",
+              "channel": "Monster Hunter",
+              "note": "Bande-annonce du test ouvert publiée par l’éditeur au lancement de la bêta, le 11 décembre 2026 : elle montre Araketa, Teostra et le bracelet de boost. Les horaires de fermeture et les récompenses se lisent sur la page officielle de la bêta.",
+              "verified": "14.12.2026"
+          }
+      ]
+  },
+  "path-of-exile-2-958-000-joueurs-14-decembre": {
+      "label": "PATH OF EXILE 2 · 1.0",
+      "meta": "GRINDING GEAR GAMES · SORTIE DU 11 DÉCEMBRE",
+      "credit": "Miniature et bande-annonce officielles : chaîne YouTube Path of Exile (Grinding Gear Games), « Path of Exile 2 Full Release Trailer », vérifiée le 14 décembre 2026. © Grinding Gear Games. Vidéo de l’éditeur, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "NpK-q2hoazc",
+              "kind": "trailer",
+              "title": "Path of Exile 2 Full Release Trailer",
+              "channel": "Path of Exile",
+              "note": "Bande-annonce de la version 1.0, publiée par le studio à la sortie du 11 décembre 2026 : elle présente la fin de campagne, le Duelliste, l’Ombre et la ligue Conquerors of Wraeclast, sans extrait de notre rédaction.",
+              "verified": "14.12.2026"
+          }
+      ]
+  },
+  "cinema/girls-like-girls-netflix-14-decembre": {
+      "label": "GIRLS LIKE GIRLS · NETFLIX",
+      "meta": "FOCUS FEATURES · SUR NETFLIX LE 14 DÉCEMBRE",
+      "credit": "Miniature et bande-annonce officielles : chaîne YouTube Focus Features, « GIRLS LIKE GIRLS - Official Trailer [HD] - Only In Theaters June 19 », vérifiée le 14 décembre 2026. © 2026 Focus Features. Bande-annonce de la sortie en salles, reprise par la plateforme de streaming, pas une capture de notre rédaction.",
+      "items": [
+          {
+              "id": "ZC1kEknG2ro",
+              "kind": "trailer",
+              "title": "GIRLS LIKE GIRLS - Official Trailer [HD] - Only In Theaters June 19",
+              "channel": "Focus Features",
+              "note": "Bande-annonce officielle du distributeur, publiée pour la sortie en salles du 19 juin 2026 : elle précède l’arrivée sur Netflix aux États-Unis le 14 décembre. Netflix n’a pas publié de bande-annonce propre à cette fenêtre.",
+              "verified": "14.12.2026"
+          }
+      ]
+  },
+  "tech/whatsapp-agents-ia-restriction-14-decembre": {
+      "label": "WHATSAPP · MUSE",
+      "meta": "META · PRÉSENTATION DE MUSE",
+      "items": [
+          {
+              "id": "We8BTITLvb4",
+              "kind": "presentation",
+              "title": "Introducing Muse: your personal AI agent",
+              "channel": "Muse",
+              "note": "Présentation officielle de Muse, l’agent personnel de Meta, publiée sur sa chaîne : c’est l’assistant qui reste autorisé dans WhatsApp quand les agents concurrents en sortent. Meta n’a pas publié de vidéo sur la restriction du 14 décembre.",
+              "verified": "14.12.2026"
+          }
+      ],
+      "credit": "Miniature et présentation officielles : chaîne YouTube Muse (Meta), « Introducing Muse: your personal AI agent », vérifiée le 14 décembre 2026. © Meta Platforms, Inc. Vidéo de l’éditeur, pas une capture de notre rédaction."
+  },
+
   // ---- Édition du 13 décembre 2026 -----------------------------------------
   "pgc-2026-finale-istanbul-13-decembre": {
       "label": "PUBG PGC 2026 · FINALE D’ISTANBUL",

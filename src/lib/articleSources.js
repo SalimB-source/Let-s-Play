@@ -108,6 +108,12 @@ const officialDomains = [
   // Netflix (fiche de presse Tantara) est déjà couvert par « netflix.com » et
   // « about.netflix.com » : le service de presse du diffuseur est édité par lui.
   'about.netflix.com',
+  // 14 décembre 2026 : la page officielle de la bêta ouverte d'Ascendance est
+  // éditée par Capcom (horaires, quêtes, récompenses) ; les conditions
+  // « Meta Terms for WhatsApp Business Platform » sont publiées par Meta, sur
+  // son domaine légal — la clause 4.7 y est citée telle quelle ; la fiche
+  // officielle de Focus Features porte le générique et l'accroche du film.
+  'monsterhunter.com', 'facebook.com', 'focusfeatures.com',
 ];
 
 export function officialSourceUrl(value) {
@@ -128,6 +134,11 @@ export function officialSourceUrl(value) {
     if (url.href === 'https://dragonwilds.runescape.com/news/luminance-preview') return url.href;
     // Official Discord product announcement, not a community server or user content.
     if (url.href === 'https://discord.com/blog/vice-city-theme-available-in-discord') return url.href;
+    // 11 bit studios : le billet d'annonce de The Surge est publié par le studio
+    // sur le hub d'actualités Steam de son propre jeu, relu pour l'édition du
+    // 14 décembre 2026. Page exacte, jamais la plateforme entière — les hubs
+    // Steam hébergent aussi des billets d'éditeurs tiers.
+    if (url.href === 'https://store.steampowered.com/news/app/1601580/view/672884264786725695') return url.href;
     if (url.href === 'https://www.facebook.com/photo/?fbid=1787284180064227&set=pb.100063479863011.-2207520000') return url.href;
     // The S-GAME publisher listing supplies an official Phantom Blade Zero visual.
     if (url.href === 'https://store.epicgames.com/p/phantom-blade-zero-e78a35') return url.href;

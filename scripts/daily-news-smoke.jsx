@@ -1,3 +1,4 @@
+import { dailyStories as dailyStories20261214 } from '../src/news/daily/2026-12-14';
 import { dailyStories as dailyStories20261213 } from '../src/news/daily/2026-12-13';
 import { dailyStories as dailyStories20261210 } from '../src/news/daily/2026-12-10';
 import { dailyStories as dailyStories20261209 } from '../src/news/daily/2026-12-09';
@@ -68,6 +69,7 @@ export { React, ArticleTrailer, searchContent, searchIndex };
 // Toutes les clés d'article des éditions quotidiennes, du plus récent au plus
 // ancien — l'ordre de l'archive et des hubs en dépend.
 export const editionKeys = {
+  '2026-12-14': Object.keys(dailyStories20261214),
   '2026-12-13': Object.keys(dailyStories20261213),
   '2026-12-10': Object.keys(dailyStories20261210),
   '2026-12-09': Object.keys(dailyStories20261209),

@@ -5356,6 +5356,59 @@ sa couleur d’univers (violet #a855f7, #6d28d9 en thème clair) déclinée dans
 `src/news-carousel.css` et `src/theme.css` — la grille passe à trois colonnes
 sur desktop, deux sous 1100 px, une sous 780 px.
 
+## Édition du 14.12.2026 : Frostpunk 2 en une, bêta d’Ascendance, Path of Exile 2, « Girls Like Girls » et WhatsApp
+
+Cinq actus, trois univers, une même journée — lundi 14 décembre 2026. La une
+n’est pas l’événement le plus attendu mais l’événement du jour : l’extension
+**Frostpunk 2: The Surge** sort le 14, ses trois voisines de page sont datées du
+14 (fin de bêta, pic de connexions, ouverture d’une fenêtre de streaming,
+entrée en vigueur d’une règle).
+
+| Article | Vidéo (identifiant · chaîne · nature) | Source officielle |
+| --- | --- | --- |
+| `/news/frostpunk-2-the-surge-14-decembre` | `QW_7oiMLM6o` · 11 bit studios · BANDE-ANNONCE | billet du studio sur la page Steam de Frostpunk 2 (02.11.2026) |
+| `/news/monster-hunter-wilds-ascendance-fin-beta-15-decembre` | `BaE1Tcs3xnE` · Monster Hunter · BANDE-ANNONCE | page officielle de la bêta ouverte (Capcom) |
+| `/news/path-of-exile-2-958-000-joueurs-14-decembre` | `NpK-q2hoazc` · Path of Exile · BANDE-ANNONCE | page « Full release » de Path of Exile 2 (Grinding Gear Games) |
+| `/news/cinema/girls-like-girls-netflix-14-decembre` | `ZC1kEknG2ro` · Focus Features · BANDE-ANNONCE | fiche du film sur Netflix + page officielle Focus Features |
+| `/news/tech/whatsapp-agents-ia-restriction-14-decembre` | `We8BTITLvb4` · Muse · PRÉSENTATION | « Meta Terms for WhatsApp Business Platform », clause 4.7 (v. 23.09.2026) |
+
+Ce que cette fournée règle, et pourquoi :
+
+- **la une suit le jour, pas la veille** — l’édition du 13 avait déjà traité
+  Silver Palace (sortie le 14) ; le 14 ouvre donc sur The Surge, dont la date
+  est le jour même, puis descend vers les sujets datés du 14 (bêta qui se
+  referme à 20 h 59 PST, soit 4 h 59 UTC le 15, pic relevé le matin en
+  Nouvelle-Zélande, fenêtre Netflix américaine, règle appliquée depuis
+  janvier et étendue ce jour-là) ;
+- **la source est celle de l’ayant droit** — le billet Steam de 11 bit studios
+  est admis comme page exacte dans `src/lib/articleSources.js` (jamais le hub
+  Steam entier, qui héberge aussi des éditeurs tiers) ; `monsterhunter.com`,
+  `focusfeatures.com` et `facebook.com` rejoignent la liste blanche des
+  domaines, et `officialSourceUrl(url) === url` est vérifié par le test ;
+- **pas de test de jeu inventé** — trois articles sur cinq décrivent du
+  matériel promotionnel (bande-annonce, page officielle, présentation) ; le
+  corps le dit dans l’introduction, et la citation de Frostpunk 2 est la seule
+  phrase du studio reprise mot pour mot, en anglais, avec son auteur ;
+- **les réserves sont écrites** — total de joueurs *déclaré par l’éditeur* et
+  non ventilé par plateforme (Path of Exile 2), date Netflix valable pour les
+  **États-Unis** seulement et indisponibilité constatée depuis l’Algérie
+  (« Girls Like Girls »), périmètre de la clause 4.7 que Meta ne détaille pas
+  et exception européenne suspendue à un recours (WhatsApp) ;
+- **la vidéo tech est une présentation, pas une absence** — Meta n’a publié
+  aucune vidéo sur la restriction du 14 ; l’actu s’illustre avec la
+  présentation officielle de Muse, l’agent qui reste autorisé, et la note du
+  bloc média l’explique. La nature `presentation` porte donc la pastille
+  « PRÉSENTATION OFFICIELLE » sur la carte ;
+- **miniatures par la fabrique** — `youTubeThumbUrl(id)` dans
+  `src/news/daily/2026-12-14.js`, cinq SVG éditoriaux 1600×900 en repli dans
+  `public/news/2026-12-14/`, crédits réécrits en FR, EN et AR.
+
+Contrôles passés pour cette édition : `node --test
+tests/daily-news-20261214.test.js` (5/5), `npm run check:daily-news`,
+`npm run news:seo-index` (167 routes, 45 éditions), `npm run build`, plus les
+cinq `<loc>` ajoutées à la main dans `public/sitemap.xml` sous le commentaire
+`<!-- Édition du 2026-12-14. -->`.
+
 ## Édition du 13.12.2026 : cinq actus, cinq miniatures officielles
 
 L’édition du 13 décembre 2026 (PGC 2026, palmarès des Game Awards, Silver

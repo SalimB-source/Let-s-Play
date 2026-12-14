@@ -67,6 +67,14 @@ export const listings = {
     "category": "CINEMA & SERIES · NETFLIX",
     "readTime": "3 MIN READ"
   },
+  "/news/cinema/girls-like-girls-netflix-14-decembre": {
+    "title": "GIRLS LIKE GIRLS",
+    "accent": "KIYOKO’S FIRST FILM",
+    "dek": "“Girls Like Girls” reaches Netflix in the US on 14 December: Hayley Kiyoko’s feature debut, drawn from her 2015 song and 2023 novel, after theatres and Peacock.",
+    "imageAlt": "Thumbnail of the official “Girls Like Girls” trailer, published by the Focus Features channel.",
+    "category": "CINEMA & SERIES · NETFLIX",
+    "readTime": "3 MIN READ"
+  },
   "/news/cinema/godzilla-minus-zero-sortie-france-4-novembre-2026": {
     "title": "GODZILLA MINUS ZERO",
     "accent": "OPENS IN FRANCE.",
@@ -307,6 +315,14 @@ export const listings = {
     "category": "GAMING · EPIC GAMES",
     "readTime": "4 MIN READ"
   },
+  "/news/frostpunk-2-the-surge-14-decembre": {
+    "title": "FROSTPUNK 2",
+    "accent": "THE LAST EXPANSION",
+    "dek": "Frostpunk 2: The Surge is out this 14 December on PC, PS5 and Xbox Series: 11 bit studios’ third and final expansion takes the Philadelphia survivors into Tesla Valley in 1899.",
+    "imageAlt": "Thumbnail of the Frostpunk 2: The Surge reveal trailer, published by the 11 bit studios channel.",
+    "category": "GAMING · 11 BIT STUDIOS",
+    "readTime": "4 MIN READ"
+  },
   "/news/game-awards-2026-les-6-nommes-jeu-annee": {
     "title": "GAME AWARDS 2026",
     "accent": "THE 6 NOMINEES.",
@@ -451,6 +467,14 @@ export const listings = {
     "category": "GAMING · MOJANG",
     "readTime": "4 MIN READ"
   },
+  "/news/monster-hunter-wilds-ascendance-fin-beta-15-decembre": {
+    "title": "MONSTER HUNTER",
+    "accent": "THE BETA CLOSES",
+    "dek": "The Monster Hunter Wilds: Ascendance open beta ends on 14 December at 8:59 PM PST, 04:59 UTC on the 15th. Two Master Rank quests, a Boost Bracer and rewards to claim in 2027.",
+    "imageAlt": "Thumbnail of the Monster Hunter Wilds: Ascendance open beta trailer, published by the Monster Hunter channel.",
+    "category": "GAMING · CAPCOM",
+    "readTime": "4 MIN READ"
+  },
   "/news/monster-hunter-wilds-switch-2-4-decembre": {
     "title": "WILDS",
     "accent": "OUT ON SWITCH 2.",
@@ -466,6 +490,14 @@ export const listings = {
     "imageAlt": "Official Path of Exile 2 “1.0 Full Release” visual: the Path of Exile logo with the “1.0 Full Release” banner, the 11 December 2026 date, and a Duelist holding a sword in an arena full of spectators. © Grinding Gear Games.",
     "category": "GAMING · GRINDING GEAR GAMES",
     "readTime": "4 MIN READ"
+  },
+  "/news/path-of-exile-2-958-000-joueurs-14-decembre": {
+    "title": "PATH OF EXILE 2",
+    "accent": "958,000 ONLINE",
+    "dek": "Path of Exile 2 reached 958,000 concurrent players on 14 December across all platforms, three days after going free to play. The New Zealand studio had never seen such a peak.",
+    "imageAlt": "Thumbnail of the Path of Exile 2 full release trailer, published by the Path of Exile channel.",
+    "category": "GAMING · GRINDING GEAR GAMES",
+    "readTime": "3 MIN READ"
   },
   "/news/pgc-2026-finale-istanbul-13-decembre": {
     "title": "PUBG PGC",
@@ -722,6 +754,14 @@ export const listings = {
     "imageAlt": "Official Siri AI icon published by Apple Developer in its 3 November announcement",
     "category": "TECH · APPLE & DEVELOPMENT",
     "readTime": "2 MIN READ"
+  },
+  "/news/tech/whatsapp-agents-ia-restriction-14-decembre": {
+    "title": "WHATSAPP",
+    "accent": "AI AGENTS LOCKED OUT",
+    "dek": "Meta has enforced its rule on general-purpose AI assistants in WhatsApp since 14 December: Instinct and Twin lose access in most countries, except Europe, Brazil and Turkey.",
+    "imageAlt": "Thumbnail of the presentation of Muse, Meta’s personal AI agent, published by the Muse channel.",
+    "category": "TECH · META",
+    "readTime": "4 MIN READ"
   },
   "/news/tech/xbox-playback-historique-compte-pays": {
     "title": "XBOX PLAYBACK",

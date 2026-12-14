@@ -18,8 +18,8 @@ import { JSDOM } from 'jsdom';
 import { dailyStories, dailyNewsListing, dailySeoEntries, editionDate, editionIsoDate } from '../src/news/daily/2026-10-18.js';
 import { dailyStories as cultureTechStories20261029, dailyNewsListing as cultureTechListing20261029, dailySeoEntries as cultureTechSeo20261029 } from '../src/news/daily/2026-10-29-cinema-tech.js';
 import { dailyStories as gamingStories20261029, dailyNewsListing as gamingListing20261029, dailySeoEntries as gamingSeo20261029, editionDate as gamingDate20261029 } from '../src/news/daily/2026-10-29-gaming.js';
-import { dailyStories as currentEditionStories, dailyNewsListing as currentEditionListing, dailySeoEntries as currentEditionSeoEntries, editionDate as currentEditionDate, editionIsoDate as currentEditionIsoDate } from '../src/news/daily/2026-12-13.js';
-import { dailyStories as previousEditionStories, dailySeoEntries as previousEditionSeoEntries, editionDate as previousEditionDate, editionIsoDate as previousEditionIsoDate } from '../src/news/daily/2026-12-10.js';
+import { dailyStories as currentEditionStories, dailyNewsListing as currentEditionListing, dailySeoEntries as currentEditionSeoEntries, editionDate as currentEditionDate, editionIsoDate as currentEditionIsoDate } from '../src/news/daily/2026-12-14.js';
+import { dailyStories as previousEditionStories, dailySeoEntries as previousEditionSeoEntries, editionDate as previousEditionDate, editionIsoDate as previousEditionIsoDate } from '../src/news/daily/2026-12-13.js';
 import { dailyStories as thirdEditionStories } from '../src/news/daily/2026-11-27.js';
 import { dailySeoEntries as generatedDailySeoEntries } from '../src/news/daily/seo-index.js';
 import { dailyStories as dailyStories20261011, dailyNewsListing as dailyNewsListing20261011, dailySeoEntries as dailySeoEntries20261011, editionDate as editionDate20261011, editionIsoDate as editionIsoDate20261011 } from '../src/news/daily/2026-10-11.js';
@@ -137,6 +137,19 @@ const EXPECTED_VIDEOS = {
   'silver-palace-lancement-mondial-14-decembre': { id: 'HzGn6Ywz0Sk', channel: 'Silver Palace' },
   'cinema/tantara-netflix-trois-parties-13-decembre': { id: 'jotnnMcKTBU', channel: 'Netflix K-Content' },
   'tech/gpt-6-3-astra-openai-11-decembre': { id: 'DqJv5m-Tr6s', channel: 'OpenAI' },
+  // Édition du 14 décembre 2026 : cinq vidéos officielles, toutes vérifiées sur
+  // YouTube (titre exact et chaîne, oEmbed) le jour de la publication — la
+  // bande-annonce de date de The Surge (11 bit studios), celle du test ouvert
+  // d'Ascendance (Monster Hunter) et celle de la version 1.0 de Path of Exile 2
+  // (Path of Exile), la bande-annonce de « Girls Like Girls » (Focus Features)
+  // et la présentation de Muse, l'agent de Meta (Muse). La restriction des
+  // agents tiers n'a pas de vidéo propre : l'actu tech s'illustre avec la
+  // présentation de l'agent qui reste autorisé, et le dit dans sa note.
+  'frostpunk-2-the-surge-14-decembre': { id: 'QW_7oiMLM6o', channel: '11 bit studios' },
+  'monster-hunter-wilds-ascendance-fin-beta-15-decembre': { id: 'BaE1Tcs3xnE', channel: 'Monster Hunter' },
+  'path-of-exile-2-958-000-joueurs-14-decembre': { id: 'NpK-q2hoazc', channel: 'Path of Exile' },
+  'cinema/girls-like-girls-netflix-14-decembre': { id: 'ZC1kEknG2ro', channel: 'Focus Features' },
+  'tech/whatsapp-agents-ia-restriction-14-decembre': { id: 'We8BTITLvb4', channel: 'Muse' },
 };
 
 // Miniatures : vidéos officielles (i.ytimg.com, via la fabrique du site),

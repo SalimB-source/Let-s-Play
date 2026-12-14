@@ -70,6 +70,10 @@ import { dailyStories as dailyStories20261204, dailyNewsListing as dailyNewsList
 import { dailyStories as dailyStories20261203, dailyNewsListing as dailyNewsListing20261203 } from '../src/news/daily/2026-12-03.js';
 import { dailyStories as dailyStories20261101, dailyNewsListing as dailyNewsListing20261101 } from '../src/news/daily/2026-11-01.js';
 import { dailyStories as dailyStories20261102, dailyNewsListing as dailyNewsListing20261102 } from '../src/news/daily/2026-11-02.js';
+// Éditions du 13 et du 14 décembre 2026 : leurs clés portent les pastilles des
+// cartes de hub, leurs entrées média et leurs vidéos officielles.
+import { dailyStories as dailyStories20261214, dailyNewsListing as dailyNewsListing20261214 } from '../src/news/daily/2026-12-14.js';
+import { dailyStories as dailyStories20261213, dailyNewsListing as dailyNewsListing20261213 } from '../src/news/daily/2026-12-13.js';
 
 // Hôte et chemin des miniatures relus depuis la fabrique du site, jamais
 // recopiés ici : `npm run check:thumbs` interdit toute URL de miniature codée
@@ -261,6 +265,18 @@ const OFFICIAL_CHANNELS = new Set([
   'Silver Palace',
   'Netflix K-Content',
   'OpenAI',
+  // Chaînes vérifiées le 14.12.2026 pour l'édition du 14 décembre 2026, toutes
+  // contrôlées sur YouTube (titre exact et auteur, oEmbed) :
+  // - « 11 bit studios » pour la bande-annonce de date de The Surge
+  //   (QW_7oiMLM6o), et non les reprises « Launching Tomorrow » ou IGN ;
+  // - « Path of Exile », chaîne du studio Grinding Gear Games, pour la
+  //   bande-annonce de la version 1.0 (NpK-q2hoazc) ;
+  // - « Muse », chaîne de l'agent personnel de Meta, pour sa présentation
+  //   (We8BTITLvb4) — la restriction du 14 décembre n'a pas de vidéo propre.
+  // « Monster Hunter » (Capcom) et « Focus Features » étaient déjà admises.
+  '11 bit studios',
+  'Path of Exile',
+  'Muse',
 ]);
 
 /* -------------------------------------------- 1. Les données des vidéos */
@@ -324,6 +340,7 @@ const allDailyStoryKeys = [
   ...Object.keys(dailyStories20261016), ...Object.keys(dailyStories20261015),
   ...Object.keys(dailyStories20261101), ...Object.keys(dailyStories20261102),
   ...Object.keys(dailyStories), ...Object.keys(dailyStories20261011),
+  ...Object.keys(dailyStories20261213), ...Object.keys(dailyStories20261214),
 ];
 const allDailyListings = [
   ...dailyNewsListing20261205, ...dailyNewsListing20261204, ...dailyNewsListing20261203,
@@ -331,6 +348,7 @@ const allDailyListings = [
   ...dailyNewsListing20261016, ...dailyNewsListing20261015,
   ...dailyNewsListing20261101, ...dailyNewsListing20261102,
   ...dailyNewsListing, ...dailyNewsListing20261011,
+  ...dailyNewsListing20261213, ...dailyNewsListing20261214,
 ];
 
 const cinemaKeys = [...new Set([

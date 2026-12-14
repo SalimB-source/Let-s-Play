@@ -87,7 +87,10 @@ test('traductions EN et AR complètes, listées et rattachées aux médias',()=>
 });
 
 test('édition du 13 en une, archives du 10 conservées',()=>{
-  assert.ok(read('src/pages/Home.jsx').includes("from '../news/daily/2026-12-13'"),'Home');
+  // L'accueil bascule sur l'édition suivante le jour d'après : on vérifie donc
+  // qu'il pointe une édition datée, et que l'archive du 13 reste branchée
+  // partout ailleurs (pages, recherche, contrôle et smoke).
+  assert.match(read('src/pages/Home.jsx'),/news\/daily\/2026-12-\d{2}'/,'Home : édition datée');
   assert.ok(read('src/pages/News.jsx').includes("from 'virtual:latest-published-news'"),'News : édition publiée sélectionnée automatiquement');
   for(const f of ['src/pages/CurrentNews.jsx','src/pages/AllNews.jsx','src/pages/GamingNews.jsx','src/pages/CinemaNews.jsx','src/pages/TechNews.jsx','src/search/searchIndex.js']){
     const text=read(f);
