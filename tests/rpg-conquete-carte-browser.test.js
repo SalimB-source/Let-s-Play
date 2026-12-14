@@ -158,6 +158,9 @@ test('atlas en navigateur : tactile, zoom, vue d’ensemble, verrous et ouvertur
         }
         await page.$eval('.rpg-atlas-fiche__jouer', b => b.click());
         await page.waitForSelector('.rpg-story__detail');
+        await page.waitForSelector('[data-conquete-lecture]');
+        await page.click('.rpg-conquete-lecture__fermer');
+        await page.waitForFunction(() => !document.querySelector('[data-conquete-lecture]'));
         assert.equal(await page.$$eval('.rpg-story-floor__miniature img', els => els.length), RPG_STORY_TOURS[0].etages.length);
         const cadreTour = await page.$eval('.rpg-story-tour', el => {
           const css = getComputedStyle(el);

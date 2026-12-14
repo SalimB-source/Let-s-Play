@@ -137,6 +137,22 @@
 .rpg-conquete-lecture__image[data-conquete-image-layer-index="2"] { transform-origin: 53% 48%; animation-delay: -20s; }
 .rpg-conquete-lecture__image--active { opacity: 1; }
 .rpg-conquete-lecture__image--personnage { object-position: center 20%; }
+/* Les illustrations finales sont au format 3840 × 2160. Sur PC, garder leur
+   cadre 16:9 entier et centré plutôt que de le recadrer pour remplir une
+   fenêtre 16:10 ou ultralarge. Le zoom discret du lecteur reste actif. */
+@media (min-width: 900px) {
+  .rpg-conquete-lecture__image {
+    inset: 0;
+    width: min(100vw, 177.7778vh);
+    height: min(100vh, 56.25vw);
+    aspect-ratio: 16 / 9;
+    margin: auto;
+    object-fit: contain;
+    object-position: center;
+  }
+  .rpg-conquete-lecture__image[data-conquete-image-layer-index="1"],
+  .rpg-conquete-lecture__image[data-conquete-image-layer-index="2"] { transform-origin: center; }
+}
 .rpg-conquete-lecture__marque > span,
 .rpg-conquete-lecture__marque > strong,
 .rpg-conquete-lecture__compteur > strong { text-shadow: 0 2px 14px rgba(0, 0, 0, .9); }
