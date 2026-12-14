@@ -1,0 +1,85 @@
+/* Le Sablier · cases du plateau PC
+   Finition des repères de jeu uniquement. Les dimensions, les positions et
+   les états de ciblage restent pilotés par les styles et la logique existants. */
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) {
+    --rpg-slot-player: rgba(224, 190, 123, .72);
+    --rpg-slot-enemy: rgba(205, 126, 105, .72);
+  }
+
+  /* Les cases vides gagnent un contour plus net et une profondeur légère.
+     Aucun fond commun n'est ajouté derrière les rangées. */
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-row--equipe .rpg-creature-slot.is-empty {
+    border-color: rgba(231, 199, 143, .46);
+    border-radius: 8px;
+    background:
+      linear-gradient(145deg, rgba(255, 239, 207, .09), transparent 58%),
+      rgba(17, 13, 10, .18);
+    box-shadow:
+      inset 0 1px rgba(255, 244, 218, .18),
+      inset 0 -9px 18px rgba(0, 0, 0, .12),
+      0 2px 5px rgba(0, 0, 0, .18);
+  }
+
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-row--ennemi .rpg-creature-slot.is-empty {
+    border-color: rgba(205, 126, 105, .38);
+    border-radius: 8px;
+    background:
+      linear-gradient(145deg, rgba(255, 205, 185, .065), transparent 58%),
+      rgba(20, 11, 10, .16);
+    box-shadow:
+      inset 0 1px rgba(255, 225, 211, .13),
+      inset 0 -9px 18px rgba(0, 0, 0, .12),
+      0 2px 5px rgba(0, 0, 0, .18);
+  }
+
+  /* Le survol reste discret. Les états de sélection, placement et ciblage
+     gardent leurs couleurs prioritaires. */
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-row--equipe .rpg-creature-slot.is-empty:hover {
+    border-color: rgba(246, 218, 160, .78);
+    background:
+      linear-gradient(145deg, rgba(255, 242, 210, .15), transparent 62%),
+      rgba(45, 32, 17, .22);
+    box-shadow:
+      inset 0 1px rgba(255, 249, 227, .24),
+      0 0 0 1px rgba(222, 176, 99, .16),
+      0 0 12px rgba(214, 166, 91, .12);
+  }
+
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-row--ennemi .rpg-creature-slot.is-empty:hover {
+    border-color: rgba(235, 161, 140, .68);
+    background:
+      linear-gradient(145deg, rgba(255, 222, 207, .12), transparent 62%),
+      rgba(43, 20, 17, .2);
+    box-shadow:
+      inset 0 1px rgba(255, 237, 227, .2),
+      0 0 0 1px rgba(205, 126, 105, .14),
+      0 0 11px rgba(205, 126, 105, .1);
+  }
+
+  /* Une séparation très fine clarifie les deux camps sans bandeau opaque. */
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-row--ennemi::after,
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-row--equipe::after {
+    content: "";
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    height: 1px;
+    pointer-events: none;
+    opacity: .32;
+    background: linear-gradient(90deg, transparent, rgba(224, 190, 123, .62) 18%, rgba(224, 190, 123, .62) 82%, transparent);
+  }
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-row--ennemi::after {
+    bottom: 0;
+    background: linear-gradient(90deg, transparent, rgba(205, 126, 105, .62) 18%, rgba(205, 126, 105, .62) 82%, transparent);
+  }
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-row--equipe::after {
+    top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .rpg-creature-slot.is-empty {
+    transition: none;
+  }
+}
