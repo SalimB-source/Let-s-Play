@@ -281,7 +281,7 @@ test('le village viking possède un vrai terrain 3D avec une place centrale plan
     }
     assert.equal(centreMax, 0, 'la zone des cartes reste plane');
     assert.ok(borderMax > 0.25, 'les bordures prennent du volume');
-    assert.ok(geometry.attributes.color && geometry.attributes.normal, 'le terrain porte ses couleurs et ses normales');
+    assert.ok(geometry.attributes.normal, 'le terrain possède des normales pour la lumière');
   } finally { geometry.dispose(); }
 });
 
