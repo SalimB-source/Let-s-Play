@@ -285,6 +285,29 @@ test('le village viking possède un vrai terrain 3D avec une place centrale plan
   } finally { geometry.dispose(); }
 });
 
+
+test('le village viking possède une halle et trois maisons longues en vraie géométrie 3D', () => {
+  const reliefs = RPG_TABLE_SCENE_THEMES['village-viking'].reliefs;
+  const houses = reliefs.filter((item) => ['maison-longue-viking-3d', 'halle-jarl-3d'].includes(item.kind));
+  assert.equal(houses.filter((item) => item.kind === 'halle-jarl-3d').length, 1);
+  assert.equal(houses.filter((item) => item.kind === 'maison-longue-viking-3d').length, 3);
+  for (const house of houses) {
+    assert.ok(house.v < 0.25 || house.v > 0.75, 'les maisons restent en périphérie');
+    assert.ok(house.size <= 0.24, 'les maisons restent à une échelle contenue');
+    const group = createTableObject(house.kind);
+    try {
+      assert.ok(group.getObjectByName('pan-toiture'), 'toit volumétrique');
+      assert.ok(group.getObjectByName('rondin-mur'), 'murs en rondins');
+      assert.ok(group.getObjectByName('cheminee'), 'cheminée présente');
+      assert.equal(group.userData.smoke.length, 3, 'fumée animable');
+      const smoke = group.userData.smoke[0];
+      const before = smoke.position.z;
+      updateTableObject(group, 4.5, 0.7);
+      assert.notEqual(smoke.position.z, before, 'la fumée monte');
+    } finally { disposeTableObject(group); }
+  }
+});
+
 test('les bruits de nuages et de caustiques sont locaux, raccordables et utiles', () => {
   const viking = tableSceneTheme('village-viking');
   assert.equal(viking.overlay.kind, 'nuages', 'le village viking utilise les ombres de nuages dédiées');
@@ -378,7 +401,7 @@ test('les objets 3D déclarés sont valides, et chacun a sa peinture « vide »'
 test('chaque objet se construit sous Node, posé au sol, borné et sans valeur invalide', () => {
   assert.equal(createTableObject('licorne'), null);
   // Le catalogue grandit avec les plateaux : on exige les genres déjà livrés, pas une liste figée.
-  for (const kind of ['astrolabe', 'baton', 'corde-chanvre', 'rose-rouge', 'rose-verte', 'rose-rose', 'rose-mauve', 'sapin', 'rocher', 'bol', 'compas', 'cor', 'corde', 'corde-brune', 'galets', 'gourde', 'hache', 'lanterne', 'lanterne-fer', 'tapis', 'chaine-montagne', 'foret-sapins-3d', 'dunes-relief', 'palmiers-relief', 'ruines-relief', 'colonnes-relief', 'remparts-relief', 'coraux-relief', 'cristaux-relief', 'rochers-relief']) {
+  for (const kind of ['astrolabe', 'baton', 'corde-chanvre', 'rose-rouge', 'rose-verte', 'rose-rose', 'rose-mauve', 'sapin', 'rocher', 'bol', 'compas', 'cor', 'corde', 'corde-brune', 'galets', 'gourde', 'hache', 'lanterne', 'lanterne-fer', 'tapis', 'chaine-montagne', 'foret-sapins-3d', 'maison-longue-viking-3d', 'halle-jarl-3d', 'dunes-relief', 'palmiers-relief', 'ruines-relief', 'colonnes-relief', 'remparts-relief', 'coraux-relief', 'cristaux-relief', 'rochers-relief']) {
     assert.ok(RPG_TABLE_OBJECT_KINDS.includes(kind), `genre livré : ${kind}`);
   }
   const byKind = {};
@@ -392,7 +415,7 @@ test('chaque objet se construit sous Node, posé au sol, borné et sans valeur i
       assert.equal(group.userData.kind, kind);
       assert.ok(bounds.min.z >= -0.03, `${kind} : ne s'enfonce pas dans la table (${bounds.min.z})`);
       assert.ok(bounds.min.z <= 0.03, `${kind} : ne flotte pas (${bounds.min.z})`);
-      const verticalReliefs = ['chaine-montagne', 'foret-sapins-3d', 'dunes-relief', 'palmiers-relief', 'ruines-relief', 'colonnes-relief', 'remparts-relief', 'coraux-relief', 'cristaux-relief', 'rochers-relief'];
+      const verticalReliefs = ['chaine-montagne', 'foret-sapins-3d', 'maison-longue-viking-3d', 'halle-jarl-3d', 'dunes-relief', 'palmiers-relief', 'ruines-relief', 'colonnes-relief', 'remparts-relief', 'coraux-relief', 'cristaux-relief', 'rochers-relief'];
       if (verticalReliefs.includes(kind)) assert.ok(size.z > 0.12, `${kind} : volume vertical visible`);
       else assert.ok(size.z < Math.max(size.x, size.y), `${kind} : posé à plat, pas dressé`);
       // La plus grande dimension suit l'`extent` annoncé : c'est lui qui règle l'échelle à l'écran.
