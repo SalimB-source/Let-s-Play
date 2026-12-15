@@ -494,3 +494,13 @@ test('les Abysses gardent un relief visible si le rendu WebGL est indisponible',
   assert.match(css, /rpg-table-3d\[data-table-3d="abysses-phosphorescentes"\]\[data-renderer="fallback"\]::before/);
   assert.match(css, /rpg-table-3d\[data-table-3d="abysses-phosphorescentes"\]\[data-renderer="fallback"\]::after/);
 });
+
+test('les erreurs du moteur 3D sont exposées au diagnostic sans masquer le repli', () => {
+  const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
+  const composant = readFileSync(new URL('../src/games/RpgTableScene3D.jsx', import.meta.url), 'utf8');
+  assert.match(scene, /const unavailable = \(error = new Error\('Rendu 3D indisponible'\)\)/);
+  assert.match(scene, /onUnavailable\(error\)/);
+  assert.match(scene, /catch \(error\) \{\s*unavailable\(error\)/);
+  assert.match(composant, /data\.rendererError = detail\.slice\(0, 240\)/);
+  assert.match(composant, /console\.error\('\[Le Sablier\] Échec du rendu 3D du plateau :'/);
+});
