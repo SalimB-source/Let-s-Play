@@ -463,7 +463,10 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
       Object.assign(shadow.camera, { left: -width * 0.6, right: width * 0.6, top: height * 0.6, bottom: -height * 0.6, near: 1, far: 40 });
       shadow.camera.updateProjectionMatrix();
     }
+    // Les Abysses utilisent une géométrie autonome et ne chargent pas
+    // paintTexture / reliefTexture. Ne configurer que les textures présentes.
     for (const texture of [paintTexture, reliefTexture]) {
+      if (!texture) continue;
       texture.repeat.set(cover.repeatX, cover.repeatY);
       texture.offset.set(cover.offsetX, cover.offsetY);
     }

@@ -513,3 +513,10 @@ test('le diagnostic 3D reste lisible à l’écran si WebGL 2 est absent ou éch
   assert.match(composant, /setDiagnostic\(detail\)/);
   assert.match(composant, /setDiagnostic\(''\)/);
 });
+
+
+test('le redimensionnement des Abysses ignore les textures de peinture absentes', () => {
+  const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
+  assert.match(scene, /for \(const texture of \[paintTexture, reliefTexture\]\) \{\s*if \(!texture\) continue;/);
+  assert.match(scene, /Les Abysses utilisent une géométrie autonome/);
+});
