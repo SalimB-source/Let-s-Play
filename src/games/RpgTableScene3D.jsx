@@ -17,12 +17,20 @@ export default function RpgTableScene3D({ plateau, enabled = true, paused = fals
   const sceneRef = useRef(null);
   const pausedRef = useRef(paused);
   const [ready, setReady] = useState(false);
+  const [diagnostic, setDiagnostic] = useState('');
   pausedRef.current = paused;
 
   useEffect(() => {
     setReady(false);
+    setDiagnostic('Initialisation du moteur 3D…');
     if (hostRef.current) delete hostRef.current.dataset.rendererError;
-    if (!enabled || !window.WebGL2RenderingContext || !hostRef.current) return undefined;
+    if (!enabled || !hostRef.current) return undefined;
+    if (!window.WebGL2RenderingContext) {
+      const detail = 'WebGL 2 indisponible dans cette application. Vérifier l’accélération matérielle.';
+      setDiagnostic(detail);
+      hostRef.current.dataset.rendererError = detail;
+      return undefined;
+    }
     let disposed = false;
     const start = async () => {
       try {
@@ -37,11 +45,12 @@ export default function RpgTableScene3D({ plateau, enabled = true, paused = fals
           // La plaque « vide » quand le plateau pose des objets 3D ; sinon la peinture.
           imageUrl: `${import.meta.env.BASE_URL}${tablePlaqueFile(plateau)}`,
           coarse: window.matchMedia?.('(pointer: coarse)')?.matches ?? false,
-          onReady: () => { if (!disposed) setReady(true); },
+          onReady: () => { if (!disposed) { setReady(true); setDiagnostic(''); } },
           onUnavailable: (error) => {
             if (disposed) return;
             setReady(false);
             const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error ?? 'Erreur WebGL inconnue');
+            setDiagnostic(detail);
             if (hostRef.current) hostRef.current.dataset.rendererError = detail.slice(0, 240);
             console.error('[Le Sablier] Échec du rendu 3D du plateau :', error);
           },
@@ -53,6 +62,7 @@ export default function RpgTableScene3D({ plateau, enabled = true, paused = fals
         if (!disposed) {
           setReady(false);
           const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+          setDiagnostic(detail);
           if (hostRef.current) hostRef.current.dataset.rendererError = detail.slice(0, 240);
           console.error('[Le Sablier] Impossible de charger la scène 3D :', error);
         }
@@ -78,6 +88,14 @@ export default function RpgTableScene3D({ plateau, enabled = true, paused = fals
       aria-hidden="true"
     >
       <canvas ref={canvasRef} className="rpg-table-3d__canvas" width="1" height="1" />
+      {diagnostic && (
+        <div
+          role="status"
+          style={{ position: 'absolute', left: 8, bottom: 8, zIndex: 20, maxWidth: 'min(420px, calc(100% - 16px))', padding: '8px 10px', borderRadius: 6, background: 'rgba(8, 13, 20, 0.94)', color: '#fff', border: '1px solid rgba(120, 220, 220, 0.55)', font: '12px/1.4 monospace', whiteSpace: 'normal', overflowWrap: 'anywhere', pointerEvents: 'none' }}
+        >
+          Diagnostic 3D : {diagnostic}
+        </div>
+      )}
     </div>
   );
 }
