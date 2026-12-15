@@ -87,8 +87,10 @@ export function buildAbyssTerrainGeometry(width, height, heightMap = null) {
       Math.exp(-(((u - 0.08) / 0.17) ** 2 + ((v - 0.88) / 0.2) ** 2)),
       Math.exp(-(((u - 0.92) / 0.17) ** 2 + ((v - 0.12) / 0.2) ** 2)),
     );
-    const detail = Math.abs(sample(u, v) - 0.5);
-    const terrain = shelf * (0.055 + ridges * 0.17 + spurs * 0.19 + detail * 0.075);
+    // La luminance conserve son signe : les zones claires montent, les zones sombres creusent.
+    // Le masque de bord protège le centre où les cartes sont posées.
+    const detail = sample(u, v) - 0.5;
+    const terrain = shelf * (0.055 + ridges * 0.17 + spurs * 0.19 + detail * 0.1);
     positions.setZ(i, rimHeight(x, y, width, height) + terrain);
   }
   geometry.computeVertexNormals();
@@ -221,6 +223,7 @@ function preparePaintings(image, budget, maxTextureSize) {
  */
 export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = false, onReady = () => {}, onUnavailable = () => {} }) {
   const theme = tableSceneTheme(plateauId);
+  const hasTerrainRelief = plateauId === 'abysses-phosphorescentes';
   let renderer, table, tableMaterial, overlay, particles, sprite, noise, envTexture;
   let objects = [];
   let plane = { width: 1, height: 1, cover: null };
@@ -379,7 +382,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
       : buildTableGeometry(width, height);
     const cover = coverTransform(size.aspect, imageAspect, theme.paintZoom);
     plane = { width, height, cover };
-    key.castShadow = current.shadows && theme.objets.length > 0;
+    key.castShadow = current.shadows && (theme.objets.length > 0 || hasTerrainRelief);
     if (key.castShadow) {
       const shadow = key.shadow;
       if (shadow.mapSize.x !== current.shadowSize) { shadow.mapSize.set(current.shadowSize, current.shadowSize); shadow.map?.dispose(); shadow.map = null; }
@@ -445,8 +448,9 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     renderer.toneMapping = THREE.NoToneMapping;
     renderer.setClearColor(0x120b06, 1);
     sprite = softSprite();
-    if (theme.objets.length) {
-      // Les objets posés ont leur ombre et reflètent une pièce neutre (métaux, verre).
+    if (theme.objets.length || hasTerrainRelief) {
+      // Les objets et le relief des Abysses projettent leurs ombres.
+      // Les objets posés reflètent aussi une pièce neutre (métaux, verre).
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       const generator = new THREE.PMREMGenerator(renderer);
@@ -503,6 +507,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
       });
       table = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), tableMaterial);
       table.userData.reliefPixels = paintings.reliefPixels;
+      table.castShadow = hasTerrainRelief;
       table.receiveShadow = true;
       scene.add(table);
       if (theme.overlay) {
