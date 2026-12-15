@@ -1351,6 +1351,103 @@
 
 @keyframes rpg-glow { 30% { filter: drop-shadow(0 0 16px #ffd619) brightness(1.6); } }
 
+/* Une évolution fait basculer la carte sur son nouveau portrait, puis libère
+   une couronne de lumière et son niveau atteint. La couche reste indépendante
+   des animations de combat de la carte et ne les interrompt pas. */
+.rpg-card__evolution-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.rpg-card__evolution-fx::before,
+.rpg-card__evolution-fx::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: inherit;
+}
+.rpg-card__evolution-fx::before {
+  border: 2px solid rgba(255, 230, 145, .95);
+  box-shadow: inset 0 0 24px rgba(255, 205, 82, .72), 0 0 24px rgba(255, 196, 71, .95);
+  animation: rpg-evolution-couronne 1.25s cubic-bezier(.15, .7, .25, 1) both;
+}
+.rpg-card__evolution-fx::after {
+  background: radial-gradient(ellipse at 50% 48%, rgba(255, 241, 183, .88), rgba(255, 194, 72, .32) 25%, transparent 70%);
+  animation: rpg-evolution-eclat .8s ease-out both;
+}
+.rpg-card__evolution-fx > strong {
+  position: relative;
+  z-index: 2;
+  padding: 7px 12px;
+  border: 1px solid #ffe59a;
+  background: linear-gradient(110deg, rgba(31, 20, 9, .96), rgba(105, 65, 20, .94), rgba(31, 20, 9, .96));
+  box-shadow: 0 0 20px rgba(255, 208, 104, .8), inset 0 0 12px rgba(255, 218, 132, .18);
+  color: #fff2c6;
+  font: 900 clamp(10px, 8cqw, 14px)/1 var(--mono, monospace);
+  letter-spacing: .12em;
+  text-shadow: 0 0 10px rgba(255, 211, 104, .85);
+  white-space: nowrap;
+  animation: rpg-evolution-niveau .95s cubic-bezier(.16, .8, .25, 1) both;
+}
+.rpg-card__evolution-fx > i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  width: 3px;
+  height: 16px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #fff7d6, #ffc44d 70%, transparent);
+  filter: drop-shadow(0 0 5px #ffd06b);
+  transform-origin: 50% 100%;
+  animation: rpg-evolution-etincelle 1s ease-out both;
+}
+.rpg-card__evolution-fx > i:nth-of-type(1) { --rpg-evolution-angle: 0deg; }
+.rpg-card__evolution-fx > i:nth-of-type(2) { --rpg-evolution-angle: 90deg; animation-delay: 45ms; }
+.rpg-card__evolution-fx > i:nth-of-type(3) { --rpg-evolution-angle: 180deg; animation-delay: 90ms; }
+.rpg-card__evolution-fx > i:nth-of-type(4) { --rpg-evolution-angle: 270deg; animation-delay: 135ms; }
+.rpg-card:has(> .rpg-card__evolution-fx) > .rpg-card__img {
+  animation: rpg-evolution-portrait 1.1s ease-out both;
+}
+@keyframes rpg-evolution-couronne {
+  0% { opacity: 0; transform: scale(.72); }
+  22% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.12); }
+}
+@keyframes rpg-evolution-eclat {
+  0% { opacity: 0; }
+  16% { opacity: 1; }
+  55% { opacity: .48; }
+  100% { opacity: 0; }
+}
+@keyframes rpg-evolution-niveau {
+  0% { opacity: 0; transform: translateY(18px) scale(.72); }
+  18% { opacity: 1; transform: translateY(-3px) scale(1.08); }
+  32%, 72% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-10px) scale(.96); }
+}
+@keyframes rpg-evolution-etincelle {
+  0% { opacity: 0; transform: rotate(var(--rpg-evolution-angle)) translateY(-2px) scaleY(.2); }
+  22% { opacity: 1; transform: rotate(var(--rpg-evolution-angle)) translateY(-22px) scaleY(1); }
+  100% { opacity: 0; transform: rotate(var(--rpg-evolution-angle)) translateY(-38px) scaleY(.35); }
+}
+@keyframes rpg-evolution-portrait {
+  0% { filter: brightness(1.85) saturate(.45); scale: 1.045; }
+  32% { filter: brightness(1.35) saturate(1.3); scale: 1.025; }
+  100% { filter: none; scale: 1; }
+}
+.rpg-battle.is-reduced .rpg-card__evolution-fx { display: none; }
+.rpg-battle.is-reduced .rpg-card:has(> .rpg-card__evolution-fx) > .rpg-card__img { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .rpg-card__evolution-fx { display: none; }
+  .rpg-card:has(> .rpg-card__evolution-fx) > .rpg-card__img { animation: none; }
+}
+
 /* Chiffres flottants au-dessus de la carte touchée, cerclés de noir. */
 .rpg-card .rpg-pop {
   position: absolute;
