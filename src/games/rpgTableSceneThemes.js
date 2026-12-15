@@ -342,10 +342,10 @@ const TABLE_RELIEFS = Object.freeze({
   'place-du-souk': [{kind:'colonnes-relief',u:0.1,v:0.12,size:0.16,angle:0},{kind:'colonnes-relief',u:0.9,v:0.12,size:0.16,angle:0}],
   'village-viking': [
     // Les bâtiments encadrent la place, sans empiéter sur les cartes.
-    {kind:'halle-jarl-3d',u:0.5,v:0.105,size:0.235,angle:90},
-    {kind:'maison-longue-viking-3d',u:0.16,v:0.19,size:0.205,angle:90},
-    {kind:'maison-longue-viking-3d',u:0.84,v:0.19,size:0.205,angle:90},
-    {kind:'maison-longue-viking-3d',u:0.5,v:0.895,size:0.205,angle:270},
+    {kind:'halle-jarl-3d',u:0.5,v:0.055,size:0.165,angle:90},
+    {kind:'maison-longue-viking-3d',u:0.085,v:0.135,size:0.145,angle:90},
+    {kind:'maison-longue-viking-3d',u:0.915,v:0.135,size:0.145,angle:90},
+    {kind:'maison-longue-viking-3d',u:0.5,v:0.955,size:0.15,angle:270},
     // Deux bosquets au nord et deux plus petits au sud ferment le village.
     {kind:'foret-sapins-3d',u:0.16,v:0.08,size:0.15,angle:0},
     {kind:'foret-sapins-3d',u:0.84,v:0.08,size:0.15,angle:0},
