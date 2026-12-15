@@ -3545,6 +3545,12 @@ export function TableCard({
       <RpgEffetNefaste token={effetNefaste} />
       <RpgPrioriteDefenseur statut={statutDefenseur} />
       {!estSite && <RpgContourDefenseur carte={carte} />}
+      {actionFx?.type === 'evolution' && (
+        <span className="rpg-card__evolution-fx" aria-hidden="true">
+          <i /><i /><i /><i />
+          <strong>NIVEAU {entite.niveauEvolution}</strong>
+        </span>
+      )}
       <RpgAttractionDefenseur attraction={attractionDefenseur} />
       {lumiereEntree && !entreeDifferee && !reserveAscension && rpgEstLegendaire(carte) && <RpgEntreeLegendaire />}
       {actionFx?.impactVerifie && <RpgFissureImpact key={actionFx.token ?? actionFx.type} />}
@@ -11516,11 +11522,15 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     const secoueesParFoudre = [];
     const renforcees = [];
     const statsAugmentees = [];
+    const evoluees = [];
     const impactsBouclier = [];
     let bouclierBrise = false;
     avant.forEach((entite) => {
       const apres = vivants.get(entite.entityId);
       if (!apres || entite.isTerrain) return;
+      const niveauEvolutionAvant = Number(entite.niveauEvolution) || 1;
+      const niveauEvolutionApres = Number(apres.niveauEvolution) || 1;
+      if (niveauEvolutionApres > niveauEvolutionAvant) evoluees.push(entite.entityId);
       const bouclierAvant = entite.bouclier ?? 0;
       const bouclierApres = apres.bouclier ?? 0;
       const absorbesParBouclier = Math.max(0, bouclierAvant - bouclierApres);
@@ -11569,7 +11579,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     // bloqueurs et les cibles d'Attaque ciblée encore présents sur la table.
     if (!mouvementReduit) animerEntites([...impactsCombat].filter((id) => vivants.has(id)), 'combat-impact', 560);
     animerEntites(secoueesParFoudre, 'foudre', DUREE_ECLAIR_MARTEAU, [], blessuresReelles);
-    animerEntites(renforcees, 'glow', 1100, statsAugmentees);
+    const entitesEvoluees = new Set(evoluees);
+    animerEntites(renforcees.filter((id) => !entitesEvoluees.has(id)), 'glow', 1100, statsAugmentees);
+    if (!mouvementReduit) animerEntites(evoluees, 'evolution', 1550, statsAugmentees);
   };
 
   const conserverAnnulation = (etatAvantAction) => {
