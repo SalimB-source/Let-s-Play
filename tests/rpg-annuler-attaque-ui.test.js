@@ -63,7 +63,7 @@ for (const mobile of [true, false]) test(`annulation sans bouton : ${mobile ? 'm
   await click(carte().querySelector('img'));
   verifierAnnulation();
 
-  for (const selecteur of ['.card-table', '.card-row--equipe', '.card-row--ennemi .rpg-creature-slot.is-empty .rpg-creature-slot__numero', '.card-row--equipe .rpg-creature-slot.is-empty']) {
+  for (const selecteur of ['.card-table', '.card-row--equipe', '.card-row--ennemi', '.card-row--equipe']) {
     await selectionner();
     await click(document.querySelector(selecteur));
     verifierAnnulation();

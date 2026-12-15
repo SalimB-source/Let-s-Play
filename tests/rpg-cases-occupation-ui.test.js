@@ -6,9 +6,9 @@ import { createRoot } from 'react-dom/client';
 import { JSDOM } from 'jsdom';
 import { createServer } from 'vite';
 
-// Les mêmes modules Vite sont utilisés par le moteur et le composant pour
-// vérifier une vraie pose après le clic, et pas seulement les classes CSS.
-test('les cases cliquables suivent l’occupation réelle, dans les deux camps', async (t) => {
+// Les coordonnées continuent d’exister pour les règles, mais le composant ne
+// dessine plus de cases d’occupation ni de boutons de pose.
+test('les coordonnées tactiques restent invisibles dans les deux camps', async (t) => {
   const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost/' });
   const previous = Object.fromEntries(['window', 'document', 'IS_REACT_ACT_ENVIRONMENT'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
@@ -48,7 +48,7 @@ test('les cases cliquables suivent l’occupation réelle, dans les deux camps',
     const occupees = () => [...document.querySelectorAll('[data-creature-slot-occupe="true"]')].map(e => Number(e.dataset.caseIndex));
 
     for (const cote of ['joueur', 'sorcier']) {
-      await t.test(`${cote} : la case de gauche reste jouable si une ancienne créature est sur une autre ligne`, async () => {
+      await t.test(`${cote} : le champ n’affiche pas les cases internes`, async () => {
         const d = partie();
         const ancienne = poser(d, cote, 0);
         // Ancienne partie : position conservée au fond sans marque « avancée ».
@@ -58,26 +58,24 @@ test('les cases cliquables suivent l’occupation réelle, dans les deux camps',
         const avant = JSON.stringify(d);
         await render(d, cote);
         assert.equal(JSON.stringify(d), avant, 'l’affichage ne répare ni ne déplace les entités');
-        assert.deepEqual(cases(), [0, 3], 'les cases 1 et 4 visibles comme libres sont proposées');
-        assert.deepEqual(occupees(), [1, 2, 4]);
-        assert.deepEqual(occupees(), occupantsDeCamp(d, cote).map(c => c.index));
-        await act(async () => document.querySelector('[data-creature-slot-choix="true"][data-case-index="0"]').click());
-        assert.equal(d[cote].creatures.at(-1).emplacement, 0, 'le moteur accepte réellement la case cliquée');
-        assert.equal(ancienne.emplacement, 4);
+        assert.deepEqual(cases(), [], 'aucune case vide ou bouton de pose ne s’affiche');
+        assert.deepEqual(occupees(), [], 'les positions occupées ne sont pas dessinées comme des emplacements');
+        assert.equal(occupantsDeCamp(d, cote).length, 3, 'le moteur conserve les trois positions tactiques');
+        assert.equal(ancienne.emplacement, 4, 'le rendu ne déplace aucune créature');
       });
-      await t.test(`${cote} : une créature avancée ne laisse aucun emplacement fantôme chez elle`, async () => {
+      await t.test(`${cote} : une créature avancée ne réintroduit pas de cases visibles`, async () => {
         const d = partie(), autre = cote === 'joueur' ? 'sorcier' : 'joueur';
         const avancee = poser(d, cote, 0);
         avancee.campPose = autre; avancee.avancee = true;
         poser(d, cote, 1); poser(d, cote, 2);
         await render(d, cote);
-        assert.deepEqual(cases(), [0, 3]);
-        assert.deepEqual(occupees(), [1, 2]);
+        assert.deepEqual(cases(), []);
+        assert.deepEqual(occupees(), []);
         await render(d, autre);
-        assert.deepEqual(cases(), [1, 2, 3], 'la case occupée chez l’adversaire reste interdite');
-        assert.deepEqual(occupees(), [0], 'l’envahisseur est aussi présent dans la grille des cases');
+        assert.deepEqual(cases(), [], 'les envahisseurs n’affichent pas de case vide');
+        assert.deepEqual(occupees(), [], 'les positions ne s’affichent pas côté adverse');
         await render(d, autre, { choixEmplacement: false, casesDeplacement: [0, 1], onChoisirDeplacement: () => {} });
-        assert.deepEqual([...document.querySelectorAll('[data-creature-slot-deplacement="true"]')].map(e => Number(e.dataset.caseIndex)), [1]);
+        assert.equal(document.querySelectorAll('.rpg-creature-slot').length, 0);
       });
     }
   } finally {

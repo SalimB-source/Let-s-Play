@@ -5,10 +5,9 @@ import { createRoot } from 'react-dom/client';
 import { JSDOM } from 'jsdom';
 import { createServer } from 'vite';
 
-// Le plateau à deux lignes, tel que la page le dessine : dix cases, deux
-// rangées, et chaque carte dans la rangée de sa classe. La règle est testée
-// dans `rpg-lignes-duel.test.js` ; ici, c'est le dessin qui est vérifié.
-test('le plateau dessine les deux lignes : dix cases, le fond derrière', async () => {
+// Le plateau à deux lignes : les cartes de mêlée et de distance sont
+// regroupées chacune sur leur ligne, sans cases de pose visibles.
+test('le plateau centre séparément les groupes de mêlée et de distance', async () => {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost/', pretendToBeVisual: true });
   const previous = {};
   for (const key of ['window', 'document', 'navigator', 'HTMLElement', 'Element', 'Node', 'requestAnimationFrame', 'cancelAnimationFrame', 'IS_REACT_ACT_ENVIRONMENT']) previous[key] = Object.getOwnPropertyDescriptor(globalThis, key);
@@ -42,6 +41,8 @@ test('le plateau dessine les deux lignes : dix cases, le fond derrière', async 
     assert.equal(duel.lignes, true, 'la fabrique garde le drapeau des lignes');
     duel.mulliganFait = { joueur: true, sorcier: true };
     duel.manaEssaiDemarre = true;
+    duel.premierTour = false;
+    duel.joueur.or = 90;
     for (const camp of ['joueur', 'sorcier']) duel[camp].mana = Object.fromEntries(RPG_ELEMENTS.map((e) => [e, 40]));
     duel.tour = 'joueur';
     duel.joueur.main = ['viking-des-neiges'];
@@ -64,36 +65,34 @@ test('le plateau dessine les deux lignes : dix cases, le fond derrière', async 
     assert.equal(joueur.dataset.lignes, 'true', 'le drapeau des lignes est porté par la rangée');
     assert.equal(joueur.dataset.frontTient, 'true', 'le front tient : le fond est protégé');
 
-    const cases = joueur.querySelectorAll('.rpg-creature-slot');
-    assert.equal(cases.length, 10, 'dix cases, cinq devant et cinq derrière');
-    assert.equal([...cases].filter((c) => c.dataset.ligne === 'front').length, 5);
-    assert.equal([...cases].filter((c) => c.dataset.ligne === 'fond').length, 5);
-    // La colonne est la même d'une ligne à l'autre : la case 6 est sous la 1.
-    assert.equal(cases[0].dataset.creatureSlotCol, '1');
-    assert.equal(cases[5].dataset.creatureSlotCol, '1');
+    assert.equal(joueur.querySelectorAll('.rpg-creature-slot').length, 0,
+      'aucun emplacement vide n’est dessiné sur le champ');
 
     const carteMelee = joueur.querySelector(`.rpg-card[data-entity-id="${melee.entite.id}"]`);
     const carteArchiere = joueur.querySelector(`.rpg-card[data-entity-id="${archiere.entite.id}"]`);
     assert.ok(carteMelee && carteArchiere, 'les deux créatures sont sur la table');
     assert.equal(carteMelee.dataset.ligne, 'front', 'le corps à corps est devant');
     assert.equal(carteArchiere.dataset.ligne, 'fond', 'l’archère est derrière');
-    assert.equal(carteArchiere.style.getPropertyValue('--case-col'), '1');
+    assert.equal(carteMelee.style.getPropertyValue('--case-col'), '10', 'la mêlée seule se centre dans sa ligne');
+    assert.equal(carteArchiere.style.getPropertyValue('--case-col'), '10', 'le groupe À distance a son propre centre');
     assert.ok(rangees.length >= 2);
 
-    // Une carte « À distance » égarée sur une case du front — partie reprise
-    // d'avant les deux lignes, créature ranimée sans place dans son fond — se
-    // redessine au fond. Ni la carte ni sa case ne doivent la montrer devant.
-    archiere.entite.emplacement = 2;
+    // Une deuxième mêlée apparaît à droite ; l’ancienne glisse à gauche,
+    // tandis que le groupe À distance reste centré séparément.
+    const meleeDeux = { ...melee.entite, id: 'melee-deux', carteId: 'chien-du-guet', name: 'Chien du guet', emplacement: 3 };
+    duel.joueur.creatures.push(meleeDeux);
     await act(async () => root.render(React.createElement(Page, {
       pvp: { vue: duel, seq: 2, onIntention: async () => ({ ok: true }), onQuitter() {}, onAbandon() {} },
     })));
-    const egaree = document.querySelector(`.rpg-card[data-entity-id="${archiere.entite.id}"]`);
-    assert.ok(egaree, 'la créature reste sur la table');
-    assert.equal(egaree.dataset.ligne, 'fond', 'l’archère reste derrière, même mal placée');
-    const caseEgaree = document.querySelector(`.rpg-creature-slot[data-creature-slot-occupe="true"].is-fond`);
-    assert.ok(caseEgaree, 'sa case est celle du fond');
-    assert.equal(joueur.querySelectorAll('.rpg-creature-slot.is-front.is-occupied').length, 1,
-      'le front ne garde que la mêlée');
+    const meleeAncienne = joueur.querySelector(`.rpg-card[data-entity-id="${melee.entite.id}"]`);
+    const meleeNouvelle = joueur.querySelector(`.rpg-card[data-entity-id="${meleeDeux.id}"]`);
+    const distanceToujoursCentree = joueur.querySelector(`.rpg-card[data-entity-id="${archiere.entite.id}"]`);
+    assert.equal(meleeAncienne.style.getPropertyValue('--case-col'), '8');
+    assert.equal(meleeNouvelle.style.getPropertyValue('--case-col'), '12');
+    assert.equal(distanceToujoursCentree.style.getPropertyValue('--case-col'), '10');
+
+    assert.equal(joueur.querySelectorAll('.rpg-creature-slot').length, 0,
+      'aucune case ne réapparaît après l’arrivée d’une nouvelle créature');
   } finally {
     if (root) await act(async () => root.unmount());
     await server.close();

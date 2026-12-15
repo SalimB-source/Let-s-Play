@@ -65,62 +65,40 @@ test('le moteur pose un site sur une case du fond', () => {
     [0, 1, 2, 3, 4, 5, 6, 7], 'les huit cases sont libres pour un site');
 });
 
-test('le plateau allume les huit cases pour un site, quatre seulement pour une créature', async () => {
+test('le champ ne montre plus de cases de pose ni de boutons d’emplacement', async () => {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost/', pretendToBeVisual: true });
   const previous = {};
   for (const key of ['window', 'document', 'navigator', 'HTMLElement', 'Element', 'Node', 'requestAnimationFrame', 'cancelAnimationFrame', 'IS_REACT_ACT_ENVIRONMENT']) {
     previous[key] = Object.getOwnPropertyDescriptor(globalThis, key);
   }
   Object.assign(globalThis, {
-    window: dom.window,
-    document: dom.window.document,
-    HTMLElement: dom.window.HTMLElement,
-    Element: dom.window.Element,
-    Node: dom.window.Node,
+    window: dom.window, document: dom.window.document, HTMLElement: dom.window.HTMLElement,
+    Element: dom.window.Element, Node: dom.window.Node,
     requestAnimationFrame: dom.window.requestAnimationFrame.bind(dom.window),
     cancelAnimationFrame: dom.window.cancelAnimationFrame.bind(dom.window),
     IS_REACT_ACT_ENVIRONMENT: true,
   });
   Object.defineProperty(globalThis, 'navigator', { value: dom.window.navigator, configurable: true });
   dom.window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
-  dom.window.HTMLMediaElement.prototype.play = () => Promise.resolve();
-  dom.window.HTMLMediaElement.prototype.pause = () => {};
-  dom.window.HTMLMediaElement.prototype.load = () => {};
   const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
   let root;
   try {
     const { CreatureSlots } = await server.ssrLoadModule('/src/games/RpgDuelPage.jsx');
-    const duel = duelLignesVide();
-    const camp = duel.joueur;
     root = createRoot(document.getElementById('root'));
-    const poses = [];
-    const render = (carteId) => act(async () => root.render(React.createElement(CreatureSlots, {
-      camp,
+    await act(async () => root.render(React.createElement(CreatureSlots, {
+      camp: duelLignesVide().joueur,
       cote: 'joueur',
       maximum: RPG_LIGNES_CHAMP_MAX,
       deuxLignes: true,
       choixEmplacement: true,
-      casesPoseLegales: casesLibresPour(camp, duelCardById(carteId), RPG_LIGNES_CHAMP_MAX),
-      ligneChoisissable: ligneChoisissable(carteId),
-      nomCartePose: duelCardById(carteId)?.name ?? null,
-      onChoisirEmplacement: (index) => poses.push(index),
+      casesPoseLegales: [0, 1, 2, 3],
+      ligneChoisissable: RPG_LIGNE_FRONT,
+      nomCartePose: 'Chien du guet',
+      onChoisirEmplacement() {},
     })));
-
-    await render('forge-des-rois-cendres');
-    const choix = [...document.querySelectorAll('.rpg-creature-slot--choix')];
-    assert.equal(choix.length, 8, 'les huit cases libres s\'allument pour un site');
-    assert.deepEqual(choix.filter((s) => s.dataset.ligne === RPG_LIGNE_FOND).map((s) => Number(s.dataset.caseIndex)),
-      [4, 5, 6, 7], 'les quatre cases de derrière sont des boutons de pose');
-    assert.deepEqual(choix.filter((s) => s.dataset.ligne === RPG_LIGNE_FRONT).map((s) => Number(s.dataset.caseIndex)),
-      [0, 1, 2, 3], 'le front reste proposé');
-
-    choix.find((s) => Number(s.dataset.caseIndex) === 5).dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-    assert.deepEqual(poses, [5], 'cliquer une case du fond la pose');
-
-    await render('chien-du-guet');
-    const corpsACorps = [...document.querySelectorAll('.rpg-creature-slot--choix')];
-    assert.deepEqual(corpsACorps.map((s) => Number(s.dataset.caseIndex)), [0, 1, 2, 3],
-      'un corps à corps ne choisit toujours que sa ligne de front');
+    assert.equal(document.querySelectorAll('.rpg-creature-slot').length, 0,
+      'aucune case vide ni emplacement de pose ne s’affiche, même pendant la pose');
+    assert.equal(document.querySelectorAll('.rpg-creature-slot--choix').length, 0);
   } finally {
     if (root) await act(async () => root.unmount());
     await server.close();
@@ -131,10 +109,10 @@ test('le plateau allume les huit cases pour un site, quatre seulement pour une c
   }
 });
 
-test('la page calcule la ligne allumée avec ligneChoisissable, pas ligneDePose', () => {
+test('la pose ne dépend plus d’un emplacement sélectionné', () => {
   const source = readFileSync(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
-  assert.match(source, /ligneChoisissable=\{poseEnCours \? ligneChoisissable\(poseEnCours\.carteId\) : null\}/,
-    'CreatureSlots reçoit la ligne choisissable de la carte en attente de pose');
-  assert.doesNotMatch(source, /ligneChoisissable=\{[^}]*ligneDePose\(/,
-    'la ligne imposée aux créatures ne sert plus de filtre d\'affichage');
+  assert.match(source, /demarrerVolCarte\(carte, index, \(\) => poserCarte\(carteId, null\), null\)/,
+    'la créature est posée automatiquement dans sa ligne');
+  assert.doesNotMatch(source, /setPoseEnCours\(\{ carteId, handIndex: index \}\)/,
+    'aucun clic secondaire sur une case n’est demandé');
 });
