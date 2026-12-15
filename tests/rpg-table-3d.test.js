@@ -73,6 +73,7 @@ test('le village viking garde sa peinture à vol d’oiseau : deux braseros vaci
   assert.equal(theme.lights.length, 2, 'les deux braseros peints en bas à droite scintillent en 3D');
   assert.ok(theme.lights.every((lamp) => lamp.flicker > 0), 'chaque brasero vacille');
   assert.ok(theme.particles.vy < 0, 'la neige tombe sur la place du village');
+  assert.ok(theme.particles.count >= 120, 'la neige profite du profil graphique renforcé');
 });
 
 test('la Place du Souk garde sa peinture et anime les lanternes et la poussière', () => {
@@ -324,6 +325,21 @@ test('le village viking possède une halle et trois maisons longues en vraie gé
       assert.notEqual(smoke.position.z, before, 'la fumée monte');
     } finally { disposeTableObject(group); }
   }
+});
+
+test('le budget graphique du village viking privilégie la haute définition sur PC et reste adaptatif', () => {
+  const ultra = tableSceneBudget({ width: 1920, height: 1080, devicePixelRatio: 2, ultra: true });
+  const standard = tableSceneBudget({ width: 1920, height: 1080, devicePixelRatio: 2 });
+  assert.ok(ultra.pixelRatio > standard.pixelRatio, 'résolution supérieure en profil ultra');
+  assert.equal(ultra.fps, 60, 'cadence cible 60 images/s sur PC');
+  assert.equal(ultra.textureSize, 4096, 'textures 4K');
+  assert.equal(ultra.reliefSize, 1024, 'carte de relief détaillée');
+  assert.equal(ultra.shadowSize, 4096, 'ombres haute définition');
+  const mobile = tableSceneBudget({ width: 900, height: 1600, devicePixelRatio: 3, coarse: true, ultra: true });
+  assert.ok(mobile.pixelRatio <= 1.35, 'le tactile garde une limite de résolution');
+  const fallback = tableSceneBudget({ width: 1920, height: 1080, devicePixelRatio: 2, ultra: true, degraded: 1 });
+  assert.equal(fallback.fps, 30, 'réduction automatique si la machine peine');
+  assert.ok(fallback.pixelRatio < ultra.pixelRatio, 'la qualité baisse progressivement si nécessaire');
 });
 
 test('les bruits de nuages et de caustiques sont locaux, raccordables et utiles', () => {
