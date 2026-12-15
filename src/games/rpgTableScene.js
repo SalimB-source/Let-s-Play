@@ -533,7 +533,8 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     if (overlay) {
       overlay.geometry.dispose();
       overlay.geometry = table.geometry.clone();
-      overlay.position.z = 0.014;
+      // Garder l’overlay au-dessus du rebord relevé, sinon le plateau le masque par profondeur.
+      overlay.position.z = RIM_HEIGHT + 0.05;
       noise.repeat.set(theme.overlay.scale * size.aspect, theme.overlay.scale);
     }
     buildParticles();
