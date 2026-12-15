@@ -148,13 +148,13 @@ const TABLE_SCENE_THEMES = {
   // Les maisons longues et la halle du Jarl prennent du volume en 3D.
   // Les autres accessoires restent peints, et la place centrale reste libre.
   'village-viking': theme({
-    ambient: '#eaf2ff', ambientIntensity: 0.52, key: '#fff0d8', keyIntensity: 0.68, keyDirection: [-0.62, 0.76, 1], relief: 1.42, roughness: 0.72,
+    ambient: '#eaf2ff', ambientIntensity: 0.52, key: '#fff0d8', keyIntensity: 0.66, keyDirection: [-0.62, 0.76, 1], relief: 1.42, roughness: 0.72,
     lights: [
       light({ color: '#ff9e42', intensity: 2.1, distance: 3.8, x: 0.78, y: -0.60, z: 0.75, flicker: 0.28 }),
       light({ color: '#ff9e42', intensity: 2.1, distance: 3.8, x: 0.68, y: -0.79, z: 0.75, flicker: 0.28 }),
     ],
     particles: motes({ count: 125, color: '#ffffff', size: 0.032, opacity: 0.86, vx: 0.055, vy: -0.19, sway: 0.22, swayHz: 0.34, z: 1.25, zSpread: 0.95 }),
-    overlay: { kind: 'nuages', color: '#0b1728', opacity: 0.32, speed: 0.06, scale: 1.5 },
+    overlay: { kind: 'nuages', color: '#0b1728', opacity: 0.36, speed: 0.06, scale: 1.5 },
   }),
   // La lice des clans : pierre froide, lumière de ciel couvert et givre au vent.
   // Sans braseros ni flammes ; plumes et étincelles restent animées par leurs
@@ -409,7 +409,7 @@ export function tableSceneBudget({ width = 1280, height = 720, devicePixelRatio 
   const pixelRatio = Math.max(0.5, Math.min(devicePixelRatio, ultra ? (coarse ? 1.35 : 2) : (coarse ? 1.25 : 1.5), Math.sqrt(pixels / area)));
   return {
     pixelRatio,
-    fps: degraded > 0 ? 30 : ultra && !coarse ? 60 : 36,
+    fps: degraded > 0 || coarse ? 30 : ultra ? 60 : 36,
     particles: degraded > 1 ? 0 : coarse || degraded > 0 ? 0.55 : 1,
     textureSize: ultra ? (coarse ? 2048 : 4096) : (coarse ? 1536 : 2048),
     reliefSize: ultra ? 1024 : 512,
