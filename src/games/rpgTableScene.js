@@ -398,7 +398,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
   let renderer, table, tableMaterial, overlay, particles, sprite, noise, envTexture, abyssFormations;
   let objects = [];
   let plane = { width: 1, height: 1, cover: null };
-  let paintTexture, reliefTexture, imageAspect = 1.5;
+  let paintTexture, reliefTexture, terrainHeightMap = null, imageAspect = 1.5;
   let disposed = false, failed = false, ready = false, raf = 0, paused = false, calm = false;
   let previousTime = 0, lastPaint = 0, elapsed = 0, degraded = 0;
   let slowSum = 0, slowFrames = 0;
@@ -550,7 +550,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     const height = visibleHeight() * OVERSCAN, width = height * size.aspect;
     table.geometry.dispose();
     table.geometry = hasTerrainRelief ? buildAbyssTerrainGeometry(width, height)
-      : hasVikingTerrain ? buildVikingTerrainGeometry(width, height, reliefTexture?.image ? { data: reliefTexture.image.data, width: reliefTexture.image.width, height: reliefTexture.image.height } : null)
+      : hasVikingTerrain ? buildVikingTerrainGeometry(width, height, terrainHeightMap)
         : buildTableGeometry(width, height);
     if (hasTerrainRelief) {
       scene.remove(abyssFormations);
@@ -711,6 +711,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
         if (disposed || failed) return;
         const paintings = preparePaintings(image, budget(), renderer.capabilities.maxTextureSize);
         imageAspect = paintings.aspect;
+        terrainHeightMap = paintings.reliefPixels;
         const anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
         paintTexture = new THREE.CanvasTexture(paintings.paint);
         paintTexture.colorSpace = THREE.SRGBColorSpace;
