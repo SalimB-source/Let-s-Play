@@ -1071,6 +1071,7 @@ function buildVikingHouse(env, { jarl = false } = {}) {
     );
     puff.name = 'fumee';
     puff.position.set(chimneyX + i * 0.035, length * 0.23 + i * 0.1, wallHeight + 0.82 + i * 0.1);
+    puff.userData.baseX = puff.position.x;
     group.add(puff);
     smoke.push(puff);
   }
@@ -1140,7 +1141,7 @@ export function updateTableObject(group, t, phase = 0) {
   if (smoke?.length) {
     smoke.forEach((puff, index) => {
       const cycle = (t * 0.22 + index / smoke.length + phase) % 1;
-      puff.position.x += Math.sin(t * 0.7 + index) * 0.0008;
+      puff.position.x = puff.userData.baseX + Math.sin(t * 0.7 + index) * 0.055;
       puff.position.z = 0.82 + index * 0.1 + cycle * 0.22;
       puff.scale.setScalar(0.8 + cycle * 0.75);
       puff.material.opacity = 0.3 * (1 - cycle);
