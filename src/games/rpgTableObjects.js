@@ -1026,6 +1026,7 @@ function buildVikingHouse(env, { jarl = false } = {}) {
     }
     for (const end of [-1, 1]) {
       const log = add(new THREE.CylinderGeometry(0.075, 0.075, width + 0.12, 9), row % 2 ? timber : timberLight, 0, end * length / 2, z, 'rondin-pignon');
+      log.rotation.z = Math.PI / 2;
     }
   }
   // Pignons triangulaires visibles sous le toit.
