@@ -311,6 +311,11 @@ test('le village viking possède une halle et trois maisons longues en vraie gé
       assert.ok(group.getObjectByName('pan-toiture'), 'toit volumétrique');
       assert.ok(group.getObjectByName('rondin-mur'), 'murs en rondins');
       assert.ok(group.getObjectByName('cheminee'), 'cheminée présente');
+      const solidParts = [];
+      group.traverse((part) => { if (part.isMesh && part.name !== 'fumee') solidParts.push(part); });
+      assert.ok(solidParts.length > 0);
+      assert.ok(solidParts.every((part) => /bois|rondin|bardeau|porte|lame|linteau|poutre|socle|traverse|faitage|ornement|poignee/i.test(part.material.name)),
+        'toutes les pièces solides de la halle et des maisons sont en bois');
       assert.equal(group.userData.smoke.length, 3, 'fumée animable');
       const smoke = group.userData.smoke[0];
       const before = smoke.position.z;
