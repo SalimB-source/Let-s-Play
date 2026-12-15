@@ -11864,11 +11864,11 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
     // Contre-attaque, elle, a déjà sa riposte (`riposteDeContreAttaque`) : on ne
     // la fait pas frapper deux fois pour le même coup.
     const duelDeTireursCibles = ciblee && Boolean(cible.coupRapide) && !cible.contreAttaque;
-    // Ce qui fait riposter la cible : le duel de mêlée, l'échange de tirs, ou
-    // deux Attaques ciblées qui se croisent — sauf face à une frappe de
-    // l'ombre, qui ne laisse aucun coup en retour.
+    // La cible conserve son attaque de défense même face à une Attaque ciblée.
+    // Seule Infiltration peut supprimer cette réponse ; Contre-attaque garde
+    // sa riposte dédiée pour éviter de frapper deux fois.
     const riposte = !sansReponse
-      && (auContact || echangeDeTireurs || duelDeTireursCibles);
+      && (auContact || echangeDeTireurs || duelDeTireursCibles || (ciblee && !cible.contreAttaque));
     // En MOBA, une attaque normale contre une créature est l'unique duel :
     // la cible y déclenche ses effets « au blocage », sans phase de blocage
     // séparée. Les deux capacités frappent ensemble AVANT l'échange normal.
