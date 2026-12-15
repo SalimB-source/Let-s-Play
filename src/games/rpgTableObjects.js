@@ -1059,7 +1059,7 @@ function buildVikingHouse(env, { jarl = false } = {}) {
   const roofWidth = width * 0.78;
   for (const side of [-1, 1]) {
     const slope = side * -0.58;
-    const panel = add(new THREE.BoxGeometry(roofWidth, length + 0.24, 0.13), roof, side * width * 0.22, 0, wallHeight + 0.23, 'pan-toiture-bois');
+    const panel = add(new THREE.BoxGeometry(roofWidth, length + 0.24, 0.13), roof, side * width * 0.22, 0, wallHeight + 0.23, 'pan-toiture');
     panel.rotation.y = slope;
     for (let plank = 0; plank < 5; plank += 1) {
       const x = -roofWidth * 0.4 + plank * (roofWidth * 0.2);
