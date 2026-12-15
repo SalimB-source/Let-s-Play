@@ -620,6 +620,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
+  isolation: isolate;
   background-color: #1c1006;
   background-size: cover;
   background-position: center;
