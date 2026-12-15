@@ -18,7 +18,11 @@ const TIREUR = 'ashigaru-des-braises'; // porte « À distance » sur sa face
 
 function partie() {
   const duel = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], rng: () => .9 });
-  for (const cote of ['joueur', 'sorcier']) duel[cote].mana = Object.fromEntries(RPG_ELEMENTS.map((e) => [e, 40]));
+  for (const cote of ['joueur', 'sorcier']) {
+    duel[cote].mana = Object.fromEntries(RPG_ELEMENTS.map((e) => [e, 40]));
+    duel[cote].or = 100;
+  }
+  duel.numeroTour = 10; duel.premierTour = false;
   // Aucun coup critique : les dégâts mesurés sont ceux de la fiche.
   rpgReglerHasard(duel, () => .99);
   return duel;
@@ -35,6 +39,7 @@ function poser(duel, cote, id = TIREUR, { distance = true } = {}) {
   assert.ok(res.ok, res.raison);
   res.entite.ready = true;
   res.entite.malInvocation = false;
+  res.entite.interditePremierTour = false;
   res.entite.distance = distance;
   return res.entite;
 }
@@ -63,16 +68,17 @@ test('deux tireurs qui se visent se répondent', () => {
   assert.equal(d.sorcier.creatures.find((e) => e.id === c.id)?.pv, 3, 'la cible encaisse le tir');
 });
 
-test('un tireur face à un corps à corps garde son tir sans réponse', () => {
+test('une mêlée survivante répond après un tir ordinaire, sans consommer son action', () => {
   const d = partie();
   const a = poser(d, 'joueur');
   const c = poser(d, 'sorcier', TIREUR, { distance: false });
   a.atk = 3; a.pv = 6;
   c.atk = 2; c.pv = 6;
   const resume = echange(d, a, c);
-  assert.equal(resume.blessures.length, 1, 'seule la cible encaisse');
-  assert.equal(resume.blessures[0].entiteId, c.id);
-  assert.equal(d.joueur.creatures.find((e) => e.id === a.id)?.pv, 6, 'l’attaquant reste intact');
+  assert.equal(resume.blessures.length, 2, 'la mêlée survit et rend ensuite son coup');
+  assert.ok(resume.blessures.some((blessure) => blessure.entiteId === c.id));
+  assert.ok(resume.blessures.some((blessure) => blessure.entiteId === a.id));
+  assert.equal(d.joueur.creatures.find((e) => e.id === a.id)?.pv, 4, 'l’attaquant encaisse le retour');
 });
 
 test('la mêlée reste un duel, sans changement', () => {

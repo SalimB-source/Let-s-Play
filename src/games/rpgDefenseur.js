@@ -25,8 +25,8 @@ const cartesSansDefenseurImprime = new Set([
  * L'ancienne propriété des Tours reste reconnue dans les parties sauvegardées.
  * On filtre d'abord les cibles autrement légales : un Défenseur impossible à
  * viser ne doit pas rendre les autres cibles impossibles. Pour une frappe
- * directe en revanche, même un Défenseur inaccessible barre la voie à Envol,
- * sauf s’il est la seule créature adverse et possède Infiltration.
+ * directe, l'appelant tient aussi compte des Défenseurs accessibles dans
+ * toutes les voies : un Défenseur distant peut interdire le coup direct.
  */
 // Les anciennes sauvegardes peuvent encore porter l'ancien marqueur : il
 // représente désormais Défenseur, sans conserver ses anciennes règles.
@@ -82,22 +82,17 @@ export function ciblesDefenseur(cibles = [], attaquant = null, allies = cibles, 
   return defenseurs.length ? defenseurs : cibles;
 }
 
-/** Une créature adverse avec Envol interdit la frappe directe *tant qu'une
- * cible reste atteignable* : le vol ne protège plus le sorcier, il protège
- * seulement les créatures qu'il rend intouchables. L'appelant fournit les
- * créatures du champ ou de la voie, sans Sites.
+/** La frappe directe est possible quand aucune créature accessible ne peut
+ * être visée, sous réserve des Défenseurs prioritaires et des règles propres
+ * à la colonne ou à la voie. L'appelant fournit les créatures de cette
+ * colonne/voie, sans Sites.
  *
  * `ciblesAtteignables` (facultatif) est la liste des créatures que CET
  * attaquant peut réellement viser, tous filtres déjà appliqués. Fournie et
- * vide, elle rend la frappe directe légale même face à un champ peuplé :
- * l'attaquant n'a plus aucune créature à portée, frapper le sorcier est sa
- * seule action. ABSENTE, la règle historique s'applique (une créature volante
- * suffit à interdire la frappe directe) pour les appelants qui n'ont pas
- * encore calculé l'atteignabilité.
- *
- * Attaque ciblée exige une colonne / voie vide de créatures, indépendamment
- * de leur atteignabilité. Pour les autres attaques, champ vide, unique
- * infiltrée ou Envol sans Défenseur autorisent la
+ * vide, elle autorise la frappe si aucun Défenseur accessible ne l'interdit.
+ * Attaque ciblée exige en plus une colonne / voie vide de créatures. Envol
+ * élargit les cibles, mais ne permet pas de passer outre une cible atteignable
+ * pour frapper directement le sorcier ; Clairvoyance reste un contre à cette
  * frappe. */
 export function attaqueDirectePermise(attaquant, creaturesAdverses = [], ciblesAtteignables = null, contexte = {}) {
   // Défenseur limite les cibles d'attaque, pas les dégâts de ses capacités.
@@ -107,8 +102,12 @@ export function attaqueDirectePermise(attaquant, creaturesAdverses = [], ciblesA
   // contourner sa présence et tirer sur le sorcier (même avec Envol).
   if (attaquant?.coupRapide) return !creaturesAdverses.some(e => duelCardById(e.carteId)?.kind !== 'site');
   if (attaquant?.envol && creaturesAdverses.some(possedeClairvoyance)) return false;
-  if (Array.isArray(ciblesAtteignables) && ciblesAtteignables.length === 0) return true;
+  // Une cible hors d'atteinte ne bloque pas l'attaque directe. Envol élargit
+  // les cibles que l'attaquant peut viser, mais ne permet pas de sauter une
+  // créature atteignable pour frapper le sorcier.
+  if (Array.isArray(ciblesAtteignables) && ciblesAtteignables.length === 0) {
+    return !creaturesAdverses.some((e) => defenseurImposePriorite(e, creaturesAdverses, contexte));
+  }
   return creaturesAdverses.length === 0
-    || (creaturesAdverses.length === 1 && Boolean(creaturesAdverses[0]?.infiltration) && !peutViserEnCombat(attaquant, creaturesAdverses[0]))
-    || Boolean(attaquant?.envol && !creaturesAdverses.some((e) => defenseurImposePriorite(e, creaturesAdverses, contexte)));
+    || (creaturesAdverses.length === 1 && Boolean(creaturesAdverses[0]?.infiltration) && !peutViserEnCombat(attaquant, creaturesAdverses[0]));
 }

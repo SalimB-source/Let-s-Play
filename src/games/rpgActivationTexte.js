@@ -44,14 +44,14 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
   const zone = CIBLES_ZONE[effet.cible];
   switch (effet.type) {
     case 'etourdissement': {
-      if (effet.zoneAttaqueSource) return `Étourdit toutes les créatures adverses dans sa zone d’attaque en mêlée${moba ? ', en face dans la même colonne physique' : ' (devant elle et en diagonale, à une case)'} jusqu’à la fin de leur prochain tour : elles ne peuvent effectuer aucune action. Ne cible pas.`;
+      if (effet.zoneAttaqueSource) return `Étourdit toutes les créatures adverses de mêlée dans sa zone d’attaque (les trois cases devant elle : en face et en diagonale, à une case) jusqu’à la fin de leur prochain tour : elles ne peuvent effectuer aucune action. Ne cible pas.`;
       const portee = effet.porteeMelee
         ? (moba ? ' en face, dans la même colonne physique' : ' dans sa zone d’attaque en mêlée (devant elle ou en diagonale, à une case)')
         : '';
       return `Étourdit une créature adverse ciblée${portee} : elle ne peut effectuer aucune action jusqu’à la fin de son prochain tour (ni attaquer, ni bloquer, ni riposter, ni esquiver, ni activer de capacité).`;
     }
     case 'degats': {
-      if (effet.zoneAttaqueSource) return `Inflige ${montant} dégâts à chaque créature adverse dans sa zone d’attaque${moba ? ', dans la même colonne physique' : ''}.`;
+      if (effet.zoneAttaqueSource) return `Inflige ${montant} dégâts à chaque créature adverse de mêlée dans sa zone d’attaque (les trois cases devant elle : en face et en diagonale, à une case).`;
       if (effet.selonAttaque && effet.distanceSeulement) return 'Inflige des dégâts égaux à son attaque à une créature adverse À distance ciblée.';
       if (effet.soinAllies) return `Inflige ${montant} ${degats(montant)} à chaque créature adverse et soigne chacune de vos créatures de ${effet.soinAllies} PV.`;
       if (effet.choixDegats) return `Inflige ${montant} dégâts à une créature adverse ou ${effet.secondAmount ?? 2} dégâts à chacune de deux créatures adverses ciblées.`;

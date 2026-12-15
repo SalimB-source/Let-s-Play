@@ -239,7 +239,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Capacités des créatures',
     cardIds: ['feriel', 'djinn-de-foudre'],
     title: 'Attaque ciblée vise avant les blessures de combat',
-    text: 'Une créature avec Attaque ciblée peut viser une créature adverse sur tout le plateau. Elle ne peut viser directement le sorcier que sans créature adverse dans sa colonne (sa voie en Conquête), sous réserve des priorités. Contre une créature, elle inflige sa valeur d’attaque sans riposte ordinaire, avec 8 % de chances de rater à distance, sauf effet contraire. Si l’attaquante a aussi À distance, une cible de mêlée survivante riposte après le tir, sauf frappe sans réponse ou neutralisation. La cible est choisie à l’annonce.',
+    text: 'Une créature avec Attaque ciblée peut viser une créature adverse sur tout le plateau. Elle ne peut viser directement le sorcier que sans créature adverse dans sa colonne (sa voie en Conquête), sous réserve des priorités. Contre une créature, elle inflige sa valeur d’attaque sans riposte ordinaire ; seule une capacité explicite de Contre-attaque peut encore frapper l’attaquante. Elle a 8 % de chances de rater à distance, sauf effet contraire. La cible est choisie à l’annonce.',
   },
   {
     id: 'capacite-de-combat',

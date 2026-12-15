@@ -231,7 +231,7 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
     abordage: 4,
     cargaison: 1,
     typeLine: 'Créature — Navire · Galion',
-    text: 'Attaque ciblée — quand il est sélectionné pour attaquer, il peut frapper une créature adverse de votre choix avant le combat (8 % de chances de rater à distance contre une créature ; il touche à 100 % contre l’adversaire) : il lui inflige ses dégâts d’attaque, sans riposte, et son attaque s’arrête là. Abordage 4 — quand le Galion arrive en jeu, la créature adverse ciblée de coût 4 ou moins est prise en sa cale : elle ne déclenche rien. Cargaison 1 — Quand le Galion meurt ou est pris en cale, piochez une carte. Si la carte détenue revient en main, son propriétaire récupère en or la moitié de son coût imprimé, arrondie à l’inférieur.',
+    text: 'Attaque ciblée — quand il est sélectionné pour attaquer, il peut frapper une créature adverse de votre choix avant le combat (8 % de chances de rater à distance contre une créature ; il touche à 100 % contre l’adversaire) : il lui inflige ses dégâts d’attaque sans riposte ordinaire (sauf Contre-attaque explicite), et son attaque s’arrête là. Abordage 4 — quand le Galion arrive en jeu, la créature adverse ciblée de coût 4 ou moins est prise en sa cale : elle ne déclenche rien. Cargaison 1 — Quand le Galion meurt ou est pris en cale, piochez une carte. Si la carte détenue revient en main, son propriétaire récupère en or la moitié de son coût imprimé, arrondie à l’inférieur.',
     flavor: 'L’argent voyage en convoi ; le roi voyage en prière.',
   }),
   // L’identifiant historique demeure (collections et decks sauvegardés) :
@@ -251,7 +251,7 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
     abordage: 3,
     caleComble: { atk: 2, butin: true },
     typeLine: 'Créature légendaire — Navire · Vaisseau fantôme',
-    text: 'Attaque ciblée — quand il est sélectionné pour attaquer, il peut frapper une créature adverse de votre choix avant le combat (8 % de chances de rater à distance contre une créature ; il touche à 100 % contre l’adversaire) : il lui inflige ses dégâts d’attaque, sans riposte, et son attaque s’arrête là. Abordage 3 — quand le Hollandais arrive en jeu, la créature adverse ciblée de coût 3 ou moins est prise en sa cale. Tant que sa cale est occupée, le Hollandais gagne +2/+0 et Butin. Si la carte détenue revient en main, son propriétaire récupère en or la moitié de son coût imprimé, arrondie à l’inférieur.',
+    text: 'Attaque ciblée — quand il est sélectionné pour attaquer, il peut frapper une créature adverse de votre choix avant le combat (8 % de chances de rater à distance contre une créature ; il touche à 100 % contre l’adversaire) : il lui inflige ses dégâts d’attaque sans riposte ordinaire (sauf Contre-attaque explicite), et son attaque s’arrête là. Abordage 3 — quand le Hollandais arrive en jeu, la créature adverse ciblée de coût 3 ou moins est prise en sa cale. Tant que sa cale est occupée, le Hollandais gagne +2/+0 et Butin. Si la carte détenue revient en main, son propriétaire récupère en or la moitié de son coût imprimé, arrondie à l’inférieur.',
     flavor: 'Il ne cherche plus un port : il embarque ceux que la mer a oublié de rendre.',
   }),
   carte({
