@@ -291,6 +291,26 @@
   .rpg-conquete-lecture__texte { min-height: 3.2em; font-size: 15px; line-height: 1.55; }
 }
 
+/* Laisser l’illustration respirer sur téléphone: le bloc de lecture reste
+   compact et défilable; les commandes gardent leur place au bord inférieur. */
+@media (max-width: 899px) {
+  .rpg-conquete-lecture__panneau {
+    box-sizing: border-box;
+    width: min(880px, 100%);
+    max-height: min(30dvh, 260px);
+    padding: 12px 14px;
+    background: linear-gradient(180deg, rgba(7, 11, 17, .58), rgba(7, 11, 17, .76));
+  }
+  .rpg-conquete-lecture__panneau h1 { margin: 7px 0 9px; font-size: clamp(25px, 7vw, 36px); }
+  .rpg-conquete-lecture__texte {
+    min-height: 3.6em;
+    font-size: 14px;
+    line-height: 1.5;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, .9);
+  }
+  .rpg-conquete-lecture__pied > p { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rpg-conquete-chronique__barre i,
   .rpg-conquete-chronique__prochain-image,

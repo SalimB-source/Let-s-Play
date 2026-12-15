@@ -242,6 +242,10 @@ test('les 24 scènes gardent le 16:9 sur PC, sélectionnent les portraits mobile
     'le mouvement de caméra reste limité à un zoom très léger');
   assert.match(styles, /@media \(max-width: 899px\)[\s\S]*?aspect-ratio:\s*9\s*\/\s*16;[\s\S]*?object-fit:\s*contain;/,
     'sur mobile, le cadre portrait reste entier en 9:16');
+  assert.match(styles, /@media \(max-width: 899px\)[\s\S]*?\.rpg-conquete-lecture__panneau\s*\{[^}]*max-height:\s*min\(30dvh,\s*260px\);/s,
+    'sur mobile, le panneau de texte est limité pour laisser voir l’illustration');
+  assert.match(styles, /@media \(max-width: 899px\)[\s\S]*?\.rpg-conquete-lecture__pied > p\s*\{\s*display:\s*none;/s,
+    'le texte d’aide ne prend pas de place sous le panneau sur mobile');
   assert.match(styles, /@media \(min-width: 900px\)[\s\S]*?aspect-ratio:\s*16\s*\/\s*9;[\s\S]*?object-fit:\s*contain;/,
     'sur PC, le cadre 16:9 historique reste entier, sans recadrage');
   assert.match(styles, /data-conquete-image-layer-index="2"[^}]*animation-delay:\s*-20s;/,

@@ -158,13 +158,15 @@ test('Conquête : le lecteur choisit les illustrations adaptées au format deskt
           const contenu = el.querySelector('.rpg-conquete-lecture__contenu');
           const panneau = el.querySelector('.rpg-conquete-lecture__panneau');
           const pied = el.querySelector('.rpg-conquete-lecture__pied');
-          const panneauBas = panneau.getBoundingClientRect().bottom;
+          const panneauRect = panneau.getBoundingClientRect();
+          const panneauBas = panneauRect.bottom;
           const piedHaut = pied.getBoundingClientRect().top;
           const cadreBas = el.querySelector('.rpg-conquete-lecture__cadre').getBoundingClientRect().bottom;
           return {
             voileNoir: Boolean(el.querySelector('.rpg-conquete-lecture__voile')),
             grain: Boolean(el.querySelector('.rpg-conquete-lecture__grain')),
             imageFiltre: getComputedStyle(el.querySelector('.rpg-conquete-lecture__image')).filter,
+            panneauHauteur: panneauRect.height,
             texteEnBas: getComputedStyle(contenu).alignItems === 'flex-end'
               && panneauBas > window.innerHeight * 0.7,
             panneauAuDessusDesActions: panneauBas <= piedHaut + 1,
@@ -176,6 +178,10 @@ test('Conquête : le lecteur choisit les illustrations adaptées au format deskt
         assert.equal(presentation.imageFiltre, 'none', 'l’illustration conserve ses couleurs');
         assert.equal(presentation.texteEnBas, true, 'le texte est ancré en bas de l’image');
         assert.equal(presentation.panneauAuDessusDesActions, true, 'le texte reste groupé au-dessus des commandes');
+        if (width < 900) {
+          assert.ok(presentation.panneauHauteur <= height * 0.33,
+            `${width}×${height} : le panneau de lecture mobile ne couvre pas plus d’un tiers du viewport`);
+        }
         assert.equal(presentation.cadreAncreEnBas, true, 'le panneau entier reste ancré en bas de la scène');
 
         const hote = await page.$eval('[data-conquete-lecture]', (el) => ({
