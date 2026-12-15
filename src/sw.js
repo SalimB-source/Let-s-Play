@@ -1,7 +1,7 @@
 /* Service worker — précache tous les assets publics à l'installation.
  * Le manifeste `precache-assets.json` est généré au build (vite.config.js)
  * et liste chaque fichier de public/. */
-const CACHE_VERSION = 'lp-precache-v1';
+const CACHE_VERSION = 'lp-precache-v2';
 const CACHE_NAME = `${CACHE_VERSION}`;
 
 function scopeUrl(path = '') {
