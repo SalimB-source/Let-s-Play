@@ -80,10 +80,10 @@ export function abyssTerrainHeightAt(u, v) {
     Math.exp(-(((u - 0.92) / 0.16) ** 2 + ((v - 0.13) / 0.2) ** 2)),
   );
   const escarpment = Math.max(
-    Math.exp(-((u - 0.045) / 0.055) ** 2),
-    Math.exp(-((u - 0.955) / 0.055) ** 2),
-    Math.exp(-((v - 0.045) / 0.055) ** 2),
-    Math.exp(-((v - 0.955) / 0.055) ** 2),
+    Math.exp(-(((u - 0.045) / 0.055) ** 2)),
+    Math.exp(-(((u - 0.955) / 0.055) ** 2)),
+    Math.exp(-(((v - 0.045) / 0.055) ** 2)),
+    Math.exp(-(((v - 0.955) / 0.055) ** 2)),
   );
   const brokenRidge = Math.max(0, Math.sin(u * 31 + v * 19) * Math.cos(v * 27 - u * 14));
   return shelf * (0.28 + ridges ** 1.15 * 0.9 + spur * 1.05 + escarpment * (0.35 + brokenRidge * 0.55));
