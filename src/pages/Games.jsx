@@ -4,33 +4,46 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { RELEASES, dansUneCoque, useTextesTelechargement } from './gamesTelechargements.js';
 import '../games/games.css';
 
-// Chaque disque conserve la route et l'illustration du jeu correspondant.
-// `telechargements` : les applications publiées pour ce jeu (voir
-// `./gamesTelechargements.js`). Un jeu sans coque n'a rien ici — la rangée de
-// boutons disparaît alors, au lieu d'afficher des liens morts.
+// La vitrine est volontairement consacrée au Sablier : la carte ouvre son
+// parcours navigateur ; les téléchargements restent des options secondaires.
 const GAMES = [
-  { id: 'mirage-rush', title: 'MIRAGE RUSH', thumb: 'mirage-rush-thumb.jpg', route: '/jeu/mirage-rush' },
-  {
-    id: 'vice-city-rush',
-    title: 'VICE CITY RUSH',
-    thumb: 'vice-city-rush-keyart.jpg',
-    route: '/jeu/vice-city-rush',
-    telechargements: RELEASES.viceCity,
-  },
   {
     id: 'sablier-de-bab-el',
-    title: 'LE SABLIER',
+    title: 'LE SABLIER DE BAB EL',
     thumb: 'sablier-de-bab-el-thumb.jpg',
     route: '/jeu/sablier-de-bab-el',
     telechargements: RELEASES.sablier,
   },
-  { id: 'projet-03', title: 'PROJET 03', thumb: null, route: null },
 ];
 
 const HEAD = {
-  fr: { eyebrow: 'LET’S PLAY ARCADE', h2a: 'LET’S PLAY', h2b: 'ARCADE.', play: 'JOUER', soon: 'BIENTÔT', playLabel: 'Jouer à' },
-  en: { eyebrow: 'LET’S PLAY ARCADE', h2a: 'LET’S PLAY', h2b: 'ARCADE.', play: 'PLAY', soon: 'SOON', playLabel: 'Play' },
-  ar: { eyebrow: 'LET’S PLAY ARCADE', h2a: 'LET’S PLAY', h2b: 'ألعاب المنصة.', play: 'العب', soon: 'قريباً', playLabel: 'العب' },
+  fr: {
+    eyebrow: 'LET’S PLAY · JEU EN LIGNE',
+    h2a: 'JOUEZ EN LIGNE',
+    h2b: 'AU SABLIER.',
+    intro: 'Le RPG tactique de cartes de Let’s Play se lance directement dans votre navigateur — aucune application à télécharger.',
+    play: 'JOUER EN LIGNE',
+    playLabel: 'Jouer en ligne à',
+    accountNote: 'Une connexion à un compte Let’s Play est nécessaire pour commencer.',
+  },
+  en: {
+    eyebrow: 'LET’S PLAY · BROWSER GAME',
+    h2a: 'PLAY ONLINE',
+    h2b: 'THE HOURGLASS.',
+    intro: 'Let’s Play’s tactical card RPG launches directly in your browser — no app download needed.',
+    play: 'PLAY ONLINE',
+    playLabel: 'Play online',
+    accountNote: 'A Let’s Play account is required to start playing.',
+  },
+  ar: {
+    eyebrow: 'LET’S PLAY · لعبة عبر المتصفح',
+    h2a: 'العب عبر الإنترنت',
+    h2b: 'ساعة باب الوادي.',
+    intro: 'لعبة تقمص أدوار تكتيكية بالبطاقات، تُلعب مباشرة في المتصفح دون الحاجة إلى تنزيل تطبيق.',
+    play: 'العب عبر الإنترنت',
+    playLabel: 'العب عبر الإنترنت',
+    accountNote: 'يلزم تسجيل الدخول إلى حساب Let’s Play لبدء اللعب.',
+  },
 };
 
 /**
@@ -63,11 +76,12 @@ export default function Games() {
 
   return (
     <section className="games-page wrap" id="jeux">
-      <div className="section-label"><span>{head.eyebrow}</span><span>ALGERIA / GAMING</span></div>
+      <div className="section-label"><span>{head.eyebrow}</span><span>01 / 01</span></div>
       <div className="featured-dossiers-head games-page-head">
         <div>
           <p className="eyebrow"><span className="live-dot" /> {head.eyebrow}</p>
           <h2>{head.h2a}<br /><em>{head.h2b}</em></h2>
+          <p className="games-page-intro">{head.intro}</p>
         </div>
       </div>
 
@@ -77,8 +91,7 @@ export default function Games() {
             <>
               <div className="game-disc-stage" aria-hidden="true">
                 <div className="game-disc">
-                  {game.thumb && <img className="game-disc__art" src={`${import.meta.env.BASE_URL}${game.thumb}`} alt="" loading={index === 0 ? 'eager' : 'lazy'} decoding="async" />}
-                  {!game.thumb && <span className="game-disc__blank">LP<span>✦</span>03</span>}
+                  <img className="game-disc__art" src={`${import.meta.env.BASE_URL}${game.thumb}`} alt="" loading={index === 0 ? 'eager' : 'lazy'} decoding="async" />
                   <span className="game-disc__sheen" />
                   <span className="game-disc__ring" />
                   <span className="game-disc__hole" />
@@ -86,16 +99,15 @@ export default function Games() {
                 </div>
               </div>
               <h3 className="game-disc-title">{game.title}</h3>
-              <span className="game-disc-status">{game.route ? head.play : head.soon}{game.route && <span aria-hidden="true"> ↗</span>}</span>
+              <span className="game-disc-status">{head.play}<span aria-hidden="true"> →</span></span>
             </>
           );
           return (
-            <article key={game.id} className={`game-entry${game.route ? '' : ' is-locked'}`} data-game={game.id}>
-              {game.route
-                ? <Link className="game-disc-link" to={game.route} aria-label={`${head.playLabel} ${game.title}`}>{contenu}</Link>
-                : <div className="game-disc-link">{contenu}</div>}
-              {/* Hors du lien : un <a> ne peut pas en contenir un autre, et un
-                  clic sur « Windows » doit télécharger, pas ouvrir le jeu. */}
+            <article key={game.id} className="game-entry" data-game={game.id}>
+              <Link className="game-disc-link" to={game.route} aria-label={`${head.playLabel} ${game.title}`}>
+                {contenu}
+              </Link>
+              {/* Les téléchargements restent secondaires au lien de jeu en ligne. */}
               {montreTelechargements && game.telechargements && (
                 <TelechargementsJeu liens={game.telechargements} textes={textes} jeu={game.title} />
               )}
@@ -103,6 +115,7 @@ export default function Games() {
           );
         })}
       </div>
+      <p className="games-page-account-note">{head.accountNote}</p>
     </section>
   );
 }

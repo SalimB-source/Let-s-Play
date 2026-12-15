@@ -8,8 +8,7 @@
  */
 
 /**
- * Vitrine « Nos jeux » (`/jeu` et ses alias `/jeux`, `/jeux-video`,
- * `/lets-play`). Les pages de chaque jeu (Mirage Rush, Vice City Rush,
- * Le Sablier) restent accessibles indépendamment.
+ * Vitrine « Jeux » (`/jeu` et ses alias `/jeux`, `/jeux-video`,
+ * `/lets-play`) : elle présente Le Sablier, jouable dans le navigateur.
  */
-export const PAGE_JEUX_ACTIVEE = false;
+export const PAGE_JEUX_ACTIVEE = true;

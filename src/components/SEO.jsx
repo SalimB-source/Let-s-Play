@@ -169,23 +169,27 @@ const pageMeta = {
     type: 'website',
   },
   '/jeu': {
-    title: 'Let’s Play — Arcade & Jeux — Mirage Rush, Vice City Rush & Le Sablier',
-    description: 'Joue directement dans la page à Mirage Rush, runner 3D western, et Vice City Rush, course arcade néon en décapotable à travers cinq villes.',
+    title: 'Le Sablier de Bab El — jeu de cartes en ligne — Let’s Play',
+    description: 'Jouez au RPG de cartes tactique Le Sablier de Bab El directement dans votre navigateur, sans installer d’application.',
+    image: 'sablier-de-bab-el-thumb.jpg',
     type: 'website',
   },
   '/jeux': {
-    title: 'Let’s Play — Arcade & Jeux — Mirage Rush, Vice City Rush & Le Sablier',
-    description: 'Joue directement dans la page à Mirage Rush, runner 3D western, et Vice City Rush, course arcade néon en décapotable à travers cinq villes.',
+    title: 'Le Sablier de Bab El — jeu de cartes en ligne — Let’s Play',
+    description: 'Jouez au RPG de cartes tactique Le Sablier de Bab El directement dans votre navigateur, sans installer d’application.',
+    image: 'sablier-de-bab-el-thumb.jpg',
     type: 'website',
   },
   '/jeux-video': {
-    title: 'Let’s Play — Arcade & Jeux — Mirage Rush, Vice City Rush & Le Sablier',
-    description: 'Joue directement dans la page à Mirage Rush, runner 3D western, et Vice City Rush, course arcade néon en décapotable à travers cinq villes.',
+    title: 'Le Sablier de Bab El — jeu de cartes en ligne — Let’s Play',
+    description: 'Jouez au RPG de cartes tactique Le Sablier de Bab El directement dans votre navigateur, sans installer d’application.',
+    image: 'sablier-de-bab-el-thumb.jpg',
     type: 'website',
   },
   '/lets-play': {
-    title: 'Let’s Play — Arcade & Jeux — Mirage Rush, Vice City Rush & Le Sablier',
-    description: 'Joue directement dans la page à Mirage Rush, runner 3D western, et Vice City Rush, course arcade néon en décapotable à travers cinq villes.',
+    title: 'Le Sablier de Bab El — jeu de cartes en ligne — Let’s Play',
+    description: 'Jouez au RPG de cartes tactique Le Sablier de Bab El directement dans votre navigateur, sans installer d’application.',
+    image: 'sablier-de-bab-el-thumb.jpg',
     type: 'website',
   },
   '/communaute': {
@@ -208,6 +212,12 @@ const pageMeta = {
     title: 'Vice City Rush — Course arcade 3D — Let’s Play',
     description: 'Monte dans un cabriolet et lance-toi dans une course arcade 3D à Vice City, New York, Tokyo, Paris ou Londres. Ramasse des objets, utilise tes pouvoirs et évite les zones de ralentissement.',
     image: 'vice-city-rush-thumb.svg',
+    type: 'website',
+  },
+  '/jeu/sablier-de-bab-el': {
+    title: 'Le Sablier de Bab El — RPG de cartes à jouer en ligne — Let’s Play',
+    description: 'Jouez au RPG tactique de cartes Le Sablier de Bab El dans votre navigateur, sans installer d’application.',
+    image: 'sablier-de-bab-el-thumb.jpg',
     type: 'website',
   },
   '/news/kingdom-hearts-4-coco': {
