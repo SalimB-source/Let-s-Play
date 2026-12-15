@@ -155,7 +155,7 @@ const TABLE_SCENE_THEMES = {
       light({ color: '#ff9e42', intensity: 2.1, distance: 3.8, x: 0.68, y: -0.79, z: 0.75, flicker: 0.28 }),
     ],
     particles: motes({ count: 90, color: '#ffffff', size: 0.038, opacity: 0.8, vx: 0.04, vy: -0.16, sway: 0.18, swayHz: 0.3, z: 1.1, zSpread: 0.8 }),
-    overlay: { kind: 'nuages', color: '#101e30', opacity: 0.24, speed: 0.006, scale: 1.25 },
+    overlay: { kind: 'nuages', color: '#0b1728', opacity: 0.38, speed: 0.018, scale: 1.25 },
   }),
   // La lice des clans : pierre froide, lumière de ciel couvert et givre au vent.
   // Sans braseros ni flammes ; plumes et étincelles restent animées par leurs
