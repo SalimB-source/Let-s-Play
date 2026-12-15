@@ -199,13 +199,26 @@ export function tileableNoise(kind) {
     : [[1, 1, 0.3], [2, -1, 1.9], [3, 2, 4.4], [-1, 3, 2.6]];
   for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
     const u = x / size, v = y / size;
-    let sum = 0;
-    for (const [k, m, phase] of waves) sum += Math.sin(Math.PI * 2 * (k * u + m * v) + phase);
-    const normal = sum / waves.length; // -1…1
-    // Nuages : des plages franches ; caustiques : des filets lumineux fins.
-    const value = kind === 'caustiques'
-      ? (1 - Math.abs(normal)) ** 7
-      : smoothstep(0.05, 0.75, normal * 0.5 + 0.5);
+    let value;
+    if (kind === 'nuages') {
+      // Trois échelles périodiques forment des masses nuageuses larges et irrégulières.
+      const broad = Math.sin(Math.PI * 2 * (2 * u + v) + 0.3)
+        + Math.sin(Math.PI * 2 * (-u + 2 * v) + 1.9);
+      const medium = Math.sin(Math.PI * 2 * (4 * u - 3 * v) + 4.4)
+        + Math.sin(Math.PI * 2 * (3 * u + 5 * v) + 2.6);
+      const detail = Math.sin(Math.PI * 2 * (7 * u + 4 * v) + 0.7)
+        + Math.sin(Math.PI * 2 * (-5 * u + 6 * v) + 2.2);
+      const cloudField = (broad * 0.55 + medium * 0.28 + detail * 0.17) / 2;
+      value = smoothstep(0.55, 0.78, cloudField * 0.5 + 0.5);
+    } else {
+      let sum = 0;
+      for (const [k, m, phase] of waves) sum += Math.sin(Math.PI * 2 * (k * u + m * v) + phase);
+      const normal = sum / waves.length; // -1…1
+      // Les ombres classiques forment des plages souples, les caustiques des filets fins.
+      value = kind === 'caustiques'
+        ? (1 - Math.abs(normal)) ** 7
+        : smoothstep(0.05, 0.75, normal * 0.5 + 0.5);
+    }
     const tone = Math.round(255 * value);
     data.set([tone, tone, tone, 255], (y * size + x) * 4);
   }
