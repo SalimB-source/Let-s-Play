@@ -253,13 +253,13 @@
 .rpg-atlas-deblocage__cadenas > i:last-child { rotate: -35deg; height: 24px; }
 .rpg-atlas-deblocage__eclats { position: absolute; inset: 0; }
 .rpg-atlas-deblocage__eclats i { position: absolute; left: 50%; top: 50%; width: 4px; height: 10px; background: #fff0b8; rotate: var(--eclat-angle); box-shadow: 0 0 7px #ffd47a; animation: rpg-atlas-eclat calc(2400ms * var(--rpg-anim-scale, 1)) ease-out both; }
-.rpg-atlas__chemins path.is-deblocage { stroke: #fff0b8; stroke-width: 4; stroke-dasharray: 1; filter: drop-shadow(0 0 5px #ffd274); animation: rpg-atlas-chemin calc(2200ms * var(--rpg-anim-scale, 1)) ease-out both; }
+.rpg-atlas__chemins path.is-deblocage { stroke: #fff0b8; stroke-width: 4; stroke-dasharray: 1000; stroke-dashoffset: 1000; filter: drop-shadow(0 0 5px #ffd274); animation: rpg-atlas-chemin calc(2200ms * var(--rpg-anim-scale, 1)) linear both; }
 @keyframes rpg-atlas-eveil { 0% { opacity: 0; } 25%, 55% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes rpg-atlas-onde { 0%, 20% { opacity: 0; transform: scale(.6); } 35% { opacity: 1; } 100% { opacity: 0; transform: scale(2.8); } }
 @keyframes rpg-atlas-cadenas { 0%, 25% { opacity: 1; transform: translateY(0); } 35% { transform: translateY(-7px) rotate(-8deg); } 48% { opacity: 1; transform: translateY(-4px) rotate(7deg); } 100% { opacity: 0; transform: translateY(32px) rotate(30deg) scale(.6); } }
 @keyframes rpg-atlas-fissure { 0%, 32% { opacity: 0; scale: .2; } 48% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1.5; } }
 @keyframes rpg-atlas-eclat { 0%, 30% { opacity: 0; transform: translateY(0); } 38% { opacity: 1; } 100% { opacity: 0; transform: translateY(-95px); } }
-@keyframes rpg-atlas-chemin { 0% { stroke-dashoffset: 1; opacity: 0; } 45%, 100% { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes rpg-atlas-chemin { 0% { stroke-dashoffset: 1000; opacity: .2; } 100% { stroke-dashoffset: 0; opacity: 1; } }
 .rpg-atlas-lieu.is-mouvement-reduit .rpg-atlas-deblocage * { animation: none; }
 .rpg-atlas-lieu.is-mouvement-reduit .rpg-atlas-deblocage__cadenas,
 .rpg-atlas-lieu.is-mouvement-reduit .rpg-atlas-deblocage__onde,

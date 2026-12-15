@@ -283,7 +283,7 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
               {tours.map(entree => {
                 const precedent = prerequisTourCarte(tours, entree.tour.id);
                 const a = precedent && RPG_CONQUETE_LIEUX[precedent.id], b = RPG_CONQUETE_LIEUX[entree.tour.id];
-                return a && b ? <path key={entree.tour.id} d={cheminCarte(a, b)} pathLength={deblocage === entree.tour.id && !mouvementReduit ? 1 : undefined} className={`${entree.terminee ? 'is-conquis' : entree.ouverte ? 'is-ouvert' : ''}${deblocage === entree.tour.id && !mouvementReduit ? ' is-deblocage' : ''}`} /> : null;
+                return a && b ? <path key={entree.tour.id} d={cheminCarte(a, b)} pathLength={deblocage === entree.tour.id && !mouvementReduit ? 1000 : undefined} className={`${entree.terminee ? 'is-conquis' : entree.ouverte ? 'is-ouvert' : ''}${deblocage === entree.tour.id && !mouvementReduit ? ' is-deblocage' : ''}`} /> : null;
               })}
             </svg>
             {RPG_CONQUETE_REGIONS.map((region) => <span key={region.id} className="rpg-atlas__region-nom" style={{ left: `${region.x + region.w / 2}%`, top: `${region.y + 1.5}%` }}>{region.nom}</span>)}

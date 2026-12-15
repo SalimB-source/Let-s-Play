@@ -1335,5 +1335,45 @@ export const dailySeoEntries = {
     "type": "article",
     "published": "2026-12-14",
     "section": "Actualités tech"
+  },
+  "/news/yooka-laylee-impossible-lair-definitive-edition-15-decembre": {
+    "title": "YOOKA-LAYLEE VERSION DÉFINITIVE — Let’s Play",
+    "description": "Yooka-Laylee and the Impossible Lair reçoit ce 15 décembre une Definitive Edition sur PS5, Switch 2 et PC. Les possesseurs du jeu original obtiennent la mise à niveau gratuitement.",
+    "image": "https://i.ytimg.com/vi/bMUMhk3fP4g/maxresdefault.jpg",
+    "type": "article",
+    "published": "2026-12-15",
+    "section": "Actualités gaming"
+  },
+  "/news/palworld-epic-games-store-v1-1-15-decembre": {
+    "title": "PALWORLD L’EXCLU FORTNITE — Let’s Play",
+    "description": "Palworld arrive aujourd’hui sur l’Epic Games Store avec la mise à jour 1.1, Side by Side. Les achats sur cette boutique donnent aussi droit à une tenue et une emote Fortnite, livrées le 17 décembre.",
+    "image": "https://i.ytimg.com/vi/3VTO804zopM/maxresdefault.jpg",
+    "type": "article",
+    "published": "2026-12-15",
+    "section": "Actualités gaming"
+  },
+  "/news/game-pass-deux-jeux-arrivent-15-decembre": {
+    "title": "GAME PASS DEUX JEUX ARRIVENT — Let’s Play",
+    "description": "Doki Doki Literature Club Plus! et Luna Abyss rejoignent Xbox Game Pass ce 15 décembre. Microsoft confirme leur disponibilité dans sa première vague de décembre, sans détailler d’heure de mise en ligne universelle.",
+    "image": "news/2026-12-15/gaming-game-pass-arrivals.jpg",
+    "type": "article",
+    "published": "2026-12-15",
+    "section": "Actualités gaming"
+  },
+  "/news/cinema/king-bande-annonce-srk-15-decembre": {
+    "title": "KING LA VENGEANCE SORT — Let’s Play",
+    "description": "La bande-annonce de King est en ligne depuis ce 15 décembre. Shah Rukh Khan y partage pour la première fois l’écran avec sa fille Suhana Khan, avant une sortie mondiale annoncée le 24 décembre.",
+    "image": "https://i.ytimg.com/vi/ICA0FzFn1eE/maxresdefault.jpg",
+    "type": "article",
+    "published": "2026-12-15",
+    "section": "Actualités cinéma"
+  },
+  "/news/tech/coree-sud-ai-for-all-lancement-15-decembre": {
+    "title": "AI FOR ALL L’IA PUBLIQUE DÉMARRE — Let’s Play",
+    "description": "La Corée du Sud lance ce 15 décembre AI for All, un ensemble de services d’IA gratuits développés par SK Telecom, KT et Kakao. Les assistants sont accessibles par applications, web, téléphone, SMS et KakaoTalk.",
+    "image": "news/2026-12-15/tech-ai-for-all.jpg",
+    "type": "article",
+    "published": "2026-12-15",
+    "section": "Actualités tech"
   }
 };

@@ -55,13 +55,15 @@ test('une cible retirée pendant la réponse annule sans redirection', () => {
   assert.equal(mobaVoie(d.moba, 'left').hp.sorcier, hp);
 });
 
-test('Attaque ciblée : pas de riposte ordinaire', () => {
+test('Attaque ciblée : la créature visée riposte normalement', () => {
   const { d, a, c } = partie();
-  a.coupRapide = true; a.atk = 3; c.atk = 8;
-  const pv = a.pv;
+  a.coupRapide = true; a.atk = 3; a.pv = a.pvMax = a.def = 10;
+  c.atk = 8; c.pv = c.pvMax = c.def = 10;
   assert.ok(rpgMobaDeclarerAttaqueIndividuelle(d, 'joueur', a.id, c.id).ok);
   const result = rpgMobaResoudreAttaqueIndividuelle(d, 'joueur');
-  assert.ok(result.ok, JSON.stringify(result)); assert.equal(a.pv, pv);
+  assert.ok(result.ok, JSON.stringify(result));
+  assert.equal(a.pv, 2, 'la cible rend ses dégâts à l’attaquant');
+  assert.equal(c.pv, 7, 'la frappe ciblée conserve ses dégâts');
 });
 
 test('une Magie Rapide qui détruit l’attaquant termine sa seule attaque et ne ferme pas le tour', () => {

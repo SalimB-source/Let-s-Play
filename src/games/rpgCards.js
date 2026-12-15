@@ -1150,13 +1150,13 @@ export const RPG_CREATURE_CARDS = [
     element: 'tenebres', cost: 2, atk: 2, def: 1, rarity: 'rare',
     typeLine: 'Créature — Berger · Métamorphe', art: 'ounes-le-berger-des-ames', tribut: 1,
     activation: { nom: 'La Moisson des âmes', niveauMinimum: 3, cible: 'creature-adverse', uneFoisParMatch: true,
-      effet: { type: 'exil', cible: 'creature', adversaireSeulement: true, coutMin: 5, colonneSource: true, exclutSites: true } },
+      effet: { type: 'exil', cible: 'creature', adversaireSeulement: true, coutMin: 5, exclutSites: true } },
     evolution: { niveaux: [
       { atk: 2, def: 1, art: 'ounes-le-berger-des-ames', tribut: 1 },
       { atk: 3, def: 2, art: 'ounes-le-berger-des-ames-niveau-2', tribut: 1, infiltration: true },
       { atk: 4, def: 3, art: 'ounes-le-berger-des-ames-niveau-3', tribut: 2, infiltration: true },
     ] },
-    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : 2/1 et Tribut 1. Niveau 2 : 3/2, Tribut 1 et Infiltration. Niveau 3 : 4/3, Tribut 2 et Infiltration ; gagne La Moisson des âmes : exilez une créature adverse de coût 5 ou plus dans sa colonne, une fois par présence. Tribut X — Quand il frappe directement le sorcier adverse, il gagne +X/+0 pour cette frappe ; quand il le touche, le sorcier perd X PV et vous en gagnez X.',
+    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : 2/1 et Tribut 1. Niveau 2 : 3/2, Tribut 1 et Infiltration. Niveau 3 : 4/3, Tribut 2 et Infiltration ; gagne La Moisson des âmes : exilez une créature adverse de coût 5 ou plus, une fois par présence. Tribut X — Quand il frappe directement le sorcier adverse, il gagne +X/+0 pour cette frappe ; quand il le touche, le sorcier perd X PV et vous en gagnez X.',
     flavor: 'Il cherchait ses brebis parmi les tombes. Les morts l’ont suivi à leur place.',
   },
   {

@@ -59,6 +59,45 @@ export function buildTableGeometry(width, height) {
   return geometry;
 }
 
+/**
+ * Relief topographique du plateau des Abysses. La zone centrale reste basse
+ * pour les cartes. Les récifs et les bancs rocheux montent sur les bordures,
+ * avec un détail fin tiré de la carte 4K réduite.
+ */
+export function buildAbyssTerrainGeometry(width, height, heightMap = null) {
+  const segmentsX = 180, segmentsY = 120;
+  const geometry = new THREE.PlaneGeometry(width, height, segmentsX, segmentsY);
+  const positions = geometry.attributes.position;
+  const sample = (u, v) => {
+    if (!heightMap?.data || !heightMap.width || !heightMap.height) return 0.5;
+    const x = Math.min(heightMap.width - 1, Math.max(0, Math.round(u * (heightMap.width - 1))));
+    const y = Math.min(heightMap.height - 1, Math.max(0, Math.round((1 - v) * (heightMap.height - 1))));
+    return heightMap.data[(y * heightMap.width + x) * 4] / 255;
+  };
+  for (let i = 0; i < positions.count; i += 1) {
+    const x = positions.getX(i), y = positions.getY(i);
+    const u = x / width + 0.5, v = y / height + 0.5;
+    const edge = Math.max(Math.abs(u - 0.5), Math.abs(v - 0.5)) * 2;
+    const shelf = smoothstep(0.48, 0.82, edge);
+    const reef = Math.sin(u * 31 + Math.cos(v * 17) * 1.4) * Math.cos(v * 25 - u * 11);
+    const ridges = Math.max(0, reef) ** 1.7;
+    const spurs = Math.max(
+      Math.exp(-(((u - 0.08) / 0.17) ** 2 + ((v - 0.12) / 0.24) ** 2)),
+      Math.exp(-(((u - 0.92) / 0.17) ** 2 + ((v - 0.84) / 0.24) ** 2)),
+      Math.exp(-(((u - 0.08) / 0.17) ** 2 + ((v - 0.88) / 0.2) ** 2)),
+      Math.exp(-(((u - 0.92) / 0.17) ** 2 + ((v - 0.12) / 0.2) ** 2)),
+    );
+    // La luminance conserve son signe : les zones claires montent, les zones sombres creusent.
+    // Le masque de bord protège le centre où les cartes sont posées.
+    const detail = sample(u, v) - 0.5;
+    const terrain = shelf * (0.055 + ridges * 0.17 + spurs * 0.19 + detail * 0.1);
+    positions.setZ(i, rimHeight(x, y, width, height) + terrain);
+  }
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
 /** Cadrage « cover » centré, avec un zoom facultatif de la peinture. */
 export function coverTransform(planeAspect, imageAspect, zoom = 1) {
   const scale = Number.isFinite(zoom) ? Math.max(1, zoom) : 1;
@@ -174,7 +213,7 @@ function preparePaintings(image, budget, maxTextureSize) {
     data[i + 3] = 255;
   }
   context.putImageData(pixels, 0, 0);
-  return { paint, relief, aspect: width / height };
+  return { paint, relief, reliefPixels: { data, width: relief.width, height: relief.height }, aspect: width / height };
 }
 
 /**
@@ -184,6 +223,7 @@ function preparePaintings(image, budget, maxTextureSize) {
  */
 export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = false, onReady = () => {}, onUnavailable = () => {} }) {
   const theme = tableSceneTheme(plateauId);
+  const hasTerrainRelief = plateauId === 'abysses-phosphorescentes';
   let renderer, table, tableMaterial, overlay, particles, sprite, noise, envTexture;
   let objects = [];
   let plane = { width: 1, height: 1, cover: null };
@@ -337,10 +377,12 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
 
     const height = visibleHeight() * OVERSCAN, width = height * size.aspect;
     table.geometry.dispose();
-    table.geometry = buildTableGeometry(width, height);
+    table.geometry = plateauId === 'abysses-phosphorescentes'
+      ? buildAbyssTerrainGeometry(width, height, table.userData.reliefPixels)
+      : buildTableGeometry(width, height);
     const cover = coverTransform(size.aspect, imageAspect, theme.paintZoom);
     plane = { width, height, cover };
-    key.castShadow = current.shadows && theme.objets.length > 0;
+    key.castShadow = current.shadows && (theme.objets.length > 0 || hasTerrainRelief);
     if (key.castShadow) {
       const shadow = key.shadow;
       if (shadow.mapSize.x !== current.shadowSize) { shadow.mapSize.set(current.shadowSize, current.shadowSize); shadow.map?.dispose(); shadow.map = null; }
@@ -353,7 +395,8 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     }
     if (overlay) {
       overlay.geometry.dispose();
-      overlay.geometry = new THREE.PlaneGeometry(width, height);
+      overlay.geometry = table.geometry.clone();
+      overlay.position.z = 0.014;
       noise.repeat.set(theme.overlay.scale * size.aspect, theme.overlay.scale);
     }
     buildParticles();
@@ -405,8 +448,9 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     renderer.toneMapping = THREE.NoToneMapping;
     renderer.setClearColor(0x120b06, 1);
     sprite = softSprite();
-    if (theme.objets.length) {
-      // Les objets posés ont leur ombre et reflètent une pièce neutre (métaux, verre).
+    if (theme.objets.length || hasTerrainRelief) {
+      // Les objets et le relief des Abysses projettent leurs ombres.
+      // Les objets posés reflètent aussi une pièce neutre (métaux, verre).
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       const generator = new THREE.PMREMGenerator(renderer);
@@ -462,6 +506,8 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
         map: paintTexture, bumpMap: reliefTexture, bumpScale: 2.2 * theme.relief, roughness: theme.roughness, metalness: 0,
       });
       table = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), tableMaterial);
+      table.userData.reliefPixels = paintings.reliefPixels;
+      table.castShadow = hasTerrainRelief;
       table.receiveShadow = true;
       scene.add(table);
       if (theme.overlay) {

@@ -38,7 +38,8 @@ test('Ounès : trois peintures chargées et niveaux/mots-clés corrects dans les
    assert.equal(new Set(formes.map(f=>f.src)).size,3);
    assert.deepEqual(formes.map(f=>f.mots),[['tribut'],['infiltration','tribut'],['infiltration','tribut']]);
    assert.deepEqual(formes.map(f=>f.activation),[false,false,true]);
-   assert.match(formes[2].texte,/exilez une créature adverse de coût 5 ou plus dans sa colonne/i);
+   assert.match(formes[2].texte,/exilez une créature adverse de coût 5 ou plus/i);
+   assert.doesNotMatch(formes[2].texte,/dans sa colonne/i);
    // Optional local visual inspection, never required to run the test.
    if(process.env.OUNES_SCREENSHOT && width===1200){
     await page.setViewport({width,height:1400});

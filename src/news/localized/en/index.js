@@ -83,6 +83,14 @@ export const listings = {
     "category": "FILM & TV · NETFLIX",
     "readTime": "2 MIN READ"
   },
+  "/news/cinema/king-bande-annonce-srk-15-decembre": {
+    "title": "KING",
+    "accent": "VENGEANCE BEGINS",
+    "dek": "The trailer for King went online on 15 December. Shah Rukh Khan shares the screen with his daughter Suhana Khan for the first time, ahead of a worldwide release announced for 24 December.",
+    "imageAlt": "Thumbnail of Siddharth Anand’s official King trailer, published by Red Chillies Entertainment.",
+    "category": "CINEMA · TRAILER",
+    "readTime": "3 MIN READ"
+  },
   "/news/cinema/kpop-demon-hunters-golden-world-tour-2027": {
     "title": "KPOP DEMON HUNTERS",
     "accent": "HUNTR/X TAKES THE STAGE.",
@@ -339,6 +347,14 @@ export const listings = {
     "category": "GAMING · PUBLIC AWARDS",
     "readTime": "3 MIN READ"
   },
+  "/news/game-pass-deux-jeux-arrivent-15-decembre": {
+    "title": "GAME PASS",
+    "accent": "TWO NEW ARRIVALS",
+    "dek": "Doki Doki Literature Club Plus! and Luna Abyss join Xbox Game Pass on 15 December. Microsoft confirms both in its first December wave, without giving a universal rollout time.",
+    "imageAlt": "Two glowing portals representing new games arriving in a subscription library.",
+    "category": "GAMING · XBOX GAME PASS",
+    "readTime": "3 MIN READ"
+  },
   "/news/gears-of-war-e-day-saison-2-legacy-1-decembre": {
     "title": "GEARS E-DAY",
     "accent": "THE LEGACY SEASON.",
@@ -481,6 +497,14 @@ export const listings = {
     "dek": "Monster Hunter Wilds launches this 4 December on Nintendo Switch 2 at $39.99, with the base game, the update content and crossplay. A 36.4 GB game-key card, and no save transfer announced.",
     "imageAlt": "Official Monster Hunter Wilds visual for Nintendo Switch 2: several monsters around the game logo, with the words “December 4, 2026”. © CAPCOM.",
     "category": "GAMING · CAPCOM",
+    "readTime": "3 MIN READ"
+  },
+  "/news/palworld-epic-games-store-v1-1-15-decembre": {
+    "title": "PALWORLD",
+    "accent": "FORTNITE BONUS",
+    "dek": "Palworld arrives on the Epic Games Store today alongside update 1.1, Side by Side. Purchases there also qualify for a Fortnite outfit and emote, delivered on 17 December.",
+    "imageAlt": "Thumbnail of Pocketpair’s official trailer for the Palworld Side by Side update.",
+    "category": "GAMING · POCKETPAIR",
     "readTime": "3 MIN READ"
   },
   "/news/path-of-exile-2-1-0-11-decembre-6-decembre": {
@@ -651,6 +675,14 @@ export const listings = {
     "category": "TECH · NOTION, OPENAI, MICROSOFT, NVIDIA",
     "readTime": "4 MIN READ"
   },
+  "/news/tech/coree-sud-ai-for-all-lancement-15-decembre": {
+    "title": "AI FOR ALL",
+    "accent": "SOUTH KOREA’S PUBLIC AI",
+    "dek": "South Korea launches AI for All on 15 December, a free suite of AI services developed by SK Telecom, KT and Kakao. Assistants are available through apps, the web, phone, text messages and KakaoTalk.",
+    "imageAlt": "Three abstract interfaces connected to everyday services, illustrating South Korea’s AI for All launch.",
+    "category": "TECH · SOUTH KOREA",
+    "readTime": "3 MIN READ"
+  },
   "/news/tech/figma-images-multiples-modeles-18-novembre": {
     "title": "FIGMA AI",
     "accent": "ONE PROMPT, MULTIPLE DIRECTIONS.",
@@ -817,6 +849,14 @@ export const listings = {
     "dek": "Xenoblade Chronicles 3 returns this 3 December in a Nintendo Switch 2 Edition: 4K in TV mode, 60 frames per second, a new mode called Heroes’ Vault, and a new hero, Shimmer.",
     "imageAlt": "Official Xenoblade Chronicles 3 – Nintendo Switch 2 Edition artwork: the six characters seen from behind against a night sky above a field of tall grass, with the game logo. © Nintendo / MONOLITHSOFT.",
     "category": "GAMING · NINTENDO",
+    "readTime": "3 MIN READ"
+  },
+  "/news/yooka-laylee-impossible-lair-definitive-edition-15-decembre": {
+    "title": "YOOKA-LAYLEE",
+    "accent": "DEFINITIVE EDITION",
+    "dek": "Yooka-Laylee and the Impossible Lair gets a Definitive Edition today on PS5, Switch 2 and PC. Owners of the original game receive the upgrade for free.",
+    "imageAlt": "Thumbnail of Playtonic’s official Yooka-Laylee and the Impossible Lair: Definitive Edition announcement trailer.",
+    "category": "GAMING · PLAYTONIC",
     "readTime": "3 MIN READ"
   },
   "/news/zelda-ocarina-of-time-sortie-switch-2-5-novembre": {

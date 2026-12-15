@@ -83,3 +83,33 @@ Les victimes déjà animées utilisent une liste d’exclusion dédiée, distinc
 ne se superpose à leur sacrifice. Les vrais renvois, exils et effets de mort
 sur les autres cartes restent animés. Le filtrage conserve les métadonnées
 de l’instantané (projectiles déjà joués et rectangles des avatars).
+
+## Choix de case lors d’un retour ou d’une création de jeton
+
+En jeu sans terrains, le propriétaire choisit une **case libre légale** pour
+chaque créature réanimée depuis le cimetière, chaque retour d’exil temporaire,
+chaque retour programmé (dont Tenacité) et chaque jeton créé. Une réanimation
+proposant plusieurs cartes demande d’abord la carte, puis la case. Si une
+réanimation de Conquête a déjà fait choisir explicitement sa case au lancement,
+ce choix est conservé sans redemander la même décision.
+
+Le panneau montre les cases occupées et les cases non autorisées. Le placement
+respecte la ligne imposée par la carte, son empreinte, les réservations et les
+voies encore jouables. En Conquête, les retours liés à une voie et les créations
+de jetons dans une voie gardent ces restrictions : ce n’est pas un déplacement
+libre vers une autre voie. Les créatures déjà présentes ne bougent pas.
+
+La nouvelle présence reste en attente, hors du champ de bataille, jusqu’au
+choix. Ses effets d’arrivée et ses animations de retour ne partent qu’après son
+placement effectif. Plusieurs jetons ou retours se placent **un par un**, avec
+revalidation des cases après chacun. Un plateau plein ne permet aucun
+écrasement ; les retours programmés ou d’exil continuent d’attendre une place
+selon leurs règles habituelles.
+
+L’attente utilise la file sérialisable des renforts (`placementRetour`) et
+l’intention PvP existante `choisir-renfort`. Seul le propriétaire peut décider,
+y compris pendant le tour adverse. Le changement de tour reste suspendu quand
+un retour exige ce choix ; la reprise ne répète ni pioche ni revenu ni effet
+d’arrivée. Les sauvegardes conservent les créatures encore à placer et leurs
+identifiants. L’IA solo garde son placement automatique ; l’IA de Conquête
+résout ces choix avec les mêmes listes légales que l’interface.

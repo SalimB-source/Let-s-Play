@@ -11,6 +11,7 @@ import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaTerminerTour, rpgMobaP
 import { choisirActivationIA } from '../src/games/rpgAI.js';
 import { rpgMobaChoisirActivationIA } from '../src/games/rpgMobaAI.js';
 import { rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
+import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { rpgConsommerInfiltration } from '../src/games/rpgInfiltration.js';
 import { mobaRetirer, mobaVoie, mobaPlacer } from '../src/games/rpgMoba.js';
 import { RPG_DECKS_PRECONSTRUITS, carteEstArme, rpgValiderDeck } from '../src/games/rpgCards.js';
@@ -70,7 +71,7 @@ test('Ounès : Ténèbres, coût 2, trois niveaux exacts et trois scènes distin
  }
  assert.equal(new Set(images).size,3);
  const c=rpgCarteEvolution(carte,{niveauEvolution:3});
- for(const text of [texteActivation(c),texteActivationCourte(c)]) assert.match(text,/Exilez une créature adverse de coût 5 ou plus dans sa colonne.*Une fois par présence/);
+ for(const text of [texteActivation(c),texteActivationCourte(c)]) assert.match(text,/Exilez une créature adverse de coût 5 ou plus\..*Une fois par présence/);
  assert.equal(texteActivation(rpgCarteEvolution(carte,{niveauEvolution:2})),null);
 });
 for(const moba of [false,true])for(const side of ['joueur','sorcier']){
@@ -110,9 +111,9 @@ for(const moba of [false,true])for(const side of ['joueur','sorcier']){
   cycle(d,side);assert.equal(rpgPeutActiverCapacite(d,side,n.id),false);
   if(moba)assert.ok(rpgMobaPlacementCoherent(d));
  });
- for(const cas of ['cout4','hors-colonne','allie','infiltration','protection','structure'])test(`${titre} : refuse ${cas} sans dépenser la capacité ni Infiltration`,()=>{
+ for(const cas of ['cout4','allie','infiltration','protection','structure'])test(`${titre} : refuse ${cas} sans dépenser la capacité ni Infiltration`,()=>{
   const d=partie(moba),n=mature(d,side),adv=autre(side);
-  const c=poser(d,cas==='allie'?side:adv,cas==='cout4'?'orc-des-cendres':cas==='structure'?'tribut-des-cryptes':'minotaure-du-tonnerre',cas==='hors-colonne'||cas==='allie'?1:0);
+  const c=poser(d,cas==='allie'?side:adv,cas==='cout4'?'orc-des-cendres':cas==='structure'?'tribut-des-cryptes':'minotaure-du-tonnerre',cas==='allie'?1:0);
   if(cas==='allie'&&!moba)c.emplacement=4;
   if(cas==='infiltration')c.infiltration=true;
   if(cas==='protection')c.protectionSortsContre=['tenebres'];
@@ -141,13 +142,13 @@ for(const moba of [false,true])for(const side of ['joueur','sorcier']){
    if(cas==='protection')c.protectionSortsContre=['tenebres'];
    resoudre(d,side);
   }
-  assert.equal(Boolean(d[adv].exil?.includes('minotaure-du-tonnerre')),cas==='source-retiree');
+  assert.equal(Boolean(d[adv].exil?.includes('minotaure-du-tonnerre')),cas==='source-retiree'||cas==='deplacement');
   assert.ok(n.activationUtiliseeMatch);assert.equal(n.infiltration,false);
   if(moba)assert.ok(rpgMobaPlacementCoherent(d));
  });
- test(`${titre} : l’IA n’active que sur une menace légale de sa colonne`,()=>{
-  const d=partie(moba),n=mature(d,side),adv=autre(side),c=poser(d,adv,'minotaure-du-tonnerre');
-  poser(d,adv,'ours-du-tonnerre',1);d.tour=side;
+ test(`${titre} : l’IA n’active que sur une menace légale, même hors colonne`,()=>{
+  const d=partie(moba),n=mature(d,side),adv=autre(side),c=poser(d,adv,'minotaure-du-tonnerre',1);
+  poser(d,adv,'orc-des-cendres',0);d.tour=side;
   if (!moba) c.pv=c.pvMax=c.def=20; // L'exil doit apporter plus qu'une attaque ordinaire.
   const r=moba?rpgMobaChoisirActivationIA(d,side):choisirActivationIA(d,side);
   assert.ok(r);assert.equal(moba?r.sourceId:r.entiteId,n.id);assert.equal(moba?r.choix.cibleId:r.cibleId,c.id);
@@ -179,27 +180,28 @@ for(const moba of [false,true])for(const side of ['joueur','sorcier'])for(const 
  const r=moba?rpgMobaResoudreAttaqueIndividuelle(d,side):rpgResoudreAttaqueIndividuelleClassique(d,side);
  assert.ok(r.ok,JSON.stringify(r));
  assert.equal(moba?mobaVoie(d.moba,'left').hp[adv]:d[adv].pv,20-n.atk-2*n.tribut);
- assert.equal(moba?mobaVoie(d.moba,'left').hp[side]:d[side].pv,10+n.tribut);
+ assert.equal(moba?mobaVoie(d.moba,'left').hp[side]:d[side].pv,10,'le coût payé à la déclaration est compensé par le transfert du Tribut');
  if(niveau>1)assert.equal(n.infiltration,false);
 });
 for(const side of ['joueur','sorcier']){
- test(`Duel ${side} : l’exil atteint le fond de sa colonne, pas une diagonale`,()=>{
+ test(`Duel ${side} : l’exil atteint aussi le fond et les autres colonnes`,()=>{
   const d=partie(false),n=mature(d,side),adv=autre(side),c=poser(d,adv,'minotaure-du-tonnerre');c.emplacement=4;
   const diagonale=poser(d,adv,'ours-du-tonnerre',1);d.tour=side;
-  assert.deepEqual(rpgCiblesActivationLegales(d,side,n.id),[c.id]);
-  assert.ok(!rpgCiblesActivationLegales(d,side,n.id).includes(diagonale.id));
+  assert.deepEqual(rpgCiblesActivationLegales(d,side,n.id),[c.id,diagonale.id]);
   assert.ok(activer(d,side,n,c.id).ok);resoudre(d,side);assert.ok(d[adv].exil.includes(c.carteId));
  });
- test(`Conquête ${side} : aucune confusion entre colonnes 0 et 4`,()=>{
+ test(`Conquête ${side} : l’exil atteint aussi une autre voie, de la colonne 0 à la colonne 4`,()=>{
   const d=partie(true),n=mature(d,side),c=poser(d,autre(side),'minotaure-du-tonnerre',3);
   mobaRetirer(d.moba,autre(side),c.id);assert.ok(mobaPlacer(d.moba,autre(side),'right',1,c.id).ok);c.emplacement=4;d.tour=side;
-  assert.equal(activer(d,side,n,c.id).ok,false);assert.equal(rpgPeutActiverCapacite(d,side,n.id),false);
+  assert.deepEqual(rpgMobaChoixActivation(d,side,n.id),[{cibleId:c.id}]);
+  assert.ok(activer(d,side,n,c.id).ok);resoudre(d,side);
+  assert.ok(d[autre(side)].exil.includes(c.carteId));assert.ok(rpgMobaPlacementCoherent(d));
  });
 }
 
-for(const side of ['joueur','sorcier'])test(`Duel ${side} : Boualem ne redirige que sur un ennemi de coût 5+ dans la colonne`,()=>{
+for(const side of ['joueur','sorcier'])test(`Duel ${side} : Boualem ne redirige que sur un ennemi de coût 5+, sans restriction de colonne`,()=>{
  const d=partie(false),n=mature(d,side),adv=autre(side),b=poser(d,adv,'boualem');b.coutBonusArme=1;
- const c=poser(d,adv,'minotaure-du-tonnerre',1);c.emplacement=4;
+ const c=poser(d,adv,'minotaure-du-tonnerre',1);c.emplacement=5;
  const hors=poser(d,adv,'chien-du-guet',2),ami=poser(d,side,'ours-du-tonnerre',1);ami.emplacement=4;
  d.tour=side;
  assert.ok(activer(d,side,n,b.id).ok);resoudre(d,side);assert.ok(d.boualemEnAttente);
@@ -209,3 +211,29 @@ for(const side of ['joueur','sorcier'])test(`Duel ${side} : Boualem ne redirige 
  assert.ok(rpgResoudreContresortBoualem(d,adv,c.id).ok);
  assert.ok(d[adv].exil.includes(c.carteId));assert.ok(d[adv].creatures.some(e=>e.id===b.id));
 });
+
+for (const moba of [false, true]) for (const side of ['joueur', 'sorcier']) {
+ for (const emplacement of (moba ? [1, 2, 3, 4] : [1, 2, 3, 4, 5, 6, 7])) {
+  test(`${moba ? 'Conquête' : 'PvP'} ${side} : exile un coût 6 sur la case ${emplacement} après sérialisation`, () => {
+   const d = partie(moba), n = mature(d, side), adv = autre(side);
+   const c = poser(d, adv, 'ours-du-tonnerre', moba ? Math.min(emplacement, 3) : 0);
+   if (moba && emplacement === 4) {
+    mobaRetirer(d.moba, adv, c.id);
+    assert.ok(mobaPlacer(d.moba, adv, 'right', 1, c.id).ok); c.emplacement = 4;
+   }
+   if (!moba) c.emplacement = emplacement;
+   d.tour = side;
+   assert.ok(rpgCiblesActivationLegales(d, side, n.id).includes(c.id));
+   if (moba) assert.ok(rpgMobaChoixActivation(d, side, n.id).some(choix => choix.cibleId === c.id));
+   const r = moba ? activer(d, side, n, c.id)
+    : rpgPvpAppliquer(d, side, { type: 'activer', capacite: true, entiteId: n.id, cibleId: c.id });
+   assert.ok(r.ok, JSON.stringify(r));
+   const copie = JSON.parse(JSON.stringify(d));
+   resoudre(copie, side);
+   assert.ok(copie[adv].exil.includes(c.carteId));
+   assert.ok(!copie[adv].creatures.some(e => e.id === c.id));
+   assert.ok(copie[side].creatures.find(e => e.id === n.id).activationUtiliseeMatch);
+   if (moba) assert.ok(rpgMobaPlacementCoherent(copie));
+  });
+ }
+}

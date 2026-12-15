@@ -18,8 +18,8 @@ import { JSDOM } from 'jsdom';
 import { dailyStories, dailyNewsListing, dailySeoEntries, editionDate, editionIsoDate } from '../src/news/daily/2026-10-18.js';
 import { dailyStories as cultureTechStories20261029, dailyNewsListing as cultureTechListing20261029, dailySeoEntries as cultureTechSeo20261029 } from '../src/news/daily/2026-10-29-cinema-tech.js';
 import { dailyStories as gamingStories20261029, dailyNewsListing as gamingListing20261029, dailySeoEntries as gamingSeo20261029, editionDate as gamingDate20261029 } from '../src/news/daily/2026-10-29-gaming.js';
-import { dailyStories as currentEditionStories, dailyNewsListing as currentEditionListing, dailySeoEntries as currentEditionSeoEntries, editionDate as currentEditionDate, editionIsoDate as currentEditionIsoDate } from '../src/news/daily/2026-12-14.js';
-import { dailyStories as previousEditionStories, dailySeoEntries as previousEditionSeoEntries, editionDate as previousEditionDate, editionIsoDate as previousEditionIsoDate } from '../src/news/daily/2026-12-13.js';
+import { dailyStories as currentEditionStories, dailyNewsListing as currentEditionListing, dailySeoEntries as currentEditionSeoEntries, editionDate as currentEditionDate, editionIsoDate as currentEditionIsoDate } from '../src/news/daily/2026-12-15.js';
+import { dailyStories as previousEditionStories, dailySeoEntries as previousEditionSeoEntries, editionDate as previousEditionDate, editionIsoDate as previousEditionIsoDate } from '../src/news/daily/2026-12-14.js';
 import { dailyStories as thirdEditionStories } from '../src/news/daily/2026-11-27.js';
 import { dailySeoEntries as generatedDailySeoEntries } from '../src/news/daily/seo-index.js';
 import { dailyStories as dailyStories20261011, dailyNewsListing as dailyNewsListing20261011, dailySeoEntries as dailySeoEntries20261011, editionDate as editionDate20261011, editionIsoDate as editionIsoDate20261011 } from '../src/news/daily/2026-10-11.js';
@@ -137,6 +137,11 @@ const EXPECTED_VIDEOS = {
   'silver-palace-lancement-mondial-14-decembre': { id: 'HzGn6Ywz0Sk', channel: 'Silver Palace' },
   'cinema/tantara-netflix-trois-parties-13-decembre': { id: 'jotnnMcKTBU', channel: 'Netflix K-Content' },
   'tech/gpt-6-3-astra-openai-11-decembre': { id: 'DqJv5m-Tr6s', channel: 'OpenAI' },
+  // Édition du 15 décembre 2026 : quatre vidéos officielles vérifiées le jour
+  // de la publication ; le départ du catalogue Game Pass n’a pas de vidéo dédiée.
+  'yooka-laylee-impossible-lair-definitive-edition-15-decembre': { id: 'bMUMhk3fP4g', channel: 'Playtonic' },
+  'palworld-epic-games-store-v1-1-15-decembre': { id: '3VTO804zopM', channel: 'Pocketpair Palworld' },
+  'cinema/king-bande-annonce-srk-15-decembre': { id: 'ICA0FzFn1eE', channel: 'Red Chillies Entertainment' },
   // Édition du 14 décembre 2026 : cinq vidéos officielles, toutes vérifiées sur
   // YouTube (titre exact et chaîne, oEmbed) le jour de la publication — la
   // bande-annonce de date de The Surge (11 bit studios), celle du test ouvert

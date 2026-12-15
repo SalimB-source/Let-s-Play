@@ -1,3 +1,4 @@
+import { dailyStories as stories20261215 } from '../news/daily/2026-12-15';
 import { dailyStories as stories20261214 } from '../news/daily/2026-12-14';
 import { dailyStories as stories20261213 } from '../news/daily/2026-12-13';
 import { dailyStories as stories20261210 } from '../news/daily/2026-12-10';
@@ -77,6 +78,7 @@ import { getArticleTrailerEntry } from '../articleTrailers';
 const imageUrl = (image) => (/^https?:\/\//i.test(image) ? image : `${base}${image}`);
 
 const stories = {
+  ...stories20261215,
   // Éditions quotidiennes du 18.10.2026 (aujourd'hui) au 11.10.2026 : données
   // communes aux articles, aux cartes des hubs, à la une de l'accueil, à la
   // recherche et au SEO. Chaque édition vit dans son fichier

@@ -2272,25 +2272,13 @@ function appliquerMaledictions(duel) {
     const camp = duel[opposant];
     const dejaMaudit = camp.creatures.some((entite) => (entite.maledictionBonus ?? 0) < 0);
     for (const entite of camp.creatures) {
-      // Chaque source de malédiction est une capacité continue distincte.
-      // Une parade la bloque pour toute sa présence, sans la réveiller à
-      // chaque recalcul d'aura ; une nouvelle source constitue un nouvel effet.
-      const sourcesActives = new Set(sources.filter((source) => !duel.moba || mobaPartageVoie(duel.moba, source.mobaLane, entite.mobaLane))
-        .map((source) => source.id));
-      const dejaVues = (entite.maledictionsVues ?? []).filter((id) => sourcesActives.has(id));
-      const bloquees = (entite.maledictionsBloquees ?? []).filter((id) => sourcesActives.has(id));
-      if (!estSite(entite)) {
-        for (const source of sources) {
-          if (duel.moba && !mobaPartageVoie(duel.moba, source.mobaLane, entite.mobaLane)) continue;
-          if (dejaVues.includes(source.id)) continue;
-          dejaVues.push(source.id);
-          if (paradeZoneBloque(duel, entite, 'capacite', opposant, cote)) bloquees.push(source.id);
-        }
-      }
-      entite.maledictionsVues = dejaVues;
-      entite.maledictionsBloquees = bloquees;
+      // La Malédiction est un effet de présence continu : elle ignore les
+      // boucliers sans les consommer. Nettoyer aussi l'ancienne immunité
+      // mémorisée dans les duels sauvegardés avant cette règle.
+      delete entite.maledictionsVues;
+      delete entite.maledictionsBloquees;
       const cible = estSite(entite) ? 0 : -sources.reduce((total, source) => {
-        if (bloquees.includes(source.id) || (duel.moba && !mobaPartageVoie(duel.moba, source.mobaLane, entite.mobaLane))) return total;
+        if (duel.moba && !mobaPartageVoie(duel.moba, source.mobaLane, entite.mobaLane)) return total;
         const effet = rpgCarteEvolution(duelCardById(source.carteId), source).malediction;
         return total + Math.max(0, Number(effet.atk ?? effet) || 0);
       }, 0);
@@ -2540,6 +2528,10 @@ export function rpgSyncCompteurEntites(duel) {
         if (match) plusHaut = Math.max(plusHaut, Number(match[1]));
       }
     }
+  }
+  for (const attente of [duel.renfortChoixEnAttente, duel.mobaRechercheEnAttente, ...(duel.renfortsChoixFiles ?? [])]) {
+    const match = String(attente?.placementRetour?.entite?.id ?? '').match(/^entite-(\d+)$/);
+    if (match) plusHaut = Math.max(plusHaut, Number(match[1]));
   }
   uid = plusHaut;
   duel.prochainUid = plusHaut;
@@ -3158,6 +3150,8 @@ function armeDePorteurMort(duel, cote, entite) {
       camp.cimetiere.splice(index, 1);
       const revenant = creerEntiteCreature(carte, duel);
       revenant.pv = revenant.def = revenant.pvMax = 1;
+      if (demanderPlacementRetour(duel, cote, revenant, { type: 'reanimation', cimetiere: true,
+        origineZone: 'cimetiere', ...(duel.moba ? { voies: [entite.mobaLane] } : {}) })) return;
       camp.creatures.push(revenant);
       placerDansEmplacement(duel, cote, revenant, entite.emplacement);
       noterSortieCimetiere(duel, cote, carte.id, 'jeu', revenant.id);
@@ -5024,6 +5018,7 @@ function ciblesContresortBoualem(duel, defenseur, cibleId, sourceElement, source
         && (sourceType !== 'magie' || rpgCibleSortVisible(entite))
         && (!(ciblageActivation || sourceActivation) || rpgCibleActivationVisible(entite))
         && cibleActivationRespecteRestrictions(entite, effetCible)
+        && (!effetCible?.adversaireSeulement || camp !== sourceCote)
         && (!sourceActivation || cibleUniqueAdverse || (effetCible?.colonneSource
           ? (!effetCible.adversaireSeulement || camp !== sourceCote)
             && rpgDansColonneSource(duel, sourceActivation, sourceCote, entite, camp)
@@ -5105,10 +5100,107 @@ function candidatsChoixZone(camp, effet) {
   });
 }
 
+/** Les entrées différées utilisent la file de choix existante : rien n'entre
+ * sur le plateau et aucun effet d'arrivée ne part avant le choix de case.
+ * Ces données, sans callback, survivent aux sauvegardes et aux intentions PvP. */
+function placementRetourHumain(duel, cote) {
+  return duel.modeMana === RPG_MODE_MANA_ESSAI && (cote === 'joueur' || duel.pvp);
+}
+
+function casesPlacementRetour(duel, cote, placement) {
+  const carte = cardById(placement.entite.carteId) ?? jetonById(placement.entite.carteId);
+  if (!carte || !placesLibresChamp(duel, cote)) return [];
+  const reservee = reservationsInvocation.get(duel[cote]);
+  if (duel.moba) {
+    const offsets = { left: 0, center: 2, right: 3 };
+    return duel.moba.lanes.flatMap(voie => {
+      if (!mobaVoieJouable(duel.moba, cote, voie.id)
+        || (placement.voies && !placement.voies.includes(voie.id))) return [];
+      return voie.slots[cote].flatMap((id, slot) => id === null && offsets[voie.id] + slot !== reservee
+        ? [{ index: offsets[voie.id] + slot, laneId: voie.id, slot }] : []);
+    });
+  }
+  const indices = lignesActives(duel) ? casesPoseOuvertes(duel, cote, [], carte)
+    : rpgEmplacementsChamp(duel[cote], champMax(duel), cote).flatMap((e, i) => !e && i !== reservee ? [i] : []);
+  return indices.filter(i => !placement.cases || placement.cases.includes(i)).map(index => ({ index }));
+}
+
+function demanderPlacementRetour(duel, cote, entite, details = {}) {
+  if (!placementRetourHumain(duel, cote)) return false;
+  const placementRetour = { entite, ...details };
+  if (!casesPlacementRetour(duel, cote, placementRetour).length) return false;
+  (duel.renfortsChoixFiles ??= []).push({ cote, renfort: true,
+    sourceCarteId: details.sourceCarteId ?? entite.carteId, placementRetour });
+  rpgNoterCompteurEntites(duel);
+  activerProchainRenfortChoisi(duel);
+  return true;
+}
+
+function resoudrePlacementRetour(duel, cote, attente, index) {
+  const p = attente.placementRetour;
+  const places = casesPlacementRetour(duel, cote, p);
+  if (!places.length && index === null) {
+    const zone = p.origineZone ?? p.renfort?.effet.zone;
+    if (zone) duel[cote][zone].push(p.entite.carteId);
+    if (p.armeAttacher) duel[cote].cimetiere.push(p.armeAttacher);
+    if (duel.moba) duel.mobaRechercheEnAttente = null;
+    else duel.renfortChoixEnAttente = null;
+    duel.log.push(`${p.entite.name} ne peut pas entrer : aucune case légale libre.`);
+    activerProchainRenfortChoisi(duel); reprendreTransitionRetours(duel);
+    return { ok: true, sansCreature: true };
+  }
+  const place = places.find(c => c.index === index);
+  if (!place) return { ok: false, raison: 'emplacement' };
+  // Revalidation avant toute mutation : une intention répétée ou une case
+  // occupée ne peut ni écraser une présence ni rejouer l'arrivée.
+  const entite = p.entite;
+  const carte = cardById(entite.carteId) ?? jetonById(entite.carteId);
+  if (duel.moba) {
+    if (!mobaPlacer(duel.moba, cote, place.laneId, place.slot, entite.id).ok) return { ok: false, raison: 'emplacement' };
+    entite.mobaLane = mobaVoieCombat(duel.moba, cote, place.laneId);
+  }
+  entite.emplacement = place.index;
+  duel[cote].creatures.push(entite);
+  if (duel.moba) duel.mobaRechercheEnAttente = null;
+  else duel.renfortChoixEnAttente = null;
+  if (p.renfort) return terminerRenfortPlace(duel, cote, entite, { ...p.renfort.attente, cote }, p.renfort.effet);
+  if (p.cimetiere) noterSortieCimetiere(duel, cote, carte.id, 'jeu', entite.id);
+  if (p.type === 'jeton') {
+    projectilesActivation(duel, cote, entite.id, 'portail-jeton', [{ type: 'creature', cote, entiteId: entite.id }]);
+    if (p.armeAttacher) resoudreAttachementArme(duel, cote, cardById(p.armeAttacher), entite, true);
+  } else {
+    journaliserArriveeCreature(duel, cote, entite, p.type ?? 'retour', p.exilEntityId);
+    if (p.tenacite) journaliserAnimationCombat(duel, { type: 'retour-tenacite', cote, entiteId: entite.id });
+    duel.log.push(`${entite.name} revient en jeu sur la case choisie.`);
+    const decksAvant = duel.moba && p.type === 'retour-exil'
+      ? ['joueur', 'sorcier'].map(side => duel[side].deck.length) : null;
+    if (!preparerArriveeDeRetour(duel, cote, carte, entite)) appliquerArriveeDeRetour(duel, cote, carte, entite);
+    if (decksAvant) for (const [i, side] of ['joueur', 'sorcier'].entries()) {
+      const count = Math.max(0, decksAvant[i] - duel[side].deck.length);
+      if (count) {
+        const events = piochesRetourExilMoba.get(duel) ?? [];
+        events.push({ side, cardId: carte.id, entityId: entite.id, count });
+        piochesRetourExilMoba.set(duel, events);
+      }
+    }
+    if (p.programme) {
+      if (duel.arriveeEnAttente || duel.effetCreatureEnAttente || duel.renfortChoixEnAttente || duel.mobaRechercheEnAttente) {
+        if (duel.transitionRetours) duel.transitionRetours.declenche = carte.retourDeclenche ? { cote, carteId: carte.id } : null;
+      } else appliquerDeclencheRetour(duel, cote, carte);
+    }
+  }
+  rafraichirAuras(duel); rpgActionsEtat(duel);
+  activerProchainRenfortChoisi(duel);
+  reprendreTransitionRetours(duel);
+  return { ok: true, entite };
+}
+
 /** Les cartes regardées et les choix légaux ne sortent que pour leur propriétaire. */
 export function rpgCartesRenfortChoisi(duel, cote) {
   const attente = duel?.renfortChoixEnAttente ?? (duel?.mobaRechercheEnAttente?.renfort ? duel.mobaRechercheEnAttente : null);
   if (!attente || attente.cote !== cote) return [];
+  if (attente.placementRetour) return casesPlacementRetour(duel, cote, attente.placementRetour)
+    .map(c => ({ ...c, id: attente.placementRetour.entite.carteId, admissible: true }));
   const source = cardById(attente.sourceCarteId);
   const effet = effetPourChoixRenfort(source, attente.origine);
   const camp = duel[cote];
@@ -5129,6 +5221,7 @@ export function rpgCartesRenfortChoisi(duel, cote) {
 export function rpgResoudreRenfortChoisi(duel, cote, index = null) {
   const attente = duel?.renfortChoixEnAttente ?? (duel?.mobaRechercheEnAttente?.renfort ? duel.mobaRechercheEnAttente : null);
   if (!attente || attente.cote !== cote) return { ok: false, raison: 'choix' };
+  if (attente.placementRetour) return resoudrePlacementRetour(duel, cote, attente, index);
   const carteSource = cardById(attente.sourceCarteId);
   const effet = effetPourChoixRenfort(carteSource, attente.origine);
   const camp = duel[cote];
@@ -5192,6 +5285,9 @@ export function rpgResoudreRenfortChoisi(duel, cote, index = null) {
     entite.ready = true;
   }
   if (effet.ephemere) { entite.detruireFinDuTour = true; entite.detruireFinDuTourActuel = true; }
+  if ((effet.reanimation || effet.zone === 'cimetiere') && !attente.emplacementMoba && demanderPlacementRetour(duel, cote, entite, {
+    sourceCarteId: attente.sourceCarteId, type: 'reanimation', renfort: { attente, effet },
+  })) return { ok: true, placementEnAttente: true };
   camp.creatures.push(entite);
   const placeSelection = placeChoixRenfort(duel, cote, attente, carte) ?? place;
   placerDansEmplacement(duel, cote, entite, placeSelection.emplacement ?? null);
@@ -5199,6 +5295,13 @@ export function rpgResoudreRenfortChoisi(duel, cote, index = null) {
     entite.mobaLane = mobaVoieCombat(duel.moba, cote, place.voie.id);
     if (!mobaPlacer(duel.moba, cote, place.voie.id, place.slot, entite.id).ok) throw new Error('Placement de renfort MOBA incohérent');
   }
+  return terminerRenfortPlace(duel, cote, entite, attente, effet);
+}
+
+function terminerRenfortPlace(duel, cote, entite, attente, effet) {
+  const carte = duelCardById(entite.carteId);
+  const id = carte.id;
+  const carteSource = cardById(attente.sourceCarteId);
   if (effet.zone === 'cimetiere') noterSortieCimetiere(duel, cote, id, 'jeu', entite.id);
   // La brume ne naît qu’après le choix et le placement effectifs, jamais
   // sur la plaque du sorcier pendant que le cimetière attend sa sélection.
@@ -5236,6 +5339,7 @@ function activerProchainRenfortChoisi(duel) {
   const effet = effetPourChoixRenfort(cardById(attente.sourceCarteId), attente.origine);
   // Une invocation automatique garde l'ordre de la main, tout en laissant les
   // arrivées et réponses de chaque renfort se résoudre avant le suivant.
+  if (attente.placementRetour) return;
   if (effet?.automatique) {
     const premier = rpgCartesRenfortChoisi(duel, cote).filter(c => c.admissible).sort((a, b) => a.index - b.index)[0];
     rpgResoudreRenfortChoisi(duel, cote, premier?.index ?? null);
@@ -5598,6 +5702,8 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
       for (const campCible of [adv, cote]) {
         const victime = duel[campCible].creatures.find((entite) => entite.id === cibleId);
         if (!victime || victime.id === sauf) continue;
+        if ((effet.adversaireSeulement && campCible === cote)
+          || !cibleActivationRespecteRestrictions(victime, effet)) return;
         if (rpgEstProtegee(victime, sourceElement) || rpgEstProtegeeDesSorts(victime, sourceElement, sourceType)) return;
         // `coutMax` (le Père des corbeaux) et `coutMin` (Susanoo) : la cible
         // doit respecter le seuil de coût déclaré — sinon elle est illégale.
@@ -6088,7 +6194,27 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
       if (!nombre || duel.moba?.winner) return;
       const source = duel[cote].creatures.find((entite) => entite.id === sauf);
       let crees = 0;
-      if (effet.prioriteGaucheDroite) {
+      if (placementRetourHumain(duel, cote)) {
+        if (duel.moba) for (const camp of ['joueur', 'sorcier']) {
+          const vivants = new Set(duel[camp].creatures.map(e => e.id));
+          for (const voie of duel.moba.lanes) for (const id of [...voie.slots[camp]])
+            if (id && !vivants.has(id)) mobaRetirer(duel.moba, camp, id);
+        }
+        const sourceLane = options?.mobaLane ?? source?.mobaLane ?? options?.mobaPlacementJeton?.laneId;
+        const voies = duel.moba ? duel.moba.lanes.filter(v => mobaVoieJouable(duel.moba, cote, v.id)
+          && (effet.prioriteGaucheDroite || (sourceLane && (v.id === sourceLane || mobaPartageVoie(duel.moba, v.id, sourceLane)))))
+          .map(v => v.id) : undefined;
+        const enAttente = [duel.renfortChoixEnAttente, duel.mobaRechercheEnAttente, ...(duel.renfortsChoixFiles ?? [])]
+          .filter(a => a?.cote === cote && a.placementRetour).length;
+        const libres = casesPlacementRetour(duel, cote, { entite: { carteId: modele.id }, ...(voies ? { voies } : {}) }).length;
+        for (let i = 0; i < Math.min(nombre, Math.max(0, libres - enAttente)); i++) {
+          const jeton = creerEntiteCreature(modele, duel);
+          if (effet.ephemere) jeton.detruireFinDuTour = true;
+          if (demanderPlacementRetour(duel, cote, jeton, { type: 'jeton', sourceCarteId,
+            ...(options?.armeAttacher ? { armeAttacher: options.armeAttacher } : {}),
+            ...(voies ? { voies } : {}) })) crees++;
+        }
+      } else if (effet.prioriteGaucheDroite) {
         // Priorité aux deux côtés, puis aux autres cases légales disponibles.
         // Aucun déplacement ni écrasement des créatures présentes.
         const maximum = duel.moba ? 5 : champMax(duel);
@@ -7446,8 +7572,8 @@ function exilerPourFinDeTour(duel, cote, entite, sourceCarteId) {
   if (duel.moba && (!voie || !mobaVoieJouable(duel.moba, cote, voie.id) || slot < 0)) return;
   if (!exilerEntite(duel, cote, entite, sourceCarteId)) return;
   if (duel.moba) mobaRetirer(duel.moba, cote, entite.id);
-  if (!entite.jeton) (duel.retoursExilFinTour ??= []).push({ cote, carteId: entite.carteId,
-    ...(voie ? { mobaLane: voie.id, mobaSlot: slot, exilEntityId: entite.id } : {}) });
+  if (!entite.jeton) (duel.retoursExilFinTour ??= []).push({ cote, carteId: entite.carteId, exilEntityId: entite.id,
+    ...(voie ? { mobaLane: voie.id, mobaSlot: slot } : {}) });
 }
 
 function resoudreExilsFinTour(duel, retours) {
@@ -7481,6 +7607,8 @@ function resoudreExilsFinTour(duel, retours) {
       effet: { type: 'site', recompense: carte.site?.recompense ?? null },
     };
     if (voie) entite.mobaLane = mobaVoieCombat(duel.moba, retour.cote, voie.id);
+    if (demanderPlacementRetour(duel, retour.cote, entite, { type: 'retour-exil', origineZone: 'exil',
+      exilEntityId: retour.exilEntityId, ...(voie ? { voies: [voie.id] } : {}) })) return;
     camp.creatures.push(entite);
     if (voie) {
       const offset = { left: 0, center: 2, right: 3 }[voie.id];
@@ -9593,9 +9721,13 @@ export function rpgJouerArme(duel, cote, carteId, cibleId = null, options = {}) 
       jeton: carte.armeVivante.jeton,
       nombre: Math.max(1, Math.floor(Number(carte.armeVivante.nombre) || 1)),
     }, null, null, cardColors(carte), null, carte.id, null,
-    duel.moba ? { mobaPlacementJeton: options.mobaPlacementArme } : null);
+    { armeAttacher: carte.id, ...(duel.moba ? { mobaPlacementJeton: options.mobaPlacementArme } : {}) });
     cible = camp.creatures.find((entite) => !avant.has(entite.id)) ?? null;
-    if (!cible) return { ok: false, raison: 'cible' };
+    if (!cible) {
+      const enAttente = [duel.renfortChoixEnAttente, duel.mobaRechercheEnAttente, ...(duel.renfortsChoixFiles ?? [])]
+        .some(a => a?.cote === cote && a.placementRetour?.armeAttacher === carte.id);
+      return enAttente ? { ok: true, placementEnAttente: true } : { ok: false, raison: 'cible' };
+    }
     // L'arrivée du porteur ne passe pas par rpgJouerCreature : elle doit
     // néanmoins appliquer toutes les auras et résonances déjà présentes.
     rafraichirAuras(duel);
@@ -11849,11 +11981,11 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
     // Contre-attaque, elle, a déjà sa riposte (`riposteDeContreAttaque`) : on ne
     // la fait pas frapper deux fois pour le même coup.
     const duelDeTireursCibles = ciblee && Boolean(cible.coupRapide) && !cible.contreAttaque;
-    // Ce qui fait riposter la cible : le duel de mêlée, l'échange de tirs, ou
-    // deux Attaques ciblées qui se croisent — sauf face à une frappe de
-    // l'ombre, qui ne laisse aucun coup en retour.
+    // La cible conserve son attaque de défense même face à une Attaque ciblée.
+    // Seule Infiltration peut supprimer cette réponse ; Contre-attaque garde
+    // sa riposte dédiée pour éviter de frapper deux fois.
     const riposte = !sansReponse
-      && (auContact || echangeDeTireurs || duelDeTireursCibles);
+      && (auContact || echangeDeTireurs || duelDeTireursCibles || (ciblee && !cible.contreAttaque));
     // En MOBA, une attaque normale contre une créature est l'unique duel :
     // la cible y déclenche ses effets « au blocage », sans phase de blocage
     // séparée. Les deux capacités frappent ensemble AVANT l'échange normal.
@@ -12397,6 +12529,9 @@ function resoudreRetoursProgrammes(duel, retours) {
       duel.log.push(`${carte.name} renaît et revient en jeu.`);
     }
     if (voie) entite.mobaLane = voie.id;
+    if (demanderPlacementRetour(duel, cote, entite, { type: retour.tenacite ? 'tenacite' : 'retour',
+      origineZone: 'cimetiere', cimetiere: true, programme: true, tenacite: Boolean(retour.tenacite),
+      ...(voie ? { voies: [voie.id] } : {}) })) return;
     camp.creatures.push(entite);
     const offsetVoie = voie ? { left: 0, center: 2, right: 3 }[voie.id] : null;
     placerDansEmplacement(duel, cote, entite, voie ? offsetVoie + slotVoie : null);

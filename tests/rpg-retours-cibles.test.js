@@ -1,9 +1,17 @@
+import { placerRetoursEnAttente } from './helpers/rpgPlacementRetour.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rpgFinDeTour, rpgBlesserCreature, rpgConsommerArriveesCreature } from '../src/games/rpgDuel.js';
-import { rpgMobaNouveauDuel, rpgMobaMulligan, rpgMobaJouerCreature, rpgMobaResoudreArrivee, rpgMobaPlacementCoherent, rpgMobaTerminerTour, rpgMobaPasserFinDeTour } from '../src/games/rpgMobaLocal.js';
+import { rpgFinDeTour as finirMoteur, rpgBlesserCreature, rpgConsommerArriveesCreature } from '../src/games/rpgDuel.js';
+import { rpgMobaNouveauDuel, rpgMobaMulligan, rpgMobaJouerCreature, rpgMobaResoudreArrivee as resoudreArriveeMoteur, rpgMobaPlacementCoherent, rpgMobaTerminerTour, rpgMobaPasserFinDeTour } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaChoisirArriveeIA } from '../src/games/rpgMobaAI.js';
 import { mobaInfliger, mobaVoie } from '../src/games/rpgMoba.js';
+
+function rpgFinDeTour(duel) {
+  const r = finirMoteur(duel); placerRetoursEnAttente(duel); return r;
+}
+function rpgMobaResoudreArrivee(duel, ...args) {
+  const r = resoudreArriveeMoteur(duel, ...args); placerRetoursEnAttente(duel); return r;
+}
 
 function partie() {
   const deck = Array(20).fill('ashigaru-des-braises');
@@ -33,7 +41,8 @@ function terminer(duel, cote) {
   assert.ok(fin.reponse);
   const passage = rpgMobaPasserFinDeTour(duel, fin.reponse);
   assert.equal(passage.ok, true, passage.raison);
-  return passage;
+  placerRetoursEnAttente(duel);
+  return { ...passage, arriveeEnAttente: Boolean(duel.arriveeEnAttente) };
 }
 
 test('Ténacité : la créature revient, attend la cible choisie et termine le début du tour une seule fois', () => {
