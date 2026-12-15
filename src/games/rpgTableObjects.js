@@ -1128,6 +1128,9 @@ function buildVikingHouse(env, { jarl = false } = {}) {
     group.add(puff);
     smoke.push(puff);
   }
+  // La géométrie des poutres et du socle descend légèrement sous le plan z=0.
+  // Relever le groupe aligne le dessous du socle avec la surface de la table.
+  group.position.z += 0.065;
   group.userData = { kind: jarl ? 'halle-jarl-3d' : 'maison-longue-viking-3d', extent: length + 0.38, smoke };
   return group;
 }
