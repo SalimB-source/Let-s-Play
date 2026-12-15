@@ -60,14 +60,20 @@ export function buildTableGeometry(width, height) {
 }
 
 /**
- * Relief topographique du plateau des Abysses. La zone centrale reste basse
- * pour les cartes. Les récifs et les bancs rocheux montent sur les bordures,
- * avec un détail fin tiré de la carte 4K réduite.
+ * Terrain autonome des Abysses. Aucune image n'est projetée sur cette surface :
+ * le centre reste une cuvette de jeu stable, tandis que les bordures forment
+ * des falaises, des récifs et des crêtes rocheuses en volume.
  */
 export function buildAbyssTerrainGeometry(width, height, heightMap = null) {
   const segmentsX = 180, segmentsY = 120;
   const geometry = new THREE.PlaneGeometry(width, height, segmentsX, segmentsY);
   const positions = geometry.attributes.position;
+  const colors = new Float32Array(positions.count * 3);
+  const deep = new THREE.Color('#082b38');
+  const reef = new THREE.Color('#174b55');
+  const stone = new THREE.Color('#52777a');
+  const crest = new THREE.Color('#a1c5b6');
+  const glow = new THREE.Color('#52f5d4');
   const sample = (u, v) => {
     if (!heightMap?.data || !heightMap.width || !heightMap.height) return 0.5;
     const x = Math.min(heightMap.width - 1, Math.max(0, Math.round(u * (heightMap.width - 1))));
@@ -78,21 +84,31 @@ export function buildAbyssTerrainGeometry(width, height, heightMap = null) {
     const x = positions.getX(i), y = positions.getY(i);
     const u = x / width + 0.5, v = y / height + 0.5;
     const edge = Math.max(Math.abs(u - 0.5), Math.abs(v - 0.5)) * 2;
-    const shelf = smoothstep(0.48, 0.82, edge);
-    const reef = Math.sin(u * 31 + Math.cos(v * 17) * 1.4) * Math.cos(v * 25 - u * 11);
-    const ridges = Math.max(0, reef) ** 1.7;
-    const spurs = Math.max(
-      Math.exp(-(((u - 0.08) / 0.17) ** 2 + ((v - 0.12) / 0.24) ** 2)),
-      Math.exp(-(((u - 0.92) / 0.17) ** 2 + ((v - 0.84) / 0.24) ** 2)),
-      Math.exp(-(((u - 0.08) / 0.17) ** 2 + ((v - 0.88) / 0.2) ** 2)),
-      Math.exp(-(((u - 0.92) / 0.17) ** 2 + ((v - 0.12) / 0.2) ** 2)),
+    const shelf = smoothstep(0.48, 0.7, edge);
+    const broad = Math.sin(u * 17 + Math.cos(v * 11) * 2.1) * Math.cos(v * 19 - u * 8);
+    const sharp = Math.sin(u * 43 + v * 13) * Math.cos(v * 37 - u * 21);
+    const ridges = Math.max(0, broad * 0.65 + sharp * 0.35);
+    const spur = Math.max(
+      Math.exp(-(((u - 0.08) / 0.16) ** 2 + ((v - 0.13) / 0.22) ** 2)),
+      Math.exp(-(((u - 0.92) / 0.16) ** 2 + ((v - 0.84) / 0.22) ** 2)),
+      Math.exp(-(((u - 0.08) / 0.16) ** 2 + ((v - 0.87) / 0.2) ** 2)),
+      Math.exp(-(((u - 0.92) / 0.16) ** 2 + ((v - 0.13) / 0.2) ** 2)),
     );
-    // La luminance conserve son signe : les zones claires montent, les zones sombres creusent.
-    // Le masque de bord protège le centre où les cartes sont posées.
     const detail = sample(u, v) - 0.5;
-    const terrain = shelf * (0.055 + ridges * 0.17 + spurs * 0.19 + detail * 0.1);
-    positions.setZ(i, rimHeight(x, y, width, height) + terrain);
+    const heightValue = shelf * (0.12 + Math.max(0, ridges) ** 1.25 * 0.42 + spur * 0.68 + detail * 0.18);
+    positions.setZ(i, rimHeight(x, y, width, height) + heightValue);
+
+    const altitude = Math.min(1, Math.max(0, heightValue / 1.05));
+    const color = deep.clone().lerp(reef, smoothstep(0.02, 0.3, altitude))
+      .lerp(stone, smoothstep(0.24, 0.72, altitude))
+      .lerp(crest, smoothstep(0.68, 1, altitude));
+    const fissure = Math.pow(Math.max(0, Math.sin(u * 61 + Math.sin(v * 29) * 2) * Math.cos(v * 57 - u * 17)), 18);
+    color.lerp(glow, fissure * shelf * 0.9);
+    colors[i * 3] = color.r;
+    colors[i * 3 + 1] = color.g;
+    colors[i * 3 + 2] = color.b;
   }
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
   return geometry;
@@ -377,9 +393,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
 
     const height = visibleHeight() * OVERSCAN, width = height * size.aspect;
     table.geometry.dispose();
-    table.geometry = plateauId === 'abysses-phosphorescentes'
-      ? buildAbyssTerrainGeometry(width, height, table.userData.reliefPixels)
-      : buildTableGeometry(width, height);
+    table.geometry = hasTerrainRelief ? buildAbyssTerrainGeometry(width, height) : buildTableGeometry(width, height);
     const cover = coverTransform(size.aspect, imageAspect, theme.paintZoom);
     plane = { width, height, cover };
     key.castShadow = current.shadows && (theme.objets.length > 0 || hasTerrainRelief);
@@ -493,20 +507,16 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
       scene.add(lamp);
     });
 
-    loadImage(imageUrl).then((image) => {
+    const finishTable = () => {
       if (disposed || failed) return;
-      const paintings = preparePaintings(image, budget(), renderer.capabilities.maxTextureSize);
-      imageAspect = paintings.aspect;
-      const anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-      paintTexture = new THREE.CanvasTexture(paintings.paint);
-      paintTexture.colorSpace = THREE.SRGBColorSpace;
-      paintTexture.anisotropy = anisotropy;
-      reliefTexture = new THREE.CanvasTexture(paintings.relief);
-      tableMaterial = new THREE.MeshStandardMaterial({
-        map: paintTexture, bumpMap: reliefTexture, bumpScale: 2.2 * theme.relief, roughness: theme.roughness, metalness: 0,
-      });
+      if (hasTerrainRelief) {
+        // Surface minérale entièrement générée en géométrie et couleurs de sommets.
+        tableMaterial = new THREE.MeshStandardMaterial({
+          vertexColors: true, roughness: 0.92, metalness: 0.08,
+          emissive: '#073b43', emissiveIntensity: 0.42,
+        });
+      }
       table = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), tableMaterial);
-      table.userData.reliefPixels = paintings.reliefPixels;
       table.castShadow = hasTerrainRelief;
       table.receiveShadow = true;
       scene.add(table);
@@ -523,7 +533,27 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
       }
       resize();
       resume();
-    }).catch(unavailable);
+    };
+
+    if (hasTerrainRelief) {
+      imageAspect = 1.5;
+      finishTable();
+    } else {
+      loadImage(imageUrl).then((image) => {
+        if (disposed || failed) return;
+        const paintings = preparePaintings(image, budget(), renderer.capabilities.maxTextureSize);
+        imageAspect = paintings.aspect;
+        const anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+        paintTexture = new THREE.CanvasTexture(paintings.paint);
+        paintTexture.colorSpace = THREE.SRGBColorSpace;
+        paintTexture.anisotropy = anisotropy;
+        reliefTexture = new THREE.CanvasTexture(paintings.relief);
+        tableMaterial = new THREE.MeshStandardMaterial({
+          map: paintTexture, bumpMap: reliefTexture, bumpScale: 2.2 * theme.relief, roughness: theme.roughness, metalness: 0,
+        });
+        finishTable();
+      }).catch(unavailable);
+    }
     return {
       dispose,
       /** Suspend la boucle (glisser de carte, vol de carte) sans libérer le contexte. */
