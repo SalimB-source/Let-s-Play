@@ -176,7 +176,7 @@ test('le budget de rendu borne les pixels, la cadence et les particules', () => 
   assert.ok(huge.pixelRatio >= 0.5);
 });
 
-test('la carte de relief des Abysses module le terrain sans déformer le centre', () => {
+test('les données de relief facultatives modulent les récifs sans toucher au centre', () => {
   const width = 10, height = 6;
   const makeMap = (tone) => {
     const data = new Uint8ClampedArray(64 * 48 * 4);
@@ -205,7 +205,7 @@ test('la carte de relief des Abysses module le terrain sans déformer le centre'
   }
 });
 
-test('les Abysses utilisent un vrai relief topographique, avec un centre jouable', () => {
+test('les Abysses disposent d’un terrain autonome coloré, avec des falaises et un centre jouable', () => {
   const width = 10, height = 6;
   const data = new Uint8ClampedArray(64 * 48 * 4);
   for (let i = 0; i < data.length; i += 4) data[i] = data[i + 1] = data[i + 2] = 180;
@@ -221,7 +221,8 @@ test('les Abysses utilisent un vrai relief topographique, avec un centre jouable
       if (edge > 0.82) { maximum = Math.max(maximum, z); edgeSamples += 1; }
     }
     assert.ok(edgeSamples > 1000, 'maillage dense sur les récifs');
-    assert.ok(maximum > centre + 0.18, 'les bordures forment de vrais bancs rocheux');
+    assert.ok(geometry.attributes.color, 'le terrain possède ses propres couleurs, sans texture peinte');
+    assert.ok(maximum > centre + 0.65, 'les bordures forment des falaises nettement plus hautes que le centre');
     assert.ok(geometry.attributes.normal.array.every(Number.isFinite));
     assert.ok(geometry.attributes.position.count > 20000, 'densité suffisante pour les reliefs');
   } finally { geometry.dispose(); }
