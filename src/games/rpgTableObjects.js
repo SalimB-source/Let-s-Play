@@ -1071,6 +1071,8 @@ function buildVikingHouse(env, { jarl = false } = {}) {
       new THREE.MeshBasicMaterial({ color: '#dce7ed', transparent: true, opacity: 0.28 - i * 0.045, depthWrite: false }),
     );
     puff.name = 'fumee';
+    puff.castShadow = false;
+    puff.receiveShadow = false;
     puff.position.set(chimneyX + i * 0.035, length * 0.23 + i * 0.1, wallHeight + 0.82 + i * 0.1);
     puff.userData.baseX = puff.position.x;
     group.add(puff);
