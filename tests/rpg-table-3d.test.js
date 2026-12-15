@@ -125,7 +125,7 @@ test('les ambiances sont distinctes et leurs réglages restent dans les bornes',
     assert.ok(motes.opacity > 0 && motes.opacity <= 0.9);
     if (theme.overlay) {
       assert.ok(['ombre', 'caustiques', 'nuages'].includes(theme.overlay.kind));
-      assert.ok(theme.overlay.opacity > 0 && theme.overlay.opacity <= 0.25, `${id} : un voile qui ne gêne pas les textes`);
+      assert.ok(theme.overlay.opacity > 0 && theme.overlay.opacity <= (theme.overlay.kind === 'nuages' ? 0.4 : 0.25), `${id} : opacité adaptée au type de voile`);
     }
     signatures.add(JSON.stringify([theme.key, theme.lights.length, motes.color, motes.vx, motes.vy, theme.overlay?.kind]));
   }
@@ -267,7 +267,14 @@ test('la table est plate au centre, relevée au bord, avec des normales valides'
 test('les bruits de nuages et de caustiques sont locaux, raccordables et utiles', () => {
   const viking = tableSceneTheme('village-viking');
   assert.equal(viking.overlay.kind, 'nuages', 'le village viking utilise les ombres de nuages dédiées');
-  assert.ok(viking.overlay.opacity >= 0.22 && viking.overlay.opacity <= 0.25, 'ombres renforcées et visibles sans masquer la peinture');
+  assert.ok(viking.overlay.opacity >= 0.35 && viking.overlay.opacity <= 0.4, 'ombres de nuages assez contrastées pour être visibles');
+  const cloudTexture = tileableNoise('nuages');
+  try {
+    const { data } = cloudTexture.image;
+    let total = 0;
+    for (let i = 0; i < data.length; i += 4) total += data[i];
+    assert.ok(total / (data.length / 4) > 55, 'les masses nuageuses couvrent une part visible du plateau');
+  } finally { cloudTexture.dispose(); }
   for (const kind of ['ombre', 'caustiques', 'nuages']) {
     const texture = tileableNoise(kind);
     try {
