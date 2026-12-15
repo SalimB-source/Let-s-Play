@@ -981,7 +981,7 @@ function buildBiomeRelief(env, kind) {
   } else if (kind === 'cristaux-relief') {
     for(let i=0;i<5;i++){
       const h=0.45+(i%3)*0.2, x=(i-2)*0.3;
-      const shard=add(new THREE.ConeGeometry(0.16,h,6),crystal,x,0,h/2,1,0.8,1,'cristal');
+      const shard=add(new THREE.ConeGeometry(0.16,h,14),crystal,x,0,h/2,1,0.8,1,'cristal');
       shard.rotation.x=Math.PI/2; shard.rotation.z=(i-2)*0.12;
     }
   } else {

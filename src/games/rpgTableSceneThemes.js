@@ -325,7 +325,7 @@ const TABLE_SCENE_THEMES = {
     // Premier plateau pilote : reliefs verticaux sur la bordure nord.
     // La peinture reste intacte ; la glace centrale et l'anneau de jeu restent libres.
     reliefs: [
-      { kind: 'chaine-montagne', u: 0.5, v: 0.035, size: 0.34, angle: 0 },
+      { kind: 'chaine-montagne', u: 0.5, v: 0.035, size: 0.25, angle: 0 },
       { kind: 'foret-sapins-3d', u: 0.19, v: 0.075, size: 0.2, angle: 0 },
       { kind: 'foret-sapins-3d', u: 0.82, v: 0.075, size: 0.2, angle: 0 },
     ],
