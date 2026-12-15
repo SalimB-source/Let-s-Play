@@ -145,9 +145,8 @@ const TABLE_SCENE_THEMES = {
   }),
   // Le village viking : vu strictement de dessus, place élargie, sous la neige qui tombe, la grande
   // place dégagée au milieu et les deux braseros enflammés en bas à droite.
-  // Aucun objet 3D : la halle du Jarl, les maisons longues, les boucliers
-  // ronds, les stèles runiques, les tonneaux, la corde et les sapins sont
-  // peints aux bords de la place.
+  // Les maisons longues et la halle du Jarl prennent du volume en 3D.
+  // Les autres accessoires restent peints, et la place centrale reste libre.
   'village-viking': theme({
     ambient: '#f2f7ff', key: '#e5f1ff', keyIntensity: 0.52, keyDirection: [-0.5, 0.7, 1], relief: 1.15, roughness: 0.78,
     lights: [
@@ -341,7 +340,15 @@ const TABLE_RELIEFS = Object.freeze({
   'erg-du-sahara': [{kind:'dunes-relief',u:0.18,v:0.08,size:0.22,angle:0},{kind:'dunes-relief',u:0.82,v:0.08,size:0.22,angle:0},{kind:'rochers-relief',u:0.5,v:0.93,size:0.14,angle:0}],
   'caravane-de-gourara': [{kind:'dunes-relief',u:0.16,v:0.08,size:0.2,angle:0},{kind:'palmiers-relief',u:0.84,v:0.08,size:0.18,angle:0}],
   'place-du-souk': [{kind:'colonnes-relief',u:0.1,v:0.12,size:0.16,angle:0},{kind:'colonnes-relief',u:0.9,v:0.12,size:0.16,angle:0}],
-  'village-viking': [{kind:'foret-sapins-3d',u:0.16,v:0.08,size:0.19,angle:0},{kind:'foret-sapins-3d',u:0.84,v:0.08,size:0.19,angle:0},{kind:'chaine-montagne',u:0.5,v:0.04,size:0.2,angle:0}],
+  'village-viking': [
+    {kind:'halle-jarl-3d',u:0.5,v:0.105,size:0.235,angle:90},
+    {kind:'maison-longue-viking-3d',u:0.16,v:0.19,size:0.205,angle:90},
+    {kind:'maison-longue-viking-3d',u:0.84,v:0.19,size:0.205,angle:90},
+    {kind:'maison-longue-viking-3d',u:0.5,v:0.895,size:0.205,angle:270},
+    {kind:'foret-sapins-3d',u:0.16,v:0.08,size:0.15,angle:0},
+    {kind:'foret-sapins-3d',u:0.84,v:0.08,size:0.15,angle:0},
+    {kind:'chaine-montagne',u:0.5,v:0.04,size:0.16,angle:0},
+  ],
   'champ-de-bataille-viking': [{kind:'chaine-montagne',u:0.5,v:0.04,size:0.23,angle:0},{kind:'rochers-relief',u:0.16,v:0.08,size:0.15,angle:0},{kind:'rochers-relief',u:0.84,v:0.08,size:0.15,angle:0}],
   'ruines-de-tipaza': [{kind:'ruines-relief',u:0.14,v:0.08,size:0.2,angle:0},{kind:'colonnes-relief',u:0.86,v:0.08,size:0.18,angle:0}],
   'cour-de-l-empereur': [{kind:'rochers-relief',u:0.14,v:0.08,size:0.14,angle:0},{kind:'foret-sapins-3d',u:0.86,v:0.08,size:0.15,angle:0}],
