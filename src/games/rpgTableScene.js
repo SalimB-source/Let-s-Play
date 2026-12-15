@@ -235,15 +235,42 @@ export function tileableNoise(kind) {
     const u = x / size, v = y / size;
     let value;
     if (kind === 'nuages') {
-      // Trois échelles périodiques forment des masses nuageuses larges et irrégulières.
-      const broad = Math.sin(Math.PI * 2 * (2 * u + v) + 0.3)
-        + Math.sin(Math.PI * 2 * (-u + 2 * v) + 1.9);
-      const medium = Math.sin(Math.PI * 2 * (4 * u - 3 * v) + 4.4)
-        + Math.sin(Math.PI * 2 * (3 * u + 5 * v) + 2.6);
-      const detail = Math.sin(Math.PI * 2 * (7 * u + 4 * v) + 0.7)
-        + Math.sin(Math.PI * 2 * (-5 * u + 6 * v) + 2.2);
-      const cloudField = (broad * 0.55 + medium * 0.28 + detail * 0.17) / 2;
-      value = smoothstep(0.44, 0.7, cloudField * 0.5 + 0.5);
+      // Des cellules nuageuses de tailles et d'orientations différentes.
+      // La distance torique garantit un raccord parfait quand la texture défile.
+      const clouds = [
+        [0.08, 0.17, 0.19, 0.095, -0.35],
+        [0.37, 0.08, 0.12, 0.075, 0.55],
+        [0.72, 0.15, 0.22, 0.105, -0.2],
+        [0.94, 0.39, 0.13, 0.19, 0.72],
+        [0.18, 0.52, 0.105, 0.17, 0.25],
+        [0.49, 0.43, 0.2, 0.105, -0.65],
+        [0.78, 0.62, 0.12, 0.085, 0.4],
+        [0.06, 0.86, 0.2, 0.1, 0.7],
+        [0.39, 0.91, 0.14, 0.075, -0.4],
+        [0.69, 0.91, 0.23, 0.105, 0.15],
+        [0.96, 0.82, 0.1, 0.16, -0.55],
+      ];
+      let cloudMass = 0;
+      for (const [cx, cy, rx, ry, angle] of clouds) {
+        let dx = Math.abs(u - cx), dy = Math.abs(v - cy);
+        dx = Math.min(dx, 1 - dx);
+        dy = Math.min(dy, 1 - dy);
+        const ca = Math.cos(angle), sa = Math.sin(angle);
+        const px = (dx * ca - dy * sa) / rx;
+        const py = (dx * sa + dy * ca) / ry;
+        const radius = Math.hypot(px, py);
+        const lobes = 1 + 0.12 * Math.sin(Math.atan2(py, px) * 3 + cx * 17)
+          + 0.07 * Math.sin(Math.atan2(py, px) * 5 + cy * 21);
+        const mass = 1 - smoothstep(0.68, 1.28, radius / lobes);
+        cloudMass = Math.max(cloudMass, mass);
+      }
+      // Brume secondaire pour éviter des contours trop réguliers ou des ovales.
+      const wisps = (
+        Math.sin(Math.PI * 2 * (3 * u + 2 * v) + 0.8)
+        + Math.sin(Math.PI * 2 * (-2 * u + 5 * v) + 2.4)
+        + Math.sin(Math.PI * 2 * (6 * u - 3 * v) + 1.1)
+      ) / 3;
+      value = smoothstep(0.12, 0.82, cloudMass * 0.82 + (wisps * 0.5 + 0.5) * 0.18);
     } else {
       let sum = 0;
       for (const [k, m, phase] of waves) sum += Math.sin(Math.PI * 2 * (k * u + m * v) + phase);
