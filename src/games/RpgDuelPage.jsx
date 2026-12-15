@@ -10993,7 +10993,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     // Début de tour : le rail allume la phase le temps de la pioche.
     setDebutVisible(true);
     later(() => setDebutVisible(false), 800);
-    animerModificationsChamp(champAvantFinDeTour, [], debutJournalDestructions);
+    animerModificationsChamp(champAvantFinDeTour, [], debutJournalDestructions, [], [], false, null, true);
     annoncerEchosRetombes(echosAvantRetour);
     return joueurToucheDepuis(instantane);
   };
@@ -11089,7 +11089,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     return instantane;
   };
 
-  const animerModificationsChamp = (avant, attaquantsIds = [], debutJournalDestructions = null, entitesRenvoyees = [], entitesDejaAnimees = [], contactOrbe = false, blessuresOrbe = null) => {
+  const animerModificationsChamp = (avant, attaquantsIds = [], debutJournalDestructions = null, entitesRenvoyees = [], entitesDejaAnimees = [], contactOrbe = false, blessuresOrbe = null, autoriserEvolution = false) => {
     // En PvP le nouvel état vient d'être posé dans la ref, avant le rendu React.
     const duel = duelRef.current;
     if (!duel) return;
@@ -11106,7 +11106,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         return true;
       },
       () => animerModificationsChamp(avant, attaquantsIds, debutJournalDestructions, entitesRenvoyees, entitesDejaAnimees, true,
-        blessuresPourOrbe),
+        blessuresPourOrbe, autoriserEvolution),
     )) return;
     // Le Maître frappe à chaque arrivée réelle, y compris sa renaissance par
     // Tenacité. Comparer les identifiants d'entité couvre ces retours sans
@@ -11558,7 +11558,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       const niveauEvolutionApres = Number(apres.niveauEvolution) || 1;
       // Une évolution est un vrai passage de niveau, jusqu'au niveau 3 inclus.
       // Une fois celui-ci atteint, les tours suivants ne rejouent plus la scène.
-      if (rpgTransitionEvolutionAnimee(niveauEvolutionAvant, niveauEvolutionApres)) {
+      if (autoriserEvolution && duel.tour === 'joueur' && entite.camp === 'joueur'
+        && rpgTransitionEvolutionAnimee(niveauEvolutionAvant, niveauEvolutionApres)) {
         evoluees.push({
           entityId: entite.entityId,
           niveauAvant: niveauEvolutionAvant,
