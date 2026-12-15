@@ -233,6 +233,60 @@ function preparePaintings(image, budget, maxTextureSize) {
 }
 
 /**
+ * Éperons rocheux et cristaux des bordures. Ces volumes sont de vrais meshes
+ * indépendants du sol, et laissent le couloir central libre pour les cartes.
+ */
+function createAbyssFormations(width, height) {
+  const group = new THREE.Group();
+  const rockMaterial = new THREE.MeshStandardMaterial({ color: '#315b61', roughness: 0.96, flatShading: true });
+  const darkMaterial = new THREE.MeshStandardMaterial({ color: '#163f4a', roughness: 0.9, flatShading: true });
+  const crystalMaterial = new THREE.MeshStandardMaterial({
+    color: '#55f4d5', emissive: '#16b99e', emissiveIntensity: 1.25,
+    roughness: 0.24, metalness: 0.12, transparent: true, opacity: 0.9,
+  });
+  const clusters = [
+    [-0.43, 0.39, 1.0], [-0.2, 0.47, 0.72], [0.22, 0.47, 0.82], [0.43, 0.38, 1.05],
+    [-0.46, -0.38, 0.9], [-0.22, -0.47, 0.72], [0.2, -0.47, 0.78], [0.46, -0.36, 0.95],
+  ];
+  clusters.forEach(([u, v, scale], index) => {
+    const cluster = new THREE.Group();
+    const baseX = u * width, baseY = v * height;
+    const count = index % 2 ? 3 : 4;
+    for (let i = 0; i < count; i += 1) {
+      const radius = (0.11 + ((i * 7 + index * 3) % 5) * 0.018) * scale;
+      const tall = (0.42 + ((i * 5 + index) % 4) * 0.16) * scale;
+      const rock = new THREE.Mesh(new THREE.ConeGeometry(radius, tall, 5 + (i % 2)), i % 2 ? rockMaterial : darkMaterial);
+      rock.rotation.x = Math.PI / 2;
+      rock.rotation.z = (i * 1.7 + index) * 0.4;
+      rock.position.set((i - (count - 1) / 2) * 0.13, Math.sin(i * 2 + index) * 0.1, tall * 0.42);
+      rock.castShadow = true;
+      rock.receiveShadow = true;
+      cluster.add(rock);
+    }
+    if (index % 2 === 0) {
+      const crystal = new THREE.Mesh(new THREE.ConeGeometry(0.075 * scale, 0.48 * scale, 5), crystalMaterial);
+      crystal.rotation.x = Math.PI / 2;
+      crystal.rotation.z = index * 0.7;
+      crystal.position.set(0.08, -0.08, 0.25 * scale);
+      crystal.castShadow = true;
+      cluster.add(crystal);
+    }
+    cluster.position.set(baseX, baseY, 0.02);
+    group.add(cluster);
+  });
+  group.userData.sharedMaterials = [rockMaterial, darkMaterial, crystalMaterial];
+  return group;
+}
+
+function disposeAbyssFormations(group) {
+  if (!group) return;
+  group.traverse((child) => {
+    if (child.isMesh) child.geometry.dispose();
+  });
+  group.userData.sharedMaterials?.forEach((material) => material.dispose());
+}
+
+/**
  * Le cycle de vie appartient à la vue React : `dispose()` coupe observateurs,
  * écouteurs, RAF, géométries, textures, matériaux ET contexte WebGL.
  * Un contexte perdu ou une peinture absente rendent aussitôt la main au fond CSS.
@@ -240,7 +294,7 @@ function preparePaintings(image, budget, maxTextureSize) {
 export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = false, onReady = () => {}, onUnavailable = () => {} }) {
   const theme = tableSceneTheme(plateauId);
   const hasTerrainRelief = plateauId === 'abysses-phosphorescentes';
-  let renderer, table, tableMaterial, overlay, particles, sprite, noise, envTexture;
+  let renderer, table, tableMaterial, overlay, particles, sprite, noise, envTexture, abyssFormations;
   let objects = [];
   let plane = { width: 1, height: 1, cover: null };
   let paintTexture, reliefTexture, imageAspect = 1.5;
@@ -266,6 +320,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
       part?.material.dispose();
     }
     clearObjects();
+    disposeAbyssFormations(abyssFormations);
     for (const texture of [paintTexture, reliefTexture, sprite, noise, envTexture]) texture?.dispose();
     scene.clear();
     if (renderer) {
@@ -394,6 +449,11 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     const height = visibleHeight() * OVERSCAN, width = height * size.aspect;
     table.geometry.dispose();
     table.geometry = hasTerrainRelief ? buildAbyssTerrainGeometry(width, height) : buildTableGeometry(width, height);
+    if (hasTerrainRelief) {
+      disposeAbyssFormations(abyssFormations);
+      abyssFormations = createAbyssFormations(width, height);
+      scene.add(abyssFormations);
+    }
     const cover = coverTransform(size.aspect, imageAspect, theme.paintZoom);
     plane = { width, height, cover };
     key.castShadow = current.shadows && (theme.objets.length > 0 || hasTerrainRelief);
