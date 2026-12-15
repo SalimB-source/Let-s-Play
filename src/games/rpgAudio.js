@@ -58,6 +58,9 @@ const DOSE_SURVOL = 0.05;
  */
 export const DOSE_PIECE_OR = 0.32;
 
+/** La touche de machine à écrire revient souvent : chaque frappe reste douce. */
+export const DOSE_MACHINE_A_ECRIRE = 0.14;
+
 export function clampRpgVolume(value) {
   const num = Number(value);
   if (!Number.isFinite(num)) return 1;
@@ -93,6 +96,7 @@ const ECHANTILLONS_FICHIERS = Object.freeze([
   ['block_impact', new URL('./assets/block-impact.mp3', import.meta.url), 'blockImpactAudio'],
   ['destruction_hit', new URL('./assets/destruction-hit.mp3', import.meta.url), 'destructionHitAudio'],
   ['page_turn', new URL('./assets/page-turn.mp3', import.meta.url), 'pageTurnAudio'],
+  ['typewriter_key', new URL('./assets/typewriter-key.wav', import.meta.url), 'typewriterKeyAudio'],
   ['victoire', new URL('./assets/viking-warrior-battle-cry-with-horn.mp3', import.meta.url), 'victoryCryAudio'],
   ['furie_viking', new URL('./assets/furie-viking.mp3', import.meta.url), 'furieVikingAudio'],
   ['furie_viking_femelle', new URL('./assets/furie-viking-femelle.mp3', import.meta.url), 'furieVikingFemelleAudio'],
@@ -197,9 +201,9 @@ export const RPG_FREEZE_IMPACT_SFX = 'freeze_impact';
  * Le catalogue du duel : un événement `sample` par nom jouable. Chaque entrée
  * documente la durée du fichier et sa **dose** — le facteur appliqué au gain
  * mesuré du fichier (`rpgNiveauxSons.js`). Presque toutes les doses valent 1 :
- * le niveau commun suffit. Deux sons restent sous ce niveau, parce qu'ils ne
- * sont pas des événements de table : le survol (un effleurement) et la pièce
- * d'or (une récompense qui accompagne un autre bruitage).
+ * le niveau commun suffit. Les sons répétitifs restent sous ce niveau : le
+ * survol et la frappe de machine à écrire reviennent souvent, la pièce d'or
+ * accompagne déjà un autre bruitage.
  *
  * Aucune entrée n'est synthétisée : le moteur de synthèse a été retiré, et un
  * nom absent d'ici se joue en silence.
@@ -222,6 +226,8 @@ const RPG_SFX_TABLE = {
   block_impact: [{ kind: 'sample', at: 0, dur: 0.967, g: 1 }],
   destruction_hit: [{ kind: 'sample', at: 0, dur: 1.698, g: 1 }],
   page_turn: [{ kind: 'sample', at: 0, dur: 1.097, g: 1 }],
+  // La narration le joue une frappe pour huit caractères, à dose réduite.
+  typewriter_key: [{ kind: 'sample', at: 0, dur: 0.056, g: DOSE_MACHINE_A_ECRIRE }],
   // Cri de guerre viking (viking-warrior-battle-cry-with-horn.mp3, 2,56 s).
   victoire: [{ kind: 'sample', at: 0, dur: 2.56, g: 1 }],
   // Cri de Furie viking fourni par le joueur (furie-viking.mp3, 1,512 s).

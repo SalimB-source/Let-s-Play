@@ -99,6 +99,7 @@ export const RPG_NIVEAUX_ECHANTILLONS = Object.freeze({
   block_impact: [-17.01, 0.03],
   destruction_hit: [-14.12, -2.54],
   page_turn: [-20.88, -1.27],
+  typewriter_key: [-16.4, -3.0],
   victoire: [-11.09, -0.0],
   furie_viking: [-13.8, -4.0],
   furie_viking_femelle: [-10.6, -0.9],

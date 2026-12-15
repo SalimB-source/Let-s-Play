@@ -92,9 +92,11 @@ function texteDeScene(scene) {
   ].join('\n\n');
 }
 
-function useMachineAEcrire(texte, cleLecture, active = true) {
+function useMachineAEcrire(texte, cleLecture, active = true, onPlaySfx = null) {
   const [visibles, setVisibles] = useState(0);
   const minuteurRef = useRef(null);
+  const onPlaySfxRef = useRef(onPlaySfx);
+  onPlaySfxRef.current = onPlaySfx;
   const reduit = mouvementReduit();
 
   useEffect(() => {
@@ -108,9 +110,16 @@ function useMachineAEcrire(texte, cleLecture, active = true) {
     }
 
     let caractere = 0;
+    // Une frappe par petit groupe de caractères : assez régulière pour suivre
+    // l’écriture, mais bien plus douce qu’un clic à chaque lettre.
+    let prochainTic = Math.min(8, texte.length);
     setVisibles(0);
     const minuteur = window.setInterval(() => {
       caractere = Math.min(texte.length, caractere + 2);
+      if (caractere >= prochainTic) {
+        try { onPlaySfxRef.current?.('typewriter_key'); } catch { /* le récit reste lisible si l’audio échoue */ }
+        prochainTic += 8;
+      }
       setVisibles(caractere);
       if (caractere >= texte.length) {
         window.clearInterval(minuteur);
@@ -137,13 +146,13 @@ function useMachineAEcrire(texte, cleLecture, active = true) {
   };
 }
 
-function LecteurFragmentConquete({ scene, index, total, dejaLue, fin, onFermer, onLire, onChoisirFin }) {
+function LecteurFragmentConquete({ scene, index, total, dejaLue, fin, onFermer, onLire, onChoisirFin, onPlaySfx }) {
   const titreRef = useRef(null);
   const cleLectureRef = useRef(scene.id);
   const [modesImagesEnErreur, setModesImagesEnErreur] = useState({});
   const visuel = visuelDeScene(scene);
   const texte = texteDeScene(scene);
-  const lecture = useMachineAEcrire(texte, scene.id);
+  const lecture = useMachineAEcrire(texte, scene.id, true, onPlaySfx);
   const caracteresVisibles = cleLectureRef.current === scene.id ? lecture.visibles : 0;
   const illustrations = visuel.illustrations;
   const nombreIllustrations = illustrations?.length ?? 0;
@@ -164,7 +173,7 @@ function LecteurFragmentConquete({ scene, index, total, dejaLue, fin, onFermer, 
     };
   });
   const texteEpilogue = fin?.epilogue ?? '';
-  const epilogue = useMachineAEcrire(texteEpilogue, `${scene.id}-${fin?.id ?? 'sans-fin'}`, Boolean(fin) && lecture.termine);
+  const epilogue = useMachineAEcrire(texteEpilogue, `${scene.id}-${fin?.id ?? 'sans-fin'}`, Boolean(fin) && lecture.termine, onPlaySfx);
   const texteEnCours = !lecture.termine;
   const epilogueEnCours = Boolean(fin) && lecture.termine && !epilogue.termine;
   const percent = total ? ((index + 1) / total) * 100 : 0;
@@ -348,7 +357,7 @@ function LecteurFragmentConquete({ scene, index, total, dejaLue, fin, onFermer, 
   );
 }
 
-export default function RpgConqueteRecit({ progression, tourOuverteId = null, chroniqueMasquee = false, onLireScene, sauvegardeOk = true }) {
+export default function RpgConqueteRecit({ progression, tourOuverteId = null, chroniqueMasquee = false, onLireScene, onPlaySfx = null, sauvegardeOk = true }) {
   const [ouverteId, setOuverteId] = useState(null);
   const [journalOuvert, setJournalOuvert] = useState(false);
   const focusRetourRef = useRef(null);
@@ -487,6 +496,7 @@ export default function RpgConqueteRecit({ progression, tourOuverteId = null, ch
           onFermer={fermerScene}
           onLire={lire}
           onChoisirFin={lire}
+          onPlaySfx={onPlaySfx}
         />,
         hotePortail,
       )}

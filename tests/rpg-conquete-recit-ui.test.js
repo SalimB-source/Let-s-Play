@@ -26,10 +26,12 @@ function installerDom() {
   globalThis.requestAnimationFrame = (cb) => setTimeout(() => cb(Date.now()), 16);
   globalThis.cancelAnimationFrame = (id) => clearTimeout(id);
   globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
-  dom.window.matchMedia = () => ({
-    matches: false, media: '',
+  let prefersReducedMotion = false;
+  dom.window.matchMedia = (media = '') => ({
+    matches: media === '(prefers-reduced-motion: reduce)' && prefersReducedMotion, media,
     addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {},
   });
+  dom.window.setPrefersReducedMotion = (value) => { prefersReducedMotion = Boolean(value); };
   globalThis.matchMedia = dom.window.matchMedia;
   dom.window.scrollTo = () => {};
   return dom;
@@ -54,12 +56,15 @@ test('la chronique ouvre des scènes plein écran illustrées, avec machine à �
     window.localStorage.clear();
     window.localStorage.setItem('letsplay_sablier_sound_v1', 'off');
 
+    const sonsJoues = [];
+    const jouerSfx = (nom) => sonsJoues.push(nom);
     let progressionCourante = null;
     function Harness() {
       progressionCourante = useRpgStory();
       return React.createElement(RpgConqueteRecit, {
         progression: progressionCourante.progression,
         onLireScene: progressionCourante.enregistrerFragmentConquete,
+        onPlaySfx: jouerSfx,
         sauvegardeOk: progressionCourante.sauvegardeOk,
       });
     }
@@ -104,7 +109,13 @@ test('la chronique ouvre des scènes plein écran illustrées, avec machine à �
     const texteAnime = scene.querySelector('[data-conquete-texte]');
     assert.ok(Number(texteAnime.dataset.caracteresVisibles) < Number(texteAnime.dataset.caracteresTotal),
       'le texte commence bien caractère par caractère');
+    await act(async () => { await wait(160); });
+    assert.ok(sonsJoues.includes('typewriter_key'), 'une frappe discrète accompagne le texte animé');
+    const frappesAvantAfficherTout = sonsJoues.filter((nom) => nom === 'typewriter_key').length;
     await passerEcriture();
+    await act(async () => { await wait(80); });
+    assert.equal(sonsJoues.filter((nom) => nom === 'typewriter_key').length, frappesAvantAfficherTout,
+      'la frappe s’arrête dès que le texte est affiché en entier');
     scene = lecteur();
     assert.equal(scene.querySelector('[data-conquete-texte]').dataset.caracteresVisibles,
       scene.querySelector('[data-conquete-texte]').dataset.caracteresTotal,
@@ -127,12 +138,21 @@ test('la chronique ouvre des scènes plein écran illustrées, avec machine à �
       for (const etage of RPG_STORY_TOURS[0].etages) progressionCourante.enregistrerVictoire(etage.id);
       await wait(20);
     });
+    dom.window.setPrefersReducedMotion(true);
+    const frappesAvantMouvementReduit = sonsJoues.filter((nom) => nom === 'typewriter_key').length;
     await ouvrirProchaineScene();
     scene = lecteur();
     assert.equal(scene.querySelector('h1')?.textContent, 'La première route');
-    assert.ok(scene.querySelector('[data-conquete-illustration]')?.getAttribute('src')?.includes('atlas-01-sommet-01.webp'));
-    await passerEcriture();
-    await cliquer(lecteur()?.querySelector('[data-conquete-sauvegarder]'), 'inscription du sommet');
+    assert.match(scene.querySelector('[data-conquete-illustration]')?.getAttribute('src') ?? '',
+      /atlas-01-sommet-0[12]\.webp/, 'la scène conserve une de ses illustrations narratives');
+    await act(async () => { await wait(80); });
+    assert.equal(scene.querySelector('[data-conquete-texte]').dataset.caracteresVisibles,
+      scene.querySelector('[data-conquete-texte]').dataset.caracteresTotal,
+      'la préférence de mouvement réduit garde le texte affiché en entier');
+    assert.equal(sonsJoues.filter((nom) => nom === 'typewriter_key').length, frappesAvantMouvementReduit,
+      'le bruit de frappe respecte la préférence de mouvement réduit');
+    await cliquer(scene.querySelector('[data-conquete-sauvegarder]'), 'inscription du sommet');
+    dom.window.setPrefersReducedMotion(false);
     sauvegarde = JSON.parse(window.localStorage.getItem(RPG_STORY_STORAGE_KEY));
     assert.deepEqual(sauvegarde.recitConquete.scenesVues, ['atlas-01-entree', 'atlas-01-sommet']);
     assert.equal(sauvegarde.etagesVaincus.length, RPG_STORY_TOURS[0].etages.length,

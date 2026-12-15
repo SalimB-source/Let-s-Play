@@ -151,3 +151,18 @@ Vérification reproductible : `node tools/make-piece-or.mjs --verifier`.
 
 Remplace l'ancien « Coin Drop » de Vinrax (CC0), plus sourd et plus long.
 L'ancien enregistrement n'est plus livré dans ce fichier.
+
+## Le Sablier — frappe de machine à écrire : `typewriter-key.wav`
+
+Petit claquement mécanique original, généré hors ligne par
+`node tools/make-typewriter-key.mjs` : choc de touche, retour du mécanisme et
+courte résonance métallique, sans clochette. Le jeu lit le WAV ; aucune
+synthèse n'est exécutée dans le navigateur.
+
+WAV PCM 16 bits stéréo, 44,1 kHz, **0,056 s**, crête **−3,0 dBFS**,
+niveau intégré **−16,4 LUFS**. Le lecteur applique une dose de **0,14** et
+joue une frappe pour huit caractères révélés, pour rester discrète. Le son
+suit le réglage général de volume/sourdine ; il ne se déclenche pas lorsque
+l'animation est réduite.
+
+Vérification reproductible : `node tools/make-typewriter-key.mjs --verifier`.

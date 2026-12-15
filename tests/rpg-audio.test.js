@@ -10,7 +10,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import {
   rpgActivationsFurieDepuisJournal,
   rpgSfx,
@@ -22,14 +22,16 @@ import {
   RPG_SFX_NAMES,
   RPG_FOUDRE_MARTEAU_SFX,
   RPG_FREEZE_IMPACT_SFX,
+  DOSE_MACHINE_A_ECRIRE,
   RpgAudioPlayer,
 } from '../src/games/rpgAudio.js';
+import { creerToucheMachineAEcrireWav } from '../tools/make-typewriter-key.mjs';
 
-test('le catalogue se résume au survol et aux échantillons fournis', () => {
+test('le catalogue se résume au survol et aux échantillons audio', () => {
   assert.deepEqual([...RPG_SFX_NAMES].sort(), [
     'abordage', 'attackers_confirm', 'block_impact', 'card_countered', 'card_draw',
     'cold_wind', 'creature_return', 'defaite', 'degats', 'degats_sorcier', 'destruction_hit', 'flame_gust', 'fleche', 'fleche_ratee', 'freeze_impact', 'furie_loup_neige', 'furie_viking', 'furie_viking_femelle', 'hover', 'soin_vie', 'soin_vie_adverse',
-    'gameplay_menu_open_up', 'navire_arrivee', 'page_turn', 'piece_or', 'pirate_arrivee', 'pirate_dialogue', 'dwarf_dialogue', 'player_attack_hit', 'victoire', 'weapon_break',
+    'gameplay_menu_open_up', 'navire_arrivee', 'page_turn', 'piece_or', 'pirate_arrivee', 'pirate_dialogue', 'dwarf_dialogue', 'player_attack_hit', 'typewriter_key', 'victoire', 'weapon_break',
     'foudre_marteau',
   ].sort(), 'le son du duel = les échantillons de la table, survol compris');
   for (const name of RPG_SFX_NAMES) {
@@ -43,6 +45,19 @@ test('le bouton Jouer ouvre le menu avec le fichier fourni', () => {
   assert.deepEqual(rpgSfx('gameplay_menu_open_up'), [{ kind: 'sample', at: 0, dur: 1.229, g: 1 }]);
   assert.ok(existsSync(new URL('../src/games/assets/gameplay-menu-open-up.wav', import.meta.url)),
     'GameplayMenuOpenUp.wav est livré dans les assets bundlés du Sablier');
+});
+
+test('la touche de machine à écrire est un échantillon court, doux et reproductible', () => {
+  const fichier = new URL('../src/games/assets/typewriter-key.wav', import.meta.url);
+  assert.ok(RPG_SFX_NAMES.includes('typewriter_key'));
+  assert.deepEqual(rpgSfx('typewriter_key'), [{
+    kind: 'sample', at: 0, dur: 0.056, g: DOSE_MACHINE_A_ECRIRE,
+  }]);
+  assert.ok(DOSE_MACHINE_A_ECRIRE > 0 && DOSE_MACHINE_A_ECRIRE <= 0.2,
+    'la frappe répétée reste sous le niveau commun');
+  assert.ok(existsSync(fichier), 'le lecteur charge un fichier audio, pas une synthèse en direct');
+  assert.deepEqual(readFileSync(fichier), creerToucheMachineAEcrireWav(),
+    'le petit bruit mécanique est reproductible depuis son générateur hors ligne');
 });
 
 test('la Furie utilise le cri viking fourni par le joueur', () => {
