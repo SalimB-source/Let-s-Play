@@ -213,7 +213,7 @@ export function tileableNoise(kind) {
       const detail = Math.sin(Math.PI * 2 * (7 * u + 4 * v) + 0.7)
         + Math.sin(Math.PI * 2 * (-5 * u + 6 * v) + 2.2);
       const cloudField = (broad * 0.55 + medium * 0.28 + detail * 0.17) / 2;
-      value = smoothstep(0.55, 0.78, cloudField * 0.5 + 0.5);
+      value = smoothstep(0.44, 0.7, cloudField * 0.5 + 0.5);
     } else {
       let sum = 0;
       for (const [k, m, phase] of waves) sum += Math.sin(Math.PI * 2 * (k * u + m * v) + phase);
