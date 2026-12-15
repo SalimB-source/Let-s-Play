@@ -63,16 +63,46 @@ export function buildTableGeometry(width, height) {
  * le centre reste une cuvette de jeu stable, tandis que les bordures forment
  * des falaises, des récifs et des crêtes rocheuses en volume.
  */
+/**
+ * Profil commun du relief des Abysses. Le bassin central reste bas pour les
+ * cartes, tandis que les récifs périphériques montent en falaises irrégulières.
+ */
+export function abyssTerrainHeightAt(u, v) {
+  const edge = Math.max(Math.abs(u - 0.5), Math.abs(v - 0.5)) * 2;
+  const shelf = smoothstep(0.34, 0.66, edge);
+  const broad = Math.sin(u * 17 + Math.cos(v * 11) * 2.1) * Math.cos(v * 19 - u * 8);
+  const sharp = Math.sin(u * 43 + v * 13) * Math.cos(v * 37 - u * 21);
+  const ridges = Math.max(0, broad * 0.65 + sharp * 0.35);
+  const spur = Math.max(
+    Math.exp(-(((u - 0.08) / 0.16) ** 2 + ((v - 0.13) / 0.22) ** 2)),
+    Math.exp(-(((u - 0.92) / 0.16) ** 2 + ((v - 0.84) / 0.22) ** 2)),
+    Math.exp(-(((u - 0.08) / 0.16) ** 2 + ((v - 0.87) / 0.2) ** 2)),
+    Math.exp(-(((u - 0.92) / 0.16) ** 2 + ((v - 0.13) / 0.2) ** 2)),
+  );
+  const escarpment = Math.max(
+    Math.exp(-((u - 0.045) / 0.055) ** 2),
+    Math.exp(-((u - 0.955) / 0.055) ** 2),
+    Math.exp(-((v - 0.045) / 0.055) ** 2),
+    Math.exp(-((v - 0.955) / 0.055) ** 2),
+  );
+  const brokenRidge = Math.max(0, Math.sin(u * 31 + v * 19) * Math.cos(v * 27 - u * 14));
+  return shelf * (0.28 + ridges ** 1.15 * 0.9 + spur * 1.05 + escarpment * (0.35 + brokenRidge * 0.55));
+}
+
+/**
+ * Terrain autonome des Abysses. Le bassin central reste bas et lisible,
+ * les bordures deviennent des falaises, des crêtes et des récifs volumétriques.
+ */
 export function buildAbyssTerrainGeometry(width, height, heightMap = null) {
-  const segmentsX = 180, segmentsY = 120;
+  const segmentsX = 220, segmentsY = 150;
   const geometry = new THREE.PlaneGeometry(width, height, segmentsX, segmentsY);
   const positions = geometry.attributes.position;
   const colors = new Float32Array(positions.count * 3);
-  const deep = new THREE.Color('#082b38');
-  const reef = new THREE.Color('#174b55');
-  const stone = new THREE.Color('#52777a');
-  const crest = new THREE.Color('#a1c5b6');
-  const glow = new THREE.Color('#52f5d4');
+  const deep = new THREE.Color('#041923');
+  const reef = new THREE.Color('#103b45');
+  const stone = new THREE.Color('#315b61');
+  const crest = new THREE.Color('#789b91');
+  const glow = new THREE.Color('#39e8c4');
   const sample = (u, v) => {
     if (!heightMap?.data || !heightMap.width || !heightMap.height) return 0.5;
     const x = Math.min(heightMap.width - 1, Math.max(0, Math.round(u * (heightMap.width - 1))));
@@ -82,27 +112,14 @@ export function buildAbyssTerrainGeometry(width, height, heightMap = null) {
   for (let i = 0; i < positions.count; i += 1) {
     const x = positions.getX(i), y = positions.getY(i);
     const u = x / width + 0.5, v = y / height + 0.5;
-    const edge = Math.max(Math.abs(u - 0.5), Math.abs(v - 0.5)) * 2;
-    const shelf = smoothstep(0.48, 0.7, edge);
-    const broad = Math.sin(u * 17 + Math.cos(v * 11) * 2.1) * Math.cos(v * 19 - u * 8);
-    const sharp = Math.sin(u * 43 + v * 13) * Math.cos(v * 37 - u * 21);
-    const ridges = Math.max(0, broad * 0.65 + sharp * 0.35);
-    const spur = Math.max(
-      Math.exp(-(((u - 0.08) / 0.16) ** 2 + ((v - 0.13) / 0.22) ** 2)),
-      Math.exp(-(((u - 0.92) / 0.16) ** 2 + ((v - 0.84) / 0.22) ** 2)),
-      Math.exp(-(((u - 0.08) / 0.16) ** 2 + ((v - 0.87) / 0.2) ** 2)),
-      Math.exp(-(((u - 0.92) / 0.16) ** 2 + ((v - 0.13) / 0.2) ** 2)),
-    );
-    const detail = sample(u, v) - 0.5;
-    const heightValue = shelf * (0.12 + Math.max(0, ridges) ** 1.25 * 0.62 + spur * 0.82 + detail * 0.18);
+    const heightValue = abyssTerrainHeightAt(u, v) + (sample(u, v) - 0.5) * 0.08;
     positions.setZ(i, rimHeight(x, y, width, height) + heightValue);
-
-    const altitude = Math.min(1, Math.max(0, heightValue / 1.05));
-    const color = deep.clone().lerp(reef, smoothstep(0.02, 0.3, altitude))
-      .lerp(stone, smoothstep(0.24, 0.72, altitude))
-      .lerp(crest, smoothstep(0.68, 1, altitude));
-    const fissure = Math.pow(Math.max(0, Math.sin(u * 61 + Math.sin(v * 29) * 2) * Math.cos(v * 57 - u * 17)), 18);
-    color.lerp(glow, fissure * shelf * 0.9);
+    const altitude = Math.min(1, Math.max(0, heightValue / 2.65));
+    const color = deep.clone().lerp(reef, smoothstep(0.02, 0.24, altitude))
+      .lerp(stone, smoothstep(0.2, 0.58, altitude))
+      .lerp(crest, smoothstep(0.62, 0.95, altitude));
+    const fissure = Math.pow(Math.max(0, Math.sin(u * 61 + Math.sin(v * 29) * 2) * Math.cos(v * 57 - u * 17)), 17);
+    color.lerp(glow, fissure * smoothstep(0.32, 0.72, Math.max(Math.abs(u - 0.5), Math.abs(v - 0.5)) * 2) * 0.95);
     colors[i * 3] = color.r;
     colors[i * 3 + 1] = color.g;
     colors[i * 3 + 2] = color.b;
@@ -237,8 +254,8 @@ function preparePaintings(image, budget, maxTextureSize) {
  */
 function createAbyssFormations(width, height) {
   const group = new THREE.Group();
-  const rockMaterial = new THREE.MeshStandardMaterial({ color: '#315b61', roughness: 0.96, flatShading: true });
-  const darkMaterial = new THREE.MeshStandardMaterial({ color: '#163f4a', roughness: 0.9, flatShading: true });
+  const rockMaterial = new THREE.MeshStandardMaterial({ color: '#244b53', roughness: 0.98, flatShading: true });
+  const darkMaterial = new THREE.MeshStandardMaterial({ color: '#0b2934', roughness: 0.96, flatShading: true });
   const crystalMaterial = new THREE.MeshStandardMaterial({
     color: '#55f4d5', emissive: '#16b99e', emissiveIntensity: 1.25,
     roughness: 0.24, metalness: 0.12, transparent: true, opacity: 0.9,
@@ -250,10 +267,10 @@ function createAbyssFormations(width, height) {
   clusters.forEach(([u, v, scale], index) => {
     const cluster = new THREE.Group();
     const baseX = u * width, baseY = v * height;
-    const count = index % 2 ? 3 : 4;
+    const count = index % 2 ? 4 : 5;
     for (let i = 0; i < count; i += 1) {
-      const radius = (0.11 + ((i * 7 + index * 3) % 5) * 0.018) * scale;
-      const tall = (0.42 + ((i * 5 + index) % 4) * 0.16) * scale;
+      const radius = (0.15 + ((i * 7 + index * 3) % 5) * 0.022) * scale;
+      const tall = (0.72 + ((i * 5 + index) % 4) * 0.24) * scale;
       const rock = new THREE.Mesh(new THREE.ConeGeometry(radius, tall, 5 + (i % 2)), i % 2 ? rockMaterial : darkMaterial);
       rock.rotation.x = Math.PI / 2;
       rock.rotation.z = (i * 1.7 + index) * 0.4;
@@ -263,14 +280,14 @@ function createAbyssFormations(width, height) {
       cluster.add(rock);
     }
     if (index % 2 === 0) {
-      const crystal = new THREE.Mesh(new THREE.ConeGeometry(0.075 * scale, 0.48 * scale, 5), crystalMaterial);
+      const crystal = new THREE.Mesh(new THREE.ConeGeometry(0.095 * scale, 0.72 * scale, 5), crystalMaterial);
       crystal.rotation.x = Math.PI / 2;
       crystal.rotation.z = index * 0.7;
       crystal.position.set(0.08, -0.08, 0.25 * scale);
       crystal.castShadow = true;
       cluster.add(crystal);
     }
-    cluster.position.set(baseX, baseY, 0.02);
+    cluster.position.set(baseX, baseY, abyssTerrainHeightAt(u + 0.5, v + 0.5) + 0.035);
     group.add(cluster);
   });
   group.userData.sharedMaterials = [rockMaterial, darkMaterial, crystalMaterial];
@@ -576,7 +593,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
         // Surface minérale entièrement générée en géométrie et couleurs de sommets.
         tableMaterial = new THREE.MeshStandardMaterial({
           vertexColors: true, roughness: 0.92, metalness: 0.08,
-          emissive: '#073b43', emissiveIntensity: 0.42,
+          emissive: '#031d25', emissiveIntensity: 0.16,
         });
       }
       table = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), tableMaterial);
