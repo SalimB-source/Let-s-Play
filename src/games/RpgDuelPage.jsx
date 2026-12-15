@@ -5,7 +5,7 @@ import { creerClientIAWorker, rpgInstantaneIA, rpgInstantaneIAToujoursValide } f
 import RpgFailleSpatiale from './RpgFailleSpatiale.jsx';
 import useRpgTracesDragon from './useRpgTracesDragon.js';
 import { rpgEstEffetReponse } from './rpgEffetReponse.js';
-import { rpgCarteEvolution } from './rpgEvolution.js';
+import { rpgCarteEvolution, rpgTransitionEvolutionAnimee } from './rpgEvolution.js';
 import { rpgPvpZoneArbitre } from './rpgPvp.js';
 import RpgProjectileCombat from './RpgProjectileCombat.jsx';
 import RpgEffetArmeIcon from './RpgEffetArmeIcon.jsx';
@@ -3465,6 +3465,7 @@ export function TableCard({
         actionFx?.type === 'block' ? 'fx-block' : '',
         actionFx?.type === 'unblock' ? 'fx-unblock' : '',
         actionFx?.type === 'dodge' ? 'fx-dodge' : '',
+        actionFx?.type === 'evolution' ? 'fx-evolution' : '',
         // L'éclat du soin vit dans ses propres calques (`EclatSoin`) : la carte
         // elle-même n'est pas animée, ses cinématiques `fx-*` restent libres.
         soin ? `is-healing is-healing--${varianteSoin(soin)}` : '',
@@ -3546,9 +3547,22 @@ export function TableCard({
       <RpgPrioriteDefenseur statut={statutDefenseur} />
       {!estSite && <RpgContourDefenseur carte={carte} />}
       {actionFx?.type === 'evolution' && (
-        <span className="rpg-card__evolution-fx" aria-hidden="true">
+        <span
+          className="rpg-card__evolution-fx"
+          data-niveau-avant={actionFx.niveauAvant}
+          data-niveau-apres={actionFx.niveauApres ?? entite.niveauEvolution}
+          aria-hidden="true"
+        >
+          <span key={actionFx.token} className="rpg-card__evolution-card">
+            <span className="rpg-card__evolution-face rpg-card__evolution-face--recto" data-face="recto">
+              <img src={actionFx.artAvant ?? artTable} alt="" />
+            </span>
+            <span className="rpg-card__evolution-face rpg-card__evolution-face--verso" data-face="verso">
+              <img src={actionFx.artApres ?? artTable} alt="" />
+            </span>
+          </span>
           <i /><i /><i /><i />
-          <strong>NIVEAU {entite.niveauEvolution}</strong>
+          <strong>NIVEAU {actionFx.niveauApres ?? entite.niveauEvolution}</strong>
         </span>
       )}
       <RpgAttractionDefenseur attraction={attractionDefenseur} />
@@ -10712,7 +10726,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     animationsVisuellesTimersRef.current.push(timer);
   };
 
-  const animerEntites = (ids, type, duree = 720, statsUpIds = [], blessuresIds = []) => {
+  const animerEntites = (ids, type, duree = 720, statsUpIds = [], blessuresIds = [], detailsParEntite = {}) => {
     const entites = [...new Set((ids ?? []).filter(Boolean))];
     if (!entites.length) return;
     const statsAugmentees = new Set(statsUpIds);
@@ -10720,7 +10734,13 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     const token = ++sequenceAnimationRef.current;
     setAnimationsEntites((current) => ({
       ...current,
-      ...Object.fromEntries(entites.map((id) => [id, { type, token, statsUp: statsAugmentees.has(id), impactVerifie: type === 'combat-impact' || blessures.has(id) }])),
+      ...Object.fromEntries(entites.map((id) => [id, {
+        ...detailsParEntite[id],
+        type,
+        token,
+        statsUp: statsAugmentees.has(id),
+        impactVerifie: type === 'combat-impact' || blessures.has(id),
+      }])),
     }));
     programmerNettoyageVisuel(() => {
       setAnimationsEntites((current) => {
@@ -11530,7 +11550,17 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       if (!apres || entite.isTerrain) return;
       const niveauEvolutionAvant = Number(entite.niveauEvolution) || 1;
       const niveauEvolutionApres = Number(apres.niveauEvolution) || 1;
-      if (niveauEvolutionApres > niveauEvolutionAvant) evoluees.push(entite.entityId);
+      // Une évolution est un vrai passage de niveau, jusqu'au niveau 3 inclus.
+      // Une fois celui-ci atteint, les tours suivants ne rejouent plus la scène.
+      if (rpgTransitionEvolutionAnimee(niveauEvolutionAvant, niveauEvolutionApres)) {
+        evoluees.push({
+          entityId: entite.entityId,
+          niveauAvant: niveauEvolutionAvant,
+          niveauApres: niveauEvolutionApres,
+          artAvant: cardArtEntite(entite),
+          artApres: cardArtEntite(apres),
+        });
+      }
       const bouclierAvant = entite.bouclier ?? 0;
       const bouclierApres = apres.bouclier ?? 0;
       const absorbesParBouclier = Math.max(0, bouclierAvant - bouclierApres);
@@ -11579,9 +11609,19 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     // bloqueurs et les cibles d'Attaque ciblée encore présents sur la table.
     if (!mouvementReduit) animerEntites([...impactsCombat].filter((id) => vivants.has(id)), 'combat-impact', 560);
     animerEntites(secoueesParFoudre, 'foudre', DUREE_ECLAIR_MARTEAU, [], blessuresReelles);
-    const entitesEvoluees = new Set(evoluees);
+    const entitesEvoluees = new Set(evoluees.map((evolution) => evolution.entityId));
     animerEntites(renforcees.filter((id) => !entitesEvoluees.has(id)), 'glow', 1100, statsAugmentees);
-    if (!mouvementReduit) animerEntites(evoluees, 'evolution', 1550, statsAugmentees);
+    if (!mouvementReduit) {
+      const detailsEvolution = Object.fromEntries(evoluees.map((evolution) => [evolution.entityId, evolution]));
+      animerEntites(
+        evoluees.map((evolution) => evolution.entityId),
+        'evolution',
+        dureeAnimation(2000),
+        statsAugmentees,
+        [],
+        detailsEvolution,
+      );
+    }
   };
 
   const conserverAnnulation = (etatAvantAction) => {

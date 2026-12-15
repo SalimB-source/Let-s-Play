@@ -1,0 +1,60 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { JSDOM } from 'jsdom';
+import { createServer } from 'vite';
+import { cardArtEntite } from '../src/games/rpgCardArt.js';
+import { rpgTransitionEvolutionAnimee } from '../src/games/rpgEvolution.js';
+
+
+test('la montée affiche l’ancienne peinture au recto et la nouvelle au verso pendant le retournement', async () => {
+  const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
+  try {
+    const { TableCard } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
+    const ancienneEntite = { id: 'salem-evolution-test', carteId: 'salem', name: 'Salem', niveauEvolution: 1, atk: 1, pv: 3, pvMax: 3 };
+    const nouvelleEntite = { ...ancienneEntite, niveauEvolution: 2, atk: 2, pv: 4, pvMax: 4 };
+    const artAvant = cardArtEntite(ancienneEntite);
+    const artApres = cardArtEntite(nouvelleEntite);
+    assert.notEqual(artAvant, artApres, 'Salem possède une peinture distincte au niveau 2');
+
+    const html = renderToStaticMarkup(React.createElement(TableCard, {
+      entite: nouvelleEntite,
+      cote: 'joueur',
+      actionFx: {
+        type: 'evolution', token: 7,
+        niveauAvant: 1, niveauApres: 2,
+        artAvant, artApres,
+      },
+    }));
+    const dom = new JSDOM(html);
+    try {
+      const carte = dom.window.document.querySelector('.rpg-card.fx-evolution');
+      const fx = carte.querySelector('.rpg-card__evolution-fx');
+      assert.equal(fx.dataset.niveauAvant, '1');
+      assert.equal(fx.dataset.niveauApres, '2');
+      assert.equal(fx.querySelector('[data-face="recto"] img').getAttribute('src'), artAvant);
+      assert.equal(fx.querySelector('[data-face="verso"] img').getAttribute('src'), artApres);
+      assert.match(fx.textContent, /NIVEAU 2/);
+
+      const css = await readFile(new URL('../src/games/rpg-battle.css', import.meta.url), 'utf8');
+      assert.match(css, /@keyframes rpg-evolution-levee[\s\S]*?translate: 0 -50px/);
+      assert.match(css, /@keyframes rpg-evolution-retournement[\s\S]*?rotateY\(180deg\)/);
+      assert.match(css, /\.rpg-card__evolution-face--verso\s*\{\s*transform:\s*rotateY\(180deg\)/);
+    } finally {
+      dom.window.close();
+    }
+  } finally {
+    await vite.close();
+  }
+});
+
+test('le rituel est réservé aux passages vers les niveaux 2 et 3', () => {
+  assert.equal(rpgTransitionEvolutionAnimee(1, 2), true);
+  assert.equal(rpgTransitionEvolutionAnimee(2, 3), true);
+  assert.equal(rpgTransitionEvolutionAnimee(3, 3), false);
+  assert.equal(rpgTransitionEvolutionAnimee(3, 4), false);
+  assert.equal(rpgTransitionEvolutionAnimee(1, 4), false);
+  assert.equal(rpgTransitionEvolutionAnimee(2, 2), false);
+});
