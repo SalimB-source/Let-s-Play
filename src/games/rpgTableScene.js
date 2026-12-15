@@ -59,6 +59,47 @@ export function buildTableGeometry(width, height) {
 }
 
 /**
+ * Relief du village viking : la peinture reste visible, mais sa bordure devient
+ * un vrai terrain enneigé. La place centrale reste strictement plane pour les cartes.
+ */
+export function buildVikingTerrainGeometry(width, height, heightMap = null) {
+  const segmentsX = 220, segmentsY = 150;
+  const geometry = new THREE.PlaneGeometry(width, height, segmentsX, segmentsY);
+  const positions = geometry.attributes.position;
+  const colors = new Float32Array(positions.count * 3);
+  const snowLow = new THREE.Color('#aebdca');
+  const snowHigh = new THREE.Color('#edf5fb');
+  const ice = new THREE.Color('#7f9aaa');
+  const sample = (u, v) => {
+    if (!heightMap?.data || !heightMap.width || !heightMap.height) return 0.52;
+    const x = Math.min(heightMap.width - 1, Math.max(0, Math.round(u * (heightMap.width - 1))));
+    const y = Math.min(heightMap.height - 1, Math.max(0, Math.round((1 - v) * (heightMap.height - 1))));
+    return heightMap.data[(y * heightMap.width + x) * 4] / 255;
+  };
+  for (let i = 0; i < positions.count; i += 1) {
+    const x = positions.getX(i), y = positions.getY(i);
+    const u = x / width + 0.5, v = y / height + 0.5;
+    const edge = Math.max(Math.abs(u - 0.5), Math.abs(v - 0.5)) * 2;
+    const border = smoothstep(0.43, 0.66, edge);
+    const tone = sample(u, v);
+    const broad = Math.sin(u * 17 + Math.cos(v * 11) * 1.8) * Math.cos(v * 15 - u * 8);
+    const ridge = Math.max(0, 1 - Math.abs(broad));
+    const heightValue = border * (0.035 + Math.max(0, tone - 0.43) * 0.72 + Math.max(0, ridge - 0.56) * 0.32);
+    positions.setZ(i, rimHeight(x, y, width, height) + heightValue);
+    const altitude = Math.min(1, heightValue / 0.78);
+    const color = snowLow.clone().lerp(snowHigh, smoothstep(0.02, 0.72, altitude));
+    color.lerp(ice, Math.max(0, ridge - 0.72) * border * 0.45);
+    colors[i * 3] = color.r;
+    colors[i * 3 + 1] = color.g;
+    colors[i * 3 + 2] = color.b;
+  }
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
+/**
  * Terrain autonome des Abysses. Aucune image n'est projetée sur cette surface :
  * le centre reste une cuvette de jeu stable, tandis que les bordures forment
  * des falaises, des récifs et des crêtes rocheuses en volume.
@@ -353,6 +394,7 @@ function disposeAbyssFormations(group) {
 export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = false, onReady = () => {}, onUnavailable = () => {} }) {
   const theme = tableSceneTheme(plateauId);
   const hasTerrainRelief = plateauId === 'abysses-phosphorescentes';
+  const hasVikingTerrain = plateauId === 'village-viking';
   let renderer, table, tableMaterial, overlay, particles, sprite, noise, envTexture, abyssFormations;
   let objects = [];
   let plane = { width: 1, height: 1, cover: null };
@@ -507,7 +549,9 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
 
     const height = visibleHeight() * OVERSCAN, width = height * size.aspect;
     table.geometry.dispose();
-    table.geometry = hasTerrainRelief ? buildAbyssTerrainGeometry(width, height) : buildTableGeometry(width, height);
+    table.geometry = hasTerrainRelief ? buildAbyssTerrainGeometry(width, height)
+      : hasVikingTerrain ? buildVikingTerrainGeometry(width, height, reliefTexture?.image ? { data: reliefTexture.image.data, width: reliefTexture.image.width, height: reliefTexture.image.height } : null)
+        : buildTableGeometry(width, height);
     if (hasTerrainRelief) {
       scene.remove(abyssFormations);
       disposeAbyssFormations(abyssFormations);
@@ -516,7 +560,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     }
     const cover = coverTransform(size.aspect, imageAspect, theme.paintZoom);
     plane = { width, height, cover };
-    key.castShadow = current.shadows && (theme.objets.length > 0 || hasTerrainRelief);
+    key.castShadow = current.shadows && (theme.objets.length > 0 || hasTerrainRelief || hasVikingTerrain);
     if (key.castShadow) {
       const shadow = key.shadow;
       if (shadow.mapSize.x !== current.shadowSize) { shadow.mapSize.set(current.shadowSize, current.shadowSize); shadow.map?.dispose(); shadow.map = null; }
@@ -586,7 +630,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     renderer.toneMapping = THREE.NoToneMapping;
     renderer.setClearColor(0x120b06, 1);
     sprite = softSprite();
-    if (theme.objets.length || hasTerrainRelief) {
+    if (theme.objets.length || hasTerrainRelief || hasVikingTerrain) {
       // Les objets et le relief des Abysses projettent leurs ombres.
       // Les objets posés reflètent aussi une pièce neutre (métaux, verre).
       renderer.shadowMap.enabled = true;
@@ -641,7 +685,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
         });
       }
       table = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), tableMaterial);
-      table.castShadow = hasTerrainRelief;
+      table.castShadow = hasTerrainRelief || hasVikingTerrain;
       table.receiveShadow = true;
       scene.add(table);
       if (theme.overlay) {
@@ -673,7 +717,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
         paintTexture.anisotropy = anisotropy;
         reliefTexture = new THREE.CanvasTexture(paintings.relief);
         tableMaterial = new THREE.MeshStandardMaterial({
-          map: paintTexture, bumpMap: reliefTexture, bumpScale: 2.2 * theme.relief, roughness: theme.roughness, metalness: 0,
+          map: paintTexture, bumpMap: reliefTexture, bumpScale: (hasVikingTerrain ? 0.55 : 2.2) * theme.relief, roughness: theme.roughness, metalness: 0,
         });
         finishTable();
       }).catch(unavailable);
