@@ -6,6 +6,7 @@ export function rpgAfflictionsVisuelles(entite) {
     entite.poison?.toursRestants > 0 && 'poison',
     entite.brulure && 'brulure',
     entite.etourdissementToursRestants > 0 && 'etourdissement',
+    entite.silence && 'silence',
     entite.empecheAttaqueToursRestants > 0 && 'entrave-attaque',
     entite.empecheBlocageToursRestants > 0 && 'entrave-blocage',
   ].filter(Boolean);

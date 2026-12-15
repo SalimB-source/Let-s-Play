@@ -14,17 +14,42 @@ export function rpgFormeEvolution(carte, entite) {
 
 /** Fiche de lecture seulement ; ne modifie jamais le catalogue ni l'entité. */
 export function rpgCarteEvolution(carte, entite) {
-  if (!carte?.evolution) return carte;
+  if (!carte) return carte;
   const niveau = rpgNiveauEvolution(carte, entite);
-  return {
+  const fiche = carte.evolution ? {
     ...carte, ...rpgFormeEvolution(carte, entite), niveauEvolution: niveau,
     ...((rpgFormeEvolution(carte, entite)?.activation ?? carte.activation)?.niveauMinimum > niveau ? { activation: null } : {}),
     text: carte.text,
-  };
+  } : carte;
+  if (!entite?.silence) return fiche;
+  // A Silenced presence keeps its identity and stats, but contributes no
+  // printed/evolved abilities. Equipment is handled by the duel engine.
+  const annulees = [
+    'activation', 'arrivee', 'destruction', 'mortAlliee', 'honneur', 'cargaison', 'tenacite',
+    'aura', 'compagnie', 'banniere', 'malediction', 'resonance', 'resonanceDefense',
+    'resonanceExclutSource', 'resonanceTribu', 'furie', 'furieGains', 'croissanceTour',
+    'croissanceSurvieCombat', 'effetEvolution', 'bonusContreType', 'bonusContreElement',
+    'critiqueEnInfiltration', 'gelEnInfiltration', 'gelCombatChance', 'primeChasseur', 'traquePirates',
+    'declenchePrise', 'finTour', 'porteurMeurt', 'riposteAttaque', 'reactionAttaque',
+    'combat', 'abordage', 'abordageDynamique', 'butin', 'caleComble', 'clairvoyance',
+    'contreAttaque', 'coupCritique', 'coupRapide', 'defenseur', 'distance', 'doitBloquer',
+    'envol', 'esquive', 'fauchage', 'furtif', 'infiltration', 'insaisissable', 'mur',
+    'nePeutPasAttaquer', 'overkill', 'poison', 'prioriteAttaqueRapide', 'protection',
+    'protectionSorts', 'protectionSortsContre', 'rapidite', 'retourDeclenche', 'retourDeck',
+    'forceAttaqueDebutTourAdverse', 'degatsArcDebutTour', 'epines', 'bouclierInitial',
+    'tribut', 'volDeVie', 'ephemere', 'detruireFinDuTour',
+  ];
+  const neutraliser = (forme) => ({ ...forme, ...Object.fromEntries(annulees.map((cle) => [cle, null])) });
+  const silencee = neutraliser(fiche);
+  // Les lectures d'une forme de niveau ne doivent pas contourner le masque.
+  if (fiche.evolution?.niveaux) {
+    silencee.evolution = { ...fiche.evolution, niveaux: fiche.evolution.niveaux.map(neutraliser) };
+  }
+  return silencee;
 }
 
 export function rpgAvancerEvolution(carte, entite) {
-  if (!carte?.evolution || !(entite?.pv > 0)) return false;
+  if (!carte?.evolution || entite?.silence || !(entite?.pv > 0)) return false;
   const niveau = rpgNiveauEvolution(carte, entite);
   const suivant = carte.evolution.niveaux[niveau];
   if (!suivant) return false;

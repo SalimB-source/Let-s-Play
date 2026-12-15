@@ -90,7 +90,7 @@ const CLES_PAR_FAMILLE = Object.freeze({
     'tenacite', 'defenseur', 'blocage', 'aura', 'banniere', 'buff', 'resonance', 'compagnie',
   ]),
   ombre: Object.freeze([
-    'malediction', 'poison', 'poisonActif', 'volDeVie', 'furtif', 'infiltration', 'exil', 'reanimation', 'renfort-ascension', 'renfort-choisi', 'contresort',
+    'malediction', 'poison', 'poisonActif', 'volDeVie', 'furtif', 'infiltration', 'exil', 'reanimation', 'renfort-ascension', 'renfort-choisi', 'contresort', 'silence',
     'transfert', 'tribut', 'defausse', 'defausse-adverse', 'defaussePaquet', 'mue-mondiale',
     'empeche-blocage', 'empeche-attaque', 'cale',
   ]),
@@ -139,6 +139,7 @@ const FAMILLE_PAR_SYMBOLE = Object.freeze({
   'i-furtif': 'ombre',
   'i-infiltration': 'ombre',
   'i-contresort': 'ombre',
+  'i-silence': 'ombre',
   'i-transfert': 'ombre',
   'i-defausse': 'ombre',
   'i-reanimation': 'ombre',

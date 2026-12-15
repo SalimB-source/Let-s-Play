@@ -17426,6 +17426,14 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   box-shadow: inset 0 -7px 12px -6px rgba(255, 111, 30, .85), inset 0 3px 8px -5px rgba(255, 140, 42, .5);
   animation: rpg-affliction-apparition calc(.85s * var(--rpg-anim-scale, 1)) ease-out both;
 }
+.rpg-affliction--silence {
+  box-shadow: inset 0 0 0 2px rgba(182, 153, 235, .8), inset 0 0 14px rgba(85, 56, 132, .48);
+  background: linear-gradient(135deg, rgba(53, 35, 80, .22), transparent 62%);
+}
+.rpg-affliction--silence > svg {
+  position: absolute; right: 4%; top: 5%; width: 19%; height: auto;
+  color: #e3d4ff; filter: drop-shadow(0 1px 3px #170e24);
+}
 .rpg-affliction > i {
   position: absolute;
   display: block;

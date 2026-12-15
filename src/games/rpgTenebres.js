@@ -250,6 +250,15 @@ export const RPG_TENEBRES_CREATURES = [
     text: 'Quand le Lecteur du dernier nom arrive : piochez deux cartes, puis défaussez-en une.',
     flavor: 'Il ne lit qu’une fois chaque nom, mais l’écrit pour l’éternité.',
   }),
+  carte({
+    id: 'professeure-du-temps',
+    name: 'Professeure du Temps',
+    cost: 4, atk: 2, def: 3, rarity: 'rare',
+    arrivee: { type: 'silence' },
+    typeLine: 'Créature — Humaine · Professeure',
+    text: 'Quand la Professeure du Temps arrive : réduisez au Silence une créature adverse ciblée jusqu’à ce qu’elle quitte le jeu. Ses capacités et les bonus des sorts et effets sont neutralisés ; son équipement reste actif.',
+    flavor: 'Un doigt levé suffit. Les aiguilles s’arrêtent, même dans les mains qui croyaient les tenir.',
+  }),
   // ── Les grandes figures d’Égypte : nommées par leur attribut, jamais « dieux » ──
   carte({
     id: 'passeur-au-masque-de-chacal',
