@@ -47,21 +47,14 @@ test('attaques, effets, armes, arrivées et redirections utilisent toujours leur
   assert.match(lire('RpgMobaBoard.jsx'), /className="moba__hint moba__sr-only"/);
 });
 
-test('la pose utilise les cases visuelles sans supprimer la sélection ni l’annulation', () => {
+test('la pose est automatique et seule la Faille propose de choisir une ligne', () => {
   const page = lire('RpgDuelPage.jsx');
-  const debut = page.indexOf('      : poseEnCours\n        ? {', page.indexOf('const inviteActionJoueur'));
-  const fin = page.indexOf('      : defausseOuverte', debut);
-  assert.ok(debut !== -1 && fin > debut);
-  const invite = page.slice(debut, fin);
-  assert.match(invite, /cle: `pose:/);
-  assert.match(invite, /ciblageVisuel: true/);
-  assert.match(invite, /Choisissez l’emplacement/);
-  assert.match(page, /choixEmplacement=\{Boolean\(poseEnCours\)\}/);
-  assert.match(page, /onChoisirEmplacement=\{[^}]+\}/);
-  const debutClavier = page.indexOf("if (event.key !== 'Escape') return;", page.indexOf('const [poseEnCours'));
-  const clavier = page.slice(debutClavier, page.indexOf("window.addEventListener('keydown', onKey)", debutClavier));
-  assert.match(clavier, /setPoseEnCours\(null\)/);
+  assert.match(page, /demarrerVolCarte\(carte, index, \(\) => poserCarte\(carteId, null\), null\)/);
+  assert.doesNotMatch(page, /Choisissez l’emplacement de/);
+  assert.match(page, /choixLigneAutomatique=\{Boolean\(activationFaille\)\}/);
+  assert.match(page, /Choisir la ligne de mêlée/);
+  assert.match(page, /Choisir la ligne À distance/);
   const css = lire('rpg-mana-essai.css');
-  assert.match(css, /\.rpg-creature-slot--choix\s*\{[^}]*pointer-events:\s*auto/s);
-  assert.match(css, /\.rpg-creature-slot--choix\s*\{[^}]*background:/s);
+  assert.match(css, /\.rpg-ligne-choix\s*\{[^}]*pointer-events:\s*auto/s);
+  assert.doesNotMatch(css, /\.rpg-creature-slot--choix\s*\{[^}]*animation:/s);
 });

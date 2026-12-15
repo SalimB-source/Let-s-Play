@@ -59,13 +59,14 @@ test('les cases dessinées suivent la même géométrie que les cartes', () => {
   assert.equal(lecture('.card-row--ennemi .rpg-creature-slot[data-ligne="fond"]').ligne, '1');
 });
 
-test('la colonne vient de la case : deux lignes, les mêmes cinq colonnes', () => {
+test('la colonne visuelle vient du centrage du groupe, sans changer sa ligne', () => {
   for (const cote of ['equipe', 'ennemi']) {
     for (const ligne of ['front', 'fond']) {
       const { colonne, element } = lecture(`.card-row--${cote} > .rpg-card[data-ligne="${ligne}"]`);
-      assert.equal(colonne, 'var(--case-col, auto)', 'la colonne est calculée depuis la case');
+      assert.equal(colonne, 'var(--case-col, auto) / span var(--largeur-visuelle, 6)',
+        'la carte occupe son segment dans la grille de centrage');
       assert.equal(element.style.getPropertyValue('--case-col'), '1',
-        'la carte du fond garde la colonne de sa case, pas la première place libre');
+        'la position visuelle est fournie indépendamment de la coordonnée cachée');
     }
   }
 });
@@ -149,7 +150,7 @@ test('un espace commun sépare les deux lignes sans décaler les cases des carte
     const slots = row.querySelector('.rpg-creature-slots');
     assert.equal(dom.window.getComputedStyle(row).rowGap, 'var(--rpg-lignes-gap)');
     assert.equal(dom.window.getComputedStyle(slots).rowGap, 'var(--rpg-lignes-gap)');
-    assert.equal(dom.window.getComputedStyle(row).getPropertyValue('--rpg-lignes-gap').trim(), 'clamp(28px,4.2vh,48px)');
+    assert.equal(dom.window.getComputedStyle(row).getPropertyValue('--rpg-lignes-gap').trim(), 'clamp(16px,2vh,24px)');
   }
   const portrait = readFileSync(new URL('../src/games/rpg-portrait.css', import.meta.url), 'utf8');
   assert.match(portrait, /--rpg-lignes-gap:\s*8px/);

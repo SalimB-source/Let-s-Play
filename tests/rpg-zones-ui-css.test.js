@@ -6,10 +6,9 @@
  * (`.rpg-creature-slots`) éteint les pointeurs (`pointer-events: none`) et se
  * tient **sous** les cartes (`z-index: 0` contre `1`). Une case interactive
  * doit donc, à la fois, rendre les pointeurs à elle-même et passer devant les
- * cartes. Les cases de placement (`--choix`) et de pas (`--deplacement`) font
- * cela depuis toujours ; les cases de zone l'oubliaient — le clic tombait dans
- * la rangée ou sur la créature posée, l'ancre ne se posait jamais, et les sorts
- * de zone étaient illançables. Ces tests tiennent la leçon.
+ * cartes. La grille n’apparaît désormais que pendant la désignation d’une
+ * zone : elle doit alors redevenir cliquable, sinon l’ancre ne se pose pas et
+ * les sorts de zone sont illançables. Ces tests tiennent la leçon.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -42,11 +41,7 @@ test('une case de zone réactive les pointeurs — sinon le clic ne l’atteint 
   assert.match(caseZone, /pointer-events:\s*auto/u, 'sans pointer-events, la case est inerte');
   assert.match(caseZone, /cursor:\s*pointer/u);
   assert.match(caseZone, /position:\s*relative/u);
-  // Les autres cases interactives suivent la même règle : la zone ne peut pas
-  // être la seule à l'oublier.
-  for (const selecteur of ['.rpg-creature-slot--choix', '.rpg-creature-slot--deplacement']) {
-    assert.match(regle(selecteur) ?? '', /pointer-events:\s*auto/u, selecteur);
-  }
+  // La pose automatique ne crée plus de boutons de choix de case.
 });
 
 test('en désignation, le calque des cases passe devant les cartes', () => {

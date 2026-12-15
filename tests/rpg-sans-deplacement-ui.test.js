@@ -33,7 +33,8 @@ test('rendu réel : anciennes props ignorées, pose et ciblage des sorts préser
     let dom = rendre(CreatureSlots, { ...base, casesDeplacement: [1, 2], casesSurvol: [1], onChoisirDeplacement: () => {} });
     assert.equal(dom.window.document.querySelectorAll('button').length, 0, 'aucune destination, même fournie par un ancien client'); dom.window.close();
     dom = rendre(CreatureSlots, { ...base, choixEmplacement: true, casesPoseLegales: [1, 2], onChoisirEmplacement: () => {} });
-    assert.equal(dom.window.document.querySelectorAll('button.rpg-creature-slot--choix').length, 2); dom.window.close();
+    assert.equal(dom.window.document.querySelectorAll('.rpg-creature-slot').length, 0,
+      'la pose ne présente plus de cases ni de boutons de choix'); dom.window.close();
     dom = rendre(CreatureSlots, { ...base, zoneSort: { cases: [1] }, onChoisirZone: () => {} });
     assert.equal(dom.window.document.querySelectorAll('button[data-zone-sort="ancre"]').length, 8); dom.window.close();
     dom = rendre(TableCard, { entite, cote: 'joueur', playerTurn: true, active: true,

@@ -997,23 +997,11 @@ export function FluxManaTrack({ camp, cote, carteApercu = null }) {
   );
 }
 
-/** Les emplacements de créatures du mode sans terrains, dessinés sous la
- * rangée de chaque camp : une case par créature jouable, pleine quand elle
- * est occupée, en pointillés quand elle attend encore sa créature.
- *
- * Sur **deux lignes** (`deuxLignes`, les huit cases du champ), les cases se
- * lisent comme le champ lui-même : les cinq du front d'un côté, les cinq du
- * fond derrière, et le fond porte le voile doré tant que le front tient
- * (`data-front-tient`). Aucune case ne se choisit librement : une carte à
- * distance n'a que le fond, un corps à corps que le front.
- *
- * Quand une pose attend sa case (`choixEmplacement`, côté joueur), les cases
- * libres **du camp** deviennent de vrais boutons (la ligne de la carte ne
- * contraint plus que l'Envol) : clic,
- * doigt ou clavier (touches 1 à 4, la colonne) posent la créature en attente
- * sur la case choisie. Une case occupée ne se désigne jamais : échanger une
- * créature contre une autre passe par le sacrifice du plateau plein
- * (`sacrificeEnCours`), pas par ici. */
+/** Calque tactique interne du mode sans terrains. Au repos, il ne dessine
+ * aucune case : les cartes forment deux groupes centrés, mêlée devant et
+ * distance derrière. Les cases ne deviennent cliquables que pour désigner la
+ * zone d'un sort ; la Faille ne demande qu'une ligne, puis la créature est
+ * automatiquement rangée dans son groupe. */
 export function CreatureSlots({
   duel = null,
   camp,
@@ -1021,6 +1009,7 @@ export function CreatureSlots({
   maximum = RPG_MANA_ESSAI_CHAMP_MAX,
   deuxLignes = false,
   choixEmplacement = false,
+  choixLigneAutomatique = false,
   casesPoseLegales = null,
   ligneChoisissable = null,
   nomCartePose = null,
@@ -1057,12 +1046,23 @@ export function CreatureSlots({
       data-lignes={deuxLignes ? 'true' : undefined}
       data-front-tient={deuxLignes ? (fondProtege ? 'true' : 'false') : undefined}
       data-choix-emplacement={choixEmplacement ? 'true' : undefined}
-      aria-label={`Emplacements de créatures ${cote === 'joueur' ? 'de votre camp' : 'du sorcier'} : ${occupees} sur ${maximum} occupés`}
+      aria-label={`Champ de créatures ${cote === 'joueur' ? 'de votre camp' : 'du sorcier'} : ${occupees} en jeu`}
       aria-hidden="false"
     >
-      {deuxLignes && Array.from({ length: RPG_LIGNES_CASES }, (_, index) => (
-        <span key={`colonne-${index}`} className="rpg-colonne-repere" style={{ '--case-col': index + 1 }} aria-hidden="true" />
-      ))}
+      {choixLigneAutomatique && onChoisirEmplacement && ['front', 'fond'].map((ligne) => {
+        const index = cases.findIndex((occupant, caseIndex) => !occupant
+          && (!Array.isArray(casesPoseLegales) || casesPoseLegales.includes(caseIndex))
+          && ligneDeCase(caseIndex) === ligne);
+        if (index < 0) return null;
+        const gridRow = cote === 'ennemi'
+          ? (ligne === 'front' ? 2 : 1)
+          : (ligne === 'front' ? 1 : 2);
+        return <button type="button" key={ligne} className="rpg-ligne-choix"
+          style={{ gridColumn: '1 / -1', gridRow }} data-ligne={ligne} data-case-index={index}
+          onClick={() => onChoisirEmplacement(index)}>
+          {ligne === 'front' ? 'Choisir la ligne de mêlée' : 'Choisir la ligne À distance'}
+        </button>;
+      })}
       {cases.map((occupant, index) => {
         const ligne = ligneDeCase(index);
         // Sur deux lignes, le numéro affiché est la **colonne** : les touches
@@ -1074,6 +1074,7 @@ export function CreatureSlots({
         // La zone du sort primes sur tout le reste : tant qu'elle se désigne,
         // la case est une ancre, pas une cible de créature.
         const zoneCandidate = Boolean(zoneSort && onChoisirZone);
+        if (!zoneCandidate) return null;
         const zoneAtteinte = Boolean(zoneSort?.cases?.includes(index));
         const classes = `rpg-creature-slot${occupant ? ' is-occupied' : ' is-empty'}`
           + `${ligne === RPG_LIGNE_FOND ? ' is-fond' : ' is-front'}`
@@ -3269,6 +3270,9 @@ export function TableCard({
   onLeaveHoverCard,
   iconesEffets = true,
   caseEssai = null,
+  // Colonne visuelle recentrée dans sa rangée ; la coordonnée tactique cachée
+  // (`caseEssai`) continue de piloter les règles de portée.
+  caseVisuelle = null,
   // Optional presentation hooks for the separate local MOBA board. They do
   // not change the classic table's default markup or interaction.
   moba = null,
@@ -3480,8 +3484,9 @@ export function TableCard({
         ...(entite.furieDeclenchee ? {} : cardFrameStyle(carte)),
         ...(caseEssai ? {
           '--case-essai': caseEssai,
-          '--case-col': ((caseEssai - 1) % RPG_LIGNES_CASES) + 1,
+          '--case-col': caseVisuelle ?? ((caseEssai - 1) % RPG_LIGNES_CASES) + 1,
           '--largeur-cases': largeurEntite(entite),
+          '--largeur-visuelle': 6 * largeurEntite(entite),
         } : {}),
         ...rpgLumiereElementaire(carte),
         // Chaque créature avec Envol a sa propre durée de lévitation : la
@@ -3713,7 +3718,7 @@ export function TableCard({
   // Le statut Défenseur actuel masque l’attaque, y compris pour les anciennes
   // sauvegardes, mais pas pendant sa suspension temporaire.
   const menuActions = (boutonEffetVisible || menuSortie) && <MenuActionsCreature cardRef={cardRef} carte={carte} entiteId={entite.id} actionsArme={actionsArme} sortie={menuSortie} peutAttaquer={!estDefenseur(entite) && !estEtourdie(entite) && !estSite && !entite.attaquee && !entite.mur && !carte?.mur && !entite.nePeutPasAttaquer && !carte?.nePeutPasAttaquer} onAttaquer={onAttaquerMenu ?? onClick} onActiver={activationDispo && activation && !rpgEstEffetReponse(carte) ? onActiver : null} onEnvoyerCimetiere={(!estEtourdie(entite) && !entite.attaquee && !rpgActivationAttendProchainTour(entite)) ? onEnvoyerCimetiere : null} onDefendre={onDefendre} defensePossible={defensePossible} onFermer={onFermerMenuEffet} />;
-  const empreinte = caseEssai && largeurEntite(entite) > 1 && <span className="rpg-empreinte-large" aria-label={`Occupe ${largeurEntite(entite)} cases`} data-ligne={ligneDeCase(caseEssai - 1)} style={{ '--case-col': ((caseEssai - 1) % RPG_LIGNES_CASES) + 1, '--largeur-cases': largeurEntite(entite) }} />;
+  const empreinte = caseEssai && largeurEntite(entite) > 1 && <span className="rpg-empreinte-large" aria-label={`Occupe ${largeurEntite(entite)} cases`} data-ligne={ligneDeCase(caseEssai - 1)} style={{ '--case-col': caseVisuelle ?? ((caseEssai - 1) % RPG_LIGNES_CASES) + 1, '--largeur-cases': largeurEntite(entite), '--largeur-visuelle': 6 * largeurEntite(entite) }} />;
   if (!prisonniereCarte && !cartesArmes.length && !empreinte) return <>{carteRendue}{menuActions}</>;
   return (
     <>
@@ -3722,8 +3727,9 @@ export function TableCard({
       className={`rpg-card-prison${cartesArmes.length ? ' rpg-card-avec-arme' : ''}${empreinte ? ' rpg-carte-large-mobile' : ''}`}
       style={caseEssai ? {
         '--case-essai': caseEssai,
-        '--case-col': ((caseEssai - 1) % RPG_LIGNES_CASES) + 1,
+        '--case-col': caseVisuelle ?? ((caseEssai - 1) % RPG_LIGNES_CASES) + 1,
         '--largeur-cases': largeurEntite(entite),
+        '--largeur-visuelle': 6 * largeurEntite(entite),
       } : undefined}
       data-case-essai={caseEssai ?? undefined}
       data-largeur-cases={caseEssai && largeurEntite(entite) > 1 ? largeurEntite(entite) : undefined}
@@ -12597,7 +12603,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         force();
         return;
       }
-      setRetourDeckEnCours({ carteId, handIndex: index, normale: invocationNormale, emplacement: Number.isInteger(emplacement) ? emplacement : null });
+      setRetourDeckEnCours({ carteId, handIndex: index, normale: invocationNormale, emplacement: null });
       setRetourDeckChoisis([]);
       jouerSfx('select');
       force();
@@ -12611,20 +12617,11 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       carteCibleeHandIndexRef.current = index;
       poserCarte(carteId);
     } else {
-      // Le choix de la case : un simple clic sur la créature ne la pose plus
-      // d'office à gauche — les cases libres de sa rangée s'allument et le
-      // clic suivant (ou la touche de son numéro) dit où elle entre en jeu.
-      // Le glisser-déposer a déjà choisi (un numéro, ou `null` = première
-      // case libre), la leçon du tutoriel garde son geste unique, et une
-      // seule case libre ne laisse rien à choisir.
-      if (emplacement === undefined && !tutorielActif && cartePrendUneCase(carte)
-        && casesLibresJoueur(carte).length > 1) {
-        setPoseEnCours({ carteId, handIndex: index });
-        jouerSfx('select');
-        force();
-        return;
-      }
-      demarrerVolCarte(carte, index, () => poserCarte(carteId, emplacement ?? null), emplacement ?? null);
+      // Aucun emplacement n'est choisi à la main : la créature rejoint
+      // automatiquement son groupe (mêlée ou distance), centré sur le champ.
+      // L'index logique reste interne au moteur pour conserver les règles de
+      // portée, mais ni le clic ni le glisser ne demandent une case précise.
+      demarrerVolCarte(carte, index, () => poserCarte(carteId, null), null);
     }
   };
 
@@ -12722,19 +12719,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
    * `null` — la géométrie des cases dessinées, partagée par le glisser de la
    * souris (HTML5) et celui du doigt (qui ne voit pas les cases, éteintes
    * aux pointeurs). */
-  const emplacementLibreAuPoint = (clientX, clientY) => {
-    if (!Number.isFinite(clientX) || !Number.isFinite(clientY)) return null;
-    const cases = tableRef.current?.querySelectorAll('.card-row--equipe .rpg-creature-slot.is-empty') ?? [];
-    for (const element of cases) {
-      const rect = element.getBoundingClientRect();
-      if (rect.width && clientX >= rect.left && clientX <= rect.right
-        && clientY >= rect.top && clientY <= rect.bottom) {
-        const numero = Number(element.dataset.caseIndex);
-        return Number.isInteger(numero) ? numero : null;
-      }
-    }
-    return null;
-  };
+  // Le glisser-déposer ne cible plus de cases invisibles : toutes les
+  // créatures sont automatiquement rangées dans leur ligne de combat.
+  const emplacementLibreAuPoint = () => null;
 
   const deposerCarteSurTable = (event, emplacementDepot = undefined) => {
     event.preventDefault();
@@ -14806,6 +14793,32 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     : null);
   const casesEnnemi = casesParId('sorcier');
   const casesJoueur = casesParId('joueur');
+  // Les cases tactiques restent internes (elles déterminent portée et ligne),
+  // mais les cartes visibles forment deux groupes centrés, façon jeu de cartes :
+  // à chaque arrivée, l'ordre de pose se décale naturellement vers la gauche.
+  const casesVisuellesParId = (campRendu, cote, cases) => {
+    if (!cases || !lignesActives(duel)) return cases;
+    const visibles = campRendu.piles.flatMap((pile) => (
+      pileDeployee(cote, pile) ? pile.entites : [teteDePile(cote, pile)]
+    ));
+    const result = new Map();
+    for (const ligne of ['front', 'fond']) {
+      const rang = visibles.filter((entite) => {
+        const index = cases.get(entite.id);
+        return Number.isInteger(index) && ligneDeCase(index - 1) === ligne;
+      });
+      const largeurTotale = rang.reduce((total, entite) => total + 6 * largeurEntite(entite), 0)
+        - Math.max(0, rang.length - 1) * 2;
+      let colonne = Math.max(1, Math.floor((24 - largeurTotale) / 2) + 1);
+      for (const entite of rang) {
+        result.set(entite.id, colonne);
+        colonne += 6 * largeurEntite(entite) - 2;
+      }
+    }
+    return result;
+  };
+  const casesVisuellesEnnemi = casesVisuellesParId(campEnnemi, 'ennemi', casesEnnemi);
+  const casesVisuellesJoueur = casesVisuellesParId(campJoueur, 'joueur', casesJoueur);
   // **Disponible** : la carte a quelque chose à faire ce tour-ci — frapper une
   // cible légale ou toucher le sorcier. Le liseré doré
   // (`.is-pret`) ne promet donc plus une action qui n'existe pas.
@@ -14847,7 +14860,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           cle: `pose:${poseEnCours.carteId}:${poseEnCours.handIndex}`,
           classe: 'rpg-target-prompt',
           ciblageVisuel: true,
-          texte: `Choisissez l’emplacement de ${cardById(poseEnCours.carteId)?.name ?? 'votre créature'} — une case libre du champ (Échap pour renoncer)`,
+          texte: `${cardById(poseEnCours.carteId)?.name ?? 'Votre créature'} rejoindra automatiquement son groupe centré.`,
         }
       : defausseOuverte
         ? {
@@ -14928,7 +14941,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                 classe: 'rpg-target-prompt',
               ciblageVisuel: true,
                 ...(sourceActivationCarte?.activation?.effet?.ouSorcier ? { action: { label: 'Me soigner', onClick: () => { const sourceId = activationEnCours; setActivationEnCours(null); executerActivation(sourceId, 'sorcier'); } } } : {}),
-                texte: activationFaille ? 'Choisissez une case vide légale : téléportation puis frappe dans sa colonne' : sourceActivationCarte?.activation?.effet?.ouSorcier ? 'Choisissez une créature alliée ou votre sorcier à soigner' : activationDuel
+                texte: activationFaille ? 'Choisissez la ligne de mêlée ou À distance pour téléporter la créature' : sourceActivationCarte?.activation?.effet?.ouSorcier ? 'Choisissez une créature alliée ou votre sorcier à soigner' : activationDuel
                   ? (championActivationId ? 'Choisissez la créature adverse à affronter' : 'Choisissez votre champion pour le défi')
                   : sourceActivationCarte?.activation?.effet?.choixDegats
                     ? (championActivationId ? 'Choisissez une seconde cible pour 2 dégâts chacune, ou retouchez la première pour 4 dégâts' : 'Choisissez une créature adverse pour Feux de kitsune')
@@ -14981,7 +14994,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const aideMainActive = Boolean(selectionMainId && !duel.arriveeEnAttente && !duel.effetCreatureEnAttente && !sacrificeFx && !selectionAscension.rituel);
   const instructionMain = !aideMainActive ? null : retourDeckEnCours
     ? `Choisissez les cartes à remettre au deck : ${retourDeckChoisis.length} / ${retoursAuDeckInvocation(cardById(retourDeckEnCours.carteId), duel, 'joueur', false, retourDeckEnCours.normale ? false : undefined)}.`
-    : poseEnCours ? 'Choisissez une case libre illuminée pour invoquer.'
+    : poseEnCours ? 'La créature rejoindra automatiquement son groupe centré.'
     : zoneSortEnCours ? (zoneAncre ? 'Choisissez la même case pour confirmer la zone, ou utilisez Lancer.' : 'Choisissez une case pour préparer la zone du sort.')
     : carteEstArme(cardById(selectionMainId)) ? 'Choisissez une créature alliée à équiper.'
     : inviteActionJoueur?.texte;
@@ -15528,6 +15541,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                       statutDefenseur={proprietaire === 'sorcier' ? (prioriteDefenseur?.prioritaires.has(entite.id) ? 'prioritaire' : prioriteDefenseur?.protegees.has(entite.id) ? 'protegee' : null) : null}
                       lienActif={lienActifSurTable(entite, 'sorcier')}
                       caseEssai={casesEnnemi?.get(entite.id) ?? null}
+                      caseVisuelle={casesVisuellesEnnemi?.get(entite.id) ?? null}
                       pretAAgir={pretAAgir(entite, proprietaire)}
                       sacrificeEnAnimation={sacrificeFx?.entiteArriveeId === entite.id || Boolean(sacrificeFx?.victimes.some(v => v.entityId === entite.id))}
                       entreeDifferee={sacrificeFx?.entiteArriveeId === entite.id}
@@ -15617,7 +15631,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                         ...cardFrameStyle(cardById(pile.carteId)),
                         ...(casesEnnemi?.get(entite.id) ? {
                           '--case-essai': casesEnnemi.get(entite.id),
-                          '--case-col': ((casesEnnemi.get(entite.id) - 1) % RPG_LIGNES_CASES) + 1,
+                          '--case-col': casesVisuellesEnnemi?.get(entite.id) ?? ((casesEnnemi.get(entite.id) - 1) % RPG_LIGNES_CASES) + 1,
+                          '--largeur-visuelle': 6 * largeurEntite(entite),
                         } : {}),
                       }}
                     >
@@ -15649,6 +15664,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
               maximum={champMax(duel)}
               deuxLignes={lignesActives(duel)}
               choixEmplacement={Boolean(poseEnCours || activationFaille)}
+              choixLigneAutomatique={Boolean(activationFaille)}
               casesPoseLegales={activationFaille ? [...(idsCiblesActivation ?? [])].map(id => Number(id.slice(7))) : poseEnCours ? casesLibresJoueur(cardById(poseEnCours.carteId)) : null}
               ligneChoisissable={poseEnCours ? ligneChoisissable(poseEnCours.carteId) : null}
               nomCartePose={activationFaille ? 'le Capitaine — téléportation' : poseEnCours ? cardById(poseEnCours.carteId)?.name ?? null : null}
@@ -15696,6 +15712,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                       attractionDefenseur={attractions.get(`${proprietaire}:${entite.id}`)}
                       lienActif={lienActifSurTable(entite, 'joueur')}
                       caseEssai={casesJoueur?.get(entite.id) ?? null}
+                      caseVisuelle={casesVisuellesJoueur?.get(entite.id) ?? null}
                       pretAAgir={pretAAgir(entite, proprietaire)}
                       active={attaquants.includes(entite.id) || Boolean(reponseApresBlocage && combatEntrant?.attaquants.includes(entite.id))}
                       selected={sacrificesChoisis.includes(entite.id) || attaquants.includes(entite.id) || Boolean(reponseApresBlocage && combatEntrant?.attaquants.includes(entite.id))}
@@ -15782,7 +15799,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                         ...cardFrameStyle(cardById(pile.carteId)),
                         ...(casesJoueur?.get(entite.id) ? {
                           '--case-essai': casesJoueur.get(entite.id),
-                          '--case-col': ((casesJoueur.get(entite.id) - 1) % RPG_LIGNES_CASES) + 1,
+                          '--case-col': casesVisuellesJoueur?.get(entite.id) ?? ((casesJoueur.get(entite.id) - 1) % RPG_LIGNES_CASES) + 1,
+                          '--largeur-visuelle': 6 * largeurEntite(entite),
                         } : {}),
                       }}
                     >
