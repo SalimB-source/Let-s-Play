@@ -434,7 +434,18 @@ function enregistrerServiceWorker() {
     // le contrôle via skipWaiting/clients.claim (sw.js) et la navigation est
     // network-first, donc la bannière MiseAJourDisponible suffit pour proposer
     // le rechargement quand l'utilisateur est prêt.
-    navigator.serviceWorker.register(swUrl, { scope: import.meta.env.BASE_URL }).catch((err) => {
+    navigator.serviceWorker.register(swUrl, {
+      scope: import.meta.env.BASE_URL,
+      // Ne jamais réutiliser une copie HTTP en cache de sw.js :
+      // Android WebView doit vérifier la version publiée à chaque contrôle.
+      updateViaCache: 'none',
+    }).then((registration) => {
+      // Demande explicitement au navigateur de vérifier le nouveau SW.
+      // Un échec réseau reste sans conséquence : le SW actif continue.
+      registration.update().catch((err) => {
+        console.warn('[PWA] Vérification de mise à jour du service worker impossible :', err);
+      });
+    }).catch((err) => {
       console.warn('[PWA] Enregistrement du service worker impossible :', err);
     });
   });
