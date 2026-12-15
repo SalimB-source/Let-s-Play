@@ -119,7 +119,9 @@ export function buildAbyssTerrainGeometry(width, height, heightMap = null) {
     const u = x / width + 0.5, v = y / height + 0.5;
     // La carte facultative ne sculpte que les récifs périphériques. Le bassin
     // central garde exactement son niveau, même avec une carte uniforme.
-    const edge = Math.max(Math.abs(u - 0.5), Math.abs(v - 0.5)) * 2;\n    const mapInfluence = smoothstep(0.34, 0.66, edge);\n    const heightValue = abyssTerrainHeightAt(u, v) + (sample(u, v) - 0.5) * 0.08 * mapInfluence;
+    const edge = Math.max(Math.abs(u - 0.5), Math.abs(v - 0.5)) * 2;
+    const mapInfluence = smoothstep(0.34, 0.66, edge);
+    const heightValue = abyssTerrainHeightAt(u, v) + (sample(u, v) - 0.5) * 0.08 * mapInfluence;
     positions.setZ(i, rimHeight(x, y, width, height) + heightValue);
     const altitude = Math.min(1, Math.max(0, heightValue / 2.65));
     const color = deep.clone().lerp(reef, smoothstep(0.02, 0.24, altitude))
