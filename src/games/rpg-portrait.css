@@ -167,8 +167,10 @@
      de la carte du champ pour tenir dans une bande de 120 px en écran couché.
      Debout, chaque camp a sa propre rangée de grille (225 px sur 390 × 844) :
      le portrait agrandit légèrement les cartes posées, sans changer la main.
-     Le plafond de largeur préserve les quatre colonnes. Les cartes posées et les cases dessinées suivent la même mesure,
-     avec les mêmes gouttières et les mêmes deux hauteurs de carte. */
+     Le plafond de largeur préserve quatre cases tactiques. Les deux grilles
+     partagent la largeur et la hauteur d'une carte ; les cases gardent leurs
+     gouttières, tandis que les 24 pas visuels restent jointifs pour réserver
+     quatre vraies largeurs aux cartes. */
   .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .card-row,
   .rpg-battle[data-scene="duel"][data-mode-mana="essai"].rpg-battle--touch .card-table > .card-row {
     /* Longueur absolue, jamais un pourcentage : la variable est héritée par
@@ -195,7 +197,7 @@
     justify-items: center;
   }
   /* Les cartes ne sont plus placées dans les quatre cases tactiques : leur
-     présentation centrée utilise 24 pas (six par carte, avec chevauchement).
+     présentation centrée utilise 24 pas (six par carte, sans chevauchement).
      Garder quatre colonnes ici créait des colonnes implicites jusqu'au pas 24,
      ce qui poussait les cartes hors du centre et les comprimait. Les cibles,
      elles, gardent leur vraie grille tactique de quatre colonnes. */
@@ -203,6 +205,10 @@
   .rpg-battle[data-scene="duel"][data-mode-mana="essai"].rpg-battle--touch .card-row[data-lignes="true"] {
     grid-template-columns: repeat(24, minmax(0, calc(var(--essai-colonne) / 6)));
     grid-template-rows: repeat(2, calc(var(--essai-colonne) * 1.25));
+    /* Les 24 pas sont les sous-parties des cartes, pas 24 cases tactiques :
+       garder ici la gouttière des quatre cases ajouterait 23 espaces au calcul
+       visuel et décentrerait le groupe sur le téléphone. */
+    column-gap: 0;
     justify-content: center;
     justify-items: center;
   }

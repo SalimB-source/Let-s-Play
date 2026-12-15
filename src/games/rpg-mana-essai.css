@@ -1097,9 +1097,9 @@
    et le wrapper de prison suivent la carte qu'ils portent. */
 .rpg-battle[data-mode-mana="essai"] .card-row[data-lignes="true"] > :is(.rpg-card, .rpg-card-stack, .rpg-card-prison) {
   grid-column: var(--case-col, auto) / span var(--largeur-visuelle, 6);
-  /* Les cartes occupent des portions chevauchantes d'une grille invisible :
-     l'alignement est piloté par le groupe de mêlée ou de distance, pas par une
-     rangée de cases vides. */
+  /* Chaque carte occupe un segment complet de la grille invisible : le groupe
+     de mêlée ou de distance se centre en entier, sans cases vides ni
+     chevauchement entre les faces. */
   grid-row: auto;
   width: min(100%, var(--essai-colonne));
 }
@@ -1157,9 +1157,9 @@
    mesuraient pas sur la même variable au doigt) décalait les deux grilles : les
    cases tombaient entre deux rangées de cartes. */
 .rpg-battle[data-mode-mana="essai"] .card-row[data-lignes="true"] {
-  /* 24 pas fins pour centrer les cartes et les faire se chevaucher légèrement.
-     Ajouter une carte déplace ainsi les précédentes vers la gauche sans cases
-     fixes apparentes. Chaque carte couvre six pas (sa largeur). */
+  /* 24 pas fins pour centrer les cartes sans les superposer. Chaque carte
+     couvre six pas, soit une place entière ; ajouter une carte décale donc
+     les précédentes d'une largeur complète. */
   grid-template-columns: repeat(24, minmax(0, calc(var(--essai-colonne) / 6)));
   grid-template-rows: repeat(2, calc(var(--essai-colonne) * 1.25));
   column-gap: 0;
