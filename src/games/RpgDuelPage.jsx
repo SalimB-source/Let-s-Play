@@ -1,3 +1,4 @@
+import RpgPlacementRetour from './RpgPlacementRetour.jsx';
 import { useImpactOrbe, RpgCiblesAvantImpactOrbe } from './RpgImpactOrbe.jsx';
 import { instantaneCarteOrbe } from './rpgOrbeChaosTiming.js';
 import { creerClientIAWorker, rpgInstantaneIA, rpgInstantaneIAToujoursValide } from './rpgIAWorkerClient.js';
@@ -14958,6 +14959,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
             reprendreSorcier();
           }
         };
+        if (duel.renfortChoixEnAttente.placementRetour) return <RpgPlacementRetour duel={duel}
+          attente={duel.renfortChoixEnAttente} onChoisir={choisir} />;
         return <div className="rpg-renfort-choix" role="dialog" aria-modal="true" aria-labelledby="rpg-renfort-choix-titre" aria-describedby="rpg-renfort-choix-consigne">
           <section className="rpg-renfort-choix__panel">
             <header className="rpg-renfort-choix__header">

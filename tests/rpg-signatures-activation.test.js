@@ -1,3 +1,4 @@
+import { placerRetoursEnAttente } from './helpers/rpgPlacementRetour.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { rpgNouveauDuel, rpgJouerCreature, rpgActiverCapacite, rpgResoudreEffetCreatureEnAttente, rpgResoudreRenfortChoisi } from '../src/games/rpgDuel.js';
@@ -66,6 +67,7 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const cote of ['joueur', '
     assert.equal(resoudre(99).ok, false);
     assert.equal(tirs(d, 'reanimation').length, 0);
     const r = resoudre(0); assert.ok(r.ok, JSON.stringify(r));
+    placerRetoursEnAttente(d);
     const nouvelle = d[cote].creatures.find(e => e.carteId === 'djinn-de-la-fleche-ardente'); assert.ok(nouvelle);
     assert.deepEqual(tirs(d, 'reanimation').map(a => a.cible.entiteId), [nouvelle.id]);
     assert.equal(d[cote].cimetiere.length, 0);

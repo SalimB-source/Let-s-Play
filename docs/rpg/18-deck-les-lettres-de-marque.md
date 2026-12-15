@@ -767,7 +767,9 @@ son Abordage 4 et son `insaisissable`.
   arrivent **après** elle sont maudites aussi (le moteur relit la table à
   chaque changement via `appliquerMaledictions`, appelé par `rafraichirAuras`) ;
   deux Barbe Noire cumulent leurs malus. Le malus se lève dès que la dernière
-  source quitte la table.
+  source quitte la table. Effet de présence continu, la Malédiction ignore les
+  boucliers sans les consommer : ils restent disponibles pour le prochain
+  sort ou effet qu’ils peuvent bloquer.
 - **Le sonar violet** — sur la table, la carte qui imprime la Malédiction
   projette les trois ondes concentriques de la Résonance, teintées du violet
   des Ténèbres (`.has-malediction` / `.rpg-card__resonance--malediction`,
