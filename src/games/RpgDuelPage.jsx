@@ -5708,6 +5708,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
               tourOuverteId={tourLibreOuverteId}
               chroniqueMasquee={cartePleinEcran && !tourLibreOuverteId}
               onLireScene={onLireSceneConquete}
+              onPlaySfx={play}
               sauvegardeOk={sauvegardeHistoireOk}
             />
             {tourLibreOuverteId ? (
