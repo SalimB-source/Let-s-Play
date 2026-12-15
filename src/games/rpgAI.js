@@ -583,10 +583,9 @@ export function choisirCibleAutoIA(duel, cote, carte, options = {}) {
   if (carte?.arrivee?.type === 'retour-main' || carte?.effet?.type === 'retour-main') {
     return meilleureCibleRenvoiIA(duel, cote, carte);
   }
-  if (carte?.arrivee?.type === 'debuff' || carte?.arrivee?.type === 'empeche-blocage') {
-    // Le venin de la Vipère de verre, la lune dévorée de Bakunawa : la
-    // créature marquée est la plus grosse menace que la protection ne
-    // protège pas.
+  if (carte?.arrivee?.type === 'debuff' || carte?.arrivee?.type === 'empeche-blocage' || carte?.arrivee?.type === 'silence') {
+    // Le venin, la lune dévorée et la Professeure : marquer la plus grosse
+    // menace admissible (sans retenter une cible déjà silencée).
     return meilleureCibleMarqueeIA(duel, cote, carte)?.id ?? null;
   }
   if (carte?.arrivee?.type === 'donne') {
@@ -769,7 +768,9 @@ function meilleureCibleMarqueeIA(duel, cote, carte) {
   const adv = autre(cote);
   const couleurs = cardColors(carte);
   return duel[adv].creatures
-    .filter((entite) => !estProtegee(entite, couleurs) && !horsDAtteinteDuSort(entite, carte))
+    .filter((entite) => !estProtegee(entite, couleurs)
+      && !(carte?.arrivee?.type === 'silence' && entite.silence)
+      && !horsDAtteinteDuSort(entite, carte))
     .map((entite) => ({ entite, score: menace(entite) + valeurEntite(entite) * 0.2 }))
     .sort((a, b) => b.score - a.score)[0]?.entite ?? null;
 }
@@ -1970,11 +1971,9 @@ function scoreCarte(duel, cote, carte, profil, rng, ciblesCondamnees = null) {
     }
     if (arrivee.type === 'soin') score += Math.min(arrivee.amount ?? 0, manquePv) * 0.8;
     if (arrivee.type === 'transfert') score += Math.max(0, Number(arrivee.amount) || 0) * 1.1;
-    if (arrivee.type === 'debuff' || arrivee.type === 'empeche-blocage') {
-      // Le venin de la Vipère de verre, la lune dévorée de Bakunawa : la
-      // victime se choisit — la plus grosse menace adverse que la protection
-      // ne protège pas. Sans victime, l'arrivée ne mord personne : la carte
-      // reste en main plutôt que de brûler son sable pour rien.
+    if (arrivee.type === 'debuff' || arrivee.type === 'empeche-blocage' || arrivee.type === 'silence') {
+      // Marquer la plus grosse menace adverse que la protection ne protège
+      // pas. Une arrivée de Silence ignore les présences déjà silencées.
       const marquee = meilleureCibleMarqueeIA(duel, cote, carte);
       if (!marquee) return { score: 0, cibleId: null };
       cibleId = marquee.id;

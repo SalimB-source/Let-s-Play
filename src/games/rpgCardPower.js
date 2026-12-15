@@ -139,6 +139,9 @@ function valeurEffet(effet = {}) {
         + (effet.empecheAttaque ? 1.5 : 0)
         + (effet.empecheBlocage ? 1 : 0);
     }
+    case 'silence':
+      // Réduit durablement au silence une créature adverse, sans toucher à son équipement.
+      return 4;
     case 'empeche-blocage':
       // La lune dévorée de Bakunawa : la défense adverse s'éteint un tour.
       return 1.5;
