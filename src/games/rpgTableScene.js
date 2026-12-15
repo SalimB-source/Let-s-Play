@@ -328,10 +328,10 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
       if (!alreadyLost) renderer.forceContextLoss();
     }
   };
-  const unavailable = () => {
+  const unavailable = (error = new Error('Rendu 3D indisponible')) => {
     if (disposed || failed) return;
     failed = true;
-    onUnavailable();
+    onUnavailable(error);
     dispose();
   };
 
@@ -410,8 +410,8 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
       renderer.render(scene, camera);
       if (!ready) { ready = true; onReady(); }
       return true;
-    } catch {
-      unavailable();
+    } catch (error) {
+      unavailable(error);
       return false;
     }
   };
@@ -535,7 +535,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     }
 
     // Les écouteurs d'abord : un échec de chargement doit tout nettoyer.
-    listen(canvas, 'webglcontextlost', (event) => { event.preventDefault(); unavailable(); });
+    listen(canvas, 'webglcontextlost', (event) => { event.preventDefault(); unavailable(new Error('Contexte WebGL perdu')); });
     const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     calm = motionQuery?.matches ?? false;
     const motionChanged = () => {
@@ -623,8 +623,8 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
         if (ready) resume();
       },
     };
-  } catch {
-    unavailable();
+  } catch (error) {
+    unavailable(error);
     return null;
   }
 }
