@@ -166,7 +166,7 @@ test('le budget de rendu borne les pixels, la cadence et les particules', () => 
   assert.equal(desktop.particles, 1);
   const phone = tableSceneBudget({ width: 844, height: 390, devicePixelRatio: 3, coarse: true });
   assert.ok(phone.pixelRatio <= 1.25);
-  assert.ok(phone.particles < desktop.particles && phone.fps <= 30 && phone.textureSize <= 2048);
+  assert.ok(phone.particles < desktop.particles && phone.fps <= 30 && phone.textureSize <= 1536);
   const small = tableSceneBudget({ width: 568, height: 320, devicePixelRatio: 1 });
   assert.equal(small.pixelRatio, 1, 'une petite fenêtre garde sa netteté native');
   const slow1 = tableSceneBudget({ width: 1280, height: 720, devicePixelRatio: 1, degraded: 1 });
