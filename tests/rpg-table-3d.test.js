@@ -124,7 +124,7 @@ test('les ambiances sont distinctes et leurs réglages restent dans les bornes',
     assert.ok(motes.count > 0 && motes.count <= 100, `${id} : budget de particules`);
     assert.ok(motes.opacity > 0 && motes.opacity <= 0.9);
     if (theme.overlay) {
-      assert.ok(['ombre', 'caustiques'].includes(theme.overlay.kind));
+      assert.ok(['ombre', 'caustiques', 'nuages'].includes(theme.overlay.kind));
       assert.ok(theme.overlay.opacity > 0 && theme.overlay.opacity <= 0.25, `${id} : un voile qui ne gêne pas les textes`);
     }
     signatures.add(JSON.stringify([theme.key, theme.lights.length, motes.color, motes.vx, motes.vy, theme.overlay?.kind]));
@@ -504,7 +504,7 @@ test('les erreurs du moteur 3D sont exposées au diagnostic sans masquer le repl
   assert.match(scene, /const unavailable = \(error = new Error\('Rendu 3D indisponible'\)\)/);
   assert.match(scene, /onUnavailable\(error\)/);
   assert.match(scene, /catch \(error\) \{\s*unavailable\(error\)/);
-  assert.match(composant, /data\.rendererError = detail\.slice\(0, 240\)/);
+  assert.match(composant, /hostRef\.current\.dataset\.rendererError = detail\.slice\(0, 240\)/);
   assert.match(composant, /console\.error\('\[Le Sablier\] Échec du rendu 3D du plateau :'/);
 });
 
@@ -542,7 +542,7 @@ test('les Abysses utilisent plusieurs échelles de crêtes et des blocs rocheux 
   const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
   assert.match(scene, /const medium = Math\.sin\(u \* 31/);
   assert.match(scene, /const sharp = Math\.sin\(u \* 67/);
-  assert.match(scene, /new THREE\.IcosahedronGeometry\(0\.22 \* scale, 1\)/);
+  assert.match(scene, /new THREE\.IcosahedronGeometry\(0\.22, 1\)/);
   assert.match(scene, /stratumMaterial/);
   assert.match(scene, /boulder\.castShadow = true/);
   assert.match(scene, /new THREE\.ConeGeometry\(0\.11 \* scale, 0\.9 \* scale, 5\)/);
