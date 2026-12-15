@@ -504,3 +504,12 @@ test('les erreurs du moteur 3D sont exposées au diagnostic sans masquer le repl
   assert.match(composant, /data\.rendererError = detail\.slice\(0, 240\)/);
   assert.match(composant, /console\.error\('\[Le Sablier\] Échec du rendu 3D du plateau :'/);
 });
+
+
+test('le diagnostic 3D reste lisible à l’écran si WebGL 2 est absent ou échoue', () => {
+  const composant = readFileSync(new URL('../src/games/RpgTableScene3D.jsx', import.meta.url), 'utf8');
+  assert.match(composant, /WebGL 2 indisponible dans cette application/);
+  assert.match(composant, /Diagnostic 3D : \{diagnostic\}/);
+  assert.match(composant, /setDiagnostic\(detail\)/);
+  assert.match(composant, /setDiagnostic\(''\)/);
+});
