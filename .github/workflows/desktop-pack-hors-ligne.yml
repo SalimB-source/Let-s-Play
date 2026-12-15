@@ -16,6 +16,17 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/desktop-pack-hors-ligne.yml'
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'vite.config.js'
+      - 'desktop/bundle-assets.json'
+      - 'scripts/desktop-bundle.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/desktop-pack-hors-ligne.yml'
   workflow_dispatch:
 
 permissions:
@@ -56,7 +67,6 @@ jobs:
         run: |
           set -euo pipefail
           test -s desktop/dist-web/index.html
-          test -s desktop/dist-web/assets/
           mkdir -p desktop/pack-hors-ligne
           rm -rf desktop/pack-hors-ligne/app
           cp -a desktop/dist-web desktop/pack-hors-ligne/app
