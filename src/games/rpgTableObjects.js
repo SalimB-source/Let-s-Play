@@ -999,14 +999,16 @@ function buildBiomeRelief(env, kind) {
  */
 function buildVikingHouse(env, { jarl = false } = {}) {
   const group = new THREE.Group();
-  const mat = (name, color, roughness = 0.88, metalness = 0) =>
-    new THREE.MeshStandardMaterial({ name, color, roughness, metalness, flatShading: true, envMap: env, envMapIntensity: 0.14 });
-  const timber = mat('rondins-fonce', jarl ? '#493326' : '#62432d');
-  const timberLight = mat('bois-clair', '#91643d');
-  const roof = mat('bardeaux-sombres', jarl ? '#343b42' : '#39434a');
-  const snow = mat('neige-epaisse', '#e8f1f4', 0.96);
-  const iron = mat('fer-forge', '#34383d', 0.48, 0.72);
-  const door = mat('porte-chene', '#3a2922');
+  const mat = (name, color, roughness = 0.9) =>
+    new THREE.MeshStandardMaterial({ name, color, roughness, flatShading: true, envMap: env, envMapIntensity: 0.12 });
+  // Une construction entièrement en bois : socle, murs, pignons, toiture,
+  // porte et cheminée partagent une palette de chêne et de pin fumé.
+  const timber = mat('bois-chene-fonce', jarl ? '#49301f' : '#62432c');
+  const timberMid = mat('bois-chene', jarl ? '#70472b' : '#805735');
+  const timberLight = mat('bois-clair', '#a87848');
+  const timberGold = mat('bois-noeud', '#bd8a52');
+  const roof = mat('bardeaux-bois-fume', '#493629');
+  const door = mat('porte-bois-massif', '#543622');
   const add = (geometry, material, x, y, z, name) => {
     const part = mesh(geometry, material, name);
     part.position.set(x, y, z);
@@ -1016,54 +1018,84 @@ function buildVikingHouse(env, { jarl = false } = {}) {
   const width = jarl ? 0.98 : 0.78;
   const length = jarl ? 1.95 : 1.62;
   const wallHeight = jarl ? 0.56 : 0.48;
-  // Socle de pierre, puis murs en rondins empilés.
-  add(new THREE.BoxGeometry(width + 0.12, length + 0.12, 0.12), iron, 0, 0, 0.06, 'soubassement-pierre');
-  for (let row = 0; row < 5; row += 1) {
-    const z = 0.15 + row * (wallHeight / 5);
+
+  // Socle composé de grosses poutres, sans pierre ni métal.
+  add(new THREE.BoxGeometry(width + 0.14, length + 0.14, 0.13), timber, 0, 0, 0.065, 'socle-bois');
+  for (const side of [-1, 1]) {
+    const beam = add(new THREE.CylinderGeometry(0.085, 0.085, length + 0.18, 10), timberMid, side * (width / 2 + 0.015), 0, 0.12, 'poutre-socle');
+    beam.rotation.z = Math.PI / 2;
+  }
+
+  // Rondins empilés, avec alternance de teintes pour rendre le bois lisible.
+  for (let row = 0; row < 6; row += 1) {
+    const z = 0.16 + row * (wallHeight / 6);
+    const wallMaterial = row % 3 === 0 ? timberLight : row % 2 ? timberMid : timber;
     for (const side of [-1, 1]) {
-      const log = add(new THREE.CylinderGeometry(0.075, 0.075, length, 9), row % 2 ? timberLight : timber, side * width / 2, 0, z, 'rondin-mur');
+      const log = add(new THREE.CylinderGeometry(0.075, 0.075, length, 10), wallMaterial, side * width / 2, 0, z, 'rondin-mur');
       log.rotation.z = Math.PI / 2;
     }
     for (const end of [-1, 1]) {
-      const log = add(new THREE.CylinderGeometry(0.075, 0.075, width + 0.12, 9), row % 2 ? timber : timberLight, 0, end * length / 2, z, 'rondin-pignon');
+      const log = add(new THREE.CylinderGeometry(0.075, 0.075, width + 0.15, 10), row % 2 ? timberMid : timberLight, 0, end * length / 2, z, 'rondin-pignon');
       log.rotation.z = Math.PI / 2;
     }
   }
-  // Pignons triangulaires visibles sous le toit.
+
+  // Pignons en planches verticales et traverses en bois.
   for (const end of [-1, 1]) {
     const gable = new THREE.BufferGeometry();
-    const verts = [
+    gable.setAttribute('position', new THREE.Float32BufferAttribute([
       -width / 2, 0, 0, width / 2, 0, 0, 0, 0, jarl ? 0.62 : 0.54,
-    ];
-    gable.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+    ], 3));
     gable.setIndex([0, 1, 2]);
     gable.computeVertexNormals();
-    const panel = mesh(gable, timber, 'pignon');
+    const panel = mesh(gable, timberMid, 'pignon-bois');
     panel.position.set(0, end * (length / 2 - 0.02), 0.45);
     group.add(panel);
+    const crossbar = add(new THREE.BoxGeometry(width * 0.9, 0.065, 0.065), timberLight, 0, end * (length / 2 + 0.018), 0.56, 'traverse-pignon');
+    crossbar.rotation.z = 0;
   }
-  // Deux pans de toit inclinés, leurs couches de neige suivent le même angle.
-  const roofWidth = width * 0.72;
+
+  // Toiture à deux pans en bardeaux. Chaque pan reçoit des lattes visibles.
+  const roofWidth = width * 0.78;
   for (const side of [-1, 1]) {
-    const panel = add(new THREE.BoxGeometry(roofWidth, length + 0.22, 0.12), roof, side * width * 0.22, 0, wallHeight + 0.23, 'pan-toiture');
-    panel.rotation.y = side * -0.58;
-    const snowCap = add(new THREE.BoxGeometry(roofWidth * 0.9, length + 0.12, 0.045), snow, side * width * 0.22, 0, wallHeight + 0.31, 'neige-toit');
-    snowCap.rotation.y = side * -0.58;
+    const slope = side * -0.58;
+    const panel = add(new THREE.BoxGeometry(roofWidth, length + 0.24, 0.13), roof, side * width * 0.22, 0, wallHeight + 0.23, 'pan-toiture-bois');
+    panel.rotation.y = slope;
+    for (let plank = 0; plank < 5; plank += 1) {
+      const x = -roofWidth * 0.4 + plank * (roofWidth * 0.2);
+      const slat = add(new THREE.BoxGeometry(0.018, length + 0.2, 0.035), plank % 2 ? timberMid : timberLight, side * width * 0.22 + x, 0, wallHeight + 0.305, 'latte-bardeau');
+      slat.rotation.y = slope;
+    }
+    // Trois rangées de bardeaux courts donnent une vraie lecture de toiture en bois.
+    for (let row = 0; row < 3; row += 1) {
+      const y = -length * 0.32 + row * length * 0.32;
+      const shingle = add(new THREE.BoxGeometry(roofWidth * 0.88, 0.22, 0.035), row % 2 ? timberMid : timberLight, side * width * 0.22, y, wallHeight + 0.31, 'bardeau-bois');
+      shingle.rotation.y = slope;
+    }
   }
-  // Faîtage en bois sombre et chevrons qui dépassent aux deux extrémités.
-  const ridge = add(new THREE.CylinderGeometry(0.055, 0.055, length + 0.34, 8), timber, 0, 0, wallHeight + 0.54, 'faitage');
+
+  // Faîtage massif et chevrons sculptés en bois.
+  const ridge = add(new THREE.CylinderGeometry(0.06, 0.06, length + 0.38, 10), timberLight, 0, 0, wallHeight + 0.54, 'faitage-bois');
   ridge.rotation.x = Math.PI / 2;
   for (const end of [-1, 1]) {
-    const beam = add(new THREE.ConeGeometry(0.09, 0.22, 5), timberLight, 0, end * (length / 2 + 0.12), wallHeight + 0.48, 'ornement-faitage');
+    const beam = add(new THREE.ConeGeometry(0.095, 0.24, 5), timberGold, 0, end * (length / 2 + 0.14), wallHeight + 0.49, 'ornement-faitage-bois');
     beam.rotation.x = Math.PI / 2;
   }
-  // Porte et ferrures sur le pignon avant.
-  add(new THREE.BoxGeometry(0.23, 0.055, 0.34), door, 0, -length / 2 - 0.035, 0.25, 'porte');
-  add(new THREE.BoxGeometry(0.035, 0.065, 0.38), timberLight, -0.15, -length / 2 - 0.045, 0.25, 'montant-porte');
-  add(new THREE.BoxGeometry(0.035, 0.065, 0.38), timberLight, 0.15, -length / 2 - 0.045, 0.25, 'montant-porte');
+
+  // Porte à lames verticales, avec linteau et poignée en bois.
+  const frontY = -length / 2 - 0.045;
+  add(new THREE.BoxGeometry(0.25, 0.065, 0.37), door, 0, frontY, 0.27, 'porte-bois');
+  for (let plank = 0; plank < 4; plank += 1) {
+    add(new THREE.BoxGeometry(0.045, 0.018, 0.34), plank % 2 ? timberMid : timberLight, -0.075 + plank * 0.05, frontY - 0.038, 0.27, 'lame-porte');
+  }
+  add(new THREE.BoxGeometry(0.34, 0.075, 0.07), timberLight, 0, frontY - 0.015, 0.49, 'linteau-bois');
+  add(new THREE.SphereGeometry(0.025, 8, 6), timberGold, 0.075, frontY - 0.05, 0.27, 'poignee-bois');
+
+  // Cheminée en rondins creusés, elle aussi entièrement en bois.
   const chimneyX = jarl ? width * 0.28 : -width * 0.27;
-  const chimney = add(new THREE.CylinderGeometry(0.075, 0.09, 0.28, 8), iron, chimneyX, length * 0.23, wallHeight + 0.55, 'cheminee');
+  const chimney = add(new THREE.CylinderGeometry(0.075, 0.095, 0.3, 9), timberMid, chimneyX, length * 0.23, wallHeight + 0.55, 'cheminee');
   chimney.rotation.x = Math.PI / 2;
+  add(new THREE.CylinderGeometry(0.11, 0.11, 0.055, 9), timberLight, chimneyX, length * 0.23, wallHeight + 0.71, 'chapeau-cheminee-bois');
   const smoke = [];
   for (let i = 0; i < 3; i += 1) {
     const puff = new THREE.Mesh(
@@ -1073,12 +1105,12 @@ function buildVikingHouse(env, { jarl = false } = {}) {
     puff.name = 'fumee';
     puff.castShadow = false;
     puff.receiveShadow = false;
-    puff.position.set(chimneyX + i * 0.035, length * 0.23 + i * 0.1, wallHeight + 0.82 + i * 0.1);
+    puff.position.set(chimneyX + i * 0.035, length * 0.23 + i * 0.1, wallHeight + 0.86 + i * 0.1);
     puff.userData.baseX = puff.position.x;
     group.add(puff);
     smoke.push(puff);
   }
-  group.userData = { kind: jarl ? 'halle-jarl-3d' : 'maison-longue-viking-3d', extent: length + 0.34, smoke };
+  group.userData = { kind: jarl ? 'halle-jarl-3d' : 'maison-longue-viking-3d', extent: length + 0.38, smoke };
   return group;
 }
 const buildVikingLonghouse = (env) => buildVikingHouse(env);
