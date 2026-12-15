@@ -14,7 +14,7 @@ import {
   writeRpgTable3dPref,
 } from '../src/games/rpgTableSceneThemes.js';
 import { existsSync, readFileSync } from 'node:fs';
-import { buildAbyssTerrainGeometry, buildTableGeometry, coverTransform, rimHeight, tableCameraPosition, tableObjectTransform, tileableNoise } from '../src/games/rpgTableScene.js';
+import { abyssTerrainHeightAt, buildAbyssTerrainGeometry, buildTableGeometry, coverTransform, rimHeight, tableCameraPosition, tableObjectTransform, tileableNoise } from '../src/games/rpgTableScene.js';
 import { RPG_TABLE_OBJECT_KINDS, createTableObject, disposeTableObject, updateTableObject } from '../src/games/rpgTableObjects.js';
 import { tablePlaqueFile } from '../src/games/rpgTableSceneThemes.js';
 
@@ -519,4 +519,17 @@ test('le redimensionnement des Abysses ignore les textures de peinture absentes'
   const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
   assert.match(scene, /for \(const texture of \[paintTexture, reliefTexture\]\) \{\s*if \(!texture\) continue;/);
   assert.match(scene, /Les Abysses utilisent une géométrie autonome/);
+});
+
+test('les Abysses ont des falaises hautes et un bassin central dégagé', () => {
+  const centre = abyssTerrainHeightAt(0.5, 0.5);
+  const edge = Math.max(
+    abyssTerrainHeightAt(0.04, 0.5),
+    abyssTerrainHeightAt(0.96, 0.5),
+    abyssTerrainHeightAt(0.5, 0.04),
+    abyssTerrainHeightAt(0.5, 0.96),
+  );
+  assert.ok(centre < 0.01, `bassin central presque plat : ${centre}`);
+  assert.ok(edge > 1.4, `falaises périphériques franchement surélevées : ${edge}`);
+  assert.ok(edge > centre + 1.4);
 });
