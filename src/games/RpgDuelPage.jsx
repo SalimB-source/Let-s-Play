@@ -11558,7 +11558,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       const niveauEvolutionApres = Number(apres.niveauEvolution) || 1;
       // Une évolution est un vrai passage de niveau, jusqu'au niveau 3 inclus.
       // Une fois celui-ci atteint, les tours suivants ne rejouent plus la scène.
-      if (autoriserEvolution && duel.tour === 'joueur' && entite.camp === 'joueur'
+      if (autoriserEvolution && entite.camp === 'joueur'
         && rpgTransitionEvolutionAnimee(niveauEvolutionAvant, niveauEvolutionApres)) {
         evoluees.push({
           entityId: entite.entityId,
