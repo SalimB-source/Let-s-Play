@@ -304,8 +304,9 @@ test('le village viking possède une halle et trois maisons longues en vraie gé
     assert.ok(rock.v > 0.3 && rock.v < 0.7, 'les rochers ne bouchent pas les entrées du village');
   }
   for (const house of houses) {
-    assert.ok(house.v < 0.25 || house.v > 0.75, 'les maisons restent en périphérie');
-    assert.ok(house.size <= 0.24, 'les maisons restent à une échelle contenue');
+    assert.ok(house.v < 0.16 || house.v > 0.9, 'les maisons restent collées aux bordures');
+    assert.ok(house.size <= 0.165, 'les bâtiments restent petits et discrets');
+    if (house.u < 0.2 || house.u > 0.8) assert.ok(house.u < 0.1 || house.u > 0.9, 'les maisons latérales sont repoussées vers les côtés');
     const group = createTableObject(house.kind);
     try {
       assert.ok(group.getObjectByName('pan-toiture'), 'toit volumétrique');
