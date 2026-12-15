@@ -944,6 +944,22 @@ img{max-width:100%}
 .hero h1 em{font-style:normal;color:var(--cyan);text-shadow:0 0 26px rgba(34,211,238,.65),0 0 80px rgba(34,211,238,.35)}
 .hero-text{font-size:17.5px;line-height:1.55;max-width:560px;color:rgba(232,235,255,.78);margin:0}
 .hero-actions{display:flex;align-items:center;gap:16px;margin-top:38px;flex-wrap:wrap}
+.hero-socials{display:flex;align-items:center;gap:11px;margin-top:20px}
+.hero-social-link{
+  display:grid;place-items:center;width:42px;height:42px;
+  color:rgba(255,255,255,.9);background:rgba(8,17,31,.58);
+  border:1px solid rgba(255,255,255,.25);border-radius:10px;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  transition:color .2s,border-color .2s,background .2s,transform .2s,box-shadow .2s;
+}
+.hero-social-link svg{display:block;width:19px;height:19px;fill:currentColor}
+.hero-social-link--youtube svg{width:20px;height:20px}
+.hero-social-link--facebook svg{width:21px;height:21px}
+.hero-social-link:focus-visible{outline:2px solid #fff;outline-offset:4px}
+@media(hover:hover){
+  .hero-social-link:hover{color:var(--cyan);border-color:var(--cyan);background:rgba(34,211,238,.12);transform:translateY(-3px);box-shadow:0 6px 18px rgba(34,211,238,.18)}
+}
+@media(prefers-reduced-motion:reduce){.hero-social-link{transition:none}.hero-social-link:hover{transform:none}}
 /* Hero-only controls: beveled chassis, illuminated edge and HUD icon bays.
    Keep the focus ring outside the clipped inner surface. */
 .hero-cta{
