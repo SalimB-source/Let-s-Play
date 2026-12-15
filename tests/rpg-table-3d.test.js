@@ -331,6 +331,7 @@ test('le budget graphique du village viking privilégie la haute définition sur
   const ultra = tableSceneBudget({ width: 1920, height: 1080, devicePixelRatio: 2, ultra: true });
   const standard = tableSceneBudget({ width: 1920, height: 1080, devicePixelRatio: 2 });
   assert.ok(ultra.pixelRatio > standard.pixelRatio, 'résolution supérieure en profil ultra');
+  assert.ok(ultra.pixelRatio > 1.2, 'sur écran PC 1080p, le rendu dépasse nettement le pixel ratio standard');
   assert.equal(ultra.fps, 60, 'cadence cible 60 images/s sur PC');
   assert.equal(ultra.textureSize, 4096, 'textures 4K');
   assert.equal(ultra.reliefSize, 1024, 'carte de relief détaillée');
