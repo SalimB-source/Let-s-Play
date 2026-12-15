@@ -8239,14 +8239,12 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 
 /* ── Le décor 3D de la table (RpgTableScene3D) ───────────────────────────────
-   Sous tout le chrome (`z-index: -1` dans l'isolat de `.card-table`), sans
-   aucun geste : la peinture CSS du fond reste dessous, et c'est elle qu'on
-   voit tant que la 3D n'est pas prête ou si WebGL manque. Le canvas apparaît
-   en fondu une fois la première image rendue. */
+   Au-dessus de la peinture de fond, mais sous les cartes et le chrome qui
+   suivent dans le DOM. Le canvas ne capte aucun geste. */
 .rpg-table-3d {
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   overflow: hidden;
   pointer-events: none;
   opacity: 0;
