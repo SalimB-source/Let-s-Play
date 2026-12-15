@@ -70,8 +70,9 @@ import { dailyStories as dailyStories20261204, dailyNewsListing as dailyNewsList
 import { dailyStories as dailyStories20261203, dailyNewsListing as dailyNewsListing20261203 } from '../src/news/daily/2026-12-03.js';
 import { dailyStories as dailyStories20261101, dailyNewsListing as dailyNewsListing20261101 } from '../src/news/daily/2026-11-01.js';
 import { dailyStories as dailyStories20261102, dailyNewsListing as dailyNewsListing20261102 } from '../src/news/daily/2026-11-02.js';
-// Éditions du 13 et du 14 décembre 2026 : leurs clés portent les pastilles des
+// Éditions du 13, 14 et 15 décembre 2026 : leurs clés portent les pastilles des
 // cartes de hub, leurs entrées média et leurs vidéos officielles.
+import { dailyStories as dailyStories20261215, dailyNewsListing as dailyNewsListing20261215 } from '../src/news/daily/2026-12-15.js';
 import { dailyStories as dailyStories20261214, dailyNewsListing as dailyNewsListing20261214 } from '../src/news/daily/2026-12-14.js';
 import { dailyStories as dailyStories20261213, dailyNewsListing as dailyNewsListing20261213 } from '../src/news/daily/2026-12-13.js';
 
@@ -105,6 +106,9 @@ const VERIFIED = /^\d{2}\.\d{2}\.\d{4}$/;
  * refusés : on cite l'upload de la chaîne principale.
  */
 const OFFICIAL_CHANNELS = new Set([
+  'Playtonic', // Yooka-Laylee Definitive Edition, chaîne vérifiée le 15.12.2026.
+  'Pocketpair Palworld', // Side by Side, chaîne officielle du studio.
+  'Red Chillies Entertainment', // Bande-annonce officielle de King, 15.12.2026.
   'Atlantic Records', // Playlist officielle de GTA VI: The Album.
   'Marvel Entertainment',
   'Sony Pictures Entertainment',
@@ -344,7 +348,7 @@ const allDailyStoryKeys = [
   ...Object.keys(dailyStories20261016), ...Object.keys(dailyStories20261015),
   ...Object.keys(dailyStories20261101), ...Object.keys(dailyStories20261102),
   ...Object.keys(dailyStories), ...Object.keys(dailyStories20261011),
-  ...Object.keys(dailyStories20261213), ...Object.keys(dailyStories20261214),
+  ...Object.keys(dailyStories20261213), ...Object.keys(dailyStories20261214), ...Object.keys(dailyStories20261215),
 ];
 const allDailyListings = [
   ...dailyNewsListing20261205, ...dailyNewsListing20261204, ...dailyNewsListing20261203,
@@ -352,7 +356,7 @@ const allDailyListings = [
   ...dailyNewsListing20261016, ...dailyNewsListing20261015,
   ...dailyNewsListing20261101, ...dailyNewsListing20261102,
   ...dailyNewsListing, ...dailyNewsListing20261011,
-  ...dailyNewsListing20261213, ...dailyNewsListing20261214,
+  ...dailyNewsListing20261213, ...dailyNewsListing20261214, ...dailyNewsListing20261215,
 ];
 
 const cinemaKeys = [...new Set([

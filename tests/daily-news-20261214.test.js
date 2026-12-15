@@ -86,8 +86,8 @@ test('traductions EN et AR complètes, listées et rattachées aux médias',()=>
   }
 });
 
-test('édition du 14 en une, archives du 13 conservées',()=>{
-  assert.ok(read('src/pages/Home.jsx').includes("from '../news/daily/2026-12-14'"),'Home');
+test('édition du 14 archivée sous l’édition du 15, archives du 13 conservées',()=>{
+  assert.ok(read('src/pages/Home.jsx').includes("from '../news/daily/2026-12-15'"),'Home : édition courante du 15');
   assert.ok(read('src/pages/News.jsx').includes("from 'virtual:latest-published-news'"),'News : édition publiée sélectionnée automatiquement');
   for(const f of ['src/pages/CurrentNews.jsx','src/pages/AllNews.jsx','src/pages/GamingNews.jsx','src/pages/CinemaNews.jsx','src/pages/TechNews.jsx','src/search/searchIndex.js']){
     const text=read(f);
@@ -99,8 +99,9 @@ test('édition du 14 en une, archives du 13 conservées',()=>{
   const routes=read('src/main.jsx');
   assert.ok(routes.includes('path="/news/:slug"'),'route générique des actus gaming');
   assert.ok(routes.includes('path="/news/frostpunk-2-the-surge-14-decembre"'),'route explicite de Frostpunk 2');
-  assert.ok(read('scripts/daily-news-check.mjs').includes("'../src/news/daily/2026-12-14.js'"),'contrôle : édition courante');
-  assert.ok(read('scripts/daily-news-smoke.jsx').includes("'2026-12-14'"),'smoke : clés de l’édition');
+  assert.ok(read('scripts/daily-news-check.mjs').includes("'../src/news/daily/2026-12-14.js'"),'contrôle : édition précédente');
+  assert.ok(read('scripts/daily-news-check.mjs').includes("'../src/news/daily/2026-12-15.js'"),'contrôle : édition courante');
+  assert.ok(read('scripts/daily-news-smoke.jsx').includes("'2026-12-15'"),'smoke : clés de l’édition courante');
 });
 
 test('contenus : The Surge, bêta d’Ascendance, Path of Exile 2, Sonic 4 et WhatsApp',()=>{

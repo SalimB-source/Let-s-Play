@@ -119,6 +119,55 @@ export function trailerWatchUrl(id, playlistId) {
 }
 
 export const articleTrailers = {
+  // ---- Édition du 15 décembre 2026 -----------------------------------------
+  "yooka-laylee-impossible-lair-definitive-edition-15-decembre": {
+    label: "YOOKA-LAYLEE · DEFINITIVE EDITION",
+    meta: "PLAYTONIC · SORTIE DU 15 DÉCEMBRE",
+    credit: "Miniature et bande-annonce officielles : chaîne YouTube Playtonic, « Yooka-Laylee and the Impossible Lair: Definitive Edition | Announcement Trailer », vérifiée le 15 décembre 2026. © Playtonic Games. Vidéo promotionnelle, pas une capture de notre rédaction.",
+    items: [{
+      id: "bMUMhk3fP4g", kind: "trailer",
+      title: "Yooka-Laylee and the Impossible Lair: Definitive Edition | Announcement Trailer",
+      channel: "Playtonic",
+      note: "Bande-annonce d’annonce publiée par Playtonic le 25 novembre : elle donne la date du 15 décembre, les plateformes, les améliorations promises et la mise à niveau gratuite.",
+      verified: "15.12.2026",
+    }],
+  },
+  "palworld-epic-games-store-v1-1-15-decembre": {
+    label: "PALWORLD · SIDE BY SIDE",
+    meta: "POCKETPAIR · MISE À JOUR 1.1 DU 15 DÉCEMBRE",
+    credit: "Miniature et bande-annonce officielles : chaîne YouTube Pocketpair Palworld, « Palworld: Side by Side - Update Announcement Trailer », vérifiée le 15 décembre 2026. © Pocketpair. Vidéo promotionnelle, pas une capture de notre rédaction.",
+    items: [{
+      id: "3VTO804zopM", kind: "trailer",
+      title: "Palworld: Side by Side - Update Announcement Trailer",
+      channel: "Pocketpair Palworld",
+      note: "Bande-annonce officielle de la mise à jour 1.1, publiée le 4 décembre par Pocketpair. La date et les conditions du bonus Fortnite sont précisées dans les annonces et pages officielles liées dans l’article.",
+      verified: "15.12.2026",
+    }],
+  },
+  "game-pass-deux-jeux-arrivent-15-decembre": {
+    label: "XBOX GAME PASS · NOUVEAUTÉS",
+    meta: "MICROSOFT · DEUX JEUX DISPONIBLES LE 15 DÉCEMBRE",
+    pending: "Xbox n’a publié aucune bande-annonce consacrée à l’arrivée de ces deux jeux dans Game Pass. L’article s’appuie sur le calendrier officiel du service ; son illustration est une création éditoriale originale.",
+    credit: "Illustration éditoriale originale Let’s Play : deux univers de jeu rejoignent une bibliothèque numérique. Aucun visuel officiel ni personnage de jeu n’est représenté.",
+  },
+  "cinema/king-bande-annonce-srk-15-decembre": {
+    label: "KING · BANDE-ANNONCE",
+    meta: "RED CHILLIES ENTERTAINMENT · TRAILER DU 15 DÉCEMBRE",
+    credit: "Miniature et bande-annonce officielles : chaîne YouTube Red Chillies Entertainment, « KING | Official Hindi Trailer | Shah Rukh Khan | Siddharth Anand | In cinemas 24.12.26 », vérifiée le 15 décembre 2026. © Red Chillies Entertainment / Marflix Pictures. Vidéo promotionnelle, pas une capture de notre rédaction.",
+    items: [{
+      id: "ICA0FzFn1eE", kind: "trailer",
+      title: "KING | Official Hindi Trailer | Shah Rukh Khan | Siddharth Anand | In cinemas 24.12.26",
+      channel: "Red Chillies Entertainment",
+      note: "Bande-annonce officielle publiée le 15 décembre. Elle annonce la sortie en salles du 24 décembre et précise les langues ; les rôles et les ressorts complets de l’intrigue restent à découvrir dans le film.",
+      verified: "15.12.2026",
+    }],
+  },
+  "tech/coree-sud-ai-for-all-lancement-15-decembre": {
+    label: "AI FOR ALL · CORÉE DU SUD",
+    meta: "MSIT · LANCEMENT PUBLIC DU 15 DÉCEMBRE",
+    pending: "Aucune vidéo officielle de lancement n’est intégrée à cet article. Il renvoie au portail officiel AI for All et utilise une illustration éditoriale originale.",
+    credit: "Illustration éditoriale originale Let’s Play : trois assistants numériques reliés à des services du quotidien. Aucun logo ni visuel officiel n’est reproduit.",
+  },
   // ---- Édition du 14 décembre 2026 -----------------------------------------
   "frostpunk-2-the-surge-14-decembre": {
       "label": "FROSTPUNK 2 · THE SURGE",
