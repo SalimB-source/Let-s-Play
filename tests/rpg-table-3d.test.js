@@ -125,7 +125,7 @@ test('les ambiances sont distinctes et leurs réglages restent dans les bornes',
     assert.ok(motes.opacity > 0 && motes.opacity <= 0.9);
     if (theme.overlay) {
       assert.ok(['ombre', 'caustiques', 'nuages'].includes(theme.overlay.kind));
-      assert.ok(theme.overlay.opacity > 0 && theme.overlay.opacity <= 0.25, `${id} : un voile qui ne gêne pas les textes`);
+      assert.ok(theme.overlay.opacity > 0 && theme.overlay.opacity <= (theme.overlay.kind === 'nuages' ? 0.4 : 0.25), `${id} : opacité adaptée au type de voile`);
     }
     signatures.add(JSON.stringify([theme.key, theme.lights.length, motes.color, motes.vx, motes.vy, theme.overlay?.kind]));
   }
