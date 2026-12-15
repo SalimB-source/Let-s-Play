@@ -40,8 +40,9 @@ test('la montée affiche l’ancienne peinture au recto et la nouvelle au verso 
 
       const css = await readFile(new URL('../src/games/rpg-battle.css', import.meta.url), 'utf8');
       assert.match(css, /@keyframes rpg-evolution-levee[\s\S]*?translate: 0 -50px/);
-      assert.match(css, /@keyframes rpg-evolution-retournement[\s\S]*?rotateY\(180deg\)/);
-      assert.match(css, /\.rpg-card__evolution-face--verso\s*\{\s*transform:\s*rotateY\(180deg\)/);
+      assert.match(css, /@keyframes rpg-evolution-rotation[\s\S]*?rotateZ\(360deg\)/);
+      assert.match(css, /@keyframes rpg-evolution-nouvelle-face[\s\S]*?opacity: 1/);
+      assert.doesNotMatch(css, /rpg-evolution-retournement|rotateY\(/);
     } finally {
       dom.window.close();
     }
