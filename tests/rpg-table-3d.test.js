@@ -291,6 +291,18 @@ test('le village viking possède une halle et trois maisons longues en vraie gé
   const houses = reliefs.filter((item) => ['maison-longue-viking-3d', 'halle-jarl-3d'].includes(item.kind));
   assert.equal(houses.filter((item) => item.kind === 'halle-jarl-3d').length, 1);
   assert.equal(houses.filter((item) => item.kind === 'maison-longue-viking-3d').length, 3);
+  const forests = reliefs.filter((item) => item.kind === 'foret-sapins-3d');
+  const rocks = reliefs.filter((item) => item.kind === 'rocher');
+  assert.equal(forests.length, 4, 'quatre bosquets ferment les bords nord et sud');
+  assert.equal(rocks.length, 4, 'quatre rochers enneigés ponctuent les flancs');
+  for (const forest of forests) {
+    assert.ok(forest.u < 0.2 || forest.u > 0.8, 'les bosquets restent sur les côtés');
+    assert.ok(forest.size <= 0.15, 'les bosquets du sud restent discrets');
+  }
+  for (const rock of rocks) {
+    assert.ok(rock.u < 0.1 || rock.u > 0.9, 'les rochers restent en bordure');
+    assert.ok(rock.v > 0.3 && rock.v < 0.7, 'les rochers ne bouchent pas les entrées du village');
+  }
   for (const house of houses) {
     assert.ok(house.v < 0.25 || house.v > 0.75, 'les maisons restent en périphérie');
     assert.ok(house.size <= 0.24, 'les maisons restent à une échelle contenue');
