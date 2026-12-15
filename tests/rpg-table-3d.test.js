@@ -476,3 +476,12 @@ test('le décor 3D ne suit plus la souris, mais conserve sa respiration et le mo
   assert.match(scene, /updateTableObject\(entry.group, t, entry.phase\)/, 'les objets animés restent actifs');
   assert.match(scene, /particleAt\(theme.particles, layout\[i\], t\)/, 'les particules restent actives');
 });
+
+
+test('les deux plateaux d’un duel partagé disposent chacun de leur scène 3D', () => {
+  const page = readFileSync(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
+  assert.match(page, /const decor3dVisible = decor3dActif;/);
+  assert.doesNotMatch(page, /decor3dDisponible/);
+  assert.match(page, /RpgTableScene3D plateau=\{plateau\} cote=\{plateauDecoupe \? 'joueur' : 'entier'\} enabled=\{decor3dVisible\}/);
+  assert.match(page, /\{plateauDecoupe && \(\s*<RpgTableScene3D plateau=\{plateauAdverse\} cote="adverse" enabled=\{decor3dVisible\}/);
+});

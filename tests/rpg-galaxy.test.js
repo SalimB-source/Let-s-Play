@@ -93,7 +93,8 @@ test('la boucle respecte la visibilité, la pause, le mouvement réduit et la pe
   assert.match(renderer, /paused \|\| document.hidden/);
   assert.match(renderer, /if \(motion\?\.matches\) \{\s*try \{ draw\(\); \}/);
   const page = source('../src/games/RpgDuelPage.jsx');
-  assert.match(page, /plateauAdverse.id === 'galaxie-des-heures'/);
+  assert.match(page, /\{plateauDecoupe && \(/, 'les deux moitiés possèdent leur scène 3D, quel que soit le plateau');
+  assert.doesNotMatch(page, /decor3dDisponible|plateauAdverse.id === 'galaxie-des-heures'/, 'aucune restriction 3D aux plateaux partagés');
   assert.match(page, /paused=\{animReduite \|\| Boolean/);
 });
 
