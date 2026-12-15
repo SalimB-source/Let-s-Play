@@ -4,9 +4,8 @@
  * Le canvas se glisse **sous** les cartes (voir `RpgTableScene3D.jsx`) et ne
  * capte aucun geste. Il met en scène la même peinture que le fond CSS :
  *
- * - un plan portant la peinture, dont le **relief** est tiré de la luminance
- *   (joints des dalles, dunes, fissures) et dont le **bord est relevé** comme
- *   le rebord d'une vraie table ;
+ * - un plan portant la peinture sur les plateaux classiques ; les Abysses
+ *   utilisent à la place un terrain minéral autonome, sculpté en géométrie 3D ;
  * - la lumière du plateau (bougies, aurore, braises, soleil rasant) qui
  *   bouge sur ce relief ;
  * - des **ombres de nuages** ou des **caustiques** qui glissent à la surface ;
@@ -289,7 +288,7 @@ function disposeAbyssFormations(group) {
 /**
  * Le cycle de vie appartient à la vue React : `dispose()` coupe observateurs,
  * écouteurs, RAF, géométries, textures, matériaux ET contexte WebGL.
- * Un contexte perdu ou une peinture absente rendent aussitôt la main au fond CSS.
+ * Un contexte perdu ou une peinture absente rendent aussitôt la main au fond CSS. Les Abysses ne chargent aucune peinture dans leur scène 3D.
  */
 export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = false, onReady = () => {}, onUnavailable = () => {} }) {
   const theme = tableSceneTheme(plateauId);
