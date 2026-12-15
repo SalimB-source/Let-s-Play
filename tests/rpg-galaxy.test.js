@@ -81,6 +81,7 @@ test('le décor est chargé à la demande, non interactif et découpé sur la vr
   assert.match(component, /aria-hidden="true"/);
   const css = source('../src/games/rpg-battle.css');
   assert.match(css, /\.rpg-table-3d\s*\{[^}]*pointer-events: none/s);
+  assert.match(css, /\.rpg-table-3d\s*\{[^}]*z-index: 0/s, 'le canvas 3D passe au-dessus du fond du plateau');
   assert.match(css, /\.rpg-table-3d--joueur\s*\{[^}]*clip-path: inset\(var\(--rpg-frontiere/s);
   assert.match(css, /\.rpg-table-3d--adverse\s*\{[^}]*--rpg-frontiere/s);
 });
