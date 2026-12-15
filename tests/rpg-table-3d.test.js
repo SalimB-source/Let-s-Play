@@ -14,7 +14,7 @@ import {
   writeRpgTable3dPref,
 } from '../src/games/rpgTableSceneThemes.js';
 import { existsSync, readFileSync } from 'node:fs';
-import { abyssTerrainHeightAt, buildAbyssTerrainGeometry, buildTableGeometry, coverTransform, rimHeight, tableCameraPosition, tableObjectTransform, tileableNoise } from '../src/games/rpgTableScene.js';
+import { abyssTerrainHeightAt, buildAbyssTerrainGeometry, buildVikingTerrainGeometry, buildTableGeometry, coverTransform, rimHeight, tableCameraPosition, tableObjectTransform, tileableNoise } from '../src/games/rpgTableScene.js';
 import { RPG_TABLE_OBJECT_KINDS, createTableObject, disposeTableObject, updateTableObject } from '../src/games/rpgTableObjects.js';
 import { tablePlaqueFile } from '../src/games/rpgTableSceneThemes.js';
 
@@ -264,6 +264,62 @@ test('la table est plate au centre, relevée au bord, avec des normales valides'
   } finally { geometry.dispose(); }
 });
 
+test('le village viking possède un vrai terrain 3D avec une place centrale plane', () => {
+  const width = 10, height = 6, mapWidth = 64, mapHeight = 40;
+  const data = new Uint8Array(mapWidth * mapHeight * 4);
+  for (let i = 0; i < mapWidth * mapHeight; i += 1) data.set([220, 220, 220, 255], i * 4);
+  const geometry = buildVikingTerrainGeometry(width, height, { data, width: mapWidth, height: mapHeight });
+  try {
+    const positions = geometry.attributes.position;
+    let centreMax = 0, borderMax = 0;
+    for (let i = 0; i < positions.count; i += 1) {
+      const x = positions.getX(i), y = positions.getY(i), z = positions.getZ(i);
+      const edge = Math.max(Math.abs(x) / (width / 2), Math.abs(y) / (height / 2));
+      if (edge < 0.4) centreMax = Math.max(centreMax, z);
+      if (edge > 0.75) borderMax = Math.max(borderMax, z);
+      assert.ok(Number.isFinite(z) && z >= 0);
+    }
+    assert.equal(centreMax, 0, 'la zone des cartes reste plane');
+    assert.ok(borderMax > 0.25, 'les bordures prennent du volume');
+    assert.ok(geometry.attributes.normal, 'le terrain possède des normales pour la lumière');
+  } finally { geometry.dispose(); }
+});
+
+
+test('le village viking possède une halle et trois maisons longues en vraie géométrie 3D', () => {
+  const reliefs = RPG_TABLE_SCENE_THEMES['village-viking'].reliefs;
+  const houses = reliefs.filter((item) => ['maison-longue-viking-3d', 'halle-jarl-3d'].includes(item.kind));
+  assert.equal(houses.filter((item) => item.kind === 'halle-jarl-3d').length, 1);
+  assert.equal(houses.filter((item) => item.kind === 'maison-longue-viking-3d').length, 3);
+  const forests = reliefs.filter((item) => item.kind === 'foret-sapins-3d');
+  const rocks = reliefs.filter((item) => item.kind === 'rocher');
+  assert.equal(forests.length, 4, 'quatre bosquets ferment les bords nord et sud');
+  assert.equal(rocks.length, 4, 'quatre rochers enneigés ponctuent les flancs');
+  for (const forest of forests) {
+    assert.ok(forest.u < 0.2 || forest.u > 0.8, 'les bosquets restent sur les côtés');
+    assert.ok(forest.size <= 0.15, 'les bosquets du sud restent discrets');
+  }
+  for (const rock of rocks) {
+    assert.ok(rock.u < 0.1 || rock.u > 0.9, 'les rochers restent en bordure');
+    assert.ok(rock.v > 0.3 && rock.v < 0.7, 'les rochers ne bouchent pas les entrées du village');
+  }
+  for (const house of houses) {
+    assert.ok(house.v < 0.25 || house.v > 0.75, 'les maisons restent en périphérie');
+    assert.ok(house.size <= 0.24, 'les maisons restent à une échelle contenue');
+    const group = createTableObject(house.kind);
+    try {
+      assert.ok(group.getObjectByName('pan-toiture'), 'toit volumétrique');
+      assert.ok(group.getObjectByName('rondin-mur'), 'murs en rondins');
+      assert.ok(group.getObjectByName('cheminee'), 'cheminée présente');
+      assert.equal(group.userData.smoke.length, 3, 'fumée animable');
+      const smoke = group.userData.smoke[0];
+      const before = smoke.position.z;
+      updateTableObject(group, 4.5, 0.7);
+      assert.notEqual(smoke.position.z, before, 'la fumée monte');
+    } finally { disposeTableObject(group); }
+  }
+});
+
 test('les bruits de nuages et de caustiques sont locaux, raccordables et utiles', () => {
   const viking = tableSceneTheme('village-viking');
   assert.equal(viking.overlay.kind, 'nuages', 'le village viking utilise les ombres de nuages dédiées');
@@ -357,7 +413,7 @@ test('les objets 3D déclarés sont valides, et chacun a sa peinture « vide »'
 test('chaque objet se construit sous Node, posé au sol, borné et sans valeur invalide', () => {
   assert.equal(createTableObject('licorne'), null);
   // Le catalogue grandit avec les plateaux : on exige les genres déjà livrés, pas une liste figée.
-  for (const kind of ['astrolabe', 'baton', 'corde-chanvre', 'rose-rouge', 'rose-verte', 'rose-rose', 'rose-mauve', 'sapin', 'rocher', 'bol', 'compas', 'cor', 'corde', 'corde-brune', 'galets', 'gourde', 'hache', 'lanterne', 'lanterne-fer', 'tapis', 'chaine-montagne', 'foret-sapins-3d', 'dunes-relief', 'palmiers-relief', 'ruines-relief', 'colonnes-relief', 'remparts-relief', 'coraux-relief', 'cristaux-relief', 'rochers-relief']) {
+  for (const kind of ['astrolabe', 'baton', 'corde-chanvre', 'rose-rouge', 'rose-verte', 'rose-rose', 'rose-mauve', 'sapin', 'rocher', 'bol', 'compas', 'cor', 'corde', 'corde-brune', 'galets', 'gourde', 'hache', 'lanterne', 'lanterne-fer', 'tapis', 'chaine-montagne', 'foret-sapins-3d', 'maison-longue-viking-3d', 'halle-jarl-3d', 'dunes-relief', 'palmiers-relief', 'ruines-relief', 'colonnes-relief', 'remparts-relief', 'coraux-relief', 'cristaux-relief', 'rochers-relief']) {
     assert.ok(RPG_TABLE_OBJECT_KINDS.includes(kind), `genre livré : ${kind}`);
   }
   const byKind = {};
@@ -371,7 +427,7 @@ test('chaque objet se construit sous Node, posé au sol, borné et sans valeur i
       assert.equal(group.userData.kind, kind);
       assert.ok(bounds.min.z >= -0.03, `${kind} : ne s'enfonce pas dans la table (${bounds.min.z})`);
       assert.ok(bounds.min.z <= 0.03, `${kind} : ne flotte pas (${bounds.min.z})`);
-      const verticalReliefs = ['chaine-montagne', 'foret-sapins-3d', 'dunes-relief', 'palmiers-relief', 'ruines-relief', 'colonnes-relief', 'remparts-relief', 'coraux-relief', 'cristaux-relief', 'rochers-relief'];
+      const verticalReliefs = ['chaine-montagne', 'foret-sapins-3d', 'maison-longue-viking-3d', 'halle-jarl-3d', 'dunes-relief', 'palmiers-relief', 'ruines-relief', 'colonnes-relief', 'remparts-relief', 'coraux-relief', 'cristaux-relief', 'rochers-relief'];
       if (verticalReliefs.includes(kind)) assert.ok(size.z > 0.12, `${kind} : volume vertical visible`);
       else assert.ok(size.z < Math.max(size.x, size.y), `${kind} : posé à plat, pas dressé`);
       // La plus grande dimension suit l'`extent` annoncé : c'est lui qui règle l'échelle à l'écran.

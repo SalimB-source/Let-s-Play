@@ -991,6 +991,99 @@ function buildBiomeRelief(env, kind) {
   return group;
 }
 
+
+
+/**
+ * Maison longue nordique : murs en rondins, pignons, toit à deux pans,
+ * neige épaisse, porte en bois et cheminée. L'axe long suit +Y.
+ */
+function buildVikingHouse(env, { jarl = false } = {}) {
+  const group = new THREE.Group();
+  const mat = (name, color, roughness = 0.88, metalness = 0) =>
+    new THREE.MeshStandardMaterial({ name, color, roughness, metalness, flatShading: true, envMap: env, envMapIntensity: 0.14 });
+  const timber = mat('rondins-fonce', jarl ? '#493326' : '#62432d');
+  const timberLight = mat('bois-clair', '#91643d');
+  const roof = mat('bardeaux-sombres', jarl ? '#343b42' : '#39434a');
+  const snow = mat('neige-epaisse', '#e8f1f4', 0.96);
+  const iron = mat('fer-forge', '#34383d', 0.48, 0.72);
+  const door = mat('porte-chene', '#3a2922');
+  const add = (geometry, material, x, y, z, name) => {
+    const part = mesh(geometry, material, name);
+    part.position.set(x, y, z);
+    group.add(part);
+    return part;
+  };
+  const width = jarl ? 0.98 : 0.78;
+  const length = jarl ? 1.95 : 1.62;
+  const wallHeight = jarl ? 0.56 : 0.48;
+  // Socle de pierre, puis murs en rondins empilés.
+  add(new THREE.BoxGeometry(width + 0.12, length + 0.12, 0.12), iron, 0, 0, 0.06, 'soubassement-pierre');
+  for (let row = 0; row < 5; row += 1) {
+    const z = 0.15 + row * (wallHeight / 5);
+    for (const side of [-1, 1]) {
+      const log = add(new THREE.CylinderGeometry(0.075, 0.075, length, 9), row % 2 ? timberLight : timber, side * width / 2, 0, z, 'rondin-mur');
+      log.rotation.z = Math.PI / 2;
+    }
+    for (const end of [-1, 1]) {
+      const log = add(new THREE.CylinderGeometry(0.075, 0.075, width + 0.12, 9), row % 2 ? timber : timberLight, 0, end * length / 2, z, 'rondin-pignon');
+      log.rotation.z = Math.PI / 2;
+    }
+  }
+  // Pignons triangulaires visibles sous le toit.
+  for (const end of [-1, 1]) {
+    const gable = new THREE.BufferGeometry();
+    const verts = [
+      -width / 2, 0, 0, width / 2, 0, 0, 0, 0, jarl ? 0.62 : 0.54,
+    ];
+    gable.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+    gable.setIndex([0, 1, 2]);
+    gable.computeVertexNormals();
+    const panel = mesh(gable, timber, 'pignon');
+    panel.position.set(0, end * (length / 2 - 0.02), 0.45);
+    group.add(panel);
+  }
+  // Deux pans de toit inclinés, leurs couches de neige suivent le même angle.
+  const roofWidth = width * 0.72;
+  for (const side of [-1, 1]) {
+    const panel = add(new THREE.BoxGeometry(roofWidth, length + 0.22, 0.12), roof, side * width * 0.22, 0, wallHeight + 0.23, 'pan-toiture');
+    panel.rotation.y = side * -0.58;
+    const snowCap = add(new THREE.BoxGeometry(roofWidth * 0.9, length + 0.12, 0.045), snow, side * width * 0.22, 0, wallHeight + 0.31, 'neige-toit');
+    snowCap.rotation.y = side * -0.58;
+  }
+  // Faîtage en bois sombre et chevrons qui dépassent aux deux extrémités.
+  const ridge = add(new THREE.CylinderGeometry(0.055, 0.055, length + 0.34, 8), timber, 0, 0, wallHeight + 0.54, 'faitage');
+  ridge.rotation.x = Math.PI / 2;
+  for (const end of [-1, 1]) {
+    const beam = add(new THREE.ConeGeometry(0.09, 0.22, 5), timberLight, 0, end * (length / 2 + 0.12), wallHeight + 0.48, 'ornement-faitage');
+    beam.rotation.x = Math.PI / 2;
+  }
+  // Porte et ferrures sur le pignon avant.
+  add(new THREE.BoxGeometry(0.23, 0.055, 0.34), door, 0, -length / 2 - 0.035, 0.25, 'porte');
+  add(new THREE.BoxGeometry(0.035, 0.065, 0.38), timberLight, -0.15, -length / 2 - 0.045, 0.25, 'montant-porte');
+  add(new THREE.BoxGeometry(0.035, 0.065, 0.38), timberLight, 0.15, -length / 2 - 0.045, 0.25, 'montant-porte');
+  const chimneyX = jarl ? width * 0.28 : -width * 0.27;
+  const chimney = add(new THREE.CylinderGeometry(0.075, 0.09, 0.28, 8), iron, chimneyX, length * 0.23, wallHeight + 0.55, 'cheminee');
+  chimney.rotation.x = Math.PI / 2;
+  const smoke = [];
+  for (let i = 0; i < 3; i += 1) {
+    const puff = new THREE.Mesh(
+      new THREE.SphereGeometry(0.065 + i * 0.012, 8, 7),
+      new THREE.MeshBasicMaterial({ color: '#dce7ed', transparent: true, opacity: 0.28 - i * 0.045, depthWrite: false }),
+    );
+    puff.name = 'fumee';
+    puff.castShadow = false;
+    puff.receiveShadow = false;
+    puff.position.set(chimneyX + i * 0.035, length * 0.23 + i * 0.1, wallHeight + 0.82 + i * 0.1);
+    puff.userData.baseX = puff.position.x;
+    group.add(puff);
+    smoke.push(puff);
+  }
+  group.userData = { kind: jarl ? 'halle-jarl-3d' : 'maison-longue-viking-3d', extent: length + 0.34, smoke };
+  return group;
+}
+const buildVikingLonghouse = (env) => buildVikingHouse(env);
+const buildJarlHall = (env) => buildVikingHouse(env, { jarl: true });
+
 const BUILDERS = Object.freeze({
   bol: buildBowl,
   galets: buildPebbles,
@@ -1025,6 +1118,8 @@ const BUILDERS = Object.freeze({
   'coraux-relief': (env) => buildBiomeRelief(env, 'coraux-relief'),
   'cristaux-relief': (env) => buildBiomeRelief(env, 'cristaux-relief'),
   'rochers-relief': (env) => buildBiomeRelief(env, 'rochers-relief'),
+  'maison-longue-viking-3d': buildVikingLonghouse,
+  'halle-jarl-3d': buildJarlHall,
   piece: buildCoin,
 });
 
@@ -1038,13 +1133,22 @@ export function createTableObject(kind, env = null) {
 
 /** L'animation d'un objet à l'instant `t` (secondes) : la lanterne vacille, la manta bat des ailes. */
 export function updateTableObject(group, t, phase = 0) {
-  const { flame, lamp, wings } = group.userData;
+  const { flame, lamp, wings, smoke } = group.userData;
   // La manta : un battement lent des ailes, relevées au repos.
   if (wings) {
     const flap = 0.1 + Math.sin(t * 1.15 + phase) * 0.13;
     wings[0].rotation.y = -flap;
     wings[1].rotation.y = flap;
     return;
+  }
+  if (smoke?.length) {
+    smoke.forEach((puff, index) => {
+      const cycle = (t * 0.22 + index / smoke.length + phase) % 1;
+      puff.position.x = puff.userData.baseX + Math.sin(t * 0.7 + index) * 0.055;
+      puff.position.z = 0.82 + index * 0.1 + cycle * 0.22;
+      puff.scale.setScalar(0.8 + cycle * 0.75);
+      puff.material.opacity = 0.3 * (1 - cycle);
+    });
   }
   if (!flame || !lamp) return;
   const flicker = Math.sin(t * 8.3 + phase) * 0.5 + Math.sin(t * 13.9 + phase * 2) * 0.3 + Math.sin(t * 3.1 + phase * 3) * 0.2;
