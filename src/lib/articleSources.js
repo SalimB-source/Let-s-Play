@@ -118,6 +118,11 @@ const officialDomains = [
   // page du film porte le synopsis, le générique et la date de sortie, et la
   // bande-annonce vient de la chaîne officielle du studio.
   'paramount.com',
+  // Pocketpair's own news posts and the studio's Palworld announcements,
+  // reviewed for the 15 December 2026 edition.
+  'pocketpair.jp',
+  // AI for All, portail officiel du programme sud-coréen, copiloté par le MSIT et NIPA.
+  'ai4all.go.kr',
 ];
 
 export function officialSourceUrl(value) {

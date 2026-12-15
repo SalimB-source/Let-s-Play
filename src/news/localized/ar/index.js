@@ -83,6 +83,14 @@ export const listings = {
     "category": "سينما ومسلسلات · NETFLIX",
     "readTime": "قراءة دقيقتين"
   },
+  "/news/cinema/king-bande-annonce-srk-15-decembre": {
+    "title": "KING",
+    "accent": "تبدأ رحلة الانتقام",
+    "dek": "نُشر إعلان King التشويقي في 15 ديسمبر. ويظهر Shah Rukh Khan وابنته Suhana Khan معاً للمرة الأولى، قبل موعد العرض العالمي المعلن في 24 ديسمبر.",
+    "imageAlt": "صورة مصغرة للإعلان الرسمي لفيلم King للمخرج Siddharth Anand، نشرته Red Chillies Entertainment.",
+    "category": "سينما · إعلان تشويقي",
+    "readTime": "٣ دقائق للقراءة"
+  },
   "/news/cinema/kpop-demon-hunters-golden-world-tour-2027": {
     "title": "KPOP DEMON HUNTERS",
     "accent": "HUNTR/X تصعد إلى المسرح.",
@@ -339,6 +347,14 @@ export const listings = {
     "category": "ألعاب · جوائز الجمهور",
     "readTime": "3 دقائق قراءة"
   },
+  "/news/game-pass-deux-jeux-arrivent-15-decembre": {
+    "title": "GAME PASS",
+    "accent": "لعبتان جديدتان",
+    "dek": "تنضم Doki Doki Literature Club Plus! وLuna Abyss إلى Xbox Game Pass في 15 ديسمبر. تؤكد Microsoft موعدهما ضمن موجة ديسمبر الأولى من دون تحديد ساعة إطلاق موحدة.",
+    "imageAlt": "بوابتان مضيئتان ترمزان إلى وصول لعبتين جديدتين إلى مكتبة اشتراك.",
+    "category": "ألعاب · XBOX GAME PASS",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/gears-of-war-e-day-saison-2-legacy-1-decembre": {
     "title": "GEARS E-DAY",
     "accent": "موسم الذكرى.",
@@ -482,6 +498,14 @@ export const listings = {
     "imageAlt": "المظهر الرسمي لـMonster Hunter Wilds على Nintendo Switch 2: عدة وحوش حول شعار اللعبة، مع عبارة «December 4, 2026». © CAPCOM.",
     "category": "ألعاب · CAPCOM",
     "readTime": "3 دقائق قراءة"
+  },
+  "/news/palworld-epic-games-store-v1-1-15-decembre": {
+    "title": "PALWORLD",
+    "accent": "مكافأة FORTNITE",
+    "dek": "تصل Palworld اليوم إلى Epic Games Store مع تحديث 1.1 المسمى Side by Side. كما تمنح المشتريات هناك زيّاً وحركة في Fortnite، يبدأ توزيعهما في 17 ديسمبر.",
+    "imageAlt": "صورة مصغرة للعرض الرسمي من Pocketpair عن تحديث Side by Side للعبة Palworld.",
+    "category": "ألعاب · POCKETPAIR",
+    "readTime": "٣ دقائق للقراءة"
   },
   "/news/path-of-exile-2-1-0-11-decembre-6-decembre": {
     "title": "PATH OF EXILE 2",
@@ -651,6 +675,14 @@ export const listings = {
     "category": "تقنية · NOTION, OPENAI, MICROSOFT, NVIDIA",
     "readTime": "4 دقائق قراءة"
   },
+  "/news/tech/coree-sud-ai-for-all-lancement-15-decembre": {
+    "title": "AI FOR ALL",
+    "accent": "ذكاء اصطناعي للجميع",
+    "dek": "تطلق كوريا الجنوبية في 15 ديسمبر AI for All، مجموعة خدمات ذكاء اصطناعي مجانية طورتها SK Telecom وKT وKakao. يمكن الوصول إلى المساعدين عبر التطبيقات والويب والهاتف والرسائل النصية وKakaoTalk.",
+    "imageAlt": "ثلاث واجهات مجردة متصلة بخدمات يومية، في رسم يرافق إطلاق AI for All في كوريا الجنوبية.",
+    "category": "تقنية · كوريا الجنوبية",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/tech/figma-images-multiples-modeles-18-novembre": {
     "title": "FIGMA AI",
     "accent": "طلب واحد واتجاهات متعددة.",
@@ -818,6 +850,14 @@ export const listings = {
     "imageAlt": "المظهر الرسمي لـXenoblade Chronicles 3 – Nintendo Switch 2 Edition: الشخصيات الست من الخلف أمام سماء ليلية فوق سهل من العشب الطويل، مع شعار اللعبة. © Nintendo / MONOLITHSOFT.",
     "category": "ألعاب · نينتندو",
     "readTime": "3 دقائق قراءة"
+  },
+  "/news/yooka-laylee-impossible-lair-definitive-edition-15-decembre": {
+    "title": "YOOKA-LAYLEE",
+    "accent": "نسخة نهائية",
+    "dek": "تصدر اليوم نسخة Definitive Edition من Yooka-Laylee and the Impossible Lair على PS5 وSwitch 2 والحاسوب. يحصل مالكو اللعبة الأصلية على الترقية مجاناً.",
+    "imageAlt": "صورة مصغرة للعرض الرسمي من Playtonic عن النسخة النهائية من Yooka-Laylee and the Impossible Lair.",
+    "category": "ألعاب · PLAYTONIC",
+    "readTime": "٣ دقائق للقراءة"
   },
   "/news/zelda-ocarina-of-time-sortie-switch-2-5-novembre": {
     "title": "أوكارينا أوف تايم",
