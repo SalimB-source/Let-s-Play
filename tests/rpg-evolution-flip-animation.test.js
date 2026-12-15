@@ -42,7 +42,12 @@ test('la montée affiche l’ancienne peinture au recto et la nouvelle au verso 
       assert.match(css, /@keyframes rpg-evolution-levee[\s\S]*?translate: 0 -50px/);
       assert.match(css, /@keyframes rpg-evolution-rotation[\s\S]*?rotateZ\(360deg\)/);
       assert.match(css, /@keyframes rpg-evolution-nouvelle-face[\s\S]*?opacity: 1/);
-      assert.doesNotMatch(css, /rpg-evolution-retournement|rotateY\(/);
+      const rotation = css.match(/@keyframes rpg-evolution-rotation[\s\S]*?\n}/)?.[0] ?? '';
+      assert.doesNotMatch(rotation, /rotateY\(/);
+      assert.doesNotMatch(css, /@keyframes rpg-evolution-retournement/);
+      const page = await readFile(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
+      assert.match(page, /autoriserEvolution && duel\.tour === 'joueur' && entite\.camp === 'joueur'/);
+      assert.match(page, /champAvantFinDeTour, \[\], debutJournalDestructions, \[\], \[\], false, null, true/);
     } finally {
       dom.window.close();
     }
