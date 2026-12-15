@@ -404,7 +404,7 @@ export function plateauxSansDecor3d() {
  */
 export function tableSceneBudget({ width = 1280, height = 720, devicePixelRatio = 1, coarse = false, degraded = 0, ultra = false } = {}) {
   const area = Math.max(1, width * height);
-  const targetPixels = ultra ? (coarse ? 1100000 : 2200000) : (coarse ? 520000 : 900000);
+  const targetPixels = ultra ? (coarse ? 1400000 : 3600000) : (coarse ? 520000 : 900000);
   const pixels = targetPixels * (degraded > 0 ? 0.6 : 1);
   const pixelRatio = Math.max(0.5, Math.min(devicePixelRatio, ultra ? (coarse ? 1.35 : 2) : (coarse ? 1.25 : 1.5), Math.sqrt(pixels / area)));
   return {
