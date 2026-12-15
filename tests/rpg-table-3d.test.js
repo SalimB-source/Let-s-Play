@@ -533,3 +533,14 @@ test('les Abysses ont des falaises hautes et un bassin central dégagé', () => 
   assert.ok(edge > 1.4, `falaises périphériques franchement surélevées : ${edge}`);
   assert.ok(edge > centre + 1.4);
 });
+
+
+test('les Abysses utilisent plusieurs échelles de crêtes et des blocs rocheux facettés', () => {
+  const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
+  assert.match(scene, /const medium = Math\.sin\(u \* 31/);
+  assert.match(scene, /const sharp = Math\.sin\(u \* 67/);
+  assert.match(scene, /new THREE\.IcosahedronGeometry\(0\.22 \* scale, 1\)/);
+  assert.match(scene, /stratumMaterial/);
+  assert.match(scene, /boulder\.castShadow = true/);
+  assert.match(scene, /new THREE\.ConeGeometry\(0\.11 \* scale, 0\.9 \* scale, 5\)/);
+});
