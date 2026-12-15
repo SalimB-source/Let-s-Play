@@ -66,10 +66,6 @@ export function buildVikingTerrainGeometry(width, height, heightMap = null) {
   const segmentsX = 220, segmentsY = 150;
   const geometry = new THREE.PlaneGeometry(width, height, segmentsX, segmentsY);
   const positions = geometry.attributes.position;
-  const colors = new Float32Array(positions.count * 3);
-  const snowLow = new THREE.Color('#aebdca');
-  const snowHigh = new THREE.Color('#edf5fb');
-  const ice = new THREE.Color('#7f9aaa');
   const sample = (u, v) => {
     if (!heightMap?.data || !heightMap.width || !heightMap.height) return 0.52;
     const x = Math.min(heightMap.width - 1, Math.max(0, Math.round(u * (heightMap.width - 1))));
@@ -86,14 +82,7 @@ export function buildVikingTerrainGeometry(width, height, heightMap = null) {
     const ridge = Math.max(0, 1 - Math.abs(broad));
     const heightValue = border * (0.035 + Math.max(0, tone - 0.43) * 0.72 + Math.max(0, ridge - 0.56) * 0.32);
     positions.setZ(i, rimHeight(x, y, width, height) + heightValue);
-    const altitude = Math.min(1, heightValue / 0.78);
-    const color = snowLow.clone().lerp(snowHigh, smoothstep(0.02, 0.72, altitude));
-    color.lerp(ice, Math.max(0, ridge - 0.72) * border * 0.45);
-    colors[i * 3] = color.r;
-    colors[i * 3 + 1] = color.g;
-    colors[i * 3 + 2] = color.b;
   }
-  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
   return geometry;
