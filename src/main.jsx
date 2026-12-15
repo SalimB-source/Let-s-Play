@@ -311,12 +311,10 @@ function App() {
             <Route path="/quizzes" element={<QuizzesPage />} />
             <Route path="/quizz/:slug" element={<QuizPage />} />
             <Route path="/quiz/:slug" element={<QuizPage />} />
-            {/* Arcade : `/jeu` est la vitrine des jeux de la maison (Mirage
-                Rush n'est qu'une des cartes), chaque jeu a sa propre route.
-                La vitrine est cachée tant que `PAGE_JEUX_ACTIVEE` vaut
-                `false` (voir `featureFlags.js`) : les routes redirigent vers
-                l'accueil au lieu d'afficher la page. Les pages des jeux
-                elles-mêmes restent accessibles. */}
+            {/* Arcade : `/jeu` et ses alias présentent Le Sablier, avec un
+                accès au parcours jouable dans le navigateur. L'activation de
+                la vitrine et de son lien de navigation est pilotée par
+                `PAGE_JEUX_ACTIVEE` dans `featureFlags.js`. */}
             <Route path="/jeu" element={PAGE_JEUX_ACTIVEE ? <Games /> : <Navigate to="/" replace />} />
             <Route path="/jeux" element={PAGE_JEUX_ACTIVEE ? <Games /> : <Navigate to="/" replace />} />
             <Route path="/jeux-video" element={PAGE_JEUX_ACTIVEE ? <Games /> : <Navigate to="/" replace />} />

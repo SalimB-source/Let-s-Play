@@ -25,7 +25,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const { checkNav } = await import('../node_modules/.cache/nav/nav-smoke.js');
 try {
   await checkNav(assert);
-  console.log('OK — logo visible et menu « Actus » conforme.\n');
+  console.log('OK — logo visible, menu « Actus » et lien « Jeux » conformes.\n');
 } finally {
   dom.window.close();
 }

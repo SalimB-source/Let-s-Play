@@ -32,7 +32,7 @@ console.log('1. La route passe par l’écran d’entrée');
 const routeur = lire('src/main.jsx');
 assert.match(
   routeur,
-  /<Route path="\/jeu\/sablier-de-bab-el" element=\{(?:<RpgConnexionRequise>)?<PaysageSablier><GameLoadBoundary jeu="Le Sablier"><Suspense[\s\S]{0,140}?><RpgEntryChoice variantesPlateaux \/><\/Suspense><\/GameLoadBoundary><\/PaysageSablier>(?:<\/RpgConnexionRequise>)?\} \/>/,
+  /<Route path="\/jeu\/sablier-de-bab-el" element=\{<RpgConnexionRequise><SessionSablier><GameLoadBoundary jeu="Le Sablier"><Suspense[\s\S]{0,140}?><RpgEntryChoice variantesPlateaux \/><\/Suspense><\/GameLoadBoundary><\/SessionSablier><\/RpgConnexionRequise>\} \/>/,
   'la route du Sablier ne monte plus RpgEntryChoice sous GameLoadBoundary',
 );
 assert.match(routeur, /const RpgEntryChoice = lazy\(\(\) => import\('\.\/games\/RpgEntryChoice'\)\);/,
@@ -70,22 +70,19 @@ ok('asset au nom fixe publié par la CI, bouton et lien Release cohérents');
 console.log('4. L’écran s’efface quand il n’a rien à proposer');
 assert.match(entree, /win\.letsPlayDesktop/, 'la coque PC doit sauter l’écran');
 assert.match(entree, /win\.LetsPlayAndroid/, 'l’APK Android doit sauter l’écran');
-// L'écran d'entrée reste affiché sur téléphone. Le doigt n'y sert plus qu'à
-// l'invite de rotation (`portraitAuDoigt`), pas à sauter l'écran.
-const ecranInutile = entree.slice(
-  entree.indexOf('export function ecranInutile'),
-  entree.indexOf('function portraitAuDoigt'),
-);
+// Le choix de l'écran d'entrée ne dépend pas du type de pointeur : sur mobile
+// aussi, il s'affiche hors coque, sauf si le joueur a déjà retenu « navigateur ».
+const ecranInutile = entree.match(/export function ecranInutile[\s\S]*?\n\}/)?.[0] || '';
 assert.ok(ecranInutile.length > 0, 'ecranInutile introuvable dans RpgEntryChoice');
-assert.doesNotMatch(ecranInutile, /pointer: coarse/,
-  'le téléphone ne doit plus sauter l’écran : les deux portes s’affichent partout hors coque/APK');
+assert.doesNotMatch(ecranInutile, /pointer:\s*coarse/,
+  'le téléphone ne doit pas sauter l’écran d’entrée automatiquement');
 assert.match(entree, /ENTREE_CHOIX_CLE = 'letsplay_sablier_entree_v1'/, 'clé du choix retenu absente');
 assert.match(entree, /localStorage\.setItem\(ENTREE_CHOIX_CLE, 'jeu'\)/, 'le choix retenu n’est pas écrit');
 ok('coque PC, APK et choix retenu entrent directement ; téléphone inclus, en une colonne');
 
 console.log('5. Aucun écran noir quand un fichier du jeu manque');
 assert.match(routeur,
-  /<Route path="\/jeu\/sablier-de-bab-el\/defi" element=\{(?:<RpgConnexionRequise>)?<PaysageSablier><GameLoadBoundary jeu="Le Sablier"><Suspense[\s\S]{0,160}?><RpgPvpSalon \/><\/Suspense><\/GameLoadBoundary><\/PaysageSablier>(?:<\/RpgConnexionRequise>)?\} \/>/,
+  /<Route path="\/jeu\/sablier-de-bab-el\/defi" element=\{<RpgConnexionRequise><SessionSablier><GameLoadBoundary jeu="Le Sablier"><Suspense[\s\S]{0,160}?><RpgPvpSalon \/><\/Suspense><\/GameLoadBoundary><\/SessionSablier><\/RpgConnexionRequise>\} \/>/,
   'le salon du duel en ligne doit être protégé par le même filet');
 assert.match(routeur, /import GameLoadBoundary from '\.\/games\/GameLoadBoundary\.jsx';/,
   'GameLoadBoundary doit être importé par le routeur');
@@ -152,20 +149,22 @@ assert.equal(styleDe('.rpg-entry-choice__option--web .rpg-entry-choice__logo').c
 ok('désert clair via public/, carte PC blanche + logo bleu, carte Android verte + logo blanc, repli une colonne');
 
 console.log('');
-console.log('7. Le Sablier suit l’appareil : portrait comme paysage');
+console.log('7. La session navigateur protège le jeu en paysage tactile');
 const session = lire('src/games/SessionSablier.jsx');
 assert.match(session, /createSessionSablier/, 'la route ne tient pas de session du Sablier');
 assert.match(session, /enter\(\{ fullscreen: false \}\)/, 'la route ne se contente pas de la session');
 assert.match(session, /return \(\) => s\.leave\(\)/, 'la route ne referme pas sa session en sortant');
-assert.doesNotMatch(session, /landscape|orientation/, 'la route réclame encore une orientation');
+assert.match(session, /estPaysageTactile\(window\)/, 'la session doit détecter le paysage tactile');
+assert.match(session, /className="rpg-orientation-portrait"/, 'le paysage tactile doit afficher son invite portrait');
+assert.match(session, /Tournez votre appareil/, 'l’invite doit expliquer comment reprendre le jeu');
 assert.match(routeur, /import SessionSablier from '\.\/games\/SessionSablier';/,
   'SessionSablier doit être importé par le routeur');
 assert.doesNotMatch(entree, /InvitePaysage|usePortraitAuDoigt/,
-  'l’écran d’entrée ne doit plus inviter à tourner l’appareil');
+  'l’écran d’entrée ne doit pas gérer lui-même l’orientation');
 assert.doesNotMatch(lire('src/games/rpgSessionSablier.js'), /orientation\.lock/,
-  'le module de session ne verrouille plus l’orientation');
+  'la session ne doit pas tenter de forcer l’orientation native');
 assert.match(lire('src/games/rpgSessionSablier.js'), /setSablierActif/,
   'le pont Android doit désarmer le tirer-pour-rafraîchir');
-ok('route enveloppée dans sa session, aucune invite de rotation, pont Android setSablierActif');
+ok('session enveloppée autour du jeu, invite tactile en paysage, pont Android setSablierActif');
 
 console.log(`check:rpg-entry-choice — ${reussites} vérifications, aucune en échec.`);

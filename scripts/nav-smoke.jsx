@@ -66,10 +66,9 @@ export async function checkNav(assert) {
   assert.equal(home.node.querySelector('.nav-primary > a[href="/reviews"]'), null, 'Tests n’est plus une entrée séparée');
   assert.equal(home.node.querySelector('.nav-primary > a[href="/dossiers"]'), null, 'Dossiers n’est plus une entrée séparée');
   assert.equal(home.node.querySelector('.nav-primary > a[href="/dz-dev"]'), null, 'Dz Game Dev n’est plus une entrée séparée');
-  // « Nos jeux » ne figure dans le menu que si `PAGE_JEUX_ACTIVEE` est vrai ; le
-  // contrôle ne doit pas dépendre de ce drapeau.
   const gamesLink = home.node.querySelector('.nav-primary > a[href="/jeu"] .nav-link-label');
-  if (gamesLink) assert.equal(gamesLink.textContent, 'Nos jeux', 'le lien Let’s Play est renommé Nos jeux');
+  assert.ok(gamesLink, 'le lien Jeux est visible dans la navigation');
+  assert.equal(gamesLink.textContent, 'Jeux', 'le lien de navigation porte le libellé Jeux');
   assert.equal(home.node.querySelector('.nav-primary > a[href="/quizz"]')?.textContent.includes('Quizz'), true, 'Quizz reste un accès indépendant');
   assert.equal(menu.classList.contains('active'), false, 'Actus est au repos sur l’accueil');
 
@@ -138,7 +137,10 @@ export async function checkNav(assert) {
   assert.equal(indicator.style.width, '92px', 'la pastille adopte aussi sa nouvelle largeur');
   await localizedPage.unmount();
 
-  const games = await mountAt('/jeu');
-  assert.equal(games.node.querySelector('.nav-item--menu').classList.contains('active'), false, 'Actus reste éteint dans Nos jeux');
-  await games.unmount();
+  for (const path of ['/jeu', '/jeux', '/jeux-video', '/lets-play']) {
+    const games = await mountAt(path);
+    assert.equal(games.node.querySelector('.nav-item--menu').classList.contains('active'), false, `Actus reste éteint dans Jeux (${path})`);
+    assert.equal(games.node.querySelector('.nav-primary > a[href="/jeu"]')?.classList.contains('active'), true, `Jeux est actif sur ${path}`);
+    await games.unmount();
+  }
 }
