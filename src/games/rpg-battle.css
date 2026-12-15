@@ -5536,6 +5536,11 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
     max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
 }
+@media (prefers-reduced-motion: reduce) {
+  .rpg-card-peek__backdrop,
+  .rpg-card-peek__panel { animation: none; }
+}
+
 /* Quand un booster est ouvert (au Souk comme pour un paquet offert par un
    niveau à z-index 10045), la fiche du clic droit et l'aperçu d'appui long
    passent par-dessus la cérémonie pour rester lisibles. */
@@ -5548,6 +5553,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   z-index: 0;
   inset: 0;
   background: rgba(3, 2, 5, .86);
+  animation: rpg-card-peek-voile 260ms ease-out both;
 }
 .rpg-card-peek__panel {
   position: relative;
@@ -5563,6 +5569,17 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
      qu'il ne rogne une ligne de règle. */
   overflow-y: auto;
   overscroll-behavior: contain;
+  transform-origin: center center;
+  animation: rpg-card-peek-agrandissement 420ms cubic-bezier(.2, .82, .24, 1) both;
+}
+@keyframes rpg-card-peek-voile {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes rpg-card-peek-agrandissement {
+  0% { opacity: 0; transform: translate3d(0, 24px, 0) scale(.78); filter: blur(2px); }
+  68% { opacity: 1; transform: translate3d(0, -2px, 0) scale(1.025); filter: blur(0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: none; }
 }
 .rpg-card-peek__close {
   position: relative;
