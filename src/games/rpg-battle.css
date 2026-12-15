@@ -9627,7 +9627,17 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
    l'attaque et Résoudre le combat — sont sorties de cette liste : elles portent
    un aplat clair et leur halo (voir « La commande principale du combat » plus
    bas), qu'un fond sombre plus spécifique éteindrait. */
-.rpg-battle:not(.rpg-battle--touch) .rpg-actions__turn .rpg-btn--undo,
+.rpg-battle:not(.rpg-battle--touch) .rpg-actions__turn .rpg-btn--undo {
+  border-color: transparent;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.rpg-battle:not(.rpg-battle--touch) .rpg-actions__turn .rpg-btn--undo:hover:not(:disabled) {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
 .rpg-battle:not(.rpg-battle--touch) .rpg-actions__combat .rpg-btn--attaque-tous,
 .rpg-battle:not(.rpg-battle--touch) .rpg-actions__combat .rpg-btn--cancel-attack {
   background: rgba(4, 3, 3, .9);
