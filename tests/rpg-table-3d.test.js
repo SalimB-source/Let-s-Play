@@ -267,7 +267,7 @@ test('la table est plate au centre, relevée au bord, avec des normales valides'
 test('les bruits de nuages et de caustiques sont locaux, raccordables et utiles', () => {
   const viking = tableSceneTheme('village-viking');
   assert.equal(viking.overlay.kind, 'nuages', 'le village viking utilise les ombres de nuages dédiées');
-  assert.ok(viking.overlay.opacity >= 0.15 && viking.overlay.opacity <= 0.2, 'ombres visibles mais légères');
+  assert.ok(viking.overlay.opacity >= 0.22 && viking.overlay.opacity <= 0.25, 'ombres renforcées et visibles sans masquer la peinture');
   for (const kind of ['ombre', 'caustiques', 'nuages']) {
     const texture = tileableNoise(kind);
     try {
