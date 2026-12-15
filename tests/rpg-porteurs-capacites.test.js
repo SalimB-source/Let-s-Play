@@ -3,16 +3,17 @@ import assert from 'node:assert/strict';
 import { estDefenseur, attaqueDirectePermise } from '../src/games/rpgDefenseur.js';
 import { pastillesPourCarte } from '../src/games/effetIcons.js';
 import { cardById } from '../src/games/rpgCards.js';
-import { texteEffetActivation } from '../src/games/rpgActivationTexte.js';
+import { texteActivation, texteEffetActivation } from '../src/games/rpgActivationTexte.js';
 import { choisirActivationIA } from '../src/games/rpgAI.js';
 import { rpgMobaChoisirActivationIA } from '../src/games/rpgMobaAI.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
+import { rpgMobaCartePourApercu } from '../src/games/rpgMobaPresentation.js';
 import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgActiverCapacite, rpgCiblesActivationLegales,
   rpgPeutActiverCapacite, rpgActiverEffetReponse, rpgReglerHasard, rpgFinDeTour, rpgReprendreActivationApresFlash } from '../src/games/rpgDuel.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaJouerArme, rpgMobaActiverCapacite,
   rpgMobaTerminerTour, rpgMobaPasserFinDeTour, rpgMobaChoixActivation, rpgMobaReprendreActivationApresFlash } from '../src/games/rpgMobaLocal.js';
 
-const CHACAL = 'chacal-de-la-garde-d-amayas', LOUP = 'loup-briseur-de-banquise', REPTILE = 'chevalier-reptile-du-sel';
+const CHACAL = 'chacal-de-la-garde-d-amayas', LOUP = 'loup-briseur-de-banquise', REPTILE = 'chevalier-reptile-du-sel', OURS = 'ours-du-tonnerre';
 const autre = c => c === 'joueur' ? 'sorcier' : 'joueur';
 function partie(mode, side = 'joueur') {
   const d = (mode === 'Conquête' ? rpgMobaNouveauDuel : rpgNouveauDuel)({ joueurDeck: [], sorcierDeck: [], pvp: true,
@@ -52,6 +53,43 @@ test('profils demandés et textes activés complets', () => {
   assert.match(texteEffetActivation(loup.activation.effet), /arme.*4 dégâts/);
   assert.match(texteEffetActivation(reptile.activation.effet), /2 PV.*perd Défenseur pendant son prochain tour.*fin de ce tour/i);
 });
+
+test('l’Ours du tonnerre garde son profil et Fauchage, avec Frappe sismique une fois par présence', () => {
+  const c = cardById(OURS);
+  assert.deepEqual([c.element, c.cost, c.atk, c.def, c.fauchage], ['neige', 6, 5, 5, true]);
+  assert.deepEqual([c.activation.nom, c.activation.cible, c.activation.uneFoisParMatch,
+    c.activation.effet.type, c.activation.effet.amount, c.activation.effet.zoneAttaqueSource],
+  ['Frappe sismique', 'aucune', true, 'degats', 2, true]);
+  assert.match(c.text, /Fauchage.*Effet activé.*Frappe sismique.*une fois par présence.*2 dégâts.*zone d’attaque.*même colonne physique/);
+  assert.match(texteActivation(c), /Frappe sismique.*2 dégâts.*chaque créature adverse.*zone d’attaque.*Une fois par présence/);
+  assert.match(texteActivation(rpgMobaCartePourApercu(c)), /même colonne physique/);
+});
+
+for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', 'sorcier']) {
+  test(`${mode} ${side} : Frappe sismique touche sa zone seulement, sans blesser les alliés`, () => {
+    const d = partie(mode, side), adv = autre(side), conquete = mode === 'Conquête';
+    const source = poser(d, side, OURS, conquete ? 0 : 1);
+    const allie = poser(d, side, 'chien-du-guet', conquete ? 1 : 0);
+    pret(source);
+    const victimes = conquete
+      ? [poser(d, adv, 'chien-du-guet', 0)]
+      : [0, 1, 2].map(slot => poser(d, adv, 'chien-du-guet', slot));
+    const horsZone = poser(d, adv, 'chien-du-guet', conquete ? 1 : 3);
+    for (const cible of [...victimes, horsZone]) Object.assign(cible, { pv: 10, pvMax: 10, def: 10 });
+
+    assert.equal(rpgCiblesActivationLegales(d, side, source.id), null, 'l’activation ne désigne pas de cible');
+    assert.ok(rpgPeutActiverCapacite(d, side, source.id));
+    if (conquete) assert.deepEqual(rpgMobaChoixActivation(d, side, source.id), [{ cibleId: null }]);
+    const r = activer(d, mode, side, source);
+    assert.ok(r.ok, JSON.stringify(r));
+    assert.deepEqual(victimes.map(cible => cible.pv), victimes.map(() => 8));
+    assert.equal(horsZone.pv, 10);
+    assert.equal(allie.pv, 2, 'les alliés ne font pas partie de la zone adverse');
+    assert.equal(source.pv, 5);
+    assert.equal(rpgPeutActiverCapacite(d, side, source.id), false, 'l’activation est dépensée pour cette présence');
+    assert.equal(activer(d, mode, side, source).ok, false);
+  });
+}
 
 for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', 'sorcier']) {
   test(`${mode} ${side} : le chacal utilise son attaque actuelle et sort d’Infiltration`, () => {

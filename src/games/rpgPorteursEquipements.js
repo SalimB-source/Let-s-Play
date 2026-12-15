@@ -1,6 +1,6 @@
 /** Créatures inspirées des porteurs peints sur les équipements.
  * L'équipement illustré reste une carte séparée : aucun bonus gratuit à la pose.
- * Uniquement des mots-clés déjà pris en charge par les moteurs Duel et Conquête.
+ * Mots-clés et activations utilisent les moteurs Duel et Conquête existants.
  */
 export const RPG_PORTEURS_EQUIPEMENTS = [
   {
@@ -45,7 +45,9 @@ export const RPG_PORTEURS_EQUIPEMENTS = [
   {
     id: 'ours-du-tonnerre', name: 'Ours du tonnerre', element: 'neige',
     cost: 6, atk: 5, def: 5, rarity: 'rare', typeLine: 'Créature — Ours · Guerrier',
-    fauchage: true, text: 'Fauchage.',
+    fauchage: true, text: 'Fauchage. Effet activé — Frappe sismique, une fois par présence : inflige 2 dégâts à chaque créature adverse dans sa zone d’attaque ; en Conquête, dans la même colonne physique.',
+    activation: { nom: 'Frappe sismique', cible: 'aucune', uneFoisParMatch: true,
+      effet: { type: 'degats', amount: 2, cible: 'creatures-adverses', zoneAttaqueSource: true, exclutSites: true } },
     flavor: 'Quand son marteau se lève, la montagne retient son souffle.',
     equipementInspiration: 'marteau-du-tonnerre',
   },
