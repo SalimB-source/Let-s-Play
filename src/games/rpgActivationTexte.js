@@ -208,7 +208,7 @@ export function texteActivation(carte) {
   const forme = zoneFormeCarte(activation.zoneCarteId ?? activation.sortAssocie);
   const effet = activation.effet;
   if (effet?.type === 'teleportation-frappe') return `${nom}Choisissez un emplacement vide légal de votre camp. S’y téléporte, puis inflige son ATQ à la première créature, Structure ou Site légendaire adverse de sa colonne, même non éveillé, sans riposte de combat. Sans cible, se téléporte seulement. Une fois par présence, indépendamment de Solde.`;
-  if (effet?.colonneSource && effet.type === 'exil') return `${nom}Exilez une créature adverse de coût ${effet.coutMin} ou plus dans sa colonne. Une fois par présence.`;
+  if (effet?.type === 'exil' && Number.isFinite(effet.coutMin)) return `${nom}Exilez une créature adverse de coût ${effet.coutMin} ou plus${effet.colonneSource ? ' dans sa colonne' : ''}. Une fois par présence.`;
   if (effet?.colonneSource && effet.type === 'degats') return `${nom}Inflige ${effet.amount} ou ${effet.amountMax} dégâts au hasard à chaque créature adverse de sa colonne (tirage indépendant par créature). Une fois par présence.`;
   if (activation.defenseFinale && effet?.zoneAttaqueSource) return `${nom}Passe à ${activation.defenseFinale} DEF (actuelle et maximale), perd son Bouclier, puis ${texteEffetActivation(effet).replace(/^Inflige/, 'inflige')} Une fois par présence. Conserve Défenseur.`;
   if (effet?.zoneAttaqueSource) return `${nom}${texteEffetActivation(effet, { moba: carte.presentationCombatMoba })} Une fois par présence.`;

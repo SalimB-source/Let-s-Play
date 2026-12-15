@@ -474,17 +474,17 @@ test('une vague alliée passe, sans consommer le bouclier', () => {
   assert.equal(cible.bouclier, 1);
 });
 
-test('une malédiction adverse consomme la parade sans se réappliquer à chaque recalcul', () => {
+test('une malédiction ignore la parade sans la consommer, sans cumul à chaque recalcul', () => {
   const duel = duelVide();
   const cible = poser(duel, 'sorcier', 'faucon-du-zenith');
   assert.equal(cible.bouclier, 1);
   const avant = cible.atk;
   poser(duel, 'joueur', 'la-barbe-noire');
-  assert.equal(cible.bouclier, 0); assert.equal(cible.atk, avant);
+  assert.equal(cible.bouclier, 1); assert.equal(cible.atk, Math.max(0, avant - 2));
   poser(duel, 'sorcier', 'chien-du-guet');
-  assert.equal(cible.atk, avant, 'la source bloquée ne recommence pas');
+  assert.equal(cible.atk, Math.max(0, avant - 2), 'le malus reste actif sans se cumuler');
   poser(duel, 'joueur', 'la-barbe-noire');
-  assert.equal(cible.atk, avant - 2, 'une seconde source est un nouvel effet');
+  assert.equal(cible.atk, Math.max(0, avant - 4), 'les deux sources continues se cumulent');
 });
 
 test('une arrivée à deux cibles épargne seulement celle dont la parade tombe', () => {

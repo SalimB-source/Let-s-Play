@@ -53,7 +53,7 @@ export const RPG_DECKS_DEBUTANTS = Object.freeze([
       'mur-de-boucliers', 'festin-des-vaillants',
     ]),
   deck('tenebres', 'Veilleurs du seuil', ['tenebres', 'eau'], 'dragon-de-la-malediction',
-    'Les Guetteurs infiltrent les voies pendant qu’Ounès devient le Berger des âmes ; au niveau 3, il exile une grande menace adverse dans sa colonne.', [
+    'Les Guetteurs infiltrent les voies pendant qu’Ounès devient le Berger des âmes ; au niveau 3, il peut exiler toute créature adverse de coût 5 ou plus.', [
       'garde-du-voile', 'guetteuse-des-marees', 'chacal-du-seuil',
       'porteur-de-la-plume', 'pretre-de-la-bouche', 'guetteur-corbeau',
       'veuve-des-urnes', 'gardien-des-sept-sceaux', 'dragon-de-la-malediction',

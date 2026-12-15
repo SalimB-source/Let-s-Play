@@ -1,10 +1,15 @@
+import { placerRetoursEnAttente } from './helpers/rpgPlacementRetour.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rpgNouveauDuel, rpgJouerCreature, rpgBlesserCreature, rpgFinDeTour, rpgMulligan, rpgDemarrerManaEssai } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgJouerCreature, rpgBlesserCreature, rpgFinDeTour as finirMoteur, rpgMulligan, rpgDemarrerManaEssai } from '../src/games/rpgDuel.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaPlacementCoherent } from '../src/games/rpgMobaLocal.js';
 import { rpgPvpVue } from '../src/games/rpgPvp.js';
 import { mobaRetirer } from '../src/games/rpgMoba.js';
 import { instantaneRetoursTenacite, nouveauxRetoursTenacite, retourTenacitePourPile } from '../src/games/rpgRetourTenacite.js';
+
+function rpgFinDeTour(duel) {
+  const r = finirMoteur(duel); placerRetoursEnAttente(duel); return r;
+}
 
 function partie(moba = false) {
   const deck = Array(30).fill('chien-du-guet');
