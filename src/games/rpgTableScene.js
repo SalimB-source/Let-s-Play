@@ -289,7 +289,7 @@ function createAbyssFormations(width, height) {
     }
     // Blocs anguleux superposés : ils cassent la silhouette trop régulière des cônes.
     for (let boulderIndex = 0; boulderIndex < 3; boulderIndex += 1) {
-      const boulder = new THREE.Mesh(new THREE.IcosahedronGeometry(0.22 * scale, 1), boulderIndex === 1 ? stratumMaterial : rockMaterial);
+      const boulder = new THREE.Mesh(new THREE.IcosahedronGeometry(0.22, 1), boulderIndex === 1 ? stratumMaterial : rockMaterial);
       boulder.scale.set(
         (1.15 + boulderIndex * 0.18) * scale,
         (0.72 + ((index + boulderIndex) % 3) * 0.16) * scale,
