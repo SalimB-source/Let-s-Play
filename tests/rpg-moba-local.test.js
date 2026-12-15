@@ -2512,18 +2512,22 @@ test('death transfer and healing use the dying creature lane, not wizard HP', ()
   }
 });
 
-test('all enabled Tribut creatures transfer after a real hit, including the healing cap', () => {
-  for (const [id, tribute] of [['chacal-du-seuil', 1], ['veilleuse-au-corbeau-noir', 1], ['berserk-du-crepuscule', 2], ['seigneur-des-machoires', 2], ['faucon-du-zenith', 3]]) {
+test('les créatures Tribut non-Overkill activées transfèrent après une frappe réelle', () => {
+  for (const [id, tribute] of [['chacal-du-seuil', 1], ['veilleuse-au-corbeau-noir', 1], ['faucon-du-zenith', 3]]) {
     const duel = partieCombat(); Object.assign(duel.joueur.mana, { eau: 20, neige: 20, tenebres: 20, sable: 20 });
+    duel.joueur.or = 20;
     duel.joueur.main = [id]; mobaInfliger(duel.moba, 'sorcier', 'right', 2);
     const entity = rpgMobaJouerCreature(duel, 'joueur', id, 'right', 0).entite;
-    assert.ok(entity, id); entity.ready = true;
+    assert.ok(entity, id);
+    entity.ready = true;
+    entity.interditePremierTour = false;
+    entity.malInvocation = false;
     const oldAtk = entity.atk, legacy = [duel.joueur.pv, duel.sorcier.pv];
     assert.equal(rpgMobaDeclarerAttaque(duel, 'joueur', [entity.id]).ok, true, id);
     const result = rpgMobaLancerAttaque(duel, 'joueur', [entity.id], {}, { declaree: true });
     assert.equal(result.ok, true, id);
-    assert.equal(mobaVoie(duel.moba, 'right').hp.sorcier, 10 - oldAtk - tribute, id);
-    assert.equal(mobaVoie(duel.moba, 'right').hp.joueur, Math.min(20, 8 + tribute), id);
+    assert.equal(mobaVoie(duel.moba, 'right').hp.sorcier, 10 - oldAtk - 2 * tribute, id);
+    assert.equal(mobaVoie(duel.moba, 'right').hp.joueur, 8, `${id}: le transfert rembourse le prix payé`);
     assert.ok(result.damageEvents.some((event) => event.tribut && event.damage === tribute), id);
     assert.ok(result.healingEvents.some((event) => event.healing === tribute), id);
     assert.deepEqual([duel.joueur.pv, duel.sorcier.pv], legacy);
@@ -2531,34 +2535,49 @@ test('all enabled Tribut creatures transfer after a real hit, including the heal
   }
 });
 
-test('Tribut does not trigger on blocked, prevented or creature-targeted strikes', () => {
-  for (const mode of ['blocked', 'fog', 'targeted']) {
+test('le bonus du Tribut comme son transfert exigent une frappe directe contre le sorcier', () => {
+  for (const mode of ['creature', 'fog', 'targeted']) {
     const duel = partieCombat(); rpgFinDeTour(duel); duel.sorcier.mana.braise = 20;
-    const blocker = rpgMobaJouerCreature(duel, 'sorcier', 'ashigaru-des-braises', 'left', 0).entite;
+    duel.sorcier.or = 20;
+    const blocker = mode === 'fog'
+      ? null : rpgMobaJouerCreature(duel, 'sorcier', 'ashigaru-des-braises', 'left', 0).entite;
+    if (blocker) blocker.pv = blocker.pvMax = blocker.def = 10;
     rpgFinDeTour(duel); duel.joueur.mana.tenebres = 20; duel.joueur.mana.neige = 20; duel.joueur.mana.sable = 20;
+    duel.joueur.or = 20;
     const id = mode === 'targeted' ? 'faucon-du-zenith' : 'chacal-du-seuil';
-    duel.joueur.main = [id, 'grand-voile-blanc'];
-    const source = rpgMobaJouerCreature(duel, 'joueur', id, 'left', 0).entite; source.ready = true;
-    if (mode === 'fog') assert.equal(rpgMobaLancerMagie(duel, 'joueur', 'grand-voile-blanc').ok, true);
-    const cibles = mode === 'targeted' ? { [source.id]: blocker.id } : {};
+    duel.joueur.main = [id];
+    const source = rpgMobaJouerCreature(duel, 'joueur', id, 'left', 0).entite;
+    source.ready = true; source.interditePremierTour = false; source.malInvocation = false;
+    const attaqueImprimee = source.atk;
+    const pvBloqueurAvant = blocker?.pv;
+    if (mode === 'fog') duel.brouillardCombatVoies = ['left'];
+    const cibles = mode === 'fog' ? {} : { [source.id]: blocker.id };
     assert.equal(rpgMobaDeclarerAttaque(duel, 'joueur', [source.id], cibles).ok, true);
-    const result = rpgMobaLancerAttaque(duel, 'joueur', [source.id], mode === 'blocked' ? { [source.id]: [blocker.id] } : {}, { declaree: true });
+    const result = rpgMobaLancerAttaque(duel, 'joueur', [source.id], {}, { declaree: true });
     assert.equal(result.ok, true); assert.ok(!result.damageEvents.some((event) => event.tribut), mode);
     assert.equal(mobaVoie(duel.moba, 'left').hp.sorcier, 10, mode);
+    if (blocker) {
+      assert.equal(blocker.pv, pvBloqueurAvant - attaqueImprimee,
+        `${mode}: une frappe contre une créature n’ajoute pas le Tribut`);
+    }
     assert.equal(rpgMobaPlacementCoherent(duel), true);
   }
 });
 
-test('Tribut can conquer after a surviving hit; a hit that already conquered cannot heal a closed lane', () => {
+test('Tribut transfers on a surviving lane hit but cannot heal after a lethal conquest', () => {
   for (const directConquest of [false, true]) {
-    const duel = partieCombat(); duel.joueur.mana.tenebres = 20; duel.joueur.main = ['chacal-du-seuil'];
+    const duel = partieCombat(); duel.joueur.mana.tenebres = 20; duel.joueur.or = 20; duel.joueur.main = ['chacal-du-seuil'];
     mobaInfliger(duel.moba, 'sorcier', 'left', 4);
-    mobaInfliger(duel.moba, 'joueur', 'left', directConquest ? 8 : 7);
+    mobaInfliger(duel.moba, 'joueur', 'left', directConquest ? 8 : 5);
     const source = rpgMobaJouerCreature(duel, 'joueur', 'chacal-du-seuil', 'left', 0).entite;
+    source.ready = true;
+    source.interditePremierTour = false;
+    source.malInvocation = false;
     assert.equal(rpgMobaDeclarerAttaque(duel, 'joueur', [source.id]).ok, true);
     const result = rpgMobaLancerAttaque(duel, 'joueur', [source.id], {}, { declaree: true });
-    assert.equal(result.ok, true); assert.equal(mobaVoie(duel.moba, 'left').conqueredBy, 'joueur');
-    assert.equal(mobaVoie(duel.moba, 'left').hp.joueur, directConquest ? 6 : 7);
+    assert.equal(result.ok, true);
+    assert.equal(mobaVoie(duel.moba, 'left').conqueredBy, directConquest ? 'joueur' : null);
+    assert.equal(mobaVoie(duel.moba, 'left').hp.joueur, directConquest ? 5 : 6);
     assert.equal(result.damageEvents.filter((event) => event.tribut).length, directConquest ? 0 : 1);
     assert.equal(rpgMobaPlacementCoherent(duel), true);
   }
@@ -2609,7 +2628,7 @@ test('Offrande pays its chosen lane, grants temporary Tribut across lanes and ex
   assert.equal(source.atk, atk + 1); assert.equal(source.tribut, 1);
   assert.equal(rpgMobaDeclarerAttaque(duel, 'joueur', [source.id]).ok, true);
   assert.equal(rpgMobaLancerAttaque(duel, 'joueur', [source.id], {}, { declaree: true }).ok, true);
-  assert.equal(mobaVoie(duel.moba, 'right').hp.sorcier, 10 - (atk + 1) - 1);
+  assert.equal(mobaVoie(duel.moba, 'right').hp.sorcier, 10 - (atk + 1) - 1 - 1);
   assert.equal(terminerEtPasser(duel, 'joueur').ok, true);
   assert.equal(source.atk, atk); assert.equal(source.tribut, 0);
   assert.equal(rpgMobaPlacementCoherent(duel), true);
@@ -2822,8 +2841,8 @@ test('Maître des corbeaux uses Tribut in its lane and Tenacité repeats exile t
   mobaInfliger(duel.moba, 'sorcier', 'right', 4);
   rpgFinDeTour(duel); rpgFinDeTour(duel);
   assert.equal(rpgMobaLancerAttaque(duel, 'joueur', [master.entite.id], {}).ok, true);
-  assert.equal(mobaVoie(duel.moba, 'right').hp.sorcier, 4);
-  assert.equal(mobaVoie(duel.moba, 'right').hp.joueur, 7);
+  assert.equal(mobaVoie(duel.moba, 'right').hp.sorcier, 3);
+  assert.equal(mobaVoie(duel.moba, 'right').hp.joueur, 6);
   master.entite.pv = 1; duel.joueur.mana.neige = 20;
   assert.equal(rpgMobaLancerMagie(duel, 'joueur', 'grand-hiver').ok, true);
   assert.equal(duel.joueur.retoursProgrammes[0].mobaLane, 'right');
@@ -6471,7 +6490,7 @@ for (const side of ['joueur','sorcier']) test(`Cavalier du cimetière MOBA : Tri
   const duel=partie();if(side==='sorcier')rpgFinDeTour(duel);const enemy=side==='joueur'?'sorcier':'joueur';
   duel[side].main=['le-cavalier-du-cimetiere'];duel[side].mana.sable=30;duel[side].mana.tenebres=30;
   const rider=rpgMobaJouerCreature(duel,side,'le-cavalier-du-cimetiere','right',0).entite;rider.ready=true;
-  mobaInfliger(duel.moba,enemy,'right',4);const hit=rpgMobaLancerAttaque(duel,side,[rider.id]);assert.equal(hit.ok,true);assert.equal(mobaVoie(duel.moba,'right').hp[enemy],4);assert.equal(mobaVoie(duel.moba,'right').hp[side],8);
+  mobaInfliger(duel.moba,enemy,'right',4);const hit=rpgMobaLancerAttaque(duel,side,[rider.id]);assert.equal(hit.ok,true);assert.equal(mobaVoie(duel.moba,'right').hp[enemy],4);assert.equal(mobaVoie(duel.moba,'right').hp[side],6);
   rider.pv=1;duel[side].main=['grand-hiver'];duel[side].mana.neige=30;assert.equal(rpgMobaLancerMagie(duel,side,'grand-hiver').ok,true);
   assert.equal(duel[side].retoursProgrammes[0].mobaLane,'right');
   for(let i=0;i<2;i++){rpgFinDeTour(duel);assert.ok(!duel[side].creatures.some(e=>e.carteId===rider.carteId));}
@@ -7766,7 +7785,7 @@ test('Khopesh MOBA : transfert de Tribut sur la voie après un vrai coup', () =>
   for(const side of ['joueur','sorcier']) {
     const duel=partie();if(side==='sorcier')rpgFinDeTour(duel);const enemy=side==='joueur'?'sorcier':'joueur';duel[side].main=['gardienne-des-portes-de-sable','khopesh-d-or'];duel[side].mana.tenebres=30;duel[side].mana.sable=30;
     const p=rpgMobaJouerCreature(duel,side,'gardienne-des-portes-de-sable','right',0).entite;assert.equal(rpgMobaJouerArme(duel,side,'khopesh-d-or',p.id).ok,true);mobaInfliger(duel.moba,enemy,'right',3);p.ready=true;
-    assert.equal(rpgMobaDeclarerAttaque(duel,side,[p.id]).ok,true);const r=rpgMobaLancerAttaque(duel,side,[p.id],{},{declaree:true});assert.equal(r.ok,true,JSON.stringify(r));assert.equal(mobaVoie(duel.moba,'right').hp[side],8);assert.equal(mobaVoie(duel.moba,'right').hp[enemy],6);assert.equal(r.damageEvents.filter(e=>e.tribut).length,1);assert.equal(p.arme.durabilite,1);assert.equal(rpgMobaPlacementCoherent(duel),true);
+    assert.equal(rpgMobaDeclarerAttaque(duel,side,[p.id]).ok,true);const r=rpgMobaLancerAttaque(duel,side,[p.id],{},{declaree:true});assert.equal(r.ok,true,JSON.stringify(r));assert.equal(mobaVoie(duel.moba,'right').hp[side],7);assert.equal(mobaVoie(duel.moba,'right').hp[enemy],5);assert.equal(r.damageEvents.filter(e=>e.tribut).length,1);assert.equal(p.arme.durabilite,1);assert.equal(rpgMobaPlacementCoherent(duel),true);
   }
 });
 

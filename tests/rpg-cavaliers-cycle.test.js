@@ -312,15 +312,18 @@ test('Dunes gelées : deux Heures, puis +1/+1 permanent à toute la rangée, lui
 
 test('Cimetière : Tribut 2 sur le sorcier, et un retour programmé à sa mort', () => {
   const d = duel();
+  d.joueur.or = 50;
   const cavalier = poser(d, 'joueur', CIMETIERE);
   assert.equal(cavalier.tribut, 2);
   cavalier.ready = true;
   cavalier.attaquee = false;
+  cavalier.interditePremierTour = false;
+  cavalier.malInvocation = false;
   const avant = { joueur: d.joueur.pv, sorcier: d.sorcier.pv };
   const attaque = rpgLancerAttaque(d, 'joueur', [cavalier.id], { [cavalier.id]: [] });
   assert.equal(attaque.ok, true);
-  assert.equal(d.sorcier.pv, avant.sorcier - 4 - 2, '4 d’attaque + 2 de Tribut');
-  assert.equal(d.joueur.pv, avant.joueur + 2, 'le Tribut rend ses 2 PV');
+  assert.equal(d.sorcier.pv, avant.sorcier - 4 - 2 - 2, '4 d’attaque, +2/+0 et 2 PV transférés');
+  assert.equal(d.joueur.pv, avant.joueur, 'le transfert rembourse les 2 PV payés pour le bonus');
 });
 
 test('Cimetière : le tuer n’achète que trois tours — il revient, pas avant', () => {

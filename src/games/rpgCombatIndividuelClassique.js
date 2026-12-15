@@ -1,4 +1,4 @@
-import { estEtourdie } from './rpgEtourdissement.js';
+import { estEtourdie, estNeutraliseeEnCombat } from './rpgEtourdissement.js';
 import { casesEmpreinte, largeurEntite } from './rpgEmpreinteBase.js';
 import { rpgConsommerInfiltration, rpgAttaquantPourInfiltration } from './rpgInfiltration.js';
 import { attaqueEnDiagonale, campPoseDe, colonneDeCaseLocale, meleeFrappeEnDiagonale, positionDe } from './rpgChamp.js';
@@ -8,7 +8,7 @@ import { attaqueDirecteSurLesLignes, champMax, filtreLigne, lignesActives, RPG_L
 /** Combat individuel du duel classique et PvP, indépendant des voies du MOBA. */
 import { cardColors, duelCardById } from './rpgCards.js';
 import { RPG_MANA_ESSAI_CHAMP_MAX, RPG_MANA_ESSAI_MAIN_MAX, RPG_MODE_MANA_ESSAI } from './rpgManaEssai.js';
-import { rpgRedirectionAttaqueEncoreLegale, rpgAppliquerBannieresAttaque, rpgDeclencherBlocage, rpgAvecCompteurEntitesIsole, rpgDeclencherReponsesAttaqueAuto, rpgEstProtegee, rpgSiteEveille, rpgPeutAttaquer, rpgPeutPayer, rpgReglerHasard, rpgResoudreDestructionCiblee, rpgResoudreEchangeIndividuelClassique, rpgVainqueur, RPG_COUP_CRITIQUE_CHANCE } from './rpgDuel.js';
+import { rpgRedirectionAttaqueEncoreLegale, rpgAppliquerBannieresAttaque, rpgDeclencherBlocage, rpgAvecCompteurEntitesIsole, rpgDeclencherReponsesAttaqueAuto, rpgEstProtegee, rpgSiteEveille, rpgPeutAttaquer, rpgPeutPayer, rpgReglerHasard, rpgResoudreDestructionCiblee, rpgResoudreEchangeIndividuelClassique, rpgPayerTributDirect, rpgRembourserTributDirect, rpgVainqueur, RPG_COUP_CRITIQUE_CHANCE } from './rpgDuel.js';
 
 const camps = ['joueur', 'sorcier'];
 const autre = (cote) => cote === 'joueur' ? 'sorcier' : 'joueur';
@@ -176,6 +176,7 @@ export function rpgDeclarerAttaqueIndividuelleClassique(duel, cote, attaquantId,
   // déclenché à l'annonce initiale et ne doit pas grandir une seconde fois.
   const bannieresAppliquees = attaquant.repriseAttaqueIndividuelle
     ? true : rpgAppliquerBannieresAttaque(duel, cote, [attaquantId]);
+  const tributDeclare = cibleId === null ? rpgPayerTributDirect(duel, cote, attaquant) : null;
   const infiltrationAnnoncee = Boolean(attaquant.infiltration || attaquant.repriseInfiltrationAnnoncee);
   if (!attaquant.repriseAttaqueIndividuelle) rpgConsommerInfiltration(attaquant);
   delete attaquant.repriseAttaqueIndividuelle;
@@ -189,7 +190,7 @@ export function rpgDeclarerAttaqueIndividuelleClassique(duel, cote, attaquantId,
   duel.fenetreReponse = true;
   duel.combatDeclare = {
     cote, attaquants: [attaquantId], ciblesAttaque: ciblee && cible ? { [attaquantId]: cibleId } : {},
-    bannieresAppliquees, cibleIndividuelle: { cibleId, ciblee, infiltrationAnnoncee },
+    bannieresAppliquees, cibleIndividuelle: { cibleId, ciblee, infiltrationAnnoncee, ...(tributDeclare ? { tributDeclare } : {}) },
   };
   // Les réponses à l'attaque se déclenchent automatiquement (pièges).
   const pieges = rpgDeclencherReponsesAttaqueAuto(duel, autre(cote));
@@ -207,9 +208,11 @@ export function rpgResoudreAttaqueIndividuelleClassique(duel, cote) {
     return { ok: false, raison: 'timing' };
   }
   const attaquantId = combat.attaquants[0];
-  const { cibleId, ciblee, interrompueParEmbuscade } = combat.cibleIndividuelle;
+  const { cibleId, ciblee, interrompueParEmbuscade, tributDeclare } = combat.cibleIndividuelle;
   if (interrompueParEmbuscade) {
     const attaquant = duel[cote].creatures.find((e) => e.id === attaquantId);
+    rpgRembourserTributDirect(duel, cote, attaquant, tributDeclare,
+      null, 'l’attaque directe est interrompue par une Embuscade');
     // Si l'arrivée a détruit l'attaquant il ne peut évidemment pas repartir.
     if (attaquant) {
       attaquant.attaquee = false;
@@ -224,10 +227,18 @@ export function rpgResoudreAttaqueIndividuelleClassique(duel, cote) {
       resume: { frappeSorcier: 0, furies: [], paires: [], coupsRapides: [], critiques: [], blessures: [] } };
   }
   const valide = rpgCibleIndividuelleClassiqueEncoreLegale(duel, cote, attaquantId, cibleId, ciblee, combat.cibleIndividuelle.infiltrationAnnoncee);
+  if (tributDeclare?.paye && (cibleId !== null || !valide)) {
+    rpgRembourserTributDirect(duel, cote, duel[cote].creatures.find((e) => e.id === attaquantId), tributDeclare,
+      null, cibleId !== null ? 'l’attaque est redirigée vers une créature' : 'l’attaque directe est annulée');
+  }
   const result = valide
     ? rpgResoudreEchangeIndividuelClassique(duel, cote, attaquantId, cibleId, ciblee)
     : { ok: true, annule: true, resume: { frappeSorcier: 0, furies: [], paires: [], coupsRapides: [], critiques: [], blessures: [] } };
-  if (!result.ok) return result;
+  if (!result.ok) {
+    rpgRembourserTributDirect(duel, cote, duel[cote].creatures.find((e) => e.id === attaquantId), tributDeclare,
+      null, 'la résolution de l’attaque a échoué');
+    return result;
+  }
   if (!valide) duel.log.push('La cible ou l’attaquant n’est plus disponible : l’attaque est annulée.');
   duel.combatDeclare = null;
   duel.fenetreReponse = false;
@@ -468,8 +479,17 @@ function mortEphemereSansCout(attaquant) {
  * partie passe devant tout le reste. Sous le Grand Voile, aucun dégât de
  * combat ne passe : la frappe ne vaut plus rien. */
 export function scoreFrappeDirecteIndividuelle(duel, cote, attaquant) {
-  const degats = duel.brouillardCombat ? 0 : Math.max(0, Number(attaquant.atk) || 0);
+  const tribut = estNeutraliseeEnCombat(attaquant) || attaquant?.overkill
+    ? 0 : Math.max(0, Number(attaquant?.tribut) || 0);
+  const paye = tribut > 0 && Number(duel?.[cote]?.pv) > tribut;
+  const bonus = paye ? tribut : 0;
+  const transfert = paye && !duel.brouillardCombat ? tribut : 0;
+  const degats = duel.brouillardCombat ? 0 : Math.max(0, Number(attaquant.atk) || 0) + bonus + transfert;
   const adversaire = autre(cote);
+  // Sous le voile, le prix est perdu et ne doit pas rendre attirante une
+  // attaque qui ne produit aucun effet. Hors du voile, le transfert rembourse
+  // le coût en PV après un contact direct.
+  if (duel.brouillardCombat && paye) return -tribut;
   return degats >= (duel[adversaire].pv ?? 0) + (duel[adversaire].bouclier ?? 0) ? 1000 : degats * 2 + 1;
 }
 

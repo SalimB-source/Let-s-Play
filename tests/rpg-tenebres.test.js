@@ -222,8 +222,8 @@ test('moteur : le Tribut au combat remplit le même journal, sans carte source',
   const pvSorcierAvant = duel.sorcier.pv;
   const attaque = rpgAttaquerSorcier(duel, 'joueur', 'tribut-journal-test');
   assert.equal(attaque.ok, true, JSON.stringify(attaque));
-  assert.equal(duel.sorcier.pv, pvSorcierAvant - 2, 'la frappe d’attaque puis le Tribut');
-  assert.equal(duel.joueur.pv, pvJoueurAvant + 1, 'le joueur encasse le Tribut');
+  assert.equal(duel.sorcier.pv, pvSorcierAvant - 3, '1 ATQ, +1/+0 de Tribut et le transfert de 1 PV');
+  assert.equal(duel.joueur.pv, pvJoueurAvant, 'le transfert rend le PV payé pour activer le Tribut');
   const transferts = rpgTransfertsDepuis(duel);
   assert.equal(transferts.length, 1);
   assert.equal(transferts[0].coteSource, 'joueur');
@@ -306,12 +306,59 @@ test('moteur : le Tribut transfère la vie au contact du sorcier', () => {
     armes: [],
     emplacement: 0,
   });
+  const source = duel.joueur.creatures.find((entite) => entite.id === 'tribut-test');
+  const attaqueImprimee = source.atk;
   const avant = { joueur: duel.joueur.pv, sorcier: duel.sorcier.pv };
   const res = rpgAttaquerSorcier(duel, 'joueur', 'tribut-test');
   assert.equal(res.ok, true, JSON.stringify(res));
-  assert.equal(duel.sorcier.pv, avant.sorcier - 1 - 1, 'la frappe d’attaque + le Tribut');
-  assert.equal(duel.joueur.pv, avant.joueur + 1, 'le contrôleur reçoit les PV du Tribut');
+  assert.equal(duel.sorcier.pv, avant.sorcier - 1 - 1 - 1, '1 ATQ, +1/+0 de Tribut et le transfert de 1 PV');
+  assert.equal(duel.joueur.pv, avant.joueur, 'le transfert compense le prix payé pour activer le Tribut');
+  assert.equal(source.atk, attaqueImprimee, 'le +1/+0 ne modifie pas durablement l’ATQ');
   assert.ok(duel.log.some((ligne) => /Tribut :/u.test(ligne)), 'le journal nomme le Tribut');
+});
+
+test('le bonus de Tribut ne s’applique ni aux attaques contre les créatures ni aux blocages', () => {
+  const duel = nouveau();
+  installerMana(duel);
+  const source = {
+    id: 'tribut-contre-creature', carteId: 'chacal-du-seuil', name: 'Chacal',
+    atk: 2, pv: 4, pvMax: 4, tribut: 1, ready: true, attaquee: false,
+    jeton: false, armes: [], emplacement: 0,
+  };
+  const cible = {
+    id: 'cible-creature', carteId: 'dune-marchante', name: 'Cible',
+    atk: 0, pv: 5, pvMax: 5, def: 5, ready: true, attaquee: false,
+    jeton: false, armes: [], emplacement: 0,
+  };
+  duel.joueur.creatures.push(source);
+  duel.sorcier.creatures.push(cible);
+  const pvSorcier = duel.sorcier.pv;
+  assert.equal(rpgAttaquerCreature(duel, 'joueur', source.id, cible.id).ok, true);
+  assert.equal(cible.pv, 3, 'la cible reçoit les 2 points d’ATQ, sans le Tribut');
+  assert.equal(duel.sorcier.pv, pvSorcier, 'une attaque contre une créature ne touche pas le sorcier');
+  assert.equal(source.atk, 2, 'l’ATQ de la source reste intacte');
+
+  const blocage = nouveau();
+  installerMana(blocage);
+  const assaillant = {
+    id: 'assaillant-sans-tribut', carteId: 'chien-du-guet', name: 'Assaillant',
+    atk: 1, pv: 5, pvMax: 5, def: 5, ready: true, attaquee: false,
+    jeton: false, armes: [], emplacement: 0,
+  };
+  const bloqueur = {
+    id: 'bloqueur-avec-tribut', carteId: 'chacal-du-seuil', name: 'Bloqueur',
+    atk: 2, pv: 5, pvMax: 5, def: 5, tribut: 2, ready: true, attaquee: false,
+    jeton: false, armes: [], emplacement: 0,
+  };
+  blocage.sorcier.creatures.push(assaillant);
+  blocage.joueur.creatures.push(bloqueur);
+  const pvSorcierAvant = blocage.sorcier.pv;
+  assert.equal(rpgLancerAttaque(blocage, 'sorcier', [assaillant.id], {
+    [assaillant.id]: [bloqueur.id],
+  }).ok, true);
+  assert.equal(assaillant.pv, 3, 'un bloqueur avec Tribut riposte avec son ATQ normale de 2');
+  assert.equal(bloqueur.pv, 4, 'le bloqueur reçoit la frappe normale de 1');
+  assert.equal(blocage.sorcier.pv, pvSorcierAvant, 'le combat bloqué ne frappe pas le sorcier');
 });
 
 test('moteur : deux Tributs qui touchent le sorcier au même combat se cumulent', () => {
@@ -338,10 +385,9 @@ test('moteur : deux Tributs qui touchent le sorcier au même combat se cumulent'
   const avant = { joueur: duel.joueur.pv, sorcier: duel.sorcier.pv };
   const res = rpgLancerAttaque(duel, 'joueur', ['chacal-0', 'chacal-1'], { 'chacal-0': [], 'chacal-1': [] });
   assert.equal(res.ok, true, JSON.stringify(res));
-  assert.equal(duel.log.filter((ligne) => /Tribut :/u.test(ligne)).length, 2,
-    'chaque Chacal déclenche son propre Tribut');
-  assert.equal(duel.sorcier.pv, avant.sorcier - 2 - 2, 'deux frappes + deux Tributs');
-  assert.equal(duel.joueur.pv, avant.joueur + 2, 'les deux transferts de vie se cumulent');
+  assert.equal(rpgNombreTributs(duel), 2, 'chaque Chacal déclenche son propre Tribut');
+  assert.equal(duel.sorcier.pv, avant.sorcier - 2 - 2 - 2, 'deux frappes, +1/+0 de Tribut chacune et deux transferts');
+  assert.equal(duel.joueur.pv, avant.joueur, 'les deux transferts rendent les deux prix payés');
 });
 
 test('moteur : le journal de Tribut nomme la créature collectrice, sans les pesées', () => {
@@ -543,9 +589,12 @@ test('moteur : le Chacal du seuil 2/1 attaque dès son arrivée avec Rapidité e
   const adverse = duel.sorcier.pv;
   const chacal = poserTenebres(duel, 'chacal-du-seuil');
   assert.equal(chacal.ready, true);
+  // Ce scénario isole Rapidité après l’ouverture : le garde-fou du premier
+  // tour n’est pas le sujet du test.
+  chacal.interditePremierTour = false;
   assert.equal(rpgAttaquerSorcier(duel, 'joueur', chacal.id).ok, true);
-  assert.equal(duel.sorcier.pv, adverse - 3, '2 d’attaque et 1 de Tribut');
-  assert.equal(duel.joueur.pv, 21);
+  assert.equal(duel.sorcier.pv, adverse - 4, '2 d’attaque, +1/+0 de Tribut et 1 PV transféré');
+  assert.equal(duel.joueur.pv, 20, 'le prix payé est compensé par le transfert au contact');
 });
 
 test('l’Ouvrier du natron est une 1/1 pour 1 mana et transfère 1 PV à sa mort', () => {
@@ -780,7 +829,7 @@ test('Offrande de lin : 2 mana et 1 PV pour +1/+0 et Tribut 1 jusqu’à la fin 
   const carte = cardById('offrande-de-lin');
   assert.equal(carte.prixPv, 1, 'le lin se paie d’une goutte de vie');
   assert.equal(carte.cost, 2);
-  assert.equal(carte.text, 'Payez 1 PV : vos créatures gagnent +1/+0 et Tribut 1 jusqu’à la fin du tour.');
+  assert.equal(carte.text, 'Payez 1 PV : vos créatures gagnent +1/+0 et Tribut 1 jusqu’à la fin du tour. Leur Tribut ajoute aussi +1/+0 lorsqu’elles frappent directement le sorcier adverse.');
   assert.deepEqual(carte.effet, { type: 'buff', atk: 1, def: 0, tribut: 1, tours: 1 });
   const duel = nouveau();
   installerMana(duel);

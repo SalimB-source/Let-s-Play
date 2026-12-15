@@ -28,7 +28,7 @@ import { ciblesDefenseur, estDefenseur, cibleAttaquePermiseDefenseur } from './r
 import { procElementDistance, RPG_PROC_ELEMENT_CHANCE } from './rpgCartesIconeType.js';
 import { attaqueDirecteSurLesLignes, caseAutorisee, caseChoisissable, caseParDefaut, casesLibresPour, champMax, filtreLigne, ligneDeCase, ligneDePose, lignesActives, RPG_LIGNE_FOND, RPG_LIGNE_FRONT, positionDeCase, RPG_LIGNES_CASES } from './rpgLignes.js';
 import { armurePrototype, defenseSansArmure, defenseMaxSansArmure, plafondSoinCreature, absorberDegatsArmure } from './rpgArmure.js';
-import { mobaInfliger, mobaPlacer, mobaRetirer, mobaSoigner, mobaVoie, mobaVoieCombat, mobaVoiesCombat, mobaPartageVoie, mobaVoieJouable } from './rpgMoba.js';
+import { mobaInfliger, mobaPayerPrix, mobaPlacer, mobaRetirer, mobaSoigner, mobaVoie, mobaVoieCombat, mobaVoiesCombat, mobaPartageVoie, mobaVoieJouable } from './rpgMoba.js';
 import { CARTES_COMBAT_AUDITEES } from './rpgMobaAudit.js';
 import { candidatsRenfortChoisi, planRenfortAscension, renfortDejaJoue, marquerRenfort } from './rpgRenforts.js';
 import { MOBA_RAPIDITE_EMBUSCADES, rpgMobaConditionRapidite } from './rpgMobaRapidite.js';
@@ -4544,9 +4544,12 @@ function declencherButins(duel, cote, bilans) {
 function declencherTributs(duel, cote, bilans, surTransfertMoba = null) {
   let declenche = false;
   for (const bilan of bilans) {
-    if (!(bilan.sorcier > 0)) continue;
+    // Le transfert est réservé au contact direct réellement payé : un
+    // excédent d'Overkill ou un coup contre une créature ne suffit pas.
+    if (!bilan.direct || !(bilan.sorcier > 0)) continue;
     const entite = duel[cote].creatures.find((candidate) => candidate.id === bilan.id);
-    const montant = entite?.tribut ?? 0;
+    const montant = entite && !estNeutraliseeEnCombat(entite) && !entite.overkill && bilan.tributDeclare?.paye
+      ? Math.max(0, Number(bilan.tributDeclare.montant) || 0) : 0;
     if (!(montant > 0)) continue;
     if (duel.moba) {
       const voies = mobaVoiesCombat(duel.moba, entite.mobaLane);
@@ -4570,6 +4573,75 @@ function declencherTributs(duel, cote, bilans, surTransfertMoba = null) {
     if (duel.moba?.winner) break;
   }
   return declenche;
+}
+
+/** Le Tribut ne renforce que la frappe directe contre le sorcier, jamais un
+ * échange contre une créature ou une riposte de bloqueur. La valeur reste
+ * temporaire : l’ATQ imprimée de l’entité n’est pas modifiée. */
+function bonusTributPourFrappeDirecte(entite) {
+  return estNeutraliseeEnCombat(entite) || entite?.overkill
+    ? 0 : Math.max(0, Number(entite?.tribut) || 0);
+}
+
+/** Paie le Tribut immédiatement après la validation d'une attaque directe.
+ * L'état renvoyé est figé dans la déclaration : une réponse ne peut ni refaire
+ * payer le Tribut ni réactiver un Tribut resté impayé. */
+export function rpgPayerTributDirect(duel, cote, entite, voie = null) {
+  const montant = bonusTributPourFrappeDirecte(entite);
+  const resultat = { montant, paye: false };
+  if (!(montant > 0)) return resultat;
+
+  let paye = false;
+  if (duel?.moba) {
+    const paiement = mobaPayerPrix(duel.moba, cote, voie, montant);
+    paye = Boolean(paiement.ok);
+    if (paye) resultat.voie = voie;
+  } else {
+    const camp = duel?.[cote];
+    if (Number(camp?.pv) > montant) {
+      camp.pv -= montant;
+      paye = true;
+    }
+  }
+  if (paye) {
+    resultat.paye = true;
+    rpgNoterPrixPv(duel, cote, montant);
+    duel.log?.push(`Tribut : ${cote === 'joueur' ? 'vous payez' : 'le sorcier paie'} ${montant} PV${duel.moba ? ` de la voie ${voie}` : ''} pour activer celui de ${entite?.name ?? 'la créature'}.`);
+  } else {
+    duel.log?.push(`Tribut : ${entite?.name ?? 'la créature'} ne s'active pas — il faut plus de ${montant} PV${duel.moba ? ` sur la voie ${voie}` : ''} pour le payer.`);
+  }
+  return resultat;
+}
+
+/** Annule un paiement préparatoire lorsque la déclaration n'atteint finalement
+ * pas le sorcier (blocage, redirection vers une créature ou attaque annulée). */
+export function rpgRembourserTributDirect(duel, cote, entite, tributDeclare, voie = null, cause = 'l’attaque n’a pas atteint le sorcier') {
+  if (!tributDeclare?.paye) return false;
+  const montant = Math.max(0, Number(tributDeclare.montant) || 0);
+  if (!(montant > 0)) return false;
+
+  if (duel?.moba) {
+    const laneId = tributDeclare.voie ?? voie
+      ?? (entite?.mobaLane ? mobaVoieCombat(duel.moba, cote, entite.mobaLane) : null);
+    const lane = mobaVoie(duel.moba, laneId);
+    if (!lane?.hp || !Number.isFinite(lane.hp[cote])) return false;
+    const remboursement = mobaSoigner(duel.moba, cote, laneId, montant);
+    // Un effet de réponse peut fermer la voie avant l'annulation de l'attaque.
+    // La restitution d'un prix n'est pas un soin de jeu : elle restaure alors
+    // directement les PV qui avaient été prélevés à la déclaration.
+    if (!remboursement.ok) lane.hp[cote] += montant;
+  } else {
+    const camp = duel?.[cote];
+    if (!camp) return false;
+    camp.pv = (Number(camp.pv) || 0) + montant;
+  }
+
+  const camp = duel?.[cote];
+  if (camp) camp.prixPvPayes = Math.max(0, (Number(camp.prixPvPayes) || 0) - montant);
+  tributDeclare.paye = false;
+  tributDeclare.rembourse = true;
+  duel.log?.push(`Tribut : ${entite?.name ?? 'la créature'} récupère ${montant} PV, car ${cause}.`);
+  return true;
 }
 
 /** Contacts de sorcier d'une créature À distance à l'emblème d'élément.
@@ -10749,7 +10821,7 @@ export function rpgLancerAttaque(
   repartitions = null,
   attaquantsBloques = null,
   ciblesAttaque = null,
-  { attaqueDeclaree = false, bannieresAppliquees = false, prioritesRepartition = null, resoudreDegatsDirects = null, surTransfertMoba = null, validerBlocagesSeulement = false, blocagesDejaDeclares = false } = {},
+  { attaqueDeclaree = false, bannieresAppliquees = false, prioritesRepartition = null, resoudreDegatsDirects = null, surTransfertMoba = null, validerBlocagesSeulement = false, blocagesDejaDeclares = false, tributDirectsPayes = null } = {},
 ) {
   if (duel?.renfortChoixEnAttente) return { ok: false, raison: 'renfort-en-attente' };
   const adv = autre(cote);
@@ -11209,6 +11281,35 @@ export function rpgLancerAttaque(
     repartitionFinale[attaquant.id] = distribution;
   }
 
+  // Un appel atomique sans déclaration séparée paie ici, une fois toutes les
+  // validations réussies. Les vrais combats à réponse réutilisent l'état payé
+  // à l'annonce et ne débitent jamais une seconde fois.
+  const paiementsTribut = attaqueDeclaree
+    ? { ...(tributDirectsPayes ?? duel.combatDeclare?.tributDirectsPayes ?? {}) }
+    : {};
+  if (!attaqueDeclaree) {
+    for (const attaquant of attaquants) {
+      // Une attaque contre une créature, une attaque déjà bloquée ou un coup
+      // Overkill ne paie pas le Tribut et ne reçoit pas son bonus.
+      if (ciblesRapides[attaquant.id] || attaquant.overkill || estDefenseur(attaquant)
+        || attaquantsDejaBloques.has(attaquant.id) || (affectations[attaquant.id] ?? []).length) continue;
+      paiementsTribut[attaquant.id] = rpgPayerTributDirect(duel, cote, attaquant,
+        duel.moba ? mobaVoieCombat(duel.moba, cote, attaquant.mobaLane) : null);
+    }
+  }
+  // Une réponse peut retirer l'attaquant ou rediriger son attaque vers une
+  // créature. Ces déclarations déjà payées seront annulées avant les contacts.
+  for (const [attaquantId, paiement] of Object.entries(paiementsTribut)) {
+    if (!paiement?.paye) continue;
+    const attaquant = duel[cote].creatures.find((entite) => entite.id === attaquantId);
+    if (!attaquant || !ids.includes(attaquantId) || ciblesRapides[attaquantId]
+      || attaquant.overkill || estDefenseur(attaquant)) {
+      rpgRembourserTributDirect(duel, cote, attaquant, paiement,
+        paiement.voie ?? (duel.moba ? mobaVoieCombat(duel.moba, cote, attaquant?.mobaLane) : null),
+        ciblesRapides[attaquantId] ? 'l’attaque est redirigée vers une créature' : 'l’attaque n’atteint pas directement le sorcier');
+    }
+  }
+
   // Le combat historique se résout d'un seul tenant ; garder l'état pour
   // les calculs, puis le consommer même en cas de fin de partie anticipée.
   try {
@@ -11424,21 +11525,36 @@ export function rpgLancerAttaque(
         && bloqueursDeclares.every((id) => bloqueursDetruitsParFrappeCiblee.has(id));
       const overkillSphere = duel.moba && attaquant.overkill && bloqueursDeclares.length > 0
         && bloqueursDeclares.every((id) => bloqueursRenvoyesParSphere.has(id) || renvoisCiblesSphere.has(id) || bloqueursDetruitsParFrappeCiblee.has(id));
-      if (!estDefenseur(attaquant) && (!attaquantsDejaBloques.has(attaquant.id) || libreParFrappe || overkillSphere)) {
+      const frappeDirecteAutorisee = !estDefenseur(attaquant)
+        && (!attaquantsDejaBloques.has(attaquant.id) || libreParFrappe || overkillSphere);
+      if (frappeDirecteAutorisee) {
         if (libreParFrappe) {
           resume.attaquantsLiberes.push(attaquant.id);
           duel.log.push(`${attaquant.name} poursuit son attaque : son bloqueur a été détruit par une Attaque ciblée.`);
         }
-        const forceDirect = forcesAttaquant.get(attaquant.id) ?? forceCombatAvecCritique(attaquant).force;
-        coupsSorcier.push({ attaquantId: attaquant.id, amount: forceDirect });
+        const resultatForceDirecte = forcesAttaquant.has(attaquant.id) ? null : forceCombatAvecCritique(attaquant);
+        if (resultatForceDirecte?.critique) critiquesAttaquant.set(attaquant.id, resultatForceDirecte);
+        const forceDirect = forcesAttaquant.get(attaquant.id) ?? resultatForceDirecte?.force ?? forceCombat(attaquant);
+        const multiplicateurCritique = critiquesAttaquant.get(attaquant.id)?.fois ?? resultatForceDirecte?.fois ?? 1;
+        const paiementTribut = paiementsTribut[attaquant.id];
+        const bonusTribut = paiementTribut?.paye && !estNeutraliseeEnCombat(attaquant)
+          ? Math.max(0, Number(paiementTribut.montant) || 0) * multiplicateurCritique : 0;
+        coupsSorcier.push({ attaquantId: attaquant.id, amount: forceDirect + bonusTribut });
         if (critiquesAttaquant.has(attaquant.id)) {
           const info = critiquesAttaquant.get(attaquant.id);
           duel.log.push(libelleCritique(attaquant.name, info.fois, info.garanti));
           enregistrerCritique(attaquant, info.fois, info.garanti);
         }
+      } else {
+        rpgRembourserTributDirect(duel, cote, attaquant, paiementsTribut[attaquant.id],
+          paiementsTribut[attaquant.id]?.voie ?? (duel.moba ? mobaVoieCombat(duel.moba, cote, attaquant.mobaLane) : null),
+          'l’attaque est restée bloquée');
       }
       continue;
     }
+    rpgRembourserTributDirect(duel, cote, attaquant, paiementsTribut[attaquant.id],
+      paiementsTribut[attaquant.id]?.voie ?? (duel.moba ? mobaVoieCombat(duel.moba, cote, attaquant.mobaLane) : null),
+      'l’attaque est bloquée');
 
     const bloqueurs = idsBloqueurs.map((id) => bloqueursDisponiblesPourValidation.find((entite) => entite.id === id)).filter(Boolean);
     if (critiquesAttaquant.has(attaquant.id)) {
@@ -11725,6 +11841,7 @@ export function rpgLancerAttaque(
     id,
     sorcier: blessuresSorcier.get(id) ?? 0,
     direct: coupsSorcier.some((coup) => coup.attaquantId === id && !coup.overkill),
+    tributDeclare: paiementsTribut[id],
     ...(duel.moba ? { sourceExileeParConquete: coupsMobaEffectifs.find((coup) => coup.attaquantId === id)?.sourceExileeParConquete } : {}),
   }));
   declencherButins(duel, cote, bilansContact.map((bilan) => ({ ...bilan, sorcier: blessuresDirectesButin.get(bilan.id) ?? 0 })));
@@ -11802,7 +11919,7 @@ function riposteMeleeApresTir(duel, cote, attaquant, cible, { sansReponse = fals
 /** Échange individuel commun : mêlées et volées croisées sont simultanées ;
  * une mêlée visée par À distance ne répond qu'après survie au tir.
  * Les adaptateurs valident les cibles. */
-function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { resoudreDegatsDirects, surTransfertMoba, voieAttaque = null, classique = false, infiltrationAnnoncee = duel?.combatDeclare?.cibleIndividuelle?.infiltrationAnnoncee } = {}) {
+function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { resoudreDegatsDirects, surTransfertMoba, voieAttaque = null, classique = false, infiltrationAnnoncee = duel?.combatDeclare?.cibleIndividuelle?.infiltrationAnnoncee, tributDeclare = duel?.combatDeclare?.cibleIndividuelle?.tributDeclare } = {}) {
   if (!duel || !['joueur', 'sorcier'].includes(cote) || typeof resoudreDegatsDirects !== 'function') return { ok: false, raison: 'combat' };
   const adv = autre(cote);
   const attaquant = duel[cote].creatures.find((e) => e.id === attaquantId);
@@ -12040,7 +12157,9 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
       }
     }
   } else if (!duel.brouillardCombat && !duel.brouillardCombatVoies?.includes(lane)) {
-    const force = calculForce(attaquant);
+    const bonusTribut = tributDeclare?.paye && !estNeutraliseeEnCombat(attaquant)
+      ? Math.max(0, Number(tributDeclare.montant) || 0) : 0;
+    const force = calculForce(attaquant, bonusTribut);
     const critique = resume.critiques.find((coup) => coup.entiteId === attaquantId);
     if (critique) duel.log.push(libelleCritique(attaquant.name, critique.fois, critique.garanti));
     const frappe = resoudreDegatsDirects(force);
@@ -12056,7 +12175,8 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
   else duel.log.push(`${attaquant.name} attaque ${cible?.name ?? 'sa cible'} (${degatsCreature} dégâts).`);
   if (!duel.moba?.winner && !annule) {
     declencherArmesAttaquants(duel, cote, [{ id: attaquantId, armeId, mobaLane: lane, creature: degatsCreature, sorcier: degatsVoie, cibles: [] }], { inclureAttaque: !classique });
-    const bilans = [{ id: attaquantId, sorcier: degatsVoie, direct: cibleId === null, sourceExileeParConquete }];
+    const bilans = [{ id: attaquantId, sorcier: degatsVoie, direct: cibleId === null,
+      tributDeclare, sourceExileeParConquete }];
     declencherButins(duel, cote, bilans);
     declencherTributs(duel, cote, bilans, surTransfertMoba);
     declencherProcsElement(duel, cote, bilans);
@@ -12138,6 +12258,7 @@ export function rpgAttaquerSorcier(duel, cote, entiteId, cibleCreatureId = null)
   // l'attaquant avant sa frappe. L’Attaque ciblée, plus haut, est passée par
   // `rpgLancerAttaque` et a déjà reçu son déclenchement.
   appliquerBannieresAttaque(duel, cote, [attaquant]);
+  const tributDeclare = rpgPayerTributDirect(duel, cote, attaquant);
   rpgConsommerInfiltration(attaquant);
   attaquant.attaquee = true;
   let frappeSorcier = 0;
@@ -12146,7 +12267,10 @@ export function rpgAttaquerSorcier(duel, cote, entiteId, cibleCreatureId = null)
     // Le Grand Voile blanc : le coup s'égare, le sorcier ne prend rien.
     duel.log.push(`${attaquant.name} frappe dans le grand voile blanc : le sorcier ne prend rien.`);
   } else {
-    const coup = tirerCoupCritique(duel, attaquant, Math.max(0, Number(attaquant.atk) || 0), hasardParDuel.get(duel) ?? Math.random);
+    const bonusTribut = tributDeclare.paye && !estNeutraliseeEnCombat(attaquant)
+      ? Math.max(0, Number(tributDeclare.montant) || 0) : 0;
+    const force = Math.max(0, Number(attaquant.atk) || 0) + bonusTribut;
+    const coup = tirerCoupCritique(duel, attaquant, force, hasardParDuel.get(duel) ?? Math.random);
     frappeSorcier = coup.force;
     const blessureSorcier = rpgInfligerSorcier(duel, autre(cote), frappeSorcier);
     contactButin = blessureSorcier.recus;
@@ -12164,7 +12288,7 @@ export function rpgAttaquerSorcier(duel, cote, entiteId, cibleCreatureId = null)
     sorcier: frappeSorcier,
   }]);
   declencherButins(duel, cote, [{ id: attaquant.id, sorcier: contactButin }]);
-  declencherTributs(duel, cote, [{ id: attaquant.id, sorcier: frappeSorcier }]);
+  declencherTributs(duel, cote, [{ id: attaquant.id, sorcier: frappeSorcier, direct: true, tributDeclare }]);
   declencherProcsElement(duel, cote, [{ id: attaquant.id, sorcier: frappeSorcier }]);
 
   rpgActionsEtat(duel);

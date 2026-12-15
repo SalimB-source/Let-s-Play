@@ -16,7 +16,7 @@ import {
   rpgActiverArme, rpgPeutActiverArme, rpgCiblesArmeLegales, rpgActiverEffetReponse, rpgPeutActiverCapacite, rpgCiblesActivationLegales, rpgActivationCibleUnique, rpgChampionsActivationLegales, rpgActiverCapacite, rpgReprendreActivationApresFlash, rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi, rpgAppliquerBannieresAttaque, rpgDeclencherReponsesAttaqueAuto, rpgDeclencherBlocage, rpgDefausserCarte, rpgDemarrerManaEssai, rpgFinDeTour, rpgJouerCreature, rpgJouerArme, rpgSortACibleValide,
   rpgEstProtegee, rpgEstProtegeeDesSorts, rpgPeutAttaquer, rpgPeutPayer, rpgConditionEmbuscadeRemplie, rpgConsommerSoinsCreatureMoba, rpgConsommerDegatsCapaciteMoba, rpgConsommerPiochesRetourExilMoba, rpgPriseEnCaleLegale, arriveeACibleLegale,
   rpgResoudreEchangeIndividuelMoba, rpgRessacMobaArrivee, rpgLancerMagie, rpgMulligan, rpgNouveauDuel, rpgPiocher, rpgPresenterRechercheMoba,
-  rpgOuvrirFinDeTour, rpgPreparerDefausseFinDeTour, rpgResoudreSiteCible, rpgDissiperSiteSansCibleMoba, rpgCiblesDestructionLegales, rpgCibleArriveeAPortee, rpgResoudreDestructionCiblee, rpgDissiperDestructionsSansCible, rpgResoudreArriveeCiblee, rpgResoudreEffetCreatureEnAttente, rpgRetirerEntitesConquete,
+  rpgOuvrirFinDeTour, rpgPreparerDefausseFinDeTour, rpgResoudreSiteCible, rpgDissiperSiteSansCibleMoba, rpgCiblesDestructionLegales, rpgCibleArriveeAPortee, rpgResoudreDestructionCiblee, rpgDissiperDestructionsSansCible, rpgResoudreArriveeCiblee, rpgResoudreEffetCreatureEnAttente, rpgRetirerEntitesConquete, rpgPayerTributDirect, rpgRembourserTributDirect,
 } from './rpgDuel.js';
 import { RPG_MODE_MANA_ESSAI, validerDeckManaEssai } from './rpgManaEssai.js';
 import { invocationPossible, limiteInvocationMoba, limiteTourArme, limiteTourSite, retoursAuDeckInvocation, victimesInvocation, rpgInvocationSpecialeSurSonTour } from './rpgInvocation.js';
@@ -840,6 +840,10 @@ export function rpgMobaDeclarerAttaqueIndividuelle(duel, side, attackerId, cible
   if (!voieAttaque && candidatesLegales.length > 1) return fail('voie-obligatoire');
   const voie = candidatesLegales[0];
   const bannieresAppliquees = rpgAppliquerBannieresAttaque(duel, side, [attackerId]);
+  const tributDeclare = cibleId === null ? rpgPayerTributDirect(duel, side, attaquant, voie) : null;
+  const prixTribut = tributDeclare?.paye
+    ? { laneId: voie, targetSide: side, attackerId, damage: tributDeclare.montant, prix: true, tribut: true }
+    : null;
   const ciblee = Boolean(attaquant.coupRapide);
   const infiltrationAnnoncee = rpgConsommerInfiltration(attaquant);
   attaquant.attaquee = true;
@@ -848,11 +852,12 @@ export function rpgMobaDeclarerAttaqueIndividuelle(duel, side, attackerId, cible
   duel.phase = 'blocage'; // Réutilisation des fenêtres de réponse, pas de blocage.
   duel.fenetreReponse = true;
   duel.combatDeclare = { cote: side, attaquants: [attackerId], ciblesAttaque: ciblee && cibleId ? { [attackerId]: cibleId } : {},
-    bannieresAppliquees, cibleIndividuelle: { cibleId, ciblee, voie, infiltrationAnnoncee } };
+    bannieresAppliquees, cibleIndividuelle: { cibleId, ciblee, voie, infiltrationAnnoncee,
+      ...(tributDeclare ? { tributDeclare } : {}) } };
   // Les pièges de réponse se déclenchent automatiquement.
   rpgDeclencherReponsesAttaqueAuto(duel, side === 'joueur' ? 'sorcier' : 'joueur');
   synchroniserSorties(duel);
-  return { ok: true };
+  return { ok: true, ...(prixTribut ? { damageEvents: [prixTribut] } : {}) };
 }
 
 /** Passe la réponse et résout la frappe sans ouvrir de phase de blocage. */
@@ -864,11 +869,17 @@ export function rpgMobaResoudreAttaqueIndividuelle(duel, side) {
     || duel.siteEnAttente || duel.defausseEnAttente || duel.mobaRechercheEnAttente || duel.moba.centerChoice) return fail('timing');
   if (!rpgMobaPlacementCoherent(duel)) return fail('etat-incoherent');
   const attackerId = combat.attaquants[0];
-  const { cibleId, ciblee, voie } = combat.cibleIndividuelle;
+  const { cibleId, ciblee, voie, tributDeclare } = combat.cibleIndividuelle;
   const valide = rpgMobaCibleIndividuelleEncoreLegale(duel, side, attackerId, cibleId, ciblee, voie, combat.cibleIndividuelle.infiltrationAnnoncee);
   const damageEvents = [];
   const healingEvents = [];
   rpgConsommerSoinsCreatureMoba(duel); rpgConsommerDegatsCapaciteMoba(duel);
+  const cibleCreature = cibleId !== null;
+  const rembourse = (!valide || cibleCreature) && rpgRembourserTributDirect(duel, side,
+    duel[side].creatures.find((entite) => entite.id === attackerId), tributDeclare, voie,
+    cibleCreature ? 'l’attaque est redirigée vers une créature' : 'l’attaque directe est annulée');
+  if (rembourse) damageEvents.push({ laneId: voie, targetSide: side, attackerId,
+    damage: tributDeclare.montant, prix: true, rembourse: true });
   let result = { ok: true, annule: true, resume: { frappeSorcier: 0, furies: [], paires: [], coupsRapides: [], critiques: [] } };
   if (valide) result = rpgResoudreEchangeIndividuelMoba(duel, side, attackerId, cibleId, ciblee, {
     voieAttaque: voie,

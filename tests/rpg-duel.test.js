@@ -3396,7 +3396,7 @@ test('la vie peut dépasser 25 : la réserve s’élargit et ne fond pas avec le
   assert.equal(duel.joueur.pvMax - duel.joueur.pv, RPG_PV_JOUEUR - 7, 'l’écart reste la santé manquante');
 });
 
-test('le cœur pesé donne toute la vie : le Tribut fait passer le camp au-dessus de 25', () => {
+test('le Tribut paie son bonus à l’avance, puis rend le prix quand la frappe touche', () => {
   const duel = duelDeBase();
   duel.joueur.creatures.push({
     id: 'tribut-test',
@@ -3414,10 +3414,11 @@ test('le cœur pesé donne toute la vie : le Tribut fait passer le camp au-dessu
   });
   const res = rpgAttaquerSorcier(duel, 'joueur', 'tribut-test');
   assert.equal(res.ok, true, JSON.stringify(res));
-  assert.equal(duel.joueur.pv, RPG_PV_JOUEUR + 2, 'le Tribut porte la vie au-dessus de 25');
-  assert.equal(duel.joueur.pvMax, RPG_PV_JOUEUR + 2, 'le maximum suit le gain');
-  assert.equal(duel.sorcier.pv, RPG_PV_SORCIER_BASE - 1 - 2, 'le sorcier perd la frappe et le Tribut');
-  assert.equal(duel.sorcier.degatsRecus, 3, 'les dégâts réellement encaissés se comptent');
+  assert.equal(duel.joueur.pv, RPG_PV_JOUEUR, 'le prix de 2 PV est rendu au contact');
+  assert.equal(duel.joueur.pvMax, RPG_PV_JOUEUR, 'un prix remboursé ne gonfle pas le maximum');
+  assert.equal(duel.joueur.prixPvPayes, 2);
+  assert.equal(duel.sorcier.pv, RPG_PV_SORCIER_BASE - 1 - 2 - 2, 'le sorcier perd la frappe renforcée par le Tribut puis le transfert');
+  assert.equal(duel.sorcier.degatsRecus, 5, '3 dégâts de combat renforcés par le Tribut et 2 PV transférés');
 });
 
 test('les dégâts encaissés se comptent : la magie compte pour la quête « le sorcier saigne »', () => {

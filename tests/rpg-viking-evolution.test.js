@@ -202,9 +202,9 @@ for(const moba of [false,true]) for(const side of ['joueur','sorcier']) test(`${
  assert.ok(r.ok,JSON.stringify(r));
  if(moba){
   const lane=d.moba.lanes.find(l=>l.id==='left');
-  assert.equal(lane.hp[side],12);assert.equal(lane.hp[adv],15,'3 dégâts et 2 PV de Tribut');
+  assert.equal(lane.hp[side],10,'les 2 PV payés sont rendus au contact');assert.equal(lane.hp[adv],13,'3 ATQ, +2/+0 de Tribut et 2 PV transférés');
  }else{
-  assert.equal(d[side].pv,12);assert.equal(d[adv].pv,15,'3 dégâts et 2 PV de Tribut');
+  assert.equal(d[side].pv,10,'les 2 PV payés sont rendus au contact');assert.equal(d[adv].pv,13,'3 ATQ, +2/+0 de Tribut et 2 PV transférés');
  }
 });
 

@@ -29,7 +29,7 @@ function scene(mode, side) {
 
 test('Tir des remparts conserve ses 2 dégâts et sa cible À distance, et ajoute l’étourdissement', () => {
   const c = cardById(ID);
-  assert.deepEqual([c.cost, c.atk, c.def, c.defenseur, c.distance], [3, 2, 4, true, true]);
+  assert.deepEqual([c.cost, c.atk, Boolean(c.defenseur), c.distance], [3, 2, false, true]);
   assert.equal(c.activation.effet.amount, 2); assert.equal(c.activation.effet.distanceSeulement, true);
   assert.equal(c.activation.effet.etourdissement, true); assert.equal(c.activation.uneFoisParMatch, true);
   assert.match(texteActivation(c), /2 dégâts.*À distance ciblée.*étourdit.*fin de son prochain tour/);

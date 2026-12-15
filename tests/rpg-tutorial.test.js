@@ -15,6 +15,10 @@ import {
   rpgResoudreArriveeCiblee,
   rpgSorcierResoudreAnnonce,
 } from '../src/games/rpgDuel.js';
+import {
+  rpgDeclarerAttaqueIndividuelleClassique,
+  rpgResoudreAttaqueIndividuelleClassique,
+} from '../src/games/rpgCombatIndividuelClassique.js';
 import { RPG_DECKS_ARCHETYPES, cardById, cardHasPrintedType } from '../src/games/rpgCards.js';
 import { RPG_MANA_ESSAI_MAIN_DEPART, RPG_MODE_MANA_ESSAI, validerDeckManaEssai } from '../src/games/rpgManaEssai.js';
 import { portefeuilleVide, reclamerRecompenseTutoriel } from '../src/games/rpgCredits.js';
@@ -171,14 +175,17 @@ test('la leçon Ténèbres montre le Tribut, le Prix et les jetons de mort', () 
   const chacal = rpgJouerCreature(duel, 'joueur', 'chacal-du-seuil');
   assert.equal(chacal.ok, true);
   assert.equal(chacal.entite.ready, true, 'Rapidité : le Chacal attaque tout de suite');
-  rpgOuvrirFenetreReponse(duel, 'joueur');
-  assert.equal(rpgLancerAttaque(duel, 'joueur', [chacal.entite.id], null, null, null, {}, { attaqueDeclaree: true }).ok, true);
-  assert.equal(duel.sorcier.pv, 22, '2 dégâts de combat + 1 de Tribut');
-  assert.equal(duel.joueur.pv, 26, 'le Tribut rend 1 PV au joueur');
+  const pvAvantTribut = duel.joueur.pv;
+  chacal.entite.interditePremierTour = false;
+  assert.equal(rpgDeclarerAttaqueIndividuelleClassique(duel, 'joueur', chacal.entite.id, null).ok, true);
+  assert.equal(duel.joueur.pv, pvAvantTribut - 1, 'le Tribut se paie à la déclaration');
+  assert.equal(rpgResoudreAttaqueIndividuelleClassique(duel, 'joueur').ok, true);
+  assert.equal(duel.sorcier.pv, 21, '3 dégâts de combat grâce au Tribut, puis 1 PV transféré');
+  assert.equal(duel.joueur.pv, pvAvantTribut, 'le transfert rend le prix payé pour activer le Tribut');
 
   rpgFinDeTour(duel); rpgFinDeTour(duel);
   assert.equal(rpgJouerCreature(duel, 'joueur', 'pretre-de-la-bouche').ok, true);
-  assert.equal(duel.joueur.pv, 27);
+  assert.equal(duel.joueur.pv, 26, 'le Prêtre ajoute ensuite 1 PV net');
   const pvAvantOffrande = duel.joueur.pv;
   const offrande = rpgLancerMagie(duel, 'joueur', 'offrande-de-lin');
   assert.equal(offrande.ok, true, JSON.stringify(offrande));

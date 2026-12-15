@@ -58,7 +58,7 @@ for (const mode of ['duel', 'pvp', 'conquete']) for (const cote of ['joueur', 's
     } else assert.equal(d[cote].pv, 18);
     assert.equal(e.rpgChanceBlocage(r.entite), 0);
   });
-  test(`${mode} ${cote} : Vigie — voit une mêlée infiltrée sans contourner les restrictions de Défenseur`, () => {
+  test(`${mode} ${cote} : la Vigie voit les infiltrés et peut attaquer les tireurs`, () => {
     const d = partie(mode, cote);
     const a = poser(d, mode, cote, 'vigie-des-glaces').entite;
     const c = poser(d, mode, adv, 'chien-du-guet').entite;
@@ -66,10 +66,11 @@ for (const mode of ['duel', 'pvp', 'conquete']) for (const cote of ['joueur', 's
     c.infiltration = true; d.tour = cote;
     const choix = () => mode === 'conquete' ? rpgMobaCiblesIndividuelles(d, cote, a.id, 'left') : rpgCiblesIndividuellesClassique(d, cote, a.id);
     assert.equal(a.clairvoyance, true);
-    assert.ok(choix().cibles.includes(c.id), 'la mêlée infiltrée est visible');
+    assert.equal(Boolean(a.defenseur), false);
+    assert.ok(choix().cibles.includes(c.id), 'la mêlée infiltrée est visible grâce à Clairvoyance');
     assert.equal(choix().directe, false);
     c.distance = true;
-    assert.ok(!choix().cibles.includes(c.id), 'Clairvoyance ne permet pas à un Défenseur d’attaquer un tireur');
+    assert.ok(choix().cibles.includes(c.id), 'sans Défenseur, la Vigie peut attaquer une créature À distance');
     assert.equal(e.rpgChanceBlocage(a), 0);
   });
 }

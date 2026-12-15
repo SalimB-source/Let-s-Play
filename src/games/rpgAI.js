@@ -4,7 +4,7 @@ import { cibleDegatsActivationAccessible } from './rpgCiblageActivation.js';
 import { rpgCarteEvolution } from './rpgEvolution.js';
 import { rpgDansColonneSource } from './rpgColonneSource.js';
 import { rpgValeurEconomieIA, rpgBonusSourceOrIA, rpgValeurGrosseCreatureIA } from './rpgEconomieIA.js';
-import { estEtourdie } from './rpgEtourdissement.js';
+import { estEtourdie, estNeutraliseeEnCombat } from './rpgEtourdissement.js';
 import { porteurEquipementPertinentIA } from './rpgEquipementIA.js';
 import { rpgCibleSortVisible } from './rpgInfiltration.js';
 import { possedeClairvoyance, peutViserEnCombat } from './rpgClairvoyance.js';
@@ -1111,11 +1111,38 @@ function attaquantsPrets(duel, cote) {
  * part à l'attaque (Boussole du Hoggar, Harnais du méhari) — même un 0/3
  * peut alors rapporter une carte ou un mana.
  */
-function peutAttaquerUtile(entite) {
+function peutAttaquerUtile(entite, duel, cote) {
   const atk = Number(entite?.atk) || 0;
-  if (atk > 0) return true;
+  const tribut = tributActif(entite);
+  const peutPayer = tribut > 0 && Number(duel?.[cote]?.pv) > tribut;
+  if (atk > 0 || peutPayer) return true;
   const arme = armeById(entite?.arme?.carteId);
   return Boolean(arme?.porteurAttaque);
+}
+
+/** Montant actif d'un mot-clé Tribut. Overkill n'en reçoit ni le bonus ni le prix. */
+function tributActif(entite) {
+  return estNeutraliseeEnCombat(entite) || entite?.overkill
+    ? 0 : Math.max(0, Number(entite?.tribut) || 0);
+}
+
+/** Modélise le paiement séquentiel de la déclaration. Un contact direct réussi
+ * ajoute ensuite le même montant par le transfert ; Overkill ne le reçoit pas. */
+function forcesFrappeDirecte(duel, cote, attaquants) {
+  let pv = Math.max(0, Number(duel?.[cote]?.pv) || 0);
+  const forces = new Map();
+  for (const entite of attaquants) {
+    const tribut = tributActif(entite);
+    const paye = tribut > 0 && pv > tribut;
+    if (paye) pv -= tribut;
+    forces.set(entite.id, {
+      force: Math.max(0, Number(entite?.atk) || 0) + (paye ? tribut : 0),
+      transfert: paye ? tribut : 0,
+      montant: paye ? tribut : 0,
+      paye,
+    });
+  }
+  return forces;
 }
 
 /**
@@ -1133,15 +1160,17 @@ function degatsGarantis(duel, cote, prets) {
   const attaquantsDirects = prets.filter((entite) => !entite.coupRapide || !duel[adv].creatures.length);
   const bloquablePar = (attaquant) => bloqueurs.some((bloqueur) => peutBloquerAttaquant(bloqueur, attaquant)
     && !estProtegee(attaquant, cardColors(duelCardById(bloqueur.carteId))));
-  const bloquables = attaquantsDirects.filter(bloquablePar)
-    .map((attaquant) => attaquant.atk ?? 0)
-    .sort((a, b) => b - a);
-  const directs = attaquantsDirects
-    .filter((attaquant) => !bloquablePar(attaquant))
-    .reduce((somme, attaquant) => somme + (attaquant.atk ?? 0), 0);
-  const retenus = bloquables.slice(0, Math.min(bloqueurs.length, bloquables.length))
-    .reduce((somme, atk) => somme + atk, 0);
-  return directs + bloquables.reduce((somme, atk) => somme + atk, 0) - retenus;
+  // Seuls les attaquants qui ne seront pas bloqués paient et reçoivent le
+  // Tribut. Les bloqueurs retiennent d'abord les frappes de base les plus fortes.
+  const susceptibles = attaquantsDirects.filter(bloquablePar)
+    .sort((a, b) => (Number(b.atk) || 0) - (Number(a.atk) || 0) || valeurEntite(b) - valeurEntite(a));
+  const retenus = new Set(susceptibles.slice(0, Math.min(bloqueurs.length, susceptibles.length)).map((e) => e.id));
+  const sansBloqueur = attaquantsDirects.filter((attaquant) => !retenus.has(attaquant.id));
+  const forces = forcesFrappeDirecte(duel, cote, sansBloqueur);
+  return sansBloqueur.reduce((total, attaquant) => {
+    const force = forces.get(attaquant.id);
+    return total + (force?.force ?? Math.max(0, Number(attaquant.atk) || 0)) + (force?.transfert ?? 0);
+  }, 0);
 }
 
 /**
@@ -1160,7 +1189,7 @@ export function choisirAttaquantsIA(duel, cote, options = {}) {
   const pretsBruts = attaquantsPrets(duel, cote);
   // Jamais d'attaque à 0 sans déclencheur — la Porteuse 0/3, une Tour 0/4 ne
   // frappent pas : elles se tapent pour rien et ne bloquent plus ensuite.
-  const prets = pretsBruts.filter(peutAttaquerUtile).filter((entite) => {
+  const prets = pretsBruts.filter((entite) => peutAttaquerUtile(entite, duel, cote)).filter((entite) => {
     const ennemis = duel[autre(cote)].creatures;
     return !entite.coupRapide || !ennemis.length
       || ennemis.some((cible) => !estProtegee(cible, couleursEntite(entite)));
@@ -1194,6 +1223,9 @@ export function choisirAttaquantsIA(duel, cote, options = {}) {
     // qui s'en passe combat comme les autres.
     const ciblesRapides = choisirCiblesRapidesIA(duel, cote, ensemble.map((entite) => entite.id), options);
     const blocages = choisirBloqueursIA(duel, cote, ensemble.map((entite) => entite.id), ciblesRapides, options);
+    const frappesDirectes = ensemble.filter((entite) => !ciblesRapides[entite.id]
+      && !(blocages[entite.id] ?? []).length);
+    const forcesDirectes = forcesFrappeDirecte(duel, cote, frappesDirectes);
     let face = 0;
     let notrePerte = 0;
     let leurPerte = 0;
@@ -1212,7 +1244,8 @@ export function choisirAttaquantsIA(duel, cote, options = {}) {
         ? duel[adv].creatures.find((entite) => entite.id === idsBloqueurs[0])
         : null;
       if (!bloqueur) {
-        face += attaquant.atk ?? 0;
+        const frappe = forcesDirectes.get(attaquant.id);
+        face += (frappe?.force ?? Math.max(0, Number(attaquant.atk) || 0)) + (frappe?.transfert ?? 0);
         continue;
       }
       // Overkill : l'excédent perce le bloqueur et frappe le sorcier, comme

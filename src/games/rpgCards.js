@@ -442,32 +442,32 @@ export const RPG_CREATURE_CARDS = [
   },
   ...RPG_ASCENSION_SUPPORT_CREATURES,
   ...RPG_RENFORTS_FUNEBRES,
-  // Défenseurs à distance : gardent les lignes ; Blocage reste réservé au mode Défendre.
+  // Tireurs à distance, sans Défenseur : ils peuvent maintenant attaquer normalement.
   {
     id: 'archere-des-remparts-d-ocre', name: 'Archère des remparts d’ocre',
     element: 'sable', cost: 3, atk: 2, def: 4, rarity: 'commune',
     typeLine: 'Créature — Humaine · Archère',
-    defenseur: true, distance: true,
+    distance: true,
     activation: { nom: 'Tir des remparts', cible: 'creature-adverse', uneFoisParMatch: true, effet: { type: 'degats', amount: 2, cible: 'creature', adversaireSeulement: true, distanceSeulement: true, etourdissement: true } },
-    text: 'Défenseur. À distance. Ne peut pas attaquer.',
+    text: 'À distance.',
     flavor: 'Depuis les tours d’ocre, aucune approche ne lui échappe.',
   },
   {
     id: 'vigie-des-glaces', name: 'Vigie des glaces',
     element: 'neige', cost: 4, atk: 3, def: 4, rarity: 'inhabituelle',
     typeLine: 'Créature — Humaine · Viking · Arbalétrière',
-    defenseur: true, distance: true,
+    distance: true,
     clairvoyance: true,
-    text: 'Défenseur. À distance. Ne peut pas attaquer. Clairvoyance — Peut voir et viser les créatures infiltrées.',
+    text: 'À distance. Clairvoyance — Peut voir et viser les créatures infiltrées.',
     flavor: 'Dans le silence du col, le déclic de son arbalète suffit.',
   },
   {
     id: 'harponneur-des-digues', name: 'Harponneur des digues',
     element: 'eau', cost: 3, atk: 2, def: 3, rarity: 'commune',
     typeLine: 'Créature — Humain · Gardien',
-    defenseur: true, distance: true,
+    distance: true,
     arrivee: { type: 'soin', amount: 2 },
-    text: 'Défenseur. À distance. Ne peut pas attaquer. À son arrivée : vous récupérez 2 PV.',
+    text: 'À distance. À son arrivée : vous récupérez 2 PV.',
     flavor: 'La vague repousse les navires ; son harpon retient les intrus.',
   },
   {
@@ -1156,7 +1156,7 @@ export const RPG_CREATURE_CARDS = [
       { atk: 3, def: 2, art: 'ounes-le-berger-des-ames-niveau-2', tribut: 1, infiltration: true },
       { atk: 4, def: 3, art: 'ounes-le-berger-des-ames-niveau-3', tribut: 2, infiltration: true },
     ] },
-    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : 2/1 et Tribut 1. Niveau 2 : 3/2, Tribut 1 et Infiltration. Niveau 3 : 4/3, Tribut 2 et Infiltration ; gagne La Moisson des âmes : exilez une créature adverse de coût 5 ou plus, une fois par présence.',
+    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : 2/1 et Tribut 1. Niveau 2 : 3/2, Tribut 1 et Infiltration. Niveau 3 : 4/3, Tribut 2 et Infiltration ; gagne La Moisson des âmes : exilez une créature adverse de coût 5 ou plus, une fois par présence. Tribut X — Quand il frappe directement le sorcier adverse, il gagne +X/+0 pour cette frappe ; quand il le touche, le sorcier perd X PV et vous en gagnez X.',
     flavor: 'Il cherchait ses brebis parmi les tombes. Les morts l’ont suivi à leur place.',
   },
   {
@@ -1171,7 +1171,7 @@ export const RPG_CREATURE_CARDS = [
       { atk: 2, def: 4, art: 'haldor-elu-des-tempetes-niveau-2', fauchage: true },
       { atk: 3, def: 5, art: 'haldor-elu-des-tempetes-niveau-3', fauchage: true, envol: true, tribut: 2 },
     ] },
-    text: 'Furie 2. Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : 1/3. Niveau 2 : 2/4 et Fauchage. Niveau 3 : 3/5, Fauchage, Envol et Tribut 2 ; gagne Colère de la tempête : inflige 2 ou 3 dégâts au hasard à chaque créature adverse de sa colonne, avec un tirage indépendant par créature, une fois par présence. Conserve Furie 2 à tous les niveaux.',
+    text: 'Furie 2. Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : 1/3. Niveau 2 : 2/4 et Fauchage. Niveau 3 : 3/5, Fauchage, Envol et Tribut 2 ; gagne Colère de la tempête : inflige 2 ou 3 dégâts au hasard à chaque créature adverse de sa colonne, avec un tirage indépendant par créature, une fois par présence. Conserve Furie 2 à tous les niveaux. Tribut 2 — Quand il frappe directement le sorcier adverse, il gagne +2/+0 pour cette frappe ; quand il le touche, le sorcier perd 2 PV et vous en gagnez 2.',
     flavor: 'Le fjord lui prête sa colère ; le ciel finit par lui prêter ses ailes.',
   },
   {
@@ -1563,7 +1563,7 @@ export const RPG_CREATURE_CARDS = [
     typeLine: 'Créature légendaire — Cavalier · Spectre',
     envol: true, tribut: 2,
     arrivee: { type: 'retour-main', cible: 'creature', coutMax: 4, pioche: 1 },
-    text: 'Envol — Ne peut être bloqué que par une créature avec Envol. Tribut 2 — Quand cette créature touche le sorcier adverse, il perd 2 PV et vous en gagnez 2. Quand Le cavalier sans nom arrive : renvoyez une créature adverse ciblée de coût 4 ou moins dans la main de son propriétaire, puis piochez une carte. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
+    text: 'Envol — Ne peut être bloqué que par une créature avec Envol. Tribut 2 — Quand cette créature frappe directement le sorcier adverse, elle gagne +2/+0 pour cette frappe. Quand elle le touche, il perd 2 PV et vous en gagnez 2. Quand Le cavalier sans nom arrive : renvoyez une créature adverse ciblée de coût 4 ou moins dans la main de son propriétaire, puis piochez une carte. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
     flavor: 'Nul n’a gravé son nom sur la pierre ; la marée, elle, se souvient de chaque noyé.',
   },
   // ── Les Cavaliers — le cycle des cinq montures (doc 27) ────────────────
@@ -1629,7 +1629,7 @@ export const RPG_CREATURE_CARDS = [
     typeLine: 'Créature — Cavalier · Spectre',
     tribut: 2,
     destruction: { type: 'retour-apres-tours', tours: 3 },
-    text: 'Tribut 2 — Quand cette créature touche le sorcier adverse, il perd 2 PV et vous en gagnez 2. Quand Le cavalier du cimetière meurt : il revient en jeu au début du troisième tour suivant, si une place est libre.',
+    text: 'Tribut 2 — Quand cette créature frappe directement le sorcier adverse, elle gagne +2/+0 pour cette frappe. Quand elle le touche, il perd 2 PV et vous en gagnez 2. Quand Le cavalier du cimetière meurt : il revient en jeu au début du troisième tour suivant, si une place est libre.',
     flavor: 'La fosse ne le garde jamais : elle le renvoie, sellé.',
   },
   {

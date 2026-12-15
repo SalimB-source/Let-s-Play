@@ -7,7 +7,7 @@ import { JSDOM } from 'jsdom';
 
 const ids = ['archere-des-remparts-d-ocre', 'vigie-des-glaces', 'harponneur-des-digues'];
 
-test('les nouvelles cartes affichent leur peinture, Défenseur et l’arc de portée, sans Blocage fantôme', async () => {
+test('les créatures À distance affichent leur portée sans Défenseur ni Blocage fantôme', async () => {
   const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
   try {
     const { TableCard, HoverCardPreview } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
@@ -19,7 +19,7 @@ test('les nouvelles cartes affichent leur peinture, Défenseur et l’arc de por
         const dom = new JSDOM(renderToStaticMarkup(composant));
         try {
           assert.ok(dom.window.document.querySelector(`[data-stat-arc="distance"]`), `${id} : l’icône de portée est présente`);
-          assert.ok(dom.window.document.querySelector('[data-effet="defenseur"], [data-pastille="defenseur"]'));
+          assert.equal(dom.window.document.querySelector('[data-effet="defenseur"], [data-pastille="defenseur"]'), null);
           assert.equal(dom.window.document.querySelector('[data-effet="blocage"], [data-pastille="blocage"]'), null);
           if (peinture) assert.ok([...dom.window.document.querySelectorAll('img')].some(img => img.getAttribute('src')?.endsWith(`/cards/${id}.jpg`)));
         } finally { dom.window.close(); }

@@ -52,7 +52,7 @@ test('les deux cartes perdent leur arrivée et gardent leurs caractéristiques',
     assert.doesNotMatch(rpgMobaCartePourApercu(c).text, /arriv/);
   }
   const a = cardById(archere), s = cardById(sentinelle);
-  assert.deepEqual([a.cost, a.atk, a.def, a.distance, a.defenseur], [3, 2, 4, true, true]);
+  assert.deepEqual([a.cost, a.atk, a.def, a.distance, Boolean(a.defenseur)], [3, 2, 4, true, false]);
   assert.deepEqual([s.cost, s.atk, s.def], [4, 3, 2]);
   for (const moba of [false, true]) {
     assert.match(texteActivation(a, { moba }), /2 dégâts.*À distance ciblée/);

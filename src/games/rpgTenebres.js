@@ -47,7 +47,7 @@ export const RPG_TENEBRES_CREATURES = [
     cost: 4, atk: 3, def: 1, rarity: 'inhabituelle',
     typeLine: 'Créature — Esprit',
     envol: true, infiltration: true, tribut: 3,
-    text: 'Envol — Ne peut être bloqué que par une créature avec Envol. Infiltration — Seules les créatures avec Infiltration ou Clairvoyance peuvent le viser par une attaque ; ignore les Défenseurs et frappe sans riposte, sauf face à Clairvoyance. Perd Infiltration dès la déclaration de sa première attaque, qui en conserve les avantages. Utiliser un effet activé ou de réponse retire aussi Infiltration. Tribut 3 — Quand cette créature touche le sorcier adverse, il perd 3 PV et vous en gagnez 3.',
+    text: 'Envol — Ne peut être bloqué que par une créature avec Envol. Infiltration — Seules les créatures avec Infiltration ou Clairvoyance peuvent le viser par une attaque ; ignore les Défenseurs et frappe sans riposte, sauf face à Clairvoyance. Perd Infiltration dès la déclaration de sa première attaque, qui en conserve les avantages. Utiliser un effet activé ou de réponse retire aussi Infiltration. Tribut 3 — Quand cette créature frappe directement le sorcier adverse, elle gagne +3/+0 pour cette frappe. Quand elle le touche, il perd 3 PV et vous en gagnez 3.',
     flavor: 'Ses ailes ne font aucun bruit. La balance, elle, entend chaque souffle.',
   }),
   carte({
@@ -68,7 +68,7 @@ export const RPG_TENEBRES_CREATURES = [
     tribut: 1,
 
     typeLine: 'Créature — Animal · Chacal',
-    text: 'Tribut 1 — Quand cette créature touche le sorcier adverse, il perd 1 PV et vous en gagnez 1. Rapidité.',
+    text: 'Tribut 1 — Quand cette créature frappe directement le sorcier adverse, elle gagne +1/+0 pour cette frappe. Quand elle le touche, il perd 1 PV et vous en gagnez 1. Rapidité.',
     flavor: 'Il attend au seuil, où la balance n’a pas encore tranché.',
   }),
   carte({
@@ -160,7 +160,7 @@ export const RPG_TENEBRES_CREATURES = [
     arrivee: { type: 'pioche-defausse', pioche: 1, defausse: 1 },
     activation: { nom: 'Compte du temple', cible: 'aucune', effet: { type: 'gain-or', amount: 1 } },
     typeLine: 'Créature — Oiseau · Ibis',
-    text: 'Envol — Ne peut être bloqué que par une créature avec Envol. Tribut 1 — Quand il touche le sorcier adverse, il perd 1 PV et vous en gagnez 1. Quand Ibis des comptes arrive : piochez une carte puis défaussez une carte. Activation (une fois par présence) : gagnez une pièce d’or.',
+    text: 'Envol — Ne peut être bloqué que par une créature avec Envol. Tribut 1 — Quand il frappe directement le sorcier adverse, il gagne +1/+0 pour cette frappe. Quand il le touche, il perd 1 PV et vous en gagnez 1. Quand Ibis des comptes arrive : piochez une carte puis défaussez une carte. Activation (une fois par présence) : gagnez une pièce d’or.',
     flavor: 'Il compte les feuillets comme on compte les jours : sans jamais en garder.',
   }),
   carte({
@@ -199,7 +199,7 @@ export const RPG_TENEBRES_CREATURES = [
     rarity: 'rare',
     tribut: 2,
     typeLine: 'Créature légendaire — Celui qui juge',
-    text: 'Tribut 2 — Quand cette créature touche le sorcier adverse, il perd 2 PV et vous en gagnez 2.',
+    text: 'Tribut 2 — Quand cette créature frappe directement le sorcier adverse, elle gagne +2/+0 pour cette frappe. Quand elle le touche, il perd 2 PV et vous en gagnez 2.',
     flavor: 'Il ne regarde pas le sable. Il regarde le poids.',
   }),
   // Renforts mono-Ténèbres : une créature à chaque coût de 1 à 5.
@@ -228,7 +228,7 @@ export const RPG_TENEBRES_CREATURES = [
     tribut: 1,
     arrivee: { type: 'payer-vie-pioche', amount: 2, pioche: 1 },
     typeLine: 'Créature — Humaine · Veuve',
-    text: 'Tribut 1 — Quand elle touche le sorcier adverse, il perd 1 PV et vous en gagnez 1. À son arrivée : payez 2 PV, puis piochez une carte.',
+    text: 'Tribut 1 — Quand elle frappe directement le sorcier adverse, elle gagne +1/+0 pour cette frappe. Quand elle le touche, il perd 1 PV et vous en gagnez 1. À son arrivée : payez 2 PV, puis piochez une carte.',
     flavor: 'Elle ne réclame que ce qu’on lui a promis.',
   }),
   carte({
@@ -294,7 +294,7 @@ export const RPG_TENEBRES_CREATURES = [
     // La déesse entre avec une parade à usage unique. Son tribut vaut 3.
     bouclierInitial: true,
     typeLine: 'Créature légendaire — Déesse solaire',
-    text: 'Envol — Ne peut être bloqué que par une créature avec Envol. Tribut 3 — Quand cette créature touche le sorcier adverse, il perd 3 PV et vous en gagnez 3. Bouclier — Le premier effet de créature adverse qui l’atteint est bloqué, puis son bouclier tombe.',
+    text: 'Envol — Ne peut être bloqué que par une créature avec Envol. Tribut 3 — Quand cette créature frappe directement le sorcier adverse, elle gagne +3/+0 pour cette frappe. Quand elle le touche, il perd 3 PV et vous en gagnez 3. Bouclier — Le premier effet de créature adverse qui l’atteint est bloqué, puis son bouclier tombe.',
     flavor: 'Son œil droit est le midi sur les dunes ; son œil gauche est la lampe dans la tombe.',
   }),
   carte({
@@ -344,7 +344,7 @@ export const RPG_TENEBRES_CREATURES = [
     overkill: true,
     tribut: 2,
     typeLine: 'Créature légendaire — Souverain crocodile du Nil',
-    text: 'Rapidité. Overkill — Les dégâts excédentaires passent au sorcier adverse. Tenacité — Une fois par partie, quand il meurt (sauf exilé ou sacrifié), il revient en jeu au début de votre prochain tour avec 1 point de défense. Tribut 2 — Quand cette créature touche le sorcier adverse, il perd 2 PV et vous en gagnez 2.',
+    text: 'Rapidité. Overkill — Les dégâts excédentaires passent au sorcier adverse. Tenacité — Une fois par partie, quand il meurt (sauf exilé ou sacrifié), il revient en jeu au début de votre prochain tour avec 1 point de défense. Tribut 2 — Quand cette créature frappe directement le sorcier adverse, elle gagne +2/+0 pour cette frappe. Quand elle le touche, il perd 2 PV et vous en gagnez 2.',
     flavor: 'Il tient le fleuve comme on tient une porte : la crue monte, et c’est lui qui décide de ce qu’elle emporte.',
   }),
 ];
@@ -428,7 +428,7 @@ export const RPG_TENEBRES_MAGIES = [
     typeLine: 'Sorcellerie — Offrande · Ténèbres',
     effet: { type: 'buff', atk: 1, def: 0, tribut: 1, tours: 1 },
     cibles: ['soi'],
-    text: 'Payez 1 PV : vos créatures gagnent +1/+0 et Tribut 1 jusqu’à la fin du tour.',
+    text: 'Payez 1 PV : vos créatures gagnent +1/+0 et Tribut 1 jusqu’à la fin du tour. Leur Tribut ajoute aussi +1/+0 lorsqu’elles frappent directement le sorcier adverse.',
     flavor: 'Le lin prend la peau ; le prix prend le reste.',
   }),
   carte({
@@ -495,7 +495,7 @@ export const RPG_TENEBRES_ARMES = [
     typeLine: 'Arme — Khopesh',
     bonus: { atk: 2, def: 1 },
     donne: { tribut: 1 },
-    text: 'Arme — Le porteur gagne +2/+1 et Tribut 1.',
+    text: 'Arme — Le porteur gagne +2/+1 et Tribut 1 : lorsqu’il frappe directement le sorcier adverse, son Tribut lui donne aussi +1/+0 pour cette frappe.',
     flavor: 'Le fer recourbé prête sa lame au cœur qui pèse.',
   }),
 ];

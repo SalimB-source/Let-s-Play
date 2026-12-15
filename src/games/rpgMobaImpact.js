@@ -30,7 +30,7 @@ export function rpgMobaImpactIndividuel(combat, resultat, positions, noms = {}) 
   const laneKey = `@moba:${voie}:${defenseur}`;
   const blessures = (resultat.resume?.blessures ?? []).filter((item) => item.montant > 0);
   const directs = (resultat.damageEvents ?? []).filter((event) => event.attackerId === sourceId
-    && !event.tribut && event.laneId === voie && event.targetSide === defenseur && event.damage > 0);
+    && !event.tribut && !event.prix && event.laneId === voie && event.targetSide === defenseur && event.damage > 0);
   const impacts = blessures.map((item) => ({ id: item.entiteId, montant: item.montant,
     point: positions?.entities?.[item.entiteId], critique: (resultat.resume?.critiques ?? []).some((critical) => critical.entiteId === item.sourceId) }));
   for (const event of directs) impacts.push({ id: laneKey, montant: event.damage, point: positions?.lanes?.[laneKey], critique: (resultat.resume?.critiques ?? []).some((critical) => critical.entiteId === sourceId) });

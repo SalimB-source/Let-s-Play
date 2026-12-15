@@ -71,7 +71,7 @@ test('la Veuve perçoit son Tribut ; le Gardien attire les Attaques ciblées', (
   const veuve = poser(d, 'joueur', 'veuve-des-urnes'); veuve.ready = true;
   assert.deepEqual(pastillesPourCarte(cardById('veuve-des-urnes')).map((p) => p.cle), ['tribut']);
   assert.equal(rpgLancerAttaque(d, 'joueur', [veuve.id], {}).ok, true);
-  assert.deepEqual([d.sorcier.pv, d.joueur.pv], [22, 11]);
+  assert.deepEqual([d.sorcier.pv, d.joueur.pv], [21, 11]);
 
   const protection = duel();
   const gardien = poser(protection, 'joueur', 'gardien-des-sept-sceaux');
