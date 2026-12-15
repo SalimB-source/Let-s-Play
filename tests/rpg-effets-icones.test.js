@@ -48,7 +48,7 @@ test('le sprite porte les 45 symboles validés, un par effet', () => {
   // La ligne « À distance » n'est plus un effet, elle n'a donc plus d'icône —
   // c'est l'arc de l'ATQ qui dit la portée. La frappe sans riposte appartient
   // à Infiltration, sans shuriken ni mot-clé distinct.
-  assert.equal(symboles.length, 44);
+  assert.equal(symboles.length, 45);
   assert.deepEqual(symboles.filter((icone) => !new Set(Object.values(EFFET_ICONE)).has(icone)), [],
     'aucun symbole orphelin dans le sprite');
   for (const icone of new Set(Object.values(EFFET_ICONE))) {

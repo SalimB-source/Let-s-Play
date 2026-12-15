@@ -49,6 +49,7 @@ export const EFFETS_SPRITE = `
   <symbol id="i-soin" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
   <symbol id="i-degats" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
   <symbol id="i-contresort" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol>
+  <symbol id="i-silence" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="m16 9 5 6m0-6-5 6"/></symbol>
   <symbol id="i-rebond" viewBox="0 0 24 24"><path d="M12 21V4M4.5 11.5 12 4l7.5 7.5"/></symbol>
   <symbol id="i-exil" viewBox="0 0 24 24"><path d="M19 7a9 9 0 1 0 2 5c0-4-3-7-7-7a6 6 0 0 0-6 6 4 4 0 0 0 4 4 3 3 0 0 0 3-3"/></symbol>
   <symbol id="i-recyclage" viewBox="0 0 24 24"><path d="M21 4v6h-6"/><path d="M3 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L21 8"/><path d="M21 15a9 9 0 0 1-14.9 3.4L3 16"/></symbol>
@@ -158,6 +159,7 @@ export const EFFET_ICONE = {
   lien: 'i-lien',
   heures: 'i-heures',
   debuff: 'i-degats',
+  silence: 'i-silence',
   'empeche-blocage': 'i-esquive',
   'empeche-attaque': 'i-esquive',
   buff: 'i-aura',
@@ -275,6 +277,7 @@ export const EFFET_LIBELLES = {
   heures: 'Heures',
   buff: 'Renfort',
   debuff: 'Affaiblissement',
+  silence: 'Silence',
   'empeche-blocage': 'Blocage interdit',
   exil: 'Exil',
   'destruction-cible': 'Destruction',
@@ -426,6 +429,7 @@ export function pastillesPourCarte(carte) {
     'destruction-cible': ['destruction-cible', 'Destruction'],
     'destruction-totale': ['destruction-totale', 'Destruction totale'],
     'empeche-blocage': ['empeche-blocage', 'Blocage interdit'],
+    silence: ['silence', 'Silence'],
     transfert: ['transfert', 'Transfert'],
     'defausse-adverse': ['defausse-adverse', 'Défausse adverse'],
     defaussePaquet: ['defaussePaquet', 'Défausse de paquet'],
@@ -550,6 +554,7 @@ const MOTIFS_LIGNE = [
   ['exil', /\bexil|retire[rz]?\s+de la partie|retirée?\s+de la partie/iu],
   ['defaussePaquet', /dessus du paquet[^.]*cimetière|paquet adverse[^.]*cimetière/iu],
   ['empeche-blocage', /empêche de bloquer|ne pourra pas bloquer|ne peut pas bloquer/iu],
+  ['silence', /\b(?:réduite?|réduisez|réduire)\s+au silence\b/iu],
   ['destruction-totale', /détruisez toutes les créatures/iu],
   ['destruction-arme', /d[ée]truis(?:ez|ent|ons)?[^.]*\barme\b/iu],
   ['jetons', /\bcré(?:e|ez|éent|er)\b[^.]*\b(?:créatures?-jetons?|jetons?|chiens? de sable)\b|\bcréatures?-jetons?\b/iu],
@@ -722,6 +727,7 @@ export const EFFET_DEFINITIONS = {
   'destruction-arme': 'Détruit une arme équipée à une créature adverse : ses bonus et ses mots-clés quittent le porteur, et l’arme rejoint le cimetière.',
   exil: 'Retire une créature de la partie : elle ne va pas au cimetière.',
   'empeche-blocage': 'La créature visée ne peut pas bloquer pendant la durée indiquée.',
+  silence: 'Jusqu’à ce qu’elle quitte le jeu, la créature ciblée ne peut utiliser ses capacités ni recevoir les bonus des sorts et effets. Son équipement reste actif.',
   debuff: (valeur) => `La créature visée encaisse un malus de ${valeur ?? '-X/-X'} : son attaque frappe moins fort et sa réserve de vie fond. Si sa défense tombe à 0, elle est détruite.`,
   buff: (valeur) => `La cible gagne un bonus de ${valeur ?? '+X/+X'} en attaque et en défense.`,
 };
