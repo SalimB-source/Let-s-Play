@@ -14,7 +14,7 @@ import {
   writeRpgTable3dPref,
 } from '../src/games/rpgTableSceneThemes.js';
 import { existsSync, readFileSync } from 'node:fs';
-import { abyssTerrainHeightAt, buildAbyssTerrainGeometry, buildTableGeometry, coverTransform, rimHeight, tableCameraPosition, tableObjectTransform, tileableNoise } from '../src/games/rpgTableScene.js';
+import { abyssTerrainHeightAt, buildAbyssTerrainGeometry, buildVikingTerrainGeometry, buildTableGeometry, coverTransform, rimHeight, tableCameraPosition, tableObjectTransform, tileableNoise } from '../src/games/rpgTableScene.js';
 import { RPG_TABLE_OBJECT_KINDS, createTableObject, disposeTableObject, updateTableObject } from '../src/games/rpgTableObjects.js';
 import { tablePlaqueFile } from '../src/games/rpgTableSceneThemes.js';
 
@@ -261,6 +261,27 @@ test('la table est plate au centre, relevée au bord, avec des normales valides'
     assert.ok(flat > 500 && centre === 0 && rim > 0.08, 'bord relevé seulement');
     assert.ok(geometry.attributes.normal.array.every(Number.isFinite));
     assert.ok(geometry.attributes.uv, 'les UV portent la peinture');
+  } finally { geometry.dispose(); }
+});
+
+test('le village viking possède un vrai terrain 3D avec une place centrale plane', () => {
+  const width = 10, height = 6, mapWidth = 64, mapHeight = 40;
+  const data = new Uint8Array(mapWidth * mapHeight * 4);
+  for (let i = 0; i < mapWidth * mapHeight; i += 1) data.set([220, 220, 220, 255], i * 4);
+  const geometry = buildVikingTerrainGeometry(width, height, { data, width: mapWidth, height: mapHeight });
+  try {
+    const positions = geometry.attributes.position;
+    let centreMax = 0, borderMax = 0;
+    for (let i = 0; i < positions.count; i += 1) {
+      const x = positions.getX(i), y = positions.getY(i), z = positions.getZ(i);
+      const edge = Math.max(Math.abs(x) / (width / 2), Math.abs(y) / (height / 2));
+      if (edge < 0.4) centreMax = Math.max(centreMax, z);
+      if (edge > 0.75) borderMax = Math.max(borderMax, z);
+      assert.ok(Number.isFinite(z) && z >= 0);
+    }
+    assert.equal(centreMax, 0, 'la zone des cartes reste plane');
+    assert.ok(borderMax > 0.25, 'les bordures prennent du volume');
+    assert.ok(geometry.attributes.color && geometry.attributes.normal, 'le terrain porte ses couleurs et ses normales');
   } finally { geometry.dispose(); }
 });
 
