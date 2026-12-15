@@ -534,7 +534,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     }
   };
 
-  const budget = () => tableSceneBudget({ width: size.width, height: size.height, devicePixelRatio: window.devicePixelRatio || 1, coarse, degraded });
+  const budget = () => tableSceneBudget({ width: size.width, height: size.height, devicePixelRatio: window.devicePixelRatio || 1, coarse, degraded, ultra: hasVikingTerrain });
 
   const buildParticles = () => {
     if (particles) { scene.remove(particles); particles.geometry.dispose(); particles.material.dispose(); particles = null; }
@@ -640,7 +640,11 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
   };
 
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, alpha: false, antialias: false, powerPreference: 'low-power' });
+    renderer = new THREE.WebGLRenderer({
+      canvas, alpha: false, antialias: !coarse,
+      powerPreference: hasVikingTerrain ? 'high-performance' : 'low-power',
+      precision: 'highp', stencil: false, depth: true,
+    });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     // Pas de tone mapping : la peinture garde les couleurs que le fond CSS lui donne.
     renderer.toneMapping = THREE.NoToneMapping;
@@ -728,7 +732,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
         const paintings = preparePaintings(image, budget(), renderer.capabilities.maxTextureSize);
         imageAspect = paintings.aspect;
         terrainHeightMap = paintings.reliefPixels;
-        const anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+        const anisotropy = Math.min(hasVikingTerrain ? 16 : 4, renderer.capabilities.getMaxAnisotropy());
         paintTexture = new THREE.CanvasTexture(paintings.paint);
         paintTexture.colorSpace = THREE.SRGBColorSpace;
         paintTexture.anisotropy = anisotropy;

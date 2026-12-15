@@ -73,6 +73,7 @@ test('le village viking garde sa peinture à vol d’oiseau : deux braseros vaci
   assert.equal(theme.lights.length, 2, 'les deux braseros peints en bas à droite scintillent en 3D');
   assert.ok(theme.lights.every((lamp) => lamp.flicker > 0), 'chaque brasero vacille');
   assert.ok(theme.particles.vy < 0, 'la neige tombe sur la place du village');
+  assert.ok(theme.particles.count >= 120, 'la neige profite du profil graphique renforcé');
 });
 
 test('la Place du Souk garde sa peinture et anime les lanternes et la poussière', () => {
@@ -304,13 +305,19 @@ test('le village viking possède une halle et trois maisons longues en vraie gé
     assert.ok(rock.v > 0.3 && rock.v < 0.7, 'les rochers ne bouchent pas les entrées du village');
   }
   for (const house of houses) {
-    assert.ok(house.v < 0.25 || house.v > 0.75, 'les maisons restent en périphérie');
-    assert.ok(house.size <= 0.24, 'les maisons restent à une échelle contenue');
+    assert.ok(house.v < 0.16 || house.v > 0.9, 'les maisons restent collées aux bordures');
+    assert.ok(house.size <= 0.165, 'les bâtiments restent petits et discrets');
+    if (house.u < 0.2 || house.u > 0.8) assert.ok(house.u < 0.1 || house.u > 0.9, 'les maisons latérales sont repoussées vers les côtés');
     const group = createTableObject(house.kind);
     try {
       assert.ok(group.getObjectByName('pan-toiture'), 'toit volumétrique');
       assert.ok(group.getObjectByName('rondin-mur'), 'murs en rondins');
       assert.ok(group.getObjectByName('cheminee'), 'cheminée présente');
+      const solidParts = [];
+      group.traverse((part) => { if (part.isMesh && part.name !== 'fumee') solidParts.push(part); });
+      assert.ok(solidParts.length > 0);
+      assert.ok(solidParts.every((part) => /bois|rondin|bardeau|porte|lame|linteau|poutre|socle|traverse|faitage|ornement|poignee/i.test(part.material.name)),
+        'toutes les pièces solides de la halle et des maisons sont en bois');
       assert.equal(group.userData.smoke.length, 3, 'fumée animable');
       const smoke = group.userData.smoke[0];
       const before = smoke.position.z;
@@ -318,6 +325,22 @@ test('le village viking possède une halle et trois maisons longues en vraie gé
       assert.notEqual(smoke.position.z, before, 'la fumée monte');
     } finally { disposeTableObject(group); }
   }
+});
+
+test('le budget graphique du village viking privilégie la haute définition sur PC et reste adaptatif', () => {
+  const ultra = tableSceneBudget({ width: 1920, height: 1080, devicePixelRatio: 2, ultra: true });
+  const standard = tableSceneBudget({ width: 1920, height: 1080, devicePixelRatio: 2 });
+  assert.ok(ultra.pixelRatio > standard.pixelRatio, 'résolution supérieure en profil ultra');
+  assert.ok(ultra.pixelRatio > 1.2, 'sur écran PC 1080p, le rendu dépasse nettement le pixel ratio standard');
+  assert.equal(ultra.fps, 60, 'cadence cible 60 images/s sur PC');
+  assert.equal(ultra.textureSize, 4096, 'textures 4K');
+  assert.equal(ultra.reliefSize, 1024, 'carte de relief détaillée');
+  assert.equal(ultra.shadowSize, 4096, 'ombres haute définition');
+  const mobile = tableSceneBudget({ width: 900, height: 1600, devicePixelRatio: 3, coarse: true, ultra: true });
+  assert.ok(mobile.pixelRatio <= 1.35, 'le tactile garde une limite de résolution');
+  const fallback = tableSceneBudget({ width: 1920, height: 1080, devicePixelRatio: 2, ultra: true, degraded: 1 });
+  assert.equal(fallback.fps, 30, 'réduction automatique si la machine peine');
+  assert.ok(fallback.pixelRatio < ultra.pixelRatio, 'la qualité baisse progressivement si nécessaire');
 });
 
 test('les bruits de nuages et de caustiques sont locaux, raccordables et utiles', () => {

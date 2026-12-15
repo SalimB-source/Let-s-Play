@@ -148,13 +148,13 @@ const TABLE_SCENE_THEMES = {
   // Les maisons longues et la halle du Jarl prennent du volume en 3D.
   // Les autres accessoires restent peints, et la place centrale reste libre.
   'village-viking': theme({
-    ambient: '#f2f7ff', key: '#e5f1ff', keyIntensity: 0.52, keyDirection: [-0.5, 0.7, 1], relief: 1.15, roughness: 0.78,
+    ambient: '#eaf2ff', ambientIntensity: 0.52, key: '#fff0d8', keyIntensity: 0.68, keyDirection: [-0.62, 0.76, 1], relief: 1.42, roughness: 0.72,
     lights: [
       light({ color: '#ff9e42', intensity: 2.1, distance: 3.8, x: 0.78, y: -0.60, z: 0.75, flicker: 0.28 }),
       light({ color: '#ff9e42', intensity: 2.1, distance: 3.8, x: 0.68, y: -0.79, z: 0.75, flicker: 0.28 }),
     ],
-    particles: motes({ count: 90, color: '#ffffff', size: 0.038, opacity: 0.8, vx: 0.04, vy: -0.16, sway: 0.18, swayHz: 0.3, z: 1.1, zSpread: 0.8 }),
-    overlay: { kind: 'nuages', color: '#0b1728', opacity: 0.38, speed: 0.075, scale: 1.25 },
+    particles: motes({ count: 125, color: '#ffffff', size: 0.032, opacity: 0.86, vx: 0.055, vy: -0.19, sway: 0.22, swayHz: 0.34, z: 1.25, zSpread: 0.95 }),
+    overlay: { kind: 'nuages', color: '#0b1728', opacity: 0.32, speed: 0.06, scale: 1.5 },
   }),
   // La lice des clans : pierre froide, lumière de ciel couvert et givre au vent.
   // Sans braseros ni flammes ; plumes et étincelles restent animées par leurs
@@ -342,10 +342,10 @@ const TABLE_RELIEFS = Object.freeze({
   'place-du-souk': [{kind:'colonnes-relief',u:0.1,v:0.12,size:0.16,angle:0},{kind:'colonnes-relief',u:0.9,v:0.12,size:0.16,angle:0}],
   'village-viking': [
     // Les bâtiments encadrent la place, sans empiéter sur les cartes.
-    {kind:'halle-jarl-3d',u:0.5,v:0.105,size:0.235,angle:90},
-    {kind:'maison-longue-viking-3d',u:0.16,v:0.19,size:0.205,angle:90},
-    {kind:'maison-longue-viking-3d',u:0.84,v:0.19,size:0.205,angle:90},
-    {kind:'maison-longue-viking-3d',u:0.5,v:0.895,size:0.205,angle:270},
+    {kind:'halle-jarl-3d',u:0.5,v:0.055,size:0.165,angle:90},
+    {kind:'maison-longue-viking-3d',u:0.085,v:0.135,size:0.145,angle:90},
+    {kind:'maison-longue-viking-3d',u:0.915,v:0.135,size:0.145,angle:90},
+    {kind:'maison-longue-viking-3d',u:0.5,v:0.955,size:0.15,angle:270},
     // Deux bosquets au nord et deux plus petits au sud ferment le village.
     {kind:'foret-sapins-3d',u:0.16,v:0.08,size:0.15,angle:0},
     {kind:'foret-sapins-3d',u:0.84,v:0.08,size:0.15,angle:0},
@@ -402,20 +402,21 @@ export function plateauxSansDecor3d() {
  * peu de pixels (c'est une ambiance, pas une image nette — le fond est flou
  * par nature), 30 images/s, moins de particules sur écran tactile.
  */
-export function tableSceneBudget({ width = 1280, height = 720, devicePixelRatio = 1, coarse = false, degraded = 0 } = {}) {
+export function tableSceneBudget({ width = 1280, height = 720, devicePixelRatio = 1, coarse = false, degraded = 0, ultra = false } = {}) {
   const area = Math.max(1, width * height);
-  const pixels = (coarse ? 520000 : 900000) * (degraded > 0 ? 0.6 : 1);
-  const pixelRatio = Math.max(0.5, Math.min(devicePixelRatio, coarse ? 1.25 : 1.5, Math.sqrt(pixels / area)));
+  const targetPixels = ultra ? (coarse ? 1400000 : 3600000) : (coarse ? 520000 : 900000);
+  const pixels = targetPixels * (degraded > 0 ? 0.6 : 1);
+  const pixelRatio = Math.max(0.5, Math.min(devicePixelRatio, ultra ? (coarse ? 1.35 : 2) : (coarse ? 1.25 : 1.5), Math.sqrt(pixels / area)));
   return {
     pixelRatio,
-    fps: coarse || degraded > 0 ? 30 : 36,
+    fps: degraded > 0 ? 30 : ultra && !coarse ? 60 : 36,
     particles: degraded > 1 ? 0 : coarse || degraded > 0 ? 0.55 : 1,
-    textureSize: coarse ? 1536 : 2048,
-    reliefSize: 512,
-    // Objets 3D et ombres portées : les premiers à tomber si la machine peine.
+    textureSize: ultra ? (coarse ? 2048 : 4096) : (coarse ? 1536 : 2048),
+    reliefSize: ultra ? 1024 : 512,
+    // Les détails et les ombres haute résolution sont réservés au profil Viking.
     objects: degraded < 2,
     shadows: degraded < 1,
-    shadowSize: coarse ? 1024 : 2048,
+    shadowSize: ultra ? (coarse ? 1536 : 4096) : (coarse ? 1024 : 2048),
   };
 }
 
