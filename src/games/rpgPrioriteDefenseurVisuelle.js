@@ -2,7 +2,6 @@ import { peutViserEnCombat } from './rpgClairvoyance.js';
 import { defenseurImposePriorite } from './rpgDefenseur.js';
 import { rpgCiblesIndividuellesClassique, rpgDefenseursPrioritairesClassique } from './rpgCombatIndividuelClassique.js';
 import { rpgMobaCiblesIndividuelles } from './rpgMobaAttaqueIndividuelle.js';
-import { mobaPartageVoie, mobaVoiesCombat } from './rpgMoba.js';
 
 /** Explique le choix d'attaque sans réimplémenter la portée ou les lignes.
  * La comparaison avec une copie infiltrée retire seulement le filtre de
@@ -19,14 +18,12 @@ export function prioriteDefenseurVisuelle(duel, cote, attaquantId) {
   const autorisees = new Set(choix.cibles);
   let prioritaires;
   if (duel.moba) {
-    // Une Attaque ciblée peut atteindre une autre voie, mais seul le gardien
-    // de la voie d'attaque impose une priorité sur cette voie.
-    const ids = new Set();
-    for (const voie of mobaVoiesCombat(duel.moba, attaquant.mobaLane)) {
-      const options = rpgMobaCiblesIndividuelles(duel, cote, attaquantId, voie);
-      for (const e of ennemis) if (options.cibles.includes(e.id) && defenseurImposePriorite(e, ennemis, { duel, cote: adverse }) && mobaPartageVoie(duel.moba, e.mobaLane, voie)) ids.add(e.id);
-    }
-    prioritaires = choix.cibles.filter((id) => ids.has(id));
+    // Le moteur a déjà appliqué la priorité globale, la portée et l’exception
+    // Infiltration ; l’interface ne refait que qualifier les choix légaux.
+    prioritaires = choix.cibles.filter((id) => {
+      const cible = ennemis.find((e) => e.id === id);
+      return cible && defenseurImposePriorite(cible, ennemis, { duel, cote: adverse });
+    });
   } else {
     prioritaires = rpgDefenseursPrioritairesClassique(duel, cote, attaquantId).map((e) => e.id);
   }
@@ -55,8 +52,8 @@ export function prioriteDefenseurCollective(attaquant, possibles = []) {
 export function textePrioriteDefenseur(priorite) {
   if (!priorite) return null;
   if (!priorite.uniquementDefenseurs) return priorite.directe
-    ? '🛡 Défenseur prioritaire dans sa voie ; autres cibles et attaque directe possibles.'
-    : '🛡 Défenseur prioritaire dans sa voie ; les autres cibles éclairées restent possibles.';
+    ? '🛡 Défenseur prioritaire sur le plateau ; autres Défenseurs, autres cibles et attaque directe possibles.'
+    : '🛡 Défenseur prioritaire sur le plateau ; les autres cibles restent possibles avec Infiltration.';
   if (priorite.directe) return '🛡 Pour viser une créature, choisissez un Défenseur. L’attaque directe reste possible.';
   return '🛡 Attaque : choisissez un Défenseur.';
 }

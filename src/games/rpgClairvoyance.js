@@ -14,9 +14,10 @@ export function peutViserEnCombat(attaquant, cible) {
   return Boolean(attaquant && cible && (!cible.infiltration || attaquant.infiltration || possedeClairvoyance(attaquant)));
 }
 
-/** La frappe sans riposte appartient uniquement à Infiltration. L'attaque
- * annoncée conserve son instantané, mais un ancien champ de sauvegarde
- * `frappeSansRiposte` ne doit pas accorder une protection permanente. */
+/** Infiltration empêche les ripostes ordinaires et de Contre-attaque, sauf
+ * face à Clairvoyance. L'Attaque ciblée empêche uniquement la réponse ordinaire;
+ * les capacités explicites de Contre-attaque gardent leur déclenchement dédié.
+ * Un ancien champ `frappeSansRiposte` ne confère pas de protection permanente. */
 export function frappeSansReponse(attaquant, defenseur) {
   return Boolean(attaquant?.infiltration && !possedeClairvoyance(defenseur));
 }

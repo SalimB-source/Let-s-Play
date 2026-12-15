@@ -21,22 +21,22 @@ function partie(side) {
   d[side].main = ['ashigaru-des-braises'];
   const attaquant = rpgMobaJouerCreature(d, side, 'ashigaru-des-braises', 'left', 0).entite;
   assert.ok(garde?.defenseur && cible && attaquant);
-  attaquant.ready = true; attaquant.malInvocation = false; attaquant.coupRapide = true; attaquant.envol = true; attaquant.atk = 4;
+  attaquant.ready = true; attaquant.malInvocation = false; attaquant.interditePremierTour = false; attaquant.coupRapide = true; attaquant.envol = true; attaquant.atk = 4;
+  garde.pv = 1; garde.def = 0; garde.atk = 0;
   d[enemy].main = [];
   return { d, garde, cible, attaquant, enemy };
 }
 
 for (const side of ['joueur', 'sorcier']) {
   for (const destination of ['cible', 'garde', 'directe']) {
-    test(`${side} : Attaque ciblée ${destination} malgré un Défenseur dans une autre voie`, () => {
-      const { d, garde, cible, attaquant, enemy } = partie(side);
-      assert.deepEqual(rpgMobaCiblesIndividuelles(d, side, attaquant.id), { cibles: [garde.id, cible.id], directe: true });
-      const id = destination === 'directe' ? null : destination === 'cible' ? cible.id : garde.id;
-      const pvAvant = destination === 'directe' ? mobaVoie(d.moba, 'left').hp[enemy] : d[enemy].creatures.find(e => e.id === id).pv;
-      { const result = rpgMobaDeclarerAttaqueIndividuelle(d, side, attaquant.id, id); assert.ok(result.ok, JSON.stringify(result)); }
+    test(`${side} : un Défenseur dans une autre voie force la cible, y compris face à Attaque ciblée et Envol (${destination})`, () => {
+      const { d, garde, attaquant } = partie(side);
+      assert.deepEqual(rpgMobaCiblesIndividuelles(d, side, attaquant.id), { cibles: [garde.id], directe: false });
+      const id = destination === 'directe' ? null : destination === 'cible' ? d[side === 'joueur' ? 'sorcier' : 'joueur'].creatures.find(e => e.id !== garde.id).id : garde.id;
+      const result = rpgMobaDeclarerAttaqueIndividuelle(d, side, attaquant.id, id);
+      if (destination !== 'garde') { assert.equal(result.ok, false); return; }
+      assert.ok(result.ok, JSON.stringify(result));
       assert.ok(rpgMobaResoudreAttaqueIndividuelle(d, side).ok);
-      const pvApres = destination === 'directe' ? mobaVoie(d.moba, 'left').hp[enemy] : (d[enemy].creatures.find(e => e.id === id)?.pv ?? 0);
-      assert.ok(pvApres < pvAvant);
       assert.ok(rpgMobaPlacementCoherent(d));
     });
   }
@@ -45,13 +45,12 @@ for (const side of ['joueur', 'sorcier']) {
     const avant = JSON.stringify(d);
     const choix = rpgMobaChoisirAttaqueIndividuelleIA(d, side);
     assert.ok(choix);
-    assert.equal(choix.cibleId, null, 'l’IA peut choisir la frappe directe plutôt que le Défenseur éloigné');
+    assert.equal(choix.cibleId, garde.id, 'l’IA respecte le Défenseur même dans une autre voie');
     assert.equal(JSON.stringify(d), avant);
     cible.defenseur = true;
-    assert.deepEqual(rpgMobaCiblesIndividuelles(d, side, attaquant.id), { cibles: [cible.id], directe: false });
-    assert.equal(rpgMobaDeclarerAttaqueIndividuelle(d, side, attaquant.id, garde.id).raison, 'cible');
+    assert.deepEqual(rpgMobaCiblesIndividuelles(d, side, attaquant.id), { cibles: [garde.id, cible.id], directe: false });
     assert.equal(rpgMobaDeclarerAttaqueIndividuelle(d, side, attaquant.id, null).raison, 'cible');
-    assert.equal(rpgMobaChoisirAttaqueIndividuelleIA(d, side)?.cibleId, cible.id);
+    assert.ok([garde.id, cible.id].includes(rpgMobaChoisirAttaqueIndividuelleIA(d, side)?.cibleId));
     assert.ok(rpgMobaDeclarerAttaqueIndividuelle(d, side, attaquant.id, cible.id).ok);
   });
 }
@@ -76,17 +75,18 @@ test('le centre conquis participe aux deux voies et conserve sa case après la c
   assert.equal(attaquant.mobaLane, 'center');
   assert.equal(mobaVoie(d.moba, 'center').slots.joueur[0], attaquant.id);
   attaquant.ready = true; attaquant.coupRapide = true;
-  assert.deepEqual(rpgMobaCiblesIndividuelles(d, 'joueur', attaquant.id, 'left'), { cibles: [local.id], directe: false });
-  assert.deepEqual(rpgMobaCiblesIndividuelles(d, 'joueur', attaquant.id, 'right'), { cibles: [loin.id], directe: false });
+  assert.deepEqual(rpgMobaCiblesIndividuelles(d, 'joueur', attaquant.id, 'left'), { cibles: [local.id, loin.id], directe: false });
+  assert.deepEqual(rpgMobaCiblesIndividuelles(d, 'joueur', attaquant.id, 'right'), { cibles: [local.id, loin.id], directe: false });
   // Les cartes imprimées Défenseur gardent ce statut même si le marqueur est effacé.
   // Remplacer les deux gardes par des créatures ordinaires pour tester Envol.
   local.carteId = loin.carteId = 'ashigaru-des-braises';
-  local.defenseur = false; loin.defenseur = false; attaquant.envol = true;
+  local.defenseur = false; loin.defenseur = false; local.atk = loin.atk = 0; attaquant.envol = true; attaquant.atk = 4; attaquant.pv = attaquant.def = 10;
   assert.equal(rpgMobaDeclarerAttaqueIndividuelle(d, 'joueur', attaquant.id, null).raison, 'voie-obligatoire');
-  assert.ok(rpgMobaDeclarerAttaqueIndividuelle(d, 'joueur', attaquant.id, null, 'right').ok);
+  assert.ok(rpgMobaDeclarerAttaqueIndividuelle(d, 'joueur', attaquant.id, loin.id, 'right').ok);
   assert.ok(rpgMobaResoudreAttaqueIndividuelle(d, 'joueur').ok);
   assert.equal(mobaVoie(d.moba, 'left').hp.sorcier, 20);
-  assert.ok(mobaVoie(d.moba, 'right').hp.sorcier < 20);
+  assert.equal(mobaVoie(d.moba, 'right').hp.sorcier, 20, 'une cible atteignable empêche la frappe directe, même avec Envol');
+  assert.ok(!d.sorcier.creatures.some(e => e.id === loin.id), 'le coup vise la créature de la voie, pas le sorcier');
   const fermeture = mobaInfliger(d.moba, 'sorcier', 'left', 20);
   assert.ok(fermeture.conquered);
   assert.ok(!fermeture.removed.joueur.includes(attaquant.id));

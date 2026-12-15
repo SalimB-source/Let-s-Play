@@ -248,9 +248,8 @@ export function attaqueDirecteSurLesLignes(duel, attaquant, creaturesAdverses = 
   if (attaquant?.envol && adverses.some(possedeClairvoyance)) return false;
   if (attaquant?.coupRapide) return attaqueDirectePermise(attaquant, adverses, ciblesAtteignables, contexte);
   if (!attaqueDirectePermise(attaquant, adverses, ciblesAtteignables, contexte)) return false;
-  // Envol survole les écrans du front et du fond. Défenseur et Clairvoyance
-  // ont déjà été vérifiés : un tireur ordinaire ne couvre pas le sorcier.
-  if (attaquant?.envol) return true;
+  // Envol ignore les écrans pour choisir une créature, mais ne permet pas
+  // de tirer directement sur le sorcier lorsqu'une cible reste atteignable.
   // À distance : les mêlées au sol font écran au sorcier. Une mêlée volante ne
   // fait pas écran — elle ne couvre pas le sol. Les cibles atteignables
   // restent soumises aux conditions de frappe directe, plus haut.

@@ -53,7 +53,7 @@ export function rpgMobaChoisirActivationIA(duel, side = 'sorcier') {
       let score = 0;
       const effetZone = rpgCarteEvolution(cardById(source.carteId), source)?.activation?.effet;
       if (effetZone?.zoneAttaqueSource) {
-        score = duel[autre(side)].creatures.filter(e => cardById(e.carteId)?.kind !== 'site' && !cardById(e.carteId)?.structure
+        score = duel[autre(side)].creatures.filter(e => cardById(e.carteId)?.kind !== 'site' && !e.distance && !cardById(e.carteId)?.structure
           && cibleDegatsActivationAccessible(duel, side, source, autre(side), e, effetZone)
           && !e.bouclier && !e.bouclierLumiere && !rpgEstProtegee(e, cardColors(cardById(source.carteId))))
           .filter(e => effetZone.type !== 'etourdissement' || (!estEtourdie(e)

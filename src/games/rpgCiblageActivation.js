@@ -14,13 +14,16 @@ export function cibleDegatsActivationAccessible(duel, cote, source, campCible, c
   if (duel?.moba) {
     const colSource = source.emplacement;
     const colCible = cible.emplacement;
-    return cote !== campCible && Number.isInteger(colSource) && colSource === colCible;
+    const zoneMelee = Boolean(options?.zoneAttaqueSource || options?.porteeMelee);
+    return cote !== campCible && Number.isInteger(colSource) && Number.isInteger(colCible)
+      && (zoneMelee ? Math.abs(colSource - colCible) <= 1 : colSource === colCible);
   }
   if (lignesActives(duel)) {
     const a = positionDe(source, cote);
     const b = positionDe(cible, campCible);
     if (!a || !b) return false;
-    const porteeMelee = options?.porteeMelee ?? cardById(source.carteId)?.activation?.effet?.porteeMelee;
+    const porteeMelee = options?.zoneAttaqueSource || options?.porteeMelee
+      || cardById(source.carteId)?.activation?.effet?.porteeMelee;
     if (porteeMelee) return b.rangee === rangeeFacee(a, cote) && Math.abs(a.colonne - b.colonne) <= 1;
     const rangees = Math.abs(a.rangee - b.rangee);
     const colonnes = Math.abs(a.colonne - b.colonne);

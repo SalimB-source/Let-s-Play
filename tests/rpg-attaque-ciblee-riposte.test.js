@@ -1,12 +1,6 @@
-/**
- * **Deux Attaques ciblées se répondent.**
- *
- * Une Attaque ciblée n'a pas de contact : la cible ne riposte pas, c'est le
- * prix du tir. Sauf quand la cible porte **elle aussi** l'Attaque ciblée : elle
- * rend alors son coup du même geste, comme deux créatures « À distance » qui
- * s'échangent leurs volées. Une Contre-attaque, elle, a déjà sa riposte — elle
- * ne frappe pas deux fois pour le même coup.
- */
+/** Une Attaque ciblée ne reçoit aucune riposte ordinaire, même d'une cible
+ * À distance ou portant elle-même Attaque ciblée. La capacité explicite
+ * Contre-attaque reste toutefois une exception. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RPG_ELEMENTS } from '../src/games/rpgCards.js';
@@ -14,19 +8,21 @@ import { rpgNouveauDuel, rpgJouerCreature } from '../src/games/rpgDuel.js';
 import {
   rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique,
 } from '../src/games/rpgCombatIndividuelClassique.js';
-import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
 
 // 2/5, Attaque ciblée : le tir de référence.
-const TIREUR = 'archere-viking-du-givre';
+const TIREUR = 'gardien-du-croissant-givre';
 // 2/1, mêlée nue : la cible qui ne riposte pas.
 const MELEE = 'viking-des-neiges';
 
 function table() {
   const d = rpgNouveauDuel({
-    joueurDeck: [], sorcierDeck: [], modeMana: RPG_MODE_MANA_ESSAI,
-    joueurCouleurs: ['braise'], sorcierCouleurs: ['neige'], rng: () => 0.9,
+    joueurDeck: [], sorcierDeck: [],
+    joueurCouleurs: ['neige'], sorcierCouleurs: ['neige'], rng: () => 0.9,
   });
-  for (const camp of ['joueur', 'sorcier']) d[camp].mana = Object.fromEntries(RPG_ELEMENTS.map((e) => [e, 40]));
+  for (const camp of ['joueur', 'sorcier']) {
+    d[camp].mana = Object.fromEntries(RPG_ELEMENTS.map((e) => [e, 40]));
+    d[camp].or = 100;
+  }
   d.pvp = true;
   d.tour = 'joueur';
   d.phase = 'principale';
@@ -40,6 +36,8 @@ function table() {
     assert.ok(resultat.ok, `${id} doit entrer en jeu : ${resultat.raison}`);
     resultat.entite.ready = true;
     resultat.entite.malInvocation = false;
+    resultat.entite.interditePremierTour = false;
+    resultat.entite.attaquee = false;
     return resultat.entite;
   };
   const attaquer = (attaquant, cible) => {
@@ -56,7 +54,7 @@ function table() {
   return { d, poser, attaquer };
 }
 
-test('une Attaque ciblée contre une autre Attaque ciblée : la cible rend son coup', () => {
+test('une Attaque ciblée contre une autre Attaque ciblée : aucune réponse', () => {
   const { poser, attaquer } = table();
   const attaquant = poser('joueur', TIREUR);
   const cible = poser('sorcier', TIREUR);
@@ -67,13 +65,12 @@ test('une Attaque ciblée contre une autre Attaque ciblée : la cible rend son c
   const res = attaquer(attaquant, cible);
 
   assert.ok(cible.pv < avant.cible, 'la cible encaisse le tir');
-  assert.ok(attaquant.pv < avant.attaquant, 'et elle répond : l’attaquant encaisse aussi');
-  assert.equal(avant.cible - cible.pv, 2);
-  assert.equal(avant.attaquant - attaquant.pv, 2);
+  assert.equal(attaquant.pv, avant.attaquant, 'la cible ne répond pas, même si elle a Attaque ciblée');
+  assert.equal(avant.cible - cible.pv, 3);
+  assert.equal(avant.attaquant - attaquant.pv, 0);
   const blessures = res.resume.blessures;
   assert.ok(blessures.some((b) => b.entiteId === cible.id), 'le tir a porté');
-  assert.ok(blessures.some((b) => b.entiteId === attaquant.id && b.sourceId === cible.id),
-    'la riposte vient bien de la créature agressée');
+  assert.ok(!blessures.some((b) => b.entiteId === attaquant.id), 'aucune attaque en retour');
 });
 
 test('une Attaque ciblée contre une mêlée reste sans réponse', () => {
@@ -91,7 +88,7 @@ test('une Attaque ciblée contre une mêlée reste sans réponse', () => {
   assert.ok(!res.resume.blessures.some((b) => b.entiteId === attaquant.id));
 });
 
-test('une Contre-attaque ne frappe pas deux fois pour le même coup', () => {
+test('la Contre-attaque explicite reste une exception à Attaque ciblée', () => {
   const { d, poser, attaquer } = table();
   const attaquant = poser('joueur', TIREUR);
   const cible = poser('sorcier', TIREUR);
@@ -100,6 +97,6 @@ test('une Contre-attaque ne frappe pas deux fois pour le même coup', () => {
 
   attaquer(attaquant, cible);
 
-  assert.equal(avant - attaquant.pv, 2, 'une seule riposte, pas deux');
-  assert.ok(d.log.some((ligne) => /Contre-attaque/.test(ligne)), 'c’est la Contre-attaque qui a répondu');
+  assert.equal(avant - attaquant.pv, 3, 'la Contre-attaque explicite frappe l’attaquant');
+  assert.ok(d.log.some((ligne) => /Contre-attaque/.test(ligne)), 'la Contre-attaque se déclenche contre Attaque ciblée');
 });

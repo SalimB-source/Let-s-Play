@@ -30,6 +30,7 @@ test('un ancien champ sérialisé ne donne aucune immunité après la perte d’
     assert.equal(frappeSansReponse(a, { clairvoyance }), infiltration && !clairvoyance);
   }
   assert.equal(frappeSansReponse(null, {}), false);
+  assert.equal(frappeSansReponse({ coupRapide: true }, { clairvoyance: true }), false, 'la Contre-attaque reste distincte des ripostes ordinaires contre Attaque ciblée');
 });
 
 for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', 'sorcier']) {

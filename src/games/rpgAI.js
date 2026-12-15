@@ -816,7 +816,10 @@ export function choisirCiblesRapidesIA(duel, cote, attaquantIds = [], options = 
 
   const candidats = attaquants.map((attaquant) => ({
     attaquant,
-    cibles: ciblesDefenseur(ciblesLegales(duel, cote, duelCardById(attaquant.carteId), 'combat').filter(cible => peutViserEnCombat(attaquant, cible)), attaquant, duel[autre(cote)].creatures, { duel, cote: autre(cote) }),
+    cibles: duel.moba
+      ? ciblesDefenseur(ciblesLegales(duel, cote, duelCardById(attaquant.carteId), 'combat').filter(cible => peutViserEnCombat(attaquant, cible)), attaquant, duel[autre(cote)].creatures, { duel, cote: autre(cote) })
+      : rpgCiblesIndividuellesClassique(duel, cote, attaquant.id).cibles
+        .map(id => duel[autre(cote)].creatures.find(cible => cible.id === id)).filter(Boolean),
   }));
   const attribution = {};
   let meilleureAttribution = {};
@@ -866,14 +869,12 @@ export function choisirCiblesRapidesIA(duel, cote, attaquantIds = [], options = 
       }
     }
 
-    // **Deux tireurs se répondent** : une cible qui tire elle aussi — Attaque
-    // ciblée *ou* « À distance » — rend son coup. Quand cette riposte peut
-    // abattre le tireur, chaque tir qui ne la tue pas devient une perte
-    // probable — sans cette ligne, l'IA croirait le tir gratuit. Même mesure
-    // que la Contre-attaque ci-dessous, qui a déjà sa riposte.
+    // Seules deux attaques ordinaires À distance échangent leurs volées.
+    // Une Attaque ciblée n'expose pas l'attaquant à la volée ordinaire de la
+    // cible ; le risque de Contre-attaque est évalué séparément juste après.
     for (const attaquant of attaquants) {
       const cible = ennemis.find((entite) => entite.id === attribution[attaquant.id]);
-      if (!cible || !(cible.coupRapide || cible.distance) || cible.contreAttaque || attaquant.bouclier > 0) continue;
+      if (!cible || attaquant.coupRapide || !(cible.coupRapide || cible.distance) || cible.contreAttaque || attaquant.bouclier > 0) continue;
       if (!meurtSousCouleurs(attaquant, cible.atk, couleursEntite(cible), 'attaque')) continue;
       score -= chanceDeTouche(attaquant, cible) * (20 + valeurEntite(attaquant));
     }
@@ -2900,7 +2901,7 @@ function activationSansCibleVaut(duel, cote, entite, effet) {
   const allies = duel[cote].creatures;
   switch (effet.type) {
     case 'etourdissement':
-      return Boolean(effet.zoneAttaqueSource) && duel[adv].creatures.some(cible => cardById(cible.carteId)?.kind !== 'site'
+      return Boolean(effet.zoneAttaqueSource) && duel[adv].creatures.some(cible => cardById(cible.carteId)?.kind !== 'site' && !cible.distance
         && !estEtourdie(cible) && !moteur.rpgBouclierEstActif(cible)
         && cibleDegatsActivationAccessible(duel, cote, entite, adv, cible, effet)
         && !moteur.rpgEstProtegee(cible, cardColors(cardById(entite.carteId)))
@@ -2946,7 +2947,7 @@ function activationSansCibleVaut(duel, cote, entite, effet) {
     case 'defaussePaquet':
       return duel[adv].deck.length > 0;
     case 'degats': {
-      if (effet.zoneAttaqueSource) return duel[adv].creatures.some(cible => cardById(cible.carteId)?.kind !== 'site'
+      if (effet.zoneAttaqueSource) return duel[adv].creatures.some(cible => cardById(cible.carteId)?.kind !== 'site' && !cible.distance
         && !cardById(cible.carteId)?.structure
         && cibleDegatsActivationAccessible(duel, cote, entite, adv, cible, effet)
         && cible.pv <= montant && !cible.bouclier && !cible.bouclierLumiere
