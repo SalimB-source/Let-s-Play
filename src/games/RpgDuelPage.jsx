@@ -15203,18 +15203,13 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                   type="button"
                   className={`rpg-duel-nav__decor3d${decor3dVisible ? ' is-on' : ''}`}
                   onClick={basculerDecor3d}
-                  disabled={!decor3dDisponible || undefined}
                   aria-pressed={decor3dVisible}
-                  title={!decor3dDisponible
-                    ? 'Décor 3D indisponible : les deux terrains se partagent la table'
-                    : decor3dActif ? 'Désactiver le décor 3D de la table' : 'Activer le décor 3D de la table'}
-                  aria-label={!decor3dDisponible
-                    ? 'Décor 3D indisponible : les deux terrains se partagent la table'
-                    : decor3dActif ? 'Désactiver le décor 3D de la table' : 'Activer le décor 3D de la table'}
+                  title={decor3dActif ? 'Désactiver le décor 3D de la table' : 'Activer le décor 3D de la table'}
+                  aria-label={decor3dActif ? 'Désactiver le décor 3D de la table' : 'Activer le décor 3D de la table'}
                 >
                   <span aria-hidden="true">3D</span>
                   <span className="rpg-duel-nav__decor3d-state">
-                    {!decor3dDisponible ? 'Indisponible' : decor3dVisible ? 'Activé' : 'Désactivé'}
+                    {decor3dVisible ? 'Activé' : 'Désactivé'}
                   </span>
                 </button>
               </div>
