@@ -165,6 +165,10 @@ test('les cases et les cartes posées reprennent toute la largeur debout', () =>
   // et non par un pourcentage hérité qui rétrécirait cases et cartes à 9 px.
   assert.match(bloc, /--essai-colonne:\s*min\(var\(--rpg-field-card\),\s*calc\(\(100vw - 16px - 4 \* var\(--rpg-field-gap\)\) \/ 5\)\)/);
   assert.match(bloc, /\.card-row\[data-lignes="true"\][\s\S]*?row-gap:\s*var\(--rpg-lignes-gap\)/);
+  assert.match(bloc, /\.card-row\[data-lignes="true"\][\s\S]*?grid-template-columns:\s*repeat\(24,\s*minmax\(0,\s*calc\(var\(--essai-colonne\) \/ 6\)\)\)/,
+    'les cartes gardent la grille visuelle de 24 pas, six par carte');
+  assert.match(bloc, /\.card-row\[data-lignes="true"\] \.rpg-creature-slots[\s\S]*?grid-template-columns:\s*repeat\(4,\s*var\(--essai-colonne\)\)/,
+    'les cibles tactiques restent sur leurs quatre colonnes');
   assert.match(bloc, /grid-template-rows:\s*repeat\(2,\s*calc\(var\(--essai-colonne\) \* 1\.25\)\)/);
   assert.match(bloc, /width:\s*min\(100%,\s*var\(--essai-colonne\)\)/,
     'les cartes posées et les cases dessinées partagent la même largeur');
