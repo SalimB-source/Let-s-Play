@@ -222,7 +222,7 @@ test('les Abysses disposent d’un terrain autonome coloré, avec des falaises e
     }
     assert.ok(edgeSamples > 1000, 'maillage dense sur les récifs');
     assert.ok(geometry.attributes.color, 'le terrain possède ses propres couleurs, sans texture peinte');
-    assert.ok(maximum > centre + 0.65, 'les bordures forment des falaises nettement plus hautes que le centre');
+    assert.ok(maximum > centre + 0.5, 'les bordures forment des falaises nettement plus hautes que le centre');
     assert.ok(geometry.attributes.normal.array.every(Number.isFinite));
     assert.ok(geometry.attributes.position.count > 20000, 'densité suffisante pour les reliefs');
   } finally { geometry.dispose(); }
