@@ -97,6 +97,7 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', '
   test(`${mode} ${side} : l’IA ne contourne pas la créature même pour un létal direct`, () => {
     const { d, a, c } = scene(mode, side);
     d[autre(side)].pv = 1;
+    c.pv = 1; c.def = 0; c.atk = 0;
     if (d.moba) d.moba.lanes.find(l => l.id === 'left').hp[autre(side)] = 1;
     const choixIA = d.moba ? rpgMobaChoisirAttaqueIndividuelleIA(d, side) : rpgChoisirAttaqueIndividuelleClassiqueIA(d, side);
     assert.ok(choixIA); assert.equal(choixIA.attaquantId, a.id); assert.equal(choixIA.cibleId, c.id);

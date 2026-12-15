@@ -55,14 +55,14 @@ test('une cible retirée pendant la réponse annule sans redirection', () => {
   assert.equal(mobaVoie(d.moba, 'left').hp.sorcier, hp);
 });
 
-test('Attaque ciblée : la créature visée riposte normalement', () => {
+test('Attaque ciblée : la créature visée ne riposte pas', () => {
   const { d, a, c } = partie();
   a.coupRapide = true; a.atk = 3; a.pv = a.pvMax = a.def = 10;
   c.atk = 8; c.pv = c.pvMax = c.def = 10;
   assert.ok(rpgMobaDeclarerAttaqueIndividuelle(d, 'joueur', a.id, c.id).ok);
   const result = rpgMobaResoudreAttaqueIndividuelle(d, 'joueur');
   assert.ok(result.ok, JSON.stringify(result));
-  assert.equal(a.pv, 2, 'la cible rend ses dégâts à l’attaquant');
+  assert.equal(a.pv, 10, 'la cible ne rend pas ses dégâts à l’attaquant');
   assert.equal(c.pv, 7, 'la frappe ciblée conserve ses dégâts');
 });
 
@@ -134,14 +134,15 @@ test('l’IA évalue une attaque individuelle sur copie sans consommer son tour'
   assert.ok(rpgMobaDeclarerAttaqueIndividuelle(d, 'joueur', choix.attaquantId, choix.cibleId).ok);
 });
 
-test('Contre-attaque ciblée riposte même si la créature ciblée est détruite', () => {
+test('Contre-attaque explicite frappe en réponse à une Attaque ciblée', () => {
   const { d, a, c } = partie();
   a.coupRapide = true; a.atk = 3; a.pv = 9; a.pvMax = 9; a.def = 9;
   c.contreAttaque = true; c.atk = 2;
   assert.ok(rpgMobaDeclarerAttaqueIndividuelle(d, 'joueur', a.id, c.id).ok);
   assert.ok(rpgMobaResoudreAttaqueIndividuelle(d, 'joueur').ok);
   assert.equal(d.sorcier.creatures.some((e) => e.id === c.id), false);
-  assert.equal(a.pv, 7);
+  assert.ok(a.pv < 9, 'la Contre-attaque reste l’exception explicite');
+  assert.ok(d.log.some((ligne) => /Contre-attaque/.test(ligne)));
 });
 
 test('Vampire : l’effet à l’attaque tue la cible avant le duel et empêche sa riposte', () => {

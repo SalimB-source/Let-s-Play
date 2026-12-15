@@ -12,7 +12,7 @@ test('les mots-clés décrivent les cibles individuelles et leurs priorités', (
   assert.match(description('danseuse-des-ombres-de-dune', 'infiltration'), /ignore la priorité des Défenseurs/i);
   assert.match(description('danseuse-des-ombres-de-dune', 'infiltration'), /Infiltration ou Clairvoyance.*riposte.*Clairvoyance/);
   assert.match(description('feriel', 'coupRapide'), /créature adverse ou directement.*règles/);
-  assert.match(description('feriel', 'coupRapide'), /15 %.*capacités peuvent riposter/);
+  assert.match(description('feriel', 'coupRapide'), /sans riposte ordinaire.*Contre-attaque/i);
   assert.match(description('gardienne-des-portes-de-sable', 'defenseur'), /priorité.*accessible/);
   assert.match(description('gardien-de-la-porte-ardente', 'defenseur'), /priorité.*accessible/);
   assert.match(description('jarl-au-marteau-de-guerre', 'overkill'), /dépassent la défense/);

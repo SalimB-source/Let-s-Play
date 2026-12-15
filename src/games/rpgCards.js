@@ -1070,7 +1070,7 @@ export const RPG_CREATURE_CARDS = [
     element: 'braise', cost: 3, atk: 3, def: 1, rarity: 'rare',
     typeLine: 'Créature — Djinn', art: 'djinn-de-la-fleche-ardente',
     coupRapide: true, coupCritique: { chance: 0.08, fois: 2 }, furtif: true, ephemere: true,
-    text: 'Rapidité. Attaque ciblée — S’il attaque et qu’une créature adverse est en jeu, il doit en choisir une et lui inflige ses dégâts d’attaque sans riposte ; 8 % de chances de rater à distance. Sinon, il peut attaquer le sorcier avec 100 % de chances de toucher. Furtivité — Détruit à la fin du tour. Coup critique — En combat, 8 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
+    text: 'Rapidité. Attaque ciblée — S’il attaque et qu’une créature adverse est en jeu, il doit en choisir une et lui inflige ses dégâts d’attaque sans riposte ordinaire (sauf Contre-attaque explicite) ; 8 % de chances de rater à distance. Sinon, il peut attaquer le sorcier avec 100 % de chances de toucher. Furtivité — Détruit à la fin du tour. Coup critique — En combat, 8 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
     flavor: 'Une flèche de feu, puis le silence.',
   },
   {
@@ -1652,7 +1652,7 @@ export const RPG_CREATURE_CARDS = [
     cost: 6, atk: 4, def: 7, rarity: 'rare',
     typeLine: 'Créature — Humain · Archer',
     coupRapide: true,
-    text: 'Attaque ciblée — Il peut viser une créature adverse : il lui inflige ses dégâts sans riposte ordinaire, avec 8 % de chances de rater à distance.',
+    text: 'Attaque ciblée — Il peut viser une créature adverse : il lui inflige ses dégâts sans riposte ordinaire (sauf Contre-attaque explicite), avec 8 % de chances de rater à distance.',
     flavor: 'Sous ses flèches, le désert avance à pas de géant.',
   },
   {

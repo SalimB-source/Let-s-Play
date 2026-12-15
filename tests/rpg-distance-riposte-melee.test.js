@@ -33,50 +33,59 @@ function scene(mode, side, ciblee = false) {
 }
 for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', 'sorcier']) for (const ciblee of [false, true]) {
   const titre = `${mode} ${side}, tir ${ciblee ? 'ciblé' : 'ordinaire'}`;
-  test(`${titre} : la mêlée survit puis riposte, sans consommer son action`, () => {
+  test(`${titre} : seule une attaque ordinaire reçoit la réponse de la mêlée, sans consommer son action`, () => {
     const { a, c, jouer } = scene(mode, side, ciblee);
     const actionAvant = { ready: c.ready, attaquee: c.attaquee };
-    const res = jouer(); assert.equal(c.pv, 5); assert.equal(a.pv, 6);
+    const res = jouer(); assert.equal(c.pv, 5); assert.equal(a.pv, ciblee ? 10 : 6);
     assert.deepEqual({ ready: c.ready, attaquee: c.attaquee }, actionAvant);
-    if (mode !== 'PvP') assert.deepEqual(res.resume.blessures.map(b => b.entiteId), [c.id, a.id], 'tir puis retour');
+    if (mode !== 'PvP') assert.deepEqual(res.resume.blessures.map(b => b.entiteId), ciblee ? [c.id] : [c.id, a.id], 'attaque ciblée sans réponse, tir ordinaire puis retour');
   });
   test(`${titre} : pas de riposte posthume de la mêlée`, () => {
     const { d, a, c, jouer } = scene(mode, side, ciblee); c.pv = 3;
     jouer(); assert.equal(d[autre(side)].creatures.some(e => e.id === c.id), false); assert.equal(a.pv, 10);
   });
-  test(`${titre} : le retour peut tuer le tireur après que son tir a porté`, () => {
+  test(`${titre} : seul un tir ordinaire peut recevoir le retour mortel de la mêlée`, () => {
     const { d, a, c, jouer } = scene(mode, side, ciblee); a.pv = 4;
-    jouer(); assert.equal(c.pv, 5); assert.equal(d[side].creatures.some(e => e.id === a.id), false);
+    jouer(); assert.equal(c.pv, 5); assert.equal(d[side].creatures.some(e => e.id === a.id), ciblee);
   });
   for (const etat of ['gelToursRestants', 'etourdissementToursRestants']) test(`${titre} : cible neutralisée (${etat}), aucun retour`, () => {
     const { a, c, jouer } = scene(mode, side, ciblee); c[etat] = 1;
     jouer(); assert.equal(c.pv, 5); assert.equal(a.pv, 10);
   });
-  test(`${titre} : Infiltration conserve sa frappe sans riposte, Clairvoyance lève cette exception`, () => {
+  test(`${titre} : l’Attaque ciblée n’est jamais attaquée en réponse ; Infiltration reste annulée par Clairvoyance`, () => {
     for (const clairvoyance of [false, true]) {
       const { a, c, jouer } = scene(mode, side, ciblee); a.infiltration = true; c.clairvoyance = clairvoyance;
-      jouer(); assert.equal(a.pv, clairvoyance ? 6 : 10);
+      jouer(); assert.equal(a.pv, ciblee ? 10 : clairvoyance ? 6 : 10);
     }
   });
-  test(`${titre} : la mêlée répond même si le tir rate`, () => {
+  test(`${titre} : seul un tir ordinaire provoque une réponse quand le tir rate`, () => {
     const { a, c, jouer } = scene(mode, side, ciblee);
-    jouer({ rater: true }); assert.equal(c.pv, 8); assert.equal(a.pv, 6);
+    jouer({ rater: true }); assert.equal(c.pv, 8); assert.equal(a.pv, ciblee ? 10 : 6);
   });
-  test(`${titre} : Contre-attaque garde une seule riposte, même mortelle`, () => {
+  test(`${titre} : seule la capacité explicite Contre-attaque répond, même si le coup est mortel`, () => {
     for (const pv of [3, 8]) {
       const { a, c, jouer } = scene(mode, side, ciblee); c.pv = pv; c.contreAttaque = true;
       jouer(); assert.equal(a.pv, 6);
     }
   });
-  test(`${titre} : un tir esquivé permet le retour de la mêlée survivante`, () => {
+  test(`${titre} : une cible qui esquive ne répond qu’à un tir ordinaire`, () => {
     const { a, c, jouer } = scene(mode, side, ciblee); c.esquive = true; c.esquiveChance = 1;
-    jouer(); assert.equal(c.pv, 8); assert.equal(a.pv, 6);
+    jouer(); assert.equal(c.pv, 8); assert.equal(a.pv, ciblee ? 10 : 6);
   });
 }
 
-test('une Attaque ciblée sans À distance ne gagne pas cette nouvelle riposte', () => {
+test('une Attaque ciblée sans À distance n’est pas attaquée en réponse', () => {
   const { a, c, jouer } = scene('Duel', 'joueur', true); a.distance = false;
   jouer(); assert.equal(c.pv, 5); assert.equal(a.pv, 10);
+});
+test('le raccourci direct conserve la règle ciblée et l’exception de Contre-attaque', () => {
+  const { d, a, c } = scene('Duel', 'joueur', true);
+  assert.ok(rpgAttaquerCreature(d, 'joueur', a.id, c.id).ok);
+  assert.equal(a.pv, 10, 'sans capacité de retour, la cible ne l’attaque pas');
+  const avecContreAttaque = scene('Duel', 'joueur', true);
+  avecContreAttaque.c.contreAttaque = true;
+  assert.ok(rpgAttaquerCreature(avecContreAttaque.d, 'joueur', avecContreAttaque.a.id, avecContreAttaque.c.id).ok);
+  assert.ok(avecContreAttaque.a.pv < 10, 'Contre-attaque demeure une exception explicite');
 });
 test('les échanges mêlée / mêlée et tireur / tireur restent simultanés', () => {
   for (const distance of [false, true]) {
@@ -84,11 +93,11 @@ test('les échanges mêlée / mêlée et tireur / tireur restent simultanés', (
     jouer(); assert.equal(d.joueur.creatures.length, 0); assert.equal(d.sorcier.creatures.length, 0);
   }
 });
-test('les raccourcis historiques appliquent aussi le retour après survie', () => {
+test('les raccourcis historiques gardent le retour des tirs ordinaires, pas des Attaques ciblées', () => {
   for (const collectif of [false, true]) for (const pv of [3, 8]) {
     const { d, a, c } = scene('Duel', 'joueur', collectif); c.pv = pv;
     const r = collectif ? rpgLancerAttaque(d, 'joueur', [a.id], null, null, null, { [a.id]: c.id }) : rpgAttaquerCreature(d, 'joueur', a.id, c.id);
-    assert.ok(r.ok, JSON.stringify(r)); assert.equal(a.pv, pv === 3 ? 10 : 6);
+    assert.ok(r.ok, JSON.stringify(r)); assert.equal(a.pv, collectif || pv === 3 ? 10 : 6, `collectif=${collectif}, pv=${pv}`);
   }
 });
 test('le score IA tient compte du retour d’une mêlée survivante, pas d’une cible tuée', () => {
@@ -96,6 +105,14 @@ test('le score IA tient compte du retour d’une mêlée survivante, pas d’une
   const danger = scoreFrappeIndividuelle(d, 'joueur', a, c);
   a.pv = 10;
   assert.ok(danger < scoreFrappeIndividuelle(d, 'joueur', a, c));
+});
+test('le score IA ignore les ripostes ordinaires contre Attaque ciblée mais compte Contre-attaque', () => {
+  const { d, a, c } = scene('Duel', 'joueur', true); a.pv = 4; c.atk = 4; c.pv = 8;
+  const sansTir = scoreFrappeIndividuelle(d, 'joueur', a, c);
+  c.distance = true;
+  assert.equal(scoreFrappeIndividuelle(d, 'joueur', a, c), sansTir, 'À distance ne renvoie pas sa volée contre Attaque ciblée');
+  c.contreAttaque = true;
+  assert.ok(scoreFrappeIndividuelle(d, 'joueur', a, c) < sansTir, 'la capacité explicite reste un risque');
 });
 
 for (const mode of ['Duel', 'PvP', 'Conquête']) {

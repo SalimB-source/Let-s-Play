@@ -1,10 +1,10 @@
 import { estEtourdie, estNeutraliseeEnCombat } from './rpgEtourdissement.js';
 import { casesEmpreinte, largeurEntite } from './rpgEmpreinteBase.js';
 import { rpgConsommerInfiltration, rpgAttaquantPourInfiltration } from './rpgInfiltration.js';
-import { attaqueEnDiagonale, campPoseDe, colonneDeCaseLocale, meleeFrappeEnDiagonale, positionDe } from './rpgChamp.js';
+import { positionDe } from './rpgChamp.js';
 import { frappeSansReponse, peutViserEnCombat } from './rpgClairvoyance.js';
 import { estDefenseur, defenseurImposePriorite, cibleAttaquePermiseDefenseur } from './rpgDefenseur.js';
-import { attaqueDirecteSurLesLignes, champMax, filtreLigne, lignesActives, RPG_LIGNES_CASES } from './rpgLignes.js';
+import { attaqueDirecteSurLesLignes, champMax, lignesActives, RPG_LIGNES_CASES } from './rpgLignes.js';
 /** Combat individuel du duel classique et PvP, indépendant des voies du MOBA. */
 import { cardColors, duelCardById } from './rpgCards.js';
 import { RPG_MANA_ESSAI_CHAMP_MAX, RPG_MANA_ESSAI_MAIN_MAX, RPG_MODE_MANA_ESSAI } from './rpgManaEssai.js';
@@ -15,114 +15,47 @@ const autre = (cote) => cote === 'joueur' ? 'sorcier' : 'joueur';
 const creature = (entite) => Boolean(entite && duelCardById(entite.carteId) && duelCardById(entite.carteId).kind !== 'site');
 const soloClassique = (duel, cote) => Boolean(duel && !duel.moba && camps.includes(cote));
 
-function accessible(attaquant, cible, ciblee) {
+function accessible(attaquant, cible, ciblee, ecranDistance = false) {
   if (!cibleAttaquePermiseDefenseur(attaquant, cible)) return false;
   if (!(creature(cible) || rpgSiteEveille(cible)) || rpgEstProtegee(cible, cardColors(duelCardById(attaquant.carteId)))) return false;
-  return peutViserEnCombat(attaquant, cible) && (ciblee || attaquant.envol || attaquant.distance || !cible.envol);
+  if (!peutViserEnCombat(attaquant, cible) || !(ciblee || attaquant.envol || attaquant.distance || !cible.envol)) return false;
+  return !ecranDistance || ciblee || attaquant.envol || !cible.distance;
 }
 
-/** Colonne réelle ; les anciennes entités sans case utilisent leur ordre de
- * placement, comme les plateaux historiques. Sur deux lignes, front et fond
- * partagent les mêmes quatre colonnes, même après un passage chez l'adversaire. */
-function colonne(duel, cote, entite) {
-  // Les anciens duels sans plateau fixe n'ont pas de colonnes visibles.
-  if (!lignesActives(duel) && duel.modeMana !== RPG_MODE_MANA_ESSAI) return 0;
-  const index = Number.isInteger(entite?.emplacement) && entite.emplacement >= 0
-    ? entite.emplacement : duel[cote].creatures.findIndex((e) => e.id === entite.id);
-  if (index < 0) return null;
-  return lignesActives(duel) ? colonneDeCaseLocale(index) : index;
-}
-
-/** Écart horizontal minimal entre les empreintes occupées. */
-function ecartColonnes(duel, coteA, a, coteB, b) {
-  const ca = colonne(duel, coteA, a), cb = colonne(duel, coteB, b);
-  if (ca === null || cb === null) return Infinity;
-  const la = lignesActives(duel) ? largeurEntite(a) : 1;
-  const lb = lignesActives(duel) ? largeurEntite(b) : 1;
-  return Math.max(0, ca - (cb + lb - 1), cb - (ca + la - 1));
-}
-/** L'arc d'un corps à corps : les deux cases qui l'encadrent, sur la rangée qui
- *  lui fait face. Une mêlée frappe donc les trois cases devant elle — sa
- *  colonne et ses deux diagonales. Attaque ciblée ne dépend pas de cet arc. */
-function arcDeMelee(cote, attaquant, adv, cible) {
-  if (attaquant.coupRapide) return false;
-  return meleeFrappeEnDiagonale(attaquant, cote, cible, adv);
-}
-
-/** Une mêlée du front peut atteindre un tireur au fond voisin si les deux
- * cases intermédiaires sont libres. Cette exception de combat n'étend ni les
- * zones des effets, ni les voies de Conquête, ni la frappe directe. */
-function diagonaleVersDistanceDegagee(duel, cote, source, cible) {
-  if (!lignesActives(duel) || duel.moba || source.distance || source.coupRapide || !cible.distance || !creature(cible)) return false;
-  const adv = autre(cote), a = positionDe(source, cote), b = positionDe(cible, adv);
-  if (!a || !b || a.camp !== cote || b.camp !== adv || a.index >= RPG_LIGNES_CASES || b.index < RPG_LIGNES_CASES) return false;
-  const colonnesA = casesEmpreinte(a.index, largeurEntite(source));
-  const colonnesB = casesEmpreinte(b.index, largeurEntite(cible));
-  if (!colonnesA || !colonnesB) return false;
-  return colonnesA.some(ia => colonnesB.some(ib => {
-    const ca = ia % RPG_LIGNES_CASES, cb = ib % RPG_LIGNES_CASES;
-    if (Math.abs(ca - cb) !== 1) return false;
-    return !camps.some(camp => duel[camp].creatures.some(e => {
-      if (e.id === source.id || e.id === cible.id || !creature(e) || e.pv <= 0) return false;
-      const p = positionDe(e, camp);
-      return p?.camp === adv && p.index < RPG_LIGNES_CASES
-        && (casesEmpreinte(p.index, largeurEntite(e)) ?? []).some(i => i === ca || i === cb);
-    }));
-  }));
-}
 
 function optionsAttaque(duel, cote, attaquant, ciblee) {
   const adv = autre(cote);
-  // Lire la case réelle, y compris chez l'adversaire : une créature qui a
-  // franchi la médiane ne vise plus depuis sa ligne d'origine.
-  const position = (e, camp) => Number.isInteger(e.emplacement) ? e
-    : { ...e, emplacement: duel[camp].creatures.findIndex(candidate => candidate.id === e.id) };
-  const source = position(attaquant, cote);
-  const plateau = lignesActives(duel) || duel.modeMana === RPG_MODE_MANA_ESSAI;
-  // Attaque ciblée atteint toutes les colonnes et rangées, avec ou sans
-  // À distance. Les protections et priorités de combat restent applicables.
-  const dansArc = (cible) => {
-    if (attaquant.distance || attaquant.coupRapide) return ecartColonnes(duel, cote, source, adv, cible) === 1;
-    return meleeFrappeEnDiagonale(source, cote, cible, adv) || diagonaleVersDistanceDegagee(duel, cote, source, cible);
+  // Toute cible adverse est à portée, quel que soit son emplacement. Une
+  // créature À distance reste toutefois couverte par une mêlée placée devant.
+  const devantDistance = (cible) => {
+    if (!lignesActives(duel) || !cible.distance) return false;
+    const positionCible = positionDe(cible, adv);
+    if (!positionCible || positionCible.index < RPG_LIGNES_CASES) return false;
+    const colonnesCible = casesEmpreinte(positionCible.index, largeurEntite(cible)) ?? [positionCible.index];
+    return (duel[adv]?.creatures ?? []).some((autreCible) => {
+      if (autreCible.id === cible.id || !creature(autreCible) || autreCible.pv <= 0 || autreCible.distance) return false;
+      const positionAutre = positionDe(autreCible, adv);
+      if (!positionAutre || positionAutre.camp !== positionCible.camp || positionAutre.index >= RPG_LIGNES_CASES) return false;
+      const colonnesDevant = casesEmpreinte(positionAutre.index, largeurEntite(autreCible)) ?? [positionAutre.index];
+      return colonnesDevant.some(index => colonnesCible.some(cibleIndex => index % RPG_LIGNES_CASES === cibleIndex % RPG_LIGNES_CASES));
+    });
   };
-  const adversaires = (duel[adv]?.creatures ?? []).filter((e) => {
-    if (!(creature(e) || rpgSiteEveille(e))) return false;
-    if (ciblee || !plateau || !attaqueEnDiagonale(source, cote, position(e, adv), adv)) return true;
-    return (attaquant.distance || !ciblee) && dansArc(position(e, adv));
-  });
-  const colonneAttaquant = colonne(duel, cote, attaquant);
-  const dansColonne = adversaires.filter((e) => ecartColonnes(duel, cote, attaquant, adv, e) === 0);
-  const atteignablesColonne = dansColonne.filter((e) => accessible(attaquant, e, ciblee));
-  const possiblesColonne = lignesActives(duel) ? filtreLigne(attaquant, atteignablesColonne, atteignablesColonne) : atteignablesColonne;
-  // Les deux diagonales de la mêlée. Le front adverse protège toujours le fond
-  // de sa propre colonne, en diagonale comme dans l'axe. Le tireur au fond
-  // devient accessible si les deux cases de front du passage sont libres.
-  const diagonales = adversaires.filter((e) => dansArc(position(e, adv))
-    && accessible(attaquant, e, ciblee)
-    && (!attaquant.distance || !lignesActives(duel) || !adversaires.some((autre) =>
-      !autre.distance && ecartColonnes(duel, adv, autre, adv, e) === 0 && campPoseDe(autre, adv) === campPoseDe(e, adv)
-      && autre.id !== e.id && !filtreLigne({ ...attaquant, distance: false }, [autre, e], [e]).includes(e)))
-    && (!lignesActives(duel) || filtreLigne(attaquant, adversaires.filter((autre) =>
-      ecartColonnes(duel, adv, autre, adv, e) === 0 && campPoseDe(autre, adv) === campPoseDe(e, adv)
-      && accessible(attaquant, autre, ciblee)), [e]).includes(e)));
-  // Un Défenseur à une colonne ou moins impose sa priorité : dans l'axe, sur
-  // la diagonale que la mêlée vient d'ouvrir, ou à côté de l'attaquant sur sa
-  // propre rangée. Hors de portée, il ne couvre personne. Infiltration ignore
-  // cette priorité sans gagner de nouvelles cibles.
-  const prioritaires = attaquant.infiltration ? [] : adversaires.filter((e) => defenseurImposePriorite(e, duel[adv].creatures, { duel, cote: adv })
-    && colonneAttaquant !== null && colonne(duel, adv, e) !== null
-    && ecartColonnes(duel, cote, attaquant, adv, e) <= 1
-    && accessible(attaquant, e, ciblee));
-  const possibles = ciblee
-    ? adversaires.filter((e) => accessible(attaquant, e, true))
-    : adversaires.filter((e) => possiblesColonne.includes(e) || diagonales.includes(e) || prioritaires.includes(e));
-  // Attaque ciblée n'ouvre le sorcier que si sa colonne est vide de
-  // créatures, même si celles présentes sont protégées ou infiltrées.
-  // Les attaques ordinaires conservent leur règle d'atteignabilité.
+  const adversaires = (duel[adv]?.creatures ?? []).filter((e) => creature(e) || rpgSiteEveille(e));
+  const possibles = adversaires.filter((e) => accessible(attaquant, e, ciblee,
+    devantDistance(e) && !ciblee && !attaquant.envol));
+  const colonneSource = positionDe(attaquant, cote)?.colonne;
+  const dansColonne = lignesActives(duel) && colonneSource !== undefined
+    ? adversaires.filter(e => positionDe(e, adv)?.colonne === colonneSource)
+    : adversaires;
+  const atteignablesColonne = possibles.filter(e => dansColonne.includes(e));
+  // Les Défenseurs attirent toute attaque légale, quelle que soit leur rangée
+  // ou leur colonne. Infiltration reste le seul mot-clé qui ignore ce devoir.
+  const prioritaires = attaquant.infiltration ? [] : adversaires.filter((e) =>
+    defenseurImposePriorite(e, duel[adv].creatures, { duel, cote: adv })
+      && accessible(attaquant, e, ciblee, devantDistance(e) && !ciblee && !attaquant.envol));
   const directe = !estDefenseur(attaquant) && prioritaires.length === 0 && (ciblee
     ? !dansColonne.some(creature)
-    : possiblesColonne.length === 0
-      || attaqueDirecteSurLesLignes(duel, attaquant, dansColonne, possiblesColonne, cote));
+    : attaqueDirecteSurLesLignes(duel, attaquant, dansColonne, atteignablesColonne, cote));
   return { possibles, prioritaires, directe };
 }
 
@@ -506,12 +439,17 @@ export function scoreFrappeIndividuelle(duel, cote, attaquant, cible, forceSurCi
   // meute : dans les deux cas la perte de l'attaquant achète une mise à
   // mort, et c'est elle que le score récompense.
   const abattue = tue || forceSurCible >= cible.pv;
-  // Une mêlée survivante répond désormais au tir, même ciblé si l'attaquant
-  // est À distance. Une cible abattue ne rend pas ce coup différé.
-  const retourMelee = attaquant.distance && !cible.distance && !cible.coupRapide && !tue;
-  const meurt = !frappeSansReponse(attaquant, cible) && !estEtourdie(cible) && !(cible.gelToursRestants > 0)
-    && cible.atk >= attaquant.pv
-    && (retourMelee || (!attaquant.coupRapide && (!attaquant.distance || cible.distance)));
+  // Une mêlée survivante ne répond qu'à une attaque ordinaire À distance,
+  // jamais à Attaque ciblée. Contre-attaque reste la seule exception explicite.
+  const retourMelee = !attaquant.coupRapide && attaquant.distance
+    && !cible.distance && !cible.coupRapide && !tue;
+  const peutContreAttaquer = Boolean(cible.contreAttaque)
+    && !frappeSansReponse(attaquant, cible) && !estEtourdie(cible) && !(cible.gelToursRestants > 0);
+  const meurt = peutContreAttaquer
+    ? cible.atk >= attaquant.pv
+    : !frappeSansReponse(attaquant, cible) && !estEtourdie(cible) && !(cible.gelToursRestants > 0)
+      && cible.atk >= attaquant.pv
+      && (retourMelee || (!attaquant.coupRapide && (!attaquant.distance || cible.distance)));
   const perte = meurt && !mortEphemereSansCout(attaquant)
     && !ephemereBlesseSansAutrePerte(duel, cote, attaquant, cible, true)
     ? 5 + attaquant.atk + attaquant.pv : 0;

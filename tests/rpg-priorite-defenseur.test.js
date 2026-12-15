@@ -30,7 +30,7 @@ test('un Défenseur hors de portée ne provoque pas d’avertissement', () => {
   assert.equal(prioriteDefenseurVisuelle(partie(a, [garde, cible]), 'joueur', a.id), null);
 });
 
-test('Conquête : une autre voie reste ciblable, mais les créatures couvrent la frappe directe', () => {
+test('Conquête : les Défenseurs imposent la priorité à travers les voies, sauf Infiltration', () => {
   const m = mobaNouveau(); m.centerJoined = { side: 'joueur', laneId: null };
   const a = creature('a', { mobaLane: 'center', coupRapide: true, envol: true });
   const garde = creature('g', { mobaLane: 'left', defenseur: true });
@@ -39,9 +39,9 @@ test('Conquête : une autre voie reste ciblable, mais les créatures couvrent la
   const choix = rpgMobaCiblesIndividuelles(d, 'joueur', a.id);
   const info = prioriteDefenseurVisuelle(d, 'joueur', a.id);
   assert.deepEqual([...info.prioritaires], ['g']);
-  assert.equal(info.protegees.has('c'), false);
-  assert.ok(choix.cibles.includes('c')); assert.equal(choix.directe, false);
-  assert.match(textePrioriteDefenseur(info), /autres cibles éclairées restent possibles/);
+  assert.equal(info.protegees.has('c'), true, 'le Défenseur de la voie gauche bloque aussi la cible de droite');
+  assert.ok(!choix.cibles.includes('c')); assert.equal(choix.directe, false);
+  assert.match(textePrioriteDefenseur(info), /choisissez un Défenseur/i);
   cible.defenseur = true;
   const deux = prioriteDefenseurVisuelle(d, 'joueur', a.id);
   assert.deepEqual([...deux.prioritaires].sort(), ['c', 'g']);
@@ -49,6 +49,7 @@ test('Conquête : une autre voie reste ciblable, mais les créatures couvrent la
   assert.match(textePrioriteDefenseur(deux), /choisissez un Défenseur/i);
   a.infiltration = true;
   assert.equal(prioriteDefenseurVisuelle(d, 'joueur', a.id), null);
+  assert.ok(rpgMobaCiblesIndividuelles(d, 'joueur', a.id).cibles.includes('c'), 'Infiltration ignore les Défenseurs et choisit à travers les voies');
 });
 
 test('Défenseur seul avec Infiltration : pas de priorité visible, mais pas de frappe ciblée directe', () => {

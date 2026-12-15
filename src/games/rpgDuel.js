@@ -3873,7 +3873,7 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
   // Ne lire que les attaques d'origine : les coups en retour et les dégâts
   // secondaires ne déclenchent jamais une seconde réplique.
   const attaquesRepliquees = new Set();
-  for (const coup of [...coups]) if (coup.attaqueDeclaree) {
+  for (const coup of [...coups]) if (coup.attaqueDeclaree && !coup.rapide) {
     const cle = `${coup.sourceId}:${coup.entiteId}`;
     if (attaquesRepliquees.has(cle)) continue;
     attaquesRepliquees.add(cle);
@@ -6598,7 +6598,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
         // Photographie de la zone : une Contre-attaque peut abattre le
         // rempart à 1 DEF, sans interrompre les autres impacts de sa vague.
         const source = options?.sourceActivation ?? duel[cote].creatures.find(e => e.id === sauf);
-        const atteintes = duel[adv].creatures.filter(e => !estSite(e)
+        const atteintes = duel[adv].creatures.filter(e => !estSite(e) && !e.distance
           && cibleDegatsActivationAccessible(duel, cote, source, adv, e, effet)
           && !rpgEstProtegee(e, sourceElement) && !rpgEstProtegeeDesSorts(e, sourceElement, sourceType)
           && !paradeZoneBloque(duel, e, sourceType, adv, cote, sourceElement))
@@ -6857,7 +6857,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
         // l'évitent pas. La zone se lit à la résolution, depuis la source
         // annoncée si elle a quitté le champ pendant une réponse.
         const source = options?.sourceActivation ?? duel[cote].creatures.find(e => e.id === sauf);
-        const atteintes = duel[adv].creatures.filter(e => !estSite(e) && e.pv > 0
+        const atteintes = duel[adv].creatures.filter(e => !estSite(e) && !e.distance && e.pv > 0
           && cibleDegatsActivationAccessible(duel, cote, source, adv, e, effet));
         const touchees = [];
         for (const cible of atteintes) {
@@ -9966,6 +9966,7 @@ export function rpgAttaquerCreature(duel, cote, entiteId, cibleId) {
   if (!duel.moba && duel.modeMana === RPG_MODE_MANA_ESSAI
     && !rpgCiblesIndividuellesClassique(duel, cote, entiteId).cibles.includes(cibleId)) return { ok: false, raison: 'cible' };
   const sansReponse = frappeSansReponse(attaquant, cible);
+  const ciblee = Boolean(attaquant.coupRapide);
   const infiltrationAnnoncee = Boolean(attaquant.infiltration);
   rpgConsommerInfiltration(attaquant);
   // Toute attaque déclarée passe par une bannière : celle du Daimyō grandit
@@ -9975,7 +9976,7 @@ export function rpgAttaquerCreature(duel, cote, entiteId, cibleId) {
   declencherArmureAttaque(duel, cote, attaquant, cible);
   if (!duel[cote].creatures.some(e => e.id === entiteId)
     || !duel[autre(cote)].creatures.some(e => e.id === cibleId)) return { ok: true };
-  rpgDeclencherBlocage(duel, autre(cote), cible);
+  if (!ciblee) rpgDeclencherBlocage(duel, autre(cote), cible);
 
   gelerAdversaireDePorteur(duel, attaquant, cible);
   if (!sansReponse) gelerAdversaireDePorteur(duel, cible, attaquant);
@@ -9985,13 +9986,13 @@ export function rpgAttaquerCreature(duel, cote, entiteId, cibleId) {
   const couleursCible = cardColors(carteCible);
   const degatsAvantCombat = [];
   ajouterDegatsCapaciteAvantCombat(degatsAvantCombat, cote, carteAttaquant, cible, attaquant, 'attaque');
-  ajouterDegatsCapaciteAvantCombat(degatsAvantCombat, autre(cote), carteCible, attaquant, cible, 'blocage');
-  // Une attaque avec Infiltration ne reçoit aucun coup en retour, pas même la capacité
-  // « au blocage » de sa victime.
+  if (!ciblee) ajouterDegatsCapaciteAvantCombat(degatsAvantCombat, autre(cote), carteCible, attaquant, cible, 'blocage');
+  // Attaque ciblée et Infiltration ne déclenchent pas les effets de blocage
+  // contre l'attaquant ; la Contre-attaque explicite garde son déclenchement.
   appliquerDegatsDeCombatSimultanes(duel, sansReponse
     ? degatsAvantCombat.filter((coup) => !(coup.cote === cote && coup.entiteId === attaquant.id))
     : degatsAvantCombat);
-  if (!sansReponse) resoudreCapaciteBlocage(duel, autre(cote), cible.id, attaquant.id);
+  if (!sansReponse && !ciblee) resoudreCapaciteBlocage(duel, autre(cote), cible.id, attaquant.id);
   // Les capacités déclenchées à la déclaration se résolvent avant les
   // blessures de combat ; seules ces dernières sont annulées par le renvoi.
   if (tenterRenvoiSphere(duel, cote, attaquant, autre(cote), cible)
@@ -10010,13 +10011,13 @@ export function rpgAttaquerCreature(duel, cote, entiteId, cibleId) {
         : carteAttaquant?.critiqueEnInfiltration && infiltrationAnnoncee
           ? tirerCoupCritique(duel, rpgAttaquantPourInfiltration(attaquant, infiltrationAnnoncee), attaquant.atk + traque, hasardParDuel.get(duel) ?? Math.random, cible).force
           : attaquant.atk + traque,
-      infiltrationAnnoncee, attaqueDeclaree: true,
+      infiltrationAnnoncee, attaqueDeclaree: true, rapide: ciblee,
       sourceElement: couleursAttaquant, sourceType: 'attaque',
       sourceCote: cote, sourceId: attaquant.id,
     });
     if (traque > 0) duel.log.push(`Traque : ${attaquant.name} gagne +${traque}/+0 contre ${cible.name} pour ce combat.`);
   }
-  if (!sansReponse && !(attaquant.distance && !cible.distance && !cible.coupRapide && !cible.contreAttaque)
+  if (!sansReponse && !ciblee && !(attaquant.distance && !cible.distance && !cible.coupRapide && !cible.contreAttaque)
     && duel[autre(cote)].creatures.some((entite) => entite.id === cible.id)) {
     coupsNormaux.push({
       cote, entiteId: attaquant.id, amount: estNeutraliseeEnCombat(cible) ? 0 : cible.atk,
@@ -10025,10 +10026,14 @@ export function rpgAttaquerCreature(duel, cote, entiteId, cibleId) {
     });
   }
   const esquivesCombat = appliquerDegatsDeCombatSimultanes(duel, coupsNormaux) ?? [];
-  esquivesCombat.push(...riposteMeleeApresTir(duel, cote, attaquant, cible, { sansReponse }));
+  esquivesCombat.push(...riposteMeleeApresTir(duel, cote, attaquant, cible, { sansReponse: sansReponse || ciblee }));
+  // La Contre-attaque explicite est la seule blessure de retour permise par
+  // Attaque ciblée ; elle se déclenche même si la frappe a détruit sa porteuse.
+  const coupCible = coupsNormaux.find((coup) => coup.rapide && coup.contreAttaqueAtteinte);
+  if (coupCible) riposteDeContreAttaque(duel, cible, { type: 'creature', cote, entiteId: attaquant.id });
   // Le renvoi de la Tour des Flots se résout après les blessures : l’attaquant
   // a d’abord le temps d’infliger les siennes à la Tour.
-  if (!sansReponse) resoudreCapaciteBlocage(duel, autre(cote), cible.id, attaquant.id, true, cible);
+  if (!sansReponse && !ciblee) resoudreCapaciteBlocage(duel, autre(cote), cible.id, attaquant.id, true, cible);
   // Contre-attaque : le duel de créatures rend les coups esquivés.
   for (const esquive of esquivesCombat ?? []) {
     const defenseur = duel[esquive.cote]?.creatures.find((entite) => entite.id === esquive.entiteId);
@@ -11031,11 +11036,10 @@ export function rpgLancerAttaque(
   // sur une copie pour qu'une répartition invalide ne modifie jamais la partie.
   let degatsAvantCombat = [];
   // L’Attaque ciblée frappe AVANT les blessures de combat : la créature désignée à
-  // la déclaration encaisse les dégâts d'attaque, sans riposte, avec 30 % de
-  // chances de rater sa cible (alors qu'attaquer l'adversaire normalement touche
-  // à 100 %). C'est un choix — et il coupe court : l'attaquant qui a frappé
-  // s'arrête là, il n'est ni bloqué, ni échangé, et ne touche pas le sorcier
-  // (`attaquantsArretes`).
+  // la déclaration encaisse les dégâts d'attaque sans riposte ordinaire (sauf
+  // Contre-attaque explicite). C'est un choix — et il coupe court : l'attaquant
+  // qui a frappé s'arrête là, il n'est ni bloqué, ni échangé, et ne touche pas
+  // le sorcier (`attaquantsArretes`).
   const rngCombat = hasardParDuel.get(duel) ?? Math.random;
   // `cibles` : les créatures réellement frappées. Un Coup critique y est
   // garanti dès que l'une d'elles est déjà blessée.
@@ -11092,34 +11096,9 @@ export function rpgLancerAttaque(
       // fois, juste après les blessures de la frappe.
       rapide: true, attaqueDeclaree: true,
     });
-    // **Deux tireurs se répondent.** Un tir n'a pas de contact, mais une cible
-    // qui tire elle aussi — Attaque ciblée *ou* « À distance » — ne se laisse
-    // pas viser sans rendre son coup. Sa volée part dans le **même échange
-    // simultané** que la frappe : elle touche même si le tir la terrasse, et
-    // elle ne passe pas par les blessures de combat (un tireur ne bloque pas).
-    // La Contre-attaque a déjà sa propre riposte, après coup, et se contente
-    // de celle-là. Un tireur gelé ne répond pas, comme au contact.
-    const cibleTireuse = Boolean(cible.coupRapide || cible.distance)
-      && !cible.contreAttaque && !estNeutraliseeEnCombat(cible) && !frappeSansReponse(attaquant, cible);
-    if (cibleTireuse) {
-      const volee = forceCombatAvecCritique(cible, attaquant);
-      degatsAvantCombat.push({
-        cote,
-        entiteId: attaquant.id,
-        amount: volee.force,
-        sourceElement: cardColors(duelCardById(cible.carteId)),
-        sourceType: 'attaque',
-        sourceCote: adv, sourceId: cible.id,
-      });
-      frappesRapides[frappesRapides.length - 1].reponse = {
-        cible: cible.name,
-        cibleId: cible.id,
-        degats: volee.force,
-        critique: volee.critique,
-        fois: volee.fois,
-        garanti: volee.garanti,
-      };
-    }
+    // L'Attaque ciblée arrête l'attaque sans volée de réponse. Seule la
+    // capacité explicite Contre-attaque peut frapper l'attaquant (résolue après
+    // les blessures, ou après une esquive).
   }
   // Les attaquants dont la frappe a trouvé sa cible : leur attaque s'arrête sur
   // cette frappe. Elle ne connaît ni blocage, ni blessures de combat, ni dégâts
@@ -11435,7 +11414,7 @@ export function rpgLancerAttaque(
     const source = attaquants.find(e => e.id === frappe.attaquantId);
     const cible = duel[adv].creatures.find(e => e.id === frappe.cibleId);
     const esquivesRiposte = riposteMeleeApresTir(duel, cote, source, cible, {
-      sansReponse: frappeSansReponse(source, cible), voieCombat: source?.mobaLane,
+      sansReponse: Boolean(source?.coupRapide) || frappeSansReponse(source, cible), voieCombat: source?.mobaLane,
       onBlessure: (hit, montant) => (resume.blessures ??= []).push({ entiteId: hit.entiteId, sourceId: hit.sourceId, montant }),
       onFurie: (entite, camp) => resume.furies.push({ entiteId: entite.id, carteId: entite.carteId, cote: camp }),
     });
@@ -11788,12 +11767,7 @@ export function rpgLancerAttaque(
     const defenseur = duel[adv].creatures.find((entite) => entite.id === frappe.cibleId)
       ?? (ciblesRapidesDetruites.has(frappe.cibleId) ? etatsCiblesRapides.get(frappe.cibleId) : null);
     if (!defenseur) continue;
-    if (frappe.rate) {
-      const repliques = [];
-      ajouterRiposteAttaque(duel, repliques, cote, duel[cote].creatures.find(e => e.id === frappe.attaquantId), defenseur);
-      appliquerDegatsDeCombatSimultanes(duel, repliques);
-      continue;
-    }
+    if (frappe.rate) continue; // Pas de riposte ordinaire après une Attaque ciblée ratée.
     const coup = degatsAvantCombat.find((candidate) => candidate.rapide
       && candidate.sourceId === frappe.attaquantId && candidate.entiteId === frappe.cibleId);
     const sourceAttaquant = duel[cote].creatures.find((entite) => entite.id === frappe.attaquantId);
@@ -11916,8 +11890,9 @@ function riposteMeleeApresTir(duel, cote, attaquant, cible, { sansReponse = fals
   }) ?? [];
 }
 
-/** Échange individuel commun : mêlées et volées croisées sont simultanées ;
- * une mêlée visée par À distance ne répond qu'après survie au tir.
+/** Échange individuel commun : mêlées et volées croisées ordinaires sont
+ * simultanées ; une mêlée ne répond à un tir ordinaire qu'après y avoir survécu.
+ * Attaque ciblée n'a pas de réponse ordinaire, sauf Contre-attaque explicite.
  * Les adaptateurs valident les cibles. */
 function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { resoudreDegatsDirects, surTransfertMoba, voieAttaque = null, classique = false, infiltrationAnnoncee = duel?.combatDeclare?.cibleIndividuelle?.infiltrationAnnoncee, tributDeclare = duel?.combatDeclare?.cibleIndividuelle?.tributDeclare } = {}) {
   if (!duel || !['joueur', 'sorcier'].includes(cote) || typeof resoudreDegatsDirects !== 'function') return { ok: false, raison: 'combat' };
@@ -11968,24 +11943,16 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
     // capacités « au blocage ». Les autres tireurs gardent leur échange
     // simultané. La portée du tir reste inchangée (voir `rpgLignes.js`).
     const auContact = !ciblee && !attaquant.distance;
-    // **L'échange de tirs.** Deux tireurs qui se visent se répondent : la
-    // cible riposte de sa propre volée, comme au contact, mais sans contact —
-    // ni capacités « au blocage », ni gel du porteur adverse, ni renvoi après
-    // les blessures. Face à une mêlée, la réponse est au contraire différée
-    // jusqu'après le tir et exige que la cible ait survécu.
+    // **Échange ordinaire À distance.** Deux tireurs qui se visent se répondent
+    // dans le même échange, sans capacités « au blocage », gel du porteur adverse
+    // ni renvoi après les blessures. Face à une mêlée, la réponse ordinaire est
+    // différée jusqu'après le tir et exige que la cible ait survécu. Attaque
+    // ciblée ne donne lieu à aucune réponse ordinaire.
     const echangeDeTireurs = !ciblee && Boolean(attaquant.distance) && Boolean(cible.distance) && !cible.contreAttaque;
-    // **Deux Attaques ciblées se répondent.** Un tir n'a pas de contact, et
-    // l'Attaque ciblée n'en a jamais eu — mais une créature qui riposte du même
-    // geste ne se laisse pas tirer dessus sans rendre son coup : quand la cible
-    // porte elle aussi l'Attaque ciblée, elle riposte de sa propre volée. Une
-    // Contre-attaque, elle, a déjà sa riposte (`riposteDeContreAttaque`) : on ne
-    // la fait pas frapper deux fois pour le même coup.
-    const duelDeTireursCibles = ciblee && Boolean(cible.coupRapide) && !cible.contreAttaque;
-    // La cible conserve son attaque de défense même face à une Attaque ciblée.
-    // Seule Infiltration peut supprimer cette réponse ; Contre-attaque garde
-    // sa riposte dédiée pour éviter de frapper deux fois.
-    const riposte = !sansReponse
-      && (auContact || echangeDeTireurs || duelDeTireursCibles || (ciblee && !cible.contreAttaque));
+    // Attaque ciblée et Infiltration suppriment toute attaque en réponse,
+    // quelle que soit la capacité ou le mot-clé de la cible. Les tirs ordinaires
+    // gardent l'échange simultané entre deux créatures À distance.
+    const riposte = !sansReponse && (auContact || echangeDeTireurs);
     // En MOBA, une attaque normale contre une créature est l'unique duel :
     // la cible y déclenche ses effets « au blocage », sans phase de blocage
     // séparée. Les deux capacités frappent ensemble AVANT l'échange normal.
@@ -12121,7 +12088,7 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
         // Les épines répondent aussi à une attaque de mêlée, en plus de la
         // riposte ordinaire. L'instantané garde l'armure si le porteur meurt.
         const defenseurEpines = duel[adv].creatures.find((e) => e.id === cibleId) ?? cibleAvant;
-        if (!sansReponse && defenseurEpines && attaquantId) {
+        if (!sansReponse && !ciblee && defenseurEpines && attaquantId) {
           const totalEpines = armesPortees(defenseurEpines).reduce((acc, armeId) => acc + (Number(armeById(armeId)?.epines) || 0), 0);
           const assaillant = duel[cote]?.creatures?.find((c) => c.id === attaquantId);
           if (totalEpines > 0 && assaillant && assaillant.pv > 0) {
@@ -12141,13 +12108,13 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
         // Les renvois « après les blessures » suivent l'échange ordinaire en
         // Duel comme en MOBA, même si le bloqueur a été détruit par ce coup.
         if (auContact && !sansReponse && !duel.moba?.winner) resoudreCapaciteBlocage(duel, adv, cibleId, attaquantId, true, cibleAvant);
-      } else if (!sansReponse) {
+      } else if (!sansReponse && !ciblee) {
         const repliques = [];
         ajouterRiposteAttaque(duel, repliques, cote, attaquant, cibleAvant);
         appliquerDegatsDeCombatSimultanes(duel, repliques);
       }
       const esquivesRiposte = riposteMeleeApresTir(duel, cote, attaquant, cible, {
-        sansReponse, voieCombat: lane, calculForce, secondaires: !duel.moba,
+        sansReponse: sansReponse || ciblee, voieCombat: lane, calculForce, secondaires: !duel.moba,
         onBlessure: (hit, montant) => resume.blessures.push({ entiteId: hit.entiteId, sourceId: hit.sourceId, montant }),
         onFurie: (entite, camp) => resume.furies.push({ entiteId: entite.id, carteId: entite.carteId, cote: camp }),
       });
@@ -12241,7 +12208,7 @@ export function rpgAttaquerSorcier(duel, cote, entiteId, cibleCreatureId = null)
     && !rpgEstProtegee(e, couleur)
     && peutViserEnCombat(attaquant, e)
     && (ciblee || attaquant.envol || attaquant.distance || !e.envol));
-  const directePermise = !duel.moba && duel.modeMana === RPG_MODE_MANA_ESSAI
+  const directePermise = !duel.moba
     ? rpgCiblesIndividuellesClassique(duel, cote, entiteId).directe
     : attaqueDirecteSurLesLignes(duel, attaquant, duel[autre(cote)].creatures.filter((e) => !estSite(e)), atteignables, cote);
   if (!directePermise) {
