@@ -6,8 +6,9 @@ import { JSDOM } from 'jsdom';
 import { createServer } from 'vite';
 
 // Le plateau à deux lignes : les cartes de mêlée et de distance sont
-// regroupées chacune sur leur ligne, sans cases de pose visibles.
-test('le plateau centre séparément les groupes de mêlée et de distance', async () => {
+// regroupées chacune sur leur ligne, sans cases de pose visibles. Chaque
+// nouvelle mêlée doit décaler les précédentes d'une carte entière.
+test('les créatures d’une même ligne se décalent sans chevauchement', async () => {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost/', pretendToBeVisual: true });
   const previous = {};
   for (const key of ['window', 'document', 'navigator', 'HTMLElement', 'Element', 'Node', 'requestAnimationFrame', 'cancelAnimationFrame', 'IS_REACT_ACT_ENVIRONMENT']) previous[key] = Object.getOwnPropertyDescriptor(globalThis, key);
@@ -77,8 +78,8 @@ test('le plateau centre séparément les groupes de mêlée et de distance', asy
     assert.equal(carteArchiere.style.getPropertyValue('--case-col'), '10', 'le groupe À distance a son propre centre');
     assert.ok(rangees.length >= 2);
 
-    // Une deuxième mêlée apparaît à droite ; l’ancienne glisse à gauche,
-    // tandis que le groupe À distance reste centré séparément.
+    // Une deuxième mêlée apparaît à droite ; l’ancienne glisse à gauche d’une
+    // largeur complète (six pas), tandis que le groupe À distance reste centré.
     const meleeDeux = { ...melee.entite, id: 'melee-deux', carteId: 'chien-du-guet', name: 'Chien du guet', emplacement: 3 };
     duel.joueur.creatures.push(meleeDeux);
     await act(async () => root.render(React.createElement(Page, {
@@ -87,12 +88,32 @@ test('le plateau centre séparément les groupes de mêlée et de distance', asy
     const meleeAncienne = joueur.querySelector(`.rpg-card[data-entity-id="${melee.entite.id}"]`);
     const meleeNouvelle = joueur.querySelector(`.rpg-card[data-entity-id="${meleeDeux.id}"]`);
     const distanceToujoursCentree = joueur.querySelector(`.rpg-card[data-entity-id="${archiere.entite.id}"]`);
-    assert.equal(meleeAncienne.style.getPropertyValue('--case-col'), '8');
-    assert.equal(meleeNouvelle.style.getPropertyValue('--case-col'), '12');
+    assert.equal(meleeAncienne.style.getPropertyValue('--case-col'), '7');
+    assert.equal(meleeNouvelle.style.getPropertyValue('--case-col'), '13');
+    assert.equal(meleeAncienne.style.getPropertyValue('--largeur-visuelle'), '6');
+    assert.equal(meleeNouvelle.style.getPropertyValue('--largeur-visuelle'), '6');
     assert.equal(distanceToujoursCentree.style.getPropertyValue('--case-col'), '10');
 
+    // Quatre créatures remplissent les quatre emplacements tactiques, sans
+    // partage de la surface d'une carte : chaque origine est espacée de six pas.
+    const meleeTrois = { ...melee.entite, id: 'melee-trois', carteId: 'loup-des-neiges', name: 'Loup des neiges', emplacement: 1, caseChoisie: true };
+    const meleeQuatre = { ...melee.entite, id: 'melee-quatre', carteId: 'ashigaru-des-braises', name: 'Ashigaru des braises', emplacement: 2, caseChoisie: true };
+    duel.joueur.creatures.push(meleeTrois, meleeQuatre);
+    await act(async () => root.render(React.createElement(Page, {
+      pvp: { vue: duel, seq: 3, onIntention: async () => ({ ok: true }), onQuitter() {}, onAbandon() {} },
+    })));
+    const positions = [melee.entite, meleeDeux, meleeTrois, meleeQuatre].map((entite) => {
+      const carte = joueur.querySelector(`.rpg-card[data-entity-id="${entite.id}"]`);
+      assert.ok(carte, `la créature ${entite.id} reste visible`);
+      assert.equal(carte.style.getPropertyValue('--largeur-visuelle'), '6');
+      return Number(carte.style.getPropertyValue('--case-col'));
+    });
+    assert.deepEqual(positions, [1, 7, 13, 19], 'les quatre cartes occupent chacune un segment complet, bord à bord');
+    assert.equal(distanceToujoursCentree.style.getPropertyValue('--case-col'), '10',
+      'l’ajout sur le front ne déplace pas la ligne de distance');
+
     assert.equal(joueur.querySelectorAll('.rpg-creature-slot').length, 0,
-      'aucune case ne réapparaît après l’arrivée d’une nouvelle créature');
+      'aucune case ne réapparaît après l’arrivée de nouvelles créatures');
   } finally {
     if (root) await act(async () => root.unmount());
     await server.close();

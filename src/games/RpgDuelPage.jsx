@@ -14807,12 +14807,13 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         const index = cases.get(entite.id);
         return Number.isInteger(index) && ligneDeCase(index - 1) === ligne;
       });
-      const largeurTotale = rang.reduce((total, entite) => total + 6 * largeurEntite(entite), 0)
-        - Math.max(0, rang.length - 1) * 2;
+      const largeurTotale = rang.reduce((total, entite) => total + 6 * largeurEntite(entite), 0);
       let colonne = Math.max(1, Math.floor((24 - largeurTotale) / 2) + 1);
       for (const entite of rang) {
         result.set(entite.id, colonne);
-        colonne += 6 * largeurEntite(entite) - 2;
+        // Chaque carte occupe six pas complets : l'arrivée d'une créature
+        // déplace les précédentes d'une vraie largeur, sans les recouvrir.
+        colonne += 6 * largeurEntite(entite);
       }
     }
     return result;
