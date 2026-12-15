@@ -160,6 +160,32 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Les fichiers exécutables doivent toujours privilégier le réseau.
+  // Une ancienne réponse JS/CSS en cache peut empêcher React de démarrer
+  // après un déploiement, surtout dans les WebView Android persistantes.
+  // Le cache reste disponible comme repli hors ligne, avec URL exacte.
+  const destination = req.destination;
+  const isExecutable = destination === 'script' || destination === 'style'
+    || /\\.(?:m?js|css)(?:$|\\?)/i.test(url.pathname + url.search);
+  if (isExecutable) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      try {
+        const fresh = await fetch(new Request(req, { cache: 'no-store' }));
+        if (fresh && fresh.ok) cache.put(req, fresh.clone()).catch(() => {});
+        return fresh;
+      } catch (_) {
+        const cached = await cache.match(req);
+        if (cached) return cached;
+        return new Response('Ressource indisponible hors ligne', {
+          status: 503,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+        });
+      }
+    })());
+    return;
+  }
+
   // Lecture média (audio/vidéo) : répondre correctement aux requêtes Range.
   if (req.headers.has('range')) {
     event.respondWith(handleRangeRequest(req));
