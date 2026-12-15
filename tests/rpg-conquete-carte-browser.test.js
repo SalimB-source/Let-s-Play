@@ -147,14 +147,27 @@ test('atlas en navigateur : tactile, zoom, vue d’ensemble, verrous et ouvertur
         const repere = await page.$eval('[data-conquete-selection="tour-des-listes"]', el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
         if (width < 900) {
           await page.touchscreen.tap(repere.x, repere.y);
-
           await page.waitForFunction(() => !document.querySelector('.rpg-atlas-fiche').hidden);
           assert.equal(await page.$('.rpg-story__detail'), null, 'toucher le repère consulte sans lancer le duel');
-          await page.$eval('.rpg-atlas-fiche__retour', b => b.click());
-          assert.equal(await page.evaluate(() => document.activeElement.classList.contains('rpg-atlas__viewport')), true);
         } else {
           await page.mouse.click(repere.x, repere.y);
+          await page.waitForFunction(() => !document.querySelector('.rpg-atlas-fiche').hidden);
           assert.equal(await page.$('.rpg-story__detail'), null);
+        }
+        const ficheAncree = await page.$eval('.rpg-atlas-fiche', fiche => {
+          const tour = document.querySelector('[data-conquete-selection="tour-des-listes"]');
+          const panneau = fiche.getBoundingClientRect(), monument = tour.getBoundingClientRect();
+          return {
+            sousLaTour: panneau.top >= monument.bottom - 1,
+            alignee: Math.abs((panneau.left + panneau.width / 2) - (monument.left + monument.width / 2)) < 3,
+            dansLeTerrain: fiche.parentElement.classList.contains('rpg-atlas__terrain'),
+            id: fiche.dataset.tourFiche,
+          };
+        });
+        assert.deepEqual(ficheAncree, { sousLaTour: true, alignee: true, dansLeTerrain: true, id: 'tour-des-listes' }, `${width} : la fenêtre est ancrée sous la tour sélectionnée`);
+        if (width < 900) {
+          await page.$eval('.rpg-atlas-fiche__retour', b => b.click());
+          assert.equal(await page.evaluate(() => document.activeElement.classList.contains('rpg-atlas__viewport')), true);
         }
         await page.$eval('.rpg-atlas-fiche__jouer', b => b.click());
         await page.waitForSelector('.rpg-story__detail');

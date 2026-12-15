@@ -8,6 +8,13 @@ export function rpgNiveauEvolution(carte, entite) {
   return Math.min(maximum, Math.max(1, Math.trunc(Number(entite?.niveauEvolution ?? carte?.niveauEvolution) || 1)));
 }
 
+/** Une seule scène par montée réelle, sans la rejouer après le niveau 3. */
+export function rpgTransitionEvolutionAnimee(niveauAvant, niveauApres) {
+  const avant = Math.max(1, Math.trunc(Number(niveauAvant) || 1));
+  const apres = Math.max(1, Math.trunc(Number(niveauApres) || 1));
+  return avant < 3 && apres > avant && apres <= 3;
+}
+
 export function rpgFormeEvolution(carte, entite) {
   return carte?.evolution?.niveaux?.[rpgNiveauEvolution(carte, entite) - 1] ?? null;
 }

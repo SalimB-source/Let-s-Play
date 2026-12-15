@@ -10,7 +10,8 @@ const lire = (fichier) => readFileSync(new URL(fichier, import.meta.url), 'utf8'
 
 test('Conquête : la carte est responsive, tactile et indépendante du moteur de combat', () => {
   const css = lire('../src/games/rpg-conquete-carte.css');
-  assert.match(css, /grid-template-columns: minmax\(0, 1fr\) 292px/);
+  assert.match(css, /\.rpg-atlas-fiche\s*\{[^}]*position: absolute/);
+  assert.match(css, /\.rpg-atlas-fiche\s*\{[^}]*transform: translateX\(calc\(-50%/);
   assert.match(css, /touch-action: none/);
   assert.match(css, /prefers-reduced-motion/);
   assert.match(css, /\.rpg-atlas__viewport:focus-visible/);

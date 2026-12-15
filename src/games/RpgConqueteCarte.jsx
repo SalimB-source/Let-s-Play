@@ -16,7 +16,7 @@ function AtlasIcon({ type, ...props }) {
     carte: 'm3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15',
     cadenas: 'M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5V10Zm7 4v3',
     coche: 'm5 12 4 4L19 6', liste: 'M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1',
-    retour: 'M20 12H4m6-6-6 6 6 6',
+    retour: 'M20 12H4m6-6-6 6 6 6', fermer: 'M18 6 6 18M6 6l12 12',
     fleche: 'M4 12h16m-6-6 6 6-6 6' };
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}><path d={chemins[type] ?? chemins.carte} /></svg>;
 }
@@ -37,7 +37,7 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
   const active = tours.find(t => t.tour.id === selection) ?? prochaine ?? tours[0];
   const lieu = active && RPG_CONQUETE_LIEUX[active.tour.id];
   const ficheRef = useRef(null), atlasRef = useRef(null), zoomActionRef = useRef(null);
-  const [ficheOuverte, setFicheOuverte] = useState(false);
+  const [ficheOuverte, setFicheOuverte] = useState(false), [ficheDecalageX, setFicheDecalageX] = useState(0);
   const terrainRef = useRef(null);
   const viewportRef = useRef(null), points = useRef(new Map()), geste = useRef(null), clicBloque = useRef(false);
   const ancreZoom = useRef(null), initialisee = useRef(false);
@@ -91,7 +91,10 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
     const minX = RPG_CARTE_PEINTURE.x * echelle + ox;
     const minY = RPG_CARTE_PEINTURE.y * echelle + oy;
     const maxX = (RPG_CARTE_PEINTURE.x + RPG_CARTE_PEINTURE.largeur) * echelle + ox - v.clientWidth;
-    const maxY = (RPG_CARTE_PEINTURE.y + RPG_CARTE_PEINTURE.hauteur) * echelle + oy - v.clientHeight;
+    const maxYCarte = (RPG_CARTE_PEINTURE.y + RPG_CARTE_PEINTURE.hauteur) * echelle + oy - v.clientHeight;
+    const ficheVisible = ficheOuverte && ficheRef.current && !ficheRef.current.hidden;
+    const maxYFiche = ficheVisible ? ficheRef.current.offsetTop + ficheRef.current.offsetHeight + oy + 12 - v.clientHeight : -Infinity;
+    const maxY = Math.max(maxYCarte, maxYFiche);
     return {
       left: maxX < minX ? (minX + maxX) / 2 : Math.min(maxX, Math.max(minX, gauche)),
       top: maxY < minY ? (minY + maxY) / 2 : Math.min(maxY, Math.max(minY, haut)),
@@ -148,6 +151,50 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
     );
     ancreZoom.current = null;
   });
+  useLayoutEffect(() => {
+    const viewport = viewportRef.current, fiche = ficheRef.current;
+    if (!ficheOuverte || liste || !viewport || !fiche || fiche.hidden) {
+      setFicheDecalageX(0);
+      return;
+    }
+    const marker = viewport.querySelector(`[data-conquete-selection="${active.tour.id}"]`);
+    if (!marker) return;
+    let frame = null;
+    const demanderFrame = window.requestAnimationFrame?.bind(window) ?? ((callback) => window.setTimeout(callback, 0));
+    const annulerFrame = window.cancelAnimationFrame?.bind(window) ?? window.clearTimeout.bind(window);
+    const ajuster = () => {
+      if (frame !== null) annulerFrame(frame);
+      frame = demanderFrame(() => {
+        frame = null;
+        let vue = viewport.getBoundingClientRect(), ancre = marker.getBoundingClientRect(), boite = fiche.getBoundingClientRect();
+        const marge = 12;
+        const decalageHorizontal = () => {
+          const centre = ancre.left + ancre.width / 2, gaucheCentre = centre - boite.width / 2;
+          const gaucheMin = vue.left + marge, gaucheMax = Math.max(gaucheMin, vue.right - marge - boite.width);
+          return Math.min(gaucheMax, Math.max(gaucheMin, gaucheCentre)) - gaucheCentre;
+        };
+        let decalage = vue.width && boite.width ? decalageHorizontal() : 0;
+        if (Math.abs(decalage) > .5) {
+          appliquerDefilement(viewport.scrollLeft - decalage, viewport.scrollTop);
+          vue = viewport.getBoundingClientRect(); ancre = marker.getBoundingClientRect(); boite = fiche.getBoundingClientRect();
+          decalage = decalageHorizontal();
+        }
+        setFicheDecalageX(actuel => Math.abs(actuel - decalage) > .5 ? decalage : actuel);
+        const debordHaut = vue.top + marge - boite.top;
+        const debordBas = boite.bottom - (vue.bottom - marge);
+        if (debordHaut > 0) appliquerDefilement(viewport.scrollLeft, viewport.scrollTop - debordHaut);
+        else if (debordBas > 0) appliquerDefilement(viewport.scrollLeft, viewport.scrollTop + debordBas);
+      });
+    };
+    viewport.addEventListener('scroll', ajuster, { passive: true });
+    window.addEventListener('resize', ajuster);
+    ajuster();
+    return () => {
+      viewport.removeEventListener('scroll', ajuster);
+      window.removeEventListener('resize', ajuster);
+      if (frame !== null) annulerFrame(frame);
+    };
+  }, [ficheOuverte, active?.tour.id, liste, zoom, largeur, hauteur]);
 
   const changerZoom = (valeur, clientX, clientY) => {
     const v = viewportRef.current;
@@ -188,10 +235,12 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
   const fermerFiche = () => { setFicheOuverte(false); setListe(false); viewportRef.current?.focus?.({ preventScroll: true }); };
   const choisir = (id, recentrer = false, lireFiche = false) => {
     onSelect?.(id);
-    if (recentrer) centrer(id, RPG_CARTE_ZOOM_MAX);
-    if (lireFiche && pleinEcran) { setFicheOuverte(true); setListe(false); }
-    else if (lireFiche && window.matchMedia?.('(max-width: 850px)').matches) {
-      window.requestAnimationFrame(() => ficheRef.current?.scrollIntoView?.({ block: 'start', behavior: 'auto' }));
+    if (lireFiche) { setListe(false); setFicheOuverte(true); }
+    if (recentrer) {
+      if (liste && !pleinEcran) {
+        const planifier = window.requestAnimationFrame?.bind(window) ?? ((callback) => window.setTimeout(callback, 0));
+        planifier(() => centrer(id, RPG_CARTE_ZOOM_MAX));
+      } else centrer(id, RPG_CARTE_ZOOM_MAX);
     }
   };
   const pointerDown = (e) => {
@@ -231,8 +280,8 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
     if (e.currentTarget.hasPointerCapture?.(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
   };
   useEffect(() => {
-    if (pleinEcran && ficheOuverte) ficheRef.current?.querySelector('button')?.focus?.({ preventScroll: true });
-  }, [pleinEcran, ficheOuverte, active?.tour.id]);
+    if (ficheOuverte) ficheRef.current?.querySelector('button')?.focus?.({ preventScroll: true });
+  }, [ficheOuverte, active?.tour.id]);
   useEffect(() => {
     if (!deblocage || !largeur) return;
     // Montrer le nouveau lieu sans ouvrir sa fiche ni changer la sélection.
@@ -243,8 +292,12 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
   if (!active || !lieu) return null;
   return <section ref={atlasRef} className={`rpg-atlas${pleinEcran ? ' rpg-atlas--plein-ecran' : ''}`} aria-label="Carte interactive des tours de Bab El"
     onKeyDown={e => {
+      if (e.key === 'Escape') {
+        if (ficheOuverte || liste) { e.preventDefault(); e.stopPropagation(); fermerFiche(); }
+        else if (pleinEcran) { e.preventDefault(); e.stopPropagation(); onExit?.(); }
+        return;
+      }
       if (!pleinEcran) return;
-      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (ficheOuverte || liste) fermerFiche(); else onExit?.(); }
       if (e.key === 'Tab') {
         const controles = [...atlasRef.current.querySelectorAll('button:not(:disabled), [tabindex="0"]')].filter(el => el.getClientRects().length && !el.closest('[hidden]'));
         const premier = controles[0], dernier = controles.at(-1);
@@ -257,7 +310,7 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
       <div className="rpg-atlas__titre"><AtlasIcon type="carte" /><span><small>LE MONDE DU SABLIER</small><strong>Les terres de Bab El</strong></span></div>
       <div className="rpg-atlas__outils" role="group" aria-label="Navigation de la carte">
         {onToggleFullscreen && <button type="button" aria-label={pleinEcran ? 'Réduire la carte' : 'Agrandir la carte'} onClick={onToggleFullscreen}><AtlasIcon type="ecran" /></button>}
-        <button type="button" onClick={() => { setListe(!liste); if (pleinEcran) setFicheOuverte(false); }} aria-pressed={liste} aria-label={liste ? 'Afficher la carte' : 'Afficher la liste des tours'}><AtlasIcon type={liste ? 'carte' : 'liste'} /><span>{liste ? 'Carte' : 'Liste'}</span></button>
+        <button type="button" onClick={() => { setListe(!liste); setFicheOuverte(false); }} aria-pressed={liste} aria-label={liste ? 'Afficher la carte' : 'Afficher la liste des tours'}><AtlasIcon type={liste ? 'carte' : 'liste'} /><span>{liste ? 'Carte' : 'Liste'}</span></button>
         <button type="button" aria-label="Recentrer sur mon ascension" onClick={() => { setListe(false); setFicheOuverte(false); choisir(prochaine?.tour.id ?? active.tour.id, true); }}><AtlasIcon type="cible" /><span>Mon ascension</span></button>
       </div>
     </div>
@@ -297,6 +350,7 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
                 className={`rpg-atlas-lieu is-${etat}${active.tour.id === entree.tour.id ? ' is-selectionne' : ''}${deblocage === entree.tour.id ? ' is-debloquee' : ''}${mouvementReduit ? ' is-mouvement-reduit' : ''}`}
                 style={{ left: `${repere.x}%`, top: `${repere.y}%`, '--lieu-couleur': repere.couleur }}
                 data-conquete-selection={entree.tour.id} aria-pressed={active.tour.id === entree.tour.id}
+                aria-expanded={active.tour.id === entree.tour.id && ficheOuverte} aria-controls={`${aideId}-fiche`}
                 aria-label={`${entree.tour.nom} — ${ETATS[etat]} — ${entree.resume.vaincus} sur ${entree.resume.total} étages`}
                 onClick={() => choisir(entree.tour.id, false, true)}>
                 {deblocage === entree.tour.id && <span key={deblocage} className="rpg-atlas-deblocage" data-deblocage-tour={deblocage} aria-hidden="true">
@@ -310,12 +364,32 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
                 <span className="rpg-atlas-lieu__nom">{repere.nom}<small>{entree.resume.vaincus}/{entree.resume.total} <span>étages</span></small></span>
               </button>;
             })}
+            <aside id={`${aideId}-fiche`} ref={ficheRef} hidden={!ficheOuverte} className="rpg-atlas-fiche" aria-label={`Détails de la tour ${active.tour.nom}`} data-tour-fiche={active.tour.id}
+              style={{ left: `${lieu.x}%`, top: `calc(${lieu.y}% + 52px)`, '--lieu-couleur': lieu.couleur, '--atlas-fiche-decalage-x': `${ficheDecalageX}px` }}>
+              <header className="rpg-atlas-fiche__entete">
+                <div className="rpg-atlas-fiche__region"><span />{lieu.region}</div>
+                <button type="button" className="rpg-atlas-fiche__retour" aria-label={`Fermer la fiche de ${active.tour.nom}`} onClick={fermerFiche}><AtlasIcon type="fermer" /></button>
+              </header>
+              <div className="rpg-atlas-fiche__principal">
+                <div className="rpg-atlas-fiche__visuel"><MonumentCarte tourId={active.tour.id} /><span className={`rpg-atlas-fiche__etat is-${etatLieuConquete(active)}`}>{!active.ouverte && <AtlasIcon type="cadenas" />}{ETATS[etatLieuConquete(active)]}</span></div>
+                <div className="rpg-atlas-fiche__texte" aria-live="polite" aria-atomic="true">
+                  <small>TOUR {String(tours.indexOf(active) + 1).padStart(2, '0')} / {String(tours.length).padStart(2, '0')}</small>
+                  <h3>{active.tour.nom}</h3><p>{active.tour.resume}</p>
+                </div>
+              </div>
+              <div className="rpg-atlas-fiche__progression"><span>Ascension</span><b>{active.resume.vaincus} / {active.resume.total}</b></div>
+              <div className="rpg-atlas-fiche__jauge" role="progressbar" aria-label={`Étages déblayés de ${active.tour.nom}`} aria-valuenow={active.resume.vaincus} aria-valuemin={0} aria-valuemax={active.resume.total}><span style={{ width: `${active.resume.total ? active.resume.vaincus / active.resume.total * 100 : 0}%` }} /></div>
+              {active.gains && <div className="rpg-atlas-fiche__butin"><span>◈</span><div><strong>{creditsLisible(active.gains.reste)} crédits</strong><small>{active.gains.reste > 0 ? 'de progression à conquérir' : 'de progression restant · tout est encaissé'}</small></div></div>}
+              {!active.ouverte && <p className="rpg-atlas-fiche__verrou">Terminez {prerequis?.nom ?? 'la tour précédente'} pour ouvrir ce chemin.</p>}
+              <button className="rpg-atlas-fiche__jouer" type="button" data-tour={active.tour.id} data-tour-libre={active.tour.id} disabled={!active.ouverte}
+                onClick={() => { if (active.ouverte) onOpen?.(active.tour.id); }}>{!active.ouverte ? 'Chemin verrouillé' : active.terminee ? 'Revisiter la tour' : active.resume.vaincus ? 'Reprendre l’ascension' : 'Explorer la tour'}<AtlasIcon type={active.ouverte ? 'fleche' : 'cadenas'} /></button>
+            </aside>
           </div>
         </div>
         {liste && <div className="rpg-atlas__liste" role="group" aria-label="Toutes les tours de Bab El">
           {tours.map((entree, i) => {
             const etat = etatLieuConquete(entree);
-            return <button type="button" key={entree.tour.id} className={`is-${etat}`} aria-pressed={active.tour.id === entree.tour.id} onClick={() => choisir(entree.tour.id, false, true)}><b>{String(i + 1).padStart(2, '0')}</b><span><strong>{entree.tour.nom}</strong><small>{ETATS[etat]} · {entree.resume.vaincus}/{entree.resume.total} étages</small></span><AtlasIcon type={!entree.ouverte ? 'cadenas' : entree.terminee ? 'coche' : 'fleche'} /></button>;
+            return <button type="button" key={entree.tour.id} className={`is-${etat}`} aria-pressed={active.tour.id === entree.tour.id} onClick={() => choisir(entree.tour.id, true, true)}><b>{String(i + 1).padStart(2, '0')}</b><span><strong>{entree.tour.nom}</strong><small>{ETATS[etat]} · {entree.resume.vaincus}/{entree.resume.total} étages</small></span><AtlasIcon type={!entree.ouverte ? 'cadenas' : entree.terminee ? 'coche' : 'fleche'} /></button>;
           })}
         </div>}
         {!liste && <div className="rpg-atlas__defilements" aria-label="Défilement de la carte">
@@ -326,22 +400,6 @@ export default function RpgConqueteCarte({ bilan, selection, onSelect, onOpen, p
         </div>}
         <p id={aideId} className="rpg-atlas__aide">Glissez pour explorer · Utilisez les flèches pour déplacer la carte · Choisissez une tour</p>
       </div>
-      <aside ref={ficheRef} hidden={pleinEcran && !ficheOuverte} className="rpg-atlas-fiche" aria-label="Tour sélectionnée" style={{ '--lieu-couleur': lieu.couleur }}>
-        <div className="rpg-atlas-fiche__region"><span />{lieu.region}</div>
-        <button type="button" className="rpg-atlas-fiche__retour" onClick={() => { fermerFiche(); if (!pleinEcran) viewportRef.current?.scrollIntoView?.({ block: 'start', behavior: 'auto' }); viewportRef.current?.focus?.({ preventScroll: true }); }}><AtlasIcon type="carte" /> Retour à la carte</button>
-        <div className="rpg-atlas-fiche__visuel"><MonumentCarte tourId={active.tour.id} /><span className={`rpg-atlas-fiche__etat is-${etatLieuConquete(active)}`}>{!active.ouverte && <AtlasIcon type="cadenas" />}{ETATS[etatLieuConquete(active)]}</span></div>
-        <div className="rpg-atlas-fiche__texte" aria-live="polite" aria-atomic="true">
-          <small>TOUR {String(tours.indexOf(active) + 1).padStart(2, '0')} / {String(tours.length).padStart(2, '0')}</small>
-          <h3>{active.tour.nom}</h3><p>{active.tour.resume}</p>
-          <div className="rpg-atlas-fiche__progression"><span>Ascension</span><b>{active.resume.vaincus} / {active.resume.total}</b></div>
-          <div className="rpg-atlas-fiche__jauge" role="progressbar" aria-label={`Étages déblayés de ${active.tour.nom}`} aria-valuenow={active.resume.vaincus} aria-valuemin={0} aria-valuemax={active.resume.total}><span style={{ width: `${active.resume.total ? active.resume.vaincus / active.resume.total * 100 : 0}%` }} /></div>
-          {active.gains && <div className="rpg-atlas-fiche__butin"><span>◈</span><div><strong>{creditsLisible(active.gains.reste)} crédits</strong><small>{active.gains.reste > 0 ? 'de progression à conquérir' : 'de progression restant · tout est encaissé'}</small></div></div>}
-          {!active.ouverte && <p className="rpg-atlas-fiche__verrou">Terminez {prerequis?.nom ?? 'la tour précédente'} pour ouvrir ce chemin.</p>}
-        </div>
-        <button className="rpg-atlas-fiche__jouer" type="button" data-tour={active.tour.id} data-tour-libre={active.tour.id} disabled={!active.ouverte}
-          onClick={() => { if (active.ouverte) onOpen?.(active.tour.id); }}>{!active.ouverte ? 'Chemin verrouillé' : active.terminee ? 'Revisiter la tour' : active.resume.vaincus ? 'Reprendre l’ascension' : 'Explorer la tour'}<AtlasIcon type={active.ouverte ? 'fleche' : 'cadenas'} /></button>
-        <span className="rpg-atlas-fiche__note">Vos decks, vos cartes, votre progression.</span>
-      </aside>
     </div>
     <footer className="rpg-atlas__legende"><span><i className="is-disponible" /> Disponible</span><span><i className="is-en-cours" /> En cours</span><span><i className="is-conquise" /> Conquise</span><span><i className="is-verrouillee" /> Verrouillée</span><strong>{bilan.terminees} / {tours.length} tours conquises</strong></footer>
   </section>;
