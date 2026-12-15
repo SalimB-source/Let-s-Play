@@ -176,6 +176,35 @@ test('le budget de rendu borne les pixels, la cadence et les particules', () => 
   assert.ok(huge.pixelRatio >= 0.5);
 });
 
+test('la carte de relief des Abysses module le terrain sans déformer le centre', () => {
+  const width = 10, height = 6;
+  const makeMap = (tone) => {
+    const data = new Uint8ClampedArray(64 * 48 * 4);
+    for (let i = 0; i < data.length; i += 4) data[i] = tone;
+    return { data, width: 64, height: 48 };
+  };
+  const low = buildAbyssTerrainGeometry(width, height, makeMap(0));
+  const high = buildAbyssTerrainGeometry(width, height, makeMap(255));
+  try {
+    const average = (geometry, predicate) => {
+      const p = geometry.attributes.position;
+      let total = 0, count = 0;
+      for (let i = 0; i < p.count; i += 1) {
+        const x = p.getX(i), y = p.getY(i);
+        if (predicate(x, y)) { total += p.getZ(i); count += 1; }
+      }
+      return total / count;
+    };
+    const edge = (x, y) => Math.abs(x / (width / 2)) > 0.9 && Math.abs(y / (height / 2)) < 0.3;
+    const centre = (x, y) => Math.max(Math.abs(x / (width / 2)), Math.abs(y / (height / 2))) < 0.3;
+    assert.ok(average(high, edge) > average(low, edge) + 0.08, 'la luminance positive relève les reliefs périphériques');
+    assert.ok(Math.abs(average(high, centre) - average(low, centre)) < 1e-6, 'le centre reste plat et stable');
+  } finally {
+    low.dispose();
+    high.dispose();
+  }
+});
+
 test('les Abysses utilisent un vrai relief topographique, avec un centre jouable', () => {
   const width = 10, height = 6;
   const data = new Uint8ClampedArray(64 * 48 * 4);
