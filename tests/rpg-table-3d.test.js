@@ -486,10 +486,11 @@ test('les deux plateaux d’un duel partagé disposent chacun de leur scène 3D'
   assert.match(page, /\{plateauDecoupe && \(\s*<RpgTableScene3D plateau=\{plateauAdverse\} cote="adverse" enabled=\{decor3dVisible\}/);
 });
 
-\ntest('les Abysses gardent un relief visible si le rendu WebGL est indisponible', () => {
+
+test('les Abysses gardent un relief visible si le rendu WebGL est indisponible', () => {
   const css = readFileSync(new URL('../src/games/rpg-battle.css', import.meta.url), 'utf8');
-  assert.match(css, /rpg-table-3d\\[data-table-3d="abysses-phosphorescentes"\\]\\[data-renderer="fallback"\\]\\s*\\{[^}]*opacity: 1/s);
-  assert.match(css, /rpg-table-3d\\[data-table-3d="abysses-phosphorescentes"\\]\\[data-renderer="fallback"\\] \\.rpg-table-3d__canvas\\s*\\{[^}]*display: none/s);
-  assert.match(css, /rpg-table-3d\\[data-table-3d="abysses-phosphorescentes"\\]\\[data-renderer="fallback"\\]::before/);
-  assert.match(css, /rpg-table-3d\\[data-table-3d="abysses-phosphorescentes"\\]\\[data-renderer="fallback"\\]::after/);
+  assert.match(css, /rpg-table-3d\[data-table-3d="abysses-phosphorescentes"\]\[data-renderer="fallback"\]\s*\{[^}]*opacity: 1/s);
+  assert.match(css, /rpg-table-3d\[data-table-3d="abysses-phosphorescentes"\]\[data-renderer="fallback"\] \.rpg-table-3d__canvas\s*\{[^}]*display: none/s);
+  assert.match(css, /rpg-table-3d\[data-table-3d="abysses-phosphorescentes"\]\[data-renderer="fallback"\]::before/);
+  assert.match(css, /rpg-table-3d\[data-table-3d="abysses-phosphorescentes"\]\[data-renderer="fallback"\]::after/);
 });
