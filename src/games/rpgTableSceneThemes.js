@@ -237,7 +237,7 @@ const TABLE_SCENE_THEMES = {
     // Nouvelle peinture complète : aucun ancien accessoire ni ancienne plaque 3D superposé.
     overlay: null,
   }),
-  // Sous la mer : caustiques qui dansent, bulles qui montent.
+  // Sous la mer : terrain procédural indépendant, caustiques et bulles.
   'abysses-phosphorescentes': theme({
     ambient: '#e6fff8', key: '#dffff5', keyIntensity: 0.46, relief: 1.5, roughness: 0.55,
     // Nouvelle peinture complète : aucun ancien accessoire ni ancienne plaque 3D superposé.
