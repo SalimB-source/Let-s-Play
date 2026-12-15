@@ -953,7 +953,8 @@ img{max-width:100%}
   transition:color .2s,border-color .2s,background .2s,transform .2s,box-shadow .2s;
 }
 .hero-social-link svg{display:block;width:19px;height:19px;fill:currentColor}
-.hero-social-link--youtube svg{width:20px;height:20px}
+.hero-social-link--youtube svg{width:20px;height:20px;color:#ff0033}
+.hero-social-link--youtube .hero-social-play{fill:#fff}
 .hero-social-link--facebook svg{width:21px;height:21px}
 .hero-social-link:focus-visible{outline:2px solid #fff;outline-offset:4px}
 @media(hover:hover){
