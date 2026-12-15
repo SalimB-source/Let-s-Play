@@ -94,7 +94,7 @@ export function buildAbyssTerrainGeometry(width, height, heightMap = null) {
       Math.exp(-(((u - 0.92) / 0.16) ** 2 + ((v - 0.13) / 0.2) ** 2)),
     );
     const detail = sample(u, v) - 0.5;
-    const heightValue = shelf * (0.12 + Math.max(0, ridges) ** 1.25 * 0.42 + spur * 0.68 + detail * 0.18);
+    const heightValue = shelf * (0.12 + Math.max(0, ridges) ** 1.25 * 0.62 + spur * 0.82 + detail * 0.18);
     positions.setZ(i, rimHeight(x, y, width, height) + heightValue);
 
     const altitude = Math.min(1, Math.max(0, heightValue / 1.05));
@@ -449,6 +449,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     table.geometry.dispose();
     table.geometry = hasTerrainRelief ? buildAbyssTerrainGeometry(width, height) : buildTableGeometry(width, height);
     if (hasTerrainRelief) {
+      scene.remove(abyssFormations);
       disposeAbyssFormations(abyssFormations);
       abyssFormations = createAbyssFormations(width, height);
       scene.add(abyssFormations);
