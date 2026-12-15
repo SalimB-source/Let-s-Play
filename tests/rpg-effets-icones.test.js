@@ -470,6 +470,8 @@ test('la bulle Abordage distingue un seuil chiffré d’un seuil défini par la 
 
 test('la pastille chiffrée explique le malus, statistique par statistique', () => {
   const lire = (id) => definitionPastille(pastillesPourCarte(cardById(id))[0]);
+  assert.equal(definitionPastille({ cle: 'tribut', valeur: 2 }),
+    'Quand cette créature frappe directement le sorcier adverse, elle gagne +2/+0 pour cette frappe. Si elle le touche, il perd 2 PV et vous en gagnez 2.');
   assert.equal(lire('lame-de-mer'),
     'La cible perd 3 en attaque et 3 en défense. Si sa défense tombe à 0, elle est détruite.');
   assert.equal(lire('vipere-de-verre'),

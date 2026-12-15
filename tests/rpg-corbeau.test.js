@@ -302,15 +302,18 @@ test('le Maître des corbeaux exile une créature de coût 4 au plus, jamais au-
 test('le Tribut du Maître des corbeaux transfère la vie au contact du sorcier', () => {
   const duel = duelDeBase();
   donnerMana(duel, 'joueur', 20);
+  duel.joueur.or = 20;
   donner(duel, 'joueur', 'maitre-des-corbeaux');
   const pose = rpgJouerCreature(duel, 'joueur', 'maitre-des-corbeaux');
   pose.entite.ready = true;
+  pose.entite.interditePremierTour = false;
+  pose.entite.malInvocation = false;
   const pvJoueur = duel.joueur.pv;
   const pvSorcier = duel.sorcier.pv;
   const attaque = rpgAttaquerSorcier(duel, 'joueur', pose.entite.id);
   assert.equal(attaque.ok, true, attaque.raison);
-  assert.equal(duel.sorcier.pv, pvSorcier - 1 - pose.entite.atk, 'le Tribut ajoute son point de contact');
-  assert.equal(duel.joueur.pv, pvJoueur + 1, 'et la vie change de camp');
+  assert.equal(duel.sorcier.pv, pvSorcier - pose.entite.atk - 1 - 1, 'le Tribut renforce la frappe et transfère ensuite 1 PV');
+  assert.equal(duel.joueur.pv, pvJoueur, 'le transfert rend le PV payé pour activer le Tribut');
 });
 
 test('le Corbeau de givre ne gèle que les créatures de coût 3 ou moins', () => {

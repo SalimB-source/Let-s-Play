@@ -869,7 +869,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     montrerDestructions(avantDestructions);
     if (['joueur', 'sorcier'].some((side, index) => duel[side].deck.length < decksAvant[index])) onPlaySfx?.('card_draw');
     if (result.damageEvents?.length) setEvents(result.damageEvents);
-    if (result.damageEvents?.some((event) => event.damage > 0)) onPlaySfx?.('degats_sorcier');
+    if (result.damageEvents?.some((event) => event.damage > 0 && !event.prix)) onPlaySfx?.('degats_sorcier');
     if (result.healingEvents?.length) setSoinsVoies(result.healingEvents);
   };
   const choisirCibleDestruction = (id) => {
@@ -890,7 +890,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     afficherSortFx(fx);
     if (Object.values(fx).some((item) => item.bouclier)) onPlaySfx?.('weapon_break');
     if (result.damageEvents?.length) setEvents(result.damageEvents);
-    if (result.damageEvents?.some((event) => event.damage > 0)) onPlaySfx?.('degats_sorcier');
+    if (result.damageEvents?.some((event) => event.damage > 0 && !event.prix)) onPlaySfx?.('degats_sorcier');
     if (result.healingEvents?.length) { setSoinsVoies(result.healingEvents); if (result.healingEvents.some((event) => event.healing > 0)) jouerSonSoin(); }
     if (result.drawEvents?.length) onPlaySfx?.('card_draw');
     if (duel.arriveeEnAttente?.retour) setEtape('arrivee');
@@ -920,7 +920,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
       onPlaySfx?.('weapon_break');
     }
     if (result.healingEvents?.length) { setSoinsVoies(result.healingEvents); if (result.healingEvents.some((event) => event.healing > 0)) jouerSonSoin(); }
-    if (result.damageEvents?.some((event) => event.damage > 0)) onPlaySfx?.('degats_sorcier');
+    if (result.damageEvents?.some((event) => event.damage > 0 && !event.prix)) onPlaySfx?.('degats_sorcier');
     if (result.drawEvents?.length || duel.log.slice(positionJournal).some((line) => line.includes('Trésor de Lima') && line.includes('est découvert') && !line.includes('piochez 0 carte') && !line.includes('pioche 0 carte'))) onPlaySfx?.('card_draw');
     setCarte(null); setEtape(duel.arriveeEnAttente ? 'arrivee' : 'tour'); setEvents(result.damageEvents ?? []);
   };
@@ -1000,7 +1000,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     setAnnonceSort({ carteId: id, cible: cibleAnnonce, camp: caster, token, contre: Boolean(result.contre) });
     const son = sonSortAuLancement(carteMagie);
     if (son) onPlaySfx?.(son);
-    if (result.damageEvents?.some((event) => event.damage > 0)) onPlaySfx?.('degats_sorcier');
+    if (result.damageEvents?.some((event) => event.damage > 0 && !event.prix)) onPlaySfx?.('degats_sorcier');
     if (result.contre) onPlaySfx?.('card_countered');
     if (result.bouclierBloque || lumieresAvant.some((entity) => !entity.bouclierLumiere)) onPlaySfx?.('weapon_break');
     if (duel[caster].deck.length < piocheAvant) onPlaySfx?.('card_draw');
@@ -1065,7 +1065,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     if (!afficherResultat(result)) return;
     montrerDestructions(avantDestructions, false, result.sacrificeIds, result.entite?.id);
     if (result.damageEvents?.length) setEvents(result.damageEvents);
-    if (result.damageEvents?.some((event) => event.damage > 0)) onPlaySfx?.('degats_sorcier');
+    if (result.damageEvents?.some((event) => event.damage > 0 && !event.prix)) onPlaySfx?.('degats_sorcier');
     setCarte(null); setSacrificesChoisis([]); setInvocationNormale(null);
     if (result.creatureEnAttente) setEtape('reponse-creature');
     else if (result.arriveeEnAttente) setEtape('arrivee');
@@ -1089,7 +1089,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     montrerDestructions(avantDestructions);
     if (result.drawEvents?.length || ['joueur', 'sorcier'].some((side, index) => duel[side].deck.length < piochesAvant[index])) onPlaySfx?.('card_draw');
     if (result.damageEvents?.length) setEvents(result.damageEvents);
-    if (result.damageEvents?.some((event) => event.damage > 0)) onPlaySfx?.('degats_sorcier');
+    if (result.damageEvents?.some((event) => event.damage > 0 && !event.prix)) onPlaySfx?.('degats_sorcier');
     if (result.healingEvents?.length) { setSoinsVoies(result.healingEvents); if (result.healingEvents.some((event) => event.healing > 0)) jouerSonSoin(); }
     if (result.effetEnAttente) setEtape('reponse-arrivee');
     else setEtape(result.arriveeEnAttente ? 'arrivee' : duel.mobaCreatureEnAttente ? 'reponse-creature' : duel.mobaSortEnAttente ? 'reponse-sort' : duel.effetCreatureEnAttente ? 'reponse-arrivee' : duel.finDeTour ? 'fin' : embuscadeCombat && duel.combatDeclare ? 'blocage' : 'tour');
@@ -1103,7 +1103,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     montrerDestructions(avantDestructions);
     if (result.healingEvents?.length) { setSoinsVoies(result.healingEvents); if (result.healingEvents.some((event) => event.healing > 0)) jouerSonSoin(); }
     if (result.damageEvents?.length) setEvents(result.damageEvents);
-    if (result.damageEvents?.some((event) => event.damage > 0)) onPlaySfx?.('degats_sorcier');
+    if (result.damageEvents?.some((event) => event.damage > 0 && !event.prix)) onPlaySfx?.('degats_sorcier');
     setCarte(null); setEtape(duel.mobaCreatureEnAttente ? 'reponse-creature' : duel.mobaSortEnAttente ? 'reponse-sort' : duel.effetCreatureEnAttente ? 'reponse-arrivee' : duel.finDeTour ? 'fin' : embuscadeCombat && duel.combatDeclare ? 'blocage' : 'tour');
   };
   const activerCapacite = (side, sourceId, choix) => {
@@ -1134,7 +1134,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     montrerDestructions(avant, false, [], result.entite?.id);
     if (result.healingEvents?.length) { setSoinsVoies(result.healingEvents); if (result.healingEvents.some(e => e.healing > 0)) jouerSonSoin(); }
     if (result.damageEvents?.length) setEvents(result.damageEvents);
-    if (result.damageEvents?.some(e => e.damage > 0)) onPlaySfx?.('degats_sorcier');
+    if (result.damageEvents?.some(e => e.damage > 0 && !e.prix)) onPlaySfx?.('degats_sorcier');
     if (result.drawEvents?.length || ['joueur', 'sorcier'].some((c, i) => duel[c].deck.length < decksAvant[i])) onPlaySfx?.('card_draw');
     setEtape(duel.arriveeEnAttente ? 'arrivee' : duel.mobaCreatureEnAttente ? 'reponse-creature'
       : duel.mobaSortEnAttente ? 'reponse-sort' : duel.effetCreatureEnAttente ? 'reponse-arrivee'
@@ -1173,7 +1173,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     if (attente.embuscadeCombat || attente.embuscadeSuspendue) actualiserCombatApresArrivee();
     montrerDestructions(avant, false, result.sacrificeIds, result.entite?.id, sacrificesDejaAnimes);
     if (result.damageEvents?.length) setEvents(result.damageEvents);
-    if (result.damageEvents?.some((event) => event.damage > 0)) onPlaySfx?.('degats_sorcier');
+    if (result.damageEvents?.some((event) => event.damage > 0 && !event.prix)) onPlaySfx?.('degats_sorcier');
     if (result.healingEvents?.length) setSoinsVoies(result.healingEvents);
     if (result.healingEvents?.some((event) => event.healing > 0)) jouerSonSoin();
     if (duel[attente.cote].deck.length < piocheAvant) onPlaySfx?.('card_draw');
@@ -1203,7 +1203,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     if (result.damageEvents?.length) setEvents(result.damageEvents);
     if (result.healingEvents?.length) setSoinsVoies(result.healingEvents);
     if (result.healingEvents?.some((event) => event.healing > 0)) jouerSonSoin();
-    if (result.damageEvents?.some((event) => event.damage > 0)) onPlaySfx?.('degats_sorcier');
+    if (result.damageEvents?.some((event) => event.damage > 0 && !event.prix)) onPlaySfx?.('degats_sorcier');
     if (result.bouclierBloque || Object.values(fx).some((item) => item.bouclier)) onPlaySfx?.('weapon_break');
     if (duel[attente.cote].deck.length < piocheAvant) onPlaySfx?.('card_draw');
     setCarte(null); setEtape(result.arriveeEnAttente ? 'arrivee' : 'tour');
@@ -1456,7 +1456,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     for (const son of rpgSonsResolutionCombat(res.resume)) onPlaySfx?.(son.nom, son.delai);
     const armeBrisee = armesAvant.some(({ side, entity, armeId }) => duel[side].creatures.includes(entity) && entity.arme?.carteId !== armeId);
     if (lumieresBrisees.length || armeBrisee) onPlaySfx?.('weapon_break');
-    if (res.damageEvents?.some((event) => event.damage > 0)) onPlaySfx?.('degats_sorcier');
+    if (res.damageEvents?.some((event) => event.damage > 0 && !event.prix)) onPlaySfx?.('degats_sorcier');
     setSoinsVoies(res.healingEvents ?? []);
     if (res.healingEvents?.some((event) => event.healing > 0)) jouerSonSoin();
     setEvents(res.damageEvents ?? []);
@@ -1465,8 +1465,10 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
   const declarer = (attaquantId, cibleId, voie = null) => {
     // L'Archonte peut déjà éliminer l'attaquant pendant cette déclaration.
     const avantDeclaration = instantaneDestructions();
-    if (!afficherResultat(rpgMobaDeclarerAttaqueIndividuelle(duel, actif, attaquantId, cibleId, voie))) return;
+    const declaration = rpgMobaDeclarerAttaqueIndividuelle(duel, actif, attaquantId, cibleId, voie);
+    if (!afficherResultat(declaration)) return;
     montrerDestructions(avantDeclaration);
+    setEvents(declaration.damageEvents ?? []);
     const ids = [attaquantId];
     const cibles = cibleId ? { [attaquantId]: cibleId } : {};
     if (rpgVagueAnnonceAcier(ids, cibles)) onPlaySfx?.('attackers_confirm');
@@ -1645,7 +1647,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
             const choixCreature = creature;
             const avant = instantaneDestructions();
             const result = rpgMobaJouerCreature(duel, 'sorcier', choixCreature.id, choixCreature.lane, choixCreature.slot, { ouvrirReponse: true, sacrificeIds: choixCreature.sacrificeIds, choixCoutAuto: true });
-            if (afficherResultat(result)) { montrerDestructions(avant, false, result.sacrificeIds, result.entite?.id); if (result.damageEvents?.length) setEvents(result.damageEvents); if (result.damageEvents?.some((event) => event.damage > 0)) onPlaySfx?.('degats_sorcier'); if (result.creatureEnAttente) setEtape('reponse-creature'); else if (result.arriveeEnAttente) setEtape('arrivee'); else if (result.effetEnAttente) setEtape('reponse-arrivee'); }
+            if (afficherResultat(result)) { montrerDestructions(avant, false, result.sacrificeIds, result.entite?.id); if (result.damageEvents?.length) setEvents(result.damageEvents); if (result.damageEvents?.some((event) => event.damage > 0 && !event.prix)) onPlaySfx?.('degats_sorcier'); if (result.creatureEnAttente) setEtape('reponse-creature'); else if (result.arriveeEnAttente) setEtape('arrivee'); else if (result.effetEnAttente) setEtape('reponse-arrivee'); }
           } else {
             const choix = decision.attaque;
             if (choix) {
@@ -1653,7 +1655,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
               const ciblesIA = choix.cibleId ? { [choix.attaquantId]: choix.cibleId } : {};
               const avantDeclaration = instantaneDestructions();
               const result = rpgMobaDeclarerAttaqueIndividuelle(duel, 'sorcier', choix.attaquantId, choix.cibleId, choix.voie);
-              if (afficherResultat(result)) { montrerDestructions(avantDeclaration); setAttaquants(ids); setCiblesRapides(ciblesIA); setCible(null); setEtape('blocage'); if (rpgVagueAnnonceAcier(ids, ciblesIA)) onPlaySfx?.('attackers_confirm'); }
+              if (afficherResultat(result)) { montrerDestructions(avantDeclaration); setEvents(result.damageEvents ?? []); setAttaquants(ids); setCiblesRapides(ciblesIA); setCible(null); setEtape('blocage'); if (rpgVagueAnnonceAcier(ids, ciblesIA)) onPlaySfx?.('attackers_confirm'); }
             } else {
               for (const entite of duel.sorcier.creatures) {
                 if (rpgPeutDefendre(duel, 'sorcier', entite.id)) rpgDefendre(duel, 'sorcier', entite.id);
@@ -1719,6 +1721,13 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
 
   const phaseVisuelle = etape === 'blocage' ? 'blocage' : etape === 'fin' ? 'fin' : 'principale';
   const soinsParVoie = rpgMobaSoinsVoies(soinsVoies);
+  const prixParVoie = events.reduce((total, event) => {
+    if (event.prix && event.damage > 0) {
+      const cle = `${event.laneId}:${event.targetSide}`;
+      total[cle] = (total[cle] ?? 0) + (event.rembourse ? -event.damage : event.damage);
+    }
+    return total;
+  }, {});
   const combatVisuel = etape === 'blocage' ? duel.combatDeclare : null;
   const ciblesIndicateurs = combatVisuel?.cibleIndividuelle ? (combatVisuel.cibleIndividuelle.cibleId ? { [combatVisuel.attaquants[0]]: combatVisuel.cibleIndividuelle.cibleId } : {}) : (combatVisuel?.ciblesAttaque ?? ciblesRapides);
   const indications = rpgMobaCombatIndicators(duel, actif, combatVisuel?.attaquants ?? (etape === 'tour' && !cibleRapideEnCours ? attaquants : []), ciblesIndicateurs, etape === 'blocage' ? blocages : {}, { individuel: Boolean(combatVisuel?.cibleIndividuelle) || etape === 'tour' });
@@ -1943,7 +1952,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
           {!fini && lane.active && rpgVieCritique(lane.hp[side], mobaVieMaxPourCamp(duel.moba, side, lane.id)) && <RpgDangerVie cote={side} />}
           {side === 'joueur' && <div className="moba__frontline" aria-hidden="true"><span>✦</span></div>}
           {/* Les PV du centre disparaissent ; les deux flancs gardent leurs jauges. */}
-          {!(lane.id === 'center' && lane.conqueredBy === side) && <div className="moba__health" data-moba-lane-hp={`@moba:${lane.id}:${side}`}><span>{noms[side]}</span><div className={`moba__health-bar${!fini && lane.active && rpgVieCritique(lane.hp[side], mobaVieMaxPourCamp(duel.moba, side, lane.id)) ? ' is-danger' : ''}`} role="progressbar" aria-label={`${voies[lane.id]}, ${noms[side]}`} aria-valuemin={0} aria-valuemax={mobaVieMaxPourCamp(duel.moba, side, lane.id)} aria-valuenow={lane.hp[side]}><i style={{ width: `${lane.hp[side] / mobaVieMaxPourCamp(duel.moba, side, lane.id) * 100}%` }} /></div><strong key={`${lane.id}-${side}-${lane.hp[side]}`} className={events.some((e) => e.laneId === lane.id && e.targetSide === side && e.damage > 0) ? 'is-damaged' : soinsVoies.some((e) => e.laneId === lane.id && e.side === side && e.healing > 0) ? 'is-healed' : ''}>{lane.hp[side]}<small> / {mobaVieMaxPourCamp(duel.moba, side, lane.id)}</small></strong>{soinsParVoie[`${lane.id}:${side}`] > 0 && <span key={soinsVoiesEtat.token} className="moba__lane-heal" aria-hidden="true">+{soinsParVoie[`${lane.id}:${side}`]}</span>}{etape === 'tour' && !iaAgit && !destruction && !site && !defausse && !fini && side === defenseur && lane.active && cibleRapideEnCours && !cibleVoieEnCours && rpgMobaCiblesIndividuelles(duel, actif, cibleRapideEnCours, lane.id).directe && <button type="button" className="moba__attack-direct" aria-label={`Attaquer directement ${voies[lane.id].toLowerCase()} de ${noms[side]}`} onClick={() => declarer(cibleRapideEnCours, null, lane.id)}>⚔ Attaquer</button>}</div>}
+          {!(lane.id === 'center' && lane.conqueredBy === side) && <div className="moba__health" data-moba-lane-hp={`@moba:${lane.id}:${side}`}><span>{noms[side]}</span><div className={`moba__health-bar${!fini && lane.active && rpgVieCritique(lane.hp[side], mobaVieMaxPourCamp(duel.moba, side, lane.id)) ? ' is-danger' : ''}`} role="progressbar" aria-label={`${voies[lane.id]}, ${noms[side]}`} aria-valuemin={0} aria-valuemax={mobaVieMaxPourCamp(duel.moba, side, lane.id)} aria-valuenow={lane.hp[side]}><i style={{ width: `${lane.hp[side] / mobaVieMaxPourCamp(duel.moba, side, lane.id) * 100}%` }} /></div><strong key={`${lane.id}-${side}-${lane.hp[side]}`} className={events.some((e) => e.laneId === lane.id && e.targetSide === side && e.damage > 0 && !e.prix) ? 'is-damaged' : prixParVoie[`${lane.id}:${side}`] > 0 ? 'is-priced' : prixParVoie[`${lane.id}:${side}`] < 0 ? 'is-refunded' : soinsVoies.some((e) => e.laneId === lane.id && e.side === side && e.healing > 0) ? 'is-healed' : ''}>{lane.hp[side]}<small> / {mobaVieMaxPourCamp(duel.moba, side, lane.id)}</small></strong>{prixParVoie[`${lane.id}:${side}`] !== 0 && <span key={`prix-${lane.id}-${side}-${prixParVoie[`${lane.id}:${side}`]}`} className={`moba__lane-price${prixParVoie[`${lane.id}:${side}`] < 0 ? ' is-refund' : ''}`} aria-hidden="true">{prixParVoie[`${lane.id}:${side}`] > 0 ? `−${prixParVoie[`${lane.id}:${side}`]}` : `+${Math.abs(prixParVoie[`${lane.id}:${side}`])}`} PV</span>}{soinsParVoie[`${lane.id}:${side}`] > 0 && <span key={soinsVoiesEtat.token} className="moba__lane-heal" aria-hidden="true">+{soinsParVoie[`${lane.id}:${side}`]}</span>}{etape === 'tour' && !iaAgit && !destruction && !site && !defausse && !fini && side === defenseur && lane.active && cibleRapideEnCours && !cibleVoieEnCours && rpgMobaCiblesIndividuelles(duel, actif, cibleRapideEnCours, lane.id).directe && <button type="button" className="moba__attack-direct" aria-label={`Attaquer directement ${voies[lane.id].toLowerCase()} de ${noms[side]}`} onClick={() => declarer(cibleRapideEnCours, null, lane.id)}>⚔ Attaquer</button>}</div>}
           {['tour', 'blocage', 'fin', 'reponse-arrivee', 'reponse-sort', 'reponse-creature'].includes(etape) && !destruction && side === autre(mainSide) && lane.active && carte && MOBA_MAGIES_VOIES.includes(carte) && !defausse && !fini && rpgMobaPeutPayer(duel, mainSide, cardById(carte)) && <button type="button" className="moba__lane-target" aria-label={`Cibler ${voies[lane.id]} de ${noms[side]}`} onClick={() => lancerSurVoie(lane.id)}>✦ Cibler cette voie</button>}
           {['tour', 'blocage', 'fin', 'reponse-arrivee', 'reponse-sort', 'reponse-creature'].includes(etape) && !destruction && side === mainSide && lane.active && carte && MOBA_MAGIES_PRIX.includes(carte) && (!MOBA_MAGIES_TRANSFERT.includes(carte) && !MOBA_MAGIES_SPATIALES.includes(carte) || !prixLane) && lane.hp[side] > cardById(carte).prixPv && !defausse && !fini && rpgMobaPeutPayer(duel, mainSide, cardById(carte)) && <button type="button" className="moba__lane-target" aria-label={`Payer ${cardById(carte).prixPv} PV de ${voies[lane.id]} de ${noms[side]}`} onClick={() => payerDepuisVoie(lane.id)}>✦ Payer {cardById(carte).prixPv} PV</button>}
           {['tour', 'blocage', 'fin', 'reponse-arrivee', 'reponse-sort', 'reponse-creature'].includes(etape) && !destruction && side === autre(mainSide) && lane.active && carte && MOBA_MAGIES_TRANSFERT.includes(carte) && (!MOBA_MAGIES_PRIX.includes(carte) || prixLane) && (!poidsLie || cibleSortPrimaire) && !defausse && !fini && rpgMobaPeutPayer(duel, mainSide, cardById(carte)) && <button type="button" className="moba__lane-target" aria-label={`Transférer les PV de ${voies[lane.id]}`} onClick={() => transfererVoie(lane.id)}>✦ Transférer les PV de cette voie</button>}

@@ -151,7 +151,7 @@ export const RPG_TOUR_OUBLIEE_CREATURES = [
 
     tribut: 1,
     typeLine: 'Créature — Vampire · Cour de sang',
-    text: 'Rapidité. Tribut 1 — Quand cette créature touche le sorcier adverse, il perd 1 PV et vous en gagnez 1.',
+    text: 'Rapidité. Tribut 1 — Quand cette créature frappe directement le sorcier adverse, elle gagne +1/+0 pour cette frappe. Quand elle le touche, il perd 1 PV et vous en gagnez 1.',
     flavor: 'Il ne tue pas la nuit : il la boit.',
   }),
   carte({
@@ -164,7 +164,7 @@ export const RPG_TOUR_OUBLIEE_CREATURES = [
     envol: true,
     tribut: 2,
     typeLine: 'Créature légendaire — Vampire · Cour de sang',
-    text: 'Envol — Ne peut être bloquée que par une créature avec Envol. Tribut 2 — Quand cette créature touche le sorcier adverse, il perd 2 PV et vous en gagnez 2.',
+    text: 'Envol — Ne peut être bloquée que par une créature avec Envol. Tribut 2 — Quand cette créature frappe directement le sorcier adverse, elle gagne +2/+0 pour cette frappe. Quand elle le touche, il perd 2 PV et vous en gagnez 2.',
     flavor: 'Sa robe descend jusqu’aux dalles ; ses dents, jusqu’au cœur.',
   }),
   carte({
@@ -178,7 +178,7 @@ export const RPG_TOUR_OUBLIEE_CREATURES = [
     tribut: 3,
     arrivee: { type: 'transfert', amount: 2 },
     typeLine: 'Créature légendaire — Vampire · Cour de sang',
-    text: 'Envol — Ne peut être bloqué que par une créature avec Envol. Tribut 3 — Quand cette créature touche le sorcier adverse, il perd 3 PV et vous en gagnez 3. Quand le Comte arrive : le sorcier adverse perd 2 PV et vous en gagnez 2.',
+    text: 'Envol — Ne peut être bloqué que par une créature avec Envol. Tribut 3 — Quand cette créature frappe directement le sorcier adverse, elle gagne +3/+0 pour cette frappe. Quand elle le touche, il perd 3 PV et vous en gagnez 3. Quand le Comte arrive : le sorcier adverse perd 2 PV et vous en gagnez 2.',
     flavor: 'Mille dents, mille dettes : il tient le registre des vies qu’on lui doit.',
   }),
 
@@ -289,7 +289,7 @@ export const RPG_TOUR_OUBLIEE_CREATURES = [
     arrivee: { type: 'destruction-coutmax', coutMax: 2, cible: 'creatures-adverses' },
     destruction: { type: 'jetons', jeton: 'lambeau', nombre: 2 },
     typeLine: 'Créature légendaire — Roi oublié',
-    text: 'Bouclier — Le premier effet de créature adverse qui l’atteint est bloqué, puis son bouclier tombe. Tenacité — La première fois qu’il devrait mourir, il survit. Tribut 2 — Quand il touche le sorcier adverse, il perd 2 PV et vous en gagnez 2. Quand il arrive : détruisez les créatures adverses de coût 2 ou moins. Quand il meurt : créez deux créatures-jeton « Lambeau » 1/1.',
+    text: 'Bouclier — Le premier effet de créature adverse qui l’atteint est bloqué, puis son bouclier tombe. Tenacité — La première fois qu’il devrait mourir, il survit. Tribut 2 — Quand il frappe directement le sorcier adverse, il gagne +2/+0 pour cette frappe. Quand il le touche, il perd 2 PV et vous en gagnez 2. Quand il arrive : détruisez les créatures adverses de coût 2 ou moins. Quand il meurt : créez deux créatures-jeton « Lambeau » 1/1.',
     flavor: 'On a effacé son nom de la Liste. Il a effacé la Liste.',
   }),
 ];
@@ -372,7 +372,7 @@ export const RPG_TOUR_OUBLIEE_ARMES = [
     typeLine: 'Arme — Pilon',
     bonus: { atk: 1, def: 1 },
     donne: { tribut: 1 },
-    text: 'Arme — Le porteur gagne +1/+1 et Tribut 1.',
+    text: 'Arme — Le porteur gagne +1/+1 et Tribut 1 : lorsqu’il frappe directement le sorcier adverse, son Tribut lui donne aussi +1/+0 pour cette frappe.',
     flavor: 'Le manche est une planche de cercueil ; la tête, ce qui restait dessous.',
   }),
 ];

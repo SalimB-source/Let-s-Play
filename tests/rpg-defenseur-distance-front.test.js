@@ -29,6 +29,8 @@ function scene(mode, cote, gardeId = gardes[0], bonus = {}) {
   }
   const a = poser(cote, 'chien-du-guet', 0);
   const g = poser(adv, gardeId, moba ? 1 : 4);
+  // Cas synthétique : un effet peut toujours conférer Défenseur à un tireur.
+  g.defenseurAccorde = true;
   const front = poser(adv, 'chien-du-guet', 0);
   Object.assign(a, { ready: true, malInvocation: false, interditePremierTour: false, ...bonus });
   Object.assign(front, { pv: 20, pvMax: 20, def: 20 });
@@ -81,7 +83,7 @@ for (const mode of ['duel', 'pvp', 'conquete']) for (const cote of ['joueur', 's
 }
 
 test('les Sites et les autres tireurs ne font pas écran à la priorité ; les Défenseurs de mêlée la gardent', () => {
-  const g = { id: 'g', carteId: gardes[0], defenseur: true, distance: true, pv: 4 };
+  const g = { id: 'g', carteId: gardes[0], defenseurAccorde: true, distance: true, pv: 4 };
   const front = { id: 'f', carteId: 'chien-du-guet', pv: 3 };
   assert.equal(defenseurImposePriorite(g, [g, front]), false);
   assert.deepEqual(ciblesDefenseur([g, front]), [g, front]);

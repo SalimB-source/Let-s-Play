@@ -197,16 +197,19 @@ test('l’IA respecte le plafond : elle renvoie la créature de coût 4, pas cel
   assert.equal(choix, petit.id, 'l’IA ne désigne que la cible sous le seuil');
 });
 
-test('Tribut 2 : toucher le sorcier lui retire 2 PV et en rend 2 au contrôleur', () => {
+test('Tribut 2 : payer le bonus puis toucher le sorcier rend le prix au contrôleur', () => {
   const d = duel();
+  d.joueur.or = 50;
   const cavalier = poser(d, 'joueur', ID);
   assert.equal(cavalier.envol, true, 'l’Envol est porté par l’entité');
   cavalier.ready = true;
   cavalier.attaquee = false;
+  cavalier.interditePremierTour = false;
+  cavalier.malInvocation = false;
   const avant = { joueur: d.joueur.pv, sorcier: d.sorcier.pv };
   const attaque = rpgLancerAttaque(d, 'joueur', [cavalier.id], { [cavalier.id]: [] });
   assert.equal(attaque.ok, true);
-  assert.equal(d.sorcier.pv, avant.sorcier - 5 - 2, '5 d’attaque + 2 de Tribut');
-  assert.equal(d.joueur.pv, avant.joueur + 2, 'le contrôleur gagne les 2 PV du Tribut');
+  assert.equal(d.sorcier.pv, avant.sorcier - 5 - 2 - 2, '5 d’attaque, +2/+0 et 2 PV transférés');
+  assert.equal(d.joueur.pv, avant.joueur, 'le transfert rembourse les 2 PV payés pour le bonus');
   assert.ok(d.log.some((ligne) => /Tribut :/u.test(ligne)), 'le journal nomme le Tribut');
 });

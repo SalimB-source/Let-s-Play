@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { RPG_DUEL_CARDS, cardById } from '../src/games/rpgCards.js';
 import { cardArt } from '../src/games/rpgCardArt.js';
 import { pastillesPourCarte } from '../src/games/effetIcons.js';
+import { estDefenseur } from '../src/games/rpgDefenseur.js';
 import * as e from '../src/games/rpgDuel.js';
 import * as solo from '../src/games/rpgCombatIndividuelClassique.js';
 import * as m from '../src/games/rpgMobaLocal.js';
@@ -15,9 +16,24 @@ const cartes = [
   ['vigie-des-glaces', 'neige', 4, 3, 4],
   ['harponneur-des-digues', 'eau', 3, 2, 3],
 ];
-for (const [id, element, cost, atk, def] of cartes) test(`${id} : nouvelle carte illustrée, jouable en Duel et Conquête, sans Blocage`, () => {
+const toutesLesCartes = [...cartes.map(([id]) => id), 'lestrygon-lanceur-de-rocs'];
+const autre = cote => cote === 'joueur' ? 'sorcier' : 'joueur';
+
+test('aucune créature À distance du catalogue ne porte Défenseur', () => {
+  assert.deepEqual(RPG_DUEL_CARDS.filter(c => c.distance && c.defenseur).map(c => c.id), []);
+});
+
+test('les anciennes sauvegardes ne réactivent pas le Défenseur imprimé de ces tireurs', () => {
+  for (const id of toutesLesCartes) {
+    const ancienneEntite = { id: `ancienne-${id}`, carteId: id, defenseur: true, distance: true };
+    assert.equal(estDefenseur(ancienneEntite), false, id);
+    assert.equal(estDefenseur({ ...ancienneEntite, defenseurAccorde: true }), true, `${id} peut toujours recevoir Défenseur par un effet`);
+  }
+});
+
+for (const [id, element, cost, atk, def] of cartes) test(`${id} : reste À distance, sans Défenseur ni Blocage imprimé`, () => {
   const c = cardById(id);
-  assert.deepEqual([c.element, c.cost, c.atk, c.def, c.defenseur, c.distance, c.blocage], [element, cost, atk, def, true, true, undefined]);
+  assert.deepEqual([c.element, c.cost, c.atk, c.def, Boolean(c.defenseur), c.distance, c.blocage], [element, cost, atk, def, false, true, undefined]);
   assert.ok(RPG_DUEL_CARDS.includes(c));
   assert.ok(m.MOBA_CARTES_AUTORISEES.includes(id));
   assert.ok(existsSync(`public/cards/${id}.jpg`));
@@ -35,83 +51,66 @@ for (const [id, element, cost, atk, def] of cartes) test(`${id} : nouvelle carte
   }
   assert.deepEqual(dimensions, [768, 960]);
   assert.ok(image.length < 260 * 1024, 'illustration optimisée');
-  assert.deepEqual(pastillesPourCarte(c).map(p => p.cle).sort(), id === 'vigie-des-glaces' ? ['clairvoyance', 'defenseur'] : ['defenseur']);
+  assert.ok(!pastillesPourCarte(c).some(p => p.cle === 'defenseur'));
+  assert.doesNotMatch(c.text, /Défenseur|Ne peut pas attaquer/);
 });
 
-test('aucun Défenseur ne possède Blocage hors mode défense', () => {
-  const defenseurs = RPG_DUEL_CARDS.filter(c => c.defenseur);
-  const blocage = defenseurs.filter(c => c.blocage);
-  assert.equal(blocage.length, 0);
-  for (const c of defenseurs) {
-    assert.equal(e.rpgChanceBlocage({ carteId: c.id, defenseur: true }), 0, c.id);
+test('les quatre anciennes créatures Défenseur À distance gardent leurs autres capacités et peuvent attaquer', () => {
+  const archere = cardById('archere-des-remparts-d-ocre');
+  const vigie = cardById('vigie-des-glaces');
+  const harponneur = cardById('harponneur-des-digues');
+  const rocs = cardById('lestrygon-lanceur-de-rocs');
+  assert.deepEqual([archere.activation.effet.amount, archere.activation.effet.distanceSeulement, archere.activation.effet.etourdissement], [2, true, true]);
+  assert.equal(vigie.clairvoyance, true);
+  assert.deepEqual(harponneur.arrivee, { type: 'soin', amount: 2 });
+  assert.deepEqual(rocs.arrivee, { type: 'detruire-site-legendaire' });
+  for (const id of toutesLesCartes) {
+    const c = cardById(id);
+    assert.equal(c.distance, true, id);
+    assert.equal(Boolean(c.defenseur), false, id);
+    assert.equal(e.rpgPeutAttaquer({ carteId: id, ready: true, malInvocation: false }), true, id);
   }
-  assert.equal(e.rpgChanceBlocage({ carteId: 'chien-du-guet' }), 0, 'aucun Blocage inné');
 });
 
 for (const mode of ['duel', 'pvp', 'conquete']) for (const cote of ['joueur', 'sorcier']) for (const [id] of cartes) {
-  test(`${mode} ${cote} ${id} : aucune attaque de mêlée, à distance ou directe`, () => {
+  test(`${mode} ${cote} ${id} : une créature À distance peut déclarer son attaque`, () => {
     const moba = mode === 'conquete';
-    const adv = cote === 'joueur' ? 'sorcier' : 'joueur';
-    const d = (moba ? m.rpgMobaNouveauDuel : e.rpgNouveauDuel)({ joueurDeck: [], sorcierDeck: [], pvp: mode === 'pvp', joueurCouleurs: [...new Set(['sable', cardById(id).element])], sorcierCouleurs: [...new Set(['sable', cardById(id).element])], rng: () => .99 });
-    Object.assign(d, { numeroTour: 10, premierTour: false, manaEssaiDemarre: true, mulliganFait: { joueur: true, sorcier: true } });
+    const couleur = cardById(id).element;
+    const couleurs = [...new Set(['sable', couleur])];
+    if (couleurs.length === 1) couleurs.push('eau');
+    const d = (moba ? m.rpgMobaNouveauDuel : e.rpgNouveauDuel)({
+      joueurDeck: [], sorcierDeck: [], pvp: mode === 'pvp', modeMana: 'essai',
+      joueurCouleurs: couleurs, sorcierCouleurs: couleurs, rng: () => .99,
+    });
+    Object.assign(d, { numeroTour: 10, premierTour: false, manaEssaiDemarre: true,
+      phase: 'principale', mulliganFait: { joueur: true, sorcier: true } });
     for (const side of ['joueur', 'sorcier']) Object.assign(d[side], { or: 50, manaChoixEnAttente: false });
     const poser = (side, carteId) => {
       d.tour = side; d.phase = 'principale'; d[side].main = [carteId];
-      const res = moba ? m.rpgMobaJouerCreature(d, side, carteId, 'left', 0) : e.rpgJouerCreature(d, side, carteId);
-      assert.ok(res.ok, JSON.stringify(res));
-      return res.entite;
+      const r = moba ? m.rpgMobaJouerCreature(d, side, carteId, 'left', 0) : e.rpgJouerCreature(d, side, carteId);
+      assert.ok(r.ok, JSON.stringify(r));
+      return r.entite;
     };
-    let a = poser(cote, id);
-    assert.equal(e.rpgPeutAttaquer(a), false, 'mal d’invocation conservé');
-    let c = poser(adv, 'chien-du-guet');
-    const actualiser = () => {
-      a = d[cote].creatures.find(entite => entite.id === a.id);
-      c = d[adv].creatures.find(entite => entite.id === c.id);
-    };
+    const a = poser(cote, id);
+    const cible = poser(autre(cote), 'chien-du-guet');
     Object.assign(a, { ready: true, malInvocation: false, interditePremierTour: false });
-    Object.assign(c, { atk: 9, def: 10, pv: 10, pvMax: 10, blocage: { chance: 0, def: 2 } });
-    d.tour = cote; d.phase = 'principale'; e.rpgReglerHasard(d, () => .99);
-    assert.equal(e.rpgChanceBlocage(a), 0);
-    e.rpgReglerHasard(d, () => 0);
-    assert.equal(e.rpgDeclencherBlocage(d, cote, a), false);
-    e.rpgReglerHasard(d, () => .99);
+    cible.distance = true;
+    d.tour = cote; d.phase = 'principale';
+    assert.equal(e.rpgPeutAttaquer(a), true);
     const choix = () => moba ? rpgMobaCiblesIndividuelles(d, cote, a.id, 'left') : solo.rpgCiblesIndividuellesClassique(d, cote, a.id);
-    const declarer = cibleId => moba ? m.rpgMobaDeclarerAttaqueIndividuelle(d, cote, a.id, cibleId, 'left') : mode === 'pvp'
-      ? rpgPvpAppliquer(d, cote, { type: 'attaquer', declarer: true, attaquants: [a.id], cibleId })
-      : solo.rpgDeclarerAttaqueIndividuelleClassique(d, cote, a.id, cibleId);
-    assert.equal(choix().directe, false);
-    assert.equal(declarer(null).ok, false);
-    actualiser(); // Le protocole restaure une copie de la vue après un refus.
-    c.distance = true;
-    assert.ok(!choix().cibles.includes(c.id));
-    assert.equal(declarer(c.id).ok, false);
-    actualiser();
-    c.distance = false;
-    assert.ok(!choix().cibles.includes(c.id));
-    assert.equal(e.rpgPeutAttaquer(a), false, 'Défenseur reste non attaquant même prêt');
-    assert.equal(declarer(c.id).ok, false);
-    actualiser();
-    assert.equal(c.pv, 10);
-    assert.ok(!a.attaquee, 'un refus ne consomme aucune attaque');
-    if (moba) assert.ok(m.rpgMobaPlacementCoherent(d));
+    assert.ok(choix().cibles.includes(cible.id));
+    const r = moba ? m.rpgMobaDeclarerAttaqueIndividuelle(d, cote, a.id, cible.id, 'left') : mode === 'pvp'
+      ? rpgPvpAppliquer(d, cote, { type: 'attaquer', declarer: true, attaquants: [a.id], cibleId: cible.id })
+      : solo.rpgDeclarerAttaqueIndividuelleClassique(d, cote, a.id, cible.id);
+    assert.ok(r.ok, JSON.stringify(r));
   });
 }
 
-for (const cote of ['joueur', 'sorcier']) for (const [id] of cartes) test(`${cote} ${id} : attaque diagonale interdite en Duel à lignes`, () => {
-  const adv = cote === 'joueur' ? 'sorcier' : 'joueur';
-  const d = e.rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], pvp: true, modeMana: 'essai', lignes: true, joueurCouleurs: [...new Set(['sable', cardById(id).element])], sorcierCouleurs: [...new Set(['sable', cardById(id).element])], rng: () => .99 });
-  Object.assign(d, { numeroTour: 10, premierTour: false, manaEssaiDemarre: true, mulliganFait: { joueur: true, sorcier: true } });
-  for (const side of [cote, adv]) { d[side].or = 50; d[side].manaChoixEnAttente = null; }
-  const poser = (side, carteId, emplacement) => {
-    d.tour = side; d[side].main = [carteId];
-    const r = e.rpgJouerCreature(d, side, carteId, null, { emplacement }); assert.ok(r.ok, JSON.stringify(r));
-    Object.assign(r.entite, { ready: true, malInvocation: false, interditePremierTour: false }); return r.entite;
-  };
-  const a = poser(cote, id, 1), c = poser(adv, 'chien-du-guet', 0);
-  d.tour = cote;
-  assert.ok(!solo.rpgCiblesIndividuellesClassique(d, cote, a.id).cibles.includes(c.id));
-  assert.equal(solo.rpgDeclarerAttaqueIndividuelleClassique(d, cote, a.id, c.id).ok, false);
-  assert.ok(!a.attaquee);
+test('aucun Défenseur ne possède Blocage hors mode défense', () => {
+  const defenseurs = RPG_DUEL_CARDS.filter(c => c.defenseur);
+  assert.equal(defenseurs.filter(c => c.blocage).length, 0);
+  for (const c of defenseurs) assert.equal(e.rpgChanceBlocage({ carteId: c.id, defenseur: true }), 0, c.id);
+  assert.equal(e.rpgChanceBlocage({ carteId: 'chien-du-guet' }), 0, 'aucun Blocage inné');
 });
 
 for (const moba of [false, true]) test(`${moba ? 'Conquête' : 'Duel'} : le Tercio ne reçoit Blocage qu’en mode défense`, () => {

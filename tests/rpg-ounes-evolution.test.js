@@ -178,7 +178,7 @@ for(const moba of [false,true])for(const side of ['joueur','sorcier'])for(const 
  assert.ok(a.ok,JSON.stringify(a));
  const r=moba?rpgMobaResoudreAttaqueIndividuelle(d,side):rpgResoudreAttaqueIndividuelleClassique(d,side);
  assert.ok(r.ok,JSON.stringify(r));
- assert.equal(moba?mobaVoie(d.moba,'left').hp[adv]:d[adv].pv,20-n.atk-n.tribut);
+ assert.equal(moba?mobaVoie(d.moba,'left').hp[adv]:d[adv].pv,20-n.atk-2*n.tribut);
  assert.equal(moba?mobaVoie(d.moba,'left').hp[side]:d[side].pv,10+n.tribut);
  if(niveau>1)assert.equal(n.infiltration,false);
 });

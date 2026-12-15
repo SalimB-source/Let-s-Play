@@ -368,6 +368,8 @@ import {
   rpgJouerCreature,
   rpgAppliquerBannieresAttaque,
   rpgLancerAttaque,
+  rpgPayerTributDirect,
+  rpgRembourserTributDirect,
   rpgPeutAttaquer,
   rpgSouffreMalInvocation,
   rpgLancerMagie,
@@ -13425,8 +13427,12 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     // grandit ses Samouraïs tout de suite, avant même que le sorcier choisisse
     // ses bloqueurs. La résolution saura ne pas la déclencher une seconde fois.
     const bannieresAppliquees = rpgAppliquerBannieresAttaque(duel, 'joueur', ids);
+    const tributDirectsPayes = Object.fromEntries(ids.filter((id) => !ciblesFinales[id]).map((id) => {
+      const attaquant = duel.joueur.creatures.find((entite) => entite.id === id);
+      return [id, rpgPayerTributDirect(duel, 'joueur', attaquant)];
+    }));
     // Pièges de réponse automatiques (le sorcier défend) avant les blocages.
-    duel.combatDeclare = { cote: 'joueur', attaquants: ids, ciblesAttaque: ciblesFinales, bannieresAppliquees };
+    duel.combatDeclare = { cote: 'joueur', attaquants: ids, ciblesAttaque: ciblesFinales, bannieresAppliquees, tributDirectsPayes };
     rpgDeclencherReponsesAttaqueAuto(duel, 'sorcier');
     animerModificationsChamp(avantDeclaration, [], debutDestructionsDeclaration);
     const idsVivants = (duel.combatDeclare?.attaquants ?? ids).filter((aid) => duel.joueur.creatures.some((e) => e.id === aid && e.pv > 0));
@@ -13436,6 +13442,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     duel.combatDeclare = null;
     if (!duel.effetCreatureEnAttente) duel.fenetreReponse = false;
     if (!idsVivants.length) {
+      for (const [id, paiement] of Object.entries(tributDirectsPayes)) {
+        rpgRembourserTributDirect(duel, 'joueur', duel.joueur.creatures.find((entite) => entite.id === id),
+          paiement, null, 'les attaquants ont été neutralisés avant le combat');
+      }
       invaliderAnnulation();
       setPhase(false);
       setAttaquants([]);
@@ -13462,6 +13472,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       repartitions: recalculerRepartitions(idsVivants, blocages, 'joueur'),
       ciblesAttaque: ciblesFinalesVivantes,
       bannieresAppliquees,
+      tributDirectsPayes,
     };
     invaliderAnnulation();
     setPhase(false);
@@ -13775,6 +13786,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       {
         attaqueDeclaree: true,
         bannieresAppliquees: Boolean(combatEntrant.bannieresAppliquees),
+        tributDirectsPayes: combatEntrant.tributDirectsPayes ?? null,
       },
     );
     if (!res.ok) {
@@ -13878,6 +13890,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         attaqueDeclaree: true,
         bannieresAppliquees: Boolean(combat.bannieresAppliquees),
         prioritesRepartition: combat.prioritesRepartition ?? null,
+        tributDirectsPayes: combat.tributDirectsPayes ?? null,
       },
     );
     if (!res.ok) {
@@ -14489,9 +14502,13 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       // le joueur ne voie l'assaut et choisisse ses bloqueurs.
       const bannieresAppliquees = rpgAppliquerBannieresAttaque(duel, 'sorcier', ids);
       const ciblesRapides = rpgCiblesAttaqueRapide(duel, 'sorcier', ids);
+      const tributDirectsPayes = Object.fromEntries(ids.filter((id) => !ciblesRapides[id]).map((id) => {
+        const attaquant = duel.sorcier.creatures.find((entite) => entite.id === id);
+        return [id, rpgPayerTributDirect(duel, 'sorcier', attaquant)];
+      }));
       // Même déclaration que le PvP : les effets de réaction modifient la
       // cible dans l'état du duel, pas seulement dans l'interface.
-      duel.combatDeclare = { cote: 'sorcier', attaquants: ids, ciblesAttaque: ciblesRapides, bannieresAppliquees };
+      duel.combatDeclare = { cote: 'sorcier', attaquants: ids, ciblesAttaque: ciblesRapides, bannieresAppliquees, tributDirectsPayes };
       // Les pièges de réponse se déclenchent automatiquement (comme des pièges).
       rpgDeclencherReponsesAttaqueAuto(duel, 'joueur');
       animerModificationsChamp(avantDeclaration, [], debutDestructionsDeclaration);
@@ -14503,6 +14520,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         );
       }
       if (!vivants.length) {
+        for (const [id, paiement] of Object.entries(tributDirectsPayes)) {
+          rpgRembourserTributDirect(duel, 'sorcier', duel.sorcier.creatures.find((entite) => entite.id === id),
+            paiement, null, 'les attaquants ont été neutralisés avant le combat');
+        }
         duel.combatDeclare = null;
         duel.fenetreReponse = false;
         duel.phase = 'principale';
@@ -14517,6 +14538,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         repartitions: {},
         ciblesAttaque: duel.combatDeclare?.ciblesAttaque ?? {},
         bannieresAppliquees,
+        tributDirectsPayes,
       });
       force();
       } catch (err) {

@@ -57,7 +57,7 @@ export const RPG_CORBEAU_CREATURES = [
 
     tribut: 1,
     typeLine: 'Créature — Veilleuse',
-    text: 'Rapidité. Tribut 1 — Quand cette créature touche le sorcier adverse, il perd 1 PV et vous en gagnez 1.',
+    text: 'Rapidité. Tribut 1 — Quand cette créature frappe directement le sorcier adverse, elle gagne +1/+0 pour cette frappe. Quand elle le touche, il perd 1 PV et vous en gagnez 1.',
     flavor: 'Elle compte les morts à voix basse ; l’oiseau, lui, les compte dans le noir.',
   }),
   carte({
@@ -71,7 +71,7 @@ export const RPG_CORBEAU_CREATURES = [
     overkill: true,
     tribut: 2,
     typeLine: 'Créature — Berserk viking',
-    text: 'Furie 2 — Quand il survit à des blessures, il gagne +2 ATQ. Tribut 2 — Quand il touche le sorcier adverse, il perd 2 PV et vous en gagnez 2.',
+    text: 'Furie 2 — Quand il survit à des blessures, il gagne +2 ATQ. Tribut 2 — Quand il frappe directement le sorcier adverse, il gagne +2/+0 pour cette frappe. Quand il le touche, il perd 2 PV et vous en gagnez 2.',
     flavor: 'Il ne cherche pas la brèche : il l’ouvre, et la nuit passe derrière lui.',
   }),
   carte({
@@ -132,7 +132,7 @@ export const RPG_CORBEAU_FIGURES = [
     tribut: 1,
     arrivee: { type: 'exil', cible: 'creature', coutMax: 4 },
     typeLine: 'Créature légendaire — Héros',
-    text: 'Envol — Ne peut être bloqué que par une créature avec Envol. Tenacité — Une fois par partie, quand il meurt (sauf exilé ou sacrifié), il revient en jeu au début de votre prochain tour avec 1 point de défense. Tribut 1 — Quand il touche le sorcier adverse, il perd 1 PV et vous en gagnez 1. Quand il arrive : ses corbeaux emportent une créature de coût 4 ou moins — elle est exilée, retirée de la partie.',
+    text: 'Envol — Ne peut être bloqué que par une créature avec Envol. Tenacité — Une fois par partie, quand il meurt (sauf exilé ou sacrifié), il revient en jeu au début de votre prochain tour avec 1 point de défense. Tribut 1 — Quand il frappe directement le sorcier adverse, il gagne +1/+0 pour cette frappe. Quand il le touche, il perd 1 PV et vous en gagnez 1. Quand il arrive : ses corbeaux emportent une créature de coût 4 ou moins — elle est exilée, retirée de la partie.',
     flavor: 'Il a donné un œil pour savoir. La neige est entrée dans l’autre, et la nuit lui a rendu la vue.',
   }),
 ];

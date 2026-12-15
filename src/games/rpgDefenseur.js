@@ -14,6 +14,10 @@ const cartesSansDefenseurImprime = new Set([
   'guetteuse-des-marees',
   'hatamoto-des-cendres',
   'berserk-du-crepuscule',
+  'archere-des-remparts-d-ocre',
+  'vigie-des-glaces',
+  'harponneur-des-digues',
+  'lestrygon-lanceur-de-rocs',
 ]);
 
 /** Les Défenseurs attirent les attaques accessibles, même engagés ou gelés,

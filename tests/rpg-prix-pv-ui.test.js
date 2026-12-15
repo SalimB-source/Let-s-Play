@@ -65,14 +65,13 @@ test('PvP : payer puis être soigné entre deux vues montre la vignette sans imp
     const { rpgPvpVue } = await vite.ssrLoadModule('/src/games/rpgPvp.js');
     const d = moteur.rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], pvp: true });
     Object.assign(d, { numeroTour: 10, premierTour: false, mulliganFait: { joueur: true, sorcier: true } });
-    d.joueur.or = 20; d.joueur.main = ['momie-de-lin'];
-    const pose = moteur.rpgJouerCreature(d, 'joueur', 'momie-de-lin');
-    assert.ok(pose.ok, JSON.stringify(pose));
-    Object.assign(pose.entite, { malInvocation: false, ready: true });
+    d.joueur.or = 20; d.joueur.main = ['offrande-de-lin'];
     const render = seq => act(async () => root.render(React.createElement(Page, { pvp: { vue: rpgPvpVue(d, 'joueur'), seq, code: 'PRIX', onQuitter() {} } })));
     await render(1);
     assert.equal(document.querySelector('.rpg-prix-pv-vignette'), null);
-    assert.ok(moteur.rpgActiverCapacite(d, 'joueur', pose.entite.id).ok);
+    const lancement = moteur.rpgLancerMagie(d, 'joueur', 'offrande-de-lin');
+    assert.ok(lancement.ok, JSON.stringify(lancement));
+    assert.equal(d.joueur.prixPvPayes, 1, 'l’Offrande paie réellement son Prix en PV');
     d.joueur.pv = 25; // Le soin arrive avant le prochain rendu, pas après le flash.
     await render(2);
     assert.ok(document.querySelector('.rpg-prix-pv-vignette'));
