@@ -21,6 +21,7 @@ export default function RpgTableScene3D({ plateau, enabled = true, paused = fals
 
   useEffect(() => {
     setReady(false);
+    if (hostRef.current) delete hostRef.current.dataset.rendererError;
     if (!enabled || !window.WebGL2RenderingContext || !hostRef.current) return undefined;
     let disposed = false;
     const start = async () => {
@@ -37,13 +38,24 @@ export default function RpgTableScene3D({ plateau, enabled = true, paused = fals
           imageUrl: `${import.meta.env.BASE_URL}${tablePlaqueFile(plateau)}`,
           coarse: window.matchMedia?.('(pointer: coarse)')?.matches ?? false,
           onReady: () => { if (!disposed) setReady(true); },
-          onUnavailable: () => { if (!disposed) setReady(false); },
+          onUnavailable: (error) => {
+            if (disposed) return;
+            setReady(false);
+            const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error ?? 'Erreur WebGL inconnue');
+            if (hostRef.current) hostRef.current.dataset.rendererError = detail.slice(0, 240);
+            console.error('[Le Sablier] Échec du rendu 3D du plateau :', error);
+          },
         });
         sceneRef.current = scene;
         scene?.setPaused(pausedRef.current);
-      } catch {
-        // Import ou contexte indisponible : la table reste la peinture d'origine.
-        if (!disposed) setReady(false);
+      } catch (error) {
+        // Conserver le repli visuel et exposer la cause pour le diagnostic.
+        if (!disposed) {
+          setReady(false);
+          const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+          if (hostRef.current) hostRef.current.dataset.rendererError = detail.slice(0, 240);
+          console.error('[Le Sablier] Impossible de charger la scène 3D :', error);
+        }
       }
     };
     start();
