@@ -1,0 +1,90 @@
+# Reconstruit le pack hors ligne du Sablier dès qu'un changement du jeu
+# touche le code, les styles ou les ressources embarquées.
+name: Pack hors ligne PC (automatique)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'vite.config.js'
+      - 'desktop/bundle-assets.json'
+      - 'scripts/desktop-bundle.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/desktop-pack-hors-ligne.yml'
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'vite.config.js'
+      - 'desktop/bundle-assets.json'
+      - 'scripts/desktop-bundle.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/desktop-pack-hors-ligne.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sablier-pack-hors-ligne
+  cancel-in-progress: false
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || vars.SUPABASE_URL || secrets.VITE_SUPABASE_URL || secrets.SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY || vars.SUPABASE_ANON_KEY || secrets.VITE_SUPABASE_PUBLISHABLE_KEY || secrets.SUPABASE_ANON_KEY }}
+      VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY || secrets.VITE_TURNSTILE_SITE_KEY }}
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Vérifier le rendu 3D des plateaux
+        run: npm run check:rpg-table-3d
+
+      - name: Construire le jeu PC hors ligne
+        run: npm run desktop:web
+
+      - name: Vérifier le paquet
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s desktop/dist-web/index.html
+          mkdir -p desktop/pack-hors-ligne
+          rm -rf desktop/pack-hors-ligne/app
+          cp -a desktop/dist-web desktop/pack-hors-ligne/app
+          cd desktop/pack-hors-ligne
+          zip -qr ../sablier-pack-hors-ligne.zip app
+          test -s ../sablier-pack-hors-ligne.zip
+          ls -lh ../sablier-pack-hors-ligne.zip
+
+      - name: Publier l'artefact du build
+        uses: actions/upload-artifact@v4
+        with:
+          name: sablier-pack-hors-ligne
+          path: desktop/sablier-pack-hors-ligne.zip
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Mettre à jour le pack de la Release PC
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload desktop desktop/sablier-pack-hors-ligne.zip --clobber
