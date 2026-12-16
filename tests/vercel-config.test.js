@@ -83,3 +83,20 @@ test('les en-têtes de sécurité sont complets et bien formés', () => {
     }
   }
 });
+
+
+test('le service worker active rapidement sans précache massif', () => {
+  const sw = lire('src', 'sw.js');
+  const vite = lire('vite.config.js');
+  assert.ok(sw.includes("const CACHE_VERSION = 'lp-precache-v1';"));
+  assert.ok(vite.includes("source.replace("));
+  assert.ok(vite.includes("lp-precache-v1-${buildId}"));
+  const debut = sw.indexOf("self.addEventListener('activate'");
+  const fin = sw.indexOf("self.addEventListener('fetch'", debut);
+  assert.ok(debut >= 0 && fin > debut, 'gestionnaire activate introuvable');
+  const activation = sw.slice(debut, fin);
+  assert.doesNotMatch(activation, /precacheAll|fetch/,
+    'activate ne doit pas attendre le téléchargement des centaines de Mo du dossier public');
+  assert.ok(activation.includes('self.clients.claim()'));
+  assert.ok(activation.includes('caches.delete(k)'));
+});

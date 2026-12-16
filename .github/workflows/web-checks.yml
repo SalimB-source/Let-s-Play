@@ -19,6 +19,7 @@ on:
     paths:
       - 'vercel.json'
       - 'vite.config.js'
+      - 'src/sw.js'
       - 'src/updates/**'
       - 'src/components/MiseAJourDisponible.jsx'
       - 'src/games/RpgMiseAJour.jsx'
@@ -35,6 +36,7 @@ on:
     paths:
       - 'vercel.json'
       - 'vite.config.js'
+      - 'src/sw.js'
       - 'src/updates/**'
       - 'src/components/MiseAJourDisponible.jsx'
       - 'src/games/RpgMiseAJour.jsx'
@@ -69,6 +71,9 @@ jobs:
 
       - name: Le routage du site
         run: npm run check:vercel
+
+      - name: Le démarrage du service worker
+        run: npm run check:sw-startup
 
       - name: La mise à jour au lancement
         run: npm run check:maj-version
