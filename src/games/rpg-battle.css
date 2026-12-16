@@ -1359,6 +1359,9 @@
   z-index: 200 !important;
   overflow: visible !important;
   pointer-events: none;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
   animation: rpg-evolution-levee calc(2s * var(--rpg-anim-scale, 1)) cubic-bezier(.18, .8, .22, 1) both;
   will-change: translate, scale, filter;
 }
@@ -1371,7 +1374,7 @@
   place-items: center;
   overflow: visible;
   border-radius: inherit;
-  perspective: none;
+  perspective: 1100px;
   perspective-origin: 50% 50%;
   pointer-events: none;
 }
@@ -1399,7 +1402,7 @@
   inset: 0;
   display: block;
   border-radius: inherit;
-  transform-style: flat;
+  transform-style: preserve-3d;
   animation: rpg-evolution-rotation calc(2s * var(--rpg-anim-scale, 1)) cubic-bezier(.3, .7, .2, 1) both;
 }
 .rpg-card__evolution-face {
@@ -1410,8 +1413,8 @@
   border-radius: inherit;
   background: #09080a;
   box-shadow: 0 0 18px rgba(255, 208, 104, .55), inset 0 0 16px rgba(0, 0, 0, .45);
-  backface-visibility: visible;
-  -webkit-backface-visibility: visible;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 .rpg-card__evolution-face::after {
   content: '';
@@ -1429,8 +1432,8 @@
   height: 100%;
   object-fit: cover;
 }
-.rpg-card__evolution-face--verso { opacity: 0; animation: rpg-evolution-nouvelle-face calc(2s * var(--rpg-anim-scale, 1)) ease both; }
-.rpg-card__evolution-face--recto { animation: rpg-evolution-ancienne-face calc(2s * var(--rpg-anim-scale, 1)) ease both; }
+.rpg-card__evolution-face--verso { transform: rotateY(180deg); }
+.rpg-card__evolution-face--recto { transform: rotateY(0deg); }
 .rpg-card__evolution-fx > strong {
   position: relative;
   z-index: 4;
@@ -1507,9 +1510,9 @@
   78% { translate: 1px 0; }
 }
 @keyframes rpg-evolution-rotation {
-  0%, 18% { transform: rotateZ(0deg) scale(1); }
-  48% { transform: rotateZ(180deg) scale(1.04); }
-  62%, 100% { transform: rotateZ(360deg) scale(1); }
+  0%, 18% { transform: rotateY(0deg) scale(1); }
+  48% { transform: rotateY(90deg) scale(1.04); }
+  62%, 100% { transform: rotateY(180deg) scale(1); }
 }
 @keyframes rpg-evolution-ancienne-face {
   0%, 43% { opacity: 1; }
