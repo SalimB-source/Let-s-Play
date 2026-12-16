@@ -72,6 +72,7 @@ import { dailyStories as dailyStories20261101, dailyNewsListing as dailyNewsList
 import { dailyStories as dailyStories20261102, dailyNewsListing as dailyNewsListing20261102 } from '../src/news/daily/2026-11-02.js';
 // Éditions du 13, 14 et 15 décembre 2026 : leurs clés portent les pastilles des
 // cartes de hub, leurs entrées média et leurs vidéos officielles.
+import { dailyStories as dailyStories20261216, dailyNewsListing as dailyNewsListing20261216 } from '../src/news/daily/2026-12-16.js';
 import { dailyStories as dailyStories20261215, dailyNewsListing as dailyNewsListing20261215 } from '../src/news/daily/2026-12-15.js';
 import { dailyStories as dailyStories20261214, dailyNewsListing as dailyNewsListing20261214 } from '../src/news/daily/2026-12-14.js';
 import { dailyStories as dailyStories20261213, dailyNewsListing as dailyNewsListing20261213 } from '../src/news/daily/2026-12-13.js';
@@ -343,6 +344,7 @@ const read = (file) => readFileSync(path.join(root, file), 'utf8');
 // CurrentNews.jsx ; les cartes du hub donnent les routes réellement publiées
 // (dont la série animée Diablo, servie par le gabarit Blizzard).
 const allDailyStoryKeys = [
+  ...Object.keys(dailyStories20261216),
   ...Object.keys(dailyStories20261205), ...Object.keys(dailyStories20261204), ...Object.keys(dailyStories20261203),
   ...Object.keys(cultureTechStories20261029), ...Object.keys(gamingStories20261029), ...Object.keys(dailyStories20261018), ...Object.keys(dailyStories20261017),
   ...Object.keys(dailyStories20261016), ...Object.keys(dailyStories20261015),
@@ -351,6 +353,7 @@ const allDailyStoryKeys = [
   ...Object.keys(dailyStories20261213), ...Object.keys(dailyStories20261214), ...Object.keys(dailyStories20261215),
 ];
 const allDailyListings = [
+  ...dailyNewsListing20261216,
   ...dailyNewsListing20261205, ...dailyNewsListing20261204, ...dailyNewsListing20261203,
   ...cultureTechListing20261029, ...gamingListing20261029, ...dailyNewsListing20261018, ...dailyNewsListing20261017,
   ...dailyNewsListing20261016, ...dailyNewsListing20261015,

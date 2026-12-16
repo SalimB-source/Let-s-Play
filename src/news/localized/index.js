@@ -141,13 +141,17 @@ export function localizeStory(story, lang) {
   if (!story) return story;
   if (!lang || lang === SITE_LANG) return { ...story, translated: true, contentLang: SITE_LANG };
   const key = story.to || story.route || story.__key || (story.slug ? `/news/${story.slug}` : '');
-  const translation = getBodyTranslation(key, lang) || getListingTranslation(key, lang);
+  const bodyTranslation = getBodyTranslation(key, lang);
+  const listingTranslation = getListingTranslation(key, lang);
+  const translation = bodyTranslation || listingTranslation;
   if (!translation) return { ...story, translated: false, contentLang: SITE_LANG };
   return {
     ...story,
     ...merged(story, translation, LOCALIZED_FIELDS),
-    translated: true,
-    contentLang: lang,
+    // A translated card/dek is not a translated article: keep the notice and
+    // lang attribute truthful until the complete article body is available.
+    translated: Boolean(bodyTranslation),
+    contentLang: bodyTranslation ? lang : SITE_LANG,
   };
 }
 

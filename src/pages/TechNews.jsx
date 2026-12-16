@@ -1,4 +1,5 @@
-import { dailyNewsListing as news20261215, editionDate } from '../news/daily/2026-12-15';
+import { editionDate } from '../news/daily/2026-12-16';
+import { dailyNewsListing as news20261215 } from '../news/daily/2026-12-15';
 import { dailyNewsListing as news20261214 } from '../news/daily/2026-12-14';
 import { dailyNewsListing as news20261213 } from '../news/daily/2026-12-13';
 import { dailyNewsListing as news20261210 } from '../news/daily/2026-12-10';
