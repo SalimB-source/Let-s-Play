@@ -17,7 +17,7 @@ export default function RpgDecorAnime({ plateau, cote = 'entier' }) {
   const terrain = plateauParId(plateau);
   if (!decor || !terrain) return null;
   const particules = ['sable', 'neige', 'sables-magiques', 'cristal', 'caustiques'].includes(decor.type);
-  return <span className={`rpg-decor-anime rpg-decor-anime--${cote} rpg-decor-anime--${decor.type}`}
+  return <span className={`rpg-decor-anime rpg-decor-anime--${cote} rpg-decor-anime--${decor.type}${decor.soleil ? ' rpg-decor-anime--soleil' : ''}`}
     data-decor-anime={plateau} data-decor-type={decor.type} aria-hidden="true"
     style={{ '--decor-couleur': decor.couleur }}>
     <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" focusable="false">

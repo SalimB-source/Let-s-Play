@@ -364,7 +364,12 @@ const TABLE_RELIEFS = Object.freeze({
   'cour-de-l-empereur': [{kind:'rochers-relief',u:0.14,v:0.08,size:0.14,angle:0},{kind:'foret-sapins-3d',u:0.86,v:0.08,size:0.15,angle:0}],
   'necropole-des-dalles': [{kind:'dunes-relief',u:0.16,v:0.08,size:0.18,angle:0},{kind:'dunes-relief',u:0.84,v:0.08,size:0.18,angle:0},{kind:'colonnes-relief',u:0.5,v:0.94,size:0.13,angle:0}],
   'palais-du-pharaon': [{kind:'colonnes-relief',u:0.1,v:0.1,size:0.19,angle:0},{kind:'colonnes-relief',u:0.9,v:0.1,size:0.19,angle:0}],
-  'navire-pirate': [{kind:'remparts-relief',u:0.5,v:0.035,size:0.2,angle:0},{kind:'remparts-relief',u:0.5,v:0.965,size:0.2,angle:180}],
+  'navire-pirate': [
+    {kind:'navire-pirate-3d',u:0.08,v:0.5,size:0.22,angle:0},
+    {kind:'navire-pirate-3d',u:0.92,v:0.5,size:0.22,angle:180},
+    {kind:'remparts-relief',u:0.5,v:0.035,size:0.19,angle:0},
+    {kind:'remparts-relief',u:0.5,v:0.965,size:0.19,angle:180},
+  ],
   'cercle-des-corbeaux': [{kind:'foret-sapins-3d',u:0.16,v:0.08,size:0.19,angle:0},{kind:'foret-sapins-3d',u:0.84,v:0.08,size:0.19,angle:0}],
   'sablier-renverse': [{kind:'cristaux-relief',u:0.14,v:0.08,size:0.16,angle:0},{kind:'cristaux-relief',u:0.86,v:0.08,size:0.16,angle:0}],
   'fosse-de-l-oubliee': [{kind:'rochers-relief',u:0.14,v:0.08,size:0.17,angle:0},{kind:'colonnes-relief',u:0.86,v:0.08,size:0.16,angle:0}],
