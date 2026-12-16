@@ -138,10 +138,12 @@ const TABLE_SCENE_THEMES = {
   }),
   // Tipasa : brise marine, pierre claire, nuages rapides.
   'ruines-de-tipaza': theme({
-    key: '#fff6e4', keyIntensity: 0.5, keyDirection: [-0.6, 0.7, 1], relief: 1.7, roughness: 0.88,
-    // La nouvelle mosaïque est peinte en entier : aucun objet de l’ancienne image ne doit y être superposé.
-    particles: motes({ count: 44, color: '#f1ead8', size: 0.026, opacity: 0.45, vx: 0.14, vy: 0.04, sway: 0.12, swayHz: 0.3 }),
-    overlay: { kind: 'ombre', color: '#26333a', opacity: 0.15, speed: 0.014, scale: 1.8 },
+    key: '#fff6e4', keyIntensity: 0.56, keyDirection: [-0.6, 0.7, 1], relief: 1.9, roughness: 0.88,
+    // Angle rasant pour rendre le volume des colonnes et l'épaisseur du plateau lisibles.
+    cameraTilt: -3.8, boardThickness: true,
+    particles: motes({ count: 52, color: '#f1ead8', size: 0.026, opacity: 0.48, vx: 0.14, vy: 0.04, sway: 0.12, swayHz: 0.3 }),
+    // Pas de calque de nuages sur cette peinture : il créait une bande mobile trop fine.
+    overlay: null,
   }),
   // Le village viking : vu strictement de dessus, place élargie, sous la neige qui tombe, la grande
   // place dégagée au milieu et les deux braseros enflammés en bas à droite.
@@ -361,10 +363,10 @@ const TABLE_RELIEFS = Object.freeze({
   ],
   'champ-de-bataille-viking': [{kind:'chaine-montagne',u:0.5,v:0.04,size:0.23,angle:0},{kind:'rochers-relief',u:0.16,v:0.08,size:0.15,angle:0},{kind:'rochers-relief',u:0.84,v:0.08,size:0.15,angle:0}],
   'ruines-de-tipaza': [
-    {kind:'tipaza-ruines-romaines-3d',u:0.075,v:0.12,size:0.16,angle:0},
-    {kind:'tipaza-ruines-romaines-3d',u:0.925,v:0.12,size:0.16,angle:180},
-    {kind:'tipaza-ruines-romaines-3d',u:0.075,v:0.86,size:0.13,angle:12},
-    {kind:'tipaza-ruines-romaines-3d',u:0.925,v:0.86,size:0.13,angle:348},
+    {kind:'tipaza-ruines-romaines-3d',u:0.075,v:0.12,size:0.25,angle:0},
+    {kind:'tipaza-ruines-romaines-3d',u:0.925,v:0.12,size:0.25,angle:180},
+    {kind:'tipaza-ruines-romaines-3d',u:0.075,v:0.86,size:0.21,angle:12},
+    {kind:'tipaza-ruines-romaines-3d',u:0.925,v:0.86,size:0.21,angle:348},
   ],
   'cour-de-l-empereur': [{kind:'rochers-relief',u:0.14,v:0.08,size:0.14,angle:0},{kind:'foret-sapins-3d',u:0.86,v:0.08,size:0.15,angle:0}],
   'necropole-des-dalles': [{kind:'dunes-relief',u:0.16,v:0.08,size:0.18,angle:0},{kind:'dunes-relief',u:0.84,v:0.08,size:0.18,angle:0},{kind:'colonnes-relief',u:0.5,v:0.94,size:0.13,angle:0}],
