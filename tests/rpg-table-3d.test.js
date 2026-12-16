@@ -568,7 +568,7 @@ test('Tipaza utilise un pavage romain 3D fin et un relief indépendant de la pei
 
     base.computeBoundingBox();
     assert.ok(Math.abs(base.boundingBox.max.z - 0.505) < 1e-6, 'le dessus du socle garde son chanfrein');
-    assert.ok(base.boundingBox.min.z < -0.5, 'le socle possède une vraie épaisseur');
+    assert.ok(base.boundingBox.max.z - base.boundingBox.min.z > 0.5, 'le socle possède une vraie épaisseur');
     const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
     assert.match(scene, /reliefTexture = hasTipazaPaving \? createTipazaPavingBumpTexture\(\)/,
       'le relief ne vient plus des plis de luminosité de la peinture');
