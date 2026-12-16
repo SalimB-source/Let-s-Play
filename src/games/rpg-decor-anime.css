@@ -73,3 +73,24 @@
 /* Le fond statique reste visible ; aucun flash ni mouvement imposé. */
 .rpg-battle.is-reduced .rpg-decor-anime { display: none; }
 @media (prefers-reduced-motion: reduce) { .rpg-decor-anime { display: none; } }
+
+/* Autels runiques du Village Viking : petits socles de bois et pierre,
+   avec une sphère de cristal froide, aux deux bords du décor. */
+.rpg-viking-altar { filter: drop-shadow(0 3px 5px rgb(0 0 0 / .55)); }
+.rpg-viking-altar__aura {
+  opacity: .55;
+  animation: rpg-viking-aura calc(3.8s * var(--rpg-anim-scale, 1)) ease-in-out infinite alternate;
+}
+.rpg-viking-altar__crystal {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rpg-viking-crystal calc(3.2s * var(--rpg-anim-scale, 1)) ease-in-out infinite alternate;
+}
+@keyframes rpg-viking-aura {
+  from { opacity: .24; transform: scale(.88); }
+  to { opacity: .62; transform: scale(1.12); }
+}
+@keyframes rpg-viking-crystal {
+  from { filter: brightness(.9); }
+  to { filter: brightness(1.22); }
+}
