@@ -1128,6 +1128,9 @@ function buildVikingHouse(env, { jarl = false } = {}) {
     group.add(puff);
     smoke.push(puff);
   }
+  // La halle possède un socle plus large dont le volume descend de 0,065 sous le plan de pose.
+  // Relever uniquement ce groupe garde les maisons longues au niveau du plateau.
+  if (jarl) group.position.z += 0.065;
   group.userData = { kind: jarl ? 'halle-jarl-3d' : 'maison-longue-viking-3d', extent: length + 0.38, smoke };
   return group;
 }
