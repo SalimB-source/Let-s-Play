@@ -41,6 +41,9 @@ test('la montée affiche l’ancienne peinture au recto et la nouvelle au verso 
       const css = await readFile(new URL('../src/games/rpg-battle.css', import.meta.url), 'utf8');
       assert.match(css, /@keyframes rpg-evolution-levee[\s\S]*?translate: 0 -78px 180px/);
       assert.match(css, /@keyframes rpg-evolution-rotation[\s\S]*?rotateY\(180deg\)/);
+      assert.match(css, /0%, 34% \{ transform: rotateY\(0deg\) scale\(1\); \}/, 'l’ancienne illustration reste face visible pendant la montée');
+      assert.match(css, /50% \{ transform: rotateY\(90deg\) scale\(1\.04\); \}/, 'la rotation démarre après la montée');
+      assert.match(css, /66%, 100% \{ transform: rotateY\(180deg\) scale\(1\); \}/, 'la nouvelle illustration apparaît avant la redescente');
       assert.match(css, /\.rpg-card__evolution-face--verso \{ transform: rotateY\(180deg\); \}/);
       assert.match(css, /backdrop-filter: blur\(2\.2px\)/);
       assert.match(css, /backface-visibility: hidden/);
