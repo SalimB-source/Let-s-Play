@@ -1,72 +1,13 @@
-/* Service worker — précache tous les assets publics à l'installation.
- * Le manifeste `precache-assets.json` est généré au build (vite.config.js)
- * et liste chaque fichier de public/. */
-const CACHE_VERSION = 'lp-precache-v2';
+/* Service worker léger.
+ * Les ressources sont mises en cache à leur première utilisation. Éviter un
+ * précache global pendant activate : le dossier public dépasse 300 Mo et
+ * retarde la prise de contrôle de la WebView Android.
+ * Le build injecte son identifiant dans CACHE_VERSION depuis vite.config.js. */
+const CACHE_VERSION = 'lp-precache-v1';
 const CACHE_NAME = `${CACHE_VERSION}`;
 
 function scopeUrl(path = '') {
   return new URL(path, self.registration.scope).toString();
-}
-
-async function broadcast(message) {
-  const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-  for (const client of clients) client.postMessage(message);
-}
-
-async function precacheAll() {
-  const manifestUrl = scopeUrl('precache-assets.json');
-  let assets = [];
-  try {
-    const res = await fetch(manifestUrl, { cache: 'no-store' });
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data)) assets = data;
-      else if (Array.isArray(data.assets)) assets = data.assets;
-    }
-  } catch (_) {
-    // pas de manifeste : on met quand même la coquille en cache
-  }
-
-  // Coquille + manifeste lui-même.
-  const shell = [
-    scopeUrl(''),
-    scopeUrl('index.html'),
-    scopeUrl('manifest.webmanifest'),
-    manifestUrl,
-  ];
-
-  const urls = Array.from(new Set([...shell, ...assets.map((p) => scopeUrl(p))]));
-  const total = urls.length;
-  let done = 0;
-  let failed = 0;
-
-  const cache = await caches.open(CACHE_NAME);
-  await broadcast({ type: 'PRECACHE_START', total });
-
-  // Téléchargement par lots pour ne pas saturer le réseau.
-  const BATCH = 6;
-  for (let i = 0; i < urls.length; i += BATCH) {
-    const batch = urls.slice(i, i + BATCH);
-    await Promise.all(batch.map(async (url) => {
-      try {
-        // Requête explicite (pas de query) ; on met en cache la réponse.
-        const req = new Request(url, { cache: 'no-cache' });
-        const res = await fetch(req);
-        if (res && (res.ok || res.type === 'opaque')) {
-          await cache.put(req, res.clone());
-        } else {
-          failed += 1;
-        }
-      } catch (_) {
-        failed += 1;
-      } finally {
-        done += 1;
-      }
-    }));
-    await broadcast({ type: 'PRECACHE_PROGRESS', done, total, failed });
-  }
-
-  await broadcast({ type: 'PRECACHE_DONE', done, total, failed });
 }
 
 async function handleRangeRequest(req) {
@@ -111,14 +52,12 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
+  // Activation courte : aucune opération réseau ni téléchargement massif ici.
+  // La WebView peut reprendre les requêtes dès que l'ancien cache est nettoyé.
   event.waitUntil((async () => {
     await self.clients.claim();
-    try {
-      await precacheAll();
-    } finally {
-      const keys = await caches.keys();
-      await Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)));
-    }
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)));
   })());
 });
 
