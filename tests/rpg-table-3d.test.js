@@ -14,7 +14,7 @@ import {
   writeRpgTable3dPref,
 } from '../src/games/rpgTableSceneThemes.js';
 import { existsSync, readFileSync } from 'node:fs';
-import { abyssTerrainHeightAt, buildAbyssTerrainGeometry, buildVikingTerrainGeometry, buildTableGeometry, coverTransform, rimHeight, tableCameraPosition, tableObjectTransform, tileableNoise } from '../src/games/rpgTableScene.js';
+import { abyssTerrainHeightAt, buildAbyssTerrainGeometry, buildVikingTerrainGeometry, buildTableGeometry, buildTableBaseGeometry, buildTipazaPavingGeometry, coverTransform, rimHeight, tableCameraPosition, tableObjectTransform, tileableNoise } from '../src/games/rpgTableScene.js';
 import { RPG_TABLE_OBJECT_KINDS, createTableObject, disposeTableObject, updateTableObject } from '../src/games/rpgTableObjects.js';
 import { tablePlaqueFile } from '../src/games/rpgTableSceneThemes.js';
 
@@ -546,10 +546,46 @@ test('un objet reste collé à son emplacement peint, à toutes les tailles d\'�
   assert.ok(place(16 / 9, bowl).result.x > 0 && place(16 / 9, bowl).result.y < 0);
 });
 
+test('Tipaza utilise un pavage romain 3D fin et un relief indépendant de la peinture', () => {
+  const width = 10, height = 6;
+  const paving = buildTipazaPavingGeometry(width, height);
+  const base = buildTableBaseGeometry(width, height);
+  try {
+    const positions = paving.attributes.position;
+    let centreMin = Infinity, centreMax = -Infinity;
+    for (let i = 0; i < positions.count; i += 1) {
+      const x = positions.getX(i), y = positions.getY(i), z = positions.getZ(i);
+      assert.ok(Number.isFinite(z), 'chaque dalle garde une hauteur valide');
+      if (Math.abs(x) < width * 0.3 && Math.abs(y) < height * 0.3) {
+        centreMin = Math.min(centreMin, z);
+        centreMax = Math.max(centreMax, z);
+      }
+    }
+    assert.ok(positions.count > 10000, 'le pavage a assez de subdivisions pour ses joints');
+    assert.ok(paving.attributes.normal.array.every(Number.isFinite), 'les dalles réagissent à la lumière');
+    assert.ok(centreMax - centreMin > 0.005, 'les dalles ont un léger relief réel');
+    assert.ok(centreMax - centreMin < 0.04, 'la zone de pose des cartes reste presque plane');
+
+    base.computeBoundingBox();
+    assert.ok(Math.abs(base.boundingBox.max.z - 0.505) < 1e-6, 'le dessus du socle garde son chanfrein');
+    assert.ok(base.boundingBox.max.z - base.boundingBox.min.z > 0.5, 'le socle possède une vraie épaisseur');
+    const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
+    assert.match(scene, /reliefTexture = hasTipazaPaving \? createTipazaPavingBumpTexture\(\)/,
+      'le relief ne vient plus des plis de luminosité de la peinture');
+    assert.match(scene, /bumpScale: hasTipazaPaving \? 0\.035/,
+      'la hauteur de texture reste douce');
+    assert.match(scene, /table\.geometry = hasTipazaPaving \? buildTipazaPavingGeometry/,
+      'le pavage est un vrai maillage Three.js');
+  } finally {
+    paving.dispose();
+    base.dispose();
+  }
+});
+
 test('les Ruines de Tipaza utilisent la nouvelle peinture en 2D et en 3D', () => {
   const plateau = plateauParId('ruines-de-tipaza');
   const theme = tableSceneTheme(plateau.id);
-  assert.equal(plateau.fichier, 'plateau-ruines-de-tipaza-4k-v2.jpg');
+  assert.equal(plateau.fichier, 'plateau-ruines-de-tipaza-4k-v3.webp');
   assert.ok(existsSync(new URL(`../public/${plateau.fichier}`, import.meta.url)));
   assert.deepEqual(theme.objets, [], 'aucun objet de l’ancienne peinture ne flotte sur la nouvelle');
   assert.equal(theme.plaque, null);

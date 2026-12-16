@@ -14,7 +14,7 @@ Les images générées en **1264 × 848** sont **agrandies en 3840 × 2560** (re
 | Place du Souk | `plateau-place-du-souk-4k-v2.jpg` — poussière dorée |
 | Village Viking | `plateau-village-viking-4k-v3.jpg` — neige et deux petits braseros |
 | Champ de bataille viking | `plateau-champ-de-bataille-viking-4k-v2.jpg` — neige, plumes et braises existantes, sans flammes |
-| Ruines de Tipaza | `plateau-ruines-de-tipaza-4k-v2.jpg` — eau de la bande maritime basse |
+| Ruines de Tipaza | `plateau-ruines-de-tipaza-4k-v3.webp` — dalles romaines, pavage 3D fin et mer en bordure |
 | Palais du Pharaon | `plateau-palais-du-pharaon-4k-v2.jpg` — flammes des deux braseros |
 | Navire Pirate | `plateau-navire-pirate-4k-v2.jpg` — eau en haut et en bas, pont fixe |
 | Cercle des corbeaux | `plateau-cercle-des-corbeaux-4k-v2.jpg` — neige, brasero éteint |
