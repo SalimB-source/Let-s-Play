@@ -5311,7 +5311,7 @@ function resoudrePlacementRetour(duel, cote, attente, index) {
   } else {
     journaliserArriveeCreature(duel, cote, entite, p.type ?? 'retour', p.exilEntityId);
     if (p.tenacite) journaliserAnimationCombat(duel, { type: 'retour-tenacite', cote, entiteId: entite.id });
-    duel.log.push(`${entite.name} revient en jeu sur la case choisie.`);
+    duel.log.push(`${entite.name} revient automatiquement sur une case libre.`);
     const decksAvant = duel.moba && p.type === 'retour-exil'
       ? ['joueur', 'sorcier'].map(side => duel[side].deck.length) : null;
     if (!preparerArriveeDeRetour(duel, cote, carte, entite)) appliquerArriveeDeRetour(duel, cote, carte, entite);
