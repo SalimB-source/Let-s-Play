@@ -603,7 +603,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     if (tableBase) {
       tableBase.geometry.dispose();
       tableBase.geometry = buildTableBaseGeometry(width, height);
-      tableBase.position.set(0, 0, -0.29);
+      tableBase.position.set(0, 0, -0.42);
     }
     if (hasTerrainRelief) {
       scene.remove(abyssFormations);
@@ -746,7 +746,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
           buildTableBaseGeometry(1, 1),
           new THREE.MeshStandardMaterial({ color: '#8d7960', roughness: 0.94, metalness: 0.02 }),
         );
-        tableBase.position.z = -0.29;
+        tableBase.position.z = -0.42;
         tableBase.castShadow = true;
         tableBase.receiveShadow = true;
         scene.add(tableBase);
