@@ -1463,13 +1463,48 @@
 .rpg-card__evolution-fx > i:nth-of-type(3) { --rpg-evolution-angle: 180deg; animation-delay: 90ms; }
 .rpg-card__evolution-fx > i:nth-of-type(4) { --rpg-evolution-angle: 270deg; animation-delay: 135ms; }
 @keyframes rpg-evolution-levee {
-  0%, 100% { translate: 0 0; scale: 1; filter: none; }
-  8% { translate: 0 3px; scale: .98; }
-  20% { translate: 0 -50px; scale: 1.12; filter: drop-shadow(0 30px 22px rgba(0, 0, 0, .58)) drop-shadow(0 0 18px rgba(255, 208, 104, .75)); }
-  74% { translate: 0 -50px; scale: 1.12; filter: drop-shadow(0 30px 22px rgba(0, 0, 0, .58)) drop-shadow(0 0 18px rgba(255, 208, 104, .75)); }
-  86% { translate: 0 -40px; scale: 1.09; }
-  88% { translate: 0 2px; scale: .98; }
-  94% { translate: 0 -3px; scale: 1.015; }
+  0%, 100% { translate: 0 0 0; scale: 1; filter: none; }
+  8% { translate: 0 4px 0; scale: .97; }
+  20% { translate: 0 -78px 180px; scale: 1.62; filter: drop-shadow(0 42px 30px rgba(0, 0, 0, .68)) drop-shadow(0 0 28px rgba(255, 208, 104, .9)); }
+  72% { translate: 0 -78px 180px; scale: 1.62; filter: drop-shadow(0 42px 30px rgba(0, 0, 0, .68)) drop-shadow(0 0 28px rgba(255, 208, 104, .9)); }
+  82% { translate: 0 -70px 140px; scale: 1.52; }
+  88% { translate: 0 7px 0; scale: .94; filter: drop-shadow(0 0 30px rgba(255, 222, 143, .95)) brightness(1.45); }
+  93% { translate: 0 -5px 24px; scale: 1.035; filter: drop-shadow(0 0 18px rgba(255, 208, 104, .8)); }
+}
+/* La carte passe au premier plan. Le reste du plateau perd légèrement sa netteté,
+   puis encaisse le choc au moment où la carte revient sur son emplacement. */
+.card-table:has(.rpg-card.fx-evolution) {
+  perspective: 1100px;
+  animation: rpg-evolution-plateau-impact calc(360ms * var(--rpg-anim-scale, 1)) ease-out calc(1.76s * var(--rpg-anim-scale, 1)) both;
+}
+.card-table:has(.rpg-card.fx-evolution)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  background: rgba(5, 8, 14, .12);
+  backdrop-filter: blur(2.2px);
+  -webkit-backdrop-filter: blur(2.2px);
+}
+.card-row:has(.rpg-card.fx-evolution) {
+  z-index: 101;
+  transform-style: preserve-3d;
+}
+.card-row:has(.rpg-card.fx-evolution) > :not(:has(.rpg-card.fx-evolution)) {
+  filter: blur(2px);
+  opacity: .72;
+}
+.rpg-card.fx-evolution {
+  transform-style: preserve-3d;
+  transform-origin: 50% 50%;
+}
+@keyframes rpg-evolution-plateau-impact {
+  0%, 100% { translate: 0 0; }
+  18% { translate: -3px 1px; }
+  38% { translate: 3px -1px; }
+  58% { translate: -2px 1px; }
+  78% { translate: 1px 0; }
 }
 @keyframes rpg-evolution-rotation {
   0%, 18% { transform: rotateZ(0deg) scale(1); }
