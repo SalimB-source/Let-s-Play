@@ -72,6 +72,9 @@ jobs:
       - name: Le routage du site
         run: npm run check:vercel
 
+      - name: Le démarrage du service worker
+        run: npm run check:sw-startup
+
       - name: La mise à jour au lancement
         run: npm run check:maj-version
 
