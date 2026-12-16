@@ -48,7 +48,7 @@ const EXIT_FALLBACK_MS = 1000;
  * jusqu'à `fullscreenchange` (ou `EXIT_FALLBACK_MS`) ; pendant ce court délai
  * `enter()` est ignoré (F pressée deux fois de suite).
  */
-export default function useGameFullscreen(targetRef, { onNativeExit } = {}) {
+export default function useGameFullscreen(targetRef, { onNativeExit, onNativeEnter } = {}) {
   const [active, setActive] = useState(false);
   // `activeRef` : le plein écran est voulu (la logique). `active` : la mise en page
   // plein écran est posée (l'affichage) — elle garde un instant de retard à la sortie.
@@ -56,7 +56,9 @@ export default function useGameFullscreen(targetRef, { onNativeExit } = {}) {
   const pinnedRef = useRef(false);
   const exitTimerRef = useRef(0);
   const onNativeExitRef = useRef(onNativeExit);
+  const onNativeEnterRef = useRef(onNativeEnter);
   onNativeExitRef.current = onNativeExit;
+  onNativeEnterRef.current = onNativeEnter;
 
   // La sortie est terminée : la page reprend sa mise en page et son défilement.
   const settle = useCallback(() => {
@@ -88,7 +90,8 @@ export default function useGameFullscreen(targetRef, { onNativeExit } = {}) {
       // geste du joueur passe ici et demande le vrai plein écran. On n'insiste
       // pas pendant une sortie en cours.
       if (native && !nativeFullscreenElement() && !exitTimerRef.current) {
-        requestNativeFullscreen(target).then(() => {
+        requestNativeFullscreen(target).then((opened) => {
+          if (opened) onNativeEnterRef.current?.();
           if (!activeRef.current) exitNativeFullscreen();
         });
       }
@@ -104,7 +107,8 @@ export default function useGameFullscreen(targetRef, { onNativeExit } = {}) {
     // `native: false` saute la demande (montage de la page, hors de tout geste :
     // le navigateur la refuserait) — elle partira au premier geste.
     if (native) {
-      requestNativeFullscreen(target).then(() => {
+      requestNativeFullscreen(target).then((opened) => {
+        if (opened) onNativeEnterRef.current?.();
         // Refermé avant que le navigateur ait répondu (double clic) : sans cette
         // reprise, la page resterait en plein écran natif avec la mise en page
         // fenêtrée.
