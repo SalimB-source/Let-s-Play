@@ -55,6 +55,8 @@ test('chaque autre plateau reçoit une animation appropriée, sans doubler le Ja
   assert.equal(RPG_DECORS_ANIMES['cercle-des-corbeaux'].foyers, undefined, 'son brasero reste éteint');
   const decorCss = readFileSync(new URL('../src/games/rpg-decor-anime.css', import.meta.url), 'utf8');
   assert.match(decorCss, /rpg-decor-anime--soleil::before/);
+  assert.match(decorCss, /\.rpg-decor-anime\s*\{[\s\S]*?z-index:\s*0;/, 'calque visible au-dessus du fond du plateau');
+  assert.match(decorCss, /rpg-decor-anime--soleil::before,[\s\S]*?z-index:\s*1;/, 'rayons au-dessus de la peinture');
   assert.match(decorCss, /rpg-decor-anime--soleil::after/);
   assert.match(decorCss, /rpg-tipaza-soleil 100s linear infinite/);
   assert.match(decorCss, /rpg-tipaza-ombres 100s linear infinite/);
