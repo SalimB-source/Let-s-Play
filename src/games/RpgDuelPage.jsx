@@ -11663,14 +11663,33 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     animerEntites(renforcees.filter((id) => !entitesEvoluees.has(id)), 'glow', 1100, statsAugmentees);
     if (!mouvementReduit) {
       const detailsEvolution = Object.fromEntries(evoluees.map((evolution) => [evolution.entityId, evolution]));
-      animerEntites(
-        evoluees.map((evolution) => evolution.entityId),
-        'evolution',
-        dureeAnimation(2000),
-        statsAugmentees,
-        [],
-        detailsEvolution,
+      // Une seule montée à la fois. L'ordre suit la position réelle des cartes
+      // sur la table, de gauche à droite, même si le moteur renvoie les entités
+      // dans un ordre différent.
+      const positions = new Map(
+        [...(document.querySelectorAll('[data-entity-id]') ?? [])].map((element) => [
+          element.dataset.entityId,
+          element.getBoundingClientRect().left,
+        ]),
       );
+      const ordreEvolution = [...evoluees].sort((a, b) =>
+        (positions.get(String(a.entityId)) ?? Number.MAX_SAFE_INTEGER)
+        - (positions.get(String(b.entityId)) ?? Number.MAX_SAFE_INTEGER),
+      );
+      const duree = dureeAnimation(2000);
+      const intervalle = duree + 180;
+      ordreEvolution.forEach((evolution, index) => {
+        programmerNettoyageVisuel(() => {
+          animerEntites(
+            [evolution.entityId],
+            'evolution',
+            duree,
+            statsAugmentees,
+            [],
+            { [evolution.entityId]: detailsEvolution[evolution.entityId] },
+          );
+        }, index * intervalle);
+      });
     }
   };
 
