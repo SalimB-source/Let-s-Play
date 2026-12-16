@@ -3409,6 +3409,22 @@ export function TableCard({
 
   // L’empreinte large réserve plusieurs cases, mais conserve la face normale.
   const artTable = cardArtSurTable(entite, 1).src;
+
+  // Précharger les peintures des niveaux suivants dès que la créature arrive
+  // sur le plateau. L’illustration est ainsi décodée avant le rituel.
+  useEffect(() => {
+    if (!carte?.evolution?.niveaux?.length || typeof Image === 'undefined') return undefined;
+    const images = [];
+    for (let niveau = 2; niveau <= carte.evolution.niveaux.length; niveau += 1) {
+      const src = cardArtEntite({ ...entite, niveauEvolution: niveau, furieDeclenchee: false });
+      if (!src) continue;
+      const image = new Image();
+      image.decoding = 'async';
+      image.src = src;
+      images.push(image);
+    }
+    return () => { images.length = 0; };
+  }, [carte?.id, entite.carteId]);
   const carteRendue = (
     <button
       ref={cardRef}
