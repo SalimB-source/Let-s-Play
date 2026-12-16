@@ -360,7 +360,12 @@ const TABLE_RELIEFS = Object.freeze({
     {kind:'rocher',u:0.935,v:0.66,size:0.075,angle:12},
   ],
   'champ-de-bataille-viking': [{kind:'chaine-montagne',u:0.5,v:0.04,size:0.23,angle:0},{kind:'rochers-relief',u:0.16,v:0.08,size:0.15,angle:0},{kind:'rochers-relief',u:0.84,v:0.08,size:0.15,angle:0}],
-  'ruines-de-tipaza': [{kind:'ruines-relief',u:0.14,v:0.08,size:0.2,angle:0},{kind:'colonnes-relief',u:0.86,v:0.08,size:0.18,angle:0}],
+  'ruines-de-tipaza': [
+    {kind:'tipaza-ruines-romaines-3d',u:0.075,v:0.12,size:0.16,angle:0},
+    {kind:'tipaza-ruines-romaines-3d',u:0.925,v:0.12,size:0.16,angle:180},
+    {kind:'tipaza-ruines-romaines-3d',u:0.075,v:0.86,size:0.13,angle:12},
+    {kind:'tipaza-ruines-romaines-3d',u:0.925,v:0.86,size:0.13,angle:348},
+  ],
   'cour-de-l-empereur': [{kind:'rochers-relief',u:0.14,v:0.08,size:0.14,angle:0},{kind:'foret-sapins-3d',u:0.86,v:0.08,size:0.15,angle:0}],
   'necropole-des-dalles': [{kind:'dunes-relief',u:0.16,v:0.08,size:0.18,angle:0},{kind:'dunes-relief',u:0.84,v:0.08,size:0.18,angle:0},{kind:'colonnes-relief',u:0.5,v:0.94,size:0.13,angle:0}],
   'palais-du-pharaon': [{kind:'colonnes-relief',u:0.1,v:0.1,size:0.19,angle:0},{kind:'colonnes-relief',u:0.9,v:0.1,size:0.19,angle:0}],
