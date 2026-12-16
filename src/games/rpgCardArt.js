@@ -14,6 +14,45 @@ import { alternativeDeCarte, illustrationAlternativeUrl } from './rpgCardArtAlte
 
 const CARD_ART_BASE_URL = import.meta.env?.BASE_URL ?? '/';
 
+// Faces d'évolution livrées en WebP haute définition.
+// Ces clés correspondent aux fichiers placés dans public/cards/.
+const CARD_ART_WEBP = new Set([
+  'aksil-le-rempart-des-ergs',
+  'aksil-le-rempart-des-ergs-niveau-2',
+  'aksil-le-rempart-des-ergs-niveau-3',
+  'feriel',
+  'feriel-niveau-2',
+  'feriel-niveau-3',
+  'haldor-elu-des-tempetes',
+  'haldor-elu-des-tempetes-furie',
+  'haldor-elu-des-tempetes-niveau-2',
+  'haldor-elu-des-tempetes-niveau-2-furie',
+  'haldor-elu-des-tempetes-niveau-3',
+  'haldor-elu-des-tempetes-niveau-3-furie',
+  'le-ninja-de-la-vengeance',
+  'le-ninja-de-la-vengeance-niveau-2',
+  'le-ninja-de-la-vengeance-niveau-3',
+  'mousse-des-galiotes',
+  'mousse-des-galiotes-niveau-2',
+  'mousse-des-galiotes-niveau-3',
+  'ounes-le-berger-des-ames',
+  'ounes-le-berger-des-ames-niveau-2',
+  'ounes-le-berger-des-ames-niveau-3',
+  'rempart-des-sables-eternels',
+  'rempart-des-sables-eternels-niveau-1',
+  'rempart-des-sables-eternels-niveau-2',
+  'salem',
+  'salem-niveau-1',
+  'salem-niveau-2',
+  'sentinelle-des-sables',
+  'sentinelle-des-sables-niveau-2',
+  'sentinelle-des-sables-niveau-3',
+  'tarek',
+  'tarek-niveau-1',
+  'tarek-niveau-2',
+]);
+const CARD_ART_WEBP_VERSION = 'evolutions-4k-2026-12';
+
 /**
  * La géométrie **livrée** des peintures : 768 × 960, le 4:5 exact du cadre
  * affiché.
@@ -531,6 +570,9 @@ export const cardArt = (id) => {
   const alternative = ILLUSTRATIONS_AFFICHEES.get(artId);
   if (alternative) return illustrationAlternativeUrl(alternative);
   const carte = cardById(artId);
+  if (CARD_ART_WEBP.has(artId)) {
+    return `${CARD_ART_BASE_URL}cards/${artId}.webp?v=${CARD_ART_WEBP_VERSION}`;
+  }
   const revision = CARD_ART_CACHE_VERSIONS[artId]
     ?? (carte?.set === RPG_TOUR_OUBLIEE_SET_ID ? SET_TOUR_OUBLIEE_ART_VERSION : undefined);
   return `${CARD_ART_BASE_URL}cards/${artId}.jpg${revision ? `?v=${revision}` : ''}`;
@@ -566,6 +608,9 @@ export const cardArtEntite = (entite) => {
  */
 export const cardArtFurie = (id) => {
   const artId = `${cardArtId(id)}-furie`;
+  if (CARD_ART_WEBP.has(artId)) {
+    return `${CARD_ART_BASE_URL}cards/${artId}.webp?v=${CARD_ART_WEBP_VERSION}`;
+  }
   const revision = CARD_ART_CACHE_VERSIONS[artId];
   return `${CARD_ART_BASE_URL}cards/${artId}.jpg${revision ? `?v=${revision}` : ''}`;
 };
