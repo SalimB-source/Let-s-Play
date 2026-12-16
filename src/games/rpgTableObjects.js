@@ -1172,9 +1172,9 @@ function buildPirateRail(env) {
   for (const y of [-0.68, 0.68]) {
     add(new THREE.BoxGeometry(0.42, 0.52, 0.16), wood, 0, y, 0.12, 'affut-canon');
     const barrel = add(new THREE.CylinderGeometry(0.105, 0.13, 0.72, 16, 1), iron, 0, y, 0.29, 'canon');
-    barrel.rotation.x = Math.PI / 2;
+    barrel.rotation.z = Math.PI / 2;
     const muzzle = add(new THREE.TorusGeometry(0.105, 0.025, 8, 20), brass, 0, y - 0.36, 0.29, 'bouche-canon');
-    muzzle.rotation.x = Math.PI / 2;
+    muzzle.rotation.y = Math.PI / 2;
     for (const side of [-1, 1]) {
       const wheel = add(new THREE.CylinderGeometry(0.13, 0.13, 0.055, 16), woodLight, side * 0.22, y, 0.17, 'roue-affut');
       wheel.rotation.z = Math.PI / 2;
