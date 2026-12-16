@@ -11082,6 +11082,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         entityId: entite.id,
         faceAvantImpact: instantaneCarteOrbe(element, table),
         cardId: entite.carteId,
+        niveauEvolution: Number(entite.niveauEvolution) || 1,
         name: entite.name,
         isTerrain: entite.isTerrain,
         // Garder la face visible avant la mutation, y compris la Furie et
