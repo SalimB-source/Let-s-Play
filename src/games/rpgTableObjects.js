@@ -1205,10 +1205,13 @@ function buildTipazaRomanRuin(env) {
     return part;
   };
   const column = (x, y, height, broken = false) => {
-    add(new THREE.CylinderGeometry(0.19, 0.22, 0.13, 16), stoneShadow, x, y, 0.065, 'socle-colonne');
-    add(new THREE.CylinderGeometry(0.17, 0.19, 0.11, 16), stoneLight, x, y, 0.17, 'base-mouluree');
+    const plinth = add(new THREE.CylinderGeometry(0.19, 0.22, 0.13, 16), stoneShadow, x, y, 0.065, 'socle-colonne');
+    plinth.rotation.x = Math.PI / 2;
+    const base = add(new THREE.CylinderGeometry(0.17, 0.19, 0.11, 16), stoneLight, x, y, 0.17, 'base-mouluree');
+    base.rotation.x = Math.PI / 2;
     const shaftHeight = broken ? height * 0.62 : height;
-    add(new THREE.CylinderGeometry(0.125, 0.16, shaftHeight, 18, 1), stone, x, y, 0.22 + shaftHeight / 2, broken ? 'fut-brise' : 'fut-cannele');
+    const shaft = add(new THREE.CylinderGeometry(0.125, 0.16, shaftHeight, 18, 1), stone, x, y, 0.22 + shaftHeight / 2, broken ? 'fut-brise' : 'fut-cannele');
+    shaft.rotation.x = Math.PI / 2;
     // Cannelures verticales en relief, régulièrement espacées sur le fût.
     for (let flute = 0; flute < 12; flute += 1) {
       const angle = flute * Math.PI / 6;
@@ -1217,10 +1220,12 @@ function buildTipazaRomanRuin(env) {
       rib.rotation.z = angle;
     }
     const top = 0.22 + shaftHeight;
-    add(new THREE.CylinderGeometry(0.2, 0.16, 0.09, 16), stoneLight, x, y, top + 0.045, 'chapiteau-abac');
+    const capital = add(new THREE.CylinderGeometry(0.2, 0.16, 0.09, 16), stoneLight, x, y, top + 0.045, 'chapiteau-abac');
+    capital.rotation.x = Math.PI / 2;
     add(new THREE.BoxGeometry(0.43, 0.43, 0.1), stone, x, y, top + 0.13, 'chapiteau-dalle');
     if (broken) {
       const fracture = add(new THREE.CylinderGeometry(0.13, 0.16, 0.045, 7), stoneShadow, x, y, top + 0.185, 'cassure-fut');
+      fracture.rotation.x = Math.PI / 2;
       fracture.rotation.z = 0.12;
     }
   };
