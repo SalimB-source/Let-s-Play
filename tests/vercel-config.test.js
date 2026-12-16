@@ -18,7 +18,8 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const brut = fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8');
+const lire = (...segments) => fs.readFileSync(path.join(ROOT, ...segments), 'utf8');
+const brut = lire('vercel.json');
 const config = JSON.parse(brut);
 
 /** La source de la réécriture, telle que Vercel la compile. */
@@ -84,6 +85,35 @@ test('les en-têtes de sécurité sont complets et bien formés', () => {
   }
 });
 
+
+test('les branches de travail ne déclenchent pas de déploiement Vercel', () => {
+  // `git.deploymentEnabled` est lu par Vercel dans le commit construit :
+  // une branche qui correspond à une règle `false` ne crée aucun déploiement,
+  // ce qui évite de brûler le quota Hobby de 100 déploiements par jour.
+  // Vercel utilise la syntaxe minimatch : `*` ne traverse pas le `/`.
+  const regles = config.git?.deploymentEnabled;
+  assert.ok(regles && typeof regles === 'object' && !Array.isArray(regles), 'git.deploymentEnabled doit être un objet de motifs');
+  const mine = (motif, nom) => {
+    const source = motif.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*');
+    return new RegExp(`^${source}$`).test(nom);
+  };
+  const deploie = (nom) => {
+    let resultat = true; // toute branche non listée déploie par défaut
+    for (const [motif, autorise] of Object.entries(regles)) {
+      if (mine(motif, nom) && autorise === true) return true;
+    }
+    for (const [motif, autorise] of Object.entries(regles)) {
+      if (mine(motif, nom) && autorise === false) resultat = false;
+    }
+    return resultat;
+  };
+  for (const branche of ['feat/sites-legendaires-eveil-renforce', 'design/espacer-creatures-distance', 'ui/duel-pc', 'arena/258e9a5f-let-s-play', 'chore/disable-previews']) {
+    assert.equal(deploie(branche), false, `${branche} ne doit pas déclencher de preview`);
+  }
+  assert.equal(deploie('main'), true, 'main doit toujours déployer en production');
+  assert.equal(deploie('fix/double-import'), true, 'une branche non listée doit continuer à déployer');
+  assert.ok(!Object.hasOwn(regles, '*'), '« * » ne couvre pas les branches contenant un « / » ; utiliser un motif préfixe');
+});
 
 test('le service worker active rapidement sans précache massif', () => {
   const sw = lire('src', 'sw.js');
