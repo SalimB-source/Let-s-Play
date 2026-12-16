@@ -152,17 +152,17 @@ console.log('');
 console.log('7. La session Sablier verrouille le paysage sans bloquer les interactions');
 const session = lire('src/games/SessionSablier.jsx');
 assert.match(session, /createSessionSablier/, 'la route ne tient pas de session du Sablier');
-assert.match(session, /enter\\(\\{ fullscreen: false \\}\\)/, 'la route active la session sans plein écran forcé');
-assert.match(session, /return \\(\\) => s\\.leave\\(\\)/, 'la route referme la session en sortant');
+assert.match(session, /enter\(\{ fullscreen: false \}\)/, 'la route active la session sans plein écran forcé');
+assert.match(session, /return \(\) => s\.leave\(\)/, 'la route referme la session en sortant');
 assert.doesNotMatch(session, /rpg-orientation-portrait|createPortal|stopImmediatePropagation/,
   'aucun écran de blocage ne doit intercepter les interactions');
-assert.match(routeur, /import SessionSablier from '\\.\\/games\\/SessionSablier';/,
+assert.match(routeur, /import SessionSablier from '\.\/games\/SessionSablier';/,
   'SessionSablier doit être importé par le routeur');
 const moduleSession = lire('src/games/rpgSessionSablier.js');
-assert.match(moduleSession, /setPaysageSablier\\(actif\\)/, 'le pont Android verrouille le paysage');
-assert.match(moduleSession, /orientation\\?\\.lock\\?\\.\\('landscape'\\)/,
+assert.match(moduleSession, /setPaysageSablier\(actif\)/, 'le pont Android verrouille le paysage');
+assert.match(moduleSession, /orientation\?\.lock\?\.\('landscape'\)/,
   'le navigateur tente le paysage après le plein écran');
-assert.match(moduleSession, /orientation\\?\\.unlock\\?\\.\\(\\)/,
+assert.match(moduleSession, /orientation\?\.unlock\?\.\(\)/,
   'l’orientation est libérée à la sortie');
 assert.match(moduleSession, /setSablierActif/,
   'le pont Android désarme le tirer-pour-rafraîchir');
