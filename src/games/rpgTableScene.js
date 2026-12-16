@@ -618,7 +618,16 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     placeCamera(t);
     // Soleil : la direction de la lumière rasante dérive lentement.
     const direction = theme.keyDirection;
-    key.position.set(direction[0] * 10 + Math.sin(t * 0.045) * 1.6, direction[1] * 10 + Math.cos(t * 0.038) * 1.1, direction[2] * 10);
+    if (theme.sunOrbit) {
+      // Tipaza : le soleil tourne autour du plateau. La lumière reste assez
+      // haute pour conserver une lecture claire, tandis que les ombres des
+      // colonnes et des blocs se déplacent lentement sur les dalles.
+      const orbit = theme.sunOrbit;
+      const angle = orbit.phase + t * orbit.speed;
+      key.position.set(Math.cos(angle) * orbit.radius, Math.sin(angle) * orbit.radius, orbit.height);
+    } else {
+      key.position.set(direction[0] * 10 + Math.sin(t * 0.045) * 1.6, direction[1] * 10 + Math.cos(t * 0.038) * 1.1, direction[2] * 10);
+    }
     theme.lights.forEach((spec, index) => {
       const lamp = lights[index];
       if (!lamp) return;
