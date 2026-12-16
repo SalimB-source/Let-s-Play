@@ -3456,7 +3456,7 @@ export function TableCard({
         selected ? 'is-selected' : '',
         selectedBlocker ? 'is-blocker-selected' : '',
         blocking ? 'is-blocking' : '',
-        (entite.attaquee || entite.aActiveEffetCeTour || entite.defensePreparee) ? 'is-attacked' : '',
+        (entite.attaquee || entite.aActiveEffetCeTour || entite.defensePreparee) ? 'is-attacked is-action-effectuee' : '',
         declaredAttacker && !entite.attaquee && !entite.aActiveEffetCeTour ? 'is-declared-attacker' : '',
         !entite.defensePreparee && (pretAAgir ?? rpgPeutAttaquer(entite)) ? 'is-pret' : '',
         malInvocation ? 'is-summoning-sick' : '',
