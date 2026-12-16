@@ -86,12 +86,11 @@ de l’instantané (projectiles déjà joués et rectangles des avatars).
 
 ## Choix de case lors d’un retour ou d’une création de jeton
 
-En jeu sans terrains, le propriétaire choisit une **case libre légale** pour
-chaque créature réanimée depuis le cimetière, chaque retour d’exil temporaire,
-chaque retour programmé (dont Tenacité) et chaque jeton créé. Une réanimation
-proposant plusieurs cartes demande d’abord la carte, puis la case. Si une
-réanimation de Conquête a déjà fait choisir explicitement sa case au lancement,
-ce choix est conservé sans redemander la même décision.
+En jeu sans terrains, une créature réanimée depuis le cimetière, revenue d’exil
+temporaire ou revenue par un effet programmé (dont Ténacité) prend
+automatiquement la première case libre légale. Le joueur ne choisit plus sa
+case. Une réanimation proposant plusieurs cartes demande d’abord la créature,
+puis le moteur la place automatiquement. Les jetons gardent leur choix de case.
 
 Le panneau montre les cases occupées et les cases non autorisées. Le placement
 respecte la ligne imposée par la carte, son empreinte, les réservations et les
