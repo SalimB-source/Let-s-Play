@@ -203,7 +203,8 @@
      elles, gardent leur vraie grille tactique de quatre colonnes. */
   .rpg-battle[data-scene="duel"].rpg-battle--touch .card-row[data-lignes="true"],
   .rpg-battle[data-scene="duel"][data-mode-mana="essai"].rpg-battle--touch .card-row[data-lignes="true"] {
-    grid-template-columns: repeat(24, minmax(0, calc(var(--essai-colonne) / 6)));
+    --rpg-lignes-card-gap: clamp(8px, 1.8vw, 12px);
+    grid-template-columns: repeat(24, minmax(0, calc((var(--essai-colonne) + var(--rpg-lignes-card-gap)) / 6)));
     grid-template-rows: repeat(2, calc(var(--essai-colonne) * 1.25));
     /* Les 24 pas sont les sous-parties des cartes, pas 24 cases tactiques :
        garder ici la gouttière des quatre cases ajouterait 23 espaces au calcul
@@ -214,7 +215,7 @@
   }
   .rpg-battle[data-scene="duel"].rpg-battle--touch .card-row[data-lignes="true"] .rpg-creature-slots,
   .rpg-battle[data-scene="duel"][data-mode-mana="essai"].rpg-battle--touch .card-row[data-lignes="true"] .rpg-creature-slots {
-    grid-template-columns: repeat(4, var(--essai-colonne));
+    grid-template-columns: repeat(4, calc(var(--essai-colonne) + var(--rpg-lignes-card-gap)));
     grid-template-rows: repeat(2, calc(var(--essai-colonne) * 1.25));
     justify-content: center;
     justify-items: center;
