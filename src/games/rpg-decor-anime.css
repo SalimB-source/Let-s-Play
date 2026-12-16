@@ -19,6 +19,32 @@
 .rpg-decor-anime--caustiques { color: #a6fff3; }
 .rpg-decor-anime--aurore { color: #80efce; }
 .rpg-decor-anime--cristal { color: #affff1; }
+
+/* Tipaza : une lumière rasante parcourt les dalles en 100 secondes.
+   Les ombres suivent en sens inverse, comme celles des colonnes autour de l'arène. */
+.rpg-decor-anime--soleil::before,
+.rpg-decor-anime--soleil::after {
+  content: "";
+  position: absolute;
+  inset: -38%;
+  pointer-events: none;
+}
+.rpg-decor-anime--soleil::before {
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(255, 235, 174, .02) 0 23%, transparent 66%),
+    conic-gradient(from 0deg at 50% 50%, transparent 0deg 18deg, rgba(255, 220, 145, .13) 48deg, rgba(255, 240, 198, .2) 68deg, transparent 104deg 360deg);
+  mix-blend-mode: screen;
+  animation: rpg-tipaza-soleil 100s linear infinite;
+}
+.rpg-decor-anime--soleil::after {
+  background:
+    conic-gradient(from 0deg at 50% 50%, transparent 0deg 34deg, rgba(55, 39, 25, .13) 48deg, rgba(55, 39, 25, .2) 66deg, transparent 90deg 184deg, rgba(55, 39, 25, .1) 202deg, transparent 230deg 360deg);
+  mix-blend-mode: multiply;
+  animation: rpg-tipaza-ombres 100s linear infinite;
+}
+@keyframes rpg-tipaza-soleil { to { transform: rotate(360deg); } }
+@keyframes rpg-tipaza-ombres { to { transform: rotate(-360deg); } }
+
 .rpg-decor-halo {
   animation: rpg-decor-lueur calc(2.7s * var(--rpg-anim-scale, 1)) ease-in-out infinite alternate;
   animation-delay: var(--decor-delai, 0s);
