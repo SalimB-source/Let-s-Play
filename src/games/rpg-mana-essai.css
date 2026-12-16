@@ -340,7 +340,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, var(--essai-colonne)));
   justify-content: center;
-  column-gap: clamp(20px, 1.8vw, 30px);
+  column-gap: clamp(36px, 2.6vw, 52px);
   justify-items: center;
   align-items: end;
   /* Même plateau vide, la rangée garde la hauteur d'une carte : les cinq
