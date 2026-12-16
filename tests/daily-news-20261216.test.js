@@ -24,6 +24,10 @@ test('édition du 16 décembre : actualités sourcées, publiées et indexées',
     assert.equal(story.date, dec16.editionDate, key);
     assert.equal(story.sourceDate, dec16.editionIsoDate, key);
     assert.equal(story.image, story.thumbnail, key);
+    if (key === 'haul-yeah-sortie-16-decembre') {
+      assert.equal(story.poster, 'news/2026-12-16/gaming-haul-yeah.svg');
+      assert.equal(dec16.dailyNewsListing.find((item) => item.to === `/news/${key}`).poster, story.poster);
+    }
     assert.equal(articleFooterSource(story)?.href, story.sourceUrl, `${key}: linked source`);
     assert.equal(officialSourceUrl(story.sourceUrl), story.sourceUrl, `${key}: reviewed official source`);
     assert.equal(generatedSeo[`/news/${key}`]?.published, dec16.editionIsoDate, `${key}: generated SEO route`);
