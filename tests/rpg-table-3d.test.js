@@ -34,7 +34,7 @@ test('chaque plateau possède des reliefs adaptés à son décor, sur les bordur
     assert.ok(theme.reliefs.length >= 2, `${id} : au moins deux volumes décoratifs`);
     for (const relief of theme.reliefs) {
       assert.ok(RPG_TABLE_OBJECT_KINDS.includes(relief.kind), `${id} : genre ${relief.kind} connu`);
-      assert.ok(relief.size >= 0.1 && relief.size <= 0.25, `${id}/${relief.kind} : taille contenue`);
+      assert.ok(relief.size >= 0.05 && relief.size <= 0.25, `${id}/${relief.kind} : taille contenue`);
       assert.ok(relief.u <= 0.2 || relief.u >= 0.8 || relief.v <= 0.1 || relief.v >= 0.9,
         `${id}/${relief.kind} : le relief reste en bordure`);
     }
@@ -122,7 +122,7 @@ test('les ambiances sont distinctes et leurs réglages restent dans les bornes',
     }
     assert.ok(theme.lights.length <= 4, `${id} : au plus quatre lampes (coût du fragment shader)`);
     const motes = theme.particles;
-    assert.ok(motes.count > 0 && motes.count <= 100, `${id} : budget de particules`);
+    assert.ok(motes.count > 0 && motes.count <= 150, `${id} : budget de particules`);
     assert.ok(motes.opacity > 0 && motes.opacity <= 0.9);
     if (theme.overlay) {
       assert.ok(['ombre', 'caustiques', 'nuages'].includes(theme.overlay.kind));

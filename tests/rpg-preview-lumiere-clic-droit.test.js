@@ -15,11 +15,11 @@ test('les aperçus ne mesurent plus le curseur et ne rendent plus de lumière', 
   const apercu = duelPageJsx.slice(debut, duelPageJsx.indexOf('function ApercuCarteAppuiLong', debut));
   assert.doesNotMatch(apercu, /requestAnimationFrame|addEventListener|--rpg-face-3d|data-preview-lumiere|getBoundingClientRect/);
   assert.doesNotMatch(battleCss, /--rpg-face-3d|\.rpg-hover-card-preview__lumiere/);
-  assert.match(battleCss, /@keyframes rpg-card-peek-agrandissement[\\s\\S]*?scale\\(\\.78\\)[\\s\\S]*?scale\\(1\\)/,
+  assert.match(battleCss, /@keyframes rpg-card-peek-agrandissement[\s\S]*?scale\(\.78\)[\s\S]*?scale\(1\)/,
     'la fiche grandit depuis une échelle réduite avec une arrivée souple');
-  assert.match(battleCss, /@keyframes rpg-card-peek-voile[\\s\\S]*?opacity: 0[\\s\\S]*?opacity: 1/,
+  assert.match(battleCss, /@keyframes rpg-card-peek-voile[\s\S]*?opacity: 0[\s\S]*?opacity: 1/,
     'le fond apparaît progressivement avec la fiche');
-  assert.match(battleCss, /prefers-reduced-motion:\\s*reduce[\\s\\S]*?rpg-card-peek__panel \\{ animation: none;/,
+  assert.match(battleCss, /prefers-reduced-motion:\s*reduce[\s\S]*?rpg-card-peek__panel \{ animation: none;/,
     'les animations respectent la réduction des mouvements');
   assert.match(battleCss, /\.rpg-hover-card-preview \.rpg-hover-card-preview__face\s*\{\s*transform: none;\s*will-change: auto;\s*transition: none;/);
 });

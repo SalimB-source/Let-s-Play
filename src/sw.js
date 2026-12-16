@@ -1,7 +1,7 @@
 /* Service worker — précache tous les assets publics à l'installation.
  * Le manifeste `precache-assets.json` est généré au build (vite.config.js)
  * et liste chaque fichier de public/. */
-const CACHE_VERSION = 'lp-precache-v1';
+const CACHE_VERSION = 'lp-precache-v2';
 const CACHE_NAME = `${CACHE_VERSION}`;
 
 function scopeUrl(path = '') {
@@ -166,7 +166,7 @@ self.addEventListener('fetch', (event) => {
   // Le cache reste disponible comme repli hors ligne, avec URL exacte.
   const destination = req.destination;
   const isExecutable = destination === 'script' || destination === 'style'
-    || /\\.(?:m?js|css)(?:$|\\?)/i.test(url.pathname + url.search);
+    || /\.(?:m?js|css)(?:$|\?)/i.test(url.pathname + url.search);
   if (isExecutable) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
