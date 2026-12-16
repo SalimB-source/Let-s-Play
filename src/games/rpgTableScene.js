@@ -62,6 +62,42 @@ export function buildTableGeometry(width, height) {
  * Relief du village viking : la peinture reste visible, mais sa bordure devient
  * un vrai terrain enneigé. La place centrale reste strictement plane pour les cartes.
  */
+/**
+ * Socle périphérique du plateau. L'arête supérieure suit le rebord relevé,
+ * puis descend en pierre avec un léger chanfrein.
+ */
+export function buildTableBaseGeometry(width, height) {
+  const positions = [];
+  const addQuad = (a, b, c, d) => positions.push(...a, ...b, ...c, ...a, ...c, ...d);
+  const bottom = -0.29, thickness = 0.12, bevel = 0.035;
+  const sides = [
+    { count: 48, point: t => [-width / 2 + width * t, -height / 2], normal: [0, -1] },
+    { count: 48, point: t => [width / 2, -height / 2 + height * t], normal: [1, 0] },
+    { count: 48, point: t => [width / 2 - width * t, height / 2], normal: [0, 1] },
+    { count: 48, point: t => [-width / 2, height / 2 - height * t], normal: [-1, 0] },
+  ];
+  sides.forEach(({ count, point, normal }) => {
+    for (let i = 0; i < count; i += 1) {
+      const p0 = point(i / count), p1 = point((i + 1) / count);
+      const z0 = rimHeight(p0[0], p0[1], width, height) - 0.006;
+      const z1 = rimHeight(p1[0], p1[1], width, height) - 0.006;
+      const a = [p0[0], p0[1], z0], b = [p1[0], p1[1], z1];
+      const c = [p1[0] + normal[0] * thickness, p1[1] + normal[1] * thickness, z1 - bevel];
+      const d = [p0[0] + normal[0] * thickness, p0[1] + normal[1] * thickness, z0 - bevel];
+      const e = [d[0], d[1], bottom + bevel], f = [c[0], c[1], bottom + bevel];
+      const g = [p1[0], p1[1], bottom], h = [p0[0], p0[1], bottom];
+      addQuad(a, d, c, b);
+      addQuad(d, e, f, c);
+      addQuad(e, h, g, f);
+    }
+  });
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
 export function buildVikingTerrainGeometry(width, height, heightMap = null) {
   const segmentsX = 220, segmentsY = 150;
   const geometry = new THREE.PlaneGeometry(width, height, segmentsX, segmentsY);
@@ -570,8 +606,8 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
         : buildTableGeometry(width, height);
     if (tableBase) {
       tableBase.geometry.dispose();
-      tableBase.geometry = new THREE.BoxGeometry(width + 0.16, height + 0.16, 0.28);
-      tableBase.position.set(0, 0, -0.15);
+      tableBase.geometry = buildTableBaseGeometry(width, height);
+      tableBase.position.set(0, 0, 0);
     }
     if (hasTerrainRelief) {
       scene.remove(abyssFormations);
@@ -711,10 +747,10 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
       }
       if (theme.boardThickness) {
         tableBase = new THREE.Mesh(
-          new THREE.BoxGeometry(1, 1, 0.28),
+          buildTableBaseGeometry(1, 1),
           new THREE.MeshStandardMaterial({ color: '#8d7960', roughness: 0.94, metalness: 0.02 }),
         );
-        tableBase.position.z = -0.15;
+        tableBase.position.z = 0;
         tableBase.castShadow = true;
         tableBase.receiveShadow = true;
         scene.add(tableBase);
