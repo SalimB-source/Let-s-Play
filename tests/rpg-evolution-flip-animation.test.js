@@ -39,15 +39,15 @@ test('la montée affiche l’ancienne peinture au recto et la nouvelle au verso 
       assert.match(fx.textContent, /NIVEAU 2/);
 
       const css = await readFile(new URL('../src/games/rpg-battle.css', import.meta.url), 'utf8');
-      assert.match(css, /@keyframes rpg-evolution-levee[\s\S]*?translate: 0 -50px/);
+      assert.match(css, /@keyframes rpg-evolution-levee[\s\S]*?translate: 0 -78px 180px/);
       assert.match(css, /@keyframes rpg-evolution-rotation[\s\S]*?rotateZ\(360deg\)/);
-      assert.match(css, /@keyframes rpg-evolution-nouvelle-face[\s\S]*?opacity: 1/);
+      assert.match(css, /@keyframes rpg-evolution-nouvelle-face[\s\S]*?44%, 100% \{ opacity: 1/);\n      assert.match(css, /backdrop-filter: blur\(2\.2px\)/);\n      assert.match(css, /@keyframes rpg-evolution-plateau-impact/);
       const rotation = css.match(/@keyframes rpg-evolution-rotation[\s\S]*?\n}/)?.[0] ?? '';
       assert.doesNotMatch(rotation, /rotateY\(/);
       assert.doesNotMatch(css, /@keyframes rpg-evolution-retournement/);
       const page = await readFile(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
       assert.match(page, /autoriserEvolution && duel\.tour === 'joueur' && entite\.camp === 'joueur'/);
-      assert.match(page, /champAvantFinDeTour, \[\], debutJournalDestructions, \[\], \[\], false, null, true/);
+      assert.match(page, /champAvantFinDeTour, \[\], debutJournalDestructions, \[\], \[\], false, null, true/);\n      assert.match(page, /new Image\(\)/);\n      assert.match(page, /image\.decode\(\)/);
     } finally {
       dom.window.close();
     }
