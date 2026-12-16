@@ -48,19 +48,20 @@ test('la rotation ne remonte pas la scène : la ville n’est reconstruite que s
   assert.match(source, /camera\.aspect = width \/ height/);
 });
 
-test('le Sablier bloque le paysage tactile sans imposer de verrou au navigateur', async () => {
+test('le Sablier verrouille le paysage tactile sans bloquer les interactions', async () => {
   const shell = await read('src/games/SessionSablier.jsx');
   assert.match(shell, /createSessionSablier/, 'la route tient une session du Sablier');
-  assert.match(shell, /estPaysageTactile/);
-  assert.match(shell, /rpg-orientation-portrait/);
-  assert.doesNotMatch(shell, /orientation\.lock|screen\.orientation/);
+  assert.match(shell, /enter\\(\\{ fullscreen: false \\}\\)/);
+  assert.doesNotMatch(shell, /rpg-orientation-portrait|createPortal|stopImmediatePropagation/,
+    'aucun écran de rotation ne bloque les interactions');
   const session = await read('src/games/rpgSessionSablier.js');
-  assert.doesNotMatch(session, /screen\.orientation\.lock|lock\('landscape'\)/,
-    'aucun verrou d’orientation ne subsiste');
+  assert.match(session, /setPaysageSablier\\(actif\\)/, 'le pont Android active le paysage');
+  assert.match(session, /orientation\\?\\.lock\\?\\.\\('landscape'\\)/,
+    'le navigateur verrouille le paysage après le plein écran');
+  assert.match(session, /orientation\\?\\.unlock\\?\\.\\(\\)/, 'le verrou est libéré à la sortie');
   assert.match(session, /setSablierActif/, 'le pont Android désarme le tirer-pour-rafraîchir');
-  // Et la page Sablier est toujours enveloppée dans sa session.
   const main = await read('src/main.jsx');
-  const sablier = main.split('\n').filter((line) => line.includes('sablier-de-bab-el'));
+  const sablier = main.split('\\n').filter((line) => line.includes('sablier-de-bab-el'));
   assert.ok(sablier.length >= 3, 'les routes du Sablier existent');
   for (const line of sablier) assert.match(line, /<SessionSablier>/, 'chaque route Sablier ouvre sa session');
 });
