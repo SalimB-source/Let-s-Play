@@ -3421,6 +3421,7 @@ export function TableCard({
       const image = new Image();
       image.decoding = 'async';
       image.src = src;
+      if (typeof image.decode === 'function') image.decode().catch(() => {});
       images.push(image);
     }
     return () => { images.length = 0; };
