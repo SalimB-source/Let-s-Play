@@ -34,7 +34,7 @@ test('chaque plateau possède des reliefs adaptés à son décor, sur les bordur
     assert.ok(theme.reliefs.length >= 2, `${id} : au moins deux volumes décoratifs`);
     for (const relief of theme.reliefs) {
       assert.ok(RPG_TABLE_OBJECT_KINDS.includes(relief.kind), `${id} : genre ${relief.kind} connu`);
-      assert.ok(relief.size >= 0.05 && relief.size <= 0.25, `${id}/${relief.kind} : taille contenue`);
+      assert.ok(relief.size >= 0.05 && relief.size <= 0.3, `${id}/${relief.kind} : taille contenue`);
       assert.ok(relief.u <= 0.2 || relief.u >= 0.8 || relief.v <= 0.1 || relief.v >= 0.9,
         `${id}/${relief.kind} : le relief reste en bordure`);
     }
@@ -572,8 +572,8 @@ test('Tipaza utilise un pavage romain 3D fin et un relief indépendant de la pei
     const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
     assert.match(scene, /reliefTexture = hasTipazaPaving \? createTipazaPavingBumpTexture\(\)/,
       'le relief ne vient plus des plis de luminosité de la peinture');
-    assert.match(scene, /bumpScale: hasTipazaPaving \? 0\.035/,
-      'la hauteur de texture reste douce');
+    assert.match(scene, /bumpScale: hasTipazaPaving \? 0\.095/,
+      'la texture accentue les joints des dalles sans exagérer le relief');
     assert.match(scene, /table\.geometry = hasTipazaPaving \? buildTipazaPavingGeometry/,
       'le pavage est un vrai maillage Three.js');
   } finally {

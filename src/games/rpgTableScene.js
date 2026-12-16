@@ -98,12 +98,12 @@ export function buildTipazaPavingGeometry(width, height) {
     const localY = tileY - cellY;
     const jointDistance = Math.min(localX, 1 - localX, localY, 1 - localY);
     const joint = 1 - smoothstep(0.025, 0.085, jointDistance);
-    const slabHeight = (pavingHash(cellX, cellY) - 0.5) * 0.01;
+    const slabHeight = (pavingHash(cellX, cellY) - 0.5) * 0.02;
     const grain = (
       Math.sin(x * 17.3 + Math.cos(y * 9.1) * 2.2)
       + Math.cos(y * 21.7 - x * 7.4)
-    ) * 0.00065;
-    positions.setZ(i, rimHeight(x, y, width, height) + slabHeight * (1 - joint) + grain * (1 - joint) - joint * 0.011);
+    ) * 0.0008;
+    positions.setZ(i, rimHeight(x, y, width, height) + slabHeight * (1 - joint) + grain * (1 - joint) - joint * 0.016);
   }
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
@@ -879,7 +879,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
         paintTexture.anisotropy = anisotropy;
         reliefTexture = hasTipazaPaving ? createTipazaPavingBumpTexture() : new THREE.CanvasTexture(paintings.relief);
         tableMaterial = new THREE.MeshStandardMaterial({
-          map: paintTexture, bumpMap: reliefTexture, bumpScale: hasTipazaPaving ? 0.035 : (hasVikingTerrain ? 0.55 : 2.2) * theme.relief, roughness: theme.roughness, metalness: 0,
+          map: paintTexture, bumpMap: reliefTexture, bumpScale: hasTipazaPaving ? 0.095 : (hasVikingTerrain ? 0.55 : 2.2) * theme.relief, roughness: theme.roughness, metalness: 0,
         });
         finishTable();
       }).catch(unavailable);
