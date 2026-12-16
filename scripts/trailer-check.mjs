@@ -231,6 +231,9 @@ const OFFICIAL_CHANNELS = new Set([
   // In a Holidaze (5f1H5Rk9l4o, 15 octobre), déjà admise par ailleurs. Rockstar
   // Games l'était déjà (bande-annonce de lancement rz1B4B2yBZY, 15 octobre).
   'Ubisoft',
+  // Moonjump est le développeur de Haul Yeah! et l'auteur de sa vidéo officielle,
+  // contrôlée sur sa chaîne YouTube le 16.12.2026.
+  'Moonjump',
   // Chaînes vérifiées sur les pages YouTube publiques le 03.12.2026 pour
   // l'édition du 3 décembre : « Dawn of War IV » (chaîne officielle du jeu,
   // bande-annonce de lancement ynETTaSm3Sg, 30 novembre) et « Nintendo of

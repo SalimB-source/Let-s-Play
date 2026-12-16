@@ -2272,23 +2272,46 @@ export const articleTrailers = {
       "pending": "La bande-annonce officielle existe, mais elle est publiée par Netflix Latinoamérica, un compte régional que nous n’intégrons pas comme lecteur : nous renvoyons à la fiche officielle liée en source, où le trailer est disponible. Aucune reprise par un agrégateur ne le remplace ici."
   },
   // ---- Édition du mercredi 16.12.2026 --------------------------------------
-  // Aucune vidéo de chaîne officielle n'est utilisée comme miniature : les
-  // articles s'appuient sur les fiches éditeurs et des illustrations originales.
+  // Chaque vidéo a été contrôlée sur YouTube et, pour Dune, sur le site du film.
   'haul-yeah-sortie-16-decembre': {
-    label: 'HAUL YEAH!', items: [],
-    pending: 'Aucune vidéo officielle de lancement de Haul Yeah! n’a été contrôlée dans cette édition ; l’article utilise une illustration éditoriale originale et renvoie à la fiche Steam de Moonjump.',
+    label: 'HAUL YEAH!',
+    meta: 'MOONJUMP · SORTIE DU JEU',
+    credit: 'Miniature et bande-annonce officielles : Moonjump, « Haul Yeah! | Official Gameplay Trailer — Load It. Strap It. Drive It. », publiée par le développeur sur sa chaîne YouTube. © Moonjump. Vidéo promotionnelle, pas une capture de notre rédaction.',
+    items: [{
+      id: 'OED7YBF5Qa4', kind: 'trailer',
+      title: 'Haul Yeah! | Official Gameplay Trailer — Load It. Strap It. Drive It.',
+      channel: 'Moonjump',
+      note: 'Bande-annonce de gameplay publiée par Moonjump, le développeur du jeu. La description renvoie vers sa page officielle et la fiche Steam de Haul Yeah!.',
+      verified: '16.12.2026',
+    }],
   },
   'xbox-sorties-16-decembre-dancin-divas-roll-in-paradise': {
     label: 'SORTIES XBOX', items: [],
-    pending: 'Aucune vidéo officielle des éditeurs n’est intégrée pour Dancin’ Divas ou Roll in Paradise ; les dates et descriptions sont sourcées auprès de Xbox Wire.',
+    pending: 'Aucun upload YouTube de la chaîne officielle d’Eastasiasoft n’a été vérifié pour Dancin’ Divas. Une vidéo animée liée au jeu est publiée par son créateur invité, mais nous ne la présentons pas comme une vidéo du canal officiel. Nous n’avons trouvé aucune vidéo fiable pour Roll in Paradise ; les deux sorties restent illustrées par le visuel éditorial.',
   },
   'cinema/give-me-some-sugah-sortie-netflix-16-decembre': {
-    label: 'GIVE ME SOME SUGAH', items: [],
-    pending: 'La bande-annonce Netflix n’est pas intégrée dans cette édition ; l’article utilise une illustration éditoriale originale et s’appuie sur la fiche officielle Netflix Tudum.',
+    label: 'GIVE ME SOME SUGAH',
+    meta: 'NETFLIX · BANDE-ANNONCE OFFICIELLE',
+    credit: 'Miniature et bande-annonce officielles : Netflix, « GIVE ME SOME SUGAH | Official Trailer | Netflix », publiée sur la chaîne du diffuseur le 16 novembre 2026. © Netflix. Vidéo promotionnelle, pas une capture de notre rédaction.',
+    items: [{
+      id: 'tLdpJLVaVRQ', kind: 'trailer',
+      title: 'GIVE ME SOME SUGAH | Official Trailer | Netflix',
+      channel: 'Netflix',
+      note: 'Bande-annonce publiée par Netflix le 16 novembre : la description confirme la distribution, les producteurs et la mise en ligne du film le 16 décembre.',
+      verified: '16.12.2026',
+    }],
   },
   'cinema/dune-part-three-sortie-internationale-16-decembre': {
-    label: 'DUNE: PART THREE', items: [],
-    pending: 'Aucune vidéo officielle n’est intégrée ici : l’article traite du calendrier de sortie à partir du site officiel du film et utilise une illustration éditoriale originale.',
+    label: 'DUNE: PART THREE',
+    meta: 'WARNER BROS. · BANDE-ANNONCE OFFICIELLE',
+    credit: 'Miniature et bande-annonce officielles : Warner Bros., « Dune: Part Three | Official Trailer », publiée sur la chaîne du distributeur et liée depuis le site officiel du film. © Warner Bros. Pictures / Legendary Pictures. Vidéo promotionnelle, pas une capture de notre rédaction.',
+    items: [{
+      id: 'NdvqHc56lE0', kind: 'trailer',
+      title: 'Dune: Part Three | Official Trailer',
+      channel: 'Warner Bros.',
+      note: 'Bande-annonce officielle de Warner Bros., également référencée dans la rubrique vidéos du site du film. Sa description confirme le début de la sortie internationale le 16 décembre.',
+      verified: '16.12.2026',
+    }],
   },
 
 };

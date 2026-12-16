@@ -37,7 +37,21 @@ test('édition du 16 décembre : actualités sourcées, publiées et indexées',
     assert.ok(wordCount >= 120 && wordCount <= 500, `${key}: 120–500 words (${wordCount})`);
     assert.ok(read('public/sitemap.xml').includes(`/news/${key}</loc>`), `${key}: sitemap route`);
     const media = getArticleTrailerEntry(key);
-    assert.ok(media?.pending?.length > 40, `${key}: video absence stated, no unverified clip`);
+    const expectedVideos = {
+      'haul-yeah-sortie-16-decembre': { id: 'OED7YBF5Qa4', channel: 'Moonjump' },
+      'cinema/give-me-some-sugah-sortie-netflix-16-decembre': { id: 'tLdpJLVaVRQ', channel: 'Netflix' },
+      'cinema/dune-part-three-sortie-internationale-16-decembre': { id: 'NdvqHc56lE0', channel: 'Warner Bros.' },
+    };
+    if (expectedVideos[key]) {
+      assert.equal(media?.items?.[0]?.id, expectedVideos[key].id, `${key}: official video verified`);
+      assert.equal(media.items[0].channel, expectedVideos[key].channel);
+      assert.equal(media.items[0].verified, dec16.editionDate);
+      assert.match(story.image, new RegExp(`/vi/${expectedVideos[key].id}/`), `${key}: YouTube thumbnail used`);
+      assert.ok(media.credit && !media.pending, `${key}: video credited`);
+    } else {
+      assert.ok(media?.pending?.length > 40, `${key}: no unverified clip integrated`);
+      assert.ok(!/^https?:\/\//.test(story.image), `${key}: keep editorial illustration without official video`);
+    }
   }
 });
 
