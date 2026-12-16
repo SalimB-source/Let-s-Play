@@ -98,12 +98,12 @@ export function buildTipazaPavingGeometry(width, height) {
     const localY = tileY - cellY;
     const jointDistance = Math.min(localX, 1 - localX, localY, 1 - localY);
     const joint = 1 - smoothstep(0.025, 0.085, jointDistance);
-    const slabHeight = (pavingHash(cellX, cellY) - 0.5) * 0.075;
+    const slabHeight = (pavingHash(cellX, cellY) - 0.5) * 0.02;
     const grain = (
       Math.sin(x * 17.3 + Math.cos(y * 9.1) * 2.2)
       + Math.cos(y * 21.7 - x * 7.4)
-    ) * 0.0022;
-    positions.setZ(i, rimHeight(x, y, width, height) + slabHeight * (1 - joint) + grain * (1 - joint) - joint * 0.032);
+    ) * 0.0008;
+    positions.setZ(i, rimHeight(x, y, width, height) + slabHeight * (1 - joint) + grain * (1 - joint) - joint * 0.016);
   }
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
