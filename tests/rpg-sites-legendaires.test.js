@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { RPG_SITES_LEGENDAIRES, rpgEtapeVisuelleSite } from '../src/games/rpgSitesLegendaires.js';
 import { cardById, RPG_ELEMENTS, carteJouableSansTerrain } from '../src/games/rpgCards.js';
 import { cardArtEntite } from '../src/games/rpgCardArt.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgFinDeTour, rpgPeutAttaquer, rpgNombreDestructions, rpgMulligan, rpgDemarrerManaEssai, rpgBlesserCreature, rpgActiverCapacite, rpgCiblesActivationLegales, rpgEnvoyerCreatureCimetiere, rpgResoudreSiteCible } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgJouerCreature, rpgFinDeTour, rpgPeutAttaquer, rpgNombreDestructions, rpgMulligan, rpgDemarrerManaEssai, rpgBlesserCreature, rpgActiverCapacite, rpgCiblesActivationLegales, rpgEnvoyerCreatureCimetiere, rpgResoudreSiteCible, rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi } from '../src/games/rpgDuel.js';
 import { rpgCiblesIndividuellesClassique, rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 import { rpgMobaCiblesIndividuelles } from '../src/games/rpgMobaAttaqueIndividuelle.js';
 import { mobaInfliger } from '../src/games/rpgMoba.js';
@@ -65,20 +65,27 @@ test('les dix récompenses ont leur effet imprimé', () => {
     const atk = allie.atk;
     const site = pose(duel, 'joueur', carte.id);
     duel.joueur.deck = Array(15).fill('ashigaru-des-braises'); duel.sorcier.deck = Array(15).fill('ashigaru-des-braises');
+    if (['sanctuaire-du-phoenix', 'tombeau-des-soleils'].includes(carte.id)) duel.joueur.cimetiere.push('ashigaru-des-braises');
     const vie = duel.sorcier.pv, vieAllie = duel.joueur.pv;
     avancer(duel, carte.site.compteurs);
     assert.ok(duel.joueur.creatures.includes(site), carte.id);
+    if (['sanctuaire-du-phoenix', 'tombeau-des-soleils'].includes(carte.id)) {
+      const choix = rpgCartesRenfortChoisi(duel, 'joueur').find(c => c.admissible);
+      assert.ok(choix, carte.id);
+      assert.equal(rpgResoudreRenfortChoisi(duel, 'joueur', choix.index).ok, true, carte.id);
+      assert.ok(duel.joueur.creatures.some(e => e.carteId === 'ashigaru-des-braises'), carte.id);
+    }
     switch (carte.id) {
-      case 'forge-des-rois-cendres': assert.equal(ennemi.pv, 8); break;
-      case 'sanctuaire-du-phoenix': assert.equal(allie.atk, atk + 2); assert.equal(allie.pvMax, 11); break;
-      case 'observatoire-des-marees': assert.equal(allie.pv, 8); assert.equal(duel.joueur.main.length, carte.site.compteurs + 1); break;
-      case 'abysses-des-sirens': assert.equal(ennemi.atk, 3); break;
-      case 'temple-des-dunes-sans-fin': assert.equal(allie.atk, atk + 1); assert.equal(allie.pvMax, 12); break;
-      case 'tombeau-des-soleils': assert.equal(allie.pv, 6); assert.equal(duel.joueur.main.length, carte.site.compteurs + 2); break;
-      case 'citadelle-du-dernier-hiver': assert.equal(ennemi.pv, 9); assert.ok(ennemi.gelToursRestants > 0); break;
-      case 'clairiere-des-neuf-givres': assert.equal(allie.pv, 9); assert.equal(allie.pvMax, 11); break;
-      case 'necropole-des-noms-perdus': assert.equal(ennemi.atk, 4); assert.equal(ennemi.pv, 9); assert.equal(duel.joueur.main.length, carte.site.compteurs + 1); break;
-      case 'puits-de-la-lune-noire': assert.equal(duel.sorcier.pv, vie - 2); assert.equal(duel.joueur.pv, vieAllie + 2); break;
+      case 'forge-des-rois-cendres': assert.equal(ennemi.pv, 8); assert.equal(allie.pvMax, 11); break;
+      case 'sanctuaire-du-phoenix': assert.equal(allie.atk, atk + 1); break;
+      case 'observatoire-des-marees': assert.equal(allie.pv, 9); assert.equal(duel.joueur.main.length, 1); break;
+      case 'abysses-des-sirens': assert.equal(ennemi.atk, 3); assert.ok(ennemi.venin?.atk < 0); break;
+      case 'temple-des-dunes-sans-fin': assert.equal(allie.atk, atk + 2); break;
+      case 'tombeau-des-soleils': assert.equal(allie.atk, atk); break;
+      case 'citadelle-du-dernier-hiver': assert.equal(ennemi.pv, 10); assert.ok(ennemi.gelToursRestants > 0); break;
+      case 'clairiere-des-neuf-givres': assert.equal(allie.pv, 8); break;
+      case 'necropole-des-noms-perdus': assert.equal(ennemi.atk, 3); assert.equal(ennemi.pv, 8); break;
+      case 'puits-de-la-lune-noire': assert.equal(duel.sorcier.pv, vie - 4); assert.equal(duel.joueur.pv, vieAllie + 4); break;
       default: assert.fail(carte.id);
     }
   }
