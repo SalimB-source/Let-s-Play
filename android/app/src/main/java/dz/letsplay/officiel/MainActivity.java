@@ -484,9 +484,9 @@ public class MainActivity extends Activity {
         }
 
         /**
-         * Ancien nom, gardé pour une page plus ancienne restée en cache : il
-         * **verrouille le paysage** (son contrat historique), ce que le site ne
-         * demande plus. Une page à jour appelle `setSablierActif`.
+         * Verrouille l'orientation Android en paysage pendant toute la section
+         * Sablier. Le site active ce pont à l'entrée et le libère à la sortie.
+         * Le même appel désarme aussi le tirer-pour-rafraîchir de la WebView.
          */
         @JavascriptInterface
         public void setPaysageSablier(boolean active) {

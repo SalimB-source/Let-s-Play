@@ -149,22 +149,23 @@ assert.equal(styleDe('.rpg-entry-choice__option--web .rpg-entry-choice__logo').c
 ok('désert clair via public/, carte PC blanche + logo bleu, carte Android verte + logo blanc, repli une colonne');
 
 console.log('');
-console.log('7. La session navigateur protège le jeu en paysage tactile');
+console.log('7. La session Sablier verrouille le paysage sans bloquer les interactions');
 const session = lire('src/games/SessionSablier.jsx');
 assert.match(session, /createSessionSablier/, 'la route ne tient pas de session du Sablier');
-assert.match(session, /enter\(\{ fullscreen: false \}\)/, 'la route ne se contente pas de la session');
-assert.match(session, /return \(\) => s\.leave\(\)/, 'la route ne referme pas sa session en sortant');
-assert.match(session, /estPaysageTactile\(window\)/, 'la session doit détecter le paysage tactile');
-assert.match(session, /className="rpg-orientation-portrait"/, 'le paysage tactile doit afficher son invite portrait');
-assert.match(session, /Tournez votre appareil/, 'l’invite doit expliquer comment reprendre le jeu');
+assert.match(session, /enter\(\{ fullscreen: false \}\)/, 'la route active la session sans plein écran forcé');
+assert.match(session, /return \(\) => s\.leave\(\)/, 'la route referme la session en sortant');
+assert.doesNotMatch(session, /rpg-orientation-portrait|createPortal|stopImmediatePropagation/,
+  'aucun écran de blocage ne doit intercepter les interactions');
 assert.match(routeur, /import SessionSablier from '\.\/games\/SessionSablier';/,
   'SessionSablier doit être importé par le routeur');
-assert.doesNotMatch(entree, /InvitePaysage|usePortraitAuDoigt/,
-  'l’écran d’entrée ne doit pas gérer lui-même l’orientation');
-assert.doesNotMatch(lire('src/games/rpgSessionSablier.js'), /orientation\.lock/,
-  'la session ne doit pas tenter de forcer l’orientation native');
-assert.match(lire('src/games/rpgSessionSablier.js'), /setSablierActif/,
-  'le pont Android doit désarmer le tirer-pour-rafraîchir');
-ok('session enveloppée autour du jeu, invite tactile en paysage, pont Android setSablierActif');
+const moduleSession = lire('src/games/rpgSessionSablier.js');
+assert.match(moduleSession, /setPaysageSablier\(actif\)/, 'le pont Android verrouille le paysage');
+assert.match(moduleSession, /orientation\?\.lock\?\.\('landscape'\)/,
+  'le navigateur tente le paysage après le plein écran');
+assert.match(moduleSession, /orientation\?\.unlock\?\.\(\)/,
+  'l’orientation est libérée à la sortie');
+assert.match(moduleSession, /setSablierActif/,
+  'le pont Android désarme le tirer-pour-rafraîchir');
+ok('session enveloppée, paysage natif et navigateur, interactions non bloquées');
 
 console.log(`check:rpg-entry-choice — ${reussites} vérifications, aucune en échec.`);

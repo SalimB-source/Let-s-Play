@@ -7071,6 +7071,14 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const rentrerPleinEcranRef = useRef(null);
   const { active: pleinEcran, enter: entrerPleinEcran } = useGameFullscreen(shellRef, {
     onNativeExit: () => rentrerPleinEcranRef.current?.(),
+    // Dans un navigateur mobile, le verrou Screen Orientation exige d'abord
+    // le plein écran natif. Android natif reçoit déjà le verrou via MainActivity.
+    onNativeEnter: () => {
+      try {
+        const verrou = window.screen?.orientation?.lock?.('landscape');
+        verrou?.catch?.(() => {});
+      } catch { /* navigateur sans verrou d'orientation */ }
+    },
   });
   // `survol` : le volet du mulligan y lit si la souris sait survoler.
   const [viewport, setViewport] = useState({ mobile: false, survol: true });
@@ -7362,8 +7370,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     }
   });
 
-  // Le plein écran du navigateur exige un geste : on le demande ici, sans
-  // jamais toucher à l'orientation (le Sablier se joue debout comme couché).
+  // Le plein écran du navigateur exige un geste : on le demande ici. Le hook
+  // verrouille ensuite le paysage quand le plein écran natif est confirmé.
   // Dans l'APK, ne jamais ouvrir sa Fullscreen API WebView, sinon Retour
   // fermerait d'abord le plein écran au lieu de naviguer.
   const demanderPleinEcran = () => {
