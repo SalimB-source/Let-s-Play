@@ -7184,6 +7184,10 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
     case 'reanimation': {
       // Les humains choisissent la carte après la résolution de l'effet ;
       // l'IA utilise la même liste et résout son choix automatiquement.
+      if (!candidatsReanimation(duel, cote, effet).length) {
+        duel.log.push(`${cardById(sourceCarteId)?.name ?? 'Le site'} : aucune créature admissible dans le cimetière.`);
+        return;
+      }
       preparerRenfortChoisi(duel, cote, sourceCarteId, options?.activationAssociee ? 'activation'
         : (sourceType === 'capacite' && cardById(sourceCarteId)?.kind === 'site' ? 'site' : 'arrivee'), options?.reanimationMoba ?? null,
         duel.moba ? duel[cote].creatures.find(e => e.id === sauf)?.mobaLane ?? options?.mobaLane ?? null : null);
