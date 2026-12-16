@@ -189,6 +189,12 @@ import {
   writeRpgReducedPref,
   writeRpgVitessePref,
 } from './rpgAnimations.js';
+import {
+  DUREE_REAGENCEMENT_CREATURE_MS,
+  animerDeplacementsCreatures,
+  deplacementsReagencementCreatures,
+  positionsReagencementCreatures,
+} from './rpgReagencementCreatures.js';
 import { peutDemarrerAppuiLong, startRpgLongPress } from './rpgLongPress.js';
 import { startRpgTouchDrag } from './rpgTouchDrag.js';
 import { cibleApercuClicDroit } from './rpgApercuCible.js';
@@ -7789,6 +7795,27 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     if (ecran === 'partie' && sonActif && !document.hidden) void musiquePlateauRef.current?.start();
   };
   const tableRef = useRef(null);
+  const reagencementCreaturesEnAttenteRef = useRef(null);
+  // Le relevé avant action est pris avant que React ne retire la créature ;
+  // après le commit, seules les survivantes déplacées dans cette même rangée
+  // glissent vers leur place. Les décalages `left`/`top` n'empruntent pas les
+  // transforms ou les propriétés individuelles utilisées par les FX de cartes.
+  useLayoutEffect(() => {
+    const attente = reagencementCreaturesEnAttenteRef.current;
+    if (!attente) return;
+    reagencementCreaturesEnAttenteRef.current = null;
+    if (!tableRef.current || rpgAnimationsReduites(animReduite)) return;
+
+    const positionsApres = positionsReagencementCreatures(tableRef.current);
+    const mouvements = deplacementsReagencementCreatures(
+      attente.avant,
+      positionsApres,
+      attente.idsMorts,
+    );
+    if (mouvements.length) {
+      animerDeplacementsCreatures(mouvements, dureeAnimation(DUREE_REAGENCEMENT_CREATURE_MS));
+    }
+  });
   const touchDragRef = useRef(null);
   // Aperçu au doigt : sur écran tactile le survol n'existe pas, un appui long
   // d'une seconde sur une carte ouvre donc le même aperçu (voir
@@ -11125,6 +11152,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     // Garder les dernières positions pour les capacités de mort différées.
     const historique = positionsProjectilesRef.current.positions;
     while (historique.size > 128) historique.delete(historique.keys().next().value);
+    instantane.positionsReagencement = positionsReagencementCreatures(table);
     instantane.prisesAnimation = instantanePrisesAnimation(etat, rpgPrisesEnCale(etat));
     instantane.combatAnimationIds = new Set((etat.combatAnimations ?? []).map((animation) => animation.id));
     instantane.avatarRects = avatarRects;
@@ -11136,6 +11164,11 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     // En PvP le nouvel état vient d'être posé dans la ref, avant le rendu React.
     const duel = duelRef.current;
     if (!duel) return;
+    const positionsAvantReagencement = avant?.positionsReagencement
+      ?? positionsReagencementCreatures(tableRef.current);
+    if (avant && !avant.positionsReagencement) {
+      try { avant.positionsReagencement = positionsAvantReagencement; } catch { /* instantané non extensible */ }
+    }
     const blessuresPourOrbe = blessuresOrbe ?? blessuresVisuelles(rpgBlessuresDepuis(duel,
       journalBlessuresRef.current.duel === duel ? journalBlessuresRef.current.position : 0), duel.combatAnimations, avant?.combatAnimationIds);
     if (!contactOrbe && impactOrbe.differer(
@@ -11289,6 +11322,16 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       }
     }
     const disparues = mouvementReduit ? [] : cartesDisparues;
+    const idsCreaturesDetruites = new Set(disparues
+      .filter((entite) => !entite.isTerrain)
+      .map((entite) => String(entite.entityId)));
+    if (idsCreaturesDetruites.size && positionsAvantReagencement?.size) {
+      const attente = reagencementCreaturesEnAttenteRef.current;
+      reagencementCreaturesEnAttenteRef.current = {
+        avant: attente?.avant ?? positionsAvantReagencement,
+        idsMorts: new Set([...(attente?.idsMorts ?? []), ...idsCreaturesDetruites]),
+      };
+    }
     // La roue de feu : seules les blessures **parues depuis la dernière action
     // animée** comptent. Une brûlure ancienne reste dans le journal, mais elle
     // ne rallume plus rien — sans quoi la moindre action de la créature (une

@@ -157,6 +157,7 @@
     "check:rpg-contresort-rebond": "node scripts/rpg-contresort-rebond-check.mjs",
     "check:rpg-carte-delitee": "node scripts/rpg-carte-delitee-check.mjs",
     "check:rpg-victoire-table": "node scripts/rpg-victoire-table-check.mjs",
+    "check:rpg-reagencement-creatures": "node --test tests/rpg-reagencement-creatures.test.js",
     "check:rpg-animation-reglages": "node scripts/rpg-animation-reglages-check.mjs",
     "check:rpg-fin-tour-retourne": "node scripts/rpg-fin-tour-retourne-check.mjs",
     "check:rpg-mana-maree": "node scripts/rpg-mana-maree-check.mjs",
