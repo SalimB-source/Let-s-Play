@@ -3416,7 +3416,7 @@ export function TableCard({
     if (!carte?.evolution?.niveaux?.length || typeof Image === 'undefined') return undefined;
     const images = [];
     for (let niveau = 2; niveau <= carte.evolution.niveaux.length; niveau += 1) {
-      const src = cardArtEntite({ ...entite, niveauEvolution: niveau, furieDeclenchee: false });
+      const src = cardArtEntite({ carteId: entite.carteId, niveauEvolution: niveau, furieDeclenchee: false });
       if (!src) continue;
       const image = new Image();
       image.decoding = 'async';
@@ -3425,7 +3425,7 @@ export function TableCard({
       images.push(image);
     }
     return () => { images.length = 0; };
-  }, [carte?.id, entite.carteId]);
+  }, [carte?.id, carte?.evolution?.niveaux?.length, entite.carteId]);
   const carteRendue = (
     <button
       ref={cardRef}
