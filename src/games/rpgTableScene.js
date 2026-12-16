@@ -411,7 +411,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
   const theme = tableSceneTheme(plateauId);
   const hasTerrainRelief = plateauId === 'abysses-phosphorescentes';
   const hasVikingTerrain = plateauId === 'village-viking';
-  let renderer, table, tableMaterial, overlay, particles, sprite, noise, envTexture, abyssFormations;
+  let renderer, table, tableBase, tableMaterial, overlay, particles, sprite, noise, envTexture, abyssFormations;
   let objects = [];
   let plane = { width: 1, height: 1, cover: null };
   let paintTexture, reliefTexture, terrainHeightMap = null, imageAspect = 1.5;
@@ -432,7 +432,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     disposed = true;
     stop();
     cleanups.forEach((cleanup) => cleanup());
-    for (const part of [table, overlay, particles]) {
+    for (const part of [table, tableBase, overlay, particles]) {
       part?.geometry.dispose();
       part?.material.dispose();
     }
@@ -484,7 +484,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
 
   const placeCamera = (t) => {
     const position = tableCameraPosition(t, calm);
-    camera.position.set(position.x, position.y, position.z);
+    camera.position.set(position.x, position.y + (theme.cameraTilt ?? 0), position.z);
     camera.lookAt(0, 0, 0);
   };
 
@@ -568,6 +568,11 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     table.geometry = hasTerrainRelief ? buildAbyssTerrainGeometry(width, height)
       : hasVikingTerrain ? buildVikingTerrainGeometry(width, height, terrainHeightMap)
         : buildTableGeometry(width, height);
+    if (tableBase) {
+      tableBase.geometry.dispose();
+      tableBase.geometry = new THREE.BoxGeometry(width + 0.16, height + 0.16, 0.28);
+      tableBase.position.set(0, 0, -0.15);
+    }
     if (hasTerrainRelief) {
       scene.remove(abyssFormations);
       disposeAbyssFormations(abyssFormations);
@@ -703,6 +708,16 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
           vertexColors: true, roughness: 0.92, metalness: 0.08,
           emissive: '#031d25', emissiveIntensity: 0.16,
         });
+      }
+      if (theme.boardThickness) {
+        tableBase = new THREE.Mesh(
+          new THREE.BoxGeometry(1, 1, 0.28),
+          new THREE.MeshStandardMaterial({ color: '#8d7960', roughness: 0.94, metalness: 0.02 }),
+        );
+        tableBase.position.z = -0.15;
+        tableBase.castShadow = true;
+        tableBase.receiveShadow = true;
+        scene.add(tableBase);
       }
       table = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), tableMaterial);
       table.castShadow = hasTerrainRelief || hasVikingTerrain;
