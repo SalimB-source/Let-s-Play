@@ -3,6 +3,38 @@
 // corps complet de chaque article vit dans ./<slug>.js et n’est chargé qu’à son
 // ouverture.
 export const listings = {
+  '/news/haul-yeah-sortie-16-decembre': {
+    title: 'HAUL YEAH!',
+    accent: 'LOAD IT, STRAP IT, DRIVE IT.',
+    dek: 'Moonjump’s colourful delivery-driving sandbox launches today on PC, PlayStation 5 and Xbox. Play solo or share the work in local split-screen co-op.',
+    imageAlt: 'Original Let’s Play illustration: a stylized delivery truck on a mountain road.',
+    category: 'GAMING · MOONJUMP',
+    readTime: '3 MIN READ'
+  },
+  '/news/xbox-sorties-16-decembre-dancin-divas-roll-in-paradise': {
+    title: 'XBOX',
+    accent: 'TWO NEW GAMES TODAY.',
+    dek: 'Dancin’ Divas brings pixel-art arcade brawling across 16 stages, while Roll in Paradise follows a boy helping an alien repair its ship. Both arrive on Xbox today.',
+    imageAlt: 'Original Let’s Play illustration: a controller surrounded by colorful pixels.',
+    category: 'GAMING · XBOX',
+    readTime: '3 MIN READ'
+  },
+  '/news/cinema/give-me-some-sugah-sortie-netflix-16-decembre': {
+    title: 'GIVE ME SOME SUGAH',
+    accent: 'A BAKERY OF HER OWN.',
+    dek: 'Tasha Smith’s new film starring Taraji P. Henson is now streaming on Netflix. Inspired by a true story, it follows a Chicago bakery owner chasing a fresh start.',
+    imageAlt: 'Original Let’s Play illustration: a warm neighborhood bakery storefront.',
+    category: 'CINEMA & SERIES · NETFLIX',
+    readTime: '3 MIN READ'
+  },
+  '/news/cinema/dune-part-three-sortie-internationale-16-decembre': {
+    title: 'DUNE: PART THREE',
+    accent: 'INTERNATIONAL RELEASE BEGINS.',
+    dek: 'Dune: Part Three begins its international theatrical rollout today, ahead of its North American release on 18 December. Local cinema schedules may differ.',
+    imageAlt: 'Original Let’s Play illustration: a stylized desert landscape and dunes.',
+    category: 'CINEMA · WARNER BROS.',
+    readTime: '3 MIN READ'
+  },
   "/news/aga-2026-nomines-22-janvier-2027": {
     "title": "AGA 2026",
     "accent": "THE NOMINEES ARE IN.",

@@ -2271,6 +2271,26 @@ export const articleTrailers = {
       "items": [],
       "pending": "La bande-annonce officielle existe, mais elle est publiée par Netflix Latinoamérica, un compte régional que nous n’intégrons pas comme lecteur : nous renvoyons à la fiche officielle liée en source, où le trailer est disponible. Aucune reprise par un agrégateur ne le remplace ici."
   },
+  // ---- Édition du mercredi 16.12.2026 --------------------------------------
+  // Aucune vidéo de chaîne officielle n'est utilisée comme miniature : les
+  // articles s'appuient sur les fiches éditeurs et des illustrations originales.
+  'haul-yeah-sortie-16-decembre': {
+    label: 'HAUL YEAH!', items: [],
+    pending: 'Aucune vidéo officielle de lancement de Haul Yeah! n’a été contrôlée dans cette édition ; l’article utilise une illustration éditoriale originale et renvoie à la fiche Steam de Moonjump.',
+  },
+  'xbox-sorties-16-decembre-dancin-divas-roll-in-paradise': {
+    label: 'SORTIES XBOX', items: [],
+    pending: 'Aucune vidéo officielle des éditeurs n’est intégrée pour Dancin’ Divas ou Roll in Paradise ; les dates et descriptions sont sourcées auprès de Xbox Wire.',
+  },
+  'cinema/give-me-some-sugah-sortie-netflix-16-decembre': {
+    label: 'GIVE ME SOME SUGAH', items: [],
+    pending: 'La bande-annonce Netflix n’est pas intégrée dans cette édition ; l’article utilise une illustration éditoriale originale et s’appuie sur la fiche officielle Netflix Tudum.',
+  },
+  'cinema/dune-part-three-sortie-internationale-16-decembre': {
+    label: 'DUNE: PART THREE', items: [],
+    pending: 'Aucune vidéo officielle n’est intégrée ici : l’article traite du calendrier de sortie à partir du site officiel du film et utilise une illustration éditoriale originale.',
+  },
+
 };
 
 /**

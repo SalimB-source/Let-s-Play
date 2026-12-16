@@ -148,6 +148,10 @@ export function officialSourceUrl(value) {
     // 14 décembre 2026. Page exacte, jamais la plateforme entière — les hubs
     // Steam hébergent aussi des billets d'éditeurs tiers.
     if (url.href === 'https://store.steampowered.com/news/app/1601580/view/672884264786725695') return url.href;
+    // Moonjump’s official Steam listing, checked for the 16 December edition.
+    if (url.href === 'https://store.steampowered.com/app/3091040/') return url.href;
+    // Official Dune film site, exact publisher-controlled release calendar.
+    if (url.href === 'https://www.dunemovie.com/') return url.href;
     if (url.href === 'https://www.facebook.com/photo/?fbid=1787284180064227&set=pb.100063479863011.-2207520000') return url.href;
     // The S-GAME publisher listing supplies an official Phantom Blade Zero visual.
     if (url.href === 'https://store.epicgames.com/p/phantom-blade-zero-e78a35') return url.href;

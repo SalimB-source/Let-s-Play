@@ -3,6 +3,38 @@
 // corps complet de chaque article vit dans ./<slug>.js et n’est chargé qu’à son
 // ouverture.
 export const listings = {
+  '/news/haul-yeah-sortie-16-decembre': {
+    title: 'هول ياه!',
+    accent: 'حمّل واربط وانطلق.',
+    dek: 'لعبة التوصيل الملونة من Moonjump تصدر اليوم على الحاسوب وPlayStation 5 وXbox. العب بمفردك أو شارك المهمة في نمط تعاوني محلي بشاشة منقسمة.',
+    imageAlt: 'رسم تحريري أصلي من Let’s Play: شاحنة توصيل على طريق جبلي.',
+    category: 'ألعاب · MOONJUMP',
+    readTime: '٣ دقائق للقراءة'
+  },
+  '/news/xbox-sorties-16-decembre-dancin-divas-roll-in-paradise': {
+    title: 'ألعاب XBOX',
+    accent: 'لعبتان جديدتان اليوم.',
+    dek: 'تقدم Dancin’ Divas قتالاً أركيدياً برسوم البكسل عبر 16 مرحلة، بينما تتبع Roll in Paradise قصة فتى يساعد كائناً فضائياً على إصلاح سفينته. تصدر اللعبتان اليوم على Xbox.',
+    imageAlt: 'رسم تحريري أصلي من Let’s Play: وحدة تحكم تحيط بها بكسلات ملونة.',
+    category: 'ألعاب · XBOX',
+    readTime: '٣ دقائق للقراءة'
+  },
+  '/news/cinema/give-me-some-sugah-sortie-netflix-16-decembre': {
+    title: 'غيف مي سم سَغاه',
+    accent: 'مخبز وحلم جديد.',
+    dek: 'أصبح فيلم تاشا سميث من بطولة تراجي بي. هنسون متاحاً اليوم على Netflix. يستلهم الفيلم قصة حقيقية ويتابع صاحبة مخبز في شيكاغو تسعى إلى بداية جديدة.',
+    imageAlt: 'رسم تحريري أصلي من Let’s Play: واجهة مخبز دافئة في الحي.',
+    category: 'سينما ومسلسلات · NETFLIX',
+    readTime: '٣ دقائق للقراءة'
+  },
+  '/news/cinema/dune-part-three-sortie-internationale-16-decembre': {
+    title: 'DUNE: PART THREE',
+    accent: 'بداية العرض الدولي.',
+    dek: 'يبدأ Dune: Part Three عرضه السينمائي الدولي اليوم، قبل إطلاقه في أمريكا الشمالية يوم 18 ديسمبر. قد تختلف مواعيد العروض المحلية من بلد إلى آخر.',
+    imageAlt: 'رسم تحريري أصلي من Let’s Play: مشهد صحراوي وكثبان رملية.',
+    category: 'سينما · WARNER BROS.',
+    readTime: '٣ دقائق للقراءة'
+  },
   "/news/aga-2026-nomines-22-janvier-2027": {
     "title": "AGA 2026",
     "accent": "المُرشّحون وصلوا.",

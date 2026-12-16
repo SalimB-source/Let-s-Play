@@ -1375,5 +1375,37 @@ export const dailySeoEntries = {
     "type": "article",
     "published": "2026-12-15",
     "section": "Actualités tech"
+  },
+  "/news/haul-yeah-sortie-16-decembre": {
+    "title": "HAUL YEAH! LE CAMION PREND LA ROUTE — Let’s Play",
+    "description": "Le jeu de livraison Haul Yeah! sort ce 16 décembre sur PC et PlayStation 5, avec une version Xbox Series également datée aujourd’hui. Son principe : charger un camion, arrimer le bazar et tenter de livrer sans tout renverser.",
+    "image": "news/2026-12-16/gaming-haul-yeah.svg",
+    "type": "article",
+    "published": "2026-12-16",
+    "section": "Actualités gaming"
+  },
+  "/news/xbox-sorties-16-decembre-dancin-divas-roll-in-paradise": {
+    "title": "XBOX DEUX JEUX À DÉCOUVRIR — Let’s Play",
+    "description": "Dancin’ Divas et Roll in Paradise arrivent sur Xbox le 16 décembre. Le premier revisite le beat ’em up d’arcade en pixels ; le second raconte la rencontre entre un garçon et un extraterrestre échoué.",
+    "image": "news/2026-12-16/gaming-xbox-dec16.svg",
+    "type": "article",
+    "published": "2026-12-16",
+    "section": "Actualités gaming"
+  },
+  "/news/cinema/give-me-some-sugah-sortie-netflix-16-decembre": {
+    "title": "GIVE ME SOME SUGAH SUR NETFLIX — Let’s Play",
+    "description": "Give Me Some Sugah, le nouveau film de Tasha Smith avec Taraji P. Henson, est disponible sur Netflix ce 16 décembre. Inspiré d’une histoire vraie, il suit une propriétaire de boulangerie de Chicago qui découvre un élément capable de bouleverser sa vie.",
+    "image": "news/2026-12-16/cinema-give-me-some-sugah.svg",
+    "type": "article",
+    "published": "2026-12-16",
+    "section": "Actualités cinéma"
+  },
+  "/news/cinema/dune-part-three-sortie-internationale-16-decembre": {
+    "title": "DUNE: PART THREE SORTIE INTERNATIONALE — Let’s Play",
+    "description": "Dune: Part Three commence sa sortie internationale ce 16 décembre, avant son lancement nord-américain annoncé le 18. La nouvelle adaptation de Denis Villeneuve clôt sa trilogie et se déroule près de vingt ans après la prise de pouvoir de Paul Atréides.",
+    "image": "news/2026-12-16/cinema-dune-part-three.svg",
+    "type": "article",
+    "published": "2026-12-16",
+    "section": "Actualités cinéma"
   }
 };

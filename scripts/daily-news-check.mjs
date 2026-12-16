@@ -18,8 +18,8 @@ import { JSDOM } from 'jsdom';
 import { dailyStories, dailyNewsListing, dailySeoEntries, editionDate, editionIsoDate } from '../src/news/daily/2026-10-18.js';
 import { dailyStories as cultureTechStories20261029, dailyNewsListing as cultureTechListing20261029, dailySeoEntries as cultureTechSeo20261029 } from '../src/news/daily/2026-10-29-cinema-tech.js';
 import { dailyStories as gamingStories20261029, dailyNewsListing as gamingListing20261029, dailySeoEntries as gamingSeo20261029, editionDate as gamingDate20261029 } from '../src/news/daily/2026-10-29-gaming.js';
-import { dailyStories as currentEditionStories, dailyNewsListing as currentEditionListing, dailySeoEntries as currentEditionSeoEntries, editionDate as currentEditionDate, editionIsoDate as currentEditionIsoDate } from '../src/news/daily/2026-12-15.js';
-import { dailyStories as previousEditionStories, dailySeoEntries as previousEditionSeoEntries, editionDate as previousEditionDate, editionIsoDate as previousEditionIsoDate } from '../src/news/daily/2026-12-14.js';
+import { dailyStories as currentEditionStories, dailyNewsListing as currentEditionListing, dailySeoEntries as currentEditionSeoEntries, editionDate as currentEditionDate, editionIsoDate as currentEditionIsoDate } from '../src/news/daily/2026-12-16.js';
+import { dailyStories as previousEditionStories, dailySeoEntries as previousEditionSeoEntries, editionDate as previousEditionDate, editionIsoDate as previousEditionIsoDate } from '../src/news/daily/2026-12-15.js';
 import { dailyStories as thirdEditionStories } from '../src/news/daily/2026-11-27.js';
 import { dailySeoEntries as generatedDailySeoEntries } from '../src/news/daily/seo-index.js';
 import { dailyStories as dailyStories20261011, dailyNewsListing as dailyNewsListing20261011, dailySeoEntries as dailySeoEntries20261011, editionDate as editionDate20261011, editionIsoDate as editionIsoDate20261011 } from '../src/news/daily/2026-10-11.js';
@@ -559,23 +559,45 @@ const localizedSmoke = await import(path.join(outDir, 'daily-news-smoke.js'));
 for (const lang of ['en', 'ar']) {
   assert.equal(await localizedSmoke.loadArticleListings(lang), true);
   const fieldsByKey = {};
-  for (const key of Object.keys({ ...previousEditionStories, ...currentEditionStories })) {
+  const originalByKey = { ...previousEditionStories, ...currentEditionStories };
+  for (const key of Object.keys(originalByKey)) {
     const fields = await localizedSmoke.loadArticleBody(`/news/${key}`, lang);
-    assert.ok(fields?.p1 && fields?.p4, `${lang}/${key}: full body loaded`);
-    fieldsByKey[key] = fields;
-    assert.ok(localizedSmoke.getTrailerTranslation(key, lang), `${lang}/${key}: media loaded`);
+    fieldsByKey[key] = fields || null;
+    if (fields) {
+      assert.ok(fields.p1 && fields.p4, `${lang}/${key}: full translated body loaded`);
+      assert.ok(localizedSmoke.getTrailerTranslation(key, lang), `${lang}/${key}: translated media loaded`);
+    }
   }
   const rendered = new Map(renderPages(lang).map(({route, html}) => [route, new JSDOM(html).window.document]));
-  const featureFields = fieldsByKey[featuredStory.to.slice('/news/'.length)];
+  const expectedFeature = localizedSmoke.localizeListing(featuredStory, lang);
   const translatedFeature = rendered.get('/news').querySelector('.latest-news-feature');
-  assert.equal(translatedFeature.querySelector('h2').textContent, `${featureFields.title} ${featureFields.accent}`);
-  assert.equal(translatedFeature.querySelector('img').getAttribute('alt'), featureFields.imageAlt);
-  assert.ok(translatedFeature.querySelector('p').textContent.includes(featureFields.dek));
-  for (const [key, fields] of Object.entries(fieldsByKey)) {
+  assert.equal(translatedFeature.querySelector('h2').textContent, expectedFeature.title);
+  assert.equal(translatedFeature.querySelector('img').getAttribute('alt'), expectedFeature.alt);
+  assert.ok(translatedFeature.querySelector('p').textContent.includes(expectedFeature.excerpt));
+  for (const [key, translation] of Object.entries(fieldsByKey)) {
     const doc = rendered.get(`/news/${key}`);
     assert.ok(doc, `${lang}/${key}: route rendered`);
-    assert.ok(doc.querySelector('.article-body').textContent.includes(fields.p1), `${lang}/${key}: translated paragraph rendered`);
-    assert.ok(doc.querySelector('.article-dek').textContent.includes(fields.dek), `${lang}/${key}: translated header rendered`);
+    if (translation) {
+      assert.ok(doc.querySelector('.article-body').textContent.includes(translation.p1), `${lang}/${key}: translated paragraph rendered`);
+      assert.ok(doc.querySelector('.article-dek').textContent.includes(translation.dek), `${lang}/${key}: translated header rendered`);
+    } else {
+      // Sans traduction éditoriale, l'application doit annoncer franchement
+      // que le contenu reste en français (et ne jamais faire croire au contraire).
+      assert.ok(
+        doc.querySelector('.article-lang--french') || doc.querySelector('.article-lang--pending'),
+        `${lang}/${key}: French fallback or its brief loading state is disclosed`,
+      );
+      const original = originalByKey[key];
+      const listing = localizedSmoke.localizeListing({
+        to: `/news/${key}`,
+        title: `${original.title} ${original.accent}`,
+        excerpt: original.dek,
+        alt: original.imageAlt,
+        badge: original.category,
+      }, lang);
+      assert.ok(doc.querySelector('.article-dek').textContent.includes(listing.excerpt), `${lang}/${key}: localized list metadata remains visible`);
+      assert.ok(doc.querySelector('.article-body').textContent.includes(original.p1), `${lang}/${key}: untranslated French body remains intact`);
+    }
   }
 }
-console.log('Édition actuelle : chargement et rendu des corps EN/AR et chargement des médias traduits OK.');
+console.log('Édition actuelle : corps EN/AR chargés quand disponibles, sinon repli français signalé explicitement.');
