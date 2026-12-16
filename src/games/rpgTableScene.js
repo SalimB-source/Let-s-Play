@@ -581,7 +581,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     }
     const cover = coverTransform(size.aspect, imageAspect, theme.paintZoom);
     plane = { width, height, cover };
-    key.castShadow = current.shadows && (theme.objets.length > 0 || hasTerrainRelief || hasVikingTerrain);
+    key.castShadow = current.shadows && (theme.objets.length > 0 || (theme.reliefs?.length ?? 0) > 0 || hasTerrainRelief || hasVikingTerrain);
     if (key.castShadow) {
       const shadow = key.shadow;
       if (shadow.mapSize.x !== current.shadowSize) { shadow.mapSize.set(current.shadowSize, current.shadowSize); shadow.map?.dispose(); shadow.map = null; }
@@ -655,7 +655,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     renderer.toneMapping = THREE.NoToneMapping;
     renderer.setClearColor(0x120b06, 1);
     sprite = softSprite();
-    if (theme.objets.length || hasTerrainRelief || hasVikingTerrain) {
+    if (theme.objets.length || (theme.reliefs?.length ?? 0) > 0 || hasTerrainRelief || hasVikingTerrain) {
       // Les objets et le relief des Abysses projettent leurs ombres.
       // Les objets posés reflètent aussi une pièce neutre (métaux, verre).
       renderer.shadowMap.enabled = true;
