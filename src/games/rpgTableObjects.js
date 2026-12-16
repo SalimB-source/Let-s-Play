@@ -1134,6 +1134,62 @@ function buildVikingHouse(env, { jarl = false } = {}) {
 const buildVikingLonghouse = (env) => buildVikingHouse(env);
 const buildJarlHall = (env) => buildVikingHouse(env, { jarl: true });
 
+
+/** Bord de pont pirate : bastingage en chêne, ferrures, cordages et deux canons miniatures. */
+function buildPirateRail(env) {
+  const group = new THREE.Group();
+  const wood = new THREE.MeshStandardMaterial({ name: 'chene-pont', color: '#684329', roughness: 0.82, envMap: env, envMapIntensity: 0.22 });
+  const woodLight = new THREE.MeshStandardMaterial({ name: 'chene-clair', color: '#a87543', roughness: 0.78, envMap: env, envMapIntensity: 0.2 });
+  const iron = new THREE.MeshStandardMaterial({ name: 'fer-forge', color: '#30343a', roughness: 0.38, metalness: 0.82, envMap: env, envMapIntensity: 0.75 });
+  const brass = new THREE.MeshStandardMaterial({ name: 'laiton-marin', color: '#b88b42', roughness: 0.3, metalness: 0.88, envMap: env, envMapIntensity: 0.8 });
+  const add = (geometry, material, x, y, z, name) => {
+    const part = mesh(geometry, material, name);
+    part.position.set(x, y, z);
+    group.add(part);
+    return part;
+  };
+  // Longeron et lisses superposées, avec montants rapprochés.
+  for (const x of [-0.48, 0.48]) {
+    add(new THREE.BoxGeometry(0.13, 2.35, 0.16), wood, x, 0, 0.12, 'lisse-basse');
+    add(new THREE.BoxGeometry(0.11, 2.35, 0.12), woodLight, x, 0, 0.48, 'lisse-haute');
+    for (let i = 0; i < 9; i++) {
+      const y = -1.08 + i * 0.27;
+      add(new THREE.BoxGeometry(0.09, 0.09, 0.55), wood, x, y, 0.28, 'montant');
+      const rivet = add(new THREE.SphereGeometry(0.035, 10, 8), brass, x + Math.sign(x) * 0.055, y, 0.49, 'rivet-laiton');
+      rivet.scale.set(0.45, 1, 1);
+    }
+  }
+  // Cordage torsadé posé sur les lisses.
+  for (const x of [-0.48, 0.48]) {
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(x, -1.12, 0.58), new THREE.Vector3(x * 1.04, -0.55, 0.61),
+      new THREE.Vector3(x * 0.98, 0.05, 0.58), new THREE.Vector3(x * 1.03, 0.62, 0.61),
+      new THREE.Vector3(x, 1.12, 0.58),
+    ]);
+    add(new THREE.TubeGeometry(curve, 64, 0.035, 8, false), woodLight, 0, 0, 0, 'cordage');
+  }
+  // Deux affûts et canons en bronze noirci, orientés vers l'extérieur.
+  for (const y of [-0.68, 0.68]) {
+    add(new THREE.BoxGeometry(0.42, 0.52, 0.16), wood, 0, y, 0.12, 'affut-canon');
+    const barrel = add(new THREE.CylinderGeometry(0.105, 0.13, 0.72, 16, 1), iron, 0, y, 0.29, 'canon');
+    barrel.rotation.x = Math.PI / 2;
+    const muzzle = add(new THREE.TorusGeometry(0.105, 0.025, 8, 20), brass, 0, y - 0.36, 0.29, 'bouche-canon');
+    muzzle.rotation.x = Math.PI / 2;
+    for (const side of [-1, 1]) {
+      const wheel = add(new THREE.CylinderGeometry(0.13, 0.13, 0.055, 16), woodLight, side * 0.22, y, 0.17, 'roue-affut');
+      wheel.rotation.z = Math.PI / 2;
+    }
+  }
+  // Taquets d'amarrage et anneaux métalliques.
+  for (const y of [-0.98, 0, 0.98]) {
+    add(new THREE.CylinderGeometry(0.07, 0.09, 0.16, 10), woodLight, 0, y, 0.09, 'taquet');
+    const ring = add(new THREE.TorusGeometry(0.1, 0.018, 8, 20), iron, 0, y, 0.19, 'anneau-amarrage');
+    ring.rotation.x = Math.PI / 2;
+  }
+  group.userData = { kind: 'navire-pirate-3d', extent: 2.65 };
+  return group;
+}
+
 const BUILDERS = Object.freeze({
   bol: buildBowl,
   galets: buildPebbles,
@@ -1170,6 +1226,7 @@ const BUILDERS = Object.freeze({
   'rochers-relief': (env) => buildBiomeRelief(env, 'rochers-relief'),
   'maison-longue-viking-3d': buildVikingLonghouse,
   'halle-jarl-3d': buildJarlHall,
+  'navire-pirate-3d': buildPirateRail,
   piece: buildCoin,
 });
 
