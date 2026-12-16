@@ -33,7 +33,9 @@ for (const moba of [false, true]) test(`${moba ? 'Conquête' : 'Duel'} : signal 
   rpgFinDeTour(duel);
   const revenu = duel.joueur.creatures.find((e) => e.carteId === entite.carteId);
   assert.ok(revenu); assert.notEqual(revenu.id, entite.id);
-  assert.equal(revenu.pv, 1); assert.equal(revenu.tenaciteDisponible, false);\n  assert.equal(revenu.emplacement, 0, 'le retour prend automatiquement la première case libre');\n  assert.equal(duel.renfortChoixEnAttente?.placementRetour, undefined, 'aucun choix de case ne reste ouvert');
+  assert.equal(revenu.pv, 1); assert.equal(revenu.tenaciteDisponible, false);
+  assert.equal(revenu.emplacement, 0, 'le retour prend automatiquement la première case libre');
+  assert.equal(duel.renfortChoixEnAttente?.placementRetour, undefined, 'aucun choix de case ne reste ouvert');
   assert.deepEqual(nouveauxRetoursTenacite(duel, avant).map(({ cote, entiteId }) => [cote, entiteId]), [['joueur', revenu.id]]);
   assert.deepEqual(nouveauxRetoursTenacite(duel, instantaneRetoursTenacite(duel)), []);
   if (moba) { assert.equal(revenu.mobaLane, 'left'); assert.ok(rpgMobaPlacementCoherent(duel)); }
