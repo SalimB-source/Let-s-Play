@@ -105,7 +105,7 @@ import { ELEMENT_GLYPHES } from './rpgEmblemes.jsx';
 import { isOnlineModeEnabled } from '../lib/onlineMode.js';
 import { armureArme, plafondSoinCreature } from './rpgArmure.js';
 import { actualiserStatsApercu } from './rpgApercuStatistiques.js';
-import { convertirDeckSansTerrain } from './rpgCards.js';
+import { convertirDeckSansTerrain, cardById } from './rpgCards.js';
 /**
  * Le Sablier — duel de cartes tactique.
  * Les tours gardent leur liberté d'une partie de cartes à collectionner :
@@ -3409,6 +3409,23 @@ export function TableCard({
 
   // L’empreinte large réserve plusieurs cases, mais conserve la face normale.
   const artTable = cardArtSurTable(entite, 1).src;
+
+  // Précharger les peintures des niveaux suivants dès que la créature arrive
+  // sur le plateau. L’illustration est ainsi décodée avant le rituel.
+  useEffect(() => {
+    if (!carte?.evolution?.niveaux?.length || typeof Image === 'undefined') return undefined;
+    const images = [];
+    for (let niveau = 2; niveau <= carte.evolution.niveaux.length; niveau += 1) {
+      const src = cardArtEntite({ carteId: entite.carteId, niveauEvolution: niveau, furieDeclenchee: false });
+      if (!src) continue;
+      const image = new Image();
+      image.decoding = 'async';
+      image.src = src;
+      if (typeof image.decode === 'function') image.decode().catch(() => {});
+      images.push(image);
+    }
+    return () => { images.length = 0; };
+  }, [carte?.id, carte?.evolution?.niveaux?.length, entite.carteId]);
   const carteRendue = (
     <button
       ref={cardRef}
@@ -3561,9 +3578,11 @@ export function TableCard({
           <span key={actionFx.token} className="rpg-card__evolution-card">
             <span className="rpg-card__evolution-face rpg-card__evolution-face--recto" data-face="recto">
               <img src={actionFx.artAvant ?? artTable} alt="" />
+              <RpgCadreCarte carte={carte} afficherActivation={false} />
             </span>
             <span className="rpg-card__evolution-face rpg-card__evolution-face--verso" data-face="verso">
               <img src={actionFx.artApres ?? artTable} alt="" />
+              <RpgCadreCarte carte={carte} afficherActivation={false} />
             </span>
           </span>
           <i /><i /><i /><i />
@@ -6994,6 +7013,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     ecranPrecedentRef.current = ecran;
   }, [ecran]);
   const duelRef = useRef(null);
+  const evolutionPreloadImagesRef = useRef(new Map());
   // Seul le guide porte encore du foil : pas de suivi global dans les menus
   // et catalogues lorsque leurs aperçus statiques sont ouverts.
   useLumiereCartes(ecran === 'guide');
@@ -8898,13 +8918,35 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     if (sonActif && RPG_PLATEAUX_MUSICAUX.has(plateau.id)) {
       void musiquePlateau?.start();
     }
+    const cartesDeckJoueur = convertirDeckSansTerrain(deckEssai?.cardIds ?? (modeTutoriel
+      ? paquetDeLaLecon(tutoriel) ?? RPG_TUTORIAL_PLAYER_DECK
+      : joueurDeck ?? deckJoueurSelectionne?.cardIds ?? RPG_DECKS_ARCHETYPES[0].cardIds));
+    const cartesDeckSorcier = convertirDeckSansTerrain(adversaireEssai?.cardIds ?? (modeTutoriel
+      ? deckTutorielAdverse?.cardIds ?? RPG_TUTORIAL_OPPONENT_DECK
+      : etageCourant ? deckHistoire(etageCourant.deck) : sorcierDeck ?? deckAdverse?.cardIds ?? RPG_DECKS_ARCHETYPES[1].cardIds));
+
+    // Les faces des évolutions présentes dans les deux decks commencent à
+    // charger dès l'initialisation du duel, avant la première montée de niveau.
+    if (typeof Image !== 'undefined') {
+      const cartesEvolution = new Set([...cartesDeckJoueur, ...cartesDeckSorcier]
+        .filter((id) => cardById(id)?.evolution?.niveaux?.length));
+      cartesEvolution.forEach((id) => {
+        const definition = cardById(id);
+        for (let niveau = 2; niveau <= definition.evolution.niveaux.length; niveau += 1) {
+          const src = cardArtEntite({ carteId: id, niveauEvolution: niveau, furieDeclenchee: false });
+          if (!src) continue;
+          const image = new Image();
+          image.decoding = 'async';
+          image.src = src;
+          evolutionPreloadImagesRef.current.set(src, image);
+          if (typeof image.decode === 'function') image.decode().catch(() => {});
+        }
+      });
+    }
+
     duelRef.current = rpgNouveauDuel({
-      joueurDeck: convertirDeckSansTerrain(deckEssai?.cardIds ?? (modeTutoriel
-        ? paquetDeLaLecon(tutoriel) ?? RPG_TUTORIAL_PLAYER_DECK
-        : joueurDeck ?? deckJoueurSelectionne?.cardIds ?? RPG_DECKS_ARCHETYPES[0].cardIds)),
-      sorcierDeck: convertirDeckSansTerrain(adversaireEssai?.cardIds ?? (modeTutoriel
-        ? deckTutorielAdverse?.cardIds ?? RPG_TUTORIAL_OPPONENT_DECK
-        : etageCourant ? deckHistoire(etageCourant.deck) : sorcierDeck ?? deckAdverse?.cardIds ?? RPG_DECKS_ARCHETYPES[1].cardIds)),
+      joueurDeck: cartesDeckJoueur,
+      sorcierDeck: cartesDeckSorcier,
       sorcierPuissance: modeTutoriel ? 0 : etageCourant ? etageCourant.puissance : sorcierPuissance,
       // En duel libre, le sorcier joue désormais au niveau Veilleur : il
       // anticipe plusieurs coups au lieu de s'arrêter au meilleur score local.
@@ -11042,6 +11084,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         entityId: entite.id,
         faceAvantImpact: instantaneCarteOrbe(element, table),
         cardId: entite.carteId,
+        niveauEvolution: Number(entite.niveauEvolution) || 1,
         name: entite.name,
         isTerrain: entite.isTerrain,
         // Garder la face visible avant la mutation, y compris la Furie et

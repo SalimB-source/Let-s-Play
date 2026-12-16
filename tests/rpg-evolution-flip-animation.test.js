@@ -39,15 +39,24 @@ test('la montée affiche l’ancienne peinture au recto et la nouvelle au verso 
       assert.match(fx.textContent, /NIVEAU 2/);
 
       const css = await readFile(new URL('../src/games/rpg-battle.css', import.meta.url), 'utf8');
-      assert.match(css, /@keyframes rpg-evolution-levee[\s\S]*?translate: 0 -50px/);
-      assert.match(css, /@keyframes rpg-evolution-rotation[\s\S]*?rotateZ\(360deg\)/);
-      assert.match(css, /@keyframes rpg-evolution-nouvelle-face[\s\S]*?opacity: 1/);
+      assert.match(css, /@keyframes rpg-evolution-levee[\s\S]*?translate: 0 -78px 180px/);
+      assert.match(css, /@keyframes rpg-evolution-rotation[\s\S]*?rotateY\(180deg\)/);
+      assert.match(css, /\.rpg-card__evolution-face--verso \{ transform: rotateY\(180deg\); \}/);
+      assert.match(css, /backdrop-filter: blur\(2\.2px\)/);
+      assert.match(css, /backface-visibility: hidden/);
+      assert.match(css, /\.rpg-card\.fx-evolution[\s\S]*?background: transparent !important/);
+      assert.match(css, /@keyframes rpg-evolution-plateau-impact/);
       const rotation = css.match(/@keyframes rpg-evolution-rotation[\s\S]*?\n}/)?.[0] ?? '';
-      assert.doesNotMatch(rotation, /rotateY\(/);
+      assert.doesNotMatch(rotation, /rotateZ\(/);
       assert.doesNotMatch(css, /@keyframes rpg-evolution-retournement/);
       const page = await readFile(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
       assert.match(page, /autoriserEvolution && duel\.tour === 'joueur' && entite\.camp === 'joueur'/);
       assert.match(page, /champAvantFinDeTour, \[\], debutJournalDestructions, \[\], \[\], false, null, true/);
+      assert.match(page, /new Image\(\)/);
+      assert.match(page, /image\.decode\(\)/);
+      assert.match(page, /RpgCadreCarte carte=\{carte\} afficherActivation=\{false\}/);
+      assert.match(page, /niveauEvolution: Number\(entite\.niveauEvolution\) \|\| 1/);
+      assert.match(page, /RpgCadreCarte carte=\{carte\} afficherActivation=\{false\}/);
     } finally {
       dom.window.close();
     }

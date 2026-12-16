@@ -13,8 +13,9 @@ function rpgFinDeTour(duel) {
 
 function partie(moba = false) {
   const deck = Array(30).fill('chien-du-guet');
-  const duel = moba ? rpgMobaNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, rng: () => .5 }) : rpgNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, rng: () => .5 });
-  if (moba) assert.ok(rpgMulligan(duel, 'joueur', []).ok && rpgMulligan(duel, 'sorcier', []).ok && rpgDemarrerManaEssai(duel).ok);
+  const duel = moba ? rpgMobaNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, rng: () => .5 }) : rpgNouveauDuel({ joueurDeck: deck, sorcierDeck: deck, modeMana: 'essai', lignes: true, rng: () => .5 });
+  assert.ok(rpgMulligan(duel, 'joueur', []).ok && rpgMulligan(duel, 'sorcier', []).ok && rpgDemarrerManaEssai(duel).ok);
+  Object.assign(duel.joueur, { or: 30 });
   Object.assign(duel.joueur.mana, { sable: 30, braise: 30, eau: 30, neige: 30, tenebres: 30 });
   duel.joueur.main = ['chien-du-guet'];
   const pose = moba ? rpgMobaJouerCreature(duel, 'joueur', 'chien-du-guet', 'left', 0) : rpgJouerCreature(duel, 'joueur', 'chien-du-guet');
@@ -34,6 +35,8 @@ for (const moba of [false, true]) test(`${moba ? 'Conquête' : 'Duel'} : signal 
   const revenu = duel.joueur.creatures.find((e) => e.carteId === entite.carteId);
   assert.ok(revenu); assert.notEqual(revenu.id, entite.id);
   assert.equal(revenu.pv, 1); assert.equal(revenu.tenaciteDisponible, false);
+  assert.equal(revenu.emplacement, 0, 'le retour prend automatiquement la première case libre');
+  assert.equal(duel.renfortChoixEnAttente?.placementRetour, undefined, 'aucun choix de case ne reste ouvert');
   assert.deepEqual(nouveauxRetoursTenacite(duel, avant).map(({ cote, entiteId }) => [cote, entiteId]), [['joueur', revenu.id]]);
   assert.deepEqual(nouveauxRetoursTenacite(duel, instantaneRetoursTenacite(duel)), []);
   if (moba) { assert.equal(revenu.mobaLane, 'left'); assert.ok(rpgMobaPlacementCoherent(duel)); }
