@@ -1394,7 +1394,7 @@
 .rpg-card__evolution-fx::after {
   z-index: 2;
   background: radial-gradient(ellipse at 50% 48%, rgba(255, 241, 183, .88), rgba(255, 194, 72, .32) 25%, transparent 70%);
-  animation: rpg-evolution-eclat .8s ease-out both;
+  animation: rpg-evolution-eclat .8s ease-out 1.12s both;
 }
 .rpg-card__evolution-card {
   position: absolute;
@@ -1446,7 +1446,7 @@
   letter-spacing: .12em;
   text-shadow: 0 0 10px rgba(255, 211, 104, .85);
   white-space: nowrap;
-  animation: rpg-evolution-niveau .95s cubic-bezier(.16, .8, .25, 1) both;
+  animation: rpg-evolution-niveau .95s cubic-bezier(.16, .8, .25, 1) 1.08s both;
 }
 .rpg-card__evolution-fx > i {
   position: absolute;
@@ -1459,7 +1459,7 @@
   background: linear-gradient(180deg, #fff7d6, #ffc44d 70%, transparent);
   filter: drop-shadow(0 0 5px #ffd06b);
   transform-origin: 50% 100%;
-  animation: rpg-evolution-etincelle 1s ease-out both;
+  animation: rpg-evolution-etincelle 1s ease-out 1.02s both;
 }
 .rpg-card__evolution-fx > i:nth-of-type(1) { --rpg-evolution-angle: 0deg; }
 .rpg-card__evolution-fx > i:nth-of-type(2) { --rpg-evolution-angle: 90deg; animation-delay: 45ms; }
@@ -1510,9 +1510,12 @@
   78% { translate: 1px 0; }
 }
 @keyframes rpg-evolution-rotation {
-  0%, 18% { transform: rotateY(0deg) scale(1); }
-  48% { transform: rotateY(90deg) scale(1.04); }
-  62%, 100% { transform: rotateY(180deg) scale(1); }
+  /* La carte monte d'abord avec son ancienne illustration entièrement visible. */
+  0%, 34% { transform: rotateY(0deg) scale(1); }
+  /* Le retournement commence seulement une fois la carte stabilisée en l'air. */
+  50% { transform: rotateY(90deg) scale(1.04); }
+  /* La nouvelle illustration reste visible avant la redescente. */
+  66%, 100% { transform: rotateY(180deg) scale(1); }
 }
 @keyframes rpg-evolution-couronne {
   0% { opacity: 0; transform: scale(.72); }
