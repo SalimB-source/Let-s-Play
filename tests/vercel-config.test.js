@@ -86,15 +86,21 @@ test('les en-têtes de sécurité sont complets et bien formés', () => {
 });
 
 
-test('les branches de travail ne déclenchent pas de déploiement Vercel', () => {
+test('seules main et les branches fix/* déclenchent un déploiement Vercel', () => {
   // `git.deploymentEnabled` est lu par Vercel dans le commit construit :
   // une branche qui correspond à une règle `false` ne crée aucun déploiement,
   // ce qui évite de brûler le quota Hobby de 100 déploiements par jour.
-  // Vercel utilise la syntaxe minimatch : `*` ne traverse pas le `/`.
+  // Vercel utilise la syntaxe minimatch : `*` ne traverse pas le `/`, seul `**`
+  // attrape les branches à slash. Une branche qui matche une règle `true` et une
+  // règle `false` déploie (règle `true` prioritaire).
   const regles = config.git?.deploymentEnabled;
   assert.ok(regles && typeof regles === 'object' && !Array.isArray(regles), 'git.deploymentEnabled doit être un objet de motifs');
   const mine = (motif, nom) => {
-    const source = motif.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*');
+    const source = motif
+      .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+      .replace(/\*\*/g, '\u0000')
+      .replace(/\*/g, '[^/]*')
+      .replace(/\u0000/g, '.*');
     return new RegExp(`^${source}$`).test(nom);
   };
   const deploie = (nom) => {
@@ -107,12 +113,21 @@ test('les branches de travail ne déclenchent pas de déploiement Vercel', () =>
     }
     return resultat;
   };
-  for (const branche of ['feat/sites-legendaires-eveil-renforce', 'design/espacer-creatures-distance', 'ui/duel-pc', 'arena/258e9a5f-let-s-play', 'chore/disable-previews']) {
+  for (const branche of [
+    'feat/sites-legendaires-eveil-renforce',
+    'feature/tipaza-nouveau-decor-4k',
+    'design/espacer-creatures-distance',
+    'ui/duel-pc',
+    'arena/68fe6f03-let-s-play',
+    'chore/disable-previews',
+    'cursor/fix-quota',
+    'dependabot/npm_and_yarn/vite-9',
+  ]) {
     assert.equal(deploie(branche), false, `${branche} ne doit pas déclencher de preview`);
   }
   assert.equal(deploie('main'), true, 'main doit toujours déployer en production');
-  assert.equal(deploie('fix/double-import'), true, 'une branche non listée doit continuer à déployer');
-  assert.ok(!Object.hasOwn(regles, '*'), '« * » ne couvre pas les branches contenant un « / » ; utiliser un motif préfixe');
+  assert.equal(deploie('fix/tipaza-build-apostrophe'), true, 'une branche fix/* garde sa preview');
+  assert.equal(deploie('feature/main'), false, '« main » ne doit matcher que la branche main exacte');
 });
 
 test('le service worker active rapidement sans précache massif', () => {
