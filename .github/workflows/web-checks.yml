@@ -36,6 +36,7 @@ on:
     paths:
       - 'vercel.json'
       - 'vite.config.js'
+      - 'src/sw.js'
       - 'src/updates/**'
       - 'src/components/MiseAJourDisponible.jsx'
       - 'src/games/RpgMiseAJour.jsx'
