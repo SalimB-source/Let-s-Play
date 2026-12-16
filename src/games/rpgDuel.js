@@ -2419,7 +2419,7 @@ function appliquerAurasSites(duel) {
       for (const source of sources) {
         if (duel.moba && !mobaPartageVoie(duel.moba, source.entite.mobaLane, entite.mobaLane)) continue;
         for (const effet of source.carte.site.effets ?? []) {
-          if (effet.type !== 'buff' || (effet.cible === 'creatures-adverses' ? cote === source.cote : cote !== source.cote)
+          if (effet.type !== 'buff' || Number(effet.tours) > 0 || (effet.cible === 'creatures-adverses' ? cote === source.cote : cote !== source.cote)
             || (effet.element && !cardColors(ficheCapacitesEntite(entite)).includes(effet.element))) continue;
           atk += effet.atk ?? 0;
           def += effet.def ?? 0;
@@ -12566,7 +12566,7 @@ function resoudreSite(duel, cote, entite, carte) {
     } : null;
     for (const effet of carte.site.effets ?? []) {
       if (duel.moba?.winner || !duel[cote].creatures.some((e) => e.id === entite.id)) break;
-      if (effet.type === 'buff') continue; // Aura élémentaire, calculée séparément.
+      if (effet.type === 'buff' && !(Number(effet.tours) > 0)) continue; // Aura permanente calculée séparément, bonus temporaires résolus ici.
       if (effet.type === 'debuff' && effet.cible === 'toutes-creatures') {
         const campAdverse = autre(cote);
         for (const cible of [...duel[campAdverse].creatures]) {
