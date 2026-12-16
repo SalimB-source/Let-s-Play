@@ -61,12 +61,13 @@
 .rpg-terrain.is-tapped { filter: grayscale(1) brightness(.78) !important; }
 .rpg-terrain.is-tapped img { filter: none; }
 
-.rpg-card.is-attacked:not(.is-down) {
+.rpg-card.is-attacked:not(.is-down),
+.rpg-card.is-action-effectuee:not(.is-down) {
   filter: grayscale(1) brightness(.72);
 }
 /* Le ciblage reprend la parole : la carte se rallume, la lueur cyan/orange
    garde son sens le temps du choix. */
-.rpg-card.is-attacked:is(.is-ciblable, .is-spell-target, .is-coup-rapide-cible,
+.rpg-card:is(.is-attacked, .is-action-effectuee):is(.is-ciblable, .is-spell-target, .is-coup-rapide-cible,
   .is-selected, .is-active) {
   filter: none;
 }
