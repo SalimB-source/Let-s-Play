@@ -3578,9 +3578,11 @@ export function TableCard({
           <span key={actionFx.token} className="rpg-card__evolution-card">
             <span className="rpg-card__evolution-face rpg-card__evolution-face--recto" data-face="recto">
               <img src={actionFx.artAvant ?? artTable} alt="" />
+              <RpgCadreCarte carte={carte} afficherActivation={false} />
             </span>
             <span className="rpg-card__evolution-face rpg-card__evolution-face--verso" data-face="verso">
               <img src={actionFx.artApres ?? artTable} alt="" />
+              <RpgCadreCarte carte={carte} afficherActivation={false} />
             </span>
           </span>
           <i /><i /><i /><i />
