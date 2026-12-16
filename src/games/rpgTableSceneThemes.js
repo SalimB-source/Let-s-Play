@@ -363,10 +363,14 @@ const TABLE_RELIEFS = Object.freeze({
   ],
   'champ-de-bataille-viking': [{kind:'chaine-montagne',u:0.5,v:0.04,size:0.23,angle:0},{kind:'rochers-relief',u:0.16,v:0.08,size:0.15,angle:0},{kind:'rochers-relief',u:0.84,v:0.08,size:0.15,angle:0}],
   'ruines-de-tipaza': [
-    {kind:'tipaza-ruines-romaines-3d',u:0.075,v:0.12,size:0.25,angle:0},
-    {kind:'tipaza-ruines-romaines-3d',u:0.925,v:0.12,size:0.25,angle:180},
-    {kind:'tipaza-ruines-romaines-3d',u:0.075,v:0.86,size:0.21,angle:12},
-    {kind:'tipaza-ruines-romaines-3d',u:0.925,v:0.86,size:0.21,angle:348},
+    // Six ensembles de pierre, plus grands et mieux répartis sur les bordures.
+    // Les deux côtés du champ restent dégagés pour les cartes et les créatures.
+    {kind:'tipaza-ruines-romaines-3d',u:0.075,v:0.12,size:0.29,angle:0},
+    {kind:'tipaza-ruines-romaines-3d',u:0.925,v:0.12,size:0.29,angle:180},
+    {kind:'tipaza-ruines-romaines-3d',u:0.075,v:0.86,size:0.27,angle:12},
+    {kind:'tipaza-ruines-romaines-3d',u:0.925,v:0.86,size:0.27,angle:348},
+    {kind:'tipaza-ruines-romaines-3d',u:0.035,v:0.49,size:0.17,angle:8},
+    {kind:'tipaza-ruines-romaines-3d',u:0.965,v:0.49,size:0.17,angle:172},
   ],
   'cour-de-l-empereur': [{kind:'rochers-relief',u:0.14,v:0.08,size:0.14,angle:0},{kind:'foret-sapins-3d',u:0.86,v:0.08,size:0.15,angle:0}],
   'necropole-des-dalles': [{kind:'dunes-relief',u:0.16,v:0.08,size:0.18,angle:0},{kind:'dunes-relief',u:0.84,v:0.08,size:0.18,angle:0},{kind:'colonnes-relief',u:0.5,v:0.94,size:0.13,angle:0}],
