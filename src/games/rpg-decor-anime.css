@@ -3,7 +3,9 @@
 .rpg-decor-anime {
   position: absolute;
   inset: 0;
-  z-index: -1;
+  /* Le calque doit rester au-dessus du fond/WebGL : -1 le cachait derrière le plateau. */
+  z-index: 0;
+  isolation: isolate;
   overflow: hidden;
   pointer-events: none;
   color: var(--decor-couleur, #efc990);
@@ -27,6 +29,7 @@
   content: "";
   position: absolute;
   inset: -38%;
+  z-index: 1;
   pointer-events: none;
 }
 .rpg-decor-anime--soleil::before {
