@@ -7,7 +7,7 @@ export const listings = {
     title: 'HAUL YEAH!',
     accent: 'LOAD IT, STRAP IT, DRIVE IT.',
     dek: 'Moonjump’s colourful delivery-driving sandbox launches today on PC, PlayStation 5 and Xbox. Play solo or share the work in local split-screen co-op.',
-    imageAlt: 'Original Let’s Play illustration: a stylized delivery truck on a mountain road.',
+    imageAlt: 'Thumbnail of Moonjump’s official Haul Yeah! gameplay trailer.',
     category: 'GAMING · MOONJUMP',
     readTime: '3 MIN READ'
   },
@@ -23,7 +23,7 @@ export const listings = {
     title: 'GIVE ME SOME SUGAH',
     accent: 'A BAKERY OF HER OWN.',
     dek: 'Tasha Smith’s new film starring Taraji P. Henson is now streaming on Netflix. Inspired by a true story, it follows a Chicago bakery owner chasing a fresh start.',
-    imageAlt: 'Original Let’s Play illustration: a warm neighborhood bakery storefront.',
+    imageAlt: 'Thumbnail of Netflix’s official Give Me Some Sugah trailer.',
     category: 'CINEMA & SERIES · NETFLIX',
     readTime: '3 MIN READ'
   },
@@ -31,7 +31,7 @@ export const listings = {
     title: 'DUNE: PART THREE',
     accent: 'INTERNATIONAL RELEASE BEGINS.',
     dek: 'Dune: Part Three begins its international theatrical rollout today, ahead of its North American release on 18 December. Local cinema schedules may differ.',
-    imageAlt: 'Original Let’s Play illustration: a stylized desert landscape and dunes.',
+    imageAlt: 'Thumbnail of Warner Bros.’ official Dune: Part Three trailer.',
     category: 'CINEMA · WARNER BROS.',
     readTime: '3 MIN READ'
   },

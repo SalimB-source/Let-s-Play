@@ -1379,7 +1379,7 @@ export const dailySeoEntries = {
   "/news/haul-yeah-sortie-16-decembre": {
     "title": "HAUL YEAH! LE CAMION PREND LA ROUTE — Let’s Play",
     "description": "Le jeu de livraison Haul Yeah! sort ce 16 décembre sur PC et PlayStation 5, avec une version Xbox Series également datée aujourd’hui. Son principe : charger un camion, arrimer le bazar et tenter de livrer sans tout renverser.",
-    "image": "news/2026-12-16/gaming-haul-yeah.svg",
+    "image": "https://i.ytimg.com/vi/OED7YBF5Qa4/maxresdefault.jpg",
     "type": "article",
     "published": "2026-12-16",
     "section": "Actualités gaming"
@@ -1395,7 +1395,7 @@ export const dailySeoEntries = {
   "/news/cinema/give-me-some-sugah-sortie-netflix-16-decembre": {
     "title": "GIVE ME SOME SUGAH SUR NETFLIX — Let’s Play",
     "description": "Give Me Some Sugah, le nouveau film de Tasha Smith avec Taraji P. Henson, est disponible sur Netflix ce 16 décembre. Inspiré d’une histoire vraie, il suit une propriétaire de boulangerie de Chicago qui découvre un élément capable de bouleverser sa vie.",
-    "image": "news/2026-12-16/cinema-give-me-some-sugah.svg",
+    "image": "https://i.ytimg.com/vi/tLdpJLVaVRQ/maxresdefault.jpg",
     "type": "article",
     "published": "2026-12-16",
     "section": "Actualités cinéma"
@@ -1403,7 +1403,7 @@ export const dailySeoEntries = {
   "/news/cinema/dune-part-three-sortie-internationale-16-decembre": {
     "title": "DUNE: PART THREE SORTIE INTERNATIONALE — Let’s Play",
     "description": "Dune: Part Three commence sa sortie internationale ce 16 décembre, avant son lancement nord-américain annoncé le 18. La nouvelle adaptation de Denis Villeneuve clôt sa trilogie et se déroule près de vingt ans après la prise de pouvoir de Paul Atréides.",
-    "image": "news/2026-12-16/cinema-dune-part-three.svg",
+    "image": "https://i.ytimg.com/vi/NdvqHc56lE0/maxresdefault.jpg",
     "type": "article",
     "published": "2026-12-16",
     "section": "Actualités cinéma"

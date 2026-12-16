@@ -7,7 +7,7 @@ export const listings = {
     title: 'هول ياه!',
     accent: 'حمّل واربط وانطلق.',
     dek: 'لعبة التوصيل الملونة من Moonjump تصدر اليوم على الحاسوب وPlayStation 5 وXbox. العب بمفردك أو شارك المهمة في نمط تعاوني محلي بشاشة منقسمة.',
-    imageAlt: 'رسم تحريري أصلي من Let’s Play: شاحنة توصيل على طريق جبلي.',
+    imageAlt: 'صورة مصغّرة لعرض اللعب الرسمي للعبة Haul Yeah! الذي نشرته Moonjump.',
     category: 'ألعاب · MOONJUMP',
     readTime: '٣ دقائق للقراءة'
   },
@@ -23,7 +23,7 @@ export const listings = {
     title: 'غيف مي سم سَغاه',
     accent: 'مخبز وحلم جديد.',
     dek: 'أصبح فيلم تاشا سميث من بطولة تراجي بي. هنسون متاحاً اليوم على Netflix. يستلهم الفيلم قصة حقيقية ويتابع صاحبة مخبز في شيكاغو تسعى إلى بداية جديدة.',
-    imageAlt: 'رسم تحريري أصلي من Let’s Play: واجهة مخبز دافئة في الحي.',
+    imageAlt: 'صورة مصغّرة للإعلان الرسمي لفيلم Give Me Some Sugah من Netflix.',
     category: 'سينما ومسلسلات · NETFLIX',
     readTime: '٣ دقائق للقراءة'
   },
@@ -31,7 +31,7 @@ export const listings = {
     title: 'DUNE: PART THREE',
     accent: 'بداية العرض الدولي.',
     dek: 'يبدأ Dune: Part Three عرضه السينمائي الدولي اليوم، قبل إطلاقه في أمريكا الشمالية يوم 18 ديسمبر. قد تختلف مواعيد العروض المحلية من بلد إلى آخر.',
-    imageAlt: 'رسم تحريري أصلي من Let’s Play: مشهد صحراوي وكثبان رملية.',
+    imageAlt: 'صورة مصغّرة للإعلان الرسمي لفيلم Dune: Part Three من Warner Bros.',
     category: 'سينما · WARNER BROS.',
     readTime: '٣ دقائق للقراءة'
   },
