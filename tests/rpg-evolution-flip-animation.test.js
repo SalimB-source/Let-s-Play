@@ -51,7 +51,7 @@ test('la montée affiche l’ancienne peinture au recto et la nouvelle au verso 
       assert.match(page, /autoriserEvolution && duel\.tour === 'joueur' && entite\.camp === 'joueur'/);
       assert.match(page, /champAvantFinDeTour, \[\], debutJournalDestructions, \[\], \[\], false, null, true/);
       assert.match(page, /new Image\(\)/);
-      assert.match(page, /image\.decode\(\)/);
+      assert.match(page, /image\.decode\(\)/);\n      assert.match(page, /niveauEvolution: Number\(entite\.niveauEvolution\) \|\| 1/);
     } finally {
       dom.window.close();
     }
