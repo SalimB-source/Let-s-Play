@@ -32,7 +32,7 @@ test('la créature engagée se grise sur la table', () => {
 
 test('le ciblage rallume la carte engagée', () => {
   const regle = sansCommentaires(etats)
-    .match(/\.rpg-card\.is-attacked:is\(([^)]*)\) \{\s*filter: none;/);
+    .match(/\.rpg-card:is\(\.is-attacked, \.is-action-effectuee\):is\(([^)]*)\) \{\s*filter: none;/);
   assert.ok(regle, 'une règle rend ses couleurs à la carte engagée que la table désigne');
   for (const etat of ['.is-ciblable', '.is-spell-target', '.is-coup-rapide-cible', '.is-selected', '.is-active']) {
     assert.ok(regle[1].includes(etat), `${etat} rallume la carte`);
