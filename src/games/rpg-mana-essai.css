@@ -1160,14 +1160,17 @@
   /* 24 pas fins pour centrer les cartes sans les superposer. Chaque carte
      couvre six pas, soit une place entière ; ajouter une carte décale donc
      les précédentes d'une largeur complète. */
-  grid-template-columns: repeat(24, minmax(0, calc(var(--essai-colonne) / 6)));
+  /* Chaque groupe de six pistes réserve la largeur d'une carte plus une
+     gouttière. La carte garde sa taille, elle se centre dans son empreinte. */
+  --rpg-lignes-card-gap: clamp(12px, 1.6vw, 22px);
+  grid-template-columns: repeat(24, minmax(0, calc((var(--essai-colonne) + var(--rpg-lignes-card-gap)) / 6)));
   grid-template-rows: repeat(2, calc(var(--essai-colonne) * 1.25));
   column-gap: 0;
   justify-content: center;
   justify-items: center;
 }
 .rpg-battle[data-mode-mana="essai"] .card-row[data-lignes="true"] .rpg-creature-slots {
-  grid-template-columns: repeat(4, var(--essai-colonne));
+  grid-template-columns: repeat(4, calc(var(--essai-colonne) + var(--rpg-lignes-card-gap)));
   grid-template-rows: repeat(2, calc(var(--essai-colonne) * 1.25));
   justify-content: center;
   justify-items: center;
@@ -1208,6 +1211,8 @@
 .rpg-battle--touch[data-mode-mana="essai"] .card-row[data-lignes="true"] {
   /* Un peu plus d’air, sauf sur les téléphones paysage les plus courts. */
   --rpg-lignes-gap: clamp(4px, calc(10vh - 28px), 8px);
+  /* Sur écran tactile, on conserve la géométrie compacte actuelle. */
+  --rpg-lignes-card-gap: 0px;
   --essai-colonne: clamp(24px,
     min(calc(var(--rpg-field-card, var(--duel-card, 64px)) * .72),
       calc((var(--rpg-board-band, 120px) - var(--rpg-lignes-gap) - 12px) / 2.6)),
