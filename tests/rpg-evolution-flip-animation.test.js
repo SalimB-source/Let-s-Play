@@ -56,6 +56,7 @@ test('la montée affiche l’ancienne peinture au recto et la nouvelle au verso 
       assert.match(page, /image\.decode\(\)/);
       assert.match(page, /RpgCadreCarte carte=\{carte\} afficherActivation=\{false\}/);
       assert.match(page, /niveauEvolution: Number\(entite\.niveauEvolution\) \|\| 1/);
+      assert.match(page, /RpgCadreCarte carte=\{carte\} afficherActivation=\{false\}/);
     } finally {
       dom.window.close();
     }
