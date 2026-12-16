@@ -6,8 +6,8 @@ import { lignesActives, RPG_LIGNES_CASES } from './rpgLignes.js';
 import { rpgCasesPose } from './rpgRecul.js';
 import './rpg-placement-retour.css';
 
-/** Même choix de case pour les retours, les réanimations et chaque jeton.
- * La liste des cases autorisées vient du moteur, jamais de la présentation. */
+/** Choix de case réservé aux jetons. Les retours de créatures sont placés
+ * automatiquement par le moteur. Les cases autorisées viennent du moteur. */
 export default function RpgPlacementRetour({ duel, cote = 'joueur', attente, onChoisir }) {
   const entite = attente.placementRetour.entite;
   const panelRef = useRef(null);
