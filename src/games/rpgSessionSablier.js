@@ -1,62 +1,44 @@
 import { requestNativeFullscreen, exitNativeFullscreen, nativeFullscreenElement } from './gameFullscreen.js';
 
 /**
- * La session du Sablier — src/games/rpgSessionSablier.js
- * ======================================================
- * Deux écrans vivent dans la section : la route `/jeu/sablier-de-bab-el`
- * (écran d'entrée, menu, atelier, souk, mode histoire) et le duel lui-même.
- * Ils se superposent — le duel ouvre sa session à l'intérieur de celle de la
- * route — d'où ce compteur de module : le pont Android n'est prévenu qu'à la
- * **première** ouverture et à la **dernière** fermeture.
- *
- * Le navigateur ne garantit pas de verrou d'orientation. La route
- * `SessionSablier` bloque donc les interactions en paysage tactile et demande
- * de revenir en portrait, sans changer l'orientation native de l'appareil.
- *
- * Ce qui reste ici :
- *   - le **plein écran** demandé dans le geste du joueur (le duel s'y installe,
- *     la route s'en remet à la page) ;
- *   - l'**annonce au pont Android** (`setSablierActif`) : il désarme le
- *     tirer-pour-rafraîchir sur la section, qui rechargerait la page en pleine
- *     partie. Aucun repli sur l'ancien `setPaysageSablier` : cette méthode
- *     native verrouillerait le paysage, exactement ce que le portrait supprime.
- *     Une APK plus ancienne ignore simplement l'appel (son manifeste ne fixe
- *     aucune orientation : l'écran reste libre, seul le rafraîchissement par
- *     tirer reste armé).
+ * La session couvre toute la section Sablier. L'APK verrouille le paysage
+ * via son pont natif. Dans un navigateur mobile, le verrou Screen Orientation
+ * est tenté après la demande de plein écran, dans le geste de lancement.
  */
-
-/** Sessions ouvertes dans la section — les tests s'en servent. */
 let sessionsOuvertes = 0;
 
 export function sessionsSablierOuvertes() {
   return sessionsOuvertes;
 }
 
-/** Remise à zéro réservée aux tests : une session ne survit pas à un test. */
 export function reinitialiserSessionsSablier() {
   sessionsOuvertes = 0;
 }
 
-/** Le pont Android : désarme le tirer-pour-refraîchir pendant la partie. */
 function annoncerSablier(win, actif) {
   const pont = win?.LetsPlayAndroid;
   if (!pont) return;
   try {
+    if (typeof pont.setPaysageSablier === 'function') pont.setPaysageSablier(actif);
     if (typeof pont.setSablierActif === 'function') pont.setSablierActif(actif);
-  } catch { /* pont d'une APK plus ancienne : rien à casser */ }
+  } catch { /* une ancienne APK ne doit pas empêcher le jeu de démarrer */ }
 }
 
-/**
- * Ouvre une session : plein écran si la session le demande, annonce au pont.
- * Rend une promesse résolue quand le plein écran a été tenté (son refus n'est
- * jamais une erreur : sans lui, la coque reste simplement calée sur la
- * fenêtre).
- */
+function verrouillerPaysage(win) {
+  try {
+    const resultat = win?.screen?.orientation?.lock?.('landscape');
+    resultat?.catch?.(() => {});
+  } catch { /* certains navigateurs refusent le verrou d'orientation */ }
+}
+
+function libererOrientation(win) {
+  try {
+    win?.screen?.orientation?.unlock?.();
+  } catch { /* API absente ou verrou déjà libéré */ }
+}
+
 export function createSessionSablier(win = window, doc = document) {
   let active = false;
-  // Cette session a-t-elle déjà compté dans `sessionsOuvertes` ? `enter()` peut
-  // être appelé plusieurs fois (reprise de partie, retour au plateau) : une
-  // session ne compte qu'une fois.
   let annonce = false;
   let generation = 0;
   let ownsFullscreen = false;
@@ -70,13 +52,10 @@ export function createSessionSablier(win = window, doc = document) {
         sessionsOuvertes += 1;
         if (sessionsOuvertes === 1) annoncerSablier(win, true);
       }
-      // Le plein écran doit être demandé dans le geste du lancement ou de la
-      // reprise. Il vaut aussi sur PC ; la coque reste calée sur la fenêtre
-      // quand le navigateur ou un aperçu embarqué le refuse.
+
       if (fullscreen && !nativeFullscreenElement(doc)) {
         const ouvert = await requestNativeFullscreen(doc.documentElement);
         if (ouvert) {
-          // Session refermée pendant l'attente : on rend l'écran demandé.
           if (!active || token !== generation) {
             if (!active) await exitNativeFullscreen(doc);
             else ownsFullscreen = true;
@@ -85,6 +64,10 @@ export function createSessionSablier(win = window, doc = document) {
           ownsFullscreen = true;
         }
       }
+
+      // L'API navigateur exige généralement le plein écran et un geste joueur.
+      // L'APK utilise son verrou natif dès l'ouverture de la section.
+      if (fullscreen) verrouillerPaysage(win);
     },
     leave() {
       active = false;
@@ -92,7 +75,10 @@ export function createSessionSablier(win = window, doc = document) {
       if (annonce) {
         annonce = false;
         sessionsOuvertes = Math.max(0, sessionsOuvertes - 1);
-        if (sessionsOuvertes === 0) annoncerSablier(win, false);
+        if (sessionsOuvertes === 0) {
+          annoncerSablier(win, false);
+          libererOrientation(win);
+        }
       }
       if (ownsFullscreen) exitNativeFullscreen(doc);
       ownsFullscreen = false;
