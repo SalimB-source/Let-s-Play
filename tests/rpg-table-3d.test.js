@@ -638,3 +638,21 @@ test('les Abysses utilisent plusieurs échelles de crêtes et des blocs rocheux 
   assert.match(scene, /boulder\.castShadow = true/);
   assert.match(scene, /new THREE\.ConeGeometry\(0\.11 \* scale, 0\.9 \* scale, 5\)/);
 });
+
+
+test('Tipaza possède quatre ensembles de ruines romaines 3D sur ses bordures', () => {
+  const theme = tableSceneTheme('ruines-de-tipaza');
+  assert.equal(theme.reliefs.length, 4);
+  assert.ok(theme.reliefs.every((item) => item.kind === 'tipaza-ruines-romaines-3d'));
+  assert.ok(theme.reliefs.every((item) => item.u < 0.1 || item.u > 0.9), 'les ruines restent sur les côtés');
+  const ruin = createTableObject('tipaza-ruines-romaines-3d');
+  assert.ok(ruin);
+  assert.equal(ruin.userData.kind, 'tipaza-ruines-romaines-3d');
+  const names = [];
+  ruin.traverse((part) => { if (part.name) names.push(part.name); });
+  for (const name of ['fut-cannele', 'cannelure-colonne', 'chapiteau-dalle', 'bloc-mur-antique', 'tambour-colonne-tombe']) {
+    assert.ok(names.includes(name), 'géométrie 3D présente : ' + name);
+  }
+  assert.ok(names.length > 45, 'les éléments architecturaux sont détaillés');
+  disposeTableObject(ruin);
+});
