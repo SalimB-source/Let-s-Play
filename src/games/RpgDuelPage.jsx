@@ -105,7 +105,7 @@ import { ELEMENT_GLYPHES } from './rpgEmblemes.jsx';
 import { isOnlineModeEnabled } from '../lib/onlineMode.js';
 import { armureArme, plafondSoinCreature } from './rpgArmure.js';
 import { actualiserStatsApercu } from './rpgApercuStatistiques.js';
-import { convertirDeckSansTerrain, cardById } from './rpgCards.js';
+import { convertirDeckSansTerrain } from './rpgCards.js';
 /**
  * Le Sablier — duel de cartes tactique.
  * Les tours gardent leur liberté d'une partie de cartes à collectionner :
