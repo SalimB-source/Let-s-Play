@@ -1,6 +1,3 @@
-/** La session partage le pont Android et le plein écran. L'invite portrait de
- *  SessionSablier bloque le paysage tactile sans verrouiller l'orientation native.
- */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -18,116 +15,103 @@ function environnement({ pont = true, pleinEcran = true } = {}) {
       requestFullscreen: async () => { calls.push('fullscreen'); doc.fullscreenElement = doc.documentElement; },
     };
     doc.exitFullscreen = async () => { calls.push('exit'); doc.fullscreenElement = null; };
-  } else {
-    doc.documentElement = {};
-  }
+  } else doc.documentElement = {};
+
   const win = {
-    innerWidth: 390,
-    matchMedia: () => ({ matches: true }),
-    // Un `lock` qui traînerait encore se verrait dans les appels : c'est le
-    // garde-fou du test.
-    screen: { orientation: { lock: async (mode) => calls.push(`lock:${mode}`), unlock: () => calls.push('unlock') } },
+    screen: { orientation: {
+      lock: async (mode) => { calls.push(`lock:${mode}`); },
+      unlock: () => calls.push('unlock'),
+    } },
   };
-  if (pont) win.LetsPlayAndroid = { setSablierActif: (actif) => calls.push(`sablier:${actif}`) };
+  if (pont) win.LetsPlayAndroid = {
+    setPaysageSablier: (actif) => calls.push(`paysage:${actif}`),
+    setSablierActif: (actif) => calls.push(`sablier:${actif}`),
+  };
   return { calls, win, doc };
 }
 
-test('aucun verrou natif d’orientation ne subsiste dans le module ni dans la coque', () => {
-  const module = lire('src/games/rpgSessionSablier.js');
-  assert.doesNotMatch(module, /orientation\.lock|lock\('landscape'\)|SENSOR_LANDSCAPE/);
-  const coque = lire('src/games/SessionSablier.jsx');
-  // L'invite portrait n'appelle pas d'API de verrou native.
-  assert.doesNotMatch(coque, /orientation\.lock|screen\.orientation|lock\('landscape'\)/);
-  for (const fichier of ['src/games/InvitePaysage.jsx', 'src/games/PaysageSablier.jsx', 'src/games/rpgLandscape.js']) {
-    assert.throws(() => lire(fichier), `${fichier} n'existe plus`);
-  }
-});
-
-test('la session demande le plein écran dans le geste et le rend en sortant', async () => {
-  const e = environnement();
-  const s = createSessionSablier(e.win, e.doc);
-  await s.enter();
-  s.leave();
-  assert.deepEqual(e.calls, ['sablier:true', 'fullscreen', 'sablier:false', 'exit']);
-});
-
-test('une session de route n’ouvre pas le plein écran à la place de l’écran', async () => {
+test('la session active le paysage natif et le désactive en quittant', async () => {
   const e = environnement();
   const s = createSessionSablier(e.win, e.doc);
   await s.enter({ fullscreen: false });
   s.leave();
-  assert.deepEqual(e.calls, ['sablier:true', 'sablier:false']);
+  assert.deepEqual(e.calls, ['paysage:true', 'sablier:true', 'paysage:false', 'sablier:false', 'unlock']);
 });
 
-test('le pont n’entend qu’une annonce, quel que soit le nombre d’écrans', async () => {
+test('le navigateur verrouille le paysage après le plein écran', async () => {
+  const e = environnement({ pont: false });
+  const s = createSessionSablier(e.win, e.doc);
+  await s.enter();
+  s.leave();
+  assert.deepEqual(e.calls, ['fullscreen', 'lock:landscape', 'unlock', 'exit']);
+});
+
+test('une session de route garde le verrou natif sans ouvrir le plein écran', async () => {
+  const e = environnement();
+  const s = createSessionSablier(e.win, e.doc);
+  await s.enter({ fullscreen: false });
+  assert.deepEqual(e.calls, ['paysage:true', 'sablier:true']);
+  s.leave();
+  assert.deepEqual(e.calls, ['paysage:true', 'sablier:true', 'paysage:false', 'sablier:false', 'unlock']);
+});
+
+test('les sessions imbriquées ne libèrent le paysage qu’à la dernière fermeture', async () => {
   const e = environnement();
   reinitialiserSessionsSablier();
-  const route = createSessionSablier(e.win, e.doc);   // SessionSablier
-  const duel = createSessionSablier(e.win, e.doc);    // le duel, dans la route
+  const route = createSessionSablier(e.win, e.doc);
+  const duel = createSessionSablier(e.win, e.doc);
   await route.enter({ fullscreen: false });
   await duel.enter({ fullscreen: false });
-  assert.equal(sessionsSablierOuvertes(), 2, 'les deux sessions vivent');
+  assert.equal(sessionsSablierOuvertes(), 2);
   duel.leave();
-  assert.deepEqual(e.calls, ['sablier:true'], 'refermer le duel ne rend pas la section inactive');
+  assert.equal(e.calls.length, 2);
   route.leave();
-  assert.deepEqual(e.calls, ['sablier:true', 'sablier:false'], 'la dernière fermeture seule annonce la sortie');
+  assert.deepEqual(e.calls, ['paysage:true', 'sablier:true', 'paysage:false', 'sablier:false', 'unlock']);
   assert.equal(sessionsSablierOuvertes(), 0);
 });
 
-test('une APK sans la nouvelle méthode ne casse rien et n’est pas verrouillée', async () => {
+test('une ancienne APK sans pont reste jouable sans erreur', async () => {
   const e = environnement({ pont: false });
-  e.win.LetsPlayAndroid = { setPaysageSablier: () => e.calls.push('ancien-verrou') };
   const s = createSessionSablier(e.win, e.doc);
   await assert.doesNotReject(s.enter({ fullscreen: false }));
   s.leave();
-  assert.deepEqual(e.calls, [], 'aucun repli sur l’ancien verrou de paysage');
+  assert.deepEqual(e.calls, ['unlock']);
 });
 
-test('le pont cassé ou refusé est silencieux', async () => {
+test('un pont Android défaillant ne bloque pas le démarrage', async () => {
   const e = environnement({ pont: false });
-  e.win.LetsPlayAndroid = { setSablierActif: () => { throw new Error('pont cassé'); } };
+  e.win.LetsPlayAndroid = {
+    setPaysageSablier: () => { throw new Error('pont indisponible'); },
+    setSablierActif: () => {},
+  };
   const s = createSessionSablier(e.win, e.doc);
   await assert.doesNotReject(s.enter({ fullscreen: false }));
   s.leave();
 });
 
-test('un appareil sans Fullscreen API garde la coque calée sur sa fenêtre', async () => {
-  const e = environnement({ pleinEcran: false });
+test('un appareil sans Fullscreen API reste utilisable', async () => {
+  const e = environnement({ pont: false, pleinEcran: false });
   const s = createSessionSablier(e.win, e.doc);
   await assert.doesNotReject(s.enter());
   s.leave();
-  assert.deepEqual(e.calls, ['sablier:true', 'sablier:false']);
+  assert.deepEqual(e.calls, ['lock:landscape', 'unlock']);
 });
 
 test('les trois routes du Sablier ouvrent la même session', () => {
   const main = lire('src/main.jsx');
   const lignes = main.split('\n').filter((l) => l.includes('sablier-de-bab-el'));
-  assert.equal(lignes.length, 3, 'entrée, salon de défi, défi par code');
+  assert.equal(lignes.length, 3);
   for (const ligne of lignes) {
-    assert.match(ligne, /<SessionSablier>/, `route habillée : ${ligne.trim()}`);
+    assert.match(ligne, /<SessionSablier>/);
     assert.match(ligne, /<\/SessionSablier>/);
   }
   assert.equal((main.match(/import SessionSablier from '\.\/games\/SessionSablier';/g) ?? []).length, 1);
 });
 
-test('l’invite portrait est centralisée dans la session, pas dans chaque écran', () => {
+test('la coque ne bloque plus les interactions en paysage', () => {
   const coque = lire('src/games/SessionSablier.jsx');
-  assert.match(coque, /rpg-orientation-portrait/);
-  const duel = lire('src/games/RpgDuelPage.jsx');
-  assert.doesNotMatch(duel, /rpg-rotate-prompt/);
-  assert.doesNotMatch(duel, /InvitePaysage/);
-  const entree = lire('src/games/RpgEntryChoice.jsx');
-  assert.doesNotMatch(entree, /InvitePaysage|usePortraitAuDoigt/);
-});
-
-test('le pont Android expose setSablierActif sans toucher à l’orientation', () => {
+  assert.doesNotMatch(coque, /rpg-orientation-portrait|createPortal|stopImmediatePropagation/);
+  assert.match(coque, /s\.enter\(\{ fullscreen: false \}\)/);
   const java = lire('android/app/src/main/java/dz/letsplay/officiel/MainActivity.java');
-  const debut = java.indexOf('public void setSablierActif(boolean active)');
-  assert.ok(debut >= 0, 'la méthode existe');
-  const corps = java.slice(debut, java.indexOf('\n        }', debut));
-  assert.match(corps, /refreshLayout\.setEnabled\(!active\)/, 'le tirer-pour-rafraîchir est désarmé');
-  assert.doesNotMatch(corps, /setRequestedOrientation/, 'aucune orientation imposée');
-  // L'ancienne méthode reste branchée pour une page plus ancienne restée en
-  // cache : elle, elle verrouille (c'est son contrat historique).
   assert.match(java, /public void setPaysageSablier\(boolean active\)/);
 });
