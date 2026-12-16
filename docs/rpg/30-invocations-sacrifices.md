@@ -92,23 +92,21 @@ automatiquement la première case libre légale. Le joueur ne choisit plus sa
 case. Une réanimation proposant plusieurs cartes demande d’abord la créature,
 puis le moteur la place automatiquement. Les jetons gardent leur choix de case.
 
-Le panneau montre les cases occupées et les cases non autorisées. Le placement
-respecte la ligne imposée par la carte, son empreinte, les réservations et les
-voies encore jouables. En Conquête, les retours liés à une voie et les créations
-de jetons dans une voie gardent ces restrictions : ce n’est pas un déplacement
-libre vers une autre voie. Les créatures déjà présentes ne bougent pas.
+Pour les jetons, le panneau montre les cases occupées et les cases non
+autorisées. Le placement respecte la ligne imposée, les réservations et les
+voies encore jouables. En Conquête, un jeton garde les restrictions de sa voie.
+Les créatures déjà présentes ne bougent pas.
 
-La nouvelle présence reste en attente, hors du champ de bataille, jusqu’au
-choix. Ses effets d’arrivée et ses animations de retour ne partent qu’après son
-placement effectif. Plusieurs jetons ou retours se placent **un par un**, avec
-revalidation des cases après chacun. Un plateau plein ne permet aucun
-écrasement ; les retours programmés ou d’exil continuent d’attendre une place
+Les retours de créatures sont placés dès qu'une case légale se libère. Leurs
+effets d’arrivée et leurs animations partent après ce placement. Les jetons
+restent en attente du choix de case. Plusieurs retours et créations se résolvent
+**un par un**, avec revalidation des cases après chacun. Un plateau plein ne
+permet aucun écrasement. Les retours programmés ou d’exil attendent une place
 selon leurs règles habituelles.
 
-L’attente utilise la file sérialisable des renforts (`placementRetour`) et
-l’intention PvP existante `choisir-renfort`. Seul le propriétaire peut décider,
-y compris pendant le tour adverse. Le changement de tour reste suspendu quand
-un retour exige ce choix ; la reprise ne répète ni pioche ni revenu ni effet
-d’arrivée. Les sauvegardes conservent les créatures encore à placer et leurs
-identifiants. L’IA solo garde son placement automatique ; l’IA de Conquête
-résout ces choix avec les mêmes listes légales que l’interface.
+La file sérialisable des renforts (`placementRetour`) et l’intention PvP
+`choisir-renfort` restent utilisées pour les jetons. Seul leur propriétaire
+choisit la case, y compris pendant le tour adverse. Le changement de tour reste
+suspendu pendant ce choix. La reprise ne répète ni pioche ni revenu ni effet
+d’arrivée. L’IA solo garde son placement automatique. L’IA de Conquête résout
+les choix de jetons avec les mêmes listes légales que l’interface.
