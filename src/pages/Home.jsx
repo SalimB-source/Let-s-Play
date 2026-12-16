@@ -83,8 +83,10 @@ const homeSocials = [
   },
 ];
 
-// La une suit l’actualité gaming de l’édition la plus récente.
-const featuredStory = dailyNewsListing.find((story) => !story.to.startsWith('/news/cinema/') && !story.to.startsWith('/news/tech/'));
+// La une privilégie Dune: Part Three pour cette édition, puis reprend la sélection gaming habituelle.
+const featuredStory = dailyNewsListing.find(
+  (story) => story.to === '/news/cinema/dune-part-three-sortie-internationale-16-decembre',
+) || dailyNewsListing.find((story) => !story.to.startsWith('/news/cinema/') && !story.to.startsWith('/news/tech/'));
 
 export default function Home() {
   const { t, lang } = useLanguage();

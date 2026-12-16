@@ -1403,7 +1403,7 @@ export const dailySeoEntries = {
   "/news/cinema/dune-part-three-sortie-internationale-16-decembre": {
     "title": "DUNE: PART THREE SORTIE INTERNATIONALE — Let’s Play",
     "description": "Dune: Part Three commence sa sortie internationale ce 16 décembre, avant son lancement nord-américain annoncé le 18. La nouvelle adaptation de Denis Villeneuve clôt sa trilogie et se déroule près de vingt ans après la prise de pouvoir de Paul Atréides.",
-    "image": "https://i.ytimg.com/vi/NdvqHc56lE0/maxresdefault.jpg",
+    "image": "news/2026-12-16/cinema-dune-part-three-feature.jpeg",
     "type": "article",
     "published": "2026-12-16",
     "section": "Actualités cinéma"

@@ -484,8 +484,10 @@ for (const [key, story] of Object.entries(gamingStories20261029)) {
   assert.equal(story.date, gamingDate20261029);
 }
 const home = pages.get('/').querySelector('.home-news-card');
-assert.equal(home.querySelector('.daily-news-copy').getAttribute('href'), `/news/${currentGamingStory[0]}`);
-assert.equal(home.querySelector('img').getAttribute('src'), imageUrl(currentGamingStory[1].poster || currentGamingStory[1].thumbnail));
+const featuredDuneStory = currentEditionStories['cinema/dune-part-three-sortie-internationale-16-decembre'];
+assert.ok(featuredDuneStory, 'Dune: Part Three figure dans l’édition actuelle');
+assert.equal(home.querySelector('.daily-news-copy').getAttribute('href'), '/news/cinema/dune-part-three-sortie-internationale-16-decembre');
+assert.equal(home.querySelector('img').getAttribute('src'), imageUrl(featuredDuneStory.poster || featuredDuneStory.thumbnail));
 assert.ok(home.querySelector('.news-kicker').textContent.includes(currentEditionDate));
 
 // EN et AR conservent la date et les mêmes trois cartes au maximum.

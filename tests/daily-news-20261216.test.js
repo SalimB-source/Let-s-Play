@@ -50,7 +50,13 @@ test('édition du 16 décembre : actualités sourcées, publiées et indexées',
       assert.equal(media?.items?.[0]?.id, expectedVideos[key].id, `${key}: official video verified`);
       assert.equal(media.items[0].channel, expectedVideos[key].channel);
       assert.equal(media.items[0].verified, dec16.editionDate);
-      assert.match(story.image, new RegExp(`/vi/${expectedVideos[key].id}/`), `${key}: YouTube thumbnail used`);
+      if (key === 'cinema/dune-part-three-sortie-internationale-16-decembre') {
+        assert.equal(story.image, 'news/2026-12-16/cinema-dune-part-three-feature.jpeg');
+        assert.ok(fs.existsSync(`public/${story.image}`), `${key}: supplied feature image exists`);
+        assert.match(story.imageCredit, /IMAGE FOURNIE/);
+      } else {
+        assert.match(story.image, new RegExp(`/vi/${expectedVideos[key].id}/`), `${key}: YouTube thumbnail used`);
+      }
       assert.ok(media.credit && !media.pending, `${key}: video credited`);
     } else {
       assert.ok(media?.pending?.length > 40, `${key}: no unverified clip integrated`);
