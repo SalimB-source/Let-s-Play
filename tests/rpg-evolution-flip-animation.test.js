@@ -44,7 +44,7 @@ test('la montée affiche l’ancienne peinture au recto et la nouvelle au verso 
       assert.match(css, /\.rpg-card__evolution-face--verso \{ transform: rotateY\(180deg\); \}/);
       assert.match(css, /backdrop-filter: blur\(2\.2px\)/);
       assert.match(css, /backface-visibility: hidden/);
-      assert.match(css, /\.rpg-card\.fx-evolution[\s\S]*?background: transparent !important/);
+      assert.match(css, /\.rpg-card\.fx-evolution[\s\S]*?background: #09080a !important/);\n      assert.match(css, /\.rpg-card\.fx-evolution[\s\S]*?opacity: 1 !important/);
       assert.match(css, /@keyframes rpg-evolution-plateau-impact/);
       const rotation = css.match(/@keyframes rpg-evolution-rotation[\s\S]*?\n}/)?.[0] ?? '';
       assert.doesNotMatch(rotation, /rotateZ\(/);
@@ -72,4 +72,13 @@ test('le rituel est réservé aux passages vers les niveaux 2 et 3', () => {
   assert.equal(rpgTransitionEvolutionAnimee(3, 4), false);
   assert.equal(rpgTransitionEvolutionAnimee(1, 4), false);
   assert.equal(rpgTransitionEvolutionAnimee(2, 2), false);
+});
+
+test('plusieurs montées se jouent individuellement, de gauche à droite', async () => {
+  const page = await readFile(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
+  assert.match(page, /const ordreEvolution = \[\.\.\.evoluees\]\.sort/);
+  assert.match(page, /getBoundingClientRect\(\)\.left/);
+  assert.match(page, /ordreEvolution\.forEach\(\(evolution, index\) =>/);
+  assert.match(page, /index \* intervalle/);
+  assert.match(page, /animerEntites\(\s*\[evolution\.entityId\]/);
 });
