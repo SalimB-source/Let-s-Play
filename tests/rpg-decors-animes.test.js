@@ -42,6 +42,12 @@ test('le village corrigé garde son cadrage de dessus et ses effets hors des ran
   assert.match(village.resume, /vaste place rectangulaire/);
   assert.equal(village.fichier, 'plateau-village-viking-4k-v3.jpg');
   assert.equal(tableSceneTheme(village.id).paintZoom, 1, 'pas de zoom WebGL qui mange la place');
+  const decorAnime = readFileSync(new URL('../src/games/RpgDecorAnime.jsx', import.meta.url), 'utf8');
+  const decorCss = readFileSync(new URL('../src/games/rpg-decor-anime.css', import.meta.url), 'utf8');
+  assert.match(decorAnime, /rpg-viking-altar__crystal/, 'deux autels portent une sphère de cristal');
+  assert.match(decorAnime, /\[86, 1114\]/, 'les autels restent aux deux bords du plateau');
+  assert.match(decorAnime, /rpg-viking-altar__aura/, 'les sphères reçoivent une aura lumineuse');
+  assert.match(decorCss, /@keyframes rpg-viking-crystal/, 'la lumière des cristaux reste animée');
   assert.deepEqual(RPG_DECORS_ANIMES[village.id].foyers, [[1069, 641], [1008, 716]]);
   for (const [x, y] of RPG_DECORS_ANIMES[village.id].foyers) {
     assert.ok(x > 984 || y > 600, 'foyers hors du rectangle central de la formation');
