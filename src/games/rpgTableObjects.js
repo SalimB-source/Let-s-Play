@@ -1190,6 +1190,61 @@ function buildPirateRail(env) {
   return group;
 }
 
+
+/** Ensemble de ruines romaines de Tipaza : colonnes cannelées, chapiteaux,
+ * bases moulurées et blocs antiques éboulés. Le centre de la table reste libre. */
+function buildTipazaRomanRuin(env) {
+  const group = new THREE.Group();
+  const stone = new THREE.MeshStandardMaterial({ name: 'calcaire-tipaza', color: '#c8b28d', roughness: 0.91, envMap: env, envMapIntensity: 0.16 });
+  const stoneLight = new THREE.MeshStandardMaterial({ name: 'calcaire-clair-tipaza', color: '#e0c99f', roughness: 0.86, envMap: env, envMapIntensity: 0.18 });
+  const stoneShadow = new THREE.MeshStandardMaterial({ name: 'joints-tipaza', color: '#82745f', roughness: 0.98 });
+  const add = (geometry, material, x, y, z, name) => {
+    const part = mesh(geometry, material, name);
+    part.position.set(x, y, z);
+    group.add(part);
+    return part;
+  };
+  const column = (x, y, height, broken = false) => {
+    add(new THREE.CylinderGeometry(0.19, 0.22, 0.13, 16), stoneShadow, x, y, 0.065, 'socle-colonne');
+    add(new THREE.CylinderGeometry(0.17, 0.19, 0.11, 16), stoneLight, x, y, 0.17, 'base-mouluree');
+    const shaftHeight = broken ? height * 0.62 : height;
+    add(new THREE.CylinderGeometry(0.125, 0.16, shaftHeight, 18, 1), stone, x, y, 0.22 + shaftHeight / 2, broken ? 'fut-brise' : 'fut-cannele');
+    // Cannelures verticales en relief, régulièrement espacées sur le fût.
+    for (let flute = 0; flute < 12; flute += 1) {
+      const angle = flute * Math.PI / 6;
+      const rib = add(new THREE.BoxGeometry(0.018, 0.018, shaftHeight * 0.9), stoneLight,
+        x + Math.cos(angle) * 0.139, y + Math.sin(angle) * 0.139, 0.22 + shaftHeight / 2, 'cannelure-colonne');
+      rib.rotation.z = angle;
+    }
+    const top = 0.22 + shaftHeight;
+    add(new THREE.CylinderGeometry(0.2, 0.16, 0.09, 16), stoneLight, x, y, top + 0.045, 'chapiteau-abac');
+    add(new THREE.BoxGeometry(0.43, 0.43, 0.1), stone, x, y, top + 0.13, 'chapiteau-dalle');
+    if (broken) {
+      const fracture = add(new THREE.CylinderGeometry(0.13, 0.16, 0.045, 7), stoneShadow, x, y, top + 0.185, 'cassure-fut');
+      fracture.rotation.z = 0.12;
+    }
+  };
+  column(-0.62, 0.12, 0.9, false);
+  column(0.02, 0.2, 0.68, true);
+  column(0.63, -0.02, 0.82, false);
+  // Assises de mur antique et blocs descellés, posés au pied des colonnes.
+  for (let row = 0; row < 2; row += 1) {
+    for (let block = 0; block < 4; block += 1) {
+      const x = -0.72 + block * 0.48 + (row % 2) * 0.12;
+      const y = -0.42 - row * 0.22;
+      const stoneBlock = add(new THREE.BoxGeometry(0.43, 0.2, 0.19), block % 2 ? stone : stoneLight,
+        x, y, 0.095, 'bloc-mur-antique');
+      stoneBlock.rotation.z = ((block + row) % 3 - 1) * 0.045;
+    }
+  }
+  // Un tambour de colonne tombé, visible en volume sur le côté du décor.
+  const fallen = add(new THREE.CylinderGeometry(0.15, 0.17, 0.88, 16), stone, -0.25, 0.72, 0.17, 'tambour-colonne-tombe');
+  fallen.rotation.z = Math.PI / 2;
+  fallen.rotation.x = 0.16;
+  group.userData = { kind: 'tipaza-ruines-romaines-3d', extent: 2.55 };
+  return group;
+}
+
 const BUILDERS = Object.freeze({
   bol: buildBowl,
   galets: buildPebbles,
@@ -1227,6 +1282,7 @@ const BUILDERS = Object.freeze({
   'maison-longue-viking-3d': buildVikingLonghouse,
   'halle-jarl-3d': buildJarlHall,
   'navire-pirate-3d': buildPirateRail,
+  'tipaza-ruines-romaines-3d': buildTipazaRomanRuin,
   piece: buildCoin,
 });
 
