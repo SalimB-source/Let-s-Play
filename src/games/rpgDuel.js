@@ -5479,7 +5479,16 @@ function activerProchainRenfortChoisi(duel) {
   const effet = effetPourChoixRenfort(cardById(attente.sourceCarteId), attente.origine);
   // Une invocation automatique garde l'ordre de la main, tout en laissant les
   // arrivées et réponses de chaque renfort se résoudre avant le suivant.
-  if (attente.placementRetour) return;
+  if (attente.placementRetour) {
+    // Les créatures qui reviennent prennent automatiquement la première case
+    // légale. Les jetons gardent leur placement manuel, distinct d'un retour.
+    if (attente.placementRetour.type === 'jeton') return;
+    const premier = rpgCartesRenfortChoisi(duel, cote)
+      .filter(c => c.admissible)
+      .sort((a, b) => a.index - b.index)[0];
+    rpgResoudreRenfortChoisi(duel, cote, premier?.index ?? null);
+    return;
+  }
   if (effet?.automatique) {
     const premier = rpgCartesRenfortChoisi(duel, cote).filter(c => c.admissible).sort((a, b) => a.index - b.index)[0];
     rpgResoudreRenfortChoisi(duel, cote, premier?.index ?? null);
