@@ -58,6 +58,97 @@ export function buildTableGeometry(width, height) {
   return geometry;
 }
 
+const TABLE_BASE_DEPTH = 0.48;
+const TABLE_BASE_BEVEL = 0.025;
+// Laisse un léger jeu sous la peinture, sans masquer sa face supérieure.
+const TABLE_BASE_Z = -(TABLE_BASE_DEPTH + TABLE_BASE_BEVEL + 0.025);
+const TIPAZA_PAVING_COLUMNS = 20;
+const TIPAZA_PAVING_ROWS = 12;
+const TIPAZA_PAVING_SUBDIVISIONS = 8;
+
+function pavingHash(x, y) {
+  const value = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+  return value - Math.floor(value);
+}
+
+/**
+ * Pavage romain de Tipaza : des dalles irrégulières très peu épaisses.
+ * Le centre garde une hauteur presque plane pour ne pas gêner les cartes.
+ */
+export function buildTipazaPavingGeometry(width, height) {
+  const geometry = new THREE.PlaneGeometry(
+    width,
+    height,
+    TIPAZA_PAVING_COLUMNS * TIPAZA_PAVING_SUBDIVISIONS,
+    TIPAZA_PAVING_ROWS * TIPAZA_PAVING_SUBDIVISIONS,
+  );
+  const positions = geometry.attributes.position;
+  for (let i = 0; i < positions.count; i += 1) {
+    const x = positions.getX(i);
+    const y = positions.getY(i);
+    const u = x / width + 0.5;
+    const v = y / height + 0.5;
+    const row = Math.min(TIPAZA_PAVING_ROWS - 1, Math.floor(v * TIPAZA_PAVING_ROWS));
+    const stagger = row % 2 ? 0.5 : 0;
+    const tileX = u * TIPAZA_PAVING_COLUMNS + stagger;
+    const tileY = v * TIPAZA_PAVING_ROWS;
+    const cellX = Math.floor(tileX);
+    const cellY = Math.min(TIPAZA_PAVING_ROWS - 1, Math.floor(tileY));
+    const localX = tileX - cellX;
+    const localY = tileY - cellY;
+    const jointDistance = Math.min(localX, 1 - localX, localY, 1 - localY);
+    const joint = 1 - smoothstep(0.025, 0.085, jointDistance);
+    const slabHeight = (pavingHash(cellX, cellY) - 0.5) * 0.01;
+    const grain = (
+      Math.sin(x * 17.3 + Math.cos(y * 9.1) * 2.2)
+      + Math.cos(y * 21.7 - x * 7.4)
+    ) * 0.00065;
+    positions.setZ(i, rimHeight(x, y, width, height) + slabHeight * (1 - joint) + grain * (1 - joint) - joint * 0.011);
+  }
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
+/**
+ * Relief procédural raccordé au pavage. Il remplace la carte de hauteur tirée
+ * de la peinture, qui amplifiait ses plis et sa ligne de raccord au centre.
+ */
+function createTipazaPavingBumpTexture() {
+  const size = 512;
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const u = (x + 0.5) / size;
+      const v = (y + 0.5) / size;
+      const row = Math.min(TIPAZA_PAVING_ROWS - 1, Math.floor(v * TIPAZA_PAVING_ROWS));
+      const stagger = row % 2 ? 0.5 : 0;
+      const tileX = u * TIPAZA_PAVING_COLUMNS + stagger;
+      const tileY = v * TIPAZA_PAVING_ROWS;
+      const cellX = Math.floor(tileX);
+      const cellY = Math.min(TIPAZA_PAVING_ROWS - 1, Math.floor(tileY));
+      const localX = tileX - cellX;
+      const localY = tileY - cellY;
+      const jointDistance = Math.min(localX, 1 - localX, localY, 1 - localY);
+      const joint = 1 - smoothstep(0.018, 0.07, jointDistance);
+      const stoneTone = (pavingHash(cellX, cellY) - 0.5) * 26;
+      const grain = Math.sin(x * 0.19 + y * 0.11) * 3.5 + Math.cos(y * 0.23 - x * 0.07) * 2.5;
+      const tone = Math.max(24, Math.min(228, Math.round(154 + stoneTone + grain - joint * 112)));
+      const offset = (y * size + x) * 4;
+      data[offset] = tone;
+      data[offset + 1] = tone;
+      data[offset + 2] = tone;
+      data[offset + 3] = 255;
+    }
+  }
+  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 /**
  * Relief du village viking : la peinture reste visible, mais sa bordure devient
  * un vrai terrain enneigé. La place centrale reste strictement plane pour les cartes.
@@ -82,15 +173,16 @@ export function buildTableBaseGeometry(width, height) {
   shape.quadraticCurveTo(-slabWidth / 2, -slabHeight / 2, -slabWidth / 2 + radius, -slabHeight / 2);
 
   const geometry = new THREE.ExtrudeGeometry(shape, {
-    depth: 0.35,
+    depth: TABLE_BASE_DEPTH,
     steps: 1,
     bevelEnabled: true,
     bevelSegments: 3,
-    bevelThickness: 0.025,
+    bevelThickness: TABLE_BASE_BEVEL,
     bevelSize: 0.035,
     curveSegments: 8,
   });
   geometry.computeVertexNormals();
+  geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
   return geometry;
 }
@@ -443,6 +535,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
   const theme = tableSceneTheme(plateauId);
   const hasTerrainRelief = plateauId === 'abysses-phosphorescentes';
   const hasVikingTerrain = plateauId === 'village-viking';
+  const hasTipazaPaving = plateauId === 'ruines-de-tipaza';
   let renderer, table, tableBase, tableMaterial, overlay, particles, sprite, noise, envTexture, abyssFormations;
   let objects = [];
   let plane = { width: 1, height: 1, cover: null };
@@ -599,11 +692,12 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     table.geometry.dispose();
     table.geometry = hasTerrainRelief ? buildAbyssTerrainGeometry(width, height)
       : hasVikingTerrain ? buildVikingTerrainGeometry(width, height, terrainHeightMap)
-        : buildTableGeometry(width, height);
+        : hasTipazaPaving ? buildTipazaPavingGeometry(width, height)
+          : buildTableGeometry(width, height);
     if (tableBase) {
       tableBase.geometry.dispose();
       tableBase.geometry = buildTableBaseGeometry(width, height);
-      tableBase.position.set(0, 0, -0.42);
+      tableBase.position.set(0, 0, TABLE_BASE_Z);
     }
     if (hasTerrainRelief) {
       scene.remove(abyssFormations);
@@ -744,9 +838,9 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
       if (theme.boardThickness) {
         tableBase = new THREE.Mesh(
           buildTableBaseGeometry(1, 1),
-          new THREE.MeshStandardMaterial({ color: '#8d7960', roughness: 0.94, metalness: 0.02 }),
+          new THREE.MeshStandardMaterial({ color: '#756148', roughness: 0.97, metalness: 0.01 }),
         );
-        tableBase.position.z = -0.42;
+        tableBase.position.z = TABLE_BASE_Z;
         tableBase.castShadow = true;
         tableBase.receiveShadow = true;
         scene.add(tableBase);
@@ -783,9 +877,9 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
         paintTexture = new THREE.CanvasTexture(paintings.paint);
         paintTexture.colorSpace = THREE.SRGBColorSpace;
         paintTexture.anisotropy = anisotropy;
-        reliefTexture = new THREE.CanvasTexture(paintings.relief);
+        reliefTexture = hasTipazaPaving ? createTipazaPavingBumpTexture() : new THREE.CanvasTexture(paintings.relief);
         tableMaterial = new THREE.MeshStandardMaterial({
-          map: paintTexture, bumpMap: reliefTexture, bumpScale: (hasVikingTerrain ? 0.55 : 2.2) * theme.relief, roughness: theme.roughness, metalness: 0,
+          map: paintTexture, bumpMap: reliefTexture, bumpScale: hasTipazaPaving ? 0.035 : (hasVikingTerrain ? 0.55 : 2.2) * theme.relief, roughness: theme.roughness, metalness: 0,
         });
         finishTable();
       }).catch(unavailable);
