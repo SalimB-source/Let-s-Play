@@ -2,25 +2,25 @@
  * Heure. En Conquête, les effets de créatures et de vie concernent leur voie. */
 const definitions = [
   ['forge-des-rois-cendres', 'La Forge des rois-cendres', 'braise', 3, 2, 8,
-    'Inflige 2 dégâts à chaque créature adverse ; vos créatures gagnent +1/+0 tant que ce site est en jeu.', [{ type: 'degats', cible: 'toutes-creatures', amount: 2, exclutSites: true }, { type: 'buff', atk: 1 }]],
+    'Inflige 2 dégâts à toutes les créatures adverses à son éveil ; vos créatures Braise gagnent +0/+1 tant que ce site reste en jeu.', [{ type: 'degats', cible: 'toutes-creatures', amount: 2, exclutSites: true }, { type: 'buff', element: 'braise', def: 1 }]],
   ['sanctuaire-du-phoenix', 'Le Sanctuaire du phénix', 'braise', 4, 3, 9,
-    'Vos créatures gagnent +2/+1 tant que ce site est en jeu.', [{ type: 'buff', atk: 2, def: 1 }]],
+    'Renvoyez en jeu une créature de coût 3 ou moins depuis votre cimetière ; son effet d’arrivée se déclenche. Vos créatures Braise gagnent +1 ATQ tant que ce site reste en jeu.', [{ type: 'reanimation', coutMax: 3 }, { type: 'buff', element: 'braise', atk: 1 }]],
   ['observatoire-des-marees', 'L’Observatoire des marées', 'eau', 3, 2, 7,
-    'Piochez une carte et soignez vos créatures de 2 PV ; vos créatures gagnent +0/+1 tant que ce site est en jeu.', [{ type: 'pioche', amount: 1 }, { type: 'soin-creatures', amount: 2, exclutSites: true }, { type: 'buff', def: 1 }]],
+    'Soignez vos créatures de 3 PV et piochez une carte. Vos créatures Eau gagnent +0/+1 tant que ce site reste en jeu.', [{ type: 'soin-creatures', amount: 3, exclutSites: true }, { type: 'pioche', amount: 1 }, { type: 'buff', element: 'eau', def: 1 }]],
   ['abysses-des-sirens', 'Les Abysses des sirènes', 'eau', 4, 3, 10,
-    'Les créatures adverses gagnent -2/+0 tant que ce site est en jeu, sans descendre sous 1.', [{ type: 'buff', cible: 'creatures-adverses', atk: -2, minimum: 1 }]],
+    'Les créatures adverses perdent 2 ATQ jusqu’à la fin de leur prochain tour. Vos créatures Eau gagnent +1 ATQ tant que ce site reste en jeu.', [{ type: 'debuff', cible: 'toutes-creatures', atk: -2, tours: 1, jusquaFinTourAdverse: true }, { type: 'buff', element: 'eau', atk: 1 }]],
   ['temple-des-dunes-sans-fin', 'Le Temple des dunes sans fin', 'sable', 3, 2, 12,
-    'Vos créatures gagnent +1/+2 tant que ce site est en jeu.', [{ type: 'buff', atk: 1, def: 2 }]],
+    'Vos créatures gagnent +2 ATQ jusqu’à la fin du tour. Vos créatures Sable gagnent +0/+1 tant que ce site reste en jeu.', [{ type: 'buff-tour', cible: 'creatures-amies', atk: 2 }, { type: 'buff', element: 'sable', def: 1 }]],
   ['tombeau-des-soleils', 'Le Tombeau des soleils', 'sable', 4, 3, 9,
-    'Piochez deux cartes et soignez vos créatures de 1 PV ; vos créatures gagnent +1/+0 tant que ce site est en jeu.', [{ type: 'pioche', amount: 2 }, { type: 'soin-creatures', amount: 1, exclutSites: true }, { type: 'buff', atk: 1 }]],
+    'Choisissez une créature de votre cimetière et renvoyez-la en jeu ; son effet d’arrivée se déclenche. Vos créatures Sable gagnent +1 ATQ tant que ce site reste en jeu.', [{ type: 'reanimation' }, { type: 'buff', element: 'sable', atk: 1 }]],
   ['citadelle-du-dernier-hiver', 'La Citadelle du dernier hiver', 'neige', 4, 3, 12,
-    'Les créatures adverses subissent 1 dégât et sont gelées jusqu’à la fin de leur prochain tour ; elles gagnent -1/+0 tant que ce site est en jeu, sans descendre sous 1.', [{ type: 'gel', cible: 'toutes-creatures', degats: 1, exclutSites: true }, { type: 'buff', cible: 'creatures-adverses', atk: -1, minimum: 1 }]],
+    'Gèle toutes les créatures adverses jusqu’à la fin de leur prochain tour. Vos créatures Neige gagnent +0/+1 tant que ce site reste en jeu.', [{ type: 'gel', cible: 'toutes-creatures', exclutSites: true }, { type: 'buff', element: 'neige', def: 1 }]],
   ['clairiere-des-neuf-givres', 'La Clairière des neuf givres', 'neige', 3, 2, 8,
-    'Soignez vos créatures de 3 PV ; elles gagnent +0/+1 tant que ce site est en jeu.', [{ type: 'soin-creatures', amount: 3, exclutSites: true }, { type: 'buff', atk: 0, def: 1 }]],
+    'Soignez vos créatures de 3 PV. Vos créatures Neige gagnent 8 % de chances supplémentaires de geler leur cible au combat tant que ce site reste en jeu.', [{ type: 'soin-creatures', amount: 3, exclutSites: true }, { type: 'buff', element: 'neige', gelCombatChance: 0.08 }]],
   ['necropole-des-noms-perdus', 'La Nécropole des noms perdus', 'tenebres', 4, 3, 11,
-    'Les créatures adverses gagnent -1/-1 tant que ce site est en jeu, sans descendre sous 1 ; piochez une carte.', [{ type: 'buff', cible: 'creatures-adverses', atk: -1, def: -1, minimum: 1 }, { type: 'pioche', amount: 1 }]],
+    'Les créatures adverses subissent -2/-2 jusqu’à la fin de leur prochain tour. Vos créatures Ténèbres gagnent +0/+1 tant que ce site reste en jeu.', [{ type: 'debuff', cible: 'toutes-creatures', atk: -2, def: -2, minimum: 1, tours: 1, jusquaFinTourAdverse: true }, { type: 'buff', element: 'tenebres', def: 1 }]],
   ['puits-de-la-lune-noire', 'Le Puits de la lune noire', 'tenebres', 3, 2, 7,
-    'Inflige 2 dégâts au sorcier adverse et vous rend 2 PV ; vos créatures gagnent +1/+0 tant que ce site est en jeu.', [{ type: 'soin', amount: 2 }, { type: 'degats', cible: 'sorcier', amount: 2 }, { type: 'buff', atk: 1 }]],
+    'Inflige 4 dégâts au sorcier adverse et soigne le vôtre de 4 PV. Vos créatures Ténèbres gagnent +1 ATQ tant que ce site reste en jeu.', [{ type: 'soin', amount: 4 }, { type: 'degats', cible: 'sorcier', amount: 4 }, { type: 'buff', element: 'tenebres', atk: 1 }]],
 ];
 
 // Chaque peinture d'étape est indexée par les Heures restantes, comme Bimini
@@ -50,7 +50,7 @@ const SITES_ELEMENTAIRES = definitions.map(([id, name, element, cost, compteurs,
   id, name, element, cost, atk: 0, def: 0, kind: 'site', rarity: 'mythique',
   typeLine: 'Site légendaire', art: id,
   site: { compteurs, pv, recompense: 'effets', effets, arts: { [compteurs]: id, ...ARTS_PAR_ETAPE[id] } },
-  text: `Au dernier : ${effetTexte} Site — Posez-le sur une case libre avec ${compteurs} compteurs d’Heures ; retirez-en un au début de chacun de vos tours. Il ne peut ni attaquer ni riposter et reste protégé jusqu’à son éveil, avec ${pv} PV, où il devient ciblable et destructible. Ses effets continus sont actifs après l’éveil. Vous pouvez le sacrifier pendant votre tour. En Conquête, les effets sur les créatures et la vie agissent dans la voie du site.`,
+  text: `Au dernier : ${effetTexte} Site — Posez-le sur une case libre avec ${compteurs} compteurs d’Heures ; retirez-en un au début de chacun de vos tours. Il ne peut ni attaquer ni riposter et reste protégé jusqu’à son éveil, avec ${pv} PV, où il devient ciblable et destructible. Son petit bonus élémentaire reste actif après l’éveil. Vous pouvez le sacrifier pendant votre tour. En Conquête, les effets sur les créatures et la vie agissent dans la voie du site.`,
 }));
 
 // Chaque trésor commence à produire après son éveil, jamais pendant la fouille.
