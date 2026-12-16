@@ -7011,6 +7011,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     ecranPrecedentRef.current = ecran;
   }, [ecran]);
   const duelRef = useRef(null);
+  const evolutionPreloadImagesRef = useRef(new Map());
   // Seul le guide porte encore du foil : pas de suivi global dans les menus
   // et catalogues lorsque leurs aperçus statiques sont ouverts.
   useLumiereCartes(ecran === 'guide');
@@ -8935,6 +8936,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           const image = new Image();
           image.decoding = 'async';
           image.src = src;
+          evolutionPreloadImagesRef.current.set(src, image);
           if (typeof image.decode === 'function') image.decode().catch(() => {});
         }
       });
