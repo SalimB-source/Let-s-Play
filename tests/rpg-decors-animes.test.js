@@ -51,7 +51,13 @@ test('le village corrigé garde son cadrage de dessus et ses effets hors des ran
 test('chaque autre plateau reçoit une animation appropriée, sans doubler le Japon et le Nil', () => {
   assert.deepEqual(Object.keys(RPG_DECORS_ANIMES).sort(), RPG_PLATEAUX.filter(p => !['cour-de-l-empereur', 'necropole-des-dalles'].includes(p.id)).map(p => p.id).sort());
   assert.equal(RPG_DECORS_ANIMES['champ-de-bataille-viking'].foyers, undefined, 'pas de flamme sur la lice');
+  assert.equal(RPG_DECORS_ANIMES['ruines-de-tipaza'].soleil, true, 'lumière solaire animée sur Tipaza');
   assert.equal(RPG_DECORS_ANIMES['cercle-des-corbeaux'].foyers, undefined, 'son brasero reste éteint');
+  const decorCss = readFileSync(new URL('../src/games/rpg-decor-anime.css', import.meta.url), 'utf8');
+  assert.match(decorCss, /rpg-decor-anime--soleil::before/);
+  assert.match(decorCss, /rpg-decor-anime--soleil::after/);
+  assert.match(decorCss, /rpg-tipaza-soleil 100s linear infinite/);
+  assert.match(decorCss, /rpg-tipaza-ombres 100s linear infinite/);
   for (const [id, decor] of Object.entries(RPG_DECORS_ANIMES)) {
     for (const [x, y, w, h] of decor.eau ?? []) {
       assert.ok(x >= 0 && y >= 0 && x + w <= 1200 && y + h <= 800, id);
