@@ -10,7 +10,7 @@ const definitions = [
   ['abysses-des-sirens', 'Les Abysses des sirènes', 'eau', 4, 3, 10,
     'Les créatures adverses perdent 2 ATQ jusqu’à la fin de leur prochain tour. Vos créatures Eau gagnent +1 ATQ tant que ce site reste en jeu.', [{ type: 'debuff', cible: 'toutes-creatures', atk: -2, tours: 1, jusquaFinTourAdverse: true }, { type: 'buff', element: 'eau', atk: 1 }]],
   ['temple-des-dunes-sans-fin', 'Le Temple des dunes sans fin', 'sable', 3, 2, 12,
-    'Vos créatures gagnent +2 ATQ jusqu’à la fin du tour. Vos créatures Sable gagnent +0/+1 tant que ce site reste en jeu.', [{ type: 'buff-tour', cible: 'creatures-amies', atk: 2 }, { type: 'buff', element: 'sable', def: 1 }]],
+    'Vos créatures gagnent +2 ATQ jusqu’à la fin du tour. Vos créatures Sable gagnent +0/+1 tant que ce site reste en jeu.', [{ type: 'buff', cible: 'creatures-amies', atk: 2, tours: 1 }, { type: 'buff', element: 'sable', def: 1 }]],
   ['tombeau-des-soleils', 'Le Tombeau des soleils', 'sable', 4, 3, 9,
     'Choisissez une créature de votre cimetière et renvoyez-la en jeu ; son effet d’arrivée se déclenche. Vos créatures Sable gagnent +1 ATQ tant que ce site reste en jeu.', [{ type: 'reanimation' }, { type: 'buff', element: 'sable', atk: 1 }]],
   ['citadelle-du-dernier-hiver', 'La Citadelle du dernier hiver', 'neige', 4, 3, 12,
