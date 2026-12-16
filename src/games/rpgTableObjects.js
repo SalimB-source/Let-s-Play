@@ -1128,9 +1128,6 @@ function buildVikingHouse(env, { jarl = false } = {}) {
     group.add(puff);
     smoke.push(puff);
   }
-  // Le socle et les poutres sont légèrement sous le plan z=0.
-  // Relever chaque élément conserve l'alignement, même quand la scène place le groupe.
-  for (const part of group.children) part.position.z += 0.065;
   group.userData = { kind: jarl ? 'halle-jarl-3d' : 'maison-longue-viking-3d', extent: length + 0.38, smoke };
   return group;
 }
