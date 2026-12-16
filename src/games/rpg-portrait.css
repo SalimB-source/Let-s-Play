@@ -181,7 +181,7 @@
   }
   .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .card-row[data-lignes="true"],
   .rpg-battle[data-scene="duel"][data-mode-mana="essai"].rpg-battle--touch .card-table > .card-row[data-lignes="true"] {
-    --essai-colonne: min(calc(var(--rpg-field-card) * 1.10), calc((100vw - 16px - 3 * var(--rpg-field-gap)) / 4));
+    --essai-colonne: min(calc(var(--rpg-field-card) * 1.10), calc((100vw - 16px - 4 * var(--rpg-lignes-card-gap)) / 4));
     column-gap: var(--rpg-field-gap);
     --rpg-lignes-gap: 8px;
     row-gap: var(--rpg-lignes-gap);
@@ -191,7 +191,7 @@
   }
   .rpg-battle[data-scene="duel"].rpg-battle--touch .card-row[data-lignes="true"] .rpg-creature-slots,
   .rpg-battle[data-scene="duel"][data-mode-mana="essai"].rpg-battle--touch .card-row[data-lignes="true"] .rpg-creature-slots {
-    column-gap: var(--rpg-field-gap);
+    column-gap: 0;
     row-gap: var(--rpg-lignes-gap);
     justify-content: center;
     justify-items: center;
