@@ -692,3 +692,17 @@ test('Tipaza possède quatre ensembles de ruines romaines 3D sur ses bordures', 
   assert.ok(names.length > 45, 'les éléments architecturaux sont détaillés');
   disposeTableObject(ruin);
 });
+
+
+test('Tipaza reçoit une lumière solaire qui fait lentement le tour du plateau', () => {
+  const orbit = RPG_TABLE_SCENE_THEMES['ruines-de-tipaza'].sunOrbit;
+  assert.ok(orbit, 'le thème de Tipaza définit son orbite solaire');
+  assert.equal(orbit.radius, 10);
+  assert.equal(orbit.height, 10);
+  assert.ok(orbit.speed > 0 && orbit.speed < 0.01, 'le déplacement reste lent');
+  const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
+  assert.match(scene, /if \(theme\.sunOrbit\)[\s\S]*?Math\.cos\(angle\) \* orbit\.radius[\s\S]*?Math\.sin\(angle\) \* orbit\.radius/,
+    'la position du soleil suit une orbite circulaire');
+  assert.match(scene, /key\.castShadow = current\.shadows &&[\s\S]*?theme\.reliefs/,
+    'les ruines continuent de projeter leurs ombres');
+});
