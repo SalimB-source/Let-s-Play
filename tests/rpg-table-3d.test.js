@@ -93,6 +93,11 @@ test('le navire pirate éclaire son pont par quatre fanaux d’angle et ses embr
   assert.deepEqual(theme.objets, []);
   assert.equal(theme.plaque, null);
   assert.equal(tablePlaqueFile(plateau), 'plateau-navire-pirate-4k-v2.jpg');
+  assert.equal(theme.reliefs.filter((relief) => relief.kind === 'navire-pirate-3d').length, 2, 'les bastingages 3D encadrent le pont');
+  assert.ok(RPG_TABLE_OBJECT_KINDS.includes('navire-pirate-3d'));
+  const rail = createTableObject('navire-pirate-3d');
+  assert.ok(rail.children.length >= 35, 'le bastingage comprend lisses, montants, canons et ferrures');
+  disposeTableObject(rail);
   assert.equal(theme.lights.length, 4, 'les quatre fanaux peints aux angles scintillent en 3D');
   assert.ok(theme.lights.every((lamp) => lamp.flicker > 0), 'chaque fanal vacille légèrement');
   assert.ok(theme.particles.vx > 0, 'la brise du large pousse les embruns le long du pont');
