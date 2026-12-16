@@ -1,0 +1,42 @@
+name: Vérification du paysage mobile du Sablier
+
+on:
+  pull_request:
+    paths:
+      - 'src/games/SessionSablier.jsx'
+      - 'src/games/rpgSessionSablier.js'
+      - 'src/main.jsx'
+      - 'android/app/src/main/java/dz/letsplay/officiel/MainActivity.java'
+      - 'tests/rpg-session-sablier.test.js'
+      - 'tests/vice-city-portrait.test.js'
+      - 'scripts/rpg-orientation-portrait-check.mjs'
+      - 'scripts/rpg-entry-choice-check.mjs'
+      - '.github/workflows/sablier-landscape-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  paysage-sablier:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Tester les sessions et préserver Vice City
+        run: node --test tests/rpg-session-sablier.test.js tests/vice-city-portrait.test.js
+
+      - name: Vérifier le verrouillage paysage et les interactions
+        run: node scripts/rpg-orientation-portrait-check.mjs
+
+      - name: Vérifier l'écran d'entrée du Sablier
+        run: node scripts/rpg-entry-choice-check.mjs
