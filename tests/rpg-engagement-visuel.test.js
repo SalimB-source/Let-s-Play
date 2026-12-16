@@ -23,7 +23,7 @@ const sansCommentaires = (texte) => texte.replace(/\/\*[\s\S]*?\*\//g, '');
 
 test('la créature engagée se grise sur la table', () => {
   assert.match(sansCommentaires(etats),
-    /\.rpg-card\.is-attacked:not\(\.is-down\) \{\s*filter: grayscale\(1\) brightness\(\.72\);/,
+    /\.rpg-card\.is-attacked:not\(\.is-down\),\s*\.rpg-card\.is-action-effectuee:not\(\.is-down\) \{\s*filter: grayscale\(1\) brightness\(\.72\);/,
     'la face entière est grisée, comme une carte tombée');
   // Le gris ne remplace pas celui de la carte tombée, qui garde son opacité.
   assert.match(battle, /\.rpg-card\.is-down \{\s*filter: grayscale\(1\) brightness\(\.6\);\s*opacity: \.55;/,
@@ -32,7 +32,7 @@ test('la créature engagée se grise sur la table', () => {
 
 test('le ciblage rallume la carte engagée', () => {
   const regle = sansCommentaires(etats)
-    .match(/\.rpg-card\.is-attacked:is\(([^)]*)\) \{\s*filter: none;/);
+    .match(/\.rpg-card:is\(\.is-attacked, \.is-action-effectuee\):is\(([^)]*)\) \{\s*filter: none;/);
   assert.ok(regle, 'une règle rend ses couleurs à la carte engagée que la table désigne');
   for (const etat of ['.is-ciblable', '.is-spell-target', '.is-coup-rapide-cible', '.is-selected', '.is-active']) {
     assert.ok(regle[1].includes(etat), `${etat} rallume la carte`);
@@ -59,7 +59,7 @@ test('le MOBA grise aussi ses créatures engagées, malgré le bouton désactiv�
   assert.match(sansCommentaires(moba),
     /\.moba \.moba__real-slot \.rpg-card\.moba__slot\.is-attacked:disabled,[\s\S]{0,120}filter: grayscale\(1\)/,
     'la règle `:disabled` du slot ne rend pas ses couleurs à une créature engagée');
-  assert.match(page, /entite\.attaquee \? 'is-attacked' : ''/,
+  assert.match(page, /\(entite\.attaquee \|\| entite\.aActiveEffetCeTour \|\| entite\.defensePreparee\) \? 'is-attacked is-action-effectuee' : ''/,
     'la table du duel pose toujours la classe');
 });
 
