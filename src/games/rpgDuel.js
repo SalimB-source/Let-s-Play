@@ -2412,24 +2412,26 @@ function appliquerAurasSites(duel) {
   for (const cote of ['joueur', 'sorcier']) {
     for (const entite of duel[cote].creatures) {
       if (estSite(entite) || !(entite.pv > 0)) continue;
-      const ancien = entite.auraSites ?? { atk: 0, def: 0 };
+      const ancien = entite.auraSites ?? { atk: 0, def: 0, gelCombatChance: 0 };
       const baseAtk = entite.atk - ancien.atk;
       const baseMax = (entite.pvMax ?? entite.def) - ancien.def;
-      let atk = 0, def = 0, minimum = 0;
+      let atk = 0, def = 0, minimum = 0, gelCombatChance = 0;
       for (const source of sources) {
         if (duel.moba && !mobaPartageVoie(duel.moba, source.entite.mobaLane, entite.mobaLane)) continue;
         for (const effet of source.carte.site.effets ?? []) {
-          if (effet.type !== 'buff' || (effet.cible === 'creatures-adverses' ? cote === source.cote : cote !== source.cote)) continue;
+          if (effet.type !== 'buff' || (effet.cible === 'creatures-adverses' ? cote === source.cote : cote !== source.cote)
+            || (effet.element && !cardColors(ficheCapacitesEntite(entite)).includes(effet.element))) continue;
           atk += effet.atk ?? 0;
           def += effet.def ?? 0;
           minimum = Math.max(minimum, effet.minimum ?? 0);
+          gelCombatChance += Number(effet.gelCombatChance) || 0;
         }
       }
       const prochainAtk = Math.max(minimum, baseAtk + atk) - baseAtk;
       const prochainDef = Math.max(Math.max(1, minimum), baseMax + def) - baseMax;
       const deltaAtk = prochainAtk - ancien.atk, deltaDef = prochainDef - ancien.def;
-      if (!deltaAtk && !deltaDef && !entite.auraSites) continue;
-      entite.auraSites = { atk: prochainAtk, def: prochainDef };
+      entite.auraSites = { atk: prochainAtk, def: prochainDef, gelCombatChance };
+      entite.gelCombatChanceSite = gelCombatChance;
       if (!deltaAtk && !deltaDef) continue;
       entite.atk = Math.max(0, entite.atk + deltaAtk);
       entite.pvMax = Math.max(1, (entite.pvMax ?? entite.def) + deltaDef);
@@ -4616,6 +4618,7 @@ function gelerAdversaireDePorteur(duel, porteur, cible) {
   const arme = armeCarteDe(porteur);
   const sources = [];
   if (carte?.gelCombatChance) sources.push({ source: carte, chance: carte.gelCombatChance });
+  if (porteur.gelCombatChanceSite > 0) sources.push({ source: carte, chance: porteur.gelCombatChanceSite });
   if (arme?.porteurAvantDegats?.type === 'gel') sources.push({ source: arme, chance: arme.porteurAvantDegats.chance });
   const affaiblissement = arme?.porteurAvantDegats;
   if (affaiblissement?.type === 'affaiblissement'
@@ -5208,7 +5211,8 @@ function emplacementRenfort(duel, cote, voiePreferee = null, carte = null) {
 function effetPourChoixRenfort(source, origine) {
   const effet = origine === 'activation' ? source?.activation?.effet
     : origine === 'destruction' ? source?.destruction
-      : ['renfort-choisi', 'reanimation'].includes(source?.effet?.type) ? source.effet : source?.arrivee;
+      : origine === 'site' ? (source?.site?.effets ?? []).find(item => item.type === 'reanimation')
+        : ['renfort-choisi', 'reanimation'].includes(source?.effet?.type) ? source.effet : source?.arrivee;
   return effet?.type === 'reanimation'
     ? { ...effet, type: 'renfort-choisi', zone: 'cimetiere', ascensionAutorisee: !effet.sansAscension, reanimation: true }
     : effet;
@@ -5502,7 +5506,7 @@ function activerProchainRenfortChoisi(duel) {
 function preparerRenfortChoisi(duel, cote, sourceCarteId, origine = 'arrivee', emplacementMoba = null, voiePreferee = null) {
   const source = cardById(sourceCarteId);
   const effet = effetPourChoixRenfort(source, origine);
-  const attente = { cote, sourceCarteId, renfort: true, ...(emplacementMoba ? { emplacementMoba } : {}), ...(voiePreferee ? { voiePreferee } : {}), ...(['recherche-deck-categories', 'choix-zone'].includes(effet?.type) ? { recherche: true } : {}), ...(['destruction', 'activation'].includes(origine) ? { origine } : {}), restant: Math.max(1, Number(effet?.nombre) || 1) };
+  const attente = { cote, sourceCarteId, renfort: true, ...(emplacementMoba ? { emplacementMoba } : {}), ...(voiePreferee ? { voiePreferee } : {}), ...(['recherche-deck-categories', 'choix-zone'].includes(effet?.type) ? { recherche: true } : {}), ...(['destruction', 'activation', 'site'].includes(origine) ? { origine } : {}), restant: Math.max(1, Number(effet?.nombre) || 1) };
   (duel.renfortsChoixFiles ??= []).push(attente);
   activerProchainRenfortChoisi(duel);
 }
@@ -7180,7 +7184,8 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
     case 'reanimation': {
       // Les humains choisissent la carte après la résolution de l'effet ;
       // l'IA utilise la même liste et résout son choix automatiquement.
-      preparerRenfortChoisi(duel, cote, sourceCarteId, options?.activationAssociee ? 'activation' : 'arrivee', options?.reanimationMoba ?? null,
+      preparerRenfortChoisi(duel, cote, sourceCarteId, options?.activationAssociee ? 'activation'
+        : (sourceType === 'capacite' && cardById(sourceCarteId)?.kind === 'site' ? 'site' : 'arrivee'), options?.reanimationMoba ?? null,
         duel.moba ? duel[cote].creatures.find(e => e.id === sauf)?.mobaLane ?? options?.mobaLane ?? null : null);
       return;
     }
@@ -12561,7 +12566,16 @@ function resoudreSite(duel, cote, entite, carte) {
     } : null;
     for (const effet of carte.site.effets ?? []) {
       if (duel.moba?.winner || !duel[cote].creatures.some((e) => e.id === entite.id)) break;
-      if (effet.type === 'buff') continue; // Aura de présence, calculée séparément.
+      if (effet.type === 'buff') continue; // Aura élémentaire, calculée séparément.
+      if (effet.type === 'debuff' && effet.cible === 'toutes-creatures') {
+        const campAdverse = autre(cote);
+        for (const cible of [...duel[campAdverse].creatures]) {
+          if (estSite(cible) || (duel.moba && !mobaPartageVoie(duel.moba, entite.mobaLane, cible.mobaLane))) continue;
+          appliquer(duel, cote, { ...effet, cible: 'creature' }, cible.id, entite.id,
+            cardColors(carte), 'capacite', carte.id, campAdverse, options);
+        }
+        continue;
+      }
       appliquer(duel, cote, effet, null, entite.id, cardColors(carte), 'capacite', carte.id, null, options);
     }
     return;
