@@ -40,5 +40,7 @@ assert.match(duelSource, /rendreSitesLateraux\('joueur', sitesJoueur\)/, 'les em
 assert.match(duelSource, /rendreSlot\('structure', structure, 'Structure'\)[\s\S]*rendreSlot\('site', site, 'Site légendaire'\)/, 'un seul emplacement de chaque famille est affiché par camp');
 assert.match(sideCss, /\.rpg-sites-lateraux--ennemi\s*\{\s*top:\s*19%/, 'les emplacements adverses sont ancrés dans la moitié haute');
 assert.match(sideCss, /\.rpg-sites-lateraux--joueur\s*\{\s*bottom:\s*19%/, 'les emplacements du joueur sont ancrés dans la moitié basse');
-assert.match(sideCss, /left:\s*calc\(var\(--rpg-rail-largeur, 190px\) \+ 8px\)/, 'les emplacements se placent après le rail HUD, avant le centre du plateau');
+assert.match(sideCss, /left:\s*clamp\(220px, 20%, 280px\)/, 'les emplacements suivent le bord gauche de la zone de combat');
+assert.match(sideCss, /transform:\s*translateX\(-100%\)/, 'les emplacements restent dans la gouttière avant les rangées de créatures');
+assert.match(sideCss, /left:\s*clamp\(164px, 19vw, 220px\)/, 'la disposition mobile conserve une gouttière dédiée');
 console.log('✓ Emplacements latéraux : une structure et un site par camp, hors des rangées de combat.');

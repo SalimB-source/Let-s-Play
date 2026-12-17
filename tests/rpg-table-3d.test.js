@@ -33,14 +33,21 @@ test('Tipaza garde les colonnes et ruines périphériques sans pavage superposé
   geometry.dispose();
 });
 
-test('Tipaza ajoute une mer visible autour du socle avec une surface animable', () => {
+test('Tipaza possède une nappe d’eau au-dessus des marges, avec le centre du terrain dégagé', () => {
   const ocean = buildTipazaOcean(10, 6);
   const bounds = new THREE.Box3().setFromObject(ocean);
-  assert.ok(bounds.max.x > 5 && bounds.min.x < -5, 'la mer dépasse les côtés du plateau');
-  assert.ok(bounds.max.y > 3 && bounds.min.y < -3, 'la mer dépasse les extrémités du plateau');
-  assert.ok(ocean.position.z > -0.05 && ocean.position.z < 0, 'la mer affleure sous le plateau pour rester visible autour du socle');
-  assert.equal(ocean.geometry.attributes.position.count, 73 * 73, 'la surface possède assez de subdivisions pour onduler');
+  assert.ok(bounds.max.x > 7 && bounds.min.x < -7, 'la mer déborde largement sur les côtés');
+  assert.ok(bounds.max.y > 4 && bounds.min.y < -4, 'la mer déborde au-delà des extrémités');
+  assert.ok(ocean.position.z > 0 && ocean.position.z < 0.03, 'la surface passe au-dessus de la peinture périphérique pour immerger les bases des piliers');
+  assert.equal(ocean.geometry.attributes.position.count, 97 * 97, 'la surface possède assez de subdivisions pour onduler');
+  const mask = ocean.material.alphaMap.image.data;
+  const size = ocean.material.alphaMap.image.width;
+  const center = (Math.floor(size / 2) * size + Math.floor(size / 2)) * 4;
+  const outer = (Math.floor(size / 2) * size + size - 2) * 4;
+  assert.ok(mask[center + 1] < 20, 'le centre reste transparent pour ne pas recouvrir le terrain jouable');
+  assert.ok(mask[outer + 1] > 220, 'les bords sont couverts par la nappe d’eau');
   ocean.geometry.dispose();
+  ocean.material.alphaMap.dispose();
   ocean.material.dispose();
 });
 
@@ -767,4 +774,16 @@ test('Tipaza reçoit une lumière solaire qui fait lentement le tour du plateau'
     'la position du soleil suit une orbite circulaire');
   assert.match(scene, /key\.castShadow = current\.shadows &&[\s\S]*?theme\.reliefs/,
     'les ruines continuent de projeter leurs ombres');
+});
+
+
+test('les nuages de Tipaza ont une texture haute définition et des formes irrégulières', () => {
+  const cloud = tileableNoise('nuages');
+  assert.equal(cloud.image.width, 256);
+  assert.equal(cloud.image.height, 256);
+  const values = cloud.image.data;
+  const unique = new Set();
+  for (let i = 1; i < values.length; i += 4) unique.add(values[i]);
+  assert.ok(unique.size > 80, 'les contours nuageux présentent plusieurs niveaux de douceur');
+  cloud.dispose();
 });
