@@ -45,7 +45,15 @@ assert.match(sideCss, /width:\s*clamp\(64px, 5vw, 82px\)/, 'les emplacements rep
 assert.match(sideCss, /transform:\s*translateX\(-100%\)/, 'les emplacements restent dans la gouttière avant les rangées de créatures');
 assert.match(sideCss, /left:\s*clamp\(250px, 24vw, 290px\)/, 'la disposition mobile réserve une gouttière après les éléments latéraux');
 assert.match(sideCss, /width:\s*clamp\(56px, 5\.6vw, 70px\)/, 'les emplacements gardent une taille cohérente sur mobile');
-console.log('✓ Emplacements latéraux : une structure et un site par camp, hors des rangées de combat.');
+assert.ok(sideCss.includes(`.rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-sites-lateraux {
+    left: 390px;
+    width: clamp(50px, 3.7vw, 58px);`),
+  'le paysage tactile garde des emplacements compacts même sur grand écran');
+assert.ok(sideCss.includes(`.rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-sites-lateraux--ennemi {
+    top: 11%;`), 'le groupe adverse reste dans la moitié haute');
+assert.ok(sideCss.includes(`.rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-sites-lateraux--joueur {
+    bottom: 11%;`), 'le groupe du joueur reste dans la moitié basse');
+console.log('✓ Emplacements latéraux : une structure et un site par camp, compacts et séparés hors des rangées de combat.');
 
 const duelSlots = readFileSync(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
 const siteCardSource = duelSlots.slice(duelSlots.indexOf('const rendreSitesLateraux'), duelSlots.indexOf('// Mode essai :'));
