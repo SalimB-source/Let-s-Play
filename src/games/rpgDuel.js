@@ -9046,7 +9046,11 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
       && Boolean(duelCardById(entite.carteId)?.structure) === Boolean(carte.structure));
     if (precedent) {
       if (cote === 'sorcier' && duel.tour === cote) remplacerSiteId = precedent.id;
-      if (remplacerSiteId !== precedent.id || duel.tour !== cote) {
+      if (remplacerSiteId !== precedent.id || duel.tour !== cote
+        || !['principale', 'principale2'].includes(duel.phase)
+        || duel.fin?.gagnant || duel.fin?.nul || duel.fenetreReponse || duel.finDeTour
+        || duel.combatDeclare || duel.arriveeEnAttente || duel.effetCreatureEnAttente
+        || duel.destructionsEnAttente?.length || duel.siteEnAttente) {
         return { ok: false, raison: 'site-slot-occupe' };
       }
     }
