@@ -30,6 +30,10 @@ test('Tipaza garde les colonnes et ruines périphériques sans pavage superposé
   }
   assert.ok(minU >= 0.13 && maxU <= 0.87, 'les bandes latérales restent libres pour les piliers');
   assert.ok(minV >= 0.14 && maxV <= 0.86, 'les bandes hautes et basses restent libres pour les ruines');
+  const z = geometry.attributes.position;
+  let minZ = Infinity, maxZ = -Infinity;
+  for (let i = 0; i < z.count; i += 1) { minZ = Math.min(minZ, z.getZ(i)); maxZ = Math.max(maxZ, z.getZ(i)); }
+  assert.ok(maxZ - minZ >= 0.055, 'les dalles possèdent une épaisseur 3D réelle');
   geometry.dispose();
 });
 
@@ -62,7 +66,9 @@ test('Tipaza possède une nappe d’eau au-dessus des marges, avec le centre du 
   const seabed = buildTipazaSeabed(10, 6);
   assert.ok(seabed.position.z < ocean.position.z, 'le fond marin se trouve sous la surface');
   assert.ok(seabed.material.map && seabed.material.alphaMap, 'le fond marin possède une texture et le même masque de bord');
-  assert.ok(new Set(buildTipazaSeabedTexture(64).image.data.filter((_, i) => i % 4 === 0)).size > 20, 'le fond marin présente des variations de couleur');
+  const seabedTexture = buildTipazaSeabedTexture(64);
+  assert.ok(new Set(seabedTexture.image.data.filter((_, i) => i % 4 === 0)).size > 20, 'le fond marin présente des variations de couleur');
+  seabedTexture.dispose();
   seabed.geometry.dispose(); seabed.material.map.dispose(); seabed.material.alphaMap.dispose(); seabed.material.dispose();
   ocean.geometry.dispose();
   ocean.material.alphaMap.dispose();
