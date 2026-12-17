@@ -8,15 +8,32 @@ import { createServer } from 'vite';
 import { RPG_STORY_TOURS } from '../src/games/rpgStoryTours.js';
 import { illustrationEtageTour } from '../src/games/rpgEtageMiniature.js';
 import { cardArt, cardArtPaysage } from '../src/games/rpgCardArt.js';
-import { RPG_CHARGEMENT_ETAGE_MS, RPG_CONSEILS_ETAGE, conseilChargementEtage, illustrationChargementEtage } from '../src/games/rpgChargementEtage.js';
+import { RPG_CHARGEMENT_ETAGE_MS, RPG_CONSEILS_ETAGE, RPG_ETAGES_ILLUSTRATIONS_PANORAMIQUES, conseilChargementEtage, illustrationChargementEtage } from '../src/games/rpgChargementEtage.js';
+
+function dimensionsJpeg(fichier) {
+  const data = readFileSync(fichier);
+  assert.equal(data.readUInt16BE(0), 0xffd8, `${fichier} est un JPEG`);
+  for (let i = 2; i + 9 < data.length;) {
+    if (data[i] !== 0xff) { i += 1; continue; }
+    const balise = data[i + 1];
+    if (balise >= 0xc0 && balise <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(balise)) {
+      return [data.readUInt16BE(i + 7), data.readUInt16BE(i + 5)];
+    }
+    i += 2 + data.readUInt16BE(i + 2);
+  }
+  throw new Error(`${fichier} : dimensions JPEG introuvables`);
+}
 
 test('chargement d’étage : chaque image montre le gardien du palier et les fichiers sont livrés', () => {
   assert.equal(RPG_CHARGEMENT_ETAGE_MS, 3000);
   for (const tour of RPG_STORY_TOURS) for (const etage of tour.etages) {
     const adversaireId = illustrationEtageTour(etage);
     const illustration = illustrationChargementEtage(etage);
-    assert.equal(illustration, cardArtPaysage({ carteId: adversaireId }) ?? cardArt(adversaireId),
-      `${etage.id} affiche le portrait ou le panorama de son adversaire`);
+    const sourceAttendue = RPG_ETAGES_ILLUSTRATIONS_PANORAMIQUES.includes(adversaireId)
+      ? `/cards/landscape/${adversaireId}.jpg?v=etage-panorama-v1`
+      : cardArtPaysage({ carteId: adversaireId }) ?? cardArt(adversaireId);
+    assert.equal(illustration, sourceAttendue,
+      `${etage.id} affiche le panorama dédié ou l’illustration de son adversaire`);
     const chemin = new URL(`../public${new URL(illustration, 'https://example.test').pathname}`, import.meta.url);
     assert.ok(existsSync(chemin), `${etage.id} : ${chemin.pathname} livré`);
     const conseil = conseilChargementEtage(etage.id);
@@ -26,11 +43,36 @@ test('chargement d’étage : chaque image montre le gardien du palier et les fi
   }
 });
 
-test('chargement : l’illustration reste centrée sans zoom ni tête coupée', () => {
+test('les variantes panoramiques dédiées sont de vrais JPEG paysage et sont chargées par leurs étages', () => {
+  assert.equal(RPG_ETAGES_ILLUSTRATIONS_PANORAMIQUES.length, 33,
+    'les 33 illustrations portrait recensées disposent d’une variante panoramique dédiée');
+  assert.equal(new Set(RPG_ETAGES_ILLUSTRATIONS_PANORAMIQUES).size, RPG_ETAGES_ILLUSTRATIONS_PANORAMIQUES.length,
+    'la liste des variantes panoramiques ne contient aucun doublon');
+  for (const adversaireId of RPG_ETAGES_ILLUSTRATIONS_PANORAMIQUES) {
+    const fichier = new URL(`../public/cards/landscape/${adversaireId}.jpg`, import.meta.url);
+    assert.ok(existsSync(fichier), `${adversaireId} : panorama livré`);
+    const [largeur, hauteur] = dimensionsJpeg(fichier);
+    assert.ok(largeur > hauteur, `${adversaireId} est bien en paysage`);
+    assert.ok(Math.abs(largeur / hauteur - 16 / 9) < 0.02, `${adversaireId} est au format 16:9`);
+    const etages = RPG_STORY_TOURS.flatMap(tour => tour.etages)
+      .filter(etage => illustrationEtageTour(etage) === adversaireId);
+    assert.ok(etages.length, `${adversaireId} est utilisé par au moins un étage`);
+    for (const etage of etages) {
+      assert.equal(illustrationChargementEtage(etage),
+        `/cards/landscape/${adversaireId}.jpg?v=etage-panorama-v1`,
+        `${etage.id} charge sa variante panoramique dédiée`);
+    }
+  }
+});
+
+test('chargement : chaque illustration est présentée au format paysage 16:9', () => {
   const css = readFileSync(new URL('../src/games/rpg-chargement-etage.css', import.meta.url), 'utf8');
   assert.match(css,
-    /\.rpg-chargement-etage__illustration img\s*\{[^}]*object-fit:\s*contain;[^}]*object-position:\s*center center;/,
-    'l’image entière est centrée dans le cadre au lieu d’être agrandie et recadrée');
+    /\.rpg-chargement-etage__illustration\s*\{[^}]*aspect-ratio:\s*16\s*\/\s*9;/,
+    'le cadre de l’illustration conserve un format paysage sur tous les écrans');
+  assert.match(css,
+    /\.rpg-chargement-etage__illustration img\s*\{[^}]*object-fit:\s*cover;[^}]*object-position:\s*center 24%;/,
+    'les portraits encore en repli restent cadrés en attendant leur variante dédiée');
 });
 
 test('chargement : délai exact, rerender sans redémarrage, annulation et démontage sans lancement tardif', async () => {

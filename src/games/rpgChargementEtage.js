@@ -1,6 +1,48 @@
 import { cardArt, cardArtPaysage } from './rpgCardArt.js';
 import { illustrationEtageTour } from './rpgEtageMiniature.js';
 
+const ETAGE_ART_BASE_URL = import.meta.env?.BASE_URL ?? '/';
+
+/** Variantes réellement panoramiques réservées à l’écran de chargement d’étage.
+ * Les portraits de l’atelier de deck et leurs sélections ne sont pas concernés.
+ */
+export const RPG_ETAGES_ILLUSTRATIONS_PANORAMIQUES = Object.freeze([
+  'guetteur-du-beffroi',
+  'scribe-de-la-liste',
+  'veilleur-des-citernes',
+  'feriel',
+  'faiseur-de-passage',
+  'amani-des-ksour',
+  'djinn-des-braises-voilees',
+  'fennec-des-decombres',
+  'sahir-des-braises',
+  'veilleuse-des-citernes',
+  'bakunawa',
+  'sonneur-fele',
+  'mousse-des-galiotes',
+  'negociant-des-ranscons',
+  'rais-de-la-galiote',
+  'guerrier-au-bouclier-rond',
+  'loup-des-neiges',
+  'ashigaru-des-braises',
+  'samourai-du-torii',
+  'ouvrier-du-natron',
+  'chacal-du-seuil',
+  'celle-qui-pese',
+  'corbeau-de-givre',
+  'veilleuse-au-corbeau-noir',
+  'dame-des-neuf-mondes',
+  'rodeur-des-fosses',
+  'dame-aux-crocs-longs',
+  'ronin-du-soleil-rouge',
+  'bou-jeloud',
+  'aicha-kandicha',
+  'teryel-aux-sept-cornes',
+  'l-oublie',
+  'salem',
+]);
+const ETAGES_PANORAMIQUES = new Set(RPG_ETAGES_ILLUSTRATIONS_PANORAMIQUES);
+
 /** Présentation uniquement : le délai ne crée aucun duel et ne donne aucun gain. */
 export const RPG_CHARGEMENT_ETAGE_MS = 3000;
 export const RPG_CONSEILS_ETAGE = Object.freeze([
@@ -17,6 +59,9 @@ export const RPG_CONSEILS_ETAGE = Object.freeze([
  * miniature, au lieu d'afficher une image générique de la tour. */
 export function illustrationChargementEtage(etage) {
   const adversaireId = illustrationEtageTour(etage);
+  if (ETAGES_PANORAMIQUES.has(adversaireId)) {
+    return `${ETAGE_ART_BASE_URL}cards/landscape/${adversaireId}.jpg?v=etage-panorama-v1`;
+  }
   return cardArtPaysage({ carteId: adversaireId }) ?? cardArt(adversaireId);
 }
 

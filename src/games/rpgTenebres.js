@@ -331,12 +331,11 @@ export const RPG_TENEBRES_CREATURES = [
     atk: 3,
     def: 5,
     rarity: 'mythique',
-    envol: true,
     volDeVie: true,
     arrivee: { type: 'bouclier-lumiere' },
     destruction: { type: 'soin', amount: 5 },
     typeLine: 'Créature légendaire — Souveraine ailée',
-    text: 'Envol — Ne peut être bloquée que par une créature avec Envol. Vol de vie. Quand La Dame aux ailes d’or arrive : elle reçoit un Bouclier parfait. Tant que ce bouclier n’est pas touché par une attaque ou des dégâts d’un effet d’arrivée, de mort ou activé adverse, elle ne peut pas subir de dégâts. Quand elle meurt, vous gagnez 5 PV.',
+    text: 'Vol de vie. Quand La Dame aux ailes d’or arrive : elle reçoit un Bouclier parfait. Tant que ce bouclier n’est pas touché par une attaque ou des dégâts d’un effet d’arrivée, de mort ou activé adverse, elle ne peut pas subir de dégâts. Quand elle meurt, vous gagnez 5 PV.',
     flavor: 'Ses deux ailes refermées sur le trône suffisent à retenir le souffle qui s’en va.',
   }),
   carte({

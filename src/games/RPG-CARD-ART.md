@@ -2070,12 +2070,13 @@ cartes rectangulaires : ils ne portent pas `.rpg-card`.
 
 ### Révision : Armure de cendres — armure de feu
 
-`armure-de-cendres.jpg` montre désormais une armure matérielle de métal sombre,
-vide et suspendue, parcourue de flammes orange et or. Les épaulières et les
-interstices brûlent ; le plastron reste clairement lisible. Cette nouvelle
-illustration accompagne le bris explosif infligeant 4 dégâts à l'attaquant,
-qui remplace la Contre-attaque de l'équipement. Identifiant et collection
-inchangés ; cache d'illustration `armure-feu-explosive-v2`.
+`armure-de-cendres.jpg` a reçu une nouvelle peinture : une armure matérielle
+de métal sombre, vide et debout dans un paysage volcanique cendré, parcourue
+de lueurs orange et or. Le plastron, les épaulières, les brassards et les
+jambières restent lisibles ; le col est ouvert et **aucun casque ni tête n’est
+représenté**. Cette version accompagne le bris explosif infligeant 4 dégâts à
+l’attaquant, qui remplace la Contre-attaque de l’équipement. Identifiant et
+collection inchangés ; cache d’illustration `armure-sans-casque-v3`.
 
 ### Tarek — trois niveaux
 
