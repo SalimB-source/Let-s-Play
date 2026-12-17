@@ -40,7 +40,9 @@ assert.match(duelSource, /rendreSitesLateraux\('joueur', sitesJoueur\)/, 'les em
 assert.match(duelSource, /rendreSlot\('structure', structure, 'Structure'\)[\s\S]*rendreSlot\('site', site, 'Site légendaire'\)/, 'un seul emplacement de chaque famille est affiché par camp');
 assert.match(sideCss, /\.rpg-sites-lateraux--ennemi\s*\{\s*top:\s*19%/, 'les emplacements adverses sont ancrés dans la moitié haute');
 assert.match(sideCss, /\.rpg-sites-lateraux--joueur\s*\{\s*bottom:\s*19%/, 'les emplacements du joueur sont ancrés dans la moitié basse');
-assert.match(sideCss, /left:\s*clamp\(220px, 20%, 280px\)/, 'les emplacements suivent le bord gauche de la zone de combat');
+assert.match(sideCss, /left:\s*clamp\(230px, 20%, 290px\)/, 'les emplacements sont alignés à côté des decks et cimetières');
+assert.match(sideCss, /width:\s*clamp\(64px, 5vw, 82px\)/, 'les emplacements reprennent une taille proche des cartes de deck et de cimetière');
 assert.match(sideCss, /transform:\s*translateX\(-100%\)/, 'les emplacements restent dans la gouttière avant les rangées de créatures');
-assert.match(sideCss, /left:\s*clamp\(164px, 19vw, 220px\)/, 'la disposition mobile conserve une gouttière dédiée');
+assert.match(sideCss, /left:\s*clamp\(204px, 20vw, 250px\)/, 'la disposition mobile reste alignée à côté des decks et cimetières');
+assert.match(sideCss, /width:\s*clamp\(56px, 5\.6vw, 70px\)/, 'les emplacements gardent une taille cohérente sur mobile');
 console.log('✓ Emplacements latéraux : une structure et un site par camp, hors des rangées de combat.');

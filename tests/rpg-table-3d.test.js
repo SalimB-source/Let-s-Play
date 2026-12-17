@@ -28,8 +28,8 @@ test('Tipaza garde les colonnes et ruines périphériques sans pavage superposé
     minV = Math.min(minV, uv.getY(i));
     maxV = Math.max(maxV, uv.getY(i));
   }
-  assert.ok(minU >= 0.13 && maxU <= 0.87, 'les bandes latérales restent libres pour les piliers');
-  assert.ok(minV >= 0.14 && maxV <= 0.86, 'les bandes hautes et basses restent libres pour les ruines');
+  assert.ok(minU >= 0.09 && maxU <= 0.91, 'la zone jouable est élargie tout en gardant une marge pour les piliers');
+  assert.ok(minV >= 0.09 && maxV <= 0.91, 'la zone jouable est élargie tout en gardant une marge pour les ruines');
   const z = geometry.attributes.position;
   let minZ = Infinity, maxZ = -Infinity;
   for (let i = 0; i < z.count; i += 1) { minZ = Math.min(minZ, z.getZ(i)); maxZ = Math.max(maxZ, z.getZ(i)); }
