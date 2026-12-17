@@ -10,7 +10,7 @@ export const RPG_DECORS_ANIMES = {
   // Les plumes et les braises dédiées restent en place ; aucune flamme ajoutée.
   'champ-de-bataille-viking': { type: 'neige' },
   // Le soleil bas tourne lentement et fait glisser les ombres des colonnes.
-  'ruines-de-tipaza': { type: 'mer', eau: [[0, 728, 1200, 72]], soleil: true },
+  'ruines-de-tipaza': { type: 'mer', soleil: true },
   'palais-du-pharaon': { type: 'flammes', foyers: [[112, 696], [1087, 696]] },
   'navire-pirate': { type: 'mer', eau: [[0, 0, 1200, 65], [0, 743, 1200, 57]] },
   'cercle-des-corbeaux': { type: 'neige', couleur: '#b7c5ee' },
