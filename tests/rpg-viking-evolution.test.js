@@ -121,7 +121,7 @@ for(const moba of [false,true]) for(const side of ['joueur','sorcier']) {
   if(fond) assert.equal(fond.pv,scenario==='contre'?10:7);
   assert.equal(hors.pv,10);assert.equal(ami.pv,10);assert.deepEqual([d[side].pv,d[adv].pv],vies);
   if(scenario==='contre') assert.equal(appels,0,'un effet contré ne tire aucun montant');
-  assert.equal(activer(d,side,n).ok,false,'une seule fois par présence');
+  assert.equal(activer(d,side,n).ok,false,'en recharge après utilisation');
   if(moba) assert.ok(rpgMobaPlacementCoherent(d));
  });
  test(`${moba?'Conquête':'Duel'} ${side} : IA n’active que si un ennemi occupe sa colonne`,()=>{

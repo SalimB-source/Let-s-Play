@@ -36,7 +36,7 @@ for (const id of ids) {
     assert.equal(c.cost, id === ids[0] ? 3 : 4); assert.equal(c.atk, id === ids[0] ? 2 : 3); assert.equal(c.def, id === ids[0] ? 3 : 4);
     assert.equal(c.activation.effet.type, 'destruction-site-legendaire');
     assert.match(texteActivation(c), /Site légendaire adverse ciblé.*avant son éveil/);
-    assert.match(texteActivation(c), /Une fois par présence/);
+    assert.match(texteActivation(c), /Recharge pendant deux tours de son camp\./);
     assert.ok(vivierRayon('souk').includes(id)); assert.ok(MOBA_CARTES_AUTORISEES.includes(id));
     assert.match(rpgMobaNotesCarte(c).join(' '), /voie partagée/);
     assert.match(cardArt(id), new RegExp(`/cards/${id}\\.jpg$`));
@@ -69,7 +69,7 @@ for (const id of ids) test(`${id} : refuse créatures, Sites alliés et faux att
     assert.equal(r.ok, false); assert.equal(JSON.stringify(d), avant);
   }
 });
-test('activation : attend le prochain tour, puis reste dépensée aux tours suivants', () => {
+test('activation : attend le prochain tour, puis reste en recharge jusqu’au deuxième', () => {
   const d = partie(), source = poser(d, 'joueur', ids[0]), site = poser(d, 'sorcier', 'forge-des-monnaies-ardentes', 5);
   d.tour = 'joueur'; assert.equal(rpgPeutActiverCapacite(d, 'joueur', source.id), false);
   assert.equal(activer(d, 'joueur', source, site).raison, 'arrivee-ce-tour');

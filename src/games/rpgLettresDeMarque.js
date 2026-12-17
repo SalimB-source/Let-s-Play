@@ -113,7 +113,7 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
         abordage: 3, activation: { nom: 'Entaille spatio-temporelle', cible: 'emplacement-vide',
           effet: { type: 'teleportation-frappe' } }, effetEvolution: { type: 'abordage-automatique', seuil: 3 } },
     ] },
-    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. N1 : Mousse 1/2. N2 : Matelot 2/3. N3 : Capitaine 4/3, Abordage 3 automatique au passage de niveau, une seule fois, si sa cale est libre. N1/N2 — Solde : gagnez 1 or, une fois par présence. N3 — Entaille spatio-temporelle : choisissez un emplacement vide légal de votre camp ; s’y téléporte puis inflige son ATQ à la première créature, Structure ou Site légendaire adverse dans sa colonne, même non éveillé, sans riposte de combat. Une fois par présence, indépendamment de Solde. Sans cible dans la colonne, se téléporte seulement.',
+    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. N1 : Mousse 1/2. N2 : Matelot 2/3. N3 : Capitaine 4/3, Abordage 3 automatique au passage de niveau, une seule fois, si sa cale est libre. N1/N2 — Solde : gagnez 1 or ; après utilisation, se recharge pendant deux tours de son camp. N3 — Entaille spatio-temporelle : choisissez un emplacement vide légal de votre camp ; s’y téléporte puis inflige son ATQ à la première créature, Structure ou Site légendaire adverse dans sa colonne, même non éveillé, sans riposte de combat. Sans cible dans la colonne, se téléporte seulement. Recharge pendant deux tours de son camp, indépendamment de Solde.',
     flavor: 'Il ne sait pas encore signer. Il sait déjà hisser.',
   }),
   carte({
@@ -212,9 +212,9 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
     def: 1,
     rarity: 'rare',
     declenchePrise: 1,
-    activation: { nom: 'Vendre une prise', cible: 'aucune', uneFoisParTour: true, effet: { type: 'gain-or', amount: 1 } },
+    activation: { nom: 'Vendre une prise', cible: 'aucune', effet: { type: 'gain-or', amount: 1 } },
     typeLine: 'Créature — Humain · Négociant',
-    text: 'Chaque fois qu’une créature est prise en cale, piochez une carte. Activation (une fois par tour) : gagnez une pièce d’or.',
+    text: 'Chaque fois qu’une créature est prise en cale, piochez une carte. Activation : gagnez une pièce d’or. Recharge pendant deux tours de son camp après utilisation.',
     flavor: 'Il ne vend pas les captifs. Il vend la signature qui les rend.',
   }),
   carte({
@@ -256,7 +256,7 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
   }),
   carte({
     id: 'le-chasseur-d-ocracoke', rapidite: true, distance: true,
-    activation: { nom: 'Lettre de marque', cible: 'aucune', uneFoisParMatch: true, sortAssocie: 'lettre-de-marque', effet: { type: 'prochaine-arrivee-abordage', pioche: 1 } },
+    activation: { nom: 'Lettre de marque', cible: 'aucune', sortAssocie: 'lettre-de-marque', effet: { type: 'prochaine-arrivee-abordage', pioche: 1 } },
     name: 'Le Chasseur d’Ocracoke',
     element: 'sable',
     colors: ['sable', 'eau'],
@@ -329,7 +329,7 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
   }),
   carte({
     id: 'la-barbe-rousse',
-    activation: { nom: 'Le Grand Débarquement', cible: 'aucune', uneFoisParMatch: true, sortAssocie: 'le-grand-debarquement', effet: { type: 'buff', atk: 2, def: 2, overkill: true, caleOccupeeSeulement: true, cible: 'toutes-alliees', tours: 1 } },
+    activation: { nom: 'Le Grand Débarquement', cible: 'aucune', sortAssocie: 'le-grand-debarquement', effet: { type: 'buff', atk: 2, def: 2, overkill: true, caleOccupeeSeulement: true, cible: 'toutes-alliees', tours: 1 } },
     name: 'La Barbe-Rousse, amiral des deux mers',
     element: 'sable',
     colors: ['sable', 'eau'],

@@ -29,7 +29,7 @@ test('les actions de créature restent indépendantes de la carte, même équip�
   let root;
   try {
     const { TableCard } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
-    const entite = { id: 'salem-1', carteId: 'salem', name: 'Salem', atk: 2, pv: 3, pvMax: 3, ready: true };
+    const entite = { id: 'salem-1', carteId: 'salem', niveauEvolution: 3, name: 'Salem', atk: 3, pv: 4, pvMax: 4, ready: true };
     let attaques = 0, activations = 0, armes = 0, ferme = 0, pointers = 0;
     root = createRoot(document.getElementById('root'));
     const render = (entity, open = true, dispo = true) => act(async () => root.render(React.createElement('div', { className: 'rpg-battle', onPointerDown: () => pointers++ },
@@ -62,7 +62,7 @@ test('les actions de créature restent indépendantes de la carte, même équip�
       assert.ok(bulle);
       assert.equal(bulle.parentElement, document.querySelector('.rpg-battle'), 'la fenêtre reste dans la coque affichée en plein écran');
       assert.match(bulle.textContent, /Le Sondeur/);
-      assert.match(bulle.textContent, /Inflige 1 dégât.*soigne/);
+      assert.match(bulle.textContent, /Inflige 3 dégâts.*étourdit/);
       assert.equal(effet.getAttribute('aria-describedby'), bulle.id);
       await act(async () => effet.dispatchEvent(new dom.window.MouseEvent('mouseout', { bubbles: true })));
       await act(async () => { await new Promise(resolve => setTimeout(resolve, 200)); });
@@ -186,7 +186,7 @@ test('duel PvP : ouvrir puis choisir attaque ou effet de Salem', async () => {
     duel.joueur.main = ['salem'];
     const pose = rpgJouerCreature(duel, 'joueur', 'salem', null, { emplacement: 3 });
     assert.ok(pose.ok, JSON.stringify(pose));
-    Object.assign(pose.entite, { ready: true, malInvocation: false });
+    Object.assign(pose.entite, { ready: true, malInvocation: false, niveauEvolution: 3 });
     duel.joueur.deck = ['chien-du-guet'];
     const intentions = [];
     root = createRoot(document.getElementById('root'));
@@ -200,15 +200,33 @@ test('duel PvP : ouvrir puis choisir attaque ou effet de Salem', async () => {
     await attendreRepli();
     assert.equal(document.querySelector('.rpg-card__effet-menu'), null, 'attaque choisie, menu fermé');
     assert.equal(intentions.some(i => i.type === 'activer'), false);
-    // Revenir à l’état initial, puis choisir l’effet de Salem, qui ne demande plus de cible.
+    // Tester l’effet dans une partie fraîche : Salem n’a pas encore attaqué et
+    // son Sondeur de niveau 3 désigne une créature adverse.
+    const duelEffet = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], modeMana: RPG_MODE_MANA_ESSAI, joueurCouleurs: ['sable'], sorcierCouleurs: ['sable'], lignes: true, pvp: true });
+    Object.assign(duelEffet, { mulliganFait: { joueur: true, sorcier: true }, manaEssaiDemarre: true, tour: 'joueur', numeroTour: 10, premierTour: false, phase: 'principale' });
+    for (const side of ['joueur', 'sorcier']) {
+      duelEffet[side].or = 40;
+      duelEffet[side].mana = { sable: 40, eau: 40, braise: 40, neige: 40, ombre: 40 };
+    }
+    duelEffet.joueur.main = ['salem'];
+    const poseEffet = rpgJouerCreature(duelEffet, 'joueur', 'salem', null, { emplacement: 3 });
+    assert.ok(poseEffet.ok, JSON.stringify(poseEffet));
+    Object.assign(poseEffet.entite, { ready: true, malInvocation: false, niveauEvolution: 3 });
+    duelEffet.sorcier.main = ['chien-du-guet'];
+    duelEffet.tour = 'sorcier';
+    const cibleEffet = rpgJouerCreature(duelEffet, 'sorcier', 'chien-du-guet', null, { emplacement: 0 });
+    assert.ok(cibleEffet.ok, JSON.stringify(cibleEffet));
+    duelEffet.tour = 'joueur'; duelEffet.phase = 'principale';
+
     await act(async () => root.unmount()); root = createRoot(document.getElementById('root'));
-    await act(async () => root.render(React.createElement(Page, { pvp: { vue: duel, seq: 1, onIntention: async i => { intentions.push(i); return { ok: true }; }, onQuitter() {}, onAbandon() {} } })));
-    await click(carte());
+    await act(async () => root.render(React.createElement(Page, { pvp: { vue: duelEffet, seq: 1, onIntention: async i => { intentions.push(i); return { ok: true }; }, onQuitter() {}, onAbandon() {} } })));
+    await click(document.querySelector(`.rpg-card[data-entity-id="${poseEffet.entite.id}"]`));
     await click(document.querySelector('.rpg-card__effet-btn--effet'));
     assert.ok(document.querySelector('.rpg-card__effet-menu[data-sortie]'), 'effet choisi : le menu se referme en s’animant');
     await attendreRepli();
     assert.equal(document.querySelector('.rpg-card__effet-menu'), null);
-    assert.ok(intentions.some(i => i.type === 'activer' && i.entiteId === pose.entite.id && i.cibleId === null), JSON.stringify(intentions));
+    await click(document.querySelector(`.rpg-card[data-entity-id="${cibleEffet.entite.id}"]`));
+    assert.ok(intentions.some(i => i.type === 'activer' && i.entiteId === poseEffet.entite.id && i.cibleId === cibleEffet.entite.id), JSON.stringify(intentions));
 
     await act(async () => root.unmount()); root = createRoot(document.getElementById('root'));
     const d2 = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], modeMana: RPG_MODE_MANA_ESSAI, joueurCouleurs: ['sable'], sorcierCouleurs: ['sable'], lignes: true, pvp: true });
@@ -246,7 +264,7 @@ test('badge et nom : carte posée, aperçu et mulligan suivent l’état de la p
     const { TableCard, HoverCardPreview, RPG_RENDU_MOBA } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
     const { cardById } = await vite.ssrLoadModule('/src/games/rpgCards.js');
     const carte = cardById('salem');
-    const entite = { id: 'salem', carteId: 'salem', name: 'Salem', atk: 2, pv: 3, pvMax: 3, ready: true };
+    const entite = { id: 'salem', carteId: 'salem', niveauEvolution: 3, name: 'Salem', atk: 3, pv: 4, pvMax: 4, ready: true };
     root = createRoot(document.getElementById('root'));
     const render = async (entity, epuises = []) => act(async () => root.render(React.createElement('div', { className: 'rpg-battle' },
       React.createElement(TableCard, { entite: entity, cote: 'joueur' }),
@@ -256,20 +274,19 @@ test('badge et nom : carte posée, aperçu et mulligan suivent l’état de la p
     await render(entite);
     assert.ok(document.querySelector('.rpg-card .rpg-card__effet-badge'));
     assert.ok(document.querySelector('.rpg-hover-card-preview__face .rpg-card__effet-badge'));
-    assert.ok(document.querySelector('.rpg-mulligan__card .rpg-card__effet-badge'));
-    assert.match(document.querySelector('.rpg-hover-card-preview__activation').textContent, /Le Sondeur — .*1 dégât à chaque créature adverse.*vos créatures de 1 PV/);
-    assert.match(document.querySelector('.rpg-mulligan__card').getAttribute('aria-label'), /Le Sondeur/);
+    assert.equal(document.querySelector('.rpg-mulligan__card .rpg-card__effet-badge'), null, 'la carte en main n’a pas encore atteint le niveau d’activation');
+    assert.match(document.querySelector('.rpg-hover-card-preview__activation').textContent, /Le Sondeur — .*Inflige 3 dégâts.*étourdit/);
     assert.doesNotMatch(document.querySelector('.rpg-hover-card-preview').textContent, /1\s*\/\s*(tour|présence)/);
     for (const key of ['activationUtiliseeMatch', 'activationUtiliseeCeTour']) {
       await render({ ...entite, [key]: true });
-      assert.equal(document.querySelector('.rpg-card .rpg-card__effet-badge'), null);
-      assert.equal(document.querySelector('.rpg-hover-card-preview__face .rpg-card__effet-badge'), null);
-      assert.match(document.querySelector('.rpg-hover-card-preview__activation').textContent, /Déjà utilisé/);
-      assert.ok(document.querySelector('.rpg-mulligan__card .rpg-card__effet-badge'), 'une carte en main est une nouvelle présence');
+      assert.match(document.querySelector('.rpg-card .rpg-card__effet-badge').className, /is-recharge/);
+      assert.match(document.querySelector('.rpg-hover-card-preview__face .rpg-card__effet-badge').className, /is-recharge/);
+      assert.match(document.querySelector('.rpg-hover-card-preview__activation').textContent, /En recharge — Disponible dans 2 tours de son camp/);
+      assert.equal(document.querySelector('.rpg-mulligan__card .rpg-card__effet-badge'), null, 'une nouvelle carte en main n’a pas encore atteint le niveau d’activation');
     }
     await render(entite, ['activation']);
-    assert.equal(document.querySelector('.rpg-hover-card-preview__face .rpg-card__effet-badge'), null);
-    assert.match(document.querySelector('.rpg-hover-card-preview').getAttribute('aria-label'), /déjà utilisé/);
+    assert.match(document.querySelector('.rpg-hover-card-preview__face .rpg-card__effet-badge').className, /is-recharge/);
+    assert.match(document.querySelector('.rpg-hover-card-preview').getAttribute('aria-label'), /en recharge/i);
     await render({ ...entite, id: 'nouvelle-presence' });
     assert.ok(document.querySelector('.rpg-card .rpg-card__effet-badge'), 'une nouvelle présence retrouve son badge');
     const defenseur = cardById('garde-du-voile');
@@ -311,7 +328,7 @@ test('infobulle de commande : plein écran, suivi du bouton et petit viewport', 
   let root;
   try {
     const { TableCard } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
-    const entite = { id: 'salem-fullscreen', carteId: 'salem', name: 'Salem', atk: 2, pv: 3, pvMax: 3, ready: true };
+    const entite = { id: 'salem-fullscreen', carteId: 'salem', niveauEvolution: 3, name: 'Salem', atk: 3, pv: 4, pvMax: 4, ready: true };
     root = createRoot(document.getElementById('root'));
     await act(async () => root.render(React.createElement('div', { className: 'rpg-battle' },
       React.createElement('div', { className: 'card-table' }, React.createElement(TableCard, { entite, cote: 'joueur', effetMenuOuvert: true, activationDispo: true, onClick() {}, onActiver() {} })) )));

@@ -72,7 +72,7 @@ test('le texte de la Gardienne décrit dégâts, portée arrière et étourdisse
     assert.doesNotMatch(texte, /zone d’attaque|colonne physique|portée|gèle|DEF/);
   }
   assert.doesNotMatch(texteActivation(c), /zone d’attaque|colonne physique|portée|derrière le front/);
-  assert.ok(c.activation.uneFoisParMatch);
+  assert.match(texteActivation(c), /Recharge pendant deux tours de son camp\./);
 });
 
 for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {

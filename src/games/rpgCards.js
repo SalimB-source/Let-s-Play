@@ -426,18 +426,18 @@ export const RPG_CREATURE_CARDS = [
     id: 'profanatrice-des-sanctuaires', name: 'Profanatrice des sanctuaires', art: 'profanatrice-des-sanctuaires',
     element: 'tenebres', cost: 3, atk: 2, def: 3, rarity: 'inhabituelle',
     typeLine: 'Créature — Humaine · Occultiste',
-    activation: { nom: 'Profanation', cible: 'creature-adverse', uneFoisParMatch: true,
+    activation: { nom: 'Profanation', cible: 'creature-adverse',
       effet: { type: 'destruction-site-legendaire', cible: 'site-legendaire', adversaireSeulement: true } },
-    text: 'Effet activé — Détruisez un Site légendaire adverse, même avant son éveil. Une fois par présence en jeu, à partir de votre prochain tour, à la place de l’attaque.',
+    text: 'Effet activé — Détruisez un Site légendaire adverse, même avant son éveil, à partir de votre prochain tour et à la place de l’attaque. Recharge pendant deux tours de son camp.',
     flavor: 'Elle ne prie pas devant les sanctuaires. Elle écoute où la pierre cède.',
   },
   {
     id: 'demolisseur-des-reliques', name: 'Démolisseur des reliques', art: 'demolisseur-des-reliques',
     element: 'braise', cost: 4, atk: 3, def: 4, rarity: 'inhabituelle',
     typeLine: 'Créature — Humain · Guerrier',
-    activation: { nom: 'Abattre le monument', cible: 'creature-adverse', uneFoisParMatch: true,
+    activation: { nom: 'Abattre le monument', cible: 'creature-adverse',
       effet: { type: 'destruction-site-legendaire', cible: 'site-legendaire', adversaireSeulement: true } },
-    text: 'Effet activé — Détruisez un Site légendaire adverse, même avant son éveil. Une fois par présence en jeu, à partir de votre prochain tour, à la place de l’attaque.',
+    text: 'Effet activé — Détruisez un Site légendaire adverse, même avant son éveil, à partir de votre prochain tour et à la place de l’attaque. Recharge pendant deux tours de son camp.',
     flavor: 'Ce que les rois élèvent pour l’éternité, il le réduit à une seule nuit.',
   },
   ...RPG_ASCENSION_SUPPORT_CREATURES,
@@ -448,7 +448,7 @@ export const RPG_CREATURE_CARDS = [
     element: 'sable', cost: 3, atk: 2, def: 4, rarity: 'commune',
     typeLine: 'Créature — Humaine · Archère',
     distance: true,
-    activation: { nom: 'Tir des remparts', cible: 'creature-adverse', uneFoisParMatch: true, effet: { type: 'degats', amount: 2, cible: 'creature', adversaireSeulement: true, distanceSeulement: true, etourdissement: true } },
+    activation: { nom: 'Tir des remparts', cible: 'creature-adverse', effet: { type: 'degats', amount: 2, cible: 'creature', adversaireSeulement: true, distanceSeulement: true, etourdissement: true } },
     text: 'À distance.',
     flavor: 'Depuis les tours d’ocre, aucune approche ne lui échappe.',
   },
@@ -488,7 +488,7 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'ombre-des-hauts-fonds', name: 'Ombre des hauts-fonds',
-    activation: { nom: 'Veille des hauts-fonds', cible: 'aucune', uneFoisParMatch: true, effet: { type: 'contresort', cible: 'sort' } },
+    activation: { nom: 'Veille des hauts-fonds', cible: 'aucune', effet: { type: 'contresort', cible: 'sort' } },
     element: 'eau', cost: 3, atk: 2, def: 3, rarity: 'inhabituelle',
     typeLine: 'Créature — Éclaireur des abysses',
     infiltration: true, arrivee: { type: 'pioche', amount: 1 },
@@ -497,7 +497,7 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'gardien-de-la-porte-ardente', name: 'Gardien de la porte ardente',
-    activation: { nom: 'Brise-lame', cible: 'creature', uneFoisParMatch: true, effet: { type: 'destruction-arme', cible: 'creature', pioche: 1 } },
+    activation: { nom: 'Brise-lame', cible: 'creature', effet: { type: 'destruction-arme', cible: 'creature', pioche: 1 } },
     element: 'braise', cost: 3, atk: 2, def: 4, rarity: 'inhabituelle',
     typeLine: 'Créature — Humain · Gardien', defenseur: true,
     riposteAttaque: 1,
@@ -507,7 +507,7 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'gardienne-des-portes-de-sable', name: 'Gardienne des portes de sable',
-    activation: { nom: 'Sable étourdissant', cible: 'creature', uneFoisParMatch: true, effet: { type: 'degats', amount: 1, cible: 'creature', adversaireSeulement: true, atteintFond: true, etourdissement: true } },
+    activation: { nom: 'Sable étourdissant', cible: 'creature', effet: { type: 'degats', amount: 1, cible: 'creature', adversaireSeulement: true, atteintFond: true, etourdissement: true } },
     element: 'sable', cost: 2, atk: 1, def: 3, rarity: 'commune',
     typeLine: 'Créature — Humaine · Gardienne', defenseur: true,
     text: 'Défenseur.',
@@ -515,7 +515,7 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'chercheuse-des-armes-ensevelies', name: 'Chercheuse des armes ensevelies',
-    activation: { nom: 'Mémoire de l’armurerie', cible: 'creature-amie', uneFoisParMatch: true, sortAssocie: 'memoire-de-l-armurerie', effet: { type: 'equiper-cimetiere', cible: 'creature-amie' } },
+    activation: { nom: 'Mémoire de l’armurerie', cible: 'creature-amie', sortAssocie: 'memoire-de-l-armurerie', effet: { type: 'equiper-cimetiere', cible: 'creature-amie' } },
     element: 'sable', colors: ['sable', 'braise'], colorCost: { sable: 1, braise: 1 },
     cost: 3, atk: 2, def: 2, rarity: 'inhabituelle',
     typeLine: 'Créature — Humaine · Éclaireuse',
@@ -525,7 +525,7 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'vampire-des-braises', name: 'Vampire des braises', element: 'braise',
-    activation: { nom: 'Trait de braise', cible: 'creature', uneFoisParMatch: true, effet: { type: 'degats', amount: 3, cible: 'creature' } },
+    activation: { nom: 'Trait de braise', cible: 'creature', effet: { type: 'degats', amount: 3, cible: 'creature' } },
     cost: 3, atk: 2, def: 2, rarity: 'inhabituelle', typeLine: 'Créature — Humain et Vampire',
     combat: { type: 'degats-creature-combattue', amount: 1, quand: ['attaque-bloquee', 'blocage'] },
     text: 'Quand elle est bloquée, elle inflige 1 dégât à chaque créature qui la bloque avant les blessures de combat. Quand elle bloque une créature, elle lui inflige aussi 1 dégât avant les blessures de combat.',
@@ -556,7 +556,7 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'garde-du-voile', name: 'Garde du voile',
-    activation: { nom: 'Écueil', cible: 'aucune', uneFoisParMatch: true, effet: { type: 'contresort', cible: 'creature' } },
+    activation: { nom: 'Écueil', cible: 'aucune', effet: { type: 'contresort', cible: 'creature' } },
     element: 'tenebres', cost: 3, atk: 0, def: 3, rarity: 'commune',
     typeLine: 'Créature — Humain et Vampire', art: 'garde-du-voile',
     defenseur: true,
@@ -565,7 +565,7 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'rodeuse-des-tombes', name: 'Rôdeuse des tombes',
-    activation: { nom: 'Pillage des tombes', cible: 'aucune', uneFoisParMatch: true, effet: { type: 'exil-cimetiere-adverse' } },
+    activation: { nom: 'Pillage des tombes', cible: 'aucune', effet: { type: 'exil-cimetiere-adverse' } },
     element: 'tenebres', cost: 2, atk: 2, def: 1, rarity: 'inhabituelle',
     typeLine: 'Créature — Humaine et Vampire', art: 'rodeuse-des-tombes',
     infiltration: true,
@@ -574,7 +574,7 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'sentinelle-du-brasier', name: 'Sentinelle du brasier',
-    activation: { nom: 'Veille du brasier', cible: 'aucune', uneFoisParMatch: true, effet: { type: 'contresort', cible: 'effet-creature' } },
+    activation: { nom: 'Veille du brasier', cible: 'aucune', effet: { type: 'contresort', cible: 'effet-creature' } },
     element: 'braise', cost: 2, atk: 1, def: 3, rarity: 'inhabituelle',
     typeLine: 'Créature — Humaine et Vampire', art: 'sentinelle-du-brasier',
     defenseur: true, volDeVie: true,
@@ -586,15 +586,15 @@ export const RPG_CREATURE_CARDS = [
     element: 'eau', cost: 2, atk: 0, def: 3, rarity: 'inhabituelle',
     typeLine: 'Créature — Esprit', art: 'voileuse-des-abysses',
     infiltration: true,
-    activation: { nom: 'Silence des profondeurs', cible: 'aucune', uneFoisParMatch: true,
+    activation: { nom: 'Silence des profondeurs', cible: 'aucune',
       effet: { type: 'contresort', cible: 'sort-ou-activation' } },
     text: 'Infiltration — Invisible aux attaques sauf pour Infiltration ou Clairvoyance ; ignore les Défenseurs et frappe sans riposte, sauf face à Clairvoyance.',
     flavor: 'Sous son voile, même les incantations retiennent leur souffle.',
   },
   {
     id: 'guetteuse-des-marees', distance: true, name: 'Guetteuse des marées', element: 'eau',
-    // Effet activé (1/match) — la Parade de verre : un bouclier sur une alliée choisie.
-    activation: { nom: 'Parade de verre', cible: 'creature-amie', uneFoisParMatch: true, effet: { type: 'bouclier', amount: 1, cible: 'creature-amie' } },
+    // Effet activé — Parade de verre : un bouclier sur une alliée choisie, puis deux tours de recharge.
+    activation: { nom: 'Parade de verre', cible: 'creature-amie', effet: { type: 'bouclier', amount: 1, cible: 'creature-amie' } },
     cost: 2, atk: 2, def: 2, rarity: 'inhabituelle', typeLine: 'Créature — Gardienne',
     arrivee: { type: 'exil-temporaire', cible: 'creature-amie', choisirCible: true },
     text: 'À son arrivée : retirez une autre créature alliée de la partie. Elle revient en jeu à la fin du tour.',
@@ -605,7 +605,7 @@ export const RPG_CREATURE_CARDS = [
     element: 'sable', cost: 4, atk: 3, def: 5, rarity: 'mythique',
     typeLine: 'Créature légendaire — Géant · Gardien',
     defenseur: true,
-    activation: { nom: 'Rupture du rempart', niveauMinimum: 3, cible: 'aucune', uneFoisParMatch: true,
+    activation: { nom: 'Rupture du rempart', niveauMinimum: 3, cible: 'aucune',
       defenseFinale: 1, perdBouclier: true,
       effet: { type: 'degats', cible: 'toutes-creatures', amount: 3, zoneAttaqueSource: true, exclutSites: true } },
     art: 'rempart-des-sables-eternels-niveau-1',
@@ -616,12 +616,12 @@ export const RPG_CREATURE_CARDS = [
       { atk: 5, def: 6, art: 'rempart-des-sables-eternels', defenseur: true,
         effetEvolution: { type: 'buff', cible: 'creatures-alliees', bouclier: 1, inclutSource: true, ignoreProtectionAlliee: true, toutesVoies: true } },
     ] },
-    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Défenseur à tous les niveaux : ne peut pas attaquer. N1 : 3/5. N2 : 4/5 ; en atteignant ce niveau, reçoit un Bouclier. N3 : 5/6 ; en atteignant ce niveau, chacune de vos créatures, lui compris, reçoit un Bouclier, y compris dans les autres voies en Conquête. Ces effets ne se déclenchent qu’une fois par niveau atteint, pas à l’arrivée ni aux tours suivants au niveau 3. Les Boucliers ne se cumulent pas. N3 — Rupture du rempart, activation une fois par présence : passe à 1 DEF (actuelle et maximale), perd son Bouclier, puis inflige 3 dégâts à chaque créature adverse dans sa zone d’attaque. Conserve Défenseur.',
+    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Défenseur à tous les niveaux : ne peut pas attaquer. N1 : 3/5. N2 : 4/5 ; en atteignant ce niveau, reçoit un Bouclier. N3 : 5/6 ; en atteignant ce niveau, chacune de vos créatures, lui compris, reçoit un Bouclier, y compris dans les autres voies en Conquête. Ces effets ne se déclenchent qu’une fois par niveau atteint, pas à l’arrivée ni aux tours suivants au niveau 3. Les Boucliers ne se cumulent pas. N3 — Rupture du rempart : passe à 1 DEF (actuelle et maximale), perd son Bouclier, puis inflige 3 dégâts à chaque créature adverse dans sa zone d’attaque. Recharge pendant deux tours de son camp. Conserve Défenseur.',
     flavor: 'Tant que le rempart tient, la cité ne tombera pas.',
   },
   {
     id: 'sentinelle-des-sables', name: 'Sentinelle des sables',
-    activation: { nom: 'Défi des sables', niveauMinimum: 3, cible: 'creature-adverse', uneFoisParMatch: true, effet: { type: 'combat', cible: 'creature', adversaireSeulement: true, zoneAttaque: true, atteintFond: true, bonusAvantCombat: { atk: 2, def: 2 } } },
+    activation: { nom: 'Défi des sables', niveauMinimum: 3, cible: 'creature-adverse', effet: { type: 'combat', cible: 'creature', adversaireSeulement: true, zoneAttaque: true, atteintFond: true, bonusAvantCombat: { atk: 2, def: 2 } } },
     element: 'sable', colors: ['sable', 'tenebres'], colorCost: { sable: 1, tenebres: 1 },
     cost: 4, atk: 3, def: 2, rarity: 'inhabituelle',
     typeLine: 'Créature — Humain et Vampire',
@@ -631,7 +631,7 @@ export const RPG_CREATURE_CARDS = [
       { atk: 4, def: 3, art: 'sentinelle-des-sables-niveau-2', contreAttaque: true },
       { atk: 5, def: 4, art: 'sentinelle-des-sables-niveau-3', contreAttaque: true },
     ] },
-    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. N1 : 3/2, sans capacité activée. N2 : 4/3, gagne Contre-attaque. N3 : 5/4, conserve Contre-attaque et débloque Défi des sables : une fois par présence, à la place de son attaque, gagne définitivement +2/+2, puis affronte une créature adverse ciblée dans sa zone d’attaque, même À distance derrière le front dans sa colonne. Chacune inflige à l’autre des dégâts égaux à son attaque. En Conquête, la cible doit être dans la même colonne physique.',
+    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. N1 : 3/2, sans capacité activée. N2 : 4/3, gagne Contre-attaque. N3 : 5/4, conserve Contre-attaque et débloque Défi des sables : à la place de son attaque, gagne définitivement +2/+2, puis affronte une créature adverse ciblée dans sa zone d’attaque, même À distance derrière le front dans sa colonne. Chacune inflige à l’autre des dégâts égaux à son attaque. Recharge pendant deux tours de son camp. En Conquête, la cible doit être dans la même colonne physique.',
     flavor: 'Le désert attend que ses ennemis avancent.',
   },
   ...RPG_SOLEIL_ROUGE_CREATURES,
@@ -702,7 +702,7 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'porteuse-de-cruches',
-    activation: { nom: 'Haut-fond', cible: 'creature', uneFoisParMatch: true, effet: { type: 'debuff', atk: -1, def: -2, tours: 1 } },
+    activation: { nom: 'Haut-fond', cible: 'creature', effet: { type: 'debuff', atk: -1, def: -2, tours: 1 } },
     name: 'Porteuse de cruches',
     element: 'eau',
     cost: 2,
@@ -728,7 +728,7 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'vipere-de-verre',
-    activation: { nom: 'Silence d’écume', cible: 'aucune', uneFoisParMatch: true, effet: { type: 'contresort', cible: 'effet-creature' } },
+    activation: { nom: 'Silence d’écume', cible: 'aucune', effet: { type: 'contresort', cible: 'effet-creature' } },
     name: 'Vipère de verre',
     element: 'eau',
     cost: 3,
@@ -782,7 +782,7 @@ export const RPG_CREATURE_CARDS = [
     element: 'sable', cost: 4, atk: 3, def: 4, rarity: 'rare',
     typeLine: 'Créature — Humain · Chasseur', art: 'chasseur-des-epreuves',
     croissanceSurvieCombat: { atk: 1, def: 1 },
-    activation: { nom: 'Défi du chasseur', cible: 'creature', uneFoisParMatch: true,
+    activation: { nom: 'Défi du chasseur', cible: 'creature',
       effet: { type: 'combat', cible: 'creature', adversaireSeulement: true } },
     text: 'Chaque fois que le Chasseur des épreuves se bat contre une créature et survit, il gagne +1/+1 de façon permanente.',
     flavor: 'Chaque cicatrice lui apprend à revenir.',
@@ -810,7 +810,7 @@ export const RPG_CREATURE_CARDS = [
     },
   {
     id: 'scribe-de-la-liste',
-    activation: { nom: 'Comptes de la Liste', cible: 'aucune', uneFoisParMatch: true, effet: { type: 'gain-or', amount: 1 } },
+    activation: { nom: 'Comptes de la Liste', cible: 'aucune', effet: { type: 'gain-or', amount: 1 } },
     name: 'Scribe de la Liste',
     element: 'sable',
     cost: 3,
@@ -830,13 +830,13 @@ export const RPG_CREATURE_CARDS = [
     rarity: 'inhabituelle',
     typeLine: 'Créature — Sonneur',
     art: 'sonneur-fele',
-    activation: { nom: 'Ressac', cible: 'creature', uneFoisParMatch: true, effet: { type: 'retour-main', cible: 'creature', adversaireSeulement: true, zoneAttaque: true, atteintFond: true } },
+    activation: { nom: 'Ressac', cible: 'creature', effet: { type: 'retour-main', cible: 'creature', adversaireSeulement: true, zoneAttaque: true, atteintFond: true } },
     text: 'Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
     flavor: 'Un seul coup de bâton sur le bronze fêlé, et l’écho chasse l’intrus.',
   },
   {
     id: 'veilleuse-des-citernes', distance: true,
-    activation: { nom: 'Appel des marées', cible: 'aucune', uneFoisParMatch: true, sortAssocie: 'appel-des-marees', effet: { type: 'renfort-choisi', zone: 'deck', dessus: 3, element: 'eau', coutMax: 3, reste: 'dessous' } },
+    activation: { nom: 'Appel des marées', cible: 'aucune', sortAssocie: 'appel-des-marees', effet: { type: 'renfort-choisi', zone: 'deck', dessus: 3, element: 'eau', coutMax: 3, reste: 'dessous' } },
     name: 'Veilleuse des citernes',
     element: 'eau',
     cost: 3,
@@ -914,8 +914,8 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'amani-des-ksour',
-    // Effet activé (1/match) — le Festin des vaillants, sur une seule alliée choisie.
-    activation: { nom: 'Festin des vaillants', cible: 'creature-amie', uneFoisParMatch: true, effet: { type: 'soin-creatures', amount: 2, cible: 'creature-amie' } },
+    // Effet activé — Festin des vaillants, sur une seule alliée choisie, puis deux tours de recharge.
+    activation: { nom: 'Festin des vaillants', cible: 'creature-amie', effet: { type: 'soin-creatures', amount: 2, cible: 'creature-amie' } },
     name: 'Amani, gardienne des ksour',
     element: 'sable',
     cost: 4,
@@ -974,7 +974,7 @@ export const RPG_CREATURE_CARDS = [
     rarity: 'mythique',
     typeLine: 'Créature — Sahir',
     art: 'sahir-des-braises',
-    activation: { nom: 'Appel des Djinns', cible: 'aucune', uneFoisParMatch: true, effet: { type: 'renfort-choisi', zone: 'deck', typeImprime: 'Djinn', coutMax: 4 } },
+    activation: { nom: 'Appel des Djinns', cible: 'aucune', effet: { type: 'renfort-choisi', zone: 'deck', typeImprime: 'Djinn', coutMax: 4 } },
     text: 'À distance.',
     flavor: 'Il trace un cercle dans la poussière et écoute le vent répondre.'
   },
@@ -1000,8 +1000,8 @@ export const RPG_CREATURE_CARDS = [
     // devenu l'Ifrit furtif, 5/3, et sa disparition en fin de tour se nomme
     // désormais le mot-clé Furtif (le moteur lit toujours `ephemere`).
     id: 'ifrit-des-ergs', rapidite: true, distance: true,
-    // Effet activé (1/match) — le Brise-lame : l'arme équipée fond, une carte piochée.
-    activation: { nom: 'Brise-lame', cible: 'creature', uneFoisParMatch: true, effet: { type: 'destruction-arme', cible: 'creature', pioche: 1 } },
+    // Effet activé — Brise-lame : l'arme équipée fond, une carte piochée, puis deux tours de recharge.
+    activation: { nom: 'Brise-lame', cible: 'creature', effet: { type: 'destruction-arme', cible: 'creature', pioche: 1 } },
     name: 'Ifrit furtif',
     element: 'braise',
     cost: 5,
@@ -1038,7 +1038,7 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'djinn-des-cendres-vengeresses', distance: true,
-    activation: { nom: 'Retour des cendres', cible: 'aucune', uneFoisParMatch: true, effet: { type: 'reanimation', typeImprime: 'Djinn', coutMax: 3, renfortAscension: true } },
+    activation: { nom: 'Retour des cendres', cible: 'aucune', effet: { type: 'reanimation', typeImprime: 'Djinn', coutMax: 3, renfortAscension: true } },
     name: 'Djinn des cendres vengeresses',
     element: 'braise', cost: 4, atk: 3, def: 3, rarity: 'rare',
     typeLine: 'Créature — Djinn', art: 'djinn-des-cendres-vengeresses',
@@ -1091,7 +1091,7 @@ export const RPG_CREATURE_CARDS = [
     rarity: 'rare',
     typeLine: 'Créature — Souffleur',
     art: 'braisier-du-souk',
-    activation: { nom: 'Braises du souk', cible: 'aucune', uneFoisParMatch: true, zoneCarteId: 'braisier-du-souk', effet: { type: 'degats', amount: 1, cible: 'toutes-creatures', etSorcier: 1 } },
+    activation: { nom: 'Braises du souk', cible: 'aucune', zoneCarteId: 'braisier-du-souk', effet: { type: 'degats', amount: 1, cible: 'toutes-creatures', etSorcier: 1 } },
     text: '',
     flavor: 'Une seule braise, et le marché se vide.',
   },
@@ -1133,7 +1133,7 @@ export const RPG_CREATURE_CARDS = [
   // marteau), comme on les appelait pour ne pas les appeler.
   {
     id: 'gardien-viking-du-fjord', name: 'Gardien viking du fjord',
-    activation: { nom: 'Frappe du fjord', cible: 'creature', uneFoisParMatch: true, effet: { type: 'degats', amount: 2, cible: 'creature', gel: true } },
+    activation: { nom: 'Frappe du fjord', cible: 'creature', effet: { type: 'degats', amount: 2, cible: 'creature', gel: true } },
     element: 'neige', cost: 3, atk: 2, def: 4, rarity: 'inhabituelle',
     typeLine: 'Créature — Guerrier viking', defenseur: true, furie: 1,
     text: 'Défenseur. Furie 1 — Tant qu’il est blessé, il gagne +1/+0.',
@@ -1149,14 +1149,14 @@ export const RPG_CREATURE_CARDS = [
     id: 'ounes-le-berger-des-ames', name: 'Ounès, le Berger des âmes',
     element: 'tenebres', cost: 2, atk: 2, def: 1, rarity: 'rare',
     typeLine: 'Créature — Berger · Métamorphe', art: 'ounes-le-berger-des-ames', tribut: 1,
-    activation: { nom: 'La Moisson des âmes', niveauMinimum: 3, cible: 'creature-adverse', uneFoisParMatch: true,
+    activation: { nom: 'La Moisson des âmes', niveauMinimum: 3, cible: 'creature-adverse',
       effet: { type: 'exil', cible: 'creature', adversaireSeulement: true, coutMin: 5, exclutSites: true } },
     evolution: { niveaux: [
       { atk: 2, def: 1, art: 'ounes-le-berger-des-ames', tribut: 1 },
       { atk: 3, def: 2, art: 'ounes-le-berger-des-ames-niveau-2', tribut: 1, infiltration: true },
       { atk: 4, def: 3, art: 'ounes-le-berger-des-ames-niveau-3', tribut: 2, infiltration: true },
     ] },
-    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : 2/1 et Tribut 1. Niveau 2 : 3/2, Tribut 1 et Infiltration. Niveau 3 : 4/3, Tribut 2 et Infiltration ; gagne La Moisson des âmes : exilez une créature adverse de coût 5 ou plus, une fois par présence. Tribut X — Quand il frappe directement le sorcier adverse, il gagne +X/+0 pour cette frappe ; quand il le touche, le sorcier perd X PV et vous en gagnez X.',
+    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : 2/1 et Tribut 1. Niveau 2 : 3/2, Tribut 1 et Infiltration. Niveau 3 : 4/3, Tribut 2 et Infiltration ; gagne La Moisson des âmes : exilez une créature adverse de coût 5 ou plus. L’effet se recharge pendant deux tours de son camp après utilisation. Tribut X — Quand il frappe directement le sorcier adverse, il gagne +X/+0 pour cette frappe ; quand il le touche, le sorcier perd X PV et vous en gagnez X.',
     flavor: 'Il cherchait ses brebis parmi les tombes. Les morts l’ont suivi à leur place.',
   },
   {
@@ -1164,19 +1164,19 @@ export const RPG_CREATURE_CARDS = [
     colors: ['neige', 'tenebres'], colorCost: { neige: 1, tenebres: 1 },
     set: 'serment-des-neuf-hivers', cost: 3, atk: 1, def: 3, rarity: 'rare',
     typeLine: 'Créature — Guerrier viking', furie: 2,
-    activation: { nom: 'Colère de la tempête', niveauMinimum: 3, cible: 'aucune', uneFoisParMatch: true,
+    activation: { nom: 'Colère de la tempête', niveauMinimum: 3, cible: 'aucune',
       effet: { type: 'degats', cible: 'toutes-creatures', amount: 2, amountMax: 3, colonneSource: true, toutesVoies: true, exclutSites: true } },
     evolution: { niveaux: [
       { atk: 1, def: 3, art: 'haldor-elu-des-tempetes' },
       { atk: 2, def: 4, art: 'haldor-elu-des-tempetes-niveau-2', fauchage: true },
       { atk: 3, def: 5, art: 'haldor-elu-des-tempetes-niveau-3', fauchage: true, envol: true, tribut: 2 },
     ] },
-    text: 'Furie 2. Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : 1/3. Niveau 2 : 2/4 et Fauchage. Niveau 3 : 3/5, Fauchage, Envol et Tribut 2 ; gagne Colère de la tempête : inflige 2 ou 3 dégâts au hasard à chaque créature adverse de sa colonne, avec un tirage indépendant par créature, une fois par présence. Conserve Furie 2 à tous les niveaux. Tribut 2 — Quand il frappe directement le sorcier adverse, il gagne +2/+0 pour cette frappe ; quand il le touche, le sorcier perd 2 PV et vous en gagnez 2.',
+    text: 'Furie 2. Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : 1/3. Niveau 2 : 2/4 et Fauchage. Niveau 3 : 3/5, Fauchage, Envol et Tribut 2 ; gagne Colère de la tempête : inflige 2 ou 3 dégâts au hasard à chaque créature adverse de sa colonne, avec un tirage indépendant par créature. Recharge pendant deux tours de son camp après utilisation. Conserve Furie 2 à tous les niveaux. Tribut 2 — Quand il frappe directement le sorcier adverse, il gagne +2/+0 pour cette frappe ; quand il le touche, le sorcier perd 2 PV et vous en gagnez 2.',
     flavor: 'Le fjord lui prête sa colère ; le ciel finit par lui prêter ses ailes.',
   },
   {
     id: 'archere-viking-du-givre', distance: true, name: 'Archère viking du givre', element: 'neige',
-    activation: { nom: 'Salve de givre', cible: 'aucune', uneFoisParMatch: true, zoneCarteId: 'archere-viking-du-givre', effet: { type: 'degats', cible: 'toutes-creatures', amount: 1, exclutSites: true, gelChance: 0.16 } },
+    activation: { nom: 'Salve de givre', cible: 'aucune', zoneCarteId: 'archere-viking-du-givre', effet: { type: 'degats', cible: 'toutes-creatures', amount: 1, exclutSites: true, gelChance: 0.16 } },
     cost: 4, atk: 2, def: 5, rarity: 'inhabituelle',
     typeLine: 'Créature — Archère viking',
     gelCombatChance: 0.16,
@@ -1264,7 +1264,7 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'scalde-des-runes', distance: true,
-    activation: { nom: 'Festin des vaillants', cible: 'aucune', uneFoisParMatch: true, sortAssocie: 'festin-des-vaillants', effet: { type: 'soin-creatures', amount: 2, etJoueur: 2 } },
+    activation: { nom: 'Festin des vaillants', cible: 'aucune', sortAssocie: 'festin-des-vaillants', effet: { type: 'soin-creatures', amount: 2, etJoueur: 2 } },
     name: 'Scalde des runes',
     element: 'neige',
     cost: 3,
@@ -1279,7 +1279,7 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'valkyrie-au-corbeau',
-    activation: { nom: 'Ralliement des neiges', cible: 'aucune', uneFoisParMatch: true, sortAssocie: 'ralliement-des-neiges', effet: { type: 'renfort-choisi', zone: 'main', coutExact: 5 } },
+    activation: { nom: 'Ralliement des neiges', cible: 'aucune', sortAssocie: 'ralliement-des-neiges', effet: { type: 'renfort-choisi', zone: 'main', coutExact: 5 } },
     name: 'Valkyrie au corbeau',
     element: 'neige',
     cost: 4,
@@ -1309,7 +1309,7 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'jarl-au-marteau-de-guerre',
-    activation: { nom: 'Défi du Jarl', cible: 'creature', uneFoisParMatch: true, sortAssocie: 'defi-du-jarl', effet: { type: 'combat', cible: 'creature', sourceCible: 'creature-amie' } },
+    activation: { nom: 'Défi du Jarl', cible: 'creature', sortAssocie: 'defi-du-jarl', effet: { type: 'combat', cible: 'creature', sourceCible: 'creature-amie' } },
     name: 'Jarl au marteau de guerre',
     element: 'neige',
     cost: 5,
@@ -1359,7 +1359,7 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'drakkar-a-tete-de-dragon',
-    activation: { nom: 'Mur de boucliers', cible: 'aucune', uneFoisParMatch: true, sortAssocie: 'mur-de-boucliers', effet: { type: 'buff', atk: 2, def: 0, overkill: true, tours: 1 } },
+    activation: { nom: 'Mur de boucliers', cible: 'aucune', sortAssocie: 'mur-de-boucliers', effet: { type: 'buff', atk: 2, def: 0, overkill: true, tours: 1 } },
     name: 'Drakkar à tête de dragon',
     element: 'neige',
     cost: 5,
@@ -1377,7 +1377,7 @@ export const RPG_CREATURE_CARDS = [
   // ── Bêtes marines mythiques (deck Marée des abysses) ───────────────────
   {
     id: 'kraken',
-    activation: { nom: 'Contresort des abîmes', cible: 'aucune', uneFoisParMatch: true, effet: { type: 'contresort', cible: 'carte' } },
+    activation: { nom: 'Contresort des abîmes', cible: 'aucune', effet: { type: 'contresort', cible: 'carte' } },
     name: 'Le Kraken',
     element: 'eau',
     cost: 8,
@@ -1406,7 +1406,7 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'bakunawa',
-    activation: { nom: 'Le Routier', cible: 'aucune', uneFoisParMatch: true, sortAssocie: 'le-routier', effet: { type: 'pioche-defausse', pioche: 2, defausse: 1 } },
+    activation: { nom: 'Le Routier', cible: 'aucune', sortAssocie: 'le-routier', effet: { type: 'pioche-defausse', pioche: 2, defausse: 1 } },
     name: 'Bakunawa',
     element: 'eau',
     cost: 4,
@@ -1419,7 +1419,7 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'jormungandr',
-    activation: { nom: 'Déflection', cible: 'aucune', uneFoisParMatch: true, effet: { type: 'contresort', cible: 'effet-creature' } },
+    activation: { nom: 'Déflection', cible: 'aucune', effet: { type: 'contresort', cible: 'effet-creature' } },
     name: 'Jörmungandr',
     element: 'eau',
     cost: 8,
@@ -1436,7 +1436,7 @@ export const RPG_CREATURE_CARDS = [
   ...RPG_CORBEAU_CREATURES,
   {
     id: 'garde-du-trone-givre', set: 'soldats-de-la-lune', name: 'Garde du trône givré',
-    activation: { nom: 'Poigne de givre', cible: 'creature', uneFoisParMatch: true, effet: { type: 'degats', amount: 2, cible: 'creature', gel: true } },
+    activation: { nom: 'Poigne de givre', cible: 'creature', effet: { type: 'degats', amount: 2, cible: 'creature', gel: true } },
     element: 'neige', colors: ['neige', 'tenebres'], colorCost: { neige: 1, tenebres: 1 },
     cost: 3, atk: 2, def: 4, rarity: 'inhabituelle',
     typeLine: 'Créature — Viking et Vampire', defenseur: true, furie: 1,
@@ -1486,8 +1486,8 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'sorcier-du-ressac-noir', distance: true, set: 'soldats-de-la-lune', name: 'Sorcier du ressac noir',
-    // Effet activé (1/match) — le Ressac : la créature ciblée retourne dans sa main.
-    activation: { nom: 'Marée de retour', cible: 'creature', uneFoisParMatch: true, effet: { type: 'retour-main', cible: 'creature' } },
+    // Effet activé — Ressac : la créature ciblée retourne dans sa main, puis deux tours de recharge.
+    activation: { nom: 'Marée de retour', cible: 'creature', effet: { type: 'retour-main', cible: 'creature' } },
     element: 'eau', colors: ['eau', 'tenebres'], colorCost: { eau: 1, tenebres: 1 },
     cost: 4, atk: 2, def: 2, rarity: 'rare', typeLine: 'Créature — Vampire et Sorcier',
     text: 'À son arrivée : renvoyez la première créature adverse admissible non-jeton de coût 3 ou moins dans la main de son propriétaire. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
@@ -1523,9 +1523,9 @@ export const RPG_CREATURE_CARDS = [
     element: 'sable', colors: ['sable', 'tenebres'], colorCost: { sable: 1, tenebres: 1 },
     cost: 5, atk: 3, def: 4, rarity: 'inhabituelle',
     typeLine: 'Créature — Humain et Vampire',
-    activation: { nom: 'Orbe du chaos', cible: 'creature-adverse', reponseAttaque: true, uneFoisParMatch: true,
+    activation: { nom: 'Orbe du chaos', cible: 'creature-adverse', reponseAttaque: true,
       effet: { type: 'degats', cible: 'creature', adversaireSeulement: true, amount: 3, atteintFond: true } },
-    text: 'À distance. Réponse — Lorsqu’une créature adverse déclare une attaque : infligez 3 dégâts à une créature adverse ciblée en jeu, sans limite de portée. Une fois par présence.',
+    text: 'À distance. Réponse — Lorsqu’une créature adverse déclare une attaque : infligez 3 dégâts à une créature adverse ciblée en jeu, sans limite de portée. Recharge pendant deux tours de son camp après utilisation.',
     flavor: 'Il mesure les siècles au nombre des royaumes engloutis.',
   },
   {
@@ -1539,13 +1539,13 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'veilleur-du-dernier-crepuscule', name: 'Veilleur du dernier crépuscule',
-    activation: { nom: 'Veille du crépuscule', cible: 'soi', reponseAttaque: true, uneFoisParMatch: true,
+    activation: { nom: 'Veille du crépuscule', cible: 'soi', reponseAttaque: true,
       effet: { type: 'redirection-attaque', def: 2 } },
     element: 'sable', colors: ['sable', 'tenebres'], colorCost: { sable: 1, tenebres: 1 },
     cost: 4, atk: 3, def: 3, rarity: 'inhabituelle',
     typeLine: 'Créature — Humain et Vampire',
     defenseur: true, contreAttaque: true,
-    text: 'Défenseur. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite. Réponse — Lorsqu’une créature adverse À distance attaque une autre de vos créatures : redirigez cette attaque sur le Veilleur ; il gagne +0/+2 avant le combat, jusqu’à la fin du tour. Une fois par présence.',
+    text: 'Défenseur. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite. Réponse — Lorsqu’une créature adverse À distance attaque une autre de vos créatures : redirigez cette attaque sur le Veilleur ; il gagne +0/+2 avant le combat, jusqu’à la fin du tour. Recharge pendant deux tours de son camp après utilisation.',
     flavor: 'Le dernier rayon s’éteint ; sa garde ne finit jamais.',
   },
   {
@@ -1557,7 +1557,7 @@ export const RPG_CREATURE_CARDS = [
     // `cibleRespecteCoutMax` (pose, désignation différée, IA) ; la pioche part
     // même sans cible légale, comme le Courant de retour.
     id: 'le-cavalier-sans-nom', name: 'Le cavalier sans nom',
-    activation: { nom: 'Brisure de verre', cible: 'aucune', uneFoisParMatch: true, effet: { type: 'degats', amount: 1, cible: 'toutes-creatures' } },
+    activation: { nom: 'Brisure de verre', cible: 'aucune', effet: { type: 'degats', amount: 1, cible: 'toutes-creatures' } },
     element: 'eau', colors: ['eau', 'tenebres'], colorCost: { eau: 1, tenebres: 1 },
     cost: 6, atk: 5, def: 5, rarity: 'mythique',
     typeLine: 'Créature légendaire — Cavalier · Spectre',
@@ -1890,7 +1890,7 @@ export function creatureById(id) {
 export const RPG_HERO_CARDS = [
   {
     id: 'souverain-de-la-lune-noire', name: 'Souverain de la lune noire',
-    activation: { nom: 'Réanimation', cible: 'aucune', uneFoisParMatch: true, sortAssocie: 'reanimation', effet: { type: 'reanimation' } },
+    activation: { nom: 'Réanimation', cible: 'aucune', sortAssocie: 'reanimation', effet: { type: 'reanimation' } },
     set: 'soldats-de-la-lune', element: 'sable', colors: ['sable', 'tenebres'],
     colorCost: { sable: 1, tenebres: 1 }, cost: 6, atk: 5, def: 5,
     rarity: 'mythique', kind: 'hero', typeLine: 'Créature légendaire — Humain et Vampire',
@@ -1910,7 +1910,7 @@ export const RPG_HERO_CARDS = [
     rarity: 'mythique',
     kind: 'hero',
     typeLine: 'Créature légendaire — Héros',
-    activation: { nom: 'Le Sondeur', niveauMinimum: 3, cible: 'creature', uneFoisParMatch: true, effet: { type: 'degats', cible: 'creature', amount: 3, adversaireSeulement: true, etourdissement: true } },
+    activation: { nom: 'Le Sondeur', niveauMinimum: 3, cible: 'creature', effet: { type: 'degats', cible: 'creature', amount: 3, adversaireSeulement: true, etourdissement: true } },
     art: 'salem-niveau-1',
     evolution: { niveaux: [
       { atk: 1, def: 2, art: 'salem-niveau-1' },
@@ -1959,7 +1959,7 @@ export const RPG_HERO_CARDS = [
     rarity: 'mythique',
     kind: 'hero',
     typeLine: 'Créature légendaire — Héros',
-    activation: { nom: 'Tempête de verre', niveauMinimum: 3, cible: 'creature-adverse', uneFoisParMatch: true,
+    activation: { nom: 'Tempête de verre', niveauMinimum: 3, cible: 'creature-adverse',
       effet: { type: 'degats', amount: 4, secondAmount: 2, choixDegats: true, cible: 'creature', adversaireSeulement: true, exclutSites: true } },
     art: 'feriel',
     evolution: { niveaux: [
@@ -1967,7 +1967,7 @@ export const RPG_HERO_CARDS = [
       { atk: 4, def: 3, art: 'feriel-niveau-2', clairvoyance: true },
       { atk: 5, def: 4, art: 'feriel-niveau-3', clairvoyance: true },
     ] },
-    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. N1 : 3/2, Rapidité. N2 : 4/3, gagne Clairvoyance. N3 : 5/4, conserve Clairvoyance et gagne Tempête de verre : activation une fois par présence, à la place de son attaque, inflige 4 dégâts à une créature adverse à portée ou 2 dégâts à chacune de deux créatures adverses distinctes. En Conquête, la cible unique reste dans sa colonne physique et le choix de deux cibles reste limité aux voies partagées. Clairvoyance voit les infiltrés en combat, pas avec les effets activés.',
+    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. N1 : 3/2, Rapidité. N2 : 4/3, gagne Clairvoyance. N3 : 5/4, conserve Clairvoyance et gagne Tempête de verre : à la place de son attaque, inflige 4 dégâts à une créature adverse à portée ou 2 dégâts à chacune de deux créatures adverses distinctes. Recharge pendant deux tours de son camp après utilisation. En Conquête, la cible unique reste dans sa colonne physique et le choix de deux cibles reste limité aux voies partagées. Clairvoyance voit les infiltrés en combat, pas avec les effets activés.',
     flavor: 'Le verre se souvient du feu.',
   },
   {
@@ -2037,7 +2037,7 @@ export const RPG_HERO_CARDS = [
   },
   {
     id: 'ifrit-al-ahmar',
-    activation: { nom: 'Confluence des étincelles', cible: 'aucune', uneFoisParMatch: true, sortAssocie: 'confluence-des-etincelles', effet: { type: 'renfort-choisi', zone: 'main', typeImprime: 'Djinn', coutMax: 3, nombre: 2, automatique: true } },
+    activation: { nom: 'Confluence des étincelles', cible: 'aucune', sortAssocie: 'confluence-des-etincelles', effet: { type: 'renfort-choisi', zone: 'main', typeImprime: 'Djinn', coutMax: 3, nombre: 2, automatique: true } },
     name: 'Ifrit al-Ahmar, seigneur des braises',
     role: 'Souverain des cendres',
     element: 'braise',
@@ -2061,7 +2061,7 @@ export const RPG_HERO_CARDS = [
   // ── Serment des Neuf Hivers : les figures du Nord, jamais nommées « dieux » ──
   {
     id: 'pere-des-corbeaux',
-    activation: { nom: 'Tempête de foudre et de givre', cible: 'aucune', uneFoisParMatch: true, sortAssocie: 'tempete-de-foudre-et-de-givre', effet: { type: 'degats', amount: 3, cible: 'toutes-autres' } },
+    activation: { nom: 'Tempête de foudre et de givre', cible: 'aucune', sortAssocie: 'tempete-de-foudre-et-de-givre', effet: { type: 'degats', amount: 3, cible: 'toutes-autres' } },
     name: 'LE PÈRE DES CORBEAUX',
     role: 'Celui qui sait',
     element: 'neige',
@@ -2083,7 +2083,7 @@ export const RPG_HERO_CARDS = [
   },
   {
     id: 'maitre-du-marteau',
-    activation: { nom: 'Éclair du marteau', cible: 'creature', uneFoisParMatch: true, effet: { type: 'degats', amount: 3, cible: 'creature' } },
+    activation: { nom: 'Éclair du marteau', cible: 'creature', effet: { type: 'degats', amount: 3, cible: 'creature' } },
     name: 'LE MAÎTRE DU MARTEAU',
     role: 'Le Tonnerre',
     element: 'neige',
@@ -2939,7 +2939,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
       cible: 'allie',
       effet: { type: 'soin', amount: 2 },
     },
-    text: 'Arme — Le porteur gagne +0/+1 et récupère 2 PV au début de votre tour. Activé : soigne 2 PV à une créature alliée.',
+    text: 'Arme — Le porteur gagne +0/+1 et récupère 2 PV au début de votre tour. Activé : soigne 2 PV à une créature alliée. Recharge pendant deux tours de son camp après utilisation.',
     flavor: 'Tissée d’algues argentées et de rosée, elle referme les plaies.',
   },
   {
@@ -2947,9 +2947,9 @@ const RPG_ARME_CARDS_ARCHIVES = [
     element: 'neige', kind: 'arme', cost: 4,
     typeLine: 'Arme — Marteau', rarity: 'mythique',
     bonus: { atk: 0, def: 0 },
-    activation: { nom: 'Coup de tonnerre', cible: 'tous', uneFoisParPresence: true,
+    activation: { nom: 'Coup de tonnerre', cible: 'tous',
       effet: { type: 'degats', cible: 'creature', amount: 3, degatsAdjacents: 1 } },
-    text: 'Arme — Une fois par créature : inflige 3 dégâts à la créature ciblée et 1 dégât à chaque créature adjacente, alliée ou adverse. En Conquête, les créatures de la même voie sont adjacentes.',
+    text: 'Arme — Inflige 3 dégâts à la créature ciblée et 1 dégât à chaque créature adjacente, alliée ou adverse. Recharge pendant deux tours de son camp après utilisation. En Conquête, les créatures de la même voie sont adjacentes.',
     flavor: 'La foudre frappe une fois ; le tonnerre atteint tous les voisins.',
   },
   {

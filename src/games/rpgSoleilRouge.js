@@ -51,7 +51,7 @@ export const RPG_SOLEIL_ROUGE_JETONS = [{
 export const RPG_SOLEIL_ROUGE_CREATURES = [
   carte({
     id: 'susanoo', name: 'Susanoo',
-    activation: { nom: 'Nuage de cendres', cible: 'aucune', uneFoisParMatch: true, sortAssocie: 'nuage-de-cendres', effet: { type: 'degats', amount: 2, cible: 'toutes-creatures', echo: { amount: 1, tours: 1 } } },
+    activation: { nom: 'Nuage de cendres', cible: 'aucune', sortAssocie: 'nuage-de-cendres', effet: { type: 'degats', amount: 2, cible: 'toutes-creatures', echo: { amount: 1, tours: 1 } } },
     cost: 6, atk: 5, def: 3, rarity: 'mythique',
     typeLine: 'Créature légendaire — Kami · Tempête',
     esquive: true,
@@ -152,7 +152,7 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
   }),
   carte({
     id: 'tengu-du-mont-ardent', distance: true, name: 'Tengu du mont ardent',
-    activation: { nom: 'Vent rouge', cible: 'aucune', uneFoisParMatch: true, sortAssocie: 'vent-rouge', effet: { type: 'degats', amount: 2, cible: 'toutes-creatures' } },
+    activation: { nom: 'Vent rouge', cible: 'aucune', sortAssocie: 'vent-rouge', effet: { type: 'degats', amount: 2, cible: 'toutes-creatures' } },
     cost: 4, atk: 2, def: 3, rarity: 'rare', envol: true,
     typeLine: 'Créature — Yōkai · Tengu',
     resonance: 1,
@@ -172,7 +172,7 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
   carte({
     id: 'kagutsuchi-flamme-originelle', distance: true, name: 'Kagutsuchi, Flamme originelle', honneur: 0,
     // Le Grand Hiver : colonne des deux camps, source comprise.
-    activation: { nom: 'Le Grand Hiver', cible: 'aucune', uneFoisParMatch: true, sortAssocie: 'grand-hiver', effet: { type: 'degats', amount: 2, cible: 'toutes-autres', peutCritique: true } },
+    activation: { nom: 'Le Grand Hiver', cible: 'aucune', sortAssocie: 'grand-hiver', effet: { type: 'degats', amount: 2, cible: 'toutes-autres', peutCritique: true } },
     cost: 6, atk: 2, def: 6, rarity: 'mythique',
     // Son prix accepte aussi un sort de la main remis dans le deck.
     retourDeck: { types: ['creature', 'magie'] },
@@ -223,7 +223,7 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
   }),
   carte({
     id: 'daimyo-du-soleil-rouge', name: 'Daimyō du Soleil rouge',
-    activation: { nom: 'Serment de la forge', cible: 'aucune', uneFoisParMatch: true, sortAssocie: 'serment-de-la-forge', effet: { type: 'buff', atk: 2, def: 1, coupCritique: 0.08, tours: 1 } },
+    activation: { nom: 'Serment de la forge', cible: 'aucune', sortAssocie: 'serment-de-la-forge', effet: { type: 'buff', atk: 2, def: 1, coupCritique: 0.08, tours: 1 } },
     cost: 5, atk: 3, def: 4, rarity: 'mythique',
     typeLine: 'Créature — Humain · Samouraï',
     arrivee: { type: 'jetons', jeton: 'samourai-du-daimyo', nombre: 2 },

@@ -54,14 +54,14 @@ test('profils demandés et textes activés complets', () => {
   assert.match(texteEffetActivation(reptile.activation.effet), /2 PV.*perd Défenseur pendant son prochain tour.*fin de ce tour/i);
 });
 
-test('l’Ours du tonnerre garde son profil et Fauchage, avec Frappe sismique une fois par présence', () => {
+test('l’Ours du tonnerre garde son profil et Fauchage, avec Frappe sismique en recharge', () => {
   const c = cardById(OURS);
   assert.deepEqual([c.element, c.cost, c.atk, c.def, c.fauchage], ['neige', 6, 5, 5, true]);
-  assert.deepEqual([c.activation.nom, c.activation.cible, c.activation.uneFoisParMatch,
+  assert.deepEqual([c.activation.nom, c.activation.cible,
     c.activation.effet.type, c.activation.effet.amount, c.activation.effet.zoneAttaqueSource],
-  ['Frappe sismique', 'aucune', true, 'degats', 2, true]);
-  assert.match(c.text, /Fauchage.*Effet activé.*Frappe sismique.*une fois par présence.*2 dégâts.*zone d’attaque.*même colonne physique/);
-  assert.match(texteActivation(c), /Frappe sismique.*2 dégâts.*chaque créature adverse.*zone d’attaque.*Une fois par présence/);
+  ['Frappe sismique', 'aucune', 'degats', 2, true]);
+  assert.match(c.text, /Fauchage.*Effet activé.*Frappe sismique.*Recharge pendant deux tours.*2 dégâts.*zone d’attaque.*même colonne physique/);
+  assert.match(texteActivation(c), /Frappe sismique.*2 dégâts.*chaque créature adverse.*zone d’attaque.*Recharge pendant deux tours/);
   assert.match(texteActivation(rpgMobaCartePourApercu(c)), /même colonne physique/);
 });
 
@@ -86,7 +86,7 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', '
     assert.equal(horsZone.pv, 10);
     assert.equal(allie.pv, 2, 'les alliés ne font pas partie de la zone adverse');
     assert.equal(source.pv, 5);
-    assert.equal(rpgPeutActiverCapacite(d, side, source.id), false, 'l’activation est dépensée pour cette présence');
+    assert.equal(rpgPeutActiverCapacite(d, side, source.id), false, 'l’activation est en recharge pendant deux tours de son camp');
     assert.equal(activer(d, mode, side, source).ok, false);
   });
 }
@@ -100,7 +100,7 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', '
     const r = activer(d, mode, side, s, c.id); assert.ok(r.ok, JSON.stringify(r));
     assert.equal(c.pv, 10); assert.equal(s.infiltration, false);
     assert.equal(s.bouclier, 1); assert.equal(s.contreAttaque, false);
-    assert.equal(activer(d, mode, side, s, c.id).ok, false, 'une fois par présence');
+    assert.equal(activer(d, mode, side, s, c.id).ok, false, 'toujours en recharge ce tour-ci');
   });
   test(`${mode} ${side} : ni mêlée, ni Infiltration, ni Site visables par le chacal`, () => {
     const d = partie(mode, side), adv = autre(side), s = poser(d, side, CHACAL), c = poser(d, adv, 'guetteur-corbeau'); pret(s);

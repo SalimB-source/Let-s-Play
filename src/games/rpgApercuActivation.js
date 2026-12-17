@@ -20,7 +20,7 @@ export function texteSansActivationDecrite(carte, texte = carte?.text) {
       retire = true;
       return false;
     }
-    if (section && /^(?:Une fois par (?:présence|tour|partie|match)\b|À partir de votre prochain tour\b|À la place de (?:son|l[’'])attaque\b)/iu.test(phrase.trim())) return false;
+    if (section && /^(?:Une fois par (?:présence|tour|partie|match)\b|Recharge(?: (?:pendant|de))? (?:deux|2) tours\b|À partir de votre prochain tour\b|À la place de (?:son|l[’'])attaque\b)/iu.test(phrase.trim())) return false;
     // La phrase suivante peut porter un effet indépendant : on la conserve.
     section = false;
     return true;

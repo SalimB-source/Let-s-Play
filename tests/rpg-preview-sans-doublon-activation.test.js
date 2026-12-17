@@ -9,7 +9,7 @@ import { effetsDetailles } from '../src/games/effetIcons.js';
 import { texteApercuSansDoublons } from '../src/games/rpgCardResume.js';
 import { texteSansActivationDecrite } from '../src/games/rpgApercuActivation.js';
 
-const ids = ['veilleur-du-dernier-crepuscule', 'archonte-du-sablier-noir', 'profanatrice-des-sanctuaires', 'demolisseur-des-reliques', 'ibis-des-comptes', 'cyclope-berger', 'negociant-des-ranscons'];
+const ids = ['veilleur-du-dernier-crepuscule', 'archonte-du-sablier-noir', 'profanatrice-des-sanctuaires', 'demolisseur-des-reliques', 'ibis-des-comptes', 'cyclope-berger', 'negociant-des-ranscons', 'ours-du-tonnerre'];
 
 test('les sections activées et réponses sont décrites seulement dans leur encadré', () => {
   for (const id of ids) {
@@ -17,7 +17,7 @@ test('les sections activées et réponses sont décrites seulement dans leur enc
     const original = JSON.stringify(carte);
     const texte = texteApercuSansDoublons(effetsDetailles(carte), carte);
     assert.doesNotMatch(texte, /Réponse —|Effet activé —|Activation \(/, id);
-    assert.doesNotMatch(texte, /Une fois par présence/, id);
+    assert.doesNotMatch(texte, /Une fois par présence|Recharge pendant deux tours de son camp/, id);
     assert.equal(JSON.stringify(carte), original, 'aucune mutation de règle');
   }
   assert.match(texteSansActivationDecrite(cardById('ibis-des-comptes')), /arrive : piochez une carte puis défaussez une carte/);
@@ -27,7 +27,7 @@ test('les sections activées et réponses sont décrites seulement dans leur enc
 
 test('les règles indépendantes et les capacités sans encadré restent lisibles', () => {
   const carte = cardById('cyclope-berger');
-  const texte = 'Effet activé — Inflige 3 dégâts. Une fois par présence. Quand cette créature meurt : piochez une carte. Défenseur.';
+  const texte = 'Effet activé — Inflige 3 dégâts. Recharge pendant deux tours de son camp. Quand cette créature meurt : piochez une carte. Défenseur.';
   assert.equal(texteSansActivationDecrite(carte, texte), 'Quand cette créature meurt : piochez une carte. Défenseur.');
   const evolution = { ...carte, niveauEvolution: 1, activation: { ...carte.activation, niveauMinimum: 3 } };
   assert.equal(texteSansActivationDecrite(evolution, texte), texte);
@@ -57,7 +57,7 @@ test('les variantes de preview conservent un seul encadré et aucune règle rép
         const dom = new JSDOM(renderToStaticMarkup(React.createElement(HoverCardPreview, { carte, variante })));
         const doc = dom.window.document;
         assert.equal(doc.querySelectorAll('.rpg-activation-description').length, 1, `${id} ${variante}`);
-        assert.doesNotMatch(doc.querySelector('.rpg-hover-card-preview__rules')?.textContent ?? '', /Réponse —|Effet activé —|Activation \(|Une fois par présence/);
+        assert.doesNotMatch(doc.querySelector('.rpg-hover-card-preview__rules')?.textContent ?? '', /Réponse —|Effet activé —|Activation \(|Une fois par présence|Recharge pendant deux tours de son camp/);
         if (id === 'veilleur-du-dernier-crepuscule') {
           assert.match(doc.body.textContent, /Défenseur/);
           assert.match(doc.body.textContent, /Contre-attaque/);

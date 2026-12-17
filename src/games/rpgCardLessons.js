@@ -43,7 +43,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Magies',
     cardIds: ['daimyo-du-soleil-rouge', 'rempart-de-dunes', 'parade-du-verre'],
     title: 'Capacité ou magie rapide ?',
-    text: 'Une capacité activée de créature s’utilise pendant votre tour, une fois par présence. Une Magie Rapide peut aussi être jouée pendant la fenêtre de réponse à une annonce ou à un combat.',
+    text: 'Une capacité activée de créature s’utilise pendant votre tour, puis se recharge pendant deux tours de son camp et redevient disponible au début du deuxième prochain tour de son contrôleur. Une Magie Rapide peut aussi être jouée pendant la fenêtre de réponse à une annonce ou à un combat.',
   },
   {
     id: 'cible-ou-zone',
@@ -183,7 +183,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Capacités des créatures',
     cardIds: ['baton-des-citernes'],
     title: 'Les capacités activées',
-    text: 'Une capacité activée de créature peut être utilisée une seule fois par présence en jeu, sans payer de mana. Une créature qui quitte le jeu puis revient peut de nouveau activer son effet. Ses autres conditions et coûts, par exemple des points de vie ou une cible légale, restent applicables.',
+    text: 'Une capacité activée de créature se recharge pendant deux tours de son camp après utilisation et redevient disponible au début du deuxième prochain tour de son contrôleur. Son activation n’exige pas de mana ; ses autres conditions et coûts, par exemple des points de vie ou une cible légale, restent applicables. Une créature qui quitte le jeu puis revient peut réutiliser son effet dès que ses conditions le permettent.',
   },
   {
     id: 'tenacite',

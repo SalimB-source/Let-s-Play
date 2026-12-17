@@ -207,5 +207,5 @@ test('la table grise la peinture et détache le menu d’effet du rognage', () =
   // Effet activé dépensé : la créature grise, ses chiffres restent lisibles.
   assert.match(jsx, /activationEpuisee \? 'is-activation-epuisee' : ''/u);
   assert.match(css, /\.rpg-card\.is-activation-epuisee \.rpg-card__img\s*\{[^}]*grayscale\(/u);
-  assert.match(jsx, /effet activé déjà utilisé pendant cette présence/u);
+  assert.match(jsx, /rpgTexteRechargeActivation\(activationRechargeToursRestants\)/u);
 });

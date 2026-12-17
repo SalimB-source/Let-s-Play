@@ -74,6 +74,8 @@ export function rpgAvancerEvolution(carte, entite) {
   if (suivant.activation && suivant.activation !== actuel.activation) {
     entite.activationUtiliseeMatch = false;
     entite.activationUtiliseeCeTour = false;
+    entite.activationUtilisee = false;
+    delete entite.activationRechargeToursRestants;
   }
   entite.niveauEvolution = niveau + 1;
   // Certaines créatures changent de rang et de nom sans changer de carte.

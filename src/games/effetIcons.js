@@ -1,6 +1,7 @@
 import { rpgCarteEvolution } from './rpgEvolution.js';
 import { estDefenseur } from './rpgDefenseur.js';
 import { rpgCarteEmbuscade } from './rpgEmbuscade.js';
+import { rpgActivationRechargeRestante } from './rpgActivationRecharge.js';
 /**
  * Le sprite des icônes d’effets du duel — les symboles validés
  * (`preview-effets-icone.html`), monochromes, dessin au trait 24×24 ;
@@ -499,8 +500,8 @@ export function effetsEpuisesPourEntite(carte, entite) {
   const epuises = [];
   if (carte.infiltration && entite.infiltrationImprimeeConsommee && !entite.infiltration) epuises.push('infiltration');
   if (carte.tenacite && entite.tenaciteDisponible === false) epuises.push('tenacite');
-  // Le marqueur persiste pour toute la présence de cette créature en jeu.
-  if (carte.activation && (entite.activationUtiliseeMatch || entite.activationUtiliseeCeTour)) epuises.push('activation');
+  // L'icône d'activation reste grisée pendant toute la recharge de deux tours.
+  if (carte.activation && rpgActivationRechargeRestante(entite) > 0) epuises.push('activation');
   if (carte.protection && !entite.protection) epuises.push('protection');
   const bouclierImprime = [carte.arrivee?.type, carte.effet?.type]
     .some((type) => type === 'bouclier' || type === 'bouclier-lumiere')

@@ -21,12 +21,20 @@ test('la règle activée est encadrée dans les fiches, le guide, le cimetière 
     const scalde = cardById('scalde-des-runes');
     const normal = cardById('chien-du-guet');
     const reponse = cardById('garde-du-voile');
-    for (const carte of RPG_DUEL_CARDS.filter(c => c.activation)) {
+    for (const fiche of RPG_DUEL_CARDS.filter(c => c.activation)) {
+      const carte = fiche.activation.niveauMinimum > 1
+        ? { ...fiche, niveauEvolution: fiche.activation.niveauMinimum }
+        : fiche;
       const doc = documentPour(React.createElement(RpgActivationDescription, { carte }));
       const bloc = doc.querySelector('.rpg-activation-description');
+      if (carte.kind === 'arme') {
+        assert.equal(bloc, null, `${carte.id} affiche ses règles d’activation dans le texte de l’arme`);
+        continue;
+      }
       assert.ok(bloc, carte.id);
-      assert.ok(bloc.textContent.includes(texteActivationCourte(carte)), `${carte.id} affiche tous les résultats et coûts dans une ligne courte`);
-      assert.equal(bloc.dataset.effetActive, carte.activation.effet?.type === 'contresort' ? 'reponse' : 'activation');
+      assert.ok(bloc.textContent.includes(texteActivationCourte(carte)), `${carte.id} affiche résultats, coûts et recharge`);
+      assert.equal(bloc.dataset.effetActive,
+        carte.activation.effet?.type === 'contresort' || carte.activation.reponseAttaque ? 'reponse' : 'activation');
     }
     assert.equal(documentPour(React.createElement(RpgActivationDescription, { carte: normal })).querySelector('.rpg-activation-description'), null);
     const reponseDoc = documentPour(React.createElement(RpgActivationDescription, { carte: reponse }));
@@ -36,7 +44,7 @@ test('la règle activée est encadrée dans les fiches, le guide, le cimetière 
       const doc = documentPour(React.createElement(HoverCardPreview, { carte: scalde, variante, effetsEpuises: ['activation'] }));
       const bloc = doc.querySelector('.rpg-hover-card-preview__activation.rpg-activation-description');
       assert.ok(bloc, variante); assert.match(bloc.textContent, /Festin des vaillants/);
-      assert.match(bloc.textContent, /Déjà utilisé pendant cette présence/);
+      assert.match(bloc.textContent, /En recharge — Disponible dans 2 tours de son camp/);
     }
     const prison = documentPour(React.createElement(HoverCardPreview, { carte: normal, prisonniere: scalde }));
     assert.match(prison.querySelector('.rpg-hover-card-preview__prisonniere .rpg-activation-description').textContent, /Festin/);

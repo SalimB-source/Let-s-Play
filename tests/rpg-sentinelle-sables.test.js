@@ -48,7 +48,7 @@ test('les deux cartes perdent leur arrivée et gardent leurs caractéristiques',
     const c = cardById(id);
     assert.equal(c.arrivee, undefined);
     assert.doesNotMatch(c.text, /arriv|gagnez 1 or/);
-    assert.ok(c.activation.uneFoisParMatch);
+    assert.match(texteActivation(c), /Recharge pendant deux tours de son camp\./);
     assert.doesNotMatch(rpgMobaCartePourApercu(c).text, /arriv/);
   }
   const a = cardById(archere), s = cardById(sentinelle);

@@ -2106,24 +2106,26 @@ distinctes ; nouvelles faces en 768 × 960, cache
 `salem-evolution-jeunesse-v1`.
 
 Progression 1/2 → 2/3 → 3/4 au début des tours du contrôleur, jusqu'au niveau 3.
-Rapidité, Attaque ciblée et Le Sondeur sont conservés à tous les niveaux.
-L'évolution ne réarme pas Le Sondeur : une seule utilisation par présence,
-1 dégât à chaque créature adverse et 1 PV soigné à chaque créature alliée.
-Aucune invocation de chiens : cet effet reste propre à Tarek.
+Rapidité est conservée à tous les niveaux. Le Sondeur n'est disponible qu'au
+niveau 3 : il inflige 3 dégâts à une créature adverse ciblée et l'étourdit ;
+après utilisation, il se recharge pendant deux tours de son camp. Salem n'a
+pas Attaque ciblée. Aucune invocation de chiens : cet effet reste propre à
+Tarek.
 
 ### Mousse des galiotes — du mousse au capitaine
 
 L'identité de collection `mousse-des-galiotes` et l'illustration historique
 restent au niveau 1 (1/2). Au début des tours de son contrôleur, il devient
 **Matelot des galiotes** au niveau 2 (2/3), puis **Capitaine des galiotes**
-au niveau 3 (4/3). Le coût reste 1. **Solde** rapporte 1 or une seule fois
-par présence aux N1/N2, sans recharge au N2. Au N3, elle est remplacée par
-**Entaille spatio-temporelle**, dont la charge est indépendante de Solde :
-choisir une case vide légale de son camp, s'y téléporter puis infliger son
-ATQ actuelle à la première créature, Structure ou Site légendaire adverse
-dans la colonne, sans riposte de combat (Contre-attaque conserve ses règles).
-Une seule utilisation par présence ; sans cible, téléportation seule. Une
-première présence protégée ou infiltrée ne permet pas de frapper derrière.
+au niveau 3 (4/3). Le coût reste 1. **Solde** rapporte 1 or aux N1/N2, puis se recharge pendant deux tours de
+son camp après utilisation. Au N3, elle est remplacée par **Entaille
+spatio-temporelle**, dont la charge est indépendante de Solde : choisir une
+case vide légale de son camp, s'y téléporter puis infliger son ATQ actuelle à
+la première créature, Structure ou Site légendaire adverse dans la colonne,
+sans riposte de combat (Contre-attaque conserve ses règles). Sans cible,
+téléportation seule. L'effet se recharge pendant deux tours de son camp après
+utilisation ; le changement de capacité au N3 démarre une charge distincte.
+Une première présence protégée ou infiltrée ne permet pas de frapper derrière.
 Le Site peut être blessé avant son éveil, sans activer ses effets ; ses
 blessures sont conservées à l'éveil. Les mouvements ordinaires restent retirés.
 

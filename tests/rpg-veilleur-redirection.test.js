@@ -63,7 +63,7 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', '
     assert.equal(d.combatDeclare.cibleIndividuelle.cibleId, v.id);
     assert.equal(d.combatDeclare.ciblesAttaque[a.id], v.id);
     assert.equal(v.emplacement, position); assert.equal(v.mobaLane, voie);
-    assert.equal(activer(d, mode, side, v.id).ok, false, 'une fois par présence');
+    assert.equal(activer(d, mode, side, v.id).ok, false, 'en recharge après utilisation');
     const vivant = d[side].creatures.find(e => e.id === v.id);
     const r = resoudre(d, adv); assert.ok(r.ok, JSON.stringify(r)); assert.ok(!r.annule);
     assert.equal(d[side].creatures.find(e => e.id === cible.id).pv, pvCible);

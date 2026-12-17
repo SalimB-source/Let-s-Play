@@ -27,7 +27,7 @@ for (const etat of [{}, { attaquee: true, ready: false }, { malInvocation: true 
     assert.ok(d.sorcier.cimetiere.includes('silence-decume'));
     assert.equal(e.activationUtiliseeMatch, true);
     d.annonce = { cote: 'sorcier', carteId: 'silence-decume' }; d.fenetreReponse = true;
-    assert.equal(rpgActiverEffetReponse(d, 'joueur', e.id).ok, false, 'une fois par présence');
+    assert.equal(rpgActiverEffetReponse(d, 'joueur', e.id).ok, false, 'en recharge après utilisation');
   });
 }
 

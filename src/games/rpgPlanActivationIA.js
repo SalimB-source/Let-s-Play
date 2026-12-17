@@ -122,9 +122,10 @@ export function planifierActivationIA(duel, cote, candidats, profil) {
           cibleSecondaireId: coup.cibleSecondaireId ?? null, armeCarteId: coup.armeCarteId ?? null,
         });
         if (!res.ok || !exploitable(base, probe)) return undefined;
-        const source = duel[cote].creatures.find(e => e.id === coup.entiteId);
-        const activation = rpgCarteEvolution(cardById(source.carteId), source).activation;
-        const reserve = activation.uneFoisParMatch ? .35 : .05;
+        // Les capacités partagent une recharge de deux tours du contrôleur.
+        // La réserve reste une préférence stratégique légère, pas une règle
+        // de fréquence propre à la carte.
+        const reserve = .35;
         const score = chercher(probe, profondeur, { n: 0 }) - reserve;
         if (score > maximum + .05) { maximum = score; meilleur = coup; }
       }
