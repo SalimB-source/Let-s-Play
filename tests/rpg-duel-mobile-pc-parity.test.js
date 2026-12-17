@@ -55,3 +55,12 @@ test('le paysage tactile sépare les réserves des deux camps et rapproche la ma
   assert.match(finalLayout, /rpg-wizard-plate--joueur[\s\S]*?bottom: calc\(var\(--rpg-touch-hand\) - 8px/);
   assert.match(finalLayout, /rpg-turn-rail,[\s\S]*?transform: translateY\(32px\) !important/);
 });
+
+test('la main paysage reste compacte au coin inférieur gauche et les créatures grandissent', () => {
+  const finalLayout = css.slice(css.lastIndexOf('/* Dernier réglage demandé'));
+  assert.match(finalLayout, /--rpg-field-card: min\(calc\(var\(--duel-card\) \* 1\.28\)/);
+  assert.match(finalLayout, /\.card-table > \.rpg-hand-dock[\s\S]*?left: max\(8px/);
+  assert.match(finalLayout, /padding-left: 8px !important/);
+  assert.match(finalLayout, /width: clamp\(68px, 8\.2vw, 92px\) !important/);
+  assert.match(finalLayout, /justify-content: flex-start !important/);
+});
