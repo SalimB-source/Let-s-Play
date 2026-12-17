@@ -96,8 +96,9 @@
 .rpg-battle[data-scene="duel"] .card-table > .rpg-sites-lateraux {
   position: absolute;
   z-index: 18;
-  /* Aligné sur le bord gauche de la zone de combat, sans empiéter sur le HUD. */
-  left: clamp(230px, 20%, 290px);
+  /* Gouttière dédiée après les plaques avatar et les piles deck/cimetière.
+     Le bord droit du slot reste avant la zone centrale du combat. */
+  left: clamp(300px, 24%, 350px);
   transform: translateX(-100%);
   display: flex;
   flex-direction: column;
@@ -162,7 +163,7 @@
 }
 @media (max-width: 1100px) {
   .rpg-battle[data-scene="duel"] .card-table > .rpg-sites-lateraux {
-    left: clamp(204px, 20vw, 250px);
+    left: clamp(250px, 24vw, 290px);
     transform: translateX(-100%);
     width: clamp(56px, 5.6vw, 70px);
     gap: 7px;
