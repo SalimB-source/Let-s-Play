@@ -94,10 +94,10 @@ export function buildTipazaPavingGeometry(width, height) {
     for (let column = -1; column < columns; column += 1) {
       const centerU = (column + 0.5 + stagger) / columns;
       const centerV = (row + 0.5) / rows;
-      // Le pavage reste dans l'aire de jeu centrale. Les bandes périphériques
-      // conservent la peinture originale des colonnes, chapiteaux et ruines :
-      // aucune dalle ne vient se dessiner par-dessus ces éléments.
-      if (centerU < 0.16 || centerU > 0.84 || centerV < 0.18 || centerV > 0.82) continue;
+      // Aire de jeu élargie pour accueillir davantage de créatures.
+      // Une marge périphérique de 12 % conserve visibles les colonnes,
+      // chapiteaux et ruines de l'illustration originale.
+      if (centerU < 0.12 || centerU > 0.88 || centerV < 0.12 || centerV > 0.88) continue;
       const seed = pavingHash(column + 17, row + 31);
       const widthScale = 0.91 + pavingHash(column + 53, row + 7) * 0.055;
       const heightScale = 0.9 + pavingHash(column + 3, row + 67) * 0.07;
