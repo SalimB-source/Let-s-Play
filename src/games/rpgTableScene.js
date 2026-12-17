@@ -84,9 +84,9 @@ export function buildTipazaPavingGeometry(width, height) {
   const indices = [];
   const columns = TIPAZA_PAVING_COLUMNS;
   const rows = TIPAZA_PAVING_ROWS;
-  const gapX = width * 0.0032;
-  const gapY = height * 0.0042;
-  const tileDepth = 0.042;
+  const gapX = width * 0.0058;
+  const gapY = height * 0.0068;
+  const tileDepth = 0.058;
   let vertexOffset = 0;
 
   for (let row = 0; row < rows; row += 1) {
@@ -406,20 +406,20 @@ export function buildTipazaOcean(width, height, environment = null) {
   // Son masque central évite de recouvrir les dalles et les unités.
   const geometry = new THREE.PlaneGeometry(width * 1.5, height * 1.5, 96, 96);
   const material = new THREE.MeshPhysicalMaterial({
-    color: '#087f9d',
-    roughness: 0.12,
-    metalness: 0.24,
+    color: '#8be0ed',
+    roughness: 0.17,
+    metalness: 0.08,
     envMap: environment,
-    envMapIntensity: 1.65,
+    envMapIntensity: 1.25,
     clearcoat: 1,
     clearcoatRoughness: 0.055,
     transparent: true,
-    opacity: 1,
+    opacity: 0.46,
     alphaMap: buildTipazaOceanMask(),
     depthWrite: false,
     side: THREE.DoubleSide,
     emissive: '#063d54',
-    emissiveIntensity: 0.12,
+    emissiveIntensity: 0.035,
   });
   const ocean = new THREE.Mesh(geometry, material);
   ocean.name = 'tipaza-mediterranean-ocean';
@@ -828,7 +828,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
   const hasTerrainRelief = plateauId === 'abysses-phosphorescentes';
   const hasVikingTerrain = plateauId === 'village-viking';
   const hasTipazaPaving = plateauId === 'ruines-de-tipaza';
-  let renderer, table, tableBase, tableMaterial, overlay, particles, sprite, noise, envTexture, abyssFormations, tipazaEdgeMasonry, tipazaOcean;
+  let renderer, table, tableBase, tableMaterial, overlay, particles, sprite, noise, envTexture, abyssFormations, tipazaEdgeMasonry, tipazaOcean, tipazaSeabed;
   let objects = [];
   let plane = { width: 1, height: 1, cover: null };
   let paintTexture, reliefTexture, terrainHeightMap = null, imageAspect = 1.5;
@@ -849,7 +849,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     disposed = true;
     stop();
     cleanups.forEach((cleanup) => cleanup());
-    for (const part of [table, tableBase, overlay, particles, tipazaOcean]) {
+    for (const part of [table, tableBase, overlay, particles, tipazaOcean, tipazaSeabed]) {
       part?.geometry.dispose();
       part?.material.dispose();
     }
@@ -997,7 +997,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     table.geometry.dispose();
     table.geometry = hasTerrainRelief ? buildAbyssTerrainGeometry(width, height)
       : hasVikingTerrain ? buildVikingTerrainGeometry(width, height, terrainHeightMap)
-        : hasTipazaPaving ? buildTableGeometry(width, height)
+        : hasTipazaPaving ? buildTipazaPavingGeometry(width, height)
           : buildTableGeometry(width, height);
     if (tableBase) {
       tableBase.geometry.dispose();
