@@ -93,8 +93,11 @@ export function buildTipazaPavingGeometry(width, height) {
     const stagger = row % 2 ? 0.5 : 0;
     for (let column = -1; column < columns; column += 1) {
       const centerU = (column + 0.5 + stagger) / columns;
-      if (centerU < 0 || centerU > 1) continue;
       const centerV = (row + 0.5) / rows;
+      // Le pavage reste dans l'aire de jeu centrale. Les bandes périphériques
+      // conservent la peinture originale des colonnes, chapiteaux et ruines :
+      // aucune dalle ne vient se dessiner par-dessus ces éléments.
+      if (centerU < 0.13 || centerU > 0.87 || centerV < 0.14 || centerV > 0.86) continue;
       const seed = pavingHash(column + 17, row + 31);
       const widthScale = 0.91 + pavingHash(column + 53, row + 7) * 0.055;
       const heightScale = 0.9 + pavingHash(column + 3, row + 67) * 0.07;
@@ -295,6 +298,39 @@ export function buildTipazaEdgeMasonry(width, height) {
     }
   }
   return group;
+}
+
+/**
+ * Mer Méditerranée sous le socle de Tipaza. Le plan dépasse largement le
+ * plateau pour rester visible autour de ses quatre côtés.
+ */
+export function buildTipazaOcean(width, height) {
+  const geometry = new THREE.PlaneGeometry(width * 3.8, height * 3.8, 72, 72);
+  const material = new THREE.MeshStandardMaterial({
+    color: '#087f9d', roughness: 0.34, metalness: 0.12,
+    emissive: '#063d54', emissiveIntensity: 0.22,
+  });
+  const ocean = new THREE.Mesh(geometry, material);
+  ocean.name = 'tipaza-mediterranean-ocean';
+  ocean.position.set(0, 0, TABLE_BASE_Z - 0.105);
+  ocean.userData.basePositions = geometry.attributes.position.array.slice();
+  ocean.receiveShadow = true;
+  ocean.renderOrder = -2;
+  return ocean;
+}
+
+function animateTipazaOcean(ocean, time) {
+  if (!ocean) return;
+  const positions = ocean.geometry.attributes.position;
+  const base = ocean.userData.basePositions;
+  for (let i = 0; i < positions.count; i += 1) {
+    const x = base[i * 3], y = base[i * 3 + 1];
+    positions.setZ(i, base[i * 3 + 2]
+      + Math.sin(x * 1.35 + time * 0.42) * 0.009
+      + Math.cos(y * 1.1 - time * 0.31) * 0.007);
+  }
+  positions.needsUpdate = true;
+  ocean.geometry.computeVertexNormals();
 }
 
 export function buildTableBaseGeometry(width, height) {
@@ -676,7 +712,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
   const hasTerrainRelief = plateauId === 'abysses-phosphorescentes';
   const hasVikingTerrain = plateauId === 'village-viking';
   const hasTipazaPaving = plateauId === 'ruines-de-tipaza';
-  let renderer, table, tableBase, tableMaterial, overlay, particles, sprite, noise, envTexture, abyssFormations, tipazaEdgeMasonry;
+  let renderer, table, tableBase, tableMaterial, overlay, particles, sprite, noise, envTexture, abyssFormations, tipazaEdgeMasonry, tipazaOcean;
   let objects = [];
   let plane = { width: 1, height: 1, cover: null };
   let paintTexture, reliefTexture, terrainHeightMap = null, imageAspect = 1.5;
@@ -697,12 +733,13 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     disposed = true;
     stop();
     cleanups.forEach((cleanup) => cleanup());
-    for (const part of [table, tableBase, overlay, particles]) {
+    for (const part of [table, tableBase, overlay, particles, tipazaOcean]) {
       part?.geometry.dispose();
       part?.material.dispose();
     }
     clearObjects();
     if (tipazaEdgeMasonry) { scene.remove(tipazaEdgeMasonry); disposeTableObject(tipazaEdgeMasonry); tipazaEdgeMasonry = null; }
+    if (tipazaOcean) { scene.remove(tipazaOcean); tipazaOcean = null; }
     disposeAbyssFormations(abyssFormations);
     for (const texture of [paintTexture, reliefTexture, sprite, noise, envTexture]) texture?.dispose();
     scene.clear();
@@ -782,6 +819,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
       lamp.intensity = spec.intensity * Math.max(0.05, 1 + flicker + pulse);
     });
     objects.forEach((entry) => updateTableObject(entry.group, t, entry.phase));
+    animateTipazaOcean(tipazaOcean, t);
     if (overlay) {
       noise.offset.x = (t * theme.overlay.speed) % 1;
       noise.offset.y = (t * theme.overlay.speed * 0.62) % 1;
@@ -853,6 +891,11 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
       if (tipazaEdgeMasonry) { scene.remove(tipazaEdgeMasonry); disposeTableObject(tipazaEdgeMasonry); }
       tipazaEdgeMasonry = buildTipazaEdgeMasonry(width, height);
       scene.add(tipazaEdgeMasonry);
+    }
+    if (hasTipazaPaving) {
+      if (tipazaOcean) { scene.remove(tipazaOcean); tipazaOcean.geometry.dispose(); tipazaOcean.material.dispose(); }
+      tipazaOcean = buildTipazaOcean(width, height);
+      scene.add(tipazaOcean);
     }
     if (hasTerrainRelief) {
       scene.remove(abyssFormations);
