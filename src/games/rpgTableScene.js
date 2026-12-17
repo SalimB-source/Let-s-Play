@@ -357,13 +357,11 @@ export function buildTipazaEdgeMasonry(width, height) {
 function buildTipazaOceanMask() {
   const size = 256;
   const data = new Uint8Array(size * size * 4);
-  // Une fenêtre centrale transparente conserve le terrain jouable.
-  // Le masque laisse l'eau recouvrir les bordures peintes, notamment le bas
-  // des colonnes, pour donner l'impression qu'elles plongent dans la mer.
-  // Le masque épouse le contour du dallage : l'eau remonte sous les marges
-  // brunes visibles, tout en gardant le rectangle jouable entièrement libre.
-  const innerX = 0.55;
-  const innerY = 0.56;
+  // La fenêtre transparente suit l'empreinte complète du pavage de Tipaza.
+  // La mer reste sur les marges extérieures et ne recouvre plus les rangées
+  // de dalles du haut et du bas. Le dégradé conserve une transition douce.
+  const innerX = 0.82;
+  const innerY = 0.92;
   for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
     const nx = Math.abs((x + 0.5) / size * 2 - 1);
     const ny = Math.abs((y + 0.5) / size * 2 - 1);
