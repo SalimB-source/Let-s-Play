@@ -6,18 +6,23 @@ import { createRoot } from 'react-dom/client';
 import { JSDOM } from 'jsdom';
 import { createServer } from 'vite';
 import { RPG_STORY_TOURS } from '../src/games/rpgStoryTours.js';
+import { illustrationEtageTour } from '../src/games/rpgEtageMiniature.js';
+import { cardArt, cardArtPaysage } from '../src/games/rpgCardArt.js';
 import { RPG_CHARGEMENT_ETAGE_MS, RPG_CONSEILS_ETAGE, conseilChargementEtage, illustrationChargementEtage } from '../src/games/rpgChargementEtage.js';
 
-test('chargement d’étage : trois secondes, illustrations livrées et conseils courts pour toutes les tours', () => {
+test('chargement d’étage : chaque image montre le gardien du palier et les fichiers sont livrés', () => {
   assert.equal(RPG_CHARGEMENT_ETAGE_MS, 3000);
-  for (const tour of RPG_STORY_TOURS) {
-    assert.ok(existsSync(new URL(`../public/${illustrationChargementEtage(tour.id)}`, import.meta.url)));
-    for (const etage of tour.etages) {
-      const conseil = conseilChargementEtage(etage.id);
-      assert.ok(RPG_CONSEILS_ETAGE.includes(conseil));
-      assert.ok(conseil.length > 30 && conseil.length < 180);
-      assert.equal(conseilChargementEtage(etage.id), conseil);
-    }
+  for (const tour of RPG_STORY_TOURS) for (const etage of tour.etages) {
+    const adversaireId = illustrationEtageTour(etage);
+    const illustration = illustrationChargementEtage(etage);
+    assert.equal(illustration, cardArtPaysage({ carteId: adversaireId }) ?? cardArt(adversaireId),
+      `${etage.id} affiche le portrait ou le panorama de son adversaire`);
+    const chemin = new URL(`../public${new URL(illustration, 'https://example.test').pathname}`, import.meta.url);
+    assert.ok(existsSync(chemin), `${etage.id} : ${chemin.pathname} livré`);
+    const conseil = conseilChargementEtage(etage.id);
+    assert.ok(RPG_CONSEILS_ETAGE.includes(conseil));
+    assert.ok(conseil.length > 30 && conseil.length < 180);
+    assert.equal(conseilChargementEtage(etage.id), conseil);
   }
 });
 
@@ -45,6 +50,11 @@ test('chargement : délai exact, rerender sans redémarrage, annulation et démo
     document.getElementById('avant').focus();
     await rendu(() => departs.push('ancien'));
     assert.ok(document.querySelector('dialog[open]'));
+    const sourceChargement = new URL(document.querySelector('dialog img').getAttribute('src'), window.location.origin);
+    const sourceAttendue = new URL(illustrationChargementEtage(demande.etage), window.location.origin);
+    assert.ok(sourceChargement.pathname.endsWith(sourceAttendue.pathname),
+      'le dialogue charge l’image du gardien précis, pas celle de la tour entière');
+    assert.equal(sourceChargement.search, sourceAttendue.search, 'la révision de cache de l’image est conservée');
     assert.equal(document.querySelector('dialog').getAttribute('aria-modal'), 'true');
     assert.equal(timers.size, 1);
     await avancer(1000);

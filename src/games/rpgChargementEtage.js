@@ -1,3 +1,6 @@
+import { cardArt, cardArtPaysage } from './rpgCardArt.js';
+import { illustrationEtageTour } from './rpgEtageMiniature.js';
+
 /** Présentation uniquement : le délai ne crée aucun duel et ne donne aucun gain. */
 export const RPG_CHARGEMENT_ETAGE_MS = 3000;
 export const RPG_CONSEILS_ETAGE = Object.freeze([
@@ -9,23 +12,12 @@ export const RPG_CONSEILS_ETAGE = Object.freeze([
   'Vous pouvez consulter les détails d’une carte pour relire ses capacités avant de prendre votre décision.',
 ]);
 
-const ILLUSTRATIONS = Object.freeze({
-  'tour-des-listes': 'ifrit-al-ahmar',
-  'tour-du-souk': 'ifrit-al-ahmar',
-  'tour-des-sables': 'ifrit-des-ergs',
-  'tour-des-abysses': 'leviathan',
-  'tour-des-corsaires': 'la-barbe-rousse',
-  'tour-du-fjord': 'valkyrie-des-glaces',
-  'tour-du-soleil-rouge': 'daimyo-du-soleil-rouge',
-  'tour-de-la-necropole': 'la-devoreuse',
-  'tour-du-corbeau': 'maitre-des-corbeaux',
-  'tour-du-sablier-renverse': 'archonte-du-sablier-noir',
-  'tour-oubliee': 'tour-des-tenebres',
-  'tour-des-souverains': 'souverain-de-la-lune-noire',
-});
-
-export function illustrationChargementEtage(tourId) {
-  return `cards/landscape/plein/${ILLUSTRATIONS[tourId] ?? 'ifrit-al-ahmar'}.jpg`;
+/** Peinture du gardien de cet étage, avec un panorama lorsqu'il existe.
+ * Les étages sans avatar dédié réutilisent le choix visuel établi pour leur
+ * miniature, au lieu d'afficher une image générique de la tour. */
+export function illustrationChargementEtage(etage) {
+  const adversaireId = illustrationEtageTour(etage);
+  return cardArtPaysage({ carteId: adversaireId }) ?? cardArt(adversaireId);
 }
 
 export function conseilChargementEtage(etageId) {
