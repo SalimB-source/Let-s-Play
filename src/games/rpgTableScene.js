@@ -652,7 +652,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
   const hasTerrainRelief = plateauId === 'abysses-phosphorescentes';
   const hasVikingTerrain = plateauId === 'village-viking';
   const hasTipazaPaving = plateauId === 'ruines-de-tipaza';
-  let renderer, table, tableBase, tableMaterial, overlay, particles, sprite, noise, envTexture, abyssFormations, tipazaEdgeMasonry;
+  let renderer, table, tableBase, tableMaterial, overlay, particles, sprite, noise, envTexture, abyssFormations, tipazaEdgeMasonry, tipazaWater;
   let objects = [];
   let plane = { width: 1, height: 1, cover: null };
   let paintTexture, reliefTexture, terrainHeightMap = null, imageAspect = 1.5;
@@ -673,7 +673,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     disposed = true;
     stop();
     cleanups.forEach((cleanup) => cleanup());
-    for (const part of [table, tableBase, overlay, particles]) {
+    for (const part of [table, tableBase, overlay, particles, tipazaWater]) {
       part?.geometry.dispose();
       part?.material.dispose();
     }
@@ -735,6 +735,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     placeCamera(t);
     // Soleil : la direction de la lumière rasante dérive lentement.
     const direction = theme.keyDirection;
+    if (tipazaWater) tipazaWater.material.uniforms.uTime.value = t;
     if (theme.sunOrbit) {
       // Tipaza : le soleil tourne autour du plateau. La lumière reste assez
       // haute pour conserver une lecture claire, tandis que les ombres des
@@ -825,6 +826,11 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
       tableBase.geometry = buildTableBaseGeometry(width, height);
       tableBase.position.set(0, 0, TABLE_BASE_Z);
     }
+    if (hasTipazaPaving && tipazaWater) {
+      tipazaWater.geometry.dispose();
+      tipazaWater.geometry = new THREE.PlaneGeometry(width * 3.2, height * 3.2);
+      tipazaWater.position.set(0, 0, TABLE_BASE_Z - TABLE_BASE_DEPTH - 0.045);
+    }
     if (hasTipazaPaving && tableBase) {
       if (tipazaEdgeMasonry) { scene.remove(tipazaEdgeMasonry); disposeTableObject(tipazaEdgeMasonry); }
       tipazaEdgeMasonry = buildTipazaEdgeMasonry(width, height);
@@ -910,7 +916,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     // Pas de tone mapping : la peinture garde les couleurs que le fond CSS lui donne.
     renderer.toneMapping = THREE.NoToneMapping;
-    renderer.setClearColor(0x120b06, 1);
+    renderer.setClearColor(hasTipazaPaving ? 0x0b5360 : 0x120b06, 1);
     sprite = softSprite();
     if (theme.objets.length || (theme.reliefs?.length ?? 0) > 0 || hasTerrainRelief || hasVikingTerrain) {
       // Les objets et le relief des Abysses projettent leurs ombres.
@@ -959,6 +965,34 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
 
     const finishTable = () => {
       if (disposed || failed) return;
+      if (hasTipazaPaving) {
+        const waterMaterial = new THREE.ShaderMaterial({
+          uniforms: { uTime: { value: 0 } },
+          vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+          fragmentShader: `
+            uniform float uTime;
+            varying vec2 vUv;
+            void main() {
+              vec2 uv = vUv;
+              float waveA = sin(uv.x * 34.0 + uv.y * 19.0 + uTime * 0.42);
+              float waveB = sin(uv.x * 17.0 - uv.y * 31.0 - uTime * 0.31);
+              float ripple = sin((uv.x + uv.y) * 48.0 + waveA * 1.7 + uTime * 0.55);
+              float shimmer = 0.5 + 0.5 * (waveA * 0.34 + waveB * 0.28 + ripple * 0.18);
+              vec3 deep = vec3(0.018, 0.20, 0.25);
+              vec3 shallow = vec3(0.08, 0.48, 0.53);
+              vec3 color = mix(deep, shallow, clamp(shimmer, 0.0, 1.0));
+              float glint = pow(max(0.0, ripple), 12.0) * 0.16;
+              color += vec3(0.42, 0.72, 0.70) * glint;
+              gl_FragColor = vec4(color, 1.0);
+            }
+          `,
+        });
+        tipazaWater = new THREE.Mesh(new THREE.PlaneGeometry(3, 3), waterMaterial);
+        tipazaWater.name = 'tipaza-surrounding-sea';
+        tipazaWater.position.z = TABLE_BASE_Z - TABLE_BASE_DEPTH - 0.045;
+        tipazaWater.renderOrder = -2;
+        scene.add(tipazaWater);
+      }
       if (hasTerrainRelief) {
         // Surface minérale entièrement générée en géométrie et couleurs de sommets.
         tableMaterial = new THREE.MeshStandardMaterial({
