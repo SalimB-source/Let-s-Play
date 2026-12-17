@@ -72,42 +72,66 @@ function pavingHash(x, y) {
 }
 
 /**
- * Pavage romain de Tipaza : des dalles irrégulières très peu épaisses.
- * Le centre garde une hauteur presque plane pour ne pas gêner les cartes.
+ * Pavage romain de Tipaza : chaque dalle est un véritable volume indépendant.
+ * Les faces supérieures conservent les UV de la peinture globale du plateau.
+ * Les joints restent ouverts et les hauteurs varient légèrement pour accrocher
+ * la lumière sans gêner les cartes posées au centre.
  */
 export function buildTipazaPavingGeometry(width, height) {
-  const geometry = new THREE.PlaneGeometry(
-    width,
-    height,
-    TIPAZA_PAVING_COLUMNS * TIPAZA_PAVING_SUBDIVISIONS,
-    TIPAZA_PAVING_ROWS * TIPAZA_PAVING_SUBDIVISIONS,
-  );
-  const positions = geometry.attributes.position;
-  for (let i = 0; i < positions.count; i += 1) {
-    const x = positions.getX(i);
-    const y = positions.getY(i);
-    const u = x / width + 0.5;
-    const v = y / height + 0.5;
-    const row = Math.min(TIPAZA_PAVING_ROWS - 1, Math.floor(v * TIPAZA_PAVING_ROWS));
+  const positions = [];
+  const normals = [];
+  const uvs = [];
+  const indices = [];
+  const columns = TIPAZA_PAVING_COLUMNS;
+  const rows = TIPAZA_PAVING_ROWS;
+  const gapX = width * 0.0032;
+  const gapY = height * 0.0042;
+  const tileDepth = 0.042;
+  let vertexOffset = 0;
+
+  for (let row = 0; row < rows; row += 1) {
     const stagger = row % 2 ? 0.5 : 0;
-    const tileX = u * TIPAZA_PAVING_COLUMNS + stagger;
-    const tileY = v * TIPAZA_PAVING_ROWS;
-    const cellX = Math.floor(tileX);
-    const cellY = Math.min(TIPAZA_PAVING_ROWS - 1, Math.floor(tileY));
-    const localX = tileX - cellX;
-    const localY = tileY - cellY;
-    const jointDistance = Math.min(localX, 1 - localX, localY, 1 - localY);
-    const joint = 1 - smoothstep(0.025, 0.085, jointDistance);
-    const slabHeight = (pavingHash(cellX, cellY) - 0.5) * 0.02;
-    const grain = (
-      Math.sin(x * 17.3 + Math.cos(y * 9.1) * 2.2)
-      + Math.cos(y * 21.7 - x * 7.4)
-    ) * 0.0008;
-    positions.setZ(i, rimHeight(x, y, width, height) + slabHeight * (1 - joint) + grain * (1 - joint) - joint * 0.016);
+    for (let column = -1; column < columns; column += 1) {
+      const centerU = (column + 0.5 + stagger) / columns;
+      if (centerU < 0 || centerU > 1) continue;
+      const centerV = (row + 0.5) / rows;
+      const seed = pavingHash(column + 17, row + 31);
+      const widthScale = 0.91 + pavingHash(column + 53, row + 7) * 0.055;
+      const heightScale = 0.9 + pavingHash(column + 3, row + 67) * 0.07;
+      const tileWidth = (width / columns) * widthScale - gapX;
+      const tileHeight = (height / rows) * heightScale - gapY;
+      const centerX = (centerU - 0.5) * width;
+      const centerY = (centerV - 0.5) * height;
+      const topZ = rimHeight(centerX, centerY, width, height) + 0.012 + seed * 0.012;
+      const geometry = new THREE.BoxGeometry(tileWidth, tileHeight, tileDepth, 1, 1, 1);
+      const p = geometry.attributes.position;
+      const n = geometry.attributes.normal;
+      const uv = geometry.attributes.uv;
+      for (let i = 0; i < p.count; i += 1) {
+        const localX = p.getX(i);
+        const localY = p.getY(i);
+        const localZ = p.getZ(i);
+        const worldX = centerX + localX;
+        const worldY = centerY + localY;
+        p.setZ(i, localZ + tileDepth / 2 + topZ);
+        uv.setXY(i, worldX / width + 0.5, worldY / height + 0.5);
+        positions.push(worldX, worldY, p.getZ(i));
+        normals.push(n.getX(i), n.getY(i), n.getZ(i));
+        uvs.push(uv.getX(i), uv.getY(i));
+      }
+      for (let i = 0; i < geometry.index.count; i += 1) indices.push(geometry.index.getX(i) + vertexOffset);
+      vertexOffset += p.count;
+      geometry.dispose();
+    }
   }
-  geometry.computeVertexNormals();
-  geometry.computeBoundingSphere();
-  return geometry;
+
+  const merged = new THREE.BufferGeometry();
+  merged.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  merged.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  merged.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  merged.setIndex(indices);
+  merged.computeBoundingSphere();
+  return merged;
 }
 
 /**
