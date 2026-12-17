@@ -96,12 +96,12 @@ export function buildTipazaPavingGeometry(width, height) {
       const centerV = (row + 0.5) / rows;
       // Aire de jeu plus haute, avec des épaules arrondies plutôt qu'un
       // rectangle : les coins restent en retrait pour dégager les ruines.
-      const verticalInset = Math.min(centerV - 0.02, 0.98 - centerV);
-      if (centerV < 0.02 || centerV > 0.98) continue;
-      // Le champ gagne nettement en largeur au centre et en hauteur.
-      // Les épaules restent en retrait pour conserver une silhouette organique.
+      const verticalInset = Math.min(centerV - 0.06, 0.94 - centerV);
+      if (centerV < 0.06 || centerV > 0.94) continue;
+      // Le champ de jeu reste compact, avec des épaules arrondies.
+      // Les marges dégagent davantage la mer et les ruines périphériques.
       const cornerT = smoothstep(0.02, 0.22, verticalInset);
-      const horizontalInset = 0.16 - cornerT * 0.10;
+      const horizontalInset = 0.20 - cornerT * 0.08;
       if (centerU < horizontalInset || centerU > 1 - horizontalInset) continue;
       const seed = pavingHash(column + 17, row + 31);
       const widthScale = 0.91 + pavingHash(column + 53, row + 7) * 0.055;
@@ -362,8 +362,8 @@ function buildTipazaOceanMask() {
   // des colonnes, pour donner l'impression qu'elles plongent dans la mer.
   // Le masque épouse le contour du dallage : l'eau remonte sous les marges
   // brunes visibles, tout en gardant le rectangle jouable entièrement libre.
-  const innerX = 0.74 / 1.5;
-  const innerY = 0.88 / 1.5;
+  const innerX = 0.55;
+  const innerY = 0.56;
   for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
     const nx = Math.abs((x + 0.5) / size * 2 - 1);
     const ny = Math.abs((y + 0.5) / size * 2 - 1);
@@ -406,12 +406,13 @@ export function buildTipazaSeabed(width, height) {
   const seabed = new THREE.Mesh(geometry, material); seabed.name = 'tipaza-mediterranean-seabed';
   seabed.position.set(0, 0, 0.112); seabed.renderOrder = 0; seabed.receiveShadow = true; return seabed;
 }
-function buildTipazaOceanNormalTexture(size = 128) {
+function buildTipazaOceanNormalTexture(size = 256) {
   const data = new Uint8Array(size * size * 4);
   const waveHeight = (u, v) => (
-    Math.sin(u * Math.PI * 2 * 3 + Math.sin(v * Math.PI * 2 * 1.7) * 0.55) * 0.42
-    + Math.sin(v * Math.PI * 2 * 4 - u * Math.PI * 2 * 1.3) * 0.24
-    + Math.sin((u + v) * Math.PI * 2 * 7) * 0.09
+    Math.sin(u * Math.PI * 2 * 2.4 + Math.sin(v * Math.PI * 2 * 1.3) * 0.7) * 0.48
+    + Math.sin(v * Math.PI * 2 * 3.7 - u * Math.PI * 2 * 1.6) * 0.31
+    + Math.sin((u + v * 0.72) * Math.PI * 2 * 8.5) * 0.13
+    + Math.sin((u * 1.8 - v) * Math.PI * 2 * 15) * 0.045
   );
   for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
     const u = x / size, v = y / size, step = 1 / size;
@@ -439,22 +440,25 @@ export function buildTipazaOcean(width, height, environment = null) {
   // La mer ne recouvre que les marges latérales et les deux extrémités.
   const geometry = new THREE.PlaneGeometry(width * 1.5, height * 1.5, 96, 96);
   const material = new THREE.MeshPhysicalMaterial({
-    color: '#a8e8f1',
-    roughness: 0.105,
-    metalness: 0.025,
+    color: '#4bafc1',
+    roughness: 0.055,
+    metalness: 0.045,
     envMap: environment,
-    envMapIntensity: 2.05,
+    envMapIntensity: 2.8,
     clearcoat: 1,
-    clearcoatRoughness: 0.025,
+    clearcoatRoughness: 0.012,
+    specularIntensity: 1,
+    specularColor: '#eaffff',
+    ior: 1.333,
     normalMap: buildTipazaOceanNormalTexture(),
-    normalScale: new THREE.Vector2(0.42, 0.32),
+    normalScale: new THREE.Vector2(0.78, 0.66),
     transparent: true,
-    opacity: 0.58,
+    opacity: 0.68,
     alphaMap: buildTipazaOceanMask(),
     depthWrite: false,
     side: THREE.DoubleSide,
     emissive: '#063d54',
-    emissiveIntensity: 0.025,
+    emissiveIntensity: 0.008,
   });
   const ocean = new THREE.Mesh(geometry, material);
   ocean.name = 'tipaza-mediterranean-ocean';
@@ -474,7 +478,7 @@ function animateTipazaOcean(ocean, time) {
     normalMap.offset.set((time * 0.006) % 1, (time * 0.0038) % 1);
   }
   // Les reflets spéculaires respirent doucement avec la lumière du soleil.
-  ocean.material.envMapIntensity = 1.9 + Math.sin(time * 0.19) * 0.22;
+  ocean.material.envMapIntensity = 2.55 + Math.sin(time * 0.19) * 0.42;
 }
 
 export function buildTableBaseGeometry(width, height) {
