@@ -1164,7 +1164,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
         scene.add(tableBase);
       }
       table = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), tableMaterial);
-      table.castShadow = hasTerrainRelief || hasVikingTerrain;
+      table.castShadow = hasTerrainRelief || hasVikingTerrain || hasTipazaPaving;
       table.receiveShadow = true;
       scene.add(table);
       if (theme.overlay) {
