@@ -97,7 +97,7 @@ export function buildTipazaPavingGeometry(width, height) {
       // Le pavage reste dans l'aire de jeu centrale. Les bandes périphériques
       // conservent la peinture originale des colonnes, chapiteaux et ruines :
       // aucune dalle ne vient se dessiner par-dessus ces éléments.
-      if (centerU < 0.13 || centerU > 0.87 || centerV < 0.14 || centerV > 0.86) continue;
+      if (centerU < 0.16 || centerU > 0.84 || centerV < 0.18 || centerV > 0.82) continue;
       const seed = pavingHash(column + 17, row + 31);
       const widthScale = 0.91 + pavingHash(column + 53, row + 7) * 0.055;
       const heightScale = 0.9 + pavingHash(column + 3, row + 67) * 0.07;
