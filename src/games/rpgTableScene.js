@@ -157,6 +157,66 @@ function createTipazaPavingBumpTexture() {
  * Socle périphérique du plateau. L'arête supérieure suit le rebord relevé,
  * puis descend en pierre avec un léger chanfrein.
  */
+/**
+ * Maçonnerie périphérique de Tipaza : deux assises de blocs irréguliers,
+ * avec joints sombres en retrait et pierres qui projettent leur ombre.
+ */
+export function buildTipazaEdgeMasonry(width, height) {
+  const group = new THREE.Group();
+  group.name = 'tipaza-edge-masonry';
+  const palette = ['#8d806a', '#a2947b', '#746956', '#b1a184', '#95866e'];
+  const addSide = (axis, sign, length, fixed) => {
+    const backing = new THREE.Mesh(
+      new THREE.BoxGeometry(axis === 'x' ? 0.035 : length, axis === 'x' ? length : 0.035, 0.405),
+      new THREE.MeshStandardMaterial({ color: '#40382d', roughness: 1 }),
+    );
+    backing.position.set(axis === 'x' ? fixed : 0, axis === 'x' ? 0 : fixed, TABLE_BASE_Z + TABLE_BASE_DEPTH / 2);
+    backing.receiveShadow = true;
+    group.add(backing);
+    for (let course = 0; course < 2; course += 1) {
+      let cursor = -length / 2 - (course ? 0.14 : 0);
+      let index = 0;
+      while (cursor < length / 2) {
+        const seed = pavingHash(index + (axis === 'x' ? 13 : 37), course + (sign > 0 ? 5 : 11));
+        const blockLength = 0.27 + seed * 0.19;
+        const center = cursor + blockLength / 2;
+        if (center >= -length / 2 - 0.03 && center <= length / 2 + 0.03) {
+          const thickness = 0.055 + seed * 0.018;
+          const blockHeight = 0.155 + pavingHash(index + 71, course + 19) * 0.045;
+          const material = new THREE.MeshStandardMaterial({
+            color: palette[Math.floor(seed * palette.length)],
+            roughness: 0.94,
+            metalness: 0,
+          });
+          const stone = new THREE.Mesh(
+            new THREE.BoxGeometry(axis === 'x' ? thickness : blockLength, axis === 'x' ? blockLength : thickness, blockHeight),
+            material,
+          );
+          const vertical = TABLE_BASE_Z + (course === 0 ? 0.145 : 0.345) + (seed - 0.5) * 0.018;
+          stone.position.set(
+            axis === 'x' ? fixed + sign * (thickness * 0.38) : center,
+            axis === 'x' ? center : fixed + sign * (thickness * 0.38),
+            vertical,
+          );
+          stone.rotation.z = axis === 'x' ? 0 : 0;
+          stone.castShadow = true;
+          stone.receiveShadow = true;
+          group.add(stone);
+        }
+        cursor += blockLength + 0.012;
+        index += 1;
+      }
+    }
+  };
+  const outerX = width / 2 + 0.12;
+  const outerY = height / 2 + 0.12;
+  addSide('x', -1, height + 0.24, -outerX);
+  addSide('x', 1, height + 0.24, outerX);
+  addSide('y', -1, width + 0.24, -outerY);
+  addSide('y', 1, width + 0.24, outerY);
+  return group;
+}
+
 export function buildTableBaseGeometry(width, height) {
   const slabWidth = width + 0.24;
   const slabHeight = height + 0.24;
@@ -536,7 +596,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
   const hasTerrainRelief = plateauId === 'abysses-phosphorescentes';
   const hasVikingTerrain = plateauId === 'village-viking';
   const hasTipazaPaving = plateauId === 'ruines-de-tipaza';
-  let renderer, table, tableBase, tableMaterial, overlay, particles, sprite, noise, envTexture, abyssFormations;
+  let renderer, table, tableBase, tableMaterial, overlay, particles, sprite, noise, envTexture, abyssFormations, tipazaEdgeMasonry;
   let objects = [];
   let plane = { width: 1, height: 1, cover: null };
   let paintTexture, reliefTexture, terrainHeightMap = null, imageAspect = 1.5;
@@ -562,6 +622,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
       part?.material.dispose();
     }
     clearObjects();
+    if (tipazaEdgeMasonry) { scene.remove(tipazaEdgeMasonry); disposeTableObject(tipazaEdgeMasonry); tipazaEdgeMasonry = null; }
     disposeAbyssFormations(abyssFormations);
     for (const texture of [paintTexture, reliefTexture, sprite, noise, envTexture]) texture?.dispose();
     scene.clear();
@@ -708,6 +769,11 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
       tableBase.geometry = buildTableBaseGeometry(width, height);
       tableBase.position.set(0, 0, TABLE_BASE_Z);
     }
+    if (hasTipazaPaving && tableBase) {
+      if (tipazaEdgeMasonry) { scene.remove(tipazaEdgeMasonry); disposeTableObject(tipazaEdgeMasonry); }
+      tipazaEdgeMasonry = buildTipazaEdgeMasonry(width, height);
+      scene.add(tipazaEdgeMasonry);
+    }
     if (hasTerrainRelief) {
       scene.remove(abyssFormations);
       disposeAbyssFormations(abyssFormations);
@@ -716,7 +782,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     }
     const cover = coverTransform(size.aspect, imageAspect, theme.paintZoom);
     plane = { width, height, cover };
-    key.castShadow = current.shadows && (theme.objets.length > 0 || (theme.reliefs?.length ?? 0) > 0 || hasTerrainRelief || hasVikingTerrain);
+    key.castShadow = current.shadows && (theme.objets.length > 0 || (theme.reliefs?.length ?? 0) > 0 || hasTerrainRelief || hasVikingTerrain || hasTipazaPaving);
     if (key.castShadow) {
       const shadow = key.shadow;
       if (shadow.mapSize.x !== current.shadowSize) { shadow.mapSize.set(current.shadowSize, current.shadowSize); shadow.map?.dispose(); shadow.map = null; }
