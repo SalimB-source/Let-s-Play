@@ -326,7 +326,8 @@ export function valeurEntite(entite) {
 function excesOverkill(attaquant, bloqueur) {
   if (!attaquant?.overkill || !bloqueur) return 0;
   const encaissable = Math.max(0, Number(bloqueur.pv ?? bloqueur.def) || 0);
-  return Math.max(0, (Number(attaquant.atk) || 0) - encaissable);
+  const force = moteur.rpgDegatsApresReductionDistance(bloqueur, attaquant, attaquant.atk ?? 0);
+  return Math.max(0, force - encaissable);
 }
 
 /** Ce que coûte la mort d'un attaquant. Un éphémère (Furtivité) est repris par
@@ -383,8 +384,10 @@ export function resultatBlocage(attaquant, bloqueur) {
     // capacité, lui, passe outre. La parade anti-sort de Salem, elle, n'absorbe
     // aucun dégât de combat. Le bouclier du bloqueur avale donc la frappe
     // de l'attaquant, celui de l'attaquant avale la riposte.
-    const forceAttaquant = bloqueur?.bouclierLumiere ? 0 : (attaquant.atk ?? 0);
-    const forceBloqueur = attaquant?.bouclierLumiere ? 0 : (bloqueur.atk ?? 0);
+    const forceAttaquant = bloqueur?.bouclierLumiere ? 0
+      : moteur.rpgDegatsApresReductionDistance(bloqueur, attaquant, attaquant.atk ?? 0);
+    const forceBloqueur = attaquant?.bouclierLumiere ? 0
+      : moteur.rpgDegatsApresReductionDistance(attaquant, bloqueur, bloqueur.atk ?? 0);
     attaquantMeurt = meurtSousCouleurs(attaquant, forceBloqueur, couleursB, 'attaque');
     bloqueurMeurt = meurtSousCouleurs(bloqueur, forceAttaquant, couleursA, 'attaque');
     blessureA += blessureSousCouleurs(attaquant, forceBloqueur, couleursB, 'attaque');
@@ -490,11 +493,17 @@ function meilleuresOptionsOffensives(duel, cote, carte, { montant, sourceType, p
 }
 
 /** Les renforts ciblés se dépensent sur un allié, jamais sur la table entière. */
+function rapiditeOuvreAttaque(entite) {
+  return Boolean(entite && !moteur.rpgPeutAttaquer(entite)
+    && moteur.rpgPeutAttaquer({ ...entite, rapiditeAccordee: true }));
+}
+
 function ciblesBuffIA(duel, cote, carte) {
   const effet = carte.effet;
   const valeur = e => (effet.atk ?? 0) * (e.attaquee ? 0.2 : 1)
     + (effet.def ?? 0) * 0.5 + (effet.envol && !e.envol ? 2 : 0)
-    + (effet.volDeVie && !e.volDeVie ? Math.min(4, e.atk * 0.5) : 0);
+    + (effet.volDeVie && !e.volDeVie ? Math.min(4, e.atk * 0.5) : 0)
+    + (effet.rapidite && rapiditeOuvreAttaque(e) ? 4 : 0);
   return duel[cote].creatures.filter(e => e.pv > 0 && rpgCibleSortVisible(e) && cardById(e.carteId)?.kind !== 'site'
     && !moteur.rpgEstProtegee(e, cardColors(carte)) && !moteur.rpgEstProtegeeDesSorts(e, cardColors(carte)))
     .map(e => ({ cibleId: e.id, valeur: valeur(e) })).sort((a, b) => b.valeur - a.valeur);
@@ -703,15 +712,17 @@ function meilleureCibleArme(duel, cote, carte) {
 }
 
 /** Meilleure créature amie pour un renfort ciblé (bouclier…) : la plus précieuse. */
-function meilleureCibleAmie(duel, cote, carte, sourceId = null, equipement = carte) {
+function meilleureCibleAmie(duel, cote, carte, sourceId = null, equipement = carte, ciblesLegales = null) {
   const couleurs = cardColors(carte);
   return duel[cote].creatures
+    .filter((entite) => !ciblesLegales || ciblesLegales.has(entite.id))
     .filter((entite) => !['arme', 'equiper-cimetiere'].includes(carte.effet?.type) || porteurEquipementPertinentIA(entite, equipement))
     .filter((entite) => !estProtegee(entite, couleurs) && !horsDAtteinteDuSort(entite, carte))
     .filter((entite) => !carte.arrivee?.donneDefenseur || (entite.id !== sourceId && duelCardById(entite.carteId)?.kind !== 'site'))
     .filter((entite) => carte.effet?.type !== 'arme' || entite.pv + (carte.effet.def ?? 0) > 0)
     .map((entite) => ({ entite, score: valeurEntite(entite)
-      + (carte.arrivee?.donneDefenseur && !estDefenseur(entite) ? Math.min(3, Math.max(0, entite.pv ?? 0)) : 0) }))
+      + (carte.arrivee?.donneDefenseur && !estDefenseur(entite) ? Math.min(3, Math.max(0, entite.pv ?? 0)) : 0)
+      + (carte.effet?.rapidite && rapiditeOuvreAttaque(entite) ? 4 : 0) }))
     .sort((a, b) => b.score - a.score)[0]?.entite.id ?? null;
 }
 
@@ -843,7 +854,7 @@ export function choisirCiblesRapidesIA(duel, cote, attaquantIds = [], options = 
       const pv = Math.max(1, Number(cible.pv ?? cible.def) || 1);
       let issues = new Map([[0, 1]]);
       for (const attaquant of tirs) {
-        const degats = Math.max(0, Number(attaquant.atk) || 0);
+        const degats = moteur.rpgDegatsApresReductionDistance(cible, attaquant, attaquant.atk);
         const chance = chanceDeTouche(attaquant, cible);
         const prochaines = new Map();
         for (const [total, probabilite] of issues) {
@@ -875,7 +886,8 @@ export function choisirCiblesRapidesIA(duel, cote, attaquantIds = [], options = 
     for (const attaquant of attaquants) {
       const cible = ennemis.find((entite) => entite.id === attribution[attaquant.id]);
       if (!cible || attaquant.coupRapide || !(cible.coupRapide || cible.distance) || cible.contreAttaque || attaquant.bouclier > 0) continue;
-      if (!meurtSousCouleurs(attaquant, cible.atk, couleursEntite(cible), 'attaque')) continue;
+      const degatsRetour = moteur.rpgDegatsApresReductionDistance(attaquant, cible, cible.atk);
+      if (!meurtSousCouleurs(attaquant, degatsRetour, couleursEntite(cible), 'attaque')) continue;
       score -= chanceDeTouche(attaquant, cible) * (20 + valeurEntite(attaquant));
     }
 
@@ -990,11 +1002,12 @@ export function choisirBloqueursIA(duel, coteAttaquant, attaquantIds = [], cible
     // ne peut pas mourir de cet échange — l'IA ne laisse jamais passer une
     // telle aubaine, quel que soit son seuil d'agressivité.
     const bloqueurImmunise = estProtegee(bloqueur, couleursEntite(attaquant));
-    const degatsRecus = degatsSubis(bloqueur, attaquant.atk ?? 0, couleursEntite(attaquant), 'attaque');
+    const forceAttaquant = moteur.rpgDegatsApresReductionDistance(bloqueur, attaquant, attaquant.atk ?? 0);
+    const degatsRecus = degatsSubis(bloqueur, forceAttaquant, couleursEntite(attaquant), 'attaque');
     // Bloquer un Overkill n'épargne que la part absorbée par le bloqueur :
     // l'excédent frappera quand même le sorcier.
     const degatsEvites = Math.min(
-      Math.max(0, (attaquant.atk ?? 0) - excesOverkill(attaquant, bloqueur)),
+      Math.max(0, forceAttaquant - excesOverkill(attaquant, bloqueur)),
       pvDefense(),
     );
     const furie = bloqueurFurie * 0.9 - attaquantFurie * 1.6;
@@ -1256,7 +1269,8 @@ export function choisirAttaquantsIA(duel, cote, options = {}) {
       const echange = resultatBlocage(attaquant, bloqueur);
       const couleursAttaquant = couleursEntite(attaquant);
       if (estProtegee(bloqueur, couleursAttaquant)) {
-        gaspillage += 1.2 + degatsSubis(attaquant, bloqueur.atk, couleursEntite(bloqueur), 'attaque') * 0.25;
+        const forceBloqueur = moteur.rpgDegatsApresReductionDistance(attaquant, bloqueur, bloqueur.atk ?? 0);
+        gaspillage += 1.2 + degatsSubis(attaquant, forceBloqueur, couleursEntite(bloqueur), 'attaque') * 0.25;
       }
       if (echange.attaquantMeurt) notrePerte += perteAttaquant(attaquant);
       else notreFurie += echange.attaquantFurie * 0.8;
@@ -1269,7 +1283,8 @@ export function choisirAttaquantsIA(duel, cote, options = {}) {
       if (!attaquant || !cible) continue;
       const chanceTouche = armeById(attaquant.arme?.carteId)?.coupRapideImmanquable
         ? 1 : 1 - moteur.RPG_COUP_RAPIDE_ECHEC_CHANCE;
-      if (meurtSousCouleurs(cible, attaquant.atk, couleursEntite(attaquant), 'attaque')) {
+      const degats = moteur.rpgDegatsApresReductionDistance(cible, attaquant, attaquant.atk);
+      if (meurtSousCouleurs(cible, degats, couleursEntite(attaquant), 'attaque')) {
         leurPerte += valeurEntite(cible) * chanceTouche;
       } else {
         leurPerte += menace(cible) * 0.3 * chanceTouche;
@@ -2233,8 +2248,10 @@ function ciblesCondamneesAuCombat(duel, cote, combat) {
     if ([attaquant, bloqueur].some((e) => e.esquive || e.coupCritique || e.bouclierLumiere || armesPortees(e).length
       || duelCardById(e.carteId)?.combat)) continue;
     if (estProtegee(attaquant, couleursEntite(bloqueur))) continue;
-    if ((bloqueur.atk ?? 0) >= (attaquant.pv ?? Infinity)
-      && (attaquant.atk ?? 0) < (bloqueur.pv ?? 0)) exclues.add(id);
+    const degatsAttaquant = moteur.rpgDegatsApresReductionDistance(bloqueur, attaquant, attaquant.atk ?? 0);
+    const degatsBloqueur = moteur.rpgDegatsApresReductionDistance(attaquant, bloqueur, bloqueur.atk ?? 0);
+    if (degatsBloqueur >= (attaquant.pv ?? Infinity)
+      && degatsAttaquant < (bloqueur.pv ?? 0)) exclues.add(id);
   }
   return exclues;
 }
@@ -2990,7 +3007,7 @@ function cibleActivationIA(duel, cote, entite, sort, activation, options) {
       : ['debuff', 'blocage-force', 'empeche-blocage'].includes(effet.type)
         ? meilleureCibleMarqueeIA(duel, cote, sort)?.id ?? null
         : amie
-          ? meilleureCibleAmie(duel, cote, sort, entite.id)
+          ? meilleureCibleAmie(duel, cote, sort, entite.id, sort, legales)
           : choisirCibleAutoIA(duel, cote, sort, { ...options, profil, rng, sourceId: entite.id });
   return choisie && legales.has(choisie) ? choisie : (entite.carteId === 'sonneur-fele' || effet.colonneSource ? duel[autre(cote)].creatures.filter(e => legales.has(e.id)).sort((a, b) => valeurEntite(b) - valeurEntite(a))[0]?.id ?? null : null);
 }
@@ -3044,7 +3061,9 @@ function choisirActivationHeuristiqueIA(duel, cote, options = {}) {
       if (destination) return { entiteId: entite.id, cibleId: destination.cibleId };
       continue;
     }
-    const montant = Math.max(0, Number(effet.selonAttaque ? entite.atk : effet.amount) || 0);
+    const montant = Math.max(0, Number(effet.selonAttaque
+      ? entite.atk + (effet.bonusAvantCombat?.atk ?? 0)
+      : effet.amount) || 0);
     if (effet.type === 'destruction-site-legendaire') {
       const legales = new Set(moteur.rpgCiblesActivationLegales(duel, cote, entite.id) ?? []);
       const cible = duel[adv].creatures.filter(e => legales.has(e.id))
@@ -3109,8 +3128,11 @@ function choisirActivationHeuristiqueIA(duel, cote, options = {}) {
         if (!cibles.has(adversaire.id) || moteur.rpgBouclierEstActif(adversaire)) continue;
         for (const champion of duel[cote].creatures) {
           if (!champions.has(champion.id)) continue;
-          const dommageAdverse = (estEtourdie(champion) || champion.gelToursRestants > 0 || moteur.rpgEstProtegee(adversaire, activation.couleur ?? carte.element)) ? 0 : Math.max(0, (champion.atk ?? 0) + (effet.bonusAvantCombat?.atk ?? 0));
-          const dommageChampion = (estEtourdie(adversaire) || adversaire.gelToursRestants > 0 || moteur.rpgEstProtegee(champion, cardColors(duelCardById(adversaire.carteId)))) ? 0 : Math.max(0, adversaire.atk ?? 0);
+          const dommageAdverse = (estEtourdie(champion) || champion.gelToursRestants > 0 || moteur.rpgEstProtegee(adversaire, activation.couleur ?? carte.element)) ? 0
+            : moteur.rpgDegatsApresReductionDistance(adversaire, champion,
+              Math.max(0, (champion.atk ?? 0) + (effet.bonusAvantCombat?.atk ?? 0)));
+          const dommageChampion = (estEtourdie(adversaire) || adversaire.gelToursRestants > 0 || moteur.rpgEstProtegee(champion, cardColors(duelCardById(adversaire.carteId)))) ? 0
+            : moteur.rpgDegatsApresReductionDistance(champion, adversaire, Math.max(0, adversaire.atk ?? 0));
           const pvChampion = champion.pv + (effet.bonusAvantCombat?.def ?? 0);
           const score = Math.min(dommageAdverse, adversaire.pv) * 0.4
             + (dommageAdverse >= adversaire.pv ? valeurEntite(adversaire) : 0)
@@ -3166,7 +3188,8 @@ function choisirActivationHeuristiqueIA(duel, cote, options = {}) {
       } else if (['bouclier', 'bouclier-tour', 'bouclier-lumiere'].includes(effet.type)) {
         vautLeCoup = !cible.bouclier && duel[adv].creatures.length > 0 && valeurEntite(cible) >= 2;
       } else {
-        vautLeCoup = moteur.rpgPeutAttaquer(cible) || valeurEntite(cible) >= 4;
+        vautLeCoup = (effet.rapidite && rapiditeOuvreAttaque(cible))
+          || moteur.rpgPeutAttaquer(cible) || valeurEntite(cible) >= 4;
       }
     } else if (['retour-main', 'renvoi-main'].includes(effet.type)) {
       vautLeCoup = menace(cible) >= 7 || valeurEntite(cible) >= 4;

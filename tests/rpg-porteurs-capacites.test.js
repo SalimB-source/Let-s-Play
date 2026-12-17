@@ -4,16 +4,18 @@ import { estDefenseur, attaqueDirectePermise } from '../src/games/rpgDefenseur.j
 import { pastillesPourCarte } from '../src/games/effetIcons.js';
 import { cardById } from '../src/games/rpgCards.js';
 import { texteActivation, texteEffetActivation } from '../src/games/rpgActivationTexte.js';
+import { rpgCarteEvolution } from '../src/games/rpgEvolution.js';
 import { choisirActivationIA } from '../src/games/rpgAI.js';
 import { rpgMobaChoisirActivationIA } from '../src/games/rpgMobaAI.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { rpgMobaCartePourApercu } from '../src/games/rpgMobaPresentation.js';
 import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgActiverCapacite, rpgCiblesActivationLegales,
-  rpgPeutActiverCapacite, rpgActiverEffetReponse, rpgReglerHasard, rpgFinDeTour, rpgReprendreActivationApresFlash } from '../src/games/rpgDuel.js';
+  rpgPeutActiverCapacite, rpgActiverEffetReponse, rpgAttaquerCreature, rpgReglerHasard, rpgFinDeTour, rpgReprendreActivationApresFlash } from '../src/games/rpgDuel.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaJouerArme, rpgMobaActiverCapacite,
   rpgMobaTerminerTour, rpgMobaPasserFinDeTour, rpgMobaChoixActivation, rpgMobaReprendreActivationApresFlash } from '../src/games/rpgMobaLocal.js';
 
-const CHACAL = 'chacal-de-la-garde-d-amayas', LOUP = 'loup-briseur-de-banquise', REPTILE = 'chevalier-reptile-du-sel', OURS = 'ours-du-tonnerre';
+const CHACAL = 'chacal-de-la-garde-d-amayas', LOUP = 'loup-briseur-de-banquise', REPTILE = 'chevalier-reptile-du-sel', GIRAFE = 'girafe-cuirasse-de-sel', OURS = 'ours-du-tonnerre';
+const LION = 'lion-des-salines', SCARABEE = 'scarabee-cuirasse-de-sel', FAUCON = 'faucon-cuirasse-de-sel';
 const autre = c => c === 'joueur' ? 'sorcier' : 'joueur';
 function partie(mode, side = 'joueur') {
   const d = (mode === 'Conquête' ? rpgMobaNouveauDuel : rpgNouveauDuel)({ joueurDeck: [], sorcierDeck: [], pvp: true,
@@ -43,15 +45,56 @@ function equiper(d, side, e, id = 'hache-du-faucheur') {
 }
 
 test('profils demandés et textes activés complets', () => {
-  const orc = cardById('orc-des-cendres'), chacal = cardById(CHACAL), loup = cardById(LOUP), lionne = cardById('lionne-des-pistes-royales'), corbeau = cardById('guetteur-corbeau'), reptile = cardById(REPTILE);
+  const orc = cardById('orc-des-cendres'), chacal = cardById(CHACAL), loup = cardById(LOUP), lionne = cardById('lionne-des-pistes-royales'), corbeau = cardById('guetteur-corbeau'), reptile = cardById(REPTILE), girafe = cardById(GIRAFE);
   assert.deepEqual([orc.cost, orc.defenseur, orc.contreAttaque], [4, true, true]);
   assert.deepEqual([chacal.atk, chacal.def, Boolean(chacal.contreAttaque), chacal.infiltration, chacal.bouclierInitial], [3, 2, false, true, true]);
   assert.deepEqual([loup.cost, loup.atk, loup.def], [4, 3, 3]);
   assert.deepEqual([lionne.cost, lionne.rapidite, corbeau.cost, corbeau.envol], [5, true, 4, true]);
   assert.deepEqual([reptile.cost, reptile.atk, reptile.def, reptile.defenseur], [4, 4, 4, true]);
+  assert.deepEqual([girafe.cost, girafe.atk, girafe.def, girafe.defenseur, girafe.volDeVie, Boolean(girafe.coupCritique)], [5, 2, 6, true, true, false]);
+  assert.deepEqual(girafe.bonusBlessureReelle, { atk: 1 }, 'le bonus de blessure reste présent');
+  assert.deepEqual([girafe.activation.cible, girafe.activation.effet.type, girafe.activation.effet.amount,
+    girafe.activation.effet.perdDefenseurProchainTour], ['aucune', 'soin-creatures', 2, true]);
+  assert.match(girafe.text, /Défenseur.*Vol de vie/);
+  assert.match(texteEffetActivation(girafe.activation.effet), /2 PV.*perd Défenseur pendant son prochain tour.*fin de ce tour/i);
+  assert.match(texteActivation(girafe), /Recharge pendant deux tours de son camp/);
   assert.match(texteEffetActivation(chacal.activation.effet), /égaux à son attaque.*À distance/);
   assert.match(texteEffetActivation(loup.activation.effet), /arme.*4 dégâts/);
   assert.match(texteEffetActivation(reptile.activation.effet), /2 PV.*perd Défenseur pendant son prochain tour.*fin de ce tour/i);
+});
+
+test('les trois porteurs de la Cuirasse de sel ont leurs effets activés propres', () => {
+  const lion = cardById(LION), scarabee = cardById(SCARABEE), faucon = cardById(FAUCON);
+  assert.deepEqual([lion.cost, lion.atk, lion.def, lion.defenseur], [5, 5, 4, true]);
+  assert.deepEqual([lion.activation.cible, lion.activation.effet.amount,
+    lion.activation.effet.perdDefenseurProchainTour, lion.activation.effet.fauchageProchainTour],
+  ['aucune', 2, true, true]);
+  assert.match(texteActivation(lion), /Récupère 2 PV.*gagne Fauchage et perd Défenseur pendant son prochain tour.*récupère à la fin/i);
+
+  assert.deepEqual([scarabee.activation.cible, scarabee.activation.effet.type,
+    scarabee.activation.effet.selonAttaque, scarabee.activation.effet.bonusAvantCombat],
+  ['creature-adverse', 'degats', true, { atk: 1, def: 0, poison: { degats: 1, tours: 2 } }]);
+  assert.match(texteEffetActivation(scarabee.activation.effet), /gagne \+1 ATQ et Poison.*nouvelle ATQ.*créature adverse ciblée/i);
+
+  assert.deepEqual([faucon.envol, faucon.activation.cible, faucon.activation.effet.cible,
+    faucon.activation.effet.atk, faucon.activation.effet.def, faucon.activation.effet.envol,
+    faucon.activation.effet.exclutSoi],
+  [true, 'creature-amie', 'creature-amie', 2, 0, true, true]);
+  assert.match(texteEffetActivation(faucon.activation.effet), /Une autre créature alliée ciblée gagne \+2\/\+0 et Envol/i);
+  assert.match(texteActivation(faucon), /Une autre créature alliée ciblée gagne \+2\/\+0 et Envol.*Recharge pendant deux tours/i);
+  const seigneur = cardById('seigneur-des-machoires');
+  assert.deepEqual([seigneur.activation.nom, seigneur.activation.sortAssocie, seigneur.activation.effet],
+    ['Lame de mer', 'lame-de-mer', { type: 'debuff', atk: -3, def: -3, cible: 'creature', exilEnMourant: true }]);
+});
+
+test('la réduction de tirs du Crocodile ne remplace pas sa Lame de mer', () => {
+  const d = partie('Duel'); const seigneur = poser(d, 'joueur', 'seigneur-des-machoires');
+  const cible = poser(d, 'sorcier', 'chien-du-guet');
+  pret(seigneur); Object.assign(cible, { pv: 2, pvMax: 2, def: 2 });
+  const resultat = activer(d, 'Duel', 'joueur', seigneur, cible.id);
+  assert.ok(resultat.ok, JSON.stringify(resultat));
+  assert.equal(d.sorcier.creatures.includes(cible), false);
+  assert.ok(d.sorcier.exil.includes('chien-du-guet'));
 });
 
 test('l’Ours du tonnerre garde son profil et Fauchage, avec Frappe sismique en recharge', () => {
@@ -242,36 +285,39 @@ function finirTour(d, mode) {
   assert.equal(d.tour, autre(avant));
 }
 
-for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', 'sorcier']) {
-  test(`${mode} ${side} : Défenseur est perdu uniquement pendant le prochain tour du reptile`, () => {
-    let d = partie(mode, side), s = poser(d, side, REPTILE); pret(s); s.pv = s.def = 1;
+for (const id of [REPTILE, GIRAFE]) for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', 'sorcier']) {
+  test(`${mode} ${side} : Défenseur est perdu uniquement pendant le prochain tour de ${id}`, () => {
+    let d = partie(mode, side), s = poser(d, side, id); pret(s); s.pv = s.def = 1;
     assert.ok(estDefenseur(s)); assert.equal(attaqueDirectePermise(s), false);
     assert.ok(activer(d, mode, side, s).ok);
     assert.equal(s.pv, 3); assert.ok(estDefenseur(s), 'pas de perte immédiate');
     assert.ok(s.defenseurSuspenduProchainTour);
     d = JSON.parse(JSON.stringify(d)); rpgReglerHasard(d, () => .99);
-    finirTour(d, mode); s = d[side].creatures.find(e => e.carteId === REPTILE);
+    finirTour(d, mode); s = d[side].creatures.find(e => e.carteId === id);
     assert.ok(estDefenseur(s), 'Défenseur conservé pendant le tour adverse');
-    finirTour(d, mode); s = d[side].creatures.find(e => e.carteId === REPTILE);
+    finirTour(d, mode); s = d[side].creatures.find(e => e.carteId === id);
     assert.equal(estDefenseur(s), false); assert.equal(attaqueDirectePermise(s), true);
-    assert.ok(!pastillesPourCarte({ ...cardById(REPTILE), ...s }).some(p => p.cle === 'defenseur'));
+    assert.ok(!pastillesPourCarte({ ...cardById(id), ...s }).some(p => p.cle === 'defenseur'));
     assert.ok(s.defenseurSuspendu); assert.ok(!s.defenseurSuspenduProchainTour);
     d = JSON.parse(JSON.stringify(d)); rpgReglerHasard(d, () => .99);
-    finirTour(d, mode); s = d[side].creatures.find(e => e.carteId === REPTILE);
+    finirTour(d, mode); s = d[side].creatures.find(e => e.carteId === id);
     assert.ok(estDefenseur(s), 'Défenseur rétabli à la fin du tour');
     assert.equal(attaqueDirectePermise(s), false);
-    finirTour(d, mode); s = d[side].creatures.find(e => e.carteId === REPTILE);
+    finirTour(d, mode); s = d[side].creatures.find(e => e.carteId === id);
     assert.ok(estDefenseur(s), 'pas de répétition au tour suivant');
   });
-  test(`${mode} ${side} : le retrait futur de Défenseur ne dépend pas du soin effectif`, () => {
+  test(`${mode} ${side} : le retrait futur de Défenseur de ${id} ne dépend pas du soin effectif`, () => {
     for (const brulure of [false, true]) {
-      const d = partie(mode, side), s = poser(d, side, REPTILE); pret(s);
-      s.brulure = brulure; if (brulure) s.pv = 2;
+      const d = partie(mode, side), s = poser(d, side, id); pret(s);
+      s.pv = s.def = 2; s.brulure = brulure;
       assert.ok(activer(d, mode, side, s).ok);
       assert.equal(s.pv, brulure ? 2 : 4);
       assert.ok(s.defenseurSuspenduProchainTour);
     }
   });
+}
+
+for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', 'sorcier']) {
   test(`${mode} ${side} : la Gardienne coûte 6 or et entre comme une 2/2`, () => {
     const d = partie(mode, side); d[side].or = 6;
     const s = poser(d, side, 'gardienne-des-sables-ensevelis');
@@ -283,7 +329,6 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', '
     assert.ok(c.arrivee.bouclierRenfort, 'effet d’arrivée inchangé');
   });
 }
-
 
 for (const mode of ['Duel', 'Conquête']) test(`${mode} : la suspension du reptile attend la résolution après le flash`, () => {
   let d = partie(mode), s = poser(d, 'joueur', REPTILE); pret(s); s.pv = s.def = 1;
@@ -301,6 +346,107 @@ test('un contre de la capacité du reptile empêche aussi le retrait futur de D�
   assert.ok(rpgActiverCapacite(d, 'joueur', s.id, null, { attendreReponse: true }).effetEnAttente);
   assert.ok(rpgActiverEffetReponse(d, 'sorcier', contre.id).ok);
   assert.equal(s.pv, 1); assert.ok(!s.defenseurSuspenduProchainTour); assert.ok(estDefenseur(s));
+});
+
+for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', 'sorcier']) {
+  test(`${mode} ${side} : le Lion des salines se soigne et perd Défenseur pendant son prochain tour`, () => {
+    let d = partie(mode, side), lion = poser(d, side, LION); pret(lion);
+    lion.pv = lion.def = 2;
+    assert.ok(estDefenseur(lion)); assert.equal(lion.fauchage, false);
+    assert.ok(activer(d, mode, side, lion).ok);
+    assert.equal(lion.pv, 4); assert.equal(lion.pvMax, 4);
+    assert.ok(lion.defenseurSuspenduProchainTour); assert.ok(estDefenseur(lion));
+    assert.equal(lion.fauchage, false, 'Fauchage attend son prochain tour');
+    d = JSON.parse(JSON.stringify(d)); rpgReglerHasard(d, () => .99);
+    finirTour(d, mode); lion = d[side].creatures.find(e => e.carteId === LION);
+    assert.ok(estDefenseur(lion), 'il garde Défenseur pendant le tour adverse');
+    assert.equal(lion.fauchage, false, 'Fauchage ne s’active pas pendant le tour adverse');
+    finirTour(d, mode); lion = d[side].creatures.find(e => e.carteId === LION);
+    assert.equal(estDefenseur(lion), false, 'Défenseur disparaît à son prochain tour');
+    assert.equal(lion.fauchage, true, 'il gagne Fauchage pendant son prochain tour');
+    finirTour(d, mode); lion = d[side].creatures.find(e => e.carteId === LION);
+    assert.ok(estDefenseur(lion), 'Défenseur revient à la fin de ce tour');
+    assert.equal(lion.fauchage, false, 'Fauchage expire à la fin de ce tour');
+  });
+
+  test(`${mode} ${side} : le Scarabée gagne +1 ATQ et Poison, puis pique sa cible`, () => {
+    const d = partie(mode, side), source = poser(d, side, SCARABEE), allie = poser(d, side, 'chien-du-guet', 1);
+    const cible = poser(d, autre(side), 'chien-du-guet');
+    pret(source); Object.assign(cible, { pv: 10, pvMax: 10, def: 10 });
+    const cibles = rpgCiblesActivationLegales(d, side, source.id);
+    assert.ok(cibles.includes(cible.id)); assert.ok(!cibles.includes(allie.id));
+    const r = activer(d, mode, side, source, cible.id);
+    assert.ok(r.ok, JSON.stringify(r));
+    assert.equal(source.atk, 3);
+    assert.deepEqual(source.poisonAccorde, { degats: 1, tours: 2 });
+    assert.deepEqual(rpgCarteEvolution(cardById(SCARABEE), source).poison, { degats: 1, tours: 2 });
+    assert.ok(pastillesPourCarte(rpgCarteEvolution(cardById(SCARABEE), source)).some(p => p.cle === 'poison'));
+    assert.equal(cible.pv, 7);
+    assert.deepEqual(cible.poison, { degats: 1, toursRestants: 2, sourceCarteId: SCARABEE, sourceCote: side });
+  });
+
+  test(`${mode} ${side} : le Faucon donne Envol et +2/+0 à un allié ciblé`, () => {
+    const d = partie(mode, side), source = poser(d, side, FAUCON), cible = poser(d, side, 'chien-du-guet', 1);
+    pret(source);
+    const atkAvant = cible.atk, defAvant = cible.def;
+    const cibles = rpgCiblesActivationLegales(d, side, source.id);
+    assert.ok(!cibles.includes(source.id), 'le Faucon ne peut pas se choisir lui-même');
+    assert.ok(cibles.includes(cible.id));
+    const refusAutoCiblage = activer(d, mode, side, source, source.id);
+    assert.equal(refusAutoCiblage.ok, false, 'le moteur refuse aussi la cible source');
+    const r = activer(d, mode, side, source, cible.id);
+    assert.ok(r.ok, JSON.stringify(r));
+    const cibleApres = d[side].creatures.find(e => e.id === cible.id);
+    const sourceApres = d[side].creatures.find(e => e.id === source.id);
+    assert.equal(cibleApres.atk, atkAvant + 2); assert.equal(cibleApres.def, defAvant); assert.ok(cibleApres.envol);
+    assert.equal(sourceApres.atk, 3, 'la cible alliée seule reçoit le bonus');
+  });
+}
+
+test('le Poison gagné par le Scarabée s’applique aussi à ses attaques suivantes', () => {
+  const d = partie('Duel', 'joueur'), source = poser(d, 'joueur', SCARABEE), cible = poser(d, 'sorcier', 'chien-du-guet');
+  pret(source); Object.assign(cible, { pv: 10, pvMax: 10, def: 10 });
+  assert.ok(activer(d, 'Duel', 'joueur', source, cible.id).ok);
+  cible.poison = null;
+  pret(source);
+  const attaque = rpgAttaquerCreature(d, 'joueur', source.id, cible.id);
+  assert.ok(attaque.ok, JSON.stringify(attaque));
+  assert.equal(cible.pv, 4, 'la frappe activée (3) puis l’attaque normale (3) ont touché');
+  assert.deepEqual(cible.poison, { degats: 1, toursRestants: 2, sourceCarteId: SCARABEE, sourceCote: 'joueur' });
+});
+
+test('Duel et PvP : l’IA sait choisir la Piqûre du Scarabée et le renfort du Faucon', () => {
+  for (const mode of ['Duel', 'PvP']) {
+    {
+      const d = partie(mode), source = poser(d, 'joueur', SCARABEE), cible = poser(d, 'sorcier', 'ours-du-tonnerre');
+      pret(source); source.defenseur = true; Object.assign(cible, { pv: 3, pvMax: 3, def: 3 });
+      const choix = choisirActivationIA(d, 'joueur');
+      assert.equal(choix?.entiteId, source.id, `${mode}: Scarabée`);
+      assert.equal(choix?.cibleId, cible.id, `${mode}: cible de la Piqûre`);
+    }
+    {
+      const d = partie(mode), source = poser(d, 'joueur', FAUCON), cible = poser(d, 'joueur', 'chien-du-guet', 1);
+      pret(source); source.defenseur = true;
+      const choix = choisirActivationIA(d, 'joueur');
+      assert.equal(choix?.entiteId, source.id, `${mode}: Faucon`);
+      assert.ok(rpgCiblesActivationLegales(d, 'joueur', source.id).includes(choix?.cibleId), `${mode}: cible légale du renfort`);
+    }
+  }
+});
+
+test('Conquête : l’IA choisit la Piqûre du Scarabée et le renfort ciblé du Faucon', () => {
+  {
+    const d = partie('Conquête'), source = poser(d, 'joueur', SCARABEE), cible = poser(d, 'sorcier', 'ours-du-tonnerre');
+    pret(source); Object.assign(cible, { pv: 10, pvMax: 10, def: 10 });
+    const choix = rpgMobaChoisirActivationIA(d, 'joueur');
+    assert.equal(choix?.sourceId, source.id); assert.equal(choix?.choix?.cibleId, cible.id);
+  }
+  {
+    const d = partie('Conquête'), source = poser(d, 'joueur', FAUCON), cible = poser(d, 'joueur', 'chien-du-guet', 1);
+    pret(source);
+    const choix = rpgMobaChoisirActivationIA(d, 'joueur');
+    assert.equal(choix?.sourceId, source.id); assert.equal(choix?.choix?.cibleId, cible.id);
+  }
 });
 
 for (const mode of ['Duel', 'PvP', 'Conquête']) test(`${mode} : cinq pièces ne suffisent plus pour la Gardienne`, () => {

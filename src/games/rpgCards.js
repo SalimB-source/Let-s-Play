@@ -3050,14 +3050,14 @@ const RPG_ARME_CARDS_ARCHIVES = [
 
     rarity: 'commune',
     bonus: { atk: 0, def: 2 },
-    donne: { esquive: true },
+    donne: { esquive: true, reductionDegatsDistance: 1 },
     arrivee: { type: 'soin-creatures', cible: 'creature-amie', amount: 1 },
     // Le Lien de Bouchra : la cuirasse couvre un cran de plus (+0/+4), rien
     // de plus — le texte ne dit que la différence. Le CUMUL d'Esquive
     // (8 % de base + 8 % imprimés + 8 % de l’arme = 24 % sur la guerrière) est une règle générale du
     // mot-clé, portée par la fiche de base et par `recalculerEsquive`.
     lien: { ancre: 'bouchra-guerriere-des-cretes', bonus: { atk: 0, def: 4 } },
-    text: 'Arme (À distance) — Le porteur gagne +0/+2 et Esquive. À l’arrivée : soigne son porteur de 1 PV. Avec Bouchra, guerrière des crêtes en jeu : +0/+4 au lieu de +0/+2.',
+    text: 'Arme (À distance) — Le porteur gagne +0/+2 et Esquive. Chaque coup d’une créature À distance lui inflige 1 dégât de moins. À l’arrivée : soigne son porteur de 1 PV. Avec Bouchra, guerrière des crêtes en jeu : +0/+4 au lieu de +0/+2.',
     flavor: 'Le sel tient mieux que le fer quand le fer chauffe.',
   },
   {

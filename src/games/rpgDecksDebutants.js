@@ -32,12 +32,12 @@ export const RPG_DECKS_DEBUTANTS = Object.freeze([
       'mine-des-deniers-givres', 'verglas', 'appel-des-marees',
       'eau-de-la-source', 'courant-de-retour',
     ]),
-  deck('sable', 'Gardiens des pistes', ['sable', 'braise'], 'dragon-des-sables',
-    'Aksil protège vos tireurs avant de passer à l’offensive au niveau 3 ; le Chacal traque les tireurs adverses et la Lionne équipée fonce sur les pistes.', [
-      'tislit-des-aures', 'chien-du-guet', 'guetteur-du-beffroi',
-      'tiziri-du-djurdjura', 'gardienne-des-portes-de-sable', 'chevalier-reptile-du-sel',
-      'amayas-du-hoggar', 'chacal-de-la-garde-d-amayas', 'aksil-le-rempart-des-ergs',
-      'fennec-des-decombres', 'dragon-des-sables', 'lionne-des-pistes-royales',
+  deck('sable', 'Gardiens des pistes', ['sable', 'braise'], 'girafe-cuirasse-de-sel',
+    'Aksil protège vos tireurs ; le Lion, la Girafe et le Scarabée tiennent le front sous leurs cuirasses de sel, tandis que le Faucon, le Chevalier chat et le Chacal ouvrent les voies.', [
+      'chevalier-chat-cuirasse-de-sel', 'chien-du-guet', 'guetteur-du-beffroi',
+      'lion-des-salines', 'gardienne-des-portes-de-sable', 'chevalier-reptile-du-sel',
+      'scarabee-cuirasse-de-sel', 'chacal-de-la-garde-d-amayas', 'aksil-le-rempart-des-ergs',
+      'faucon-cuirasse-de-sel', 'girafe-cuirasse-de-sel', 'lionne-des-pistes-royales',
       'jitte-d-amayas', 'takouba-de-tin-hinan', 'echoppe-des-dinars',
       'atelier-des-deniers-ardents', 'vent-rouge', 'feux-de-kitsune',
       'rapport-du-greffier', 'tempete-de-sable',

@@ -9,7 +9,7 @@ import { carteAuVivier } from '../src/games/rpgBoosters.js';
 import { rpgNouveauDuel, rpgJouerCreature } from '../src/games/rpgDuel.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, MOBA_CARTES_AUTORISEES } from '../src/games/rpgMobaLocal.js';
 
-const mots = ['envol', 'fauchage', 'defenseur', 'contreAttaque', 'overkill', 'coupRapide', 'clairvoyance', 'rapidite', 'butin', 'distance', 'infiltration'];
+const mots = ['envol', 'fauchage', 'defenseur', 'contreAttaque', 'overkill', 'coupRapide', 'clairvoyance', 'rapidite', 'butin', 'distance', 'infiltration', 'volDeVie'];
 const empreinte = image => createHash('sha256').update(image).digest('hex');
 const art = id => readFileSync(new URL(`../public/cards/${id}.jpg`, import.meta.url));
 
@@ -26,11 +26,24 @@ function dimensionsJpeg(image) {
   throw new Error('Dimensions JPEG introuvables');
 }
 
-test('dix porteurs distincts, cinq éléments, sans réutiliser les illustrations des équipements', () => {
-  assert.equal(RPG_PORTEURS_EQUIPEMENTS.length, 10);
-  assert.equal(new Set(RPG_PORTEURS_EQUIPEMENTS.map(c => c.id)).size, 10);
+test('quinze porteurs distincts, cinq éléments, sans réutiliser les illustrations des équipements', () => {
+  assert.equal(RPG_PORTEURS_EQUIPEMENTS.length, 15);
+  assert.equal(new Set(RPG_PORTEURS_EQUIPEMENTS.map(c => c.id)).size, 15);
   assert.equal(new Set(RPG_PORTEURS_EQUIPEMENTS.map(c => c.element)).size, 5);
-  assert.equal(new Set(RPG_PORTEURS_EQUIPEMENTS.map(c => empreinte(art(c.id)))).size, 10);
+  assert.equal(new Set(RPG_PORTEURS_EQUIPEMENTS.map(c => empreinte(art(c.id)))).size, 15);
+});
+
+test('les trois nouveaux porteurs sont des animaux humanoïdes équipés de la Cuirasse de sel', () => {
+  const lion = cardById('lion-des-salines');
+  const scarabee = cardById('scarabee-cuirasse-de-sel');
+  const faucon = cardById('faucon-cuirasse-de-sel');
+  assert.deepEqual([lion.typeLine, lion.equipementInspiration, lion.defenseur],
+    ['Créature — Lion · Gardien', 'cuirasse-de-sel', true]);
+  assert.deepEqual([lion.cost, lion.atk, lion.def], [5, 5, 4]);
+  assert.deepEqual([scarabee.typeLine, scarabee.equipementInspiration, scarabee.bouclierInitial],
+    ['Créature — Scarabée · Gardien', 'cuirasse-de-sel', true]);
+  assert.deepEqual([faucon.typeLine, faucon.equipementInspiration, faucon.envol],
+    ['Créature — Faucon · Sentinelle', 'cuirasse-de-sel', true]);
 });
 
 for (const brut of RPG_PORTEURS_EQUIPEMENTS) {
@@ -45,6 +58,11 @@ for (const brut of RPG_PORTEURS_EQUIPEMENTS) {
     const revision = ({
       'lionne-des-pistes-royales': 'lionne-course-v2',
       'chevalier-reptile-du-sel': 'reptile-epee-bouclier-sel-v2',
+      'lion-des-salines': 'salines-porteurs-v1',
+      'scarabee-cuirasse-de-sel': 'salines-porteurs-v1',
+      'faucon-cuirasse-de-sel': 'salines-porteurs-v1',
+      'girafe-cuirasse-de-sel': 'cuirasse-sel-duo-souls-v1',
+      'chevalier-chat-cuirasse-de-sel': 'cuirasse-sel-duo-souls-v1',
       'orc-des-cendres': 'orc-hache-combat-v3',
     })[c.id] ?? 'porteurs-creatures-v1';
     assert.equal(cardArt(c.id), `/cards/${c.id}.jpg?v=${revision}`);

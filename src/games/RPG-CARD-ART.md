@@ -2167,3 +2167,25 @@ membraneuses déployées, écailles bleu pétrole et turquoise, ruines engloutie
 bulles et rayons filtrant depuis la surface. Illustration générée en dark
 fantasy cinématographique, export JPEG progressif 768 × 960, qualité 72,
 révision `abysses-dragon-v1`. Aucune illustration existante remplacée.
+
+### Trois nouveaux porteurs de la Cuirasse de sel
+
+`lion-des-salines.jpg` montre un Lion anthropomorphe debout, crinière sombre,
+masse cristalline et bouclier, couvert de plaques de sel liées par des sangles
+sombres ; `scarabee-cuirasse-de-sel.jpg`, un Scarabée humanoïde en armure
+cristalline avec un petit écu ; `faucon-cuirasse-de-sel.jpg`, un Faucon
+sentinelle bipède aux ailes emplumées et au plastron de sel. Les trois portraits gardent la peinture
+sombre et la fumée du Chevalier reptile du sel, sans reprendre son espèce.
+Images plein art 4:5 optimisées en 768 × 960 ; révision commune
+`salines-porteurs-v1`. La Cuirasse de sel reste une carte distincte : ces
+créatures ne la reçoivent pas automatiquement en jeu.
+
+### Girafe et Chevalier chat de la Cuirasse de sel
+
+`girafe-cuirasse-de-sel.jpg` montre la Girafe debout, dans une garde presque
+militaire, avec un seul sabre, un petit bouclier rond et des cicatrices.
+`chevalier-chat-cuirasse-de-sel.jpg` montre le chat furtif qui se faufile de
+toit en toit, armé d'une épée fine. Deux peintures dark fantasy à l'ambiance
+Souls, créées à partir de zéro et livrées en JPEG 768 × 960 ; révision commune
+`cuirasse-sel-duo-souls-v1`. Chaque portrait est nommé d'après sa carte, sans
+partage d'illustration entre les deux.

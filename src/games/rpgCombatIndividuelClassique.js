@@ -8,7 +8,7 @@ import { attaqueDirecteSurLesLignes, champMax, lignesActives, RPG_LIGNES_CASES }
 /** Combat individuel du duel classique et PvP, indépendant des voies du MOBA. */
 import { cardColors, duelCardById } from './rpgCards.js';
 import { RPG_MANA_ESSAI_CHAMP_MAX, RPG_MANA_ESSAI_MAIN_MAX, RPG_MODE_MANA_ESSAI } from './rpgManaEssai.js';
-import { rpgRedirectionAttaqueEncoreLegale, rpgAppliquerBannieresAttaque, rpgDeclencherBlocage, rpgAvecCompteurEntitesIsole, rpgDeclencherReponsesAttaqueAuto, rpgEstProtegee, rpgSiteEveille, rpgPeutAttaquer, rpgPeutPayer, rpgReglerHasard, rpgResoudreDestructionCiblee, rpgResoudreEchangeIndividuelClassique, rpgPayerTributDirect, rpgRembourserTributDirect, rpgVainqueur, RPG_COUP_CRITIQUE_CHANCE } from './rpgDuel.js';
+import { rpgRedirectionAttaqueEncoreLegale, rpgAppliquerBannieresAttaque, rpgDeclencherBlocage, rpgAvecCompteurEntitesIsole, rpgDeclencherReponsesAttaqueAuto, rpgEstProtegee, rpgSiteEveille, rpgPeutAttaquer, rpgPeutPayer, rpgReglerHasard, rpgResoudreDestructionCiblee, rpgResoudreEchangeIndividuelClassique, rpgPayerTributDirect, rpgRembourserTributDirect, rpgVainqueur, rpgDegatsApresReductionDistance, RPG_COUP_CRITIQUE_CHANCE } from './rpgDuel.js';
 
 const camps = ['joueur', 'sorcier'];
 const autre = (cote) => cote === 'joueur' ? 'sorcier' : 'joueur';
@@ -434,7 +434,8 @@ export function scoreFrappeDirecteIndividuelle(duel, cote, attaquant) {
  * @param {number} forceSurCible force déjà réunie sur cette proie ce tour-ci,
  * toutes créatures prêtes confondues (la « meute »). */
 export function scoreFrappeIndividuelle(duel, cote, attaquant, cible, forceSurCible = 0) {
-  const tue = attaquant.atk >= cible.pv;
+  const degatsAttaquant = rpgDegatsApresReductionDistance(cible, attaquant, attaquant.atk);
+  const tue = degatsAttaquant >= cible.pv;
   // La proie tombe-t-elle **ce tour-ci** ? Seule ou sous les coups de la
   // meute : dans les deux cas la perte de l'attaquant achète une mise à
   // mort, et c'est elle que le score récompense.
@@ -445,16 +446,17 @@ export function scoreFrappeIndividuelle(duel, cote, attaquant, cible, forceSurCi
     && !cible.distance && !cible.coupRapide && !tue;
   const peutContreAttaquer = Boolean(cible.contreAttaque)
     && !frappeSansReponse(attaquant, cible) && !estEtourdie(cible) && !(cible.gelToursRestants > 0);
+  const degatsRetour = rpgDegatsApresReductionDistance(attaquant, cible, cible.atk);
   const meurt = peutContreAttaquer
     ? cible.atk >= attaquant.pv
     : !frappeSansReponse(attaquant, cible) && !estEtourdie(cible) && !(cible.gelToursRestants > 0)
-      && cible.atk >= attaquant.pv
+      && degatsRetour >= attaquant.pv
       && (retourMelee || (!attaquant.coupRapide && (!attaquant.distance || cible.distance)));
   const perte = meurt && !mortEphemereSansCout(attaquant)
     && !ephemereBlesseSansAutrePerte(duel, cote, attaquant, cible, true)
     ? 5 + attaquant.atk + attaquant.pv : 0;
   const menace = Math.max(0, Number(cible.atk) || 0);
-  return (abattue ? 5 + menace * 1.8 + cible.pv : Math.min(attaquant.atk, cible.pv)) - perte;
+  return (abattue ? 5 + menace * 1.8 + cible.pv : Math.min(degatsAttaquant, cible.pv)) - perte;
 }
 
 /** Sous le Grand Voile, éviter une attaque si le vrai moteur n'en tire aucun
@@ -722,8 +724,10 @@ export function rpgChoisirAttaqueIndividuelleClassiqueIA(duel, cote = 'sorcier',
     for (const allie of duel[cote].creatures.filter(rpgPeutAttaquer)) {
       const siennes = rpgCiblesIndividuellesClassique(duel, cote, allie.id).cibles;
       for (const cibleId of siennes) {
-        forceSurCible.set(cibleId,
-          (forceSurCible.get(cibleId) ?? 0) + Math.max(0, Number(allie.atk) || 0));
+        const cible = duel[adversaire].creatures.find((entite) => entite.id === cibleId);
+        if (!cible) continue;
+        const degats = rpgDegatsApresReductionDistance(cible, allie, allie.atk);
+        forceSurCible.set(cibleId, (forceSurCible.get(cibleId) ?? 0) + degats);
       }
     }
   }
