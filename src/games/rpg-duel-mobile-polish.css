@@ -260,3 +260,48 @@
     display: none !important;
   }
 }
+
+
+/* Ajustement après test sur téléphone paysage : main à gauche, commandes
+   centrées dans la hauteur utile et cartes de main agrandies. */
+@media (orientation: landscape) and (pointer: coarse) {
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-hand-dock {
+    right: calc(var(--rpg-touch-controls) + 18px) !important;
+    left: 8px !important;
+    width: auto !important;
+    display: flex !important;
+    align-items: flex-end !important;
+    justify-content: flex-start !important;
+    padding-left: clamp(190px, 22vw, 300px) !important;
+    padding-right: 8px !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-hand-dock .rpg-hand {
+    width: 100% !important;
+    justify-content: flex-start !important;
+    align-items: flex-end !important;
+    gap: clamp(5px, .7vw, 12px) !important;
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-hand-dock .rpg-hand__card {
+    width: clamp(92px, 12vw, 138px) !important;
+    flex: 0 0 clamp(92px, 12vw, 138px) !important;
+    max-width: none !important;
+  }
+
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-wizard-plate--joueur,
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-card-piles--player {
+    bottom: calc(var(--rpg-touch-hand) + 22px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-turn-rail {
+    top: 50% !important;
+    bottom: auto !important;
+    transform: translateY(-50%) !important;
+    max-height: min(68vh, 420px) !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-bottombar {
+    top: calc(50% + min(34vh, 210px) + 8px) !important;
+    bottom: auto !important;
+  }
+}
