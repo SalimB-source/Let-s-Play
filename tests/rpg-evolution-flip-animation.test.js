@@ -47,11 +47,21 @@ test('la montée avance vers le joueur, change d’illustration à plat puis rev
       assert.match(css, /translate: 0 -78px 180px/);
       assert.match(css, /\.rpg-card__evolution-face--verso[\s\S]*?animation: rpg-evolution-face-nouvelle/);
       assert.match(css, /\.rpg-card__evolution-face--recto[\s\S]*?animation: rpg-evolution-face-ancienne/);
-      assert.doesNotMatch(css, /rpg-evolution-rotation|rotateY\(180deg\)/);
-remove verso rotation assertion      assert.match(css, /backdrop-filter: blur\(2\.2px\)/);
-remove backface assertion      assert.match(css, /\.rpg-card\.fx-evolution[\s\S]*?background: #09080a !important/);\n      assert.match(css, /\.rpg-card\.fx-evolution[\s\S]*?opacity: 1 !important/);
+      assert.doesNotMatch(css, /rpg-evolution-rotation|rotateY\\(180deg\\)/);
+      assert.match(css, /backdrop-filter: blur\\(2\\.2px\\)/);
+      assert.match(css, /\\.rpg-card\\.fx-evolution[\\s\\S]*?background: #09080a !important/);
+      assert.match(css, /\\.rpg-card\\.fx-evolution[\\s\\S]*?opacity: 1 !important/);
       assert.match(css, /@keyframes rpg-evolution-plateau-impact/);
-remove old rotation assertion      assert.doesNotMatch(css, /@keyframes rpg-evolution-retournement/);
+      assert.doesNotMatch(css, /@keyframes rpg-evolution-retournement/);
+      assert.match(css, /scale: 1\\.18; filter: none/);
+      assert.match(css, /will-change: auto/);
+      assert.match(css, /image-rendering: auto/);
+
+      const scene = await readFile(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
+      const themes = await readFile(new URL('../src/games/rpgTableSceneThemes.js', import.meta.url), 'utf8');
+      assert.match(scene, /export function buildTipazaPavingGeometry/);
+      assert.match(scene, /export function buildTipazaEdgeMasonry/);
+      assert.match(themes, /'ruines-de-tipaza': theme\([\s\S]*?cameraTilt: -3\.8, boardThickness: true/);
       const page = await readFile(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
       assert.match(page, /autoriserEvolution && duel\.tour === 'joueur' && entite\.camp === 'joueur'/);
       assert.match(page, /champAvantFinDeTour, \[\], debutJournalDestructions, \[\], \[\], false, null, true/);
