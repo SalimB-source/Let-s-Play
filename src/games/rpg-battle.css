@@ -2840,10 +2840,18 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   animation: rpg-target-pulse 1.2s ease-in-out infinite alternate;
 }
 /* La pulsation cyan habituelle éclaire la carte via `filter: brightness(...)`.
-   Quand elle est déjà engagée, garder la désaturation dans les deux images
-   clés afin que l'animation de ciblage ne lui rende pas ses couleurs. */
+   Au repos, une créature engagée reste grise même si elle est ciblable. Au
+   survol, elle reprend la pulsation colorée comme les autres cartes. */
 .rpg-card:is(.is-attacked, .is-action-effectuee).is-ciblable {
   animation-name: rpg-target-pulse-engage;
+}
+.rpg-card:is(.is-attacked, .is-action-effectuee).is-ciblable:focus-visible {
+  animation-name: rpg-target-pulse;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rpg-card:is(.is-attacked, .is-action-effectuee).is-ciblable:hover {
+    animation-name: rpg-target-pulse;
+  }
 }
 @keyframes rpg-target-pulse-engage {
   from { filter: grayscale(1) brightness(.72); }

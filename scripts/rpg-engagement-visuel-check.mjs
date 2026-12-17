@@ -24,17 +24,51 @@ async function verifierIllustration(carte, { grisCarte = false, grisPortrait = f
     const portrait = el.matches('.rpg-card') ? el.querySelector(':scope > .rpg-card__img') : el.querySelector(':scope > img');
     const elements = [...el.querySelectorAll('.rpg-card-icone, .rpg-effet-icone, .rpg-card__stat--atk, .rpg-card__pt, .rpg-card-element-badge, .moba__slot-label')];
     return { portrait: portrait && getComputedStyle(portrait).filter, carte: getComputedStyle(el).filter,
+      hover: el.matches(':hover'), focus: el.matches(':focus'), focusVisible: el.matches(':focus-visible'),
       classes: el.className, parent: el.parentElement?.className, indicateurs: elements.map((item) => getComputedStyle(item).filter) };
   });
   assert.ok(infos.portrait !== null, 'portrait présent');
   if (grisPortrait) assert.match(infos.portrait, /grayscale\(1\)/, 'portrait entièrement grisé');
   else assert.doesNotMatch(infos.portrait, /grayscale/, 'le portrait ne porte pas seul le gris d’engagement');
   if (grisCarte) assert.match(infos.carte, /grayscale\(1\)/,
-    `la carte engagée est entièrement grisée (${infos.classes}; parent: ${infos.parent})`);
+    `la carte engagée est entièrement grisée (${infos.classes}; parent: ${infos.parent}; hover: ${infos.hover}; focus: ${infos.focus}; focus-visible: ${infos.focusVisible})`);
   else assert.doesNotMatch(infos.carte, /grayscale/,
     `la carte ne porte pas le filtre d’engagement (${infos.classes}; parent: ${infos.parent})`);
   assert.ok(infos.indicateurs.length, 'indicateurs présents');
   for (const filtre of infos.indicateurs) assert.doesNotMatch(filtre, /grayscale/, 'icône ou valeur reste lisible');
+}
+
+/** Éloigne le pointeur de la zone survolable, même après un scroll dans la carte. */
+async function retirerPointeur(page, cible) {
+  const zone = await cible.elementHandle();
+  const [x, y] = await page.evaluate((el) => {
+    const rect = el.getBoundingClientRect();
+    const points = [[innerWidth - 8, innerHeight - 8], [8, innerHeight - 8],
+      [innerWidth - 8, 8], [8, 8], [innerWidth / 2, 8], [innerWidth / 2, innerHeight - 8]];
+    return points.find(([px, py]) => px < rect.left - 12 || px > rect.right + 12 || py < rect.top - 12 || py > rect.bottom + 12)
+      ?? [-10, -10];
+  }, zone);
+  await page.mouse.move(x, y);
+  await page.evaluate(() => document.activeElement?.blur());
+}
+
+/** Le survol précis révèle les couleurs, puis le gris revient quand on sort. */
+async function verifierCouleursSurvol(page, cibleSurvol, carte = cibleSurvol) {
+  const element = await carte.elementHandle();
+  await page.evaluate(() => document.activeElement?.blur());
+  const [x, y] = await page.evaluate((el) => {
+    el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+    const rect = el.getBoundingClientRect();
+    return [rect.left + rect.width / 2, rect.top + rect.height / 2];
+  }, element);
+  // Déplacer la souris sur la carte évite l'action Playwright `hover()` qui
+  // peut expirer sur des boutons désactivés ou des rangées de cartes.
+  await page.mouse.move(x, y);
+  await page.waitForTimeout(350); // laisse finir la transition du filtre
+  await verifierIllustration(carte);
+  await retirerPointeur(page, cibleSurvol);
+  await page.waitForTimeout(350);
+  await verifierIllustration(carte, { grisCarte: true });
 }
 
 const server = await createServer({ configFile: false, plugins: [probe, latestPublishedNewsPlugin(), (await import('@vitejs/plugin-react')).default()], server: { host: '127.0.0.1', port: 0 }, logLevel: 'error' });
@@ -43,7 +77,9 @@ try {
   await server.listen();
   const base = `http://127.0.0.1:${server.httpServer.address().port}`;
   browser = await chromium.launch({ executablePath: process.env.RPG_TEST_CHROMIUM || undefined, args: ['--no-sandbox'] });
-  for (const [width, height, autonome] of [[1440, 900, false], [844, 390, false], [844, 390, true]]) {
+  const duelOnly = process.env.RPG_TEST_DUEL_ONLY || process.env.RPG_TEST_DUEL_MOBILE_ONLY;
+  const scenariosMoba = duelOnly ? [] : [[1440, 900, false], [844, 390, false], [844, 390, true]];
+  for (const [width, height, autonome] of scenariosMoba) {
     const page = await browser.newPage({ viewport: { width, height } });
     await page.goto(`${base}/scripts/rpg-moba-plateau-visuel.html?test${autonome ? '&autonome' : ''}`, { waitUntil: 'domcontentloaded' });
     await page.locator('.moba__mulligan .moba__primary').click();
@@ -61,11 +97,14 @@ try {
     });
     const select = (id) => page.locator(`[data-moba-entity="${id}"] .moba__slot`).first();
     const a = select(ids[0]), b = select(ids[1]);
+    const aWrapper = page.locator(`[data-moba-entity="${ids[0]}"]`).first();
     await a.waitFor({ state: 'attached' });
     // Laisser finir l’animation d’arrivée, qui applique son propre filtre.
     await page.waitForTimeout(800);
-    // L'engagement grise toute la carte ; le mal d'invocation ne grise que l'art.
+    // L'engagement grise toute la carte ; le survol la révèle en couleurs.
     await verifierIllustration(a, { grisCarte: true });
+    await verifierCouleursSurvol(page, aWrapper, a);
+    // Le mal d'invocation ne grise que l'art.
     await verifierIllustration(b, { grisPortrait: true });
     assert.ok(await a.evaluate(el => el.classList.contains('is-attacked')));
     assert.ok(await b.evaluate(el => el.classList.contains('is-summoning-sick')));
@@ -101,7 +140,9 @@ try {
     for (const c of [a, b]) await verifierIllustration(c);
     await page.close(); console.log(`${width}×${height} Conquête ${autonome ? 'autonome' : 'partagé'} : états et taille vérifiés`);
   }
-  for (const [width, height] of [[1440, 900], [844, 390]]) {
+  const scenariosDuel = process.env.RPG_TEST_DUEL_MOBILE_ONLY ? [[844, 390]]
+    : process.env.RPG_TEST_DUEL_ONLY ? [[1440, 900]] : [[1440, 900], [844, 390]];
+  for (const [width, height] of scenariosDuel) {
     const page = await browser.newPage({ viewport: { width, height } });
     await page.addInitScript(() => { Math.random = () => .425; });
     await page.goto(`${base}/scripts/rpg-plateau-visuel.html?split`, { waitUntil: 'domcontentloaded' });
@@ -128,7 +169,9 @@ try {
     await a.waitFor({ state: 'attached' }); await b.waitFor({ state: 'attached' });
     // Laisser finir l’animation d’arrivée, qui applique son propre filtre.
     await page.waitForTimeout(800);
+    await retirerPointeur(page, a);
     await verifierIllustration(a, { grisCarte: true });
+    await verifierCouleursSurvol(page, a);
     await verifierIllustration(b, { grisPortrait: true });
     await page.evaluate((id) => {
       const entite = window.__etatTest.joueur.creatures.find((candidate) => candidate.id === id);
@@ -137,6 +180,7 @@ try {
       entite.ready = false;
       window.__forceTest();
     }, ids[0]);
+    await retirerPointeur(page, a);
     assert.equal(await a.evaluate(el => el.classList.contains('is-action-effectuee')), true,
       'utiliser un effet marque aussi la carte comme ayant agi');
     await verifierIllustration(a, { grisCarte: true });
@@ -146,6 +190,7 @@ try {
       entite.aActiveEffetCeTour = false;
       window.__forceTest();
     }, ids[0]);
+    await retirerPointeur(page, a);
     const ciblageSurCarteEngagee = await a.evaluate((el) => {
       el.classList.add('is-spell-target');
       const style = getComputedStyle(el);
@@ -168,9 +213,10 @@ try {
       halo: getComputedStyle(el).boxShadow,
     }));
     assert.match(filtreCiblable.filtre, /grayscale\(1\)/,
-      'la pulsation cyan ne rend pas ses couleurs à une carte engagée');
+      'la pulsation cyan garde le gris au repos');
     assert.equal(filtreCiblable.contour, 'solid', 'le contour cyan reste visible');
     assert.notEqual(filtreCiblable.halo, 'none', 'le halo cyan reste visible');
+    await verifierCouleursSurvol(page, a);
     await a.evaluate(el => el.classList.remove('is-ciblable'));
     assert.equal(await a.evaluate(el => el.dataset.combatTilted ?? 'false'), 'false',
       'attaquer ne penche plus la carte une fois l’assaut résolu');
