@@ -358,3 +358,35 @@
     transform: translateY(32px) !important;
   }
 }
+
+
+/* Dernier réglage demandé : main compacte au coin inférieur gauche,
+   créatures plus lisibles sur les deux rangées du plateau. */
+@media (orientation: landscape) and (pointer: coarse) {
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table {
+    --rpg-field-card: min(calc(var(--duel-card) * 1.28), max(48px, calc((100svh - 110px) * .30)));
+    --rpg-field-min: 48px;
+  }
+
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-hand-dock {
+    left: max(8px, env(safe-area-inset-left, 0px)) !important;
+    right: calc(var(--rpg-touch-controls) + 18px) !important;
+    width: auto !important;
+    padding-left: 8px !important;
+    padding-right: 6px !important;
+    justify-content: flex-start !important;
+    align-items: flex-end !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-hand-dock .rpg-hand {
+    justify-content: flex-start !important;
+    align-items: flex-end !important;
+    gap: 4px !important;
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-hand-dock .rpg-hand__card {
+    width: clamp(68px, 8.2vw, 92px) !important;
+    flex: 0 0 clamp(68px, 8.2vw, 92px) !important;
+    max-width: none !important;
+  }
+}
