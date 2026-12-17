@@ -49,8 +49,8 @@ test('la montée avance vers le joueur, change d’illustration à plat puis rev
       assert.match(css, /\.rpg-card__evolution-face--recto[\s\S]*?animation: rpg-evolution-face-ancienne/);
       assert.doesNotMatch(css, /rpg-evolution-rotation|rotateY\(180deg\)/);
       assert.match(css, /backdrop-filter: blur\(2\.2px\)/);
-      assert.match(css, /\.rpg-card\.fx-evolution[\\s\\S]*?background: #09080a !important/);
-      assert.match(css, /\.rpg-card\.fx-evolution[\\s\\S]*?opacity: 1 !important/);
+      assert.match(css, /\.rpg-card\.fx-evolution[\s\S]*?background: #09080a !important/);
+      assert.match(css, /\.rpg-card\.fx-evolution[\s\S]*?opacity: 1 !important/);
       assert.match(css, /@keyframes rpg-evolution-plateau-impact/);
       assert.doesNotMatch(css, /@keyframes rpg-evolution-retournement/);
       assert.match(css, /scale: 1\.18; filter: none/);
