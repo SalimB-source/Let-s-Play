@@ -194,3 +194,114 @@
     top: calc(-1 * var(--rpg-field-center-offset, 0px));
   }
 }
+
+/* HUD du duel paysage tactile : les deux camps occupent chacun leur bord,
+   la main du joueur reste ancrée en bas et les commandes restent à droite.
+   Le journal narratif est volontairement absent sur petit écran. */
+@media (orientation: landscape) and (pointer: coarse) {
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table { position: relative; }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-combat-feed,
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-ascension-zone,
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-ascension-placement {
+    display: none !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-wizard-plate--ennemi {
+    position: absolute !important; top: max(56px, calc(env(safe-area-inset-top, 0px) + 48px)) !important;
+    bottom: auto !important; left: max(8px, env(safe-area-inset-left, 0px)) !important;
+    grid-area: auto !important; align-self: start;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-card-piles--opponent {
+    position: absolute !important; top: max(56px, calc(env(safe-area-inset-top, 0px) + 48px)) !important;
+    bottom: auto !important; left: clamp(150px, 17vw, 230px) !important;
+    right: auto !important; grid-area: auto !important; align-self: start;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-hidden-hand {
+    position: absolute !important; top: max(56px, calc(env(safe-area-inset-top, 0px) + 48px)) !important;
+    bottom: auto !important; left: 50% !important; right: auto !important;
+    grid-area: auto !important; transform: translateX(-50%) !important; z-index: 12;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-wizard-plate--joueur {
+    position: absolute !important; top: auto !important;
+    bottom: calc(var(--rpg-touch-hand) + 8px + env(safe-area-inset-bottom, 0px)) !important;
+    left: max(8px, env(safe-area-inset-left, 0px)) !important;
+    grid-area: auto !important; align-self: end;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-card-piles--player {
+    position: absolute !important; top: auto !important;
+    bottom: calc(var(--rpg-touch-hand) + 8px + env(safe-area-inset-bottom, 0px)) !important;
+    left: clamp(150px, 17vw, 230px) !important; right: auto !important;
+    grid-area: auto !important; align-self: end;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-hand-dock {
+    position: absolute !important; inset: auto 0 0 !important; display: block !important;
+    grid-area: auto !important; width: 100% !important;
+    height: var(--rpg-touch-hand) !important; min-height: var(--rpg-touch-hand) !important;
+    max-height: var(--rpg-touch-hand) !important;
+    padding: 0 0 env(safe-area-inset-bottom, 0px) !important; z-index: 42;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-turn-rail {
+    position: absolute !important;
+    top: max(52px, calc(env(safe-area-inset-top, 0px) + 48px)) !important;
+    right: max(8px, env(safe-area-inset-right, 0px)) !important;
+    bottom: calc(var(--rpg-touch-hand) + var(--rpg-controles-h, 48px) + 16px + env(safe-area-inset-bottom, 0px)) !important;
+    left: auto !important; width: var(--rpg-touch-controls) !important;
+    max-width: var(--rpg-touch-controls) !important; max-height: none !important;
+    overflow-y: auto; transform: none !important; z-index: 24;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-bottombar {
+    position: absolute !important; top: auto !important;
+    right: max(8px, env(safe-area-inset-right, 0px)) !important;
+    bottom: calc(var(--rpg-touch-hand) + 6px + env(safe-area-inset-bottom, 0px)) !important;
+    left: auto !important; display: flex !important;
+    width: var(--rpg-touch-controls) !important; max-width: var(--rpg-touch-controls) !important;
+    min-height: 44px; height: auto !important; grid-area: auto !important; z-index: 28;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-bottombar .rpg-console-log {
+    display: none !important;
+  }
+}
+
+
+/* Ajustement après test sur téléphone paysage : main à gauche, commandes
+   centrées dans la hauteur utile et cartes de main agrandies. */
+@media (orientation: landscape) and (pointer: coarse) {
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-hand-dock {
+    right: calc(var(--rpg-touch-controls) + 18px) !important;
+    left: 8px !important;
+    width: auto !important;
+    display: flex !important;
+    align-items: flex-end !important;
+    justify-content: flex-start !important;
+    padding-left: clamp(190px, 22vw, 300px) !important;
+    padding-right: 8px !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-hand-dock .rpg-hand {
+    width: 100% !important;
+    justify-content: flex-start !important;
+    align-items: flex-end !important;
+    gap: clamp(5px, .7vw, 12px) !important;
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-hand-dock .rpg-hand__card {
+    width: clamp(92px, 12vw, 138px) !important;
+    flex: 0 0 clamp(92px, 12vw, 138px) !important;
+    max-width: none !important;
+  }
+
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-wizard-plate--joueur,
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-card-piles--player {
+    bottom: calc(var(--rpg-touch-hand) + 2px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-turn-rail {
+    top: calc(50% - 76px) !important;
+    bottom: auto !important;
+    transform: none !important;
+    max-height: min(68vh, 420px) !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-bottombar {
+    top: calc(50% + 8px) !important;
+    bottom: auto !important;
+  }
+}
