@@ -63,7 +63,7 @@ const TABLE_BASE_BEVEL = 0.025;
 // Laisse un léger jeu sous la peinture, sans masquer sa face supérieure.
 const TABLE_BASE_Z = -(TABLE_BASE_DEPTH + TABLE_BASE_BEVEL + 0.025);
 const TIPAZA_PAVING_COLUMNS = 20;
-const TIPAZA_PAVING_ROWS = 12;
+const TIPAZA_PAVING_ROWS = 16;
 const TIPAZA_PAVING_SUBDIVISIONS = 8;
 
 function pavingHash(x, y) {
@@ -362,8 +362,8 @@ function buildTipazaOceanMask() {
   // des colonnes, pour donner l'impression qu'elles plongent dans la mer.
   // Le masque épouse le contour du dallage : l'eau remonte sous les marges
   // brunes visibles, tout en gardant le rectangle jouable entièrement libre.
-  const innerX = 0.36 / 1.5;
-  const innerY = 0.34 / 1.5;
+  const innerX = 0.74 / 1.5;
+  const innerY = 0.88 / 1.5;
   for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
     const nx = Math.abs((x + 0.5) / size * 2 - 1);
     const ny = Math.abs((y + 0.5) / size * 2 - 1);
@@ -406,30 +406,60 @@ export function buildTipazaSeabed(width, height) {
   const seabed = new THREE.Mesh(geometry, material); seabed.name = 'tipaza-mediterranean-seabed';
   seabed.position.set(0, 0, 0.112); seabed.renderOrder = 0; seabed.receiveShadow = true; return seabed;
 }
+function buildTipazaOceanNormalTexture(size = 128) {
+  const data = new Uint8Array(size * size * 4);
+  const waveHeight = (u, v) => (
+    Math.sin(u * Math.PI * 2 * 3 + Math.sin(v * Math.PI * 2 * 1.7) * 0.55) * 0.42
+    + Math.sin(v * Math.PI * 2 * 4 - u * Math.PI * 2 * 1.3) * 0.24
+    + Math.sin((u + v) * Math.PI * 2 * 7) * 0.09
+  );
+  for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
+    const u = x / size, v = y / size, step = 1 / size;
+    const dx = (waveHeight(u + step, v) - waveHeight(u - step, v)) * 8;
+    const dy = (waveHeight(u, v + step) - waveHeight(u, v - step)) * 8;
+    const nx = -dx, ny = -dy, nz = 1;
+    const length = Math.hypot(nx, ny, nz) || 1;
+    const offset = (y * size + x) * 4;
+    data[offset] = Math.round((nx / length * 0.5 + 0.5) * 255);
+    data[offset + 1] = Math.round((ny / length * 0.5 + 0.5) * 255);
+    data[offset + 2] = Math.round((nz / length * 0.5 + 0.5) * 255);
+    data[offset + 3] = 255;
+  }
+  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 export function buildTipazaOcean(width, height, environment = null) {
-  // La nappe recouvre les marges de la peinture et déborde du plateau.
-  // Son masque central évite de recouvrir les dalles et les unités.
+  // La zone transparente protège désormais presque tout le champ de dalles.
+  // La mer ne recouvre que les marges latérales et les deux extrémités.
   const geometry = new THREE.PlaneGeometry(width * 1.5, height * 1.5, 96, 96);
   const material = new THREE.MeshPhysicalMaterial({
-    color: '#8be0ed',
-    roughness: 0.17,
-    metalness: 0.08,
+    color: '#a8e8f1',
+    roughness: 0.105,
+    metalness: 0.025,
     envMap: environment,
-    envMapIntensity: 1.25,
+    envMapIntensity: 2.05,
     clearcoat: 1,
-    clearcoatRoughness: 0.055,
+    clearcoatRoughness: 0.025,
+    normalMap: buildTipazaOceanNormalTexture(),
+    normalScale: new THREE.Vector2(0.42, 0.32),
     transparent: true,
-    opacity: 0.46,
+    opacity: 0.58,
     alphaMap: buildTipazaOceanMask(),
     depthWrite: false,
     side: THREE.DoubleSide,
     emissive: '#063d54',
-    emissiveIntensity: 0.035,
+    emissiveIntensity: 0.025,
   });
   const ocean = new THREE.Mesh(geometry, material);
   ocean.name = 'tipaza-mediterranean-ocean';
-  // La nappe passe au-dessus du rebord relevé et de la peinture périphérique.
-  // Le masque transparent protège le dallage et les cartes au centre.
+  // La surface reste plane. Les petites vagues viennent de la normale animée,
+  // ce qui évite le trait parasite au bord inférieur du plateau.
   ocean.position.set(0, 0, 0.155);
   ocean.userData.basePositions = geometry.attributes.position.array.slice();
   ocean.receiveShadow = true;
@@ -439,9 +469,12 @@ export function buildTipazaOcean(width, height, environment = null) {
 
 function animateTipazaOcean(ocean, time) {
   if (!ocean) return;
-  // La surface reste plane pour supprimer la ligne de vague qui apparaissait
-  // au bord inférieur du plateau. Les reflets restent animés par la lumière.
-  ocean.material.envMapIntensity = 1.48 + Math.sin(time * 0.22) * 0.12;
+  const normalMap = ocean.material.normalMap;
+  if (normalMap) {
+    normalMap.offset.set((time * 0.006) % 1, (time * 0.0038) % 1);
+  }
+  // Les reflets spéculaires respirent doucement avec la lumière du soleil.
+  ocean.material.envMapIntensity = 1.9 + Math.sin(time * 0.19) * 0.22;
 }
 
 export function buildTableBaseGeometry(width, height) {
@@ -860,7 +893,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     }
     clearObjects();
     if (tipazaEdgeMasonry) { scene.remove(tipazaEdgeMasonry); disposeTableObject(tipazaEdgeMasonry); tipazaEdgeMasonry = null; }
-    if (tipazaOcean) { tipazaOcean.material.alphaMap?.dispose(); scene.remove(tipazaOcean); tipazaOcean = null; }
+    if (tipazaOcean) { tipazaOcean.material.alphaMap?.dispose(); tipazaOcean.material.normalMap?.dispose(); scene.remove(tipazaOcean); tipazaOcean = null; }
     if (tipazaSeabed) { tipazaSeabed.material.map?.dispose(); tipazaSeabed.material.alphaMap?.dispose(); scene.remove(tipazaSeabed); tipazaSeabed = null; }
     disposeAbyssFormations(abyssFormations);
     for (const texture of [paintTexture, reliefTexture, sprite, noise, envTexture]) texture?.dispose();
@@ -941,6 +974,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
       lamp.intensity = spec.intensity * Math.max(0.05, 1 + flicker + pulse);
     });
     objects.forEach((entry) => updateTableObject(entry.group, t, entry.phase));
+    if (hasTipazaPaving) animateTipazaOcean(tipazaOcean, t);
     // Tipaza conserve une mer et des ombres nuageuses fixes : aucun défilement
     // de texture ne doit recréer la bande mobile visible au bord inférieur.
     if (overlay && !hasTipazaPaving) {
@@ -1016,7 +1050,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
       scene.add(tipazaEdgeMasonry);
     }
     if (hasTipazaPaving) {
-      if (tipazaOcean) { scene.remove(tipazaOcean); tipazaOcean.geometry.dispose(); tipazaOcean.material.alphaMap?.dispose(); tipazaOcean.material.dispose(); }
+      if (tipazaOcean) { scene.remove(tipazaOcean); tipazaOcean.geometry.dispose(); tipazaOcean.material.alphaMap?.dispose(); tipazaOcean.material.normalMap?.dispose(); tipazaOcean.material.dispose(); }
       if (tipazaSeabed) { scene.remove(tipazaSeabed); tipazaSeabed.geometry.dispose(); tipazaSeabed.material.map?.dispose(); tipazaSeabed.material.alphaMap?.dispose(); tipazaSeabed.material.dispose(); }
       tipazaSeabed = buildTipazaSeabed(width, height);
       tipazaOcean = buildTipazaOcean(width, height, envTexture);

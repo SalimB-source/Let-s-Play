@@ -46,3 +46,11 @@ assert.match(sideCss, /transform:\s*translateX\(-100%\)/, 'les emplacements rest
 assert.match(sideCss, /left:\s*clamp\(250px, 24vw, 290px\)/, 'la disposition mobile réserve une gouttière après les éléments latéraux');
 assert.match(sideCss, /width:\s*clamp\(56px, 5\.6vw, 70px\)/, 'les emplacements gardent une taille cohérente sur mobile');
 console.log('✓ Emplacements latéraux : une structure et un site par camp, hors des rangées de combat.');
+
+const duelSlots = readFileSync(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
+const siteCardSource = duelSlots.slice(duelSlots.indexOf('const rendreSitesLateraux'), duelSlots.indexOf('// Mode essai :'));
+assert.match(siteCardSource, /canTarget=\{false\}/, 'les structures et sites ne sont jamais des cibles de combat');
+assert.match(siteCardSource, /spellTarget=\{false\}/, 'les structures et sites ne reçoivent pas de ciblage visuel de sort');
+assert.doesNotMatch(siteCardSource, /onClick=\{\(\) => \(cote === 'joueur'/, 'un clic sur un emplacement latéral ne déclenche pas une attaque');
+assert.doesNotMatch(duelSlots, /siteEveille && <footer className="rpg-card__foot"/, 'les sites ne présentent aucun point de défense');
+console.log('✓ Structures et sites : aucun point de défense affiché, aucune cible d’attaque.');
