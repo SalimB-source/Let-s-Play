@@ -29,7 +29,17 @@ test('Tipaza garde les colonnes et ruines périphériques sans pavage superposé
     maxV = Math.max(maxV, uv.getY(i));
   }
   assert.ok(minU >= 0.09 && maxU <= 0.91, 'la zone jouable est élargie tout en gardant une marge pour les piliers');
-  assert.ok(minV >= 0.09 && maxV <= 0.91, 'la zone jouable est élargie tout en gardant une marge pour les ruines');
+  assert.ok(minV < 0.09 && maxV > 0.91 && minV >= 0.03 && maxV <= 0.97, 'la zone jouable gagne de la hauteur tout en gardant une marge pour les ruines');
+  const rowBounds = new Map();
+  for (let i = 0; i < uv.count; i += 1) {
+    const row = Math.round(uv.getY(i) * 100);
+    const bounds = rowBounds.get(row) || { min: Infinity, max: -Infinity };
+    bounds.min = Math.min(bounds.min, uv.getX(i));
+    bounds.max = Math.max(bounds.max, uv.getX(i));
+    rowBounds.set(row, bounds);
+  }
+  const rows = [...rowBounds.values()];
+  assert.ok(rows[0].max - rows[0].min < rows[Math.floor(rows.length / 2)].max - rows[Math.floor(rows.length / 2)].min, 'les extrémités sont resserrées et la zone garde une silhouette non rectangulaire');
   const z = geometry.attributes.position;
   let minZ = Infinity, maxZ = -Infinity;
   for (let i = 0; i < z.count; i += 1) { minZ = Math.min(minZ, z.getZ(i)); maxZ = Math.max(maxZ, z.getZ(i)); }
