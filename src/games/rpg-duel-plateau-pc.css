@@ -86,8 +86,8 @@
 
 /* Les cartes posées se détachent du plateau sans modifier leur taille. */
 @media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
-  /* Le relief PC ne doit pas remplacer le filtre d'engagement : ces cartes
-     restent grises au repos comme au survol. */
+  /* Le relief PC ne doit pas remplacer le filtre d'engagement. Le survol
+     révèle la couleur via rpg-etats-cartes.css, sans ajouter de relief ici. */
   .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-row > .rpg-card:not(.rpg-card-flight, .is-attacked, .is-action-effectuee),
   .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-row > .rpg-card-prison > .rpg-card:not(.rpg-card-flight, .is-attacked, .is-action-effectuee) {
     filter: drop-shadow(0 5px 8px rgba(0, 0, 0, .32));

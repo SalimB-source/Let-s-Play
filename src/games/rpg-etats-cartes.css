@@ -3,16 +3,15 @@
    clic n'est supprimé (une créature malade peut bloquer).
 
    ── La créature qui a déjà attaqué ────────────────────────────────────────
-   L'engagement (`is-attacked`) grise la carte **entière** : elle a consommé
-   son tour, elle ne peut plus frapper, ni bloquer, ni avancer, ni être
-   sacrifiée avant le prochain tour de son camp. C'est le même gris que la
-   carte tombée (`is-down`, dans `rpg-battle.css`) — la table se lit d'un
-   regard : ce qui est gris ne fera plus rien ce tour-ci.
+   L'engagement (`is-attacked`) grise la carte **entière** au repos : elle a
+   consommé son tour, elle ne peut plus frapper, ni bloquer, ni avancer, ni être
+   sacrifiée avant le prochain tour de son camp. Le survol révèle brièvement
+   l'illustration en couleurs pour l'identifier, sans modifier cet état de jeu.
 
    Aucun clic n'est retiré pour autant : une créature engagée reste une cible
    de sort et d'Attaque ciblée. Le cyan du ciblage et le rouge de la cible
-   continuent de parler par leurs contours et leurs halos ; ils ne rétablissent
-   pas les couleurs de la carte et ne masquent pas l'information d'engagement. */
+   continuent de parler par leurs contours et leurs halos ; les règles d'action
+   restent inchangées même lorsque le survol révèle les couleurs. */
 .rpg-card.is-summoning-sick > .rpg-card__img,
 .moba__slot.has-creature.is-summoning-sick:not(.rpg-card) > img {
   filter: grayscale(1) brightness(.78);
@@ -62,4 +61,14 @@
 .rpg-card.is-attacked:not(.is-down),
 .rpg-card.is-action-effectuee:not(.is-down) {
   filter: grayscale(1) brightness(.72);
+}
+/* Le gris signale l'engagement au repos ; le focus clavier et le pointeur
+   précis révèlent les couleurs sans changer les capacités de la créature. */
+.rpg-card:is(.is-attacked, .is-action-effectuee):not(.is-down):focus-visible {
+  filter: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rpg-card:is(.is-attacked, .is-action-effectuee):not(.is-down):hover {
+    filter: none;
+  }
 }
