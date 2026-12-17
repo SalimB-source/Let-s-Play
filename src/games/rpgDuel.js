@@ -9004,6 +9004,7 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
   const prochainAbordageOffert = carte?.kind !== 'site' && Boolean(camp.prochaineArriveeAbordage);
   const prochainAbordageSeuilPlein = prochainAbordageOffert && Boolean(camp.prochaineArriveeAbordageSeuilPlein);
   if (!carte) return { ok: false, raison: 'inconnue' };
+  const siteHorsChamp = carte.kind === 'site' && !duel.moba;
   const attenteMoba = duel.moba && resoudreCreatureMoba && duel.mobaCreatureEnAttente;
   const dejaPayee = Boolean(attenteMoba && attenteMoba.cote === cote && attenteMoba.carteId === carteId
     && emplacement === attenteMoba.emplacement);
@@ -9039,7 +9040,7 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
   const retourDemande = ascension && idsRetour.length > 0;
   const invocationNormaleChoisie = Boolean(invocationNormale);
   const nombreRetours = ascension ? sacrificesInvocation(carte) : 0;
-  if (!dejaPayee && limiteTourSite(duel, carte)) return { ok: false, raison: 'tour-insuffisant' };
+  if (!dejaPayee && limiteTourSite(duel, carte, cote)) return { ok: false, raison: 'tour-insuffisant' };
   // L'ancienne limite est conservée comme interface de compatibilité.
   const limiteInvocation = !dejaPayee
     && limiteInvocationMoba(duel, cote, carte, invocationSpecialeMoba, invocationNormaleChoisie ? false : undefined);
@@ -9058,14 +9059,14 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
     const recette = validerMateriauxAscension(camp, carte, sacrifices.map((e) => e.id));
     if (!recette.ok) return recette;
   }
-  if (duel.modeMana === RPG_MODE_MANA_ESSAI
-    && camp.creatures.length - sacrifices.length >= champMax(duel)) {
+  if (!siteHorsChamp && duel.modeMana === RPG_MODE_MANA_ESSAI
+    && camp.creatures.filter((entite) => !estSite(entite)).length - sacrifices.length >= champMax(duel)) {
     return { ok: false, raison: 'champ-plein' };
   }
   // Une invocation sans case sur sa ligne est refusée avant paiement.
   // Vérifier aussi l'occupation physique des anciennes sauvegardes : une
   // créature adverse peut encore s'y trouver, mais ne sera pas repoussée.
-  if (lignesActives(duel)) {
+  if (!siteHorsChamp && lignesActives(duel)) {
     const sansIds = sacrifices.map((e) => e.id);
     const libres = casesLibresPour(camp, carte, champMax(duel), sansIds);
     const ouvertes = casesPoseOuvertes(duel, cote, sansIds, carte);
@@ -9075,7 +9076,7 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
   // La case choisie se valide tôt, comme le sacrifice : hors du champ ou
   // déjà occupée (par une autre que la victime du sacrifice), la pose est
   // refusée avant paiement et sans rien changer à la table.
-  let emplacementChoisi = duel.modeMana === RPG_MODE_MANA_ESSAI && emplacement !== null && emplacement !== undefined
+  let emplacementChoisi = !siteHorsChamp && duel.modeMana === RPG_MODE_MANA_ESSAI && emplacement !== null && emplacement !== undefined
     ? emplacement
     : null;
   if (emplacementChoisi !== null) {
@@ -9105,13 +9106,13 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
     if (souhait !== null && casesLibresPour(camp, carte, champMax(duel), sansSacrifices).includes(souhait)
       && casesPoseOuvertes(duel, cote, sansSacrifices, carte).includes(souhait)) casePrevue = souhait;
   }
-  if (casePrevue === null && duel.modeMana === RPG_MODE_MANA_ESSAI) {
+  if (!siteHorsChamp && casePrevue === null && duel.modeMana === RPG_MODE_MANA_ESSAI) {
     const libres = casesLibresPour(camp, carte, champMax(duel), sansSacrifices);
     casePrevue = lignesActives(duel)
       ? libres.find((i) => casesPoseOuvertes(duel, cote, sansSacrifices, carte).includes(i)) ?? null
       : libres[0] ?? null;
   }
-  if (casePrevue === null && duel.modeMana !== RPG_MODE_MANA_ESSAI) {
+  if (!siteHorsChamp && casePrevue === null && duel.modeMana !== RPG_MODE_MANA_ESSAI) {
     const indexVictime = sacrifice ? camp.creatures.findIndex((e) => e.id === sacrifice.id) : -1;
     casePrevue = indexVictime < 0 ? camp.creatures.length - sacrifices.length : Math.min(indexVictime, camp.creatures.length - sacrifices.length);
   }
@@ -9362,7 +9363,7 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
   // Une sortie peut modifier le plateau avant l'arrivée (par exemple une
   // cale libérée). L'annonce et son prix restent consommés.
   if ((ascension && rpgVainqueur(duel))
-    || (lignesActives(duel) && !duel.moba && !casesPoseOuvertes(duel, cote, [], carte).length)
+    || (!siteHorsChamp && lignesActives(duel) && !duel.moba && !casesPoseOuvertes(duel, cote, [], carte).length)
     || (typeof peutPlacerApresSacrifices === 'function' && !peutPlacerApresSacrifices())) {
     camp.cimetiere.push(carteId);
     duel.log.push(`${carte.name} ne peut plus entrer : ${rpgVainqueur(duel) ? 'la partie est terminée' : "sa case n'est plus disponible"}.`);
@@ -9388,9 +9389,11 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
   } else {
     camp.creatures.push(entite);
   }
-  // Sa case : celle que le joueur a choisie, sinon la colonne de la victime
-  // d'un sacrifice au fond, sinon la première libre de l'arrière.
-  placerDansEmplacement(duel, cote, entite, emplacementChoisi ?? caseDeLaVictime);
+  // Les structures et sites classiques vivent dans leurs slots latéraux ;
+  // ils ne réservent aucune case de combat. En MOBA, leur voie reste tactique.
+  if (!siteHorsChamp) placerDansEmplacement(duel, cote, entite, emplacementChoisi ?? caseDeLaVictime);
+  else entite.emplacement = null;
+  if (siteHorsChamp) marquerTourSite(duel, cote, carte);
   // Le MOBA réserve la case avant toute capacité d'arrivée, qui peut tuer
   // la nouvelle créature ou déclencher une conquête en chaîne.
   if (typeof onEntitePlacee === 'function') onEntitePlacee(entite);
