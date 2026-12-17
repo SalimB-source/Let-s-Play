@@ -558,6 +558,10 @@ test('Tipaza possède une maçonnerie 3D sur les quatre côtés du socle', () =>
     assert.ok(bounds.max.x > 5.1 && bounds.min.x < -5.1, 'les deux côtés latéraux sont présents');
     assert.ok(bounds.max.y > 3.1 && bounds.min.y < -3.1, 'les deux côtés avant et arrière sont présents');
     assert.ok(bounds.max.z > -0.04 && bounds.min.z < -0.4, 'la maçonnerie couvre l’épaisseur du socle');
+    const coping = meshes.filter((part) => part.position.z > -0.04);
+    assert.ok(coping.length > 20, 'un couronnement segmenté termine les quatre murs');
+    assert.equal(coping.filter((part) => part.geometry.parameters?.width === 0.22
+      && part.geometry.parameters?.height === 0.22).length, 4, 'les quatre angles ont des pierres de liaison');
   } finally {
     disposeTableObject(masonry);
   }
