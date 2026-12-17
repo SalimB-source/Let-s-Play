@@ -88,3 +88,90 @@
 @media (prefers-reduced-motion: reduce) {
   .rpg-site-cube__energie { transition: none; }
 }
+
+
+/* Emplacements dédiés des structures et sites légendaires.
+   Ils restent hors des rangées de combat et dans l'espace entre les panneaux
+   d'identité latéraux et le coeur du plateau. */
+.rpg-battle[data-scene="duel"] .card-table > .rpg-sites-lateraux {
+  position: absolute;
+  z-index: 18;
+  left: calc(var(--rpg-rail-largeur, 190px) + 8px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(9px, 1.1vh, 16px);
+  width: clamp(48px, 4.4vw, 72px);
+  pointer-events: auto;
+}
+.rpg-battle[data-scene="duel"] .card-table > .rpg-sites-lateraux--ennemi {
+  top: 19%;
+}
+.rpg-battle[data-scene="duel"] .card-table > .rpg-sites-lateraux--joueur {
+  bottom: 19%;
+}
+.rpg-sites-lateraux__slot {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+}
+.rpg-sites-lateraux__label {
+  width: 100%;
+  color: rgba(245, 226, 190, .9);
+  font: 800 clamp(7px, .58vw, 9px)/1.1 system-ui, sans-serif;
+  letter-spacing: .045em;
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow: 0 2px 4px #000;
+}
+.rpg-sites-lateraux__empty {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 4px;
+  width: 100%;
+  aspect-ratio: .72;
+  min-height: 54px;
+  border: 1px dashed rgba(224, 190, 132, .52);
+  border-radius: 7px;
+  color: rgba(244, 225, 190, .8);
+  background: linear-gradient(145deg, rgba(31, 25, 20, .82), rgba(9, 10, 12, .78));
+  box-shadow: inset 0 1px rgba(255, 238, 207, .08), 0 4px 12px rgba(0,0,0,.28);
+  pointer-events: none;
+}
+.rpg-sites-lateraux__empty > span {
+  font: 300 clamp(17px, 1.5vw, 24px)/1 system-ui, sans-serif;
+}
+.rpg-sites-lateraux__empty > small {
+  max-width: 90%;
+  color: rgba(231, 218, 194, .72);
+  font: 600 clamp(6px, .48vw, 8px)/1.2 system-ui, sans-serif;
+  text-align: center;
+}
+.rpg-sites-lateraux__slot > .rpg-card--site {
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: .72;
+}
+.rpg-sites-lateraux__slot > .rpg-card--site .rpg-site-cube {
+  width: 88%;
+  left: 6%;
+}
+@media (max-width: 1100px) {
+  .rpg-battle[data-scene="duel"] .card-table > .rpg-sites-lateraux {
+    left: clamp(88px, 13vw, 164px);
+    width: clamp(42px, 5.2vw, 58px);
+    gap: 7px;
+  }
+  .rpg-battle[data-scene="duel"] .card-table > .rpg-sites-lateraux--ennemi { top: 17%; }
+  .rpg-battle[data-scene="duel"] .card-table > .rpg-sites-lateraux--joueur { bottom: 17%; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .rpg-battle[data-scene="duel"] .card-table > .rpg-sites-lateraux {
+    gap: 4px;
+    width: clamp(38px, 4.2vw, 52px);
+  }
+  .rpg-sites-lateraux__label { font-size: 6px; }
+  .rpg-sites-lateraux__empty { min-height: 38px; }
+}

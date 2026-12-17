@@ -38,7 +38,7 @@ test('Tipaza ajoute une mer visible autour du socle avec une surface animable', 
   const bounds = new THREE.Box3().setFromObject(ocean);
   assert.ok(bounds.max.x > 5 && bounds.min.x < -5, 'la mer dépasse les côtés du plateau');
   assert.ok(bounds.max.y > 3 && bounds.min.y < -3, 'la mer dépasse les extrémités du plateau');
-  assert.ok(ocean.position.z < -0.5, 'la mer reste sous le socle');
+  assert.ok(ocean.position.z > -0.05 && ocean.position.z < 0, 'la mer affleure sous le plateau pour rester visible autour du socle');
   assert.equal(ocean.geometry.attributes.position.count, 73 * 73, 'la surface possède assez de subdivisions pour onduler');
   ocean.geometry.dispose();
   ocean.material.dispose();
@@ -627,6 +627,21 @@ test('Tipaza utilise un pavage romain 3D fin et un relief indépendant de la pei
     paving.dispose();
     base.dispose();
   }
+});
+
+
+test('Tipaza active les ombres 3D et un voile de nuages animé sur les dalles', () => {
+  const theme = tableSceneTheme('ruines-de-tipaza');
+  assert.deepEqual(theme.overlay, {
+    kind: 'nuages', color: '#273746', opacity: 0.24, speed: 0.022, scale: 1.2,
+  });
+  const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
+  assert.match(scene, /hasTerrainRelief \|\| hasVikingTerrain \|\| hasTipazaPaving\) \{/,
+    'le shadow map Three.js est actif sur Tipaza');
+  assert.match(scene, /noise\.offset\.x = \(t \* theme\.overlay\.speed\) % 1/,
+    'les ombres nuageuses se déplacent au fil du temps');
+  assert.match(scene, /overlay\.position\.z = RIM_HEIGHT \+ 0\.05/,
+    'le voile passe au-dessus des dalles sans modifier leur géométrie');
 });
 
 test('les Ruines de Tipaza utilisent la nouvelle peinture en 2D et en 3D', () => {

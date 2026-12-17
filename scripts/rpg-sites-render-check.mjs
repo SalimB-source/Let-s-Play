@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { build } from 'vite';
 import { JSDOM } from 'jsdom';
 import { RPG_SITES_LEGENDAIRES } from '../src/games/rpgSitesLegendaires.js';
@@ -31,3 +32,13 @@ for (const [id, heures, image] of [['source-de-bimini', 2, 'source-de-bimini-2']
 }
 dom.window.close();
 console.log('✓ Sites : cubes en jeu, compteur et étapes, fiches inchangées.');
+
+const duelSource = readFileSync(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
+const sideCss = readFileSync(new URL('../src/games/rpg-sites.css', import.meta.url), 'utf8');
+assert.match(duelSource, /rendreSitesLateraux\('sorcier', sitesEnnemi\)/, 'les emplacements adverses sont rendus sur le côté');
+assert.match(duelSource, /rendreSitesLateraux\('joueur', sitesJoueur\)/, 'les emplacements du joueur sont rendus sur le côté');
+assert.match(duelSource, /rendreSlot\('structure', structure, 'Structure'\)[\s\S]*rendreSlot\('site', site, 'Site légendaire'\)/, 'un seul emplacement de chaque famille est affiché par camp');
+assert.match(sideCss, /\.rpg-sites-lateraux--ennemi\s*\{\s*top:\s*19%/, 'les emplacements adverses sont ancrés dans la moitié haute');
+assert.match(sideCss, /\.rpg-sites-lateraux--joueur\s*\{\s*bottom:\s*19%/, 'les emplacements du joueur sont ancrés dans la moitié basse');
+assert.match(sideCss, /left:\s*calc\(var\(--rpg-rail-largeur, 190px\) \+ 8px\)/, 'les emplacements se placent après le rail HUD, avant le centre du plateau');
+console.log('✓ Emplacements latéraux : une structure et un site par camp, hors des rangées de combat.');

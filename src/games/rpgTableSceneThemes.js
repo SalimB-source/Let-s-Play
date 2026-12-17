@@ -144,8 +144,8 @@ const TABLE_SCENE_THEMES = {
     // Angle rasant pour rendre le volume des colonnes et l'épaisseur du plateau lisibles.
     cameraTilt: -3.8, boardThickness: true,
     particles: motes({ count: 52, color: '#f1ead8', size: 0.026, opacity: 0.48, vx: 0.14, vy: 0.04, sway: 0.12, swayHz: 0.3 }),
-    // Pas de calque de nuages sur cette peinture : il créait une bande mobile trop fine.
-    overlay: null,
+    // Ombres nuageuses larges et diffuses qui traversent lentement les dalles.
+    overlay: { kind: 'nuages', color: '#273746', opacity: 0.24, speed: 0.022, scale: 1.2 },
   }),
   // Le village viking : vu strictement de dessus, place élargie, sous la neige qui tombe, la grande
   // place dégagée au milieu et les deux braseros enflammés en bas à droite.
