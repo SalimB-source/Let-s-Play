@@ -103,3 +103,94 @@
     transition: none;
   }
 }
+
+
+/* Parité visuelle PC sur téléphone paysage.
+   La géométrie tactile reste proportionnelle à la hauteur disponible, mais
+   les matériaux, les contours et la hiérarchie des éléments reprennent le HUD
+   PC. Les cibles tactiles conservent leur taille minimale. */
+@media (orientation: landscape) {
+  .rpg-battle.rpg-battle--touch[data-scene="duel"] .card-table > .rpg-wizard-plate {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .rpg-battle.rpg-battle--touch[data-scene="duel"] .rpg-wizard-plate__avatar {
+    border: 1px solid rgba(223, 183, 112, .8);
+    border-radius: 7px;
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, .48), 0 5px 12px rgba(0, 0, 0, .48);
+  }
+
+  .rpg-battle.rpg-battle--touch[data-scene="duel"] .rpg-wizard-plate__identity strong {
+    color: #fff0d0;
+    text-shadow: 0 2px 5px #000;
+  }
+
+  .rpg-battle.rpg-battle--touch[data-scene="duel"] .rpg-wizard-plate .rpg-gold-counter {
+    border: 1px solid rgba(224, 184, 111, .58);
+    border-radius: 7px;
+    background: linear-gradient(135deg, rgba(7, 7, 8, .97), rgba(25, 17, 10, .97));
+    box-shadow: 0 3px 10px rgba(0, 0, 0, .48), inset 0 1px rgba(255, 230, 183, .13);
+  }
+
+  .rpg-battle.rpg-battle--touch[data-scene="duel"] .rpg-card-piles .rpg-card-pile {
+    border: 1px solid rgba(220, 183, 119, .34);
+    border-radius: 7px;
+    background: linear-gradient(180deg, rgba(35, 27, 20, .9), rgba(10, 10, 11, .94));
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .32), inset 0 1px rgba(255, 230, 183, .07);
+  }
+
+  .rpg-battle.rpg-battle--touch[data-scene="duel"] .rpg-turn-rail {
+    border: 1px solid rgba(218, 177, 105, .38);
+    border-radius: 9px;
+    background: linear-gradient(145deg, rgba(35, 27, 20, .94), rgba(10, 10, 11, .96));
+    box-shadow: 0 8px 22px rgba(0, 0, 0, .38), inset 0 1px rgba(255, 236, 195, .12);
+  }
+
+  .rpg-battle.rpg-battle--touch[data-scene="duel"] .rpg-turn-rail .rpg-actions__turn {
+    border: 1px solid rgba(218, 177, 105, .38);
+    border-radius: 8px;
+    background: linear-gradient(135deg, rgba(218, 177, 105, .09), transparent 48%), linear-gradient(145deg, rgba(35, 27, 20, .94), rgba(10, 10, 11, .96));
+  }
+
+  .rpg-battle.rpg-battle--touch[data-scene="duel"] .rpg-turn-rail .rpg-btn--endturn {
+    border: 1px solid #f4d38b;
+    border-radius: 7px;
+    background: linear-gradient(180deg, #ffe5a6 0%, #dfb452 54%, #986323 100%);
+    color: #291b0b;
+    box-shadow: 0 5px 14px rgba(0, 0, 0, .34), inset 0 1px rgba(255, 250, 224, .8);
+  }
+
+  .rpg-battle.rpg-battle--touch[data-scene="duel"] .rpg-hand-dock {
+    filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .34));
+  }
+
+  .rpg-battle.rpg-battle--touch[data-scene="duel"] .rpg-hand__card:not(.rpg-card-flight):not(.is-playable) {
+    border-radius: 6px;
+    box-shadow: 0 5px 12px rgba(0, 0, 0, .42);
+  }
+}
+
+/* Le téléphone garde les repères de combat PC, sans perdre le défilement tactile. */
+@media (orientation: landscape) and (min-height: 360px) {
+  .rpg-battle.rpg-battle--touch[data-scene="duel"] .card-table > .card-row--ennemi::after,
+  .rpg-battle.rpg-battle--touch[data-scene="duel"] .card-table > .card-row--equipe::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1px solid rgba(206, 173, 112, .34);
+    pointer-events: none;
+  }
+
+  .rpg-battle.rpg-battle--touch[data-scene="duel"] .card-table > .card-row--ennemi::after {
+    bottom: calc(-1 * var(--rpg-field-center-offset, 0px));
+  }
+
+  .rpg-battle.rpg-battle--touch[data-scene="duel"] .card-table > .card-row--equipe::after {
+    top: calc(-1 * var(--rpg-field-center-offset, 0px));
+  }
+}
