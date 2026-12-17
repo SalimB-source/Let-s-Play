@@ -911,8 +911,9 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
       lamp.intensity = spec.intensity * Math.max(0.05, 1 + flicker + pulse);
     });
     objects.forEach((entry) => updateTableObject(entry.group, t, entry.phase));
-    animateTipazaOcean(tipazaOcean, t);
-    if (overlay) {
+    // Tipaza conserve une mer et des ombres nuageuses fixes : aucun défilement
+    // de texture ne doit recréer la bande mobile visible au bord inférieur.
+    if (overlay && !hasTipazaPaving) {
       noise.offset.x = (t * theme.overlay.speed) % 1;
       noise.offset.y = (t * theme.overlay.speed * 0.62) % 1;
     }
@@ -972,7 +973,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     table.geometry.dispose();
     table.geometry = hasTerrainRelief ? buildAbyssTerrainGeometry(width, height)
       : hasVikingTerrain ? buildVikingTerrainGeometry(width, height, terrainHeightMap)
-        : hasTipazaPaving ? buildTipazaPavingGeometry(width, height)
+        : hasTipazaPaving ? buildTableGeometry(width, height)
           : buildTableGeometry(width, height);
     if (tableBase) {
       tableBase.geometry.dispose();
@@ -1167,9 +1168,9 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
         paintTexture = new THREE.CanvasTexture(paintings.paint);
         paintTexture.colorSpace = THREE.SRGBColorSpace;
         paintTexture.anisotropy = anisotropy;
-        reliefTexture = hasTipazaPaving ? createTipazaPavingBumpTexture() : new THREE.CanvasTexture(paintings.relief);
+        reliefTexture = new THREE.CanvasTexture(paintings.relief);
         tableMaterial = new THREE.MeshStandardMaterial({
-          map: paintTexture, bumpMap: reliefTexture, bumpScale: hasTipazaPaving ? 0.095 : (hasVikingTerrain ? 0.55 : 2.2) * theme.relief, roughness: theme.roughness, metalness: 0,
+          map: paintTexture, bumpMap: reliefTexture, bumpScale: hasTipazaPaving ? 0.045 : (hasVikingTerrain ? 0.55 : 2.2) * theme.relief, roughness: theme.roughness, metalness: 0,
         });
         finishTable();
       }).catch(unavailable);
