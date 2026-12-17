@@ -194,3 +194,69 @@
     top: calc(-1 * var(--rpg-field-center-offset, 0px));
   }
 }
+
+/* HUD du duel paysage tactile : les deux camps occupent chacun leur bord,
+   la main du joueur reste ancrée en bas et les commandes restent à droite.
+   Le journal narratif est volontairement absent sur petit écran. */
+@media (orientation: landscape) and (pointer: coarse) {
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table { position: relative; }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-combat-feed,
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-ascension-zone,
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-ascension-placement {
+    display: none !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-wizard-plate--ennemi {
+    position: absolute !important; top: max(8px, env(safe-area-inset-top, 0px)) !important;
+    bottom: auto !important; left: max(8px, env(safe-area-inset-left, 0px)) !important;
+    grid-area: auto !important; align-self: start;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-card-piles--opponent {
+    position: absolute !important; top: max(8px, env(safe-area-inset-top, 0px)) !important;
+    bottom: auto !important; left: clamp(150px, 17vw, 230px) !important;
+    right: auto !important; grid-area: auto !important; align-self: start;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-hidden-hand {
+    position: absolute !important; top: max(8px, env(safe-area-inset-top, 0px)) !important;
+    bottom: auto !important; left: 50% !important; right: auto !important;
+    grid-area: auto !important; transform: translateX(-50%) !important; z-index: 12;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-wizard-plate--joueur {
+    position: absolute !important; top: auto !important;
+    bottom: calc(var(--rpg-touch-hand) + 8px + env(safe-area-inset-bottom, 0px)) !important;
+    left: max(8px, env(safe-area-inset-left, 0px)) !important;
+    grid-area: auto !important; align-self: end;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-card-piles--player {
+    position: absolute !important; top: auto !important;
+    bottom: calc(var(--rpg-touch-hand) + 8px + env(safe-area-inset-bottom, 0px)) !important;
+    left: clamp(150px, 17vw, 230px) !important; right: auto !important;
+    grid-area: auto !important; align-self: end;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-hand-dock {
+    position: absolute !important; inset: auto 0 0 !important; display: block !important;
+    grid-area: auto !important; width: 100% !important;
+    height: var(--rpg-touch-hand) !important; min-height: var(--rpg-touch-hand) !important;
+    max-height: var(--rpg-touch-hand) !important;
+    padding: 0 0 env(safe-area-inset-bottom, 0px) !important; z-index: 42;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-turn-rail {
+    position: absolute !important;
+    top: max(52px, calc(env(safe-area-inset-top, 0px) + 48px)) !important;
+    right: max(8px, env(safe-area-inset-right, 0px)) !important;
+    bottom: calc(var(--rpg-touch-hand) + var(--rpg-controles-h, 48px) + 16px + env(safe-area-inset-bottom, 0px)) !important;
+    left: auto !important; width: var(--rpg-touch-controls) !important;
+    max-width: var(--rpg-touch-controls) !important; max-height: none !important;
+    overflow-y: auto; transform: none !important; z-index: 24;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-bottombar {
+    position: absolute !important; top: auto !important;
+    right: max(8px, env(safe-area-inset-right, 0px)) !important;
+    bottom: calc(var(--rpg-touch-hand) + 6px + env(safe-area-inset-bottom, 0px)) !important;
+    left: auto !important; display: flex !important;
+    width: var(--rpg-touch-controls) !important; max-width: var(--rpg-touch-controls) !important;
+    min-height: 44px; height: auto !important; grid-area: auto !important; z-index: 28;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-bottombar .rpg-console-log {
+    display: none !important;
+  }
+}
