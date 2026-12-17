@@ -18,8 +18,8 @@ import { JSDOM } from 'jsdom';
 import { dailyStories, dailyNewsListing, dailySeoEntries, editionDate, editionIsoDate } from '../src/news/daily/2026-10-18.js';
 import { dailyStories as cultureTechStories20261029, dailyNewsListing as cultureTechListing20261029, dailySeoEntries as cultureTechSeo20261029 } from '../src/news/daily/2026-10-29-cinema-tech.js';
 import { dailyStories as gamingStories20261029, dailyNewsListing as gamingListing20261029, dailySeoEntries as gamingSeo20261029, editionDate as gamingDate20261029 } from '../src/news/daily/2026-10-29-gaming.js';
-import { dailyStories as currentEditionStories, dailyNewsListing as currentEditionListing, dailySeoEntries as currentEditionSeoEntries, editionDate as currentEditionDate, editionIsoDate as currentEditionIsoDate } from '../src/news/daily/2026-12-16.js';
-import { dailyStories as previousEditionStories, dailySeoEntries as previousEditionSeoEntries, editionDate as previousEditionDate, editionIsoDate as previousEditionIsoDate } from '../src/news/daily/2026-12-15.js';
+import { dailyStories as currentEditionStories, dailyNewsListing as currentEditionListing, dailySeoEntries as currentEditionSeoEntries, editionDate as currentEditionDate, editionIsoDate as currentEditionIsoDate } from '../src/news/daily/2026-12-17.js';
+import { dailyStories as previousEditionStories, dailySeoEntries as previousEditionSeoEntries, editionDate as previousEditionDate, editionIsoDate as previousEditionIsoDate } from '../src/news/daily/2026-12-16.js';
 import { dailyStories as thirdEditionStories } from '../src/news/daily/2026-11-27.js';
 import { dailySeoEntries as generatedDailySeoEntries } from '../src/news/daily/seo-index.js';
 import { dailyStories as dailyStories20261011, dailyNewsListing as dailyNewsListing20261011, dailySeoEntries as dailySeoEntries20261011, editionDate as editionDate20261011, editionIsoDate as editionIsoDate20261011 } from '../src/news/daily/2026-10-11.js';
@@ -484,10 +484,10 @@ for (const [key, story] of Object.entries(gamingStories20261029)) {
   assert.equal(story.date, gamingDate20261029);
 }
 const home = pages.get('/').querySelector('.home-news-card');
-const featuredDuneStory = currentEditionStories['cinema/dune-part-three-sortie-internationale-16-decembre'];
-assert.ok(featuredDuneStory, 'Dune: Part Three figure dans l’édition actuelle');
-assert.equal(home.querySelector('.daily-news-copy').getAttribute('href'), '/news/cinema/dune-part-three-sortie-internationale-16-decembre');
-assert.equal(home.querySelector('img').getAttribute('src'), imageUrl(featuredDuneStory.poster || featuredDuneStory.thumbnail));
+const featuredTodayStory = currentEditionStories[Object.keys(currentEditionStories)[0]];
+assert.ok(featuredTodayStory, 'une actualité ouvre l’édition actuelle');
+assert.equal(home.querySelector('.daily-news-copy').getAttribute('href'), `/news/${Object.keys(currentEditionStories)[0]}`);
+assert.equal(home.querySelector('img').getAttribute('src'), imageUrl(featuredTodayStory.poster || featuredTodayStory.thumbnail));
 assert.ok(home.querySelector('.news-kicker').textContent.includes(currentEditionDate));
 
 // EN et AR conservent la date et les mêmes trois cartes au maximum.

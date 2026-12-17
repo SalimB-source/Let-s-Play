@@ -7,7 +7,7 @@ const officialVideoIds = new Set(Object.values(articleTrailers).flatMap(entry =>
 // Fail closed: a new publisher must be reviewed before its footer link is shown.
 // Never infer official status from article copy, a label, or a lookalike hostname.
 const officialDomains = [
-  'playstation.com', 'xbox.com', 'microsoft.com', 'nintendo.com',
+  'playstation.com', 'xbox.com', 'microsoft.com', 'nintendo.com', 'about.fb.com',
   'rockstargames.com', 'sony.com', 'apple.com', 'google.com', 'blog.google',
   'deepmind.google', 'openai.com', 'nvidia.com', 'netflix.com',
   'koeitecmoamerica.com', 'merlinentertainments.biz', 'minecraft.net',
@@ -148,6 +148,8 @@ export function officialSourceUrl(value) {
     // 14 décembre 2026. Page exacte, jamais la plateforme entière — les hubs
     // Steam hébergent aussi des billets d'éditeurs tiers.
     if (url.href === 'https://store.steampowered.com/news/app/1601580/view/672884264786725695') return url.href;
+    // Steam News’ own announcement of the winter sale and Steam Awards, checked for 17 December 2026.
+    if (url.href === 'https://store.steampowered.com/news/app/593110/view/685272339021037992') return url.href;
     // Moonjump’s official Steam listing, checked for the 16 December edition.
     if (url.href === 'https://store.steampowered.com/app/3091040/') return url.href;
     // Official Dune film site, exact publisher-controlled release calendar.
