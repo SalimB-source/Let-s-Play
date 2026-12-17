@@ -304,20 +304,58 @@ export function buildTipazaEdgeMasonry(width, height) {
  * Mer Méditerranée sous le socle de Tipaza. Le plan dépasse largement le
  * plateau pour rester visible autour de ses quatre côtés.
  */
+function buildTipazaOceanMask() {
+  const size = 256;
+  const data = new Uint8Array(size * size * 4);
+  // Une fenêtre centrale transparente conserve le terrain jouable.
+  // Le masque laisse l'eau recouvrir les bordures peintes, notamment le bas
+  // des colonnes, pour donner l'impression qu'elles plongent dans la mer.
+  const innerX = 0.88 / 1.5;
+  const innerY = 0.86 / 1.5;
+  for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
+    const nx = Math.abs((x + 0.5) / size * 2 - 1);
+    const ny = Math.abs((y + 0.5) / size * 2 - 1);
+    const edge = Math.max(nx / innerX, ny / innerY);
+    const alpha = smoothstep(1, 1.075, edge);
+    const offset = (y * size + x) * 4;
+    data[offset] = 255;
+    data[offset + 1] = Math.round(alpha * 255);
+    data[offset + 2] = 255;
+    data[offset + 3] = 255;
+  }
+  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 export function buildTipazaOcean(width, height) {
-  const geometry = new THREE.PlaneGeometry(width * 3.8, height * 3.8, 72, 72);
-  const material = new THREE.MeshStandardMaterial({
-    color: '#087f9d', roughness: 0.34, metalness: 0.12,
-    emissive: '#063d54', emissiveIntensity: 0.22,
+  // La nappe recouvre les marges de la peinture et déborde du plateau.
+  // Son masque central évite de recouvrir les dalles et les unités.
+  const geometry = new THREE.PlaneGeometry(width * 1.5, height * 1.5, 96, 96);
+  const material = new THREE.MeshPhysicalMaterial({
+    color: '#087f9d',
+    roughness: 0.2,
+    metalness: 0.08,
+    clearcoat: 0.82,
+    clearcoatRoughness: 0.16,
+    transparent: true,
+    opacity: 0.94,
+    alphaMap: buildTipazaOceanMask(),
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    emissive: '#063d54',
+    emissiveIntensity: 0.12,
   });
   const ocean = new THREE.Mesh(geometry, material);
   ocean.name = 'tipaza-mediterranean-ocean';
-  // Le plan d'eau affleure juste sous la table. Le socle le masque au centre,
-  // mais il reste visible autour du pourtour au lieu de disparaître sous la scène.
-  ocean.position.set(0, 0, -0.018);
+  // La surface passe au-dessus de la peinture périphérique pour immerger
+  // visuellement les bases des colonnes, sans toucher à la zone de combat.
+  ocean.position.set(0, 0, 0.012);
   ocean.userData.basePositions = geometry.attributes.position.array.slice();
   ocean.receiveShadow = true;
-  ocean.renderOrder = -2;
+  ocean.renderOrder = 1;
   return ocean;
 }
 
@@ -529,7 +567,7 @@ function softSprite() {
 
 /** Bruit **raccordable** (somme de sinus à fréquences entières) : défile sans couture. */
 export function tileableNoise(kind) {
-  const size = 128, data = new Uint8Array(size * size * 4);
+  const size = kind === 'nuages' ? 256 : 128, data = new Uint8Array(size * size * 4);
   const waves = kind === 'caustiques'
     ? [[3, 2, 0.4], [5, -4, 2.1], [-6, 3, 4.2], [8, 7, 1.3]]
     : [[1, 1, 0.3], [2, -1, 1.9], [3, 2, 4.4], [-1, 3, 2.6]];
@@ -551,6 +589,10 @@ export function tileableNoise(kind) {
         [0.39, 0.91, 0.14, 0.075, -0.4],
         [0.69, 0.91, 0.23, 0.105, 0.15],
         [0.96, 0.82, 0.1, 0.16, -0.55],
+        [0.28, 0.28, 0.075, 0.052, -0.8],
+        [0.61, 0.74, 0.085, 0.055, 0.35],
+        [0.87, 0.46, 0.07, 0.045, -0.6],
+        [0.43, 0.68, 0.06, 0.09, 0.9],
       ];
       let cloudMass = 0;
       for (const [cx, cy, rx, ry, angle] of clouds) {
@@ -561,9 +603,13 @@ export function tileableNoise(kind) {
         const px = (dx * ca - dy * sa) / rx;
         const py = (dx * sa + dy * ca) / ry;
         const radius = Math.hypot(px, py);
-        const lobes = 1 + 0.12 * Math.sin(Math.atan2(py, px) * 3 + cx * 17)
-          + 0.07 * Math.sin(Math.atan2(py, px) * 5 + cy * 21);
-        const mass = 1 - smoothstep(0.68, 1.28, radius / lobes);
+        const angleAround = Math.atan2(py, px);
+        const lobes = 1 + 0.2 * Math.sin(angleAround * 3 + cx * 17)
+          + 0.11 * Math.sin(angleAround * 5 + cy * 21)
+          + 0.055 * Math.sin(angleAround * 8 + cx * 31);
+        const warpedRadius = radius / lobes
+          + 0.035 * Math.sin(px * 4.2 + py * 2.7 + cx * 12);
+        const mass = 1 - smoothstep(0.52, 1.48, warpedRadius);
         cloudMass = Math.max(cloudMass, mass);
       }
       // Brume secondaire pour éviter des contours trop réguliers ou des ovales.
@@ -572,7 +618,9 @@ export function tileableNoise(kind) {
         + Math.sin(Math.PI * 2 * (-2 * u + 5 * v) + 2.4)
         + Math.sin(Math.PI * 2 * (6 * u - 3 * v) + 1.1)
       ) / 3;
-      value = smoothstep(0.12, 0.82, cloudMass * 0.82 + (wisps * 0.5 + 0.5) * 0.18);
+      // Transition très progressive : les ombres se fondent dans la pierre,
+      // avec des filaments et des contours irréguliers plutôt que des ovales nets.
+      value = smoothstep(0.08, 0.94, cloudMass * 0.78 + (wisps * 0.5 + 0.5) * 0.22);
     } else {
       let sum = 0;
       for (const [k, m, phase] of waves) sum += Math.sin(Math.PI * 2 * (k * u + m * v) + phase);
