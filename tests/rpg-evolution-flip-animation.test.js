@@ -9,7 +9,7 @@ import { cardArtEntite } from '../src/games/rpgCardArt.js';
 import { rpgTransitionEvolutionAnimee } from '../src/games/rpgEvolution.js';
 
 
-test('la montée affiche l’ancienne peinture au recto et la nouvelle au verso pendant le retournement', async () => {
+test('la montée avance vers le joueur, change d’illustration à plat puis revient', async () => {
   const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
   try {
     const { TableCard } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
@@ -18,6 +18,8 @@ test('la montée affiche l’ancienne peinture au recto et la nouvelle au verso 
     const artAvant = cardArtEntite(ancienneEntite);
     const artApres = cardArtEntite(nouvelleEntite);
     assert.notEqual(artAvant, artApres, 'Salem possède une peinture distincte au niveau 2');
+    assert.match(artAvant, /\.webp\?v=evolutions-4k-2026-12$/);
+    assert.match(artApres, /\.webp\?v=evolutions-4k-2026-12$/);
 
     const html = renderToStaticMarkup(React.createElement(TableCard, {
       entite: nouvelleEntite,
@@ -40,15 +42,16 @@ test('la montée affiche l’ancienne peinture au recto et la nouvelle au verso 
 
       const css = await readFile(new URL('../src/games/rpg-battle.css', import.meta.url), 'utf8');
       assert.match(css, /@keyframes rpg-evolution-levee[\s\S]*?translate: 0 -78px 180px/);
-      assert.match(css, /@keyframes rpg-evolution-rotation[\s\S]*?rotateY\(180deg\)/);
-      assert.match(css, /\.rpg-card__evolution-face--verso \{ transform: rotateY\(180deg\); \}/);
-      assert.match(css, /backdrop-filter: blur\(2\.2px\)/);
-      assert.match(css, /backface-visibility: hidden/);
-      assert.match(css, /\.rpg-card\.fx-evolution[\s\S]*?background: #09080a !important/);\n      assert.match(css, /\.rpg-card\.fx-evolution[\s\S]*?opacity: 1 !important/);
+      assert.match(css, /@keyframes rpg-evolution-face-ancienne[\s\S]*?opacity: 0/);
+      assert.match(css, /@keyframes rpg-evolution-face-nouvelle[\s\S]*?opacity: 1/);
+      assert.match(css, /translate: 0 -78px 180px/);
+      assert.match(css, /\.rpg-card__evolution-face--verso[\s\S]*?animation: rpg-evolution-face-nouvelle/);
+      assert.match(css, /\.rpg-card__evolution-face--recto[\s\S]*?animation: rpg-evolution-face-ancienne/);
+      assert.doesNotMatch(css, /rpg-evolution-rotation|rotateY\(180deg\)/);
+remove verso rotation assertion      assert.match(css, /backdrop-filter: blur\(2\.2px\)/);
+remove backface assertion      assert.match(css, /\.rpg-card\.fx-evolution[\s\S]*?background: #09080a !important/);\n      assert.match(css, /\.rpg-card\.fx-evolution[\s\S]*?opacity: 1 !important/);
       assert.match(css, /@keyframes rpg-evolution-plateau-impact/);
-      const rotation = css.match(/@keyframes rpg-evolution-rotation[\s\S]*?\n}/)?.[0] ?? '';
-      assert.doesNotMatch(rotation, /rotateZ\(/);
-      assert.doesNotMatch(css, /@keyframes rpg-evolution-retournement/);
+remove old rotation assertion      assert.doesNotMatch(css, /@keyframes rpg-evolution-retournement/);
       const page = await readFile(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
       assert.match(page, /autoriserEvolution && duel\.tour === 'joueur' && entite\.camp === 'joueur'/);
       assert.match(page, /champAvantFinDeTour, \[\], debutJournalDestructions, \[\], \[\], false, null, true/);
