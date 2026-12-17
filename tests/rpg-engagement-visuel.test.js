@@ -17,6 +17,7 @@ const lire = (chemin) => readFileSync(new URL(chemin, import.meta.url), 'utf8');
 const etats = lire('../src/games/rpg-etats-cartes.css');
 const battle = lire('../src/games/rpg-battle.css');
 const relief = lire('../src/games/rpg-relief-visuel.css');
+const reliefPc = lire('../src/games/rpg-duel-plateau-pc.css');
 const moba = lire('../src/games/rpg-moba.css');
 const page = lire('../src/games/RpgDuelPage.jsx');
 const sansCommentaires = (texte) => texte.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -30,13 +31,36 @@ test('la créature engagée se grise sur la table', () => {
     'une carte tombée garde son propre traitement');
 });
 
-test('le ciblage rallume la carte engagée', () => {
-  const regle = sansCommentaires(etats)
-    .match(/\.rpg-card:is\(\.is-attacked, \.is-action-effectuee\):is\(([^)]*)\) \{\s*filter: none;/);
-  assert.ok(regle, 'une règle rend ses couleurs à la carte engagée que la table désigne');
-  for (const etat of ['.is-ciblable', '.is-spell-target', '.is-coup-rapide-cible', '.is-selected', '.is-active']) {
-    assert.ok(regle[1].includes(etat), `${etat} rallume la carte`);
+test('le ciblage garde ses repères sans effacer le gris de l’engagement', () => {
+  const css = sansCommentaires(etats);
+  assert.doesNotMatch(css,
+    /\.rpg-card:is\(\.is-attacked, \.is-action-effectuee\):is\([\s\S]*?\)\s*\{\s*filter:\s*none/,
+    'aucun état de sélection ou de ciblage ne rend ses couleurs à une carte engagée');
+  const reglesCiblage = [...sansCommentaires(battle).matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+  for (const etat of ['.is-ciblable', '.is-spell-target', '.is-coup-rapide-cible']) {
+    const selecteurCarte = `.rpg-card${etat}`;
+    const regleAvecRepere = reglesCiblage.find(([, selecteurs, declarations]) =>
+      selecteurs.split(',').some((selecteur) => selecteur.trim().endsWith(selecteurCarte))
+      && /(?:outline|box-shadow)\s*:/.test(declarations));
+    assert.ok(regleAvecRepere, `${etat} garde son contour ou son halo de ciblage`);
   }
+});
+
+test('les ombres PC et la pulsation cyan ne remplacent pas le gris engagé', () => {
+  const pc = sansCommentaires(reliefPc);
+  assert.match(pc,
+    /\.card-row > \.rpg-card:not\([^)]*\.is-attacked[^)]*\.is-action-effectuee\)/,
+    'l’ombre PC au repos cède la priorité aux cartes engagées');
+  assert.match(pc,
+    /\.card-row > \.rpg-card:is\(:hover, :focus-visible\):not\([^)]*\.is-attacked[^)]*\.is-action-effectuee\)/,
+    'le survol PC ne rend pas ses couleurs à une carte engagée');
+  const css = sansCommentaires(battle);
+  assert.match(css,
+    /\.rpg-card:is\(\.is-attacked, \.is-action-effectuee\)\.is-ciblable\s*\{\s*animation-name: rpg-target-pulse-engage;/,
+    'la pulsation cyan conserve elle aussi le filtre gris');
+  assert.match(css,
+    /@keyframes rpg-target-pulse-engage[\s\S]*?from \{[^}]*filter: grayscale\(1\) brightness\(\.72\)[^}]*\}[\s\S]*?to \{[^}]*filter: grayscale\(1\) brightness\(\.84\)/,
+    'chaque image de la pulsation garde sa désaturation');
 });
 
 test('le gris de l’illustration reste réservé au mal d’invocation', () => {
@@ -55,12 +79,23 @@ test('le gris de l’illustration reste réservé au mal d’invocation', () => 
     'le terrain engagé garde son traitement : c’est le mana dépensé');
 });
 
-test('le MOBA grise aussi ses créatures engagées, malgré le bouton désactivé', () => {
-  assert.match(sansCommentaires(moba),
-    /\.moba \.moba__real-slot \.rpg-card\.moba__slot\.is-attacked:disabled,[\s\S]{0,120}filter: grayscale\(1\)/,
-    'la règle `:disabled` du slot ne rend pas ses couleurs à une créature engagée');
+test('le MOBA grise les créatures engagées et celles qui ont activé un effet', () => {
+  const mobaPage = lire('../src/games/RpgMobaBoard.jsx');
+  const regleGriseMoba = sansCommentaires(moba).match(
+    /\.moba :is\(([^)]*)\) \.moba__slot:is\(([^)]*)\):disabled,[\s\S]*?\{([^{}]*)\}/,
+  );
+  assert.ok(regleGriseMoba, 'la Conquête conserve une règle de gris aussi pour les cases désactivées');
+  for (const rendu of ['.moba__real-slot', '.moba__ghost-slot', '.moba__plain-slot']) {
+    assert.ok(regleGriseMoba[1].includes(rendu), `${rendu} reste couvert par le gris d’engagement`);
+  }
+  for (const etat of ['.is-attacked', '.is-action-effectuee']) {
+    assert.ok(regleGriseMoba[2].includes(etat), `${etat} déclenche le gris`);
+  }
+  assert.match(regleGriseMoba[3], /filter: grayscale\(1\)/);
+  assert.match(mobaPage, /entity\?\.attaquee \|\| entity\?\.aActiveEffetCeTour \|\| entity\?\.defensePreparee \? ' is-attacked is-action-effectuee' : ''/,
+    'la Conquête ajoute l’état dépensé pour une attaque, un effet ou une défense');
   assert.match(page, /\(entite\.attaquee \|\| entite\.aActiveEffetCeTour \|\| entite\.defensePreparee\) \? 'is-attacked is-action-effectuee' : ''/,
-    'la table du duel pose toujours la classe');
+    'la table du duel marque aussi les capacités consommées');
 });
 
 test('l’engagement ne penche pas la carte et ne touche pas au relief', () => {

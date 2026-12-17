@@ -7834,10 +7834,11 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   };
   const tableRef = useRef(null);
   const reagencementCreaturesEnAttenteRef = useRef(null);
-  // Le relevé avant action est pris avant que React ne retire la créature ;
-  // après le commit, seules les survivantes déplacées dans cette même rangée
-  // glissent vers leur place. Les décalages `left`/`top` n'empruntent pas les
-  // transforms ou les propriétés individuelles utilisées par les FX de cartes.
+  // Le relevé avant action sert de première image du FLIP. Après le commit,
+  // toute carte déjà présente qui a réellement changé de place (arrivée,
+  // départ, déplacement ou dépliage d'une pile) glisse vers sa nouvelle case.
+  // Les décalages `left`/`top` n'empruntent pas les transforms ni les propriétés
+  // individuelles utilisées par le survol et les cinématiques de combat.
   useLayoutEffect(() => {
     const attente = reagencementCreaturesEnAttenteRef.current;
     if (!attente) return;
@@ -7845,11 +7846,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     if (!tableRef.current || rpgAnimationsReduites(animReduite)) return;
 
     const positionsApres = positionsReagencementCreatures(tableRef.current);
-    const mouvements = deplacementsReagencementCreatures(
-      attente.avant,
-      positionsApres,
-      attente.idsMorts,
-    );
+    const mouvements = deplacementsReagencementCreatures(attente.avant, positionsApres);
     if (mouvements.length) {
       animerDeplacementsCreatures(mouvements, dureeAnimation(DUREE_REAGENCEMENT_CREATURE_MS));
     }
@@ -11207,6 +11204,12 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     if (avant && !avant.positionsReagencement) {
       try { avant.positionsReagencement = positionsAvantReagencement; } catch { /* instantané non extensible */ }
     }
+    if (positionsAvantReagencement?.size) {
+      const attente = reagencementCreaturesEnAttenteRef.current;
+      reagencementCreaturesEnAttenteRef.current = {
+        avant: attente?.avant ?? positionsAvantReagencement,
+      };
+    }
     const blessuresPourOrbe = blessuresOrbe ?? blessuresVisuelles(rpgBlessuresDepuis(duel,
       journalBlessuresRef.current.duel === duel ? journalBlessuresRef.current.position : 0), duel.combatAnimations, avant?.combatAnimationIds);
     if (!contactOrbe && impactOrbe.differer(
@@ -11360,16 +11363,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       }
     }
     const disparues = mouvementReduit ? [] : cartesDisparues;
-    const idsCreaturesDetruites = new Set(disparues
-      .filter((entite) => !entite.isTerrain)
-      .map((entite) => String(entite.entityId)));
-    if (idsCreaturesDetruites.size && positionsAvantReagencement?.size) {
-      const attente = reagencementCreaturesEnAttenteRef.current;
-      reagencementCreaturesEnAttenteRef.current = {
-        avant: attente?.avant ?? positionsAvantReagencement,
-        idsMorts: new Set([...(attente?.idsMorts ?? []), ...idsCreaturesDetruites]),
-      };
-    }
     // La roue de feu : seules les blessures **parues depuis la dernière action
     // animée** comptent. Une brûlure ancienne reste dans le journal, mais elle
     // ne rallume plus rien — sans quoi la moindre action de la créature (une
@@ -11682,7 +11675,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       const niveauEvolutionApres = Number(apres.niveauEvolution) || 1;
       // Une évolution est un vrai passage de niveau, jusqu'au niveau 3 inclus.
       // Une fois celui-ci atteint, les tours suivants ne rejouent plus la scène.
-      if (autoriserEvolution && entite.camp === 'joueur'
+      if (autoriserEvolution && duel.tour === 'joueur' && entite.camp === 'joueur'
         && rpgTransitionEvolutionAnimee(niveauEvolutionAvant, niveauEvolutionApres)) {
         evoluees.push({
           entityId: entite.entityId,

@@ -10,11 +10,9 @@
    regard : ce qui est gris ne fera plus rien ce tour-ci.
 
    Aucun clic n'est retiré pour autant : une créature engagée reste une cible
-   de sort et d'Attaque ciblée. Quand la table lui parle justement — appâtée
-   par un sort, visée par une Attaque ciblée, ou choisie —, la lueur reprend
-   ses couleurs : le ciblage est une information plus fraîche que
-   l'engagement, et deux signaux de sens contraires ne se disputent jamais la
-   même carte. */
+   de sort et d'Attaque ciblée. Le cyan du ciblage et le rouge de la cible
+   continuent de parler par leurs contours et leurs halos ; ils ne rétablissent
+   pas les couleurs de la carte et ne masquent pas l'information d'engagement. */
 .rpg-card.is-summoning-sick > .rpg-card__img,
 .moba__slot.has-creature.is-summoning-sick:not(.rpg-card) > img {
   filter: grayscale(1) brightness(.78);
@@ -64,10 +62,4 @@
 .rpg-card.is-attacked:not(.is-down),
 .rpg-card.is-action-effectuee:not(.is-down) {
   filter: grayscale(1) brightness(.72);
-}
-/* Le ciblage reprend la parole : la carte se rallume, la lueur cyan/orange
-   garde son sens le temps du choix. */
-.rpg-card:is(.is-attacked, .is-action-effectuee):is(.is-ciblable, .is-spell-target, .is-coup-rapide-cible,
-  .is-selected, .is-active) {
-  filter: none;
 }

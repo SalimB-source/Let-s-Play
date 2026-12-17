@@ -47,28 +47,45 @@ test('la mesure suit la carte réellement posée, même dans une prison ou une p
   }
 });
 
-test('seules les survivantes déplacées dans la rangée d’une créature morte sont retenues', () => {
+test('les survivantes déplacées après une disparition glissent vers leur nouvelle place', () => {
   const equipe = {};
-  const ennemi = {};
+  const ennemis = {};
   const bloc = (nom) => ({ nom });
   const avant = new Map([
-    ['morte', { rangee: equipe, element: bloc('morte'), left: 0, top: 0 }],
+    ['disparue', { rangee: equipe, element: bloc('disparue'), left: 0, top: 0 }],
     ['survivante-a', { rangee: equipe, element: bloc('a'), left: 100, top: 0 }],
     ['survivante-b', { rangee: equipe, element: bloc('b'), left: 200, top: 0 }],
-    ['ennemie', { rangee: ennemi, element: bloc('ennemie'), left: 220, top: 0 }],
+    ['ennemie', { rangee: ennemis, element: bloc('ennemie'), left: 220, top: 0 }],
   ]);
   const apres = new Map([
     ['survivante-a', { rangee: equipe, element: bloc('a-apres'), left: 0, top: 0 }],
     ['survivante-b', { rangee: equipe, element: bloc('b-apres'), left: 100, top: 0 }],
-    ['ennemie', { rangee: ennemi, element: bloc('ennemie-apres'), left: 100, top: 0 }],
-    ['nouvelle', { rangee: equipe, element: bloc('nouvelle'), left: 200, top: 0 }],
+    ['ennemie', { rangee: ennemis, element: bloc('ennemie-apres'), left: 220, top: 0 }],
   ]);
 
-  const mouvements = deplacementsReagencementCreatures(avant, apres, ['morte']);
+  const mouvements = deplacementsReagencementCreatures(avant, apres);
   assert.deepEqual(mouvements.map(({ dx, dy }) => [dx, dy]), [[100, 0], [100, 0]]);
   assert.deepEqual(mouvements.map(({ element }) => element.nom), ['a-apres', 'b-apres']);
-  assert.deepEqual(deplacementsReagencementCreatures(avant, apres, []), [], 'sans mort, aucun geste');
-  assert.deepEqual(deplacementsReagencementCreatures(avant, avant, ['morte']), [], 'une mort sans déplacement n’anime rien');
+  assert.deepEqual(deplacementsReagencementCreatures(avant, avant), [], 'sans changement de place, aucun geste');
+});
+
+test('l’arrivée d’une créature anime les voisines qui se décalent pour lui faire place', () => {
+  const equipe = {};
+  const bloc = (nom) => ({ nom });
+  const avant = new Map([
+    ['voisine-a', { rangee: equipe, element: bloc('a-avant'), left: 0, top: 0 }],
+    ['voisine-b', { rangee: equipe, element: bloc('b-avant'), left: 100, top: 0 }],
+  ]);
+  const apres = new Map([
+    ['voisine-a', { rangee: equipe, element: bloc('a-apres'), left: 100, top: 0 }],
+    ['voisine-b', { rangee: equipe, element: bloc('b-apres'), left: 200, top: 0 }],
+    ['arrivante', { rangee: equipe, element: bloc('arrivante'), left: 0, top: 0 }],
+  ]);
+
+  const mouvements = deplacementsReagencementCreatures(avant, apres);
+  assert.deepEqual(mouvements.map(({ dx, dy }) => [dx, dy]), [[-100, 0], [-100, 0]]);
+  assert.deepEqual(mouvements.map(({ element }) => element.nom), ['a-apres', 'b-apres'],
+    'la carte entrante garde sa cinématique d’arrivée, seules les voisines se déplacent');
 });
 
 test('l’animation utilise les décalages de position, sans toucher à transform ni aux FX individuels', () => {
@@ -103,16 +120,16 @@ test('l’animation utilise les décalages de position, sans toucher à transfor
     'sans Web Animations, le duel garde simplement son placement normal');
 });
 
-test('la page compare les positions avant/après la mort et respecte les réglages de mouvement', async () => {
+test('la page compare les positions avant/après chaque changement de disposition', async () => {
   const page = await lirePage();
   assert.match(page, /instantane\.positionsReagencement = positionsReagencementCreatures\(table\)/,
     'la rangée d’origine est mesurée dans l’instantané pris avant l’action');
   assert.match(page, /useLayoutEffect\(\(\) => \{\s*const attente = reagencementCreaturesEnAttenteRef\.current/,
     'la nouvelle position est mesurée après le commit React');
+  assert.match(page, /reagencementCreaturesEnAttenteRef\.current = \{\s*avant: attente\?\.avant \?\? positionsAvantReagencement,\s*\}/,
+    'le snapshot précède aussi bien les arrivées que les départs et les changements de pile');
   assert.match(page, /rpgAnimationsReduites\(animReduite\)/,
     'le geste est supprimé en mode réduit, y compris avec la préférence système');
   assert.match(page, /dureeAnimation\(DUREE_REAGENCEMENT_CREATURE_MS\)/,
     'la durée suit le réglage de vitesse du joueur');
-  assert.match(page, /const idsCreaturesDetruites = new Set\(disparues[\s\S]*?\.filter\(\(entite\) => !entite\.isTerrain\)/,
-    'seules les morts de créatures (pas la disparition des terrains) déclenchent le réagencement');
 });

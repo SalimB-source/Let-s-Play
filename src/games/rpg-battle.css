@@ -2839,6 +2839,16 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   box-shadow: 0 0 0 4px rgba(8, 24, 26, .9), 0 0 24px rgba(91, 240, 218, .72), 0 12px 28px rgba(0, 0, 0, .72);
   animation: rpg-target-pulse 1.2s ease-in-out infinite alternate;
 }
+/* La pulsation cyan habituelle éclaire la carte via `filter: brightness(...)`.
+   Quand elle est déjà engagée, garder la désaturation dans les deux images
+   clés afin que l'animation de ciblage ne lui rende pas ses couleurs. */
+.rpg-card:is(.is-attacked, .is-action-effectuee).is-ciblable {
+  animation-name: rpg-target-pulse-engage;
+}
+@keyframes rpg-target-pulse-engage {
+  from { filter: grayscale(1) brightness(.72); }
+  to { filter: grayscale(1) brightness(.84); }
+}
 
 .rpg-card.is-protege::after {
   content: '◇';

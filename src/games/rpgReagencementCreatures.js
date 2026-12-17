@@ -1,5 +1,6 @@
 /**
- * FLIP léger du champ après la mort d'une créature.
+ * FLIP léger des rangées quand leur contenu se réorganise (arrivée, départ,
+ * déplacement ou ouverture d'une pile).
  *
  * Les éléments animés sont les blocs réellement posés dans chaque rangée
  * (carte, prison ou pile), pas seulement le bouton `.rpg-card` : cela garde
@@ -55,30 +56,22 @@ export function positionsReagencementCreatures(table) {
 }
 
 /**
- * Calcule les déplacements des survivantes dans les rangées où une créature
- * a disparu. Les arrivées et les changements de rangée ne sont pas animés.
- * @param {Map} avant positions avant le retrait
- * @param {Map} apres positions après le retrait
- * @param {Iterable<string>} idsMorts identifiants des créatures détruites
+ * Calcule le retour en place des cartes déjà présentes qui ont changé de
+ * position dans leur rangée. La comparaison de géométrie couvre aussi bien
+ * l'insertion d'une nouvelle créature que le retrait d'une carte ou le
+ * dépliage d'une pile ; les arrivantes et les changements de rangée gardent
+ * leur propre cinématique.
+ * @param {Map} avant positions avant le changement de disposition
+ * @param {Map} apres positions après le changement de disposition
  */
-export function deplacementsReagencementCreatures(avant, apres, idsMorts) {
+export function deplacementsReagencementCreatures(avant, apres) {
   if (!(avant instanceof Map) || !(apres instanceof Map)) return [];
-
-  const rangeesAvecMort = new Set();
-  for (const id of idsMorts ?? []) {
-    const identifiant = String(id);
-    const position = avant.get(identifiant);
-    if (position && !apres.has(identifiant)) rangeesAvecMort.add(position.rangee);
-  }
-  if (!rangeesAvecMort.size) return [];
 
   const mouvements = [];
   const blocsDejaAjoutes = new Set();
   for (const [id, positionApres] of apres) {
     const positionAvant = avant.get(id);
-    if (!positionAvant
-      || positionAvant.rangee !== positionApres.rangee
-      || !rangeesAvecMort.has(positionApres.rangee)) continue;
+    if (!positionAvant || positionAvant.rangee !== positionApres.rangee) continue;
 
     const dx = positionAvant.left - positionApres.left;
     const dy = positionAvant.top - positionApres.top;
