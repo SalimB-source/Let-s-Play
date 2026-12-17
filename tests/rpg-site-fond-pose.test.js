@@ -76,13 +76,13 @@ test('structure et site légendaire ont des slots et des quotas séparés', () =
   assert.equal(site.ok, true, JSON.stringify(site));
   assert.equal(structure.entite.emplacement, null);
   assert.equal(site.entite.emplacement, null);
-  duel.joueur.main.push('epave-des-tributs-engloutis');
-  assert.equal(rpgJouerCreature(duel, 'joueur', 'epave-des-tributs-engloutis').raison, 'tour-insuffisant');
+  duel.joueur.main.push('observatoire-des-marees');
+  assert.equal(rpgJouerCreature(duel, 'joueur', 'observatoire-des-marees').raison, 'tour-insuffisant');
   duel.numeroTour += 1;
-  assert.equal(rpgJouerCreature(duel, 'joueur', 'epave-des-tributs-engloutis').raison, 'site-slot-occupe');
+  assert.equal(rpgJouerCreature(duel, 'joueur', 'observatoire-des-marees').raison, 'site-slot-occupe');
   assert.equal(rpgRemplacerSite(duel, 'joueur', site.entite.id).ok, true);
   assert.ok(duel.joueur.cimetiere.includes('forge-des-monnaies-ardentes'));
-  const nouveau = rpgJouerCreature(duel, 'joueur', 'epave-des-tributs-engloutis');
+  const nouveau = rpgJouerCreature(duel, 'joueur', 'observatoire-des-marees');
   assert.equal(nouveau.ok, true, JSON.stringify(nouveau));
 });
 
