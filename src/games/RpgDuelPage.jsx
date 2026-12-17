@@ -12222,19 +12222,15 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
    */
   const finaliserPoseCreature = (carteId, sacrificeIds = null, emplacement = null, retourDeck = null) => {
     const carte = cardById(carteId);
-    if (carte?.kind === 'site' && !modePvp && !duel.moba) {
+    let remplacerSiteId = null;
+    if (carte?.kind === 'site' && !duel.moba) {
       if (limiteTourSite(duel, carte, 'joueur')) { jouerSfx('erreur'); force(); return; }
       const precedent = duel.joueur.creatures.find((entite) => cardById(entite.carteId)?.kind === 'site'
         && Boolean(cardById(entite.carteId)?.structure) === Boolean(carte.structure));
       if (precedent) {
         const famille = carte.structure ? 'la structure' : 'le site légendaire';
         if (!window.confirm(`Remplacer ${famille} actuel(le) par « ${carte.name} » ? L'ancien monument rejoindra le cimetière.`)) return;
-        const remplacement = rpgRemplacerSite(duel, 'joueur', precedent.id);
-        if (!remplacement.ok) {
-          jouerSfx('erreur');
-          force();
-          return;
-        }
+        remplacerSiteId = precedent.id;
       }
     }
     // Le joueur a pu préférer l'invocation **normale** à l'Invocation spéciale :
@@ -12265,6 +12261,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       choixCoutInvocation,
       invocationNormale,
       emplacement: Number.isInteger(emplacement) ? emplacement : null,
+      remplacerSiteId,
     });
     if (modePvp && res.ok) {
       void envoyerIntentionPvp({
@@ -12276,6 +12273,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         choixCoutInvocation,
         invocationNormale,
         emplacement: Number.isInteger(emplacement) ? emplacement : null,
+        remplacerSiteId,
       });
     }
     if (res.ok && res.contre && res.parIA) {

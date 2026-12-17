@@ -5424,6 +5424,10 @@ export function rpgResoudreRenfortChoisi(duel, cote, index = null) {
     return { ok: true, sansCreature: true };
   }
   const carte = duelCardById(id);
+  if (siteHorsChamp && remplacerSiteId) {
+    const remplacement = rpgRemplacerSite(duel, cote, remplacerSiteId);
+    if (!remplacement.ok) return { ok: false, raison: 'site-slot-occupe' };
+  }
   const entite = creerEntiteCreature(carte, duel);
   if (!effet.reanimation || effet.renfortAscension) {
     entite.ready = true;
@@ -8993,7 +8997,7 @@ function choisirEffetReponseIA(duel, annonce, defenseur = 'sorcier') {
   return resultat?.ok ? resultat : null;
 }
 
-export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDifferee = false, sacrificeId = null, sacrificeIds = null, emplacement = null, attaquants = null, attendreReponseEffet = false, resoudreSoinSorcier = null, resoudreDegatsSorcier = null, onEntitePlacee = null, peutPlacerApresSacrifices = null, annoncerCreatureMoba = null, resoudreCreatureMoba = false, invocationSpecialeMoba = false, annonceContree = null, annonceCreatureMobaOrigine = null, choixCoutInvocation = null, choixCoutAuto = false, invocationNormale = false, retourIds = null, defausseIds = null } = {}) {
+export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDifferee = false, sacrificeId = null, sacrificeIds = null, emplacement = null, attaquants = null, attendreReponseEffet = false, resoudreSoinSorcier = null, resoudreDegatsSorcier = null, onEntitePlacee = null, peutPlacerApresSacrifices = null, annoncerCreatureMoba = null, resoudreCreatureMoba = false, invocationSpecialeMoba = false, annonceContree = null, annonceCreatureMobaOrigine = null, choixCoutInvocation = null, choixCoutAuto = false, invocationNormale = false, retourIds = null, defausseIds = null, remplacerSiteId = null } = {}) {
   if (duel?.renfortChoixEnAttente) return { ok: false, raison: 'renfort-en-attente' };
   const camp = duel[cote];
   if (!camp) return { ok: false, raison: 'camp' };
@@ -9044,8 +9048,11 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
   if (siteHorsChamp) {
     const precedent = camp.creatures.find((entite) => estSite(entite)
       && Boolean(duelCardById(entite.carteId)?.structure) === Boolean(carte.structure));
-    if (precedent && (cote !== 'sorcier' || !rpgRemplacerSite(duel, cote, precedent.id).ok)) {
-      return { ok: false, raison: 'site-slot-occupe' };
+    if (precedent) {
+      if (cote === 'sorcier' && duel.tour === cote) remplacerSiteId = precedent.id;
+      if (remplacerSiteId !== precedent.id || duel.tour !== cote) {
+        return { ok: false, raison: 'site-slot-occupe' };
+      }
     }
   }
   // L'ancienne limite est conservée comme interface de compatibilité.
