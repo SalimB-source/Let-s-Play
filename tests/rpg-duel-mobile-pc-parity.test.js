@@ -25,3 +25,13 @@ test('les réserves latérales en paysage sont compactes et séparées', () => {
   assert.match(zones, /\.rpg-ascension-placement--sorcier[\s\S]*?top: calc\(50% - 48px\)/);
   assert.match(zones, /\.rpg-ascension-placement--joueur[\s\S]*?top: calc\(50% \+ 12px\)/);
 });
+
+test('le HUD tactile paysage montre la main, les commandes et masque le journal et Ascension', () => {
+  const bloc = css.slice(css.indexOf('/* HUD du duel paysage tactile'));
+  assert.match(bloc, /\.card-table > \.rpg-combat-feed,\s*\.rpg-battle[^\n]+\.rpg-ascension-zone,[\s\S]*?display: none !important/);
+  assert.match(bloc, /\.card-table > \.rpg-wizard-plate--ennemi[\s\S]*?top: max\(56px/);
+  assert.match(bloc, /\.card-table > \.rpg-hidden-hand[\s\S]*?left: 50%/);
+  assert.match(bloc, /\.card-table > \.rpg-hand-dock[\s\S]*?height: var\(--rpg-touch-hand\)/);
+  assert.match(bloc, /\.card-table > \.rpg-turn-rail[\s\S]*?right: max\(8px/);
+  assert.match(bloc, /\.card-table > \.rpg-bottombar[\s\S]*?display: flex !important/);
+});
