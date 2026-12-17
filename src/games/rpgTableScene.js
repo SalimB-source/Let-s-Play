@@ -312,7 +312,7 @@ export function buildTipazaOcean(width, height) {
   });
   const ocean = new THREE.Mesh(geometry, material);
   ocean.name = 'tipaza-mediterranean-ocean';
-  ocean.position.set(0, 0, TABLE_BASE_Z - 0.105);
+  ocean.position.set(0, 0, TABLE_BASE_Z - TABLE_BASE_DEPTH / 2 - 0.045);
   ocean.userData.basePositions = geometry.attributes.position.array.slice();
   ocean.receiveShadow = true;
   ocean.renderOrder = -2;
