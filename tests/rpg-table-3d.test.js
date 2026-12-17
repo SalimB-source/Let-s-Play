@@ -38,8 +38,10 @@ test('Tipaza possède une nappe d’eau au-dessus des marges, avec le centre du 
   const bounds = new THREE.Box3().setFromObject(ocean);
   assert.ok(bounds.max.x > 7 && bounds.min.x < -7, 'la mer déborde largement sur les côtés');
   assert.ok(bounds.max.y > 4 && bounds.min.y < -4, 'la mer déborde au-delà des extrémités');
-  assert.ok(ocean.position.z > 0 && ocean.position.z < 0.03, 'la surface passe au-dessus de la peinture périphérique pour immerger les bases des piliers');
-  assert.equal(ocean.geometry.attributes.position.count, 97 * 97, 'la surface possède assez de subdivisions pour onduler');
+  assert.ok(ocean.position.z > 0.14, 'la surface passe au-dessus du rebord pour masquer la marge brune et immerger les bases des piliers');
+  assert.equal(ocean.geometry.attributes.position.count, 97 * 97, 'la surface conserve une géométrie régulière sans ondulation verticale parasite');
+  assert.ok(ocean.material.roughness <= 0.12 && ocean.material.metalness >= 0.2, 'la surface utilise un matériau poli pour refléter son environnement');
+  assert.equal(ocean.material.clearcoat, 1, 'le vernis donne des reflets nets à la surface');
   const mask = ocean.material.alphaMap.image.data;
   const size = ocean.material.alphaMap.image.width;
   const center = (Math.floor(size / 2) * size + Math.floor(size / 2)) * 4;
