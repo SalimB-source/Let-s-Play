@@ -14,7 +14,7 @@ import {
   writeRpgTable3dPref,
 } from '../src/games/rpgTableSceneThemes.js';
 import { existsSync, readFileSync } from 'node:fs';
-import { abyssTerrainHeightAt, buildAbyssTerrainGeometry, buildVikingTerrainGeometry, buildTableGeometry, buildTableBaseGeometry, buildTipazaEdgeMasonry, buildTipazaOcean, buildTipazaPavingGeometry, coverTransform, rimHeight, tableCameraPosition, tableObjectTransform, tileableNoise } from '../src/games/rpgTableScene.js';
+import { abyssTerrainHeightAt, buildAbyssTerrainGeometry, buildVikingTerrainGeometry, buildTableGeometry, buildTableBaseGeometry, buildTipazaEdgeMasonry, buildTipazaStoneTexture, buildTipazaOcean, buildTipazaPavingGeometry, coverTransform, rimHeight, tableCameraPosition, tableObjectTransform, tileableNoise } from '../src/games/rpgTableScene.js';
 import { RPG_TABLE_OBJECT_KINDS, createTableObject, disposeTableObject, updateTableObject } from '../src/games/rpgTableObjects.js';
 import { tablePlaqueFile } from '../src/games/rpgTableSceneThemes.js';
 
@@ -577,6 +577,26 @@ test('un objet reste collé à son emplacement peint, à toutes les tailles d\'�
   // Les objets de droite restent à droite.
   const bowl = { kind: 'bol', u: 0.9216, v: 0.8756, size: 0.097, angle: 0 };
   assert.ok(place(16 / 9, bowl).result.x > 0 && place(16 / 9, bowl).result.y < 0);
+});
+
+test('Tipaza applique une texture de calcaire usé aux pierres périphériques', () => {
+  const texture = buildTipazaStoneTexture(64);
+  const pixels = texture.image.data;
+  const tones = new Set();
+  for (let i = 0; i < pixels.length; i += 4) tones.add(pixels[i]);
+  assert.ok(tones.size > 35, 'le calcaire présente des variations de grain et de patine');
+  const masonry = buildTipazaEdgeMasonry(10, 6);
+  const stones = masonry.children.filter((child) => child.isMesh && child.geometry.type === 'BoxGeometry');
+  assert.ok(stones.length > 20, 'la maçonnerie comprend plusieurs blocs de pierre');
+  assert.ok(stones.every((stone) => stone.material.map && stone.material.bumpMap), 'chaque bloc reçoit une texture colorée et un relief de surface');
+  assert.ok(stones.every((stone) => stone.material.roughness >= 0.9), 'la pierre conserve un aspect minéral mat');
+  texture.dispose();
+  masonry.traverse((child) => {
+    if (child.isMesh) {
+      child.geometry.dispose();
+      child.material?.dispose();
+    }
+  });
 });
 
 test('Tipaza possède une maçonnerie 3D sur les quatre côtés du socle', () => {
