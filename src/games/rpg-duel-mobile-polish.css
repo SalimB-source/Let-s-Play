@@ -305,3 +305,56 @@
     bottom: auto !important;
   }
 }
+
+
+/* Calage final du paysage tactile : les deux groupes de sites restent
+   distincts, la main commence à gauche et le panneau d'actions est centré. */
+@media (orientation: landscape) and (pointer: coarse) {
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-sites-lateraux {
+    width: 40px !important;
+    gap: 3px !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-sites-lateraux--ennemi {
+    top: 3.5% !important;
+    bottom: auto !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-sites-lateraux--joueur {
+    top: auto !important;
+    bottom: 3.5% !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__slot {
+    gap: 2px !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__label {
+    font-size: 6px !important;
+    line-height: 1 !important;
+    letter-spacing: 0 !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__empty {
+    min-height: 34px !important;
+    aspect-ratio: .74 !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__slot > .rpg-card--site {
+    width: 100% !important;
+    min-width: 0 !important;
+    aspect-ratio: .74 !important;
+  }
+
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-hand-dock {
+    padding-left: clamp(125px, 15vw, 220px) !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-hand-dock .rpg-hand__card {
+    width: clamp(104px, 13vw, 150px) !important;
+    flex: 0 0 clamp(104px, 13vw, 150px) !important;
+  }
+
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-wizard-plate--joueur,
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-card-piles--player {
+    bottom: calc(var(--rpg-touch-hand) - 8px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-turn-rail,
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-bottombar {
+    transform: translateY(32px) !important;
+  }
+}
