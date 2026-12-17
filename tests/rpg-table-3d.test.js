@@ -33,6 +33,16 @@ test('Tipaza garde les colonnes et ruines périphériques sans pavage superposé
   geometry.dispose();
 });
 
+test('Tipaza conserve la peinture originale au centre et ne fait plus défiler les textures', () => {
+  const sceneSource = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
+  assert.match(sceneSource, /hasTipazaPaving \? buildTableGeometry\(width, height\)/,
+    'le centre utilise la géométrie plane qui conserve toute la peinture originale');
+  assert.match(sceneSource, /reliefTexture = new THREE\.CanvasTexture\(paintings\.relief\)/,
+    'le relief provient de la peinture d’origine et non d’un pavage procédural');
+  assert.match(sceneSource, /if \(overlay && !hasTipazaPaving\)/,
+    'les ombres nuageuses de Tipaza restent fixes et ne créent plus de bande mobile');
+});
+
 test('Tipaza possède une nappe d’eau au-dessus des marges, avec le centre du terrain dégagé', () => {
   const ocean = buildTipazaOcean(10, 6);
   const bounds = new THREE.Box3().setFromObject(ocean);
