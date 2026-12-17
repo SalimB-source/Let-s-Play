@@ -981,8 +981,9 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
               vec3 deep = vec3(0.018, 0.20, 0.25);
               vec3 shallow = vec3(0.08, 0.48, 0.53);
               vec3 color = mix(deep, shallow, clamp(shimmer, 0.0, 1.0));
-              float glint = pow(max(0.0, ripple), 12.0) * 0.16;
-              color += vec3(0.42, 0.72, 0.70) * glint;
+              // Reflets diffus uniquement : pas de liseré lumineux animé au bord inférieur.
+              float glint = pow(max(0.0, ripple), 5.0) * 0.025;
+              color += vec3(0.24, 0.42, 0.43) * glint;
               gl_FragColor = vec4(color, 1.0);
             }
           `,
