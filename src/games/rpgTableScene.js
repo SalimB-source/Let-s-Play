@@ -72,10 +72,6 @@ function pavingHash(x, y) {
 }
 
 /**
- * Pavage romain de Tipaza : des dalles irrégulières très peu épaisses.
- * Le centre garde une hauteur presque plane pour ne pas gêner les cartes.
- */
-/**
  * Pavage romain de Tipaza : chaque dalle est un véritable volume indépendant.
  * Les faces supérieures conservent les UV de la peinture globale du plateau.
  * Les joints restent ouverts et les hauteurs varient légèrement pour accrocher
@@ -119,7 +115,7 @@ export function buildTipazaPavingGeometry(width, height) {
         const worldY = centerY + localY;
         p.setZ(i, localZ + tileDepth / 2 + topZ);
         uv.setXY(i, worldX / width + 0.5, worldY / height + 0.5);
-        positions.push(p.getX(i), p.getY(i), p.getZ(i));
+        positions.push(worldX, worldY, p.getZ(i));
         normals.push(n.getX(i), n.getY(i), n.getZ(i));
         uvs.push(uv.getX(i), uv.getY(i));
       }
