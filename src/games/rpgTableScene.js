@@ -312,7 +312,9 @@ export function buildTipazaOcean(width, height) {
   });
   const ocean = new THREE.Mesh(geometry, material);
   ocean.name = 'tipaza-mediterranean-ocean';
-  ocean.position.set(0, 0, TABLE_BASE_Z - TABLE_BASE_DEPTH / 2 - 0.045);
+  // Le plan d'eau affleure juste sous la table. Le socle le masque au centre,
+  // mais il reste visible autour du pourtour au lieu de disparaître sous la scène.
+  ocean.position.set(0, 0, -0.018);
   ocean.userData.basePositions = geometry.attributes.position.array.slice();
   ocean.receiveShadow = true;
   ocean.renderOrder = -2;
@@ -979,7 +981,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     renderer.toneMapping = THREE.NoToneMapping;
     renderer.setClearColor(0x120b06, 1);
     sprite = softSprite();
-    if (theme.objets.length || (theme.reliefs?.length ?? 0) > 0 || hasTerrainRelief || hasVikingTerrain) {
+    if (theme.objets.length || (theme.reliefs?.length ?? 0) > 0 || hasTerrainRelief || hasVikingTerrain || hasTipazaPaving) {
       // Les objets et le relief des Abysses projettent leurs ombres.
       // Les objets posés reflètent aussi une pièce neutre (métaux, verre).
       renderer.shadowMap.enabled = true;
