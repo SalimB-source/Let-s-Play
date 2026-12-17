@@ -1225,12 +1225,11 @@
     0 10px 26px rgba(0, 0, 0, .6);
 }
 
-/* Effet activé (1/match) déjà déclenché : la peinture s'éteint, comme un sort
-   dépensé. Seule l'illustration grise — le cadre, les pierres d'effets et les
-   chiffres ATQ/DÉF restent lisibles, et le givre d'une créature gelée continue
-   de se voir par-dessus (`.rpg-card__frost`). On ne grise pas l'image si la
-   créature est encore prête à attaquer : l'activation est épuisée, mais la
-   carte reste jouable. */
+/* Effet activé en recharge : la peinture s'éteint, comme un sort dépensé.
+   Seule l'illustration grise — le cadre, les pierres d'effets et les chiffres
+   ATQ/DÉF restent lisibles, et le givre d'une créature gelée continue de se
+   voir par-dessus (`.rpg-card__frost`). On ne grise pas l'image si la créature
+   est encore prête à attaquer : l'activation recharge, mais la carte reste jouable. */
 .rpg-card.is-activation-epuisee:not(.is-pret) .rpg-card__img {
   filter: grayscale(.92) brightness(.6);
 }
@@ -5409,6 +5408,11 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 .rpg-hover-card-preview__weapon figcaption { display: grid; gap: 2px; min-width: 0; }
 .rpg-hover-card-preview__weapon strong { color: #f6ead5; font: 700 12px/1.2 Georgia, serif; overflow-wrap: anywhere; }
+.rpg-hover-card-preview__weapon .rpg-hover-card-preview__weapon-recharge {
+  display: block;
+  color: #cfc4ac;
+  font-weight: 700;
+}
 .rpg-hover-card-preview__weapon small {
   display: -webkit-box;
   -webkit-box-orient: vertical;

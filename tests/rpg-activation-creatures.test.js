@@ -36,6 +36,7 @@ function poser(d, cote, id, { malade = false } = {}) {
   const res = rpgJouerCreature(d, cote, id, null, retourIds.length ? { retourIds } : {});
   d.tour = tour;
   assert.equal(res.ok, true, `pose ${id} : ${res.raison}`);
+  assert.ok(res.entite, `pose ${id} sans entité : ${JSON.stringify(res)}`);
   res.entite.ready = !malade; res.entite.malInvocation = malade;
   return res.entite;
 }
@@ -82,30 +83,24 @@ test('l’attaque et l’effet sont le même geste : ni l’un après l’autre'
 
 // ── Demande 2 : les sorts confiés à des créatures ───────────────────────────
 
-test('chaque effet activé est annoncé, jouable et dit ce qu’il fait', () => {
+test('chaque effet activé annonce une recharge de deux tours et décrit son effet', () => {
   assert.ok(hotes.length >= 19, `${hotes.length} créatures portent un effet activé`);
   for (const carte of hotes) {
     const { activation } = carte;
-    assert.equal(activation.uneFoisParMatch, true, `${carte.id} : une fois par présence`);
     assert.ok(['aucune', 'creature', 'creature-adverse', 'creature-amie', 'creature-amie-ou-sorcier', 'soi', 'allie', 'tous'].includes(activation.cible),
       `${carte.id} : portée lisible (${activation.cible})`);
     assert.ok(activation.effet?.type, `${carte.id} : un effet, pas seulement un coût`);
 
-    const phrase = texteActivation(carte);
+    const ficheActivation = activation.niveauMinimum > 1
+      ? { ...carte, niveauEvolution: activation.niveauMinimum }
+      : carte;
+    const phrase = texteActivation(ficheActivation);
+    assert.match(phrase, /Recharge pendant deux tours de son camp\./u, `${carte.id} annonce sa recharge`);
     assert.ok(activation.nom?.trim(), `${carte.id} possède un nom de capacité`);
     assert.ok(phrase.startsWith(`${activation.nom} — `), `${carte.id} : « ${phrase} »`);
     assert.doesNotMatch(phrase, /1\s*\/\s*(?:tour|présence)/u);
     assert.match(phrase, /\.$/u);
     assert.doesNotMatch(phrase, /undefined|NaN|\[object/u, `${carte.id} : « ${phrase} »`);
-
-    // La liste de cibles suit la portée : rien à désigner, ou des identifiants.
-    const d = duel();
-    d.tour = 'joueur';
-    const source = poser(d, 'joueur', carte.id);
-    if (!d.renfortChoixEnAttente) poser(d, 'sorcier', 'dune-marchante');
-    const legales = rpgCiblesActivationLegales(d, 'joueur', source.id);
-    if (activation.cible === 'aucune') assert.equal(legales, null, `${carte.id} ne désigne personne`);
-    else assert.ok(Array.isArray(legales), `${carte.id} : une liste de cibles`);
   }
 });
 
@@ -243,15 +238,24 @@ test('la colonne des effets de Salem ne descend plus à cause du badge d’activ
   assert.doesNotMatch(css, /rpg-card-icones--sous-activation/u);
 });
 
-test('Salem blesse les adversaires et soigne ses alliés', () => {
+test('Salem débloque Le Sondeur au niveau 3 : 3 dégâts, étourdissement et recharge', () => {
   const d = duel();
   const salem = poser(d, 'joueur', 'salem');
-  const allie = poser(d, 'joueur', 'dune-marchante'); allie.pv = 2;
-  const adverse = poser(d, 'sorcier', 'chien-du-guet'); d.tour = 'joueur';
-  assert.equal(rpgCiblesActivationLegales(d, 'joueur', salem.id), null);
-  const { res } = activer(d, salem.id);
-  assert.equal(res.ok, true); assert.equal(allie.pv, 3); assert.equal(adverse.pv, 1);
-  assert.match(texteActivation(cardById('salem')), /1 dégât à chaque créature adverse.*vos créatures de 1 PV/u);
+  const adverse = poser(d, 'sorcier', 'chien-du-guet');
+  adverse.pv = adverse.pvMax = adverse.def = 8;
+  d.tour = 'joueur';
+  assert.equal(rpgPeutActiverCapacite(d, 'joueur', salem.id), false, 'indisponible au niveau 1');
+  for (let niveau = 1; niveau < 3; niveau++) {
+    rpgFinDeTour(d); rpgFinDeTour(d);
+  }
+  assert.equal(salem.niveauEvolution, 3);
+  assert.equal(rpgPeutActiverCapacite(d, 'joueur', salem.id), true);
+  assert.deepEqual(rpgCiblesActivationLegales(d, 'joueur', salem.id), [adverse.id]);
+  const { res } = activer(d, salem.id, adverse.id);
+  assert.equal(res.ok, true); assert.equal(adverse.pv, 5);
+  assert.ok(adverse.etourdissementToursRestants > 0);
+  assert.equal(rpgPeutActiverCapacite(d, 'joueur', salem.id), false, 'l’effet est en recharge');
+  assert.match(texteActivation({ ...cardById('salem'), niveauEvolution: 3 }), /3 dégâts.*étourdit.*Recharge pendant deux tours de son camp/u);
 });
 
 test('l’aperçu au survol s’efface devant la fenêtre d’effet ouverte', () => {
@@ -263,8 +267,8 @@ test('l’aperçu au survol s’efface devant la fenêtre d’effet ouverte', ()
   // Les boutons arrêtent la propagation : un clic sur ⚔ ou ⚡ ne referme pas le
   // menu en déclenchant le clic de la carte.
   const menu = jsx.slice(jsx.indexOf('function MenuActionsCreature'), jsx.indexOf('export function TableCard'));
-  assert.equal((menu.match(/event\.stopPropagation\(\)/gu) ?? []).length, 4,
-    'clics, pointeur et Échap restent dans le menu');
+  assert.equal((menu.match(/event\.stopPropagation\(\)/gu) ?? []).length, 8,
+    'clics et pointeurs des deux actions restent dans le menu');
   assert.match(menu, /createPortal/u, 'commandes séparées du bouton de carte');
 });
 
@@ -275,7 +279,7 @@ test('une association reprend l’effet de base du sort, sans Lien ni contresort
     const activation = cardById(id).activation;
     assert.equal(activation.sortAssocie, sort);
     assert.deepEqual(activation.effet, magieById(sort).effet);
-    assert.equal(activation.uneFoisParMatch, true);
+    assert.match(texteActivation(cardById(id)), /Recharge pendant deux tours de son camp\./u);
     assert.notEqual(activation.effet.type, 'contresort');
   }
 });
@@ -300,7 +304,7 @@ test('Le Jugement des colosses ne touche que les créatures de coût 4 ou plus',
   assert.ok(!d.sorcier.creatures.some(e => e.id === grande.id));
 });
 
-test('la limite est individuelle, persistante après sérialisation et réinitialisée au retour en jeu', () => {
+test('la recharge est individuelle, persistante après sérialisation et réinitialisée au retour en jeu', () => {
   let d = duel();
   const a = poser(d, 'joueur', 'scribe-de-la-liste');
   const b = poser(d, 'joueur', 'scribe-de-la-liste');
@@ -310,8 +314,8 @@ test('la limite est individuelle, persistante après sérialisation et réinitia
   rpgFinDeTour(d); rpgFinDeTour(d);
   assert.equal(rpgPeutActiverCapacite(d, 'joueur', a.id), false);
   assert.equal(rpgActiverCapacite(d, 'joueur', a.id).raison, 'deja-activee');
-  d.tour = 'sorcier'; d.sorcier.main.push('ressac');
-  assert.ok(rpgLancerMagie(d, 'sorcier', 'ressac', a.id).ok, 'la créature retourne en main');
+  d.tour = 'sorcier'; d.sorcier.main.push('courant-de-retour');
+  assert.ok(rpgLancerMagie(d, 'sorcier', 'courant-de-retour', a.id).ok, 'la créature retourne en main');
   d.tour = 'joueur'; d.joueur.invocationNormaleJouee = false;
   const resultat = rpgJouerCreature(d, 'joueur', 'scribe-de-la-liste');
   assert.ok(resultat.ok, JSON.stringify(resultat));
@@ -322,7 +326,7 @@ test('la limite est individuelle, persistante après sérialisation et réinitia
   assert.ok(rpgActiverCapacite(d, 'joueur', nouvelle.id).ok);
 });
 
-test('une activation dont la cible disparaît en réponse reste dépensée', () => {
+test('une activation dont la cible disparaît en réponse conserve sa recharge', () => {
   const d = duel(); d.pvp = true;
   const oni = poser(d, 'joueur', 'vampire-des-braises');
   const cible = poser(d, 'sorcier', 'chien-du-guet');

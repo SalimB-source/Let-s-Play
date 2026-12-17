@@ -192,7 +192,7 @@ function activerFaille(d, side, n, index, options = {}) {
 }
 for (const moba of [false, true]) for (const side of ['joueur', 'sorcier']) {
  const titre = `${moba ? 'Conquête' : 'Duel'} ${side} Entaille`;
- test(`${titre} : choix de case, téléportation et dégâts ATQ, une fois par présence et sans riposte normale`, () => {
+ test(`${titre} : choix de case, téléportation et dégâts ATQ, puis recharge deux tours`, () => {
   const d = partie(moba), n = capitaine(d, side), adv = autre(side);
   const v = poser(d, adv, 'demolisseur-des-reliques', 1);
   d.tour = side; n.atk += 1;

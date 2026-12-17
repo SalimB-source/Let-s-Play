@@ -89,7 +89,7 @@ for (const moba of [false, true]) for (const [random, rate] of [[.079, true], [.
 }
 
 for (const id of ['mousse-des-galiotes', 'ibis-des-comptes']) for (const moba of [false, true]) {
-  test(`${moba ? 'Conquête' : 'Duel'} : ${id} gagne une pièce par activation et une seule par présence`, () => {
+  test(`${moba ? 'Conquête' : 'Duel'} : ${id} gagne une pièce, puis recharge deux tours`, () => {
     const d = partie(moba); const c = poser(d, 'joueur', id);
     // L'arrivée de l'Ibis peut ouvrir une défausse : elle doit être résolue.
     while (d.defausseEnAttente?.restant && d.joueur.main.length) rpgDefausserCarte(d, 'joueur', 0);
@@ -112,7 +112,7 @@ for (const id of ['mousse-des-galiotes', 'ibis-des-comptes']) for (const moba of
   });
 }
 
-for (const cote of ['joueur', 'sorcier']) test(`PvP ${cote} : l’intention d’activation donne une pièce une fois par présence`, () => {
+for (const cote of ['joueur', 'sorcier']) test(`PvP ${cote} : l’intention d’activation donne une pièce puis démarre la recharge`, () => {
   const d = partie(); const c = poser(d, cote, 'mousse-des-galiotes');
   rpgFinDeTour(d); rpgFinDeTour(d);
   const avant = d[cote].or;

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cardById, cardHasPrintedType } from '../src/games/rpgCards.js';
+import { texteActivation } from '../src/games/rpgActivationTexte.js';
 import * as e from '../src/games/rpgDuel.js';
 import * as solo from '../src/games/rpgCombatIndividuelClassique.js';
 import * as m from '../src/games/rpgMobaLocal.js';
@@ -43,11 +44,11 @@ function resoudreEffet(p) {
   return p.moba ? m.rpgMobaPasserEffetCreature(p.d, p.adv) : e.rpgResoudreEffetCreatureEnAttente(p.d, p.adv);
 }
 
-test('catalogue : Chasseur Sable 3/4 coût 4, défi une fois par présence', () => {
+test('catalogue : Chasseur Sable 3/4 coût 4, défi avec recharge de deux tours', () => {
   const c = cardById(ID);
   assert.deepEqual([c.element, c.cost, c.atk, c.def], ['sable', 4, 3, 4]);
   assert.ok(cardHasPrintedType(c, 'Chasseur'));
-  assert.equal(c.activation.uneFoisParMatch, true);
+  assert.match(texteActivation(c), /Recharge pendant deux tours de son camp\./);
   assert.deepEqual(c.croissanceSurvieCombat, { atk: 1, def: 1 });
 });
 for (const moba of [false, true]) for (const side of ['joueur', 'sorcier']) {
@@ -69,7 +70,9 @@ for (const moba of [false, true]) for (const side of ['joueur', 'sorcier']) {
     assert.deepEqual([p.chasseur.atk, p.chasseur.pv, p.chasseur.pvMax], [4, 4, 5]);
     assert.equal(p.cible.pv, 17);
     e.rpgFinDeTour(p.d); e.rpgFinDeTour(p.d);
-    assert.equal(activer(p).ok, false, 'une fois par présence, même au tour suivant');
+    assert.equal(activer(p).ok, false, 'reste en recharge au premier tour revenu');
+    e.rpgFinDeTour(p.d); e.rpgFinDeTour(p.d);
+    assert.ok(activer(p).ok, 'redevient disponible au début du deuxième tour revenu');
   });
   test(`${mode} : un combat fatal ne sauve pas le Chasseur`, () => {
     const p = partie(moba, side); p.cible.atk = 4;

@@ -17,6 +17,7 @@ import { rpgEstEffetReponse } from './rpgEffetReponse.js';
 import { cardById, cardCost } from './rpgCards.js';
 import { rpgSouffreMalInvocation, rpgActivationAttendProchainTour } from './rpgStatutsCreature.js';
 import { estDefenseur } from './rpgDefenseur.js';
+import { rpgActivationRechargeRestante } from './rpgActivationRecharge.js';
 
 /**
  * Présente la main par coût croissant, de gauche à droite, avec ou sans piles.
@@ -109,7 +110,9 @@ export function rpgEtatVisuelPile(entite) {
 export function rpgSignaturePile(entite) {
   // Deux éclairs différents ne doivent jamais se cacher dans la même pile.
   const activation = cardById(entite.carteId)?.activation
-    ? (entite.activationUtiliseeMatch || entite.activationUtiliseeCeTour ? 'epuisee' : !rpgEstEffetReponse(cardById(entite.carteId)) && rpgActivationAttendProchainTour(entite) ? 'attente' : 'prete')
+    ? (rpgActivationRechargeRestante(entite) > 0
+      ? `recharge-${rpgActivationRechargeRestante(entite)}`
+      : !rpgEstEffetReponse(cardById(entite.carteId)) && rpgActivationAttendProchainTour(entite) ? 'attente' : 'prete')
     : 'sans-activation';
   return `${entite.carteId}:${entite.niveauEvolution ?? 1}:${rpgEtatVisuelPile(entite)}:${estDefenseur(entite) ? 'defenseur' : 'normal'}:${entite.envol ? 'envol' : 'sol'}:${activation}`;
 }

@@ -84,7 +84,7 @@ for(const moba of [false,true]) for(const side of ['joueur','sorcier']) {
   const e=saved[side].creatures.find(e=>e.id===n.id);assert.deepEqual([e.niveauEvolution,e.atk,e.pv,e.pvMax],[3,7,5,6]);
   if(moba) assert.ok(rpgMobaPlacementCoherent(saved));
  });
- test(`${titre} : Défi bloqué N1/N2, bonus +2/+2 et combat au N3, une fois par présence`,()=>{
+ test(`${titre} : Défi bloqué N1/N2, bonus +2/+2 et recharge du combat au N3`,()=>{
   const d=partie(moba),n=poser(d,side),ennemi=poser(d,autre(side),'chien-du-guet');
   ennemi.atk=1;ennemi.pv=ennemi.def=ennemi.pvMax=10;d.tour=side;
   assert.equal(activer(d,side,n,ennemi).ok,false);

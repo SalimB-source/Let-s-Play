@@ -34,16 +34,20 @@ function frapper(d, side, a, c) {
 }
 for (const moba of [false,true]) {
  const mode=moba?'Conquête':'Duel';
- test(`${mode} : arme activée une seule fois par présence et flash de la carte`,()=>{
+ test(`${mode} : le marteau recharge deux tours et conserve son flash`,()=>{
   const d=partie(moba), cible=poser(d,'sorcier','chien-du-guet'), p=poser(d,'joueur','guetteuse-des-marees');
   cible.pv=cible.pvMax=cible.def=20; cible.esquive=false; cible.bouclier=0;
   equiper(d,'joueur',p,'marteau-du-tonnerre');
   const f=d.flashCarteSeq??0;
-  const r=moba?rpgMobaActiverArme(d,'joueur',p.id,cible.id):rpgActiverArme(d,'joueur',p.id,{cibleId:cible.id});
+  const activer=()=>moba?rpgMobaActiverArme(d,'joueur',p.id,cible.id):rpgActiverArme(d,'joueur',p.id,{cibleId:cible.id});
+  const r=activer();
   assert.ok(r.ok,JSON.stringify(r)); assert.ok(d.flashCartes.some(x=>x.id>f&&x.carteId==='marteau-du-tonnerre'&&rpgFlashCarteAffichable(x)));
   assert.equal(rpgPeutActiverArme(d,'joueur',p.id),false);
-  d.numeroTour+=2; assert.equal(rpgActiverArme(d,'joueur',p.id,{cibleId:cible.id}).raison,'deja-activee');
-  equiper(d,'joueur',p,'marteau-du-tonnerre'); assert.equal(rpgPeutActiverArme(d,'joueur',p.id),false);
+  rpgFinDeTour(d); rpgFinDeTour(d);
+  assert.equal(rpgPeutActiverArme(d,'joueur',p.id),false,'reste en recharge au premier tour revenu');
+  rpgFinDeTour(d); rpgFinDeTour(d);
+  assert.equal(rpgPeutActiverArme(d,'joueur',p.id),true,'disponible au deuxième tour revenu');
+  assert.ok(activer().ok); assert.equal(cible.pv,14);
  });
  test(`${mode} : lance de lune protège et ne rate pas même sur un porteur à distance`,()=>{
   const d=partie(moba), c=poser(d,'sorcier','chien-du-guet'), p=poser(d,'joueur','guetteuse-des-marees');
@@ -112,16 +116,19 @@ test('destruction alliée et mort sans source ne distribuent pas la prime hostil
  }
 });
 
-test('les descriptions et la vue PvP conservent la limite et le flash', async ()=>{
+test('les descriptions et la vue PvP conservent la recharge et le flash', async ()=>{
  const { texteActivation } = await import('../src/games/rpgActivationTexte.js');
  const { rpgPvpVue } = await import('../src/games/rpgPvp.js');
- assert.match(texteActivation(cardById('marteau-du-tonnerre')), /Une fois par créature/);
+ assert.match(texteActivation(cardById('marteau-du-tonnerre')), /Recharge pendant deux tours de son camp/);
  const d=partie(), cible=poser(d,'sorcier','chien-du-guet'), p=poser(d,'joueur','guetteuse-des-marees');
  cible.pv=cible.pvMax=cible.def=20; cible.bouclier=0;cible.esquive=false;
  equiper(d,'joueur',p,'marteau-du-tonnerre');
  assert.ok(rpgActiverArme(d,'joueur',p.id,{cibleId:cible.id}).ok);
  const vue=rpgPvpVue(d,'joueur');
- assert.equal(vue.joueur.creatures.find(e=>e.id===p.id).activationArmeUtilisee,true);
+ const vuePorteur=vue.joueur.creatures.find(e=>e.id===p.id);
+ assert.equal(vuePorteur.activationArmeUtilisee,true);
+ assert.equal(vuePorteur.activationArmeRechargeToursRestants,2);
+ assert.equal(vuePorteur.arme.activationRechargeToursRestants,2);
  assert.ok(vue.flashCartes.some(e=>e.carteId==='marteau-du-tonnerre'&&e.type==='activation'));
 });
 

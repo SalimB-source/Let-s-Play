@@ -136,7 +136,7 @@ export const RPG_TENEBRES_CREATURES = [
   }),
   carte({
     id: 'momie-de-lin',
-    activation: { nom: 'Étreinte de lin', cible: 'aucune', uneFoisParMatch: true, effet: { type: 'etourdissement', cible: 'creatures-adverses', zoneAttaqueSource: true, porteeMelee: true, exclutSites: true } },
+    activation: { nom: 'Étreinte de lin', cible: 'aucune', effet: { type: 'etourdissement', cible: 'creatures-adverses', zoneAttaqueSource: true, porteeMelee: true, exclutSites: true } },
     name: 'Momie de lin',
     cost: 3,
     atk: 2,
@@ -160,13 +160,13 @@ export const RPG_TENEBRES_CREATURES = [
     arrivee: { type: 'pioche-defausse', pioche: 1, defausse: 1 },
     activation: { nom: 'Compte du temple', cible: 'aucune', effet: { type: 'gain-or', amount: 1 } },
     typeLine: 'Créature — Oiseau · Ibis',
-    text: 'Envol — Ne peut être bloqué que par une créature avec Envol. Tribut 1 — Quand il frappe directement le sorcier adverse, il gagne +1/+0 pour cette frappe. Quand il le touche, il perd 1 PV et vous en gagnez 1. Quand Ibis des comptes arrive : piochez une carte puis défaussez une carte. Activation (une fois par présence) : gagnez une pièce d’or.',
+    text: 'Envol — Ne peut être bloqué que par une créature avec Envol. Tribut 1 — Quand il frappe directement le sorcier adverse, il gagne +1/+0 pour cette frappe. Quand il le touche, il perd 1 PV et vous en gagnez 1. Quand Ibis des comptes arrive : piochez une carte puis défaussez une carte. Activation : gagnez une pièce d’or. Recharge pendant deux tours de son camp après utilisation.',
     flavor: 'Il compte les feuillets comme on compte les jours : sans jamais en garder.',
   }),
   carte({
     id: 'celle-qui-pese',
-    // Effet activé (1/match) — Le Poids : le cœur pèse une fois par match.
-    activation: { nom: 'Le Poids', cible: 'aucune', uneFoisParMatch: true, effet: { type: 'transfert', amount: 1 } },
+    // Effet activé : Le Poids se recharge pendant deux tours après utilisation.
+    activation: { nom: 'Le Poids', cible: 'aucune', effet: { type: 'transfert', amount: 1 } },
     name: 'Celle qui pèse',
     cost: 4,
     atk: 3,
@@ -191,7 +191,7 @@ export const RPG_TENEBRES_CREATURES = [
   }),
   carte({
     id: 'celui-qui-juge',
-    activation: { nom: 'Le Jugement des colosses', cible: 'creature', uneFoisParMatch: true, sortAssocie: 'le-jugement-des-colosses', effet: { type: 'destruction-cible', cible: 'creature', coutMin: 4 } },
+    activation: { nom: 'Le Jugement des colosses', cible: 'creature', sortAssocie: 'le-jugement-des-colosses', effet: { type: 'destruction-cible', cible: 'creature', coutMin: 4 } },
     name: 'Celui qui juge',
     cost: 6,
     atk: 3,
@@ -242,8 +242,8 @@ export const RPG_TENEBRES_CREATURES = [
   }),
   carte({
     id: 'lecteur-du-dernier-nom', distance: true, name: 'Lecteur du dernier nom',
-    // Effet activé (1/match) — le Nom effacé : une carte de la main adverse part au cimetière.
-    activation: { nom: 'Nom effacé', cible: 'aucune', uneFoisParMatch: true, sortAssocie: 'nom-efface', effet: { type: 'defausse-adverse' } },
+    // Effet activé — Nom effacé : une carte de la main adverse part au cimetière, puis deux tours de recharge.
+    activation: { nom: 'Nom effacé', cible: 'aucune', sortAssocie: 'nom-efface', effet: { type: 'defausse-adverse' } },
     cost: 5, atk: 3, def: 4, rarity: 'rare',
     arrivee: { type: 'pioche-defausse', pioche: 2, defausse: 1 },
     typeLine: 'Créature — Humain · Scribe',
@@ -262,7 +262,7 @@ export const RPG_TENEBRES_CREATURES = [
   // ── Les grandes figures d’Égypte : nommées par leur attribut, jamais « dieux » ──
   carte({
     id: 'passeur-au-masque-de-chacal',
-    activation: { nom: 'La Grande Pesée', cible: 'aucune', uneFoisParMatch: true, sortAssocie: 'la-grande-pesee', prixPv: 1, effet: { type: 'transfert', amount: 3, pioche: 2 } },
+    activation: { nom: 'La Grande Pesée', cible: 'aucune', sortAssocie: 'la-grande-pesee', prixPv: 1, effet: { type: 'transfert', amount: 3, pioche: 2 } },
     name: 'Le Passeur au masque de chacal',
     element: 'tenebres',
     cost: 6,
@@ -291,7 +291,7 @@ export const RPG_TENEBRES_CREATURES = [
   }),
   carte({
     id: 'faucon-du-zenith', distance: true,
-    activation: { nom: 'Tempête de sable', cible: 'aucune', uneFoisParMatch: true, sortAssocie: 'tempete-de-sable', effet: { type: 'degats', amount: 3, cible: 'toutes-creatures' } },
+    activation: { nom: 'Tempête de sable', cible: 'aucune', sortAssocie: 'tempete-de-sable', effet: { type: 'degats', amount: 3, cible: 'toutes-creatures' } },
     name: 'Le Faucon du zénith',
     element: 'sable',
     cost: 5,
@@ -317,7 +317,7 @@ export const RPG_TENEBRES_CREATURES = [
 
     coupCritique: { chance: 0.08, fois: 2 },
     bouclierInitial: true,
-    activation: { nom: 'Souffle de la Lionne', cible: 'creature', uneFoisParMatch: true, effet: { type: 'degats', amount: 4, cible: 'creature', adversaireSeulement: true } },
+    activation: { nom: 'Souffle de la Lionne', cible: 'creature', effet: { type: 'degats', amount: 4, cible: 'creature', adversaireSeulement: true } },
     typeLine: 'Créature légendaire — Lionne solaire',
     text: 'Rapidité. Bouclier — Le premier effet de créature adverse qui l’atteint est bloqué, puis son bouclier tombe. Coup critique — En combat, 8 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
     flavor: 'Quand le disque rouge descend sur les colonnes, même les pierres demandent grâce.',
@@ -325,7 +325,7 @@ export const RPG_TENEBRES_CREATURES = [
   carte({
     id: 'dame-aux-ailes-d-or', distance: true,
     name: 'La Dame aux ailes d’or',
-    activation: { nom: 'Ailes bienfaisantes', cible: 'creature-amie-ou-sorcier', uneFoisParMatch: true, effet: { type: 'soin-creatures', amount: 2, cible: 'creature-amie', ouSorcier: true } },
+    activation: { nom: 'Ailes bienfaisantes', cible: 'creature-amie-ou-sorcier', effet: { type: 'soin-creatures', amount: 2, cible: 'creature-amie', ouSorcier: true } },
     element: 'sable',
     cost: 5,
     atk: 3,
@@ -341,7 +341,7 @@ export const RPG_TENEBRES_CREATURES = [
   }),
   carte({
     id: 'seigneur-des-machoires', rapidite: true,
-    activation: { nom: 'Lame de mer', cible: 'creature', uneFoisParMatch: true, sortAssocie: 'lame-de-mer', effet: { type: 'debuff', atk: -3, def: -3, cible: 'creature', exilEnMourant: true } },
+    activation: { nom: 'Lame de mer', cible: 'creature', sortAssocie: 'lame-de-mer', effet: { type: 'debuff', atk: -3, def: -3, cible: 'creature', exilEnMourant: true } },
     name: 'Le Seigneur des mâchoires',
     element: 'eau',
     cost: 6,

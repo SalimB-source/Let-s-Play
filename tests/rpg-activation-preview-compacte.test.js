@@ -16,6 +16,8 @@ test('les previews gardent une ligne courte et ouvrent les règles complètes au
     const { HoverCardPreview } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
     const { RpgActivationDescription } = await vite.ssrLoadModule('/src/games/RpgActivationDescription.jsx');
     const { texteActivation } = await vite.ssrLoadModule('/src/games/rpgActivationTexte.js');
+    const { EXPLICATION_RECHARGE_ACTIVATION } = await vite.ssrLoadModule('/src/games/RpgActivationDescription.jsx');
+    const texteSansRecharge = carte => texteActivation(carte).replace(/\s+Recharge pendant deux tours de son camp(?:, indépendamment de Solde)?\./u, '');
     const { cardById } = await vite.ssrLoadModule('/src/games/rpgCards.js');
     const container = document.getElementById('root');
     root = createRoot(container);
@@ -25,8 +27,10 @@ test('les previews gardent une ligne courte et ouvrent les règles complètes au
       await act(async () => root.render(React.createElement('div', { onClick: () => clics++ },
         React.createElement(HoverCardPreview, { key: variante, carte, variante, interactif: true }))));
       const bloc = container.querySelector('.rpg-hover-card-preview__activation');
-      assert.match(bloc.textContent, /Étreinte de lin.*Étourdit une créature adverse/);
-      assert.doesNotMatch(bloc.textContent, /ni attaquer|aucune action|à la place de|colonne/);
+      assert.match(bloc.textContent, /Étreinte de lin.*Étourdit toutes les créatures adverses de mêlée/);
+      assert.doesNotMatch(bloc.textContent, /ni attaquer|à la place de|colonne/);
+      if (carte.activation.effet?.zoneAttaqueSource) assert.match(bloc.textContent, /aucune action/);
+      else assert.doesNotMatch(bloc.textContent, /aucune action/);
       assert.equal(bloc.querySelector('.rpg-activation-description__explication'), null);
       const aide = bloc.querySelector('button');
       assert.equal(aide.textContent, '?');
@@ -35,7 +39,7 @@ test('les previews gardent une ligne courte et ouvrent les règles complètes au
       assert.equal(clics, 0, 'ne ferme pas le volet et ne joue pas la carte');
       assert.equal(aide.getAttribute('aria-expanded'), 'true');
       const details = bloc.querySelector('.rpg-activation-description__explication');
-      assert.equal(details.textContent, texteActivation(carte));
+      assert.equal(details.textContent, `${texteSansRecharge(carte)} ${EXPLICATION_RECHARGE_ACTIVATION}`);
       assert.equal(details.id, aide.getAttribute('aria-controls'));
       assert.match(details.textContent, /aucune action/);
       await act(async () => aide.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
@@ -47,12 +51,13 @@ test('les previews gardent une ligne courte et ouvrent les règles complètes au
       assert.match(frappe.textContent, /Inflige 2 dégâts à une créature ciblée et la gèle/);
       assert.doesNotMatch(frappe.textContent, /colonne|diagonale/);
       await act(async () => frappe.querySelector('button').click());
-      assert.equal(frappe.querySelector('.rpg-activation-description__explication').textContent, texteActivation(gardien));
+      assert.equal(frappe.querySelector('.rpg-activation-description__explication').textContent,
+        `${texteSansRecharge(gardien)} ${EXPLICATION_RECHARGE_ACTIVATION}`);
       assert.doesNotMatch(frappe.querySelector('.rpg-activation-description__explication').textContent, /colonne|diagonale|zone d’attaque/);
     }
     const carte = cardById('garde-du-voile');
-    await act(async () => root.render(React.createElement(RpgActivationDescription, { carte, compact: true, epuisee: true })));
-    assert.match(container.textContent, /Déjà utilisé/);
+    await act(async () => root.render(React.createElement(RpgActivationDescription, { carte, compact: true, rechargeToursRestants: 2 })));
+    assert.match(container.textContent, /En recharge — Disponible dans 2 tours de son camp/);
     await act(async () => container.querySelector('button').click());
     assert.match(container.textContent, /Contrez une créature adverse annoncée/);
     assert.match(container.textContent, /sans préparation/);

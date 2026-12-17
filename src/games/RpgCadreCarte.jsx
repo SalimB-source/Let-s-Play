@@ -3,6 +3,7 @@ import { CARD_FRAME_COLORS, RPG_ELEMENTS, cardColors, carteEstCadree } from './r
 import svgCadre from './assets/cadre-le-sablier.svg?raw';
 import RpgEclairActivation from './RpgEclairActivation.jsx';
 import RpgSpiraleReponse from './RpgSpiraleReponse.jsx';
+import { RPG_ACTIVATION_RECHARGE_TOURS, rpgActivationRechargeRestante, rpgProgressionRechargeActivation, rpgTexteRechargeActivation } from './rpgActivationRecharge.js';
 import './rpg-cadre-carte.css';
 
 // La géométrie reste celle du SVG fourni. Les couleurs sont injectées dans
@@ -33,10 +34,33 @@ function fondCadre(carte) {
 }
 
 /** Le badge reste indépendant du cadre. */
-export function RpgBadgeActivation({ carte, decoratif = false, indisponible = false }) {
+export function RpgBadgeActivation({ carte, entite, rechargeToursRestants, className = '', decoratif = false, indisponible = false }) {
   if (!carte?.activation || carte.activation.niveauMinimum > (carte.niveauEvolution ?? 1)) return null;
   const reponse = rpgEstEffetReponse(carte);
-  return <span className={`rpg-card__effet-badge${reponse ? ' rpg-card__effet-badge--reponse' : ''}${indisponible ? ' is-indisponible' : ''}`} title={indisponible ? `${carte.activation.nom} — disponible au prochain tour` : carte.activation.nom} aria-hidden={decoratif || undefined} aria-label={decoratif ? undefined : `${reponse ? 'Effet-réponse' : 'Effet activé'} : ${carte.activation.nom}${indisponible ? ', disponible au prochain tour' : ''}`}>{reponse ? <RpgSpiraleReponse /> : <RpgEclairActivation />}</span>;
+  const restants = Number.isFinite(rechargeToursRestants)
+    ? Math.max(0, Math.min(RPG_ACTIVATION_RECHARGE_TOURS, Math.trunc(rechargeToursRestants)))
+    : rpgActivationRechargeRestante(entite);
+  const enRecharge = restants > 0;
+  const recharge = rpgTexteRechargeActivation(restants);
+  const progression = rpgProgressionRechargeActivation({ activationRechargeToursRestants: restants });
+  const indisponibleActif = indisponible || enRecharge;
+  const description = enRecharge ? recharge : indisponibleActif ? 'Disponible au prochain tour de son camp.' : carte.activation.nom;
+  const icone = reponse ? <RpgSpiraleReponse /> : <RpgEclairActivation />;
+  return <span
+    className={`rpg-card__effet-badge${reponse ? ' rpg-card__effet-badge--reponse' : ''}${indisponibleActif ? ' is-indisponible' : ''}${enRecharge ? ' is-recharge' : ''}${className ? ` ${className}` : ''}`}
+    title={indisponibleActif ? `${carte.activation.nom} — ${description}` : carte.activation.nom}
+    role={decoratif ? undefined : 'img'}
+    aria-hidden={decoratif || undefined}
+    aria-label={decoratif ? undefined : `${reponse ? 'Effet-réponse' : 'Effet activé'} : ${carte.activation.nom}${indisponibleActif ? `, ${description}` : ''}`}
+    style={enRecharge ? {
+      '--rpg-activation-recharge': progression,
+      '--rpg-activation-recharge-restant': `${((1 - progression) * 100).toFixed(2)}%`,
+    } : undefined}
+    data-recharge-restante={enRecharge ? restants : undefined}
+  >{enRecharge ? <>
+    <span className="rpg-card__effet-badge-base">{icone}</span>
+    <span className="rpg-card__effet-badge-remplissage" aria-hidden="true">{icone}</span>
+  </> : icone}</span>;
 }
 
 export default function RpgCadreCarte({ carte, afficherActivation = true, activationIndisponible = false }) {

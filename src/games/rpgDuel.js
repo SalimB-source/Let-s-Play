@@ -16,6 +16,7 @@ import { equipementRetire } from './rpgEquipementsRetires.js';
 import { cibleActivationRespecteRestrictions, cibleDegatsActivationAccessible, cibleEffetCreatureAccessible } from './rpgCiblageActivation.js';
 import { sortTransfere } from './rpgSortsTransferes.js';
 import { rpgSouffreMalInvocation, rpgActivationAttendProchainTour } from './rpgStatutsCreature.js';
+import { rpgActivationArmeRechargeRestante, rpgActivationRechargeRestante, rpgAvancerRechargeActivation, rpgAvancerRechargeArme, rpgMarquerActivationArmeUtilisee, rpgMarquerActivationUtilisee } from './rpgActivationRecharge.js';
 import { rpgEstSilencie } from './rpgSilence.js';
 import { campPoseDe, positionDe, distanceEntreCreatures } from './rpgChamp.js';
 export { rpgSouffreMalInvocation } from './rpgStatutsCreature.js';
@@ -1248,8 +1249,7 @@ function resoudreFailleSpatiale(duel, cote, source, cibleId) {
 }
 
 /** La capacité activée d'une créature en jeu : un sort confié à la créature,
- *  qui se joue à son tour — une fois par présence en jeu, à partir du
- *  prochain tour de son contrôleur. */
+ *  qui se joue à son tour — puis se recharge pendant deux tours de son camp. */
 export function rpgPeutActiverCapacite(duel, cote, entiteId) {
   const entite = duel[cote].creatures.find((candidate) => candidate.id === entiteId);
   const activation = entite ? rpgCarteEvolution(ficheCapacitesEntite(entite), entite)?.activation : null;
@@ -1267,8 +1267,9 @@ export function rpgPeutActiverCapacite(duel, cote, entiteId) {
   // l'IA proposait un coup qu'elle ne pouvait pas jouer.
   if (entite.attaquee) return false;
   if (activation.effet?.type === 'teleportation-frappe' && (!timingFaille(duel) || !rpgEmplacementsFaille(duel, cote, entiteId).length)) return false;
-  // L'effet reste dépensé pour cette présence jusqu'à sa sortie du jeu.
-  if (entite.activationUtiliseeMatch || entite.activationUtiliseeCeTour) return false;
+  // Une activation consommée se recharge au début des deux prochains tours
+  // de son camp ; les marqueurs historiques sont migrés par le helper.
+  if (rpgActivationRechargeRestante(entite) > 0) return false;
   if (activation.effet?.type === 'degats' && activation.cible !== 'aucune' && !activation.effet?.choixDegats && !rpgCiblesActivationLegales(duel, cote, entiteId)?.length) return false;
   if (entite.carteId === 'sonneur-fele' && !rpgCiblesActivationLegales(duel, cote, entiteId)?.length) return false;
   if (activation.effet?.type === 'exil' && !rpgCiblesActivationLegales(duel, cote, entiteId)?.length) return false;
@@ -1404,7 +1405,7 @@ export function rpgActiverCapacite(duel, cote, entiteId, cibleId, { attendreRepo
   if (duel.moba && ['combat', 'equiper-cimetiere', 'destruction-site-legendaire'].includes(activation.effet?.type) && !optionsMobaValide) return { ok: false, raison: 'adaptateur-voie' };
   if (duel.moba && ['renfort-choisi', 'renfort-ascension', 'reanimation'].includes(activation.effet?.type) && !['djinn-des-cendres-vengeresses', 'veilleuse-des-citernes', 'ifrit-al-ahmar', 'dragon-des-sables', 'sahir-des-braises'].includes(entite.carteId)) return { ok: false, raison: 'renfort-voie-non-pris-en-charge' };
   if (duel.tour !== cote) return { ok: false, raison: 'tour' };
-  if (entite.activationUtiliseeMatch || entite.activationUtiliseeCeTour) return { ok: false, raison: 'deja-activee' };
+  if (rpgActivationRechargeRestante(entite) > 0) return { ok: false, raison: 'deja-activee' };
   if (entite.attaquee) return { ok: false, raison: 'deja-attaquee' };
   if (duel.premierTour && duel.tour === cote) return { ok: false, raison: 'premier-tour' };
   if (rpgActivationAttendProchainTour(entite)) return { ok: false, raison: 'arrivee-ce-tour' };
@@ -1460,10 +1461,9 @@ export function rpgActiverCapacite(duel, cote, entiteId, cibleId, { attendreRepo
   if (!rpgPeutPayer(camp, cout)) return { ok: false, raison: 'prix-pv' };
   payer(duel, cote, cout);
   rpgConsommerInfiltration(entite);
-  // L'activation est dépensée dès son annonce, même si une réponse retire la
-  // cible ou contre l'effet. Une nouvelle présence en jeu reçoit un nouvel état.
-  entite.activationUtiliseeMatch = true;
-  entite.activationUtiliseeCeTour = true;
+  // La recharge commence dès l'annonce, même si une réponse retire la cible
+  // ou contre l'effet. Une nouvelle présence en jeu reçoit un nouvel état.
+  rpgMarquerActivationUtilisee(entite);
   entite.aActiveEffetCeTour = true;
   entite.ready = false;
   journaliserFlashCarte(duel, cote, entite.id, carte.id, 'activation');
@@ -1655,7 +1655,7 @@ function resoudreActivationPayeeAvecRegles(duel, cote, carteId, entiteId, cibleI
   }
   presenterEffet(duel, cote, carte.id);
   if (entite) {
-    entite.activationUtiliseeCeTour = true;
+    rpgMarquerActivationUtilisee(entite);
     entite.aActiveEffetCeTour = true;
     entite.ready = false;
   }
@@ -3121,6 +3121,11 @@ function bonusArmeDuMode(duel, carteArme) {
 function attacherArme(duel, cote, entite, carteArme) {
   if (entite.mur || estSite(entite)) return;
   if (entite.arme) retirerArme(duel, cote, entite);
+  else {
+    // Un marqueur historique sans arme ne doit pas contaminer cet équipement.
+    entite.activationArmeUtilisee = false;
+    delete entite.activationArmeRechargeToursRestants;
+  }
   const bonusArme = bonusArmeDuMode(duel, carteArme);
   const defenseArme = Number(bonusArme?.def) || 0;
   entite.arme = { carteId: carteArme.id,
@@ -3198,6 +3203,10 @@ function retirerArme(duel, cote, entite) {
   const lienBonus = entite.lienArmesBonus?.[carteArme?.id] ?? { atk: 0, def: 0 };
   if (entite.lienArmesBonus && carteArme) delete entite.lienArmesBonus[carteArme.id];
   entite.arme = null;
+  // Le délai appartient à cette arme : remplacer l'équipement ne transmet pas
+  // sa recharge à une nouvelle source d'activation.
+  entite.activationArmeUtilisee = false;
+  delete entite.activationArmeRechargeToursRestants;
   if (!carteArme) return;
   entite.atk = Math.max(0, entite.atk - (bonusArme?.atk ?? 0) - (lienBonus.atk ?? 0));
   entite.pvMax = Math.max(1, (entite.pvMax ?? entite.def) - (bonusArme?.def ?? 0) - (lienBonus.def ?? 0));
@@ -5060,6 +5069,10 @@ function ouvrirCale(duel, cote, entite, { enJeu = false } = {}) {
     // présence, même si ses statistiques et son identifiant sont conservés.
     prisonniere.activationUtiliseeMatch = false;
     prisonniere.activationUtiliseeCeTour = false;
+    prisonniere.activationUtilisee = false;
+    delete prisonniere.activationRechargeToursRestants;
+    prisonniere.activationArmeUtilisee = false;
+    delete prisonniere.activationArmeRechargeToursRestants;
     prisonniere.aActiveEffetCeTour = false;
     prisonniere.reponseEngagee = false;
     prisonniere.contrePrepare = false;
@@ -8888,7 +8901,7 @@ export function rpgEffetsReponseDisponibles(duel, cote) {
   if (reponseAttaqueOuverte(duel, cote)) return duel[cote].creatures.filter(entite => {
     const activation = ficheCapacitesEntite(entite)?.activation;
     return !entite.silence && activation?.reponseAttaque && entite.pv > 0 && !estEtourdie(entite)
-      && !entite.activationUtilisee && !entite.activationUtiliseeMatch && !entite.activationUtiliseeCeTour
+      && rpgActivationRechargeRestante(entite) === 0
       && rpgPeutPayer(duel[cote], coutActivation(activation))
       && rpgCiblesReponseAttaque(duel, cote, entite.id).length > 0;
   });
@@ -8899,7 +8912,7 @@ export function rpgEffetsReponseDisponibles(duel, cote) {
   return duel[cote].creatures.filter((entite) => {
     const activation = ficheCapacitesEntite(entite)?.activation;
     return !entite.silence && !estEtourdie(entite) && entite.pv > 0 && activation?.effet?.type === 'contresort'
-      && !entite.activationUtilisee && !entite.activationUtiliseeMatch && !entite.activationUtiliseeCeTour
+      && rpgActivationRechargeRestante(entite) === 0
       && rpgPeutPayer(duel[cote], coutActivation(activation))
       && (!activation.effet.cibleSoiSeulement || annonceVisePersonnellement(duel, annonce, carte, entite.id))
       && (annonce === duel.effetCreatureEnAttente
@@ -8922,8 +8935,7 @@ export function rpgActiverEffetReponse(duel, cote, entiteId, { reprendre = true,
     const activation = carteReponse.activation;
     payer(duel, cote, coutActivation(activation));
     rpgConsommerInfiltration(entite);
-    entite.activationUtiliseeMatch = true;
-    entite.activationUtiliseeCeTour = true;
+    rpgMarquerActivationUtilisee(entite);
     entite.aActiveEffetCeTour = true;
     entite.reponseEngagee = true;
     entite.ready = false;
@@ -8963,8 +8975,7 @@ export function rpgActiverEffetReponse(duel, cote, entiteId, { reprendre = true,
     payer(duel, cote, coutActivation(activation));
     rpgConsommerInfiltration(entite);
     journaliserFlashCarte(duel, cote, entite.id, entite.carteId, 'reponse');
-    entite.activationUtiliseeMatch = true;
-    entite.activationUtiliseeCeTour = true;
+    rpgMarquerActivationUtilisee(entite);
     entite.aActiveEffetCeTour = true;
     entite.reponseEngagee = true;
     entite.contrePrepare = false;
@@ -10020,8 +10031,8 @@ function resoudreAttachementArme(duel, cote, carte, cible, porteurCree = false) 
  * Capacité activée d'une arme portée (le Bâton des citernes : 3 manas pour
  * un serpent ; la Jitte d’Amayas : un compteur de sable pour l'un de ses
  * trois modes). Ce n'est pas une carte : rien à annoncer, rien à contrer —
- * une décision de son tour, utilisable une seule fois par présence du porteur,
- * même si son équipement change.
+ * une décision de son tour, puis deux tours de recharge indépendants de la
+ * capacité propre du porteur.
  *
  * `options.mode` choisit un mode quand l'arme en propose plusieurs
  * (`activation.modes`) ; `options.cibleId` désigne la créature visée par un
@@ -10055,7 +10066,7 @@ export function rpgActiverArme(duel, cote, entiteId, options = {}) {
   if (!activation) return { ok: false, raison: 'aucune-activation' };
   const mode = activation.modes?.find((candidate) => candidate.id === options.mode) ?? null;
   if (activation.modes?.length && !mode) return { ok: false, raison: 'mode' };
-  if (entite.activationArmeUtilisee) return { ok: false, raison: 'deja-activee' };
+  if (rpgActivationArmeRechargeRestante(entite) > 0) return { ok: false, raison: 'deja-activee' };
   if (activation.cible && !rpgCiblesArmeLegales(duel, cote, entiteId).includes(options.cibleId)) return { ok: false, raison: 'cible' };
   const cout = Math.max(0, Number(activation.cout) || 0);
   const compteurs = Math.max(0, Number(activation.compteurs) || 0);
@@ -10068,7 +10079,7 @@ export function rpgActiverArme(duel, cote, entiteId, options = {}) {
     : 'sans coût de mana';
   duel.log.push(`${cote === 'joueur' ? 'Vous activez' : 'Le sorcier active'} ${carte.name} (${prix})${mode ? ` — ${mode.label}` : ''}.`);
   rpgConsommerInfiltration(entite);
-  entite.activationArmeUtilisee = true;
+  rpgMarquerActivationArmeUtilisee(entite);
   journaliserFlashCarte(duel, cote, entite.id, carte.id, 'activation');
   const campCible = activation.cible && camp.creatures.some(e => e.id === options.cibleId) ? cote : null;
   appliquer(duel, cote, mode ? mode.effet : activation.effet, options.cibleId ?? null, entite.id, carte.element,
@@ -10085,7 +10096,7 @@ export function rpgPeutActiverArme(duel, cote, entiteId) {
   const entite = duel?.[cote]?.creatures.find((candidate) => candidate.id === entiteId);
   const activation = armeCarteDe(entite)?.activation;
   if (!activation || estEtourdie(entite) || entite.attaquee || duel.tour !== cote || duel.annonce) return false;
-  if (entite.activationArmeUtilisee) return false;
+  if (rpgActivationArmeRechargeRestante(entite) > 0) return false;
   if (activation.cible && !rpgCiblesArmeLegales(duel, cote, entiteId).length) return false;
   const compteurs = Math.max(0, Number(activation.compteurs) || 0);
   if (compteurs && (entite.arme?.compteurs ?? 0) < compteurs) return false;
@@ -10505,8 +10516,7 @@ function contrerAnnonce(duel, cote, carte, annonce = duel.annonce, source = null
   duel[annonce.cote].cimetiere.push(annonce.carteId);
   rembourserCarteContree(duel, annonce.cote, cible);
   if (source) {
-    source.activationUtiliseeMatch = true;
-    source.activationUtiliseeCeTour = true;
+    rpgMarquerActivationUtilisee(source);
     source.aActiveEffetCeTour = true;
     source.reponseEngagee = true;
     source.contrePrepare = false;
@@ -13139,6 +13149,12 @@ function commencerNouveauTour(duel) {
   // Les anciennes sauvegardes n'ont pas le compteur : le reconstituer à
   // partir des tours déjà joués, avant d'incrémenter le numéro global.
   const campRevenu = duel[duel.tour];
+  // Seuls les tours du contrôleur font avancer les recharges, y compris pour
+  // un effet-réponse dépensé pendant le tour adverse.
+  for (const entite of campRevenu.creatures) {
+    rpgAvancerRechargeActivation(entite);
+    rpgAvancerRechargeArme(entite);
+  }
   const toursPasses = duel.tour === 'joueur' ? Math.ceil(rpgNumeroTour(duel) / 2) : Math.floor(rpgNumeroTour(duel) / 2);
   campRevenu.toursRevenuOr = (campRevenu.toursRevenuOr ?? toursPasses) + 1;
   crediterRevenuDebutTour(duel);
