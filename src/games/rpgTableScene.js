@@ -472,7 +472,6 @@ function animateTipazaOcean(ocean, time) {
   const normalMap = ocean.material.normalMap;
   if (normalMap) {
     normalMap.offset.set((time * 0.006) % 1, (time * 0.0038) % 1);
-    normalMap.needsUpdate = true;
   }
   // Les reflets spéculaires respirent doucement avec la lumière du soleil.
   ocean.material.envMapIntensity = 1.9 + Math.sin(time * 0.19) * 0.22;
