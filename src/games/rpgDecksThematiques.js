@@ -9,15 +9,15 @@
 export const RPG_DECKS_THEMATIQUES = Object.freeze([
   Object.freeze({
     id: 'sable', name: 'Éclaireurs des pistes', elements: Object.freeze(['sable', 'neige']),
-    description: 'Le Chevalier de sel protège les éclaireurs ; le Chacal traque les tireurs et la Lionne porte les lames des pistes.',
+    description: 'Le Chevalier reptile, la Girafe, le Lion, le Scarabée et le Faucon des salines forment le rempart de sel ; la Lionne porte les lames des pistes.',
     cardIds: Object.freeze([
       'tislit-des-aures', 'viking-des-neiges', 'viking-des-neiges',
-      'chevalier-reptile-du-sel', 'guetteur-du-beffroi', 'mine-des-deniers-givres',
-      'dragon-des-sables', 'javelot-du-beffroi', 'guetteur-du-beffroi',
-      'jitte-d-amayas', 'chien-du-guet', 'temple-des-dunes-sans-fin',
-      'clairiere-des-neuf-givres', 'echoppe-des-dinars', 'rapport-du-greffier',
-      'mur-de-boucliers', 'chacal-de-la-garde-d-amayas', 'lionne-des-pistes-royales',
-      'gardienne-des-portes-de-sable', 'scalde-des-runes',
+      'lion-des-salines', 'chevalier-reptile-du-sel', 'guetteur-du-beffroi',
+      'mine-des-deniers-givres', 'girafe-cuirasse-de-sel', 'javelot-du-beffroi',
+      'guetteur-du-beffroi', 'jitte-d-amayas', 'chien-du-guet',
+      'temple-des-dunes-sans-fin', 'clairiere-des-neuf-givres', 'echoppe-des-dinars',
+      'rapport-du-greffier', 'mur-de-boucliers', 'lionne-des-pistes-royales',
+      'scarabee-cuirasse-de-sel', 'faucon-cuirasse-de-sel',
     ]),
   }),
   Object.freeze({
@@ -35,12 +35,12 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
   }),
   Object.freeze({
     id: 'sahir', name: 'Meute des braises', elements: Object.freeze(['sable', 'braise']),
-    description: 'Les Djinns rapides et Dune marchante réunissent les matériaux du Colosse du Verre Ardent dans la réserve.',
+    description: 'Les Djinns rapides et le Chevalier chat mènent la charge ; les matériaux du Colosse du Verre Ardent attendent dans la réserve.',
     cardIds: Object.freeze([
       'ashigaru-des-braises', 'ashigaru-des-braises', 'ghul-des-cendres',
       'djinn-de-la-premiere-etincelle', 'djinn-de-foudre', 'echoppe-des-dinars',
       'atelier-des-deniers-ardents', 'djinn-de-la-flamme-mourante', 'dragon-des-sables',
-      'javelot-du-beffroi', 'dune-marchante', 'lame-des-ergs',
+      'javelot-du-beffroi', 'chevalier-chat-cuirasse-de-sel', 'lame-des-ergs',
       'orc-des-cendres', 'chasseuse-de-braise', 'gardienne-des-portes-de-sable',
       'forge-des-rois-cendres', 'tombeau-des-soleils', 'confluence-des-etincelles',
       'sahir-des-braises', 'nuage-de-cendres',
@@ -114,11 +114,11 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
   Object.freeze({
     id: 'ascension-eclipse', name: 'Rite de l’Éclipse', elements: Object.freeze(['sable', 'tenebres']),
     boxArt: 'scorpion-de-l-eclipse',
-    description: 'Ascension du Scorpion : Scorpion du seuil, Uræus du seuil et Momie de lin. Le Convoi prépare les matériaux.',
+    description: 'Ascension du Scorpion : Scorpion du seuil, Uræus du seuil et Momie de lin. Le Chacal garde les voies pendant que le Convoi prépare les matériaux.',
     cardIds: Object.freeze([
       'scorpion-du-seuil', 'scorpion-du-seuil', 'ureus-du-seuil',
       'ureus-du-seuil', 'momie-de-lin', 'momie-de-lin',
-      'convoi-des-dunes', 'gardienne-des-sables-ensevelis', 'gardien-des-sept-sceaux',
+      'convoi-des-dunes', 'gardienne-des-sables-ensevelis', 'chacal-de-la-garde-d-amayas',
       'guetteur-corbeau', 'dragon-des-sables', 'celle-qui-pese',
       'echoppe-des-dinars', 'tribut-des-cryptes', 'tombeau-des-soleils',
       'necropole-des-noms-perdus', 'jitte-d-amayas', 'arbalete-de-precision',
@@ -128,11 +128,11 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
   Object.freeze({
     id: 'ascension-verre', name: 'Forge du Verre Ardent', elements: Object.freeze(['braise', 'sable']),
     boxArt: 'colosse-du-verre-ardent',
-    description: 'Ascension du Colosse : Djinn de la première étincelle, Djinn de la flamme mourante et Dune marchante. Leur invocation prépare le rituel.',
+    description: 'Ascension du Colosse : Djinn de la première étincelle, Djinn de la flamme mourante et Dune marchante. Le Minotaure du tonnerre garde le front pendant que leur invocation prépare le rituel.',
     cardIds: Object.freeze([
       'djinn-de-la-premiere-etincelle', 'djinn-de-la-premiere-etincelle', 'djinn-de-la-flamme-mourante',
       'djinn-de-la-flamme-mourante', 'dune-marchante', 'dune-marchante',
-      'gardien-de-la-porte-ardente', 'fennec-des-decombres', 'sahir-des-braises',
+      'gardien-de-la-porte-ardente', 'minotaure-du-tonnerre', 'sahir-des-braises',
       'tarek', 'dragon-du-brasier', 'djinn-de-foudre',
       'atelier-des-deniers-ardents', 'echoppe-des-dinars', 'forge-des-rois-cendres',
       'temple-des-dunes-sans-fin', 'sabre-maudit', 'braise-et-sable',
@@ -156,12 +156,12 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
   Object.freeze({
     id: 'ascension-rempart', name: 'Serment du Dernier Rempart', elements: Object.freeze(['neige', 'tenebres']),
     boxArt: 'jarl-du-dernier-rempart',
-    description: 'Ascensions du Jarl et de la Valkyrie : leurs quatre matériaux nommés sont présents. La Valkyrie au corbeau aide à les réunir.',
+    description: 'Ascensions du Jarl et de la Valkyrie : leurs quatre matériaux nommés sont présents. Le Gardien du croissant givré veille sur la ligne tandis que la Valkyrie au corbeau aide à les réunir.',
     cardIds: Object.freeze([
       'berserk-des-trois-hivers', 'berserk-des-trois-hivers', 'jarl-au-marteau-de-guerre',
       'jarl-au-marteau-de-guerre', 'guerrier-au-bouclier-rond', 'guerrier-au-bouclier-rond',
       'gardien-viking-du-fjord', 'gardien-viking-du-fjord', 'valkyrie-au-corbeau',
-      'valkyrie-au-corbeau', 'dragon-du-givre', 'garde-du-trone-givre',
+      'valkyrie-au-corbeau', 'dragon-du-givre', 'gardien-du-croissant-givre',
       'mine-des-deniers-givres', 'citadelle-du-dernier-hiver', 'puits-de-la-lune-noire',
       'tribut-des-cryptes', 'khopesh-d-or', 'lance-de-la-lune-givree',
       'ralliement-des-neiges', 'festin-des-vaillants',

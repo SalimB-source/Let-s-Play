@@ -14,7 +14,7 @@ import { limiteInvocationMoba, limiteTourSite } from './rpgInvocation.js';
 import { mobaVieMaxPourCamp, mobaVoiesCombat, mobaPartageVoie, mobaVoieJouable } from './rpgMoba.js';
 import { rpgMobaCiblesIndividuelles } from './rpgMobaAttaqueIndividuelle.js';
 import { choisirCouleurManaIA, rpgCombinaisonsSacrificesIA } from './rpgAI.js';
-import { rpgPremiereCibleFaille, rpgPeutAttaquer, rpgPeutBloquerAttaquant, rpgEstProtegee, rpgEstProtegeeDesSorts, rpgReglerHasard, rpgFinDeTour, rpgChoisirCouleurMana, rpgAvecCompteurEntitesIsole, rpgChanceEsquive } from './rpgDuel.js';
+import { rpgPremiereCibleFaille, rpgPeutAttaquer, rpgPeutBloquerAttaquant, rpgEstProtegee, rpgEstProtegeeDesSorts, rpgReglerHasard, rpgFinDeTour, rpgChoisirCouleurMana, rpgAvecCompteurEntitesIsole, rpgChanceEsquive, rpgDegatsApresReductionDistance } from './rpgDuel.js';
 import {
   MOBA_ARMES, MOBA_ARRIVEES_ALLIEES, MOBA_ARRIVEES_NEUTRES, MOBA_MAGIES_ALLIEES, MOBA_MAGIES_CIBLEES, MOBA_MAGIES_ESSAI, MOBA_MAGIES_SPATIALES,
   MOBA_CONTRESORTS, MOBA_MAGIES_IMMEDIATES, MOBA_MAGIES_REANIMATION, MOBA_MAGIES_PRIX, MOBA_MAGIES_SOINS, MOBA_MAGIES_TRANSFERT, MOBA_MAGIES_VOIES,
@@ -77,6 +77,14 @@ export function rpgMobaChoisirActivationIA(duel, side = 'sorcier') {
           const voie = duel.moba.lanes.find(v => v.id === choix.voieSoin);
           score = voie ? Math.max(0, Math.min(2, mobaVieMaxPourCamp(duel.moba, side, voie.id) - voie.hp[side])) : 0;
         } else if (cible && !cible.brulure) score = Math.max(0, Math.min(2, cible.pvMax - cible.pv));
+      } else if (effetZone?.type === 'buff' && ['creature', 'creature-amie'].includes(effetZone.cible)) {
+        const allie = duel[side].creatures.includes(cible);
+        if (!cible || (effetZone.cible === 'creature-amie' && !allie)) continue;
+        score = Math.max(0, Number(effetZone.atk) || 0) * 1.2
+          + Math.max(0, Number(effetZone.def) || 0) * 0.5
+          + (effetZone.envol && !cible.envol ? 1 : 0)
+          + (effetZone.rapidite && !rpgPeutAttaquer(cible)
+            && rpgPeutAttaquer({ ...cible, rapiditeAccordee: true }) ? 3 : 0);
       } else if (choix.zone?.forme === 'colonne-moba') {
         score = [side, autre(side)].reduce((total, camp) => total + duel[camp].creatures
           .filter(e => e.emplacement === choix.zone.colonne && cardById(e.carteId)?.kind !== 'site'
@@ -128,15 +136,20 @@ export function rpgMobaChoisirActivationIA(duel, side = 'sorcier') {
       } else if (choix.championId || cardById(source.carteId)?.activation?.effet?.type === 'combat') {
         const champion = choix.championId ? duel[side].creatures.find(e => e.id === choix.championId) : source;
         if (!champion || !cible || cible.bouclier || cible.bouclierLumiere) continue;
-        const donne = (estEtourdie(champion) || champion.gelToursRestants > 0) ? 0 : Math.max(0, (champion.atk || 0) + (cardById(source.carteId)?.activation?.effet?.bonusAvantCombat?.atk ?? 0));
-        const recoit = (estEtourdie(cible) || cible.gelToursRestants > 0) ? 0 : Math.max(0, cible.atk || 0);
+        const donne = (estEtourdie(champion) || champion.gelToursRestants > 0) ? 0
+          : rpgDegatsApresReductionDistance(cible, champion,
+            Math.max(0, (champion.atk || 0) + (cardById(source.carteId)?.activation?.effet?.bonusAvantCombat?.atk ?? 0)));
+        const recoit = (estEtourdie(cible) || cible.gelToursRestants > 0) ? 0
+          : rpgDegatsApresReductionDistance(champion, cible, Math.max(0, cible.atk || 0));
         const pvChampion = champion.pv + (cardById(source.carteId)?.activation?.effet?.bonusAvantCombat?.def ?? 0);
         score = Math.min(donne, cible.pv) + (donne >= cible.pv ? valeurCreature(cible) : 0)
           - Math.min(recoit, pvChampion) - (recoit >= pvChampion ? valeurCreature(champion) : 0)
           + (recoit < pvChampion ? (cardById(source.carteId)?.activation?.effet?.orSiSurvit ?? 0) : 0);
       } else if (cardById(source.carteId)?.activation?.effet?.type === 'degats' && !cardById(source.carteId)?.activation?.effet?.choixDegats) {
         const effet = cardById(source.carteId).activation.effet;
-        const amount = effet.selonAttaque ? source.atk : (effet.amount ?? 0);
+        const amount = effet.selonAttaque
+          ? source.atk + (effet.bonusAvantCombat?.atk ?? 0)
+          : (effet.amount ?? 0);
         if (!cible || duel[side].creatures.includes(cible) || cible.bouclier || cible.bouclierLumiere) continue;
         score = Math.min(amount, cible.pv) + (cible.pv <= amount ? valeurCreature(cible) : 0);
       } else if (cardById(source.carteId)?.activation?.effet?.choixDegats) {
@@ -227,10 +240,12 @@ export function rpgMobaChoisirSiteIA(duel, side = 'sorcier') {
       // Estimation, pas prédiction : un ennemi doit pouvoir cibler cette voie
       // et infliger un coup mortel ; un bouclier déjà présent l'évite déjà.
       const menace = !allie.bouclier && !allie.bouclierLumiere && duel[enemy].creatures.some((ennemi) => {
-        const force = Number(ennemi.atk) || 0;
+        const forceBrute = Number(ennemi.atk) || 0;
+        const forceAvant = rpgDegatsApresReductionDistance(allie, ennemi, forceBrute);
+        const forceApres = rpgDegatsApresReductionDistance(apres, ennemi, forceBrute);
         return !ennemi.mur && !ennemi.nePeutPasAttaquer && !estEtourdie(ennemi) && !(ennemi.gelToursRestants > 0)
-          && !(ennemi.empecheAttaqueToursRestants > 0) && force >= (allie.pv ?? 0)
-          && (apres.bouclier || apres.bouclierLumiere || (apres.pv ?? 0) > force)
+          && !(ennemi.empecheAttaqueToursRestants > 0) && forceAvant >= (allie.pv ?? 0)
+          && (apres.bouclier || apres.bouclierLumiere || (apres.pv ?? 0) > forceApres)
           && rpgMobaCiblesIndividuelles(duel, enemy, ennemi.id).cibles.includes(id);
       });
       const attaque = Math.max(0, Number(allie.atk) || 0);

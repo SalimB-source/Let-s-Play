@@ -119,6 +119,11 @@ const CARD_ART_CACHE_VERSIONS = {
   'archonte-du-sablier-noir': 'orbe-chaos-v2',
   // Portraits des porteurs devenus créatures jouables.
   'chevalier-reptile-du-sel': 'reptile-epee-bouclier-sel-v2',
+  'lion-des-salines': 'salines-porteurs-v1',
+  'scarabee-cuirasse-de-sel': 'salines-porteurs-v1',
+  'faucon-cuirasse-de-sel': 'salines-porteurs-v1',
+  'girafe-cuirasse-de-sel': 'cuirasse-sel-duo-souls-v1',
+  'chevalier-chat-cuirasse-de-sel': 'cuirasse-sel-duo-souls-v1',
   'ours-du-tonnerre': 'porteurs-creatures-v1',
   'orc-des-cendres': 'orc-hache-combat-v3',
   'chacal-de-la-garde-d-amayas': 'porteurs-creatures-v1',

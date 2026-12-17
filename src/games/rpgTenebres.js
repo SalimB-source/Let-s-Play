@@ -351,8 +351,9 @@ export const RPG_TENEBRES_CREATURES = [
     tenacite: true,
     overkill: true,
     tribut: 2,
+    reductionDegatsDistance: 1,
     typeLine: 'Créature légendaire — Souverain crocodile du Nil',
-    text: 'Rapidité. Overkill — Les dégâts excédentaires passent au sorcier adverse. Tenacité — Une fois par partie, quand il meurt (sauf exilé ou sacrifié), il revient en jeu au début de votre prochain tour avec 1 point de défense. Tribut 2 — Quand cette créature frappe directement le sorcier adverse, elle gagne +2/+0 pour cette frappe. Quand elle le touche, il perd 2 PV et vous en gagnez 2.',
+    text: 'Rapidité. Overkill — Les dégâts excédentaires passent au sorcier adverse. Tenacité — Une fois par partie, quand il meurt (sauf exilé ou sacrifié), il revient en jeu au début de votre prochain tour avec 1 point de défense. Tribut 2 — Quand cette créature frappe directement le sorcier adverse, elle gagne +2/+0 pour cette frappe. Quand elle le touche, il perd 2 PV et vous en gagnez 2. Chaque coup d’une créature À distance lui inflige 1 dégât de moins.',
     flavor: 'Il tient le fleuve comme on tient une porte : la crue monte, et c’est lui qui décide de ce qu’elle emporte.',
   }),
 ];

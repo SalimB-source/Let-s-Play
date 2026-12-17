@@ -1333,7 +1333,7 @@ export function rpgCiblesActivationLegales(duel, cote, entiteId, { plusieursCibl
     if ((activation.cible === 'creature-adverse' || ['lame-de-mer', 'courant-de-retour'].includes(activation.sortAssocie)
       || activation.effet?.choixDegats || activation.effet?.adversaireSeulement) && camp === cote) continue;
     for (const candidate of duel[camp].creatures) {
-      if (!rpgCibleActivationVisible(candidate)) continue;
+      if (!rpgCibleActivationVisible(candidate) || (effet.exclutSoi && candidate.id === entiteId)) continue;
       if (effet.type === 'destruction-site-legendaire') {
         if (cibleDestructionSiteLegale(duel, cote, entite, camp, candidate, couleur)) cibles.push(candidate.id);
         continue;
@@ -1769,7 +1769,11 @@ function resoudreActivationPayeeAvecRegles(duel, cote, carteId, entiteId, cibleI
     entite.pvMax = (entite.pvMax ?? entite.def) + (bonus.def ?? 0);
     entite.def += bonus.def ?? 0;
     entite.pv += bonus.def ?? 0;
-    duel.log.push(`${entite.name} gagne +${bonus.atk ?? 0}/+${bonus.def ?? 0} avant le combat.`);
+    if (bonus.poison) entite.poisonAccorde = { ...bonus.poison };
+    const gains = [`+${bonus.atk ?? 0}/+${bonus.def ?? 0}`];
+    if (bonus.poison) gains.push('Poison');
+    const avant = activation.effet.type === 'combat' ? 'avant le combat' : 'avant sa frappe';
+    duel.log.push(`${entite.name} gagne ${gains.join(' et ')} ${avant}.`);
   }
   const typeEffet = activation.effet?.type ?? 'degats';
   if (typeEffet !== 'degats' || FX_ACTIVATION_ZONE.has(activation.effet?.cible)) {
@@ -1915,6 +1919,11 @@ function resoudreActivationPayeeAvecRegles(duel, cote, carteId, entiteId, cibleI
     if (!paradeZoneBloque(duel, cibleFinale, 'effet-creature', campFinal, cote, couleur)) {
       const dernierEtat = { ...cibleFinale };
       const blessure = rpgBlesserCreature(duel, campFinal, cibleFinale.id, montant, couleur, null, 'effet-creature', carte.id, null, cote);
+      const poisonAccorde = activation.effet?.bonusAvantCombat?.poison;
+      if (blessure.recus > 0 && poisonAccorde) {
+        const empoisonnee = duel[campFinal].creatures.find((candidate) => candidate.id === cibleFinale.id);
+        inoculerPoison(duel, empoisonnee, poisonAccorde, carte.id, cote);
+      }
       etourdirApresBlessure(duel, campFinal, cibleFinale.id, blessure, activation.effet);
       if (campFinal === autre(cote) && blessure.ok && !blessure.protegee && !blessure.bouclierLumiere && !blessure.degatsPrevenus)
         riposterSurEffet(duel, cote, { cible: 'creature' }, cibleFinale.id, entiteId, 'effet-creature', dernierEtat);
@@ -2840,6 +2849,25 @@ function armeCarteDe(entite) {
   return entite?.arme ? armeById(entite.arme.carteId) : null;
 }
 
+/** La protection contre les tirs ne se cumule pas si elle vient à la fois
+ *  d'une créature et de son équipement : chaque coup À distance perd 1 dégât. */
+export function rpgReductionDegatsDistance(cible) {
+  if (!cible) return 0;
+  const reductionCreature = cible.silence
+    ? 0 : Math.max(0, Number(ficheCapacitesEntite(cible)?.reductionDegatsDistance) || 0);
+  const reductionEquipement = armesPortees(cible).reduce((maximum, armeId) =>
+    Math.max(maximum, Number(armeById(armeId)?.donne?.reductionDegatsDistance) || 0), 0);
+  return Math.max(reductionCreature, reductionEquipement);
+}
+
+/** Calcule les dégâts effectifs d'un coup, après la réduction par coup des
+ *  créatures À distance. Les dégâts de capacités et de magies ne sont pas visés. */
+export function rpgDegatsApresReductionDistance(cible, source, amount) {
+  const degats = Math.max(0, Number(amount) || 0);
+  if (!degats || !source?.distance) return degats;
+  return Math.max(0, degats - rpgReductionDegatsDistance(cible));
+}
+
 /**
  * LE COUP CRITIQUE CUMULABLE.
  *
@@ -3409,6 +3437,29 @@ function synchroniserFuries(duel) {
 function appliquerFurie(duel, entite, degatsRecus) {
   if (!(degatsRecus > 0)) return;
   synchroniserFurieEntite(duel, entite);
+}
+
+/** Déclenche les capacités qui comptent une vraie blessure, après l'armure.
+ * Un événement n'accorde qu'un bonus, quelle que soit sa quantité de dégâts ;
+ * une frappe entièrement absorbée ne touche pas les PV propres de la créature. */
+function declencherBonusBlessureReelle(duel, entite, degatsReels) {
+  if (!(Number(degatsReels) >= 1) || !(entite?.pv > 0) || entite.silence) return;
+  const bonus = ficheCapacitesEntite(entite)?.bonusBlessureReelle;
+  const attaque = Math.max(0, Number(bonus?.atk) || 0);
+  if (!attaque) return;
+  entite.atk += attaque;
+  duel.log.push(`${entite.name} subit une blessure réelle et gagne +${attaque} ATQ.`);
+}
+
+/** Les dégâts directs spécifiques gardent leur traitement historique, mais
+ * entament eux aussi l'armure avant de toucher les PV propres. */
+function appliquerDegatsDirectsAvecArmure(entite, montant) {
+  const degats = Math.max(0, Number(montant) || 0);
+  const absorbes = absorberDegatsArmure(entite, degats);
+  const pvAvant = Math.max(0, Number(entite.pv) || 0);
+  entite.pv = Math.max(0, pvAvant - degats);
+  entite.def = Math.min(entite.def, entite.pv);
+  return { recus: pvAvant - entite.pv, absorbes, degatsReels: Math.max(0, degats - absorbes) };
 }
 
 /** Total des sources d'un groupe de Résonance (élément ou tribu), dans les
@@ -4010,6 +4061,16 @@ function ripostesDeZone(duel, coteLanceur, sauf, sourceType, touchees) {
   }
 }
 
+/** Une piqûre réelle renouvelle le poison sans cumuler ses dégâts. */
+function inoculerPoison(duel, entite, poison, sourceCarteId, sourceCote) {
+  const tours = Number(poison?.toursRestants ?? poison?.tours) || 0;
+  const degats = Number(poison?.degats) || 0;
+  if (!entite || !(entite.pv > 0) || !(degats > 0) || !(tours > 0)) return false;
+  entite.poison = { degats, toursRestants: tours, sourceCarteId, sourceCote };
+  duel.log.push(`${entite.name} est empoisonnée pour ${entite.poison.toursRestants} tours.`);
+  return true;
+}
+
 /** Applique les blessures d’un effet de combat simultanément avant de résoudre
  *  les capacités de destruction des créatures.
  *
@@ -4068,7 +4129,19 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
       }
       if (duel.moba) continue;
     }
-    if ((coup.rapide || coup.contreDistance) && Number(coup.amount) > 0) coup.contreAttaqueAtteinte = true;
+    const source = coup.sourceCote && coup.sourceId
+      ? duel[coup.sourceCote]?.creatures.find((candidate) => candidate.id === coup.sourceId)
+      : null;
+    const degatsBruts = Math.max(0, Number(coup.amount) || 0);
+    const degats = coup.sourceType === 'attaque'
+      ? rpgDegatsApresReductionDistance(entite, source, degatsBruts)
+      : degatsBruts;
+    if (degats < degatsBruts) {
+      const reduction = degatsBruts - degats;
+      duel.log.push(`La protection contre les tirs de ${entite.name} réduit ${reduction} dégât${reduction > 1 ? 's' : ''} (${degats} reçu${degats > 1 ? 's' : ''}).`);
+    }
+    if ((coup.rapide || coup.contreDistance) && degatsBruts > 0) coup.contreAttaqueAtteinte = true;
+    if (degats <= 0 && degatsBruts > 0) continue;
     if (tenterEsquive(duel, entite, coup.sourceType)) {
       // Une attaque esquivée reste une attaque portée : Contre-attaque se
       // déclenche. Les attaques ciblées et les tirs à distance sont traités par
@@ -4082,7 +4155,6 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
       }
       continue;
     }
-    const degats = Math.max(0, Number(coup.amount) || 0);
     if (degats <= 0) continue;
     onBlessure?.(coup, degats);
     const cle = `${coup.cote}:${entite.id}`;
@@ -4115,9 +4187,6 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
       (blessure.effetsVisuels ??= []).push({ elements: normaliserCouleurs(coup.sourceElement),
         sourceCarteId: coup.sourceCarteId ?? null, recus: degats });
     }
-    const source = coup.sourceCote && coup.sourceId
-      ? duel[coup.sourceCote]?.creatures.find((candidate) => candidate.id === coup.sourceId)
-      : null;
     if (coup.sourceType === 'attaque' && source) journaliserSlashCreature(duel, source, entite, coup.cote);
     // L'attaque garde son Infiltration annoncée même après sa consommation.
     // Seul un impact réel sur une créature peut porter ce gel.
@@ -4171,9 +4240,11 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
     // déjà écarté ces créatures de la vague). Tous les dégâts de combat
     // cumulés atteignent donc les PV tels quels.
     const recus = montant;
-    absorberDegatsArmure(entite, recus);
+    const absorbesArmure = absorberDegatsArmure(entite, recus);
+    const degatsReels = Math.max(0, recus - absorbesArmure);
     entite.pv -= recus;
     entite.def = Math.min(entite.def, Math.max(0, entite.pv));
+    if (entite.pv > 0) declencherBonusBlessureReelle(duel, entite, degatsReels);
     // Les vagues simultanées empruntent le moteur du combat : enregistrer
     // leurs impacts d'effet, mais pas les attaques ordinaires.
     for (const effet of blessure.effetsVisuels ?? []) {
@@ -4182,8 +4253,7 @@ function appliquerDegatsDeCombatSimultanes(duel, coups, { onFurie, onMort, onBle
     if (entite.pv > 0 && blessure.gelInfiltration) gelerEntite(duel, entite);
     if (entite.pv > 0 && blessure.poison) {
       // Une seconde piqûre renouvelle les deux tours, sans créer deux doses.
-      entite.poison = blessure.poison;
-      duel.log.push(`${entite.name} est empoisonnée pour ${entite.poison.toursRestants} tours.`);
+      inoculerPoison(duel, entite, blessure.poison, blessure.poison.sourceCarteId, blessure.poison.sourceCote);
     }
     if (entite.pv > 0) for (const jet of blessure.procsElement ?? []) {
       if (!jet.ok) continue;
@@ -6261,6 +6331,10 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
           entite.defenseurSuspenduProchainTour = true;
           duel.log.push(`${entite.name} perdra Défenseur pendant son prochain tour.`);
         }
+        if (effet.fauchageProchainTour) {
+          entite.fauchageAccordeProchainTour = true;
+          duel.log.push(`${entite.name} gagnera Fauchage pendant son prochain tour.`);
+        }
       }
       if (soins.length) {
         const source = sourceCarteId ? cardById(sourceCarteId)?.name : null;
@@ -6517,6 +6591,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
           if (!dansVoie(entite)) return false;
           if (zoneEffet && !dansLaZone(campBuff, entite)) return false;
           if ((entite.silence && !buffPorteUnMalus) || (!effet.inclutSource && entite.id === sauf)
+            || (effet.exclutSites && estSite(entite))
             || (estSite(entite) && !(rpgSiteEveille(entite) && cibleId === entite.id))
             || (!(effet.ignoreProtectionAlliee && !contreAdversaire) && rpgEstProtegee(entite, sourceElement))) return false;
           if (effet.typeSeulement && !cardHasPrintedType(entite.carteId, effet.typeSeulement)) return false;
@@ -6554,6 +6629,8 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
         const bouclierAccorde = silenciee ? 0 : bonusBouclier;
         const envolAccorde = !silenciee && Boolean(effet.envol);
         const volDeVieAccorde = !silenciee && Boolean(effet.volDeVie);
+        const rapiditeAccordee = !silenciee && Boolean(effet.rapidite)
+          && !entite.rapidite && !entite.rapiditeAccordee;
         const atkAvant = entite.atk;
         const pvMaxAvant = entite.pvMax ?? entite.def;
         const defAvant = entite.def;
@@ -6570,6 +6647,10 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
         if (volDeVieAccorde) {
           entite.volDeVie = true;
           if (temporaire) entite.volDeVieTemporaire = (entite.volDeVieTemporaire ?? 0) + 1;
+        }
+        if (rapiditeAccordee) {
+          entite.rapiditeAccordee = true;
+          duel.log.push(`${entite.name} gagne Rapidité jusqu’à la fin du tour.`);
         }
         if (overkillAccorde) {
           entite.overkill = true;
@@ -6772,7 +6853,8 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
       for (const entite of [...duel[adv].creatures]) {
         if (estSite(entite) || entite.pv <= 0 || siteProtege(entite)) continue;
         if (positionDe(entite, adv)?.colonne !== colonne) continue;
-        entite.pv = Math.max(0, entite.pv - amount);
+        const blessure = appliquerDegatsDirectsAvecArmure(entite, amount);
+        declencherBonusBlessureReelle(duel, entite, blessure.degatsReels);
         touches += 1;
       }
       duel.log.push(`${source.name} inflige ${amount} dégâts aux créatures adverses sur sa colonne (${touches} touchée${touches > 1 ? 's' : ''}).`);
@@ -8278,20 +8360,34 @@ export function rpgBlesserCreature(duel, cote, entiteId, amount, sourceElement =
     }
     if (duel.moba) return { ok: true, recus: 0, absorbes: 0, degatsPrevenus: true };
   }
+  const sourceId = sourceCreature?.id ?? sourceCreature?.entiteId;
+  const sourceCamp = sourceCreature?.cote ?? sourceCote;
+  const source = sourceId && sourceCamp
+    ? duel[sourceCamp]?.creatures.find((candidate) => candidate.id === sourceId)
+    : null;
+  const degatsBruts = Math.max(0, amount);
+  const apresReduction = sourceType === 'attaque'
+    ? rpgDegatsApresReductionDistance(entite, source ?? sourceCreature, degatsBruts)
+    : degatsBruts;
+  if (apresReduction < degatsBruts) {
+    const reduction = degatsBruts - apresReduction;
+    duel.log.push(`La protection contre les tirs de ${entite.name} réduit ${reduction} dégât${reduction > 1 ? 's' : ''} (${apresReduction} reçu${apresReduction > 1 ? 's' : ''}).`);
+  }
+  if (apresReduction <= 0) return { ok: true, recus: 0, absorbes: 0 };
   if (tenterEsquive(duel, entite, sourceType, sourceCote == null || sourceCote !== cote)) {
     return { ok: true, recus: 0, absorbes: 0, esquive: true };
   }
   // Les points de parade sont dépensés par les résolutions qui connaissent
   // le camp de la source, avant cette fonction de blessure. `absorbes` reste
   // à zéro dans le résultat pour les lecteurs habituels.
-  const apresEsquive = Math.max(0, amount);
+  const apresEsquive = apresReduction;
   const absorbes = 0;
   const recus = apresEsquive;
   if (recus > 0 && sourceType === 'attaque' && sourceCreature) {
-    const source = duel[sourceCreature.cote]?.creatures.find(e => e.id === sourceCreature.id);
     journaliserSlashCreature(duel, source, entite, cote);
   }
-  absorberDegatsArmure(entite, recus);
+  const absorbesArmure = absorberDegatsArmure(entite, recus);
+  const degatsReels = Math.max(0, recus - absorbesArmure);
   entite.pv -= recus;
   entite.def = Math.min(entite.def, Math.max(0, entite.pv));
   const elements = sourceElements ?? (sourceElement ? [sourceElement] : []);
@@ -8303,6 +8399,7 @@ export function rpgBlesserCreature(duel, cote, entiteId, amount, sourceElement =
     enterrer(duel, cote, entite, elements, null, sourceCreature, sourceCote, failleSite ? 'faille-spatiale' : false);
     mortelle = true;
   } else {
+    declencherBonusBlessureReelle(duel, entite, degatsReels);
     appliquerFurie(duel, entite, recus);
   }
   // Le journal dit d'où vient le coup — et si les points de vie actuels sont
@@ -11320,7 +11417,7 @@ export function rpgLancerAttaque(
           attaquant: attaquant.name,
           cibleId: cible.id,
           cible: cible.name,
-          degats: degatsRapide,
+          degats: rpgDegatsApresReductionDistance(cible, attaquant, degatsRapide),
           traque,
           critique: critiqueRapide,
           critiqueFois: critiqueRapideFois,
@@ -12260,7 +12357,8 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
       })();
       const traque = (estNeutraliseeEnCombat(attaquant) ? 0 : bonusTraquePirates(attaquant, cible)) + bonusElement;
       const force = rate ? 0 : calculForce(attaquant, traque, cible);
-      if (ciblee) resume.coupsRapides.push({ attaquantId, attaquant: attaquant.name, cibleId, cible: cible.name, degats: force, ...(rate ? { rate: true } : {}) });
+      if (ciblee) resume.coupsRapides.push({ attaquantId, attaquant: attaquant.name, cibleId, cible: cible.name,
+        degats: rpgDegatsApresReductionDistance(cible, attaquant, force), ...(rate ? { rate: true } : {}) });
       else resume.paires.push([attaquant.name, cible.name]);
       if (!rate) {
         const defense = Math.max(0, Number(cible.def) || 0);
@@ -12334,7 +12432,8 @@ function resoudreEchangeIndividuel(duel, cote, attaquantId, cibleId, ciblee, { r
           const totalEpines = armesPortees(defenseurEpines).reduce((acc, armeId) => acc + (Number(armeById(armeId)?.epines) || 0), 0);
           const assaillant = duel[cote]?.creatures?.find((c) => c.id === attaquantId);
           if (totalEpines > 0 && assaillant && assaillant.pv > 0) {
-            assaillant.pv = Math.max(0, assaillant.pv - totalEpines);
+            const blessure = appliquerDegatsDirectsAvecArmure(assaillant, totalEpines);
+            declencherBonusBlessureReelle(duel, assaillant, blessure.degatsReels);
             duel.log.push(`Épines : ${defenseurEpines.name} inflige ${totalEpines} dégât${totalEpines > 1 ? 's' : ''} à ${assaillant.name}.`);
             if (assaillant.pv <= 0) enterrer(duel, cote, assaillant, cardColors(duelCardById(defenseurEpines.carteId)), null, { cote: adv, id: defenseurEpines.id }, adv);
           }
@@ -12984,7 +13083,8 @@ export function rpgFinDeTour(duel) {
         if (autre.id === entite.id || estSite(autre) || autre.pv <= 0) continue;
         const posAutre = positionDe(autre, camp);
         if (!posAutre || Math.max(Math.abs(posSource.rangee - posAutre.rangee), Math.abs(posSource.colonne - posAutre.colonne)) !== 1) continue;
-        autre.pv = Math.max(0, autre.pv - amount);
+        const blessure = appliquerDegatsDirectsAvecArmure(autre, amount);
+        declencherBonusBlessureReelle(duel, autre, blessure.degatsReels);
         touches += 1;
       }
     }
@@ -13017,6 +13117,18 @@ export function rpgFinDeTour(duel) {
   return duel;
 }
 
+function fauchageImprimeOuEquipe(duel, entite) {
+  const carte = ficheCapacitesEntite(entite);
+  const forme = rpgFormeEvolution(carte, entite) ?? carte ?? {};
+  const arme = armeCarteDe(entite);
+  const bonusArme = arme ? bonusArmeDuMode(duel, arme) ?? arme.bonus ?? {} : {};
+  const fauchageArmeSort = (entite.armes ?? []).some((id) => {
+    const portee = ancienneArmeAttachee(id);
+    return portee?.effet?.type === 'arme' && Boolean(portee.donne?.fauchage || portee.effet.fauchage);
+  });
+  return Boolean((!entite.silence && forme.fauchage) || arme?.donne?.fauchage || bonusArme.fauchage || fauchageArmeSort);
+}
+
 function terminerFinDeTour(duel) {
   annulerBonusTemporaires(duel, duel.tour); // le bonus meurt avec le tour qui l’a vu jouer
   annulerInfiltrations(duel); // l’Infiltration aussi : redevenues bloquables
@@ -13025,6 +13137,11 @@ function terminerFinDeTour(duel) {
   // interdits de combat (le venin de la Vipère, la lune de Bakunawa) suivent
   // la même horloge.
   for (const entite of [...duel[duel.tour].creatures, ...prisonnieresMoba(duel, duel.tour)]) {
+    if (entite.fauchageTemporaire) {
+      delete entite.fauchageTemporaire;
+      entite.fauchage = fauchageImprimeOuEquipe(duel, entite);
+      if (!entite.fauchage) duel.log.push(`${entite.name} perd Fauchage.`);
+    }
     if (entite.defenseurSuspendu) {
       delete entite.defenseurSuspendu;
       duel.log.push(`${entite.name} retrouve Défenseur.`);
@@ -13168,6 +13285,12 @@ function commencerNouveauTour(duel) {
   duel.numeroTour = rpgNumeroTour(duel) + 1;
   duel.premierTour = false;
   for (const entite of [...duel[duel.tour].creatures, ...prisonnieresMoba(duel, duel.tour)]) {
+    if (entite.fauchageAccordeProchainTour) {
+      delete entite.fauchageAccordeProchainTour;
+      entite.fauchageTemporaire = true;
+      if (!entite.silence) entite.fauchage = true;
+      duel.log.push(`${entite.name} gagne Fauchage pendant ce tour.`);
+    }
     if (!entite.defenseurSuspenduProchainTour) continue;
     delete entite.defenseurSuspenduProchainTour;
     entite.defenseurSuspendu = true;

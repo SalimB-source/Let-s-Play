@@ -52,7 +52,17 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
     }
     case 'degats': {
       if (effet.zoneAttaqueSource) return `Inflige ${montant} dégâts à chaque créature adverse de mêlée dans sa zone d’attaque (les trois cases devant elle : en face et en diagonale, à une case).`;
+      if (effet.bonusAvantCombat && effet.selonAttaque) {
+        const bonus = effet.bonusAvantCombat;
+        const gains = [
+          Number(bonus.atk) ? `${signe(bonus.atk)} ATQ` : null,
+          Number(bonus.def) ? `${signe(bonus.def)} DEF` : null,
+          bonus.poison ? 'Poison' : null,
+        ].filter(Boolean);
+        return `${gains.length ? `Gagne ${gains.join(' et ')}, puis ` : ''}inflige des dégâts égaux à sa nouvelle ATQ à une créature adverse ciblée.`;
+      }
       if (effet.selonAttaque && effet.distanceSeulement) return 'Inflige des dégâts égaux à son attaque à une créature adverse À distance ciblée.';
+      if (effet.selonAttaque) return `Inflige des dégâts égaux à son attaque à une créature${effet.adversaireSeulement ? ' adverse' : ''} ciblée.`;
       if (effet.soinAllies) return `Inflige ${montant} ${degats(montant)} à chaque créature adverse et soigne chacune de vos créatures de ${effet.soinAllies} PV.`;
       if (effet.choixDegats) return `Inflige ${montant} dégâts à une créature adverse ou ${effet.secondAmount ?? 2} dégâts à chacune de deux créatures adverses ciblées.`;
       const gel = effet.gel ? (zone ? ' et les gèle' : ' et la gèle') : '';
@@ -93,7 +103,13 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
     case 'soin-tout':
       return `Soigne vos créatures et vous de ${montant} PV.`;
     case 'soin-creatures':
-      if (effet.cibleSoi) return `Récupère ${montant} PV, sans dépasser ses PV maximum.${effet.perdDefenseurProchainTour ? ' Perd Défenseur pendant son prochain tour, puis le récupère à la fin de ce tour.' : ''}`;
+      if (effet.cibleSoi) {
+        const soin = `Récupère ${montant} PV, sans dépasser ses PV maximum.`;
+        if (effet.fauchageProchainTour && effet.perdDefenseurProchainTour)
+          return `${soin} Gagne Fauchage et perd Défenseur pendant son prochain tour, puis le récupère à la fin de ce tour.`;
+        if (effet.fauchageProchainTour) return `${soin} Gagne Fauchage pendant son prochain tour.`;
+        return `${soin}${effet.perdDefenseurProchainTour ? ' Perd Défenseur pendant son prochain tour, puis le récupère à la fin de ce tour.' : ''}`;
+      }
       if (effet.ouSorcier) return `Soigne une créature alliée ou votre sorcier de ${montant} PV.`;
       return effet.cible === 'creature-amie'
         ? `Une créature alliée ciblée récupère ${montant} PV.`
@@ -107,13 +123,13 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
       // c'est la table adverse qui maigrit, jamais la vôtre.
       const sujet = effet.cible === 'porteur' ? null
         : effet.cible === 'creature' ? 'Une créature ciblée'
-        : effet.cible === 'creature-amie' ? 'Une créature alliée ciblée'
+        : effet.cible === 'creature-amie' ? (effet.exclutSoi ? 'Une autre créature alliée ciblée' : 'Une créature alliée ciblée')
           : effet.cible === 'creatures-adverses' ? 'Les créatures adverses'
             : 'Vos créatures';
       const duree = Number(effet.tours) > 0 ? ' jusqu’à la fin du tour' : '';
       const stats = `${signe(effet.atk)}/${signe(effet.def)}`;
       if (effet.caleOccupeeSeulement) return `Vos créatures dont la cale est occupée gagnent ${stats} et Overkill${duree}.`;
-      const motsCles = `${effet.coupCritique ? ` et Coup critique (${Math.round(effet.coupCritique * 100)} %)` : ''}${effet.tribut ? ` et Tribut ${effet.tribut}` : ''}${effet.overkill ? ' et Overkill' : ''}${effet.envol ? ' et Envol' : ''}${effet.volDeVie ? ' et Vol de vie' : ''}`;
+      const motsCles = `${effet.coupCritique ? ` et Coup critique (${Math.round(effet.coupCritique * 100)} %)` : ''}${effet.tribut ? ` et Tribut ${effet.tribut}` : ''}${effet.overkill ? ' et Overkill' : ''}${effet.envol ? ' et Envol' : ''}${effet.volDeVie ? ' et Vol de vie' : ''}${effet.rapidite ? ' et Rapidité' : ''}`;
       const plancher = Number.isFinite(effet.minimum) ? `, aucune ne tombe sous ${effet.minimum}` : '';
       if (!sujet) return `Elle gagne ${stats}${duree}.`;
       return `${sujet} gagne${sujet.startsWith('Une') ? '' : 'nt'} ${stats}${motsCles}${duree}${plancher}.`;
