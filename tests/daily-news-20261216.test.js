@@ -66,9 +66,9 @@ test('édition du 16 décembre : actualités sourcées, publiées et indexées',
 });
 
 test('édition du 16 décembre : pages courantes et index SEO à jour', () => {
-  assert.ok(read('src/pages/Home.jsx').includes("daily/2026-12-16'"));
-  for (const file of ['src/pages/CurrentNews.jsx', 'src/pages/AllNews.jsx', 'src/pages/GamingNews.jsx', 'src/pages/CinemaNews.jsx', 'src/search/searchIndex.js']) {
-    assert.ok(read(file).includes("daily/2026-12-16'"), `${file}: edition imported`);
+  assert.ok(read('src/pages/Home.jsx').includes("daily/2026-12-17'"));
+  for (const file of ['src/pages/CurrentNews.jsx', 'src/pages/AllNews.jsx', 'src/pages/GamingNews.jsx', 'src/pages/CinemaNews.jsx', 'src/pages/TechNews.jsx', 'src/search/searchIndex.js']) {
+    assert.ok(read(file).includes("daily/2026-12-17'"), `${file}: latest edition imported`);
   }
   assert.ok(read('src/pages/News.jsx').includes('virtual:latest-published-news'));
 });

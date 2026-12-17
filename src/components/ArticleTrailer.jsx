@@ -25,7 +25,7 @@ import { useLanguage } from '../i18n/LanguageContext';
  * @param {object} props
  * @param {string} props.label sujet affiché dans l'en-tête du bloc
  * @param {string} [props.meta] badge à droite de l'en-tête (studio, diffuseur)
- * @param {Array<{id: string, playlistId?: string, kind: string, title: string, channel: string, note?: string}>} [props.items]
+ * @param {Array<{id?: string, src?: string, playlistId?: string, kind: string, title: string, channel: string, note?: string}>} [props.items]
  * @param {string} [props.credit] ligne de mention sous le bloc
  * @param {string} [props.pending] texte affiché quand aucune vidéo officielle n'existe
  */
@@ -40,7 +40,7 @@ export default function ArticleTrailer({ label, meta, items = [], credit, pendin
   const kindFor = (kind) => text(KIND_KEYS[kind] || 'kindTrailer', trailerKindLabel(kind));
   const badgeFor = (kind) => text(BADGE_KEYS[kind] || 'badgeTrailer', trailerBadgeLabel(kind));
   const [index, setIndex] = useState(0);
-  const videos = items.filter((item) => item && item.id);
+  const videos = items.filter((item) => item && (item.id || item.src));
   const current = videos[Math.min(index, videos.length - 1)] || null;
 
   if (!current) {
@@ -68,21 +68,25 @@ export default function ArticleTrailer({ label, meta, items = [], credit, pendin
       </div>
 
       <div className="article-trailer-frame">
-        <iframe
-          key={current.id}
-          src={youTubeEmbedUrl(current.id, { playlistId: current.playlistId })}
-          title={`${current.title} — ${current.channel}`}
-          loading="lazy"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowFullScreen
-        />
+        {current.id ? (
+          <iframe
+            key={current.id}
+            src={youTubeEmbedUrl(current.id, { playlistId: current.playlistId })}
+            title={`${current.title} — ${current.channel}`}
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+          />
+        ) : (
+          <video key={current.src} src={current.src} title={`${current.title} — ${current.channel}`} controls preload="metadata" playsInline />
+        )}
       </div>
 
       <figcaption className="article-trailer-caption">
         <span className="article-trailer-badge"><span className="live-dot" /> {badgeFor(current.kind)}</span>
         <strong className="article-trailer-title">{current.title}</strong>
         <em className="article-trailer-channel">{current.channel}</em>
-        <a className="arrow-link" href={trailerWatchUrl(current.id, current.playlistId)} target="_blank" rel="noreferrer">{text('watchOnYouTube', 'Voir sur YouTube')} <span aria-hidden="true">↗</span></a>
+        <a className="arrow-link" href={current.id ? trailerWatchUrl(current.id, current.playlistId) : current.src} target="_blank" rel="noreferrer">{current.id ? text('watchOnYouTube', 'Voir sur YouTube') : text('watchVideo', 'Voir la vidéo')} <span aria-hidden="true">↗</span></a>
       </figcaption>
 
       {current.note ? <p className="article-trailer-note">{current.note}</p> : null}

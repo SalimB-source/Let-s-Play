@@ -1407,5 +1407,37 @@ export const dailySeoEntries = {
     "type": "article",
     "published": "2026-12-16",
     "section": "Actualités cinéma"
+  },
+  "/news/nioh-3-bloody-insurrection-sortie-17-decembre": {
+    "title": "NIOH 3 SHIMABARA SE SOULÈVE. — Let’s Play",
+    "description": "Bloody Insurrection, deuxième extension de Nioh 3, sort ce 17 décembre sur PS5 et PC. Team Ninja emmène Takechiyo au cœur de la rébellion de Shimabara.",
+    "image": "https://i.ytimg.com/vi/ra04S_JrvwY/maxresdefault.jpg",
+    "type": "article",
+    "published": "2026-12-17",
+    "section": "Actualités gaming"
+  },
+  "/news/steam-soldes-hiver-2026-awards-vote": {
+    "title": "STEAM LES SOLDES OUVRENT. — Let’s Play",
+    "description": "Les soldes d’hiver Steam démarrent ce 17 décembre à 19 h, heure d’Alger. Valve ouvre aussi le vote final des Steam Awards 2026, jusqu’au 2 janvier.",
+    "image": "https://clan.fastly.steamstatic.com/images/27766192/9463e833948056f40e55d81f7db1dfad75b51a1d.jpg",
+    "type": "article",
+    "published": "2026-12-17",
+    "section": "Actualités gaming"
+  },
+  "/news/cinema/unaccustomed-earth-netflix-disponible-17-decembre": {
+    "title": "UNACCUSTOMED EARTH SECRETS À CAMBRIDGE. — Let’s Play",
+    "description": "La série inspirée de Jhumpa Lahiri est disponible sur Netflix dès le 17 décembre. Freida Pinto et Siddharth sont réunis dans ce drame familial en huit épisodes.",
+    "image": "https://dnm.nflximg.net/api/v6/s0XAg4q_jvYbSSbLvySyUsliNSg/AAAAQSJkftV2a8dHmLDfFeRtPqkIpl8gXwRt7IVO-SCuRO9hv595yI_Rf0mFG3cQOvBaxtZWYvl2_X9pYW6z_pF2joGIhieZ2kNGZgUfb3Jq4czgw0A1hc3BjddPmVVqxCTBuZ_SsYPCveitB1BRctiI8CFbuEw.jpg?r=3c1",
+    "type": "article",
+    "published": "2026-12-17",
+    "section": "Actualités cinéma"
+  },
+  "/news/tech/meta-muse-video-2-audio-synchronise": {
+    "title": "MUSE VIDEO 2 AUDIO SYNCHRONISÉ. — Let’s Play",
+    "description": "Meta annonce des clips générés jusqu’à 30 secondes, avec audio synchronisé et montage multi-scène. Muse Video 2 et Muse Image 2 commencent leur déploiement dans plusieurs applications.",
+    "image": "https://about.fb.com/wp-content/uploads/2026/12/Muse_Image2_Social-Share-1.png?fit=1920%2C1080",
+    "type": "article",
+    "published": "2026-12-17",
+    "section": "Actualités tech"
   }
 };

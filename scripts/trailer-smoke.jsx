@@ -129,9 +129,14 @@ export function renderArticle(key) {
     heading: textOf(block, 'section-label'),
     players: tags(/<iframe\b[^>]*>/g).map((tag) => attr(tag, 'src')),
     titles: tags(/<iframe\b[^>]*>/g).map((tag) => attr(tag, 'title')),
+    mediaPlayers: tags(/<video\b[^>]*>/g).map((tag) => attr(tag, 'src')),
+    mediaTitles: tags(/<video\b[^>]*>/g).map((tag) => attr(tag, 'title')),
     watchLinks: tags(/<a\b[^>]*>/g)
       .map((tag) => attr(tag, 'href'))
       .filter((href) => href && href.startsWith('https://www.youtube.com/watch')),
+    mediaLinks: tags(/<a\b[^>]*>/g)
+      .map((tag) => attr(tag, 'href'))
+      .filter((href) => href && href.startsWith('https://about.fb.com/')),
     thumbs: tags(/<img\b[^>]*>/g)
       .map((tag) => attr(tag, 'src'))
       .filter((src) => src && src.includes(THUMB_HOST)),

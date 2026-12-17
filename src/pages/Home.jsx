@@ -12,7 +12,7 @@ import '../home-live.css';
 import ScrollAutoplayVideo from '../components/ScrollAutoplayVideo';
 import { Arrow } from '../components/Arrow';
 import { AwaitedBand, clockOffset } from '../components/ReleasesCalendar';
-import { dailyNewsListing, editionDate } from '../news/daily/2026-12-16';
+import { dailyNewsListing, editionDate } from '../news/daily/2026-12-17';
 import { HERO_SLIDE_MS, heroFallbackImage, heroSlides } from '../theme/homeHero';
 
 // Le seul morceau de l'accueil qui a besoin du catalogue des quizz (226 ko) :
@@ -83,7 +83,7 @@ const homeSocials = [
   },
 ];
 
-// La une privilégie Dune: Part Three pour cette édition, puis reprend la sélection gaming habituelle.
+// La une ouvre sur le premier sujet gaming de l’édition du jour.
 const featuredStory = dailyNewsListing.find(
   (story) => story.to === '/news/cinema/dune-part-three-sortie-internationale-16-decembre',
 ) || dailyNewsListing.find((story) => !story.to.startsWith('/news/cinema/') && !story.to.startsWith('/news/tech/'));

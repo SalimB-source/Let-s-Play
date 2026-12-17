@@ -72,6 +72,7 @@ import { dailyStories as dailyStories20261101, dailyNewsListing as dailyNewsList
 import { dailyStories as dailyStories20261102, dailyNewsListing as dailyNewsListing20261102 } from '../src/news/daily/2026-11-02.js';
 // Éditions du 13, 14 et 15 décembre 2026 : leurs clés portent les pastilles des
 // cartes de hub, leurs entrées média et leurs vidéos officielles.
+import { dailyStories as dailyStories20261217, dailyNewsListing as dailyNewsListing20261217 } from '../src/news/daily/2026-12-17.js';
 import { dailyStories as dailyStories20261216, dailyNewsListing as dailyNewsListing20261216 } from '../src/news/daily/2026-12-16.js';
 import { dailyStories as dailyStories20261215, dailyNewsListing as dailyNewsListing20261215 } from '../src/news/daily/2026-12-15.js';
 import { dailyStories as dailyStories20261214, dailyNewsListing as dailyNewsListing20261214 } from '../src/news/daily/2026-12-14.js';
@@ -97,6 +98,9 @@ function check(label, actual, expected) {
 const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
 /** Trace du contrôle d'une vidéo : jour du contrôle, au format du site. */
 const VERIFIED = /^\d{2}\.\d{2}\.\d{4}$/;
+const OFFICIAL_DIRECT_VIDEO_URLS = new Set([
+  'https://about.fb.com/wp-content/uploads/2026/12/Muse_Header.mp4',
+]);
 
 /**
  * Chaînes officielles admises — celles des studios et diffuseurs qui publient
@@ -288,6 +292,8 @@ const OFFICIAL_CHANNELS = new Set([
   '11 bit studios',
   'Path of Exile',
   'Muse',
+  'KOEI TECMO AMERICA',
+  'Meta Newsroom',
   'Paramount Pictures',
 ]);
 
@@ -306,14 +312,14 @@ console.log(`       └ ${withVideos.length} actu(s) avec vidéo, ${waiting.leng
 const items = keys.flatMap((key) => (articleTrailers[key].items || []).map((item) => ({ key, item })));
 console.log(`\n  ${items.length} vidéo(s) officielle(s) référencée(s)\n`);
 
-check('identifiant YouTube au format (11 caractères)', items.filter(({ item }) => !VIDEO_ID.test(item.id || '')).map(({ item }) => item.id).join(', ') || 'aucun', 'aucun');
+check('identifiant YouTube ou vidéo MP4 officielle contrôlée', items.filter(({ item }) => item.id ? !VIDEO_ID.test(item.id) : !OFFICIAL_DIRECT_VIDEO_URLS.has(item.src)).map(({ item }) => item.id || item.src || 'sans ID ni URL').join(', ') || 'aucun', 'aucun');
 check('les identifiants de playlists sont valides', items.filter(({ item }) => item.playlistId && !/^[A-Za-z0-9_-]{12,100}$/.test(item.playlistId)).length, 0);
 check('chaque playlist a son identifiant', items.filter(({ item }) => item.kind === 'playlist' && !item.playlistId).length, 0);
 check('nature de vidéo connue (trailer / teaser / extrait / coulisses / replay)', items.filter(({ item }) => !(item.kind in TRAILER_KINDS)).map(({ item }) => item.kind).join(', ') || 'aucune', 'aucune');
 check('titre de la vidéo renseigné', items.every(({ item }) => Boolean(item.title)), true);
 check('chaîne officielle déclarée', items.filter(({ item }) => !OFFICIAL_CHANNELS.has(item.channel)).map(({ item }) => `${item.id} → ${item.channel}`).join(', ') || 'aucune', 'aucune');
 check('contrôle de la vidéo daté (JJ.MM.AAAA)', items.filter(({ item }) => !VERIFIED.test(item.verified || '')).map(({ item }) => item.id).join(', ') || 'aucun', 'aucun');
-check('aucune vidéo en double dans un même article', items.length, new Set(items.map(({ key, item }) => `${key}|${item.id}`)).size);
+check('aucune vidéo en double dans un même article', items.length, new Set(items.map(({ key, item }) => `${key}|${item.id || item.src}`)).size);
 check('crédit des vidéos présent dès qu’il y a une vidéo', withVideos.every((key) => Boolean(articleTrailers[key].credit)), true);
 check('aucune mention d’absence sur un article qui a une vidéo', withVideos.filter((key) => articleTrailers[key].pending).length, 0);
 check('libellé de nature (BANDE-ANNONCE)', trailerKindLabel('trailer'), 'BANDE-ANNONCE');
@@ -347,6 +353,7 @@ const read = (file) => readFileSync(path.join(root, file), 'utf8');
 // CurrentNews.jsx ; les cartes du hub donnent les routes réellement publiées
 // (dont la série animée Diablo, servie par le gabarit Blizzard).
 const allDailyStoryKeys = [
+  ...Object.keys(dailyStories20261217),
   ...Object.keys(dailyStories20261216),
   ...Object.keys(dailyStories20261205), ...Object.keys(dailyStories20261204), ...Object.keys(dailyStories20261203),
   ...Object.keys(cultureTechStories20261029), ...Object.keys(gamingStories20261029), ...Object.keys(dailyStories20261018), ...Object.keys(dailyStories20261017),
@@ -356,6 +363,7 @@ const allDailyStoryKeys = [
   ...Object.keys(dailyStories20261213), ...Object.keys(dailyStories20261214), ...Object.keys(dailyStories20261215),
 ];
 const allDailyListings = [
+  ...dailyNewsListing20261217,
   ...dailyNewsListing20261216,
   ...dailyNewsListing20261205, ...dailyNewsListing20261204, ...dailyNewsListing20261203,
   ...cultureTechListing20261029, ...gamingListing20261029, ...dailyNewsListing20261018, ...dailyNewsListing20261017,
@@ -448,13 +456,19 @@ for (const key of rendered) {
   }
 
   const first = videos[0];
-  check(`${key} : un seul lecteur à la fois`, page.players.length, 1);
-  check(`${key} : l’embed vient de youTubeEmbedUrl (${first.id})`, page.players[0], youTubeEmbedUrl(first.id, { playlistId: first.playlistId }));
-  check(`${key} : le lecteur est titré pour les lecteurs d’écran`, page.titles[0].startsWith(first.title.replace(/'/g, '’')), true);
+  check(`${key} : un seul lecteur à la fois`, page.players.length + page.mediaPlayers.length, 1);
+  if (first.id) {
+    check(`${key} : l’embed vient de youTubeEmbedUrl (${first.id})`, page.players[0], youTubeEmbedUrl(first.id, { playlistId: first.playlistId }));
+    check(`${key} : le lecteur est titré pour les lecteurs d’écran`, page.titles[0].startsWith(first.title.replace(/'/g, '’')), true);
+    check(`${key} : un lien vers la vidéo YouTube`, page.watchLinks.join(', '), trailerWatchUrl(first.id, first.playlistId));
+  } else {
+    check(`${key} : la vidéo MP4 directe vient de la source vérifiée`, page.mediaPlayers[0], first.src);
+    check(`${key} : le lecteur MP4 est titré pour les lecteurs d’écran`, page.mediaTitles[0].startsWith(first.title.replace(/'/g, '’')), true);
+    check(`${key} : le lien ouvre la vidéo source`, page.mediaLinks.join(', '), first.src);
+  }
   check(`${key} : la nature de la vidéo est annoncée`, page.badge, trailerBadgeLabel(first.kind));
   check(`${key} : le titre affiché est celui de la vidéo officielle`, page.title, first.title.replace(/'/g, '’'));
   check(`${key} : la chaîne officielle est citée`, page.channel, first.channel);
-  check(`${key} : un lien vers la vidéo YouTube`, page.watchLinks.join(', '), trailerWatchUrl(first.id, first.playlistId));
   check(`${key} : le crédit des vidéos est affiché`, page.credit, entry.credit);
   check(`${key} : la note d’illustration suit la vidéo`, page.note, first.note || null);
 

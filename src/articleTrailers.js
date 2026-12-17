@@ -119,6 +119,42 @@ export function trailerWatchUrl(id, playlistId) {
 }
 
 export const articleTrailers = {
+  // ---- Édition du 17 décembre 2026 -----------------------------------------
+  "nioh-3-bloody-insurrection-sortie-17-decembre": {
+    label: "NIOH 3 · BLOODY INSURRECTION",
+    meta: "KOEI TECMO AMERICA · DLC DU 17 DÉCEMBRE",
+    credit: "Bande-annonce officielle de KOEI TECMO America, publiée le 24 novembre 2026. Elle présente l’extension, mais n’est pas une vidéo publiée le jour de sa sortie.",
+    items: [{
+      id: "ra04S_JrvwY", kind: "teaser",
+      title: "Nioh 3 - Bloody Insurrection DLC Vol. 2 First Look Trailer",
+      channel: "KOEI TECMO AMERICA",
+      note: "Teaser officiel mis en ligne le 24 novembre 2026 ; la sortie du DLC est datée au 17 décembre.",
+      verified: "17.12.2026",
+    }],
+  },
+  "steam-soldes-hiver-2026-awards-vote": {
+    label: "STEAM · SOLDES D’HIVER",
+    meta: "STEAM NEWS · CALENDRIER",
+    pending: "Valve a annoncé les horaires et les dates dans son billet Steam News du 15 décembre, sans publier de bande-annonce dédiée aux soldes ou au vote des Steam Awards. Aucun clip tiers n’est présenté comme officiel.",
+    credit: "Visuel officiel Steam News. Aucun lecteur vidéo n’est intégré faute de vidéo officielle dédiée.",
+  },
+  "cinema/unaccustomed-earth-netflix-disponible-17-decembre": {
+    label: "UNACCUSTOMED EARTH · NETFLIX",
+    meta: "NETFLIX TUDUM · BANDE-ANNONCE",
+    pending: "Netflix Tudum héberge la bande-annonce officielle sur son article du 7 novembre. Nous n’avons pas vérifié d’upload correspondant sur une chaîne YouTube officielle Netflix ; la vidéo est donc accessible depuis le lien source, sans lecteur YouTube tiers.",
+    credit: "Visuel de presse officiel Netflix Tudum. Voir la bande-annonce sur la page source liée dans l’article.",
+  },
+  "tech/meta-muse-video-2-audio-synchronise": {
+    label: "MUSE VIDEO 2 · DÉMONSTRATION",
+    meta: "META NEWSROOM · 16 DÉCEMBRE",
+    credit: "Vidéo de démonstration intégrée depuis le fichier MP4 publié par Meta Newsroom. Exemple promotionnel fourni par Meta, pas un test indépendant.",
+    items: [{
+      src: "https://about.fb.com/wp-content/uploads/2026/12/Muse_Header.mp4",
+      kind: "presentation", title: "Tell Your Story With New Muse Image and Video Features",
+      channel: "Meta Newsroom", verified: "17.12.2026",
+      note: "Vidéo de présentation officielle publiée avec l’annonce Meta du 16 décembre 2026.",
+    }],
+  },
   // ---- Édition du 15 décembre 2026 -----------------------------------------
   "yooka-laylee-impossible-lair-definitive-edition-15-decembre": {
     label: "YOOKA-LAYLEE · DEFINITIVE EDITION",
