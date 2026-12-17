@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { JSDOM } from 'jsdom';
@@ -24,6 +24,13 @@ test('chargement d’étage : chaque image montre le gardien du palier et les fi
     assert.ok(conseil.length > 30 && conseil.length < 180);
     assert.equal(conseilChargementEtage(etage.id), conseil);
   }
+});
+
+test('chargement : l’image reste centrée et son cadrage garde la tête dans le cadre', () => {
+  const css = readFileSync(new URL('../src/games/rpg-chargement-etage.css', import.meta.url), 'utf8');
+  assert.match(css,
+    /\.rpg-chargement-etage__illustration img\s*\{[^}]*object-fit:\s*cover;[^}]*object-position:\s*center top;/,
+    'l’image est centrée horizontalement et ancrée en haut pour ne pas couper la tête');
 });
 
 test('chargement : délai exact, rerender sans redémarrage, annulation et démontage sans lancement tardif', async () => {
