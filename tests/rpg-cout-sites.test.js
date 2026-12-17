@@ -50,10 +50,10 @@ for (const mode of ['classique', 'pvp', 'moba']) for (const cote of ['joueur', '
 }
 for (const mode of ['classique', 'pvp', 'moba']) {
   test(`${mode} : les sites ne consomment pas le quota de créature et restent jouables après`, () => {
-    const d = partie(mode); d.numeroTour = 8; d.joueur.main = ['chien-du-guet', 'forge-des-rois-cendres', 'le-tresor-de-lima'];
-    assert.ok(jouer(d, mode, 'joueur', 'forge-des-rois-cendres', 0).ok);
+    const d = partie(mode); d.numeroTour = 8; d.joueur.main = ['chien-du-guet', 'atelier-des-deniers-ardents', 'forge-des-rois-cendres'];
+    assert.ok(jouer(d, mode, 'joueur', 'atelier-des-deniers-ardents', 0).ok);
     assert.ok(jouer(d, mode, 'joueur', 'chien-du-guet', 1).ok);
-    assert.ok(jouer(d, mode, 'joueur', 'le-tresor-de-lima', 2).ok);
+    assert.ok(jouer(d, mode, 'joueur', 'forge-des-rois-cendres', 2).ok);
     d.joueur.main = ['chien-du-guet'];
     assert.equal(jouer(d, mode, 'joueur', 'chien-du-guet', 3).raison, 'creature-limite');
     assert.equal(d.joueur.creatures.filter(e => cardById(e.carteId).kind === 'site').length, 2);
