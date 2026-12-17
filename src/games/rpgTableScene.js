@@ -157,6 +157,122 @@ function createTipazaPavingBumpTexture() {
  * Socle périphérique du plateau. L'arête supérieure suit le rebord relevé,
  * puis descend en pierre avec un léger chanfrein.
  */
+/**
+ * Maçonnerie périphérique de Tipaza : deux assises de blocs irréguliers,
+ * avec joints sombres en retrait et pierres qui projettent leur ombre.
+ */
+export function buildTipazaEdgeMasonry(width, height) {
+  const group = new THREE.Group();
+  group.name = 'tipaza-edge-masonry';
+  const palette = ['#8d806a', '#a2947b', '#746956', '#b1a184', '#95866e'];
+  const addSide = (axis, sign, length, fixed) => {
+    const backing = new THREE.Mesh(
+      new THREE.BoxGeometry(axis === 'x' ? 0.035 : length, axis === 'x' ? length : 0.035, 0.405),
+      new THREE.MeshStandardMaterial({ color: '#40382d', roughness: 1 }),
+    );
+    backing.position.set(axis === 'x' ? fixed : 0, axis === 'x' ? 0 : fixed, TABLE_BASE_Z + TABLE_BASE_DEPTH / 2);
+    backing.receiveShadow = true;
+    group.add(backing);
+    for (let course = 0; course < 2; course += 1) {
+      let cursor = -length / 2 - (course ? 0.14 : 0);
+      let index = 0;
+      while (cursor < length / 2) {
+        const seed = pavingHash(index + (axis === 'x' ? 13 : 37), course + (sign > 0 ? 5 : 11));
+        const blockLength = 0.27 + seed * 0.19;
+        const center = cursor + blockLength / 2;
+        if (center >= -length / 2 - 0.03 && center <= length / 2 + 0.03) {
+          const thickness = 0.055 + seed * 0.018;
+          const blockHeight = 0.155 + pavingHash(index + 71, course + 19) * 0.045;
+          const material = new THREE.MeshStandardMaterial({
+            color: palette[Math.floor(seed * palette.length)],
+            roughness: 0.94,
+            metalness: 0,
+          });
+          const stone = new THREE.Mesh(
+            new THREE.BoxGeometry(axis === 'x' ? thickness : blockLength, axis === 'x' ? blockLength : thickness, blockHeight),
+            material,
+          );
+          const vertical = TABLE_BASE_Z + (course === 0 ? 0.145 : 0.39) + (seed - 0.5) * 0.018;
+          stone.position.set(
+            axis === 'x' ? fixed + sign * (thickness * 0.38) : center,
+            axis === 'x' ? center : fixed + sign * (thickness * 0.38),
+            vertical,
+          );
+          stone.rotation.z = axis === 'x' ? 0 : 0;
+          stone.castShadow = true;
+          stone.receiveShadow = true;
+          group.add(stone);
+        }
+        cursor += blockLength + 0.012;
+        index += 1;
+      }
+    }
+  };
+  const outerX = width / 2 + 0.12;
+  const outerY = height / 2 + 0.12;
+  addSide('x', -1, height + 0.24, -outerX);
+  addSide('x', 1, height + 0.24, outerX);
+  addSide('y', -1, width + 0.24, -outerY);
+  addSide('y', 1, width + 0.24, outerY);
+
+  // Couronnement supérieur en pierres de taille. Les joints restent visibles,
+  // avec un léger débord qui donne une vraie silhouette au socle.
+  const copingPalette = ['#b6a789', '#9e9076', '#c2b394', '#897b64'];
+  const addCoping = (axis, sign, length, fixed) => {
+    let cursor = -length / 2;
+    let index = 0;
+    while (cursor < length / 2) {
+      const seed = pavingHash(index + (axis === 'x' ? 83 : 109), sign + 23);
+      const segmentLength = Math.min(0.38 + seed * 0.16, length / 2 - cursor);
+      const cap = new THREE.Mesh(
+        new THREE.BoxGeometry(
+          axis === 'x' ? 0.145 : segmentLength,
+          axis === 'x' ? segmentLength : 0.145,
+          0.075,
+        ),
+        new THREE.MeshStandardMaterial({
+          color: copingPalette[Math.floor(seed * copingPalette.length)],
+          roughness: 0.88,
+          metalness: 0,
+        }),
+      );
+      cap.position.set(
+        axis === 'x' ? fixed + sign * 0.008 : cursor + segmentLength / 2,
+        axis === 'x' ? cursor + segmentLength / 2 : fixed + sign * 0.008,
+        TABLE_BASE_Z + 0.505,
+      );
+      cap.castShadow = true;
+      cap.receiveShadow = true;
+      group.add(cap);
+      cursor += segmentLength + 0.014;
+      index += 1;
+    }
+  };
+  addCoping('x', -1, height + 0.24, -outerX);
+  addCoping('x', 1, height + 0.24, outerX);
+  addCoping('y', -1, width + 0.24, -outerY);
+  addCoping('y', 1, width + 0.24, outerY);
+
+  // Clés d'angle massives qui lient visuellement les quatre murs.
+  for (const xSign of [-1, 1]) {
+    for (const ySign of [-1, 1]) {
+      const corner = new THREE.Mesh(
+        new THREE.BoxGeometry(0.22, 0.22, 0.105),
+        new THREE.MeshStandardMaterial({ color: '#c0b092', roughness: 0.9 }),
+      );
+      corner.position.set(
+        xSign * (width / 2 + 0.12),
+        ySign * (height / 2 + 0.12),
+        TABLE_BASE_Z + 0.52,
+      );
+      corner.castShadow = true;
+      corner.receiveShadow = true;
+      group.add(corner);
+    }
+  }
+  return group;
+}
+
 export function buildTableBaseGeometry(width, height) {
   const slabWidth = width + 0.24;
   const slabHeight = height + 0.24;
@@ -536,7 +652,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
   const hasTerrainRelief = plateauId === 'abysses-phosphorescentes';
   const hasVikingTerrain = plateauId === 'village-viking';
   const hasTipazaPaving = plateauId === 'ruines-de-tipaza';
-  let renderer, table, tableBase, tableMaterial, overlay, particles, sprite, noise, envTexture, abyssFormations;
+  let renderer, table, tableBase, tableMaterial, overlay, particles, sprite, noise, envTexture, abyssFormations, tipazaEdgeMasonry;
   let objects = [];
   let plane = { width: 1, height: 1, cover: null };
   let paintTexture, reliefTexture, terrainHeightMap = null, imageAspect = 1.5;
@@ -562,6 +678,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
       part?.material.dispose();
     }
     clearObjects();
+    if (tipazaEdgeMasonry) { scene.remove(tipazaEdgeMasonry); disposeTableObject(tipazaEdgeMasonry); tipazaEdgeMasonry = null; }
     disposeAbyssFormations(abyssFormations);
     for (const texture of [paintTexture, reliefTexture, sprite, noise, envTexture]) texture?.dispose();
     scene.clear();
@@ -618,7 +735,16 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     placeCamera(t);
     // Soleil : la direction de la lumière rasante dérive lentement.
     const direction = theme.keyDirection;
-    key.position.set(direction[0] * 10 + Math.sin(t * 0.045) * 1.6, direction[1] * 10 + Math.cos(t * 0.038) * 1.1, direction[2] * 10);
+    if (theme.sunOrbit) {
+      // Tipaza : le soleil tourne autour du plateau. La lumière reste assez
+      // haute pour conserver une lecture claire, tandis que les ombres des
+      // colonnes et des blocs se déplacent lentement sur les dalles.
+      const orbit = theme.sunOrbit;
+      const angle = orbit.phase + t * orbit.speed;
+      key.position.set(Math.cos(angle) * orbit.radius, Math.sin(angle) * orbit.radius, orbit.height);
+    } else {
+      key.position.set(direction[0] * 10 + Math.sin(t * 0.045) * 1.6, direction[1] * 10 + Math.cos(t * 0.038) * 1.1, direction[2] * 10);
+    }
     theme.lights.forEach((spec, index) => {
       const lamp = lights[index];
       if (!lamp) return;
@@ -699,6 +825,11 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
       tableBase.geometry = buildTableBaseGeometry(width, height);
       tableBase.position.set(0, 0, TABLE_BASE_Z);
     }
+    if (hasTipazaPaving && tableBase) {
+      if (tipazaEdgeMasonry) { scene.remove(tipazaEdgeMasonry); disposeTableObject(tipazaEdgeMasonry); }
+      tipazaEdgeMasonry = buildTipazaEdgeMasonry(width, height);
+      scene.add(tipazaEdgeMasonry);
+    }
     if (hasTerrainRelief) {
       scene.remove(abyssFormations);
       disposeAbyssFormations(abyssFormations);
@@ -707,7 +838,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     }
     const cover = coverTransform(size.aspect, imageAspect, theme.paintZoom);
     plane = { width, height, cover };
-    key.castShadow = current.shadows && (theme.objets.length > 0 || (theme.reliefs?.length ?? 0) > 0 || hasTerrainRelief || hasVikingTerrain);
+    key.castShadow = current.shadows && (theme.objets.length > 0 || (theme.reliefs?.length ?? 0) > 0 || hasTerrainRelief || hasVikingTerrain || hasTipazaPaving);
     if (key.castShadow) {
       const shadow = key.shadow;
       if (shadow.mapSize.x !== current.shadowSize) { shadow.mapSize.set(current.shadowSize, current.shadowSize); shadow.map?.dispose(); shadow.map = null; }

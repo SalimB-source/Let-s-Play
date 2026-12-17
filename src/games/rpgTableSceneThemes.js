@@ -139,6 +139,8 @@ const TABLE_SCENE_THEMES = {
   // Tipasa : brise marine, pierre claire, nuages rapides.
   'ruines-de-tipaza': theme({
     key: '#fff6e4', keyIntensity: 0.56, keyDirection: [-0.6, 0.7, 1], relief: 1.9, roughness: 0.88,
+    // Le soleil fait un tour lent autour des ruines, avec une ombre qui suit.
+    sunOrbit: Object.freeze({ radius: 10, height: 10, speed: 0.0065, phase: 2.279 }),
     // Angle rasant pour rendre le volume des colonnes et l'épaisseur du plateau lisibles.
     cameraTilt: -3.8, boardThickness: true,
     particles: motes({ count: 52, color: '#f1ead8', size: 0.026, opacity: 0.48, vx: 0.14, vy: 0.04, sway: 0.12, swayHz: 0.3 }),
