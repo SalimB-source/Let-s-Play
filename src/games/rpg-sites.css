@@ -97,12 +97,12 @@
   position: absolute;
   z-index: 18;
   /* Aligné sur le bord gauche de la zone de combat, sans empiéter sur le HUD. */
-  left: clamp(220px, 20%, 280px);
+  left: clamp(230px, 20%, 290px);
   transform: translateX(-100%);
   display: flex;
   flex-direction: column;
   gap: clamp(9px, 1.1vh, 16px);
-  width: clamp(48px, 4.4vw, 72px);
+  width: clamp(64px, 5vw, 82px);
   pointer-events: auto;
 }
 .rpg-battle[data-scene="duel"] .card-table > .rpg-sites-lateraux--ennemi {
@@ -162,9 +162,9 @@
 }
 @media (max-width: 1100px) {
   .rpg-battle[data-scene="duel"] .card-table > .rpg-sites-lateraux {
-    left: clamp(164px, 19vw, 220px);
+    left: clamp(204px, 20vw, 250px);
     transform: translateX(-100%);
-    width: clamp(42px, 5.2vw, 58px);
+    width: clamp(56px, 5.6vw, 70px);
     gap: 7px;
   }
   .rpg-battle[data-scene="duel"] .card-table > .rpg-sites-lateraux--ennemi { top: 17%; }
