@@ -14,9 +14,35 @@ import {
   writeRpgTable3dPref,
 } from '../src/games/rpgTableSceneThemes.js';
 import { existsSync, readFileSync } from 'node:fs';
-import { abyssTerrainHeightAt, buildAbyssTerrainGeometry, buildVikingTerrainGeometry, buildTableGeometry, buildTableBaseGeometry, buildTipazaEdgeMasonry, buildTipazaPavingGeometry, coverTransform, rimHeight, tableCameraPosition, tableObjectTransform, tileableNoise } from '../src/games/rpgTableScene.js';
+import { abyssTerrainHeightAt, buildAbyssTerrainGeometry, buildVikingTerrainGeometry, buildTableGeometry, buildTableBaseGeometry, buildTipazaEdgeMasonry, buildTipazaOcean, buildTipazaPavingGeometry, coverTransform, rimHeight, tableCameraPosition, tableObjectTransform, tileableNoise } from '../src/games/rpgTableScene.js';
 import { RPG_TABLE_OBJECT_KINDS, createTableObject, disposeTableObject, updateTableObject } from '../src/games/rpgTableObjects.js';
 import { tablePlaqueFile } from '../src/games/rpgTableSceneThemes.js';
+
+test('Tipaza garde les colonnes et ruines périphériques sans pavage superposé', () => {
+  const geometry = buildTipazaPavingGeometry(10, 6);
+  const uv = geometry.attributes.uv;
+  let minU = 1, maxU = 0, minV = 1, maxV = 0;
+  for (let i = 0; i < uv.count; i += 1) {
+    minU = Math.min(minU, uv.getX(i));
+    maxU = Math.max(maxU, uv.getX(i));
+    minV = Math.min(minV, uv.getY(i));
+    maxV = Math.max(maxV, uv.getY(i));
+  }
+  assert.ok(minU >= 0.13 && maxU <= 0.87, 'les bandes latérales restent libres pour les piliers');
+  assert.ok(minV >= 0.14 && maxV <= 0.86, 'les bandes hautes et basses restent libres pour les ruines');
+  geometry.dispose();
+});
+
+test('Tipaza ajoute une mer visible autour du socle avec une surface animable', () => {
+  const ocean = buildTipazaOcean(10, 6);
+  const bounds = new THREE.Box3().setFromObject(ocean);
+  assert.ok(bounds.max.x > 5 && bounds.min.x < -5, 'la mer dépasse les côtés du plateau');
+  assert.ok(bounds.max.y > 3 && bounds.min.y < -3, 'la mer dépasse les extrémités du plateau');
+  assert.ok(ocean.position.z < -0.5, 'la mer reste sous le socle');
+  assert.equal(ocean.geometry.attributes.position.count, 73 * 73, 'la surface possède assez de subdivisions pour onduler');
+  ocean.geometry.dispose();
+  ocean.material.dispose();
+});
 
 test('les Îles Célestes ajoutent des montagnes et une forêt 3D sur la rive nord', () => {
   const theme = tableSceneTheme('iles-celestes');
