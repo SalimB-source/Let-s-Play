@@ -30,10 +30,12 @@ function conquete() {
   return { d, dame, amie, voie };
 }
 
-test('la fiche annonce le choix sans modifier arrivée, mort ni vol de vie', () => {
+test('la Dame n’a plus Envol et conserve son soin, son bouclier et Vol de vie', () => {
   const c = cardById('dame-aux-ailes-d-or');
   assert.match(texteActivation(c), /créature alliée ou votre sorcier de 2 PV/);
-  assert.equal(c.arrivee.type, 'bouclier-lumiere'); assert.equal(c.destruction.amount, 5); assert.equal(c.volDeVie, true);
+  assert.equal(c.arrivee.type, 'bouclier-lumiere'); assert.equal(c.destruction.amount, 5);
+  assert.equal(c.envol, undefined); assert.equal(c.volDeVie, true);
+  assert.doesNotMatch(c.text, /Envol —/); assert.match(c.text, /Vol de vie\./);
 });
 
 test('Duel : le soin cible une alliée, sans soigner le joueur et sans dépasser le maximum', () => {

@@ -117,9 +117,9 @@ test('le porteur attaquant ne brise pas sa propre armure ; une Contre-attaque na
   assert.match(c.text, /se brise.*4 dégâts/);
 });
 
-test('art de feu et révision de cache dédiés, identité de collection conservée', () => {
+test('nouvelle armure de feu sans casque et révision de cache dédiées, identité conservée', () => {
   assert.ok(readFileSync('public/cards/armure-de-cendres.jpg').length > 10000);
-  assert.match(readFileSync('src/games/rpgCardArt.js', 'utf8'), /'armure-de-cendres': 'armure-feu-explosive-v2'/);
+  assert.match(readFileSync('src/games/rpgCardArt.js', 'utf8'), /'armure-de-cendres': 'armure-sans-casque-v3'/);
   assert.equal(cardById(ARMURE).name, 'Armure de cendres');
   assert.equal(cardById(ARMURE).cost, 2);
 });
@@ -192,7 +192,7 @@ test('aperçu : nouvelle illustration, règle de bris lisible et aucune icône C
     const { HoverCardPreview } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
     const dom = new JSDOM(renderToStaticMarkup(React.createElement(HoverCardPreview, { carte: cardById(ARMURE), variante: 'catalogue' })));
     const doc = dom.window.document;
-    assert.match(doc.querySelector('.rpg-hover-card-preview__face > img').getAttribute('src'), /armure-de-cendres\.jpg.*armure-feu-explosive-v2/);
+    assert.match(doc.querySelector('.rpg-hover-card-preview__face > img').getAttribute('src'), /armure-de-cendres\.jpg.*armure-sans-casque-v3/);
     assert.match(doc.body.textContent, /se brise.*4 dégâts/);
     assert.doesNotMatch(doc.body.textContent, /Contre-attaque/);
     assert.equal(doc.querySelector('[data-effet="contreAttaque"]'), null);
