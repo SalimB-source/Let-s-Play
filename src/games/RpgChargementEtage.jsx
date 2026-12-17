@@ -33,7 +33,7 @@ export default function RpgChargementEtage({ demande, onPret, onAnnuler }) {
     data-chargement-etage={etage.id} onCancel={event => { event.preventDefault(); callbacks.current.onAnnuler?.(); }}>
     <section className="rpg-chargement-etage__carte" style={{ '--chargement-duree': `${RPG_CHARGEMENT_ETAGE_MS}ms` }}>
       <figure className="rpg-chargement-etage__illustration">
-        <img src={`${import.meta.env.BASE_URL}${illustrationChargementEtage(tour.id)}`} alt="" width="1600" height="900" loading="eager" fetchPriority="high" draggable="false"
+        <img src={illustrationChargementEtage(etage)} alt="" width="1600" height="900" loading="eager" fetchPriority="high" draggable="false"
           onError={event => { const image = event.currentTarget; if (image.dataset.repli) { image.hidden = true; return; } image.dataset.repli = 'oui'; image.src = `${import.meta.env.BASE_URL}sablier-de-bab-el-combat.jpg`; }} />
         <figcaption>{tour.nom} · Étage {index + 1} / {tour.etages.length}</figcaption>
       </figure>
