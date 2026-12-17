@@ -18,3 +18,10 @@ test('les repères de séparation des deux champs restent visibles en paysage', 
   assert.match(css, /\.card-table > \.card-row--ennemi::after[\s\S]*?border-top/);
   assert.match(css, /\.card-table > \.card-row--equipe::after[\s\S]*?border-top/);
 });
+
+test('les réserves latérales en paysage sont compactes et séparées', () => {
+  const zones = readFileSync(new URL('../src/games/rpg-zones-mobile.css', import.meta.url), 'utf8');
+  assert.match(zones, /width: 48px;[\s\S]*?height: 36px;/);
+  assert.match(zones, /\.rpg-ascension-placement--sorcier[\s\S]*?top: calc\(50% - 48px\)/);
+  assert.match(zones, /\.rpg-ascension-placement--joueur[\s\S]*?top: calc\(50% \+ 12px\)/);
+});
