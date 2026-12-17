@@ -35,3 +35,12 @@ test('le HUD tactile paysage montre la main, les commandes et masque le journal 
   assert.match(bloc, /\.card-table > \.rpg-turn-rail[\s\S]*?right: max\(8px/);
   assert.match(bloc, /\.card-table > \.rpg-bottombar[\s\S]*?display: flex !important/);
 });
+
+test('la main tactile paysage est à gauche, plus grande, et les commandes sont centrées', () => {
+  assert.match(css, /right: calc\(var\(--rpg-touch-controls\) \+ 18px\) !important/);
+  assert.match(css, /padding-left: clamp\(190px, 22vw, 300px\)/);
+  assert.match(css, /width: clamp\(92px, 12vw, 138px\) !important/);
+  assert.match(css, /\.card-table > \.rpg-wizard-plate--joueur[\s\S]*?bottom: calc\(var\(--rpg-touch-hand\) \+ 2px/);
+  assert.match(css, /\.card-table > \.rpg-turn-rail[\s\S]*?top: calc\(50% - 76px\)/);
+  assert.match(css, /\.card-table > \.rpg-bottombar[\s\S]*?top: calc\(50% \+ 8px\)/);
+});
