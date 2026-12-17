@@ -52,6 +52,7 @@ test('chaque autre plateau reçoit une animation appropriée, sans doubler le Ja
   assert.deepEqual(Object.keys(RPG_DECORS_ANIMES).sort(), RPG_PLATEAUX.filter(p => !['cour-de-l-empereur', 'necropole-des-dalles'].includes(p.id)).map(p => p.id).sort());
   assert.equal(RPG_DECORS_ANIMES['champ-de-bataille-viking'].foyers, undefined, 'pas de flamme sur la lice');
   assert.equal(RPG_DECORS_ANIMES['ruines-de-tipaza'].soleil, true, 'lumière solaire animée sur Tipaza');
+  assert.equal(RPG_DECORS_ANIMES['ruines-de-tipaza'].eau, undefined, 'aucun bandeau d’eau animé ne recouvre le bas du plateau');
   assert.equal(RPG_DECORS_ANIMES['cercle-des-corbeaux'].foyers, undefined, 'son brasero reste éteint');
   const decorCss = readFileSync(new URL('../src/games/rpg-decor-anime.css', import.meta.url), 'utf8');
   assert.match(decorCss, /rpg-decor-anime--soleil::before/);

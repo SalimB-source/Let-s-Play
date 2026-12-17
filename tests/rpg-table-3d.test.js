@@ -14,7 +14,7 @@ import {
   writeRpgTable3dPref,
 } from '../src/games/rpgTableSceneThemes.js';
 import { existsSync, readFileSync } from 'node:fs';
-import { abyssTerrainHeightAt, buildAbyssTerrainGeometry, buildVikingTerrainGeometry, buildTableGeometry, buildTableBaseGeometry, buildTipazaEdgeMasonry, buildTipazaStoneTexture, buildTipazaOcean, buildTipazaPavingGeometry, coverTransform, rimHeight, tableCameraPosition, tableObjectTransform, tileableNoise } from '../src/games/rpgTableScene.js';
+import { abyssTerrainHeightAt, buildAbyssTerrainGeometry, buildVikingTerrainGeometry, buildTableGeometry, buildTableBaseGeometry, buildTipazaEdgeMasonry, buildTipazaStoneTexture, buildTipazaOcean, buildTipazaSeabed, buildTipazaSeabedTexture, buildTipazaPavingGeometry, coverTransform, rimHeight, tableCameraPosition, tableObjectTransform, tileableNoise } from '../src/games/rpgTableScene.js';
 import { RPG_TABLE_OBJECT_KINDS, createTableObject, disposeTableObject, updateTableObject } from '../src/games/rpgTableObjects.js';
 import { tablePlaqueFile } from '../src/games/rpgTableSceneThemes.js';
 
@@ -30,6 +30,10 @@ test('Tipaza garde les colonnes et ruines périphériques sans pavage superposé
   }
   assert.ok(minU >= 0.13 && maxU <= 0.87, 'les bandes latérales restent libres pour les piliers');
   assert.ok(minV >= 0.14 && maxV <= 0.86, 'les bandes hautes et basses restent libres pour les ruines');
+  const z = geometry.attributes.position;
+  let minZ = Infinity, maxZ = -Infinity;
+  for (let i = 0; i < z.count; i += 1) { minZ = Math.min(minZ, z.getZ(i)); maxZ = Math.max(maxZ, z.getZ(i)); }
+  assert.ok(maxZ - minZ >= 0.055, 'les dalles possèdent une épaisseur 3D réelle');
   geometry.dispose();
 });
 
@@ -50,7 +54,8 @@ test('Tipaza possède une nappe d’eau au-dessus des marges, avec le centre du 
   assert.ok(bounds.max.y > 4 && bounds.min.y < -4, 'la mer déborde au-delà des extrémités');
   assert.ok(ocean.position.z > 0.14, 'la surface passe au-dessus du rebord pour masquer la marge brune et immerger les bases des piliers');
   assert.equal(ocean.geometry.attributes.position.count, 97 * 97, 'la surface conserve une géométrie régulière sans ondulation verticale parasite');
-  assert.ok(ocean.material.roughness <= 0.12 && ocean.material.metalness >= 0.2, 'la surface utilise un matériau poli pour refléter son environnement');
+  assert.ok(ocean.material.opacity > 0.3 && ocean.material.opacity < 0.6, 'l’eau reste translucide et laisse voir le fond marin');
+  assert.ok(ocean.material.roughness <= 0.2 && ocean.material.metalness < 0.15, 'la surface conserve des reflets doux et naturels');
   assert.equal(ocean.material.clearcoat, 1, 'le vernis donne des reflets nets à la surface');
   const mask = ocean.material.alphaMap.image.data;
   const size = ocean.material.alphaMap.image.width;
@@ -58,6 +63,13 @@ test('Tipaza possède une nappe d’eau au-dessus des marges, avec le centre du 
   const outer = (Math.floor(size / 2) * size + size - 2) * 4;
   assert.ok(mask[center + 1] < 20, 'le centre reste transparent pour ne pas recouvrir le terrain jouable');
   assert.ok(mask[outer + 1] > 220, 'les bords sont couverts par la nappe d’eau');
+  const seabed = buildTipazaSeabed(10, 6);
+  assert.ok(seabed.position.z < ocean.position.z, 'le fond marin se trouve sous la surface');
+  assert.ok(seabed.material.map && seabed.material.alphaMap, 'le fond marin possède une texture et le même masque de bord');
+  const seabedTexture = buildTipazaSeabedTexture(64);
+  assert.ok(new Set(seabedTexture.image.data.filter((_, i) => i % 4 === 0)).size > 20, 'le fond marin présente des variations de couleur');
+  seabedTexture.dispose();
+  seabed.geometry.dispose(); seabed.material.map.dispose(); seabed.material.alphaMap.dispose(); seabed.material.dispose();
   ocean.geometry.dispose();
   ocean.material.alphaMap.dispose();
   ocean.material.dispose();
