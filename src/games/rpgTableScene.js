@@ -377,6 +377,30 @@ function buildTipazaOceanMask() {
   return texture;
 }
 
+export function buildTipazaSeabedTexture(size = 256) {
+  const data = new Uint8Array(size * size * 4);
+  const hash = (x, y) => { const n = Math.sin(x * 127.1 + y * 311.7 + 41.73) * 43758.5453; return n - Math.floor(n); };
+  for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
+    const broad = Math.sin(x / size * 23 + Math.sin(y / size * 13) * 2) * 13 + Math.cos(y / size * 31 - x / size * 8) * 10;
+    const grain = (hash(x, y) - 0.5) * 34 + (hash(Math.floor(x / 5), Math.floor(y / 5)) - 0.5) * 22;
+    const pebble = hash(Math.floor(x / 9), Math.floor(y / 9));
+    const shade = Math.max(-42, Math.min(42, broad + grain + (pebble > 0.91 ? -28 : 0)));
+    const i = (y * size + x) * 4;
+    data[i] = Math.max(20, Math.min(210, Math.round(126 + shade * 0.78)));
+    data[i + 1] = Math.max(34, Math.min(196, Math.round(137 + shade * 0.72)));
+    data[i + 2] = Math.max(28, Math.min(156, Math.round(112 + shade * 0.58))); data[i + 3] = 255;
+  }
+  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  texture.colorSpace = THREE.SRGBColorSpace; texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(3, 3); texture.magFilter = THREE.LinearFilter; texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true; texture.needsUpdate = true; return texture;
+}
+export function buildTipazaSeabed(width, height) {
+  const geometry = new THREE.PlaneGeometry(width * 1.5, height * 1.5);
+  const material = new THREE.MeshStandardMaterial({ map: buildTipazaSeabedTexture(), alphaMap: buildTipazaOceanMask(), transparent: true, roughness: 0.98, metalness: 0, depthWrite: true, side: THREE.DoubleSide });
+  const seabed = new THREE.Mesh(geometry, material); seabed.name = 'tipaza-mediterranean-seabed';
+  seabed.position.set(0, 0, 0.112); seabed.renderOrder = 0; seabed.receiveShadow = true; return seabed;
+}
 export function buildTipazaOcean(width, height, environment = null) {
   // La nappe recouvre les marges de la peinture et déborde du plateau.
   // Son masque central évite de recouvrir les dalles et les unités.
