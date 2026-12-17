@@ -206,17 +206,17 @@
     display: none !important;
   }
   .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-wizard-plate--ennemi {
-    position: absolute !important; top: max(8px, env(safe-area-inset-top, 0px)) !important;
+    position: absolute !important; top: max(56px, calc(env(safe-area-inset-top, 0px) + 48px)) !important;
     bottom: auto !important; left: max(8px, env(safe-area-inset-left, 0px)) !important;
     grid-area: auto !important; align-self: start;
   }
   .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-card-piles--opponent {
-    position: absolute !important; top: max(8px, env(safe-area-inset-top, 0px)) !important;
+    position: absolute !important; top: max(56px, calc(env(safe-area-inset-top, 0px) + 48px)) !important;
     bottom: auto !important; left: clamp(150px, 17vw, 230px) !important;
     right: auto !important; grid-area: auto !important; align-self: start;
   }
   .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-hidden-hand {
-    position: absolute !important; top: max(8px, env(safe-area-inset-top, 0px)) !important;
+    position: absolute !important; top: max(56px, calc(env(safe-area-inset-top, 0px) + 48px)) !important;
     bottom: auto !important; left: 50% !important; right: auto !important;
     grid-area: auto !important; transform: translateX(-50%) !important; z-index: 12;
   }
