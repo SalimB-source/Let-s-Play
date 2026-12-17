@@ -94,10 +94,13 @@ export function buildTipazaPavingGeometry(width, height) {
     for (let column = -1; column < columns; column += 1) {
       const centerU = (column + 0.5 + stagger) / columns;
       const centerV = (row + 0.5) / rows;
-      // Aire de jeu élargie pour accueillir davantage de créatures.
-      // Une marge périphérique de 12 % conserve visibles les colonnes,
-      // chapiteaux et ruines de l'illustration originale.
-      if (centerU < 0.12 || centerU > 0.88 || centerV < 0.12 || centerV > 0.88) continue;
+      // Aire de jeu plus haute, avec des épaules arrondies plutôt qu'un
+      // rectangle : les coins restent en retrait pour dégager les ruines.
+      const verticalInset = Math.min(centerV - 0.07, 0.93 - centerV);
+      if (centerV < 0.07 || centerV > 0.93) continue;
+      const cornerT = smoothstep(0.07, 0.24, verticalInset);
+      const horizontalInset = 0.20 - cornerT * 0.08;
+      if (centerU < horizontalInset || centerU > 1 - horizontalInset) continue;
       const seed = pavingHash(column + 17, row + 31);
       const widthScale = 0.91 + pavingHash(column + 53, row + 7) * 0.055;
       const heightScale = 0.9 + pavingHash(column + 3, row + 67) * 0.07;
