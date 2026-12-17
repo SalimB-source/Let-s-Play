@@ -9,14 +9,14 @@
  *      l'image à la demande du propriétaire (le site affiche son propre titre
  *      dans le héros : le logotype du jeu doublonnait) ;
  *   3. The Legend of Zelda — key art fourni (Link et la fée dans la forêt) ;
- *   4. Cyberpunk — visuel fourni, titre d'origine retiré de l'image ;
+ *   4. Spider-Man: Beyond the Spider-Verse — plongée dans le multivers ;
  *   5. Grand Theft Auto VI — key art fourni ;
- *   6. Doctor Doom — portrait encapuchonné dans la fumée verte ;
+ *   6. Doctor Doom — visuel de profil avec énergie verte en main ;
  *   7. Dune: Part Three — duel au soleil couchant.
  *
  * Les visuels et leurs recadrages 16:9 (bureau) et portrait (téléphone) sont
- * versionnés dans `public/*-hero*.jpg`. Les variantes mobiles des deux
- * nouveaux visuels recentrent Doctor Doom et le combattant de droite de Dune.
+ * versionnés dans `public/*-hero*.jpg`. Les variantes mobiles recentrent
+ * les sujets : Miles Morales, Doctor Doom et le combattant de droite de Dune.
  *
  * Cadrages :
  * - Dawnwalker : sur bureau, le personnage est à droite → le voile de gauche
@@ -75,12 +75,11 @@ export const heroSlides = [
     light: true,
   },
   {
-    id: 'cyberpunk',
-    label: 'Cyberpunk',
-    image: asset('cyberpunk-hero.jpg'),
-    portrait: asset('cyberpunk-hero-portrait.jpg'),
-    // Visuel cyberpunk fourni : le titre d'origine a été retiré de l'image
-    // (le héros affiche son propre titre). Scène sombre : voile standard.
+    id: 'spider-man-beyond',
+    label: 'Spider-Man: Beyond the Spider-Verse',
+    image: asset('spider-man-beyond-hero.jpg'),
+    portrait: asset('spider-man-beyond-hero-portrait.jpg'),
+    // Fond multicolore sombre : voile standard, portrait centré sur Miles.
     light: false,
   },
   {
@@ -97,7 +96,7 @@ export const heroSlides = [
     label: 'Doctor Doom',
     image: asset('doctor-doom-hero.jpg'),
     portrait: asset('doctor-doom-hero-portrait.jpg'),
-    // Fumée verte sombre : voile standard, portrait centré sur le masque.
+    // Profil et énergie verte : voile standard, portrait recentré sur Doom.
     light: false,
   },
   {

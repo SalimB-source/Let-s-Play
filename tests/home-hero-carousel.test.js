@@ -13,11 +13,11 @@ test('diaporama : sept visuels, 2,5 secondes, avec Doctor Doom et Dune en fin de
   assert.equal(HERO_SLIDE_MS, 2500);
   assert.deepEqual(
     heroSlides.map((slide) => slide.id),
-    ['phantom-blade-zero', 'dawnwalker', 'zelda', 'cyberpunk', 'gta-vi', 'doctor-doom', 'dune-part-three'],
+    ['phantom-blade-zero', 'dawnwalker', 'zelda', 'spider-man-beyond', 'gta-vi', 'doctor-doom', 'dune-part-three'],
   );
   assert.deepEqual(
     heroSlides.map((slide) => slide.label),
-    ['Phantom Blade Zero', 'The Blood of Dawnwalker', 'The Legend of Zelda', 'Cyberpunk', 'Grand Theft Auto VI', 'Doctor Doom', 'Dune: Part Three'],
+    ['Phantom Blade Zero', 'The Blood of Dawnwalker', 'The Legend of Zelda', 'Spider-Man: Beyond the Spider-Verse', 'Grand Theft Auto VI', 'Doctor Doom', 'Dune: Part Three'],
   );
 });
 
