@@ -17957,3 +17957,93 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
     justify-content: flex-end;
   }
 }
+
+
+/* Évolution : garder les illustrations nettes pendant l'approche en profondeur.
+   Le zoom excessif et les filtres appliqués à la carte entière forçaient le
+   navigateur à agrandir une texture déjà composée à la taille de la carte. */
+.rpg-card.fx-evolution {
+  will-change: auto;
+  filter: none !important;
+}
+.rpg-card__evolution-face,
+.rpg-card__evolution-face > img {
+  backface-visibility: hidden;
+}
+.rpg-card__evolution-face > img {
+  image-rendering: auto;
+  transform: none;
+}
+@keyframes rpg-evolution-levee {
+  0%, 100% { translate: 0 0 0; scale: 1; filter: none; }
+  8% { translate: 0 4px 0; scale: .98; }
+  20%, 72% { translate: 0 -78px 180px; scale: 1.18; filter: none; }
+  82% { translate: 0 -70px 140px; scale: 1.12; }
+  88% { translate: 0 7px 0; scale: .98; }
+  93% { translate: 0 -5px 24px; scale: 1.01; }
+}
+
+
+/* Structures et sites légendaires : deux emplacements latéraux permanents,
+   distincts du champ de combat et visibles même lorsqu'ils sont vides. */
+.rpg-sites-lateraux {
+  position: absolute;
+  z-index: 43;
+  left: clamp(6px, 1.2vw, 16px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.2vh, 14px);
+  width: clamp(58px, 5.8vw, 78px);
+  pointer-events: none;
+}
+.rpg-sites-lateraux--ennemi { top: 19%; }
+.rpg-sites-lateraux--joueur { bottom: 19%; }
+.rpg-sites-lateraux__slot {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: auto;
+}
+.rpg-sites-lateraux__label {
+  color: rgba(246, 231, 197, .9);
+  font: 800 clamp(7px, .65vw, 9px)/1.2 system-ui, sans-serif;
+  letter-spacing: .06em;
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow: 0 1px 4px #08090d, 0 0 8px #08090d;
+}
+.rpg-sites-lateraux__slot .rpg-card {
+  width: 100%;
+  max-width: 78px;
+}
+.rpg-sites-lateraux__empty {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  place-content: center;
+  gap: 5px;
+  border: 1px dashed rgba(224, 205, 165, .42);
+  border-radius: 7px;
+  background: linear-gradient(145deg, rgba(16, 20, 27, .78), rgba(8, 10, 14, .62));
+  color: rgba(231, 217, 189, .7);
+  text-align: center;
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, .35);
+}
+.rpg-sites-lateraux__empty > span { font-size: 19px; line-height: 1; }
+.rpg-sites-lateraux__empty small { padding: 0 3px; font-size: 7px; line-height: 1.15; }
+@media (max-width: 760px) {
+  .rpg-sites-lateraux {
+    left: 3px;
+    width: 48px;
+    gap: 6px;
+  }
+  .rpg-sites-lateraux--ennemi { top: 20%; }
+  .rpg-sites-lateraux--joueur { bottom: 20%; }
+  .rpg-sites-lateraux__slot { gap: 3px; }
+  .rpg-sites-lateraux__slot .rpg-card { max-width: 48px; }
+  .rpg-sites-lateraux__label { font-size: 6px; }
+  .rpg-sites-lateraux__empty small { font-size: 6px; }
+}

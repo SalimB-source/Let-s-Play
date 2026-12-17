@@ -19,11 +19,21 @@ export function limiteTourArme(duel, carte) {
   if (!duel || carte?.kind !== 'arme') return null;
   return null;
 }
-/** Le coût d'un site se paie en or, sans seuil de tour ni quota de créature. */
-export function limiteTourSite(duel, carte) {
+/** Un site respecte son seuil de tour et chaque famille ne se pose qu'une fois par tour. */
+export function limiteTourSite(duel, carte, cote) {
   if (carte?.kind == null && carte?.id) carte = cardById(carte.id) ?? carte;
   if (!duel || carte?.kind !== 'site') return null;
-  return null;
+  const tour = rpgNumeroTour(duel);
+  if (tour < Math.max(0, Number(carte.cost) || 0)) return 'tour-insuffisant';
+  if (duel.moba || !cote || !duel[cote]) return null;
+  const marqueur = carte.structure ? 'structureJoueeTour' : 'siteJoueTour';
+  return duel[cote][marqueur] === tour ? 'tour-insuffisant' : null;
+}
+
+/** Enregistre la famille posée pour le tour courant, sans bloquer l'autre slot. */
+export function marquerTourSite(duel, cote, carte) {
+  if (!duel || duel.moba || !duel[cote] || carte?.kind !== 'site') return;
+  duel[cote][carte.structure ? 'structureJoueeTour' : 'siteJoueTour'] = rpgNumeroTour(duel);
 }
 /** Ce que l'Ascension exige encore du plateau : ses matériaux sont des corps. */
 export function sacrificesInvocation(carte, duel = null, cote = null, specialeMoba = false, specialeForcee = undefined) {

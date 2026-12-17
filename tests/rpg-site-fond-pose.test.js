@@ -12,7 +12,7 @@ import {
 } from '../src/games/rpgLignes.js';
 import { RPG_ELEMENTS, duelCardById } from '../src/games/rpgCards.js';
 import { RPG_SITES_LEGENDAIRES } from '../src/games/rpgSitesLegendaires.js';
-import { rpgJouerCreature, rpgNouveauDuel } from '../src/games/rpgDuel.js';
+import { rpgJouerCreature, rpgNouveauDuel, rpgRemplacerSite } from '../src/games/rpgDuel.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
 
 /** Un duel à deux lignes, champ vide, mana d'essai : la table de pose. */
@@ -54,15 +54,36 @@ test('un site n’a pas de ligne imposée : le fond est aussi choisissable que l
   assert.equal(ligneChoisissable('forge-des-rois-cendres'), null);
 });
 
-test('le moteur pose un site sur une case du fond', () => {
+test('un site reste dans son slot latéral et ne réserve aucune case de combat', () => {
   const duel = duelLignesVide();
+  duel.numeroTour = 20;
   duel.joueur.main = ['forge-des-monnaies-ardentes'];
   const pose = rpgJouerCreature(duel, 'joueur', 'forge-des-monnaies-ardentes', null, { emplacement: 5 });
   assert.equal(pose.ok, true, JSON.stringify(pose));
   const site = duel.joueur.creatures.find((c) => c.carteId === 'forge-des-monnaies-ardentes');
-  assert.equal(site.emplacement, 5, 'le site tient la case du fond choisie');
-  assert.deepEqual(casesLibresPour({ creatures: [] }, duelCardById('forge-des-monnaies-ardentes'), RPG_LIGNES_CHAMP_MAX),
-    [0, 1, 2, 3, 4, 5, 6, 7], 'les huit cases sont libres pour un site');
+  assert.equal(site.emplacement, null, 'le site ne reçoit aucune case de combat');
+  assert.deepEqual(casesLibresPour(duel.joueur, duelCardById('forge-des-monnaies-ardentes'), RPG_LIGNES_CHAMP_MAX),
+    [0, 1, 2, 3, 4, 5, 6, 7], 'les huit cases restent libres après la pose du site');
+});
+
+test('structure et site légendaire ont des slots et des quotas séparés', () => {
+  const duel = duelLignesVide();
+  duel.numeroTour = 20;
+  duel.joueur.main = ['atelier-des-deniers-ardents', 'forge-des-monnaies-ardentes'];
+  const structure = rpgJouerCreature(duel, 'joueur', 'atelier-des-deniers-ardents');
+  assert.equal(structure.ok, true, JSON.stringify(structure));
+  const site = rpgJouerCreature(duel, 'joueur', 'forge-des-monnaies-ardentes');
+  assert.equal(site.ok, true, JSON.stringify(site));
+  assert.equal(structure.entite.emplacement, null);
+  assert.equal(site.entite.emplacement, null);
+  duel.joueur.main.push('observatoire-des-marees');
+  assert.equal(rpgJouerCreature(duel, 'joueur', 'observatoire-des-marees').raison, 'tour-insuffisant');
+  duel.numeroTour += 1;
+  assert.equal(rpgJouerCreature(duel, 'joueur', 'observatoire-des-marees').raison, 'site-slot-occupe');
+  assert.equal(rpgRemplacerSite(duel, 'joueur', site.entite.id).ok, true);
+  assert.ok(duel.joueur.cimetiere.includes('forge-des-monnaies-ardentes'));
+  const nouveau = rpgJouerCreature(duel, 'joueur', 'observatoire-des-marees');
+  assert.equal(nouveau.ok, true, JSON.stringify(nouveau));
 });
 
 test('le champ ne montre plus de cases de pose ni de boutons d’emplacement', async () => {
@@ -107,6 +128,14 @@ test('le champ ne montre plus de cases de pose ni de boutons d’emplacement', a
       else delete globalThis[key];
     }
   }
+});
+
+test('les deux emplacements latéraux sont rendus pour chaque camp', () => {
+  const source = readFileSync(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
+  assert.match(source, /rendreSitesLateraux\('sorcier', sitesEnnemi\)/);
+  assert.match(source, /rendreSitesLateraux\('joueur', sitesJoueur\)/);
+  assert.match(source, /rendreSlot\('structure', structure, 'Structure'\)/);
+  assert.match(source, /rendreSlot\('site', site, 'Site légendaire'\)/);
 });
 
 test('la pose ne dépend plus d’un emplacement sélectionné', () => {

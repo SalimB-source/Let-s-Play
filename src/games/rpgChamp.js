@@ -213,6 +213,7 @@ export function casesOccupees(duel) {
   const occupees = new Map();
   for (const cote of ['joueur', 'sorcier']) {
     for (const entite of duel?.[cote]?.creatures ?? []) {
+      if (!duel?.moba && (entite?.site || entite?.kind === 'site')) continue;
       const index = entite?.emplacement;
       if (!Number.isInteger(index) || index < 0 || index >= CASES_PAR_LIGNE * 2) continue;
       for (const caseIndex of casesEmpreinte(index, duel?.moba ? 1 : largeurEntite(entite)) ?? [index]) {
@@ -227,7 +228,8 @@ export function casesOccupees(duel) {
 export function envahisseurs(duel, camp) {
   const adversaire = campAdverse(camp);
   return (duel?.[adversaire]?.creatures ?? [])
-    .filter((entite) => campPoseDe(entite, adversaire) === camp);
+    .filter((entite) => (duel?.moba || (!entite?.site && entite?.kind !== 'site'))
+      && campPoseDe(entite, adversaire) === camp);
 }
 
 /** Les occupants d'un camp, les siens **et** les envahisseurs, triés par case.
@@ -237,6 +239,7 @@ export function occupantsDeCamp(duel, camp) {
   const occupants = [];
   for (const cote of ['joueur', 'sorcier']) {
     for (const entite of duel?.[cote]?.creatures ?? []) {
+      if (!duel?.moba && (entite?.site || entite?.kind === 'site')) continue;
       const index = entite?.emplacement;
       if (!Number.isInteger(index) || index < 0 || index >= CASES_PAR_LIGNE * 2) continue;
       if (campPoseDe(entite, cote) !== camp) continue;

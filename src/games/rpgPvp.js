@@ -527,6 +527,7 @@ function executerIntention(duel, cote, intention) {
           // La case choisie sur la table du joueur : le moteur la revalide
           // (libre, dans le champ) — une case occupée refuse l'intention.
           emplacement: Number.isInteger(intention.emplacement) ? intention.emplacement : null,
+          remplacerSiteId: intention.remplacerSiteId ?? null,
         });
         if (res?.ok && !duel.arriveeEnAttente) nettoyerCombatDeclareSiVide(duel);
         return res;
