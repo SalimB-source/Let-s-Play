@@ -29,7 +29,8 @@ test('Tipaza garde les colonnes et ruines périphériques sans pavage superposé
     maxV = Math.max(maxV, uv.getY(i));
   }
   assert.ok(minU >= 0.01 && maxU <= 0.99, 'le pavage agrandi conserve une marge périphérique pour les piliers');
-  assert.ok(minV < 0.04 && maxV > 0.96 && minV >= 0 && maxV <= 1, 'la zone jouable gagne de la hauteur tout en restant dans le socle');
+  assert.ok(minV > 0.08 && maxV < 0.92, 'le champ de jeu reste compact et laisse des marges aux extrémités');
+  assert.ok(maxU - minU < 0.86 && maxV - minV < 0.84, 'la surface jouable ne déborde plus sur les marges du plateau');
   const rowBounds = new Map();
   for (let i = 0; i < uv.count; i += 1) {
     const row = Math.round(uv.getY(i) * 100);
@@ -62,8 +63,8 @@ test('Tipaza possède une nappe d’eau au-dessus des marges, avec le centre du 
   assert.ok(bounds.max.y > 4 && bounds.min.y < -4, 'la mer déborde au-delà des extrémités');
   assert.ok(ocean.position.z > 0.14, 'la surface passe au-dessus du rebord pour masquer la marge brune et immerger les bases des piliers');
   assert.equal(ocean.geometry.attributes.position.count, 97 * 97, 'la surface conserve une géométrie régulière sans ondulation verticale parasite');
-  assert.ok(ocean.material.opacity > 0.3 && ocean.material.opacity < 0.6, 'l’eau reste translucide et laisse voir le fond marin');
-  assert.ok(ocean.material.roughness <= 0.2 && ocean.material.metalness < 0.15, 'la surface conserve des reflets doux et naturels');
+  assert.ok(ocean.material.opacity > 0.6 && ocean.material.opacity < 0.75, 'l’eau possède une couleur plus dense tout en laissant voir le fond marin');
+  assert.ok(ocean.material.roughness <= 0.08 && ocean.material.metalness < 0.15, 'la surface produit des reflets brillants et naturels');
   assert.equal(ocean.material.clearcoat, 1, 'le vernis donne des reflets nets à la surface');
   const mask = ocean.material.alphaMap.image.data;
   const size = ocean.material.alphaMap.image.width;
@@ -73,7 +74,9 @@ test('Tipaza possède une nappe d’eau au-dessus des marges, avec le centre du 
   const verticalClear = (Math.floor(size * 0.22) * size + Math.floor(size / 2)) * 4;
   assert.ok(mask[verticalClear + 1] < 20, 'la mer laisse libres les dalles sur presque toute la hauteur du plateau');
   assert.ok(ocean.material.normalMap, 'la surface possède une normale animable pour les vagues et les reflets');
-  assert.ok(ocean.material.envMapIntensity > 1.5 && ocean.material.roughness < 0.15, 'les reflets physiques restent nets et visibles');
+  assert.ok(ocean.material.envMapIntensity > 2.5 && ocean.material.roughness < 0.08, 'les reflets physiques sont nets et visibles');
+  assert.ok(ocean.material.normalScale.x > 0.7 && ocean.material.specularIntensity === 1,
+    'les vagues et les reflets spéculaires ont une intensité visible');
   assert.ok(mask[outer + 1] > 220, 'les bords sont couverts par la nappe d’eau');
   const seabed = buildTipazaSeabed(10, 6);
   assert.ok(seabed.position.z < ocean.position.z, 'le fond marin se trouve sous la surface');
