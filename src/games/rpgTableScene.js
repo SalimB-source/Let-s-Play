@@ -192,7 +192,7 @@ export function buildTipazaEdgeMasonry(width, height) {
             new THREE.BoxGeometry(axis === 'x' ? thickness : blockLength, axis === 'x' ? blockLength : thickness, blockHeight),
             material,
           );
-          const vertical = TABLE_BASE_Z + (course === 0 ? 0.145 : 0.345) + (seed - 0.5) * 0.018;
+          const vertical = TABLE_BASE_Z + (course === 0 ? 0.145 : 0.39) + (seed - 0.5) * 0.018;
           stone.position.set(
             axis === 'x' ? fixed + sign * (thickness * 0.38) : center,
             axis === 'x' ? center : fixed + sign * (thickness * 0.38),
