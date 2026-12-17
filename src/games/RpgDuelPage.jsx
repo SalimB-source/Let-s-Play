@@ -78,7 +78,7 @@ export { TourbillonEau } from './TourbillonEau.jsx';
 import { rpgMobaCartePourApercu } from './rpgMobaPresentation.js';
 import { SACRIFICE_ANIMATION, instantaneSansSacrificesAnimes } from './rpgSacrificeAnimation.js';
 import { instantanePrisesAnimation, prisesPourAnimation } from './rpgPrisesAnimation.js';
-import { sacrificesInvocation, invocationPossible, rpgInvocationSpecialeSurSonTour, rpgInvocationNormalePossible, retoursAuDeckInvocation, retourDeckPossible, retourDeckAdmissible, rpgNumeroTour } from './rpgInvocation.js';
+import { sacrificesInvocation, invocationPossible, rpgInvocationSpecialeSurSonTour, rpgInvocationNormalePossible, retoursAuDeckInvocation, retourDeckPossible, retourDeckAdmissible, limiteTourSite, rpgNumeroTour } from './rpgInvocation.js';
 import { CardHourglass } from './CardHourglass.jsx';
 import { projectilesCombat, DUREE_PROJECTILES_COMBAT } from './rpgProjectilesCombat.js';
 import RpgFauchageArc from './RpgFauchageArc.jsx';
@@ -12223,6 +12223,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const finaliserPoseCreature = (carteId, sacrificeIds = null, emplacement = null, retourDeck = null) => {
     const carte = cardById(carteId);
     if (carte?.kind === 'site' && !modePvp && !duel.moba) {
+      if (limiteTourSite(duel, carte, 'joueur')) { jouerSfx('erreur'); force(); return; }
       const precedent = duel.joueur.creatures.find((entite) => cardById(entite.carteId)?.kind === 'site'
         && Boolean(cardById(entite.carteId)?.structure) === Boolean(carte.structure));
       if (precedent) {
@@ -14841,7 +14842,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     // sa propre rangée : la figurine ne bougeait pas et une copie apparaissait
     // sur la case cliquée (le moteur, lui, avait bien déplacé l'entité).
     const entites = (duel[cote]?.creatures ?? [])
-      .filter((entite) => !campPose || campPoseDe(entite, cote) === campPose);
+      .filter((entite) => (duel.moba || cardById(entite.carteId)?.kind !== 'site')
+        && (!campPose || campPoseDe(entite, cote) === campPose));
     const etrangeres = campPose
       ? envahisseurs(duel, campPose).map((entite) => ({ carteId: entite.carteId, entites: [entite] }))
       : [];
@@ -14914,6 +14916,34 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   };
   const campEnnemi = champEnPiles('sorcier', 'sorcier');
   const campJoueur = champEnPiles('joueur', 'joueur');
+  const sitesLateraux = (cote) => duel.moba ? [] : (duel[cote]?.creatures ?? [])
+    .filter((entite) => cardById(entite.carteId)?.kind === 'site');
+  const sitesEnnemi = sitesLateraux('sorcier');
+  const sitesJoueur = sitesLateraux('joueur');
+  const rendreSitesLateraux = (cote, sites) => {
+    if (duel.moba) return null;
+    const structure = sites.find((entite) => Boolean(cardById(entite.carteId)?.structure));
+    const site = sites.find((entite) => !cardById(entite.carteId)?.structure);
+    const coteCarte = cote === 'joueur' ? 'joueur' : 'ennemi';
+    const rendreSlot = (famille, entite, libelle) => (
+      <div className={`rpg-sites-lateraux__slot rpg-sites-lateraux__slot--${famille}`} key={famille} data-site-slot={famille} aria-label={libelle}>
+        <span className="rpg-sites-lateraux__label">{libelle}</span>
+        {entite ? <TableCard entite={entite} cote={coteCarte}
+          playerTurn={tourDuJoueur && !attaqueJouee && !vainqueur}
+          canTarget={Boolean(idsCiblesBoualem.has(entite.id) || idsCiblesDestruction.has(entite.id)
+            || (cibleEnCours && ['ennemi', 'tous', 'allie'].includes(modeCible)))}
+          spellTarget={Boolean(idsVisesParAnnonce.has(entite.id) || idsCiblesBoualem.has(entite.id) || idsCiblesDestruction.has(entite.id))}
+          onClick={() => (cote === 'joueur' ? cliquerCreatureJoueur(entite) : cliquerCreatureEnnemie(entite))}
+          onHoverCard={afficherApercuSurvol} onLeaveHoverCard={quitterCarteSurvol} />
+          : <div className="rpg-sites-lateraux__empty" aria-label={`${libelle}, emplacement libre`}><span>＋</span><small>Emplacement libre</small></div>}
+      </div>
+    );
+    return <aside className={`rpg-sites-lateraux rpg-sites-lateraux--${cote === 'joueur' ? 'joueur' : 'ennemi'}`}
+      aria-label={cote === 'joueur' ? 'Vos structures et sites légendaires' : 'Structures et sites légendaires adverses'}>
+      {rendreSlot('structure', structure, 'Structure')}
+      {rendreSlot('site', site, 'Site légendaire')}
+    </aside>;
+  };
   // Mode essai : la colonne (1 à 5) de la case de chaque créature.
   // La case de chaque carte — la sienne comme celle d'un envahisseur — lue sur
   // la rangée qu'elle occupe réellement.
@@ -15617,6 +15647,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         </div>
         )}
 
+        {rendreSitesLateraux('sorcier', sitesEnnemi)}
         <div className="card-row card-row--ennemi" aria-label="Champ du sorcier"
           data-lignes={lignesActives(duel) ? 'true' : undefined}
           data-front-tient={lignesActives(duel) ? (frontTient(duel.sorcier.creatures) ? 'true' : 'false') : undefined}
@@ -15782,6 +15813,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
             );
           }) : null}
         </div>
+        {rendreSitesLateraux('joueur', sitesJoueur)}
         <div className="card-row card-row--equipe" aria-label="Votre champ de bataille"
           data-lignes={lignesActives(duel) ? 'true' : undefined}
           data-front-tient={lignesActives(duel) ? (frontTient(duel.joueur.creatures) ? 'true' : 'false') : undefined}

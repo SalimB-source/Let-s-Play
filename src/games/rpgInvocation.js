@@ -19,11 +19,13 @@ export function limiteTourArme(duel, carte) {
   if (!duel || carte?.kind !== 'arme') return null;
   return null;
 }
-/** Un emplacement latéral par famille : une structure et un site légendaire par tour. */
+/** Un site respecte son seuil de tour et chaque famille ne se pose qu'une fois par tour. */
 export function limiteTourSite(duel, carte, cote) {
   if (carte?.kind == null && carte?.id) carte = cardById(carte.id) ?? carte;
-  if (!duel || carte?.kind !== 'site' || duel.moba || !duel[cote]) return null;
+  if (!duel || carte?.kind !== 'site') return null;
   const tour = rpgNumeroTour(duel);
+  if (tour < Math.max(0, Number(carte.cost) || 0)) return 'tour-insuffisant';
+  if (duel.moba || !cote || !duel[cote]) return null;
   const marqueur = carte.structure ? 'structureJoueeTour' : 'siteJoueTour';
   return duel[cote][marqueur] === tour ? 'tour-insuffisant' : null;
 }
