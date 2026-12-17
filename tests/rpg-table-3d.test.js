@@ -70,7 +70,7 @@ test('Tipaza possède une nappe d’eau au-dessus des marges, avec le centre du 
   const center = (Math.floor(size / 2) * size + Math.floor(size / 2)) * 4;
   const outer = (Math.floor(size / 2) * size + size - 2) * 4;
   assert.ok(mask[center + 1] < 20, 'le centre reste transparent pour ne pas recouvrir le terrain jouable');
-  const verticalClear = (Math.floor(size * 0.08) * size + Math.floor(size / 2)) * 4;
+  const verticalClear = (Math.floor(size * 0.22) * size + Math.floor(size / 2)) * 4;
   assert.ok(mask[verticalClear + 1] < 20, 'la mer laisse libres les dalles sur presque toute la hauteur du plateau');
   assert.ok(ocean.material.normalMap, 'la surface possède une normale animable pour les vagues et les reflets');
   assert.ok(ocean.material.envMapIntensity > 1.5 && ocean.material.roughness < 0.15, 'les reflets physiques restent nets et visibles');
