@@ -214,6 +214,62 @@ export function buildTipazaEdgeMasonry(width, height) {
   addSide('x', 1, height + 0.24, outerX);
   addSide('y', -1, width + 0.24, -outerY);
   addSide('y', 1, width + 0.24, outerY);
+
+  // Couronnement supérieur en pierres de taille. Les joints restent visibles,
+  // avec un léger débord qui donne une vraie silhouette au socle.
+  const copingPalette = ['#b6a789', '#9e9076', '#c2b394', '#897b64'];
+  const addCoping = (axis, sign, length, fixed) => {
+    let cursor = -length / 2;
+    let index = 0;
+    while (cursor < length / 2) {
+      const seed = pavingHash(index + (axis === 'x' ? 83 : 109), sign + 23);
+      const segmentLength = Math.min(0.38 + seed * 0.16, length / 2 - cursor);
+      const cap = new THREE.Mesh(
+        new THREE.BoxGeometry(
+          axis === 'x' ? 0.145 : segmentLength,
+          axis === 'x' ? segmentLength : 0.145,
+          0.075,
+        ),
+        new THREE.MeshStandardMaterial({
+          color: copingPalette[Math.floor(seed * copingPalette.length)],
+          roughness: 0.88,
+          metalness: 0,
+        }),
+      );
+      cap.position.set(
+        axis === 'x' ? fixed + sign * 0.008 : cursor + segmentLength / 2,
+        axis === 'x' ? cursor + segmentLength / 2 : fixed + sign * 0.008,
+        TABLE_BASE_Z + 0.505,
+      );
+      cap.castShadow = true;
+      cap.receiveShadow = true;
+      group.add(cap);
+      cursor += segmentLength + 0.014;
+      index += 1;
+    }
+  };
+  addCoping('x', -1, height + 0.24, -outerX);
+  addCoping('x', 1, height + 0.24, outerX);
+  addCoping('y', -1, width + 0.24, -outerY);
+  addCoping('y', 1, width + 0.24, outerY);
+
+  // Clés d'angle massives qui lient visuellement les quatre murs.
+  for (const xSign of [-1, 1]) {
+    for (const ySign of [-1, 1]) {
+      const corner = new THREE.Mesh(
+        new THREE.BoxGeometry(0.22, 0.22, 0.105),
+        new THREE.MeshStandardMaterial({ color: '#c0b092', roughness: 0.9 }),
+      );
+      corner.position.set(
+        xSign * (width / 2 + 0.12),
+        ySign * (height / 2 + 0.12),
+        TABLE_BASE_Z + 0.52,
+      );
+      corner.castShadow = true;
+      corner.receiveShadow = true;
+      group.add(corner);
+    }
+  }
   return group;
 }
 
