@@ -111,7 +111,7 @@ export function buildTipazaPavingGeometry(width, height) {
       const centerX = (centerU - 0.5) * width;
       const centerY = (centerV - 0.5) * height;
       const topZ = rimHeight(centerX, centerY, width, height) + 0.012 + seed * 0.012;
-      const geometry = new THREE.BoxGeometry(tileWidth, tileHeight, tileDepth, 1, 1, 1);
+      const geometry = new THREE.BoxGeometry(tileWidth, tileHeight, tileDepth, 2, 2, 1);
       const p = geometry.attributes.position;
       const n = geometry.attributes.normal;
       const uv = geometry.attributes.uv;
