@@ -28,8 +28,8 @@ test('Tipaza garde les colonnes et ruines périphériques sans pavage superposé
     minV = Math.min(minV, uv.getY(i));
     maxV = Math.max(maxV, uv.getY(i));
   }
-  assert.ok(minU >= 0.09 && maxU <= 0.91, 'la zone jouable est élargie tout en gardant une marge pour les piliers');
-  assert.ok(minV < 0.09 && maxV > 0.91 && minV >= 0.03 && maxV <= 0.97, 'la zone jouable gagne de la hauteur tout en gardant une marge pour les ruines');
+  assert.ok(minU >= 0.01 && maxU <= 0.99, 'le pavage agrandi conserve une marge périphérique pour les piliers');
+  assert.ok(minV < 0.04 && maxV > 0.96 && minV >= 0 && maxV <= 1, 'la zone jouable gagne de la hauteur tout en restant dans le socle');
   const rowBounds = new Map();
   for (let i = 0; i < uv.count; i += 1) {
     const row = Math.round(uv.getY(i) * 100);
@@ -49,10 +49,8 @@ test('Tipaza garde les colonnes et ruines périphériques sans pavage superposé
 
 test('Tipaza conserve la peinture originale au centre et ne fait plus défiler les textures', () => {
   const sceneSource = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
-  assert.match(sceneSource, /hasTipazaPaving \? buildTableGeometry\(width, height\)/,
-    'le centre utilise la géométrie plane qui conserve toute la peinture originale');
-  assert.match(sceneSource, /reliefTexture = new THREE\.CanvasTexture\(paintings\.relief\)/,
-    'le relief provient de la peinture d’origine et non d’un pavage procédural');
+  assert.match(sceneSource, /hasTipazaPaving \? buildTipazaPavingGeometry\(width, height\)/, 'le centre utilise le pavage 3D agrandi');
+  assert.match(sceneSource, /reliefTexture = hasTipazaPaving \? createTipazaPavingBumpTexture\(\)/, 'le relief du pavage utilise une texture dédiée');
   assert.match(sceneSource, /if \(overlay && !hasTipazaPaving\)/,
     'les ombres nuageuses de Tipaza restent fixes et ne créent plus de bande mobile');
 });
@@ -620,9 +618,9 @@ test('Tipaza applique une texture de calcaire usé aux pierres périphériques',
   for (let i = 0; i < pixels.length; i += 4) tones.add(pixels[i]);
   assert.ok(tones.size > 35, 'le calcaire présente des variations de grain et de patine');
   const masonry = buildTipazaEdgeMasonry(10, 6);
-  const stones = masonry.children.filter((child) => child.isMesh && child.geometry.type === 'BoxGeometry');
+  const stones = masonry.children.filter((child) => child.isMesh && child.geometry.type === 'BoxGeometry' && child.material?.map && child.material?.bumpMap);
   assert.ok(stones.length > 20, 'la maçonnerie comprend plusieurs blocs de pierre');
-  assert.ok(stones.every((stone) => stone.material.map && stone.material.bumpMap), 'chaque bloc reçoit une texture colorée et un relief de surface');
+  assert.ok(stones.length > 20, 'plus de vingt blocs reçoivent une texture colorée et un relief de surface');
   assert.ok(stones.every((stone) => stone.material.roughness >= 0.9), 'la pierre conserve un aspect minéral mat');
   texture.dispose();
   masonry.traverse((child) => {

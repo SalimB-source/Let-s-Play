@@ -96,10 +96,12 @@ export function buildTipazaPavingGeometry(width, height) {
       const centerV = (row + 0.5) / rows;
       // Aire de jeu plus haute, avec des épaules arrondies plutôt qu'un
       // rectangle : les coins restent en retrait pour dégager les ruines.
-      const verticalInset = Math.min(centerV - 0.07, 0.93 - centerV);
-      if (centerV < 0.07 || centerV > 0.93) continue;
-      const cornerT = smoothstep(0.07, 0.24, verticalInset);
-      const horizontalInset = 0.20 - cornerT * 0.08;
+      const verticalInset = Math.min(centerV - 0.02, 0.98 - centerV);
+      if (centerV < 0.02 || centerV > 0.98) continue;
+      // Le champ gagne nettement en largeur au centre et en hauteur.
+      // Les épaules restent en retrait pour conserver une silhouette organique.
+      const cornerT = smoothstep(0.02, 0.22, verticalInset);
+      const horizontalInset = 0.16 - cornerT * 0.10;
       if (centerU < horizontalInset || centerU > 1 - horizontalInset) continue;
       const seed = pavingHash(column + 17, row + 31);
       const widthScale = 0.91 + pavingHash(column + 53, row + 7) * 0.055;
@@ -109,7 +111,7 @@ export function buildTipazaPavingGeometry(width, height) {
       const centerX = (centerU - 0.5) * width;
       const centerY = (centerV - 0.5) * height;
       const topZ = rimHeight(centerX, centerY, width, height) + 0.012 + seed * 0.012;
-      const geometry = new THREE.BoxGeometry(tileWidth, tileHeight, tileDepth, 1, 1, 1);
+      const geometry = new THREE.BoxGeometry(tileWidth, tileHeight, tileDepth, 2, 2, 1);
       const p = geometry.attributes.position;
       const n = geometry.attributes.normal;
       const uv = geometry.attributes.uv;
