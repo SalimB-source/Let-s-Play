@@ -188,10 +188,59 @@ function createTipazaPavingBumpTexture() {
  * Maçonnerie périphérique de Tipaza : deux assises de blocs irréguliers,
  * avec joints sombres en retrait et pierres qui projettent leur ombre.
  */
+/**
+ * Texture procédurale de calcaire antique pour les blocs périphériques de Tipaza.
+ * Combine pores, variations minérales et fines veines d'érosion.
+ */
+export function buildTipazaStoneTexture(size = 128) {
+  const data = new Uint8Array(size * size * 4);
+  const hash = (x, y) => {
+    const n = Math.sin(x * 127.1 + y * 311.7 + 19.19) * 43758.5453;
+    return n - Math.floor(n);
+  };
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const u = x / size, v = y / size;
+      const broad = Math.sin(u * 19 + Math.sin(v * 8) * 1.8) * 7
+        + Math.cos(v * 27 + u * 5) * 5;
+      const grain = (hash(x, y) - 0.5) * 30
+        + (hash(Math.floor(x / 4), Math.floor(y / 4)) - 0.5) * 18;
+      const vein = Math.pow(Math.max(0, 1 - Math.abs(
+        Math.sin(v * 34 + Math.sin(u * 9) * 1.5)
+      ) * 18), 5) * 17;
+      const pits = hash(Math.floor(x / 2), Math.floor(y / 2)) > 0.965 ? -24 : 0;
+      const value = Math.max(72, Math.min(248, Math.round(190 + broad + grain + vein + pits)));
+      const i = (y * size + x) * 4;
+      data[i] = Math.min(255, value + 9);
+      data[i + 1] = value;
+      data[i + 2] = Math.max(0, value - 15);
+      data[i + 3] = 255;
+    }
+  }
+  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 export function buildTipazaEdgeMasonry(width, height) {
   const group = new THREE.Group();
   group.name = 'tipaza-edge-masonry';
+  group.userData.sharedStoneTexture = true;
   const palette = ['#8d806a', '#a2947b', '#746956', '#b1a184', '#95866e'];
+  const stoneTexture = buildTipazaStoneTexture(128);
+  const stoneMaterials = palette.map((color) => new THREE.MeshStandardMaterial({
+    color,
+    map: stoneTexture,
+    bumpMap: stoneTexture,
+    bumpScale: 0.048,
+    roughness: 0.96,
+    metalness: 0,
+  }));
   const addSide = (axis, sign, length, fixed) => {
     const backing = new THREE.Mesh(
       new THREE.BoxGeometry(axis === 'x' ? 0.035 : length, axis === 'x' ? length : 0.035, 0.405),
@@ -210,11 +259,7 @@ export function buildTipazaEdgeMasonry(width, height) {
         if (center >= -length / 2 - 0.03 && center <= length / 2 + 0.03) {
           const thickness = 0.055 + seed * 0.018;
           const blockHeight = 0.155 + pavingHash(index + 71, course + 19) * 0.045;
-          const material = new THREE.MeshStandardMaterial({
-            color: palette[Math.floor(seed * palette.length)],
-            roughness: 0.94,
-            metalness: 0,
-          });
+          const material = stoneMaterials[Math.floor(seed * stoneMaterials.length)];
           const stone = new THREE.Mesh(
             new THREE.BoxGeometry(axis === 'x' ? thickness : blockLength, axis === 'x' ? blockLength : thickness, blockHeight),
             material,
