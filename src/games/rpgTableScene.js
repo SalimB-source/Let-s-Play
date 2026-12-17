@@ -445,7 +445,7 @@ export function buildTipazaOcean(width, height, environment = null) {
     metalness: 0.045,
     envMap: environment,
     envMapIntensity: 2.8,
-    clearcoat: 0.98,
+    clearcoat: 1,
     clearcoatRoughness: 0.012,
     specularIntensity: 1,
     specularColor: '#eaffff',
