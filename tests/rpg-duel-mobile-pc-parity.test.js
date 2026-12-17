@@ -44,3 +44,14 @@ test('la main tactile paysage est à gauche, plus grande, et les commandes sont 
   assert.match(css, /\.card-table > \.rpg-turn-rail[\s\S]*?top: calc\(50% - 76px\)/);
   assert.match(css, /\.card-table > \.rpg-bottombar[\s\S]*?top: calc\(50% \+ 8px\)/);
 });
+
+test('le paysage tactile sépare les réserves des deux camps et rapproche la main du bord gauche', () => {
+  const finalLayout = css.slice(css.lastIndexOf('/* Calage final du paysage tactile'));
+  assert.match(finalLayout, /rpg-sites-lateraux \{[\s\S]*?width: 40px !important/);
+  assert.match(finalLayout, /rpg-sites-lateraux--ennemi[\s\S]*?top: 3\.5% !important/);
+  assert.match(finalLayout, /rpg-sites-lateraux--joueur[\s\S]*?bottom: 3\.5% !important/);
+  assert.match(finalLayout, /rpg-hand-dock[\s\S]*?padding-left: clamp\(125px, 15vw, 220px\)/);
+  assert.match(finalLayout, /width: clamp\(104px, 13vw, 150px\) !important/);
+  assert.match(finalLayout, /rpg-wizard-plate--joueur[\s\S]*?bottom: calc\(var\(--rpg-touch-hand\) - 8px/);
+  assert.match(finalLayout, /rpg-turn-rail,[\s\S]*?transform: translateY\(32px\) !important/);
+});
