@@ -312,8 +312,8 @@ function buildTipazaOceanMask() {
   // des colonnes, pour donner l'impression qu'elles plongent dans la mer.
   // Le masque épouse le contour du dallage : l'eau remonte sous les marges
   // brunes visibles, tout en gardant le rectangle jouable entièrement libre.
-  const innerX = 0.79 / 1.5;
-  const innerY = 0.78 / 1.5;
+  const innerX = 0.36 / 1.5;
+  const innerY = 0.34 / 1.5;
   for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
     const nx = Math.abs((x + 0.5) / size * 2 - 1);
     const ny = Math.abs((y + 0.5) / size * 2 - 1);
@@ -1102,7 +1102,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
           depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
         }));
         overlay.position.z = RIM_HEIGHT + 0.05;
-        overlay.renderOrder = 2;
+        overlay.renderOrder = 0;
         scene.add(overlay);
       }
       resize();
