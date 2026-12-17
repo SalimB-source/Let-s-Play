@@ -1011,8 +1011,10 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     }
     if (hasTipazaPaving) {
       if (tipazaOcean) { scene.remove(tipazaOcean); tipazaOcean.geometry.dispose(); tipazaOcean.material.alphaMap?.dispose(); tipazaOcean.material.dispose(); }
+      if (tipazaSeabed) { scene.remove(tipazaSeabed); tipazaSeabed.geometry.dispose(); tipazaSeabed.material.map?.dispose(); tipazaSeabed.material.alphaMap?.dispose(); tipazaSeabed.material.dispose(); }
+      tipazaSeabed = buildTipazaSeabed(width, height);
       tipazaOcean = buildTipazaOcean(width, height, envTexture);
-      scene.add(tipazaOcean);
+      scene.add(tipazaSeabed, tipazaOcean);
     }
     if (hasTerrainRelief) {
       scene.remove(abyssFormations);
