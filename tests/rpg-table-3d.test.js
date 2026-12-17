@@ -14,7 +14,7 @@ import {
   writeRpgTable3dPref,
 } from '../src/games/rpgTableSceneThemes.js';
 import { existsSync, readFileSync } from 'node:fs';
-import { abyssTerrainHeightAt, buildAbyssTerrainGeometry, buildVikingTerrainGeometry, buildTableGeometry, buildTableBaseGeometry, buildTipazaPavingGeometry, coverTransform, rimHeight, tableCameraPosition, tableObjectTransform, tileableNoise } from '../src/games/rpgTableScene.js';
+import { abyssTerrainHeightAt, buildAbyssTerrainGeometry, buildVikingTerrainGeometry, buildTableGeometry, buildTableBaseGeometry, buildTipazaEdgeMasonry, buildTipazaPavingGeometry, coverTransform, rimHeight, tableCameraPosition, tableObjectTransform, tileableNoise } from '../src/games/rpgTableScene.js';
 import { RPG_TABLE_OBJECT_KINDS, createTableObject, disposeTableObject, updateTableObject } from '../src/games/rpgTableObjects.js';
 import { tablePlaqueFile } from '../src/games/rpgTableSceneThemes.js';
 
@@ -544,6 +544,23 @@ test('un objet reste collé à son emplacement peint, à toutes les tailles d\'�
   // Les objets de droite restent à droite.
   const bowl = { kind: 'bol', u: 0.9216, v: 0.8756, size: 0.097, angle: 0 };
   assert.ok(place(16 / 9, bowl).result.x > 0 && place(16 / 9, bowl).result.y < 0);
+});
+
+test('Tipaza possède une maçonnerie 3D sur les quatre côtés du socle', () => {
+  const masonry = buildTipazaEdgeMasonry(10, 6);
+  try {
+    const meshes = [];
+    masonry.traverse((part) => { if (part.isMesh) meshes.push(part); });
+    assert.ok(meshes.length > 60, 'les quatre côtés sont composés de nombreux blocs distincts');
+    assert.ok(meshes.every((part) => part.castShadow || part.receiveShadow), 'les pierres et le mortier réagissent à la lumière');
+    assert.ok(meshes.filter((part) => part.castShadow).length > 50, 'les blocs projettent leurs ombres');
+    const bounds = new THREE.Box3().setFromObject(masonry);
+    assert.ok(bounds.max.x > 5.1 && bounds.min.x < -5.1, 'les deux côtés latéraux sont présents');
+    assert.ok(bounds.max.y > 3.1 && bounds.min.y < -3.1, 'les deux côtés avant et arrière sont présents');
+    assert.ok(bounds.max.z > -0.04 && bounds.min.z < -0.4, 'la maçonnerie couvre l’épaisseur du socle');
+  } finally {
+    disposeTableObject(masonry);
+  }
 });
 
 test('Tipaza utilise un pavage romain 3D fin et un relief indépendant de la peinture', () => {
