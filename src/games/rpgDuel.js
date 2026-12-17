@@ -5424,10 +5424,6 @@ export function rpgResoudreRenfortChoisi(duel, cote, index = null) {
     return { ok: true, sansCreature: true };
   }
   const carte = duelCardById(id);
-  if (siteHorsChamp && remplacerSiteId) {
-    const remplacement = rpgRemplacerSite(duel, cote, remplacerSiteId);
-    if (!remplacement.ok) return { ok: false, raison: 'site-slot-occupe' };
-  }
   const entite = creerEntiteCreature(carte, duel);
   if (!effet.reanimation || effet.renfortAscension) {
     entite.ready = true;
@@ -9388,6 +9384,10 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
   if (prochainAbordageOffert) {
     camp.prochaineArriveeAbordage = false;
     camp.prochaineArriveeAbordageSeuilPlein = false;
+  }
+  if (siteHorsChamp && remplacerSiteId) {
+    const remplacement = rpgRemplacerSite(duel, cote, remplacerSiteId);
+    if (!remplacement.ok) return { ok: false, raison: 'site-slot-occupe' };
   }
   const entite = creerEntiteCreature(carte, duel);
   if (carte.kind === 'site' && !carte.structure) {
