@@ -26,11 +26,11 @@ test('chargement d’étage : chaque image montre le gardien du palier et les fi
   }
 });
 
-test('chargement : l’image reste centrée et son cadrage garde la tête dans le cadre', () => {
+test('chargement : l’illustration reste centrée sans zoom ni tête coupée', () => {
   const css = readFileSync(new URL('../src/games/rpg-chargement-etage.css', import.meta.url), 'utf8');
   assert.match(css,
-    /\.rpg-chargement-etage__illustration img\s*\{[^}]*object-fit:\s*cover;[^}]*object-position:\s*center top;/,
-    'l’image est centrée horizontalement et ancrée en haut pour ne pas couper la tête');
+    /\.rpg-chargement-etage__illustration img\s*\{[^}]*object-fit:\s*contain;[^}]*object-position:\s*center center;/,
+    'l’image entière est centrée dans le cadre au lieu d’être agrandie et recadrée');
 });
 
 test('chargement : délai exact, rerender sans redémarrage, annulation et démontage sans lancement tardif', async () => {
