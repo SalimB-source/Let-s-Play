@@ -893,7 +893,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     }
     clearObjects();
     if (tipazaEdgeMasonry) { scene.remove(tipazaEdgeMasonry); disposeTableObject(tipazaEdgeMasonry); tipazaEdgeMasonry = null; }
-    if (tipazaOcean) { tipazaOcean.material.alphaMap?.dispose(); scene.remove(tipazaOcean); tipazaOcean = null; }
+    if (tipazaOcean) { tipazaOcean.material.alphaMap?.dispose(); tipazaOcean.material.normalMap?.dispose(); scene.remove(tipazaOcean); tipazaOcean = null; }
     if (tipazaSeabed) { tipazaSeabed.material.map?.dispose(); tipazaSeabed.material.alphaMap?.dispose(); scene.remove(tipazaSeabed); tipazaSeabed = null; }
     disposeAbyssFormations(abyssFormations);
     for (const texture of [paintTexture, reliefTexture, sprite, noise, envTexture]) texture?.dispose();
