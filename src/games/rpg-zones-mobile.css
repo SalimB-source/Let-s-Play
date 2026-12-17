@@ -188,8 +188,36 @@
     padding: 2px;
     transform: none;
   }
-  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table > .rpg-ascension-placement--sorcier { bottom: calc(56% + 6px - 44px); }
-  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table > .rpg-ascension-placement--joueur { bottom: calc(max(50px, 116px - var(--rpg-avatar-height) + env(safe-area-inset-bottom, 0px)) - 44px); }
+  /* Deux emplacements compacts, ancrés sur le bord gauche et séparés
+     autour de la ligne médiane. Ils ne se recouvrent jamais entre eux. */
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table > .rpg-ascension-placement {
+    left: 6px;
+    right: auto;
+    box-sizing: border-box;
+    width: 48px;
+    max-width: 48px;
+    min-width: 0;
+    height: 36px;
+    min-height: 36px;
+    padding: 2px;
+    margin: 0;
+    gap: 0;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table > .rpg-ascension-placement--sorcier {
+    top: calc(50% - 48px);
+    bottom: auto;
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table > .rpg-ascension-placement--joueur {
+    top: calc(50% + 12px);
+    bottom: auto;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-ascension-zone .rpg-ascension-zone__label {
+    min-width: 0;
+    gap: 1px;
+    text-align: center;
+  }
   .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-ascension-zone .rpg-ascension-zone__seal { display: none; }
   .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-ascension-zone .rpg-ascension-zone__label strong { font-size: 9px; }
   .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-ascension-zone .rpg-ascension-zone__label small { font-size: 8px; }
