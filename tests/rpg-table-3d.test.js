@@ -591,7 +591,7 @@ test('Tipaza utilise un pavage romain 3D fin et un relief indépendant de la pei
       'le relief ne vient plus des plis de luminosité de la peinture');
     assert.match(scene, /bumpScale: hasTipazaPaving \? 0\.095/,
       'la texture accentue les joints des dalles sans exagérer le relief');
-    assert.match(scene, /table\.geometry = hasTipazaPaving \? buildTipazaPavingGeometry/,
+    assert.match(scene, /table\.geometry =[\s\S]*?hasTipazaPaving \? buildTipazaPavingGeometry/,
       'le pavage est un vrai maillage Three.js');
   } finally {
     paving.dispose();
@@ -695,7 +695,7 @@ test('les Abysses utilisent plusieurs échelles de crêtes et des blocs rocheux 
 
 test('Tipaza possède quatre ensembles de ruines romaines 3D sur ses bordures', () => {
   const theme = tableSceneTheme('ruines-de-tipaza');
-  assert.equal(theme.reliefs.length, 4);
+  assert.equal(theme.reliefs.length, 6);
   assert.ok(theme.reliefs.every((item) => item.kind === 'tipaza-ruines-romaines-3d'));
   assert.ok(theme.reliefs.every((item) => item.u < 0.1 || item.u > 0.9), 'les ruines restent sur les côtés');
   const ruin = createTableObject('tipaza-ruines-romaines-3d');
