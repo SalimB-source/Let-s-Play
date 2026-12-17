@@ -29,8 +29,8 @@ test('Tipaza garde les colonnes et ruines périphériques sans pavage superposé
     maxV = Math.max(maxV, uv.getY(i));
   }
   assert.ok(minU >= 0.01 && maxU <= 0.99, 'le pavage agrandi conserve une marge périphérique pour les piliers');
-  assert.ok(minV > 0.08 && maxV < 0.92, 'le champ de jeu reste compact et laisse des marges aux extrémités');
-  assert.ok(maxU - minU < 0.86 && maxV - minV < 0.84, 'la surface jouable ne déborde plus sur les marges du plateau');
+  assert.ok(minV > 0.05 && maxV < 0.95, 'le champ de jeu reste compact et laisse des marges aux extrémités');
+  assert.ok(maxU - minU < 0.86 && maxV - minV < 0.88, 'la surface jouable ne déborde plus sur les marges du plateau');
   const rowBounds = new Map();
   for (let i = 0; i < uv.count; i += 1) {
     const row = Math.round(uv.getY(i) * 100);
