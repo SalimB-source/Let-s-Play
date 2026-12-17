@@ -943,7 +943,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
       scene.add(tipazaEdgeMasonry);
     }
     if (hasTipazaPaving) {
-      if (tipazaOcean) { scene.remove(tipazaOcean); tipazaOcean.geometry.dispose(); tipazaOcean.material.dispose(); }
+      if (tipazaOcean) { scene.remove(tipazaOcean); tipazaOcean.geometry.dispose(); tipazaOcean.material.alphaMap?.dispose(); tipazaOcean.material.dispose(); }
       tipazaOcean = buildTipazaOcean(width, height);
       scene.add(tipazaOcean);
     }
