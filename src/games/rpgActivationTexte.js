@@ -8,10 +8,11 @@
  * blessures à une créature au choix » pour un bouclier prêté, un soin de zone
  * ou un renvoi en main.
  *
- * Le module ne dépend que des objets qu'on lui donne (la carte, son effet) :
- * aucune importation du moteur, donc aucun cycle.
+ * Le texte est construit depuis la fiche et le modèle du jeton ; le module
+ * n'importe pas le moteur de duel, donc aucun cycle de résolution.
  */
 
+import { jetonById } from './rpgCards.js';
 import { zoneFormeCarte } from './rpgZoneCartes.js';
 
 /** Les portées de zone, dans les mots de la table. */
@@ -51,7 +52,9 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
       return `Étourdit une créature adverse ciblée${portee} : elle ne peut effectuer aucune action jusqu’à la fin de son prochain tour (ni attaquer, ni bloquer, ni riposter, ni esquiver, ni activer de capacité).`;
     }
     case 'degats': {
-      if (effet.zoneAttaqueSource) return `Inflige ${montant} dégâts à chaque créature adverse de mêlée dans sa zone d’attaque (les trois cases devant elle : en face et en diagonale, à une case).`;
+      if (effet.zoneAttaqueSource) return moba && effet.colonneMobaSource
+        ? `Inflige ${montant} dégâts à chaque créature adverse dans la même colonne physique.`
+        : `Inflige ${montant} dégâts à chaque créature adverse de mêlée dans sa zone d’attaque (les trois cases devant elle : en face et en diagonale, à une case).`;
       if (effet.bonusAvantCombat && effet.selonAttaque) {
         const bonus = effet.bonusAvantCombat;
         const gains = [
@@ -69,7 +72,18 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
       const gelProbable = !effet.gel && Number(effet.gelChance) > 0
         ? `, avec ${Math.round(Number(effet.gelChance) * 100)} % de chances de ${zone ? 'les geler' : 'la geler'}`
         : '';
-      if (zone) return `Inflige ${montant} ${degats(montant)} à ${zone}${effet.exclutSoi ? ', sauf elle-même' : ''}${gelProbable}${gel}.`;
+      const chanceEtourdissement = Math.min(1, Math.max(0, Number(effet.etourdissementChance) || 0));
+      const etourdissementProbable = chanceEtourdissement > 0
+        ? `, chacune ayant ${Math.round(chanceEtourdissement * 100)} % de chances d’être étourdie jusqu’à la fin de son prochain tour`
+        : '';
+      if (zone) {
+        const cibleFront = effet.frontSeulement && effet.cible === 'toutes-creatures'
+          ? moba && effet.toutesVoies
+            ? 'chaque créature adverse dans toutes les voies actives (Conquête n’a pas de ligne arrière)'
+            : 'chaque créature adverse du front'
+          : zone;
+        return `Inflige ${montant} ${degats(montant)} à ${cibleFront}${effet.exclutSoi ? ', sauf elle-même' : ''}${gelProbable}${gel}${etourdissementProbable}.`;
+      }
       const portee = effet.zoneAttaque
         ? (moba ? ' en face, dans la même colonne physique'
           : ` dans sa zone d’attaque${effet.atteintFond ? ', y compris À distance derrière le front dans sa colonne' : ''}`)
@@ -104,13 +118,28 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
       return `Soigne vos créatures et vous de ${montant} PV.`;
     case 'soin-creatures':
       if (effet.cibleSoi) {
-        const soin = `Récupère ${montant} PV, sans dépasser ses PV maximum.`;
-        if (effet.fauchageProchainTour && effet.perdDefenseurProchainTour)
-          return `${soin} Gagne Fauchage et perd Défenseur pendant son prochain tour, puis le récupère à la fin de ce tour.`;
-        if (effet.fauchageProchainTour) return `${soin} Gagne Fauchage pendant son prochain tour.`;
-        return `${soin}${effet.perdDefenseurProchainTour ? ' Perd Défenseur pendant son prochain tour, puis le récupère à la fin de ce tour.' : ''}`;
+        const soin = montant > 0 ? `Récupère ${montant} PV, sans dépasser ses PV maximum.` : '';
+        const gainsProchainTour = [
+          effet.fauchageProchainTour ? 'Fauchage' : null,
+          effet.envolProchainTour ? 'Envol' : null,
+          effet.volDeVieProchainTour ? 'Vol de vie' : null,
+          Number(effet.bonusDefProchainTour) > 0 ? `+${Number(effet.bonusDefProchainTour)} DEF` : null,
+        ].filter(Boolean);
+        const espace = soin ? ' ' : '';
+        const listeGains = gainsProchainTour.join(', ').replace(/, ([^,]*)$/, ' et $1');
+        if (gainsProchainTour.length && effet.perdDefenseurProchainTour
+          && (effet.envolProchainTour || Number(effet.bonusDefProchainTour) > 0))
+          return `${soin}${espace}Perd Défenseur et gagne ${listeGains} pendant son prochain tour, puis le récupère à la fin de ce tour.`;
+        if (gainsProchainTour.length && effet.perdDefenseurProchainTour)
+          return `${soin}${espace}Gagne ${listeGains} et perd Défenseur pendant son prochain tour, puis le récupère à la fin de ce tour.`;
+        if (gainsProchainTour.length)
+          return `${soin}${espace}Gagne ${gainsProchainTour.join(', ').replace(/, ([^,]*)$/, ' et $1')} pendant son prochain tour.`;
+        return `${soin}${effet.perdDefenseurProchainTour ? `${espace}Perd Défenseur pendant son prochain tour, puis le récupère à la fin de ce tour.` : ''}`;
       }
       if (effet.ouSorcier) return `Soigne une créature alliée ou votre sorcier de ${montant} PV.`;
+      if (effet.frontSeulement) return moba && effet.toutesVoies
+        ? `Soigne chacune de vos créatures de ${montant} PV dans toutes les voies actives ; Conquête ne comporte pas de ligne arrière.`
+        : `Soigne chacune de vos créatures du front de ${montant} PV ; celles du fond ne sont pas soignées.`;
       return effet.cible === 'creature-amie'
         ? `Une créature alliée ciblée récupère ${montant} PV.`
         : `Soigne chacune de vos créatures de ${montant} PV${Number(effet.etJoueur) > 0 ? ` et vous de ${effet.etJoueur}` : ''}.`;
@@ -162,6 +191,27 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
     case 'renfort-ascension':
       if (effet.zone === 'deck') return 'Invoquez spécialement le premier Élémental Sable de coût 4 depuis le dessus de votre pioche.';
       return 'Invoquez spécialement depuis votre main jusqu’à deux Djinns Braise : le premier de coût 1, puis le premier de coût 3.';
+    case 'jetons': {
+      const nombre = Math.max(1, Math.floor(Number(effet.nombre) || 1));
+      const modele = jetonById(effet.jeton);
+      const nom = effet.nomJeton ?? modele?.name ?? String(effet.jeton ?? 'jeton')
+        .replace(/-/gu, ' ')
+        .replace(/^./u, lettre => lettre.toLocaleUpperCase('fr'));
+      const pluriel = effet.plurielJeton ?? modele?.pluriel ?? `${nom}s`;
+      const statistiques = modele && Number.isFinite(modele.atk) && Number.isFinite(modele.def)
+        ? ` ${modele.atk}/${modele.def}` : '';
+      const motsCles = [
+        modele?.rapidite ? 'Rapidité' : null,
+        modele?.poison ? 'Poison' : null,
+        modele?.envol ? 'Envol' : null,
+        modele?.overkill ? 'Overkill' : null,
+      ].filter(Boolean);
+      const capacites = motsCles.length ? ` avec ${motsCles.join(' et ')}` : '';
+      if (effet.remplirChamp) return `Créez un ${nom}${statistiques}${capacites} sur chaque emplacement allié libre, sans coût.`;
+      const quantite = nombre === 1 ? `un ${nom}` : `${nombre} ${pluriel}`;
+      const emplacement = nombre === 1 ? 'sur un emplacement allié libre' : 'sur des emplacements alliés libres';
+      return `Créez ${quantite}${statistiques}${capacites} ${emplacement}, sans coût.`;
+    }
     case 'renfort-choisi':
       if (effet.zone === 'deck' && effet.typeImprime === 'Djinn') return `Invoquez spécialement un Djinn de coût ${effet.coutMax} ou moins choisi dans votre deck.`;
       if (effet.automatique && effet.typeImprime === 'Djinn') return 'Invoquez spécialement les deux premiers Djinns de coût 3 ou moins depuis votre main, selon les places disponibles.';

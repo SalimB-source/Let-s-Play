@@ -15,8 +15,10 @@ export function cibleDegatsActivationAccessible(duel, cote, source, campCible, c
     const colSource = source.emplacement;
     const colCible = cible.emplacement;
     const zoneMelee = Boolean(options?.zoneAttaqueSource || options?.porteeMelee);
+    const memeColonneMoba = Boolean(options?.colonneMobaSource);
     return cote !== campCible && Number.isInteger(colSource) && Number.isInteger(colCible)
-      && (zoneMelee ? Math.abs(colSource - colCible) <= 1 : colSource === colCible);
+      && (memeColonneMoba ? colSource === colCible
+        : zoneMelee ? Math.abs(colSource - colCible) <= 1 : colSource === colCible);
   }
   if (lignesActives(duel)) {
     const a = positionDe(source, cote);

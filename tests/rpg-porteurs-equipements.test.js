@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { RPG_PORTEURS_EQUIPEMENTS } from '../src/games/rpgPorteursEquipements.js';
-import { cardById, RPG_DUEL_CARDS, RPG_CREATURE_CARDS } from '../src/games/rpgCards.js';
+import { cardById, cardColors, RPG_DUEL_CARDS, RPG_CREATURE_CARDS } from '../src/games/rpgCards.js';
 import { cardArt } from '../src/games/rpgCardArt.js';
 import { carteAuVivier } from '../src/games/rpgBoosters.js';
 import { rpgNouveauDuel, rpgJouerCreature } from '../src/games/rpgDuel.js';
@@ -26,11 +26,23 @@ function dimensionsJpeg(image) {
   throw new Error('Dimensions JPEG introuvables');
 }
 
-test('quinze porteurs distincts, cinq éléments, sans réutiliser les illustrations des équipements', () => {
-  assert.equal(RPG_PORTEURS_EQUIPEMENTS.length, 15);
-  assert.equal(new Set(RPG_PORTEURS_EQUIPEMENTS.map(c => c.id)).size, 15);
+test('dix-neuf porteurs distincts, cinq éléments, sans réutiliser les illustrations des équipements', () => {
+  assert.equal(RPG_PORTEURS_EQUIPEMENTS.length, 19);
+  assert.equal(new Set(RPG_PORTEURS_EQUIPEMENTS.map(c => c.id)).size, 19);
   assert.equal(new Set(RPG_PORTEURS_EQUIPEMENTS.map(c => c.element)).size, 5);
-  assert.equal(new Set(RPG_PORTEURS_EQUIPEMENTS.map(c => empreinte(art(c.id)))).size, 15);
+  assert.equal(new Set(RPG_PORTEURS_EQUIPEMENTS.map(c => empreinte(art(c.id)))).size, 19);
+});
+
+test('les six Chevaliers de sel sont hybrides Sable-Neige et réduisent les tirs', () => {
+  const chevaliers = RPG_PORTEURS_EQUIPEMENTS.filter(c => c.typeLine?.includes('Chevalier')
+    && (c.equipementInspiration === 'cuirasse-de-sel' || c.id === 'chevalier-serpent-des-salines'));
+  assert.equal(chevaliers.length, 6);
+  for (const chevalier of chevaliers) {
+    assert.deepEqual(cardColors(chevalier), ['sable', 'neige'], chevalier.id);
+    assert.deepEqual(chevalier.colorCost, { sable: 1, neige: 1 }, chevalier.id);
+    assert.equal(chevalier.reductionDegatsDistance, 1, chevalier.id);
+    assert.match(chevalier.text, /Chaque coup d’une créature À distance lui inflige 1 dégât de moins/);
+  }
 });
 
 test('les trois nouveaux porteurs sont des animaux humanoïdes équipés de la Cuirasse de sel', () => {
@@ -58,11 +70,15 @@ for (const brut of RPG_PORTEURS_EQUIPEMENTS) {
     const revision = ({
       'lionne-des-pistes-royales': 'lionne-course-v2',
       'chevalier-reptile-du-sel': 'reptile-epee-bouclier-sel-v2',
-      'lion-des-salines': 'salines-porteurs-v1',
-      'scarabee-cuirasse-de-sel': 'salines-porteurs-v1',
-      'faucon-cuirasse-de-sel': 'salines-porteurs-v1',
-      'girafe-cuirasse-de-sel': 'cuirasse-sel-duo-souls-v1',
-      'chevalier-chat-cuirasse-de-sel': 'cuirasse-sel-duo-souls-v1',
+      'lion-des-salines': 'salines-cristal-v3',
+      'scarabee-cuirasse-de-sel': 'salines-cristal-v3',
+      'faucon-cuirasse-de-sel': 'salines-cristal-v3',
+      'girafe-cuirasse-de-sel': 'girafe-lance-frontale-v1',
+      'chevalier-chat-cuirasse-de-sel': 'chat-cuirasse-sel-cristal-v3',
+      'chevalier-serpent-des-salines': 'chevalier-serpent-baton-azur-v1',
+      'hibou-archer-des-ramures': 'hibou-archer-sel-v2',
+      'chevalier-dragon-des-salines': 'chevalier-dragon-ailes-sang-v2',
+      'chevalier-chien-des-salines': 'chevalier-chien-meute-zombie-v1',
       'orc-des-cendres': 'orc-hache-combat-v3',
     })[c.id] ?? 'porteurs-creatures-v1';
     assert.equal(cardArt(c.id), `/cards/${c.id}.jpg?v=${revision}`);
@@ -72,14 +88,17 @@ for (const brut of RPG_PORTEURS_EQUIPEMENTS) {
     assert.notEqual(empreinte(image), empreinte(art(c.equipementInspiration)));
     assert.ok(c.cost > 0 && c.atk > 0 && c.def > 0);
     assert.ok(!c.blocage && !c.ascension && !c.jeton);
-    assert.ok(!c.arrivee, 'aucun équipement ni effet implicite à la pose');
+    if (c.id === 'chevalier-chien-des-salines') {
+      assert.deepEqual(c.arrivee, { type: 'jetons', jeton: 'chien-zombie-des-salines', nombre: 2, prioriteGaucheDroite: true });
+    } else assert.ok(!c.arrivee, 'aucun effet implicite à la pose');
   });
 
   for (const mode of ['Duel', 'Conquête']) for (const side of ['joueur', 'sorcier']) {
     test(`${brut.id} : pose ${mode} ${side}, coût et mots-clés sans bonus gratuit d’équipement`, () => {
       const moba = mode === 'Conquête';
+      const couleurs = cardColors(cardById(brut.id));
       const d = (moba ? rpgMobaNouveauDuel : rpgNouveauDuel)({ joueurDeck: [], sorcierDeck: [], pvp: true,
-        joueurCouleurs: ['sable', 'braise'], sorcierCouleurs: ['sable', 'braise'], modeMana: 'essai', lignes: !moba, rng: () => .99 });
+        joueurCouleurs: couleurs, sorcierCouleurs: couleurs, modeMana: 'essai', lignes: !moba, rng: () => .99 });
       Object.assign(d, { tour: side, phase: 'principale', numeroTour: 10, premierTour: false, manaEssaiDemarre: true, mulliganFait: { joueur: true, sorcier: true } });
       Object.assign(d[side], { or: 100, manaChoixEnAttente: false, main: [brut.id], deck: [] });
       const r = moba ? rpgMobaJouerCreature(d, side, brut.id, 'left', 0, {})

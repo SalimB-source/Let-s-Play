@@ -107,6 +107,26 @@ export function rpgMobaChoisirActivationIA(duel, side = 'sorcier') {
           return n + Math.min(3, voie.hp[autre(side)]) + Math.min(3, Math.max(0, mobaVieMaxPourCamp(duel.moba, side, id) - voie.hp[side]));
         }, 0);
         else if (type === 'gain-or') score = Math.max(0, Number(cardById(source.carteId)?.activation?.effet?.amount) || 0);
+        else if (type === 'jetons') {
+          const effetJetons = cardById(source.carteId)?.activation?.effet ?? {};
+          const modele = cardById(effetJetons.jeton);
+          if (modele) {
+            const voies = duel.moba.lanes.filter(lane => mobaVoieJouable(duel.moba, side, lane.id)
+              && (effetJetons.prioriteGaucheDroite || lane.id === source.mobaLane
+                || mobaPartageVoie(duel.moba, lane.id, source.mobaLane)));
+            const places = voies.reduce((total, lane) => total
+              + lane.slots[side].filter(id => id === null).length, 0);
+            const capacite = duel.moba.lanes.reduce((total, lane) => total + lane.slots[side].length, 0);
+            const demande = effetJetons.remplirChamp
+              ? Math.max(0, capacite - duel[side].creatures.length)
+              : Math.max(0, Math.floor(Number(effetJetons.nombre) || 1));
+            const crees = Math.min(places, demande);
+            const valeurJeton = 2 + Math.max(0, Number(modele.atk) || 0) * 1.5
+              + Math.max(0, Number(modele.def) || 0) * 0.9 + (modele.poison ? 2 : 0)
+              + (modele.rapidite ? 1.5 : 0);
+            score = crees * valeurJeton * (effetJetons.ephemere ? 0.25 : 1);
+          }
+        }
         else if (['pioche', 'pioche-defausse'].includes(type)) score = duel[side].deck.length && duel[side].main.length <= 5 ? 3 : 0;
         else if (type === 'reanimation') score = 4;
         else if (type === 'renfort-choisi') {
@@ -114,22 +134,48 @@ export function rpgMobaChoisirActivationIA(duel, side = 'sorcier') {
           score = candidatsRenfortChoisi(duel[side], effet).length ? 4 : 0;
         }
         else if (type === 'soin-creatures' && cardById(source.carteId)?.activation?.effet?.cibleSoi) {
-          score = source.brulure ? 0 : Math.max(0, Math.min(2, source.pvMax - source.pv));
+          const effetSoin = cardById(source.carteId)?.activation?.effet ?? {};
+          score = source.brulure ? 0 : Math.max(0, Math.min(Number(effetSoin.amount) || 0, source.pvMax - source.pv));
+          const autresGainsFuturs = Boolean(effetSoin.fauchageProchainTour || effetSoin.envolProchainTour
+            || effetSoin.volDeVieProchainTour || Number(effetSoin.bonusDefProchainTour) > 0);
+          score += effetSoin.perdDefenseurProchainTour && autresGainsFuturs && estDefenseur(source) ? 1.2 : 0;
+          score += effetSoin.fauchageProchainTour && !source.fauchage ? 0.8 : 0;
+          score += effetSoin.envolProchainTour && !source.envol ? 1.4 : 0;
+          score += effetSoin.volDeVieProchainTour && !source.volDeVie ? 1.2 : 0;
+          score += Math.min(3, Math.max(0, Number(effetSoin.bonusDefProchainTour) || 0)) * 0.65;
         }
         else if (type === 'soin-creatures') {
+          const effetSoin = cardById(source.carteId)?.activation?.effet ?? {};
+          const montantSoin = Math.max(0, Number(effetSoin.amount) || 0);
           score = duel[side].creatures
-            .reduce((n, e) => n + Math.max(0, Math.min(2, e.pvMax - e.pv)), 0);
-          score += (choix.voieSoin ? [choix.voieSoin] : mobaVoiesCombat(duel.moba, source.mobaLane)).reduce((n, id) => {
+            .filter(e => !e.brulure && (!effetSoin.exclutSites || cardById(e.carteId)?.kind !== 'site'))
+            .reduce((n, e) => n + Math.max(0, Math.min(montantSoin, e.pvMax - e.pv)), 0);
+          if (effetSoin.etJoueur) score += (choix.voieSoin ? [choix.voieSoin] : mobaVoiesCombat(duel.moba, source.mobaLane)).reduce((n, id) => {
             const voie = duel.moba.lanes.find(v => v.id === id);
-            return n + Math.max(0, Math.min(2, mobaVieMaxPourCamp(duel.moba, side, id) - voie.hp[side]));
+            return n + Math.max(0, Math.min(effetSoin.etJoueur, mobaVieMaxPourCamp(duel.moba, side, id) - voie.hp[side]));
           }, 0);
         } else if (type === 'degats' && cardById(source.carteId)?.activation?.effet?.soinAllies) {
           score = duel[autre(side)].creatures.reduce((n, e) => n + (cardById(e.carteId)?.kind !== 'site' && e.pv > 0 ? 1 : 0), 0)
             + duel[side].creatures.reduce((n, e) => n + (cardById(e.carteId)?.kind !== 'site' && !e.brulure && e.pv < e.pvMax ? 1 : 0), 0);
         } else if (type === 'degats') {
-          score = mobaVoiesCombat(duel.moba, source.mobaLane).length + duel[autre(side)].creatures
-            .filter(e => mobaPartageVoie(duel.moba, source.mobaLane, e.mobaLane) && !e.bouclier && !e.bouclierLumiere)
-            .reduce((n, e) => n + 1 + (e.pv <= 1 ? valeurCreature(e) : 0), 0);
+          const effetDegats = cardById(source.carteId)?.activation?.effet ?? {};
+          const montant = Math.max(0, Number(effetDegats.amount) || 0);
+          const chanceEtourdissement = Math.min(1, Math.max(0, Number(effetDegats.etourdissementChance) || 0));
+          const couleurs = cardColors(cardById(source.carteId));
+          if (effetDegats.toutesVoies && effetDegats.cible === 'toutes-creatures') {
+            score = duel[autre(side)].creatures
+              .filter(e => (!effetDegats.exclutSites || cardById(e.carteId)?.kind !== 'site')
+                && e.pv > 0 && !e.bouclier && !e.bouclierLumiere
+                && !rpgEstProtegee(e, couleurs)
+                && !rpgEstProtegeeDesSorts(e, couleurs, 'effet-creature'))
+              .reduce((n, e) => n + Math.min(montant, e.pv)
+                + (e.pv <= montant ? valeurCreature(e) : 0)
+                + (estEtourdie(e) ? 0 : chanceEtourdissement * (Math.max(1, Number(e.atk) || 0) + valeurCreature(e) * 0.25)), 0);
+          } else {
+            score = mobaVoiesCombat(duel.moba, source.mobaLane).length + duel[autre(side)].creatures
+              .filter(e => mobaPartageVoie(duel.moba, source.mobaLane, e.mobaLane) && !e.bouclier && !e.bouclierLumiere)
+              .reduce((n, e) => n + 1 + (e.pv <= 1 ? valeurCreature(e) : 0), 0);
+          }
         }
         else if (type === 'defaussePaquet') score = duel[autre(side)].deck.length ? 2 : 0;
         else if (type === 'prochaine-arrivee-abordage') score = !duel[side].prochaineArriveeAbordage && (duel[side].deck.length || duel[side].main.some(id => ['creature', 'hero'].includes(cardById(id)?.kind))) ? 3 : 0;

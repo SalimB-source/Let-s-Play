@@ -61,10 +61,12 @@ function valeurEffet(effet = {}) {
       // (la Brume du fjord, le Hurlement) se paie à son espérance.
       const chanceGel = Math.min(1, Math.max(0, Number(effet.gelChance) || 0));
       const gel = effet.gel ? 1.5 : chanceGel * 1.5;
+      const chanceEtourdissement = Math.min(1, Math.max(0, Number(effet.etourdissementChance) || 0));
+      const etourdissement = chanceEtourdissement * 1.8;
       // `etSorcier` : le feu qui déborde de la table jusqu'au visage (le
       // Braisier du souk) se paie au même taux qu'un sort de dégâts direct.
       const exces = effet.etSorcier ? effet.etSorcier * 1.25 : 0;
-      return montant * facteur + echo * 0.9 + gel + exces;
+      return montant * facteur + echo * 0.9 + gel + etourdissement + exces;
     }
     case 'transfert':
       // Le cœur pesé (set Ténèbres) : N PV quittent l'adversaire pour revenir
@@ -212,6 +214,15 @@ function valeurEffet(effet = {}) {
       return 2;
     case 'combat':
       return 2;
+    case 'jetons': {
+      // Un jeton 1/1 vaut un petit corps gratuit ; plusieurs jetons sont
+      // comptés individuellement. Les effets qui remplissent le champ ont
+      // une valeur moyenne, sans importer le catalogue des modèles.
+      const nombre = effet.remplirChamp
+        ? 4
+        : Math.max(0, Math.floor(Number(effet.nombre) || 1));
+      return nombre * (effet.ephemere ? 1.2 : 3.2);
+    }
     // Les trois effets nés avec le lot d'équipements du Sable : un mana rendu
     // vaut un peu plus qu'un mana posé (il arrive au moment de l'attaque), une
     // lecture de deck vaut la moitié d'une pioche (le terrain n'est pas

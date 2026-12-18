@@ -130,7 +130,7 @@ export const RPG_SOUVERAINS_DECKS = Object.freeze({
     'kenshi-de-la-forge',
     'samourai-du-torii',
     'daimyo-du-soleil-rouge',
-    'dragon-du-givre',
+    'hatamoto-des-cendres',
     'cavalier-des-deux-sabres',
     'mine-des-deniers-givres',
     'marteau-du-tonnerre',

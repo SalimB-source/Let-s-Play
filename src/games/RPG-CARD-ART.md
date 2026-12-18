@@ -2171,21 +2171,68 @@ révision `abysses-dragon-v1`. Aucune illustration existante remplacée.
 ### Trois nouveaux porteurs de la Cuirasse de sel
 
 `lion-des-salines.jpg` montre un Lion anthropomorphe debout, crinière sombre,
-masse cristalline et bouclier, couvert de plaques de sel liées par des sangles
-sombres ; `scarabee-cuirasse-de-sel.jpg`, un Scarabée humanoïde en armure
-cristalline avec un petit écu ; `faucon-cuirasse-de-sel.jpg`, un Faucon
-sentinelle bipède aux ailes emplumées et au plastron de sel. Les trois portraits gardent la peinture
-sombre et la fumée du Chevalier reptile du sel, sans reprendre son espèce.
-Images plein art 4:5 optimisées en 768 × 960 ; révision commune
-`salines-porteurs-v1`. La Cuirasse de sel reste une carte distincte : ces
-créatures ne la reçoivent pas automatiquement en jeu.
+masse cristalline blanche et bouclier ; `scarabee-cuirasse-de-sel.jpg`, un
+Scarabée humanoïde avec épée et écu de cristal ; `faucon-cuirasse-de-sel.jpg`,
+un Faucon sentinelle bipède aux ailes emplumées et au poignard cristallin.
+Tous portent la même armure de sel blanc translucide et facettée que le
+Chevalier reptile du sel (le Crocodile), avec un éclat nacré doux et des reflets
+mesurés ; leurs armes et boucliers sont eux aussi en cristal blanc, sans éclats
+étoilés ni paillettes. Les trois portraits gardent la peinture sombre et la
+fumée du Crocodile, sans reprendre son espèce. Images plein art 4:5 optimisées
+en 768 × 960 ; révision commune `salines-cristal-v3`. La Cuirasse de sel reste
+une carte distincte : ces créatures ne la reçoivent pas automatiquement en jeu.
 
 ### Girafe et Chevalier chat de la Cuirasse de sel
 
-`girafe-cuirasse-de-sel.jpg` montre la Girafe debout, dans une garde presque
-militaire, avec un seul sabre, un petit bouclier rond et des cicatrices.
-`chevalier-chat-cuirasse-de-sel.jpg` montre le chat furtif qui se faufile de
-toit en toit, armé d'une épée fine. Deux peintures dark fantasy à l'ambiance
-Souls, créées à partir de zéro et livrées en JPEG 768 × 960 ; révision commune
-`cuirasse-sel-duo-souls-v1`. Chaque portrait est nommé d'après sa carte, sans
+`girafe-cuirasse-de-sel.jpg` est entièrement redessinée à partir de zéro : la
+Girafe est en garde défensive, fléchie derrière son bouclier, avec un halo doux
+et diffus derrière la tête. Elle vise sa longue lance de cristal blanc droit
+devant elle, dans l'axe de l'adversaire ; la perspective raccourcie rend la
+pointe clairement dirigée vers le premier plan. L'armure de sel blanc reste
+facettée, à l'éclat nacré modéré, sans effets de paillettes. `chevalier-chat-cuirasse-de-sel.jpg` montre le chat furtif sur les toits, équipé de la même
+armure de cristal blanc à reflets doux et d'une épée blanche polie. Deux peintures
+dark fantasy à l'ambiance Souls, livrées en JPEG 768 × 960 ; la Girafe utilise
+la révision `girafe-lance-frontale-v1`, tandis que le Chevalier chat utilise
+`chat-cuirasse-sel-cristal-v3`. Chaque portrait est nommé d'après sa carte, sans
 partage d'illustration entre les deux.
+
+### Chevalier serpent des salines
+
+`chevalier-serpent-des-salines.jpg` est un portrait plein art 4:5 d’un chevalier-serpent en armure de sel blanc facetté, qui se tient en soutien parmi des ruines salines. Il porte un long bâton sculpté dans le cristal de sel, couronné d’une pierre bleue taillée et doucement lumineuse. La pose est calme et protectrice, la silhouette reste lisible en petit format ; les reflets nacrés sont modérés, sans paillettes ni éclats étoilés. La peinture sombre est optimisée en JPEG 768 × 960 ; révision de cache `chevalier-serpent-baton-azur-v1`. L’illustration du porteur est distincte de la carte Bâton des citernes, et l’arme n’est pas accordée automatiquement en jeu.
+
+### Hibou archer des ramures
+
+`hibou-archer-des-ramures.jpg` montre un hibou archer perché sur une branche
+noueuse à la nuit tombée. Ses deux ailes emplumées sont déployées autour d’un
+arc long et d’une flèche en cristal de sel blanc. Une armure de sel facettée
+recouvre son poitrail et ses épaules ; ses pattes griffues agrippent nettement
+la branche. Une lune en croissant et une forêt brumeuse encadrent ses yeux
+ambrés et ses plumes sombres. Illustration dark fantasy en portrait 4:5,
+optimisée en JPEG 768 × 960 ; révision de cache `hibou-archer-sel-v2`. L’arc long
+des dunes reste une carte distincte : il ne lui est pas équipé automatiquement.
+
+### Chevalier-dragon des salines
+
+`chevalier-dragon-des-salines.jpg` représente un chevalier humain-dragon aux
+longs cheveux blancs, au visage enragé et aux yeux rouges. Ses avant-bras sont
+couverts d’écailles, ses jambes se terminent par des pattes griffues, et de
+larges ailes de dragon se déploient derrière lui. Son armure de cristal de sel
+blanc est éclaboussée de sang. Il bloque une flèche à l’aide de sa gigantesque
+épée de sel ; l’impact fait jaillir des éclats cristallins. Aucun bouclier. Le
+sang reste non graphique. Portrait dark fantasy vertical 4:5, optimisé en JPEG
+768 × 960 ; révision de cache `chevalier-dragon-ailes-sang-v2`.
+
+### Chevalier-chien et Chien zombie des salines
+
+`chevalier-chien-des-salines.jpg` montre un chevalier à tête de chien, vêtu
+d’une armure de cristal de sel facetté. Il lève une main entourée d’une lueur
+bleue au-dessus de deux chiens blêmes qui émergent des ruines salines. Le
+portrait dark fantasy vertical est optimisé en JPEG 768 × 960 ; révision de
+cache `chevalier-chien-meute-zombie-v1`. La Cuirasse de sel reste une carte
+d’équipement distincte : elle n’est pas attachée automatiquement.
+
+`chien-zombie-des-salines.jpg` isole l’un des chiens réanimés : pelage blanchi,
+plaies glacées et yeux bleus lumineux, sur le même champ de ruines. Ce plein art
+vertical 4:5 est optimisé en JPEG 768 × 960 ; révision de cache
+`chien-zombie-poison-v1`. La créature est un jeton 1/1 avec Poison, créé par le
+Chevalier-chien à son arrivée ou par son effet activé.

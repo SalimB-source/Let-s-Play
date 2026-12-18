@@ -28,7 +28,7 @@ import { entiteDansZone, libelleZone, meilleureZone, zoneValide } from './rpgZon
 import { sacrificesInvocation, victimesInvocation, invocationPossible, limiteInvocationMoba, limiteTourArme, limiteTourSite, marquerTourSite, marquerInvocationMoba, rpgInvocationSpecialeSurSonTour, retoursAuDeckInvocation, rpgNumeroTour } from './rpgInvocation.js';
 import { ciblesDefenseur, estDefenseur, cibleAttaquePermiseDefenseur } from './rpgDefenseur.js';
 import { procElementDistance, RPG_PROC_ELEMENT_CHANCE } from './rpgCartesIconeType.js';
-import { attaqueDirecteSurLesLignes, caseAutorisee, caseChoisissable, caseParDefaut, casesLibresPour, champMax, filtreLigne, ligneDeCase, ligneDePose, lignesActives, RPG_LIGNE_FOND, RPG_LIGNE_FRONT, positionDeCase, RPG_LIGNES_CASES } from './rpgLignes.js';
+import { attaqueDirecteSurLesLignes, caseAutorisee, caseChoisissable, caseParDefaut, casesLibresPour, champMax, filtreLigne, ligneDe, ligneDeCase, ligneDePose, lignesActives, RPG_LIGNE_FOND, RPG_LIGNE_FRONT, positionDeCase, RPG_LIGNES_CASES } from './rpgLignes.js';
 import { armurePrototype, defenseSansArmure, defenseMaxSansArmure, plafondSoinCreature, absorberDegatsArmure } from './rpgArmure.js';
 import { mobaInfliger, mobaPayerPrix, mobaPlacer, mobaRetirer, mobaSoigner, mobaVoie, mobaVoieCombat, mobaVoiesCombat, mobaPartageVoie, mobaVoieJouable } from './rpgMoba.js';
 import { CARTES_COMBAT_AUDITEES } from './rpgMobaAudit.js';
@@ -209,6 +209,13 @@ export function rpgSiteEveille(entite) {
   return Boolean(entite?.siteEveille && ficheCapacitesEntite(entite)?.kind === 'site');
 }
 const siteProtege = (entite) => estSite(entite) && !rpgSiteEveille(entite);
+
+/** La Conquête n'a pas de ligne arrière ; ailleurs, sans rangées actives,
+ * toutes les créatures occupent le front. En Duel à lignes, les effets portant
+ * `frontSeulement` n'atteignent que les créatures de cette rangée. */
+function creatureAuFront(duel, entite) {
+  return Boolean(duel?.moba || !lignesActives(duel) || ligneDe(entite) === RPG_LIGNE_FRONT);
+}
 
 /** Fiche de jeu d'une présence : les capacités imprimées/évoluées disparaissent
  * pendant le Silence ; coût, identité, couleurs et statistiques restent lisibles. */
@@ -1267,6 +1274,24 @@ export function rpgPeutActiverCapacite(duel, cote, entiteId) {
   // l'IA proposait un coup qu'elle ne pouvait pas jouer.
   if (entite.attaquee) return false;
   if (activation.effet?.type === 'teleportation-frappe' && (!timingFaille(duel) || !rpgEmplacementsFaille(duel, cote, entiteId).length)) return false;
+  if (activation.effet?.type === 'jetons') {
+    const effet = activation.effet;
+    const modele = jetonById(effet.jeton);
+    if (!modele) return false;
+    let places = Infinity;
+    if (duel.moba) {
+      const voies = duel.moba.lanes.filter(voie => mobaVoieJouable(duel.moba, cote, voie.id)
+        && (effet.prioriteGaucheDroite || voie.id === entite.mobaLane
+          || mobaPartageVoie(duel.moba, voie.id, entite.mobaLane)));
+      places = voies.reduce((total, voie) => total + voie.slots[cote].filter(id => id === null).length, 0);
+    } else if (duel.modeMana === RPG_MODE_MANA_ESSAI) {
+      places = casesLibresPour(duel[cote], modele, champMax(duel)).length;
+    }
+    const nombre = effet.remplirChamp
+      ? Math.max(0, champMax(duel) - duel[cote].creatures.length)
+      : Math.max(0, Math.floor(Number(effet.nombre) || 1));
+    if (Math.min(places, nombre) < 1) return false;
+  }
   // Une activation consommée se recharge au début des deux prochains tours
   // de son camp ; les marqueurs historiques sont migrés par le helper.
   if (rpgActivationRechargeRestante(entite) > 0) return false;
@@ -1334,6 +1359,7 @@ export function rpgCiblesActivationLegales(duel, cote, entiteId, { plusieursCibl
       || activation.effet?.choixDegats || activation.effet?.adversaireSeulement) && camp === cote) continue;
     for (const candidate of duel[camp].creatures) {
       if (!rpgCibleActivationVisible(candidate) || (effet.exclutSoi && candidate.id === entiteId)) continue;
+      if (effet.frontSeulement && !creatureAuFront(duel, candidate)) continue;
       if (effet.type === 'destruction-site-legendaire') {
         if (cibleDestructionSiteLegale(duel, cote, entite, camp, candidate, couleur)) cibles.push(candidate.id);
         continue;
@@ -3748,9 +3774,11 @@ function projectilesActivation(duel, cote, entiteId, variante, cibles) {
  *  — un tir qui ne voyage pas ne se voit pas. La plaque du sorcier, elle, se
  *  cible à part (`{ type: 'sorcier', cote }`) : le calque la résout dans
  *  `avatarRects`, et le soin d'Eirik ne la vise que si la vie a vraiment monté. */
-function ciblesFxActivationCamp(duel, cote, entiteId) {
+function ciblesFxActivationCamp(duel, cote, entiteId, effet = null) {
   return duel[cote].creatures
-    .filter((allie) => allie.id !== entiteId)
+    .filter((allie) => allie.id !== entiteId
+      && (!effet?.frontSeulement || creatureAuFront(duel, allie))
+      && (!effet?.exclutSites || !estSite(allie)))
     .map((allie) => ({ type: 'creature', cote, entiteId: allie.id }));
 }
 
@@ -3761,15 +3789,16 @@ function ciblesFxActivationCamp(duel, cote, entiteId) {
 function ciblesFxActivationEffet(duel, cote, entiteId, effet, cible, cibleCamp) {
   if (cible) return [{ type: 'creature', cote: cibleCamp, entiteId: cible.id }];
   if (effet?.type === 'souffle-drain') return [{ type: 'sorcier', cote: autre(cote) }, { type: 'sorcier', cote }];
-  if (effet?.type === 'buff' && effet.cible === 'creatures-adverses') return ciblesFxActivationCamp(duel, autre(cote), entiteId);
+  if (effet?.type === 'buff' && effet.cible === 'creatures-adverses') return ciblesFxActivationCamp(duel, autre(cote), entiteId, effet);
   const portee = FX_ACTIVATION_PORTEE[effet?.type]
     ?? (FX_ACTIVATION_ZONE.has(effet?.cible) ? 'table' : 'sorcier-allie');
   if (portee === 'sorcier-allie') return [{ type: 'sorcier', cote }];
   if (portee === 'sorcier-adverse') return [{ type: 'sorcier', cote: autre(cote) }];
   const camps = portee === 'allies' || effet?.cible === 'toutes-alliees' ? [cote]
-    : effet?.cible === 'creatures-adverses' ? [autre(cote)]
-      : ['joueur', 'sorcier'];
-  return camps.flatMap((camp) => ciblesFxActivationCamp(duel, camp, entiteId));
+    : effet?.cible === 'toutes-creatures' ? (effet.inclutAllies ? [cote, autre(cote)] : [autre(cote)])
+      : effet?.cible === 'creatures-adverses' ? [autre(cote)]
+        : ['joueur', 'sorcier'];
+  return camps.flatMap((camp) => ciblesFxActivationCamp(duel, camp, entiteId, effet));
 }
 
 /**
@@ -6294,12 +6323,14 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
       // panse qu'une créature : celle que la table a désignée. Sans
       // désignation — une réanimation, un retour de Tenacité —, c'est la
       // créature qui porte l'effet qui se soigne, jamais toute la rangée.
+      const admissibleAuSoin = (entite) => (!effet.frontSeulement || creatureAuFront(duel, entite))
+        && (!effet.exclutSites || !estSite(entite));
       const visee = effet.cible === 'creature-amie'
-        ? duel[cote].creatures.find((entite) => entite.id === (cibleId ?? sauf))
+        ? duel[cote].creatures.find((entite) => entite.id === (cibleId ?? sauf) && admissibleAuSoin(entite))
         : null;
       const beneficiaires = effet.cible === 'creature-amie'
         ? (visee ? [visee] : [])
-        : duel[cote].creatures.filter(entite => dansVoie(entite) && (!effet.exclutSites || !estSite(entite)));
+        : duel[cote].creatures.filter(entite => dansVoie(entite) && admissibleAuSoin(entite));
       for (const entite of beneficiaires) {
         const pvAvant = Number(entite.pv) || 0;
         // Un état restauré ou construit par un scénario peut avoir perdu son
@@ -6334,6 +6365,19 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
         if (effet.fauchageProchainTour) {
           entite.fauchageAccordeProchainTour = true;
           duel.log.push(`${entite.name} gagnera Fauchage pendant son prochain tour.`);
+        }
+        if (effet.volDeVieProchainTour) {
+          entite.volDeVieAccordeProchainTour = true;
+          duel.log.push(`${entite.name} gagnera Vol de vie pendant son prochain tour.`);
+        }
+        if (effet.envolProchainTour) {
+          entite.envolAccordeProchainTour = true;
+          duel.log.push(`${entite.name} gagnera Envol pendant son prochain tour.`);
+        }
+        const bonusDefProchainTour = Math.max(0, Number(effet.bonusDefProchainTour) || 0);
+        if (bonusDefProchainTour) {
+          entite.bonusDefAccordeProchainTour = (entite.bonusDefAccordeProchainTour ?? 0) + bonusDefProchainTour;
+          duel.log.push(`${entite.name} gagnera +${bonusDefProchainTour} DEF pendant son prochain tour.`);
         }
       }
       if (soins.length) {
@@ -6454,9 +6498,11 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
             ...(options?.armeAttacher ? { armeAttacher: options.armeAttacher } : {}),
             ...(voies ? { voies } : {}) })) crees++;
         }
-      } else if (effet.prioriteGaucheDroite) {
+      } else if (effet.prioriteGaucheDroite
+        && (duel.moba || duel.modeMana === RPG_MODE_MANA_ESSAI || lignesActives(duel))) {
         // Priorité aux deux côtés, puis aux autres cases légales disponibles.
-        // Aucun déplacement ni écrasement des créatures présentes.
+        // Aucun déplacement ni écrasement des créatures présentes. Le Duel
+        // classique sans grille conserve l'ordre de pose et son champ non plafonné.
         const maximum = duel.moba ? 5 : champMax(duel);
         const cases = rpgEmplacementsChamp(duel[cote], maximum, cote);
         const origine = source && (Number.isInteger(source.emplacement) ? source.emplacement : cases.indexOf(source));
@@ -6914,6 +6960,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
         const atteintes = duel[adv].creatures
           .filter((entite) => !estSite(entite) && !rpgEstProtegee(entite, sourceElement)
             && !rpgEstProtegeeDesSorts(entite, sourceElement, sourceType)
+            && (!effet.frontSeulement || creatureAuFront(duel, entite))
             && dansVoie(entite) && dansLaZone(adv, entite)
             && !paradeZoneBloque(duel, entite, sourceType, adv, cote, sourceElement))
           .map((entite) => ({
@@ -6943,6 +6990,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
         // tombe ; les créatures du camp du lanceur ne réveillent pas la leur.
         const atteintes = [cote, adv].flatMap((camp) => duel[camp].creatures
           .filter((entite) => (options?.activationAssociee || entite.id !== sauf)
+            && (!effet.frontSeulement || creatureAuFront(duel, entite))
             && dansVoie(entite) && dansLaZone(camp, entite) && !estSite(entite)
             && !rpgEstProtegee(entite, sourceElement)
             && !rpgEstProtegeeDesSorts(entite, sourceElement, sourceType)
@@ -6982,7 +7030,9 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
             .flatMap((camp) => duel[camp].creatures.map((entite) => ({ entite, camp })))
             .filter(({ entite }) => !(effet.exclutSoi && entite.id === sauf))
           : duel[adv].creatures.map((entite) => ({ entite, camp: adv })))
-        .filter(({ entite, camp }) => (!effet.exclutSites || !estSite(entite)) && dansVoie(entite) && dansLaZone(camp, entite)
+        .filter(({ entite, camp }) => (!effet.exclutSites || !estSite(entite))
+          && (!effet.frontSeulement || creatureAuFront(duel, entite))
+          && dansVoie(entite) && dansLaZone(camp, entite)
           && (!effet.colonneSource || rpgDansColonneSource(duel, options?.sourceActivation, cote, entite, camp)))
         : duel[campCible].creatures.filter((entite) => entite.id === cibleId || entite.id === cibleSecondaire?.id)
           .map((entite) => ({ entite, camp: campCible }));
@@ -7024,8 +7074,9 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
           }
         }
       }
-      // `gelChance` (le Hurlement du blizzard, la Brume du fjord) : chaque
-      // créature touchée tire son propre jet — le même hasard que le duel.
+      if (effet.frontSeulement) cibles = cibles.filter(({ entite }) => creatureAuFront(duel, entite));
+      // `gelChance` et `etourdissementChance` : chaque survivante touchée
+      // tire son propre jet, avec le même hasard que le duel.
       const rngGel = hasardParDuel.get(duel) ?? Math.random;
       const estUneZone = rpgSortViseUneZone({ effet });
       // Les entités que la vague atteint vraiment (hors parade et protection,
@@ -7072,6 +7123,15 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
           } else {
             duel.log.push(`${survivante.name} secoue le givre : le gel ne prend pas.`);
           }
+        }
+        const chanceEtourdissement = Math.min(1, Math.max(0, Number(effet.etourdissementChance) || 0));
+        if (chanceEtourdissement > 0) {
+          const survivante = duel[campCible].creatures.find((entite) => entite.id === cible.id);
+          if (!survivante) continue;
+          if (rpgEstProtegeeDesSorts(survivante, sourceElement, sourceType)
+            || rpgEstProtegee(survivante, sourceElement)) continue;
+          if (rngGel() < chanceEtourdissement) etourdirEntite(duel, campCible, survivante);
+          else duel.log.push(`${survivante.name} échappe à l’étourdissement.`);
         }
       }
       if (duel.moba?.winner) return;
@@ -13290,6 +13350,39 @@ function commencerNouveauTour(duel) {
       entite.fauchageTemporaire = true;
       if (!entite.silence) entite.fauchage = true;
       duel.log.push(`${entite.name} gagne Fauchage pendant ce tour.`);
+    }
+    if (entite.volDeVieAccordeProchainTour) {
+      delete entite.volDeVieAccordeProchainTour;
+      entite.volDeVieTemporaire = (entite.volDeVieTemporaire ?? 0) + 1;
+      recalculerVolDeVie(entite);
+      (duel[duel.tour].bonusTemporaires ??= []).push({
+        entiteId: entite.id, atk: 0, def: 0, pvDelta: 0, volDeVie: 1, tour: duel.tour,
+      });
+      duel.log.push(`${entite.name} gagne Vol de vie pendant ce tour.`);
+    }
+    if (entite.envolAccordeProchainTour) {
+      delete entite.envolAccordeProchainTour;
+      if (!entite.silence) {
+        entite.envolTemporaire = (entite.envolTemporaire ?? 0) + 1;
+        entite.envol = true;
+        (duel[duel.tour].bonusTemporaires ??= []).push({
+          entiteId: entite.id, atk: 0, def: 0, pvDelta: 0, envol: 1, tour: duel.tour,
+        });
+        duel.log.push(`${entite.name} gagne Envol pendant ce tour.`);
+      }
+    }
+    const bonusDefProchainTour = Math.max(0, Number(entite.bonusDefAccordeProchainTour) || 0);
+    if (bonusDefProchainTour) {
+      delete entite.bonusDefAccordeProchainTour;
+      if (!entite.silence) {
+        entite.pvMax = (entite.pvMax ?? entite.def) + bonusDefProchainTour;
+        entite.def = (Number(entite.def) || 0) + bonusDefProchainTour;
+        entite.pv = (Number(entite.pv) || 0) + bonusDefProchainTour;
+        (duel[duel.tour].bonusTemporaires ??= []).push({
+          entiteId: entite.id, atk: 0, def: bonusDefProchainTour, pvDelta: bonusDefProchainTour, tour: duel.tour,
+        });
+        duel.log.push(`${entite.name} gagne +${bonusDefProchainTour} DEF pendant ce tour.`);
+      }
     }
     if (!entite.defenseurSuspenduProchainTour) continue;
     delete entite.defenseurSuspenduProchainTour;
