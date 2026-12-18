@@ -633,3 +633,45 @@
     width: min(290px, 29vw) !important;
   }
 }
+
+
+/* Proportions des repères sur les grandes créatures posées :
+   l'illustration gagne la priorité, les icônes restent secondaires.
+   Règles limitées au duel tactile en paysage, sans effet sur le PC ni la main. */
+@media (orientation: landscape) and (pointer: coarse) {
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-row .rpg-card--img > * {
+    --rpg-plaque-taille: clamp(18px, 17cqw, 34px) !important;
+    --rpg-cout-taille: calc(var(--rpg-plaque-taille) * 1.12) !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-row .rpg-card-element-badge.is-plaque,
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-row .rpg-mana-cost.is-plaque {
+    width: var(--rpg-plaque-taille) !important;
+    height: var(--rpg-plaque-taille) !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-row .rpg-card-element-badge.is-plaque .rpg-card-element-badge__glyphe,
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-row .rpg-mana-cost.is-plaque b,
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-row .rpg-mana-cost.is-plaque i {
+    font-size: calc(var(--rpg-plaque-taille) * .40) !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-row .rpg-card__foot > :is(.rpg-card__stat--atk, .rpg-card__pt) {
+    min-width: 0 !important;
+    padding: 1px 2px !important;
+    gap: 1px !important;
+    font-size: clamp(8px, 1.05vw, 11px) !important;
+    line-height: 1.05 !important;
+    border-radius: 4px !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-row .rpg-card__foot .rpg-stat-icon {
+    width: .62em !important;
+    height: .62em !important;
+    flex-basis: .62em !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-row .rpg-sort-sceau {
+    width: clamp(18px, 17cqw, 34px) !important;
+    height: clamp(18px, 17cqw, 34px) !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-row .rpg-sort-sceau > .rpg-sort-sigil {
+    width: 40% !important;
+    height: 40% !important;
+  }
+}
