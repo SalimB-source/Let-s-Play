@@ -675,3 +675,15 @@
     height: 40% !important;
   }
 }
+
+
+/* Agrandissement réel des cases du champ en paysage tactile.
+   La grille de quatre colonnes et les cartes posées partagent cette mesure.
+   La main et le rendu PC restent inchangés. */
+@media (orientation: landscape) and (pointer: coarse) {
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table {
+    --essai-colonne: clamp(132px, min(15vw, 27svh), 176px) !important;
+    --rpg-field-card: clamp(132px, min(15vw, 27svh), 176px) !important;
+    --rpg-field-min: 72px !important;
+  }
+}
