@@ -517,3 +517,32 @@
     max-height: calc(var(--rpg-main-largeur) * 1.25) !important;
   }
 }
+
+
+/* Réserves latérales plus discrètes sur téléphone en paysage. */
+@media (orientation: landscape) and (pointer: coarse) {
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-sites-lateraux {
+    width: 84px !important;
+    max-width: 84px !important;
+    gap: 4px !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__slot {
+    gap: 2px !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__label {
+    min-height: 10px !important;
+    font-size: 5px !important;
+    line-height: 1 !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__empty {
+    min-height: 32px !important;
+    aspect-ratio: .82 !important;
+    border-radius: 5px !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__empty > small {
+    font-size: 5px !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__slot > .rpg-card--site {
+    aspect-ratio: .82 !important;
+  }
+}
