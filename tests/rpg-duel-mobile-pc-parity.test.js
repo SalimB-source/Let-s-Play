@@ -84,3 +84,11 @@ test('les réserves Structure et Site sont côte à côte, sans chevaucher les c
   assert.match(bloc, /rpg-sites-lateraux--ennemi[\s\S]*?top: 3\.5% !important/);
   assert.match(bloc, /rpg-sites-lateraux--joueur[\s\S]*?bottom: 3\.5% !important/);
 });
+
+test('les emplacements Structure et Site sont compacts sur mobile paysage', () => {
+  const bloc = css.slice(css.lastIndexOf('/* Réserves latérales plus discrètes'));
+  assert.match(bloc, /width: 84px !important/);
+  assert.match(bloc, /min-height: 32px !important/);
+  assert.match(bloc, /font-size: 5px !important/);
+  assert.match(bloc, /aspect-ratio: \.82 !important/);
+});
