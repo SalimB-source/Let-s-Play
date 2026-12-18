@@ -128,18 +128,18 @@ test('les repères des créatures posées sont réduits sur mobile paysage, sans
 });
 
 
-test('les cartes posées occupent des cases nettement plus grandes en paysage tactile', () => {
-  const bloc = css.slice(css.lastIndexOf('/* Agrandissement réel des cases du champ'));
-  assert.match(bloc, /--essai-colonne: clamp\(132px, min\(15vw, 27svh\), 176px\) !important/);
-  assert.match(bloc, /--rpg-field-card: clamp\(132px, min\(15vw, 27svh\), 176px\) !important/);
-  assert.match(bloc, /--rpg-field-min: 72px !important/);
+
+test('les cartes posées gardent une taille intermédiaire et tiennent dans les deux rangées mobiles', () => {
+  const bloc = css.slice(css.lastIndexOf('/* Réglage proportionnel du champ mobile paysage'));
+  assert.match(bloc, /--rpg-field-card: clamp\(118px, min\(11vw, 17svh\), 132px\) !important/);
+  assert.match(bloc, /--essai-colonne: clamp\(24px,[\s\S]*?var\(--rpg-board-band, 120px\)[\s\S]*?\/ 2\.6\)\),/);
+  assert.match(bloc, /grid-template-rows: repeat\(2, min-content\) !important/);
+  assert.match(bloc, /width: min\(100%, var\(--essai-colonne\)\) !important/);
 });
 
-
-test('le duel mobile paysage utilise toute la hauteur et agrandit la grille des rangées', () => {
-  const bloc = css.slice(css.lastIndexOf('/* Correction mobile paysage : cartes réellement plus larges'));
-  assert.match(bloc, /\.rpg-battle\[data-scene="duel"\]\.rpg-battle--touch \{[\s\S]*?inset: 0 !important/);
+test('le duel mobile paysage couvre le viewport sans marge réservée en bas', () => {
+  const bloc = css.slice(css.lastIndexOf('/* Plein écran mobile paysage'));
+  assert.match(bloc, /inset: 0 !important/);
   assert.match(bloc, /height: 100dvh !important/);
-  assert.match(bloc, /\.card-table > \.card-row[\s\S]*?--essai-colonne: clamp\(150px, min\(16vw, 29svh\), 180px\) !important/);
-  assert.match(bloc, /\.card-row > :is\(\.rpg-card, \.rpg-card-stack, \.rpg-card-prison\)[\s\S]*?width: min\(100%, var\(--rpg-field-card, 180px\)\) !important/);
+  assert.match(bloc, /\.card-table[\s\S]*?height: 100% !important/);
 });
