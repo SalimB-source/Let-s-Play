@@ -677,41 +677,28 @@
 }
 
 
-/* Agrandissement réel des cases du champ en paysage tactile.
-   La grille de quatre colonnes et les cartes posées partagent cette mesure.
-   La main et le rendu PC restent inchangés. */
+
+/* Réglage proportionnel du champ mobile paysage.
+   Les deux rangées gardent leur calcul de hauteur disponible : on borne la
+   carte à une taille intermédiaire et on utilise cette même mesure pour les
+   cases, afin que la rangée du joueur ne soit plus poussée hors écran. */
 @media (orientation: landscape) and (pointer: coarse) {
   .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table {
-    --essai-colonne: clamp(132px, min(15vw, 27svh), 176px) !important;
-    --rpg-field-card: clamp(132px, min(15vw, 27svh), 176px) !important;
-    --rpg-field-min: 72px !important;
+    --rpg-field-card: clamp(118px, min(11vw, 17svh), 132px) !important;
+    --rpg-field-min: 56px !important;
   }
-}
-
-
-/* Correction mobile paysage : cartes réellement plus larges et scène plein écran.
-   La largeur est redéfinie sur .card-row elle-même, car cette règle porte
-   sa propre variable de grille et ne reçoit pas celle du parent.
-   La coque reprend le viewport complet : les insets Android ne doivent pas
-   réserver une bande noire sous le plateau. */
-@media (orientation: landscape) and (pointer: coarse) {
-  .rpg-battle[data-scene="duel"].rpg-battle--touch {
-    inset: 0 !important;
-    width: 100vw !important;
-    height: 100dvh !important;
-    min-height: 100dvh !important;
-    max-height: 100dvh !important;
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .card-row[data-lignes="true"] {
+    --rpg-lignes-gap: clamp(4px, calc(10vh - 28px), 8px) !important;
+    --essai-colonne: clamp(24px,
+      min(calc(var(--rpg-field-card) * .72),
+        calc((var(--rpg-board-band, 120px) - var(--rpg-lignes-gap) - 12px) / 2.6)),
+      var(--rpg-field-card)) !important;
+    grid-template-rows: repeat(2, min-content) !important;
+    row-gap: var(--rpg-lignes-gap) !important;
+    min-height: calc(var(--essai-colonne) * 2.5 + var(--rpg-lignes-gap)) !important;
   }
-  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table {
-    inset: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
-  }
-  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .card-row {
-    --essai-colonne: clamp(150px, min(16vw, 29svh), 180px) !important;
-  }
-  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-row > :is(.rpg-card, .rpg-card-stack, .rpg-card-prison) {
-    width: min(100%, var(--rpg-field-card, 180px)) !important;
-    max-width: none !important;
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-row[data-lignes="true"] > :is(.rpg-card, .rpg-card-stack, .rpg-card-prison) {
+    width: min(100%, var(--essai-colonne)) !important;
+    max-width: var(--essai-colonne) !important;
   }
 }
