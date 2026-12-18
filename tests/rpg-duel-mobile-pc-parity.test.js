@@ -92,3 +92,18 @@ test('les emplacements Structure et Site sont compacts sur mobile paysage', () =
   assert.match(bloc, /font-size: 5px !important/);
   assert.match(bloc, /aspect-ratio: \.82 !important/);
 });
+
+test('les réserves continuent le rail du cimetière et du deck avant la zone centrale', () => {
+  const bloc = css.slice(css.lastIndexOf('/* Position finale du rail gauche'));
+  assert.match(bloc, /left: calc\(var\(--rpg-touch-left, 220px\) \+ 92px\) !important/);
+  assert.match(bloc, /width: 82px !important/);
+  assert.match(bloc, /transform: none !important/);
+  assert.match(bloc, /grid-template-columns: repeat\(2, minmax\(0, 1fr\)\) !important/);
+});
+
+test('la main paysage est réduite et le centre garde des cartes de créatures lisibles', () => {
+  const bloc = css.slice(css.lastIndexOf('/* Position finale du rail gauche'));
+  assert.match(bloc, /--rpg-main-largeur: clamp\(48px, min\(4\.2vw, 9svh\), 58px\)/);
+  assert.match(bloc, /--rpg-field-card: clamp\(92px, min\(15vw, 26svh\), 170px\)/);
+  assert.match(bloc, /width: min\(310px, 31vw\) !important/);
+});
