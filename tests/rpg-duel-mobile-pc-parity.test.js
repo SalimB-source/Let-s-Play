@@ -64,3 +64,23 @@ test('la main paysage reste compacte au coin inférieur gauche et les créatures
   assert.match(finalLayout, /width: clamp\(68px, 8\.2vw, 92px\) !important/);
   assert.match(finalLayout, /justify-content: flex-start !important/);
 });
+
+test('le paysage tactile compacte la main en bas à gauche et agrandit les créatures posées', () => {
+  const bloc = css.slice(css.lastIndexOf('/* Calage mobile paysage : petite main'));
+  assert.match(bloc, /--rpg-main-largeur: clamp\(58px, min\(5\.2vw, 11dvh\), 74px\)/);
+  assert.match(bloc, /\.card-table > \.rpg-hand-dock[\s\S]*?left: max\(8px/);
+  assert.match(bloc, /right: auto !important/);
+  assert.match(bloc, /width: min\(340px, 34vw\) !important/);
+  assert.match(bloc, /\.rpg-hand-dock \.rpg-hand[\s\S]*?display: flex !important/);
+  assert.match(bloc, /grid-template-columns: none !important/);
+  assert.match(bloc, /--rpg-field-card: clamp\(76px, min\(11\.5vw, 20svh\), 150px\)/);
+  assert.match(bloc, /--row-count: 1 !important/);
+  assert.match(bloc, /nth-child\(2 of \.rpg-card, \.rpg-card-stack, \.rpg-card-prison\)/);
+});
+
+test('les réserves Structure et Site sont côte à côte, sans chevaucher les camps', () => {
+  const bloc = css.slice(css.lastIndexOf('/* Calage mobile paysage : petite main'));
+  assert.match(bloc, /\.card-table > \.rpg-sites-lateraux[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(bloc, /rpg-sites-lateraux--ennemi[\s\S]*?top: 3\.5% !important/);
+  assert.match(bloc, /rpg-sites-lateraux--joueur[\s\S]*?bottom: 3\.5% !important/);
+});
