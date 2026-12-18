@@ -589,7 +589,7 @@
    centre du plateau dégagé pour les cartes jouées. */
 @media (orientation: landscape) and (pointer: coarse) {
   .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-sites-lateraux {
-    left: clamp(350px, 29vw, 410px) !important;
+    left: clamp(310px, 25vw, 360px) !important;
     right: auto !important;
     width: 82px !important;
     max-width: 82px !important;
@@ -626,8 +626,8 @@
     --rpg-main-largeur: clamp(42px, min(3.7vw, 8svh), 52px) !important;
     --rpg-hand-card-mobile: var(--rpg-main-largeur) !important;
     --rpg-touch-hand: calc(var(--rpg-main-largeur) * 1.25 + 12px + env(safe-area-inset-bottom, 0px)) !important;
-    --rpg-field-card: clamp(108px, min(17vw, 30svh), 180px) !important;
-    --rpg-field-min: 52px !important;
+    --rpg-field-card: clamp(132px, min(21vw, 38svh), 210px) !important;
+    --rpg-field-min: 64px !important;
   }
   .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-hand-dock {
     width: min(290px, 29vw) !important;
