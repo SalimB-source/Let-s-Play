@@ -117,3 +117,12 @@ test('le rail Structure/Site suit les piles à gauche et libère le centre du pl
   assert.match(bloc, /--rpg-field-card: clamp\\(132px, min\\(21vw, 38svh\\), 210px\\)/);
   assert.match(bloc, /--rpg-field-min: 64px/);
 });
+
+
+test('les repères des créatures posées sont réduits sur mobile paysage, sans toucher à la main', () => {
+  const bloc = css.slice(css.lastIndexOf('/* Proportions des repères sur les grandes créatures posées'));
+  assert.match(bloc, /\.card-row \.rpg-card--img > \* \{[\s\S]*?--rpg-plaque-taille: clamp\(18px, 17cqw, 34px\)/);
+  assert.match(bloc, /\.card-row \.rpg-card__foot > :is\(\.rpg-card__stat--atk, \.rpg-card__pt\)[\s\S]*?min-width: 0 !important/);
+  assert.match(bloc, /\.card-row \.rpg-card__foot \.rpg-stat-icon[\s\S]*?\.62em !important/);
+  assert.match(bloc, /\.card-row \.rpg-sort-sceau > \.rpg-sort-sigil[\s\S]*?40% !important/);
+});
