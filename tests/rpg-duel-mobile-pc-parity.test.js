@@ -107,3 +107,12 @@ test('la main paysage est réduite et le centre garde des cartes de créatures l
   assert.match(bloc, /--rpg-field-card: clamp\(92px, min\(15vw, 26svh\), 170px\)/);
   assert.match(bloc, /width: min\(310px, 31vw\) !important/);
 });
+
+test('le rail Structure/Site suit les piles à gauche et libère le centre du plateau', () => {
+  const bloc = css.slice(css.lastIndexOf('/* Implantation finale mobile paysage'));
+  assert.match(bloc, /left: clamp\(350px, 29vw, 410px\) !important/);
+  assert.match(bloc, /transform: none !important/);
+  assert.match(bloc, /grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(bloc, /--rpg-main-largeur: clamp\(42px, min\(3\.7vw, 8svh\), 52px\)/);
+  assert.match(bloc, /--rpg-field-card: clamp\(108px, min\(17vw, 30svh\), 180px\)/);
+});
