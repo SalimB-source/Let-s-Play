@@ -687,3 +687,31 @@
     --rpg-field-min: 72px !important;
   }
 }
+
+
+/* Correction mobile paysage : cartes réellement plus larges et scène plein écran.
+   La largeur est redéfinie sur .card-row elle-même, car cette règle porte
+   sa propre variable de grille et ne reçoit pas celle du parent.
+   La coque reprend le viewport complet : les insets Android ne doivent pas
+   réserver une bande noire sous le plateau. */
+@media (orientation: landscape) and (pointer: coarse) {
+  .rpg-battle[data-scene="duel"].rpg-battle--touch {
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table {
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .card-row {
+    --essai-colonne: clamp(150px, min(16vw, 29svh), 180px) !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-row > :is(.rpg-card, .rpg-card-stack, .rpg-card-prison) {
+    width: min(100%, var(--rpg-field-card, 180px)) !important;
+    max-width: none !important;
+  }
+}
