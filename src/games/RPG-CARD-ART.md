@@ -2236,3 +2236,7 @@ plaies glacées et yeux bleus lumineux, sur le même champ de ruines. Ce plein a
 vertical 4:5 est optimisé en JPEG 768 × 960 ; révision de cache
 `chien-zombie-poison-v1`. La créature est un jeton 1/1 avec Poison, créé par le
 Chevalier-chien à son arrivée ou par son effet activé.
+
+### Vieille tortue des salines
+
+`vieille-tortue-des-salines.jpg` montre une vieille tortue humanoïde, chevalier calme et vigilant, devant un ancien passage des salines. Son carapace ivoire est incrustée de sel et de cristaux bleu pâle ; elle porte un bouclier rond et une hache, tandis que les montagnes de sel et la lumière de fin de journée cadrent sa silhouette. Plein art vertical optimisé en JPEG 768 × 960 ; révision de cache `vieille-tortue-sagesse-sel-v1`. La Cuirasse de sel reste une carte d’équipement distincte et n’est pas attachée automatiquement.

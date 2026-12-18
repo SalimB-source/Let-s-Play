@@ -113,6 +113,18 @@ export const RPG_PORTEURS_EQUIPEMENTS = [
     equipementInspiration: 'cuirasse-de-sel',
   },
   {
+    id: 'vieille-tortue-des-salines', name: 'Vieille tortue des salines', element: 'sable',
+    colors: ['sable', 'neige'], colorCost: { sable: 1, neige: 1 },
+    cost: 2, atk: 0, def: 3, rarity: 'inhabituelle',
+    typeLine: 'Créature — Tortue · Chevalier',
+    defenseur: true, reductionDegatsDistance: 1,
+    activation: { nom: 'Mémoire des salines', cible: 'aucune',
+      effet: { type: 'gain-or', amount: 1, pioche: 1 } },
+    text: 'Défenseur. Chaque coup d’une créature À distance lui inflige 1 dégât de moins. Effet activé — Mémoire des salines : gagnez une pièce d’or et piochez une carte. Recharge pendant deux tours de son camp.',
+    flavor: 'Elle se souvient de chaque piste et du prix de chaque jarre.',
+    equipementInspiration: 'cuirasse-de-sel',
+  },
+  {
     id: 'lion-des-salines', name: 'Lion des salines', element: 'sable',
     cost: 5, atk: 5, def: 4, rarity: 'commune', typeLine: 'Créature — Lion · Gardien',
     defenseur: true, text: 'Défenseur.',

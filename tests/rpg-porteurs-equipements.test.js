@@ -26,17 +26,17 @@ function dimensionsJpeg(image) {
   throw new Error('Dimensions JPEG introuvables');
 }
 
-test('dix-neuf porteurs distincts, cinq éléments, sans réutiliser les illustrations des équipements', () => {
-  assert.equal(RPG_PORTEURS_EQUIPEMENTS.length, 19);
-  assert.equal(new Set(RPG_PORTEURS_EQUIPEMENTS.map(c => c.id)).size, 19);
+test('vingt porteurs distincts, cinq éléments, sans réutiliser les illustrations des équipements', () => {
+  assert.equal(RPG_PORTEURS_EQUIPEMENTS.length, 20);
+  assert.equal(new Set(RPG_PORTEURS_EQUIPEMENTS.map(c => c.id)).size, 20);
   assert.equal(new Set(RPG_PORTEURS_EQUIPEMENTS.map(c => c.element)).size, 5);
-  assert.equal(new Set(RPG_PORTEURS_EQUIPEMENTS.map(c => empreinte(art(c.id)))).size, 19);
+  assert.equal(new Set(RPG_PORTEURS_EQUIPEMENTS.map(c => empreinte(art(c.id)))).size, 20);
 });
 
-test('les six Chevaliers de sel sont hybrides Sable-Neige et réduisent les tirs', () => {
+test('les sept Chevaliers de sel sont hybrides Sable-Neige et réduisent les tirs', () => {
   const chevaliers = RPG_PORTEURS_EQUIPEMENTS.filter(c => c.typeLine?.includes('Chevalier')
     && (c.equipementInspiration === 'cuirasse-de-sel' || c.id === 'chevalier-serpent-des-salines'));
-  assert.equal(chevaliers.length, 6);
+  assert.equal(chevaliers.length, 7);
   for (const chevalier of chevaliers) {
     assert.deepEqual(cardColors(chevalier), ['sable', 'neige'], chevalier.id);
     assert.deepEqual(chevalier.colorCost, { sable: 1, neige: 1 }, chevalier.id);
@@ -79,6 +79,7 @@ for (const brut of RPG_PORTEURS_EQUIPEMENTS) {
       'hibou-archer-des-ramures': 'hibou-archer-sel-v2',
       'chevalier-dragon-des-salines': 'chevalier-dragon-ailes-sang-v2',
       'chevalier-chien-des-salines': 'chevalier-chien-meute-zombie-v1',
+      'vieille-tortue-des-salines': 'vieille-tortue-sagesse-sel-v1',
       'orc-des-cendres': 'orc-hache-combat-v3',
     })[c.id] ?? 'porteurs-creatures-v1';
     assert.equal(cardArt(c.id), `/cards/${c.id}.jpg?v=${revision}`);
@@ -86,7 +87,9 @@ for (const brut of RPG_PORTEURS_EQUIPEMENTS) {
     assert.deepEqual(dimensionsJpeg(image), [768, 960]);
     assert.ok(image.length < 260 * 1024);
     assert.notEqual(empreinte(image), empreinte(art(c.equipementInspiration)));
-    assert.ok(c.cost > 0 && c.atk > 0 && c.def > 0);
+    assert.ok(c.cost > 0 && c.atk >= 0 && c.def > 0);
+    if (c.id === 'vieille-tortue-des-salines') assert.equal(c.atk, 0);
+    else assert.ok(c.atk > 0);
     assert.ok(!c.blocage && !c.ascension && !c.jeton);
     if (c.id === 'chevalier-chien-des-salines') {
       assert.deepEqual(c.arrivee, { type: 'jetons', jeton: 'chien-zombie-des-salines', nombre: 2, prioriteGaucheDroite: true });
@@ -121,6 +124,16 @@ test('la lionne garde son profil 4/4 et gagne Rapidité', () => {
   const c = cardById('lionne-des-pistes-royales');
   assert.deepEqual([c.cost, c.atk, c.def, c.butin, Boolean(c.rapidite)], [5, 4, 4, true, true]);
   assert.match(cardArt(c.id), /\?v=lionne-course-v2$/);
+});
+
+test('la Vieille tortue est le Chevalier de sel 0/3 au moteur de pioche et d’or', () => {
+  const c = cardById('vieille-tortue-des-salines');
+  assert.deepEqual([c.name, c.cost, c.atk, c.def, c.rarity, c.defenseur, c.typeLine],
+    ['Vieille tortue des salines', 2, 0, 3, 'inhabituelle', true, 'Créature — Tortue · Chevalier']);
+  assert.deepEqual(cardColors(c), ['sable', 'neige']);
+  assert.deepEqual(c.colorCost, { sable: 1, neige: 1 });
+  assert.deepEqual(c.activation.effet, { type: 'gain-or', amount: 1, pioche: 1 });
+  assert.equal(c.equipementInspiration, 'cuirasse-de-sel');
 });
 
 test('l’ours est un guerrier Neige à Fauchage, distinct du loup', () => {

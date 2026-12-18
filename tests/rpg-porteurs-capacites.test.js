@@ -12,7 +12,7 @@ import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { rpgMobaCartePourApercu, rpgMobaNotesCarte } from '../src/games/rpgMobaPresentation.js';
 import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgActiverCapacite, rpgCiblesActivationLegales,
   rpgPeutActiverCapacite, rpgActiverEffetReponse, rpgAttaquerCreature, rpgLancerAttaque,
-  rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi, rpgReglerHasard, rpgFinDeTour,
+  rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi, rpgResoudreEffetCreatureEnAttente, rpgReglerHasard, rpgFinDeTour,
   rpgReprendreActivationApresFlash } from '../src/games/rpgDuel.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaJouerArme, rpgMobaActiverCapacite,
   rpgMobaTerminerTour, rpgMobaPasserFinDeTour, rpgMobaChoixActivation, rpgMobaResoudreRecherche,
@@ -23,6 +23,7 @@ const CHACAL = 'chacal-de-la-garde-d-amayas', LOUP = 'loup-briseur-de-banquise',
 const LION = 'lion-des-salines', SCARABEE = 'scarabee-cuirasse-de-sel', FAUCON = 'faucon-cuirasse-de-sel', CHAT = 'chevalier-chat-cuirasse-de-sel';
 const SERPENT = 'chevalier-serpent-des-salines', HIBOU = 'hibou-archer-des-ramures', DRAGON = 'chevalier-dragon-des-salines';
 const CHEVALIER_CHIEN = 'chevalier-chien-des-salines', CHIEN_ZOMBIE = 'chien-zombie-des-salines';
+const TORTUE = 'vieille-tortue-des-salines';
 const autre = c => c === 'joueur' ? 'sorcier' : 'joueur';
 function partie(mode, side = 'joueur') {
   const d = (mode === 'Conquête' ? rpgMobaNouveauDuel : rpgNouveauDuel)({ joueurDeck: [], sorcierDeck: [], pvp: true,
@@ -94,6 +95,36 @@ test('profils demandés et textes activés complets', () => {
   assert.match(texteEffetActivation(chacal.activation.effet), /égaux à son attaque.*À distance/);
   assert.match(texteEffetActivation(loup.activation.effet), /arme.*4 dégâts/);
   assert.match(texteEffetActivation(reptile.activation.effet), /2 PV.*perd Défenseur pendant son prochain tour.*fin de ce tour/i);
+});
+
+test('la Vieille tortue pioche et fait gagner de l’or, en Duel et en Conquête pour les deux camps', () => {
+  const c = cardById(TORTUE);
+  assert.equal(c.defenseur, true);
+  assert.deepEqual([c.cost, c.atk, c.def], [2, 0, 3]);
+  assert.deepEqual(c.activation.effet, { type: 'gain-or', amount: 1, pioche: 1 });
+  assert.match(texteActivation(c), /gagnez une pièce d’or et piochez une carte/i);
+  assert.ok(CARTES_COMBAT_AUDITEES.has(TORTUE));
+
+  for (const mode of ['Duel', 'Conquête']) for (const side of ['joueur', 'sorcier']) {
+    const d = partie(mode, side);
+    const tortue = poser(d, side, TORTUE);
+    pret(tortue);
+    assert.ok(rpgPeutActiverCapacite(d, side, tortue.id));
+    if (d.moba) assert.deepEqual(rpgMobaChoixActivation(d, side, tortue.id), [{ cibleId: null }]);
+    const orAvant = d[side].or, orAdverse = d[autre(side)].or;
+    const mainAvant = d[side].main.length, deckAvant = d[side].deck.length;
+    const resultat = activer(d, mode, side, tortue);
+    assert.ok(resultat.ok, JSON.stringify(resultat));
+    if (resultat.effetEnAttente) {
+      const resolution = rpgResoudreEffetCreatureEnAttente(d, autre(side));
+      assert.ok(resolution.ok, JSON.stringify(resolution));
+    }
+    assert.equal(d[side].or, orAvant + 1);
+    assert.equal(d[autre(side)].or, orAdverse);
+    assert.equal(d[side].main.length, mainAvant + 1);
+    assert.equal(d[side].deck.length, deckAvant - 1);
+    assert.equal(rpgPeutActiverCapacite(d, side, tortue.id), false, 'l’activation entre en recharge');
+  }
 });
 
 test('le Chevalier-chien et son jeton ont leur profil, texte, audit et score IA', () => {
