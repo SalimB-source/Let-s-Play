@@ -702,3 +702,21 @@
     max-width: var(--essai-colonne) !important;
   }
 }
+
+
+/* Plein écran mobile paysage : la scène utilise tout le viewport visible.
+   Annule les insets réservés aux barres système sur la coque et son plateau. */
+@media (orientation: landscape) and (pointer: coarse) {
+  .rpg-battle[data-scene="duel"].rpg-battle--touch {
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table {
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
+}
