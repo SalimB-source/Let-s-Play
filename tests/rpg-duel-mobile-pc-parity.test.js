@@ -126,3 +126,11 @@ test('les repères des créatures posées sont réduits sur mobile paysage, sans
   assert.match(bloc, /\.card-row \.rpg-card__foot \.rpg-stat-icon[\s\S]*?\.62em !important/);
   assert.match(bloc, /\.card-row \.rpg-sort-sceau > \.rpg-sort-sigil[\s\S]*?40% !important/);
 });
+
+
+test('les cartes posées occupent des cases nettement plus grandes en paysage tactile', () => {
+  const bloc = css.slice(css.lastIndexOf('/* Agrandissement réel des cases du champ'));
+  assert.match(bloc, /--essai-colonne: clamp\(132px, min\(15vw, 27svh\), 176px\) !important/);
+  assert.match(bloc, /--rpg-field-card: clamp\(132px, min\(15vw, 27svh\), 176px\) !important/);
+  assert.match(bloc, /--rpg-field-min: 72px !important/);
+});
