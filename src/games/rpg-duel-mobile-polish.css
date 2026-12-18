@@ -720,3 +720,20 @@
     height: 100% !important;
   }
 }
+
+
+/* Bande de combat mobile : exploiter la hauteur vraiment disponible.
+   Quand le sélecteur du plateau à deux rangées ne publie pas sa mesure,
+   le fallback de 120 px réduisait chaque carte à environ 35–40 px.
+   Recalculer la bande depuis la hauteur disponible, sans dépasser 32svh. */
+@media (orientation: landscape) and (pointer: coarse) {
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table {
+    --rpg-board-band: max(
+      120px,
+      min(
+        calc((100svh - var(--rpg-touch-hand) - var(--rpg-avatar-nav) - 24px) / 2),
+        32svh
+      )
+    ) !important;
+  }
+}
