@@ -583,3 +583,53 @@
     width: min(310px, 31vw) !important;
   }
 }
+
+
+/* Implantation finale mobile paysage : rail après cimetière/deck,
+   centre du plateau dégagé pour les cartes jouées. */
+@media (orientation: landscape) and (pointer: coarse) {
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-sites-lateraux {
+    left: clamp(350px, 29vw, 410px) !important;
+    right: auto !important;
+    width: 82px !important;
+    max-width: 82px !important;
+    transform: none !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-content: start !important;
+    gap: 5px !important;
+    z-index: 20 !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-sites-lateraux--ennemi {
+    top: 8% !important;
+    bottom: auto !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-sites-lateraux--joueur {
+    top: auto !important;
+    bottom: 8% !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__slot {
+    gap: 2px !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__label {
+    font-size: 5px !important;
+    line-height: 1 !important;
+    min-height: 9px !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__empty {
+    min-height: 30px !important;
+    aspect-ratio: .82 !important;
+  }
+
+  /* Main plus petite pour libérer la zone de jeu. */
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table {
+    --rpg-main-largeur: clamp(42px, min(3.7vw, 8svh), 52px) !important;
+    --rpg-hand-card-mobile: var(--rpg-main-largeur) !important;
+    --rpg-touch-hand: calc(var(--rpg-main-largeur) * 1.25 + 12px + env(safe-area-inset-bottom, 0px)) !important;
+    --rpg-field-card: clamp(108px, min(17vw, 30svh), 180px) !important;
+    --rpg-field-min: 52px !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-hand-dock {
+    width: min(290px, 29vw) !important;
+  }
+}
