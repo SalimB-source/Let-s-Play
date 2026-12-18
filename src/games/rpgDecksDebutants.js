@@ -32,15 +32,16 @@ export const RPG_DECKS_DEBUTANTS = Object.freeze([
       'mine-des-deniers-givres', 'verglas', 'appel-des-marees',
       'eau-de-la-source', 'courant-de-retour',
     ]),
-  deck('sable', 'Gardiens des pistes', ['sable', 'braise'], 'girafe-cuirasse-de-sel',
-    'Aksil protège vos tireurs ; le Lion, la Girafe et le Scarabée tiennent le front sous leurs cuirasses de sel, tandis que le Faucon, le Chevalier chat et le Chacal ouvrent les voies.', [
-      'chevalier-chat-cuirasse-de-sel', 'chien-du-guet', 'guetteur-du-beffroi',
-      'lion-des-salines', 'gardienne-des-portes-de-sable', 'chevalier-reptile-du-sel',
+  deck('sable', 'Gardiens des pistes', ['sable', 'neige'], 'girafe-cuirasse-de-sel',
+    'Les six Chevaliers de sel — Reptile, Serpent, Dragon, Girafe, Chat et Chien — tiennent le rempart de sable et de glace ; le Lion, le Scarabée, la Lionne, le Faucon et le Chacal défendent les pistes.', [
+      'chevalier-chat-cuirasse-de-sel', 'guetteur-du-beffroi',
+      'chevalier-dragon-des-salines', 'chevalier-reptile-du-sel', 'chevalier-serpent-des-salines',
       'scarabee-cuirasse-de-sel', 'chacal-de-la-garde-d-amayas', 'aksil-le-rempart-des-ergs',
-      'faucon-cuirasse-de-sel', 'girafe-cuirasse-de-sel', 'lionne-des-pistes-royales',
+      'faucon-cuirasse-de-sel', 'girafe-cuirasse-de-sel', 'lion-des-salines',
+      'chevalier-chien-des-salines', 'lionne-des-pistes-royales',
       'jitte-d-amayas', 'takouba-de-tin-hinan', 'echoppe-des-dinars',
-      'atelier-des-deniers-ardents', 'vent-rouge', 'feux-de-kitsune',
-      'rapport-du-greffier', 'tempete-de-sable',
+      'mine-des-deniers-givres', 'mur-de-boucliers', 'festin-des-vaillants',
+      'tempete-de-sable',
     ]),
   deck('neige', 'Premier hiver', ['neige', 'tenebres'], 'dragon-du-givre',
     'Vikings et soins protègent l’évolution de Haldor ; le Tribut des Ténèbres soutient le front avant l’arrivée de l’Ours du tonnerre et du dragon.', [
@@ -53,11 +54,11 @@ export const RPG_DECKS_DEBUTANTS = Object.freeze([
       'mur-de-boucliers', 'festin-des-vaillants',
     ]),
   deck('tenebres', 'Veilleurs du seuil', ['tenebres', 'eau'], 'dragon-de-la-malediction',
-    'Les Guetteurs infiltrent les voies pendant qu’Ounès devient le Berger des âmes ; au niveau 3, il peut exiler toute créature adverse de coût 5 ou plus.', [
+    'Les Guetteurs infiltrent les voies tandis que le Hibou archer frappe depuis les airs ; Ounès devient le Berger des âmes et peut, au niveau 3, exiler toute créature adverse de coût 5 ou plus.', [
       'garde-du-voile', 'guetteuse-des-marees', 'chacal-du-seuil',
       'porteur-de-la-plume', 'pretre-de-la-bouche', 'guetteur-corbeau',
       'veuve-des-urnes', 'gardien-des-sept-sceaux', 'dragon-de-la-malediction',
-      'ounes-le-berger-des-ames', 'momie-de-lin', 'ibis-des-comptes',
+      'ounes-le-berger-des-ames', 'momie-de-lin', 'hibou-archer-des-ramures',
       'khopesh-d-or', 'baton-des-citernes', 'tribut-des-cryptes',
       'comptoir-des-marees', 'retour-des-ensevelis', 'nom-efface',
       'offrande-de-lin', 'effacement-des-faibles',

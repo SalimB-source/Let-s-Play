@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RPG_DECKS_THEMATIQUES } from '../src/games/rpgDecksThematiques.js';
+import { RPG_DECKS_DEBUTANTS } from '../src/games/rpgDecksDebutants.js';
 import { RPG_DECKS, RPG_DECKS_ARCHETYPES, RPG_DECKS_PRECONSTRUITS, RPG_DUEL_CARDS, rpgValiderDeck, cardById, cardColors, cardCopyLimit } from '../src/games/rpgCards.js';
 import { RPG_MANA_ESSAI_DECKS, validerDeckManaEssai } from '../src/games/rpgManaEssai.js';
 import { MOBA_DECKS, rpgMobaCreerPartie, rpgMobaValiderDeck } from '../src/games/rpgMobaLocal.js';
@@ -35,6 +36,22 @@ test('un catalogue commun : douze listes bicolores complètes et jouables dans l
   }
 });
 
+test('le Chevalier-chien rejoint les decks Sable débutant et thématique, légaux dans les trois moteurs', () => {
+  const id = 'chevalier-chien-des-salines';
+  const decks = [
+    RPG_DECKS_DEBUTANTS.find((deck) => deck.id === 'preconstruit-depart-sable'),
+    RPG_DECKS_THEMATIQUES.find((deck) => deck.id === 'sable'),
+  ];
+  assert.ok(decks.every(Boolean));
+  for (const deck of decks) {
+    assert.ok(deck.cardIds.includes(id), `${deck.id} inclut le Chevalier-chien`);
+    assert.deepEqual(cardColors(cardById(id)), ['sable', 'neige']);
+    assert.equal(rpgValiderDeck(deck.cardIds).ok, true, `${deck.id} est légal en Duel`);
+    assert.deepEqual(rpgMobaValiderDeck(deck), { ok: true }, `${deck.id} est légal en Conquête`);
+    assert.deepEqual(validerDeckManaEssai(deck), { ok: true }, `${deck.id} est légal en Mana Essai`);
+  }
+});
+
 test('les préconstruits et leçons restent communs ; la campagne reçoit ses renforts séparément', () => {
   const listes = new Set(RPG_DECKS_THEMATIQUES.map((deck) => signature(deck.cardIds)));
   assert.equal(RPG_DECKS_ARCHETYPES.length, 8);
@@ -63,11 +80,11 @@ test('les préconstruits et leçons restent communs ; la campagne reçoit ses re
 
 test('chaque site du catalogue est réparti dans des decks compatibles et jouables', () => {
   const attendus = [...RPG_SITES_LEGENDAIRES.map(({ id }) => id), 'source-de-bimini', 'le-tresor-de-lima'];
-  assert.equal(attendus.length, 12);
-  assert.deepEqual(RPG_DUEL_CARDS.filter((carte) => carte.kind === 'site').map(({ id }) => id).sort(), [...attendus].sort());
+  assert.equal(attendus.length, 16);
+  assert.deepEqual(RPG_DUEL_CARDS.filter((carte) => carte.kind === 'site' && !carte.structure).map(({ id }) => id).sort(), [...attendus].sort());
   const repartis = new Set();
   for (const deck of RPG_DECKS_THEMATIQUES) {
-    const sites = deck.cardIds.filter((id) => cardById(id)?.kind === 'site');
+    const sites = deck.cardIds.filter((id) => cardById(id)?.kind === 'site' && !cardById(id)?.structure);
     assert.equal(sites.length, 2, deck.id);
     for (const id of sites) {
       repartis.add(id);

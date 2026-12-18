@@ -2116,8 +2116,16 @@ function scoreCarte(duel, cote, carte, profil, rng, ciblesCondamnees = null) {
     }
     if (arrivee.type === 'jetons') {
       // Chaque créature-jeton est un corps de plus sur la table, pour l'attaque
-      // suivante comme pour le blocage ; chaque jeton apporte sa propre pression.
-      score += (Math.max(0, Math.floor(Number(arrivee.nombre) || 1))) * 2;
+      // suivante comme pour le blocage ; ses chiffres et mots-clés comptent.
+      const modele = cardById(arrivee.jeton);
+      const nombre = arrivee.remplirChamp
+        ? Math.max(0, champMax(duel) - camp.creatures.length)
+        : Math.max(0, Math.floor(Number(arrivee.nombre) || 1));
+      const valeur = modele
+        ? Math.max(0, Number(modele.atk) || 0) * 1.3 + Math.max(0, Number(modele.def) || 0)
+          + (modele.poison ? 0.8 : 0) + (modele.rapidite ? 0.5 : 0)
+        : 2;
+      score += nombre * valeur;
       // Une bannière derrière les jetons les grandit à chaque attaque : le
       // Daimyō et son Samouraï se renforcent l'un l'autre.
       if (carte.banniere) score += 2;
@@ -2916,6 +2924,9 @@ function activationSansCibleVaut(duel, cote, entite, effet) {
   const adv = autre(cote);
   const montant = Math.max(0, Number(effet.amount) || 0);
   const allies = duel[cote].creatures;
+  const alliesSoignables = allies.filter((allie) => !allie.brulure
+    && (!effet.exclutSites || cardById(allie.carteId)?.kind !== 'site')
+    && (!effet.frontSeulement || duel.moba || !duel.lignes || ligneDe(allie) === 'front'));
   switch (effet.type) {
     case 'etourdissement':
       return Boolean(effet.zoneAttaqueSource) && duel[adv].creatures.some(cible => cardById(cible.carteId)?.kind !== 'site' && !cible.distance
@@ -2925,6 +2936,13 @@ function activationSansCibleVaut(duel, cote, entite, effet) {
         && !moteur.rpgEstProtegeeDesSorts(cible, cardColors(cardById(entite.carteId)), 'effet-creature'));
     case 'gain-or':
       return montant > 0;
+    case 'jetons': {
+      const modele = cardById(effet.jeton);
+      if (!modele) return false;
+      const places = casesLibresPour(duel[cote], modele, champMax(duel)).length;
+      const nombre = effet.remplirChamp ? places : Math.max(0, Math.floor(Number(effet.nombre) || 1));
+      return Math.min(places, nombre) > 0;
+    }
     case 'renfort-ascension':
       return planRenfortAscension(duel[cote], effet).length > 0;
     case 'renfort-choisi':
@@ -2947,8 +2965,10 @@ function activationSansCibleVaut(duel, cote, entite, effet) {
       return duel[cote].pvMax - duel[cote].pv >= montant;
     case 'soin-tout':
     case 'soin-creatures':
-      if (effet.cibleSoi) return !entite.brulure && pvManquants(entite) > 0;
-      return allies.reduce((total, allie) => total + pvManquants(allie), 0)
+      if (effet.cibleSoi) return (!entite.brulure && pvManquants(entite) > 0 && montant > 0)
+        || Boolean(effet.fauchageProchainTour || effet.envolProchainTour
+          || effet.volDeVieProchainTour || Number(effet.bonusDefProchainTour) > 0);
+      return alliesSoignables.reduce((total, allie) => total + pvManquants(allie), 0)
         + (effet.etJoueur ? Math.min(effet.etJoueur, Math.max(0, duel[cote].pvMax - duel[cote].pv)) : 0) >= montant;
     case 'buff-allies-tour':
       // Le renfort du camp se paie d'une attaque : il faut du monde à grandir.
@@ -2964,6 +2984,18 @@ function activationSansCibleVaut(duel, cote, entite, effet) {
     case 'defaussePaquet':
       return duel[adv].deck.length > 0;
     case 'degats': {
+      if (effet.cible === 'toutes-creatures') {
+        const couleurs = cardColors(cardById(entite.carteId));
+        const chanceEtourdissement = Math.min(1, Math.max(0, Number(effet.etourdissementChance) || 0));
+        const camps = effet.inclutAllies ? [cote, adv] : [adv];
+        return camps.some((camp) => duel[camp].creatures.some((cible) => Number(cible.pv) > 0
+          && (!effet.exclutSites || cardById(cible.carteId)?.kind !== 'site')
+          && (!effet.frontSeulement || duel.moba || !duel.lignes || ligneDe(cible) === 'front')
+          && !moteur.rpgEstProtegee(cible, couleurs)
+          && !moteur.rpgEstProtegeeDesSorts(cible, couleurs, 'effet-creature')
+          && !cible.bouclier && !cible.bouclierLumiere
+          && (montant > 0 || chanceEtourdissement > 0)));
+      }
       if (effet.zoneAttaqueSource) return duel[adv].creatures.some(cible => cardById(cible.carteId)?.kind !== 'site' && !cible.distance
         && !cardById(cible.carteId)?.structure
         && cibleDegatsActivationAccessible(duel, cote, entite, adv, cible, effet)

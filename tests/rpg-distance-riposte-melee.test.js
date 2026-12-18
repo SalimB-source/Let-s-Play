@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgBlesserCreature, rpgReglerHasard, rpgAttaquerCreature, rpgLancerAttaque } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgBlesserCreature, rpgReglerHasard, rpgAttaquerCreature, rpgLancerAttaque, rpgReductionDegatsDistance } from '../src/games/rpgDuel.js';
 import { rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique, scoreFrappeIndividuelle } from '../src/games/rpgCombatIndividuelClassique.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaJouerArme, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
@@ -10,7 +10,7 @@ import { rpgMobaChoisirAttaqueIndividuelleIA } from '../src/games/rpgMobaAI.js';
 const autre = side => side === 'joueur' ? 'sorcier' : 'joueur';
 function scene(mode, side, ciblee = false, cibleCarteId = 'chien-du-guet') {
   const moba = mode === 'Conquête';
-  const d = (moba ? rpgMobaNouveauDuel : rpgNouveauDuel)({ joueurDeck: [], sorcierDeck: [], joueurCouleurs: ['sable'], sorcierCouleurs: ['sable'], modeMana: 'essai', lignes: !moba, pvp: mode === 'PvP', rng: () => .99 });
+  const d = (moba ? rpgMobaNouveauDuel : rpgNouveauDuel)({ joueurDeck: [], sorcierDeck: [], joueurCouleurs: ['sable', 'neige'], sorcierCouleurs: ['sable', 'neige'], modeMana: 'essai', lignes: !moba, pvp: mode === 'PvP', rng: () => .99 });
   Object.assign(d, { numeroTour: 10, premierTour: false, manaEssaiDemarre: true, phase: 'principale', mulliganFait: { joueur: true, sorcier: true } });
   for (const c of ['joueur', 'sorcier']) Object.assign(d[c], { main: [], or: 100, manaChoixEnAttente: null });
   const poser = (camp, carteId = 'chien-du-guet') => {
@@ -206,6 +206,19 @@ test('la réduction ne vient pas de la seule inspiration du Lion', () => {
   s.jouer();
   assert.equal(s.c.pv, 5, 'le Lion sans Cuirasse réellement équipée reçoit les 3 dégâts');
   assert.equal(cardById('lion-des-salines').reductionDegatsDistance, undefined);
+});
+
+test('chaque chevalier de sel réduit de 1 les dégâts des créatures À distance', () => {
+  const ids = ['chevalier-reptile-du-sel', 'chevalier-serpent-des-salines',
+    'girafe-cuirasse-de-sel', 'chevalier-chat-cuirasse-de-sel', 'chevalier-dragon-des-salines'];
+  for (const id of ids) {
+    const cible = { carteId: id, pv: 6, def: 6 };
+    assert.equal(rpgReductionDegatsDistance(cible), 1, id);
+    assert.equal(rpgReductionDegatsDistance({ ...cible, silence: true }), 0, `${id}: Silence neutralise la protection`);
+  }
+  const sceneDragon = scene('Duel', 'joueur', false, 'chevalier-dragon-des-salines');
+  sceneDragon.jouer();
+  assert.equal(sceneDragon.c.pv, 6, 'le tir de 3 inflige 2 dégâts au Chevalier-dragon');
 });
 
 test('la réduction de la Cuirasse ne s’applique ni aux coups de mêlée ni aux capacités', () => {

@@ -1754,6 +1754,22 @@ export const RPG_JETON_CARDS = [
     text: 'Un serpent des citernes appelé par le Bâton : 1/1.',
     flavor: 'Il garde les citernes sans relâche.',
   },
+  {
+    id: 'chien-zombie-des-salines',
+    name: 'Chien zombie des salines',
+    pluriel: 'chiens zombies des salines',
+    element: 'sable',
+    cost: 1,
+    atk: 1,
+    def: 1,
+    rarity: 'commune',
+    kind: 'creature',
+    jeton: true,
+    poison: { degats: 1, tours: 2 },
+    typeLine: 'Créature-jeton — Chien zombie',
+    text: 'Poison — Quand ce Chien blesse une créature, la victime perd 1 PV au début de chacun de ses deux prochains tours. Une nouvelle blessure renouvelle la durée sans cumuler les dégâts.',
+    flavor: 'Le natron a blanchi ses crocs ; le poison, lui, n’a pas séché.',
+  },
 ];
 
 /**

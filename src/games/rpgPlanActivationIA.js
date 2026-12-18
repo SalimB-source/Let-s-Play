@@ -33,6 +33,21 @@ function exploitable(avant, apres) {
     avant[side].main.length === apres[side].main.length && avant[side].deck.length === apres[side].deck.length);
 }
 
+function valeurGainsProchainTour(duel, cote, coup) {
+  const source = duel[cote].creatures.find((entite) => entite.id === coup.entiteId);
+  const effet = rpgCarteEvolution(cardById(source?.carteId), source)?.activation?.effet;
+  if (!source || !effet?.cibleSoi) return 0;
+  let valeur = 0;
+  const autresGainsFuturs = Boolean(effet.fauchageProchainTour || effet.envolProchainTour
+    || effet.volDeVieProchainTour || Number(effet.bonusDefProchainTour) > 0);
+  if (effet.perdDefenseurProchainTour && source.defenseur && autresGainsFuturs) valeur += 1.25;
+  if (effet.fauchageProchainTour && !source.fauchage) valeur += 0.8;
+  if (effet.envolProchainTour && !source.envol) valeur += 1.5;
+  if (effet.volDeVieProchainTour && !source.volDeVie) valeur += 1.25;
+  valeur += Math.min(3, Math.max(0, Number(effet.bonusDefProchainTour) || 0)) * 0.65;
+  return valeur;
+}
+
 function valeur(d, cote) {
   // Juger les conséquences durables des coups, pas un bonus qui disparaîtra
   // sans avoir servi. Les vrais bonus restent actifs pendant les simulations.
@@ -126,7 +141,7 @@ export function planifierActivationIA(duel, cote, candidats, profil) {
         // La réserve reste une préférence stratégique légère, pas une règle
         // de fréquence propre à la carte.
         const reserve = .35;
-        const score = chercher(probe, profondeur, { n: 0 }) - reserve;
+        const score = chercher(probe, profondeur, { n: 0 }) - reserve + valeurGainsProchainTour(duel, cote, coup);
         if (score > maximum + .05) { maximum = score; meilleur = coup; }
       }
       return meilleur;
