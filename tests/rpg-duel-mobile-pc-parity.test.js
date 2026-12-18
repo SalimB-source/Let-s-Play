@@ -143,3 +143,10 @@ test('le duel mobile paysage couvre le viewport sans marge réservée en bas', (
   assert.match(bloc, /height: 100dvh !important/);
   assert.match(bloc, /\.card-table[\s\S]*?height: 100% !important/);
 });
+
+
+test('la bande mobile paysage ne retombe pas sur le fallback de 120 px quand la hauteur permet plus', () => {
+  const bloc = css.slice(css.lastIndexOf('/* Bande de combat mobile'));
+  assert.match(bloc, /--rpg-board-band: max\([\s\S]*?calc\(\(100svh - var\(--rpg-touch-hand\) - var\(--rpg-avatar-nav\) - 24px\) \/ 2\)/);
+  assert.match(bloc, /32svh/);
+});
