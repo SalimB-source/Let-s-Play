@@ -737,3 +737,89 @@
     ) !important;
   }
 }
+
+
+/* Parité de proportions avec le plateau PC en paysage tactile.
+   Les réserves reprennent la colonne verticale PC, les cartes du champ
+   gagnent une largeur lisible et la main garde une taille intermédiaire. */
+@media (orientation: landscape) and (pointer: coarse) {
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table {
+    --rpg-main-largeur: clamp(62px, min(6.3vw, 11svh), 78px) !important;
+    --rpg-hand-card-mobile: var(--rpg-main-largeur) !important;
+    --rpg-touch-hand: calc(var(--rpg-main-largeur) * 1.25 + 14px + env(safe-area-inset-bottom, 0px)) !important;
+    --rpg-field-card: clamp(112px, min(10.8vw, 17.5svh), 132px) !important;
+    --rpg-field-min: 72px !important;
+  }
+
+  /* Même ordre que le PC : Structure au-dessus de Site légendaire. */
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-sites-lateraux {
+    left: clamp(310px, 23.5vw, 360px) !important;
+    right: auto !important;
+    width: 78px !important;
+    max-width: 78px !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    align-content: start !important;
+    gap: clamp(12px, 2.2vh, 18px) !important;
+    transform: none !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-sites-lateraux--ennemi {
+    top: 8% !important;
+    bottom: auto !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-sites-lateraux--joueur {
+    top: auto !important;
+    bottom: 8% !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__label {
+    min-height: 12px !important;
+    font-size: 6px !important;
+    line-height: 1.05 !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__empty {
+    min-height: 78px !important;
+    aspect-ratio: .72 !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__slot > .rpg-card--site {
+    width: 100% !important;
+    min-height: 0 !important;
+    aspect-ratio: .72 !important;
+  }
+
+  /* Les rangées restent dans leur bande, sans réduire les cartes à 72 %. */
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .card-row[data-lignes="true"] {
+    --rpg-lignes-gap: clamp(4px, calc(1.2vh), 9px) !important;
+    --essai-colonne: clamp(72px,
+      min(calc(var(--rpg-field-card) * .92),
+        calc((var(--rpg-board-band, 120px) - var(--rpg-lignes-gap) - 12px) / 1.9)),
+      var(--rpg-field-card)) !important;
+    grid-template-rows: repeat(2, min-content) !important;
+    row-gap: var(--rpg-lignes-gap) !important;
+    min-height: calc(var(--essai-colonne) * 2.5 + var(--rpg-lignes-gap)) !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-row[data-lignes="true"] > :is(.rpg-card, .rpg-card-stack, .rpg-card-prison) {
+    width: min(100%, var(--essai-colonne)) !important;
+    max-width: var(--essai-colonne) !important;
+  }
+
+  /* Les badges et statistiques restent secondaires face à l'illustration. */
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-row .rpg-card-element-badge.is-plaque,
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-row .rpg-mana-cost.is-plaque,
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-row .rpg-sort-sceau {
+    width: clamp(17px, 1.55vw, 24px) !important;
+    height: clamp(17px, 1.55vw, 24px) !important;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-row .rpg-card__foot > :is(.rpg-card__stat--atk, .rpg-card__pt) {
+    padding: 1px 3px !important;
+    gap: 2px !important;
+    font-size: clamp(9px, .85vw, 12px) !important;
+    line-height: 1.05 !important;
+  }
+
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-hand-dock {
+    left: max(8px, env(safe-area-inset-left, 0px)) !important;
+    right: auto !important;
+    width: min(330px, 33vw) !important;
+    padding: 0 0 env(safe-area-inset-bottom, 0px) !important;
+  }
+}
