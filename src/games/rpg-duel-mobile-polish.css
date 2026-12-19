@@ -846,3 +846,24 @@
     aspect-ratio: .9 !important;
   }
 }
+
+/* Correction du plateau mobile selon la capture réelle :
+   la seconde séparation rejoint le centre et la main adverse se range à gauche. */
+@media (orientation: landscape) and (pointer: coarse) {
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .card-row--equipe::after {
+    translate: 0 -20svh !important;
+  }
+
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-hidden-hand {
+    position: absolute !important;
+    top: max(56px, calc(env(safe-area-inset-top, 0px) + 48px)) !important;
+    bottom: auto !important;
+    left: clamp(250px, 27vw, 420px) !important;
+    right: auto !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
+    justify-content: flex-start !important;
+    transform: none !important;
+    z-index: 12 !important;
+  }
+}
