@@ -150,3 +150,20 @@ test('la bande mobile paysage ne retombe pas sur le fallback de 120 px quand la 
   assert.match(bloc, /--rpg-board-band: max\([\s\S]*?calc\(\(100svh - var\(--rpg-touch-hand\) - var\(--rpg-avatar-nav\) - 24px\) \/ 2\)/);
   assert.match(bloc, /32svh/);
 });
+
+
+test('le layout paysage reprend les proportions PC pour les cartes du champ et la main', () => {
+  const bloc = css.slice(css.lastIndexOf('/* Parité de proportions avec le plateau PC'));
+  assert.match(bloc, /--rpg-main-largeur: clamp\(62px, min\(6\.3vw, 11svh\), 78px\)/);
+  assert.match(bloc, /--rpg-field-card: clamp\(112px, min\(10\.8vw, 17\.5svh\), 132px\)/);
+  assert.match(bloc, /--essai-colonne: clamp\(72px,[\s\S]*?\/ 1\.9\)/);
+  assert.match(bloc, /width: min\(100%, var\(--essai-colonne\)\) !important/);
+});
+
+test('les réserves mobile reprennent la disposition verticale Structure puis Site du PC', () => {
+  const bloc = css.slice(css.lastIndexOf('/* Parité de proportions avec le plateau PC'));
+  assert.match(bloc, /grid-template-columns: minmax\(0, 1fr\) !important/);
+  assert.match(bloc, /rpg-sites-lateraux--ennemi[\s\S]*?top: 8% !important/);
+  assert.match(bloc, /rpg-sites-lateraux--joueur[\s\S]*?bottom: 8% !important/);
+  assert.match(bloc, /min-height: 78px !important/);
+});
