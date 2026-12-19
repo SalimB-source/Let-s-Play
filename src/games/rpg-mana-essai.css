@@ -1102,6 +1102,14 @@
      chevauchement entre les faces. */
   grid-row: auto;
   width: min(100%, var(--essai-colonne));
+  /* rpg-mobile.css centre les anciennes rangées flex par des marges auto sur
+     leur première et dernière carte. Ici ces marges pinçaient la dernière
+     carte au bord de son empreinte de six pistes au lieu de la centrer sur sa
+     case. La grille des deux lignes possède déjà son propre centrage. */
+  margin-inline: 0;
+}
+.rpg-battle[data-mode-mana="essai"] .card-row[data-lignes="true"] > .rpg-card-stack__toggle {
+  margin-inline: 0;
 }
 .card-row[data-lignes="true"] > .rpg-card-stack > .rpg-card,
 .card-row[data-lignes="true"] > .rpg-card-prison > .rpg-card {

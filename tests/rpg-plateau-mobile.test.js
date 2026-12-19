@@ -19,6 +19,7 @@ const sansCommentaires = (texte) => texte.replace(/\/\*[\s\S]*?\*\//g, '');
 
 const essai = sansCommentaires(css('rpg-mana-essai.css'));
 const avatars = sansCommentaires(css('rpg-avatars-plateau.css'));
+const portrait = sansCommentaires(css('rpg-portrait.css'));
 
 // ── Les constantes du CSS tactile ───────────────────────────────────────────
 // Chacune vient d'une règle précise ; le test les rejoue en JavaScript pour
@@ -109,4 +110,20 @@ test('les cases restent dans la largeur du champ, même sur le plus petit écran
     assert.ok(largeurRangee <= largeur,
       `${nom} : cinq cases (${largeurRangee.toFixed(0)} px) tiennent dans ${largeur} px`);
   }
+});
+
+test('les emplacements des sites ont un rail dédié en portrait tactile, sans toucher au PC ni au paysage', () => {
+  const debutRail = portrait.indexOf('@media (orientation: portrait) and (pointer: coarse)');
+  assert.notEqual(debutRail, -1, 'un calage distinct du duel tactile en portrait');
+  const rail = portrait.slice(debutRail);
+  assert.match(rail, /grid-template-columns: var\(--rpg-sites-rail\) minmax\(0, 1fr\)/);
+  assert.match(rail, /"sites-ennemi ennemi"[\s\S]*?"sites-joueur equipe"/);
+  assert.match(rail, /\.card-table > \.rpg-sites-lateraux \{[\s\S]*?position: relative;[\s\S]*?grid-column: 1 \/ 2;[\s\S]*?transform: none/);
+  assert.match(rail, /\.rpg-sites-lateraux--ennemi \{\s*grid-area: sites-ennemi/);
+  assert.match(rail, /\.rpg-sites-lateraux--joueur \{\s*grid-area: sites-joueur/);
+  assert.match(rail, /\.card-row--ennemi \{[\s\S]*?top: 0;[\s\S]*?grid-column: 2 \/ 3/);
+  assert.match(rail, /\.card-row--equipe \{[\s\S]*?top: 0;[\s\S]*?grid-column: 2 \/ 3/);
+  assert.match(rail, /100vw - 16px - var\(--rpg-sites-rail\) - var\(--rpg-sites-field-gap\)/);
+  assert.match(rail, /var\(--rpg-portrait-field-band\)[\s\S]*?var\(--rpg-lignes-gap\)/,
+    'les deux rangées rétrécissent sur un téléphone portrait court');
 });

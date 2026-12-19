@@ -165,13 +165,16 @@ test('les cases et les cartes posées reprennent toute la largeur debout', () =>
   // et non par un pourcentage hérité qui rétrécirait cases et cartes à 9 px.
   assert.match(bloc, /--essai-colonne:\s*min\(var\(--rpg-field-card\),\s*calc\(\(100vw - 16px - 4 \* var\(--rpg-field-gap\)\) \/ 5\)\)/);
   assert.match(bloc, /\.card-row\[data-lignes="true"\][\s\S]*?row-gap:\s*var\(--rpg-lignes-gap\)/);
-  assert.match(bloc, /\.card-row\[data-lignes="true"\][\s\S]*?grid-template-columns:\s*repeat\(24,\s*minmax\(0,\s*calc\(var\(--essai-colonne\) \/ 6\)\)\)/,
-    'les cartes gardent la grille visuelle de 24 pas, six par carte sans chevauchement');
+  assert.match(bloc, /\.card-row\[data-lignes="true"\][\s\S]*?grid-template-columns:\s*repeat\(24,\s*minmax\(0,\s*calc\(\(var\(--essai-colonne\) \+ var\(--rpg-lignes-card-gap\)\) \/ 6\)\)\)/,
+    'les cartes gardent la grille visuelle de 24 pas, six par carte avec sa gouttière');
   const grilleVisuelle = bloc.match(/\.rpg-battle\[data-scene="duel"\]\.rpg-battle--touch \.card-row\[data-lignes="true"\],\s*\.rpg-battle\[data-scene="duel"\]\[data-mode-mana="essai"\]\.rpg-battle--touch \.card-row\[data-lignes="true"\]\s*\{([^}]*)\}/)?.[1] ?? '';
   assert.match(grilleVisuelle, /column-gap:\s*0;/,
     'les sous-colonnes des 24 pas ne rajoutent pas 23 gouttières sur mobile');
-  assert.match(bloc, /\.card-row\[data-lignes="true"\] \.rpg-creature-slots[\s\S]*?grid-template-columns:\s*repeat\(4,\s*var\(--essai-colonne\)\)/,
-    'les cibles tactiques restent sur leurs quatre colonnes');
+  const grillePortraitTactile = [...portrait.matchAll(/\.rpg-battle\[class\]\[data-scene="duel"\]\.rpg-battle--touch \.card-table > \.card-row\[data-lignes="true"\]\s*\{([^}]*)\}/g)].at(-1)?.[1] ?? '';
+  assert.match(grillePortraitTactile, /column-gap:\s*0;/,
+    'la gouttière de base du rail tactile ne s’ajoute pas aux 24 pistes de carte');
+  assert.match(bloc, /\.card-row\[data-lignes="true"\] \.rpg-creature-slots[\s\S]*?grid-template-columns:\s*repeat\(4,\s*calc\(var\(--essai-colonne\) \+ var\(--rpg-lignes-card-gap\)\)\)/,
+    'les cibles tactiques restent sur leurs quatre colonnes avec la même gouttière');
   assert.match(bloc, /grid-template-rows:\s*repeat\(2,\s*calc\(var\(--essai-colonne\) \* 1\.25\)\)/);
   assert.match(bloc, /width:\s*min\(100%,\s*var\(--essai-colonne\)\)/,
     'les cartes posées et les cases dessinées partagent la même largeur');
