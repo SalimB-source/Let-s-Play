@@ -753,7 +753,8 @@
 
   /* Même ordre que le PC : Structure au-dessus de Site légendaire. */
   .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-sites-lateraux {
-    left: clamp(310px, 23.5vw, 360px) !important;
+    /* Ancre les réserves dans la continuité des piles, avant le champ central. */
+    left: clamp(210px, 14vw, 230px) !important;
     right: auto !important;
     width: 78px !important;
     max-width: 78px !important;
