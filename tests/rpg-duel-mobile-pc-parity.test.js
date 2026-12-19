@@ -168,3 +168,11 @@ test('les réserves mobile reprennent la disposition verticale Structure puis Si
   assert.match(bloc, /rpg-sites-lateraux--joueur[\s\S]*?bottom: 8% !important/);
   assert.match(bloc, /min-height: 78px !important/);
 });
+
+test('la ligne médiane est recentrée et les cases des réserves sont compactes en paysage tactile', () => {
+  const bloc = css.slice(css.lastIndexOf('/* Ligne de séparation centrée sur le viewport'));
+  assert.match(bloc, /translate: 0 -20svh !important/);
+  assert.match(bloc, /width: 44px !important/);
+  assert.match(bloc, /min-height: 38px !important/);
+  assert.match(bloc, /aspect-ratio: \.9 !important/);
+});
