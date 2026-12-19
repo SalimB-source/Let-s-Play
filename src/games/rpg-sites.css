@@ -185,14 +185,9 @@
    un format vertical proche des piles du cimetière et du deck. */
 @media (orientation: landscape) {
   .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-sites-lateraux {
-    /* Les piles tactiles commencent à 17vw (150–230px) et occupent
-       environ 8vw. Les réserves se calent juste après, sans mordre sur
-       le champ central. Le transform hérité du PC les plaçait trop loin. */
-    left: calc(clamp(150px, 17vw, 230px) + clamp(82px, 8vw, 112px) + 8px);
-    right: auto;
-    transform: none;
-    width: 40px;
-    gap: clamp(3px, .45vh, 6px);
+    left: 390px;
+    width: clamp(50px, 3.7vw, 58px);
+    gap: clamp(5px, .7vh, 8px);
   }
   .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-sites-lateraux--ennemi {
     top: 11%;
