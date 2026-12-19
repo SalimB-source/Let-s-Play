@@ -64,3 +64,106 @@ test('la main paysage reste compacte au coin inférieur gauche et les créatures
   assert.match(finalLayout, /width: clamp\(68px, 8\.2vw, 92px\) !important/);
   assert.match(finalLayout, /justify-content: flex-start !important/);
 });
+
+test('le paysage tactile compacte la main en bas à gauche et agrandit les créatures posées', () => {
+  const bloc = css.slice(css.lastIndexOf('/* Calage mobile paysage : petite main'));
+  assert.match(bloc, /--rpg-main-largeur: clamp\(58px, min\(5\.2vw, 11dvh\), 74px\)/);
+  assert.match(bloc, /\.card-table > \.rpg-hand-dock[\s\S]*?left: max\(8px/);
+  assert.match(bloc, /right: auto !important/);
+  assert.match(bloc, /width: min\(340px, 34vw\) !important/);
+  assert.match(bloc, /\.rpg-hand-dock \.rpg-hand[\s\S]*?display: flex !important/);
+  assert.match(bloc, /grid-template-columns: none !important/);
+  assert.match(bloc, /--rpg-field-card: clamp\(76px, min\(11\.5vw, 20svh\), 150px\)/);
+  assert.match(bloc, /--row-count: 1 !important/);
+  assert.match(bloc, /nth-child\(2 of \.rpg-card, \.rpg-card-stack, \.rpg-card-prison\)/);
+});
+
+test('les réserves Structure et Site sont côte à côte, sans chevaucher les camps', () => {
+  const bloc = css.slice(css.lastIndexOf('/* Calage mobile paysage : petite main'));
+  assert.match(bloc, /\.card-table > \.rpg-sites-lateraux[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(bloc, /rpg-sites-lateraux--ennemi[\s\S]*?top: 3\.5% !important/);
+  assert.match(bloc, /rpg-sites-lateraux--joueur[\s\S]*?bottom: 3\.5% !important/);
+});
+
+test('les emplacements Structure et Site sont compacts sur mobile paysage', () => {
+  const bloc = css.slice(css.lastIndexOf('/* Réserves latérales plus discrètes'));
+  assert.match(bloc, /width: 84px !important/);
+  assert.match(bloc, /min-height: 32px !important/);
+  assert.match(bloc, /font-size: 5px !important/);
+  assert.match(bloc, /aspect-ratio: \.82 !important/);
+});
+
+test('les réserves continuent le rail du cimetière et du deck avant la zone centrale', () => {
+  const bloc = css.slice(css.lastIndexOf('/* Position finale du rail gauche'));
+  assert.match(bloc, /left: calc\(var\(--rpg-touch-left, 220px\) \+ 92px\) !important/);
+  assert.match(bloc, /width: 82px !important/);
+  assert.match(bloc, /transform: none !important/);
+  assert.match(bloc, /grid-template-columns: repeat\(2, minmax\(0, 1fr\)\) !important/);
+});
+
+test('la main paysage est réduite et le centre garde des cartes de créatures lisibles', () => {
+  const bloc = css.slice(css.lastIndexOf('/* Position finale du rail gauche'));
+  assert.match(bloc, /--rpg-main-largeur: clamp\(48px, min\(4\.2vw, 9svh\), 58px\)/);
+  assert.match(bloc, /--rpg-field-card: clamp\(92px, min\(15vw, 26svh\), 170px\)/);
+  assert.match(bloc, /width: min\(310px, 31vw\) !important/);
+});
+
+test('le rail Structure/Site suit les piles à gauche et libère le centre du plateau', () => {
+  const bloc = css.slice(css.lastIndexOf('/* Implantation finale mobile paysage'));
+  assert.match(bloc, /left: clamp\(310px, 25vw, 360px\) !important/);
+  assert.match(bloc, /transform: none !important/);
+  assert.match(bloc, /grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(bloc, /--rpg-main-largeur: clamp\(42px, min\(3\.7vw, 8svh\), 52px\)/);
+  assert.match(bloc, /--rpg-field-card: clamp\\(132px, min\\(21vw, 38svh\\), 210px\\)/);
+  assert.match(bloc, /--rpg-field-min: 64px/);
+});
+
+
+test('les repères des créatures posées sont réduits sur mobile paysage, sans toucher à la main', () => {
+  const bloc = css.slice(css.lastIndexOf('/* Proportions des repères sur les grandes créatures posées'));
+  assert.match(bloc, /\.card-row \.rpg-card--img > \* \{[\s\S]*?--rpg-plaque-taille: clamp\(18px, 17cqw, 34px\)/);
+  assert.match(bloc, /\.card-row \.rpg-card__foot > :is\(\.rpg-card__stat--atk, \.rpg-card__pt\)[\s\S]*?min-width: 0 !important/);
+  assert.match(bloc, /\.card-row \.rpg-card__foot \.rpg-stat-icon[\s\S]*?\.62em !important/);
+  assert.match(bloc, /\.card-row \.rpg-sort-sceau > \.rpg-sort-sigil[\s\S]*?40% !important/);
+});
+
+
+
+test('les cartes posées gardent une taille intermédiaire et tiennent dans les deux rangées mobiles', () => {
+  const bloc = css.slice(css.lastIndexOf('/* Réglage proportionnel du champ mobile paysage'));
+  assert.match(bloc, /--rpg-field-card: clamp\(118px, min\(11vw, 17svh\), 132px\) !important/);
+  assert.match(bloc, /--essai-colonne: clamp\(24px,[\s\S]*?var\(--rpg-board-band, 120px\)[\s\S]*?\/ 2\.6\)\),/);
+  assert.match(bloc, /grid-template-rows: repeat\(2, min-content\) !important/);
+  assert.match(bloc, /width: min\(100%, var\(--essai-colonne\)\) !important/);
+});
+
+test('le duel mobile paysage couvre le viewport sans marge réservée en bas', () => {
+  const bloc = css.slice(css.lastIndexOf('/* Plein écran mobile paysage'));
+  assert.match(bloc, /inset: 0 !important/);
+  assert.match(bloc, /height: 100dvh !important/);
+  assert.match(bloc, /\.card-table[\s\S]*?height: 100% !important/);
+});
+
+
+test('la bande mobile paysage ne retombe pas sur le fallback de 120 px quand la hauteur permet plus', () => {
+  const bloc = css.slice(css.lastIndexOf('/* Bande de combat mobile'));
+  assert.match(bloc, /--rpg-board-band: max\([\s\S]*?calc\(\(100svh - var\(--rpg-touch-hand\) - var\(--rpg-avatar-nav\) - 24px\) \/ 2\)/);
+  assert.match(bloc, /32svh/);
+});
+
+
+test('le layout paysage reprend les proportions PC pour les cartes du champ et la main', () => {
+  const bloc = css.slice(css.lastIndexOf('/* Parité de proportions avec le plateau PC'));
+  assert.match(bloc, /--rpg-main-largeur: clamp\(62px, min\(6\.3vw, 11svh\), 78px\)/);
+  assert.match(bloc, /--rpg-field-card: clamp\(112px, min\(10\.8vw, 17\.5svh\), 132px\)/);
+  assert.match(bloc, /--essai-colonne: clamp\(72px,[\s\S]*?\/ 1\.9\)/);
+  assert.match(bloc, /width: min\(100%, var\(--essai-colonne\)\) !important/);
+});
+
+test('les réserves mobile reprennent la disposition verticale Structure puis Site du PC', () => {
+  const bloc = css.slice(css.lastIndexOf('/* Parité de proportions avec le plateau PC'));
+  assert.match(bloc, /grid-template-columns: minmax\(0, 1fr\) !important/);
+  assert.match(bloc, /rpg-sites-lateraux--ennemi[\s\S]*?top: 8% !important/);
+  assert.match(bloc, /rpg-sites-lateraux--joueur[\s\S]*?bottom: 8% !important/);
+  assert.match(bloc, /min-height: 78px !important/);
+});
