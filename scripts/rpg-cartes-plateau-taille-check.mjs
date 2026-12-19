@@ -52,7 +52,7 @@ const anciennesMesures = [
   ['clamp(68px, min(10.2vw, 14.5vh), 150px)', 'clamp(64px, min(9.5vw, 13.5vh), 140px)'],
   ['var(--duel-card, 64px)) * .72)', 'var(--duel-card, 64px)) * .66)'],
   ['- 12px) / 2.6)', '- 12px) / 2.72)'],
-  ['min(calc(var(--rpg-field-card) * 1.10),', 'min(calc(var(--rpg-field-card) * 1.02),'],
+  ['calc(var(--rpg-field-card) * 1.10)', 'calc(var(--rpg-field-card) * 1.02)'],
 ];
 let browser;
 try {
@@ -65,17 +65,54 @@ try {
     const page = await context.newPage();
     await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/__cartes-plateau-check`);
     await page.locator('.card-row--equipe > [data-entity-id]').first().waitFor();
+    // Au repos, le duel ne dessine pas les cases tactiques. Ajoute une grille
+    // de mesure transparente, calquée sur les 4 colonnes × 2 lignes, pour
+    // comparer les cartes aux mêmes cellules CSS sans toucher au jeu.
+    await page.evaluate(() => {
+      for (const row of document.querySelectorAll('.card-row[data-lignes="true"]')) {
+        let slots = row.querySelector('.rpg-creature-slots');
+        if (!slots) {
+          const cote = row.classList.contains('card-row--equipe') ? 'joueur' : 'ennemi';
+          slots = document.createElement('div');
+          slots.className = `rpg-creature-slots rpg-creature-slots--${cote}`;
+          row.prepend(slots);
+        }
+        if (slots.querySelector('.rpg-creature-slot')) continue;
+        slots.dataset.grilleMesure = 'true';
+        slots.setAttribute('aria-hidden', 'true');
+        for (let index = 0; index < 8; index++) {
+          const ligne = index < 4 ? 'front' : 'fond';
+          const slot = document.createElement('span');
+          slot.className = `rpg-creature-slot ${ligne === 'front' ? 'is-front' : 'is-fond'}`;
+          slot.dataset.ligne = ligne;
+          slot.dataset.caseIndex = String(index);
+          slot.style.setProperty('--case-col', String((index % 4) + 1));
+          slots.append(slot);
+        }
+        row.prepend(slots);
+      }
+    });
     const mesurer = () => page.evaluate(() => {
       const box = el => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height, right: r.right, bottom: r.bottom }; };
+      const colonnes = [...document.querySelectorAll('.card-row[data-lignes="true"]')].map(row => {
+        const probe = document.createElement('i');
+        probe.style.cssText = 'position:absolute;width:var(--essai-colonne);height:0;visibility:hidden;pointer-events:none';
+        row.querySelector('.rpg-creature-slots').append(probe);
+        const width = probe.getBoundingClientRect().width;
+        probe.remove();
+        return width;
+      });
       return {
         cartes: [...document.querySelectorAll('.card-row > [data-entity-id]')].map(el => ({ ...box(el), cssWidth: el.offsetWidth, hit: document.elementFromPoint(el.getBoundingClientRect().x + el.getBoundingClientRect().width / 2, el.getBoundingClientRect().y + el.getBoundingClientRect().height / 2)?.className,
           clic: [.25, .5, .75].some(y => el.contains(document.elementFromPoint(el.getBoundingClientRect().x + el.getBoundingClientRect().width / 2, el.getBoundingClientRect().y + el.getBoundingClientRect().height * y))) })),
         cases: [...document.querySelectorAll('.rpg-creature-slot')].map(box),
+        colonnes,
         main: document.querySelector('.rpg-hand .rpg-hand__card')?.offsetWidth,
       };
     });
     const apres = await mesurer();
     assert.equal(apres.cartes.length, 16, `${width}×${height} : les deux camps sont remplis`);
+    assert.equal(apres.cases.length, 16, `${width}×${height} : grille de mesure présente dans les deux rangées`);
     await page.evaluate(paires => {
       for (const style of document.querySelectorAll('style[data-vite-dev-id]')) {
         for (const [actuel, ancien] of paires) style.textContent = style.textContent.replaceAll(actuel, ancien);
@@ -88,14 +125,19 @@ try {
       // La main peut déjà recouvrir une partie du fond sur certaines tailles.
       // Ne pas rendre inaccessible une carte qui était encore atteignable.
       assert.ok(c.clic || !avant.cartes[index].clic, `${width}×${height} : carte accessible ${JSON.stringify(c)}`);
-      // Tolérance de 4 px pour la perspective 3D des faces, pas une autre grille.
+      // Tolérance de 2 px pour la perspective 3D des faces, pas une autre grille.
       assert.ok(apres.cases.some(s => Math.abs((s.x + s.width / 2) - (c.x + c.width / 2)) < 2
         && Math.abs((s.y + s.height / 2) - (c.y + c.height / 2)) < 4), `${width}×${height} : case alignée sur sa carte`);
     }
     assert.equal(apres.main, avant.main, 'la main garde sa taille');
     const facteur = apres.cartes[0].cssWidth / avant.cartes[0].cssWidth;
-    assert.ok(facteur >= (mobile && height <= 500 ? 1 : 1.02) && facteur < 1.13, `${width}×${height} : agrandissement modéré (${facteur.toFixed(3)})`);
-    console.log(`${width}×${height} : +${((facteur - 1) * 100).toFixed(1)} %, 16 cartes alignées, aucune nouvelle carte inaccessible, main inchangée`);
+    // Une autre contrainte viewport peut déjà plafonner la colonne : dans ce
+    // cas, l'ancienne et la nouvelle formule ont la même largeur effective.
+    const colonnePlafonnee = Math.abs(apres.colonnes[0] - avant.colonnes[0]) < 0.5;
+    const facteurMinimum = (mobile && height <= 500) || colonnePlafonnee ? 1 : 1.02;
+    assert.ok(facteur >= facteurMinimum && facteur < 1.13, `${width}×${height} : agrandissement modéré (${facteur.toFixed(3)}, colonne ${apres.colonnes[0].toFixed(2)}px / ancienne ${avant.colonnes[0].toFixed(2)}px)`);
+    const notePlafond = facteur < 1.02 && colonnePlafonnee ? ' (colonne déjà contrainte)' : '';
+    console.log(`${width}×${height} : +${((facteur - 1) * 100).toFixed(1)} %${notePlafond}, 16 cartes alignées, aucune nouvelle carte inaccessible, main inchangée`);
     await context.close();
   }
   const anciensMoba = [
