@@ -110,7 +110,7 @@ test('la main paysage est réduite et le centre garde des cartes de créatures l
 
 test('le rail Structure/Site suit les piles à gauche et libère le centre du plateau', () => {
   const bloc = css.slice(css.lastIndexOf('/* Implantation finale mobile paysage'));
-  assert.match(bloc, /left: clamp\(310px, 25vw, 360px\) !important/);
+  assert.match(bloc, /left: clamp\(210px, 14vw, 230px\) !important/);
   assert.match(bloc, /transform: none !important/);
   assert.match(bloc, /grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
   assert.match(bloc, /--rpg-main-largeur: clamp\(42px, min\(3\.7vw, 8svh\), 52px\)/);
