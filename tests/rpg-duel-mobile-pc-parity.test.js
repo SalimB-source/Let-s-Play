@@ -108,14 +108,15 @@ test('la main paysage est réduite et le centre garde des cartes de créatures l
   assert.match(bloc, /width: min\(310px, 31vw\) !important/);
 });
 
-test('le rail Structure/Site suit les piles à gauche et libère le centre du plateau', () => {
-  const bloc = css.slice(css.lastIndexOf('/* Implantation finale mobile paysage'));
+test('le rail Structure/Site est compact et la frontière est remontée sur mobile paysage', () => {
+  const bloc = css.slice(css.lastIndexOf('/* Parité de proportions avec le plateau PC en paysage tactile.'));
+  assert.match(bloc, /--rpg-frontiere: 58% !important/);
   assert.match(bloc, /left: clamp\\(210px, 14vw, 230px\\) !important/);
+  assert.match(bloc, /width: 60px !important/);
+  assert.match(bloc, /max-width: 60px !important/);
+  assert.match(bloc, /min-height: 58px !important/);
+  assert.match(bloc, /aspect-ratio: \.82 !important/);
   assert.match(bloc, /transform: none !important/);
-  assert.match(bloc, /grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
-  assert.match(bloc, /--rpg-main-largeur: clamp\(42px, min\(3\.7vw, 8svh\), 52px\)/);
-  assert.match(bloc, /--rpg-field-card: clamp\\(132px, min\\(21vw, 38svh\\), 210px\\)/);
-  assert.match(bloc, /--rpg-field-min: 64px/);
 });
 
 
