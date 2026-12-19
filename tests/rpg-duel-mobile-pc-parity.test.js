@@ -176,3 +176,10 @@ test('la ligne médiane est recentrée et les cases des réserves sont compactes
   assert.match(bloc, /min-height: 38px !important/);
   assert.match(bloc, /aspect-ratio: \.9 !important/);
 });
+
+test('la séparation du camp joueur rejoint le centre et la main adverse passe à gauche', () => {
+  const bloc = css.slice(css.lastIndexOf('/* Correction du plateau mobile selon la capture réelle'));
+  assert.match(bloc, /card-row--equipe::after[\\s\\S]*?translate: 0 -20svh !important/);
+  assert.match(bloc, /rpg-hidden-hand[\\s\\S]*?left: clamp\\(250px, 27vw, 420px\\) !important/);
+  assert.match(bloc, /position: absolute !important/);
+});
