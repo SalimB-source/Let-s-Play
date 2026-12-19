@@ -744,6 +744,7 @@
    gagnent une largeur lisible et la main garde une taille intermédiaire. */
 @media (orientation: landscape) and (pointer: coarse) {
   .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table {
+    --rpg-frontiere: 58% !important;
     --rpg-main-largeur: clamp(62px, min(6.3vw, 11svh), 78px) !important;
     --rpg-hand-card-mobile: var(--rpg-main-largeur) !important;
     --rpg-touch-hand: calc(var(--rpg-main-largeur) * 1.25 + 14px + env(safe-area-inset-bottom, 0px)) !important;
@@ -756,8 +757,8 @@
     /* Ancre les réserves dans la continuité des piles, avant le champ central. */
     left: clamp(210px, 14vw, 230px) !important;
     right: auto !important;
-    width: 78px !important;
-    max-width: 78px !important;
+    width: 60px !important;
+    max-width: 60px !important;
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) !important;
     align-content: start !important;
@@ -778,13 +779,13 @@
     line-height: 1.05 !important;
   }
   .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__empty {
-    min-height: 78px !important;
-    aspect-ratio: .72 !important;
+    min-height: 58px !important;
+    aspect-ratio: .82 !important;
   }
   .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__slot > .rpg-card--site {
     width: 100% !important;
     min-height: 0 !important;
-    aspect-ratio: .72 !important;
+    aspect-ratio: .82 !important;
   }
 
   /* Les rangées restent dans leur bande, sans réduire les cartes à 72 %. */
