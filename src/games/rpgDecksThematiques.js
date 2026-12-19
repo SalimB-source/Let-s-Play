@@ -9,9 +9,9 @@
 export const RPG_DECKS_THEMATIQUES = Object.freeze([
   Object.freeze({
     id: 'sable', name: 'Éclaireurs des pistes', elements: Object.freeze(['sable', 'neige']),
-    description: 'Les six Chevaliers de sel — Reptile, Girafe, Chat, Serpent, Dragon et Chien — tiennent le rempart de sable et de glace, soutenus par le Scarabée et les guetteurs des pistes.',
+    description: 'Les sept Chevaliers de sel — Tortue, Reptile, Girafe, Chat, Serpent, Dragon et Chien — tiennent le rempart de sable et de glace, soutenus par le Scarabée et les guetteurs des pistes.',
     cardIds: Object.freeze([
-      'chevalier-chien-des-salines', 'viking-des-neiges', 'viking-des-neiges',
+      'chevalier-chien-des-salines', 'viking-des-neiges', 'vieille-tortue-des-salines',
       'scarabee-cuirasse-de-sel', 'chevalier-reptile-du-sel', 'guetteur-du-beffroi',
       'mine-des-deniers-givres', 'girafe-cuirasse-de-sel', 'javelot-du-beffroi',
       'lion-des-salines', 'chevalier-chat-cuirasse-de-sel', 'chevalier-serpent-des-salines',

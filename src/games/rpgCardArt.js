@@ -128,6 +128,7 @@ const CARD_ART_CACHE_VERSIONS = {
   'hibou-archer-des-ramures': 'hibou-archer-sel-v2',
   'chevalier-dragon-des-salines': 'chevalier-dragon-ailes-sang-v2',
   'chevalier-chien-des-salines': 'chevalier-chien-meute-zombie-v1',
+  'vieille-tortue-des-salines': 'vieille-tortue-sagesse-sel-v1',
   'chien-zombie-des-salines': 'chien-zombie-poison-v1',
   'ours-du-tonnerre': 'porteurs-creatures-v1',
   'orc-des-cendres': 'orc-hache-combat-v3',

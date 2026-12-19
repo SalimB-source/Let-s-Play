@@ -11,7 +11,7 @@ const renforts = {
     ['chevalier-reptile-du-sel', 'eirik-du-premier-serment'],
     ['chien-du-guet', 'lance-de-givre'],
     ['viking-des-neiges', 'valkyrie-au-corbeau'],
-    ['viking-des-neiges', 'dame-des-neuf-mondes'],
+    ['girafe-cuirasse-de-sel', 'dame-des-neuf-mondes'],
     ['mur-de-boucliers', 'takouba-de-tin-hinan'],
     ['lion-des-salines', 'tarek'],
     ['rapport-du-greffier', 'tempete-de-sable'],

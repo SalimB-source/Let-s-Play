@@ -33,8 +33,8 @@ export const RPG_DECKS_DEBUTANTS = Object.freeze([
       'eau-de-la-source', 'courant-de-retour',
     ]),
   deck('sable', 'Gardiens des pistes', ['sable', 'neige'], 'girafe-cuirasse-de-sel',
-    'Les six Chevaliers de sel — Reptile, Serpent, Dragon, Girafe, Chat et Chien — tiennent le rempart de sable et de glace ; le Lion, le Scarabée, la Lionne, le Faucon et le Chacal défendent les pistes.', [
-      'chevalier-chat-cuirasse-de-sel', 'guetteur-du-beffroi',
+    'Les sept Chevaliers de sel — Tortue, Reptile, Serpent, Dragon, Girafe, Chat et Chien — tiennent le rempart de sable et de glace ; le Lion, le Scarabée, la Lionne, le Faucon et le Chacal défendent les pistes.', [
+      'chevalier-chat-cuirasse-de-sel', 'vieille-tortue-des-salines',
       'chevalier-dragon-des-salines', 'chevalier-reptile-du-sel', 'chevalier-serpent-des-salines',
       'scarabee-cuirasse-de-sel', 'chacal-de-la-garde-d-amayas', 'aksil-le-rempart-des-ergs',
       'faucon-cuirasse-de-sel', 'girafe-cuirasse-de-sel', 'lion-des-salines',
