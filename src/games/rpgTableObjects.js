@@ -1327,7 +1327,7 @@ function buildJapanesePalaceGallery(env) {
   const jadeDark = kit.standard('tuile-ombre-jade', { color: '#174d4c', roughness: 0.34, metalness: 0.12 });
   const gold = kit.metal('ornement-or', '#c39a4c', 0.3, 0.82);
   const stone = kit.standard('socle-granit', { color: '#77736a', roughness: 0.92, metalness: 0 });
-  const add = (geometry, material, name, x, y, z) => {
+  const add = (geometry, material, name, x = 0, y = 0, z = 0) => {
     const part = mesh(geometry, material, name);
     part.position.set(x, y, z);
     group.add(part);
