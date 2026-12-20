@@ -442,22 +442,26 @@ function buildTipazaOceanNormalTexture(size = 256) {
 export function buildTipazaOcean(width, height, environment = null) {
   // Le rivage organique avance sur les dalles périphériques. La transparence
   // progressive laisse lire les pierres sous la pellicule turquoise.
-  const geometry = new THREE.PlaneGeometry(width * 1.5, height * 1.5, 96, 96);
+  const geometry = new THREE.PlaneGeometry(width * 1.5, height * 1.5, 180, 180);
   const material = new THREE.MeshPhysicalMaterial({
     color: '#4bafc1',
-    roughness: 0.055,
-    metalness: 0.045,
+    roughness: 0.12,
+    metalness: 0.025,
     envMap: environment,
-    envMapIntensity: 2.8,
+    envMapIntensity: 3.4,
     clearcoat: 1,
-    clearcoatRoughness: 0.012,
+    clearcoatRoughness: 0.035,
     specularIntensity: 1,
     specularColor: '#eaffff',
     ior: 1.333,
     normalMap: buildTipazaOceanNormalTexture(),
-    normalScale: new THREE.Vector2(0.78, 0.66),
+    normalScale: new THREE.Vector2(1.25, 1.05),
+    transmission: 0.22,
+    thickness: 0.42,
+    attenuationDistance: 1.6,
+    attenuationColor: new THREE.Color('#087f91'),
     transparent: true,
-    opacity: 0.68,
+    opacity: 0.58,
     alphaMap: buildTipazaOceanMask(),
     depthWrite: false,
     side: THREE.DoubleSide,
@@ -466,10 +470,11 @@ export function buildTipazaOcean(width, height, environment = null) {
   });
   const ocean = new THREE.Mesh(geometry, material);
   ocean.name = 'tipaza-mediterranean-ocean';
-  // La surface reste plane. Les petites vagues viennent de la normale animée,
-  // ce qui évite le trait parasite au bord inférieur du plateau.
+  // Le maillage dense reçoit une vraie déformation verticale. Les vagues
+  // créent des crêtes et des creux qui accrochent la lumière au-dessus des dalles.
   ocean.position.set(0, 0, 0.105);
   ocean.userData.basePositions = geometry.attributes.position.array.slice();
+  ocean.userData.waveAmplitude = Math.min(width, height) * 0.0048;
   ocean.receiveShadow = true;
   ocean.renderOrder = 1;
   return ocean;
@@ -479,10 +484,22 @@ function animateTipazaOcean(ocean, time) {
   if (!ocean) return;
   const normalMap = ocean.material.normalMap;
   if (normalMap) {
-    normalMap.offset.set((time * 0.006) % 1, (time * 0.0038) % 1);
+    normalMap.offset.set((time * 0.009) % 1, (time * 0.006) % 1);
   }
-  // Les reflets spéculaires respirent doucement avec la lumière du soleil.
-  ocean.material.envMapIntensity = 2.55 + Math.sin(time * 0.19) * 0.42;
+  const positions = ocean.geometry.attributes.position;
+  const base = ocean.userData.basePositions;
+  const amplitude = ocean.userData.waveAmplitude || 0.025;
+  for (let i = 0; i < positions.count; i += 1) {
+    const x = base[i * 3];
+    const y = base[i * 3 + 1];
+    const broad = Math.sin(x * 1.65 + time * 1.15) * Math.cos(y * 1.25 - time * 0.82);
+    const cross = Math.sin((x + y * 0.62) * 3.4 - time * 1.7);
+    const ripple = Math.sin(x * 7.2 - y * 5.6 + time * 2.4);
+    positions.setZ(i, base[i * 3 + 2] + amplitude * (broad * 0.72 + cross * 0.22 + ripple * 0.06));
+  }
+  positions.needsUpdate = true;
+  ocean.geometry.computeVertexNormals();
+  ocean.material.envMapIntensity = 3.05 + Math.sin(time * 0.19) * 0.55;
 }
 
 export function buildTableBaseGeometry(width, height) {
