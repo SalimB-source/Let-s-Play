@@ -50,9 +50,11 @@ test('Tipaza garde les colonnes et ruines périphériques sans pavage superposé
 
 test('Tipaza garde une mer visible autour du pavage même sans WebGL', () => {
   const css = readFileSync(new URL('../src/games/rpg-battle.css', import.meta.url), 'utf8');
-  assert.match(css, /ruines-de-tipaza.*data-renderer="fallback"[\\s\\S]*?mask-image: radial-gradient/s,
-    'le repli affiche la mer en périphérie sans couvrir le centre');
-  assert.match(css, /radial-gradient\\(ellipse 34% 5%/,
+  assert.ok(css.includes('data-table-3d="ruines-de-tipaza"][data-renderer="fallback"]'),
+    'le repli cible le plateau Tipaza');
+  assert.ok(css.includes('mask-image: radial-gradient(ellipse 25% 31%'),
+    'le repli garde le centre dégagé');
+  assert.ok(css.includes('radial-gradient(ellipse 34% 5%'),
     'le repli ajoute des reflets à la surface de l’eau');
 });
 
