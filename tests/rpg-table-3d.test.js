@@ -135,7 +135,15 @@ test('la cour de l’Empereur garde sa peinture : des pétales, aucun objet 3D',
   assert.deepEqual(theme.objets, []);
   assert.equal(theme.plaque, null);
   assert.equal(theme.paintZoom, 1, 'la Cour garde un cadrage large sans zoom supplémentaire');
+  assert.equal(theme.boardThickness, true, 'le plateau possède une tranche visible');
+  assert.ok(theme.relief > 1.1, 'la lumière rasante révèle davantage les aspérités');
   assert.equal(tablePlaqueFile(plateau), plateau.fichier);
+  const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
+  assert.match(scene, /createJapaneseCourtBumpTexture\\(size = 768\\)/, 'la cour reçoit une texture de relief haute définition');
+  assert.match(scene, /rakeGroove[\\s\\S]*?stoneVein[\\s\\S]*?pores/, 'le relief combine stries de gravier, veines de pierre et pores');
+  assert.match(scene, /plateauId === 'cour-de-l-empereur' \\? \\(japaneseCourtBumpTexture = createJapaneseCourtBumpTexture\\(\\)\\)/,
+    'la texture dédiée est appliquée à la Cour');
+  assert.match(scene, /plateauId === 'cour-de-l-empereur' \\? 0\\.075/, 'le micro-relief reste subtil sous les cartes');
   const feuille = readFileSync(new URL('../src/games/rpg-battle.css', import.meta.url), 'utf8');
   assert.match(feuille, /\.card-table--plateau-cour-de-l-empereur::before[\s\S]*?transform:\s*scale\(1\)/,
     'le fond CSS de repli garde le même zoom que WebGL');
