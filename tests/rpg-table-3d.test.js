@@ -126,13 +126,21 @@ test('chaque plateau possède des reliefs adaptés à son décor, sur les bordur
   }
 });
 
-test('la cour de l’Empereur garde sa peinture : des pétales, aucun objet 3D', () => {
+test('la Cour de l’Empereur reconstruit son architecture en vraie 3D sur les bordures', () => {
   const plateau = plateauParId('cour-de-l-empereur');
   const theme = tableSceneTheme(plateau.id);
-  // Les accessoires du palais (portes, galeries, tambour, bannières, bassin,
-  // pins, cerisiers) sont peints : rien n'est reconstruit en 3D, donc la
-  // peinture sert de plan.
   assert.deepEqual(theme.objets, []);
+  assert.equal(theme.reliefs.length, 5, 'galerie, deux lanternes et deux pins en volumes 3D');
+  assert.deepEqual(theme.reliefs.map((item) => item.kind), [
+    'japanese-palace-gallery-3d', 'japanese-stone-lantern-3d', 'japanese-stone-lantern-3d',
+    'japanese-pine-3d', 'japanese-pine-3d',
+  ]);
+  for (const spec of theme.reliefs) {
+    const object = createTableObject(spec.kind);
+    assert.ok(object && object.children.length >= 5, spec.kind + ' possède une géométrie détaillée');
+    assert.ok(object.userData.extent > 0);
+    disposeTableObject(object);
+  }
   assert.equal(theme.plaque, null);
   assert.equal(theme.paintZoom, 1, 'la Cour garde un cadrage large sans zoom supplémentaire');
   assert.equal(theme.boardThickness, true, 'le plateau possède une tranche visible');
