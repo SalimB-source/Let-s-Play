@@ -148,6 +148,14 @@ test('la Cour de l’Empereur reconstruit son architecture en vraie 3D sur les b
     const object = createTableObject(spec.kind);
     assert.ok(object && object.children.length >= 5, spec.kind + ' possède une géométrie détaillée');
     assert.ok(object.userData.extent > 0);
+    if (spec.kind === 'japanese-palace-gallery-3d') {
+      assert.ok(object.children.filter((part) => part.name === 'chevron-charpente-toiture').length >= 18,
+        'la toiture possède une charpente apparente avec des chevrons rapprochés');
+      assert.ok(object.children.filter((part) => part.name === 'embout-chevron-laiton').length >= 36,
+        'les extrémités des chevrons reçoivent leurs embouts métalliques');
+      assert.ok(object.children.filter((part) => part.name === 'bague-de-faîtage').length >= 16,
+        'le faîtage est rythmé par des bagues décoratives');
+    }
     disposeTableObject(object);
   }
   assert.equal(theme.plaque, null);
