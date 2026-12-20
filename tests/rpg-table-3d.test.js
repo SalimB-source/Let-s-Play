@@ -859,15 +859,14 @@ test('les nuages de Tipaza ont une texture haute définition et des formes irré
 });
 
 
-test('la mer de Tipaza recouvre organiquement les dalles périphériques', () => {
+test('la mer de Tipaza possède un volume animé et une réfraction physique', () => {
   const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
-  const css = readFileSync(new URL('../src/games/rpg-battle.css', import.meta.url), 'utf8');
-  assert.match(scene, /const nx = \(u - 0\.5\) \/ 0\.20;/,
-    'le rivage atteint la zone des dalles latérales');
-  assert.match(scene, /smoothstep\(0\.86, 1\.045, radius \+ coastNoise\)/,
-    'la mer recouvre progressivement les dalles avec un contour irrégulier');
-  assert.match(scene, /opacity: 0\.28, roughness: 0\.98/,
-    'le fond marin reste translucide pour laisser lire les pierres immergées');
-  assert.match(css, /ellipse 25% 31% at 50% 50%/,
-    'le repli CSS fait entrer la mer dans le pavage');
+  assert.match(scene, /PlaneGeometry\(width \* 1\.5, height \* 1\.5, 180, 180\)/,
+    'la surface possède assez de subdivisions pour former des vagues en volume');
+  assert.match(scene, /transmission: 0\.22,[\s\S]*thickness: 0\.42/,
+    'le matériau réfracte la lumière comme une eau peu profonde');
+  assert.match(scene, /positions\.setZ\(i, base\[i \* 3 \+ 2\] \+ amplitude \*/ ,
+    'les vagues déforment réellement la surface en hauteur');
+  assert.match(scene, /ocean\.geometry\.computeVertexNormals\(\)/,
+    'les normales sont recalculées pour des reflets cohérents sur les vagues');
 });
