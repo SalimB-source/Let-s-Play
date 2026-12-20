@@ -25,6 +25,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { particleAt, particleLayout, tableSceneBudget, tableSceneTheme } from './rpgTableSceneThemes.js';
 import { createTableObject, disposeTableObject, updateTableObject } from './rpgTableObjects.js';
 
+const TIPAZA_OCEAN_SEGMENTS = 96;
 const CAMERA_Z = 10;
 const FOV = 28;
 const OVERSCAN = 1.035;
@@ -435,7 +436,7 @@ function buildTipazaOceanMask() {
     const u = (x + 0.5) / size;
     const v = (y + 0.5) / size;
     const nx = (u - 0.5) / 0.20;
-    const ny = (v - 0.5) / 0.27;
+    const ny = (v - 0.5) / 0.30;
     const angle = Math.atan2(ny, nx);
     const radius = Math.hypot(nx, ny);
     const coastNoise = Math.sin(angle * 2.7 + 0.8) * 0.105
@@ -539,8 +540,8 @@ function buildTipazaOceanColorTexture(size = 768) {
     const grain = hash(x, y);
     // Taches de lumière diffuses et fragmentées, sans stries directionnelles répétées.
     const causticField = noise(u + (middle - 0.5) * 0.012, v + (broad - 0.5) * 0.014, 24);
-    const caustic = Math.pow(Math.max(0, causticField - 0.69), 2.4) * 8.5;
-    const glint = Math.pow(Math.max(0, fine * 0.72 + grain * 0.28 - 0.91), 5) * 185;
+    const caustic = Math.pow(Math.max(0, causticField - 0.74), 2.8) * 3.2;
+    const glint = Math.pow(Math.max(0, fine * 0.72 + grain * 0.28 - 0.965), 6) * 38;
     const depth = Math.max(0, 0.52 - broad) * 29;
     const colorVariation = (broad - 0.5) * 35 + (middle - 0.5) * 21 + (fine - 0.5) * 8;
     const light = caustic + glint;
@@ -562,23 +563,23 @@ function buildTipazaOceanColorTexture(size = 768) {
 export function buildTipazaOcean(width, height, environment = null) {
   // Le rivage organique avance sur les dalles périphériques. La transparence
   // progressive laisse lire les pierres sous la pellicule turquoise.
-  const geometry = new THREE.PlaneGeometry(width * 1.5, height * 1.5, 180, 180);
+  const geometry = new THREE.PlaneGeometry(width * 1.5, height * 1.5, TIPAZA_OCEAN_SEGMENTS, TIPAZA_OCEAN_SEGMENTS);
   const material = new THREE.MeshPhysicalMaterial({
     color: '#ffffff',
     map: buildTipazaOceanColorTexture(),
     roughness: 0.16,
     metalness: 0.015,
-    envMap: environment,
-    envMapIntensity: 2.9,
-    clearcoat: 1,
-    clearcoatRoughness: 0.018,
-    specularIntensity: 1,
-    specularColor: '#f1ffff',
+    envMap: null,
+    envMapIntensity: 0,
+    clearcoat: 0.62,
+    clearcoatRoughness: 0.12,
+    specularIntensity: 0.52,
+    specularColor: '#9bdde3',
     ior: 1.333,
     normalMap: buildTipazaOceanNormalTexture(),
-    normalScale: new THREE.Vector2(0.38, 0.34),
+    normalScale: new THREE.Vector2(0.52, 0.46),
     transparent: true,
-    opacity: 0.52,
+    opacity: 0.56,
     alphaMap: buildTipazaOceanMask(),
     depthWrite: false,
     side: THREE.DoubleSide,
@@ -628,7 +629,7 @@ function animateTipazaOcean(ocean, time) {
   }
   positions.needsUpdate = true;
   ocean.geometry.computeVertexNormals();
-  ocean.material.envMapIntensity = 2.75 + Math.sin(time * 0.12) * 0.28;
+  ocean.material.envMapIntensity = 0;
 }
 
 export function buildTableBaseGeometry(width, height) {
