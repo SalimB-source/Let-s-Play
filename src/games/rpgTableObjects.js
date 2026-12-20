@@ -1544,87 +1544,110 @@ function buildEgyptianLotusColumn(env) {
 
 /** Sphinx égyptien sculpté en calcaire, avec némès, plinthe et détails dorés. */
 function buildPharaohSphinx(env) {
-  const kit = materials(env);
-  const group = new THREE.Group();
-  const stoneMap = grainTexture({ seed: 83, base: '#d0b98f', variation: 0.28, size: 96 });
-  stoneMap.repeat.set(2, 3);
-  const limestone = kit.standard('calcaire-sphinx', { color: '#d4bd94', roughness: 0.94, map: stoneMap, bumpMap: stoneMap, bumpScale: 0.045 });
-  const paleStone = kit.standard('calcaire-clair-sphinx', { color: '#ead8b4', roughness: 0.88, map: stoneMap, bumpMap: stoneMap, bumpScale: 0.025 });
-  const darkStone = kit.standard('ombres-sculptees-sphinx', { color: '#725b3d', roughness: 0.98 });
-  const lapis = kit.standard('lapis-nemes-sphinx', { color: '#173f63', roughness: 0.42, metalness: 0.18 });
-  const gold = kit.metal('or-sphinx', '#c99b48', 0.32, 0.78);
-  const add = (geometry, material, name, x=0, y=0, z=0) => {
-    const part = mesh(geometry, material, name);
-    part.position.set(x,y,z);
-    group.add(part);
-    return part;
+  // Sphinx peint en 2D : toute la lumière, les ombres et le modelé sont
+  // intégrés dans une illustration raster. Aucun volume géométrique.
+  const size = 384;
+  const pixels = new Uint8Array(size * size * 4);
+  const put = (x, y, color, alpha = 1) => {
+    if (x < 0 || y < 0 || x >= size || y >= size) return;
+    const i = (Math.floor(y) * size + Math.floor(x)) * 4;
+    const a = Math.max(0, Math.min(1, alpha));
+    pixels[i] = color[0] * a + pixels[i] * (1-a);
+    pixels[i+1] = color[1] * a + pixels[i+1] * (1-a);
+    pixels[i+2] = color[2] * a + pixels[i+2] * (1-a);
+    pixels[i+3] = 255;
   };
-  const ellipsoid = (name, material, x,y,z,sx,sy,sz) => {
-    const part=add(new THREE.SphereGeometry(1,28,20),material,name,x,y,z);
-    part.scale.set(sx,sy,sz);
-    return part;
-  };
-
-  // Plinthe basse et étroite, pour laisser lire la silhouette du lion.
-  add(new THREE.BoxGeometry(0.72,1.42,0.12),darkStone,'plinthe-sphinx',0,0,0.06);
-  add(new THREE.BoxGeometry(0.68,1.38,0.10),limestone,'dalle-calcaire-sphinx',0,0,0.14);
-  add(new THREE.BoxGeometry(0.69,0.025,0.018),gold,'filet-plinthe-sphinx',0,-0.67,0.198);
-  for(let i=0;i<7;i++){
-    const mark=add(new THREE.BoxGeometry(0.018,0.09,0.009),gold,'gravure-plinthe-sphinx',-0.24+i*0.08,-0.55,0.203);
-    mark.rotation.z=(i%2?1:-1)*0.18;
-  }
-
-  // Corps de lion allongé, ventre, croupe et épaules bien distincts.
-  ellipsoid('tronc-lion-sphinx',limestone,0,-0.12,0.34,0.235,0.59,0.19);
-  ellipsoid('poitrail-lion-sphinx',paleStone,0,0.34,0.37,0.29,0.27,0.20);
-  ellipsoid('croupe-lion-sphinx',limestone,0,-0.48,0.34,0.27,0.25,0.18);
-
-  // Quatre membres visibles en vue plongeante, terminés par des pattes larges.
-  for(const side of [-1,1]){
-    for(const y of [-0.48,0.34]){
-      const leg=ellipsoid('jambe-lion-sphinx',paleStone,side*0.205,y,0.265,0.075,0.235,0.12);
-      leg.rotation.z=side*(y>0?0.08:-0.08);
-      ellipsoid('patte-lion-sphinx',limestone,side*0.205,y+(y>0?0.14:-0.14),0.245,0.09,0.13,0.085);
-      for(let claw=0;claw<3;claw++){
-        ellipsoid('griffe-lion-sphinx',darkStone,side*0.205+(claw-1)*0.043,y+(y>0?0.245:-0.245),0.29,0.018,0.045,0.025);
+  const polygon = (points, color, shade = 0) => {
+    const minX=Math.max(0,Math.floor(Math.min(...points.map(p=>p[0]))));
+    const maxX=Math.min(size-1,Math.ceil(Math.max(...points.map(p=>p[0]))));
+    const minY=Math.max(0,Math.floor(Math.min(...points.map(p=>p[1]))));
+    const maxY=Math.min(size-1,Math.ceil(Math.max(...points.map(p=>p[1]))));
+    for(let y=minY;y<=maxY;y++) for(let x=minX;x<=maxX;x++){
+      let inside=false;
+      for(let i=0,j=points.length-1;i<points.length;j=i++){
+        const a=points[i],b=points[j];
+        if(((a[1]>y)!==(b[1]>y))&&(x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])) inside=!inside;
+      }
+      if(inside){
+        const light=Math.max(-0.5,Math.min(0.35,((size-x)/size*0.48+(size-y)/size*0.32)-0.35+shade));
+        put(x,y,color.map(c=>Math.max(0,Math.min(255,c*(1+light)))));
       }
     }
+  };
+  const ellipse=(cx,cy,rx,ry,color,shade=0)=>{
+    for(let y=Math.max(0,Math.floor(cy-ry));y<=Math.min(size-1,Math.ceil(cy+ry));y++)
+      for(let x=Math.max(0,Math.floor(cx-rx));x<=Math.min(size-1,Math.ceil(cx+rx));x++){
+        const d=((x-cx)/rx)**2+((y-cy)/ry)**2;
+        if(d<=1){
+          const edge=Math.sqrt(1-d);
+          const light=Math.max(-0.65,Math.min(0.45,edge*0.42+(size-x)/size*0.34+(size-y)/size*0.22-0.55+shade));
+          put(x,y,color.map(c=>Math.max(0,Math.min(255,c*(1+light)))));
+        }
+      }
+  };
+  // Ombre portée diffuse sous la statue.
+  for(let y=74;y<330;y++) for(let x=48;x<345;x++){
+    const d=((x-194)/132)**2+((y-211)/92)**2;
+    if(d<1) put(x,y,[35,22,12],0.24*(1-d));
   }
-
-  // Queue de lion recourbée, lisible depuis le dessus.
-  const tailCurve=new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0.12,-0.57,0.31),new THREE.Vector3(0.31,-0.67,0.30),
-    new THREE.Vector3(0.34,-0.48,0.30),new THREE.Vector3(0.26,-0.39,0.30)
-  ]);
-  add(new THREE.TubeGeometry(tailCurve,32,0.035,10,false),limestone,'queue-recourbee-sphinx');
-  ellipsoid('pointe-queue-sphinx',darkStone,0.26,-0.39,0.30,0.07,0.09,0.045);
-
-  // Tête humaine au nord du corps, avec visage orienté vers la caméra.
-  ellipsoid('visage-humain-sphinx',paleStone,0,0.67,0.48,0.17,0.19,0.12);
-  for(const side of [-1,1]){
-    ellipsoid('oreille-humaine-sphinx',limestone,side*0.17,0.69,0.47,0.045,0.075,0.055);
-    ellipsoid('oeil-sphinx',darkStone,side*0.065,0.72,0.592,0.026,0.018,0.012);
-    const brow=add(new THREE.BoxGeometry(0.075,0.018,0.014),gold,'sourcil-sphinx',side*0.065,0.755,0.596);
-    brow.rotation.z=side*-0.12;
+  // Socle de pierre, avec arête éclairée et face latérale sombre.
+  polygon([[62,266],[290,266],[323,286],[95,286]],[177,137,78]);
+  polygon([[95,286],[323,286],[323,309],[95,309]],[87,57,35]);
+  polygon([[62,266],[95,286],[95,309],[62,288]],[119,82,49]);
+  polygon([[67,269],[289,269],[313,283],[95,283]],[226,194,139],0.08);
+  // Corps du lion, épaules, croupe et ventre.
+  ellipse(190,218,108,39,[177,139,91],0.02);
+  ellipse(118,217,44,34,[203,164,111],0.08);
+  ellipse(250,218,42,34,[139,101,62],-0.08);
+  // Pattes avant et arrière, longues et posées vers l'avant.
+  polygon([[92,218],[126,220],[137,266],[119,272],[104,252]],[202,161,105],0.04);
+  polygon([[153,226],[181,226],[190,268],[169,271],[157,252]],[216,177,118],0.08);
+  polygon([[220,224],[245,221],[266,265],[246,272],[228,251]],[151,110,68],-0.05);
+  polygon([[258,214],[283,218],[294,260],[276,268],[264,244]],[177,130,78],-0.08);
+  // Griffes et ombres sous les pattes.
+  for(const x of [111,174,251,281]){
+    polygon([[x-7,260],[x+8,260],[x+12,271],[x-5,270]],[92,62,38],-0.1);
+    polygon([[x-4,261],[x+1,261],[x+3,269],[x-3,268]],[238,203,145],0.12);
   }
-  ellipsoid('nez-humain-sphinx',limestone,0,0.665,0.598,0.025,0.055,0.018);
-  add(new THREE.BoxGeometry(0.065,0.012,0.01),darkStone,'bouche-sphinx',0,0.615,0.596);
-
-  // Némès bleu profond, deux pans symétriques et bandes dorées.
-  ellipsoid('coiffe-nemes-sphinx',lapis,0,0.76,0.55,0.225,0.22,0.075);
-  for(const side of [-1,1]){
-    const flap=ellipsoid('pan-nemes-sphinx',lapis,side*0.205,0.51,0.47,0.095,0.25,0.085);
-    flap.rotation.z=side*-0.08;
-    for(let stripe=0;stripe<3;stripe++){
-      const band=add(new THREE.BoxGeometry(0.018,0.43,0.012),gold,'bande-or-nemes-sphinx',side*(0.15+stripe*0.035),0.51,0.557);
-      band.rotation.z=side*-0.08;
-    }
+  // Queue recourbée sur la croupe.
+  polygon([[265,211],[287,196],[296,174],[289,164],[301,159],[311,172],[303,199],[281,222]],[151,111,69]);
+  // Cou et tête humaine, clairement séparés de la crinière.
+  polygon([[130,207],[150,178],[176,170],[198,188],[202,218],[177,235],[145,229]],[194,151,99],0.03);
+  ellipse(173,126,38,48,[218,179,124],0.08);
+  polygon([[141,119],[150,84],[177,73],[203,91],[211,124],[194,107],[183,94],[164,99],[151,126]],[65,49,35],-0.12);
+  // Profil du nez, lèvres, oeil et sourcil.
+  polygon([[205,126],[220,139],[207,146],[198,141]],[173,119,76],-0.12);
+  polygon([[196,151],[211,155],[201,160],[190,157]],[91,56,37],-0.16);
+  ellipse(190,124,5,4,[45,31,23],-0.1);
+  polygon([[181,115],[197,111],[203,116],[188,120]],[91,62,39],-0.08);
+  // Némès rayé bleu et or, retombant de chaque côté du visage.
+  polygon([[137,91],[148,66],[176,55],[205,68],[218,97],[206,119],[194,97],[174,82],[153,102]],[24,55,77],0.02);
+  polygon([[139,96],[154,109],[151,190],[130,205],[119,181],[130,139]],[25,66,96],0.03);
+  polygon([[205,99],[220,111],[229,178],[213,202],[198,183],[205,139]],[18,45,68],-0.12);
+  for(const x of [135,145,155,207,216]){
+    polygon([[x,91],[x+4,96],[x+8,183],[x+3,190]],[205,158,73],0.08);
   }
-  ellipsoid('uraeus-sphinx',gold,0,0.91,0.63,0.035,0.09,0.025);
-  // Collier pectoral et barbe royale, détails visibles à petite échelle.
-  ellipsoid('collier-pectoral-sphinx',gold,0,0.43,0.49,0.22,0.075,0.035);
-  add(new THREE.ConeGeometry(0.045,0.19,6),gold, 'barbe-royale-sphinx',0,0.53,0.56).rotation.x=Math.PI;
-  group.userData={kind:'pharaoh-sphinx-3d',extent:0.82};
+  // Uraeus, barbe royale et large collier pectoral.
+  polygon([[172,72],[179,57],[184,43],[190,57],[186,75]],[209,164,72],0.15);
+  polygon([[185,160],[199,163],[197,204],[190,216],[184,203]],[194,145,65],0.12);
+  polygon([[143,178],[164,190],[191,185],[211,174],[218,190],[194,208],[158,205],[137,192]],[181,130,53],0.1);
+  for(let i=0;i<7;i++) polygon([[148+i*9,188],[153+i*9,190],[157+i*9,199],[152+i*9,198]],[239,203,119],0.12);
+  // Reflets durs sur les arêtes éclairées, ombres de contact et gravures.
+  polygon([[72,268],[287,268],[296,274],[94,274]],[255,225,170],0.2);
+  for(let i=0;i<9;i++) polygon([[111+i*20,293],[115+i*20,293],[117+i*20,302],[113+i*20,302]],[196,151,88],0.08);
+  const texture = new THREE.DataTexture(pixels,size,size,THREE.RGBAFormat);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.needsUpdate = true;
+  const group = new THREE.Group();
+  const material = new THREE.MeshBasicMaterial({ map:texture, transparent:true, side:THREE.DoubleSide, depthWrite:false });
+  const illustration = new THREE.Mesh(new THREE.PlaneGeometry(1,1),material);
+  illustration.name='sphinx-peint-2d';
+  illustration.position.z=0.012;
+  group.add(illustration);
+  group.userData={kind:'pharaoh-sphinx-painted',extent:1};
   return group;
 }
 
@@ -1669,7 +1692,7 @@ const BUILDERS = Object.freeze({
   'japanese-palace-gallery-3d': buildJapanesePalaceGallery,
   'japanese-stone-lantern-3d': buildJapaneseStoneLantern,
   'japanese-pine-3d': buildJapanesePine,
-  'pharaoh-sphinx-3d': buildPharaohSphinx,
+  'pharaoh-sphinx-painted': buildPharaohSphinx,
   'egyptian-lotus-column-3d': buildEgyptianLotusColumn,
   piece: buildCoin,
 });
