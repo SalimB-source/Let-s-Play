@@ -567,7 +567,7 @@ export function buildTipazaOcean(width, height, environment = null) {
   const material = new THREE.MeshPhysicalMaterial({
     color: '#ffffff',
     map: buildTipazaOceanColorTexture(),
-    roughness: 0.16,
+    roughness: 0.065,
     metalness: 0.015,
     envMap: environment,
     envMapIntensity: 2.9,
