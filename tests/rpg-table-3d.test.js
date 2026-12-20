@@ -859,11 +859,14 @@ test('les nuages de Tipaza ont une texture haute définition et des formes irré
 });
 
 
-test('les vagues de Tipaza restent longues, douces et irrégulières', () => {
+test('les vagues de Tipaza gardent une houle naturelle et des textures marines détaillées', () => {
   const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
   assert.match(scene, /waveAmplitude = Math\.min\(width, height\) \* 0\.0042/);
   assert.match(scene, /const swellOne = Math\.sin\(x \* 0\.72/);
   assert.match(scene, /const calmWaterDamping = 0\.28 \+ edgeStrength \* 0\.72/);
-  assert.doesNotMatch(scene, /const crest = Math\.pow/);
-  assert.match(scene, /normalScale: new THREE\.Vector2\(0\.92, 0\.78\)/);
+  assert.match(scene, /buildTipazaOceanNormalTexture\(size = 512\)/);
+  assert.match(scene, /buildTipazaOceanColorTexture\(size = 512\)/);
+  assert.match(scene, /const brokenFoam = Math\.pow/);
+  assert.match(scene, /map: buildTipazaOceanColorTexture\(\)/);
+  assert.match(scene, /normalScale: new THREE\.Vector2\(0\.72, 0\.62\)/);
 });
