@@ -1400,7 +1400,8 @@ function buildJapaneseStoneLantern(env) {
   };
   add(new THREE.BoxGeometry(0.48, 0.48, 0.13), graniteDark, 'base-carree', 0, 0, 0.065);
   add(new THREE.BoxGeometry(0.36, 0.36, 0.11), granite, 'socle-moulure', 0, 0, 0.17);
-  add(new THREE.CylinderGeometry(0.105, 0.13, 0.62, 12), granite, 'fut-octogonal', 0, 0, 0.52);
+  const shaft = add(new THREE.CylinderGeometry(0.105, 0.13, 0.62, 12), granite, 'fut-octogonal', 0, 0, 0.52);
+  shaft.rotation.x = Math.PI / 2;
   add(new THREE.BoxGeometry(0.42, 0.42, 0.12), graniteDark, 'plateau-chambre', 0, 0, 0.88);
   add(new THREE.BoxGeometry(0.36, 0.36, 0.31), granite, 'chambre-lanterne', 0, 0, 1.08);
   add(new THREE.BoxGeometry(0.25, 0.25, 0.19), glow, 'panneau-lumineux', 0, 0, 1.09);
@@ -1412,6 +1413,7 @@ function buildJapaneseStoneLantern(env) {
   }
   add(new THREE.BoxGeometry(0.54, 0.54, 0.09), graniteDark, 'corniche', 0, 0, 1.28);
   const roof = add(new THREE.ConeGeometry(0.42, 0.28, 4), granite, 'toit-pagode', 0, 0, 1.46);
+  roof.rotation.x = Math.PI / 2;
   roof.rotation.z = Math.PI / 4;
   add(new THREE.SphereGeometry(0.075, 12, 10), graniteDark, 'joyau-sommet', 0, 0, 1.64);
   for (const side of [-1, 1]) {
@@ -1434,6 +1436,7 @@ function buildJapanesePine(env) {
   const trunk = mesh(new THREE.CylinderGeometry(0.045, 0.085, 1.1, 9), bark, 'tronc-noueux');
   trunk.position.z = 0.55;
   trunk.rotation.y = -0.12;
+  trunk.rotation.x = Math.PI / 2;
   group.add(trunk);
   for (let level = 0; level < 5; level += 1) {
     const z = 0.45 + level * 0.16;
