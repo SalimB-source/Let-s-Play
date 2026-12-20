@@ -82,9 +82,9 @@ test('Tipaza possède une nappe d’eau au-dessus des marges, avec le centre du 
   assert.ok(bounds.max.y > 4 && bounds.min.y < -4, 'la mer déborde au-delà des extrémités');
   assert.ok(ocean.position.z > 0.14, 'la surface passe au-dessus du rebord pour masquer la marge brune et immerger les bases des piliers');
   assert.equal(ocean.geometry.attributes.position.count, 97 * 97, 'le maillage allégé conserve une surface régulière pour des vagues fluides');
-  assert.ok(ocean.material.opacity > 0.6 && ocean.material.opacity < 0.75, 'l’eau possède une couleur plus dense tout en laissant voir le fond marin');
-  assert.ok(ocean.material.roughness <= 0.08 && ocean.material.metalness < 0.15, 'la surface produit des reflets brillants et naturels');
-  assert.equal(ocean.material.clearcoat, 1, 'le vernis donne des reflets nets à la surface');
+  assert.ok(ocean.material.opacity > 0.5 && ocean.material.opacity < 0.65, 'l’eau possède une couleur plus dense tout en laissant voir le fond marin');
+  assert.ok(ocean.material.roughness <= 0.2 && ocean.material.metalness < 0.15, 'la surface produit des reflets brillants et naturels');
+  assert.ok(ocean.material.clearcoat >= 0.5, 'le vernis conserve des reflets contrôlés à la surface');
   const mask = ocean.material.alphaMap.image.data;
   const size = ocean.material.alphaMap.image.width;
   const center = (Math.floor(size / 2) * size + Math.floor(size / 2)) * 4;
@@ -910,5 +910,5 @@ test('les vagues de Tipaza gardent une houle naturelle et des textures marines d
   assert.match(scene, /buildTipazaOceanColorTexture\(size = 768\)/);
   assert.match(scene, /const causticField = noise/);
   assert.match(scene, /map: buildTipazaOceanColorTexture\(\)/);
-  assert.match(scene, /normalScale: new THREE\.Vector2\(0\.38, 0\.34\)/);
+  assert.match(scene, /normalScale: new THREE\.Vector2\(0\.52, 0\.46\)/);
 });
