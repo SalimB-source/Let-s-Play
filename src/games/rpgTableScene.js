@@ -357,16 +357,21 @@ export function buildTipazaEdgeMasonry(width, height) {
 function buildTipazaOceanMask() {
   const size = 256;
   const data = new Uint8Array(size * size * 4);
-  // La fenêtre transparente suit le pavage, mais commence dans les marges
-  // latérales et aux extrémités réellement visibles dans le cadre caméra.
-  // Le dégradé garde une transition douce sans recouvrir les dalles.
-  const innerX = 0.52;
-  const innerY = 0.60;
+  // Le rivage traverse les dalles avec une ligne de côte irrégulière.
+  // Plusieurs ondes de bruit à grande échelle créent des avancées et des
+  // retraits naturels. La transition douce laisse voir les pierres sous l'eau.
   for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
-    const nx = Math.abs((x + 0.5) / size * 2 - 1);
-    const ny = Math.abs((y + 0.5) / size * 2 - 1);
-    const edge = Math.max(nx / innerX, ny / innerY);
-    const alpha = smoothstep(1, 1.075, edge);
+    const u = (x + 0.5) / size;
+    const v = (y + 0.5) / size;
+    const nx = (u - 0.5) / 0.69;
+    const ny = (v - 0.5) / 0.79;
+    const angle = Math.atan2(ny, nx);
+    const radius = Math.hypot(nx, ny);
+    const coastNoise = Math.sin(angle * 3.0 + 0.8) * 0.075
+      + Math.sin(angle * 7.0 - 1.4) * 0.042
+      + Math.sin(u * 19 + v * 13) * 0.025
+      + Math.cos(u * 11 - v * 23) * 0.018;
+    const alpha = smoothstep(0.91, 1.035, radius + coastNoise);
     const offset = (y * size + x) * 4;
     data[offset] = 255;
     data[offset + 1] = Math.round(alpha * 255);
