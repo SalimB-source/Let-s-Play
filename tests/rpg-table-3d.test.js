@@ -61,7 +61,7 @@ test('Tipaza garde une mer visible autour du pavage même sans WebGL', () => {
 test('Tipaza conserve la peinture originale au centre et ne fait plus défiler les textures', () => {
   const sceneSource = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
   assert.match(sceneSource, /hasTipazaPaving \? buildTipazaPavingGeometry\(width, height\)/, 'le centre utilise le pavage 3D agrandi');
-  assert.match(sceneSource, /reliefTexture = hasTipazaPaving \? createTipazaPavingBumpTexture\(\)/, 'le relief du pavage utilise une texture dédiée');
+  assert.match(sceneSource, /bumpMap: hasTipazaPaving \? \(tipazaPavingBumpTexture = createTipazaPavingBumpTexture\(\)\)/, 'le relief du pavage utilise une texture dédiée');
   assert.match(sceneSource, /if \(overlay && !hasTipazaPaving\)/,
     'les ombres nuageuses de Tipaza restent fixes et ne créent plus de bande mobile');
 });
@@ -725,7 +725,7 @@ test('Tipaza utilise un pavage romain 3D fin et un relief indépendant de la pei
     assert.ok(Math.abs(base.boundingBox.max.z - 0.505) < 1e-6, 'le dessus du socle garde son chanfrein');
     assert.ok(base.boundingBox.max.z - base.boundingBox.min.z > 0.5, 'le socle possède une vraie épaisseur');
     const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
-    assert.match(scene, /reliefTexture = hasTipazaPaving \? createTipazaPavingBumpTexture\(\)/,
+    assert.match(scene, /bumpMap: hasTipazaPaving \? \(tipazaPavingBumpTexture = createTipazaPavingBumpTexture\(\)\)/,
       'le relief ne vient plus des plis de luminosité de la peinture');
     assert.match(scene, /bumpScale: hasTipazaPaving \? 0\.115/,
       'la texture accentue les joints des dalles sans exagérer le relief');
