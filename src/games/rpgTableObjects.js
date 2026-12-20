@@ -1128,6 +1128,15 @@ function buildVikingHouse(env, { jarl = false } = {}) {
     group.add(puff);
     smoke.push(puff);
   }
+  // Chaque élément doit reposer sur le plan de la table. Certaines rotations
+  // de pièces de charpente font passer leur boîte englobante sous Z=0.
+  group.updateMatrixWorld(true);
+  for (const part of group.children) {
+    if (!part.isMesh) continue;
+    const bounds = new THREE.Box3().setFromObject(part);
+    if (bounds.min.z < 0) part.position.z -= bounds.min.z;
+  }
+  group.updateMatrixWorld(true);
   group.userData = { kind: jarl ? 'halle-jarl-3d' : 'maison-longue-viking-3d', extent: length + 0.38, smoke };
   return group;
 }
