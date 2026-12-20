@@ -8508,8 +8508,8 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
     radial-gradient(ellipse at 0% 50%, rgba(53, 173, 195, .9) 0 4%, rgba(14, 88, 124, .86) 18%, transparent 40%),
     radial-gradient(ellipse at 100% 50%, rgba(69, 190, 207, .9) 0 4%, rgba(14, 88, 124, .86) 18%, transparent 40%),
     linear-gradient(145deg, #0b405c, #176d83 52%, #092e49);
-  -webkit-mask-image: radial-gradient(ellipse 47% 44% at 50% 50%, transparent 0 98%, #000 105%);
-  mask-image: radial-gradient(ellipse 47% 44% at 50% 50%, transparent 0 98%, #000 105%);
+  -webkit-mask-image: radial-gradient(ellipse 43% 40% at 50% 50%, transparent 0 98%, #000 105%);
+  mask-image: radial-gradient(ellipse 43% 40% at 50% 50%, transparent 0 98%, #000 105%);
 }
 .rpg-table-3d[data-table-3d="ruines-de-tipaza"][data-renderer="fallback"] .rpg-table-3d__canvas {
   display: none;
@@ -8520,8 +8520,8 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   position: absolute;
   inset: 0;
   pointer-events: none;
-  -webkit-mask-image: radial-gradient(ellipse 47% 44% at 50% 50%, transparent 0 98%, #000 105%);
-  mask-image: radial-gradient(ellipse 47% 44% at 50% 50%, transparent 0 98%, #000 105%);
+  -webkit-mask-image: radial-gradient(ellipse 43% 40% at 50% 50%, transparent 0 98%, #000 105%);
+  mask-image: radial-gradient(ellipse 43% 40% at 50% 50%, transparent 0 98%, #000 105%);
 }
 .rpg-table-3d[data-table-3d="ruines-de-tipaza"][data-renderer="fallback"]::before {
   background:
