@@ -81,7 +81,7 @@ test('Tipaza possède une nappe d’eau au-dessus des marges, avec le centre du 
   assert.ok(bounds.max.x > 7 && bounds.min.x < -7, 'la mer déborde largement sur les côtés');
   assert.ok(bounds.max.y > 4 && bounds.min.y < -4, 'la mer déborde au-delà des extrémités');
   assert.ok(ocean.position.z > 0.14, 'la surface passe au-dessus du rebord pour masquer la marge brune et immerger les bases des piliers');
-  assert.equal(ocean.geometry.attributes.position.count, 181 * 181, 'la surface conserve son maillage dense et régulier pour des vagues fluides');
+  assert.equal(ocean.geometry.attributes.position.count, 97 * 97, 'le maillage allégé conserve une surface régulière pour des vagues fluides');
   assert.ok(ocean.material.opacity > 0.6 && ocean.material.opacity < 0.75, 'l’eau possède une couleur plus dense tout en laissant voir le fond marin');
   assert.ok(ocean.material.roughness <= 0.08 && ocean.material.metalness < 0.15, 'la surface produit des reflets brillants et naturels');
   assert.equal(ocean.material.clearcoat, 1, 'le vernis donne des reflets nets à la surface');
