@@ -111,7 +111,7 @@ export function buildTipazaPavingGeometry(width, height) {
       const centerX = (centerU - 0.5) * width;
       const centerY = (centerV - 0.5) * height;
       const topZ = rimHeight(centerX, centerY, width, height) + 0.012 + seed * 0.012;
-      const geometry = new THREE.BoxGeometry(tileWidth, tileHeight, tileDepth, 2, 2, 1);
+      const geometry = new THREE.BoxGeometry(tileWidth, tileHeight, tileDepth, TIPAZA_PAVING_SUBDIVISIONS, TIPAZA_PAVING_SUBDIVISIONS, 1);
       const p = geometry.attributes.position;
       const n = geometry.attributes.normal;
       const uv = geometry.attributes.uv;
@@ -589,7 +589,7 @@ export function buildTipazaOcean(width, height, environment = null) {
   ocean.name = 'tipaza-mediterranean-ocean';
   // Le maillage dense reçoit une vraie déformation verticale. Les vagues
   // créent des crêtes et des creux qui accrochent la lumière au-dessus des dalles.
-  ocean.position.set(0, 0, 0.105);
+  ocean.position.set(0, 0, 0.16);
   ocean.userData.basePositions = geometry.attributes.position.array.slice();
   ocean.userData.waveAmplitude = Math.min(width, height) * 0.0042;
   ocean.userData.waveWidth = width;
