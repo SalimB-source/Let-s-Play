@@ -211,10 +211,10 @@ test('atlas en navigateur : tactile, zoom, vue d’ensemble, verrous et ouvertur
         assert.equal(await page.$('.rpg-battle[data-scene="duel"]'), null, 'le duel attend les trois secondes');
         await page.waitForFunction(() => { const img = document.querySelector('.rpg-chargement-etage img'); return img?.complete && img.naturalWidth > 0; });
         const cadrageChargement = await page.$eval('.rpg-chargement-etage__illustration', el => ({
-          ratio: el.clientWidth / el.clientHeight,
+          width: el.clientWidth, height: el.clientHeight, viewport: [innerWidth, innerHeight],
           objectFit: getComputedStyle(el.querySelector('img')).objectFit,
         }));
-        assert.ok(Math.abs(cadrageChargement.ratio - 16 / 9) < .02, 'illustration au format paysage 16:9');
+        assert.deepEqual([cadrageChargement.width, cadrageChargement.height], cadrageChargement.viewport, 'illustration en plein écran');
         assert.equal(cadrageChargement.objectFit, 'cover', 'une source portrait est cadrée en paysage sans bandes vides');
         assert.ok(await page.$eval('.rpg-chargement-etage__conseil', el => el.textContent.length > 30));
         assert.equal(await page.$eval('.rpg-chargement-etage', el => el.scrollWidth > el.clientWidth + 1), false);
