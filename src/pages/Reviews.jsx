@@ -68,6 +68,12 @@ const featuredVideoReview = getTest('rayman-legends-retold');
 // avant en vidéo est masqué dans la grille pour éviter une carte en double.
 const reviewFeatures = [
   {
+    slug: 'zelda-ocarina-of-time-remake',
+    kicker: 'NINTENDO · ACTION-AVENTURE',
+    credit: 'NINTENDO',
+    detail: 'NINTENDO SWITCH 2',
+  },
+  {
     slug: 'rayman-legends-retold',
     kicker: 'UBISOFT · PLATEFORME',
     credit: 'UBISOFT',
@@ -170,7 +176,7 @@ export default function Reviews(){
           <FeaturedVideoReview featuredReview={featuredVideoReview} />
           {featuredReviews.length > 0 && (
             <>
-              <div className="section-label written-review-list-label"><span><b>{written.list}</b> / {written.featured}</span>{latestWrittenReview && <span>{written.latest} · {latestWrittenReview.date}</span>}</div>
+              <div className="section-label written-review-list-label"><span><b>{written.list}</b> / {written.featured}</span>{latestWrittenReview && <span>{written.latest}{latestWrittenReview.date && ` · ${latestWrittenReview.date}`}</span>}</div>
               <div className="written-review-list">
                 {featuredReviews.map((feature) => {
                   const { slug, review, kicker, credit, detail, scoreScope } = feature;
@@ -183,10 +189,12 @@ export default function Reviews(){
                         <div className="written-review-image">
                           <img src={review.image} alt={review.alt} style={review.imagePosition ? { objectPosition: review.imagePosition } : undefined} />
                           <span className="written-review-image-credit">{written.officialVisual} · {credit}</span>
-                          <span className="written-review-score" aria-label={`${review.localized ? scoreScope : scoreScope === 'Note du jeu' ? written.gameScore : written.campaignScore} : ${scoreLabel(review.score, lang)} ${written.outOfTen}`}>
-                            <small>{written.ourScore}</small>
-                            <strong>{scoreLabel(review.score, lang)}<i>/10</i></strong>
-                          </span>
+                          {Number.isFinite(review.score) && (
+                            <span className="written-review-score" aria-label={`${review.localized ? scoreScope : scoreScope === 'Note du jeu' ? written.gameScore : written.campaignScore} : ${scoreLabel(review.score, lang)} ${written.outOfTen}`}>
+                              <small>{written.ourScore}</small>
+                              <strong>{scoreLabel(review.score, lang)}<i>/10</i></strong>
+                            </span>
+                          )}
                         </div>
                         <div className="written-review-copy">
                           <span className="written-review-kicker">{kicker}</span>

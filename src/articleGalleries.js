@@ -25,6 +25,20 @@ import { youTubeFrameUrl, youTubeFrameSources } from './lib/videoThumbnails';
 import { getBodyTranslation } from './news/localized/index.js';
 
 export const articleGalleries = {
+  // La news Zelda homonyme montre la version 3DS : le test utilise les images
+  // promotionnelles du remake Switch 2, pas des captures de la partie de l'auteur.
+  'reviews/zelda-ocarina-of-time-remake': {
+    layout: 'columns',
+    label: 'ZELDA: OCARINA OF TIME',
+    meta: 'NINTENDO · CAPTURES OFFICIELLES',
+    items: [
+      { src: 'screenshots/zelda-ocarina-remake/foret-kokiri.webp', alt: 'Link et Saria se font face dans la forêt Kokiri, accompagnés de leurs fées.', caption: '01 / Dans la forêt Kokiri' },
+      { src: 'screenshots/zelda-ocarina-remake/place-hyrule.webp', alt: 'Link traverse la place animée du marché d’Hyrule, avec le château à l’horizon.', caption: '02 / La place du marché d’Hyrule' },
+      { src: 'screenshots/zelda-ocarina-remake/combat.webp', alt: 'Link adulte, épée levée, pare une attaque lumineuse dans une salle sombre.', caption: '03 / Un affrontement au cœur d’Hyrule' },
+    ],
+    credit: 'Couverture et captures promotionnelles officielles publiées par Nintendo. Elles illustrent le test et ne proviennent pas de la partie de Bakuryuu. © Nintendo.',
+    creditSources: [{ label: 'Nintendo — page officielle du jeu', href: 'https://www.nintendo.com/my/games/switch2/aa9ja/index.html' }],
+  },
   // Clé propre au test : la news /news/rayman-legends-retold possède déjà une
   // galerie de l'original de 2013, qui ne doit pas être présentée comme Retold.
   'reviews/rayman-legends-retold': {

@@ -43,6 +43,7 @@ function OfficialVideo({ review, copy }) {
 }
 
 const COVER_NAMES = {
+  'zelda-ocarina-of-time-remake': 'OCARINA OF TIME',
   'rayman-legends-retold': 'RAYMAN RETOLD',
   'phantom-blade-zero': 'PHANTOM BLADE ZERO',
   'ace-combat-8-wings-of-theve': 'ACE COMBAT 8',
@@ -82,7 +83,8 @@ export default function TestArticle(){
       <Link className="arrow-link" to="/reviews">{written.review} <Arrow /></Link>
     </main>
   );
-  const tier = scoreTier(a.score);
+  const hasScore = Number.isFinite(a.score);
+  const tier = hasScore ? scoreTier(a.score) : null;
   const gallery = getArticleGallery(a.galleryKey || slug, lang);
 
   return <>
@@ -100,7 +102,7 @@ export default function TestArticle(){
     <section className="article-hero wrap">
       <div className="section-label">
         <span><b>{written.review}</b> / {a.genre}</span>
-        <span>{a.dateLong} · {a.studio.split(' · ')[0]}</span>
+        <span>{[a.dateLong, a.studio.split(' · ')[0]].filter(Boolean).join(' · ')}</span>
       </div>
       <div className={`article-heading${a.compactHeading ? ' article-heading-compact' : ''}`}>
         <div>
@@ -110,7 +112,7 @@ export default function TestArticle(){
           <div className="article-byline"><span>{a.byline || c.byline}</span><span>{a.readTime || 7} {c.readLabel}</span><span className="article-platforms">{a.platforms}</span></div>
         </div>
         <div className="article-cover hud-frame">
-          <img src={a.image} alt={a.alt} style={a.imagePosition ? { objectPosition: a.imagePosition } : undefined} />
+          <img src={a.coverImage || a.image} alt={a.coverImage ? a.coverAlt : a.alt} style={a.imagePosition ? { objectPosition: a.imagePosition } : undefined} />
           <div><small>{a.coverKicker}</small><strong>{COVER_NAMES[a.slug] || a.name}</strong>{a.imageCredit && <small className="review-hero-image-credit">{a.imageCredit}</small>}</div>
         </div>
       </div>
@@ -124,6 +126,7 @@ export default function TestArticle(){
           <div className="review-test-context" role="note">
             <strong>{a.testContextLabel || 'CONDITIONS DU TEST'}</strong>
             <p>{a.testContext}</p>
+            {a.testContextSource && <a href={a.testContextSource} target="_blank" rel="noreferrer">{a.testContextSourceLabel} <Arrow /></a>}
           </div>
         )}
 
@@ -170,6 +173,13 @@ export default function TestArticle(){
           </div>
         </div>
 
+        {a.verdictBody && (
+          <section className="review-verdict-body">
+            <h2>{c.verdict}</h2>
+            <p>{a.verdictBody}</p>
+          </section>
+        )}
+
         {a.sourceUrl && (
           <p className="article-source">
             {c.source} <a href={a.sourceUrl} target="_blank" rel="noreferrer">{c.sourceText}</a> — {c.sourceNote}
@@ -177,14 +187,16 @@ export default function TestArticle(){
         )}
       </article>
 
-      <aside className="article-aside article-aside-test">
-        <div className={`review-score-card review-score-card-${tier}`}>
-          <span>{c.scoreLabel}</span>
-          <strong>{scoreLabel(a.score, lang)}<i>/10</i></strong>
-          <em>{a.verdictTitle}</em>
-        </div>
+      <aside className={`article-aside article-aside-test${hasScore ? '' : ' article-aside-test--unscored'}`}>
+        {hasScore && (
+          <div className={`review-score-card review-score-card-${tier}`}>
+            <span>{c.scoreLabel}</span>
+            <strong>{scoreLabel(a.score, lang)}<i>/10</i></strong>
+            <em>{a.verdictTitle}</em>
+          </div>
+        )}
         <div className="aside-card aside-card-accent">
-          <span className="aside-kicker">{c.verdict} · {scoreLabel(a.score, lang)}/10</span>
+          <span className="aside-kicker">{c.verdict}{hasScore && ` · ${scoreLabel(a.score, lang)}/10`}</span>
           <strong>{a.verdictTitle}</strong>
           <p>{a.verdictText}</p>
           <Link className="arrow-link" to="/reviews">{c.back} <Arrow/></Link>

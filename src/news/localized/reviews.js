@@ -9,9 +9,9 @@ import { SITE_LANG } from '../../i18n/languages.js';
 import { getBodyTranslation, getListingTranslation, REVIEW_LISTING_FIELDS } from './index.js';
 
 const REVIEW_TEXT_FIELDS = [
-  'accent', 'eyebrow', 'dateLong', 'genre', 'coverKicker', 'imageCredit',
-  'byline', 'testContextLabel', 'testContext', 'excerpt', 'dek', 'lead',
-  'verdictTitle', 'verdictText',
+  'accent', 'eyebrow', 'dateLong', 'genre', 'coverKicker', 'coverAlt', 'imageCredit',
+  'byline', 'testContextLabel', 'testContext', 'testContextSourceLabel', 'excerpt', 'dek', 'lead',
+  'verdictTitle', 'verdictText', 'verdictBody',
 ];
 const hasText = (value) => typeof value === 'string' && Boolean(value.trim());
 
@@ -19,7 +19,11 @@ const hasText = (value) => typeof value === 'string' && Boolean(value.trim());
 // milieu d’un nouveau test : une traduction incomplète est signalée comme telle.
 export function isCompleteReviewTranslation(review, fields) {
   if (!review || !fields) return false;
-  if (![...REVIEW_TEXT_FIELDS, 'title', 'imageAlt', 'videoLabel'].every((field) => hasText(fields[field]))) return false;
+  // Certains tests n'ont pas de date, de note ou de vidéo : seuls les champs
+  // présents dans l'original doivent être traduits, sans en inventer.
+  if (!REVIEW_TEXT_FIELDS.filter((field) => hasText(review[field])).every((field) => hasText(fields[field]))) return false;
+  if (!['title', 'imageAlt'].every((field) => hasText(fields[field]))) return false;
+  if (review.video && !hasText(fields.videoLabel)) return false;
   if (!Array.isArray(fields.sections) || fields.sections.length !== review.sections.length) return false;
   if (!review.sections.every((source, i) => {
     const section = fields.sections[i];
@@ -54,7 +58,7 @@ export function localizeReview(review, lang) {
   if (!isCompleteReviewTranslation(review, fields)) {
     return { ...review, translated: false, contentLang: SITE_LANG };
   }
-  const translated = Object.fromEntries(REVIEW_TEXT_FIELDS.map((field) => [field, fields[field]]));
+  const translated = Object.fromEntries(REVIEW_TEXT_FIELDS.filter((field) => hasText(review[field])).map((field) => [field, fields[field]]));
   return {
     ...review,
     ...translated,
@@ -63,7 +67,7 @@ export function localizeReview(review, lang) {
     sections: fields.sections,
     pros: fields.pros,
     cons: fields.cons,
-    video: { ...review.video, label: fields.videoLabel },
+    video: review.video ? { ...review.video, label: fields.videoLabel } : undefined,
     translated: true,
     contentLang: lang,
   };

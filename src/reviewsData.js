@@ -12,6 +12,77 @@ export const scoreLabel = (score, lang = 'fr') => String(score).replace('.', lan
 export const gameTests = [
   {
     localized: true,
+    slug: 'zelda-ocarina-of-time-remake',
+    route: '/reviews/zelda-ocarina-of-time-remake',
+    // Distincte de la galerie de la news, qui utilise des images de la version 3DS.
+    galleryKey: 'reviews/zelda-ocarina-of-time-remake',
+    galleryItemCount: 3,
+    gallerySourceCount: 1,
+    name: 'THE LEGEND OF ZELDA: OCARINA OF TIME',
+    headingName: 'ZELDA: OCARINA OF TIME',
+    compactHeading: true,
+    accent: 'UN CLASSIQUE MAGNIFIÉ, MAIS UN PEU TROP SAGE.',
+    cardTitle: 'ZELDA: OCARINA OF TIME — UN CLASSIQUE MAGNIFIÉ, MAIS UN PEU TROP SAGE',
+    eyebrow: 'TEST · NINTENDO · ACTION-AVENTURE',
+    // Le document ne donne ni date de publication ni note chiffrée.
+    platforms: 'NINTENDO SWITCH 2',
+    genre: 'ACTION-AVENTURE',
+    studio: 'NINTENDO',
+    readTime: 3,
+    image: img('zelda-ocarina-of-time.webp'),
+    alt: 'Visuel officiel du remake d’Ocarina of Time : Link et Navi dans la forêt, à côté du logo du jeu. © Nintendo.',
+    coverImage: `${base}zelda-ocarina-news.jpg`,
+    coverAlt: 'Link enfant, accompagné de Navi, lève son épée dans une salle sombre. © Nintendo.',
+    coverKicker: 'LE RETOUR EN HYRULE',
+    imageCredit: 'VISUEL OFFICIEL · © NINTENDO',
+    byline: 'PAR BAKURYUU · GRAPHIC DESIGNER ET GAMER',
+    testContextLabel: 'PRÉCISION DE LA RÉDACTION',
+    testContext: 'Nintendo présente aussi une salle des ennemis vaincus permettant de réaffronter des boss. Bakuryuu aurait souhaité davantage de quêtes et de surprises dans l’aventure elle-même.',
+    testContextSource: 'https://www.nintendo.com/au/news-and-articles/you-have-been-summoned-to-watch-the-new-the-legend-of-zelda-ocarina-of-time-overview-trailer/',
+    testContextSourceLabel: 'Présentation officielle de Nintendo',
+    excerpt: 'Un Hyrule somptueux, des contrôles modernisés et une aventure fidèle : Bakuryuu revient sur un remake magnifique, mais prudent.',
+    dek: 'Graphismes époustouflants, contrôles modernisés et Hyrule retrouvé : Bakuryuu découvre un remake somptueux, mais trop prudent à son goût.',
+    lead: 'S’attaquer à un monument aussi intouchable qu’Ocarina of Time est un exercice d’équilibriste risqué. Avec ce remake, on retombe instantanément amoureux d’Hyrule grâce à une réalisation somptueuse et une ergonomie remise au goût du jour — même si le titre joue peut-être un peu trop la carte de la sécurité.',
+    searchKeywords: 'zelda ocarina of time remake nintendo switch 2 bakuryuu باكوريو زيلدا أوكارينا أوف تايم review test',
+    sections: [
+      {
+        h2: 'UN LIFTING VISUEL ET SONORE QUI FORCE LE RESPECT',
+        ps: [
+          'Dès les premières secondes dans la forêt Kokiri, le constat est sans appel : les graphismes sont tout simplement époustouflants. Ce nouveau rendu redonne un véritable souffle au jeu légendaire sans jamais trahir sa direction artistique d’origine. Les cinématiques ont elles aussi eu droit à une belle modernisation, portées par un jeu d’acteur particulièrement réussi qui donne beaucoup plus d’épaisseur et de vie aux personnages. Côté oreilles, pas de fausse note : la bande-son reste fidèle à l’originale et suffit à elle seule à nous replonger dans la magie intemporelle d’Ocarina of Time.',
+        ],
+      },
+      {
+        h2: 'LE CONFORT DE JEU AVANT TOUT',
+        ps: [
+          'Soyons honnêtes : rejouer à la version Nintendo 64 aujourd’hui demande parfois un petit temps d’adaptation. Ce remake règle brillamment le problème avec des contrôles modernes qui rendent la prise en main et les déplacements de Link infiniment plus fluides et agréables. La progression est également beaucoup plus claire grâce à l’ajout d’un nouveau journal de bord : fini les errances inutiles, on sait toujours où se rendre pour faire avancer l’histoire.',
+        ],
+      },
+      {
+        h2: 'UNE FIDÉLITÉ UN PEU TROP PRUDENTE',
+        ps: [
+          'Mais cette modernisation s’accompagne de quelques petits bémols. D’abord, le jeu se révèle un peu trop facile par moments, ce qui pourra frustrer les vétérans en quête de challenge. On regrettera aussi le manque de nouveautés marquantes dans l’aventure : davantage de quêtes annexes, de mini-jeux ou de secrets auraient pu surprendre ceux qui connaissent déjà la carte par cœur. Enfin, si les contrôles à pied sont impeccables, la maniabilité d’Epona reste loin d’être instinctive et demandera quelques ajustements avant de galoper sereinement dans la plaine d’Hyrule.',
+        ],
+      },
+    ],
+    pros: [
+      'Graphismes époustouflants qui subliment le jeu culte',
+      'Bande-son fidèle et toujours aussi envoûtante',
+      'Contrôles modernes très agréables par rapport à la Nintendo 64',
+      'Cinématiques modernisées et jeu d’acteur réussi',
+      'Progression limpide grâce au nouveau journal',
+    ],
+    cons: [
+      'Une difficulté un peu trop indulgente',
+      'Pas assez de nouvelles quêtes, de mini-jeux ou de secrets à son goût',
+      'Maniabilité d’Epona peu instinctive',
+    ],
+    verdictTitle: 'UNE LETTRE D’AMOUR TROP PRUDENTE',
+    verdictText: 'Une aventure splendide et accessible, mais qui aurait mérité davantage d’audace et de surprises pour les fans de la première heure.',
+    verdictBody: 'Ce remake d’Ocarina of Time réussit l’essentiel : offrir la version la plus belle et la plus accessible de l’une des plus grandes aventures du jeu vidéo. Idéal pour découvrir le mythe dans les meilleures conditions, il laissera toutefois les fans de la première heure sur leur faim faute d’audace et de contenu supplémentaire. Une lettre d’amour splendide, mais qui aurait mérité un peu plus de prise de risque.',
+    video: { id: '8v8eDMh1o3g', label: 'Présentation officielle du remake', channel: 'Nintendo of America' },
+  },
+  {
+    localized: true,
     slug: 'rayman-legends-retold',
     route: '/reviews/rayman-legends-retold',
     // La galerie de la news homonyme montre le Rayman Legends de 2013 : le
