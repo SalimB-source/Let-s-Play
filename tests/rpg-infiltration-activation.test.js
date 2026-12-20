@@ -83,7 +83,11 @@ for (const mode of ['classique', 'moba']) test(`${mode} : le flash différé dé
   const r = t.activer(e, null, { differerResolution: true });
   assert.ok(r.activationDifferee, JSON.stringify(r)); devoilee(e);
   const reprise = mode === 'moba' ? rpgMobaReprendreActivationApresFlash(t.d) : rpgReprendreActivationApresFlash(t.d);
-  assert.ok(reprise.ok, JSON.stringify(reprise)); devoilee(e);
+  assert.ok(reprise.ok, JSON.stringify(reprise));
+  if (mode === 'classique') {
+    assert.equal(e.infiltration, true, 'la Rôdeuse regagne Infiltration à la résolution');
+    assert.equal(e.atk, 4);
+  } else devoilee(e);
 });
 
 for (const source of ['arme', 'temporaire']) test(`une Infiltration ${source} est aussi consommée sans réapparaître`, () => {

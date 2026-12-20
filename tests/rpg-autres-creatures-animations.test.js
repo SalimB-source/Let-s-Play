@@ -50,19 +50,14 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const cote of ['joueur', '
       assert.deepEqual(JSON.parse(JSON.stringify(effets)), effets);
     }
   });
-  // Ce mode n'expose pas encore cette activation sans cible.
-  if (mode !== 'Conquête') test(`${mode} ${cote} : exil du cimetière adverse seulement si une carte en sort`, () => {
-    for (const vide of [true, false]) {
-      const d = partie(mode, cote), source = poser(d, cote, 'rodeuse-des-tombes');
-      d[autre(cote)].cimetiere = vide ? ['fleche-de-braise'] : ['djinn-de-la-fleche-ardente'];
-      activer(mode, d, cote, source);
-      const effets = (d.combatAnimations ?? []).filter(e => e.type === 'projectile-combat' && e.effetVisuel === 'exil');
-      assert.equal(effets.length, vide ? 0 : 1, JSON.stringify({ events: d.combatAnimations, exil: d[autre(cote)].exil, log: d.log.slice(-4) }));
-      if (!vide) {
-        assert.deepEqual(effets[0].cible, { type: 'sorcier', cote: autre(cote) });
-        assert.deepEqual(d[autre(cote)].exil, ['djinn-de-la-fleche-ardente']);
-      }
-    }
+  test(`${mode} ${cote} : la Rôdeuse se renforce sans exiler le cimetière adverse`, () => {
+    const d = partie(mode, cote), source = poser(d, cote, 'rodeuse-des-tombes');
+    d[autre(cote)].cimetiere = ['djinn-de-la-fleche-ardente'];
+    activer(mode, d, cote, source);
+    assert.equal(source.atk, 4);
+    assert.equal(source.infiltration, true);
+    assert.deepEqual(d[autre(cote)].cimetiere, ['djinn-de-la-fleche-ardente']);
+    assert.equal((d.combatAnimations ?? []).filter(e => e.effetVisuel === 'exil').length, 0);
   });
   test(`${mode} ${cote} : pièces seulement après le gain d’or, sans modifier le montant`, () => {
     const d = partie(mode, cote), source = poser(d, cote, 'negociant-des-ranscons');

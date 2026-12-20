@@ -106,6 +106,11 @@ export function rpgMobaChoisirActivationIA(duel, side = 'sorcier') {
           const voie = duel.moba.lanes.find(v => v.id === id);
           return n + Math.min(3, voie.hp[autre(side)]) + Math.min(3, Math.max(0, mobaVieMaxPourCamp(duel.moba, side, id) - voie.hp[side]));
         }, 0);
+        else if (type === 'buff' && effetZone?.cible === 'porteur') {
+          score = Math.max(0, Number(effetZone.atk) || 0) * 1.5
+            + Math.max(0, Number(effetZone.def) || 0)
+            + (effetZone.infiltration ? 2 : 0);
+        }
         else if (type === 'gain-or') score = Math.max(0, Number(cardById(source.carteId)?.activation?.effet?.amount) || 0);
         else if (type === 'jetons') {
           const effetJetons = cardById(source.carteId)?.activation?.effet ?? {};
