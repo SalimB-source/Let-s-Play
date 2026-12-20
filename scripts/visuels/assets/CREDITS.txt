@@ -288,3 +288,22 @@ cinema-maxton-hall-saison-3.jpg
 tech-anthropic-cryptanalyse.jpg
     Illustration éditoriale Let's Play (cadenas fermé, clé écartée, mention
     « cryptanalysis »), sans visuel fourni par Anthropic. © Let's Play.
+
+# --------------------------------------------------------------------------
+# Édition du 20.12.2026
+# --------------------------------------------------------------------------
+band-1220-xbox.jpg
+    Illustration éditoriale Let's Play (calendrier de tuiles, anneau vert,
+    lignes de grille), sans visuel fourni par Xbox Wire. © Let's Play.
+
+band-1220-gamepass.jpg
+    Illustration éditoriale Let's Play (coche dans un cercle, tuiles de DLC),
+    sans visuel fourni par Xbox Wire / Bethesda. © Let's Play.
+
+band-1220-raygunn.jpg
+    Illustration éditoriale Let's Play (ville Art déco, projecteur, silhouette
+    de détective), sans visuel de presse utilisable pour Ray Gunn. © Let's Play.
+
+band-1220-muse.jpg
+    Illustration éditoriale Let's Play (réseau de nœuds, grille, halos), sans
+    visuel fourni par Meta pour Muse Glimmer 1.5. © Let's Play.

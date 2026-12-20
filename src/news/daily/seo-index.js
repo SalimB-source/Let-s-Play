@@ -1439,5 +1439,37 @@ export const dailySeoEntries = {
     "type": "article",
     "published": "2026-12-17",
     "section": "Actualités tech"
+  },
+  "/news/xbox-sorties-21-25-decembre-neuf-jeux": {
+    "title": "XBOX NEUF JEUX À VENIR. — Let’s Play",
+    "description": "Xbox Wire publie le 18 décembre son calendrier du 21 au 25 : neuf jeux indépendants, de Cast n Chill à Warhounds, sans sortie le jour de Noël.",
+    "image": "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/nwox-hero-5064344ecc5c31f99441-1600x900.jpg",
+    "type": "article",
+    "published": "2026-12-20",
+    "section": "Actualités gaming"
+  },
+  "/news/game-pass-bethesda-dlc-17-decembre": {
+    "title": "GAME PASS SIX DLC BETHESDA. — Let’s Play",
+    "description": "Six extensions Bethesda rejoignent Game Pass depuis le 17 décembre : Starfield, DOOM Eternal, Wolfenstein II, Prey, The Evil Within et RAGE, selon la formule.",
+    "image": "https://xboxwire.thesourcemediaassets.com/sites/2/2024/08/Starfield-Shattered-Space-Hero-9e0b7ed5175e67a52190.jpg",
+    "type": "article",
+    "published": "2026-12-20",
+    "section": "Actualités gaming"
+  },
+  "/news/cinema/ray-gunn-netflix-disponible-18-decembre": {
+    "title": "RAY GUNN NOIR ANIMÉ. — Let’s Play",
+    "description": "Ray Gunn, le film d’animation de Brad Bird, est disponible sur Netflix depuis le 18 décembre. Sam Rockwell et Scarlett Johansson prêtent leurs voix dans ce noir de science-fiction.",
+    "image": "https://dnm.nflximg.net/api/v6/s0XAg4q_jvYbSSbLvySyUsliNSg/AAAAQUd8ZbkyBESdzr7EpWBQZBfhBcBU6gHqHEivybGa1yuz6EbmrkZCw63G6acBpmDbuMdsHTqi3K_J4Wf8Yy_opXb5KNzbAlDgIwq3MmGK_KQ3k4hbAXD3mxJzbm-X5z_89oP4poOy3dqYV8eKtwXXA8XS9BM.jpg?r=a93",
+    "type": "article",
+    "published": "2026-12-20",
+    "section": "Actualités cinéma"
+  },
+  "/news/tech/meta-muse-glimmer-1-5-18-decembre": {
+    "title": "MUSE GLIMMER 1.5 30 MILLIARDS EN LOCAL. — Let’s Play",
+    "description": "Meta publie le 18 décembre Muse Glimmer 1.5, un modèle ouvert de 30 milliards de paramètres qui tourne sur un seul GPU grand public, avec un million de tokens de contexte.",
+    "image": "https://research.meta.ai/articles/muse-glimmer-1-5/hero/blog-header-light-v2.webp?dpl=dpl_6kwtBjXNd4y8r1kryGYAhyLvJwuA",
+    "type": "article",
+    "published": "2026-12-20",
+    "section": "Actualités tech"
   }
 };

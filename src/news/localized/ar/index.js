@@ -3,38 +3,6 @@
 // corps complet de chaque article vit dans ./<slug>.js et n’est chargé qu’à son
 // ouverture.
 export const listings = {
-  '/news/haul-yeah-sortie-16-decembre': {
-    title: 'هول ياه!',
-    accent: 'حمّل واربط وانطلق.',
-    dek: 'لعبة التوصيل الملونة من Moonjump تصدر اليوم على الحاسوب وPlayStation 5 وXbox. العب بمفردك أو شارك المهمة في نمط تعاوني محلي بشاشة منقسمة.',
-    imageAlt: 'صورة مصغّرة لعرض اللعب الرسمي للعبة Haul Yeah! الذي نشرته Moonjump.',
-    category: 'ألعاب · MOONJUMP',
-    readTime: '٣ دقائق للقراءة'
-  },
-  '/news/xbox-sorties-16-decembre-dancin-divas-roll-in-paradise': {
-    title: 'ألعاب XBOX',
-    accent: 'لعبتان جديدتان اليوم.',
-    dek: 'تقدم Dancin’ Divas قتالاً أركيدياً برسوم البكسل عبر 16 مرحلة، بينما تتبع Roll in Paradise قصة فتى يساعد كائناً فضائياً على إصلاح سفينته. تصدر اللعبتان اليوم على Xbox.',
-    imageAlt: 'رسم تحريري أصلي من Let’s Play: وحدة تحكم تحيط بها بكسلات ملونة.',
-    category: 'ألعاب · XBOX',
-    readTime: '٣ دقائق للقراءة'
-  },
-  '/news/cinema/give-me-some-sugah-sortie-netflix-16-decembre': {
-    title: 'غيف مي سم سَغاه',
-    accent: 'مخبز وحلم جديد.',
-    dek: 'أصبح فيلم تاشا سميث من بطولة تراجي بي. هنسون متاحاً اليوم على Netflix. يستلهم الفيلم قصة حقيقية ويتابع صاحبة مخبز في شيكاغو تسعى إلى بداية جديدة.',
-    imageAlt: 'صورة مصغّرة للإعلان الرسمي لفيلم Give Me Some Sugah من Netflix.',
-    category: 'سينما ومسلسلات · NETFLIX',
-    readTime: '٣ دقائق للقراءة'
-  },
-  '/news/cinema/dune-part-three-sortie-internationale-16-decembre': {
-    title: 'DUNE: PART THREE',
-    accent: 'بداية العرض الدولي.',
-    dek: 'يبدأ Dune: Part Three عرضه السينمائي الدولي اليوم، قبل إطلاقه في أمريكا الشمالية يوم 18 ديسمبر. قد تختلف مواعيد العروض المحلية من بلد إلى آخر.',
-    imageAlt: 'صورة مصغّرة للإعلان الرسمي لفيلم Dune: Part Three من Warner Bros.',
-    category: 'سينما · WARNER BROS.',
-    readTime: '٣ دقائق للقراءة'
-  },
   "/news/aga-2026-nomines-22-janvier-2027": {
     "title": "AGA 2026",
     "accent": "المُرشّحون وصلوا.",
@@ -211,6 +179,14 @@ export const listings = {
     "category": "سينما ومسلسلات · نتفليكس",
     "readTime": "4 دقائق قراءة"
   },
+  "/news/cinema/ray-gunn-netflix-disponible-18-decembre": {
+    "title": "راي غون",
+    "accent": "نوار رسوم متحركة.",
+    "dek": "يتوفر فيلم Ray Gunn من إخراج Brad Bird على Netflix منذ 18 ديسمبر. ويؤدي Sam Rockwell وScarlett Johansson الأصوات الرئيسية في هذا النوار الخيالي.",
+    "imageAlt": "صورة صحفية من نتفليكس تُظهر Ray Gunn وVenus Nova في مركبة مستقبلية لفيلم Ray Gunn.",
+    "category": "سينما · نتفليكس",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/cinema/salish-12-games-of-christmas-netflix-28-novembre": {
     "title": "SALISH",
     "accent": "اثنتا عشرة لعبة.",
@@ -377,6 +353,14 @@ export const listings = {
     "dek": "ينتقل Players’ Voice في جوائز The Game Awards إلى الجولة الثانية في 3 ديسمبر بعشر ألعاب، فيما تغلق مدوّنة PlayStation فئاتها التسع عشرة في 9 ديسمبر. تصويتان جماهيريان وتقويمان مختلفان في شهر واحد.",
     "imageAlt": "صورة رسمية للجولة الأولى من Players’ Voice: عنوان «Players’ Voice Round 1» وتاريخ الحفل وفسيفساء الألعاب الثلاثين المرشّحة. © The Game Awards.",
     "category": "ألعاب · جوائز الجمهور",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/game-pass-bethesda-dlc-17-decembre": {
+    "title": "جيم باس",
+    "accent": "ست إضافات من بيثيسدا.",
+    "dek": "تنضم ست إضافات من Bethesda إلى Game Pass اعتبارًا من 17 ديسمبر: Starfield وDOOM Eternal وWolfenstein II وPrey وThe Evil Within وRAGE، حسب الفئة.",
+    "imageAlt": "مرئي رسمي للعبة Starfield: Shattered Space مُعاد من إعلان Xbox Wire عن إضافات Bethesda.",
+    "category": "ألعاب · XBOX GAME PASS",
     "readTime": "3 دقائق قراءة"
   },
   "/news/game-pass-deux-jeux-arrivent-15-decembre": {
@@ -771,6 +755,14 @@ export const listings = {
     "category": "تقنية · OpenAI",
     "readTime": "4 دقائق قراءة"
   },
+  "/news/tech/meta-muse-glimmer-1-5-18-decembre": {
+    "title": "MUSE GLIMMER 1.5",
+    "accent": "30 مليار محليًا.",
+    "dek": "تنشر Meta في 18 ديسمبر Muse Glimmer 1.5، نموذج مفتوح بـ30 مليار معامل يعمل على بطاقة رسوميات منزلية واحدة، مع نافذة سياق بمليون رمز.",
+    "imageAlt": "مرئي من مدونة أبحاث Meta لإعلان Muse Glimmer 1.5.",
+    "category": "تقنية · ميتا",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/tech/neuralink-link-essai-pivotal-fda": {
     "title": "نيورالينك",
     "accent": "تجربة مُجازة.",
@@ -873,6 +865,14 @@ export const listings = {
     "dek": "أصدرت Insomniac في 4 ديسمبر تحديثًا مجانيًا للعبة Marvel’s Wolverine: نمط موت نهائي، وأربع تجارب Nightmare جديدة، وزيّ مستوحى من X-Men ’97، وإعدادات طالبها اللاعبون.",
     "imageAlt": "المظهر الرسمي للعبة Marvel’s Wolverine: لوغان بمخالبه خارج درع خصمه في مشهد تشتعل فيه النيران. © Sony Interactive Entertainment / Marvel.",
     "category": "ألعاب · INSOMNIAC GAMES",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/xbox-sorties-21-25-decembre-neuf-jeux": {
+    "title": "إكس بوكس",
+    "accent": "تسع ألعاب قادمة.",
+    "dek": "ينشر Xbox Wire في 18 ديسمبر تقويم الأسبوع من 21 إلى 25: تسع ألعاب مستقلة، من Cast n Chill إلى Warhounds، دون إصدار في يوم الميلاد.",
+    "imageAlt": "مرئي رسمي من تقويم Xbox Wire للإصدارات من 21 إلى 25 ديسمبر 2026.",
+    "category": "ألعاب · XBOX",
     "readTime": "3 دقائق قراءة"
   },
   "/news/xenoblade-chronicles-3-switch-2-edition-3-decembre": {
