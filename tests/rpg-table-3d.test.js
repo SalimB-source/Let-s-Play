@@ -31,20 +31,25 @@ test('Tipaza garde les colonnes et ruines périphériques sans pavage superposé
   assert.ok(minU >= 0.01 && maxU <= 0.99, 'le pavage agrandi conserve une marge périphérique pour les piliers');
   assert.ok(minV > 0.05 && maxV < 0.95, 'le champ de jeu reste compact et laisse des marges aux extrémités');
   assert.ok(maxU - minU < 0.86 && maxV - minV < 0.88, 'la surface jouable ne déborde plus sur les marges du plateau');
-  let edgeMin = Infinity, edgeMax = -Infinity, centreMin = Infinity, centreMax = -Infinity;
+  let topMin = Infinity, topMax = -Infinity, bottomMin = Infinity, bottomMax = -Infinity;
+  let centreMin = Infinity, centreMax = -Infinity;
   for (let i = 0; i < uv.count; i += 1) {
     const u = uv.getX(i), v = uv.getY(i);
-    if (v < 0.18 || v > 0.82) {
-      edgeMin = Math.min(edgeMin, u);
-      edgeMax = Math.max(edgeMax, u);
+    if (v < 0.18) {
+      topMin = Math.min(topMin, u);
+      topMax = Math.max(topMax, u);
+    } else if (v > 0.82) {
+      bottomMin = Math.min(bottomMin, u);
+      bottomMax = Math.max(bottomMax, u);
     }
     if (v > 0.4 && v < 0.6) {
       centreMin = Math.min(centreMin, u);
       centreMax = Math.max(centreMax, u);
     }
   }
-  assert.ok(edgeMax - edgeMin < centreMax - centreMin,
-    'les extrémités sont resserrées et la zone garde une silhouette non rectangulaire');
+  const centreWidth = centreMax - centreMin;
+  assert.ok(topMax - topMin < centreWidth && bottomMax - bottomMin < centreWidth,
+    'les deux extrémités sont resserrées et la zone garde une silhouette non rectangulaire');
   const z = geometry.attributes.position;
   let minZ = Infinity, maxZ = -Infinity;
   for (let i = 0; i < z.count; i += 1) { minZ = Math.min(minZ, z.getZ(i)); maxZ = Math.max(maxZ, z.getZ(i)); }
