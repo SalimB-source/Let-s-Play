@@ -181,7 +181,7 @@ const TABLE_SCENE_THEMES = {
     keyDirection: [0.72, 0.55, 1], relief: 1.48, roughness: 0.94,
     paintZoom: 1, boardThickness: true,
     reliefs: [
-      { kind: 'japanese-palace-gallery-3d', u: 0.5, v: 0.075, size: 0.48, angle: 0 },
+      { kind: 'japanese-palace-gallery-3d', u: 0.5, v: 0.075, size: 0.3, angle: 0 },
       { kind: 'japanese-stone-lantern-3d', u: 0.075, v: 0.48, size: 0.105, angle: 0 },
       { kind: 'japanese-stone-lantern-3d', u: 0.925, v: 0.48, size: 0.105, angle: 0 },
       { kind: 'japanese-pine-3d', u: 0.12, v: 0.13, size: 0.13, angle: 0 },
