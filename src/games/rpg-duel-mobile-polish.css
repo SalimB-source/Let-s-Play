@@ -847,44 +847,13 @@
   }
 }
 
-/* Calage final d'après la dernière capture :
-   - la rangée des créatures du joueur remonte avec sa bordure ;
-   - les réserves du joueur restent au-dessus de sa main ;
-   - le rail gauche garde une largeur plus proche des piles. */
+/* Positionnement des deux camps par rapport à la ligne médiane :
+   les cartes adverses restent dans leur moitié haute, sans déplacer le filet. */
 @media (orientation: landscape) and (pointer: coarse) {
-  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .card-row--equipe {
-    translate: 0 -20svh !important;
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .card-row--ennemi {
+    translate: 0 -14svh !important;
   }
-  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .card-row--equipe::after {
-    translate: none !important;
-  }
-
-  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-sites-lateraux {
-    width: 38px !important;
-    max-width: 38px !important;
-  }
-  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-sites-lateraux--joueur {
-    top: auto !important;
-    bottom: calc(var(--rpg-touch-hand) - 4px + env(safe-area-inset-bottom, 0px)) !important;
-  }
-  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__empty {
-    min-height: 34px !important;
-    aspect-ratio: .9 !important;
-  }
-  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__slot > .rpg-card--site {
-    aspect-ratio: .9 !important;
-  }
-
-  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-hidden-hand {
-    position: absolute !important;
-    top: max(56px, calc(env(safe-area-inset-top, 0px) + 48px)) !important;
-    bottom: auto !important;
-    left: clamp(250px, 27vw, 420px) !important;
-    right: auto !important;
-    grid-column: auto !important;
-    grid-row: auto !important;
-    justify-content: flex-start !important;
-    transform: none !important;
-    z-index: 12 !important;
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .card-row--ennemi::after {
+    translate: 0 14svh !important;
   }
 }
