@@ -357,11 +357,11 @@ export function buildTipazaEdgeMasonry(width, height) {
 function buildTipazaOceanMask() {
   const size = 256;
   const data = new Uint8Array(size * size * 4);
-  // La fenêtre transparente suit l'empreinte complète du pavage de Tipaza.
-  // La mer reste sur les marges extérieures et ne recouvre plus les rangées
-  // de dalles du haut et du bas. Le dégradé conserve une transition douce.
-  const innerX = 0.82;
-  const innerY = 0.92;
+  // La fenêtre transparente protège le pavage et le socle, mais rapproche
+  // la mer des quatre côtés pour former une bordure méditerranéenne visible.
+  // Le dégradé garde une transition douce sans recouvrir les dalles.
+  const innerX = 0.72;
+  const innerY = 0.74;
   for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
     const nx = Math.abs((x + 0.5) / size * 2 - 1);
     const ny = Math.abs((y + 0.5) / size * 2 - 1);
