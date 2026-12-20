@@ -859,14 +859,11 @@ test('les nuages de Tipaza ont une texture haute définition et des formes irré
 });
 
 
-test('la mer de Tipaza possède un volume animé et une réfraction physique', () => {
+test('la mer de Tipaza affiche des vagues volumétriques et des reflets nets', () => {
   const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
-  assert.match(scene, /PlaneGeometry\(width \* 1\.5, height \* 1\.5, 180, 180\)/,
-    'la surface possède assez de subdivisions pour former des vagues en volume');
-  assert.match(scene, /transmission: 0\.22,[\s\S]*thickness: 0\.42/,
-    'le matériau réfracte la lumière comme une eau peu profonde');
-  assert.match(scene, /positions\.setZ\(i, base\[i \* 3 \+ 2\] \+ amplitude \*/ ,
-    'les vagues déforment réellement la surface en hauteur');
-  assert.match(scene, /ocean\.geometry\.computeVertexNormals\(\)/,
-    'les normales sont recalculées pour des reflets cohérents sur les vagues');
+  assert.match(scene, /color: '#168da5',[\s\S]*roughness: 0\.075/);
+  assert.match(scene, /opacity: 0\.39,[\s\S]*alphaMap: buildTipazaOceanMask\(\)/);
+  assert.match(scene, /waveAmplitude = Math\.min\(width, height\) \* 0\.013/);
+  assert.match(scene, /const crest = Math\.pow\(Math\.max\(0, Math\.sin/);
+  assert.match(scene, /envMapIntensity = 4\.2 \+ Math\.sin/);
 });
