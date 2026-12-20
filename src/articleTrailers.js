@@ -119,6 +119,37 @@ export function trailerWatchUrl(id, playlistId) {
 }
 
 export const articleTrailers = {
+  // ---- Édition du 20 décembre 2026 -----------------------------------------
+  // Aucun des quatre sujets n'a de vidéo officielle vérifiée sur une chaîne
+  // YouTube officielle à la date de publication : le calendrier Xbox Wire et
+  // le billet Bethesda sont des annonces écrites, la bande-annonce de Ray Gunn
+  // est hébergée par Netflix Tudum (sans upload YouTube officiel contrôlé), et
+  // Meta a publié un billet de recherche sans vidéo dédiée. L'absence est donc
+  // dite dans chaque article, sans inventer de lecteur.
+  "xbox-sorties-21-25-decembre-neuf-jeux": {
+    label: "XBOX · SORTIES DU 21 AU 25",
+    meta: "XBOX WIRE · CALENDRIER",
+    pending: "Xbox Wire a publié le 18 décembre son calendrier des sorties du 21 au 25 décembre, sans bande-annonce dédiée à cette semaine. Aucun clip tiers n’est présenté comme officiel.",
+    credit: "Visuel officiel Xbox Wire. Aucun lecteur vidéo n’est intégré faute de vidéo officielle dédiée.",
+  },
+  "game-pass-bethesda-dlc-17-decembre": {
+    label: "GAME PASS · DLC BETHESDA",
+    meta: "XBOX WIRE · 17 DÉCEMBRE",
+    pending: "Xbox Wire a annoncé le 17 décembre l’arrivée de six DLC Bethesda dans Game Pass, sans publier de bande-annonce consacrée à ce lot. Aucun clip tiers n’est présenté comme officiel.",
+    credit: "Visuel officiel Xbox Wire. Aucun lecteur vidéo n’est intégré faute de vidéo officielle dédiée.",
+  },
+  "cinema/ray-gunn-netflix-disponible-18-decembre": {
+    label: "RAY GUNN · NETFLIX",
+    meta: "NETFLIX TUDUM · BANDE-ANNONCE",
+    pending: "Netflix Tudum héberge la bande-annonce officielle sur sa page du film. Nous n’avons pas vérifié d’upload correspondant sur une chaîne YouTube officielle Netflix ; la vidéo est donc accessible depuis le lien source, sans lecteur YouTube tiers.",
+    credit: "Visuel de presse officiel Netflix Tudum. Voir la bande-annonce sur la page source liée dans l’article.",
+  },
+  "tech/meta-muse-glimmer-1-5-18-decembre": {
+    label: "MUSE GLIMMER 1.5 · META",
+    meta: "META · BILLET DE RECHERCHE",
+    pending: "Meta a publié le 18 décembre un billet de recherche et le package muse-inference, sans vidéo officielle dédiée. Aucun clip tiers n’est présenté comme officiel.",
+    credit: "Visuel repris de l’annonce officielle Meta du 18 décembre 2026. Aucun lecteur vidéo n’est intégré.",
+  },
   // ---- Édition du 17 décembre 2026 -----------------------------------------
   "nioh-3-bloody-insurrection-sortie-17-decembre": {
     label: "NIOH 3 · BLOODY INSURRECTION",

@@ -86,7 +86,10 @@ try {
     }, { language: lang, color: theme });
     await context.route('**/*', (route) => {
       const url = new URL(route.request().url());
-      if (brokenImage && latest.story.fallbackImage && url.pathname.endsWith(`/${latest.story.image}`)) {
+      // L'image officielle peut être distante (URL absolue) ou locale (chemin
+      // relatif) : dans les deux cas, la panne simulée doit déclencher le
+      // repli SVG de la carte, pas laisser le lecteur sur une image cassée.
+      if (brokenImage && latest.story.fallbackImage && (url.pathname.endsWith(`/${latest.story.image}`) || url.href === latest.story.image)) {
         return route.fulfill({ status: 404, body: '' });
       }
       if (url.origin === address) return route.continue();

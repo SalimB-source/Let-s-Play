@@ -123,6 +123,11 @@ const officialDomains = [
   'pocketpair.jp',
   // AI for All, portail officiel du programme sud-coréen, copiloté par le MSIT et NIPA.
   'ai4all.go.kr',
+  // 20 décembre 2026 : le billet de recherche Meta annonçant Muse Glimmer 1.5 est
+  // publié sur research.meta.ai (le laboratoire de recherche lui-même), avec les
+  // poids et le moteur muse-inference cités en source. Billet technique, pas un
+  // média tiers.
+  'research.meta.ai',
 ];
 
 export function officialSourceUrl(value) {

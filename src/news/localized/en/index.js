@@ -3,38 +3,6 @@
 // corps complet de chaque article vit dans ./<slug>.js et n’est chargé qu’à son
 // ouverture.
 export const listings = {
-  '/news/haul-yeah-sortie-16-decembre': {
-    title: 'HAUL YEAH!',
-    accent: 'LOAD IT, STRAP IT, DRIVE IT.',
-    dek: 'Moonjump’s colourful delivery-driving sandbox launches today on PC, PlayStation 5 and Xbox. Play solo or share the work in local split-screen co-op.',
-    imageAlt: 'Thumbnail of Moonjump’s official Haul Yeah! gameplay trailer.',
-    category: 'GAMING · MOONJUMP',
-    readTime: '3 MIN READ'
-  },
-  '/news/xbox-sorties-16-decembre-dancin-divas-roll-in-paradise': {
-    title: 'XBOX',
-    accent: 'TWO NEW GAMES TODAY.',
-    dek: 'Dancin’ Divas brings pixel-art arcade brawling across 16 stages, while Roll in Paradise follows a boy helping an alien repair its ship. Both arrive on Xbox today.',
-    imageAlt: 'Original Let’s Play illustration: a controller surrounded by colorful pixels.',
-    category: 'GAMING · XBOX',
-    readTime: '3 MIN READ'
-  },
-  '/news/cinema/give-me-some-sugah-sortie-netflix-16-decembre': {
-    title: 'GIVE ME SOME SUGAH',
-    accent: 'A BAKERY OF HER OWN.',
-    dek: 'Tasha Smith’s new film starring Taraji P. Henson is now streaming on Netflix. Inspired by a true story, it follows a Chicago bakery owner chasing a fresh start.',
-    imageAlt: 'Thumbnail of Netflix’s official Give Me Some Sugah trailer.',
-    category: 'CINEMA & SERIES · NETFLIX',
-    readTime: '3 MIN READ'
-  },
-  '/news/cinema/dune-part-three-sortie-internationale-16-decembre': {
-    title: 'DUNE: PART THREE',
-    accent: 'INTERNATIONAL RELEASE BEGINS.',
-    dek: 'Dune: Part Three begins its international theatrical rollout today, ahead of its North American release on 18 December. Local cinema schedules may differ.',
-    imageAlt: 'Thumbnail of Warner Bros.’ official Dune: Part Three trailer.',
-    category: 'CINEMA · WARNER BROS.',
-    readTime: '3 MIN READ'
-  },
   "/news/aga-2026-nomines-22-janvier-2027": {
     "title": "AGA 2026",
     "accent": "THE NOMINEES ARE IN.",
@@ -211,6 +179,14 @@ export const listings = {
     "category": "CINEMA & SERIES · NETFLIX",
     "readTime": "4 MIN READ"
   },
+  "/news/cinema/ray-gunn-netflix-disponible-18-decembre": {
+    "title": "RAY GUNN",
+    "accent": "ANIMATED NOIR.",
+    "dek": "Ray Gunn, Brad Bird's animated film, has been available on Netflix since 18 December. Sam Rockwell and Scarlett Johansson lead the voice cast of this science-fiction noir.",
+    "imageAlt": "Netflix press image showing Ray Gunn and Venus Nova in a futuristic vehicle for the film Ray Gunn.",
+    "category": "CINEMA · NETFLIX",
+    "readTime": "3 MIN READ"
+  },
   "/news/cinema/salish-12-games-of-christmas-netflix-28-novembre": {
     "title": "SALISH",
     "accent": "TWELVE GAMES.",
@@ -377,6 +353,14 @@ export const listings = {
     "dek": "The Game Awards Players’ Voice moves to round two on 3 December with ten games, while the PS Blog closes its nineteen categories on 9 December. Two public ballots, two calendars, one month.",
     "imageAlt": "Official Players’ Voice round one visual: the “Players’ Voice Round 1” title, the ceremony date and a mosaic of the thirty nominated games. © The Game Awards.",
     "category": "GAMING · PUBLIC AWARDS",
+    "readTime": "3 MIN READ"
+  },
+  "/news/game-pass-bethesda-dlc-17-decembre": {
+    "title": "GAME PASS",
+    "accent": "SIX BETHESDA DLC.",
+    "dek": "Six Bethesda expansions join Game Pass from 17 December: Starfield, DOOM Eternal, Wolfenstein II, Prey, The Evil Within and RAGE, depending on your plan.",
+    "imageAlt": "Official Starfield: Shattered Space visual reused from the Xbox Wire announcement of the Bethesda DLC.",
+    "category": "GAMING · XBOX GAME PASS",
     "readTime": "3 MIN READ"
   },
   "/news/game-pass-deux-jeux-arrivent-15-decembre": {
@@ -771,6 +755,14 @@ export const listings = {
     "category": "TECH · OPENAI",
     "readTime": "4 MIN READ"
   },
+  "/news/tech/meta-muse-glimmer-1-5-18-decembre": {
+    "title": "MUSE GLIMMER 1.5",
+    "accent": "30 BILLION, RUN LOCALLY.",
+    "dek": "Meta publishes Muse Glimmer 1.5 on 18 December, an open 30-billion-parameter model that runs on a single consumer GPU, with a one-million-token context window.",
+    "imageAlt": "Visual from the Meta research blog for the Muse Glimmer 1.5 announcement.",
+    "category": "TECH · META",
+    "readTime": "3 MIN READ"
+  },
   "/news/tech/neuralink-link-essai-pivotal-fda": {
     "title": "NEURALINK",
     "accent": "TRIAL CLEARED.",
@@ -873,6 +865,14 @@ export const listings = {
     "dek": "Insomniac shipped a free Marvel’s Wolverine update on 4 December: a permadeath mode, four new Nightmare Trials, a suit inspired by X-Men ’97 and several settings players had asked for.",
     "imageAlt": "Official Marvel’s Wolverine visual: Logan, claws out, takes on an armoured enemy in a setting on fire. © Sony Interactive Entertainment / Marvel.",
     "category": "GAMING · INSOMNIAC GAMES",
+    "readTime": "3 MIN READ"
+  },
+  "/news/xbox-sorties-21-25-decembre-neuf-jeux": {
+    "title": "XBOX",
+    "accent": "NINE GAMES AHEAD.",
+    "dek": "Xbox Wire publishes its 21–25 December calendar on 18 December: nine independent games, from Cast n Chill to Warhounds, with nothing due on Christmas Day.",
+    "imageAlt": "Official visual from the Xbox Wire calendar for releases from 21 to 25 December 2026.",
+    "category": "GAMING · XBOX",
     "readTime": "3 MIN READ"
   },
   "/news/xenoblade-chronicles-3-switch-2-edition-3-decembre": {
