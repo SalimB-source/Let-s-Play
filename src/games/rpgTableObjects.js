@@ -1489,6 +1489,49 @@ function buildJapanesePine(env) {
   return group;
 }
 
+/** Sphinx égyptien sculpté en calcaire, avec némès, plinthe et détails dorés. */
+function buildPharaohSphinx(env) {
+  const kit = materials(env);
+  const group = new THREE.Group();
+  const limestone = kit.standard('calcaire-sphinx', { color: '#c9a875', roughness: 0.88, metalness: 0.02 });
+  const shadow = kit.standard('calcaire-ombre', { color: '#8d704d', roughness: 0.94, metalness: 0 });
+  const gold = kit.metal('or-sphinx', '#c49a45', 0.32, 0.78);
+  const add = (geometry, material, name, x, y, z) => {
+    const part = mesh(geometry, material, name);
+    part.position.set(x, y, z);
+    group.add(part);
+    return part;
+  };
+  add(new THREE.BoxGeometry(0.9, 1.42, 0.16), shadow, 'socle-sphinx');
+  add(new THREE.BoxGeometry(0.82, 1.34, 0.12), limestone, 'dalle-socle-sphinx', 0, 0, 0.13);
+  const body = add(new THREE.BoxGeometry(0.52, 0.94, 0.36), limestone, 'corps-lion-sphinx', 0, -0.08, 0.39);
+  body.rotation.z = -0.025;
+  add(new THREE.SphereGeometry(0.28, 20, 16), limestone, 'poitrail-sphinx', 0, 0.28, 0.48);
+  for (const side of [-1, 1]) {
+    const leg = add(new THREE.CylinderGeometry(0.085, 0.11, 0.52, 12), limestone, 'patte-sphinx', side * 0.19, -0.42, 0.28);
+    leg.rotation.x = Math.PI / 2;
+    add(new THREE.BoxGeometry(0.16, 0.22, 0.1), shadow, 'griffe-sphinx', side * 0.19, -0.61, 0.19);
+    const stripe = add(new THREE.BoxGeometry(0.035, 0.78, 0.045), gold, 'galon-nemes', side * 0.22, 0.37, 0.88);
+    stripe.rotation.z = side * 0.16;
+  }
+  const head = add(new THREE.SphereGeometry(0.22, 20, 18), limestone, 'tete-sphinx', 0, 0.34, 0.88);
+  head.scale.set(0.82, 0.82, 1.18);
+  add(new THREE.BoxGeometry(0.48, 0.48, 0.16), gold, 'coiffe-nemes', 0, 0.34, 1.03);
+  for (const side of [-1, 1]) {
+    const flap = add(new THREE.BoxGeometry(0.13, 0.42, 0.18), limestone, 'pan-lateral-nemes', side * 0.2, 0.28, 0.82);
+    flap.rotation.z = side * -0.16;
+  }
+  add(new THREE.BoxGeometry(0.055, 0.1, 0.035), gold, 'uraeus-front', 0, 0.52, 1.02);
+  add(new THREE.BoxGeometry(0.08, 0.025, 0.025), shadow, 'ligne-yeux-sphinx', 0, 0.46, 1.035);
+  for (let i = 0; i < 5; i += 1) {
+    const mark = add(new THREE.BoxGeometry(0.035, 0.11, 0.012), gold, 'gravure-socle-sphinx',
+      -0.25 + i * 0.125, -0.67, 0.215);
+    mark.rotation.z = (i - 2) * 0.08;
+  }
+  group.userData = { kind: 'pharaoh-sphinx-3d', extent: 0.8 };
+  return group;
+}
+
 const BUILDERS = Object.freeze({
   bol: buildBowl,
   galets: buildPebbles,
@@ -1529,7 +1572,7 @@ const BUILDERS = Object.freeze({
   'tipaza-ruines-romaines-3d': buildTipazaRomanRuin,
   'japanese-palace-gallery-3d': buildJapanesePalaceGallery,
   'japanese-stone-lantern-3d': buildJapaneseStoneLantern,
-  'japanese-pine-3d': buildJapanesePine,
+  'japanese-pine-3d': buildJapanesePine,\n  'pharaoh-sphinx-3d': buildPharaohSphinx,
   piece: buildCoin,
 });
 
