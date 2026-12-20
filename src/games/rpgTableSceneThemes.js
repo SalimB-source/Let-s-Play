@@ -385,10 +385,10 @@ const TABLE_RELIEFS = Object.freeze({
   'palais-du-pharaon': [
     {kind:'egyptian-lotus-column-3d',u:0.1,v:0.1,size:0.19,angle:0},
     {kind:'egyptian-lotus-column-3d',u:0.9,v:0.1,size:0.19,angle:0},
-    {kind:'pharaoh-sphinx-3d',u:0.055,v:0.3,size:0.16,angle:90},
-    {kind:'pharaoh-sphinx-3d',u:0.945,v:0.3,size:0.16,angle:270},
-    {kind:'pharaoh-sphinx-3d',u:0.055,v:0.72,size:0.16,angle:90},
-    {kind:'pharaoh-sphinx-3d',u:0.945,v:0.72,size:0.16,angle:270},
+    {kind:'pharaoh-sphinx-painted',u:0.055,v:0.3,size:0.16,angle:90},
+    {kind:'pharaoh-sphinx-painted',u:0.945,v:0.3,size:0.16,angle:270},
+    {kind:'pharaoh-sphinx-painted',u:0.055,v:0.72,size:0.16,angle:90},
+    {kind:'pharaoh-sphinx-painted',u:0.945,v:0.72,size:0.16,angle:270},
   ],
   'navire-pirate': [
     {kind:'navire-pirate-3d',u:0.08,v:0.5,size:0.22,angle:0},
