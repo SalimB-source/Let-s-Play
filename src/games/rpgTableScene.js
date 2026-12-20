@@ -435,7 +435,7 @@ function buildTipazaOceanMask() {
   for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
     const u = (x + 0.5) / size;
     const v = (y + 0.5) / size;
-    const nx = (u - 0.5) / 0.20;
+    const nx = (u - 0.5) / 0.50;
     const ny = (v - 0.5) / 0.30;
     const angle = Math.atan2(ny, nx);
     const radius = Math.hypot(nx, ny);
