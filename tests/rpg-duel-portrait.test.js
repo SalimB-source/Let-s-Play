@@ -181,3 +181,16 @@ test('les cases et les cartes posées reprennent toute la largeur debout', () =>
   assert.doesNotMatch(bloc, /\*\s*\.72\)/,
     'la réduction à 72 % du paysage ne doit pas s’appliquer au portrait');
 });
+
+test('un téléphone en paysage affiche un écran portrait obligatoire au-dessus du duel', () => {
+  const garde = portrait.slice(portrait.lastIndexOf('@media (orientation: landscape)'));
+  assert.match(garde, /orientation:\\s*landscape/);
+  assert.match(garde, /pointer:\\s*coarse/);
+  assert.match(garde, /max-width:\\s*900px/);
+  assert.match(garde, /rpg-battle\\[data-scene="duel"\\]\\.rpg-battle--touch::after/);
+  assert.match(garde, /content:\\s*"Tournez votre téléphone en portrait pour jouer"/);
+  assert.match(garde, /position:\\s*fixed/);
+  assert.match(garde, /inset:\\s*0/);
+  assert.match(garde, /z-index:\\s*999999/);
+  assert.match(garde, /pointer-events:\\s*auto/);
+});
