@@ -1489,6 +1489,59 @@ function buildJapanesePine(env) {
   return group;
 }
 
+/** Colonne égyptienne en calcaire, chapiteau lotus, bagues de bronze et gravures. */
+function buildEgyptianLotusColumn(env) {
+  const kit = materials(env);
+  const group = new THREE.Group();
+  const limestone = kit.standard('calcaire-lotus', { color: '#d6bd91', roughness: 0.9, metalness: 0.01 });
+  const limestoneLight = kit.standard('calcaire-clair-lotus', { color: '#ead7ad', roughness: 0.86, metalness: 0.01 });
+  const carved = kit.standard('gravure-lotus', { color: '#9b8058', roughness: 0.96, metalness: 0 });
+  const bronze = kit.metal('bronze-lotus', '#b7863e', 0.38, 0.72);
+  const add = (geometry, material, name, x, y, z) => {
+    const part = mesh(geometry, material, name);
+    part.position.set(x, y, z);
+    group.add(part);
+    return part;
+  };
+
+  add(new THREE.CylinderGeometry(0.34, 0.38, 0.13, 20), limestone, 'base-colonne-lotus', 0, 0, 0.065);
+  add(new THREE.CylinderGeometry(0.29, 0.29, 0.09, 20), bronze, 'bague-base-bronze', 0, 0, 0.16);
+  const shaft = add(new THREE.CylinderGeometry(0.205, 0.245, 1.38, 20), limestone, 'fut-colonne-lotus', 0, 0, 0.88);
+  shaft.rotation.x = Math.PI / 2;
+  for (let flute = 0; flute < 12; flute += 1) {
+    const angle = flute * Math.PI / 6;
+    const rib = add(new THREE.BoxGeometry(0.022, 0.022, 1.22), limestoneLight, 'cannelure-colonne', Math.cos(angle) * 0.205, Math.sin(angle) * 0.205, 0.88);
+    rib.rotation.z = angle;
+  }
+  for (const z of [0.22, 1.52]) {
+    add(new THREE.CylinderGeometry(0.255, 0.255, 0.055, 20), bronze, 'bague-bronze-colonne', 0, 0, z);
+  }
+  add(new THREE.CylinderGeometry(0.27, 0.23, 0.16, 20), limestoneLight, 'echine-chapiteau', 0, 0, 1.62);
+  add(new THREE.CylinderGeometry(0.36, 0.29, 0.16, 20), limestone, 'abaque-chapiteau', 0, 0, 1.78);
+  // Pétales de lotus ouverts autour du chapiteau.
+  for (let petal = 0; petal < 10; petal += 1) {
+    const angle = petal * Math.PI * 2 / 10;
+    const bloom = add(new THREE.SphereGeometry(0.16, 12, 10), limestoneLight, 'petale-lotus', Math.cos(angle) * 0.22, Math.sin(angle) * 0.22, 1.91);
+    bloom.scale.set(0.72, 0.72, 1.65);
+    bloom.rotation.z = angle;
+  }
+  add(new THREE.CylinderGeometry(0.22, 0.22, 0.12, 20), bronze, 'coeur-lotus-bronze', 0, 0, 2.02);
+  // Panneaux verticaux gravés, motifs répétés façon signes hiéroglyphiques.
+  for (let panel = 0; panel < 8; panel += 1) {
+    const angle = panel * Math.PI / 4;
+    const x = Math.cos(angle) * 0.247;
+    const y = Math.sin(angle) * 0.247;
+    const glyph = add(new THREE.BoxGeometry(0.045, 0.018, 0.48), carved, 'panneau-hieroglyphe', x, y, 0.88);
+    glyph.rotation.z = angle;
+    for (let mark = 0; mark < 3; mark += 1) {
+      const sign = add(new THREE.BoxGeometry(0.026, 0.025, 0.025), bronze, 'signe-grave-colonne', x, y - 0.012, 0.72 + mark * 0.15);
+      sign.rotation.z = angle + mark * 0.22;
+    }
+  }
+  group.userData = { kind: 'egyptian-lotus-column-3d', extent: 0.82 };
+  return group;
+}
+
 /** Sphinx égyptien sculpté en calcaire, avec némès, plinthe et détails dorés. */
 function buildPharaohSphinx(env) {
   const kit = materials(env);
@@ -1572,7 +1625,9 @@ const BUILDERS = Object.freeze({
   'tipaza-ruines-romaines-3d': buildTipazaRomanRuin,
   'japanese-palace-gallery-3d': buildJapanesePalaceGallery,
   'japanese-stone-lantern-3d': buildJapaneseStoneLantern,
-  'japanese-pine-3d': buildJapanesePine,\n  'pharaoh-sphinx-3d': buildPharaohSphinx,
+  'japanese-pine-3d': buildJapanesePine,
+  'pharaoh-sphinx-3d': buildPharaohSphinx,
+  'egyptian-lotus-column-3d': buildEgyptianLotusColumn,
   piece: buildCoin,
 });
 
