@@ -381,7 +381,6 @@ const TABLE_RELIEFS = Object.freeze({
     {kind:'tipaza-ruines-romaines-3d',u:0.035,v:0.49,size:0.17,angle:8},
     {kind:'tipaza-ruines-romaines-3d',u:0.965,v:0.49,size:0.17,angle:172},
   ],
-  'cour-de-l-empereur': [{kind:'rochers-relief',u:0.14,v:0.08,size:0.14,angle:0},{kind:'foret-sapins-3d',u:0.86,v:0.08,size:0.15,angle:0}],
   'necropole-des-dalles': [{kind:'dunes-relief',u:0.16,v:0.08,size:0.18,angle:0},{kind:'dunes-relief',u:0.84,v:0.08,size:0.18,angle:0},{kind:'colonnes-relief',u:0.5,v:0.94,size:0.13,angle:0}],
   'palais-du-pharaon': [{kind:'colonnes-relief',u:0.1,v:0.1,size:0.19,angle:0},{kind:'colonnes-relief',u:0.9,v:0.1,size:0.19,angle:0}],
   'navire-pirate': [
