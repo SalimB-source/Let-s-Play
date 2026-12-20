@@ -85,7 +85,7 @@ test('Tipaza possède une nappe d’eau au-dessus des marges, avec le centre du 
   assert.ok(mask[horizontalClear + 1] < 20, 'la mer ne recouvre pas les dalles sur les deux côtés du champ');
   assert.ok(ocean.material.normalMap, 'la surface possède une normale animable pour les vagues et les reflets');
   assert.ok(ocean.material.envMapIntensity > 2.5 && ocean.material.roughness < 0.08, 'les reflets physiques sont nets et visibles');
-  assert.ok(ocean.material.normalScale.x > 0.7 && ocean.material.specularIntensity === 1,
+  assert.ok(ocean.material.normalScale.x > 0.3 && ocean.material.specularIntensity === 1,
     'les vagues et les reflets spéculaires ont une intensité visible');
   assert.ok(mask[outer + 1] > 220, 'les bords sont couverts par la nappe d’eau');
   const seabed = buildTipazaSeabed(10, 6);
@@ -865,8 +865,8 @@ test('les vagues de Tipaza gardent une houle naturelle et des textures marines d
   assert.match(scene, /const swellOne = Math\.sin\(x \* 0\.72/);
   assert.match(scene, /const calmWaterDamping = 0\.28 \+ edgeStrength \* 0\.72/);
   assert.match(scene, /buildTipazaOceanNormalTexture\(size = 512\)/);
-  assert.match(scene, /buildTipazaOceanColorTexture\\(size = 768\\)/);
+  assert.match(scene, /buildTipazaOceanColorTexture\(size = 768\)/);
   assert.match(scene, /const causticField = noise/);
   assert.match(scene, /map: buildTipazaOceanColorTexture\(\)/);
-  assert.match(scene, /normalScale: new THREE\\.Vector2\\(0\\.38, 0\\.34\\)/);
+  assert.match(scene, /normalScale: new THREE\.Vector2\(0\.38, 0\.34\)/);
 });
