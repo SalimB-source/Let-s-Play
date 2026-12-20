@@ -39,7 +39,7 @@ test('Tipaza garde les colonnes et ruines périphériques sans pavage superposé
     bounds.max = Math.max(bounds.max, uv.getX(i));
     rowBounds.set(row, bounds);
   }
-  const rows = [...rowBounds.values()];
+  const rows = [...rowBounds.entries()].sort(([a], [b]) => a - b).map(([, bounds]) => bounds);
   assert.ok(rows[0].max - rows[0].min < rows[Math.floor(rows.length / 2)].max - rows[Math.floor(rows.length / 2)].min, 'les extrémités sont resserrées et la zone garde une silhouette non rectangulaire');
   const z = geometry.attributes.position;
   let minZ = Infinity, maxZ = -Infinity;
