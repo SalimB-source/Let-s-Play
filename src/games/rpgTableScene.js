@@ -579,7 +579,7 @@ export function buildTipazaOcean(width, height, environment = null) {
     normalMap: buildTipazaOceanNormalTexture(),
     normalScale: new THREE.Vector2(0.38, 0.34),
     transparent: true,
-    opacity: 0.52,
+    opacity: 0.68,
     alphaMap: buildTipazaOceanMask(),
     depthWrite: false,
     side: THREE.DoubleSide,
