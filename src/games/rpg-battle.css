@@ -8502,19 +8502,9 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
    Le masque garde le champ de dalles central entièrement dégagé. */
 .rpg-table-3d[data-table-3d="ruines-de-tipaza"][data-renderer="fallback"] {
   opacity: 1;
-  background:
-    radial-gradient(ellipse 18% 9% at 18% 22%, rgba(30, 112, 130, .9), transparent 100%),
-    radial-gradient(ellipse 24% 13% at 79% 18%, rgba(10, 67, 91, .88), transparent 100%),
-    radial-gradient(ellipse 22% 15% at 16% 78%, rgba(5, 62, 83, .92), transparent 100%),
-    radial-gradient(ellipse 26% 12% at 83% 79%, rgba(17, 103, 119, .9), transparent 100%),
-    radial-gradient(ellipse 42% 24% at 50% 4%, rgba(37, 143, 158, .78), transparent 100%),
-    radial-gradient(ellipse 40% 22% at 50% 96%, rgba(9, 81, 105, .84), transparent 100%),
-    linear-gradient(145deg, #07394f 0%, #126b7b 42%, #06445c 72%, #082f48 100%);
-  -webkit-mask-image: radial-gradient(ellipse 25% 31% at 50% 50%, transparent 0 72%, #000 94%);
-  mask-image: radial-gradient(ellipse 25% 31% at 50% 50%, transparent 0 72%, #000 94%);
-}
-.rpg-table-3d[data-table-3d="ruines-de-tipaza"][data-renderer="fallback"] .rpg-table-3d__canvas {
-  display: none;
+  background: transparent;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 .rpg-table-3d[data-table-3d="ruines-de-tipaza"][data-renderer="fallback"]::before,
 .rpg-table-3d[data-table-3d="ruines-de-tipaza"][data-renderer="fallback"]::after {
@@ -8527,6 +8517,17 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 .rpg-table-3d[data-table-3d="ruines-de-tipaza"][data-renderer="fallback"]::before {
   background:
+    radial-gradient(ellipse 18% 9% at 18% 22%, rgba(30, 112, 130, .9), transparent 100%),
+    radial-gradient(ellipse 24% 13% at 79% 18%, rgba(10, 67, 91, .88), transparent 100%),
+    radial-gradient(ellipse 22% 15% at 16% 78%, rgba(5, 62, 83, .92), transparent 100%),
+    radial-gradient(ellipse 26% 12% at 83% 79%, rgba(17, 103, 119, .9), transparent 100%),
+    radial-gradient(ellipse 42% 24% at 50% 4%, rgba(37, 143, 158, .78), transparent 100%),
+    radial-gradient(ellipse 40% 22% at 50% 96%, rgba(9, 81, 105, .84), transparent 100%),
+    linear-gradient(145deg, #07394f 0%, #126b7b 42%, #06445c 72%, #082f48 100%);
+  opacity: .94;
+}
+.rpg-table-3d[data-table-3d="ruines-de-tipaza"][data-renderer="fallback"]::after {
+  background:
     radial-gradient(ellipse 34% 5% at 14% 18%, rgba(173, 238, 225, .24), transparent 100%),
     radial-gradient(ellipse 27% 7% at 83% 28%, rgba(193, 247, 233, .2), transparent 100%),
     radial-gradient(ellipse 38% 8% at 26% 74%, rgba(108, 204, 194, .22), transparent 100%),
@@ -8538,24 +8539,10 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
     radial-gradient(ellipse 3.2% 1.3% at 13% 83%, rgba(228, 255, 248, .66), transparent 100%),
     radial-gradient(ellipse 2.4% 1% at 72% 93%, rgba(226, 255, 248, .7), transparent 100%);
   filter: blur(2px);
-  opacity: .95;
-  mix-blend-mode: screen;
-}
-.rpg-table-3d[data-table-3d="ruines-de-tipaza"][data-renderer="fallback"]::after {
-  background:
-    radial-gradient(ellipse 8% 2.2% at 12% 24%, rgba(239, 255, 249, .76), transparent 100%),
-    radial-gradient(ellipse 11% 2.6% at 36% 8%, rgba(224, 255, 248, .54), transparent 100%),
-    radial-gradient(ellipse 9% 2.4% at 71% 18%, rgba(235, 255, 248, .68), transparent 100%),
-    radial-gradient(ellipse 12% 2.8% at 88% 72%, rgba(226, 255, 248, .58), transparent 100%),
-    radial-gradient(ellipse 10% 2.5% at 22% 91%, rgba(235, 255, 248, .62), transparent 100%),
-    radial-gradient(ellipse 7% 2% at 59% 96%, rgba(222, 255, 248, .58), transparent 100%);
-  filter: blur(4px);
-  opacity: .58;
+  opacity: .72;
   mix-blend-mode: screen;
 }
 
-/* Repli visible des Abysses si WebGL échoue ou n'est pas disponible.
-   Le relief reste lisible au lieu de laisser le canvas transparent. */
 .rpg-table-3d[data-table-3d="abysses-phosphorescentes"][data-renderer="fallback"] {
   opacity: 1;
   background:
