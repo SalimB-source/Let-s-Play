@@ -147,36 +147,50 @@ export function buildTipazaPavingGeometry(width, height) {
  * de la peinture, qui amplifiait ses plis et sa ligne de raccord au centre.
  */
 function createTipazaPavingBumpTexture() {
-  const size = 512;
+  const size = 768;
   const data = new Uint8Array(size * size * 4);
-  for (let y = 0; y < size; y += 1) {
-    for (let x = 0; x < size; x += 1) {
-      const u = (x + 0.5) / size;
-      const v = (y + 0.5) / size;
-      const row = Math.min(TIPAZA_PAVING_ROWS - 1, Math.floor(v * TIPAZA_PAVING_ROWS));
-      const stagger = row % 2 ? 0.5 : 0;
-      const tileX = u * TIPAZA_PAVING_COLUMNS + stagger;
-      const tileY = v * TIPAZA_PAVING_ROWS;
-      const cellX = Math.floor(tileX);
-      const cellY = Math.min(TIPAZA_PAVING_ROWS - 1, Math.floor(tileY));
-      const localX = tileX - cellX;
-      const localY = tileY - cellY;
-      const jointDistance = Math.min(localX, 1 - localX, localY, 1 - localY);
-      const joint = 1 - smoothstep(0.018, 0.07, jointDistance);
-      const stoneTone = (pavingHash(cellX, cellY) - 0.5) * 26;
-      const grain = Math.sin(x * 0.19 + y * 0.11) * 3.5 + Math.cos(y * 0.23 - x * 0.07) * 2.5;
-      const tone = Math.max(24, Math.min(228, Math.round(154 + stoneTone + grain - joint * 112)));
-      const offset = (y * size + x) * 4;
-      data[offset] = tone;
-      data[offset + 1] = tone;
-      data[offset + 2] = tone;
-      data[offset + 3] = 255;
-    }
+  const hash = (x, y) => {
+    const n = Math.sin(x * 127.1 + y * 311.7 + 19.19) * 43758.5453;
+    return n - Math.floor(n);
+  };
+  const noise = (x, y, scale) => {
+    const px = x * scale, py = y * scale;
+    const ix = Math.floor(px), iy = Math.floor(py);
+    const fx = px - ix, fy = py - iy;
+    const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+    const a = hash(ix, iy), b = hash(ix + 1, iy);
+    const c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
+    return THREE.MathUtils.lerp(THREE.MathUtils.lerp(a, b, sx), THREE.MathUtils.lerp(c, d, sx), sy);
+  };
+  for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
+    const u = (x + 0.5) / size, v = (y + 0.5) / size;
+    const row = Math.min(TIPAZA_PAVING_ROWS - 1, Math.floor(v * TIPAZA_PAVING_ROWS));
+    const stagger = row % 2 ? 0.5 : 0;
+    const tileX = u * TIPAZA_PAVING_COLUMNS + stagger;
+    const tileY = v * TIPAZA_PAVING_ROWS;
+    const cellX = Math.floor(tileX), cellY = Math.floor(tileY);
+    const localX = tileX - cellX, localY = tileY - cellY;
+    const edge = Math.min(localX, 1 - localX, localY, 1 - localY);
+    const joint = 1 - smoothstep(0.014, 0.075, edge);
+    const broad = noise(u, v, 22);
+    const mid = noise(u + broad * 0.013, v - broad * 0.009, 94);
+    const fine = noise(u, v, 310);
+    const pores = hash(x, y);
+    const vein = Math.pow(Math.max(0, 1 - Math.abs(Math.sin(u * 173 + Math.sin(v * 49) * 2.2)) * 13), 8);
+    const pits = pores > 0.986 ? -22 : 0;
+    const stone = 145 + (pavingHash(cellX + 7, cellY + 19) - 0.5) * 22
+      + (broad - 0.5) * 28 + (mid - 0.5) * 30 + (fine - 0.5) * 18
+      + vein * 12 + pits - joint * 105;
+    const tone = Math.max(12, Math.min(245, Math.round(stone)));
+    const i = (y * size + x) * 4;
+    data[i] = tone; data[i + 1] = tone; data[i + 2] = tone; data[i + 3] = 255;
   }
   const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  texture.wrapS = texture.wrapT = THREE.ClampToEdgeWrapping;
   texture.magFilter = THREE.LinearFilter;
   texture.minFilter = THREE.LinearMipmapLinearFilter;
   texture.generateMipmaps = true;
+  texture.anisotropy = 8;
   texture.needsUpdate = true;
   return texture;
 }
@@ -357,16 +371,22 @@ export function buildTipazaEdgeMasonry(width, height) {
 function buildTipazaOceanMask() {
   const size = 256;
   const data = new Uint8Array(size * size * 4);
-  // La fenêtre transparente protège le pavage et le socle, mais rapproche
-  // la mer des quatre côtés pour former une bordure méditerranéenne visible.
-  // Le dégradé garde une transition douce sans recouvrir les dalles.
-  const innerX = 0.72;
-  const innerY = 0.74;
+  // Le rivage traverse les dalles avec une ligne de côte irrégulière.
+  // Plusieurs ondes de bruit à grande échelle créent des avancées et des
+  // retraits naturels. La transition douce laisse voir les pierres sous l'eau.
   for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
-    const nx = Math.abs((x + 0.5) / size * 2 - 1);
-    const ny = Math.abs((y + 0.5) / size * 2 - 1);
-    const edge = Math.max(nx / innerX, ny / innerY);
-    const alpha = smoothstep(1, 1.075, edge);
+    const u = (x + 0.5) / size;
+    const v = (y + 0.5) / size;
+    const nx = (u - 0.5) / 0.20;
+    const ny = (v - 0.5) / 0.27;
+    const angle = Math.atan2(ny, nx);
+    const radius = Math.hypot(nx, ny);
+    const coastNoise = Math.sin(angle * 2.7 + 0.8) * 0.105
+      + Math.sin(angle * 6.2 - 1.4) * 0.062
+      + Math.sin(u * 17 + v * 11) * 0.035
+      + Math.cos(u * 9 - v * 19) * 0.028
+      + Math.sin(u * 31 + v * 27) * 0.012;
+    const alpha = smoothstep(0.86, 1.045, radius + coastNoise);
     const offset = (y * size + x) * 4;
     data[offset] = 255;
     data[offset + 1] = Math.round(alpha * 255);
@@ -400,22 +420,27 @@ export function buildTipazaSeabedTexture(size = 256) {
 }
 export function buildTipazaSeabed(width, height) {
   const geometry = new THREE.PlaneGeometry(width * 1.5, height * 1.5);
-  const material = new THREE.MeshStandardMaterial({ map: buildTipazaSeabedTexture(), alphaMap: buildTipazaOceanMask(), transparent: true, roughness: 0.98, metalness: 0, depthWrite: true, side: THREE.DoubleSide });
+  const material = new THREE.MeshStandardMaterial({ map: buildTipazaSeabedTexture(), alphaMap: buildTipazaOceanMask(), transparent: true, opacity: 0.28, roughness: 0.98, metalness: 0, depthWrite: false, side: THREE.DoubleSide });
   const seabed = new THREE.Mesh(geometry, material); seabed.name = 'tipaza-mediterranean-seabed';
-  seabed.position.set(0, 0, 0.112); seabed.renderOrder = 0; seabed.receiveShadow = true; return seabed;
+  seabed.position.set(0, 0, 0.072); seabed.renderOrder = 0; seabed.receiveShadow = true; return seabed;
 }
-function buildTipazaOceanNormalTexture(size = 256) {
+function buildTipazaOceanNormalTexture(size = 512) {
   const data = new Uint8Array(size * size * 4);
-  const waveHeight = (u, v) => (
-    Math.sin(u * Math.PI * 2 * 2.4 + Math.sin(v * Math.PI * 2 * 1.3) * 0.7) * 0.48
-    + Math.sin(v * Math.PI * 2 * 3.7 - u * Math.PI * 2 * 1.6) * 0.31
-    + Math.sin((u + v * 0.72) * Math.PI * 2 * 8.5) * 0.13
-    + Math.sin((u * 1.8 - v) * Math.PI * 2 * 15) * 0.045
-  );
+  const waveHeight = (u, v) => {
+    // Houle longue, rides croisées, puis micro-ondulations déformées.
+    const warpX = Math.sin(v * Math.PI * 2 * 2.1 + Math.sin(u * 9.2) * 0.8) * 0.018;
+    const warpY = Math.cos(u * Math.PI * 2 * 1.7 + Math.sin(v * 7.4) * 0.7) * 0.016;
+    const a = u + warpX, b = v + warpY;
+    return Math.sin(a * 2 * Math.PI * 2.1 + b * 2 * Math.PI * 0.55) * 0.42
+      + Math.sin(b * 2 * Math.PI * 3.2 - a * 2 * Math.PI * 1.25) * 0.29
+      + Math.sin((a * 0.8 + b) * 2 * Math.PI * 7.5) * 0.16
+      + Math.sin((a * 1.7 - b * 1.2) * 2 * Math.PI * 15) * 0.085
+      + Math.sin((a * 2.7 + b * 2.1) * 2 * Math.PI * 29) * 0.035;
+  };
   for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
     const u = x / size, v = y / size, step = 1 / size;
-    const dx = (waveHeight(u + step, v) - waveHeight(u - step, v)) * 8;
-    const dy = (waveHeight(u, v + step) - waveHeight(u, v - step)) * 8;
+    const dx = (waveHeight(u + step, v) - waveHeight(u - step, v)) * 11;
+    const dy = (waveHeight(u, v + step) - waveHeight(u, v - step)) * 11;
     const nx = -dx, ny = -dy, nz = 1;
     const length = Math.hypot(nx, ny, nz) || 1;
     const offset = (y * size + x) * 4;
@@ -433,37 +458,85 @@ function buildTipazaOceanNormalTexture(size = 256) {
   return texture;
 }
 
+function buildTipazaOceanColorTexture(size = 768) {
+  const data = new Uint8Array(size * size * 4);
+  const hash = (x, y) => {
+    const n = Math.sin(x * 127.1 + y * 311.7 + 74.7) * 43758.5453;
+    return n - Math.floor(n);
+  };
+  const noise = (x, y, scale) => {
+    const px = x * scale, py = y * scale;
+    const ix = Math.floor(px), iy = Math.floor(py);
+    const fx = px - ix, fy = py - iy;
+    const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+    const a = hash(ix, iy), b = hash(ix + 1, iy);
+    const c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
+    return THREE.MathUtils.lerp(THREE.MathUtils.lerp(a, b, sx), THREE.MathUtils.lerp(c, d, sx), sy);
+  };
+  for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
+    const u = x / size, v = y / size;
+    const warp = noise(u, v, 7) - 0.5;
+    const broad = noise(u + warp * 0.04, v - warp * 0.03, 9);
+    const middle = noise(u + warp * 0.012, v, 37);
+    const fine = noise(u, v, 121);
+    const grain = hash(x, y);
+    // Taches de lumière diffuses et fragmentées, sans stries directionnelles répétées.
+    const causticField = noise(u + (middle - 0.5) * 0.012, v + (broad - 0.5) * 0.014, 24);
+    const caustic = Math.pow(Math.max(0, causticField - 0.69), 2.4) * 8.5;
+    const glint = Math.pow(Math.max(0, fine * 0.72 + grain * 0.28 - 0.91), 5) * 185;
+    const depth = Math.max(0, 0.52 - broad) * 29;
+    const colorVariation = (broad - 0.5) * 35 + (middle - 0.5) * 21 + (fine - 0.5) * 8;
+    const light = caustic + glint;
+    const i = (y * size + x) * 4;
+    data[i] = Math.round(THREE.MathUtils.clamp(13 + colorVariation * 0.48 + light * 0.72 - depth * 0.18, 0, 255));
+    data[i + 1] = Math.round(THREE.MathUtils.clamp(76 + colorVariation + light * 0.92 - depth * 0.45, 0, 255));
+    data[i + 2] = Math.round(THREE.MathUtils.clamp(91 + colorVariation * 1.12 + light - depth, 0, 255));
+    data[i + 3] = 255;
+  }
+  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.needsUpdate = true;
+  return texture;
+}
 export function buildTipazaOcean(width, height, environment = null) {
-  // La zone transparente protège désormais presque tout le champ de dalles.
-  // La mer ne recouvre que les marges latérales et les deux extrémités.
-  const geometry = new THREE.PlaneGeometry(width * 1.5, height * 1.5, 96, 96);
+  // Le rivage organique avance sur les dalles périphériques. La transparence
+  // progressive laisse lire les pierres sous la pellicule turquoise.
+  const geometry = new THREE.PlaneGeometry(width * 1.5, height * 1.5, 180, 180);
   const material = new THREE.MeshPhysicalMaterial({
-    color: '#4bafc1',
-    roughness: 0.055,
-    metalness: 0.045,
+    color: '#ffffff',
+    map: buildTipazaOceanColorTexture(),
+    roughness: 0.16,
+    metalness: 0.015,
     envMap: environment,
-    envMapIntensity: 2.8,
+    envMapIntensity: 2.9,
     clearcoat: 1,
-    clearcoatRoughness: 0.012,
+    clearcoatRoughness: 0.018,
     specularIntensity: 1,
-    specularColor: '#eaffff',
+    specularColor: '#f1ffff',
     ior: 1.333,
     normalMap: buildTipazaOceanNormalTexture(),
-    normalScale: new THREE.Vector2(0.78, 0.66),
+    normalScale: new THREE.Vector2(0.38, 0.34),
     transparent: true,
-    opacity: 0.68,
+    opacity: 0.52,
     alphaMap: buildTipazaOceanMask(),
     depthWrite: false,
     side: THREE.DoubleSide,
-    emissive: '#063d54',
-    emissiveIntensity: 0.008,
+    emissive: '#032b3b',
+    emissiveIntensity: 0.012,
   });
   const ocean = new THREE.Mesh(geometry, material);
   ocean.name = 'tipaza-mediterranean-ocean';
-  // La surface reste plane. Les petites vagues viennent de la normale animée,
-  // ce qui évite le trait parasite au bord inférieur du plateau.
-  ocean.position.set(0, 0, 0.155);
+  // Le maillage dense reçoit une vraie déformation verticale. Les vagues
+  // créent des crêtes et des creux qui accrochent la lumière au-dessus des dalles.
+  ocean.position.set(0, 0, 0.105);
   ocean.userData.basePositions = geometry.attributes.position.array.slice();
+  ocean.userData.waveAmplitude = Math.min(width, height) * 0.0042;
+  ocean.userData.waveWidth = width;
+  ocean.userData.waveHeight = height;
   ocean.receiveShadow = true;
   ocean.renderOrder = 1;
   return ocean;
@@ -473,10 +546,32 @@ function animateTipazaOcean(ocean, time) {
   if (!ocean) return;
   const normalMap = ocean.material.normalMap;
   if (normalMap) {
-    normalMap.offset.set((time * 0.006) % 1, (time * 0.0038) % 1);
+    normalMap.offset.set((time * 0.0038) % 1, (time * 0.0026) % 1);
+    // La texture de couleur reste fixe pour éviter l'effet de motif qui défile.
   }
-  // Les reflets spéculaires respirent doucement avec la lumière du soleil.
-  ocean.material.envMapIntensity = 2.55 + Math.sin(time * 0.19) * 0.42;
+  const positions = ocean.geometry.attributes.position;
+  const base = ocean.userData.basePositions;
+  const amplitude = ocean.userData.waveAmplitude || 0.018;
+  const halfWidth = Math.max(0.001, (ocean.userData.waveWidth || 1) * 0.72);
+  const halfHeight = Math.max(0.001, (ocean.userData.waveHeight || 1) * 0.72);
+  for (let i = 0; i < positions.count; i += 1) {
+    const x = base[i * 3];
+    const y = base[i * 3 + 1];
+    // Long, crossing swells replace the short repeated ripples that looked
+    // like a moving grid over the stone tiles.
+    const swellOne = Math.sin(x * 0.72 + y * 0.19 + time * 0.52);
+    const swellTwo = Math.sin(y * 0.86 - x * 0.27 - time * 0.39 + 1.4);
+    const swellThree = Math.sin((x - y * 0.48) * 1.18 + time * 0.31 + 2.1);
+    const distance = Math.hypot(x / halfWidth, y / halfHeight);
+    const edgeStrength = THREE.MathUtils.smoothstep(distance, 0.24, 0.92);
+    const calmWaterDamping = 0.28 + edgeStrength * 0.72;
+    const displacement = (swellOne * 0.52 + swellTwo * 0.31 + swellThree * 0.17)
+      * amplitude * calmWaterDamping;
+    positions.setZ(i, base[i * 3 + 2] + displacement);
+  }
+  positions.needsUpdate = true;
+  ocean.geometry.computeVertexNormals();
+  ocean.material.envMapIntensity = 2.75 + Math.sin(time * 0.12) * 0.28;
 }
 
 export function buildTableBaseGeometry(width, height) {
@@ -871,7 +966,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
   let renderer, table, tableBase, tableMaterial, overlay, particles, sprite, noise, envTexture, abyssFormations, tipazaEdgeMasonry, tipazaOcean, tipazaSeabed;
   let objects = [];
   let plane = { width: 1, height: 1, cover: null };
-  let paintTexture, reliefTexture, terrainHeightMap = null, imageAspect = 1.5;
+  let paintTexture, reliefTexture, tipazaPavingBumpTexture, terrainHeightMap = null, imageAspect = 1.5;
   let disposed = false, failed = false, ready = false, raf = 0, paused = false, calm = false;
   let previousTime = 0, lastPaint = 0, elapsed = 0, degraded = 0;
   let slowSum = 0, slowFrames = 0;
@@ -898,7 +993,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     if (tipazaOcean) { tipazaOcean.material.alphaMap?.dispose(); tipazaOcean.material.normalMap?.dispose(); scene.remove(tipazaOcean); tipazaOcean = null; }
     if (tipazaSeabed) { tipazaSeabed.material.map?.dispose(); tipazaSeabed.material.alphaMap?.dispose(); scene.remove(tipazaSeabed); tipazaSeabed = null; }
     disposeAbyssFormations(abyssFormations);
-    for (const texture of [paintTexture, reliefTexture, sprite, noise, envTexture]) texture?.dispose();
+    for (const texture of [paintTexture, reliefTexture, tipazaPavingBumpTexture, sprite, noise, envTexture]) texture?.dispose();
     scene.clear();
     if (renderer) {
       const alreadyLost = renderer.getContext().isContextLost();
@@ -1238,7 +1333,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
         paintTexture.anisotropy = anisotropy;
         reliefTexture = new THREE.CanvasTexture(paintings.relief);
         tableMaterial = new THREE.MeshStandardMaterial({
-          map: paintTexture, bumpMap: reliefTexture, bumpScale: hasTipazaPaving ? 0.045 : (hasVikingTerrain ? 0.55 : 2.2) * theme.relief, roughness: theme.roughness, metalness: 0,
+          map: paintTexture, bumpMap: hasTipazaPaving ? (tipazaPavingBumpTexture = createTipazaPavingBumpTexture()) : reliefTexture, bumpScale: hasTipazaPaving ? 0.115 : (hasVikingTerrain ? 0.55 : 2.2) * theme.relief, roughness: theme.roughness, metalness: 0,
         });
         finishTable();
       }).catch(unavailable);

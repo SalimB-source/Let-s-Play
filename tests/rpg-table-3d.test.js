@@ -50,9 +50,11 @@ test('Tipaza garde les colonnes et ruines périphériques sans pavage superposé
 
 test('Tipaza garde une mer visible autour du pavage même sans WebGL', () => {
   const css = readFileSync(new URL('../src/games/rpg-battle.css', import.meta.url), 'utf8');
-  assert.match(css, /ruines-de-tipaza.*data-renderer="fallback"[\\s\\S]*?mask-image: radial-gradient/s,
-    'le repli affiche la mer en périphérie sans couvrir le centre');
-  assert.match(css, /repeating-linear-gradient\\(112deg/,
+  assert.ok(css.includes('data-table-3d="ruines-de-tipaza"][data-renderer="fallback"]'),
+    'le repli cible le plateau Tipaza');
+  assert.ok(css.includes('mask-image: radial-gradient(ellipse 25% 31%'),
+    'le repli garde le centre dégagé');
+  assert.ok(css.includes('radial-gradient(ellipse 34% 5%'),
     'le repli ajoute des reflets à la surface de l’eau');
 });
 
@@ -85,7 +87,7 @@ test('Tipaza possède une nappe d’eau au-dessus des marges, avec le centre du 
   assert.ok(mask[horizontalClear + 1] < 20, 'la mer ne recouvre pas les dalles sur les deux côtés du champ');
   assert.ok(ocean.material.normalMap, 'la surface possède une normale animable pour les vagues et les reflets');
   assert.ok(ocean.material.envMapIntensity > 2.5 && ocean.material.roughness < 0.08, 'les reflets physiques sont nets et visibles');
-  assert.ok(ocean.material.normalScale.x > 0.7 && ocean.material.specularIntensity === 1,
+  assert.ok(ocean.material.normalScale.x > 0.3 && ocean.material.specularIntensity === 1,
     'les vagues et les reflets spéculaires ont une intensité visible');
   assert.ok(mask[outer + 1] > 220, 'les bords sont couverts par la nappe d’eau');
   const seabed = buildTipazaSeabed(10, 6);
@@ -649,6 +651,27 @@ test('Tipaza applique une texture de calcaire usé aux pierres périphériques',
   });
 });
 
+test('les dalles et les colonnes de Tipaza utilisent des textures minérales haute définition', () => {
+  const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
+  const objects = readFileSync(new URL('../src/games/rpgTableObjects.js', import.meta.url), 'utf8');
+  assert.match(scene, /const size = 768;[\\s\\S]*?const pores = hash\\(x, y\\)/, 'le relief des dalles combine plusieurs échelles de grain et des pores');
+  assert.match(scene, /bumpScale: hasTipazaPaving \\? 0\\.115/, 'les fissures et micro-reliefs restent lisibles sous la lumière');
+  assert.match(objects, /createTipazaLimestoneTexture\\(size = 512\\)/, 'le calcaire des colonnes dispose d’une texture dédiée');
+  assert.match(objects, /bumpScale: 0\\.052/, 'les colonnes ont un relief minéral visible');
+  const ruin = createTableObject('tipaza-ruines-romaines-3d');
+  try {
+    const textured = [];
+    ruin.traverse((part) => {
+      if (!part.isMesh || !part.material?.bumpMap) return;
+      textured.push(part);
+    });
+    assert.ok(textured.length >= 25, 'les fûts, chapiteaux et blocs reçoivent le relief du calcaire');
+    assert.ok(textured.every((part) => part.material.roughness >= 0.9), 'la pierre reste mate et ancienne');
+  } finally {
+    disposeTableObject(ruin);
+  }
+});
+
 test('Tipaza possède une maçonnerie 3D sur les quatre côtés du socle', () => {
   const masonry = buildTipazaEdgeMasonry(10, 6);
   try {
@@ -696,7 +719,7 @@ test('Tipaza utilise un pavage romain 3D fin et un relief indépendant de la pei
     const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
     assert.match(scene, /reliefTexture = hasTipazaPaving \? createTipazaPavingBumpTexture\(\)/,
       'le relief ne vient plus des plis de luminosité de la peinture');
-    assert.match(scene, /bumpScale: hasTipazaPaving \? 0\.095/,
+    assert.match(scene, /bumpScale: hasTipazaPaving \? 0\.115/,
       'la texture accentue les joints des dalles sans exagérer le relief');
     assert.match(scene, /table\.geometry =[\s\S]*?hasTipazaPaving \? buildTipazaPavingGeometry/,
       'le pavage est un vrai maillage Three.js');
@@ -856,4 +879,17 @@ test('les nuages de Tipaza ont une texture haute définition et des formes irré
   for (let i = 1; i < values.length; i += 4) unique.add(values[i]);
   assert.ok(unique.size > 80, 'les contours nuageux présentent plusieurs niveaux de douceur');
   cloud.dispose();
+});
+
+
+test('les vagues de Tipaza gardent une houle naturelle et des textures marines détaillées', () => {
+  const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
+  assert.match(scene, /waveAmplitude = Math\.min\(width, height\) \* 0\.0042/);
+  assert.match(scene, /const swellOne = Math\.sin\(x \* 0\.72/);
+  assert.match(scene, /const calmWaterDamping = 0\.28 \+ edgeStrength \* 0\.72/);
+  assert.match(scene, /buildTipazaOceanNormalTexture\(size = 512\)/);
+  assert.match(scene, /buildTipazaOceanColorTexture\(size = 768\)/);
+  assert.match(scene, /const causticField = noise/);
+  assert.match(scene, /map: buildTipazaOceanColorTexture\(\)/);
+  assert.match(scene, /normalScale: new THREE\.Vector2\(0\.38, 0\.34\)/);
 });
