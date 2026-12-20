@@ -43,6 +43,16 @@ const pageMeta = {
     description: 'Retrouvez les tests et analyses de jeux vidéo de Let’s Play : gameplay, technique, direction artistique et verdict.',
     type: 'website',
   },
+  '/reviews/zelda-ocarina-of-time-remake': {
+    title: 'Test Zelda: Ocarina of Time — le verdict de Bakuryuu — Let’s Play',
+    description: 'Bakuryuu teste le remake d’Ocarina of Time : graphismes, musique, contrôles et fidélité à l’aventure originale.',
+    image: 'reviews/zelda-ocarina-of-time.webp',
+    imageAlt: 'Visuel officiel du remake d’Ocarina of Time : Link et Navi dans la forêt, à côté du logo du jeu. © Nintendo.',
+    type: 'article',
+    section: 'Tests',
+    author: 'Bakuryuu',
+    localized: true,
+  },
   '/reviews/rayman-legends-retold': {
     title: 'Test Rayman Legends Retold — le verdict de Chaft — Let’s Play',
     description: 'Chaft teste Rayman Legends Retold : plateforme, musique, dragons et coopération locale. Son verdict : 9/10.',

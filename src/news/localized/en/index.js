@@ -912,6 +912,20 @@ export const listings = {
     "scoreScope": "Game score",
     "seoTitle": "Rayman Legends Retold review — Chaft’s verdict — Let’s Play",
     "seoDescription": "Chaft reviews Rayman Legends Retold: platforming, music, dragon rides and local co-op. His verdict: 9/10."
+  },
+  "/reviews/zelda-ocarina-of-time-remake": {
+    "title": "ZELDA: OCARINA OF TIME",
+    "accent": "A MAGNIFICENT CLASSIC, PLAYING IT A LITTLE TOO SAFE.",
+    "dek": "A sumptuous Hyrule, modern controls and a faithful adventure: Bakuryuu revisits a beautiful but cautious remake.",
+    "imageAlt": "Official Ocarina of Time remake artwork: Link and Navi in the forest beside the game logo. © Nintendo.",
+    "category": "REVIEW · NINTENDO · ACTION-ADVENTURE",
+    "readTime": "3 MIN READ",
+    "byline": "BY BAKURYUU · GRAPHIC DESIGNER AND GAMER",
+    "kicker": "NINTENDO · ACTION-ADVENTURE",
+    "detail": "NINTENDO SWITCH 2",
+    "scoreScope": "Game score",
+    "seoTitle": "Zelda: Ocarina of Time review — Bakuryuu’s verdict — Let’s Play",
+    "seoDescription": "Bakuryuu reviews the Ocarina of Time remake: visuals, music, controls and faithfulness to the original adventure."
   }
 };
 export default listings;

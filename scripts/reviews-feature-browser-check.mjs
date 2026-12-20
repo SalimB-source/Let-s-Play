@@ -71,6 +71,12 @@ try {
     ar: { kicker: /أحدث مراجعة بالفيديو/, play: /شاهد المراجعة بالفيديو/, byline: /بقلم شافت/, read: /اقرأ المراجعة المكتوبة/, start: /يبدأ الفيديو عند/, full: /شاهد من البداية/, card: /الرسوم والمعارك البحرية والاستكشاف/, video: /مراجعة فيديو/, score: '8,5', youtube: /شاهد على يوتيوب/, close: /إغلاق الفيديو/ },
   };
 
+  const zeldaExpected = {
+    fr: { title: 'ZELDA: OCARINA OF TIME', byline: 'PAR BAKURYUU · GRAPHIC DESIGNER ET GAMER', lead: 'S’attaquer à un monument', verdict: 'Ce remake d’Ocarina of Time réussit l’essentiel', note: 'réaffronter des boss' },
+    en: { title: 'ZELDA: OCARINA OF TIME', byline: 'BY BAKURYUU · GRAPHIC DESIGNER AND GAMER', lead: 'Taking on a monument', verdict: 'This Ocarina of Time remake gets the essential thing right', note: 'bosses can be challenged again' },
+    ar: { title: 'زيلدا: أوكارينا أوف تايم', byline: 'بقلم BAKURYUU · مصمم جرافيك ولاعب', lead: 'إعادة صنع عمل راسخ', verdict: 'تنجح هذه النسخة من Ocarina of Time', note: 'إعادة مواجهة الزعماء' },
+  };
+
   const selectedCases = process.env.REVIEWS_TEST_CASE
     ? cases.filter(({ width, lang }) => `${width}-${lang}` === process.env.REVIEWS_TEST_CASE)
     : cases;
@@ -165,7 +171,7 @@ try {
       assert.equal(await feature.locator('.video-review-feature-link').getAttribute('href'), `${base}reviews/rayman-legends-retold`);
       const writtenCards = await page.locator('.written-review-link').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
       assert.deepEqual(writtenCards, [
-        'phantom-blade-zero', 'ace-combat-8-wings-of-theve', 'call-of-duty-modern-warfare-4',
+        'zelda-ocarina-of-time-remake', 'phantom-blade-zero', 'ace-combat-8-wings-of-theve', 'call-of-duty-modern-warfare-4',
       ].map((slug) => `${base}reviews/${slug}`), 'les autres tests écrits restent accessibles, sans carte Rayman en double');
       const cardOrder = await page.locator('.written-review-list > article').evaluateAll((cards) => cards.map((card) => (
         card.querySelector('.written-review-link')?.getAttribute('href') || card.id
@@ -173,6 +179,15 @@ try {
       assert.deepEqual(cardOrder, [
         ...writtenCards, 'black-flag-resynced-video',
       ], 'la review vidéo Black Flag suit immédiatement MW4');
+      const zeldaHref = `${base}reviews/zelda-ocarina-of-time-remake`;
+      const zeldaCard = page.locator(`.written-review-link[href="${zeldaHref}"]`);
+      await page.waitForFunction(({ href, title, byline }) => {
+        const card = document.querySelector(`.written-review-link[href="${href}"]`);
+        return card?.querySelector('h2')?.textContent === title && card.textContent.includes(byline);
+      }, { href: zeldaHref, ...zeldaExpected[lang] });
+      assert.equal(await zeldaCard.locator('.written-review-score').count(), 0, 'aucune note non fournie sur la carte Zelda');
+      assert.ok((await zeldaCard.locator('img').getAttribute('src')).endsWith('/reviews/zelda-ocarina-of-time.webp'));
+      assert.doesNotMatch(await zeldaCard.innerText(), /undefined|\b\d+(?:[.,]\d+)?\s*\/\s*10\b/i);
       assert.equal(await page.locator('.video-review-feature').count(), 1, 'un seul bandeau Rayman');
       assert.ok(await feature.evaluate((element) => element.compareDocumentPosition(document.querySelector('.written-review-list')) & Node.DOCUMENT_POSITION_FOLLOWING),
         'le bandeau est placé avant les tests écrits');
@@ -391,13 +406,71 @@ try {
       assert.equal(articleEmbed.searchParams.has('start'), false, 'le lecteur de l’article démarre aussi au début');
       assert.equal(articleEmbed.searchParams.get('autoplay'), '1');
       assert.ok(await page.locator('.article-video--trailer iframe[src*="w3JsAX5cuho"]').count(), 'la bande-annonce Ubisoft reste distincte');
+
+      // Le nouveau test se rejoint depuis sa carte, en version complète dans
+      // les trois langues, sans badge de note inventé ni débordement mobile.
+      await page.goto(`${address}${base}reviews`, { waitUntil: 'domcontentloaded' });
+      const openZelda = page.locator(`.written-review-link[href="${zeldaHref}"]`);
+      await openZelda.scrollIntoViewIfNeeded();
+      if (mobile) await openZelda.tap();
+      else {
+        await openZelda.focus();
+        await page.keyboard.press('Enter');
+      }
+      await page.waitForURL(`${address}${zeldaHref}`);
+      await page.waitForFunction(({ language, title, byline, lead, verdict }) => {
+        const text = (selector) => document.querySelector(selector)?.textContent || '';
+        return text('h1').startsWith(title) && text('.article-byline').includes(byline)
+          && text('.article-lead').startsWith(lead) && text('.review-verdict-body p').startsWith(verdict)
+          && (language === 'fr' || document.querySelector('.article-lang--translated'));
+      }, { language: lang, ...zeldaExpected[lang] });
+      assert.equal(await page.locator('.review-score-card').count(), 0);
+      assert.doesNotMatch(await page.locator('.article-layout-test').innerText(), /undefined|\b\d+(?:[.,]\d+)?\s*\/\s*10\b/i);
+      assert.ok((await page.locator('.review-test-context').innerText()).includes(zeldaExpected[lang].note));
+      assert.ok((await page.locator('.review-test-context a').getAttribute('href')).startsWith('https://www.nintendo.com/au/'));
+      assert.equal(await page.locator('.pc-pros li').count(), 5);
+      assert.equal(await page.locator('.pc-cons li').count(), 3);
+      assert.equal(await page.locator('.article-gallery-open').count(), 3);
+      assert.equal(await page.locator('.article-video iframe[src*="8v8eDMh1o3g"]').count(), 1, 'présentation officielle Nintendo');
+      await page.waitForFunction(() => document.querySelector('.article-cover img')?.naturalWidth > 0);
+      await page.waitForFunction(() => document.querySelector('meta[name="author"]')?.content === 'Bakuryuu');
+      const zeldaLayout = await page.evaluate(() => {
+        const cover = document.querySelector('.article-cover').getBoundingClientRect();
+        const coverTitle = document.querySelector('.article-cover strong').getBoundingClientRect();
+        const textOverflow = [...document.querySelectorAll('.article-heading h1, .article-byline, .review-test-context, .article-body h2, .article-aside-test strong')]
+          .filter((node) => node.scrollWidth > node.clientWidth + 2).map((node) => node.textContent.trim().slice(0, 60));
+        return {
+          overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+          titleFits: coverTitle.left >= cover.left - 1 && coverTitle.right <= cover.right + 1,
+          textOverflow,
+        };
+      });
+      assert.equal(zeldaLayout.overflow, false, 'le test Zelda ne déborde pas horizontalement');
+      assert.equal(zeldaLayout.titleFits, true, 'le titre du visuel reste lisible en RTL');
+      assert.deepEqual(zeldaLayout.textOverflow, [], 'aucun texte du test ne déborde');
+      const galleryTrigger = page.locator('.article-gallery-open').first();
+      await galleryTrigger.scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => document.querySelector('.article-gallery-open img')?.naturalWidth > 0);
+      if (mobile) await galleryTrigger.tap();
+      else {
+        await galleryTrigger.focus();
+        await page.keyboard.press('Enter');
+      }
+      await page.locator('.article-lightbox[role="dialog"]').waitFor();
+      assert.match(await page.locator('.article-lightbox-count').innerText(), /01\s*\/\s*03/);
+      await page.keyboard.press('ArrowRight');
+      assert.match(await page.locator('.article-lightbox-count').innerText(), /02\s*\/\s*03/);
+      await page.keyboard.press('Escape');
+      await page.locator('.article-lightbox').waitFor({ state: 'detached' });
+      assert.equal(await galleryTrigger.evaluate((element) => element === document.activeElement), true, 'la galerie rend le focus');
+
       await page.goto(`${address}${base}actus`, { waitUntil: 'domcontentloaded' });
       await page.locator('.actus-card').first().waitFor();
       const rubriques = await page.locator('.actus-card').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
       assert.deepEqual(rubriques, ['news', 'reviews', 'dossiers', 'dz-dev'].map((route) => `${base}${route}`));
       assert.equal(await page.locator('.video-review-feature').count(), 0, 'le bandeau ne reste pas sur Actus');
       assert.deepEqual(errors, [], 'aucune erreur JavaScript');
-      console.log(`  OK ${width}×${height} ${lang.toUpperCase()} ${theme} : Rayman au début, carte et modale Black Flag, rubriques conservées`);
+      console.log(`  OK ${width}×${height} ${lang.toUpperCase()} ${theme} : Zelda traduit et sans note, Rayman, modale Black Flag et rubriques conservés`);
     } finally {
       await context.close();
     }

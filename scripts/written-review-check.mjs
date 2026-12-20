@@ -24,6 +24,9 @@ const {
   getBodyTranslation, searchTextFor, normalizeArticleKey, isCompleteReviewTranslation,
   localizeReview, localizeReviewFeature,
 } = await import(path.join(outDir, 'written-review-smoke.js'));
+const zeldaSlug = 'zelda-ocarina-of-time-remake';
+const zeldaRoute = `/reviews/${zeldaSlug}`;
+const zelda = getTest(zeldaSlug);
 const slug = 'call-of-duty-modern-warfare-4';
 const route = `/reviews/${slug}`;
 const review = getTest(slug);
@@ -53,6 +56,51 @@ assert.equal(card.querySelector('.written-review-image img').style.objectPositio
 assert.ok(listing.querySelector('#short-review'), 'le short review existant reste visible');
 assert.ok(listing.querySelector('#dossiers-tests'), 'les dossiers existants restent visibles');
 assert.ok(listing.querySelector('#reels-tests'), 'les reels existants restent visibles');
+
+// Le document de Bakuryuu ne contient ni note ni date de publication : la
+// carte, le verdict et la recherche ne doivent pas en fabriquer.
+const zeldaGallery = getArticleGallery(zelda.galleryKey);
+const zeldaCard = cards.find((link) => link.getAttribute('href') === zeldaRoute);
+assert.equal(zelda.score, undefined);
+assert.equal(zelda.date, undefined);
+assert.match(zelda.byline, /BAKURYUU.*GRAPHIC DESIGNER ET GAMER/);
+assert.ok(zeldaCard);
+assert.match(zeldaCard.textContent, /BAKURYUU.*GRAPHIC DESIGNER ET GAMER/);
+assert.equal(zeldaCard.querySelector('.written-review-score'), null);
+assert.doesNotMatch(zeldaCard.textContent, /undefined|\b\d+(?:[.,]\d+)?\s*\/\s*10\b/i);
+assert.equal(zeldaGallery.items.length, 3);
+assert.ok(zeldaGallery.items.every(({ alt, caption }) => alt && caption));
+assert.match(zeldaGallery.credit, /Nintendo.*ne proviennent pas de la partie de Bakuryuu/i);
+assert.ok(zeldaGallery.creditSources.every(({ href }) => new URL(href).hostname.endsWith('nintendo.com')));
+for (const image of ['reviews/zelda-ocarina-of-time.webp', ...zeldaGallery.items.map(({ src }) => src)]) {
+  assert.ok(fs.statSync(path.join(root, 'public', image)).size > 0, `image absente : ${image}`);
+}
+assert.ok(fs.existsSync(path.join(root, 'public/screenshots/zelda-ocarina-remake/credits.md')));
+assert.ok(getArticleGallery('zelda-ocarina').items.every(({ src }) => src.startsWith('screenshots/zelda-ocarina/')), 'la galerie de la news 3DS ne change pas');
+const zeldaArticle = new JSDOM(renderReviewPage(zeldaRoute)).window.document;
+assert.match(zeldaArticle.querySelector('h1').textContent, /ZELDA: OCARINA OF TIME/);
+assert.ok(zeldaArticle.querySelector('.article-cover img').getAttribute('src').endsWith('zelda-ocarina-news.jpg'));
+assert.equal(zeldaArticle.querySelector('.article-cover img').getAttribute('alt'), zelda.coverAlt);
+assert.match(zeldaArticle.querySelector('.article-byline').textContent, /BAKURYUU.*GRAPHIC DESIGNER ET GAMER/);
+assert.equal(zeldaArticle.querySelector('.review-score-card'), null);
+assert.ok(zeldaArticle.querySelector('.article-aside-test--unscored .aside-card'));
+assert.equal(zeldaArticle.querySelector('.review-verdict-body p').textContent, zelda.verdictBody);
+assert.equal(zeldaArticle.querySelectorAll('.pc-pros li').length, 5);
+assert.equal(zeldaArticle.querySelectorAll('.pc-cons li').length, 3);
+assert.equal(zeldaArticle.querySelectorAll('.article-gallery-open').length, 3);
+assert.ok(zeldaArticle.querySelector('.article-gallery-credit a[href="https://www.nintendo.com/my/games/switch2/aa9ja/index.html"]'));
+assert.ok(zeldaArticle.querySelector('.review-test-context a[href="https://www.nintendo.com/au/news-and-articles/you-have-been-summoned-to-watch-the-new-the-legend-of-zelda-ocarina-of-time-overview-trailer/"]'));
+assert.match(zeldaArticle.querySelector('.review-test-context').textContent, /réaffronter des boss/i);
+for (const subject of [/Kokiri/, /bande-son/i, /Nintendo 64/, /journal/, /facile/, /Epona/]) {
+  assert.match(zeldaArticle.querySelector('.article-body').textContent, subject);
+}
+assert.doesNotMatch(zeldaArticle.body.textContent, /undefined|\b\d+(?:[.,]\d+)?\s*\/\s*10\b/i);
+for (const query of ['Bakuryuu', 'Zelda Ocarina', 'باكوريو']) {
+  const result = searchContent(query).find((entry) => entry.route === zeldaRoute);
+  assert.ok(result, `recherche Zelda : ${query}`);
+  assert.equal(result.meta, 'NINTENDO SWITCH 2');
+}
+assert.ok(fs.readFileSync(path.join(root, 'public/sitemap.xml'), 'utf8').includes(`${zeldaRoute}</loc>`));
 
 const article = new JSDOM(renderReviewPage(route)).window.document;
 assert.match(article.querySelector('h1').textContent, /MODERN WARFARE 4/);
@@ -100,10 +148,11 @@ assert.ok(cards.length >= 3);
 for (const link of cards) {
   assert.equal(link.closest('article').className, 'written-review-card');
   for (const selector of [
-    '.written-review-image img', '.written-review-image-credit', '.written-review-score',
+    '.written-review-image img', '.written-review-image-credit',
     '.written-review-kicker', '.written-review-copy h2', '.written-review-copy > p',
     '.written-review-meta', '.written-review-read',
   ]) assert.equal(link.querySelectorAll(selector).length, 1, `${selector} manquant dans une carte`);
+  assert.equal(link.querySelectorAll('.written-review-score').length, Number(link.getAttribute('href') !== zeldaRoute), 'pas de note inventée pour Zelda');
   assert.equal(link.querySelectorAll('.written-review-meta span').length, 2);
   assert.ok(link.querySelector('.written-review-image img').getAttribute('alt'));
 }
@@ -146,11 +195,12 @@ for (const image of ['reviews/phantom-blade-zero.webp', ...phantomGallery.items.
   assert.ok(fs.statSync(path.join(root, 'public', image)).size > 0, `image absente : ${image}`);
 }
 assert.ok(fs.existsSync(path.join(root, 'public/screenshots/phantom-blade-zero/credits.md')));
-assert.equal(cards.length, 3, 'les trois autres tests restent dans la grille');
-assert.equal(cards[0]?.getAttribute('href'), phantomRoute, 'Phantom reste visible');
-assert.equal(cards[1]?.getAttribute('href'), aceRoute, 'Ace reste visible');
-assert.equal(cards[2]?.getAttribute('href'), route, 'MW4 reste visible');
-const phantomCard = cards[0];
+assert.equal(cards.length, 4, 'Zelda et les trois autres tests restent dans la grille');
+assert.equal(cards[0]?.getAttribute('href'), zeldaRoute, 'le nouveau test Zelda ouvre la grille');
+assert.equal(cards[1]?.getAttribute('href'), phantomRoute, 'Phantom reste visible');
+assert.equal(cards[2]?.getAttribute('href'), aceRoute, 'Ace reste visible');
+assert.equal(cards[3]?.getAttribute('href'), route, 'MW4 reste visible');
+const phantomCard = cards[1];
 assert.match(phantomCard.textContent, /CHAFT.*RÉDACTEUR EN CHEF/);
 assert.match(phantomCard.textContent, /8,5\s*\/10/);
 assert.match(phantomCard.textContent, /S-GAME.*PLAYSTATION/);
@@ -286,6 +336,67 @@ for (const lang of ['en', 'ar']) {
   }
 }
 
+// Zelda : les textes, la signature, le verdict, la précision éditoriale,
+// les légendes et les crédits sont réellement chargés dans les deux langues.
+for (const lang of ['en', 'ar']) {
+  assert.equal(hasArticleBody(zeldaRoute, lang), true);
+  await loadArticleListings(lang);
+  const fields = await loadArticleBody(zeldaRoute, lang);
+  const listingFields = getListingTranslation(zeldaRoute, lang);
+  assert.ok(fields && listingFields);
+  assert.equal(isCompleteReviewTranslation(zelda, fields), true);
+  const incomplete = structuredClone(fields);
+  delete incomplete.testContextSourceLabel;
+  assert.equal(isCompleteReviewTranslation(zelda, incomplete), false, 'le lien de précision doit aussi être traduit');
+  const missingVerdict = structuredClone(fields);
+  delete missingVerdict.verdictBody;
+  assert.equal(isCompleteReviewTranslation(zelda, missingVerdict), false, 'le verdict complet doit être traduit');
+  const translated = localizeReview(zelda, lang);
+  assert.equal(translated.translated, true);
+  assert.equal(translated.score, undefined);
+  assert.equal(translated.dateLong, undefined);
+  assert.equal(translated.video.id, zelda.video.id);
+  assert.equal(translated.byline, fields.byline);
+  assert.notEqual(translated.lead, zelda.lead);
+  assert.notEqual(translated.verdictBody, zelda.verdictBody);
+  const localizedGallery = getArticleGallery(zelda.galleryKey, lang);
+  assert.equal(localizedGallery.items.length, 3);
+  for (let i = 0; i < 3; i++) {
+    assert.equal(localizedGallery.items[i].src, zeldaGallery.items[i].src);
+    assert.equal(localizedGallery.items[i].alt, fields.gallery.items[i].alt);
+    assert.equal(localizedGallery.items[i].caption, fields.gallery.items[i].caption);
+  }
+  assert.equal(localizedGallery.credit, fields.gallery.credit);
+  const translatedListing = new JSDOM(renderReviewPage('/reviews', lang)).window.document;
+  const translatedCard = translatedListing.querySelector(`.written-review-link[href="${zeldaRoute}"]`);
+  assert.equal(translatedCard.querySelector('h2').textContent, listingFields.title);
+  assert.ok(translatedCard.textContent.includes(fields.byline));
+  assert.equal(translatedCard.querySelector('.written-review-score'), null);
+  const doc = new JSDOM(renderReviewPage(zeldaRoute, lang)).window.document;
+  // En SSR, l’effet de chargement n’a pas encore confirmé la traduction ; le
+  // contenu est néanmoins traduit et le bandeau n’annonce pas un repli français.
+  assert.ok(doc.querySelector('.article-lang:not(.article-lang--french)'), `${lang} : aucun repli français`);
+  assert.equal(doc.querySelector('.article-lead').textContent, fields.lead);
+  assert.equal(doc.querySelector('.article-dek').textContent, fields.dek);
+  assert.equal(doc.querySelector('.article-cover img').getAttribute('alt'), fields.coverAlt);
+  assert.equal(doc.querySelector('.article-byline span').textContent, fields.byline);
+  assert.equal(doc.querySelector('.review-test-context p').textContent, fields.testContext);
+  assert.ok(doc.querySelector('.review-test-context a').textContent.includes(fields.testContextSourceLabel));
+  assert.equal(doc.querySelector('.review-verdict-body p').textContent, fields.verdictBody);
+  assert.deepEqual([...doc.querySelectorAll('.pc-pros li')].map((li) => li.textContent), fields.pros);
+  assert.deepEqual([...doc.querySelectorAll('.pc-cons li')].map((li) => li.textContent), fields.cons);
+  assert.equal(doc.querySelector('.article-video-sub').textContent, `${fields.videoLabel} · Nintendo of America`);
+  assert.ok(doc.querySelector('.article-gallery-credit').textContent.includes(fields.gallery.credit));
+  assert.equal(doc.querySelector('.review-score-card'), null);
+  assert.doesNotMatch(doc.body.textContent, /undefined|\b\d+(?:[.,]\d+)?\s*\/\s*10\b/i);
+  const result = searchContent('Bakuryuu').find((item) => item.route === zeldaRoute);
+  assert.equal(searchTextFor(result, lang).description, listingFields.dek);
+  for (const [index, section] of fields.sections.entries()) {
+    assert.ok(doc.querySelector('.article-body').textContent.includes(section.h2), `${lang} : titre ${index}`);
+    for (const paragraph of section.ps) assert.ok(doc.querySelector('.article-body').textContent.includes(paragraph), `${lang} : paragraphe ${index}`);
+  }
+}
+
 // Un test pas encore traduit ne laisse jamais une page vide : il s’affiche en
 // français, avec la mention « Version française », et garde sa carte dans la
 // liste. C’est le contrat des actus, appliqué aux tests écrits.
@@ -329,9 +440,9 @@ for (const lang of ['fr', 'en', 'ar']) {
   assert.equal(reviews.querySelector('.written-review-heading h1').textContent, expected.heading, 'titre commun sans attribuer la vidéo à un auteur non confirmé');
   assert.equal(reviews.querySelector('.written-review-list-label b').textContent, expected.list, 'le titre de la grille inclut aussi les vidéos');
   assert.deepEqual([...list.children].map((item) => item.querySelector('.written-review-link')?.getAttribute('href') || item.id), [
-    phantomRoute, aceRoute, route, 'black-flag-resynced-video',
+    zeldaRoute, phantomRoute, aceRoute, route, 'black-flag-resynced-video',
   ], 'les tests écrits sont conservés, puis vient la carte Black Flag');
-  assert.equal(list.querySelectorAll('.written-review-link').length, 3);
+  assert.equal(list.querySelectorAll('.written-review-link').length, 4);
   assert.equal(reviews.querySelectorAll(`.written-review-link[href="${raymanRoute}"]`).length, 0, 'aucune carte Rayman en double');
   assert.equal(reviews.querySelectorAll('.video-review-feature').length, 1, 'un seul bandeau Rayman');
   assert.equal(feature.querySelector('.review-video-poster img').getAttribute('loading'), 'eager', 'l’affiche à la une est chargée sans attendre');
@@ -411,12 +522,14 @@ try {
     const dir = path.join(tmp, 'src/news/localized', lang, 'reviews');
     fs.mkdirSync(dir, { recursive: true });
     fs.copyFileSync(path.join(root, 'src/news/localized', lang, 'reviews/rayman-legends-retold.js'), path.join(dir, 'rayman-legends-retold.js'));
+    fs.copyFileSync(path.join(root, 'src/news/localized', lang, `reviews/${zeldaSlug}.js`), path.join(dir, `${zeldaSlug}.js`));
     const newsFields = { title: 'News title', accent: 'News accent', dek: 'News summary', imageAlt: 'News image', category: 'News', readTime: '2 min' };
     fs.writeFileSync(path.join(dir, '..', `${raymanSlug}.js`), `const fields = ${JSON.stringify(newsFields)};\nexport default fields;\n`);
-    assert.equal(regenerateLocalizedIndex(tmp, lang), 2);
+    assert.equal(regenerateLocalizedIndex(tmp, lang), 3);
     const index = fs.readFileSync(path.join(dir, '..', 'index.js'), 'utf8');
     const rebuilt = JSON.parse(index.match(/export const listings = (\{[\s\S]*\});\s*\nexport default/)[1]);
     assert.deepEqual(rebuilt[raymanRoute], getListingTranslation(raymanRoute, lang));
+    assert.deepEqual(rebuilt[zeldaRoute], getListingTranslation(zeldaRoute, lang));
     assert.deepEqual(rebuilt[`/news/${raymanSlug}`], newsFields, 'la news homonyme garde ses métadonnées');
     assert.equal(rebuilt[`/news/reviews/${raymanSlug}`], undefined);
   }
@@ -427,6 +540,7 @@ try {
 // Bandes-annonces publiées par les chaînes officielles, intégrées sans
 // lecture automatique et accompagnées d'un lien direct de secours.
 for (const [doc, test, id, channel, label] of [
+  [zeldaArticle, zelda, '8v8eDMh1o3g', 'Nintendo of America', 'Présentation officielle du remake'],
   [raymanArticle, rayman, 'w3JsAX5cuho', 'Ubisoft', 'Présentation officielle du jeu'],
   [phantomArticle, phantom, 'qgJBFa952mY', 'Phantom Blade Zero · S-GAME', 'Bande-annonce de lancement'],
   [aceArticle, ace, 'F54vGYxj0ts', 'Bandai Namco Entertainment America', 'Bande-annonce de lancement'],
@@ -489,6 +603,23 @@ for (const lang of ['en', 'ar']) {
   const articleData = JSON.parse(document.querySelector('#seo-jsonld').textContent)['@graph'].find((node) => node['@type'] === 'NewsArticle');
   assert.equal(articleData.inLanguage, lang);
   assert.equal(articleData.author.name, 'Chaft');
+}
+for (const lang of ['fr', 'en', 'ar']) {
+  await React.act(async () => seoRoot.render(React.createElement(ReviewSeo, { path: zeldaRoute, lang, key: `zelda-${lang}` })));
+  assert.match(document.title, /Bakuryuu/i);
+  assert.equal(document.querySelector('meta[name="author"]').content, 'Bakuryuu');
+  assert.ok(document.querySelector('meta[property="og:image"]').content.endsWith('reviews/zelda-ocarina-of-time.webp'));
+  assert.ok(document.querySelector('link[rel="canonical"]').href.endsWith(zeldaRoute));
+  const articleData = JSON.parse(document.querySelector('#seo-jsonld').textContent)['@graph'].find((node) => node['@type'] === 'NewsArticle');
+  assert.equal(articleData.author.name, 'Bakuryuu');
+  assert.equal(articleData.datePublished, undefined, 'pas de date inventée dans le SEO');
+  assert.equal(articleData.inLanguage, lang);
+  if (lang !== 'fr') {
+    const fields = getListingTranslation(zeldaRoute, lang);
+    assert.equal(document.title, fields.seoTitle);
+    assert.equal(document.querySelector('meta[name="description"]').content, fields.seoDescription);
+    assert.equal(document.querySelector('meta[property="og:image:alt"]').content, fields.imageAlt);
+  }
 }
 await React.act(async () => seoRoot.unmount());
 
@@ -558,4 +689,4 @@ delete globalThis.window;
 delete globalThis.document;
 delete globalThis.IS_REACT_ACT_ENVIRONMENT;
 
-console.log('Reviews Rayman, Phantom Blade Zero, Ace Combat 8, MW4 et Black Flag : ordre, traductions, lecteurs, modale, galeries, crédits, SEO et recherche OK.');
+console.log('Reviews Zelda, Rayman, Phantom Blade Zero, Ace Combat 8, MW4 et Black Flag : ordre, traductions, lecteurs, modale, galeries, crédits, SEO et recherche OK.');

@@ -912,6 +912,20 @@ export const listings = {
     "scoreScope": "تقييم اللعبة",
     "seoTitle": "مراجعة Rayman Legends Retold — حكم شافت — Let’s Play",
     "seoDescription": "يختبر شافت Rayman Legends Retold: مراحل المنصات والموسيقى والتنانين والتعاون المحلي. تقييمه: 9/10."
+  },
+  "/reviews/zelda-ocarina-of-time-remake": {
+    "title": "زيلدا: أوكارينا أوف تايم",
+    "accent": "تحفة متألقة، لكنها شديدة الحذر.",
+    "dek": "هايرول خلابة وتحكم حديث ومغامرة وفية للأصل: يستعرض Bakuryuu نسخة جميلة، لكنها حذرة.",
+    "imageAlt": "صورة رسمية لنسخة Ocarina of Time المعاد صنعها: لينك ونافي في الغابة بجوار شعار اللعبة. © Nintendo.",
+    "category": "مراجعة · NINTENDO · أكشن ومغامرة",
+    "readTime": "3 دقائق للقراءة",
+    "byline": "بقلم BAKURYUU · مصمم جرافيك ولاعب",
+    "kicker": "NINTENDO · أكشن ومغامرة",
+    "detail": "NINTENDO SWITCH 2",
+    "scoreScope": "تقييم اللعبة",
+    "seoTitle": "مراجعة Zelda: Ocarina of Time — رأي Bakuryuu — Let’s Play",
+    "seoDescription": "يقدم Bakuryuu مراجعته لنسخة Ocarina of Time المعاد صنعها: الرسوم والموسيقى والتحكم ومدى وفائها للمغامرة الأصلية."
   }
 };
 export default listings;
