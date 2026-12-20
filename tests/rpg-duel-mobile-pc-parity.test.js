@@ -192,3 +192,11 @@ test('le rail gauche mobile utilise trois colonnes distinctes sans chevauchement
   assert.match(bloc, /rpg-sites-lateraux--joueur[\\s\\S]*?left: var\\(--rpg-left-col-sites\\)/);
   assert.match(bloc, /rpg-hidden-hand[\\s\\S]*?left: calc\\(var\\(--rpg-left-col-sites\\)/);
 });
+
+test('la main du joueur reste sous les trois colonnes du rail gauche', () => {
+  const bloc = css.slice(css.lastIndexOf('/* Séparation verticale ferme du rail gauche'));
+  assert.match(bloc, /rpg-wizard-plate--joueur[\\s\\S]*?bottom: clamp\\(142px, 21svh, 176px\\) !important/);
+  assert.match(bloc, /rpg-card-piles--player[\\s\\S]*?bottom: clamp\\(142px, 21svh, 176px\\) !important/);
+  assert.match(bloc, /rpg-sites-lateraux--joueur[\\s\\S]*?bottom: clamp\\(142px, 21svh, 176px\\) !important/);
+  assert.match(bloc, /rpg-hand-dock[\\s\\S]*?bottom: 0 !important/);
+});
