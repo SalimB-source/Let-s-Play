@@ -57,17 +57,17 @@ assert.ok(listing.querySelector('#short-review'), 'le short review existant rest
 assert.ok(listing.querySelector('#dossiers-tests'), 'les dossiers existants restent visibles');
 assert.ok(listing.querySelector('#reels-tests'), 'les reels existants restent visibles');
 
-// Le document de Bakuryuu ne contient ni note ni date de publication : la
-// carte, le verdict et la recherche ne doivent pas en fabriquer.
+// La note demandée est 9/10 ; le document ne donne toujours pas de date.
 const zeldaGallery = getArticleGallery(zelda.galleryKey);
 const zeldaCard = cards.find((link) => link.getAttribute('href') === zeldaRoute);
-assert.equal(zelda.score, undefined);
+assert.equal(zelda.score, 9);
 assert.equal(zelda.date, undefined);
 assert.match(zelda.byline, /BAKURYUU.*GRAPHIC DESIGNER ET GAMER/);
 assert.ok(zeldaCard);
 assert.match(zeldaCard.textContent, /BAKURYUU.*GRAPHIC DESIGNER ET GAMER/);
-assert.equal(zeldaCard.querySelector('.written-review-score'), null);
-assert.doesNotMatch(zeldaCard.textContent, /undefined|\b\d+(?:[.,]\d+)?\s*\/\s*10\b/i);
+assert.equal(zeldaCard.querySelector('.written-review-score strong').textContent, '9/10');
+assert.equal(zeldaCard.querySelector('.written-review-score').getAttribute('aria-label'), 'Note du jeu : 9 sur 10');
+assert.doesNotMatch(zeldaCard.textContent, /undefined/i);
 assert.equal(zeldaGallery.items.length, 3);
 assert.ok(zeldaGallery.items.every(({ alt, caption }) => alt && caption));
 assert.match(zeldaGallery.credit, /Nintendo.*ne proviennent pas de la partie de Bakuryuu/i);
@@ -82,8 +82,9 @@ assert.match(zeldaArticle.querySelector('h1').textContent, /ZELDA: OCARINA OF TI
 assert.ok(zeldaArticle.querySelector('.article-cover img').getAttribute('src').endsWith('zelda-ocarina-news.jpg'));
 assert.equal(zeldaArticle.querySelector('.article-cover img').getAttribute('alt'), zelda.coverAlt);
 assert.match(zeldaArticle.querySelector('.article-byline').textContent, /BAKURYUU.*GRAPHIC DESIGNER ET GAMER/);
-assert.equal(zeldaArticle.querySelector('.review-score-card'), null);
-assert.ok(zeldaArticle.querySelector('.article-aside-test--unscored .aside-card'));
+assert.equal(zeldaArticle.querySelector('.review-score-card-is-hit strong').textContent, '9/10');
+assert.match(zeldaArticle.querySelector('.aside-card .aside-kicker').textContent, /9\/10/);
+assert.equal(zeldaArticle.querySelector('.article-aside-test--unscored'), null);
 assert.equal(zeldaArticle.querySelector('.review-verdict-body p').textContent, zelda.verdictBody);
 assert.equal(zeldaArticle.querySelectorAll('.pc-pros li').length, 5);
 assert.equal(zeldaArticle.querySelectorAll('.pc-cons li').length, 3);
@@ -94,11 +95,11 @@ assert.match(zeldaArticle.querySelector('.review-test-context').textContent, /r�
 for (const subject of [/Kokiri/, /bande-son/i, /Nintendo 64/, /journal/, /facile/, /Epona/]) {
   assert.match(zeldaArticle.querySelector('.article-body').textContent, subject);
 }
-assert.doesNotMatch(zeldaArticle.body.textContent, /undefined|\b\d+(?:[.,]\d+)?\s*\/\s*10\b/i);
+assert.doesNotMatch(zeldaArticle.body.textContent, /undefined/i);
 for (const query of ['Bakuryuu', 'Zelda Ocarina', 'باكوريو']) {
   const result = searchContent(query).find((entry) => entry.route === zeldaRoute);
   assert.ok(result, `recherche Zelda : ${query}`);
-  assert.equal(result.meta, 'NINTENDO SWITCH 2');
+  assert.equal(result.meta, '9/10 · NINTENDO SWITCH 2');
 }
 assert.ok(fs.readFileSync(path.join(root, 'public/sitemap.xml'), 'utf8').includes(`${zeldaRoute}</loc>`));
 
@@ -152,7 +153,7 @@ for (const link of cards) {
     '.written-review-kicker', '.written-review-copy h2', '.written-review-copy > p',
     '.written-review-meta', '.written-review-read',
   ]) assert.equal(link.querySelectorAll(selector).length, 1, `${selector} manquant dans une carte`);
-  assert.equal(link.querySelectorAll('.written-review-score').length, Number(link.getAttribute('href') !== zeldaRoute), 'pas de note inventée pour Zelda');
+  assert.equal(link.querySelectorAll('.written-review-score').length, 1, 'chaque carte de test possède sa note');
   assert.equal(link.querySelectorAll('.written-review-meta span').length, 2);
   assert.ok(link.querySelector('.written-review-image img').getAttribute('alt'));
 }
@@ -353,7 +354,7 @@ for (const lang of ['en', 'ar']) {
   assert.equal(isCompleteReviewTranslation(zelda, missingVerdict), false, 'le verdict complet doit être traduit');
   const translated = localizeReview(zelda, lang);
   assert.equal(translated.translated, true);
-  assert.equal(translated.score, undefined);
+  assert.equal(translated.score, 9);
   assert.equal(translated.dateLong, undefined);
   assert.equal(translated.video.id, zelda.video.id);
   assert.equal(translated.byline, fields.byline);
@@ -371,7 +372,9 @@ for (const lang of ['en', 'ar']) {
   const translatedCard = translatedListing.querySelector(`.written-review-link[href="${zeldaRoute}"]`);
   assert.equal(translatedCard.querySelector('h2').textContent, listingFields.title);
   assert.ok(translatedCard.textContent.includes(fields.byline));
-  assert.equal(translatedCard.querySelector('.written-review-score'), null);
+  assert.equal(translatedCard.querySelector('.written-review-score strong').textContent, '9/10');
+  const expectedScoreLabel = lang === 'en' ? 'Game score : 9 out of 10' : 'تقييم اللعبة : 9 من 10';
+  assert.equal(translatedCard.querySelector('.written-review-score').getAttribute('aria-label'), expectedScoreLabel);
   const doc = new JSDOM(renderReviewPage(zeldaRoute, lang)).window.document;
   // En SSR, l’effet de chargement n’a pas encore confirmé la traduction ; le
   // contenu est néanmoins traduit et le bandeau n’annonce pas un repli français.
@@ -387,8 +390,9 @@ for (const lang of ['en', 'ar']) {
   assert.deepEqual([...doc.querySelectorAll('.pc-cons li')].map((li) => li.textContent), fields.cons);
   assert.equal(doc.querySelector('.article-video-sub').textContent, `${fields.videoLabel} · Nintendo of America`);
   assert.ok(doc.querySelector('.article-gallery-credit').textContent.includes(fields.gallery.credit));
-  assert.equal(doc.querySelector('.review-score-card'), null);
-  assert.doesNotMatch(doc.body.textContent, /undefined|\b\d+(?:[.,]\d+)?\s*\/\s*10\b/i);
+  assert.equal(doc.querySelector('.review-score-card-is-hit strong').textContent, '9/10');
+  assert.match(doc.querySelector('.aside-card .aside-kicker').textContent, /9\/10/);
+  assert.doesNotMatch(doc.body.textContent, /undefined/i);
   const result = searchContent('Bakuryuu').find((item) => item.route === zeldaRoute);
   assert.equal(searchTextFor(result, lang).description, listingFields.dek);
   for (const [index, section] of fields.sections.entries()) {
@@ -608,6 +612,7 @@ for (const lang of ['fr', 'en', 'ar']) {
   await React.act(async () => seoRoot.render(React.createElement(ReviewSeo, { path: zeldaRoute, lang, key: `zelda-${lang}` })));
   assert.match(document.title, /Bakuryuu/i);
   assert.equal(document.querySelector('meta[name="author"]').content, 'Bakuryuu');
+  assert.match(document.querySelector('meta[name="description"]').content, /9\/10/);
   assert.ok(document.querySelector('meta[property="og:image"]').content.endsWith('reviews/zelda-ocarina-of-time.webp'));
   assert.ok(document.querySelector('link[rel="canonical"]').href.endsWith(zeldaRoute));
   const articleData = JSON.parse(document.querySelector('#seo-jsonld').textContent)['@graph'].find((node) => node['@type'] === 'NewsArticle');

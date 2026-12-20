@@ -45,7 +45,7 @@ const pageMeta = {
   },
   '/reviews/zelda-ocarina-of-time-remake': {
     title: 'Test Zelda: Ocarina of Time — le verdict de Bakuryuu — Let’s Play',
-    description: 'Bakuryuu teste le remake d’Ocarina of Time : graphismes, musique, contrôles et fidélité à l’aventure originale.',
+    description: 'Bakuryuu teste le remake d’Ocarina of Time : graphismes, musique, contrôles et fidélité à l’aventure originale. Sa note : 9/10.',
     image: 'reviews/zelda-ocarina-of-time.webp',
     imageAlt: 'Visuel officiel du remake d’Ocarina of Time : Link et Navi dans la forêt, à côté du logo du jeu. © Nintendo.',
     type: 'article',

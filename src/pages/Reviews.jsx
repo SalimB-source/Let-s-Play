@@ -72,6 +72,7 @@ const reviewFeatures = [
     kicker: 'NINTENDO · ACTION-AVENTURE',
     credit: 'NINTENDO',
     detail: 'NINTENDO SWITCH 2',
+    scoreScope: 'Note du jeu',
   },
   {
     slug: 'rayman-legends-retold',

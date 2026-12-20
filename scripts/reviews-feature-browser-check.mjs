@@ -72,9 +72,9 @@ try {
   };
 
   const zeldaExpected = {
-    fr: { title: 'ZELDA: OCARINA OF TIME', byline: 'PAR BAKURYUU · GRAPHIC DESIGNER ET GAMER', lead: 'S’attaquer à un monument', verdict: 'Ce remake d’Ocarina of Time réussit l’essentiel', note: 'réaffronter des boss' },
-    en: { title: 'ZELDA: OCARINA OF TIME', byline: 'BY BAKURYUU · GRAPHIC DESIGNER AND GAMER', lead: 'Taking on a monument', verdict: 'This Ocarina of Time remake gets the essential thing right', note: 'bosses can be challenged again' },
-    ar: { title: 'زيلدا: أوكارينا أوف تايم', byline: 'بقلم BAKURYUU · مصمم جرافيك ولاعب', lead: 'إعادة صنع عمل راسخ', verdict: 'تنجح هذه النسخة من Ocarina of Time', note: 'إعادة مواجهة الزعماء' },
+    fr: { title: 'ZELDA: OCARINA OF TIME', byline: 'PAR BAKURYUU · GRAPHIC DESIGNER ET GAMER', lead: 'S’attaquer à un monument', verdict: 'Ce remake d’Ocarina of Time réussit l’essentiel', note: 'réaffronter des boss', scoreLabel: 'Note du jeu : 9 sur 10' },
+    en: { title: 'ZELDA: OCARINA OF TIME', byline: 'BY BAKURYUU · GRAPHIC DESIGNER AND GAMER', lead: 'Taking on a monument', verdict: 'This Ocarina of Time remake gets the essential thing right', note: 'bosses can be challenged again', scoreLabel: 'Game score : 9 out of 10' },
+    ar: { title: 'زيلدا: أوكارينا أوف تايم', byline: 'بقلم BAKURYUU · مصمم جرافيك ولاعب', lead: 'إعادة صنع عمل راسخ', verdict: 'تنجح هذه النسخة من Ocarina of Time', note: 'إعادة مواجهة الزعماء', scoreLabel: 'تقييم اللعبة : 9 من 10' },
   };
 
   const selectedCases = process.env.REVIEWS_TEST_CASE
@@ -185,9 +185,12 @@ try {
         const card = document.querySelector(`.written-review-link[href="${href}"]`);
         return card?.querySelector('h2')?.textContent === title && card.textContent.includes(byline);
       }, { href: zeldaHref, ...zeldaExpected[lang] });
-      assert.equal(await zeldaCard.locator('.written-review-score').count(), 0, 'aucune note non fournie sur la carte Zelda');
+      const zeldaScore = zeldaCard.locator('.written-review-score');
+      assert.equal(await zeldaScore.count(), 1, 'la carte Zelda affiche une note');
+      assert.equal((await zeldaScore.locator('strong').innerText()).replace(/\s/g, ''), '9/10');
+      assert.equal(await zeldaScore.getAttribute('aria-label'), zeldaExpected[lang].scoreLabel);
       assert.ok((await zeldaCard.locator('img').getAttribute('src')).endsWith('/reviews/zelda-ocarina-of-time.webp'));
-      assert.doesNotMatch(await zeldaCard.innerText(), /undefined|\b\d+(?:[.,]\d+)?\s*\/\s*10\b/i);
+      assert.doesNotMatch(await zeldaCard.innerText(), /undefined/i);
       assert.equal(await page.locator('.video-review-feature').count(), 1, 'un seul bandeau Rayman');
       assert.ok(await feature.evaluate((element) => element.compareDocumentPosition(document.querySelector('.written-review-list')) & Node.DOCUMENT_POSITION_FOLLOWING),
         'le bandeau est placé avant les tests écrits');
@@ -407,8 +410,8 @@ try {
       assert.equal(articleEmbed.searchParams.get('autoplay'), '1');
       assert.ok(await page.locator('.article-video--trailer iframe[src*="w3JsAX5cuho"]').count(), 'la bande-annonce Ubisoft reste distincte');
 
-      // Le nouveau test se rejoint depuis sa carte, en version complète dans
-      // les trois langues, sans badge de note inventé ni débordement mobile.
+      // Le test se rejoint depuis sa carte, avec sa note et son texte complet
+      // dans les trois langues, sans débordement mobile.
       await page.goto(`${address}${base}reviews`, { waitUntil: 'domcontentloaded' });
       const openZelda = page.locator(`.written-review-link[href="${zeldaHref}"]`);
       await openZelda.scrollIntoViewIfNeeded();
@@ -424,8 +427,20 @@ try {
           && text('.article-lead').startsWith(lead) && text('.review-verdict-body p').startsWith(verdict)
           && (language === 'fr' || document.querySelector('.article-lang--translated'));
       }, { language: lang, ...zeldaExpected[lang] });
-      assert.equal(await page.locator('.review-score-card').count(), 0);
-      assert.doesNotMatch(await page.locator('.article-layout-test').innerText(), /undefined|\b\d+(?:[.,]\d+)?\s*\/\s*10\b/i);
+      const articleScore = page.locator('.review-score-card-is-hit');
+      assert.equal(await articleScore.count(), 1);
+      assert.equal((await articleScore.locator('strong').innerText()).replace(/\s/g, ''), '9/10');
+      assert.match(await page.locator('.aside-card .aside-kicker').innerText(), /9\s*\/\s*10/);
+      const socialLauncher = page.locator('.social-launcher');
+      if (await articleScore.evaluate((element) => getComputedStyle(element).position === 'fixed')) {
+        assert.equal(await socialLauncher.isVisible(), true, 'le lanceur social reste visible sur mobile');
+        const scoreBox = await articleScore.boundingBox();
+        const launcherBox = await socialLauncher.boundingBox();
+        const overlap = scoreBox.x < launcherBox.x + launcherBox.width && scoreBox.x + scoreBox.width > launcherBox.x
+          && scoreBox.y < launcherBox.y + launcherBox.height && scoreBox.y + scoreBox.height > launcherBox.y;
+        assert.equal(overlap, false, 'la note mobile ne doit pas être masquée par le lanceur Let’s Talk');
+      }
+      assert.doesNotMatch(await page.locator('.article-layout-test').innerText(), /undefined/i);
       assert.ok((await page.locator('.review-test-context').innerText()).includes(zeldaExpected[lang].note));
       assert.ok((await page.locator('.review-test-context a').getAttribute('href')).startsWith('https://www.nintendo.com/au/'));
       assert.equal(await page.locator('.pc-pros li').count(), 5);
@@ -470,7 +485,7 @@ try {
       assert.deepEqual(rubriques, ['news', 'reviews', 'dossiers', 'dz-dev'].map((route) => `${base}${route}`));
       assert.equal(await page.locator('.video-review-feature').count(), 0, 'le bandeau ne reste pas sur Actus');
       assert.deepEqual(errors, [], 'aucune erreur JavaScript');
-      console.log(`  OK ${width}×${height} ${lang.toUpperCase()} ${theme} : Zelda traduit et sans note, Rayman, modale Black Flag et rubriques conservés`);
+      console.log(`  OK ${width}×${height} ${lang.toUpperCase()} ${theme} : Zelda traduit et noté 9/10, Rayman, modale Black Flag et rubriques conservés`);
     } finally {
       await context.close();
     }
