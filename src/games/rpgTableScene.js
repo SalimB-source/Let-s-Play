@@ -199,7 +199,7 @@ function createTipazaPavingBumpTexture() {
  * Micro-relief de la Cour de l’Empereur : grain de pierre, stries de gravier
  * ratissé et petites irrégularités organiques. La peinture conserve ses couleurs.
  */
-function createJapaneseCourtBumpTexture(size = 768) {
+function createJapaneseCourtBumpTexture(size = 1024) {
   const data = new Uint8Array(size * size * 4);
   const hash = (x, y) => {
     const n = Math.sin(x * 127.1 + y * 311.7 + 53.17) * 43758.5453;
@@ -216,19 +216,29 @@ function createJapaneseCourtBumpTexture(size = 768) {
   };
   for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
     const u = x / size, v = y / size;
-    const broad = noise(u, v, 14);
-    const medium = noise(u + broad * 0.012, v - broad * 0.01, 76);
-    const grain = noise(u, v, 290);
+    const broad = noise(u, v, 12);
+    const medium = noise(u + broad * 0.018, v - broad * 0.014, 68);
+    const grain = noise(u, v, 260);
     const grit = hash(x, y);
-    const warpedV = v + Math.sin(u * 19 + Math.sin(v * 11) * 1.7) * 0.003;
-    const rake = Math.sin(warpedV * 2 * Math.PI * 118 + Math.sin(u * 13) * 0.9);
-    const rakeGroove = Math.pow(Math.max(0, 1 - Math.abs(rake)), 9);
-    const stoneVein = Math.pow(Math.max(0, 1 - Math.abs(Math.sin(u * 83 + Math.sin(v * 31) * 2.1)) * 17), 11);
-    const pores = grit > 0.992 ? -26 : grit > 0.976 ? -10 : 0;
-    const value = 142 + (broad - 0.5) * 24 + (medium - 0.5) * 34
-      + (grain - 0.5) * 24 + (grit - 0.5) * 8
-      - rakeGroove * 17 + stoneVein * 11 + pores;
-    const tone = Math.max(18, Math.min(240, Math.round(value)));
+    const warp = Math.sin(u * 17 + Math.sin(v * 9) * 1.8) * 0.006
+      + (noise(u, v, 23) - 0.5) * 0.009;
+    const rakePhase = (v + warp) * 2 * Math.PI * (88 + broad * 24)
+      + Math.sin(u * 10 + medium * 4) * 1.15;
+    const rake = Math.sin(rakePhase);
+    const rakeGroove = Math.pow(Math.max(0, 1 - Math.abs(rake)), 12)
+      * smoothstep(0.18, 0.62, noise(u + 0.13, v, 17));
+    const veinPhase = u * 91 + Math.sin(v * 29 + broad * 5) * 2.8
+      + (noise(u, v, 31) - 0.5) * 5;
+    const stoneVein = Math.pow(Math.max(0, 1 - Math.abs(Math.sin(veinPhase)) * 22), 13);
+    const crackNoise = noise(u + broad * 0.02, v - medium * 0.02, 145);
+    const hairline = Math.pow(Math.max(0, 1 - Math.abs(crackNoise - 0.5) * 34), 8)
+      * smoothstep(0.56, 0.78, noise(u, v, 19));
+    const pits = grit > 0.996 ? -34 : grit > 0.982 ? -15 : grit > 0.94 ? -3 : 0;
+    const chips = hash(Math.floor(x / 3), Math.floor(y / 3)) > 0.985 ? -12 : 0;
+    const value = 142 + (broad - 0.5) * 27 + (medium - 0.5) * 38
+      + (grain - 0.5) * 27 + (grit - 0.5) * 7
+      - rakeGroove * 22 + stoneVein * 13 - hairline * 18 + pits + chips;
+    const tone = Math.max(12, Math.min(244, Math.round(value)));
     const i = (y * size + x) * 4;
     data[i] = tone; data[i + 1] = tone; data[i + 2] = tone; data[i + 3] = 255;
   }
@@ -1380,7 +1390,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
         paintTexture.anisotropy = anisotropy;
         reliefTexture = new THREE.CanvasTexture(paintings.relief);
         tableMaterial = new THREE.MeshStandardMaterial({
-          map: paintTexture, bumpMap: hasTipazaPaving ? (tipazaPavingBumpTexture = createTipazaPavingBumpTexture()) : plateauId === 'cour-de-l-empereur' ? (japaneseCourtBumpTexture = createJapaneseCourtBumpTexture()) : reliefTexture, bumpScale: hasTipazaPaving ? 0.115 : plateauId === 'cour-de-l-empereur' ? 0.075 : (hasVikingTerrain ? 0.55 : 2.2) * theme.relief, roughness: theme.roughness, metalness: 0,
+          map: paintTexture, bumpMap: hasTipazaPaving ? (tipazaPavingBumpTexture = createTipazaPavingBumpTexture()) : plateauId === 'cour-de-l-empereur' ? (japaneseCourtBumpTexture = createJapaneseCourtBumpTexture()) : reliefTexture, bumpScale: hasTipazaPaving ? 0.115 : plateauId === 'cour-de-l-empereur' ? 0.105 : (hasVikingTerrain ? 0.55 : 2.2) * theme.relief, roughness: theme.roughness, metalness: 0,
         });
         finishTable();
       }).catch(unavailable);
