@@ -436,7 +436,7 @@ function buildTipazaOceanMask() {
     const u = (x + 0.5) / size;
     const v = (y + 0.5) / size;
     const nx = (u - 0.5) / 0.20;
-    const ny = (v - 0.5) / 0.27;
+    const ny = (v - 0.5) / 0.54;
     const angle = Math.atan2(ny, nx);
     const radius = Math.hypot(nx, ny);
     const coastNoise = Math.sin(angle * 2.7 + 0.8) * 0.105
