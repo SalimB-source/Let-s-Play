@@ -1423,7 +1423,7 @@ function buildJapaneseStoneLantern(env) {
   const lamp = new THREE.PointLight('#ffb66c', 0.55, 1.9, 1.8);
   lamp.position.set(0, 0, 1.12);
   group.add(lamp);
-  group.userData = { kind: 'japanese-stone-lantern-3d', extent: 1.75, lamp };
+  group.userData = { kind: 'japanese-stone-lantern-3d', extent: 0.3, lamp };
   return group;
 }
 
