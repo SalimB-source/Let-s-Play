@@ -448,14 +448,14 @@ export function buildTipazaOcean(width, height, environment = null) {
     roughness: 0.075,
     metalness: 0.015,
     envMap: environment,
-    envMapIntensity: 4.8,
+    envMapIntensity: 2.9,
     clearcoat: 1,
     clearcoatRoughness: 0.018,
     specularIntensity: 1,
     specularColor: '#f1ffff',
     ior: 1.333,
     normalMap: buildTipazaOceanNormalTexture(),
-    normalScale: new THREE.Vector2(2.15, 1.8),
+    normalScale: new THREE.Vector2(0.92, 0.78),
     transparent: true,
     opacity: 0.39,
     alphaMap: buildTipazaOceanMask(),
@@ -470,7 +470,9 @@ export function buildTipazaOcean(width, height, environment = null) {
   // créent des crêtes et des creux qui accrochent la lumière au-dessus des dalles.
   ocean.position.set(0, 0, 0.105);
   ocean.userData.basePositions = geometry.attributes.position.array.slice();
-  ocean.userData.waveAmplitude = Math.min(width, height) * 0.013;
+  ocean.userData.waveAmplitude = Math.min(width, height) * 0.0042;
+  ocean.userData.waveWidth = width;
+  ocean.userData.waveHeight = height;
   ocean.receiveShadow = true;
   ocean.renderOrder = 1;
   return ocean;
@@ -480,26 +482,31 @@ function animateTipazaOcean(ocean, time) {
   if (!ocean) return;
   const normalMap = ocean.material.normalMap;
   if (normalMap) {
-    normalMap.offset.set((time * 0.016) % 1, (time * 0.011) % 1);
+    normalMap.offset.set((time * 0.006) % 1, (time * 0.004) % 1);
   }
   const positions = ocean.geometry.attributes.position;
   const base = ocean.userData.basePositions;
-  const amplitude = ocean.userData.waveAmplitude || 0.025;
+  const amplitude = ocean.userData.waveAmplitude || 0.018;
+  const halfWidth = Math.max(0.001, (ocean.userData.waveWidth || 1) * 0.72);
+  const halfHeight = Math.max(0.001, (ocean.userData.waveHeight || 1) * 0.72);
   for (let i = 0; i < positions.count; i += 1) {
     const x = base[i * 3];
     const y = base[i * 3 + 1];
-    const swellA = Math.sin(x * 1.05 + y * 0.34 + time * 0.72);
-    const swellB = Math.sin(y * 1.42 - x * 0.48 - time * 0.58);
-    const crossing = Math.sin((x + y * 0.72) * 2.35 - time * 1.18);
-    const shortWave = Math.sin(x * 5.8 - y * 4.4 + time * 1.9);
-    const crest = Math.pow(Math.max(0, Math.sin((x * 2.1 + y * 1.35) - time * 1.35)), 5);
-    positions.setZ(i, base[i * 3 + 2] + amplitude * (
-      swellA * 0.48 + swellB * 0.26 + crossing * 0.17 + shortWave * 0.05 + crest * 0.24
-    ));
+    // Long, crossing swells replace the short repeated ripples that looked
+    // like a moving grid over the stone tiles.
+    const swellOne = Math.sin(x * 0.72 + y * 0.19 + time * 0.52);
+    const swellTwo = Math.sin(y * 0.86 - x * 0.27 - time * 0.39 + 1.4);
+    const swellThree = Math.sin((x - y * 0.48) * 1.18 + time * 0.31 + 2.1);
+    const distance = Math.hypot(x / halfWidth, y / halfHeight);
+    const edgeStrength = THREE.MathUtils.smoothstep(distance, 0.24, 0.92);
+    const calmWaterDamping = 0.28 + edgeStrength * 0.72;
+    const displacement = (swellOne * 0.52 + swellTwo * 0.31 + swellThree * 0.17)
+      * amplitude * calmWaterDamping;
+    positions.setZ(i, base[i * 3 + 2] + displacement);
   }
   positions.needsUpdate = true;
   ocean.geometry.computeVertexNormals();
-  ocean.material.envMapIntensity = 4.2 + Math.sin(time * 0.19) * 0.75;
+  ocean.material.envMapIntensity = 2.75 + Math.sin(time * 0.12) * 0.28;
 }
 
 export function buildTableBaseGeometry(width, height) {
