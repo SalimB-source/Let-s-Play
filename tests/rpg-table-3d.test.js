@@ -865,8 +865,8 @@ test('les vagues de Tipaza gardent une houle naturelle et des textures marines d
   assert.match(scene, /const swellOne = Math\.sin\(x \* 0\.72/);
   assert.match(scene, /const calmWaterDamping = 0\.28 \+ edgeStrength \* 0\.72/);
   assert.match(scene, /buildTipazaOceanNormalTexture\(size = 512\)/);
-  assert.match(scene, /buildTipazaOceanColorTexture\(size = 512\)/);
-  assert.match(scene, /const brokenFoam = Math\.pow/);
+  assert.match(scene, /buildTipazaOceanColorTexture\\(size = 768\\)/);
+  assert.match(scene, /const causticField = noise/);
   assert.match(scene, /map: buildTipazaOceanColorTexture\(\)/);
-  assert.match(scene, /normalScale: new THREE\.Vector2\(0\.72, 0\.62\)/);
+  assert.match(scene, /normalScale: new THREE\\.Vector2\\(0\\.38, 0\\.34\\)/);
 });
