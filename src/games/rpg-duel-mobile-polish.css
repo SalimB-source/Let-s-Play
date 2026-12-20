@@ -966,3 +966,30 @@
     z-index: 42 !important;
   }
 }
+
+/* Séparation verticale ferme du rail gauche et de la main :
+   ne plus dépendre de --rpg-touch-hand, dont la valeur varie selon le HUD. */
+@media (orientation: landscape) and (pointer: coarse) {
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-wizard-plate--joueur,
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-card-piles--player,
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-sites-lateraux--joueur {
+    top: auto !important;
+    bottom: clamp(142px, 21svh, 176px) !important;
+  }
+
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-hand-dock {
+    left: 8px !important;
+    right: auto !important;
+    bottom: 0 !important;
+    width: min(330px, 34vw) !important;
+    max-width: min(330px, 34vw) !important;
+    z-index: 42 !important;
+  }
+
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-wizard-plate--ennemi,
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-card-piles--opponent,
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-sites-lateraux--ennemi {
+    top: max(48px, env(safe-area-inset-top, 0px)) !important;
+    bottom: auto !important;
+  }
+}
