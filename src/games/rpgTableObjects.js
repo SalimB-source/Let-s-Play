@@ -1367,8 +1367,39 @@ function buildJapanesePalaceGallery(env) {
       t.rotation.x = Math.sin(tile * 0.42) * 0.018;
     }
   }
-  // Faîtage et embouts décoratifs dorés.
+  // Charpente apparente sous les débords : chevrons rapprochés, sablières
+  // latérales et embouts métalliques. Les ombres découpent chaque travée.
+  for (let i = 0; i < 19; i += 1) {
+    const y = -length * 0.48 + i * (length * 0.96 / 18);
+    const rafter = add(new THREE.CylinderGeometry(0.026, 0.034, 1.48, 8), darkWood,
+      'chevron-charpente-toiture', 0, y, 1.655);
+    rafter.rotation.z = Math.PI / 2;
+    for (const side of [-1, 1]) {
+      add(new THREE.SphereGeometry(0.043, 10, 8), gold, 'embout-chevron-laiton',
+        side * 0.735, y, 1.655);
+    }
+  }
+  for (const side of [-1, 1]) {
+    add(new THREE.BoxGeometry(0.075, length + 0.38, 0.11), wood,
+      'sabliere-debord-toiture', side * 0.72, 0, 1.66);
+    // Petites consoles sculptées sous la sablière, en correspondance des poteaux.
+    for (let i = 0; i < 7; i += 1) {
+      const y = -length * 0.43 + i * length * 0.143;
+      const corbel = add(new THREE.BoxGeometry(0.18, 0.12, 0.19), darkWood,
+        'console-sculptee-sous-toit', side * 0.63, y, 1.53);
+      corbel.rotation.y = side * 0.18;
+      add(new THREE.BoxGeometry(0.12, 0.045, 0.045), gold,
+        'filet-decoratif-console', side * 0.63, y, 1.64);
+    }
+  }
+  // Faîtage et embouts décoratifs dorés. Les bagues rythment la ligne du toit.
   add(new THREE.CylinderGeometry(0.075, 0.075, length + 0.5, 12), jade, 'faitage-emaille', 0, 0, 1.98).rotation.x = Math.PI / 2;
+  for (let i = 0; i < 17; i += 1) {
+    const y = -length * 0.47 + i * (length * 0.94 / 16);
+    const ring = add(new THREE.TorusGeometry(0.078, 0.012, 7, 18), gold,
+      'bague-de-faîtage', 0, y, 1.98);
+    ring.rotation.x = Math.PI / 2;
+  }
   for (const y of [-length / 2 - 0.22, length / 2 + 0.22]) {
     add(new THREE.SphereGeometry(0.105, 16, 12), gold, 'ornement-faite', 0, y, 1.98);
     for (const side of [-1, 1]) add(new THREE.SphereGeometry(0.055, 12, 10), gold, 'clou-ornemental', side * 0.69, y, 1.84);
