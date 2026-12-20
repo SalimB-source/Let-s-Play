@@ -857,3 +857,13 @@ test('les nuages de Tipaza ont une texture haute définition et des formes irré
   assert.ok(unique.size > 80, 'les contours nuageux présentent plusieurs niveaux de douceur');
   cloud.dispose();
 });
+
+
+test('la mer de Tipaza entre dans le cadre caméra au lieu de rester hors champ', () => {
+  const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../src/games/rpg-battle.css', import.meta.url), 'utf8');
+  assert.match(scene, /const innerX = 0\.52;\s*const innerY = 0\.60;/,
+    'le masque 3D commence avant les limites visibles de la caméra');
+  assert.match(css, /ellipse 43% 40% at 50% 50%/,
+    'le repli CSS laisse une ouverture centrale plus petite pour montrer la mer dans le cadre');
+});
