@@ -227,3 +227,13 @@
     bottom: 7%;
   }
 }
+
+/* Décalage vertical léger des réserves sur PC uniquement. */
+@media (pointer: fine) {
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table > .rpg-sites-lateraux--ennemi {
+    top: 16%;
+  }
+  .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table > .rpg-sites-lateraux--joueur {
+    bottom: 22%;
+  }
+}
