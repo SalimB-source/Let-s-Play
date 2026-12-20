@@ -556,7 +556,7 @@ test('chaque objet se construit sous Node, posé au sol, borné et sans valeur i
       assert.equal(group.userData.kind, kind);
       assert.ok(bounds.min.z >= -0.03, `${kind} : ne s'enfonce pas dans la table (${bounds.min.z})`);
       assert.ok(bounds.min.z <= 0.03, `${kind} : ne flotte pas (${bounds.min.z})`);
-      const verticalReliefs = ['chaine-montagne', 'foret-sapins-3d', 'maison-longue-viking-3d', 'halle-jarl-3d', 'dunes-relief', 'palmiers-relief', 'ruines-relief', 'colonnes-relief', 'remparts-relief', 'coraux-relief', 'cristaux-relief', 'rochers-relief'];
+      const verticalReliefs = ['chaine-montagne', 'foret-sapins-3d', 'maison-longue-viking-3d', 'halle-jarl-3d', 'dunes-relief', 'palmiers-relief', 'ruines-relief', 'colonnes-relief', 'remparts-relief', 'coraux-relief', 'cristaux-relief', 'rochers-relief', 'japanese-stone-lantern-3d'];
       if (verticalReliefs.includes(kind)) assert.ok(size.z > 0.12, `${kind} : volume vertical visible`);
       else assert.ok(size.z < Math.max(size.x, size.y), `${kind} : posé à plat, pas dressé`);
       // La plus grande dimension suit l'`extent` annoncé : c'est lui qui règle l'échelle à l'écran.
