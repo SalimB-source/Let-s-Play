@@ -111,7 +111,14 @@ self.addEventListener('fetch', (event) => {
       const cache = await caches.open(CACHE_NAME);
       try {
         const fresh = await fetch(new Request(req, { cache: 'no-store' }));
-        if (fresh && fresh.ok) cache.put(req, fresh.clone()).catch(() => {});
+        if (fresh && fresh.ok) {
+          cache.put(req, fresh.clone()).catch(() => {});
+          return fresh;
+        }
+        // Un ancien index peut encore référencer un chunk hashé supprimé du déploiement.
+        // En cas de 404, servir la copie locale si elle existe plutôt que casser l'import dynamique.
+        const cached = await cache.match(req);
+        if (cached) return cached;
         return fresh;
       } catch (_) {
         const cached = await cache.match(req);
