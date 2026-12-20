@@ -649,6 +649,27 @@ test('Tipaza applique une texture de calcaire usé aux pierres périphériques',
   });
 });
 
+test('les dalles et les colonnes de Tipaza utilisent des textures minérales haute définition', () => {
+  const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
+  const objects = readFileSync(new URL('../src/games/rpgTableObjects.js', import.meta.url), 'utf8');
+  assert.match(scene, /const size = 768;[\\s\\S]*?const pores = hash\\(x, y\\)/, 'le relief des dalles combine plusieurs échelles de grain et des pores');
+  assert.match(scene, /bumpScale: hasTipazaPaving \\? 0\\.115/, 'les fissures et micro-reliefs restent lisibles sous la lumière');
+  assert.match(objects, /createTipazaLimestoneTexture\\(size = 512\\)/, 'le calcaire des colonnes dispose d’une texture dédiée');
+  assert.match(objects, /bumpScale: 0\\.052/, 'les colonnes ont un relief minéral visible');
+  const ruin = createTableObject('tipaza-ruines-romaines-3d');
+  try {
+    const textured = [];
+    ruin.traverse((part) => {
+      if (!part.isMesh || !part.material?.bumpMap) return;
+      textured.push(part);
+    });
+    assert.ok(textured.length >= 25, 'les fûts, chapiteaux et blocs reçoivent le relief du calcaire');
+    assert.ok(textured.every((part) => part.material.roughness >= 0.9), 'la pierre reste mate et ancienne');
+  } finally {
+    disposeTableObject(ruin);
+  }
+});
+
 test('Tipaza possède une maçonnerie 3D sur les quatre côtés du socle', () => {
   const masonry = buildTipazaEdgeMasonry(10, 6);
   try {
@@ -696,7 +717,7 @@ test('Tipaza utilise un pavage romain 3D fin et un relief indépendant de la pei
     const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
     assert.match(scene, /reliefTexture = hasTipazaPaving \? createTipazaPavingBumpTexture\(\)/,
       'le relief ne vient plus des plis de luminosité de la peinture');
-    assert.match(scene, /bumpScale: hasTipazaPaving \? 0\.095/,
+    assert.match(scene, /bumpScale: hasTipazaPaving \? 0\.115/,
       'la texture accentue les joints des dalles sans exagérer le relief');
     assert.match(scene, /table\.geometry =[\s\S]*?hasTipazaPaving \? buildTipazaPavingGeometry/,
       'le pavage est un vrai maillage Three.js');
