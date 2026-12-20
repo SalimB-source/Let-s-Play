@@ -39,7 +39,7 @@ test('Tipaza garde les colonnes et ruines périphériques sans pavage superposé
     bounds.max = Math.max(bounds.max, uv.getX(i));
     rowBounds.set(row, bounds);
   }
-  const rows = [...rowBounds.values()];
+  const rows = [...rowBounds.entries()].sort(([a], [b]) => a - b).map(([, bounds]) => bounds);
   assert.ok(rows[0].max - rows[0].min < rows[Math.floor(rows.length / 2)].max - rows[Math.floor(rows.length / 2)].min, 'les extrémités sont resserrées et la zone garde une silhouette non rectangulaire');
   const z = geometry.attributes.position;
   let minZ = Infinity, maxZ = -Infinity;
@@ -61,7 +61,7 @@ test('Tipaza garde une mer visible autour du pavage même sans WebGL', () => {
 test('Tipaza conserve la peinture originale au centre et ne fait plus défiler les textures', () => {
   const sceneSource = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
   assert.match(sceneSource, /hasTipazaPaving \? buildTipazaPavingGeometry\(width, height\)/, 'le centre utilise le pavage 3D agrandi');
-  assert.match(sceneSource, /reliefTexture = hasTipazaPaving \? createTipazaPavingBumpTexture\(\)/, 'le relief du pavage utilise une texture dédiée');
+  assert.match(sceneSource, /bumpMap: hasTipazaPaving \? \(tipazaPavingBumpTexture = createTipazaPavingBumpTexture\(\)\)/, 'le relief du pavage utilise une texture dédiée');
   assert.match(sceneSource, /if \(overlay && !hasTipazaPaving\)/,
     'les ombres nuageuses de Tipaza restent fixes et ne créent plus de bande mobile');
 });
@@ -135,7 +135,15 @@ test('la cour de l’Empereur garde sa peinture : des pétales, aucun objet 3D',
   assert.deepEqual(theme.objets, []);
   assert.equal(theme.plaque, null);
   assert.equal(theme.paintZoom, 1, 'la Cour garde un cadrage large sans zoom supplémentaire');
+  assert.equal(theme.boardThickness, true, 'le plateau possède une tranche visible');
+  assert.ok(theme.relief > 1.1, 'la lumière rasante révèle davantage les aspérités');
   assert.equal(tablePlaqueFile(plateau), plateau.fichier);
+  const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
+  assert.match(scene, /createJapaneseCourtBumpTexture\(size = 1024\)/, 'la cour reçoit une texture de relief haute définition');
+  assert.match(scene, /rakeGroove[\s\S]*?stoneVein[\s\S]*?hairline[\s\S]*?chips/, 'le relief combine stries de gravier, veines de pierre et pores');
+  assert.match(scene, /plateauId === 'cour-de-l-empereur' \? \(japaneseCourtBumpTexture = createJapaneseCourtBumpTexture\(\)\)/,
+    'la texture dédiée est appliquée à la Cour');
+  assert.match(scene, /plateauId === 'cour-de-l-empereur' \? 0\.105/, 'le micro-relief reste subtil sous les cartes');
   const feuille = readFileSync(new URL('../src/games/rpg-battle.css', import.meta.url), 'utf8');
   assert.match(feuille, /\.card-table--plateau-cour-de-l-empereur::before[\s\S]*?transform:\s*scale\(1\)/,
     'le fond CSS de repli garde le même zoom que WebGL');
@@ -654,10 +662,10 @@ test('Tipaza applique une texture de calcaire usé aux pierres périphériques',
 test('les dalles et les colonnes de Tipaza utilisent des textures minérales haute définition', () => {
   const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
   const objects = readFileSync(new URL('../src/games/rpgTableObjects.js', import.meta.url), 'utf8');
-  assert.match(scene, /const size = 768;[\\s\\S]*?const pores = hash\\(x, y\\)/, 'le relief des dalles combine plusieurs échelles de grain et des pores');
-  assert.match(scene, /bumpScale: hasTipazaPaving \\? 0\\.115/, 'les fissures et micro-reliefs restent lisibles sous la lumière');
-  assert.match(objects, /createTipazaLimestoneTexture\\(size = 512\\)/, 'le calcaire des colonnes dispose d’une texture dédiée');
-  assert.match(objects, /bumpScale: 0\\.052/, 'les colonnes ont un relief minéral visible');
+  assert.match(scene, /const size = 768;[\s\S]*?const pores = hash\(x, y\)/, 'le relief des dalles combine plusieurs échelles de grain et des pores');
+  assert.match(scene, /bumpScale: hasTipazaPaving \? 0\.115/, 'les fissures et micro-reliefs restent lisibles sous la lumière');
+  assert.match(objects, /createTipazaLimestoneTexture\(size = 512\)/, 'le calcaire des colonnes dispose d’une texture dédiée');
+  assert.match(objects, /bumpScale: 0\.052/, 'les colonnes ont un relief minéral visible');
   const ruin = createTableObject('tipaza-ruines-romaines-3d');
   try {
     const textured = [];
@@ -717,7 +725,7 @@ test('Tipaza utilise un pavage romain 3D fin et un relief indépendant de la pei
     assert.ok(Math.abs(base.boundingBox.max.z - 0.505) < 1e-6, 'le dessus du socle garde son chanfrein');
     assert.ok(base.boundingBox.max.z - base.boundingBox.min.z > 0.5, 'le socle possède une vraie épaisseur');
     const scene = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
-    assert.match(scene, /reliefTexture = hasTipazaPaving \? createTipazaPavingBumpTexture\(\)/,
+    assert.match(scene, /bumpMap: hasTipazaPaving \? \(tipazaPavingBumpTexture = createTipazaPavingBumpTexture\(\)\)/,
       'le relief ne vient plus des plis de luminosité de la peinture');
     assert.match(scene, /bumpScale: hasTipazaPaving \? 0\.115/,
       'la texture accentue les joints des dalles sans exagérer le relief');
