@@ -1347,7 +1347,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
         scene.add(tableBase);
       }
       table = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), tableMaterial);
-      table.castShadow = hasTerrainRelief || hasVikingTerrain || hasTipazaPaving;
+      table.castShadow = hasTerrainRelief || hasVikingTerrain || hasTipazaPaving || plateauId === 'cour-de-l-empereur';
       table.receiveShadow = true;
       scene.add(table);
       if (theme.overlay) {
