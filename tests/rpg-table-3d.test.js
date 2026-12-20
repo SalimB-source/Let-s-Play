@@ -31,16 +31,20 @@ test('Tipaza garde les colonnes et ruines périphériques sans pavage superposé
   assert.ok(minU >= 0.01 && maxU <= 0.99, 'le pavage agrandi conserve une marge périphérique pour les piliers');
   assert.ok(minV > 0.05 && maxV < 0.95, 'le champ de jeu reste compact et laisse des marges aux extrémités');
   assert.ok(maxU - minU < 0.86 && maxV - minV < 0.88, 'la surface jouable ne déborde plus sur les marges du plateau');
-  const rowBounds = new Map();
+  let edgeMin = Infinity, edgeMax = -Infinity, centreMin = Infinity, centreMax = -Infinity;
   for (let i = 0; i < uv.count; i += 1) {
-    const row = Math.round(uv.getY(i) * 100);
-    const bounds = rowBounds.get(row) || { min: Infinity, max: -Infinity };
-    bounds.min = Math.min(bounds.min, uv.getX(i));
-    bounds.max = Math.max(bounds.max, uv.getX(i));
-    rowBounds.set(row, bounds);
+    const u = uv.getX(i), v = uv.getY(i);
+    if (v < 0.18 || v > 0.82) {
+      edgeMin = Math.min(edgeMin, u);
+      edgeMax = Math.max(edgeMax, u);
+    }
+    if (v > 0.4 && v < 0.6) {
+      centreMin = Math.min(centreMin, u);
+      centreMax = Math.max(centreMax, u);
+    }
   }
-  const rows = [...rowBounds.entries()].sort(([a], [b]) => a - b).map(([, bounds]) => bounds);
-  assert.ok(rows[0].max - rows[0].min < rows[Math.floor(rows.length / 2)].max - rows[Math.floor(rows.length / 2)].min, 'les extrémités sont resserrées et la zone garde une silhouette non rectangulaire');
+  assert.ok(edgeMax - edgeMin < centreMax - centreMin,
+    'les extrémités sont resserrées et la zone garde une silhouette non rectangulaire');
   const z = geometry.attributes.position;
   let minZ = Infinity, maxZ = -Infinity;
   for (let i = 0; i < z.count; i += 1) { minZ = Math.min(minZ, z.getZ(i)); maxZ = Math.max(maxZ, z.getZ(i)); }
@@ -72,7 +76,7 @@ test('Tipaza possède une nappe d’eau au-dessus des marges, avec le centre du 
   assert.ok(bounds.max.x > 7 && bounds.min.x < -7, 'la mer déborde largement sur les côtés');
   assert.ok(bounds.max.y > 4 && bounds.min.y < -4, 'la mer déborde au-delà des extrémités');
   assert.ok(ocean.position.z > 0.14, 'la surface passe au-dessus du rebord pour masquer la marge brune et immerger les bases des piliers');
-  assert.equal(ocean.geometry.attributes.position.count, 97 * 97, 'la surface conserve une géométrie régulière sans ondulation verticale parasite');
+  assert.equal(ocean.geometry.attributes.position.count, 181 * 181, 'la surface conserve son maillage dense et régulier pour des vagues fluides');
   assert.ok(ocean.material.opacity > 0.6 && ocean.material.opacity < 0.75, 'l’eau possède une couleur plus dense tout en laissant voir le fond marin');
   assert.ok(ocean.material.roughness <= 0.08 && ocean.material.metalness < 0.15, 'la surface produit des reflets brillants et naturels');
   assert.equal(ocean.material.clearcoat, 1, 'le vernis donne des reflets nets à la surface');
@@ -711,7 +715,9 @@ test('Tipaza utilise un pavage romain 3D fin et un relief indépendant de la pei
     for (let i = 0; i < positions.count; i += 1) {
       const x = positions.getX(i), y = positions.getY(i), z = positions.getZ(i);
       assert.ok(Number.isFinite(z), 'chaque dalle garde une hauteur valide');
-      if (Math.abs(x) < width * 0.3 && Math.abs(y) < height * 0.3) {
+      // Les volumes ont 5,8 cm d'épaisseur. Pour mesurer le relief du dessus,
+      // on ne retient que les sommets supérieurs, pas les faces inférieures.
+      if (z > 0.01 && Math.abs(x) < width * 0.3 && Math.abs(y) < height * 0.3) {
         centreMin = Math.min(centreMin, z);
         centreMax = Math.max(centreMax, z);
       }
