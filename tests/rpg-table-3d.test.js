@@ -222,6 +222,19 @@ test('le Palais du Pharaon place quatre sphinx sculptés sur les bordures', () =
   assert.equal(theme.particles.count, 46, 'la poussière dorée reste légère');
 });
 
+test('le Palais du Pharaon encadre le plateau avec deux colonnes lotus détaillées', () => {
+  const theme = tableSceneTheme('palais-du-pharaon');
+  const columns = theme.reliefs.filter((relief) => relief.kind === 'egyptian-lotus-column-3d');
+  assert.equal(columns.length, 2);
+  assert.ok(columns.every((relief) => relief.size === 0.19));
+  for (const spec of columns) {
+    const object = createTableObject(spec.kind);
+    assert.ok(object && object.children.length >= 45, 'la colonne possède cannelures, pétales et gravures');
+    assert.equal(object.userData.kind, 'egyptian-lotus-column-3d');
+    disposeTableObject(object);
+  }
+});
+
 test('le navire pirate éclaire son pont par quatre fanaux d’angle et ses embruns marins', () => {
   const plateau = plateauParId('navire-pirate');
   const theme = tableSceneTheme(plateau.id);
