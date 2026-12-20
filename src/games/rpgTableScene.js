@@ -147,36 +147,50 @@ export function buildTipazaPavingGeometry(width, height) {
  * de la peinture, qui amplifiait ses plis et sa ligne de raccord au centre.
  */
 function createTipazaPavingBumpTexture() {
-  const size = 512;
+  const size = 768;
   const data = new Uint8Array(size * size * 4);
-  for (let y = 0; y < size; y += 1) {
-    for (let x = 0; x < size; x += 1) {
-      const u = (x + 0.5) / size;
-      const v = (y + 0.5) / size;
-      const row = Math.min(TIPAZA_PAVING_ROWS - 1, Math.floor(v * TIPAZA_PAVING_ROWS));
-      const stagger = row % 2 ? 0.5 : 0;
-      const tileX = u * TIPAZA_PAVING_COLUMNS + stagger;
-      const tileY = v * TIPAZA_PAVING_ROWS;
-      const cellX = Math.floor(tileX);
-      const cellY = Math.min(TIPAZA_PAVING_ROWS - 1, Math.floor(tileY));
-      const localX = tileX - cellX;
-      const localY = tileY - cellY;
-      const jointDistance = Math.min(localX, 1 - localX, localY, 1 - localY);
-      const joint = 1 - smoothstep(0.018, 0.07, jointDistance);
-      const stoneTone = (pavingHash(cellX, cellY) - 0.5) * 26;
-      const grain = Math.sin(x * 0.19 + y * 0.11) * 3.5 + Math.cos(y * 0.23 - x * 0.07) * 2.5;
-      const tone = Math.max(24, Math.min(228, Math.round(154 + stoneTone + grain - joint * 112)));
-      const offset = (y * size + x) * 4;
-      data[offset] = tone;
-      data[offset + 1] = tone;
-      data[offset + 2] = tone;
-      data[offset + 3] = 255;
-    }
+  const hash = (x, y) => {
+    const n = Math.sin(x * 127.1 + y * 311.7 + 19.19) * 43758.5453;
+    return n - Math.floor(n);
+  };
+  const noise = (x, y, scale) => {
+    const px = x * scale, py = y * scale;
+    const ix = Math.floor(px), iy = Math.floor(py);
+    const fx = px - ix, fy = py - iy;
+    const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+    const a = hash(ix, iy), b = hash(ix + 1, iy);
+    const c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
+    return THREE.MathUtils.lerp(THREE.MathUtils.lerp(a, b, sx), THREE.MathUtils.lerp(c, d, sx), sy);
+  };
+  for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
+    const u = (x + 0.5) / size, v = (y + 0.5) / size;
+    const row = Math.min(TIPAZA_PAVING_ROWS - 1, Math.floor(v * TIPAZA_PAVING_ROWS));
+    const stagger = row % 2 ? 0.5 : 0;
+    const tileX = u * TIPAZA_PAVING_COLUMNS + stagger;
+    const tileY = v * TIPAZA_PAVING_ROWS;
+    const cellX = Math.floor(tileX), cellY = Math.floor(tileY);
+    const localX = tileX - cellX, localY = tileY - cellY;
+    const edge = Math.min(localX, 1 - localX, localY, 1 - localY);
+    const joint = 1 - smoothstep(0.014, 0.075, edge);
+    const broad = noise(u, v, 22);
+    const mid = noise(u + broad * 0.013, v - broad * 0.009, 94);
+    const fine = noise(u, v, 310);
+    const pores = hash(x, y);
+    const vein = Math.pow(Math.max(0, 1 - Math.abs(Math.sin(u * 173 + Math.sin(v * 49) * 2.2)) * 13), 8);
+    const pits = pores > 0.986 ? -22 : 0;
+    const stone = 145 + (pavingHash(cellX + 7, cellY + 19) - 0.5) * 22
+      + (broad - 0.5) * 28 + (mid - 0.5) * 30 + (fine - 0.5) * 18
+      + vein * 12 + pits - joint * 105;
+    const tone = Math.max(12, Math.min(245, Math.round(stone)));
+    const i = (y * size + x) * 4;
+    data[i] = tone; data[i + 1] = tone; data[i + 2] = tone; data[i + 3] = 255;
   }
   const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  texture.wrapS = texture.wrapT = THREE.ClampToEdgeWrapping;
   texture.magFilter = THREE.LinearFilter;
   texture.minFilter = THREE.LinearMipmapLinearFilter;
   texture.generateMipmaps = true;
+  texture.anisotropy = 8;
   texture.needsUpdate = true;
   return texture;
 }
@@ -952,7 +966,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
   let renderer, table, tableBase, tableMaterial, overlay, particles, sprite, noise, envTexture, abyssFormations, tipazaEdgeMasonry, tipazaOcean, tipazaSeabed;
   let objects = [];
   let plane = { width: 1, height: 1, cover: null };
-  let paintTexture, reliefTexture, terrainHeightMap = null, imageAspect = 1.5;
+  let paintTexture, reliefTexture, tipazaPavingBumpTexture, terrainHeightMap = null, imageAspect = 1.5;
   let disposed = false, failed = false, ready = false, raf = 0, paused = false, calm = false;
   let previousTime = 0, lastPaint = 0, elapsed = 0, degraded = 0;
   let slowSum = 0, slowFrames = 0;
@@ -979,7 +993,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     if (tipazaOcean) { tipazaOcean.material.alphaMap?.dispose(); tipazaOcean.material.normalMap?.dispose(); scene.remove(tipazaOcean); tipazaOcean = null; }
     if (tipazaSeabed) { tipazaSeabed.material.map?.dispose(); tipazaSeabed.material.alphaMap?.dispose(); scene.remove(tipazaSeabed); tipazaSeabed = null; }
     disposeAbyssFormations(abyssFormations);
-    for (const texture of [paintTexture, reliefTexture, sprite, noise, envTexture]) texture?.dispose();
+    for (const texture of [paintTexture, reliefTexture, tipazaPavingBumpTexture, sprite, noise, envTexture]) texture?.dispose();
     scene.clear();
     if (renderer) {
       const alreadyLost = renderer.getContext().isContextLost();
@@ -1319,7 +1333,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
         paintTexture.anisotropy = anisotropy;
         reliefTexture = new THREE.CanvasTexture(paintings.relief);
         tableMaterial = new THREE.MeshStandardMaterial({
-          map: paintTexture, bumpMap: reliefTexture, bumpScale: hasTipazaPaving ? 0.045 : (hasVikingTerrain ? 0.55 : 2.2) * theme.relief, roughness: theme.roughness, metalness: 0,
+          map: paintTexture, bumpMap: hasTipazaPaving ? (tipazaPavingBumpTexture = createTipazaPavingBumpTexture()) : reliefTexture, bumpScale: hasTipazaPaving ? 0.115 : (hasVikingTerrain ? 0.55 : 2.2) * theme.relief, roughness: theme.roughness, metalness: 0,
         });
         finishTable();
       }).catch(unavailable);
