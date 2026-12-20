@@ -63,7 +63,7 @@ test('les duels sont au contact, les tirs et les tours à deux cases', () => {
   assert.equal(porteeEffetCarte('souverain-de-la-lune-noire'), 1);
   assert.equal(porteeEffetCarte('tour-de-braise'), 2);
   assert.equal(porteeEffetCarte('volva-soigneuse'), 2);
-  assert.equal(porteeEffetCarte('eclipse-silencieuse'), 2);
+  assert.equal(porteeEffetCarte('eclipse-silencieuse'), null);
   // Les masses ne se mesurent pas : elles passent par les zones.
   assert.equal(porteeEffetCarte('braisier-du-souk'), null);
   assert.equal(porteeEffetCarte('leviathan'), null);

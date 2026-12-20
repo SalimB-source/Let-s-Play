@@ -121,8 +121,9 @@ test('la fiche de contre classique nomme correctement le camp MOBA', async () =>
     const annonce = { carteId: 'contresort-des-abimes', contre: true, cible: { nom: 'Javelot du beffroi' } };
     const vue = (camp, nomLanceur) => renderToStaticMarkup(React.createElement(RPG_RENDU_MOBA.SpellAnnouncement, { annonce, camp, nomLanceur }));
     assert.match(vue('joueur', 'Vous'), /CONTRE · VOUS/);
-    assert.match(vue('sorcier', 'IA'), /CONTRE · IA/);
-    assert.match(vue('sorcier'), /CONTRE DU SORCIER/, 'le libellé classique reste inchangé');
+    assert.match(vue('sorcier', 'IA'), /Contre :/);
+    assert.doesNotMatch(vue('sorcier', 'IA'), /rpg-spell-played/, 'aucune fenêtre rectangulaire adverse');
+    assert.match(vue('sorcier'), /sr-only/, 'le sort adverse reste annoncé aux lecteurs d’écran');
   } finally { await server.close(); }
 });
 

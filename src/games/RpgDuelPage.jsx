@@ -4694,16 +4694,21 @@ function SpellAnnouncement({ annonce, camp = 'joueur', nomLanceur = null }) {
   // suivant de son lanceur, la carte se réaffiche en preview et le bandeau
   // nomme la vague au lieu d'une magie qui partirait pour la première fois.
   const vague = Boolean(annonce.vague);
+  const libelleAnnonce = contre
+    ? `Contre : ${carte.name} défait ${annonce.cible.nom}.`
+    : vague
+      ? `Seconde vague : ${carte.name}. Cible : ${annonce.cible.nom}.`
+      : `${nomLanceur ? `Magie de ${nomLanceur}` : sorcier ? 'Magie du sorcier' : 'Magie jouée'} : ${carte.name}. Cible : ${annonce.cible.nom}.`;
+  // Le sort adverse garde ses effets visuels sur le plateau, son journal et
+  // son annonce accessible, mais plus de fenêtre rectangulaire après le lancer.
+  // La fenêtre interactive AVANT résolution (répondre / passer) est distincte.
+  if (sorcier) return <span className="sr-only" role="status" aria-live="polite">{libelleAnnonce}</span>;
   return (
     <section
       className={`rpg-spell-played${sorcier ? ' rpg-spell-played--sorcier' : ''}${contre ? ' rpg-spell-played--contre' : ''}${vague ? ' rpg-spell-played--vague' : ''}`}
       role="status"
       style={rpgLumiereElementaire(carte)}
-      aria-label={contre
-        ? `Contre : ${carte.name} défait ${annonce.cible.nom}.`
-        : vague
-          ? `Seconde vague : ${carte.name}. Cible : ${annonce.cible.nom}.`
-          : `${nomLanceur ? `Magie de ${nomLanceur}` : sorcier ? 'Magie du sorcier' : 'Magie jouée'} : ${carte.name}. Cible : ${annonce.cible.nom}.`}
+      aria-label={libelleAnnonce}
     >
       <span key={annonce.token} className="rpg-lumiere-sort" aria-hidden="true" />
       <span
@@ -15530,15 +15535,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         <RpgAideMain nom={raisonCreature ? entiteExpliquee.name : cardById(raisonMain ? carteExpliquee : selectionMainId)?.name} raison={raisonMain || raisonCreature}
           instruction={instructionMain} annulable={aideMainActive} />
         <AnnonceActionJoueur invite={aideMainActive && !inviteActionJoueur?.action ? null : inviteActionJoueur} decalee={Boolean(annonceTour)} />
-        {/* Les sorts qui viennent d'être joués : la fiche rectangulaire se pose
-            au milieu du plateau, que le lanceur soit le joueur (turquoise) ou
-            le sorcier (rouge). Elles vivaient autrefois accrochées aux piles
-            de leur lanceur — au doigt, ces piles sont masquées
-            (`.rpg-battle--touch .rpg-card-piles`), la fiche disparaissait
-            avec elles. Enfant direct de la table, la pile centrale les tient
-            au centre à tous les formats ; quand les deux camps lancent un
-            sort dans la même seconde (un contre, une réponse), les deux
-            fiches s'empilent autour du centre sans se recouvrir. */}
+        {/* Après résolution, seule la magie du joueur garde sa fiche centrale.
+            L'annonce adverse reste accessible sans rectangle sur le plateau.
+            Les fenêtres interactives de réponse sont conservées séparément. */}
         {(sortJoue || sortJoueSorcier) && (
           <div className="rpg-spell-played-stack">
             {sortJoueSorcier && <SpellAnnouncement annonce={sortJoueSorcier} camp="sorcier" />}
