@@ -65,6 +65,7 @@ const TABLE_BASE_Z = -(TABLE_BASE_DEPTH + TABLE_BASE_BEVEL + 0.025);
 const TIPAZA_PAVING_COLUMNS = 20;
 const TIPAZA_PAVING_ROWS = 16;
 const TIPAZA_PAVING_SUBDIVISIONS = 8;
+const TIPAZA_OCEAN_SEGMENTS = 96;
 
 function pavingHash(x, y) {
   const value = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
@@ -101,7 +102,7 @@ export function buildTipazaPavingGeometry(width, height) {
       // Le champ de jeu reste compact, avec des épaules arrondies.
       // Les marges dégagent davantage la mer et les ruines périphériques.
       const cornerT = smoothstep(0.02, 0.22, verticalInset);
-      const horizontalInset = 0.20 - cornerT * 0.08;
+      const horizontalInset = 0.30 - cornerT * 0.20;
       if (centerU < horizontalInset || centerU > 1 - horizontalInset) continue;
       const seed = pavingHash(column + 17, row + 31);
       const widthScale = 0.91 + pavingHash(column + 53, row + 7) * 0.055;
@@ -110,7 +111,7 @@ export function buildTipazaPavingGeometry(width, height) {
       const tileHeight = (height / rows) * heightScale - gapY;
       const centerX = (centerU - 0.5) * width;
       const centerY = (centerV - 0.5) * height;
-      const topZ = rimHeight(centerX, centerY, width, height) + 0.012 + seed * 0.012;
+      const topZ = rimHeight(centerX, centerY, width, height) + 0.012 + seed * 0.006;
       const geometry = new THREE.BoxGeometry(tileWidth, tileHeight, tileDepth, TIPAZA_PAVING_SUBDIVISIONS, TIPAZA_PAVING_SUBDIVISIONS, 1);
       const p = geometry.attributes.position;
       const n = geometry.attributes.normal;
@@ -435,7 +436,7 @@ function buildTipazaOceanMask() {
     const u = (x + 0.5) / size;
     const v = (y + 0.5) / size;
     const nx = (u - 0.5) / 0.20;
-    const ny = (v - 0.5) / 0.27;
+    const ny = (v - 0.5) / 0.30;
     const angle = Math.atan2(ny, nx);
     const radius = Math.hypot(nx, ny);
     const coastNoise = Math.sin(angle * 2.7 + 0.8) * 0.105
@@ -539,8 +540,8 @@ function buildTipazaOceanColorTexture(size = 768) {
     const grain = hash(x, y);
     // Taches de lumière diffuses et fragmentées, sans stries directionnelles répétées.
     const causticField = noise(u + (middle - 0.5) * 0.012, v + (broad - 0.5) * 0.014, 24);
-    const caustic = Math.pow(Math.max(0, causticField - 0.69), 2.4) * 8.5;
-    const glint = Math.pow(Math.max(0, fine * 0.72 + grain * 0.28 - 0.91), 5) * 185;
+    const caustic = Math.pow(Math.max(0, causticField - 0.74), 2.8) * 3.2;
+    const glint = Math.pow(Math.max(0, fine * 0.72 + grain * 0.28 - 0.965), 6) * 38;
     const depth = Math.max(0, 0.52 - broad) * 29;
     const colorVariation = (broad - 0.5) * 35 + (middle - 0.5) * 21 + (fine - 0.5) * 8;
     const light = caustic + glint;
@@ -562,23 +563,23 @@ function buildTipazaOceanColorTexture(size = 768) {
 export function buildTipazaOcean(width, height, environment = null) {
   // Le rivage organique avance sur les dalles périphériques. La transparence
   // progressive laisse lire les pierres sous la pellicule turquoise.
-  const geometry = new THREE.PlaneGeometry(width * 1.5, height * 1.5, 180, 180);
+  const geometry = new THREE.PlaneGeometry(width * 1.5, height * 1.5, TIPAZA_OCEAN_SEGMENTS, TIPAZA_OCEAN_SEGMENTS);
   const material = new THREE.MeshPhysicalMaterial({
     color: '#ffffff',
     map: buildTipazaOceanColorTexture(),
     roughness: 0.16,
     metalness: 0.015,
-    envMap: environment,
-    envMapIntensity: 2.9,
-    clearcoat: 1,
-    clearcoatRoughness: 0.018,
-    specularIntensity: 1,
-    specularColor: '#f1ffff',
+    envMap: null,
+    envMapIntensity: 0,
+    clearcoat: 0.62,
+    clearcoatRoughness: 0.12,
+    specularIntensity: 0.52,
+    specularColor: '#9bdde3',
     ior: 1.333,
     normalMap: buildTipazaOceanNormalTexture(),
-    normalScale: new THREE.Vector2(0.38, 0.34),
+    normalScale: new THREE.Vector2(0.52, 0.46),
     transparent: true,
-    opacity: 0.52,
+    opacity: 0.56,
     alphaMap: buildTipazaOceanMask(),
     depthWrite: false,
     side: THREE.DoubleSide,
@@ -628,7 +629,7 @@ function animateTipazaOcean(ocean, time) {
   }
   positions.needsUpdate = true;
   ocean.geometry.computeVertexNormals();
-  ocean.material.envMapIntensity = 2.75 + Math.sin(time * 0.12) * 0.28;
+  ocean.material.envMapIntensity = 0;
 }
 
 export function buildTableBaseGeometry(width, height) {
