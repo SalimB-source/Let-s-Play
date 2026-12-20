@@ -565,7 +565,7 @@ export const RPG_CREATURE_CARDS = [
   },
   {
     id: 'rodeuse-des-tombes', name: 'Rôdeuse des tombes',
-    activation: { nom: 'Pillage des tombes', cible: 'aucune', effet: { type: 'exil-cimetiere-adverse' } },
+    activation: { nom: 'Pillage des tombes', cible: 'aucune', effet: { type: 'buff', cible: 'porteur', atk: 2, def: 0, infiltration: true, tours: 1, jusquaFinProchainTour: true } },
     element: 'tenebres', cost: 2, atk: 2, def: 1, rarity: 'inhabituelle',
     typeLine: 'Créature — Humaine et Vampire', art: 'rodeuse-des-tombes',
     infiltration: true,

@@ -155,12 +155,13 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
         : effet.cible === 'creature-amie' ? (effet.exclutSoi ? 'Une autre créature alliée ciblée' : 'Une créature alliée ciblée')
           : effet.cible === 'creatures-adverses' ? 'Les créatures adverses'
             : 'Vos créatures';
-      const duree = Number(effet.tours) > 0 ? ' jusqu’à la fin du tour' : '';
+      const duree = effet.jusquaFinProchainTour ? ' jusqu’à la fin de son prochain tour'
+        : Number(effet.tours) > 0 ? ' jusqu’à la fin du tour' : '';
       const stats = `${signe(effet.atk)}/${signe(effet.def)}`;
       if (effet.caleOccupeeSeulement) return `Vos créatures dont la cale est occupée gagnent ${stats} et Overkill${duree}.`;
-      const motsCles = `${effet.coupCritique ? ` et Coup critique (${Math.round(effet.coupCritique * 100)} %)` : ''}${effet.tribut ? ` et Tribut ${effet.tribut}` : ''}${effet.overkill ? ' et Overkill' : ''}${effet.envol ? ' et Envol' : ''}${effet.volDeVie ? ' et Vol de vie' : ''}${effet.rapidite ? ' et Rapidité' : ''}`;
+      const motsCles = `${effet.infiltration ? ' et Infiltration' : ''}${effet.coupCritique ? ` et Coup critique (${Math.round(effet.coupCritique * 100)} %)` : ''}${effet.tribut ? ` et Tribut ${effet.tribut}` : ''}${effet.overkill ? ' et Overkill' : ''}${effet.envol ? ' et Envol' : ''}${effet.volDeVie ? ' et Vol de vie' : ''}${effet.rapidite ? ' et Rapidité' : ''}`;
       const plancher = Number.isFinite(effet.minimum) ? `, aucune ne tombe sous ${effet.minimum}` : '';
-      if (!sujet) return `Elle gagne ${stats}${duree}.`;
+      if (!sujet) return `Elle gagne ${stats}${motsCles}${duree}.`;
       return `${sujet} gagne${sujet.startsWith('Une') ? '' : 'nt'} ${stats}${motsCles}${duree}${plancher}.`;
     }
     case 'debuff': {

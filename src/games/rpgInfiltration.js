@@ -15,6 +15,7 @@ export function rpgConsommerInfiltration(entite) {
   entite.infiltrationImprimeeConsommee = true;
   if (entite.arme) entite.arme.infiltrationConsommee = true;
   entite.infiltrationTour = false;
+  entite.infiltrationToursRestants = 0;
   entite.infiltration = false;
   return true;
 }

@@ -2809,7 +2809,7 @@ function appliquerSilenceCreature(duel, cote, entite) {
   entite.resonanceParGroupe = {}; entite.resonancesVues = []; entite.resonancesBloquees = [];
   entite.compagnieBonusAtk = entite.compagnieBonusDef = entite.caleCombleBonusAtk = 0;
   entite.furieDeclenchee = false; entite.furieBonusAtk = 0;
-  entite.rapiditeAccordee = false; entite.infiltrationTour = false;
+  entite.rapiditeAccordee = false; entite.infiltrationTour = false; entite.infiltrationToursRestants = 0;
   entite.volDeVieTemporaire = entite.envolTemporaire = entite.overkillTemporaire = 0;
   entite.coupRapideTemporaire = entite.coupCritiqueTemporaire = 0;
   entite.bouclierLumiere = false; entite.bouclierDuSort = false;
@@ -4609,6 +4609,12 @@ function annulerBonusTemporaires(duel, tourFerme) {
         restants.push(entry);
         continue;
       }
+      // Un renfort « fin du prochain tour » traverse aussi le tour adverse.
+      if (entry.finsDeTourRestantes > 1) {
+        entry.finsDeTourRestantes -= 1;
+        restants.push(entry);
+        continue;
+      }
       const entite = camp.creatures.find((candidate) => candidate.id === entry.entiteId)
         ?? prisonnieresMoba(duel, cote).find((candidate) => candidate.id === entry.entiteId);
       if (!entite) continue;
@@ -4693,13 +4699,16 @@ function annulerBonusTemporaires(duel, tourFerme) {
  *  que le tour qui l'a vue naître : à la fin du tour, chaque créature
  *  redevient bloquable — sauf source permanente : l'Infiltration imprimée ou
  *  celle de l'arme portée (le Takouba) survit au changement de tour. Les
- *  statistiques gagnées, elles, restent acquises. */
+ *  statistiques gagnées, elles, restent acquises. Un compteur explicite
+ *  prolonge l’Infiltration accordée jusqu’au prochain tour de son contrôleur ;
+ *  une attaque ou une activation la consomme toujours immédiatement. */
 function annulerInfiltrations(duel) {
   for (const cote of ['joueur', 'sorcier']) {
     for (const entite of [...duel[cote].creatures, ...prisonnieresMoba(duel, cote)]) {
-      entite.infiltrationTour = false;
+      if (duel.tour === cote && entite.infiltrationToursRestants > 0) entite.infiltrationToursRestants -= 1;
+      entite.infiltrationTour = (entite.infiltrationToursRestants ?? 0) > 0;
       entite.rapiditeAccordee = false;
-      entite.infiltration = (Boolean(ficheCapacitesEntite(entite)?.infiltration || rpgFormeEvolution(ficheCapacitesEntite(entite), entite)?.infiltration) && !entite.infiltrationImprimeeConsommee)
+      entite.infiltration = entite.infiltrationTour || (Boolean(ficheCapacitesEntite(entite)?.infiltration || rpgFormeEvolution(ficheCapacitesEntite(entite), entite)?.infiltration) && !entite.infiltrationImprimeeConsommee)
         || (Boolean(armeCarteDe(entite)?.donne?.infiltration) && !entite.arme?.infiltrationConsommee);
     }
   }
@@ -6715,12 +6724,20 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
           entite.bouclierEpuise = false;
           entite.bouclierDuSort = true;
         }
-        if (temporaire) carnet.push({ entiteId: entite.id, atk: entite.atk - atkAvant, def: entite.pvMax - pvMaxAvant,
+        if (effet.infiltration && !silenciee) {
+          entite.infiltration = true;
+          entite.infiltrationTour = true;
+          entite.infiltrationToursRestants = effet.jusquaFinProchainTour
+            ? (duel.tour === coteBuff ? 2 : 1) : 0;
+        }
+        if (temporaire) carnet.push({ entiteId: entite.id,
+          ...(effet.jusquaFinProchainTour ? { finsDeTourRestantes: duel.tour === coteBuff ? 2 : 1 } : {}),
+          atk: entite.atk - atkAvant, def: entite.pvMax - pvMaxAvant,
           ...(!duel.moba && silenciee ? { defDelta: entite.def - defAvant } : {}),
           pvDelta: entite.pv - pvAvant, tribut: tributAccorde,
           overkill: overkillAccorde, coupRapide: coupRapideAccorde,
           coupCritique: coupCritiqueAccorde, bouclier: bouclierAccorde, envol: envolAccorde ? 1 : 0, volDeVie: volDeVieAccorde ? 1 : 0,
-          tour: duel.moba && sourceCarteId === 'porte-etendard-de-leclipse' ? autre(cote) : duel.tour });
+          tour: effet.jusquaFinProchainTour ? coteBuff : (duel.moba && sourceCarteId === 'porte-etendard-de-leclipse' ? autre(cote) : duel.tour) });
         // Un malus qui ronge jusqu'à l'os tue sa victime (la Lame de verre) —
         // et la mort est attribuée à la couleur de la source, pour le journal.
         if (!(entite.pv > 0) && plancher <= 0) {
