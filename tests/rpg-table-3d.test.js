@@ -52,7 +52,7 @@ test('Tipaza garde une mer visible autour du pavage même sans WebGL', () => {
   const css = readFileSync(new URL('../src/games/rpg-battle.css', import.meta.url), 'utf8');
   assert.match(css, /ruines-de-tipaza.*data-renderer="fallback"[\\s\\S]*?mask-image: radial-gradient/s,
     'le repli affiche la mer en périphérie sans couvrir le centre');
-  assert.match(css, /repeating-linear-gradient\\(112deg/,
+  assert.match(css, /radial-gradient\\(ellipse 34% 5%/,
     'le repli ajoute des reflets à la surface de l’eau');
 });
 
