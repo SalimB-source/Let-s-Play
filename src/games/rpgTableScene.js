@@ -444,13 +444,13 @@ function buildTipazaOceanNormalTexture(size = 512) {
   return texture;
 }
 
-function buildTipazaOceanColorTexture(size = 512) {
+function buildTipazaOceanColorTexture(size = 768) {
   const data = new Uint8Array(size * size * 4);
   const hash = (x, y) => {
     const n = Math.sin(x * 127.1 + y * 311.7 + 74.7) * 43758.5453;
     return n - Math.floor(n);
   };
-  const smoothNoise = (x, y, scale) => {
+  const noise = (x, y, scale) => {
     const px = x * scale, py = y * scale;
     const ix = Math.floor(px), iy = Math.floor(py);
     const fx = px - ix, fy = py - iy;
@@ -461,21 +461,22 @@ function buildTipazaOceanColorTexture(size = 512) {
   };
   for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
     const u = x / size, v = y / size;
-    const warp = smoothNoise(u, v, 8) - 0.5;
-    const broad = smoothNoise(u + warp * 0.035, v - warp * 0.025, 13);
-    const middle = smoothNoise(u, v, 43);
-    const fine = hash(x, y);
-    const flow = Math.sin((u * 2.3 + v * 1.15 + warp * 0.12) * Math.PI * 2)
-      + 0.55 * Math.sin((v * 4.1 - u * 1.7 + broad * 0.16) * Math.PI * 2);
-    const brokenFoam = Math.pow(Math.max(0, 1 - Math.abs(Math.sin(flow * 2.2 + middle * 2.8)) * 17), 5)
-      * smoothNoise(u + 0.07, v - 0.03, 31);
-    const foam = Math.max(0, brokenFoam - 0.42) * 0.82;
-    const light = (broad - 0.5) * 28 + (middle - 0.5) * 22 + (fine - 0.5) * 13;
-    const deep = Math.max(0, 0.5 - broad) * 20;
+    const warp = noise(u, v, 7) - 0.5;
+    const broad = noise(u + warp * 0.04, v - warp * 0.03, 9);
+    const middle = noise(u + warp * 0.012, v, 37);
+    const fine = noise(u, v, 121);
+    const grain = hash(x, y);
+    // Taches de lumière diffuses et fragmentées, sans stries directionnelles répétées.
+    const causticField = noise(u + (middle - 0.5) * 0.012, v + (broad - 0.5) * 0.014, 24);
+    const caustic = Math.pow(Math.max(0, causticField - 0.69), 2.4) * 8.5;
+    const glint = Math.pow(Math.max(0, fine * 0.72 + grain * 0.28 - 0.91), 5) * 185;
+    const depth = Math.max(0, 0.52 - broad) * 29;
+    const colorVariation = (broad - 0.5) * 35 + (middle - 0.5) * 21 + (fine - 0.5) * 8;
+    const light = caustic + glint;
     const i = (y * size + x) * 4;
-    data[i] = Math.round(Math.min(255, 18 + light * 0.55 + foam * 178));
-    data[i + 1] = Math.round(Math.min(255, 91 + light + foam * 157 - deep * 0.45));
-    data[i + 2] = Math.round(Math.min(255, 111 + light * 1.05 + foam * 137 - deep));
+    data[i] = Math.round(THREE.MathUtils.clamp(13 + colorVariation * 0.48 + light * 0.72 - depth * 0.18, 0, 255));
+    data[i + 1] = Math.round(THREE.MathUtils.clamp(76 + colorVariation + light * 0.92 - depth * 0.45, 0, 255));
+    data[i + 2] = Math.round(THREE.MathUtils.clamp(91 + colorVariation * 1.12 + light - depth, 0, 255));
     data[i + 3] = 255;
   }
   const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
@@ -504,7 +505,7 @@ export function buildTipazaOcean(width, height, environment = null) {
     specularColor: '#f1ffff',
     ior: 1.333,
     normalMap: buildTipazaOceanNormalTexture(),
-    normalScale: new THREE.Vector2(0.72, 0.62),
+    normalScale: new THREE.Vector2(0.38, 0.34),
     transparent: true,
     opacity: 0.52,
     alphaMap: buildTipazaOceanMask(),
@@ -532,7 +533,7 @@ function animateTipazaOcean(ocean, time) {
   const normalMap = ocean.material.normalMap;
   if (normalMap) {
     normalMap.offset.set((time * 0.0038) % 1, (time * 0.0026) % 1);
-    if (ocean.material.map) ocean.material.map.offset.set((time * 0.0018) % 1, (time * 0.0012) % 1);
+    // La texture de couleur reste fixe pour éviter l'effet de motif qui défile.
   }
   const positions = ocean.geometry.attributes.position;
   const base = ocean.userData.basePositions;
