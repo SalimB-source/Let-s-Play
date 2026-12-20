@@ -383,8 +383,8 @@ const TABLE_RELIEFS = Object.freeze({
   ],
   'necropole-des-dalles': [{kind:'dunes-relief',u:0.16,v:0.08,size:0.18,angle:0},{kind:'dunes-relief',u:0.84,v:0.08,size:0.18,angle:0},{kind:'colonnes-relief',u:0.5,v:0.94,size:0.13,angle:0}],
   'palais-du-pharaon': [
-    {kind:'colonnes-relief',u:0.1,v:0.1,size:0.19,angle:0},
-    {kind:'colonnes-relief',u:0.9,v:0.1,size:0.19,angle:0},
+    {kind:'egyptian-lotus-column-3d',u:0.1,v:0.1,size:0.19,angle:0},
+    {kind:'egyptian-lotus-column-3d',u:0.9,v:0.1,size:0.19,angle:0},
     {kind:'pharaoh-sphinx-3d',u:0.055,v:0.3,size:0.16,angle:90},
     {kind:'pharaoh-sphinx-3d',u:0.945,v:0.3,size:0.16,angle:270},
     {kind:'pharaoh-sphinx-3d',u:0.055,v:0.72,size:0.16,angle:90},
