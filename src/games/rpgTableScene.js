@@ -363,15 +363,16 @@ function buildTipazaOceanMask() {
   for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
     const u = (x + 0.5) / size;
     const v = (y + 0.5) / size;
-    const nx = (u - 0.5) / 0.69;
-    const ny = (v - 0.5) / 0.79;
+    const nx = (u - 0.5) / 0.20;
+    const ny = (v - 0.5) / 0.27;
     const angle = Math.atan2(ny, nx);
     const radius = Math.hypot(nx, ny);
-    const coastNoise = Math.sin(angle * 3.0 + 0.8) * 0.075
-      + Math.sin(angle * 7.0 - 1.4) * 0.042
-      + Math.sin(u * 19 + v * 13) * 0.025
-      + Math.cos(u * 11 - v * 23) * 0.018;
-    const alpha = smoothstep(0.91, 1.035, radius + coastNoise);
+    const coastNoise = Math.sin(angle * 2.7 + 0.8) * 0.105
+      + Math.sin(angle * 6.2 - 1.4) * 0.062
+      + Math.sin(u * 17 + v * 11) * 0.035
+      + Math.cos(u * 9 - v * 19) * 0.028
+      + Math.sin(u * 31 + v * 27) * 0.012;
+    const alpha = smoothstep(0.86, 1.045, radius + coastNoise);
     const offset = (y * size + x) * 4;
     data[offset] = 255;
     data[offset + 1] = Math.round(alpha * 255);
@@ -405,9 +406,9 @@ export function buildTipazaSeabedTexture(size = 256) {
 }
 export function buildTipazaSeabed(width, height) {
   const geometry = new THREE.PlaneGeometry(width * 1.5, height * 1.5);
-  const material = new THREE.MeshStandardMaterial({ map: buildTipazaSeabedTexture(), alphaMap: buildTipazaOceanMask(), transparent: true, roughness: 0.98, metalness: 0, depthWrite: true, side: THREE.DoubleSide });
+  const material = new THREE.MeshStandardMaterial({ map: buildTipazaSeabedTexture(), alphaMap: buildTipazaOceanMask(), transparent: true, opacity: 0.28, roughness: 0.98, metalness: 0, depthWrite: false, side: THREE.DoubleSide });
   const seabed = new THREE.Mesh(geometry, material); seabed.name = 'tipaza-mediterranean-seabed';
-  seabed.position.set(0, 0, 0.112); seabed.renderOrder = 0; seabed.receiveShadow = true; return seabed;
+  seabed.position.set(0, 0, 0.072); seabed.renderOrder = 0; seabed.receiveShadow = true; return seabed;
 }
 function buildTipazaOceanNormalTexture(size = 256) {
   const data = new Uint8Array(size * size * 4);
@@ -439,8 +440,8 @@ function buildTipazaOceanNormalTexture(size = 256) {
 }
 
 export function buildTipazaOcean(width, height, environment = null) {
-  // La zone transparente protège désormais presque tout le champ de dalles.
-  // La mer ne recouvre que les marges latérales et les deux extrémités.
+  // Le rivage organique avance sur les dalles périphériques. La transparence
+  // progressive laisse lire les pierres sous la pellicule turquoise.
   const geometry = new THREE.PlaneGeometry(width * 1.5, height * 1.5, 96, 96);
   const material = new THREE.MeshPhysicalMaterial({
     color: '#4bafc1',
@@ -467,7 +468,7 @@ export function buildTipazaOcean(width, height, environment = null) {
   ocean.name = 'tipaza-mediterranean-ocean';
   // La surface reste plane. Les petites vagues viennent de la normale animée,
   // ce qui évite le trait parasite au bord inférieur du plateau.
-  ocean.position.set(0, 0, 0.155);
+  ocean.position.set(0, 0, 0.105);
   ocean.userData.basePositions = geometry.attributes.position.array.slice();
   ocean.receiveShadow = true;
   ocean.renderOrder = 1;
