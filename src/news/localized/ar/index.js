@@ -925,7 +925,7 @@ export const listings = {
     "detail": "NINTENDO SWITCH 2",
     "scoreScope": "تقييم اللعبة",
     "seoTitle": "مراجعة Zelda: Ocarina of Time — رأي Bakuryuu — Let’s Play",
-    "seoDescription": "يقدم Bakuryuu مراجعته لنسخة Ocarina of Time المعاد صنعها: الرسوم والموسيقى والتحكم ومدى وفائها للمغامرة الأصلية."
+    "seoDescription": "يقدم Bakuryuu مراجعته لنسخة Ocarina of Time المعاد صنعها: الرسوم والموسيقى والتحكم ومدى وفائها للمغامرة الأصلية. التقييم: 9/10."
   }
 };
 export default listings;

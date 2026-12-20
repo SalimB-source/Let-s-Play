@@ -925,7 +925,7 @@ export const listings = {
     "detail": "NINTENDO SWITCH 2",
     "scoreScope": "Game score",
     "seoTitle": "Zelda: Ocarina of Time review — Bakuryuu’s verdict — Let’s Play",
-    "seoDescription": "Bakuryuu reviews the Ocarina of Time remake: visuals, music, controls and faithfulness to the original adventure."
+    "seoDescription": "Bakuryuu reviews the Ocarina of Time remake: visuals, music, controls and faithfulness to the original adventure. Score: 9/10."
   }
 };
 export default listings;

@@ -24,11 +24,12 @@ export const gameTests = [
     accent: 'UN CLASSIQUE MAGNIFIÉ, MAIS UN PEU TROP SAGE.',
     cardTitle: 'ZELDA: OCARINA OF TIME — UN CLASSIQUE MAGNIFIÉ, MAIS UN PEU TROP SAGE',
     eyebrow: 'TEST · NINTENDO · ACTION-AVENTURE',
-    // Le document ne donne ni date de publication ni note chiffrée.
+    // Le document ne donne pas de date de publication.
     platforms: 'NINTENDO SWITCH 2',
     genre: 'ACTION-AVENTURE',
     studio: 'NINTENDO',
     readTime: 3,
+    score: 9,
     image: img('zelda-ocarina-of-time.webp'),
     alt: 'Visuel officiel du remake d’Ocarina of Time : Link et Navi dans la forêt, à côté du logo du jeu. © Nintendo.',
     coverImage: `${base}zelda-ocarina-news.jpg`,
