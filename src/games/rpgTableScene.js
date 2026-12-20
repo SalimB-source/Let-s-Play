@@ -65,6 +65,7 @@ const TABLE_BASE_Z = -(TABLE_BASE_DEPTH + TABLE_BASE_BEVEL + 0.025);
 const TIPAZA_PAVING_COLUMNS = 20;
 const TIPAZA_PAVING_ROWS = 16;
 const TIPAZA_PAVING_SUBDIVISIONS = 8;
+const TIPAZA_OCEAN_SEGMENTS = 180;
 
 function pavingHash(x, y) {
   const value = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
@@ -562,7 +563,7 @@ function buildTipazaOceanColorTexture(size = 768) {
 export function buildTipazaOcean(width, height, environment = null) {
   // Le rivage organique avance sur les dalles périphériques. La transparence
   // progressive laisse lire les pierres sous la pellicule turquoise.
-  const geometry = new THREE.PlaneGeometry(width * 1.5, height * 1.5, 180, 180);
+  const geometry = new THREE.PlaneGeometry(width * 1.5, height * 1.5, TIPAZA_OCEAN_SEGMENTS, TIPAZA_OCEAN_SEGMENTS);
   const material = new THREE.MeshPhysicalMaterial({
     color: '#ffffff',
     map: buildTipazaOceanColorTexture(),
