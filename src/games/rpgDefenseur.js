@@ -82,8 +82,19 @@ export function ciblesDefenseur(cibles = [], attaquant = null, allies = cibles, 
   return defenseurs.length ? defenseurs : cibles;
 }
 
+/** Une mêlée ne peut pas ignorer un tireur adverse pour frapper le sorcier.
+ * La couverture dépend de sa présence, pas de la possibilité de le cibler :
+ * Envol, Infiltration et protection ne découvrent donc pas le sorcier.
+ * L'appelant fournit le camp adverse en duel, la voie attaquée en Conquête. */
+export function meleeBloqueeParTireur(attaquant, creaturesAdverses = []) {
+  return !attaquant?.distance && !attaquant?.coupRapide
+    && creaturesAdverses.some(e => e && e.pv > 0
+      && duelCardById(e.carteId)?.kind !== 'site' && (e.distance || e.coupRapide));
+}
+
 /** La frappe directe est possible quand aucune créature accessible ne peut
- * être visée, sous réserve des Défenseurs prioritaires et des règles propres
+ * être visée, sauf couverture d'un tireur contre une mêlée, et sous réserve
+ * des Défenseurs prioritaires et des règles propres
  * à la colonne ou à la voie. L'appelant fournit les créatures de cette
  * colonne/voie, sans Sites.
  *
@@ -97,12 +108,14 @@ export function ciblesDefenseur(cibles = [], attaquant = null, allies = cibles, 
 export function attaqueDirectePermise(attaquant, creaturesAdverses = [], ciblesAtteignables = null, contexte = {}) {
   // Défenseur limite les cibles d'attaque, pas les dégâts de ses capacités.
   if (estDefenseur(attaquant)) return false;
+  if (meleeBloqueeParTireur(attaquant, creaturesAdverses)) return false;
   // L'appelant fournit la colonne / voie qui fait face à l'attaquant.
   // Attaque ciblée traverse les écrans pour viser une créature, jamais pour
   // contourner sa présence et tirer sur le sorcier (même avec Envol).
   if (attaquant?.coupRapide) return !creaturesAdverses.some(e => duelCardById(e.carteId)?.kind !== 'site');
   if (attaquant?.envol && creaturesAdverses.some(possedeClairvoyance)) return false;
-  // Une cible hors d'atteinte ne bloque pas l'attaque directe. Envol élargit
+  // Hormis la couverture des tireurs vérifiée plus haut, une cible hors
+  // d'atteinte ne bloque pas l'attaque directe. Envol élargit
   // les cibles que l'attaquant peut viser, mais ne permet pas de sauter une
   // créature atteignable pour frapper le sorcier.
   if (Array.isArray(ciblesAtteignables) && ciblesAtteignables.length === 0) {

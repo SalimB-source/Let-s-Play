@@ -5669,7 +5669,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
   presenterEffet(duel, cote, sourceCarteId);
   const adv = autre(cote);
   // A creature owns its lane; a spell uses the lane chosen at cast time.
-  const voieEffet = duel.moba && !options?.toutesVoies && !['porte-etendard-de-leclipse', 'scalde-des-runes'].includes(sourceCarteId) ? (estCapacite(sourceType)
+  const voieEffet = duel.moba && !effet.porteeGlobale && !options?.toutesVoies && !['porte-etendard-de-leclipse', 'scalde-des-runes'].includes(sourceCarteId) ? (estCapacite(sourceType)
     ? (options?.mobaLane ?? duel[cote].creatures.find((e) => e.id === sauf)?.mobaLane)
     : sourceType === 'magie' ? options?.mobaLane : null) : null;
   const dansVoie = (entite) => !voieEffet || mobaPartageVoie(duel.moba, entite.mobaLane, voieEffet);
@@ -8762,11 +8762,11 @@ function appliquerArriveeDeRetour(duel, cote, carte, entite, options = null) {
   let cible = rpgCibleAuto(duel, cote, carte, entite.id);
   // Un retour sans cible légale ne doit pas viser une autre voie par défaut.
   if (duel.moba && arriveeCiblePortee(carte) && !arriveeACibleLegale(duel, cote, carte, entite.id)) cible = null;
-  // Les retours automatiques de ces Embuscades ne doivent jamais choisir une
-  // cible hors voie, ni contourner la restriction aux attaquants.
+  // Les retours automatiques respectent la voie, sauf portée globale
+  // explicite, ainsi que toute restriction aux attaquants.
   if (duel.moba && ['eclipse-silencieuse', 'veilleuse-de-la-lune-givree', 'sentinelle-des-sables', 'traqueur-des-nuits-sans-lune'].includes(carte.id)) {
     const enemy = autre(cote);
-    cible = duel[enemy].creatures.find((target) => mobaPartageVoie(duel.moba, target.mobaLane, entite.mobaLane)
+    cible = duel[enemy].creatures.find((target) => (carte.arrivee?.porteeGlobale || mobaPartageVoie(duel.moba, target.mobaLane, entite.mobaLane))
       && duel.moba.lanes.some((lane) => mobaVoieJouable(duel.moba, enemy, lane.id) && lane.slots[enemy].includes(target.id))
       && !rpgEstProtegee(target, cardColors(carte)) && cibleRespecteCoutMax(carte, target)
       && (carte.arrivee.type !== 'renvoi-ou-destruction' || !siteProtege(target))
@@ -8863,7 +8863,7 @@ export function arriveeACibleLegale(duel, cote, carte, entiteId = null, attaquan
     .some((camp) => duel[camp].creatures.some((entite) => entite.id !== entiteId
       && !(carte?.arrivee?.type === 'silence' && (estSite(entite) || entite.silence))
       && (!sourceArrivee || cibleEffetCreatureAccessible(duel, cote, sourceArrivee, camp, entite, { colonneSource }))
-      && (!sourceLane || portee === 'allie' || mobaPartageVoie(duel.moba, entite.mobaLane, sourceLane))
+      && (!sourceLane || carte?.arrivee?.porteeGlobale || portee === 'allie' || mobaPartageVoie(duel.moba, entite.mobaLane, sourceLane))
       && (carte?.id !== 'gardienne-du-croissant' || !estSite(entite))
       && (!carte?.arrivee?.donneDefenseur || !estSite(entite))
       && (carte?.arrivee?.type !== 'silence' || (!estSite(entite) && !entite.silence))

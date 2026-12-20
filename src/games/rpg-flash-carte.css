@@ -1,3 +1,12 @@
+/* Portail hors du plateau : au-dessus des aperçus, annonces et dialogues.
+   Le calque n'intercepte pas les gestes ; la pause du jeu reste gérée par React. */
+.rpg-flash-premier-plan {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  isolation: isolate;
+  pointer-events: none;
+}
 /* Les interactions et minuteries du jeu sont suspendues pendant le flash. */
 .rpg-flash-site {
   /* Même taille pour la carte et le sonar, bornée en paysage comme en portrait. */

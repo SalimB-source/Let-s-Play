@@ -49,6 +49,9 @@ export function cibleDegatsActivationAccessible(duel, cote, source, campCible, c
 export function cibleEffetCreatureAccessible(duel, cote, source, campCible, cible, { cibleSoi = false, colonneSource = false } = {}) {
   if (!source || !cible) return false;
   if (source.id && source.id === cible.id) return cibleSoi;
+  // Une arrivée explicitement globale vise tout le camp adverse, sans
+  // distance, colonne ni voie ; les protections restent vérifiées par l'effet.
+  if (cote !== campCible && cardById(source.carteId)?.arrivee?.porteeGlobale) return true;
   if (colonneSource) {
     const colonne = duel?.moba ? source?.emplacement : positionDe(source, cote)?.colonne;
     const colonneCible = duel?.moba ? cible?.emplacement : positionDe(cible, campCible)?.colonne;

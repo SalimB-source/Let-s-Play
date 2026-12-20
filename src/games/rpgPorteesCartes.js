@@ -9,7 +9,7 @@
  *   portée des duels — le champion et sa proie se joignent, puis chacun
  *   encaisse ;
  * - `2` — **tir** : ce qui frappe ou soigne **à distance** — les tours de
- *   défense, la Völva, l'Éclipse silencieuse, les effets d'arrivée des archers.
+ *   défense, la Völva, les effets d'arrivée des archers.
  *
  * Une carte absente garde son effet **sans limite** : les masses passent par
  * les zones (`rpgZoneCartes.js`), et tout ce qui ne désigne pas une créature
@@ -38,7 +38,6 @@ export const RPG_PORTEE_EFFETS = Object.freeze({
   kraken: 2,
   'corbeau-de-givre': 2,
   'valkyrie-des-neuf-nuits': 2,
-  'eclipse-silencieuse': 2,
   'gardienne-du-croissant': 2,
   'traqueur-des-nuits-sans-lune': 2,
   'veilleuse-de-la-lune-givree': 2,

@@ -654,10 +654,11 @@ export function rpgMobaResoudreArrivee(duel, side, cibleId) {
       : [MOBA_ARRIVEES_ALLIEES.includes(attente.carteId) ? side : (side === 'joueur' ? 'sorcier' : 'joueur')];
     const cibleSide = cibleSides.find((camp) => duel.moba.lanes.some((voie) => mobaVoieJouable(duel.moba, camp, voie.id) && voie.slots[camp].includes(cibleId)));
     // Les arrivées alliées (soins, boucliers, etc.) choisissent sur les trois
-    // voies ; les effets hostiles et neutres restent limités à la voie source.
+    // voies ; les effets hostiles et neutres restent limités à la voie source,
+    // sauf lorsqu'ils annoncent explicitement une portée globale.
     if (!cibleSide || !duel[cibleSide].creatures.some((entity) => entity.id === cibleId
       && (Number.isFinite(attente.abordage) || rpgCibleArriveeAPortee(duel, side, entity))
-      && (MOBA_ARRIVEES_ALLIEES.includes(attente.carteId) || mobaPartageVoie(duel.moba, entity.mobaLane, sourceLane)))) return fail('cible');
+      && (cardById(attente.carteId)?.arrivee?.porteeGlobale || MOBA_ARRIVEES_ALLIEES.includes(attente.carteId) || mobaPartageVoie(duel.moba, entity.mobaLane, sourceLane)))) return fail('cible');
   }
   if (attente.carteId === 'oni-de-la-fournaise' && !Number.isFinite(attente.abordage)) {
     const candidates = rpgMobaCiblesOni(duel, side);

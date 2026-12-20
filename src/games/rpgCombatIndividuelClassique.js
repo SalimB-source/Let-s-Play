@@ -3,7 +3,7 @@ import { casesEmpreinte, largeurEntite } from './rpgEmpreinteBase.js';
 import { rpgConsommerInfiltration, rpgAttaquantPourInfiltration } from './rpgInfiltration.js';
 import { positionDe } from './rpgChamp.js';
 import { frappeSansReponse, peutViserEnCombat } from './rpgClairvoyance.js';
-import { estDefenseur, defenseurImposePriorite, cibleAttaquePermiseDefenseur } from './rpgDefenseur.js';
+import { estDefenseur, defenseurImposePriorite, cibleAttaquePermiseDefenseur, meleeBloqueeParTireur } from './rpgDefenseur.js';
 import { attaqueDirecteSurLesLignes, champMax, lignesActives, RPG_LIGNES_CASES } from './rpgLignes.js';
 /** Combat individuel du duel classique et PvP, indépendant des voies du MOBA. */
 import { cardColors, duelCardById } from './rpgCards.js';
@@ -53,7 +53,10 @@ function optionsAttaque(duel, cote, attaquant, ciblee) {
   const prioritaires = attaquant.infiltration ? [] : adversaires.filter((e) =>
     defenseurImposePriorite(e, duel[adv].creatures, { duel, cote: adv })
       && accessible(attaquant, e, ciblee, devantDistance(e) && !ciblee && !attaquant.envol));
-  const directe = !estDefenseur(attaquant) && prioritaires.length === 0 && (ciblee
+  // Les cibles de créature sont ouvertes sur tout le plateau : un tireur
+  // adverse couvre aussi son sorcier face à une mêlée d'une autre colonne.
+  const directe = !estDefenseur(attaquant) && !meleeBloqueeParTireur(attaquant, adversaires)
+    && prioritaires.length === 0 && (ciblee
     ? !dansColonne.some(creature)
     : attaqueDirecteSurLesLignes(duel, attaquant, dansColonne, atteignablesColonne, cote));
   return { possibles, prioritaires, directe };

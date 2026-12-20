@@ -54,14 +54,21 @@ for (const card of ['eclipse-silencieuse', 'veilleuse-de-la-lune-givree']) for (
     assert.equal(a.atk, 3); assert.ok(!a.gelToursRestants);
     assert.ok(rpgMobaPlacementCoherent(d));
   });
-  test(`${card} : aucune cible dans une autre voie pendant son tour (${side})`, () => {
+  test(`${card} : portée entre voies conforme à la carte (${side})`, () => {
     const {d, a, defender} = combat(side, card);
     passerAuTourDuDefenseur(d, side, defender, a);
     const base = a.atk;
     assert.ok(rpgMobaJouerCreature(d, defender, card, 'right', 0, { ouvrirReponse: true }).creatureEnAttente);
     const result = rpgMobaPasserCreature(d, side);
-    assert.ok(result.entite); assert.ok(!result.arriveeEnAttente);
-    assert.equal(a.atk, base); assert.ok(!a.gelToursRestants);
+    assert.ok(result.entite);
+    if (card === 'eclipse-silencieuse') {
+      assert.ok(result.arriveeEnAttente);
+      assert.ok(rpgMobaResoudreArrivee(d, defender, a.id).ok);
+      if (d.effetCreatureEnAttente) assert.ok(rpgMobaPasserEffetCreature(d, side).ok);
+      assert.equal(a.atk, Math.max(0, base - 2));
+    } else {
+      assert.ok(!result.arriveeEnAttente); assert.equal(a.atk, base);
+    } assert.ok(!a.gelToursRestants);
     assert.ok(rpgMobaPlacementCoherent(d));
   });
   test(`${card} : elle peut être jouée pendant son propre tour (${side})`, () => {

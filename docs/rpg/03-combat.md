@@ -192,3 +192,17 @@ Trois rounds, cinq décisions, **zéro milliseconde**. C'est la cible du jeu.
 - **Pas de combat aléatoire** : les ennemis sont visibles sur la carte.
 - **Défaite = retour au dernier palier**, objets consommés perdus, rien
   d'autre.
+
+### Couverture du sorcier par les tireurs
+
+Une créature de mêlée ne peut pas attaquer directement le sorcier tant qu’un
+tireur adverse (À distance ou Attaque ciblée) est présent. En duel et PvP,
+cette couverture ne dépend pas de sa colonne ; en Conquête, elle concerne la
+voie attaquée. Envol sur l’attaquant ne contourne pas cette couverture.
+
+Le tireur protège son sorcier même s’il vole, est gelé, infiltré ou protégé :
+la possibilité de le cibler et sa présence sont deux conditions distinctes.
+Les règles pour attaquer les créatures ne changent pas. La couverture est
+relue à la déclaration et à la résolution : un tireur arrivé entre les deux
+empêche les dégâts directs. Le départ du dernier tireur lève cette seule
+restriction, sans supprimer les autres conditions de frappe directe.

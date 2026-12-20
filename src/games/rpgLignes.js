@@ -217,11 +217,8 @@ export function filtreLigne(attaquant, creaturesCible = [], cibles = []) {
  * une règle de **portée** : le sorcier se tient derrière le fond de son camp,
  * et ce qui le protège dépend de la nature de l'attaquant.
  *
- * - **Envol** survole ces écrans, sous réserve de Défenseur et Clairvoyance ;
- * - une **mêlée au sol** ne le frappe pas tant qu'un **tireur** adverse se tient
- *   derrière — le tireur au sol couvre le sorcier, même s'il y a une volante
- *   devant. Un tireur volant ne couvre pas contre une mêlée au sol : elle ne
- *   peut pas le viser ;
+ * - une **mêlée**, même volante, ne le frappe pas tant qu'un **tireur**
+ *   adverse est présent, même si ce tireur ne peut pas être ciblé ;
  * - un **tireur** sans Attaque ciblée ne le frappe pas tant que des **mêlées**
  *   au sol font écran en face ;
  * - l'**Attaque ciblée** choisit sa cible : elle passe les lignes, mais une
@@ -254,9 +251,8 @@ export function attaqueDirecteSurLesLignes(duel, attaquant, creaturesAdverses = 
   // fait pas écran — elle ne couvre pas le sol. Les cibles atteignables
   // restent soumises aux conditions de frappe directe, plus haut.
   if (estTireur(attaquant)) return !adverses.some((entite) => peutViserEnCombat(attaquant, entite) && !estTireur(entite) && !entite.envol);
-  // Mêlée : un tireur au sol protège le sorcier, même derrière une volante.
-  // Mais une mêlée terrestre ne peut pas viser un tireur volant : lui seul
-  // ne doit pas empêcher la frappe directe. Les volantes sont traitées plus haut.
+  // La règle commune couvre aussi les tireurs inaccessibles. Conserver le
+  // contrôle historique pour les instantanés incomplets sans PV explicites.
   return !adverses.some((entite) => peutViserEnCombat(attaquant, entite) && estTireur(entite) && (attaquant?.envol || !entite.envol));
 }
 
