@@ -65,6 +65,7 @@ const TABLE_BASE_Z = -(TABLE_BASE_DEPTH + TABLE_BASE_BEVEL + 0.025);
 const TIPAZA_PAVING_COLUMNS = 20;
 const TIPAZA_PAVING_ROWS = 16;
 const TIPAZA_PAVING_SUBDIVISIONS = 8;
+const TIPAZA_OCEAN_SEGMENTS = 96;
 
 function pavingHash(x, y) {
   const value = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
@@ -101,7 +102,7 @@ export function buildTipazaPavingGeometry(width, height) {
       // Le champ de jeu reste compact, avec des épaules arrondies.
       // Les marges dégagent davantage la mer et les ruines périphériques.
       const cornerT = smoothstep(0.02, 0.22, verticalInset);
-      const horizontalInset = 0.20 - cornerT * 0.08;
+      const horizontalInset = 0.30 - cornerT * 0.20;
       if (centerU < horizontalInset || centerU > 1 - horizontalInset) continue;
       const seed = pavingHash(column + 17, row + 31);
       const widthScale = 0.91 + pavingHash(column + 53, row + 7) * 0.055;
@@ -110,7 +111,7 @@ export function buildTipazaPavingGeometry(width, height) {
       const tileHeight = (height / rows) * heightScale - gapY;
       const centerX = (centerU - 0.5) * width;
       const centerY = (centerV - 0.5) * height;
-      const topZ = rimHeight(centerX, centerY, width, height) + 0.012 + seed * 0.012;
+      const topZ = rimHeight(centerX, centerY, width, height) + 0.012 + seed * 0.006;
       const geometry = new THREE.BoxGeometry(tileWidth, tileHeight, tileDepth, TIPAZA_PAVING_SUBDIVISIONS, TIPAZA_PAVING_SUBDIVISIONS, 1);
       const p = geometry.attributes.position;
       const n = geometry.attributes.normal;
