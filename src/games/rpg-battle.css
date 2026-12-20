@@ -8498,6 +8498,48 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 .rpg-table-3d.is-ready { opacity: 1; }
 
+/* Repli visuel de la mer de Tipaza lorsque WebGL est indisponible.
+   Le masque garde le champ de dalles central entièrement dégagé. */
+.rpg-table-3d[data-table-3d="ruines-de-tipaza"][data-renderer="fallback"] {
+  opacity: 1;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(83, 205, 218, .9) 0 3%, rgba(24, 123, 153, .82) 17%, transparent 39%),
+    radial-gradient(ellipse at 50% 100%, rgba(77, 194, 211, .88) 0 4%, rgba(17, 105, 139, .84) 18%, transparent 40%),
+    radial-gradient(ellipse at 0% 50%, rgba(53, 173, 195, .9) 0 4%, rgba(14, 88, 124, .86) 18%, transparent 40%),
+    radial-gradient(ellipse at 100% 50%, rgba(69, 190, 207, .9) 0 4%, rgba(14, 88, 124, .86) 18%, transparent 40%),
+    linear-gradient(145deg, #0b405c, #176d83 52%, #092e49);
+  -webkit-mask-image: radial-gradient(ellipse 47% 44% at 50% 50%, transparent 0 98%, #000 105%);
+  mask-image: radial-gradient(ellipse 47% 44% at 50% 50%, transparent 0 98%, #000 105%);
+}
+.rpg-table-3d[data-table-3d="ruines-de-tipaza"][data-renderer="fallback"] .rpg-table-3d__canvas {
+  display: none;
+}
+.rpg-table-3d[data-table-3d="ruines-de-tipaza"][data-renderer="fallback"]::before,
+.rpg-table-3d[data-table-3d="ruines-de-tipaza"][data-renderer="fallback"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 47% 44% at 50% 50%, transparent 0 98%, #000 105%);
+  mask-image: radial-gradient(ellipse 47% 44% at 50% 50%, transparent 0 98%, #000 105%);
+}
+.rpg-table-3d[data-table-3d="ruines-de-tipaza"][data-renderer="fallback"]::before {
+  background:
+    repeating-linear-gradient(112deg, transparent 0 18px, rgba(202, 250, 247, .22) 19px 21px, transparent 23px 43px),
+    radial-gradient(ellipse at 50% 8%, rgba(226, 255, 250, .55), transparent 32%),
+    radial-gradient(ellipse at 48% 92%, rgba(208, 249, 255, .38), transparent 34%);
+  opacity: .68;
+  mix-blend-mode: screen;
+}
+.rpg-table-3d[data-table-3d="ruines-de-tipaza"][data-renderer="fallback"]::after {
+  background:
+    radial-gradient(ellipse at 22% 14%, rgba(220, 255, 250, .7) 0 1%, transparent 7%),
+    radial-gradient(ellipse at 78% 82%, rgba(220, 255, 250, .55) 0 1%, transparent 8%),
+    radial-gradient(ellipse at 92% 34%, rgba(220, 255, 250, .45) 0 1%, transparent 7%);
+  opacity: .6;
+}
+
+
 /* Repli visible des Abysses si WebGL échoue ou n'est pas disponible.
    Le relief reste lisible au lieu de laisser le canvas transparent. */
 .rpg-table-3d[data-table-3d="abysses-phosphorescentes"][data-renderer="fallback"] {
