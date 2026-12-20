@@ -1546,42 +1546,94 @@ function buildEgyptianLotusColumn(env) {
 function buildPharaohSphinx(env) {
   const kit = materials(env);
   const group = new THREE.Group();
-  const limestone = kit.standard('calcaire-sphinx', { color: '#c9a875', roughness: 0.88, metalness: 0.02 });
-  const shadow = kit.standard('calcaire-ombre', { color: '#8d704d', roughness: 0.94, metalness: 0 });
-  const gold = kit.metal('or-sphinx', '#c49a45', 0.32, 0.78);
-  const add = (geometry, material, name, x, y, z) => {
+  const stoneMap = grainTexture({ seed: 83, base: '#d0b98f', variation: 0.22, size: 96 });
+  stoneMap.wrapS = stoneMap.wrapT = THREE.RepeatWrapping;
+  stoneMap.repeat.set(2, 2);
+  const limestone = kit.standard('calcaire-sphinx', { color: '#d4bd94', roughness: 0.92, metalness: 0.01, map: stoneMap, bumpMap: stoneMap, bumpScale: 0.035 });
+  const paleStone = kit.standard('calcaire-clair-sphinx', { color: '#ead8b4', roughness: 0.88, metalness: 0.01, map: stoneMap, bumpMap: stoneMap, bumpScale: 0.022 });
+  const shadow = kit.standard('calcaire-ombre-sphinx', { color: '#806748', roughness: 0.96, metalness: 0 });
+  const lapis = kit.standard('lapis-nemes', { color: '#244b69', roughness: 0.38, metalness: 0.24 });
+  const gold = kit.metal('or-sphinx', '#c99b48', 0.3, 0.82);
+  const darkGold = kit.metal('or-patine-sphinx', '#8b642d', 0.48, 0.68);
+  const add = (geometry, material, name, x = 0, y = 0, z = 0) => {
     const part = mesh(geometry, material, name);
     part.position.set(x, y, z);
     group.add(part);
     return part;
   };
-  add(new THREE.BoxGeometry(0.9, 1.42, 0.16), shadow, 'socle-sphinx');
-  add(new THREE.BoxGeometry(0.82, 1.34, 0.12), limestone, 'dalle-socle-sphinx', 0, 0, 0.13);
-  const body = add(new THREE.BoxGeometry(0.52, 0.94, 0.36), limestone, 'corps-lion-sphinx', 0, -0.08, 0.39);
+
+  // Socle stratifié, avec arêtes dorées et gravure frontale.
+  add(new THREE.BoxGeometry(0.94, 1.46, 0.18), shadow, 'socle-sphinx');
+  add(new THREE.BoxGeometry(0.88, 1.4, 0.13), limestone, 'socle-calcaire-sphinx', 0, 0, 0.13);
+  add(new THREE.BoxGeometry(0.9, 0.035, 0.025), gold, 'filet-haut-socle', 0, 0.68, 0.21);
+  add(new THREE.BoxGeometry(0.9, 0.035, 0.025), darkGold, 'filet-bas-socle', 0, -0.68, 0.21);
+  for (let i = 0; i < 9; i += 1) {
+    const glyph = add(new THREE.BoxGeometry(0.025, 0.12, 0.012), darkGold, 'gravure-hieroglyphe-socle',
+      -0.3 + i * 0.075, -0.54, 0.218);
+    glyph.rotation.z = (i % 2 ? 1 : -1) * 0.12;
+  }
+
+  // Corps de lion sculpté, épaules et musculature des flancs.
+  const body = add(new THREE.BoxGeometry(0.52, 0.96, 0.38), limestone, 'corps-lion-sphinx', 0, -0.06, 0.4);
   body.rotation.z = -0.025;
-  add(new THREE.SphereGeometry(0.28, 20, 16), limestone, 'poitrail-sphinx', 0, 0.28, 0.48);
+  const chest = add(new THREE.SphereGeometry(0.29, 28, 20), paleStone, 'poitrail-sphinx', 0, 0.28, 0.49);
+  chest.scale.set(0.92, 0.78, 0.9);
   for (const side of [-1, 1]) {
-    const leg = add(new THREE.CylinderGeometry(0.085, 0.11, 0.52, 12), limestone, 'patte-sphinx', side * 0.19, -0.42, 0.28);
+    const haunch = add(new THREE.SphereGeometry(0.2, 20, 16), limestone, 'epaule-lion-sphinx', side * 0.2, -0.12, 0.48);
+    haunch.scale.set(0.78, 1.5, 0.9);
+    const leg = add(new THREE.CylinderGeometry(0.085, 0.105, 0.54, 16), paleStone, 'patte-sphinx', side * 0.19, -0.42, 0.3);
     leg.rotation.x = Math.PI / 2;
-    add(new THREE.BoxGeometry(0.16, 0.22, 0.1), shadow, 'griffe-sphinx', side * 0.19, -0.61, 0.19);
-    const stripe = add(new THREE.BoxGeometry(0.035, 0.78, 0.045), gold, 'galon-nemes', side * 0.22, 0.37, 0.88);
-    stripe.rotation.z = side * 0.16;
+    const paw = add(new THREE.BoxGeometry(0.19, 0.23, 0.13), limestone, 'patte-avant-sphinx', side * 0.19, -0.62, 0.23);
+    paw.rotation.z = side * -0.035;
+    for (let claw = 0; claw < 3; claw += 1) {
+      add(new THREE.SphereGeometry(0.026, 10, 8), shadow, 'griffe-sphinx',
+        side * 0.19 + (claw - 1) * 0.047, -0.704, 0.29);
+    }
+    const flank = add(new THREE.SphereGeometry(0.16, 18, 14), paleStone, 'muscle-flanc-sphinx', side * 0.22, -0.18, 0.43);
+    flank.scale.set(0.52, 1.5, 1);
+    for (let rib = 0; rib < 3; rib += 1) {
+      const line = add(new THREE.BoxGeometry(0.018, 0.32, 0.012), shadow, 'incision-flanc-sphinx',
+        side * (0.255 + rib * 0.018), -0.18, 0.63);
+      line.rotation.z = side * -0.12;
+    }
   }
-  const head = add(new THREE.SphereGeometry(0.22, 20, 18), limestone, 'tete-sphinx', 0, 0.34, 0.88);
-  head.scale.set(0.82, 0.82, 1.18);
-  add(new THREE.BoxGeometry(0.48, 0.48, 0.16), gold, 'coiffe-nemes', 0, 0.34, 1.03);
+
+  // Tête royale, oreilles, yeux incrustés et barbe cérémonielle.
+  const head = add(new THREE.SphereGeometry(0.235, 32, 24), paleStone, 'visage-sphinx', 0, 0.36, 0.9);
+  head.scale.set(0.86, 1.08, 1.05);
   for (const side of [-1, 1]) {
-    const flap = add(new THREE.BoxGeometry(0.13, 0.42, 0.18), limestone, 'pan-lateral-nemes', side * 0.2, 0.28, 0.82);
-    flap.rotation.z = side * -0.16;
+    const ear = add(new THREE.SphereGeometry(0.07, 16, 12), limestone, 'oreille-sphinx', side * 0.19, 0.51, 0.88);
+    ear.scale.set(0.72, 1.2, 0.55);
+    add(new THREE.SphereGeometry(0.028, 12, 8), shadow, 'pupille-sphinx', side * 0.092, 0.405, 1.095);
+    const brow = add(new THREE.BoxGeometry(0.12, 0.025, 0.025), darkGold, 'sourcil-sphinx', side * 0.09, 0.45, 1.09);
+    brow.rotation.z = side * -0.08;
   }
-  add(new THREE.BoxGeometry(0.055, 0.1, 0.035), gold, 'uraeus-front', 0, 0.52, 1.02);
-  add(new THREE.BoxGeometry(0.08, 0.025, 0.025), shadow, 'ligne-yeux-sphinx', 0, 0.46, 1.035);
-  for (let i = 0; i < 5; i += 1) {
-    const mark = add(new THREE.BoxGeometry(0.035, 0.11, 0.012), gold, 'gravure-socle-sphinx',
-      -0.25 + i * 0.125, -0.67, 0.215);
-    mark.rotation.z = (i - 2) * 0.08;
+  add(new THREE.BoxGeometry(0.12, 0.035, 0.045), shadow, 'nez-sphinx', 0, 0.34, 1.105);
+  add(new THREE.BoxGeometry(0.09, 0.018, 0.018), darkGold, 'bouche-sphinx', 0, 0.275, 1.105);
+  const beard = add(new THREE.CylinderGeometry(0.045, 0.075, 0.3, 8), darkGold, 'barbe-royale-sphinx', 0, 0.13, 1.04);
+  beard.rotation.x = Math.PI / 2;
+
+  // Némès rayé bleu et or, retombant sur les épaules.
+  const crown = add(new THREE.SphereGeometry(0.27, 24, 16), lapis, 'coiffe-bleue-sphinx', 0, 0.48, 0.91);
+  crown.scale.set(1.08, 0.58, 0.78);
+  for (const side of [-1, 1]) {
+    const flap = add(new THREE.BoxGeometry(0.16, 0.48, 0.19), lapis, 'pan-nemes-bleu', side * 0.205, 0.23, 0.83);
+    flap.rotation.z = side * -0.14;
+    for (let stripe = 0; stripe < 4; stripe += 1) {
+      const band = add(new THREE.BoxGeometry(0.025, 0.43, 0.2), gold, 'rayure-or-nemes',
+        side * (0.14 + stripe * 0.035), 0.23, 0.932);
+      band.rotation.z = side * -0.14;
+    }
   }
-  group.userData = { kind: 'pharaoh-sphinx-3d', extent: 0.8 };
+  add(new THREE.BoxGeometry(0.07, 0.13, 0.035), gold, 'uraeus-sphinx', 0, 0.64, 1.02);
+  const collar = add(new THREE.CylinderGeometry(0.17, 0.24, 0.09, 24), gold, 'collier-ceremoniel-sphinx', 0, 0.08, 0.68);
+  collar.rotation.x = Math.PI / 2;
+  for (let bead = 0; bead < 11; bead += 1) {
+    const angle = Math.PI * 0.12 + bead * Math.PI * 0.76 / 10;
+    add(new THREE.SphereGeometry(0.025, 10, 8), bead % 2 ? lapis : gold, 'perle-collier-sphinx',
+      Math.cos(angle) * 0.21, 0.08 + Math.sin(angle) * 0.12, 0.72);
+  }
+  group.userData = { kind: 'pharaoh-sphinx-3d', extent: 0.82 };
   return group;
 }
 
