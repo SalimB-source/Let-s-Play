@@ -1193,11 +1193,61 @@ function buildPirateRail(env) {
 
 /** Ensemble de ruines romaines de Tipaza : colonnes cannelées, chapiteaux,
  * bases moulurées et blocs antiques éboulés. Le centre de la table reste libre. */
+function createTipazaLimestoneTexture(size = 512) {
+  const data = new Uint8Array(size * size * 4);
+  const hash = (x, y) => {
+    const n = Math.sin(x * 127.1 + y * 311.7 + 41.73) * 43758.5453;
+    return n - Math.floor(n);
+  };
+  const noise = (x, y, scale) => {
+    const px = x * scale, py = y * scale;
+    const ix = Math.floor(px), iy = Math.floor(py);
+    const fx = px - ix, fy = py - iy;
+    const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+    const a = hash(ix, iy), b = hash(ix + 1, iy);
+    const c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
+    return (a * (1 - sx) + b * sx) * (1 - sy) + (c * (1 - sx) + d * sx) * sy;
+  };
+  for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
+    const u = x / size, v = y / size;
+    const cloudy = noise(u, v, 8);
+    const mineral = noise(u + cloudy * 0.02, v, 31);
+    const grain = noise(u, v, 117);
+    const pores = hash(x, y);
+    const sediment = Math.sin(v * 72 + Math.sin(u * 17) * 2.5) * 5;
+    const fissure = Math.pow(Math.max(0, 1 - Math.abs(Math.sin(u * 91 + Math.sin(v * 23) * 1.8)) * 19), 10) * 23;
+    const pits = pores > 0.991 ? -42 : pores > 0.975 ? -17 : 0;
+    const tone = Math.max(42, Math.min(248, Math.round(174 + (cloudy - 0.5) * 32
+      + (mineral - 0.5) * 38 + (grain - 0.5) * 25 + sediment - fissure + pits)));
+    const i = (y * size + x) * 4;
+    data[i] = tone; data[i + 1] = tone; data[i + 2] = tone; data[i + 3] = 255;
+  }
+  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  texture.colorSpace = THREE.NoColorSpace;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.anisotropy = 8;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 function buildTipazaRomanRuin(env) {
   const group = new THREE.Group();
-  const stone = new THREE.MeshStandardMaterial({ name: 'calcaire-tipaza', color: '#c8b28d', roughness: 0.91, envMap: env, envMapIntensity: 0.16 });
-  const stoneLight = new THREE.MeshStandardMaterial({ name: 'calcaire-clair-tipaza', color: '#e0c99f', roughness: 0.86, envMap: env, envMapIntensity: 0.18 });
-  const stoneShadow = new THREE.MeshStandardMaterial({ name: 'joints-tipaza', color: '#82745f', roughness: 0.98 });
+  const limestone = createTipazaLimestoneTexture(512);
+  const stone = new THREE.MeshStandardMaterial({
+    name: 'calcaire-tipaza', color: '#c8b28d', map: limestone, bumpMap: limestone,
+    bumpScale: 0.052, roughness: 0.96, envMap: env, envMapIntensity: 0.12,
+  });
+  const stoneLight = new THREE.MeshStandardMaterial({
+    name: 'calcaire-clair-tipaza', color: '#e0c99f', map: limestone, bumpMap: limestone,
+    bumpScale: 0.043, roughness: 0.94, envMap: env, envMapIntensity: 0.13,
+  });
+  const stoneShadow = new THREE.MeshStandardMaterial({
+    name: 'joints-tipaza', color: '#82745f', map: limestone, bumpMap: limestone,
+    bumpScale: 0.025, roughness: 0.99,
+  });
   const add = (geometry, material, x, y, z, name) => {
     const part = mesh(geometry, material, name);
     part.position.set(x, y, z);
