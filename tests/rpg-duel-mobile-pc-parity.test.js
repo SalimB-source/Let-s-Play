@@ -182,3 +182,13 @@ test('les créatures adverses restent au-dessus de la ligne médiane', () => {
   assert.match(bloc, /card-row--ennemi \\{[\\s\\S]*?translate: 0 -14svh !important/);
   assert.match(bloc, /card-row--ennemi::after \\{[\\s\\S]*?translate: 0 14svh !important/);
 });
+
+test('le rail gauche mobile utilise trois colonnes distinctes sans chevauchement', () => {
+  const bloc = css.slice(css.lastIndexOf('/* Implantation cohérente du rail gauche mobile'));
+  assert.match(bloc, /--rpg-left-col-piles: calc\\(8px \\+ var\\(--rpg-left-avatar\\)/);
+  assert.match(bloc, /--rpg-left-col-sites: calc\\(var\\(--rpg-left-col-piles\\) \\+ var\\(--rpg-left-piles\\)/);
+  assert.match(bloc, /rpg-wizard-plate--joueur[\\s\\S]*?bottom: calc\\(var\\(--rpg-touch-hand\\) \\+ 12px\\)/);
+  assert.match(bloc, /rpg-card-piles--player[\\s\\S]*?left: var\\(--rpg-left-col-piles\\)/);
+  assert.match(bloc, /rpg-sites-lateraux--joueur[\\s\\S]*?left: var\\(--rpg-left-col-sites\\)/);
+  assert.match(bloc, /rpg-hidden-hand[\\s\\S]*?left: calc\\(var\\(--rpg-left-col-sites\\)/);
+});
