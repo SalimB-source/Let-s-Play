@@ -25,7 +25,6 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { particleAt, particleLayout, tableSceneBudget, tableSceneTheme } from './rpgTableSceneThemes.js';
 import { createTableObject, disposeTableObject, updateTableObject } from './rpgTableObjects.js';
 
-const TIPAZA_OCEAN_SEGMENTS = 96;
 const CAMERA_Z = 10;
 const FOV = 28;
 const OVERSCAN = 1.035;
