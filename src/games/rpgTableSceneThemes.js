@@ -209,7 +209,7 @@ const TABLE_SCENE_THEMES = {
   // deux braseros posés aux angles bas, la pierre polie qui renvoie l'or des
   // incrustations, et une fine poussière en suspension. Aucun objet 3D : les
   // marches, le trône, les colonnes de lotus, les éventails et les braseros
-  // sont peints — le dallage nu du centre se suffit à lui-même.
+  // sont peints. Quatre sphinx sculptés gardent les bords sans empiéter sur le centre.
   'palais-du-pharaon': theme({
     ambient: '#fff3dc', key: '#ffd79a', keyIntensity: 0.5, ambientIntensity: 0.58,
     keyDirection: [-0.35, 0.75, 1], relief: 1.15, roughness: 0.4,
@@ -382,7 +382,14 @@ const TABLE_RELIEFS = Object.freeze({
     {kind:'tipaza-ruines-romaines-3d',u:0.965,v:0.49,size:0.17,angle:172},
   ],
   'necropole-des-dalles': [{kind:'dunes-relief',u:0.16,v:0.08,size:0.18,angle:0},{kind:'dunes-relief',u:0.84,v:0.08,size:0.18,angle:0},{kind:'colonnes-relief',u:0.5,v:0.94,size:0.13,angle:0}],
-  'palais-du-pharaon': [{kind:'colonnes-relief',u:0.1,v:0.1,size:0.19,angle:0},{kind:'colonnes-relief',u:0.9,v:0.1,size:0.19,angle:0}],
+  'palais-du-pharaon': [
+    {kind:'colonnes-relief',u:0.1,v:0.1,size:0.19,angle:0},
+    {kind:'colonnes-relief',u:0.9,v:0.1,size:0.19,angle:0},
+    {kind:'pharaoh-sphinx-3d',u:0.055,v:0.3,size:0.16,angle:90},
+    {kind:'pharaoh-sphinx-3d',u:0.945,v:0.3,size:0.16,angle:270},
+    {kind:'pharaoh-sphinx-3d',u:0.055,v:0.72,size:0.16,angle:90},
+    {kind:'pharaoh-sphinx-3d',u:0.945,v:0.72,size:0.16,angle:270},
+  ],
   'navire-pirate': [
     {kind:'navire-pirate-3d',u:0.08,v:0.5,size:0.22,angle:0},
     {kind:'navire-pirate-3d',u:0.92,v:0.5,size:0.22,angle:180},
