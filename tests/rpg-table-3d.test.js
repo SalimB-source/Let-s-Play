@@ -722,7 +722,7 @@ test('Tipaza utilise un pavage romain 3D fin et un relief indépendant de la pei
       assert.ok(Number.isFinite(z), 'chaque dalle garde une hauteur valide');
       // Les volumes ont 5,8 cm d'épaisseur. Pour mesurer le relief du dessus,
       // on ne retient que les sommets supérieurs, pas les faces inférieures.
-      if (z > 0.01 && Math.abs(x) < width * 0.3 && Math.abs(y) < height * 0.3) {
+      if (z > 0.058 && Math.abs(x) < width * 0.3 && Math.abs(y) < height * 0.3) {
         centreMin = Math.min(centreMin, z);
         centreMax = Math.max(centreMax, z);
       }
