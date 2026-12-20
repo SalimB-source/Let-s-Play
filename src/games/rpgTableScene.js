@@ -196,6 +196,53 @@ function createTipazaPavingBumpTexture() {
 }
 
 /**
+ * Micro-relief de la Cour de l’Empereur : grain de pierre, stries de gravier
+ * ratissé et petites irrégularités organiques. La peinture conserve ses couleurs.
+ */
+function createJapaneseCourtBumpTexture(size = 768) {
+  const data = new Uint8Array(size * size * 4);
+  const hash = (x, y) => {
+    const n = Math.sin(x * 127.1 + y * 311.7 + 53.17) * 43758.5453;
+    return n - Math.floor(n);
+  };
+  const noise = (x, y, scale) => {
+    const px = x * scale, py = y * scale;
+    const ix = Math.floor(px), iy = Math.floor(py);
+    const fx = px - ix, fy = py - iy;
+    const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+    const a = hash(ix, iy), b = hash(ix + 1, iy);
+    const c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
+    return THREE.MathUtils.lerp(THREE.MathUtils.lerp(a, b, sx), THREE.MathUtils.lerp(c, d, sx), sy);
+  };
+  for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
+    const u = x / size, v = y / size;
+    const broad = noise(u, v, 14);
+    const medium = noise(u + broad * 0.012, v - broad * 0.01, 76);
+    const grain = noise(u, v, 290);
+    const grit = hash(x, y);
+    const warpedV = v + Math.sin(u * 19 + Math.sin(v * 11) * 1.7) * 0.003;
+    const rake = Math.sin(warpedV * 2 * Math.PI * 118 + Math.sin(u * 13) * 0.9);
+    const rakeGroove = Math.pow(Math.max(0, 1 - Math.abs(rake)), 9);
+    const stoneVein = Math.pow(Math.max(0, 1 - Math.abs(Math.sin(u * 83 + Math.sin(v * 31) * 2.1)) * 17), 11);
+    const pores = grit > 0.992 ? -26 : grit > 0.976 ? -10 : 0;
+    const value = 142 + (broad - 0.5) * 24 + (medium - 0.5) * 34
+      + (grain - 0.5) * 24 + (grit - 0.5) * 8
+      - rakeGroove * 17 + stoneVein * 11 + pores;
+    const tone = Math.max(18, Math.min(240, Math.round(value)));
+    const i = (y * size + x) * 4;
+    data[i] = tone; data[i + 1] = tone; data[i + 2] = tone; data[i + 3] = 255;
+  }
+  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.anisotropy = 8;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+/**
  * Relief du village viking : la peinture reste visible, mais sa bordure devient
  * un vrai terrain enneigé. La place centrale reste strictement plane pour les cartes.
  */
@@ -966,7 +1013,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
   let renderer, table, tableBase, tableMaterial, overlay, particles, sprite, noise, envTexture, abyssFormations, tipazaEdgeMasonry, tipazaOcean, tipazaSeabed;
   let objects = [];
   let plane = { width: 1, height: 1, cover: null };
-  let paintTexture, reliefTexture, tipazaPavingBumpTexture, terrainHeightMap = null, imageAspect = 1.5;
+  let paintTexture, reliefTexture, tipazaPavingBumpTexture, japaneseCourtBumpTexture, terrainHeightMap = null, imageAspect = 1.5;
   let disposed = false, failed = false, ready = false, raf = 0, paused = false, calm = false;
   let previousTime = 0, lastPaint = 0, elapsed = 0, degraded = 0;
   let slowSum = 0, slowFrames = 0;
@@ -993,7 +1040,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     if (tipazaOcean) { tipazaOcean.material.alphaMap?.dispose(); tipazaOcean.material.normalMap?.dispose(); scene.remove(tipazaOcean); tipazaOcean = null; }
     if (tipazaSeabed) { tipazaSeabed.material.map?.dispose(); tipazaSeabed.material.alphaMap?.dispose(); scene.remove(tipazaSeabed); tipazaSeabed = null; }
     disposeAbyssFormations(abyssFormations);
-    for (const texture of [paintTexture, reliefTexture, tipazaPavingBumpTexture, sprite, noise, envTexture]) texture?.dispose();
+    for (const texture of [paintTexture, reliefTexture, tipazaPavingBumpTexture, japaneseCourtBumpTexture, sprite, noise, envTexture]) texture?.dispose();
     scene.clear();
     if (renderer) {
       const alreadyLost = renderer.getContext().isContextLost();
@@ -1333,7 +1380,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
         paintTexture.anisotropy = anisotropy;
         reliefTexture = new THREE.CanvasTexture(paintings.relief);
         tableMaterial = new THREE.MeshStandardMaterial({
-          map: paintTexture, bumpMap: hasTipazaPaving ? (tipazaPavingBumpTexture = createTipazaPavingBumpTexture()) : reliefTexture, bumpScale: hasTipazaPaving ? 0.115 : (hasVikingTerrain ? 0.55 : 2.2) * theme.relief, roughness: theme.roughness, metalness: 0,
+          map: paintTexture, bumpMap: hasTipazaPaving ? (tipazaPavingBumpTexture = createTipazaPavingBumpTexture()) : plateauId === 'cour-de-l-empereur' ? (japaneseCourtBumpTexture = createJapaneseCourtBumpTexture()) : reliefTexture, bumpScale: hasTipazaPaving ? 0.115 : plateauId === 'cour-de-l-empereur' ? 0.075 : (hasVikingTerrain ? 0.55 : 2.2) * theme.relief, roughness: theme.roughness, metalness: 0,
         });
         finishTable();
       }).catch(unavailable);
