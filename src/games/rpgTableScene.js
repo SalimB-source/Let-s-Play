@@ -410,18 +410,23 @@ export function buildTipazaSeabed(width, height) {
   const seabed = new THREE.Mesh(geometry, material); seabed.name = 'tipaza-mediterranean-seabed';
   seabed.position.set(0, 0, 0.072); seabed.renderOrder = 0; seabed.receiveShadow = true; return seabed;
 }
-function buildTipazaOceanNormalTexture(size = 256) {
+function buildTipazaOceanNormalTexture(size = 512) {
   const data = new Uint8Array(size * size * 4);
-  const waveHeight = (u, v) => (
-    Math.sin(u * Math.PI * 2 * 2.4 + Math.sin(v * Math.PI * 2 * 1.3) * 0.7) * 0.48
-    + Math.sin(v * Math.PI * 2 * 3.7 - u * Math.PI * 2 * 1.6) * 0.31
-    + Math.sin((u + v * 0.72) * Math.PI * 2 * 8.5) * 0.13
-    + Math.sin((u * 1.8 - v) * Math.PI * 2 * 15) * 0.045
-  );
+  const waveHeight = (u, v) => {
+    // Houle longue, rides croisées, puis micro-ondulations déformées.
+    const warpX = Math.sin(v * Math.PI * 2 * 2.1 + Math.sin(u * 9.2) * 0.8) * 0.018;
+    const warpY = Math.cos(u * Math.PI * 2 * 1.7 + Math.sin(v * 7.4) * 0.7) * 0.016;
+    const a = u + warpX, b = v + warpY;
+    return Math.sin(a * 2 * Math.PI * 2.1 + b * 2 * Math.PI * 0.55) * 0.42
+      + Math.sin(b * 2 * Math.PI * 3.2 - a * 2 * Math.PI * 1.25) * 0.29
+      + Math.sin((a * 0.8 + b) * 2 * Math.PI * 7.5) * 0.16
+      + Math.sin((a * 1.7 - b * 1.2) * 2 * Math.PI * 15) * 0.085
+      + Math.sin((a * 2.7 + b * 2.1) * 2 * Math.PI * 29) * 0.035;
+  };
   for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
     const u = x / size, v = y / size, step = 1 / size;
-    const dx = (waveHeight(u + step, v) - waveHeight(u - step, v)) * 8;
-    const dy = (waveHeight(u, v + step) - waveHeight(u, v - step)) * 8;
+    const dx = (waveHeight(u + step, v) - waveHeight(u - step, v)) * 11;
+    const dy = (waveHeight(u, v + step) - waveHeight(u, v - step)) * 11;
     const nx = -dx, ny = -dy, nz = 1;
     const length = Math.hypot(nx, ny, nz) || 1;
     const offset = (y * size + x) * 4;
@@ -439,13 +444,57 @@ function buildTipazaOceanNormalTexture(size = 256) {
   return texture;
 }
 
+function buildTipazaOceanColorTexture(size = 512) {
+  const data = new Uint8Array(size * size * 4);
+  const hash = (x, y) => {
+    const n = Math.sin(x * 127.1 + y * 311.7 + 74.7) * 43758.5453;
+    return n - Math.floor(n);
+  };
+  const smoothNoise = (x, y, scale) => {
+    const px = x * scale, py = y * scale;
+    const ix = Math.floor(px), iy = Math.floor(py);
+    const fx = px - ix, fy = py - iy;
+    const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+    const a = hash(ix, iy), b = hash(ix + 1, iy);
+    const c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
+    return THREE.MathUtils.lerp(THREE.MathUtils.lerp(a, b, sx), THREE.MathUtils.lerp(c, d, sx), sy);
+  };
+  for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
+    const u = x / size, v = y / size;
+    const warp = smoothNoise(u, v, 8) - 0.5;
+    const broad = smoothNoise(u + warp * 0.035, v - warp * 0.025, 13);
+    const middle = smoothNoise(u, v, 43);
+    const fine = hash(x, y);
+    const flow = Math.sin((u * 2.3 + v * 1.15 + warp * 0.12) * Math.PI * 2)
+      + 0.55 * Math.sin((v * 4.1 - u * 1.7 + broad * 0.16) * Math.PI * 2);
+    const brokenFoam = Math.pow(Math.max(0, 1 - Math.abs(Math.sin(flow * 2.2 + middle * 2.8)) * 17), 5)
+      * smoothNoise(u + 0.07, v - 0.03, 31);
+    const foam = Math.max(0, brokenFoam - 0.42) * 0.82;
+    const light = (broad - 0.5) * 28 + (middle - 0.5) * 22 + (fine - 0.5) * 13;
+    const deep = Math.max(0, 0.5 - broad) * 20;
+    const i = (y * size + x) * 4;
+    data[i] = Math.round(Math.min(255, 18 + light * 0.55 + foam * 178));
+    data[i + 1] = Math.round(Math.min(255, 91 + light + foam * 157 - deep * 0.45));
+    data[i + 2] = Math.round(Math.min(255, 111 + light * 1.05 + foam * 137 - deep));
+    data[i + 3] = 255;
+  }
+  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.needsUpdate = true;
+  return texture;
+}
 export function buildTipazaOcean(width, height, environment = null) {
   // Le rivage organique avance sur les dalles périphériques. La transparence
   // progressive laisse lire les pierres sous la pellicule turquoise.
   const geometry = new THREE.PlaneGeometry(width * 1.5, height * 1.5, 180, 180);
   const material = new THREE.MeshPhysicalMaterial({
-    color: '#168da5',
-    roughness: 0.075,
+    color: '#ffffff',
+    map: buildTipazaOceanColorTexture(),
+    roughness: 0.16,
     metalness: 0.015,
     envMap: environment,
     envMapIntensity: 2.9,
@@ -455,9 +504,9 @@ export function buildTipazaOcean(width, height, environment = null) {
     specularColor: '#f1ffff',
     ior: 1.333,
     normalMap: buildTipazaOceanNormalTexture(),
-    normalScale: new THREE.Vector2(0.92, 0.78),
+    normalScale: new THREE.Vector2(0.72, 0.62),
     transparent: true,
-    opacity: 0.39,
+    opacity: 0.52,
     alphaMap: buildTipazaOceanMask(),
     depthWrite: false,
     side: THREE.DoubleSide,
@@ -482,7 +531,8 @@ function animateTipazaOcean(ocean, time) {
   if (!ocean) return;
   const normalMap = ocean.material.normalMap;
   if (normalMap) {
-    normalMap.offset.set((time * 0.006) % 1, (time * 0.004) % 1);
+    normalMap.offset.set((time * 0.0038) % 1, (time * 0.0026) % 1);
+    if (ocean.material.map) ocean.material.map.offset.set((time * 0.0018) % 1, (time * 0.0012) % 1);
   }
   const positions = ocean.geometry.attributes.position;
   const base = ocean.userData.basePositions;
