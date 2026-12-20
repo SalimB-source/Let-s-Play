@@ -1309,6 +1309,155 @@ function buildTipazaRomanRuin(env) {
   return group;
 }
 
+
+
+/**
+ * Galerie impériale japonaise : socle de bois, veranda, poteaux laqués,
+ * consoles, chevrons et toiture en tuiles vernissées individuelles.
+ * L'axe longitudinal suit +Y pour rester compatible avec tableObjectTransform.
+ */
+function buildJapanesePalaceGallery(env) {
+  const kit = materials(env);
+  const group = new THREE.Group();
+  const woodGrain = grainTexture({ seed: 73, base: '#4b211d', variation: 0.24, size: 128, stripes: 2 });
+  woodGrain.repeat.set(2, 1);
+  const wood = kit.standard('bois-laque-rouge', { map: woodGrain, roughness: 0.42, metalness: 0.08 });
+  const darkWood = kit.standard('bois-structure-sombre', { color: '#281b19', roughness: 0.62, metalness: 0.02 });
+  const jade = kit.standard('tuile-ema illee-jade', { color: '#267d78', roughness: 0.28, metalness: 0.18 });
+  const jadeDark = kit.standard('tuile-ombre-jade', { color: '#174d4c', roughness: 0.34, metalness: 0.12 });
+  const gold = kit.metal('ornement-or', '#c39a4c', 0.3, 0.82);
+  const stone = kit.standard('socle-granit', { color: '#77736a', roughness: 0.92, metalness: 0 });
+  const add = (geometry, material, name, x, y, z) => {
+    const part = mesh(geometry, material, name);
+    part.position.set(x, y, z);
+    group.add(part);
+    return part;
+  };
+  const length = 3.5, width = 0.9;
+  add(new THREE.BoxGeometry(width + 0.18, length + 0.16, 0.16), stone, 'soubassement-granit', 0, 0, 0.08);
+  add(new THREE.BoxGeometry(width, length, 0.12), darkWood, 'plancher-veranda', 0, 0, 0.21);
+  add(new THREE.BoxGeometry(width + 0.08, 0.075, 0.11), wood, 'marche-paliere', 0, -length / 2 - 0.025, 0.27);
+  // Planches du plancher, joints fins et veinage longitudinal.
+  for (let i = 0; i < 9; i += 1) {
+    const x = -width * 0.44 + i * width * 0.11;
+    const board = add(new THREE.BoxGeometry(0.082, length - 0.08, 0.012), wood, 'lame-plancher', x, 0, 0.278);
+    board.castShadow = false;
+  }
+  // Poteaux et bases sculptées, avec consoles sous la sablière.
+  for (const side of [-1, 1]) for (let i = 0; i < 7; i += 1) {
+    const y = -length * 0.43 + i * length * 0.143;
+    add(new THREE.BoxGeometry(0.19, 0.19, 0.16), stone, 'de-base-pierre', side * 0.35, y, 0.36);
+    add(new THREE.BoxGeometry(0.115, 0.115, 1.02), wood, 'poteau-laque', side * 0.35, y, 0.94);
+    add(new THREE.BoxGeometry(0.22, 0.2, 0.085), gold, 'bague-poteau', side * 0.35, y, 0.66);
+    add(new THREE.BoxGeometry(0.22, 0.22, 0.11), darkWood, 'console-poutre', side * 0.35, y, 1.49);
+    const bracket = add(new THREE.BoxGeometry(0.36, 0.075, 0.075), wood, 'console-en-corbeau', side * 0.35, y, 1.57);
+    bracket.rotation.y = side * -0.22;
+  }
+  add(new THREE.BoxGeometry(0.16, length + 0.2, 0.16), darkWood, 'sabliere', 0, 0, 1.53);
+  // Toit à quatre pans simplifié, mais volumétrique, avec deux débords.
+  const roof = add(new THREE.BoxGeometry(1.42, length + 0.42, 0.16), jadeDark, 'volige-toiture', 0, 0, 1.73);
+  roof.rotation.y = 0.035;
+  for (let row = 0; row < 5; row += 1) {
+    const x = -0.62 + row * 0.31;
+    const rise = 1.78 + Math.sin((row / 4) * Math.PI) * 0.16;
+    for (let tile = 0; tile < 18; tile += 1) {
+      const y = -length / 2 - 0.13 + tile * (length + 0.26) / 17;
+      const t = add(new THREE.BoxGeometry(0.29, 0.205, 0.055), (row + tile) % 4 ? jade : jadeDark, 'tuile-ceramique-individuelle', x, y, rise);
+      t.rotation.y = (row - 2) * 0.045;
+      t.rotation.x = Math.sin(tile * 0.42) * 0.018;
+    }
+  }
+  // Faîtage et embouts décoratifs dorés.
+  add(new THREE.CylinderGeometry(0.075, 0.075, length + 0.5, 12), jade, 'faitage-emaille', 0, 0, 1.98).rotation.x = Math.PI / 2;
+  for (const y of [-length / 2 - 0.22, length / 2 + 0.22]) {
+    add(new THREE.SphereGeometry(0.105, 16, 12), gold, 'ornement-faite', 0, y, 1.98);
+    for (const side of [-1, 1]) add(new THREE.SphereGeometry(0.055, 12, 10), gold, 'clou-ornemental', side * 0.69, y, 1.84);
+  }
+  // Panneaux coulissants en bois sombre avec treillis en relief.
+  for (const side of [-1, 1]) {
+    add(new THREE.BoxGeometry(0.035, length * 0.72, 0.66), darkWood, 'panneau-coulissant', side * 0.23, 0, 0.72);
+    for (let i = 0; i < 13; i += 1) {
+      const y = -length * 0.34 + i * length * 0.056;
+      add(new THREE.BoxGeometry(0.018, 0.018, 0.6), gold, 'treillis-shoji-horizontal', side * 0.205, y, 0.72);
+    }
+  }
+  group.userData = { kind: 'japanese-palace-gallery-3d', extent: length + 0.5 };
+  return group;
+}
+
+/** Lanterne tōrō en pierre, avec chambre lumineuse, toit pagode et gravures. */
+function buildJapaneseStoneLantern(env) {
+  const kit = materials(env);
+  const group = new THREE.Group();
+  const granite = kit.standard('granit-gris', { color: '#8d887e', roughness: 0.94, metalness: 0 });
+  const graniteDark = kit.standard('granit-patine', { color: '#5e5a54', roughness: 0.98, metalness: 0 });
+  const glow = new THREE.MeshStandardMaterial({ color: '#ffcf86', emissive: '#ff9f3e', emissiveIntensity: 1.8, roughness: 0.3 });
+  const add = (geometry, material, name, x, y, z) => {
+    const part = mesh(geometry, material, name);
+    part.position.set(x, y, z);
+    group.add(part);
+    return part;
+  };
+  add(new THREE.BoxGeometry(0.48, 0.48, 0.13), graniteDark, 'base-carree', 0, 0, 0.065);
+  add(new THREE.BoxGeometry(0.36, 0.36, 0.11), granite, 'socle-moulure', 0, 0, 0.17);
+  const shaft = add(new THREE.CylinderGeometry(0.105, 0.13, 0.62, 12), granite, 'fut-octogonal', 0, 0, 0.52);
+  shaft.rotation.x = Math.PI / 2;
+  add(new THREE.BoxGeometry(0.42, 0.42, 0.12), graniteDark, 'plateau-chambre', 0, 0, 0.88);
+  add(new THREE.BoxGeometry(0.36, 0.36, 0.31), granite, 'chambre-lanterne', 0, 0, 1.08);
+  add(new THREE.BoxGeometry(0.25, 0.25, 0.19), glow, 'panneau-lumineux', 0, 0, 1.09);
+  for (let i = 0; i < 4; i += 1) {
+    const angle = i * Math.PI / 2;
+    const rib = add(new THREE.BoxGeometry(0.035, 0.035, 0.33), graniteDark, 'montant-chambre',
+      Math.cos(angle) * 0.18, Math.sin(angle) * 0.18, 1.08);
+    rib.rotation.z = angle;
+  }
+  add(new THREE.BoxGeometry(0.54, 0.54, 0.09), graniteDark, 'corniche', 0, 0, 1.28);
+  const roof = add(new THREE.ConeGeometry(0.42, 0.28, 4), granite, 'toit-pagode', 0, 0, 1.46);
+  roof.rotation.x = Math.PI / 2;
+  roof.rotation.z = Math.PI / 4;
+  add(new THREE.SphereGeometry(0.075, 12, 10), graniteDark, 'joyau-sommet', 0, 0, 1.64);
+  for (const side of [-1, 1]) {
+    const cut = add(new THREE.BoxGeometry(0.012, 0.19, 0.035), graniteDark, 'gravure-pierre', side * 0.19, 0, 0.53);
+    cut.rotation.z = side * 0.12;
+  }
+  const lamp = new THREE.PointLight('#ffb66c', 0.55, 1.9, 1.8);
+  lamp.position.set(0, 0, 1.12);
+  group.add(lamp);
+  group.userData = { kind: 'japanese-stone-lantern-3d', extent: 0.34, lamp };
+  return group;
+}
+
+/** Pin japonais taillé en volumes, tronc noueux et étages de feuillage. */
+function buildJapanesePine(env) {
+  const kit = materials(env);
+  const group = new THREE.Group();
+  const bark = kit.standard('ecorce-pin', { map: grainTexture({ seed: 91, base: '#514137', variation: 0.34, size: 64, stripes: 3 }), roughness: 0.98 });
+  const needles = ['#24483c', '#315b49', '#3b6952'].map((color) => kit.standard('aiguilles-pin', { color, roughness: 0.94 }));
+  const trunk = mesh(new THREE.CylinderGeometry(0.045, 0.085, 1.1, 9), bark, 'tronc-noueux');
+  trunk.position.z = 0.55;
+  trunk.rotation.y = -0.12;
+  trunk.rotation.x = Math.PI / 2;
+  group.add(trunk);
+  for (let level = 0; level < 5; level += 1) {
+    const z = 0.45 + level * 0.16;
+    const radius = 0.42 - level * 0.055;
+    const pad = mesh(new THREE.IcosahedronGeometry(1, 2), needles[level % needles.length], 'nuage-aiguilles');
+    pad.scale.set(radius, radius * 0.68, 0.13);
+    pad.position.set(level % 2 ? 0.04 : -0.04, 0, z);
+    pad.rotation.z = level * 0.7;
+    group.add(pad);
+    for (let branch = 0; branch < 3; branch += 1) {
+      const angle = (branch / 3) * Math.PI * 2 + level * 0.42;
+      const twig = mesh(new THREE.CylinderGeometry(0.012, 0.027, radius * 1.05, 6), bark, 'branche');
+      twig.position.set(Math.cos(angle) * radius * 0.35, Math.sin(angle) * radius * 0.35, z - 0.04);
+      twig.rotation.z = angle + Math.PI / 2;
+      group.add(twig);
+    }
+  }
+  group.userData = { kind: 'japanese-pine-3d', extent: 1.1 };
+  return group;
+}
+
 const BUILDERS = Object.freeze({
   bol: buildBowl,
   galets: buildPebbles,
@@ -1347,6 +1496,9 @@ const BUILDERS = Object.freeze({
   'halle-jarl-3d': buildJarlHall,
   'navire-pirate-3d': buildPirateRail,
   'tipaza-ruines-romaines-3d': buildTipazaRomanRuin,
+  'japanese-palace-gallery-3d': buildJapanesePalaceGallery,
+  'japanese-stone-lantern-3d': buildJapaneseStoneLantern,
+  'japanese-pine-3d': buildJapanesePine,
   piece: buildCoin,
 });
 

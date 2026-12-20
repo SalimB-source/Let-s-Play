@@ -435,7 +435,7 @@ function buildTipazaOceanMask() {
   for (let y = 0; y < size; y += 1) for (let x = 0; x < size; x += 1) {
     const u = (x + 0.5) / size;
     const v = (y + 0.5) / size;
-    const nx = (u - 0.5) / 0.20;
+    const nx = (u - 0.5) / 0.50;
     const ny = (v - 0.5) / 0.30;
     const angle = Math.atan2(ny, nx);
     const radius = Math.hypot(nx, ny);
@@ -567,13 +567,13 @@ export function buildTipazaOcean(width, height, environment = null) {
   const material = new THREE.MeshPhysicalMaterial({
     color: '#ffffff',
     map: buildTipazaOceanColorTexture(),
-    roughness: 0.16,
-    metalness: 0.015,
-    envMap: null,
-    envMapIntensity: 0,
+    roughness: 0.055,
+    metalness: 0.025,
+    envMap: environment,
+    envMapIntensity: 3.2,
     clearcoat: 0.62,
     clearcoatRoughness: 0.12,
-    specularIntensity: 0.52,
+    specularIntensity: 1,
     specularColor: '#9bdde3',
     ior: 1.333,
     normalMap: buildTipazaOceanNormalTexture(),
@@ -629,7 +629,7 @@ function animateTipazaOcean(ocean, time) {
   }
   positions.needsUpdate = true;
   ocean.geometry.computeVertexNormals();
-  ocean.material.envMapIntensity = 0;
+  if (ocean.material.envMap) ocean.material.envMapIntensity = 3.2;
 }
 
 export function buildTableBaseGeometry(width, height) {

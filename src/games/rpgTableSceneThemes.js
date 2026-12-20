@@ -173,14 +173,20 @@ const TABLE_SCENE_THEMES = {
   // japonaise. Le grand parvis de gravier clair occupe le milieu du cadre, que
   // gardent la véranda du trône et ses tuiles turquoise ; les deux lanternes de
   // pierre veillent aux bords, et les pétales de cerisier dérivent vers le bas.
-  // Aucun objet 3D : sur une peinture plate, les accessoires du palais (portes,
-  // galeries, tambour, bannières, bassin, pins, cerisiers) sont plus beaux
-  // laissés au pinceau — l'ambiance seule anime la scène, et le milieu de la
-  // cour reste libre pour les cartes.
+  // La Cour reçoit maintenant ses volumes architecturaux sur les bordures :
+  // galerie impériale au nord, lanternes tōrō sur les flancs et pins sculptés.
+  // Le parvis central reste libre, plat et lisible pour les cartes.
   'cour-de-l-empereur': theme({
     ambient: '#fdf3e6', ambientIntensity: 0.56, key: '#ffe1c5', keyIntensity: 0.58,
-    keyDirection: [0.72, 0.55, 1], relief: 1.35, roughness: 0.94,
+    keyDirection: [0.72, 0.55, 1], relief: 1.48, roughness: 0.94,
     paintZoom: 1, boardThickness: true,
+    reliefs: [
+      { kind: 'japanese-palace-gallery-3d', u: 0.5, v: 0.075, size: 0.3, angle: 0 },
+      { kind: 'japanese-stone-lantern-3d', u: 0.075, v: 0.48, size: 0.105, angle: 0 },
+      { kind: 'japanese-stone-lantern-3d', u: 0.925, v: 0.48, size: 0.105, angle: 0 },
+      { kind: 'japanese-pine-3d', u: 0.12, v: 0.13, size: 0.13, angle: 0 },
+      { kind: 'japanese-pine-3d', u: 0.88, v: 0.13, size: 0.13, angle: 0 },
+    ],
     lights: [
       light({ color: '#ffb45e', intensity: 1.7, distance: 3.6, x: -0.74, y: -0.72, z: 0.7, flicker: 0.22 }),
       light({ color: '#ffb45e', intensity: 1.7, distance: 3.6, x: 0.72, y: -0.72, z: 0.7, flicker: 0.22 }),
@@ -375,7 +381,6 @@ const TABLE_RELIEFS = Object.freeze({
     {kind:'tipaza-ruines-romaines-3d',u:0.035,v:0.49,size:0.17,angle:8},
     {kind:'tipaza-ruines-romaines-3d',u:0.965,v:0.49,size:0.17,angle:172},
   ],
-  'cour-de-l-empereur': [{kind:'rochers-relief',u:0.14,v:0.08,size:0.14,angle:0},{kind:'foret-sapins-3d',u:0.86,v:0.08,size:0.15,angle:0}],
   'necropole-des-dalles': [{kind:'dunes-relief',u:0.16,v:0.08,size:0.18,angle:0},{kind:'dunes-relief',u:0.84,v:0.08,size:0.18,angle:0},{kind:'colonnes-relief',u:0.5,v:0.94,size:0.13,angle:0}],
   'palais-du-pharaon': [{kind:'colonnes-relief',u:0.1,v:0.1,size:0.19,angle:0},{kind:'colonnes-relief',u:0.9,v:0.1,size:0.19,angle:0}],
   'navire-pirate': [

@@ -81,7 +81,7 @@ test('Tipaza possède une nappe d’eau au-dessus des marges, avec le centre du 
   assert.ok(bounds.max.x > 7 && bounds.min.x < -7, 'la mer déborde largement sur les côtés');
   assert.ok(bounds.max.y > 4 && bounds.min.y < -4, 'la mer déborde au-delà des extrémités');
   assert.ok(ocean.position.z > 0.14, 'la surface passe au-dessus du rebord pour masquer la marge brune et immerger les bases des piliers');
-  assert.equal(ocean.geometry.attributes.position.count, 97 * 97, 'le maillage allégé conserve une surface régulière pour des vagues fluides');
+  assert.equal(ocean.geometry.attributes.position.count, 97 * 97, 'la surface conserve une géométrie régulière sans ondulation verticale parasite');
   assert.ok(ocean.material.opacity > 0.5 && ocean.material.opacity < 0.65, 'l’eau possède une couleur plus dense tout en laissant voir le fond marin');
   assert.ok(ocean.material.roughness <= 0.2 && ocean.material.metalness < 0.15, 'la surface produit des reflets brillants et naturels');
   assert.ok(ocean.material.clearcoat >= 0.5, 'le vernis conserve des reflets contrôlés à la surface');
@@ -135,13 +135,21 @@ test('chaque plateau possède des reliefs adaptés à son décor, sur les bordur
   }
 });
 
-test('la cour de l’Empereur garde sa peinture : des pétales, aucun objet 3D', () => {
+test('la Cour de l’Empereur reconstruit son architecture en vraie 3D sur les bordures', () => {
   const plateau = plateauParId('cour-de-l-empereur');
   const theme = tableSceneTheme(plateau.id);
-  // Les accessoires du palais (portes, galeries, tambour, bannières, bassin,
-  // pins, cerisiers) sont peints : rien n'est reconstruit en 3D, donc la
-  // peinture sert de plan.
   assert.deepEqual(theme.objets, []);
+  assert.equal(theme.reliefs.length, 5, 'galerie, deux lanternes et deux pins en volumes 3D');
+  assert.deepEqual(theme.reliefs.map((item) => item.kind), [
+    'japanese-palace-gallery-3d', 'japanese-stone-lantern-3d', 'japanese-stone-lantern-3d',
+    'japanese-pine-3d', 'japanese-pine-3d',
+  ]);
+  for (const spec of theme.reliefs) {
+    const object = createTableObject(spec.kind);
+    assert.ok(object && object.children.length >= 5, spec.kind + ' possède une géométrie détaillée');
+    assert.ok(object.userData.extent > 0);
+    disposeTableObject(object);
+  }
   assert.equal(theme.plaque, null);
   assert.equal(theme.paintZoom, 1, 'la Cour garde un cadrage large sans zoom supplémentaire');
   assert.equal(theme.boardThickness, true, 'le plateau possède une tranche visible');
@@ -557,7 +565,7 @@ test('chaque objet se construit sous Node, posé au sol, borné et sans valeur i
       assert.equal(group.userData.kind, kind);
       assert.ok(bounds.min.z >= -0.03, `${kind} : ne s'enfonce pas dans la table (${bounds.min.z})`);
       assert.ok(bounds.min.z <= 0.03, `${kind} : ne flotte pas (${bounds.min.z})`);
-      const verticalReliefs = ['chaine-montagne', 'foret-sapins-3d', 'maison-longue-viking-3d', 'halle-jarl-3d', 'dunes-relief', 'palmiers-relief', 'ruines-relief', 'colonnes-relief', 'remparts-relief', 'coraux-relief', 'cristaux-relief', 'rochers-relief'];
+      const verticalReliefs = ['chaine-montagne', 'foret-sapins-3d', 'maison-longue-viking-3d', 'halle-jarl-3d', 'dunes-relief', 'palmiers-relief', 'ruines-relief', 'colonnes-relief', 'remparts-relief', 'coraux-relief', 'cristaux-relief', 'rochers-relief', 'japanese-stone-lantern-3d', 'japanese-pine-3d'];
       if (verticalReliefs.includes(kind)) assert.ok(size.z > 0.12, `${kind} : volume vertical visible`);
       else assert.ok(size.z < Math.max(size.x, size.y), `${kind} : posé à plat, pas dressé`);
       // La plus grande dimension suit l'`extent` annoncé : c'est lui qui règle l'échelle à l'écran.
@@ -720,8 +728,6 @@ test('Tipaza utilise un pavage romain 3D fin et un relief indépendant de la pei
     for (let i = 0; i < positions.count; i += 1) {
       const x = positions.getX(i), y = positions.getY(i), z = positions.getZ(i);
       assert.ok(Number.isFinite(z), 'chaque dalle garde une hauteur valide');
-      // Les volumes ont 5,8 cm d'épaisseur. Pour mesurer le relief du dessus,
-      // on ne retient que les sommets supérieurs, pas les faces inférieures.
       if (z > 0.058 && Math.abs(x) < width * 0.3 && Math.abs(y) < height * 0.3) {
         centreMin = Math.min(centreMin, z);
         centreMax = Math.max(centreMax, z);
