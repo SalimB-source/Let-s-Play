@@ -540,8 +540,8 @@ function buildTipazaOceanColorTexture(size = 768) {
     const grain = hash(x, y);
     // Taches de lumière diffuses et fragmentées, sans stries directionnelles répétées.
     const causticField = noise(u + (middle - 0.5) * 0.012, v + (broad - 0.5) * 0.014, 24);
-    const caustic = Math.pow(Math.max(0, causticField - 0.69), 2.4) * 8.5;
-    const glint = Math.pow(Math.max(0, fine * 0.72 + grain * 0.28 - 0.91), 5) * 185;
+    const caustic = Math.pow(Math.max(0, causticField - 0.74), 2.8) * 3.2;
+    const glint = Math.pow(Math.max(0, fine * 0.72 + grain * 0.28 - 0.965), 6) * 38;
     const depth = Math.max(0, 0.52 - broad) * 29;
     const colorVariation = (broad - 0.5) * 35 + (middle - 0.5) * 21 + (fine - 0.5) * 8;
     const light = caustic + glint;
@@ -567,19 +567,19 @@ export function buildTipazaOcean(width, height, environment = null) {
   const material = new THREE.MeshPhysicalMaterial({
     color: '#ffffff',
     map: buildTipazaOceanColorTexture(),
-    roughness: 0.065,
+    roughness: 0.24,
     metalness: 0.015,
-    envMap: environment,
-    envMapIntensity: 1.15,
-    clearcoat: 1,
-    clearcoatRoughness: 0.075,
-    specularIntensity: 0.48,
+    envMap: null,
+    envMapIntensity: 0,
+    clearcoat: 0.35,
+    clearcoatRoughness: 0.22,
+    specularIntensity: 0.2,
     specularColor: '#9bdde3',
     ior: 1.333,
     normalMap: buildTipazaOceanNormalTexture(),
     normalScale: new THREE.Vector2(0.38, 0.34),
     transparent: true,
-    opacity: 0.68,
+    opacity: 0.56,
     alphaMap: buildTipazaOceanMask(),
     depthWrite: false,
     side: THREE.DoubleSide,
