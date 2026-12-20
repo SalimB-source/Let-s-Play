@@ -178,8 +178,9 @@ const TABLE_SCENE_THEMES = {
   // laissés au pinceau — l'ambiance seule anime la scène, et le milieu de la
   // cour reste libre pour les cartes.
   'cour-de-l-empereur': theme({
-    ambient: '#fdf3e6', key: '#ffd9c2', keyIntensity: 0.5, keyDirection: [0.72, 0.55, 1], relief: 1.1, roughness: 0.9,
-    paintZoom: 1,
+    ambient: '#fdf3e6', ambientIntensity: 0.56, key: '#ffe1c5', keyIntensity: 0.58,
+    keyDirection: [0.72, 0.55, 1], relief: 1.35, roughness: 0.94,
+    paintZoom: 1, boardThickness: true,
     lights: [
       light({ color: '#ffb45e', intensity: 1.7, distance: 3.6, x: -0.74, y: -0.72, z: 0.7, flicker: 0.22 }),
       light({ color: '#ffb45e', intensity: 1.7, distance: 3.6, x: 0.72, y: -0.72, z: 0.7, flicker: 0.22 }),
