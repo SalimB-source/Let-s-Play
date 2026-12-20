@@ -48,6 +48,14 @@ test('Tipaza garde les colonnes et ruines périphériques sans pavage superposé
   geometry.dispose();
 });
 
+test('Tipaza garde une mer visible autour du pavage même sans WebGL', () => {
+  const css = readFileSync(new URL('../src/games/rpg-battle.css', import.meta.url), 'utf8');
+  assert.match(css, /ruines-de-tipaza.*data-renderer="fallback"[\\s\\S]*?mask-image: radial-gradient/s,
+    'le repli affiche la mer en périphérie sans couvrir le centre');
+  assert.match(css, /repeating-linear-gradient\\(112deg/,
+    'le repli ajoute des reflets à la surface de l’eau');
+});
+
 test('Tipaza conserve la peinture originale au centre et ne fait plus défiler les textures', () => {
   const sceneSource = readFileSync(new URL('../src/games/rpgTableScene.js', import.meta.url), 'utf8');
   assert.match(sceneSource, /hasTipazaPaving \? buildTipazaPavingGeometry\(width, height\)/, 'le centre utilise le pavage 3D agrandi');
