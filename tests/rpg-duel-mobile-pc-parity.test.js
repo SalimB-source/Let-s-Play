@@ -177,9 +177,12 @@ test('la ligne médiane est recentrée et les cases des réserves sont compactes
   assert.match(bloc, /aspect-ratio: \.9 !important/);
 });
 
-test('la séparation du camp joueur rejoint le centre et la main adverse passe à gauche', () => {
-  const bloc = css.slice(css.lastIndexOf('/* Correction du plateau mobile selon la capture réelle'));
-  assert.match(bloc, /card-row--equipe::after[\\s\\S]*?translate: 0 -20svh !important/);
+test('la rangée du joueur remonte avec sa ligne, les réserves ne recouvrent plus la main', () => {
+  const bloc = css.slice(css.lastIndexOf('/* Calage final d\'après la dernière capture'));
+  assert.match(bloc, /card-row--equipe \\{[\\s\\S]*?translate: 0 -20svh !important/);
+  assert.match(bloc, /card-row--equipe::after \\{[\\s\\S]*?translate: none !important/);
+  assert.match(bloc, /rpg-sites-lateraux--joueur[\\s\\S]*?bottom: calc\\(var\\(--rpg-touch-hand\\) - 4px/);
+  assert.match(bloc, /width: 38px !important/);
+  assert.match(bloc, /min-height: 34px !important/);
   assert.match(bloc, /rpg-hidden-hand[\\s\\S]*?left: clamp\\(250px, 27vw, 420px\\) !important/);
-  assert.match(bloc, /position: absolute !important/);
 });
