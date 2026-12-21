@@ -3525,6 +3525,14 @@ export function TableCard({
           '--largeur-visuelle': 6 * largeurEntite(entite),
         } : {}),
         ...rpgLumiereElementaire(carte),
+        // Le bond d'attaque vise sa cible : la page a relevé le vecteur
+        // attaquant → cible juste avant la résolution (`vecteursBondRef`).
+        // Sans vecteur (PvP, déclaration adverse), la feuille garde le bond
+        // droit devant.
+        ...(actionFx?.type === 'attack' && Number.isFinite(actionFx.bondX) ? {
+          '--rpg-bond-x': `${actionFx.bondX}px`,
+          '--rpg-bond-y': `${actionFx.bondY}px`,
+        } : {}),
         // Chaque créature avec Envol a sa propre durée de lévitation : la
         // feuille anime `translate`, `rotate` et `scale`, et cette durée lui
         // suffit pour que deux voisines ne battent jamais ensemble.
@@ -8099,6 +8107,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const [impactsCombatClassique, setImpactsCombatClassique] = useState([]);
   const sequenceImpactClassiqueRef = useRef(0);
   const sequenceChargeRef = useRef(0);
+  // Vecteur du bond d'attaque de chaque attaquant (vers sa cible, ou vers la
+  // plaque du sorcier adverse), relevé avec la ligne de charge et consommé
+  // par `animerEntites` au départ du bond.
+  const vecteursBondRef = useRef({});
   const chargeTimersRef = useRef([]);
   // Le retournement 3D du bouton « Fin du tour » à chaque nouveau tour du
   // joueur. Le geste le plus répété du jeu doit avoir un retour net ; la classe
@@ -8335,11 +8347,49 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     return { x1: depart.x, y1: depart.y, longueur, angle };
   };
 
+  // Le bond part vers la cible réelle : une créature (frappe ciblée ou
+  // bloquée) ou la plaque du sorcier adverse en attaque directe. La course est
+  // bornée (52 à 130 px) pour que la carte « touche » sans traverser la table.
+  const releverVecteursBond = (cote, attaquantsIds, ciblesParId, instantane) => {
+    const table = tableRef.current;
+    if (!table) return;
+    const tableRect = table.getBoundingClientRect();
+    const centreCarte = (entiteId) => {
+      const carte = instantane?.find((entite) => entite.entityId === entiteId && !entite.isTerrain);
+      return carte ? { x: carte.left + carte.width / 2, y: carte.top + carte.height / 2 } : null;
+    };
+    const selecteurPlaque = cote === 'joueur' ? '.rpg-wizard-plate--ennemi' : '.rpg-wizard-plate--joueur';
+    const plaque = table.querySelector(`${selecteurPlaque} .rpg-wizard-plate__avatar`) ?? table.querySelector(selecteurPlaque);
+    const plaqueRect = plaque?.getBoundingClientRect();
+    const centrePlaque = plaqueRect?.width
+      ? { x: plaqueRect.left - tableRect.left + plaqueRect.width / 2, y: plaqueRect.top - tableRect.top + plaqueRect.height / 2 }
+      : null;
+    const vecteurs = {};
+    for (const attaquantId of attaquantsIds) {
+      const depart = centreCarte(attaquantId);
+      const cible = ciblesParId?.[attaquantId] ?? 'sorcier';
+      const arrivee = cible === 'sorcier' ? centrePlaque : centreCarte(cible);
+      if (!depart || !arrivee) continue;
+      const dx = arrivee.x - depart.x;
+      const dy = arrivee.y - depart.y;
+      const distance = Math.hypot(dx, dy);
+      if (distance < 1) continue;
+      const course = Math.min(130, Math.max(52, distance * 0.4));
+      vecteurs[attaquantId] = {
+        bondX: Math.round(dx / distance * course),
+        bondY: Math.round(dy / distance * course),
+        expireA: Date.now() + 2000,
+      };
+    }
+    vecteursBondRef.current = { ...vecteursBondRef.current, ...vecteurs };
+  };
+
   // Trace une ligne par attaquant, juste avant que `animerModificationsChamp`
   // ne lance le bond. Ne bloque aucune action : la ligne se contente de rendre
   // l'intention lisible, et sa minuterie est toujours annulable.
   const declencherLignesCharge = (cote, attaquantsIds, ciblesParId, instantane) => {
     if (animationsReduites() || !Array.isArray(attaquantsIds) || !attaquantsIds.length) return;
+    releverVecteursBond(cote, attaquantsIds, ciblesParId, instantane);
     const nouveauxEffets = attaquantsIds.flatMap((attaquantId) => {
       const cible = ciblesParId?.[attaquantId] ?? 'sorcier';
       if (cible === 'sorcier') return [];
@@ -10846,9 +10896,22 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     const statsAugmentees = new Set(statsUpIds);
     const blessures = new Set(blessuresIds);
     const token = ++sequenceAnimationRef.current;
+    // Le bond reprend le vecteur relevé avec la ligne de charge. Il reste
+    // valable deux secondes (une même attaque peut relancer son bond), puis
+    // un bond plus tardif repart droit devant.
+    const bonds = {};
+    if (type === 'attack') {
+      const maintenant = Date.now();
+      for (const id of entites) {
+        const vecteur = vecteursBondRef.current[id];
+        if (vecteur && vecteur.expireA > maintenant) bonds[id] = { bondX: vecteur.bondX, bondY: vecteur.bondY };
+        else delete vecteursBondRef.current[id];
+      }
+    }
     setAnimationsEntites((current) => ({
       ...current,
       ...Object.fromEntries(entites.map((id) => [id, {
+        ...bonds[id],
         ...detailsParEntite[id],
         type,
         token,
@@ -13916,6 +13979,12 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         setProjectilesVisibles((courants) => [...courants, tir].slice(-32));
         programmerNettoyage(() => setProjectilesVisibles((courants) => courants.filter((autre) => autre.id !== tir.id)), 650);
       }
+    }
+    // Le duel individuel n'a pas de ligne de charge, mais son bond vise tout
+    // de même la créature désignée (ou le sorcier en attaque directe).
+    if (!res.annule && !animationsReduites()) {
+      const cibleBond = combat.blocages?.[id]?.[0] ?? combat.cibleIndividuelle?.cibleId ?? combat.ciblesAttaque?.[id] ?? 'sorcier';
+      releverVecteursBond(cote, [id], { [id]: cibleBond }, champAvant);
     }
     animerModificationsChamp(champAvant, res.annule ? [] : [id], debutJournal);
     for (const son of rpgSonsResolutionCombat(res.resume)) jouerSfx(son.nom, son.delai);

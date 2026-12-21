@@ -1249,27 +1249,30 @@
 .rpg-card--equipe.fx-dodge { animation: card-dodge-team .72s cubic-bezier(.2, .8, .25, 1) both; }
 .rpg-card--ennemi.fx-dodge { animation: card-dodge-foe .72s cubic-bezier(.2, .8, .25, 1) both; }
 
-/* Le bond se lit en trois temps : la carte se ramasse (anticipation), part
-   d'un trait vers la cible en grossissant, encaisse le choc au sommet, puis
-   revient se poser avec un léger rebond amorti. Chaque segment porte sa propre
-   courbe : l'élan accélère, le retour freine. Ni `rotate` (réservé à
+/* Le bond se lit en trois temps : la carte se ramasse en reculant
+   (anticipation), part d'un trait vers sa cible en grossissant, encaisse le
+   choc au sommet, puis revient se poser avec un léger rebond amorti. Chaque
+   segment porte sa propre courbe : l'élan accélère, le retour freine.
+   La direction vient de `--rpg-bond-x/y`, posés par la page avec le vecteur
+   attaquant → cible (créature visée ou plaque du sorcier). Sans eux, le bond
+   part droit devant de 52 px, comme avant. Ni `rotate` (réservé à
    l'inclinaison de la table), ni `filter` (qui porte l'état épuisé de la
    carte), ni propriété de mise en page. */
 @keyframes card-lunge-team {
   0% { animation-timing-function: cubic-bezier(.3, 0, .5, 1); }
-  16% { translate: 0 9px; scale: .955; animation-timing-function: cubic-bezier(.6, 0, .9, .45); }
-  40% { translate: 0 -52px; scale: 1.08; animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
-  47% { translate: 0 -44px; scale: 1.03; animation-timing-function: cubic-bezier(.3, .6, .35, 1); }
-  74% { translate: 0 4px; scale: .985; animation-timing-function: cubic-bezier(.35, 0, .4, 1); }
-  88% { translate: 0 -1.5px; scale: 1.004; }
+  16% { translate: calc(var(--rpg-bond-x, 0px) * -.17) calc(var(--rpg-bond-y, -52px) * -.17); scale: .955; animation-timing-function: cubic-bezier(.6, 0, .9, .45); }
+  40% { translate: var(--rpg-bond-x, 0px) var(--rpg-bond-y, -52px); scale: 1.08; animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
+  47% { translate: calc(var(--rpg-bond-x, 0px) * .85) calc(var(--rpg-bond-y, -52px) * .85); scale: 1.03; animation-timing-function: cubic-bezier(.3, .6, .35, 1); }
+  74% { translate: calc(var(--rpg-bond-x, 0px) * -.077) calc(var(--rpg-bond-y, -52px) * -.077); scale: .985; animation-timing-function: cubic-bezier(.35, 0, .4, 1); }
+  88% { translate: calc(var(--rpg-bond-x, 0px) * .03) calc(var(--rpg-bond-y, -52px) * .03); scale: 1.004; }
 }
 @keyframes card-lunge-foe {
   0% { animation-timing-function: cubic-bezier(.3, 0, .5, 1); }
-  16% { translate: 0 -9px; scale: .955; animation-timing-function: cubic-bezier(.6, 0, .9, .45); }
-  40% { translate: 0 52px; scale: 1.08; animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
-  47% { translate: 0 44px; scale: 1.03; animation-timing-function: cubic-bezier(.3, .6, .35, 1); }
-  74% { translate: 0 -4px; scale: .985; animation-timing-function: cubic-bezier(.35, 0, .4, 1); }
-  88% { translate: 0 1.5px; scale: 1.004; }
+  16% { translate: calc(var(--rpg-bond-x, 0px) * -.17) calc(var(--rpg-bond-y, 52px) * -.17); scale: .955; animation-timing-function: cubic-bezier(.6, 0, .9, .45); }
+  40% { translate: var(--rpg-bond-x, 0px) var(--rpg-bond-y, 52px); scale: 1.08; animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
+  47% { translate: calc(var(--rpg-bond-x, 0px) * .85) calc(var(--rpg-bond-y, 52px) * .85); scale: 1.03; animation-timing-function: cubic-bezier(.3, .6, .35, 1); }
+  74% { translate: calc(var(--rpg-bond-x, 0px) * -.077) calc(var(--rpg-bond-y, 52px) * -.077); scale: .985; animation-timing-function: cubic-bezier(.35, 0, .4, 1); }
+  88% { translate: calc(var(--rpg-bond-x, 0px) * .03) calc(var(--rpg-bond-y, 52px) * .03); scale: 1.004; }
 }
 @keyframes card-dodge-team {
   0%, 100% { translate: 0 0; scale: 1; }
