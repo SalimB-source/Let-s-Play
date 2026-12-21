@@ -205,35 +205,22 @@ test('la Place du Souk garde sa peinture et anime les lanternes et la poussière
   assert.ok(theme.particles.count > 0 && theme.particles.vx > 0, 'la poussière dérive');
 });
 
-test('le Palais du Pharaon utilise quatre sphinx illustrés en 2D sur les bordures', () => {
+test('le Palais du Pharaon est une illustration 2D sans aucun relief 3D', () => {
   const plateau = plateauParId('palais-du-pharaon');
   const theme = tableSceneTheme(plateau.id);
-  const sphinx = theme.reliefs.filter((relief) => relief.kind === 'pharaoh-sphinx-painted');
-  assert.equal(sphinx.length, 4);
-  assert.ok(sphinx.every((relief) => relief.size === 0.16));
-  for (const spec of sphinx) {
-    assert.ok(spec.u < 0.1 || spec.u > 0.9, 'les sphinx restent sur les côtés');
-    const object = createTableObject(spec.kind);
-    assert.ok(object && object.children.length === 1, 'le sphinx est une illustration plane, sans sculpture 3D');
-    assert.equal(object.userData.kind, 'pharaoh-sphinx-painted');
-    assert.equal(object.children[0].name, 'sphinx-peint-2d');
-    disposeTableObject(object);
-  }
+  assert.deepEqual(theme.reliefs, [], 'aucun objet 3D ne se superpose au fond');
+  assert.equal(tablePlaqueFile(plateau), 'plateau-palais-du-pharaon-2d-v1.svg');
+  const artwork = readFileSync(new URL('../public/plateau-palais-du-pharaon-2d-v1.svg', import.meta.url), 'utf8');
+  assert.match(artwork, /id="sphinx"/, 'les sphinx sont dessinés dans le fond 2D');
+  assert.match(artwork, /four painted sphinxes|sphinxes are painted/i);
+  assert.match(artwork, /id="arena"/, 'le centre jouable est peint dans le fond');
   assert.equal(theme.lights.length, 2, 'les braseros conservent leur éclairage');
   assert.equal(theme.particles.count, 46, 'la poussière dorée reste légère');
 });
 
-test('le Palais du Pharaon encadre le plateau avec deux colonnes lotus détaillées', () => {
+test('le Palais du Pharaon ne crée aucune colonne 3D', () => {
   const theme = tableSceneTheme('palais-du-pharaon');
-  const columns = theme.reliefs.filter((relief) => relief.kind === 'egyptian-lotus-column-3d');
-  assert.equal(columns.length, 2);
-  assert.ok(columns.every((relief) => relief.size === 0.19));
-  for (const spec of columns) {
-    const object = createTableObject(spec.kind);
-    assert.ok(object && object.children.length >= 45, 'la colonne possède cannelures, pétales et gravures');
-    assert.equal(object.userData.kind, 'egyptian-lotus-column-3d');
-    disposeTableObject(object);
-  }
+  assert.deepEqual(theme.reliefs, []);
 });
 
 test('le navire pirate éclaire son pont par quatre fanaux d’angle et ses embruns marins', () => {
