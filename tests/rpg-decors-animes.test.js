@@ -33,7 +33,7 @@ test('les dix-sept illustrations renouvelées sont exportées en 4K, légères e
   }
   assert.equal(RPG_PLATEAUX.filter(p => /-4k-v[23]\.jpg$/.test(p.fichier)).length, 17);
   assert.equal(plateauParId('cour-de-l-empereur').fichier, 'plateau-cour-de-l-empereur-v3.jpg');
-  assert.equal(plateauParId('necropole-des-dalles').fichier, 'plateau-necropole-des-dalles-v2.jpg');
+  assert.equal(plateauParId('necropole-des-dalles').fichier, 'plateau-necropole-des-dalles-v3.jpg');
 });
 
 test('le village corrigé garde son cadrage de dessus et ses effets hors des rangées de créatures', () => {

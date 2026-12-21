@@ -155,9 +155,9 @@ export const RPG_PLATEAUX = [
   {
     id: 'necropole-des-dalles',
     nom: 'La Nécropole des dalles',
-    lieu: 'Le plateau du désert égyptien, au pied des pyramides, à midi',
-    fichier: 'plateau-necropole-des-dalles-v2.jpg',
-    resume: 'Un décor entièrement extérieur, vu de dessus en plein jour : le plateau de calcaire blanchi par le soleil, fendu et à demi ensablé, et, au centre, le grand cercle de pierre, vide, cerclé d’hiéroglyphes et de plumes de Maât. Deux pyramides se dressent sur le plateau, à gauche, une troisième à droite, toutes vues d’en haut — base carrée, arêtes au centre, ombre portée sur le sable. Le reste du plateau est laissé nu : seuls quelques objets posés dans les deux angles du haut — la balance et sa plume contre le cœur, le khopesh d’or, deux vases canopes et un shabti de faïence —, et le Nil turquoise qui longe le bas du cadre, avec ses roseaux et ses palmeraies.',
+    lieu: 'Le plateau du désert égyptien, au bord du Nil, en fin de jour',
+    fichier: 'plateau-necropole-des-dalles-v3.jpg',
+    resume: 'Un décor entièrement extérieur, vu de dessus en plein jour, sous un soleil bas et doré : un dallage de calcaire fendu et à demi ensablé et, au centre, le grand cercle de pierre, vide, cerclé de hiéroglyphes, d’ailes déployées et de faucons. Deux pyramides se dressent sur le plateau, vues d’en haut, dans les angles de gauche, près de deux rangées de vases canopes, d’un obélisque couché et de blocs tombés. Le Nil turquoise longe tout le bord droit du cadre, derrière une rive de roseaux, de papyrus et de palmiers ; quelques stèles brisées marquent la berge.',
   },
   {
     id: 'palais-du-pharaon',
@@ -439,7 +439,7 @@ export function vignettePlateau(plateauOuId, baseUrl = '/') {
   const relative = vignettePlateauRelative(plateauOuId);
   const id = typeof plateauOuId === 'string' ? plateauOuId : plateauOuId?.id;
   const revision = id === 'palais-du-pharaon' ? 'pharaon-dark-fantasy-v1'
-    : id === 'necropole-des-dalles' ? 'nil-4k-v2'
+    : id === 'necropole-des-dalles' ? 'nil-cote-v3'
     : id === 'galaxie-des-heures' ? 'galaxie-bleu-clair-v2' : PLATEAU_VIGNETTE_REVISION;
   return relative ? `${baseUrl}${relative}?v=${revision}` : null;
 }

@@ -9,8 +9,8 @@ import { plateauParId, vignettePlateau } from '../src/games/rpgPlateaux.js';
 
 test('la nouvelle peinture égyptienne et sa vignette sont renouvelées, en 4K 16:9', () => {
   const p = plateauParId('necropole-des-dalles');
-  assert.equal(p.fichier, 'plateau-necropole-des-dalles-v2.jpg');
-  assert.match(vignettePlateau(p), /nil-4k-v2/);
+  assert.equal(p.fichier, 'plateau-necropole-des-dalles-v3.jpg');
+  assert.match(vignettePlateau(p), /nil-cote-v3/);
   const b = readFileSync(new URL(`../public/${p.fichier}`, import.meta.url));
   let dimensions;
   for (let i = 2; i < b.length; i += 2 + b.readUInt16BE(i + 2)) {
@@ -40,7 +40,7 @@ test('les visuels restent décoratifs ; rivière limitée au Nil et spirale lié
     assert.equal(document.querySelectorAll('[data-riviere-nil]').length, 2);
     const ids = [...document.querySelectorAll('filter[id]')].map(e => e.id);
     assert.equal(new Set(ids).size, 2, 'filtres indépendants pour les deux moitiés');
-    assert.ok(document.querySelector('clipPath rect[y="1840"]'));
+    assert.ok(document.querySelector('clipPath rect[x="3400"][y="0"][height="2160"]'), 'le courant suit le Nil, sur le bord droit');
     assert.equal(document.querySelector('[data-riviere-nil]').getAttribute('aria-hidden'), 'true');
     assert.equal(document.querySelector('button.rpg-card').dataset.etourdie, 'true');
     assert.ok(document.querySelector('[data-affliction="etourdissement"] svg path'));

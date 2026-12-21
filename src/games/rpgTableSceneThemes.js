@@ -203,8 +203,11 @@ const TABLE_SCENE_THEMES = {
     ambient: '#fff8e6', key: '#fff2cc', keyIntensity: 0.52, ambientIntensity: 0.6,
     keyDirection: [-0.5, 0.62, 0.85], relief: 0.7, roughness: 0.92,
     // Le plateau en relief : pyramides, dalle du cercle et son anneau gravé,
-    // blocs épars, roseaux, et la berge qui descend vers le Nil.
-    terrainModele: Object.freeze({ fichier: 'plateau-necropole-des-dalles-relief.png', bas: -0.03396, haut: 0.07778 }),
+    // vases canopes, obélisque couché, rive de roseaux et de palmiers, et la
+    // berge qui descend vers le Nil, sur le bord droit. Caméra fixe : le
+    // courant du Nil (calque SVG) reste calé sur l'eau peinte.
+    cameraFixe: true,
+    terrainModele: Object.freeze({ fichier: 'plateau-necropole-des-dalles-relief.png', bas: -0.03393, haut: 0.08659 }),
     particles: motes({ count: 58, color: '#fff3cf', size: 0.028, opacity: 0.5, vx: 0.07, vy: 0.05, sway: 0.08, swayHz: 0.18, z: 0.7, zSpread: 0.5 }),
     overlay: { kind: 'ombre', color: '#c08a4a', opacity: 0.1, speed: 0.006, scale: 2.6 },
   }),
