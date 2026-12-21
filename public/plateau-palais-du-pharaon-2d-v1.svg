@@ -41,6 +41,17 @@
 <rect x="17" y="17" width="1166" height="716" rx="22" fill="url(#gold)" stroke="#493019" stroke-width="8"/>
 <rect x="31" y="31" width="1138" height="688" rx="15" fill="url(#blue)" stroke="#ffe5a7" stroke-width="3"/>
 <rect x="44" y="44" width="1112" height="662" rx="10" fill="url(#tiles)" stroke="#6a4a27" stroke-width="8"/>
+<!-- Bassins latéraux vus du dessus, intégrés au décor sous les sphinx. -->
+<g id="bassins-eau" stroke="#b8d5cf" stroke-width="5">
+ <path d="M48 115 Q78 88 113 105 Q143 124 133 170 L128 228 Q121 260 83 254 Q48 248 48 211Z" fill="#164d68"/>
+ <path d="M1152 115 Q1122 88 1087 105 Q1057 124 1067 170 L1072 228 Q1079 260 1117 254 Q1152 248 1152 211Z" fill="#164d68"/>
+ <path d="M48 470 Q78 443 113 460 Q143 479 133 525 L128 583 Q121 615 83 609 Q48 603 48 566Z" fill="#164d68"/>
+ <path d="M1152 470 Q1122 443 1087 460 Q1057 479 1067 525 L1072 583 Q1079 615 1117 609 Q1152 603 1152 566Z" fill="#164d68"/>
+</g>
+<g fill="none" stroke="#a8d7dc" stroke-width="3" opacity=".65">
+ <path d="M65 135Q93 118 119 138M64 158Q91 143 120 162M1080 138Q1107 118 1135 135M1080 162Q1109 143 1136 158"/>
+ <path d="M65 490Q93 473 119 493M64 513Q91 498 120 517M1080 493Q1107 473 1135 490M1080 517Q1109 498 1136 513"/>
+</g>
 <rect x="56" y="56" width="1088" height="638" fill="none" stroke="#e5bb65" stroke-width="5"/>
 <rect x="67" y="67" width="1066" height="616" fill="none" stroke="#fff0c3" stroke-opacity=".7" stroke-width="2"/>
 <rect x="48" y="48" width="1104" height="654" fill="url(#ornament)" opacity=".38"/>
