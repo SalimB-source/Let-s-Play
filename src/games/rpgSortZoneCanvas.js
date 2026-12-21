@@ -109,8 +109,14 @@ export function preparerZone(element, cle, zone) {
     etat.p.vrilles = Array.from({ length: Math.max(4, Math.round(zone.w / 30)) }, () => ({ x: a(.08, .92), t0: a(.05, .3), h: a(.55, .95), onde: a(.04, .1), phase: a(0, 6.28), epaisseur: a(3, 6) }));
     etat.p.ames = Array.from({ length: nb(46) }, () => ({ t0: a(.1, .6), vie: a(.22, .38), angle: a(0, 6.28), rayon: a(.55, .95), spin: a(1.5, 3.5) * (r() < .5 ? -1 : 1), taille: a(1.5, 3.5) }));
   } else if (element === 'eau') {
-    etat.p.ecume = Array.from({ length: nb(140) }, () => ({ t0: a(0, .55), vie: a(.2, .4), y: a(.05, 1), x: a(-.3, .3), dx: a(1, 1.5), taille: a(.04, .1), onde: a(.03, .08), phase: a(0, 6.28) }));
-    etat.p.gouttes = Array.from({ length: nb(70) }, () => ({ t0: a(.2, .7), vie: a(.2, .35), x: a(0, 1), y: a(.3, 1), vx: a(-.3, .3), vy: a(-.8, -.4), taille: a(1, 2.6) }));
+    // Une déferlante traverse la zone de gauche à droite ; son front porte
+    // l'écume et les embruns, elle laisse des gouttes, des ondes et un voile
+    // d'eau qui s'écoule.
+    etat.p.crete = { phase: a(0, 6.28), houle: a(.05, .08) };
+    etat.p.ecume = Array.from({ length: nb(190) }, () => ({ y: a(-.12, 1.1), retard: a(0, .1), recul: a(0, .4), taille: a(.025, .07), phase: a(0, 6.28), vie: a(.12, .28) }));
+    etat.p.embruns = Array.from({ length: nb(110) }, () => ({ y: a(0, 1), t0: a(.1, .55), vie: a(.14, .26), vx: a(.15, .55), vy: a(-.75, -.3), taille: a(.8, 2.4) }));
+    etat.p.gouttes = Array.from({ length: nb(60) }, () => ({ t0: a(.4, .78), vie: a(.16, .26), x: a(.03, .97), y: a(.05, .9), longueur: a(.03, .07), taille: a(1, 2) }));
+    etat.p.ondes = Array.from({ length: nb(8) }, () => ({ t0: a(.42, .78), vie: a(.18, .3), x: a(.08, .92), y: a(.12, .95), rayon: a(.12, .24) }));
   }
   return etat;
 }
@@ -279,16 +285,78 @@ export function dessinerZone(ctx, etat, u) {
     }
     tache(ctx, [150, 80, 255], X(.5), Y(.62), Math.max(W, H) * .25, .35 * enveloppe(u, .45, .6, .62, .8));
   } else if (etat.element === 'eau') {
+    const { crete } = etat.p;
+    // Position du front : il entre par la gauche, traverse, sort à droite.
+    const avance = lisse(.04, .6, u);
+    const front = -.35 + 1.75 * avance;
+    const corps = enveloppe(u, .04, .14, .55, .86);
+    const profil = (y) => front + Math.sin(y * 7 + crete.phase + u * 9) * crete.houle * .6 + Math.sin(y * 17 + crete.phase * 2) * crete.houle * .25;
+    if (corps > 0) {
+      // Le corps de la vague : un voile bleu-vert qui s'épaissit vers le
+      // front, dessiné en bandes pour suivre la crête ondulante.
+      ctx.globalCompositeOperation = 'source-over';
+      const bandes = 26;
+      for (let i = 0; i < bandes; i++) {
+        // Les bandes débordent de la zone et s'y fondent en haut et en bas.
+        const y0 = -.22 + i * 1.36 / bandes, y1 = y0 + 1.36 / bandes + .004, ym = (y0 + y1) / 2;
+        const fondu = lisse(-.22, .06, ym) * (1 - lisse(.94, 1.14, ym));
+        const xf = X(profil(ym)), xq = xf - X(.7);
+        const g = ctx.createLinearGradient(xq, 0, xf, 0);
+        g.addColorStop(0, 'rgba(20,70,120,0)');
+        const k = corps * fondu;
+        g.addColorStop(.45, `rgba(22,92,150,${.3 * k})`);
+        g.addColorStop(.82, `rgba(40,150,200,${.5 * k})`);
+        g.addColorStop(.96, `rgba(150,225,245,${.5 * k})`);
+        g.addColorStop(1, 'rgba(190,240,255,0)');
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = g;
+        ctx.fillRect(xq, Y(y0), xf - xq + 1, Y(y1) - Y(y0));
+      }
+      // Reflets : traînées claires qui suivent la vague.
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 7; i++) {
+        const y = (i + .5) / 7, xf = X(profil(y));
+        const l = X(.25 + .1 * Math.sin(i * 3.1));
+        const g = ctx.createLinearGradient(xf - l, 0, xf, 0);
+        g.addColorStop(0, 'rgba(160,230,255,0)'); g.addColorStop(1, 'rgba(200,245,255,.5)');
+        ctx.globalAlpha = corps * .5; ctx.strokeStyle = g; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(xf - l, Y(y + .012 * Math.sin(u * 20 + i))); ctx.lineTo(xf - X(.03), Y(y)); ctx.stroke();
+      }
+    }
+    // L'écume roule sur le front.
     ctx.globalCompositeOperation = 'lighter';
     for (const p of etat.p.ecume) {
-      const k = age(p); if (k < 0 || k > 1) continue;
-      const x = X(p.x + p.dx * k), y = Y(p.y + Math.sin(k * 8 + p.phase) * p.onde);
-      tache(ctx, k < .5 ? [120, 200, 255] : [220, 250, 255], x, y, unite * p.taille, .5 * Math.sin(Math.PI * k));
+      const k = (u - .06 - p.retard) / (.6 + p.vie);
+      if (k < 0 || k > 1) continue;
+      const x = X(profil(p.y) - p.recul * .25), y = Y(p.y + Math.sin(u * 14 + p.phase) * .012);
+      const fondu = lisse(-.14, .08, p.y) * (1 - lisse(.92, 1.12, p.y));
+      tache(ctx, p.recul < .1 ? [225, 248, 255] : [120, 200, 240], x, y, unite * p.taille, .32 * corps * fondu * Math.sin(Math.PI * k), .3);
     }
+    // Les embruns jaillissent du front et retombent.
     ctx.globalCompositeOperation = 'source-over';
+    for (const p of etat.p.embruns) {
+      const k = age(p); if (k < 0 || k > 1) continue;
+      const x0 = -.35 + 1.75 * lisse(.04, .6, p.t0);
+      const x = X(x0 + p.vx * k * .5), y = Y(p.y + p.vy * k * .6 + .9 * k * k);
+      tache(ctx, [228, 248, 255], x, y, p.taille * 2.2, .9 * (1 - k), .5);
+    }
+    // Après le passage : l'eau ruisselle sur les cartes et forme des ondes.
     for (const p of etat.p.gouttes) {
       const k = age(p); if (k < 0 || k > 1) continue;
-      tache(ctx, [225, 250, 255], X(p.x + p.vx * k), Y(p.y + p.vy * k + 1.2 * k * k), p.taille * 2, .9 * (1 - k), .5);
+      const x = X(p.x), y = Y(p.y + .25 * k * k);
+      const g = ctx.createLinearGradient(x, y - Y(p.longueur), x, y);
+      g.addColorStop(0, 'rgba(200,240,255,0)'); g.addColorStop(1, 'rgba(225,250,255,.9)');
+      ctx.globalAlpha = 1 - k; ctx.strokeStyle = g; ctx.lineWidth = p.taille; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x, y - Y(p.longueur)); ctx.lineTo(x, y); ctx.stroke();
+    }
+    for (const p of etat.p.ondes) {
+      const k = age(p); if (k < 0 || k > 1) continue;
+      const r = unite * p.rayon * (.2 + .8 * Math.sqrt(k));
+      ctx.globalAlpha = .7 * (1 - k);
+      ctx.strokeStyle = 'rgba(210,245,255,.9)'; ctx.lineWidth = 1.4 * (1 - k) + .4;
+      ctx.beginPath(); ctx.ellipse(X(p.x), Y(p.y), r, r * .42, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = .4 * (1 - k);
+      ctx.beginPath(); ctx.ellipse(X(p.x), Y(p.y), r * .6, r * .25, 0, 0, Math.PI * 2); ctx.stroke();
     }
   }
   ctx.globalAlpha = 1;
