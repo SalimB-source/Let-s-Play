@@ -162,9 +162,9 @@ export const RPG_PLATEAUX = [
   {
     id: 'palais-du-pharaon',
     nom: 'Le Palais du Pharaon',
-    lieu: 'Memphis, la salle du trône du palais, derrière la grande cour',
-    fichier: 'plateau-palais-du-pharaon-2d-v1.svg',
-    resume: 'Un intérieur, vu de dessus : le dallage d’albâtre et de granit, encadré de bandes d’or, de lapis et de turquoise, et le grand disque de granit noir, vide, qu’entoure une frise de pétales de lotus. Très peu d’objets, tous aux bords : en bas, les marches d’albâtre et le trône doré, vus du dessus ; à gauche et à droite, les colonnes à chapiteau de lotus qui sortent du cadre ; dans les deux angles bas, un brasero de bronze et un éventail de plumes d’autruche. Le centre reste nu : c’est là que les cartes se posent.',
+    lieu: 'Memphis, la cour en ruine du palais',
+    fichier: 'plateau-palais-du-pharaon-dark-fantasy-v1.jpg',
+    resume: 'Une cour égyptienne en ruine, vue de dessus dans une lumière sombre : un vaste dallage de pierre usée, quatre sphinx monumentaux, des colonnes érodées et des escaliers encadrent le centre dégagé. Deux canaux latéraux et deux braseros animent seuls ce palais abandonné ; les statues, les palmes et l’architecture restent immobiles.',
   },
   {
     id: 'navire-pirate',
@@ -438,7 +438,8 @@ export function vignettePlateauRelative(plateauOuId) {
 export function vignettePlateau(plateauOuId, baseUrl = '/') {
   const relative = vignettePlateauRelative(plateauOuId);
   const id = typeof plateauOuId === 'string' ? plateauOuId : plateauOuId?.id;
-  const revision = id === 'necropole-des-dalles' ? 'nil-4k-v2'
+  const revision = id === 'palais-du-pharaon' ? 'pharaon-dark-fantasy-v1'
+    : id === 'necropole-des-dalles' ? 'nil-4k-v2'
     : id === 'galaxie-des-heures' ? 'galaxie-bleu-clair-v2' : PLATEAU_VIGNETTE_REVISION;
   return relative ? `${baseUrl}${relative}?v=${revision}` : null;
 }

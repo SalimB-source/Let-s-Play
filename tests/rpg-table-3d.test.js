@@ -209,13 +209,12 @@ test('le Palais du Pharaon est une illustration 2D sans aucun relief 3D', () => 
   const plateau = plateauParId('palais-du-pharaon');
   const theme = tableSceneTheme(plateau.id);
   assert.deepEqual(theme.reliefs, [], 'aucun objet 3D ne se superpose au fond');
-  assert.equal(tablePlaqueFile(plateau), 'plateau-palais-du-pharaon-2d-v1.svg');
-  const artwork = readFileSync(new URL('../public/plateau-palais-du-pharaon-2d-v1.svg', import.meta.url), 'utf8');
-  assert.match(artwork, /id="sphinx"/, 'les sphinx sont dessinés dans le fond 2D');
-  assert.match(artwork, /four painted sphinxes|sphinxes are painted/i);
-  assert.match(artwork, /id="arena"/, 'le centre jouable est peint dans le fond');
-  assert.equal(theme.lights.length, 2, 'les braseros conservent leur éclairage');
-  assert.equal(theme.particles.count, 46, 'la poussière dorée reste légère');
+  assert.equal(tablePlaqueFile(plateau), 'plateau-palais-du-pharaon-dark-fantasy-v1.jpg');
+  assert.ok(existsSync(new URL(`../public/${plateau.fichier}`, import.meta.url)));
+  assert.equal(theme.peintureFixe, true, 'le fond ne subit aucun mouvement de caméra');
+  assert.deepEqual(theme.lights, [], 'pas de lumière mobile sur les pierres');
+  assert.equal(theme.particles, null, 'aucune poussière ajoutée');
+  assert.equal(theme.overlay, null, 'aucun voile animé sur l’architecture');
 });
 
 test('le Palais du Pharaon ne crée aucune colonne 3D', () => {
@@ -253,6 +252,10 @@ test('les ambiances sont distinctes et leurs réglages restent dans les bornes',
     // La peinture garde sa luminosité d'origine : ambiante + clé ≈ 1 en face.
     const exposure = theme.ambientIntensity + theme.keyIntensity;
     assert.ok(exposure > 0.9 && exposure < 1.2, `${id} : exposition ${exposure}`);
+    if (theme.peintureFixe) {
+      assert.equal(theme.relief, 0); assert.equal(theme.particles, null);
+      signatures.add(`peinture-fixe-${id}`); continue;
+    }
     assert.ok(theme.relief > 0 && theme.relief <= 2, `${id} : relief`);
     assert.ok(theme.roughness >= 0.2 && theme.roughness <= 1, `${id} : rugosité`);
     assert.ok(Object.isFrozen(theme), `${id} : thème gelé`);

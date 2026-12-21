@@ -205,21 +205,11 @@ const TABLE_SCENE_THEMES = {
     particles: motes({ count: 58, color: '#fff3cf', size: 0.028, opacity: 0.5, vx: 0.07, vy: 0.05, sway: 0.08, swayHz: 0.18, z: 0.7, zSpread: 0.5 }),
     overlay: { kind: 'ombre', color: '#c08a4a', opacity: 0.1, speed: 0.006, scale: 2.6 },
   }),
-  // Le Palais du Pharaon : un intérieur, la lumière chaude des lampes et des
-  // deux braseros posés aux angles bas, la pierre polie qui renvoie l'or des
-  // incrustations, et une fine poussière en suspension. Aucun objet 3D : les
-  // marches, le trône, les colonnes de lotus, les éventails et les braseros
-  // sont peints dans le fond SVG 2D. Aucun relief ni objet 3D sur ce plateau.
+  // Peinture choisie : aucune caméra, poussière ou ombre mobile sur les pierres.
+  // Seuls les canaux et les braseros sont animés par le calque SVG localisé.
   'palais-du-pharaon': theme({
-    ambient: '#fff3dc', key: '#ffd79a', keyIntensity: 0.5, ambientIntensity: 0.58,
-    keyDirection: [-0.35, 0.75, 1], relief: 1.15, roughness: 0.4,
-    lights: [
-      // Les deux braseros sont peints en bas du cadre : les lampes les suivent.
-      light({ color: '#ffb35e', intensity: 2.2, distance: 4.6, x: -0.78, y: -0.82, z: 0.8, flicker: 0.26 }),
-      light({ color: '#ffb35e', intensity: 2.2, distance: 4.6, x: 0.78, y: -0.82, z: 0.8, flicker: 0.26 }),
-    ],
-    particles: motes({ count: 46, color: '#ffe6b8', size: 0.024, opacity: 0.45, vx: 0.04, vy: 0.03, sway: 0.1, swayHz: 0.18, z: 1 }),
-    overlay: { kind: 'ombre', color: '#3a2a12', opacity: 0.12, speed: 0.007, scale: 2 },
+    peintureFixe: true, relief: 0, roughness: 1,
+    particles: null, overlay: null,
   }),
   // Le Navire Pirate : grand air marin et soleil éclatant sur le pont supérieur
   // de chêne, quatre fanaux de laiton qui vacillent aux angles exacts de la
