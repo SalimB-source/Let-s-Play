@@ -42,7 +42,8 @@ test('le duel se joue téléphone couché, sans écran de rotation', () => {
 test('les bandes et les cartes se déduisent de la hauteur laissée par la main', () => {
   assert.match(paysage, /--pay-bande: calc\(\(var\(--pay-hauteur\) - var\(--pay-tete\) - var\(--pay-mediane\) - var\(--rpg-touch-hand\)\) \/ 2\)/);
   assert.match(paysage, /--pay-carte: min\(\s*calc\(\(var\(--pay-bande\) - var\(--pay-rangs\)\) \/ 2\.5\)/);
-  assert.match(regle('> .card-row[data-lignes="true"]'), /--essai-colonne: var\(--pay-carte\)/);
+  assert.match(regle('> .card-row[data-lignes="true"]'), /--essai-colonne: var\(--pay-posee\)/);
+  assert.match(paysage, /--pay-posee: var\(--pay-carte\);/);
 });
 
 test('les réserves de chaque camp occupent la bande de leur camp', () => {
@@ -54,4 +55,18 @@ test('les réserves de chaque camp occupent la bande de leur camp', () => {
 
 test('la main commence après la colonne des identités et finit avant les actions', () => {
   assert.match(regle('> .rpg-hand-dock'), /inset: auto calc\([^;]*--pay-actions[^;]*0\s+calc\([^;]*--pay-identite/);
+});
+
+test('les créatures ne grandissent que si aucune rangée arrière ne sert', () => {
+  assert.match(paysage, /:not\(\.is-dragging-creature, \.is-choix-emplacement, \.is-choix-zone\):not\(:has\(> \.card-row > \[data-ligne="fond"\]\)\) \{\s*--pay-champ/);
+  assert.match(paysage, /--pay-posee: max\(var\(--pay-carte\), min\(\s*calc\(\(var\(--pay-bande\)/);
+});
+
+test('« Fin du tour » s’allume quand il ne reste ni carte, ni attaque, ni effet', () => {
+  const calcul = page.slice(page.indexOf('const tourEpuise ='), page.indexOf('const raisonIndisponible'));
+  assert.match(calcul, /attaqueTousDisponible && !attaqueJouee/);
+  assert.match(calcul, /rpgPeutActiverCapacite[\s\S]*rpgPeutActiverArme/);
+  assert.match(calcul, /main\.some\(\(carteId\) => carteJouable/);
+  assert.match(page, /data-tour-epuise=\{tourEpuise \? 'true' : undefined\}/);
+  assert.match(paysage, /\.rpg-btn--endturn:not\(\[data-tour-epuise\]\)/);
 });

@@ -11899,6 +11899,16 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     return (reponseApresBlocage ? carte.instant : monTour || (reponseActive && carte.instant))
       && (lancementGratuit || rpgPeutPayer(duel.joueur, carte));
   };
+  // La carte peut partir maintenant : payable, avec une cible, et pour une arme
+  // avec un porteur. C'est la règle du halo, du clic et du glisser de la main.
+  const carteJouable = (carte) => !defausseOuverte && peutJouerCarte(carte)
+    && (!carteEstArme(carte) || carte.armeVivante || duel.joueur.creatures.some((c) => !c.mur && rpgArmeCompatible(carte, c) && !rpgEstProtegee(c, cardColors(carte))));
+  // Plus rien à jouer, à attaquer ni à activer : « Fin du tour » s'allume.
+  const tourEpuise = monTour && !phase && !combatEntrant && !defausseOuverte && !mulliganOuvert
+    && !(attaqueTousDisponible && !attaqueJouee)
+    && !duel.joueur.creatures.some((entite) => rpgPeutActiverCapacite(duel, 'joueur', entite.id)
+      || rpgPeutActiverArme(duel, 'joueur', entite.id))
+    && !duel.joueur.main.some((carteId) => carteJouable(cardById(carteId)));
   const raisonIndisponible = (carte) => {
     if (!carte || !duel.joueur.main.includes(carte.id)) return null;
     const sansPorteur = carteEstArme(carte) && !carte.armeVivante
@@ -16669,6 +16679,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
               </button>
             )}
             <button type="button" className={`rpg-btn rpg-btn--endturn${flipTourNeuf ? ' is-tour-neuf' : ''}`}
+              data-tour-epuise={tourEpuise ? 'true' : undefined}
               data-tutorial-target={cibleTutoriel('end-turn') ? 'end-turn' : undefined}
               data-key-hint="Espace"
               title="Raccourci clavier : Espace"
@@ -16725,8 +16736,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
               const peutRepondre = reponseActive && carte.instant;
               // La même règle commande le halo, le clic et le glisser :
               // une carte allumée mais injouable enfermerait le joueur.
-              const baseJouable = !defausseOuverte && peutJouerCarte(carte)
-                && (!carteEstArme(carte) || carte.armeVivante || duel.joueur.creatures.some((c) => !c.mur && rpgArmeCompatible(carte, c) && !rpgEstProtegee(c, cardColors(carte))));
+              const baseJouable = carteJouable(carte);
               const jouable = defausseOuverte || baseJouable;
               // Or uniquement pour une invocation spéciale réellement disponible,
               // pendant son tour, jamais pour une pose normale ou défausse.
