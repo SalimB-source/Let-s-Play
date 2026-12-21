@@ -11,7 +11,9 @@ export const RPG_DECORS_ANIMES = {
   'champ-de-bataille-viking': { type: 'neige' },
   // Le soleil bas tourne lentement et fait glisser les ombres des colonnes.
   'ruines-de-tipaza': { type: 'mer', soleil: true },
-  'palais-du-pharaon': { type: 'flammes', foyers: [[112, 696], [1087, 696]] },
+  // Les foyers suivent les deux braseros peints en bas du SVG (viewBox 1200×750),
+  // reportés dans le repère commun 1200×800 du calque animé.
+  'palais-du-pharaon': { type: 'flammes', foyers: [[112, 668], [1088, 668]] },
   'navire-pirate': { type: 'mer', eau: [[0, 0, 1200, 65], [0, 743, 1200, 57]] },
   'cercle-des-corbeaux': { type: 'neige', couleur: '#b7c5ee' },
   'sablier-renverse': { type: 'sables-magiques' },
