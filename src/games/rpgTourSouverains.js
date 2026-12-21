@@ -28,8 +28,8 @@ export const RPG_SOUVERAINS_DECKS = Object.freeze({
     'armure-de-cendres',
     'forge-des-rois-cendres',
     'tombeau-des-soleils',
-    'veille-des-braises',
-    'nuage-de-cendres',
+    'veilleuse-des-cendres',
+    'susanoo',
   ]),
   'souverains-tempetes': Object.freeze([
     'maitre-du-marteau',
@@ -50,8 +50,8 @@ export const RPG_SOUVERAINS_DECKS = Object.freeze({
     'comptoir-des-marees',
     'abysses-des-sirens',
     'clairiere-des-neuf-givres',
-    'ralliement-des-neiges',
-    'defi-du-jarl',
+    'valkyrie-au-corbeau',
+    'jarl-au-marteau-de-guerre',
   ]),
   'souverains-eclipses': Object.freeze([
     'bouchra-guerriere-des-cretes',
@@ -72,8 +72,8 @@ export const RPG_SOUVERAINS_DECKS = Object.freeze({
     'puits-de-la-lune-noire',
     'temple-des-dunes-sans-fin',
     'khopesh-d-or',
-    'la-derniere-pesee',
-    'reanimation',
+    'la-devoreuse',
+    'faussoyeur-des-dunes',
   ]),
   'souverains-conquetes': Object.freeze([
     'bouchra-guerriere-des-cretes',
@@ -94,8 +94,8 @@ export const RPG_SOUVERAINS_DECKS = Object.freeze({
     'echoppe-des-dinars',
     'source-de-bimini',
     'le-tresor-de-lima',
-    'appel-des-marees',
-    'le-grand-debarquement',
+    'veilleuse-des-citernes',
+    'la-barbe-rousse',
   ]),
   'souverains-jugements': Object.freeze([
     'eirik-du-premier-serment',
@@ -116,8 +116,8 @@ export const RPG_SOUVERAINS_DECKS = Object.freeze({
     'necropole-des-noms-perdus',
     'clairiere-des-neuf-givres',
     'tribut-des-cryptes',
-    'retour-des-ensevelis',
-    'neige-noire',
+    'gardien-des-sept-sceaux',
+    'valkyrie-des-neuf-nuits',
   ]),
   'souverains-couronne': Object.freeze([
     'ninja-samourai-des-toits',
@@ -138,8 +138,8 @@ export const RPG_SOUVERAINS_DECKS = Object.freeze({
     'atelier-des-deniers-ardents',
     'sanctuaire-du-phoenix',
     'citadelle-du-dernier-hiver',
-    'feux-de-kitsune',
-    'tempete-de-foudre-et-de-givre',
+    'oni-de-la-fournaise',
+    'gardien-du-croissant-givre',
   ]),
 });
 

@@ -1,3 +1,4 @@
+import { scoreTransfertMobaIA } from './rpgTransfertMobaIA.js';
 import { cibleDegatsActivationAccessible } from './rpgCiblageActivation.js';
 import { rpgCarteEvolution } from './rpgEvolution.js';
 import { rpgDansColonneSource } from './rpgColonneSource.js';
@@ -51,7 +52,15 @@ export function rpgMobaChoisirActivationIA(duel, side = 'sorcier') {
     for (const choix of rpgMobaChoixActivation(duel, side, source.id)) {
       const cible = [...duel.joueur.creatures, ...duel.sorcier.creatures].find(e => e.id === choix.cibleId);
       let score = 0;
-      const effetZone = rpgCarteEvolution(cardById(source.carteId), source)?.activation?.effet;
+      const activation = rpgCarteEvolution(cardById(source.carteId), source)?.activation;
+      const effetZone = activation?.effet;
+      if (activation?.transfertSort) {
+        const scoreTransfert = scoreTransfertMobaIA(duel, side, source, activation, choix, valeurCreature, rpgEstProtegee);
+        if (scoreTransfert !== null) {
+          if (scoreTransfert > (meilleur?.score ?? 0)) meilleur = { sourceId: source.id, choix, score: scoreTransfert };
+          continue;
+        }
+      }
       if (effetZone?.zoneAttaqueSource) {
         score = duel[autre(side)].creatures.filter(e => cardById(e.carteId)?.kind !== 'site' && !e.distance && !cardById(e.carteId)?.structure
           && cibleDegatsActivationAccessible(duel, side, source, autre(side), e, effetZone)

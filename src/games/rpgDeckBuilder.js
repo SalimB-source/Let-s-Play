@@ -382,7 +382,7 @@ export function reparerDeckHorsStock(cardIds, collection = null, comptes = null)
   if (bruts.length > RPG_DECK_TAILLE || bruts.some(equipementRetire)) return rendu;
   // Les sorts ne sont remplacés qu'après lecture du stock complet : aucune
   // autre carte du deck n'est retirée pendant cette migration.
-  if (bruts.some(sortTransfere)) return remplacerSortsDansDeck(bruts, collection, comptes);
+  if (bruts.some(sortTransfere)) return rendu; // Le propriétaire remplace ses anciens sorts dans l’atelier.
   if (!Array.isArray(collection) || collection.length === 0) return rendu;
   const limiteDe = (carte) => (carte ? exemplairesPossedables(collection, carte.id, comptes) : 0);
   const bornes = convertirDeckSansTerrain(bruts, collection, limiteDe);
