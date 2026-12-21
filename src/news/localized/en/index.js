@@ -267,6 +267,14 @@ export const listings = {
     "category": "FILM & TV · NETFLIX",
     "readTime": "3 MIN READ"
   },
+  "/news/cinema/untold-one-giant-upset-netflix-21-decembre": {
+    "title": "ONE GIANT UPSET",
+    "accent": "NETFLIX ON THE 21ST.",
+    "dek": "Untold: One Giant Upset, Netflix’s new sports documentary, looks back at the New York Giants’ victory over the undefeated New England Patriots in Super Bowl XLII. It has been available since 21 December.",
+    "imageAlt": "Netflix press image for Untold: One Giant Upset.",
+    "category": "CINEMA · NETFLIX",
+    "readTime": "3 MIN READ"
+  },
   "/news/coral-island-switch-2-7-decembre": {
     "title": "CORAL ISLAND",
     "accent": "THE HANDHELD FARM.",
@@ -571,6 +579,14 @@ export const listings = {
     "category": "GAMING · LEVEL-5",
     "readTime": "4 MIN READ"
   },
+  "/news/raft-the-deep-expansion-2027": {
+    "title": "RAFT",
+    "accent": "THE DEEP IN 2027.",
+    "dek": "Redbeet Interactive announces The Deep, the first Raft expansion, for early 2027: a diving bell to explore sunken ruins, puzzles and new underwater biomes.",
+    "imageAlt": "Visual of the game Raft reused from its official Steam page; no visual dedicated to The Deep has been published.",
+    "category": "GAMING · RAFT",
+    "readTime": "3 MIN READ"
+  },
   "/news/rayman-legends-retold-horaires-3-decembre": {
     "title": "RAYMAN RETOLD",
     "accent": "MIDNIGHT ON CONSOLES.",
@@ -633,6 +649,14 @@ export const listings = {
     "dek": "The Talos Principle 3 will release on 11 March 2027 on PC, PS5 and Xbox Series X|S: Croteam and Devolver Digital have dated the final chapter of their puzzle trilogy, built around a new world called the Anomaly.",
     "imageAlt": "Official The Talos Principle 3 visual: a white-walled environment with palms and flowering trees, crossed by a blue laser beam from a puzzle tower. © Croteam / Devolver Digital.",
     "category": "GAMING · CROTEAM",
+    "readTime": "3 MIN READ"
+  },
+  "/news/tech/anthropic-blocage-pretraining-ia-18-decembre": {
+    "title": "ANTHROPIC",
+    "accent": "AI RESEARCH BLOCKED.",
+    "dek": "Anthropic announces that from the next Opus onward, Claude will refuse requests about the pretraining of large language models, and has slowed its progress in AI research since Fable 5.2.",
+    "imageAlt": "Visual of the Anthropic announcement “Expanding our safeguards on AI research”.",
+    "category": "TECH · ANTHROPIC",
     "readTime": "3 MIN READ"
   },
   "/news/tech/anthropic-ipo-cloture-20-novembre": {
@@ -865,6 +889,14 @@ export const listings = {
     "dek": "Insomniac shipped a free Marvel’s Wolverine update on 4 December: a permadeath mode, four new Nightmare Trials, a suit inspired by X-Men ’97 and several settings players had asked for.",
     "imageAlt": "Official Marvel’s Wolverine visual: Logan, claws out, takes on an armoured enemy in a setting on fire. © Sony Interactive Entertainment / Marvel.",
     "category": "GAMING · INSOMNIAC GAMES",
+    "readTime": "3 MIN READ"
+  },
+  "/news/wuthering-waves-4-0-homebound-into-twilight-scars-and-all-22-decembre": {
+    "title": "WUTHERING WAVES",
+    "accent": "4.0 ON 22 DEC.",
+    "dek": "Kuro Games releases version 4.0 “Homebound, Into Twilight, Scars and All” on 22 December: the new Sierra Buffalo region, two Resonators, a free Strider Mechsuit and the first “Chapter of the Year”.",
+    "imageAlt": "Official Wuthering Waves visual for version 4.0.",
+    "category": "GAMING · WUTHERING WAVES",
     "readTime": "3 MIN READ"
   },
   "/news/xbox-sorties-21-25-decembre-neuf-jeux": {

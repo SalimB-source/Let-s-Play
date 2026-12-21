@@ -75,7 +75,7 @@ test('traductions EN et AR : articles complets, indexés et médias localisés',
 });
 
 test('les nouvelles pages restent dans le rendu, les hubs, la recherche et l’accueil', () => {
-  assert.ok(read('src/pages/Home.jsx').includes("daily/2026-12-20'"));
+  assert.ok(read('src/pages/Home.jsx').includes("daily/2026-12-21'"));
   for (const file of ['src/pages/CurrentNews.jsx', 'src/pages/AllNews.jsx', 'src/pages/GamingNews.jsx', 'src/pages/CinemaNews.jsx', 'src/pages/TechNews.jsx', 'src/search/searchIndex.js']) {
     assert.ok(read(file).includes("daily/2026-12-15'"), `${file}: edition imported`);
   }

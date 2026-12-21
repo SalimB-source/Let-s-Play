@@ -307,3 +307,27 @@ band-1220-raygunn.jpg
 band-1220-muse.jpg
     Illustration éditoriale Let's Play (réseau de nœuds, grille, halos), sans
     visuel fourni par Meta pour Muse Glimmer 1.5. © Let's Play.
+
+# --------------------------------------------------------------------------
+# Édition du 21.12.2026
+# --------------------------------------------------------------------------
+band-1221-wuthering.jpg
+    Illustration éditoriale Let's Play (crête de Buffalo, dunes de Sierra,
+    météores violets, silhouette du Strider), sans visuel fourni par Kuro
+    Games pour la version 4.0. © Let's Play.
+
+band-1221-raft.jpg
+    Illustration éditoriale Let's Play (cloche de plongée, rayons sous-marins,
+    colonnes englouties), sans visuel de presse utilisable pour The Deep.
+    © Let's Play.
+
+band-1221-untold.jpg
+    Illustration éditoriale Let's Play (gradins, pelouse et
+    projecteurs), sans visuel de presse utilisable pour Untold: One Giant
+    Upset.
+    © Let's Play.
+
+band-1221-anthropic.jpg
+    Illustration éditoriale Let's Play (courbe de graphe verrouillée, jetons
+    de données), sans visuel fourni par Anthropic pour l'annonce du
+    18.12.2026. © Let's Play.

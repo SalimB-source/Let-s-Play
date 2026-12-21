@@ -1471,5 +1471,37 @@ export const dailySeoEntries = {
     "type": "article",
     "published": "2026-12-20",
     "section": "Actualités tech"
+  },
+  "/news/wuthering-waves-4-0-homebound-into-twilight-scars-and-all-22-decembre": {
+    "title": "WUTHERING WAVES 4.0 LE 22 DÉC. — Let’s Play",
+    "description": "Kuro Games publie la version 4.0 « Homebound, Into Twilight, Scars and All » le 22 décembre : nouvelle région de Sierra Buffalo, deux résonateurs, Strider Mechsuit gratuit et première « Chapter of the Year ».",
+    "image": "https://hw-media-cdn-mingchao.kurogame.com/object/1797177600000/cua91v3573k50wut7o-1797249521383.jpg",
+    "type": "article",
+    "published": "2026-12-21",
+    "section": "Actualités gaming"
+  },
+  "/news/raft-the-deep-expansion-2027": {
+    "title": "RAFT THE DEEP EN 2027. — Let’s Play",
+    "description": "Redbeet Interactive annonce The Deep, la première extension de Raft, pour le début de 2027 : une cloche de plongée pour explorer des ruines englouties, des énigmes et de nouveaux biomes sous-marins.",
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/648800/header.jpg?t=1727184011",
+    "type": "article",
+    "published": "2026-12-21",
+    "section": "Actualités gaming"
+  },
+  "/news/cinema/untold-one-giant-upset-netflix-21-decembre": {
+    "title": "ONE GIANT UPSET NETFLIX LE 21. — Let’s Play",
+    "description": "Untold: One Giant Upset, le nouveau documentaire sportif de Netflix, revient sur la victoire des New York Giants contre les New England Patriots invaincus lors du Super Bowl XLII. Il est disponible depuis le 21 décembre.",
+    "image": "https://dnm.nflximg.net/api/v6/s0XAg4q_jvYbSSbLvySyUsliNSg/AAAAQZ68Jckkb_9FdJVAE_CArxISEf9qXGn-WnmPdxDD4WG9EC7HcH4-Sd-xMOVScBk7jK7CjGw-y4FuVsXZdBGTPV35bD-wqkAleD8Q7OAXhY9npuOPV72RCJaSUkwSwMuKK8sNOEH5LFjnH1lJtq_uYaGT9Go.jpg?r=a2a",
+    "type": "article",
+    "published": "2026-12-21",
+    "section": "Actualités cinéma"
+  },
+  "/news/tech/anthropic-blocage-pretraining-ia-18-decembre": {
+    "title": "ANTHROPIC IA : RECHERCHE BLOQUÉE. — Let’s Play",
+    "description": "Anthropic annonce qu’à partir du prochain Opus, Claude refusera les demandes portant sur le pré-entraînement des grands modèles, et ralentit depuis Fable 5.2 ses progrès dans la recherche en IA.",
+    "image": "https://assets.claude.com/52556007ea87e96dcefad45982e60bb9b8af69e3.jpg?rect=0%2C0%2C1200%2C630&w=1200&h=630&fit=crop",
+    "type": "article",
+    "published": "2026-12-21",
+    "section": "Actualités tech"
   }
 };
