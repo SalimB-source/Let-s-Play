@@ -3,7 +3,11 @@ export default {
   "raft-the-deep-expansion-2027": {
     "label": "RAFT · THE DEEP",
     "meta": "REDBEET INTERACTIVE · STEAM",
-    "pending": "Redbeet Interactive announced The Deep on 18 December on Raft’s Steam news feed, with a reveal trailer on the game’s YouTube channel. No clip is embedded on this page.",
-    "credit": "Visual of Raft reused from the official Steam page. The trailer is hosted on the game’s official channel."
+    "items": [
+      {
+        "note": "Official 33-second trailer: a diving bell, a sunken city, an aqua farm and underwater creatures. It gives no exact date, price or platform."
+      }
+    ],
+    "credit": "Official The Deep trailer, published by Redbeet Interactive on 18 December 2026. Promotional video, not newsroom footage."
   }
 };

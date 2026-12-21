@@ -297,6 +297,17 @@ const OFFICIAL_CHANNELS = new Set([
   'KOEI TECMO AMERICA',
   'Meta Newsroom',
   'Paramount Pictures',
+  // Chaînes vérifiées sur YouTube (oEmbed) le 21.12.2026 pour l'édition du
+  // 21 décembre 2026, toutes contrôlées sur titre exact et auteur :
+  // - « Wuthering Waves » (@WutheringWaves) pour l'animé « Beneath Promeus's
+  //   Embrace » (cChHhTZMWlI, 18.11.2026) et le « Version 4.0 Preview Special
+  //   Broadcast » (Kb8wSnPD7FE, 11.12.2026) — Kuro Games publie lui-même ces
+  //   deux vidéos ; les reprises d'IGN et de GameTrailers, qui annoncent
+  //   « Official » dans leur titre, restent écartées ;
+  // - « Redbeet Interactive » (@RedbeetInteractive) pour la bande-annonce de
+  //   The Deep (v_J1i9PC65k, 18.12.2026). « Netflix » était déjà admise.
+  'Wuthering Waves',
+  'Redbeet Interactive',
 ]);
 
 /* -------------------------------------------- 1. Les données des vidéos */
