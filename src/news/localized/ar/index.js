@@ -267,6 +267,14 @@ export const listings = {
     "category": "سينما ومسلسلات · نتفليكس",
     "readTime": "3 دقائق قراءة"
   },
+  "/news/cinema/untold-one-giant-upset-netflix-21-decembre": {
+    "title": "ONE GIANT UPSET",
+    "accent": "على Netflix في 21 ديسمبر.",
+    "dek": "يعود الوثائقي الرياضي الجديد من Netflix، عنوانه Untold: One Giant Upset، إلى فوز New York Giants على New England Patriots الذين لم يهزموا في Super Bowl XLII. وهو متاح منذ 21 ديسمبر.",
+    "imageAlt": "صورة صحفية من Netflix للفيلم Untold: One Giant Upset.",
+    "category": "سينما · NETFLIX",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/coral-island-switch-2-7-decembre": {
     "title": "CORAL ISLAND",
     "accent": "المزرعة المحمولة.",
@@ -571,6 +579,14 @@ export const listings = {
     "category": "ألعاب · LEVEL-5",
     "readTime": "4 دقائق قراءة"
   },
+  "/news/raft-the-deep-expansion-2027": {
+    "title": "RAFT",
+    "accent": "The Deep في 2027.",
+    "dek": "يعلن Redbeet Interactive عن The Deep، أول إضافة للعبة Raft، في أوائل 2027: جرس غطس لاستكشاف أنقاض مغمورة وألغاز وبيئات بحرية جديدة.",
+    "imageAlt": "مرئي للعبة Raft مُعاد من صفحتها الرسمية في Steam؛ لم يُنشر مرئي مخصص لـThe Deep.",
+    "category": "ألعاب · RAFT",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/rayman-legends-retold-horaires-3-decembre": {
     "title": "رايمان ريتولد",
     "accent": "منتصف الليل على الأجهزة.",
@@ -633,6 +649,14 @@ export const listings = {
     "dek": "يصدر The Talos Principle 3 في 11 مارس 2027 على PC وPS5 وXbox Series X|S: Croteam وDevolver Digital تحدّدان موعد الجزء الأخير من ثلاثية الألغاز، بعالم جديد اسمه Anomaly.",
     "imageAlt": "المظهر الرسمي لـ The Talos Principle 3: بيئة بجدران بيضاء ونخيل وأشجار مزهرة يجتازها شعاع ليزر أزرق من برج ألغاز. © Croteam / Devolver Digital.",
     "category": "ألعاب · CROTEAM",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/tech/anthropic-blocage-pretraining-ia-18-decembre": {
+    "title": "ANTHROPIC",
+    "accent": "حجب أبحاث الذكاء الاصطناعي.",
+    "dek": "تعلن Anthropic أنه بدءًا من الإصدار التالي من Opus، سيرفض Claude الطلبات المتعلقة بالتدريب المسبق للنماذج اللغوية الكبيرة، وأنه أبطأ تقدمه في أبحاث الذكاء الاصطناعي منذ Fable 5.2.",
+    "imageAlt": "مرئي لإعلان Anthropic «Expanding our safeguards on AI research».",
+    "category": "تقنية · ANTHROPIC",
     "readTime": "3 دقائق قراءة"
   },
   "/news/tech/anthropic-ipo-cloture-20-novembre": {
@@ -865,6 +889,14 @@ export const listings = {
     "dek": "أصدرت Insomniac في 4 ديسمبر تحديثًا مجانيًا للعبة Marvel’s Wolverine: نمط موت نهائي، وأربع تجارب Nightmare جديدة، وزيّ مستوحى من X-Men ’97، وإعدادات طالبها اللاعبون.",
     "imageAlt": "المظهر الرسمي للعبة Marvel’s Wolverine: لوغان بمخالبه خارج درع خصمه في مشهد تشتعل فيه النيران. © Sony Interactive Entertainment / Marvel.",
     "category": "ألعاب · INSOMNIAC GAMES",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/wuthering-waves-4-0-homebound-into-twilight-scars-and-all-22-decembre": {
+    "title": "WUTHERING 4.0",
+    "accent": "إصدار 4.0 في 22 دجنبر.",
+    "dek": "ينشر Kuro Games الإصدار 4.0 «Homebound, Into Twilight, Scars and All» في 22 ديسمبر: منطقة Sierra Buffalo الجديدة، وResonators اثنان، وStrider Mechsuit مجاني، وأول «Chapter of the Year».",
+    "imageAlt": "مرئي رسمي للعبة Wuthering Waves بالإصدار 4.0.",
+    "category": "ألعاب · WUTHERING WAVES",
     "readTime": "3 دقائق قراءة"
   },
   "/news/xbox-sorties-21-25-decembre-neuf-jeux": {

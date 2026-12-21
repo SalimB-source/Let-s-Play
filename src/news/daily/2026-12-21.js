@@ -1,0 +1,126 @@
+// Édition du lundi 21 décembre 2026. Chaque article distingue la date de
+// l'annonce officielle de la date de sortie : Kuro Games publie le contenu de la
+// version 4.0 le 18 décembre pour une sortie le 22, Redbeet Interactive annonce
+// The Deep le 18 décembre pour le début de 2027, Netflix Tudum annonce le
+// documentaire le 3 décembre pour une diffusion le 21, et Anthropic publie ses
+// garde-fous le 18 décembre.
+export const editionDate = '21.12.2026';
+export const editionIsoDate = '2026-12-21';
+const art = (name) => `news/2026-12-21/${name}.svg`;
+
+export const dailyStories = {
+  'wuthering-waves-4-0-homebound-into-twilight-scars-and-all-22-decembre': {
+    date: editionDate, category: 'GAMING · WUTHERING WAVES', title: 'WUTHERING WAVES',
+    accent: '4.0 LE 22 DÉC.', cover: 'WUTHERING WAVES · VERSION 4.0',
+    dek: 'Kuro Games publie la version 4.0 « Homebound, Into Twilight, Scars and All » le 22 décembre : nouvelle région de Sierra Buffalo, deux résonateurs, Strider Mechsuit gratuit et première « Chapter of the Year ».',
+    lead: 'La mise à jour 4.0 de Wuthering Waves est annoncée pour le 22 décembre, heure de l’Asie (UTC+8). La maintenance commence le 21 décembre à 20 h UTC, soit le 22 décembre à 4 h à Paris, et le jeu revient le 22 à 11 h (UTC+8).',
+    intro: 'Le billet officiel de Kuro Games détaille le contenu : une nouvelle région, deux résonateurs cinq étoiles, un véhicule gratuit et le retour de la collaboration Cyberpunk: Edgerunners. Les informations ci-dessous reprennent les notes de maintenance et de pré-téléchargement publiées par le studio.',
+    h2: 'SIERRA BUFFALO, NOUVELLE RÉGION',
+    p1: 'La version 4.0 ouvre la Nouvelle Fédération et sa région de Sierra Buffalo, inspirée de l’Ouest, accessible pendant la quête principale chapitre V acte I « Rustbone’s Plaint ». La zone comprend le Lawless Zone, Dust Plains, Saltcoral Springs, South Sierra Buffalo, Archspring Depths, Abyssal Sands et Sunken Deep. Kuro Games y ajoute de nouveaux Échos, deux effets Sonata et un champ Tacet.',
+    p2: 'Deux résonateurs cinq étoiles rejoignent le roster : Anna (Fusion, Rectifier) et Lucielle (Spectro, pistolets), avec leurs armes signature Nightmare’s Desire et Meow. L’arme quatre étoiles Old Fang s’obtient en terminant la quête « Dust on the Old Trail ». Le Strider Mechsuit, nouveau véhicule pilotable sur terre, en mer et dans les airs, est annoncé gratuit.',
+    quote: 'Wuthering Waves: Homebound, Into Twilight, Scars and All — Chapter of the Year arrives on December 22nd (UTC+8).', quoteBy: 'KURO GAMES, ANNONCE OFFICIELLE DE LA VERSION 4.0, 18 DÉCEMBRE 2026',
+    h2b: 'MAINTENANCE, PRÉ-TÉLÉCHARGEMENT ET COLLABORATION',
+    p3: 'La maintenance est prévue du 22 décembre à 4 h à 11 h (UTC+8), avec 300 Astrite et 2 Cristal Solvant en compensation. Le pré-téléchargement a ouvert le 20 décembre à 10 h (UTC+8) : 56 Go d’espace sur PC pour un paquet de 31 Go, 22 Go sur mobile pour 20 Go. La collaboration Cyberpunk: Edgerunners revient, avec de nouveaux Convene sur les résonateurs et les armes.',
+    p4: 'La version 4.0 sort sur PC, Android, iOS, Mac, PS5, Xbox Series X|S et Xbox PC. Kuro Games annonce plus de 120 millions de téléchargements et le début d’une « Chapter of the Year » qui se poursuivra tout au long de 2027. Les horaires et les contenus restent ceux du studio : vérifiez l’écran de pré-téléchargement avant de libérer l’espace demandé.',
+    take: 'À RETENIR', takeText: 'Wuthering Waves version 4.0 sort le 22 décembre 2026 (UTC+8), avec la région de Sierra Buffalo, les résonateurs Anna et Lucielle, le Strider Mechsuit gratuit et le retour de la collaboration Cyberpunk: Edgerunners. La maintenance a lieu le 22 de 4 h à 11 h (UTC+8), soit à partir du 21 décembre en soirée en Europe, et le pré-téléchargement est ouvert depuis le 20 décembre.',
+    sourceName: 'KURO GAMES', source: 'Source officielle : KURO GAMES, « Wuthering Waves Update Content | Version 4.0 "Homebound, Into Twilight, Scars and All" Planned for Release on December 22nd (UTC+8) », et « Wuthering Waves Version 4.0 Update Maintenance Notice », publiés le 18 et le 14 décembre 2026 ; contenu, horaires et pré-téléchargement consultés le 21 décembre.',
+    sourceUrl: 'https://wutheringwaves.kurogames.com/en/main/news/detail/6015', sourceDate: '2026-12-18', sourceDetail: 'Consulter le billet officiel de la version 4.0',
+    image: 'https://hw-media-cdn-mingchao.kurogame.com/object/1797177600000/cua91v3573k50wut7o-1797249521383.jpg',
+    thumbnail: 'https://hw-media-cdn-mingchao.kurogame.com/object/1797177600000/cua91v3573k50wut7o-1797249521383.jpg',
+    fallbackImage: art('gaming-wuthering-waves'), imageAlt: 'Visuel officiel de Wuthering Waves pour la version 4.0.',
+    imageCredit: 'VISUEL OFFICIEL · KURO GAMES',
+    credit: 'Visuel repris de la note de maintenance officielle de Wuthering Waves du 14 décembre 2026. Aucune vidéo officielle dédiée à cette version n’est intégrée.',
+    readTime: '3 MIN DE LECTURE', sentiment: 'positive',
+    keywords: 'WUTHERING WAVES 4.0 HOMEBOUND INTO TWILIGHT SCARS AND ALL KURO GAMES SIERRA BUFFALO ANNA LUCIELLE STRIDER MECHSUIT 22 DÉCEMBRE 2026',
+  },
+  'raft-the-deep-expansion-2027': {
+    date: editionDate, category: 'GAMING · RAFT', title: 'RAFT',
+    accent: 'THE DEEP EN 2027.', cover: 'RAFT · THE DEEP',
+    dek: 'Redbeet Interactive annonce The Deep, la première extension de Raft, pour le début de 2027 : une cloche de plongée pour explorer des ruines englouties, des énigmes et de nouveaux biomes sous-marins.',
+    lead: 'L’annonce est publiée le 18 décembre sur le fil d’actualités Steam de Raft, signée par le studio Redbeet Interactive. Elle accompagne une bande-annonce de présentation diffusée sur la chaîne YouTube du jeu, sans donner de date exacte ni de prix.',
+    intro: 'Raft est un jeu de survie en mer développé par Redbeet Interactive et édité par Axolot Games, sorti de l’accès anticipé Steam le 20 juin 2022. The Deep est présenté comme la première extension du titre, après des années de mises à jour gratuites.',
+    h2: 'UNE CLOCHE POUR LE FOND DE L’EAU',
+    p1: 'La bande-annonce montre une cloche de plongée qui descend vers une cité engloutie, un aquarium géant et des créatures. Redbeet Interactive promet des récits à découvrir, des énigmes dangereuses et les ruines noyées d’un passé plein d’espoir. Le studio ne détaille pas encore comment ces profondeurs s’insèrent dans la boucle de construction et de survie sur le radeau.',
+    p2: 'L’annonce ne précise ni la date exacte, ni le prix, ni les plateformes de l’extension. Raft est disponible sur PC, PlayStation 5 et Xbox Series X|S, et la branche par défaut de Steam propose le cross-play avec les consoles depuis mars 2026. The Deep n’a pas encore de page boutique propre.',
+    quote: 'Let the diving bell submerse you and take you to waters filled with untold tales, perilous puzzles and the sunken ruins of a hopeful past.', quoteBy: 'REDBEET INTERACTIVE, ANNONCE « RAFT: THE DEEP - EXPANSION COMING EARLY 2027 », 18 DÉCEMBRE 2026',
+    h2b: 'UN PREMIER CONTENU MAJEUR DEPUIS 2022',
+    p3: 'The Deep est la première annonce d’extension de cette ampleur depuis la sortie de Raft. Le jeu a reçu la version 1.0 « The Final Chapter » le 20 juin 2022, puis une mise à jour 1.1 qui a généralisé le cross-play en mars 2026. Redbeet Interactive décrit une petite équipe qui a longtemps fait évoluer l’accès anticipé.',
+    p4: 'La bande-annonce est hébergée sur la chaîne YouTube officielle de Raft, sans upload distinct vérifié de notre côté. Aucun prix, aucune date et aucune liste de fonctionnalités n’a été publié au 21 décembre : retenez la fenêtre « début 2027 » et attendez les annonces suivantes du studio avant de planifier.',
+    take: 'À RETENIR', takeText: 'Redbeet Interactive annonce The Deep, la première extension de Raft, pour le début de 2027. Elle ajoute une cloche de plongée, des ruines englouties, des énigmes et de nouveaux biomes sous-marins. La date exacte, le prix et les plateformes ne sont pas encore annoncés ; la bande-annonce est consultable sur la chaîne officielle du jeu.',
+    sourceName: 'REDBEET INTERACTIVE', source: 'Source officielle : REDBEET INTERACTIVE, billet Steam « Raft: The Deep - Expansion Coming Early 2027 », publié le 18 décembre 2026 ; description, fenêtre de sortie et bande-annonce consultées le 21 décembre.',
+    sourceUrl: 'https://store.steampowered.com/news/app/648800/view/618845604788830830', sourceDate: '2026-12-18', sourceDetail: 'Consulter l’annonce Steam officielle',
+    image: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/648800/header.jpg?t=1727184011',
+    thumbnail: 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/648800/header.jpg?t=1727184011',
+    fallbackImage: art('gaming-raft-the-deep'), imageAlt: 'Visuel du jeu Raft repris de sa page Steam officielle ; aucun visuel dédié à The Deep n’a été publié.',
+    imageCredit: 'VISUEL OFFICIEL · REDBEET INTERACTIVE',
+    credit: 'Visuel de Raft repris de la page Steam officielle. Aucune vidéo officielle dédiée à The Deep n’est intégrée.',
+    readTime: '3 MIN DE LECTURE', sentiment: 'positive',
+    keywords: 'RAFT THE DEEP REDBEET INTERACTIVE AXOLOT GAMES EXTENSION 2027 CLOCHE DE PLONGÉE RUINES ENGLOUTIES 18 DÉCEMBRE 2026',
+  },
+  'cinema/untold-one-giant-upset-netflix-21-decembre': {
+    date: editionDate, category: 'CINÉMA · NETFLIX', title: 'ONE GIANT UPSET',
+    accent: 'NETFLIX LE 21.', cover: 'ONE GIANT UPSET · NETFLIX',
+    dek: 'Untold: One Giant Upset, le nouveau documentaire sportif de Netflix, revient sur la victoire des New York Giants contre les New England Patriots invaincus lors du Super Bowl XLII. Il est disponible depuis le 21 décembre.',
+    lead: 'Netflix Tudum confirme la date de première diffusion : le 21 décembre 2026. Le film de la série Untold suit la saison 2007 des Giants et leur parcours jusqu’au Super Bowl XLII, joué le 3 février 2008 à Glendale, en Arizona.',
+    intro: 'Le documentaire est produit et réalisé par Emily Leitner Cameron et Paul Camarata, en collaboration avec NFL Films, Skydance Sports Entertainment, SMAC Productions, Ten Til Productions et MakeMake. Il est classé TV-MA et dure 1 h 32 selon la plateforme.',
+    h2: 'LE MATCH QUI A TOUT RENVERSÉ',
+    p1: 'Les New York Giants, menés par Eli Manning, Michael Strahan et Tom Coughlin, étaient nettement défavorisés face aux New England Patriots de Tom Brady et Bill Belichick, restés invaincus pendant toute la saison. Ils l’emportent à la dernière seconde et mettent fin au parcours parfait des Patriots, dans un stade universitaire de Phoenix devenu depuis le State Farm Stadium.',
+    p2: 'Le récit réunit des joueurs et des entraîneurs des deux équipes : Michael Strahan, Eli Manning, Shaun O’Hara, Justin Tuck, David Tyree, Sam Madison, Antonio Pierce et Plaxico Burress côté Giants, Tom Coughlin et Steve Spagnuolo comme entraîneurs, et Tom Brady côté Patriots. Le film raconte le match sous plusieurs angles, des deux côtés du terrain.',
+    quote: 'From an undefeated record to the helmet catch, One Giant Upset details the drama of Super Bowl XLII.', quoteBy: 'NETFLIX TUDUM, « GIANTS’ HISTORIC SUPER BOWL WIN OVER THE PATRIOTS SCORES UNTOLD DOCUMENTARY », 3 DÉCEMBRE 2026',
+    h2b: 'UNE SÉRIE QUI DURE',
+    p3: 'Untold est une série de documentaires sportifs qui a déjà couvert l’assassinat de Steve McNair ou la bagarre « Malice at the Palace » en 2004. One Giant Upset fait suite à Untold: Wide Deceiver, annoncé récemment et consacré à l’affaire Daejon Love, qui se faisait passer pour un joueur des 49ers de San Francisco pour escroquer des femmes.',
+    p4: 'La disponibilité et les langues varient selon le pays. Netflix indique aussi que les NFL Honors seront diffusés dans le monde le 13 février, la veille du Super Bowl LXI à Los Angeles. Aucun extrait vidéo officiel n’a été vérifié sur une chaîne YouTube officielle : le film reste à regarder sur la plateforme.',
+    take: 'À RETENIR', takeText: 'Untold: One Giant Upset, documentaire de la série Netflix Untold, est disponible depuis le 21 décembre 2026. Il revient sur la victoire des New York Giants contre les New England Patriots invaincus lors du Super Bowl XLII, avec Eli Manning, Michael Strahan et Tom Brady. Le film dure 1 h 32, est classé TV-MA, et est réalisé par Emily Leitner Cameron et Paul Camarata.',
+    sourceName: 'NETFLIX TUDUM', source: 'Source officielle : NETFLIX TUDUM, Michael Ehrlich, « Giants’ Historic Super Bowl Win Over the Patriots Scores Untold Documentary », publié le 3 décembre 2026 ; date de première diffusion, casting et durée vérifiés le 21 décembre.',
+    sourceUrl: 'https://www.netflix.com/tudum/articles/giants-patriots-super-bowl-untold', sourceDate: '2026-12-03', sourceDetail: 'Lire la page officielle Netflix Tudum',
+    image: 'https://dnm.nflximg.net/api/v6/s0XAg4q_jvYbSSbLvySyUsliNSg/AAAAQZ68Jckkb_9FdJVAE_CArxISEf9qXGn-WnmPdxDD4WG9EC7HcH4-Sd-xMOVScBk7jK7CjGw-y4FuVsXZdBGTPV35bD-wqkAleD8Q7OAXhY9npuOPV72RCJaSUkwSwMuKK8sNOEH5LFjnH1lJtq_uYaGT9Go.jpg?r=a2a',
+    thumbnail: 'https://dnm.nflximg.net/api/v6/s0XAg4q_jvYbSSbLvySyUsliNSg/AAAAQZ68Jckkb_9FdJVAE_CArxISEf9qXGn-WnmPdxDD4WG9EC7HcH4-Sd-xMOVScBk7jK7CjGw-y4FuVsXZdBGTPV35bD-wqkAleD8Q7OAXhY9npuOPV72RCJaSUkwSwMuKK8sNOEH5LFjnH1lJtq_uYaGT9Go.jpg?r=a2a',
+    fallbackImage: art('cinema-untold-one-giant-upset'), imageAlt: 'Image de presse Netflix pour Untold: One Giant Upset.',
+    imageCredit: 'VISUEL OFFICIEL · NETFLIX',
+    credit: 'Image de presse du documentaire fournie par Netflix Tudum. Aucune vidéo officielle n’est intégrée.',
+    readTime: '3 MIN DE LECTURE', sentiment: 'positive',
+    keywords: 'UNTOLD ONE GIANT UPSET NETFLIX SUPER BOWL XLII GIANTS PATRIOTS ELI MANNING TOM BRADY 21 DÉCEMBRE 2026',
+  },
+  'tech/anthropic-blocage-pretraining-ia-18-decembre': {
+    date: editionDate, category: 'TECH · ANTHROPIC', title: 'ANTHROPIC',
+    accent: 'IA : RECHERCHE BLOQUÉE.', cover: 'ANTHROPIC · GARDE-FOUS IA',
+    dek: 'Anthropic annonce qu’à partir du prochain Opus, Claude refusera les demandes portant sur le pré-entraînement des grands modèles, et ralentit depuis Fable 5.2 ses progrès dans la recherche en IA.',
+    lead: 'Le billet est signé Sam McCandlish, cofondateur et responsable de la montée en puissance, et publié le 18 décembre 2026. Anthropic parle de « multiplicateurs de calcul », des algorithmes qui obtiennent autant de capacités avec moins de puces.',
+    intro: 'L’entreprise distingue deux mesures : des blocages visibles sur les demandes, et des changements d’entraînement qui limitent ce que le modèle sait, sans viser son comportement. Le code et le machine learning sur des modèles non linguistiques ne sont pas concernés.',
+    h2: 'CE QUI SERA BLOQUÉ',
+    p1: 'À partir du prochain Opus, Claude bloquera les travaux sur les données de pré-entraînement, les tokenizers, les architectures de modèles, les optimiseurs et le passage à l’échelle, quelle que soit la taille du modèle. Le blocage sera visible : dans les applications, la demande tombe automatiquement sur un modèle Claude antérieur, et les développeurs API peuvent s’y inscrire.',
+    p2: 'La plupart des travaux d’apprentissage par renforcement et de noyaux ne sont pas bloqués dans un premier temps, mais Anthropic prévoit d’ajouter d’autres blocages dans de futurs modèles. La mesure vaut pour tous les utilisateurs par défaut, car l’entreprise ne peut pas toujours identifier qui est derrière une demande et que les découvertes se répandent vite.',
+    quote: 'I don’t want Claude to help build dangerous models without safeguards, or to feed an intelligence explosion that humans can’t control.', quoteBy: 'SAM MCCANDLISH, « EXPANDING OUR SAFEGUARDS ON AI RESEARCH », ANTHROPIC, 18 DÉCEMBRE 2026',
+    h2b: 'DES MODÈLES PUBLIÉS, DES MODÈLES INTERNES',
+    p3: 'Anthropic précise que ses modèles de recherche internes ne portent pas ces limites : l’entreprise dit pouvoir garder une découverte, tester les modèles construits avec elle et ralentir si nécessaire. Elle a repoussé sa prochaine grande session de pré-entraînement d’au moins six semaines et teste un délai de quatorze jours avant d’utiliser ses nouveaux modèles sur des travaux de capacités.',
+    p4: 'L’entreprise affirme que Fable 5.2 reste au moins aussi honnête qu’une version non modifiée et dans la marge d’erreur sur les hallucinations, le code général et le machine learning traditionnel. Elle préférerait que ces règles soient imposées par la loi à tous les développeurs, avec des délais de soixante à quatre-vingt-dix jours.',
+    take: 'À RETENIR', takeText: 'Anthropic annonce le 18 décembre 2026 qu’à partir du prochain Opus, Claude bloquera les recherches sur le pré-entraînement des grands modèles (données, tokenizers, architectures, optimiseurs, passage à l’échelle), avec repli visible vers un modèle antérieur. Depuis Fable 5.2, l’entraînement des modèles publics est aussi ajusté pour ralentir ces progrès. Le code et les modèles non linguistiques ne sont pas visés.',
+    sourceName: 'ANTHROPIC', source: 'Source officielle : ANTHROPIC, Sam McCandlish, « Expanding our safeguards on AI research », publié le 18 décembre 2026 ; mesures, replis et évaluations internes consultés le 21 décembre.',
+    sourceUrl: 'https://www.anthropic.com/news/expanding-safeguards-ai-research', sourceDate: '2026-12-18', sourceDetail: 'Lire l’annonce officielle d’Anthropic',
+    image: 'https://assets.claude.com/52556007ea87e96dcefad45982e60bb9b8af69e3.jpg?rect=0%2C0%2C1200%2C630&w=1200&h=630&fit=crop',
+    thumbnail: 'https://assets.claude.com/52556007ea87e96dcefad45982e60bb9b8af69e3.jpg?rect=0%2C0%2C1200%2C630&w=1200&h=630&fit=crop',
+    fallbackImage: art('tech-anthropic-safeguards'), imageAlt: 'Visuel de l’annonce Anthropic « Expanding our safeguards on AI research ».',
+    imageCredit: 'VISUEL OFFICIEL · ANTHROPIC',
+    credit: 'Visuel repris de l’annonce officielle Anthropic du 18 décembre 2026. Aucune vidéo officielle n’est intégrée.',
+    readTime: '3 MIN DE LECTURE', sentiment: 'mixed',
+    keywords: 'ANTHROPIC CLAUDE GARDE-FOUS IA PRÉ-ENTRAÎNEMENT OPUS FABLE 5.2 RECHERCHE BLOQUÉE 18 DÉCEMBRE 2026',
+  },
+};
+
+export const dailyNewsListing = Object.entries(dailyStories).map(([key, story]) => ({
+  to: `/news/${key}`, image: story.thumbnail, poster: story.thumbnail,
+  fallbackImage: story.fallbackImage, alt: story.imageAlt,
+  imageCredit: story.imageCredit, badge: story.category,
+  kicker: `${story.date} · ${story.sourceName}`,
+  title: `${story.title} ${story.accent}`, excerpt: story.dek,
+  read: 'LIRE L’ARTICLE', sentiment: story.sentiment, keywords: story.keywords,
+}));
+export const gamingNews = dailyNewsListing.filter((story) =>
+  !story.to.startsWith('/news/cinema/') && !story.to.startsWith('/news/tech/'));
+export const dailySeoEntries = Object.fromEntries(Object.entries(dailyStories).map(([key, story]) => [
+  `/news/${key}`, {
+    title: `${story.title} ${story.accent} — Let’s Play`, description: story.dek,
+    image: story.thumbnail, type: 'article', published: editionIsoDate,
+    section: key.startsWith('cinema/') ? 'Actualités cinéma' : key.startsWith('tech/') ? 'Actualités tech' : 'Actualités gaming',
+  },
+]));

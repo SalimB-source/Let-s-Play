@@ -4,6 +4,36 @@ Les sources et exports Instagram conservés sont regroupés dans
 `assets/social/instagram/`. Les rendus quotidiens restent dans `visuels/social/`
 (ignoré par Git). Voir le [guide de rangement](../../assets/README.md).
 
+## Édition du 21.12.2026 — quatre actus
+
+Scripts datés de la journée : `make_social_3_actus_1221.py` et
+`make_social_actu_slides_1221.py`, plus `make_bands_1221.py` qui dessine les
+quatre bandeaux sans texte des fonds sociaux (1600 × 900) :
+
+- `band-1221-wuthering` — crête de Buffalo, dunes de Sierra, météores violets ;
+- `band-1221-raft` — cloche de plongée, rayons sous-marins, colonnes englouties ;
+- `band-1221-untold` — gradins, pelouse, projecteurs d'un Super Bowl XLII ;
+- `band-1221-anthropic` — courbe de graphe verrouillée, jetons de données.
+
+Aucun visuel d'éditeur n'est utilisable pour ces quatre sujets (version 4.0 de
+Wuthering Waves, extension The Deep, documentaire Untold: One Giant Upset,
+blocage pré-entraînement d'Anthropic) : les bandeaux sont des illustrations
+éditoriales originales, sans titre incrusté — le texte vient du script social.
+
+Le récapitulatif produit `2026-12-21-quatre-actus-{fr,en,ar}.png` — Wuthering
+Waves 4.0 · Raft The Deep · Untold: One Giant Upset · Anthropic pré-entraînement.
+Quatre blocs de 176 px, écart de 8 px, comme le 20.12.
+
+Les slides — `2026-12-21-slide-1-gaming`, `-2-gaming2`, `-3-cinema`,
+`-4-tech` — reprennent les faits de `src/news/daily/2026-12-21.js` et de ses
+traductions. En arabe, les énumérations restent en `A · B · C`.
+
+```bash
+.venv-visuels/bin/python scripts/visuels/make_bands_1221.py
+.venv-visuels/bin/python scripts/visuels/make_social_3_actus_1221.py
+.venv-visuels/bin/python scripts/visuels/make_social_actu_slides_1221.py
+```
+
 ## Édition du 20.12.2026 — quatre actus
 
 Scripts datés de la journée : `make_social_3_actus_1220.py` et

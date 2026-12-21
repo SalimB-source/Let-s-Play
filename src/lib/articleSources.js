@@ -128,6 +128,11 @@ const officialDomains = [
   // poids et le moteur muse-inference cités en source. Billet technique, pas un
   // média tiers.
   'research.meta.ai',
+  // 21 décembre 2026 : le site officiel de Wuthering Waves (Kuro Games) porte
+  // les notes de version et de maintenance, éditées par le studio — page produit
+  // et actualités, sans contenu utilisateur. Le billet de politique d'Anthropic
+  // est déjà couvert par « anthropic.com ».
+  'wutheringwaves.kurogames.com',
 ];
 
 export function officialSourceUrl(value) {
@@ -157,6 +162,10 @@ export function officialSourceUrl(value) {
     if (url.href === 'https://store.steampowered.com/news/app/593110/view/685272339021037992') return url.href;
     // Moonjump’s official Steam listing, checked for the 16 December edition.
     if (url.href === 'https://store.steampowered.com/app/3091040/') return url.href;
+    // Redbeet Interactive’s own Raft news post announcing The Deep, checked for
+    // the 21 December 2026 edition — page exacte du hub Steam du jeu, jamais la
+    // plateforme entière.
+    if (url.href === 'https://store.steampowered.com/news/app/648800/view/618845604788830830') return url.href;
     // Official Dune film site, exact publisher-controlled release calendar.
     if (url.href === 'https://www.dunemovie.com/') return url.href;
     if (url.href === 'https://www.facebook.com/photo/?fbid=1787284180064227&set=pb.100063479863011.-2207520000') return url.href;
