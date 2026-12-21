@@ -54,6 +54,10 @@ test('chaque autre plateau reçoit une animation appropriée, sans doubler le Ja
   assert.equal(RPG_DECORS_ANIMES['ruines-de-tipaza'].soleil, true, 'lumière solaire animée sur Tipaza');
   assert.equal(RPG_DECORS_ANIMES['ruines-de-tipaza'].eau, undefined, 'aucun bandeau d’eau animé ne recouvre le bas du plateau');
   assert.deepEqual(RPG_DECORS_ANIMES['palais-du-pharaon'].foyers, [[112, 668], [1088, 668]], 'les flammes sont alignées sur les deux braseros du SVG');
+  assert.equal(RPG_DECORS_ANIMES['palais-du-pharaon'].eau.length, 4, 'quatre bassins latéraux autour de la zone de jeu');
+  assert.match(readFileSync(new URL('../public/plateau-palais-du-pharaon-2d-v1.svg', import.meta.url), 'utf8'), /id="bassins-eau"/);
+  assert.match(decorCss, /rpg-pharaon-reflets 7s linear infinite/);
+  assert.match(decorCss, /rpg-pharaon-courant 11s linear infinite/);
   assert.equal(RPG_DECORS_ANIMES['cercle-des-corbeaux'].foyers, undefined, 'son brasero reste éteint');
   const decorCss = readFileSync(new URL('../src/games/rpg-decor-anime.css', import.meta.url), 'utf8');
   assert.match(decorCss, /rpg-decor-anime--soleil::before/);
@@ -63,9 +67,14 @@ test('chaque autre plateau reçoit une animation appropriée, sans doubler le Ja
   assert.match(decorCss, /rpg-tipaza-soleil 100s linear infinite/);
   assert.match(decorCss, /rpg-tipaza-ombres 100s linear infinite/);
   for (const [id, decor] of Object.entries(RPG_DECORS_ANIMES)) {
-    for (const [x, y, w, h] of decor.eau ?? []) {
-      assert.ok(x >= 0 && y >= 0 && x + w <= 1200 && y + h <= 800, id);
-      assert.ok(y + h <= 80 || y >= 720, 'ne jamais déformer le centre ni le pont');
+    if (id === 'palais-du-pharaon') {
+      assert.equal(decor.eau.length, 4);
+      assert.ok(decor.eau.every(path => path.startsWith('M') && path.includes('Q')));
+    } else {
+      for (const [x, y, w, h] of decor.eau ?? []) {
+        assert.ok(x >= 0 && y >= 0 && x + w <= 1200 && y + h <= 800, id);
+        assert.ok(y + h <= 80 || y >= 720, 'ne jamais déformer le centre ni le pont');
+      }
     }
   }
 });
