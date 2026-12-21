@@ -12,7 +12,8 @@ import { tablePlaqueFile, tableSceneTheme } from './rpgTableSceneThemes.js';
  * Three.js n'est téléchargé qu'à l'ouverture d'un duel avec le décor activé.
  */
 export default function RpgTableScene3D({ plateau, enabled = true, paused = false, cote = 'entier' }) {
-  const peintureFixe = Boolean(tableSceneTheme(plateau.id).peintureFixe);
+  const { peintureFixe: fixe, terrainModele = null } = tableSceneTheme(plateau.id);
+  const peintureFixe = Boolean(fixe);
   const hostRef = useRef(null);
   const canvasRef = useRef(null);
   const sceneRef = useRef(null);
@@ -45,6 +46,7 @@ export default function RpgTableScene3D({ plateau, enabled = true, paused = fals
           plateauId: plateau.id,
           // La plaque « vide » quand le plateau pose des objets 3D ; sinon la peinture.
           imageUrl: `${import.meta.env.BASE_URL}${tablePlaqueFile(plateau)}`,
+          terrainUrl: terrainModele ? `${import.meta.env.BASE_URL}${terrainModele.fichier}` : null,
           coarse: window.matchMedia?.('(pointer: coarse)')?.matches ?? false,
           onReady: () => { if (!disposed) { setReady(true); setDiagnostic(''); } },
           onUnavailable: (error) => {

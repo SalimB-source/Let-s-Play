@@ -205,10 +205,20 @@ const TABLE_SCENE_THEMES = {
     particles: motes({ count: 58, color: '#fff3cf', size: 0.028, opacity: 0.5, vx: 0.07, vy: 0.05, sway: 0.08, swayHz: 0.18, z: 0.7, zSpread: 0.5 }),
     overlay: { kind: 'ombre', color: '#c08a4a', opacity: 0.1, speed: 0.006, scale: 2.6 },
   }),
-  // Peinture choisie : aucune caméra, poussière ou ombre mobile sur les pierres.
-  // Seuls les canaux et les braseros sont animés par le calque SVG localisé.
+  // Le Palais du Pharaon en relief : la peinture choisie est posée sur un
+  // terrain modelé (dallage, socles et sphinx, braseros, marches, canaux en
+  // creux). La caméra reste fixe, sans poussière ni voile mobile ; seuls les
+  // deux braseros éclairent les pierres d'une lumière stable, et l'eau et les
+  // flammes restent les seules zones animées (calque SVG localisé).
   'palais-du-pharaon': theme({
-    peintureFixe: true, relief: 0, roughness: 1,
+    ambient: '#ffffff', key: '#fff1dc', keyIntensity: 0.42, ambientIntensity: 0.6,
+    keyDirection: [-0.45, 0.7, 1], relief: 0.35, roughness: 0.95,
+    cameraFixe: true,
+    terrainModele: Object.freeze({ fichier: 'plateau-palais-du-pharaon-relief.png', bas: -0.03443, haut: 0.14599 }),
+    lights: [
+      light({ color: '#ffb35e', intensity: 0.9, distance: 2.2, x: -0.63, y: 0, z: 0.9 }),
+      light({ color: '#ffb35e', intensity: 0.9, distance: 2.2, x: 0.62, y: 0, z: 0.9 }),
+    ],
     particles: null, overlay: null,
   }),
   // Le Navire Pirate : grand air marin et soleil éclatant sur le pont supérieur
