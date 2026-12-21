@@ -13,7 +13,17 @@ export const RPG_DECORS_ANIMES = {
   'ruines-de-tipaza': { type: 'mer', soleil: true },
   // Les foyers suivent les deux braseros peints en bas du SVG (viewBox 1200×750),
   // reportés dans le repère commun 1200×800 du calque animé.
-  'palais-du-pharaon': { type: 'flammes', foyers: [[112, 668], [1088, 668]] },
+  'palais-du-pharaon': {
+    type: 'flammes',
+    foyers: [[112, 668], [1088, 668]],
+    // Quatre bassins latéraux, alignés sur le décor peint en vue de dessus.
+    eau: [
+      'M48 115 Q78 88 113 105 Q143 124 133 170 L128 228 Q121 260 83 254 Q48 248 48 211Z',
+      'M1152 115 Q1122 88 1087 105 Q1057 124 1067 170 L1072 228 Q1079 260 1117 254 Q1152 248 1152 211Z',
+      'M48 470 Q78 443 113 460 Q143 479 133 525 L128 583 Q121 615 83 609 Q48 603 48 566Z',
+      'M1152 470 Q1122 443 1087 460 Q1057 479 1067 525 L1072 583 Q1079 615 1117 609 Q1152 603 1152 566Z',
+    ],
+  },
   'navire-pirate': { type: 'mer', eau: [[0, 0, 1200, 65], [0, 743, 1200, 57]] },
   'cercle-des-corbeaux': { type: 'neige', couleur: '#b7c5ee' },
   'sablier-renverse': { type: 'sables-magiques' },
