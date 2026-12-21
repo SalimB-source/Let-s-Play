@@ -53,5 +53,5 @@ test('les réserves de chaque camp occupent la bande de leur camp', () => {
 });
 
 test('la main commence après la colonne des identités et finit avant les actions', () => {
-  assert.match(regle('> .rpg-hand-dock'), /inset: auto calc\([^;]*--pay-actions[^;]*0 calc\([^;]*--pay-identite/);
+  assert.match(regle('> .rpg-hand-dock'), /inset: auto calc\([^;]*--pay-actions[^;]*0\s+calc\([^;]*--pay-identite/);
 });

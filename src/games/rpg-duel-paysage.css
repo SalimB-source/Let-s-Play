@@ -28,7 +28,7 @@
 
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] {
     /* Les bords sûrs : encoche à gauche ou à droite, barre de gestes en bas. */
-    --pay-gauche: max(8px, env(safe-area-inset-left, 0px));
+    --pay-bord: max(8px, env(safe-area-inset-left, 0px));
     --pay-droite: max(8px, env(safe-area-inset-right, 0px));
     --pay-haut: max(8px, env(safe-area-inset-top, 0px));
     --pay-bas: max(6px, env(safe-area-inset-bottom, 0px));
@@ -48,7 +48,11 @@
        colonnes (quatre places et les réserves) entre les deux latérales. */
     --pay-carte: min(
       calc((var(--pay-bande) - var(--pay-rangs)) / 2.5),
-      calc((100vw - var(--pay-gauche) - var(--pay-droite) - var(--pay-identite) - var(--pay-actions) - 56px) / 5));
+      calc((100vw - var(--pay-bord) - var(--pay-droite) - var(--pay-identite) - var(--pay-actions) - 56px) / 5));
+    /* Le vide de part et d'autre des quatre places : les identités et les
+       réserves s'avancent d'autant, contre le champ, dont l'axe ne bouge pas. */
+    --pay-avance: max(0px, calc((100vw - var(--pay-bord) - var(--pay-droite) - var(--pay-identite) - var(--pay-actions) - 5 * var(--pay-carte) - 72px) / 2));
+    --pay-gauche: calc(var(--pay-bord) + var(--pay-avance));
     --rpg-field-card: var(--pay-carte);
     --rpg-field-min: var(--pay-carte);
     --rpg-avatar-height: 64px;
@@ -69,7 +73,7 @@
     position: absolute;
     grid-area: auto;
     left: calc(var(--pay-gauche) + var(--pay-identite) + var(--pay-carte) + 16px);
-    right: calc(var(--pay-droite) + var(--pay-actions) + 8px);
+    right: calc(var(--pay-droite) + var(--pay-actions) + var(--pay-avance) + 8px);
     bottom: auto;
     width: auto;
     max-width: none;
@@ -178,7 +182,7 @@
     top: -14px;
     right: auto;
     bottom: auto;
-    left: calc(50% + (var(--pay-gauche) + var(--pay-identite) + var(--pay-carte) - var(--pay-droite) - var(--pay-actions)) / 2 + 4px);
+    left: calc(50% + (var(--pay-gauche) + var(--pay-identite) + var(--pay-carte) - var(--pay-droite) - var(--pay-actions) - var(--pay-avance)) / 2 + 4px);
     transform: translateX(-50%);
   }
 
@@ -186,7 +190,9 @@
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-hand-dock {
     position: absolute;
     grid-area: auto;
-    inset: auto calc(var(--pay-droite) + var(--pay-actions) + 4px) 0 calc(var(--pay-gauche) + var(--pay-identite) + var(--pay-carte) + 12px);
+    /* Même axe que le champ ; elle s'étend sous les réserves, pas plus loin. */
+    inset: auto calc(var(--pay-droite) + var(--pay-actions) + max(4px, var(--pay-avance) - var(--pay-carte) - 4px)) 0
+      calc(var(--pay-gauche) + var(--pay-identite) + max(4px, var(--pay-carte) + 12px - var(--pay-avance)));
     width: auto;
     height: var(--rpg-touch-hand);
     min-height: 0;
