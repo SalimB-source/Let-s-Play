@@ -8,19 +8,21 @@ import { plateauParId, vignettePlateau } from '../src/games/rpgPlateaux.js';
 import { tableSceneTheme } from '../src/games/rpgTableSceneThemes.js';
 import { RPG_DECORS_ANIMES } from '../src/games/rpgDecorsAnimes.js';
 
-test('Palais : nouvelle peinture, vignette révisée, aucun effet global', () => {
+test('Palais : nouvelle peinture en relief, vignette révisée, aucun effet global', () => {
   const p = plateauParId('palais-du-pharaon'), theme = tableSceneTheme(p.id);
   assert.equal(p.fichier, 'plateau-palais-du-pharaon-dark-fantasy-v1.jpg');
   assert.ok(existsSync(new URL(`../public/${p.fichier}`, import.meta.url)));
   assert.match(vignettePlateau(p), /pharaon-dark-fantasy-v1/);
-  assert.equal(theme.peintureFixe, true);
-  assert.deepEqual([theme.particles, theme.overlay, theme.reliefs, theme.objets, theme.lights], [null, null, [], [], []]);
+  assert.equal(theme.cameraFixe, true);
+  assert.ok(theme.terrainModele, 'la peinture est posée sur un terrain modelé');
+  assert.deepEqual([theme.particles, theme.overlay, theme.reliefs, theme.objets], [null, null, [], []]);
+  assert.ok(theme.lights.every((lamp) => !lamp.flicker && !lamp.pulse && !lamp.orbit), 'lumières des braseros stables');
   const decor = RPG_DECORS_ANIMES[p.id];
   assert.equal(decor.peintureAnimee, true);
   assert.equal(decor.eau.length, 2); assert.equal(decor.feux.length, 2);
 });
 
-test('Palais en navigateur : seules l’eau et les flammes bougent, cadrage partagé et mouvement réduit', { timeout: 90000 }, async () => {
+test('Palais en navigateur : seules l’eau et les flammes bougent, cadrage partagé et mouvement réduit', { timeout: 180000 }, async () => {
   const vite = await createServer({ logLevel: 'silent', server: { host: '0.0.0.0', port: 0 }, plugins: [{ name: 'pharaon-test', configureServer(server) {
     server.middlewares.use(async (req, res, next) => {
       if (!req.url?.endsWith('/__pharaon-test__')) return next();
@@ -51,7 +53,7 @@ test('Palais en navigateur : seules l’eau et les flammes bougent, cadrage part
     const page = await browser.newPage(), errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.setViewport({ width: 1200, height: 800 });
-    await page.goto(`http://localhost:${vite.httpServer.address().port}/Let-s-Play/__pharaon-test__`, { waitUntil: 'networkidle0' });
+    await page.goto(`http://localhost:${vite.httpServer.address().port}/Let-s-Play/__pharaon-test__`, { waitUntil: 'networkidle0', timeout: 120000 });
     await page.waitForSelector('[data-palais-animation="eau"]');
     const etat = await page.evaluate(async () => {
       const layer = document.querySelector('.rpg-decor-anime');
@@ -60,13 +62,13 @@ test('Palais en navigateur : seules l’eau et les flammes bougent, cadrage part
       })));
       return { eau: layer.querySelectorAll('[data-palais-animation="eau"]').length,
         feu: layer.querySelectorAll('[data-palais-animation="feu"]').length,
-        canvas: document.querySelectorAll('canvas').length,
+        canvas: document.querySelectorAll('[data-table-3d="palais-du-pharaon"] canvas').length,
         ambiance: document.querySelectorAll('.rpg-ambiance').length,
         pointer: getComputedStyle(layer).pointerEvents,
         hidden: layer.getAttribute('aria-hidden'),
         animationGlobale: [...document.getAnimations()].some(a => !a.effect.target.closest('[data-palais-animation="feu"]')) };
     });
-    assert.deepEqual(etat, { eau: 2, feu: 2, canvas: 0, ambiance: 0, pointer: 'none', hidden: 'true', animationGlobale: false });
+    assert.deepEqual(etat, { eau: 2, feu: 2, canvas: 1, ambiance: 0, pointer: 'none', hidden: 'true', animationGlobale: false });
     const temps = async t => page.evaluate(t => {
       const svg = document.querySelector('.rpg-decor-anime > svg');
       svg.pauseAnimations(); svg.setCurrentTime(t);

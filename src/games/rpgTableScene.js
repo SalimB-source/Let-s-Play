@@ -688,6 +688,54 @@ export function buildVikingTerrainGeometry(width, height, heightMap = null) {
 }
 
 /**
+ * Relief modelé d'un plateau à partir de sa carte de hauteurs (niveaux de gris,
+ * même cadrage que la peinture). `bas`/`haut` sont les hauteurs extrêmes en
+ * fraction de la largeur de l'image : le relief suit donc le cadrage « cover ».
+ * Avec `cameraZ` (caméra fixe à la verticale), chaque sommet est ramené vers
+ * l'axe de la caméra de sorte que sa projection tombe exactement sur le pixel
+ * peint : la peinture reste calée sur le fond CSS et sur les calques animés,
+ * et le relief ne se lit que par la lumière et les ombres.
+ */
+export function buildModeledTerrainGeometry(width, height, heightMap, cover, { bas = 0, haut = 0 } = {}, cameraZ = 0) {
+  const segmentsX = 240, segmentsY = 160;
+  const geometry = new THREE.PlaneGeometry(width, height, segmentsX, segmentsY);
+  const positions = geometry.attributes.position;
+  const imageWidth = width / (cover?.repeatX || 1);
+  const sample = (u, v) => {
+    if (!heightMap?.data || !heightMap.width || !heightMap.height) return 0;
+    const fx = Math.min(1, Math.max(0, u)) * (heightMap.width - 1);
+    const fy = (1 - Math.min(1, Math.max(0, v))) * (heightMap.height - 1);
+    const x0 = Math.floor(fx), y0 = Math.floor(fy);
+    const x1 = Math.min(heightMap.width - 1, x0 + 1), y1 = Math.min(heightMap.height - 1, y0 + 1);
+    const tx = fx - x0, ty = fy - y0;
+    const at = (x, y) => heightMap.data[(y * heightMap.width + x) * 4] / 255;
+    return (at(x0, y0) * (1 - tx) + at(x1, y0) * tx) * (1 - ty) + (at(x0, y1) * (1 - tx) + at(x1, y1) * tx) * ty;
+  };
+  for (let i = 0; i < positions.count; i += 1) {
+    const x = positions.getX(i), y = positions.getY(i);
+    const u = (cover?.offsetX ?? 0) + (x / width + 0.5) * (cover?.repeatX ?? 1);
+    const v = (cover?.offsetY ?? 0) + (y / height + 0.5) * (cover?.repeatY ?? 1);
+    const level = bas + sample(u, v) * (haut - bas);
+    const z = rimHeight(x, y, width, height) + level * imageWidth;
+    const parallax = cameraZ > 0 ? (cameraZ - z) / cameraZ : 1;
+    positions.setXYZ(i, x * parallax, y * parallax, z);
+  }
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
+/** Les pixels d'une carte de hauteurs chargée (canal rouge lu). */
+function readHeightMap(image) {
+  const canvas = document.createElement('canvas');
+  canvas.width = image.naturalWidth || image.width;
+  canvas.height = image.naturalHeight || image.height;
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  context.drawImage(image, 0, 0);
+  return { data: context.getImageData(0, 0, canvas.width, canvas.height).data, width: canvas.width, height: canvas.height };
+}
+
+/**
  * Terrain autonome des Abysses. Aucune image n'est projetée sur cette surface :
  * le centre reste une cuvette de jeu stable, tandis que les bordures forment
  * des falaises, des récifs et des crêtes rocheuses en volume.
@@ -1016,8 +1064,15 @@ function disposeAbyssFormations(group) {
  * écouteurs, RAF, géométries, textures, matériaux ET contexte WebGL.
  * Un contexte perdu ou une peinture absente rendent aussitôt la main au fond CSS. Les Abysses ne chargent aucune peinture dans leur scène 3D.
  */
-export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = false, onReady = () => {}, onUnavailable = () => {} }) {
+export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl = null, coarse = false, onReady = () => {}, onUnavailable = () => {} }) {
   const theme = tableSceneTheme(plateauId);
+  // Plateau modelé : une carte de hauteurs donne au plan son vrai volume.
+  const hasModeledTerrain = Boolean(theme.terrainModele && terrainUrl);
+  // Rien ne bouge (caméra fixe, ni poussière, ni voile, ni lampe vacillante) :
+  // une seule image suffit, sans boucle d'animation qui chaufferait l'appareil.
+  const stillScene = Boolean(theme.cameraFixe) && !theme.particles && !theme.overlay && !theme.sunOrbit
+    && theme.lights.every((lamp) => !lamp.flicker && !lamp.pulse && !lamp.orbit);
+  let modeledHeightMap = null;
   const hasTerrainRelief = plateauId === 'abysses-phosphorescentes';
   const hasVikingTerrain = plateauId === 'village-viking';
   const hasTipazaPaving = plateauId === 'ruines-de-tipaza';
@@ -1097,6 +1152,8 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
 
   const placeCamera = (t) => {
     const position = tableCameraPosition(t, calm);
+    // Plateau à caméra fixe : aucune respiration, la peinture reste immobile.
+    if (theme.cameraFixe) Object.assign(position, tableCameraPosition(0, true));
     camera.position.set(position.x, position.y + (theme.cameraTilt ?? 0), position.z);
     camera.lookAt(0, 0, 0);
   };
@@ -1188,9 +1245,13 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     camera.aspect = size.aspect;
     camera.updateProjectionMatrix();
 
-    const height = visibleHeight() * OVERSCAN, width = height * size.aspect;
+    // Caméra fixe : pas de marge de respiration, la peinture 3D se cale pile
+    // sur le fond CSS et sur les calques animés qui le recouvrent.
+    const height = visibleHeight() * (theme.cameraFixe ? 1 : OVERSCAN), width = height * size.aspect;
     table.geometry.dispose();
-    table.geometry = hasTerrainRelief ? buildAbyssTerrainGeometry(width, height)
+    table.geometry = hasModeledTerrain
+      ? buildModeledTerrainGeometry(width, height, modeledHeightMap, coverTransform(size.aspect, imageAspect, theme.paintZoom), theme.terrainModele, theme.cameraFixe ? CAMERA_Z : 0)
+      : hasTerrainRelief ? buildAbyssTerrainGeometry(width, height)
       : hasVikingTerrain ? buildVikingTerrainGeometry(width, height, terrainHeightMap)
         : hasTipazaPaving ? buildTipazaPavingGeometry(width, height)
           : buildTableGeometry(width, height);
@@ -1219,7 +1280,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     }
     const cover = coverTransform(size.aspect, imageAspect, theme.paintZoom);
     plane = { width, height, cover };
-    key.castShadow = current.shadows && (theme.objets.length > 0 || (theme.reliefs?.length ?? 0) > 0 || hasTerrainRelief || hasVikingTerrain || hasTipazaPaving);
+    key.castShadow = current.shadows && (theme.objets.length > 0 || (theme.reliefs?.length ?? 0) > 0 || hasTerrainRelief || hasVikingTerrain || hasTipazaPaving || hasModeledTerrain);
     if (key.castShadow) {
       const shadow = key.shadow;
       if (shadow.mapSize.x !== current.shadowSize) { shadow.mapSize.set(current.shadowSize, current.shadowSize); shadow.map?.dispose(); shadow.map = null; }
@@ -1271,11 +1332,11 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
   };
   const resume = () => {
     stop();
-    canvas.dataset.motion = calm ? 'still' : paused ? 'paused' : 'animated';
+    canvas.dataset.motion = calm || stillScene ? 'still' : paused ? 'paused' : 'animated';
     if (disposed || failed || !renderer || document.hidden) return;
-    if (calm) elapsed = 3;
+    if (calm || stillScene) elapsed = 3;
     render();
-    if (!disposed && !failed && !calm && !paused) raf = window.requestAnimationFrame(tick);
+    if (!disposed && !failed && !calm && !stillScene && !paused) raf = window.requestAnimationFrame(tick);
   };
   const listen = (target, name, handler, options) => {
     target.addEventListener(name, handler, options);
@@ -1293,7 +1354,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
     renderer.toneMapping = THREE.NoToneMapping;
     renderer.setClearColor(0x120b06, 1);
     sprite = softSprite();
-    if (theme.objets.length || (theme.reliefs?.length ?? 0) > 0 || hasTerrainRelief || hasVikingTerrain || hasTipazaPaving) {
+    if (hasModeledTerrain || theme.objets.length || (theme.reliefs?.length ?? 0) > 0 || hasTerrainRelief || hasVikingTerrain || hasTipazaPaving) {
       // Les objets et le relief des Abysses projettent leurs ombres.
       // Les objets posés reflètent aussi une pièce neutre (métaux, verre).
       renderer.shadowMap.enabled = true;
@@ -1358,7 +1419,7 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
         scene.add(tableBase);
       }
       table = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), tableMaterial);
-      table.castShadow = hasTerrainRelief || hasVikingTerrain || hasTipazaPaving || plateauId === 'cour-de-l-empereur';
+      table.castShadow = hasTerrainRelief || hasVikingTerrain || hasTipazaPaving || hasModeledTerrain || plateauId === 'cour-de-l-empereur';
       table.receiveShadow = true;
       scene.add(table);
       if (theme.overlay) {
@@ -1380,8 +1441,9 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, coarse = fa
       imageAspect = 1.5;
       finishTable();
     } else {
-      loadImage(imageUrl).then((image) => {
+      Promise.all([loadImage(imageUrl), hasModeledTerrain ? loadImage(terrainUrl) : null]).then(([image, terrainImage]) => {
         if (disposed || failed) return;
+        if (terrainImage) modeledHeightMap = readHeightMap(terrainImage);
         const paintings = preparePaintings(image, budget(), renderer.capabilities.maxTextureSize);
         imageAspect = paintings.aspect;
         terrainHeightMap = paintings.reliefPixels;

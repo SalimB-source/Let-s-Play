@@ -14,7 +14,7 @@ import {
   writeRpgTable3dPref,
 } from '../src/games/rpgTableSceneThemes.js';
 import { existsSync, readFileSync } from 'node:fs';
-import { abyssTerrainHeightAt, buildAbyssTerrainGeometry, buildVikingTerrainGeometry, buildTableGeometry, buildTableBaseGeometry, buildTipazaEdgeMasonry, buildTipazaStoneTexture, buildTipazaOcean, buildTipazaSeabed, buildTipazaSeabedTexture, buildTipazaPavingGeometry, coverTransform, rimHeight, tableCameraPosition, tableObjectTransform, tileableNoise } from '../src/games/rpgTableScene.js';
+import { abyssTerrainHeightAt, buildAbyssTerrainGeometry, buildModeledTerrainGeometry, buildVikingTerrainGeometry, buildTableGeometry, buildTableBaseGeometry, buildTipazaEdgeMasonry, buildTipazaStoneTexture, buildTipazaOcean, buildTipazaSeabed, buildTipazaSeabedTexture, buildTipazaPavingGeometry, coverTransform, rimHeight, tableCameraPosition, tableObjectTransform, tileableNoise } from '../src/games/rpgTableScene.js';
 import { RPG_TABLE_OBJECT_KINDS, createTableObject, disposeTableObject, updateTableObject } from '../src/games/rpgTableObjects.js';
 import { tablePlaqueFile } from '../src/games/rpgTableSceneThemes.js';
 
@@ -205,16 +205,29 @@ test('la Place du Souk garde sa peinture et anime les lanternes et la poussière
   assert.ok(theme.particles.count > 0 && theme.particles.vx > 0, 'la poussière dérive');
 });
 
-test('le Palais du Pharaon est une illustration 2D sans aucun relief 3D', () => {
+test('le Palais du Pharaon pose sa peinture sur un terrain modelé, caméra fixe', () => {
   const plateau = plateauParId('palais-du-pharaon');
   const theme = tableSceneTheme(plateau.id);
-  assert.deepEqual(theme.reliefs, [], 'aucun objet 3D ne se superpose au fond');
+  assert.deepEqual(theme.reliefs, [], 'le volume vient du terrain, pas d’objets ajoutés');
   assert.equal(tablePlaqueFile(plateau), 'plateau-palais-du-pharaon-dark-fantasy-v1.jpg');
   assert.ok(existsSync(new URL(`../public/${plateau.fichier}`, import.meta.url)));
-  assert.equal(theme.peintureFixe, true, 'le fond ne subit aucun mouvement de caméra');
-  assert.deepEqual(theme.lights, [], 'pas de lumière mobile sur les pierres');
+  assert.equal(theme.peintureFixe, undefined, 'la scène 3D est active');
+  assert.equal(theme.cameraFixe, true, 'le fond ne subit aucun mouvement de caméra');
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)), 'la carte de hauteurs est livrée');
+  assert.ok(theme.terrainModele.bas < 0 && theme.terrainModele.haut > 0, 'canaux en creux, socles en relief');
+  assert.equal(theme.lights.length, 2, 'les deux braseros éclairent les pierres');
+  assert.ok(theme.lights.every((lamp) => lamp.flicker === 0 && lamp.pulse === 0), 'leur lumière reste stable');
   assert.equal(theme.particles, null, 'aucune poussière ajoutée');
   assert.equal(theme.overlay, null, 'aucun voile animé sur l’architecture');
+});
+
+test('le terrain modelé suit le cadrage cover de la peinture', () => {
+  const heightMap = { width: 2, height: 1, data: new Uint8ClampedArray([0, 0, 0, 255, 255, 255, 255, 255]) };
+  const geometry = buildModeledTerrainGeometry(3, 2, heightMap, coverTransform(1.5, 1.5), { bas: -0.1, haut: 0.2 });
+  geometry.computeBoundingBox();
+  assert.ok(geometry.boundingBox.min.z < 0, 'le creux descend sous la table');
+  assert.ok(geometry.boundingBox.max.z > 0.5, 'le relief monte vers la caméra');
+  geometry.dispose();
 });
 
 test('le Palais du Pharaon ne crée aucune colonne 3D', () => {
@@ -265,9 +278,12 @@ test('les ambiances sont distinctes et leurs réglages restent dans les bornes',
       assert.ok(lamp.flicker + lamp.pulse < 0.95, `${id} : une lampe ne s'éteint pas complètement`);
     }
     assert.ok(theme.lights.length <= 4, `${id} : au plus quatre lampes (coût du fragment shader)`);
-    const motes = theme.particles;
-    assert.ok(motes.count > 0 && motes.count <= 150, `${id} : budget de particules`);
-    assert.ok(motes.opacity > 0 && motes.opacity <= 0.9);
+    // Un plateau à caméra fixe peut renoncer à toute poussière en suspension.
+    const motes = theme.particles ?? (theme.cameraFixe ? {} : null);
+    if (theme.particles || !theme.cameraFixe) {
+      assert.ok(motes.count > 0 && motes.count <= 150, `${id} : budget de particules`);
+      assert.ok(motes.opacity > 0 && motes.opacity <= 0.9);
+    }
     if (theme.overlay) {
       assert.ok(['ombre', 'caustiques', 'nuages'].includes(theme.overlay.kind));
       assert.ok(theme.overlay.opacity > 0 && theme.overlay.opacity <= (theme.overlay.kind === 'nuages' ? 0.4 : 0.25), `${id} : opacité adaptée au type de voile`);
