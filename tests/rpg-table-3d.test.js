@@ -223,7 +223,8 @@ test('le Palais du Pharaon pose sa peinture sur un terrain modelé, caméra fixe
   assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)), 'la carte de hauteurs est livrée');
   assert.ok(theme.terrainModele.bas < 0 && theme.terrainModele.haut > 0, 'canaux en creux, socles en relief');
   assert.equal(theme.lights.length, 2, 'les deux braseros éclairent les pierres');
-  assert.ok(theme.lights.every((lamp) => lamp.flicker === 0 && lamp.pulse === 0), 'leur lumière reste stable');
+  assert.ok(theme.lights.every((lamp) => lamp.flicker > 0 && lamp.flicker < 0.6), 'leur lumière vacille sans s’éteindre');
+  assert.ok(theme.lights.every((lamp) => lamp.jitter > 0 && lamp.jitter <= 0.03), 'le foyer tremble autour de la braise, sans quitter le brasero');
   assert.equal(theme.particles, null, 'aucune poussière ajoutée');
   assert.equal(theme.overlay, null, 'aucun voile animé sur l’architecture');
 });

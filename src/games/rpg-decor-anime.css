@@ -142,11 +142,17 @@
   to { opacity: .78; transform: translateX(4px) scaleY(1.06); }
 }
 
-/* Le Palais : l’eau et le feu de la peinture restent les seules zones mobiles.
-   Le masque extérieur est fixe ; même les bordures de pierre ne bougent pas. */
+/* Le Palais : l’eau et le feu de la peinture sont les seules zones déformées.
+   Le masque extérieur est fixe ; la lumière des braseros, elle, vit en 3D. */
 .rpg-palais-peint__eau { opacity: .82; }
 .rpg-palais-peint__feu {
   opacity: .9;
-  animation: rpg-palais-feu-peint 1.7s ease-in-out infinite alternate;
+  /* Un éclat irrégulier, d'une autre durée que la turbulence : pas de boucle
+     visible. Pas de propriété CSS `filter` ici, elle écraserait le filtre SVG. */
+  animation: rpg-palais-feu-eclat 2.3s linear infinite;
 }
-@keyframes rpg-palais-feu-peint { from { opacity: .72; } to { opacity: 1; } }
+[data-palais-animation="feu"]:nth-of-type(odd) .rpg-palais-peint__feu { animation-duration: 2.9s; animation-delay: -1.1s; }
+@keyframes rpg-palais-feu-eclat {
+  0% { opacity: .82; } 11% { opacity: 1; } 19% { opacity: .76; } 33% { opacity: .95; }
+  41% { opacity: .86; } 56% { opacity: 1; } 63% { opacity: .74; } 78% { opacity: .93; } 89% { opacity: .8; } 100% { opacity: .82; }
+}

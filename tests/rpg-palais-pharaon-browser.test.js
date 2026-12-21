@@ -16,7 +16,8 @@ test('Palais : nouvelle peinture en relief, vignette révisée, aucun effet glob
   assert.equal(theme.cameraFixe, true);
   assert.ok(theme.terrainModele, 'la peinture est posée sur un terrain modelé');
   assert.deepEqual([theme.particles, theme.overlay, theme.reliefs, theme.objets], [null, null, [], []]);
-  assert.ok(theme.lights.every((lamp) => !lamp.flicker && !lamp.pulse && !lamp.orbit), 'lumières des braseros stables');
+  assert.equal(theme.lights.length, 2, 'une lumière par brasero');
+  assert.ok(theme.lights.every((lamp) => lamp.flicker > 0 && lamp.jitter > 0 && !lamp.orbit), 'la lumière des braseros vacille sur le décor, sans faire le tour du plateau');
   const decor = RPG_DECORS_ANIMES[p.id];
   assert.equal(decor.peintureAnimee, true);
   assert.equal(decor.eau.length, 2); assert.equal(decor.feux.length, 2);
@@ -37,7 +38,7 @@ test('Palais en navigateur : seules l’eau et les flammes bougent, cadrage part
           const root=createRoot(document.getElementById('root')), p=plateauParId('palais-du-pharaon');
           window.afficher=(cote='entier',reduit=false)=>root.render(React.createElement('main',{
             className:'rpg-battle'+(reduit?' is-reduced':''),style:{position:'relative',width:'100vw',height:'100dvh',backgroundImage:'url(/Let-s-Play/'+p.fichier+')',backgroundSize:'cover',backgroundPosition:'center'}},
-            React.createElement(Scene,{plateau:p,enabled:true}),
+            React.createElement(Scene,{plateau:p,enabled:true,paused:true}),
             React.createElement(RpgAmbiancePlateau,{plateau:p.id,cote}),
             React.createElement(Decor,{plateau:p.id,cote})
           )); window.afficher();
@@ -71,6 +72,9 @@ test('Palais en navigateur : seules l’eau et les flammes bougent, cadrage part
     assert.deepEqual(etat, { eau: 2, feu: 2, canvas: 1, ambiance: 0, pointer: 'none', hidden: 'true', animationGlobale: false });
     const temps = async t => page.evaluate(t => {
       const svg = document.querySelector('.rpg-decor-anime > svg');
+      // Le calque peint est vérifié seul : la lumière 3D des braseros, elle,
+      // vacille volontairement sur les pierres et se masque pour la capture.
+      document.querySelector('.rpg-table-3d')?.style.setProperty('visibility', 'hidden');
       svg.pauseAnimations(); svg.setCurrentTime(t);
       document.getAnimations().forEach(a => { a.pause(); a.currentTime = 0; });
     }, t);

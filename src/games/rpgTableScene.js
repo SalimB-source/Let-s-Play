@@ -1179,7 +1179,11 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
       const phase = index * 1.7;
       const orbitX = spec.orbit ? Math.cos(t * spec.orbitHz * Math.PI * 2 + phase) * spec.orbit : 0;
       const orbitY = spec.orbit ? Math.sin(t * spec.orbitHz * Math.PI * 2 + phase) * spec.orbit : 0;
-      lamp.position.set((spec.x + orbitX) * (width / 2), (spec.y + orbitY) * (height / 2), spec.z);
+      // Flamme : le foyer lumineux tremble autour de la braise, sans période
+      // perceptible, et fait danser les ombres du relief alentour.
+      const jitterX = spec.jitter ? (Math.sin(t * 5.3 + phase) * 0.6 + Math.sin(t * 8.7 + phase * 2.3) * 0.4) * spec.jitter : 0;
+      const jitterY = spec.jitter ? (Math.sin(t * 6.1 + phase * 1.4) * 0.6 + Math.sin(t * 11.3 + phase * 0.7) * 0.4) * spec.jitter : 0;
+      lamp.position.set((spec.x + orbitX + jitterX) * (width / 2), (spec.y + orbitY + jitterY) * (height / 2), spec.z);
       // Bougie : somme de sinus incommensurables (jamais deux fois le même éclat).
       const flicker = spec.flicker ? (Math.sin(t * 9.1 + phase) * 0.5 + Math.sin(t * 15.7 + phase * 2) * 0.3 + Math.sin(t * 3.3 + phase * 3) * 0.2) * spec.flicker : 0;
       const pulse = spec.pulse ? Math.sin(t * spec.pulseHz * Math.PI * 2 + phase) * spec.pulse : 0;
