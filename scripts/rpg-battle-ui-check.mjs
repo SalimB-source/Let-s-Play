@@ -1068,7 +1068,7 @@ assert.match(battleCss, /\.card-table--plateau-sablier-renverse\s*\{[^}]*backgro
 // Les Ténèbres : deux terrains, le désert du Nil et la salle du trône.
 assert.match(plateauxSource, /id: 'necropole-des-dalles'[\s\S]*?fichier: 'plateau-necropole-des-dalles\.jpg'/,
   'la Nécropole des dalles est un plateau déclaré, avec sa peinture égyptienne dans public/');
-assert.match(plateauxSource, /id: 'palais-du-pharaon'[\s\S]*?fichier: 'plateau-palais-du-pharaon\.jpg'/,
+assert.match(plateauxSource, /id: 'palais-du-pharaon'[\s\S]*?fichier: 'plateau-palais-du-pharaon-2d-v1\.svg'/,
   'Le Palais du Pharaon est un plateau déclaré, avec son intérieur dans public/');
 assert.match(plateauxSource, /'balance-des-heures': 'necropole-des-dalles'/,
   'la Balance des Heures se bat sur les dalles de la Nécropole');
