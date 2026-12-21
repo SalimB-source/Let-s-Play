@@ -40,8 +40,7 @@ try {
   dom.window.close();
 }
 
-// Les deux peintures livrées : en 4K (Nécropole 16:9, Palais 3:2), et sans
-// métadonnée d'éditeur ni signature (l'interface du jeu se superpose toujours).
+// La Nécropole conserve sa peinture JPEG 4K. Le Palais est une illustration SVG 2D neuve.
 const plateauSource = readFileSync(new URL('../src/games/rpgPlateaux.js', import.meta.url), 'utf8');
 const tailleJpeg = (octets) => {
   for (let i = 2; i < octets.length;) {
@@ -55,18 +54,22 @@ const tailleJpeg = (octets) => {
 };
 for (const { id, fichier } of [
   { id: 'necropole-des-dalles', fichier: 'plateau-necropole-des-dalles-v2.jpg' },
-  { id: 'palais-du-pharaon', fichier: 'plateau-palais-du-pharaon-4k-v2.jpg' },
 ]) {
   const url = new URL(`../public/${fichier}`, import.meta.url);
   assert.ok(existsSync(url), `le fond ${fichier} est livré dans public/`);
   const octets = readFileSync(url);
   assert.doesNotMatch(octets.toString('latin1'), /Photoshop|GIMP|Duparcq|signature|watermark|Adobe|exiftool|Canva/i,
     `le fond ${fichier} ne porte ni métadonnée d'éditeur ni signature`);
-  assert.deepEqual(tailleJpeg(octets), { hauteur: id === 'necropole-des-dalles' ? 2160 : 2560, largeur: 3840 },
+  assert.deepEqual(tailleJpeg(octets), { hauteur: 2160, largeur: 3840 },
     `la peinture de ${id} est livrée en 4K au ratio de sa peinture`);
   assert.match(plateauSource, new RegExp(`id: '${id}'[\\s\\S]*?fichier: '${fichier.replace(/\./g, '\\.')}'`),
     `${id} est déclaré dans le catalogue avec son fond`);
 }
+const palaisSvg = readFileSync(new URL('../public/plateau-palais-du-pharaon-2d-v1.svg', import.meta.url), 'utf8');
+assert.match(palaisSvg, /<svg[^>]+viewBox="0 0 1200 750"/, 'le Palais est une nouvelle illustration vectorielle 2D');
+assert.match(palaisSvg, /id="sphinx"/, 'les sphinx sont dessinés dans le SVG');
+assert.match(plateauSource, /id: 'palais-du-pharaon'[\\s\\S]*?fichier: 'plateau-palais-du-pharaon-2d-v1\\.svg'/,
+  'le catalogue utilise la nouvelle illustration 2D du Palais');
 assert.match(plateauSource, /RPG_PLATEAUX_PAR_DECK = \{[\s\S]*?'balance-des-heures': 'necropole-des-dalles'/,
   'la Balance des Heures est rattachée à son terrain dans le catalogue');
 assert.match(plateauSource, /'juges-de-la-necropole': 'palais-du-pharaon'/,
