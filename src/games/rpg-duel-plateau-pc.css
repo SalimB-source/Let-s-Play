@@ -118,41 +118,33 @@
     transform-origin: center;
   }
 
+  /* Même récit que `rpg-combat-impact`, en plus appuyé sur grand écran :
+     éclair blanc, recul, oscillation amortie et halo rouge qui s'éteint.
+     Pas de `rotate`, qui porte l'inclinaison de la table. */
   @keyframes rpg-duel-pc-impact {
-    0%, 100% {
-      translate: 0 0;
-      rotate: 0deg;
-      scale: 1;
-      filter: none;
+    0% { translate: 0 0; scale: 1; filter: none; }
+    7% {
+      translate: -8px 3px;
+      scale: .93;
+      filter: brightness(2.3) contrast(1.15) saturate(.3) drop-shadow(0 0 16px rgba(255, 86, 56, .95));
     }
-    14% {
-      translate: -4px 1px;
-      rotate: -1.7deg;
-      scale: .97;
-      filter: brightness(1.42) drop-shadow(0 0 8px rgba(239, 91, 65, .78));
+    20% {
+      translate: 6px -2px;
+      scale: 1.028;
+      filter: brightness(1.45) drop-shadow(0 0 12px rgba(239, 91, 65, .78));
     }
-    29% {
-      translate: 4px -2px;
-      rotate: 1.4deg;
-      scale: 1.015;
-      filter: brightness(1.2) drop-shadow(0 0 6px rgba(244, 170, 95, .68));
-    }
-    45% {
-      translate: -2px 1px;
-      rotate: -.9deg;
+    34% {
+      translate: -3.5px 1px;
       scale: .99;
-      filter: brightness(1.08) drop-shadow(0 0 3px rgba(221, 117, 76, .42));
+      filter: brightness(1.16) drop-shadow(0 0 8px rgba(244, 140, 95, .55));
     }
-    64% {
+    50% {
       translate: 2px 0;
-      rotate: .45deg;
-      scale: 1;
-      filter: none;
+      scale: 1.006;
+      filter: drop-shadow(0 0 4px rgba(221, 117, 76, .3));
     }
-    82% {
-      translate: -1px 0;
-      rotate: -.2deg;
-    }
+    68% { translate: -1px 0; scale: 1; filter: none; }
+    100% { translate: 0 0; scale: 1; filter: none; }
   }
 }
 

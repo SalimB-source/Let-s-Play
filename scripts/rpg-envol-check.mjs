@@ -161,10 +161,10 @@ for (const [nom, motif] of Object.entries(cinematiques)) {
   assert.ok(correspondance.index > positionEnvol,
     `${nom} : déclarée après la lévitation, elle la remplace le temps de son geste`);
 }
-assert.match(battleCss, /@keyframes rpg-card-arrive\s*\{\s*0% \{ opacity: 0; translate: 0 24px; scale: \.82;/,
-  'l’arrivée monte, grossit et s’éclaire : elle anime bien translate et scale');
-assert.match(battleCss, /@keyframes card-lunge-team \{ 40% \{ translate: 0 -52px; \} \}/,
-  'le bond d’attaque anime translate');
+assert.match(battleCss, /@keyframes rpg-card-arrive\s*\{\s*0% \{ opacity: 0; translate: 0 -22px; scale: 1\.2;/,
+  'l’arrivée tombe sur la table et se tasse : elle anime bien translate et scale');
+assert.match(battleCss, /@keyframes card-lunge-team \{[^}]*\}\s*16% \{ translate: 0 9px; scale: \.955;[^}]*\}\s*40% \{ translate: 0 -52px; scale: 1\.08;/,
+  'le bond d’attaque anime translate : anticipation, puis élan vers la cible');
 
 // ── 2 ter. L'expérimentation CSS globale ne coupe pas les animations ───────
 // Cette règle de bordure nulle globale reste indépendante du retrait sélectif
