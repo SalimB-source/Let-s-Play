@@ -200,19 +200,13 @@ test('les deux plateaux des Ténèbres sont livrés : le désert du Nil et le pa
   assert.ok(palais, 'Le Palais du Pharaon fait partie des plateaux');
   assert.match(palais.nom, /Palais du Pharaon/);
   assert.match(palais.fichier, /\.jpg$/);
-  // Un **intérieur** : le dallage, le trône, les colonnes de lotus, les
-  // braseros. Rien de l'extérieur ni de Babylone.
-  assert.match(palais.resume, /intérieur/i, 'le résumé annonce un intérieur');
-  for (const motif of ['dallage', 'trône', 'colonnes', 'lotus', 'brasero', 'éventail']) {
+  assert.match(palais.resume, /cour égyptienne en ruine/i);
+  for (const motif of ['dallage', 'quatre sphinx', 'colonnes', 'canaux', 'braseros']) {
     assert.match(palais.resume, new RegExp(motif, 'i'), `le résumé nomme ${motif}`);
   }
-  assert.doesNotMatch(palais.resume, /ciel|nuage|horizon|extérieur|dehors/i,
-    'aucun morceau de ciel : le palais est une salle');
-  assert.match(palais.lieu, /salle du trône/i);
-  // Le centre reste nu, et le décor est allégé : peu d'objets, tous aux bords.
-  assert.match(palais.resume, /centre reste nu/i, 'le centre du plateau reste vide');
-  assert.match(palais.resume, /peu d’objets|peu d.objets/i, 'le résumé annonce peu d’objets');
-  assert.match(palais.resume, /aux bords/i, 'rangés aux bords du plateau');
+  assert.match(palais.lieu, /cour en ruine/i);
+  assert.match(palais.resume, /centre dégagé/i);
+  assert.match(palais.resume, /restent immobiles/i);
   // Deux fonds distincts, livrés en 3:2 dans public/.
   assert.notEqual(necropole.fichier, palais.fichier);
   assert.equal(new Set(RPG_PLATEAUX.map((plateau) => plateau.fichier)).size, RPG_PLATEAUX.length,
@@ -222,10 +216,11 @@ test('les deux plateaux des Ténèbres sont livrés : le désert du Nil et le pa
   assert.ok(!RPG_PLATEAUX.some(({ fichier }) => /babylone/.test(fichier)));
   assert.equal(existsSync(new URL('../public/plateau-sceaux-de-babylone.jpg', import.meta.url)), false,
     'le fond de Babylone n’est plus livré');
-  // Livrés comme les autres : 4K au ratio 3:2 (3840×2560), sans texte.
+  // Fonds livrés sans texte ; le Palais conserve la résolution native choisie.
   for (const plateau of [necropole, palais]) {
     const taille = tailleJpeg(new URL(`../public/${plateau.fichier}`, import.meta.url));
-    assert.deepEqual(taille, { width: 3840, height: plateau.id === 'necropole-des-dalles' ? 2160 : 2560 }, `${plateau.id} : fond 4K`);
+    assert.deepEqual(taille, plateau.id === 'necropole-des-dalles'
+      ? { width: 3840, height: 2160 } : { width: 1920, height: 1280 }, `${plateau.id} : résolution livrée`);
   }
   // Chacun a son deck : le set égyptien pour les dalles, le tribunal de la
   // Nécropole pour la salle du trône.

@@ -141,3 +141,12 @@
   from { opacity: .2; transform: translateX(-3px) scaleY(.94); }
   to { opacity: .78; transform: translateX(4px) scaleY(1.06); }
 }
+
+/* Le Palais : l’eau et le feu de la peinture restent les seules zones mobiles.
+   Le masque extérieur est fixe ; même les bordures de pierre ne bougent pas. */
+.rpg-palais-peint__eau { opacity: .82; }
+.rpg-palais-peint__feu {
+  opacity: .9;
+  animation: rpg-palais-feu-peint 1.7s ease-in-out infinite alternate;
+}
+@keyframes rpg-palais-feu-peint { from { opacity: .72; } to { opacity: 1; } }

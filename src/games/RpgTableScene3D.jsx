@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { tablePlaqueFile } from './rpgTableSceneThemes.js';
+import { tablePlaqueFile, tableSceneTheme } from './rpgTableSceneThemes.js';
 
 /**
  * Le décor 3D de la table du duel (voir `rpgTableScene.js`).
@@ -12,6 +12,8 @@ import { tablePlaqueFile } from './rpgTableSceneThemes.js';
  * Three.js n'est téléchargé qu'à l'ouverture d'un duel avec le décor activé.
  */
 export default function RpgTableScene3D({ plateau, enabled = true, paused = false, cote = 'entier' }) {
+  const { peintureFixe: fixe, terrainModele = null } = tableSceneTheme(plateau.id);
+  const peintureFixe = Boolean(fixe);
   const hostRef = useRef(null);
   const canvasRef = useRef(null);
   const sceneRef = useRef(null);
@@ -24,7 +26,7 @@ export default function RpgTableScene3D({ plateau, enabled = true, paused = fals
     setReady(false);
     setDiagnostic('Initialisation du moteur 3D…');
     if (hostRef.current) delete hostRef.current.dataset.rendererError;
-    if (!enabled || !hostRef.current) return undefined;
+    if (!enabled || peintureFixe || !hostRef.current) return undefined;
     if (!window.WebGL2RenderingContext) {
       const detail = 'WebGL 2 indisponible dans cette application. Vérifier l’accélération matérielle.';
       setDiagnostic(detail);
@@ -44,6 +46,7 @@ export default function RpgTableScene3D({ plateau, enabled = true, paused = fals
           plateauId: plateau.id,
           // La plaque « vide » quand le plateau pose des objets 3D ; sinon la peinture.
           imageUrl: `${import.meta.env.BASE_URL}${tablePlaqueFile(plateau)}`,
+          terrainUrl: terrainModele ? `${import.meta.env.BASE_URL}${terrainModele.fichier}` : null,
           coarse: window.matchMedia?.('(pointer: coarse)')?.matches ?? false,
           onReady: () => { if (!disposed) { setReady(true); setDiagnostic(''); } },
           onUnavailable: (error) => {
@@ -74,11 +77,11 @@ export default function RpgTableScene3D({ plateau, enabled = true, paused = fals
       sceneRef.current?.dispose();
       sceneRef.current = null;
     };
-  }, [plateau.id, plateau.fichier, enabled]);
+  }, [plateau.id, plateau.fichier, enabled, peintureFixe]);
 
   useEffect(() => { sceneRef.current?.setPaused(paused); }, [paused]);
 
-  if (!enabled) return null;
+  if (!enabled || peintureFixe) return null;
   return (
     <div
       ref={hostRef}
