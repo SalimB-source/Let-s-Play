@@ -1,7 +1,7 @@
 /** Anime uniquement les pixels peints des canaux et des braseros.
  * Chaque filtre est borné à sa petite zone ; aucun déplacement de caméra,
  * aucune nappe colorée qui repeindrait les textures choisies. */
-import SvgFluxBruit from './SvgFluxBruit.jsx';
+import SvgFluxBruit, { regionFlux } from './SvgFluxBruit.jsx';
 
 // Le bruit glisse au lieu de respirer : l'eau descend les canaux, la flamme
 // monte. Chaque brasero a sa propre vitesse, le souffle (amplitude) suit un
@@ -21,7 +21,7 @@ export default function RpgPalaisPharaonAnime({ uid, decor, image }) {
       {zones.map((zone, i) => <g key={i}>
         <clipPath id={`${uid}-zone-${i}`}><path d={zone.d} /></clipPath>
         <filter id={`${uid}-vagues-${i}`} filterUnits="userSpaceOnUse"
-          x={zone.x} y={zone.y} width={zone.width} height={zone.height} colorInterpolationFilters="sRGB">
+          {...regionFlux(zone, 0, FLUX[zone.type].dy)} colorInterpolationFilters="sRGB">
           <SvgFluxBruit result="ondes" baseFrequency={FLUX[zone.type].baseFrequency} seed={i + 3} zone={zone}
             dy={FLUX[zone.type].dy} dur={zone.type === 'feu' ? FLUX.feu.dur + i * 0.37 : FLUX.eau.dur + i} />
           <feDisplacementMap in="SourceGraphic" in2="ondes" scale={FLUX[zone.type].scale} xChannelSelector="R" yChannelSelector="G">

@@ -9,9 +9,17 @@
  * invisible à l'instant où elle se recale (poids nul au saut). Le résultat
  * s'écoule en continu, sans saut ni retour.
  *
- * À placer dans un `<filter>` ; produit le résultat `result`, à brancher sur
+ * À placer dans un `<filter>` dont la région est `regionFlux(zone, dx, dy)` :
+ * le navigateur rogne chaque résultat intermédiaire à la région du filtre, et
+ * un bruit rogné à la zone laisserait entrer du vide en défilant — une ligne
+ * nette qui traverse la flamme. Produit le résultat `result`, à brancher sur
  * `in2` d'un `feDisplacementMap`.
  */
+export function regionFlux(zone, dx = 0, dy = 0) {
+  const marge = Math.max(Math.abs(dx), Math.abs(dy));
+  return { x: zone.x - marge, y: zone.y - marge, width: zone.width + 2 * marge, height: zone.height + 2 * marge };
+}
+
 export default function SvgFluxBruit({
   result, baseFrequency, seed = 1, numOctaves = 2,
   zone, dx = 0, dy = 0, dur = 4,

@@ -28,6 +28,7 @@ test('l’eau et les flammes coulent sans aller-retour visible', () => {
     const source = readFileSync(new URL(`../src/games/${fichier}`, import.meta.url), 'utf8');
     assert.doesNotMatch(source, /attributeName="baseFrequency"/, `${fichier} : le motif ne respire plus (grossir puis rétrécir trahit l’inversion)`);
     assert.match(source, /<SvgFluxBruit /, `${fichier} : le bruit glisse en continu`);
+    assert.match(source, /regionFlux\(/, `${fichier} : la région du filtre couvre le défilement (sinon une ligne nette apparaît)`);
   }
   const flux = readFileSync(new URL('../src/games/SvgFluxBruit.jsx', import.meta.url), 'utf8');
   assert.match(flux, /begin=\{demi\}/, 'la seconde copie est décalée d’une demi-période');
