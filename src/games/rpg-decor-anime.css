@@ -102,3 +102,42 @@
 /* Le fond statique reste visible ; aucun flash ni mouvement imposé. */
 .rpg-battle.is-reduced .rpg-decor-anime { display: none; }
 @media (prefers-reduced-motion: reduce) { .rpg-decor-anime { display: none; } }
+
+/* Palais du Pharaon : reflets et courants animés dans les quatre bassins.
+   Les formes d'eau restent confinées aux silhouettes latérales du décor. */
+.rpg-decor-anime--flammes .rpg-decor-eau { opacity: 1; }
+.rpg-decor-eau__reflet,
+.rpg-decor-eau__courant {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.rpg-decor-eau__reflet {
+  stroke: rgba(190, 239, 239, .8);
+  stroke-width: 4;
+  stroke-dasharray: 20 34 8 42;
+  opacity: .52;
+  animation: rpg-pharaon-reflets 7s linear infinite;
+}
+.rpg-decor-eau__courant {
+  stroke: rgba(77, 174, 198, .8);
+  stroke-width: 9;
+  stroke-dasharray: 2 22 34 18;
+  opacity: .42;
+  animation: rpg-pharaon-courant 11s linear infinite;
+}
+.rpg-decor-eau__rides {
+  fill: none;
+  stroke: rgba(207, 247, 242, .72);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 18 14 4 20;
+  animation: rpg-pharaon-rides 5s ease-in-out infinite alternate;
+}
+@keyframes rpg-pharaon-reflets { to { stroke-dashoffset: -208; } }
+@keyframes rpg-pharaon-courant { to { stroke-dashoffset: 304; } }
+@keyframes rpg-pharaon-rides {
+  from { opacity: .2; transform: translateX(-3px) scaleY(.94); }
+  to { opacity: .78; transform: translateX(4px) scaleY(1.06); }
+}
