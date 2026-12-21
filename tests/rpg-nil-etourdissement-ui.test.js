@@ -39,7 +39,9 @@ test('les visuels restent décoratifs ; rivière limitée au Nil et spirale lié
     await render();
     assert.equal(document.querySelectorAll('[data-riviere-nil]').length, 2);
     const ids = [...document.querySelectorAll('filter[id]')].map(e => e.id);
-    assert.equal(new Set(ids).size, 2, 'filtres indépendants pour les deux moitiés');
+    assert.equal(new Set(ids).size, 4, 'courant et vent : filtres indépendants pour les deux moitiés');
+    assert.equal(document.querySelectorAll('[data-nil-animation="courant"]').length, 2, 'le courant anime le Nil');
+    assert.equal(document.querySelectorAll('[data-nil-animation="vent"]').length, 2, 'le vent agite les palmiers de la rive');
     assert.ok(document.querySelector('clipPath rect[x="3400"][y="0"][height="2160"]'), 'le courant suit le Nil, sur le bord droit');
     assert.equal(document.querySelector('[data-riviere-nil]').getAttribute('aria-hidden'), 'true');
     assert.equal(document.querySelector('button.rpg-card').dataset.etourdie, 'true');
