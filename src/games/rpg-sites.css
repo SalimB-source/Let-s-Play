@@ -228,12 +228,13 @@
   }
 }
 
-/* Décalage vertical léger des réserves sur PC uniquement. */
+/* Décalage vertical léger des réserves sur PC uniquement. Celles du joueur
+   remontent au niveau de sa plaque et de ses piles. */
 @media (pointer: fine) {
   .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table > .rpg-sites-lateraux--ennemi {
     top: 16%;
   }
   .rpg-battle[data-scene="duel"]:not(.rpg-battle--touch) .card-table > .rpg-sites-lateraux--joueur {
-    bottom: 22%;
+    bottom: 28%;
   }
 }
