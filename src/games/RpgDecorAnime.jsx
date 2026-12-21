@@ -27,17 +27,24 @@ export default function RpgDecorAnime({ plateau, cote = 'entier' }) {
           <stop offset="1" stopColor="currentColor" stopOpacity="0" />
         </radialGradient>
         {decor.eau && <>
-          <clipPath id={`${uid}-eau`}>{decor.eau.map(([x, y, width, height], i) => <rect key={i} {...{ x, y, width, height }} />)}</clipPath>
-          <filter id={`${uid}-vagues`} x="0" y="0" width="1200" height="800" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency=".01 .045" numOctaves="1" seed="11" result="courant">
-              <animate attributeName="baseFrequency" values=".01 .045;.019 .075;.01 .045" dur="9s" repeatCount="indefinite" />
-            </feTurbulence>
-            <feDisplacementMap in="SourceGraphic" in2="courant" scale="8" xChannelSelector="R" yChannelSelector="G" />
+          <linearGradient id={`${uid}-eau`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#70c6d0" stopOpacity=".72" />
+            <stop offset=".42" stopColor="#176184" stopOpacity=".9" />
+            <stop offset="1" stopColor="#082b48" stopOpacity=".96" />
+          </linearGradient>
+          <filter id={`${uid}-miroir`} x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="2.5" />
           </filter>
         </>}
       </defs>
-      {decor.eau && <g clipPath={`url(#${uid}-eau)`}>
-        <image href={`${import.meta.env.BASE_URL}${terrain.fichier}`} width="1200" height="800" filter={`url(#${uid}-vagues)`} />
+      {decor.eau && <g className="rpg-decor-eau">
+        {decor.eau.map((d, i) => <g key={i}>
+          <path d={d} fill={`url(#${uid}-eau)`} stroke="#9ad8df" strokeOpacity=".62" strokeWidth="4" />
+          <path d={d} className="rpg-decor-eau__reflet" />
+          <path d={d} className="rpg-decor-eau__courant" />
+        </g>)}
+        <path d="M52 176 Q84 158 126 180 M1074 180 Q1116 158 1148 176 M52 531 Q84 513 126 535 M1074 535 Q1116 513 1148 531"
+          className="rpg-decor-eau__rides" />
       </g>}
       {decor.foyers?.map(([x, y], i) => <g key={i} className="rpg-decor-foyer" transform={`translate(${x} ${y})`} style={{ '--decor-delai': `${-i * .73}s` }}>
         <ellipse className="rpg-decor-halo" rx="65" ry="48" fill={`url(#${uid}-halo)`} />
