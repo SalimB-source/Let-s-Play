@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { plateauParId } from './rpgPlateaux.js';
 import './rpg-riviere-nil.css';
+import SvgFluxBruit from './SvgFluxBruit.jsx';
 
 /** Même projection « cover » que la peinture, même découpe de territoire.
  * Seule l'eau du Nil, le long du bord droit, est redessinée : ni les cartes,
@@ -15,12 +16,10 @@ export default function RpgRiviereNil({ plateau, cote = 'entier' }) {
     <svg viewBox="0 0 3840 2160" preserveAspectRatio="xMidYMid slice" focusable="false">
       <defs>
         <clipPath id={`${id}-rive`}><rect x="3400" y="0" width="440" height="2160" /></clipPath>
-        {/* Le courant : des rides étirées dans le sens du fleuve, deux rythmes
-            incommensurables (fréquence et amplitude) pour ne pas trahir de boucle. */}
+        {/* Le courant : des rides étirées dans le sens du fleuve, qui descendent
+            sans jamais remonter ; l'amplitude suit son propre rythme. */}
         <filter id={`${id}-courant`} filterUnits="userSpaceOnUse" x="3380" y="0" width="460" height="2160" colorInterpolationFilters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency=".018 .004" numOctaves="2" seed="7" result="vagues">
-            <animate attributeName="baseFrequency" values=".018 .004;.026 .007;.021 .005;.03 .006;.017 .0045;.018 .004" dur="13s" repeatCount="indefinite" />
-          </feTurbulence>
+          <SvgFluxBruit result="vagues" baseFrequency=".018 .004" seed={7} zone={COURANT} dy={420} dur={9} />
           <feDisplacementMap in="SourceGraphic" in2="vagues" scale="34" xChannelSelector="R" yChannelSelector="G">
             <animate attributeName="scale" values="30;40;33;44;29;36;30" dur="7.3s" repeatCount="indefinite" />
           </feDisplacementMap>
@@ -32,9 +31,7 @@ export default function RpgRiviereNil({ plateau, cote = 'entier' }) {
           <rect x="3020" y="0" width="380" height="2160" />
         </clipPath>
         <filter id={`${id}-vent`} filterUnits="userSpaceOnUse" x="2520" y="0" width="900" height="2160" colorInterpolationFilters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency=".006 .009" numOctaves="2" seed="11" result="rafales">
-            <animate attributeName="baseFrequency" values=".006 .009;.008 .011;.0065 .0085;.009 .012;.006 .009" dur="9.7s" repeatCount="indefinite" />
-          </feTurbulence>
+          <SvgFluxBruit result="rafales" baseFrequency=".006 .009" seed={11} zone={RIVE} dx={260} dy={-60} dur={6.5} />
           <feDisplacementMap in="SourceGraphic" in2="rafales" scale="14" xChannelSelector="R" yChannelSelector="G">
             <animate attributeName="scale" values="10;18;12;21;9;15;10" keyTimes="0;.14;.3;.47;.63;.81;1" dur="5.9s" repeatCount="indefinite" />
           </feDisplacementMap>
@@ -49,6 +46,10 @@ export default function RpgRiviereNil({ plateau, cote = 'entier' }) {
     </svg>
   </span>;
 }
+
+/** Les zones des filtres (repère 3840×2160). */
+const COURANT = { x: 3380, y: 0, width: 460, height: 2160 };
+const RIVE = { x: 2520, y: 0, width: 900, height: 2160 };
 
 /** Les palmiers peints (centre et rayon, repère 3840×2160). */
 const FEUILLAGES = [

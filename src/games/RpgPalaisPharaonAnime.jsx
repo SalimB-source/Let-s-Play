@@ -1,12 +1,15 @@
 /** Anime uniquement les pixels peints des canaux et des braseros.
  * Chaque filtre est borné à sa petite zone ; aucun déplacement de caméra,
  * aucune nappe colorée qui repeindrait les textures choisies. */
-// Suites irrégulières (ni aller-retour ni pas constant) : la flamme ne
-// trahit pas de boucle, chaque brasero suit la sienne.
-const FEU_FREQUENCES = [
-  '.045 .07;.058 .095;.049 .078;.066 .101;.044 .074;.061 .088;.052 .083;.07 .097;.047 .072;.045 .07',
-  '.05 .075;.043 .069;.063 .092;.055 .087;.068 .1;.046 .071;.059 .09;.049 .081;.064 .094;.05 .075',
-];
+import SvgFluxBruit from './SvgFluxBruit.jsx';
+
+// Le bruit glisse au lieu de respirer : l'eau descend les canaux, la flamme
+// monte. Chaque brasero a sa propre vitesse, le souffle (amplitude) suit un
+// autre rythme : rien ne s'inverse ni ne se recale visiblement.
+const FLUX = {
+  eau: { baseFrequency: '.025 .065', dy: 70, dur: 9, scale: 9 },
+  feu: { baseFrequency: '.045 .07', dy: -60, dur: 1.9, scale: 13 },
+};
 
 export default function RpgPalaisPharaonAnime({ uid, decor, image }) {
   const zones = [
@@ -19,14 +22,10 @@ export default function RpgPalaisPharaonAnime({ uid, decor, image }) {
         <clipPath id={`${uid}-zone-${i}`}><path d={zone.d} /></clipPath>
         <filter id={`${uid}-vagues-${i}`} filterUnits="userSpaceOnUse"
           x={zone.x} y={zone.y} width={zone.width} height={zone.height} colorInterpolationFilters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency={zone.type === 'eau' ? '.025 .065' : '.045 .07'} numOctaves="2" seed={i + 3} result="ondes">
-            <animate attributeName="baseFrequency"
-              values={zone.type === 'eau' ? '.025 .065;.029 .072;.025 .065' : FEU_FREQUENCES[i % 2]}
-              dur={zone.type === 'eau' ? `${7 + i}s` : `${5.3 + i * 1.9}s`} repeatCount="indefinite" />
-          </feTurbulence>
-          <feDisplacementMap in="SourceGraphic" in2="ondes" scale={zone.type === 'eau' ? 9 : 13} xChannelSelector="R" yChannelSelector="G">
-            {/* Le souffle du feu suit un autre rythme, incommensurable avec la
-                turbulence : les deux cycles ne se recalent qu'après des minutes. */}
+          <SvgFluxBruit result="ondes" baseFrequency={FLUX[zone.type].baseFrequency} seed={i + 3} zone={zone}
+            dy={FLUX[zone.type].dy} dur={zone.type === 'feu' ? FLUX.feu.dur + i * 0.37 : FLUX.eau.dur + i} />
+          <feDisplacementMap in="SourceGraphic" in2="ondes" scale={FLUX[zone.type].scale} xChannelSelector="R" yChannelSelector="G">
+            {/* Le souffle du feu : une amplitude qui varie sans motif régulier. */}
             {zone.type === 'feu' && <animate attributeName="scale" values="11;16;9;18;12;14;10;17;11"
               keyTimes="0;.09;.21;.34;.46;.58;.71;.86;1" dur={`${3.7 + i * 1.3}s`} repeatCount="indefinite" />}
           </feDisplacementMap>
