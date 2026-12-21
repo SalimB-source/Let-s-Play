@@ -83,7 +83,7 @@ const motes = (options) => Object.freeze({
  * (bougie), `pulse` l'oscillation lente, `orbit` un déplacement circulaire.
  */
 const light = (options) => Object.freeze({
-  color: '#ffffff', intensity: 3, distance: 6.5, decay: 1.6, x: 0, y: 0, z: 1.2, flicker: 0, pulse: 0, pulseHz: 0.2, orbit: 0, orbitHz: 0.03, ...options,
+  color: '#ffffff', intensity: 3, distance: 6.5, decay: 1.6, x: 0, y: 0, z: 1.2, flicker: 0, pulse: 0, pulseHz: 0.2, orbit: 0, orbitHz: 0.03, jitter: 0, ...options,
 });
 
 const TABLE_SCENE_THEMES = {
@@ -208,16 +208,16 @@ const TABLE_SCENE_THEMES = {
   // Le Palais du Pharaon en relief : la peinture choisie est posée sur un
   // terrain modelé (dallage, socles et sphinx, braseros, marches, canaux en
   // creux). La caméra reste fixe, sans poussière ni voile mobile ; seuls les
-  // deux braseros éclairent les pierres d'une lumière stable, et l'eau et les
-  // flammes restent les seules zones animées (calque SVG localisé).
+  // deux braseros éclairent les pierres : leur lumière vacille et tremble, fait
+  // danser les ombres des sphinx et des marches et miroite sur l'eau des canaux.
   'palais-du-pharaon': theme({
     ambient: '#ffffff', key: '#fff1dc', keyIntensity: 0.42, ambientIntensity: 0.6,
-    keyDirection: [-0.45, 0.7, 1], relief: 0.35, roughness: 0.95,
+    keyDirection: [-0.45, 0.7, 1], relief: 0.35, roughness: 0.78,
     cameraFixe: true,
     terrainModele: Object.freeze({ fichier: 'plateau-palais-du-pharaon-relief.png', bas: -0.03443, haut: 0.14599 }),
     lights: [
-      light({ color: '#ffb35e', intensity: 0.9, distance: 2.2, x: -0.63, y: 0, z: 0.9 }),
-      light({ color: '#ffb35e', intensity: 0.9, distance: 2.2, x: 0.62, y: 0, z: 0.9 }),
+      light({ color: '#ffa24a', intensity: 1.5, distance: 2.8, x: -0.63, y: 0, z: 0.55, flicker: 0.38, jitter: 0.018 }),
+      light({ color: '#ffa24a', intensity: 1.5, distance: 2.8, x: 0.62, y: 0, z: 0.55, flicker: 0.38, jitter: 0.018 }),
     ],
     particles: null, overlay: null,
   }),
