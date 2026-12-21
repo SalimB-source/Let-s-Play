@@ -5702,7 +5702,10 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
   const zoneEffet = duel.moba && ['archere-viking-du-givre', 'dragon-du-brasier'].includes(sourceCarteId) ? options?.zone : formeZoneEffet
     ? (zoneValide(options?.zone) ? options.zone : meilleureZone(duel, cote, formeZoneEffet, peseeZone))
     : null;
-  if (!duel.moba && sourceType === 'magie' && zoneEffet) {
+  // Le passage visuel du sort sur sa zone (`RpgSortZoneFx`) : toutes les
+  // magies de zone, et les créatures dont l'effet de zone inflige des dégâts
+  // (souffle du dragon, rafale du braisier, givre de la valkyrie…).
+  if (!duel.moba && zoneEffet && (sourceType === 'magie' || effet.type === 'degats' || Number(effet.degats) > 0)) {
     journaliserAnimationCombat(duel, { type: 'sort-zone', cote, carteId: sourceCarteId, zone: { ...zoneEffet } });
   }
   const dansLaZone = (campEntite, entite) => !zoneEffet
