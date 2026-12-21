@@ -1,0 +1,285 @@
+/**
+ * Le duel au doigt, téléphone couché — la géométrie, et elle seule.
+ * --------------------------------------------------------------------------
+ * Une seule feuille place les blocs du duel tactile en paysage. Pour changer
+ * une taille, changer une mesure ci-dessous : ne pas ajouter de bloc plus bas
+ * ni dans une autre feuille, c'est ainsi que les blocs se recouvraient.
+ *
+ *   identités │ réserves │      champ (4 rangées)      │  menu
+ *   adverses  │ Struct.  │  fond puis front adverses   │  actions du moment
+ *             │ Site     │─────── ligne médiane ───────│
+ *   identité  │ Struct.  │  front puis fond du joueur  │  tour, Fin du tour
+ *   du joueur │ Site     │  main, centrée en bas       │  Let's Talk
+ *
+ * Tout part de la hauteur : ce que la main et le bandeau du haut laissent se
+ * partage en deux bandes égales, et chaque bande en deux rangées. Une carte ne
+ * peut donc jamais sortir de sa bande, ni passer sous la main. Les réserves
+ * prennent la taille d'une carte et les mêmes rangées que le champ.
+ */
+@media (orientation: landscape) {
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch {
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] {
+    /* Les bords sûrs : encoche à gauche ou à droite, barre de gestes en bas. */
+    --pay-gauche: max(8px, env(safe-area-inset-left, 0px));
+    --pay-droite: max(8px, env(safe-area-inset-right, 0px));
+    --pay-haut: max(8px, env(safe-area-inset-top, 0px));
+    --pay-bas: max(6px, env(safe-area-inset-bottom, 0px));
+    --pay-hauteur: 100vh;
+    /* Les deux colonnes latérales. */
+    --pay-identite: 152px;
+    --pay-actions: clamp(128px, 17vw, 164px);
+    /* La main, puis les bandes : le reste de la hauteur, partagé en deux. */
+    --rpg-main-largeur: clamp(50px, calc(var(--pay-hauteur) * .155), 116px);
+    --rpg-hand-card-mobile: var(--rpg-main-largeur);
+    --rpg-touch-hand: calc(var(--rpg-main-largeur) * 1.25 + 8px + var(--pay-bas));
+    --pay-tete: calc(var(--pay-haut) + 10px);
+    --pay-mediane: 12px;
+    --pay-rangs: 4px;
+    --pay-bande: calc((var(--pay-hauteur) - var(--pay-tete) - var(--pay-mediane) - var(--rpg-touch-hand)) / 2);
+    /* La carte du champ : la moitié d'une bande en hauteur ; en largeur, cinq
+       colonnes (quatre places et les réserves) entre les deux latérales. */
+    --pay-carte: min(
+      calc((var(--pay-bande) - var(--pay-rangs)) / 2.5),
+      calc((100vw - var(--pay-gauche) - var(--pay-droite) - var(--pay-identite) - var(--pay-actions) - 56px) / 5));
+    --rpg-field-card: var(--pay-carte);
+    --rpg-field-min: var(--pay-carte);
+    --rpg-avatar-height: 64px;
+    /* La découpe des deux peintures suit la ligne médiane du champ. */
+    --rpg-ligne-milieu-decalage: calc(var(--pay-tete) + var(--pay-bande) + var(--pay-mediane) / 2 - var(--pay-hauteur) / 2);
+
+    position: relative;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  @supports (height: 100svh) {
+    .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] { --pay-hauteur: 100svh; }
+  }
+
+  /* ── Le champ ─────────────────────────────────────────────────────────── */
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .card-row {
+    position: absolute;
+    grid-area: auto;
+    left: calc(var(--pay-gauche) + var(--pay-identite) + var(--pay-carte) + 16px);
+    right: calc(var(--pay-droite) + var(--pay-actions) + 8px);
+    bottom: auto;
+    width: auto;
+    max-width: none;
+    height: var(--pay-bande);
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .card-row--ennemi {
+    top: var(--pay-tete);
+    align-content: end;
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .card-row--equipe {
+    top: calc(var(--pay-tete) + var(--pay-bande) + var(--pay-mediane));
+    align-content: start;
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .card-row[data-lignes="true"] {
+    --essai-colonne: var(--pay-carte);
+    --rpg-lignes-gap: var(--pay-rangs);
+    --rpg-lignes-card-gap: 8px;
+    row-gap: var(--pay-rangs);
+  }
+  /* La ligne médiane, au milieu de l'espace entre les deux bandes. */
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .card-row--ennemi::after {
+    bottom: calc(var(--pay-mediane) / -2);
+    translate: none;
+  }
+
+  /* ── Les réserves : mêmes rangées, même taille que les cartes ─────────── */
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-sites-lateraux {
+    top: var(--pay-tete);
+    bottom: auto;
+    left: calc(var(--pay-gauche) + var(--pay-identite));
+    display: grid;
+    grid-template-rows: repeat(2, calc(var(--pay-carte) * 1.25));
+    align-content: end;
+    gap: var(--pay-rangs);
+    width: var(--pay-carte);
+    height: var(--pay-bande);
+    transform: none;
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-sites-lateraux--joueur {
+    top: calc(var(--pay-tete) + var(--pay-bande) + var(--pay-mediane));
+    align-content: start;
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__slot {
+    position: relative;
+    display: block;
+    height: 100%;
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__slot > :is(.rpg-sites-lateraux__empty, .rpg-card--site) {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+  /* Le nom de la réserve s'écrit dans la case vide ; une carte posée se
+     reconnaît seule. */
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__label {
+    position: absolute;
+    z-index: 1;
+    inset: auto 2px 12%;
+    width: auto;
+    font-size: clamp(5.5px, calc(var(--pay-carte) * .14), 11px);
+    line-height: 1.1;
+    letter-spacing: 0;
+    pointer-events: none;
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__slot:has(> .rpg-card--site) > .rpg-sites-lateraux__label { display: none; }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__empty {
+    align-content: start;
+    padding-top: 16%;
+    border-color: rgba(224, 190, 132, .38);
+    background: rgba(14, 12, 12, .42);
+    box-shadow: none;
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__empty > small { display: none; }
+
+  /* ── Les identités : l'adversaire en haut, le joueur en bas ───────────── */
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate {
+    top: var(--pay-haut);
+    right: auto;
+    bottom: auto;
+    left: var(--pay-gauche);
+    width: var(--rpg-avatar-height);
+    height: var(--rpg-avatar-height);
+    transform: none;
+  }
+  /* 112 px : coffre, piles et barre de vie, empilés à droite du portrait
+     (`rpg-zones-mobile.css`). */
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate--joueur {
+    top: auto;
+    bottom: calc(var(--pay-bas) + 112px - var(--rpg-avatar-height));
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > :is(.rpg-combat-feed, .rpg-ascension-zone, .rpg-ascension-placement),
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-bottombar > .rpg-console-log {
+    display: none;
+  }
+
+  /* La main adverse dépasse du bord haut, face cachée. */
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-hidden-hand {
+    position: absolute;
+    z-index: 3;
+    grid-area: auto;
+    top: -14px;
+    right: auto;
+    bottom: auto;
+    left: calc(50% + (var(--pay-gauche) + var(--pay-identite) + var(--pay-carte) - var(--pay-droite) - var(--pay-actions)) / 2 + 4px);
+    transform: translateX(-50%);
+  }
+
+  /* ── La main : sur le même axe que le champ ───────────────────────────── */
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-hand-dock {
+    position: absolute;
+    grid-area: auto;
+    inset: auto calc(var(--pay-droite) + var(--pay-actions) + 4px) 0 calc(var(--pay-gauche) + var(--pay-identite) + var(--pay-carte) + 12px);
+    width: auto;
+    height: var(--rpg-touch-hand);
+    min-height: 0;
+    max-height: none;
+    padding: 0;
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] .rpg-hand-dock .rpg-hand {
+    grid-template-columns: repeat(var(--hand-count, 1), minmax(0, calc(var(--rpg-main-largeur) + 3px)));
+    justify-content: center;
+    align-items: end;
+    width: 100%;
+    height: 100%;
+    padding: 0 calc(var(--rpg-main-largeur) * .25) var(--pay-bas);
+    overflow: visible;
+  }
+
+  /* Un éventail à peine ouvert : les cartes du bord gardent leurs valeurs
+     à l'écran. */
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .rpg-hand-dock .rpg-hand .rpg-hand__card:not(.rpg-card-flight) {
+    --hand-fan-step: min(2.5deg, calc(12deg / max(1, var(--hand-count, 1) - 1)));
+    --hand-fan-drop: min(calc(var(--hand-fan-arc, 0) * .4%), 4px);
+  }
+
+  /* ── La colonne des actions ───────────────────────────────────────────── */
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-duel-nav {
+    position: absolute;
+    grid-area: auto;
+    inset: var(--pay-haut) var(--pay-droite) auto auto;
+    margin: 0;
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-turn-rail {
+    position: absolute;
+    grid-area: auto;
+    inset: auto var(--pay-droite) calc(var(--pay-bas) + 46px) auto;
+    width: var(--pay-actions);
+    max-width: none;
+    max-height: none;
+    transform: none;
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .rpg-turn-rail .rpg-turn-indicator strong {
+    font-size: clamp(8px, 1.15vw, 11px);
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  /* Confirmer, résoudre, renoncer : au-dessus du tour, sous le menu. « Fin du
+     tour » ne bouge donc jamais sous le doigt quand un choix apparaît. */
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-bottombar {
+    position: absolute;
+    grid-area: auto;
+    inset: calc(var(--pay-haut) + 44px) var(--pay-droite) auto auto;
+    z-index: 60;
+    width: var(--pay-actions);
+    max-width: none;
+    min-height: 0;
+    height: auto;
+    transform: none;
+  }
+
+  /* Pendant un choix, le rail se réduit à annuler et finir : la colonne ne
+     porte jamais plus que sa hauteur, même sur 320 px. */
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class]:has(> .rpg-bottombar :is(.rpg-btn, .rpg-actions__hint)) > .rpg-turn-rail :is(.rpg-turn-indicator, .rpg-phase-track, .rpg-btn--attaque-tous) {
+    display: none;
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-bottombar .rpg-actions__hint {
+    margin: 0;
+    padding: 4px 6px;
+    font: 600 11px/1.25 system-ui, sans-serif;
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .rpg-duel-nav > span { font-size: 11px; }
+
+  /* ── Les repères des cartes posées restent plus discrets que l'image ──── */
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-row :is(.rpg-card-element-badge.is-plaque, .rpg-mana-cost.is-plaque, .rpg-sort-sceau) {
+    width: clamp(15px, 28cqw, 28px);
+    height: clamp(15px, 28cqw, 28px);
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-row .rpg-card__foot > :is(.rpg-card__stat--atk, .rpg-card__pt) {
+    min-width: 0;
+    padding: 1px 3px;
+    gap: 2px;
+    font-size: clamp(9px, 2.6svh, 15px);
+    line-height: 1.05;
+    border-radius: 4px;
+  }
+
+  /* Le lanceur « Let's Talk » tient dans la colonne, sous « Fin du tour ». */
+  body:has(.rpg-battle--touch[data-scene="duel"]) .social-dock--sablier:not(.is-open) {
+    right: max(8px, env(safe-area-inset-right, 0px));
+    bottom: max(6px, env(safe-area-inset-bottom, 0px));
+    width: auto;
+  }
+  body:has(.rpg-battle--touch[data-scene="duel"]) .social-dock--sablier:not(.is-open) .social-launcher {
+    min-height: 40px;
+    padding: 0 12px;
+  }
+  body:has(.rpg-battle--touch[data-scene="duel"]) .social-dock--sablier:not(.is-open) .social-launcher-logo { height: 20px; }
+}

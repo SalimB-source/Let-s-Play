@@ -143,6 +143,8 @@ import RpgZonesMobile from './RpgZonesMobile.jsx';
 import RpgCardPileStack from './RpgCardPileStack.jsx';
 import './rpg-zones-mobile.css';
 import './rpg-duel-mobile-polish.css';
+// Dernière feuille du duel : elle seule place les blocs au doigt, téléphone couché.
+import './rpg-duel-paysage.css';
 import { RpgAccueilOverview, RpgAccueilRaccourcis } from './RpgAccueilOverview.jsx';
 import './rpg-interface-moderne.css';
 import RpgConqueteCarte from './RpgConqueteCarte.jsx';
