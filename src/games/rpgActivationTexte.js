@@ -274,6 +274,7 @@ function texteActivationBase(carte) {
   const prix = activation.prixPv > 0 ? `Payez ${activation.prixPv} PV : ` : '';
   const forme = zoneFormeCarte(activation.zoneCarteId ?? activation.sortAssocie);
   const effet = activation.effet;
+  const carre = carte.presentationCombatMoba && activation.transfertSort ? 'quatre cases voisines d’un même camp' : 'un carré';
   if (effet?.type === 'teleportation-frappe') return `${nom}Choisissez un emplacement vide légal de votre camp. S’y téléporte, puis inflige son ATQ à la première créature, Structure ou Site légendaire adverse de sa colonne, même non éveillé, sans riposte de combat. Sans cible, se téléporte seulement. Recharge pendant deux tours de son camp, indépendamment de Solde.`;
   if (effet?.type === 'exil' && Number.isFinite(effet.coutMin)) return `${nom}Exilez une créature adverse de coût ${effet.coutMin} ou plus${effet.colonneSource ? ' dans sa colonne' : ''}. Recharge pendant deux tours de son camp.`;
   if (effet?.colonneSource && effet.type === 'degats') return `${nom}Inflige ${effet.amount} ou ${effet.amountMax} dégâts au hasard à chaque créature adverse de sa colonne (tirage indépendant par créature). Recharge pendant deux tours de son camp.`;
@@ -296,13 +297,13 @@ function texteActivationBase(carte) {
     return `${nom}${prix}Dans une rangée choisie, renvoyez les créatures sauf les Vampires dans la main de leur propriétaire. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.`;
   }
   if (forme && effet?.type === 'destruction-coutmax' && effet.gel) {
-    return `${nom}${prix}Dans un carré, détruisez les créatures de coût ${effet.coutMax} ou moins, puis gelez les survivantes de ce carré.`;
+    return `${nom}${prix}Dans ${carre}, détruisez les créatures de coût ${effet.coutMax} ou moins, puis gelez les survivantes de cette zone.`;
   }
   if (forme && effet?.type === 'buff' && effet.cible === 'creatures-adverses') {
-    return `${nom}${prix}Dans un carré adverse, les créatures gagnent ${signe(effet.atk)}/${signe(effet.def)} jusqu’à la fin du tour, sans descendre sous ${effet.minimum}/1.`;
+    return `${nom}${prix}Dans ${carte.presentationCombatMoba && activation.transfertSort ? 'quatre cases adverses voisines' : 'un carré adverse'}, les créatures gagnent ${signe(effet.atk)}/${signe(effet.def)} jusqu’à la fin du tour, sans descendre sous ${effet.minimum}/1.`;
   }
   if (forme && effet?.type === 'degats') {
-    const zone = forme === 'rangee3' ? 'une rangée de trois cases' : forme === 'rangee' ? 'une rangée' : forme === 'colonne' ? 'une colonne' : 'un carré';
+    const zone = forme === 'rangee3' ? 'une rangée de trois cases' : forme === 'rangee' ? 'une rangée' : forme === 'colonne' ? 'une colonne' : carre;
     const cibles = effet.cible === 'toutes-autres' || effet.inclutAllies ? 'à toutes les créatures' : 'aux créatures adverses';
     const gel = effet.gel ? ' et les gèle' : effet.gelChance ? `, avec ${Math.round(effet.gelChance * 100)} % de chances de geler chacune` : '';
     const echo = effet.echo ? ` ; ${effet.echo.amount} dégât supplémentaire aux créatures adverses au début de votre prochain tour` : '';
@@ -315,7 +316,8 @@ function texteActivationBase(carte) {
 /** Toutes les capacités suivent la même cadence, même si leur texte propre
  * décrit un coût, une réponse ou une évolution particulière. */
 export function texteActivation(carte) {
-  const texte = texteActivationBase(carte);
+  const base = texteActivationBase(carte);
+  const texte = base && carte?.activation?.texteLienSort ? `${base} ${carte.activation.texteLienSort}` : base;
   if (!texte || /Recharge pendant deux tours de son camp(?:, indépendamment de Solde)?\./u.test(texte)) return texte;
   return `${texte} Recharge pendant deux tours de son camp.`;
 }

@@ -13228,6 +13228,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         ...(cibleSecondaireId ? { cibleSecondaireId } : {}) });
     }
     if (res.ok) {
+      const source = duel.joueur.creatures.find(e => e.id === sourceId);
+      signalerTutoriel('capacite-activee', { cardId: source?.carteId, entiteId: sourceId });
       conserverAnnulation(etatAvantAction);
       if (res.activationDifferee) activationDiffereeRef.current = { duel, avant: champAvantAction, debut: debutJournalDestructions, flashId: duel.flashCarteSeq, vu: false, son: sonActivation };
       else animerModificationsChamp(champAvantAction, [], debutJournalDestructions);

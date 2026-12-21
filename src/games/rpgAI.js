@@ -3081,7 +3081,8 @@ function choisirActivationHeuristiqueIA(duel, cote, options = {}) {
   for (const entite of duel[cote].creatures) {
     if (options.sourceId && entite.id !== options.sourceId) continue;
     const carte = rpgCarteEvolution(duelCardById(entite.carteId), entite);
-    const activation = carte?.activation;
+    const imprimee = carte?.activation;
+    const activation = imprimee?.lienSort ? { ...imprimee, effet: effetLie({ effet: imprimee.effet, lien: imprimee.lienSort }, lienSatisfait({ lien: imprimee.lienSort }, duel[cote].creatures)) } : imprimee;
     if (!activation?.effet) continue;
     if (!moteur.rpgPeutActiverCapacite(duel, cote, entite.id)) continue;
     const effet = activation.effet;

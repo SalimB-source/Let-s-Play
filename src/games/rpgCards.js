@@ -5,6 +5,7 @@ import { RPG_EQUIPEMENTS_RETIRES, equipementRetire } from './rpgEquipementsRetir
 import { RPG_SITES_LEGENDAIRES } from './rpgSitesLegendaires.js';
 import { RPG_STRUCTURES } from './rpgStructures.js';
 import { RPG_DRAGONS_CREATURES, RPG_DRAGONS_MAGIES } from './rpgDragons.js';
+import { RPG_ASSOCIATIONS_SORTS } from './rpgAssociationsSorts.js';
 import { RPG_SORTS_TRANSFERES, sortTransfere } from './rpgSortsTransferes.js';
 /**
  * Catalogue de cartes de l’univers « Le Sablier ».
@@ -421,7 +422,7 @@ export const CARD_KIND_LABELS = {
  * 🛡 la défense, et parfois une capacité À L'ARRIVÉE ou QUAND ELLES
  * MEURENT. Set jouable : créatures, héros, terrains et sorts composent les decks.
  */
-export const RPG_CREATURE_CARDS = [
+const RPG_CREATURE_CARDS_BASE = [
   {
     id: 'profanatrice-des-sanctuaires', name: 'Profanatrice des sanctuaires', art: 'profanatrice-des-sanctuaires',
     element: 'tenebres', cost: 3, atk: 2, def: 3, rarity: 'inhabituelle',
@@ -3292,6 +3293,22 @@ export function armeById(id) {
     ?? RPG_TOUR_OUBLIEE_ARMES.find((card) => card.id === id)
     ?? null;
 }
+
+/** Ajouter les effets sans toucher aux arrivées, morts, statistiques ou évolutions.
+ * Une activation existante reste prioritaire (notamment Kagutsuchi). */
+export const RPG_CREATURE_CARDS = RPG_CREATURE_CARDS_BASE.map((carte) => {
+  const sortId = Object.keys(RPG_ASSOCIATIONS_SORTS).find(id => RPG_ASSOCIATIONS_SORTS[id] === carte.id);
+  if (!sortId) return carte;
+  const sort = RPG_MAGIE_CARDS_ARCHIVES.find(c => c.id === sortId);
+  if (!sort) throw new Error(`Sort archivé manquant : ${sortId}`);
+  const effet = structuredClone(sort.effet);
+  const cible = ['creature', 'creature-amie'].includes(effet.cible) ? effet.cible : 'aucune';
+  return { ...carte, activation: {
+    nom: sort.name, cible, effet, ...(sort.prixPv ? { prixPv: sort.prixPv } : {}),
+    ...carte.activation, sortAssocie: sortId, transfertSort: true,
+    ...(sort.lien ? { lienSort: structuredClone(sort.lien), texteLienSort: sort.text.match(/Avec [^.]+\./u)?.[0] ?? '' } : {}),
+  } };
+});
 
 export const RPG_MAGIE_CARDS = RPG_MAGIE_CARDS_ARCHIVES.filter((carte) => !sortTransfere(carte.id));
 
