@@ -16,7 +16,7 @@ const fields = {
     "takeText": "يصدر Wuthering Waves الإصدار 4.0 في 22 ديسمبر 2026 (UTC+8)، مع منطقة Sierra Buffalo، وAnna وLucielle، وStrider Mechsuit المجاني، وعودة تعاون Cyberpunk: Edgerunners. وتُجرى الصيانة من الرابعة إلى الحادية عشرة في 22 (UTC+8)، أي ابتداءً من مساء 21 ديسمبر في أوروبا، والتنزيل المسبق مفتوح منذ 20 ديسمبر.",
     "cover": "WUTHERING WAVES · الإصدار 4.0",
     "imageAlt": "مرئي رسمي للعبة Wuthering Waves بالإصدار 4.0.",
-    "credit": "مرئي مُعاد من ملاحظة الصيانة الرسمية للعبة Wuthering Waves في 14 ديسمبر 2026. لا يوجد فيديو رسمي مخصص لهذا الإصدار مضمّن.",
+    "credit": "مرئي مُعاد من ملاحظة الصيانة الرسمية للعبة Wuthering Waves في 14 ديسمبر 2026. المقطورة الرسومية الرسمية وSpecial Broadcast للإصدار 4.0 مضمّنان في كتلة الفيديو.",
     "imageCredit": "مرئي رسمي · KURO GAMES",
     "source": "المصدر الرسمي: KURO GAMES، «Wuthering Waves Update Content | Version 4.0 “Homebound, Into Twilight, Scars and All” Planned for Release on December 22nd (UTC+8)»، و«Wuthering Waves Version 4.0 Update Maintenance Notice»، نُشرا في 18 و14 ديسمبر 2026؛ جرى التحقق من المحتوى والمواعيد والتنزيل المسبق في 21 ديسمبر.",
     "sourceName": "KURO GAMES",

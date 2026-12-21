@@ -43,15 +43,30 @@ test('édition du 21 décembre : actualités sourcées, illustrées et indexées
     assert.ok(read('public/sitemap.xml').includes(`/news/${key}</loc>`), `${key}: sitemap route`);
   }
 
-  // Aucune des quatre actus n'a de vidéo officielle vérifiée sur une chaîne
-  // YouTube officielle : chaque entrée porte une mention d'absence explicite,
-  // sans identifiant inventé.
-  for (const key of Object.keys(dec21.dailyStories)) {
+  // Trois des quatre actus ont une vidéo publiée par leur chaîne officielle
+  // (Kuro Games, Redbeet Interactive, Netflix), contrôlée sur YouTube le
+  // 21.12.2026. Le billet d'Anthropic n'en a pas : l'absence est dite, sans
+  // identifiant inventé.
+  const withVideo = [
+    'wuthering-waves-4-0-homebound-into-twilight-scars-and-all-22-decembre',
+    'raft-the-deep-expansion-2027',
+    'cinema/untold-one-giant-upset-netflix-21-decembre',
+  ];
+  for (const key of withVideo) {
     const entry = getArticleTrailerEntry(key);
     assert.ok(entry, `${key}: entrée du bloc média`);
-    assert.ok(entry.pending && entry.pending.length > 40, `${key}: absence de vidéo explicitée`);
-    assert.equal(entry.items, undefined, `${key}: pas de vidéo inventée`);
+    assert.ok(entry.items?.length, `${key}: vidéos officielles`);
+    assert.equal(entry.pending, undefined, `${key}: pas de mention d'absence`);
+    for (const item of entry.items) {
+      assert.match(item.id, /^[A-Za-z0-9_-]{11}$/, `${key}: identifiant YouTube`);
+      assert.ok(item.title && item.channel && item.note?.length > 40, `${key}: traçabilité`);
+      assert.match(item.verified, /^\d{2}\.\d{2}\.\d{4}$/, `${key}: date de contrôle`);
+    }
   }
+  const anthropic = getArticleTrailerEntry('tech/anthropic-blocage-pretraining-ia-18-decembre');
+  assert.ok(anthropic, 'Anthropic : entrée du bloc média');
+  assert.ok(anthropic.pending && anthropic.pending.length > 40, 'Anthropic : absence de vidéo explicitée');
+  assert.equal(anthropic.items, undefined, 'Anthropic : pas de vidéo inventée');
 });
 
 test('édition du 21 décembre : les pages courantes pointent vers les nouvelles routes', () => {

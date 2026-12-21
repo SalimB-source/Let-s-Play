@@ -120,29 +120,53 @@ export function trailerWatchUrl(id, playlistId) {
 
 export const articleTrailers = {
   // ---- Édition du 21 décembre 2026 -----------------------------------------
-  // Aucun des quatre sujets n'a de vidéo officielle vérifiée sur une chaîne
-  // YouTube officielle à la date de publication : Kuro Games publie des notes
-  // de version écrites, Redbeet Interactive annonce The Deep avec une bande-
-  // annonce hébergée sur sa chaîne, Netflix diffuse le documentaire sur sa
-  // plateforme et Anthropic publie un billet de politique. L'absence est dite
-  // dans chaque article, sans inventer de lecteur.
+  // Trois des quatre sujets ont une vidéo publiée par leur chaîne officielle,
+  // contrôlée sur YouTube (oEmbed) le 21.12.2026 : l'animé « Beneath Promeus's
+  // Embrace » et le Special Broadcast de la version 4.0 pour Kuro Games, la
+  // bande-annonce de The Deep pour Redbeet Interactive, le trailer du
+  // documentaire pour Netflix. Seul le billet d'Anthropic n'en a pas : son
+  // absence est dite dans l'article, sans inventer de lecteur.
   "wuthering-waves-4-0-homebound-into-twilight-scars-and-all-22-decembre": {
     label: "WUTHERING WAVES · 4.0",
     meta: "KURO GAMES · VERSION 4.0",
-    pending: "Kuro Games a publié le 18 décembre le contenu de la version 4.0 et la note de maintenance du 14 décembre, sans bande-annonce dédiée à cette version. Aucun clip tiers n’est présenté comme officiel.",
-    credit: "Visuel officiel de la note de maintenance Wuthering Waves. Aucun lecteur vidéo n’est intégré faute de vidéo officielle dédiée.",
+    credit: "Bande-annonce animée et présentation officielles de la version 4.0, publiées par la chaîne Wuthering Waves (Kuro Games). Vidéo promotionnelle, pas des images de notre rédaction.",
+    items: [{
+      id: "cChHhTZMWlI", kind: "trailer",
+      title: "Beneath Promeus's Embrace",
+      channel: "Wuthering Waves",
+      note: "Animé officiel de 1 min 44 publié le 18 novembre 2026 : la New Federation, ses drones de surveillance, les sept Résonateurs annoncés et Anna, la Résonatrice de la version 4.0.",
+      verified: "21.12.2026",
+    }, {
+      id: "Kb8wSnPD7FE", kind: "presentation",
+      title: "Wuthering Waves Version 4.0 Preview Special Broadcast",
+      channel: "Wuthering Waves",
+      note: "Présentation officielle du 11 décembre 2026 : le titre « Homebound, Into Twilight, Scars and All », les bannières d'Anna et Lucielle, le Strider Mechsuit et les récompenses de connexion.",
+      verified: "21.12.2026",
+    }],
   },
   "raft-the-deep-expansion-2027": {
     label: "RAFT · THE DEEP",
     meta: "REDBEET INTERACTIVE · STEAM",
-    pending: "Redbeet Interactive a annoncé The Deep le 18 décembre sur le fil Steam de Raft, avec une bande-annonce de présentation sur la chaîne YouTube du jeu. Aucun extrait n’est intégré dans cette page.",
-    credit: "Visuel de Raft repris de la page Steam officielle. La bande-annonce est hébergée sur la chaîne officielle du jeu.",
+    credit: "Bande-annonce officielle de The Deep, publiée par Redbeet Interactive le 18 décembre 2026. Vidéo promotionnelle, pas des images de notre rédaction.",
+    items: [{
+      id: "v_J1i9PC65k", kind: "trailer",
+      title: "Raft: The Deep - Expansion Reveal Trailer",
+      channel: "Redbeet Interactive",
+      note: "Bande-annonce officielle de 33 secondes : une cloche de plongée, une cité engloutie, une ferme aquatique et des créatures sous-marines. Elle ne donne ni date exacte, ni prix, ni plateforme.",
+      verified: "21.12.2026",
+    }],
   },
   "cinema/untold-one-giant-upset-netflix-21-decembre": {
     label: "ONE GIANT UPSET · NETFLIX",
     meta: "NETFLIX TUDUM · DOCUMENTAIRE",
-    pending: "Netflix Tudum a annoncé le documentaire le 3 décembre et confirme sa diffusion le 21 décembre, sans publier d’extrait sur une chaîne YouTube officielle vérifiée. Le film reste à regarder sur Netflix.",
-    credit: "Image de presse du documentaire fournie par Netflix Tudum. Aucune vidéo officielle n’est intégrée.",
+    credit: "Bande-annonce officielle du documentaire, publiée par Netflix le 3 décembre 2026. Vidéo promotionnelle, pas des images de notre rédaction.",
+    items: [{
+      id: "z2GG7kWp5P8", kind: "trailer",
+      title: "Untold: One Giant Upset | Official Trailer | Netflix",
+      channel: "Netflix",
+      note: "Bande-annonce officielle parue le 3 décembre 2026 : Eli Manning, Michael Strahan, Tom Coughlin, David Tyree et Tom Brady racontent la saison 2007 des Giants et le Super Bowl XLII.",
+      verified: "21.12.2026",
+    }],
   },
   "tech/anthropic-blocage-pretraining-ia-18-decembre": {
     label: "ANTHROPIC · GARDE-FOUS IA",

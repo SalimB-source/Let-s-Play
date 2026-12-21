@@ -16,7 +16,7 @@ const fields = {
     "takeText": "Wuthering Waves version 4.0 releases on 22 December 2026 (UTC+8), with the Sierra Buffalo region, the Resonators Anna and Lucielle, the free Strider Mechsuit and the return of the Cyberpunk: Edgerunners collaboration. Maintenance runs from 04:00 to 11:00 on the 22nd (UTC+8), that is from the evening of 21 December in Europe, and pre-download has been open since 20 December.",
     "cover": "WUTHERING WAVES · VERSION 4.0",
     "imageAlt": "Official Wuthering Waves visual for version 4.0.",
-    "credit": "Visual reused from the official Wuthering Waves maintenance notice of 14 December 2026. No official video dedicated to this version is embedded.",
+    "credit": "Visual reused from the official Wuthering Waves maintenance notice of 14 December 2026. The official animated trailer and the version 4.0 Special Broadcast are embedded in the video block.",
     "imageCredit": "OFFICIAL VISUAL · KURO GAMES",
     "source": "Official source: KURO GAMES, “Wuthering Waves Update Content | Version 4.0 ‘Homebound, Into Twilight, Scars and All’ Planned for Release on December 22nd (UTC+8)”, and “Wuthering Waves Version 4.0 Update Maintenance Notice”, published 18 and 14 December 2026; content, schedule and pre-download checked on 21 December.",
     "sourceName": "KURO GAMES",
