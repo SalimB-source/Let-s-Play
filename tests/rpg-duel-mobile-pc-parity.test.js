@@ -54,7 +54,9 @@ test('les réserves de chaque camp occupent la bande de leur camp', () => {
 });
 
 test('la main commence après la colonne des identités et finit avant les actions', () => {
-  assert.match(regle('> .rpg-hand-dock'), /inset: auto calc\([^;]*--pay-actions[^;]*0\s+calc\([^;]*--pay-identite/);
+  assert.match(regle('> .rpg-hand-dock'), /inset: auto var\(--pay-main-droite\) 0 var\(--pay-main-gauche\)/);
+  assert.match(paysage, /--pay-main-gauche: calc\([^;]*--pay-identite/);
+  assert.match(paysage, /--pay-main-droite: calc\([^;]*--pay-actions/);
 });
 
 test('les créatures ne grandissent que si aucune rangée arrière ne sert', () => {
@@ -69,4 +71,23 @@ test('« Fin du tour » s’allume quand il ne reste ni carte, ni attaque, ni ef
   assert.match(calcul, /main\.some\(\(carteId\) => carteJouable/);
   assert.match(page, /data-tour-epuise=\{tourEpuise \? 'true' : undefined\}/);
   assert.match(paysage, /\.rpg-btn--endturn:not\(\[data-tour-epuise\]\)/);
+});
+
+test('les cartes de la main portent les mêmes valeurs que les cartes posées', () => {
+  assert.match(paysage, /:is\(\.card-row \.rpg-card--img \.rpg-card__foot, \.rpg-hand \.rpg-hand__card--img \.rpg-hand__stats\) \{/);
+  // Quand les cartes se recouvrent, la défense reste dans la partie visible.
+  assert.match(paysage, /--pay-vue: min\(var\(--rpg-main-largeur\),[\s\S]*?var\(--hand-count, 1\)\)\)/);
+  assert.match(paysage, /right: calc\(102cqw - var\(--pay-vue\)\)/);
+});
+
+test('la réserve visée s’éclaire et la phase se lit en un mot', () => {
+  assert.match(page, /data-visee=\{!entite && familleVisee === famille \? 'true' : undefined\}/);
+  assert.match(paysage, /\.rpg-sites-lateraux__slot\[data-visee\]/);
+  for (const mot of ['Préparation', 'Attaque', 'Défense']) assert.ok(page.includes(`mot: '${mot}'`));
+  assert.match(paysage, /\.rpg-phase-step\.is-active::after \{\s*content: attr\(data-mot\)/);
+});
+
+test('le menu d’une créature s’ouvre sous sa carte, sans couvrir l’adversaire', () => {
+  assert.match(paysage, /--menu-sous-carte: 1/);
+  assert.match(page, /sousCarte \? r\.bottom \+ 3 : auDessus/);
 });
