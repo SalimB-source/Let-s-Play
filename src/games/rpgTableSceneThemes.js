@@ -201,7 +201,13 @@ const TABLE_SCENE_THEMES = {
   // et la dalle lisse du cercle se suffit à elle-même.
   'necropole-des-dalles': theme({
     ambient: '#fff8e6', key: '#fff2cc', keyIntensity: 0.52, ambientIntensity: 0.6,
-    keyDirection: [0.15, 0.98, 1], relief: 1.6, roughness: 0.92,
+    keyDirection: [-0.5, 0.62, 0.85], relief: 0.7, roughness: 0.92,
+    // Le plateau en relief : pyramides, dalle du cercle et son anneau gravé,
+    // vases canopes, obélisque couché, rive de roseaux et de palmiers, et la
+    // berge qui descend vers le Nil, sur le bord droit. Caméra fixe : le
+    // courant du Nil (calque SVG) reste calé sur l'eau peinte.
+    cameraFixe: true,
+    terrainModele: Object.freeze({ fichier: 'plateau-necropole-des-dalles-relief.png', bas: -0.03393, haut: 0.08659 }),
     particles: motes({ count: 58, color: '#fff3cf', size: 0.028, opacity: 0.5, vx: 0.07, vy: 0.05, sway: 0.08, swayHz: 0.18, z: 0.7, zSpread: 0.5 }),
     overlay: { kind: 'ombre', color: '#c08a4a', opacity: 0.1, speed: 0.006, scale: 2.6 },
   }),
@@ -381,7 +387,9 @@ const TABLE_RELIEFS = Object.freeze({
     {kind:'tipaza-ruines-romaines-3d',u:0.035,v:0.49,size:0.17,angle:8},
     {kind:'tipaza-ruines-romaines-3d',u:0.965,v:0.49,size:0.17,angle:172},
   ],
-  'necropole-des-dalles': [{kind:'dunes-relief',u:0.16,v:0.08,size:0.18,angle:0},{kind:'dunes-relief',u:0.84,v:0.08,size:0.18,angle:0},{kind:'colonnes-relief',u:0.5,v:0.94,size:0.13,angle:0}],
+  // Le relief vient du terrain modelé : plus de dunes ni de colonnes posées
+  // par-dessus la peinture (elles flottaient sur les pyramides et dans le Nil).
+  'necropole-des-dalles': [],
   'palais-du-pharaon': [],
   'navire-pirate': [
     {kind:'navire-pirate-3d',u:0.08,v:0.5,size:0.22,angle:0},

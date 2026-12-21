@@ -169,7 +169,7 @@ test('les deux plateaux des Ténèbres sont livrés : le désert du Nil et le pa
   assert.match(necropole.nom, /Nécropole/i);
   assert.match(necropole.fichier, /\.jpg$/);
   // L’Égypte : le Nil, les pyramides, le cercle d’hiéroglyphes, la pesée des âmes.
-  for (const motif of ['Nil', 'pyramides', 'hiéroglyphes', 'canopes', 'shabti']) {
+  for (const motif of ['Nil', 'pyramides', 'hiéroglyphes', 'canopes', 'obélisque']) {
     assert.match(necropole.resume, new RegExp(motif, 'i'), `le résumé nomme ${motif}`);
   }
   // Le décor est **entièrement extérieur et en plein jour** : pas de temple,
@@ -185,16 +185,15 @@ test('les deux plateaux des Ténèbres sont livrés : le désert du Nil et le pa
     'les pyramides sont posées sur le plateau, pas au loin');
   assert.match(necropole.resume, /d’en haut|d.en haut/i, 'et vues de dessus');
   assert.match(necropole.resume, /deux pyramides[^.]*gauche/i, 'deux pyramides à gauche');
-  assert.match(necropole.resume, /une[^.]*droite/i, 'et une à droite');
   // Le centre du plateau reste vide : c'est la zone des cartes.
   assert.match(necropole.resume, /au centre[^.]*cercle[^.]*vide|cercle[^.]*vide/i,
     'le cercle du centre est vide');
-  // Le Nil longe le bas du cadre.
-  assert.match(necropole.resume, /Nil[^.]*bas du cadre/i, 'le Nil est en bas');
+  // Le Nil longe le bord droit du cadre, sur toute la hauteur.
+  assert.match(necropole.resume, /Nil[^.]*bord droit/i, 'le Nil est sur le côté droit');
   // Le décor est allégé : quelques objets nommés, pas un inventaire.
   assert.doesNotMatch(necropole.resume, /natron|bandelettes|scarabée/i,
     'le plateau allégé ne garde que quelques objets');
-  assert.equal(necropole.fichier, 'plateau-necropole-des-dalles-v2.jpg');
+  assert.equal(necropole.fichier, 'plateau-necropole-des-dalles-v3.jpg');
 
   const palais = plateauParId('palais-du-pharaon');
   assert.ok(palais, 'Le Palais du Pharaon fait partie des plateaux');

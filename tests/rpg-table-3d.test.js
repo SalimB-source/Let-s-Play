@@ -123,7 +123,7 @@ test('les Îles Célestes ajoutent des montagnes et une forêt 3D sur la rive no
   assert.ok(theme.reliefs.every((relief) => relief.u < 0.3 || relief.u > 0.7 || relief.kind === 'chaine-montagne'));
 });
 
-const PLATEAUX_SANS_RELIEFS = Object.freeze(['palais-du-pharaon']);
+const PLATEAUX_SANS_RELIEFS = Object.freeze(['palais-du-pharaon', 'necropole-des-dalles']);
 
 test('chaque plateau possède des reliefs adaptés à son décor, sur les bordures', () => {
   for (const [id, theme] of Object.entries(RPG_TABLE_SCENE_THEMES)) {
@@ -227,6 +227,15 @@ test('le Palais du Pharaon pose sa peinture sur un terrain modelé, caméra fixe
   assert.ok(theme.lights.every((lamp) => lamp.jitter > 0 && lamp.jitter <= 0.03), 'le foyer tremble autour de la braise, sans quitter le brasero');
   assert.equal(theme.particles, null, 'aucune poussière ajoutée');
   assert.equal(theme.overlay, null, 'aucun voile animé sur l’architecture');
+});
+
+test('la Nécropole des dalles est en relief, sans volume posé sur la peinture', () => {
+  const theme = tableSceneTheme('necropole-des-dalles');
+  assert.ok(existsSync(new URL(`../public/${theme.terrainModele.fichier}`, import.meta.url)), 'la carte de hauteurs est livrée');
+  assert.ok(theme.terrainModele.bas < 0, 'la berge descend vers le Nil');
+  assert.ok(theme.terrainModele.haut > 0.05, 'les pyramides s’élèvent');
+  assert.deepEqual(theme.reliefs, [], 'plus de dunes ni de colonnes flottantes');
+  assert.ok(theme.particles, 'la poussière du désert reste en suspension');
 });
 
 test('le terrain modelé suit le cadrage cover de la peinture', () => {

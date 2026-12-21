@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'vite';
 import puppeteer from 'puppeteer-core';
 import chromium from '@sparticuz/chromium';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { plateauParId, vignettePlateau } from '../src/games/rpgPlateaux.js';
 import { tableSceneTheme } from '../src/games/rpgTableSceneThemes.js';
 import { RPG_DECORS_ANIMES } from '../src/games/rpgDecorsAnimes.js';
@@ -21,6 +21,18 @@ test('Palais : nouvelle peinture en relief, vignette révisée, aucun effet glob
   const decor = RPG_DECORS_ANIMES[p.id];
   assert.equal(decor.peintureAnimee, true);
   assert.equal(decor.eau.length, 2); assert.equal(decor.feux.length, 2);
+});
+
+test('l’eau et les flammes coulent sans aller-retour visible', () => {
+  for (const fichier of ['RpgPalaisPharaonAnime.jsx', 'RpgRiviereNil.jsx']) {
+    const source = readFileSync(new URL(`../src/games/${fichier}`, import.meta.url), 'utf8');
+    assert.doesNotMatch(source, /attributeName="baseFrequency"/, `${fichier} : le motif ne respire plus (grossir puis rétrécir trahit l’inversion)`);
+    assert.match(source, /<SvgFluxBruit /, `${fichier} : le bruit glisse en continu`);
+    assert.match(source, /regionFlux\(/, `${fichier} : la région du filtre couvre le défilement (sinon une ligne nette apparaît)`);
+  }
+  const flux = readFileSync(new URL('../src/games/SvgFluxBruit.jsx', import.meta.url), 'utf8');
+  assert.match(flux, /begin=\{demi\}/, 'la seconde copie est décalée d’une demi-période');
+  assert.match(flux, /values="0;1;0"[\s\S]*values="1;0;1"/, 'chaque copie est invisible quand elle se recale');
 });
 
 test('Palais en navigateur : seules l’eau et les flammes bougent, cadrage partagé et mouvement réduit', { timeout: 180000 }, async () => {

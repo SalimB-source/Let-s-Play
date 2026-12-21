@@ -2,7 +2,9 @@
 .rpg-riviere-nil {
   position: absolute;
   inset: 0;
-  z-index: -1;
+  /* Au-dessus de la scène WebGL (z-index 0, plus tôt dans le DOM) : à -1, le
+     courant restait caché sous le plateau en relief. */
+  z-index: 0;
   overflow: hidden;
   pointer-events: none;
 }
