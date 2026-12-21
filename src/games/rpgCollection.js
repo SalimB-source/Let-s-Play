@@ -1,3 +1,4 @@
+import { RPG_ASSOCIATIONS_SORTS } from './rpgAssociationsSorts.js';
 import { equipementRetire } from './rpgEquipementsRetires.js';
 import { sortTransfere } from './rpgSortsTransferes.js';
 /**
@@ -234,9 +235,12 @@ export function collectionJoueur({ acquis = null, distante = null, souk = null, 
   // pas en composer — la dotation du catalogue reste la base, et aucune
   // collection existante ne maigrit.
   const coffretDuJoueur = coffret === undefined ? coffretChoisiDeLAppareil() : coffret;
+  // La dotation des anciens comptes conserve aussi les sorts archivés :
+  // ils restent possédés, mais aucun catalogue jouable ne les propose.
   // Le Sanguinaire était fourni dans l'ancienne dotation : son passage en
   // mythique ne doit pas l'enlever aux joueurs sans coffret de bienvenue.
-  const base = coffretDuJoueur ? normaliserCollection(coffretDuJoueur.cardIds) : [...COLLECTION_DEPART, 'sanguinaire-des-dunes'];
+  const anciensSortsCommuns = Object.keys(RPG_ASSOCIATIONS_SORTS).filter(id => ['commune', 'inhabituelle'].includes(cardById(id)?.rarity));
+  const base = coffretDuJoueur ? normaliserCollection(coffretDuJoueur.cardIds) : [...COLLECTION_DEPART, ...anciensSortsCommuns, 'sanguinaire-des-dunes'];
   return fusionnerCollections(
     base,
     acquisNormalise.cartes,
@@ -308,7 +312,7 @@ export function figerAcquisitions({ acquis = null, progression = null } = {}) {
     gel: true,
     cartes: fusionnerCollections(base.cartes, revelationsDepuisEtages(etages),
       // La récompense d'avant retrait reste acquise aux anciens joueurs.
-      (Array.isArray(etages) ? etages : []).flatMap(id => (REVELATIONS_HISTORIQUES[id] ?? []).filter(equipementRetire))),
+      (Array.isArray(etages) ? etages : []).flatMap(id => (REVELATIONS_HISTORIQUES[id] ?? []).filter(id => equipementRetire(id) || sortTransfere(id)))),
   };
 }
 

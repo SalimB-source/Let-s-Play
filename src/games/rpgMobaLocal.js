@@ -1,3 +1,5 @@
+import { zonesSortMoba } from './rpgMobaZones.js';
+import { zoneFormeCarte } from './rpgZoneCartes.js';
 import { rpgCarteEvolution } from './rpgEvolution.js';
 import { rpgFormeEvolution } from './rpgEvolution.js';
 import { rpgConsommerInfiltration } from './rpgInfiltration.js';
@@ -50,7 +52,7 @@ const caleAuditee = (duel, cote, entite) => {
 };
 const fail = (raison) => ({ ok: false, raison });
 export const MOBA_ARRIVEES_ALLIEES = Object.freeze(['serpent-des-deux-rivages', 'gardienne-du-croissant', 'volva-soigneuse', 'faiseur-de-passage', 'tour-de-sable', 'guetteuse-des-marees']);
-export const MOBA_ARRIVEES_HOSTILES = Object.freeze([ 'maitre-du-marteau', 'vipere-de-verre', 'sonneur-fele', 'corbeau-de-givre', 'la-devoreuse', 'eclipse-silencieuse', 'veilleuse-de-la-lune-givree', 'traqueur-des-nuits-sans-lune', 'kraken', 'le-cavalier-sans-nom', 'le-cavalier-de-vapeur', 'oni-de-la-fournaise', 'bakunawa', 'cavalier-amazigh-du-desert', 'souverain-de-la-lune-noire', 'tour-de-braise', 'tour-de-neige']);
+export const MOBA_ARRIVEES_HOSTILES = Object.freeze([ 'professeure-du-temps', 'antiphates-roi-des-lestrygons', 'maitre-du-marteau', 'vipere-de-verre', 'sonneur-fele', 'corbeau-de-givre', 'la-devoreuse', 'eclipse-silencieuse', 'veilleuse-de-la-lune-givree', 'traqueur-des-nuits-sans-lune', 'kraken', 'le-cavalier-sans-nom', 'le-cavalier-de-vapeur', 'oni-de-la-fournaise', 'bakunawa', 'cavalier-amazigh-du-desert', 'souverain-de-la-lune-noire', 'tour-de-braise', 'tour-de-neige']);
 export const MOBA_ARRIVEES_NEUTRES = Object.freeze(['valkyrie-des-neuf-nuits', 'pere-des-corbeaux', 'maitre-des-corbeaux', 'susanoo', 'empereur-du-colisee']);
 // Chercheuse keeps the classic random search for kind === 'arme'.
 // Sabre maudit is included among the audited printed weapons.
@@ -948,17 +950,28 @@ export function rpgMobaChoixActivation(duel, side, sourceId) {
   const source = duel[side].creatures.find(e => e.id === sourceId);
   const activation = rpgCarteEvolution(duelCardById(source?.carteId), source)?.activation;
   const effet = activation?.effet;
-  const sansCible = Boolean(effet?.zoneAttaqueSource) || source?.carteId === 'dune-marchante' || Boolean(effet?.colonneSource && rpgCarteEvolution(duelCardById(source?.carteId), source)?.activation?.cible === 'aucune') || Boolean(effet?.cibleSoi) || Boolean(effet?.type === 'buff' && effet?.cible === 'porteur' && activation?.cible === 'aucune') || Boolean(effet?.type === 'soin-creatures' && effet?.frontSeulement) || Boolean(effet?.type === 'degats' && effet?.cible === 'toutes-creatures' && effet?.frontSeulement && activation?.cible === 'aucune') || ['dragon-du-brasier', 'dragon-de-la-malediction', 'archere-viking-du-givre'].includes(source?.carteId) || ['gain-or', 'jetons'].includes(effet?.type) || ['rapport-du-greffier', 'les-feuillets', 'le-routier', 'lettre-de-marque'].includes(rpgCarteEvolution(duelCardById(source?.carteId), source)?.activation?.sortAssocie) || ['djinn-des-cendres-vengeresses', 'veilleuse-des-citernes', 'ifrit-al-ahmar', 'dragon-des-sables', 'sahir-des-braises', 'braisier-du-souk', 'scalde-des-runes'].includes(source?.carteId);
+  const sansCible = Boolean(activation?.transfertSort && activation.cible === 'aucune') || Boolean(effet?.zoneAttaqueSource) || source?.carteId === 'dune-marchante' || Boolean(effet?.colonneSource && rpgCarteEvolution(duelCardById(source?.carteId), source)?.activation?.cible === 'aucune') || Boolean(effet?.cibleSoi) || Boolean(effet?.type === 'buff' && effet?.cible === 'porteur' && activation?.cible === 'aucune') || Boolean(effet?.type === 'soin-creatures' && effet?.frontSeulement) || Boolean(effet?.type === 'degats' && effet?.cible === 'toutes-creatures' && effet?.frontSeulement && activation?.cible === 'aucune') || ['dragon-du-brasier', 'dragon-de-la-malediction', 'archere-viking-du-givre'].includes(source?.carteId) || ['gain-or', 'jetons'].includes(effet?.type) || ['rapport-du-greffier', 'les-feuillets', 'le-routier', 'lettre-de-marque'].includes(rpgCarteEvolution(duelCardById(source?.carteId), source)?.activation?.sortAssocie) || ['djinn-des-cendres-vengeresses', 'veilleuse-des-citernes', 'ifrit-al-ahmar', 'dragon-des-sables', 'sahir-des-braises', 'braisier-du-souk', 'scalde-des-runes'].includes(source?.carteId);
   const renvoiSonneur = source?.carteId === 'sonneur-fele';
   const degatsCibles = ['degats', 'etourdissement'].includes(effet?.type) && !effet?.choixDegats && rpgCarteEvolution(duelCardById(source?.carteId), source)?.activation?.cible !== 'aucune';
   const buffCibles = effet?.type === 'buff' && ['creature', 'creature-amie'].includes(activation?.cible);
-  if (!source || (!sansCible && !degatsCibles && !buffCibles && !renvoiSonneur && !effet?.ouSorcier && !effet?.choixDegats && !['combat', 'equiper-cimetiere', 'destruction-site-legendaire', 'destruction-arme', 'exil', 'teleportation-frappe'].includes(effet?.type)) || !rpgPeutActiverCapacite(duel, side, sourceId)) return [];
+  if (!source || (!sansCible && !degatsCibles && !buffCibles && !renvoiSonneur && !effet?.ouSorcier && !effet?.choixDegats && !['combat', 'equiper-cimetiere', 'destruction-site-legendaire', 'destruction-arme', 'exil', 'teleportation-frappe', ...(activation?.transfertSort ? ['destruction-cible', 'debuff', 'retour-main'] : [])].includes(effet?.type)) || !rpgPeutActiverCapacite(duel, side, sourceId)) return [];
   if (MOBA_SIDES.some(c => duel[c].creatures.some(e => !combatAudite(e) || !equipementAudite(e) || !caleAuditee(duel, c, e)))) return [];
   if (effet?.type === 'teleportation-frappe' && rpgPeutActiverCapacite(duel, side, sourceId))
     return (rpgCiblesActivationLegales(duel, side, sourceId) ?? []).map(cibleId => ({ cibleId }));
   if (source.carteId === 'scalde-des-runes') return duel.moba.lanes.filter(lane => mobaVoieJouable(duel.moba, side, lane.id)).map(lane => ({ cibleId: null, voieSoin: lane.id }));
   if (source.carteId === 'archere-viking-du-givre') return [0, 1, 2].map(colonne => ({ cibleId: null, zone: { forme: 'rangee3-moba', colonne } }));
   if (source.carteId === 'dragon-du-brasier') return [0, 1, 2, 3, 4].map(colonne => ({ cibleId: null, zone: { forme: 'colonne-moba', colonne } }));
+  const formeTransferee = activation?.transfertSort && zoneFormeCarte(activation.zoneCarteId ?? activation.sortAssocie);
+  if (formeTransferee) {
+    const zones = zonesSortMoba(formeTransferee, side).filter(zone => activation.sortAssocie !== 'embuscade' || zone.camp !== side);
+    const voies = activation.prixPv > 0 ? mobaVoiesCombat(duel.moba, source.mobaLane)
+      .filter(id => mobaVoieJouable(duel.moba, side, id) && mobaVoie(duel.moba, id).hp[side] > activation.prixPv) : [null];
+    return zones.flatMap(zone => voies.map(voieSoin => ({ cibleId: null, zone, ...(voieSoin ? { voieSoin } : {}) })));
+  }
+  if (sansCible && activation?.transfertSort && (activation.prixPv > 0 || effet?.type === 'soin' || effet?.type === 'transfert'))
+    return mobaVoiesCombat(duel.moba, source.mobaLane)
+      .filter(id => mobaVoieJouable(duel.moba, side, id) && (!(activation.prixPv > 0) || mobaVoie(duel.moba, id).hp[side] > activation.prixPv))
+      .map(voieSoin => ({ cibleId: null, voieSoin }));
   if (sansCible) return [{ cibleId: null }];
   const enJeu = (c, e) => duel.moba.lanes.some(l => mobaVoieJouable(duel.moba, c, l.id) && l.slots[c].includes(e.id));
   const cibles = new Set(rpgCiblesActivationLegales(duel, side, sourceId) ?? []);
@@ -967,7 +980,7 @@ export function rpgMobaChoixActivation(duel, side, sourceId) {
       ? duel[side].creatures
       : [...duel.joueur.creatures, ...duel.sorcier.creatures];
     return candidats.filter((candidate) => {
-      const camp = duel[side].creatures.some((entite) => entite.id === candidate.id) ? side : autre(side);
+      const camp = duel[side].creatures.some((entite) => entite.id === candidate.id) ? side : (side === 'joueur' ? 'sorcier' : 'joueur');
       return cibles.has(candidate.id) && enJeu(camp, candidate);
     }).map((candidate) => ({ cibleId: candidate.id }));
   }
@@ -978,17 +991,17 @@ export function rpgMobaChoixActivation(duel, side, sourceId) {
   if (effet?.type === 'destruction-site-legendaire') return duel[side === 'joueur' ? 'sorcier' : 'joueur'].creatures
     .filter(e => cibles.has(e.id) && enJeu(side === 'joueur' ? 'sorcier' : 'joueur', e)).map(e => ({ cibleId: e.id }));
   if (renvoiSonneur) return duel[side === 'joueur' ? 'sorcier' : 'joueur'].creatures.filter(e => cibles.has(e.id) && enJeu(side === 'joueur' ? 'sorcier' : 'joueur', e)).map(e => ({ cibleId: e.id }));
-  if (degatsCibles || ['destruction-arme', 'exil'].includes(effet.type)) return [...duel.joueur.creatures, ...duel.sorcier.creatures].filter(e => cibles.has(e.id)
+  if (degatsCibles || ['destruction-arme', 'exil', ...(activation?.transfertSort ? ['destruction-cible', 'debuff', 'retour-main'] : [])].includes(effet.type)) return [...duel.joueur.creatures, ...duel.sorcier.creatures].filter(e => cibles.has(e.id)
     && enJeu(duel.joueur.creatures.includes(e) ? 'joueur' : 'sorcier', e)).map(c => ({ cibleId: c.id }));
   if (effet.choixDegats) {
     const adv = side === 'joueur' ? 'sorcier' : 'joueur';
     const ciblesMultiples = new Set(rpgCiblesActivationLegales(duel, side, sourceId, { plusieursCibles: true }) ?? []);
     const ennemis = duel[adv].creatures.filter(e => ciblesMultiples.has(e.id) && enJeu(adv, e));
-    const ennemisVoiesSource = ennemis.filter(e => mobaPartageVoie(duel.moba, source.mobaLane, e.mobaLane));
+    const ennemisVoiesSource = activation.transfertSort ? ennemis : ennemis.filter(e => mobaPartageVoie(duel.moba, source.mobaLane, e.mobaLane));
     return [
       ...ennemisVoiesSource.filter(cible => cibles.has(cible.id)).map(cible => ({ cibleId: cible.id })),
       ...ennemisVoiesSource.flatMap((cible, index) =>
-        ennemisVoiesSource.slice(index + 1).filter(secondaire => mobaPartageVoie(duel.moba, cible.mobaLane, secondaire.mobaLane))
+        ennemisVoiesSource.slice(index + 1).filter(secondaire => activation.transfertSort || mobaPartageVoie(duel.moba, cible.mobaLane, secondaire.mobaLane))
           .map(secondaire => ({ cibleId: cible.id, cibleSecondaireId: secondaire.id }))),
     ];
   }

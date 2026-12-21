@@ -4,8 +4,8 @@
 /** 20 cartes, exactement deux couleurs, deux sites et deux structures économiques adaptés à leur stratégie.
  * Exactement deux armes distinctes par liste, avec une majorité de créatures. Chaque liste contient un dragon de sa couleur principale.
  * Les quotas de rareté restent respectés. Chaque liste garde assez de petites
- * créatures, deux sorcelleries et peu de finisseurs, ainsi que ses matériaux
- * d’Ascension. Les sorcelleries se jouent uniquement pendant son propre tour. */
+ * créatures, des effets activés et peu de finisseurs, ainsi que ses matériaux
+ * d’Ascension. Les capacités remplacent les anciens sorts. */
 export const RPG_DECKS_THEMATIQUES = Object.freeze([
   Object.freeze({
     id: 'sable', name: 'Éclaireurs des pistes', elements: Object.freeze(['sable', 'neige']),
@@ -17,7 +17,7 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       'lion-des-salines', 'chevalier-chat-cuirasse-de-sel', 'chevalier-serpent-des-salines',
       'chevalier-dragon-des-salines', 'jitte-d-amayas', 'chien-du-guet',
       'caravansarail-des-dinars', 'clairiere-des-neuf-givres', 'echoppe-des-dinars',
-      'rapport-du-greffier', 'mur-de-boucliers',
+      'guetteur-du-beffroi', 'drakkar-a-tete-de-dragon',
     ]),
   }),
   Object.freeze({
@@ -28,8 +28,8 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       'loup-des-neiges', 'veilleuse-des-citernes', 'veilleur-des-citernes',
       'mine-des-deniers-givres', 'tour-des-flots', 'dragon-du-givre',
       'marteau-du-tonnerre', 'baton-des-citernes', 'observatoire-des-marees',
-      'mine-du-roi-sous-la-glace', 'comptoir-des-marees', 'eau-de-la-source',
-      'festin-des-vaillants', 'ours-du-tonnerre', 'loup-briseur-de-banquise',
+      'mine-du-roi-sous-la-glace', 'comptoir-des-marees', 'veilleur-des-citernes',
+      'scalde-des-runes', 'ours-du-tonnerre', 'loup-briseur-de-banquise',
       'guerrier-au-bouclier-rond', 'volva-soigneuse',
     ]),
   }),
@@ -42,8 +42,8 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       'atelier-des-deniers-ardents', 'djinn-de-la-flamme-mourante', 'dragon-des-sables',
       'javelot-du-beffroi', 'scarabee-cuirasse-de-sel', 'lame-des-ergs',
       'orc-des-cendres', 'chasseuse-de-braise', 'gardienne-des-portes-de-sable',
-      'forge-des-monnaies-ardentes', 'tombeau-des-soleils', 'confluence-des-etincelles',
-      'sahir-des-braises', 'nuage-de-cendres',
+      'forge-des-monnaies-ardentes', 'tombeau-des-soleils', 'djinn-des-ailes-de-cendre',
+      'sahir-des-braises', 'susanoo',
     ]),
   }),
   Object.freeze({
@@ -56,7 +56,7 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       'mine-des-deniers-givres', 'dragon-du-givre', 'hache-de-la-banquise',
       'armure-de-cendres', 'atelier-des-deniers-ardents', 'chasseuse-de-braise',
       'sanctuaire-du-phoenix', 'citadelle-du-dernier-hiver', 'onna-musha-des-cendres',
-      'mur-de-boucliers', 'feux-de-kitsune',
+      'drakkar-a-tete-de-dragon', 'oni-de-la-fournaise',
     ]),
   }),
   Object.freeze({
@@ -68,8 +68,8 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       'veuve-des-urnes', 'corbeau-de-givre', 'guetteur-corbeau',
       'dragon-du-givre', 'maitre-des-hieroglyphes', 'khopesh-d-or',
       'lance-de-la-lune-givree', 'necropole-des-noms-perdus', 'clairiere-des-neuf-givres',
-      'tribut-des-cryptes', 'chacal-du-seuil', 'offrande-de-lin',
-      'nom-efface', 'ouvrier-du-natron',
+      'tribut-des-cryptes', 'chacal-du-seuil', 'pretre-de-la-bouche',
+      'lecteur-du-dernier-nom', 'ouvrier-du-natron',
     ]),
   }),
   Object.freeze({
@@ -82,7 +82,7 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       'pilote-de-la-carreira', 'jarl-au-marteau-de-guerre', 'drakkar-a-tete-de-dragon',
       'hache-de-la-banquise', 'baton-des-citernes', 'comptoir-des-marees',
       'dragon-du-givre', 'abysses-des-sirens', 'epave-des-tributs-engloutis',
-      'grand-hiver', 'brume-du-fjord',
+      'harponneur-des-digues', 'vigie-des-glaces',
     ]),
   }),
   Object.freeze({
@@ -94,8 +94,8 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       'general-du-croissant-noir', 'gardienne-du-croissant', 'tribut-des-cryptes',
       'archonte-du-sablier-noir', 'dragon-des-sables', 'sabre-du-croissant-noir',
       'echoppe-des-dinars', 'puits-de-la-lune-noire', 'temple-des-dunes-sans-fin',
-      'khopesh-d-or', 'chacal-du-seuil', 'offrande-de-lin',
-      'rapport-du-greffier', 'garde-du-voile',
+      'khopesh-d-or', 'chacal-du-seuil', 'pretre-de-la-bouche',
+      'guetteur-du-beffroi', 'garde-du-voile',
     ]),
   }),
   Object.freeze({
@@ -108,7 +108,7 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       'la-vengeance-de-la-reine-anne', 'la-barbe-rousse', 'comptoir-des-marees',
       'grappin-d-abordage', 'arbalete-de-precision', 'echoppe-des-dinars',
       'dragon-des-sables', 'source-de-bimini', 'le-tresor-de-lima',
-      'lettre-de-marque', 'le-routier',
+      'le-chasseur-d-ocracoke', 'bakunawa',
     ]),
   }),
   Object.freeze({
@@ -122,7 +122,7 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       'guetteur-corbeau', 'dragon-des-sables', 'celle-qui-pese',
       'echoppe-des-dinars', 'tribut-des-cryptes', 'tombeau-des-soleils',
       'necropole-des-noms-perdus', 'jitte-d-amayas', 'arbalete-de-precision',
-      'reanimation', 'offrande-de-lin',
+      'faussoyeur-des-dunes', 'pretre-de-la-bouche',
     ]),
   }),
   Object.freeze({
@@ -136,7 +136,7 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       'tarek', 'dragon-du-brasier', 'faucon-cuirasse-de-sel',
       'atelier-des-deniers-ardents', 'echoppe-des-dinars', 'forge-des-rois-cendres',
       'temple-des-dunes-sans-fin', 'sabre-maudit', 'braise-et-sable',
-      'eveil-des-dunes', 'confluence-des-etincelles',
+      'cavalier-amazigh-du-desert', 'djinn-des-ailes-de-cendre',
     ]),
   }),
   Object.freeze({
@@ -150,7 +150,7 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       'dragon-du-brasier', 'ashigaru-des-braises', 'hatamoto-des-cendres',
       'atelier-des-deniers-ardents', 'echoppe-des-dinars', 'sanctuaire-du-phoenix',
       'tombeau-des-soleils', 'sabre-maudit', 'armure-de-cendres',
-      'reanimation', 'rapport-du-greffier',
+      'faussoyeur-des-dunes', 'guetteur-du-beffroi',
     ]),
   }),
   Object.freeze({
@@ -164,7 +164,7 @@ export const RPG_DECKS_THEMATIQUES = Object.freeze([
       'valkyrie-au-corbeau', 'dragon-du-givre', 'gardien-du-croissant-givre',
       'mine-des-deniers-givres', 'citadelle-du-dernier-hiver', 'puits-de-la-lune-noire',
       'tribut-des-cryptes', 'khopesh-d-or', 'lance-de-la-lune-givree',
-      'ralliement-des-neiges', 'festin-des-vaillants',
+      'berserk-du-crepuscule', 'scalde-des-runes',
     ]),
   }),
 ]);
