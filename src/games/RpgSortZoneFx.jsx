@@ -1,79 +1,97 @@
+import { useLayoutEffect, useRef } from 'react';
 import './rpg-sort-zone-fx.css';
+import { MARGES, adoucirBords, dessinerZone, preparerZone } from './rpgSortZoneCanvas.js';
 
 /**
  * Le passage d'un sort de zone sur les cases qu'il couvre : un calque par
  * portion de zone, purement décoratif (aucun geste intercepté).
  *
- * Chaque élément a sa propre mise en scène, sur la même durée :
- *  - **braise** : un mur de flammes monte du sol et embrase la zone, puis
- *    laisse des braises qui s'élèvent ;
- *  - **neige** : des éclats de glace jaillissent du sol, le givre se répand en
- *    étoile et la neige tourbillonne ;
- *  - **sable** : une rafale traverse la zone de part en part, voile de
- *    poussière et grains emportés ;
- *  - **ténèbres** : le sol s'ouvre sur un puits d'ombre, des vrilles montent,
- *    des anneaux se referment sur la zone ;
- *  - **eau** : une déferlante balaie la zone et retombe en gouttes ;
- *  - **foudre** : l'éclair d'origine.
+ * Feu, glace, sable, ténèbres et eau sont dessinés particule par particule
+ * sur un canevas qui déborde de la zone (`rpgSortZoneCanvas.js`) : flammes qui
+ * lèchent les cartes, pics de glace qui jaillissent puis volent en éclats,
+ * rafale de sable, fumée d'ombre et vrilles, déferlante. Aucun cadre ni masque
+ * rectangulaire : seuls des contours fondus dessinent l'effet.
  *
- * Les douze particules communes (`__particule`) prennent la forme de
- * l'élément (braise, flocon, grain, fumée, goutte).
+ * L'horloge du dessin est l'animation CSS `rpg-zone-vie-horloge` du calque : elle
+ * suit donc `--rpg-anim-scale` (vitesse ×0,5 / ×2) et se met en pause avec
+ * le reste de la table.
+ *
+ * La foudre garde son éclair en CSS. Les douze particules communes
+ * (`__particule`) restent présentes pour les lecteurs du DOM (tests) mais ne
+ * s'affichent qu'en mode CSS.
  */
-const FLAMMES = [6, 22, 38, 54, 70, 86, 14, 46, 78, 94];
-const ECLATS = [
-  { x: 10, h: 58, r: -14 }, { x: 24, h: 82, r: 6 }, { x: 38, h: 64, r: -4 },
-  { x: 52, h: 92, r: 10 }, { x: 66, h: 70, r: -8 }, { x: 80, h: 86, r: 4 }, { x: 92, h: 54, r: 14 },
-];
-const RAFALES = [8, 18, 29, 38, 50, 61, 72, 83, 92];
-const VRILLES = [12, 28, 44, 58, 72, 88];
+const ELEMENTS_CANEVAS = new Set(['braise', 'neige', 'sable', 'tenebres', 'eau']);
 
-function CouchesElement({ element }) {
-  if (element === 'braise') {
-    return <>
-      <i className="rpg-sort-zone-fx__mur" />
-      {/* Deux rangs de flammes : le premier sort du sol, le second (plus
-          tardif) embrase le haut de la zone. */}
-      {FLAMMES.map((x, i) => <i key={i} className="rpg-sort-zone-fx__flamme"
-        style={{ '--x': `${x}%`, '--bas': i < 7 ? '-6%' : '34%', '--delai': `${(i < 7 ? 0 : 140) + (i * 53) % 160}ms`, '--h': `${(i < 7 ? 58 : 52) + ((i * 29) % 30)}%` }} />)}
-    </>;
-  }
-  if (element === 'neige') {
-    return <>
-      <i className="rpg-sort-zone-fx__givre" />
-      {ECLATS.map((eclat, i) => <i key={i} className="rpg-sort-zone-fx__eclat"
-        style={{ '--x': `${eclat.x}%`, '--h': `${eclat.h}%`, '--r': `${eclat.r}deg`, '--delai': `${(i * 47) % 190}ms` }} />)}
-    </>;
-  }
-  if (element === 'sable') {
-    return <>
-      <i className="rpg-sort-zone-fx__poussiere" />
-      {RAFALES.map((y, i) => <i key={i} className="rpg-sort-zone-fx__rafale"
-        style={{ '--y': `${y}%`, '--delai': `${(i * 61) % 260}ms`, '--epaisseur': `${2 + (i * 7) % 4}px` }} />)}
-    </>;
-  }
-  if (element === 'tenebres') {
-    return <>
-      <i className="rpg-sort-zone-fx__puits" />
-      <i className="rpg-sort-zone-fx__anneau" />
-      <i className="rpg-sort-zone-fx__anneau rpg-sort-zone-fx__anneau--second" />
-      {VRILLES.map((x, i) => <i key={i} className="rpg-sort-zone-fx__vrille"
-        style={{ '--x': `${x}%`, '--delai': `${(i * 71) % 240}ms`, '--sens': i % 2 ? 1 : -1 }} />)}
-    </>;
-  }
-  if (element === 'eau') {
-    return <i className="rpg-sort-zone-fx__deferlante" />;
-  }
-  return null;
+function progression(conteneur) {
+  const anim = conteneur.getAnimations?.().find((a) => a.animationName?.startsWith('rpg-zone-vie'));
+  if (!anim) return null;
+  const duree = Number(anim.effect?.getComputedTiming?.().duration) || 0;
+  const t = Number(anim.currentTime);
+  if (!duree || !Number.isFinite(t)) return null;
+  return Math.max(0, Math.min(1, t / duree));
+}
+
+function ToileZone({ effet }) {
+  const toileRef = useRef(null);
+  useLayoutEffect(() => {
+    const toile = toileRef.current;
+    // Le calque parent porte l'horloge (son ref n'est pas encore posé ici).
+    const conteneur = toile?.parentElement;
+    if (!toile || !conteneur) return undefined;
+    const w = Math.max(1, Number(effet.width) || 1);
+    const h = Math.max(1, Number(effet.height) || 1);
+    const ox = w * MARGES.gauche, oy = h * MARGES.haut;
+    const largeur = w * (1 + MARGES.gauche + MARGES.droite);
+    const hauteur = h * (1 + MARGES.haut + MARGES.bas);
+    const dpr = Math.min(2, typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1);
+    toile.width = Math.round(largeur * dpr);
+    toile.height = Math.round(hauteur * dpr);
+    const ctx = toile.getContext?.('2d');
+    if (!ctx) return undefined;
+    const etat = preparerZone(effet.element, effet.id ?? `${effet.x},${effet.y}`, { w, h });
+    const debut = typeof performance !== 'undefined' ? performance.now() : 0;
+    let dernier = -1;
+    let image = 0;
+    const dessiner = () => {
+      let u = progression(conteneur);
+      if (u === null) {
+        // Sans animation lisible (navigateur ancien) : une horloge propre.
+        const maintenant = typeof performance !== 'undefined' ? performance.now() : 0;
+        u = Math.min(1, (maintenant - debut) / 1300);
+      }
+      if (u !== dernier) {
+        dernier = u;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.clearRect(0, 0, toile.width, toile.height);
+        ctx.setTransform(dpr, 0, 0, dpr, ox * dpr, oy * dpr);
+        dessinerZone(ctx, etat, u);
+        adoucirBords(ctx, toile.width, toile.height);
+      }
+      image = requestAnimationFrame(dessiner);
+    };
+    dessiner();
+    return () => cancelAnimationFrame(image);
+  }, [effet.element, effet.id, effet.x, effet.y, effet.width, effet.height]);
+
+  return <canvas ref={toileRef} className="rpg-sort-zone-fx__toile"
+    style={{
+      left: `${-MARGES.gauche * 100}%`, top: `${-MARGES.haut * 100}%`,
+      width: `${(1 + MARGES.gauche + MARGES.droite) * 100}%`, height: `${(1 + MARGES.haut + MARGES.bas) * 100}%`,
+    }} />;
 }
 
 export default function RpgSortZoneFx({ effet }) {
-  return <span className={`rpg-sort-zone-fx rpg-sort-zone-fx--${effet.element}`} aria-hidden="true"
+  const canevas = ELEMENTS_CANEVAS.has(effet.element);
+  return <span className={`rpg-sort-zone-fx rpg-sort-zone-fx--${effet.element}${canevas ? ' rpg-sort-zone-fx--canevas' : ''}`} aria-hidden="true"
     data-sort-zone-fx={effet.forme} data-sort-zone-camp={effet.camp} data-sort-zone-element={effet.element}
     style={{ left: effet.x, top: effet.y, width: effet.width, height: effet.height }}>
-    <i className="rpg-sort-zone-fx__sceau" />
-    <i className="rpg-sort-zone-fx__vague" />
-    <CouchesElement element={effet.element} />
-    <i className="rpg-sort-zone-fx__impact" />
+    {canevas ? <ToileZone effet={effet} /> : <>
+      <i className="rpg-sort-zone-fx__sceau" />
+      <i className="rpg-sort-zone-fx__vague" />
+      <i className="rpg-sort-zone-fx__impact" />
+    </>}
     {Array.from({ length: 12 }, (_, i) => <i key={i} className="rpg-sort-zone-fx__particule"
       style={{ '--x': `${8 + (i * 37 % 84)}%`, '--y': `${12 + (i * 23 % 72)}%`, '--angle': `${i * 30}deg`, '--delai': `${i * 13}ms`,
         '--derive': `${((i * 17) % 21) - 10}px` }} />)}
