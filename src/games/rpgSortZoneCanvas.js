@@ -92,14 +92,39 @@ export function preparerZone(element, cle, zone) {
     etat.p.fumee = Array.from({ length: nb(36) }, () => ({ t0: a(.2, .75), vie: a(.3, .45), x: a(.1, .9), y: a(.15, .6), taille: a(.12, .22), derive: a(-.08, .08) }));
     etat.p.braises = Array.from({ length: nb(55) }, () => ({ t0: a(.1, .75), vie: a(.25, .45), x: a(0, 1), y: bases[Math.floor(r() * bases.length)] - a(0, .1), vy: a(.6, 1.1), derive: a(-.12, .12), phase: a(0, 6.28), taille: a(.8, 2) }));
   } else if (element === 'neige') {
-    etat.p.eclats = bases.flatMap((base) => Array.from({ length: Math.max(5, Math.round(zone.w / 26)) }, () => ({
-      x: a(.06, .94), base, h: a(.42, .78) / bases.length, l: a(.1, .17), angle: a(-.28, .28),
-      t0: a(.04, .26), casse: a(.6, .72), teinte: a(0, 1),
-      fragments: Array.from({ length: 5 }, () => ({ dx: a(-.35, .35), dy: a(-.5, -.1), rot: a(-6, 6), k: a(.15, .9), s: a(.3, .6) })),
-    })));
-    etat.p.brume = Array.from({ length: nb(26) }, () => ({ t0: a(.02, .4), vie: a(.5, .8), x: a(-.1, 1.1), y: a(.2, 1.05), taille: a(.18, .34), dx: a(-.08, .08) }));
-    etat.p.etincelles = Array.from({ length: nb(36) }, () => ({ t0: a(.1, .7), vie: a(.12, .25), x: a(0, 1), y: a(0, 1), taille: a(3, 7) }));
-    etat.p.flocons = Array.from({ length: nb(48) }, () => ({ t0: a(0, .55), vie: a(.35, .55), x: a(-.2, 1.1), y: a(-.4, .5), dx: a(.1, .3), dy: a(.5, .9), taille: a(1, 2.6), phase: a(0, 6.28) }));
+    // Le gel gagne toute la zone depuis quelques foyers : un voile de givre
+    // qui couvre les cartes, parcouru de cristaux en fougère ; des flocons à
+    // six branches tourbillonnent au-dessus, puis le givre fond.
+    const foyers = Array.from({ length: Math.max(5, Math.round(zone.w * zone.h / 9000)) }, () => ({ x: a(.04, .96), y: a(.05, .96) }));
+    const distance = (x, y) => Math.min(...foyers.map((f) => Math.hypot((x - f.x) * zone.w, (y - f.y) * zone.h))) / unite;
+    const pas = 7;
+    etat.p.voile = [];
+    for (let i = 0; i <= pas; i++) for (let j = 0; j <= Math.round(pas * zone.h / zone.w); j++) {
+      const x = i / pas + a(-.04, .04), y = j / Math.round(pas * zone.h / zone.w) + a(-.04, .04);
+      etat.p.voile.push({ x, y, t0: .06 + distance(x, y) * .22 + a(0, .05), taille: a(.2, .3), teinte: a(0, 1) });
+    }
+    // Les cristaux : des branches qui poussent et se ramifient.
+    etat.p.cristaux = [];
+    const pousser = (x, y, angle, longueur, t0, niveau) => {
+      const x1 = x + Math.cos(angle) * longueur, y1 = y + Math.sin(angle) * longueur * zone.w / zone.h;
+      const duree = .04 + longueur * .5;
+      etat.p.cristaux.push({ x, y, x1, y1, t0, duree, niveau });
+      if (niveau >= 3) return;
+      const n = niveau === 0 ? 4 : 2;
+      for (let i = 1; i <= n; i++) {
+        const k = i / (n + 1);
+        const bx = x + (x1 - x) * k, by = y + (y1 - y) * k, bt = t0 + duree * k;
+        pousser(bx, by, angle + (i % 2 ? 1 : -1) * a(.6, 1.05), longueur * a(.3, .5), bt, niveau + 1);
+      }
+      pousser(x1, y1, angle + a(-.35, .35), longueur * a(.45, .65), t0 + duree, niveau + 1);
+    };
+    for (const f of foyers) {
+      const branches = 5 + Math.round(r() * 2);
+      for (let i = 0; i < branches; i++) pousser(f.x, f.y, (i / branches) * 6.28 + a(-.3, .3), a(.08, .15), .05 + distance(f.x, f.y) * 0 + a(0, .12), 0);
+    }
+    etat.p.scintilles = Array.from({ length: nb(40) }, () => ({ t0: a(.25, .78), vie: a(.08, .18), x: a(0, 1), y: a(0, 1), taille: a(3, 6) }));
+    etat.p.flocons = Array.from({ length: nb(46) }, () => ({ t0: a(-.2, .55), vie: a(.4, .6), x: a(-.15, 1.1), y: a(-.45, .55), dx: a(.05, .25), dy: a(.55, 1), taille: a(3.5, 9), spin: a(-4, 4), phase: a(0, 6.28) }));
+    etat.p.poudre = Array.from({ length: nb(70) }, () => ({ t0: a(-.1, .65), vie: a(.3, .5), x: a(-.2, 1.1), y: a(-.4, .6), dx: a(.1, .35), dy: a(.6, 1.1), taille: a(.8, 1.8), phase: a(0, 6.28) }));
   } else if (element === 'sable') {
     etat.p.nuages = Array.from({ length: nb(48) }, () => ({ t0: a(0, .55), vie: a(.35, .6), y: a(-.15, 1.12), x: a(-.55, .35), dx: a(.9, 1.6), taille: a(.18, .36), teinte: a(0, 1) }));
     etat.p.grains = Array.from({ length: nb(380) }, () => ({ t0: a(0, .72), vie: a(.12, .3), y: a(-.05, 1.05), x: a(-.3, .2), dx: a(1.1, 1.8), onde: a(.02, .07), phase: a(0, 6.28), taille: a(.7, 2.1), teinte: Math.floor(a(0, 3)) }));
@@ -167,57 +192,53 @@ export function dessinerZone(ctx, etat, u) {
       tache(ctx, [255, 200, 110], x, y, p.taille * 2.4, (1 - k) * .9, .35);
     }
   } else if (etat.element === 'neige') {
-    // Flash froid à l'impact, puis brume givrée qui s'étale.
+    const fonte = 1 - lisse(.78, .98, u);
+    // Souffle froid à l'arrivée.
     ctx.globalCompositeOperation = 'lighter';
-    tache(ctx, [200, 236, 255], X(.5), Y(.6), unite * .85, .45 * enveloppe(u, 0, .06, .1, .35));
+    tache(ctx, [170, 220, 255], X(.5), Y(.5), unite * .8, .3 * enveloppe(u, 0, .06, .1, .32));
+    // Le voile de givre : chaque tache blanchit la zone en arrivant, du
+    // foyer vers les bords, et l'ensemble couvre les cartes d'une pellicule
+    // glacée bleutée.
     ctx.globalCompositeOperation = 'source-over';
-    for (const p of etat.p.brume) {
-      const k = age(p); if (k < 0 || k > 1) continue;
-      tache(ctx, [214, 238, 255], X(p.x + p.dx * k), Y(p.y - .08 * k), unite * p.taille * (1 + .8 * k), .26 * Math.sin(Math.PI * k));
+    for (const p of etat.p.voile) {
+      const k = clamp01((u - p.t0) / .12);
+      if (k <= 0) continue;
+      const couleur = melange([176, 214, 242], [226, 244, 255], p.teinte);
+      tache(ctx, couleur, X(p.x), Y(p.y), unite * p.taille * (.5 + .5 * k), .3 * k * fonte, .45);
     }
-    // Les éclats de glace jaillissent du sol, tiennent, puis se brisent.
-    for (const s of etat.p.eclats) {
-      const croissance = clamp01((u - s.t0) / .1);
-      if (croissance <= 0) continue;
-      const bx = X(s.x), by = Y(s.base) + 2;
-      const hauteur = Y(s.h) * (croissance < 1 ? 1 - Math.pow(1 - croissance, 3) * (1 - .1 * Math.sin(croissance * 9)) : 1);
-      const largeur = s.l * Math.min(unite, W * .9) * .8;
-      if (u < s.casse) {
-        dessinerEclat(ctx, bx, by, largeur, hauteur, s.angle, s.teinte, 1);
-      } else {
-        const k = clamp01((u - s.casse) / .26);
-        if (k >= 1) continue;
-        // La glace se fend : cinq fragments partent, tournent et retombent.
-        for (const f of s.fragments) {
-          const fx = bx + Math.sin(s.angle) * -hauteur * f.k + f.dx * largeur * 6 * k;
-          const fy = by - Math.cos(s.angle) * hauteur * f.k + f.dy * hauteur * k + hauteur * 1.4 * k * k;
-          ctx.save();
-          ctx.translate(fx, fy); ctx.rotate(s.angle + f.rot * k);
-          ctx.globalAlpha = 1 - k;
-          const t = largeur * f.s * 1.4;
-          ctx.beginPath(); ctx.moveTo(0, -t); ctx.lineTo(t * .7, t * .5); ctx.lineTo(-t * .6, t * .4); ctx.closePath();
-          ctx.fillStyle = 'rgba(214,244,255,.9)'; ctx.fill();
-          ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = .8; ctx.stroke();
-          ctx.restore();
-        }
-        ctx.globalCompositeOperation = 'lighter';
-        tache(ctx, [220, 245, 255], bx, by - hauteur * .5, largeur * 2.4, .5 * (1 - k));
-        ctx.globalCompositeOperation = 'source-over';
-      }
+    // Les cristaux en fougère.
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.shadowColor = 'rgba(190,235,255,.9)'; ctx.shadowBlur = 4;
+    for (const c of etat.p.cristaux) {
+      const k = clamp01((u - c.t0) / c.duree);
+      if (k <= 0) continue;
+      ctx.globalAlpha = (.95 - c.niveau * .16) * fonte;
+      ctx.strokeStyle = c.niveau < 2 ? 'rgba(255,255,255,.95)' : 'rgba(225,245,255,.85)';
+      ctx.lineWidth = Math.max(.5, 1.7 - c.niveau * .38);
+      ctx.beginPath(); ctx.moveTo(X(c.x), Y(c.y)); ctx.lineTo(X(c.x + (c.x1 - c.x) * k), Y(c.y + (c.y1 - c.y) * k)); ctx.stroke();
     }
+    ctx.restore();
+    // Les scintillements sur la glace.
     ctx.globalCompositeOperation = 'lighter';
-    for (const p of etat.p.etincelles) {
+    for (const p of etat.p.scintilles) {
       const k = age(p); if (k < 0 || k > 1) continue;
       const e = Math.sin(Math.PI * k), x = X(p.x), y = Y(p.y), t = p.taille * e;
-      ctx.globalAlpha = e;
-      ctx.strokeStyle = 'rgba(235,250,255,.95)'; ctx.lineWidth = 1;
+      ctx.globalAlpha = e * fonte;
+      ctx.strokeStyle = 'rgba(240,252,255,.95)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(x - t, y); ctx.lineTo(x + t, y); ctx.moveTo(x, y - t); ctx.lineTo(x, y + t); ctx.stroke();
-      tache(ctx, [200, 240, 255], x, y, t * 1.2, .6 * e);
+      tache(ctx, [210, 242, 255], x, y, t * 1.3, .6 * e * fonte);
     }
+    // La neige : poudre fine et flocons à six branches qui tournent.
     ctx.globalCompositeOperation = 'source-over';
+    for (const p of etat.p.poudre) {
+      const k = age(p); if (k < 0 || k > 1) continue;
+      tache(ctx, [255, 255, 255], X(p.x + p.dx * k + Math.sin(k * 7 + p.phase) * .03), Y(p.y + p.dy * k), p.taille * 2, .85 * Math.sin(Math.PI * k), .5);
+    }
     for (const p of etat.p.flocons) {
       const k = age(p); if (k < 0 || k > 1) continue;
-      tache(ctx, [255, 255, 255], X(p.x + p.dx * k + Math.sin(k * 8 + p.phase) * .02), Y(p.y + p.dy * k), p.taille * 2, .9 * Math.sin(Math.PI * k), .5);
+      const x = X(p.x + p.dx * k + Math.sin(k * 6 + p.phase) * .04), y = Y(p.y + p.dy * k);
+      dessinerFlocon(ctx, x, y, p.taille, p.phase + p.spin * k, Math.min(1, Math.sin(Math.PI * k) * 1.6));
     }
   } else if (etat.element === 'sable') {
     ctx.globalCompositeOperation = 'source-over';
@@ -413,29 +434,27 @@ function dessinerLangue(ctx, bx, by, largeur, hauteur, torsion, alpha) {
   ctx.restore();
 }
 
-function dessinerEclat(ctx, bx, by, largeur, hauteur, angle, teinte, alpha) {
+/** Un flocon à six branches, chacune garnie de deux paires de barbes. */
+function dessinerFlocon(ctx, x, y, rayon, angle, alpha) {
+  if (alpha <= .01) return;
   ctx.save();
-  ctx.translate(bx, by); ctx.rotate(angle);
+  ctx.translate(x, y); ctx.rotate(angle);
   ctx.globalAlpha = alpha;
-  const g = ctx.createLinearGradient(-largeur / 2, 0, largeur / 2, 0);
-  g.addColorStop(0, 'rgba(255,255,255,.95)');
-  g.addColorStop(.35, `rgba(${melange([196, 238, 255], [170, 220, 250], teinte)},.9)`);
-  g.addColorStop(.7, 'rgba(92,170,232,.82)');
-  g.addColorStop(1, 'rgba(36,96,176,.8)');
-  ctx.shadowColor = 'rgba(170,230,255,.85)'; ctx.shadowBlur = 8;
+  ctx.strokeStyle = 'rgba(255,255,255,.98)';
+  ctx.lineWidth = Math.max(.7, rayon * .14);
+  ctx.lineCap = 'round';
+  ctx.shadowColor = 'rgba(160,220,255,.95)'; ctx.shadowBlur = 3;
   ctx.beginPath();
-  ctx.moveTo(0, -hauteur);
-  ctx.lineTo(largeur * .5, -hauteur * .62);
-  ctx.lineTo(largeur * .36, 0);
-  ctx.lineTo(-largeur * .36, 0);
-  ctx.lineTo(-largeur * .5, -hauteur * .62);
-  ctx.closePath();
-  ctx.fillStyle = g; ctx.fill();
-  ctx.shadowBlur = 0;
-  // Arête et facette : la lumière accroche le sommet de l'éclat.
-  ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(0, -hauteur); ctx.lineTo(-largeur * .08, 0); ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,255,255,.55)';
-  ctx.beginPath(); ctx.moveTo(0, -hauteur); ctx.lineTo(largeur * .5, -hauteur * .62); ctx.stroke();
+  for (let i = 0; i < 6; i++) {
+    const c = Math.cos(i * Math.PI / 3), s = Math.sin(i * Math.PI / 3);
+    const P = (px, py) => [px * c - py * s, px * s + py * c];
+    const bout = P(rayon, 0); ctx.moveTo(0, 0); ctx.lineTo(...bout);
+    for (const [d, l] of [[.42, .34], [.7, .22]]) {
+      const base = P(rayon * d, 0);
+      ctx.moveTo(...base); ctx.lineTo(...P(rayon * (d + l * .7), rayon * l));
+      ctx.moveTo(...base); ctx.lineTo(...P(rayon * (d + l * .7), -rayon * l));
+    }
+  }
+  ctx.stroke();
   ctx.restore();
 }
