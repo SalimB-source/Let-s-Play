@@ -123,8 +123,15 @@ test('les Îles Célestes ajoutent des montagnes et une forêt 3D sur la rive no
   assert.ok(theme.reliefs.every((relief) => relief.u < 0.3 || relief.u > 0.7 || relief.kind === 'chaine-montagne'));
 });
 
+const PLATEAUX_SANS_RELIEFS = Object.freeze(['palais-du-pharaon']);
+
 test('chaque plateau possède des reliefs adaptés à son décor, sur les bordures', () => {
   for (const [id, theme] of Object.entries(RPG_TABLE_SCENE_THEMES)) {
+    // Plateaux dont le volume vient de la peinture ou du terrain modelé : aucun objet 3D ne s'y ajoute.
+    if (PLATEAUX_SANS_RELIEFS.includes(id)) {
+      assert.deepEqual(theme.reliefs, [], `${id} : aucun volume 3D ne se superpose à l'illustration`);
+      continue;
+    }
     assert.ok(theme.reliefs.length >= 2, `${id} : au moins deux volumes décoratifs`);
     for (const relief of theme.reliefs) {
       assert.ok(RPG_TABLE_OBJECT_KINDS.includes(relief.kind), `${id} : genre ${relief.kind} connu`);
@@ -228,11 +235,6 @@ test('le terrain modelé suit le cadrage cover de la peinture', () => {
   assert.ok(geometry.boundingBox.min.z < 0, 'le creux descend sous la table');
   assert.ok(geometry.boundingBox.max.z > 0.5, 'le relief monte vers la caméra');
   geometry.dispose();
-});
-
-test('le Palais du Pharaon ne crée aucune colonne 3D', () => {
-  const theme = tableSceneTheme('palais-du-pharaon');
-  assert.deepEqual(theme.reliefs, []);
 });
 
 test('le navire pirate éclaire son pont par quatre fanaux d’angle et ses embruns marins', () => {
