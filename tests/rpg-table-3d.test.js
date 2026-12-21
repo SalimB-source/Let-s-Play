@@ -205,17 +205,18 @@ test('la Place du Souk garde sa peinture et anime les lanternes et la poussière
   assert.ok(theme.particles.count > 0 && theme.particles.vx > 0, 'la poussière dérive');
 });
 
-test('le Palais du Pharaon place quatre sphinx sculptés sur les bordures', () => {
+test('le Palais du Pharaon utilise quatre sphinx illustrés en 2D sur les bordures', () => {
   const plateau = plateauParId('palais-du-pharaon');
   const theme = tableSceneTheme(plateau.id);
-  const sphinx = theme.reliefs.filter((relief) => relief.kind === 'pharaoh-sphinx-3d');
+  const sphinx = theme.reliefs.filter((relief) => relief.kind === 'pharaoh-sphinx-painted');
   assert.equal(sphinx.length, 4);
   assert.ok(sphinx.every((relief) => relief.size === 0.16));
   for (const spec of sphinx) {
     assert.ok(spec.u < 0.1 || spec.u > 0.9, 'les sphinx restent sur les côtés');
     const object = createTableObject(spec.kind);
-    assert.ok(object && object.children.length >= 15, 'le sphinx possède un corps sculpté et ses ornements');
-    assert.equal(object.userData.kind, 'pharaoh-sphinx-3d');
+    assert.ok(object && object.children.length === 1, 'le sphinx est une illustration plane, sans sculpture 3D');
+    assert.equal(object.userData.kind, 'pharaoh-sphinx-painted');
+    assert.equal(object.children[0].name, 'sphinx-peint-2d');
     disposeTableObject(object);
   }
   assert.equal(theme.lights.length, 2, 'les braseros conservent leur éclairage');
