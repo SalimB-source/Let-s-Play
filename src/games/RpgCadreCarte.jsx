@@ -36,12 +36,13 @@ function fondCadre(carte) {
 
 /** Le liseré et le voile de lecture de la face moderne : une seule couleur par
  * élément, un dégradé franc pour les hybrides. Purement décoratif. */
-function RpgFaceModerne({ carte }) {
+function RpgFaceModerne({ carte, complete = false }) {
   const presentes = cardColors(carte);
   const couleurs = RPG_ELEMENTS.filter((element) => presentes.includes(element))
     .map((element) => CARD_FRAME_COLORS[element].color);
   return <span
     className="rpg-face-moderne"
+    data-face={complete ? 'complete' : undefined}
     data-rarete={cardRarityInfo(carte).key}
     style={couleurs.length ? {
       '--face-teinte': couleurs[0],
@@ -81,17 +82,17 @@ export function RpgBadgeActivation({ carte, entite, rechargeToursRestants, class
   </> : icone}</span>;
 }
 
-export default function RpgCadreCarte({ carte, afficherActivation = true, activationIndisponible = false }) {
+export default function RpgCadreCarte({ carte, afficherActivation = true, activationIndisponible = false, complete = false }) {
   if (!carte?.kind) return null;
   if (!carteEstCadree(carte)) {
     return <>
-      <RpgFaceModerne carte={carte} />
+      <RpgFaceModerne carte={carte} complete={complete} />
       {afficherActivation && <RpgBadgeActivation carte={carte} indisponible={activationIndisponible} />}
     </>;
   }
   const backgroundImage = fondCadre(carte);
   return <>
     <span className="rpg-cadre-carte rpg-cadre-carte--sablier" style={backgroundImage ? { backgroundImage } : undefined} aria-hidden="true" />
-    <RpgFaceModerne carte={carte} />
+    <RpgFaceModerne carte={carte} complete={complete} />
   </>;
 }

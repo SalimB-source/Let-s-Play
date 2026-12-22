@@ -15,7 +15,7 @@ test('catalogue : face strictement identique aux previews pour chaque famille et
   });
   try {
     const { HoverCardPreview } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
-    const { cardById } = await vite.ssrLoadModule('/src/games/rpgCards.js');
+    const { cardById, carteEstArme } = await vite.ssrLoadModule('/src/games/rpgCards.js');
     for (const id of ['chien-du-guet', 'archere-viking-du-givre', 'tempete-de-sable', 'trait-de-braise', 'jitte-d-amayas', 'echoppe-des-dinars', 'temple-des-dunes-sans-fin']) {
       const carte = cardById(id);
       assert.ok(carte, id);
@@ -29,7 +29,10 @@ test('catalogue : face strictement identique aux previews pour chaque famille et
         face.querySelector('img').removeAttribute('loading');
         assert.equal(face.outerHTML, preview.outerHTML, id);
         assert.equal(grille.querySelector('[role="tooltip"], .rpg-hover-card-preview__details, .rpg-card-catalogue__zoom'), null);
-        assert.equal(Boolean(face.querySelector('.rpg-card__foot')), ['creature', 'hero'].includes(carte.kind));
+        // Une arme écrit son bonus signé, comme en main ; un sort n'a pas de chiffres.
+        const arme = carteEstArme(carte);
+        assert.equal(Boolean(face.querySelector('.rpg-card__foot')), arme || ['creature', 'hero'].includes(carte.kind));
+        if (arme) for (const valeur of face.querySelectorAll('.rpg-stat-value')) assert.match(valeur.textContent, /^[+-]\d+$/, id);
         if (carte.activation) assert.ok(face.querySelector('.rpg-card__effet-badge'), id);
       } finally { dom.window.close(); }
     }

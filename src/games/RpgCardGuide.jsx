@@ -1,12 +1,12 @@
 import { RpgActivationDescription } from './RpgActivationDescription.jsx';
-import RpgCadreCarte from './RpgCadreCarte.jsx';
+import RpgFaceCarte from './RpgFaceCarte.jsx';
 import { useEffect, useRef, useState } from 'react';
 import RpgTutorialOverlay from './RpgTutorialOverlay.jsx';
 import RpgCardRules from './RpgCardRules.jsx';
 import { SortSceau } from './rpgSortSignature.jsx';
 import { EffetsSprite, PastillesCarte } from './effetIcons.jsx';
 import { RPG_CARD_LESSONS } from './rpgCardLessons.js';
-import { bonusArme, cardById, cardColorCost, cardColors, cardFrameClass, cardFrameColor, cardHybridGradient, cardMotifClass, cardTypeLine, carteEstArme, magieFamille, libelleModificationStats, modificationStats } from './rpgCards.js';
+import { bonusArme, cardById, cardColors, cardFrameClass, cardFrameColor, cardMotifClass, cardTypeLine, carteEstArme, magieFamille, libelleModificationStats, modificationStats } from './rpgCards.js';
 import './rpg-card-guide.css';
 import './rpg-bouclier.css';
 import { classeBouclier } from './rpgBouclier.js';
@@ -24,9 +24,6 @@ const signeBonus = (valeur = 0) => (valeur >= 0 ? `+${valeur}` : `${valeur}`);
 
 export function GuideCard({ carte, cardArt }) {
   const colors = cardColors(carte);
-  const degradeCout = cardHybridGradient(carte);
-  const exigencesCout = Object.entries(cardColorCost(carte))
-    .map(([color, n]) => `${n} ${ELEMENT_LABELS[color] ?? color}`).join(' et ');
   const estCreature = ['creature', 'hero'].includes(carte.kind);
   // Le chiffre qu'une carte inflige aux statistiques (-2/-2 pour la Lame de
   // mer) : il s'écrit dans la fiche, comme les statistiques d'une créature.
@@ -43,13 +40,8 @@ export function GuideCard({ carte, cardArt }) {
     >
       <div className="rpg-card-guide__art">
         <img src={cardArt(carte.id)} alt={`Illustration de ${carte.name}`} loading="lazy" />
-        <RpgCadreCarte carte={carte} />
+        <RpgFaceCarte carte={carte} />
         {magieFamille(carte) && <SortSceau carte={carte} className="rpg-card-guide__sort" />}
-        {carte.kind !== 'terrain' && carte.cost != null && <span
-          className={`rpg-card-guide__cost${degradeCout ? ' rpg-card-guide__cost--hybride' : ''}`}
-          style={degradeCout ? { '--rpg-hybrid-cost-bg': degradeCout } : undefined}
-          aria-label={`Coût imprimé : ${carte.cost}${exigencesCout ? `, dont ${exigencesCout}` : ''}`}
-        >{carte.cost}</span>}
       </div>
       <div className="rpg-card-guide__details">
         <span className="rpg-card-guide__element">{labelElement}</span>

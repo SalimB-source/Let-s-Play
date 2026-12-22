@@ -74,7 +74,7 @@ import { ascensionDisponible, ERREURS_ASCENSION, validerMateriauxAscension } fro
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { peutDemarrerAppuiLong, startRpgLongPress } from './rpgLongPress.js';
 import { startRpgTouchDrag } from './rpgTouchDrag.js';
-import { carteEstArme, cardById, cardColors, cardHasPrintedType, cardTypeLine, lienSatisfait, cardFrameClass, cardFrameColor, cardMotifClass, cardRarityInfo, magieFamille } from './rpgCards.js';
+import { bonusArme, carteEstArme, cardById, cardColors, cardHasPrintedType, cardTypeLine, lienSatisfait, cardFrameClass, cardFrameColor, cardMotifClass, cardRarityInfo, magieFamille } from './rpgCards.js';
 import { EffetsSprite, IconesCarte } from './effetIcons.jsx';
 import { SortSceau } from './rpgSortSignature.jsx';
 import { cardArt, cardArtEntite } from './rpgCardArt.js';
@@ -300,6 +300,9 @@ function etatsCreature(entity, duel) {
   if (entity.heures?.restants > 0) etats.push(`${entity.heures.restants} Heure${entity.heures.restants > 1 ? 's' : ''}`);
   return etats;
 }
+
+/** Bonus signé d'un équipement : « +2 », ou « -2 » pour un malus. */
+const signeBonus = (valeur = 0) => (valeur >= 0 ? `+${valeur}` : `${valeur}`);
 
 /** Solo MOBA: the adapter owns the rules, React schedules the AI decisions. */
 export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser = nouveau, creerPartie = nouveau, rendu = null, onPlaySfx = null, onArriveesAudio = null, onPreloadVoice = null, decksMaison = [],
@@ -2207,6 +2210,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
             {magieFamille(card) && <SortSceau carte={card} className="rpg-hand__sceau" />}
             <IconesCarte carte={card} className="rpg-card-icones--colonne rpg-card-icones--main" />
             {creature && <span className="rpg-hand__stats" aria-hidden="true"><span className="rpg-hand__stat rpg-hand__stat--atk"><CardStatIcon type="attack" attaqueCiblee={card.coupRapide} distance={card.distance} magique={carteLanceEtoile(card)} iconeType={iconeTypeDe(card)} /><span className="rpg-stat-value">{card.atk}</span></span><span className="rpg-hand__stat rpg-hand__stat--def"><CardStatIcon type="defense" /><span className="rpg-stat-value">{card.def}</span></span></span>}
+            {carteEstArme(card) && <span className="rpg-hand__stats" aria-hidden="true"><span className="rpg-hand__stat rpg-hand__stat--atk"><CardStatIcon type="attack" /><span className="rpg-stat-value">{signeBonus(bonusArme(card)?.atk)}</span></span><span className="rpg-hand__stat rpg-hand__stat--def"><CardStatIcon type="defense" /><span className="rpg-stat-value">{signeBonus(bonusArme(card)?.def)}</span></span></span>}
             <span className="moba__sr-only">{card.name}</span>
           </button>
           {reception && <span className="moba__hand-receipt" aria-hidden="true">{reception.type === 'recherche' ? 'TROUVÉE' : 'PIOCHÉE'}</span>}

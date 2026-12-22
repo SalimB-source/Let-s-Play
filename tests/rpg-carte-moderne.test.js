@@ -27,6 +27,26 @@ test('chaque face porte le liseré de ses couleurs, avec ou sans cadre d’équi
   } finally { await vite.close(); }
 });
 
+test('une vignette montre la face entière : coût, effets, attaque et défense', async () => {
+  const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'silent' });
+  try {
+    const { default: Face } = await vite.ssrLoadModule('/src/games/RpgFaceCarte.jsx');
+    const { cardById } = await vite.ssrLoadModule('/src/games/rpgCards.js');
+    const html = (carte) => renderToStaticMarkup(React.createElement(Face, { carte }));
+    const valeurs = (rendu) => [...rendu.matchAll(/rpg-stat-value">([^<]*)</g)].map((m) => m[1]);
+
+    const ronin = cardById('ronin-du-soleil-rouge');
+    const creature = html(ronin);
+    assert.match(creature, /data-face="complete"/);
+    assert.match(creature, new RegExp(`<b>${ronin.cost}</b>`));
+    assert.match(creature, /rpg-card-icones--colonne/);
+    assert.deepEqual(valeurs(creature), [String(ronin.atk), String(ronin.def)]);
+
+    assert.deepEqual(valeurs(html(cardById('la-lance-d-ares'))), ['+4', '+0'], 'une arme écrit son bonus signé');
+    assert.equal(html(null), '');
+  } finally { await vite.close(); }
+});
+
 test('la face moderne reste décorative et suit la largeur de la carte', () => {
   const css = readFileSync(new URL('../src/games/rpg-carte-moderne.css', import.meta.url), 'utf8');
   assert.match(css, /\.rpg-face-moderne\s*\{[^}]*pointer-events:\s*none/);
