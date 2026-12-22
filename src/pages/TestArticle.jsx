@@ -177,15 +177,15 @@ export default function TestArticle(){
 
       <aside className={`article-aside article-aside-test${hasScore ? '' : ' article-aside-test--unscored'}`}>
         {hasScore && (
-          <div className={`review-score-card review-score-card-${tier}`}>
+          <div className={`review-score-card review-score-card-${tier}${a.verdictTitle ? '' : ' review-score-card--number-only'}`}>
             <span>{a.sourceUrl ? reviewCopy(a.contentLang).sourceScore : c.scoreLabel}</span>
             <strong>{scoreLabel(a.score, lang)}<i>/10</i></strong>
-            <em>{a.verdictTitle}</em>
+            {a.verdictTitle && <em>{a.verdictTitle}</em>}
           </div>
         )}
         <div className="aside-card aside-card-accent">
           <span className="aside-kicker">{a.sourceUrl ? reviewCopy(a.contentLang).sourceVerdict : c.verdict}{hasScore && !a.sourceUrl && ` · ${scoreLabel(a.score, lang)}/10`}</span>
-          <strong>{a.verdictTitle}</strong>
+          {a.verdictTitle && <strong>{a.verdictTitle}</strong>}
           <p>{a.verdictText}</p>
           <Link className="arrow-link" to="/reviews">{c.back} <Arrow/></Link>
         </div>

@@ -9,6 +9,7 @@ import { reviewCopy } from '../reviewCopy';
 import VideoModal from '../components/VideoModal';
 import VideoReviewCard from '../components/VideoReviewCard';
 import FeaturedVideoReview from '../components/FeaturedVideoReview';
+import FeaturedWrittenReview from '../components/FeaturedWrittenReview';
 import { youTubeEmbedUrl } from '../lib/videoPlayback';
 
 function Arrow(){ return <span aria-hidden="true">↗</span>; }
@@ -64,8 +65,9 @@ const blackFlagReview = {
 // récent ne remplace pas la review. Le bandeau garde le lien vers le test écrit.
 const featuredVideoReview = getTest('rayman-legends-retold');
 
-// Tests de la rédaction : le plus récent en premier. Le test déjà mis en
-// avant en vidéo est masqué dans la grille pour éviter une carte en double.
+// Sélection éditoriale : le test écrit et le test vidéo à la une ne sont
+// pas répétés dans la grille.
+const featuredWrittenSlug = 'gta-6-technique';
 const reviewFeatures = [
   {
     slug: 'gta-6-technique',
@@ -124,7 +126,7 @@ export default function Reviews(){
   const sr = t.reviews.shortReview;
   const written = reviewCopy(lang);
   const listingsReady = useArticleListingsReady(lang);
-  const featuredReviews = reviewFeatures.flatMap((feature) => {
+  const availableReviews = reviewFeatures.flatMap((feature) => {
     if (feature.kind === 'video') return [feature];
     const review = getTest(feature.slug);
     if (!review || (featuredVideoReview?.reviewVideo && feature.slug === featuredVideoReview.slug)) return [];
@@ -132,7 +134,9 @@ export default function Reviews(){
     // la page du test) : la liste ne perd jamais une entrée.
     return [localizeReviewFeature(feature, review, lang) || { ...feature, review }];
   });
-  const latestWrittenReview = featuredReviews.find((feature) => feature.review)?.review;
+  const featuredWrittenReview = availableReviews.find((feature) => feature.slug === featuredWrittenSlug);
+  const featuredReviews = availableReviews.filter((feature) => feature.slug !== featuredWrittenReview?.slug);
+  const latestWrittenReview = availableReviews.find((feature) => feature.review)?.review;
   const tcl = tclFeature[lang] || tclFeature.fr;
   const [player, setPlayer] = useState(null);
   const videoTriggerRef = useRef(null);
@@ -174,13 +178,14 @@ export default function Reviews(){
 
   return (
     <>
-      {/* Test vidéo à la une, puis grille de tests écrits et vidéo ; le short et les dossiers restent ci-dessous. */}
-      {(featuredVideoReview?.reviewVideo || featuredReviews.length > 0) && (
+      {/* GTA 6 ouvre la page, puis viennent le test vidéo et les autres reviews. */}
+      {(featuredWrittenReview || featuredVideoReview?.reviewVideo || featuredReviews.length > 0) && (
         <section className="written-review-section wrap" id="test-a-la-une" data-reveal>
           <div className="written-review-heading">
             <p className="eyebrow"><span className="live-dot" /> {written.eyebrow}</p>
             <h1>{written.title} <em>{written.titleAccent}</em></h1>
           </div>
+          <FeaturedWrittenReview feature={featuredWrittenReview} />
           <FeaturedVideoReview featuredReview={featuredVideoReview} />
           {featuredReviews.length > 0 && (
             <>

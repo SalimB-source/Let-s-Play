@@ -88,6 +88,6 @@ export function localizeReviewFeature(feature, review, lang) {
     kicker: fields.kicker,
     detail: fields.detail,
     scoreScope: fields.scoreScope,
-    review: { ...review, headingName: fields.title, excerpt: fields.dek, alt: fields.imageAlt, byline: fields.byline },
+    review: { ...review, headingName: fields.title, accent: fields.accent, excerpt: fields.dek, alt: fields.imageAlt, byline: fields.byline },
   };
 }
