@@ -6,6 +6,8 @@ import chromium from '@sparticuz/chromium';
 
 // La carte ouvre Conquête sans cinématique; à l'entrée dans une tour,
 // le lecteur sélectionne les sources 16:9 sur PC et les compositions 9:16 sur mobile.
+import { RPG_STORY_TOURS } from '../src/games/rpgStoryTours.js';
+
 test('Conquête : le lecteur choisit les illustrations adaptées au format desktop ou mobile', { timeout: 180000 }, async () => {
   const serveur = await createServer({
     server: { host: '0.0.0.0', port: 0 },
@@ -58,7 +60,7 @@ test('Conquête : le lecteur choisit les illustrations adaptées au format deskt
         await page.waitForSelector('.rpg-atlas--plein-ecran');
         assert.equal(await page.evaluate(() => document.fullscreenElement?.classList.contains('rpg-battle')), true,
           `${width}×${height} : le geste a bien activé le plein écran natif du jeu`);
-        const cartePleinEcran = await page.$eval('.rpg-atlas__viewport', (el) => {
+        const cartePleinEcran = await page.$eval('.rpg-atlas', (el) => {
           const rect = el.getBoundingClientRect();
           return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
         });
