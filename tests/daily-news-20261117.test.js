@@ -30,7 +30,7 @@ test('17 novembre : trois articles complets et officiels sans collision', () => 
     const route = `/news/${key}`;
     assert.deepEqual(seo[route], dailySeoEntries[route]);
     assert.equal(seo[route].published, editionIsoDate);
-    assert.equal(read('public/sitemap.xml').split(`<loc>https://salimb-source.github.io/Let-s-Play${route}</loc>`).length - 1, 1);
+    assert.equal(read('public/sitemap.xml').split(`<loc>https://www.letsplay-dz.com${route}</loc>`).length - 1, 1);
   }
 });
 
