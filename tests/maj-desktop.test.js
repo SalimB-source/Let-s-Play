@@ -24,6 +24,7 @@ import {
   creerStoreMajDesktop,
   libelleDebit,
   libelleTaille,
+  messageErreurMaj,
   normaliserEtatMaj,
   pontMajDisponible,
 } from '../src/updates/maj-desktop.js';
@@ -147,6 +148,17 @@ test('un pont qui rejette donne un état erreur, jamais une exception', async ()
   assert.doesNotThrow(() => store.verifier());
   await new Promise((r) => setTimeout(r, 0));
   assert.match(store.getEtat().erreur, /réseau coupé/);
+});
+
+test('l’erreur montrée au joueur est une phrase courte, jamais le texte technique', () => {
+  const brut = 'Cannot find channel "latest.yml" update info: HttpError: 404 \n"method: GET url: https://github.com/x/latest.yml" Headers: {} at createHttpError (D:\\Games\\httpExecutor.js:53:12)';
+  assert.equal(messageErreurMaj(brut), 'La nouvelle version n’est pas encore disponible. Réessayez dans quelques minutes.');
+  assert.match(messageErreurMaj('net::ERR_INTERNET_DISCONNECTED'), /connexion Internet/);
+  assert.match(messageErreurMaj('La mise à jour automatique est indisponible dans cette installation (x).'), /depuis le site/);
+  for (const e of ['', undefined, 'sha512 checksum mismatch at foo.js:1']) {
+    assert.equal(messageErreurMaj(e), 'La mise à jour n’a pas abouti. Réessayez dans quelques minutes.');
+  }
+  assert.doesNotMatch(composant, /\{etat\.erreur/, 'le panneau n’affiche pas l’erreur brute');
 });
 
 test('les libellés de débit et de taille sont lisibles en français', () => {

@@ -5,6 +5,7 @@ import {
   storeMajDesktop,
   libelleDebit,
   libelleTaille,
+  messageErreurMaj,
 } from '../updates/maj-desktop.js';
 import './rpg-mise-a-jour.css';
 
@@ -256,10 +257,7 @@ export default function RpgMiseAJour() {
             {etat.phase === 'erreur' && (
               <>
                 <h2 className="rpg-maj__titre" id="rpg-maj-titre">La mise à jour a échoué</h2>
-                <p className="rpg-maj__texte">
-                  {etat.erreur || 'La recherche ou le téléchargement a échoué.'}
-                  {' '}Vérifiez votre connexion Internet et réessayez.
-                </p>
+                <p className="rpg-maj__texte">{messageErreurMaj(etat.erreur)}</p>
                 <div className="rpg-maj__actions">
                   <button type="button" className="rpg-maj__bouton rpg-maj__bouton--ok" onClick={verifier} autoFocus>Réessayer</button>
                   <button type="button" className="rpg-maj__bouton" onClick={fermer}>Fermer</button>
@@ -329,7 +327,7 @@ export function RpgMiseAJourCarte() {
         {etat.phase === 'prete' && `La version ${etat.version} est téléchargée, prête à installer au redémarrage.`}
         {etat.phase === 'verification' && 'Recherche de la dernière version publiée…'}
         {etat.phase === 'a-jour' && `Vous jouez la dernière version publiée${etat.versionInstallee ? ` (${etat.versionInstallee})` : ''}.`}
-        {etat.phase === 'erreur' && (etat.erreur || 'La dernière vérification a échoué. Réessayez.')}
+        {etat.phase === 'erreur' && messageErreurMaj(etat.erreur)}
         {etat.phase === 'repos' && 'Vérifiez si une nouvelle version de l’installeur Windows est publiée. Le jeu en ligne, lui, se met à jour tout seul au lancement.'}
       </p>
 
