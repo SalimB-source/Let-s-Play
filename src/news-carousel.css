@@ -4,7 +4,7 @@
 .news-sentiment.positive{background:#16a34a;color:#fff}
 .news-sentiment.negative{background:#dc2626;color:#fff}
 .news-sentiment.mixed{background:#eab308;color:#111;border-color:rgba(0,0,0,.08)}
-.news-views{position:absolute;left:10px;bottom:10px;z-index:2;display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:999px;background:rgba(5,6,15,.82);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);color:#fff;font:600 10px var(--mono);letter-spacing:.06em;box-shadow:0 4px 14px rgba(0,0,0,.32)}
+.news-views{position:absolute;left:10px;bottom:10px;z-index:2;display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:999px;background:rgba(5,6,15,.82);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);color:#fff;font:600 12px var(--mono);letter-spacing:.06em;box-shadow:0 4px 14px rgba(0,0,0,.32)}
 .news-views svg{width:13px;height:13px;display:block}
 .news-carousel-section{padding-top:128px;padding-bottom:104px}
 /* Les 128px du haut servent à passer sous le header fixe quand le carrousel ouvre la page ;
@@ -17,7 +17,7 @@
 /* L'actu à la une mène le flux dans un bandeau horizontal dédié ; la grille
    quatre colonnes ne contient ensuite que les autres articles. */
 .news-today .daily-news-copy .news-kicker{margin-top:14px}
-.news-today .daily-news-copy h2{margin-top:12px}@media(max-width:650px), (hover:none) and (pointer:coarse) and (max-device-width:600px), (hover:none) and (pointer:coarse) and (orientation:portrait){.news-carousel-section{padding-top:104px;padding-bottom:60px}.monthly-releases+.news-carousel-section{padding-top:70px}.news-carousel-head{align-items:start;flex-direction:column;padding-top:30px}.news-carousel-controls{align-self:flex-end;margin-top:-8px}.news-carousel-card{flex-basis:78vw}.news-carousel-copy{padding:16px}.news-carousel-copy h2{font-size:19px;line-height:1.2;margin:8px 0 10px}.news-carousel-copy p{font-size:12px;line-height:1.35;margin-bottom:8px}.news-carousel-copy .news-kicker{font-size:9px}.news-carousel-copy .read-link{font-size:9px}}
+.news-today .daily-news-copy h2{margin-top:12px}@media(max-width:650px), (hover:none) and (pointer:coarse) and (max-device-width:600px), (hover:none) and (pointer:coarse) and (orientation:portrait){.news-carousel-section{padding-top:104px;padding-bottom:60px}.monthly-releases+.news-carousel-section{padding-top:70px}.news-carousel-head{align-items:start;flex-direction:column;padding-top:30px}.news-carousel-controls{align-self:flex-end;margin-top:-8px}.news-carousel-card{flex-basis:78vw}.news-carousel-copy{padding:16px}.news-carousel-copy h2{font-size:19px;line-height:1.2;margin:8px 0 10px}.news-carousel-copy p{font-size:12px;line-height:1.35;margin-bottom:8px}.news-carousel-copy .news-kicker{font-size:12px}.news-carousel-copy .read-link{font-size:12px}}
 
 /* ===== NEWS HUB — page intermédiaire de choix entre Gaming, Cinéma et Tech ===== */
 /* Les trois cartes sont volontairement compactes : visuel en 16/9 (et non 16/10)
@@ -48,7 +48,7 @@
 .news-hub-card--tech h2 em{color:#a855f7;text-shadow:0 0 22px rgba(168,85,247,.45)}
 .news-hub-card-copy p{color:var(--muted);font-size:14px;line-height:1.6;margin:0;max-width:520px}
 .news-hub-card-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 14px;margin-top:auto;padding-top:18px;border-top:1px solid rgba(255,255,255,.08)}
-.news-hub-card-meta>span:first-child{font:600 11px var(--mono);letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.news-hub-card-meta>span:first-child{font:600 12px var(--mono);letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
 .news-hub-card--gaming .read-link{color:#22d3ee}
 .news-hub-card--cinema .read-link{color:#f59e0b}
 .news-hub-card--tech .read-link{color:#a855f7}
@@ -62,7 +62,7 @@
 .news-hub-section .news-hub-headlines .news-headlines-head>div{min-width:0}
 .news-hub-section .news-hub-headlines .news-headlines-all{
   flex-shrink:0;align-self:flex-start;min-height:44px;padding:10px 14px;
-  gap:8px;margin:0;font-size:10px;letter-spacing:.06em;white-space:nowrap;
+  gap:8px;margin:0;font-size:12px;letter-spacing:.06em;white-space:nowrap;
 }
 .news-hub-section .news-hub-headlines .news-headlines-all:focus-visible{outline:2px solid var(--cyan);outline-offset:-4px}
 /* Les trois actus du jour sur la page Actus remplissent trois colonnes sur

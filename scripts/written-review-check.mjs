@@ -694,7 +694,7 @@ assert.ok(fs.readFileSync(path.join(root, 'public/sitemap.xml'), 'utf8').include
 // Vérifier les métadonnées réellement installées par l'effet React, pas
 // seulement la présence de chaînes dans le code source.
 const seoDom = new JSDOM('<!doctype html><html><head></head><body><div id="seo-root"></div></body></html>', {
-  url: 'https://salimb-source.github.io/Let-s-Play/',
+  url: 'https://www.letsplay-dz.com/',
 });
 globalThis.window = seoDom.window;
 globalThis.document = seoDom.window.document;

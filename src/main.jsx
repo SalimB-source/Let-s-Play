@@ -423,6 +423,8 @@ function retirerAmorce() {
   if (!amorce) return;
   if (racine && racine.childElementCount > 0) {
     amorce.remove();
+    // Texte statique de l'article (scripts/prerender-seo.mjs), relayé par React.
+    document.getElementById('contenu-statique')?.remove();
     // Si le panneau de secours s'était affiché (erreur signalée pendant le
     // chargement, fichier pas encore publié), le site qui démarre le referme :
     // une page qui marche ne doit jamais rester couverte par un message

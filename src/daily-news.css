@@ -7,7 +7,7 @@
 .featured-dossiers--news .featured-dossiers-head>.arrow-link{margin-bottom:5px}
 /* Le titre de section respire avant la grille de cartes (même rôle que la
    marge basse de la une « à la une » des pages Gaming / Cinéma / Tech). */
-.featured-dossiers--news .news-carousel.is-grid{margin-top:38px}
+.featured-dossiers--news .news-carousel.is-grid{margin-top:28px}
 /* La une occupe toute la largeur de la section (plus de plafond à 1040px qui
    la laissait centrée avec des marges mortes) et gagne en hauteur par son
    cadre vidéo : en 3/2 (et non plus 16/10), il allonge la carte à toutes les
@@ -19,7 +19,7 @@
 .featured-dossiers--news .home-news-video{min-width:0;min-height:0;aspect-ratio:3/2;background:#05060f}
 .featured-dossiers--news .home-news-video iframe{position:absolute;inset:0;width:100%;height:100%;min-height:0}
 .featured-dossiers--news .home-news-card .daily-news-copy{min-width:0;padding:clamp(20px,3vw,36px);color:inherit;text-decoration:none}
-.featured-dossiers--news .home-news-card .daily-news-copy .news-kicker{display:block;margin-top:12px;font-size:9px;letter-spacing:.14em}
+.featured-dossiers--news .home-news-card .daily-news-copy .news-kicker{display:block;margin-top:12px;font-size:12px;letter-spacing:.14em}
 .featured-dossiers--news .home-news-card .daily-news-copy h3{font-size:clamp(24px,2.5vw,34px);line-height:1.12;margin:16px 0}
 .featured-dossiers--news .home-news-card .daily-news-copy>p:not(.eyebrow){max-width:38rem;margin:0 0 18px;font-size:15px;line-height:1.6;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
 .featured-dossiers--news .home-news-card .daily-news-copy .read-link{margin-top:auto}
@@ -53,7 +53,7 @@
 
 /* Small news-label styles shared with the eagerly loaded home hero. The full
    editorial/article stylesheet is loaded only with its lazy routes. */
-.news-feature-badge{position:absolute;top:18px;left:18px;background:var(--yellow);color:#090a14;padding:8px 10px;font:500 10px var(--mono);letter-spacing:.12em}
-.news-kicker,.article-byline,.aside-kicker{font:500 10px var(--mono);letter-spacing:.15em;color:var(--cyan);text-transform:uppercase}
-.read-link{margin-top:auto;font:500 11px var(--mono);letter-spacing:.15em;color:var(--yellow)}
+.news-feature-badge{position:absolute;top:18px;left:18px;background:var(--yellow);color:#090a14;padding:8px 10px;font:500 12px var(--mono);letter-spacing:.12em}
+.news-kicker,.article-byline,.aside-kicker{font:500 12px var(--mono);letter-spacing:.15em;color:var(--cyan);text-transform:uppercase}
+.read-link{margin-top:auto;font:500 12px var(--mono);letter-spacing:.15em;color:var(--yellow)}
 .read-link span{font-size:18px;margin-left:8px}

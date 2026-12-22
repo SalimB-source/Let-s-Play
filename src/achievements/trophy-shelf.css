@@ -61,7 +61,7 @@
 }
 
 .trophy-filter-btn {
-  font: 700 11px var(--mono);
+  font: 700 12px var(--mono);
   letter-spacing: .1em;
   text-transform: uppercase;
   color: var(--muted);
@@ -132,7 +132,7 @@
 
 .trophy-category-count {
   flex: none;
-  font: 700 11px var(--mono);
+  font: 700 12px var(--mono);
   letter-spacing: .08em;
   color: var(--yellow);
   border: 1px solid rgba(255, 214, 25, .35);
@@ -245,11 +245,11 @@
 }
 
 .trophy-category-grid .achievement-card-inner h3 {
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .trophy-category-grid .achievement-card-tier {
-  font-size: 7px;
+  font-size: 12px;
 }
 
 /* --------------- Application : cinq trophées par étagère ----------------- */
@@ -304,9 +304,9 @@
 
   .trophy-category-grid .achievement-card-inner h3 {
     overflow-wrap: anywhere;
-    font-size: 7px;
+    font-size: 12px;
     line-height: 1.15;
   }
 
-  .trophy-category-grid .achievement-card-tier { font-size: 6px; }
+  .trophy-category-grid .achievement-card-tier { font-size: 12px; }
 }

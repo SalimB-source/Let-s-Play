@@ -14,7 +14,7 @@ test('la vitrine Jeux est activée et ne présente que Le Sablier jouable dans l
   assert.match(page, /id: 'sablier-de-bab-el'[\s\S]*?route: '\/jeu\/sablier-de-bab-el'/);
   assert.doesNotMatch(page, /mirage-rush|vice-city-rush|projet-03/i);
   assert.match(page, /play: 'JOUER EN LIGNE'/);
-  assert.match(page, /directement dans votre navigateur[^\n]*aucune application à télécharger/);
+  assert.match(page, /directement dans ton navigateur[^\n]*aucune application à télécharger/);
   assert.match(page, /accountNote:/);
   assert.match(page, /aria-label=\{`\$\{head\.playLabel\} \$\{game\.title\}`\}/);
   assert.match(flags, /PAGE_JEUX_ACTIVEE = true/);
