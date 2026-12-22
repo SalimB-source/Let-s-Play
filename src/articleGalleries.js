@@ -403,30 +403,12 @@ export const articleGalleries = {
       { label: 'Trill Mag', href: 'https://www.trillmag.com/entertainment/tv-film/the-journey-continues-steel-ball-run-episode-2-preview-and-episode-1-recap/' },
     ],
   },
-  'cinema/dune-messiah-trailer': {
-    label: 'DUNE: PART TWO', meta: 'WARNER BROS · LEGENDARY',
-    items: [
-      { src: 'screenshots/cinema-dune-messiah/01.jpg', alt: 'Dune Part Two — Paul Atréides, photogramme officiel', caption: '01 / Paul Atréides, photogramme officiel' },
-      { src: 'screenshots/cinema-dune-messiah/02.jpg', alt: 'Dune Part Two — Paul et Chani sur Arrakis', caption: '02 / Paul et Chani sur Arrakis' },
-      { src: 'screenshots/cinema-dune-messiah/03.jpg', alt: 'Dune Part Two — Timothée Chalamet en Paul Atréides', caption: '03 / La prophétie avant Messiah' },
-    ],
-    credit: 'Photogrammes : Dune: Part Two (Warner Bros. / Legendary).',
-  },
-  'cinema/last-of-us-saison-3': {
-    label: 'THE LAST OF US', meta: 'HBO · SAISONS PRÉCÉDENTES',
-    items: [
-      { src: 'screenshots/cinema-last-of-us/01.jpg', alt: 'The Last of Us — Ellie dans la série HBO', caption: '01 / Ellie (Bella Ramsey), photogramme officiel' },
-      { src: 'screenshots/cinema-last-of-us/02.jpg', alt: 'The Last of Us — Joel et Ellie à cheval', caption: '02 / Joel et Ellie, le duo des saisons 1-2' },
-      { src: 'screenshots/cinema-last-of-us/03.jpg', alt: 'The Last of Us — Ellie dans la série HBO', caption: '03 / Avant de passer de l’autre côté du miroir' },
-    ],
-    credit: 'Photogrammes : The Last of Us (HBO).',
-  },
   'cinema/marvel-doctor-doom': {
     label: 'AVENGERS: DOOMSDAY', meta: 'MARVEL STUDIOS · MCU',
     items: [
       { src: 'screenshots/cinema-doctor-doom/01.jpg', alt: 'Avengers Doomsday — art promotionnel officiel de Doctor Doom', caption: '01 / Doom, art promotionnel officiel' },
       { src: 'screenshots/cinema-doctor-doom/02.jpg', alt: 'Avengers Doomsday — Doctor Doom et les figures du multivers', caption: '02 / Un masque pour toute la saga' },
-      { src: 'screenshots/cinema-doctor-doom/03.jpg', alt: 'Robert Downey Jr. arrive en Doctor Doom à la Comic-Con', caption: '03 / RDJ entre dans le Monde à l’Envers du MCU' },
+      { src: 'screenshots/cinema-doctor-doom/03.jpg', alt: 'Robert Downey Jr. arrive en Doctor Doom à la Comic-Con', caption: '03 / Robert Downey Jr. à la Comic-Con' },
     ],
     credit: 'Visuels : Marvel Studios / Comic-Con International.',
   },
@@ -438,15 +420,6 @@ export const articleGalleries = {
       { src: 'screenshots/cinema-joker/03.jpg', alt: 'Joker Folie à Deux — la descente des escaliers iconiques', caption: '03 / Le pèlerinage des escaliers' },
     ],
     credit: 'Photogrammes : Joker: Folie à Deux (Warner Bros.).',
-  },
-  'cinema/blade-reboot': {
-    label: 'BLADE (1998)', meta: 'NEW LINE CINEMA · LA FILIATION',
-    items: [
-      { src: 'screenshots/cinema-blade/01.jpg', alt: 'Blade 1998 — Wesley Snipes en Daywalker', caption: '01 / Wesley Snipes, le Daywalker original' },
-      { src: 'screenshots/cinema-blade/02.jpg', alt: 'Blade 1998 — la scène d’ouverture du club de sang', caption: '02 / La scène d’ouverture du club de sang' },
-      { src: 'screenshots/cinema-blade/03.jpg', alt: 'Blade 1998 — Blade affronte les vampires', caption: '03 / Le film qui a financé Marvel' },
-    ],
-    credit: 'Photogrammes : Blade (New Line Cinema, 1998).',
   },
 
   // ---- Pages articles dédiées --------------------------------------------

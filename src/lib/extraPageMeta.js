@@ -146,27 +146,9 @@ export const extraPageMeta = {
     "published": "2026-09-26",
     "section": "Actualités cinéma"
   },
-  "/news/cinema/dune-messiah-trailer": {
-    "title": "Dune: Messiah, une bande-annonce attendue en fin d’année — Let’s Play",
-    "description": "Denis Villeneuve a confirmé que la première bande-annonce de Dune: Messiah sera dévoilée en fin d’année. Le troisième chapitre, attendu en 2027, refermera la prophétie de Paul Atréides.",
-    "image": "cinema-dune-messiah.jpg",
-    "imageAlt": "Dune — Paul Atréides et Chani devant le soleil d’Arrakis, affiche officielle Legendary / Warner Bros",
-    "type": "article",
-    "published": "2026-09-26",
-    "section": "Actualités cinéma"
-  },
-  "/news/cinema/last-of-us-saison-3": {
-    "title": "The Last of Us : la saison 3 confirmée par HBO — Let’s Play",
-    "description": "HBO a officiellement commandé une troisième saison de The Last of Us. Elle adaptera la seconde moitié du deuxième jeu, avec de nouveaux arcs narratifs et le retour du duo Pascal–Ramsey.",
-    "image": "cinema-last-of-us.jpg",
-    "imageAlt": "The Last of Us — Ellie (Bella Ramsey) dans la série HBO, visuel officiel HBO",
-    "type": "article",
-    "published": "2026-09-22",
-    "section": "Actualités cinéma"
-  },
   "/news/cinema/marvel-doctor-doom": {
     "title": "Doctor Doom : Robert Downey Jr. au centre du MCU — Let’s Play",
-    "description": "Robert Downey Jr. sera Doctor Doom dans Avengers: Doomsday puis dans plusieurs films Marvel. Un choix qui redéfinit la prochaine saga : un seul visage, masqué, pour tenir l’univers entier.",
+    "description": "Robert Downey Jr. est Doctor Doom dans Avengers: Doomsday, en salle depuis le 18 décembre, et le sera encore dans Secret Wars fin 2027. Un seul visage, masqué, pour porter la fin de la saga du multivers.",
     "image": "cinema-doctor-doom.jpg",
     "imageAlt": "Doctor Doom — le visage de Robert Downey Jr. à moitié caché par le masque de métal du monarque de Latverie, visuel promotionnel Marvel Studios",
     "type": "article",
@@ -175,20 +157,11 @@ export const extraPageMeta = {
   },
   "/news/cinema/joker-folie-a-deux": {
     "title": "Joker: Folie à Deux, deux ans de débat — Let’s Play",
-    "description": "Conspué à Venise, boudé en salle, depuis réévalué : Joker: Folie à Deux reste le blockbuster le plus discuté de sa génération. Bilan d’un malentendu, deux ans après sa sortie.",
+    "description": "Accueil partagé à Venise, boudé en salle, défendu depuis par quelques grands cinéastes : Joker: Folie à Deux reste un film qui divise. Bilan d’un malentendu, deux ans après sa sortie.",
     "image": "cinema-joker.jpg",
     "imageAlt": "Joker: Folie à Deux — Joaquin Phoenix et Lady Gaga, affiche officielle Warner Bros",
     "type": "article",
     "published": "2026-09-15",
-    "section": "Actualités cinéma"
-  },
-  "/news/cinema/blade-reboot": {
-    "title": "Blade : un nouveau réalisateur pour Marvel ? — Let’s Play",
-    "description": "Après des années de départs et de scénarios jetés, le Blade de Marvel Studios aurait enfin un nouveau réalisateur. Mahershala Ali reste attaché au rôle, et un tournage est envisagé pour 2027.",
-    "image": "cinema-blade.jpg",
-    "imageAlt": "Blade — affiche officielle du film de 1998 avec Wesley Snipes, franchise reprise par Marvel Studios",
-    "type": "article",
-    "published": "2026-09-10",
     "section": "Actualités cinéma"
   },
   "/news/dynasty-warriors-3-remastered-sortie": {

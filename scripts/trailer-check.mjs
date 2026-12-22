@@ -434,7 +434,7 @@ for (const route of hubRoutes) {
 }
 check('la pastille reprend la nature de la première vidéo', trailerFlagLabel('/news/cinema/werwulf-trailer-eggers'), 'BANDE-ANNONCE');
 check('… un teaser quand c’est un teaser', trailerFlagLabel('/news/cinema/one-piece-film-god-valley-6-aout-2027'), 'TEASER');
-check('… rien quand aucune vidéo officielle n’existe', trailerFlagLabel('/news/cinema/blade-reboot'), null);
+check('… rien quand aucune vidéo officielle n’existe', trailerFlagLabel('/news/cinema/ray-gunn-netflix-disponible-18-decembre'), null);
 check('… rien pour une route inconnue', trailerFlagLabel('/news/inconnu'), null);
 check('… rien sans route', trailerFlagLabel(null), null);
 check('une clé d’article est acceptée telle quelle', trailerFlagLabel('cinema/joker-folie-a-deux'), 'BANDE-ANNONCE');
