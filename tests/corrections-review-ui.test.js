@@ -40,3 +40,20 @@ test('articles liés : rubrique d’abord, plus récents, sans l’article ouver
   };
   assert.deepEqual(relatedListings(stories, 'a').map((card) => card.to), ['/news/neuf', '/news/vieux', '/news/cinema/film']);
 });
+
+test('sitemap : chaque adresse a son titre et sa description, sans doublon', async () => {
+  const { createServer } = await import('vite');
+  const vite = await createServer({
+    appType: 'custom', logLevel: 'silent', optimizeDeps: { noDiscovery: true },
+    server: { middlewareMode: true, hmr: false, watch: null },
+  });
+  try {
+    const { pageMeta, routeAliases } = await vite.ssrLoadModule('/src/components/SEO.jsx');
+    const routes = [...read('public/sitemap.xml').matchAll(/<loc>([^<]*)<\/loc>/g)].map(([, url]) => url.replace(SITE, ''));
+    assert.equal(new Set(routes).size, routes.length, 'adresse en double');
+    assert.deepEqual(routes.filter((route) => !pageMeta[route]?.title || !pageMeta[route]?.description), []);
+    assert.deepEqual(routes.filter((route) => routeAliases[route]), [], 'adresse secondaire');
+  } finally {
+    await vite.close();
+  }
+});

@@ -283,11 +283,8 @@
   <url><loc>https://www.letsplay-dz.com/news/cinema/dune-messiah-trailer</loc><priority>0.8</priority></url>
   <url><loc>https://www.letsplay-dz.com/news/cinema/last-of-us-saison-3</loc><priority>0.8</priority></url>
   <url><loc>https://www.letsplay-dz.com/news/cinema/marvel-doctor-doom</loc><priority>0.8</priority></url>
-  <url><loc>https://www.letsplay-dz.com/news/cinema/stranger-things-saison-5</loc><priority>0.8</priority></url>
   <url><loc>https://www.letsplay-dz.com/news/cinema/joker-folie-a-deux</loc><priority>0.8</priority></url>
-  <url><loc>https://www.letsplay-dz.com/news/cinema/house-of-dragon-saison-3</loc><priority>0.8</priority></url>
   <url><loc>https://www.letsplay-dz.com/news/cinema/blade-reboot</loc><priority>0.8</priority></url>
-  <url><loc>https://www.letsplay-dz.com/news/cinema/arcane-saison-2</loc><priority>0.8</priority></url>
   <url><loc>https://www.letsplay-dz.com/calendrier</loc><priority>0.8</priority></url>
   <url><loc>https://www.letsplay-dz.com/quizz</loc><priority>0.8</priority></url>
   <url><loc>https://www.letsplay-dz.com/jeu</loc><priority>0.8</priority></url>
@@ -300,7 +297,6 @@
   <url><loc>https://www.letsplay-dz.com/reviews/ace-combat-8-wings-of-theve</loc><lastmod>2026-11-04</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.letsplay-dz.com/reviews/call-of-duty-modern-warfare-4</loc><lastmod>2026-10-29</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.letsplay-dz.com/dossiers</loc><priority>0.8</priority></url>
-  <url><loc>https://www.letsplay-dz.com/events</loc><priority>0.7</priority></url>
   <url><loc>https://www.letsplay-dz.com/news/physint-budget-400-millions-xbox</loc><priority>0.8</priority></url>
   <url><loc>https://www.letsplay-dz.com/news/god-of-war-laufey-precommandes-arc-serpent</loc><priority>0.8</priority></url>
   <url><loc>https://www.letsplay-dz.com/news/minecraft-world-hotel-chessington-2027</loc><priority>0.8</priority></url>
@@ -333,4 +329,31 @@
   <url><loc>https://www.letsplay-dz.com/dossiers/25-ans-playstation-2</loc><priority>0.6</priority></url>
   <url><loc>https://www.letsplay-dz.com/mentions-legales</loc><priority>0.2</priority></url>
   <url><loc>https://www.letsplay-dz.com/confidentialite</loc><priority>0.2</priority></url>
+  <url><loc>https://www.letsplay-dz.com/communaute</loc><priority>0.6</priority></url>
+  <url><loc>https://www.letsplay-dz.com/dz-dev/jana-games</loc><priority>0.6</priority></url>
+  <url><loc>https://www.letsplay-dz.com/dz-dev/xerise</loc><priority>0.6</priority></url>
+  <url><loc>https://www.letsplay-dz.com/dz-dev/dztfix</loc><priority>0.6</priority></url>
+  <url><loc>https://www.letsplay-dz.com/dz-dev/rewindscape</loc><priority>0.6</priority></url>
+  <url><loc>https://www.letsplay-dz.com/news/gta-6-cloud-pc-dementi-xbox</loc><priority>0.6</priority></url>
+  <url><loc>https://www.letsplay-dz.com/news/cinema/spider-man-4-destin-daniel-cretton</loc><priority>0.6</priority></url>
+  <url><loc>https://www.letsplay-dz.com/news/tech/ai-act-europe-premiers-controles</loc><priority>0.6</priority></url>
+  <url><loc>https://www.letsplay-dz.com/news/dynasty-warriors-3-remastered-sortie</loc><priority>0.6</priority></url>
+  <url><loc>https://www.letsplay-dz.com/news/cinema/matthew-perry-documentaire-netflix</loc><priority>0.6</priority></url>
+  <url><loc>https://www.letsplay-dz.com/news/tech/project-suncatcher-lancement-test</loc><priority>0.6</priority></url>
+  <url><loc>https://www.letsplay-dz.com/news/ghost-yotei-complete-edition-1er-octobre</loc><priority>0.6</priority></url>
+  <url><loc>https://www.letsplay-dz.com/news/cinema/a-l-est-d-eden-netflix</loc><priority>0.6</priority></url>
+  <url><loc>https://www.letsplay-dz.com/news/tech/starship-vol-14-orbite-atteinte</loc><priority>0.6</priority></url>
+  <url><loc>https://www.letsplay-dz.com/news/tech/nvidia-open-agent-safety-platform</loc><priority>0.6</priority></url>
+  <url><loc>https://www.letsplay-dz.com/news/tech/midi-ia-maison-blanche</loc><priority>0.6</priority></url>
+  <url><loc>https://www.letsplay-dz.com/news/halo-activision</loc><priority>0.6</priority></url>
+  <url><loc>https://www.letsplay-dz.com/news/cinema/endgame-encore-record-avatar</loc><priority>0.6</priority></url>
+  <url><loc>https://www.letsplay-dz.com/news/cinema/coyote-vs-acme-numerique</loc><priority>0.6</priority></url>
+  <url><loc>https://www.letsplay-dz.com/news/cinema/mononoke-chapter-3-netflix</loc><priority>0.6</priority></url>
+  <url><loc>https://www.letsplay-dz.com/news/ea-sports-fc-27-carriere-dynamique</loc><priority>0.6</priority></url>
+  <url><loc>https://www.letsplay-dz.com/news/netmarble-tgs-2026</loc><priority>0.6</priority></url>
+  <url><loc>https://www.letsplay-dz.com/news/control-resonant-24-septembre</loc><priority>0.6</priority></url>
+  <url><loc>https://www.letsplay-dz.com/news/sorties-24-septembre</loc><priority>0.6</priority></url>
+  <url><loc>https://www.letsplay-dz.com/news/tokyo-game-show-2026-annulation</loc><priority>0.6</priority></url>
+  <url><loc>https://www.letsplay-dz.com/news/eshop-switch-2-20-septembre</loc><priority>0.6</priority></url>
+  <url><loc>https://www.letsplay-dz.com/news/sony-licence-jeux-numeriques</loc><priority>0.6</priority></url>
 </urlset>

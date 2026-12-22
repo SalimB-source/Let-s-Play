@@ -20,8 +20,21 @@ export const escapeHtml = (value) => String(value ?? '')
 
 const plainTitle = (title) => title.replace(/ — Let’s Play$/, '');
 
+/** Phrases d'un contenu structuré (dossier, page dédiée), dans l'ordre, sans les
+ * libellés courts, les liens ni les repères de mise en forme. */
+export function longTexts(value, seen = new Set()) {
+  if (typeof value === 'string') {
+    const text = value.replace(/\*/g, '').trim();
+    if (text.length < 60 || /^https?:/.test(text) || seen.has(text)) return [];
+    seen.add(text);
+    return [text];
+  }
+  if (!value || typeof value !== 'object') return [];
+  return Object.values(value).flatMap((item) => longTexts(item, seen));
+}
+
 /** Mêmes champs et même ordre que le corps d'article de `CurrentNews.jsx`. */
-export function staticBody(meta, story) {
+export function staticBody(meta, story, paragraphs = []) {
   const block = (tag, text) => (text ? `<${tag}>${escapeHtml(text)}</${tag}>` : '');
   const content = story
     ? [
@@ -29,11 +42,11 @@ export function staticBody(meta, story) {
       block('h2', story.h2), block('p', story.p1), block('blockquote', story.quote), block('p', story.p2),
       block('h2', story.h2b), block('p', story.p3), block('p', story.p4), block('p', story.takeText),
     ]
-    : [block('h1', plainTitle(meta.title)), block('p', meta.description)];
+    : [block('h1', plainTitle(meta.title)), block('p', meta.description), ...paragraphs.map((text) => block('p', text))];
   return `<main id="contenu-statique" style="max-width:720px;margin:0 auto;padding:24px;">${content.join('')}</main>`;
 }
 
-export function renderPage(template, { route, meta, story, siteUrl, image }) {
+export function renderPage(template, { route, meta, story, paragraphs, siteUrl, image }) {
   const canonical = `${siteUrl}${route}`;
   let html = template;
   const replace = (pattern, value) => {
@@ -56,7 +69,7 @@ export function renderPage(template, { route, meta, story, siteUrl, image }) {
   metaTag('name', 'twitter:title', meta.title);
   metaTag('name', 'twitter:description', meta.description);
   metaTag('name', 'twitter:image', image);
-  replace(/<div id="root">/, `${staticBody(meta, story)}\n    <div id="root">`);
+  replace(/<div id="root">/, `${staticBody(meta, story, paragraphs)}\n    <div id="root">`);
   return html;
 }
 
@@ -68,15 +81,25 @@ async function main() {
     optimizeDeps: { noDiscovery: true },
   });
   try {
-    const { pageMeta, SITE_URL, absoluteAsset } = await vite.ssrLoadModule('/src/components/SEO.jsx');
+    const { pageMeta, routeAliases, SITE_URL, absoluteAsset } = await vite.ssrLoadModule('/src/components/SEO.jsx');
     const { stories } = await vite.ssrLoadModule('/src/pages/CurrentNews.jsx');
+    const { getDossier } = await vite.ssrLoadModule('/src/dossiersData.js');
+    const { translations } = await vite.ssrLoadModule('/src/i18n/translations.js');
+    const news = translations.fr.news;
+    // Articles qui ont leur propre composant : leur texte vit dans le dictionnaire.
+    const dedicated = { '/news/physint': news.article, '/news/metroid-ravenous': news.metroid, '/news/wardogs': news.wardogs, '/news/zelda-ocarina': news.zelda };
+    const bodyOf = (route) => dedicated[route] || (route.startsWith('/dossiers/') ? getDossier(route.slice('/dossiers/'.length)) : null);
     let articles = 0;
     let pages = 0;
-    for (const [route, meta] of Object.entries(pageMeta)) {
-      if (route === '/') continue;
+    const routes = [
+      ...Object.entries(pageMeta).map(([route, meta]) => [route, meta, route]),
+      ...Object.entries(routeAliases).map(([alias, route]) => [alias, pageMeta[route], route]),
+    ];
+    for (const [file, meta, route] of routes) {
+      if (file === '/') continue;
       const story = route.startsWith('/news/') ? stories[route.slice('/news/'.length)] : null;
-      const html = renderPage(template, { route, meta, story, siteUrl: SITE_URL, image: absoluteAsset(meta.image) });
-      const directory = path.join(dist, route);
+      const html = renderPage(template, { route, meta, story, paragraphs: longTexts(bodyOf(route)).filter((text) => text !== meta.description), siteUrl: SITE_URL, image: absoluteAsset(meta.image) });
+      const directory = path.join(dist, file);
       fs.mkdirSync(directory, { recursive: true });
       fs.writeFileSync(path.join(directory, 'index.html'), html);
       pages += 1;

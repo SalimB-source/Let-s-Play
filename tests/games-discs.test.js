@@ -24,13 +24,14 @@ test('la vitrine Jeux est activée et ne présente que Le Sablier jouable dans l
 
   for (const route of ['/jeu', '/jeux', '/jeux-video', '/lets-play']) {
     assert.ok(main.includes(`<Route path="${route}" element={PAGE_JEUX_ACTIVEE ? <Games /> : <Navigate to="/" replace />} />`), `${route} affiche la vitrine activée`);
-    const debut = seo.indexOf(`'${route}': {`);
-    assert.notEqual(debut, -1, `${route} a des métadonnées dédiées`);
-    const fin = seo.indexOf('\n  },', debut);
-    const bloc = seo.slice(debut, fin);
-    assert.match(bloc, /Le Sablier de Bab El/);
-    assert.doesNotMatch(bloc, /Mirage Rush|Vice City Rush/);
+    // Les adresses secondaires reprennent les métadonnées de /jeu.
+    if (route !== '/jeu') assert.ok(seo.includes(`'${route}': '/jeu',`), `${route} désigne /jeu`);
   }
+  const debut = seo.indexOf("'/jeu': {");
+  assert.notEqual(debut, -1, '/jeu a des métadonnées dédiées');
+  const bloc = seo.slice(debut, seo.indexOf('\n  },', debut));
+  assert.match(bloc, /Le Sablier de Bab El/);
+  assert.doesNotMatch(bloc, /Mirage Rush|Vice City Rush/);
 });
 
 test('le disque reste rond, en relief, centré, adaptatif et respecte le mouvement réduit', () => {
