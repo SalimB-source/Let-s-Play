@@ -32,10 +32,10 @@ export function hasard(cle) {
   };
 }
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const lisse = (a, b, v) => { const x = clamp01((v - a) / (b - a)); return x * x * (3 - 2 * x); };
+export const clamp01 = (v) => Math.max(0, Math.min(1, v));
+export const lisse = (a, b, v) => { const x = clamp01((v - a) / (b - a)); return x * x * (3 - 2 * x); };
 /** Enveloppe : monte de 0 à 1 entre `a` et `b`, redescend entre `c` et `d`. */
-const enveloppe = (u, a, b, c, d) => lisse(a, b, u) * (1 - lisse(c, d, u));
+export const enveloppe = (u, a, b, c, d) => lisse(a, b, u) * (1 - lisse(c, d, u));
 const melange = (c1, c2, k) => c1.map((v, i) => Math.round(v + (c2[i] - v) * k));
 
 // ── Sprites : un disque flou par couleur, gardé en cache ─────────────────────
@@ -58,7 +58,7 @@ function sprite(rgb, durete = .0) {
   SPRITES.set(cle, toile);
   return toile;
 }
-function tache(ctx, rgb, x, y, rayon, alpha, durete = 0) {
+export function tache(ctx, rgb, x, y, rayon, alpha, durete = 0) {
   if (alpha <= .003 || rayon <= .2) return;
   ctx.globalAlpha = Math.min(1, alpha);
   ctx.drawImage(sprite(rgb, durete), x - rayon, y - rayon, rayon * 2, rayon * 2);

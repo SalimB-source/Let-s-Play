@@ -69,6 +69,11 @@ test('la montée avance vers le joueur, change d’illustration à plat puis rev
       assert.match(page, /image\.decode\(\)/);
       assert.match(page, /RpgCadreCarte carte=\{carte\} afficherActivation=\{false\}/);
       assert.match(page, /niveauEvolution: Number\(entite\.niveauEvolution\) \|\| 1/);
+      // L'instantané du champ nomme la carte `cardId` : l'ancienne peinture doit
+      // tout de même être retrouvée (sinon la face d'avant reste noire).
+      assert.match(page, /artAvant: cardArtEntite\(\{ \.\.\.entite, carteId: entite\.carteId \?\? entite\.cardId/);
+      assert.match(page, /RpgEvolutionToile key=\{`arriere-/);
+      assert.match(css, /\.rpg-card__evolution-face--recto[\s\S]*?mask-size: 100% 250%/);
       assert.match(page, /RpgCadreCarte carte=\{carte\} afficherActivation=\{false\}/);
     } finally {
       dom.window.close();

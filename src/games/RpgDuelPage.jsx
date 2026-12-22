@@ -6,6 +6,7 @@ import RpgFailleSpatiale from './RpgFailleSpatiale.jsx';
 import useRpgTracesDragon from './useRpgTracesDragon.js';
 import { rpgEstEffetReponse } from './rpgEffetReponse.js';
 import { rpgCarteEvolution, rpgTransitionEvolutionAnimee } from './rpgEvolution.js';
+import RpgEvolutionToile from './RpgEvolutionToile.jsx';
 import { rpgPvpZoneArbitre } from './rpgPvp.js';
 import RpgProjectileCombat from './RpgProjectileCombat.jsx';
 import RpgEffetArmeIcon from './RpgEffetArmeIcon.jsx';
@@ -3610,6 +3611,7 @@ export function TableCard({
           data-niveau-apres={actionFx.niveauApres ?? entite.niveauEvolution}
           aria-hidden="true"
         >
+          <RpgEvolutionToile key={`arriere-${actionFx.token}`} couche="arriere" niveau={actionFx.niveauApres ?? entite.niveauEvolution} cle={`${entite.id}-${actionFx.token}`} />
           <span key={actionFx.token} className="rpg-card__evolution-card">
             <span className="rpg-card__evolution-face rpg-card__evolution-face--recto" data-face="recto">
               <img src={actionFx.artAvant ?? artTable} alt="" />
@@ -3620,7 +3622,7 @@ export function TableCard({
               <RpgCadreCarte carte={carte} afficherActivation={false} />
             </span>
           </span>
-          <i /><i /><i /><i />
+          <RpgEvolutionToile key={`avant-${actionFx.token}`} couche="avant" niveau={actionFx.niveauApres ?? entite.niveauEvolution} cle={`${entite.id}-${actionFx.token}`} />
           <strong>NIVEAU {actionFx.niveauApres ?? entite.niveauEvolution}</strong>
         </span>
       )}
@@ -11756,7 +11758,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           entityId: entite.entityId,
           niveauAvant: niveauEvolutionAvant,
           niveauApres: niveauEvolutionApres,
-          artAvant: cardArtEntite(entite),
+          // L'instantané nomme la carte `cardId` : sans `carteId`, l'ancienne
+          // peinture restait vide et la face d'avant s'affichait en noir.
+          artAvant: cardArtEntite({ ...entite, carteId: entite.carteId ?? entite.cardId, niveauEvolution: niveauEvolutionAvant }),
           artApres: cardArtEntite(apres),
         });
       }
