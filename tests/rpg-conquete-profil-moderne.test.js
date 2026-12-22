@@ -174,8 +174,8 @@ test('Conquête et Profil modernes : interactions, accessibilité et conservatio
         await click('[aria-label="Recentrer sur mon ascension"]');
         await click('.rpg-atlas-fiche__jouer');
         assert.ok(document.querySelector(`[data-etage="${RPG_STORY_TOURS[0].etages[0].id}"]`));
-        assert.equal(document.querySelector(`[data-etage="${RPG_STORY_TOURS[0].etages[1].id}"]`).disabled, true);
-        assert.equal(document.querySelector('.rpg-story-tour__progress').getAttribute('aria-valuenow'), '0');
+        assert.equal(document.querySelector(`[data-etage="${RPG_STORY_TOURS[0].etages[1].id}"]`).classList.contains('is-locked'), true);
+        assert.equal(document.querySelector('.rpg-tour-etages [role="progressbar"]').getAttribute('aria-valuenow'), '0');
         await click('.rpg-story__back');
         assert.ok(document.querySelector('.rpg-atlas'));
         await click('.rpg-story__reset');

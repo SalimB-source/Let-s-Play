@@ -511,7 +511,7 @@ const TOURS_SANS_PRESSION = [
         avatar: 'maitre-des-corbeaux',
         puissance: 7,
         ia: { niveau: 'sablier', style: 'equilibre' },
-        note: '**boss** : le Père des corbeaux retourné. Cinq figures mythiques des deux identités, le gel et l’exil, et un œil dans la nuit qui n’oublie aucun de vos noms.',
+        note: 'Boss : le Père des corbeaux retourné. Cinq figures mythiques des deux identités, le gel et l’exil, et un œil dans la nuit qui n’oublie aucun de vos noms.',
       },
     ],
   },

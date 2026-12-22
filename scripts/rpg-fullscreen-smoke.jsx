@@ -139,7 +139,7 @@ const toggleOf = (node) => menuToggleOf(node) ?? duelToggleOf(node);
 const menuTabOf = (node, label) => [...node.querySelectorAll('.rpg-mode-menu__switch button')]
   .find((button) => squash(button.textContent).includes(label));
 const storyTowerOf = (node) => node.querySelector('.rpg-story-tower');
-const storyFloorOf = (node) => node.querySelector('.rpg-story-floor.is-next:not(:disabled)');
+const storyFloorOf = (node) => node.querySelector('.rpg-etage.is-next');
 const duelMenuButtonOf = (node) => [...node.querySelectorAll('.rpg-duel-nav button')]
   .find((button) => squash(button.textContent) === 'Menu');
 // Le bouton principal de l'écran Jouer ouvre le mode Histoire : une partie

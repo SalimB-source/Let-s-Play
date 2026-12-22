@@ -622,7 +622,7 @@ export const RPG_TOUR_OUBLIEE = {
       ia: { niveau: 'oubliee', style: 'controle' },
       atouts: { pv: 12, mana: 1, main: 1, bouclier: 6 },
       recompense: { premiere: 30, rejoue: 5 },
-      note: '**boss** — quasi imbattable. 37 PV, un mana d’avance dès le premier tour, une carte de plus en main et un bouclier de 6 à briser avant de le toucher. Ses quatre mythiques effacent la table, exilent et reviennent en lambeaux. On ne le bat pas avec un bon deck : on le bat avec un deck parfait, et souvent au second essai. Prime : **30 crédits**, une seule fois.',
+      note: 'Boss quasi imbattable. 37 PV, un mana d’avance dès le premier tour, une carte de plus en main et un bouclier de 6 à briser avant de le toucher. Ses quatre mythiques effacent la table, exilent et reviennent en lambeaux. On ne le bat pas avec un bon deck : on le bat avec un deck parfait, et souvent au second essai. Prime : 30 crédits, une seule fois.',
     },
   ],
 };

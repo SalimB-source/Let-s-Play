@@ -77,17 +77,10 @@ const atlasCss = cssRules('../src/games/rpg-conquete-carte.css');
 const chronicleCss = cssRules('../src/games/rpg-conquete-recit.css');
 const lightBattle = ":root[data-theme='light'] .rpg-battle";
 
-const floorNotes = storyCss.filter((rule) => rule.selectors.some((selector) =>
-  /\.rpg-story-floor__copy small(?:$|:not\()/.test(selector)));
-assert.ok(floorNotes.length > 0, 'la note de chaque étage a une règle de style');
-for (const rule of floorNotes) {
-  assert.doesNotMatch(rule.body, /text-overflow|white-space\s*:\s*nowrap/,
+const etagesCss = cssRules('../src/games/rpg-tour-etages.css');
+for (const rule of rulesFor(etagesCss, '.rpg-etage-fiche .rpg-etage-fiche__note')) {
+  assert.doesNotMatch(rule.body, /text-overflow|line-clamp|white-space\s*:\s*nowrap/,
     'la description d’étage passe à la ligne et reste lisible en entier');
-}
-for (const rule of storyCss.filter((rule) => rule.selectors.some((selector) =>
-  /\.rpg-story-floor:disabled(?:\s|$)/.test(selector)))) {
-  assert.doesNotMatch(rule.body, /(?:^|[;\s])opacity\s*:/,
-    'un étage verrouillé reste lisible au lieu d’être estompé par opacity');
 }
 
 const overlayLayers = declared(battleCss, '.rpg-overlay', 'z-index').map(Number);
