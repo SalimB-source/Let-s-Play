@@ -33,7 +33,8 @@
     --rpg-main-largeur-pc: min(
       calc((var(--pay-identite) - 16px) / 3),
       calc((var(--pay-hauteur) - var(--pay-haut) - var(--pay-bas) - 2 * var(--pay-pile) - 40px) / 3.75));
-    /* Le champ prend toute la hauteur qui reste. */
+    /* Le champ prend toute la hauteur qui reste. Les cartes gardent la même
+       taille, que le plateau soit vide ou plein : celle des quatre rangées. */
     --pay-tete: calc(var(--pay-haut) + var(--pay-bandeau) + 6px);
     --pay-pied: calc(var(--pay-bas) + var(--pay-bandeau) + 6px);
     --pay-mediane: 12px;
@@ -42,13 +43,11 @@
     --pay-carte: min(
       calc((var(--pay-bande) - var(--pay-rangs)) / 2.5),
       calc((100vw - 2 * var(--pay-bord) - var(--pay-identite) - var(--pay-actions) - 84px) / 5));
-    --pay-reserve: var(--pay-carte);
-    --pay-champ-gauche: calc(var(--pay-bord) + var(--pay-identite) + var(--pay-reserve) + 28px);
+    --pay-champ-gauche: calc(var(--pay-bord) + var(--pay-identite) + var(--pay-carte) + 28px);
     --pay-champ-droite: calc(var(--pay-bord) + var(--pay-actions) + 14px);
     --pay-bandeau-largeur: min(900px, calc(100vw - var(--pay-champ-gauche) - var(--pay-champ-droite)));
     --pay-bandeau-gauche: calc((100vw + var(--pay-champ-gauche) - var(--pay-champ-droite) - var(--pay-bandeau-largeur)) / 2);
     --pay-colonne: calc(var(--pay-bord) - var(--pay-bandeau-gauche));
-    --pay-posee: var(--pay-carte);
     --rpg-ligne-milieu-decalage: calc(var(--pay-tete) + var(--pay-bande) + var(--pay-mediane) / 2 - var(--pay-hauteur) / 2);
   }
 
@@ -68,46 +67,10 @@
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .card-row--ennemi { top: var(--pay-tete); align-content: end; }
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .card-row--equipe { top: calc(var(--pay-tete) + var(--pay-bande) + var(--pay-mediane)); align-content: start; }
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .card-row[data-lignes="true"] {
-    --essai-colonne: var(--pay-posee);
+    --essai-colonne: var(--pay-carte);
     --rpg-lignes-gap: var(--pay-rangs);
     --rpg-lignes-card-gap: 12px;
     row-gap: var(--pay-rangs);
-  }
-  /* Aucune créature à l'arrière, dans aucun camp : les premières lignes
-     prennent toute la hauteur. Les quatre rangées reviennent dès qu'une
-     créature se glisse ou qu'une case se choisit. */
-  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class]:not(.is-dragging-creature, .is-choix-emplacement, .is-choix-zone):not(:has(> .card-row > [data-ligne="fond"])) {
-    --pay-front: 3;
-    --pay-places: var(--pay-front);
-    --pay-etendue: calc(100vw - var(--pay-bord) - var(--pay-identite) - 28px - var(--pay-champ-droite));
-    --pay-posee: max(var(--pay-carte), min(
-      calc((var(--pay-bande) - 8px) / 1.25),
-      calc(var(--pay-carte) * 1.5),
-      calc((var(--pay-etendue) - var(--pay-carte)) / var(--pay-front) - 12px)));
-  }
-  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class]:not(.is-dragging-creature, .is-choix-emplacement, .is-choix-zone):not(:has(> .card-row > [data-ligne="fond"])):has(> .card-row > :is([data-ligne]:nth-child(4 of [data-ligne]), [data-largeur-cases="2"])) { --pay-front: 4; }
-  /* Une structure ou un site seul prend la taille des créatures. */
-  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class]:not(.is-dragging-creature, .is-choix-emplacement, .is-choix-zone):not(:has(> .card-row > [data-ligne="fond"])):has(> .rpg-sites-lateraux[data-seule]) {
-    --pay-reserve: var(--pay-posee);
-    --pay-posee: max(var(--pay-carte), min(
-      calc((var(--pay-bande) - var(--pay-rangs) - 40px) / 1.25),
-      calc(var(--pay-carte) * 1.5),
-      calc(var(--pay-etendue) / (var(--pay-front) + 1) - 12px)));
-  }
-  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class]:not(.is-dragging-creature, .is-choix-emplacement, .is-choix-zone):not(:has(> .card-row > [data-ligne="fond"])) > .card-row--ennemi[data-lignes="true"],
-  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class]:not(.is-dragging-creature, .is-choix-emplacement, .is-choix-zone):not(:has(> .card-row > [data-ligne="fond"])) > .card-row--ennemi[data-lignes="true"] .rpg-creature-slots {
-    grid-template-rows: 0 calc(var(--essai-colonne) * 1.25);
-    row-gap: 0;
-    align-content: center;
-  }
-  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class]:not(.is-dragging-creature, .is-choix-emplacement, .is-choix-zone):not(:has(> .card-row > [data-ligne="fond"])) > .card-row--equipe[data-lignes="true"],
-  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class]:not(.is-dragging-creature, .is-choix-emplacement, .is-choix-zone):not(:has(> .card-row > [data-ligne="fond"])) > .card-row--equipe[data-lignes="true"] .rpg-creature-slots {
-    grid-template-rows: calc(var(--essai-colonne) * 1.25) 0;
-    row-gap: 0;
-    align-content: center;
-  }
-  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class]:not(.is-dragging-creature, .is-choix-emplacement, .is-choix-zone):not(:has(> .card-row > [data-ligne="fond"])) > .card-row[data-lignes="true"] {
-    grid-template-columns: repeat(24, calc((var(--essai-colonne) + var(--rpg-lignes-card-gap)) / 6));
   }
 
   /* ── Les réserves : la taille des cartes posées ───────────────────────── */
@@ -120,7 +83,7 @@
     align-content: end;
     justify-items: center;
     gap: var(--pay-rangs);
-    width: var(--pay-reserve);
+    width: var(--pay-carte);
     height: var(--pay-bande);
     transform: none;
   }
@@ -128,8 +91,6 @@
     top: calc(var(--pay-tete) + var(--pay-bande) + var(--pay-mediane));
     align-content: start;
   }
-  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-sites-lateraux[data-seule="structure"] { grid-template-rows: calc(var(--pay-posee) * 1.25) minmax(0, calc(var(--pay-carte) * 1.25)); }
-  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-sites-lateraux[data-seule="site"] { grid-template-rows: minmax(0, calc(var(--pay-carte) * 1.25)) calc(var(--pay-posee) * 1.25); }
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-sites-lateraux__slot {
     position: relative;
     display: block;
@@ -137,7 +98,6 @@
     height: 100%;
     min-height: 0;
   }
-  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-sites-lateraux[data-seule] > .rpg-sites-lateraux__slot:has(> .rpg-card--site) { width: var(--pay-posee); }
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-sites-lateraux__slot > :is(.rpg-sites-lateraux__empty, .rpg-card--site) {
     box-sizing: border-box;
     width: 100%;
@@ -332,7 +292,7 @@
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-hidden-hand {
     top: -34px;
     right: auto;
-    left: calc(var(--pay-bord) + var(--pay-identite) + 14px + var(--pay-reserve) / 2);
+    left: calc(var(--pay-bord) + var(--pay-identite) + 14px + var(--pay-carte) / 2);
     transform: translateX(-50%) scale(.46);
     transform-origin: top;
   }

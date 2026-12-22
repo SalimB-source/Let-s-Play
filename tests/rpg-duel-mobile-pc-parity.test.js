@@ -137,7 +137,8 @@ test('le PC reprend la disposition du paysage, sans toucher au tactile', () => {
   assert.equal(regles.match(/@media/g).length, 1, 'tout vit sous la requête du bureau');
   for (const [, selecteur] of regles.matchAll(/(\.rpg-battle[^{},]*?)\s+\./g)) assert.match(selecteur, /:not\(\.rpg-battle--touch\)/);
   assert.match(regles, /--pay-main-colonnes: 3;/);
-  assert.match(regles, /\.rpg-sites-lateraux\[data-seule\]\) \{\s*--pay-reserve: var\(--pay-posee\)/);
+  assert.match(regles, /--essai-colonne: var\(--pay-carte\);/);
+  assert.doesNotMatch(regles, /data-seule|--pay-posee|data-ligne="fond"/, 'une seule taille de carte, plateau vide ou plein');
   for (const depart of [...regles.matchAll(/:has\(/g)].map(({ index }) => index + 5)) {
     let fin = depart;
     for (let ouvertes = 1; ouvertes; fin += 1) ouvertes += regles[fin] === '(' ? 1 : regles[fin] === ')' ? -1 : 0;
