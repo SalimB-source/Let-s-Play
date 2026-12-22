@@ -316,7 +316,7 @@ export default function Profile() {
           <div className="player-demo-banner" style={{ background: 'rgba(34,211,238,.08)', borderColor: 'var(--cyan)' }}>
             <div className="player-demo-banner-left">
               <span className="player-demo-pill" style={{ background: 'var(--cyan)', color: '#07101a' }}>VOTRE PROFIL</span>
-              <span className="player-demo-text">Vous consultez votre propre profil — gérez-le depuis le hub joueur.</span>
+              <span className="player-demo-text">Tu consultes ton propre profil — gère-le depuis le hub joueur.</span>
             </div>
             <Link to="/auth" className="player-demo-switch-btn">Ouvrir le hub ↗</Link>
           </div>

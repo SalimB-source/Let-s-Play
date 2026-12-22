@@ -296,7 +296,7 @@ export async function checkLauncherNavigation(assert) {
       document.body.append(node);
       const root = createRoot(node);
       try {
-        await act(async () => root.render(createApp('/auth', { lang: 'fr' })));
+        await act(async () => root.render(createApp('/communaute', { lang: 'fr' })));
         const launcher = node.querySelector('.social-launcher');
         assert.ok(launcher, 'le lanceur existe');
         await act(async () => launcher.click());

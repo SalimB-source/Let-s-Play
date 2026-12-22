@@ -6,12 +6,13 @@ import { useArticleListingsReady } from '../news/localized/useLocalizedArticle';
 import { getListingTranslation } from '../news/localized/index.js';
 import { youTubeThumbUrl } from '../lib/videoThumbnails';
 
-const SITE_URL = 'https://salimb-source.github.io/Let-s-Play';
+// Adresse officielle du site : la copie GitHub Pages déclare elle aussi cette URL canonique.
+export const SITE_URL = 'https://www.letsplay-dz.com';
 const base = import.meta.env.BASE_URL;
 const SITE_NAME = 'Let’s Play';
 const DEFAULT_IMAGE = `${SITE_URL}/hero-lets-play.jpg`;
 
-const pageMeta = {
+export const pageMeta = {
   ...dailyEditionSeo,
   '/': {
     title: 'Let’s Play — Gaming, tech et pop culture en Algérie',
@@ -468,7 +469,7 @@ function upsertMeta(attribute, value, content) {
   node.setAttribute('content', content);
 }
 
-function absoluteAsset(path) {
+export function absoluteAsset(path) {
   if (!path) return DEFAULT_IMAGE;
   // Les miniatures officielles hébergées chez les studios (YouTube, Focus
   // Features, Variety…) sont des URLs absolues : on les laisse passer telles

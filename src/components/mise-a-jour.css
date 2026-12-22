@@ -39,7 +39,7 @@
 .maj-site__sur-titre {
   margin: 0 0 6px;
   color: var(--yellow, #ffd619);
-  font: 800 10px/1.2 var(--mono, 'Google Sans', sans-serif);
+  font: 800 12px/1.2 var(--mono, 'Google Sans', sans-serif);
   letter-spacing: .16em;
   text-transform: uppercase;
 }
@@ -60,7 +60,7 @@
 .maj-site__date {
   margin: 0 0 14px;
   color: var(--dim, rgba(214, 220, 255, .4));
-  font: 600 11px/1.3 var(--mono, 'Google Sans', sans-serif);
+  font: 600 12px/1.3 var(--mono, 'Google Sans', sans-serif);
 }
 
 .maj-site__actions {
@@ -136,7 +136,7 @@
     right: 10px;
     bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     padding: 8px 12px;
-    font-size: 11px;
+    font-size: 12px;
   }
   .maj-site__panneau { padding: 18px 16px 14px; }
 }

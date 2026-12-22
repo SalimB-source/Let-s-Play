@@ -206,7 +206,9 @@ export default function SocialDock() {
   // Le lanceur reste disponible, y compris pour les visiteurs : /messages
   // leur présente l'invitation à se connecter. Le panneau reste réservé aux
   // joueurs connectés et le jeu mobile garde sa messagerie intégrée.
-  const launcherVisible = !connexionEnAttente && !onSocialRoute && !(onSablierRoute && isMobile);
+  // À l'inscription, le bouton flottant recouvrait « Créer un compte ».
+  const onGuestAuthRoute = !enabled && /^\/(auth|register)(\/|$)/.test(location.pathname || '');
+  const launcherVisible = !connexionEnAttente && !onSocialRoute && !onGuestAuthRoute && !(onSablierRoute && isMobile);
   const dockVisible = !connexionEnAttente && !onSocialRoute && !(onSablierRoute && isMobile) && open;
   const toggleLauncher = () => {
     if (!enabled || isMobile) { goSocial('messages'); return; }
@@ -439,6 +441,7 @@ export default function SocialDock() {
           <button type="button" className={`social-launcher${unreadTotal || pendingCount ? ' has-alert' : ''}`}
             onClick={toggleLauncher} aria-label={[open ? t.launcherClose : t.launcherOpen, unreadTotal > 0 ? fill(t.subtitle, { online: onlineCount, unread: unreadTotal }) : '', pendingCount > 0 ? `${ft.tabRequests} : ${pendingCount}` : ''].filter(Boolean).join(' · ')} aria-expanded={open}>
             <LetsTalkLogo className="social-launcher-logo" typing={unreadTotal > 0} />
+            <LetsTalkMark className="social-launcher-mark" />
             {unreadTotal > 0 && <span className="social-launcher-badge social-launcher-badge-unread" aria-label={fill(t.subtitle, { online: onlineCount, unread: unreadTotal })}>{unreadTotal > 99 ? '99+' : unreadTotal}</span>}
             {pendingCount > 0 && <span className="social-launcher-badge social-launcher-badge-requests" aria-label={ft.tabRequests}>{pendingCount > 99 ? '99+' : pendingCount}</span>}
           </button>

@@ -794,7 +794,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     cartes: duel.moba.lanes.flatMap((lane) => ['joueur', 'sorcier'].flatMap((side) =>
       lane.slots[side].flatMap((id, slot) => {
         const entity = id && getEntity(side, id);
-        return entity ? [{ entityId: id, cardId: entity.carteId, name: entity.name, laneId: lane.id, side, slot, bouclier: entity.bouclier, bouclierLumiere: entity.bouclierLumiere,
+        return entity ? [{ entityId: id, cardId: entity.carteId, name: entity.name, laneId: lane.id, side, slot, bouclier: entity.bouclier, bouclierLumiere: entity.bouclierLumiere, ecu: estDefenseur(entity),
           faceAvantImpact: instantaneCarteOrbe(terrainRef.current?.querySelector(`[data-moba-entity="${id}"] .rpg-card, [data-moba-entity="${id}"] button`), terrainRef.current),
         }] : [];
       }))),

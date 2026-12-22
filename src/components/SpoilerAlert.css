@@ -44,7 +44,7 @@
   padding: 5px 10px;
   background: var(--yellow);
   color: #0a0b1a;
-  font: 700 10px var(--mono);
+  font: 700 12px var(--mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
@@ -87,7 +87,7 @@
   border: 1px solid rgba(255, 214, 25, 0.55);
   background: rgba(5, 6, 15, 0.72);
   color: #fff;
-  font: 600 11px var(--mono);
+  font: 600 12px var(--mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
@@ -144,7 +144,7 @@
 
 .spoiler-alert-live {
   margin: 0;
-  font: 500 10px var(--mono);
+  font: 500 12px var(--mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--cyan);
@@ -186,7 +186,7 @@
   border: 1px solid rgba(255, 214, 25, 0.6);
   background: rgba(255, 214, 25, 0.12);
   color: #fff;
-  font: 700 10px var(--mono);
+  font: 700 12px var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
@@ -222,7 +222,7 @@
   border: 1px solid var(--line-strong);
   background: rgba(5, 6, 15, 0.6);
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   cursor: pointer;
 }
 .inline-spoiler-hide:hover {
@@ -286,7 +286,7 @@
   .spoiler-alert-toggle {
     margin: 0 16px 16px;
     padding: 10px 12px;
-    font-size: 10px;
+    font-size: 12px;
   }
   .spoiler-alert-body-inner {
     padding: 16px;

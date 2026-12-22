@@ -29,7 +29,7 @@ for (const [i, edition] of editions.entries()) {
       assert.ok(getArticleTrailerEntry(key));
       assert.deepEqual(dailySeoEntries[`/news/${key}`], edition.dailySeoEntries[`/news/${key}`]);
       const sitemap = read('public/sitemap.xml');
-      assert.equal(sitemap.split(`<loc>https://salimb-source.github.io/Let-s-Play/news/${key}</loc>`).length - 1, 1);
+      assert.equal(sitemap.split(`<loc>https://www.letsplay-dz.com/news/${key}</loc>`).length - 1, 1);
     }
   });
 }

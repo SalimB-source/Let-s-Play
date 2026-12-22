@@ -47,6 +47,27 @@ test('une vignette montre la face entière : coût, effets, attaque et défense'
   } finally { await vite.close(); }
 });
 
+test('un Défenseur prend la forme d’un écu, et la perd avec le mot-clé', async () => {
+  const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'silent' });
+  try {
+    const { default: Cadre } = await vite.ssrLoadModule('/src/games/RpgCadreCarte.jsx');
+    const { default: Face } = await vite.ssrLoadModule('/src/games/RpgFaceCarte.jsx');
+    const { cardById } = await vite.ssrLoadModule('/src/games/rpgCards.js');
+    const ecu = (Composant, props) => /data-forme="ecu"/.test(renderToStaticMarkup(React.createElement(Composant, props)));
+    const garde = cardById('garde-du-trone-givre');
+    const ronin = cardById('ronin-du-soleil-rouge');
+    for (const Composant of [Cadre, Face]) {
+      assert.equal(ecu(Composant, { carte: garde }), true, 'mot-clé imprimé');
+      assert.equal(ecu(Composant, { carte: ronin }), false);
+      assert.equal(ecu(Composant, { carte: cardById('la-lance-d-ares') }), false, 'jamais pour une arme');
+    }
+    const entite = (carte, etat) => ({ ...carte, id: 'e1', carteId: carte.id, ...etat });
+    assert.equal(ecu(Cadre, { carte: ronin, entite: entite(ronin, { defenseurAccorde: true }) }), true, 'gagné en jeu');
+    assert.equal(ecu(Cadre, { carte: garde, entite: entite(garde, { defenseurSuspendu: true }) }), false, 'suspendu');
+    assert.equal(ecu(Cadre, { carte: garde, entite: entite(garde, { silence: true }) }), false, 'réduit au silence');
+  } finally { await vite.close(); }
+});
+
 test('la face moderne reste décorative et suit la largeur de la carte', () => {
   const css = readFileSync(new URL('../src/games/rpg-carte-moderne.css', import.meta.url), 'utf8');
   assert.match(css, /\.rpg-face-moderne\s*\{[^}]*pointer-events:\s*none/);
