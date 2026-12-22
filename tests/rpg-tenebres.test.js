@@ -49,7 +49,7 @@ import {
   rpgTransfertsDepuis,
 } from '../src/games/rpgDuel.js';
 import { choisirCarteIA } from '../src/games/rpgAI.js';
-import { EFFETS_SPRITE, effetIcon, iconePourLigne, pastillesPourCarte } from '../src/games/effetIcons.js';
+import { EFFETS_SPRITE, effetIcon, effetDeLigne, iconePourLigne, pastillesPourCarte } from '../src/games/effetIcons.js';
 /** Scène préparée : la règle n'autorise qu'une invocation normale par camp et
  * par tour, mais un test qui installe un plateau en pose plusieurs. */
 function quotaLibre(duel, cote) {
@@ -145,8 +145,8 @@ test('les pastilles et les lignes de règle lisent le Tribut et la défausse', (
     'Le Poids (transfert) porte son icône propre, pas celle du Tribut');
   assert.equal(iconePourLigne(cardById('chacal-du-seuil'), cardById('chacal-du-seuil').text), 'tribut',
     '« Tribut 1 — … » ouvre la ligne : son icône passe avant toute autre');
-  assert.equal(iconePourLigne(cardById('nom-efface'), cardById('nom-efface').text), 'defausse');
-  assert.equal(iconePourLigne(cardById('le-poids'), cardById('le-poids').text), 'transfert',
+  assert.equal(effetDeLigne(cardById('nom-efface'), cardById('nom-efface').text), 'defausse');
+  assert.equal(effetDeLigne(cardById('le-poids'), cardById('le-poids').text), 'transfert',
     'sans motif imprimé, l’effet principal de la fiche tranche');
 });
 

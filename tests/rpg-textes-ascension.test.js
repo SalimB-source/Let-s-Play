@@ -25,7 +25,7 @@ test('Retour des ensevelis : les conditions et le choix restent lisibles', () =>
     const texte = apercu(vue);
     assert.match(texte, /une créature Ténèbres non-Ascension de coût imprimé 3 ou moins de votre cimetière/);
     assert.doesNotMatch(texte, /copies confondues/i);
-    assert.ok(effetsDetailles(vue).pastilles.find(p => p.cle === 'reanimation')?.description);
+    assert.ok(!effetsDetailles(vue).pastilles.some(p => p.cle === 'reanimation'), 'un effet ponctuel se lit dans le texte');
   }
 });
 
