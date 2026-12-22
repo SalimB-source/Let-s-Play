@@ -38,7 +38,7 @@ export async function checkRpgStory(assert) {
     return JSON.parse(brut);
   };
   const ouvrirConquete = async (indice = 'carte Conquête') => {
-    await cliquer(container.querySelector('.rpg-mode-menu__hero-actions .rpg-menu-button--conquete'), indice);
+    await cliquer(container.querySelector('.rpg-accueil .rpg-menu-button--conquete'), indice);
     assert.ok(container.querySelector('.rpg-story[aria-label="Conquête — Les routes de Veyra"]'),
       'l’écran actif est la Conquête');
   };

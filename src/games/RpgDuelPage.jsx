@@ -133,7 +133,6 @@ import './rpg-bouclier.css';
 import './rpg-etats-cartes.css';
 import './rpg-portrait.css';
 import './rpg-mobile-immersif.css';
-import './rpg-accueil-portrait.css';
 import './rpg-navigation-bas.css';
 import './rpg-or.css';
 import './rpg-main-eventail-mobile.css';
@@ -150,7 +149,7 @@ import './rpg-duel-mobile-polish.css';
 import './rpg-duel-paysage.css';
 // Son pendant à la souris : la même disposition, aux proportions du bureau.
 import './rpg-duel-disposition-pc.css';
-import { RpgAccueilOverview, RpgAccueilRaccourcis } from './RpgAccueilOverview.jsx';
+import RpgAccueilVeillee from './RpgAccueilVeillee.jsx';
 import './rpg-interface-moderne.css';
 import RpgConqueteCarte from './RpgConqueteCarte.jsx';
 import RpgTourEtages from './RpgTourEtages.jsx';
@@ -279,10 +278,7 @@ import { accueilSablierPret } from './useStatutSyncSablier.js';
 import RpgSouk from './RpgSouk.jsx';
 import RpgCatalogueAchat from './RpgCatalogueAchat.jsx';
 import { prixCarteCatalogue } from './rpgCatalogueAchat.js';
-import RpgOffreLancement from './RpgOffreLancement.jsx';
-import { offreLancementActive } from './rpgOffreLancement.js';
-import { diapoSuivante } from './rpgDiaporama.js';
-import { RPG_PROMO_DEBUT, RPG_PROMO_SLIDES, RPG_OFFRE_DIAPO } from './rpgPromoSlides.js';
+import { OFFRE_LANCEMENT, offreLancementActive } from './rpgOffreLancement.js';
 import RpgProfilJoueur from './RpgProfilJoueur.jsx';
 import RpgPisteGains from './RpgPisteGains.jsx';
 import RpgBoosterOuverture from './RpgBoosterOuverture.jsx';
@@ -5136,37 +5132,10 @@ function CarteIllustrationAlternative({ carte, niveau, portefeuille = null, onPl
   );
 }
 
-function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectDeck, onChangeScreen, onStartGame, onStartManaEssai, onStartTutorial, onStartCardGuide, onResumeGame, hasGame, progressionHistoire, onStartEtage, onLireSceneConquete, onResetConquete, sauvegardeHistoireOk, decksMaison, collection, exemplaires = null, statutSync, onEnregistrerDeckMaison, onSupprimerDeckMaison, onLeaveHoverCard, onOpenCardPreview, onPlaySfx, credits, aReclamer, quetes, onReclamerQuete, onRemplacerQuete, onReclamerCachet, onReclamerSemaine, onOuvrirPaquetCoffre = null, mobile = false, portefeuille, progression, ouverture, statutSyncBourse = statutSync, onReclamerLancement, onOuvrirBooster, onOuvrirCoffret, onAcheterCarteDirecte, onAcheterIllustration = null, onBasculerIllustration = null, onRafraichirEtal, onFermerOuverture, profil = null, barreXp = null, paquetsDePalierEnAttente = 0, nomCompte = null, onRenommerProfil = null, onChoisirEmbleme = null, onChoisirAvatar = null, onChoisirPlateau = null, onChoisirCadre = null, onChoisirTitre = null, decor3dActif = true, onToggleDecor3d, animReduite = false, onToggleAnimReduite, vitessesAnimation = RPG_VITESSES_ANIMATION, vitesseAnimation = 1, onChoisirVitesseAnimation, sonActif = true, onToggleSound, volumeSfx = 1, onChangeVolumeSfx, onToggleSfxMute, volumeVoix = 1, onChangeVolumeVoix, onToggleVoiceMute, volumeMusique = 1, onChangeVolumeMusique, onToggleMusicMute, desktopMode = false, desktopAccount = null, onSignOut }) {
+function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectDeck, onChangeScreen, onStartGame, onStartManaEssai, onStartTutorial, onStartCardGuide, onResumeGame, hasGame, progressionHistoire, onStartEtage, onLireSceneConquete, onResetConquete, sauvegardeHistoireOk, decksMaison, collection, exemplaires = null, statutSync, onEnregistrerDeckMaison, onSupprimerDeckMaison, onLeaveHoverCard, onOpenCardPreview, onPlaySfx, onJouerVoix = null, credits, aReclamer, quetes, onReclamerQuete, onRemplacerQuete, onReclamerCachet, onReclamerSemaine, onOuvrirPaquetCoffre = null, mobile = false, portefeuille, progression, ouverture, statutSyncBourse = statutSync, onReclamerLancement, onOuvrirBooster, onOuvrirCoffret, onAcheterCarteDirecte, onAcheterIllustration = null, onBasculerIllustration = null, onRafraichirEtal, onFermerOuverture, profil = null, barreXp = null, paquetsDePalierEnAttente = 0, nomCompte = null, onRenommerProfil = null, onChoisirEmbleme = null, onChoisirAvatar = null, onChoisirPlateau = null, onChoisirCadre = null, onChoisirTitre = null, decor3dActif = true, onToggleDecor3d, animReduite = false, onToggleAnimReduite, vitessesAnimation = RPG_VITESSES_ANIMATION, vitesseAnimation = 1, onChoisirVitesseAnimation, sonActif = true, onToggleSound, volumeSfx = 1, onChangeVolumeSfx, onToggleSfxMute, volumeVoix = 1, onChangeVolumeVoix, onToggleVoiceMute, volumeMusique = 1, onChangeVolumeMusique, onToggleMusicMute, desktopMode = false, desktopAccount = null, onSignOut }) {
   const onlineText = onlineModeText(useContext(LanguageContext)?.lang);
   const indicationsModes = rpgIndicationsModes(progressionHistoire);
   const offreActive = offreLancementActive(portefeuille);
-  const [diapo, setDiapo] = useState(0);
-  const [diaporamaEnPause, setDiaporamaEnPause] = useState(false);
-  const [annonceDiapo, setAnnonceDiapo] = useState('');
-  const [mouvementReduitSysteme, setMouvementReduitSysteme] = useState(
-    () => typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches),
-  );
-  const nombreDiapos = RPG_OFFRE_DIAPO + (offreActive ? 1 : 0);
-  const diapoAffichee = diapo % nombreDiapos;
-  const promoAffichee = RPG_PROMO_SLIDES[diapoAffichee - RPG_PROMO_DEBUT];
-  useEffect(() => {
-    const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-    if (!media) return undefined;
-    const actualiser = () => setMouvementReduitSysteme(media.matches);
-    actualiser();
-    media.addEventListener?.('change', actualiser);
-    return () => media.removeEventListener?.('change', actualiser);
-  }, []);
-  useEffect(() => {
-    if (screen !== 'jouer' || animReduite || mouvementReduitSysteme || diaporamaEnPause) return undefined;
-    const timer = window.setTimeout(() => setDiapo(diapoSuivante(diapoAffichee, 1, nombreDiapos)), promoAffichee || (offreActive && diapoAffichee === RPG_OFFRE_DIAPO) ? 9000 : 6000);
-    return () => window.clearTimeout(timer);
-  }, [screen, animReduite, mouvementReduitSysteme, diaporamaEnPause, diapoAffichee, nombreDiapos, promoAffichee]);
-  const naviguerDiapo = (direction) => {
-    const suivante = diapoSuivante(diapoAffichee, direction, nombreDiapos);
-    setDiapo(suivante);
-    setAnnonceDiapo(['Masque du guetteur', 'Ressac', 'Brise-lame', ...RPG_PROMO_SLIDES.map((slide) => slide.annonce), 'Offre de lancement'][suivante]);
-  };
   const [catalogueCouleur, setCatalogueCouleur] = useState('toutes');
   const [catalogueType, setCatalogueType] = useState('tous');
   const [catalogueRarete, setCatalogueRarete] = useState('toutes');
@@ -5644,118 +5613,27 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
         </header>
 
         {screen === 'jouer' ? (
-          <main className="rpg-mode-menu__play">
-            <RpgAccueilOverview nomCompte={nomCompte} niveau={niveauOnglet} credits={credits}
-              onNavigate={(destination) => { play('menu'); onChangeScreen(destination); }} />
-            {/* Colonne gauche : les trois modes de jeu empilés l'un au-dessus
-                de l'autre en largeur, chacun illustré d'une miniature et doté
-                d'un appel à jouer. Toute la bannière reste cliquable. */}
-            <section className="rpg-mode-menu__modes-col" aria-label="Modes de jeu">
-              <div className="rpg-dashboard-section-title"><span>Choisissez votre aventure</span><small>Modes de jeu</small></div>
-              <div className="rpg-mode-menu__hero-actions">
-                <a
-                  className={`rpg-mode-carte rpg-menu-button rpg-menu-button--en-ligne${!isOnlineModeEnabled() ? ' is-locked' : ''}`}
-                  aria-label={onlineText.playDuel}
-                  aria-describedby="mode-ligne-description"
-                  style={{ '--art-pos': '50% 24%' }}
-                  href={`${import.meta.env.BASE_URL}jeu/sablier-de-bab-el/defi`}
-                  onClick={() => play('select')}
-                >
-                  <img className="rpg-mode-carte__art" src={cardArt('bouchra-guerriere-des-cretes')} alt="" aria-hidden="true" />
-                  <span className="rpg-mode-carte__texte rpg-menu-button__text">
-                    <span className="rpg-mode-carte__infos">
-                      <strong>
-                        PvP · {onlineText.onlineDuel}
-                        {isOnlineModeEnabled() && <span className="rpg-menu-button__live" aria-hidden="true" />}
-                      </strong>
-                      <span id="mode-ligne-description" className="rpg-mode-carte__description">{isOnlineModeEnabled() ? 'Les règles de Conquête · contre un joueur' : 'Bientôt disponible · règles de Conquête'}</span>
-                    </span>
-                    <span className="rpg-mode-carte__jouer" aria-hidden="true">Jouer <span>→</span></span>
-                  </span>
-                </a>
-                <button
-                  type="button"
-                  className="rpg-mode-carte rpg-menu-button rpg-menu-button--conquete"
-                  aria-label="Jouer en Conquête"
-                  aria-describedby="mode-conquete-description"
-                  style={{ '--art-pos': '50% 30%' }}
-                  onClick={() => { play('select'); onChangeScreen('tours'); }}
-                >
-                  <img className="rpg-mode-carte__art" src={cardArt('tour-des-tenebres')} alt="" aria-hidden="true" />
-                  <span className="rpg-mode-carte__texte rpg-menu-button__text">
-                    <span className="rpg-mode-carte__infos">
-                      <strong>Conquête</strong>
-                      <span id="mode-conquete-description" className="rpg-mode-carte__description">Gravissez les tours · {indicationsModes.conquete}</span>
-                    </span>
-                    <span className="rpg-mode-carte__jouer" aria-hidden="true">Jouer <span>→</span></span>
-                  </span>
-                </button>
-              </div>
-            </section>
-
-            {/* Les décors remplissent la vitrine ; paquets et textes restent dans des calques indépendants pour tous les ratios. */}
-            <section className="rpg-mode-menu__hero" data-motion-reduced={animReduite ? 'true' : undefined} data-offre-visible={offreActive && diapoAffichee === RPG_OFFRE_DIAPO ? 'true' : undefined} data-promo-visible={promoAffichee ? 'true' : undefined}>
-              <div className={`rpg-mode-menu__diaporama${offreActive ? ' has-offre' : ''}`}>
-                {['marteau-du-tonnerre', 'ressac', 'brise-lame'].map((id, index) => (
-                  <div className={`rpg-mode-menu__diapo${diapoAffichee === index ? ' is-active' : ''}`} key={id} aria-hidden="true">
-                    <img className="rpg-mode-menu__hero-keyart" src={cardArt(id)} alt="" />
-                  </div>
-                ))}
-                {RPG_PROMO_SLIDES.map((slide, index) => (
-                  <div className={`rpg-mode-menu__diapo rpg-mode-menu__diapo--set${diapoAffichee === RPG_PROMO_DEBUT + index ? ' is-active' : ''}`} key={slide.id} style={{ '--promo-accent': slide.accent }} aria-hidden="true">
-                    <img className="rpg-mode-menu__promo-fond" src={`${import.meta.env.BASE_URL}sablier-promo/${slide.fond}`} alt="" />
-                    <div className="rpg-mode-menu__promo-layout">
-                      <img className="rpg-mode-menu__promo-paquet" src={`${import.meta.env.BASE_URL}sablier-promo/${slide.paquet}`} alt="" />
-                      <div className="rpg-mode-menu__promo-texte">
-                        <span className="rpg-mode-menu__promo-kicker">LE SABLIER <span aria-hidden="true">·</span> {slide.annonce.toUpperCase()}</span>
-                        <h2>{slide.titre[0]} <em>{slide.titre[1]}</em></h2>
-                        <div className="rpg-mode-menu__promo-effet"><strong>{slide.capacite}</strong><p>{slide.texte}</p></div>
-                        <small className="rpg-mode-menu__promo-prix">140 CRÉDITS <span aria-hidden="true">·</span> RARE GARANTIE</small>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-                {offreActive && <div className={`rpg-mode-menu__diapo rpg-mode-menu__diapo--offre${diapoAffichee === RPG_OFFRE_DIAPO ? ' is-active' : ''}`} aria-hidden={diapoAffichee !== RPG_OFFRE_DIAPO}><RpgOffreLancement variante="slide" actif={diapoAffichee === RPG_OFFRE_DIAPO} onOuvrirSouk={() => { play('menu'); onChangeScreen('souk'); }} /></div>}
-              </div>
-              <button type="button" className="rpg-mode-menu__diapo-fleche rpg-mode-menu__diapo-fleche--precedent" aria-label="Illustration précédente" onClick={() => naviguerDiapo(-1)}>
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5 8 12l7 7M8 12h11" /></svg>
-              </button>
-              <button type="button" className="rpg-mode-menu__diapo-fleche rpg-mode-menu__diapo-fleche--suivant" aria-label="Illustration suivante" onClick={() => naviguerDiapo(1)}>
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7m7-7H5" /></svg>
-              </button>
-              {!animReduite && !mouvementReduitSysteme && (
-                <button type="button" className="rpg-dashboard-slideshow-toggle"
-                  aria-label={diaporamaEnPause ? 'Relancer le diaporama' : 'Mettre le diaporama en pause'}
-                  aria-pressed={diaporamaEnPause} onClick={() => setDiaporamaEnPause(pause => !pause)}>
-                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                    {diaporamaEnPause ? <path d="m9 5 10 7-10 7Z" /> : <path d="M7 5h3v14H7ZM14 5h3v14h-3Z" />}
-                  </svg>
-                </button>
-              )}
-              <span className="sr-only" aria-live="polite" aria-atomic="true">{annonceDiapo}</span>
-              {promoAffichee && <p className="sr-only">{promoAffichee.description}</p>}
-              {offreActive && <p className="sr-only">Cadeau de lancement : 3 boosters gratuits pour tous les joueurs, une seule fois par joueur. À récupérer dans le Souk, sans achat.</p>}
-              {/* Effet visuel thématique : grains de sable qui tombent */}
-              <div className="rpg-sand-fx" aria-hidden="true">
-                {Array.from({ length: 18 }).map((_, i) => (
-                  <span key={i} className="rpg-sand-grain" style={{ '--delay': `${i * 0.21}s`, '--left': `${5 + Math.random() * 90}%`, '--duration': `${4 + Math.random() * 5}s`, '--size': `${1 + Math.random() * 2}px` }} />
-                ))}
-              </div>
-              <div className="rpg-mode-menu__hero-copy" aria-hidden={promoAffichee || (offreActive && diapoAffichee === RPG_OFFRE_DIAPO) ? 'true' : undefined}>
-                <span className="rpg-mode-menu__eyebrow">
-                  <span className="rpg-eyebrow-dot" />
-                  PORTES DE BAB EL · 20 CARTES · SANS TERRAIN
-                </span>
-                <h2>Le sable se souvient. <em>À vous d’écrire la suite.</em></h2>
-                <p>Bâtissez votre deck, ouvrez vos paquets au Souk et affrontez les sorciers des cinq éléments.</p>
-              </div>
-              <div className="rpg-mode-menu__hero-glow" aria-hidden="true" />
-            </section>
-
-            <RpgAccueilRaccourcis onNavigate={(destination) => { play('menu'); onChangeScreen(destination); }} />
-
-            {/* Rampe inférieure sur toute la largeur : les quêtes du jour et
-                les jalons en médaillons alignés sous la vitrine et les modes. */}
+          <RpgAccueilVeillee
+            nomCompte={nomCompte}
+            avatarId={avatarOnglet?.id ?? null}
+            barreXp={barreOnglet}
+            credits={credits}
+            progression={progressionHistoire}
+            derniereTour={derniereTour}
+            indicationConquete={indicationsModes.conquete}
+            enLigne={isOnlineModeEnabled()}
+            texteEnLigne={onlineText}
+            cartesDuDeck={playerDeck ? deckCardList(playerDeck) : []}
+            nomDuDeck={playerDeck?.nom ?? playerDeck?.name ?? null}
+            boostersOfferts={offreActive ? OFFRE_LANCEMENT.boosters : 0}
+            cardArt={cardArt}
+            onReprendre={hasGame ? () => { play('select'); onResumeGame(); } : null}
+            onCombattre={(etageId) => { play('select'); onStartEtage(etageId); }}
+            onNavigate={(destination, son = 'menu') => { play(son); onChangeScreen(destination); }}
+            onVoix={onJouerVoix}
+            onPlaySfx={play}
+          >
+            {/* Les quêtes du jour gardent leurs coffres, leurs jalons et leurs gestes. */}
             <RpgQuetesDuJour
               quetes={quetes}
               onReclamerQuete={mobile ? (id) => {
@@ -5768,7 +5646,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
               bonusPaquets={mobile}
               onPlaySfx={play}
             />
-          </main>
+          </RpgAccueilVeillee>
         ) : screen === 'tours' ? (
           <main className="rpg-mode-menu__play rpg-mode-menu__play--full rpg-story rpg-story--solo" ref={libreRef} aria-label="Conquête — Les routes de Veyra">
             <RpgConqueteRecit
@@ -10208,6 +10086,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           onLeaveHoverCard={quitterCarteSurvol}
           onOpenCardPreview={ouvrirApercuCatalogue}
           onPlaySfx={jouerSfx}
+          onJouerVoix={jouerVoixArrivee}
           decor3dActif={decor3dActif}
           onToggleDecor3d={basculerDecor3d}
           animReduite={animReduite}

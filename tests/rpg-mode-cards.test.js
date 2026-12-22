@@ -4,18 +4,12 @@ import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 
 /**
- * Refonte de la page d'accueil « Jouer » — `tests/rpg-mode-cards.test.js`
+ * La page d'accueil « Jouer » et sa barre — `tests/rpg-mode-cards.test.js`
  *
- * Inspirée de l'accueil MTG Arena :
- * - À gauche en haut : les deux portes de jeu (« Duel en ligne » et
- *   « Conquête ») empilées verticalement l'une au-dessus de l'autre en
- *   largeur, chacune illustrée d'une miniature tirée des cartes du jeu.
- * - À droite en haut : grande vitrine illustrée du Sablier de Bab El.
- * - En dessous sur toute la largeur : la rampe horizontale des quêtes du jour
- *   en coffres à ouvrir, gain à droite et objectif dessous.
- * - La page d'accueil reste non scrollable (`100dvh`, `overflow: hidden`), la
- *   progression d'XP vit dans son onglet dédié, et la barre verticale à gauche
- *   conserve ses boutons 3D et son bouton « Jouer » à dégradé animé.
+ * L'accueil est une veillée de combat : le prochain adversaire de Conquête, un
+ * bouton pour l'affronter, les coffres du jour en dessous. Son comportement
+ * est testé dans `rpg-accueil-veillee.test.js` ; ici, la barre de navigation,
+ * les quêtes et ce qui ne doit pas revenir.
  */
 const lire = (chemin) => readFileSync(new URL(chemin, import.meta.url), 'utf8');
 
@@ -29,10 +23,10 @@ const quetesJsx = lire('../src/games/RpgQuetesDuJour.jsx');
 const coffreCss = lire('../src/games/rpg-coffre-dore.css');
 
 const actions = page.slice(
-  page.indexOf('className="rpg-mode-menu__hero-actions"'),
+  page.indexOf('<RpgAccueilVeillee'),
   page.indexOf(") : screen === 'tours' ? ("),
 );
-const grilleModesSeulement = actions.slice(0, actions.indexOf('</section>'));
+const veillee = lire('../src/games/RpgAccueilVeillee.jsx');
 const navMarkupGlobal = page.slice(
   page.indexOf('<nav className="rpg-mode-menu__switch"'),
   page.indexOf('</nav>') + 6,
@@ -54,28 +48,16 @@ test('la barre garde Jouer, mais plus la Conquête ; le sablier reste un raccour
     'le bouton d’accueil porte le sablier dessiné');
 });
 
-test('deux portes illustrées avec appel à jouer', () => {
-  assert.ok(actions.length > 0, 'le bloc d’actions de la page Jouer existe');
-  assert.equal((grilleModesSeulement.match(/rpg-mode-carte(?![-\w])/g) ?? []).length, 2,
-    'deux bannières exactement (Duel en ligne et Conquête)');
-  assert.equal((grilleModesSeulement.match(/className="rpg-mode-carte__art"/g) ?? []).length, 2,
-    'chaque porte de jeu porte sa miniature illustrée');
-  for (const carteId of ['bouchra-guerriere-des-cretes', 'tour-des-tenebres']) {
-    assert.match(grilleModesSeulement, new RegExp(`src=\\{cardArt\\('${carteId}'\\)\\}`),
-      `le mode utilise la carte « ${carteId} » du jeu comme miniature`);
-  }
-  assert.doesNotMatch(grilleModesSeulement, /rpg-menu-button--partie-rapide/,
-    'le mode « Jouer » a été retiré des modes de jeu');
-  assert.doesNotMatch(grilleModesSeulement, /<small>/,
-    'les descriptions restent intégrées aux bannières');
-  assert.doesNotMatch(grilleModesSeulement, /rpg-mode-carte__icone/,
-    'les anciennes grandes icônes de mode cèdent la place aux miniatures de cartes');
-  assert.match(battleCss, /\.rpg-mode-menu__hero-actions > \.rpg-mode-carte\s*\{[^}]*width:\s*100%;/s,
-    'chaque mode s’étire sur toute la largeur de sa colonne');
-  assert.match(battleCss, /\.rpg-mode-carte__art\s*\{[^}]*object-fit:\s*cover;/s,
-    'la miniature de carte couvre proprement la bannière horizontale');
-  assert.doesNotMatch(actions, /rpg-mode-menu__secondary-actions/,
-    'les deux portes restent des enfants directs de la pile');
+test('l’accueil ouvre sur un combat, puis la Conquête et le duel en ligne', () => {
+  assert.ok(actions.length > 0, 'la page monte l’accueil');
+  assert.equal((veillee.match(/className="rpg-accueil__combattre"/g) ?? []).length, 2,
+    'une seule grande commande, « Combattre » ou « Reprendre » selon l’état');
+  assert.match(veillee, /rpg-menu-button--conquete" onClick=\{\(\) => onNavigate\('tours', 'select'\)\}/);
+  assert.match(veillee, /href=\{`\$\{BASE_URL\}jeu\/sablier-de-bab-el\/defi`\}/);
+  assert.ok(veillee.indexOf('rpg-menu-button--conquete') < veillee.indexOf('rpg-menu-button--en-ligne'));
+  assert.doesNotMatch(veillee, /MOBA|rpg-menu-button--histoire|Partie rapide/,
+    'les modes retirés ne reviennent pas');
+  assert.match(page, /<RpgMobaBoard/, 'le moteur MOBA reste en place');
 });
 
 test('l’ancienne campagne n’a plus d’écran autonome et ses anciens écrans redirigent vers Conquête', () => {
@@ -87,44 +69,6 @@ test('l’ancienne campagne n’a plus d’écran autonome et ses anciens écran
     'la navigation normalise aussi les destinations historiques');
   assert.match(page, /enregistrerVictoire\(histoireEtageId\)/,
     'une victoire de Conquête ne fait plus avancer l’ancien curseur narratif');
-});
-
-test('le PvP remplace le MOBA à l’accueil sans supprimer son moteur', () => {
-  assert.match(grilleModesSeulement, /src=\{cardArt\('bouchra-guerriere-des-cretes'\)\}/);
-  assert.doesNotMatch(grilleModesSeulement, /MOBA|#moba|onChangeScreen\('moba'\)/);
-  assert.match(grilleModesSeulement, /PvP ·/);
-  assert.match(grilleModesSeulement, /Bientôt disponible · règles de Conquête/);
-  assert.match(page, /<RpgMobaBoard/);
-});
-
-test('la carte centrale mène toujours au salon PvP', () => {
-  assert.equal((grilleModesSeulement.match(/className="rpg-mode-carte__jouer"/g) ?? []).length, 2, 'chaque porte de jeu possède un appel Jouer');
-  assert.ok(grilleModesSeulement.includes('Jouer en Conquête'), 'la Conquête a une commande accessible');
-  assert.doesNotMatch(grilleModesSeulement, /Jouer au mode histoire|rpg-menu-button--histoire/,
-    'la campagne autonome n’est plus un mode d’entrée');
-  assert.match(grilleModesSeulement, /PvP · \{onlineText\.onlineDuel\}/);
-  assert.match(grilleModesSeulement, /href=\{`\$\{import\.meta\.env\.BASE_URL\}jeu\/sablier-de-bab-el\/defi`\}/);
-  assert.match(grilleModesSeulement, /onlineText\.playDuel/);
-  for (const id of ['mode-ligne-description', 'mode-conquete-description']) {
-    assert.ok(grilleModesSeulement.includes(`aria-describedby="${id}"`));
-    assert.ok(grilleModesSeulement.includes(`id="${id}"`));
-  }
-  assert.match(battleCss, /\.rpg-mode-carte__jouer\s*\{/);
-  assert.match(battleCss, /\.rpg-mode-carte:focus-visible\s*\{/);
-  assert.doesNotMatch(actions, />Partie rapide</, 'l’ancien libellé a disparu des modes');
-  assert.doesNotMatch(actions, /rpg-menu-button--histoire/, 'le Mode histoire autonome a été retiré');
-  assert.doesNotMatch(grilleModesSeulement, /rpg-menu-button--glow/,
-    'aucun reflet animé ::after (rpg-menu-button--glow) ne fait glisser le voile sombre sur Mode histoire');
-  assert.match(battleCss, /\.rpg-mode-carte::after[\s\S]{0,240}?animation:\s*none;/,
-    'le dégradé de lisibilité ::after des cartes de mode reste fixe et pleine largeur');
-  assert.match(actions, /rpg-menu-button--en-ligne/, 'le Duel en ligne reste présent');
-  const indexEnLigne = actions.indexOf('rpg-menu-button--en-ligne');
-  const indexConquete = actions.indexOf('rpg-menu-button--conquete');
-  assert.ok(indexEnLigne > 0 && indexConquete > indexEnLigne,
-    'ordre des deux portes empilées : Duel en ligne, Conquête');
-  assert.match(actions, /rpg-menu-button--conquete[\s\S]{0,500}?onChangeScreen\('tours'\)/,
-    'la bannière Conquête ouvre les Tours de Bab El');
-  assert.match(actions, />Conquête</, 'la bannière porte son titre');
 });
 
 test('« Apprendre à jouer » vit dans la barre de navigation, juste au-dessus du trait qui précède Profil', () => {
@@ -352,32 +296,6 @@ test('la croix « retour aux jeux » disparaît dans la coque PC et aucun bouton
   assert.doesNotMatch(page, /className=\{`rpg-mode-menu__fullscreen|className=\{`rpg-duel-nav__fullscreen/);
 });
 
-
-test('la vitrine remplit son cadre avec le Masque, Ressac et Brise-lame sans étirer leurs illustrations', () => {
-  const hero = page.slice(page.indexOf('<section className="rpg-mode-menu__hero"'), page.indexOf('<div className="rpg-sand-fx"'));
-  assert.match(hero, /\['marteau-du-tonnerre', 'ressac', 'brise-lame'\]/);
-  assert.match(hero, /className="rpg-mode-menu__hero-keyart" src=\{cardArt\(id\)\}/);
-  assert.match(hero, /data-motion-reduced=\{animReduite/);
-  assert.match(battleCss, /\.rpg-mode-menu__hero-keyart\s*\{[^}]*object-fit:\s*cover/s);
-  assert.match(page, /aria-label="Illustration précédente"/);
-  assert.match(page, /aria-label="Illustration suivante"/);
-  assert.match(page, /animReduite \|\| mouvementReduitSysteme/);
-  assert.match(battleCss, /\.rpg-mode-menu__diapo\.is-active \{ opacity: 1/);
-  assert.match(battleCss, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.rpg-mode-menu__diapo, \.rpg-mode-menu__hero-copy \{ transition: none/);
-});
-
-
-test('les modes précèdent le diaporama dans le DOM et sur les petits écrans', () => {
-  const accueil = page.slice(page.indexOf('<main className="rpg-mode-menu__play">'), page.indexOf(") : screen === 'tours' ? ("));
-  assert.ok(accueil.indexOf('className="rpg-mode-menu__modes-col"') < accueil.indexOf('className="rpg-mode-menu__hero"'));
-  const debutPortrait = battleCss.indexOf('@media (max-width: 700px),');
-  const portrait = battleCss.slice(debutPortrait, battleCss.indexOf('@media (max-width: 900px)', debutPortrait));
-  assert.match(portrait, /rpg-mode-menu__modes-col\s*\{[^}]*grid-column:\s*1;[^}]*grid-row:\s*1;/s);
-  assert.match(portrait, /rpg-mode-menu__hero\s*\{[^}]*grid-column:\s*1;[^}]*grid-row:\s*2;/s);
-  const paysage = battleCss.slice(battleCss.indexOf('@media (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 540px)'));
-  assert.match(paysage, /rpg-mode-menu__modes-col\s*\{[^}]*grid-column:\s*1;[^}]*grid-row:\s*1;/s);
-  assert.match(paysage, /rpg-mode-menu__hero\s*\{[^}]*grid-column:\s*2;[^}]*grid-row:\s*1;/s);
-});
 
 test('rampe bureau : changer une quête est proposé une fois par jour, hors de la jauge', () => {
   const jsx = lire('../src/games/RpgQuetesDuJour.jsx');

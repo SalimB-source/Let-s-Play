@@ -435,7 +435,7 @@ test('Montée de niveau : aucun paquet ne s’ouvre pendant une partie en cours,
         await act(async () => { await wait(20); });
 
         // Conquête est la porte de la campagne : carte, tour, puis étage.
-        await cliquer(containerCampagne.querySelector('.rpg-mode-menu__hero-actions .rpg-menu-button--conquete'), 'carte Conquête');
+        await cliquer(containerCampagne.querySelector('.rpg-accueil .rpg-menu-button--conquete'), 'carte Conquête');
         await cliquer(containerCampagne.querySelector(`[data-conquete-selection="${premiereTour.id}"]`), 'première tour sur l’Atlas');
         await cliquer(containerCampagne.querySelector('.rpg-atlas-fiche__jouer'), 'explorer la première tour');
         await cliquer(containerCampagne.querySelector(`[data-etage="${premierEtage.id}"]`), 'lancer le duel du premier étage');

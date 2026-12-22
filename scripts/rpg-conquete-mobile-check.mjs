@@ -81,7 +81,7 @@ try {
     // Un sélecteur combiné : `click()` attend l'apparition de l'un OU l'autre.
     // (`count()` ne attend pas — il renverrait 0 pendant que React bascule
     // encore du bureau vers la coque tactile.)
-    await page.locator('[data-accueil-jouer="conquete"], .rpg-mode-menu__hero-actions .rpg-menu-button--conquete').first().click();
+    await page.locator('[data-accueil-jouer="conquete"], .rpg-accueil .rpg-menu-button--conquete').first().click();
     await page.locator('.rpg-conquete-carrousel .rpg-story-tower').waitFor();
     // Le Sablier est une couche plein écran : la navigation du site n'est pas
     // dans le viewport de jeu (elle est masquée par la couche immersive).

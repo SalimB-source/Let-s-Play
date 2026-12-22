@@ -72,7 +72,7 @@ export async function checkPlateauSouk(assert) {
     await wait(30);
     await act(async () => {});
   };
-  const ouvrirTours = () => cliquer(query('.rpg-mode-menu__hero-actions .rpg-menu-button--conquete'));
+  const ouvrirTours = () => cliquer(query('.rpg-accueil .rpg-menu-button--conquete'));
   const ouvrirSouk = async () => {
     for (let i = 0; i < RPG_STORY_TOURS.length && !query('.rpg-story-tower[data-tour="tour-du-souk"]'); i += 1)
       await cliquer(query('[data-carrousel="suivante"]'));

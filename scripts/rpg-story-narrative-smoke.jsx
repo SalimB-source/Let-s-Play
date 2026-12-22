@@ -16,7 +16,7 @@ async function cliquer(assert, element, hint) {
 }
 
 async function ouvrirConquete(assert, container) {
-  await cliquer(assert, container.querySelector('.rpg-mode-menu__hero-actions .rpg-menu-button--conquete'), 'accès à Conquête depuis Jouer');
+  await cliquer(assert, container.querySelector('.rpg-accueil .rpg-menu-button--conquete'), 'accès à Conquête depuis Jouer');
   assert.ok(container.querySelector('.rpg-atlas'), 'la carte de Conquête est montée');
   assert.ok(container.querySelector('[data-conquete-chronique]'), 'la chronique est intégrée à cet écran');
   assert.equal(container.querySelector('.rpg-narrative'), null, 'aucun lecteur autonome de l’ancienne campagne n’est ouvert');

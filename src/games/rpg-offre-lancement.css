@@ -37,24 +37,6 @@
 
 /* Le nouveau plein cadre montre Salem ouvrant un booster et le coffret sur
    la table. Le texte reste du vrai HTML lisible, jamais imprimé sur l'image. */
-.rpg-offre-lancement--slide { height: 100%; border: 0; border-radius: 0; background: #101c1d; }
-.rpg-offre-lancement--slide .rpg-offre-lancement__art { inset: 0; width: 100%; opacity: 1; object-position: 62% center; }
-.rpg-offre-lancement--slide::before { background: linear-gradient(90deg, rgba(7, 17, 19, .94) 0%, rgba(7, 17, 19, .82) 29%, rgba(7, 17, 19, .22) 64%, transparent 100%); }
-.rpg-offre-lancement--slide .rpg-offre-lancement__contenu {
-  position: absolute;
-  z-index: 1;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  justify-content: center;
-  box-sizing: border-box;
-  width: min(58%, 490px);
-  padding: clamp(22px, 4vw, 52px) clamp(38px, 5vw, 64px);
-  gap: clamp(6px, 1.2vh, 12px);
-  text-shadow: 0 2px 12px #050c0d;
-}
-.rpg-offre-lancement--slide .rpg-offre-lancement__titre { font-family: Georgia, serif; font-size: clamp(30px, 3.7vw, 56px); letter-spacing: -.035em; }
-.rpg-offre-lancement--slide .rpg-offre-lancement__prix strong { font-size: clamp(34px, 4vw, 54px); }
 .rpg-offre-lancement__bouton {
   display: inline-flex;
   align-items: center;
@@ -83,24 +65,7 @@
 @media (prefers-reduced-motion: reduce) { .rpg-offre-lancement__bouton { transition: none; } }
 
 @media (max-width: 700px), (hover: none) and (pointer: coarse) {
-  .rpg-offre-lancement--slide .rpg-offre-lancement__art { object-position: 70% center; }
-  .rpg-offre-lancement--slide::before { background: linear-gradient(90deg, #081315 0%, rgba(8, 19, 21, .92) 30%, rgba(8, 19, 21, .48) 60%, rgba(8, 19, 21, .1)); }
-  .rpg-offre-lancement--slide .rpg-offre-lancement__contenu { width: 65%; padding: 12px 8px 12px 36px; gap: 3px; }
-  .rpg-offre-lancement--slide .rpg-offre-lancement__eyebrow { font-size: 10px; letter-spacing: .04em; }
-  .rpg-offre-lancement--slide .rpg-offre-lancement__eyebrow b { padding: 2px 3px; margin-left: 2px; }
-  .rpg-offre-lancement--slide .rpg-offre-lancement__titre { font-size: clamp(19px, 5vw, 30px); }
-  .rpg-offre-lancement--slide .rpg-offre-lancement__prix { gap: 5px; }
-  .rpg-offre-lancement--slide .rpg-offre-lancement__prix strong { font-size: 27px; }
-  .rpg-offre-lancement--slide .rpg-offre-lancement__prix span,
-  .rpg-offre-lancement--slide .rpg-offre-lancement__date,
-  .rpg-offre-lancement--slide .rpg-offre-lancement__statut { font-size: 10px; line-height: 1.2; }
-  .rpg-offre-lancement--slide .rpg-offre-lancement__statut { margin-top: 0; }
-  .rpg-offre-lancement--slide .rpg-offre-lancement__bouton { min-height: 44px; padding: 5px 8px; margin-top: 3px; font-size: 10px; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
-  .rpg-offre-lancement--slide .rpg-offre-lancement__contenu { width: 60%; padding: 5px 38px; gap: 2px; }
-  .rpg-offre-lancement--slide .rpg-offre-lancement__titre { font-size: clamp(17px, 4.5vh, 24px); }
-  .rpg-offre-lancement--slide .rpg-offre-lancement__prix strong { font-size: 23px; }
-  .rpg-offre-lancement--slide .rpg-offre-lancement__bouton { min-height: 38px; margin-top: 1px; }
 }
 .rpg-offre-lancement__bouton:disabled { opacity: .55; cursor: not-allowed; transform: none; }

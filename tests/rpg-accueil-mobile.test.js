@@ -170,13 +170,10 @@ test('au doigt, la page utilise l’accueil PC et un coffre prêt verse ses cré
 
     try {
       assert.equal(container.querySelector('.rpg-accueil-mobile'), null);
-      assert.ok(container.querySelector('.rpg-mode-menu__play'), 'la vitrine du bureau est présente');
-      const contenuAccueil = container.querySelector('.rpg-mode-menu__play');
-      assert.ok(contenuAccueil.firstElementChild.classList.contains('rpg-dashboard-intro'), 'la présentation du profil ouvre l’accueil');
-      assert.ok(contenuAccueil.children[1].classList.contains('rpg-mode-menu__modes-col'), 'les modes suivent la présentation');
-      assert.ok(contenuAccueil.children[2].classList.contains('rpg-mode-menu__hero'), 'le diaporama suit les modes dans l’ordre de lecture');
-      assert.equal(container.querySelectorAll('.rpg-mode-menu__hero-actions > .rpg-mode-carte').length, 2,
-        'les seules portes de l’accueil sont le PvP et la Conquête');
+      const accueil = container.querySelector('.rpg-accueil');
+      assert.ok(accueil, 'le même accueil qu’au bureau est présent');
+      assert.equal(accueil.dataset.accueilEtage, 'listes-1', 'un nouveau joueur affronte le premier étage');
+      assert.ok(accueil.querySelector('[data-accueil-combattre="listes-1"]'), 'le combat se lance d’un tap');
       assert.equal(container.querySelectorAll('.rpg-quests-jour__bonus').length, 2, 'les boosters des jalons sont annoncés');
       assert.equal(container.querySelectorAll('.rpg-quests-jour [data-coffre-dore]').length, 3, 'seules les trois quêtes utilisent des coffres');
 
