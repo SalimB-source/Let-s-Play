@@ -15055,7 +15055,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           : <div className="rpg-sites-lateraux__empty" aria-label={`${libelle}, emplacement libre`}><span>＋</span><small>Emplacement libre</small></div>}
       </div>
     );
+    // Une carte seule dans son camp : la mise en page mobile peut l'agrandir.
+    const seule = Boolean(structure) !== Boolean(site) ? (structure ? 'structure' : 'site') : undefined;
     return <aside className={`rpg-sites-lateraux rpg-sites-lateraux--${cote === 'joueur' ? 'joueur' : 'ennemi'}`}
+      data-seule={seule}
       aria-label={cote === 'joueur' ? 'Vos structures et sites légendaires' : 'Structures et sites légendaires adverses'}>
       {rendreSlot('structure', structure, 'Structure')}
       {rendreSlot('site', site, 'Site légendaire')}

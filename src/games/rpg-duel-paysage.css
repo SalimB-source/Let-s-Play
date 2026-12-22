@@ -77,8 +77,10 @@
     --pay-libre: max(0px, calc(100vw - var(--pay-bord) - var(--pay-droite) - var(--pay-identite) - var(--pay-actions) - 5 * var(--pay-carte) - 72px));
     --pay-avance: calc(var(--pay-libre) / 3);
     --pay-gauche: calc(var(--pay-bord) + var(--pay-avance));
+    /* La colonne des réserves : une carte du champ, élargie plus bas. */
+    --pay-reserve: var(--pay-carte);
     /* Les bords du champ, donnés aussi aux bandeaux. */
-    --pay-champ-gauche: calc(var(--pay-gauche) + var(--pay-identite) + var(--pay-carte) + 16px);
+    --pay-champ-gauche: calc(var(--pay-gauche) + var(--pay-identite) + var(--pay-reserve) + 16px);
     --pay-champ-droite: calc(var(--pay-droite) + var(--pay-actions) + 8px);
     --pay-bandeau-largeur: min(560px, calc(100vw - var(--pay-champ-gauche) - var(--pay-champ-droite)));
     --pay-bandeau-gauche: calc((100vw + var(--pay-champ-gauche) - var(--pay-champ-droite) - var(--pay-bandeau-largeur)) / 2);
@@ -155,6 +157,19 @@
     align-content: center;
   }
 
+  /* Une structure ou un site seul dans son camp prend la même taille que les
+     créatures agrandies : la colonne des réserves s'élargit d'autant. La main
+     rejoint le bord pour que les créatures n'y perdent presque rien ; elle y
+     reste pendant un glisser, sinon elle bougerait sous le doigt. */
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class]:has(> .rpg-sites-lateraux .rpg-card--site) { --pay-avance: 0px; }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class]:not(.is-dragging-creature, .is-choix-emplacement, .is-choix-zone):not(:has(> .card-row > [data-ligne="fond"])):has(> .rpg-sites-lateraux[data-seule]) {
+    --pay-reserve: var(--pay-posee);
+    --pay-posee: max(var(--pay-carte), min(
+      calc((var(--pay-bande) - var(--pay-rangs) - 28px) / 1.25),
+      calc(var(--pay-carte) * 1.7),
+      calc((100vw - var(--pay-gauche) - var(--pay-identite) - 16px - var(--pay-champ-droite)) / (var(--pay-front) + 1) - 8px)));
+  }
+
   /* Des pistes fixes : sans elles, la grille des quatre places rétrécirait
      les cartes pour tenir ; ici, seules les places du centre servent. */
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class]:not(.is-dragging-creature, .is-choix-emplacement, .is-choix-zone):not(:has(> .card-row > [data-ligne="fond"])) > .card-row[data-lignes="true"] {
@@ -176,9 +191,18 @@
     grid-template-rows: repeat(2, calc(var(--pay-carte) * 1.25));
     align-content: end;
     gap: var(--pay-rangs);
-    width: var(--pay-carte);
+    justify-items: center;
+    width: var(--pay-reserve);
     height: var(--pay-bande);
     transform: none;
+  }
+  /* Une seule carte posée : elle prend la taille des créatures, la case vide
+     garde le reste. */
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-sites-lateraux[data-seule="structure"] {
+    grid-template-rows: calc(var(--pay-posee) * 1.25) minmax(0, calc(var(--pay-carte) * 1.25));
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-sites-lateraux[data-seule="site"] {
+    grid-template-rows: minmax(0, calc(var(--pay-carte) * 1.25)) calc(var(--pay-posee) * 1.25);
   }
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-sites-lateraux--joueur {
     top: calc(var(--pay-tete) + var(--pay-bande) + var(--pay-mediane));
@@ -187,14 +211,25 @@
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__slot {
     position: relative;
     display: block;
+    width: var(--pay-carte);
     height: 100%;
+    min-height: 0;
   }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux[data-seule] > .rpg-sites-lateraux__slot:has(> .rpg-card--site) { width: var(--pay-posee); }
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__slot > :is(.rpg-sites-lateraux__empty, .rpg-card--site) {
     box-sizing: border-box;
     width: 100%;
+    max-width: none;
     height: 100%;
     min-height: 0;
     aspect-ratio: auto;
+  }
+  /* La peinture remplit la carte, comme celle des créatures. */
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__slot > .rpg-card--site .rpg-site-cube {
+    inset: 3px;
+    width: auto;
+    aspect-ratio: auto;
+    transform: none;
   }
   /* Le nom de la réserve s'écrit dans la case vide ; une carte posée se
      reconnaît seule. */
