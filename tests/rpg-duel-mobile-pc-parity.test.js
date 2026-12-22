@@ -58,7 +58,7 @@ test('un bandeau par joueur encadre le champ, au-dessus et en dessous', () => {
   assert.match(regle('> .rpg-wizard-plate'), /top: var\(--pay-marge-haut\);\s*right: auto;\s*bottom: auto;\s*left: var\(--pay-bandeau-gauche\)/);
   assert.match(regle('> .rpg-wizard-plate--joueur'), /top: auto;\s*bottom: var\(--pay-marge-bas\)/);
   // Le cimetière et le deck restent dans la colonne de la main.
-  assert.match(regle('> .rpg-wizard-plate > .rpg-zones-mobile'), /left: calc\(var\(--pay-gauche\) - var\(--pay-bandeau-gauche\)\)/);
+  assert.match(regle('> .rpg-wizard-plate > .rpg-zones-mobile'), /left: var\(--pay-colonne\)/);
   assert.match(paysage, /--pay-tete: calc\(var\(--pay-marge-haut\) \+ var\(--pay-bandeau\) \+ 4px\)/);
   assert.match(paysage, /--pay-pied: calc\(var\(--pay-marge-bas\) \+ var\(--pay-bandeau\) \+ 4px\)/);
 });
@@ -110,9 +110,11 @@ test('l’Ascension et le journal restent masqués en paysage', () => {
   assert.match(paysage, /\.rpg-ascension-zone, \.rpg-ascension-placement\),[^{]*\.rpg-console-log \{\s*display: none;/);
 });
 
-test('dans le bandeau : l’or à gauche, le portrait au milieu, la vie à droite', () => {
-  assert.match(regle('> .rpg-wizard-plate'), /grid-template: 100% \/ minmax\(0, 1fr\) var\(--pay-bandeau\) minmax\(0, 1fr\)/);
-  assert.match(regle('> .rpg-wizard-plate > .rpg-gold-counter'), /grid-column: 1;/);
-  assert.match(regle('> .rpg-wizard-plate > .rpg-wizard-plate__avatar'), /grid-column: 2;/);
-  assert.match(regle('> .rpg-wizard-plate > .rpg-wizard-plate__pv.rpg-jauge-vie'), /grid-column: 3;/);
+test('la vie est une barre fine et seule ; portrait et or suivent les piles à gauche', () => {
+  assert.match(paysage, /--pay-trait: clamp\(7px, 2vh, 12px\)/);
+  assert.match(regle('> .rpg-wizard-plate > .rpg-wizard-plate__pv.rpg-jauge-vie'), /inset: 0;\s*width: 100%/);
+  assert.match(regle('> .rpg-wizard-plate > :is(.rpg-wizard-plate__avatar, .rpg-gold-counter)'), /var\(--pay-colonne\) \+ var\(--pay-piles-largeur\)/);
+  assert.match(regle('> .rpg-wizard-plate > .rpg-gold-counter'), /var\(--pay-avatar\) \+ 8px/);
+  // Barre fine, cible large : le doigt vise l'adversaire autour du trait.
+  assert.match(regle('> .rpg-wizard-plate > .rpg-wizard-plate__cible-adverse::after'), /inset: -8px -16px -5px/);
 });
