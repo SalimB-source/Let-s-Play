@@ -73,6 +73,10 @@ export function renderPage(template, { route, meta, story, paragraphs, siteUrl, 
   return html;
 }
 
+/** Filet de sécurité : une édition ajoutée avec l'ancienne adresse GitHub Pages
+ * est publiée avec l'adresse officielle. */
+export const withOfficialUrl = (xml, siteUrl) => xml.replaceAll('https://salimb-source.github.io/Let-s-Play', siteUrl);
+
 async function main() {
   const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
   const vite = await createServer({
@@ -105,6 +109,8 @@ async function main() {
       pages += 1;
       if (story) articles += 1;
     }
+    const sitemap = path.join(dist, 'sitemap.xml');
+    fs.writeFileSync(sitemap, withOfficialUrl(fs.readFileSync(sitemap, 'utf8'), SITE_URL));
     console.log(`Pages statiques : ${pages} routes, dont ${articles} articles avec leur texte.`);
   } finally {
     await vite.close();

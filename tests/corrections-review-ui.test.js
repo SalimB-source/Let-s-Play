@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { relatedListings } from '../src/lib/relatedStories.js';
-import { renderPage } from '../scripts/prerender-seo.mjs';
+import { renderPage, withOfficialUrl } from '../scripts/prerender-seo.mjs';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const SITE = 'https://www.letsplay-dz.com';
@@ -56,4 +56,8 @@ test('sitemap : chaque adresse a son titre et sa description, sans doublon', asy
   } finally {
     await vite.close();
   }
+});
+
+test('sitemap publié : l’ancienne adresse est remplacée au build', () => {
+  assert.equal(withOfficialUrl('<loc>https://salimb-source.github.io/Let-s-Play/news/a</loc>', SITE), `<loc>${SITE}/news/a</loc>`);
 });
