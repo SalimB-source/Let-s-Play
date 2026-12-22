@@ -5,6 +5,10 @@ import { trailerFlagLabel, trailerFlagTitle } from '../articleTrailers';
 import { getArticleSentiment, sentimentMeta } from '../lib/articleSentiment';
 import { useLanguage } from '../i18n/LanguageContext';
 import { Arrow } from './Arrow';
+// La carte embarque ses styles : elle sert aussi à l'accueil et en fin d'article.
+import '../news-view-toggle.css';
+import '../news-carousel.css';
+import '../news-article.css';
 
 // Les catalogues utilisent aussi bien des noms de fichiers que des URLs déjà
 // préfixées : une miniature ne doit jamais recevoir deux fois le baseUrl.

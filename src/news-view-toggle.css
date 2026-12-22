@@ -1,4 +1,4 @@
-.news-view-tools{display:flex;align-items:end;gap:16px;padding-bottom:4px}.news-all-actions{display:flex;justify-content:center;margin:46px 0 4px}.news-all-actions .button{border:0;cursor:pointer}.news-empty{grid-column:1 / -1;color:var(--muted);padding:36px 0}.news-view-toggle{display:flex;border:1px solid var(--line-strong);background:rgba(255,255,255,.04);padding:3px}.news-view-toggle button{border:0;background:transparent;color:var(--muted);padding:10px 14px;cursor:pointer;font:500 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;transition:background .2s,color .2s}.news-view-toggle button:hover,.news-view-toggle button.active{background:var(--cyan);color:var(--bg)}
+.news-view-tools{display:flex;align-items:end;gap:16px;padding-bottom:4px}.news-all-actions{display:flex;justify-content:center;margin:46px 0 4px}.news-all-actions .button{border:0;cursor:pointer}.news-empty{grid-column:1 / -1;color:var(--muted);padding:36px 0}.news-view-toggle{display:flex;border:1px solid var(--line-strong);background:rgba(255,255,255,.04);padding:3px}.news-view-toggle button{border:0;background:transparent;color:var(--muted);padding:10px 14px;cursor:pointer;font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;transition:background .2s,color .2s}.news-view-toggle button:hover,.news-view-toggle button.active{background:var(--cyan);color:var(--bg)}
 /* Les articles du flux s'affichent en quatre colonnes sur grand écran ; la une
    est séparée de cette grille et garde le format vidéo + texte de l'accueil. */
 .news-carousel.is-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;scroll-snap-type:none;align-items:stretch}
@@ -17,7 +17,7 @@
   .news-carousel.is-grid{column-gap:26px;row-gap:58px}
   .news-carousel.is-grid .news-carousel-image{min-height:160px}
   .news-carousel.is-grid .news-carousel-copy{padding:22px}
-  .news-carousel.is-grid .news-kicker{font-size:9px;letter-spacing:.1em}
+  .news-carousel.is-grid .news-kicker{font-size:12px;letter-spacing:.1em}
   .news-carousel.is-grid .news-carousel-copy h2{
     display:block;
     font-size:clamp(18px,1.25vw,20px);
@@ -28,9 +28,9 @@
     overflow:visible;
   }
   .news-carousel.is-grid .news-sentiment{width:38px;height:38px;font-size:20px;top:9px;right:9px}
-  .news-carousel.is-grid .news-carousel-image .news-feature-badge{top:10px;left:10px;padding:6px 8px;font:500 8px var(--mono);letter-spacing:.1em}
+  .news-carousel.is-grid .news-carousel-image .news-feature-badge{top:10px;left:10px;padding:6px 8px;font:500 12px var(--mono);letter-spacing:.1em}
   .news-carousel.is-grid .news-carousel-image .news-feature-arrow{right:12px;bottom:12px;font:24px var(--body)}
-  .news-carousel.is-grid .news-views{padding:5px 7px;font:600 9px var(--mono)}
+  .news-carousel.is-grid .news-views{padding:5px 7px;font:600 12px var(--mono)}
 }
 @media(max-width:1200px){.news-carousel.is-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:1100px){.news-carousel.is-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -55,7 +55,7 @@
   }
   .news-carousel.is-grid .news-carousel-copy p,
   .news-carousel.is-grid .news-carousel-copy .read-link{display:none}
-  .news-carousel.is-grid .news-kicker{font-size:9px;line-height:1.45;letter-spacing:.08em}
+  .news-carousel.is-grid .news-kicker{font-size:12px;line-height:1.45;letter-spacing:.08em}
 }
 
 /* La une ouvre le flux, comme sur l'accueil : vidéo (si une bande-annonce
@@ -107,7 +107,7 @@
 .news-featured-story .daily-news-copy .news-kicker{
   display:block;
   margin:12px 0 0;
-  font-size:9px;
+  font-size:12px;
   letter-spacing:.14em;
 }
 .news-featured-story .daily-news-copy h2{
@@ -217,7 +217,7 @@
 }
 .news-carousel.is-grid .news-carousel-copy .news-kicker{
   color:var(--cyan);
-  font-size:9px;
+  font-size:12px;
   letter-spacing:.14em;
 }
 .news-carousel.is-grid .news-carousel-copy h2{
@@ -260,4 +260,14 @@
   filter:
     drop-shadow(0 26px 30px rgba(0,0,0,.5))
     drop-shadow(0 0 16px rgba(34,211,238,.26));
+}
+
+/* Trois cartes sous la une de l'accueil et en fin d'article : pas de case vide. */
+@media(min-width:801px) and (hover:hover), (min-width:801px) and (min-device-width:601px){
+  .featured-dossiers--news .news-carousel.is-grid,
+  .related-stories .news-carousel.is-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:800px), (hover:none) and (pointer:coarse) and (max-device-width:600px), (hover:none) and (pointer:coarse) and (orientation:portrait){
+  .featured-dossiers--news .news-carousel.is-grid > .news-grid-cell:last-child:nth-child(odd),
+  .related-stories .news-carousel.is-grid > .news-grid-cell:last-child:nth-child(odd){grid-column:1 / -1}
 }
