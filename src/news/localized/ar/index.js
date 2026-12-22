@@ -1030,7 +1030,7 @@ export const listings = {
   "/reviews/rayman-legends-retold": {
     "title": "رايمان ليجندز ريتولد",
     "accent": "السحر يعود.",
-    "dek": "مراحل دقيقة وموسيقية وتنانين: يستعيد شافت سحر رايمان في نسخة محدّثة.",
+    "dek": "مراحل دقيقة وموسيقية وتنانين: أستعيد سحر رايمان في نسخة محدّثة.",
     "imageAlt": "صورة رسمية للعبة Rayman Legends Retold: رايمان وغلوبوكس وباربرا فوق تنين، مع شعار اللعبة. © Ubisoft.",
     "category": "مراجعة · UBISOFT · ألعاب المنصات",
     "readTime": "4 دقائق للقراءة",
@@ -1039,12 +1039,12 @@ export const listings = {
     "detail": "لعب فردي · تعاون محلي من لاعب إلى أربعة",
     "scoreScope": "تقييم اللعبة",
     "seoTitle": "مراجعة Rayman Legends Retold — حكم شافت — Let’s Play",
-    "seoDescription": "يختبر شافت Rayman Legends Retold: مراحل المنصات والموسيقى والتنانين والتعاون المحلي. تقييمه: 9/10."
+    "seoDescription": "مراجعتي للعبة Rayman Legends Retold: مراحل المنصات والموسيقى والتنانين والتعاون المحلي. تقييمي: 9/10."
   },
   "/reviews/zelda-ocarina-of-time-remake": {
     "title": "زيلدا: أوكارينا أوف تايم",
     "accent": "تحفة متألقة، لكنها شديدة الحذر.",
-    "dek": "هايرول خلابة وتحكم حديث ومغامرة وفية للأصل: يستعرض Bakuryuu نسخة جميلة، لكنها حذرة.",
+    "dek": "هايرول خلابة وتحكم حديث ومغامرة وفية للأصل: أعود إلى نسخة جميلة، لكنها حذرة.",
     "imageAlt": "صورة رسمية لنسخة Ocarina of Time المعاد صنعها: لينك ونافي في الغابة بجوار شعار اللعبة. © Nintendo.",
     "category": "مراجعة · NINTENDO · أكشن ومغامرة",
     "readTime": "3 دقائق للقراءة",
@@ -1053,21 +1053,63 @@ export const listings = {
     "detail": "NINTENDO SWITCH 2",
     "scoreScope": "تقييم اللعبة",
     "seoTitle": "مراجعة Zelda: Ocarina of Time — رأي Bakuryuu — Let’s Play",
-    "seoDescription": "يقدم Bakuryuu مراجعته لنسخة Ocarina of Time المعاد صنعها: الرسوم والموسيقى والتحكم ومدى وفائها للمغامرة الأصلية. التقييم: 9/10."
+    "seoDescription": "مراجعتي لنسخة Ocarina of Time المعاد صنعها: الرسوم والموسيقى والتحكم ومدى وفائها للمغامرة الأصلية. تقييمي: 9/10."
   },
   "/reviews/gta-6-technique": {
     "title": "GTA 6",
     "accent": "أجمل عالم مفتوح صُنع على الإطلاق؟",
-    "dek": "ليونيدا والإضاءة والأداء: يشارك شافت تحليله التقني لـGTA 6 على PS5 القياسية.",
-    "imageAlt": "لقطة ترويجية رسمية: لافتة Vice City عند الغروب، وتحلق فوقها طائرة. © Rockstar Games.",
+    "dek": "ليونيدا والإضاءة والأداء: تحليلي التقني لـGTA 6 على PS5 القياسية.",
+    "imageAlt": "رسم رسمي للعبة GTA VI: جيسون ولوسيا على سيارة بين النخيل عند الغروب، إلى جانب شعار اللعبة. © Rockstar Games.",
     "category": "مراجعة تقنية · ROCKSTAR GAMES",
     "readTime": "10 دقائق للقراءة",
     "byline": "بقلم شافت · رئيس التحرير",
     "kicker": "ROCKSTAR GAMES · مراجعة تقنية",
     "detail": "PS5 القياسية · تلفاز OLED مقاس 55 بوصة",
-    "scoreScope": "من دون تقييم رقمي",
+    "scoreScope": "تقييم اللعبة",
     "seoTitle": "GTA 6: التحليل التقني بقلم شافت — Let’s Play",
-    "seoDescription": "يشارك شافت تحليله التقني لـGTA 6: ليونيدا والإضاءة والأداء على PS5 القياسية."
+    "seoDescription": "تحليلي التقني لـGTA 6 على PS5 القياسية: ليونيدا والإضاءة والأداء. تقييمي: 9/10."
+  },
+  "/reviews/phantom-blade-zero": {
+    "title": "PHANTOM BLADE ZERO",
+    "accent": "فن القتال.",
+    "dek": "قتال مصمم بعناية وزعماء مرعبون وعالم ووشيا: أكتشف مغامرة تقترب من الإتقان.",
+    "imageAlt": "صورة رسمية للعبة Phantom Blade Zero: سول يشهر سيفه ووجهه نصف مخفي تحت قبعته.",
+    "category": "مراجعة · S-GAME · أكشن وتقمص أدوار",
+    "readTime": "4 دقائق للقراءة",
+    "byline": "بقلم شافت · رئيس التحرير",
+    "kicker": "S-GAME · أكشن وتقمص أدوار فردي",
+    "detail": "مغامرة فردية · PC وPS5",
+    "scoreScope": "تقييم اللعبة",
+    "seoTitle": "مراجعة Phantom Blade Zero — رأي شافت — Let’s Play",
+    "seoDescription": "مراجعتي للعبة Phantom Blade Zero: قتال الكونغ فو والزعماء وعالم الووشيا وحكمي النهائي. التقييم: 8.5/10."
+  },
+  "/reviews/ace-combat-8-wings-of-theve": {
+    "title": "ACE COMBAT 8",
+    "accent": "السماء لنا.",
+    "dek": "معارك جوية حماسية وسحب مذهلة وقيادة أركيد ممتعة: أنطلق إلى السماء.",
+    "imageAlt": "صورة رسمية للعبة Ace Combat 8: طيار يقف أمام مقاتلة على سطح حاملة طائرات.",
+    "category": "مراجعة · WINGS OF THEVE · أكشن جوي",
+    "readTime": "4 دقائق للقراءة",
+    "byline": "بقلم شافت · رئيس التحرير",
+    "kicker": "WINGS OF THEVE · فردي وعبر الإنترنت",
+    "detail": "الحملة · نحو 30 مهمة",
+    "scoreScope": "تقييم اللعبة",
+    "seoTitle": "مراجعة Ace Combat 8: Wings of Theve — رأي شافت — Let’s Play",
+    "seoDescription": "مراجعتي للعبة Ace Combat 8: الحملة والقتال الجوي والتقدم واللعب عبر الإنترنت. تقييمي: 9/10."
+  },
+  "/reviews/call-of-duty-modern-warfare-4": {
+    "title": "MODERN WARFARE 4",
+    "accent": "الحملة الفردية تضرب بقوة.",
+    "dek": "حملة حماسية ومذهلة ومشوقة: أستعيد Call of Duty التي أحبها، رغم بعض اللحظات البطيئة.",
+    "imageAlt": "صورة رسمية لحملة Modern Warfare 4: جندي مغطى بالطين يصوب بندقيته أمام غابة مشتعلة.",
+    "category": "مراجعة · CALL OF DUTY · الحملة الفردية",
+    "readTime": "4 دقائق للقراءة",
+    "byline": "بقلم شافت · رئيس التحرير",
+    "kicker": "CALL OF DUTY · الحملة الفردية",
+    "detail": "اختُبرت على PC · نحو 9 ساعات",
+    "scoreScope": "تقييم الحملة",
+    "seoTitle": "مراجعة حملة Call of Duty: Modern Warfare 4 بقلم شافت — Let’s Play",
+    "seoDescription": "أنهيت حملة Modern Warfare 4 على PC: القصة وأسلوب اللعب والإخراج والعيوب وحكمي النهائي 8/10."
   }
 };
 export default listings;

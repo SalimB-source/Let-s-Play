@@ -5,6 +5,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { useArticleListingsReady } from '../news/localized/useLocalizedArticle';
 import { getListingTranslation } from '../news/localized/index.js';
 import { youTubeThumbUrl } from '../lib/videoThumbnails';
+import { GTA6_SCORE } from '../reviews/scores';
 
 const SITE_URL = 'https://salimb-source.github.io/Let-s-Play';
 const base = import.meta.env.BASE_URL;
@@ -45,9 +46,11 @@ const pageMeta = {
   },
   '/reviews/gta-6-technique': {
     title: 'GTA 6 : analyse technique de Chaft — Let’s Play',
-    description: 'Chaft partage son analyse technique de GTA 6 : Leonida, éclairage et performances sur PS5 standard.',
-    image: 'reviews/gta-6-technique.webp',
-    imageAlt: 'Capture promotionnelle officielle : une enseigne Vice City au coucher du soleil, sous un avion. © Rockstar Games.',
+    description: 'Mon analyse technique de GTA 6 sur PS5 standard : Leonida, éclairage et performances. Ma note : 9/10.',
+    rating: GTA6_SCORE,
+    reviewItem: 'Grand Theft Auto VI',
+    image: 'reviews/gta-6-jason-lucia.webp',
+    imageAlt: 'Illustration officielle de GTA VI : Jason et Lucia sur une voiture, des palmiers au coucher du soleil et le logo du jeu. © Rockstar Games.',
     type: 'article',
     section: 'Tests',
     author: 'Chaft',
@@ -55,7 +58,7 @@ const pageMeta = {
   },
   '/reviews/zelda-ocarina-of-time-remake': {
     title: 'Test Zelda: Ocarina of Time — le verdict de Bakuryuu — Let’s Play',
-    description: 'Bakuryuu teste le remake d’Ocarina of Time : graphismes, musique, contrôles et fidélité à l’aventure originale. Sa note : 9/10.',
+    description: 'Mon test du remake d’Ocarina of Time : graphismes, musique, contrôles et fidélité à l’aventure originale. Ma note : 9/10.',
     image: 'reviews/zelda-ocarina-of-time.webp',
     imageAlt: 'Visuel officiel du remake d’Ocarina of Time : Link et Navi dans la forêt, à côté du logo du jeu. © Nintendo.',
     type: 'article',
@@ -65,7 +68,7 @@ const pageMeta = {
   },
   '/reviews/rayman-legends-retold': {
     title: 'Test Rayman Legends Retold — le verdict de Chaft — Let’s Play',
-    description: 'Chaft teste Rayman Legends Retold : plateforme, musique, dragons et coopération locale. Son verdict : 9/10.',
+    description: 'Mon test de Rayman Legends Retold : plateforme, musique, dragons et coopération locale. Mon verdict : 9/10.',
     image: 'reviews/rayman-legends-retold.webp',
     imageAlt: 'Visuel officiel de Rayman Legends Retold : Rayman, Globox et Barbara au-dessus d’un dragon. © Ubisoft.',
     type: 'article',
@@ -76,30 +79,33 @@ const pageMeta = {
   },
   '/reviews/phantom-blade-zero': {
     title: 'Test Phantom Blade Zero — le verdict de Chaft — Let’s Play',
-    description: 'Chaft explore Phantom Blade Zero : combats kung-fu, boss, univers wuxia et verdict. Son avis sur le jeu de S-GAME : 8,5/10.',
+    description: 'Mon test de Phantom Blade Zero : combats kung-fu, boss, univers wuxia et verdict. Ma note : 8,5/10.',
     image: 'reviews/phantom-blade-zero.webp',
     type: 'article',
     published: '2026-10-29',
     section: 'Tests',
     author: 'Chaft',
+    localized: true,
   },
   '/reviews/ace-combat-8-wings-of-theve': {
     title: 'Test Ace Combat 8: Wings of Theve — le verdict de Chaft — Let’s Play',
-    description: 'Chaft prend son envol dans Ace Combat 8 : campagne, combats aériens, progression et mode en ligne. Son verdict : 9/10.',
+    description: 'Mon test d’Ace Combat 8 : campagne, combats aériens, progression et mode en ligne. Ma note : 9/10.',
     image: 'reviews/ace-combat-8.webp',
     type: 'article',
     published: '2026-11-04',
     section: 'Tests',
     author: 'Chaft',
+    localized: true,
   },
   '/reviews/call-of-duty-modern-warfare-4': {
     title: 'Test Call of Duty: Modern Warfare 4 — la campagne par Chaft — Let’s Play',
-    description: 'Chaft a terminé la campagne de Modern Warfare 4 sur PC : scénario, gameplay, réalisation, défauts et verdict 8/10.',
+    description: 'J’ai terminé la campagne de Modern Warfare 4 sur PC : scénario, gameplay, réalisation, défauts et verdict 8/10.',
     image: 'reviews/modern-warfare-4.webp',
     type: 'article',
     published: '2026-10-29',
     section: 'Tests',
     author: 'Chaft',
+    localized: true,
   },
   '/dossiers': {
     title: 'Dossiers gaming et pop culture — Let’s Play',
@@ -545,6 +551,17 @@ export default function SEO() {
     ];
     if (meta.type === 'article') {
       graph.push({ '@type': 'NewsArticle', headline: meta.title.replace(' — Let’s Play', ''), description: meta.description, image: [image], datePublished: meta.published, dateModified: meta.published, author: meta.author ? { '@type': 'Person', name: meta.author } : { '@type': 'Organization', name: SITE_NAME }, publisher: { '@id': `${SITE_URL}/#organization` }, mainEntityOfPage: canonical, articleSection: meta.section, inLanguage: lang || 'fr' });
+    }
+    // Une note de test appartient à un objet Review, pas à NewsArticle.
+    // Aucune date n'est ajoutée si la rédaction n'en a pas fourni.
+    if (Number.isFinite(meta.rating) && meta.reviewItem) {
+      graph.push({
+        '@type': 'Review', '@id': `${canonical}#review`, url: canonical,
+        name: meta.title.replace(' — Let’s Play', ''), inLanguage: lang || 'fr',
+        itemReviewed: { '@type': 'VideoGame', name: meta.reviewItem },
+        author: meta.author ? { '@type': 'Person', name: meta.author } : { '@type': 'Organization', name: SITE_NAME },
+        reviewRating: { '@type': 'Rating', ratingValue: meta.rating, bestRating: 10, worstRating: 0 },
+      });
     }
     structured.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
   }, [canonical, image, lang, meta, needsTranslation, translation, listingsReady]);

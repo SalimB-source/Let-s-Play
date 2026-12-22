@@ -7,7 +7,8 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { SITE_LANG } from '../i18n/languages.js';
 import ArticleLanguageNotice from '../components/ArticleLanguageNotice';
 import Comments from '../components/Comments';
-import ArticleGallery from '../components/ArticleGallery';
+import ReviewArticleContent from '../components/ReviewArticleContent';
+import EditorialAttribution from '../components/EditorialAttribution';
 import ReviewVideo from '../components/ReviewVideo';
 import { getArticleGallery } from '../articleGalleries';
 import { useLocalizedStory } from '../news/localized/useLocalizedArticle';
@@ -21,6 +22,9 @@ function Check(){ return <span aria-hidden="true">✓</span>; }
 function Cross(){ return <span aria-hidden="true">–</span>; }
 
 function OfficialVideo({ review, copy }) {
+  // Certaines vidéos d'archives ont été publiées par la presse, et non par
+  // l'éditeur : conserver la chaîne sans les étiqueter « vidéo officielle ».
+  const badge = ['IGN', 'GameTrailers', 'GameSpot'].includes(review.video.channel) ? copy.videoShort : copy.videoKicker;
   return (
     <figure className="article-video article-video--trailer">
       <div className="article-video-frame hud-frame">
@@ -33,7 +37,7 @@ function OfficialVideo({ review, copy }) {
         />
       </div>
       <figcaption>
-        <span className="article-video-badge"><span className="live-dot" /> {copy.videoKicker}</span>
+        <span className="article-video-badge"><span className="live-dot" /> {badge}</span>
         <strong className="article-video-title">{review.name}</strong>
         <em className="article-video-sub">{review.video.label} · {review.video.channel}</em>
         <a className="arrow-link" href={videoWatchUrl(review.video.id)} target="_blank" rel="noreferrer">{copy.watchOnYoutube} <Arrow/></a>
@@ -86,7 +90,7 @@ export default function TestArticle(){
   );
   const hasScore = Number.isFinite(a.score);
   const tier = hasScore ? scoreTier(a.score) : null;
-  const gallery = getArticleGallery(a.galleryKey || slug, lang);
+  const gallery = getArticleGallery(a.galleryKey || slug, a.contentLang || lang);
 
   return <>
     {a.contentLang !== undefined ? (
@@ -100,7 +104,7 @@ export default function TestArticle(){
         />
       </div>
     ) : null}
-    <section className="article-hero wrap">
+    <section className="article-hero wrap" data-review-slug={a.slug}>
       <div className="section-label">
         <span><b>{written.review}</b> / {a.genre}</span>
         <span>{[a.dateLong, a.studio.split(' · ')[0]].filter(Boolean).join(' · ')}</span>
@@ -122,6 +126,7 @@ export default function TestArticle(){
     <main className="article-layout article-layout-test wrap">
       <article className="article-body">
         <p className="article-lead">{a.lead}</p>
+        {a.sourceUrl && <EditorialAttribution text={reviewCopy(a.contentLang).sourceAttribution} label="ActuGaming" href={a.sourceUrl} />}
 
         {a.testContext && (
           <div className="review-test-context" role="note">
@@ -146,20 +151,7 @@ export default function TestArticle(){
             reste accessible après le texte plutôt que d'empiler deux lecteurs. */}
         {a.video && !a.reviewVideo && <OfficialVideo review={a} copy={c} />}
 
-        {a.sections.map((section, index) => (
-          <React.Fragment key={index}>
-            {section.h2 && <h2>{section.h2}</h2>}
-            {section.ps && section.ps.map((p, i) => <p key={i}>{p}</p>)}
-            {section.pull && (
-              <div className="article-pullquote">
-                <span>“</span>
-                <p>{section.pull.text}</p>
-                <small>— {section.pull.by}</small>
-              </div>
-            )}
-            {index === 0 && gallery ? <ArticleGallery {...gallery} /> : null}
-          </React.Fragment>
-        ))}
+        <ReviewArticleContent sections={a.sections} gallery={gallery} />
 
         {a.video && a.reviewVideo && <OfficialVideo review={a} copy={c} />}
 
@@ -181,23 +173,18 @@ export default function TestArticle(){
           </section>
         )}
 
-        {a.sourceUrl && (
-          <p className="article-source">
-            {c.source} <a href={a.sourceUrl} target="_blank" rel="noreferrer">{c.sourceText}</a> — {c.sourceNote}
-          </p>
-        )}
       </article>
 
       <aside className={`article-aside article-aside-test${hasScore ? '' : ' article-aside-test--unscored'}`}>
         {hasScore && (
           <div className={`review-score-card review-score-card-${tier}`}>
-            <span>{c.scoreLabel}</span>
+            <span>{a.sourceUrl ? reviewCopy(a.contentLang).sourceScore : c.scoreLabel}</span>
             <strong>{scoreLabel(a.score, lang)}<i>/10</i></strong>
             <em>{a.verdictTitle}</em>
           </div>
         )}
         <div className="aside-card aside-card-accent">
-          <span className="aside-kicker">{c.verdict}{hasScore && ` · ${scoreLabel(a.score, lang)}/10`}</span>
+          <span className="aside-kicker">{a.sourceUrl ? reviewCopy(a.contentLang).sourceVerdict : c.verdict}{hasScore && !a.sourceUrl && ` · ${scoreLabel(a.score, lang)}/10`}</span>
           <strong>{a.verdictTitle}</strong>
           <p>{a.verdictText}</p>
           <Link className="arrow-link" to="/reviews">{c.back} <Arrow/></Link>

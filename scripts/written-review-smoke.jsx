@@ -7,12 +7,18 @@ import { AuthProvider } from '../src/auth/AuthContext';
 import Reviews from '../src/pages/Reviews';
 import Actus from '../src/pages/Actus';
 import TestArticle from '../src/pages/TestArticle';
+import Onimusha from '../src/pages/Onimusha';
+import ReviewArticleContent, { reviewImagePositions } from '../src/components/ReviewArticleContent';
 import SEO from '../src/components/SEO';
-import { getTest } from '../src/reviewsData';
+import { gameTests, getTest } from '../src/reviewsData';
 import { getArticleGallery } from '../src/articleGalleries';
 import { searchContent } from '../src/search/searchIndex';
 
-export { getTest, getArticleGallery, searchContent };
+export { gameTests, getTest, getArticleGallery, searchContent, reviewImagePositions };
+
+export function renderReviewContent(sections, gallery) {
+  return renderToString(<LanguageProvider lang="fr"><main><ReviewArticleContent sections={sections} gallery={gallery} /></main></LanguageProvider>);
+}
 export { loadArticleListings, loadArticleBody, hasArticleBody } from '../src/news/localized/load';
 export { getListingTranslation, getBodyTranslation, searchTextFor, normalizeArticleKey } from '../src/news/localized/index';
 export { isCompleteReviewTranslation, localizeReview, localizeReviewFeature } from '../src/news/localized/reviews';
@@ -39,6 +45,7 @@ export function renderReviewPage(path, lang = 'fr') {
           <Routes>
             <Route path="/actus" element={<Actus />} />
             <Route path="/reviews" element={<Reviews />} />
+            <Route path="/reviews/onimusha" element={<Onimusha />} />
             <Route path="/reviews/:slug" element={<TestArticle />} />
           </Routes>
         </MemoryRouter>
