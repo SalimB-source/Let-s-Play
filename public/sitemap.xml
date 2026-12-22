@@ -330,4 +330,6 @@
   <url><loc>https://www.letsplay-dz.com/dossiers/choc-generations-gaming</loc><priority>0.6</priority></url>
   <url><loc>https://www.letsplay-dz.com/dossiers/20-ans-xbox-360</loc><priority>0.6</priority></url>
   <url><loc>https://www.letsplay-dz.com/dossiers/25-ans-playstation-2</loc><priority>0.6</priority></url>
+  <url><loc>https://www.letsplay-dz.com/mentions-legales</loc><priority>0.2</priority></url>
+  <url><loc>https://www.letsplay-dz.com/confidentialite</loc><priority>0.2</priority></url>
 </urlset>

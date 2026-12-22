@@ -1,0 +1,10 @@
+.legal-page{padding-top:132px;padding-bottom:24px}
+.legal-page > *{max-width:70ch}
+.legal-page h1{margin:0;font:800 clamp(30px,5vw,52px)/1.08 var(--display);text-transform:uppercase;overflow-wrap:break-word}
+.legal-updated{margin:14px 0 0;color:var(--muted);font-size:14px}
+.legal-page section{margin-top:36px}
+.legal-page h2{margin:0 0 10px;font:700 20px/1.25 var(--display);color:var(--cyan)}
+.legal-page section p{margin:0 0 12px;font-size:16px;line-height:1.65;overflow-wrap:break-word}
+.legal-page .button{margin-top:36px}
+.auth-legal{margin:12px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+.auth-legal a{color:var(--cyan);text-decoration:underline}

@@ -28,6 +28,7 @@ import { isPhoneLayout } from '../lib/phoneLayout';
 import { isQuizFinished } from '../quizzes/quizProgress';
 import { useQuizProgress } from '../quizzes/useQuizProgress';
 import ArticleReadingTools from './ArticleReadingTools';
+import { LEGAL_CONTACT, legalLinksFor } from '../legal/legalLinks';
 import NeonBackdrop from './NeonBackdrop';
 import { AlbumPlaylistProvider } from './HomeAlbumPlaylist';
 import { socialText } from '../social/socialCopy';
@@ -43,6 +44,7 @@ export default function Layout({ children }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { t, lang, dir, pending } = useLanguage();
+  const legal = legalLinksFor(lang);
   const { user, isDemo, signOut } = useAuth();
   const routeSablier = estRouteConnexionSablier(location.pathname);
   const { summary } = useAchievements();
@@ -924,6 +926,9 @@ export default function Layout({ children }) {
           {PAGE_JEUX_ACTIVEE && <Link to="/jeu">{t.nav.games || t.nav.videoGames || t.nav.game}</Link>}
           <a href="https://www.instagram.com/letsplay.officiel/" target="_blank" rel="noreferrer">Instagram</a>
           <a href="https://www.youtube.com/@letsplay.officiel" target="_blank" rel="noreferrer">YouTube</a>
+          <Link to="/mentions-legales">{legal.notice.link}</Link>
+          <Link to="/confidentialite">{legal.privacy.link}</Link>
+          <a href={`mailto:${LEGAL_CONTACT}`}>{legal.contact}</a>
           <span>{t.footer.copyright}</span>
         </div>
       </footer>
