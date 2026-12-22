@@ -68,6 +68,13 @@ const featuredVideoReview = getTest('rayman-legends-retold');
 // avant en vidéo est masqué dans la grille pour éviter une carte en double.
 const reviewFeatures = [
   {
+    slug: 'gta-6-technique',
+    kicker: 'ROCKSTAR GAMES · TEST TECHNIQUE',
+    credit: 'ROCKSTAR GAMES',
+    detail: 'PS5 STANDARD · TV OLED 55″',
+    scoreScope: 'Sans note chiffrée',
+  },
+  {
     slug: 'zelda-ocarina-of-time-remake',
     kicker: 'NINTENDO · ACTION-AVENTURE',
     credit: 'NINTENDO',

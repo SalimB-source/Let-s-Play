@@ -43,6 +43,16 @@ const pageMeta = {
     description: 'Retrouvez les tests et analyses de jeux vidéo de Let’s Play : gameplay, technique, direction artistique et verdict.',
     type: 'website',
   },
+  '/reviews/gta-6-technique': {
+    title: 'GTA 6 : analyse technique de Chaft — Let’s Play',
+    description: 'Chaft partage son analyse technique de GTA 6 : Leonida, éclairage et performances sur PS5 standard.',
+    image: 'reviews/gta-6-technique.webp',
+    imageAlt: 'Capture promotionnelle officielle : une enseigne Vice City au coucher du soleil, sous un avion. © Rockstar Games.',
+    type: 'article',
+    section: 'Tests',
+    author: 'Chaft',
+    localized: true,
+  },
   '/reviews/zelda-ocarina-of-time-remake': {
     title: 'Test Zelda: Ocarina of Time — le verdict de Bakuryuu — Let’s Play',
     description: 'Bakuryuu teste le remake d’Ocarina of Time : graphismes, musique, contrôles et fidélité à l’aventure originale. Sa note : 9/10.',

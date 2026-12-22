@@ -1054,6 +1054,20 @@ export const listings = {
     "scoreScope": "Game score",
     "seoTitle": "Zelda: Ocarina of Time review — Bakuryuu’s verdict — Let’s Play",
     "seoDescription": "Bakuryuu reviews the Ocarina of Time remake: visuals, music, controls and faithfulness to the original adventure. Score: 9/10."
+  },
+  "/reviews/gta-6-technique": {
+    "title": "GTA 6",
+    "accent": "THE MOST BEAUTIFUL OPEN WORLD EVER CREATED?",
+    "dek": "Leonida, lighting and performance: Chaft shares his GTA 6 technical analysis on the standard PS5.",
+    "imageAlt": "Official promotional screenshot: a Vice City sign at sunset beneath an aircraft. © Rockstar Games.",
+    "category": "TECHNICAL REVIEW · ROCKSTAR GAMES",
+    "readTime": "10 MIN READ",
+    "byline": "BY CHAFT · EDITOR-IN-CHIEF",
+    "kicker": "ROCKSTAR GAMES · TECHNICAL REVIEW",
+    "detail": "STANDARD PS5 · 55-INCH OLED TV",
+    "scoreScope": "No numerical score",
+    "seoTitle": "GTA 6: Chaft’s technical analysis — Let’s Play",
+    "seoDescription": "Chaft shares his GTA 6 technical analysis: Leonida, lighting and performance on the standard PS5."
   }
 };
 export default listings;

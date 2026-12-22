@@ -3,6 +3,7 @@
 // les tests originaux portent la signature de leur auteur.
 import { baseUrl as base } from './data';
 import { youTubeEmbedUrl } from './lib/videoPlayback';
+import { gta6TechnicalReview } from './reviews/gta-6-technique';
 
 const img = (file) => `${base}reviews/${file}`;
 
@@ -10,6 +11,7 @@ export const scoreTier = (score) => (score >= 8.5 ? 'is-hit' : score >= 7.5 ? 'i
 export const scoreLabel = (score, lang = 'fr') => String(score).replace('.', lang === 'en' ? '.' : ',');
 
 export const gameTests = [
+  gta6TechnicalReview,
   {
     localized: true,
     slug: 'zelda-ocarina-of-time-remake',

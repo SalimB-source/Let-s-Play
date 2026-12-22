@@ -25,6 +25,19 @@ import { youTubeFrameUrl, youTubeFrameSources } from './lib/videoThumbnails';
 import { getBodyTranslation } from './news/localized/index.js';
 
 export const articleGalleries = {
+  // Images promotionnelles de Rockstar, distinctes des observations de Chaft.
+  'reviews/gta-6-technique': {
+    layout: 'columns',
+    label: 'GRAND THEFT AUTO VI',
+    meta: 'ROCKSTAR GAMES · CAPTURES OFFICIELLES',
+    items: [
+      { src: 'screenshots/gta-6-technique/leonida-keys.webp', alt: 'Dans les Leonida Keys, une femme sur un scooter de mobilité passe près d’un iguane, de piétons et d’un bus.', caption: '01 / Une rue des Leonida Keys' },
+      { src: 'screenshots/gta-6-technique/port-gellhorn.webp', alt: 'Le panneau lumineux du Starlet Motel et son parking au crépuscule, à Port Gellhorn.', caption: '02 / Le Starlet Motel à Port Gellhorn' },
+      { src: 'screenshots/gta-6-technique/mount-kalaga.webp', alt: 'Des pilotes à moto tout-terrain devant des silos dans le parc national de Mount Kalaga.', caption: '03 / Tout-terrain à Mount Kalaga' },
+    ],
+    credit: 'Couverture et captures promotionnelles officielles publiées par Rockstar Games. Ces images illustrent le texte et ne proviennent pas de la partie de Chaft. © Rockstar Games.',
+    creditSources: [{ label: 'Rockstar Games — galerie officielle', href: 'https://www.rockstargames.com/VI/media/screenshots' }],
+  },
   // La news Zelda homonyme montre la version 3DS : le test utilise les images
   // promotionnelles du remake Switch 2, pas des captures de la partie de l'auteur.
   'reviews/zelda-ocarina-of-time-remake': {

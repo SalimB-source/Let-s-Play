@@ -59,6 +59,8 @@
 /* Les longs noms de jeux peuvent demander un titre de héros plus compact.
    Le titre posé sur l'image reste clair même en thème clair. */
 .article-heading.article-heading-compact h1{font-size:clamp(30px,3.7vw,50px)}
+/* Les accroches plus longues restent lisibles sans isoler leur ponctuation. */
+.article-heading.article-heading-tight h1{font-size:clamp(28px,3.4vw,46px)}
 .article-heading-compact .article-cover strong{color:#fff;overflow-wrap:anywhere}
 [dir='rtl'] .article-heading-compact .article-cover div{left:28px;right:28px;text-align:right}
 .review-test-context{display:grid;gap:7px;margin:0 0 28px;padding:17px 20px;border:1px solid var(--line-strong);background:linear-gradient(110deg,rgba(34,211,238,.08),transparent),var(--panel)}
