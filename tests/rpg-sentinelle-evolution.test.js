@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { cardById } from '../src/games/rpgCards.js';
 import { rpgCarteEvolution } from '../src/games/rpgEvolution.js';
-import { cardArtEntite } from '../src/games/rpgCardArt.js';
+import { cardArt, cardArtEntite } from '../src/games/rpgCardArt.js';
 import { rpgNouveauDuel, rpgJouerCreature, rpgFinDeTour, rpgPeutAttaquer, rpgBlesserCreature, rpgPeutActiverCapacite, rpgActiverCapacite, rpgResoudreEffetCreatureEnAttente } from '../src/games/rpgDuel.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaTerminerTour, rpgMobaPasserFinDeTour, rpgMobaPlacementCoherent, rpgMobaActiverCapacite, rpgMobaPasserEffetCreature } from '../src/games/rpgMobaLocal.js';
 
@@ -43,9 +43,9 @@ import { texteActivation } from '../src/games/rpgActivationTexte.js';
 
 test('Sentinelle : N1 actuel sans activation, coût et identité inchangés, trois peintures',()=>{
  const c=cardById(ID);
- assert.deepEqual([c.cost,c.atk,c.def,c.rarity,c.typeLine],[4,3,2,'inhabituelle','Créature — Humain et Vampire']);
+ assert.deepEqual([c.cost,c.atk,c.def,c.rarity,c.typeLine],[4,3,3,'inhabituelle','Créature — Humain et Vampire']);
  assert.deepEqual(c.colors,['sable','tenebres']);assert.deepEqual(c.colorCost,{sable:1,tenebres:1});
- assert.deepEqual(c.evolution.niveaux.map(f=>[f.atk,f.def]),[[3,2],[4,3],[5,4]]);
+ assert.deepEqual(c.evolution.niveaux.map(f=>[f.atk,f.def]),[[3,3],[4,3],[5,4]]);
  const images=[];
  for(const niveauEvolution of [1,2,3]) {
   const e={carteId:ID,niveauEvolution},f=rpgCarteEvolution(c,e);
@@ -53,7 +53,7 @@ test('Sentinelle : N1 actuel sans activation, coût et identité inchangés, tro
   assert.equal(Boolean(texteActivation(f)),niveauEvolution===3);
   assert.equal(f.cost,4);
   const art=niveauEvolution===1?ID:`${ID}-niveau-${niveauEvolution}`;
-  assert.equal(f.art,art);assert.ok(cardArtEntite(e).includes(`/cards/${art}.jpg`));
+  assert.equal(f.art,art);assert.ok(cardArtEntite(e) === cardArt(art));
   const image=readFileSync(`public/cards/${art}.jpg`);images.push(image.toString('base64'));
   if(niveauEvolution===1) assert.equal(createHash('sha256').update(image).digest('hex'),'cd8e179d912aaf6efbbc3224710574f9a7e431d5a5e4f2bb6b98a5dd0d98a2b6');
  }
@@ -69,10 +69,10 @@ for(const moba of [false,true]) for(const side of ['joueur','sorcier']) {
  const titre=`${moba?'Conquête':'Duel'} ${side}`;
  test(`${titre} : progression aux tours propres, blessures et bonus préservés`,()=>{
   const d=partie(moba),n=poser(d,side);
-  assert.deepEqual([n.niveauEvolution,n.atk,n.pv,n.pvMax],[1,3,2,2]);
+  assert.deepEqual([n.niveauEvolution,n.atk,n.pv,n.pvMax],[1,3,3,3]);
   assert.equal(Boolean(n.contreAttaque),false);
   assert.equal(rpgPeutActiverCapacite(d,side,n.id),false);
-  assert.deepEqual(rpgCiblesActivationLegales(d,side,n.id),[]);
+  assert.equal(rpgCiblesActivationLegales(d,side,n.id),null);
   rpgBlesserCreature(d,side,n.id,1);n.atk+=2;n.def+=2;n.pv+=2;n.pvMax+=2;
   finir(d);assert.equal(n.niveauEvolution,1);finir(d);
   assert.deepEqual([n.niveauEvolution,n.atk,n.pv,n.pvMax],[2,6,4,5]);
@@ -109,7 +109,7 @@ for(const moba of [false,true]) for(const side of ['joueur','sorcier']) {
   rpgBlesserCreature(d,side,n.id,100);
   if(moba)mobaRetirer(d.moba,side,n.id);
   const neuf=poser(d,side);
-  assert.deepEqual([neuf.niveauEvolution,neuf.atk,neuf.pv],[1,3,2]);assert.equal(Boolean(neuf.contreAttaque),false);
+  assert.deepEqual([neuf.niveauEvolution,neuf.atk,neuf.pv],[1,3,3]);assert.equal(Boolean(neuf.contreAttaque),false);
   assert.equal(rpgPeutActiverCapacite(d,side,neuf.id),false);
  });
 }

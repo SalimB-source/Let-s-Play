@@ -100,19 +100,19 @@ test('pioche et défausse activées : la main garde son choix obligatoire', () =
   const avant = d.joueur.deck.length;
   assert.deepEqual(rpgMobaChoixActivation(d, 'joueur', source.id), [{ cibleId: null }]);
   assert.ok(rpgMobaActiverCapacite(d, 'joueur', source.id, { cibleId: null }).ok);
-  assert.equal(d.joueur.deck.length, avant - 3); assert.equal(d.joueur.main.length, 3, 'Bakunawa active son Lien');
+  assert.equal(d.joueur.deck.length, avant - 2); assert.equal(d.joueur.main.length, 2, 'Bakunawa pioche sans Lien');
   assert.equal(d.defausseEnAttente?.cote, 'joueur'); assert.equal(d.defausseEnAttente?.restant, 1);
   assert.ok(rpgMobaPlacementCoherent(d));
 });
 
-test('le Guetteur du beffroi porte le Rapport du greffier', () => {
+test('le Guetteur du beffroi pioche une seule carte', () => {
   const d = partie(); d.joueur.or = 10;
   const source = poser(d, 'joueur', 'guetteur-du-beffroi', 'left');
   d.tour = 'joueur'; d.joueur.main = [];
   assert.deepEqual(rpgMobaChoixActivation(d, 'joueur', source.id), [{ cibleId: null }]);
   const avant = d.joueur.deck.length;
   assert.ok(rpgMobaActiverCapacite(d, 'joueur', source.id, { cibleId: null }).ok);
-  assert.equal(d.joueur.deck.length, avant - 2); assert.equal(d.joueur.main.length, 2);
+  assert.equal(d.joueur.deck.length, avant - 1); assert.equal(d.joueur.main.length, 1);
   assert.equal(source.activationRechargeToursRestants, 2);
   assert.ok(rpgMobaPlacementCoherent(d));
 });

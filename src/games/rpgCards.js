@@ -153,110 +153,29 @@ export function bonusArme(carte) {
   return null;
 }
 
-/**
- * ── Le Lien ────────────────────────────────────────────────────────────────
- *
- * Une carte **liée** se joue toujours, à son coût imprimé — mais elle donne
- * plus quand son **ancre** est en jeu : la créature mythique dont elle porte
- * le nom, le masque, la lame ou le serment. Rien n'est jamais perdu quand
- * l'ancre dort au fond du paquet : la carte n'est jamais une carte morte, elle
- * est seulement une carte **ordinaire**.
- *
- * La fiche porte `lien` :
- *   - `ancre`   : l'identifiant de la carte mythique exigée **sur le champ du
- *                 lanceur** (créature, héros ou Site — tout ce qui tient une
- *                 place sur la rangée) ;
- *   - `bonus`   : pour une arme, le bonus de porteur **total** avec le lien
- *                 (`{ atk: 3, def: 1 }` remplace `{ atk: 2, def: 0 }`) ;
- *   - `effet`   : pour un sort, les champs qui **remplacent** ceux de l'effet
- *                 imprimé (`{ amount: 3 }` transforme 2 dégâts en 3) ;
- *   - `remplace` : pour une arme, les déclencheurs qu'il réécrit quand l'ancre
- *                 est là (le Masque du guetteur pioche alors **sans**
- *                 défausser : `{ porteurBlesseSorcier: { defausse: 0, … } }`) ;
- *   - `nominal` : `true` pour un **Lien de nom** — la paire n'ajoute aucun
- *                 chiffre, elle existe déjà par une autre règle. Le drapeau
- *                 est obligatoire pour qu'un Lien sans effet soit un choix
- *                 dit, jamais un bonus oublié ;
- *   - `cible` : une **cible supplémentaire** que le Lien exige (le Poids de
- *                 la Barbe Noire désigne en plus une créature adverse). La
- *                 fiche imprimée garde ses propres cibles ;
- *   - `debuff` : l'effet de malus appliqué à cette cible supplémentaire
- *                 (`{ atk, def }`, permanent comme la Lame de mer) ;
- *   - `donne` : les mots-clés prêtés au porteur d'une arme (le Sabre du
- *                 Berger donne un bouclier). Fusionné avec le `donne` imprimé
- *                 à l'attachement, il ne remplace rien ;
- *   - `porteur` : `true` pour un **Lien de porteur** — l'ancre doit être la
- *                 créature qui tient l'arme (le Sabre maudit ne mord que la
- *                 force entre les mains de la Flamme), et non simplement être
- *                 en jeu.
- *
- * Le Lien est toujours une **différence légère** : un cran, pas un
- * dédoublement. Une carte liée reste la même carte, un peu meilleure.
- *
- * Le texte imprimé dit **la différence seule**, jamais le rappel de l'effet
- * de base : « Avec <ancre> en jeu : <ce qui change>. » — par exemple
- * « Avec la Valkyrie des glaces en jeu : 3 dégâts au lieu de 2. »
- * `tests/rpg-liens.test.js` vérifie que chaque lien a une ancre mythique
- * existante et que son texte la nomme, pour qu'aucune fiche ne dérive de sa
- * mécanique.
- */
-export function lienDeCarte(carte) {
-  return carte?.lien?.ancre ? carte.lien : null;
+/** Compatibilité des anciens appels : la mécanique de Lien est retirée,
+ * même si une intégration fournit encore des métadonnées historiques. */
+export function lienDeCarte() {
+  return null;
 }
 
-/**
- * L'ancre est-elle sur le champ ? `cartesEnJeu` accepte des cartes ou des
- * entités.
- *
- * `porteurCarteId` sert aux Liens **de porteur** (`lien.porteur`, le Sabre
- * maudit sur la Flamme originelle) : l'ancre doit alors être la créature qui
- * porte l'arme, et non n'importe qui sur la rangée. Sans ce troisième
- * paramètre — un sort, une arme du prototype — la règle reste « l'ancre est
- * en jeu ».
- */
-export function lienSatisfait(carte, cartesEnJeu = [], porteurCarteId = null) {
-  const lien = lienDeCarte(carte);
-  if (!lien) return false;
-  if (lien.porteur) return Boolean(porteurCarteId) && porteurCarteId === lien.ancre;
-  return (cartesEnJeu ?? []).some((entree) => {
-    const id = typeof entree === 'string' ? entree : (entree?.carteId ?? entree?.id);
-    if (id !== lien.ancre) return false;
-    // Une entité à 0 PV est déjà morte : elle ne tient plus sa place. Un
-    // identifiant nu (une carte, pas un état) n'a pas de PV et compte.
-    if (entree && typeof entree === 'object' && Number(entree.pv) <= 0) return false;
-    return true;
-  });
+export function lienSatisfait() {
+  return false;
 }
 
-/** L'effet d'un sort, renforcé par son lien quand l'ancre est en jeu. */
-export function effetLie(carte, actif = false) {
-  const effet = carte?.effet ?? null;
-  if (!effet || !actif) return effet;
-  const renfort = lienDeCarte(carte)?.effet;
-  return renfort ? { ...effet, ...renfort } : effet;
+export function effetLie(carte) {
+  return carte?.effet ?? null;
 }
 
-/** Le bonus de porteur **total** d'une arme — celui du lien remplace l'imprimé. */
-export function bonusArmeLie(carte, actif = false) {
+export function bonusArmeLie(carte) {
   const base = carte?.bonus ?? (carteEstArme(carte)
     ? { atk: carte.effet?.atk ?? 0, def: carte.effet?.def ?? 0 }
     : { atk: 0, def: 0 });
-  const renfort = lienDeCarte(carte)?.bonus;
-  if (!actif || !renfort) return { atk: base.atk ?? 0, def: base.def ?? 0 };
-  return { atk: renfort.atk ?? base.atk ?? 0, def: renfort.def ?? base.def ?? 0 };
+  return { atk: base.atk ?? 0, def: base.def ?? 0 };
 }
 
-/**
- * La carte telle que le moteur doit la lire **à cet instant** : une arme dont
- * l'ancre est en jeu rend sa fiche imprimée avec les déclencheurs réécrits par
- * `lien.remplace` (le Masque du guetteur pioche sans défausser). Renvoie la
- * fiche elle-même quand le Lien est muet, pour ne pas allouer inutilement
- * dans les chemins de combat.
- */
-export function carteLiee(carte, actif = false) {
-  const renfort = lienDeCarte(carte)?.remplace;
-  if (!actif || !renfort) return carte;
-  return { ...carte, ...renfort };
+export function carteLiee(carte) {
+  return carte;
 }
 
 /** Un nombre signé pour l'affichage d'un changement de statistique :
@@ -429,7 +348,7 @@ const RPG_CREATURE_CARDS_BASE = [
     typeLine: 'Créature — Humaine · Occultiste',
     activation: { nom: 'Profanation', cible: 'creature-adverse',
       effet: { type: 'destruction-site-legendaire', cible: 'site-legendaire', adversaireSeulement: true } },
-    text: 'Effet activé — Détruisez un Site légendaire adverse, même avant son éveil, à partir de votre prochain tour et à la place de l’attaque. Recharge pendant deux tours de son camp.',
+    text: 'Effet activé — Détruisez un Site légendaire adverse, même avant son éveil, à partir de votre prochain tour et à la place de l’attaque.',
     flavor: 'Elle ne prie pas devant les sanctuaires. Elle écoute où la pierre cède.',
   },
   {
@@ -438,7 +357,7 @@ const RPG_CREATURE_CARDS_BASE = [
     typeLine: 'Créature — Humain · Guerrier',
     activation: { nom: 'Abattre le monument', cible: 'creature-adverse',
       effet: { type: 'destruction-site-legendaire', cible: 'site-legendaire', adversaireSeulement: true } },
-    text: 'Effet activé — Détruisez un Site légendaire adverse, même avant son éveil, à partir de votre prochain tour et à la place de l’attaque. Recharge pendant deux tours de son camp.',
+    text: 'Effet activé — Détruisez un Site légendaire adverse, même avant son éveil, à partir de votre prochain tour et à la place de l’attaque.',
     flavor: 'Ce que les rois élèvent pour l’éternité, il le réduit à une seule nuit.',
   },
   ...RPG_ASCENSION_SUPPORT_CREATURES,
@@ -617,22 +536,22 @@ const RPG_CREATURE_CARDS_BASE = [
       { atk: 5, def: 6, art: 'rempart-des-sables-eternels', defenseur: true,
         effetEvolution: { type: 'buff', cible: 'creatures-alliees', bouclier: 1, inclutSource: true, ignoreProtectionAlliee: true, toutesVoies: true } },
     ] },
-    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Défenseur à tous les niveaux : ne peut pas attaquer. N1 : 3/5. N2 : 4/5 ; en atteignant ce niveau, reçoit un Bouclier. N3 : 5/6 ; en atteignant ce niveau, chacune de vos créatures, lui compris, reçoit un Bouclier, y compris dans les autres voies en Conquête. Ces effets ne se déclenchent qu’une fois par niveau atteint, pas à l’arrivée ni aux tours suivants au niveau 3. Les Boucliers ne se cumulent pas. N3 — Rupture du rempart : passe à 1 DEF (actuelle et maximale), perd son Bouclier, puis inflige 3 dégâts à chaque créature adverse dans sa zone d’attaque. Recharge pendant deux tours de son camp. Conserve Défenseur.',
+    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Défenseur à tous les niveaux : ne peut pas attaquer. N1 : 3/5. N2 : 4/5 ; en atteignant ce niveau, reçoit un Bouclier. N3 : 5/6 ; en atteignant ce niveau, chacune de vos créatures, lui compris, reçoit un Bouclier, y compris dans les autres voies en Conquête. Ces effets ne se déclenchent qu’une fois par niveau atteint, pas à l’arrivée ni aux tours suivants au niveau 3. Les Boucliers ne se cumulent pas. N3 — Rupture du rempart : passe à 1 DEF (actuelle et maximale), perd son Bouclier, puis inflige 3 dégâts à chaque créature adverse dans sa zone d’attaque. Conserve Défenseur.',
     flavor: 'Tant que le rempart tient, la cité ne tombera pas.',
   },
   {
     id: 'sentinelle-des-sables', name: 'Sentinelle des sables',
     activation: { nom: 'Défi des sables', niveauMinimum: 3, cible: 'creature-adverse', effet: { type: 'combat', cible: 'creature', adversaireSeulement: true, zoneAttaque: true, atteintFond: true, bonusAvantCombat: { atk: 2, def: 2 } } },
     element: 'sable', colors: ['sable', 'tenebres'], colorCost: { sable: 1, tenebres: 1 },
-    cost: 4, atk: 3, def: 2, rarity: 'inhabituelle',
+    cost: 4, atk: 3, def: 3, rarity: 'inhabituelle',
     typeLine: 'Créature — Humain et Vampire',
     art: 'sentinelle-des-sables',
     evolution: { niveaux: [
-      { atk: 3, def: 2, art: 'sentinelle-des-sables' },
+      { atk: 3, def: 3, art: 'sentinelle-des-sables' },
       { atk: 4, def: 3, art: 'sentinelle-des-sables-niveau-2', contreAttaque: true },
       { atk: 5, def: 4, art: 'sentinelle-des-sables-niveau-3', contreAttaque: true },
     ] },
-    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. N1 : 3/2, sans capacité activée. N2 : 4/3, gagne Contre-attaque. N3 : 5/4, conserve Contre-attaque et débloque Défi des sables : à la place de son attaque, gagne définitivement +2/+2, puis affronte une créature adverse ciblée dans sa zone d’attaque, même À distance derrière le front dans sa colonne. Chacune inflige à l’autre des dégâts égaux à son attaque. Recharge pendant deux tours de son camp. En Conquête, la cible doit être dans la même colonne physique.',
+    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. N1 : 3/3, sans capacité activée. N2 : 4/3, gagne Contre-attaque. N3 : 5/4, conserve Contre-attaque et débloque Défi des sables : à la place de son attaque, gagne définitivement +2/+2, puis affronte une créature adverse ciblée dans sa zone d’attaque, même À distance derrière le front dans sa colonne. Chacune inflige à l’autre des dégâts égaux à son attaque. En Conquête, la cible doit être dans la même colonne physique.',
     flavor: 'Le désert attend que ses ennemis avancent.',
   },
   ...RPG_SOLEIL_ROUGE_CREATURES,
@@ -724,7 +643,8 @@ const RPG_CREATURE_CARDS_BASE = [
     def: 3,
     rarity: 'commune',
     typeLine: 'Créature — Vigie',
-    arrivee: { type: 'heures', compteurs: 2, effetFinal: [ { type: 'gain-or', amount: 1 }, { type: 'pioche', amount: 1 } ] }, text: 'Quand le Guetteur arrive : mettez 2 compteurs d’Heures sur lui. Au début de chacun de vos tours, retirez-en un ; quand le dernier est retiré, vous gagnez 1 pièce d’or et piochez une carte.',
+    activation: { nom: 'Rapport du greffier', cible: 'aucune', effet: { type: 'pioche', amount: 1 } },
+    text: 'Activation : piochez une carte.',
     flavor: 'D’en haut, il voit la vague avant qu’elle ne se nomme.',
   },
   {
@@ -1157,7 +1077,7 @@ const RPG_CREATURE_CARDS_BASE = [
       { atk: 3, def: 2, art: 'ounes-le-berger-des-ames-niveau-2', tribut: 1, infiltration: true },
       { atk: 4, def: 3, art: 'ounes-le-berger-des-ames-niveau-3', tribut: 2, infiltration: true },
     ] },
-    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : 2/1 et Tribut 1. Niveau 2 : 3/2, Tribut 1 et Infiltration. Niveau 3 : 4/3, Tribut 2 et Infiltration ; gagne La Moisson des âmes : exilez une créature adverse de coût 5 ou plus. L’effet se recharge pendant deux tours de son camp après utilisation. Tribut X — Quand il frappe directement le sorcier adverse, il gagne +X/+0 pour cette frappe ; quand il le touche, le sorcier perd X PV et vous en gagnez X.',
+    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : 2/1 et Tribut 1. Niveau 2 : 3/2, Tribut 1 et Infiltration. Niveau 3 : 4/3, Tribut 2 et Infiltration ; gagne La Moisson des âmes : exilez une créature adverse de coût 5 ou plus. Tribut X — Quand il frappe directement le sorcier adverse, il gagne +X/+0 pour cette frappe ; quand il le touche, le sorcier perd X PV et vous en gagnez X.',
     flavor: 'Il cherchait ses brebis parmi les tombes. Les morts l’ont suivi à leur place.',
   },
   {
@@ -1173,7 +1093,7 @@ const RPG_CREATURE_CARDS_BASE = [
       { atk: 2, def: 4, art: 'haldor-elu-des-tempetes-niveau-2', fauchage: true },
       { atk: 3, def: 5, art: 'haldor-elu-des-tempetes-niveau-3', fauchage: true, envol: true, tribut: 2 },
     ] },
-    text: 'Furie 2. Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : 1/3. Niveau 2 : 2/4 et Fauchage. Niveau 3 : 3/5, Fauchage, Envol et Tribut 2 ; gagne Colère de la tempête : inflige 2 ou 3 dégâts au hasard à chaque créature d’une rangée adverse au choix, avec un tirage indépendant par créature. Recharge pendant deux tours de son camp après utilisation. Conserve Furie 2 à tous les niveaux. Tribut 2 — Quand il frappe directement le sorcier adverse, il gagne +2/+0 pour cette frappe ; quand il le touche, le sorcier perd 2 PV et vous en gagnez 2.',
+    text: 'Furie 2. Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : 1/3. Niveau 2 : 2/4 et Fauchage. Niveau 3 : 3/5, Fauchage, Envol et Tribut 2 ; gagne Colère de la tempête : inflige 2 ou 3 dégâts au hasard à chaque créature d’une rangée adverse au choix, avec un tirage indépendant par créature. Conserve Furie 2 à tous les niveaux. Tribut 2 — Quand il frappe directement le sorcier adverse, il gagne +2/+0 pour cette frappe ; quand il le touche, le sorcier perd 2 PV et vous en gagnez 2.',
     flavor: 'Le fjord lui prête sa colère ; le ciel finit par lui prêter ses ailes.',
   },
   {
@@ -1527,7 +1447,7 @@ const RPG_CREATURE_CARDS_BASE = [
     typeLine: 'Créature — Humain et Vampire',
     activation: { nom: 'Orbe du chaos', cible: 'creature-adverse', reponseAttaque: true,
       effet: { type: 'degats', cible: 'creature', adversaireSeulement: true, amount: 3, atteintFond: true } },
-    text: 'À distance. Réponse — Lorsqu’une créature adverse déclare une attaque : infligez 3 dégâts à une créature adverse ciblée en jeu, sans limite de portée. Recharge pendant deux tours de son camp après utilisation.',
+    text: 'À distance. Réponse — Lorsqu’une créature adverse déclare une attaque : infligez 3 dégâts à une créature adverse ciblée en jeu, sans limite de portée.',
     flavor: 'Il mesure les siècles au nombre des royaumes engloutis.',
   },
   {
@@ -1547,7 +1467,7 @@ const RPG_CREATURE_CARDS_BASE = [
     cost: 4, atk: 3, def: 3, rarity: 'inhabituelle',
     typeLine: 'Créature — Humain et Vampire',
     defenseur: true, contreAttaque: true,
-    text: 'Défenseur. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite. Réponse — Lorsqu’une créature adverse À distance attaque une autre de vos créatures : redirigez cette attaque sur le Veilleur ; il gagne +0/+2 avant le combat, jusqu’à la fin du tour. Recharge pendant deux tours de son camp après utilisation.',
+    text: 'Défenseur. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite. Réponse — Lorsqu’une créature adverse À distance attaque une autre de vos créatures : redirigez cette attaque sur le Veilleur ; il gagne +0/+2 avant le combat, jusqu’à la fin du tour.',
     flavor: 'Le dernier rayon s’éteint ; sa garde ne finit jamais.',
   },
   {
@@ -1985,7 +1905,7 @@ export const RPG_HERO_CARDS = [
       { atk: 4, def: 3, art: 'feriel-niveau-2', clairvoyance: true },
       { atk: 5, def: 4, art: 'feriel-niveau-3', clairvoyance: true },
     ] },
-    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. N1 : 3/2, Rapidité. N2 : 4/3, gagne Clairvoyance. N3 : 5/4, conserve Clairvoyance et gagne Tempête de verre : à la place de son attaque, inflige 4 dégâts à une créature adverse à portée ou 2 dégâts à chacune de deux créatures adverses distinctes. Recharge pendant deux tours de son camp après utilisation. En Conquête, la cible unique reste dans sa colonne physique et le choix de deux cibles reste limité aux voies partagées. Clairvoyance voit les infiltrés en combat, pas avec les effets activés.',
+    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. N1 : 3/2, Rapidité. N2 : 4/3, gagne Clairvoyance. N3 : 5/4, conserve Clairvoyance et gagne Tempête de verre : à la place de son attaque, inflige 4 dégâts à une créature adverse à portée ou 2 dégâts à chacune de deux créatures adverses distinctes. En Conquête, la cible unique reste dans sa colonne physique et le choix de deux cibles reste limité aux voies partagées. Clairvoyance voit les infiltrés en combat, pas avec les effets activés.',
     flavor: 'Le verre se souvient du feu.',
   },
   {
@@ -2332,10 +2252,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     instant: true,
     cibles: ['creature', 'sorcier'],
     effet: { type: 'degats', amount: 3, cible: 'creature' },
-    // Le Lien de la Lionne : le trait devient son souffle — 4 dégâts, le
-    // chiffre exact qu'elle imprime à l'arrivée. La braise se répond.
-    lien: { ancre: 'lionne-du-midi-ardent', effet: { amount: 4 } },
-    text: '3 dégâts à une créature ou un sorcier ciblés. Avec La Lionne du midi ardent en jeu : 4 dégâts au lieu de 3.',
+    text: '3 dégâts à une créature ou un sorcier ciblés.',
     flavor: 'Une étincelle suffit, au souk.',
   },
   {
@@ -2353,10 +2270,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     // (prototype `entite.arme` ou Sabre maudit `entite.armes`). La pioche
     // reste acquise même si l'Esquive annule la destruction.
     effet: { type: 'destruction-arme', cible: 'creature', pioche: 1 },
-    // Le Lien du serpent : les écailles d'Orochi brisent l'acier sans se
-    // refermer — la lame tombe, et le lanceur pioche une carte de plus.
-    lien: { ancre: 'orochi', effet: { pioche: 2 } },
-    text: 'Magie Rapide — Détruisez une arme équipée à une créature adverse, puis piochez une carte. Avec Orochi en jeu : 2 cartes piochées au lieu d’une.',
+    text: 'Magie Rapide — Détruisez une arme équipée à une créature adverse, puis piochez une carte.',
     flavor: 'Le fer retourne au feu ; la main qui le tenait reste vide.',
   },
   {
@@ -2370,8 +2284,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     rarity: 'commune',
     cibles: ['soi'],
     effet: { type: 'soin', amount: 4 },
-    lien: { ancre: 'source-de-bimini', effet: { amount: 6 } },
-    text: 'Vous récupérez 4 points de vie. Avec La Source de Bimini en jeu : 6 PV au lieu de 4.',
+    text: 'Vous récupérez 4 points de vie.',
     flavor: 'Elle a le goût d’avant le sable.',
   },
   {
@@ -2401,10 +2314,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     // `exilEnMourant` : si la créature ne survit pas à la morsure, elle est
     // exilée au lieu de rejoindre le cimetière (case 'debuff' du moteur).
     effet: { type: 'debuff', atk: -3, def: -3, cible: 'creature', exilEnMourant: true },
-    // Le Lien des Mâchoires : la lame mord un cran plus profond — -4/-4.
-    // L'exil, lui, ne change pas : ce qui tombe sous la morsure disparaît.
-    lien: { ancre: 'seigneur-des-machoires', effet: { atk: -4, def: -4 } },
-    text: 'La Lame de mer donne -3/-3 à une créature ciblée. Si sa défense tombe en dessous de 1, elle est détruite et exilée au lieu de rejoindre le cimetière. Avec Le Seigneur des mâchoires en jeu : -4/-4 au lieu de -3/-3.',
+    text: 'La Lame de mer donne -3/-3 à une créature ciblée. Si sa défense tombe en dessous de 1, elle est détruite et exilée au lieu de rejoindre le cimetière.',
     flavor: 'La vague coupe plus propre que le couteau.',
   },
   {
@@ -2422,11 +2332,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     // de l’échange. `tours: 1` = le bonus ne dépasse pas le tour pendant lequel
     // il a été joué (carnet `bonusTemporaires` du moteur, soldé à `rpgFinDeTour`).
     effet: { type: 'buff', atk: 0, def: 3, tours: 1 },
-    // Le Lien des Ailes d'or : la Dame prête sa lumière. Le rempart garde sa
-    // taille (+0/+3), mais chaque créature touchée reçoit en plus un bouclier
-    // — la parade anti-sort du jeu, celle qu'elle porte elle-même.
-    lien: { ancre: 'dame-aux-ailes-d-or', effet: { bouclier: 1 } },
-    text: 'Magie Rapide — Vos créatures gagnent +0/+3 jusqu’à la fin du tour. Avec La Dame aux ailes d’or en jeu : un bouclier en plus, sur chaque créature.',
+    text: 'Magie Rapide — Vos créatures gagnent +0/+3 jusqu’à la fin du tour.',
     flavor: 'Le vent bâtit plus vite que les maçons, et il emporte aussi vite.',
   },
   {
@@ -2440,9 +2346,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     rarity: 'rare',
     cibles: ['toutes'],
     effet: { type: 'degats', amount: 3, cible: 'toutes-creatures' },
-    // Le Lien du Zénith renforce les dégâts sans toucher à la rangée visée.
-    lien: { ancre: 'faucon-du-zenith', effet: { amount: 4 } },
-    text: 'Sorcellerie — Inflige 3 dégâts à chaque créature d’une rangée adverse au choix. Avec Le Faucon du zénith en jeu : 4 dégâts au lieu de 3.',
+    text: 'Sorcellerie — Inflige 3 dégâts à chaque créature d’une rangée adverse au choix.',
     flavor: 'Le ciel se couche. Personne n’est invité.',
   },
   {
@@ -2505,10 +2409,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     // seconde vague, qui tombe au début du prochain tour du lanceur — après
     // le tour adverse, sur ce qu'il y a alors à brûler (voir `degatsEchos`).
     effet: { type: 'degats', amount: 2, cible: 'toutes-creatures', echo: { amount: 1, tours: 1 } },
-    // Le Lien de la tempête : Susanoo ne change pas la seconde vague, il
-    // alourdit la première — le nuage tombe plus dru quand le kami est là.
-    lien: { ancre: 'susanoo', effet: { amount: 3 } },
-    text: 'Sorcellerie — 2 dégâts à toutes les créatures adverses, puis 1 autre dégât au début de votre tour suivant. Avec Susanoo en jeu : 3 dégâts à la première vague, au lieu de 2.',
+    text: 'Sorcellerie — 2 dégâts à toutes les créatures adverses, puis 1 autre dégât au début de votre tour suivant.',
     flavor: 'Le vent tourne ; la poussière devient un voile brûlant.',
   },
   {
@@ -2524,8 +2425,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     rarity: 'rare',
     cibles: ['toutes'],
     effet: { type: 'degats', amount: 2, cible: 'toutes-creatures' },
-    lien: { ancre: 'daimyo-du-soleil-rouge', effet: { amount: 3 } },
-    text: 'Une rafale chargée de sable et de braises inflige 2 dégâts à chaque créature d’une rangée adverse au choix. Avec Daimyō du Soleil rouge en jeu : 3 dégâts au lieu de 2.',
+    text: 'Une rafale chargée de sable et de braises inflige 2 dégâts à chaque créature d’une rangée adverse au choix.',
     flavor: 'La poussière rougit, puis le vent l’emporte.',
   },
   // ── Serment des Neuf Hivers : le combat physique et le combat magique ──
@@ -2569,10 +2469,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     rarity: 'commune',
     cibles: ['soi'],
     effet: { type: 'soin-creatures', amount: 2, etJoueur: 2 },
-    // Le Lien du Premier Serment : on mange plus, on tient plus longtemps.
-    // Le festin rend 3 au lieu de 2 — aux créatures comme au sorcier.
-    lien: { ancre: 'eirik-du-premier-serment', effet: { amount: 3, etJoueur: 3 } },
-    text: 'Soignez chacune de vos créatures de 2 et récupérez 2 points de vie. Avec Eirik du Premier Serment en jeu : 3 PV au lieu de 2, aux créatures comme à vous.',
+    text: 'Soignez chacune de vos créatures de 2 et récupérez 2 points de vie.',
     flavor: 'On boit au souvenir de ceux qui ne reviendront pas.',
   },
   {
@@ -2600,10 +2497,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     rarity: 'rare',
     cibles: ['toutes'],
     effet: { type: 'degats', amount: 2, cible: 'toutes-creatures', gelChance: 0.08 },
-    // Le Lien du Géant : le hurlement gagne un cran — 3 dégâts. La chance de
-    // gel ne bouge pas : c'est le souffle qui grandit, pas le froid.
-    lien: { ancre: 'geant-des-banquises', effet: { amount: 3 } },
-    text: 'Sorcellerie — 2 dégâts à chaque créature d’une rangée adverse au choix ; chacune a 8 % de chances d’être gelée. Avec Géant des banquises en jeu : 3 dégâts au lieu de 2.',
+    text: 'Sorcellerie — 2 dégâts à chaque créature d’une rangée adverse au choix ; chacune a 8 % de chances d’être gelée.',
     flavor: 'Le vent hurle si fort que la neige devient des lames.',
   },
   // ── Le lot du gel : magies rapides et sorcelleries du Serment ────────────
@@ -2626,10 +2520,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     instant: true,
     cibles: ['creature'],
     effet: { type: 'degats', amount: 2, cible: 'creature', gel: true },
-    // Le Lien du givre : la poigne serre un cran plus fort. Le gel, lui, ne
-    // s'achète pas au détail — il reste tel quel.
-    lien: { ancre: 'valkyrie-des-glaces', effet: { amount: 3 } },
-    text: 'Magie Rapide — Une créature adverse ciblée subit 2 dégâts et ne peut ni attaquer ni bloquer jusqu’à la fin de son prochain tour. Avec Valkyrie des glaces en jeu : 3 dégâts au lieu de 2.',
+    text: 'Magie Rapide — Une créature adverse ciblée subit 2 dégâts et ne peut ni attaquer ni bloquer jusqu’à la fin de son prochain tour.',
     flavor: 'Le froid tient l’acier plus fermement que la main.',
   },
   {
@@ -2786,10 +2677,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     rarity: 'rare',
     cibles: ['soi'],
     effet: { type: 'contresort', cible: 'sort', pioche: 1 },
-    // Le Lien du Serpent du monde : le contre est le même, la marée rend deux
-    // cartes au lieu d'une — le serpent remonte le courant dans l'autre sens.
-    lien: { ancre: 'jormungandr', effet: { pioche: 2 } },
-    text: 'Magie Rapide — Contre un sort annoncé par le sorcier, puis piochez une carte. Avec Jörmungandr en jeu : 2 cartes piochées au lieu d’une.',
+    text: 'Magie Rapide — Contre un sort annoncé par le sorcier, puis piochez une carte.',
     flavor: 'Le sorcier assis n’esquive pas le sort : il l’écoute revenir.',
   },
   // ── Renvoi en main (deck Marée des abysses) ────────────────────────────
@@ -2820,10 +2708,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     rarity: 'rare',
     cibles: ['creature'],
     effet: { type: 'retour-main', cible: 'creature', pioche: 1 },
-    // Le Lien du Léviathan : le petit frère de la grande marée. Le renvoi est
-    // le même, la carte qu'on en rapporte est une de plus.
-    lien: { ancre: 'leviathan', effet: { pioche: 2 } },
-    text: 'Sorcellerie — Renvoyez une créature adverse ciblée dans la main de son propriétaire, puis piochez une carte. Avec Léviathan en jeu : 2 cartes piochées au lieu d’une. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
+    text: 'Sorcellerie — Renvoyez une créature adverse ciblée dans la main de son propriétaire, puis piochez une carte. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
     flavor: 'Ce que la vague emporte, le courant vous le raconte à l’oreille.',
   },
   {
@@ -2957,7 +2842,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
       cible: 'allie',
       effet: { type: 'soin', amount: 2 },
     },
-    text: 'Arme — Le porteur gagne +0/+1 et récupère 2 PV au début de votre tour. Activé : soigne 2 PV à une créature alliée. Recharge pendant deux tours de son camp après utilisation.',
+    text: 'Arme — Le porteur gagne +0/+1 et récupère 2 PV au début de votre tour. Activé : soigne 2 PV à une créature alliée.',
     flavor: 'Tissée d’algues argentées et de rosée, elle referme les plaies.',
   },
   {
@@ -2967,7 +2852,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
     bonus: { atk: 0, def: 0 },
     activation: { nom: 'Coup de tonnerre', cible: 'tous',
       effet: { type: 'degats', cible: 'creature', amount: 3, degatsAdjacents: 1 } },
-    text: 'Arme — Inflige 3 dégâts à la créature ciblée et 1 dégât à chaque créature adjacente, alliée ou adverse. Recharge pendant deux tours de son camp après utilisation. En Conquête, les créatures de la même voie sont adjacentes.',
+    text: 'Arme — Inflige 3 dégâts à la créature ciblée et 1 dégât à chaque créature adjacente, alliée ou adverse. En Conquête, les créatures de la même voie sont adjacentes.',
     flavor: 'La foudre frappe une fois ; le tonnerre atteint tous les voisins.',
   },
   {
@@ -2981,8 +2866,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
     rarity: 'commune',
     bonus: { atk: 2, def: 1 },
     donne: { infiltration: true },
-    lien: { ancre: 'tin-hinan', bonus: { atk: 3, def: 1 } },
-    text: 'Arme (Mêlée) — Le porteur gagne +2/+1 et Infiltration. Avec Tin Hinan, mère des pistes en jeu : +3/+1 au lieu de +2/+1.',
+    text: 'Arme (Mêlée) — Le porteur gagne +2/+1 et Infiltration.',
     flavor: 'Une lame sinueuse pour les pistes qui ne pardonnent pas.',
   },
   {
@@ -3070,12 +2954,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
     bonus: { atk: 0, def: 2 },
     donne: { esquive: true, reductionDegatsDistance: 1 },
     arrivee: { type: 'soin-creatures', cible: 'creature-amie', amount: 1 },
-    // Le Lien de Bouchra : la cuirasse couvre un cran de plus (+0/+4), rien
-    // de plus — le texte ne dit que la différence. Le CUMUL d'Esquive
-    // (8 % de base + 8 % imprimés + 8 % de l’arme = 24 % sur la guerrière) est une règle générale du
-    // mot-clé, portée par la fiche de base et par `recalculerEsquive`.
-    lien: { ancre: 'bouchra-guerriere-des-cretes', bonus: { atk: 0, def: 4 } },
-    text: 'Arme (À distance) — Le porteur gagne +0/+2 et Esquive. Chaque coup d’une créature À distance lui inflige 1 dégât de moins. À l’arrivée : soigne son porteur de 1 PV. Avec Bouchra, guerrière des crêtes en jeu : +0/+4 au lieu de +0/+2.',
+    text: 'Arme (À distance) — Le porteur gagne +0/+2 et Esquive. Chaque coup d’une créature À distance lui inflige 1 dégât de moins. À l’arrivée : soigne son porteur de 1 PV.',
     flavor: 'Le sel tient mieux que le fer quand le fer chauffe.',
   },
   {
@@ -3130,12 +3009,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
     rarity: 'rare',
     bonus: { atk: 1, def: 1 },
     porteurBlesseSorcier: { type: 'pioche-defausse', pioche: 1, defausse: 1 },
-    lien: {
-      ancre: 'passeur-au-masque-de-chacal',
-      bonus: { atk: 2, def: 2 },
-      remplace: { porteurBlesseSorcier: { type: 'pioche-defausse', pioche: 1, defausse: 0 } },
-    },
-    text: 'Arme (Mêlée) — Le porteur gagne +1/+1. Ses blessures au sorcier font piocher puis défausser une carte. Avec Le Passeur au masque de chacal en jeu : +2/+2, sans défausse.',
+    text: 'Arme (Mêlée) — Le porteur gagne +1/+1. Ses blessures au sorcier font piocher puis défausser une carte.',
     flavor: 'Il ne rapporte pas ce qu’il a vu. Il rapporte ce qui manquait.',
   },
   {
@@ -3165,11 +3039,7 @@ const RPG_ARME_CARDS_ARCHIVES = [
     // Arme vivante (Batterskull) : jouable la main vide, elle fait naître le
     // chien de sable qui la portera (`rpgJouerArme` accepte `cibleId: null`).
     armeVivante: { jeton: 'chien-de-sable', nombre: 1 },
-    // Le Lien du Berger : sous Tarek, la lame ne grandit pas — elle couvre.
-    // Le porteur reçoit en plus la parade anti-sort du jeu (`lien.donne`),
-    // sans qu'un seul de ses chiffres imprints ne bouge.
-    lien: { ancre: 'tarek', donne: { bouclier: 1 } },
-    text: 'Arme (Mêlée) — Arme vivante : jouable sans cible, elle crée alors un Chien de sable 1/1 porteur. +2/+1. Avec TAREK en jeu : le porteur reçoit un bouclier.',
+    text: 'Arme (Mêlée) — Arme vivante : jouable sans cible, elle crée alors un Chien de sable 1/1 porteur. +2/+1.',
     flavor: 'Le désert n’attend pas qu’on lui trouve un bras.',
   },
   {
@@ -3307,7 +3177,6 @@ export const RPG_CREATURE_CARDS = RPG_CREATURE_CARDS_BASE.map((carte) => {
   return { ...carte, activation: {
     nom: sort.name, cible, effet, ...(sort.prixPv ? { prixPv: sort.prixPv } : {}),
     ...carte.activation, sortAssocie: sortId, transfertSort: true,
-    ...(sort.lien ? { lienSort: structuredClone(sort.lien), texteLienSort: sort.text.match(/Avec [^.]+\./u)?.[0] ?? '' } : {}),
   } };
 });
 

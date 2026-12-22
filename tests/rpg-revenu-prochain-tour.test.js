@@ -102,16 +102,16 @@ test('revenu de base constant même avec les anciens compteurs pairs ou impairs'
   }
 });
 
-for (const mode of ['Duel', 'Conquête']) test(`${mode} : la prime du Guetteur prévue à la dernière Heure s’ajoute à la Structure`, () => {
+for (const mode of ['Duel', 'Conquête']) test(`${mode} : le Guetteur ne donne plus de prime d’Heures`, () => {
   const d = partie(mode, 'joueur');
   const guetteur = poser(d, 'joueur', 'guetteur-du-beffroi');
   poser(d, 'joueur', 'echoppe-des-dinars', 1);
-  assert.equal(rpgProchainRevenuOr(d), 3, 'la sonnerie n’arrive pas encore au prochain tour');
+  assert.equal(guetteur.heures, null);
+  guetteur.heures = { restants: 1, effet: [{ type: 'gain-or', amount: 1 }] };
+  assert.equal(rpgProchainRevenuOr(d), 3, 'base + Structure, sans ancienne prime');
   verifierProchainTour(d, 'joueur');
-  assert.equal(guetteur.heures.restants, 1);
-  assert.equal(rpgProchainRevenuOr(d), 4, 'base + Structure + prime finale');
-  verifierProchainTour(d, 'joueur');
-  assert.equal(rpgProchainRevenuOr(d), 3, 'la prime ne se répète pas');
+  assert.equal(guetteur.heures, null);
+  assert.equal(rpgProchainRevenuOr(d), 3);
 });
 
 for (const mode of ['Duel', 'Conquête']) test(`${mode} : le total cumule un Site éveillé et une Structure, sans compter l’adversaire`, () => {

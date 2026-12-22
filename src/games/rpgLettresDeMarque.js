@@ -113,7 +113,7 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
         abordage: 3, activation: { nom: 'Entaille spatio-temporelle', cible: 'emplacement-vide',
           effet: { type: 'teleportation-frappe' } }, effetEvolution: { type: 'abordage-automatique', seuil: 3 } },
     ] },
-    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. N1 : Mousse 1/2. N2 : Matelot 2/3. N3 : Capitaine 4/3, Abordage 3 automatique au passage de niveau, une seule fois, si sa cale est libre. N1/N2 — Solde : gagnez 1 or ; après utilisation, se recharge pendant deux tours de son camp. N3 — Entaille spatio-temporelle : choisissez un emplacement vide légal de votre camp ; s’y téléporte puis inflige son ATQ à la première créature, Structure ou Site légendaire adverse dans sa colonne, même non éveillé, sans riposte de combat. Sans cible dans la colonne, se téléporte seulement. Recharge pendant deux tours de son camp, indépendamment de Solde.',
+    text: 'Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. N1 : Mousse 1/2. N2 : Matelot 2/3. N3 : Capitaine 4/3, Abordage 3 automatique au passage de niveau, une seule fois, si sa cale est libre. N1/N2 — Solde : gagnez 1 or. N3 — Entaille spatio-temporelle : choisissez un emplacement vide légal de votre camp ; s’y téléporte puis inflige son ATQ à la première créature, Structure ou Site légendaire adverse dans sa colonne, même non éveillé, sans riposte de combat. Sans cible dans la colonne, se téléporte seulement.',
     flavor: 'Il ne sait pas encore signer. Il sait déjà hisser.',
   }),
   carte({
@@ -214,7 +214,7 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
     declenchePrise: 1,
     activation: { nom: 'Vendre une prise', cible: 'aucune', effet: { type: 'gain-or', amount: 1 } },
     typeLine: 'Créature — Humain · Négociant',
-    text: 'Chaque fois qu’une créature est prise en cale, piochez une carte. Activation : gagnez une pièce d’or. Recharge pendant deux tours de son camp après utilisation.',
+    text: 'Chaque fois qu’une créature est prise en cale, piochez une carte. Activation : gagnez une pièce d’or.',
     flavor: 'Il ne vend pas les captifs. Il vend la signature qui les rend.',
   }),
   carte({
@@ -389,11 +389,7 @@ export const RPG_LETTRES_DE_MARQUE_MAGIES = [
     // Le sceau n'arme que la SEULE prochaine créature jouée (le même drapeau
     // que le Pilote), puis le greffier pioche une carte.
     effet: { type: 'prochaine-arrivee-abordage', pioche: 1 },
-    // Le Lien du Chasseur : sa lettre ouvre un coût de plus. La prochaine
-    // créature accoste avec un seuil au **coût plein** (au lieu de coût − 1),
-    // donc elle prend des proies qu'aucune autre lettre ne couvre.
-    lien: { ancre: 'le-chasseur-d-ocracoke', effet: { seuilPlein: true } },
-    text: 'La prochaine créature que vous jouez ce tour a Abordage — au seuil de son coût moins un. Piochez une carte. Avec Le Chasseur d’Ocracoke en jeu : au seuil de son coût plein, au lieu du coût moins un.',
+    text: 'La prochaine créature que vous jouez ce tour a Abordage — au seuil de son coût moins un. Piochez une carte.',
     flavor: 'Le sceau de la Chambre change un pillard en officier — le temps d’un assaut.',
   }),
   carte({
@@ -407,10 +403,7 @@ export const RPG_LETTRES_DE_MARQUE_MAGIES = [
     typeLine: 'Magie Rapide — Eau',
     cibles: ['creature'],
     effet: { type: 'debuff', atk: -1, def: -2, tours: 1 },
-    // Le Lien du Kraken : la marée monte d'un cran — -2/-3 au lieu de -1/-2,
-    // jusqu'à la fin du tour comme l'imprimé.
-    lien: { ancre: 'kraken', effet: { atk: -2, def: -3 } },
-    text: 'La créature adverse ciblée gagne -1/-2 jusqu’à la fin du tour. Avec Le Kraken en jeu : -2/-3 au lieu de -1/-2.',
+    text: 'La créature adverse ciblée gagne -1/-2 jusqu’à la fin du tour.',
     flavor: 'Le pilote connaît le sable sous la vague ; la vague, elle, ne prévient pas.',
   }),
   carte({
@@ -423,10 +416,7 @@ export const RPG_LETTRES_DE_MARQUE_MAGIES = [
     typeLine: 'Sorcellerie — Carte marine · Eau',
     cibles: ['soi'],
     effet: { type: 'pioche-defausse', pioche: 2, defausse: 1 },
-    // Le Lien du Serpent : la carte marine porte un cran plus loin — trois
-    // cartes piochées, une défaussée. Ce qu'on jette ne change pas.
-    lien: { ancre: 'bakunawa', effet: { pioche: 3 } },
-    text: 'Piochez deux cartes, puis défaussez une carte. Avec Bakunawa en jeu : 3 cartes piochées au lieu de 2.',
+    text: 'Piochez deux cartes, puis défaussez une carte.',
     flavor: 'Les routes de la mer se copient à la main, jamais à l’imprimé.',
   }),
   carte({
@@ -441,11 +431,7 @@ export const RPG_LETTRES_DE_MARQUE_MAGIES = [
     typeLine: 'Sorcellerie — Assaut · Sable + Eau',
     cibles: ['soi'],
     effet: { type: 'buff', atk: 2, def: 2, overkill: true, caleOccupeeSeulement: true, cible: 'toutes-alliees', tours: 1 },
-    // Le Lien de la Barbe-Rousse : les cales pleines débordent. L'assaut
-    // mord un cran plus fort (+3/+2) — la défense ne bouge pas, un assaut
-    // ne tient pas, il frappe.
-    lien: { ancre: 'la-barbe-rousse', effet: { atk: 3, def: 2 } },
-    text: 'Jusqu’à la fin du tour, chacune de vos créatures qui détient une créature en sa cale gagne +2/+2 et Overkill. Avec La Barbe-Rousse, amiral des deux mers, en jeu : +3/+2 au lieu de +2/+2.',
+    text: 'Jusqu’à la fin du tour, chacune de vos créatures qui détient une créature en sa cale gagne +2/+2 et Overkill.',
     flavor: 'Ce jour-là, tout le quai monta à l’assaut — jusqu’aux lapins de la cale.',
   }),
 ];

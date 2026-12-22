@@ -211,7 +211,10 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
       if (effet.dessus) return 'Parmi les trois cartes du dessus du deck, invoquez spécialement une créature Eau de coût 3 ou moins choisie ; placez les autres dessous, dans l’ordre.';
       if (effet.ephemere) return 'Invoquez spécialement une créature Braise de coût 3 choisie dans votre main ; détruisez-la à la fin du tour.';
       return 'Invoquez spécialement une créature de coût 5 choisie dans votre main.';
+    case 'poison':
+      return `Empoisonne toutes les créatures adverses : elles perdent ${effet.degats} PV au début de chacun de leurs ${effet.tours} prochains tours. Une nouvelle application renouvelle la durée.`;
     case 'reanimation':
+      if (effet.mortesCeTour) return `Réanimez toutes vos créatures de coût ${effet.coutMax} ou moins mortes pendant ce tour, selon les places disponibles.`;
       if (effet.typeImprime === 'Djinn') return `Invoquez spécialement un Djinn de coût ${effet.coutMax} ou moins choisi dans votre cimetière.`;
       if (Number.isFinite(effet.coutMax) && !effet.sansAscension) return `Réanimez une créature de coût ${effet.coutMax} ou moins choisie dans votre cimetière.`;
       return effet.sansAscension ? 'Réanimez une créature Ténèbres non-Ascension de coût 3 ou moins choisie dans votre cimetière.' : 'Réanimez une créature choisie dans votre cimetière.';
@@ -237,7 +240,7 @@ export function texteEffetActivation(effet = {}, { moba = false } = {}) {
     case 'equiper-cimetiere':
       return 'Équipez une créature alliée ciblée avec une arme choisie dans votre cimetière.';
     case 'destruction-site-legendaire':
-      return 'Détruisez un Site légendaire adverse ciblé, même avant son éveil, à partir de votre prochain tour et à la place de l’attaque. Recharge pendant deux tours de son camp.';
+      return 'Détruisez un Site légendaire adverse ciblé, même avant son éveil, à partir de votre prochain tour et à la place de l’attaque.';
     case 'destruction-arme': {
       const portee = effet.zoneAttaque
         ? (moba ? ' dans la même colonne physique' : ' dans sa zone d’attaque')
@@ -272,17 +275,17 @@ function texteActivationBase(carte) {
   const rangee = symetrique ? 'd’une rangée au choix, alliée ou adverse'
     : carte.presentationCombatMoba ? 'de la rangée adverse' : 'd’une rangée adverse au choix';
   const carre = carte.presentationCombatMoba && activation.transfertSort ? 'quatre cases voisines d’un même camp' : 'un carré';
-  if (effet?.type === 'teleportation-frappe') return `${nom}Choisissez un emplacement vide légal de votre camp. S’y téléporte, puis inflige son ATQ à la première créature, Structure ou Site légendaire adverse de sa colonne, même non éveillé, sans riposte de combat. Sans cible, se téléporte seulement. Recharge pendant deux tours de son camp, indépendamment de Solde.`;
-  if (effet?.type === 'exil' && Number.isFinite(effet.coutMin)) return `${nom}Exilez une créature adverse de coût ${effet.coutMin} ou plus${effet.colonneSource ? ' dans sa colonne' : ''}. Recharge pendant deux tours de son camp.`;
-  if (activation.defenseFinale && effet?.zoneAttaqueSource) return `${nom}Passe à ${activation.defenseFinale} DEF (actuelle et maximale), perd son Bouclier, puis ${texteEffetActivation(effet).replace(/^Inflige/, 'inflige')} Recharge pendant deux tours de son camp. Conserve Défenseur.`;
-  if (effet?.zoneAttaqueSource) return `${nom}${texteEffetActivation(effet, { moba: carte.presentationCombatMoba })} Recharge pendant deux tours de son camp.`;
+  if (effet?.type === 'teleportation-frappe') return `${nom}Choisissez un emplacement vide légal de votre camp. S’y téléporte, puis inflige son ATQ à la première créature, Structure ou Site légendaire adverse de sa colonne, même non éveillé, sans riposte de combat. Sans cible, se téléporte seulement.`;
+  if (effet?.type === 'exil' && Number.isFinite(effet.coutMin)) return `${nom}Exilez une créature adverse de coût ${effet.coutMin} ou plus${effet.colonneSource ? ' dans sa colonne' : ''}.`;
+  if (activation.defenseFinale && effet?.zoneAttaqueSource) return `${nom}Passe à ${activation.defenseFinale} DEF (actuelle et maximale), perd son Bouclier, puis ${texteEffetActivation(effet).replace(/^Inflige/, 'inflige')} Conserve Défenseur.`;
+  if (effet?.zoneAttaqueSource) return `${nom}${texteEffetActivation(effet, { moba: carte.presentationCombatMoba })}`;
   if (activation.sacrificeSoi && effet?.type === 'degats' && effet.cible === 'toutes-creatures' && !effet.inclutAllies) return `${nom}Se sacrifie, puis inflige ${effet.amount} ${degats(effet.amount)} à toutes les créatures adverses.`;
-  if (activation.reponseAttaque && effet.type === 'redirection-attaque') return `${nom}Réponse — Lorsqu’une créature adverse À distance attaque une autre de vos créatures : redirigez l’attaque sur cette créature. Elle gagne +0/+${effet.def} avant le combat, jusqu’à la fin du tour. Recharge pendant deux tours de son camp.`;
-  if (activation.reponseAttaque) return `${nom}Réponse à la déclaration d’une attaque adverse : inflige ${effet.amount} dégâts à une créature adverse ciblée en jeu, sans limite de portée. Recharge pendant deux tours de son camp.`;
+  if (activation.reponseAttaque && effet.type === 'redirection-attaque') return `${nom}Réponse — Lorsqu’une créature adverse À distance attaque une autre de vos créatures : redirigez l’attaque sur cette créature. Elle gagne +0/+${effet.def} avant le combat, jusqu’à la fin du tour.`;
+  if (activation.reponseAttaque) return `${nom}Réponse à la déclaration d’une attaque adverse : inflige ${effet.amount} dégâts à une créature adverse ciblée en jeu, sans limite de portée.`;
   if (carte.kind === 'arme' && activation.cible && effet?.type === 'degats') {
     const cible = activation.cible === 'ennemi' ? 'une créature adverse ciblée' : 'une créature ciblée';
     const voisins = effet.degatsAdjacents ? ` et ${effet.degatsAdjacents} dégât à chaque créature adjacente, alliée ou adverse` : '';
-    return `${nom}${prix}inflige ${effet.amount} ${degats(effet.amount)} à ${cible}${voisins}. Recharge pendant deux tours de son camp.`;
+    return `${nom}${prix}inflige ${effet.amount} ${degats(effet.amount)} à ${cible}${voisins}.`;
   }
   if (effet?.type === 'contresort') {
     const quoi = effet.cible === 'sort-ou-effet-creature' ? 'un sort ou un effet de créature adverse qui cible spécifiquement cette créature (hors effets de zone)' : effet.cible === 'sort-ou-activation' ? 'un sort ou un effet activé adverse annoncé' : effet.cible === 'creature' ? 'une créature adverse annoncée' : effet.cible === 'sort' ? 'un sort adverse annoncé' : effet.cible === 'effet-creature' ? 'un effet d’arrivée, de mort ou activé adverse annoncé' : 'une carte adverse annoncée';
@@ -315,13 +318,9 @@ function texteActivationBase(carte) {
   return `${nom}${prix}${sacrifice}${blessure}${blessure || sacrifice ? description.charAt(0).toLocaleLowerCase('fr') + description.slice(1) : description}`;
 }
 
-/** Toutes les capacités suivent la même cadence, même si leur texte propre
- * décrit un coût, une réponse ou une évolution particulière. */
+/** La cadence commune reste dans l’aide, pas dans le texte de chaque carte. */
 export function texteActivation(carte) {
-  const base = texteActivationBase(carte);
-  const texte = base && carte?.activation?.texteLienSort ? `${base} ${carte.activation.texteLienSort}` : base;
-  if (!texte || /Recharge pendant deux tours de son camp(?:, indépendamment de Solde)?\./u.test(texte)) return texte;
-  return `${texte} Recharge pendant deux tours de son camp.`;
+  return texteActivationBase(carte);
 }
 
 /** La preview annonce TOUS les résultats de l’effet (dégâts ET gel, soin,

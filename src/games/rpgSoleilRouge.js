@@ -164,15 +164,14 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
     id: 'oni-de-la-fournaise', name: 'Oni de la fournaise', honneur: 0,
     cost: 5, atk: 4, def: 5, rarity: 'mythique',
     typeLine: 'Créature — Yōkai · Oni',
-    arrivee: { type: 'degats', amount: 3, cible: 'creature', nombre: 2 },
     fauchage: true,
-    text: 'Fauchage. Quand l’Oni de la fournaise arrive : il inflige 3 dégâts à deux créatures ciblées (ou 3 dégâts à une seule s’il n’y en a qu’une).',
+    text: 'Fauchage.',
     flavor: 'Même tombée, sa massue fait trembler la forge.',
   }),
   carte({
     id: 'kagutsuchi-flamme-originelle', distance: true, name: 'Kagutsuchi, Flamme originelle', honneur: 0,
     // Le Grand Hiver : colonne des deux camps, source comprise.
-    activation: { nom: 'Le Grand Hiver', cible: 'aucune', sortAssocie: 'grand-hiver', effet: { type: 'degats', amount: 2, cible: 'toutes-autres', peutCritique: true } },
+    activation: { nom: 'Le Grand Hiver', cible: 'aucune', sortAssocie: 'grand-hiver', effet: { type: 'degats', amount: 3, cible: 'toutes-autres', peutCritique: true } },
     cost: 6, atk: 2, def: 6, rarity: 'mythique',
     // Son prix accepte aussi un sort de la main remis dans le deck.
     retourDeck: { types: ['creature', 'magie'] },
@@ -251,11 +250,7 @@ export const RPG_SOLEIL_ROUGE_ARMES = [
     porteeArme: 'distance',
     typeLine: 'Arme — Lame de braise et de sable',
     bonus: { atk: 1, def: 0 }, donne: { coupRapide: true, coupCritique: 0.08 },
-    // Arme à distance : seul un porteur à distance peut la tenir. Le Lien du
-    // deuxième sabre veille — tant que le Cavalier des deux sabres est en jeu,
-    // la lame mord une fois de plus. Attaque ciblée et coup critique intacts.
-    lien: { ancre: 'cavalier-des-deux-sabres', bonus: { atk: 2, def: 0 } },
-    text: 'Arme (À distance) — +1/+0, Attaque ciblée, Coup critique (8 %). Avec Cavalier des deux sabres en jeu : +2/+0.',
+    text: 'Arme (À distance) — +1/+0, Attaque ciblée, Coup critique (8 %).',
     flavor: 'Une moitié mord ; l’autre choisit où.',
   }),
 ];
@@ -268,10 +263,7 @@ export const RPG_SOLEIL_ROUGE_MAGIES = [
     typeLine: 'Magie Rapide — Technique · Braise',
     cibles: ['creature'],
     effet: { type: 'degats', amount: 2, cible: 'creature' },
-    // Le Lien du Pourfendeur : la frappe gagne le cran qui manquait, celui qui
-    // finit le duel — 3 au lieu de 2, pour 1 mana.
-    lien: { ancre: 'tojiro-le-pourfendeur', effet: { amount: 3 } },
-    text: 'Magie Rapide — Inflige 2 dégâts à une créature ciblée. Avec Tojiro, le pourfendeur, en jeu : 3 dégâts au lieu de 2.',
+    text: 'Magie Rapide — Inflige 2 dégâts à une créature ciblée.',
     flavor: 'Le fourreau n’a pas fini de résonner que le duel est terminé.',
   }),
   carte({
@@ -280,10 +272,7 @@ export const RPG_SOLEIL_ROUGE_MAGIES = [
     typeLine: 'Sorcellerie — Feu follet · Braise',
     cibles: ['creature', 'creature'],
     effet: { type: 'degats', amount: 4, cible: 'creature', choixDegats: true },
-    // Le Lien de la fournaise : l'Oni frappe deux fois, et les deux feux
-    // montent d'un cran — 5 sur une cible, 3 sur chacune des deux.
-    lien: { ancre: 'oni-de-la-fournaise', effet: { amount: 5, secondAmount: 3 } },
-    text: 'Sorcellerie — Infligez 4 dégâts à une créature ou 2 dégâts à chacune de deux créatures ciblées. Avec Oni de la fournaise en jeu : 5 dégâts, ou 3 sur chacune des deux.',
+    text: 'Sorcellerie — Infligez 4 dégâts à une créature ou 2 dégâts à chacune de deux créatures ciblées.',
     flavor: 'Ne suivez pas les lumières entre les cèdres : elles connaissent déjà votre chemin.',
   }),
   carte({
@@ -292,8 +281,7 @@ export const RPG_SOLEIL_ROUGE_MAGIES = [
     typeLine: 'Sorcellerie — Serment · Braise',
     cibles: ['soi'],
     effet: { type: 'buff', atk: 2, def: 1, coupCritique: 0.08, tours: 1 },
-    lien: { ancre: 'daimyo-du-soleil-rouge', effet: { atk: 3, def: 1 } },
-    text: 'Vos créatures gagnent +2/+1 et Coup critique (8 % de chances de doubler les dégâts en combat) jusqu’à la fin du tour. Les chances de Coup critique se cumulent avec celles déjà possédées. Avec Daimyō du Soleil rouge en jeu : +3/+1 au lieu de +2/+1.',
+    text: 'Vos créatures gagnent +2/+1 et Coup critique (8 % de chances de doubler les dégâts en combat) jusqu’à la fin du tour. Les chances de Coup critique se cumulent avec celles déjà possédées.',
     flavor: 'Ce n’est pas l’acier qui prête serment, mais la main qui le reçoit.',
   }),
 ];

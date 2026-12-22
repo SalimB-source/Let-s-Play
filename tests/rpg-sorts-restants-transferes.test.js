@@ -9,7 +9,7 @@ import { RPG_DECKS_THEMATIQUES } from '../src/games/rpgDecksThematiques.js';
 import { cardArt } from '../src/games/rpgCardArt.js';
 import { normaliserDeckMaison, reparerDeckHorsStock } from '../src/games/rpgDeckBuilder.js';
 import { normaliserCollection, collectionJoueur, acquisVide, figerAcquisitions } from '../src/games/rpgCollection.js';
-import { rpgActiverCapacite, rpgCiblesActivationLegales, rpgPeutActiverCapacite } from '../src/games/rpgDuel.js';
+import { rpgBlesserCreature, rpgActiverCapacite, rpgCiblesActivationLegales, rpgPeutActiverCapacite } from '../src/games/rpgDuel.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { rpgMobaChoixActivation, rpgMobaActiverCapacite, rpgMobaValiderDeck } from '../src/games/rpgMobaLocal.js';
 import { carteAuVivier } from '../src/games/rpgBoosters.js';
@@ -32,9 +32,13 @@ test('aucun sort jouable ; les 42 fiches, associations et illustrations restent 
     assert.equal(carteAuVivier(id),false); assert.equal(prixCarteDirecte(id),null);
     assert.equal(MOBA_CARTES_AUTORISEES.includes(id),false);
     const c=cardById(porteur); assert.equal(c.activation.sortAssocie,id); assert.ok(texteActivation(c));
-    if(id === 'grand-hiver') assert.equal(c.activation.effet.amount,2, 'Kagutsuchi conserve son effet renforcé');
+    if(id === 'grand-hiver') assert.equal(c.activation.effet.amount,3, 'Kagutsuchi conserve son effet renforcé');
+    else if(id === 'rapport-du-greffier') assert.deepEqual(c.activation.effet,{type:'pioche',amount:1}, 'Guetteur rééquilibré : une carte');
+    else if (id === 'effacement-des-faibles') assert.equal(c.activation.effet.type,'poison');
+    else if (id === 'les-feuillets') assert.deepEqual(c.activation.effet,{type:'reanimation',coutMax:2,mortesCeTour:true,toutes:true,automatique:true});
+    else if (id === 'la-grande-pesee') assert.deepEqual(c.activation.effet,{type:'reanimation'});
     else assert.deepEqual(c.activation.effet,magieById(id).effet, `${id} : effet, durées et valeurs d’origine`);
-    assert.equal(c.activation.prixPv ?? 0,magieById(id).prixPv ?? 0);
+    assert.equal(c.activation.prixPv ?? 0,id === 'la-grande-pesee' ? 0 : magieById(id).prixPv ?? 0);
     const path=cardArt(id).split('?')[0].replace(/^\//,'');
     assert.ok(existsSync(new URL(`../public/${path}`,import.meta.url)), `${id} : illustration conservée`);
   }
@@ -59,7 +63,11 @@ test('anciens decks et acquisitions conservés, aucune migration silencieuse', (
 });
 for(const mode of ['classique','pvp','moba'])for(const side of ['joueur','sorcier'])for(const [sort,id]of Object.entries(RPG_ASSOCIATIONS_SORTS)){
   test(`${mode} ${side} : ${sort} porté par ${id}`,()=>{
-    const {d,source}=partieTransfert(mode,side,id);
+    const {d,source,allie}=partieTransfert(mode,side,id);
+    if (id === 'maitre-des-hieroglyphes') {
+      rpgBlesserCreature(d,side,allie.id,100);
+      if (d.moba) mobaRetirer(d.moba,side,allie.id);
+    }
     const a=cardById(id).activation;
     assert.ok(rpgPeutActiverCapacite(d,side,source.id),JSON.stringify({sort,act:a,deck:d[side].deck}));
     const cibles=rpgCiblesActivationLegales(d,side,source.id)??[];

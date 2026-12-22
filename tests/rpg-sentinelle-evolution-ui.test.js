@@ -10,23 +10,24 @@ test('Sentinelle : illustrations et niveaux corrects sur les fiches et plateaux 
   try {
     const { TableCard, HoverCardPreview } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
     const { cardById } = await vite.ssrLoadModule('/src/games/rpgCards.js');
+    const { cardArt } = await vite.ssrLoadModule('/src/games/rpgCardArt.js');
     const carte = cardById('sentinelle-des-sables');
     for (const niveauEvolution of [1, 2, 3]) {
       const entite = { id: 'sentinelle-des-sables-test', carteId: 'sentinelle-des-sables', name: 'Sentinelle des sables', niveauEvolution,
-        atk: niveauEvolution + 2, pv: niveauEvolution + 1, pvMax: niveauEvolution + 1, ready: true, contreAttaque: niveauEvolution>=2 };
+        atk: niveauEvolution + 2, pv: carte.evolution.niveaux[niveauEvolution - 1].def, pvMax: carte.evolution.niveaux[niveauEvolution - 1].def, ready: true, contreAttaque: niveauEvolution>=2 };
       const art = niveauEvolution === 1 ? 'sentinelle-des-sables' : `sentinelle-des-sables-niveau-${niveauEvolution}`;
       for (const cote of ['joueur', 'ennemi']) for (const moba of [null, { className: 'moba__slot' }]) {
         const dom = new JSDOM(renderToStaticMarkup(React.createElement(TableCard, { entite, cote, moba })));
         try {
           assert.match(dom.window.document.querySelector('.rpg-card').getAttribute('aria-label'),
             new RegExp(`attaque ${entite.atk}, défense ${entite.pv}`));
-          assert.ok([...dom.window.document.images].some(img => img.src.includes(`/cards/${art}.jpg`)));
+          assert.ok([...dom.window.document.images].some(img => img.src === cardArt(art)));
           assert.match(dom.window.document.body.textContent, new RegExp(`Niv\\. ${niveauEvolution}`));
         } finally { dom.window.close(); }
       }
       const dom = new JSDOM(renderToStaticMarkup(React.createElement(HoverCardPreview, { carte, entite, variante: 'catalogue' })));
       try {
-        assert.ok([...dom.window.document.images].some(img => img.src.includes(`/cards/${art}.jpg`)));
+        assert.ok([...dom.window.document.images].some(img => img.src === cardArt(art)));
         assert.match(dom.window.document.body.textContent, /Défi des sables/);
         const activation=dom.window.document.querySelector('.rpg-hover-card-preview__activation');
         assert.equal(Boolean(activation),niveauEvolution===3);

@@ -32,13 +32,14 @@ export function rpgProchainRevenuSiteOr(entite) {
   return prochain % (config.intervalleOr ?? 1) === 0 ? config.orParTour : 0;
 }
 
-/** Prime d’Heures déjà programmée pour le prochain tour (ex. Guetteur).
- * Comme le moteur, les anciennes sauvegardes du Guetteur lisent sa fiche. */
+/** Prime d’Heures déjà programmée pour le prochain tour.
+ * Les anciens compteurs du Guetteur sont sans effet, comme dans le moteur. */
 function prochainGainHeuresOr(entite) {
   if (entite.pv <= 0 || !entite.heures || entite.heures.restants > 1) return 0;
   const carte = duelCardById(entite.carteId);
   if (carte?.kind === 'site') return 0;
-  const final = carte?.id === 'guetteur-du-beffroi' ? carte.arrivee.effetFinal : entite.heures.effet;
+  if (carte?.id === 'guetteur-du-beffroi') return 0;
+  const final = entite.heures.effet;
   const effets = Array.isArray(final) ? final : (final ? [final] : []);
   return effets.reduce((total, effet) => total + (effet.type === 'gain-or'
     ? Math.max(0, Math.floor(Number(effet.amount) || 0)) : 0), 0);

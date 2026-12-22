@@ -1,4 +1,4 @@
-import { cardById, cardColors, cardHasPrintedType, effetLie, lienSatisfait } from './rpgCards.js';
+import { cardById, cardColors, cardHasPrintedType } from './rpgCards.js';
 import { mobaVoie, mobaVieMaxPourCamp } from './rpgMoba.js';
 import { entiteDansZoneMoba } from './rpgMobaZones.js';
 import { candidatsRenfortChoisi, planRenfortAscension } from './rpgRenforts.js';
@@ -7,8 +7,7 @@ import { candidatsRenfortChoisi, planRenfortAscension } from './rpgRenforts.js';
  * l'ordre du deck adverse et ne change pas le duel pendant le choix. */
 export function scoreTransfertMobaIA(duel, side, source, activation, choix, valeur, protegee) {
   const adv = side === 'joueur' ? 'sorcier' : 'joueur';
-  const effet = effetLie({ effet: activation.effet, lien: activation.lienSort },
-    lienSatisfait({ lien: activation.lienSort }, duel[side].creatures));
+  const effet = activation.effet;
   const cible = [...duel[side].creatures, ...duel[adv].creatures].find(e => e.id === choix.cibleId);
   const amount = Number(effet.amount) || 0;
   const signe = e => duel[side].creatures.includes(e) ? -1 : 1;
@@ -30,6 +29,7 @@ export function scoreTransfertMobaIA(duel, side, source, activation, choix, vale
         .reduce((s, e) => s + signe(e) * (impact(e, amount) + (effet.gel ? 1.5 : 0)), 0);
       break;
     }
+    case 'poison': score = creatures.filter(e => signe(e) > 0 && !(e.poison?.toursRestants > 0)).reduce((s, e) => s + Math.min(e.pv, effet.degats * effet.tours), 0); break;
     case 'destruction-totale': score = creatures.reduce((s,e) => s + signe(e) * valeur(e), 0); break;
     case 'destruction-coutmax': score = creatures.reduce((s,e) => s + signe(e) * (cardById(e.carteId).cost <= effet.coutMax ? valeur(e) : effet.gel ? 1.5 : 0), 0); break;
     case 'destruction-cible': case 'debuff':
