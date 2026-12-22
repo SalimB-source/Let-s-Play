@@ -6,6 +6,7 @@ import { useLocalizedListings } from '../news/localized/useLocalizedArticle.js';
 import PartnersSection from '../components/PartnersSection';
 import HomeAlbumPlaylist from '../components/HomeAlbumPlaylist';
 import { youTubeEmbedUrl } from '../lib/videoPlayback';
+import NewsCard from '../components/NewsCard';
 import VideoThumb from '../components/VideoThumb';
 import { confirmedLiveVideoId, scrollToHomeLive } from '../lib/homeLive';
 import '../home-live.css';
@@ -25,10 +26,10 @@ const CLOCK_OFFSET = clockOffset();
 
 
 const reels = [
-  { id: '91eqLm2Hy9k', label: 'REEL 01' },
-  { id: 's4pqYSfL8oU', label: 'REEL 02' },
-  { id: '7sxxWC4zruM', label: 'REEL 03' },
-  { id: 'fscuzWcw-PA', label: 'REEL 04' },
+  { id: '91eqLm2Hy9k', labels: { fr: 'Saros · le test sur PS5', en: 'Saros · PS5 review', ar: 'Saros · مراجعة PS5' } },
+  { id: 's4pqYSfL8oU', labels: { fr: 'Neon Abyss · partie 3', en: 'Neon Abyss · part 3', ar: 'Neon Abyss · الجزء 3' } },
+  { id: '7sxxWC4zruM', labels: { fr: 'Slimane Yefsah · la suite de l’interview', en: 'Slimane Yefsah · the interview continues', ar: 'Slimane Yefsah · تتمة المقابلة' } },
+  { id: 'fscuzWcw-PA', labels: { fr: 'Tomb Raider: Legacy of Atlantis', en: 'Tomb Raider: Legacy of Atlantis', ar: 'Tomb Raider: Legacy of Atlantis' } },
 ];
 
 // Épisodes à la une — 3 colonnes, copy courte + texte descriptif.
@@ -88,6 +89,9 @@ const featuredStory = dailyNewsListing.find(
   (story) => story.to === '/news/cinema/dune-part-three-sortie-internationale-16-decembre',
 ) || dailyNewsListing.find((story) => !story.to.startsWith('/news/cinema/') && !story.to.startsWith('/news/tech/'));
 
+// Les autres sujets de l’édition, en cartes sous la une.
+const moreStories = dailyNewsListing.filter((story) => story.to !== featuredStory.to).slice(0, 6);
+
 export default function Home() {
   const { t, lang } = useLanguage();
   const [liveVideoId, setLiveVideoId] = useState(null);
@@ -96,8 +100,16 @@ export default function Home() {
   // Diaporama du héros : un visuel toutes les 3 s, en boucle. `prefers-reduced-
   // motion` fige le premier visuel (voir l'effet plus bas).
   const [activeHeroSlide, setActiveHeroSlide] = useState(0);
+  // Seuls le visuel affiché et le suivant sont téléchargés, puis gardés.
+  const [heroSlidesReady, setHeroSlidesReady] = useState(1);
+  useEffect(() => {
+    const timer = setTimeout(() => setHeroSlidesReady((count) => Math.max(count, activeHeroSlide + 2)), 800);
+    return () => clearTimeout(timer);
+  }, [activeHeroSlide]);
   // La une suit la langue de lecture comme les autres cartes (src/news/localized/).
   const [localizedFeatured] = useLocalizedListings([featuredStory], lang);
+  const localizedReels = reels.map((reel) => ({ ...reel, label: reel.labels[lang] || reel.labels.fr }));
+  const localizedStories = useLocalizedListings(moreStories, lang);
   const featuredNews = {
     ...(localizedFeatured || featuredStory),
     video: featuredTrailer?.id,
@@ -137,10 +149,10 @@ export default function Home() {
   // (vignette + nom + date). La liste complète vit sur /calendrier.
   const today = new Date(Date.now() + CLOCK_OFFSET);
   const exploreCopy = {
-    fr: { label: 'Explorer la page', news: 'Actu à la une', episodes: 'Épisodes', quiz: 'Quiz du jour', reels: 'Reels', live: 'Direct' },
-    en: { label: 'Explore this page', news: 'Top story', episodes: 'Episodes', quiz: 'Daily quiz', reels: 'Reels', live: 'Live' },
-    ar: { label: 'استكشف الصفحة', news: 'أبرز الأخبار', episodes: 'الحلقات', quiz: 'اختبار اليوم', reels: 'ريلز', live: 'مباشر' },
-  }[lang] || { label: 'Explore this page', news: 'Top story', episodes: 'Episodes', quiz: 'Daily quiz', reels: 'Reels', live: 'Live' };
+    fr: { label: 'Explorer la page', episodes: 'Épisodes', quiz: 'Quiz du jour', reels: 'Reels', live: 'Direct' },
+    en: { label: 'Explore this page', episodes: 'Episodes', quiz: 'Daily quiz', reels: 'Reels', live: 'Live' },
+    ar: { label: 'استكشف الصفحة', episodes: 'الحلقات', quiz: 'اختبار اليوم', reels: 'ريلز', live: 'مباشر' },
+  }[lang] || { label: 'Explore this page', episodes: 'Episodes', quiz: 'Daily quiz', reels: 'Reels', live: 'Live' };
   // Le bandeau « quizz du jour » envoie directement à la partie du jour —
   // sauf si ce quizz est TERMINÉ (ses trois niveaux faits) : il est verrouillé
   // comme partout ailleurs, et le bouton mène à la grille des quizz.
@@ -183,21 +195,21 @@ export default function Home() {
   // Head générique pour la section épisodes — même structure que featured-dossiers de Reviews
   const headMap = {
     fr: {
-      eyebrow: 'Épisodes à la une',
+      label: 'VIDÉOS',
       h2a: 'LES ÉPISODES',
       h2b: 'À LA UNE.',
       seeAll: 'Voir tous les épisodes',
       label2: 'ALGÉRIE TÉLÉCOM · OOREDOO · DJEZZY',
     },
     en: {
-      eyebrow: 'Featured episodes',
+      label: 'VIDEOS',
       h2a: 'FEATURED',
       h2b: 'EPISODES.',
       seeAll: 'See all episodes',
       label2: 'ALGERIA TELECOM · OOREDOO · DJEZZY',
     },
     ar: {
-      eyebrow: 'الحلقات المميزة',
+      label: 'فيديو',
       h2a: 'الحلقات',
       h2b: 'المميزة.',
       seeAll: 'شاهد جميع الحلقات',
@@ -209,9 +221,8 @@ export default function Home() {
   // Head de la section « actu à la une » — même structure que la section épisodes.
   const newsHeadMap = {
     fr: {
-      label1: 'ACTU À LA UNE',
+      label: 'ACTUALITÉS',
       label2: `${editionDate} · ${featuredNews.badge}`,
-      eyebrow: 'Actu à la une',
       h2a: 'L’ACTU',
       h2b: 'À LA UNE.',
       today: 'Actu du jour',
@@ -220,9 +231,8 @@ export default function Home() {
       seeAll: 'Voir toutes les actus',
     },
     en: {
-      label1: 'FEATURED NEWS',
+      label: 'NEWS',
       label2: `${editionDate} · ${featuredNews.badge}`,
-      eyebrow: 'Featured news',
       h2a: 'TOP STORY,',
       h2b: 'RIGHT NOW.',
       today: 'News of the day',
@@ -231,9 +241,8 @@ export default function Home() {
       seeAll: 'See all news',
     },
     ar: {
-      label1: 'أبرز الأخبار',
+      label: 'الأخبار',
       label2: `${editionDate} · ${featuredNews.badge}`,
-      eyebrow: 'خبر مميز',
       h2a: 'الخبر',
       h2b: 'المميز.',
       today: 'خبر اليوم',
@@ -249,11 +258,6 @@ export default function Home() {
     { ...partnerEpisode, copy: t.home.featuredPartner },
     { ...djezzyEpisode, copy: t.home.featuredDjezzy },
   ];
-
-  // Le libellé de section de la trad existe au format « N / TITRE » : on n'en
-  // affiche que le titre (les numéros de section ont été retirés du site).
-  const labelParts = (t.home.featured.label1 || 'ÉPISODES À LA UNE').split(' / ');
-  const labelTitle = labelParts[1] || labelParts[0] || 'ÉPISODES À LA UNE';
 
   return (
     <>
@@ -275,8 +279,8 @@ export default function Home() {
               className={`hero-picture${index === activeHeroSlide ? ' is-active' : ''}${slide.light ? ' hero-picture--light' : ''}`}
               aria-hidden="true"
             >
-              <source media="(max-width:800px)" srcSet={slide.portrait} />
-              <img
+              {index < heroSlidesReady && <source media="(max-width:800px)" srcSet={slide.portrait} />}
+              {index < heroSlidesReady && <img
                 className="hero-bg hero-bg--keyart"
                 src={slide.image || heroFallbackImage}
                 alt=""
@@ -284,7 +288,7 @@ export default function Home() {
                 fetchPriority={index === 0 ? 'high' : 'low'}
                 loading={index === 0 ? 'eager' : 'lazy'}
                 decoding="async"
-              />
+              />}
             </picture>
           ))}
         </div>
@@ -371,33 +375,11 @@ export default function Home() {
         </section>
       )}
 
-      {/* Ticker continu — chaque moitié est suffisamment longue (> viewport) pour éviter les trous sur desktop, même en 4K/5K */}
-      <section className="ticker" aria-hidden="true">
-        <div className="ticker-track">
-          {[0, 1].map((half) => (
-            <span key={half} className="ticker-group">
-              {Array.from({ length: 10 })
-                .flatMap(() => t.home.ticker)
-                .map((word, i) => (
-                  <React.Fragment key={`${half}-${i}`}>{word} <b>✦</b> </React.Fragment>
-                ))}
-            </span>
-          ))}
-        </div>
-      </section>
-
-      <nav className="home-explore wrap" aria-label={exploreCopy.label}>
-        {[['actu-une', exploreCopy.news], ['featured', exploreCopy.episodes], ['quizz-du-jour', exploreCopy.quiz], ['reels', exploreCopy.reels], ...(isLive ? [['live', exploreCopy.live]] : [])].map(([target, label]) => (
-          <a key={target} href={`#${target}`}>{label}<span aria-hidden="true">↘</span></a>
-        ))}
-      </nav>
-
-      {/* ACTU À LA UNE — première mise en avant après le ticker, trailer jouable sur place. */}
+      {/* ACTU À LA UNE — juste sous le héros, trailer jouable sur place. */}
       <section className="featured-dossiers featured-dossiers--news wrap" id="actu-une" data-reveal>
-        <div className="section-label"><span>{newsHead.label1}</span><span>{newsHead.label2}</span></div>
+        <div className="section-label"><span>{newsHead.label}</span><span>{newsHead.label2}</span></div>
         <div className="featured-dossiers-head">
           <div>
-            <p className="eyebrow"><span className="live-dot" /> {newsHead.eyebrow}</p>
             <h2>{newsHead.h2a}<br /><em>{newsHead.h2b}</em></h2>
           </div>
           <Link className="arrow-link" to="/news">{newsHead.seeAll} <Arrow /></Link>
@@ -426,14 +408,39 @@ export default function Home() {
             <span className="read-link">{newsHead.read} <Arrow /></span>
           </Link>
         </article>
+        {localizedStories.length > 0 && (
+          <div className="news-carousel is-grid">
+            {localizedStories.map((story) => <NewsCard key={story.to} story={story} readLabel={newsHead.read} />)}
+          </div>
+        )}
       </section>
+
+      {/* Ticker continu — chaque moitié est suffisamment longue (> viewport) pour éviter les trous sur desktop, même en 4K/5K */}
+      <section className="ticker" aria-hidden="true">
+        <div className="ticker-track">
+          {[0, 1].map((half) => (
+            <span key={half} className="ticker-group">
+              {Array.from({ length: 10 })
+                .flatMap(() => t.home.ticker)
+                .map((word, i) => (
+                  <React.Fragment key={`${half}-${i}`}>{word} <b>✦</b> </React.Fragment>
+                ))}
+            </span>
+          ))}
+        </div>
+      </section>
+
+      <nav className="home-explore wrap" aria-label={exploreCopy.label}>
+        {[['featured', exploreCopy.episodes], ['quizz-du-jour', exploreCopy.quiz], ['reels', exploreCopy.reels], ...(isLive ? [['live', exploreCopy.live]] : [])].map(([target, label]) => (
+          <a key={target} href={`#${target}`}>{label}<span aria-hidden="true">↘</span></a>
+        ))}
+      </nav>
 
       {/* ÉPISODES À LA UNE — 3 colonnes, vignette statique + texte descriptif */}
       <section className="featured-dossiers featured-dossiers--episodes wrap" id="featured" data-reveal>
-        <div className="section-label"><span>{labelTitle}</span><span>{head.label2}</span></div>
+        <div className="section-label"><span>{head.label}</span><span>{head.label2}</span></div>
         <div className="featured-dossiers-head">
           <div>
-            <p className="eyebrow"><span className="live-dot" /> {head.eyebrow}</p>
             <h2>{head.h2a}<br /><em>{head.h2b}</em></h2>
           </div>
           <a className="arrow-link" href="https://www.youtube.com/@letsplay.officiel" target="_blank" rel="noreferrer">{head.seeAll} <Arrow /></a>
@@ -489,7 +496,7 @@ export default function Home() {
           <a className="arrow-link" href="https://www.youtube.com/@letsplay.officiel/shorts" target="_blank" rel="noreferrer">{t.home.reels.seeAll} <Arrow /></a>
         </div>
         <div className="reels-grid">
-          {reels.map((reel, index) => (
+          {localizedReels.map((reel, index) => (
             <div className="reel-card hud-frame" key={reel.id}>
               {index === 0 ? (
                 <ScrollAutoplayVideo
@@ -529,7 +536,7 @@ export default function Home() {
           <p className="eyebrow"><span className="live-dot" /> {t.home.cta.eyebrow}</p>
           <h2>{t.home.cta.h2a}<br /><em>{t.home.cta.h2b}</em></h2>
         </div>
-        <a className="button button-yellow" href="https://www.youtube.com/@letsplay.officiel" target="_blank" rel="noreferrer">{t.home.cta.cta} <Arrow /></a>
+        <Link className="button button-yellow" to="/communaute">{t.home.cta.cta} <Arrow /></Link>
       </section>
     </>
   );

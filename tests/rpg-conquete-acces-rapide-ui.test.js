@@ -49,12 +49,17 @@ test('Conquête : carte interactive, consultation sans changement des verrouilla
   assert.equal(document.querySelector(`[data-tour="${RPG_STORY_TOURS[0].id}"]`).disabled, false);
   await click(document.querySelector('.rpg-atlas-fiche__jouer'));
   assert.ok(document.querySelector('.rpg-story__detail'), 'la tour s’ouvre depuis sa fiche');
-  assert.equal(document.querySelector('[data-conquete-chronique]')?.hidden, false,
-    'la chronique redevient disponible à l’intérieur de la tour');
   assert.equal(document.querySelector('[data-conquete-lecture]')?.dataset.fragment, 'atlas-01-entree',
     'la cinématique ne démarre qu’à l’entrée dans la première tour');
   await click(document.querySelector('.rpg-conquete-lecture__fermer'));
   assert.equal(document.querySelector('[data-conquete-lecture]'), null, 'la cinématique se ferme sans quitter la tour');
+  assert.equal(document.querySelector('[data-conquete-chronique]')?.hidden, true, 'les étages gardent toute la page');
+  await click(document.querySelector('.rpg-tour-etages__chronique'));
+  assert.equal(document.querySelector('[data-conquete-chronique]')?.hidden, false,
+    'la chronique reste disponible à l’intérieur de la tour');
+  await click(document.querySelector('.rpg-conquete-chronique__fermer'));
+  assert.equal(document.querySelector('[data-conquete-chronique]')?.hidden, true);
+  assert.ok(document.querySelector('.rpg-story__detail'), 'fermer la chronique ramène aux étages');
   await click(document.querySelector('.rpg-story__back'));
   assert.ok(document.querySelector('.rpg-atlas--plein-ecran'), 'le retour aux tours retrouve la carte immersive');
 }));

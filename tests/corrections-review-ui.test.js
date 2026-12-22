@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { relatedListings } from '../src/lib/relatedStories.js';
+import { renderPage } from '../scripts/prerender-seo.mjs';
+
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+const SITE = 'https://www.letsplay-dz.com';
+
+test('adresse officielle : aucune trace de l’ancienne dans les balises lues par les robots', () => {
+  for (const file of ['index.html', 'public/robots.txt', 'public/sitemap.xml', 'src/components/SEO.jsx']) {
+    assert.doesNotMatch(read(file), /salimb-source\.github\.io/, file);
+  }
+});
+
+test('page statique : métadonnées et texte de l’article, échappés', () => {
+  const html = renderPage(read('index.html'), {
+    route: '/news/exemple', siteUrl: SITE, image: `${SITE}/a.jpg`,
+    meta: { title: 'Prix <50 $& — Let’s Play', description: 'Un "résumé"', type: 'article' },
+    story: { title: 'TITRE', accent: 'ACCENT', dek: 'Chapô', p1: 'Corps <script>' },
+  });
+  assert.match(html, /<title>Prix &lt;50 \$&amp; — Let’s Play<\/title>/);
+  assert.ok(html.includes(`<link rel="canonical" href="${SITE}/news/exemple" />`));
+  assert.ok(html.includes(`<meta property="og:image" content="${SITE}/a.jpg" />`));
+  assert.ok(html.includes('<h1>TITRE ACCENT</h1>') && html.includes('Corps &lt;script&gt;'));
+  assert.ok(html.includes('<div id="root">'));
+});
+
+test('compteur de vues : aucun nombre inventé quand la donnée manque', () => {
+  assert.doesNotMatch(read('src/lib/articleViews.js'), /fallbackBaseViews|hash/);
+});
+
+test('articles liés : rubrique d’abord, plus récents, sans l’article ouvert ni ses alias', () => {
+  const open = { title: 'A', date: '02.12.2026', image: 'a' };
+  const stories = {
+    a: open, alias: open,
+    'cinema/film': { title: 'F', date: '20.12.2026', image: 'f' },
+    vieux: { title: 'V', date: '30.11.2026', image: 'v' },
+    neuf: { title: 'N', date: '10.12.2026', image: 'n' },
+  };
+  assert.deepEqual(relatedListings(stories, 'a').map((card) => card.to), ['/news/neuf', '/news/vieux', '/news/cinema/film']);
+});

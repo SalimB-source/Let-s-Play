@@ -54,7 +54,7 @@ const blackFlagReview = {
   platform: 'PS5',
   duration: '9:39',
   description: {
-    fr: 'Graphismes, combats navals et exploration : retrouvez le test complet en vidéo.',
+    fr: 'Graphismes, combats navals et exploration : retrouve le test complet en vidéo.',
     en: 'Graphics, naval combat and exploration: watch the full video review.',
     ar: 'الرسوم والمعارك البحرية والاستكشاف: شاهد المراجعة الكاملة بالفيديو.',
   },

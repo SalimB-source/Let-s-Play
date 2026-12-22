@@ -39,41 +39,45 @@ test('détail Conquête : prochain étage en premier, reprises et fin de tour sa
     const avant = JSON.stringify(chargerProgressionHistoire());
     await click(document.querySelector('[aria-label="Jouer en Conquête"]'));
     await click(document.querySelector(`[data-tour="${tour.id}"]`));
-    const panneau = document.querySelector('.rpg-story-tour');
+    const panneau = document.querySelector('.rpg-tour-etages');
     assert.ok(panneau);
-    const prochain = panneau.querySelector('.rpg-tour-prochain');
+    const fiche = panneau.querySelector('.rpg-etage-fiche');
     if (nombre < tour.etages.length) {
-      assert.equal(panneau.firstElementChild, prochain, 'le prochain duel précède la bannière et le butin');
-      assert.equal(prochain.dataset.prochainEtage, tour.etages[nombre].id);
-      assert.ok(prochain.nextElementSibling.matches('.rpg-story-tour__floors'), 'les étages suivent directement, sans grande bannière intercalée');
-      assert.match(prochain.textContent, new RegExp(`ÉTAGE ${nombre + 1} / ${tour.etages.length}`));
-      assert.match(prochain.textContent, /Première victoire/);
-      assert.match(prochain.querySelector('button').textContent, /Jouer cet étage/);
+      assert.equal(fiche.dataset.etageFiche, tour.etages[nombre].id, 'la page s’ouvre sur le prochain défi');
+      assert.match(fiche.textContent, new RegExp(`ÉTAGE ${nombre + 1} / ${tour.etages.length} · PROCHAIN DÉFI`));
+      assert.match(fiche.textContent, /Première victoire/);
+      assert.match(fiche.querySelector('button').textContent, /Jouer cet étage/);
     } else {
-      assert.equal(prochain, null, 'aucun faux prochain défi après conquête');
-      assert.ok(panneau.firstElementChild.matches('.rpg-tour-terminee'));
-      assert.match(panneau.firstElementChild.textContent, /rejouer/);
+      assert.doesNotMatch(fiche.textContent, /PROCHAIN DÉFI/, 'aucun faux prochain défi après conquête');
+      assert.match(panneau.textContent, /Tour conquise/);
+      assert.match(fiche.querySelector('button').textContent, /Rejouer/);
     }
     const etages = [...panneau.querySelectorAll('[data-etage]')];
     assert.equal(etages.length, tour.etages.length);
     etages.forEach((el, index) => {
-      assert.equal(el.disabled, index > nombre, 'verrouillage existant conservé');
+      assert.equal(el.classList.contains('is-locked'), index > nombre, 'verrouillage existant conservé');
       assert.equal(el.classList.contains('is-cleared'), index < nombre);
       const miniature = el.querySelector('[data-etage-miniature] img');
-      assert.ok(miniature, 'chaque étage, même verrouillé ou conquis, porte une miniature');
+      assert.ok(miniature, 'chaque étage, même verrouillé ou conquis, porte une illustration');
       assert.equal(miniature.alt, '');
       assert.equal(miniature.getAttribute('loading'), 'lazy');
       assert.equal(miniature.getAttribute('draggable'), 'false');
       assert.equal(el.querySelector('[data-etage-miniature]').dataset.etageMiniature, tour.etages[index].id);
-
     });
+    if (nombre === 0) {
+      await click(etages.at(-1));
+      assert.equal(fiche.dataset.etageFiche, tour.etages.at(-1).id, 'un étage verrouillé se consulte');
+      assert.equal(fiche.querySelector('button').disabled, true, 'sans pouvoir être joué');
+      await click(etages.at(-1));
+      assert.equal(document.querySelector('[data-chargement-etage]'), null, 'un second appui ne force pas le verrou');
+    }
     assert.equal(JSON.stringify(chargerProgressionHistoire()), avant);
     if (nombre === 2) {
       const planifier = window.setTimeout;
       let finirChargement;
       window.setTimeout = (fn, delai, ...args) => delai === 3000 ? (finirChargement = fn, 987654) : planifier(fn, delai, ...args);
       try {
-        await click(panneau.querySelector(`[data-etage="${tour.etages[nombre].id}"] .rpg-story-floor__miniature img`));
+        await click(panneau.querySelector(`[data-etage="${tour.etages[nombre].id}"] .rpg-etage__image img`));
         assert.ok(document.querySelector(`[data-chargement-etage="${tour.etages[nombre].id}"]`));
         assert.equal(document.querySelector('.rpg-battle[data-scene="duel"]'), null, 'aucun duel avant le chargement');
         assert.equal(JSON.stringify(chargerProgressionHistoire()), avant);
@@ -85,12 +89,12 @@ test('détail Conquête : prochain étage en premier, reprises et fin de tour sa
       assert.equal(JSON.stringify(chargerProgressionHistoire()), avant, 'lancer le duel ne marque pas sa victoire');
     } else {
       if (nombre === 0) {
-        const image = etages[0].querySelector('.rpg-story-floor__miniature img');
+        const image = etages[0].querySelector('.rpg-etage__image img');
         await act(async () => image.dispatchEvent(new window.Event('error')));
         assert.ok(image.src.endsWith(`/sablier-tours/${tour.miniature}`), 'repli sur la peinture de la tour sans boucle');
         await act(async () => image.dispatchEvent(new window.Event('error')));
         assert.equal(image.hidden, true);
-        assert.ok(etages[0].querySelector('.rpg-story-floor__step'), 'le numéro reste visible même sans réseau');
+        assert.ok(etages[0].querySelector('.rpg-etage__numero'), 'le numéro reste visible même sans réseau');
       }
       await click(document.querySelector('.rpg-story__back'));
       assert.ok(document.querySelector('.rpg-atlas'));

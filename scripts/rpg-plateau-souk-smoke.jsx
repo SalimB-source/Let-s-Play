@@ -79,7 +79,7 @@ export async function checkPlateauSouk(assert) {
     await cliquer(query('.rpg-story-tower[data-tour="tour-du-souk"]'));
   };
   const ouvrirEtage = async (id) => {
-    await cliquer(query(`.rpg-story-floor[data-etage="${id}"]`));
+    await cliquer(query(`.rpg-etage[data-etage="${id}"]`));
     await passerMulligan(container, cliquer);
     const table = query('.card-table');
     assert.ok(table, `${id} ouvre bien la table de duel`);

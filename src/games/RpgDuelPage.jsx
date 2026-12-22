@@ -86,7 +86,7 @@ import RpgFauchageArc from './RpgFauchageArc.jsx';
 import RpgSortZoneFx from './RpgSortZoneFx.jsx';
 import { animationsSortsZone, SORT_ZONE_ANIMATION_DUREE } from './rpgSortZoneAnimation.js';
 import { fauchagesCombat, positionsCasesFauchage, FAUCHAGE_ANIMATION_DUREE } from './rpgFauchageAnimation.js';
-import { cinematiqueCombatClassique, positionsCombatClassique } from './rpgCombatClassiqueCinematique.js';
+import { cinematiqueCombatClassique, elementVieSorcier, positionsCombatClassique } from './rpgCombatClassiqueCinematique.js';
 import { rpgMobaDecalerChiffres } from './rpgMobaImpact.js';
 import { LanguageContext } from '../i18n/LanguageContext';
 import { onlineModeText } from '../lib/onlineModeText.js';
@@ -151,7 +151,7 @@ import './rpg-duel-disposition-pc.css';
 import { RpgAccueilOverview, RpgAccueilRaccourcis } from './RpgAccueilOverview.jsx';
 import './rpg-interface-moderne.css';
 import RpgConqueteCarte from './RpgConqueteCarte.jsx';
-import RpgEtageMiniature from './RpgEtageMiniature.jsx';
+import RpgTourEtages from './RpgTourEtages.jsx';
 import './rpg-conquete-profil-moderne.css';
 import { rpgProchainRevenuOr } from './rpgRevenuOr.js';
 import { CompteurCarte, PlaqueVie } from './RpgVieCompteurs.jsx';
@@ -209,9 +209,7 @@ import {
   etageEstVaincu,
   resumeTourHistoire,
   tourEstDebloquee,
-  tourEstTerminee,
 } from './rpgStory.js';
-import { libellePacte } from './rpgDifficulteTours.js';
 import {
   deckHistoire,
   etageHistoireParId,
@@ -271,7 +269,6 @@ import { definitionPastille, effetsEpuisesPourEntite, effetsFurieInactifs, effet
 import { capacitesDuCatalogue, carteACapacite } from './rpgCatalogueCapacites.js';
 import RpgTutorialOverlay from './RpgTutorialOverlay.jsx';
 import RpgTutorialMenu from './RpgTutorialMenu.jsx';
-import RpgStoryTowerPreview from './RpgStoryTowerPreview.jsx';
 import RpgTableScene3D from './RpgTableScene3D.jsx';
 import { readRpgTable3dPref, writeRpgTable3dPref } from './rpgTableSceneThemes.js';
 import { useDecksSablier } from './useDecksSablier.js';
@@ -303,9 +300,7 @@ import {
   GAINS,
   creditsLisible,
   exemplairesDuPortefeuille,
-  gainsDeTour,
   illustrationsAffichees as illustrationsAfficheesDuPortefeuille,
-  recompenseEtage,
 } from './rpgCredits.js';
 import {
   glypheEmbleme,
@@ -2519,7 +2514,7 @@ export function FantomeCarteDetruite({ effet, tableRef, onTermine = null, effetN
         </span>
       )}
       <div
-        className={`rpg-card-destruction-fx${prise ? ' is-abordage' : ''}${prise && !vecteur ? ' is-abordage-attente' : ''} ${cardFrameClass(carteDetruite)} ${cardMotifClass(carteDetruite)}${effet.bruleeParBraise ? ' is-burning' : ''}${effet.impactCombat ? ' is-impact-combat' : ''}`}
+        className={`rpg-card-destruction-fx${effet.ecu ? ' is-ecu' : ''}${prise ? ' is-abordage' : ''}${prise && !vecteur ? ' is-abordage-attente' : ''} ${cardFrameClass(carteDetruite)} ${cardMotifClass(carteDetruite)}${effet.bruleeParBraise ? ' is-burning' : ''}${effet.impactCombat ? ' is-impact-combat' : ''}`}
         data-rpg-destroyed-id={effet.entityId}
         data-destruction-source={effet.bruleeParBraise ? 'braise' : undefined}
         aria-hidden="true"
@@ -3516,7 +3511,7 @@ export function TableCard({
       data-bouclier-lumiere={entite.bouclierLumiere ? 'true' : undefined}
       data-armes={armes.length ? armes.join(' ') : undefined}
       data-apercu-entite={JSON.stringify({
-        ...Object.fromEntries(['id', 'carteId', 'niveauEvolution', 'coutBonusArme', 'coupCritique', 'atk', 'pv', 'malInvocation', 'rapidite', 'rapiditeAccordee', 'infiltration', 'clairvoyance', 'volDeVie', 'envol', 'coupRapide', 'defenseur', 'defenseurAccorde', 'defenseurSuspendu', 'defenseurSuspenduProchainTour', 'volDeVieAccordeProchainTour', 'envolAccordeProchainTour', 'bonusDefAccordeProchainTour', 'provocation', 'prioriteAttaqueRapide', 'overkill', 'fauchage', 'esquive', 'arme', 'armes', 'contreAttaque', 'bouclier', 'bouclierEpuise', 'bouclierLumiere', 'protection', 'tenaciteDisponible', 'defensePreparee', 'blocage', 'poisonAccorde', 'poison', 'empecheAttaqueToursRestants', 'empecheBlocageToursRestants', 'furieDeclenchee', 'etourdissementToursRestants', 'gelToursRestants', 'heures', 'activationUtiliseeCeTour', 'activationUtiliseeMatch', 'activationRechargeToursRestants', 'activationArmeUtilisee', 'activationArmeRechargeToursRestants', 'brulure'].map((cle) => [cle, entite[cle]])),
+        ...Object.fromEntries(['id', 'carteId', 'niveauEvolution', 'coutBonusArme', 'coupCritique', 'atk', 'pv', 'malInvocation', 'rapidite', 'rapiditeAccordee', 'infiltration', 'clairvoyance', 'volDeVie', 'envol', 'coupRapide', 'defenseur', 'defenseurAccorde', 'defenseurSuspendu', 'silence', 'defenseurSuspenduProchainTour', 'volDeVieAccordeProchainTour', 'envolAccordeProchainTour', 'bonusDefAccordeProchainTour', 'provocation', 'prioriteAttaqueRapide', 'overkill', 'fauchage', 'esquive', 'arme', 'armes', 'contreAttaque', 'bouclier', 'bouclierEpuise', 'bouclierLumiere', 'protection', 'tenaciteDisponible', 'defensePreparee', 'blocage', 'poisonAccorde', 'poison', 'empecheAttaqueToursRestants', 'empecheBlocageToursRestants', 'furieDeclenchee', 'etourdissementToursRestants', 'gelToursRestants', 'heures', 'activationUtiliseeCeTour', 'activationUtiliseeMatch', 'activationRechargeToursRestants', 'activationArmeUtilisee', 'activationArmeRechargeToursRestants', 'brulure'].map((cle) => [cle, entite[cle]])),
         bouclierVisuel: Boolean(classeBouclier(carte, entite)), blessee, art: cardArtEntite(entite),
         compteursArme: entite.arme?.compteurs, armure: armure?.restant,
       })}
@@ -3565,11 +3560,11 @@ export function TableCard({
           <span key={actionFx.token} className="rpg-card__evolution-card">
             <span className="rpg-card__evolution-face rpg-card__evolution-face--recto" data-face="recto">
               <img src={actionFx.artAvant ?? artTable} alt="" />
-              <RpgCadreCarte carte={carte} afficherActivation={false} />
+              <RpgCadreCarte carte={carte} entite={{ ...entite, defenseur: false, niveauEvolution: actionFx.niveauAvant }} afficherActivation={false} />
             </span>
             <span className="rpg-card__evolution-face rpg-card__evolution-face--verso" data-face="verso">
               <img src={actionFx.artApres ?? artTable} alt="" />
-              <RpgCadreCarte carte={carte} afficherActivation={false} />
+              <RpgCadreCarte carte={carte} entite={entite} afficherActivation={false} />
             </span>
           </span>
           <RpgEvolutionToile key={`avant-${actionFx.token}`} couche="avant" niveau={actionFx.niveauApres ?? entite.niveauEvolution} cle={`${entite.id}-${actionFx.token}`} />
@@ -3589,7 +3584,7 @@ export function TableCard({
       ) : <>
         <img key={artTable} className="rpg-card__img"
           src={artTable} alt="" aria-hidden="true" />
-        <RpgCadreCarte carte={carte} afficherActivation={false} />
+        <RpgCadreCarte carte={carte} entite={entite} afficherActivation={false} />
       </>}
       {malInvocation && (
         <span className="rpg-card__zzz" aria-hidden="true">
@@ -3790,8 +3785,7 @@ function BlockerArrows({ tableRef, assignments, attaque = false, resolveTarget =
       if (!width || !height) return;
 
       const cards = [...table.querySelectorAll('[data-entity-id]')];
-      const cibleSorcier = (camp) => table.querySelector(`[data-scene-avatar="${camp}"]`)
-        ?? table.querySelector(`.rpg-wizard-plate--${camp}`);
+      const cibleSorcier = (camp) => elementVieSorcier(table, camp);
       const findCard = (id) => resolveTarget?.(table, id) ?? (id === '@sorcier' ? cibleSorcier('ennemi') : id === '@joueur' ? cibleSorcier('joueur') : cards.find((card) => card.dataset.entityId === id));
       const arrows = [];
       const point = (rect) => ({
@@ -4160,7 +4154,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
       aria-hidden="true"
     >
       <img src={estEnFurie ? cardArtFurie(carte) : (carte.evolution && entite?.carteId ? cardArtEntite(entite) : (entite?.art ?? cardArt(carte)))} alt="" loading={faceSeulement ? 'lazy' : undefined} />
-      <RpgCadreCarte carte={carte} afficherActivation={false} />
+      <RpgCadreCarte carte={carte} entite={entite} afficherActivation={false} />
       {estEnFurie && <VignetteFurie />}
       {entite && ((entite.bouclier ?? 0) > 0 || entite.bouclierLumiere) && <EgideBouclier montant={entite.bouclier ?? 0} lumiere={Boolean(entite.bouclierLumiere)} />}
       {entite?.protection && <EgideBouclier couleurs={[entite.protection.contre].flat(Infinity).filter(Boolean)} />}
@@ -5173,6 +5167,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
   const [confirmation, setConfirmation] = useState(null);
   // Mode Tours (Conquête) : galerie puis détail d'une tour sélectionnée.
   const [tourLibreOuverteId, setTourLibreOuverteId] = useState(null);
+  const [chroniqueOuverte, setChroniqueOuverte] = useState(false);
   // La Conquête s'ouvre directement sur l'Atlas immersif. Le joueur peut le
   // réduire à la demande; quitter le mode réarme le plein écran pour la
   // prochaine entrée sans écraser ce choix pendant la navigation des tours.
@@ -5767,137 +5762,23 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
             <RpgConqueteRecit
               progression={progressionHistoire}
               tourOuverteId={tourLibreOuverteId}
-              chroniqueMasquee={cartePleinEcran && !tourLibreOuverteId}
+              chroniqueMasquee={tourLibreOuverteId ? !chroniqueOuverte : cartePleinEcran}
+              onFermerChronique={tourLibreOuverteId ? () => { play('menu'); setChroniqueOuverte(false); } : null}
               onLireScene={onLireSceneConquete}
               onPlaySfx={play}
               sauvegardeOk={sauvegardeHistoireOk}
             />
             {tourLibreOuverteId ? (
-              <div className="rpg-story__detail">
-                <button type="button" className="rpg-story__back" onClick={() => { play('menu'); setTourLibreOuverteId(null); }}>
-                  <span aria-hidden="true">←</span> Retour aux tours
-                </button>
-                {(() => {
-                  const tourLibre = tourHistoireParId(tourLibreOuverteId);
-                  const resumeLibre = resumeTourHistoire(tourLibre.id, progressionHistoire);
-                  // L'affiche des gains de la tour : le barème de chaque étage,
-                  // le butin du sommet, et ce qui est déjà en poche.
-                  const gainsLibre = gainsDeTour(tourLibre.id, {
-                    etagesVaincus: progressionHistoire?.etagesVaincus,
-                    toursPayees: portefeuille?.toursPayees,
-                  });
-                  // La même règle que la galerie : la tour ouverte se montre en
-                  // ruine dès que son dernier étage est déblayé.
-                  const termineeLibre = tourEstTerminee(tourLibre.id, progressionHistoire);
-                  const prochainDefi = tourLibre.etages.find((etage) => etage.id === resumeLibre.prochainId);
-                  return (
-                    <section key={tourLibre.id} className="rpg-story-tour">
-                      {prochainDefi && (
-                        <section className="rpg-tour-prochain" aria-label="Prochain défi" data-prochain-etage={prochainDefi.id}>
-                          <div>
-                            <span className="rpg-tour-prochain__eyebrow">PROCHAIN DÉFI · ÉTAGE {tourLibre.etages.findIndex(etage => etage.id === prochainDefi.id) + 1} / {resumeLibre.total}</span>
-                            <span>{tourLibre.nom}</span>
-                            <strong>{prochainDefi.nom} · puissance {prochainDefi.puissance}</strong>
-                            <span>{prochainDefi.note}</span>
-                            {libellePacteEtage(prochainDefi.atouts) && <span>{libellePacteEtage(prochainDefi.atouts)}</span>}
-                            <span>Première victoire : +{creditsLisible(recompenseEtage(prochainDefi.id, { premiere: true }))} crédits</span>
-                          </div>
-                          <button type="button" className="rpg-narrative-button" onClick={() => { play('select'); onStartEtage(prochainDefi.id); }}>
-                            Jouer cet étage <span aria-hidden="true">→</span>
-                          </button>
-                        </section>
-                      )}
-                      {termineeLibre && <section className="rpg-tour-terminee" aria-label="Tour conquise">
-                        <strong>{tourLibre.nom} — tour conquise</strong>
-                        <p>Tous les étages sont déblayés. Vous pouvez les rejouer dans la liste ci-dessous.</p>
-                      </section>}
-                      <ul className="rpg-story-tour__floors" aria-label="Tous les étages de la tour">
-                        {tourLibre.etages.map((etage, index) => {
-                          const vaincu = etageEstVaincu(progressionHistoire, etage.id);
-                          const debloque = etageEstDebloque(progressionHistoire, etage.id); // Progression dans les tours
-                          const pacte = libellePacteEtage(etage.atouts);
-                          const primeEtage = recompenseEtage(etage.id, { premiere: true });
-                          const rejoueEtage = recompenseEtage(etage.id, { premiere: false });
-                          return (
-                            <li key={etage.id}>
-                              <button
-                                type="button"
-                                className={`rpg-story-floor${vaincu ? ' is-cleared' : debloque ? ' is-next' : ''}`}
-                                disabled={!debloque}
-                                data-etage={etage.id}
-                                onClick={() => { play('select'); onStartEtage(etage.id); }}
-                              >
-                                <RpgEtageMiniature etage={etage} tour={tourLibre}>
-                                  <span className="rpg-story-floor__step" aria-hidden="true">
-                                    {/* Une coche gravée : le glyphe « ✓ » manque dans
-                                        certaines polices mobiles et laissait la pastille
-                                        vide, sans rien dire de l'étage déblayé. */}
-                                    {vaincu ? (
-                                      <svg viewBox="0 0 24 24" focusable="false">
-                                        <path d="M5 12.5 10 17.5 19 7" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-                                      </svg>
-                                    ) : index + 1}
-                                  </span>
-                                </RpgEtageMiniature>
-                                <span className="rpg-story-floor__copy">
-                                  <strong>{etage.nom}</strong>
-                                  <small>{etage.note}</small>
-                                  {pacte && <small className="rpg-story-floor__pacte" data-etage-pacte={etage.id}>{pacte}</small>}
-                                </span>
-                                <span className="rpg-story-floor__badge">
-                                  {vaincu ? 'déblayé' : debloque ? `prochain défi · puissance ${etage.puissance}` : 'verrouillé'}
-                                </span>
-                                <span className="rpg-story-floor__gain" data-etage-gain={etage.id}>
-                                  <RpgCreditIcon />
-                                  {vaincu
-                                    ? <>+{creditsLisible(primeEtage)} crédits gagnés · rejeu +{creditsLisible(rejoueEtage)}</>
-                                    : <>+{creditsLisible(primeEtage)} crédits au premier déblayage</>}
-                                </span>
-                              </button>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                      <header className="rpg-story-tour__header">
-                        <RpgStoryTowerPreview tour={tourLibre} className="rpg-story-tour__banner" detail />
-                        <div className="rpg-story-tour__heading">
-                          <span className="rpg-mode-menu__eyebrow">CONQUÊTE · {resumeLibre.vaincus} / {resumeLibre.total} ÉTAGES DÉBLAYÉS</span>
-                          <h3>{tourLibre.nom}</h3>
-                          <p>{tourLibre.resume}</p>
-                        </div>
-                      </header>
-                      <div className="rpg-story-tour__progress" role="progressbar" aria-label="Étages déblayés dans cette tour"
-                        aria-valuenow={resumeLibre.vaincus} aria-valuemin={0} aria-valuemax={resumeLibre.total}>
-                        <span style={{ width: `${resumeLibre.total ? (resumeLibre.vaincus / resumeLibre.total) * 100 : 0}%` }} />
-                      </div>
-                      {gainsLibre && (
-                        <div className="rpg-story-tour__gains" data-tour-butin={tourLibre.id} data-butin-gagne={gainsLibre.butinGagne ? 'oui' : 'non'}>
-                          <span className="rpg-story-tour__gains-total">
-                            <RpgCreditIcon />
-                            <b>{creditsLisible(gainsLibre.dejaGagne)}</b> / {creditsLisible(gainsLibre.total)} crédits gagnés sur cette tour
-                          </span>
-                          <span className={`rpg-story-tour__gains-butin${gainsLibre.butinGagne ? ' is-gagne' : gainsLibre.complete ? ' is-due' : ''}`}>
-                            <b>Butin de la tour : +{creditsLisible(gainsLibre.butin)} crédits</b>
-                            {/* Deux longueurs pour la même phrase : au doigt, la version
-                                longue poussait le bloc sur deux lignes et coûtait aux
-                                étages la place de la dernière carte. */}
-                            <span className="rpg-story-tour__gains-note">
-                              {gainsLibre.butinGagne
-                                ? ' — encaissé ✓'
-                                : gainsLibre.complete
-                                  ? ' — tous les étages sont déblayés : il tombera à votre prochaine victoire ici'
-                                  : ' — versé quand tous les étages seront déblayés'}
-                            </span>
-                            <span className="rpg-story-tour__gains-note-courte" aria-hidden="true">
-                              {gainsLibre.butinGagne ? ' ✓' : gainsLibre.complete ? ' — prochaine victoire' : ' — tour complète'}
-                            </span>
-                          </span>
-                        </div>
-                      )}
-                    </section>
-                  );
-                })()}
-              </div>
+              <RpgTourEtages
+                key={tourLibreOuverteId}
+                tour={tourHistoireParId(tourLibreOuverteId)}
+                progression={progressionHistoire}
+                toursPayees={portefeuille?.toursPayees}
+                onRetour={() => { play('menu'); setChroniqueOuverte(false); setTourLibreOuverteId(null); }}
+                onChronique={() => { play('select'); setChroniqueOuverte(true); }}
+                onChoisir={() => play('select')}
+                onJouer={(etageId) => { play('select'); onStartEtage(etageId); }}
+              />
             ) : (
               <section className="rpg-free-tours rpg-free-tours--atlas">
                 <header className="rpg-free-tours__heading">
@@ -6984,11 +6865,6 @@ const HorlogePvp = memo(function HorlogePvp({ echeance, statut, vainqueur, pvpRe
     </span>
   );
 });
-
-/** Le pacte d'un étage, en clair — même texte que la fiche d'étage de la
- * tour (`libellePacte`, `rpgDifficulteTours.js`). La pression des Tours étant
- * calculée depuis la puissance, toutes les fiches parlent d'une seule voix. */
-const libellePacteEtage = libellePacte;
 
 // The MOBA reuses the same card and detail rendering as the classic table.
 export const RPG_RENDU_MOBA = Object.freeze({ AnnonceTour, HoverCardPreview, dureeAnnonceTour: RPG_ANNONCE_TOUR_DUREE, TableCard, ManaCost, CardStatIcon, CarteMulligan, ApercuCarteAppuiLong, SpellAnnouncement, FantomeCarteDetruite, CercleMagique, FaceDownHand, CardPile, CimetiereCarousel, RoueDeFeu, TempeteSable, EclairDuMarteau, FluxManaTrack, FullscreenIcon, BlockerArrows, ChoixManaEssai, VolumesDuel, PhaseTrack, CombatFeedEvent });
@@ -8225,11 +8101,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       .find((carte) => carte.entityId === entiteId && !carte.isTerrain);
     const x1 = source ? source.left + source.width / 2 : tableRect.width / 2;
     const y1 = source ? source.top + source.height / 2 : tableRect.height / 2;
-    const selecteurPlaque = cote === 'joueur'
-      ? '.rpg-wizard-plate--ennemi'
-      : '.rpg-wizard-plate--joueur';
-    const plaqueRect = (table?.querySelector(`${selecteurPlaque} .rpg-wizard-plate__avatar`)
-      ?? table?.querySelector(selecteurPlaque))?.getBoundingClientRect();
+    const plaqueRect = elementVieSorcier(table, cote === 'joueur' ? 'ennemi' : 'joueur')?.getBoundingClientRect();
     const x2 = plaqueRect
       ? plaqueRect.left + plaqueRect.width / 2 - tableRect.left
       : tableRect.width / 2;
@@ -8312,7 +8184,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   };
 
   // Le bond part vers la cible réelle : une créature (frappe ciblée ou
-  // bloquée) ou la plaque du sorcier adverse en attaque directe. La course est
+  // bloquée) ou les points de vie du sorcier adverse en attaque directe. La course est
   // bornée (52 à 130 px) pour que la carte « touche » sans traverser la table.
   const releverVecteursBond = (cote, attaquantsIds, ciblesParId, instantane) => {
     const table = tableRef.current;
@@ -8322,9 +8194,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       const carte = instantane?.find((entite) => entite.entityId === entiteId && !entite.isTerrain);
       return carte ? { x: carte.left + carte.width / 2, y: carte.top + carte.height / 2 } : null;
     };
-    const selecteurPlaque = cote === 'joueur' ? '.rpg-wizard-plate--ennemi' : '.rpg-wizard-plate--joueur';
-    const plaque = table.querySelector(`${selecteurPlaque} .rpg-wizard-plate__avatar`) ?? table.querySelector(selecteurPlaque);
-    const plaqueRect = plaque?.getBoundingClientRect();
+    const plaqueRect = elementVieSorcier(table, cote === 'joueur' ? 'ennemi' : 'joueur')?.getBoundingClientRect();
     const centrePlaque = plaqueRect?.width
       ? { x: plaqueRect.left - tableRect.left + plaqueRect.width / 2, y: plaqueRect.top - tableRect.top + plaqueRect.height / 2 }
       : null;
@@ -11188,6 +11058,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         // Garder la face visible avant la mutation, y compris la Furie et
         // l’illustration choisie, pendant la disparition.
         faceTable: cardArtSurTable(entite, 1),
+        ecu: estDefenseur(entite),
         // Le camp dit à qui la carte retourne : seule la vôtre doit attendre
         // la fin du tourbillon avant de reparaître dans votre main.
         camp: entite.camp ?? 'joueur',
@@ -11207,11 +11078,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         angle,
       };
     });
-    const avatarRects = Object.fromEntries(['joueur', 'sorcier'].map((cote) => {
-      const classe = cote === 'joueur' ? 'joueur' : 'ennemi';
-      const avatar = table?.querySelector(`.rpg-wizard-plate--${classe} .rpg-wizard-plate__avatar`);
-      if (!avatar) return [cote, null];
-      const rect = avatar.getBoundingClientRect();
+    const rectsSorciers = (trouver) => Object.fromEntries(['joueur', 'sorcier'].map((cote) => {
+      const element = trouver(cote === 'joueur' ? 'joueur' : 'ennemi');
+      if (!element) return [cote, null];
+      const rect = element.getBoundingClientRect();
       return [cote, {
         left: rect.left - tableRect.left,
         top: rect.top - tableRect.top,
@@ -11219,6 +11089,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         height: rect.height,
       }];
     }));
+    // Un sorcier lance depuis son portrait, mais se fait toucher aux points de vie.
+    const avatarRects = rectsSorciers((camp) => table?.querySelector(`.rpg-wizard-plate--${camp} .rpg-wizard-plate__avatar`));
+    const vieRects = rectsSorciers((camp) => elementVieSorcier(table, camp));
     for (const position of instantane) positionsProjectilesRef.current.positions.set(position.entityId, position);
     // Garder les dernières positions pour les capacités de mort différées.
     const historique = positionsProjectilesRef.current.positions;
@@ -11227,6 +11100,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     instantane.prisesAnimation = instantanePrisesAnimation(etat, rpgPrisesEnCale(etat));
     instantane.combatAnimationIds = new Set((etat.combatAnimations ?? []).map((animation) => animation.id));
     instantane.avatarRects = avatarRects;
+    instantane.vieRects = vieRects;
     instantane.casesFauchage = etat.lignes ? positionsCasesFauchage(table) : [];
     return instantane;
   };
@@ -16221,7 +16095,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
               <ellipse className="rpg-impact-ombre" cy="18" rx="37" ry="11" />
               <ellipse className="rpg-impact-onde" cy="18" rx="37" ry="11" />
               <circle className="moba__impact-burst" r="22" />
-              <text className="moba__impact-number" x={marque.decalageX || undefined} y="-18" textAnchor="middle">−{marque.montant}</text>
+              <text className="moba__impact-number" x={marque.decalageX || undefined} y={marque.chiffreDessous ? 50 : -18} textAnchor="middle">−{marque.montant}</text>
             </g>)}
           </svg>
         </Fragment>)}

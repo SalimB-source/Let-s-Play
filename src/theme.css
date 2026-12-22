@@ -1530,7 +1530,7 @@
   position:relative;display:inline-flex;align-items:center;justify-content:center;
   gap:8px;height:36px;min-width:36px;padding:0 10px;
   background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:rgba(238,240,255,.88);
-  font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;
+  font:600 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;
   border-radius:999px;
   clip-path:none;
   backdrop-filter:blur(8px);

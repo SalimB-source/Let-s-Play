@@ -19,7 +19,7 @@ export function projectilesCombat(animations, instantane, positionsSources = [])
       : instantane.find((e) => e.entityId === a.source?.entiteId)
         ?? positionsSources.find((e) => e.entityId === a.source?.entiteId);
     const cible = a.cible?.type === 'sorcier'
-      ? instantane.avatarRects?.[a.cible.cote]
+      ? instantane.vieRects?.[a.cible.cote] ?? instantane.avatarRects?.[a.cible.cote]
       : instantane.find((e) => e.entityId === a.cible?.entiteId)
         ?? positionsSources.find((e) => e.entityId === a.cible?.entiteId);
     if (!source || !cible) return [];

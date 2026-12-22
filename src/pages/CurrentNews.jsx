@@ -46,6 +46,7 @@ import React, { useEffect, useState } from 'react';
 import '../news-article.css';
 import { Link, useParams } from 'react-router-dom';
 import { baseUrl as base } from '../data';
+import RelatedStories from '../components/RelatedStories';
 import Comments from '../components/Comments';
 import ArticleEngagement from '../components/ArticleEngagement';
 import { youTubeEmbedUrl } from '../lib/videoPlayback';
@@ -1403,6 +1404,7 @@ export default function CurrentNews({ slug, slugPrefix }) {
         <div className="aside-card aside-card-accent"><span className="aside-kicker">{copy.alsoRead}</span><strong>{copy.alsoReadTitle}</strong><p>{copy.alsoReadText}</p><Link className="arrow-link" to="/news">{copy.backToNews} <Arrow/></Link></div>
       </aside>
     </main>
+    <RelatedStories stories={stories} currentKey={key} title={copy.alsoRead} />
     <ArticleEngagement articleId={`/news/${key}`} title={`${story.title} ${story.accent}`} />
     <Comments />
     <section className="cta wrap"><div><p className="eyebrow"><span className="live-dot" /> {copy.ctaEyebrow}</p><h2>{copy.ctaTitleA}<br/><em>{copy.ctaTitleB}</em></h2></div><Link className="button button-yellow" to="/news">{copy.ctaButton} <Arrow/></Link></section>

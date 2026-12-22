@@ -50,6 +50,8 @@ test('flash au premier plan, hors du plateau et en plein écran ; plus de rectan
             flashWidth: rect.width, flashHeight: rect.height, viewport: [innerWidth, innerHeight],
             z: +getComputedStyle(layer).zIndex, concurrent: +getComputedStyle(document.getElementById('concurrent')).zIndex,
             pointer: getComputedStyle(layer).pointerEvents,
+            face: [...flash.querySelector('.rpg-flash-site__carte').children].map(el => el.tagName === 'IMG' ? 'illustration' : el.className),
+            nom: flash.getAttribute('aria-label'),
             enemyRectangle: Boolean(document.querySelector('.rpg-spell-played--sorcier')),
             ownRectangle: Boolean(document.querySelector('.rpg-spell-played')),
             accessible: [...document.querySelectorAll('.sr-only[role="status"]')].some(el => /Magie du sorcier.*Chien du guet/.test(el.textContent)),
@@ -60,6 +62,8 @@ test('flash au premier plan, hors du plateau et en plein écran ; plus de rectan
         assert.deepEqual([etat.flashWidth, etat.flashHeight], etat.viewport);
         assert.ok(etat.z > etat.concurrent);
         assert.equal(etat.pointer, 'none');
+        assert.deepEqual(etat.face, ['illustration', 'rpg-flash-site__eclat'], 'l’illustration seule, sans cadre, icône ni texte');
+        assert.match(etat.nom, /Effet activé/);
         assert.equal(etat.enemyRectangle, false); assert.ok(etat.ownRectangle); assert.ok(etat.accessible);
       }
       await page.click('#fullscreen');

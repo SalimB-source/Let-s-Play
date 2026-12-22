@@ -61,6 +61,7 @@ try {
     { width: 601, height: 960, lang: 'fr', theme: 'light', mobile: false, thumbnail: 'next-quality', blackThumbnail: 'next-quality' },
     { width: 600, height: 960, lang: 'en', theme: 'dark', mobile: true, thumbnail: 'offline' },
     { width: 390, height: 844, lang: 'fr', theme: 'dark', mobile: true },
+    { width: 320, height: 720, lang: 'fr', theme: 'light', mobile: true },
     { width: 320, height: 720, lang: 'en', theme: 'light', mobile: true },
     { width: 390, height: 844, lang: 'ar', theme: 'dark', mobile: true, blackThumbnail: 'offline' },
     { width: 320, height: 720, lang: 'ar', theme: 'light', mobile: true },
@@ -340,10 +341,14 @@ try {
         const badges = await blackCard.evaluate((element) => {
           const score = element.querySelector('.written-review-score').getBoundingClientRect().toJSON();
           const play = element.querySelector('.video-review-card-play').getBoundingClientRect().toJSON();
-          const overlap = score.left < play.right && score.right > play.left && score.top < play.bottom && score.bottom > play.top;
-          return { score, play, overlap };
+          const credit = element.querySelector('.written-review-image-credit').getBoundingClientRect().toJSON();
+          const frame = element.querySelector('.written-review-image').getBoundingClientRect().toJSON();
+          const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+          return { score, play, credit, frame, overlap: overlaps(score, play), creditOverlap: overlaps(credit, play) || overlaps(credit, score) };
         });
         assert.equal(badges.overlap, false, `la note ne masque pas le bouton de lecture sur téléphone : ${JSON.stringify(badges)}`);
+        assert.equal(badges.creditOverlap, false, `le crédit reste lisible sur téléphone : ${JSON.stringify(badges)}`);
+        assert.ok(badges.credit.left >= badges.frame.left && badges.credit.right <= badges.frame.right, `le crédit tient dans la vignette : ${JSON.stringify(badges)}`);
       }
       for (const control of [blackPoster, blackAction, directLink]) {
         const box = await control.boundingBox();

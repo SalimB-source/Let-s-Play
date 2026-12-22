@@ -14,7 +14,7 @@
  * de noyau ; `rpgStoryDeckRenforts.js` remplace progressivement leurs cartes
  * de soutien par des menaces, des retraits et des figures plus puissantes.
  * Les préconstruits du joueur restent inchangés. La puissance de chaque étage
- * conserve aussi son pacte (PV, main, bouclier) et son plancher d'IA via
+ * conserve aussi son pacte (PV, main) et son plancher d'IA via
  * `rpgDifficulteTours.js` ; ces avantages ne sont pas augmentés par la refonte.
  *
  * La galerie et la page de chaque tour montrent sa **maquette 3D**
@@ -511,7 +511,7 @@ const TOURS_SANS_PRESSION = [
         avatar: 'maitre-des-corbeaux',
         puissance: 7,
         ia: { niveau: 'sablier', style: 'equilibre' },
-        note: '**boss** : le Père des corbeaux retourné. Cinq figures mythiques des deux identités, le gel et l’exil, et un œil dans la nuit qui n’oublie aucun de vos noms.',
+        note: 'Boss : le Père des corbeaux retourné. Cinq figures mythiques des deux identités, le gel et l’exil, et un œil dans la nuit qui n’oublie aucun de vos noms.',
       },
     ],
   },

@@ -10,19 +10,20 @@ import { RPG_CARTE_DEBLOCAGES_CLE, RPG_CARTE_DEBLOCAGE_DUREE, etatDeblocagesCart
 import './rpg-conquete-carte.css';
 
 const ETATS = { conquise: 'Conquise', disponible: 'Disponible', 'en-cours': 'En cours', verrouillee: 'Verrouillée' };
-function AtlasIcon({ type, ...props }) {
+export function AtlasIcon({ type, ...props }) {
   const chemins = { plus: 'M12 5v14M5 12h14', moins: 'M5 12h14', cible: 'M12 2v4m0 12v4M2 12h4m12 0h4M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0',
     ecran: 'M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6',
     carte: 'm3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15',
     cadenas: 'M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5V10Zm7 4v3',
     coche: 'm5 12 4 4L19 6', liste: 'M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1',
+    livre: 'M12 6v14M12 6C10 4.5 7 4 3 4v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2',
     retour: 'M20 12H4m6-6-6 6 6 6', fermer: 'M18 6 6 18M6 6l12 12',
     fleche: 'M4 12h16m-6-6 6 6-6 6' };
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}><path d={chemins[type] ?? chemins.carte} /></svg>;
 }
 
 /** Barre d'étages, un cran par étage déblayé ou à venir. */
-function BarreEtages({ vaincus, total }) {
+export function BarreEtages({ vaincus, total }) {
   return <span className="rpg-atlas-barre" aria-hidden="true">{Array.from({ length: total }, (_, i) => <i key={i} className={i < vaincus ? 'is-vaincu' : undefined} />)}</span>;
 }
 
