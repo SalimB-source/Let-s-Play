@@ -9,7 +9,7 @@
  * `pressionEtage(puissance)` traduit la puissance affichée sur la fiche
  * d'étage en deux leviers, tous deux lisibles **avant** le duel :
  *
- *  - `atouts` : PV de départ, cartes de plus en main et bouclier initial
+ *  - `atouts` : PV de départ et cartes de plus en main
  *    (`rpgAtoutsSorcier` dans `rpgDuel.js`, bornés par `RPG_ATOUTS_MAX`). Le
  *    pacte se cumule avec celui qu'un étage déclare : la pression ne retire
  *    jamais un atout écrit dans les données ;
@@ -20,7 +20,10 @@
  *
  * La rampe est volontairement raide : plus on monte dans les tours, plus le
  * gardien commence loin devant. Rien n'est caché — la fiche d'étage affiche le
- * pacte (« Pacte : +16 PV · +1 carte · bouclier 5 ») et le niveau d'IA.
+ * pacte (« Pacte : +16 PV · +1 carte ») et le niveau d'IA.
+ *
+ * **Pas de bouclier dans la pression.** Aucun gardien de tour ne commence le
+ * duel avec un bouclier : ses PV se touchent dès le premier coup.
  *
  * **Pas de mana dans la pression.** Les règles du Sablier sont aujourd'hui
  * sans mana : `rpgPeutPayer` ne regarde que le prix en PV, et un atout `mana`
@@ -57,14 +60,10 @@ export const RPG_PRESSION_PALIERS_IA = Object.freeze([
 export const RPG_PRESSION_RAMPE = Object.freeze({
   /** PV de départ : 2 par point de puissance, plafonnés à 20. */
   pvParPuissance: 2,
-  /** Bouclier initial : 0,6 par point de puissance (arrondi), plafonné à 10. */
-  bouclierParPuissance: 0.6,
   /** Puissance à partir de laquelle le gardien ouvre avec une carte de plus. */
   mainDes: 7,
   /** Puissance à partir de laquelle le gardien ouvre avec deux cartes de plus. */
   mainForteDes: 12,
-  /** Puissance à partir de laquelle le gardien se présente avec un bouclier. */
-  bouclierDes: 3,
 });
 
 const entierPositif = (valeur) => {
@@ -79,8 +78,8 @@ export function niveauPressionIA(puissance = 0) {
 }
 
 /**
- * Le pacte qu'un étage de cette puissance impose au joueur — PV, cartes en
- * main, bouclier. Toujours dans les bornes du moteur, et toujours croissant.
+ * Le pacte qu'un étage de cette puissance impose au joueur — PV et cartes
+ * en main. Toujours dans les bornes du moteur, et toujours croissant.
  */
 export function atoutsPression(puissance = 0) {
   const p = entierPositif(puissance);
@@ -89,7 +88,6 @@ export function atoutsPression(puissance = 0) {
   return {
     pv: borner(Math.round(p * rampe.pvParPuissance), 'pv'),
     main: borner(p >= rampe.mainForteDes ? 2 : p >= rampe.mainDes ? 1 : 0, 'main'),
-    bouclier: borner(p >= rampe.bouclierDes ? Math.round(p * rampe.bouclierParPuissance) : 0, 'bouclier'),
   };
 }
 
@@ -108,10 +106,11 @@ export function niveauLePlusFort(declare, plancher) {
 }
 
 /** Fusionne les atouts déclarés par un étage avec ceux de la pression :
- *  le maximum levier par levier, pour ne jamais affaiblir un pacte écrit. */
+ *  le maximum levier par levier, pour ne jamais affaiblir un pacte écrit.
+ *  Un bouclier déclaré est ignoré : les gardiens de tour n'en portent pas. */
 export function fusionnerAtouts(declares = null, pression = null) {
   const resultat = {};
-  for (const cle of ['pv', 'mana', 'main', 'bouclier']) {
+  for (const cle of ['pv', 'mana', 'main']) {
     const valeur = Math.max(
       entierPositif(declares?.[cle]),
       entierPositif(pression?.[cle]),
@@ -145,12 +144,11 @@ export function appliquerPressionTours(tours = []) {
 }
 
 /** Le pacte d'un étage en clair, pour les fiches : « Pacte : +12 PV ·
- *  +1 carte · bouclier 6 ». Chaîne vide quand l'étage n'a pas de pacte. */
+ *  +1 carte ». Chaîne vide quand l'étage n'a pas de pacte. */
 export function libellePacte(atouts = null) {
   if (!atouts) return '';
   const morceaux = [];
   if (atouts.pv) morceaux.push(`+${atouts.pv} PV`);
   if (atouts.main) morceaux.push(`+${atouts.main} carte${atouts.main > 1 ? 's' : ''}`);
-  if (atouts.bouclier) morceaux.push(`bouclier ${atouts.bouclier}`);
   return morceaux.length ? `Pacte : ${morceaux.join(' · ')}` : '';
 }

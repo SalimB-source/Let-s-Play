@@ -14,7 +14,7 @@
  * de noyau ; `rpgStoryDeckRenforts.js` remplace progressivement leurs cartes
  * de soutien par des menaces, des retraits et des figures plus puissantes.
  * Les préconstruits du joueur restent inchangés. La puissance de chaque étage
- * conserve aussi son pacte (PV, main, bouclier) et son plancher d'IA via
+ * conserve aussi son pacte (PV, main) et son plancher d'IA via
  * `rpgDifficulteTours.js` ; ces avantages ne sont pas augmentés par la refonte.
  *
  * La galerie et la page de chaque tour montrent sa **maquette 3D**

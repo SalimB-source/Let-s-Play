@@ -536,8 +536,7 @@ export const RPG_TOUR_OUBLIEE_DECKS = {
  * - `puissance` suit l'échelle du Sablier renversé (8 → 14) et la dépasse : 16
  *   au sommet. Elle n'influe pas sur les PV — ce sont les `atouts` qui pèsent.
  * - `atouts` est le pacte de l'étage, lu par `rpgNouveauDuel` : PV de départ,
- *   sources de mana offertes, cartes de départ supplémentaires et bouclier
- *   initial. Tout est affiché sur la fiche d'étage — aucune triche cachée.
+ *   sources de mana offertes et cartes de départ supplémentaires. Tout est affiché sur la fiche d'étage — aucune triche cachée.
  * - `recompense` remplace le barème global pour cet étage : la première
  *   victoire contre L'Oublié paie 30 crédits, le rejeu 5.
  */
@@ -620,9 +619,9 @@ export const RPG_TOUR_OUBLIEE = {
       avatar: 'l-oublie',
       puissance: 16,
       ia: { niveau: 'oubliee', style: 'controle' },
-      atouts: { pv: 12, mana: 1, main: 1, bouclier: 6 },
+      atouts: { pv: 12, mana: 1, main: 1 },
       recompense: { premiere: 30, rejoue: 5 },
-      note: 'Boss quasi imbattable. 37 PV, un mana d’avance dès le premier tour, une carte de plus en main et un bouclier de 6 à briser avant de le toucher. Ses quatre mythiques effacent la table, exilent et reviennent en lambeaux. On ne le bat pas avec un bon deck : on le bat avec un deck parfait, et souvent au second essai. Prime : 30 crédits, une seule fois.',
+      note: 'Boss quasi imbattable. 45 PV et deux cartes de plus en main. Ses quatre mythiques effacent la table, exilent et reviennent en lambeaux. On ne le bat pas avec un bon deck : on le bat avec un deck parfait, et souvent au second essai. Prime : 30 crédits, une seule fois.',
     },
   ],
 };
