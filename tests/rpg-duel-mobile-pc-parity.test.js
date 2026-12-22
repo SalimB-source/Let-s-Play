@@ -127,3 +127,21 @@ test('une structure ou un site seul prend la taille des créatures, sans plafond
   // Un :has() dans un :has() annule toute la règle, sans erreur visible.
   assert.doesNotMatch(paysage, /:has\((?:[^()]|\((?!has))*:has\(/);
 });
+
+test('le PC reprend la disposition du paysage, sans toucher au tactile', () => {
+  const pc = readFileSync(new URL('../src/games/rpg-duel-disposition-pc.css', import.meta.url), 'utf8');
+  const page = readFileSync(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
+  assert.ok(page.indexOf("./rpg-duel-disposition-pc.css") > page.indexOf("./rpg-duel-paysage.css"));
+  const regles = pc.replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(regles, /^\s*@media \(min-width: 1101px\) and \(hover: hover\) and \(pointer: fine\) \{/);
+  assert.equal(regles.match(/@media/g).length, 1, 'tout vit sous la requête du bureau');
+  for (const [, selecteur] of regles.matchAll(/(\.rpg-battle[^{},]*?)\s+\./g)) assert.match(selecteur, /:not\(\.rpg-battle--touch\)/);
+  assert.match(regles, /--pay-main-colonnes: 3;/);
+  assert.match(regles, /\.rpg-sites-lateraux\[data-seule\]\) \{\s*--pay-reserve: var\(--pay-posee\)/);
+  for (const depart of [...regles.matchAll(/:has\(/g)].map(({ index }) => index + 5)) {
+    let fin = depart;
+    for (let ouvertes = 1; ouvertes; fin += 1) ouvertes += regles[fin] === '(' ? 1 : regles[fin] === ')' ? -1 : 0;
+    assert.ok(!regles.slice(depart, fin).includes(':has('), 'un :has imbriqué annule la règle en silence');
+  }
+  assert.doesNotMatch(regles, /ascension/i, 'l’Ascension reste masquée par la feuille premium');
+});
