@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RPG_STORY_TOURS } from '../src/games/rpgStoryTours.js';
 import { resumeConquete } from '../src/games/rpgConqueteAccueil.js';
-import { RPG_CONQUETE_LIEUX, RPG_CARTE_PEINTURE, RPG_CARTE_ZOOM_MAX, prochaineTourCarte, prerequisTourCarte, etatLieuConquete, zoomCarteBorne, cheminCarte } from '../src/games/rpgConqueteCarte.js';
+import { RPG_CONQUETE_LIEUX, RPG_CARTE_PEINTURE, RPG_CARTE_ZOOM_MAX, prochaineTourCarte, prerequisTourCarte, etatLieuConquete, zoomCarteBorne, cheminCarte, vueEnsembleCarte, largeurTourCarte, RPG_CARTE_LARGEUR, RPG_CARTE_HAUTEUR } from '../src/games/rpgConqueteCarte.js';
 
 test('atlas : chaque tour sauvegardée possède un lieu distinct sur le fond de carte', () => {
   assert.deepEqual(Object.keys(RPG_CONQUETE_LIEUX).sort(), RPG_STORY_TOURS.map(t => t.id).sort());
@@ -50,6 +50,17 @@ test('atlas : zoom borné à la vue d’ensemble et à la limite haute, même ap
     assert.equal(zoomCarteBorne(NaN, minimum), minimum);
     assert.equal(zoomCarteBorne(100, minimum), RPG_CARTE_ZOOM_MAX);
     assert.equal(zoomCarteBorne(1.5, minimum), 1.5);
+  }
+});
+
+test('atlas : la vue d’ensemble montre les douze tours, du téléphone au grand écran', () => {
+  for (const [largeur, hauteur] of [[1080, 810], [1540, 1080], [608, 390], [431, 375], [390, 312], [3000, 2160]]) {
+    const vue = vueEnsembleCarte(largeur, hauteur), tour = largeurTourCarte(vue.zoom);
+    for (const [id, lieu] of Object.entries(RPG_CONQUETE_LIEUX)) {
+      const x = (lieu.x * RPG_CARTE_LARGEUR / 100 - vue.x) * vue.zoom + largeur / 2;
+      const y = (lieu.y * RPG_CARTE_HAUTEUR / 100 - vue.y) * vue.zoom + hauteur / 2;
+      assert.ok(x - tour / 2 >= 0 && x + tour / 2 <= largeur && y - tour * 1.06 >= 0 && y + tour * .15 <= hauteur, `${largeur}×${hauteur} : ${id} visible en entier`);
+    }
   }
 });
 
@@ -101,12 +112,14 @@ test('atlas : une tour conquise garde sa maquette intacte sur la carte et dans l
 
 test('atlas : la tour du Souk est posée dans l’enceinte du marché peint', () => {
   const souk = RPG_CONQUETE_LIEUX['tour-du-souk'];
-  assert.equal(souk.x, 36);
-  assert.equal(souk.y, 71);
+  // Enceinte du marché, relevée sur la peinture elle-même (en % de l'image).
+  const x = (souk.x * RPG_CARTE_LARGEUR / 100 - RPG_CARTE_PEINTURE.x) / RPG_CARTE_PEINTURE.largeur * 100;
+  const y = (souk.y * RPG_CARTE_HAUTEUR / 100 - RPG_CARTE_PEINTURE.y) / RPG_CARTE_PEINTURE.hauteur * 100;
+  assert.ok(x > 19 && x < 40 && y > 59 && y < 79, `souk à ${x} ; ${y}`);
   assert.equal(souk.type, 'souk');
   // Les chemins utilisent ces mêmes coordonnées, sans changer les prérequis.
   const trajet = cheminCarte(RPG_CONQUETE_LIEUX['tour-des-listes'], souk);
-  assert.ok(trajet.endsWith(`${36 * 1264 / 100} ${71 * 848 / 100}`));
+  assert.ok(trajet.endsWith(`${souk.x * RPG_CARTE_LARGEUR / 100} ${souk.y * RPG_CARTE_HAUTEUR / 100}`));
 });
 
 test('atlas : la peinture de Bab El est livrée en 4K et garde les proportions du canevas', async () => {

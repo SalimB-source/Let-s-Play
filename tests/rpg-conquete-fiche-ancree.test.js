@@ -5,9 +5,8 @@ import { createRoot } from 'react-dom/client';
 import { JSDOM } from 'jsdom';
 import { createServer } from 'vite';
 import { RPG_STORY_TOURS } from '../src/games/rpgStoryTours.js';
-import { RPG_CONQUETE_LIEUX } from '../src/games/rpgConqueteCarte.js';
 
-test('Conquête : la fiche s’ouvre sous la tour sélectionnée et peut se fermer', async () => {
+test('Conquête : la fiche reste fixée à côté de la carte et suit la tour choisie', async () => {
   const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', {
     url: 'https://example.test/',
     pretendToBeVisual: true,
@@ -31,34 +30,24 @@ test('Conquête : la fiche s’ouvre sous la tour sélectionnée et peut se ferm
     const tour = RPG_STORY_TOURS[0];
     const bilan = resumeConquete({ etagesVaincus: [] }, {});
     root = createRoot(document.getElementById('root'));
-    await act(async () => root.render(React.createElement(Carte, {
-      bilan,
-      selection: tour.id,
-      pleinEcran: true,
-      onSelect() {},
-      onOpen() {},
+    const rendre = selection => act(async () => root.render(React.createElement(Carte, {
+      bilan, selection, pleinEcran: true, onSelect: rendre, onOpen() {},
     })));
+    await rendre(tour.id);
 
-    const ficheInitiale = document.querySelector('.rpg-atlas-fiche');
-    const marqueur = document.querySelector(`[data-conquete-selection="${tour.id}"]`);
-    assert.ok(ficheInitiale.hidden, 'la fenêtre reste fermée tant qu’aucune tour n’est choisie');
-    assert.equal(ficheInitiale.parentElement.classList.contains('rpg-atlas__terrain'), true,
-      'la fiche est placée dans le terrain de la carte');
-    assert.equal(marqueur.getAttribute('aria-expanded'), 'false');
-
-    await act(async () => marqueur.click());
     const fiche = document.querySelector('.rpg-atlas-fiche');
-    const lieu = RPG_CONQUETE_LIEUX[tour.id];
-    assert.equal(fiche.hidden, false);
-    assert.equal(marqueur.getAttribute('aria-expanded'), 'true');
+    assert.equal(fiche.hidden, false, 'la fiche est là dès l’ouverture');
+    assert.equal(fiche.closest('.rpg-atlas__viewport'), null, 'la fiche ne défile pas avec la carte et ne la recouvre pas');
     assert.equal(fiche.dataset.tourFiche, tour.id);
-    assert.equal(fiche.style.left, `${lieu.x}%`);
-    assert.equal(fiche.style.top, `calc(${lieu.y}% + 52px)`);
-    assert.equal(fiche.querySelector('h3').textContent, tour.nom);
+    assert.equal(fiche.querySelectorAll('.rpg-atlas-barre i').length, tour.etages.length, 'un cran par étage');
+    assert.equal(document.querySelector('.rpg-atlas__defilement, .rpg-atlas__region'), null, 'ni flèches ni cadres sur le dessin');
 
-    await act(async () => fiche.querySelector('.rpg-atlas-fiche__retour').click());
-    assert.equal(fiche.hidden, true, 'le bouton de fermeture replie la fiche');
-    assert.equal(marqueur.getAttribute('aria-expanded'), 'false');
+    const autre = RPG_STORY_TOURS[1];
+    await act(async () => document.querySelector(`[data-conquete-selection="${autre.id}"]`).click());
+    assert.equal(document.querySelector('.rpg-atlas-fiche'), fiche, 'la fiche garde sa place');
+    assert.equal(fiche.dataset.tourFiche, autre.id);
+    assert.equal(fiche.querySelector('h3').textContent, autre.nom);
+    assert.match(fiche.querySelector('.rpg-atlas-fiche__verrou').textContent, new RegExp(tour.nom));
   } finally {
     if (root) await act(async () => root.unmount());
     await vite.close();
