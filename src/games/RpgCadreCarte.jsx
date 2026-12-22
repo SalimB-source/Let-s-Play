@@ -1,10 +1,11 @@
 import { rpgEstEffetReponse } from './rpgEffetReponse.js';
-import { CARD_FRAME_COLORS, RPG_ELEMENTS, cardColors, carteEstCadree } from './rpgCards.js';
+import { CARD_FRAME_COLORS, RPG_ELEMENTS, cardColors, cardRarityInfo, carteEstCadree } from './rpgCards.js';
 import svgCadre from './assets/cadre-le-sablier.svg?raw';
 import RpgEclairActivation from './RpgEclairActivation.jsx';
 import RpgSpiraleReponse from './RpgSpiraleReponse.jsx';
 import { RPG_ACTIVATION_RECHARGE_TOURS, rpgActivationRechargeRestante, rpgProgressionRechargeActivation, rpgTexteRechargeActivation } from './rpgActivationRecharge.js';
 import './rpg-cadre-carte.css';
+import './rpg-carte-moderne.css';
 
 // La géométrie reste celle du SVG fourni. Les couleurs sont injectées dans
 // une copie autonome du dessin, jamais dans un masque de l'illustration.
@@ -31,6 +32,23 @@ function fondCadre(carte) {
     cadresParCouleurs.set(cle, `url("data:image/svg+xml,${encodeURIComponent(dessin)}")`);
   }
   return cadresParCouleurs.get(cle);
+}
+
+/** Le liseré et le voile de lecture de la face moderne : une seule couleur par
+ * élément, un dégradé franc pour les hybrides. Purement décoratif. */
+function RpgFaceModerne({ carte }) {
+  const presentes = cardColors(carte);
+  const couleurs = RPG_ELEMENTS.filter((element) => presentes.includes(element))
+    .map((element) => CARD_FRAME_COLORS[element].color);
+  return <span
+    className="rpg-face-moderne"
+    data-rarete={cardRarityInfo(carte).key}
+    style={couleurs.length ? {
+      '--face-teinte': couleurs[0],
+      '--face-teinte-2': couleurs.at(-1),
+    } : undefined}
+    aria-hidden="true"
+  />;
 }
 
 /** Le badge reste indépendant du cadre. */
@@ -66,8 +84,14 @@ export function RpgBadgeActivation({ carte, entite, rechargeToursRestants, class
 export default function RpgCadreCarte({ carte, afficherActivation = true, activationIndisponible = false }) {
   if (!carte?.kind) return null;
   if (!carteEstCadree(carte)) {
-    return afficherActivation ? <RpgBadgeActivation carte={carte} indisponible={activationIndisponible} /> : null;
+    return <>
+      <RpgFaceModerne carte={carte} />
+      {afficherActivation && <RpgBadgeActivation carte={carte} indisponible={activationIndisponible} />}
+    </>;
   }
   const backgroundImage = fondCadre(carte);
-  return <span className="rpg-cadre-carte rpg-cadre-carte--sablier" style={backgroundImage ? { backgroundImage } : undefined} aria-hidden="true" />;
+  return <>
+    <span className="rpg-cadre-carte rpg-cadre-carte--sablier" style={backgroundImage ? { backgroundImage } : undefined} aria-hidden="true" />
+    <RpgFaceModerne carte={carte} />
+  </>;
 }
