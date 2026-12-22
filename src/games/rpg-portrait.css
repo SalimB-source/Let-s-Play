@@ -972,27 +972,3 @@
     aspect-ratio: .74;
   }
 }
-
-/* Téléphone couché : le duel mobile est volontairement portrait uniquement.
-   On bloque les interactions plutôt que de laisser l'ancien HUD paysage
-   superposer les avatars, les réserves, les cartes et la main. */
-@media (orientation: landscape) and (pointer: coarse) and (max-width: 900px) {
-  .rpg-battle[data-scene="duel"].rpg-battle--touch::after {
-    content: "Tournez votre téléphone en portrait pour jouer";
-    position: fixed;
-    inset: 0;
-    z-index: 999999;
-    display: grid;
-    place-items: center;
-    box-sizing: border-box;
-    padding: 28px;
-    background:
-      radial-gradient(ellipse at 50% 42%, rgba(45, 64, 104, .96), rgba(5, 7, 18, .99) 72%);
-    color: #f6e6bd;
-    font: 700 clamp(18px, 3vw, 26px)/1.35 system-ui, sans-serif;
-    letter-spacing: .02em;
-    text-align: center;
-    text-wrap: balance;
-    pointer-events: auto;
-  }
-}

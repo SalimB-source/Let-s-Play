@@ -143,6 +143,8 @@ import RpgZonesMobile from './RpgZonesMobile.jsx';
 import RpgCardPileStack from './RpgCardPileStack.jsx';
 import './rpg-zones-mobile.css';
 import './rpg-duel-mobile-polish.css';
+// Dernière feuille du duel : elle seule place les blocs au doigt, téléphone couché.
+import './rpg-duel-paysage.css';
 import { RpgAccueilOverview, RpgAccueilRaccourcis } from './RpgAccueilOverview.jsx';
 import './rpg-interface-moderne.css';
 import RpgConqueteCarte from './RpgConqueteCarte.jsx';
@@ -1225,12 +1227,12 @@ function CombatActionIcon({ type }) {
 // Les six phases d'un tour (voir RPG_PHASES dans rpgDuel.js). `label` est le nom
 // court ; `title` le nom complet, lu par les lecteurs d'écran et au survol.
 const RPG_PHASE_STEPS = [
-  { id: 'debut', label: 'Début', title: 'Début de tour' },
-  { id: 'principale', label: 'Principale', title: 'Phase principale' },
-  { id: 'attaque', label: 'Attaque', title: 'Phase d’attaque' },
-  { id: 'blocage', label: 'Blocage', title: 'Phase de blocage' },
-  { id: 'principale2', label: '2ᵉ principale', title: 'Deuxième phase principale' },
-  { id: 'fin', label: 'Fin', title: 'Fin de tour' },
+  { id: 'debut', label: 'Début', mot: 'Début du tour', title: 'Début de tour' },
+  { id: 'principale', label: 'Principale', mot: 'Préparation', title: 'Phase principale' },
+  { id: 'attaque', label: 'Attaque', mot: 'Attaque', title: 'Phase d’attaque' },
+  { id: 'blocage', label: 'Blocage', mot: 'Défense', title: 'Phase de blocage' },
+  { id: 'principale2', label: '2ᵉ principale', mot: 'Après l’attaque', title: 'Deuxième phase principale' },
+  { id: 'fin', label: 'Fin', mot: 'Fin du tour', title: 'Fin de tour' },
 ];
 
 function PhaseGlyph({ phase }) {
@@ -1286,6 +1288,7 @@ function PhaseTrack({ current, jouees = [], steps = RPG_PHASE_STEPS, ariaLabel =
             key={step.id}
             className={`rpg-phase-step${active ? ' is-active' : ''}${jouee ? ' is-jouee' : ''}`}
             data-phase={step.id}
+            data-mot={step.mot}
             aria-current={active ? 'step' : undefined}
             title={title}
           >
@@ -3151,9 +3154,14 @@ function MenuActionsCreature({ cardRef, carte, entiteId, sortie = false, onAttaq
       const largeur = menu.offsetWidth;
       const hauteur = menu.offsetHeight;
       const marge = 4;
-      const x = Math.max(base.left + marge, Math.min(r.left + r.width / 2 - largeur / 2, base.right - largeur - marge));
+      // En paysage tactile (`rpg-duel-paysage.css`), le menu reste sous sa
+      // carte : au-dessus, il cacherait les créatures adverses. Il ne
+      // mord pas non plus sur la colonne de « Fin du tour ».
+      const sousCarte = win.getComputedStyle(menu).getPropertyValue('--menu-sous-carte').trim() === '1';
+      const bordDroit = (sousCarte && hote.querySelector('.rpg-turn-rail')?.getBoundingClientRect().left) || base.right;
+      const x = Math.max(base.left + marge, Math.min(r.left + r.width / 2 - largeur / 2, bordDroit - largeur - marge));
       const auDessus = r.top - hauteur - 10;
-      const y = Math.max(base.top + marge, Math.min(auDessus >= base.top + marge ? auDessus : r.bottom + 10, base.bottom - hauteur - marge));
+      const y = Math.max(base.top + marge, Math.min(sousCarte ? r.bottom + 3 : auDessus >= base.top + marge ? auDessus : r.bottom + 10, base.bottom - hauteur - marge));
       menu.style.left = `${x - base.left}px`;
       menu.style.top = `${y - base.top}px`;
       menu.style.visibility = carte.closest('[inert]') || r.bottom <= base.top || r.top >= base.bottom || r.right <= base.left || r.left >= base.right ? 'hidden' : 'visible';
@@ -11897,6 +11905,16 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     return (reponseApresBlocage ? carte.instant : monTour || (reponseActive && carte.instant))
       && (lancementGratuit || rpgPeutPayer(duel.joueur, carte));
   };
+  // La carte peut partir maintenant : payable, avec une cible, et pour une arme
+  // avec un porteur. C'est la règle du halo, du clic et du glisser de la main.
+  const carteJouable = (carte) => !defausseOuverte && peutJouerCarte(carte)
+    && (!carteEstArme(carte) || carte.armeVivante || duel.joueur.creatures.some((c) => !c.mur && rpgArmeCompatible(carte, c) && !rpgEstProtegee(c, cardColors(carte))));
+  // Plus rien à jouer, à attaquer ni à activer : « Fin du tour » s'allume.
+  const tourEpuise = monTour && !phase && !combatEntrant && !defausseOuverte && !mulliganOuvert
+    && !(attaqueTousDisponible && !attaqueJouee)
+    && !duel.joueur.creatures.some((entite) => rpgPeutActiverCapacite(duel, 'joueur', entite.id)
+      || rpgPeutActiverArme(duel, 'joueur', entite.id))
+    && !duel.joueur.main.some((carteId) => carteJouable(cardById(carteId)));
   const raisonIndisponible = (carte) => {
     if (!carte || !duel.joueur.main.includes(carte.id)) return null;
     const sansPorteur = carteEstArme(carte) && !carte.armeVivante
@@ -15020,8 +15038,11 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     const structure = sites.find((entite) => Boolean(cardById(entite.carteId)?.structure));
     const site = sites.find((entite) => !cardById(entite.carteId)?.structure);
     const coteCarte = cote === 'joueur' ? 'joueur' : 'ennemi';
+    // La carte tenue (glissée ou en attente de sa case) éclaire sa réserve.
+    const carteTenue = cote === 'joueur' ? cardById(carteGlissee ?? poseEnCours?.carteId) : null;
+    const familleVisee = carteTenue?.kind !== 'site' ? null : carteTenue.structure ? 'structure' : 'site';
     const rendreSlot = (famille, entite, libelle) => (
-      <div className={`rpg-sites-lateraux__slot rpg-sites-lateraux__slot--${famille}`} key={famille} data-site-slot={famille} aria-label={libelle}>
+      <div className={`rpg-sites-lateraux__slot rpg-sites-lateraux__slot--${famille}`} key={famille} data-site-slot={famille} data-visee={!entite && familleVisee === famille ? 'true' : undefined} aria-label={libelle}>
         <span className="rpg-sites-lateraux__label">{libelle}</span>
         {entite ? <TableCard entite={entite} cote={coteCarte}
           playerTurn={tourDuJoueur && !attaqueJouee && !vainqueur}
@@ -16667,6 +16688,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
               </button>
             )}
             <button type="button" className={`rpg-btn rpg-btn--endturn${flipTourNeuf ? ' is-tour-neuf' : ''}`}
+              data-tour-epuise={tourEpuise ? 'true' : undefined}
               data-tutorial-target={cibleTutoriel('end-turn') ? 'end-turn' : undefined}
               data-key-hint="Espace"
               title="Raccourci clavier : Espace"
@@ -16723,8 +16745,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
               const peutRepondre = reponseActive && carte.instant;
               // La même règle commande le halo, le clic et le glisser :
               // une carte allumée mais injouable enfermerait le joueur.
-              const baseJouable = !defausseOuverte && peutJouerCarte(carte)
-                && (!carteEstArme(carte) || carte.armeVivante || duel.joueur.creatures.some((c) => !c.mur && rpgArmeCompatible(carte, c) && !rpgEstProtegee(c, cardColors(carte))));
+              const baseJouable = carteJouable(carte);
               const jouable = defausseOuverte || baseJouable;
               // Or uniquement pour une invocation spéciale réellement disponible,
               // pendant son tour, jamais pour une pose normale ou défausse.

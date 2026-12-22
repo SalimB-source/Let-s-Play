@@ -180,54 +180,6 @@
   .rpg-sites-lateraux__empty { min-height: 38px; }
 }
 
-/* Le duel tactile paysage garde une vraie gouttière latérale, même sur une
-   tablette large. Les deux groupes restent séparés et chaque carte conserve
-   un format vertical proche des piles du cimetière et du deck. */
-@media (orientation: landscape) {
-  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-sites-lateraux {
-    left: 390px;
-    width: clamp(50px, 3.7vw, 58px);
-    gap: clamp(5px, .7vh, 8px);
-  }
-  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-sites-lateraux--ennemi {
-    top: 11%;
-  }
-  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-sites-lateraux--joueur {
-    bottom: 11%;
-  }
-  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__slot {
-    gap: 3px;
-  }
-  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__label {
-    font-size: clamp(6px, .43vw, 7px);
-    letter-spacing: .02em;
-  }
-  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__empty {
-    aspect-ratio: .74;
-    min-height: 42px;
-    gap: 2px;
-    border-radius: 5px;
-  }
-  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__empty > span {
-    font-size: 17px;
-  }
-  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__empty > small {
-    font-size: 6px;
-  }
-}
-@media (max-height: 520px) and (orientation: landscape) {
-  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-sites-lateraux {
-    width: 46px;
-    gap: 3px;
-  }
-  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-sites-lateraux--ennemi {
-    top: 7%;
-  }
-  .rpg-battle[data-scene="duel"].rpg-battle--touch .card-table > .rpg-sites-lateraux--joueur {
-    bottom: 7%;
-  }
-}
-
 /* Décalage vertical léger des réserves sur PC uniquement. Celles du joueur
    remontent au niveau de sa plaque et de ses piles. */
 @media (pointer: fine) {

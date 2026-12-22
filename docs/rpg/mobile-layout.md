@@ -1,5 +1,9 @@
 # Duel mobile : debout comme couché, actions directes
 
+> **Duel, téléphone couché** : toute la géométrie vit dans `src/games/rpg-duel-paysage.css`
+> (mesures `--pay-*` en tête de feuille). Modifier ces mesures plutôt que d’ajouter
+> des blocs dans une autre feuille.
+
 ## Présentation
 
 `src/games/rpg-mobile.css` contient la présentation tactile, activée par `.rpg-battle--touch` (application Android, pointeur tactile ou fenêtre ≤ 1 100 px).
