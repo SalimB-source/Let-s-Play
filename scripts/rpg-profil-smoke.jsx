@@ -582,7 +582,7 @@ export async function checkRpgProfilEcran(assert) {
     await act(async () => noeud('[data-profil-retour]').click());
 
     // ── La chronique active s’ouvre depuis Conquête, dans l’Atlas ──────────
-    await act(async () => noeud('.rpg-mode-menu__hero-actions .rpg-menu-button--conquete').click());
+    await act(async () => noeud('.rpg-accueil .rpg-menu-button--conquete').click());
     assert.ok(noeud('.rpg-atlas'), 'la carte de Conquête ouvre l’Atlas');
     const chronique = noeud('[data-conquete-chronique]');
     assert.ok(chronique, 'la chronique est intégrée au même écran');

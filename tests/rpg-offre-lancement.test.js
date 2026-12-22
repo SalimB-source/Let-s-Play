@@ -39,17 +39,15 @@ test('le reçu est strict et la disponibilité ne dépend plus de la date', () =
   assert.doesNotMatch(module, /Date\.parse|Date\.now|FIN_OFFRE/);
 });
 
-test('le slide conduit au Souk et la bannière permet de récupérer le cadeau, sans ancienne offre payante', () => {
+test('l’accueil annonce le cadeau et la bannière du Souk permet de récupérer le cadeau, sans ancienne offre payante', () => {
   const lire = p => readFileSync(new URL(p, import.meta.url), 'utf8');
   const page = lire('../src/games/RpgDuelPage.jsx'), souk = lire('../src/games/RpgSouk.jsx'), composant = lire('../src/games/RpgOffreLancement.jsx');
-  assert.match(page, /offreActive && <div className=\{`rpg-mode-menu__diapo rpg-mode-menu__diapo--offre/);
+  assert.match(page, /boostersOfferts=\{offreActive \? OFFRE_LANCEMENT\.boosters : 0\}/);
   assert.match(page, /const offreActive = offreLancementActive\(portefeuille\)/);
   assert.match(page, /onReclamerLancement=\{reclamerLancement\}/);
   assert.match(souk, /onReclamer=\{onReclamerLancement\}/);
   assert.match(composant, /Recevoir mes 3 boosters/);
-  assert.match(composant, /onClick=\{onOuvrirSouk\} tabIndex=\{actif \? 0 : -1\}/);
   assert.doesNotMatch(page + composant, /Paiement bientôt|5 euros au lieu|−50 %|OFFRE_LANCEMENT\.prixInitial|30 décembre 2026/);
-  assert.match(page, /aria-hidden=\{diapoAffichee !== RPG_OFFRE_DIAPO\}/);
   const affiche = readFileSync(new URL('../public/sablier-promo/offre-lancement-salem.webp', import.meta.url));
   assert.equal(affiche.toString('ascii', 0, 4), 'RIFF');
   assert.equal(affiche.toString('ascii', 8, 12), 'WEBP');

@@ -56,21 +56,6 @@ test('navigation mobile : tous les onglets visibles, sans défilement horizontal
   assert.match(css, /button:focus-visible/);
 });
 
-test('accueil mobile : diaporama avant les modes et quêtes, sans modifier les autres écrans', () => {
-  const debut = page.indexOf('<main className="rpg-mode-menu__play">');
-  const fin = page.indexOf('</main>', debut);
-  const accueil = page.slice(debut, fin);
-  assert.ok(accueil.indexOf('className="rpg-mode-menu__hero"') < accueil.indexOf('className="rpg-mode-menu__modes-col"'));
-  assert.ok(accueil.indexOf('className="rpg-mode-menu__modes-col"') < accueil.indexOf('<RpgQuetesDuJour'));
-  const mobile = css.slice(css.indexOf('/* Sur mobile, le diaporama'));
-  assert.match(mobile, /@media \(max-width: 700px\)/);
-  assert.match(mobile, /\.rpg-mode-menu__hero\s*\{[^}]*grid-row:\s*1/s);
-  assert.match(mobile, /\.rpg-mode-menu__modes-col\s*\{[^}]*grid-row:\s*2/s);
-  assert.match(mobile, /\.rpg-quests-jour\s*\{[^}]*grid-row:\s*3/s);
-  assert.match(mobile, /min-height:\s*230px/);
-  assert.match(mobile, /:not\(\.rpg-mode-menu__play--full\)/);
-});
-
 test('styles mobiles : neuf boutons rapprochés sur une rangée de 320 à 1000 px, noms accessibles conservés', () => {
   const battle = readFileSync(new URL('../src/games/rpg-battle.css', import.meta.url), 'utf8');
   const analyse = new JSDOM(`<style>${css}</style>`);

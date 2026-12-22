@@ -1,34 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { diapoSuivante } from '../src/games/rpgDiaporama.js';
-import { RPG_OFFRE_DIAPO, RPG_PROMO_DEBUT, RPG_PROMO_SLIDES } from '../src/games/rpgPromoSlides.js';
+import { RPG_PROMO_SLIDES } from '../src/games/rpgPromoSlides.js';
 import { RAYONS, carteFavoriseeRayon } from '../src/games/rpgBoosters.js';
 import { cardById } from '../src/games/rpgCards.js';
 
 const lire = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
-test('le diaporama présente les sets et le comptoir vend leurs boosters au même tarif', () => {
-  const page = lire('../src/games/RpgDuelPage.jsx');
+test('le comptoir vend les sets et l’accueil montre leurs boosters au même tarif', () => {
   const souk = lire('../src/games/RpgSouk.jsx');
   const css = lire('../src/games/rpg-souk.css');
   assert.ok(existsSync(new URL('../public/sablier-promo/booster-vampires.webp', import.meta.url)));
   assert.equal(RPG_PROMO_SLIDES[0].fond, 'fond-vampires.webp');
   assert.equal(RPG_PROMO_SLIDES[0].paquet, 'paquet-vampires.webp');
-  assert.match(page, /RPG_PROMO_SLIDES\.map\(\(slide, index\) =>/);
-  assert.match(page, /diapoAffichee === RPG_OFFRE_DIAPO[^\n]*RpgOffreLancement/);
   assert.match(souk, /rayons\.map\(/);
   assert.match(css, /\.rpg-souk__rayon--set-pirates/);
   assert.match(souk, /Thème \{etat\.rayon\.nom\} favorisé ×10/);
 });
 
 test('les six slides ont un décor plein cadre et un sachet séparé aux bonnes dimensions', () => {
-  const page = lire('../src/games/RpgDuelPage.jsx');
-  const css = lire('../src/games/rpg-battle.css');
-  assert.equal(RPG_PROMO_DEBUT, 3);
   assert.deepEqual(RPG_PROMO_SLIDES.map((slide) => slide.id),
     ['vampires', 'pirates', 'vikings', 'samourais', 'sable', 'egyptiens']);
-  assert.equal(RPG_OFFRE_DIAPO, 9);
   assert.equal(RAYONS.length, RPG_PROMO_SLIDES.length + 1, 'un paquet ordinaire et les six boosters des slides');
   for (const [index, slide] of RPG_PROMO_SLIDES.entries()) {
     const rayon = RAYONS.find((entree) => entree.id === (slide.id === 'vampires' ? 'vampires' : `set-${slide.id}`));
@@ -46,22 +38,6 @@ test('les six slides ont un décor plein cadre et un sachet séparé aux bonnes 
     assert.ok(slide.description.includes(['Embuscade', 'Abordage', 'Furie', 'Harakiri', 'Butin', 'Tribut'][index]), slide.id);
     assert.ok(slide.titre.length === 2 && slide.capacite && slide.texte && slide.accent, `texte du slide ${slide.id}`);
   }
-  assert.match(page, /sablier-promo\/\$\{slide\.fond\}/);
-  assert.match(page, /sablier-promo\/\$\{slide\.paquet\}/);
-  assert.match(page, /className="rpg-mode-menu__promo-texte"/);
-  assert.match(page, /promoAffichee && <p className="sr-only">\{promoAffichee\.description\}<\/p>/);
-  assert.match(page, /data-promo-visible=\{promoAffichee \? 'true' : undefined\}/);
-  assert.match(page, /promoAffichee \|\| \(offreActive && diapoAffichee === RPG_OFFRE_DIAPO\) \? 9000 : 6000/);
-  assert.match(css, /\.rpg-mode-menu__promo-fond \{[^}]*object-fit: cover;/s,
-    'seul le décor est recadré pour remplir la vitrine');
-  assert.match(css, /\.rpg-mode-menu__promo-paquet \{[^}]*object-fit: contain;/s,
-    'le sachet entier tient dans sa colonne');
-  assert.doesNotMatch(css, /\.rpg-mode-menu__promo-affiche \{ object-fit: contain; \}/,
-    'plus de grande affiche au texte incrusté ni de bandes vides');
-  assert.doesNotMatch(css, /\.rpg-mode-menu__hero:is\(\[data-promo-visible="true"\], \[data-offre-visible="true"\]\) \{ min-height:/,
-    'les boosters utilisent la même vitrine que les illustrations');
-  assert.match(css, /\.rpg-mode-menu__promo-paquet \{ height: 100%; \}/,
-    'le sachet profite de la hauteur disponible sur mobile');
 });
 
 test('les cinq sets reprennent le vrai sachet scellé du booster Vampires', () => {
@@ -95,13 +71,4 @@ test('les cinq nouveaux boosters montrent la même figure emblématique au Souk 
     'Salem et Vampires gardent leur ancien cadrage');
   assert.match(rendu, /def render_responsive_assets\(\):/);
   assert.match(rendu, /OUTPUT \/ f'paquet-\{slug\}\.webp'/);
-});
-
-test('les flèches parcourent tous les sets avant l’offre, avec et sans elle', () => {
-  const sansOffre = RPG_OFFRE_DIAPO;
-  assert.equal(diapoSuivante(RPG_PROMO_DEBUT, 1, sansOffre), RPG_PROMO_DEBUT + 1);
-  assert.equal(diapoSuivante(0, -1, sansOffre), RPG_OFFRE_DIAPO - 1);
-  assert.equal(diapoSuivante(RPG_OFFRE_DIAPO - 1, 1, sansOffre), 0);
-  assert.equal(diapoSuivante(RPG_OFFRE_DIAPO - 1, 1, sansOffre + 1), RPG_OFFRE_DIAPO);
-  assert.equal(diapoSuivante(RPG_OFFRE_DIAPO, 1, sansOffre + 1), 0);
 });

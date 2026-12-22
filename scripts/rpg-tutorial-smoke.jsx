@@ -564,7 +564,7 @@ export async function checkRpgCardGuide(assert) {
     assert.ok(exempleIds().includes('contresort-des-abimes'), 'la fiche Contresorts pointe vers une vraie carte');
     await harnais.click(container.querySelector('.rpg-tutorial__close'), 'la fermeture du guide');
     assert.equal(container.querySelector('.rpg-card-guide'), null, 'fermer le guide revient au menu Jouer');
-    assert.ok(container.querySelector('.rpg-mode-menu__play'), 'le menu principal réapparaît sans démarrer un duel');
+    assert.ok(container.querySelector('.rpg-accueil'), 'le menu principal réapparaît sans démarrer un duel');
   } finally {
     await act(async () => { harnais.root.unmount(); });
     container.remove();

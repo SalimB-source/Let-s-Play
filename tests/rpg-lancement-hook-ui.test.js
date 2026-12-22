@@ -75,11 +75,6 @@ test('bannière : le bouton récupère le cadeau et ne simule aucun paiement', a
     const html = renderToStaticMarkup(React.createElement(Offre, { onReclamer: () => true }));
     assert.match(html, /3 boosters gratuits/); assert.match(html, /15 cartes à découvrir/);
     assert.doesNotMatch(html, /5 €|10 €|−50|Paiement|décembre/);
-    const slide = renderToStaticMarkup(React.createElement(Offre, { variante: 'slide', actif: true, onOuvrirSouk: () => {} }));
-    assert.match(slide, /data-offre-boosters="3"/);
-    assert.match(slide, /3 boosters gratuits/);
-    assert.match(slide, /Récupérer mes 3 boosters/);
-    assert.doesNotMatch(slide, /10 boosters|5 €|10 €|Paiement|−50/);
     const disabled = renderToStaticMarkup(React.createElement(Offre, { onReclamer: () => true, indisponible: true }));
     assert.match(disabled, /disabled=""/); assert.match(disabled, /synchronisation/);
   } finally { await server.close(); }

@@ -103,7 +103,7 @@ for (const [width, height] of FORMATS) {
     const page = await context.newPage();
     await page.goto(URL);
     await page.addStyleTag({ content: 'nav[aria-label="Navigation principale"]{display:none !important}' });
-    await page.locator('.rpg-mode-menu__hero-actions .rpg-menu-button--conquete, [data-accueil-jouer="conquete"]').first().click();
+    await page.locator('.rpg-accueil .rpg-menu-button--conquete, [data-accueil-jouer="conquete"]').first().click();
     await page.locator('.rpg-conquete-carrousel .rpg-story-tower').waitFor();
     await page.evaluate(() => document.fonts.ready);
 

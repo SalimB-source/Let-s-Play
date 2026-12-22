@@ -131,7 +131,7 @@ function LigneQuete({ id, etatQuetes, onReclamer, onRemplacer, peutRemplacer, on
         {reclamee ? (
           <p className="rpg-quests-jour__pris" data-jouer-pris>Coffre ouvert</p>
         ) : terminee ? (
-          <p className="rpg-quests-jour__ouvre">Ouvrez le coffre&nbsp;!</p>
+          <button type="button" className="rpg-quests-jour__ouvre" onClick={reclamer} aria-label={`Ouvrir le coffre de « ${quete.titre} »`}>Ouvrir&nbsp;!</button>
         ) : (
           <span className="rpg-quests-jour__encore sr-only" data-jouer-reste={reste}>
             {reste === 1 ? 'Encore 1.' : `Encore ${reste}.`}

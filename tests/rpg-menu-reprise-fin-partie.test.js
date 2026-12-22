@@ -136,7 +136,7 @@ test('après « Retour aux tours », un duel terminé ne propose plus de le repr
 
         // ── Une partie lancée depuis la carte « Conquête » : le bouton de
         // reprise vit sur le menu tant qu'elle n'est pas finie.
-        await cliquer(boutonTexte(container, '.rpg-mode-menu__hero-actions .rpg-menu-button--conquete', 'Conquête'), 'carte Conquête');
+        await cliquer(boutonTexte(container, '.rpg-accueil .rpg-menu-button--conquete', 'Conquête'), 'carte Conquête');
         await cliquer(container.querySelector(`.rpg-atlas-fiche__jouer[data-tour="${premiereTour.id}"]`), 'la première tour');
         await cliquer(container.querySelector(`.rpg-etage[data-etage="${premierEtage.id}"]`), 'le premier étage');
         await passerMulligan(container, cliquer);

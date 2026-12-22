@@ -87,7 +87,7 @@ for (const mobile of [false, true]) test(`Conquête ${mobile ? 'mobile' : 'PC'} 
     const tourAffichee = (container) => container
       .querySelector('.rpg-atlas-fiche__jouer')?.getAttribute('data-tour') ?? null;
     const allerConquete = (container) => cliquer(
-      boutonTexte(container, '.rpg-mode-menu__hero-actions .rpg-menu-button--conquete', 'Conquête'),
+      boutonTexte(container, '.rpg-accueil .rpg-menu-button--conquete', 'Conquête'),
       'carte Conquête',
     );
     const monterSession = async (container) => {
