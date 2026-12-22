@@ -255,3 +255,61 @@
   text-shadow: none;
 }
 :is(body, #carte-moderne) .rpg-atelier__cout b { color: inherit; font-family: 'Google Sans', system-ui, sans-serif; }
+
+/* ── Les Défenseurs : une carte en forme d'écu ────────────────────────────
+   Le haut reste droit, le bas se resserre jusqu'à une pointe. La forme passe
+   par les rayons de la carte : les halos, les contours de ciblage et les
+   voiles d'état la suivent d'eux-mêmes. Sans `corner-shape`, le bas s'arrondit. */
+:is(body, #carte-moderne) :has(> .rpg-face-moderne):has(> .rpg-face-moderne[data-forme='ecu']):not(#ecu) {
+  border-radius: 8px 8px 50% 50% / 8px 8px 27% 27%;
+  corner-shape: round round superellipse(.6) superellipse(.6);
+  overflow: clip;
+}
+:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-forme='ecu']) > :is(img, .rpg-face-moderne),
+.rpg-face-moderne[data-forme='ecu']::before {
+  border-radius: inherit;
+  corner-shape: inherit;
+}
+.rpg-face-moderne[data-forme='ecu']::after {
+  border-radius: 5cqw 5cqw 50% 50% / 5cqw 5cqw 27% 27%;
+  corner-shape: inherit;
+}
+.rpg-face-moderne[data-forme='ecu'] {
+  background: linear-gradient(0deg,
+    rgb(5 7 12 / .92) 0%,
+    rgb(5 7 12 / .78) 26%,
+    color-mix(in srgb, var(--face-teinte) 16%, rgb(5 7 12 / .34)) 38%,
+    transparent 52%);
+}
+/* Les chiffres remontent au-dessus de l'arrondi, l'effet activé prend la pointe. */
+:is(body, #carte-moderne) :has(> .rpg-face-moderne):has(> .rpg-face-moderne[data-forme='ecu']):not(#ecu) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) {
+  inset: auto 9cqw 17cqw;
+}
+:is(body, #carte-moderne) :has(> .rpg-face-moderne):has(> .rpg-face-moderne[data-forme='ecu']):not(#ecu) > .rpg-card__effet-badge { bottom: 3cqw; }
+:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-forme='ecu']) > .rpg-card-icones--colonne.is-ecu-double {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  direction: rtl;
+  width: max-content;
+}
+/* En vignette, les deux chiffres reprennent la largeur pour tenir dans la carte. */
+@container (max-width: 46px) {
+  :is(body, #carte-moderne) :has(> .rpg-face-moderne):has(> .rpg-face-moderne[data-forme='ecu']):not(#ecu) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) { inset-inline: 3cqw; }
+  :is(body, #carte-moderne) :has(> .rpg-face-moderne):has(> .rpg-face-moderne[data-forme='ecu']):not(#ecu) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) > :is(.rpg-card__stat--atk, .rpg-card__pt, .rpg-hand__stat) { gap: 0; font-size: 12px; }
+  :is(body, #carte-moderne) :has(> .rpg-face-moderne):has(> .rpg-face-moderne[data-forme='ecu']):not(#ecu) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) .rpg-stat-icon { width: 7px; height: 7px; }
+}
+/* Au Souk, le volume derrière l'illustration prend la même forme. */
+:is(body, #carte-moderne) .rpg-souk__carte-volume:has(.rpg-face-moderne[data-forme='ecu']) {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+:is(body, #carte-moderne) .rpg-souk__carte-volume:has(.rpg-face-moderne[data-forme='ecu']) > .rpg-souk__carte-reflet {
+  border-radius: 8px 8px 50% 50% / 8px 8px 27% 27%;
+  corner-shape: round round superellipse(.6) superellipse(.6);
+}
+.rpg-card-destruction-fx.is-ecu {
+  border-radius: 8px 8px 50% 50% / 8px 8px 27% 27%;
+  corner-shape: round round superellipse(.6) superellipse(.6);
+}
+.rpg-card-destruction-fx.is-ecu > b { margin-bottom: 22%; }
