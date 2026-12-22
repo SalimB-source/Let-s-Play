@@ -68,7 +68,6 @@ for (const [css, classe] of [
   [battleCss, 'rpg-mana-cost--hybride'],
   [battleCss, 'rpg-card-catalogue__cost--hybride'],
   [atelierCss, 'rpg-atelier__cout--hybride'],
-  [guideCss, 'rpg-card-guide__cost--hybride'],
 ]) {
   assert.match(css, new RegExp(`\\.${classe}\\s*\\{[^}]*background:\\s*var\\(--rpg-hybrid-cost-bg\\)`),
     `le coût ${classe} partage son disque en deux couleurs`);
@@ -803,8 +802,6 @@ assert.doesNotMatch(guideCss, /\.rpg-card-guide__example[^{]*\{[^}]*border(?:-wi
   'aucune fiche du guide ne garde un cadre plus fin que la plaque commune');
 assert.match(guideCss, /\.rpg-card-guide__example\.rpg-card--frame-brillant\s*\{\s*animation:\s*rpg-frame-shine-sweep/,
   'le guide n’anime que les cadres mythiques mono-élément');
-assert.match(guideCss, /\.rpg-card-guide__cost\s*\{\s*position: absolute;\s*z-index: 2;/,
-  'le coût du guide reste au-dessus du reflet de l’illustration');
 {
   assert.match(atelierCss, /\.rpg-atelier__carte-art\s*\{[^}]*background-size:\s*100% 100%, var\(--rpg-frame-motif-size, 8px 8px\), var\(--rpg-frame-material-size, 100% 100%\);/s,
     'l’atelier peint lui aussi la diagonale à la bonne taille');

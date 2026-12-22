@@ -102,7 +102,8 @@ import { campDeLaCreature, campPoseDe, caseLocale, envahisseurs, occupantsDeCamp
 import { rpgCasesPose } from './rpgRecul.js';
 import { carteLanceEtoile, entiteLanceEtoile } from './rpgCartesEtoile.js';
 import { iconeTypeDe, entiteIconeType } from './rpgCartesIconeType.js';
-import { ELEMENT_GLYPHES } from './rpgEmblemes.jsx';
+import CardStatIcon from './RpgCardStatIcon.jsx';
+import RpgFaceCarte from './RpgFaceCarte.jsx';
 import { isOnlineModeEnabled } from '../lib/onlineMode.js';
 import { armureArme, plafondSoinCreature } from './rpgArmure.js';
 import { actualiserStatsApercu } from './rpgApercuStatistiques.js';
@@ -1615,7 +1616,7 @@ export function CimetiereCarousel({ cartes, campLabel, onClose, onChoose = null 
           <aside className="rpg-graveyard-carousel__details" aria-live="polite">
             {choisie ? <>
               <div className="rpg-graveyard-carousel__detail-heading">
-                <span className="rpg-graveyard-carousel__detail-art" aria-hidden="true"><img key={choisie.id} src={cardArt(choisie)} alt="" onError={(event) => { event.currentTarget.hidden = true; }} /><RpgBadgeActivation carte={choisie} /></span>
+                <span className="rpg-graveyard-carousel__detail-art" aria-hidden="true"><img key={choisie.id} src={cardArt(choisie)} alt="" onError={(event) => { event.currentTarget.hidden = true; }} /><RpgFaceCarte carte={choisie} /></span>
                 <div><span className="rpg-graveyard-carousel__detail-eyebrow">Carte sélectionnée</span><h2>{choisie.name}</h2><p className="rpg-graveyard-carousel__type">{choisie.typeLine}</p></div>
               </div>
               <div className="rpg-graveyard-carousel__rule"><span className="rpg-graveyard-carousel__rule-label">Effet de la carte</span>{choisie.text && choisie.text !== '—' ? <p><RpgCardRules carte={choisie} activationSeparee /></p> : !choisie.activation && <p>Aucun effet particulier.</p>}<RpgActivationDescription carte={choisie} /></div>
@@ -1626,43 +1627,6 @@ export function CimetiereCarousel({ cartes, campLabel, onClose, onChoose = null 
       </section>
     </div>
   );
-}
-
-/** Vector stat symbols remain legible even on WebViews without emoji fonts. */
-/**
- * L'icône d'une statistique. L'attaque prend l'**arc et sa flèche** dès que la
- * créature frappe de loin : Attaque ciblée, et « À distance » depuis que le
- * champ a deux lignes. C'est l'icône de l'ATQ qui dit la portée — la ligne de
- * la carte n'a pas d'icône d'effet : elle n'est pas un effet, c'est une place
- * sur le champ, et les deux mots-clés se lisent écrits sur la face.
- */
-function CardStatIcon({ type, attaqueCiblee = false, distance = false, magique = false, iconeType = null }) {
-  const arc = type === 'attack' && (attaqueCiblee || distance);
-  const etoile = arc && magique;
-  // Ni arme de tir ni nature qui convoque : c'est le TYPE de la créature — sa
-  // couleur — qui frappe de loin (chant, glas, feuillet, bâton, queue, ailes).
-  // L'emblème d'élément partagé (sablier, crâne, flamme, flocon, goutte)
-  // remplace alors l'arc que la peinture dément. Voir rpgCartesIconeType.js.
-  const nature = arc && !etoile && iconeType;
-  const portee = attaqueCiblee ? 'ciblee' : 'distance';
-  return <svg className="rpg-stat-icon" data-stat-icon={nature ? `type-${nature}` : arc ? (etoile ? 'etoile' : 'arc') : type}
-    data-stat-arc={arc ? portee : undefined}
-    viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-    {etoile
-      ? <path data-stat-etoile="" d="M12 2.2 13.7 8.5 17.5 3.5 15.7 9.8 21.6 8.2 16.8 12 21.6 15.8 15.7 14.2 17.5 20.5 13.7 15.5 12 21.8 10.3 15.5 6.5 20.5 8.3 14.2 2.4 15.8 7.2 12 2.4 8.2 8.3 9.8 6.5 3.5 10.3 8.5Z" />
-      : nature
-      ? <g data-stat-nature="">{ELEMENT_GLYPHES[nature]}</g>
-      : arc
-      ? <>
-          <path d="M2 1.5C18 .7 22.4 8.8 16.3 22.5l-2.2-.8C19.4 9.2 16.4 4 2 3.5Z" fill="currentColor" stroke="none" />
-          <path data-arc-corde="" d="M2.7 2.6 15.1 21.7" strokeWidth="1.2" />
-          <path data-arc-fleche="" d="M2.6 16.25 20 4.95" strokeWidth="1.6" />
-          <path d="M17.4 4 22 3.65 19.5 7.2 19.5 5.3Z M.8 17.4l2.7-2.2 1.6.1-.4 1.6-2.7 1.9.2-1Z" fill="currentColor" stroke="none" />
-        </>
-      : type === 'attack'
-        ? <><path d="M15 3h6v6L11 19l-6-6L15 3Z" /><path d="m3 11 10 10M8 16l-5 5" /></>
-        : <path d="M12 3 3 7v5c0 5 9 9 9 9s9-4 9-9V7l-9-4Z" />}
-  </svg>;
 }
 
 /** Face full art : couleur, coût, type et statistiques des créatures. */
@@ -4146,8 +4110,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
             <figure className="rpg-hover-card-preview__weapon" data-arme-equipee={arme.id} key={`${arme.id}-${index}`}>
               <span className="rpg-hover-card-preview__weapon-art" aria-hidden="true">
                 <img src={cardArt(arme)} alt="" />
-                {arme.activation && <RpgBadgeActivation carte={arme} rechargeToursRestants={rechargeArmeApercue} decoratif indisponible={armeApercueEnRecharge} />}
-                {arme.cost != null && <span className="rpg-hover-card-preview__weapon-cost">{arme.cost}</span>}
+                <RpgFaceCarte carte={arme} rechargeToursRestants={rechargeArmeApercue} activationIndisponible={armeApercueEnRecharge} />
               </span>
               <figcaption>
                 <strong>{arme.name}</strong>
@@ -4165,8 +4128,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
             data-creature-en-cale={prisonniereCarte.id}
           >
             <span className="rpg-hover-card-preview__weapon-art" aria-hidden="true">
-              <img src={cardArt(prisonniereCarte)} alt="" /><RpgBadgeActivation carte={prisonniereCarte} />
-              <span className="rpg-hover-card-preview__weapon-cost">{prisonniereCarte.cost}</span>
+              <img src={cardArt(prisonniereCarte)} alt="" /><RpgFaceCarte carte={prisonniereCarte} />
             </span>
             <figcaption>
               <small className="rpg-hover-card-preview__prisonniere-label">En cale</small>
@@ -4239,6 +4201,12 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
           <span className={`rpg-card__stat--atk ${entite ? classeVariationStatCreature(attaqueAffichee, carte.atk) : ''}`}><CardStatIcon type="attack" attaqueCiblee={entite?.coupRapide ?? (carte.coupRapide || armesEquipees.some((arme) => arme.donne?.coupRapide || arme.effet?.coupRapide))} distance={entite?.distance ?? (carte.distance || armesEquipees.some((arme) => arme.donne?.distance || arme.effet?.distance))} iconeType={!armesEquipees.length && iconeTypeDe(carte)} /><span className="rpg-stat-value">{attaqueAffichee}</span></span>
           <span data-armure={entite?.armure ?? undefined} className={`rpg-card__pt${entite?.blessee ? ' is-wounded' : ''} ${entite ? classeVariationStatCreature(defenseAffichee, carte.def) : ''}`}><CardStatIcon type="defense" /><span className="rpg-stat-value">{defenseAffichee}</span></span>
         </footer>
+      )}
+      {carteEstArme(carte) && (
+        <span className="rpg-card__foot" aria-hidden="true">
+          <span className="rpg-card__stat--atk"><CardStatIcon type="attack" /><span className="rpg-stat-value">{signeBonus(bonusArme(carte)?.atk)}</span></span>
+          <span className="rpg-card__pt"><CardStatIcon type="defense" /><span className="rpg-stat-value">{signeBonus(bonusArme(carte)?.def)}</span></span>
+        </span>
       )}
     </div>
     </div>
@@ -4720,7 +4688,7 @@ function SpellAnnouncement({ annonce, camp = 'joueur', nomLanceur = null }) {
         style={cardFrameStyle(carte)}
       >
         <img src={cardArt(carte)} alt="" />
-        <RpgCadreCarte carte={carte} />
+        <RpgFaceCarte carte={carte} />
       </span>
       <div className="rpg-spell-played__details">
         {/* Le sur-titre prend la teinte de la famille du sort annoncé. Un
@@ -15372,7 +15340,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
             <p id="rpg-renfort-choix-consigne">{idConsigne === 'porteur-de-la-plume' ? 'Choisissez une créature de coût 2 ou 3 dans votre deck pour la mettre dans votre cimetière.' : idConsigne === 'convoi-des-dunes' ? 'Choisissez une créature Braise, Sable ou Ténèbres dans votre cimetière pour la renvoyer en main.' : idConsigne === 'dune-marchante' ? 'Choisissez une sorcellerie dans votre deck pour l’ajouter à votre main.' : idConsigne === 'tiziri-du-djurdjura' ? 'Choisissez un sort de coût 3 ou moins dans votre deck pour l’ajouter à votre main.' : idConsigne === 'sahir-des-braises' ? 'Choisissez un Djinn de coût 4 ou moins dans votre deck pour l’invoquer spécialement.' : duel.renfortChoixEnAttente.recherche ? 'Choisissez une créature ayant un effet d’arrivée, de mort ou activé dans votre deck pour l’ajouter à votre main.' : idConsigne === 'appel-des-marees' ? 'Voici les trois cartes du dessus. Choisissez une créature Eau de coût 3 ou moins ; les autres vont sous le deck.' : idConsigne === 'ralliement-des-neiges' ? 'Choisissez une créature de coût 5 dans votre main.' : idConsigne === 'veilleur-des-cendres' ? 'Choisissez une créature Ténèbres, Neige ou Braise de coût 3 ou moins dans votre cimetière.' : ['reanimation', 'reveil-de-la-horde', 'passeur-au-masque-de-chacal', 'retour-des-ensevelis'].includes(idConsigne) ? 'Choisissez une créature admissible dans votre cimetière.' : idConsigne === 'djinn-des-cendres-vengeresses' ? 'Choisissez un Djinn de coût 3 ou moins dans votre cimetière.' : idConsigne === 'gardienne-des-sables-ensevelis' ? 'Choisissez une créature de coût 3 ou moins dans votre cimetière.' : idConsigne === 'valkyrie-de-la-derniere-aurore' ? 'Choisissez une créature Viking dans votre cimetière.' : idConsigne === 'colosse-du-verre-ardent' ? `Choisissez jusqu’à ${duel.renfortChoixEnAttente.restant} Djinn${duel.renfortChoixEnAttente.restant > 1 ? 's' : ''} de coût 3 ou moins dans votre cimetière.` : 'Choisissez une créature Braise de coût 3 dans votre main. Elle sera détruite à la fin du tour.'}</p>
             </header>
             <div className="rpg-renfort-choix__cartes" role="region" aria-label="Cartes proposées" tabIndex={cartes.length ? 0 : undefined}>{cartes.map((c) => <button key={c.index} type="button" className="rpg-renfort-choix__carte" autoFocus={c.index === disponibles[0]?.index} disabled={!c.admissible} onClick={() => choisir(c.index)}>
-              <span className="rpg-cadre-vignette"><img src={cardArt(c.id)} alt="" /><RpgCadreCarte carte={cardById(c.id)} /></span><strong>{cardById(c.id)?.name}</strong>{(cardById(c.id)?.cost != null || !c.admissible) && <small>{cardById(c.id)?.cost != null ? `Coût ${cardById(c.id).cost}` : ''}{c.admissible ? '' : `${cardById(c.id)?.cost != null ? ' · ' : ''}Non admissible`}</small>}
+              <span className="rpg-cadre-vignette"><img src={cardArt(c.id)} alt="" /><RpgFaceCarte carte={cardById(c.id)} /></span><strong>{cardById(c.id)?.name}</strong>{(cardById(c.id)?.cost != null || !c.admissible) && <small>{cardById(c.id)?.cost != null ? `Coût ${cardById(c.id).cost}` : ''}{c.admissible ? '' : `${cardById(c.id)?.cost != null ? ' · ' : ''}Non admissible`}</small>}
             </button>)}</div>
             {(!disponibles.length || source?.id === 'colosse-du-verre-ardent') && <footer className="rpg-renfort-choix__footer">
               {!disponibles.length && <button type="button" autoFocus className="rpg-btn rpg-btn--primary" onClick={() => choisir(null)}>{duel.renfortChoixEnAttente.recherche ? 'Aucune carte admissible · Continuer' : 'Aucune invocation possible · Continuer'}</button>}
