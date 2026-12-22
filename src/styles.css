@@ -2411,9 +2411,8 @@ img{max-width:100%}
 @media(min-width:801px) and (max-width:880px) and (hover:hover), (min-width:801px) and (max-width:880px) and (min-device-width:601px){
   .nav .nav-account.nav-login{display:none}
 }
-/* Entre tablette et petit portable, les liens du pied de page passent sous la
-   présentation au lieu de l'écraser. */
-@media(min-width:801px) and (max-width:1240px) and (hover:hover), (min-width:801px) and (max-width:1240px) and (min-device-width:601px){
+/* Les liens du pied de page passent sous la présentation au lieu de l'écraser. */
+@media(min-width:801px) and (hover:hover), (min-width:801px) and (min-device-width:601px){
   .footer{grid-template-columns:auto 1fr}
   .footer-links{grid-column:1 / -1;justify-content:flex-start}
 }
