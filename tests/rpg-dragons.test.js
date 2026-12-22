@@ -87,16 +87,16 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', '
       assert.equal(lancer(d, mode, side, id, null).ok, false); assert.equal(d[side].or, or); assert.ok(d[side].main.includes(id));
     });
   }
-  test(`${mode} ${side} : la colonne de feu touche alliés et ennemis, mais ni sa source ni les voisins`, () => {
+  test(`${mode} ${side} : la rangée de feu touche les alliées en rang, mais ni sa source ni l’autre camp`, () => {
     const d = partie(mode, side), adv = autre(side), dragon = poser(d, side, 'dragon-du-brasier');
     const allie = poser(d, side, 'drake-des-marees', mode === 'Conquête' ? 0 : 4, mode === 'Conquête' ? 'right' : 'left');
-    if (!d.moba) allie.emplacement = 4;
+    if (!d.moba) allie.emplacement = 3;
     const ennemi = poser(d, adv, 'drake-des-marees', 0, d.moba ? 'right' : 'left');
     const voisin = poser(d, adv, 'drake-des-marees', 1);
-    pret(dragon); const zone = { forme: mode === 'Conquête' ? 'colonne-moba' : 'colonne', colonne: d.moba ? 3 : 0 };
+    pret(dragon); const zone = d.moba ? { forme: 'rangee-moba', camp: side } : { forme: 'rangee', camp: side, ligne: 'front' };
     const pv = [dragon, allie, ennemi, voisin].map(e => e.pv);
     assert.ok(activer(d, mode, side, dragon, null, zone).ok);
-    assert.deepEqual([dragon, allie, ennemi, voisin].map(e => e.pv), [pv[0], pv[1] - 3, pv[2] - 3, pv[3]]);
+    assert.deepEqual([dragon, allie, ennemi, voisin].map(e => e.pv), [pv[0], pv[1] - 3, pv[2], pv[3]]);
     assert.equal(activer(d, mode, side, dragon, null, zone).ok, false);
     if (d.moba) assert.ok(rpgMobaPlacementCoherent(d));
   });
@@ -149,11 +149,11 @@ test('givre : la blessure déclenche Furie 2 et la mort de la source ne contre p
     if (vie === 4) assert.equal(dragon.atk, 6); else assert.ok(!d.joueur.creatures.includes(dragon));
   }
 });
-test('Conquête : colonne invalide refusée avant toute consommation', () => {
+test('Conquête : zone invalide refusée avant toute consommation', () => {
   const d = partie('Conquête'), dragon = poser(d, 'joueur', 'dragon-du-brasier'); pret(dragon);
-  assert.equal(rpgMobaChoixActivation(d, 'joueur', dragon.id).length, 5);
+  assert.equal(rpgMobaChoixActivation(d, 'joueur', dragon.id).length, 2, 'la rangée de chaque camp');
   const avant = JSON.stringify(d);
-  assert.equal(activer(d, 'Conquête', 'joueur', dragon, null, { forme: 'colonne-moba', colonne: 5 }).ok, false);
+  assert.equal(activer(d, 'Conquête', 'joueur', dragon, null, { forme: 'rangee-moba', camp: 'nul' }).ok, false);
   assert.equal(JSON.stringify(d), avant);
 });
 for (const mode of ['Duel', 'Conquête']) test(`${mode} : le Drake contre une créature ou une sorcellerie adverse annoncée`, () => {
@@ -240,9 +240,9 @@ test('Envol temporaire et Vol de vie temporaire préservent l’équipement, mê
     }
   }
 });
-test('Conquête : le dragon du brasier s’épargne dans sa propre colonne', () => {
+test('Conquête : le dragon du brasier s’épargne dans sa propre rangée', () => {
   const d = partie('Conquête'), dragon = poser(d, 'joueur', 'dragon-du-brasier'); pret(dragon);
-  assert.ok(activer(d, 'Conquête', 'joueur', dragon, null, { forme: 'colonne-moba', colonne: 0 }).ok);
+  assert.ok(activer(d, 'Conquête', 'joueur', dragon, null, { forme: 'rangee-moba', camp: 'joueur' }).ok);
   assert.equal(dragon.pv, 5); assert.ok(rpgMobaPlacementCoherent(d));
 });
 test('Conquête : souffle noir létal ferme la voie et restitue les événements de dégâts et de soin', () => {
@@ -259,13 +259,13 @@ test('Malédiction 2 s’applique tant que le dragon noir reste en jeu', () => {
   assert.ok(rpgBlesserCreature(d, 'joueur', dragon.id, 20, 'braise').ok);
   assert.equal(cible.atk, 4);
 });
-test('Conquête IA : choisit une colonne profitable, évite les alliés et sait utiliser le souffle noir', () => {
+test('Conquête IA : choisit une rangée profitable, évite les alliés et sait utiliser le souffle noir', () => {
   for (const id of ['dragon-du-brasier', 'dragon-de-la-malediction']) {
     const d = partie('Conquête', 'sorcier'), dragon = poser(d, 'sorcier', id); pret(dragon);
     poser(d, 'joueur', 'drake-des-marees', 0, 'right');
     const avant = JSON.stringify(d), choix = rpgMobaChoisirActivationIA(d);
     assert.equal(JSON.stringify(d), avant); assert.equal(choix?.sourceId, dragon.id);
-    if (id === 'dragon-du-brasier') assert.equal(choix.choix.zone.colonne, 3);
+    if (id === 'dragon-du-brasier') assert.equal(choix.choix.zone.camp, 'joueur');
   }
 });
 

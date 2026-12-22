@@ -97,8 +97,8 @@ import { classeBouclier } from './rpgBouclier.js';
 import { menuActionsOuvrable } from './rpgMenuActionsCreature.js';
 import { champMax, ligneDeCase, caseChoisissable, ligneChoisissable, ligneDePose, frontTient, lignesActives,
   RPG_LIGNE_FOND, RPG_LIGNES_CASES } from './rpgLignes.js';
-import { zoneFormeCarte } from './rpgZoneCartes.js';
-import { casesDeZone, libelleZone } from './rpgZones.js';
+import { arriveeChoisitRangee, campDeZoneImpose, zoneFormeCarte } from './rpgZoneCartes.js';
+import { casesDeZone, libelleZone, zoneDepuisAncre } from './rpgZones.js';
 import { campDeLaCreature, campPoseDe, caseLocale, envahisseurs, occupantsDeCamp, positionDe } from './rpgChamp.js';
 import { rpgCasesPose } from './rpgRecul.js';
 import { carteLanceEtoile, entiteLanceEtoile } from './rpgCartesEtoile.js';
@@ -1107,7 +1107,7 @@ export function CreatureSlots({
               data-zone-sort="ancre"
               data-zone-atteinte={zoneAtteinte ? 'true' : 'false'}
               onClick={() => onChoisirZone(index)}
-              aria-label={`Poser la zone du sort sur la colonne ${colonne} ${libelleLigne(ligne)}`}
+              aria-label={`Viser la case ${colonne} ${libelleLigne(ligne)}`}
             >
               <span className="rpg-creature-slot__numero">{colonne}</span>
             </button>
@@ -1151,22 +1151,6 @@ export function CreatureSlots({
       })}
     </div>
   );
-}
-
-/**
- * La zone qu'une case désigne. L'ancre d'une **rangée** est la ligne de la
- * case, celle d'un **carré** sa colonne et son camp (deux colonnes, repli sur
- * la dernière paire), celle d'une **colonne** sa seule colonne — elle traverse
- * les deux camps. Une case suffit donc toujours à poser l'ancre, et le re-clic
- * la déplace.
- */
-function zoneDepuisCase(forme, camp, index) {
-  const colonne = index % RPG_LIGNES_CASES;
-  if (forme === 'rangee') return { forme, camp, ligne: ligneDeCase(index) };
-  if (forme === 'rangee3') return { forme, camp, ligne: ligneDeCase(index), colonne: Math.min(colonne, RPG_LIGNES_CASES - 3) };
-  if (forme === 'colonne') return { forme, colonne };
-  if (forme === 'carre') return { forme, camp, colonne: Math.min(colonne, RPG_LIGNES_CASES - 2) };
-  return null;
 }
 
 function profileNameFallback(user) {
@@ -8562,14 +8546,17 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const [bloqueurGlisse, setBloqueurGlisse] = useState(null);
   const [bloqueurSelectionne, setBloqueurSelectionne] = useState(null);
   const [cibleEnCours, setCibleEnCours] = useState(null);
-  // **La zone d'un sort de masse.** Un sort qui frappe une rangée, une colonne
-  // ou un carré ne se lance plus depuis la main : il pose d'abord son ancre sur
+  // **La zone d'un sort de masse.** Un sort qui frappe une rangée ou un carré ne se lance plus depuis la main : il pose d'abord son ancre sur
   // le champ. `zoneSortEnCours` garde la carte, `zoneAncre` la zone choisie —
   // les cases qu'elle couvre s'allument en bleu, en relief, et le re-clic
   // déplace l'ancre jusqu'à la validation.
   const [zoneSortEnCours, setZoneSortEnCours] = useState(null);
   const [activationZoneSource, setActivationZoneSource] = useState(null);
   const [zoneAncre, setZoneAncre] = useState(null);
+  // Une arrivée qui vise une rangée la demande avant d'entrer en jeu : la suite
+  // de la pose attend ici, puis la rangée choisie suit la carte au moteur.
+  const suitePoseZoneRef = useRef(null);
+  const zoneArriveeRef = useRef(null);
   // Quand Bimini retire sa dernière Heure, la cible se choisit directement
   // sur les créatures alliées du champ, comme une arrivée différée.
   useEffect(() => {
@@ -12351,6 +12338,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     const choixCoutInvocation = choixCoutEnregistre?.choix ?? null;
     const invocationNormale = Boolean(choixCoutEnregistre?.normale);
     choixCoutRef.current = null;
+    const zoneArrivee = zoneArriveeRef.current?.carteId === carteId ? zoneArriveeRef.current.zone : null;
+    zoneArriveeRef.current = null;
     carteCibleeHandIndexRef.current = null;
     setSacrificeEnCours(null);
     setSacrificesChoisis([]);
@@ -12373,6 +12362,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       invocationNormale,
       emplacement: Number.isInteger(emplacement) ? emplacement : null,
       remplacerSiteId,
+      zone: zoneArrivee,
     });
     if (modePvp && res.ok) {
       void envoyerIntentionPvp({
@@ -12385,6 +12375,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         invocationNormale,
         emplacement: Number.isInteger(emplacement) ? emplacement : null,
         remplacerSiteId,
+        ...(zoneArrivee ? { zone: rpgPvpZoneArbitre(zoneArrivee, pvp?.siege) } : {}),
       });
     }
     if (res.ok && res.contre && res.parIA) {
@@ -12434,6 +12425,22 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     }
   };
 
+  /** Ouvre le choix de la rangée visée par l'arrivée, avant tout paiement.
+   * Rend `true` si la pose doit attendre ce choix ; `suite` la reprend. Un
+   * camp adverse vide n'a pas de rangée à viser : on ne demande rien. */
+  const demanderRangeeArrivee = (carte, suite) => {
+    if (duel.moba || !arriveeChoisitRangee(carte) || zoneArriveeRef.current?.carteId === carte.id
+      || !duel.sorcier.creatures.length) return false;
+    suitePoseZoneRef.current = { carteId: carte.id, suite };
+    setCibleEnCours(null);
+    setActivationZoneSource(null);
+    setZoneAncre(null);
+    setZoneSortEnCours(carte.id);
+    jouerSfx('select');
+    force();
+    return true;
+  };
+
   /** « Annuler » rend la main sans rien payer. */
   const annulerSacrifice = () => {
     setRetourDeckEnCours(null);
@@ -12459,7 +12466,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     }
     setRetourDeckEnCours(null);
     setRetourDeckChoisis([]);
-    finaliserPoseCreature(demande.carteId, null, demande.emplacement ?? null, choix);
+    const poser = () => finaliserPoseCreature(demande.carteId, null, demande.emplacement ?? null, choix);
+    if (!demanderRangeeArrivee(carte, poser)) poser();
   };
   /** Cliquer une carte de la main pendant le prix : elle se coche (ou se
    * décoche). Seules les natures acceptées par la fiche sont proposées. */
@@ -12743,6 +12751,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     // carte arrivée au bout de son animation — on n'en relance donc pas une
     // seconde, la pose se termine ici.
     if (!monTour && !peutRepondre) return;
+    if (demanderRangeeArrivee(carte, () => poserCarte(carteId, emplacement))) return;
     // Le coût de la carte exige une ou deux victimes avant la pose — la carte reste en main, la table s'allume, et le clic sur la
     // victime termine la pose (`finaliserPoseCreature`, avec son sacrifice).
     const invocationNormalePose = Boolean(choixCoutRef.current?.carteId === carteId && choixCoutRef.current.normale);
@@ -12860,20 +12869,33 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       // automatiquement son groupe (mêlée ou distance), centré sur le champ.
       // L'index logique reste interne au moteur pour conserver les règles de
       // portée, mais ni le clic ni le glisser ne demandent une case précise.
+      // La rangée visée se choisit avant l'envol : la carte reste en main d'ici là.
+      if (demanderRangeeArrivee(carte, () => jouerCarteDepuisMain(carteId, handIndex, emplacement))) return;
       demarrerVolCarte(carte, index, () => poserCarte(carteId, null), null);
     }
   };
 
+  /** Ce camp peut-il recevoir la zone en cours ? Une vague hostile ne se pose
+   * que chez l'adversaire, un soin que chez soi, un effet symétrique partout. */
+  const campZoneSortPermis = (camp) => {
+    if (!zoneSortEnCours) return false;
+    const source = activationZoneSource && duel.joueur.creatures.find((entite) => entite.id === activationZoneSource);
+    const carte = cardById(source ? source.carteId : zoneSortEnCours);
+    const effet = source ? rpgCarteEvolution(carte, source)?.activation?.effet : carte?.effet ?? carte?.arrivee;
+    const impose = campDeZoneImpose(effet, 'joueur');
+    return !impose || impose === camp;
+  };
+
   /**
    * **La zone d'un sort.** Le clic sur une case du champ pose l'ancre — la
-   * rangée, la colonne ou le carré que le sort couvrira. Un second clic la
+   * rangée ou le carré que le sort couvrira. Un second clic la
    * déplace (on ne valide pas par erreur en visant mal) ; la validation passe
    * par « Lancer » dans le bandeau, ou par un clic sur la case déjà ancrée.
    */
   const choisirZoneSort = (camp, index) => {
     const forme = zoneFormeCarte(zoneSortEnCours);
-    if (!forme || (activationZoneSource && ['embuscade', 'archere-viking-du-givre'].includes(zoneSortEnCours) && camp !== 'sorcier')) return;
-    const zone = zoneDepuisCase(forme, camp, index);
+    if (!forme || !campZoneSortPermis(camp)) return;
+    const zone = zoneDepuisAncre(forme, camp, index);
     if (!zone) return;
     const dejaLa = zoneAncre
       && JSON.stringify([zoneAncre.forme, zoneAncre.camp ?? null, zoneAncre.ligne ?? null, zoneAncre.colonne ?? null])
@@ -12897,6 +12919,14 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     setZoneSortEnCours(null);
     setActivationZoneSource(null);
     setZoneAncre(null);
+    const pose = suitePoseZoneRef.current;
+    suitePoseZoneRef.current = null;
+    if (!sourceId && pose?.carteId === carteId) {
+      // Valider sans ancre laisse le moteur viser la rangée la plus rentable.
+      zoneArriveeRef.current = { carteId, zone: zone ?? null };
+      pose.suite();
+      return;
+    }
     if (!sourceId) { lancerMagie(carteId, null, null, zone ?? null); return; }
     const etatAvantAction = JSON.stringify(duel);
     const champAvantAction = prendreInstantaneChamp();
@@ -12917,6 +12947,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   };
 
   const annulerZoneSort = () => {
+    suitePoseZoneRef.current = null;
+    choixCoutRef.current = null;
     setZoneSortEnCours(null);
     setActivationZoneSource(null);
     setZoneAncre(null);
@@ -15273,13 +15305,13 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                     }
                     : null;
 
+  const boutonZoneSort = activationZoneSource ? 'Activer' : cartePrendUneCase(cardById(zoneSortEnCours)) ? 'Poser' : 'Lancer';
   const selectionMainId = poseEnCours?.carteId ?? retourDeckEnCours?.carteId ?? (!activationZoneSource ? zoneSortEnCours : null)
     ?? (duel.joueur.main.includes(cibleEnCours) ? cibleEnCours : null);
   const aideMainActive = Boolean(selectionMainId && !duel.arriveeEnAttente && !duel.effetCreatureEnAttente && !sacrificeFx && !selectionAscension.rituel);
   const instructionMain = !aideMainActive ? null : retourDeckEnCours
     ? `Choisissez les cartes à remettre au deck : ${retourDeckChoisis.length} / ${retoursAuDeckInvocation(cardById(retourDeckEnCours.carteId), duel, 'joueur', false, retourDeckEnCours.normale ? false : undefined)}.`
     : poseEnCours ? 'La créature rejoindra automatiquement son groupe centré.'
-    : zoneSortEnCours ? (zoneAncre ? 'Choisissez la même case pour confirmer la zone, ou utilisez Lancer.' : 'Choisissez une case pour préparer la zone du sort.')
     : carteEstArme(cardById(selectionMainId)) ? 'Choisissez une créature alliée à équiper.'
     : inviteActionJoueur?.texte;
   const raisonMain = carteExpliquee ? raisonIndisponible(cardById(carteExpliquee)) : null;
@@ -15634,8 +15666,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         <RpgFlashCarte evenement={flashCarte} />
         <AnnonceTour annonce={annonceTour} />
         <RpgVagueTour annonce={!vainqueur ? annonceTour : null} />
+        {/* Pour une zone, le bandeau guide seul : la bulle couvrirait les rangées à choisir. */}
         <RpgAideMain nom={raisonCreature ? entiteExpliquee.name : cardById(raisonMain ? carteExpliquee : selectionMainId)?.name} raison={raisonMain || raisonCreature}
-          instruction={instructionMain} annulable={aideMainActive} />
+          instruction={zoneSortEnCours ? null : instructionMain} annulable={aideMainActive} />
         <AnnonceActionJoueur invite={aideMainActive && !inviteActionJoueur?.action ? null : inviteActionJoueur} decalee={Boolean(annonceTour)} />
         {/* Après résolution, seule la magie du joueur garde sa fiche centrale.
             L'annonce adverse reste accessible sans rectangle sur le plateau.
@@ -15777,8 +15810,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
               cote="ennemi"
               maximum={champMax(duel)}
               deuxLignes={lignesActives(duel)}
-              zoneSort={zoneSortEnCours ? { cases: casesZoneSort('sorcier') } : null}
-              onChoisirZone={zoneSortEnCours ? (index) => choisirZoneSort('sorcier', index) : null}
+              zoneSort={campZoneSortPermis('sorcier') ? { cases: casesZoneSort('sorcier') } : null}
+              onChoisirZone={campZoneSortPermis('sorcier') ? (index) => choisirZoneSort('sorcier', index) : null}
             />
           )}
           {campEnnemi.piles.length ? campEnnemi.piles.map((pile) => {
@@ -15950,8 +15983,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
               nomCartePose={activationFaille ? 'le Capitaine — téléportation' : poseEnCours ? cardById(poseEnCours.carteId)?.name ?? null : null}
               onChoisirEmplacement={activationFaille ? (index) => { const sourceId = activationEnCours; setActivationEnCours(null); executerActivation(sourceId, `faille:${index}`); } : choisirEmplacement}
               emplacementSurvole={emplacementSurvole}
-              zoneSort={zoneSortEnCours ? { cases: casesZoneSort('joueur') } : null}
-              onChoisirZone={zoneSortEnCours ? (index) => choisirZoneSort('joueur', index) : null}
+              zoneSort={campZoneSortPermis('joueur') ? { cases: casesZoneSort('joueur') } : null}
+              onChoisirZone={campZoneSortPermis('joueur') ? (index) => choisirZoneSort('joueur', index) : null}
             />
           )}
           {campJoueur.piles.length ? campJoueur.piles.map((pile) => {
@@ -16719,11 +16752,11 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
             <div className={`rpg-zone-sort${zoneAncre ? ' is-ancree' : ''}`} role="group"
               aria-label={activationZoneSource ? 'Zone de la capacité' : 'Zone du sort'}>
               <span className="rpg-zone-sort__titre">{cardById(zoneSortEnCours)?.name ?? 'Sort de zone'}</span>
-              <span className="rpg-zone-sort__libelle">
-                {zoneAncre ? libelleZone(zoneAncre) : `touchez une case, ou ${activationZoneSource ? 'activez' : 'lancez'} au meilleur endroit`}
+              <span className="rpg-zone-sort__libelle" aria-live="polite">
+                {zoneAncre ? libelleZone(zoneAncre) : (zoneFormeCarte(zoneSortEnCours) === 'rangee' ? 'touchez une rangée' : 'touchez une case')}
               </span>
               <button type="button" className="rpg-zone-sort__valider" onClick={() => validerZoneSort()}>
-                {activationZoneSource ? 'Activer' : 'Lancer'}
+                {boutonZoneSort}
               </button>
               <button type="button" className="rpg-zone-sort__annuler" onClick={annulerZoneSort}>
                 Renoncer

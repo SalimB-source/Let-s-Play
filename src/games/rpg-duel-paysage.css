@@ -443,6 +443,29 @@
     transform-origin: top;
   }
 
+  /* Le choix d'une rangée se confirme dans la colonne des actions : posé au-dessus
+     de la main, le bandeau couvrirait les piles et le champ. */
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-hand-dock > .rpg-zone-sort {
+    /* Mesuré depuis la main, qui le porte. */
+    inset: calc(42px - var(--pay-pile)) auto auto calc(100vw - var(--pay-droite) - var(--pay-actions) - var(--pay-gauche));
+    transform: none;
+    width: var(--pay-actions);
+    max-width: none;
+    gap: 6px;
+    padding: 7px;
+    text-align: center;
+  }
+
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .rpg-zone-sort :is(.rpg-zone-sort__titre, .rpg-zone-sort__libelle) {
+    flex: 1 0 100%;
+  }
+
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .rpg-zone-sort button {
+    flex: 1 1 auto;
+    min-height: 32px;
+    padding: 3px 5px;
+  }
+
   /* ── La main : à gauche du champ ───────────────────────────────────────── */
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-hand-dock {
     position: absolute;

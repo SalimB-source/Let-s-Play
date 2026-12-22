@@ -113,8 +113,8 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', '
     d[side].main = ['tempete-de-foudre-et-de-givre'];
     const pv = cible.pv;
     const r = d.moba ? rpgMobaLancerMagie(d, side, 'tempete-de-foudre-et-de-givre', null, 'left')
-      : mode === 'PvP' ? rpgPvpAppliquer(d, side, { type: 'jouer-carte', carteId: 'tempete-de-foudre-et-de-givre', zone: { forme: 'colonne', colonne: 0 } })
-        : rpgLancerMagie(d, side, 'tempete-de-foudre-et-de-givre', cible.id, null, { zone: { forme: 'colonne', colonne: 0 } });
+      : mode === 'PvP' ? rpgPvpAppliquer(d, side, { type: 'jouer-carte', carteId: 'tempete-de-foudre-et-de-givre', zone: { forme: 'rangee', camp: cible.cote ?? autre(side), ligne: 'front' } })
+        : rpgLancerMagie(d, side, 'tempete-de-foudre-et-de-givre', cible.id, null, { zone: { forme: 'rangee', camp: cible.cote ?? autre(side), ligne: 'front' } });
     assert.ok(r.ok, JSON.stringify(r)); assert.ok(cible.pv < pv || !d[autre(side)].creatures.includes(cible));
   });
 }

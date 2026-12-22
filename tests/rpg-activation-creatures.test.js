@@ -148,19 +148,19 @@ test('l’Ifrit brise une arme équipée, puis pioche', () => {
   assert.ok(nu, 'le porteur reste en jeu, son arme non');
 });
 
-test('Kagutsuchi déclenche le Grand Hiver dans une colonne, source comprise', () => {
+test('Kagutsuchi déclenche le Grand Hiver sur une rangée, source comprise', () => {
   const d = duel();
   d.tour = 'joueur';
   const kagutsuchi = poser(d, 'joueur', 'kagutsuchi-flamme-originelle');
   const allie = poser(d, 'joueur', 'porteuse-de-cruches');
   const adverse = poser(d, 'sorcier', 'porteuse-de-cruches');
-  kagutsuchi.emplacement = 0; allie.emplacement = 4; adverse.emplacement = 0;
+  kagutsuchi.emplacement = 0; allie.emplacement = 3; adverse.emplacement = 0;
   const pvAllie = allie.pv; const pvAdverse = adverse.pv; const pvKagutsuchi = kagutsuchi.pv;
-  const res = rpgActiverCapacite(d, 'joueur', kagutsuchi.id, null, { zone: { forme: 'colonne', colonne: 0 } });
+  const res = rpgActiverCapacite(d, 'joueur', kagutsuchi.id, null, { zone: { forme: 'rangee', camp: 'joueur', ligne: 'front' } });
   assert.equal(res.ok, true, JSON.stringify(res));
-  assert.equal(allie.pv, pvAllie - 1);
-  assert.equal(adverse.pv, pvAdverse - 1);
-  assert.equal(kagutsuchi.pv, pvKagutsuchi - 1, 'la source est dans la zone');
+  assert.equal(allie.pv, pvAllie - 2);
+  assert.equal(adverse.pv, pvAdverse, 'l’autre camp est épargné');
+  assert.equal(kagutsuchi.pv, pvKagutsuchi - 2, 'la source est dans la zone');
 });
 
 
@@ -718,16 +718,15 @@ test('l’IA invoque un renfort choisi, mais ne dépense rien sans candidat', ()
 
 for (const [id, sort, forme, montant] of [
   ['susanoo', 'nuage-de-cendres', 'carre', 2],
-  ['tengu-du-mont-ardent', 'vent-rouge', 'colonne', 2],
+  ['tengu-du-mont-ardent', 'vent-rouge', 'rangee', 2],
   ['faucon-du-zenith', 'tempete-de-sable', 'rangee', 3],
-  ['pere-des-corbeaux', 'tempete-de-foudre-et-de-givre', 'colonne', 3],
+  ['pere-des-corbeaux', 'tempete-de-foudre-et-de-givre', 'rangee', 3],
 ]) test(`${sort} : une zone choisie, sans Lien ni dégâts hors zone`, () => {
   const d = duel(); const source = poser(d, 'joueur', id);
   const cible = poser(d, 'sorcier', 'kraken');
   const loin = poser(d, 'sorcier', 'seigneur-des-machoires');
   source.emplacement = 7; cible.emplacement = 0; loin.emplacement = 6;
-  const zone = forme === 'colonne' ? { forme, colonne: 0 }
-    : forme === 'carre' ? { forme, camp: 'sorcier', colonne: 0 }
+  const zone = forme === 'carre' ? { forme, camp: 'sorcier', colonne: 0 }
       : { forme, camp: 'sorcier', ligne: 'front' };
   const avant = [cible.pv, loin.pv];
   assert.deepEqual(cardById(id).activation.effet, magieById(sort).effet);
@@ -735,17 +734,17 @@ for (const [id, sort, forme, montant] of [
   assert.ok(res.ok, JSON.stringify(res));
   assert.equal(cible.pv, avant[0] - montant, 'effet de base, pas de Lien');
   assert.equal(loin.pv, avant[1], 'la seconde créature est hors zone');
-  assert.match(texteActivation(cardById(id)), /rangée|colonne|carré/u);
+  assert.match(texteActivation(cardById(id)), /rangée|carré/u);
   assert.equal(source.activationUtiliseeMatch, true);
   if (sort === 'verglas') assert.ok(cible.gelToursRestants > 0);
   if (sort === 'nuage-de-cendres') assert.equal(d.sorcier.degatsEchos.at(-1)?.amount, 1);
 });
 
-test('la Tempête du Père peut atteindre sa source dans la colonne choisie', () => {
+test('la Tempête du Père peut atteindre sa source dans la rangée choisie', () => {
   const d = duel(); const pere = poser(d, 'joueur', 'pere-des-corbeaux');
   const cible = poser(d, 'sorcier', 'kraken'); pere.emplacement = 0; cible.emplacement = 5;
   const avant = pere.pv;
-  assert.ok(rpgActiverCapacite(d, 'joueur', pere.id, null, { zone: { forme: 'colonne', colonne: 0 } }).ok);
+  assert.ok(rpgActiverCapacite(d, 'joueur', pere.id, null, { zone: { forme: 'rangee', camp: 'joueur', ligne: 'front' } }).ok);
   assert.equal(pere.pv, avant - 3);
 });
 
@@ -770,10 +769,10 @@ for (const cote of ['joueur', 'sorcier']) test(`PvP : zone explicite transmise �
 test('l’IA choisit une zone qui atteint une adversaire plutôt que ses propres créatures', () => {
   const d = duel(); const pere = poser(d, 'sorcier', 'pere-des-corbeaux');
   const ami = poser(d, 'sorcier', 'kraken'); const cible = poser(d, 'joueur', 'kraken');
-  pere.emplacement = 3; ami.emplacement = 1; cible.emplacement = 0; d.tour = 'sorcier';
+  pere.emplacement = 3; ami.emplacement = 1; cible.emplacement = 5; d.tour = 'sorcier';
   assert.equal(rpgPeutActiverCapacite(d, 'sorcier', pere.id), true);
   const choix = choisirActivationIA(d, 'sorcier');
-  assert.equal(choix?.entiteId, pere.id); assert.deepEqual(choix?.zone, { forme: 'colonne', colonne: 0 });
+  assert.equal(choix?.entiteId, pere.id); assert.deepEqual(choix?.zone, { forme: 'rangee', camp: 'joueur', ligne: 'fond' });
 });
 
 test('Conquête : une activation de zone est refusée sans consommation', () => {
@@ -809,14 +808,15 @@ test('zone automatique : une vague adverse ne pénalise pas les alliés qu’ell
   assert.equal(ami.pv, pv[0]); assert.equal(cible.pv, pv[1] - 2);
 });
 
-test('les projectiles de la zone ne montrent que les créatures atteintes, y compris la source de la tempête', () => {
+test('les projectiles de la zone ne montrent que les créatures atteintes, source de la tempête comprise', () => {
   const d = duel(); const source = poser(d, 'joueur', 'pere-des-corbeaux');
+  const allie = poser(d, 'joueur', 'porteuse-de-cruches');
   const cible = poser(d, 'sorcier', 'kraken'); const loin = poser(d, 'sorcier', 'seigneur-des-machoires');
-  source.emplacement = 0; cible.emplacement = 0; loin.emplacement = 2;
+  source.emplacement = 0; cible.emplacement = 0; loin.emplacement = 2; allie.emplacement = 3;
   const seq = d.combatAnimationSeq ?? 0;
-  assert.ok(rpgActiverCapacite(d, 'joueur', source.id, null, { zone: { forme: 'colonne', colonne: 0 } }).ok);
+  assert.ok(rpgActiverCapacite(d, 'joueur', source.id, null, { zone: { forme: 'rangee', camp: 'joueur', ligne: 'front' } }).ok);
   const ids = (d.combatAnimations ?? []).filter(a => a.id > seq && a.type === 'projectile-combat' && a.source?.entiteId === source.id).map(a => a.cible?.entiteId);
-  assert.ok(ids.includes(source.id)); assert.ok(ids.includes(cible.id)); assert.ok(!ids.includes(loin.id));
+  assert.ok(ids.includes(source.id)); assert.ok(ids.includes(allie.id)); assert.ok(!ids.includes(cible.id)); assert.ok(!ids.includes(loin.id));
 });
 
 

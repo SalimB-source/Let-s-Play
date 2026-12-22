@@ -46,10 +46,10 @@ test('une protection empêche les faux impacts élémentaires', () => {
 
 test('Le Grand Hiver activé conserve la roue de feu sur les victimes de la vague simultanée', () => {
   const d = scene(), source = poser(d, 'joueur', 'kagutsuchi-flamme-originelle', 7);
-  const allie = poser(d, 'joueur', 'chien-du-guet', 0), cible = poser(d, 'sorcier', 'chien-du-guet');
-  assert.ok(rpgActiverCapacite(d, 'joueur', source.id, null, { zone: { forme: 'colonne', colonne: 0 } }).ok);
+  const voisine = poser(d, 'sorcier', 'chien-du-guet', 1), cible = poser(d, 'sorcier', 'chien-du-guet');
+  assert.ok(rpgActiverCapacite(d, 'joueur', source.id, null, { zone: { forme: 'rangee', camp: 'sorcier', ligne: 'front' } }).ok);
   const touches = rpgBlessuresDepuis(d).filter(b => b.elements.includes('braise'));
-  assert.ok(touches.some(b => b.entityId === allie.id)); assert.ok(touches.some(b => b.entityId === cible.id));
+  assert.ok(touches.some(b => b.entityId === voisine.id)); assert.ok(touches.some(b => b.entityId === cible.id));
   assert.ok(touches.every(b => b.sourceCarteId === source.carteId));
   const vue = rpgPvpVue(d, 'sorcier');
   assert.ok(vue.combatAnimations.some(e => e.type === 'blessure-elementaire' && e.entityId === cible.id));

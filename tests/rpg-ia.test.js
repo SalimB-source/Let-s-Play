@@ -491,7 +491,7 @@ test('l’IA connaît la Résonance : une source vaut plus que ses seules statis
     'le Trait de braise tue la source de Résonance plutôt que le 3/3 nu');
 });
 
-test('le Père des corbeaux active la Tempête dans une colonne choisie par l’IA', () => {
+test('le Père des corbeaux active la Tempête sur la rangée choisie par l’IA', () => {
   const duel = duelNu();
   duel.tour = 'sorcier';
   duel.sorcier.mana = { braise: 0, eau: 0, sable: 0, neige: 6 };
@@ -508,7 +508,7 @@ test('le Père des corbeaux active la Tempête dans une colonne choisie par l’
 
   const choix = choisirActivationIA(duel, 'sorcier');
   assert.equal(choix?.entiteId, 'pere');
-  assert.deepEqual(choix?.zone, { forme: 'colonne', colonne: 0 });
+  assert.deepEqual(choix?.zone, { forme: 'rangee', camp: 'joueur', ligne: 'front' });
   assert.ok(rpgActiverCapacite(duel, 'sorcier', 'pere', null, { zone: choix.zone }).ok);
   assert.equal(duel.joueur.creatures.includes(chien), false, 'la Tempête abat le Chien');
 });

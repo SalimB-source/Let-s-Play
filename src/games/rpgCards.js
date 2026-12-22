@@ -1166,13 +1166,14 @@ const RPG_CREATURE_CARDS_BASE = [
     set: 'serment-des-neuf-hivers', cost: 3, atk: 1, def: 3, rarity: 'rare',
     typeLine: 'Créature — Guerrier viking', furie: 2,
     activation: { nom: 'Colère de la tempête', niveauMinimum: 3, cible: 'aucune',
-      effet: { type: 'degats', cible: 'toutes-creatures', amount: 2, amountMax: 3, colonneSource: true, toutesVoies: true, exclutSites: true } },
+      zoneCarteId: 'haldor-elu-des-tempetes',
+      effet: { type: 'degats', cible: 'toutes-creatures', amount: 2, amountMax: 3, toutesVoies: true, exclutSites: true } },
     evolution: { niveaux: [
       { atk: 1, def: 3, art: 'haldor-elu-des-tempetes' },
       { atk: 2, def: 4, art: 'haldor-elu-des-tempetes-niveau-2', fauchage: true },
       { atk: 3, def: 5, art: 'haldor-elu-des-tempetes-niveau-3', fauchage: true, envol: true, tribut: 2 },
     ] },
-    text: 'Furie 2. Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : 1/3. Niveau 2 : 2/4 et Fauchage. Niveau 3 : 3/5, Fauchage, Envol et Tribut 2 ; gagne Colère de la tempête : inflige 2 ou 3 dégâts au hasard à chaque créature adverse de sa colonne, avec un tirage indépendant par créature. Recharge pendant deux tours de son camp après utilisation. Conserve Furie 2 à tous les niveaux. Tribut 2 — Quand il frappe directement le sorcier adverse, il gagne +2/+0 pour cette frappe ; quand il le touche, le sorcier perd 2 PV et vous en gagnez 2.',
+    text: 'Furie 2. Évolution — Au début de chacun de vos tours, gagne un niveau, jusqu’au niveau 3. Niveau 1 : 1/3. Niveau 2 : 2/4 et Fauchage. Niveau 3 : 3/5, Fauchage, Envol et Tribut 2 ; gagne Colère de la tempête : inflige 2 ou 3 dégâts au hasard à chaque créature d’une rangée adverse au choix, avec un tirage indépendant par créature. Recharge pendant deux tours de son camp après utilisation. Conserve Furie 2 à tous les niveaux. Tribut 2 — Quand il frappe directement le sorcier adverse, il gagne +2/+0 pour cette frappe ; quand il le touche, le sorcier perd 2 PV et vous en gagnez 2.',
     flavor: 'Le fjord lui prête sa colère ; le ciel finit par lui prêter ses ailes.',
   },
   {
@@ -1355,7 +1356,7 @@ const RPG_CREATURE_CARDS_BASE = [
     // Le souffle du Géant mord d'abord (1 dégât à chaque créature adverse),
     // puis fige les survivantes (`degats` lu par le case 'gel' du moteur).
     arrivee: { type: 'gel', cible: 'toutes-creatures', degats: 1 },
-    text: 'Quand le Géant arrive : son souffle balaie la banquise — il inflige 1 dégât à chaque créature adverse, et les survivantes sont gelées : ni attaque ni blocage jusqu’à la fin de leur prochain tour.',
+    text: 'Quand le Géant arrive : son souffle balaie la banquise — il inflige 1 dégât à chaque créature d’une rangée adverse au choix, et les survivantes sont gelées : ni attaque ni blocage jusqu’à la fin de leur prochain tour.',
     flavor: 'La banquise craque bien avant qu’il n’apparaisse.',
   },
   {
@@ -1402,7 +1403,7 @@ const RPG_CREATURE_CARDS_BASE = [
     def: 6,
     rarity: 'mythique',
     typeLine: 'Créature légendaire — Bête marine',
-    arrivee: { type: 'retour-main', cible: 'toutes-autres' }, text: 'Quand le Léviathan arrive : renvoyez toutes les autres créatures dans la main de leur propriétaire. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
+    arrivee: { type: 'retour-main', cible: 'toutes-autres' }, text: 'Quand le Léviathan arrive : renvoyez toutes les créatures des deux rangées adverses dans la main de leur propriétaire. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
     flavor: 'Nul ne le dompte, et nul ne l’a jamais vu en entier.',
   },
   {
@@ -1595,7 +1596,7 @@ const RPG_CREATURE_CARDS_BASE = [
     typeLine: 'Créature légendaire — Cavalier · Élémental',
     defenseur: true,
     arrivee: { type: 'gel', cible: 'toutes-creatures' },
-    text: 'Défenseur. Quand Le cavalier du ressac gelé arrive : gelez toutes les créatures adverses ; elles ne peuvent ni attaquer ni bloquer jusqu’à la fin de leur prochain tour.',
+    text: 'Défenseur. Quand Le cavalier du ressac gelé arrive : gelez toutes les créatures des deux rangées adverses ; elles ne peuvent ni attaquer ni bloquer jusqu’à la fin de leur prochain tour.',
     flavor: 'La vague s’est figée debout, et lui seul continue d’avancer.',
   },
   {
@@ -1643,7 +1644,7 @@ const RPG_CREATURE_CARDS_BASE = [
 
     coupCritique: { chance: 0.08, fois: 2 },
     destruction: { type: 'degats', amount: 2, cible: 'toutes-creatures' },
-    text: 'Rapidité. Quand Le cavalier du bûcher meurt : le bûcher s’embrase et inflige 2 dégâts à chaque créature adverse. Coup critique — En combat, 8 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
+    text: 'Rapidité. Quand Le cavalier du bûcher meurt : le bûcher s’embrase et inflige 2 dégâts à chaque créature d’une rangée adverse. Coup critique — En combat, 8 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti.',
     flavor: 'On l’abat, et la nuit prend feu.',
   },
   {
@@ -2439,9 +2440,9 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     rarity: 'rare',
     cibles: ['toutes'],
     effet: { type: 'degats', amount: 3, cible: 'toutes-creatures' },
-    // Le Lien du Zénith renforce les dégâts sans élargir la ligne de 3 cases.
+    // Le Lien du Zénith renforce les dégâts sans toucher à la rangée visée.
     lien: { ancre: 'faucon-du-zenith', effet: { amount: 4 } },
-    text: 'Sorcellerie — Inflige 3 dégâts aux créatures adverses sur une ligne ciblée de 3 cases consécutives. Avec Le Faucon du zénith en jeu : 4 dégâts au lieu de 3.',
+    text: 'Sorcellerie — Inflige 3 dégâts à chaque créature d’une rangée adverse au choix. Avec Le Faucon du zénith en jeu : 4 dégâts au lieu de 3.',
     flavor: 'Le ciel se couche. Personne n’est invité.',
   },
   {
@@ -2471,7 +2472,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     rarity: 'rare',
     cibles: ['toutes'],
     effet: { type: 'degats', amount: 1, cible: 'toutes-creatures' },
-    text: 'Magie Rapide — Infligez 1 dégât à chaque créature ennemie.',
+    text: 'Magie Rapide — Infligez 1 dégât à chaque créature d’une rangée adverse au choix.',
     flavor: 'Le verre se fend en mille éclats, jamais au hasard.',
   },
     {
@@ -2524,7 +2525,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     cibles: ['toutes'],
     effet: { type: 'degats', amount: 2, cible: 'toutes-creatures' },
     lien: { ancre: 'daimyo-du-soleil-rouge', effet: { amount: 3 } },
-    text: 'Une rafale chargée de sable et de braises inflige 2 dégâts à toutes les créatures adverses. Avec Daimyō du Soleil rouge en jeu : 3 dégâts au lieu de 2.',
+    text: 'Une rafale chargée de sable et de braises inflige 2 dégâts à chaque créature d’une rangée adverse au choix. Avec Daimyō du Soleil rouge en jeu : 3 dégâts au lieu de 2.',
     flavor: 'La poussière rougit, puis le vent l’emporte.',
   },
   // ── Serment des Neuf Hivers : le combat physique et le combat magique ──
@@ -2585,7 +2586,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     rarity: 'rare',
     cibles: ['toutes'],
     effet: { type: 'degats', amount: 1, cible: 'toutes-creatures', gelChance: 0.08 },
-    text: 'Sorcellerie — 1 dégât à toutes les créatures adverses, et chacune a 8 % de chances d’être gelée.',
+    text: 'Sorcellerie — 1 dégât à chaque créature d’une rangée adverse au choix ; chacune a 8 % de chances d’être gelée.',
     flavor: 'La brume mord d’abord les chevilles ; le froid prend le reste.',
   },
   {
@@ -2602,7 +2603,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     // Le Lien du Géant : le hurlement gagne un cran — 3 dégâts. La chance de
     // gel ne bouge pas : c'est le souffle qui grandit, pas le froid.
     lien: { ancre: 'geant-des-banquises', effet: { amount: 3 } },
-    text: 'Sorcellerie — 2 dégâts à toutes les créatures adverses, chacune a 8 % de chances d’être gelée. Avec Géant des banquises en jeu : 3 dégâts au lieu de 2.',
+    text: 'Sorcellerie — 2 dégâts à chaque créature d’une rangée adverse au choix ; chacune a 8 % de chances d’être gelée. Avec Géant des banquises en jeu : 3 dégâts au lieu de 2.',
     flavor: 'Le vent hurle si fort que la neige devient des lames.',
   },
   // ── Le lot du gel : magies rapides et sorcelleries du Serment ────────────
@@ -2722,7 +2723,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     rarity: 'rare',
     cibles: ['toutes'],
     effet: { type: 'degats', amount: 1, cible: 'toutes-autres' },
-    text: 'Sorcellerie — 1 dégât à toutes les créatures, les vôtres comprises.',
+    text: 'Sorcellerie — 1 dégât à chaque créature d’une rangée au choix, alliée ou adverse.',
     flavor: 'Le froid ne demande jamais de quel camp vous êtes.',
   },
   {
@@ -2738,7 +2739,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     rarity: 'rare',
     cibles: ['toutes'],
     effet: { type: 'degats', amount: 3, cible: 'toutes-autres' },
-    text: 'Sorcellerie — Inflige 3 dégâts à chaque créature sur la colonne ciblée, y compris les vôtres.',
+    text: 'Sorcellerie — Inflige 3 dégâts à chaque créature d’une rangée au choix, alliée ou adverse.',
     flavor: 'Le ciel se fend, et nul camp n’échappe à l’orage.',
   },
   // ── Contresorts (deck Marée des abysses) ───────────────────────────────
@@ -2840,7 +2841,7 @@ const RPG_MAGIE_CARDS_ARCHIVES = [
     kind: 'magie', typeLine: 'Sorcellerie — Eau et Ténèbres',
      rarity: 'inhabituelle', cibles: ['toutes-autres'],
     effet: { type: 'retour-main', cible: 'toutes-autres', exclutType: 'Vampire' },
-    text: 'Sorcellerie — Renvoyez toutes les créatures, sauf les Vampires, dans la main de leur propriétaire. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
+    text: 'Sorcellerie — Renvoyez toutes les créatures d’une rangée au choix, alliée ou adverse, sauf les Vampires, dans la main de leur propriétaire. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
     flavor: 'À la marée noire, même les conquérants font retraite.',
   },
 

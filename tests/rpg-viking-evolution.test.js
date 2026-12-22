@@ -40,7 +40,7 @@ function cycle(d,side) {
  finir(d);finir(d);assert.equal(d.tour,side);
 }
 function activer(d,s,n) {
- return d.moba?rpgMobaActiverCapacite(d,s,n.id,{cibleId:null}):rpgActiverCapacite(d,s,n.id,null);
+ return d.moba?rpgMobaActiverCapacite(d,s,n.id,rpgMobaChoixActivation(d,s,n.id)[0]):rpgActiverCapacite(d,s,n.id,null);
 }
 function resoudre(d,s) {
  if(d.effetCreatureEnAttente){const r=(d.moba?rpgMobaPasserEffetCreature:rpgResoudreEffetCreatureEnAttente)(d,autre(s));assert.ok(r.ok,JSON.stringify(r));}
@@ -66,7 +66,7 @@ test('Haldor : coût 3, 1/3, trois niveaux précis, six peintures différentes e
  }
  assert.equal(new Set(images.map(b=>b.toString('base64'))).size,6);
  const n3=rpgCarteEvolution(carte,{niveauEvolution:3});
- for(const texte of [texteActivation(n3),texteActivationCourte(n3)]) assert.match(texte,/2 ou 3 dégâts.*chaque créature adverse de sa colonne.*indépendant/s);
+ for(const texte of [texteActivation(n3),texteActivationCourte(n3)]) assert.match(texte,/2 ou 3 dégâts.*chaque créature d’une rangée adverse au choix.*indépendant/s);
  assert.equal(texteActivation(rpgCarteEvolution(carte,{niveauEvolution:2})),null);
 });
 
@@ -96,20 +96,20 @@ for(const moba of [false,true]) for(const side of ['joueur','sorcier']) {
   const reload=saved[side].creatures.find(e=>e.id===n.id);assert.deepEqual([reload.niveauEvolution,reload.atk,reload.pv,reload.tribut],[3,5,4,2]);
   if(moba) assert.ok(rpgMobaPlacementCoherent(saved));
  });
- for(const scenario of ['normal','source-retiree','contre']) test(`${moba?'Conquête':'Duel'} ${side} : colonne hostile et tirages indépendants, ${scenario}`,()=>{
+ for(const scenario of ['normal','source-retiree','contre']) test(`${moba?'Conquête':'Duel'} ${side} : rangée hostile et tirages indépendants, ${scenario}`,()=>{
   const d=partie(moba),adv=autre(side),n=poser(d,side);cycle(d,side);cycle(d,side);
   const ami=poser(d,side,'viking-des-neiges',1);
   if(!moba) ami.emplacement=4;
   const cible=poser(d,adv,'viking-des-neiges',0);
-  const hors=poser(d,adv,'viking-des-neiges',1);
+  const voisine=poser(d,adv,'viking-des-neiges',1);
   let fond;
   if(!moba) { fond=poser(d,adv,'viking-des-neiges',2); fond.emplacement=4; }
   const contre=poser(d,adv,'sentinelle-du-brasier',2);
-  for(const e of [ami,cible,hors,fond].filter(Boolean)) e.pv=e.pvMax=e.def=10;
+  for(const e of [ami,cible,voisine,fond].filter(Boolean)) e.pv=e.pvMax=e.def=10;
   d.tour=side;d.phase='principale';
   const vies=[d[side].pv,d[adv].pv];
   let appels=0;const sequence=[.1,.99,.9,.99];rpgReglerHasard(d,()=>sequence[appels++]??.99);
-  if(moba) assert.deepEqual(rpgMobaChoixActivation(d,side,n.id),[{cibleId:null}]);
+  if(moba) assert.deepEqual(rpgMobaChoixActivation(d,side,n.id),[{cibleId:null,zone:{forme:'rangee-moba',camp:adv}}]);
   const r=activer(d,side,n);assert.ok(r.ok,JSON.stringify(r));
   assert.ok(d.effetCreatureEnAttente,'fenêtre de réponse');
   if(scenario==='contre') assert.ok(rpgActiverEffetReponse(d,adv,contre.id).ok);
@@ -118,20 +118,18 @@ for(const moba of [false,true]) for(const side of ['joueur','sorcier']) {
    resoudre(d,side);
   }
   assert.equal(cible.pv,scenario==='contre'?10:8);
-  if(fond) assert.equal(fond.pv,scenario==='contre'?10:7);
-  assert.equal(hors.pv,10);assert.equal(ami.pv,10);assert.deepEqual([d[side].pv,d[adv].pv],vies);
+  assert.equal(voisine.pv,scenario==='contre'?10:7,'toute la rangée est touchée');
+  if(fond) assert.equal(fond.pv,10,'l’autre rangée est épargnée');
+  assert.equal(ami.pv,10);assert.deepEqual([d[side].pv,d[adv].pv],vies);
   if(scenario==='contre') assert.equal(appels,0,'un effet contré ne tire aucun montant');
   assert.equal(activer(d,side,n).ok,false,'en recharge après utilisation');
   if(moba) assert.ok(rpgMobaPlacementCoherent(d));
  });
- test(`${moba?'Conquête':'Duel'} ${side} : IA n’active que si un ennemi occupe sa colonne`,()=>{
+ test(`${moba?'Conquête':'Duel'} ${side} : IA active dès qu’un ennemi occupe une rangée, quelle que soit la colonne`,()=>{
   const d=partie(moba),n=poser(d,side);cycle(d,side);cycle(d,side);
-  const e=poser(d,autre(side),'viking-des-neiges',1);d.tour=side;
+  d.tour=side;
   assert.equal(moba?rpgMobaChoisirActivationIA(d,side):choisirActivationIA(d,side),null);
-  if(moba) {
-   // Garder le registre des emplacements cohérent : créer un autre adversaire.
-   poser(d,autre(side),'viking-des-neiges',0);d.tour=side;
-  }else e.emplacement=0;
+  poser(d,autre(side),'viking-des-neiges',1);d.tour=side;
   const choix=moba?rpgMobaChoisirActivationIA(d,side):choisirActivationIA(d,side);
   assert.equal(moba?choix?.sourceId:choix?.entiteId,n.id);
  });

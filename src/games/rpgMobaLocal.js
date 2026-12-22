@@ -1,5 +1,5 @@
 import { zonesSortMoba } from './rpgMobaZones.js';
-import { zoneFormeCarte } from './rpgZoneCartes.js';
+import { campDeZoneImpose, zoneFormeCarte } from './rpgZoneCartes.js';
 import { rpgCarteEvolution } from './rpgEvolution.js';
 import { rpgFormeEvolution } from './rpgEvolution.js';
 import { rpgConsommerInfiltration } from './rpgInfiltration.js';
@@ -950,7 +950,7 @@ export function rpgMobaChoixActivation(duel, side, sourceId) {
   const source = duel[side].creatures.find(e => e.id === sourceId);
   const activation = rpgCarteEvolution(duelCardById(source?.carteId), source)?.activation;
   const effet = activation?.effet;
-  const sansCible = Boolean(activation?.transfertSort && activation.cible === 'aucune') || Boolean(effet?.zoneAttaqueSource) || source?.carteId === 'dune-marchante' || Boolean(effet?.colonneSource && rpgCarteEvolution(duelCardById(source?.carteId), source)?.activation?.cible === 'aucune') || Boolean(effet?.cibleSoi) || Boolean(effet?.type === 'buff' && effet?.cible === 'porteur' && activation?.cible === 'aucune') || Boolean(effet?.type === 'soin-creatures' && effet?.frontSeulement) || Boolean(effet?.type === 'degats' && effet?.cible === 'toutes-creatures' && effet?.frontSeulement && activation?.cible === 'aucune') || ['dragon-du-brasier', 'dragon-de-la-malediction', 'archere-viking-du-givre'].includes(source?.carteId) || ['gain-or', 'jetons'].includes(effet?.type) || ['rapport-du-greffier', 'les-feuillets', 'le-routier', 'lettre-de-marque'].includes(rpgCarteEvolution(duelCardById(source?.carteId), source)?.activation?.sortAssocie) || ['djinn-des-cendres-vengeresses', 'veilleuse-des-citernes', 'ifrit-al-ahmar', 'dragon-des-sables', 'sahir-des-braises', 'braisier-du-souk', 'scalde-des-runes'].includes(source?.carteId);
+  const sansCible = Boolean(activation?.transfertSort && activation.cible === 'aucune') || Boolean(effet?.zoneAttaqueSource) || source?.carteId === 'dune-marchante' || Boolean(effet?.cibleSoi) || Boolean(effet?.type === 'buff' && effet?.cible === 'porteur' && activation?.cible === 'aucune') || zoneFormeCarte(activation?.zoneCarteId) === 'rangee' || source?.carteId === 'dragon-de-la-malediction' || ['gain-or', 'jetons'].includes(effet?.type) || ['rapport-du-greffier', 'les-feuillets', 'le-routier', 'lettre-de-marque'].includes(rpgCarteEvolution(duelCardById(source?.carteId), source)?.activation?.sortAssocie) || ['djinn-des-cendres-vengeresses', 'veilleuse-des-citernes', 'ifrit-al-ahmar', 'dragon-des-sables', 'sahir-des-braises', 'braisier-du-souk', 'scalde-des-runes'].includes(source?.carteId);
   const renvoiSonneur = source?.carteId === 'sonneur-fele';
   const degatsCibles = ['degats', 'etourdissement'].includes(effet?.type) && !effet?.choixDegats && rpgCarteEvolution(duelCardById(source?.carteId), source)?.activation?.cible !== 'aucune';
   const buffCibles = effet?.type === 'buff' && ['creature', 'creature-amie'].includes(activation?.cible);
@@ -959,11 +959,10 @@ export function rpgMobaChoixActivation(duel, side, sourceId) {
   if (effet?.type === 'teleportation-frappe' && rpgPeutActiverCapacite(duel, side, sourceId))
     return (rpgCiblesActivationLegales(duel, side, sourceId) ?? []).map(cibleId => ({ cibleId }));
   if (source.carteId === 'scalde-des-runes') return duel.moba.lanes.filter(lane => mobaVoieJouable(duel.moba, side, lane.id)).map(lane => ({ cibleId: null, voieSoin: lane.id }));
-  if (source.carteId === 'archere-viking-du-givre') return [0, 1, 2].map(colonne => ({ cibleId: null, zone: { forme: 'rangee3-moba', colonne } }));
-  if (source.carteId === 'dragon-du-brasier') return [0, 1, 2, 3, 4].map(colonne => ({ cibleId: null, zone: { forme: 'colonne-moba', colonne } }));
+  if (zoneFormeCarte(activation?.zoneCarteId) === 'rangee') return zonesSortMoba('rangee', side, campDeZoneImpose(effet, side)).map(zone => ({ cibleId: null, zone }));
   const formeTransferee = activation?.transfertSort && zoneFormeCarte(activation.zoneCarteId ?? activation.sortAssocie);
   if (formeTransferee) {
-    const zones = zonesSortMoba(formeTransferee, side).filter(zone => activation.sortAssocie !== 'embuscade' || zone.camp !== side);
+    const zones = zonesSortMoba(formeTransferee, side, formeTransferee === 'rangee' || activation.sortAssocie === 'embuscade' ? campDeZoneImpose(effet, side) : null);
     const voies = activation.prixPv > 0 ? mobaVoiesCombat(duel.moba, source.mobaLane)
       .filter(id => mobaVoieJouable(duel.moba, side, id) && mobaVoie(duel.moba, id).hp[side] > activation.prixPv) : [null];
     return zones.flatMap(zone => voies.map(voieSoin => ({ cibleId: null, zone, ...(voieSoin ? { voieSoin } : {}) })));

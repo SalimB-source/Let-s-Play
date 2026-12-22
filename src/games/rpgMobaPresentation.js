@@ -1,3 +1,4 @@
+import { zoneFormeCarte } from './rpgZoneCartes.js';
 import { estDefenseur } from './rpgDefenseur.js';
 import { rpgActivationCibleUnique } from './rpgDuel.js';
 
@@ -38,11 +39,8 @@ export function rpgMobaNotesCarte(carte) {
   }
   if (['dune-marchante', 'braisier-du-souk'].includes(carte.id)) notes.push('Effet activé : en Conquête, il agit dans la voie de sa source ; le centre conquis partage les deux voies latérales.');
   if (carte.id === 'scalde-des-runes') notes.push('Effet activé : soigne toutes les créatures alliées et une voie alliée active au choix.');
-  const effetFront = carte.activation?.effet;
-  if (effetFront?.frontSeulement && effetFront?.toutesVoies && effetFront.type === 'soin-creatures')
-    notes.push('Effet activé : soigne les créatures alliées de toutes les voies actives. En Conquête, les voies n’ont pas de ligne arrière.');
-  if (effetFront?.frontSeulement && effetFront?.toutesVoies && effetFront.type === 'degats' && effetFront.cible === 'toutes-creatures')
-    notes.push(`Effet activé : inflige ${effetFront.amount ?? 0} dégât${Number(effetFront.amount) === 1 ? '' : 's'} à chaque créature adverse dans toutes les voies actives. En Conquête, les voies n’ont pas de ligne arrière.`);
+  if (zoneFormeCarte(carte.activation?.zoneCarteId ?? carte.activation?.sortAssocie) === 'rangee')
+    notes.push('Effet activé : en Conquête, chaque camp n’a qu’une rangée ; l’effet la couvre entière, dans toutes les voies actives.');
   if (carte.id === 'sahir-des-braises') notes.push('Effet activé : choisissez un Djinn de coût 4 ou moins dans votre deck ; il entre dans une case libre d’une voie active.');
   if (carte.id === 'veilleuse-des-citernes') notes.push('Effet activé : choisissez une créature Eau admissible parmi les trois cartes du dessus ; elle entre dans une case libre d’une voie active.');
   if (carte.id === 'djinn-des-cendres-vengeresses') notes.push('Effet activé : choisissez un Djinn admissible du cimetière ; il entre dans une case libre d’une voie active.');
