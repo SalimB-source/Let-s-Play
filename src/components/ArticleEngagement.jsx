@@ -58,7 +58,7 @@ export default function ArticleEngagement({ articleId, title }) {
           setError('');
         }
       } catch {
-        if (active && requestVersion === generation.current) setError('Impossible de charger la tendance globale. Réessayez dans quelques instants.');
+        if (active && requestVersion === generation.current) setError('Impossible de charger la tendance globale. Réessaie dans quelques instants.');
       } finally { reading = false; }
     }
     refresh();
@@ -84,7 +84,7 @@ export default function ArticleEngagement({ articleId, title }) {
       const data = await saveArticleReaction(articleId, mine === choice.id ? null : choice.id);
       if (version === generation.current) setResult({ key: currentKey, data });
     } catch {
-      if (version === generation.current) setError(text('errorSave', 'Votre réaction n’a pas pu être enregistrée. Veuillez réessayer.'));
+      if (version === generation.current) setError(text('errorSave', 'Ta réaction n’a pas pu être enregistrée. Réessaie.'));
     } finally {
       if (version === generation.current) {
         busy.current = false;
@@ -99,7 +99,7 @@ export default function ArticleEngagement({ articleId, title }) {
         <div>
           <span className="article-engagement-kicker"><span className="live-dot" /> {text('kicker', 'À VOUS DE JOUER')}</span>
           <h2 id="article-engagement-title">{text('titleA', 'ET VOUS,')} <em>{text('titleB', 'VOUS EN PENSEZ QUOI ?')}</em></h2>
-          <p>{text('intro', 'Une réaction rapide, puis un vrai avis dans les commentaires. La rédaction Let’s Play veut suivre ce qui vous fait vibrer — ou douter.')}</p>
+          <p>{text('intro', 'Une réaction rapide, puis un vrai avis dans les commentaires. La rédaction Let’s Play veut suivre ce qui te fait vibrer — ou douter.')}</p>
         </div>
         <span className="article-engagement-count">{state ? `${fill(total > 1 ? text('reactionMany', '{n} réactions') : text('reactionOne', '{n} réaction'), { n: total })} · ${text('allReaders', 'tous les lecteurs')}` : error ? text('unavailable', 'Tendance indisponible') : text('loading', 'Chargement de la tendance…')}</span>
       </div>
@@ -118,7 +118,7 @@ export default function ArticleEngagement({ articleId, title }) {
         })}
       </div>
       <div className="article-engagement-footer">
-        <span>{saving ? text('saving', 'Enregistrement…') : mine ? text('counted', 'Votre réaction est comptabilisée dans la tendance globale.') : text('trend', 'La tendance rassemble les votes de tous les lecteurs.')}</span>
+        <span>{saving ? text('saving', 'Enregistrement…') : mine ? text('counted', 'Ta réaction est comptabilisée dans la tendance globale.') : text('trend', 'La tendance rassemble les votes de tous les lecteurs.')}</span>
         {!userId && <Link className="arrow-link" to="/auth">{text('signInToVote', 'CONNECTEZ-VOUS POUR VOTER')}</Link>}
         {error && <span role="alert">{error}</span>}
         <Link className="arrow-link" to="#comments">{text('joinDiscussion', 'REJOINDRE LA DISCUSSION')} <span aria-hidden="true">↗</span></Link>

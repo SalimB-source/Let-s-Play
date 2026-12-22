@@ -7,7 +7,7 @@ export const translations = {
       label: 'LATEST NEWS', date: '', eyebrowAuto: 'TODAY’S STORY · LET’S PLAY', eyebrowRewritten: 'REWRITTEN FOR LET’S PLAY',
       views: '{n} views', readTime: '4 MIN READ', video: 'VIDEO', official: 'OFFICIAL', officialVideo: 'Official video', watchOnYouTube: 'Watch on YouTube',
       alsoRead: 'READ NEXT', alsoReadTitle: 'LATEST STORIES', alsoReadText: 'Catch up on the latest announcements and analysis from the newsroom.',
-      backToNews: 'BACK TO NEWS', ctaEyebrow: 'MORE ON LET’S PLAY', ctaTitleA: 'STAY IN', ctaTitleB: 'THE GAME.', ctaButton: 'VIEW THE NEWS', sourceOfficial: 'Visit the official source',
+      backToNews: 'BACK TO NEWS', readStory: 'Read the story', ctaEyebrow: 'MORE ON LET’S PLAY', ctaTitleA: 'STAY IN', ctaTitleB: 'THE GAME.', ctaButton: 'VIEW THE NEWS', sourceOfficial: 'Visit the official source',
       sentiment: { positive: 'Positive news', negative: 'Negative news', mixed: 'Mixed news' },
     },
     lang: {
@@ -174,7 +174,7 @@ export const translations = {
       challenge: { title: 'CHALLENGE A FRIEND', open: 'Challenge a friend', loginHint: 'Log in with a player account to challenge a friend.', noBackend: 'Messaging needs Supabase to be configured — scores travel with your account.', noFriends: 'Add friends to challenge them.', sent: 'Challenge sent to {name}.', seeThread: 'Open the conversation', error: 'The challenge could not be sent.', message: '⚡ Let’s Play challenge: I scored {score} on the quiz “{title}”. Beat that if you can! ({route})' },
     },
     footer: {
-      tagline: 'An original show dedicated to the culture that brings us together. Now multi-page.',
+      tagline: 'An original show dedicated to the culture that brings us together.',
       copyright: '© 2026 Let’s Play',
     },
     filters: { All: 'All', Gaming: 'Gaming', Tech: 'Tech', Culture: 'Culture' },
@@ -266,7 +266,7 @@ export const translations = {
         meta: '1080×1350 • contain • drag to scroll',
         postLabel: 'Instagram post',
       },
-      cta: { eyebrow: 'The next round starts here', h2a: 'READY, PLAYER', h2b: 'ONE?', cta: 'Join the game' },
+      cta: { eyebrow: 'The next round starts here', h2a: 'READY, PLAYER', h2b: 'ONE?', cta: 'Join the community' },
     },
     news: {
       label1: 'PAGE / NEWS', label2: 'THE LATEST ROUND', comments: {
@@ -281,7 +281,7 @@ export const translations = {
         errLoad: 'Unable to load the comments.', errPost: 'Unable to post your comment.', errNetwork: 'Unable to reach the Supabase server', errUnavailable: 'Comments are not enabled on this deployment yet (the comments table is missing, or the API cache has not reloaded) — run supabase/schema.sql in the SQL Editor, then reload in a few seconds', errRateLimited: 'Easy there — wait a moment before posting again.', errSignedOut: 'Your session has expired — sign in again to comment.', errBody: 'Your comment must be between 1 and 1000 characters.',
       },
       eyebrow: 'Fresh drops', h1a: 'NEWS,', h1b: 'NO FILLER.',
-      text: 'Every episode, every announcement, every story worth playing. Filter by Gaming, Tech, Culture — all in one place. This is the multi-page hub for Let’s Play.', heroText: 'The stories moving games, tech and pop culture forward — rewritten with context, attitude and no filler.', featuredLabel: 'FEATURED NEWS', updatedLabel: 'Updated 10.09.2026', latestLabel: 'LATEST DROPS', latestMeta: 'VIDEO / CULTURE / TECH', platforms: 'SWITCH 2', consolePlatforms: 'PS5 / XBOX SERIES',
+      text: 'Every episode, every announcement, every story worth playing. Filter by Gaming, Tech, Culture — all in one place.', heroText: 'The stories moving games, tech and pop culture forward — rewritten with context, attitude and no filler.', featuredLabel: 'FEATURED NEWS', updatedLabel: 'Updated 10.09.2026', latestLabel: 'LATEST DROPS', latestMeta: 'VIDEO / CULTURE / TECH', platforms: 'SWITCH 2', consolePlatforms: 'PS5 / XBOX SERIES',
       episodes: 'EPISODES', updated: 'Updated weekly • Multi-page edition',
       // Calendrier des sorties + bloc « le plus attendu » : le compte à rebours
       // passe du jeu n°1 au jeu n°2 (etc.) tout seul, dès qu'une sortie a lieu.
@@ -653,7 +653,7 @@ export const translations = {
       challenge: { title: 'DÉFIE UN AMI', open: 'Défier un ami', loginHint: 'Connecte-toi avec un compte joueur pour défier un ami.', noBackend: 'La messagerie nécessite Supabase configuré — les scores voyagent avec ton compte.', noFriends: 'Ajoute des amis pour pouvoir les défier.', sent: 'Défi envoyé à {name}.', seeThread: 'Ouvrir la conversation', error: 'Le défi n’a pas pu être envoyé.', message: '⚡ Défi Let’s Play : j’ai marqué {score} au quizz « {title} ». Bats ça si tu peux ! ({route})' },
     },
     footer: {
-      tagline: 'Une émission originale dédiée à la culture qui nous rassemble. Maintenant multi-pages.',
+      tagline: 'Une émission originale dédiée à la culture qui nous rassemble.',
       copyright: '© 2026 Let’s Play',
     },
     filters: { All: 'Tout', Gaming: 'Gaming', Tech: 'Tech', Culture: 'Culture' },
@@ -666,7 +666,7 @@ export const translations = {
       heroText: 'Tests, avant-premières, e-sport, tech et pop culture — l’émission de la communauté qui n’a jamais arrêté de jouer. Chaque sortie, chaque round, chaque histoire qui mérite d’être jouée.',
       watchEpisodes: 'Regarder les épisodes',
       enterShow: 'Voir les actus',
-      albumPlaylist: { kicker: 'GTA VI · THE ALBUM', cta: 'Écoute la playlist officielle de GTA 6', play: 'Écouter maintenant', close: 'Fermer la playlist', minimize: 'Réduire le lecteur', expand: 'Agrandir le lecteur', move: 'Déplacer le lecteur ; utilisez les flèches', watch: 'Ouvrir sur YouTube' },
+      albumPlaylist: { kicker: 'GTA VI · THE ALBUM', cta: 'Écoute la playlist officielle de GTA 6', play: 'Écouter maintenant', close: 'Fermer la playlist', minimize: 'Réduire le lecteur', expand: 'Agrandir le lecteur', move: 'Déplacer le lecteur ; utilise les flèches', watch: 'Ouvrir sur YouTube' },
       hud: { subs: 'ABONNÉS YOUTUBE', community: 'COMMUNAUTÉ IG', reasons: 'RAISONS DE JOUER', scroll: 'DÉFILER' },
       ticker: ['GAMING', 'E-SPORT', 'CINÉMA', 'TECH', 'POP CULTURE'],
       featured: {
@@ -701,8 +701,8 @@ export const translations = {
       show: {
         label1: '02 / L’ÉMISSION', label2: 'CE QUE NOUS FAISONS',
         h2a: 'GAMING,', h2b: 'ON LE VIT.',
-        lead: 'Let’s Play est votre univers du gaming et de la pop culture.',
-        text: 'Découvrez les derniers jeux, explorez films, séries et comics, et rejoignez une communauté construite autour des histoires, personnages et moments qu’on adore. Des tests approfondis aux actus chaudes et guides pratiques, il y a toujours un niveau de plus à atteindre.',
+        lead: 'Let’s Play est ton univers du gaming et de la pop culture.',
+        text: 'Découvre les derniers jeux, explore films, séries et comics, et rejoins une communauté construite autour des histoires, personnages et moments qu’on adore. Des tests approfondis aux actus chaudes et guides pratiques, il y a toujours un niveau de plus à atteindre.',
         cta: 'Explorer les dossiers',
         stats: { subs: 'ABONNÉS YOUTUBE', community: 'COMMUNAUTÉ INSTAGRAM', reasons: 'RAISONS DE JOUER' },
       },
@@ -710,8 +710,8 @@ export const translations = {
         label1: '04 / FORMATS', label2: 'NOS TERRAINS DE JEU',
         gamingTitle: 'GAMING', gamingText: 'Derniers jeux, tests, avant-premières, astuces d’experts et guides.',
         moviesTitle: 'FILMS & COMICS', moviesText: 'Tests approfondis de films et séries, plus les actus chaudes du monde des comics.',
-        communityTitle: 'COMMUNAUTÉ', communityText: 'Créez un groupe, retrouvez des joueurs qui partagent vos envies et lancez la discussion.',
-        explore: 'Explorer', joinUs: 'Rejoignez-nous',
+        communityTitle: 'COMMUNAUTÉ', communityText: 'Crée un groupe, retrouve des joueurs qui partagent tes envies et lance la discussion.',
+        explore: 'Explorer', joinUs: 'Rejoins-nous',
       },
       reels: {
         label: 'REELS', meta: 'YOUTUBE SHORTS · LET’S PLAY', eyebrow: 'Format court', h2a: 'À VOIR', h2b: 'EN BOUCLE.',
@@ -732,30 +732,30 @@ export const translations = {
       },
       social: {
         label1: '06 / FEED', label2: 'DE NOTRE INSTAGRAM — 4:5 • GLISSEZ POUR DÉFILER',
-        eyebrow: 'Suivez la conversation', h2a: 'LE FIL', h2b: 'NE S’ARRÊTE JAMAIS.',
-        hint: '↔ Glissez avec la souris • Molette • Balayez sur mobile — 4:5 non recadré',
+        eyebrow: 'Suis la conversation', h2a: 'LE FIL', h2b: 'NE S’ARRÊTE JAMAIS.',
+        hint: '↔ Glisse avec la souris • Molette • Balaye sur mobile — 4:5 non recadré',
         seeAll: 'Voir toutes les publications sur Instagram',
         badge: '4:5 • IG • NON RECADRÉ',
         meta: '1080×1350 • ajusté • glisser pour défiler',
         postLabel: 'Publication Instagram',
       },
-      cta: { eyebrow: 'Le prochain round commence ici', h2a: 'PRÊT, JOUEUR', h2b: 'UN ?', cta: 'Rejoindre la partie' },
+      cta: { eyebrow: 'Le prochain round commence ici', h2a: 'PRÊT, JOUEUR', h2b: 'UN ?', cta: 'Rejoindre la communauté' },
     },
     news: {
       label1: 'PAGE / ACTUS', label2: 'LE DERNIER ROUND', comments: {
-        section: 'COMMENTAIRES', count: 'COMMENTAIRES', countOne: 'COMMENTAIRE', title: 'REJOIGNEZ LA CONVERSATION.', intro: 'Partagez votre avis sur cette actu avec la communauté Let’s Play.',
-        name: 'Nom', namePlaceholder: 'Votre nom', message: 'Commentaire', messagePlaceholder: 'Qu’en pensez-vous ?', submit: 'PUBLIER', posting: 'PUBLICATION…', empty: 'Aucun commentaire pour le moment. Lancez la conversation.',
-        postingAs: 'Vous publiez en tant que', editProfile: 'Modifier le profil', signInPrompt: 'Connectez-vous pour rejoindre la conversation — votre commentaire sera publié sous votre pseudo de joueur.', signIn: 'SE CONNECTER', createAccount: 'Créer un compte',
-        loading: 'Chargement des commentaires…', retry: 'RÉESSAYER', you: 'VOUS', demoTag: 'DÉMO', demoNote: 'Profil démo : vos commentaires restent sur cet appareil et ne sont pas publiés auprès de la communauté.',
-        delete: 'Supprimer', deleting: 'Suppression…', deleteConfirm: 'Supprimer ce commentaire ?', posted: 'Votre commentaire a été publié.',
-        errBlocked: 'Votre commentaire contient un mot interdit sur Let’s Play. Reformulez-le, puis réessayez.',
-        report: 'Signaler', reportTitle: 'Pourquoi signalez-vous ce commentaire ?', reportReason: 'Motif', reportSubmit: 'Envoyer le signalement', reportSending: 'Envoi…', reportCancel: 'Annuler', reportSent: 'Merci. Votre signalement a bien été envoyé.', reported: 'Signalé', reportDuplicate: 'Vous avez déjà signalé ce commentaire.', reportOwn: 'Vous ne pouvez pas signaler votre propre commentaire.', reportMissing: 'Ce commentaire n’existe plus.', reportRateLimited: 'Doucement — patientez un instant avant de signaler à nouveau.', reportFailed: 'Le signalement n’a pas pu être envoyé. Réessayez.',
+        section: 'COMMENTAIRES', count: 'COMMENTAIRES', countOne: 'COMMENTAIRE', title: 'REJOINS LA CONVERSATION.', intro: 'Partage ton avis sur cette actu avec la communauté Let’s Play.',
+        name: 'Nom', namePlaceholder: 'Ton nom', message: 'Commentaire', messagePlaceholder: 'Qu’en penses-tu ?', submit: 'PUBLIER', posting: 'PUBLICATION…', empty: 'Aucun commentaire pour le moment. Lance la conversation.',
+        postingAs: 'Tu publies en tant que', editProfile: 'Modifier le profil', signInPrompt: 'Connecte-toi pour rejoindre la conversation — ton commentaire sera publié sous ton pseudo de joueur.', signIn: 'SE CONNECTER', createAccount: 'Créer un compte',
+        loading: 'Chargement des commentaires…', retry: 'RÉESSAYER', you: 'TOI', demoTag: 'DÉMO', demoNote: 'Profil démo : tes commentaires restent sur cet appareil et ne sont pas publiés auprès de la communauté.',
+        delete: 'Supprimer', deleting: 'Suppression…', deleteConfirm: 'Supprimer ce commentaire ?', posted: 'Ton commentaire a été publié.',
+        errBlocked: 'Ton commentaire contient un mot interdit sur Let’s Play. Reformule-le, puis réessaie.',
+        report: 'Signaler', reportTitle: 'Pourquoi signales-tu ce commentaire ?', reportReason: 'Motif', reportSubmit: 'Envoyer le signalement', reportSending: 'Envoi…', reportCancel: 'Annuler', reportSent: 'Merci. Ton signalement a bien été envoyé.', reported: 'Signalé', reportDuplicate: 'Tu as déjà signalé ce commentaire.', reportOwn: 'Tu ne peux pas signaler ton propre commentaire.', reportMissing: 'Ce commentaire n’existe plus.', reportRateLimited: 'Doucement — patiente un instant avant de signaler à nouveau.', reportFailed: 'Le signalement n’a pas pu être envoyé. Réessaie.',
         reportReasons: { harassment: 'Harcèlement ou insultes', hate: 'Propos haineux', sexual: 'Contenu sexuel', violence: 'Violence ou menaces', spam: 'Spam ou publicité', other: 'Autre' },
-        errLoad: 'Impossible de charger les commentaires.', errPost: 'Impossible de publier votre commentaire.', errNetwork: 'Impossible de joindre le serveur Supabase', errUnavailable: 'L’espace commentaire n’est pas encore activé sur ce déploiement (table absente, ou cache de l’API pas encore rechargé) — exécutez supabase/schema.sql dans le SQL Editor, puis rechargez dans quelques secondes', errRateLimited: 'Doucement — patientez un instant avant de publier à nouveau.', errSignedOut: 'Votre session a expiré — reconnectez-vous pour commenter.', errBody: 'Votre commentaire doit faire entre 1 et 1000 caractères.',
+        errLoad: 'Impossible de charger les commentaires.', errPost: 'Impossible de publier ton commentaire.', errNetwork: 'Impossible de joindre le serveur Supabase', errUnavailable: 'L’espace commentaire n’est pas encore activé sur ce déploiement (table absente, ou cache de l’API pas encore rechargé) — exécutez supabase/schema.sql dans le SQL Editor, puis rechargez dans quelques secondes', errRateLimited: 'Doucement — patiente un instant avant de publier à nouveau.', errSignedOut: 'Ta session a expiré — reconnecte-toi pour commenter.', errBody: 'Ton commentaire doit faire entre 1 et 1000 caractères.',
       },
       eyebrow: 'Nouveautés', h1a: 'ACTUS,', h1b: 'SANS BLABLA.',
-      text: 'Chaque épisode, chaque annonce, chaque histoire qui mérite d’être jouée. Filtrez par Gaming, Tech, Culture — tout au même endroit. C’est le hub multi-pages de Let’s Play.', heroText: 'Les histoires qui font avancer le jeu vidéo, la tech et la pop culture — réécrites avec contexte et sans blabla.', featuredLabel: 'ACTU À LA UNE', updatedLabel: 'Mis à jour le 10.09.2026', latestLabel: 'DERNIÈRES SORTIES', latestMeta: 'VIDÉO / CULTURE / TECH', platforms: 'SWITCH 2', consolePlatforms: 'PS5 / XBOX SERIES',
-      episodes: 'ÉPISODES', updated: 'Mis à jour chaque semaine • Édition multi-pages',
+      text: 'Chaque épisode, chaque annonce, chaque histoire qui mérite d’être jouée. Filtre par Gaming, Tech, Culture — tout au même endroit.', heroText: 'Les histoires qui font avancer le jeu vidéo, la tech et la pop culture — réécrites avec contexte et sans blabla.', featuredLabel: 'ACTU À LA UNE', updatedLabel: 'Mis à jour le 10.09.2026', latestLabel: 'DERNIÈRES SORTIES', latestMeta: 'VIDÉO / CULTURE / TECH', platforms: 'SWITCH 2', consolePlatforms: 'PS5 / XBOX SERIES',
+      episodes: 'ÉPISODES', updated: 'Mis à jour chaque semaine',
       // Calendrier des sorties + bloc « le plus attendu » : le compte à rebours
       // passe du jeu n°1 au jeu n°2 (etc.) tout seul, dès qu'une sortie a lieu.
       calendar: {
@@ -787,14 +787,14 @@ export const translations = {
         aria: 'Compte à rebours avant la sortie de {title}',
         emptyAria: 'Aucune sortie restante à décompter sur ce calendrier',
       },
-      ctaEyebrow: 'Continuez à défiler', ctaH2a: 'ENVIE DE TESTS ?', ctaH2b: 'ALLEZ PLUS LOIN.', ctaBtn: 'Aller aux tests',
+      ctaEyebrow: 'Continue à défiler', ctaH2a: 'ENVIE DE TESTS ?', ctaH2b: 'VA PLUS LOIN.', ctaBtn: 'Aller aux tests',
       featured: { kicker: 'CHANGEMENT D’INDUSTRIE · 10 SEPTEMBRE 2026', badge: 'URGENT / GAMING', title: 'PHYSINT SURVIT AU TOURNANT : LE PROCHAIN JEU DE KOJIMA PASSE DE PLAYSTATION À XBOX', excerpt: 'PlayStation se retire du projet d’action-infiltration de Kojima Productions. Après un été mouvementé, Hideo Kojima affirme que Xbox aidera à maintenir cette ambition en vie.', read: 'LIRE L’ARTICLE', alt: 'Illustration de PHYSINT avec les marques PlayStation et Xbox' },
       article: { label: 'ACTUS / À LA UNE', date: '10.09.2026 · INDUSTRIE DU JEU', eyebrow: 'CHANGEMENT D’INDUSTRIE', title: 'PHYSINT', titleAccent: 'CHANGE DE CAMP.', dek: 'PlayStation se retire du prochain jeu d’action-infiltration de Kojima Productions. Xbox prend désormais le relais pour faire avancer le projet.', byline: 'PAR LA RÉDACTION LET’S PLAY', readTime: '6 MIN DE LECTURE', coverAlt: 'Illustration promotionnelle de PHYSINT', coverKicker: 'UN JEU DE HIDEO KOJIMA', lead: 'Présenté au départ comme un partenariat PlayStation, le projet Physint a désormais un avenir très différent : Hideo Kojima confirme que le jeu continuera avec Xbox.', intro: 'L’annonce marque l’un des plus grands changements de trajectoire de l’histoire de Kojima Productions. PlayStation a confirmé son retrait, tandis que Kojima explique que la volonté de sauver Physint a conduit le studio vers Xbox.', h2a: 'DE PLAYSTATION À XBOX', p1: 'Révélé en 2024, Physint doit marquer le retour de Kojima à l’action-espionnage tactique — le terrain qui a rendu son nom indissociable de l’infiltration, du cinéma et des mondes singuliers. Le jeu promet de brouiller la frontière entre film et expérience interactive.', quote: 'Déterminés à faire vivre le projet, nous avons passé les trois derniers mois à chercher sans relâche un nouveau partenaire.', quoteBy: '— Hideo Kojima, septembre 2026', p2: 'Selon Kojima, PlayStation a informé le studio à la mi-juin de l’annulation du projet. Xbox est ensuite devenu le partenaire dont la vision correspondait le mieux aux ambitions de l’équipe. Asha Sharma, dirigeante de Xbox, a présenté ce partenariat comme une occasion de soutenir un projet qui bouscule les conventions.', h2b: 'CE QUE L’ON SAIT — ET CE QUI RESTE FLOU', p3: 'Le développement continue, mais Physint est encore loin de sa sortie et aucune date n’a été annoncée. Sa trajectoire technique reste également incertaine. Une question ouverte concerne l’utilisation éventuelle de Decima, le moteur développé par Guerrilla Games, propriété de Sony.', p4: 'La stratégie globale est plus claire. Xbox édite déjà OD de Kojima Productions, et ce nouvel accord devrait dépasser le jeu vidéo pour toucher aussi au cinéma et à la télévision. Pour les joueurs, Physint est donc plus qu’un changement de plateforme : c’est un nouveau chapitre dans l’expérimentation de Kojima entre les médias.', take: 'RÉSUMÉ', takeText: 'Le changement de partenaire redéfinit toute la trajectoire de Physint ; le prochain enjeu sera de voir si cette ambition survit au changement de cap.', source: 'Sources :', sourceDetail: 'Instant Gaming, les déclarations de PlayStation, Kojima Productions et Xbox, recoupées avec GameSpot et PC Gamer.', next: 'PROCHAIN MOUVEMENT', nextTitle: 'Gardons le signal ouvert.', nextText: 'Nous suivrons Physint au fil des révélations de Kojima Productions.', back: 'RETOUR AUX ACTUS', ctaEyebrow: 'PLUS D’HISTOIRES, MOINS DE BRUIT', ctaA: 'CONTINUEZ', ctaB: 'À JOUER.', backButton: 'Retour aux actus', videoLabel: 'REGARDER LA BANDE-ANNONCE' }, wardogs: { label: 'ACTUS / À LA UNE', date: '10.09.2026 · MULTIJOUEUR', eyebrow: 'ACCÈS ANTICIPÉ', title: 'WARDOGS', titleAccent: 'ENTRE EN GUERRE.', dek: 'Le jeu de tir multijoueur grande échelle de BULKHEAD est disponible sur PC en accès anticipé et arrivera sur PS5 et Xbox Series en 2028.', byline: 'PAR LA RÉDACTION LET’S PLAY', readTime: '5 MIN DE LECTURE', coverAlt: 'Illustration du jeu de tir multijoueur WarDogs', coverKicker: 'GUERRE TACTIQUE TOTALE', lead: 'Une carte bac à sable de 256 km², trois équipes et jusqu’à 100 joueurs : WarDogs mise sur le FPS à l’ancienne, avec construction et destruction de bases.', intro: 'BULKHEAD ouvre les portes de WarDogs avec un accès anticipé sur PC, tout en confirmant l’arrivée de son jeu de tir multijoueur sur PlayStation 5 et Xbox Series en 2028.', h2a: 'UN CHAMP DE BATAILLE À DÉTRUIRE', p1: 'Chaque partie oppose trois équipes sur une immense carte bac à sable. L’objectif consiste à capturer une zone de contrôle choisie au hasard et à atteindre 100 points avant l’adversaire. L’échelle attire l’attention, mais ce sont les systèmes qui pourraient rendre chaque round différent.', quote: 'Nous laissons le jeu entre les mains des joueurs, nous prenons en compte leurs retours et nous prenons les risques nécessaires pour en faire un titre durable.', quoteBy: '— Joe Brammer, PDG de BULKHEAD', p2: 'La construction et la destruction sont au cœur de la proposition. Les bases peuvent être bâties, attaquées et remodelées, transformant le champ de bataille au fil de la partie. Une boucle FPS familière, posée sur une toile beaucoup plus vaste.', h2b: 'L’ACCÈS ANTICIPÉ PORTE BIEN SON NOM', p3: 'BULKHEAD est transparent sur l’état du projet : WarDogs est ambitieux, encore perfectible et a un long chemin à parcourir. C’est précisément le rôle de l’accès anticipé : confier le jeu aux joueurs, écouter leurs retours et continuer à l’améliorer.', p4: 'L’annonce console donne désormais une échéance claire. Les joueurs PS5 et Xbox Series peuvent déjà ajouter WarDogs à leur liste de souhaits, avant une sortie console prévue en 2028.', take: 'RÉSUMÉ', takeText: 'WarDogs a les bases d’un terrain de jeu durable, mais ce sont les retours de l’accès anticipé qui diront si son échelle produit vraiment des histoires.', source: 'Source :', sourceDetail: 'Instant Gaming et déclarations de BULKHEAD, via Insider Gaming.', next: 'PROCHAIN MOUVEMENT', nextTitle: 'Surveillons le terrain.', nextText: 'Nous suivrons WarDogs pendant son accès anticipé.', back: 'RETOUR AUX ACTUS', ctaEyebrow: 'PLUS D’HISTOIRES, MOINS DE BRUIT', ctaA: 'CONTINUEZ', ctaB: 'À JOUER.', backButton: 'Retour aux actus', videoSection: 'VIDÉO', videoMeta: 'METROID RAVENOUS · SWITCH 2' }, zelda: { label: 'ACTUS / À LA UNE', date: '40E ANNIVERSAIRE · 05.11.2026', eyebrow: 'PREMIÈRES IMAGES', title: 'OCARINA', titleAccent: 'FAIT SON RETOUR.', dek: 'The Legend of Zelda: Ocarina of Time arrivera sur Nintendo Switch 2 le 5 novembre, après un nouvel aperçu dévoilé lors du Direct des 40 ans de la série.', byline: 'PAR LA RÉDACTION LET’S PLAY', readTime: '4 MIN DE LECTURE', coverAlt: 'Illustration de The Legend of Zelda Ocarina of Time', coverKicker: 'LE HÉROS DU TEMPS', lead: 'Une mélodie familière s’apprête à retentir : Ocarina of Time arrivera sur Nintendo Switch 2 le 5 novembre 2026.', intro: 'Le Nintendo Direct consacré aux 40 ans de The Legend of Zelda a offert un nouvel aperçu du remake très attendu. L’annonce est simple, mais son poids ne l’est pas : l’une des aventures fondatrices de la série se prépare à revenir.', h2a: 'UN CLASSIQUE RÉINTRODUIT', p1: 'Les nouvelles images remettent Hyrule, Link et l’atmosphère centrale du jeu au premier plan. Nintendo garde encore les détails complets pour elle, mais cette version Switch 2 semble pensée comme autre chose qu’une simple réédition.', quote: 'The Legend of Zelda: Ocarina of Time sortira sur Nintendo Switch 2 le 5 novembre.', quoteBy: '— Nintendo, Direct du 40e anniversaire', p2: 'Cette date donne aux joueurs un rendez-vous clair pour la fin de l’année. Que cette version mise sur une refonte visuelle, des améliorations de confort ou une reconstruction plus ambitieuse, la promesse reste la même : retourner à Hyrule avec un regard neuf.', h2b: 'POURQUOI CE RETOUR COMPTE', p3: 'Ocarina of Time a été revisité de nombreuses fois, mais son influence n’a jamais disparu. Sa structure, son ampleur et son aventure autour du temps résonnent encore dans les jeux d’action-aventure modernes.', p4: 'L’édition Switch 2 a désormais une date, un nouvel aperçu et une barre très haute à franchir. Pour ceux qui ont grandi avec l’original comme pour ceux qui le découvriront, novembre est déjà coché.', take: 'RÉSUMÉ', takeText: 'Le retour d’Ocarina of Time repose moins sur la nostalgie que sur sa capacité à rendre une aventure connue pertinente pour une nouvelle génération.', source: 'Source :', sourceDetail: 'Instant Gaming et le Nintendo Direct du 40e anniversaire.', next: 'PROCHAIN MOUVEMENT', nextTitle: 'Suivons la mélodie.', nextText: 'Nous vous donnerons la suite lorsque Nintendo ouvrira la prochaine porte.', back: 'RETOUR AUX ACTUS', ctaEyebrow: 'PLUS D’HISTOIRES, MOINS DE BRUIT', ctaA: 'CONTINUEZ', ctaB: 'À JOUER.', backButton: 'Retour aux actus', galleryLabel: 'LE RETOUR D’HYRULE', galleryAlt1: 'Pochette de The Legend of Zelda Ocarina of Time', galleryAlt2: 'Illustration des 40 ans de Zelda', galleryCaption1: '01 / Une légende revient', galleryCaption2: '02 / Quarante ans d’aventure', visualsLabel: 'VISUELS', galleryMeta: 'SWITCH 2 · 40 ANS', videoSection: 'VIDÉO', videoLabel: 'REGARDER LA RÉVÉLATION', videoMeta: 'OCARINA OF TIME · SWITCH 2' }, million: { label: 'ACTUS / BUSINESS', date: '07.09.2026 · CAPCOM', eyebrow: 'SUCCÈS COMMERCIAL', title: 'ONIMUSHA', titleAccent: 'FRANCHIT UN CAP.', dek: 'Way of the Sword s’est vendu à plus d’un million d’exemplaires dans le monde dès sa sortie, faisant passer la saga Onimusha au-delà des 10 millions.', byline: 'PAR LA RÉDACTION LET’S PLAY', readTime: '4 MIN DE LECTURE', coverAlt: 'Illustration de Onimusha Way of the Sword', coverKicker: 'UN MILLION DE LAMES', lead: 'Le retour samouraï de Capcom vient de franchir un cap majeur : Onimusha: Way of the Sword s’est vendu à plus d’un million d’exemplaires dans le monde dès son premier jour.', intro: 'Cette performance offre à Capcom un nouveau succès commercial en 2026, après Resident Evil Requiem et Pragmata. Elle remet aussi le nom Onimusha au centre de l’attention après plusieurs années d’absence.', h2a: 'UN DÉPART EN TROMBE', p1: 'Way of the Sword a dépassé le million le 4 septembre, jour de sa sortie sur PS5, Xbox Series, Nintendo Switch 2 et PC. Capcom précise que ce chiffre couvre les ventes mondiales sur ces plateformes.', quote: 'Nous voulons réactiver des licences qui n’ont pas reçu de nouveau jeu récemment.', quoteBy: '— Capcom, dans son communiqué', p2: 'Ce chiffre dépasse le simple succès d’un jeu. Depuis la création de la saga en 2001, Onimusha franchit désormais les 10 millions d’exemplaires vendus dans le monde — un signal fort pour une série de retour après une longue pause.', h2b: 'LA SAGA EST RÉVEILLÉE', p3: 'Ce cap arrive après un accueil critique solide et un intérêt clair pour l’action samouraï concentrée. Il renforce aussi l’idée de Capcom selon laquelle ses licences dormantes peuvent revenir au bon moment, avec la bonne équipe.', p4: 'Aucune suite n’est annoncée avec ce chiffre, mais le message est limpide : Onimusha n’est plus seulement une histoire de retour. C’est redevenu une opportunité commerciale.', take: 'RÉSUMÉ', takeText: 'Le lancement confirme qu’Onimusha peut redevenir une licence viable ; il reste à voir si ce succès isolé devient une vraie nouvelle ère.', source: 'Source :', sourceDetail: 'Capcom Investor Relations et Instant Gaming.', next: 'PROCHAIN MOUVEMENT', nextTitle: 'Suivons les chiffres.', nextText: 'Nous suivrons la prochaine décision de Capcom pour la saga.', back: 'RETOUR AUX ACTUS', ctaEyebrow: 'PLUS D’HISTOIRES, MOINS DE BRUIT', ctaA: 'CONTINUEZ', ctaB: 'À JOUER.', backButton: 'Retour aux actus' }, metroid: { label: 'ACTUS / À LA UNE', date: '09.09.2026 · NINTENDO', eyebrow: 'PREMIÈRES IMAGES', title: 'METROID', titleAccent: 'RAVENOUS ARRIVE.', dek: 'Nintendo dévoile les premières images de sa nouvelle aventure Metroid en 2D, prévue en exclusivité sur Nintendo Switch 2 le 28 janvier 2027.', byline: 'PAR LA RÉDACTION LET’S PLAY', readTime: '4 MIN DE LECTURE', coverAlt: 'Illustration de Metroid Ravenous', coverKicker: 'MANGER… OU ÊTRE MANGÉ.', lead: 'Samus se prépare pour une nouvelle chasse : Metroid Ravenous dévoile ses premières images et fixe sa sortie au 28 janvier 2027 sur Nintendo Switch 2.', intro: 'L’annonce est arrivée pendant le Nintendo Direct et a immédiatement donné aux fans de la série un nouveau monde à imaginer. Ce chapitre inédit en 2D repose sur une promesse simple : survivre à la chasse avant qu’elle ne vous rattrape.', h2a: 'UNE NOUVELLE CHASSE EN 2D', p1: 'Nintendo a partagé un premier aperçu du jeu accompagné d’une courte bande-annonce. Les détails restent volontairement rares, mais le ton est déjà posé : Metroid Ravenous mise sur l’isolement, l’exploration et des créatures dangereuses.', quote: 'Manger… ou être mangé.', quoteBy: '— Nintendo of Europe, septembre 2026', p2: 'Pour l’instant, l’essentiel tient en quelques informations. Le jeu sera exclusif à la Nintendo Switch 2 et sortira le 28 janvier 2027. Samus rejoint ainsi la prochaine vague de sorties de la console, tandis que Nintendo garde encore de la place pour surprendre.', h2b: 'CE QU’IL FAUDRA SURVEILLER', p3: 'Les premières questions concernent les déplacements, les améliorations et la structure du monde. Un Metroid en 2D repose sur le rythme entre découverte et danger, et les premières images de Ravenous semblent placer cette tension au centre.', p4: 'Aucune présentation complète du gameplay n’a encore été donnée. Mieux vaut donc rester curieux sans inventer les réponses. Une chose est certaine : après cette annonce, l’attente est officiellement lancée.', take: 'RÉSUMÉ', takeText: 'Ravenous a posé ses règles et son calendrier ; la prochaine démonstration devra maintenant prouver que cette tension fonctionne réellement en jeu.', source: 'Source :', sourceDetail: 'Instant Gaming et Nintendo of Europe.', next: 'PROCHAIN MOUVEMENT', nextTitle: 'Gardons le signal ouvert.', nextText: 'Nous suivrons Ravenous au fil des révélations de Nintendo.', back: 'RETOUR AUX ACTUS', ctaEyebrow: 'PLUS D’HISTOIRES, MOINS DE BRUIT', ctaA: 'CONTINUEZ', ctaB: 'À JOUER.', backButton: 'Retour aux actus' },
     },
     reviews: {
       label1: 'PAGE / TESTS', label2: 'PAS DE HYPE, JUSTE DU JEU',
       eyebrow: 'Coups critiques', h1a: 'DES TESTS', h1b: 'QUI COMPTENT.',
-      text: 'On y joue, on la casse, et on vous dit si ça vaut votre temps et votre argent. Pas de blabla marketing — juste le verdict de la communauté. Page séparée, même énergie.',
+      text: 'On y joue, on la casse, et on te dit si ça vaut ton temps et ton argent. Pas de blabla marketing — juste le verdict de la communauté. Page séparée, même énergie.',
       honest: '100%', honestLabel: 'HONNÊTE', categories: 'Gaming • Tech • Cinéma',
       reels: {
         label1: 'REELS', label2: 'INSTAGRAM · LET’S PLAY OFFICIEL',
@@ -850,7 +850,7 @@ export const translations = {
       formatsLabel1: '04 / FORMATS', formatsLabel2: 'NOS TERRAINS DE JEU',
       gamingText: 'Derniers jeux, tests, avant-premières, astuces d’experts et guides. Maintenant avec des pages dédiées.',
       moviesText: 'Tests approfondis de films et séries, plus les actus chaudes du monde des comics. Archive complète sur Actus.',
-      communityText: 'Rejoignez la communauté Let’s Play et vivez le plaisir ensemble. Fil Instagram sur l’Accueil.',
+      communityText: 'Rejoins la communauté Let’s Play et vis le plaisir ensemble. Fil Instagram sur l’Accueil.',
       backHome: 'Retour à l’accueil',
       showLabel1: '03 / L’ÉMISSION', showLabel2: 'CE QUE NOUS FAISONS',
       weDontA: 'ON NE FAIT PAS', weDontB: 'QUE JOUER.',
@@ -938,7 +938,7 @@ export const translations = {
     notFound: {
       label1: '404 / PERDU', label2: 'PAGE INTROUVABLE',
       h1a: 'PERDU', h1b: 'DANS LE JEU.',
-      text: 'Cette page n’existe pas — peut-être qu’elle n’a jamais été débloquée. Retournez à l’accueil et continuez la quête.',
+      text: 'Cette page n’existe pas — peut-être qu’elle n’a jamais été débloquée. Retourne à l’accueil et continue la quête.',
       backToHome: 'Retour à l’accueil',
     },
     videos: {
@@ -952,8 +952,8 @@ export const translations = {
     article: {
       label: 'ACTUS À LA UNE', date: '', eyebrowAuto: 'ACTU DU JOUR · LET’S PLAY', eyebrowRewritten: 'RÉÉCRIT POUR LET’S PLAY',
       views: '{n} vues', readTime: '4 MIN DE LECTURE', video: 'VIDÉO', official: 'OFFICIELLE', officialVideo: 'Vidéo officielle', watchOnYouTube: 'Voir sur YouTube',
-      alsoRead: 'À LIRE AUSSI', alsoReadTitle: 'LES ACTUS À LA UNE', alsoReadText: 'Retrouvez les dernières annonces et analyses de la rédaction.',
-      backToNews: 'RETOUR AUX ACTUS', ctaEyebrow: 'LA SUITE SUR LET’S PLAY', ctaTitleA: 'RESTEZ DANS', ctaTitleB: 'LE GAME.', ctaButton: 'VOIR LES ACTUS',
+      alsoRead: 'À LIRE AUSSI', alsoReadTitle: 'LES ACTUS À LA UNE', alsoReadText: 'Retrouve les dernières annonces et analyses de la rédaction.',
+      backToNews: 'RETOUR AUX ACTUS', readStory: 'Lire l’article', ctaEyebrow: 'LA SUITE SUR LET’S PLAY', ctaTitleA: 'RESTE DANS', ctaTitleB: 'LE GAME.', ctaButton: 'VOIR LES ACTUS',
       sourceOfficial: 'Consulter la source officielle', sentiment: { positive: 'Actu positive', negative: 'Actu négative', mixed: 'Actu mitigée' },
     },
     lang: {
@@ -963,15 +963,15 @@ export const translations = {
       readInFrench: 'Lire en français', loading: 'Chargement de la traduction…', failed: 'Impossible de changer de langue pour le moment.',
     },
     engagement: {
-      kicker: 'À VOUS DE JOUER', titleA: 'ET VOUS,', titleB: 'VOUS EN PENSEZ QUOI ?',
-      intro: 'Une réaction rapide, puis un vrai avis dans les commentaires. La rédaction Let’s Play veut suivre ce qui vous fait vibrer — ou douter.',
+      kicker: 'À TOI DE JOUER', titleA: 'ET TOI,', titleB: 'T’EN PENSES QUOI ?',
+      intro: 'Une réaction rapide, puis un vrai avis dans les commentaires. La rédaction Let’s Play veut suivre ce qui te fait vibrer — ou douter.',
       hype: 'Je suis hypé', watch: 'Je garde un œil', wait: 'J’attends les tests',
       reactionOne: '{n} réaction', reactionMany: '{n} réactions', allReaders: 'tous les lecteurs',
       loading: 'Chargement de la tendance…', unavailable: 'Tendance indisponible', saving: 'Enregistrement…',
-      counted: 'Votre réaction est comptabilisée dans la tendance globale.', trend: 'La tendance rassemble les votes de tous les lecteurs.',
-      signInToVote: 'CONNECTEZ-VOUS POUR VOTER', joinDiscussion: 'REJOINDRE LA DISCUSSION',
-      errorLoad: 'Impossible de charger la tendance globale. Réessayez dans quelques instants.',
-      errorSave: 'Votre réaction n’a pas pu être enregistrée. Veuillez réessayer.',
+      counted: 'Ta réaction est comptabilisée dans la tendance globale.', trend: 'La tendance rassemble les votes de tous les lecteurs.',
+      signInToVote: 'CONNECTE-TOI POUR VOTER', joinDiscussion: 'REJOINDRE LA DISCUSSION',
+      errorLoad: 'Impossible de charger la tendance globale. Réessaie dans quelques instants.',
+      errorSave: 'Ta réaction n’a pas pu être enregistrée. Réessaie.',
       reactAria: 'Réagir à l’article {title}',
     },
     media: {
@@ -989,7 +989,7 @@ export const translations = {
     article: {
       label: 'آخر الأخبار', date: '', eyebrowAuto: 'خبر اليوم · ليتس بلاي', eyebrowRewritten: 'أُعيدت كتابته لليتس بلاي',
       views: '{n} مشاهدة', readTime: 'قراءة 4 دقائق', video: 'فيديو', official: 'رسمي', officialVideo: 'فيديو رسمي', watchOnYouTube: 'شاهده على يوتيوب',
-      alsoRead: 'اقرأ أيضاً', alsoReadTitle: 'أحدث الأخبار', alsoReadText: 'تابع آخر الإعلانات والتحليلات من غرفة التحرير.',
+      alsoRead: 'اقرأ أيضاً', readStory: 'اقرأ المقال', alsoReadTitle: 'أحدث الأخبار', alsoReadText: 'تابع آخر الإعلانات والتحليلات من غرفة التحرير.',
       backToNews: 'العودة إلى الأخبار', ctaEyebrow: 'المزيد على ليتس بلاي', ctaTitleA: 'ابقَ في', ctaTitleB: 'اللعبة.', ctaButton: 'شاهد الأخبار', sourceOfficial: 'زيارة المصدر الرسمي',
       sentiment: { positive: 'خبر إيجابي', negative: 'خبر سلبي', mixed: 'خبر متباين' },
     },
@@ -1146,7 +1146,7 @@ export const translations = {
       challenge: { title: 'تحدَّ صديقًا', open: 'تحدَّ صديقًا', loginHint: 'سجّل الدخول بحساب لاعب لتحدّي صديق.', noBackend: 'تتطلب المراسلة تهيئة Supabase — النتائج تسافر مع حسابك.', noFriends: 'أضف أصدقاء لتتمكن من تحدّيهم.', sent: 'أُرسل التحدي إلى {name}.', seeThread: 'افتح المحادثة', error: 'تعذّر إرسال التحدي.', message: '⚡ تحدي Let’s Play: سجّلت {score} في اختبار «{title}». جرّب أن تتفوق عليّ! ({route})' },
     },
     footer: {
-      tagline: 'برنامج أصلي مكرّس للثقافة التي تجمعنا. الآن متعدد الصفحات.',
+      tagline: 'برنامج أصلي مكرّس للثقافة التي تجمعنا.',
       copyright: '© 2026 Let’s Play',
     },
     filters: { All: 'الكل', Gaming: 'ألعاب', Tech: 'تقنية', Culture: 'ثقافة' },
