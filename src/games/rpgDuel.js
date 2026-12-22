@@ -5619,8 +5619,8 @@ function activerProchainRenfortChoisi(duel) {
   // arrivées et réponses de chaque renfort se résoudre avant le suivant.
   if (attente.placementRetour) {
     // Les créatures qui reviennent prennent automatiquement la première case
-    // légale. Les jetons gardent leur placement manuel, distinct d'un retour.
-    if (attente.placementRetour.type === 'jeton') return;
+    // légale. Un jeton n'arrive ici que d'une partie en ligne commencée avant
+    // le placement automatique : même règle.
     const premier = rpgCartesRenfortChoisi(duel, cote)
       .filter(c => c.admissible)
       .sort((a, b) => a.index - b.index)[0];
@@ -6502,27 +6502,16 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
       if (!nombre || duel.moba?.winner) return;
       const source = duel[cote].creatures.find((entite) => entite.id === sauf);
       let crees = 0;
-      if (placementRetourHumain(duel, cote)) {
-        if (duel.moba) for (const camp of ['joueur', 'sorcier']) {
-          const vivants = new Set(duel[camp].creatures.map(e => e.id));
-          for (const voie of duel.moba.lanes) for (const id of [...voie.slots[camp]])
-            if (id && !vivants.has(id)) mobaRetirer(duel.moba, camp, id);
+      // Personne ne choisit la case : les jetons prennent aussitôt une case libre
+      // légale, pour le joueur, en ligne et pour l'IA. Une vague de morts retire
+      // ses victimes avant leurs effets : libérer d'abord leurs cases de voie.
+      if (duel.moba) for (const camp of ['joueur', 'sorcier']) {
+        const vivants = new Set(duel[camp].creatures.map((entite) => entite.id));
+        for (const voie of duel.moba.lanes) {
+          for (const id of [...voie.slots[camp]]) if (id && !vivants.has(id)) mobaRetirer(duel.moba, camp, id);
         }
-        const sourceLane = options?.mobaLane ?? source?.mobaLane ?? options?.mobaPlacementJeton?.laneId;
-        const voies = duel.moba ? duel.moba.lanes.filter(v => mobaVoieJouable(duel.moba, cote, v.id)
-          && (effet.prioriteGaucheDroite || (sourceLane && (v.id === sourceLane || mobaPartageVoie(duel.moba, v.id, sourceLane)))))
-          .map(v => v.id) : undefined;
-        const enAttente = [duel.renfortChoixEnAttente, duel.mobaRechercheEnAttente, ...(duel.renfortsChoixFiles ?? [])]
-          .filter(a => a?.cote === cote && a.placementRetour).length;
-        const libres = casesPlacementRetour(duel, cote, { entite: { carteId: modele.id }, ...(voies ? { voies } : {}) }).length;
-        for (let i = 0; i < Math.min(nombre, Math.max(0, libres - enAttente)); i++) {
-          const jeton = creerEntiteCreature(modele, duel);
-          if (effet.ephemere) jeton.detruireFinDuTour = true;
-          if (demanderPlacementRetour(duel, cote, jeton, { type: 'jeton', sourceCarteId,
-            ...(options?.armeAttacher ? { armeAttacher: options.armeAttacher } : {}),
-            ...(voies ? { voies } : {}) })) crees++;
-        }
-      } else if (effet.prioriteGaucheDroite
+      }
+      if (effet.prioriteGaucheDroite
         && (duel.moba || duel.modeMana === RPG_MODE_MANA_ESSAI || lignesActives(duel))) {
         // Priorité aux deux côtés, puis aux autres cases légales disponibles.
         // Aucun déplacement ni écrasement des créatures présentes. Le Duel
@@ -6555,14 +6544,6 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
           crees += 1;
         }
       } else if (duel.moba) {
-        // Death waves remove all victims before their triggers run. Discard
-        // their stale slot references before choosing legal token positions.
-        for (const camp of ['joueur', 'sorcier']) {
-          const vivants = new Set(duel[camp].creatures.map((entite) => entite.id));
-          for (const voie of duel.moba.lanes) {
-            for (const id of [...voie.slots[camp]]) if (id && !vivants.has(id)) mobaRetirer(duel.moba, camp, id);
-          }
-        }
         // Une arme vivante jouée sans porteur n'a pas encore de source :
         // sa case explicitement choisie détermine alors la voie du jeton.
         const sourceLane = options?.mobaLane ?? source?.mobaLane ?? options?.mobaPlacementJeton?.laneId;
@@ -10153,12 +10134,10 @@ export function rpgJouerArme(duel, cote, carteId, cibleId = null, options = {}) 
       jeton: carte.armeVivante.jeton,
       nombre: Math.max(1, Math.floor(Number(carte.armeVivante.nombre) || 1)),
     }, null, null, cardColors(carte), null, carte.id, null,
-    { armeAttacher: carte.id, ...(duel.moba ? { mobaPlacementJeton: options.mobaPlacementArme } : {}) });
+    duel.moba ? { mobaPlacementJeton: options.mobaPlacementArme } : {});
     cible = camp.creatures.find((entite) => !avant.has(entite.id)) ?? null;
     if (!cible) {
-      const enAttente = [duel.renfortChoixEnAttente, duel.mobaRechercheEnAttente, ...(duel.renfortsChoixFiles ?? [])]
-        .some(a => a?.cote === cote && a.placementRetour?.armeAttacher === carte.id);
-      return enAttente ? { ok: true, placementEnAttente: true } : { ok: false, raison: 'cible' };
+      return { ok: false, raison: 'cible' };
     }
     // L'arrivée du porteur ne passe pas par rpgJouerCreature : elle doit
     // néanmoins appliquer toutes les auras et résonances déjà présentes.

@@ -12,10 +12,10 @@ import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { rpgMobaCartePourApercu, rpgMobaNotesCarte } from '../src/games/rpgMobaPresentation.js';
 import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgActiverCapacite, rpgCiblesActivationLegales,
   rpgPeutActiverCapacite, rpgActiverEffetReponse, rpgAttaquerCreature, rpgLancerAttaque,
-  rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi, rpgResoudreEffetCreatureEnAttente, rpgReglerHasard, rpgFinDeTour,
+  rpgResoudreEffetCreatureEnAttente, rpgReglerHasard, rpgFinDeTour,
   rpgReprendreActivationApresFlash } from '../src/games/rpgDuel.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaJouerArme, rpgMobaActiverCapacite,
-  rpgMobaTerminerTour, rpgMobaPasserFinDeTour, rpgMobaChoixActivation, rpgMobaResoudreRecherche,
+  rpgMobaTerminerTour, rpgMobaPasserFinDeTour, rpgMobaChoixActivation,
   rpgMobaPlacementCoherent, rpgMobaDeclarerAttaque, rpgMobaLancerAttaque,
   MOBA_CARTES_AUTORISEES, rpgMobaReprendreActivationApresFlash } from '../src/games/rpgMobaLocal.js';
 
@@ -48,21 +48,6 @@ function poserVoie(d, side, id, voie, slot = 0) {
   const r = rpgMobaJouerCreature(d, side, id, voie, slot, {});
   assert.ok(r.ok, `${id} (${voie}:${slot}): ${JSON.stringify(r)}`); d.tour = tour;
   return r.entite;
-}
-function resoudrePlacementsJetons(d, side = 'joueur') {
-  const indices = [];
-  let garde = 0;
-  while (d.renfortChoixEnAttente || d.mobaRechercheEnAttente) {
-    assert.ok(++garde <= 6, 'la file de placements des jetons finit par se vider');
-    const choix = rpgCartesRenfortChoisi(d, side).find((candidate) => candidate.admissible);
-    assert.ok(choix, 'au moins un emplacement légal est proposé');
-    indices.push(choix.index);
-    const resultat = d.moba
-      ? rpgMobaResoudreRecherche(d, side, choix.id, choix.index)
-      : rpgResoudreRenfortChoisi(d, side, choix.index);
-    assert.ok(resultat.ok, JSON.stringify(resultat));
-  }
-  return indices;
 }
 function pret(e) { e.malInvocation = false; e.ready = true; }
 function activer(d, mode, side, e, cibleId = null, options = {}) {
@@ -161,8 +146,7 @@ for (const mode of ['Duel', 'Conquête']) {
     const porteur = poser(d, 'joueur', CHEVALIER_CHIEN, 0);
     assert.equal(rpgPeutActiverCapacite(d, 'joueur', porteur.id), false,
       'le mal d’invocation empêche l’activation au tour d’arrivée');
-    const indices = resoudrePlacementsJetons(d);
-    assert.deepEqual(indices, [1, 2]);
+    assert.ok(!(d.renfortChoixEnAttente ?? d.mobaRechercheEnAttente), 'aucun choix de case');
     const chiens = d.joueur.creatures.filter((entite) => entite.carteId === CHIEN_ZOMBIE);
     assert.equal(chiens.length, 2);
     assert.deepEqual(chiens.map((chien) => chien.emplacement), [1, 2]);
@@ -173,7 +157,6 @@ for (const mode of ['Duel', 'Conquête']) {
   test(`${mode} : Appel de la meute crée un seul jeton sans coût et entre en recharge`, () => {
     const d = partie(mode);
     const porteur = poser(d, 'joueur', CHEVALIER_CHIEN, 0);
-    resoudrePlacementsJetons(d);
     pret(porteur);
     const ia = d.moba
       ? rpgMobaChoisirActivationIA(d, 'joueur')
@@ -187,7 +170,6 @@ for (const mode of ['Duel', 'Conquête']) {
       : rpgActiverCapacite(d, 'joueur', porteur.id, null);
     assert.ok(resultat.ok, JSON.stringify(resultat));
     assert.equal(d.joueur.or, orAvant, 'l’effet activé ne coûte ni or ni mana');
-    assert.deepEqual(resoudrePlacementsJetons(d).length, 1);
     assert.equal(d.joueur.creatures.filter((entite) => entite.carteId === CHIEN_ZOMBIE).length, 3);
     assert.equal(rpgPeutActiverCapacite(d, 'joueur', porteur.id), false,
       'la recharge générale de deux tours s’applique après l’usage');
@@ -222,7 +204,6 @@ for (const mode of ['Duel', 'Conquête']) {
   test(`${mode} local : le Chien zombie applique le Poison aux deux tours de la victime`, () => {
     const d = partie(mode);
     poser(d, 'joueur', CHEVALIER_CHIEN, 0);
-    resoudrePlacementsJetons(d);
     const chien = d.joueur.creatures.find((entite) => entite.carteId === CHIEN_ZOMBIE);
     const victime = poser(d, 'sorcier', 'chien-du-guet', 0);
     Object.assign(chien, { ready: true, malInvocation: false });

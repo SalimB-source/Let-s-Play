@@ -4,7 +4,7 @@ import { cardById } from '../src/games/rpgCards.js';
 import { retoursAuDeckInvocation } from '../src/games/rpgInvocation.js';
 import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgLancerMagie, rpgFinDeTour, rpgBlesserCreature, rpgResoudreArriveeCiblee, rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi, rpgConsommerArriveesCreature, rpgSyncCompteurEntites } from '../src/games/rpgDuel.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaJouerArme, rpgMobaResoudreRecherche, rpgMobaResoudreArrivee, rpgMobaPlacementCoherent, rpgMobaLancerMagie } from '../src/games/rpgMobaLocal.js';
-import { rpgPvpAppliquer, rpgPvpVue, rpgPvpCoteActif } from '../src/games/rpgPvp.js';
+import { rpgPvpAppliquer, rpgPvpCoteActif } from '../src/games/rpgPvp.js';
 import { mobaRetirer } from '../src/games/rpgMoba.js';
 const autre = cote => cote === 'joueur' ? 'sorcier' : 'joueur';
 function partie(moba = false, pvp = true) {
@@ -60,20 +60,13 @@ for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
     assert.equal(choisir(copie, cote, index).ok, false);
     if (moba) assert.ok(rpgMobaPlacementCoherent(copie));
   });
-  test(`${mode} : jeton de mort, refus des cases occupées et de la mauvaise ligne`, () => {
+  test(`${mode} : jeton de mort posé seul sur la première case libre, sans rien demander`, () => {
     const d = partie(moba), source = poser(d, cote, 'scarabee-du-natron'), allie = poser(d, cote, 'chien-du-guet', 1);
     rpgBlesserCreature(d, cote, source.id, 100);
-    assert.ok(attente(d)?.placementRetour);
-    assert.equal(d[cote].creatures.filter(e => e.jeton).length, 0);
-    const possibles = rpgCartesRenfortChoisi(d, cote).map(c => c.index);
-    assert.ok(!possibles.includes(allie.emplacement));
-    if (!moba) assert.ok(possibles.every(i => i < 4));
-    const avant = JSON.stringify(d);
-    assert.equal(choisir(d, cote, allie.emplacement).ok, false);
-    assert.equal(JSON.stringify(d), avant);
-    const r = choisir(d, cote, possibles.at(-1)); assert.ok(r.ok, JSON.stringify(r));
-    assert.ok(r.entite.jeton); assert.equal(r.entite.carteId, 'shabti');
-    assert.equal(r.entite.emplacement, possibles.at(-1));
+    assert.ok(!attente(d));
+    const jetons = d[cote].creatures.filter(e => e.jeton);
+    assert.deepEqual(jetons.map(e => [e.carteId, e.emplacement]), [['shabti', 0]]);
+    assert.equal(allie.emplacement, 1);
     if (moba) assert.ok(rpgMobaPlacementCoherent(d));
   });
   test(`${mode} : retour d’exil suspend le changement de tour jusqu’au choix`, () => {
@@ -116,24 +109,15 @@ for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
   });
 }
 
-test('un groupe de jetons se place un par un, sans dépassement ni identifiants dupliqués', () => {
-  const d = partie(), porteur = poser(d, 'joueur', 'chien-du-guet');
+test('un groupe de jetons remplit les cases libres de gauche à droite, sans dépassement ni identifiants dupliqués', () => {
+  const d = partie(), porteur = poser(d, 'joueur', 'chien-du-guet', 1);
   d.joueur.main.push('baton-des-citernes');
   assert.ok(rpgJouerArme(d, 'joueur', 'baton-des-citernes', porteur.id).ok);
-  assert.equal(d.joueur.creatures.length, 1);
-  const indices = [], ids = [];
-  let copie = JSON.parse(JSON.stringify(d));
-  while (attente(copie)?.placementRetour) {
-    rpgSyncCompteurEntites(copie);
-    const index = rpgCartesRenfortChoisi(copie, 'joueur').at(-1).index;
-    const r = choisir(copie, 'joueur', index); assert.ok(r.ok, JSON.stringify(r));
-    indices.push(index); ids.push(r.entite.id);
-    copie = JSON.parse(JSON.stringify(copie));
-    assert.ok(ids.length <= 3);
-  }
-  assert.deepEqual(indices, [3, 2, 1]);
-  assert.equal(new Set(ids).size, 3); assert.equal(copie.joueur.creatures.length, 4);
-  assert.ok(copie.joueur.creatures.some(e => e.id === porteur.id && e.emplacement === 0));
+  assert.ok(!attente(d));
+  const jetons = d.joueur.creatures.filter(e => e.jeton);
+  assert.deepEqual(jetons.map(e => e.emplacement), [0, 2, 3]);
+  assert.equal(new Set(d.joueur.creatures.map(e => e.id)).size, 4);
+  assert.equal(porteur.emplacement, 1);
 });
 
 test('une réanimation À distance ne propose que le fond et les intentions hors ligne sont rejetées', () => {
@@ -146,16 +130,22 @@ test('une réanimation À distance ne propose que le fond et les intentions hors
   assert.equal(d.joueur.creatures[0].emplacement, 7);
 });
 
-test('PvP : seul le propriétaire pose le jeton, y compris pendant le tour adverse et dans la vue inversée', () => {
-  const d = partie(), e = poser(d, 'sorcier', 'scarabee-du-natron'); d.tour = 'joueur';
+test('PvP : un jeton créé pendant le tour adverse se pose seul et ne suspend pas ce tour', () => {
+  const d = partie(), e = poser(d, 'sorcier', 'scarabee-du-natron', 2); d.tour = 'joueur';
   rpgBlesserCreature(d, 'sorcier', e.id, 100);
-  assert.equal(rpgPvpCoteActif(d), 'sorcier');
-  const vue = rpgPvpVue(d, 'sorcier');
-  assert.equal(attente(vue).cote, 'joueur');
-  assert.ok(rpgCartesRenfortChoisi(vue, 'joueur').length);
-  assert.deepEqual(rpgCartesRenfortChoisi(vue, 'sorcier'), []);
-  assert.ok(choisir(d, 'sorcier', 3).ok);
-  assert.equal(d.sorcier.creatures[0].emplacement, 3);
+  assert.ok(!attente(d));
+  assert.equal(rpgPvpCoteActif(d), 'joueur');
+  assert.deepEqual(d.sorcier.creatures.map(c => [c.carteId, c.emplacement]), [['shabti', 0]]);
+});
+
+test('PvP : une partie suspendue sur l’ancien choix de case peut encore se terminer', () => {
+  const d = partie(), e = poser(d, 'joueur', 'scarabee-du-natron');
+  rpgBlesserCreature(d, 'joueur', e.id, 100);
+  const [entite] = d.joueur.creatures.splice(0);
+  delete entite.emplacement;
+  d.renfortChoixEnAttente = { cote: 'joueur', renfort: true, sourceCarteId: 'scarabee-du-natron', placementRetour: { entite, type: 'jeton' } };
+  const r = choisir(d, 'joueur', 0); assert.ok(r.ok, JSON.stringify(r));
+  assert.equal(r.entite.emplacement, 0); assert.ok(!attente(d));
 });
 
 test('solo : l’IA continue à placer automatiquement ses propres jetons', () => {
@@ -164,17 +154,18 @@ test('solo : l’IA continue à placer automatiquement ses propres jetons', () =
   assert.ok(!attente(d)); assert.ok(d.sorcier.creatures.some(e => e.carteId === 'shabti'));
 });
 
-for (const moba of [false, true]) test(`${moba ? 'Conquête' : 'Duel'} : l’arme vivante attend son porteur puis s’attache sans nouveau paiement`, () => {
+for (const moba of [false, true]) test(`${moba ? 'Conquête' : 'Duel'} : l’arme vivante crée son porteur et s’attache aussitôt`, () => {
   const d = partie(moba); d.joueur.main = ['lame-des-ergs'];
-  const r = moba ? rpgMobaJouerArme(d, 'joueur', 'lame-des-ergs', null, { laneId: 'left', slot: 0 })
+  const r = moba ? rpgMobaJouerArme(d, 'joueur', 'lame-des-ergs', null, { laneId: 'left', slot: 1 })
     : rpgJouerArme(d, 'joueur', 'lame-des-ergs', null);
-  assert.ok(r.ok, JSON.stringify(r)); assert.ok(attente(d)?.placementRetour);
-  const or = d.joueur.or;
-  const placement = choisir(d, 'joueur', rpgCartesRenfortChoisi(d, 'joueur').at(-1).index);
-  assert.ok(placement.ok, JSON.stringify(placement));
-  assert.equal(placement.entite.carteId, 'chien-de-sable');
-  assert.equal(placement.entite.arme?.carteId, 'lame-des-ergs');
-  assert.equal(d.joueur.or, or); assert.equal(d.joueur.main.includes('lame-des-ergs'), false);
+  assert.ok(r.ok, JSON.stringify(r)); assert.ok(!attente(d));
+  const [chien] = d.joueur.creatures;
+  assert.equal(d.joueur.creatures.length, 1);
+  assert.equal(chien.carteId, 'chien-de-sable');
+  // En Conquête, la case touchée pour jouer l'arme reste celle du chien.
+  assert.equal(chien.emplacement, moba ? 1 : 0);
+  assert.equal(chien.arme?.carteId, 'lame-des-ergs');
+  assert.equal(d.joueur.main.includes('lame-des-ergs'), false);
   if (moba) assert.ok(rpgMobaPlacementCoherent(d));
 });
 
