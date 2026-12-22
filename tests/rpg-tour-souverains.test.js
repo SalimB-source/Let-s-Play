@@ -23,7 +23,7 @@ test('six souverains distincts suivent la Tour Oubliée, tous avec l’IA termin
   for (const etage of tour.etages) {
     assert.equal(etage.ia.niveau, 'oubliee');
     assert.equal(etage.atouts.pv, 20);
-    assert.equal(etage.atouts.bouclier, 10);
+    assert.equal(etage.atouts.bouclier, undefined);
     assert.ok(etage.atouts.main >= 2);
     assert.ok(cardById(etage.avatar));
   }

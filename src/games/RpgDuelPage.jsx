@@ -151,7 +151,7 @@ import './rpg-duel-disposition-pc.css';
 import { RpgAccueilOverview, RpgAccueilRaccourcis } from './RpgAccueilOverview.jsx';
 import './rpg-interface-moderne.css';
 import RpgConqueteCarte from './RpgConqueteCarte.jsx';
-import RpgEtageMiniature from './RpgEtageMiniature.jsx';
+import RpgTourEtages from './RpgTourEtages.jsx';
 import './rpg-conquete-profil-moderne.css';
 import { rpgProchainRevenuOr } from './rpgRevenuOr.js';
 import { CompteurCarte, PlaqueVie } from './RpgVieCompteurs.jsx';
@@ -209,9 +209,7 @@ import {
   etageEstVaincu,
   resumeTourHistoire,
   tourEstDebloquee,
-  tourEstTerminee,
 } from './rpgStory.js';
-import { libellePacte } from './rpgDifficulteTours.js';
 import {
   deckHistoire,
   etageHistoireParId,
@@ -271,7 +269,6 @@ import { definitionPastille, effetsEpuisesPourEntite, effetsFurieInactifs, effet
 import { capacitesDuCatalogue, carteACapacite } from './rpgCatalogueCapacites.js';
 import RpgTutorialOverlay from './RpgTutorialOverlay.jsx';
 import RpgTutorialMenu from './RpgTutorialMenu.jsx';
-import RpgStoryTowerPreview from './RpgStoryTowerPreview.jsx';
 import RpgTableScene3D from './RpgTableScene3D.jsx';
 import { readRpgTable3dPref, writeRpgTable3dPref } from './rpgTableSceneThemes.js';
 import { useDecksSablier } from './useDecksSablier.js';
@@ -303,9 +300,7 @@ import {
   GAINS,
   creditsLisible,
   exemplairesDuPortefeuille,
-  gainsDeTour,
   illustrationsAffichees as illustrationsAfficheesDuPortefeuille,
-  recompenseEtage,
 } from './rpgCredits.js';
 import {
   glypheEmbleme,
@@ -5173,6 +5168,7 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
   const [confirmation, setConfirmation] = useState(null);
   // Mode Tours (Conquête) : galerie puis détail d'une tour sélectionnée.
   const [tourLibreOuverteId, setTourLibreOuverteId] = useState(null);
+  const [chroniqueOuverte, setChroniqueOuverte] = useState(false);
   // La Conquête s'ouvre directement sur l'Atlas immersif. Le joueur peut le
   // réduire à la demande; quitter le mode réarme le plein écran pour la
   // prochaine entrée sans écraser ce choix pendant la navigation des tours.
@@ -5767,137 +5763,23 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
             <RpgConqueteRecit
               progression={progressionHistoire}
               tourOuverteId={tourLibreOuverteId}
-              chroniqueMasquee={cartePleinEcran && !tourLibreOuverteId}
+              chroniqueMasquee={tourLibreOuverteId ? !chroniqueOuverte : cartePleinEcran}
+              onFermerChronique={tourLibreOuverteId ? () => { play('menu'); setChroniqueOuverte(false); } : null}
               onLireScene={onLireSceneConquete}
               onPlaySfx={play}
               sauvegardeOk={sauvegardeHistoireOk}
             />
             {tourLibreOuverteId ? (
-              <div className="rpg-story__detail">
-                <button type="button" className="rpg-story__back" onClick={() => { play('menu'); setTourLibreOuverteId(null); }}>
-                  <span aria-hidden="true">←</span> Retour aux tours
-                </button>
-                {(() => {
-                  const tourLibre = tourHistoireParId(tourLibreOuverteId);
-                  const resumeLibre = resumeTourHistoire(tourLibre.id, progressionHistoire);
-                  // L'affiche des gains de la tour : le barème de chaque étage,
-                  // le butin du sommet, et ce qui est déjà en poche.
-                  const gainsLibre = gainsDeTour(tourLibre.id, {
-                    etagesVaincus: progressionHistoire?.etagesVaincus,
-                    toursPayees: portefeuille?.toursPayees,
-                  });
-                  // La même règle que la galerie : la tour ouverte se montre en
-                  // ruine dès que son dernier étage est déblayé.
-                  const termineeLibre = tourEstTerminee(tourLibre.id, progressionHistoire);
-                  const prochainDefi = tourLibre.etages.find((etage) => etage.id === resumeLibre.prochainId);
-                  return (
-                    <section key={tourLibre.id} className="rpg-story-tour">
-                      {prochainDefi && (
-                        <section className="rpg-tour-prochain" aria-label="Prochain défi" data-prochain-etage={prochainDefi.id}>
-                          <div>
-                            <span className="rpg-tour-prochain__eyebrow">PROCHAIN DÉFI · ÉTAGE {tourLibre.etages.findIndex(etage => etage.id === prochainDefi.id) + 1} / {resumeLibre.total}</span>
-                            <span>{tourLibre.nom}</span>
-                            <strong>{prochainDefi.nom} · puissance {prochainDefi.puissance}</strong>
-                            <span>{prochainDefi.note}</span>
-                            {libellePacteEtage(prochainDefi.atouts) && <span>{libellePacteEtage(prochainDefi.atouts)}</span>}
-                            <span>Première victoire : +{creditsLisible(recompenseEtage(prochainDefi.id, { premiere: true }))} crédits</span>
-                          </div>
-                          <button type="button" className="rpg-narrative-button" onClick={() => { play('select'); onStartEtage(prochainDefi.id); }}>
-                            Jouer cet étage <span aria-hidden="true">→</span>
-                          </button>
-                        </section>
-                      )}
-                      {termineeLibre && <section className="rpg-tour-terminee" aria-label="Tour conquise">
-                        <strong>{tourLibre.nom} — tour conquise</strong>
-                        <p>Tous les étages sont déblayés. Vous pouvez les rejouer dans la liste ci-dessous.</p>
-                      </section>}
-                      <ul className="rpg-story-tour__floors" aria-label="Tous les étages de la tour">
-                        {tourLibre.etages.map((etage, index) => {
-                          const vaincu = etageEstVaincu(progressionHistoire, etage.id);
-                          const debloque = etageEstDebloque(progressionHistoire, etage.id); // Progression dans les tours
-                          const pacte = libellePacteEtage(etage.atouts);
-                          const primeEtage = recompenseEtage(etage.id, { premiere: true });
-                          const rejoueEtage = recompenseEtage(etage.id, { premiere: false });
-                          return (
-                            <li key={etage.id}>
-                              <button
-                                type="button"
-                                className={`rpg-story-floor${vaincu ? ' is-cleared' : debloque ? ' is-next' : ''}`}
-                                disabled={!debloque}
-                                data-etage={etage.id}
-                                onClick={() => { play('select'); onStartEtage(etage.id); }}
-                              >
-                                <RpgEtageMiniature etage={etage} tour={tourLibre}>
-                                  <span className="rpg-story-floor__step" aria-hidden="true">
-                                    {/* Une coche gravée : le glyphe « ✓ » manque dans
-                                        certaines polices mobiles et laissait la pastille
-                                        vide, sans rien dire de l'étage déblayé. */}
-                                    {vaincu ? (
-                                      <svg viewBox="0 0 24 24" focusable="false">
-                                        <path d="M5 12.5 10 17.5 19 7" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-                                      </svg>
-                                    ) : index + 1}
-                                  </span>
-                                </RpgEtageMiniature>
-                                <span className="rpg-story-floor__copy">
-                                  <strong>{etage.nom}</strong>
-                                  <small>{etage.note}</small>
-                                  {pacte && <small className="rpg-story-floor__pacte" data-etage-pacte={etage.id}>{pacte}</small>}
-                                </span>
-                                <span className="rpg-story-floor__badge">
-                                  {vaincu ? 'déblayé' : debloque ? `prochain défi · puissance ${etage.puissance}` : 'verrouillé'}
-                                </span>
-                                <span className="rpg-story-floor__gain" data-etage-gain={etage.id}>
-                                  <RpgCreditIcon />
-                                  {vaincu
-                                    ? <>+{creditsLisible(primeEtage)} crédits gagnés · rejeu +{creditsLisible(rejoueEtage)}</>
-                                    : <>+{creditsLisible(primeEtage)} crédits au premier déblayage</>}
-                                </span>
-                              </button>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                      <header className="rpg-story-tour__header">
-                        <RpgStoryTowerPreview tour={tourLibre} className="rpg-story-tour__banner" detail />
-                        <div className="rpg-story-tour__heading">
-                          <span className="rpg-mode-menu__eyebrow">CONQUÊTE · {resumeLibre.vaincus} / {resumeLibre.total} ÉTAGES DÉBLAYÉS</span>
-                          <h3>{tourLibre.nom}</h3>
-                          <p>{tourLibre.resume}</p>
-                        </div>
-                      </header>
-                      <div className="rpg-story-tour__progress" role="progressbar" aria-label="Étages déblayés dans cette tour"
-                        aria-valuenow={resumeLibre.vaincus} aria-valuemin={0} aria-valuemax={resumeLibre.total}>
-                        <span style={{ width: `${resumeLibre.total ? (resumeLibre.vaincus / resumeLibre.total) * 100 : 0}%` }} />
-                      </div>
-                      {gainsLibre && (
-                        <div className="rpg-story-tour__gains" data-tour-butin={tourLibre.id} data-butin-gagne={gainsLibre.butinGagne ? 'oui' : 'non'}>
-                          <span className="rpg-story-tour__gains-total">
-                            <RpgCreditIcon />
-                            <b>{creditsLisible(gainsLibre.dejaGagne)}</b> / {creditsLisible(gainsLibre.total)} crédits gagnés sur cette tour
-                          </span>
-                          <span className={`rpg-story-tour__gains-butin${gainsLibre.butinGagne ? ' is-gagne' : gainsLibre.complete ? ' is-due' : ''}`}>
-                            <b>Butin de la tour : +{creditsLisible(gainsLibre.butin)} crédits</b>
-                            {/* Deux longueurs pour la même phrase : au doigt, la version
-                                longue poussait le bloc sur deux lignes et coûtait aux
-                                étages la place de la dernière carte. */}
-                            <span className="rpg-story-tour__gains-note">
-                              {gainsLibre.butinGagne
-                                ? ' — encaissé ✓'
-                                : gainsLibre.complete
-                                  ? ' — tous les étages sont déblayés : il tombera à votre prochaine victoire ici'
-                                  : ' — versé quand tous les étages seront déblayés'}
-                            </span>
-                            <span className="rpg-story-tour__gains-note-courte" aria-hidden="true">
-                              {gainsLibre.butinGagne ? ' ✓' : gainsLibre.complete ? ' — prochaine victoire' : ' — tour complète'}
-                            </span>
-                          </span>
-                        </div>
-                      )}
-                    </section>
-                  );
-                })()}
-              </div>
+              <RpgTourEtages
+                key={tourLibreOuverteId}
+                tour={tourHistoireParId(tourLibreOuverteId)}
+                progression={progressionHistoire}
+                toursPayees={portefeuille?.toursPayees}
+                onRetour={() => { play('menu'); setChroniqueOuverte(false); setTourLibreOuverteId(null); }}
+                onChronique={() => { play('select'); setChroniqueOuverte(true); }}
+                onChoisir={() => play('select')}
+                onJouer={(etageId) => { play('select'); onStartEtage(etageId); }}
+              />
             ) : (
               <section className="rpg-free-tours rpg-free-tours--atlas">
                 <header className="rpg-free-tours__heading">
@@ -6984,11 +6866,6 @@ const HorlogePvp = memo(function HorlogePvp({ echeance, statut, vainqueur, pvpRe
     </span>
   );
 });
-
-/** Le pacte d'un étage, en clair — même texte que la fiche d'étage de la
- * tour (`libellePacte`, `rpgDifficulteTours.js`). La pression des Tours étant
- * calculée depuis la puissance, toutes les fiches parlent d'une seule voix. */
-const libellePacteEtage = libellePacte;
 
 // The MOBA reuses the same card and detail rendering as the classic table.
 export const RPG_RENDU_MOBA = Object.freeze({ AnnonceTour, HoverCardPreview, dureeAnnonceTour: RPG_ANNONCE_TOUR_DUREE, TableCard, ManaCost, CardStatIcon, CarteMulligan, ApercuCarteAppuiLong, SpellAnnouncement, FantomeCarteDetruite, CercleMagique, FaceDownHand, CardPile, CimetiereCarousel, RoueDeFeu, TempeteSable, EclairDuMarteau, FluxManaTrack, FullscreenIcon, BlockerArrows, ChoixManaEssai, VolumesDuel, PhaseTrack, CombatFeedEvent });

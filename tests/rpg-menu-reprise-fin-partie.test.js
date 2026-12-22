@@ -137,8 +137,8 @@ test('après « Retour aux tours », un duel terminé ne propose plus de le repr
         // ── Une partie lancée depuis la carte « Conquête » : le bouton de
         // reprise vit sur le menu tant qu'elle n'est pas finie.
         await cliquer(boutonTexte(container, '.rpg-mode-menu__hero-actions .rpg-menu-button--conquete', 'Conquête'), 'carte Conquête');
-        await cliquer(container.querySelector(`.rpg-story-tower[data-tour="${premiereTour.id}"]`), 'la première tour');
-        await cliquer(container.querySelector(`.rpg-story-floor[data-etage="${premierEtage.id}"]`), 'le premier étage');
+        await cliquer(container.querySelector(`.rpg-atlas-fiche__jouer[data-tour="${premiereTour.id}"]`), 'la première tour');
+        await cliquer(container.querySelector(`.rpg-etage[data-etage="${premierEtage.id}"]`), 'le premier étage');
         await passerMulligan(container, cliquer);
 
         // Le menu de la table s'ouvre par le bouton hamburger de la barre.
@@ -196,8 +196,8 @@ test('après « Retour aux tours », un duel terminé ne propose plus de le repr
           'le menu ne réserve plus la place du bouton flottant');
 
         // ── Une nouvelle partie depuis l'étagère repropose la reprise.
-        await cliquer(container.querySelector(`.rpg-story-tower[data-tour="${premiereTour.id}"]`), 'la première tour');
-        await cliquer(container.querySelector(`.rpg-story-floor[data-etage="${premierEtage.id}"]`), 'le premier étage');
+        await cliquer(container.querySelector(`.rpg-atlas-fiche__jouer[data-tour="${premiereTour.id}"]`), 'la première tour');
+        await cliquer(container.querySelector(`.rpg-etage[data-etage="${premierEtage.id}"]`), 'le premier étage');
         await passerMulligan(container, cliquer);
         await act(async () => { await wait(60); });
         const burger2 = await attendre(

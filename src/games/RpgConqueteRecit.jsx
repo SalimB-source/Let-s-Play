@@ -357,7 +357,7 @@ function LecteurFragmentConquete({ scene, index, total, dejaLue, fin, onFermer, 
   );
 }
 
-export default function RpgConqueteRecit({ progression, tourOuverteId = null, chroniqueMasquee = false, onLireScene, onPlaySfx = null, sauvegardeOk = true }) {
+export default function RpgConqueteRecit({ progression, tourOuverteId = null, chroniqueMasquee = false, onFermerChronique = null, onLireScene, onPlaySfx = null, sauvegardeOk = true }) {
   const [ouverteId, setOuverteId] = useState(null);
   const [journalOuvert, setJournalOuvert] = useState(false);
   const focusRetourRef = useRef(null);
@@ -424,12 +424,25 @@ export default function RpgConqueteRecit({ progression, tourOuverteId = null, ch
     setOuverteId(sceneDisponible.id);
   }, [sceneDisponible, tourOuverteId]);
 
+  // Ouverte par-dessus les étages d'une tour, la chronique prend le focus et
+  // le rend à sa commande en se refermant.
+  const enFenetre = Boolean(onFermerChronique) && !chroniqueMasquee;
+  useEffect(() => {
+    if (!enFenetre) return undefined;
+    const commande = document.activeElement;
+    titreChroniqueRef.current?.focus?.();
+    return () => { if (commande?.isConnected) commande.focus?.(); };
+  }, [enFenetre]);
+
   return (
     <>
-      <section ref={chroniqueRef} className="rpg-conquete-chronique" aria-labelledby="rpg-conquete-chronique-titre"
+      <section ref={chroniqueRef} className={`rpg-conquete-chronique${enFenetre ? ' rpg-conquete-chronique--fenetre' : ''}`} aria-labelledby="rpg-conquete-chronique-titre"
         data-conquete-chronique hidden={chroniqueMasquee}
         aria-hidden={ouverteId || chroniqueMasquee ? 'true' : undefined}
-        inert={ouverteId || chroniqueMasquee ? true : undefined}>
+        inert={ouverteId || chroniqueMasquee ? true : undefined}
+        role={enFenetre ? 'dialog' : undefined} aria-modal={enFenetre ? 'true' : undefined}
+        onKeyDown={enFenetre ? (event) => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onFermerChronique(); } } : undefined}>
+        {enFenetre && <button type="button" className="rpg-conquete-chronique__fermer" onClick={onFermerChronique}>← Retour aux étages</button>}
         <header className="rpg-conquete-chronique__entete">
           <div>
             <span className="rpg-conquete-chronique__surtitre">HISTOIRE DE CONQUÊTE · {RPG_CONQUETE_RECIT_MONDE.toUpperCase()}</span>
@@ -446,7 +459,7 @@ export default function RpgConqueteRecit({ progression, tourOuverteId = null, ch
 
         <div className="rpg-conquete-chronique__prochain" data-scene-a-decouvrir={sceneDisponible?.id ?? undefined}>
           {visuelProchain && <img className={`rpg-conquete-chronique__prochain-image rpg-conquete-chronique__prochain-image--${visuelProchain.type}`}
-            src={visuelProchain.illustrations?.[0] ?? visuelProchain.src} alt="" aria-hidden="true" loading="lazy" />}
+            src={visuelProchain.illustrations?.[0]?.desktop ?? visuelProchain.src} alt="" aria-hidden="true" loading="lazy" />}
           <div className="rpg-conquete-chronique__prochain-voile" aria-hidden="true" />
           <div className="rpg-conquete-chronique__prochain-contenu">
             <span className="rpg-conquete-chronique__repere">
