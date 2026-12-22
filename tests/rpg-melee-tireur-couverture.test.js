@@ -77,6 +77,20 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const s of ['joueur', 'sor
       assert.equal(pv(), avant - a.atk);
     });
   }
+  test(`${mode} ${s} : une volante devant un tireur ne le couvre pas contre une mêlée au sol`, () => {
+    const d = partie(mode, s), adv = autre(s), a = poser(d, s, 'chien-du-guet', 0);
+    const tireur = poser(d, adv, 'ashigaru-des-braises', d.moba ? 0 : 4);
+    const devant = poser(d, adv, 'chien-du-guet', d.moba ? 1 : 0);
+    tireur.distance = true;
+    assert.deepEqual(choix(d, s, a), { cibles: [devant.id], directe: false }, 'une mêlée au sol couvre toujours le tireur');
+    devant.envol = true;
+    assert.deepEqual(choix(d, s, a), { cibles: [tireur.id], directe: false });
+    const pv = tireur.pv;
+    assert.ok(declarer(d, mode, s, a, tireur.id).ok);
+    assert.ok(resoudre(d, mode, s).ok);
+    const apres = d[adv].creatures.find(e => e.id === tireur.id);
+    assert.ok(!apres || apres.pv < pv, 'le tireur est blessé');
+  });
   test(`${mode} ${s} : Envol sur la mêlée ne contourne pas le tireur`, () => {
     const d = partie(mode, s), a = poser(d, s, 'chien-du-guet', 0);
     a.envol = true;

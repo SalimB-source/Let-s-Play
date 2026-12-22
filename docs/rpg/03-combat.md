@@ -204,6 +204,8 @@ Le tireur protège son sorcier même s’il est gelé, infiltré ou protégé : 
 possibilité de le cibler et sa présence sont deux conditions distinctes. Seule
 exception : une volante, tireuse ou Défenseur, ne protège pas son sorcier d’une
 mêlée au sol, qui ne peut pas la viser et resterait sinon sans aucune attaque.
+Pour la même raison, une volante placée devant une créature À distance ne la
+couvre pas contre cette mêlée : le tireur reste une cible.
 Les règles pour attaquer les créatures ne changent pas. La couverture est
 relue à la déclaration et à la résolution : un tireur arrivé entre les deux
 empêche les dégâts directs. Le départ du dernier tireur lève cette seule

@@ -83,9 +83,9 @@ export function ciblesDefenseur(cibles = [], attaquant = null, allies = cibles, 
 }
 
 /** Une volante passe au-dessus d'une mêlée au sol : ni l'une ne peut viser
- * l'autre, ni la volante ne protège son sorcier contre elle. Envol, À distance
+ * l'autre, ni la volante ne protège son sorcier ou un tireur contre elle. Envol, À distance
  * et Attaque ciblée atteignent les volantes, qui les arrêtent donc. */
-function volanteHorsDePortee(attaquant, cible) {
+export function volanteHorsDePortee(attaquant, cible) {
   return Boolean(cible?.envol && !attaquant?.envol && !attaquant?.distance && !attaquant?.coupRapide);
 }
 

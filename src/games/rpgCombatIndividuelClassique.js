@@ -3,7 +3,7 @@ import { casesEmpreinte, largeurEntite } from './rpgEmpreinteBase.js';
 import { rpgConsommerInfiltration, rpgAttaquantPourInfiltration } from './rpgInfiltration.js';
 import { positionDe } from './rpgChamp.js';
 import { frappeSansReponse, peutViserEnCombat } from './rpgClairvoyance.js';
-import { estDefenseur, defenseurImposePriorite, cibleAttaquePermiseDefenseur, meleeBloqueeParTireur } from './rpgDefenseur.js';
+import { estDefenseur, defenseurImposePriorite, cibleAttaquePermiseDefenseur, meleeBloqueeParTireur, volanteHorsDePortee } from './rpgDefenseur.js';
 import { attaqueDirecteSurLesLignes, champMax, lignesActives, RPG_LIGNES_CASES } from './rpgLignes.js';
 /** Combat individuel du duel classique et PvP, indépendant des voies du MOBA. */
 import { cardColors, duelCardById } from './rpgCards.js';
@@ -26,14 +26,16 @@ function accessible(attaquant, cible, ciblee, ecranDistance = false) {
 function optionsAttaque(duel, cote, attaquant, ciblee) {
   const adv = autre(cote);
   // Toute cible adverse est à portée, quel que soit son emplacement. Une
-  // créature À distance reste toutefois couverte par une mêlée placée devant.
+  // créature À distance reste toutefois couverte par une mêlée placée devant,
+  // sauf une volante que l'attaquant ne peut pas atteindre.
   const devantDistance = (cible) => {
     if (!lignesActives(duel) || !cible.distance) return false;
     const positionCible = positionDe(cible, adv);
     if (!positionCible || positionCible.index < RPG_LIGNES_CASES) return false;
     const colonnesCible = casesEmpreinte(positionCible.index, largeurEntite(cible)) ?? [positionCible.index];
     return (duel[adv]?.creatures ?? []).some((autreCible) => {
-      if (autreCible.id === cible.id || !creature(autreCible) || autreCible.pv <= 0 || autreCible.distance) return false;
+      if (autreCible.id === cible.id || !creature(autreCible) || autreCible.pv <= 0 || autreCible.distance
+        || volanteHorsDePortee(attaquant, autreCible)) return false;
       const positionAutre = positionDe(autreCible, adv);
       if (!positionAutre || positionAutre.camp !== positionCible.camp || positionAutre.index >= RPG_LIGNES_CASES) return false;
       const colonnesDevant = casesEmpreinte(positionAutre.index, largeurEntite(autreCible)) ?? [positionAutre.index];
