@@ -52,7 +52,7 @@ test('l’accueil ouvre sur un combat, puis la Conquête et le duel en ligne', (
   assert.ok(actions.length > 0, 'la page monte l’accueil');
   assert.equal((veillee.match(/className="rpg-accueil__combattre"/g) ?? []).length, 2,
     'une seule grande commande, « Combattre » ou « Reprendre » selon l’état');
-  assert.match(veillee, /rpg-menu-button--conquete" onClick=\{\(\) => onNavigate\('tours', 'select'\)\}/);
+  assert.match(veillee, /rpg-menu-button--conquete" aria-label="Jouer en Conquête" onClick=\{\(\) => onNavigate\('tours', 'select'\)\}/);
   assert.match(veillee, /href=\{`\$\{BASE_URL\}jeu\/sablier-de-bab-el\/defi`\}/);
   assert.ok(veillee.indexOf('rpg-menu-button--conquete') < veillee.indexOf('rpg-menu-button--en-ligne'));
   assert.doesNotMatch(veillee, /MOBA|rpg-menu-button--histoire|Partie rapide/,

@@ -106,7 +106,7 @@ export default function RpgAccueilVeillee({
           </button>
         )}
         <div className="rpg-accueil__modes" role="group" aria-label="Modes de jeu">
-          <button type="button" className="rpg-accueil__mode rpg-menu-button--conquete" onClick={() => onNavigate('tours', 'select')}>
+          <button type="button" className="rpg-accueil__mode rpg-menu-button--conquete" aria-label="Jouer en Conquête" onClick={() => onNavigate('tours', 'select')}>
             <strong>Conquête</strong><small>{indicationConquete}</small>
           </button>
           <a
@@ -115,7 +115,7 @@ export default function RpgAccueilVeillee({
             aria-label={texteEnLigne.playDuel}
             onClick={() => onPlaySfx?.('select')}
           >
-            <strong>{texteEnLigne.onlineDuel}</strong><small>{enLigne ? 'Contre un joueur' : 'Bientôt disponible'}</small>
+            <strong>{texteEnLigne.onlineDuel}</strong><small>{enLigne ? 'PvP · contre un joueur' : 'PvP · bientôt disponible'}</small>
           </a>
           {debutant && (
             <button type="button" className="rpg-accueil__mode rpg-accueil__mode--apprendre" onClick={() => onNavigate('tutoriels', 'select')}>
