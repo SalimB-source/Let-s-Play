@@ -46,11 +46,12 @@
     --pay-tete: calc(var(--pay-haut) + var(--pay-bandeau) + 6px);
     --pay-pied: calc(var(--pay-bas) + var(--pay-bandeau) + 6px);
     --pay-mediane: 12px;
-    --pay-rangs: 6px;
+    --pay-rangs: 12px;
     --pay-bande: calc((var(--pay-hauteur) - var(--pay-tete) - var(--pay-mediane) - var(--pay-pied)) / 2);
-    --pay-carte: min(
+    /* Un peu moins que la place offerte : les rangées respirent. */
+    --pay-carte: calc(.93 * min(
       calc((var(--pay-bande) - var(--pay-rangs)) / 2.5),
-      calc((50vw - var(--pay-bord) - var(--pay-actions) - 44px) / 3));
+      calc((50vw - var(--pay-bord) - var(--pay-actions) - 44px) / 3)));
     /* Quatre cartes et leurs écarts, au milieu de l'écran. */
     --pay-champ: calc(4 * var(--pay-carte) + 48px);
     --pay-bandeau-largeur: var(--pay-champ);

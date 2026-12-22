@@ -67,14 +67,15 @@
     --pay-tete: calc(var(--pay-marge-haut) + var(--pay-bandeau) + 4px);
     --pay-pied: calc(var(--pay-marge-bas) + var(--pay-bandeau) + 4px);
     --pay-mediane: 8px;
-    --pay-rangs: 4px;
+    --pay-rangs: 8px;
     --pay-bande: calc((var(--pay-hauteur) - var(--pay-tete) - var(--pay-mediane) - var(--pay-pied)) / 2);
     /* La carte du champ : la moitié d'une bande en hauteur ; en largeur, deux
        places et une réserve entre le milieu de l'écran et les actions. La
-       taille ne change pas, que le plateau soit vide ou plein. */
-    --pay-carte: min(
+       taille ne change pas, que le plateau soit vide ou plein. Un peu
+       moins que la place offerte : les rangées respirent. */
+    --pay-carte: calc(.93 * min(
       calc((var(--pay-bande) - var(--pay-rangs)) / 2.5),
-      calc((50vw - var(--pay-droite) - var(--pay-actions) - 24px) / 3));
+      calc((50vw - var(--pay-droite) - var(--pay-actions) - 24px) / 3)));
     /* Quatre cartes et leurs écarts, au milieu de l'écran. */
     --pay-champ: calc(4 * var(--pay-carte) + 32px);
     --pay-bandeau-largeur: var(--pay-champ);
