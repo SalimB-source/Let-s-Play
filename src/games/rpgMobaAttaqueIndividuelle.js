@@ -1,7 +1,7 @@
 import { estEtourdie } from './rpgEtourdissement.js';
 import { rpgAttaquantPourInfiltration } from './rpgInfiltration.js';
 import { peutViserEnCombat } from './rpgClairvoyance.js';
-import { attaqueDirectePermise, defenseurImposePriorite, cibleAttaquePermiseDefenseur } from './rpgDefenseur.js';
+import { attaqueDirectePermise, defenseurImposePriorite, cibleAttaquePermiseDefenseur, volanteHorsDePortee } from './rpgDefenseur.js';
 /** Règles de ciblage et bonus propres au combat individuel MOBA. */
 import { cardColors, duelCardById } from './rpgCards.js';
 import { rpgRedirectionAttaqueEncoreLegale, rpgEstProtegee, rpgSiteEveille } from './rpgDuel.js';
@@ -18,7 +18,8 @@ function cibleAccessible(duel, side, attaquant, cible, ciblee, ignorerEcran = fa
   if (ignorerEcran || ciblee || attaquant.envol || !cible.distance) return true;
   const adverse = autre(side);
   return !duel[adverse].creatures.some((devant) => devant.id !== cible.id && creature(devant)
-    && devant.pv > 0 && !devant.distance && mobaPartageVoie(duel.moba, devant.mobaLane, cible.mobaLane));
+    && devant.pv > 0 && !devant.distance && !volanteHorsDePortee(attaquant, devant)
+    && mobaPartageVoie(duel.moba, devant.mobaLane, cible.mobaLane));
 }
 
 /** Cibles légales depuis une voie donnée. Pour le centre conquis, sans voie
