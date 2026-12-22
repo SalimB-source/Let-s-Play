@@ -4,6 +4,8 @@
 import { LEGAL_CONTACT } from './legalLinks.js';
 
 const PUBLISHER = 'Iris Studio';
+const ADDRESS = '24 Av. Mustapha Ali Khodja, El Biar 16000';
+const DIRECTOR = 'Rebai Chentli';
 const HOST = 'Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, USA — privacy@vercel.com';
 
 export const legalContent = {
@@ -12,7 +14,7 @@ export const legalContent = {
     notice: {
       title: 'Mentions légales',
       sections: [
-        ['Éditeur', [`Le site letsplay-dz.com est édité par ${PUBLISHER}.`, `Contact : ${LEGAL_CONTACT}`]],
+        ['Éditeur', [`Le site letsplay-dz.com est édité par ${PUBLISHER}.`, `Adresse : ${ADDRESS}, Alger, Algérie`, `Directeur : ${DIRECTOR}`, `Contact : ${LEGAL_CONTACT}`]],
         ['Hébergeur', [`Le site est hébergé par ${HOST}`]],
         ['Contenus et marques', [
           'Les textes, l’identité visuelle et les jeux créés pour Let’s Play appartiennent à leurs auteurs. Toute reprise demande un accord préalable.',
@@ -52,7 +54,7 @@ export const legalContent = {
     notice: {
       title: 'Legal notice',
       sections: [
-        ['Publisher', [`letsplay-dz.com is published by ${PUBLISHER}.`, `Contact: ${LEGAL_CONTACT}`]],
+        ['Publisher', [`letsplay-dz.com is published by ${PUBLISHER}.`, `Address: ${ADDRESS}, Algiers, Algeria`, `Director: ${DIRECTOR}`, `Contact: ${LEGAL_CONTACT}`]],
         ['Hosting', [`The site is hosted by ${HOST}`]],
         ['Content and trademarks', [
           'The texts, visual identity and games created for Let’s Play belong to their authors. Reusing them requires prior permission.',
@@ -92,7 +94,7 @@ export const legalContent = {
     notice: {
       title: 'إشعار قانوني',
       sections: [
-        ['الناشر', [`موقع letsplay-dz.com تنشره ${PUBLISHER}.`, `للتواصل: ${LEGAL_CONTACT}`]],
+        ['الناشر', [`موقع letsplay-dz.com تنشره ${PUBLISHER}.`, `العنوان: ${ADDRESS}، الجزائر`, `المدير: ${DIRECTOR}`, `للتواصل: ${LEGAL_CONTACT}`]],
         ['الاستضافة', [`يستضيف الموقع: ${HOST}`]],
         ['المحتوى والعلامات التجارية', [
           'النصوص والهوية البصرية والألعاب المنجزة لـ Let’s Play ملك لأصحابها، وتتطلب إعادة استخدامها موافقة مسبقة.',
