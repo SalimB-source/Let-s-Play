@@ -404,38 +404,25 @@
     text-shadow: 0 1px 2px #000;
   }
 
-  /* ── La face des cartes : la même en main et posée ────────────────────── */
+  /* ── La face des cartes en main ───────────────────────────────────────── */
+  /* `rpg-carte-moderne.css` dessine la face. Quand les cartes se serrent, les
+     deux valeurs se partagent la part visible (`--pay-vue`). L'identifiant
+     donne le même poids que la face moderne. */
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] .rpg-hand__card--img {
     container-type: inline-size;
     --pay-vue: min(var(--rpg-main-largeur-pc), var(--pay-pas));
   }
-  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] .card-row .rpg-card--img .rpg-card__foot { --u: 1cqw; right: 2cqw; }
-  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] .rpg-hand .rpg-hand__card--img .rpg-hand__stats { --u: calc(var(--pay-vue) / 100); right: calc(102cqw - var(--pay-vue)); }
-  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] :is(.card-row .rpg-card--img .rpg-card__foot, .rpg-hand .rpg-hand__card--img .rpg-hand__stats) {
-    top: auto;
-    bottom: 2cqw;
-    left: 2cqw;
-    display: grid;
-    grid-template: auto / max-content max-content;
-    justify-content: space-between;
-    align-items: end;
-    width: auto;
-    gap: 0;
-    transform: none;
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] :is(.rpg-hand, #carte-moderne) .rpg-hand__card--img > .rpg-hand__stats > .rpg-hand__stat {
+    font-size: clamp(12px, calc(var(--pay-vue) * .25), 13px + 12cqw);
+    gap: 1px;
   }
-  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] :is(.card-row .rpg-card--img .rpg-card__foot > .rpg-card__stat--atk, .card-row .rpg-card--img .rpg-card__foot > .rpg-card__pt, .rpg-hand .rpg-hand__card--img .rpg-hand__stats > .rpg-hand__stat) {
-    min-width: 0;
-    padding: calc(var(--u) * 1.5) calc(var(--u) * 3.5);
-    gap: calc(var(--u) * 1.5);
-    border-radius: calc(var(--u) * 6);
-    font: 900 clamp(12px, calc(var(--u) * 20), 38px)/1 Georgia, serif;
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] :is(.rpg-hand, #carte-moderne) .rpg-hand__card--img > .rpg-hand__stats .rpg-stat-icon {
+    width: calc(var(--pay-vue) * .14);
+    height: calc(var(--pay-vue) * .14);
   }
-  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] :is(.card-row .rpg-card--img .rpg-card__foot > .rpg-card__stat--atk:not(.is-buffed, .is-debuffed), .rpg-hand .rpg-hand__card--img .rpg-hand__stats > .rpg-hand__stat--atk) { background: rgba(104, 28, 16, .92); }
-  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] :is(.card-row .rpg-card--img .rpg-card__foot > .rpg-card__pt:not(.is-buffed, .is-debuffed, .is-wounded), .rpg-hand .rpg-hand__card--img .rpg-hand__stats > .rpg-hand__stat--def) { background: rgba(20, 50, 88, .92); }
-  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] :is(.card-row .rpg-card--img .rpg-card__foot, .rpg-hand .rpg-hand__card--img .rpg-hand__stats) .rpg-stat-icon {
-    width: calc(var(--u) * 11);
-    height: calc(var(--u) * 11);
-    flex-basis: calc(var(--u) * 11);
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class]:has(.rpg-hand > :nth-child(7 of .rpg-hand__card, .rpg-hand__pile)) :is(.rpg-hand, #carte-moderne) .rpg-hand__card--img > .rpg-card__effet-badge {
+    right: auto;
+    bottom: 30cqw;
+    left: calc(var(--pay-vue) / 2);
   }
-  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] :is(.card-row, .rpg-hand) .rpg-card__effet-badge { bottom: 26cqw; }
 }
