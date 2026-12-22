@@ -1697,27 +1697,6 @@ export const articleTrailers = {
     ],
     credit: 'Vidéos officielles : Netflix et Netflix Anime, sur YouTube — ©LUCKY LAND COMMUNICATIONS / SHUEISHA / JOJO’s Animation SBR Project.',
   },
-  'cinema/dune-messiah-trailer': {
-    label: 'DUNE, TROISIÈME CHAPITRE', meta: 'WARNER BROS · LEGENDARY',
-    items: [
-      {
-        id: 'NdvqHc56lE0', kind: 'trailer', title: 'Dune: Part Three | Official Trailer', channel: 'Warner Bros.', verified: '28.09.2026',
-        note: 'Mise à jour du 28.09.2026 : Warner Bros. a depuis publié la bande-annonce officielle, sous le titre Dune: Part Three et avec une sortie annoncée au 18 décembre 2026 — l’article ci-dessous, écrit le 26.09, faisait état d’une révélation « en fin d’année ».',
-      },
-    ],
-    credit: 'Vidéo officielle : Warner Bros. Pictures / Legendary Pictures, sur YouTube.',
-  },
-  'cinema/last-of-us-saison-3': {
-    label: 'THE LAST OF US', meta: 'HBO MAX · SAISONS 1 ET 2',
-    items: [
-      {
-        id: '_zHPsmXCjB0', kind: 'trailer', title: 'The Last of Us Season 2 | Official Trailer | Max', channel: 'HBO Max', verified: '28.09.2026',
-        note: 'À titre d’illustration : la saison 3 vient d’être commandée et n’a pas encore de bande-annonce.',
-      },
-      { id: 'uLtkt8BonwM', kind: 'trailer', title: 'The Last of Us | Official Trailer | Max', channel: 'HBO Max', verified: '28.09.2026' },
-    ],
-    credit: 'Vidéos officielles : HBO Max, sur YouTube.',
-  },
   'cinema/marvel-doctor-doom': {
     label: 'AVENGERS: DOOMSDAY', meta: 'MARVEL STUDIOS · MCU',
     items: [
@@ -1733,10 +1712,6 @@ export const articleTrailers = {
       { id: 'xy8aJw1vYHo', kind: 'teaser', title: 'Joker: Folie à Deux | Official Teaser Trailer', channel: 'Warner Bros.', verified: '28.09.2026' },
     ],
     credit: 'Vidéos officielles : Warner Bros. Pictures, sur YouTube.',
-  },
-  'cinema/blade-reboot': {
-    label: 'BLADE', meta: 'MARVEL STUDIOS · MAHERSHALA ALI',
-    pending: 'Aucune bande-annonce officielle : Marvel Studios n’a encore rien publié pour le Blade de Mahershala Ali, toujours sans réalisateur confirmé ni date de sortie. Les « trailers » en circulation sont des montages de fans, y compris ceux présentés comme officiels — ils ne sont pas relayés ici.',
   },
 
   // ---- Fournée du 03-04.10.2026 -------------------------------------------
@@ -2540,7 +2515,7 @@ const articleKeyOf = (routeOrKey) =>
  * vidéo de l'article (« BANDE-ANNONCE », « TEASER »…), ou null si l'article
  * n'a aucune vidéo officielle à proposer.
  *
- * @param {string} routeOrKey route de la carte (ex. `/news/cinema/blade-reboot`)
+ * @param {string} routeOrKey route de la carte (ex. `/news/cinema/marvel-doctor-doom`)
  *   ou identifiant d'article
  */
 export function trailerFlagLabel(routeOrKey, media) {
