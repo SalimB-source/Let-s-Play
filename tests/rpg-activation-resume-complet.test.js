@@ -30,7 +30,7 @@ test('les effets composés conservent le soin, la pioche, les malus et les gains
 });
 
 test('les zones conservent leurs cibles, leurs exclusions, les échos et le gel des survivants', () => {
-  assert.match(courte('dragon-du-brasier'), /3 dégâts à toutes les créatures dans une colonne, sauf elle-même/);
+  assert.match(courte('dragon-du-brasier'), /3 dégâts à chaque créature d’une rangée au choix, alliée ou adverse, sauf elle-même/);
   assert.match(courte('susanoo'), /2 dégâts.*1 dégât supplémentaire.*prochain tour/);
   assert.match(courte('braisier-du-souk'), /1 dégât aux créatures adverses.*1 dégât au sorcier adverse/);
   assert.match(courte('valkyrie-des-neuf-nuits'), /coût 3 ou moins, puis gelez les survivantes/);

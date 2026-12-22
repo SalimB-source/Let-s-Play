@@ -55,8 +55,9 @@ test('en désignation, le calque des cases passe devant les cartes', () => {
 test('la page ouvre l’état de zone et câble les cases', () => {
   assert.match(page, /is-choix-zone/u, 'la table signale la désignation de zone');
   assert.match(page, /zoneSortEnCours \? ' is-choix-zone' : ''/u);
-  assert.match(page, /onChoisirZone=\{zoneSortEnCours/u);
-  assert.match(page, /zoneSort=\{zoneSortEnCours \? \{ cases: casesZoneSort\(/u);
+  assert.match(page, /onChoisirZone=\{campZoneSortPermis\('sorcier'\)/u);
+  assert.match(page, /onChoisirZone=\{campZoneSortPermis\('joueur'\)/u, 'seul le camp visable s’allume');
+  assert.match(page, /zoneSort=\{campZoneSortPermis\('sorcier'\) \? \{ cases: casesZoneSort\(/u);
   // Le bandeau de validation et le renoncement sont cliquables eux aussi.
   assert.match(page, /rpg-zone-sort__valider/u);
   assert.match(page, /rpg-zone-sort__annuler/u);

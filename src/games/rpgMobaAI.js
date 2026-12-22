@@ -1,7 +1,6 @@
 import { scoreTransfertMobaIA } from './rpgTransfertMobaIA.js';
 import { cibleDegatsActivationAccessible } from './rpgCiblageActivation.js';
 import { rpgCarteEvolution } from './rpgEvolution.js';
-import { rpgDansColonneSource } from './rpgColonneSource.js';
 import { rpgValeurEconomieIA, rpgValeurGrosseCreatureIA } from './rpgEconomieIA.js';
 import { estEtourdie } from './rpgEtourdissement.js';
 import { porteurEquipementPertinentIA } from './rpgEquipementIA.js';
@@ -94,24 +93,21 @@ export function rpgMobaChoisirActivationIA(duel, side = 'sorcier') {
           + (effetZone.envol && !cible.envol ? 1 : 0)
           + (effetZone.rapidite && !rpgPeutAttaquer(cible)
             && rpgPeutAttaquer({ ...cible, rapiditeAccordee: true }) ? 3 : 0);
-      } else if (choix.zone?.forme === 'colonne-moba') {
-        score = [side, autre(side)].reduce((total, camp) => total + duel[camp].creatures
-          .filter(e => e.emplacement === choix.zone.colonne && cardById(e.carteId)?.kind !== 'site'
-            && !(cardById(source.carteId)?.activation?.effet?.exclutSoi && e.id === source.id)
-            && !e.bouclier && !e.bouclierLumiere && !rpgEstProtegee(e, cardColors(cardById(source.carteId))))
-          .reduce((n, e) => n + (camp === side ? -1 : 1) * (Math.min(3, e.pv) + (e.pv <= 3 ? valeurCreature(e) : 0)), 0), 0);
-      } else if (choix.zone?.forme === 'rangee3-moba') {
-        score = duel[autre(side)].creatures.filter(e => e.emplacement >= choix.zone.colonne && e.emplacement < choix.zone.colonne + 3 && cardById(e.carteId)?.kind !== 'site' && !e.bouclier && !e.bouclierLumiere && !rpgEstProtegee(e, cardColors(cardById(source.carteId))))
-          .reduce((n, e) => n + 1 + (e.pv <= 1 ? valeurCreature(e) : 0), 0);
+      } else if (choix.zone?.forme === 'rangee-moba' && effetZone?.type === 'degats') {
+        const montant = Math.max(0, Number(effetZone.amount) || 0);
+        const chanceEtourdissement = Math.min(1, Math.max(0, Number(effetZone.etourdissementChance) || 0));
+        const couleurs = cardColors(cardById(source.carteId));
+        score = duel[choix.zone.camp].creatures
+          .filter(e => cardById(e.carteId)?.kind !== 'site' && e.pv > 0
+            && !(effetZone.exclutSoi && e.id === source.id)
+            && !e.bouclier && !e.bouclierLumiere && !rpgEstProtegee(e, couleurs)
+            && !rpgEstProtegeeDesSorts(e, couleurs, 'effet-creature'))
+          .reduce((n, e) => n + (choix.zone.camp === side ? -1 : 1) * (Math.min(montant, e.pv)
+            + (e.pv <= montant ? valeurCreature(e) : 0)
+            + (estEtourdie(e) ? 0 : chanceEtourdissement * (Math.max(1, Number(e.atk) || 0) + valeurCreature(e) * 0.25))), 0);
       } else if (choix.cibleId === null) {
         const type = cardById(source.carteId)?.activation?.effet?.type;
-        if (cardById(source.carteId)?.activation?.effet?.colonneSource) {
-          score = duel[autre(side)].creatures.filter(e => cardById(e.carteId)?.kind !== 'site'
-            && rpgDansColonneSource(duel, source, side, e, autre(side))
-            && !e.bouclier && !e.bouclierLumiere && !rpgEstProtegee(e, cardColors(cardById(source.carteId))))
-            .reduce((n, e) => n + Math.min(2.5, e.pv) + (e.pv <= 2 ? valeurCreature(e) : 0), 0);
-        }
-        else if (type === 'souffle-drain') score = mobaVoiesCombat(duel.moba, source.mobaLane).reduce((n, id) => {
+        if (type === 'souffle-drain') score = mobaVoiesCombat(duel.moba, source.mobaLane).reduce((n, id) => {
           const voie = duel.moba.lanes.find(v => v.id === id);
           return n + Math.min(3, voie.hp[autre(side)]) + Math.min(3, Math.max(0, mobaVieMaxPourCamp(duel.moba, side, id) - voie.hp[side]));
         }, 0);

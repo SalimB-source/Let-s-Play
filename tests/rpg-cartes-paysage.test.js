@@ -64,8 +64,8 @@ test('portée et zones ignorent les anciennes cases secondaires des sauvegardes'
   d.joueur.creatures = [a]; d.sorcier.creatures = [cible];
   assert.equal(rpgCiblesIndividuellesClassique(d, 'joueur', a.id).cibles.includes(cible.id), false);
   assert.equal(distanceEntreCreatures(a, 'joueur', cible, 'sorcier'), 2);
-  assert.equal(entiteDansZone({ forme: 'colonne', colonne: 0 }, 'sorcier', cible), true);
-  assert.equal(entiteDansZone({ forme: 'colonne', colonne: 2 }, 'sorcier', cible), false);
+  assert.equal(entiteDansZone({ forme: 'rangee', camp: 'sorcier', ligne: 'front' }, 'sorcier', cible), true);
+  assert.equal(entiteDansZone({ forme: 'rangee', camp: 'sorcier', ligne: 'fond' }, 'sorcier', cible), false);
 });
 
 test('Conquête conserve une seule case pour une créature de coût 5', () => {

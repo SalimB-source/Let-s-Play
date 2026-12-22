@@ -2,7 +2,6 @@ import { rpgChoisirPlacementIA } from './rpgPlacementIA.js';
 import { planifierActivationIA } from './rpgPlanActivationIA.js';
 import { cibleDegatsActivationAccessible } from './rpgCiblageActivation.js';
 import { rpgCarteEvolution } from './rpgEvolution.js';
-import { rpgDansColonneSource } from './rpgColonneSource.js';
 import { rpgValeurEconomieIA, rpgBonusSourceOrIA, rpgValeurGrosseCreatureIA } from './rpgEconomieIA.js';
 import { estEtourdie, estNeutraliseeEnCombat } from './rpgEtourdissement.js';
 import { porteurEquipementPertinentIA } from './rpgEquipementIA.js';
@@ -13,7 +12,7 @@ import { sortTransfere } from './rpgSortsTransferes.js';
 import { ascensionDisponible, combinaisonsAscension } from './rpgAscension.js';
 import { rpgCarteEmbuscade } from './rpgEmbuscade.js';
 import { invocationPossible, rpgInvocationSpecialeSurSonTour, retoursAuDeckInvocation, retourDeckAdmissible, sacrificesInvocation, victimesInvocation, ligneQuotaInvocation } from './rpgInvocation.js';
-import { casesLibresPour, ligneDePose, ligneDe, RPG_LIGNES_CASES, RPG_LIGNES_CHAMP_MAX, RPG_LIGNE_FOND } from './rpgLignes.js';
+import { casesLibresPour, ligneDePose, RPG_LIGNES_CASES, RPG_LIGNES_CHAMP_MAX, RPG_LIGNE_FOND } from './rpgLignes.js';
 import { ciblesDefenseur, estDefenseur } from './rpgDefenseur.js';
 import { plafondSoinCreature, defenseSansArmure, defenseMaxSansArmure, armureRestante } from './rpgArmure.js';
 /**
@@ -61,7 +60,7 @@ import {
 } from './rpgCards.js';
 import { RPG_MODE_MANA_ESSAI } from './rpgManaEssai.js';
 import { champMax } from './rpgLignes.js';
-import { zoneFormeCarte } from './rpgZoneCartes.js';
+import { campDeZoneImpose, zoneFormeCarte } from './rpgZoneCartes.js';
 import { entiteDansZone, zonesPossibles } from './rpgZones.js';
 import { candidatsRenfortChoisi, planRenfortAscension, renfortDejaJoue } from './rpgRenforts.js';
 import { armesPortees } from './rpgCardStacks.js';
@@ -2925,8 +2924,7 @@ function activationSansCibleVaut(duel, cote, entite, effet) {
   const montant = Math.max(0, Number(effet.amount) || 0);
   const allies = duel[cote].creatures;
   const alliesSoignables = allies.filter((allie) => !allie.brulure
-    && (!effet.exclutSites || cardById(allie.carteId)?.kind !== 'site')
-    && (!effet.frontSeulement || duel.moba || !duel.lignes || ligneDe(allie) === 'front'));
+    && (!effet.exclutSites || cardById(allie.carteId)?.kind !== 'site'));
   switch (effet.type) {
     case 'etourdissement':
       return Boolean(effet.zoneAttaqueSource) && duel[adv].creatures.some(cible => cardById(cible.carteId)?.kind !== 'site' && !cible.distance
@@ -2990,7 +2988,6 @@ function activationSansCibleVaut(duel, cote, entite, effet) {
         const camps = effet.inclutAllies ? [cote, adv] : [adv];
         return camps.some((camp) => duel[camp].creatures.some((cible) => Number(cible.pv) > 0
           && (!effet.exclutSites || cardById(cible.carteId)?.kind !== 'site')
-          && (!effet.frontSeulement || duel.moba || !duel.lignes || ligneDe(cible) === 'front')
           && !moteur.rpgEstProtegee(cible, couleurs)
           && !moteur.rpgEstProtegeeDesSorts(cible, couleurs, 'effet-creature')
           && !cible.bouclier && !cible.bouclierLumiere
@@ -3000,10 +2997,6 @@ function activationSansCibleVaut(duel, cote, entite, effet) {
         && !cardById(cible.carteId)?.structure
         && cibleDegatsActivationAccessible(duel, cote, entite, adv, cible, effet)
         && cible.pv <= montant && !cible.bouclier && !cible.bouclierLumiere
-        && !moteur.rpgEstProtegee(cible, cardColors(cardById(entite.carteId))));
-      if (effet.colonneSource) return duel[adv].creatures.some(cible => cardById(cible.carteId)?.kind !== 'site'
-        && rpgDansColonneSource(duel, entite, cote, cible, adv)
-        && !cible.bouclier && !cible.bouclierLumiere
         && !moteur.rpgEstProtegee(cible, cardColors(cardById(entite.carteId))));
       if (effet.soinAllies) return duel[adv].creatures.some(e => cardById(e.carteId)?.kind !== 'site' && (Number(e.pv) || 0) > 0)
         || allies.some(e => cardById(e.carteId)?.kind !== 'site' && !e.brulure && pvManquants(e) > 0);
@@ -3106,28 +3099,35 @@ function choisirActivationHeuristiqueIA(duel, cote, options = {}) {
     }
     if (activation.cible === 'aucune') {
       const forme = zoneFormeCarte(activation.zoneCarteId ?? activation.sortAssocie);
-      if (forme && ['degats', 'retour-main', 'destruction-coutmax'].includes(effet.type)) {
+      if (forme && ['degats', 'retour-main', 'destruction-coutmax', 'soin-creatures'].includes(effet.type)) {
+        const soin = effet.type === 'soin-creatures';
+        const chanceEtourdissement = Math.min(1, Math.max(0, Number(effet.etourdissementChance) || 0));
         let meilleur = null; let scoreMax = Math.max(0, Number(activation.prixPv) || 0) * 0.75;
-        for (const zone of zonesPossibles(forme, cote)) {
+        for (const zone of zonesPossibles(forme, cote, forme === 'rangee' ? campDeZoneImpose(effet, cote) : null)) {
           let score = Math.max(0, Number(effet.etSorcier) || 0);
           for (const camp of [cote, adv]) {
-            if (camp === cote && effet.cible !== 'toutes-autres' && !effet.inclutAllies) continue;
+            if (camp === cote && !soin && effet.cible !== 'toutes-autres' && !effet.inclutAllies) continue;
             for (const [index, cible] of duel[camp].creatures.entries()) {
               if (!entiteDansZone(zone, camp, cible, index) || cardById(cible.carteId)?.kind === 'site'
                 || moteur.rpgEstProtegee(cible, activation.couleur ?? carte.element)
                 || (effet.exclutSoi && cible.id === entite.id)
                 || (effet.exclutType && cardHasPrintedType(cible.carteId, effet.exclutType))) continue;
               let valeur;
-              if (effet.type === 'degats') {
+              if (soin) {
+                valeur = cible.brulure ? 0 : Math.min(montant, pvManquants(cible));
+              } else if (effet.type === 'degats') {
+                // Un bouclier avale la vague : rien à gagner sur cette cible.
+                if (camp === adv && (cible.bouclier || cible.bouclierLumiere)) continue;
                 const impact = Math.min(montant, Math.max(0, Number(cible.pv) || 0));
-                valeur = impact + (cible.pv <= montant ? valeurEntite(cible) : 0);
+                valeur = impact + (cible.pv <= montant ? valeurEntite(cible)
+                  : chanceEtourdissement * valeurEntite(cible));
               } else if (effet.type === 'retour-main') {
                 valeur = valeurEntite(cible) * 0.6;
               } else {
                 valeur = moteur.rpgCoutEntite(cible) <= effet.coutMax ? valeurEntite(cible)
                   : (effet.gel && !cible.gelToursRestants ? valeurEntite(cible) * 0.35 : 0);
               }
-              score += camp === adv ? valeur : -valeur;
+              score += camp === adv || soin ? valeur : -valeur;
             }
           }
           if (score > scoreMax) { scoreMax = score; meilleur = zone; }

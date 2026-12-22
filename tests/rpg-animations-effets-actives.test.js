@@ -41,10 +41,10 @@ test('une réponse contrée ne déclenche pas l’animation de foudre, une répo
   }
 });
 
-test('la Tempête du Père trace les éclairs seulement dans la colonne choisie', () => {
+test('la Tempête du Père trace les éclairs seulement dans la rangée choisie', () => {
   const d = scene(), source = poser(d, 'joueur', 'pere-des-corbeaux', 0);
-  const cible = poser(d, 'sorcier', 'chien-du-guet', 0), loin = poser(d, 'sorcier', 'garde-du-voile', 2);
-  assert.equal(rpgActiverCapacite(d, 'joueur', source.id, null, { zone: { forme: 'colonne', colonne: 0 } }).ok, true);
+  const cible = poser(d, 'joueur', 'chien-du-guet', 2), loin = poser(d, 'sorcier', 'garde-du-voile', 2);
+  assert.equal(rpgActiverCapacite(d, 'joueur', source.id, null, { zone: { forme: 'rangee', camp: 'joueur', ligne: 'front' } }).ok, true);
   const [fx] = nouveaux(d, 'foudre-activation'); assert.ok(fx);
   assert.deepEqual(new Set(fx.cibles), new Set([source.id, cible.id])); assert.ok(!fx.cibles.includes(loin.id));
 });

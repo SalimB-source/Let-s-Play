@@ -47,7 +47,7 @@ for (const cote of ['joueur', 'sorcier']) {
     const ennemi = poser(d, autre, 'chien-du-guet');
     const allie = poser(d, cote, 'chien-du-guet');
     d[cote].main = ['tempete-de-sable'];
-    const ancreLocale = { forme: 'rangee3', camp: 'sorcier', ligne: 'front', colonne: 0 };
+    const ancreLocale = { forme: 'rangee', camp: 'sorcier', ligne: 'front' };
     const zone = rpgPvpZoneArbitre(ancreLocale, cote);
     assert.equal(zone.camp, autre);
     assert.equal(ancreLocale.camp, 'sorcier', 'ne modifie pas la sélection locale');
@@ -58,17 +58,15 @@ for (const cote of ['joueur', 'sorcier']) {
   });
 }
 
-test('les zones sans camp et les annonces restent cohérentes après retournement', () => {
-  const colonne = { forme: 'colonne', colonne: 2 };
-  assert.deepEqual(rpgPvpZoneArbitre(colonne, 'sorcier'), colonne);
+test('l’absence de zone et les annonces restent cohérentes après retournement', () => {
   assert.equal(rpgPvpZoneArbitre(null, 'sorcier'), null);
   const d = partie();
-  d.annonce = { cote: 'sorcier', carteId: 'tempete-de-sable', zone: { forme: 'rangee3', camp: 'joueur', ligne: 'front', colonne: 1 } };
+  d.annonce = { cote: 'sorcier', carteId: 'tempete-de-sable', zone: { forme: 'rangee', camp: 'joueur', ligne: 'front' } };
   const avant = structuredClone(d);
   const vue = rpgPvpVue(d, 'sorcier');
   assert.equal(vue.annonce.cote, 'joueur');
   assert.equal(vue.annonce.zone.camp, 'sorcier');
-  assert.equal(vue.annonce.zone.colonne, 1);
+  assert.equal(vue.annonce.zone.ligne, 'front');
   assert.deepEqual(d, avant);
 });
 

@@ -32,28 +32,28 @@ for(const moba of [false,true]) for(const side of ['joueur','sorcier']) for(cons
  assert.match(texteActivation(cardById(id)),/une pièce d’or/);
 });
 
-test('la zone de l’Archère contient trois cases consécutives',()=>{
- assert.deepEqual(casesDeZone({forme:'rangee3',camp:'sorcier',ligne:'front',colonne:1}).map(c=>c.index),[1,2,3]);
+test('la zone de l’Archère contient toute la rangée',()=>{
+ assert.deepEqual(casesDeZone({forme:'rangee',camp:'sorcier',ligne:'front'}).map(c=>c.index),[0,1,2,3]);
 });
-for(const side of ['joueur','sorcier']) test(`Duel ${side} : salve sur trois cases, pas sur la quatrième ni l’autre rangée`,()=>{
+for(const side of ['joueur','sorcier']) test(`Duel ${side} : salve sur toute la rangée choisie, pas sur l’autre`,()=>{
  const adv=side==='joueur'?'sorcier':'joueur', d=partie();
  const a=poser(d,side,'archere-viking-du-givre',4);
  const victimes=[0,1,2,3].map(i=>poser(d,adv,'chien-du-guet',i));
  const fond=poser(d,adv,'scribe-des-feuillets',4); d.tour=side; pret(a);
  const pv=victimes.map(e=>e.pv), pvFond=fond.pv;
- const zone={forme:'rangee3',camp:adv,ligne:'front',colonne:0};
+ const zone={forme:'rangee',camp:adv,ligne:'front'};
  assert.ok(rpgActiverCapacite(d,side,a.id,null,{zone}).ok);
- victimes.forEach((e,i)=>assert.equal(e.pv,pv[i]-(i<3?1:0))); assert.equal(fond.pv,pvFond);
+ victimes.forEach((e,i)=>assert.equal(e.pv,pv[i]-1)); assert.equal(fond.pv,pvFond);
 });
-for(const side of ['joueur','sorcier']) test(`Conquête ${side} : salve sur trois cases physiques`,()=>{
+for(const side of ['joueur','sorcier']) test(`Conquête ${side} : salve sur toute la rangée adverse`,()=>{
  const adv=side==='joueur'?'sorcier':'joueur', d=partie(true);
  const a=poser(d,side,'archere-viking-du-givre',null,'left',0);
  const victimes=[poser(d,adv,'chien-du-guet',null,'left',0),poser(d,adv,'chien-du-guet',null,'left',1),poser(d,adv,'chien-du-guet',null,'right',0)];
  d.tour=side; pret(a); const pv=victimes.map(e=>e.pv);
- const choix=rpgMobaChoixActivation(d,side,a.id).find(c=>c.zone?.colonne===0); assert.ok(choix);
+ const choix=rpgMobaChoixActivation(d,side,a.id).find(c=>c.zone?.forme==='rangee-moba'); assert.ok(choix);
  assert.ok(rpgMobaActiverCapacite(d,side,a.id,choix).ok);
  if(d.effetCreatureEnAttente) assert.ok(rpgMobaPasserEffetCreature(d,adv).ok);
- victimes.forEach((e,i)=>assert.equal(e.pv,pv[i]-(i<2?1:0))); assert.ok(rpgMobaPlacementCoherent(d));
+ victimes.forEach((e,i)=>assert.equal(e.pv,pv[i]-1)); assert.ok(rpgMobaPlacementCoherent(d));
 });
 for(const side of ['joueur','sorcier']) test(`Duel ${side} : le Sonneur respecte sa zone d’attaque et atteint le fond de sa colonne`,()=>{
  const adv=side==='joueur'?'sorcier':'joueur', d=partie();
@@ -88,7 +88,7 @@ for(const side of ['joueur','sorcier']) test(`PvP ${side} : contrôle de la zone
  const adv=side==='joueur'?'sorcier':'joueur', d=partie();
  const archere=poser(d,side,'archere-viking-du-givre',4), cible=poser(d,adv,'chien-du-guet',0);
  d.tour=side; pret(archere);
- const faux={forme:'rangee3',camp:side,ligne:'front',colonne:0}, avant=JSON.stringify(d);
+ const faux={forme:'rangee',camp:side,ligne:'front'}, avant=JSON.stringify(d);
  assert.equal(rpgPvpAppliquer(d,side,{type:'activer',capacite:true,entiteId:archere.id,zone:faux}).ok,false);
  assert.equal(JSON.stringify(d),avant);
  const pv=cible.pv, zone={...faux,camp:adv};
@@ -104,7 +104,7 @@ test('une créature protégée au front n’empêche plus le Sonneur de viser le
 });
 
 test('la zone en attente est inversée dans la vue du second siège PvP',()=>{
- const d=partie(); d.effetCreatureEnAttente={cote:'joueur',zone:{forme:'rangee3',camp:'sorcier',ligne:'front',colonne:0}};
+ const d=partie(); d.effetCreatureEnAttente={cote:'joueur',zone:{forme:'rangee',camp:'sorcier',ligne:'front'}};
  const vue=rpgPvpVue(d,'sorcier'); assert.equal(vue.effetCreatureEnAttente.zone.camp,'joueur');
  assert.equal(d.effetCreatureEnAttente.zone.camp,'sorcier');
 });
@@ -130,7 +130,7 @@ for (const moba of [false,true]) test(`${moba ? 'Conquête' : 'Duel'} : l’IA s
 test('Conquête : le flash conserve la zone choisie jusqu’à la résolution',()=>{
  const d=partie(true), a=poser(d,'joueur','archere-viking-du-givre',null,'left',0);
  const c=poser(d,'sorcier','chien-du-guet',null,'right',0); d.tour='joueur'; pret(a);
- const choix=rpgMobaChoixActivation(d,'joueur',a.id).find(c=>c.zone.colonne===1);
+ const choix=rpgMobaChoixActivation(d,'joueur',a.id)[0];
  assert.ok(rpgMobaActiverCapacite(d,'joueur',a.id,choix,{differerResolution:true}).activationDifferee);
  assert.equal(c.pv,2); assert.ok(rpgMobaReprendreActivationApresFlash(d).ok);
  if(d.effetCreatureEnAttente) assert.ok(rpgMobaPasserEffetCreature(d,'sorcier').ok);
