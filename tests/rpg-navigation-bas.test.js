@@ -5,7 +5,7 @@ import { JSDOM } from 'jsdom';
 
 const css = readFileSync(new URL('../src/games/rpg-navigation-bas.css', import.meta.url), 'utf8');
 const page = readFileSync(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
-const social = readFileSync(new URL('../src/social/social.css', import.meta.url), 'utf8');
+const dock = readFileSync(new URL('../src/social/SocialDock.jsx', import.meta.url), 'utf8');
 
 test('navigation fixe en bas, indépendante du défilement et respectant la zone sûre', () => {
   assert.match(page, /import '\.\/rpg-navigation-bas\.css'/);
@@ -21,7 +21,7 @@ test('navigation fixe en bas, indépendante du défilement et respectant la zone
   assert.match(css, /minmax\(490px, 1fr\)/);
   assert.match(css, /minmax\(270px, 1fr\)/);
   assert.match(css, /bottom:\s*calc\(var\(--rpg-navigation-hauteur\) \+ 10px \+ env\(safe-area-inset-bottom, 0px\)\)/);
-  assert.match(social, /body:has\(\.rpg-mode-menu\) \.social-dock--sablier:not\(\.is-open\)\s*\{\s*display:\s*none/);
+  assert.match(dock, /const launcherVisible = [^;]*&& !onSablierRoute;/, 'le lanceur « Let’s Talk » ne couvre jamais le jeu');
 });
 
 test('styles effectifs : la barre reste fixe pour chaque écran de menu', () => {

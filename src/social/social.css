@@ -35,10 +35,6 @@
    (détection : `estRouteSablier` dans SocialDock.jsx), en restant sous les
    appels (1900), qui doivent toujours pouvoir la couvrir. */
 .social-dock--sablier { z-index: 1600; }
-
-/* Le menu possède déjà son propre onglet Messagerie. Le lanceur replié ne
-   doit pas masquer la navigation en bas ; une fenêtre ouverte reste visible. */
-body:has(.rpg-mode-menu) .social-dock--sablier:not(.is-open) { display: none; }
 .social-dock > * { pointer-events: auto; }
 
 /* Conteneur du lanceur. Les pastilles de notification dépassent légèrement

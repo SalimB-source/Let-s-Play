@@ -62,9 +62,10 @@ import LetsTalkLogo, { LetsTalkMark } from './LetsTalkLogo';
  * `social.css`), et les barres du jeu portent leur propre bouton
  * « Messagerie » (`src/games/RpgMessagerieBouton.jsx`).
  *
- * Au téléphone, la fenêtre du site n’existe plus sur ces routes (`dockVisible`
- * ci-dessous) : la messagerie du jeu a son onglet et son voile, et un lanceur
- * flottant n’aurait fait que sortir de la partie en ouvrant `/messages`.
+ * Le lanceur flottant « Let’s Talk » n’apparaît sur aucun écran dans le jeu
+ * (`launcherVisible` ci-dessous) : il recouvrait la table, et la messagerie du
+ * jeu a déjà son onglet et son voile. Au téléphone, la fenêtre elle-même
+ * n’existe pas non plus sur ces routes (`dockVisible`).
  */
 export function estRouteSablier(pathname) {
   return /^\/jeu\/sablier-de-bab-el(\/|$)/.test(pathname || '');
@@ -205,10 +206,11 @@ export default function SocialDock() {
 
   // Le lanceur reste disponible, y compris pour les visiteurs : /messages
   // leur présente l'invitation à se connecter. Le panneau reste réservé aux
-  // joueurs connectés et le jeu mobile garde sa messagerie intégrée.
+  // joueurs connectés. Dans le Sablier, aucun lanceur, quel que soit l'écran :
+  // le jeu a sa propre messagerie (onglet du menu, barre du duel, salon).
   // À l'inscription, le bouton flottant recouvrait « Créer un compte ».
   const onGuestAuthRoute = !enabled && /^\/(auth|register)(\/|$)/.test(location.pathname || '');
-  const launcherVisible = !connexionEnAttente && !onSocialRoute && !onGuestAuthRoute && !(onSablierRoute && isMobile);
+  const launcherVisible = !connexionEnAttente && !onSocialRoute && !onGuestAuthRoute && !onSablierRoute;
   const dockVisible = !connexionEnAttente && !onSocialRoute && !(onSablierRoute && isMobile) && open;
   const toggleLauncher = () => {
     if (!enabled || isMobile) { goSocial('messages'); return; }
