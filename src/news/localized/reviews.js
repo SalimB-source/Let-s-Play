@@ -64,7 +64,11 @@ export function localizeReview(review, lang) {
     ...translated,
     headingName: fields.title,
     alt: fields.imageAlt,
-    sections: fields.sections,
+    // Les identifiants d’ancrage sont structurels, pas des textes à traduire.
+    sections: fields.sections.map((section, i) => ({
+      ...section,
+      ...(review.sections[i].id ? { id: review.sections[i].id } : {}),
+    })),
     pros: fields.pros,
     cons: fields.cons,
     video: review.video ? { ...review.video, label: fields.videoLabel } : undefined,

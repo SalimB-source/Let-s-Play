@@ -20,6 +20,8 @@
 .review-video-links a:hover{color:var(--cyan)}
 .review-video-links a:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
 .review-video--article{margin:44px 0;scroll-margin-top:110px}
+/* 200 px de hauteur utile pour les commandes YouTube, plus la bordure. */
+.review-video--article.is-activated .review-video-frame{min-height:202px}
 @media(max-width:800px), (hover:none) and (pointer:coarse) and (max-device-width:600px){
   .review-video--article{margin:30px 0}
   .review-video-play{width:58px;height:58px;font-size:20px}

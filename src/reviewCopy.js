@@ -1,8 +1,8 @@
 // Libellés communs aux tests écrits, aux vidéos et à leurs cartes.
 const copy = {
   fr: {
-    review: 'TEST', list: 'TESTS', featured: 'À LA UNE', latest: 'DERNIER TEST',
-    eyebrow: 'LE REGARD DE LA RÉDACTION', title: 'LES TESTS', titleAccent: 'À LA UNE.',
+    review: 'TEST', list: 'TESTS', featured: 'À LA UNE', others: 'AUTRES TESTS', latest: 'DERNIER TEST',
+    eyebrow: 'LE REGARD DE LA RÉDACTION', title: 'LE TEST', titleAccent: 'À LA UNE.',
     officialVisual: 'VISUEL OFFICIEL', ourScore: 'NOTRE NOTE', read: 'LIRE LE TEST', readLabel: 'MIN DE LECTURE',
     gameScore: 'Note du jeu', campaignScore: 'Note de la campagne', outOfTen: 'sur 10',
     videoReview: 'TEST VIDÉO', videoPlay: 'REGARDER LE TEST VIDÉO', videoStartsAt: 'Lecture à partir de',
@@ -12,8 +12,8 @@ const copy = {
     sourceScore: 'NOTE DU TEST CITÉ', sourceVerdict: 'EN BREF · D’APRÈS LE TEST CITÉ',
   },
   en: {
-    review: 'REVIEW', list: 'REVIEWS', featured: 'FEATURED', latest: 'LATEST REVIEW',
-    eyebrow: 'THE EDITORIAL VIEW', title: 'FEATURED', titleAccent: 'REVIEWS.',
+    review: 'REVIEW', list: 'REVIEWS', featured: 'FEATURED', others: 'MORE REVIEWS', latest: 'LATEST REVIEW',
+    eyebrow: 'THE EDITORIAL VIEW', title: 'FEATURED', titleAccent: 'REVIEW.',
     officialVisual: 'OFFICIAL ARTWORK', ourScore: 'OUR SCORE', read: 'READ THE REVIEW', readLabel: 'MIN READ',
     gameScore: 'Game score', campaignScore: 'Campaign score', outOfTen: 'out of 10',
     videoReview: 'VIDEO REVIEW', videoPlay: 'WATCH THE VIDEO REVIEW', videoStartsAt: 'Starts at',
@@ -23,8 +23,8 @@ const copy = {
     sourceScore: 'SCORE FROM THE REVIEW CITED', sourceVerdict: 'IN BRIEF · BASED ON THE REVIEW CITED',
   },
   ar: {
-    review: 'مراجعة', list: 'المراجعات', featured: 'المختارة', latest: 'أحدث مراجعة',
-    eyebrow: 'رأي هيئة التحرير', title: 'المراجعات', titleAccent: 'المختارة.',
+    review: 'مراجعة', list: 'المراجعات', featured: 'المختارة', others: 'مراجعات أخرى', latest: 'أحدث مراجعة',
+    eyebrow: 'رأي هيئة التحرير', title: 'المراجعة', titleAccent: 'المختارة.',
     officialVisual: 'صورة رسمية', ourScore: 'تقييمنا', read: 'اقرأ المراجعة', readLabel: 'دقائق للقراءة',
     gameScore: 'تقييم اللعبة', campaignScore: 'تقييم الحملة', outOfTen: 'من 10',
     videoReview: 'مراجعة فيديو', videoPlay: 'شاهد المراجعة بالفيديو', videoStartsAt: 'يبدأ الفيديو عند',
