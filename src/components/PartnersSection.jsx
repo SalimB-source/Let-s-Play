@@ -3,6 +3,10 @@ import { partners } from '../partnersData';
 import { useLanguage } from '../i18n/LanguageContext';
 import PartnerMark from './PartnerMark';
 
+// Faute de site partenaire, certaines fiches renvoient vers nos propres pages :
+// leur logo reste une image, sans lien trompeur.
+const OWN_PAGE = /letsplay\.officiel/;
+
 export default function PartnersSection() {
   const { lang } = useLanguage();
   const [paused, setPaused] = useState(false);
@@ -37,7 +41,7 @@ export default function PartnersSection() {
             <ul className="partners-marquee-group" key={copyIndex} aria-hidden={copyIndex === 1 ? true : undefined}>
               {partners.map((partner) => (
                 <li className={`partners-marquee-item partners-marquee-item--${partner.id}`} key={partner.id}>
-                  {partner.external ? (
+                  {partner.external && !OWN_PAGE.test(partner.external) ? (
                     <a href={partner.external} target="_blank" rel="noopener noreferrer" tabIndex={copyIndex === 1 ? -1 : undefined}>
                       <PartnerMark partner={partner} size="marquee" showText={false} />
                     </a>

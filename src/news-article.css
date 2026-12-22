@@ -724,3 +724,6 @@
 .article-cover img{max-width:100%}
 /* Titre posé sur l'image : clair dans les deux thèmes. */
 [data-theme='light'] .article-cover div strong{color:#fff}
+/* Vues et sentiment figurent déjà dans les étiquettes : sur l'image, ils
+   recouvraient le titre. */
+.article-cover .news-views,.article-cover .news-sentiment{display:none}
