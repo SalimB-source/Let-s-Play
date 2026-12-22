@@ -623,16 +623,4 @@
     font-size: 19px;
   }
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-card__effet-menu .rpg-card__effet-btn .rpg-activation-bolt { font-size: 19px; }
-
-  /* Le lanceur « Let's Talk » tient dans la colonne, sous « Fin du tour ». */
-  body:has(.rpg-battle--touch[data-scene="duel"]) .social-dock--sablier:not(.is-open) {
-    right: max(8px, env(safe-area-inset-right, 0px));
-    bottom: max(6px, env(safe-area-inset-bottom, 0px));
-    width: auto;
-  }
-  body:has(.rpg-battle--touch[data-scene="duel"]) .social-dock--sablier:not(.is-open) .social-launcher {
-    min-height: 40px;
-    padding: 0 12px;
-  }
-  body:has(.rpg-battle--touch[data-scene="duel"]) .social-dock--sablier:not(.is-open) .social-launcher-logo { height: 20px; }
 }
