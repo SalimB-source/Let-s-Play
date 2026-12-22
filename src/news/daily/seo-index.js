@@ -1503,5 +1503,37 @@ export const dailySeoEntries = {
     "type": "article",
     "published": "2026-12-21",
     "section": "Actualités tech"
+  },
+  "/news/stalker-2-mods-ps5-mise-a-jour-2-1-5": {
+    "title": "S.T.A.L.K.E.R. 2 LES MODS SUR PS5. — Let’s Play",
+    "description": "GSC Game World ouvre les mods officiels de S.T.A.L.K.E.R. 2: Heart of Chornobyl sur PS5 avec la mise à jour 2.1.5 : un navigateur intégré au menu, 20 Go réservés aux mods et des trophées désactivés pendant leur usage.",
+    "image": "https://blog.playstation.com/tachyon/2026/12/78d184699001815b48777c94788215223d777189.jpg",
+    "type": "article",
+    "published": "2026-12-22",
+    "section": "Actualités gaming"
+  },
+  "/news/xbox-bilan-2026-experience-console-21-decembre": {
+    "title": "XBOX SA CONSOLE EN 2026. — Let’s Play",
+    "description": "Dans un épisode de l’Official Xbox Podcast publié le 21 décembre, l’équipe Xbox Experiences revient sur les nouveautés de l’interface console en 2026 : groupes sur l’accueil, animations de démarrage, Gamertags plus longs et succès Mythiques.",
+    "image": "https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/Wire_EP292-5629a96b0958cfd06e0e.jpg",
+    "type": "article",
+    "published": "2026-12-22",
+    "section": "Actualités gaming"
+  },
+  "/news/cinema/one-piece-film-god-valley-6-aout-2027": {
+    "title": "ONE PIECE GOD VALLEY LE 6 AOÛT. — Let’s Play",
+    "description": "Toei annonce la sortie japonaise de One Piece Film God Valley le vendredi 6 août 2027 et dévoile un premier teaser et une affiche, révélés lors de la Jump Festa 2027 à Makuhari Messe.",
+    "image": "https://www.toei.co.jp/entertainment/news/detail/__icsFiles/afieldfile/2026/12/21/noren_OP_godvalley_noren_1.jpg",
+    "type": "article",
+    "published": "2026-12-22",
+    "section": "Actualités cinéma"
+  },
+  "/news/tech/windows-11-insider-build-28120-braille-21-decembre": {
+    "title": "WINDOWS 11 LE BRAILLE EN DIRECT. — Let’s Play",
+    "description": "Microsoft publie la dernière build Insider de l’année pour Windows 11 : les sous-titres en direct passent sur les plages braille, le Bluetooth LE Audio garde la stéréo avec le micro et la recherche calcule directement.",
+    "image": "https://winblogs.thesourcemediaassets.com/sites/44/2026/12/12b-windowssearch.png",
+    "type": "article",
+    "published": "2026-12-22",
+    "section": "Actualités tech"
   }
 };

@@ -4,6 +4,34 @@ Les sources et exports Instagram conservés sont regroupés dans
 `assets/social/instagram/`. Les rendus quotidiens restent dans `visuels/social/`
 (ignoré par Git). Voir le [guide de rangement](../../assets/README.md).
 
+## Édition du 22.12.2026 — quatre actus
+
+Scripts datés de la journée : `make_social_3_actus_1222.py` et
+`make_social_actu_slides_1222.py`, plus `make_bands_1222.py` qui dessine les
+quatre bandeaux sans texte des fonds sociaux (1600 × 900) :
+
+- `band-1222-stalker` — ciel d'Émission, treillis du radar, herbes de la Zone ;
+- `band-1222-xbox` — tuiles d'accueil, halo vert, badges en orbite ;
+- `band-1222-onepiece` — ciel bleu, nuages, île lointaine, voile rouge ;
+- `band-1222-windows` — vitres bleues, points braille, ondes sonores.
+
+Les visuels officiels (PlayStation Blog, Xbox Wire, Toei, blog Windows Insider)
+ne sont pas téléchargeables depuis l'atelier : les bandeaux sont des
+illustrations éditoriales originales, sans titre incrusté.
+
+Le récapitulatif produit `2026-12-22-quatre-actus-{fr,en,ar}.png` — S.T.A.L.K.E.R. 2
+mods PS5 · Xbox bilan 2026 · One Piece Film God Valley · Windows 11 build 28120.
+
+Les slides — `2026-12-22-slide-1-gaming`, `-2-gaming2`, `-3-cinema`,
+`-4-tech` — reprennent les faits de `src/news/daily/2026-12-22.js` et de ses
+traductions.
+
+```bash
+.venv-visuels/bin/python scripts/visuels/make_bands_1222.py
+.venv-visuels/bin/python scripts/visuels/make_social_3_actus_1222.py
+.venv-visuels/bin/python scripts/visuels/make_social_actu_slides_1222.py
+```
+
 ## Édition du 21.12.2026 — quatre actus
 
 Scripts datés de la journée : `make_social_3_actus_1221.py` et

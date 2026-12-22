@@ -1,0 +1,126 @@
+// Édition du mardi 22 décembre 2026. Chaque article distingue la date de
+// l'annonce officielle de la date de sortie : GSC Game World publie la mise à
+// jour 2.1.5 et les mods sur PS5 le 21 décembre, Xbox Wire publie le bilan 2026
+// de l'interface console le 21 décembre, Toei annonce le 21 décembre (après la
+// Jump Festa des 19 et 20) la sortie japonaise de One Piece Film God Valley le
+// 6 août 2027, et Microsoft publie la dernière build Insider de l'année le 21.
+export const editionDate = '22.12.2026';
+export const editionIsoDate = '2026-12-22';
+const art = (name) => `news/2026-12-22/${name}.svg`;
+
+export const dailyStories = {
+  'stalker-2-mods-ps5-mise-a-jour-2-1-5': {
+    date: editionDate, category: 'GAMING · S.T.A.L.K.E.R. 2', title: 'S.T.A.L.K.E.R. 2',
+    accent: 'LES MODS SUR PS5.', cover: 'STALKER 2 · MODS PS5',
+    dek: 'GSC Game World ouvre les mods officiels de S.T.A.L.K.E.R. 2: Heart of Chornobyl sur PS5 avec la mise à jour 2.1.5 : un navigateur intégré au menu, 20 Go réservés aux mods et des trophées désactivés pendant leur usage.',
+    lead: 'L’annonce est publiée le 21 décembre sur le PlayStation Blog, signée Mykyta Horodyvskyi, brand manager chez GSC Game World. La mise à jour 2.1.5, disponible le jour même, apporte le support officiel des mods à la version PS5 du jeu.',
+    intro: 'Jusqu’ici, les mods de S.T.A.L.K.E.R. 2 restaient réservés au PC. Le studio ukrainien les fait passer sur console sans outil externe : tout se fait depuis le jeu, avec une sélection de créations de la communauté déjà disponibles au lancement.',
+    h2: 'UN NAVIGATEUR DANS LE MENU PRINCIPAL',
+    p1: 'Le Mod Browser s’ouvre depuis le menu principal : on choisit un mod, on appuie sur Télécharger, et il est installé. Pour faire de la place, la mise à jour porte l’espace réservé aux données de mods à 20 Go, ce qui augmente la taille du jeu sur chaque PS5, que l’on utilise des mods ou non.',
+    p2: 'GSC Game World demande de lire la description de chaque mod avant de l’installer : certains modifient les mêmes parties du jeu et peuvent ne pas fonctionner ensemble, d’autres peuvent peser sur les performances. Utiliser des mods désactive aussi les trophées. Le studio annonce d’autres mods à venir.',
+    quote: 'Today, we’re launching official mod support for S.T.A.L.K.E.R. 2: Heart of Chornobyl on PS5.', quoteBy: 'MYKYTA HORODYVSKYI, GSC GAME WORLD, PLAYSTATION BLOG, 21 DÉCEMBRE 2026',
+    h2b: 'DES MODS DE LA COMMUNAUTÉ, ET LE ZONE KIT EN 2027',
+    p3: 'Parmi les mods cités : Better Ballistics Redux pour un tir plus rude, Living Zone qui fait sortir les pires mutants la nuit, Dynamic Weather Overhaul et ses quatorze types de météo, Emission Warning System qui déclenche des sirènes avant une Émission, Enhanced Combat VFX, MoreSideQuestOptions ou NoFallDamage. La 2.1.5 ouvre aussi davantage de données du jeu aux moddeurs.',
+    p4: 'La prochaine grande mise à jour du Zone Kit, prévue début 2027, donnera aux moddeurs l’outil de débogage interne du studio dans les sessions « Play In Editor ». GSC Game World étudie aussi des moyens de simplifier le portage des mods vers les consoles, sans calendrier précis. La première extension scénarisée, Cost of Hope, est sortie en août.',
+    take: 'À RETENIR', takeText: 'Depuis le 21 décembre 2026, la mise à jour 2.1.5 de S.T.A.L.K.E.R. 2: Heart of Chornobyl permet d’installer des mods officiels sur PS5 via un navigateur intégré au menu principal. L’espace des mods passe à 20 Go sur chaque console, les trophées sont désactivés quand un mod est actif et certains mods peuvent entrer en conflit. Le Zone Kit évolue début 2027.',
+    sourceName: 'GSC GAME WORLD', source: 'Source officielle : GSC GAME WORLD, Mykyta Horodyvskyi, « S.T.A.L.K.E.R. 2 mods arrive on PS5, ready to install today », PlayStation Blog, publié le 21 décembre 2026 ; fonctionnement, espace réservé, mods cités et calendrier du Zone Kit consultés le 22 décembre.',
+    sourceUrl: 'https://blog.playstation.com/2026/12/21/s-t-a-l-k-e-r-2-mods-arrive-on-ps5-ready-to-install-today/', sourceDate: '2026-12-21', sourceDetail: 'Lire l’annonce sur le PlayStation Blog',
+    image: 'https://blog.playstation.com/tachyon/2026/12/78d184699001815b48777c94788215223d777189.jpg',
+    thumbnail: 'https://blog.playstation.com/tachyon/2026/12/78d184699001815b48777c94788215223d777189.jpg',
+    fallbackImage: art('gaming-stalker-2-mods'), imageAlt: 'Visuel officiel de l’annonce des mods de S.T.A.L.K.E.R. 2 sur PS5, publié sur le PlayStation Blog.',
+    imageCredit: 'VISUEL OFFICIEL · GSC GAME WORLD',
+    credit: 'Visuel repris de l’annonce officielle de GSC Game World sur le PlayStation Blog. La vidéo présentée dans le billet est réalisée par un membre de la communauté : elle n’est pas intégrée comme vidéo officielle.',
+    readTime: '3 MIN DE LECTURE', sentiment: 'positive',
+    keywords: 'STALKER 2 S.T.A.L.K.E.R. 2 HEART OF CHORNOBYL MODS PS5 MISE À JOUR 2.1.5 MOD BROWSER GSC GAME WORLD ZONE KIT 21 DÉCEMBRE 2026',
+  },
+  'xbox-bilan-2026-experience-console-21-decembre': {
+    date: editionDate, category: 'GAMING · XBOX', title: 'XBOX',
+    accent: 'SA CONSOLE EN 2026.', cover: 'XBOX · BILAN CONSOLE 2026',
+    dek: 'Dans un épisode de l’Official Xbox Podcast publié le 21 décembre, l’équipe Xbox Experiences revient sur les nouveautés de l’interface console en 2026 : groupes sur l’accueil, animations de démarrage, Gamertags plus longs et succès Mythiques.',
+    lead: 'L’épisode « 2026 Xbox Console Experience Wrap Up » est publié sur Xbox Wire le 21 décembre. Animé par Josh Stein, il reçoit Jason Beaumont, de l’équipe Xbox Experiences, pour un tour d’horizon d’un quart d’heure des fonctions livrées cette année.',
+    intro: 'Il s’agit d’un bilan, pas d’une annonce : aucune nouvelle fonction n’est dévoilée, et l’équipe dit préparer ses plans de janvier et février. L’épisode permet surtout de rassembler ce qui a changé sur Xbox Series X|S en 2026, l’année des 25 ans de la marque.',
+    h2: 'PERSONNALISATION ET ACCUEIL',
+    p1: 'Côté accueil, 2026 a apporté les groupes affichés sur l’écran principal, la possibilité de retirer des jeux de la liste des titres récents et un mode d’arrière-plan dynamique. Les joueurs peuvent aussi choisir des animations de démarrage personnalisées, dont celle de la première Xbox, restaurée pour l’occasion.',
+    p2: 'L’équipe cite aussi des Gamertags plus longs, des réglages de Quick Resume par jeu et la possibilité de lancer la version cloud d’un jeu pendant son téléchargement ou sa mise à jour. Le programme Disc-to-Digital, qui relie des jeux physiques à leur version numérique, fait partie des projets mis en avant.',
+    quote: 'Players told us they wanted more ways to make their XBOX their own.', quoteBy: 'JOSH STEIN, OFFICIAL XBOX PODCAST, « 2026 XBOX CONSOLE EXPERIENCE WRAP UP », XBOX WIRE, 21 DÉCEMBRE 2026',
+    h2b: 'SUCCÈS MYTHIQUES ET BADGES',
+    p3: 'Les succès occupent une large part de l’épisode : succès Mythiques, badges de paliers pour le Gamerscore et les Mythiques, badges de profil plus riches et suivi des succès revu. Jason Beaumont rappelle que les succès sont au cœur de la Xbox depuis ses débuts. L’équipe dit viser une petite nouveauté toutes les une à deux semaines.',
+    p4: 'L’équipe souligne le rôle des retours des membres du programme Xbox Insider dans ces choix. Pour 2027, l’épisode ne donne ni date ni fonction précise : seulement les mêmes axes, personnalisation, expression de soi, succès et social. Les annonces suivantes passeront par Xbox Wire.',
+    take: 'À RETENIR', takeText: 'Xbox publie le 21 décembre 2026 un épisode de l’Official Xbox Podcast qui fait le bilan de l’interface console en 2026 : groupes sur l’accueil, animations de démarrage personnalisées, Gamertags plus longs, Quick Resume par jeu, cloud pendant le téléchargement, succès Mythiques et badges. Aucune nouvelle fonction ni date n’est annoncée pour 2027.',
+    sourceName: 'XBOX WIRE', source: 'Source officielle : XBOX WIRE, « 2026 XBOX Console Experience Wrap Up | Official XBOX Podcast », publié le 21 décembre 2026 ; fonctions citées, intervenants et perspectives consultés le 22 décembre.',
+    sourceUrl: 'https://news.xbox.com/en-us/2026/12/21/2026-xbox-console-experience-wrap-up-official-xbox-podcast/', sourceDate: '2026-12-21', sourceDetail: 'Lire la page officielle sur Xbox Wire',
+    image: 'https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/Wire_EP292-5629a96b0958cfd06e0e.jpg',
+    thumbnail: 'https://xboxwire.thesourcemediaassets.com/sites/2/2026/12/Wire_EP292-5629a96b0958cfd06e0e.jpg',
+    fallbackImage: art('gaming-xbox-bilan-2026'), imageAlt: 'Visuel officiel de l’épisode de l’Official Xbox Podcast consacré au bilan 2026 de l’interface console.',
+    imageCredit: 'VISUEL OFFICIEL · XBOX',
+    credit: 'Visuel repris de la page officielle Xbox Wire du 21 décembre 2026. L’épisode est à écouter sur Xbox Wire ; aucun lecteur vidéo n’est intégré ici.',
+    readTime: '3 MIN DE LECTURE', sentiment: 'positive',
+    keywords: 'XBOX BILAN 2026 INTERFACE CONSOLE OFFICIAL XBOX PODCAST SUCCÈS MYTHIQUES GAMERTAG QUICK RESUME ANIMATION DÉMARRAGE 21 DÉCEMBRE 2026',
+  },
+  'cinema/one-piece-film-god-valley-6-aout-2027': {
+    date: editionDate, category: 'CINÉMA · TOEI', title: 'ONE PIECE',
+    accent: 'GOD VALLEY LE 6 AOÛT.', cover: 'ONE PIECE · GOD VALLEY',
+    dek: 'Toei annonce la sortie japonaise de One Piece Film God Valley le vendredi 6 août 2027 et dévoile un premier teaser et une affiche, révélés lors de la Jump Festa 2027 à Makuhari Messe.',
+    lead: 'La date a été annoncée sur la grande scène de clôture de la Jump Festa 2027, organisée les 19 et 20 décembre à Makuhari Messe, près de Tokyo. Toei la confirme le 21 décembre, après la publication du teaser et de l’affiche sur le site officiel du film le 20.',
+    intro: 'Le film était déjà annoncé pour l’été 2027, en même temps qu’un autre film prévu en 2029. Eiichiro Oda, auteur du manga, est crédité comme créateur de l’œuvre originale et producteur général. Aucune date de sortie hors du Japon n’est communiquée.',
+    h2: 'L’INCIDENT EFFACÉ DE L’HISTOIRE',
+    p1: 'Le film porte sur l’incident de God Valley, un épisode effacé de l’histoire dans l’univers de One Piece. Le teaser s’ouvre sur le crédit d’Oda, montre en rafale les visages de Roger, Garp et Rocks, puis se termine sur des croquis dessinés par l’auteur pour le film. Une réplique y répond à un destin de roi : « Le roi du monde ? Ça ne m’intéresse pas. »',
+    p2: 'L’affiche montre un jeune homme au chapeau de paille, vêtu de rouge, dans le vent, sous un ciel bleu, avec l’accroche « On y va, hein, les gars ? ». Dans une lettre lue avant le teaser, Oda précise que le film montre « les grandes lignes » de l’incident, pas l’intégralité de ce qui s’est passé ce jour-là.',
+    quote: 'Voici, dans ses grandes lignes, l’incident méconnu de God Valley.', quoteBy: 'EIICHIRO ODA, LETTRE LUE À LA JUMP FESTA 2027, CITÉE PAR TOEI LE 21 DÉCEMBRE 2026 (TRADUCTION LET’S PLAY)',
+    h2b: 'TRENTE ANS DE MANGA, QUINZE JOURS AVANT',
+    p3: 'Toei rappelle que le manga fêtera les 30 ans de sa publication le jeudi 22 juillet 2027, quinze jours avant la sortie du film. God Valley prend la suite de la série des « ONE PIECE FILM », dont le dernier épisode, Film Red, est sorti en 2022. Le casting, le thème musical et les salles ne sont pas encore annoncés.',
+    p4: 'Le teaser est intégré au site officiel du film et à la page de Toei ; nous n’avons pas pu vérifier la chaîne YouTube qui l’héberge, il n’est donc pas intégré ici. Les dates internationales dépendront des distributeurs de chaque pays : seule la sortie japonaise du 6 août 2027 est confirmée à ce jour.',
+    take: 'À RETENIR', takeText: 'One Piece Film God Valley sort au Japon le vendredi 6 août 2027, annonce Toei après la Jump Festa 2027 des 19 et 20 décembre. Le teaser montre Roger, Garp et Rocks et se termine sur des croquis d’Eiichiro Oda, producteur général du film. Le film raconte l’incident de God Valley ; aucune date internationale n’est annoncée.',
+    sourceName: 'TOEI', source: 'Source officielle : TOEI, « 映画最新作『ONE PIECE FILM GOD VALLEY』 2027年8月6日（金）公開決定!! », publié le 21 décembre 2026, et site officiel du film, « ティザービジュアル＆特報映像解禁！ », publié le 20 décembre ; date, teaser et lettre d’Eiichiro Oda consultés le 22 décembre.',
+    sourceUrl: 'https://www.toei.co.jp/entertainment/news/detail/1251157_3483.html', sourceDate: '2026-12-21', sourceDetail: 'Lire l’annonce officielle de Toei',
+    image: 'https://www.toei.co.jp/entertainment/news/detail/__icsFiles/afieldfile/2026/12/21/noren_OP_godvalley_noren_1.jpg',
+    thumbnail: 'https://www.toei.co.jp/entertainment/news/detail/__icsFiles/afieldfile/2026/12/21/noren_OP_godvalley_noren_1.jpg',
+    fallbackImage: art('cinema-one-piece-god-valley'), imageAlt: 'Visuel officiel de One Piece Film God Valley publié par Toei pour l’annonce de la date de sortie.',
+    imageCredit: 'VISUEL OFFICIEL · ©EIICHIRO ODA/2027「ワンピース」製作委員会',
+    credit: 'Visuel repris de l’annonce officielle de Toei du 21 décembre 2026. ©Eiichiro Oda/2027 « One Piece » Production Committee. Aucune vidéo n’est intégrée.',
+    readTime: '3 MIN DE LECTURE', sentiment: 'positive',
+    keywords: 'ONE PIECE FILM GOD VALLEY TOEI EIICHIRO ODA 6 AOÛT 2027 TEASER JUMP FESTA 2027 ROGER GARP ROCKS ANIME CINÉMA',
+  },
+  'tech/windows-11-insider-build-28120-braille-21-decembre': {
+    date: editionDate, category: 'TECH · MICROSOFT', title: 'WINDOWS 11',
+    accent: 'LE BRAILLE EN DIRECT.', cover: 'WINDOWS 11 · BUILD 28120',
+    dek: 'Microsoft publie la dernière build Insider de l’année pour Windows 11 : les sous-titres en direct passent sur les plages braille, le Bluetooth LE Audio garde la stéréo avec le micro et la recherche calcule directement.',
+    lead: 'La build 28120.3816 est publiée le 21 décembre sur le blog Windows Insider pour le canal Experimental (26H1). Microsoft précise que c’est la dernière préversion de 2026 : l’équipe Insider fait une pause pendant les fêtes, sans date de reprise.',
+    intro: 'Elle complète les builds publiées la semaine précédente pour les canaux Beta, Beta (26H1), Experimental et Experimental (Future Platforms). Les nouveautés restent des fonctions en test : elles peuvent évoluer ou ne jamais arriver dans la version publique de Windows 11.',
+    h2: 'DES SOUS-TITRES SOUS LES DOIGTS',
+    p1: 'Les sous-titres en direct de Windows peuvent désormais être lus sur une plage braille, par l’intermédiaire du Narrateur. Microsoft vise les personnes sourdaveugles, pour suivre réunions, cours et conversations de façon plus autonome : on avance à son rythme, on relit les lignes précédentes et une commande bascule la sortie braille entre le Narrateur et les sous-titres.',
+    p2: 'Côté audio, les appareils Bluetooth LE Audio peuvent jouer en stéréo pleine bande tout en utilisant leur micro. Jusqu’ici, activer le micro dégradait souvent le son. Microsoft cite le chat vocal en jeu, les appels, la saisie vocale et la conversation vocale dans Copilot Chat. Le billet ne détaille pas la liste des appareils compatibles.',
+    quote: 'Bluetooth LE Audio devices can now play at full-range stereo fidelity while also using the device’s microphone.', quoteBy: 'MICROSOFT, BLOG WINDOWS INSIDER, BUILD 28120.3816, 21 DÉCEMBRE 2026',
+    h2b: 'LA RECHERCHE QUI CALCULE',
+    p3: 'La nouvelle recherche Windows gagne des calculs et des conversions d’unités affichés directement dans les résultats. Elle propose aussi de nouvelles actions : ouvrir le Terminal ou l’invite de commandes en administrateur, se connecter à un VPN ou changer la position de la barre des tâches. Une capture du billet montre une conversion et un calcul côte à côte.',
+    p4: 'Le billet, signé Stephen Lines pour l’équipe du programme Windows Insider, ne donne ni exigences matérielles, ni langues, ni calendrier de déploiement grand public. Les testeurs inscrits au canal Experimental (26H1) reçoivent la build via Windows Update ; les autres devront attendre 2027 pour voir ces fonctions arriver, si elles sont retenues.',
+    take: 'À RETENIR', takeText: 'Microsoft publie le 21 décembre 2026 la build 28120.3816 de Windows 11 pour le canal Insider Experimental (26H1), la dernière de l’année. Elle apporte les sous-titres en direct sur plage braille via le Narrateur, la stéréo pleine bande avec micro en Bluetooth LE Audio et des calculs et actions dans la recherche. Aucune date de sortie publique n’est donnée.',
+    sourceName: 'MICROSOFT', source: 'Source officielle : MICROSOFT, Stephen Lines, « Announcing Experimental (26H1) build for 21 December 2026 », blog Windows Insider, publié le 21 décembre 2026 ; nouveautés, canaux et pause des fêtes consultés le 22 décembre.',
+    sourceUrl: 'https://blogs.windows.com/windows-insider/2026/12/21/announcing-experimental-26h1-build-for-21-december-2026/', sourceDate: '2026-12-21', sourceDetail: 'Lire le billet officiel Windows Insider',
+    image: 'https://winblogs.thesourcemediaassets.com/sites/44/2026/12/12b-windowssearch.png',
+    thumbnail: 'https://winblogs.thesourcemediaassets.com/sites/44/2026/12/12b-windowssearch.png',
+    fallbackImage: art('tech-windows-insider-braille'), imageAlt: 'Capture officielle de la nouvelle recherche Windows avec une action VPN, une conversion d’unités et un calcul affichés directement.',
+    imageCredit: 'CAPTURE OFFICIELLE · MICROSOFT',
+    credit: 'Capture reprise du billet officiel Windows Insider du 21 décembre 2026. Aucune vidéo officielle n’est intégrée.',
+    readTime: '3 MIN DE LECTURE', sentiment: 'positive',
+    keywords: 'WINDOWS 11 INSIDER BUILD 28120.3816 EXPERIMENTAL 26H1 SOUS-TITRES BRAILLE NARRATEUR BLUETOOTH LE AUDIO RECHERCHE WINDOWS MICROSOFT 21 DÉCEMBRE 2026',
+  },
+};
+
+export const dailyNewsListing = Object.entries(dailyStories).map(([key, story]) => ({
+  to: `/news/${key}`, image: story.thumbnail, poster: story.thumbnail,
+  fallbackImage: story.fallbackImage, alt: story.imageAlt,
+  imageCredit: story.imageCredit, badge: story.category,
+  kicker: `${story.date} · ${story.sourceName}`,
+  title: `${story.title} ${story.accent}`, excerpt: story.dek,
+  read: 'LIRE L’ARTICLE', sentiment: story.sentiment, keywords: story.keywords,
+}));
+export const gamingNews = dailyNewsListing.filter((story) =>
+  !story.to.startsWith('/news/cinema/') && !story.to.startsWith('/news/tech/'));
+export const dailySeoEntries = Object.fromEntries(Object.entries(dailyStories).map(([key, story]) => [
+  `/news/${key}`, {
+    title: `${story.title} ${story.accent} — Let’s Play`, description: story.dek,
+    image: story.thumbnail, type: 'article', published: editionIsoDate,
+    section: key.startsWith('cinema/') ? 'Actualités cinéma' : key.startsWith('tech/') ? 'Actualités tech' : 'Actualités gaming',
+  },
+]));

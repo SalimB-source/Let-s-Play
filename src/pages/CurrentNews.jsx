@@ -1,3 +1,4 @@
+import { dailyStories as stories20261222 } from '../news/daily/2026-12-22';
 import { dailyStories as stories20261221 } from '../news/daily/2026-12-21';
 import { dailyStories as stories20261220 } from '../news/daily/2026-12-20';
 import { dailyStories as stories20261217 } from '../news/daily/2026-12-17';
@@ -82,6 +83,7 @@ import { getArticleTrailerEntry } from '../articleTrailers';
 const imageUrl = (image) => (/^https?:\/\//i.test(image) ? image : `${base}${image}`);
 
 const stories = {
+  ...stories20261222,
   ...stories20261221,
   ...stories20261220,
   ...stories20261217,

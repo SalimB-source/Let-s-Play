@@ -331,3 +331,22 @@ band-1221-anthropic.jpg
     Illustration éditoriale Let's Play (courbe de graphe verrouillée, jetons
     de données), sans visuel fourni par Anthropic pour l'annonce du
     18.12.2026. © Let's Play.
+
+# --------------------------------------------------------------------------
+# Édition du 22.12.2026
+# --------------------------------------------------------------------------
+band-1222-stalker.jpg
+    Illustration éditoriale Let's Play (ciel d'Émission, treillis de radar,
+    herbes), sans visuel de GSC Game World. © Let's Play.
+
+band-1222-xbox.jpg
+    Illustration éditoriale Let's Play (tuiles d'accueil, halo vert, badges),
+    sans visuel de Xbox. © Let's Play.
+
+band-1222-onepiece.jpg
+    Illustration éditoriale Let's Play (ciel, nuages, île, voile rouge), sans
+    visuel de Toei ni personnage du film. © Let's Play.
+
+band-1222-windows.jpg
+    Illustration éditoriale Let's Play (vitres bleues, points braille, ondes),
+    sans visuel de Microsoft. © Let's Play.

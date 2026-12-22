@@ -205,6 +205,12 @@ function App() {
                 l'édition du jour reçoivent leur route explicite. L'actu cinéma
                 est servie par /news/cinema/:slug (clé « cinema/tantara-… »)
                 et l'actu tech par /news/tech/:slug (clé « tech/gpt-6-3-… »). */}
+            {/* Actus gaming du 22.12.2026 : les deux clés sans préfixe de
+                l'édition du jour reçoivent leur route explicite. L'actu cinéma
+                est servie par /news/cinema/:slug (clé « cinema/one-piece-… »)
+                et l'actu tech par /news/tech/:slug (clé « tech/windows-11-… »). */}
+            <Route path="/news/stalker-2-mods-ps5-mise-a-jour-2-1-5" element={<CurrentNews slug="stalker-2-mods-ps5-mise-a-jour-2-1-5" />} />
+            <Route path="/news/xbox-bilan-2026-experience-console-21-decembre" element={<CurrentNews slug="xbox-bilan-2026-experience-console-21-decembre" />} />
             {/* Actus gaming du 21.12.2026 : les deux clés sans préfixe de
                 l'édition du jour reçoivent leur route explicite. L'actu cinéma
                 est servie par /news/cinema/:slug (clé « cinema/untold-… »)

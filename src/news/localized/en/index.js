@@ -51,6 +51,14 @@ export const listings = {
     "category": "CINEMA & SERIES · NETFLIX",
     "readTime": "2 MIN READ"
   },
+  "/news/cinema/dune-part-three-sortie-internationale-16-decembre": {
+    "title": "DUNE: PART THREE",
+    "accent": "INTERNATIONAL RELEASE",
+    "dek": "Dune: Part Three begins its international release on 16 December, ahead of its North American launch announced for the 18th. Denis Villeneuve’s new adaptation closes his trilogy and is set nearly twenty years after Paul Atreides seized power.",
+    "imageAlt": "Visual supplied for the Dune: Part Three article.",
+    "category": "CINEMA · WARNER BROS.",
+    "readTime": "3 MIN READ"
+  },
   "/news/cinema/gentle-monster-netflix-18-novembre": {
     "title": "GENTLE MONSTER",
     "accent": "TRUST BEGINS TO CRACK.",
@@ -65,6 +73,14 @@ export const listings = {
     "dek": "Gift, Kim Woo-bin’s Korean series, reaches Netflix on 5 December: twelve episodes of a baseball drama in which a coach reads players’ talent like grade marks, at a high school ranked last in the country.",
     "imageAlt": "Official Gift visual: Kim Woo-bin, cap and sunglasses on his head, in a blue and white DC sports jacket, in a stadium. © Netflix / tvN.",
     "category": "CINEMA & SERIES · NETFLIX",
+    "readTime": "3 MIN READ"
+  },
+  "/news/cinema/give-me-some-sugah-sortie-netflix-16-decembre": {
+    "title": "GIVE ME SOME SUGAH",
+    "accent": "ON NETFLIX",
+    "dek": "Give Me Some Sugah, Tasha Smith’s new film starring Taraji P. Henson, is available on Netflix from 16 December. Inspired by a true story, it follows a Chicago bakery owner who discovers something capable of turning her life upside down.",
+    "imageAlt": "Thumbnail of the official Netflix trailer for Give Me Some Sugah, published by the streamer.",
+    "category": "CINEMA · NETFLIX",
     "readTime": "3 MIN READ"
   },
   "/news/cinema/godzilla-minus-zero-sortie-france-4-novembre-2026": {
@@ -153,6 +169,14 @@ export const listings = {
     "dek": "Netflix lists On Behalf of My Son for 20 November in its weekly calendar. The film follows Vicentina as she seeks victims’ families after a bus crash caused by her son.",
     "imageAlt": "Official On Behalf of My Son visual in Netflix Tudum’s 20 November 2026 calendar. © Netflix / rights holders.",
     "category": "CINEMA · NETFLIX",
+    "readTime": "3 MIN READ"
+  },
+  "/news/cinema/one-piece-film-god-valley-6-aout-2027": {
+    "title": "ONE PIECE",
+    "accent": "GOD VALLEY IN AUG. 2027.",
+    "dek": "Toei announces the Japanese release of One Piece Film God Valley on Friday 6 August 2027 and unveils a first teaser and poster, revealed at Jump Festa 2027 at Makuhari Messe.",
+    "imageAlt": "Official One Piece Film God Valley visual published by Toei for the release date announcement.",
+    "category": "CINEMA · TOEI",
     "readTime": "3 MIN READ"
   },
   "/news/cinema/only-murders-in-london-saison-6-8-decembre": {
@@ -265,6 +289,14 @@ export const listings = {
     "dek": "Trinity, Jed Mercurio’s series with Richard Madden and Gugu Mbatha-Raw, releases its seven episodes on Netflix on 1 December. The creator of Bodyguard delivers a nuclear thriller between a submarine and the Pentagon.",
     "imageAlt": "Official Trinity poster: Gugu Mbatha-Raw and Richard Madden above a submarine, with the line “only on Netflix, December 1”. © Netflix / 20th Television.",
     "category": "FILM & TV · NETFLIX",
+    "readTime": "3 MIN READ"
+  },
+  "/news/cinema/unaccustomed-earth-netflix-disponible-17-decembre": {
+    "title": "UNACCUSTOMED EARTH",
+    "accent": "SECRETS IN CAMBRIDGE.",
+    "dek": "The series inspired by Jhumpa Lahiri is available on Netflix from 17 December. Freida Pinto and Siddharth star together in this eight-episode family drama.",
+    "imageAlt": "Netflix press visual showing two women on a veranda for the series Unaccustomed Earth.",
+    "category": "CINEMA · NETFLIX",
     "readTime": "3 MIN READ"
   },
   "/news/cinema/untold-one-giant-upset-netflix-21-decembre": {
@@ -483,6 +515,14 @@ export const listings = {
     "category": "GAMING · HALO",
     "readTime": "3 MIN READ"
   },
+  "/news/haul-yeah-sortie-16-decembre": {
+    "title": "HAUL YEAH!",
+    "accent": "THE TRUCK HITS THE ROAD",
+    "dek": "The delivery game Haul Yeah! launches on 16 December on PC and PlayStation 5, with an Xbox Series version also dated for today. The idea: load a truck, strap down the clutter and try to deliver without tipping everything over.",
+    "imageAlt": "Thumbnail of the official Haul Yeah! trailer, published by its developer Moonjump.",
+    "category": "GAMING · MOONJUMP",
+    "readTime": "3 MIN READ"
+  },
   "/news/lightyear-frontier-1-0-4-novembre-2026": {
     "title": "LIGHTYEAR FRONTIER",
     "accent": "HITS 1.0.",
@@ -521,6 +561,14 @@ export const listings = {
     "dek": "Monster Hunter Wilds launches this 4 December on Nintendo Switch 2 at $39.99, with the base game, the update content and crossplay. A 36.4 GB game-key card, and no save transfer announced.",
     "imageAlt": "Official Monster Hunter Wilds visual for Nintendo Switch 2: several monsters around the game logo, with the words “December 4, 2026”. © CAPCOM.",
     "category": "GAMING · CAPCOM",
+    "readTime": "3 MIN READ"
+  },
+  "/news/nioh-3-bloody-insurrection-sortie-17-decembre": {
+    "title": "NIOH 3",
+    "accent": "SHIMABARA RISES UP.",
+    "dek": "Bloody Insurrection, the second expansion for Nioh 3, is out on 17 December on PS5 and PC. Team Ninja takes Takechiyo into the heart of the Shimabara rebellion.",
+    "imageAlt": "Thumbnail of the official Nioh 3: Bloody Insurrection trailer, published by KOEI TECMO America.",
+    "category": "GAMING · TEAM NINJA",
     "readTime": "3 MIN READ"
   },
   "/news/palworld-epic-games-store-v1-1-15-decembre": {
@@ -634,6 +682,22 @@ export const listings = {
     "imageAlt": "Official Stage Tour visual: the game logo, white and yellow letters, stands out in front of a concert stage with a giant screen, above a five-colour note track. © RedOctane Games.",
     "category": "GAMING · REDOCTANE",
     "readTime": "4 MIN READ"
+  },
+  "/news/stalker-2-mods-ps5-mise-a-jour-2-1-5": {
+    "title": "S.T.A.L.K.E.R. 2",
+    "accent": "MODS ON PS5.",
+    "dek": "GSC Game World opens official mods for S.T.A.L.K.E.R. 2: Heart of Chornobyl on PS5 with update 2.1.5: a browser built into the menu, 20 GB reserved for mods and trophies disabled while they are in use.",
+    "imageAlt": "Official visual from the S.T.A.L.K.E.R. 2 mods on PS5 announcement, published on the PlayStation Blog.",
+    "category": "GAMING · S.T.A.L.K.E.R. 2",
+    "readTime": "3 MIN READ"
+  },
+  "/news/steam-soldes-hiver-2026-awards-vote": {
+    "title": "STEAM",
+    "accent": "THE SALE OPENS.",
+    "dek": "The Steam Winter Sale starts on 17 December at 7 p.m. Algiers time. Valve is also opening the final vote of the Steam Awards 2026, until 2 January.",
+    "imageAlt": "Visual from the official Steam News announcement about the end-of-year events.",
+    "category": "GAMING · STEAM",
+    "readTime": "2 MIN READ"
   },
   "/news/subnautica-2-leap-forward-showcase-28-novembre": {
     "title": "SUBNAUTICA 2",
@@ -787,6 +851,14 @@ export const listings = {
     "category": "TECH · META",
     "readTime": "3 MIN READ"
   },
+  "/news/tech/meta-muse-video-2-audio-synchronise": {
+    "title": "MUSE VIDEO 2",
+    "accent": "SYNCHRONISED AUDIO.",
+    "dek": "Meta announces generated clips of up to 30 seconds, with synchronised audio and multi-scene editing. Muse Video 2 and Muse Image 2 are starting to roll out across several apps.",
+    "imageAlt": "Meta Newsroom visual for the Muse Image 2 and Muse Video 2 announcement.",
+    "category": "TECH · AI",
+    "readTime": "3 MIN READ"
+  },
   "/news/tech/neuralink-link-essai-pivotal-fda": {
     "title": "NEURALINK",
     "accent": "TRIAL CLEARED.",
@@ -843,6 +915,14 @@ export const listings = {
     "category": "TECH · META",
     "readTime": "4 MIN READ"
   },
+  "/news/tech/windows-11-insider-build-28120-braille-21-decembre": {
+    "title": "WINDOWS 11",
+    "accent": "LIVE CAPTIONS IN BRAILLE.",
+    "dek": "Microsoft releases the year’s last Insider build for Windows 11: live captions come to Braille displays, Bluetooth LE Audio keeps stereo with the microphone on and search calculates directly.",
+    "imageAlt": "Official screenshot of the new Windows Search showing a VPN action, a unit conversion and a calculation directly.",
+    "category": "TECH · MICROSOFT",
+    "readTime": "3 MIN READ"
+  },
   "/news/tech/xbox-playback-historique-compte-pays": {
     "title": "XBOX PLAYBACK",
     "accent": "YOUR HISTORY IN NUMBERS.",
@@ -897,6 +977,22 @@ export const listings = {
     "dek": "Kuro Games releases version 4.0 “Homebound, Into Twilight, Scars and All” on 22 December: the new Sierra Buffalo region, two Resonators, a free Strider Mechsuit and the first “Chapter of the Year”.",
     "imageAlt": "Official Wuthering Waves visual for version 4.0.",
     "category": "GAMING · WUTHERING WAVES",
+    "readTime": "3 MIN READ"
+  },
+  "/news/xbox-bilan-2026-experience-console-21-decembre": {
+    "title": "XBOX",
+    "accent": "THE 2026 CONSOLE RECAP.",
+    "dek": "In an Official Xbox Podcast episode published on 21 December, the Xbox Experiences team looks back at the console interface’s new features in 2026: groups on Home, boot animations, longer Gamertags and Mythic Achievements.",
+    "imageAlt": "Official visual of the Official Xbox Podcast episode dedicated to the 2026 console interface recap.",
+    "category": "GAMING · XBOX",
+    "readTime": "3 MIN READ"
+  },
+  "/news/xbox-sorties-16-decembre-dancin-divas-roll-in-paradise": {
+    "title": "XBOX",
+    "accent": "TWO GAMES TO DISCOVER",
+    "dek": "Dancin’ Divas and Roll in Paradise arrive on Xbox on 16 December. The first revisits the arcade beat ’em up in pixel art; the second tells of the meeting between a boy and a stranded alien.",
+    "imageAlt": "Stylised controller surrounded by colourful pixels, an illustration of two of today’s Xbox releases.",
+    "category": "GAMING · XBOX",
     "readTime": "3 MIN READ"
   },
   "/news/xbox-sorties-21-25-decembre-neuf-jeux": {

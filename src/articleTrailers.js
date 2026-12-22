@@ -119,6 +119,36 @@ export function trailerWatchUrl(id, playlistId) {
 }
 
 export const articleTrailers = {
+  // ---- Édition du 22 décembre 2026 -----------------------------------------
+  // Aucun des quatre sujets n'a de vidéo officielle vérifiée sur une chaîne
+  // YouTube officielle à la date de publication : la vidéo du billet GSC est
+  // une vitrine réalisée par la communauté, la chaîne du lien de l'épisode
+  // Xbox et celle du teaser de God Valley n'ont pas pu être contrôlées, et
+  // Microsoft publie un billet écrit. L'absence est dite, sans lecteur inventé.
+  "stalker-2-mods-ps5-mise-a-jour-2-1-5": {
+    label: "S.T.A.L.K.E.R. 2 · MODS PS5",
+    meta: "GSC GAME WORLD · PLAYSTATION BLOG",
+    pending: "GSC Game World a annoncé les mods sur PS5 le 21 décembre sur le PlayStation Blog. La vidéo présentée dans le billet est une vitrine réalisée par la communauté, pas une bande-annonce officielle : aucun lecteur n’est intégré.",
+    credit: "Visuel officiel de l’annonce du PlayStation Blog. Aucun lecteur vidéo n’est intégré faute de vidéo officielle vérifiée.",
+  },
+  "xbox-bilan-2026-experience-console-21-decembre": {
+    label: "XBOX · BILAN CONSOLE 2026",
+    meta: "XBOX WIRE · OFFICIAL XBOX PODCAST",
+    pending: "Xbox Wire a publié l’épisode de l’Official Xbox Podcast le 21 décembre. La chaîne qui héberge la vidéo liée n’a pas pu être vérifiée : aucun lecteur n’est intégré, l’épisode se regarde depuis Xbox Wire.",
+    credit: "Visuel officiel de Xbox Wire. Aucun lecteur vidéo n’est intégré ici.",
+  },
+  "cinema/one-piece-film-god-valley-6-aout-2027": {
+    label: "ONE PIECE · GOD VALLEY",
+    meta: "TOEI · ANNONCE DU 21 DÉCEMBRE",
+    pending: "Toei et le site officiel du film ont publié le teaser de God Valley les 20 et 21 décembre. La chaîne YouTube qui l’héberge n’a pas pu être vérifiée : aucun lecteur n’est intégré, le teaser se regarde sur le site officiel.",
+    credit: "Visuel officiel de l’annonce de Toei. ©Eiichiro Oda/2027 « One Piece » Production Committee. Aucun lecteur vidéo n’est intégré.",
+  },
+  "tech/windows-11-insider-build-28120-braille-21-decembre": {
+    label: "WINDOWS 11 · BUILD 28120",
+    meta: "MICROSOFT · WINDOWS INSIDER",
+    pending: "Microsoft a publié la build 28120.3816 le 21 décembre avec un billet écrit et des captures, sans vidéo officielle dédiée. Aucun clip tiers n’est présenté comme officiel.",
+    credit: "Capture officielle du billet Windows Insider. Aucun lecteur vidéo n’est intégré.",
+  },
   // ---- Édition du 21 décembre 2026 -----------------------------------------
   // Trois des quatre sujets ont une vidéo publiée par leur chaîne officielle,
   // contrôlée sur YouTube (oEmbed) le 21.12.2026 : l'animé « Beneath Promeus's

@@ -133,6 +133,12 @@ const officialDomains = [
   // et actualités, sans contenu utilisateur. Le billet de politique d'Anthropic
   // est déjà couvert par « anthropic.com ».
   'wutheringwaves.kurogames.com',
+  // 22 décembre 2026 : le blog Windows Insider (blogs.windows.com) est le canal
+  // officiel de Microsoft pour ses builds de test, et toei.co.jp le site
+  // corporate de Toei, distributeur des films One Piece — deux sites d'éditeur,
+  // sans contenu utilisateur. Xbox Wire et le PlayStation Blog sont déjà
+  // couverts par « xbox.com » et « playstation.com ».
+  'blogs.windows.com', 'toei.co.jp',
 ];
 
 export function officialSourceUrl(value) {

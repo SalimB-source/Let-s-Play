@@ -51,6 +51,14 @@ export const listings = {
     "category": "سينما ومسلسلات · نتفليكس",
     "readTime": "قراءة دقيقتين"
   },
+  "/news/cinema/dune-part-three-sortie-internationale-16-decembre": {
+    "title": "DUNE: PART THREE",
+    "accent": "إصدار دولي",
+    "dek": "يبدأ Dune: Part Three عرضه الدولي في 16 ديسمبر، قبل إطلاقه في أمريكا الشمالية المعلن في 18 منه. ويختتم الاقتباس الجديد لـDenis Villeneuve ثلاثيته، وتدور أحداثه بعد نحو عشرين عامًا من استيلاء Paul Atreides على السلطة.",
+    "imageAlt": "مرئي مقدَّم لمقال Dune: Part Three.",
+    "category": "سينما · WARNER BROS.",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/cinema/gentle-monster-netflix-18-novembre": {
     "title": "GENTLE MONSTER",
     "accent": "الثقة تبدأ بالتصدع.",
@@ -65,6 +73,14 @@ export const listings = {
     "dek": "يصل Gift، مسلسل كيم وو-بين الكوري، إلى Netflix في 5 ديسمبر: اثنتا عشرة حلقة من دراما البيسبول، حيث يقرأ مدرّب موهبة اللاعبين كأنها نقط، في ثانوية تحتلّ آخر الترتيب في البلد.",
     "imageAlt": "المظهر الرسمي لمسلسل Gift: كيم وو-بين، بقبعة ونظارات شمسية على رأسه، في سترة رياضية زرقاء وبيضاء بشعار DC، داخل ملعب. © Netflix / tvN.",
     "category": "سينما ومسلسلات · NETFLIX",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/cinema/give-me-some-sugah-sortie-netflix-16-decembre": {
+    "title": "GIVE ME SOME SUGAH",
+    "accent": "على NETFLIX",
+    "dek": "فيلم Give Me Some Sugah، العمل الجديد لـTasha Smith من بطولة Taraji P. Henson، متاح على Netflix ابتداءً من 16 ديسمبر. وهو مستوحى من قصة حقيقية، ويتابع صاحبة مخبز في شيكاغو تكتشف أمرًا قادرًا على قلب حياتها رأسًا على عقب.",
+    "imageAlt": "صورة مصغّرة للمقطورة الرسمية لفيلم Give Me Some Sugah على Netflix، نشرتها المنصة.",
+    "category": "سينما · NETFLIX",
     "readTime": "3 دقائق قراءة"
   },
   "/news/cinema/godzilla-minus-zero-sortie-france-4-novembre-2026": {
@@ -154,6 +170,14 @@ export const listings = {
     "imageAlt": "صورة رسمية لفيلم On Behalf of My Son في تقويم Netflix Tudum ليوم 20 نوفمبر 2026. © Netflix / أصحاب الحقوق.",
     "category": "سينما · نتفليكس",
     "readTime": "قراءة في 3 دقائق"
+  },
+  "/news/cinema/one-piece-film-god-valley-6-aout-2027": {
+    "title": "ONE PIECE",
+    "accent": "GOD VALLEY في أغسطس 2027.",
+    "dek": "تعلن Toei عن عرض One Piece Film God Valley في اليابان يوم الجمعة 6 أغسطس 2027، وتكشف أول مقطع تشويقي وملصق، عُرضا خلال Jump Festa 2027 في Makuhari Messe.",
+    "imageAlt": "مرئي رسمي لفيلم One Piece Film God Valley نشرته Toei مع إعلان موعد العرض.",
+    "category": "سينما · TOEI",
+    "readTime": "3 دقائق قراءة"
   },
   "/news/cinema/only-murders-in-london-saison-6-8-decembre": {
     "title": "ONLY MURDERS",
@@ -265,6 +289,14 @@ export const listings = {
     "dek": "يصل Trinity، مسلسل Jed Mercurio مع Richard Madden و Gugu Mbatha-Raw، بحلقاته السبع إلى نتفليكس في 1 ديسمبر. صاحب Bodyguard يقدّم إثارة نووية بين غوّاصة والبنتاغون.",
     "imageAlt": "الملصق الرسمي لـTrinity: Gugu Mbatha-Raw و Richard Madden فوق غوّاصة، مع عبارة «only on Netflix, December 1». © Netflix / 20th Television.",
     "category": "سينما ومسلسلات · نتفليكس",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/cinema/unaccustomed-earth-netflix-disponible-17-decembre": {
+    "title": "UNACCUSTOMED EARTH",
+    "accent": "أسرار في كامبريدج.",
+    "dek": "المسلسل المستوحى من أعمال جومبا لاهيري متاح على Netflix ابتداءً من 17 ديسمبر. وتجتمع فريدا بينتو وسيدهارث في هذه الدراما العائلية المكوّنة من ثماني حلقات.",
+    "imageAlt": "مرئي صحفي من Netflix يُظهر امرأتين في شرفة زجاجية لمسلسل Unaccustomed Earth.",
+    "category": "سينما · NETFLIX",
     "readTime": "3 دقائق قراءة"
   },
   "/news/cinema/untold-one-giant-upset-netflix-21-decembre": {
@@ -483,6 +515,14 @@ export const listings = {
     "category": "ألعاب · HALO",
     "readTime": "3 دقائق قراءة"
   },
+  "/news/haul-yeah-sortie-16-decembre": {
+    "title": "HAUL YEAH!",
+    "accent": "الشاحنة تنطلق على الطريق",
+    "dek": "تصدر لعبة التوصيل Haul Yeah! في 16 ديسمبر على الحاسوب وPlayStation 5، مع نسخة Xbox Series مؤرخة أيضًا لهذا اليوم. فكرتها: تحميل شاحنة، وتثبيت الحمولة المبعثرة، ومحاولة التوصيل دون أن ينقلب كل شيء.",
+    "imageAlt": "صورة مصغّرة للمقطورة الرسمية للعبة Haul Yeah!، نشرها مطوّرها Moonjump.",
+    "category": "ألعاب · MOONJUMP",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/lightyear-frontier-1-0-4-novembre-2026": {
     "title": "لايت يير فرونتير",
     "accent": "يبلغ الإصدار 1.0.",
@@ -521,6 +561,14 @@ export const listings = {
     "dek": "يصدر Monster Hunter Wilds في 4 ديسمبر على Nintendo Switch 2 بسعر 39,99 دولارًا، مع اللعبة الأساسية ومحتوى التحديثات واللعب المشترك بين المنصّات. بطاقة مفتاح بسعة 36,4 غيغابايت، ولا نقل لحفظ اللعب.",
     "imageAlt": "المظهر الرسمي لـMonster Hunter Wilds على Nintendo Switch 2: عدة وحوش حول شعار اللعبة، مع عبارة «December 4, 2026». © CAPCOM.",
     "category": "ألعاب · CAPCOM",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/nioh-3-bloody-insurrection-sortie-17-decembre": {
+    "title": "NIOH 3",
+    "accent": "شيمابارا تنتفض.",
+    "dek": "تصدر Bloody Insurrection، الإضافة الثانية للعبة Nioh 3، في 17 ديسمبر على PS5 والحاسوب. ويأخذ Team Ninja تاكيتشيو إلى قلب تمرد شيمابارا.",
+    "imageAlt": "صورة مصغّرة من المقطورة الرسمية للعبة Nioh 3: Bloody Insurrection، نشرتها KOEI TECMO America.",
+    "category": "ألعاب · TEAM NINJA",
     "readTime": "3 دقائق قراءة"
   },
   "/news/palworld-epic-games-store-v1-1-15-decembre": {
@@ -634,6 +682,22 @@ export const listings = {
     "imageAlt": "صورة رسمية لـStage Tour: شعار اللعبة، بحروف بيضاء وصفراء، يبرز أمام مسرح حفل بشاشة عملاقة، فوق مسار نغمات بخمسة ألوان. © RedOctane Games.",
     "category": "ألعاب · REDOCTANE",
     "readTime": "4 دقائق قراءة"
+  },
+  "/news/stalker-2-mods-ps5-mise-a-jour-2-1-5": {
+    "title": "S.T.A.L.K.E.R. 2",
+    "accent": "التعديلات على PS5.",
+    "dek": "تفتح GSC Game World التعديلات الرسمية للعبة S.T.A.L.K.E.R. 2: Heart of Chornobyl على PS5 مع التحديث 2.1.5: متصفح مدمج في القائمة، و20 غيغابايت محجوزة للتعديلات، وتعطيل الجوائز أثناء استخدامها.",
+    "imageAlt": "مرئي رسمي من إعلان تعديلات S.T.A.L.K.E.R. 2 على PS5، منشور على مدونة PlayStation.",
+    "category": "ألعاب · S.T.A.L.K.E.R. 2",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/steam-soldes-hiver-2026-awards-vote": {
+    "title": "STEAM",
+    "accent": "انطلاق التخفيضات.",
+    "dek": "تنطلق تخفيضات الشتاء على Steam في 17 ديسمبر عند الساعة 19:00 بتوقيت الجزائر. وتفتح Valve أيضًا التصويت النهائي لجوائز Steam Awards 2026 حتى 2 يناير.",
+    "imageAlt": "مرئي من الإعلان الرسمي لـSteam News حول مواعيد نهاية العام.",
+    "category": "ألعاب · STEAM",
+    "readTime": "قراءة دقيقتين"
   },
   "/news/subnautica-2-leap-forward-showcase-28-novembre": {
     "title": "SUBNAUTICA 2",
@@ -787,6 +851,14 @@ export const listings = {
     "category": "تقنية · ميتا",
     "readTime": "3 دقائق قراءة"
   },
+  "/news/tech/meta-muse-video-2-audio-synchronise": {
+    "title": "MUSE VIDEO 2",
+    "accent": "صوت متزامن.",
+    "dek": "تعلن Meta عن مقاطع مولَّدة تصل مدتها إلى 30 ثانية، مع صوت متزامن ومونتاج متعدد المشاهد. ويبدأ طرح Muse Video 2 وMuse Image 2 في عدة تطبيقات.",
+    "imageAlt": "مرئي من Meta Newsroom لإعلان Muse Image 2 وMuse Video 2.",
+    "category": "تقنية · ذكاء اصطناعي",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/tech/neuralink-link-essai-pivotal-fda": {
     "title": "نيورالينك",
     "accent": "تجربة مُجازة.",
@@ -843,6 +915,14 @@ export const listings = {
     "category": "تقنية · META",
     "readTime": "4 دقائق قراءة"
   },
+  "/news/tech/windows-11-insider-build-28120-braille-21-decembre": {
+    "title": "WINDOWS 11",
+    "accent": "الترجمة المباشرة بالبرايل.",
+    "dek": "تنشر Microsoft آخر إصدار تجريبي Insider لهذا العام من Windows 11: تصل الترجمة المباشرة إلى شاشات برايل، ويحافظ Bluetooth LE Audio على الصوت المجسم مع تشغيل الميكروفون، ويُجري البحث الحسابات مباشرة.",
+    "imageAlt": "لقطة رسمية للبحث الجديد في Windows تعرض إجراء VPN وتحويلًا للوحدات وعملية حسابية مباشرة.",
+    "category": "تقنية · MICROSOFT",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/tech/xbox-playback-historique-compte-pays": {
     "title": "XBOX PLAYBACK",
     "accent": "تاريخك بالأرقام.",
@@ -897,6 +977,22 @@ export const listings = {
     "dek": "ينشر Kuro Games الإصدار 4.0 «Homebound, Into Twilight, Scars and All» في 22 ديسمبر: منطقة Sierra Buffalo الجديدة، وResonators اثنان، وStrider Mechsuit مجاني، وأول «Chapter of the Year».",
     "imageAlt": "مرئي رسمي للعبة Wuthering Waves بالإصدار 4.0.",
     "category": "ألعاب · WUTHERING WAVES",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/xbox-bilan-2026-experience-console-21-decembre": {
+    "title": "XBOX",
+    "accent": "حصيلة المنصة لعام 2026.",
+    "dek": "في حلقة من بودكاست Xbox الرسمي نُشرت في 21 ديسمبر، يستعرض فريق Xbox Experiences مستجدات واجهة المنصة في 2026: المجموعات في الشاشة الرئيسية، ورسوم الإقلاع، وأسماء Gamertag أطول، والإنجازات الأسطورية.",
+    "imageAlt": "مرئي رسمي لحلقة بودكاست Xbox الرسمي المخصصة لحصيلة واجهة المنصة في 2026.",
+    "category": "ألعاب · XBOX",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/xbox-sorties-16-decembre-dancin-divas-roll-in-paradise": {
+    "title": "XBOX",
+    "accent": "لعبتان للاكتشاف",
+    "dek": "تصل Dancin’ Divas وRoll in Paradise إلى Xbox في 16 ديسمبر. الأولى تعيد تقديم ألعاب القتال الأركيدية بأسلوب البكسل؛ والثانية تروي لقاء صبي بكائن فضائي عالق على الأرض.",
+    "imageAlt": "يد تحكم منمّقة تحيط بها بكسلات ملونة، رسم توضيحي لإصدارين من إصدارات اليوم على Xbox.",
+    "category": "ألعاب · XBOX",
     "readTime": "3 دقائق قراءة"
   },
   "/news/xbox-sorties-21-25-decembre-neuf-jeux": {
