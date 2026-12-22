@@ -83,15 +83,16 @@ test('type : l’icône d’ATQ emprunte les emblèmes d’élément partagés',
   const page = lire('RpgDuelPage.jsx');
   const moba = lire('RpgMobaBoard.jsx');
   const emblemes = lire('rpgEmblemes.jsx');
+  const icone = lire('RpgCardStatIcon.jsx');
   // Le glyphe passe avant l'arc, après l'étoile, et vient du module partagé :
   // sablier, flamme, goutte, flocon et crâne restent UN seul dessin partout.
-  assert.match(page, /data-stat-icon=\{nature \? `type-\$\{nature\}` : arc \? \(etoile \? 'etoile' : 'arc'\) : type\}/);
-  assert.match(page, /<g data-stat-nature="">\{ELEMENT_GLYPHES\[nature\]\}<\/g>/);
-  assert.match(page, /import \{ ELEMENT_GLYPHES \} from '\.\/rpgEmblemes\.jsx';/);
+  assert.match(icone, /data-stat-icon=\{nature \? `type-\$\{nature\}` : arc \? \(etoile \? 'etoile' : 'arc'\) : type\}/);
+  assert.match(icone, /<g data-stat-nature="">\{ELEMENT_GLYPHES\[nature\]\}<\/g>/);
+  assert.match(icone, /import \{ ELEMENT_GLYPHES \} from '\.\/rpgEmblemes\.jsx';/);
   assert.match(emblemes, /export const ELEMENT_GLYPHES = EMBLEMS;/);
   // Les glyphes pleins portent leur fill : le svg hôte impose fill: none.
   assert.equal((emblemes.match(/fill="currentColor" stroke="none"/g) ?? []).length, 5);
-  assert.doesNotMatch(page, /nature === 'oiseau'|nature === 'bete'|nature === 'figure'/);
+  assert.doesNotMatch(icone, /nature === 'oiseau'|nature === 'bete'|nature === 'figure'/);
   // Main, fiche, aperçu et plateau passent tous par le type ; les armes non.
   assert.match(page, /iconeType=\{armes\.length \? null : entiteIconeType\(entite\)\}/);
   assert.match(page, /iconeType=\{!armesEquipees\.length && iconeTypeDe\(carte\)\}/);

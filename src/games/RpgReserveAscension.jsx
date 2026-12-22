@@ -1,6 +1,7 @@
 import RpgCardRules from './RpgCardRules.jsx';
 import { RpgActivationDescription, RpgActivationNote } from './RpgActivationDescription.jsx';
 import RpgCadreCarte from './RpgCadreCarte.jsx';
+import RpgFaceCarte from './RpgFaceCarte.jsx';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { cardById } from './rpgCards.js';
 import { cardArt } from './rpgCardArt.js';
@@ -196,7 +197,7 @@ function RituelAscension({ carte, duel, selection, disponible, onInvoquer, choix
   const lectureRecette = useSuiteDeLecture([carte.id]);
   const lectureSacrifices = useSuiteDeLecture([carte.id, recette.ok, recette.raison, ids.join('|')]);
   return <section className="rpg-ascension-ritual" role="region" aria-labelledby={titreId} inert={selection.apercuId ? true : undefined} onPointerDown={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
-    <button type="button" className="rpg-ascension-ritual-art" aria-label={`Voir l’aperçu de ${carte.name}`} onClick={(e) => selection.voir(carte.id, e.currentTarget)}><img src={cardArt(carte.id)} alt="" /><RpgCadreCarte carte={carte} /></button>
+    <button type="button" className="rpg-ascension-ritual-art" aria-label={`Voir l’aperçu de ${carte.name}`} onClick={(e) => selection.voir(carte.id, e.currentTarget)}><img src={cardArt(carte.id)} alt="" /><RpgFaceCarte carte={carte} /></button>
     <div className="rpg-ascension-board-wrap">
       <div ref={lectureRecette.ref} className="rpg-ascension-board-link" role="region" aria-label="Recette d’Ascension" tabIndex={0}>
         <strong id={titreId}>{carte.name}</strong>

@@ -3,7 +3,6 @@ import { createRoot } from 'react-dom/client';
 import { act } from 'react';
 import RpgDuelPage from '../src/games/RpgDuelPage.jsx';
 import { RPG_TUTORIELS } from '../src/games/rpgTutorial.js';
-import { cardHybridGradient } from '../src/games/rpgCards.js';
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -558,9 +557,8 @@ export async function checkRpgCardGuide(assert) {
     assert.equal(harnais.step(), 'card-guide-armes');
     await harnais.click(harnais.next(), 'la fiche du mana multicolore');
     assert.equal(harnais.step(), 'card-guide-terrain-hybride');
-    const coutVentRouge = container.querySelector('[data-card-id="vent-rouge"] .rpg-card-guide__cost--hybride');
-    assert.equal(coutVentRouge?.textContent, '3', 'le coût hybride garde son chiffre dans le guide');
-    assert.equal(coutVentRouge?.style.getPropertyValue('--rpg-hybrid-cost-bg'), cardHybridGradient('vent-rouge'));
+    const coutVentRouge = container.querySelector('[data-card-id="vent-rouge"] .rpg-mana-cost');
+    assert.equal(coutVentRouge?.querySelector('b')?.textContent, '3', 'le coût hybride garde son chiffre dans le guide');
 
     while (harnais.step() !== 'card-guide-contresorts') await harnais.click(harnais.next(), 'la fiche de notion suivante');
     assert.ok(exempleIds().includes('contresort-des-abimes'), 'la fiche Contresorts pointe vers une vraie carte');

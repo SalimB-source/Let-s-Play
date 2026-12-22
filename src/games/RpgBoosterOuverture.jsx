@@ -1,4 +1,4 @@
-import RpgCadreCarte from './RpgCadreCarte.jsx';
+import RpgFaceCarte from './RpgFaceCarte.jsx';
 import { conseilsBooster, sonRevelationBooster } from './rpgBoosterConseils.js';
 /**
  * La cérémonie d'ouverture — les cinq cartes d'un paquet, retournées une à une.
@@ -75,7 +75,7 @@ function CarteRevelee({ detail, cardArt, index, visible = true }) {
       <div className="rpg-souk__carte-volume">
         <div className="rpg-souk__carte-art">
           <img src={cardArt(carte)} alt="" width="176" height="238" />
-          <RpgCadreCarte carte={carte} />
+          <RpgFaceCarte carte={carte} />
         </div>
         <span className="rpg-souk__carte-reflet" aria-hidden="true" />
         <RpgCardCopyBadge nombre={exemplaires} className="rpg-souk__carte-copies" />

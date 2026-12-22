@@ -1,0 +1,34 @@
+import RpgCadreCarte, { RpgBadgeActivation } from './RpgCadreCarte.jsx';
+import CardStatIcon from './RpgCardStatIcon.jsx';
+import { IconesCarte } from './effetIcons.jsx';
+import { ManaCost } from './RpgOr.jsx';
+import { bonusArme, carteEstArme } from './rpgCards.js';
+import { iconeTypeDe } from './rpgCartesIconeType.js';
+
+const signe = (valeur) => `${Number(valeur) < 0 ? '' : '+'}${Number(valeur) || 0}`;
+
+/** Les repères d'une carte imprimée, à poser sur son illustration dans toute
+ * vignette ou carte révélée : la même face qu'en main et sur la table. La
+ * vignette est décorative, le nom et les règles se lisent à côté. */
+export default function RpgFaceCarte({ carte, rechargeToursRestants, activationIndisponible = false }) {
+  if (!carte?.kind) return null;
+  const creature = carte.kind === 'creature' || carte.kind === 'hero';
+  const arme = carteEstArme(carte);
+  const bonus = arme ? bonusArme(carte) : null;
+  return <>
+    <RpgCadreCarte carte={carte} afficherActivation={false} complete />
+    <ManaCost carte={carte} />
+    <IconesCarte carte={carte} className="rpg-card-icones--colonne" />
+    <RpgBadgeActivation carte={carte} rechargeToursRestants={rechargeToursRestants} indisponible={activationIndisponible} decoratif />
+    {(creature || arme) && <span className="rpg-card__foot" aria-hidden="true">
+      <span className="rpg-card__stat--atk">
+        <CardStatIcon type="attack" attaqueCiblee={creature && carte.coupRapide} distance={creature && carte.distance} iconeType={creature ? iconeTypeDe(carte) : null} />
+        <span className="rpg-stat-value">{creature ? carte.atk : signe(bonus?.atk)}</span>
+      </span>
+      <span className="rpg-card__pt">
+        <CardStatIcon type="defense" />
+        <span className="rpg-stat-value">{creature ? carte.def : signe(bonus?.def)}</span>
+      </span>
+    </span>}
+  </>;
+}
