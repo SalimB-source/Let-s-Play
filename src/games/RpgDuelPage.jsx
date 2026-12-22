@@ -14839,8 +14839,11 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     if (depuisMain && !peutJouerCarte(carte)) return;
     touchDragRef.current?.();
     const bloqueurId = source.dataset.entityId;
+    // Main à gauche du champ (`rpg-duel-paysage.css`) : la carte part de côté.
+    const libre = depuisMain && window.getComputedStyle(source).getPropertyValue('--main-glisser-libre').trim() === '1';
     touchDragRef.current = startRpgTouchDrag(event, {
       source,
+      libre,
       targetAt: (x, y) => {
         const element = document.elementFromPoint(x, y);
         if (!element || !tableRef.current?.contains(element)) return null;

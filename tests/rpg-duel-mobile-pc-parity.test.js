@@ -39,8 +39,9 @@ test('le duel se joue téléphone couché, sans écran de rotation', () => {
   assert.doesNotMatch(portrait, /Tournez votre téléphone/);
 });
 
-test('les bandes et les cartes se déduisent de la hauteur laissée par la main', () => {
-  assert.match(paysage, /--pay-bande: calc\(\(var\(--pay-hauteur\) - var\(--pay-tete\) - var\(--pay-mediane\) - var\(--rpg-touch-hand\)\) \/ 2\)/);
+test('les bandes et les cartes se partagent toute la hauteur, la main n’en prend pas', () => {
+  assert.match(paysage, /--pay-bande: calc\(\(var\(--pay-hauteur\) - var\(--pay-tete\) - var\(--pay-mediane\) - var\(--pay-bas\)\) \/ 2\)/);
+  assert.match(paysage, /--rpg-touch-hand: 0px;/);
   assert.match(paysage, /--pay-carte: min\(\s*calc\(\(var\(--pay-bande\) - var\(--pay-rangs\)\) \/ 2\.5\)/);
   assert.match(regle('> .card-row[data-lignes="true"]'), /--essai-colonne: var\(--pay-posee\)/);
   assert.match(paysage, /--pay-posee: var\(--pay-carte\);/);
@@ -53,10 +54,14 @@ test('les réserves de chaque camp occupent la bande de leur camp', () => {
   assert.match(regle('> .card-row--equipe'), basDuJoueur);
 });
 
-test('la main commence après la colonne des identités et finit avant les actions', () => {
-  assert.match(regle('> .rpg-hand-dock'), /inset: auto var\(--pay-main-droite\) 0 var\(--pay-main-gauche\)/);
-  assert.match(paysage, /--pay-main-gauche: calc\([^;]*--pay-identite/);
-  assert.match(paysage, /--pay-main-droite: calc\([^;]*--pay-actions/);
+test('la main tient à gauche, trois cartes par rangée, entre les deux identités', () => {
+  assert.match(regle('> .rpg-hand-dock'), /inset: calc\(var\(--pay-haut\) \+ var\(--pay-plaque\) \+ 6px\) auto calc\(var\(--pay-bas\) \+ var\(--pay-plaque\) \+ 6px\) var\(--pay-gauche\)/);
+  assert.match(regle('> .rpg-hand-dock'), /width: var\(--pay-identite\)/);
+  assert.match(paysage, /--pay-main-colonnes: 3;/);
+  assert.match(paysage, /:nth-child\(10 of \.rpg-hand__card, \.rpg-hand__pile\)\) \{ --pay-main-colonnes: 4; \}/);
+  // À gauche du champ, la carte se glisse de côté.
+  assert.match(paysage, /--main-glisser-libre: 1;/);
+  assert.match(page, /getPropertyValue\('--main-glisser-libre'\)/);
 });
 
 test('les créatures ne grandissent que si aucune rangée arrière ne sert', () => {
@@ -76,7 +81,7 @@ test('« Fin du tour » s’allume quand il ne reste ni carte, ni attaque, ni ef
 test('les cartes de la main portent les mêmes valeurs que les cartes posées', () => {
   assert.match(paysage, /:is\(\.card-row \.rpg-card--img \.rpg-card__foot, \.rpg-hand \.rpg-hand__card--img \.rpg-hand__stats\) \{/);
   // Quand les cartes se recouvrent, la défense reste dans la partie visible.
-  assert.match(paysage, /--pay-vue: min\(var\(--rpg-main-largeur\),[\s\S]*?var\(--hand-count, 1\)\)\)/);
+  assert.match(paysage, /--pay-vue: min\(var\(--rpg-main-largeur\), var\(--pay-pas\)\)/);
   assert.match(paysage, /right: calc\(102cqw - var\(--pay-vue\)\)/);
 });
 

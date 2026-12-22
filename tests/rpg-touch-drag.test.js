@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import { startRpgTouchDrag } from '../src/games/rpgTouchDrag.js';
 
-function setup(options = {}) {
+function setup({ libre, ...options } = {}) {
   const dom = new JSDOM('<button><img src="card.jpg"></button><div id="target"></div>');
   const { window } = dom;
   const source = window.document.querySelector('button');
@@ -11,6 +11,7 @@ function setup(options = {}) {
   const calls = [];
   const cleanup = startRpgTouchDrag({ pointerType: 'touch', pointerId: 1, clientX: 50, clientY: 100, ...options }, {
     source,
+    libre,
     targetAt: (x, y) => y < 80 ? target : null,
     onStart: () => calls.push('start'),
     onHover: () => {},
@@ -51,6 +52,14 @@ test('tap, horizontal scrolling and mouse do not play cards', () => {
     assert.deepEqual(s.calls, []);
     s.dom.window.close();
   }
+});
+
+test('a side hand lifts the card in any direction', () => {
+  const s = setup({ libre: true });
+  s.send('pointermove', 120, 98);
+  s.send('pointerup', 160, 60);
+  assert.deepEqual(s.calls, ['start', 'drop', 'end']);
+  s.dom.window.close();
 });
 
 test('cancel, blur, invalid drop and unmount never commit', () => {
