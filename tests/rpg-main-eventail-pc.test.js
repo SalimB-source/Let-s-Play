@@ -81,8 +81,8 @@ test('PC : main à gauche, en rangées droites pour le duel large, en éventail 
           assert.ok(carte.point, `chaque carte accessible : ${contexte}`);
         }
         // Le duel sur grand écran suit la disposition du mobile en paysage
-        // (rpg-duel-disposition-pc.css) : trois cartes par rangée à gauche,
-        // piles, portrait et or sur une même rangée, la vie seule sous le champ.
+        // (rpg-duel-disposition-pc.css) : piles,
+        // portrait et or sur une même rangée au milieu, main en dessous, la vie seule sous le champ.
         if (!moba && width >= 1101) {
           const blocs = await page.evaluate(() => Object.fromEntries(Object.entries({
             vie: '.rpg-wizard-plate--joueur', piles: '.rpg-card-piles--player', portrait: '.rpg-wizard-plate--joueur > .rpg-wizard-plate__avatar',
@@ -93,8 +93,9 @@ test('PC : main à gauche, en rangées droites pour le duel large, en éventail 
           if (nombre === 5) assert.ok(Math.abs(valeurs[0].top - valeurs[1].top) < 1 && valeurs[3].top > valeurs[0].bottom, `trois cartes puis deux : ${contexte}`);
           // La troisième carte est visée : elle grossit sur place de quelques pixels.
           assert.ok(Math.max(...valeurs.map(c => c.right)) <= blocs.main.right + 8 && blocs.main.right < width * .3, `main dans la colonne gauche : ${detail}`);
-          assert.ok(Math.max(...valeurs.map(c => c.bottom)) < blocs.piles.top, `main au-dessus des piles : ${detail}`);
+          assert.ok(Math.min(...valeurs.map(c => c.top)) > blocs.piles.bottom && blocs.piles.top > height / 2 && blocs.piles.top - height / 2 < 20, `piles sous la ligne centrale, main en dessous : ${detail}`);
           assert.ok(blocs.vie.w > blocs.vie.h * 12 && blocs.vie.left > blocs.main.right && height - blocs.vie.bottom < 20, `vie en ligne sous le champ : ${detail}`);
+          assert.ok(Math.abs(blocs.vie.left + blocs.vie.right - width) < 2, `champ centré sur l’écran : ${detail}`);
           assert.ok(blocs.piles.right <= blocs.portrait.left && blocs.portrait.right <= blocs.or.left && blocs.or.right <= blocs.main.right + 1, `piles, portrait, or : ${detail}`);
           for (const nom of ['portrait', 'or']) assert.ok(Math.abs(blocs[nom].bottom - blocs.piles.bottom) < 1.5 && Math.abs(blocs[nom].h - blocs.piles.h) < 1.5, `même rangée : ${detail}`);
           continue;
