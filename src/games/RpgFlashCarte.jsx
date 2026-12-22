@@ -59,13 +59,18 @@ export function RpgFlashCarte({ evenement }) {
   const carte = cardById(evenement?.carteId);
   if (!carte || !rpgFlashCarteAffichable(evenement)) return null;
   const { titre, art, description } = visuelFlashCarte(carte, evenement);
+  // Effet activé ou effet-réponse : l'illustration nue, sans cadre, icône ni
+  // texte. Le nom reste dans l'étiquette lue par les lecteurs d'écran.
+  const illustrationSeule = evenement.type !== 'site';
   return <FlashCartePremierPlan><div key={evenement.id} className={`rpg-flash-site${rpgAnimationsReduites() ? ' is-reduced' : ''}`} data-flash-carte={evenement.carteId} data-flash-type={evenement.type} data-site-heures={evenement.type === 'site' ? evenement.restants : undefined} role="status" aria-live="polite" aria-label={`${carte.name} : ${titre}${description}.`}>
     <div className="rpg-flash-site__aura" aria-hidden="true" />
     {rpgFlashSonarSite(evenement) && <div className="rpg-flash-site__sonar" aria-hidden="true"><i /><i /><i /></div>}
-    <div className={`rpg-flash-site__carte ${cardFrameClass(carte)} ${cardMotifClass(carte)}`} aria-hidden="true">
+    <div className={`rpg-flash-site__carte${illustrationSeule ? '' : ` ${cardFrameClass(carte)} ${cardMotifClass(carte)}`}`} aria-hidden="true">
       <img src={art} alt="" />
-      <RpgCadreCarte carte={carte} />
-      <div className="rpg-flash-site__titre"><small>{titre}</small><strong>{carte.name}</strong></div>
+      {!illustrationSeule && <>
+        <RpgCadreCarte carte={carte} />
+        <div className="rpg-flash-site__titre"><small>{titre}</small><strong>{carte.name}</strong></div>
+      </>}
       <span className="rpg-flash-site__eclat" />
     </div>
   </div></FlashCartePremierPlan>;
