@@ -403,7 +403,7 @@ workflow à la main en cochant `pack_hors_ligne`. Il est alors publié sous un n
    `vice-city`, sélectionnée par `LETSPLAY_JEU`) : version dérivée, **coque
    seule**, `electron-builder`, artefacts de run, puis — sur `main` seulement —
    GitHub Release sur le tag du jeu (`desktop` ou `desktop-vice-city`, lien de
-   téléchargement permanent, remplacé à chaque build). Chaque Release contient
+   téléchargement permanent, mis à jour à chaque build). Chaque Release contient
    son `latest.yml` et ses `.blockmap`, donc son propre flux de mise à jour ;
 3. `pack-hors-ligne` (windows-latest, **sur demande**) : construit le site
    élagué et le publie en `.zip` sur la même Release.
@@ -436,8 +436,11 @@ garde la priorité. Le clone de l'étape `installeur` est complet
 (`fetch-depth: 0`), sans quoi le compte des commits vaudrait 1.
 
 Coût : ~10 min de runner Windows et ~215 Mo par build publié. La Release du tag
-`desktop` est supprimée puis recréée à chaque fois, donc le stockage ne
-s'accumule pas — seul le téléchargement est renouvelé.
+`desktop` n'est **jamais supprimée** : `scripts/desktop-release.mjs` envoie les
+nouveaux fichiers à côté des anciens, puis les met en place par renommage,
+`latest.yml` en dernier. La mise à jour des joueurs ne tombe donc pas sur une
+404 pendant l'envoi, et le pack hors ligne reste en place. Seules les trois
+dernières versions sont gardées, le stockage ne s'accumule pas.
 
 L'update automatique concerne l'installateur Windows NSIS ; le portable se met à
 jour par remplacement manuel (et par la bascule « jouer en version en ligne »

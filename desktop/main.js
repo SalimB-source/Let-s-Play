@@ -415,7 +415,8 @@ function signalerErreurMaj(erreur) {
       type: 'error',
       title: 'Mise à jour impossible',
       message: 'La recherche ou le téléchargement de la mise à jour a échoué.',
-      detail: `${erreur?.message || erreur}\n\nVérifiez votre connexion Internet et réessayez.`,
+      // Le détail technique reste dans la console : il ne dit rien au joueur.
+      detail: 'Vérifiez votre connexion Internet et réessayez dans quelques minutes.',
       buttons: ['OK'],
     });
   }
