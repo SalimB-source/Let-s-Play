@@ -16,7 +16,7 @@ const fields = {
   "coverKicker": "WELCOME TO LEONIDA",
   "imageCredit": "OFFICIAL ARTWORK · © ROCKSTAR GAMES",
   "testContextLabel": "EDITOR’S NOTE",
-  "testContext": "For this review I use a standard PS5 and a 55-inch OLED TV. The test date and how the game was accessed are not specified. I rely on Digital Foundry’s analyses for resolution and frame-rate figures.",
+  "testContext": "For this review I use a standard PS5 and a 55-inch OLED TV. I rely on Digital Foundry’s analyses for resolution and frame-rate figures.",
   "excerpt": "Leonida, lighting and performance: my GTA 6 technical analysis on the standard PS5.",
   "dek": "Vice City, Leonida, lighting and performance: here is my technical analysis of GTA 6 on the standard PS5.",
   "lead": "Some games impress us with their gameplay, others with their story… and then there are those that push the limits of technology.",
@@ -30,7 +30,7 @@ const fields = {
       ]
     },
     {
-      "h2": "1. GRAPHICS PERFORMANCE: HOW DOES THE STANDARD PS5 FARE?",
+      "h2": "1. HOW DOES THE STANDARD PS5 VERSION FARE?",
       "ps": [
         "Let’s start with performance, because GTA 6 is also a real demonstration of the limits and possibilities of our current consoles. On the standard PS5, Rockstar opts for an experience targeting 30 frames per second. There is no 60 FPS mode. As for resolution, Digital Foundry’s technical analyses indicate an internal resolution of 1440p, with proprietary TAA processing to reconstruct the image for 4K output.",
         "The result is visually impressive, even if the image can sometimes lack sharpness, particularly in fine vegetation details and distant elements. But what interests me most is the work done on the graphics engine. GTA 6 uses ray tracing for global illumination and reflections. This produces more coherent environments, more natural light interactions and particularly successful night scenes.",
@@ -102,7 +102,7 @@ const fields = {
         "So, what should we take away from this technical analysis? GTA 6 is not simply a game with beautiful graphics. It is a demonstration of what the open world can become when a studio decides to push almost every setting at once. The art direction is exceptional, the lighting impresses, character modelling takes another leap forward and Leonida’s diversity gives a real sense of discovery.",
         "Vice City is spectacular, but it is the territory as a whole that makes this production so strong. Of course, 30 FPS and the occasional performance drops on the standard PS5 remind us that this ambition comes at a cost. But despite these compromises, the result remains absolutely remarkable. For me, GTA 6 is the most beautiful open world ever created in video game history.",
         "Rockstar did not merely build a huge map. It created Leonida: a territory that seems to breathe, evolve and exist independently of the player. And if GTA V defined a generation, GTA 6 could well redefine our expectations for the next ten years.",
-        "A richly deserved technical GOTY. My score: 9/10!",
+        "9/10",
         "This was Chaft for LetsPlay."
       ]
     }
@@ -114,27 +114,42 @@ const fields = {
     "The modelling of characters, vehicles and water"
   ],
   "cons": [
-    "A 30 FPS target and no 60 FPS mode on PS5, according to the text",
+    "No 60 FPS version",
     "Drops in smoothness during the most demanding scenes, according to the analyses cited",
     "An image that is sometimes less sharp and a few imperfections in reflections"
   ],
-  "verdictTitle": "MY TECHNICAL GOTY",
   "verdictText": "For me, Leonida is the most beautiful open world ever created, despite compromises in smoothness and sharpness on the standard PS5.",
   "gallery": {
     "label": "GRAND THEFT AUTO VI",
     "meta": "ROCKSTAR GAMES · OFFICIAL SCREENSHOTS",
     "items": [
       {
-        "alt": "In the Leonida Keys, a woman on a mobility scooter passes an iguana, pedestrians and a bus.",
-        "caption": "01 / A street in the Leonida Keys"
+        "alt": "A view of Vice City with buildings, palm trees and a basketball court, with the bay in the background.",
+        "caption": "01 / A view of Vice City"
       },
       {
         "alt": "The illuminated Starlet Motel sign and its car park at dusk in Port Gellhorn.",
         "caption": "02 / Starlet Motel in Port Gellhorn"
       },
       {
+        "alt": "In the Leonida Keys, a woman on a mobility scooter passes an iguana, pedestrians and a bus.",
+        "caption": "03 / A street in the Leonida Keys"
+      },
+      {
+        "alt": "A boat passes buildings on stilts in the Grassrivers.",
+        "caption": "04 / The Grassrivers waterfront"
+      },
+      {
+        "alt": "Two residents pose for the camera on a Vice City street.",
+        "caption": "05 / Faces of Vice City"
+      },
+      {
+        "alt": "A group of motorcyclists rides down the main street in Ambrosia.",
+        "caption": "06 / Bikers in Ambrosia"
+      },
+      {
         "alt": "Off-road motorcyclists in front of silos in Mount Kalaga National Park.",
-        "caption": "03 / Off-roading at Mount Kalaga"
+        "caption": "07 / Off-roading at Mount Kalaga"
       }
     ],
     "credit": "Official promotional cover image and screenshots published by Rockstar Games. These images illustrate the text and are not from my playthrough. © Rockstar Games.",

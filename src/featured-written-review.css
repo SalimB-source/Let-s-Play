@@ -1,0 +1,47 @@
+/* Le test à la une ouvre la page : visuel officiel, signature et verdict. */
+.featured-written-review{margin:0 0 32px;overflow:hidden;border:1px solid var(--line-strong);background:var(--panel);box-shadow:0 24px 70px -45px rgba(34,211,238,.55)}
+.featured-written-review-link{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);min-height:390px;color:inherit;text-decoration:none}
+.featured-written-review-link:focus-visible{outline:3px solid var(--cyan);outline-offset:-4px}
+.featured-written-review-image{position:relative;min-width:0;min-height:320px;overflow:hidden;background:#151020}
+.featured-written-review-image::after{content:"";position:absolute;inset:65% 0 0;background:linear-gradient(transparent,rgba(5,6,15,.76));pointer-events:none}
+.featured-written-review-image img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .5s ease}
+.featured-written-review-link:hover .featured-written-review-image img{transform:scale(1.025)}
+.featured-written-review-credit{position:absolute;z-index:1;inset-inline-start:18px;bottom:16px;max-width:calc(100% - 36px);color:#fff;font:600 12px/1.4 var(--mono);letter-spacing:.06em;text-shadow:0 1px 6px #000}
+.featured-written-review-copy{display:flex;min-width:0;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(24px,3.3vw,44px);text-align:start}
+.featured-written-review-kicker{color:var(--cyan);font:700 12px/1.5 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.featured-written-review-copy h2{margin:14px 0 8px;color:var(--ink);font:800 clamp(35px,4.4vw,60px)/1.1 var(--display);letter-spacing:-.025em}
+.featured-written-review-accent{margin:0;color:var(--yellow-ink);font:700 clamp(16px,1.7vw,22px)/1.3 var(--display)}
+.featured-written-review-excerpt{max-width:45ch;margin:16px 0 0;color:var(--muted);font:400 15px/1.65 var(--body)}
+.featured-written-review-meta{display:flex;flex-wrap:wrap;gap:5px 14px;margin-top:20px;color:var(--dim);font:600 12px/1.5 var(--mono)}
+.featured-written-review-meta span:first-child{color:var(--cyan)}
+.featured-written-review-bottom{display:flex;flex-wrap:wrap;align-items:center;gap:16px 22px;margin-top:24px}
+.featured-written-review-score{display:inline-flex;flex-direction:column;gap:4px;color:var(--ink)}
+.featured-written-review-score small{color:var(--dim);font:700 12px/1.2 var(--mono);letter-spacing:.08em}
+.featured-written-review-score strong{font:800 32px/1 var(--display)}
+.featured-written-review-score i{font:700 14px var(--mono);font-style:normal}
+.featured-written-review-action{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:44px;padding:10px 16px;background:var(--yellow);color:#10111b;font:700 12px/1.4 var(--mono);letter-spacing:.06em}
+.featured-written-review-link:hover .featured-written-review-action{background:var(--cyan)}
+[dir='rtl'] .featured-written-review-kicker,[dir='rtl'] .featured-written-review-credit,[dir='rtl'] .featured-written-review-score small,[dir='rtl'] .featured-written-review-action{letter-spacing:0}
+
+@media(max-width:800px), (hover:none) and (pointer:coarse) and (max-device-width:600px){
+  .featured-written-review{margin-bottom:28px}
+  .featured-written-review-link{min-height:320px}
+  .featured-written-review-copy{padding:22px}
+  .featured-written-review-copy h2{font-size:clamp(32px,5vw,42px)}
+  .featured-written-review-excerpt{font-size:14px;line-height:1.5}
+  .featured-written-review-meta{margin-top:16px}
+  .featured-written-review-bottom{margin-top:18px}
+}
+@media(max-width:600px), (hover:none) and (pointer:coarse) and (max-device-width:600px) and (orientation:portrait){
+  .featured-written-review-link{grid-template-columns:minmax(0,1fr);min-height:0}
+  .featured-written-review-image{min-height:0;aspect-ratio:16/9}
+  .featured-written-review-credit{inset-inline-start:12px;bottom:10px;max-width:calc(100% - 24px)}
+  .featured-written-review-copy{padding:20px}
+  .featured-written-review-copy h2{margin:10px 0 7px}
+  .featured-written-review-accent{font-size:17px}
+  .featured-written-review-excerpt{margin-top:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .featured-written-review-image img{transition:none}
+  .featured-written-review-link:hover .featured-written-review-image img{transform:none}
+}

@@ -24,7 +24,17 @@ export default function ReviewVideo({ video, name, poster, posterCredit, posterL
 
   useEffect(() => {
     // Le bouton qui avait le focus est remplacé par le lecteur après activation.
-    if (activated) frameRef.current?.focus();
+    // Sur téléphone le lecteur peut s'agrandir au-delà du bord de l'écran :
+    // le recentrer si nécessaire pour que ses commandes restent accessibles.
+    const frame = frameRef.current;
+    if (!activated || !frame) return;
+    frame.focus({ preventScroll: true });
+    const bounds = frame.getBoundingClientRect();
+    const viewportHeight = window.visualViewport?.height || window.innerHeight;
+    if ((bounds.top < 0 || bounds.bottom > viewportHeight) && typeof frame.scrollIntoView === 'function') {
+      const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      frame.scrollIntoView({ block: 'center', inline: 'nearest', behavior: reducedMotion ? 'instant' : 'smooth' });
+    }
   }, [activated]);
 
   const play = () => {
