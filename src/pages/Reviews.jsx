@@ -8,7 +8,6 @@ import { localizeReviewFeature } from '../news/localized/reviews';
 import { reviewCopy } from '../reviewCopy';
 import VideoModal from '../components/VideoModal';
 import VideoReviewCard from '../components/VideoReviewCard';
-import FeaturedVideoReview from '../components/FeaturedVideoReview';
 import FeaturedWrittenReview from '../components/FeaturedWrittenReview';
 import { youTubeEmbedUrl } from '../lib/videoPlayback';
 
@@ -61,12 +60,7 @@ const blackFlagReview = {
   },
 };
 
-// Dernier test vidéo éditorialisé : une bande-annonce d'un test écrit plus
-// récent ne remplace pas la review. Le bandeau garde le lien vers le test écrit.
-const featuredVideoReview = getTest('rayman-legends-retold');
-
-// Sélection éditoriale : le test écrit et le test vidéo à la une ne sont
-// pas répétés dans la grille.
+// La sélection éditoriale ouvre la page sans être répétée dans la grille.
 const featuredWrittenSlug = 'gta-6-technique';
 const reviewFeatures = [
   {
@@ -129,7 +123,7 @@ export default function Reviews(){
   const availableReviews = reviewFeatures.flatMap((feature) => {
     if (feature.kind === 'video') return [feature];
     const review = getTest(feature.slug);
-    if (!review || (featuredVideoReview?.reviewVideo && feature.slug === featuredVideoReview.slug)) return [];
+    if (!review) return [];
     // Un test sans traduction garde sa carte en français (bandeau affiché sur
     // la page du test) : la liste ne perd jamais une entrée.
     return [localizeReviewFeature(feature, review, lang) || { ...feature, review }];
@@ -178,18 +172,17 @@ export default function Reviews(){
 
   return (
     <>
-      {/* GTA 6 ouvre la page, puis viennent le test vidéo et les autres reviews. */}
-      {(featuredWrittenReview || featuredVideoReview?.reviewVideo || featuredReviews.length > 0) && (
+      {/* GTA 6 ouvre la page ; Rayman et les autres reviews restent dans la grille. */}
+      {(featuredWrittenReview || featuredReviews.length > 0) && (
         <section className="written-review-section wrap" id="test-a-la-une" data-reveal>
           <div className="written-review-heading">
             <p className="eyebrow"><span className="live-dot" /> {written.eyebrow}</p>
             <h1>{written.title} <em>{written.titleAccent}</em></h1>
           </div>
           <FeaturedWrittenReview feature={featuredWrittenReview} />
-          <FeaturedVideoReview featuredReview={featuredVideoReview} />
           {featuredReviews.length > 0 && (
             <>
-              <div className="section-label written-review-list-label"><span><b>{written.list}</b> / {written.featured}</span>{latestWrittenReview && <span>{written.latest}{latestWrittenReview.date && ` · ${latestWrittenReview.date}`}</span>}</div>
+              <div className="section-label written-review-list-label"><span><b>{written.list}</b> / {written.others}</span>{latestWrittenReview && <span>{written.latest}{latestWrittenReview.date && ` · ${latestWrittenReview.date}`}</span>}</div>
               <div className="written-review-list">
                 {featuredReviews.map((feature) => {
                   const { slug, review, kicker, credit, detail, scoreScope } = feature;

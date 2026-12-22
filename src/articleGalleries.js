@@ -40,6 +40,7 @@ export const articleGalleries = {
       { src: 'screenshots/gta-6-technique/vice-city-habitants.webp', alt: 'Deux habitants posent face à l’objectif dans une rue de Vice City.', caption: '05 / Visages de Vice City' },
       { src: 'screenshots/gta-6-technique/ambrosia.webp', alt: 'Un groupe de motards traverse la rue principale d’Ambrosia.', caption: '06 / Motards à Ambrosia' },
       { src: 'screenshots/gta-6-technique/mount-kalaga.webp', alt: 'Des pilotes à moto tout-terrain devant des silos dans le parc national de Mount Kalaga.', caption: '07 / Tout-terrain à Mount Kalaga' },
+      { src: 'screenshots/gta-6-technique/vehicules-vice-city.webp', alt: 'Des voitures circulent dans une rue de Vice City, tandis que des motards et des quads font des figures.', caption: '08 / Voitures et motos à Vice City', afterSectionId: 'technical-limits' },
     ],
     credit: 'Couverture et captures promotionnelles officielles publiées par Rockstar Games. Ces images illustrent le texte et ne proviennent pas de ma partie. © Rockstar Games.',
     creditSources: [{ label: 'Rockstar Games — galerie officielle', href: 'https://www.rockstargames.com/VI/media/screenshots' }],

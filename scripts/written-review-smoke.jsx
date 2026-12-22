@@ -24,7 +24,18 @@ export { getListingTranslation, getBodyTranslation, searchTextFor, normalizeArti
 export { isCompleteReviewTranslation, localizeReview, localizeReviewFeature } from '../src/news/localized/reviews';
 
 export function ReviewsInteractive({ lang = 'fr' }) {
-  return <LanguageProvider lang={lang}><MemoryRouter initialEntries={['/reviews']}><Reviews /></MemoryRouter></LanguageProvider>;
+  return (
+    <LanguageProvider lang={lang}>
+      <AuthProvider>
+        <MemoryRouter initialEntries={['/reviews']}>
+          <Routes>
+            <Route path="/reviews" element={<Reviews />} />
+            <Route path="/reviews/:slug" element={<TestArticle />} />
+          </Routes>
+        </MemoryRouter>
+      </AuthProvider>
+    </LanguageProvider>
+  );
 }
 
 // Le contrôle monte aussi le vrai composant SEO : ses métadonnées sont posées

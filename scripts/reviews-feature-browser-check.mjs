@@ -67,9 +67,15 @@ try {
     { width: 320, height: 720, lang: 'ar', theme: 'light', mobile: true },
   ];
   const expected = {
-    fr: { kicker: /DERNIER TEST VIDÉO/, play: /REGARDER LE TEST VIDÉO/, byline: /PAR CHAFT/, read: /LIRE LE TEST ÉCRIT/, start: /Lecture à partir de/, full: /Voir depuis le début/, card: /Graphismes, combats navals et exploration/, video: /TEST VIDÉO/, score: '8,5', youtube: /VOIR SUR YOUTUBE/, close: /Fermer la vidéo/ },
-    en: { kicker: /LATEST VIDEO REVIEW/, play: /WATCH THE VIDEO REVIEW/, byline: /BY CHAFT/, read: /READ THE WRITTEN REVIEW/, start: /Starts at/, full: /Watch from the beginning/, card: /Graphics, naval combat and exploration/, video: /VIDEO REVIEW/, score: '8.5', youtube: /WATCH ON YOUTUBE/, close: /Close the video/ },
-    ar: { kicker: /أحدث مراجعة بالفيديو/, play: /شاهد المراجعة بالفيديو/, byline: /بقلم شافت/, read: /اقرأ المراجعة المكتوبة/, start: /يبدأ الفيديو عند/, full: /شاهد من البداية/, card: /الرسوم والمعارك البحرية والاستكشاف/, video: /مراجعة فيديو/, score: '8,5', youtube: /شاهد على يوتيوب/, close: /إغلاق الفيديو/ },
+    fr: { play: /REGARDER LE TEST VIDÉO/, start: /Lecture à partir de/, full: /Voir depuis le début/, card: /Graphismes, combats navals et exploration/, video: /TEST VIDÉO/, score: '8,5', youtube: /VOIR SUR YOUTUBE/, close: /Fermer la vidéo/ },
+    en: { play: /WATCH THE VIDEO REVIEW/, start: /Starts at/, full: /Watch from the beginning/, card: /Graphics, naval combat and exploration/, video: /VIDEO REVIEW/, score: '8.5', youtube: /WATCH ON YOUTUBE/, close: /Close the video/ },
+    ar: { play: /شاهد المراجعة بالفيديو/, start: /يبدأ الفيديو عند/, full: /شاهد من البداية/, card: /الرسوم والمعارك البحرية والاستكشاف/, video: /مراجعة فيديو/, score: '8,5', youtube: /شاهد على يوتيوب/, close: /إغلاق الفيديو/ },
+  };
+
+  const raymanExpected = {
+    fr: { heading: 'LE TEST À LA UNE.', others: 'AUTRES TESTS', title: 'RAYMAN LEGENDS RETOLD', byline: 'PAR CHAFT · RÉDACTEUR EN CHEF', excerpt: 'Plateforme précise, niveaux musicaux et dragons', lead: 'Il y a des jeux qui nous marquent', scoreLabel: 'Note du jeu : 9 sur 10', read: 'LIRE LE TEST' },
+    en: { heading: 'FEATURED REVIEW.', others: 'MORE REVIEWS', title: 'RAYMAN LEGENDS RETOLD', byline: 'BY CHAFT · EDITOR-IN-CHIEF', excerpt: 'Precise platforming, musical stages and dragons', lead: 'Some games stay with us', scoreLabel: 'Game score : 9 out of 10', read: 'READ THE REVIEW' },
+    ar: { heading: 'المراجعة المختارة.', others: 'مراجعات أخرى', title: 'رايمان ليجندز ريتولد', byline: 'بقلم شافت · رئيس التحرير', excerpt: 'مراحل دقيقة وموسيقية وتنانين', lead: 'هناك ألعاب تبقى في ذاكرتنا', scoreLabel: 'تقييم اللعبة : 9 من 10', read: 'اقرأ المراجعة' },
   };
 
   const zeldaExpected = {
@@ -85,19 +91,19 @@ try {
   };
   const gtaCorrections = {
     fr: {
-      heading: '1. QUE VAUT LA VERSION PS5 STANDARD ?', con: 'Pas de version 60 FPS',
+      heading: '1. QUE VAUT LA VERSION PS5 STANDARD ?', con: 'Pas de version 60 FPS', pro: 'Ça tourne sur une PS5 de 2020',
       removedContext: /date et les modalités d’accès/i, removedScore: /GOTY/i,
-      captions: ['01 / Panorama de Vice City', '02 / Le Starlet Motel à Port Gellhorn', '03 / Une rue des Leonida Keys', '04 / Les Grassrivers au bord de l’eau', '05 / Visages de Vice City', '06 / Motards à Ambrosia', '07 / Tout-terrain à Mount Kalaga'],
+      captions: ['01 / Panorama de Vice City', '02 / Le Starlet Motel à Port Gellhorn', '03 / Une rue des Leonida Keys', '04 / Les Grassrivers au bord de l’eau', '05 / Visages de Vice City', '06 / Motards à Ambrosia', '07 / Tout-terrain à Mount Kalaga', '08 / Voitures et motos à Vice City'],
     },
     en: {
-      heading: '1. HOW DOES THE STANDARD PS5 VERSION FARE?', con: 'No 60 FPS version',
+      heading: '1. HOW DOES THE STANDARD PS5 VERSION FARE?', con: 'No 60 FPS version', pro: 'It runs on a 2020 PS5',
       removedContext: /test date and how the game was accessed/i, removedScore: /GOTY/i,
-      captions: ['01 / A view of Vice City', '02 / Starlet Motel in Port Gellhorn', '03 / A street in the Leonida Keys', '04 / The Grassrivers waterfront', '05 / Faces of Vice City', '06 / Bikers in Ambrosia', '07 / Off-roading at Mount Kalaga'],
+      captions: ['01 / A view of Vice City', '02 / Starlet Motel in Port Gellhorn', '03 / A street in the Leonida Keys', '04 / The Grassrivers waterfront', '05 / Faces of Vice City', '06 / Bikers in Ambrosia', '07 / Off-roading at Mount Kalaga', '08 / Cars and motorcycles in Vice City'],
     },
     ar: {
-      heading: '1. ما مستوى نسخة PS5 القياسية؟', con: 'لا توجد نسخة بسرعة 60 إطارًا في الثانية',
+      heading: '1. ما مستوى نسخة PS5 القياسية؟', con: 'لا توجد نسخة بسرعة 60 إطارًا في الثانية', pro: 'تعمل على جهاز PS5 من عام 2020',
       removedContext: /تاريخ الاختبار أو طريقة الحصول/, removedScore: /لعبة العام/,
-      captions: ['01 / إطلالة على Vice City', '02 / فندق Starlet في Port Gellhorn', '03 / شارع في Leonida Keys', '04 / الواجهة المائية في Grassrivers', '05 / وجوه من Vice City', '06 / دراجون في Ambrosia', '07 / دراجات وعرة في Mount Kalaga'],
+      captions: ['01 / إطلالة على Vice City', '02 / فندق Starlet في Port Gellhorn', '03 / شارع في Leonida Keys', '04 / الواجهة المائية في Grassrivers', '05 / وجوه من Vice City', '06 / دراجون في Ambrosia', '07 / دراجات وعرة في Mount Kalaga', '08 / سيارات ودراجات نارية في فايس سيتي'],
     },
   };
   const gtaImage = '/reviews/gta-6-jason-lucia.webp';
@@ -107,6 +113,8 @@ try {
     ar: { alt: 'رسم رسمي للعبة GTA VI: جيسون ولوسيا على سيارة بين النخيل عند الغروب، إلى جانب شعار اللعبة. © Rockstar Games.', credit: 'رسم رسمي · © ROCKSTAR GAMES' },
   };
 
+  // Les iframes hors écran peuvent suspendre requestAnimationFrame : les
+  // attentes de messages emploient donc un intervalle plutôt que le polling rAF.
   const selectedCases = process.env.REVIEWS_TEST_CASE
     ? cases.filter(({ width, lang }) => `${width}-${lang}` === process.env.REVIEWS_TEST_CASE)
     : cases;
@@ -151,56 +159,33 @@ try {
       await page.goto(`${address}${base}reviews`, { waitUntil: 'domcontentloaded' });
       await page.waitForFunction((language) => document.documentElement.lang === language
         && document.documentElement.dir === (language === 'ar' ? 'rtl' : 'ltr'), lang);
-      const feature = page.locator('.video-review-feature');
-      const poster = feature.locator('.review-video-poster');
-      const copy = feature.locator('.video-review-feature-copy');
-      await poster.waitFor({ state: 'visible' });
-      if (test.thumbnail === 'offline') {
-        await poster.locator('.video-thumb-fallback').waitFor({ state: 'attached' });
-        assert.equal(await poster.locator('img').count(), 0);
-        assert.equal(await poster.locator('.video-thumb-fallback').isVisible(), false, 'le cadre générique ne masque pas le visuel de repli');
-        assert.deepEqual([...new Set(thumbRequests)], thumbChain, 'toutes les qualités YouTube sont essayées avant le repli');
-      } else {
-        const expectedThumb = thumbChain[test.thumbnail === 'next-quality' ? 1 : 0];
-        await page.waitForFunction((src) => {
-          const image = document.querySelector('.video-review-feature .review-video-poster img');
-          return image?.src === src && image.complete && image.naturalWidth > 0;
-        }, expectedThumb);
-        await poster.locator('img').evaluate((image) => image.decode());
-        assert.deepEqual([...new Set(thumbRequests)], thumbChain.slice(0, test.thumbnail === 'next-quality' ? 2 : 1));
-      }
-      const fallbackImage = await poster.evaluate(async (button) => {
-        const match = getComputedStyle(button).backgroundImage.match(/^url\(["']?(.*?)["']?\)$/);
-        if (!match) return '';
-        const image = new Image();
-        image.src = match[1];
-        await image.decode();
-        return image.src;
-      });
-      assert.ok(fallbackImage.endsWith('/reviews/rayman-legends-retold.webp'), 'le visuel Ubisoft reste disponible en repli');
-      if (width === 1440) {
-        // Deux notifications tardives pour la même image ne doivent pas faire
-        // sauter la qualité suivante (notamment avec une erreur en cache).
-        await poster.locator('img').evaluate((image) => {
-          image.dispatchEvent(new Event('error'));
-          image.dispatchEvent(new Event('error'));
-        });
-        await page.waitForFunction((src) => {
-          const image = document.querySelector('.video-review-feature .review-video-poster img');
-          return image?.src === src && image.complete && image.naturalWidth > 0;
-        }, thumbChain[1]);
-        assert.deepEqual([...new Set(thumbRequests)], thumbChain.slice(0, 2), 'une seule descente pour deux erreurs de la même source');
-      }
-      assert.equal(await feature.locator('iframe').count(), 0, 'pas de chargement YouTube avant le clic');
-      assert.match(await feature.locator('.video-review-feature-kicker').innerText(), expected[lang].kicker);
-      assert.match(await poster.getAttribute('aria-label'), expected[lang].play);
-      assert.match(await copy.innerText(), expected[lang].byline);
-      assert.match(await copy.innerText(), /9\s*\/10/);
-      assert.match(await feature.locator('.video-review-feature-link').innerText(), expected[lang].read);
-      assert.equal(await feature.locator('.video-review-feature-link').getAttribute('href'), `${base}reviews/rayman-legends-retold`);
+      const raymanHref = `${base}reviews/rayman-legends-retold`;
+      const raymanCard = page.locator(`.written-review-link[href="${raymanHref}"]`);
+      await page.waitForFunction(({ href, title, byline, excerpt }) => {
+        const card = document.querySelector(`.written-review-link[href="${href}"]`);
+        return card?.querySelector('h2')?.textContent === title
+          && card.querySelector('.written-review-copy > p')?.textContent.startsWith(excerpt)
+          && card.textContent.includes(byline);
+      }, { href: raymanHref, ...raymanExpected[lang] });
+      assert.equal(await raymanCard.count(), 1, 'une seule carte Rayman');
+      assert.equal(await raymanCard.evaluate((link) => link.closest('article').className), 'written-review-card',
+        'Rayman utilise le même gabarit que les autres tests');
+      assert.equal((await raymanCard.locator('.written-review-score strong').innerText()).replace(/\s/g, ''), '9/10');
+      assert.equal(await raymanCard.locator('.written-review-score').getAttribute('aria-label'), raymanExpected[lang].scoreLabel);
+      assert.ok((await raymanCard.locator('.written-review-read').textContent()).includes(raymanExpected[lang].read));
+      const raymanImage = raymanCard.locator('.written-review-image img');
+      assert.ok((await raymanImage.getAttribute('src')).endsWith('/reviews/rayman-legends-retold.webp'));
+      assert.ok((await raymanImage.getAttribute('alt')).includes('Ubisoft'));
+      await raymanImage.evaluate((image) => image.decode());
+      assert.doesNotMatch(await raymanCard.innerText(), /undefined/i);
+      assert.equal(await page.locator('.video-review-feature').count(), 0, 'aucun bandeau Rayman à la une');
+      assert.equal(await page.locator('iframe[src*="TeSl9ltABP8"]').count(), 0, 'la vidéo Rayman est dans son article');
+      assert.equal(thumbRequests.length, 0, 'pas de miniature vidéo Rayman sur la page Tests');
+      assert.equal(await page.locator('.written-review-heading h1').textContent(), raymanExpected[lang].heading);
+      assert.ok((await page.locator('.written-review-list-label').textContent()).includes(raymanExpected[lang].others));
       const writtenCards = await page.locator('.written-review-link').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
       assert.deepEqual(writtenCards, [
-        'zelda-ocarina-of-time-remake', 'phantom-blade-zero', 'ace-combat-8-wings-of-theve', 'call-of-duty-modern-warfare-4',
+        'zelda-ocarina-of-time-remake', 'rayman-legends-retold', 'phantom-blade-zero', 'ace-combat-8-wings-of-theve', 'call-of-duty-modern-warfare-4',
       ].map((slug) => `${base}reviews/${slug}`), 'les autres tests restent accessibles, sans doublons de GTA ou Rayman');
       const cardOrder = await page.locator('.written-review-list > article').evaluateAll((cards) => cards.map((card) => (
         card.querySelector('.written-review-link')?.getAttribute('href') || card.id
@@ -250,12 +235,28 @@ try {
       assert.equal(await zeldaScore.getAttribute('aria-label'), zeldaExpected[lang].scoreLabel);
       assert.ok((await zeldaCard.locator('img').getAttribute('src')).endsWith('/reviews/zelda-ocarina-of-time.webp'));
       assert.doesNotMatch(await zeldaCard.innerText(), /undefined/i);
-      assert.equal(await page.locator('.video-review-feature').count(), 1, 'un seul bandeau Rayman');
-      assert.ok(await gtaCard.evaluate((element) => element.compareDocumentPosition(document.querySelector('.video-review-feature')) & Node.DOCUMENT_POSITION_FOLLOWING),
-        'la une GTA précède le bandeau Rayman');
-      assert.ok(await feature.evaluate((element) => element.compareDocumentPosition(document.querySelector('.written-review-list')) & Node.DOCUMENT_POSITION_FOLLOWING),
-        'le bandeau vidéo reste placé avant les autres tests');
+      assert.ok(await gtaCard.evaluate((element) => element.compareDocumentPosition(document.querySelector('.written-review-list')) & Node.DOCUMENT_POSITION_FOLLOWING),
+        'la une GTA précède la grille des autres tests');
       assert.ok((await gtaCard.boundingBox()).y < height, 'la une GTA est visible dès le haut de la page Tests');
+      const raymanLayout = await raymanCard.evaluate((element) => {
+        const card = element.getBoundingClientRect();
+        const image = element.querySelector('.written-review-image').getBoundingClientRect();
+        const score = element.querySelector('.written-review-score').getBoundingClientRect();
+        const outside = [...element.querySelectorAll('h2, .written-review-kicker, .written-review-meta, .written-review-read')]
+          .filter((node) => node.scrollWidth > node.clientWidth + 2)
+          .map((node) => node.className || node.tagName);
+        return { card: card.toJSON(), image: image.toJSON(), score: score.toJSON(), outside,
+          overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 };
+      });
+      assert.equal(raymanLayout.overflow, false, 'la grille ne déborde pas');
+      assert.deepEqual(raymanLayout.outside, [], 'les informations de Rayman ne sont pas coupées');
+      assert.ok(raymanLayout.card.left >= -1 && raymanLayout.card.right <= width + 1, 'la carte reste dans la fenêtre');
+      assert.ok(raymanLayout.card.width >= 44 && raymanLayout.card.height >= 44, 'la carte entière est une cible tactile');
+      assert.ok(raymanLayout.score.left >= raymanLayout.image.left - 1 && raymanLayout.score.right <= raymanLayout.image.right + 1
+        && raymanLayout.score.top >= raymanLayout.image.top - 1 && raymanLayout.score.bottom <= raymanLayout.image.bottom + 1,
+      'la note reste dans le visuel');
+      const zeldaImageBox = await zeldaCard.locator('.written-review-image').boundingBox();
+      assert.ok(Math.abs(zeldaImageBox.width - raymanLayout.image.width) < 2, 'même largeur pour Rayman et Zelda');
       for (const selector of ['#short-review', '#dossiers-tests', '#reels-tests']) {
         assert.equal(await page.locator(selector).count(), 1, `${selector} reste disponible`);
       }
@@ -263,83 +264,10 @@ try {
       assert.equal(await page.locator('#black-flag iframe[src*="0e5yXxfchLA"]').count(), 1, 'le dossier Black Flag reste présent');
       assert.equal(await page.locator('#tcl-c6k iframe[src*="-kgkZrP5LrI"]').count(), 1, 'le dossier TCL reste présent');
 
-      const before = await feature.evaluate((element) => {
-        const rect = (selector) => {
-          const r = element.querySelector(selector).getBoundingClientRect();
-          return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height };
-        };
-        const outside = [...element.querySelectorAll('h2, p, .video-review-feature-meta, .video-review-feature-link, .review-video-meta, .review-video-links')]
-          .filter((node) => node.scrollWidth > node.clientWidth + 1).map((node) => node.className || node.tagName);
-        return { video: rect('.review-video-frame'), copy: rect('.video-review-feature-copy'), button: rect('.review-video-poster'),
-          overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1, outside };
-      });
-      assert.equal(before.overflow, false, 'aucun défilement horizontal');
-      assert.deepEqual(before.outside, [], 'aucun texte tronqué');
-      assert.ok(before.button.width >= 44 && before.button.height >= 44, 'bouton de lecture tactile');
-      assert.ok(Math.abs(before.video.width / before.video.height - 16 / 9) < .02, 'aperçu au format paysage 16:9');
-      assert.ok(before.video.top < before.copy.bottom && before.copy.top < before.video.bottom, 'vidéo et texte côte à côte');
-      assert.ok(lang === 'ar' ? before.video.left >= before.copy.right - 1 : before.video.right <= before.copy.left + 1,
-        'ordre horizontal adapté au sens de lecture');
-
-      const youtubeLinks = await feature.locator('.review-video-links a').evaluateAll((links) => links.map((link) => ({
-        url: link.href, target: link.target, rel: link.rel,
-      })));
-      assert.equal(youtubeLinks.length, 1, 'un seul lien Rayman, vers le début');
-      const full = new URL(youtubeLinks[0].url);
-      assert.equal(full.searchParams.get('v'), 'TeSl9ltABP8');
-      assert.equal(full.searchParams.has('t'), false);
-      assert.equal(full.searchParams.has('start'), false);
-      assert.match(await feature.locator('.review-video-links').innerText(), expected[lang].full);
-      assert.doesNotMatch(await feature.innerText(), /1:53/);
-      assert.doesNotMatch(await feature.innerText(), expected[lang].start);
-      assert.doesNotMatch(await poster.getAttribute('aria-label'), /1:53/);
-      assert.ok(youtubeLinks.every((link) => link.target === '_blank' && link.rel.includes('noopener')));
-
-      // Tactile sur téléphone, clavier sur ordinateur : dans les deux cas le
-      // focus doit suivre le bouton remplacé par l'iframe. Le bandeau vidéo se
-      // trouve désormais sous la une GTA, il faut d'abord l'amener à l'écran.
-      await poster.scrollIntoViewIfNeeded();
-      if (mobile) {
-        await poster.tap();
-      } else {
-        await poster.focus();
-        await page.keyboard.press('Enter');
-      }
-      await feature.locator('iframe').waitFor();
-      await page.waitForFunction(() => document.activeElement?.matches('.video-review-feature iframe'));
-      assert.ok((await feature.getAttribute('class')).includes('is-activated'));
-      const embed = new URL(await feature.locator('iframe').getAttribute('src'));
-      assert.equal(embed.pathname, '/embed/TeSl9ltABP8');
-      assert.equal(embed.searchParams.has('start'), false, 'Rayman démarre au début');
-      assert.equal(embed.searchParams.get('autoplay'), '1');
-      assert.equal(embed.searchParams.get('enablejsapi'), '1');
-      // Le focus peut déclencher un défilement doux : attendre sa fin avant
-      // de vérifier que le lecteur est réellement accessible sous le pointeur.
-      await page.waitForFunction(() => {
-        const node = document.querySelector('.video-review-feature .review-video-frame');
-        if (!node) return false;
-        const r = node.getBoundingClientRect();
-        const x = r.left + r.width / 2;
-        const y = r.top + r.height / 2;
-        return x >= 0 && x < innerWidth && y >= 0 && y < innerHeight
-          && document.elementFromPoint(x, y) === node.querySelector('iframe');
-      }, null, { timeout: 5000 });
-      const afterLayout = await feature.evaluate((element) => ({
-        video: element.querySelector('.review-video-frame').getBoundingClientRect().toJSON(),
-        copy: element.querySelector('.video-review-feature-copy').getBoundingClientRect().toJSON(),
-      }));
-      const after = afterLayout.video;
-      assert.ok(after.width >= 200 && after.height >= 200, 'lecteur intégré assez grand pour ses commandes');
-      if (width <= 600) {
-        assert.ok(after.width > before.video.width * 1.5, 'le lecteur s’agrandit sur téléphone');
-        assert.ok(afterLayout.copy.top >= after.bottom - 1, 'le texte passe sous le lecteur ouvert');
-      } else {
-        assert.ok(Math.abs(after.width - before.video.width) < 2, 'le format horizontal reste stable sur grand écran');
-      }
-      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
-
-      const raymanPlayer = await (await feature.locator('iframe').elementHandle()).contentFrame();
-      await raymanPlayer.waitForFunction(() => Array.isArray(window.__ytCommands));
+      // La modale doit mettre en pause un lecteur déjà présent sur la page.
+      const shortPlayer = await (await page.locator('#short-review iframe').elementHandle()).contentFrame();
+      await shortPlayer.waitForFunction(() => Array.isArray(window.__ytCommands), null, { polling: 100 });
+      await shortPlayer.evaluate(() => { window.__ytCommands.length = 0; });
       const blackCard = page.locator('#black-flag-resynced-video');
       const blackPoster = blackCard.locator('.video-review-card-poster');
       const blackAction = blackCard.locator('.video-review-card-action');
@@ -421,8 +349,8 @@ try {
       assert.equal(blackEmbed.searchParams.get('enablejsapi'), '1');
       assert.equal(await modal.locator('a').getAttribute('href'), 'https://www.youtube.com/watch?v=0e5yXxfchLA');
       const modalPlayer = await (await modal.locator('iframe').elementHandle()).contentFrame();
-      await modalPlayer.waitForFunction(() => Array.isArray(window.__ytCommands));
-      await raymanPlayer.waitForFunction(() => window.__ytCommands.some((command) => command?.func === 'pauseVideo'));
+      await modalPlayer.waitForFunction(() => Array.isArray(window.__ytCommands), null, { polling: 100 });
+      await shortPlayer.waitForFunction(() => window.__ytCommands.some((command) => command?.func === 'pauseVideo'), null, { polling: 100 });
       assert.equal(await modalPlayer.evaluate(() => window.__ytCommands.some((command) => command?.func === 'pauseVideo')), false,
         'la pause des lecteurs précédents ne coupe pas le nouveau lecteur');
       // Mesurer les dimensions finales aussi quand l'animation est activée.
@@ -462,29 +390,148 @@ try {
       assert.equal(await page.evaluate(() => document.body.style.overflow), previousOverflow);
       assert.equal(await trigger.evaluate((element) => element === document.activeElement), true, 'la fermeture rend le focus au déclencheur');
 
-      await feature.locator('.video-review-feature-link').click();
-      await page.waitForURL(`**${base}reviews/rayman-legends-retold`);
+      // Rayman se rejoint depuis la grille ; sa review vidéo reste dans l'article.
+      await raymanCard.scrollIntoViewIfNeeded();
+      if (mobile) await raymanCard.tap();
+      else {
+        await raymanCard.focus();
+        await page.keyboard.press('Enter');
+      }
+      await page.waitForURL(`${address}${raymanHref}`);
+      await page.waitForFunction(({ language, title, byline, lead }) => {
+        const text = (selector) => document.querySelector(selector)?.textContent || '';
+        return text('h1').startsWith(title) && text('.article-byline').includes(byline)
+          && text('.article-lead').startsWith(lead)
+          && (language === 'fr' || document.querySelector('.article-lang--translated'));
+      }, { language: lang, ...raymanExpected[lang] });
+      assert.equal((await page.locator('.review-score-card strong').innerText()).replace(/\s/g, ''), '9/10');
+      assert.equal(await page.locator('.article-gallery-open').count(), 3, 'la galerie Rayman reste présente');
+      assert.doesNotMatch(await page.locator('.article-layout-test').innerText(), /undefined/i);
+      await page.locator('.article-cover img').evaluate((image) => image.decode());
+      const raymanArticleLayout = await page.evaluate(() => {
+        const cover = document.querySelector('.article-cover').getBoundingClientRect();
+        const title = document.querySelector('.article-cover strong').getBoundingClientRect();
+        const body = document.querySelector('.article-layout-test .article-body').getBoundingClientRect();
+        const outside = [...document.querySelectorAll('.article-heading h1, .article-byline, .review-test-context, .article-body h2, .article-body > p')]
+          .filter((node) => node.scrollWidth > node.clientWidth + 2).map((node) => node.textContent.trim().slice(0, 50));
+        return { cover: cover.toJSON(), title: title.toJSON(), body: body.toJSON(), outside };
+      });
+      assert.ok(raymanArticleLayout.cover.left >= -1 && raymanArticleLayout.cover.right <= width + 1, 'la couverture Rayman reste dans la fenêtre');
+      assert.ok(raymanArticleLayout.title.left >= raymanArticleLayout.cover.left - 1
+        && raymanArticleLayout.title.right <= raymanArticleLayout.cover.right + 1, 'le titre de la couverture reste visible');
+      assert.ok(raymanArticleLayout.body.left >= -1 && raymanArticleLayout.body.right <= width + 1, 'le corps Rayman reste dans la fenêtre');
+      assert.deepEqual(raymanArticleLayout.outside, [], 'le texte Rayman ne déborde pas');
+
       const articleVideo = page.locator('#review-video');
       const articlePoster = articleVideo.locator('.review-video-poster');
-      await articlePoster.waitFor();
+      await articlePoster.scrollIntoViewIfNeeded();
+      await articlePoster.waitFor({ state: 'visible' });
+      if (test.thumbnail === 'offline') {
+        await articlePoster.locator('.video-thumb-fallback').waitFor({ state: 'attached' });
+        assert.equal(await articlePoster.locator('img').count(), 0);
+        assert.equal(await articlePoster.locator('.video-thumb-fallback').isVisible(), false, 'le repli YouTube ne masque pas le visuel Ubisoft');
+        assert.deepEqual([...new Set(thumbRequests)], thumbChain, 'toutes les qualités YouTube sont essayées avant le repli');
+      } else {
+        const expectedThumb = thumbChain[test.thumbnail === 'next-quality' ? 1 : 0];
+        await page.waitForFunction((src) => {
+          const image = document.querySelector('#review-video .review-video-poster img');
+          return image?.src === src && image.complete && image.naturalWidth > 0;
+        }, expectedThumb);
+        await articlePoster.locator('img').evaluate((image) => image.decode());
+        assert.deepEqual([...new Set(thumbRequests)], thumbChain.slice(0, test.thumbnail === 'next-quality' ? 2 : 1));
+      }
+      const fallbackImage = await articlePoster.evaluate(async (button) => {
+        const match = getComputedStyle(button).backgroundImage.match(/^url\(["']?(.*?)["']?\)$/);
+        if (!match) return '';
+        const image = new Image();
+        image.src = match[1];
+        await image.decode();
+        return image.src;
+      });
+      assert.ok(fallbackImage.endsWith('/reviews/rayman-legends-retold.webp'), 'le visuel Ubisoft reste disponible en repli');
+      if (width === 1440) {
+        // Deux erreurs tardives pour la même source ne doivent pas sauter une qualité.
+        await articlePoster.locator('img').evaluate((image) => {
+          image.dispatchEvent(new Event('error'));
+          image.dispatchEvent(new Event('error'));
+        });
+        await page.waitForFunction((src) => {
+          const image = document.querySelector('#review-video .review-video-poster img');
+          return image?.src === src && image.complete && image.naturalWidth > 0;
+        }, thumbChain[1]);
+        assert.deepEqual([...new Set(thumbRequests)], thumbChain.slice(0, 2), 'une seule descente pour deux erreurs de la même source');
+      }
+      assert.equal(await articleVideo.locator('iframe').count(), 0, 'pas de chargement YouTube avant le clic');
+      assert.match(await articlePoster.getAttribute('aria-label'), expected[lang].play);
       assert.doesNotMatch(await articleVideo.innerText(), /1:53/);
       assert.doesNotMatch(await articleVideo.innerText(), expected[lang].start);
       assert.doesNotMatch(await articlePoster.getAttribute('aria-label'), /1:53/);
-      assert.equal(await articleVideo.locator('.review-video-links a').count(), 1);
-      const articleYoutube = new URL(await articleVideo.locator('.review-video-links a').getAttribute('href'));
-      assert.equal(articleYoutube.searchParams.get('v'), 'TeSl9ltABP8');
-      assert.equal(articleYoutube.searchParams.has('t'), false);
+      const posterBox = await articlePoster.boundingBox();
+      assert.ok(posterBox.width >= 44 && posterBox.height >= 44, 'bouton de lecture tactile');
+      assert.ok(Math.abs(posterBox.width / posterBox.height - 16 / 9) < .03, 'aperçu au format paysage');
+      const youtubeLinks = await articleVideo.locator('.review-video-links a').evaluateAll((links) => links.map((link) => ({
+        url: link.href, target: link.target, rel: link.rel,
+      })));
+      assert.equal(youtubeLinks.length, 1, 'un seul lien Rayman, vers le début');
+      const full = new URL(youtubeLinks[0].url);
+      assert.equal(full.searchParams.get('v'), 'TeSl9ltABP8');
+      assert.equal(full.searchParams.has('t'), false);
+      assert.equal(full.searchParams.has('start'), false);
+      assert.match(await articleVideo.locator('.review-video-links').innerText(), expected[lang].full);
+      assert.ok(youtubeLinks.every((link) => link.target === '_blank' && link.rel.includes('noopener')));
+
+      // La bande-annonce Ubisoft est distincte ; l'activation de la review
+      // doit la mettre en pause sans interrompre le nouveau lecteur.
+      const trailer = page.locator('.article-video--trailer iframe[src*="w3JsAX5cuho"]');
+      assert.equal(await trailer.count(), 1);
+      await trailer.scrollIntoViewIfNeeded();
+      const trailerPlayer = await (await trailer.elementHandle()).contentFrame();
+      await trailerPlayer.waitForFunction(() => Array.isArray(window.__ytCommands), null, { polling: 100 });
+      await trailerPlayer.evaluate(() => { window.__ytCommands.length = 0; });
+      await articlePoster.scrollIntoViewIfNeeded();
       if (mobile) await articlePoster.tap();
       else {
         await articlePoster.focus();
         await page.keyboard.press('Enter');
       }
       await articleVideo.locator('iframe').waitFor();
+      await page.waitForFunction(() => document.activeElement?.matches('#review-video iframe'));
       const articleEmbed = new URL(await articleVideo.locator('iframe').getAttribute('src'));
       assert.equal(articleEmbed.pathname, '/embed/TeSl9ltABP8');
-      assert.equal(articleEmbed.searchParams.has('start'), false, 'le lecteur de l’article démarre aussi au début');
+      assert.equal(articleEmbed.searchParams.has('start'), false, 'le lecteur de l’article démarre au début');
       assert.equal(articleEmbed.searchParams.get('autoplay'), '1');
-      assert.ok(await page.locator('.article-video--trailer iframe[src*="w3JsAX5cuho"]').count(), 'la bande-annonce Ubisoft reste distincte');
+      assert.equal(articleEmbed.searchParams.get('enablejsapi'), '1');
+      await trailerPlayer.waitForFunction(() => window.__ytCommands.some((command) => command?.func === 'pauseVideo'), null, { polling: 100 });
+      const raymanPlayer = await (await articleVideo.locator('iframe').elementHandle()).contentFrame();
+      await raymanPlayer.waitForFunction(() => Array.isArray(window.__ytCommands), null, { polling: 100 });
+      assert.equal(await raymanPlayer.evaluate(() => window.__ytCommands.some((command) => command?.func === 'pauseVideo')), false,
+        'le nouveau lecteur Rayman ne se met pas lui-même en pause');
+      // Le focus peut déclencher un défilement doux : attendre que les
+      // commandes soient visibles et effectivement accessibles au toucher.
+      await page.waitForFunction(() => {
+        const node = document.querySelector('#review-video .review-video-frame');
+        if (!node) return false;
+        const r = node.getBoundingClientRect();
+        const x = r.left + r.width / 2;
+        const y = r.top + r.height / 2;
+        return x >= 0 && x < innerWidth && y >= 0 && y < innerHeight
+          && document.elementFromPoint(x, y) === node.querySelector('iframe');
+      }, null, { timeout: 5000 });
+      const playerBox = await articleVideo.locator('iframe').boundingBox();
+      assert.ok(playerBox.width >= 200 && playerBox.height >= 200, `lecteur Rayman utilisable (${playerBox.width}×${playerBox.height})`);
+      assert.ok(playerBox.x >= 0 && playerBox.x + playerBox.width <= width + 1, 'tout le lecteur reste dans la fenêtre');
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
+
+      // La galerie de cet article met aussi en pause la review qui vient de jouer.
+      const raymanGalleryTrigger = page.locator('.article-gallery-open').first();
+      await raymanGalleryTrigger.scrollIntoViewIfNeeded();
+      await raymanPlayer.evaluate(() => { window.__ytCommands.length = 0; });
+      if (mobile) await raymanGalleryTrigger.tap(); else await raymanGalleryTrigger.click();
+      await page.locator('.article-lightbox[role="dialog"]').waitFor();
+      await raymanPlayer.waitForFunction(() => window.__ytCommands.some((command) => command?.func === 'pauseVideo'), null, { polling: 100 });
+      await page.keyboard.press('Escape');
+      await page.locator('.article-lightbox').waitFor({ state: 'detached' });
+      assert.equal(await raymanGalleryTrigger.evaluate((element) => element === document.activeElement), true);
 
       // Le test se rejoint depuis sa carte, avec sa note et son texte complet
       // dans les trois langues, sans débordement mobile.
@@ -599,10 +646,11 @@ try {
       assert.equal(await page.locator('.article-body > h2').count(), 10, 'les dix parties du texte sont visibles');
       assert.equal((await page.locator('.article-body > h2').nth(1).textContent()).replace(/\s+/g, ' ').trim(), gtaCorrections[lang].heading);
       assert.ok((await page.locator('.article-body > p').allTextContents()).some((text) => text.trim() === '9/10'), 'la conclusion ne conserve que la note');
-      assert.equal(await page.locator('.pc-pros li').count(), 4);
+      assert.equal(await page.locator('.pc-pros li').count(), 5);
+      assert.equal(await page.locator('.pc-pros li').last().innerText(), gtaCorrections[lang].pro);
       assert.equal(await page.locator('.pc-cons li').count(), 3);
       assert.equal(await page.locator('.pc-cons li').first().innerText(), gtaCorrections[lang].con);
-      assert.equal(await page.locator('.article-gallery-open').count(), 7);
+      assert.equal(await page.locator('.article-gallery-open').count(), 8);
       assert.deepEqual(await page.locator('.article-gallery-item figcaption').allTextContents(), gtaCorrections[lang].captions);
       const gtaImagePositions = await page.locator('.article-body').evaluate((body) => {
         let paragraph = -1;
@@ -613,7 +661,21 @@ try {
         }
         return positions;
       });
-      assert.deepEqual(gtaImagePositions, [4, 8, 13, 17, 21, 26, 30], 'les sept images sont réparties au fil des paragraphes');
+      assert.deepEqual(gtaImagePositions, [3, 7, 11, 15, 18, 22, 26, 29], 'les images restent dans l’ordre au fil de la lecture');
+      const vehiclePlacement = await page.locator('.article-body').evaluate((body) => {
+        const figure = body.querySelector('img[src$="/screenshots/gta-6-technique/vehicules-vice-city.webp"]')
+          ?.closest('figure.article-gallery-inline');
+        const headings = [...body.querySelectorAll(':scope > h2')];
+        let previousHeading = figure?.previousElementSibling;
+        while (previousHeading && !previousHeading.matches('h2')) previousHeading = previousHeading.previousElementSibling;
+        return {
+          section: headings.indexOf(previousHeading),
+          afterParagraph: figure?.previousElementSibling?.tagName === 'P',
+          beforeConclusion: figure?.nextElementSibling === headings[9],
+        };
+      });
+      assert.deepEqual(vehiclePlacement, { section: 8, afterParagraph: true, beforeConclusion: true },
+        'le visuel des véhicules suit la partie 8 et précède immédiatement la conclusion');
       assert.ok((await page.locator('.article-gallery-credit').innerText()).includes(gtaExpected[lang].credit));
       assert.equal(await page.locator('.article-gallery-credit a').getAttribute('href'), 'https://www.rockstargames.com/VI/media/screenshots');
       assert.doesNotMatch(await page.locator('.article-layout-test').innerText(), /undefined/i);
@@ -679,7 +741,7 @@ try {
       assert.equal(gtaLayout.titleFits, true, 'le titre du visuel GTA reste lisible');
       assert.deepEqual(gtaLayout.textOverflow, [], 'aucun texte du test GTA ne déborde');
       assert.deepEqual(gtaLayout.orphanedPunctuation, [], 'la ponctuation reste avec le mot précédent');
-      const gtaImageNames = ['vice-city', 'port-gellhorn', 'leonida-keys', 'grassrivers', 'vice-city-habitants', 'ambrosia', 'mount-kalaga'];
+      const gtaImageNames = ['vice-city', 'port-gellhorn', 'leonida-keys', 'grassrivers', 'vice-city-habitants', 'ambrosia', 'mount-kalaga', 'vehicules-vice-city'];
       const gtaAlts = [];
       for (const [i, name] of gtaImageNames.entries()) {
         const image = page.locator('.article-gallery-open img').nth(i);
@@ -697,17 +759,17 @@ try {
         await page.keyboard.press('Enter');
       }
       await page.locator('.article-lightbox[role="dialog"]').waitFor();
-      assert.match(await page.locator('.article-lightbox-count').innerText(), /01\s*\/\s*07/);
+      assert.match(await page.locator('.article-lightbox-count').innerText(), /01\s*\/\s*08/);
       for (let i = 1; i < gtaImageNames.length; i++) {
         await page.keyboard.press('ArrowRight');
-        assert.equal(await page.locator('.article-lightbox-count').innerText(), `${String(i + 1).padStart(2, '0')} / 07`);
+        assert.equal(await page.locator('.article-lightbox-count').innerText(), `${String(i + 1).padStart(2, '0')} / 08`);
         assert.equal(await page.locator('.article-lightbox-caption').textContent(), gtaCorrections[lang].captions[i]);
         assert.equal(await page.locator('.article-lightbox-stage img').getAttribute('alt'), gtaAlts[i]);
       }
       await page.keyboard.press('Home');
-      assert.match(await page.locator('.article-lightbox-count').innerText(), /01\s*\/\s*07/);
+      assert.match(await page.locator('.article-lightbox-count').innerText(), /01\s*\/\s*08/);
       await page.keyboard.press('End');
-      assert.match(await page.locator('.article-lightbox-count').innerText(), /07\s*\/\s*07/);
+      assert.match(await page.locator('.article-lightbox-count').innerText(), /08\s*\/\s*08/);
       await page.keyboard.press('Escape');
       await page.locator('.article-lightbox').waitFor({ state: 'detached' });
       assert.equal(await gtaGalleryTrigger.evaluate((element) => element === document.activeElement), true, 'la galerie GTA rend le focus');

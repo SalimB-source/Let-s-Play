@@ -111,7 +111,8 @@ const fields = {
     "Exceptional art direction and lighting",
     "The diversity and coherence of Leonida’s regions",
     "A world rich in detail, inhabitants, weather and wildlife",
-    "The modelling of characters, vehicles and water"
+    "The modelling of characters, vehicles and water",
+    "It runs on a 2020 PS5"
   ],
   "cons": [
     "No 60 FPS version",
@@ -150,6 +151,10 @@ const fields = {
       {
         "alt": "Off-road motorcyclists in front of silos in Mount Kalaga National Park.",
         "caption": "07 / Off-roading at Mount Kalaga"
+      },
+      {
+        "alt": "Cars drive along a Vice City street while motorcycle and quad riders perform tricks.",
+        "caption": "08 / Cars and motorcycles in Vice City"
       }
     ],
     "credit": "Official promotional cover image and screenshots published by Rockstar Games. These images illustrate the text and are not from my playthrough. © Rockstar Games.",

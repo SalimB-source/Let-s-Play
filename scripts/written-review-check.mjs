@@ -35,6 +35,20 @@ const slug = 'call-of-duty-modern-warfare-4';
 const route = `/reviews/${slug}`;
 const review = getTest(slug);
 const gallery = getArticleGallery(slug);
+
+// La dernière capture GTA doit suivre toute la partie 8 et précéder le titre
+// de conclusion, y compris quand la langue ou le nombre de paragraphes change.
+const assertVehicleAfterSection8 = (doc, section, conclusion) => {
+  const body = doc.querySelector('.article-body') || doc.querySelector('main');
+  const image = body.querySelector('img[src$="/screenshots/gta-6-technique/vehicules-vice-city.webp"]');
+  assert.ok(image, 'le visuel des véhicules est présent');
+  const figure = image.closest('figure.article-gallery-inline');
+  assert.ok(figure);
+  assert.equal(figure.previousElementSibling?.tagName, 'P');
+  assert.equal(figure.previousElementSibling.textContent, section.ps.at(-1));
+  assert.equal(figure.nextElementSibling?.tagName, 'H2');
+  assert.equal(figure.nextElementSibling.textContent, conclusion.h2);
+};
 assert.equal(review.route, route);
 assert.equal(review.score, 8);
 assert.match(review.byline, /CHAFT.*RÉDACTEUR EN CHEF/);
@@ -78,6 +92,8 @@ assert.match(gta.testContext, /je m’appuie sur les analyses de Digital Foundry
 assert.doesNotMatch(gta.testContext, /date et les modalités d’accès/i);
 assert.equal(gta.sections[1].h2, '1. QUE VAUT LA VERSION PS5 STANDARD ?');
 assert.equal(gta.cons[0], 'Pas de version 60 FPS');
+assert.equal(gta.pros.at(-1), 'Ça tourne sur une PS5 de 2020');
+assert.equal(gta.sections[8].id, 'technical-limits');
 assert.equal(gta.sections.at(-1).ps.at(-2), '9/10', 'la conclusion ne garde que la note');
 assert.equal(gta.verdictTitle, undefined, 'pas de titre supplémentaire sous la note');
 assert.equal(gta.sourceUrl, undefined, 'le test est signé Chaft, non attribué à un média tiers');
@@ -94,9 +110,10 @@ assert.equal(gtaCard.querySelector('.featured-written-review-accent').textConten
 assert.equal(gtaCard.querySelector('.featured-written-review-score strong').textContent, '9/10');
 assert.equal(gtaCard.querySelector('.featured-written-review-score').getAttribute('aria-label'), 'Note du jeu : 9 sur 10');
 assert.match(gtaCard.textContent, /CHAFT.*PS5 STANDARD/);
-assert.equal(gta.galleryItemCount, 7);
-assert.equal(gtaGallery.items.length, 7);
-assert.equal(new Set(gtaGallery.items.map(({ src }) => src)).size, 7, 'sept visuels distincts');
+assert.equal(gta.galleryItemCount, 8);
+assert.equal(gtaGallery.items.length, 8);
+assert.equal(new Set(gtaGallery.items.map(({ src }) => src)).size, 8, 'huit visuels distincts');
+assert.equal(gtaGallery.items.at(-1).afterSectionId, 'technical-limits');
 assert.equal(gtaGallery.creditSources.length, 1);
 assert.match(gtaGallery.credit, /Rockstar Games.*ne proviennent pas de ma partie/i);
 assert.ok(gtaGallery.creditSources.every(({ href }) => new URL(href).hostname === 'www.rockstargames.com'));
@@ -118,7 +135,9 @@ assert.match(gtaArticle.querySelector('.aside-card .aside-kicker').textContent, 
 assert.equal(gtaArticle.querySelector('.review-test-context p').textContent, gta.testContext);
 assert.equal(gtaArticle.querySelector('.review-test-context a'), null, 'aucune annonce sans rapport avec les conditions de test');
 assert.ok(gtaArticle.querySelector('.article-gallery-credit a[href="https://www.rockstargames.com/VI/media/screenshots"]'));
-assert.equal(gtaArticle.querySelectorAll('.article-gallery-open').length, 7);
+assert.equal(gtaArticle.querySelectorAll('.article-gallery-open').length, 8);
+assert.deepEqual([...gtaArticle.querySelectorAll('.pc-pros li')].map((li) => li.textContent), gta.pros);
+assertVehicleAfterSection8(gtaArticle, gta.sections[8], gta.sections[9]);
 assert.equal(gtaArticle.querySelector('.article-source'), null);
 const gtaBody = gtaArticle.querySelector('.article-body').textContent;
 for (const subject of [/1440p/, /TAA/, /Digital Foundry/, /PSSR/, /Xbox Series X/, /Leonida Keys/,
@@ -284,12 +303,13 @@ for (const image of ['reviews/phantom-blade-zero.webp', ...phantomGallery.items.
   assert.ok(fs.statSync(path.join(root, 'public', image)).size > 0, `image absente : ${image}`);
 }
 assert.ok(fs.existsSync(path.join(root, 'public/screenshots/phantom-blade-zero/credits.md')));
-assert.equal(cards.length, 4, 'les autres tests restent dans la grille');
+assert.equal(cards.length, 5, 'Rayman et les autres tests restent dans la grille');
 assert.equal(cards[0]?.getAttribute('href'), zeldaRoute, 'Zelda reste visible');
-assert.equal(cards[1]?.getAttribute('href'), phantomRoute, 'Phantom reste visible');
-assert.equal(cards[2]?.getAttribute('href'), aceRoute, 'Ace reste visible');
-assert.equal(cards[3]?.getAttribute('href'), route, 'MW4 reste visible');
-const phantomCard = cards[1];
+assert.equal(cards[1]?.getAttribute('href'), '/reviews/rayman-legends-retold', 'Rayman suit Zelda');
+assert.equal(cards[2]?.getAttribute('href'), phantomRoute, 'Phantom reste visible');
+assert.equal(cards[3]?.getAttribute('href'), aceRoute, 'Ace reste visible');
+assert.equal(cards[4]?.getAttribute('href'), route, 'MW4 reste visible');
+const phantomCard = cards[2];
 assert.match(phantomCard.textContent, /CHAFT.*RÉDACTEUR EN CHEF/);
 assert.match(phantomCard.textContent, /8,5\s*\/10/);
 assert.match(phantomCard.textContent, /S-GAME.*PLAYSTATION/);
@@ -341,14 +361,16 @@ assert.ok(getArticleGallery(raymanSlug).items.every(({ src }) => src.startsWith(
 assert.ok(raymanGallery.items.every(({ src }) => src.startsWith('screenshots/rayman-legends-retold/')));
 assert.equal(normalizeArticleKey(raymanRoute), raymanRoute);
 assert.equal(normalizeArticleKey(`/news/${raymanSlug}`), `/news/${raymanSlug}`);
-const raymanFeature = listing.querySelector('.video-review-feature');
-assert.ok(raymanFeature, 'le bandeau Rayman reste présent');
-assert.equal(listing.querySelectorAll('.video-review-feature').length, 1, 'un seul bandeau vidéo');
-assert.equal(listing.querySelectorAll(`.written-review-link[href="${raymanRoute}"]`).length, 0, 'la carte Rayman en double est masquée');
-assert.equal(raymanFeature.querySelector('.video-review-feature-link').getAttribute('href'), raymanRoute, 'le test écrit reste accessible');
-assert.match(raymanFeature.textContent, /CHAFT.*RÉDACTEUR EN CHEF/);
-assert.match(raymanFeature.textContent, /9\s*\/10/);
-assert.match(raymanFeature.textContent, /UBISOFT/);
+const raymanCard = listing.querySelector(`.written-review-link[href="${raymanRoute}"]`);
+assert.ok(raymanCard, 'le test Rayman est accessible par sa carte');
+assert.equal(listing.querySelectorAll('.video-review-feature').length, 0, 'aucun second bandeau à la une');
+assert.equal(listing.querySelectorAll(`.written-review-link[href="${raymanRoute}"]`).length, 1, 'une seule carte Rayman');
+assert.equal(raymanCard.closest('article').className, 'written-review-card', 'même gabarit que les autres tests');
+assert.match(raymanCard.textContent, /CHAFT.*RÉDACTEUR EN CHEF/);
+assert.match(raymanCard.textContent, /9\s*\/10/);
+assert.match(raymanCard.textContent, /UBISOFT/);
+assert.equal(raymanCard.querySelector('img').getAttribute('src'), rayman.image);
+assert.equal(raymanCard.querySelector('img').getAttribute('alt'), rayman.alt);
 const raymanArticle = new JSDOM(renderReviewPage(raymanRoute)).window.document;
 assert.match(raymanArticle.querySelector('h1').textContent, /RAYMAN LEGENDS RETOLD/);
 assert.match(raymanArticle.querySelector('.review-test-context').textContent, /clé.*3 décembre 2026/i);
@@ -398,12 +420,16 @@ for (const lang of ['en', 'ar']) {
     assert.notEqual(galleryInLanguage.items[i].caption, raymanGallery.items[i].caption);
   }
   const translatedListing = new JSDOM(renderReviewPage('/reviews', lang)).window.document;
-  assert.equal(translatedListing.querySelector(`.written-review-link[href="${raymanRoute}"]`), null,
-    `${lang} : pas de carte Rayman en double`);
-  const translatedBanner = translatedListing.querySelector('.video-review-feature');
-  assert.ok(translatedBanner, `${lang} : le bandeau Rayman reste présent`);
-  assert.equal(translatedBanner.querySelector('.video-review-feature-link').getAttribute('href'), raymanRoute);
-  assert.match(translatedBanner.textContent, /9\s*\/10/);
+  const translatedCards = translatedListing.querySelectorAll(`.written-review-link[href="${raymanRoute}"]`);
+  assert.equal(translatedCards.length, 1, `${lang} : une seule carte Rayman`);
+  const translatedCard = translatedCards[0];
+  assert.equal(translatedListing.querySelector('.video-review-feature'), null, `${lang} : aucun bandeau Rayman`);
+  assert.equal(translatedCard.querySelector('h2').textContent, listingFields.title);
+  assert.equal(translatedCard.querySelector('.written-review-copy > p').textContent, listingFields.dek);
+  assert.equal(translatedCard.querySelector('img').getAttribute('alt'), listingFields.imageAlt);
+  assert.equal(translatedCard.querySelector('.written-review-kicker').textContent, listingFields.kicker);
+  assert.ok(translatedCard.querySelector('.written-review-meta').textContent.includes(listingFields.byline));
+  assert.match(translatedCard.textContent, /9\s*\/10/);
   assert.equal(translatedFeature.review.alt, listingFields.imageAlt);
   const translatedArticle = new JSDOM(renderReviewPage(raymanRoute, lang)).window.document;
   assert.equal(translatedArticle.querySelector('.article-lead').textContent, fields.lead);
@@ -425,11 +451,11 @@ for (const lang of ['en', 'ar']) {
   }
 }
 
-// GTA : vérifier le chargement réel des corrections, des sept images,
+// GTA : vérifier le chargement réel des corrections, des huit images,
 // des crédits, de la note confirmée et de la carte dans les deux langues.
 const gtaLocalizedCorrections = {
-  en: { heading: '1. HOW DOES THE STANDARD PS5 VERSION FARE?', con: 'No 60 FPS version', removedContext: /test date and how the game was accessed/i, removedScore: /GOTY/i },
-  ar: { heading: '1. ما مستوى نسخة PS5 القياسية؟', con: 'لا توجد نسخة بسرعة 60 إطارًا في الثانية', removedContext: /تاريخ الاختبار أو طريقة الحصول/, removedScore: /لعبة العام/ },
+  en: { heading: '1. HOW DOES THE STANDARD PS5 VERSION FARE?', con: 'No 60 FPS version', pro: 'It runs on a 2020 PS5', removedContext: /test date and how the game was accessed/i, removedScore: /GOTY/i },
+  ar: { heading: '1. ما مستوى نسخة PS5 القياسية؟', con: 'لا توجد نسخة بسرعة 60 إطارًا في الثانية', pro: 'تعمل على جهاز PS5 من عام 2020', removedContext: /تاريخ الاختبار أو طريقة الحصول/, removedScore: /لعبة العام/ },
 };
 for (const lang of ['en', 'ar']) {
   assert.equal(hasArticleBody(gtaRoute, lang), true);
@@ -444,6 +470,9 @@ for (const lang of ['en', 'ar']) {
   const missingWarning = structuredClone(fields);
   delete missingWarning.testContext;
   assert.equal(isCompleteReviewTranslation(gta, missingWarning), false, 'la réserve doit être traduite');
+  const missingPro = structuredClone(fields);
+  missingPro.pros.pop();
+  assert.equal(isCompleteReviewTranslation(gta, missingPro), false, 'chaque point positif doit être traduit');
   const missingImage = structuredClone(fields);
   missingImage.gallery.items.pop();
   assert.equal(isCompleteReviewTranslation(gta, missingImage), false, 'chaque image doit être traduite');
@@ -456,6 +485,8 @@ for (const lang of ['en', 'ar']) {
   assert.equal(translated.testContext, fields.testContext);
   assert.doesNotMatch(translated.testContext, gtaLocalizedCorrections[lang].removedContext);
   assert.equal(translated.sections[1].h2, gtaLocalizedCorrections[lang].heading);
+  assert.equal(translated.sections[8].id, 'technical-limits', 'l’ancre est conservée à la traduction');
+  assert.equal(translated.pros.at(-1), gtaLocalizedCorrections[lang].pro);
   assert.equal(translated.cons[0], gtaLocalizedCorrections[lang].con);
   assert.equal(translated.sections.at(-1).ps.at(-2), '9/10');
   assert.equal(translated.verdictTitle, undefined);
@@ -467,6 +498,7 @@ for (const lang of ['en', 'ar']) {
   const localizedGallery = getArticleGallery(gta.galleryKey, lang);
   assert.equal(localizedGallery.credit, fields.gallery.credit);
   assert.equal(localizedGallery.creditSources[0].href, gtaGallery.creditSources[0].href);
+  assert.equal(localizedGallery.items.at(-1).afterSectionId, 'technical-limits');
   for (let i = 0; i < gtaGallery.items.length; i++) {
     assert.equal(localizedGallery.items[i].src, gtaGallery.items[i].src);
     assert.equal(localizedGallery.items[i].alt, fields.gallery.items[i].alt);
@@ -499,7 +531,8 @@ for (const lang of ['en', 'ar']) {
   assert.equal(doc.querySelector('.review-score-card strong').textContent, '9/10');
   assert.equal(doc.querySelector('.review-score-card em'), null);
   assert.equal(doc.querySelector('.aside-card > strong'), null);
-  assert.equal(doc.querySelectorAll('.article-gallery-open').length, 7);
+  assert.equal(doc.querySelectorAll('.article-gallery-open').length, 8);
+  assertVehicleAfterSection8(doc, translated.sections[8], translated.sections[9]);
   assert.deepEqual([...doc.querySelectorAll('.article-gallery-open img')].map((img) => img.alt), fields.gallery.items.map((item) => item.alt));
   assert.deepEqual([...doc.querySelectorAll('.article-gallery-item figcaption')].map((node) => node.textContent), fields.gallery.items.map((item) => item.caption));
   assert.doesNotMatch(doc.querySelector('.article-layout-test').textContent, gtaLocalizedCorrections[lang].removedScore);
@@ -635,10 +668,13 @@ for (const original of gameTests.filter((test) => !test.legacy)) {
   const paragraphNodes = [...body.querySelectorAll(':scope > p:not(.article-lead):not(.review-source-attribution)')];
   assert.deepEqual(paragraphNodes.map((node) => node.textContent), expectedParagraphs, `${original.slug} : texte conservé`);
   const gallery = getArticleGallery(original.galleryKey || original.slug);
-  const expectedImageCount = original.slug === gtaSlug ? 7 : 3;
+  const expectedImageCount = original.slug === gtaSlug ? 8 : 3;
   assert.equal(gallery.items.length, expectedImageCount, `${original.slug} : nombre d’images`);
   assert.equal(body.querySelectorAll(':scope > figure.article-gallery-inline').length, expectedImageCount);
-  assert.deepEqual(imagePositionsIn(body), reviewImagePositions(expectedParagraphs.length, expectedImageCount), `${original.slug} : images réparties`);
+  const expectedPositions = original.slug === gtaSlug
+    ? [3, 7, 11, 15, 18, 22, 26, 29]
+    : reviewImagePositions(expectedParagraphs.length, expectedImageCount);
+  assert.deepEqual(imagePositionsIn(body), expectedPositions, `${original.slug} : images réparties`);
   assert.deepEqual([...body.querySelectorAll('.article-gallery-open img')].map((img) => img.alt), gallery.items.map((item) => item.alt));
   assert.deepEqual([...body.querySelectorAll('.article-gallery-item figcaption')].map((caption) => caption.textContent), gallery.items.map((item) => item.caption));
   assert.equal(body.querySelectorAll('.article-gallery-credit').length, 1, `${original.slug} : crédit affiché`);
@@ -682,11 +718,41 @@ assert.ok(fs.existsSync(path.join(root, 'public/screenshots/onimusha/credits.md'
 const shortSections = [{ h2: 'TITRE', ps: ['Premier paragraphe.'] }];
 const shortGallery = getArticleGallery(gta.galleryKey);
 const shortDoc = new JSDOM(renderReviewContent(shortSections, shortGallery)).window.document;
-assert.equal(shortDoc.querySelectorAll('.article-gallery-inline').length, 7, 'aucune image perdue avec un seul paragraphe');
+assert.equal(shortDoc.querySelectorAll('.article-gallery-inline').length, 8, 'aucune image perdue avec un seul paragraphe');
 assert.equal(shortDoc.querySelector('p').textContent, 'Premier paragraphe.');
 const emptyDoc = new JSDOM(renderReviewContent(shortSections, { ...shortGallery, items: [] })).window.document;
 assert.equal(emptyDoc.querySelector('p').textContent, 'Premier paragraphe.', 'une galerie vide ne masque pas le texte');
 assert.equal(emptyDoc.querySelectorAll('.article-gallery-inline').length, 0);
+
+// Un ajout de paragraphe ou de section ne déplace pas le visuel ancré.
+const changedSections = structuredClone(gta.sections);
+changedSections.splice(1, 0, { h2: 'NOUVELLE SECTION', ps: ['Un paragraphe ajouté.'] });
+const changedLimits = changedSections.find((section) => section.id === 'technical-limits');
+changedLimits.ps.push('Un dernier paragraphe ajouté à la partie 8.');
+const changedDoc = new JSDOM(renderReviewContent(changedSections, gtaGallery)).window.document;
+assertVehicleAfterSection8(changedDoc, changedLimits, changedSections.at(-1));
+assert.deepEqual([...changedDoc.querySelectorAll('.article-gallery-item figcaption')].map((node) => node.textContent),
+  gtaGallery.items.map((item) => item.caption), 'ordre de lecture et de visionneuse identique');
+
+// Même si l’ancre n’a pas de paragraphe, les images restent dans l’ordre,
+// après la citation de cette section ; une ancre manquante ne perd rien.
+const sparseSections = [
+  { id: 'early', h2: 'AVANT', pull: { text: 'Citation.', by: 'Auteur' } },
+  { h2: 'APRÈS', ps: ['Un paragraphe.'] },
+];
+const sparseGallery = { ...gtaGallery, items: [
+  gtaGallery.items[0],
+  { ...gtaGallery.items[1], afterSectionId: 'early' },
+  { ...gtaGallery.items[2], afterSectionId: 'early' },
+  { ...gtaGallery.items[3], afterSectionId: 'missing' },
+] };
+const sparseDoc = new JSDOM(renderReviewContent(sparseSections, sparseGallery)).window.document;
+const sparseImages = [...sparseDoc.querySelectorAll('.article-gallery-inline')];
+assert.equal(sparseImages.length, 4);
+assert.ok(sparseImages[0].previousElementSibling.matches('.article-pullquote'));
+assert.equal(sparseImages[2].nextElementSibling.textContent, 'APRÈS');
+assert.deepEqual([...sparseDoc.querySelectorAll('.article-gallery-item figcaption')].map((node) => node.textContent),
+  sparseGallery.items.map((item) => item.caption));
 
 // Un test pas encore traduit ne laisse jamais une page vide : il s’affiche en
 // français, avec la mention « Version française », et garde sa carte dans la
@@ -707,42 +773,37 @@ for (const lang of ['en', 'ar']) {
   }
 }
 
-// La review Rayman commence au début sur la page Tests et dans l'article.
-// La review Black Flag est une carte vidéo, après MW4, dans les trois langues.
+// La review vidéo Rayman reste dans son article et commence au début.
+// Black Flag reste une carte vidéo, après MW4, dans les trois langues.
 const videoText = {
-  fr: { kicker: /DERNIER TEST VIDÉO/, byline: /PAR CHAFT/, play: /REGARDER LE TEST VIDÉO/, start: /Lecture à partir de/, full: /Voir depuis le début/, fallback: /REPLI/, heading: 'LES TESTS À LA UNE.', list: 'TESTS', card: /Graphismes, combats navals et exploration/, video: /TEST VIDÉO/, score: '8,5', scoreLabel: /Note du jeu/, youtube: /VOIR SUR YOUTUBE/ },
-  en: { kicker: /LATEST VIDEO REVIEW/, byline: /BY CHAFT/, play: /WATCH THE VIDEO REVIEW/, start: /Starts at/, full: /Watch from the beginning/, fallback: /FALLBACK/, heading: 'FEATURED REVIEWS.', list: 'REVIEWS', card: /Graphics, naval combat and exploration/, video: /VIDEO REVIEW/, score: '8.5', scoreLabel: /Game score/, youtube: /WATCH ON YOUTUBE/ },
-  ar: { kicker: /أحدث مراجعة بالفيديو/, byline: /بقلم شافت/, play: /شاهد المراجعة بالفيديو/, start: /يبدأ الفيديو عند/, full: /شاهد من البداية/, fallback: /البديل/, heading: 'المراجعات المختارة.', list: 'المراجعات', card: /الرسوم والمعارك البحرية والاستكشاف/, video: /مراجعة فيديو/, score: '8,5', scoreLabel: /تقييم اللعبة/, youtube: /شاهد على يوتيوب/ },
+  fr: { byline: /PAR CHAFT/, play: /REGARDER LE TEST VIDÉO/, start: /Lecture à partir de/, full: /Voir depuis le début/, fallback: /REPLI/, heading: 'LE TEST À LA UNE.', list: 'TESTS', others: 'AUTRES TESTS', rayman: 'RAYMAN LEGENDS RETOLD', card: /Graphismes, combats navals et exploration/, video: /TEST VIDÉO/, score: '8,5', scoreLabel: /Note du jeu/, youtube: /VOIR SUR YOUTUBE/ },
+  en: { byline: /BY CHAFT/, play: /WATCH THE VIDEO REVIEW/, start: /Starts at/, full: /Watch from the beginning/, fallback: /FALLBACK/, heading: 'FEATURED REVIEW.', list: 'REVIEWS', others: 'MORE REVIEWS', rayman: 'RAYMAN LEGENDS RETOLD', card: /Graphics, naval combat and exploration/, video: /VIDEO REVIEW/, score: '8.5', scoreLabel: /Game score/, youtube: /WATCH ON YOUTUBE/ },
+  ar: { byline: /بقلم شافت/, play: /شاهد المراجعة بالفيديو/, start: /يبدأ الفيديو عند/, full: /شاهد من البداية/, fallback: /البديل/, heading: 'المراجعة المختارة.', list: 'المراجعات', others: 'مراجعات أخرى', rayman: 'رايمان ليجندز ريتولد', card: /الرسوم والمعارك البحرية والاستكشاف/, video: /مراجعة فيديو/, score: '8,5', scoreLabel: /تقييم اللعبة/, youtube: /شاهد على يوتيوب/ },
 };
 for (const lang of ['fr', 'en', 'ar']) {
   const expected = videoText[lang];
   const reviews = new JSDOM(renderReviewPage('/reviews', lang)).window.document;
   const hero = reviews.querySelector('.featured-written-review');
-  const feature = reviews.querySelector('.video-review-feature');
-  assert.ok(hero, `${lang} : GTA est à la une`);
-  assert.equal(hero.querySelector('a').getAttribute('href'), gtaRoute);
-  assert.ok(feature, `${lang} : le test vidéo reste présent sur la page Tests`);
-  assert.ok(hero.compareDocumentPosition(feature) & 4, 'GTA précède le test vidéo Rayman');
-  assert.ok(feature.children[0].matches('figure.video-review-feature-video'), 'la vidéo ouvre le bandeau horizontal');
-  assert.ok(feature.children[1].matches('.video-review-feature-copy'), 'le texte et le verdict suivent la vidéo');
-  assert.ok(feature.compareDocumentPosition(reviews.querySelector('.written-review-list')) & 4,
-    'la review vidéo précède les cartes de tests écrits');
   const list = reviews.querySelector('.written-review-list');
-  assert.equal(reviews.querySelector('.written-review-heading h1').textContent, expected.heading, 'titre commun sans attribuer la vidéo à un auteur non confirmé');
-  assert.equal(reviews.querySelector('.written-review-list-label b').textContent, expected.list, 'le titre de la grille inclut aussi les vidéos');
+  assert.equal(reviews.querySelectorAll('.featured-written-review').length, 1, `${lang} : une seule review à la une`);
+  assert.equal(hero.querySelector('a').getAttribute('href'), gtaRoute);
+  assert.ok(hero.compareDocumentPosition(list) & 4, 'GTA précède la grille des autres tests');
+  assert.equal(reviews.querySelectorAll('.video-review-feature').length, 0, 'aucun bandeau Rayman');
+  assert.equal(reviews.querySelector('.written-review-heading h1').textContent, expected.heading, 'titre de la une au singulier');
+  assert.equal(reviews.querySelector('.written-review-list-label b').textContent, expected.list);
+  assert.ok(reviews.querySelector('.written-review-list-label').textContent.includes(expected.others), 'la grille est distincte de la une');
   assert.deepEqual([...list.children].map((item) => item.querySelector('.written-review-link')?.getAttribute('href') || item.id), [
-    zeldaRoute, phantomRoute, aceRoute, route, 'black-flag-resynced-video',
-  ], 'les autres tests restent dans la grille, puis vient la carte Black Flag');
-  assert.equal(list.querySelectorAll('.written-review-link').length, 4);
+    zeldaRoute, raymanRoute, phantomRoute, aceRoute, route, 'black-flag-resynced-video',
+  ], 'Rayman et les autres tests restent dans la grille, puis vient Black Flag');
+  assert.equal(list.querySelectorAll('.written-review-link').length, 5);
   assert.equal(list.querySelectorAll(`.written-review-link[href="${gtaRoute}"]`).length, 0, 'aucune carte GTA en double');
-  assert.equal(reviews.querySelectorAll(`.written-review-link[href="${raymanRoute}"]`).length, 0, 'aucune carte Rayman en double');
-  assert.equal(reviews.querySelectorAll('.video-review-feature').length, 1, 'un seul bandeau Rayman');
-  assert.equal(feature.querySelector('.review-video-poster img').getAttribute('loading'), 'eager', 'l’affiche à la une est chargée sans attendre');
-  assert.match(feature.textContent, expected.kicker);
-  assert.match(feature.textContent, expected.byline);
-  assert.match(feature.textContent, /RAYMAN LEGENDS RETOLD/);
-  assert.match(feature.textContent, /9\s*\/10/);
-  assert.equal(feature.querySelector('.video-review-feature-link').getAttribute('href'), raymanRoute);
+  assert.equal(reviews.querySelectorAll(`.written-review-link[href="${raymanRoute}"]`).length, 1, 'une seule carte Rayman');
+  assert.equal(reviews.querySelector('iframe[src*="TeSl9ltABP8"]'), null, 'la vidéo Rayman est dans son article');
+  const raymanListing = list.querySelector(`.written-review-link[href="${raymanRoute}"]`);
+  assert.equal(raymanListing.closest('article').className, 'written-review-card');
+  assert.equal(raymanListing.querySelector('h2').textContent, expected.rayman);
+  assert.match(raymanListing.textContent, expected.byline);
+  assert.match(raymanListing.textContent, /9\s*\/10/);
 
   const blackFlag = list.querySelector('#black-flag-resynced-video');
   assert.ok(blackFlag?.previousElementSibling.querySelector(`.written-review-link[href="${route}"]`), 'Black Flag suit immédiatement MW4');
@@ -779,31 +840,30 @@ for (const lang of ['fr', 'en', 'ar']) {
     ['/news', '/reviews', '/dossiers', '/dz-dev'], 'les quatre rubriques restent accessibles');
 
   const articleInLanguage = new JSDOM(renderReviewPage(raymanRoute, lang)).window.document;
-  for (const video of [feature.querySelector('.review-video'), articleInLanguage.querySelector('#review-video')]) {
-    assert.ok(video, `${lang} : test vidéo présent`);
-    assert.equal(video.querySelector('iframe'), null, 'le lecteur ne se charge qu’après activation');
-    const play = video.querySelector('button.review-video-poster');
-    assert.equal(play.getAttribute('type'), 'button');
-    assert.match(play.getAttribute('aria-label'), expected.play);
-    assert.doesNotMatch(play.getAttribute('aria-label'), /1:53/);
-    assert.equal(play.querySelector('img').getAttribute('src'), youTubeThumbUrl(rayman.reviewVideo.id), 'miniature de la review, pas celle de la bande-annonce');
-    assert.match(play.getAttribute('style'), /reviews\/rayman-legends-retold\.webp/, 'affiche locale en repli');
-    assert.equal(play.querySelector('img').alt, '', 'image décorative dans le bouton nommé');
-    assert.match(video.textContent, /Let’s Play Official/);
-    assert.doesNotMatch(video.textContent, expected.start);
-    assert.doesNotMatch(video.textContent, /1:53/);
-    assert.match(video.textContent, expected.fallback);
-    assert.match(video.textContent, /© UBISOFT/i, 'crédit du visuel de repli');
-    const links = [...video.querySelectorAll('.review-video-links a')];
-    assert.equal(links.length, 1, 'un seul lien vers la vidéo complète');
-    const full = new URL(links[0].href);
-    assert.equal(full.origin, 'https://www.youtube.com');
-    assert.equal(full.searchParams.get('v'), rayman.reviewVideo.id);
-    assert.equal(full.searchParams.has('t'), false);
-    assert.equal(full.searchParams.has('start'), false);
-    assert.match(links[0].textContent, expected.full);
-    assert.ok(links.every((link) => link.target === '_blank' && link.rel.includes('noopener')));
-  }
+  const video = articleInLanguage.querySelector('#review-video');
+  assert.ok(video, `${lang} : test vidéo présent`);
+  assert.equal(video.querySelector('iframe'), null, 'le lecteur ne se charge qu’après activation');
+  const play = video.querySelector('button.review-video-poster');
+  assert.equal(play.getAttribute('type'), 'button');
+  assert.match(play.getAttribute('aria-label'), expected.play);
+  assert.doesNotMatch(play.getAttribute('aria-label'), /1:53/);
+  assert.equal(play.querySelector('img').getAttribute('src'), youTubeThumbUrl(rayman.reviewVideo.id), 'miniature de la review, pas celle de la bande-annonce');
+  assert.match(play.getAttribute('style'), /reviews\/rayman-legends-retold\.webp/, 'affiche locale en repli');
+  assert.equal(play.querySelector('img').alt, '', 'image décorative dans le bouton nommé');
+  assert.match(video.textContent, /Let’s Play Official/);
+  assert.doesNotMatch(video.textContent, expected.start);
+  assert.doesNotMatch(video.textContent, /1:53/);
+  assert.match(video.textContent, expected.fallback);
+  assert.match(video.textContent, /© UBISOFT/i, 'crédit du visuel de repli');
+  const links = [...video.querySelectorAll('.review-video-links a')];
+  assert.equal(links.length, 1, 'un seul lien vers la vidéo complète');
+  const full = new URL(links[0].href);
+  assert.equal(full.origin, 'https://www.youtube.com');
+  assert.equal(full.searchParams.get('v'), rayman.reviewVideo.id);
+  assert.equal(full.searchParams.has('t'), false);
+  assert.equal(full.searchParams.has('start'), false);
+  assert.match(links[0].textContent, expected.full);
+  assert.ok(links.every((link) => link.target === '_blank' && link.rel.includes('noopener')));
   assert.ok(articleInLanguage.querySelector('.article-video--trailer iframe'), 'la vidéo officielle Ubisoft reste dans le test');
 }
 
@@ -950,28 +1010,11 @@ for (const lang of ['fr', 'en', 'ar']) {
 }
 await React.act(async () => seoRoot.unmount());
 
-// Activation réelle du bouton : l'iframe n'est créée qu'au clic, commence au
-// début et rejoint le coordinateur des lecteurs grâce à enablejsapi=1.
+// La modale Black Flag reste accessible depuis la grille, au clavier comme au clic.
 const reviewsNode = document.createElement('div');
 document.body.append(reviewsNode);
 const reviewsRoot = createRoot(reviewsNode);
 await React.act(async () => reviewsRoot.render(React.createElement(ReviewsInteractive)));
-const posterButton = reviewsNode.querySelector('.video-review-feature .review-video-poster');
-assert.ok(posterButton);
-assert.equal(reviewsNode.querySelector('.video-review-feature iframe'), null);
-assert.equal(reviewsNode.querySelector('.video-review-feature').classList.contains('is-activated'), false);
-await React.act(async () => posterButton.click());
-assert.equal(reviewsNode.querySelector('.video-review-feature').classList.contains('is-activated'), true, 'le bandeau peut agrandir le lecteur sur téléphone');
-const reviewFrame = reviewsNode.querySelector('.video-review-feature iframe');
-assert.ok(reviewFrame, 'le clic ouvre le lecteur de la review');
-const reviewEmbed = new URL(reviewFrame.src);
-assert.equal(reviewEmbed.pathname, '/embed/TeSl9ltABP8');
-assert.equal(reviewEmbed.searchParams.has('start'), false);
-assert.equal(reviewEmbed.searchParams.get('autoplay'), '1');
-assert.equal(reviewEmbed.searchParams.get('enablejsapi'), '1');
-assert.match(reviewFrame.title, /TEST VIDÉO.*Let’s Play Official/);
-assert.equal(document.activeElement, reviewFrame, 'le focus suit le bouton remplacé par le lecteur');
-
 const blackPoster = reviewsNode.querySelector('#black-flag-resynced-video .video-review-card-poster');
 blackPoster.focus();
 const previousOverflow = document.body.style.overflow;
@@ -1008,6 +1051,25 @@ modal = reviewsNode.querySelector('.video-modal');
 await React.act(async () => modal.click());
 assert.equal(reviewsNode.querySelector('.video-modal'), null, 'un clic sur le fond ferme la modale');
 assert.equal(document.activeElement, blackAction);
+
+// Ouvrir la carte Rayman puis activer le lecteur dans l'article : l'iframe
+// n'est créée qu'au clic, commence au début et reçoit le focus.
+const openRayman = reviewsNode.querySelector(`.written-review-link[href="${raymanRoute}"]`);
+assert.ok(openRayman);
+await React.act(async () => openRayman.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true, button: 0 })));
+const posterButton = reviewsNode.querySelector('#review-video .review-video-poster');
+assert.ok(posterButton, 'la carte ouvre le test et sa vidéo');
+assert.equal(reviewsNode.querySelector('#review-video iframe'), null);
+await React.act(async () => posterButton.click());
+const reviewFrame = reviewsNode.querySelector('#review-video iframe');
+assert.ok(reviewFrame, 'le clic ouvre le lecteur de la review');
+const reviewEmbed = new URL(reviewFrame.src);
+assert.equal(reviewEmbed.pathname, '/embed/TeSl9ltABP8');
+assert.equal(reviewEmbed.searchParams.has('start'), false);
+assert.equal(reviewEmbed.searchParams.get('autoplay'), '1');
+assert.equal(reviewEmbed.searchParams.get('enablejsapi'), '1');
+assert.match(reviewFrame.title, /TEST VIDÉO.*Let’s Play Official/);
+assert.equal(document.activeElement, reviewFrame, 'le focus suit le bouton remplacé par le lecteur');
 
 await React.act(async () => reviewsRoot.unmount());
 reviewsNode.remove();

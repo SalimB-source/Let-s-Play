@@ -44,7 +44,7 @@ export default function ReviewVideo({ video, name, poster, posterCredit, posterL
   };
 
   return (
-    <figure className={`review-video ${className}`.trim()} id={id}>
+    <figure className={`review-video${activated ? ' is-activated' : ''} ${className}`.trim()} id={id}>
       <div className="review-video-frame">
         {activated ? (
           <iframe

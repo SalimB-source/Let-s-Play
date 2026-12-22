@@ -10,7 +10,7 @@ export const gta6TechnicalReview = {
   slug: 'gta-6-technique',
   route: '/reviews/gta-6-technique',
   galleryKey: 'reviews/gta-6-technique',
-  galleryItemCount: 7,
+  galleryItemCount: 8,
   gallerySourceCount: 1,
   name: 'GRAND THEFT AUTO VI',
   headingName: 'GTA 6',
@@ -106,6 +106,7 @@ export const gta6TechnicalReview = {
       ]
     },
     {
+      "id": "technical-limits",
       "h2": "8. LES LIMITES TECHNIQUES",
       "ps": [
         "Alors, GTA 6 est-il techniquement parfait ? Non. Sur PS5 standard, le choix des 30 FPS reste une concession importante. La qualité de reconstruction de l’image n’est pas toujours parfaite et certaines scènes particulièrement chargées peuvent provoquer des baisses de fluidité. On peut également discuter de certains détails visuels, des imperfections dans les réflexions ou de la netteté de l’image en mouvement. Mais il faut replacer ces limites dans leur contexte.",
@@ -128,6 +129,7 @@ export const gta6TechnicalReview = {
     'La diversité et la cohérence des régions de Leonida',
     'Un monde riche en détails, habitants, météo et vie sauvage',
     'La modélisation des personnages, des véhicules et de l’eau',
+    'Ça tourne sur une PS5 de 2020',
   ],
   cons: [
     'Pas de version 60 FPS',
