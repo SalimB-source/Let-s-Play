@@ -8,6 +8,10 @@ const ADDRESS = '24 Av. Mustapha Ali Khodja, El Biar 16000';
 const DIRECTOR = 'Rebai Chentli';
 const HOST = 'Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, USA — privacy@vercel.com';
 
+/* Isole un texte latin dans une phrase arabe : sans cela, les numéros d'une
+   adresse changent de place à l'affichage. */
+const ltr = (text) => `\u2066${text}\u2069`;
+
 export const legalContent = {
   fr: {
     contact: 'Nous écrire', updated: 'Mis à jour le 22 décembre 2026',
@@ -94,8 +98,8 @@ export const legalContent = {
     notice: {
       title: 'إشعار قانوني',
       sections: [
-        ['الناشر', [`موقع letsplay-dz.com تنشره ${PUBLISHER}.`, `العنوان: ${ADDRESS}، الجزائر`, `المدير: ${DIRECTOR}`, `للتواصل: ${LEGAL_CONTACT}`]],
-        ['الاستضافة', [`يستضيف الموقع: ${HOST}`]],
+        ['الناشر', [`موقع letsplay-dz.com تنشره ${PUBLISHER}.`, `العنوان: ${ltr(ADDRESS)}، الجزائر`, `المدير: ${DIRECTOR}`, `للتواصل: ${LEGAL_CONTACT}`]],
+        ['الاستضافة', [`يستضيف الموقع: ${ltr(HOST)}`]],
         ['المحتوى والعلامات التجارية', [
           'النصوص والهوية البصرية والألعاب المنجزة لـ Let’s Play ملك لأصحابها، وتتطلب إعادة استخدامها موافقة مسبقة.',
           'أسماء الألعاب والأفلام والمنتجات المذكورة وعلاماتها وصورها ومقاطعها الدعائية ملك لأصحابها. لطلب حذف أو تصحيح، راسلنا.',
