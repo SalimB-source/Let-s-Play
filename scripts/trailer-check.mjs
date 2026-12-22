@@ -433,11 +433,11 @@ for (const route of hubRoutes) {
   console.log(`  ${flag ? 'ok  ' : '—   '} ${route}${flag ? ` → ▶ ${flag}` : ' → aucune vidéo officielle'}`);
 }
 check('la pastille reprend la nature de la première vidéo', trailerFlagLabel('/news/cinema/werwulf-trailer-eggers'), 'BANDE-ANNONCE');
-check('… un teaser quand c’est un teaser', trailerFlagLabel('/news/cinema/house-of-dragon-saison-3'), 'TEASER');
+check('… un teaser quand c’est un teaser', trailerFlagLabel('/news/cinema/one-piece-film-god-valley-6-aout-2027'), 'TEASER');
 check('… rien quand aucune vidéo officielle n’existe', trailerFlagLabel('/news/cinema/blade-reboot'), null);
 check('… rien pour une route inconnue', trailerFlagLabel('/news/inconnu'), null);
 check('… rien sans route', trailerFlagLabel(null), null);
-check('une clé d’article est acceptée telle quelle', trailerFlagLabel('cinema/arcane-saison-2'), 'BANDE-ANNONCE');
+check('une clé d’article est acceptée telle quelle', trailerFlagLabel('cinema/joker-folie-a-deux'), 'BANDE-ANNONCE');
 
 /* ------------------------------------------------ 3. Rendu réel (SSR) */
 
@@ -539,7 +539,7 @@ for (const card of hub) {
 }
 check('pastille d’un teaser au masculin', trailerBadgeLabel('teaser'), 'TEASER OFFICIEL');
 check('pastille d’une bande-annonce au féminin', trailerBadgeLabel('trailer'), 'BANDE-ANNONCE OFFICIELLE');
-check('annonce d’un teaser au masculin', trailerFlagTitle('/news/cinema/house-of-dragon-saison-3'), 'Teaser officiel intégré à l’article');
+check('annonce d’un teaser au masculin', trailerFlagTitle('/news/cinema/one-piece-film-god-valley-6-aout-2027'), 'Teaser officiel intégré à l’article');
 check('chaque carte avec vidéo porte sa pastille', hub.filter((card) => card.flag).length, hub.filter((card) => trailerFlagLabel(card.to)).length);
 check('aucune pastille inventée', hub.filter((card) => card.flag && !trailerFlagLabel(card.to)).length, 0);
 
