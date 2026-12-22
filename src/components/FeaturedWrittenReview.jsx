@@ -27,7 +27,7 @@ export default function FeaturedWrittenReview({ feature }) {
           <p className="featured-written-review-excerpt">{review.excerpt}</p>
           <div className="featured-written-review-meta">
             <span>{review.byline}</span>
-            <span>{detail} · {review.readTime} {copy.readLabel}</span>
+            <span><span className="featured-written-review-detail">{detail} · </span>{review.readTime} {copy.readLabel}</span>
           </div>
           <div className="featured-written-review-bottom">
             {Number.isFinite(review.score) && (

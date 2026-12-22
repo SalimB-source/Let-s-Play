@@ -19,7 +19,7 @@ export default function VideoReviewCard({ review, onPlay }) {
           <VideoThumb id={review.video.id} alt="" aria-hidden="true" />
           <span className="video-review-card-play" aria-hidden="true">▶</span>
         </button>
-        <span className="written-review-image-credit"><bdi dir="ltr">YouTube · {review.video.channel}</bdi></span>
+        <span className="written-review-image-credit"><bdi dir="ltr"><span className="written-review-credit-label">YouTube · </span>{review.video.channel}</bdi></span>
         <span className="written-review-score" aria-label={`${copy.gameScore} : ${score} ${copy.outOfTen}`}>
           <small>{copy.ourScore}</small>
           <strong><bdi dir="ltr">{score}<i>/10</i></bdi></strong>

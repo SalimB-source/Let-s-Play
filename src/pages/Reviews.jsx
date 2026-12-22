@@ -194,7 +194,7 @@ export default function Reviews(){
                       <Link className="written-review-link" to={review.route}>
                         <div className="written-review-image">
                           <img src={review.image} alt={review.alt} style={review.imagePosition ? { objectPosition: review.imagePosition } : undefined} />
-                          <span className="written-review-image-credit">{written.officialVisual} · {credit}</span>
+                          <span className="written-review-image-credit"><span className="written-review-credit-label">{written.officialVisual} · </span>{credit}</span>
                           {Number.isFinite(review.score) && (
                             <span className="written-review-score" aria-label={`${review.localized ? scoreScope : scoreScope === 'Note du jeu' ? written.gameScore : written.campaignScore} : ${scoreLabel(review.score, lang)} ${written.outOfTen}`}>
                               <small>{written.ourScore}</small>
@@ -208,7 +208,7 @@ export default function Reviews(){
                           <p>{review.excerpt}</p>
                           <div className="written-review-meta">
                             <span>{review.byline}</span>
-                            <span>{detail} · {review.readTime} {written.readLabel}</span>
+                            <span><span className="written-review-detail">{detail} · </span>{review.readTime} {written.readLabel}</span>
                           </div>
                           <span className="written-review-read">{written.read} <Arrow /></span>
                         </div>

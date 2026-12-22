@@ -29,7 +29,7 @@
 .written-review-copy h2{margin:12px 0;color:var(--ink);font:800 clamp(19px,1.7vw,25px)/1.1 var(--display);letter-spacing:-.02em}
 .written-review-copy > p{max-width:48ch;margin:0;color:var(--muted);font-size:14px;line-height:1.6}
 .written-review-meta{display:flex;flex-wrap:wrap;gap:8px 15px;margin-top:24px;color:var(--dim);font:600 12px/1.5 var(--mono);letter-spacing:.08em}
-.written-review-meta span:first-child{color:var(--cyan)}
+.written-review-meta > span:first-child{color:var(--cyan)}
 .written-review-read{display:inline-flex;align-items:center;gap:10px;margin-top:24px;padding-bottom:6px;border-bottom:1px solid var(--yellow-ink);color:var(--yellow-ink);font:700 12px var(--mono);letter-spacing:.14em}
 .written-review-link:hover .written-review-read{color:var(--cyan);border-color:var(--cyan)}
 /* La review vidéo utilise la même carte, avec deux commandes distinctes :
@@ -108,22 +108,28 @@
 /* Garder ces couvertures dans leur colonne malgré leur ratio et leur hauteur minimale. */
 .article-hero[data-review-slug='gta-6-technique'] .article-cover,
 .article-hero[data-review-slug='rayman-legends-retold'] .article-cover{width:100%;min-width:0;min-height:0}
-/* Sur les petites vignettes, garder la note, le bouton et le crédit lisibles
-   avec les libellés à 12 px : la carte vidéo gagne un peu de hauteur. */
-@media(max-width:450px), (hover:none) and (pointer:coarse) and (max-device-width:600px) and (orientation:portrait){
-  .video-review-card .written-review-image{aspect-ratio:9/10}
-  .video-review-card-play{top:60%;left:75%}
-  [dir='rtl'] .video-review-card-play{left:25%}
+/* Sur téléphone, une carte se résume à l'image, la note, le titre et la durée.
+   Toute la carte ouvre le test (ou lance la vidéo, dont la fenêtre garde le
+   lien YouTube) : les libellés, le résumé et la signature sont dans l'article. */
+@media(max-width:600px), (hover:none) and (pointer:coarse) and (max-device-width:600px) and (orientation:portrait){
+  .written-review-score small,.written-review-credit-label,.written-review-kicker,.written-review-copy > p,.video-review-card .written-review-copy > p,.written-review-meta > span:first-child,.written-review-detail,.written-review-link .written-review-read,.video-review-card-youtube{display:none}
+  .written-review-score{padding:6px 10px}
+  .written-review-image-credit{right:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.02em}
+  .written-review-copy{padding:11px 12px 12px}
+  .written-review-copy h2{margin:0;line-height:1.15}
+  .written-review-meta{margin-top:auto;padding-top:8px}
+  .video-review-card-play{top:56%;left:78%;width:36px;height:36px;font-size:13px}
+  [dir='rtl'] .video-review-card-play{left:22%}
+  /* Le bouton de lecture, sans libellé visible, couvre le texte de la carte. */
+  .video-review-card .written-review-copy{position:relative}
+  .video-review-card-action{position:absolute;inset:0;margin:0;padding:0;border:0;font-size:0}
+  .video-review-card-action > span{display:none}
+  .video-review-card-action:focus-visible{outline:3px solid var(--cyan);outline-offset:-4px}
 }
-/* Sous 380 px (petits téléphones), la double colonne reste tenable : on
-   resserre les gouttières et on coupe l'accroche à trois lignes. */
 @media(max-width:380px){
   .written-review-list{gap:10px}
   .written-review-copy{padding:10px}
   .written-review-copy h2{font-size:15px}
-  .video-review-card h2{font-size:14px}
-  .written-review-copy > p{-webkit-line-clamp:3;font-size:12px}
-  .written-review-meta{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){
   .written-review-image img{transition:none}

@@ -319,7 +319,10 @@ try {
         assert.equal(badges.creditOverlap, false, `le crédit reste lisible sur téléphone : ${JSON.stringify(badges)}`);
         assert.ok(badges.credit.left >= badges.frame.left && badges.credit.right <= badges.frame.right, `le crédit tient dans la vignette : ${JSON.stringify(badges)}`);
       }
-      for (const control of [blackPoster, blackAction, directLink]) {
+      // Sur téléphone, la carte est réduite : le lien YouTube se trouve dans la fenêtre vidéo.
+      const compactCard = await directLink.isHidden();
+      assert.equal(compactCard, width <= 600, 'la carte réduite est réservée au téléphone');
+      for (const control of compactCard ? [blackPoster, blackAction] : [blackPoster, blackAction, directLink]) {
         const box = await control.boundingBox();
         assert.ok(box.width >= 44 && box.height >= 44, 'les commandes de la carte restent tactiles');
       }
