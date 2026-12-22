@@ -818,10 +818,7 @@ export default function Layout({ children }) {
                 </div>
               </div>
               <div className="mobile-menu-footer-bottom">
-                <Link to="/mentions-legales">{legal.notice.link}</Link>
-          <Link to="/confidentialite">{legal.privacy.link}</Link>
-          <a href={`mailto:${LEGAL_CONTACT}`}>{legal.contact}</a>
-          <span>{t.footer.copyright}</span>
+                <span>{t.footer.copyright}</span>
                 <span className="mobile-menu-footer-dot">•</span>
                 <span>Algeria / Gaming & Pop Culture</span>
               </div>
@@ -929,6 +926,9 @@ export default function Layout({ children }) {
           {PAGE_JEUX_ACTIVEE && <Link to="/jeu">{t.nav.games || t.nav.videoGames || t.nav.game}</Link>}
           <a href="https://www.instagram.com/letsplay.officiel/" target="_blank" rel="noreferrer">Instagram</a>
           <a href="https://www.youtube.com/@letsplay.officiel" target="_blank" rel="noreferrer">YouTube</a>
+          <Link to="/mentions-legales">{legal.notice.link}</Link>
+          <Link to="/confidentialite">{legal.privacy.link}</Link>
+          <a href={`mailto:${LEGAL_CONTACT}`}>{legal.contact}</a>
           <span>{t.footer.copyright}</span>
         </div>
       </footer>
