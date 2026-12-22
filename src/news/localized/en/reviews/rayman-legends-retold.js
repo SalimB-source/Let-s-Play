@@ -11,7 +11,7 @@ const fields = {
   "detail": "SOLO · LOCAL CO-OP FOR 1–4 PLAYERS",
   "scoreScope": "Game score",
   "seoTitle": "Rayman Legends Retold review — Chaft’s verdict — Let’s Play",
-  "seoDescription": "Chaft reviews Rayman Legends Retold: platforming, music, dragon rides and local co-op. His verdict: 9/10.",
+  "seoDescription": "My Rayman Legends Retold review: platforming, music, dragon rides and local co-op. My verdict: 9/10.",
   "eyebrow": "REVIEW · UBISOFT · PLATFORMER",
   "dateLong": "29 OCTOBER 2026",
   "genre": "PLATFORMER · LOCAL CO-OP",
@@ -19,8 +19,8 @@ const fields = {
   "imageCredit": "OFFICIAL ARTWORK · © UBISOFT",
   "testContextLabel": "ABOUT THE REVIEW",
   "testContext": "Ubisoft provided a key for this review. Rayman Legends Retold is scheduled for release on 3 December 2026 on PS5, Nintendo Switch 2, Xbox Series X|S and PC.",
-  "excerpt": "Precise platforming, musical stages and dragons: Chaft rediscovers the magic of Rayman in a modernised version.",
-  "dek": "Rayman Legends returns with new visuals, dragons and just as much mayhem. Does the platforming magic still work? For Chaft, it is a resounding yes.",
+  "excerpt": "Precise platforming, musical stages and dragons: I rediscover the magic of Rayman in a modernised version.",
+  "dek": "Rayman Legends returns with new visuals, dragons and just as much mayhem. Does the platforming magic still work? For me, it is a resounding yes.",
   "lead": "Some games stay with us because of their story, others because of their characters… and then there are the ones that simply remind us why we love video games. Rayman Legends clearly belongs to that last category. With Retold, the magic still works: what a joy to be back with Rayman!",
   "sections": [
     {
@@ -86,7 +86,7 @@ const fields = {
       { "alt": "Rayman rides a blue dragon carrying Teensies over a bamboo bridge.", "caption": "02 / A dragon ride" },
       { "alt": "Rayman runs across a giant checkered tablecloth past pizza and tomatoes.", "caption": "03 / A musical stage" }
     ],
-    "credit": "Official cover artwork and promotional screenshots published by Ubisoft. These images illustrate the review and are not from Chaft’s playthrough. © Ubisoft Entertainment.",
+    "credit": "Official cover artwork and promotional screenshots published by Ubisoft. These images illustrate the review and are not from my playthrough. © Ubisoft Entertainment.",
     "creditSources": [{ "label": "Ubisoft — official game page" }]
   }
 };

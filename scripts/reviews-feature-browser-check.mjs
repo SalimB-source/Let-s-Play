@@ -61,6 +61,7 @@ try {
     { width: 601, height: 960, lang: 'fr', theme: 'light', mobile: false, thumbnail: 'next-quality', blackThumbnail: 'next-quality' },
     { width: 600, height: 960, lang: 'en', theme: 'dark', mobile: true, thumbnail: 'offline' },
     { width: 390, height: 844, lang: 'fr', theme: 'dark', mobile: true },
+    { width: 320, height: 720, lang: 'fr', theme: 'light', mobile: true },
     { width: 320, height: 720, lang: 'en', theme: 'light', mobile: true },
     { width: 390, height: 844, lang: 'ar', theme: 'dark', mobile: true, blackThumbnail: 'offline' },
     { width: 320, height: 720, lang: 'ar', theme: 'light', mobile: true },
@@ -78,9 +79,15 @@ try {
   };
 
   const gtaExpected = {
-    fr: { title: 'GTA 6', byline: 'PAR CHAFT · RÉDACTEUR EN CHEF', lead: 'Il y a des jeux qui impressionnent', signature: 'C’était Chaft pour LetsPlay.', verdict: 'Pour Chaft, Leonida est le plus beau monde ouvert', credit: 'ne proviennent pas de la partie de Chaft', seo: 'Chaft partage son analyse technique' },
-    en: { title: 'GTA 6', byline: 'BY CHAFT · EDITOR-IN-CHIEF', lead: 'Some games impress us', signature: 'This was Chaft for LetsPlay.', verdict: 'For Chaft, Leonida is the most beautiful open world', credit: 'are not from Chaft’s playthrough', seo: 'Chaft shares his GTA 6 technical analysis' },
-    ar: { title: 'GTA 6', byline: 'بقلم شافت · رئيس التحرير', lead: 'هناك ألعاب تثير الإعجاب', signature: 'كان معكم شافت من LetsPlay.', verdict: 'يرى شافت أن ليونيدا أجمل عالم مفتوح', credit: 'وليست من جلسة لعب شافت', seo: 'يشارك شافت تحليله التقني' },
+    fr: { title: 'GTA 6', byline: 'PAR CHAFT · RÉDACTEUR EN CHEF', lead: 'Il y a des jeux qui impressionnent', signature: 'C’était Chaft pour LetsPlay.', verdict: 'Pour moi, Leonida est le plus beau monde ouvert', credit: 'ne proviennent pas de ma partie', seo: 'Mon analyse technique de GTA 6', scoreLabel: 'Note du jeu : 9 sur 10' },
+    en: { title: 'GTA 6', byline: 'BY CHAFT · EDITOR-IN-CHIEF', lead: 'Some games impress us', signature: 'This was Chaft for LetsPlay.', verdict: 'For me, Leonida is the most beautiful open world', credit: 'are not from my playthrough', seo: 'My GTA 6 technical analysis', scoreLabel: 'Game score : 9 out of 10' },
+    ar: { title: 'GTA 6', byline: 'بقلم شافت · رئيس التحرير', lead: 'هناك ألعاب تثير الإعجاب', signature: 'كان معكم شافت من LetsPlay.', verdict: 'بالنسبة لي، ليونيدا أجمل عالم مفتوح', credit: 'وليست من جلسة لعبي', seo: 'تحليلي التقني لـGTA 6', scoreLabel: 'تقييم اللعبة : 9 من 10' },
+  };
+  const gtaImage = '/reviews/gta-6-jason-lucia.webp';
+  const gtaVisual = {
+    fr: { alt: 'Illustration officielle de GTA VI : Jason et Lucia sur une voiture, des palmiers au coucher du soleil et le logo du jeu. © Rockstar Games.', credit: 'ILLUSTRATION OFFICIELLE · © ROCKSTAR GAMES' },
+    en: { alt: 'Official GTA VI artwork: Jason and Lucia sit on a car among palm trees at sunset, alongside the game’s logo. © Rockstar Games.', credit: 'OFFICIAL ARTWORK · © ROCKSTAR GAMES' },
+    ar: { alt: 'رسم رسمي للعبة GTA VI: جيسون ولوسيا على سيارة بين النخيل عند الغروب، إلى جانب شعار اللعبة. © Rockstar Games.', credit: 'رسم رسمي · © ROCKSTAR GAMES' },
   };
 
   const selectedCases = process.env.REVIEWS_TEST_CASE
@@ -191,8 +198,15 @@ try {
         const card = document.querySelector(`.written-review-link[href="${href}"]`);
         return card?.querySelector('h2')?.textContent === title && card.textContent.includes(byline);
       }, { href: gtaHref, ...gtaExpected[lang] });
-      assert.equal(await gtaCard.locator('.written-review-score').count(), 0, 'aucune note GTA inventée sur la carte');
-      assert.ok((await gtaCard.locator('img').getAttribute('src')).endsWith('/reviews/gta-6-technique.webp'));
+      assert.equal((await gtaCard.locator('.written-review-score strong').innerText()).replace(/\s/g, ''), '9/10');
+      assert.equal(await gtaCard.locator('.written-review-score').getAttribute('aria-label'), gtaExpected[lang].scoreLabel);
+      const gtaCardImage = gtaCard.locator('.written-review-image img');
+      assert.ok((await gtaCardImage.getAttribute('src')).endsWith(gtaImage));
+      assert.equal(await gtaCardImage.getAttribute('alt'), gtaVisual[lang].alt);
+      await gtaCardImage.evaluate((image) => image.decode());
+      assert.ok(await gtaCardImage.evaluate((image) => image.naturalWidth >= 1200), 'la nouvelle miniature est chargée en bonne résolution');
+      const gtaCardFrame = await gtaCard.locator('.written-review-image').boundingBox();
+      assert.ok(gtaCardFrame.x >= -1 && gtaCardFrame.x + gtaCardFrame.width <= width + 1, 'la miniature reste dans la fenêtre');
       assert.doesNotMatch(await gtaCard.innerText(), /undefined/i);
       const zeldaHref = `${base}reviews/zelda-ocarina-of-time-remake`;
       const zeldaCard = page.locator(`.written-review-link[href="${zeldaHref}"]`);
@@ -327,10 +341,14 @@ try {
         const badges = await blackCard.evaluate((element) => {
           const score = element.querySelector('.written-review-score').getBoundingClientRect().toJSON();
           const play = element.querySelector('.video-review-card-play').getBoundingClientRect().toJSON();
-          const overlap = score.left < play.right && score.right > play.left && score.top < play.bottom && score.bottom > play.top;
-          return { score, play, overlap };
+          const credit = element.querySelector('.written-review-image-credit').getBoundingClientRect().toJSON();
+          const frame = element.querySelector('.written-review-image').getBoundingClientRect().toJSON();
+          const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+          return { score, play, credit, frame, overlap: overlaps(score, play), creditOverlap: overlaps(credit, play) || overlaps(credit, score) };
         });
         assert.equal(badges.overlap, false, `la note ne masque pas le bouton de lecture sur téléphone : ${JSON.stringify(badges)}`);
+        assert.equal(badges.creditOverlap, false, `le crédit reste lisible sur téléphone : ${JSON.stringify(badges)}`);
+        assert.ok(badges.credit.left >= badges.frame.left && badges.credit.right <= badges.frame.right, `le crédit tient dans la vignette : ${JSON.stringify(badges)}`);
       }
       for (const control of [blackPoster, blackAction, directLink]) {
         const box = await control.boundingBox();
@@ -495,7 +513,7 @@ try {
       assert.equal(await galleryTrigger.evaluate((element) => element === document.activeElement), true, 'la galerie rend le focus');
 
       // Ouvrir GTA depuis sa carte et attendre le chargement réel du corps et du
-      // SEO localisés : aucun repli français, date de test ou note inventée.
+      // SEO localisés : aucun repli français ni date de test inventée ; note confirmée à 9/10.
       await page.goto(`${address}${base}reviews`, { waitUntil: 'domcontentloaded' });
       const openGta = page.locator(`.written-review-link[href="${gtaHref}"]`);
       await openGta.scrollIntoViewIfNeeded();
@@ -512,32 +530,54 @@ try {
           && document.querySelector('meta[name="description"]')?.content.includes(seo)
           && (language === 'fr' || document.querySelector('.article-lang--translated'));
       }, { language: lang, ...gtaExpected[lang] });
-      assert.equal(await page.locator('.review-score-card').count(), 0, 'pas de note GTA dans l’article');
-      assert.equal(await page.locator('.article-aside-test--unscored').count(), 1);
-      assert.doesNotMatch(await page.locator('.aside-card .aside-kicker').innerText(), /\/10/);
+      assert.equal(await page.locator('.review-score-card strong').innerText(), '9/10');
+      assert.equal(await page.locator('.article-aside-test--unscored').count(), 0);
+      assert.match(await page.locator('.aside-card .aside-kicker').innerText(), /9\/10/);
       assert.ok((await page.locator('.aside-card p').innerText()).includes(gtaExpected[lang].verdict));
       assert.match(await page.locator('.review-test-context').innerText(), /Digital Foundry/);
       assert.equal(await page.locator('.article-body > h2').count(), 10, 'les dix parties du texte sont visibles');
       assert.equal(await page.locator('.pc-pros li').count(), 4);
       assert.equal(await page.locator('.pc-cons li').count(), 3);
       assert.equal(await page.locator('.article-gallery-open').count(), 3);
+      const gtaImagePositions = await page.locator('.article-body').evaluate((body) => {
+        let paragraph = -1;
+        const positions = [];
+        for (const child of body.children) {
+          if (child.matches('p:not(.article-lead):not(.review-source-attribution)')) paragraph++;
+          if (child.matches('figure.article-gallery-inline')) positions.push(paragraph);
+        }
+        return positions;
+      });
+      assert.deepEqual(gtaImagePositions, [8, 17, 26], 'les trois images sont réparties au fil des paragraphes');
       assert.ok((await page.locator('.article-gallery-credit').innerText()).includes(gtaExpected[lang].credit));
       assert.equal(await page.locator('.article-gallery-credit a').getAttribute('href'), 'https://www.rockstargames.com/VI/media/screenshots');
       assert.doesNotMatch(await page.locator('.article-layout-test').innerText(), /undefined/i);
-      await page.waitForFunction(() => document.querySelector('.article-cover img')?.naturalWidth > 0);
+      const gtaCoverImage = page.locator('.article-cover img');
+      await gtaCoverImage.evaluate((image) => image.decode());
+      assert.ok((await gtaCoverImage.getAttribute('src')).endsWith(gtaImage));
+      assert.equal(await gtaCoverImage.getAttribute('alt'), gtaVisual[lang].alt);
+      assert.equal(await page.locator('.review-hero-image-credit').innerText(), gtaVisual[lang].credit);
       await page.waitForFunction(() => document.querySelector('meta[name="author"]')?.content === 'Chaft');
       const seo = await page.evaluate(() => {
         const graph = JSON.parse(document.querySelector('#seo-jsonld').textContent)['@graph'];
         const article = graph.find((node) => node['@type'] === 'NewsArticle');
-        return { title: document.title, description: document.querySelector('meta[name="description"]').content,
+        const review = graph.find((node) => node['@type'] === 'Review');
+        return { rating: review?.reviewRating?.ratingValue, item: review?.itemReviewed?.name, title: document.title, description: document.querySelector('meta[name="description"]').content,
+          image: document.querySelector('meta[property="og:image"]').content,
+          imageAlt: document.querySelector('meta[property="og:image:alt"]').content,
           published: article.datePublished, language: article.inLanguage, author: article.author.name };
       });
       assert.match(seo.title, /GTA 6/i);
-      assert.doesNotMatch(seo.description, /\d+\s*\/\s*10/);
+      assert.ok(seo.image.endsWith(gtaImage));
+      assert.equal(seo.imageAlt, gtaVisual[lang].alt);
+      assert.match(seo.description, /9\s*\/\s*10/);
+      assert.equal(seo.rating, 9);
+      assert.equal(seo.item, 'Grand Theft Auto VI');
       assert.equal(seo.published, undefined, 'pas de date GTA inventée dans les métadonnées');
       assert.equal(seo.language, lang);
       assert.equal(seo.author, 'Chaft');
       const gtaLayout = await page.evaluate(() => {
+        const hero = document.querySelector('.article-hero').getBoundingClientRect();
         const cover = document.querySelector('.article-cover').getBoundingClientRect();
         const coverTitle = document.querySelector('.article-cover strong').getBoundingClientRect();
         const textOverflow = [...document.querySelectorAll('.article-heading h1, .article-byline, .review-test-context, .article-body h2, .article-aside-test strong')]
@@ -566,9 +606,11 @@ try {
           }
         }
         return { overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+          coverFits: cover.left >= hero.left - 1 && cover.right <= hero.right + 1,
           titleFits: coverTitle.left >= cover.left - 1 && coverTitle.right <= cover.right + 1, textOverflow, orphanedPunctuation };
       });
       assert.equal(gtaLayout.overflow, false, 'le test GTA ne déborde pas horizontalement');
+      assert.equal(gtaLayout.coverFits, true, 'la couverture GTA reste entièrement dans sa colonne');
       assert.equal(gtaLayout.titleFits, true, 'le titre du visuel GTA reste lisible');
       assert.deepEqual(gtaLayout.textOverflow, [], 'aucun texte du test GTA ne déborde');
       assert.deepEqual(gtaLayout.orphanedPunctuation, [], 'la ponctuation reste avec le mot précédent');
@@ -594,13 +636,67 @@ try {
       await page.locator('.article-lightbox').waitFor({ state: 'detached' });
       assert.equal(await gtaGalleryTrigger.evaluate((element) => element === document.activeElement), true, 'la galerie GTA rend le focus');
 
+      // Contrôles complémentaires sur un écran par langue : archives attribuées,
+      // route Onimusha dédiée et chargement réel des trois nouvelles traductions.
+      const checkMore = (lang === 'fr' && width === 1440) || (lang === 'en' && width === 320) || (lang === 'ar' && width === 390);
+      if (checkMore) {
+        await page.goto(`${address}${base}reviews/onimusha`, { waitUntil: 'domcontentloaded' });
+        await page.locator('.review-source-attribution a').waitFor();
+        assert.match(await page.locator('.review-source-attribution a').getAttribute('href'), /^https:\/\/news\.instant-gaming\.com\//);
+        assert.match(await page.locator('.review-score-card span').innerText(), /OPENCRITIC/i);
+        assert.equal(await page.locator('.article-gallery-inline').count(), 3);
+        assert.equal(await page.locator('.article-pullquote').count(), 1);
+        assert.match(await page.locator('.article-gallery-credit a').getAttribute('href'), /^https:\/\/news\.xbox\.com\/pt-br\/2026\/06\/12\//);
+        assert.match(await page.locator('.article-gallery-credit').innerText(), /Capcom/);
+        const onimushaGallery = page.locator('.article-gallery-open').nth(1);
+        await onimushaGallery.scrollIntoViewIfNeeded();
+        await onimushaGallery.locator('img').evaluate((image) => image.decode());
+        if (mobile) await onimushaGallery.tap(); else await onimushaGallery.click();
+        assert.match(await page.locator('.article-lightbox-count').innerText(), /02\s*\/\s*03/);
+        await page.keyboard.press('ArrowRight');
+        assert.match(await page.locator('.article-lightbox-count').innerText(), /03\s*\/\s*03/);
+        await page.keyboard.press('Escape');
+        assert.equal(await onimushaGallery.evaluate((element) => element === document.activeElement), true);
+
+        await page.goto(`${address}${base}reviews/boomerang-x`, { waitUntil: 'domcontentloaded' });
+        await page.locator('.review-source-attribution a').waitFor();
+        assert.match(await page.locator('.review-source-attribution a').getAttribute('href'), /^https:\/\/www\.actugaming\.net\//);
+        assert.match(await page.locator('.review-score-card span').innerText(), /NOTE DU TEST CITÉ/);
+        assert.equal(await page.locator('.article-gallery-inline').count(), 3);
+        assert.doesNotMatch(await page.locator('.article-video-badge').innerText(), /officiel|official|رسمي/i, 'une vidéo de presse ne se dit pas officielle');
+        const archiveGallery = page.locator('.article-gallery-open').nth(2);
+        await archiveGallery.scrollIntoViewIfNeeded();
+        await archiveGallery.locator('img').evaluate((image) => image.decode());
+        if (mobile) await archiveGallery.tap(); else await archiveGallery.click();
+        assert.match(await page.locator('.article-lightbox-count').innerText(), /03\s*\/\s*03/);
+        await page.keyboard.press('Home');
+        assert.match(await page.locator('.article-lightbox-count').innerText(), /01\s*\/\s*03/);
+        await page.keyboard.press('Escape');
+        assert.equal(await archiveGallery.evaluate((element) => element === document.activeElement), true);
+
+        if (lang !== 'fr') {
+          const leads = lang === 'en'
+            ? ['Imagine a blend of', 'Do you like fighter jets', 'I will be honest']
+            : ['تخيلوا مزيجًا', 'هل تحبون المقاتلات', 'سأكون صريحًا'];
+          for (const [index, slug] of ['phantom-blade-zero', 'ace-combat-8-wings-of-theve', 'call-of-duty-modern-warfare-4'].entries()) {
+            await page.goto(`${address}${base}reviews/${slug}`, { waitUntil: 'domcontentloaded' });
+            await page.waitForFunction((lead) => document.querySelector('.article-lead')?.textContent.startsWith(lead), leads[index]);
+            assert.equal(await page.locator('.article-lang--translated').count(), 1, `${lang} / ${slug} : traduction chargée`);
+            assert.equal(await page.locator('.article-gallery-inline').count(), 3);
+            assert.equal(await page.locator('.article-gallery-credit').count(), 1);
+            const noOverflow = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
+            assert.equal(noOverflow, true, `${lang} / ${slug} : pas de débordement`);
+          }
+        }
+      }
+
       await page.goto(`${address}${base}actus`, { waitUntil: 'domcontentloaded' });
       await page.locator('.actus-card').first().waitFor();
       const rubriques = await page.locator('.actus-card').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
       assert.deepEqual(rubriques, ['news', 'reviews', 'dossiers', 'dz-dev'].map((route) => `${base}${route}`));
       assert.equal(await page.locator('.video-review-feature').count(), 0, 'le bandeau ne reste pas sur Actus');
       assert.deepEqual(errors, [], 'aucune erreur JavaScript');
-      console.log(`  OK ${width}×${height} ${lang.toUpperCase()} ${theme} : GTA traduit sans note, Zelda noté 9/10, Rayman, galerie et modale Black Flag`);
+      console.log(`  OK ${width}×${height} ${lang.toUpperCase()} ${theme} : GTA et Zelda notés 9/10, Rayman, galerie et modale Black Flag`);
     } finally {
       await context.close();
     }

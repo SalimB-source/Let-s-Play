@@ -23,8 +23,10 @@
 
 import { youTubeFrameUrl, youTubeFrameSources } from './lib/videoThumbnails';
 import { getBodyTranslation } from './news/localized/index.js';
+import { archiveReviewGalleries } from './reviews/archiveGalleries';
 
 export const articleGalleries = {
+  ...archiveReviewGalleries,
   // Images promotionnelles de Rockstar, distinctes des observations de Chaft.
   'reviews/gta-6-technique': {
     layout: 'columns',
@@ -35,7 +37,7 @@ export const articleGalleries = {
       { src: 'screenshots/gta-6-technique/port-gellhorn.webp', alt: 'Le panneau lumineux du Starlet Motel et son parking au crépuscule, à Port Gellhorn.', caption: '02 / Le Starlet Motel à Port Gellhorn' },
       { src: 'screenshots/gta-6-technique/mount-kalaga.webp', alt: 'Des pilotes à moto tout-terrain devant des silos dans le parc national de Mount Kalaga.', caption: '03 / Tout-terrain à Mount Kalaga' },
     ],
-    credit: 'Couverture et captures promotionnelles officielles publiées par Rockstar Games. Ces images illustrent le texte et ne proviennent pas de la partie de Chaft. © Rockstar Games.',
+    credit: 'Couverture et captures promotionnelles officielles publiées par Rockstar Games. Ces images illustrent le texte et ne proviennent pas de ma partie. © Rockstar Games.',
     creditSources: [{ label: 'Rockstar Games — galerie officielle', href: 'https://www.rockstargames.com/VI/media/screenshots' }],
   },
   // La news Zelda homonyme montre la version 3DS : le test utilise les images
@@ -49,7 +51,7 @@ export const articleGalleries = {
       { src: 'screenshots/zelda-ocarina-remake/place-hyrule.webp', alt: 'Link traverse la place animée du marché d’Hyrule, avec le château à l’horizon.', caption: '02 / La place du marché d’Hyrule' },
       { src: 'screenshots/zelda-ocarina-remake/combat.webp', alt: 'Link adulte, épée levée, pare une attaque lumineuse dans une salle sombre.', caption: '03 / Un affrontement au cœur d’Hyrule' },
     ],
-    credit: 'Couverture et captures promotionnelles officielles publiées par Nintendo. Elles illustrent le test et ne proviennent pas de la partie de Bakuryuu. © Nintendo.',
+    credit: 'Couverture et captures promotionnelles officielles publiées par Nintendo. Elles illustrent le test et ne proviennent pas de ma partie. © Nintendo.',
     creditSources: [{ label: 'Nintendo — page officielle du jeu', href: 'https://www.nintendo.com/my/games/switch2/aa9ja/index.html' }],
   },
   // Clé propre au test : la news /news/rayman-legends-retold possède déjà une
@@ -63,7 +65,7 @@ export const articleGalleries = {
       { src: 'screenshots/rayman-legends-retold/dragon.webp', alt: 'Rayman chevauche un dragon bleu transportant des Ptizêtres au-dessus d’un pont de bambou.', caption: '02 / À dos de dragon' },
       { src: 'screenshots/rayman-legends-retold/musique.webp', alt: 'Rayman court sur une nappe à carreaux géante, près d’une pizza et de tomates.', caption: '03 / Un niveau musical' },
     ],
-    credit: 'Couverture et captures promotionnelles officielles publiées par Ubisoft. Ces visuels illustrent le test et ne proviennent pas de la partie de Chaft. © Ubisoft Entertainment.',
+    credit: 'Couverture et captures promotionnelles officielles publiées par Ubisoft. Ces visuels illustrent le test et ne proviennent pas de ma partie. © Ubisoft Entertainment.',
     creditSources: [{ label: 'Ubisoft — page officielle du jeu', href: 'https://www.ubisoft.com/en-us/games/rayman-legends-retold' }],
   },
   // Test original de Chaft : visuels promotionnels de S-GAME, distincts des
@@ -77,7 +79,7 @@ export const articleGalleries = {
       { src: 'screenshots/phantom-blade-zero/lame.webp', alt: 'Une lame ondulée au premier plan face à une porte dans Phantom Blade Zero', caption: '02 / Une lame face au danger' },
       { src: 'screenshots/phantom-blade-zero/boss.webp', alt: 'Soul fait face à une créature massive sous des lanternes rouges', caption: '03 / Un affrontement au cœur du Wulin' },
     ],
-    credit: 'Couverture et images promotionnelles officielles de S-GAME, publiées sur PlayStation et Epic Games Store. Ces visuels illustrent le test et ne proviennent pas de la partie de Chaft.',
+    credit: 'Couverture et images promotionnelles officielles de S-GAME, publiées sur PlayStation et Epic Games Store. Ces visuels illustrent le test et ne proviennent pas de ma partie.',
     creditSources: [
       { label: 'PlayStation Store — page officielle du jeu', href: 'https://store.playstation.com/en-us/concept/10017620' },
       { label: 'PlayStation Blog — combat et exploration', href: 'https://blog.playstation.com/2026/10/28/phantom-blade-zero-how-boss-weapons-transform-combat-and-exploration/' },
@@ -96,7 +98,7 @@ export const articleGalleries = {
       { src: 'screenshots/ace-combat-8/armement.webp', alt: 'Menu de sélection des armes spéciales d’un avion de chasse dans Ace Combat 8', caption: '02 / Choisir son armement' },
       { src: 'screenshots/ace-combat-8/online.webp', alt: 'Un avion survole une structure en feu lors d’une mission d’Ace Combat Online', caption: '03 / Le combat continue en ligne' },
     ],
-    credit: 'Couverture et images promotionnelles officielles publiées par Bandai Namco. Ces visuels illustrent le test et ne proviennent pas de la partie de Chaft.',
+    credit: 'Couverture et images promotionnelles officielles publiées par Bandai Namco. Ces visuels illustrent le test et ne proviennent pas de ma partie.',
     creditSources: [
       { label: 'Bandai Namco Europe — page officielle du jeu', href: 'https://en.bandainamcoent.eu/ace-combat/ace-combat-8-wings-of-theve' },
       { label: 'Bandai Namco — présentation officielle du jeu', href: 'https://www.bandainamcoent.com/news/ace-combat-8-wings-of-theve-game-overview' },
@@ -113,7 +115,7 @@ export const articleGalleries = {
       { src: 'screenshots/modern-warfare-4/campagne-combat.webp', alt: 'Un soldat couvert de boue vise dans un champ de bataille en feu', caption: '02 / Au cœur des combats' },
       { src: 'screenshots/modern-warfare-4/campagne-infiltration.webp', alt: 'Un soldat équipé de lunettes de vision nocturne progresse dans un bâtiment sombre', caption: '03 / Opération dans l’ombre' },
     ],
-    credit: 'Couverture et images officielles de la campagne publiées par Activision / Infinity Ward. Visuels promotionnels : ils ne sont pas issus de la partie PC testée par Chaft.',
+    credit: 'Couverture et images officielles de la campagne publiées par Activision / Infinity Ward. Visuels promotionnels : ils ne sont pas issus de ma partie sur PC.',
     creditSources: [{ label: 'Call of Duty — présentation officielle de la campagne', href: 'https://www.callofduty.com/blog/2026/09/call-of-duty-modern-warfare-4-tokyo-games-show-campaign-trailer' }],
   },
   // ---- Édition du dimanche 18.10.2026 ----------------------------------------
@@ -507,13 +509,14 @@ export const articleGalleries = {
     credit: 'Captures : Onimusha: Way of the Sword (Capcom).',
   },
   'onimusha': {
-    label: 'WAY OF THE SWORD', meta: 'CAPCOM · LE TEST',
+    label: 'WAY OF THE SWORD', meta: 'CAPCOM · VISUELS DU JEU',
     items: [
-      { src: 'screenshots/onimusha/01.jpg', alt: 'Onimusha Way of the Sword — combat précis au sabre', caption: '01 / Des combats précis au sabre' },
-      { src: 'screenshots/onimusha/02.jpg', alt: 'Onimusha Way of the Sword — affrontement monumental', caption: '02 / Plus de 30 heures d’action' },
-      { src: 'screenshots/onimusha/03.jpg', alt: 'Onimusha Way of the Sword — mise en scène cinématographique', caption: '03 / Une mise en scène au cordeau' },
+      { src: 'screenshots/onimusha/01.jpg', alt: 'Un samouraï porte un coup de sabre à une créature.', caption: '01 / Combat au sabre' },
+      { src: 'screenshots/onimusha/02.jpg', alt: 'Un samouraï absorbe des lueurs rouges et bleues dans un jardin sombre.', caption: '02 / Des âmes dans la nuit' },
+      { src: 'screenshots/onimusha/03.jpg', alt: 'Un samouraï fait face à une immense créature à cornes.', caption: '03 / Face à un monstre' },
     ],
-    credit: 'Captures : Onimusha: Way of the Sword (Capcom).',
+    credit: 'Captures de Capcom également publiées par Xbox Wire. Elles illustrent cette synthèse et ne proviennent pas d’une partie de la rédaction. © Capcom.',
+    creditSources: [{ label: 'Xbox Wire — entretien avec les créateurs', href: 'https://news.xbox.com/pt-br/2026/06/12/criadores-de-onimusha-way-of-the-sword-falam-sobre-musashi-kyoto-assombrada-e-a-modernizacao-do-combate/' }],
   },
   'monster-hunter-wilds': {
     label: 'MONSTER HUNTER WILDS', meta: 'CAPCOM · SWITCH 2',
@@ -1279,6 +1282,35 @@ const localizedArticleGalleries = {
   },
 };
 
+// La page Onimusha est une route dédiée plutôt qu'un corps du registre des
+// reviews. On ne traduit ici que ses textes ; les mêmes fichiers sont conservés.
+const onimushaGalleryText = {
+  en: {
+    meta: 'CAPCOM · GAME IMAGES',
+    items: [
+      { alt: 'A samurai strikes a creature with his sword.', caption: '01 / Sword combat' },
+      { alt: 'A samurai absorbs red and blue lights in a dark garden.', caption: '02 / Souls in the night' },
+      { alt: 'A samurai faces an enormous horned creature.', caption: '03 / Facing a monster' },
+    ],
+    credit: 'Capcom screenshots also published by Xbox Wire. They illustrate this review roundup and are not from an editorial playthrough. © Capcom.',
+  },
+  ar: {
+    meta: 'CAPCOM · صور اللعبة',
+    items: [
+      { alt: 'ساموراي يضرب مخلوقًا بسيفه.', caption: '01 / قتال بالسيف' },
+      { alt: 'ساموراي يمتص أضواء حمراء وزرقاء في حديقة مظلمة.', caption: '02 / أرواح في الليل' },
+      { alt: 'ساموراي يواجه مخلوقًا هائلًا ذا قرون.', caption: '03 / مواجهة وحش' },
+    ],
+    credit: 'لقطات من Capcom نشرها أيضًا Xbox Wire. توضح ملخص المراجعات وليست من جلسة لعب لفريق التحرير. © Capcom.',
+  },
+};
+
+// Les alias de route permettent de traduire les légendes avec le corps du test
+// sans casser les anciennes références par slug.
+for (const slug of ['phantom-blade-zero', 'ace-combat-8-wings-of-theve', 'call-of-duty-modern-warfare-4']) {
+  articleGalleries[`reviews/${slug}`] = articleGalleries[slug];
+}
+
 // Récupère la galerie d’un article (undefined si l’article n’en a pas).
 articleGalleries['physint-un-budget-de-400-millions-de-dollars-pour-le-jeu-de'] = articleGalleries['physint-budget-400-millions-xbox'];
 
@@ -1287,6 +1319,10 @@ export function getArticleGallery(key, lang) {
     return localizedArticleGalleries[lang][key];
   }
   const gallery = articleGalleries[key];
+  if (key === 'onimusha' && gallery && onimushaGalleryText[lang]) {
+    const translation = onimushaGalleryText[lang];
+    return { ...gallery, ...translation, items: gallery.items.map((item, i) => ({ ...item, ...translation.items[i] })) };
+  }
   // Les médias des tests sont traduits avec leur corps, chargé à l’ouverture.
   // On garde les chemins et URL officiels de la galerie source : seules les
   // légendes, descriptions et mentions éditoriales changent de langue.

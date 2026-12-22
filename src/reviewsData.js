@@ -1,5 +1,5 @@
 // Tests de la rédaction Let's Play — vignettes, notes et articles complets.
-// Les tests adaptés d'autres publications citent leur source en bas d'article ;
+// Les synthèses adaptées créditent leur source dès le début de l'article ;
 // les tests originaux portent la signature de leur auteur.
 import { baseUrl as base } from './data';
 import { youTubeEmbedUrl } from './lib/videoPlayback';
@@ -40,12 +40,12 @@ export const gameTests = [
     imageCredit: 'VISUEL OFFICIEL · © NINTENDO',
     byline: 'PAR BAKURYUU · GRAPHIC DESIGNER ET GAMER',
     testContextLabel: 'PRÉCISION DE LA RÉDACTION',
-    testContext: 'Nintendo présente aussi une salle des ennemis vaincus permettant de réaffronter des boss. Bakuryuu aurait souhaité davantage de quêtes et de surprises dans l’aventure elle-même.',
+    testContext: 'Nintendo présente aussi une salle des ennemis vaincus permettant de réaffronter des boss. J’aurais aimé davantage de quêtes et de surprises dans l’aventure elle-même.',
     testContextSource: 'https://www.nintendo.com/au/news-and-articles/you-have-been-summoned-to-watch-the-new-the-legend-of-zelda-ocarina-of-time-overview-trailer/',
     testContextSourceLabel: 'Présentation officielle de Nintendo',
-    excerpt: 'Un Hyrule somptueux, des contrôles modernisés et une aventure fidèle : Bakuryuu revient sur un remake magnifique, mais prudent.',
-    dek: 'Graphismes époustouflants, contrôles modernisés et Hyrule retrouvé : Bakuryuu découvre un remake somptueux, mais trop prudent à son goût.',
-    lead: 'S’attaquer à un monument aussi intouchable qu’Ocarina of Time est un exercice d’équilibriste risqué. Avec ce remake, on retombe instantanément amoureux d’Hyrule grâce à une réalisation somptueuse et une ergonomie remise au goût du jour — même si le titre joue peut-être un peu trop la carte de la sécurité.',
+    excerpt: 'Un Hyrule somptueux, des contrôles modernisés et une aventure fidèle : je retrouve un remake magnifique, mais prudent.',
+    dek: 'Graphismes époustouflants, contrôles modernisés et Hyrule retrouvé : je découvre un remake somptueux, mais trop prudent à mon goût.',
+    lead: 'S’attaquer à un monument aussi intouchable qu’Ocarina of Time est un exercice d’équilibriste risqué. Avec ce remake, je retombe instantanément amoureux d’Hyrule grâce à une réalisation somptueuse et une ergonomie remise au goût du jour — même si le titre joue peut-être un peu trop la carte de la sécurité.',
     searchKeywords: 'zelda ocarina of time remake nintendo switch 2 bakuryuu باكوريو زيلدا أوكارينا أوف تايم review test',
     sections: [
       {
@@ -63,7 +63,7 @@ export const gameTests = [
       {
         h2: 'UNE FIDÉLITÉ UN PEU TROP PRUDENTE',
         ps: [
-          'Mais cette modernisation s’accompagne de quelques petits bémols. D’abord, le jeu se révèle un peu trop facile par moments, ce qui pourra frustrer les vétérans en quête de challenge. On regrettera aussi le manque de nouveautés marquantes dans l’aventure : davantage de quêtes annexes, de mini-jeux ou de secrets auraient pu surprendre ceux qui connaissent déjà la carte par cœur. Enfin, si les contrôles à pied sont impeccables, la maniabilité d’Epona reste loin d’être instinctive et demandera quelques ajustements avant de galoper sereinement dans la plaine d’Hyrule.',
+          'Mais cette modernisation s’accompagne de quelques petits bémols. D’abord, le jeu se révèle un peu trop facile par moments, ce qui pourra frustrer les vétérans en quête de challenge. Je regrette aussi le manque de nouveautés marquantes dans l’aventure : davantage de quêtes annexes, de mini-jeux ou de secrets auraient pu surprendre ceux qui connaissent déjà la carte par cœur. Enfin, si les contrôles à pied sont impeccables, la maniabilité d’Epona reste loin d’être instinctive et demandera quelques ajustements avant de galoper sereinement dans la plaine d’Hyrule.',
         ],
       },
     ],
@@ -76,7 +76,7 @@ export const gameTests = [
     ],
     cons: [
       'Une difficulté un peu trop indulgente',
-      'Pas assez de nouvelles quêtes, de mini-jeux ou de secrets à son goût',
+      'Pas assez de nouvelles quêtes, de mini-jeux ou de secrets à mon goût',
       'Maniabilité d’Epona peu instinctive',
     ],
     verdictTitle: 'UNE LETTRE D’AMOUR TROP PRUDENTE',
@@ -93,7 +93,6 @@ export const gameTests = [
     galleryKey: 'reviews/rayman-legends-retold',
     galleryItemCount: 3,
     gallerySourceCount: 1,
-    localized: true,
     name: 'RAYMAN LEGENDS RETOLD',
     headingName: 'RAYMAN LEGENDS RETOLD',
     compactHeading: true,
@@ -114,8 +113,8 @@ export const gameTests = [
     byline: 'PAR CHAFT · RÉDACTEUR EN CHEF',
     testContextLabel: 'À PROPOS DU TEST',
     testContext: 'Ubisoft a fourni une clé pour ce test. Rayman Legends Retold est prévu le 3 décembre 2026 sur PS5, Nintendo Switch 2, Xbox Series X|S et PC.',
-    excerpt: 'Plateforme précise, niveaux musicaux et dragons : Chaft retrouve la magie de Rayman dans une version modernisée.',
-    dek: 'Rayman Legends revient avec de nouveaux visuels, des dragons et toujours autant de folie. La magie de la plateforme opère-t-elle encore ? Pour Chaft, c’est un grand oui.',
+    excerpt: 'Plateforme précise, niveaux musicaux et dragons : je retrouve la magie de Rayman dans une version modernisée.',
+    dek: 'Rayman Legends revient avec de nouveaux visuels, des dragons et toujours autant de folie. La magie de la plateforme opère-t-elle encore ? Pour moi, c’est un grand oui.',
     lead: 'Il y a des jeux qui nous marquent par leur histoire, d’autres par leurs personnages… et puis il y a ceux qui nous rappellent tout simplement pourquoi on aime le jeu vidéo. Rayman Legends fait clairement partie de cette dernière catégorie. Avec Retold, la magie opère toujours : quel plaisir de retrouver Rayman !',
     searchKeywords: 'rayman legends retold رايمان ليجندز ريتولد رايمان ريتولد review platformer coop ubisoft chaft',
     sections: [
@@ -178,6 +177,9 @@ export const gameTests = [
     localized: true,
     slug: 'phantom-blade-zero',
     route: '/reviews/phantom-blade-zero',
+    galleryKey: 'reviews/phantom-blade-zero',
+    galleryItemCount: 3,
+    gallerySourceCount: 4,
     name: 'PHANTOM BLADE ZERO',
     headingName: 'PHANTOM BLADE ZERO',
     compactHeading: true,
@@ -197,9 +199,9 @@ export const gameTests = [
     coverKicker: 'UNE LAME CONTRE LE DESTIN',
     byline: 'PAR CHAFT · RÉDACTEUR EN CHEF',
     testContextLabel: 'REPÈRES',
-    testContext: 'Sorti le 29 octobre 2026 sur PC et PS5, Phantom Blade Zero est une aventure solo. Chaft estime sa durée à environ 40 heures, selon le rythme de chacun.',
-    excerpt: 'Combats chorégraphiés, boss redoutables et univers wuxia : Chaft découvre une aventure qui frôle la masterclass.',
-    dek: 'Un mélange de cinéma kung-fu, de combats exigeants et de folie visuelle : Phantom Blade Zero tient-il ses promesses ? Chaft sort la lame et rend son verdict.',
+    testContext: 'Sorti le 29 octobre 2026 sur PC et PS5, Phantom Blade Zero est une aventure solo. J’estime sa durée à environ 40 heures, selon le rythme de chacun.',
+    excerpt: 'Combats chorégraphiés, boss redoutables et univers wuxia : je découvre une aventure qui frôle la masterclass.',
+    dek: 'Un mélange de cinéma kung-fu, de combats exigeants et de folie visuelle : Phantom Blade Zero tient-il ses promesses ? Je sors la lame et vous donne mon verdict.',
     lead: 'Imaginez un mélange entre les films de kung-fu de Hong Kong, Sekiro et une bonne dose de folie visuelle. Ajoutez des combats ultra-rapides, des boss capables de vous faire regretter d’avoir allumé votre console et une direction artistique complètement dingue : vous obtenez Phantom Blade Zero. Alors, est-ce une masterclass du jeu d’action ? Pour moi, on s’en approche sérieusement.',
     sections: [
       {
@@ -267,6 +269,9 @@ export const gameTests = [
     localized: true,
     slug: 'ace-combat-8-wings-of-theve',
     route: '/reviews/ace-combat-8-wings-of-theve',
+    galleryKey: 'reviews/ace-combat-8-wings-of-theve',
+    galleryItemCount: 3,
+    gallerySourceCount: 2,
     name: 'ACE COMBAT 8: WINGS OF THEVE',
     headingName: 'ACE COMBAT 8',
     compactHeading: true,
@@ -287,8 +292,8 @@ export const gameTests = [
     byline: 'PAR CHAFT · RÉDACTEUR EN CHEF',
     testContextLabel: 'REPÈRES',
     testContext: 'Sorti le 2 octobre 2026 sur PC, PS5 et Xbox Series X|S, le jeu propose une campagne d’environ 30 missions : prévoyez 15 à 25 heures selon votre rythme. ACE COMBAT ONLINE possède sa propre progression, distincte de celle du solo.',
-    excerpt: 'Des combats aériens intenses, des nuages spectaculaires et un pilotage arcade addictif : Chaft prend son envol.',
-    dek: 'Avec Wings of Theve, Ace Combat retrouve le goût du grand spectacle. Campagne cinématographique, combats nerveux et mode en ligne : Chaft a pris les commandes.',
+    excerpt: 'Des combats aériens intenses, des nuages spectaculaires et un pilotage arcade addictif : je prends mon envol.',
+    dek: 'Avec Wings of Theve, Ace Combat retrouve le goût du grand spectacle. Campagne cinématographique, combats nerveux et mode en ligne : je prends les commandes.',
     lead: 'Vous aimez les avions de chasse, les dogfights spectaculaires et les missiles qui passent à quelques mètres du cockpit ? Alors attachez vos ceintures. Ace Combat 8: Wings of Theve m’a offert ce que j’espérais : des combats intenses, une mise en scène spectaculaire et une bonne dose d’adrénaline. Franchement, j’ai adoré.',
     sections: [
       {
@@ -356,6 +361,9 @@ export const gameTests = [
     localized: true,
     slug: 'call-of-duty-modern-warfare-4',
     route: '/reviews/call-of-duty-modern-warfare-4',
+    galleryKey: 'reviews/call-of-duty-modern-warfare-4',
+    galleryItemCount: 3,
+    gallerySourceCount: 1,
     name: 'CALL OF DUTY: MODERN WARFARE 4',
     headingName: 'MODERN WARFARE 4',
     compactHeading: true,
@@ -378,8 +386,8 @@ export const gameTests = [
     coverKicker: 'LA CAMPAGNE, PASSÉE AU CRIBLE',
     byline: 'PAR CHAFT · RÉDACTEUR EN CHEF',
     testContext: 'Campagne terminée sur PC en environ 9 heures, en difficulté élevée. Cette note concerne uniquement le mode solo, pas le multijoueur ni le mode DMZ.',
-    excerpt: 'Une campagne intense, spectaculaire et prenante : Chaft retrouve le Call of Duty qu’il aime, malgré quelques longueurs.',
-    dek: 'Action nerveuse, mise en scène spectaculaire et double récit : Chaft a terminé la campagne de Modern Warfare 4 sur PC. Son verdict ? Un retour en forme, malgré quelques accrocs.',
+    excerpt: 'Une campagne intense, spectaculaire et prenante : je retrouve le Call of Duty que j’aime, malgré quelques longueurs.',
+    dek: 'Action nerveuse, mise en scène spectaculaire et double récit : j’ai terminé la campagne de Modern Warfare 4 sur PC. Mon verdict ? Un retour en forme, malgré quelques accrocs.',
     lead: 'Je vais être honnête : cela faisait longtemps qu’une campagne Call of Duty ne m’avait pas autant accroché. Modern Warfare 4 m’a redonné cette envie d’enchaîner les missions et d’aller jusqu’au bout. Pour moi, c’est la meilleure campagne de la série depuis Modern Warfare en 2019.',
     sections: [
       {
@@ -455,7 +463,7 @@ export const gameTests = [
     coverKicker: 'SNIKT. ENFIN.',
     excerpt: "Insomniac met enfin Logan en tête d'affiche : combats bestiaux, écriture au cordeau… et quelques arènes qui tapent sur les nerfs.",
     dek: "Insomniac offrait à Logan son premier vrai grand jeu solo depuis dix-sept ans. Le combat est bestial, l'histoire mature et le doublage impec — mais la lisibilité prend souvent cher.",
-    lead: "Dix-sept ans. C'est le temps qu'il a fallu attendre après X-Men Origins : le jeu vidéo pour revoir Wolverine en tête d'affiche. Autant dire que la rentrée de la PS5 lui déroulait le tapis rouge, entre le savoir-faire super-héroïque d'Insomniac et la promesse d'un combat viscéral. On a enfoncé les griffes dedans une vingtaine d'heures, en difficile. Verdict ?",
+    lead: "Dix-sept ans. C'est le temps qu'il a fallu attendre après X-Men Origins : le jeu vidéo pour revoir Wolverine en tête d'affiche. Autant dire que la rentrée de la PS5 lui déroulait le tapis rouge, entre le savoir-faire super-héroïque d'Insomniac et la promesse d'un combat viscéral. Le test d’ActuGaming rapporte 15 à 20 heures sur PS5 Pro en difficulté normale ; j’en retiens un récit solide et des combats aussi violents que parfois confus.",
     sections: [
       {
         h2: 'LOGAN N’EST PAS L’ARAIGNÉE',
@@ -465,7 +473,7 @@ export const gameTests = [
         ],
       },
       {
-        pull: { text: 'On ne joue pas un super-héros invincible : on joue un homme qui encaisse pour mieux faire saigner.', by: 'LA RÉDACTION, MANETTE EN MIETTES' },
+        pull: { text: 'On ne joue pas un super-héros invincible : on joue un homme qui encaisse pour mieux faire saigner.', by: 'SYNTHÈSE DE LA RÉDACTION D’APRÈS ACTUGAMING' },
       },
       {
         h2: 'LA FUREUR, OUI, MAIS À QUEL PRIX ?',
@@ -518,30 +526,30 @@ export const gameTests = [
     coverKicker: 'PRÊTS POUR LE DÉCOLLAGE ?',
     excerpt: 'Deux joueurs, un canapé et un animé spatial des années 80 à dérouler. La plus jolie surprise coop de la Switch 2.',
     dek: "Premier jeu du studio tokyoïte Shapefarm, exclusivité Switch 2, Orbitals transforme la coopération en langage commun. Beau comme un dessin animé du samedi matin, malin comme un It Takes Two envoyé en orbite.",
-    lead: "À l'heure où le multijoueur en ligne règne sans partage, Shapefarm défend une espèce en voie de disparition : l'aventure à deux sur le même canapé. Et dès la cinématique d'introduction, tournée à l'ancienne, avec son filtre cathodique et ses doublages qui sentent bon le Capitaine Flam, on était déjà conquis. Reste une question : Orbitals a-t-il autre chose qu'une direction artistique de folie ?",
+    lead: "À l'heure où le multijoueur en ligne règne sans partage, Shapefarm défend une espèce en voie de disparition : l'aventure à deux sur le même canapé. Sa cinématique d’introduction, son filtre cathodique et ses doublages façon Capitaine Flam me donnent envie de regarder ce pari de plus près. Reste une question : Orbitals a-t-il autre chose qu'une direction artistique de folie ?",
     sections: [
       {
         h2: 'UN ANIMÉ JAPONAIS… JOUABLE',
         ps: [
           "Le pari est simple : donner l'impression de plonger dans un animé nippon des années 80/90. Pari tenu du début à la fin. Les personnages, les décors, les animations, tout est au diapason, sans aucune texture laissée au hasard. Le filtre façon écran CRT fera sourire ceux qui ont connu ces moniteurs ; les autres le couperont, mais personne ne restera indifférent.",
-          "Carcasses de vaisseaux, planètes gelées, vide intersidéral bariolé : même cloisonné et taillé en couloirs, le voyage n'ennuie jamais. On a testé en couple, manette Pro d'un côté et Joy-Con de l'autre, et la constante du jeu nous a bluffés : là où tant de titres donnent tout dans les deux premières heures, Orbitals surprend jusqu'au générique de fin.",
+          "Carcasses de vaisseaux, planètes gelées, vide intersidéral bariolé : même cloisonné et taillé en couloirs, le voyage n'ennuie jamais. Le test d’ActuGaming rapporte une partie à deux, manette Pro d’un côté et Joy-Con de l’autre, et souligne la variété des idées jusqu’au générique.",
         ],
       },
       {
-        pull: { text: 'On ne regarde pas Orbitals, on y met les mains — et c’est encore plus beau.', by: 'LA RÉDACTION, DEUX MANETTES À LA MAIN' },
+        pull: { text: 'On ne regarde pas Orbitals, on y met les mains — et c’est encore plus beau.', by: 'SYNTHÈSE DE LA RÉDACTION D’APRÈS ACTUGAMING' },
       },
       {
         h2: 'IL EN FAUT DEUX',
         ps: [
           "Comme chez Hazelight, chaque joueur voit des choses différentes et détient la moitié de la solution. L'un manipule un panneau pendant que l'autre vise, les écrens se séparent puis se rejoignent, les énigmes vous forcent à communiquer avec les mains quand les mots ne suffisent plus. Les mécaniques se renouvellent en permanence, jusqu'aux mini-jeux bonus planqués après le générique.",
-          "L'histoire, elle, ne révolutionne rien — c'est un prétexte d'aventure, mais un prétexte magnifiquement mis en scène, avec une petite troupe attachante et un retournement prévisible qui fait malgré tout son effet. Doublages français et japonais sont de qualité ; on a fini en VO pour la synchronisation labiale, pur régal.",
+          "L'histoire, elle, ne révolutionne rien — c'est un prétexte d'aventure, mais un prétexte magnifiquement mis en scène, avec une petite troupe attachante et un retournement prévisible qui fait malgré tout son effet. Le test cité salue les doublages français et japonais et privilégie la VO pour la synchronisation labiale.",
         ],
       },
       {
         h2: 'COURT, MAIS JAMAIS CREUX',
         ps: [
           "Comptez six à huit heures pour voir le bout, et une trentaine de minutes de mini-jeux en prime. À une cinquantaine d'euros sur l'eShop, l'heure de vol pique un peu. Mais comme chez un certain Boomerang X, la durée n'est pas vraiment un défaut : Orbitals se termine avant de tomber à court d'idées ou de se mettre à recycler pour meubler.",
-          "On en voulait encore, et c'est sans doute le plus beau compliment qu'on puisse faire à un premier jeu. Shapefarm est un studio à surveiller comme une comète.",
+          "J’en retiens le portrait d’une aventure courte qui semble laisser envie d’en voir davantage. Shapefarm est un studio à surveiller comme une comète.",
         ],
       },
     ],
@@ -581,7 +589,7 @@ export const gameTests = [
     coverKicker: 'LA GUERRE DES CLONES, AU TOUR PAR TOUR',
     excerpt: 'Les papas de XCOM s’emparent de la Guerre des Clones. Strat’ solide, écriture au poil, démarrage poussif : la Force est là, mais elle prend son temps.',
     dek: "Bit Reactor, fondé par des vétérans de Firaxis et de XCOM, embarque la Guerre des Clones dans le tour par tour tactique. Une campagne généreuse et très écrite, qui se contente hélas de mettre une quinzaine d'heures à décoller.",
-    lead: "Après des dizaines de jeux Star Wars, la licence s'attaque enfin à un genre qu'on ne lui connaissait pas : la tactique au tour par tour. Et pour ce premier tir, Electronic Arts a confié le sabre à Bit Reactor, un studio fondé en 2022 par d'anciens de Firaxis — les gens derrière XCOM. Quarante heures de campagne plus tard, la visée est bonne, même si le laser met du temps à chauffer.",
+    lead: "Après des dizaines de jeux Star Wars, la licence s'attaque enfin à un genre qu'on ne lui connaissait pas : la tactique au tour par tour. Et pour ce premier tir, Electronic Arts a confié le sabre à Bit Reactor, un studio fondé en 2022 par d'anciens de Firaxis — les gens derrière XCOM. Le test d’ActuGaming évoque une campagne d’environ quarante heures : je retiens une visée solide, même si le laser met du temps à chauffer.",
     sections: [
       {
         h2: 'LA COMPAGNIE ZÉRO À LA RESCOUSSE',
@@ -591,7 +599,7 @@ export const gameTests = [
         ],
       },
       {
-        pull: { text: 'Chaque opération ratée, c’est une info qui file entre les doigts : le jeu vous oblige à choisir, et c’est là qu’il gagne.', by: 'LA RÉDACTION, HOLOTABLE PLEINE D’ONGLETS' },
+        pull: { text: 'Chaque opération ratée, c’est une info qui file entre les doigts : le jeu vous oblige à choisir, et c’est là qu’il gagne.', by: 'SYNTHÈSE DE LA RÉDACTION D’APRÈS ACTUGAMING' },
       },
       {
         h2: 'LE TEMPS, C’EST DU RENSEIGNEMENT',
@@ -639,14 +647,18 @@ export const gameTests = [
     genre: 'ACTION / SAMOURAÏ',
     studio: 'CAPCOM',
     duration: '30 H+',
-    score: 8,
+    // L’ancien 8/10 était la note du test ActuGaming, pas celle de cette
+    // synthèse. Sa moyenne OpenCritic datée est étiquetée sur la page dédiée.
     image: img('onimusha.jpg'),
     alt: 'Key art de Onimusha: Way of the Sword, le héros armé face aux démons',
     coverKicker: 'LA LAME SE SOUVIENT',
     excerpt: 'Capcom ressuscite sa saga samouraï avec une lame affûtée. Trente heures d’action précise, quelques finitions à reprendre et un final qui fait mouche.',
     dek: "Way of the Sword relance la saga avec des combats précis, un contenu généreux et une poignée d'aspérités. Le test complet vous attend dans son article dédié.",
-    video: { id: 'ifh_bOuaXVI', label: 'Bande-annonce officielle', channel: 'IGN' },
+    video: { id: 'ifh_bOuaXVI', label: 'Bande-annonce', channel: 'IGN' },
+    // La revue ActuGaming reste une référence d'archive ; la page dédiée
+    // synthétise les premiers avis rapportés par Instant Gaming.
     sourceUrl: 'https://www.actugaming.net/test-onimusha-way-of-the-sword-review-818222/',
+    roundupSourceUrl: 'https://news.instant-gaming.com/fr/articles/21624-test-onimusha-way-of-the-sword-des-notes-tres-correctes-pour-le-retour-de-la-saga',
   },
   {
     localized: true,
@@ -668,7 +680,7 @@ export const gameTests = [
     coverKicker: 'LA NUIT APPARTIENT AUX VAMPIRES',
     excerpt: "Vampire la nuit, humain le jour, 30 jours pour sauver sa famille. Le premier RPG des ex-Witcher fait de l'horloge son meilleur système.",
     dek: "Les ex-CD Projekt de Rebel Wolves signent un action-RPG sombre, très Witcher-esque, où le temps est votre seule vraie ressource. Encore imparfait techniquement, mais sacrément vivant.",
-    lead: "Quand une équipe composée d'anciens de The Witcher annonce un RPG de fantasy crépusculaire, tout le monde dresse l'oreille. The Blood of Dawnwalker assume même fièrement son héritage : mordu par un vampire, son héros ne dispose que de trente jours et de trente nuits pour sauver les siens. On y a passé près de trente-cinq heures sur PS5, avant le patch day one. Récit d'un pari tenu de justesse.",
+    lead: "Quand une équipe composée d'anciens de The Witcher annonce un RPG de fantasy crépusculaire, tout le monde dresse l'oreille. The Blood of Dawnwalker assume même fièrement son héritage : mordu par un vampire, son héros ne dispose que de trente jours et de trente nuits pour sauver les siens. Le test d’ActuGaming rapporte près de trente-cinq heures sur PS5 avant le patch day one ; j’en retiens un pari prometteur, malgré ses limites.",
     sections: [
       {
         h2: 'VAL SANGORA, VALLÉE SOUS LE JOUG',
@@ -678,7 +690,7 @@ export const gameTests = [
         ],
       },
       {
-        pull: { text: 'Ici, nettoyer un camp coûte un segment de journée. Aider un inconnu en coûte trois. Et soudain, chaque quête compte.', by: 'LA RÉDACTION, L’HORLOGE DANS LA TÊTE' },
+        pull: { text: 'Ici, nettoyer un camp coûte un segment de journée. Aider un inconnu en coûte trois. Et soudain, chaque quête compte.', by: 'SYNTHÈSE DE LA RÉDACTION D’APRÈS ACTUGAMING' },
       },
       {
         h2: 'LE MEILLEUR SYSTÈME DU JEU, C’EST L’HORLOGE',
@@ -690,7 +702,7 @@ export const gameTests = [
       {
         h2: 'DU SANG, DES CROCS ET DES RATS TECHNIQUES',
         ps: [
-          "Soyons honnêtes : sur notre build pré-patch, la finition était clairement insuffisante, et la vallée donne parfois une impression de « déjà-arpenté » propre aux mondes ouverts de fantasy. Le combat, solide sans être révolutionnaire, demande encore un peu d'huile.",
+          "ActuGaming relève une finition insuffisante sur sa version pré-patch, et une vallée donnant parfois une impression de « déjà-arpenté » propre aux mondes ouverts de fantasy. Le combat, solide sans être révolutionnaire, demande encore un peu d'huile.",
           "Mais le socle est là : des quêtes écrites avec l'exigence qu'on attendait, une mécanique centrale qui change tout, et une identité vampirique qui sort du lot. Avec le patch day one et quelques mois de polish, Dawnwalker pourrait bien devenir l'incontournable des amateurs du genre.",
         ],
       },
@@ -702,7 +714,7 @@ export const gameTests = [
       '35 h d’enjeux permanents, sans jamais gaver',
     ],
     cons: [
-      'Technique à la rue sur notre version pré-patch',
+      'Finition insuffisante sur la version pré-patch selon le test cité',
       'Monde ouvert visuellement très (trop ?) familier',
       'Quelques combats perfectibles',
     ],
@@ -731,17 +743,17 @@ export const gameTests = [
     coverKicker: 'LANCER. RAPPELER. RECOMMENCER.',
     excerpt: "Un seul boomerang, un flow de folie et 2 h 30 de pur bonheur. La pépite oubliée d'un studio de cinq personnes fermé avant la gloire.",
     dek: "En 2021, cinq personnes sous le nom de DANG signaient chez Devolver un FPS qui remplaçait tous les flingues par un boomerang magique. Chef-d'œuvre de flow enterré trop tôt avec son studio, qu'on ressort aujourd'hui du placard.",
-    lead: "Boomerang X n'est pas un FPS comme les autres. Pas de shotgun, pas de mitrailleuse, pas de rechargement : juste vous, une plage déserte et un boomerang légué par une civilisation éteinte. Et croyez-nous, c'est suffisant pour tutoyer le culte. Petit retour en 2021, sur la Switch de l'époque, pour rendre hommage à un jeu que son propre studio n'a pas eu le temps de voir triompher.",
+    lead: "Boomerang X n'est pas un FPS comme les autres. Pas de shotgun, pas de mitrailleuse, pas de rechargement : juste vous, une plage déserte et un boomerang légué par une civilisation éteinte. À la lecture du test d’ActuGaming, j’y vois une proposition aussi singulière que prometteuse. Retour sur ce jeu de 2021 et sur son studio, qui n’a pas eu le temps de le voir triompher.",
     sections: [
       {
         h2: 'LE BOOMERANG QUI VOUS DÉPLACE',
         ps: [
           "Les premières minutes sont trompeuses : pas de dash, pas de double saut, votre personnage se traîne. Puis vous mettez la main sur le boomerang. On le lance — ça tue net ; on le charge — il traverse plusieurs cibles ; on le rappelle d'une gâchette et il revient instantanément. Jusqu'ici, classique.",
-          "Le génie, c'est que le boomerang est aussi un outil de déplacement. En vous rappelant à lui en plein vol, vous vous propulsez dans les airs ; le ralenti au bon moment permet d'enchaîner les éliminations sans retoucher le sol. Ajoutez les pouvoirs distribués arène après arène et, au bout d'une heure, on se croit dans Ghostrunner… avec un bout de bois. On vous conseille juste de monter la sensibilité caméra, trop molle par défaut.",
+          "Le génie, c'est que le boomerang est aussi un outil de déplacement. En vous rappelant à lui en plein vol, vous vous propulsez dans les airs ; le ralenti au bon moment permet d'enchaîner les éliminations sans retoucher le sol. Ajoutez les pouvoirs distribués arène après arène et, au bout d'une heure, on se croit dans Ghostrunner… avec un bout de bois. Le test cité conseille de monter la sensibilité caméra, jugée trop molle par défaut.",
         ],
       },
       {
-        pull: { text: 'On lance, on se rappelle à soi-même en plein vol, on tranche trois ennemis, et le sol ne nous manque plus jamais.', by: 'LA RÉDACTION, EN ÉTAT DE FLOW' },
+        pull: { text: 'On lance, on se rappelle à soi-même en plein vol, on tranche trois ennemis, et le sol ne nous manque plus jamais.', by: 'SYNTHÈSE DE LA RÉDACTION D’APRÈS ACTUGAMING' },
       },
       {
         h2: 'LOW POLY, HAUTES SENSATIONS',
@@ -771,7 +783,7 @@ export const gameTests = [
       'Le studio n’existe plus, pas de suite en vue',
     ],
     verdictTitle: 'À LANCER D’URGENCE',
-    verdictText: "Une pépite à faire d'une traite, souvent en promo sur l'eShop ou Steam. On donne rarement 8,5 à un jeu de deux heures et demie : celui-là les vaut largement — et c'est bien ça qui rend la fin de DANG si triste.",
+    verdictText: "D’après le test cité, cette aventure courte a assez d’idées pour marquer les esprits. J’en retiens une proposition singulière, dont la durée contraste avec la richesse du mouvement et rend la disparition de DANG d’autant plus triste.",
     video: { id: 'Q-Scz-Proo0', label: 'Bande-annonce de lancement', channel: 'GameTrailers' },
     sourceUrl: 'https://www.actugaming.net/test-boomerang-x-chef-doeuvre-dun-studio-mort-avant-la-gloire-812967/',
   },
@@ -795,7 +807,7 @@ export const gameTests = [
     coverKicker: '15 ANS AVANT LA MACULA',
     excerpt: 'Asobo fait de Sophia l’héroïne d’une préquelle entre Crète minoenne et XIVe siècle. Énigmes brillantes, combats fragiles, récit qui prend son temps.',
     dek: "Asobo change de héros et d'époque pour sa préquelle : place à Sophia, quinze ans avant Amicia et Hugo, entre Moyen Âge et Crète minoenne. Des énigmes superbes, des combats en demi-teinte, un pari narratif audacieux.",
-    lead: "Troisième épisode d'une série qu'on n'attendait pas aussi ambitieuse, Resonance lâche Amicia et Hugo pour suivre Sophia, la capitaine contrebandière croisée dans Requiem. Présenté au Xbox Games Showcase, il raconte les événements quinze ans avant la tragédie de la Prima Macula — et dévie carrément vers la mythologie grecque. Seize heures plus tard, le pari s'avère plus passionnant que bancal, mais pas sans éraflures.",
+    lead: "Troisième épisode d'une série qu'on n'attendait pas aussi ambitieuse, Resonance lâche Amicia et Hugo pour suivre Sophia, la capitaine contrebandière croisée dans Requiem. Présenté au Xbox Games Showcase, il raconte les événements quinze ans avant la tragédie de la Prima Macula — et dévie carrément vers la mythologie grecque. Le test d’ActuGaming évoque environ seize heures ; j’en retiens un pari plus passionnant que bancal, mais pas sans éraflures.",
     sections: [
       {
         h2: 'DEUX ÉPOQUES, UNE SEULE SOPHIA',
@@ -805,7 +817,7 @@ export const gameTests = [
         ],
       },
       {
-        pull: { text: 'Jusqu’au chapitre X, on doutait. Après, toutes les pièces du labyrinthe s’emboîtent — et on aurait aimé y arriver plus tôt.', by: 'LA RÉDACTION, CARNET DE MYTHO À LA MAIN' },
+        pull: { text: 'Le récit prend son temps : selon le test cité, les pièces du labyrinthe finissent par s’emboîter au chapitre X.', by: 'SYNTHÈSE DE LA RÉDACTION D’APRÈS ACTUGAMING' },
       },
       {
         h2: 'RÉFLÉCHIR VAUT MIEUX QUE FRAPPER',
@@ -859,7 +871,7 @@ export const gameTests = [
     coverKicker: 'IL ÉTAIT UNE FOIS LA NUIT',
     excerpt: 'Notre lettre d’amour aux platformers 3D des années 2000 : deuil, horloges et grappin, entre Jak, Ratchet et un soupçon de Kingdom Hearts.',
     dek: "Hommage vibrant aux action-platformers 3D des années 2000, Duskfade cache sous ses couleurs clockpunk une vraie histoire de deuil. Les sauts sont au poil ; les combats de base, dans le brouillard.",
-    lead: "Jak & Daxter, Ratchet & Clank, Kingdom Hearts : le studio espagnol Weird Beluga ne cache aucune de ses amours. Avec Duskfade, il ressuscite une époque où les platformers 3D étaient colorés, bavards et un peu bancals. Et contre toute attente, c'est quand il parle de la mort que ce premier jeu touche le plus juste. Quatorze heures sur PC et Steam Deck plus tard, on vous explique pourquoi.",
+    lead: "Jak & Daxter, Ratchet & Clank, Kingdom Hearts : le studio espagnol Weird Beluga ne cache aucune de ses amours. Avec Duskfade, il ressuscite une époque où les platformers 3D étaient colorés, bavards et un peu bancals. Et contre toute attente, c'est quand il parle de la mort que ce premier jeu touche le plus juste. Le test d’ActuGaming rapporte environ quatorze heures sur PC et Steam Deck ; j’en retiens un jeu attachant malgré ses combats brouillons.",
     sections: [
       {
         h2: 'ZIRIAN ET LA NUIT ÉTERNELLE',
@@ -869,13 +881,13 @@ export const gameTests = [
         ],
       },
       {
-        pull: { text: 'Affronter des boss nommés Tristesse, Remords et Rage avec une épée-aiguille : voilà un jeu qui transforme le deuil en niveau de plateforme, sans jamais le rendre mièvre.', by: 'LA RÉDACTION, UN PEU LES YEUX HUMIDES' },
+        pull: { text: 'Affronter des boss nommés Tristesse, Remords et Rage avec une épée-aiguille : voilà un jeu qui transforme le deuil en niveau de plateforme, sans jamais le rendre mièvre.', by: 'SYNTHÈSE DE LA RÉDACTION D’APRÈS ACTUGAMING' },
       },
       {
         h2: 'QUAND LA PLATEFORME CHANTE',
         ps: [
           "Les déplacements sont un modèle de lecture : sauts faciles à appréhender, grappin, bouclier qui sert de rail à glisser, nouveaux jouets distribués au rythme des biomes. Flottant et déroutant dans les premières heures, le personnage enchaîne ensuite de très jolies chorégraphies aériennes.",
-          "L'exploration fait confiance au joueur, sans mini-carte ni grosse flèche jaune, et récompense la curiosité par des collectables. La direction artistique clockpunk fait des merveilles, notamment à l'Académie des horlogers, et le jeu est parfaitement validé Steam Deck — testé et approuvé par nos soins.",
+          "L'exploration fait confiance au joueur, sans mini-carte ni grosse flèche jaune, et récompense la curiosité par des collectables. La direction artistique clockpunk fait des merveilles, notamment à l'Académie des horlogers, et le test cité relève sa validation Steam Deck.",
         ],
       },
       {
@@ -922,7 +934,7 @@ export const gameTests = [
     coverKicker: 'SOLID, POUR L’ÉTERNITÉ',
     excerpt: 'MGS4 et Peace Walker enfin de retour sur toutes les bécanes : deux légendes pour une compilation sobre, presque paresseuse, mais impossible à bouder.',
     dek: "Metal Gear Solid 4 : Guns of the Patriots et Peace Walker reviennent sur toutes les machines actuelles, accompagnés du petit Ghost Babel. Indispensable sur le fond, l'écrin l'est beaucoup moins sur la forme.",
-    lead: "Huit ans après The Phantom Pain et la séparation d'avec Kojima, Konami poursuit son travail de mémoire. Après un Vol. 1 qui ramenait les cinq premiers opus canoniques sur les bécanes modernes et un remake Delta très sage de Snake Eater, voici enfin le deuxième volume : MGS4, Peace Walker et l'inattendu Ghost Babel, sorti sur Game Boy Color en l'an 2000. Une dizaine d'heures de vérification sur PS5 Pro plus tard, le contrat est rempli… sans panache.",
+    lead: "Huit ans après The Phantom Pain et la séparation d'avec Kojima, Konami poursuit son travail de mémoire. Après un Vol. 1 qui ramenait les cinq premiers opus canoniques sur les bécanes modernes et un remake Delta très sage de Snake Eater, voici enfin le deuxième volume : MGS4, Peace Walker et l'inattendu Ghost Babel, sorti sur Game Boy Color en l'an 2000. Le test d’ActuGaming évoque une dizaine d’heures sur PS5 Pro ; j’en retiens un contrat rempli, mais sans panache.",
     sections: [
       {
         h2: 'OLD SNAKE ET LA PAIX DES BRAVES',
@@ -932,7 +944,7 @@ export const gameTests = [
         ],
       },
       {
-        pull: { text: 'MGS4 sur une console portable, Peace Walker qui tourne comme un charme : la nostalgie fait la moitié du travail, et elle la fait bien.', by: 'LA RÉDACTION, BOÎTE EN CARTON SUR LE DOS' },
+        pull: { text: 'MGS4 sur une console portable, Peace Walker qui tourne comme un charme : la nostalgie fait la moitié du travail, et elle la fait bien.', by: 'SYNTHÈSE DE LA RÉDACTION D’APRÈS ACTUGAMING' },
       },
       {
         h2: 'DES PORTAGES, PAS UN REMASTER',
@@ -984,9 +996,9 @@ export const gameTests = [
     image: img('marvel-tokon.webp'),
     alt: 'Key art de Marvel Tōkon: Fighting Souls, Spider-Man, Captain America et leurs alliés',
     coverKicker: 'QUATRE HÉROS, UNE ÂME',
-    excerpt: 'Arc System Works habille Marvel en anime fighter de rêve. Quatre persos, une seule barre de vie, 21 guerriers : magnifique, mais un peu juste en contenu.',
+    excerpt: 'Arc System Works habille Marvel en anime fighter de rêve. Quatre persos, une seule barre de vie, 20 combattants au lancement : magnifique, mais un peu juste en contenu.',
     dek: "Neuf ans après Marvel vs. Capcom Infinite, Marvel confie ses héros aux maîtres de Guilty Gear et Dragon Ball FighterZ. Quatre combattants, une seule barre de vie, une plastique de rêve et un roster qui reste sur sa faim.",
-    lead: "Quand Sony a annoncé Arc System Works aux manettes d'un versus Marvel, les fans de FighterZ et de Strive ont dressé les poings. Fini la collaboration Capcom des années 90 : place au studio roi de l'anime fighter, qui hybride ici tout son savoir-faire. Plus de vingt-cinq heures passées sur la version PS5 plus tard, le constat est net : le jeu est splendide et malin, mais il faudra repasser pour la générosité.",
+    lead: "Quand Sony a annoncé Arc System Works aux manettes d'un versus Marvel, les fans de FighterZ et de Strive ont dressé les poings. Fini la collaboration Capcom des années 90 : place au studio roi de l'anime fighter, qui hybride ici tout son savoir-faire. Le test d’ActuGaming évoque plus de vingt-cinq heures sur PS5 ; j’en retiens un jeu splendide et malin, mais moins généreux qu’espéré.",
     sections: [
       {
         h2: 'UNE SEULE ÂME POUR QUATRE HÉROS',
@@ -996,7 +1008,7 @@ export const gameTests = [
         ],
       },
       {
-        pull: { text: 'Quatre persos, une seule barre de vie. Changez au mauvais moment et c’est toute l’équipe qui trinque : une idée aussi simple que géniale.', by: 'LA RÉDACTION, QUARTS DE CERCLE PLEIN LES POUCES' },
+        pull: { text: 'Quatre persos, une seule barre de vie. Changez au mauvais moment et c’est toute l’équipe qui trinque : une idée aussi simple que géniale.', by: 'SYNTHÈSE DE LA RÉDACTION D’APRÈS ACTUGAMING' },
       },
       {
         h2: 'L’ANIME FIGHTER LE PLUS BEAU DU MONDE',
@@ -1008,7 +1020,7 @@ export const gameTests = [
       {
         h2: 'QUALITÉ SUR QUANTITÉ',
         ps: [
-          "C'est le principal reproche : 21 slots de roster, c'est juste pour un jeu en équipe de quatre, et les matchs en ligne finissent par opposer toujours les mêmes têtes. Heureusement, les trouvailles de gameplay compensent : Ororo et sa gestion du vent, Hulk et ses déplacements volontairement limités, le Bouffon Vert et son planeur transforment chaque main en quelque chose d'unique. Difficile en revanche de défendre un Carnage aussi fade.",
+          "C'est le principal reproche : avec 20 personnages jouables au lancement selon PlayStation, le choix paraît juste pour des équipes de quatre et, selon le test cité, les matchs finissent par opposer souvent les mêmes têtes. Heureusement, les trouvailles de gameplay compensent : Ororo et sa gestion du vent, Hulk et ses déplacements volontairement limités, le Bouffon Vert et son planeur transforment chaque main en quelque chose d'unique. Difficile en revanche de défendre un Carnage aussi fade.",
           "Dernier point de vigilance : au lancement, le portage PC souffrait encore de gros problèmes d'optimisation. Sur PS5, en revanche, c'est du velours. À réserver aux patients sur ordinateur, le temps des patchs.",
         ],
       },
@@ -1020,7 +1032,7 @@ export const gameTests = [
       'Plus accessible qu’un Marvel vs. Capcom, sans perdre en profondeur',
     ],
     cons: [
-      'Roster bloqué à 21, ça tourne vite en rond en ligne',
+      'Un roster limité pour des équipes de quatre, selon le test cité',
       'Peu d’arènes et OST en demi-teinte',
       'Quelques persos décevants (coucou Carnage)',
       'Portage PC dans le dur au lancement',

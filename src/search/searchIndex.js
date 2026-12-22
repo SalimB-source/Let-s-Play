@@ -218,7 +218,8 @@ const dzDev = [
 const reviews = gameTests.map((test) => ({
   type: 'review', title: test.name, description: test.excerpt, route: test.route,
   keywords: [test.platforms, test.genre, test.studio, test.cardTitle, test.byline, test.searchKeywords].filter(Boolean).join(' '),
-  meta: [Number.isFinite(test.score) ? `${test.score}/10` : null, test.platforms].filter(Boolean).join(' · '),
+  // Les scores des synthèses appartiennent au média cité, pas à Let's Play.
+  meta: [Number.isFinite(test.score) ? `${test.score}/10${test.sourceUrl ? ` · ${new URL(test.sourceUrl).hostname.replace(/^www\./, '')}` : ''}` : null, test.platforms].filter(Boolean).join(' · '),
   image: test.image, localized: Boolean(test.localized),
 }));
 

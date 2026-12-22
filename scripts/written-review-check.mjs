@@ -19,13 +19,14 @@ execFileSync(process.platform === 'win32' ? 'npx.cmd' : 'npx', [
 ], { cwd: root, stdio: 'inherit' });
 
 const {
-  getTest, getArticleGallery, searchContent, renderReviewPage, ReviewSeo, ReviewsInteractive,
+  gameTests, getTest, getArticleGallery, searchContent, renderReviewPage, renderReviewContent, reviewImagePositions, ReviewSeo, ReviewsInteractive,
   loadArticleListings, loadArticleBody, hasArticleBody, getListingTranslation,
   getBodyTranslation, searchTextFor, normalizeArticleKey, isCompleteReviewTranslation,
   localizeReview, localizeReviewFeature,
 } = await import(path.join(outDir, 'written-review-smoke.js'));
 const gtaSlug = 'gta-6-technique';
 const gtaRoute = `/reviews/${gtaSlug}`;
+const gtaImage = 'reviews/gta-6-jason-lucia.webp';
 const gta = getTest(gtaSlug);
 const zeldaSlug = 'zelda-ocarina-of-time-remake';
 const zeldaRoute = `/reviews/${zeldaSlug}`;
@@ -60,38 +61,47 @@ assert.ok(listing.querySelector('#short-review'), 'le short review existant rest
 assert.ok(listing.querySelector('#dossiers-tests'), 'les dossiers existants restent visibles');
 assert.ok(listing.querySelector('#reels-tests'), 'les reels existants restent visibles');
 
-// GTA : le PDF comporte huit parties et une conclusion, mais ne donne ni date
-// ni note. La précision explicite les conditions et l’attribution des chiffres.
+// GTA : la rédaction a confirmé 9/10, mais n’a pas fourni de date.
+// La précision explicite les conditions et l’attribution des chiffres.
 const gtaGallery = getArticleGallery(gta.galleryKey);
 const gtaCard = cards.find((link) => link.getAttribute('href') === gtaRoute);
 assert.equal(gta.route, gtaRoute);
-assert.equal(gta.score, undefined);
+assert.equal(gta.score, 9);
 assert.equal(gta.date, undefined);
 assert.equal(gta.dateLong, undefined);
 assert.equal(gta.readTime, 10);
 assert.equal(gta.sections.length, 10, 'introduction, huit parties et conclusion');
 assert.deepEqual(gta.sections.map(({ ps }) => ps.length), [3, 4, 4, 4, 4, 3, 3, 3, 2, 5]);
 assert.match(gta.byline, /CHAFT.*RÉDACTEUR EN CHEF/);
-assert.match(gta.testContext, /PS5 standard.*OLED de 55 pouces.*ni la date.*modalités d’accès/);
-assert.match(gta.testContext, /Chaft attribue.*Digital Foundry/i);
+assert.match(gta.testContext, /PS5 standard.*OLED de 55 pouces.*date.*modalités d’accès.*pas précisées/);
+assert.match(gta.testContext, /je m’appuie sur les analyses de Digital Foundry/i);
 assert.equal(gta.sourceUrl, undefined, 'le test est signé Chaft, non attribué à un média tiers');
 assert.ok(gtaCard);
-assert.equal(gtaCard.querySelector('.written-review-score'), null, 'aucune note inventée sur la carte');
+assert.ok(gta.image.endsWith(gtaImage));
+assert.match(gta.alt, /Jason et Lucia.*logo.*Rockstar Games/i);
+assert.match(gta.imageCredit, /ILLUSTRATION OFFICIELLE.*ROCKSTAR GAMES/);
+assert.equal(gtaCard.querySelector('.written-review-image img').getAttribute('src'), gta.image);
+assert.equal(gtaCard.querySelector('.written-review-image img').getAttribute('alt'), gta.alt);
+assert.equal(gtaCard.querySelector('.written-review-score strong').textContent, '9/10');
+assert.equal(gtaCard.querySelector('.written-review-score').getAttribute('aria-label'), 'Note du jeu : 9 sur 10');
 assert.match(gtaCard.textContent, /CHAFT.*PS5 STANDARD/);
 assert.equal(gtaGallery.items.length, 3);
 assert.equal(gtaGallery.creditSources.length, 1);
-assert.match(gtaGallery.credit, /Rockstar Games.*ne proviennent pas de la partie de Chaft/i);
+assert.match(gtaGallery.credit, /Rockstar Games.*ne proviennent pas de ma partie/i);
 assert.ok(gtaGallery.creditSources.every(({ href }) => new URL(href).hostname === 'www.rockstargames.com'));
-for (const image of ['reviews/gta-6-technique.webp', ...gtaGallery.items.map(({ src }) => src)]) {
+for (const image of [gtaImage, ...gtaGallery.items.map(({ src }) => src)]) {
   assert.ok(fs.statSync(path.join(root, 'public', image)).size > 0, `image absente : ${image}`);
 }
 assert.ok(fs.existsSync(path.join(root, 'public/screenshots/gta-6-technique/credits.md')));
 const gtaArticle = new JSDOM(renderReviewPage(gtaRoute)).window.document;
+assert.equal(gtaArticle.querySelector('.article-cover img').getAttribute('src'), gta.image);
+assert.equal(gtaArticle.querySelector('.article-cover img').getAttribute('alt'), gta.alt);
+assert.equal(gtaArticle.querySelector('.review-hero-image-credit').textContent, gta.imageCredit);
 assert.match(gtaArticle.querySelector('h1').textContent, /GTA 6.*LE PLUS BEAU MONDE OUVERT/i);
 assert.match(gtaArticle.querySelector('.article-byline').textContent, /CHAFT.*PS5/);
-assert.equal(gtaArticle.querySelector('.review-score-card'), null);
-assert.ok(gtaArticle.querySelector('.article-aside-test--unscored'));
-assert.doesNotMatch(gtaArticle.querySelector('.aside-card .aside-kicker').textContent, /\/10/);
+assert.equal(gtaArticle.querySelector('.review-score-card strong').textContent, '9/10');
+assert.equal(gtaArticle.querySelector('.article-aside-test--unscored'), null);
+assert.match(gtaArticle.querySelector('.aside-card .aside-kicker').textContent, /9\/10/);
 assert.equal(gtaArticle.querySelector('.review-test-context p').textContent, gta.testContext);
 assert.equal(gtaArticle.querySelector('.review-test-context a'), null, 'aucune annonce sans rapport avec les conditions de test');
 assert.ok(gtaArticle.querySelector('.article-gallery-credit a[href="https://www.rockstargames.com/VI/media/screenshots"]'));
@@ -100,7 +110,7 @@ assert.equal(gtaArticle.querySelector('.article-source'), null);
 const gtaBody = gtaArticle.querySelector('.article-body').textContent;
 for (const subject of [/1440p/, /TAA/, /Digital Foundry/, /PSSR/, /Xbox Series X/, /Leonida Keys/,
   /Grassrivers/, /Port Gellhorn/, /Ambrosia/, /Mount Kalaga/, /PNJ/, /Red Dead Redemption 2/,
-  /30 FPS/, /UN goty technique largement mérité/, /C’était Chaft pour LetsPlay/]) assert.match(gtaBody, subject);
+  /30 FPS/, /Un GOTY technique largement mérité/i, /Ma note : 9\/10/, /C’était Chaft pour LetsPlay/]) assert.match(gtaBody, subject);
 for (const section of gta.sections) {
   assert.ok(gtaBody.includes(section.h2));
   for (const paragraph of section.ps) assert.ok(gtaBody.includes(paragraph), 'chaque paragraphe est affiché');
@@ -109,7 +119,7 @@ assert.doesNotMatch(gtaArticle.body.textContent, /undefined/i);
 for (const query of ['GTA 6', 'Grand Theft Auto VI', 'شافت']) {
   const found = searchContent(query).find((entry) => entry.route === gtaRoute);
   assert.ok(found, `recherche GTA : ${query}`);
-  assert.equal(found.meta, 'PS5', 'la recherche n’invente pas de note');
+  assert.equal(found.meta, '9/10 · PS5', 'la recherche reprend la note confirmée');
 }
 const gtaSitemapEntry = fs.readFileSync(path.join(root, 'public/sitemap.xml'), 'utf8')
   .match(/<url><loc>[^<]*\/reviews\/gta-6-technique<\/loc>.*?<\/url>/)?.[0];
@@ -129,7 +139,7 @@ assert.equal(zeldaCard.querySelector('.written-review-score').getAttribute('aria
 assert.doesNotMatch(zeldaCard.textContent, /undefined/i);
 assert.equal(zeldaGallery.items.length, 3);
 assert.ok(zeldaGallery.items.every(({ alt, caption }) => alt && caption));
-assert.match(zeldaGallery.credit, /Nintendo.*ne proviennent pas de la partie de Bakuryuu/i);
+assert.match(zeldaGallery.credit, /Nintendo.*ne proviennent pas de ma partie/i);
 assert.ok(zeldaGallery.creditSources.every(({ href }) => new URL(href).hostname.endsWith('nintendo.com')));
 for (const image of ['reviews/zelda-ocarina-of-time.webp', ...zeldaGallery.items.map(({ src }) => src)]) {
   assert.ok(fs.statSync(path.join(root, 'public', image)).size > 0, `image absente : ${image}`);
@@ -173,7 +183,11 @@ assert.ok(article.querySelector('.article-gallery-credit a[href^="https://www.ca
 assert.equal(article.querySelector('.article-source'), null, 'pas de source ActuGaming pour la review de Chaft');
 
 const previous = new JSDOM(renderReviewPage('/reviews/wolverine')).window.document;
-assert.match(previous.querySelector('.article-source a').href, /^https:\/\/www\.actugaming\.net\//);
+assert.match(previous.querySelector('.review-source-attribution a').href, /^https:\/\/www\.actugaming\.net\//);
+assert.match(previous.querySelector('.review-score-card span').textContent, /NOTE DU TEST CITÉ/);
+assert.match(previous.querySelector('.aside-kicker').textContent, /D’APRÈS LE TEST CITÉ/);
+assert.doesNotMatch(previous.querySelector('.aside-kicker').textContent, /LET’S PLAY.*7\/10/, 'la note d’un média tiers ne devient pas notre verdict');
+assert.equal(previous.querySelector('.article-source'), null, 'pas de source tierce dans le pied d’article');
 assert.ok(searchContent('Chaft').some((entry) => entry.route === route));
 assert.ok(fs.readFileSync(path.join(root, 'public/sitemap.xml'), 'utf8').includes(`${route}</loc>`));
 
@@ -193,7 +207,7 @@ assert.equal(ace.sourceUrl, undefined, 'une review originale ne doit pas être c
 assert.equal(aceGallery.items.length, 3);
 assert.ok(aceGallery.items.every((item) => item.alt && item.caption));
 assert.match(aceGallery.credit, /promotionnelles officielles.*Bandai Namco/);
-assert.match(aceGallery.credit, /ne proviennent pas de la partie de Chaft/);
+assert.match(aceGallery.credit, /ne proviennent pas de ma partie/);
 assert.ok(aceGallery.creditSources.some(({ href }) => new URL(href).hostname === 'www.bandainamcoent.com'));
 assert.ok(aceGallery.creditSources.some(({ href }) => new URL(href).hostname === 'en.bandainamcoent.eu'));
 for (const image of ['reviews/ace-combat-8.webp', ...aceGallery.items.map(({ src }) => src)]) {
@@ -212,7 +226,7 @@ for (const link of cards) {
     '.written-review-kicker', '.written-review-copy h2', '.written-review-copy > p',
     '.written-review-meta', '.written-review-read',
   ]) assert.equal(link.querySelectorAll(selector).length, 1, `${selector} manquant dans une carte`);
-  assert.equal(link.querySelectorAll('.written-review-score').length, link.getAttribute('href') === gtaRoute ? 0 : 1,
+  assert.equal(link.querySelectorAll('.written-review-score').length, 1,
     'la note n’apparaît que si le test en fournit une');
   assert.equal(link.querySelectorAll('.written-review-meta span').length, 2);
   assert.ok(link.querySelector('.written-review-image img').getAttribute('alt'));
@@ -245,13 +259,13 @@ assert.equal(phantom.route, phantomRoute);
 assert.equal(phantom.score, 8.5);
 assert.match(phantom.byline, /CHAFT.*RÉDACTEUR EN CHEF/);
 assert.equal(phantom.testContextLabel, 'REPÈRES');
-assert.match(phantom.testContext, /PC et PS5.*aventure solo.*Chaft estime.*environ 40 heures/i);
+assert.match(phantom.testContext, /PC et PS5.*aventure solo.*j’estime.*environ 40 heures/i);
 assert.doesNotMatch(phantom.testContext, /test[ée].*(?:sur|en)\s+(?:PC|PS5|Xbox|\d)/i, 'ne pas inventer les conditions du test');
 assert.equal(phantom.sourceUrl, undefined, 'le texte est un test original de Chaft');
 assert.equal(phantomGallery.items.length, 3);
 assert.ok(phantomGallery.items.every((item) => item.alt && item.caption));
 assert.match(phantomGallery.credit, /promotionnelles officielles.*S-GAME/);
-assert.match(phantomGallery.credit, /ne proviennent pas de la partie de Chaft/);
+assert.match(phantomGallery.credit, /ne proviennent pas de ma partie/);
 for (const image of ['reviews/phantom-blade-zero.webp', ...phantomGallery.items.map(({ src }) => src)]) {
   assert.ok(fs.statSync(path.join(root, 'public', image)).size > 0, `image absente : ${image}`);
 }
@@ -271,7 +285,7 @@ assert.match(phantomCard.querySelector('.written-review-score').getAttribute('ar
 const phantomArticle = new JSDOM(renderReviewPage(phantomRoute)).window.document;
 assert.match(phantomArticle.querySelector('h1').textContent, /PHANTOM BLADE ZERO/);
 assert.match(phantomArticle.querySelector('.article-byline').textContent, /CHAFT.*RÉDACTEUR EN CHEF/);
-assert.match(phantomArticle.querySelector('.review-test-context').textContent, /REPÈRES.*Chaft estime.*40 heures/i);
+assert.match(phantomArticle.querySelector('.review-test-context').textContent, /REPÈRES.*j’estime.*40 heures/i);
 assert.match(phantomArticle.querySelector('.review-score-card').textContent, /8,5\s*\/10/);
 const phantomBody = phantomArticle.querySelector('.article-body').textContent;
 for (const subject of [/66 jours/i, /wuxia/i, /Sha-Chi/i, /parade/i, /esquive/i, /Donnie Yen/i,
@@ -303,7 +317,7 @@ assert.doesNotMatch(rayman.testContext, /test[ée].*(?:sur|en)\s+(?:PC|PS5|Xbox|
 assert.equal(rayman.sourceUrl, undefined);
 assert.equal(raymanGallery.items.length, rayman.galleryItemCount);
 assert.equal(raymanGallery.creditSources.length, rayman.gallerySourceCount);
-assert.match(raymanGallery.credit, /promotionnelles officielles.*Ubisoft.*ne proviennent pas de la partie de Chaft/i);
+assert.match(raymanGallery.credit, /promotionnelles officielles.*Ubisoft.*ne proviennent pas de ma partie/i);
 assert.ok(raymanGallery.creditSources.every(({ href }) => new URL(href).hostname.endsWith('ubisoft.com')));
 for (const image of ['reviews/rayman-legends-retold.webp', ...raymanGallery.items.map(({ src }) => src)]) {
   assert.ok(fs.statSync(path.join(root, 'public', image)).size > 0, `image absente : ${image}`);
@@ -399,7 +413,7 @@ for (const lang of ['en', 'ar']) {
 }
 
 // GTA : vérifier le chargement réel de toutes les parties, des réserves,
-// des crédits et de la carte dans les deux langues, sans note inventée.
+// des crédits, de la note confirmée et de la carte dans les deux langues.
 for (const lang of ['en', 'ar']) {
   assert.equal(hasArticleBody(gtaRoute, lang), true);
   await loadArticleListings(lang);
@@ -415,11 +429,16 @@ for (const lang of ['en', 'ar']) {
   assert.equal(isCompleteReviewTranslation(gta, missingWarning), false, 'la réserve doit être traduite');
   const translated = localizeReview(gta, lang);
   assert.equal(translated.translated, true);
-  assert.equal(translated.score, undefined);
+  assert.equal(translated.score, 9);
   assert.equal(translated.dateLong, undefined);
   assert.equal(translated.byline, fields.byline);
   assert.notEqual(translated.lead, gta.lead);
   assert.equal(translated.testContext, fields.testContext);
+  assert.equal(fields.imageAlt, listingFields.imageAlt, 'la miniature et le corps décrivent la même illustration');
+  assert.match(fields.imageAlt, lang === 'en' ? /Jason.*Lucia.*logo/i : /جيسون.*لوسيا.*شعار/);
+  assert.match(fields.imageCredit, lang === 'en' ? /OFFICIAL ARTWORK.*ROCKSTAR GAMES/ : /رسم رسمي.*ROCKSTAR GAMES/);
+  assert.equal(translated.alt, fields.imageAlt);
+  assert.equal(translated.imageCredit, fields.imageCredit);
   const localizedGallery = getArticleGallery(gta.galleryKey, lang);
   assert.equal(localizedGallery.credit, fields.gallery.credit);
   assert.equal(localizedGallery.creditSources[0].href, gtaGallery.creditSources[0].href);
@@ -431,21 +450,25 @@ for (const lang of ['en', 'ar']) {
   const translatedListing = new JSDOM(renderReviewPage('/reviews', lang)).window.document;
   const card = translatedListing.querySelector(`.written-review-link[href="${gtaRoute}"]`);
   assert.equal(card.querySelector('h2').textContent, listingFields.title);
+  assert.equal(card.querySelector('.written-review-image img').getAttribute('src'), gta.image);
+  assert.equal(card.querySelector('.written-review-image img').getAttribute('alt'), listingFields.imageAlt);
   assert.ok(card.textContent.includes(fields.byline));
   assert.ok(card.textContent.includes(listingFields.detail));
-  assert.equal(card.querySelector('.written-review-score'), null);
+  assert.equal(card.querySelector('.written-review-score strong').textContent, '9/10');
   const doc = new JSDOM(renderReviewPage(gtaRoute, lang)).window.document;
   assert.ok(doc.querySelector('.article-lang:not(.article-lang--french)'), `${lang} : aucun repli français`);
   assert.equal(doc.querySelector('.article-lead').textContent, fields.lead);
   assert.equal(doc.querySelector('.article-dek').textContent, fields.dek);
+  assert.equal(doc.querySelector('.article-cover img').getAttribute('src'), gta.image);
   assert.equal(doc.querySelector('.article-cover img').getAttribute('alt'), fields.imageAlt);
+  assert.equal(doc.querySelector('.review-hero-image-credit').textContent, fields.imageCredit);
   assert.equal(doc.querySelector('.article-byline span').textContent, fields.byline);
   assert.equal(doc.querySelector('.review-test-context p').textContent, fields.testContext);
   assert.equal(doc.querySelector('.review-test-context a'), null);
   assert.deepEqual([...doc.querySelectorAll('.pc-pros li')].map((li) => li.textContent), fields.pros);
   assert.deepEqual([...doc.querySelectorAll('.pc-cons li')].map((li) => li.textContent), fields.cons);
   assert.ok(doc.querySelector('.article-gallery-credit').textContent.includes(fields.gallery.credit));
-  assert.equal(doc.querySelector('.review-score-card'), null);
+  assert.equal(doc.querySelector('.review-score-card strong').textContent, '9/10');
   assert.equal(doc.querySelectorAll('.article-gallery-open').length, 3);
   assert.doesNotMatch(doc.body.textContent, /undefined|C’était Chaft pour LetsPlay/i);
   for (const section of fields.sections) {
@@ -520,13 +543,124 @@ for (const lang of ['en', 'ar']) {
   }
 }
 
+// Les trois autres tests originaux sont eux aussi traduits intégralement,
+// y compris les légendes, crédits, cartes, vidéo et conditions de test.
+for (const lang of ['en', 'ar']) {
+  await loadArticleListings(lang);
+  for (const original of [phantom, ace, review]) {
+    assert.equal(hasArticleBody(original.route, lang), true, `${lang} / ${original.slug} : fichier présent`);
+    const fields = await loadArticleBody(original.route, lang);
+    const listFields = getListingTranslation(original.route, lang);
+    assert.equal(isCompleteReviewTranslation(original, fields), true, `${lang} / ${original.slug} : traduction intégrale`);
+    assert.equal(localizeReview(original, lang).translated, true);
+    assert.equal(localizeReview(original, lang).score, original.score);
+    assert.equal(localizeReview(original, lang).lead, fields.lead);
+    const missingCaption = structuredClone(fields);
+    delete missingCaption.gallery.items[0].caption;
+    assert.equal(isCompleteReviewTranslation(original, missingCaption), false, 'toutes les légendes sont obligatoires');
+    const localizedGallery = getArticleGallery(original.galleryKey, lang);
+    const originalGallery = getArticleGallery(original.galleryKey, 'fr');
+    assert.equal(localizedGallery.credit, fields.gallery.credit);
+    assert.deepEqual(localizedGallery.items.map((item) => item.src), originalGallery.items.map((item) => item.src));
+    assert.deepEqual(localizedGallery.items.map((item) => item.alt), fields.gallery.items.map((item) => item.alt));
+    assert.deepEqual(localizedGallery.creditSources.map((item) => item.href), originalGallery.creditSources.map((item) => item.href));
+    const doc = new JSDOM(renderReviewPage(original.route, lang)).window.document;
+    assert.ok(doc.querySelector('.article-lang:not(.article-lang--french)'), `${lang} / ${original.slug} : pas de repli`);
+    assert.equal(doc.querySelector('.article-lead').textContent, fields.lead);
+    assert.equal(doc.querySelector('.article-dek').textContent, fields.dek);
+    assert.equal(doc.querySelector('.article-byline span').textContent, fields.byline);
+    assert.equal(doc.querySelector('.review-score-card em').textContent, fields.verdictTitle);
+    assert.equal(doc.querySelectorAll('.article-gallery-inline').length, 3);
+    assert.ok(doc.querySelector('.article-gallery-credit').textContent.includes(fields.gallery.credit));
+    const card = new JSDOM(renderReviewPage('/reviews', lang)).window.document
+      .querySelector(`.written-review-link[href="${original.route}"]`);
+    assert.ok(card.textContent.includes(listFields.dek));
+    assert.ok(card.textContent.includes(listFields.byline));
+  }
+}
+
+// Les images sont réparties parmi les paragraphes, dans l’ordre, pour toutes
+// les reviews (y compris les neuf archives et la route Onimusha dédiée).
+// Le texte, les citations, les crédits et les sources ne disparaissent pas.
+const imagePositionsIn = (container) => {
+  let paragraph = -1;
+  const result = [];
+  for (const child of container.children) {
+    if (child.matches('p:not(.article-lead):not(.review-source-attribution)')) paragraph++;
+    if (child.matches('figure.article-gallery-inline')) result.push(paragraph);
+  }
+  return result;
+};
+assert.deepEqual(reviewImagePositions(0, 3), []);
+assert.deepEqual(reviewImagePositions(1, 3), [0, 0, 0]);
+assert.deepEqual(reviewImagePositions(5, 3), [1, 2, 3]);
+assert.deepEqual(reviewImagePositions(12, 3), [3, 6, 9]);
+for (const original of gameTests.filter((test) => !test.legacy)) {
+  const doc = new JSDOM(renderReviewPage(original.route)).window.document;
+  const body = doc.querySelector('.article-body');
+  const expectedParagraphs = original.sections.flatMap((section) => section.ps || []);
+  const paragraphNodes = [...body.querySelectorAll(':scope > p:not(.article-lead):not(.review-source-attribution)')];
+  assert.deepEqual(paragraphNodes.map((node) => node.textContent), expectedParagraphs, `${original.slug} : texte conservé`);
+  const gallery = getArticleGallery(original.galleryKey || original.slug);
+  assert.equal(gallery.items.length, 3, `${original.slug} : trois images`);
+  assert.equal(body.querySelectorAll(':scope > figure.article-gallery-inline').length, 3);
+  assert.deepEqual(imagePositionsIn(body), reviewImagePositions(expectedParagraphs.length, 3), `${original.slug} : images réparties`);
+  assert.deepEqual([...body.querySelectorAll('.article-gallery-open img')].map((img) => img.alt), gallery.items.map((item) => item.alt));
+  assert.deepEqual([...body.querySelectorAll('.article-gallery-item figcaption')].map((caption) => caption.textContent), gallery.items.map((item) => item.caption));
+  assert.equal(body.querySelectorAll('.article-gallery-credit').length, 1, `${original.slug} : crédit affiché`);
+  for (const item of gallery.items) assert.ok(fs.statSync(path.join(root, 'public', item.src)).size > 0);
+  if (original.sourceUrl) {
+    assert.equal(body.querySelector('.review-source-attribution a').href, original.sourceUrl, 'source éditoriale attribuée');
+    assert.match(body.querySelector('.review-source-attribution').textContent, /ne décrivent pas une partie personnelle/);
+    const searchItem = searchContent(original.name).find((entry) => entry.route === original.route);
+    assert.ok(searchItem.meta.includes('actugaming.net'), `${original.slug} : score attribué dans la recherche`);
+    assert.equal(body.querySelectorAll('.article-gallery-credit a').length, gallery.creditSources.length, `${original.slug} : sources officielles`);
+    assert.ok(fs.existsSync(path.join(root, `public/screenshots/reviews-${original.slug}/credits.md`)), `${original.slug} : provenance conservée`);
+  }
+}
+// Le 8/10 d’ActuGaming ne doit pas être présenté comme la note de la
+// synthèse, dont seule la moyenne OpenCritic datée est affichée sur la page.
+const onimusha = getTest('onimusha');
+assert.equal(onimusha.score, undefined);
+assert.equal(searchContent('Onimusha').find((entry) => entry.route === onimusha.route).meta, onimusha.platforms);
+for (const lang of ['fr', 'en', 'ar']) {
+  const doc = new JSDOM(renderReviewPage('/reviews/onimusha', lang)).window.document;
+  const body = doc.querySelector('.article-body');
+  const paragraphs = body.querySelectorAll(':scope > p:not(.article-lead):not(.review-source-attribution)').length;
+  assert.equal(paragraphs, 5);
+  assert.equal(body.querySelectorAll(':scope > figure.article-gallery-inline').length, 3);
+  assert.deepEqual(imagePositionsIn(body), reviewImagePositions(paragraphs, 3));
+  assert.equal(body.querySelectorAll('.article-pullquote').length, 1, 'la citation est conservée');
+  assert.equal(body.querySelector('.review-source-attribution a').href, onimusha.roundupSourceUrl);
+  assert.match(doc.querySelector('.review-score-card span').textContent, /OPENCRITIC/i);
+  assert.match(doc.querySelector('.review-score-card strong').textContent, /8[,.]5\s*\/\s*10/);
+  assert.doesNotMatch(doc.querySelector('.article-video-frame iframe').title, /officiel|official|رسمي/i);
+  assert.match(doc.querySelector('.article-video-sub').textContent, /IGN/);
+  const gallery = getArticleGallery('onimusha', lang);
+  assert.deepEqual([...body.querySelectorAll('.article-gallery-open img')].map((img) => img.alt), gallery.items.map((item) => item.alt));
+  assert.deepEqual([...body.querySelectorAll('.article-gallery-item figcaption')].map((caption) => caption.textContent), gallery.items.map((item) => item.caption));
+  assert.equal(body.querySelectorAll('.article-gallery-credit').length, 1);
+  assert.ok(body.querySelector('.article-gallery-credit').textContent.includes(gallery.credit));
+  assert.equal(body.querySelector('.article-gallery-credit a').href, gallery.creditSources[0].href);
+  assert.equal(new URL(gallery.creditSources[0].href).hostname, 'news.xbox.com');
+}
+assert.ok(fs.existsSync(path.join(root, 'public/screenshots/onimusha/credits.md')), 'Onimusha : provenance conservée');
+const shortSections = [{ h2: 'TITRE', ps: ['Premier paragraphe.'] }];
+const shortGallery = getArticleGallery(gta.galleryKey);
+const shortDoc = new JSDOM(renderReviewContent(shortSections, shortGallery)).window.document;
+assert.equal(shortDoc.querySelectorAll('.article-gallery-inline').length, 3, 'aucune image perdue avec un seul paragraphe');
+assert.equal(shortDoc.querySelector('p').textContent, 'Premier paragraphe.');
+const emptyDoc = new JSDOM(renderReviewContent(shortSections, { ...shortGallery, items: [] })).window.document;
+assert.equal(emptyDoc.querySelector('p').textContent, 'Premier paragraphe.', 'une galerie vide ne masque pas le texte');
+assert.equal(emptyDoc.querySelectorAll('.article-gallery-inline').length, 0);
+
 // Un test pas encore traduit ne laisse jamais une page vide : il s’affiche en
 // français, avec la mention « Version française », et garde sa carte dans la
 // liste. C’est le contrat des actus, appliqué aux tests écrits.
 for (const lang of ['en', 'ar']) {
   // Deux cas : un test à la une (carte de la page Tests) et un test qui n’a
   // jamais eu de traduction (aucune carte à la une, mais sa page existe).
-  for (const untranslated of ['phantom-blade-zero', 'marvel-tokon', 'wolverine']) {
+  for (const untranslated of ['marvel-tokon', 'wolverine']) {
     const page = new JSDOM(renderReviewPage(`/reviews/${untranslated}`, lang)).window.document;
     const notice = page.querySelector('.article-lang');
     assert.ok(notice, `${lang} / ${untranslated} : bandeau de langue présent`);
@@ -536,10 +670,6 @@ for (const lang of ['en', 'ar']) {
     assert.equal(page.querySelector('.review-translation-status'), null, `${lang} / ${untranslated} : plus d’écran « traduction indisponible »`);
     const listing = new JSDOM(renderReviewPage('/reviews', lang)).window.document;
     assert.equal(listing.querySelector('.written-review-pending'), null, `${lang} / ${untranslated} : aucune carte en attente`);
-    if (untranslated === 'phantom-blade-zero') {
-      assert.ok(listing.querySelector(`.written-review-link[href="/reviews/${untranslated}"]`),
-        `${lang} / ${untranslated} : la carte à la une reste dans la liste`);
-    }
   }
 }
 
@@ -733,14 +863,25 @@ for (const lang of ['fr', 'en', 'ar']) {
   await React.act(async () => seoRoot.render(React.createElement(ReviewSeo, { path: gtaRoute, lang, key: `gta-${lang}` })));
   assert.match(document.title, /GTA 6/i);
   assert.equal(document.querySelector('meta[name="author"]').content, 'Chaft');
-  assert.ok(document.querySelector('meta[property="og:image"]').content.endsWith('reviews/gta-6-technique.webp'));
+  assert.ok(document.querySelector('meta[property="og:image"]').content.endsWith(gtaImage));
+  assert.ok(document.querySelector('meta[name="twitter:image"]').content.endsWith(gtaImage));
+  assert.equal(document.querySelector('meta[property="og:image:alt"]').content,
+    lang === 'fr' ? gta.alt : getListingTranslation(gtaRoute, lang).imageAlt);
   assert.ok(document.querySelector('link[rel="canonical"]').href.endsWith(gtaRoute));
-  assert.doesNotMatch(document.querySelector('meta[name="description"]').content, /\d+\s*\/\s*10/);
+  assert.match(document.querySelector('meta[name="description"]').content, /9\s*\/\s*10/);
   const articleData = JSON.parse(document.querySelector('#seo-jsonld').textContent)['@graph'].find((node) => node['@type'] === 'NewsArticle');
+  assert.ok(articleData.image[0].endsWith(gtaImage));
   assert.equal(articleData.author.name, 'Chaft');
   assert.equal(articleData.datePublished, undefined, 'pas de date de publication inventée pour GTA');
   assert.equal(articleData.dateModified, undefined, 'pas de date de modification inventée');
-  assert.equal(articleData.reviewRating, undefined, 'pas de note inventée dans les métadonnées');
+  assert.equal(articleData.reviewRating, undefined, 'la note est portée par Review, pas NewsArticle');
+  const structuredReview = JSON.parse(document.querySelector('#seo-jsonld').textContent)['@graph'].find((node) => node['@type'] === 'Review');
+  assert.equal(structuredReview.reviewRating.ratingValue, 9);
+  assert.equal(structuredReview.reviewRating.bestRating, 10);
+  assert.equal(structuredReview.author.name, 'Chaft');
+  assert.equal(structuredReview.itemReviewed.name, 'Grand Theft Auto VI');
+  assert.equal(structuredReview.inLanguage, lang);
+  assert.equal(structuredReview.datePublished, undefined);
   assert.equal(articleData.aggregateRating, undefined);
   assert.equal(articleData.inLanguage, lang);
   if (lang !== 'fr') {

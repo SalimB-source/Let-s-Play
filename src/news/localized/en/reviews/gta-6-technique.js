@@ -4,21 +4,21 @@ const fields = {
   "accent": "THE MOST BEAUTIFUL OPEN WORLD EVER CREATED?",
   "category": "TECHNICAL REVIEW · ROCKSTAR GAMES",
   "readTime": "10 MIN READ",
-  "imageAlt": "Official promotional screenshot: a Vice City sign at sunset beneath an aircraft. © Rockstar Games.",
+  "imageAlt": "Official GTA VI artwork: Jason and Lucia sit on a car among palm trees at sunset, alongside the game’s logo. © Rockstar Games.",
   "byline": "BY CHAFT · EDITOR-IN-CHIEF",
   "kicker": "ROCKSTAR GAMES · TECHNICAL REVIEW",
   "detail": "STANDARD PS5 · 55-INCH OLED TV",
-  "scoreScope": "No numerical score",
+  "scoreScope": "Game score",
   "seoTitle": "GTA 6: Chaft’s technical analysis — Let’s Play",
-  "seoDescription": "Chaft shares his GTA 6 technical analysis: Leonida, lighting and performance on the standard PS5.",
+  "seoDescription": "My GTA 6 technical analysis on standard PS5: Leonida, lighting and performance. My score: 9/10.",
   "eyebrow": "TECHNICAL REVIEW · ROCKSTAR GAMES",
   "genre": "TECHNICAL ANALYSIS",
   "coverKicker": "WELCOME TO LEONIDA",
-  "imageCredit": "OFFICIAL SCREENSHOT · © ROCKSTAR GAMES",
+  "imageCredit": "OFFICIAL ARTWORK · © ROCKSTAR GAMES",
   "testContextLabel": "EDITOR’S NOTE",
-  "testContext": "Chaft specifies a standard PS5 and a 55-inch OLED TV. His document does not state when he tested the game or how he accessed it. Chaft attributes the resolution and frame-rate figures to Digital Foundry.",
-  "excerpt": "Leonida, lighting and performance: Chaft shares his GTA 6 technical analysis on the standard PS5.",
-  "dek": "Vice City, Leonida, lighting and performance: Chaft shares his technical analysis of GTA 6 on the standard PS5.",
+  "testContext": "For this review I use a standard PS5 and a 55-inch OLED TV. The test date and how the game was accessed are not specified. I rely on Digital Foundry’s analyses for resolution and frame-rate figures.",
+  "excerpt": "Leonida, lighting and performance: my GTA 6 technical analysis on the standard PS5.",
+  "dek": "Vice City, Leonida, lighting and performance: here is my technical analysis of GTA 6 on the standard PS5.",
   "lead": "Some games impress us with their gameplay, others with their story… and then there are those that push the limits of technology.",
   "sections": [
     {
@@ -102,13 +102,13 @@ const fields = {
         "So, what should we take away from this technical analysis? GTA 6 is not simply a game with beautiful graphics. It is a demonstration of what the open world can become when a studio decides to push almost every setting at once. The art direction is exceptional, the lighting impresses, character modelling takes another leap forward and Leonida’s diversity gives a real sense of discovery.",
         "Vice City is spectacular, but it is the territory as a whole that makes this production so strong. Of course, 30 FPS and the occasional performance drops on the standard PS5 remind us that this ambition comes at a cost. But despite these compromises, the result remains absolutely remarkable. For me, GTA 6 is the most beautiful open world ever created in video game history.",
         "Rockstar did not merely build a huge map. It created Leonida: a territory that seems to breathe, evolve and exist independently of the player. And if GTA V defined a generation, GTA 6 could well redefine our expectations for the next ten years.",
-        "A richly deserved technical GOTY.",
+        "A richly deserved technical GOTY. My score: 9/10!",
         "This was Chaft for LetsPlay."
       ]
     }
   ],
   "pros": [
-    "Art direction and lighting that impress Chaft",
+    "Exceptional art direction and lighting",
     "The diversity and coherence of Leonida’s regions",
     "A world rich in detail, inhabitants, weather and wildlife",
     "The modelling of characters, vehicles and water"
@@ -118,8 +118,8 @@ const fields = {
     "Drops in smoothness during the most demanding scenes, according to the analyses cited",
     "An image that is sometimes less sharp and a few imperfections in reflections"
   ],
-  "verdictTitle": "A TECHNICAL GOTY FOR CHAFT",
-  "verdictText": "For Chaft, Leonida is the most beautiful open world ever created. He nevertheless notes compromises in smoothness and sharpness on the standard PS5.",
+  "verdictTitle": "MY TECHNICAL GOTY",
+  "verdictText": "For me, Leonida is the most beautiful open world ever created, despite compromises in smoothness and sharpness on the standard PS5.",
   "gallery": {
     "label": "GRAND THEFT AUTO VI",
     "meta": "ROCKSTAR GAMES · OFFICIAL SCREENSHOTS",
@@ -137,7 +137,7 @@ const fields = {
         "caption": "03 / Off-roading at Mount Kalaga"
       }
     ],
-    "credit": "Official promotional cover image and screenshots published by Rockstar Games. These images illustrate the text and are not from Chaft’s playthrough. © Rockstar Games.",
+    "credit": "Official promotional cover image and screenshots published by Rockstar Games. These images illustrate the text and are not from my playthrough. © Rockstar Games.",
     "creditSources": [
       {
         "label": "Rockstar Games — official gallery"

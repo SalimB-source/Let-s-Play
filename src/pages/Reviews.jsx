@@ -72,7 +72,7 @@ const reviewFeatures = [
     kicker: 'ROCKSTAR GAMES · TEST TECHNIQUE',
     credit: 'ROCKSTAR GAMES',
     detail: 'PS5 STANDARD · TV OLED 55″',
-    scoreScope: 'Sans note chiffrée',
+    scoreScope: 'Note du jeu',
   },
   {
     slug: 'zelda-ocarina-of-time-remake',

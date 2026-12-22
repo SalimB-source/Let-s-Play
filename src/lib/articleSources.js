@@ -12,6 +12,9 @@ const officialDomains = [
   'deepmind.google', 'openai.com', 'nvidia.com', 'netflix.com',
   'koeitecmoamerica.com', 'merlinentertainments.biz', 'minecraft.net',
   'bandainamcoent.com', 'bandainamcoent.eu',
+  // Official publisher/studio pages for the archived review screenshots:
+  // Orbitals (Kepler), Resonance (Focus), and Wolverine (Sony Interactive).
+  'kepler-interactive.com', 'focus-entmt.com', 'sonyinteractive.com',
   'thewitcher.com', 'remedygames.com', 'tgs.cesa.or.jp', 'callofduty.com',
   'research.google',
   // Figma product release notes and vendor help reviewed for 19 November.

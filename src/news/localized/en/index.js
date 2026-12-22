@@ -1030,7 +1030,7 @@ export const listings = {
   "/reviews/rayman-legends-retold": {
     "title": "RAYMAN LEGENDS RETOLD",
     "accent": "THE MAGIC IS BACK.",
-    "dek": "Precise platforming, musical stages and dragons: Chaft rediscovers the magic of Rayman in a modernised version.",
+    "dek": "Precise platforming, musical stages and dragons: I rediscover the magic of Rayman in a modernised version.",
     "imageAlt": "Official Rayman Legends Retold artwork: Rayman, Globox and Barbara above a dragon, with the game logo. © Ubisoft.",
     "category": "REVIEW · UBISOFT · PLATFORMER",
     "readTime": "4 MIN READ",
@@ -1039,12 +1039,12 @@ export const listings = {
     "detail": "SOLO · LOCAL CO-OP FOR 1–4 PLAYERS",
     "scoreScope": "Game score",
     "seoTitle": "Rayman Legends Retold review — Chaft’s verdict — Let’s Play",
-    "seoDescription": "Chaft reviews Rayman Legends Retold: platforming, music, dragon rides and local co-op. His verdict: 9/10."
+    "seoDescription": "My Rayman Legends Retold review: platforming, music, dragon rides and local co-op. My verdict: 9/10."
   },
   "/reviews/zelda-ocarina-of-time-remake": {
     "title": "ZELDA: OCARINA OF TIME",
     "accent": "A MAGNIFICENT CLASSIC, PLAYING IT A LITTLE TOO SAFE.",
-    "dek": "A sumptuous Hyrule, modern controls and a faithful adventure: Bakuryuu revisits a beautiful but cautious remake.",
+    "dek": "A sumptuous Hyrule, modern controls and a faithful adventure: I revisit a beautiful but cautious remake.",
     "imageAlt": "Official Ocarina of Time remake artwork: Link and Navi in the forest beside the game logo. © Nintendo.",
     "category": "REVIEW · NINTENDO · ACTION-ADVENTURE",
     "readTime": "3 MIN READ",
@@ -1053,21 +1053,63 @@ export const listings = {
     "detail": "NINTENDO SWITCH 2",
     "scoreScope": "Game score",
     "seoTitle": "Zelda: Ocarina of Time review — Bakuryuu’s verdict — Let’s Play",
-    "seoDescription": "Bakuryuu reviews the Ocarina of Time remake: visuals, music, controls and faithfulness to the original adventure. Score: 9/10."
+    "seoDescription": "My Ocarina of Time remake review: visuals, music, controls and faithfulness to the original adventure. My score: 9/10."
   },
   "/reviews/gta-6-technique": {
     "title": "GTA 6",
     "accent": "THE MOST BEAUTIFUL OPEN WORLD EVER CREATED?",
-    "dek": "Leonida, lighting and performance: Chaft shares his GTA 6 technical analysis on the standard PS5.",
-    "imageAlt": "Official promotional screenshot: a Vice City sign at sunset beneath an aircraft. © Rockstar Games.",
+    "dek": "Leonida, lighting and performance: my GTA 6 technical analysis on the standard PS5.",
+    "imageAlt": "Official GTA VI artwork: Jason and Lucia sit on a car among palm trees at sunset, alongside the game’s logo. © Rockstar Games.",
     "category": "TECHNICAL REVIEW · ROCKSTAR GAMES",
     "readTime": "10 MIN READ",
     "byline": "BY CHAFT · EDITOR-IN-CHIEF",
     "kicker": "ROCKSTAR GAMES · TECHNICAL REVIEW",
     "detail": "STANDARD PS5 · 55-INCH OLED TV",
-    "scoreScope": "No numerical score",
+    "scoreScope": "Game score",
     "seoTitle": "GTA 6: Chaft’s technical analysis — Let’s Play",
-    "seoDescription": "Chaft shares his GTA 6 technical analysis: Leonida, lighting and performance on the standard PS5."
+    "seoDescription": "My GTA 6 technical analysis on standard PS5: Leonida, lighting and performance. My score: 9/10."
+  },
+  "/reviews/phantom-blade-zero": {
+    "title": "PHANTOM BLADE ZERO",
+    "accent": "THE ART OF COMBAT.",
+    "dek": "Choreographed combat, formidable bosses and a wuxia world: I discover an adventure that comes close to a masterclass.",
+    "imageAlt": "Official Phantom Blade Zero artwork: Soul, his face half hidden by his hat, brandishes his sword.",
+    "category": "REVIEW · S-GAME · ACTION RPG",
+    "readTime": "4 MIN READ",
+    "byline": "BY CHAFT · EDITOR-IN-CHIEF",
+    "kicker": "S-GAME · SINGLE-PLAYER ACTION RPG",
+    "detail": "SINGLE-PLAYER · PC & PS5",
+    "scoreScope": "Game score",
+    "seoTitle": "Phantom Blade Zero review — Chaft’s verdict — Let’s Play",
+    "seoDescription": "My Phantom Blade Zero review: kung-fu combat, bosses, the wuxia world and my verdict. Score: 8.5/10."
+  },
+  "/reviews/ace-combat-8-wings-of-theve": {
+    "title": "ACE COMBAT 8",
+    "accent": "THE SKY IS OURS.",
+    "dek": "Intense aerial combat, spectacular clouds and addictive arcade flying: I take to the skies.",
+    "imageAlt": "Official Ace Combat 8 artwork: a pilot faces a fighter jet on an aircraft carrier deck.",
+    "category": "REVIEW · WINGS OF THEVE · AERIAL ACTION",
+    "readTime": "4 MIN READ",
+    "byline": "BY CHAFT · EDITOR-IN-CHIEF",
+    "kicker": "WINGS OF THEVE · SOLO & ONLINE",
+    "detail": "CAMPAIGN · APPROX. 30 MISSIONS",
+    "scoreScope": "Game score",
+    "seoTitle": "Ace Combat 8: Wings of Theve review — Chaft’s verdict — Let’s Play",
+    "seoDescription": "My Ace Combat 8 review: campaign, aerial combat, progression and online play. My score: 9/10."
+  },
+  "/reviews/call-of-duty-modern-warfare-4": {
+    "title": "MODERN WARFARE 4",
+    "accent": "THE CAMPAIGN HITS HARD.",
+    "dek": "An intense, spectacular and gripping campaign: I rediscover the Call of Duty I love, despite a few slow stretches.",
+    "imageAlt": "Official Modern Warfare 4 campaign artwork: a mud-covered soldier shoulders his rifle in front of a burning forest.",
+    "category": "REVIEW · CALL OF DUTY · SINGLE-PLAYER CAMPAIGN",
+    "readTime": "4 MIN READ",
+    "byline": "BY CHAFT · EDITOR-IN-CHIEF",
+    "kicker": "CALL OF DUTY · SINGLE-PLAYER CAMPAIGN",
+    "detail": "TESTED ON PC · APPROX. 9 HOURS",
+    "scoreScope": "Campaign score",
+    "seoTitle": "Call of Duty: Modern Warfare 4 campaign review by Chaft — Let’s Play",
+    "seoDescription": "I completed the Modern Warfare 4 campaign on PC: story, gameplay, presentation, flaws and my verdict of 8/10."
   }
 };
 export default listings;

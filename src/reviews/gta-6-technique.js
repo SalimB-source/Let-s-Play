@@ -1,8 +1,9 @@
-// Texte fourni par Chaft : analyse technique sans date ni note chiffrée.
+// Texte fourni par Chaft : analyse technique et note de 9/10, sans date précisée.
 // Les paragraphes sont regroupés pour l’écran ; les huit parties et la
 // conclusion du document sont conservées. Les conditions connues et
 // l’attribution des mesures sont précisées avant l’article.
 import { baseUrl as base } from '../data';
+import { GTA6_SCORE } from './scores';
 
 export const gta6TechnicalReview = {
   localized: true,
@@ -18,20 +19,21 @@ export const gta6TechnicalReview = {
   accent: 'LE PLUS BEAU MONDE OUVERT JAMAIS CRÉÉ ?',
   cardTitle: 'GTA 6 : LE PLUS BEAU MONDE OUVERT JAMAIS CRÉÉ ?',
   eyebrow: 'TEST TECHNIQUE · ROCKSTAR GAMES',
-  // Le PDF ne précise ni la date du test ni une note sur 10.
+  // La note a été confirmée par la rédaction ; la date du test reste inconnue.
   platforms: 'PS5',
   genre: 'ANALYSE TECHNIQUE',
   studio: 'ROCKSTAR GAMES',
   readTime: 10,
-  image: `${base}reviews/gta-6-technique.webp`,
-  alt: 'Capture promotionnelle officielle : une enseigne Vice City au coucher du soleil, sous un avion. © Rockstar Games.',
+  score: GTA6_SCORE,
+  image: `${base}reviews/gta-6-jason-lucia.webp`,
+  alt: 'Illustration officielle de GTA VI : Jason et Lucia sur une voiture, des palmiers au coucher du soleil et le logo du jeu. © Rockstar Games.',
   coverKicker: 'BIENVENUE À LEONIDA',
-  imageCredit: 'CAPTURE OFFICIELLE · © ROCKSTAR GAMES',
+  imageCredit: 'ILLUSTRATION OFFICIELLE · © ROCKSTAR GAMES',
   byline: 'PAR CHAFT · RÉDACTEUR EN CHEF',
   testContextLabel: 'PRÉCISION DE LA RÉDACTION',
-  testContext: 'Chaft indique une PS5 standard et un téléviseur OLED de 55 pouces. Son document ne précise ni la date du test ni les modalités d’accès au jeu. Chaft attribue les chiffres de résolution et de fluidité à Digital Foundry.',
-  excerpt: 'Leonida, éclairage et performances : Chaft livre son analyse technique de GTA 6 sur PS5 standard.',
-  dek: 'Vice City, Leonida, lumière et performances : Chaft partage son analyse technique de GTA 6 sur PS5 standard.',
+  testContext: 'Pour ce test, j’utilise une PS5 standard et un téléviseur OLED de 55 pouces. La date et les modalités d’accès au jeu ne sont pas précisées. Pour les chiffres de résolution et de fluidité, je m’appuie sur les analyses de Digital Foundry.',
+  excerpt: 'Leonida, éclairage et performances : mon analyse technique de GTA 6 sur PS5 standard.',
+  dek: 'Vice City, Leonida, lumière et performances : voici mon analyse technique de GTA 6 sur PS5 standard.',
   lead: "Il y a des jeux qui impressionnent par leur gameplay, d’autres par leur histoire… et puis il y a ceux qui repoussent les limites de la technologie.",
   searchKeywords: 'gta 6 gta vi grand theft auto 6 grand theft auto vi chaft شافت جي تي اي 6 جي تي ايه ستة ليونيدا فيس سيتي rockstar leonida vice city technique 30 fps 1440p oled review test',
   sections: [
@@ -116,13 +118,13 @@ export const gta6TechnicalReview = {
         "Alors, que retenir de cette analyse technique ? GTA 6 n’est pas simplement un jeu qui possède de beaux graphismes. C’est une démonstration de ce que peut devenir le monde ouvert lorsqu’un studio décide de pousser presque tous les curseurs en même temps. La direction artistique est exceptionnelle, l’éclairage impressionne, la modélisation des personnages franchit un nouveau cap et la diversité de Leonida donne une véritable impression de découverte.",
         "Vice City est spectaculaire, mais c’est l’ensemble du territoire qui fait la force de cette réalisation. Bien sûr, les 30 FPS et les quelques baisses de performances sur PS5 standard rappellent que cette ambition a un coût. Mais malgré ces concessions, le résultat reste absolument remarquable. Pour moi, GTA 6 est le plus beau monde ouvert jamais créé dans l’histoire du jeu vidéo.",
         "Rockstar ne s’est pas contenté de construire une immense carte. Il a créé Leonida : un territoire qui semble respirer, évoluer et exister indépendamment du joueur. Et si GTA V avait marqué une génération, GTA 6 pourrait bien redéfinir nos attentes pour les dix prochaines années.",
-        "UN goty technique largement mérité",
+        "Un GOTY technique largement mérité. Ma note : 9/10 !",
         "C’était Chaft pour LetsPlay."
       ]
     }
   ],
   pros: [
-    'Une direction artistique et un éclairage qui impressionnent Chaft',
+    'Une direction artistique et un éclairage exceptionnels',
     'La diversité et la cohérence des régions de Leonida',
     'Un monde riche en détails, habitants, météo et vie sauvage',
     'La modélisation des personnages, des véhicules et de l’eau',
@@ -132,6 +134,6 @@ export const gta6TechnicalReview = {
     'Des baisses de fluidité dans les scènes les plus exigeantes, selon les analyses citées',
     'Une image parfois moins nette et quelques imperfections dans les reflets',
   ],
-  verdictTitle: 'UN GOTY TECHNIQUE POUR CHAFT',
-  verdictText: 'Pour Chaft, Leonida est le plus beau monde ouvert jamais créé. Il relève néanmoins des concessions de fluidité et de netteté sur PS5 standard.',
+  verdictTitle: 'MON GOTY TECHNIQUE',
+  verdictText: 'Pour moi, Leonida est le plus beau monde ouvert jamais créé, malgré les concessions de fluidité et de netteté sur PS5 standard.',
 };

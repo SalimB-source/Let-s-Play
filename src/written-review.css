@@ -102,9 +102,14 @@
   .article-heading.article-heading-compact h1{font-size:clamp(24px,7.2vw,36px)}
   .article-aside-test--unscored{grid-template-columns:minmax(0,1fr)}
 }
-/* Sur les petites vignettes, éloigner la lecture de la pastille de note. */
+/* Garder la couverture GTA dans sa colonne : sa hauteur minimale et son
+   ratio pouvaient élargir le cadre hors de l’écran, notamment en paysage. */
+.article-hero[data-review-slug='gta-6-technique'] .article-cover{width:100%;min-width:0;min-height:0}
+/* Sur les petites vignettes, garder la note, le bouton et le crédit lisibles
+   avec les libellés à 12 px : la carte vidéo gagne un peu de hauteur. */
 @media(max-width:450px), (hover:none) and (pointer:coarse) and (max-device-width:600px) and (orientation:portrait){
-  .video-review-card-play{left:75%}
+  .video-review-card .written-review-image{aspect-ratio:9/10}
+  .video-review-card-play{top:60%;left:75%}
   [dir='rtl'] .video-review-card-play{left:25%}
 }
 /* Sous 380 px (petits téléphones), la double colonne reste tenable : on

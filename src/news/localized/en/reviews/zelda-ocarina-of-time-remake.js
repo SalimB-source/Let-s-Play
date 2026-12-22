@@ -10,18 +10,18 @@ const fields = {
   "detail": "NINTENDO SWITCH 2",
   "scoreScope": "Game score",
   "seoTitle": "Zelda: Ocarina of Time review — Bakuryuu’s verdict — Let’s Play",
-  "seoDescription": "Bakuryuu reviews the Ocarina of Time remake: visuals, music, controls and faithfulness to the original adventure. Score: 9/10.",
+  "seoDescription": "My Ocarina of Time remake review: visuals, music, controls and faithfulness to the original adventure. My score: 9/10.",
   "eyebrow": "REVIEW · NINTENDO · ACTION-ADVENTURE",
   "genre": "ACTION-ADVENTURE",
   "coverKicker": "RETURN TO HYRULE",
   "coverAlt": "Young Link, accompanied by Navi, raises his sword in a dark chamber. © Nintendo.",
   "imageCredit": "OFFICIAL ARTWORK · © NINTENDO",
   "testContextLabel": "EDITOR’S NOTE",
-  "testContext": "Nintendo also describes a hall of defeated foes where bosses can be challenged again. Bakuryuu would have liked more quests and surprises in the adventure itself.",
+  "testContext": "Nintendo also describes a hall of defeated foes where bosses can be challenged again. I would have liked more quests and surprises in the adventure itself.",
   "testContextSourceLabel": "Nintendo’s official overview",
-  "excerpt": "A sumptuous Hyrule, modern controls and a faithful adventure: Bakuryuu revisits a beautiful but cautious remake.",
-  "dek": "Stunning visuals, modernised controls and a return to Hyrule: Bakuryuu finds a sumptuous remake that plays it a little too safe.",
-  "lead": "Taking on a monument as untouchable as Ocarina of Time is a risky balancing act. This remake makes us fall in love with Hyrule all over again, thanks to its sumptuous presentation and modernised controls — even if it may play the safety card a little too heavily.",
+  "excerpt": "A sumptuous Hyrule, modern controls and a faithful adventure: I revisit a beautiful but cautious remake.",
+  "dek": "Stunning visuals, modernised controls and a return to Hyrule: I find a sumptuous remake that plays it a little too safe.",
+  "lead": "Taking on a monument as untouchable as Ocarina of Time is a risky balancing act. This remake makes me fall in love with Hyrule all over again, thanks to its sumptuous presentation and modernised controls — even if it may play the safety card a little too heavily.",
   "sections": [
     {
       "h2": "A VISUAL AND AUDIO MAKEOVER THAT COMMANDS RESPECT",
@@ -38,7 +38,7 @@ const fields = {
     {
       "h2": "FAITHFULNESS WITH A LITTLE TOO MUCH CAUTION",
       "ps": [
-        "This modernisation does come with a few caveats. For one thing, the game is a little too easy at times, which may frustrate veterans looking for a challenge. There is also a lack of striking new content in the adventure: more side quests, mini-games or secrets could have surprised those who already know the map by heart. Finally, while the controls on foot are impeccable, handling Epona is far from intuitive and takes some getting used to before you can gallop serenely across Hyrule Field."
+        "This modernisation does come with a few caveats. For one thing, the game is a little too easy at times, which may frustrate veterans looking for a challenge. I also miss striking new content in the adventure: more side quests, mini-games or secrets could have surprised those who already know the map by heart. Finally, while the controls on foot are impeccable, handling Epona is far from intuitive and takes some getting used to before you can gallop serenely across Hyrule Field."
       ]
     }
   ],
@@ -51,7 +51,7 @@ const fields = {
   ],
   "cons": [
     "Difficulty that is a little too forgiving",
-    "Not enough new quests, mini-games or secrets for his taste",
+    "Not enough new quests, mini-games or secrets for my taste",
     "Epona’s handling is not very intuitive"
   ],
   "verdictTitle": "A LOVE LETTER THAT PLAYS IT TOO SAFE",
@@ -66,7 +66,7 @@ const fields = {
       { "alt": "Link crosses Hyrule’s lively market square, with the castle on the horizon.", "caption": "02 / Hyrule’s market square" },
       { "alt": "Adult Link raises his sword against a glowing attack in a dark room.", "caption": "03 / A battle in Hyrule" }
     ],
-    "credit": "Official promotional artwork and screenshots published by Nintendo. They illustrate the review and are not from Bakuryuu’s playthrough. © Nintendo.",
+    "credit": "Official promotional artwork and screenshots published by Nintendo. They illustrate the review and are not from my playthrough. © Nintendo.",
     "creditSources": [{ "label": "Nintendo — official game page" }]
   }
 };
