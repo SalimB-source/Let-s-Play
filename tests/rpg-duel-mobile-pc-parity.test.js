@@ -40,7 +40,7 @@ test('le duel se joue téléphone couché, sans écran de rotation', () => {
 });
 
 test('les bandes et les cartes se partagent toute la hauteur, la main n’en prend pas', () => {
-  assert.match(paysage, /--pay-bande: calc\(\(var\(--pay-hauteur\) - var\(--pay-tete\) - var\(--pay-mediane\) - var\(--pay-bas\)\) \/ 2\)/);
+  assert.match(paysage, /--pay-bande: calc\(\(var\(--pay-hauteur\) - var\(--pay-tete\) - var\(--pay-mediane\) - var\(--pay-pied\)\) \/ 2\)/);
   assert.match(paysage, /--rpg-touch-hand: 0px;/);
   assert.match(paysage, /--pay-carte: min\(\s*calc\(\(var\(--pay-bande\) - var\(--pay-rangs\)\) \/ 2\.5\)/);
   assert.match(regle('> .card-row[data-lignes="true"]'), /--essai-colonne: var\(--pay-posee\)/);
@@ -54,8 +54,15 @@ test('les réserves de chaque camp occupent la bande de leur camp', () => {
   assert.match(regle('> .card-row--equipe'), basDuJoueur);
 });
 
-test('la main tient à gauche, trois cartes par rangée, entre les deux identités', () => {
-  assert.match(regle('> .rpg-hand-dock'), /inset: calc\(var\(--pay-haut\) \+ var\(--pay-plaque\) \+ 6px\) auto calc\(var\(--pay-bas\) \+ var\(--pay-plaque\) \+ 6px\) var\(--pay-gauche\)/);
+test('un bandeau par joueur encadre le champ, au-dessus et en dessous', () => {
+  assert.match(regle('> .rpg-wizard-plate'), /top: var\(--pay-marge-haut\);\s*right: var\(--pay-champ-droite\);\s*bottom: auto;\s*left: var\(--pay-champ-gauche\)/);
+  assert.match(regle('> .rpg-wizard-plate--joueur'), /top: auto;\s*bottom: var\(--pay-marge-bas\)/);
+  assert.match(paysage, /--pay-tete: calc\(var\(--pay-marge-haut\) \+ var\(--pay-bandeau\) \+ 4px\)/);
+  assert.match(paysage, /--pay-pied: calc\(var\(--pay-marge-bas\) \+ var\(--pay-bandeau\) \+ 4px\)/);
+});
+
+test('la main tient à gauche du champ, trois cartes par rangée', () => {
+  assert.match(regle('> .rpg-hand-dock'), /inset: calc\(var\(--pay-haut\) \+ 32px\) auto var\(--pay-bas\) var\(--pay-gauche\)/);
   assert.match(regle('> .rpg-hand-dock'), /width: var\(--pay-identite\)/);
   assert.match(paysage, /--pay-main-colonnes: 3;/);
   assert.match(paysage, /:nth-child\(10 of \.rpg-hand__card, \.rpg-hand__pile\)\) \{ --pay-main-colonnes: 4; \}/);
