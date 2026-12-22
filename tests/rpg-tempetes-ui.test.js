@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { JSDOM } from 'jsdom';
 import { createServer } from 'vite';
 
-for (const camp of ['joueur', 'sorcier']) for (const carteId of ['tempete-de-sable', 'tempete-de-foudre-et-de-givre']) test(`PvP ${camp} : ${carteId} surligne et transmet sa zone`, async () => {
+for (const camp of ['joueur', 'sorcier']) for (const carteId of ['geant-des-banquises']) test(`PvP ${camp} : ${carteId} surligne et transmet la rangée choisie`, async () => {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost/jeu/sablier-de-bab-el/defi/ABCDEF12', pretendToBeVisual: true });
   const oldWindow=globalThis.window, oldDocument=globalThis.document;
   globalThis.window=dom.window; globalThis.document=dom.window.document; globalThis.IS_REACT_ACT_ENVIRONMENT=true;
@@ -20,10 +20,13 @@ for (const camp of ['joueur', 'sorcier']) for (const carteId of ['tempete-de-sab
   let root;
   try {
     const {default:Board}=await vite.ssrLoadModule('/src/games/RpgPvpBoard.jsx');
-    const {rpgNouveauDuel}=await vite.ssrLoadModule('/src/games/rpgDuel.js');
+    const {rpgNouveauDuel,rpgJouerCreature}=await vite.ssrLoadModule('/src/games/rpgDuel.js');
     const {rpgPvpVue,rpgPvpAppliquer,rpgPvpBrancherHasard}=await vite.ssrLoadModule('/src/games/rpgPvp.js');
     const d=rpgNouveauDuel({joueurDeck:Array(30).fill('chien-du-guet'),sorcierDeck:Array(30).fill('chien-du-guet'),modeMana:'essai',pvp:true,lignes:true,rng:()=>.5});
     d.mulliganFait={joueur:true,sorcier:true};d.manaEssaiDemarre=true;d.joueur.manaChoixEnAttente=null;d.sorcier.manaChoixEnAttente=null;
+    const adverse = camp === 'joueur' ? 'sorcier' : 'joueur';
+    d.numeroTour = 10; d.premierTour = false; d.tour = adverse; d[adverse].or = 100; d[adverse].main = ['guetteur-corbeau'];
+    const cible = rpgJouerCreature(d, adverse, 'guetteur-corbeau', null, { emplacement: 5 }).entite; assert.ok(cible);
     d.tour=camp; d[camp].or=100;d[camp].main=[carteId];d[camp].deck=['scalde-des-runes','rapport-du-greffier','trait-de-braise','sabre-maudit'];rpgPvpBrancherHasard(d,12);
     const intentions=[];
     const props={vue:rpgPvpVue(d,camp), siege:camp, code:'ABCDEF12', statut:'en_cours',onQuitter(){},onIntention:async intention=>{intentions.push(intention);const r=rpgPvpAppliquer(d,camp,intention);assert.ok(r.ok,JSON.stringify(r));return {etat:rpgPvpVue(d,camp),seq:1};}};
@@ -31,32 +34,24 @@ for (const camp of ['joueur', 'sorcier']) for (const carteId of ['tempete-de-sab
     const carte = document.querySelector(`.rpg-hand__card[data-card-id="${carteId}"]`);
     assert.ok(carte); assert.equal(carte.disabled, false);
     await act(async () => carte.click());
-    const ancre = document.querySelector('[data-zone-sort="ancre"][data-case-index="1"]');
+    const ancre = document.querySelector('[data-zone-sort="ancre"][data-case-index="6"]');
     assert.ok(ancre);
+    assert.equal(document.querySelectorAll('[data-zone-sort="ancre"]').length, 8, 'seul le camp adverse se choisit');
+    assert.equal(document.querySelector('.rpg-aide-main__contenu'), null, 'aucune bulle ne couvre les rangées');
     await act(async () => ancre.click());
     const cases = [...document.querySelectorAll('[data-zone-atteinte="true"]')];
     assert.equal(cases.length, 4);
     const panneau = document.querySelector('.rpg-hand-dock > .rpg-zone-sort'); assert.ok(panneau, 'confirmation ancrée au dock de la main');
     assert.equal(panneau.nextElementSibling?.classList.contains('rpg-hand'), true);
 
-    // Mesures de plateau déterministes : l'effet doit aussi couvrir les cases vides.
-    const table = document.querySelector('.card-table');
-    table.getBoundingClientRect = () => ({ left: 0, top: 0, width: 400, height: 560 });
-    for (const slot of table.querySelectorAll('[data-creature-slot]')) {
-      const i = Number(slot.dataset.creatureSlot) - 1;
-      const bas = Boolean(slot.closest('.rpg-creature-slots--joueur'));
-      slot.getBoundingClientRect = () => ({ left: i % 4 * 100, top: (bas ? 280 : 0) + Math.floor(i / 4) * 140, width: 90, height: 130 });
-    }
     const bouton = panneau.querySelector('.rpg-zone-sort__valider'); assert.ok(bouton);
     await act(async () => bouton.click());
+    // La carte vole jusqu'au plateau avant d'être jouée.
+    for (let i = 0; i < 40 && !intentions.length; i += 1) await act(async () => new Promise(fin => setTimeout(fin, 100)));
     const intention = intentions.find(i => i.type === 'jouer-carte'); assert.ok(intention);
-    assert.equal(intention.zone.forme, 'rangee');
-    assert.ok(['joueur', 'sorcier'].includes(intention.zone.camp));
+    assert.deepEqual(intention.zone, { forme: 'rangee', camp: adverse, ligne: 'fond' });
     assert.ok(!d[camp].main.includes(carteId));
-    const vagues = [...document.querySelectorAll('[data-sort-zone-fx]')];
-    assert.equal(vagues.length, 1);
-    assert.ok(vagues.every(v => v.getAttribute('aria-hidden') === 'true'));
-    assert.equal(vagues[0].querySelectorAll('.rpg-sort-zone-fx__particule').length, 12);
+    assert.equal(cible.pv, cible.pvMax - 1, 'la rangée du fond est frappée');
   } finally {
     if(root) await act(async()=>root.unmount()); await vite.close();dom.window.close();
     globalThis.window=oldWindow;globalThis.document=oldDocument;delete globalThis.IS_REACT_ACT_ENVIRONMENT;

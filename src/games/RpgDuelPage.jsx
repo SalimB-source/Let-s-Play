@@ -12865,6 +12865,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       // automatiquement son groupe (mêlée ou distance), centré sur le champ.
       // L'index logique reste interne au moteur pour conserver les règles de
       // portée, mais ni le clic ni le glisser ne demandent une case précise.
+      // La rangée visée se choisit avant l'envol : la carte reste en main d'ici là.
+      if (demanderRangeeArrivee(carte, () => jouerCarteDepuisMain(carteId, handIndex, emplacement))) return;
       demarrerVolCarte(carte, index, () => poserCarte(carteId, null), null);
     }
   };
