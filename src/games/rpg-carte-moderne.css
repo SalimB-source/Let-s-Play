@@ -292,6 +292,12 @@
   direction: rtl;
   width: max-content;
 }
+/* En vignette, les deux chiffres reprennent la largeur pour tenir dans la carte. */
+@container (max-width: 46px) {
+  :is(body, #carte-moderne) :has(> .rpg-face-moderne):has(> .rpg-face-moderne[data-forme='ecu']):not(#ecu) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) { inset-inline: 3cqw; }
+  :is(body, #carte-moderne) :has(> .rpg-face-moderne):has(> .rpg-face-moderne[data-forme='ecu']):not(#ecu) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) > :is(.rpg-card__stat--atk, .rpg-card__pt, .rpg-hand__stat) { gap: 0; font-size: 12px; }
+  :is(body, #carte-moderne) :has(> .rpg-face-moderne):has(> .rpg-face-moderne[data-forme='ecu']):not(#ecu) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) .rpg-stat-icon { width: 7px; height: 7px; }
+}
 /* Au Souk, le volume derrière l'illustration prend la même forme. */
 :is(body, #carte-moderne) .rpg-souk__carte-volume:has(.rpg-face-moderne[data-forme='ecu']) {
   border-color: transparent;
