@@ -3700,8 +3700,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-card-pile__card--back:first-child { transform: translate(-3px, -3px) rotate(-5deg); }
 .rpg-card-pile__card--back:nth-child(2) { transform: translate(-1px, -1px) rotate(-2deg); }
 .rpg-card-pile__card--top { transform: rotate(2deg); }
-.rpg-card-pile__card--top > img,
-.rpg-spell-played__art > img {
+.rpg-card-pile__card--top > img {
   display: block;
   width: 100%;
   height: 100%;
@@ -4323,115 +4322,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-drop-indicator.is-over {
   display: none !important;
 }
-
-/* Magie jouée : une fiche compacte rectangulaire, pas un aperçu. Elle se pose
-   au **milieu du plateau**, quel que soit le lanceur : la carte en petit à
-   gauche, son texte à côté. Aucun voile, aucun flou — la table reste lisible
-   autour et le jeu continue. `pointer-events: none` : ni la pile ni les
-   fiches ne captent un geste.
-   Le conteneur est enfant direct de `.card-table` (plein cadre, contenu
-   centré, comme `.rpg-annonce-tour`) : le centre visé est donc bien celui de
-   la table, à tous les formats — accrochées aux `.rpg-card-piles` de leur
-   lanceur, les fiches vivaient aux coins, et au doigt elles disparaissaient
-   avec ces piles masquées (`rpg-mobile.css`). `z-index: 47` : devant les
-   cartes et les bandeaux de tour (46), sous le choix de mana (48), le voile
-   de fin de duel (49) et l'annonce de sort plein cadre (950) — ce qui prend
-   la scène ou attend un geste reste devant elle. Chaque camp garde sa fiche
-   et son minuteur : quand deux sorts partent dans la même seconde (un
-   contre, une réponse), les deux fiches s'empilent en colonne autour du
-   centre au lieu de se recouvrir au même point. */
-.rpg-spell-played-stack {
-  position: absolute;
-  z-index: 47;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 12px;
-  pointer-events: none;
-}
-.rpg-spell-played {
-  flex: none;
-  display: grid;
-  grid-template-columns: 58px minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-  width: min(360px, calc(100vw - 40px));
-  min-height: 86px;
-  padding: 8px 12px 8px 8px;
-  border: 1px solid rgba(114, 230, 208, .78);
-  border-radius: var(--rpg-card-radius-sm, 4px);
-  background: linear-gradient(120deg, rgba(13, 31, 32, .96), rgba(14, 17, 21, .95));
-  box-shadow: 0 12px 30px rgba(0, 0, 0, .65), 0 0 18px rgba(91, 240, 218, .25), inset 0 1px rgba(255, 255, 255, .1);
-  color: #f4edda;
-  pointer-events: none;
-  animation: rpg-spell-arrival .28s ease-out both;
-}
-/* Contresort (joué par le joueur ou par le sorcier) : bordure dorée, pour qu'on
-   le reconnaisse d'un coup d'œil comme une réponse qui défait la carte visée.
-   Le rebond (`rpg-contresort-rebond`) remplace l'arrivée tranquille : la fiche
-   bondit depuis le camp du répondant, s'écrase au centre (squash), encaisse le
-   choc en arrière puis se stabilise. `--rebond` oriente le geste selon le camp
-   (1 = joueur, vers le haut ; -1 = sorcier, vers le bas). La fiche termine au
-   repos : son texte reste lisible pendant toute sa durée de vie (3,6 s). */
-.rpg-spell-played--contre {
-  --rebond: 1;
-  border-color: rgba(255, 206, 110, .9);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, .65), 0 0 18px rgba(255, 196, 92, .28), inset 0 1px rgba(255, 255, 255, .1);
-  animation: rpg-contresort-rebond calc(.52s * var(--rpg-anim-scale, 1)) cubic-bezier(.35, .7, .3, 1) both;
-}
-/* Un contre du sorcier repart vers le bas, d'où venait sa réponse. */
-.rpg-spell-played--sorcier.rpg-spell-played--contre {
-  --rebond: -1;
-}
-/* Seconde vague d'un sort à écho (le Nuage de cendres) : bordure braise,
-   pour qu'on la reconnaisse comme le même sort qui retombe au tour suivant
-   de son lanceur — ni magie neuve (turquoise), ni contre (or). */
-.rpg-spell-played--vague {
-  border-color: rgba(255, 158, 100, .9);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, .65), 0 0 18px rgba(255, 140, 80, .3), inset 0 1px rgba(255, 255, 255, .1);
-}
-/* Le sort du sorcier : même fiche, au même endroit — le milieu du plateau —,
-   même gabarit que celle du joueur, mais cerclée de rouge. Le rouge est celui
-   de l'adversaire partout dans le duel (sa plaque, la lueur de visée) : on
-   sait qui a lancé le sort sans lire une ligne, et le sur-titre le confirme
-   (« SORT DU SORCIER »). Le contre et la seconde vague gardent leur
-   sur-titre, mais l'anneau reste rouge — c'est le camp du lanceur qui parle
-   d'abord. La fiche du sorcier n'a plus son ancien gabarit réduit : il ne
-   tenait qu'à la place étroite sous ses piles, le centre de la table offre
-   aux deux camps la même fenêtre. */
-.rpg-spell-played--sorcier {
-  border-color: rgba(255, 118, 92, .92);
-  background: linear-gradient(120deg, rgba(38, 12, 12, .96), rgba(20, 10, 11, .95));
-  box-shadow: 0 12px 30px rgba(0, 0, 0, .65), 0 0 18px rgba(255, 84, 60, .32), inset 0 1px rgba(255, 255, 255, .1);
-}
-.rpg-spell-played--sorcier .rpg-spell-played__art {
-  border-color: #ff7a60;
-}
-.rpg-spell-played--sorcier .rpg-spell-played__eyebrow { color: #ff9d86; }
-.rpg-spell-played--sorcier.rpg-spell-played--contre .rpg-spell-played__eyebrow { color: #ffd27a; }
-.rpg-spell-played--sorcier .rpg-spell-played__details > strong { color: #ffd9c9; }
-.rpg-spell-played--sorcier .rpg-spell-played__details > p { color: rgba(255, 236, 228, .8); }
-.rpg-spell-played--sorcier .rpg-spell-played__target small { color: #ffb4a0; }
-.rpg-spell-played--sorcier .rpg-spell-played__target > img { border-color: rgba(255, 180, 160, .8); }
-.rpg-spell-played--sorcier .rpg-spell-played__target-mark { border-color: rgba(255, 180, 160, .7); color: #ffc0ad; }
-.rpg-spell-played__art {
-  position: relative;
-  display: block;
-  width: 58px;
-  height: 72px;
-  border: 2px solid #72e6d0;
-  border-radius: var(--rpg-card-radius-sm, 4px);
-  object-fit: cover;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, .5);
-}
-.rpg-spell-played__details { display: grid; min-width: 0; gap: 2px; }
-.rpg-spell-played__eyebrow { color: #72e6d0; font: 800 10px/1.1 var(--display); letter-spacing: .18em; }
-.rpg-spell-played--contre .rpg-spell-played__eyebrow { color: #ffd27a; }
-.rpg-spell-played__details > strong { overflow: hidden; color: #ffe9a0; font: 700 15px/1.1 Georgia, serif; text-overflow: ellipsis; white-space: nowrap; }
-.rpg-spell-played__details > p { display: -webkit-box; margin: 0; overflow: hidden; color: rgba(244, 237, 218, .82); font: 500 10px/1.25 Georgia, serif; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .rpg-spell-played__target { display: flex; align-items: center; gap: 6px; min-width: 0; margin-top: 3px; }
 .rpg-spell-played__target > img { width: 22px; height: 28px; flex: none; border: 1px solid rgba(255, 230, 162, .8); border-radius: var(--rpg-card-radius-sm, 4px); object-fit: cover; }
 .rpg-spell-played__target-mark { display: grid; place-items: center; width: 22px; height: 22px; flex: none; border: 1px solid rgba(255, 230, 162, .7); border-radius: 50%; color: #ffe6a2; font-size: 16px; }
@@ -4568,27 +4458,12 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-btn--undo { border-color: rgba(234, 199, 128, .68); color: #f7e4b7; background: rgba(63, 43, 25, .72); }
 .rpg-btn--undo:hover { border-color: #ffe3a4; color: #fff2d5; background: rgba(108, 72, 35, .9); }
 
-@keyframes rpg-spell-arrival {
-  from { opacity: 0; translate: 0 -8px; scale: .96; }
-  to { opacity: 1; translate: 0 0; scale: 1; }
-}
 
 @media (max-width: 560px), (hover:none) and (pointer:coarse) and (max-device-width:600px) {
-  .rpg-spell-played { grid-template-columns: 42px minmax(0, 1fr); gap: 7px; width: min(300px, calc(100vw - 24px)); min-height: 70px; padding: 6px 8px 6px 6px; }
-  .rpg-spell-played__art { width: 42px; height: 54px; }
-  .rpg-spell-played__details > strong { font-size: 12px; }
-  .rpg-spell-played__details > p { font-size: 10px; }
   .rpg-spell-played__target > img { width: 18px; height: 23px; }
   .rpg-spell-played__target-mark { width: 18px; height: 18px; font-size: 13px; }
   .rpg-spell-played__target b { font-size: 10px; }
   .rpg-btn--undo { font-size: 10px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rpg-spell-played { animation: none; }
-  /* Le contresort ne rebondit pas : sa bordure dorée et son sur-titre
-     continuent à l'identifier, sans le geste. */
-  .rpg-spell-played--contre { animation: none; }
 }
 
 /* Les dimensions favorisent l’illustration full art et la lisibilité des repères de carte. */
@@ -7898,44 +7773,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   LE REBOND DU CONTRESORT — la réponse qui heurte et renvoie le sort adverse
-   ──────────────────────────────────────────────────────────────────────────
-   La fiche du contresort (`.rpg-spell-played--contre`) arrive depuis le camp
-   du répondant, s'écrase au centre (squash), encaisse le choc en sens inverse
-   puis se stabilise au repos. Transform et opacity seulement : aucune mise en
-   page, et la fiche redevient parfaitement stable et lisible à la fin du geste.
-   Le sens vertical est piloté par `--rebond` (1 = joueur, -1 = sorcier). */
-@keyframes rpg-contresort-rebond {
-  0% {
-    opacity: 0;
-    transform: translateY(calc(var(--rebond, 1) * 28px)) scale(.82) rotate(calc(var(--rebond, 1) * 5deg));
-  }
-  32% {
-    opacity: 1;
-    transform: translateY(0) scale(1) rotate(0deg);
-  }
-  /* L'impact au centre : la fiche s'aplatit un instant comme un ressort. */
-  44% {
-    opacity: 1;
-    transform: scale(1.07, .91);
-  }
-  /* Le choc la renvoie vers l'origine du sort contré, en légère rotation. */
-  58% {
-    opacity: 1;
-    transform: translateY(calc(var(--rebond, 1) * -12px)) scale(.95, 1.05) rotate(calc(var(--rebond, 1) * -4deg));
-  }
-  76% {
-    opacity: 1;
-    transform: translateY(calc(var(--rebond, 1) * 5px)) scale(1.01) rotate(calc(var(--rebond, 1) * 1.5deg));
-  }
-  /* Repos complet : la fiche garde ses informations pendant ses 3,6 s de vie. */
-  100% {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* ══════════════════════════════════════════════════════════════════════════
    LA LIGNE DE CHARGE — qui frappe qui, annoncé avant le bond
    ──────────────────────────────────────────────────────────────────────────
    Juste avant l'élan de l'attaquant, un trait de sable se trace de son centre
@@ -8533,7 +8370,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-battle.is-reduced .rpg-balance-tenebres__fleau,
 .rpg-battle.is-reduced .rpg-balance-tenebres__coupelle,
 .rpg-battle.is-reduced .rpg-balance-tenebres__grain,
-.rpg-battle.is-reduced .rpg-spell-played--contre,
 .rpg-battle.is-reduced .rpg-btn--endturn.is-tour-neuf .rpg-btn--endturn__label,
 .rpg-battle.is-reduced .rpg-flux-track.is-maree .rpg-flux-track__slot.is-lit {
   animation: none;
@@ -10575,7 +10411,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   border: var(--rpg-card-border-large, 6px) solid var(--rpg-frame-color, #f1f3f5);
 }
 .rpg-terrain[class*="rpg-card--frame-"],
-.rpg-spell-played__art,
 .rpg-card-pile__card--top,
 .rpg-card-pile--deck .rpg-card-pile__card--top {
   border: var(--rpg-card-border-small, 3px) solid var(--rpg-frame-color, #f1f3f5);
@@ -10602,7 +10437,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-hand__card[class*="rpg-card--frame-"],
 .rpg-terrain[class*="rpg-card--frame-"],
 .rpg-hover-card-preview__face[class*="rpg-card--frame-"],
-.rpg-spell-played__art[class*="rpg-card--frame-"],
 .rpg-card-destruction-fx[class*="rpg-card--frame-"],
 .rpg-card-pile__card--top[class*="rpg-card--frame-"],
 .rpg-mulligan__card[class*="rpg-card--frame-"],
@@ -12335,7 +12169,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-hand__card[class*="rpg-card--frame-"],
 .rpg-terrain[class*="rpg-card--frame-"],
 .rpg-hover-card-preview__face[class*="rpg-card--frame-"],
-.rpg-spell-played__art[class*="rpg-card--frame-"],
 .rpg-card-destruction-fx[class*="rpg-card--frame-"],
 .rpg-card-pile__card--top[class*="rpg-card--frame-"],
 .rpg-mulligan__card[class*="rpg-card--frame-"],
@@ -13123,15 +12956,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
    Les annonces de sorts restent accessibles aux lecteurs d'écran ; les aperçus
    demandés par le joueur et la fenêtre de réponse ne sont pas concernés. */
 .rpg-battle--touch .rpg-auto-preview { display: none; }
-.rpg-battle--touch .rpg-spell-played-stack {
-  inset: auto;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
 
 /* La réponse de fin de tour ne prend plus toute la largeur sur téléphone. */
 .rpg-battle--touch .rpg-fin-tour {

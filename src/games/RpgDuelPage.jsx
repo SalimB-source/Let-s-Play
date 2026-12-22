@@ -26,7 +26,8 @@ import { useRpgPrixPv } from './useRpgPrixPv.js';
 import { rpgOrSacrifice } from './rpgEconomie.js';
 import { GainsOr, useRpgGainsOr } from './RpgGainsOr.jsx';
 import { casesEmpreinte, largeurCarteDuel, largeurEntite } from './rpgEmpreinteBase.js';
-import { ajusterDestinationVol } from './rpgVolCarte.js';
+import { ajusterDestinationVol, origineFixe } from './rpgVolCarte.js';
+import { POSE_VISEE_ID, cartePoseeParAdversaire, colonnesCentrees, creerPoseVisee } from './rpgPoseVisee.js';
 import RpgContourDefenseur from './RpgContourDefenseur.jsx';
 import { attractionsDefenseur } from './rpgAttractionDefenseur.js';
 import { RpgAttractionDefenseur, RpgLiensDefenseur, descriptionAttractionDefenseur } from './RpgAttractionDefenseur.jsx';
@@ -121,6 +122,7 @@ import './rpg-battle.css';
 import './rpg-relief-visuel.css';
 import './rpg-mobile.css';
 import './rpg-sites.css';
+import './rpg-pose-visee.css';
 import './rpg-story.css';
 import './rpg-deckbox.css';
 import './rpg-mana-essai.css';
@@ -263,7 +265,7 @@ import { annonceSoins, regrouperSoins, RPG_SOIN_DUREE, sonDuSoin } from './rpgSo
 import RpgDeckCreation from './RpgDeckCreation.jsx';
 import RpgCardGuide from './RpgCardGuide.jsx';
 import RpgCardRules from './RpgCardRules.jsx';
-import { conditionEmbuscadeCourtePourApercu, regleCarteLongue, resumeCarte, texteApercuSansDoublons } from './rpgCardResume.js';
+import { conditionEmbuscadeCourtePourApercu, texteApercuSansDoublons } from './rpgCardResume.js';
 import { EffetsSprite, IconesCarte, PastillesCarte, PlaqueForme, ELEMENT_TEINTES } from './effetIcons.jsx';
 import { definitionPastille, effetsEpuisesPourEntite, effetsFurieInactifs, effetsDetailles, texteCombatIndividuel } from './effetIcons.js';
 import { capacitesDuCatalogue, carteACapacite } from './rpgCatalogueCapacites.js';
@@ -626,8 +628,58 @@ function mesurerBoiteCarteMain(element, fallbackWidth = 128, fallbackHeight = 16
   };
 }
 
+/* La main adverse n'a pas de face : la carte part du dos le plus proche de la
+   table, ou du portrait quand la main est masquée (téléphone), déjà à la taille
+   de sa case pour que son illustration reste nette. */
+function mesurerDepartVolAdverse(table, destination) {
+  const source = [...table.querySelectorAll('.rpg-hidden-hand__card, .rpg-wizard-plate__avatar--ennemi, .rpg-wizard-plate--ennemi')]
+    .map((element) => element.getBoundingClientRect())
+    .find((rect) => rect.width > 0 && rect.height > 0);
+  if (!source) return null;
+  return {
+    left: source.left + (source.width - destination.width) / 2,
+    top: source.top + (source.height - destination.height) / 2,
+    width: destination.width,
+    height: destination.height,
+  };
+}
+
+/** Les variables CSS d'un vol, communes aux deux camps. */
+function styleDeVol(vol) {
+  const destination = ajusterDestinationVol(vol.from, vol.to);
+  return {
+    left: `${vol.from.left - (vol.origine?.left ?? 0)}px`,
+    top: `${vol.from.top - (vol.origine?.top ?? 0)}px`,
+    width: `${vol.from.width}px`,
+    height: `${vol.from.height}px`,
+    '--rpg-flight-dx': `${destination.left - vol.from.left}px`,
+    '--rpg-flight-dy': `${destination.top - vol.from.top}px`,
+    '--rpg-flight-scale': destination.echelle,
+  };
+}
+
+/** Le repère lumineux de la case où la carte va se poser. Pendant l'annonce
+ * adverse, l'illustration en transparence dit déjà quelle carte arrive. */
+function RepereDePose({ pose, colonne = null }) {
+  return (
+    <span
+      className={`rpg-pose-visee rpg-pose-visee--${pose.cote === 'joueur' ? 'joueur' : 'ennemi'} is-${pose.etat}`}
+      data-pose-visee={pose.reserve ?? pose.ligne}
+      data-ligne={pose.ligne ?? undefined}
+      style={colonne ? { '--case-col': colonne } : undefined}
+      aria-hidden="true"
+    >
+      {pose.etat === 'annonce' && <img src={cardArt(cardById(pose.carteId))} alt="" />}
+    </span>
+  );
+}
+
 function mesurerDestinationVol(table, kind, from, carteId, emplacement = null) {
   const terrain = kind === 'terrain';
+  // La place réservée sur le plateau (`RepereDePose`) est la destination : la
+  // carte arrive là où elle sera dessinée, au pixel près.
+  const repere = terrain ? null : table?.querySelector('[data-pose-visee]');
+  if (repere?.getBoundingClientRect().width) return mesurerRectangle(repere);
   const zone = table?.querySelector(terrain ? '.rpg-terrains--joueur' : '.card-row--equipe');
   if (!zone) return from;
   const zoneRect = zone.getBoundingClientRect();
@@ -3173,6 +3225,7 @@ export function TableCard({
   reserveAscension = false,
   sacrificeEnAnimation = false,
   entreeDifferee = false,
+  atterrie = false,
   spellTarget = false,
   sortBloqueParBouclier = false,
   coupRapideCible = false,
@@ -3451,6 +3504,7 @@ export function TableCard({
         canReceiveBlocker ? 'is-blocker-target' : '',
         blockDropHover ? 'is-blocker-target-hover' : '',
         entreeEnCours ? 'fx-enter' : '',
+        entreeEnCours && atterrie ? 'est-atterrie' : '',
         actionFx?.type === 'attack' ? 'fx-lunge' : '',
         actionFx?.type === 'hit' ? 'fx-hit' : '',
         actionFx?.type === 'combat-impact' ? 'fx-combat-impact' : '',
@@ -4640,67 +4694,25 @@ function VoletMulligan({
   );
 }
 
-/**
- * La fiche compacte d'une magie qui vient d'être jouée.
- *
- * Quel que soit le lanceur, elle se pose au **milieu du plateau** (la pile
- * centrale `.rpg-spell-played-stack`, voir `rpg-battle.css`) : le regard est
- * déjà au centre de la table, là où le sort fait son effet. C'est la couleur
- * qui dit le camp — turquoise de la magie pour le joueur, rouge de
- * l'adversaire pour le sorcier (`camp="sorcier"`) — et le sur-titre le nomme
- * (« MAGIE JOUÉE » / « SORT DU SORCIER ») : on lit d'un coup d'œil qui a
- * lancé le sort, sans quitter la table des yeux.
- */
+/** L'annonce accessible d'un sort joué, par l'un ou l'autre camp. Rien ne
+ * s'affiche sur le plateau : la carte n'y est plus montrée en grand. */
 function SpellAnnouncement({ annonce, camp = 'joueur', nomLanceur = null }) {
   const carte = cardById(annonce?.carteId);
   if (!carte) return null;
   const sorcier = camp === 'sorcier';
   const contre = Boolean(annonce.contre);
   // La vague d'un sort à écho (le Nuage de cendres) : au début du tour
-  // suivant de son lanceur, la carte se réaffiche en preview et le bandeau
-  // nomme la vague au lieu d'une magie qui partirait pour la première fois.
+  // suivant de son lanceur, l'annonce nomme la vague au lieu d'une magie qui partirait pour la première fois.
   const vague = Boolean(annonce.vague);
   const libelleAnnonce = contre
     ? `Contre : ${carte.name} défait ${annonce.cible.nom}.`
     : vague
       ? `Seconde vague : ${carte.name}. Cible : ${annonce.cible.nom}.`
       : `${nomLanceur ? `Magie de ${nomLanceur}` : sorcier ? 'Magie du sorcier' : 'Magie jouée'} : ${carte.name}. Cible : ${annonce.cible.nom}.`;
-  // Le sort adverse garde ses effets visuels sur le plateau, son journal et
-  // son annonce accessible, mais plus de fenêtre rectangulaire après le lancer.
-  // La fenêtre interactive AVANT résolution (répondre / passer) est distincte.
-  if (sorcier) return <span className="sr-only" role="status" aria-live="polite">{libelleAnnonce}</span>;
-  return (
-    <section
-      className={`rpg-spell-played${sorcier ? ' rpg-spell-played--sorcier' : ''}${contre ? ' rpg-spell-played--contre' : ''}${vague ? ' rpg-spell-played--vague' : ''}`}
-      role="status"
-      style={rpgLumiereElementaire(carte)}
-      aria-label={libelleAnnonce}
-    >
-      <span key={annonce.token} className="rpg-lumiere-sort" aria-hidden="true" />
-      <span
-        className={`rpg-spell-played__art ${cardFrameClass(carte)} ${cardMotifClass(carte)}`}
-        style={cardFrameStyle(carte)}
-      >
-        <img src={cardArt(carte)} alt="" />
-        <RpgFaceCarte carte={carte} />
-      </span>
-      <div className="rpg-spell-played__details">
-        {/* Le sur-titre prend la teinte de la famille du sort annoncé. Un
-            contre garde son or : sa règle est plus spécifique (voir
-            `rpg-battle.css`). Une vague reprend la teinte du sort : elle est
-            le même sort qui retombe, pas une nouvelle magie. */}
-        <span className={`rpg-spell-played__eyebrow${contre ? '' : classeLigneFamille(carte)}`}>{contre ? (nomLanceur ? `CONTRE · ${nomLanceur.toUpperCase()}` : 'CONTRE DU SORCIER') : vague ? 'SECONDE VAGUE' : nomLanceur ? `MAGIE · ${nomLanceur.toUpperCase()}` : sorcier ? 'SORT DU SORCIER' : 'MAGIE JOUÉE'}</span>
-        <strong>{carte.name}</strong>
-        <p>{regleCarteLongue(carte) ? resumeCarte(carte, 92) : texteCombatIndividuel(carte)}</p>
-        <div className="rpg-spell-played__target">
-          {(annonce.cible.illustrationUrl || annonce.cible.illustrationId)
-            ? <img src={annonce.cible.illustrationUrl ?? cardArt(annonce.cible.illustrationId)} alt="" />
-            : <span className="rpg-spell-played__target-mark" aria-hidden="true">⌖</span>}
-          <span><small>{contre ? 'CARTE CONTRÉE' : 'CIBLE'}</small><b>{annonce.cible.nom}</b></span>
-        </div>
-      </div>
-    </section>
-  );
+  // Un sort joué ne montre plus sa carte en grand, quel que soit son lanceur :
+  // ses effets, ses cibles éclairées et le journal suffisent. L'annonce reste
+  // dite aux lecteurs d'écran.
+  return <span key={annonce.token} className="sr-only" role="status" aria-live="polite">{libelleAnnonce}</span>;
 }
 
 /** Les consignes de ciblage et de placement restent accessibles sans masquer le plateau.
@@ -6879,6 +6891,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const pvpRef = useRef(pvp);
   pvpRef.current = pvp;
   const pvpEnVolCountRef = useRef(0);
+  // La dernière créature adverse qui a eu son vol, et la relance qui la pose.
+  const pvpVolVuRef = useRef(null);
+  const [pvpRelance, setPvpRelance] = useState(0);
   const pvpSeqAppliqueRef = useRef(null);
   const pvpHorlogeExpireeRef = useRef(null);
   const [confirmerAbandonPvp, setConfirmerAbandonPvp] = useState(false);
@@ -7058,6 +7073,14 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     }
 
     const avant = duelRef.current;
+    // La carte adverse vole d'abord jusqu'à sa case ; l'état reçu s'applique à
+    // la pose. Un état plus récent arrivé entre-temps attend la même pose.
+    if (actionVolRef.current?.cote === 'sorcier') return;
+    const poseAdverse = cartePoseeParAdversaire(avant, entrant);
+    if (poseAdverse && pvpVolVuRef.current !== poseAdverse.id) {
+      pvpVolVuRef.current = poseAdverse.id;
+      if (demarrerVolAdverse(poseAdverse.carteId, () => setPvpRelance((n) => n + 1))) return;
+    }
     const champAvant = prendreInstantaneChamp();
     duelRef.current = entrant;
     if (entrant.arriveeEnAttente?.cote === 'joueur' && entrant.arriveeEnAttente.interceptionAttaque) setCibleEnCours(entrant.arriveeEnAttente.carteId);
@@ -7170,7 +7193,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
 
     force();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [modePvp, pvp?.seq, pvp?.statut, pvp?.vue]);
+  }, [modePvp, pvp?.seq, pvp?.statut, pvp?.vue, pvpRelance]);
 
   // Une victoire d'étage est traitée UNE fois par session. Les étages sont
   // sauvegardés avant l'après-duel ; la chronique reste une lecture séparée dans
@@ -8353,6 +8376,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const carteOrigineVolRef = useRef(null);
   const actionVolRef = useRef(null);
   const sequenceVolRef = useRef(0);
+  const dernierVolRef = useRef(null);
   const carteCibleeHandIndexRef = useRef(null);
   const timerVolRef = useRef(null);
   const sequenceImpactRef = useRef(0);
@@ -8484,7 +8508,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // Fin de tour suspendue à la défausse de fin de tour (main > 5, mode essai) :
   // le tour ne se ferme qu'une fois les cartes choisies défaussées.
   const finTourApresDefausseRef = useRef(false);
-  const [annonceApercueFermeePour, setAnnonceApercueFermeePour] = useState(null);
+  // La carte annoncée par l'adversaire ne s'ouvre plus en grand : « Voir
+  // l'aperçu » la montre à la demande. Les leçons gardent la fiche ouverte,
+  // leurs consignes la désignent.
+  const [apercuAnnonceDemande, setApercuAnnonceDemande] = useState(null);
   const retourFocusAnnonceRef = useRef(false);
   // Mulligan : à l'ouverture du duel, la main de départ se découvre en grand
   // et le joueur choisit les cartes qu'il renvoie dans le paquet. `null` dès
@@ -8790,6 +8817,13 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     if (carteEnVol?.phase !== 'pending') return;
     const table = tableRef.current;
     if (!table) return;
+    if (carteEnVol.cote === 'sorcier') {
+      const to = mesurerRectangle(table.querySelector('[data-pose-visee]'));
+      const from = to && mesurerDepartVolAdverse(table, to);
+      setCarteEnVol((current) => current?.token !== carteEnVol.token || current.phase !== 'pending' ? current
+        : from ? { ...current, from, to, phase: 'flying' } : null);
+      return;
+    }
     const source = [...table.querySelectorAll('.rpg-hand__card')].find((element) => (
       element.dataset.cardId === carteEnVol.carteId
       && element.dataset.handIndex === String(carteEnVol.handIndex)
@@ -8803,7 +8837,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     const slotWidth = source.offsetWidth || from.width;
     const slotHeight = source.offsetHeight || from.height;
     setCarteEnVol((current) => current?.token === carteEnVol.token && current.phase === 'pending'
-      ? { ...current, from, to, slotWidth, slotHeight, phase: 'flying' }
+      ? { ...current, from, to, origine: origineFixe(source), slotWidth, slotHeight, phase: 'flying' }
       : current);
   }, [carteEnVol?.token]);
 
@@ -10395,9 +10429,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const repondreAnnonceDesactive = Boolean(tutorielActif && etapeTutoriel?.on === 'annonce-passee');
   const reponsesSurPlateau = !repondreAnnonceDesactive && (fenetreSort || fenetreEffetCreature || duel.combatDeclare?.cote === 'sorcier')
     ? rpgEffetsReponseDisponibles(duel, 'joueur') : [];
-  // Un contre préparé ne dispense pas de montrer la carte annoncée.
   // « Répondre » ferme l’aperçu sans résoudre l’annonce ni désarmer le contre.
-  const apercuAnnonceOuvert = Boolean(fenetreSort && annonceApercueFermeePour !== duel.annonce);
+  const apercuAnnonceOuvert = Boolean(fenetreSort && !carteEnVol
+    && (apercuAnnonceDemande?.annonce === duel.annonce ? apercuAnnonceDemande.ouvert : tutorielActif));
   // La preview rapide de la main reste légère : seul un autre aperçu visible
   // (fiche, annonce ou éventuel survol hors main) floute le plateau.
   const apercuSurvolVisible = Boolean(apercuSurvol && (!menuEffetEntiteId || apercuSurvol.entiteId !== menuEffetEntiteId)
@@ -10856,7 +10890,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     }, duree);
   };
 
-  const demarrerVolCarte = (carte, handIndex, resoudreAction, emplacement = null, { voixALaPose = false } = {}) => {
+  const demarrerVolCarte = (carte, handIndex, resoudreAction, emplacement = null, { voixALaPose = false, sansIds = [] } = {}) => {
     if (!carte || !resoudreAction) return;
     const origine = carteOrigineVolRef.current;
     const source = [...(tableRef.current?.querySelectorAll('.rpg-hand__card') ?? [])]
@@ -10876,6 +10910,31 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       return;
     }
 
+    lancerVol({ carteId: carte.id, kind: carte.kind === 'terrain' ? 'terrain' : 'creature', handIndex: index,
+      emplacement: Number.isInteger(emplacement) ? emplacement : null, sansIds }, resoudreAction);
+  };
+
+  /** La carte de l'adversaire vole, elle aussi, jusqu'à sa case avant de se
+   * poser. Rend `false` quand il n'y a rien à faire voler (sort, arme,
+   * mouvement réduit, table sans mise en page) : l'appelant résout aussitôt. */
+  const demarrerVolAdverse = (carteId, resoudreAction, sansIds = []) => {
+    if (duel.moba || animationsReduites() || !creerPoseVisee({ cote: 'sorcier', carteId })
+      || !tableRef.current?.querySelector('.card-row--ennemi')?.getBoundingClientRect().width) return false;
+    annoncerVoixArrivee(carteId);
+    lancerVol({ cote: 'sorcier', carteId, kind: 'creature', handIndex: -1, emplacement: null, sansIds }, resoudreAction);
+    return true;
+  };
+
+  /** Les voisines de la case réservée glissent au lieu de sauter. */
+  const preparerReagencement = () => {
+    reagencementCreaturesEnAttenteRef.current ??= { avant: positionsReagencementCreatures(tableRef.current) };
+  };
+
+  /** Une carte arrivée en volant est déjà sous les yeux : elle se tasse sur sa
+   * case au lieu d'y réapparaître en fondu. */
+  const vientDeVoler = (cote, entite) => dernierVolRef.current?.cote === cote && dernierVolRef.current.carteId === entite?.carteId;
+
+  const lancerVol = (vol, resoudreAction) => {
     if (timerVolRef.current) window.clearTimeout(timerVolRef.current);
     if (timerImpactRef.current) window.clearTimeout(timerImpactRef.current);
     timerImpactRef.current = null;
@@ -10885,9 +10944,11 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     setSortsZoneVisibles([]);
     positionsProjectilesRef.current.positions.clear();
     const token = ++sequenceVolRef.current;
-    actionVolRef.current = { token, resoudre: resoudreAction };
+    dernierVolRef.current = { cote: vol.cote ?? 'joueur', carteId: vol.carteId };
+    actionVolRef.current = { token, cote: vol.cote ?? 'joueur', resoudre: resoudreAction };
     jouerSfx('whoosh');
-    setCarteEnVol({ token, carteId: carte.id, kind: carte.kind === 'terrain' ? 'terrain' : 'creature', handIndex: index, emplacement: Number.isInteger(emplacement) ? emplacement : null, phase: 'pending' });
+    preparerReagencement();
+    setCarteEnVol({ ...vol, token, phase: 'pending' });
     const timer = window.setTimeout(() => {
       later(() => {
         if (timerVolRef.current !== timer) return;
@@ -11996,16 +12057,15 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       contre,
       vague,
     });
-    // Le sort joué ne s'ouvre plus en aperçu plein cadre : sa fiche compacte
-    // (`.rpg-spell-played`) se pose au milieu du plateau, la carte en petit et
-    // son texte à côté — la table reste lisible autour.
+    // Le sort joué n'ouvre aucune fiche : ses cibles restent éclairées le temps
+    // de le lire, et `SpellAnnouncement` le dit aux lecteurs d'écran.
     minuteur.current = window.setTimeout(() => {
       minuteur.current = null;
       poserFiche(null);
     }, 3600);
   };
 
-  /** Le sort du sorcier : même fiche au milieu du plateau, cerclée de rouge. */
+  /** Le sort du sorcier : même annonce, à son nom. */
   const annoncerMagieSorcier = (carte, cible, options = {}) => {
     if (!carte) return;
     annoncerMagie(carte, cible, { ...options, camp: 'sorcier' });
@@ -12377,10 +12437,11 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     if (!enCours || enCours.token !== token) return;
     sacrificeEnCoursRef.current = null;
     if (enCours.cote === 'sorcier') {
-      setSacrificeFx(null);
       // Le paiement, la pose et tous leurs effets arrivent ensemble, après le
-      // dernier cercle : aucune cible ne change pendant le rituel.
-      enCours.resoudre();
+      // dernier cercle : aucune cible ne change pendant le rituel ni le vol.
+      const poser = () => { setSacrificeFx(null); enCours.resoudre(); };
+      setSacrificeFx((courant) => courant?.token === token ? { ...courant, phase: 'vol' } : courant);
+      if (!demarrerVolAdverse(enCours.carteId, poser, enCours.sacrificeIds)) poser();
       return;
     }
     // Le moteur ne paie le sacrifice qu'à l'atterrissage. Retirer les effets
@@ -12408,7 +12469,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       ? positionDe(victimeRituel, 'joueur') : null;
     const caseVictime = positionVictime?.camp === 'joueur' ? positionVictime.index : -1;
     if (carte && source && Number.isInteger(index) && index >= 0 && !animationsReduites()) {
-      demarrerVolCarte(carte, index, poserApresRituel, caseVictime >= 0 ? caseVictime : null, { voixALaPose: true });
+      demarrerVolCarte(carte, index, poserApresRituel, caseVictime >= 0 ? caseVictime : null, { voixALaPose: true, sansIds: enCours.sacrificeIds });
     } else {
       poserApresRituel();
     }
@@ -14498,6 +14559,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     touchDragRef.current = null;
     setApercuAppui(null);
     setApercuSurvol(null);
+    preparerReagencement();
     force();
   };
 
@@ -14514,13 +14576,13 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     // au lieu de l'abandonner au document lorsque la fenêtre disparaît.
     retourFocusAnnonceRef.current = Boolean(shellRef.current?.querySelector('.rpg-annonce-sort')?.contains(document.activeElement));
     signalerTutoriel('annonce-repondue', { cardId: duel.annonce.carteId });
-    setAnnonceApercueFermeePour(duel.annonce);
+    setApercuAnnonceDemande({ annonce: duel.annonce, ouvert: false });
   };
 
   const rouvrirApercuAnnonce = () => {
     if (!duel.annonce) return;
     setApercuSurvol(null);
-    setAnnonceApercueFermeePour(null);
+    setApercuAnnonceDemande({ annonce: duel.annonce, ouvert: true });
   };
 
   const activerEffetReponseAnnonce = (id, cibleId = null) => {
@@ -14547,7 +14609,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
 
   // « Laisser passer » : la carte annoncée se résout (un contre du joueur peut la défaire).
   const laisserPasser = () => {
-    if (duel.arriveeEnAttente || sacrificeEnCoursRef.current) return;
+    if (duel.arriveeEnAttente || sacrificeEnCoursRef.current || carteEnVol) return;
     if (!duel.annonce) { jouerSfx('erreur'); return; }
     if (tutorielActif && etapeTutoriel && etapeTutoriel.on !== 'annonce-passee') {
       jouerSfx('erreur');
@@ -14567,7 +14629,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     if (victimes.length && victimes.length === sacrifices.length) {
       const token = ++sequenceAnimationRef.current;
       const effets = victimes.map((entite) => ({ ...entite, effectId: `invocation-${token}-${entite.entityId}` }));
-      sacrificeEnCoursRef.current = { cote: 'sorcier', token, attendus: effets.map((v) => v.effectId),
+      sacrificeEnCoursRef.current = { cote: 'sorcier', carteId: carteAnnoncee?.id, sacrificeIds: sacrifices, token, attendus: effets.map((v) => v.effectId),
         termines: new Set(), finPlanifiee: false,
         resoudre: () => {
           if (duel.annonce === annonceCourante) resoudreAnnonceSorcier(carteAnnoncee, cibleAnnoncee, sacrifices, true);
@@ -14579,7 +14641,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       later(() => terminerPoseSacrifice(token), duree);
       return;
     }
-    resoudreAnnonceSorcier(carteAnnoncee, cibleAnnoncee, sacrifices);
+    const resoudre = () => {
+      if (duel.annonce === annonceCourante) resoudreAnnonceSorcier(carteAnnoncee, cibleAnnoncee, sacrifices);
+    };
+    if (!demarrerVolAdverse(carteAnnoncee?.id, resoudre, sacrifices ?? [])) resoudre();
   };
 
   const resoudreAnnonceSorcier = (carteAnnoncee, cibleAnnoncee, sacrificesPrepares = undefined, sacrificesDejaAnimes = false) => {
@@ -14912,6 +14977,13 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     }
     return liste[0];
   };
+  // La place réservée à la carte qui vole, ou à celle que l'adversaire annonce.
+  const poseVisee = duel.moba || !lignesActives(duel) ? null
+    : carteEnVol ? creerPoseVisee({ cote: carteEnVol.cote ?? 'joueur', carteId: carteEnVol.carteId, sansIds: carteEnVol.sansIds })
+      : fenetreSort ? creerPoseVisee({ cote: duel.annonce.cote, carteId: duel.annonce.carteId, sansIds: duel.annonce.sacrificeIds, etat: 'annonce' })
+        : null;
+  const repereRangee = (camp, colonnes) => (poseVisee?.cote === camp && !poseVisee.reserve
+    ? <RepereDePose pose={poseVisee} colonne={colonnes?.get(POSE_VISEE_ID)} /> : null);
   const campEnnemi = champEnPiles('sorcier', 'sorcier');
   const campJoueur = champEnPiles('joueur', 'joueur');
   const sitesLateraux = (cote) => duel.moba ? [] : (duel[cote]?.creatures ?? [])
@@ -14927,14 +14999,15 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     const carteTenue = cote === 'joueur' ? cardById(carteGlissee ?? poseEnCours?.carteId) : null;
     const familleVisee = carteTenue?.kind !== 'site' ? null : carteTenue.structure ? 'structure' : 'site';
     const rendreSlot = (famille, entite, libelle) => (
-      <div className={`rpg-sites-lateraux__slot rpg-sites-lateraux__slot--${famille}`} key={famille} data-site-slot={famille} data-visee={!entite && familleVisee === famille ? 'true' : undefined} aria-label={libelle}>
+      <div className={`rpg-sites-lateraux__slot rpg-sites-lateraux__slot--${famille}`} key={famille} data-site-slot={famille} data-visee={!entite && familleVisee === famille ? 'true' : undefined} data-pose={poseVisee?.cote === cote && poseVisee.reserve === famille ? poseVisee.etat : undefined} aria-label={libelle}>
         <span className="rpg-sites-lateraux__label">{libelle}</span>
-        {entite ? <TableCard entite={entite} cote={coteCarte}
+        {entite ? <TableCard entite={entite} cote={coteCarte} atterrie={vientDeVoler(cote, entite)}
           playerTurn={tourDuJoueur && !attaqueJouee && !vainqueur}
           canTarget={false}
           spellTarget={false}
           onHoverCard={afficherApercuSurvol} onLeaveHoverCard={quitterCarteSurvol} />
           : <div className="rpg-sites-lateraux__empty" aria-label={`${libelle}, emplacement libre`}><span>＋</span><small>Emplacement libre</small></div>}
+        {poseVisee?.cote === cote && poseVisee.reserve === famille && <RepereDePose pose={poseVisee} />}
       </div>
     );
     return <aside className={`rpg-sites-lateraux rpg-sites-lateraux--${cote === 'joueur' ? 'joueur' : 'ennemi'}`}
@@ -14959,22 +15032,14 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     const visibles = campRendu.piles.flatMap((pile) => (
       pileDeployee(cote, pile) ? pile.entites : [teteDePile(cote, pile)]
     ));
-    const result = new Map();
-    for (const ligne of ['front', 'fond']) {
-      const rang = visibles.filter((entite) => {
-        const index = cases.get(entite.id);
-        return Number.isInteger(index) && ligneDeCase(index - 1) === ligne;
-      });
-      const largeurTotale = rang.reduce((total, entite) => total + 6 * largeurEntite(entite), 0);
-      let colonne = Math.max(1, Math.floor((24 - largeurTotale) / 2) + 1);
-      for (const entite of rang) {
-        result.set(entite.id, colonne);
-        // Chaque carte occupe six pas complets : l'arrivée d'une créature
-        // déplace les précédentes d'une vraie largeur, sans les recouvrir.
-        colonne += 6 * largeurEntite(entite);
-      }
-    }
-    return result;
+    const camp = cote === 'joueur' ? 'joueur' : 'sorcier';
+    return colonnesCentrees({
+      visibles,
+      cases,
+      largeur: largeurEntite,
+      pose: poseVisee?.cote === camp ? poseVisee : null,
+      ordre: duel[camp].creatures.map((entite) => entite.id),
+    });
   };
   const casesVisuellesEnnemi = casesVisuellesParId(campEnnemi, 'ennemi', casesEnnemi);
   const casesVisuellesJoueur = casesVisuellesParId(campJoueur, 'joueur', casesJoueur);
@@ -15511,14 +15576,18 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         <RpgAideMain nom={raisonCreature ? entiteExpliquee.name : cardById(raisonMain ? carteExpliquee : selectionMainId)?.name} raison={raisonMain || raisonCreature}
           instruction={zoneSortEnCours ? null : instructionMain} annulable={aideMainActive} />
         <AnnonceActionJoueur invite={aideMainActive && !inviteActionJoueur?.action ? null : inviteActionJoueur} decalee={Boolean(annonceTour)} />
-        {/* Après résolution, seule la magie du joueur garde sa fiche centrale.
-            L'annonce adverse reste accessible sans rectangle sur le plateau.
-            Les fenêtres interactives de réponse sont conservées séparément. */}
+        {/* Les sorts joués s'annoncent aux lecteurs d'écran, sans fiche sur le plateau. */}
         {(sortJoue || sortJoueSorcier) && (
-          <div className="rpg-spell-played-stack">
+          <>
             {sortJoueSorcier && <SpellAnnouncement annonce={sortJoueSorcier} camp="sorcier" />}
             {sortJoue && <SpellAnnouncement annonce={sortJoue} />}
-          </div>
+          </>
+        )}
+        {carteEnVol?.cote === 'sorcier' && carteEnVol.phase === 'flying' && (
+          <span className="rpg-card-flight rpg-card-flight--adverse is-flying" data-rpg-card-flight="adverse"
+            data-rpg-flight-card-id={carteEnVol.carteId} style={styleDeVol(carteEnVol)} aria-hidden="true">
+            <img src={cardArt(cardById(carteEnVol.carteId))} alt="" />
+          </span>
         )}
         {sorcierReflechit && <span className="sr-only" role="status" aria-live="polite">Le sorcier réfléchit à son prochain coup.</span>}
         <p className="sr-only" aria-live="polite">{Object.values(critiquesVisibles).map((effet) => `${effet.position?.name ?? 'Créature'} : coup critique ×${effet.fois}`).join(' ; ')}</p>
@@ -15655,6 +15724,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
               onChoisirZone={campZoneSortPermis('sorcier') ? (index) => choisirZoneSort('sorcier', index) : null}
             />
           )}
+          {repereRangee('sorcier', casesVisuellesEnnemi)}
           {campEnnemi.piles.length ? campEnnemi.piles.map((pile) => {
             const cle = clePile('ennemi', pile);
             const deployee = pileDeployee('ennemi', pile);
@@ -15698,6 +15768,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                       pretAAgir={pretAAgir(entite, proprietaire)}
                       sacrificeEnAnimation={sacrificeFx?.entiteArriveeId === entite.id || Boolean(sacrificeFx?.victimes.some(v => v.entityId === entite.id))}
                       entreeDifferee={sacrificeFx?.entiteArriveeId === entite.id}
+                      atterrie={vientDeVoler('sorcier', entite)}
                       active={Boolean(combatEntrant?.coteAttaquant !== 'joueur' && combatEntrant?.attaquants.includes(entite.id))}
                       declaredAttacker={Boolean(combatEntrant?.coteAttaquant !== 'joueur' && combatEntrant?.attaquants.includes(entite.id))}
                       blocking={bloqueursSelectionnes.has(entite.id)}
@@ -15828,6 +15899,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
               onChoisirZone={campZoneSortPermis('joueur') ? (index) => choisirZoneSort('joueur', index) : null}
             />
           )}
+          {repereRangee('joueur', casesVisuellesJoueur)}
           {campJoueur.piles.length ? campJoueur.piles.map((pile) => {
             const cle = clePile('joueur', pile);
             const deployee = pileDeployee('joueur', pile);
@@ -15853,6 +15925,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                   const coteCarte = proprietaire === 'joueur' ? 'joueur' : 'ennemi';
                   const carte = (
                     <TableCard
+                      atterrie={vientDeVoler('joueur', entite)}
                       key={entite.id}
                       entite={entite}
                       armeFx={armesAjoutees[`${proprietaire}:${entite.id}`]}
@@ -16402,7 +16475,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
 
               </div>
             </div>
-            {fenetreSort && !apercuAnnonceOuvert && (
+            {fenetreSort && !apercuAnnonceOuvert && !carteEnVol && (
               <div
                 className={`rpg-annonce-sort__compact${reponsesSurPlateau.length ? ' has-reponse-sur-plateau' : ''}`}
                 role="group"
@@ -16652,16 +16725,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                 && groupe.indices.includes(carteEnVol.handIndex);
               const piocheEnCours = enVol ? null
                 : piochesJoueur.find((animation) => groupe.indices.includes(animation.handIndex));
-              const destinationVol = enVol ? ajusterDestinationVol(carteEnVol.from, carteEnVol.to) : null;
-              const styleVol = enVol ? {
-                left: `${carteEnVol.from.left}px`,
-                top: `${carteEnVol.from.top}px`,
-                width: `${carteEnVol.from.width}px`,
-                height: `${carteEnVol.from.height}px`,
-                '--rpg-flight-dx': `${destinationVol.left - carteEnVol.from.left}px`,
-                '--rpg-flight-dy': `${destinationVol.top - carteEnVol.from.top}px`,
-                '--rpg-flight-scale': destinationVol.echelle,
-              } : {};
+              const styleVol = enVol ? styleDeVol(carteEnVol) : {};
 
               const contenu = (
                 <>

@@ -93,7 +93,9 @@ test('PvP : le clic sur la spirale envoie une intention de réponse à l’arbit
     const intentions = [];
     const pvp = { vue: rpgPvpVue(d, 'joueur'), seq: 1, code: 'TEST', onIntention: async (i) => { intentions.push(i); const result = rpgPvpAppliquer(d, 'joueur', i); assert.ok(result.ok, JSON.stringify(result)); return { etat: rpgPvpVue(d, 'joueur'), seq: 2 }; }, onQuitter() {} };
     await act(async () => root.render(React.createElement(Page, { pvp })));
-    assert.ok(document.querySelector('.rpg-annonce-sort'), 'l’annonce s’ouvre même avec un contre préparé');
+    assert.equal(document.querySelector('.rpg-annonce-sort'), null, 'la carte annoncée ne s’ouvre pas en grand');
+    await act(async () => document.querySelector('.rpg-annonce-sort__compact-preview').click());
+    assert.ok(document.querySelector('.rpg-annonce-sort'), 'l’aperçu s’ouvre à la demande, même avec un contre préparé');
     assert.ok([...document.querySelectorAll('.rpg-annonce-sort__respond')].some(b => b.textContent.includes('Contrer avec')));
     assert.ok(document.querySelector('.rpg-annonce-sort__pass'));
     await act(async () => [...document.querySelectorAll('.rpg-annonce-sort__respond')].find(b => b.textContent.includes('Répondre')).click());

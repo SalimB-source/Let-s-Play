@@ -4,7 +4,7 @@ import { createServer } from 'vite';
 import puppeteer from 'puppeteer-core';
 import chromium from '@sparticuz/chromium';
 
-test('flash au premier plan, hors du plateau et en plein écran ; plus de rectangle pour les sorts adverses', { timeout: 90000 }, async () => {
+test('flash au premier plan, hors du plateau et en plein écran ; plus de rectangle pour les sorts joués', { timeout: 90000 }, async () => {
   const vite = await createServer({ logLevel: 'silent', server: { host: '0.0.0.0', port: 0 }, plugins: [{ name: 'flash-overlay-test', configureServer(server) {
     server.middlewares.use(async (req, res, next) => {
       if (!req.url?.endsWith('/__flash-overlay-test__')) return next();
@@ -64,7 +64,7 @@ test('flash au premier plan, hors du plateau et en plein écran ; plus de rectan
         assert.equal(etat.pointer, 'none');
         assert.deepEqual(etat.face, ['illustration', 'rpg-flash-site__eclat'], 'l’illustration seule, sans cadre, icône ni texte');
         assert.match(etat.nom, /Effet activé/);
-        assert.equal(etat.enemyRectangle, false); assert.ok(etat.ownRectangle); assert.ok(etat.accessible);
+        assert.equal(etat.enemyRectangle, false); assert.equal(etat.ownRectangle, false); assert.ok(etat.accessible);
       }
       await page.click('#fullscreen');
       await page.waitForFunction(() => document.fullscreenElement && document.querySelector('.rpg-flash-premier-plan')?.parentElement === document.fullscreenElement);

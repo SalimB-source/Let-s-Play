@@ -64,8 +64,10 @@
     min-height: 0;
     pointer-events: auto;
   }
-  /* Ne jamais réintégrer le clone de vol dans la rangée de la main. */
-  .rpg-battle--touch .rpg-hand-dock .rpg-hand > .rpg-hand__card.rpg-card-flight {
+  /* Ne jamais réintégrer le clone de vol dans la rangée de la main : la scène
+     figure dans le sélecteur, sinon la rangée ci-dessus le garde en `relative`
+     et il se pose à côté de sa case. */
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-hand-dock .rpg-hand > .rpg-hand__card.rpg-card-flight {
     position: fixed;
     flex: none;
     margin: 0;

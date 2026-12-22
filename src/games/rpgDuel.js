@@ -3850,9 +3850,9 @@ function journaliserFlashCarte(duel, cote, entiteId, carteId, type, details = {}
   duel.flashCartes = [...(duel.flashCartes ?? []).slice(-127), { id, cote, entiteId, carteId, type, ...forme, ...details }];
 }
 
-function journaliserEtapeSite(duel, cote, entite, carte, restants) {
+function journaliserEtapeSite(duel, cote, entite, carte, restants, details = {}) {
   if (carte?.kind !== 'site' || !/site légendaire/i.test(carte.typeLine ?? '')) return;
-  journaliserFlashCarte(duel, cote, entite.id, carte.id, 'site', { restants });
+  journaliserFlashCarte(duel, cote, entite.id, carte.id, 'site', { restants, ...details });
 }
 
 /** Un effet néfaste non chiffré (destruction, renvoi, malus) a réellement pris. */
@@ -9612,7 +9612,7 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
   // tôt) : un pirate salue, un navire accoste au bruit du quai — des deux
   // camps, une seule fois par créature.
   journaliserArriveeCreature(duel, cote, entite);
-  journaliserEtapeSite(duel, cote, entite, carte, entite.heures?.restants);
+  journaliserEtapeSite(duel, cote, entite, carte, entite.heures?.restants, { pose: true });
   if (!duel.moba && carteId === 'sorcier-du-ressac-noir') rpgRessacMobaArrivee(duel, cote);
   if (entite.protection) {
     const couleur = labelCouleursProtection(entite.protection.contre);

@@ -177,7 +177,6 @@
 .moba .moba__battlefield::after { top: 50%; bottom: 0; background-image: linear-gradient(#0d101570, #13101480), var(--moba-terrain-bas, var(--moba-table)); }
 
 /* L'annonce originale reste centrée dans la fenêtre. */
-.moba .moba__spell-stack { position: fixed; z-index: 50; }
 .moba__health .is-healed { animation: moba-heal calc(.8s * var(--rpg-anim-scale, 1)) ease-out; }
 @keyframes moba-heal { 0% { color: #fff; text-shadow: 0 0 18px #9dffdc; } 100% { color: #fae0c4; text-shadow: none; } }
 .rpg-battle--moba.is-reduced .moba *,

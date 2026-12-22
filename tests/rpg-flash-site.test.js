@@ -36,7 +36,7 @@ test('tous les sites légendaires émettent la pose, chaque étape et la fin, de
     }
     assert.deepEqual(d.flashCartes.map(e => e.id), Array.from({ length: carte.site.compteurs + 1 }, (_, i) => i + 1));
     assert.equal(d.flashCartes.at(-1).cote, cote);
-    assert.ok(d.flashCartes.every(rpgFlashCarteAffichable));
+    assert.deepEqual(d.flashCartes.map(rpgFlashCarteAffichable), d.flashCartes.map((_, i) => i > 0), 'la pose ne remontre pas la carte en grand');
   }
 });
 
@@ -61,7 +61,7 @@ test('Conquête émet les mêmes étapes jusqu’à la résolution', () => {
   const resultat = rpgMobaJouerCreature(d, 'joueur', 'forge-des-rois-cendres', 'left', 0);
   assert.ok(resultat.ok, JSON.stringify(resultat));
   avancer(d); avancer(d);
-  assert.deepEqual(d.flashCartes.filter(rpgFlashCarteAffichable).map(e => e.restants), [2, 1, 0]);
+  assert.deepEqual(d.flashCartes.filter(rpgFlashCarteAffichable).map(e => e.restants), [1, 0]);
   assert.equal(d.flashCartes.at(-1).entiteId, resultat.entite.id);
 });
 

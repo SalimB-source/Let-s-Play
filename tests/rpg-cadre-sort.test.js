@@ -175,7 +175,7 @@ test('les vues de secours passent par le composant de cadre sélectif', () => {
   assert.equal((lire('RpgDuelPage.jsx').match(/<img src=\{cardArt\(terrain\.carteId\)\} alt="" \/>\s*<RpgCadreCarte carte=\{carte\} \/>/g) ?? []).length, 2);
 });
 
-test('les miniatures de sort joué et de cimetière portent aussi le cadre sélectif', async () => {
+test('le sort joué ne montre plus de fiche ; la miniature de cimetière garde le cadre sélectif', async () => {
   const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'silent' });
   try {
     const { RPG_RENDU_MOBA } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
@@ -184,9 +184,8 @@ test('les miniatures de sort joué et de cimetière portent aussi le cadre séle
       const fiche = doc(React.createElement(RPG_RENDU_MOBA.SpellAnnouncement, {
         annonce: { carteId: 'trait-de-braise', cible: { nom: 'Cible' } }, camp,
       }));
-      assert.equal(fiche.querySelector('.rpg-spell-played__art > img + .rpg-cadre-carte--sablier'), null);
-      assert.match(fiche.querySelector('[role="status"]').getAttribute('aria-label'), /Trait de braise/i);
-      assert.ok(fiche.querySelector('.rpg-spell-played__target'));
+      assert.equal(fiche.querySelector('img, .rpg-spell-played'), null);
+      assert.match(fiche.querySelector('.sr-only[role="status"]').textContent, /Trait de braise.*Cible/i);
     }
     for (const [id, cadre] of [['trait-de-braise', false], ['sabre-maudit', true], ['chien-du-guet', false], ['feriel', false]]) {
       const pile = doc(React.createElement(RPG_RENDU_MOBA.CardPile, { count: 1, label: 'Cimetière', variant: 'graveyard', topCard: id, onClick: () => {} }));

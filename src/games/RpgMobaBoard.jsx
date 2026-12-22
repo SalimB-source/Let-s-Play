@@ -2139,7 +2139,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
         </div>)}
       </section>)}
     </div></div></div>
-    {annonceSort && rendu?.SpellAnnouncement && <div className="rpg-spell-played-stack moba__spell-stack" key={annonceSort.token}><rendu.SpellAnnouncement annonce={annonceSort} camp={annonceSort.camp} nomLanceur={noms[annonceSort.camp]} /></div>}
+    {annonceSort && rendu?.SpellAnnouncement && <rendu.SpellAnnouncement annonce={annonceSort} camp={annonceSort.camp} nomLanceur={noms[annonceSort.camp]} />}
     <RpgReponsesSurPlateau surfaceRef={plateauRef}
       entites={!apercuAnnonceOuvert && !apercu && !confirmerSortie && !parametresOuverts && !cimetiere ? reponsesSurPlateau.filter(e => !cardById(e.carteId)?.activation?.reponseAttaque) : []}
       onActiver={(id) => activerReponse('joueur', id)} />
