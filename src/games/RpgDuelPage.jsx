@@ -145,6 +145,8 @@ import './rpg-zones-mobile.css';
 import './rpg-duel-mobile-polish.css';
 // Dernière feuille du duel : elle seule place les blocs au doigt, téléphone couché.
 import './rpg-duel-paysage.css';
+// Son pendant à la souris : la même disposition, aux proportions du bureau.
+import './rpg-duel-disposition-pc.css';
 import { RpgAccueilOverview, RpgAccueilRaccourcis } from './RpgAccueilOverview.jsx';
 import './rpg-interface-moderne.css';
 import RpgConqueteCarte from './RpgConqueteCarte.jsx';
@@ -726,8 +728,9 @@ function mesurerDestinationVol(table, kind, from, carteId, emplacement = null) {
    colle à la carte. Le panneau choisit le côté qui a la place, à droite
    d'abord ; si son bord déborderait de la fenêtre, il bascule à gauche. En
    hauteur, le haut de la face s'aligne sur celui de la carte, et le panneau
-   remonte si son bas déborde. */
-function placerApercuSurvol(rectangle, panneau) {
+   remonte si son bas déborde. Main rangée à gauche du champ (PC) : l'aperçu
+   s'ouvre après le bord de la main (`bordMain`), sans couvrir les voisines. */
+function placerApercuSurvol(rectangle, panneau, bordMain = 0) {
   const largeurVue = Math.max(1, window.innerWidth || document.documentElement?.clientWidth || 1024);
   const hauteurVue = Math.max(1, window.innerHeight || document.documentElement?.clientHeight || 768);
   const marge = 10;
@@ -743,7 +746,7 @@ function placerApercuSurvol(rectangle, panneau) {
   const margeGauche = lireMargeInterieure('paddingLeft');
   const margeDroite = lireMargeInterieure('paddingRight');
   const margeHaute = lireMargeInterieure('paddingTop');
-  let left = rectangle.right + espace - margeGauche;
+  let left = Math.max(rectangle.right, bordMain) + espace - margeGauche;
   if (left + largeur > largeurVue - marge) {
     left = rectangle.left - largeur - espace + margeDroite;
   }
@@ -9804,7 +9807,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // le joueur ne voit jamais l'aperçu sauter d'une place à l'autre.
   useLayoutEffect(() => {
     if (!apercuSurvol?.rectangle || !panelRef.current) return;
-    const style = placerApercuSurvol(apercuSurvol.rectangle, panelRef.current);
+    const main = apercuSurvol.dansMain ? tableRef.current?.querySelector('.rpg-hand-dock')?.getBoundingClientRect() : null;
+    const bordMain = main && main.right < window.innerWidth / 2 ? main.right : 0;
+    const style = placerApercuSurvol(apercuSurvol.rectangle, panelRef.current, bordMain);
     setApercuSurvol((current) => {
       if (!current?.rectangle) return current;
       if (current.style?.left === style.left && current.style?.top === style.top) return current;

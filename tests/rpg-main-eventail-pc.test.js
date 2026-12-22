@@ -47,7 +47,7 @@ function fixture(nombre, moba = false, vol = false, piles = true, mana = true) {
   </style>${main}`;
 }
 
-test('PC : main en éventail à gauche, grandes cartes qui se chevauchent sans rognage', async () => {
+test('PC : main à gauche, en rangées droites pour le duel large, en éventail ailleurs', async () => {
   const browser = await puppeteer.launch({ args: chromium.args, executablePath: process.env.PUPPETEER_EXECUTABLE_PATH ?? await chromium.executablePath(), headless: true });
   try {
     const page = await browser.newPage();
@@ -80,6 +80,25 @@ test('PC : main en éventail à gauche, grandes cartes qui se chevauchent sans r
           assert.ok(carte.left >= 0 && carte.right <= width && carte.bottom <= height, `pas de rognage ${JSON.stringify(carte)} : ${contexte}`);
           assert.ok(carte.point, `chaque carte accessible : ${contexte}`);
         }
+        // Le duel sur grand écran suit la disposition du mobile en paysage
+        // (rpg-duel-disposition-pc.css) : trois cartes par rangée à gauche,
+        // piles, portrait et or sur une même rangée, la vie seule sous le champ.
+        if (!moba && width >= 1101) {
+          const blocs = await page.evaluate(() => Object.fromEntries(Object.entries({
+            vie: '.rpg-wizard-plate--joueur', piles: '.rpg-card-piles--player', portrait: '.rpg-wizard-plate--joueur > .rpg-wizard-plate__avatar',
+            or: '.rpg-wizard-plate--joueur > .rpg-gold-counter', main: '.rpg-hand-dock',
+          }).map(([nom, sel]) => { const r = document.querySelector(sel).getBoundingClientRect(); return [nom, { left: r.left, top: r.top, right: r.right, bottom: r.bottom, w: r.width, h: r.height }]; })));
+          const detail = `${contexte} ${JSON.stringify(blocs)}`;
+          assert.ok(valeurs.every(c => Math.abs(c.angle) < .5), `rangées droites : ${contexte}`);
+          if (nombre === 5) assert.ok(Math.abs(valeurs[0].top - valeurs[1].top) < 1 && valeurs[3].top > valeurs[0].bottom, `trois cartes puis deux : ${contexte}`);
+          // La troisième carte est visée : elle grossit sur place de quelques pixels.
+          assert.ok(Math.max(...valeurs.map(c => c.right)) <= blocs.main.right + 8 && blocs.main.right < width * .3, `main dans la colonne gauche : ${detail}`);
+          assert.ok(Math.max(...valeurs.map(c => c.bottom)) < blocs.piles.top, `main au-dessus des piles : ${detail}`);
+          assert.ok(blocs.vie.w > blocs.vie.h * 12 && blocs.vie.left > blocs.main.right && height - blocs.vie.bottom < 20, `vie en ligne sous le champ : ${detail}`);
+          assert.ok(blocs.piles.right <= blocs.portrait.left && blocs.portrait.right <= blocs.or.left && blocs.or.right <= blocs.main.right + 1, `piles, portrait, or : ${detail}`);
+          for (const nom of ['portrait', 'or']) assert.ok(Math.abs(blocs[nom].bottom - blocs.piles.bottom) < 1.5 && Math.abs(blocs[nom].h - blocs.piles.h) < 1.5, `même rangée : ${detail}`);
+          continue;
+        }
         assert.ok((valeurs[0].left + valeurs.at(-1).right) / 2 < width * .35, `éventail à gauche : ${contexte}`);
         const hud = await page.evaluate(() => {
           const avatar = document.querySelector('.rpg-wizard-plate--joueur, .moba__player--joueur');
@@ -89,10 +108,7 @@ test('PC : main en éventail à gauche, grandes cartes qui se chevauchent sans r
           return { display: getComputedStyle(avatar).display, portraitW: portrait?.width, portraitH: portrait?.height, left: r.left, right: r.right, avatarBottom: r.bottom, bottom: Math.max(...dependances.map(e => e.getBoundingClientRect().bottom)) };
         });
         assert.ok(hud.left >= 0 && hud.right < width * .3, `avatar dans la colonne gauche : ${contexte} ${JSON.stringify(hud)}`);
-        const railCarre = !moba && width >= 1101;
-        // Le nouveau panneau carré remplace l'ancien ancrage exact à 50 %.
-        // Le test dédié vérifie les deux camps et l'empilement de toute la colonne.
-        assert.ok(railCarre ? hud.display === 'grid' && Math.abs(hud.portraitW - hud.portraitH) < 1 : Math.abs(hud.avatarBottom - height / 2) <= 2, `panneau carré PC ou ancien ancrage hors périmètre : ${contexte} ${JSON.stringify(hud)}`);
+        assert.ok(Math.abs(hud.avatarBottom - height / 2) <= 2, `ancrage au milieu : ${contexte} ${JSON.stringify(hud)}`);
         assert.ok(Math.min(...valeurs.map(c => c.top)) > hud.bottom + 2, `main sous l’avatar/PV/ressources : ${contexte} ${JSON.stringify({ hud, top: Math.min(...valeurs.map(c => c.top)) })}`);
         if (!moba) {
           const zones = await page.evaluate(() => {
@@ -123,12 +139,11 @@ test('PC : main en éventail à gauche, grandes cartes qui se chevauchent sans r
             assert.ok(pile.width >= 54 && pile.height >= 72, `piles agrandies : ${contexte}`);
             assert.ok(pile.accessible && pile.labelAccessible, `piles et libellés non masqués par la main : ${contexte} ${JSON.stringify(zones)}`);
           }
-          assert.equal(await page.evaluate((railCarre) => {
+          assert.equal(await page.evaluate(() => {
             const ascension = document.querySelector('.rpg-ascension-placement--joueur').getBoundingClientRect();
             const nom = document.querySelector('.rpg-wizard-plate__profile-name').getBoundingClientRect();
-            const plaque = document.querySelector('.rpg-wizard-plate--joueur').getBoundingClientRect();
-            return railCarre ? ascension.top > plaque.bottom + 2 : ascension.top >= 0 && ascension.bottom + 2 < nom.top;
-          }, railCarre), true, `Ascension séparée du nom et de l’avatar : ${contexte}`);
+            return ascension.top >= 0 && ascension.bottom + 2 < nom.top;
+          }), true, `Ascension séparée du nom et de l’avatar : ${contexte}`);
         }
         if (width === 1366 && nombre === 8) {
           mkdirSync('.cache/main-gauche', { recursive: true });
@@ -152,15 +167,15 @@ test('PC : main en éventail à gauche, grandes cartes qui se chevauchent sans r
       }
     });
     await page.mouse.move(point.x, point.y);
-    await page.waitForFunction(top => document.querySelector('[data-index="0"]').getBoundingClientRect().top < top - 20, {}, repos.top);
+    await page.waitForFunction(top => document.querySelector('[data-index="0"]').getBoundingClientRect().top < top - 6, {}, repos.top);
     const survol = await mesure();
-    assert.ok(survol.top < repos.top - 20, `la carte monte au survol : ${JSON.stringify({ repos, survol })}`);
+    assert.ok(survol.top < repos.top - 6 && survol.width > repos.width * 1.03, `la carte grossit sur place au survol : ${JSON.stringify({ repos, survol })}`);
     assert.ok(survol.z >= 8, 'elle passe devant ses voisines');
     await page.mouse.move(0, 0);
     await page.waitForFunction(top => document.querySelector('[data-index="0"]').getBoundingClientRect().top >= top - 1, {}, repos.top);
     await page.focus('[data-index="0"]');
-    await page.waitForFunction(top => document.querySelector('[data-index="0"]').getBoundingClientRect().top < top - 20, {}, repos.top);
-    assert.ok((await mesure()).top < repos.top - 20, 'même accès au clavier');
+    await page.waitForFunction(top => document.querySelector('[data-index="0"]').getBoundingClientRect().top < top - 6, {}, repos.top);
+    assert.ok((await mesure()).top < repos.top - 6, 'même accès au clavier');
     await page.$eval('[data-index="0"]', el => el.addEventListener('click', () => el.dataset.clique = 'oui'));
     await page.click('[data-index="0"]');
     assert.equal(await page.$eval('[data-index="0"]', el => el.dataset.clique), 'oui');
