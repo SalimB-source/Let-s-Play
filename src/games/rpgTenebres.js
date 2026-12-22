@@ -124,6 +124,7 @@ export const RPG_TENEBRES_CREATURES = [
   }),
   carte({
     id: 'ureus-du-seuil', distance: true,
+    activation: { nom: 'Venin du seuil', cible: 'aucune', effet: { type: 'poison', cible: 'creatures-adverses', degats: 1, tours: 2, porteeGlobale: true } },
     name: 'Uræus du seuil',
     cost: 3,
     atk: 2,
@@ -160,7 +161,7 @@ export const RPG_TENEBRES_CREATURES = [
     arrivee: { type: 'pioche-defausse', pioche: 1, defausse: 1 },
     activation: { nom: 'Compte du temple', cible: 'aucune', effet: { type: 'gain-or', amount: 1 } },
     typeLine: 'Créature — Oiseau · Ibis',
-    text: 'Envol — Ne peut être bloqué que par une créature avec Envol. Tribut 1 — Quand il frappe directement le sorcier adverse, il gagne +1/+0 pour cette frappe. Quand il le touche, il perd 1 PV et vous en gagnez 1. Quand Ibis des comptes arrive : piochez une carte puis défaussez une carte. Activation : gagnez une pièce d’or. Recharge pendant deux tours de son camp après utilisation.',
+    text: 'Envol — Ne peut être bloqué que par une créature avec Envol. Tribut 1 — Quand il frappe directement le sorcier adverse, il gagne +1/+0 pour cette frappe. Quand il le touche, il perd 1 PV et vous en gagnez 1. Quand Ibis des comptes arrive : piochez une carte puis défaussez une carte. Activation : gagnez une pièce d’or.',
     flavor: 'Il compte les feuillets comme on compte les jours : sans jamais en garder.',
   }),
   carte({
@@ -172,9 +173,8 @@ export const RPG_TENEBRES_CREATURES = [
     atk: 3,
     def: 3,
     rarity: 'rare',
-    arrivee: { type: 'defausse-adverse' },
     typeLine: 'Créature légendaire — Celle qui pèse',
-    text: 'Quand Celle qui pèse arrive : l’adversaire défausse une carte.',
+    text: '',
     flavor: 'Elle ne juge pas. Elle pèse.',
   }),
   carte({
@@ -184,9 +184,8 @@ export const RPG_TENEBRES_CREATURES = [
     atk: 4,
     def: 4,
     rarity: 'mythique',
-    arrivee: { type: 'exil', cible: 'creature' },
     typeLine: 'Créature légendaire — Bête du seuil',
-    text: 'Quand La Dévoreuse arrive : retirez de la partie une créature adverse ciblée.',
+    text: '',
     flavor: 'Elle ne tue pas : elle avale, et la balance ne retrouve plus le cœur.',
   }),
   carte({
@@ -262,21 +261,21 @@ export const RPG_TENEBRES_CREATURES = [
   // ── Les grandes figures d’Égypte : nommées par leur attribut, jamais « dieux » ──
   carte({
     id: 'passeur-au-masque-de-chacal',
-    activation: { nom: 'La Grande Pesée', cible: 'aucune', sortAssocie: 'la-grande-pesee', prixPv: 1, effet: { type: 'transfert', amount: 3, pioche: 2 } },
+    activation: { nom: 'Le Passage du seuil', cible: 'aucune', prixPv: 0, effet: { type: 'reanimation' } },
     name: 'Le Passeur au masque de chacal',
     element: 'tenebres',
     cost: 6,
     atk: 5,
     def: 5,
     rarity: 'mythique',
-    arrivee: { type: 'reanimation' },
     malediction: { atk: 1, def: 0 },
     typeLine: 'Créature légendaire — Passeur du seuil',
-    text: 'Malédiction 1 — Les créatures adverses perdent 1 ATK tant que le Passeur est en jeu. À son arrivée : choisissez une créature de votre cimetière et invoquez-la spécialement.',
+    text: 'Malédiction 1 — Les créatures adverses perdent 1 ATK tant que le Passeur est en jeu.',
     flavor: 'Il connaît le poids de chaque cœur avant même que l’aiguille ne bouge.',
   }),
   carte({
     id: 'maitre-des-hieroglyphes', distance: true,
+    activation: { nom: 'Registre des revenants', cible: 'aucune', effet: { type: 'reanimation', coutMax: 2, mortesCeTour: true, toutes: true, automatique: true } },
     name: 'Le Maître des hiéroglyphes',
     element: 'tenebres',
     cost: 5,
@@ -284,9 +283,8 @@ export const RPG_TENEBRES_CREATURES = [
     def: 5,
     rarity: 'mythique',
     envol: true,
-    arrivee: { type: 'pioche', amount: 2 },
     typeLine: 'Créature légendaire — Greffier à tête d’ibis',
-    text: 'Envol — Ne peut être bloqué que par une créature avec Envol. Quand Le Maître des hiéroglyphes arrive : piochez deux cartes.',
+    text: 'Envol — Ne peut être bloqué que par une créature avec Envol.',
     flavor: 'Son calame note le verdict sans trembler, et le fleuve lui-même attend qu’il ait fini la ligne.',
   }),
   carte({
@@ -450,15 +448,7 @@ export const RPG_TENEBRES_MAGIES = [
     typeLine: 'Magie Rapide — Ténèbres',
     effet: { type: 'transfert', amount: 2 },
     cibles: ['sorcier'],
-    // Le Lien de la Barbe Noire : le sort reste exactement le même (2 PV
-    // transférés), et le poids s'abat EN PLUS sur une créature adverse
-    // ciblée, qui perd -2/-2. `lien.cible` dit au jeu qu'il faut la désigner.
-    lien: {
-      ancre: 'la-barbe-noire',
-      cible: 'creature',
-      debuff: { atk: -2, def: -2 },
-    },
-    text: 'Le sorcier adverse perd 2 PV et vous en gagnez 2. Avec La Barbe Noire, la malédiction, en jeu : -2/-2 à une créature adverse ciblée, en plus.',
+    text: 'Le sorcier adverse perd 2 PV et vous en gagnez 2.',
     flavor: 'Deux grains tombent de chaque côté ; la table ne bouge pas.',
   }),
   carte({
@@ -470,10 +460,7 @@ export const RPG_TENEBRES_MAGIES = [
     typeLine: 'Sorcellerie — Livre des morts · Ténèbres',
     effet: { type: 'defaussePaquet', amount: 3 },
     cibles: ['sorcier'],
-    // Le Lien du Greffier : la plume n'efface pas trois lignes, elle en
-    // efface quatre. Le greffier tient le registre, l'adversaire le subit.
-    lien: { ancre: 'maitre-des-hieroglyphes', effet: { amount: 4 } },
-    text: 'Les 3 cartes du dessus du paquet adverse partent au cimetière. Avec Le Maître des hiéroglyphes en jeu : 4 cartes au lieu de 3.',
+    text: 'Les 3 cartes du dessus du paquet adverse partent au cimetière.',
     flavor: 'Sur trente feuillets, trois partent d’un seul souffle.',
   }),
   carte({
@@ -486,10 +473,7 @@ export const RPG_TENEBRES_MAGIES = [
     typeLine: 'Sorcellerie — Pesée · Ténèbres',
     effet: { type: 'transfert', amount: 3, pioche: 2 },
     cibles: ['sorcier'],
-    // Le Lien de la Dévoreuse : la pesée mord un cran plus loin — 4 au lieu
-    // de 3. La pioche, elle, ne bouge pas : c'est le plateau, pas la gueule.
-    lien: { ancre: 'la-devoreuse', effet: { amount: 4 } },
-    text: 'Payez 1 PV : le sorcier adverse perd 3 PV, vous en gagnez 3, puis piochez deux cartes. Avec La Dévoreuse en jeu : 4 PV au lieu de 3.',
+    text: 'Payez 1 PV : le sorcier adverse perd 3 PV, vous en gagnez 3, puis piochez deux cartes.',
     flavor: 'Le cœur est pesé, le nom est lu, la page est tournée.',
   }),
 ];

@@ -48,12 +48,12 @@ test('les deux cartes perdent leur arrivée et gardent leurs caractéristiques',
     const c = cardById(id);
     assert.equal(c.arrivee, undefined);
     assert.doesNotMatch(c.text, /arriv|gagnez 1 or/);
-    assert.match(texteActivation(c), /Recharge pendant deux tours de son camp\./);
+    assert.doesNotMatch(texteActivation(rpgCarteEvolution(c, { niveauEvolution: 3 })), /recharge pendant deux tours/i);
     assert.doesNotMatch(rpgMobaCartePourApercu(c).text, /arriv/);
   }
   const a = cardById(archere), s = cardById(sentinelle);
   assert.deepEqual([a.cost, a.atk, a.def, a.distance, Boolean(a.defenseur)], [3, 2, 4, true, false]);
-  assert.deepEqual([s.cost, s.atk, s.def], [4, 3, 2]);
+  assert.deepEqual([s.cost, s.atk, s.def], [4, 3, 3]);
   for (const moba of [false, true]) {
     assert.match(texteActivation(a, { moba }), /2 dégâts.*À distance ciblée/);
     const carteDefi = rpgCarteEvolution(s,{niveauEvolution:3});

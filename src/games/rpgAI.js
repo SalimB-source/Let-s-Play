@@ -2946,6 +2946,8 @@ function activationSansCibleVaut(duel, cote, entite, effet) {
     case 'renfort-choisi':
       return (duel.modeMana !== RPG_MODE_MANA_ESSAI || allies.length < champMax(duel))
         && candidatsRenfortChoisi(duel[cote], effet).length > 0;
+    case 'poison':
+      return duel[adv].creatures.some(e => cardById(e.carteId)?.kind !== 'site' && !(e.poison?.toursRestants > 0) && !moteur.rpgEstProtegee(e, cardColors(duelCardById(entite.carteId))));
     case 'reanimation':
       return candidatsRenfortChoisi(duel[cote], { ...effet, type: 'renfort-choisi', zone: 'cimetiere', ascensionAutorisee: !effet.sansAscension }).length > 0;
     case 'pioche':
@@ -3074,8 +3076,7 @@ function choisirActivationHeuristiqueIA(duel, cote, options = {}) {
   for (const entite of duel[cote].creatures) {
     if (options.sourceId && entite.id !== options.sourceId) continue;
     const carte = rpgCarteEvolution(duelCardById(entite.carteId), entite);
-    const imprimee = carte?.activation;
-    const activation = imprimee?.lienSort ? { ...imprimee, effet: effetLie({ effet: imprimee.effet, lien: imprimee.lienSort }, lienSatisfait({ lien: imprimee.lienSort }, duel[cote].creatures)) } : imprimee;
+    const activation = carte?.activation;
     if (!activation?.effet) continue;
     if (!moteur.rpgPeutActiverCapacite(duel, cote, entite.id)) continue;
     const effet = activation.effet;

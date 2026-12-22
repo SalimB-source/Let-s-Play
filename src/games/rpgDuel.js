@@ -1,3 +1,4 @@
+import { noterMortDuTour, retirerCarteCimetiere } from './rpgMortsDuTour.js';
 import { zonesSortMoba, entiteDansZoneMoba } from './rpgMobaZones.js';
 import { rpgChoisirPlacementIA } from './rpgPlacementIA.js';
 import { rpgDetailsVisuelsCreature } from './rpgEffetsCreatureVisuels.js';
@@ -1306,7 +1307,7 @@ export function rpgPeutActiverCapacite(duel, cote, entiteId) {
   if (activation.effet?.type === 'combat' && ((activation.effet.sourceCible === 'creature-amie' && !rpgChampionsActivationLegales(duel, cote, entiteId).length) || !rpgCiblesActivationLegales(duel, cote, entiteId)?.length)) return false;
   if (activation.effet?.type === 'reanimation' && (!candidatsReanimation(duel, cote, activation.effet).length || !emplacementRenfort(duel, cote))) return false;
   if (activation.effet?.type === 'renfort-ascension' && (!planRenfortAscension(duel[cote], activation.effet).length || !emplacementRenfort(duel, cote))) return false;
-  if (activation.effet?.automatique && !candidatsRenfortChoisi(duel[cote], activation.effet).some(c => (!duel.moba || CARTES_COMBAT_AUDITEES.has(c.id)) && emplacementRenfort(duel, cote, entite.mobaLane, cardById(c.id)))) return false;
+  if (activation.effet?.type === 'renfort-choisi' && activation.effet.automatique && !candidatsRenfortChoisi(duel[cote], activation.effet).some(c => (!duel.moba || CARTES_COMBAT_AUDITEES.has(c.id)) && emplacementRenfort(duel, cote, entite.mobaLane, cardById(c.id)))) return false;
   if (duel.moba && activation.transfertSort && activation.prixPv > 0
     && !mobaVoiesCombat(duel.moba, entite.mobaLane).some(id => mobaVoie(duel.moba, id)?.hp[cote] > activation.prixPv)) return false;
   return rpgPeutPayer(duel[cote], coutActivation(activation), { ignorerPrixPv: Boolean(duel.moba && activation.transfertSort) });
@@ -1483,7 +1484,7 @@ export function rpgActiverCapacite(duel, cote, entiteId, cibleId, { attendreRepo
   if (activation.effet?.type === 'equiper-cimetiere' && (!camp.cimetiere.includes(armeCarteId) || equipementRetire(armeCarteId) || !carteEstArme(cardById(armeCarteId)))) return { ok: false, raison: 'arme-cimetiere' };
   if (activation.effet?.type === 'reanimation' && (!candidatsReanimation(duel, cote, activation.effet).length || !emplacementRenfort(duel, cote))) return { ok: false, raison: 'cible' };
   if (activation.effet?.type === 'renfort-ascension' && (!planRenfortAscension(camp, activation.effet).length || !emplacementRenfort(duel, cote))) return { ok: false, raison: 'cible' };
-  if (activation.effet?.automatique && !candidatsRenfortChoisi(camp, activation.effet).some(c => (!duel.moba || CARTES_COMBAT_AUDITEES.has(c.id)) && emplacementRenfort(duel, cote, entite.mobaLane, cardById(c.id)))) return { ok: false, raison: 'cible' };
+  if (activation.effet?.type === 'renfort-choisi' && activation.effet.automatique && !candidatsRenfortChoisi(camp, activation.effet).some(c => (!duel.moba || CARTES_COMBAT_AUDITEES.has(c.id)) && emplacementRenfort(duel, cote, entite.mobaLane, cardById(c.id)))) return { ok: false, raison: 'cible' };
   if (activation.effet?.type === 'teleportation-frappe' && !timingFaille(duel)) return { ok: false, raison: 'timing' };
   if (activation.effet?.type === 'teleportation-frappe'
     && !rpgCiblesActivationLegales(duel, cote, entiteId)?.includes(cibleId)) return { ok: false, raison: 'emplacement' };
@@ -1563,9 +1564,7 @@ function resoudreActivationPayee(duel, cote, carteId, entiteId, ...choix) {
 function resoudreActivationPayeeAvecRegles(duel, cote, carteId, entiteId, cibleId, zone = null, armeCarteId = null, championId = null, cibleSecondaireId = null, montantOverride = null, voieSoin = null, sourceActivation = null) {
   const entite = duel[cote].creatures.find((candidate) => candidate.id === entiteId);
   const carte = rpgCarteEvolution(duelCardById(carteId), entite ?? sourceActivation);
-  const imprimee = carte.activation;
-  const activation = imprimee.lienSort ? { ...imprimee, effet: effetLie({ effet: imprimee.effet, lien: imprimee.lienSort },
-    lienSatisfait({ lien: imprimee.lienSort }, duel[cote].creatures)) } : imprimee;
+  const activation = carte.activation;
   if (activation.effet?.type === 'teleportation-frappe') return resoudreFailleSpatiale(duel, cote, entite, cibleId);
   // La rupture fait partie de l'effet : un contre annule aussi cette perte.
   // Fixer le plafond évite qu'un soin annule immédiatement le prix du rempart.
@@ -2697,7 +2696,7 @@ function creerEntiteCreature(carte, duel) {
     // Brûlure (effet d'élément de la Braise) : 1 PV au début de chaque tour du
     // contrôleur, et aucun soin ne l'éteint — jusqu'à la mort.
     brulure: false,
-    // Compte à rebours du Guetteur du beffroi : `{ restants, effet }`, décompté
+    // Compte à rebours des Heures : `{ restants, effet }`, décompté
     // au début de chaque tour du contrôleur (`resoudreHeures`).
     heures: null,
     ready: true,
@@ -3357,7 +3356,7 @@ function armeDePorteurMort(duel, cote, entite) {
       const index = camp.cimetiere.lastIndexOf(entite.carteId);
       const carte = ficheCapacitesEntite(entite);
       if (index < 0 || !carte || !placesLibresChamp(duel, cote) || (lignesActives(duel) && !duel.moba && !emplacementRenfort(duel, cote, null, carte))) return;
-      camp.cimetiere.splice(index, 1);
+      retirerCarteCimetiere(camp, index);
       const revenant = creerEntiteCreature(carte, duel);
       revenant.pv = revenant.def = revenant.pvMax = 1;
       if (demanderPlacementRetour(duel, cote, revenant, { type: 'reanimation', cimetiere: true,
@@ -5504,7 +5503,7 @@ export function rpgResoudreRenfortChoisi(duel, cote, index = null) {
     const choix = candidats.find(c => c.index === index);
     if ((!choix && candidats.length) || (!candidats.length && index !== null)) return { ok: false, raison: 'cible' };
     if (choix) {
-      const [id] = camp[effet.zone].splice(choix.index, 1);
+      const [id] = effet.zone === 'cimetiere' ? retirerCarteCimetiere(camp, choix.index) : camp[effet.zone].splice(choix.index, 1);
       if (effet.destination === 'main') {
         // Changement de zone, pas un renvoi depuis le champ : aucun or.
         ajouterCarteEnMainOuReserve(camp, id);
@@ -5539,7 +5538,7 @@ export function rpgResoudreRenfortChoisi(duel, cote, index = null) {
   const choix = candidats.find(c => c.index === index);
   if ((candidats.length && !choix && !(effet.facultatif && index === null)) || (!candidats.length && index !== null)) return { ok: false, raison: 'cible' };
   const zone = camp[effet.zone];
-  const [id] = choix ? zone.splice(choix.index, 1) : [null];
+  const [id] = choix ? (effet.zone === 'cimetiere' ? retirerCarteCimetiere(camp, choix.index) : zone.splice(choix.index, 1)) : [null];
   if (effet.dessus && effet.reste === 'dessous') {
     const nombre = Math.min(effet.dessus - (choix ? 1 : 0), zone.length);
     zone.unshift(...zone.splice(zone.length - nombre, nombre));
@@ -5658,7 +5657,7 @@ function appliquerRenfortAscension(duel, cote, effet, sourceCarteId, sauf, optio
     const place = emplacementRenfort(duel, cote, voiePreferee, cardById(choix.id));
     if (!place) continue;
     const zone = camp[effet.zone];
-    const [id] = zone.splice(choix.index, 1);
+    const [id] = effet.zone === 'cimetiere' ? retirerCarteCimetiere(camp, choix.index) : zone.splice(choix.index, 1);
     const carte = duelCardById(id);
     const entite = creerEntiteCreature(carte, duel);
     entite.ready = true;
@@ -6162,7 +6161,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
         return;
       }
       const choixIdx = indicesCreatures[Math.floor((duel.rng?.() ?? Math.random()) * indicesCreatures.length)];
-      const [exileeId] = cimetiereAdv.splice(choixIdx, 1);
+      const [exileeId] = retirerCarteCimetiere(duel[adv], choixIdx);
       duel[adv].exil ??= [];
       duel[adv].exil.push(exileeId);
       const nomExilee = cardById(exileeId)?.name ?? exileeId;
@@ -6591,6 +6590,18 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
         const restants = nombre - crees;
         duel.log.push(`Le champ est plein : ${restants} ${(modele.pluriel ?? modele.name).toLowerCase()} de plus ne peu${restants > 1 ? 'vent' : 't'} pas entrer.`);
       }
+      return;
+    }
+    case 'poison': {
+      const touchees = [];
+      for (const cible of [...duel[adv].creatures]) {
+        if (estSite(cible) || !(cible.pv > 0) || !dansVoie(cible)
+          || rpgEstProtegee(cible, sourceElement) || rpgEstProtegeeDesSorts(cible, sourceElement, sourceType)
+          || paradeZoneBloque(duel, cible, sourceType, adv, cote, sourceElement)
+          || tenterEsquive(duel, cible, sourceType)) continue;
+        if (inoculerPoison(duel, cible, effet, sourceCarteId, cote)) touchees.push({ camp: adv, entiteId: cible.id });
+      }
+      ripostesDeZone(duel, cote, sauf, sourceType, touchees);
       return;
     }
     case 'buff': {
@@ -7297,7 +7308,7 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
         duel.log.push(`${nomSource} : rien à renvoyer du cimetière.`);
         return;
       }
-      const [carteRenvoyee] = camp.cimetiere.splice(index, 1);
+      const [carteRenvoyee] = retirerCarteCimetiere(camp, index);
       ajouterCarteEnMainOuReserve(duel[cote], carteRenvoyee);
       if (!estCarteAscension(carteRenvoyee)) noterSortieCimetiere(duel, cote, carteRenvoyee, 'main');
       duel.log.push(`${nomSource} renvoie ${cardById(carteRenvoyee)?.name ?? carteRenvoyee} du cimetière ${estCarteAscension(carteRenvoyee) ? 'à la réserve d’Ascension' : 'en main'}.`);
@@ -7327,6 +7338,10 @@ function appliquerEffet(duel, cote, effet, cibleId, sauf = null, sourceElement =
       return;
     }
     case 'reanimation': {
+      const candidats = candidatsReanimation(duel, cote, effet);
+      if (effet.mortesCeTour) effet = { ...effet, mortsEligibles: (duel[cote].mortsCeTour ?? [])
+        .filter(m => candidats.some(c => c.index === m.index)).map(m => m.entiteId),
+        ...(effet.toutes ? { nombre: candidats.length } : {}) };
       // Les humains choisissent la carte après la résolution de l'effet ;
       // l'IA utilise la même liste et résout son choix automatiquement.
       if (!candidatsReanimation(duel, cote, effet).length) {
@@ -7997,7 +8012,10 @@ function sacrifierCreature(duel, cote, entite) {
   armeAuCimetiere(duel, cote, entite);
   const camp = duel[cote];
   camp.creatures = camp.creatures.filter(e => e.id !== entite.id);
-  if (!entite.jeton || !duel.moba) camp.cimetiere.push(entite.carteId);
+  if (!entite.jeton || !duel.moba) {
+    camp.cimetiere.push(entite.carteId);
+    noterMortDuTour(camp, entite);
+  }
   detacherArmes(duel, cote, entite);
   duel.log.push(duel.moba && entite.jeton
     ? `${entite.name} est sacrifiée et cesse d’exister.`
@@ -8194,6 +8212,7 @@ function placerCarteMorte(duel, cote, entite) {
     return true;
   }
   duel[cote].cimetiere.push(entite.carteId);
+  noterMortDuTour(duel[cote], entite);
   return false;
 }
 
@@ -10749,7 +10768,7 @@ function equiperDepuisCimetiere(duel, cote, porteur, armeId) {
   const index = camp.cimetiere.lastIndexOf(armeId);
   const arme = cardById(armeId);
   if (index < 0 || equipementRetire(armeId) || !carteEstArme(arme) || !porteur || !camp.creatures.includes(porteur)) return false;
-  camp.cimetiere.splice(index, 1);
+  retirerCarteCimetiere(camp, index);
   noterSortieCimetiere(duel, cote, arme.id, 'jeu', porteur.id);
   if (arme.kind === 'arme') resoudreAttachementArme(duel, cote, arme, porteur);
   else {
@@ -11189,7 +11208,7 @@ function declencherArmesAttaquants(duel, cote, bilans, { seulementAttaque = fals
           // Déjà tuée par le combat : la sortir du cimetière pour la remettre en main.
           const carteIndex = duel[adv].cimetiere.indexOf(cible.carteId);
           if (carteIndex >= 0) {
-            duel[adv].cimetiere.splice(carteIndex, 1);
+            retirerCarteCimetiere(duel[adv], carteIndex);
             ajouterCarteEnMainOuReserve(duel[adv], cible.carteId);
             if (!estCarteAscension(cible.carteId)) noterSortieCimetiere(duel, adv, cible.carteId, 'main');
             duel.log.push(`${cible.name} revient ${estCarteAscension(cible.carteId) ? 'dans sa réserve d’Ascension' : 'dans la main de son propriétaire'} (sphère de rotation).`);
@@ -12804,8 +12823,8 @@ function resoudreSite(duel, cote, entite, carte) {
 }
 
 /**
- * Les Heures tombent au début du tour du contrôleur. Le Guetteur applique son
- * effet final ; un Site s’éveille et conserve son effet continu en jeu.
+ * Les Heures tombent au début du tour du contrôleur ; un Site s’éveille
+ * et conserve son effet continu en jeu.
  */
 function resoudreHeures(duel, ids = [...duel[duel.tour].creatures]) {
   const camp = duel[duel.tour];
@@ -12815,6 +12834,11 @@ function resoudreHeures(duel, ids = [...duel[duel.tour].creatures]) {
     // Une sonnerie précédente peut avoir conquis la voie et exilé ses voisins.
     if (duel.moba && (duel.moba.winner || !camp.creatures.some((e) => e.id === entite.id))) continue;
     if (!entite.heures) continue;
+    // Le Guetteur n’a plus d’Heures, y compris dans une partie sauvegardée.
+    if (entite.carteId === 'guetteur-du-beffroi') {
+      entite.heures = null;
+      continue;
+    }
     entite.heures.restants -= 1;
     journaliserEtapeSite(duel, duel.tour, entite, ficheCapacitesEntite(entite), Math.max(0, entite.heures.restants));
     if (entite.heures.restants > 0) {
@@ -12822,9 +12846,7 @@ function resoudreHeures(duel, ids = [...duel[duel.tour].creatures]) {
       continue;
     }
     const carte = ficheCapacitesEntite(entite);
-    // Une partie sauvegardée peut encore contenir l'ancienne sonnerie à dégâts.
-    const effetFinal = carte?.id === 'guetteur-du-beffroi'
-      ? carte.arrivee.effetFinal : entite.heures.effet;
+    const effetFinal = entite.heures.effet;
     entite.heures = null;
     if (carte?.kind === 'site') {
       duel.log.push(`${entite.name} : la dernière Heure est retirée.`);
@@ -12897,7 +12919,7 @@ function resoudreRetoursProgrammes(duel, retours) {
       duel.log.push(`Le champ est plein : ${carte.name} attend une place libre pour revenir.`);
       continue;
     }
-    camp.cimetiere.splice(indexCimetiere, 1);
+    retirerCarteCimetiere(camp, indexCimetiere);
     const entite = creerEntiteCreature(carte, duel);
     if (retour.tenacite) {
       // Renaissance de Tenacité : un point de défense, et plus aucune
@@ -13317,6 +13339,7 @@ function reprendreTransitionRetours(duel) {
 
 function commencerNouveauTour(duel) {
   duel.tour = autre(duel.tour);
+  for (const cote of ['joueur', 'sorcier']) duel[cote].mortsCeTour = [];
   // Les anciennes sauvegardes n'ont pas le compteur : le reconstituer à
   // partir des tours déjà joués, avant d'incrémenter le numéro global.
   const campRevenu = duel[duel.tour];
