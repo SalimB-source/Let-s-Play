@@ -82,13 +82,21 @@ export function ciblesDefenseur(cibles = [], attaquant = null, allies = cibles, 
   return defenseurs.length ? defenseurs : cibles;
 }
 
+/** Une volante passe au-dessus d'une mêlée au sol : ni l'une ne peut viser
+ * l'autre, ni la volante ne protège son sorcier contre elle. Envol, À distance
+ * et Attaque ciblée atteignent les volantes, qui les arrêtent donc. */
+function volanteHorsDePortee(attaquant, cible) {
+  return Boolean(cible?.envol && !attaquant?.envol && !attaquant?.distance && !attaquant?.coupRapide);
+}
+
 /** Une mêlée ne peut pas ignorer un tireur adverse pour frapper le sorcier.
- * La couverture dépend de sa présence, pas de la possibilité de le cibler :
- * Envol, Infiltration et protection ne découvrent donc pas le sorcier.
+ * La couverture dépend de sa présence : Infiltration et protection ne
+ * découvrent pas le sorcier. Seul un tireur volant, hors d'atteinte d'une
+ * mêlée au sol, ne le couvre pas contre elle (voir `volanteHorsDePortee`).
  * L'appelant fournit le camp adverse en duel, la voie attaquée en Conquête. */
 export function meleeBloqueeParTireur(attaquant, creaturesAdverses = []) {
   return !attaquant?.distance && !attaquant?.coupRapide
-    && creaturesAdverses.some(e => e && e.pv > 0
+    && creaturesAdverses.some(e => e && e.pv > 0 && !volanteHorsDePortee(attaquant, e)
       && duelCardById(e.carteId)?.kind !== 'site' && (e.distance || e.coupRapide));
 }
 
@@ -119,7 +127,8 @@ export function attaqueDirectePermise(attaquant, creaturesAdverses = [], ciblesA
   // les cibles que l'attaquant peut viser, mais ne permet pas de sauter une
   // créature atteignable pour frapper le sorcier.
   if (Array.isArray(ciblesAtteignables) && ciblesAtteignables.length === 0) {
-    return !creaturesAdverses.some((e) => defenseurImposePriorite(e, creaturesAdverses, contexte));
+    return !creaturesAdverses.some((e) => !volanteHorsDePortee(attaquant, e)
+      && defenseurImposePriorite(e, creaturesAdverses, contexte));
   }
   return creaturesAdverses.length === 0
     || (creaturesAdverses.length === 1 && Boolean(creaturesAdverses[0]?.infiltration) && !peutViserEnCombat(attaquant, creaturesAdverses[0]));
