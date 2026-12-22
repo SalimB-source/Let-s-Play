@@ -9964,3 +9964,15 @@ aussi avec une créature en cale et disparaît quand l'équipement est retiré.
 node --test tests/rpg-vignette-arme.test.js tests/rpg-arme-derriere-ui.test.js tests/rpg-card-stacks.test.js tests/rpg-vie-compteurs.test.js
 npm run build
 ```
+
+## Le Sablier : les créatures adverses arrivent sans demande
+
+Quand le sorcier joue une créature, le jeu ne s'arrête plus sur « Répondre » ou
+« Laisser passer » : elle entre directement, en duel comme en Conquête, avec
+son vol et son cercle de sacrifice. Un contre déjà posé (Garde du voile, Drake
+des marées, Kraken) se déclenche seul. Les armes, les Sites et les effets de
+créature gardent leur demande.
+
+```bash
+npm run check:rpg-creature-sans-demande
+```

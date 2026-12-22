@@ -368,15 +368,8 @@ export async function checkRpgTutorialAutresLecons(assert) {
     await harnais.click(harnais.next(), 'la règle du Dernier souffle');
     assert.equal(harnais.step(), 'fin-tour-tenebres');
     await harnais.click(container.querySelector('[data-tutorial-target="end-turn"]'), 'la fin du tour Ténèbres');
-    for (let i = 0; i < 24 && !container.querySelector('.rpg-annonce-sort__pass'); i += 1) {
-      await act(async () => { await wait(300); });
-    }
-    assert.equal(harnais.step(), 'annonce-tenebres');
-    assert.equal(Boolean(container.querySelector('.rpg-tutorial__shade--full')), false, 'pas de voile plein écran sur l’annonce Ténèbres');
-    assert.equal(container.querySelector('.rpg-annonce-sort__respond')?.disabled, true, 'Répondre est désactivé quand la leçon demande de Laisser passer');
-    assert.equal(document.activeElement, container.querySelector('.rpg-annonce-sort__pass'), 'le focus va à Laisser passer quand Répondre est désactivé');
-    await harnais.click(container.querySelector('.rpg-annonce-sort__pass'), 'Laisser passer');
-    for (let i = 0; i < 16 && harnais.step() !== 'shabtis'; i += 1) {
+    for (let i = 0; i < 40 && harnais.step() !== 'shabtis'; i += 1) {
+      assert.equal(container.querySelector('.rpg-annonce-sort__pass'), null, 'la créature adverse arrive sans demande');
       await act(async () => { await wait(250); });
     }
     assert.equal(harnais.step(), 'shabtis');

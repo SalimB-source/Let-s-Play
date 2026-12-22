@@ -226,7 +226,7 @@ import RpgConqueteRecit from './RpgConqueteRecit.jsx';
 import { personnageEtage, portraitHistoire } from './rpgStoryCast.js';
 import { avatarDuel } from './rpgDuelAvatars.js';
 import { sauverCollectionDistante, collectionJoueur, possedeCarte, nombreExemplaires } from './rpgCollection.js';
-import { rpgDelaiReflexionIA } from './rpgAI.js';
+import { choisirSourceContreIA, rpgDelaiReflexionIA } from './rpgAI.js';
 import { RpgConqueteMusic, campMusicalDuTerritoire, plateauMusicalDuCamp } from './rpgConqueteMusic.js';
 import { avatarDeProfil, vignetteAvatar } from './rpgAvatars.js';
 import RpgAvatarEclatement from './RpgAvatarEclatement.jsx';
@@ -9973,8 +9973,14 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // confirmation quand aucune carte de réponse n'est jouable. Le hook reste
   // avant les retours des menus ; la fonction réelle est fournie par la table.
   const resolutionAttaqueAutoRef = useRef(null);
+  // L'arrivée d'une créature adverse s'enchaîne sans demande, avant même que
+  // l'écran ne se repeigne. Relue à chaque rendu : une partie reprise ou un vol
+  // interrompu ne laisse jamais une annonce sans suite.
+  const arriveeCreatureAdverseRef = useRef(null);
+  useLayoutEffect(() => { arriveeCreatureAdverseRef.current?.(); });
   const minuterieAttaqueAutoRef = useRef(null);
   resolutionAttaqueAutoRef.current = null;
+  arriveeCreatureAdverseRef.current = null;
   useEffect(() => {
     const choix = resolutionAttaqueAutoRef.current;
     const minuterie = minuterieAttaqueAutoRef.current;
@@ -10303,7 +10309,11 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const nbDeckAdverse = duel.sorcier.deckCount ?? duel.sorcier.deck.length;
   const nbDeckJoueur = duel.joueur.deckCount ?? duel.joueur.deck.length;
   // Fenêtre de réponse : pendant une attaque, ou quand le sorcier vient d'annoncer une carte.
-  const fenetreSort = Boolean(duel.annonce && !vainqueur && !sacrificeFx);
+  // Une créature adverse arrive directement : son annonce ne demande jamais au
+  // joueur de répondre ou de laisser passer. Sorts, armes et Sites, oui.
+  const annonceVisible = Boolean(duel.annonce && !vainqueur && !sacrificeFx);
+  const annonceSansReponse = Boolean(!modePvp && duel.annonce && ['creature', 'hero'].includes(cardById(duel.annonce.carteId)?.kind));
+  const fenetreSort = annonceVisible && !annonceSansReponse;
   const fenetreEffetCreature = Boolean(duel.effetCreatureEnAttente?.cote === 'sorcier' && !vainqueur && !sacrificeFx);
   const repondreAnnonceDesactive = Boolean(tutorielActif && etapeTutoriel?.on === 'annonce-passee');
   const reponsesSurPlateau = !repondreAnnonceDesactive && (fenetreSort || fenetreEffetCreature || duel.combatDeclare?.cote === 'sorcier')
@@ -10321,7 +10331,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // Ne pas prendre le focus à un autre volet déjà ouvert au-dessus du duel.
   const focusAnnoncePossible = !apercuAppui && !apercuCatalogue && !cimetiereOuvert
     && !reserveAscensionOuverte && !navMenuOuvert && !navParametresOuvert && !messagerieVoletOuvert && !monteeNiveau;
-  const carteAnnoncee = fenetreSort ? cardById(duel.annonce.carteId) : null;
+  const carteAnnoncee = annonceVisible ? cardById(duel.annonce.carteId) : null;
   const sorcierArtId = etageHistoire
     ? 'ifrit-al-ahmar'
     : (
@@ -10367,7 +10377,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
      que `cibleAnnoncee` nomme, la table le montre. */
   const idsVisesParAnnonce = new Set();
   let annonceViseVotrePlate = false;
-  if (fenetreSort && carteAnnoncee) {
+  if (carteAnnoncee) {
     const { cibleId, cibleAllieeId } = duel.annonce;
     const effetAnnonce = carteAnnoncee.effet ?? {};
     const arriveeAnnonce = carteAnnoncee.arrivee ?? {};
@@ -14526,6 +14536,19 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     if (!demarrerVolAdverse(carteAnnoncee?.id, resoudre, sacrifices ?? [])) resoudre();
   };
 
+  // Aucune demande pour une créature : un contre déjà posé sur la table (Garde
+  // du voile, Drake des marées, Kraken) se déclenche seul, sinon elle arrive.
+  if (annonceSansReponse && annonceVisible && ecran === 'partie' && !flashCarte && !impactOrbe.actif
+    && !carteEnVol && !duel.arriveeEnAttente
+    && (!tutorielActif || !etapeTutoriel || etapeTutoriel.on === 'annonce-passee')) {
+    arriveeCreatureAdverseRef.current = () => {
+      if (!duel.annonce || actionVolRef.current || sacrificeEnCoursRef.current) return;
+      const contre = tutorielActif ? null : choisirSourceContreIA(duel, 'joueur');
+      if (contre) activerEffetReponseAnnonce(contre.id);
+      else laisserPasser();
+    };
+  }
+
   const resoudreAnnonceSorcier = (carteAnnoncee, cibleAnnoncee, sacrificesPrepares = undefined, sacrificesDejaAnimes = false) => {
     try {
     // La voix et tous les effets d'arrivée accompagnent la pose, pas le rituel.
@@ -14859,7 +14882,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // La place réservée à la carte qui vole, ou à celle que l'adversaire annonce.
   const poseVisee = duel.moba || !lignesActives(duel) ? null
     : carteEnVol ? creerPoseVisee({ cote: carteEnVol.cote ?? 'joueur', carteId: carteEnVol.carteId, sansIds: carteEnVol.sansIds })
-      : fenetreSort ? creerPoseVisee({ cote: duel.annonce.cote, carteId: duel.annonce.carteId, sansIds: duel.annonce.sacrificeIds, etat: 'annonce' })
+      : annonceVisible ? creerPoseVisee({ cote: duel.annonce.cote, carteId: duel.annonce.carteId, sansIds: duel.annonce.sacrificeIds, etat: 'annonce' })
         : null;
   const repereRangee = (camp, colonnes) => (poseVisee?.cote === camp && !poseVisee.reserve
     ? <RepereDePose pose={poseVisee} colonne={colonnes?.get(POSE_VISEE_ID)} /> : null);

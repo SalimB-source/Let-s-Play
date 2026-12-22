@@ -41,6 +41,7 @@
     "check:mirage-flow": "node scripts/mirage-flow-check.mjs",
     "check:mirage-engine": "node --test tests/mirage-engine.test.js",
     "check:progression": "node --test tests/progression-scope.test.js tests/progression-per-player-db.test.js",
+    "check:rpg-creature-sans-demande": "node --test tests/rpg-creature-adverse-sans-demande.test.js",
     "check:rpg-porteurs": "node --test tests/rpg-porteurs-preconstruits.test.js tests/rpg-porteurs-equipements.test.js tests/rpg-porteurs-capacites.test.js tests/rpg-equipements-portes-art.test.js tests/rpg-armes-flottantes-art.test.js tests/rpg-armes-arrivee-ui.test.js",
     "check:rpg-cartes-plateau": "node --test tests/rpg-plateau-mobile.test.js tests/rpg-duel-portrait.test.js tests/rpg-moba-mobile-cartes.test.js && node scripts/rpg-cartes-plateau-taille-check.mjs",
     "check:rpg-rail-identite-pc": "node scripts/rpg-rail-identite-pc-check.mjs",

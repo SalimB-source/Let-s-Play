@@ -9468,7 +9468,7 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
     zoneSource.splice(zoneSource.indexOf(carteId), 1);
     duel.mobaCreatureEnAttente = { cote, carteId, emplacement, sacrificeIds: sacrifices.map(e => e.id), retourIds: retours, invocationSpecialeMoba, ...annoncerCreatureMoba };
     duel.fenetreReponse = true;
-    duel.log.push(`${carte.name} est annoncée en ${annoncerCreatureMoba.nomVoie}, emplacement ${annoncerCreatureMoba.slot + 1} : réponse ou passage avant son arrivée.`);
+    duel.log.push(`${carte.name} est annoncée en ${annoncerCreatureMoba.nomVoie}, emplacement ${annoncerCreatureMoba.slot + 1}.`);
     return { ok: true, creatureEnAttente: true };
   }
   // L'IA du duel classique peut répondre avant l'entrée en jeu ; le MOBA
