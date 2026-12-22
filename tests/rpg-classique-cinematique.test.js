@@ -51,7 +51,12 @@ test('capture la géométrie locale avant la disparition et retrouve une carte e
   const p = positionsCombatClassique(table, [{ entityId: 'a', cardId: 'chien' }, { entityId: 'b', cardId: 'chien' }]);
   assert.deepEqual(p.entities.a, { x: 75, y: 125 });
   assert.deepEqual(p.entities.b, p.entities.a);
-  assert.deepEqual(p.avatars.sorcier, { x: 170, y: 30 });
+  assert.deepEqual(p.avatars.sorcier, { x: 170, y: 30 }, 'sans jauge mesurable, le portrait sert de repli');
+  const jauge = dom.window.document.createElement('span');
+  jauge.className = 'rpg-jauge-vie__rond';
+  jauge.getBoundingClientRect = () => ({ left: 500, top: 60, width: 200, height: 20 });
+  table.querySelector('.rpg-wizard-plate--ennemi').append(jauge);
+  assert.deepEqual(positionsCombatClassique(table, []).avatars.sorcier, { x: 250, y: 10 }, 'l’attaque vise les points de vie, pas le portrait');
   dom.window.close();
 });
 

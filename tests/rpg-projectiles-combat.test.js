@@ -132,4 +132,7 @@ test('géométrie : source disparue conservée et sorcier destinataire', () => {
   const tir = { id: 1, type: 'projectile-combat', variante: 'feu', source: { entiteId: 'mort' }, cible: { entiteId: 'cible' } };
   assert.equal(projectilesCombat([tir], avant, cache)[0].dx, 100);
   assert.equal(projectilesCombat([{ ...tir, cible: { type: 'sorcier', cote: 'sorcier' } }], avant, cache)[0].dx, 40);
+  avant.vieRects = { sorcier: { left: 200, top: 0, width: 100, height: 10 } };
+  assert.equal(projectilesCombat([{ ...tir, cible: { type: 'sorcier', cote: 'sorcier' } }], avant, cache)[0].dx, 240, 'le tir vise les points de vie');
+  assert.equal(projectilesCombat([{ ...tir, source: { type: 'sorcier', cote: 'sorcier' } }], avant, cache)[0].x, 50, 'le sorcier lance depuis son portrait');
 });
