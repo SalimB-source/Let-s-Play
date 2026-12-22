@@ -19,6 +19,8 @@ import {
 } from '../lib/gameLibrary';
 import ConsoleLogo from '../components/ConsoleLogo';
 import TopGamePill from '../components/TopGamePill';
+import { legalFor } from '../legal/legalContent';
+import '../legal/legal.css';
 import SignupProtection from '../components/SignupProtection';
 import { GoogleLogo } from '../components/SocialLogos';
 import {
@@ -615,6 +617,7 @@ export default function Auth({ initialMode = '' }) {
     signOut,
   } = useAuth();
   const { lang } = useLanguage();
+  const legal = legalFor(lang);
   const [profileVerified, setProfileVerified] = useState(false);
   useEffect(() => {
     if (!user?.id || isDemo || !supabase) {
@@ -1572,6 +1575,9 @@ export default function Auth({ initialMode = '' }) {
             {mode === 'signup' ? t.signUp : mode === 'signin' ? t.signIn : mode === 'forgot' ? t.sendReset : t.updatePassword}
             {!busy && <span>↗</span>}
           </button>
+          {mode === 'signup' && (
+            <p className="auth-legal">{legal.signup} <Link to="/confidentialite">{legal.signupLink}</Link>.</p>
+          )}
         </form>
 
         {mode === 'signin' && (

@@ -35,6 +35,16 @@ export const pageMeta = {
     description: 'Les actus tech de la rédaction Let’s Play : intelligence artificielle, matériel, smartphones, espace et cybersécurité, avec la source d’origine citée à chaque fois.',
     type: 'website',
   },
+  '/mentions-legales': {
+    title: 'Mentions légales — Let’s Play',
+    description: 'Éditeur, hébergeur et contact du site Let’s Play.',
+    type: 'website',
+  },
+  '/confidentialite': {
+    title: 'Politique de confidentialité — Let’s Play',
+    description: 'Les données collectées par Let’s Play, leur utilisation et tes droits.',
+    type: 'website',
+  },
   '/calendrier': {
     title: 'Calendrier complet des sorties gaming — Let’s Play',
     description: 'Toutes les sorties de jeux vidéo datées, mois par mois : septembre 2026 à avril 2027, plateformes et comptes à rebours, mis à jour dès qu’une date est confirmée.',

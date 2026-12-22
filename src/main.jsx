@@ -90,6 +90,7 @@ const QuizzesPage = lazy(() => import('./quizzes/QuizzesPage'));
 const QuizPage = lazy(() => import('./quizzes/QuizPage'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const Games = lazy(() => import('./pages/Games'));
+const Legal = lazy(() => import('./pages/Legal'));
 const Auth = lazy(() => import('./pages/Auth'));
 const Profile = lazy(() => import('./pages/Profile'));
 const MessagesPage = lazy(() => import('./messages/MessagesPage'));
@@ -359,6 +360,8 @@ function App() {
             <Route path="/messages/:peerId" element={<MessagesPage />} />
             <Route path="/messagerie" element={<MessagesPage />} />
             <Route path="/messagerie/:peerId" element={<MessagesPage />} />
+            <Route path="/mentions-legales" element={<Legal page="notice" />} />
+            <Route path="/confidentialite" element={<Legal page="privacy" />} />
             <Route path="*" element={<NotFound />} />
               </Routes>
               </Suspense>
