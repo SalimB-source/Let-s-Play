@@ -86,7 +86,7 @@ import RpgFauchageArc from './RpgFauchageArc.jsx';
 import RpgSortZoneFx from './RpgSortZoneFx.jsx';
 import { animationsSortsZone, SORT_ZONE_ANIMATION_DUREE } from './rpgSortZoneAnimation.js';
 import { fauchagesCombat, positionsCasesFauchage, FAUCHAGE_ANIMATION_DUREE } from './rpgFauchageAnimation.js';
-import { cinematiqueCombatClassique, positionsCombatClassique } from './rpgCombatClassiqueCinematique.js';
+import { cinematiqueCombatClassique, elementVieSorcier, positionsCombatClassique } from './rpgCombatClassiqueCinematique.js';
 import { rpgMobaDecalerChiffres } from './rpgMobaImpact.js';
 import { LanguageContext } from '../i18n/LanguageContext';
 import { onlineModeText } from '../lib/onlineModeText.js';
@@ -3785,8 +3785,7 @@ function BlockerArrows({ tableRef, assignments, attaque = false, resolveTarget =
       if (!width || !height) return;
 
       const cards = [...table.querySelectorAll('[data-entity-id]')];
-      const cibleSorcier = (camp) => table.querySelector(`[data-scene-avatar="${camp}"]`)
-        ?? table.querySelector(`.rpg-wizard-plate--${camp}`);
+      const cibleSorcier = (camp) => elementVieSorcier(table, camp);
       const findCard = (id) => resolveTarget?.(table, id) ?? (id === '@sorcier' ? cibleSorcier('ennemi') : id === '@joueur' ? cibleSorcier('joueur') : cards.find((card) => card.dataset.entityId === id));
       const arrows = [];
       const point = (rect) => ({
@@ -8102,11 +8101,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       .find((carte) => carte.entityId === entiteId && !carte.isTerrain);
     const x1 = source ? source.left + source.width / 2 : tableRect.width / 2;
     const y1 = source ? source.top + source.height / 2 : tableRect.height / 2;
-    const selecteurPlaque = cote === 'joueur'
-      ? '.rpg-wizard-plate--ennemi'
-      : '.rpg-wizard-plate--joueur';
-    const plaqueRect = (table?.querySelector(`${selecteurPlaque} .rpg-wizard-plate__avatar`)
-      ?? table?.querySelector(selecteurPlaque))?.getBoundingClientRect();
+    const plaqueRect = elementVieSorcier(table, cote === 'joueur' ? 'ennemi' : 'joueur')?.getBoundingClientRect();
     const x2 = plaqueRect
       ? plaqueRect.left + plaqueRect.width / 2 - tableRect.left
       : tableRect.width / 2;
@@ -8189,7 +8184,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   };
 
   // Le bond part vers la cible réelle : une créature (frappe ciblée ou
-  // bloquée) ou la plaque du sorcier adverse en attaque directe. La course est
+  // bloquée) ou les points de vie du sorcier adverse en attaque directe. La course est
   // bornée (52 à 130 px) pour que la carte « touche » sans traverser la table.
   const releverVecteursBond = (cote, attaquantsIds, ciblesParId, instantane) => {
     const table = tableRef.current;
@@ -8199,9 +8194,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       const carte = instantane?.find((entite) => entite.entityId === entiteId && !entite.isTerrain);
       return carte ? { x: carte.left + carte.width / 2, y: carte.top + carte.height / 2 } : null;
     };
-    const selecteurPlaque = cote === 'joueur' ? '.rpg-wizard-plate--ennemi' : '.rpg-wizard-plate--joueur';
-    const plaque = table.querySelector(`${selecteurPlaque} .rpg-wizard-plate__avatar`) ?? table.querySelector(selecteurPlaque);
-    const plaqueRect = plaque?.getBoundingClientRect();
+    const plaqueRect = elementVieSorcier(table, cote === 'joueur' ? 'ennemi' : 'joueur')?.getBoundingClientRect();
     const centrePlaque = plaqueRect?.width
       ? { x: plaqueRect.left - tableRect.left + plaqueRect.width / 2, y: plaqueRect.top - tableRect.top + plaqueRect.height / 2 }
       : null;
@@ -11084,11 +11077,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         angle,
       };
     });
-    const avatarRects = Object.fromEntries(['joueur', 'sorcier'].map((cote) => {
-      const classe = cote === 'joueur' ? 'joueur' : 'ennemi';
-      const avatar = table?.querySelector(`.rpg-wizard-plate--${classe} .rpg-wizard-plate__avatar`);
-      if (!avatar) return [cote, null];
-      const rect = avatar.getBoundingClientRect();
+    const rectsSorciers = (trouver) => Object.fromEntries(['joueur', 'sorcier'].map((cote) => {
+      const element = trouver(cote === 'joueur' ? 'joueur' : 'ennemi');
+      if (!element) return [cote, null];
+      const rect = element.getBoundingClientRect();
       return [cote, {
         left: rect.left - tableRect.left,
         top: rect.top - tableRect.top,
@@ -11096,6 +11088,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         height: rect.height,
       }];
     }));
+    // Un sorcier lance depuis son portrait, mais se fait toucher aux points de vie.
+    const avatarRects = rectsSorciers((camp) => table?.querySelector(`.rpg-wizard-plate--${camp} .rpg-wizard-plate__avatar`));
+    const vieRects = rectsSorciers((camp) => elementVieSorcier(table, camp));
     for (const position of instantane) positionsProjectilesRef.current.positions.set(position.entityId, position);
     // Garder les dernières positions pour les capacités de mort différées.
     const historique = positionsProjectilesRef.current.positions;
@@ -11104,6 +11099,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     instantane.prisesAnimation = instantanePrisesAnimation(etat, rpgPrisesEnCale(etat));
     instantane.combatAnimationIds = new Set((etat.combatAnimations ?? []).map((animation) => animation.id));
     instantane.avatarRects = avatarRects;
+    instantane.vieRects = vieRects;
     instantane.casesFauchage = etat.lignes ? positionsCasesFauchage(table) : [];
     return instantane;
   };
@@ -16098,7 +16094,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
               <ellipse className="rpg-impact-ombre" cy="18" rx="37" ry="11" />
               <ellipse className="rpg-impact-onde" cy="18" rx="37" ry="11" />
               <circle className="moba__impact-burst" r="22" />
-              <text className="moba__impact-number" x={marque.decalageX || undefined} y="-18" textAnchor="middle">−{marque.montant}</text>
+              <text className="moba__impact-number" x={marque.decalageX || undefined} y={marque.chiffreDessous ? 50 : -18} textAnchor="middle">−{marque.montant}</text>
             </g>)}
           </svg>
         </Fragment>)}
