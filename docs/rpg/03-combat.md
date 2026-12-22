@@ -200,8 +200,10 @@ tireur adverse (À distance ou Attaque ciblée) est présent. En duel et PvP,
 cette couverture ne dépend pas de sa colonne ; en Conquête, elle concerne la
 voie attaquée. Envol sur l’attaquant ne contourne pas cette couverture.
 
-Le tireur protège son sorcier même s’il vole, est gelé, infiltré ou protégé :
-la possibilité de le cibler et sa présence sont deux conditions distinctes.
+Le tireur protège son sorcier même s’il est gelé, infiltré ou protégé : la
+possibilité de le cibler et sa présence sont deux conditions distinctes. Seule
+exception : une volante, tireuse ou Défenseur, ne protège pas son sorcier d’une
+mêlée au sol, qui ne peut pas la viser et resterait sinon sans aucune attaque.
 Les règles pour attaquer les créatures ne changent pas. La couverture est
 relue à la déclaration et à la résolution : un tireur arrivé entre les deux
 empêche les dégâts directs. Le départ du dernier tireur lève cette seule

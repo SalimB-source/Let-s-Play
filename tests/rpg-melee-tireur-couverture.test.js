@@ -39,12 +39,11 @@ function resoudre(d, mode, s) {
       : rpgResoudreAttaqueIndividuelleClassique(d, s);
 }
 for (const mode of ['Duel', 'PvP', 'Conquête']) for (const s of ['joueur', 'sorcier']) {
-  for (const etat of ['normal', 'volant', 'infiltré', 'protégé', 'gelé']) {
+  for (const etat of ['normal', 'infiltré', 'protégé', 'gelé']) {
     test(`${mode} ${s} : une mêlée ne frappe pas le sorcier avec un tireur ${etat} en face`, () => {
       const d = partie(mode, s), adv = autre(s);
       const a = poser(d, s, 'chien-du-guet', 0);
       const tireur = poser(d, adv, 'ashigaru-des-braises', d.moba ? 0 : 4);
-      if (etat === 'volant') tireur.envol = true;
       if (etat === 'infiltré') tireur.infiltration = true;
       if (etat === 'protégé') tireur.protection = { contre: 'braise', toursRestants: Infinity };
       if (etat === 'gelé') tireur.gelToursRestants = 1;
@@ -57,6 +56,25 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const s of ['joueur', 'sor
         assert.equal(JSON.stringify(d), avant);
       }
       if (etat === 'normal') assert.ok(declarer(d, mode, s, a, tireur.id).ok, 'la mêlée peut toujours attaquer le tireur');
+    });
+  }
+  for (const role of ['tireuse', 'Défenseur']) {
+    test(`${mode} ${s} : une volante ${role} ne protège pas le sorcier d'une mêlée au sol`, () => {
+      const d = partie(mode, s), adv = autre(s), a = poser(d, s, 'chien-du-guet', 0);
+      const volante = role === 'tireuse'
+        ? poser(d, adv, 'ashigaru-des-braises', d.moba ? 0 : 4)
+        : poser(d, adv, 'chien-du-guet', 0);
+      volante.envol = true;
+      if (role === 'Défenseur') volante.defenseurAccorde = true;
+      assert.deepEqual(choix(d, s, a), { cibles: [], directe: true });
+      a.envol = true;
+      assert.deepEqual(choix(d, s, a), { cibles: [volante.id], directe: false }, 'une attaquante volante doit la combattre');
+      a.envol = false;
+      const pv = () => d.moba ? d.moba.lanes.find(l => l.id === 'left').hp[adv] : d[adv].pv;
+      const avant = pv();
+      assert.ok(declarer(d, mode, s, a).ok);
+      assert.ok(resoudre(d, mode, s).ok);
+      assert.equal(pv(), avant - a.atk);
     });
   }
   test(`${mode} ${s} : Envol sur la mêlée ne contourne pas le tireur`, () => {
