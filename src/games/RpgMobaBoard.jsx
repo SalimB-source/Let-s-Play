@@ -71,7 +71,7 @@ import { rpgMobaCiblesIndividuelles } from './rpgMobaAttaqueIndividuelle.js';
 import ReserveAscension, { ZoneReserveAscension, useReserveAscension } from './RpgReserveAscension.jsx';
 import { CimetiereVols, useCimetiereVols } from './RpgCimetiereVols.jsx';
 import { ascensionDisponible, ERREURS_ASCENSION, validerMateriauxAscension } from './rpgAscension.js';
-import { useEffect, useReducer, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { peutDemarrerAppuiLong, startRpgLongPress } from './rpgLongPress.js';
 import { startRpgTouchDrag } from './rpgTouchDrag.js';
 import { bonusArme, carteEstArme, cardById, cardColors, cardHasPrintedType, cardTypeLine, lienSatisfait, cardFrameClass, cardFrameColor, cardMotifClass, cardRarityInfo, magieFamille } from './rpgCards.js';
@@ -107,7 +107,7 @@ import { rpgMobaDeckMaison, rpgMobaDeckLibreAleatoire } from './rpgMobaDecks.js'
 import { MOBA_PLATEAUX, MOBA_PLATEAU_PAR_DEFAUT } from './rpgMobaPlateaux.js';
 import { MOBA_HISTOIRE, prochainChapitreMoba } from './rpgMobaHistoire.js';
 import { RpgConqueteMusic } from './rpgConqueteMusic.js';
-import { choisirDefausseIA, choisirMulliganIA } from './rpgAI.js';
+import { choisirDefausseIA, choisirMulliganIA, choisirSourceContreIA } from './rpgAI.js';
 import { rpgMobaChoisirRechercheIA, rpgMobaChoisirSiteIA, rpgMobaChoisirArriveeIA, rpgMobaChoisirAttaquantsIA, rpgMobaChoisirCiblesAttaqueIA, rpgMobaChoisirBlocagesIA } from './rpgMobaAI.js';
 import './rpg-moba.css';
 import './rpg-or.css';
@@ -1567,19 +1567,23 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     || (['blocage', 'fin', 'reponse-arrivee', 'reponse-sort', 'reponse-creature'].includes(etape) && repondant === 'sorcier')));
   // Comme en classique, seule la personne qui répond à une carte adverse
   // choisit si elle veut jouer une réponse ou laisser la carte se résoudre.
-  const attenteAnnonce = etape === 'reponse-creature' ? duel.mobaCreatureEnAttente
-    : etape === 'reponse-sort' ? duel.mobaSortEnAttente : null;
+  // Une créature, un Site ou une arme adverse entre directement, sans rien
+  // demander au joueur : seul un vrai sort ouvre encore une réponse.
+  const arriveeSansReponse = etape === 'reponse-creature' ? duel.mobaCreatureEnAttente
+    : etape === 'reponse-sort' && duel.mobaSortEnAttente?.armeMoba ? duel.mobaSortEnAttente : null;
+  const attenteAnnonce = etape === 'reponse-sort' && !arriveeSansReponse ? duel.mobaSortEnAttente : null;
   const carteAnnonce = attenteAnnonce && cardById(attenteAnnonce.carteId);
-  const annonceRepondable = Boolean(!cerclesSacrifice.length && attenteAnnonce && carteAnnonce && attenteAnnonce.cote === 'sorcier'
-    && repondant === 'joueur' && !fini && !destruction && !site && !defausse && !recherche && !duel.moba.centerChoice);
+  const reponseLibre = !cerclesSacrifice.length && repondant === 'joueur' && !fini && !destruction && !site
+    && !defausse && !recherche && !duel.moba.centerChoice;
+  const annonceRepondable = Boolean(reponseLibre && attenteAnnonce && carteAnnonce && attenteAnnonce.cote === 'sorcier');
+  const carteAdverseArrive = Boolean(reponseLibre && arriveeSansReponse?.cote === 'sorcier'
+    && !flashCarte && !impactOrbe.actif && !apercu && !confirmerSortie && !parametresOuverts && !cimetiere);
   const reponsesSurPlateau = !iaAgit && !fini && !selectionAscension.rituel
     && (annonceRepondable || (['blocage', 'reponse-arrivee'].includes(etape) && repondant === 'joueur'))
     ? rpgEffetsReponseDisponibles(duel, 'joueur') : [];
   const apercuAnnonceOuvert = annonceRepondable && !annoncesApercues.includes(attenteAnnonce)
     && !apercu && !confirmerSortie && !parametresOuverts && !cimetiere;
-  const cibleAnnonce = attenteAnnonce && etape === 'reponse-creature'
-    ? `${voies[attenteAnnonce.laneId]} · ${noms[attenteAnnonce.cote]} · emplacement ${(attenteAnnonce.slot ?? 0) + 1}`
-    : attenteAnnonce ? cibleSortEnAttente(duel, attenteAnnonce) : '';
+  const cibleAnnonce = attenteAnnonce ? cibleSortEnAttente(duel, attenteAnnonce) : '';
   const activerReponse = (side, id, cibleId = null) => {
     const avant = instantaneDestructions();
     const result = rpgMobaActiverEffetReponse(duel, side, id, { cibleId });
@@ -1590,6 +1594,17 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     setEtape(duel.mobaCreatureEnAttente ? 'reponse-creature' : duel.mobaSortEnAttente ? 'reponse-sort'
       : duel.effetCreatureEnAttente ? 'reponse-arrivee' : duel.finDeTour ? 'fin' : duel.combatDeclare ? 'blocage' : 'tour');
   };
+  // Un contre déjà posé sur la table se déclenche seul, comme en duel
+  // classique ; sinon la carte entre. Une seule tentative par annonce.
+  const arriveeTraitee = useRef(null);
+  useLayoutEffect(() => {
+    if (!carteAdverseArrive || arriveeTraitee.current === arriveeSansReponse) return;
+    arriveeTraitee.current = arriveeSansReponse;
+    const contre = choisirSourceContreIA(duel, 'joueur');
+    if (contre) activerReponse('joueur', contre.id);
+    else if (etape === 'reponse-creature') passerCreature();
+    else passerSort();
+  });
   const repondreAnnonce = () => {
     if (!attenteAnnonce) return;
     setAnnoncesApercues((anciennes) => anciennes.includes(attenteAnnonce) ? anciennes : [...anciennes, attenteAnnonce]);
@@ -1806,7 +1821,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
         : carte && MOBA_MAGIES_ALLIEES.includes(carte) ? 'Choisissez une créature alliée illuminée pour lancer votre magie.'
         : carte && MOBA_MAGIES_NEUTRES.includes(carte) ? 'Choisissez une créature illuminée respectant les conditions du sort.'
         : carte && MOBA_MAGIES_CIBLEES.includes(carte) ? 'Choisissez une créature adverse illuminée pour lancer votre magie.'
-          : etape === 'reponse-creature' ? 'Jouez une magie rapide, ou passez pour laisser entrer la créature.'
+          : etape === 'reponse-creature' ? 'La créature entre en jeu.'
           : etape === 'reponse-sort' ? `Jouez une magie rapide, ou passez pour résoudre ${duel.mobaSortEnAttente?.armeMoba ? 'l’arme' : 'le sort'}.`
           : etape === 'reponse-arrivee' ? 'Jouez une magie rapide, puis passez pour résoudre la capacité.'
           : etape === 'fin' ? 'Jouez une magie rapide si vous le souhaitez, puis passez pour commencer votre tour.'
@@ -2168,16 +2183,16 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
           return <button type="button" key={`${e.id}:${id}`} data-arme-cible={id} onClick={() => activerArmeCiblee(e.id, id)}>⚔ {e.name} · {cardById(e.arme?.carteId)?.name} → {cible?.name} ({voie ? `${voies[voie.id]}, case ${voie.slots[camp].indexOf(id) + 1}` : ''}, {noms[camp]})</button>;
         }))}
       </div></section>}
-    <div className="moba__controls" inert={selectionAscension.rituel ? true : undefined}><div className="moba__phase"><span>✦</span><div><small>TOUR {rpgNumeroTour(duel)} · VOTRE STRATÉGIE</small><strong>{etape === 'arrivee' ? 'Choix de la cible' : etape === 'reponse-creature' ? 'Réponse à la créature' : etape === 'reponse-sort' ? 'Réponse au sort' : etape === 'reponse-arrivee' ? 'Réponse à la capacité' : etape === 'fin' ? 'Réponse de fin de tour' : etape === 'blocage' ? 'Réponse à l’attaque' : defausse ? 'Défausse' : duel.attaqueJouee === actif ? 'Après le combat' : 'Phase principale'}</strong></div></div>{duel.brouillardCombat && <abbr className="moba__fog" title="Voile actif : les créatures ne peuvent pas infliger de dégâts de combat ce tour." aria-label="Voile actif : les créatures ne peuvent pas infliger de dégâts de combat ce tour">☁<span> Voile</span></abbr>}{camp.prochaineArriveeAbordage && <abbr className="moba__boarding" title="La prochaine créature jouée ce tour a Abordage." aria-label="La prochaine créature jouée ce tour a Abordage">⚓<span> Abordage</span></abbr>}{rendu?.PhaseTrack && <div className="moba__phase-track"><rendu.PhaseTrack current={phaseVisuelle} jouees={[]} steps={MOBA_PHASE_STEPS} ariaLabel="Repères du tour MOBA" currentSuffix="repère actuel" /></div>}<div className="moba__buttons">
+    <div className="moba__controls" inert={selectionAscension.rituel ? true : undefined}><div className="moba__phase"><span>✦</span><div><small>TOUR {rpgNumeroTour(duel)} · VOTRE STRATÉGIE</small><strong>{etape === 'arrivee' ? 'Choix de la cible' : etape === 'reponse-creature' ? 'Arrivée de la créature' : etape === 'reponse-sort' ? (arriveeSansReponse ? 'Arrivée de l’arme' : 'Réponse au sort') : etape === 'reponse-arrivee' ? 'Réponse à la capacité' : etape === 'fin' ? 'Réponse de fin de tour' : etape === 'blocage' ? 'Réponse à l’attaque' : defausse ? 'Défausse' : duel.attaqueJouee === actif ? 'Après le combat' : 'Phase principale'}</strong></div></div>{duel.brouillardCombat && <abbr className="moba__fog" title="Voile actif : les créatures ne peuvent pas infliger de dégâts de combat ce tour." aria-label="Voile actif : les créatures ne peuvent pas infliger de dégâts de combat ce tour">☁<span> Voile</span></abbr>}{camp.prochaineArriveeAbordage && <abbr className="moba__boarding" title="La prochaine créature jouée ce tour a Abordage." aria-label="La prochaine créature jouée ce tour a Abordage">⚓<span> Abordage</span></abbr>}{rendu?.PhaseTrack && <div className="moba__phase-track"><rendu.PhaseTrack current={phaseVisuelle} jouees={[]} steps={MOBA_PHASE_STEPS} ariaLabel="Repères du tour MOBA" currentSuffix="repère actuel" /></div>}<div className="moba__buttons">
       {annonceRepondable && !apercuAnnonceOuvert && <button type="button" ref={boutonRevoirAnnonce} aria-label={`Voir l’annonce de ${carteAnnonce.name}`} onClick={() => { setAnnoncesApercues((anciennes) => anciennes.filter((item) => item !== attenteAnnonce)); }}>Voir l’annonce</button>}
       {destruction || site ? null : etape === 'tour' ? <>{attaqueTousDisponible && <button type="button" className="moba__attack-all" title="Attaques successives : cibles légales choisies automatiquement, Défenseurs prioritaires" data-attaque-directe="tous" onClick={lancerAttaqueTous}>Attaquer avec tous ({vagueAttaqueTous.length})</button>}{cibleRapideEnCours && cibleVoieEnCours && <div role="group" aria-label="Choisir la voie de l’attaque"><span>Choisissez la voie de cette attaque :</span>{mobaVoiesCombat(duel.moba, getEntity(actif, cibleRapideEnCours)?.mobaLane).filter((voie) => rpgMobaCiblesIndividuelles(duel, actif, cibleRapideEnCours, voie).cibles.includes(cibleVoieEnCours)).map((voie) => <button key={voie} type="button" onClick={() => declarer(cibleRapideEnCours, cibleVoieEnCours, voie)}>{voies[voie]}</button>)}<button type="button" onClick={() => setCibleVoieEnCours(null)}>Changer de cible</button></div>}
       {cibleRapideEnCours && !cibleVoieEnCours && (() => {
         const voiesAttaque = mobaVoiesCombat(duel.moba, getEntity(actif, cibleRapideEnCours)?.mobaLane);
         return voiesAttaque.filter((voie) => rpgMobaCiblesIndividuelles(duel, actif, cibleRapideEnCours, voie).directe).map((voie) => <button key={voie} type="button" onClick={() => declarer(cibleRapideEnCours, null, voie)}>{voiesAttaque.length > 1 ? `Attaquer directement ${voies[voie].toLowerCase()}` : 'Attaquer directement la voie'}</button>);
-      })()}<button type="button" className="moba__primary" disabled={fini || !!cibleRapideEnCours || !!defausse || camp.manaChoixEnAttente} onClick={finTour}>Fin du tour <span>→</span></button></> : etape === 'blocage' ? (resolutionAutomatique ? <span role="status">Résolution automatique de l’attaque…</span> : repondant === 'joueur' && !iaAgit ? <button type="button" className="moba__primary" disabled={!!defausse} onClick={() => resoudre()}>{duel.combatDeclare?.cibleIndividuelle ? 'Passer et résoudre l’attaque →' : peutOuvrirPorte(blocages) ? 'Déclarer les bloqueurs →' : 'Résoudre le combat →'}</button> : null) : etape === 'fin' ? <button type="button" className="moba__primary" disabled={!!defausse} onClick={passerFinTour}>Passer et commencer mon tour →</button> : etape === 'reponse-creature' ? <button type="button" className="moba__primary" disabled={fini || !!defausse} onClick={passerCreature}>Passer et laisser entrer →</button> : etape === 'reponse-sort' ? <button type="button" className="moba__primary" disabled={!!defausse} onClick={passerSort}>{duel.mobaSortEnAttente?.armeMoba ? 'Passer et attacher l’arme →' : 'Passer et résoudre le sort →'}</button> : etape === 'reponse-arrivee' ? <button type="button" className="moba__primary" disabled={!!defausse} onClick={passerEffetCreature}>Passer et résoudre l’effet →</button> : null}
+      })()}<button type="button" className="moba__primary" disabled={fini || !!cibleRapideEnCours || !!defausse || camp.manaChoixEnAttente} onClick={finTour}>Fin du tour <span>→</span></button></> : etape === 'blocage' ? (resolutionAutomatique ? <span role="status">Résolution automatique de l’attaque…</span> : repondant === 'joueur' && !iaAgit ? <button type="button" className="moba__primary" disabled={!!defausse} onClick={() => resoudre()}>{duel.combatDeclare?.cibleIndividuelle ? 'Passer et résoudre l’attaque →' : peutOuvrirPorte(blocages) ? 'Déclarer les bloqueurs →' : 'Résoudre le combat →'}</button> : null) : etape === 'fin' ? <button type="button" className="moba__primary" disabled={!!defausse} onClick={passerFinTour}>Passer et commencer mon tour →</button>  : etape === 'reponse-sort' && !arriveeSansReponse ? <button type="button" className="moba__primary" disabled={!!defausse} onClick={passerSort}>Passer et résoudre le sort →</button> : etape === 'reponse-arrivee' ? <button type="button" className="moba__primary" disabled={!!defausse} onClick={passerEffetCreature}>Passer et résoudre l’effet →</button> : null}
     </div>
     {/* Les consignes restent disponibles aux lecteurs d’écran sans texte visible sous les commandes. */}
-    <p className="moba__hint moba__sr-only" aria-live="polite">{!destruction && etape === 'reponse-creature' && <><strong>{cardById(duel.mobaCreatureEnAttente?.carteId)?.name} → {voies[duel.mobaCreatureEnAttente?.laneId]} · {noms[duel.mobaCreatureEnAttente?.cote]} · emplacement {(duel.mobaCreatureEnAttente?.slot ?? 0) + 1}.</strong>{' '}</>}{!destruction && etape === 'reponse-sort' && <><strong>{cardById(duel.mobaSortEnAttente?.carteId)?.name} → {duel.mobaSortEnAttente?.laneId ? `${duel.mobaSortEnAttente.carteId === 'festin-des-vaillants' ? 'Alliés + ' : ''}${voies[duel.mobaSortEnAttente.laneId]} · ${noms[duel.mobaSortEnAttente.cibleCote]}${duel.mobaSortEnAttente.carteId === 'le-poids' && duel.mobaSortEnAttente.cibleId ? ` + ${getEntity(autre(duel.mobaSortEnAttente.cote), duel.mobaSortEnAttente.cibleId)?.name ?? 'créature ciblée'}` : ''}` : `${duel.mobaSortEnAttente?.cibleNom} · ${noms[duel.mobaSortEnAttente?.cibleCote]}` }.</strong>{' '} </>}{!destruction && ['reponse-sort', 'reponse-creature'].includes(etape) && !iaAgit && !defausse ? (carte && MOBA_MAGIES_PRIX.includes(carte) && (!MOBA_MAGIES_TRANSFERT.includes(carte) && !MOBA_MAGIES_SPATIALES.includes(carte) || !prixLane) ? 'Choisissez une voie pour payer.' : carte ? 'Cible ?' : 'Répondez ou passez.') : instruction}</p>
+    <p className="moba__hint moba__sr-only" aria-live="polite">{!destruction && etape === 'reponse-creature' && <><strong>{cardById(duel.mobaCreatureEnAttente?.carteId)?.name} → {voies[duel.mobaCreatureEnAttente?.laneId]} · {noms[duel.mobaCreatureEnAttente?.cote]} · emplacement {(duel.mobaCreatureEnAttente?.slot ?? 0) + 1}.</strong>{' '}</>}{!destruction && etape === 'reponse-sort' && <><strong>{cardById(duel.mobaSortEnAttente?.carteId)?.name} → {duel.mobaSortEnAttente?.laneId ? `${duel.mobaSortEnAttente.carteId === 'festin-des-vaillants' ? 'Alliés + ' : ''}${voies[duel.mobaSortEnAttente.laneId]} · ${noms[duel.mobaSortEnAttente.cibleCote]}${duel.mobaSortEnAttente.carteId === 'le-poids' && duel.mobaSortEnAttente.cibleId ? ` + ${getEntity(autre(duel.mobaSortEnAttente.cote), duel.mobaSortEnAttente.cibleId)?.name ?? 'créature ciblée'}` : ''}` : `${duel.mobaSortEnAttente?.cibleNom} · ${noms[duel.mobaSortEnAttente?.cibleCote]}` }.</strong>{' '} </>}{!destruction && etape === 'reponse-sort' && !arriveeSansReponse && !iaAgit && !defausse ? (carte && MOBA_MAGIES_PRIX.includes(carte) && (!MOBA_MAGIES_TRANSFERT.includes(carte) && !MOBA_MAGIES_SPATIALES.includes(carte) || !prixLane) ? 'Choisissez une voie pour payer.' : carte ? 'Cible ?' : 'Répondez ou passez.') : instruction}</p>
     {(erreur || (!destruction && (carte || cibleRapideEnCours || activationArmeSource) && !defausse && !fini)) && <div className="moba__directive">
       {prioriteDefenseur && <p className="moba__priorite-defenseur" data-defenseur-message="" aria-hidden="true">{textePrioriteDefenseur(prioriteDefenseur)}</p>}
       {erreur && <p className="moba__error" role="alert">{erreur}</p>}
@@ -2321,7 +2336,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
           const commandes = <div className="rpg-annonce-sort__controls">
             {rpgEffetsReponseDisponibles(duel, 'joueur').map((entite) => <button key={entite.id} type="button" className="rpg-btn rpg-annonce-sort__respond" onClick={() => activerReponse('joueur', entite.id)}>Contrer avec {entite.name} — {cardById(entite.carteId)?.activation?.nom}</button>)}
             <button type="button" autoFocus className="rpg-btn rpg-annonce-sort__respond" aria-label={`Répondre à ${carteAnnonce.name}`} onClick={repondreAnnonce}><span aria-hidden="true">✦</span><span>Répondre</span></button>
-            <button type="button" className="rpg-btn rpg-annonce-sort__pass" aria-label={`Laisser passer ${carteAnnonce.name}`} onClick={() => { onPlaySfx?.('pass'); if (etape === 'reponse-creature') passerCreature(); else passerSort(); }}><span aria-hidden="true">➜</span><span>Laisser passer</span></button>
+            <button type="button" className="rpg-btn rpg-annonce-sort__pass" aria-label={`Laisser passer ${carteAnnonce.name}`} onClick={() => { onPlaySfx?.('pass'); passerSort(); }}><span aria-hidden="true">➜</span><span>Laisser passer</span></button>
           </div>;
           return rendu?.HoverCardPreview
             ? <rendu.HoverCardPreview carte={carteAnnonce} cible={{ nom: cibleAnnonce }} variante="annonce" controls={commandes} />

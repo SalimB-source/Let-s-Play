@@ -145,7 +145,7 @@ test('Conquête : une réponse légale est activable sur la créature dans les d
   });
 });
 
-test('Conquête : une annonce adverse laisse le plateau disponible et son aperçu reste rouvrable', async () => {
+test('Conquête : le contre en jeu se déclenche seul sur une créature adverse, sans demande', async () => {
   await contexte(async ({ server, root }) => {
     const { default: Board } = await server.ssrLoadModule('/src/games/RpgMobaBoard.jsx');
     const { rpgMobaNouveauDuel, rpgMobaJouerCreature } = await server.ssrLoadModule('/src/games/rpgMobaLocal.js');
@@ -161,21 +161,10 @@ test('Conquête : une annonce adverse laisse le plateau disponible et son aperç
     rpgFinDeTour(duel); e.malInvocation = false; e.ready = true; e.attaquee = false;
     duel.sorcier.main = ['chien-du-guet']; duel.joueur.main = ['ecueil'];
     await render();
-    for (let i = 0; i < 12 && !duel.mobaCreatureEnAttente; i++) await act(async () => new Promise(resolve => setTimeout(resolve, 250)));
-    assert.ok(duel.mobaCreatureEnAttente);
-    assert.ok(document.querySelector('.moba__card-announcement'), 'l’annonce s’ouvre avec le contre préparé');
-    assert.ok([...document.querySelectorAll('.moba__card-announcement button')].some(b => b.textContent.includes('Contrer avec')));
-    assert.ok(document.querySelector('.moba__card-announcement .rpg-annonce-sort__pass'));
-    await act(async () => [...document.querySelectorAll('.moba__card-announcement button')].find(b => b.textContent.includes('Répondre')).click());
-    assert.equal(document.querySelector('.moba__card-announcement'), null);
-    assert.ok(document.querySelector(`[data-reponse-entite="${e.id}"]`));
-    const voir = [...document.querySelectorAll('.moba__controls button')].find(b => b.textContent.includes('Voir l’annonce'));
-    assert.ok(voir); await act(async () => voir.click());
-    assert.ok(document.querySelector('.moba__card-announcement'));
-    const repondre = [...document.querySelectorAll('.moba__card-announcement button')].find(b => b.textContent.includes('Répondre'));
-    await act(async () => repondre.click());
-    const icone = document.querySelector(`[data-reponse-entite="${e.id}"]`); assert.ok(icone);
-    await act(async () => icone.click());
+    for (let i = 0; i < 12 && !e.activationUtiliseeMatch; i++) {
+      await act(async () => new Promise(resolve => setTimeout(resolve, 250)));
+      assert.equal(document.querySelector('.moba__card-announcement'), null);
+    }
     assert.equal(duel.mobaCreatureEnAttente, null); assert.equal(e.activationUtiliseeMatch, true);
   });
 });
