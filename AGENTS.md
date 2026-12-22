@@ -21,3 +21,7 @@ Ne jamais afficher de références à des médias tiers dans les blocs de source
 ## Textes des cartes du Sablier
 
 Écrire des effets courts, directs et compréhensibles dès la première lecture, pour toutes les cartes, Structures comprises. Garder visibles les résultats, valeurs, cibles, conditions et durées utiles ; placer les précisions de fonctionnement et les rappels de règles derrière le « ? » ou les mots-clés. Ne pas tronquer un effet composé ni remplacer sa fin par une ellipse.
+
+## Adresse officielle du site
+
+L'adresse officielle est `https://www.letsplay-dz.com`. Dans `public/sitemap.xml`, `robots.txt`, les balises et les métadonnées, ne jamais écrire l'adresse GitHub Pages (`salimb-source.github.io/Let-s-Play`), même si d'anciennes éditions ou d'anciens exemples l'utilisaient. Chaque nouvel article s'ajoute au sitemap sous la forme `https://www.letsplay-dz.com/news/<slug>`.
