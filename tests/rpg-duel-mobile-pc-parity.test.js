@@ -62,11 +62,18 @@ test('un bandeau par joueur encadre le champ, au-dessus et en dessous', () => {
   assert.match(paysage, /--pay-pied: calc\(var\(--pay-marge-bas\) \+ var\(--pay-bandeau\) \+ 4px\)/);
 });
 
-test('la main tient à gauche du champ, trois cartes par rangée', () => {
-  assert.match(regle('> .rpg-hand-dock'), /inset: calc\(var\(--pay-haut\) \+ var\(--pay-pile\) \+ 4px\) auto calc\(var\(--pay-bas\) \+ var\(--pay-pile\) \+ 4px\) var\(--pay-gauche\)/);
+test('le champ est centré sur l’écran, les infos des deux camps se font face au milieu', () => {
+  assert.match(paysage, /--pay-bandeau-gauche: calc\(\(100vw - var\(--pay-champ\)\) \/ 2\)/);
+  assert.match(regle('> .card-row'), /left: var\(--pay-bandeau-gauche\);\s*right: var\(--pay-bandeau-gauche\)/);
+  assert.match(regle('> .rpg-wizard-plate > .rpg-zones-mobile'), /top: calc\(var\(--pay-face\) - var\(--pay-marge-haut\)\)/);
+  assert.match(regle('> .rpg-wizard-plate--joueur > .rpg-zones-mobile'), /bottom: calc\(var\(--pay-face\) - var\(--pay-marge-bas\)\)/);
+});
+
+test('la main tient en bas à gauche, trois cartes par rangée', () => {
+  assert.match(regle('> .rpg-hand-dock'), /inset: calc\(var\(--pay-hauteur\) - var\(--pay-face\) \+ 4px\) auto var\(--pay-bas\) var\(--pay-gauche\)/);
   assert.match(regle('> .rpg-hand-dock'), /width: var\(--pay-identite\)/);
   assert.match(paysage, /--pay-main-colonnes: 3;/);
-  assert.match(paysage, /:nth-child\(10 of \.rpg-hand__card, \.rpg-hand__pile\)\) \{ --pay-main-colonnes: 4; \}/);
+  assert.match(paysage, /:nth-child\(7 of \.rpg-hand__card, \.rpg-hand__pile\)\) \{ --pay-main-colonnes: 4; \}/);
   // À gauche du champ, la carte se glisse de côté.
   assert.match(paysage, /--main-glisser-libre: 1;/);
   assert.match(page, /getPropertyValue\('--main-glisser-libre'\)/);
