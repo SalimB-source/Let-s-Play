@@ -73,9 +73,9 @@ test('la main tient à gauche du champ, trois cartes par rangée', () => {
   assert.match(page, /getPropertyValue\('--main-glisser-libre'\)/);
 });
 
-test('les créatures ne grandissent que si aucune rangée arrière ne sert', () => {
-  assert.match(paysage, /:not\(\.is-dragging-creature, \.is-choix-emplacement, \.is-choix-zone\):not\(:has\(> \.card-row > \[data-ligne="fond"\]\)\) \{\s*--pay-champ/);
-  assert.match(paysage, /--pay-posee: max\(var\(--pay-carte\), min\(\s*calc\(\(var\(--pay-bande\)/);
+test('les cartes gardent la même taille, plateau vide ou plein', () => {
+  assert.match(paysage, /--essai-colonne: var\(--pay-carte\);/);
+  assert.doesNotMatch(paysage, /data-seule|--pay-posee|data-ligne="fond"/);
 });
 
 test('« Fin du tour » s’allume quand il ne reste ni carte, ni attaque, ni effet', () => {
@@ -119,10 +119,7 @@ test('la vie est une barre fine et seule ; portrait et or suivent les piles à g
   assert.match(regle('> .rpg-wizard-plate > .rpg-wizard-plate__cible-adverse::after'), /inset: -8px -16px -5px/);
 });
 
-test('une structure ou un site seul prend la taille des créatures, sans plafond', () => {
-  assert.match(paysage, /:has\(> \.rpg-sites-lateraux\[data-seule\]\) \{\s*--pay-reserve: var\(--pay-posee\);/);
-  assert.match(paysage, /\[data-seule="structure"\] \{\s*grid-template-rows: calc\(var\(--pay-posee\) \* 1\.25\)/);
-  assert.match(paysage, /\[data-seule="site"\] \{\s*grid-template-rows: minmax\(0, calc\(var\(--pay-carte\) \* 1\.25\)\) calc\(var\(--pay-posee\) \* 1\.25\)/);
+test('une structure ou un site remplit sa case, à la taille des créatures', () => {
   assert.match(paysage, /\.rpg-sites-lateraux__slot > :is\(\.rpg-sites-lateraux__empty, \.rpg-card--site\) \{[^}]*max-width: none/);
   // Un :has() dans un :has() annule toute la règle, sans erreur visible.
   assert.doesNotMatch(paysage, /:has\((?:[^()]|\((?!has))*:has\(/);
