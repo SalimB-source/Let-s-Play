@@ -84,9 +84,10 @@ const homeSocials = [
   },
 ];
 
-// La une ouvre sur le premier sujet gaming de l’édition du jour.
+// La une ouvre sur le premier sujet gaming de l’édition du jour, sauf sujet
+// épinglé : le 22.12.2026, le premier trailer du film The Legend of Zelda.
 const featuredStory = dailyNewsListing.find(
-  (story) => story.to === '/news/cinema/dune-part-three-sortie-internationale-16-decembre',
+  (story) => story.to === '/news/cinema/the-legend-of-zelda-film-premier-trailer-22-decembre',
 ) || dailyNewsListing.find((story) => !story.to.startsWith('/news/cinema/') && !story.to.startsWith('/news/tech/'));
 
 // Les autres sujets de l’édition, en cartes sous la une.

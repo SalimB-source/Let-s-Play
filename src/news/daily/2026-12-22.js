@@ -4,11 +4,37 @@
 // de l'interface console le 21 décembre, Toei annonce le 21 décembre (après la
 // Jump Festa des 19 et 20) la sortie japonaise de One Piece Film God Valley le
 // 6 août 2027, et Microsoft publie la dernière build Insider de l'année le 21.
+// Ajout du 22 dans l'après-midi, en une : le premier trailer du film The Legend
+// of Zelda, dévoilé par Nintendo le 22 décembre (sortie le 30 avril 2027).
 export const editionDate = '22.12.2026';
 export const editionIsoDate = '2026-12-22';
 const art = (name) => `news/2026-12-22/${name}.svg`;
 
 export const dailyStories = {
+  'cinema/the-legend-of-zelda-film-premier-trailer-22-decembre': {
+    date: editionDate, category: 'CINÉMA · NINTENDO', title: 'ZELDA',
+    accent: 'LE FILM SE DÉVOILE.', cover: 'ZELDA · LE FILM',
+    dek: 'Nintendo dévoile le premier trailer de The Legend of Zelda, le film en prises de vues réelles réalisé par Wes Ball, lors d’un Nintendo Direct dédié diffusé le 22 décembre. Sortie mondiale en salles le 30 avril 2027.',
+    lead: 'Le Nintendo Direct consacré au film a été diffusé le 22 décembre, sans aucune annonce de jeu. Nintendo avait promis d’y présenter le monde de The Legend of Zelda porté pour la première fois à l’écran en prises de vues réelles, avec des images inédites.',
+    intro: 'La bande-annonce officielle est publiée le jour même sur la chaîne YouTube de Nintendo of America. Ce sont les premières images animées du film, après des photos de Link et Zelda dévoilées plus tôt et l’annonce de son titre, simplement The Legend of Zelda, le 8 septembre 2026.',
+    h2: 'HYRULE EN PRISES DE VUES RÉELLES',
+    p1: 'Le film est réalisé par Wes Ball, connu pour la saga Le Labyrinthe et La Planète des singes : Le Nouveau Royaume. Bo Bragason incarne Zelda et Benjamin Evan Ainsworth joue Link. Shigeru Miyamoto, créateur de la série chez Nintendo, et Avi Arad, fondateur d’Arad Productions, en sont les producteurs.',
+    p2: 'Selon le communiqué de Nintendo du 8 septembre, le film est cofinancé par Nintendo et Sony Pictures Entertainment, Nintendo apportant plus de 50 % du financement. Sony Pictures assure la distribution en salles dans le monde entier. Le film raconte une histoire originale plutôt que l’adaptation d’un jeu précis.',
+    quote: 'In this Direct, we’ll introduce the world of The Legend of Zelda, brought to life on screen for the first time in a live-action film, with footage shown for the first time.', quoteBy: 'NINTENDO, ANNONCE DU NINTENDO DIRECT CONSACRÉ AU FILM, DÉCEMBRE 2026',
+    h2b: 'RENDEZ-VOUS LE 30 AVRIL 2027',
+    p3: 'Nintendo maintient une sortie mondiale en salles le 30 avril 2027. La date a déjà bougé : le film était d’abord annoncé pour mars 2027, puis pour mai, avant d’être fixé fin avril. La série, née en 1986 sur Famicom au Japon, a fêté ses 40 ans en 2026.',
+    p4: 'Le trailer est intégré ci-dessous, depuis la chaîne officielle de Nintendo of America. Nintendo n’a pas publié de détail supplémentaire sur l’histoire ni de liste complète de la distribution sur ses sites officiels : les autres rôles évoqués après le Direct restent à confirmer par Nintendo ou Sony Pictures.',
+    take: 'À RETENIR', takeText: 'Nintendo a dévoilé le 22 décembre 2026, lors d’un Nintendo Direct dédié, le premier trailer de The Legend of Zelda, film en prises de vues réelles réalisé par Wes Ball avec Bo Bragason (Zelda) et Benjamin Evan Ainsworth (Link). Coproduit par Nintendo et Sony Pictures, il sort en salles dans le monde le 30 avril 2027.',
+    sourceName: 'NINTENDO', source: 'Sources officielles : NINTENDO OF AMERICA, « The Legend of Zelda – Official Trailer », publié sur YouTube le 22 décembre 2026, et NINTENDO, communiqué « The Live-Action Film of The Legend of Zelda, Releasing on April 30, 2027, Will Be Titled The Legend of Zelda », publié le 8 septembre 2026 ; date de sortie, équipe et financement vérifiés le 22 décembre.',
+    sourceUrl: 'https://www.youtube.com/watch?v=nij2SeF120M', sourceDate: '2026-12-22', sourceDetail: 'Voir le trailer officiel de Nintendo',
+    image: 'https://i.ytimg.com/vi/nij2SeF120M/maxresdefault.jpg',
+    thumbnail: 'https://i.ytimg.com/vi/nij2SeF120M/maxresdefault.jpg',
+    fallbackImage: art('cinema-zelda-film-trailer'), imageAlt: 'Image du premier trailer officiel du film The Legend of Zelda, publié par Nintendo of America.',
+    imageCredit: 'TRAILER OFFICIEL · NINTENDO',
+    credit: 'Image tirée du trailer officiel publié par Nintendo of America le 22 décembre 2026. Le trailer est intégré dans le bloc vidéo.',
+    readTime: '3 MIN DE LECTURE', sentiment: 'positive',
+    keywords: 'ZELDA THE LEGEND OF ZELDA FILM TRAILER NINTENDO DIRECT WES BALL BO BRAGASON BENJAMIN EVAN AINSWORTH LINK SONY PICTURES 30 AVRIL 2027 22 DÉCEMBRE 2026',
+  },
   'stalker-2-mods-ps5-mise-a-jour-2-1-5': {
     date: editionDate, category: 'GAMING · S.T.A.L.K.E.R. 2', title: 'S.T.A.L.K.E.R. 2',
     accent: 'LES MODS SUR PS5.', cover: 'STALKER 2 · MODS PS5',

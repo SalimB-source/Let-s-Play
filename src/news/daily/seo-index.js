@@ -1504,6 +1504,14 @@ export const dailySeoEntries = {
     "published": "2026-12-21",
     "section": "Actualités tech"
   },
+  "/news/cinema/the-legend-of-zelda-film-premier-trailer-22-decembre": {
+    "title": "ZELDA LE FILM SE DÉVOILE. — Let’s Play",
+    "description": "Nintendo dévoile le premier trailer de The Legend of Zelda, le film en prises de vues réelles réalisé par Wes Ball, lors d’un Nintendo Direct dédié diffusé le 22 décembre. Sortie mondiale en salles le 30 avril 2027.",
+    "image": "https://i.ytimg.com/vi/nij2SeF120M/maxresdefault.jpg",
+    "type": "article",
+    "published": "2026-12-22",
+    "section": "Actualités cinéma"
+  },
   "/news/stalker-2-mods-ps5-mise-a-jour-2-1-5": {
     "title": "S.T.A.L.K.E.R. 2 LES MODS SUR PS5. — Let’s Play",
     "description": "GSC Game World ouvre les mods officiels de S.T.A.L.K.E.R. 2: Heart of Chornobyl sur PS5 avec la mise à jour 2.1.5 : un navigateur intégré au menu, 20 Go réservés aux mods et des trophées désactivés pendant leur usage.",

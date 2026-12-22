@@ -275,6 +275,14 @@ export const listings = {
     "category": "سينما / مسلسلات · نتفليكس",
     "readTime": "قراءة في 3 دقائق"
   },
+  "/news/cinema/the-legend-of-zelda-film-premier-trailer-22-decembre": {
+    "title": "ZELDA",
+    "accent": "الفيلم يكشف عن نفسه.",
+    "dek": "تكشف Nintendo عن أول مقطورة لفيلم The Legend of Zelda بالتمثيل الحي من إخراج Wes Ball، خلال عرض Nintendo Direct مخصص بُث في 22 ديسمبر. ويُعرض في دور السينما حول العالم في 30 أبريل 2027.",
+    "imageAlt": "لقطة من أول مقطورة رسمية لفيلم The Legend of Zelda، نشرتها Nintendo of America.",
+    "category": "سينما · NINTENDO",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/cinema/the-mosquito-bowl-netflix-25-novembre": {
     "title": "موستيكيتو بول",
     "accent": "على نتفليكس الآن.",

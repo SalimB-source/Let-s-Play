@@ -12,9 +12,11 @@ const REQUIRED = ['lead', 'intro', 'p1', 'p2', 'p3', 'p4', 'takeText'];
 test('édition du 22 décembre : actualités sourcées, illustrées et indexées', () => {
   assert.equal(dec22.editionDate, '22.12.2026');
   assert.equal(dec22.editionIsoDate, '2026-12-22');
-  assert.equal(dec22.dailyNewsListing.length, 4);
+  assert.equal(dec22.dailyNewsListing.length, 5);
   assert.equal(dec22.gamingNews.length, 2);
+  // La une ajoutée l'après-midi : le premier trailer du film Zelda.
   assert.deepEqual(Object.keys(dec22.dailyStories), [
+    'cinema/the-legend-of-zelda-film-premier-trailer-22-decembre',
     'stalker-2-mods-ps5-mise-a-jour-2-1-5',
     'xbox-bilan-2026-experience-console-21-decembre',
     'cinema/one-piece-film-god-valley-6-aout-2027',
@@ -22,12 +24,12 @@ test('édition du 22 décembre : actualités sourcées, illustrées et indexées
   ]);
   const imageHosts = new Set([
     'blog.playstation.com', 'xboxwire.thesourcemediaassets.com',
-    'www.toei.co.jp', 'winblogs.thesourcemediaassets.com',
+    'www.toei.co.jp', 'winblogs.thesourcemediaassets.com', 'i.ytimg.com',
   ]);
   for (const [key, story] of Object.entries(dec22.dailyStories)) {
     assert.equal(story.date, dec22.editionDate, key);
     assert.equal(story.image, story.thumbnail, key);
-    assert.match(story.sourceDate, /^2026-12-21$/, `${key}: explicit publication date`);
+    assert.match(story.sourceDate, /^2026-12-2[12]$/, `${key}: explicit publication date`);
     assert.ok(imageHosts.has(new URL(story.image).hostname), `${key}: official asset host`);
     assert.ok(fs.existsSync(`public/${story.fallbackImage}`), `${key}: local SVG fallback`);
     assert.equal(articleFooterSource(story)?.href, officialSourceUrl(story.sourceUrl), `${key}: official source link`);
@@ -47,6 +49,7 @@ test('édition du 22 décembre : actualités sourcées, illustrées et indexées
   // XBOX, ONE PIECE), contrôlée le 22.12.2026. Le billet Windows Insider n'en
   // a pas : l'absence est dite, sans identifiant inventé.
   const withVideo = [
+    'cinema/the-legend-of-zelda-film-premier-trailer-22-decembre',
     'stalker-2-mods-ps5-mise-a-jour-2-1-5',
     'xbox-bilan-2026-experience-console-21-decembre',
     'cinema/one-piece-film-god-valley-6-aout-2027',

@@ -125,6 +125,18 @@ export const articleTrailers = {
   // XBOX (épisode de l'Official Xbox Podcast) et la chaîne officielle ONE PIECE
   // (teaser de God Valley). Microsoft publie un billet écrit sans vidéo :
   // l'absence est dite, sans lecteur inventé.
+  "cinema/the-legend-of-zelda-film-premier-trailer-22-decembre": {
+    label: "THE LEGEND OF ZELDA · LE FILM",
+    meta: "NINTENDO OF AMERICA · NINTENDO DIRECT",
+    credit: "Trailer officiel publié par Nintendo of America le 22 décembre 2026, après le Nintendo Direct consacré au film. Vidéo promotionnelle, pas des images de notre rédaction.",
+    items: [{
+      id: "nij2SeF120M", kind: "trailer",
+      title: "The Legend of Zelda – Official Trailer",
+      channel: "Nintendo of America",
+      note: "Premier trailer officiel du film en prises de vues réelles réalisé par Wes Ball, dévoilé lors du Nintendo Direct du 22 décembre 2026. Sortie mondiale en salles le 30 avril 2027.",
+      verified: "22.12.2026",
+    }],
+  },
   "stalker-2-mods-ps5-mise-a-jour-2-1-5": {
     label: "S.T.A.L.K.E.R. 2 · MODS PS5",
     meta: "PLAYSTATION · GSC GAME WORLD",

@@ -275,6 +275,14 @@ export const listings = {
     "category": "CINEMA / SERIES · NETFLIX",
     "readTime": "3 MIN READ"
   },
+  "/news/cinema/the-legend-of-zelda-film-premier-trailer-22-decembre": {
+    "title": "ZELDA",
+    "accent": "THE FILM UNVEILED.",
+    "dek": "Nintendo reveals the first trailer for The Legend of Zelda, the live-action film directed by Wes Ball, in a dedicated Nintendo Direct broadcast on 22 December. Worldwide theatrical release on 30 April 2027.",
+    "imageAlt": "Still from the first official trailer for The Legend of Zelda film, published by Nintendo of America.",
+    "category": "CINEMA · NINTENDO",
+    "readTime": "3 MIN READ"
+  },
   "/news/cinema/the-mosquito-bowl-netflix-25-novembre": {
     "title": "MOSQUITO BOWL",
     "accent": "NOW ON NETFLIX.",
