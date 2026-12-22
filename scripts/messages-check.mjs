@@ -374,7 +374,8 @@ for (const lang of ['en', 'fr', 'ar']) {
   const t = messagesCopy[lang];
   const st = socialCopy[lang];
   try {
-    const guest = renderApp('/auth', { lang });
+    const guest = renderApp('/communaute', { lang });
+    check(`[${lang}] inscription : le lanceur ne couvre pas le formulaire`, renderApp('/auth', { lang }).includes('social-launcher'), false);
     check(`[${lang}] visiteur : lanceur flottant visible`, guest.includes('social-launcher'), true);
     check(`[${lang}] visiteur : aucun panneau de discussions`, guest.includes('social-panel'), false);
     check(`[${lang}] menu mobile : accès direct à /messages`, guest.includes('class="nav-messages-link') && guest.includes('href="/messages"'));
