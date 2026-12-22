@@ -717,7 +717,7 @@ test('PvP : un effet d’arrivée ne suspend ni les intentions ni le sablier', a
   assert.notEqual(suite.raison, 'flash-en-cours');
 });
 
-test('PvP : un site légendaire déclenche une pause et prolonge le sablier', async () => {
+test('PvP : la pose d’un site légendaire ne met pas la partie en pause', async () => {
   const monde = creerMonde();
   const { code } = await duelEnCours(monde);
   const ligne = monde.magasin.duels.get(code), d = ligne.etat;
@@ -728,12 +728,7 @@ test('PvP : un site légendaire déclenche une pause et prolonge le sablier', as
   assert.equal(coup.ok, true, JSON.stringify(coup));
   assert.equal(coup.etat.flashCartes.at(-1).type, 'site');
   assert.equal(coup.etat.flashCartes.at(-1).restants, 2);
-  assert.equal(Date.parse(coup.echeance), monde.horloge.t + RPG_PVP_HORLOGES.live + 1000);
-  for (const joueur of [HOTE, INVITE]) {
-    const refuse = await api(monde, joueur, { action: 'jouer', code, seq: coup.seq, intention: { type: 'fin-de-tour' } });
-    assert.equal(refuse.raison, 'flash-en-cours');
-  }
-  monde.horloge.t += 1000;
+  assert.equal(Date.parse(coup.echeance), monde.horloge.t + RPG_PVP_HORLOGES.live);
   const suite = await api(monde, HOTE, { action: 'jouer', code, seq: coup.seq, intention: { type: 'fin-de-tour' } });
   assert.notEqual(suite.raison, 'flash-en-cours');
 });

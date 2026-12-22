@@ -1,0 +1,88 @@
+/* Le repère de pose : la case exacte où une carte jouée va arriver.
+   Dans une rangée, il occupe une place de la grille comme une vraie carte
+   (même colonne, même largeur, même rapport 4/5) ; dans une réserve latérale,
+   il couvre l'emplacement de la structure ou du site. La carte qui vole vise
+   sa boîte : il n'est donc jamais transformé ni animé en taille. */
+.rpg-pose-visee {
+  --pose-lueur: 255, 214, 112;
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  border: 2px solid rgba(var(--pose-lueur), .95);
+  border-radius: var(--rpg-card-radius-sm, 4px);
+  background: radial-gradient(ellipse at center, rgba(var(--pose-lueur), .34), rgba(var(--pose-lueur), .1) 72%);
+  box-shadow: 0 0 18px rgba(var(--pose-lueur), .75), inset 0 0 16px rgba(var(--pose-lueur), .45);
+  pointer-events: none;
+}
+.rpg-pose-visee--ennemi { --pose-lueur: 255, 112, 84; }
+.rpg-battle[data-mode-mana="essai"] .card-row[data-lignes="true"] > .rpg-pose-visee {
+  grid-column: var(--case-col, auto) / span 6;
+  width: min(100%, var(--essai-colonne));
+  aspect-ratio: 4 / 5;
+}
+.rpg-sites-lateraux__slot[data-pose] { position: relative; }
+.rpg-sites-lateraux__slot > .rpg-pose-visee {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+}
+
+/* L'adversaire annonce sa carte : elle attend votre réponse, en transparence,
+   sur la case qu'elle prendra. */
+.rpg-pose-visee.is-annonce {
+  border-style: dashed;
+  overflow: hidden;
+  animation: rpg-pose-visee-attente 1.5s ease-in-out infinite;
+}
+.rpg-pose-visee > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .62;
+}
+@keyframes rpg-pose-visee-attente {
+  0%, 100% { opacity: .72; }
+  50% { opacity: 1; }
+}
+
+/* La carte adverse en vol : une face simple, à la taille de sa case. */
+.rpg-card-flight--adverse {
+  display: block;
+  box-sizing: border-box;
+  border: 2px solid rgba(255, 112, 84, .95);
+  border-radius: var(--rpg-card-radius-sm, 4px);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, .8), 0 0 22px rgba(255, 112, 84, .5);
+}
+.rpg-card-flight--adverse > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.rpg-battle.is-reduced .rpg-pose-visee { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .rpg-pose-visee { animation: none; }
+}
+
+/* Une carte mythique jouable luit en main par sa propre `animation`, plus
+   précise que celle du vol : sans cette règle elle ne quittait jamais la main. */
+.rpg-battle .rpg-hand .rpg-hand__card.rpg-card-flight.is-flying {
+  animation: rpg-card-flight-to-table .68s cubic-bezier(.18, .72, .3, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rpg-battle .rpg-hand .rpg-hand__card.rpg-card-flight.is-flying { animation: none; }
+}
+.rpg-battle.is-reduced .rpg-hand .rpg-hand__card.rpg-card-flight.is-flying { animation: none; }
+
+/* Arrivée en volant, la carte est déjà visible sur sa case : elle se tasse
+   sans repasser par le fondu d'apparition des créatures invoquées. */
+.rpg-card.fx-enter.est-atterrie { animation-name: rpg-card-atterrit; }
+@keyframes rpg-card-atterrit {
+  0% { scale: 1; }
+  34% { scale: .965; }
+  64% { scale: 1.02; }
+  100% { scale: 1; }
+}

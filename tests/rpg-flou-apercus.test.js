@@ -27,6 +27,9 @@ test('annonce et clic droit : le flou suit la fiche, sans flouter son contenu', 
     const click = async el => { assert.ok(el); await act(async () => el.click()); };
     await act(async () => root.render(React.createElement(Page, { pvp: { vue: duel, seq: 1, statut: 'en_cours' } })));
     let table = document.querySelector('.card-table');
+    assert.equal(table.hasAttribute('data-apercu-carte'), false, 'une carte annoncée ne s’ouvre pas en grand');
+    assert.equal(table.querySelector('.rpg-annonce-sort'), null);
+    await click(table.querySelector('.rpg-annonce-sort__compact-preview'));
     assert.equal(table.dataset.apercuCarte, 'annonce');
     assert.ok(table.querySelector('.rpg-annonce-sort .rpg-hover-card-preview--annonce'));
     assert.ok(table.querySelector('.rpg-annonce-sort__respond'));

@@ -103,8 +103,10 @@ export function playMythicImpact(table, card, playSound, reduced = false, mythiq
   } else {
     // Individual transform properties preserve the card's tilt / combat transform.
     animate(card, [
-      { translate: '0 -68px', scale: '1.18', offset: 0, easing: 'ease-out' },
-      { translate: '0 -76px', scale: '1.2', offset: 0.28, easing: 'cubic-bezier(.7,0,1,.45)' },
+      // La carte part de sa case, où son vol vient de la déposer, et s'y tasse :
+      // un élan plus haut l'enverrait un instant sur la rangée voisine.
+      { translate: '0 0', scale: '1', offset: 0, easing: 'ease-out' },
+      { translate: '0 -8px', scale: '1.07', offset: 0.28, easing: 'cubic-bezier(.7,0,1,.45)' },
       { translate: '0 3px', scale: '1.015 .97', offset: 0.6, easing: 'ease-out' },
       { translate: '0 0', scale: '1', offset: 1 },
     ], { duration: 580 });
