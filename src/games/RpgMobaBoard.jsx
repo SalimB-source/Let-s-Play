@@ -20,7 +20,7 @@ import { useRpgPrixPv } from './useRpgPrixPv.js';
 import { GainsOr, useRpgGainsOr } from './RpgGainsOr.jsx';
 import RpgContourDefenseur from './RpgContourDefenseur.jsx';
 import { attractionsDefenseur } from './rpgAttractionDefenseur.js';
-import { RpgAttractionDefenseur, RpgLiensDefenseur, descriptionAttractionDefenseur } from './RpgAttractionDefenseur.jsx';
+import { RpgAttractionDefenseur, descriptionAttractionDefenseur } from './RpgAttractionDefenseur.jsx';
 import RpgMissVisuel from './RpgMissVisuel.jsx';
 import { RpgFlashCarte, useFlashCartes, useBloquerInteractionsFlash } from './RpgFlashCarte.jsx';
 import { RpgEffetNefaste, useEffetsNefastes } from './RpgEffetNefaste.jsx';
@@ -1950,7 +1950,6 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
         aria-hidden="true" style={{ backgroundImage: `url("${import.meta.env.BASE_URL}${plateauMoba.ruines[lane.id]}")` }} />)}
     <div className="moba__field-scroll" role="region" aria-label="Plateau des trois voies" tabIndex={0}>
     <div className="moba__battlefield" ref={terrainRef}>
-    <RpgLiensDefenseur surfaceRef={terrainRef} attractions={attractions} />
     <RpgAmbiancePlateau plateau={plateauMoba.id} />
     <RpgCiblesAvantImpactOrbe attentes={impactOrbe.attentes} />
     {Object.entries(projectilesVisuels).map(([id, tir]) => <RpgProjectileCombat key={id} tir={tir} moba />)}

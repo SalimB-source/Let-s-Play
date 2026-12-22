@@ -25,6 +25,13 @@ test('Conquête ne monte que les flèches de blocage, jamais celles des attaquan
   assert.doesNotMatch(montages[0], /\battaque\b|attackArrows/);
 });
 
+test('aucun plateau ne trace de pointillés vers les Défenseurs', () => {
+  for (const plateau of [duel, moba]) {
+    assert.doesNotMatch(plateau, /LiensDefenseur|liens-defenseur/);
+    assert.match(plateau, /descriptionAttractionDefenseur\(/, 'la priorité reste annoncée sur la carte');
+  }
+});
+
 test('les annonces accessibles et les cibles sélectionnées restent disponibles', () => {
   assert.match(duel, /className="sr-only">\{flechesAttaque\.map/);
   assert.match(moba, /aria-live="polite">\{indications\.descriptions\.join/);
