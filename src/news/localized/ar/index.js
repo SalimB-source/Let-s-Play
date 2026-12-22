@@ -1054,6 +1054,20 @@ export const listings = {
     "scoreScope": "تقييم اللعبة",
     "seoTitle": "مراجعة Zelda: Ocarina of Time — رأي Bakuryuu — Let’s Play",
     "seoDescription": "يقدم Bakuryuu مراجعته لنسخة Ocarina of Time المعاد صنعها: الرسوم والموسيقى والتحكم ومدى وفائها للمغامرة الأصلية. التقييم: 9/10."
+  },
+  "/reviews/gta-6-technique": {
+    "title": "GTA 6",
+    "accent": "أجمل عالم مفتوح صُنع على الإطلاق؟",
+    "dek": "ليونيدا والإضاءة والأداء: يشارك شافت تحليله التقني لـGTA 6 على PS5 القياسية.",
+    "imageAlt": "لقطة ترويجية رسمية: لافتة Vice City عند الغروب، وتحلق فوقها طائرة. © Rockstar Games.",
+    "category": "مراجعة تقنية · ROCKSTAR GAMES",
+    "readTime": "10 دقائق للقراءة",
+    "byline": "بقلم شافت · رئيس التحرير",
+    "kicker": "ROCKSTAR GAMES · مراجعة تقنية",
+    "detail": "PS5 القياسية · تلفاز OLED مقاس 55 بوصة",
+    "scoreScope": "من دون تقييم رقمي",
+    "seoTitle": "GTA 6: التحليل التقني بقلم شافت — Let’s Play",
+    "seoDescription": "يشارك شافت تحليله التقني لـGTA 6: ليونيدا والإضاءة والأداء على PS5 القياسية."
   }
 };
 export default listings;

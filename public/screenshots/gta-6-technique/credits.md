@@ -1,0 +1,10 @@
+# Visuels — analyse technique GTA 6
+
+Ces quatre images promotionnelles officielles de **Grand Theft Auto VI** ont été publiées par Rockstar Games ; elles illustrent le texte de Chaft et ne proviennent pas de sa partie. Elles ont été redimensionnées et converties en WebP, sans image générée. © Rockstar Games.
+
+- Couverture `public/reviews/gta-6-technique.webp` : [Vice City 01, galerie officielle Rockstar](https://www.rockstargames.com/VI/_next/static/media/Vice_City_01.135x56yoeu.6t.jpg?akim=1&imdensity=1&imwidth=3840) ; copie de travail reprise de la [galerie GameSpot](https://www.gamespot.com/gallery/gta-6-screenshots-images/2900-6525/).
+- `leonida-keys.webp` : [Leonida Keys 02, galerie officielle Rockstar](https://www.rockstargames.com/VI/_next/static/media/Leonida_Keys_02.0~ptk-53gl0lq.jpg?akim=1&imdensity=1&imwidth=3840) ; copie de travail reprise de [Game Informer, 6 mai 2025](https://www.gameinformer.com/2025/05/06/rockstar-shows-off-six-major-areas-of-vice-city-in-grand-theft-auto-vi).
+- `port-gellhorn.webp` : [Port Gellhorn 01, galerie officielle Rockstar](https://www.rockstargames.com/VI/_next/static/media/Port_Gellhorn_01.0fmisvza-5-cq.jpg?akim=1&imdensity=1&imwidth=3840) ; copie de travail reprise de [Game Informer, 6 mai 2025](https://www.gameinformer.com/2025/05/06/rockstar-shows-off-six-major-areas-of-vice-city-in-grand-theft-auto-vi).
+- `mount-kalaga.webp` : [Mount Kalaga National Park 01, galerie officielle Rockstar](https://www.rockstargames.com/VI/_next/static/media/Mount_Kalaga_National_Park_01.0v5fl0f83hjv_.jpg?akim=1&imdensity=1&imwidth=3840) ; copie de travail reprise de [Leonida Explorer](https://leonidaexplorer.com/wiki/mount-kalaga).
+
+Les titres et liens ont été repérés dans la [galerie officielle Rockstar](https://www.rockstargames.com/VI/media/screenshots) ; les scènes ont été recoupées avec les copies citées. Les fichiers officiels n’ont pas pu être téléchargés directement lors de cette préparation. Les miroirs ne sont pas affichés comme sources au lecteur.

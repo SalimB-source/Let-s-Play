@@ -1,6 +1,6 @@
 /**
- * Vérifie les reviews Rayman et Black Flag dans un vrai navigateur, sur la
- * page Tests et dans l'article. YouTube est simulé : aucun flux distant n'est lu.
+ * Vérifie les reviews GTA, Zelda, Rayman et Black Flag dans un vrai navigateur,
+ * sur la page Tests et dans les articles. YouTube est simulé : aucun flux distant n'est lu.
  *
  * npm run check:reviews-feature
  * REVIEWS_TEST_CHROMIUM=/chemin/vers/chromium npm run check:reviews-feature
@@ -75,6 +75,12 @@ try {
     fr: { title: 'ZELDA: OCARINA OF TIME', byline: 'PAR BAKURYUU · GRAPHIC DESIGNER ET GAMER', lead: 'S’attaquer à un monument', verdict: 'Ce remake d’Ocarina of Time réussit l’essentiel', note: 'réaffronter des boss', scoreLabel: 'Note du jeu : 9 sur 10' },
     en: { title: 'ZELDA: OCARINA OF TIME', byline: 'BY BAKURYUU · GRAPHIC DESIGNER AND GAMER', lead: 'Taking on a monument', verdict: 'This Ocarina of Time remake gets the essential thing right', note: 'bosses can be challenged again', scoreLabel: 'Game score : 9 out of 10' },
     ar: { title: 'زيلدا: أوكارينا أوف تايم', byline: 'بقلم BAKURYUU · مصمم جرافيك ولاعب', lead: 'إعادة صنع عمل راسخ', verdict: 'تنجح هذه النسخة من Ocarina of Time', note: 'إعادة مواجهة الزعماء', scoreLabel: 'تقييم اللعبة : 9 من 10' },
+  };
+
+  const gtaExpected = {
+    fr: { title: 'GTA 6', byline: 'PAR CHAFT · RÉDACTEUR EN CHEF', lead: 'Il y a des jeux qui impressionnent', signature: 'C’était Chaft pour LetsPlay.', verdict: 'Pour Chaft, Leonida est le plus beau monde ouvert', credit: 'ne proviennent pas de la partie de Chaft', seo: 'Chaft partage son analyse technique' },
+    en: { title: 'GTA 6', byline: 'BY CHAFT · EDITOR-IN-CHIEF', lead: 'Some games impress us', signature: 'This was Chaft for LetsPlay.', verdict: 'For Chaft, Leonida is the most beautiful open world', credit: 'are not from Chaft’s playthrough', seo: 'Chaft shares his GTA 6 technical analysis' },
+    ar: { title: 'GTA 6', byline: 'بقلم شافت · رئيس التحرير', lead: 'هناك ألعاب تثير الإعجاب', signature: 'كان معكم شافت من LetsPlay.', verdict: 'يرى شافت أن ليونيدا أجمل عالم مفتوح', credit: 'وليست من جلسة لعب شافت', seo: 'يشارك شافت تحليله التقني' },
   };
 
   const selectedCases = process.env.REVIEWS_TEST_CASE
@@ -171,7 +177,7 @@ try {
       assert.equal(await feature.locator('.video-review-feature-link').getAttribute('href'), `${base}reviews/rayman-legends-retold`);
       const writtenCards = await page.locator('.written-review-link').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
       assert.deepEqual(writtenCards, [
-        'zelda-ocarina-of-time-remake', 'phantom-blade-zero', 'ace-combat-8-wings-of-theve', 'call-of-duty-modern-warfare-4',
+        'gta-6-technique', 'zelda-ocarina-of-time-remake', 'phantom-blade-zero', 'ace-combat-8-wings-of-theve', 'call-of-duty-modern-warfare-4',
       ].map((slug) => `${base}reviews/${slug}`), 'les autres tests écrits restent accessibles, sans carte Rayman en double');
       const cardOrder = await page.locator('.written-review-list > article').evaluateAll((cards) => cards.map((card) => (
         card.querySelector('.written-review-link')?.getAttribute('href') || card.id
@@ -179,6 +185,15 @@ try {
       assert.deepEqual(cardOrder, [
         ...writtenCards, 'black-flag-resynced-video',
       ], 'la review vidéo Black Flag suit immédiatement MW4');
+      const gtaHref = `${base}reviews/gta-6-technique`;
+      const gtaCard = page.locator(`.written-review-link[href="${gtaHref}"]`);
+      await page.waitForFunction(({ href, title, byline }) => {
+        const card = document.querySelector(`.written-review-link[href="${href}"]`);
+        return card?.querySelector('h2')?.textContent === title && card.textContent.includes(byline);
+      }, { href: gtaHref, ...gtaExpected[lang] });
+      assert.equal(await gtaCard.locator('.written-review-score').count(), 0, 'aucune note GTA inventée sur la carte');
+      assert.ok((await gtaCard.locator('img').getAttribute('src')).endsWith('/reviews/gta-6-technique.webp'));
+      assert.doesNotMatch(await gtaCard.innerText(), /undefined/i);
       const zeldaHref = `${base}reviews/zelda-ocarina-of-time-remake`;
       const zeldaCard = page.locator(`.written-review-link[href="${zeldaHref}"]`);
       await page.waitForFunction(({ href, title, byline }) => {
@@ -479,13 +494,113 @@ try {
       await page.locator('.article-lightbox').waitFor({ state: 'detached' });
       assert.equal(await galleryTrigger.evaluate((element) => element === document.activeElement), true, 'la galerie rend le focus');
 
+      // Ouvrir GTA depuis sa carte et attendre le chargement réel du corps et du
+      // SEO localisés : aucun repli français, date de test ou note inventée.
+      await page.goto(`${address}${base}reviews`, { waitUntil: 'domcontentloaded' });
+      const openGta = page.locator(`.written-review-link[href="${gtaHref}"]`);
+      await openGta.scrollIntoViewIfNeeded();
+      if (mobile) await openGta.tap();
+      else {
+        await openGta.focus();
+        await page.keyboard.press('Enter');
+      }
+      await page.waitForURL(`${address}${gtaHref}`);
+      await page.waitForFunction(({ language, title, byline, lead, signature, seo }) => {
+        const text = (selector) => document.querySelector(selector)?.textContent || '';
+        return text('h1').startsWith(title) && text('.article-byline').includes(byline)
+          && text('.article-lead').startsWith(lead) && text('.article-body').includes(signature)
+          && document.querySelector('meta[name="description"]')?.content.includes(seo)
+          && (language === 'fr' || document.querySelector('.article-lang--translated'));
+      }, { language: lang, ...gtaExpected[lang] });
+      assert.equal(await page.locator('.review-score-card').count(), 0, 'pas de note GTA dans l’article');
+      assert.equal(await page.locator('.article-aside-test--unscored').count(), 1);
+      assert.doesNotMatch(await page.locator('.aside-card .aside-kicker').innerText(), /\/10/);
+      assert.ok((await page.locator('.aside-card p').innerText()).includes(gtaExpected[lang].verdict));
+      assert.match(await page.locator('.review-test-context').innerText(), /Digital Foundry/);
+      assert.equal(await page.locator('.article-body > h2').count(), 10, 'les dix parties du texte sont visibles');
+      assert.equal(await page.locator('.pc-pros li').count(), 4);
+      assert.equal(await page.locator('.pc-cons li').count(), 3);
+      assert.equal(await page.locator('.article-gallery-open').count(), 3);
+      assert.ok((await page.locator('.article-gallery-credit').innerText()).includes(gtaExpected[lang].credit));
+      assert.equal(await page.locator('.article-gallery-credit a').getAttribute('href'), 'https://www.rockstargames.com/VI/media/screenshots');
+      assert.doesNotMatch(await page.locator('.article-layout-test').innerText(), /undefined/i);
+      await page.waitForFunction(() => document.querySelector('.article-cover img')?.naturalWidth > 0);
+      await page.waitForFunction(() => document.querySelector('meta[name="author"]')?.content === 'Chaft');
+      const seo = await page.evaluate(() => {
+        const graph = JSON.parse(document.querySelector('#seo-jsonld').textContent)['@graph'];
+        const article = graph.find((node) => node['@type'] === 'NewsArticle');
+        return { title: document.title, description: document.querySelector('meta[name="description"]').content,
+          published: article.datePublished, language: article.inLanguage, author: article.author.name };
+      });
+      assert.match(seo.title, /GTA 6/i);
+      assert.doesNotMatch(seo.description, /\d+\s*\/\s*10/);
+      assert.equal(seo.published, undefined, 'pas de date GTA inventée dans les métadonnées');
+      assert.equal(seo.language, lang);
+      assert.equal(seo.author, 'Chaft');
+      const gtaLayout = await page.evaluate(() => {
+        const cover = document.querySelector('.article-cover').getBoundingClientRect();
+        const coverTitle = document.querySelector('.article-cover strong').getBoundingClientRect();
+        const textOverflow = [...document.querySelectorAll('.article-heading h1, .article-byline, .review-test-context, .article-body h2, .article-aside-test strong')]
+          .filter((node) => node.scrollWidth > node.clientWidth + 2).map((node) => node.textContent.trim().slice(0, 60));
+        // Une ponctuation française ne doit pas se retrouver seule en début de
+        // ligne, même après un changement de taille ou d'orientation d'écran.
+        const orphanedPunctuation = [];
+        if (document.documentElement.lang === 'fr') {
+          for (const element of document.querySelectorAll('.article-heading h1 em, .article-body > h2')) {
+            const node = element.firstChild;
+            if (!node || node.nodeType !== Node.TEXT_NODE) continue;
+            const value = node.textContent;
+            for (let i = 1; i < value.length; i++) {
+              if (!'?:;!'.includes(value[i])) continue;
+              let previous = i - 1;
+              while (previous >= 0 && /\s/.test(value[previous])) previous--;
+              if (previous < 0) continue;
+              const rect = (index) => {
+                const range = document.createRange();
+                range.setStart(node, index);
+                range.setEnd(node, index + 1);
+                return range.getBoundingClientRect();
+              };
+              if (Math.abs(rect(i).top - rect(previous).top) > 2) orphanedPunctuation.push(value);
+            }
+          }
+        }
+        return { overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+          titleFits: coverTitle.left >= cover.left - 1 && coverTitle.right <= cover.right + 1, textOverflow, orphanedPunctuation };
+      });
+      assert.equal(gtaLayout.overflow, false, 'le test GTA ne déborde pas horizontalement');
+      assert.equal(gtaLayout.titleFits, true, 'le titre du visuel GTA reste lisible');
+      assert.deepEqual(gtaLayout.textOverflow, [], 'aucun texte du test GTA ne déborde');
+      assert.deepEqual(gtaLayout.orphanedPunctuation, [], 'la ponctuation reste avec le mot précédent');
+      for (const [i, name] of ['leonida-keys', 'port-gellhorn', 'mount-kalaga'].entries()) {
+        const image = page.locator('.article-gallery-open img').nth(i);
+        await image.scrollIntoViewIfNeeded();
+        assert.ok((await image.getAttribute('src')).endsWith(`/screenshots/gta-6-technique/${name}.webp`));
+        await image.evaluate((node) => node.decode());
+        assert.ok(await image.evaluate((node) => node.naturalWidth > 0), `image ${name} chargée`);
+      }
+      const gtaGalleryTrigger = page.locator('.article-gallery-open').first();
+      await gtaGalleryTrigger.scrollIntoViewIfNeeded();
+      if (mobile) await gtaGalleryTrigger.tap();
+      else {
+        await gtaGalleryTrigger.focus();
+        await page.keyboard.press('Enter');
+      }
+      await page.locator('.article-lightbox[role="dialog"]').waitFor();
+      assert.match(await page.locator('.article-lightbox-count').innerText(), /01\s*\/\s*03/);
+      await page.keyboard.press('ArrowRight');
+      assert.match(await page.locator('.article-lightbox-count').innerText(), /02\s*\/\s*03/);
+      await page.keyboard.press('Escape');
+      await page.locator('.article-lightbox').waitFor({ state: 'detached' });
+      assert.equal(await gtaGalleryTrigger.evaluate((element) => element === document.activeElement), true, 'la galerie GTA rend le focus');
+
       await page.goto(`${address}${base}actus`, { waitUntil: 'domcontentloaded' });
       await page.locator('.actus-card').first().waitFor();
       const rubriques = await page.locator('.actus-card').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
       assert.deepEqual(rubriques, ['news', 'reviews', 'dossiers', 'dz-dev'].map((route) => `${base}${route}`));
       assert.equal(await page.locator('.video-review-feature').count(), 0, 'le bandeau ne reste pas sur Actus');
       assert.deepEqual(errors, [], 'aucune erreur JavaScript');
-      console.log(`  OK ${width}×${height} ${lang.toUpperCase()} ${theme} : Zelda traduit et noté 9/10, Rayman, modale Black Flag et rubriques conservés`);
+      console.log(`  OK ${width}×${height} ${lang.toUpperCase()} ${theme} : GTA traduit sans note, Zelda noté 9/10, Rayman, galerie et modale Black Flag`);
     } finally {
       await context.close();
     }

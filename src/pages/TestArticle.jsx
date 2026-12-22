@@ -43,6 +43,7 @@ function OfficialVideo({ review, copy }) {
 }
 
 const COVER_NAMES = {
+  'gta-6-technique': 'GTA 6',
   'zelda-ocarina-of-time-remake': 'OCARINA OF TIME',
   'rayman-legends-retold': 'RAYMAN RETOLD',
   'phantom-blade-zero': 'PHANTOM BLADE ZERO',
@@ -104,7 +105,7 @@ export default function TestArticle(){
         <span><b>{written.review}</b> / {a.genre}</span>
         <span>{[a.dateLong, a.studio.split(' · ')[0]].filter(Boolean).join(' · ')}</span>
       </div>
-      <div className={`article-heading${a.compactHeading ? ' article-heading-compact' : ''}`}>
+      <div className={`article-heading${a.compactHeading ? ' article-heading-compact' : ''}${a.tightHeading ? ' article-heading-tight' : ''}`}>
         <div>
           <p className="eyebrow"><span className="live-dot" /> {a.eyebrow}</p>
           <h1>{a.headingName || a.name}<br/><em>{a.accent}</em></h1>
