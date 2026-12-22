@@ -261,7 +261,7 @@ for (const link of cards) {
   ]) assert.equal(link.querySelectorAll(selector).length, 1, `${selector} manquant dans une carte`);
   assert.equal(link.querySelectorAll('.written-review-score').length, 1,
     'la note n’apparaît que si le test en fournit une');
-  assert.equal(link.querySelectorAll('.written-review-meta span').length, 2);
+  assert.equal(link.querySelectorAll('.written-review-meta > span').length, 2);
   assert.ok(link.querySelector('.written-review-image img').getAttribute('alt'));
 }
 assert.match(aceCard.textContent, /CHAFT.*RÉDACTEUR EN CHEF/);
