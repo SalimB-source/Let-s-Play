@@ -1,4 +1,5 @@
 import { dailySeoEntries as dailyEditionSeo } from '../news/daily/seo-index';
+import { extraPageMeta } from '../lib/extraPageMeta';
 import React, { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -14,6 +15,7 @@ const SITE_NAME = 'Let’s Play';
 const DEFAULT_IMAGE = `${SITE_URL}/hero-lets-play.jpg`;
 
 export const pageMeta = {
+  ...extraPageMeta,
   ...dailyEditionSeo,
   '/': {
     title: 'Let’s Play — Gaming, tech et pop culture en Algérie',
@@ -211,32 +213,9 @@ export const pageMeta = {
     image: 'sablier-de-bab-el-thumb.jpg',
     type: 'website',
   },
-  '/jeux': {
-    title: 'Le Sablier de Bab El — jeu de cartes en ligne — Let’s Play',
-    description: 'Jouez au RPG de cartes tactique Le Sablier de Bab El directement dans votre navigateur, sans installer d’application.',
-    image: 'sablier-de-bab-el-thumb.jpg',
-    type: 'website',
-  },
-  '/jeux-video': {
-    title: 'Le Sablier de Bab El — jeu de cartes en ligne — Let’s Play',
-    description: 'Jouez au RPG de cartes tactique Le Sablier de Bab El directement dans votre navigateur, sans installer d’application.',
-    image: 'sablier-de-bab-el-thumb.jpg',
-    type: 'website',
-  },
-  '/lets-play': {
-    title: 'Le Sablier de Bab El — jeu de cartes en ligne — Let’s Play',
-    description: 'Jouez au RPG de cartes tactique Le Sablier de Bab El directement dans votre navigateur, sans installer d’application.',
-    image: 'sablier-de-bab-el-thumb.jpg',
-    type: 'website',
-  },
   '/communaute': {
     title: 'Communauté gaming — groupes et discussions — Let’s Play',
     description: 'Créez des groupes de discussion, retrouvez les joueurs qui partagent vos univers et échangez dans la communauté gaming Let’s Play.',
-    type: 'website',
-  },
-  '/community': {
-    title: 'Gaming community — groups and discussions — Let’s Play',
-    description: 'Create discussion groups, find players who share your worlds and join the Let’s Play gaming community.',
     type: 'website',
   },
   '/jeu/mirage-rush': {
@@ -468,7 +447,12 @@ export const pageMeta = {
   },
 };
 
-const routeAliases = {
+// Une même page peut répondre à plusieurs adresses : une seule est déclarée à Google.
+export const routeAliases = {
+  '/jeux': '/jeu',
+  '/jeux-video': '/jeu',
+  '/lets-play': '/jeu',
+  '/community': '/communaute',
   '/calendar': '/calendrier',
   '/quiz': '/quizz',
   '/quizzes': '/quizz',
@@ -517,7 +501,7 @@ export default function SEO() {
     imageAlt: translation.imageAlt,
     section: lang === 'ar' ? 'مراجعات' : 'Reviews',
   } : baseMeta;
-  const canonical = `${SITE_URL}${pathname === '/' ? '/' : pathname}`;
+  const canonical = `${SITE_URL}${key}`;
   const image = absoluteAsset(meta.image);
 
   useEffect(() => {
