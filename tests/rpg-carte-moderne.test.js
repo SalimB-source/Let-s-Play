@@ -68,6 +68,27 @@ test('un Défenseur prend la forme d’un écu, et la perd avec le mot-clé', as
   } finally { await vite.close(); }
 });
 
+test('la pile du cimetière ne porte pas de badge d’effet, et chaque carte mesure sa propre largeur', async () => {
+  const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'silent' });
+  try {
+    const { default: Pile } = await vite.ssrLoadModule('/src/games/RpgCardPileStack.jsx');
+    const html = renderToStaticMarkup(React.createElement(Pile, { topCard: 'valkyrie-au-corbeau' }));
+    assert.match(html, /rpg-face-moderne/);
+    assert.doesNotMatch(html, /rpg-card__effet-badge/);
+  } finally { await vite.close(); }
+  const css = readFileSync(new URL('../src/games/rpg-carte-moderne.css', import.meta.url), 'utf8');
+  assert.match(css, /:is\(body, #carte-moderne\) :has\(> \.rpg-face-moderne\) \{ container-type: inline-size; \}/);
+});
+
+test('un seul trait par carte : les états passent par la lueur et la taille', () => {
+  const css = readFileSync(new URL('../src/games/rpg-carte-moderne.css', import.meta.url), 'utf8');
+  const etats = css.slice(css.indexOf('Un seul trait par carte'));
+  assert.match(etats, /:has\(> \.rpg-face-moderne\) \{\s*border: 0;\s*outline: 0;/);
+  assert.doesNotMatch(etats, /outline: [1-9]|border: [1-9]|0 0 0 [1-9]/);
+  for (const etat of ['is-playable', 'is-selected', 'is-ciblable', 'is-spell-target', 'is-target']) assert.ok(etats.includes(etat), etat);
+  assert.doesNotMatch(css, /data-rarete='mythique'\]::after/);
+});
+
 test('la face moderne reste décorative et suit la largeur de la carte', () => {
   const css = readFileSync(new URL('../src/games/rpg-carte-moderne.css', import.meta.url), 'utf8');
   assert.match(css, /\.rpg-face-moderne\s*\{[^}]*pointer-events:\s*none/);

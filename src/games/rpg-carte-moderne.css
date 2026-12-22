@@ -38,13 +38,14 @@
   -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
-/* Une mythique double son liseré d'un filet clair. */
-.rpg-face-moderne[data-rarete='mythique']::after {
-  content: '';
-  position: absolute;
-  inset: clamp(2.5px, 3.6cqw, 7px);
-  border: clamp(.75px, .8cqw, 1.5px) solid rgb(255 226 150 / .72);
-  border-radius: 5cqw;
+/* Une mythique garde ce même trait, traversé de reflets d'or. */
+.rpg-face-moderne[data-rarete='mythique']::before {
+  background: linear-gradient(135deg,
+    #fff3c4 0%,
+    var(--face-teinte) 26%,
+    #ffe08a 50%,
+    var(--face-teinte-2) 74%,
+    #fff3c4 100%);
 }
 
 /* Les faces concernées, toutes surfaces confondues. */
@@ -52,6 +53,9 @@
   container-type: inline-size;
   border-radius: 8px;
 }
+/* Partout ailleurs (pile, vignette, sélecteur), les mesures suivent aussi la
+   carte. Sans conteneur, `cqw` vaudrait la largeur de l'écran. */
+:is(body, #carte-moderne) :has(> .rpg-face-moderne) { container-type: inline-size; }
 :is(body, #carte-moderne) :is(.rpg-card--img, .rpg-hand__card--img, .rpg-mulligan__card, .rpg-hover-card-preview__face) > :is(.rpg-card__img, .rpg-hand__img, .rpg-mulligan__img):has(~ .rpg-face-moderne) {
   border: 0;
 }
@@ -270,10 +274,6 @@
   border-radius: inherit;
   corner-shape: inherit;
 }
-.rpg-face-moderne[data-forme='ecu']::after {
-  border-radius: 5cqw 5cqw 50% 50% / 5cqw 5cqw 27% 27%;
-  corner-shape: inherit;
-}
 .rpg-face-moderne[data-forme='ecu'] {
   background: linear-gradient(0deg,
     rgb(5 7 12 / .92) 0%,
@@ -294,12 +294,12 @@
 }
 /* En vignette, les deux chiffres reprennent la largeur pour tenir dans la carte. */
 @container (max-width: 46px) {
-  :is(body, #carte-moderne) :has(> .rpg-face-moderne):has(> .rpg-face-moderne[data-forme='ecu']):not(#ecu) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) { inset-inline: 3cqw; }
-  :is(body, #carte-moderne) :has(> .rpg-face-moderne):has(> .rpg-face-moderne[data-forme='ecu']):not(#ecu) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) > :is(.rpg-card__stat--atk, .rpg-card__pt, .rpg-hand__stat) { gap: 0; font-size: 12px; }
-  :is(body, #carte-moderne) :has(> .rpg-face-moderne):has(> .rpg-face-moderne[data-forme='ecu']):not(#ecu) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) .rpg-stat-icon { width: 7px; height: 7px; }
+  :is(body, #carte-moderne) :has(> .rpg-face-moderne):not(#ecu) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) { inset-inline: 3cqw; }
+  :is(body, #carte-moderne) :has(> .rpg-face-moderne):not(#ecu) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) > :is(.rpg-card__stat--atk, .rpg-card__pt, .rpg-hand__stat) { gap: 0; font-size: 12px; }
+  :is(body, #carte-moderne) :has(> .rpg-face-moderne):not(#ecu) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) .rpg-stat-icon { width: 7px; height: 7px; }
 }
-/* Au Souk, le volume derrière l'illustration prend la même forme. */
-:is(body, #carte-moderne) .rpg-souk__carte-volume:has(.rpg-face-moderne[data-forme='ecu']) {
+/* Au Souk, le volume derrière l'illustration n'ajoute pas de second bord. */
+:is(body, #carte-moderne) .rpg-souk__carte-volume:has(.rpg-face-moderne) {
   border-color: transparent;
   background: none;
   box-shadow: none;
@@ -313,3 +313,53 @@
   corner-shape: round round superellipse(.6) superellipse(.6);
 }
 .rpg-card-destruction-fx.is-ecu > b { margin-bottom: 22%; }
+
+/* ── Un seul trait par carte : le liseré de l'élément ───────────────────────
+   Aucun état n'ajoute de contour. Il se lit à une lueur diffuse autour de la
+   carte, à sa taille, et pour une cible à une teinte sur l'illustration :
+   - jouable : lueur azur (or ou violette pour une mythique) ;
+   - survolée : un peu plus grande, lueur blanche ;
+   - sélectionnée : plus grande encore, lueur dorée ;
+   - cible possible : lueur et illustration teintées, turquoise ou rouge. */
+:is(body, #carte-moderne) :has(> .rpg-face-moderne) {
+  border: 0;
+  outline: 0;
+}
+:is(body, #carte-moderne) .rpg-card__resonance--garde { border-color: transparent; }
+:is(body, #carte-moderne) :is(.card-row, .moba__slots) .rpg-card:has(> .rpg-face-moderne) { transition: scale .16s ease-out, transform .15s ease, box-shadow .15s ease, filter .15s ease; }
+
+:is(body, #carte-moderne) :is(.rpg-card, .rpg-hand__card, .rpg-mulligan__card, .moba__card, .moba__slot):is(.is-playable, .is-special-ambush:where(:not(:disabled))):has(> .rpg-face-moderne) {
+  --lueur: rgb(var(--rpg-play-halo));
+  --lueur-portee: 12px;
+}
+:is(body, #carte-moderne) :is(.rpg-card, .rpg-hand__card, .rpg-mulligan__card, .moba__card, .moba__slot):is(.is-a-portee, .is-ascension-candidate, .is-moba-drop > *):has(> .rpg-face-moderne) { --lueur: #f0b94a; }
+:is(body, #carte-moderne) :is(.rpg-card, .rpg-hand__card, .rpg-mulligan__card, .moba__card, .moba__slot):has(> .rpg-face-moderne):focus-visible { --lueur: #fff; }
+:is(body, #carte-moderne) :is(.rpg-card, .rpg-hand__card, .rpg-mulligan__card, .moba__card, .moba__slot):is(.is-ciblable, .is-target):has(> .rpg-face-moderne) { --lueur: #3fe6cb; --teinte-etat: #3fe6cb; }
+:is(body, #carte-moderne) :is(.rpg-card, .rpg-hand__card, .rpg-mulligan__card, .moba__card, .moba__slot):is(.is-sacrifice, .is-sacrifice-target):has(> .rpg-face-moderne) { --lueur: #ff8a3c; --teinte-etat: #ff8a3c; }
+:is(body, #carte-moderne) :is(.rpg-card, .rpg-hand__card, .rpg-mulligan__card, .moba__card, .moba__slot):is(.is-spell-target, .is-coup-rapide-cible, .is-declared-attacker, .is-attacking):has(> .rpg-face-moderne) { --lueur: #ff4038; --teinte-etat: #ff4038; }
+:is(body, #carte-moderne) :is(.rpg-card, .rpg-hand__card, .rpg-mulligan__card, .moba__card, .moba__slot):is(.is-blocking, .is-blocker-assigned, .is-blocker-target-hover):has(> .rpg-face-moderne) { --lueur: #5cb8ff; --teinte-etat: #5cb8ff; }
+:is(body, #carte-moderne) :is(.rpg-card, .rpg-hand__card, .rpg-mulligan__card, .moba__card, .moba__slot):is(.is-selected, .is-active, .is-targeting, .is-blocker-selected, .is-ascension-chosen, .is-retour-deck, .is-retour-deck-source, .is-touch-drop-target, .is-touch-drop-target > *):has(> .rpg-face-moderne) {
+  --lueur: #ffdf7e;
+  --lueur-portee: 34px;
+  --lueur-coeur: 0 0 5px 2px #fff6d6;
+  scale: 1.07;
+}
+:is(body, #carte-moderne) .rpg-mulligan__card.is-selected:has(> .rpg-face-moderne) { --lueur: #ff4038; --teinte-etat: #ff4038; --lueur-coeur: 0 0 #0000; scale: 1; }
+:is(body, #carte-moderne) :is(.rpg-card, .rpg-hand__card, .rpg-mulligan__card, .moba__card, .moba__slot):is(.is-playable, .is-special-ambush:where(:not(:disabled)), .is-a-portee, .is-ascension-candidate, .is-moba-drop > *, :focus-visible, .is-ciblable, .is-target, .is-sacrifice, .is-sacrifice-target, .is-spell-target, .is-coup-rapide-cible, .is-declared-attacker, .is-attacking, .is-blocking, .is-blocker-assigned, .is-blocker-target-hover, .is-selected, .is-active, .is-targeting, .is-blocker-selected, .is-ascension-chosen, .is-retour-deck, .is-retour-deck-source, .is-touch-drop-target, .is-touch-drop-target > *):has(> .rpg-face-moderne) {
+  box-shadow: var(--lueur-coeur, 0 0 #0000), 0 10px 20px rgb(0 0 0 / .55), 0 0 8px 2px var(--lueur), 0 0 var(--lueur-portee, 24px) 6px color-mix(in srgb, var(--lueur) 50%, transparent);
+}
+:is(body, #carte-moderne) :has(> .rpg-face-moderne) > .rpg-face-moderne { box-shadow: inset 0 0 22cqw color-mix(in srgb, var(--teinte-etat, transparent) 70%, transparent); }
+/* Le halo d'une Malédiction ou d'une aura s'efface devant celui de l'état. */
+:is(body, #carte-moderne) .rpg-card:is(.is-selected, .is-active, .is-ciblable, .is-target, .is-spell-target, .is-coup-rapide-cible, .is-sacrifice-target, .is-ascension-chosen):has(> .rpg-face-moderne) > .rpg-card__resonance { box-shadow: none; }
+/* Le Lien se lit dans la carte : sa lueur se combine à celle d'une carte jouable. */
+:is(body, #carte-moderne) .is-lien-actif:has(> .rpg-face-moderne) > .rpg-face-moderne { box-shadow: inset 0 0 20cqw rgb(242 201 76 / .75); }
+@media (hover: hover) and (pointer: fine) {
+  :is(body, #carte-moderne) :is(.card-row, .moba__slots) .rpg-card:hover:not(.is-selected, .is-active):has(> .rpg-face-moderne) { scale: 1.04; }
+  :is(body, #carte-moderne) :is(.card-row, .moba__slots) .rpg-card:hover:not(.is-playable, .is-special-ambush:where(:not(:disabled)), .is-a-portee, .is-ascension-candidate, .is-moba-drop > *, :focus-visible, .is-ciblable, .is-target, .is-sacrifice, .is-sacrifice-target, .is-spell-target, .is-coup-rapide-cible, .is-declared-attacker, .is-attacking, .is-blocking, .is-blocker-assigned, .is-blocker-target-hover, .is-selected, .is-active, .is-targeting, .is-blocker-selected, .is-ascension-chosen, .is-retour-deck, .is-retour-deck-source, .is-touch-drop-target, .is-touch-drop-target > *):has(> .rpg-face-moderne) { box-shadow: 0 12px 24px rgb(0 0 0 / .6), 0 0 9px 2px rgb(255 255 255 / .75), 0 0 24px 6px rgb(255 255 255 / .4); }
+}
+/* La respiration d'une mythique jouable passe par la lumière, sans anneau. */
+:is(body, #carte-moderne) :is(.rpg-card, .rpg-hand__card, .rpg-mulligan__card, .moba__card, .moba__slot):is(.is-mythique-jouable.is-playable, .is-special-ambush):has(> .rpg-face-moderne) { animation-name: rpg-carte-respire; }
+@keyframes rpg-carte-respire {
+  from { filter: brightness(1.02); }
+  to { filter: brightness(1.18) saturate(1.15); }
+}

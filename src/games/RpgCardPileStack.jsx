@@ -18,7 +18,7 @@ export default function RpgCardPileStack({ topCard = null, drawToken = null, onH
             onMouseLeave={onLeaveHoverCard}
           >
             <img src={cardArt(topCard)} alt="" />
-            <RpgCadreCarte carte={carteDuDessus} />
+            <RpgCadreCarte carte={carteDuDessus} afficherActivation={false} />
           </span>
         : <span key={drawToken ?? 'deck-top'} className="rpg-card-pile__card rpg-card-pile__card--top rpg-card-pile__card--back" />}
     </span>
