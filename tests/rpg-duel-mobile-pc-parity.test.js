@@ -118,3 +118,12 @@ test('la vie est une barre fine et seule ; portrait et or suivent les piles à g
   // Barre fine, cible large : le doigt vise l'adversaire autour du trait.
   assert.match(regle('> .rpg-wizard-plate > .rpg-wizard-plate__cible-adverse::after'), /inset: -8px -16px -5px/);
 });
+
+test('une structure ou un site seul prend la taille des créatures, sans plafond', () => {
+  assert.match(paysage, /:has\(> \.rpg-sites-lateraux\[data-seule\]\) \{\s*--pay-reserve: var\(--pay-posee\);/);
+  assert.match(paysage, /\[data-seule="structure"\] \{\s*grid-template-rows: calc\(var\(--pay-posee\) \* 1\.25\)/);
+  assert.match(paysage, /\[data-seule="site"\] \{\s*grid-template-rows: minmax\(0, calc\(var\(--pay-carte\) \* 1\.25\)\) calc\(var\(--pay-posee\) \* 1\.25\)/);
+  assert.match(paysage, /\.rpg-sites-lateraux__slot > :is\(\.rpg-sites-lateraux__empty, \.rpg-card--site\) \{[^}]*max-width: none/);
+  // Un :has() dans un :has() annule toute la règle, sans erreur visible.
+  assert.doesNotMatch(paysage, /:has\((?:[^()]|\((?!has))*:has\(/);
+});
