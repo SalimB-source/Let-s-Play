@@ -154,6 +154,7 @@ import './rpg-interface-moderne.css';
 import RpgConqueteCarte from './RpgConqueteCarte.jsx';
 import RpgTourEtages from './RpgTourEtages.jsx';
 import './rpg-conquete-profil-moderne.css';
+import './rpg-apercu-lecture.css';
 import { rpgProchainRevenuOr } from './rpgRevenuOr.js';
 import { CompteurCarte, PlaqueVie } from './RpgVieCompteurs.jsx';
 import useRpgMythicImpact from './useRpgMythicImpact.js';
@@ -3999,7 +4000,7 @@ function useLumiereCartes(actif = true) {
   }, [actif]);
 }
 
-export function HoverCardPreview({ carte, style = null, variante = '', cible = null, controls = null, panelRef = null, armes = [], furieDeclenchee = false, statsFurie = null, entite = null, effetsEpuises = [], surface = null, interactif = false, onPointerEnter = null, onPointerLeave = null, prisonniere = null, lienActif = false, faceSeulement = false }) {
+export function HoverCardPreview({ carte, style = null, variante = '', cible = null, controls = null, panelRef = null, armes = [], furieDeclenchee = false, statsFurie = null, entite = null, effetsEpuises = [], surface = null, interactif = false, onPointerEnter = null, onPointerLeave = null, prisonniere = null, lienActif = false, faceSeulement = false, complement = null }) {
   // Aperçu statique : aucun suivi du curseur ni boucle de mesure 3D.
   if (!carte) return null;
   carte = rpgCarteEvolution(carte, entite);
@@ -4189,6 +4190,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
           Statistiques : {signeStat(modifCarte.atk)} ⚔ <span>·</span> {signeStat(modifCarte.def)} 🛡
         </p>
       )}
+      {complement}
     </>
   );
   // L'Abordage se lit dans les détails : la créature captive est montrée en
@@ -4316,9 +4318,11 @@ function ApercuCarteAppuiLong({ carte, armes = [], furieDeclenchee = false, stat
     }
   }, [carte?.id]);
   if (!carte) return null;
+  // Les notes se lisent à la suite de la règle, dans la même colonne.
+  const notes = notesMoba.length > 0 && <aside className="moba__rule-note" aria-label="Adaptations MOBA"><strong>Règles MOBA — remplacent le texte imprimé si différent</strong>{notesMoba.map((note) => note.startsWith('Effet activé :') ? <RpgActivationNote key={note} note={note} /> : <p key={note}>{note}</p>)}</aside>;
   return (
     <div
-      className="rpg-card-peek"
+      className="rpg-card-peek rpg-card-peek--lecture"
       data-apercu-cote={coteOppose || undefined}
       role="dialog"
       aria-modal="true"
@@ -4327,8 +4331,7 @@ function ApercuCarteAppuiLong({ carte, armes = [], furieDeclenchee = false, stat
     >
       <div className="rpg-card-peek__backdrop" aria-hidden="true" />
       <div className="rpg-card-peek__panel">
-        <HoverCardPreview carte={carte} armes={armes} furieDeclenchee={furieDeclenchee} statsFurie={statsFurie} entite={entite} effetsEpuises={effetsEpuises} variante="appui-long" />
-        {notesMoba.length > 0 && <aside className="moba__rule-note" aria-label="Adaptations MOBA"><strong>Règles MOBA — remplacent le texte imprimé si différent</strong>{notesMoba.map((note) => note.startsWith('Effet activé :') ? <RpgActivationNote key={note} note={note} /> : <p key={note}>{note}</p>)}</aside>}
+        <HoverCardPreview carte={carte} armes={armes} furieDeclenchee={furieDeclenchee} statsFurie={statsFurie} entite={entite} effetsEpuises={effetsEpuises} variante="appui-long" complement={notes} />
       </div>
       <button type="button" ref={boutonFermerRef} className="rpg-btn rpg-btn--ghost rpg-card-peek__close" onClick={onFermer}>
         Fermer l’aperçu

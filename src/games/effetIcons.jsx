@@ -28,6 +28,7 @@ import {
   effetsDetailles,
   effetsEpuisesPourEntite,
   effetsFurieInactifs,
+  estEffetPonctuel,
   pastillesPourCarte,
   iconePourLigne,
 } from './effetIcons.js';
@@ -400,6 +401,7 @@ export function IconesCarte({ carte, entite = null, className = '', effetsEpuise
   carte = rpgCarteEvolution(carte, entite);
   // La pierre Défenseur suit l'état en jeu, comme la silhouette de la carte.
   const pastilles = pastillesPourCarte(carte)
+    .filter((pastille) => !estEffetPonctuel(pastille.cle))
     .filter((pastille) => pastille.cle !== 'defenseur' || !entite || estDefenseur(entite));
   const ajouter = (cle, label, valeur = null, details = {}) => {
     if (!cle || pastilles.some((pastille) => pastille.cle === cle)) return;
