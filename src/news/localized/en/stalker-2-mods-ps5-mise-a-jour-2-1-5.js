@@ -16,7 +16,7 @@ const fields = {
     "takeText": "Since 21 December 2026, update 2.1.5 for S.T.A.L.K.E.R. 2: Heart of Chornobyl lets players install official mods on PS5 through a browser built into the main menu. Mod space grows to 20 GB on every console, trophies are disabled while a mod is active and some mods may conflict. Zone Kit evolves in early 2027.",
     "cover": "STALKER 2 · MODS PS5",
     "imageAlt": "Official visual from the S.T.A.L.K.E.R. 2 mods on PS5 announcement, published on the PlayStation Blog.",
-    "credit": "Visual taken from GSC Game World’s official announcement on the PlayStation Blog. The video shown in the post was made by a community member: it is not embedded as an official video.",
+    "credit": "Visual taken from GSC Game World’s official announcement on the PlayStation Blog. The embedded video, published by the official PlayStation channel, is a montage made by a community member.",
     "imageCredit": "OFFICIAL VISUAL · GSC GAME WORLD",
     "source": "Official source: GSC GAME WORLD, Mykyta Horodyvskyi, “S.T.A.L.K.E.R. 2 mods arrive on PS5, ready to install today”, PlayStation Blog, published 21 December 2026; how it works, reserved space, named mods and Zone Kit schedule checked on 22 December.",
     "sourceName": "GSC GAME WORLD",

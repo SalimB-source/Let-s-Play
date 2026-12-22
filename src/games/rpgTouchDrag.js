@@ -1,8 +1,9 @@
 /** Touch/pen adapter. Native HTML drag remains responsible for mouse input.
  * Horizontal gestures scroll the hand; vertical gestures lift a card.
+ * With `libre`, the hand does not scroll and any direction lifts the card.
  * A tap never starts a drag, and cancellation never commits a move.
  */
-export function startRpgTouchDrag(event, { source, targetAt, onStart, onHover, onDrop, onEnd }) {
+export function startRpgTouchDrag(event, { source, targetAt, onStart, onHover, onDrop, onEnd, libre = false }) {
   if (!['touch', 'pen'].includes(event.pointerType) || event.isPrimary === false || event.button > 0) return null;
   const doc = source.ownerDocument;
   const win = doc.defaultView;
@@ -38,7 +39,7 @@ export function startRpgTouchDrag(event, { source, targetAt, onStart, onHover, o
       const dx = Math.abs(e.clientX - x);
       const dy = Math.abs(e.clientY - y);
       if (Math.max(dx, dy) < 10) return;
-      if (dx > dy) { cleanup(); return; }
+      if (!libre && dx > dy) { cleanup(); return; }
       active = true;
       const rect = source.getBoundingClientRect();
       ghost = doc.createElement('div');

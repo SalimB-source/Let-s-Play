@@ -36,7 +36,8 @@ test('alerte rouge locale : portrait, jauge et voie, sans secousse et sans clign
         assert.equal(masque.overflow, 'hidden', `${width} : la pulsation reste écrêtée`);
         assert.deepEqual(masque.inset, ['0px', '0px', '0px', '0px'], 'aucun débordement du calque rouge');
         assert.ok(masque.shadow.split(/,(?![^()]*\))/).every(ombre => ombre.includes('inset')), 'halos uniquement intérieurs');
-        assert.ok(masque.width <= masque.clientWidth && masque.height <= masque.clientHeight);
+        // clientWidth/clientHeight sont arrondis à l'entier : une jauge de 326,47 px annonce 326.
+        assert.ok(masque.width <= masque.clientWidth + 0.5 && masque.height <= masque.clientHeight + 0.5);
         assert.ok(['none', 'normal'].includes(masque.ancienContenu), 'aucun calque sur la plaque extérieure');
       }
       for (const [systemeReduit, jeuReduit] of [[false, false], [true, false], [false, true]]) {

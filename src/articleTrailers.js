@@ -120,28 +120,46 @@ export function trailerWatchUrl(id, playlistId) {
 
 export const articleTrailers = {
   // ---- Édition du 22 décembre 2026 -----------------------------------------
-  // Aucun des quatre sujets n'a de vidéo officielle vérifiée sur une chaîne
-  // YouTube officielle à la date de publication : la vidéo du billet GSC est
-  // une vitrine réalisée par la communauté, la chaîne du lien de l'épisode
-  // Xbox et celle du teaser de God Valley n'ont pas pu être contrôlées, et
-  // Microsoft publie un billet écrit. L'absence est dite, sans lecteur inventé.
+  // Trois vidéos publiées par des chaînes officielles, contrôlées le
+  // 22.12.2026 : PlayStation (vitrine des mods intégrée par GSC Game World),
+  // XBOX (épisode de l'Official Xbox Podcast) et la chaîne officielle ONE PIECE
+  // (teaser de God Valley). Microsoft publie un billet écrit sans vidéo :
+  // l'absence est dite, sans lecteur inventé.
   "stalker-2-mods-ps5-mise-a-jour-2-1-5": {
     label: "S.T.A.L.K.E.R. 2 · MODS PS5",
-    meta: "GSC GAME WORLD · PLAYSTATION BLOG",
-    pending: "GSC Game World a annoncé les mods sur PS5 le 21 décembre sur le PlayStation Blog. La vidéo présentée dans le billet est une vitrine réalisée par la communauté, pas une bande-annonce officielle : aucun lecteur n’est intégré.",
-    credit: "Visuel officiel de l’annonce du PlayStation Blog. Aucun lecteur vidéo n’est intégré faute de vidéo officielle vérifiée.",
+    meta: "PLAYSTATION · GSC GAME WORLD",
+    credit: "Vidéo publiée par la chaîne officielle PlayStation et intégrée par GSC Game World à son annonce du 21 décembre 2026. Montage réalisé par Mozi, membre de la communauté : pas des images de notre rédaction.",
+    items: [{
+      id: "VRMTEPDWgBE", kind: "presentation",
+      title: "S.T.A.L.K.E.R. 2: Heart of Chornobyl - PS5 Mods Community Spotlight | PS5 Games",
+      channel: "PlayStation",
+      note: "Vitrine des mods disponibles sur PS5, publiée par PlayStation et intégrée au billet de GSC Game World. Le montage est signé par un membre de la communauté, Mozi.",
+      verified: "22.12.2026",
+    }],
   },
   "xbox-bilan-2026-experience-console-21-decembre": {
     label: "XBOX · BILAN CONSOLE 2026",
-    meta: "XBOX WIRE · OFFICIAL XBOX PODCAST",
-    pending: "Xbox Wire a publié l’épisode de l’Official Xbox Podcast le 21 décembre. La chaîne qui héberge la vidéo liée n’a pas pu être vérifiée : aucun lecteur n’est intégré, l’épisode se regarde depuis Xbox Wire.",
-    credit: "Visuel officiel de Xbox Wire. Aucun lecteur vidéo n’est intégré ici.",
+    meta: "XBOX · OFFICIAL XBOX PODCAST",
+    credit: "Épisode de l’Official Xbox Podcast publié par la chaîne officielle Xbox et lié par Xbox Wire le 21 décembre 2026. En anglais.",
+    items: [{
+      id: "UeJmKV8v2Lw", kind: "presentation",
+      title: "2026 XBOX Console Experience Wrap Up | Official XBOX Podcast",
+      channel: "XBOX",
+      note: "Épisode d’environ quinze minutes : Josh Stein et Jason Beaumont reviennent sur les fonctions de l’interface Xbox livrées en 2026. Aucune nouvelle fonction n’y est annoncée.",
+      verified: "22.12.2026",
+    }],
   },
   "cinema/one-piece-film-god-valley-6-aout-2027": {
     label: "ONE PIECE · GOD VALLEY",
-    meta: "TOEI · ANNONCE DU 21 DÉCEMBRE",
-    pending: "Toei et le site officiel du film ont publié le teaser de God Valley les 20 et 21 décembre. La chaîne YouTube qui l’héberge n’a pas pu être vérifiée : aucun lecteur n’est intégré, le teaser se regarde sur le site officiel.",
-    credit: "Visuel officiel de l’annonce de Toei. ©Eiichiro Oda/2027 « One Piece » Production Committee. Aucun lecteur vidéo n’est intégré.",
+    meta: "TOEI ANIMATION · ANNONCE DU 21 DÉCEMBRE",
+    credit: "Teaser officiel publié par la chaîne officielle ONE PIECE et intégré au site du film et à l’annonce de Toei. ©Eiichiro Oda/2027 « One Piece » Production Committee. En japonais.",
+    items: [{
+      id: "cywJXkBtHMY", kind: "teaser",
+      title: "【FILM GOD VALLEY】特報 Teaser Trailer／2027年8月6日（金）公開",
+      channel: "ONE PIECE公式YouTubeチャンネル",
+      note: "Teaser officiel dévoilé à la Jump Festa 2027 : Roger, Garp et Rocks apparaissent en rafale, puis des croquis d’Eiichiro Oda. Il annonce la sortie japonaise du 6 août 2027.",
+      verified: "22.12.2026",
+    }],
   },
   "tech/windows-11-insider-build-28120-braille-21-decembre": {
     label: "WINDOWS 11 · BUILD 28120",
