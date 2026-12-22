@@ -1,5 +1,5 @@
-// Une créature adverse arrive directement : ni « Répondre », ni « Laisser
-// passer », en duel comme en Conquête. Les armes, elles, demandent toujours.
+// Une créature, une arme ou un Site adverse arrive directement : ni « Répondre », ni « Laisser
+// passer », en duel comme en Conquête.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
@@ -92,22 +92,23 @@ test('Conquête : le Garde du voile en jeu contre la créature tout seul', async
   });
 });
 
-test('Conquête : une arme adverse demande toujours une réponse', async () => {
+test('Conquête : l’arme adverse s’attache sans rien demander', async () => {
   await contexte(async (ctx) => {
     const { duel } = await tourAdverseConquete(ctx, [CREATURE, 'takouba-des-pistes']);
     // Premier tour : la créature entre, puis l'arme cherche son porteur.
-    for (let pas = 0; pas < 10 && !duel.mobaSortEnAttente; pas += 1) await pause(400);
-    assert.equal(duel.mobaSortEnAttente?.carteId, 'takouba-des-pistes');
-    assert.equal([...ctx.demandes].length, 1);
-    assert.match([...ctx.demandes][0], /Takouba/);
-    assert.ok(ctx.bouton('Laisser passer'));
+    const porteur = () => duel.sorcier.creatures.find((e) => e.arme?.carteId === 'takouba-des-pistes');
+    for (let pas = 0; pas < 10 && !porteur(); pas += 1) await pause(400);
+    assert.ok(porteur(), 'la créature porte l’arme');
+    assert.equal(duel.mobaSortEnAttente ?? null, null);
+    assert.deepEqual([...ctx.demandes], []);
+    assert.equal(ctx.bouton('attacher l’arme'), undefined);
   });
 });
 
-test('duel : les créatures adverses arrivent sans demande et le tour continue', async () => {
+test('duel : créatures, armes et Sites adverses arrivent sans demande et le tour continue', async () => {
   await contexte(async ({ server, root, racine, demandes, cliquer }) => {
     const { default: RpgDuelPage } = await server.ssrLoadModule('/src/games/RpgDuelPage.jsx');
-    const { RPG_CREATURE_CARDS, cardById } = await server.ssrLoadModule('/src/games/rpgCards.js');
+    const { cardById } = await server.ssrLoadModule('/src/games/rpgCards.js');
     const { lancerDuelDepuisMenu, passerMulligan } = await server.ssrLoadModule('/scripts/rpg-duel-start.js');
     await act(async () => root.render(React.createElement(RpgDuelPage, { rng: () => 0.999 })));
     await lancerDuelDepuisMenu(racine, (b) => cliquer(b, 'le menu mène au duel'));
@@ -126,8 +127,7 @@ test('duel : les créatures adverses arrivent sans demande et le tour continue',
     }
     const journal = [...racine.querySelectorAll('.rpg-log__line')].map((ligne) => ligne.textContent).join(' | ').slice(-500);
     assert.ok(arrivees.size >= 3, `plusieurs créatures adverses sont arrivées (${[...arrivees]} ; ${journal})`);
-    const noms = RPG_CREATURE_CARDS.map((carte) => carte.name);
-    assert.deepEqual([...demandes].filter((texte) => noms.some((nom) => texte.includes(nom))), []);
+    assert.deepEqual([...demandes], []);
   });
 });
 

@@ -9973,14 +9973,14 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // confirmation quand aucune carte de réponse n'est jouable. Le hook reste
   // avant les retours des menus ; la fonction réelle est fournie par la table.
   const resolutionAttaqueAutoRef = useRef(null);
-  // L'arrivée d'une créature adverse s'enchaîne sans demande, avant même que
+  // L'arrivée d'une carte adverse s'enchaîne sans demande, avant même que
   // l'écran ne se repeigne. Relue à chaque rendu : une partie reprise ou un vol
   // interrompu ne laisse jamais une annonce sans suite.
-  const arriveeCreatureAdverseRef = useRef(null);
-  useLayoutEffect(() => { arriveeCreatureAdverseRef.current?.(); });
+  const arriveeAdverseRef = useRef(null);
+  useLayoutEffect(() => { arriveeAdverseRef.current?.(); });
   const minuterieAttaqueAutoRef = useRef(null);
   resolutionAttaqueAutoRef.current = null;
-  arriveeCreatureAdverseRef.current = null;
+  arriveeAdverseRef.current = null;
   useEffect(() => {
     const choix = resolutionAttaqueAutoRef.current;
     const minuterie = minuterieAttaqueAutoRef.current;
@@ -10309,10 +10309,10 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const nbDeckAdverse = duel.sorcier.deckCount ?? duel.sorcier.deck.length;
   const nbDeckJoueur = duel.joueur.deckCount ?? duel.joueur.deck.length;
   // Fenêtre de réponse : pendant une attaque, ou quand le sorcier vient d'annoncer une carte.
-  // Une créature adverse arrive directement : son annonce ne demande jamais au
-  // joueur de répondre ou de laisser passer. Sorts, armes et Sites, oui.
+  // Une créature, une arme ou un Site adverse arrive directement : son annonce
+  // ne demande jamais de répondre ou de laisser passer. Un sort, oui.
   const annonceVisible = Boolean(duel.annonce && !vainqueur && !sacrificeFx);
-  const annonceSansReponse = Boolean(!modePvp && duel.annonce && ['creature', 'hero'].includes(cardById(duel.annonce.carteId)?.kind));
+  const annonceSansReponse = Boolean(!modePvp && duel.annonce && cardById(duel.annonce.carteId)?.kind !== 'magie');
   const fenetreSort = annonceVisible && !annonceSansReponse;
   const fenetreEffetCreature = Boolean(duel.effetCreatureEnAttente?.cote === 'sorcier' && !vainqueur && !sacrificeFx);
   const repondreAnnonceDesactive = Boolean(tutorielActif && etapeTutoriel?.on === 'annonce-passee');
@@ -14536,12 +14536,12 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     if (!demarrerVolAdverse(carteAnnoncee?.id, resoudre, sacrifices ?? [])) resoudre();
   };
 
-  // Aucune demande pour une créature : un contre déjà posé sur la table (Garde
-  // du voile, Drake des marées, Kraken) se déclenche seul, sinon elle arrive.
+  // Aucune demande : un contre déjà posé sur la table (Garde du voile, Drake
+  // des marées, Kraken) se déclenche seul, sinon la carte arrive.
   if (annonceSansReponse && annonceVisible && ecran === 'partie' && !flashCarte && !impactOrbe.actif
     && !carteEnVol && !duel.arriveeEnAttente
     && (!tutorielActif || !etapeTutoriel || etapeTutoriel.on === 'annonce-passee')) {
-    arriveeCreatureAdverseRef.current = () => {
+    arriveeAdverseRef.current = () => {
       if (!duel.annonce || actionVolRef.current || sacrificeEnCoursRef.current) return;
       const contre = tutorielActif ? null : choisirSourceContreIA(duel, 'joueur');
       if (contre) activerEffetReponseAnnonce(contre.id);

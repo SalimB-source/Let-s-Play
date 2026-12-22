@@ -9965,13 +9965,13 @@ node --test tests/rpg-vignette-arme.test.js tests/rpg-arme-derriere-ui.test.js t
 npm run build
 ```
 
-## Le Sablier : les créatures adverses arrivent sans demande
+## Le Sablier : les cartes adverses arrivent sans demande
 
-Quand le sorcier joue une créature, le jeu ne s'arrête plus sur « Répondre » ou
-« Laisser passer » : elle entre directement, en duel comme en Conquête, avec
-son vol et son cercle de sacrifice. Un contre déjà posé (Garde du voile, Drake
-des marées, Kraken) se déclenche seul. Les armes, les Sites et les effets de
-créature gardent leur demande.
+Quand le sorcier joue une créature, une arme ou un Site, le jeu ne s'arrête plus
+sur « Répondre » ou « Laisser passer » : la carte entre directement, en duel
+comme en Conquête. Un contre déjà posé (Garde du voile, Drake des marées,
+Kraken) se déclenche seul. Seuls les effets de créature gardent leur demande,
+quand le joueur a de quoi y répondre.
 
 ```bash
 npm run check:rpg-creature-sans-demande

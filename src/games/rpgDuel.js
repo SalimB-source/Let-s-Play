@@ -10110,7 +10110,7 @@ export function rpgJouerArme(duel, cote, carteId, cibleId = null, options = {}) 
     duel.mobaSortEnAttente = { cote, carteId, cibleId, cibleCote: cote, cibleNom: cible?.name ?? 'Chien de sable', armeMoba: true,
       ...(!cible ? { placementArmeVivante: { ...options.mobaPlacementArme } } : {}) };
     duel.fenetreReponse = true;
-    duel.log.push(`${carte.name} est annoncée ${cible ? `sur ${cible.name}` : 'avec un nouveau Chien de sable'} : réponse ou passage avant l'attachement.`);
+    duel.log.push(`${carte.name} est annoncée ${cible ? `sur ${cible.name}` : 'avec un nouveau Chien de sable'}.`);
     return { ok: true, sortEnAttente: true };
   }
   if (!dejaPayee && cote === 'joueur' && !duel.annonce && !duel.pvp) {
