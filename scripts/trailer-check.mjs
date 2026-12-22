@@ -309,6 +309,10 @@ const OFFICIAL_CHANNELS = new Set([
   //   The Deep (v_J1i9PC65k, 18.12.2026). « Netflix » était déjà admise.
   'Wuthering Waves',
   'Redbeet Interactive',
+  // 22.12.2026 : chaîne officielle Xbox (épisode de l'Official Xbox Podcast lié
+  // par Xbox Wire) et chaîne officielle ONE PIECE de Toei Animation (teaser de
+  // God Valley intégré au site officiel du film et à la page de Toei).
+  'XBOX', 'ONE PIECE公式YouTubeチャンネル',
 ]);
 
 /* -------------------------------------------- 1. Les données des vidéos */

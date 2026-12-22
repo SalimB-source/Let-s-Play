@@ -16,7 +16,7 @@ const fields = {
     "takeText": "Xbox published on 21 December 2026 an Official Xbox Podcast episode reviewing the console interface in 2026: groups on Home, custom boot animations, longer Gamertags, per-game Quick Resume, cloud play during downloads, Mythic Achievements and badges. No new feature or date is announced for 2027.",
     "cover": "XBOX · 2026 CONSOLE RECAP",
     "imageAlt": "Official visual of the Official Xbox Podcast episode dedicated to the 2026 console interface recap.",
-    "credit": "Visual taken from the official Xbox Wire page of 21 December 2026. The episode is available on Xbox Wire; no video player is embedded here.",
+    "credit": "Visual taken from the official Xbox Wire page of 21 December 2026. The episode, published by the official Xbox channel, is embedded in the video block.",
     "imageCredit": "OFFICIAL VISUAL · XBOX",
     "source": "Official source: XBOX WIRE, “2026 XBOX Console Experience Wrap Up | Official XBOX Podcast”, published 21 December 2026; features cited, speakers and outlook checked on 22 December.",
     "sourceName": "XBOX WIRE",

@@ -43,14 +43,27 @@ test('édition du 22 décembre : actualités sourcées, illustrées et indexées
     assert.ok(read('public/sitemap.xml').includes(`/news/${key}</loc>`), `${key}: sitemap route`);
   }
 
-  // Aucune des quatre actus n'a de vidéo publiée sur une chaîne officielle
-  // vérifiée le 22.12.2026 : l'absence est dite, sans identifiant inventé.
-  for (const key of Object.keys(dec22.dailyStories)) {
+  // Trois actus ont une vidéo publiée par une chaîne officielle (PlayStation,
+  // XBOX, ONE PIECE), contrôlée le 22.12.2026. Le billet Windows Insider n'en
+  // a pas : l'absence est dite, sans identifiant inventé.
+  const withVideo = [
+    'stalker-2-mods-ps5-mise-a-jour-2-1-5',
+    'xbox-bilan-2026-experience-console-21-decembre',
+    'cinema/one-piece-film-god-valley-6-aout-2027',
+  ];
+  for (const key of withVideo) {
     const entry = getArticleTrailerEntry(key);
-    assert.ok(entry, `${key}: entrée du bloc média`);
-    assert.ok(entry.pending && entry.pending.length > 40, `${key}: absence de vidéo explicitée`);
-    assert.equal(entry.items, undefined, `${key}: pas de vidéo inventée`);
+    assert.ok(entry?.items?.length, `${key}: vidéos officielles`);
+    assert.equal(entry.pending, undefined, `${key}: pas de mention d'absence`);
+    for (const item of entry.items) {
+      assert.match(item.id, /^[A-Za-z0-9_-]{11}$/, `${key}: identifiant YouTube`);
+      assert.ok(item.title && item.channel && item.note?.length > 40, `${key}: traçabilité`);
+      assert.equal(item.verified, '22.12.2026', `${key}: date de contrôle`);
+    }
   }
+  const windows = getArticleTrailerEntry('tech/windows-11-insider-build-28120-braille-21-decembre');
+  assert.ok(windows?.pending && windows.pending.length > 40, 'Windows : absence de vidéo explicitée');
+  assert.equal(windows.items, undefined, 'Windows : pas de vidéo inventée');
 });
 
 test('édition du 22 décembre : les pages courantes pointent vers les nouvelles routes', () => {

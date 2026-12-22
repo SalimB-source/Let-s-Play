@@ -16,7 +16,7 @@ const fields = {
     "takeText": "منذ 21 ديسمبر 2026، يتيح التحديث 2.1.5 للعبة S.T.A.L.K.E.R. 2: Heart of Chornobyl تثبيت التعديلات الرسمية على PS5 عبر متصفح مدمج في القائمة الرئيسية. وترتفع مساحة التعديلات إلى 20 غيغابايت على كل جهاز، وتُعطَّل الجوائز عند تفعيل أي تعديل، وقد تتعارض بعض التعديلات. ويتطور Zone Kit في أوائل 2027.",
     "cover": "STALKER 2 · تعديلات PS5",
     "imageAlt": "مرئي رسمي من إعلان تعديلات S.T.A.L.K.E.R. 2 على PS5، منشور على مدونة PlayStation.",
-    "credit": "مرئي مأخوذ من الإعلان الرسمي لـGSC Game World على مدونة PlayStation. الفيديو المعروض في المنشور من إعداد أحد أفراد المجتمع، ولا يُدمج هنا كفيديو رسمي.",
+    "credit": "مرئي مأخوذ من الإعلان الرسمي لـGSC Game World على مدونة PlayStation. الفيديو المدمج، المنشور على قناة PlayStation الرسمية، مونتاج من إعداد أحد أفراد المجتمع.",
     "imageCredit": "مرئي رسمي · GSC GAME WORLD",
     "source": "المصدر الرسمي: GSC GAME WORLD، Mykyta Horodyvskyi، «S.T.A.L.K.E.R. 2 mods arrive on PS5, ready to install today»، مدونة PlayStation، نُشر في 21 ديسمبر 2026؛ طريقة العمل والمساحة المحجوزة والتعديلات المذكورة وجدول Zone Kit رُوجعت في 22 ديسمبر.",
     "sourceName": "GSC GAME WORLD",

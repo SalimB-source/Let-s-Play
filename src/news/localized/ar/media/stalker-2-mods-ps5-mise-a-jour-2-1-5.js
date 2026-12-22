@@ -2,8 +2,12 @@
 export default {
   "stalker-2-mods-ps5-mise-a-jour-2-1-5": {
     "label": "S.T.A.L.K.E.R. 2 · تعديلات PS5",
-    "meta": "GSC GAME WORLD · مدونة PLAYSTATION",
-    "pending": "أعلنت GSC Game World عن التعديلات على PS5 في 21 ديسمبر عبر مدونة PlayStation. والفيديو المعروض في المنشور عرض من إعداد المجتمع وليس مقطورة رسمية: لا يوجد مشغل مضمّن.",
-    "credit": "مرئي رسمي من إعلان مدونة PlayStation. لا يوجد مشغل فيديو مضمّن لعدم توفر فيديو رسمي موثّق."
+    "meta": "PLAYSTATION · GSC GAME WORLD",
+    "items": [
+      {
+        "note": "عرض للتعديلات المتاحة على PS5، نشرته PlayStation وأدمجته GSC Game World في منشورها. والمونتاج من إعداد أحد أفراد المجتمع، Mozi."
+      }
+    ],
+    "credit": "فيديو منشور على قناة PlayStation الرسمية وأدمجته GSC Game World في إعلانها بتاريخ 21 ديسمبر 2026. مونتاج من إعداد Mozi، أحد أفراد المجتمع، وليس لقطات من فريقنا."
   }
 };

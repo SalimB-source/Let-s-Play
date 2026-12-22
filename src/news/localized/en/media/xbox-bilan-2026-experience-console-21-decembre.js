@@ -2,8 +2,12 @@
 export default {
   "xbox-bilan-2026-experience-console-21-decembre": {
     "label": "XBOX · 2026 CONSOLE RECAP",
-    "meta": "XBOX WIRE · OFFICIAL XBOX PODCAST",
-    "pending": "Xbox Wire published the Official Xbox Podcast episode on 21 December. We could not verify the hosting channel of the linked video, so no player is embedded; the episode can be watched from Xbox Wire.",
-    "credit": "Official Xbox Wire visual. No video player is embedded here."
+    "meta": "XBOX · OFFICIAL XBOX PODCAST",
+    "items": [
+      {
+        "note": "An episode of about fifteen minutes: Josh Stein and Jason Beaumont look back at the Xbox interface features shipped in 2026. No new feature is announced."
+      }
+    ],
+    "credit": "Official Xbox Podcast episode published by the official Xbox channel and linked by Xbox Wire on 21 December 2026. In English."
   }
 };
