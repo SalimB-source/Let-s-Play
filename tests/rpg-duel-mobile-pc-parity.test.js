@@ -43,8 +43,7 @@ test('les bandes et les cartes se partagent toute la hauteur, la main n’en pre
   assert.match(paysage, /--pay-bande: calc\(\(var\(--pay-hauteur\) - var\(--pay-tete\) - var\(--pay-mediane\) - var\(--pay-pied\)\) \/ 2\)/);
   assert.match(paysage, /--rpg-touch-hand: 0px;/);
   assert.match(paysage, /--pay-carte: min\(\s*calc\(\(var\(--pay-bande\) - var\(--pay-rangs\)\) \/ 2\.5\)/);
-  assert.match(regle('> .card-row[data-lignes="true"]'), /--essai-colonne: var\(--pay-posee\)/);
-  assert.match(paysage, /--pay-posee: var\(--pay-carte\);/);
+  assert.match(regle('> .card-row[data-lignes="true"]'), /--essai-colonne: var\(--pay-carte\)/);
 });
 
 test('les réserves de chaque camp occupent la bande de leur camp', () => {
