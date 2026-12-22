@@ -55,14 +55,16 @@ test('les réserves de chaque camp occupent la bande de leur camp', () => {
 });
 
 test('un bandeau par joueur encadre le champ, au-dessus et en dessous', () => {
-  assert.match(regle('> .rpg-wizard-plate'), /top: var\(--pay-marge-haut\);\s*right: var\(--pay-champ-droite\);\s*bottom: auto;\s*left: var\(--pay-champ-gauche\)/);
+  assert.match(regle('> .rpg-wizard-plate'), /top: var\(--pay-marge-haut\);\s*right: auto;\s*bottom: auto;\s*left: var\(--pay-bandeau-gauche\)/);
   assert.match(regle('> .rpg-wizard-plate--joueur'), /top: auto;\s*bottom: var\(--pay-marge-bas\)/);
+  // Le cimetière et le deck restent dans la colonne de la main.
+  assert.match(regle('> .rpg-wizard-plate > .rpg-zones-mobile'), /left: calc\(var\(--pay-gauche\) - var\(--pay-bandeau-gauche\)\)/);
   assert.match(paysage, /--pay-tete: calc\(var\(--pay-marge-haut\) \+ var\(--pay-bandeau\) \+ 4px\)/);
   assert.match(paysage, /--pay-pied: calc\(var\(--pay-marge-bas\) \+ var\(--pay-bandeau\) \+ 4px\)/);
 });
 
 test('la main tient à gauche du champ, trois cartes par rangée', () => {
-  assert.match(regle('> .rpg-hand-dock'), /inset: calc\(var\(--pay-haut\) \+ 32px\) auto var\(--pay-bas\) var\(--pay-gauche\)/);
+  assert.match(regle('> .rpg-hand-dock'), /inset: calc\(var\(--pay-haut\) \+ 48px\) auto calc\(var\(--pay-bas\) \+ 48px\) var\(--pay-gauche\)/);
   assert.match(regle('> .rpg-hand-dock'), /width: var\(--pay-identite\)/);
   assert.match(paysage, /--pay-main-colonnes: 3;/);
   assert.match(paysage, /:nth-child\(10 of \.rpg-hand__card, \.rpg-hand__pile\)\) \{ --pay-main-colonnes: 4; \}/);
@@ -102,4 +104,8 @@ test('la réserve visée s’éclaire et la phase se lit en un mot', () => {
 test('le menu d’une créature s’ouvre sous sa carte, sans couvrir l’adversaire', () => {
   assert.match(paysage, /--menu-sous-carte: 1/);
   assert.match(page, /sousCarte \? r\.bottom \+ 3 : auDessus/);
+});
+
+test('l’Ascension et le journal restent masqués en paysage', () => {
+  assert.match(paysage, /\.rpg-ascension-zone, \.rpg-ascension-placement\),[^{]*\.rpg-console-log \{\s*display: none;/);
 });
