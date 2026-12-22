@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useArticleListingsReady } from '../news/localized/useLocalizedArticle';
@@ -9,7 +9,9 @@ import LanguageSwitcher from './LanguageSwitcher';
 import { useAuth } from '../auth/AuthContext';
 import { estRouteConnexionSablier } from '../games/rpgConnexionRoute';
 import { PAGE_JEUX_ACTIVEE } from '../featureFlags';
-import SEO from './SEO';
+// Titres et descriptions de toutes les pages : hors du premier chargement, car
+// le HTML servi porte déjà les bonnes balises (scripts/prerender-seo.mjs).
+const SEO = lazy(() => import('./SEO'));
 // L'index de recherche (actus, tests, dossiers, sorties, quizz) pèse à lui
 // seul plus lourd que la barre : il n'est chargé qu'au premier geste de
 // recherche — focus du champ, ouverture de la palette (⌘K, « / »), page
@@ -454,7 +456,7 @@ export default function Layout({ children }) {
   if (isDesktopApp || routeSablier) {
     return (
       <>
-        <SEO />
+        <Suspense fallback={null}><SEO /></Suspense>
         <main>{children}</main>
       </>
     );
@@ -470,7 +472,7 @@ export default function Layout({ children }) {
 
   return (
     <AlbumPlaylistProvider>
-      <SEO />
+      <Suspense fallback={null}><SEO /></Suspense>
       <ArticleReadingTools />
       {/* Quelques rappels néon sur le fond — décoratifs, derrière le contenu */}
       <NeonBackdrop />
