@@ -43,13 +43,18 @@
     --rpg-avatar-height: var(--pay-bandeau);
     --pay-marge-haut: max(4px, env(safe-area-inset-top, 0px));
     --pay-marge-bas: max(4px, env(safe-area-inset-bottom, 0px));
+    /* Le cimetière et le deck : ils grandissent avec l'écran, sans jamais
+       prendre la hauteur des trois rangées de la main. */
+    --pay-pile: clamp(44px, 14.2vh, 84px);
+    --pay-pile-carte: calc((var(--pay-pile) - 17px) * .8);
+    --pay-piles-largeur: calc(2 * var(--pay-pile-carte) + 29px);
     /* La main : trois cartes par rangée, à gauche. Trois rangées tiennent
        toujours en hauteur ; au-delà de neuf cartes, les rangées s'allongent
        et les cartes s'y recouvrent un peu. */
     --pay-main-colonnes: 3;
     --rpg-main-largeur: min(
       calc((var(--pay-identite) - 12px) / 3),
-      calc((var(--pay-hauteur) - var(--pay-haut) - var(--pay-bas) - 112px) / 3.75));
+      calc((var(--pay-hauteur) - var(--pay-haut) - var(--pay-bas) - 2 * var(--pay-pile) - 16px) / 3.75));
     --rpg-hand-card-mobile: var(--rpg-main-largeur);
     --rpg-touch-hand: 0px;
     --pay-tete: calc(var(--pay-marge-haut) + var(--pay-bandeau) + 4px);
@@ -218,14 +223,16 @@
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .rpg-sites-lateraux__empty > small { display: none; }
 
   /* ── Les identités : un bandeau au-dessus du champ, un en dessous ─────── */
+  /* L'or à gauche, le portrait au milieu, la vie à droite. Les deux côtés
+     sont égaux : le portrait reste centré sur le champ. */
   /* Tout le bandeau adverse se touche pour viser l'adversaire. */
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate {
     top: var(--pay-marge-haut);
     right: auto;
     bottom: auto;
     left: var(--pay-bandeau-gauche);
-    display: flex;
-    flex-flow: row nowrap;
+    display: grid;
+    grid-template: 100% / minmax(0, 1fr) var(--pay-bandeau) minmax(0, 1fr);
     align-items: center;
     gap: 5px;
     width: var(--pay-bandeau-largeur);
@@ -242,12 +249,12 @@
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate > :is(.rpg-wizard-plate__avatar, .rpg-gold-counter, .rpg-wizard-plate__pv.rpg-jauge-vie) {
     position: relative;
     inset: auto;
-    flex: none;
+    grid-row: 1;
     margin: 0;
     transform: none;
   }
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate > .rpg-wizard-plate__avatar {
-    order: 0;
+    grid-column: 2;
     width: var(--pay-bandeau);
     height: var(--pay-bandeau);
   }
@@ -262,13 +269,14 @@
     translate: none;
   }
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate > .rpg-wizard-plate__pv.rpg-jauge-vie {
-    order: 1;
-    flex: 1 1 0;
+    grid-column: 3;
+    width: 100%;
     min-width: 0;
     --rpg-vie-bar-width: 100%;
   }
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate > .rpg-gold-counter {
-    order: 2;
+    grid-column: 1;
+    justify-self: end;
     display: flex;
     flex-flow: row nowrap;
     align-items: center;
@@ -289,8 +297,15 @@
     top: calc(var(--pay-haut) - var(--pay-marge-haut));
     bottom: auto;
     left: calc(var(--pay-gauche) - var(--pay-bandeau-gauche));
-    width: 80px;
+    width: var(--pay-piles-largeur);
   }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate > .rpg-zones-mobile .rpg-zones-mobile__zone {
+    height: var(--pay-pile);
+    padding: 3px 3px 12px;
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate > .rpg-zones-mobile .rpg-card-pile__stack { width: var(--pay-pile-carte); }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate > .rpg-zones-mobile .rpg-zones-mobile__zone > b { bottom: 12px; font-size: clamp(10px, 2.8vh, 14px); }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate > .rpg-zones-mobile .rpg-zones-mobile__zone > small { bottom: 1px; font-size: 9px; }
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-wizard-plate--joueur > .rpg-zones-mobile {
     top: auto;
     bottom: calc(var(--pay-bas) - var(--pay-marge-bas));
@@ -321,7 +336,7 @@
     top: -14px;
     right: auto;
     bottom: auto;
-    left: calc(var(--pay-gauche) + var(--pay-identite) / 2 + 42px);
+    left: calc(var(--pay-gauche) + (var(--pay-piles-largeur) + var(--pay-identite)) / 2 + 8px);
     transform: translateX(-50%);
   }
 
@@ -329,7 +344,7 @@
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-hand-dock {
     position: absolute;
     grid-area: auto;
-    inset: calc(var(--pay-haut) + 48px) auto calc(var(--pay-bas) + 48px) var(--pay-gauche);
+    inset: calc(var(--pay-haut) + var(--pay-pile) + 4px) auto calc(var(--pay-bas) + var(--pay-pile) + 4px) var(--pay-gauche);
     width: var(--pay-identite);
     height: auto;
     min-height: 0;

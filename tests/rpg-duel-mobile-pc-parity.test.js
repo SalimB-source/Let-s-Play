@@ -64,7 +64,7 @@ test('un bandeau par joueur encadre le champ, au-dessus et en dessous', () => {
 });
 
 test('la main tient à gauche du champ, trois cartes par rangée', () => {
-  assert.match(regle('> .rpg-hand-dock'), /inset: calc\(var\(--pay-haut\) \+ 48px\) auto calc\(var\(--pay-bas\) \+ 48px\) var\(--pay-gauche\)/);
+  assert.match(regle('> .rpg-hand-dock'), /inset: calc\(var\(--pay-haut\) \+ var\(--pay-pile\) \+ 4px\) auto calc\(var\(--pay-bas\) \+ var\(--pay-pile\) \+ 4px\) var\(--pay-gauche\)/);
   assert.match(regle('> .rpg-hand-dock'), /width: var\(--pay-identite\)/);
   assert.match(paysage, /--pay-main-colonnes: 3;/);
   assert.match(paysage, /:nth-child\(10 of \.rpg-hand__card, \.rpg-hand__pile\)\) \{ --pay-main-colonnes: 4; \}/);
@@ -108,4 +108,11 @@ test('le menu d’une créature s’ouvre sous sa carte, sans couvrir l’advers
 
 test('l’Ascension et le journal restent masqués en paysage', () => {
   assert.match(paysage, /\.rpg-ascension-zone, \.rpg-ascension-placement\),[^{]*\.rpg-console-log \{\s*display: none;/);
+});
+
+test('dans le bandeau : l’or à gauche, le portrait au milieu, la vie à droite', () => {
+  assert.match(regle('> .rpg-wizard-plate'), /grid-template: 100% \/ minmax\(0, 1fr\) var\(--pay-bandeau\) minmax\(0, 1fr\)/);
+  assert.match(regle('> .rpg-wizard-plate > .rpg-gold-counter'), /grid-column: 1;/);
+  assert.match(regle('> .rpg-wizard-plate > .rpg-wizard-plate__avatar'), /grid-column: 2;/);
+  assert.match(regle('> .rpg-wizard-plate > .rpg-wizard-plate__pv.rpg-jauge-vie'), /grid-column: 3;/);
 });
