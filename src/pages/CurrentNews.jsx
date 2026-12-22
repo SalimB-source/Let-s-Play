@@ -1016,21 +1016,6 @@ const stories = {
     credit: 'Visuel : image promotionnelle officielle Marvel Studios fournie à la rédaction.',
     sentiment: 'mixed'
   },
-  'cinema/stranger-things-saison-5': {
-    date: '18.09.2026', category: 'NETFLIX · SÉRIES', image: 'cinema-stranger-things.jpg', imageAlt: 'Stranger Things saison 5 — affiche teaser Netflix, Hawkins dans la brume du Monde à l’Envers', cover: 'STRANGER THINGS 5',
-    title: 'STRANGER THINGS 5', accent: 'DATE ET TRAILER.', dek: 'Netflix a dévoilé la date de sortie et le premier trailer de la saison finale de Stranger Things : huit épisodes attendus pour mars 2027, pour refermer Hawkins et le Monde à l’Envers.',
-    lead: 'C’est officiel : la dernière saison de Stranger Things arrive en mars 2027. Netflix a lâché la date et un premier trailer qui replonge Hawkins sous la menace de Vecna, onze ans après le début du phénomène.',
-    intro: 'La saison 4 s’achevait sur un portail grand ouvert et une ville au bord du gouffre. La saison 5 promet d’y répondre : le groupe d’amis d’origine, désormais adulte, face à la fin de l’histoire.',
-    h2: 'LE DERNIER PORTAIL', p1: 'Le trailer montre l’essentiel : Hawkins quadrillé, Vecna en toile de fond, et le noyau dur — Eleven, Mike, Will, Dustin, Lucas, Max, Joyce, Hopper — réuni pour une dernière campagne. Les frères Duffer ont prévenu : la saison se déroulera surtout à Hawkins, resserrée sur huit épisodes, avec un saut dans le temps assumé depuis la saison 4.',
-    quote: 'Onze ans que Hawkins sert de porte d’entrée au Monde à l’Envers : la boucle devait se refermer là.', quoteBy: 'L’ANALYSE LET’S PLAY',
-    h2b: 'UN ADIEU CALIBRÉ COMME UN ÉVÉNEMENT', p2: 'Netflix traite la fin comme un lancement mondial : teaser relayé partout, compte à rebours en ligne, et une diffusion prévue en une fois pour mars 2027 — le contraire du découpage en volumes testé ailleurs. La plateforme sait ce que vaut la série : l’un de ses plus gros pics d’audience historiques, saison après saison.',
-    p3: 'Derrière l’événement, un héritage : Stranger Things a installé Netflix comme maison de production majeure, ressuscité les eighties pop de Spielberg et de King, et lancé une génération d’acteurs. Un spin-off est déjà en développement chez les Duffer, dans un autre coin du même univers — sans le casting actuel.',
-    p4: 'D’ici mars 2027, les quatre saisons restent en ligne pour les retardataires. Le trailer, lui, tourne déjà en boucle : assez pour mesurer une dernière fois ce que la série a fait de mieux — des gamins à vélo devenus le dernier rempart d’une petite ville de l’Indiana.',
-    take: 'À RETENIR', takeText: 'La saison finale de Stranger Things arrive en mars 2027 sur Netflix : huit épisodes, un premier trailer déjà en ligne, et Vecna en menace ultime sur Hawkins.',
-    source: 'D’après l’annonce Netflix du 18.09.2026 et la fiche de référence de la série, consultées le 26.09.2026.', sourceUrl: 'https://en.wikipedia.org/wiki/Stranger_Things_season_5', sourceDetail: 'Consulter la fiche de référence',
-    credit: 'Visuel : affiche teaser officielle Netflix fournie à la rédaction.',
-    sentiment: 'positive'
-  },
   'cinema/joker-folie-a-deux': {
     date: '15.09.2026', category: 'WARNER BROS · BILAN', image: 'cinema-joker.jpg', imageAlt: 'Joker: Folie à Deux — Joaquin Phoenix et Lady Gaga, affiche officielle Warner Bros', cover: 'JOKER 2',
     title: 'JOKER 2 DIVISE', accent: 'ET FAIT ENCORE DÉBAT.', dek: 'Conspué à Venise, boudé en salle, depuis réévalué : Joker: Folie à Deux reste le blockbuster le plus discuté de sa génération. Bilan d’un malentendu, deux ans après sa sortie.',
@@ -1050,25 +1035,6 @@ const stories = {
     credit: 'Visuel : photogramme officiel Warner Bros. fourni à la rédaction.',
     sentiment: 'mixed'
   },
-  'cinema/house-of-dragon-saison-3': {
-    date: '12.09.2026', category: 'HBO · SÉRIES', image: 'cinema-hotd.jpg', imageAlt: 'House of the Dragon — Rhaenyra Targaryen, affiche officielle HBO « Fire and Blood »', cover: 'HOUSE OF THE DRAGON',
-    title: 'HOUSE OF THE DRAGON', accent: 'EN TOURNAGE.', dek: 'La troisième saison de House of the Dragon entre en tournage. HBO promet une guerre civile plus intense, de nouveaux dragons et le cœur de la Danse : la bataille qui fera basculer Westeros.',
-    lead: 'Les caméras tournent : House of the Dragon lance sa saison 3, celle que les lecteurs de Fire & Blood attendent comme le point de non-retour de la Danse des Dragons. HBO annonce plus de fronts, plus de dragons, et moins de compromis.',
-    intro: 'La saison 2 s’était achevée sur une guerre déclarée mais encore contenue. La troisième devra la montrer : fils mourants, trahisons de cour, et le ciel de Westeros saturé d’ailes.',
-    h2: 'LA DANSE ENTRE DANS SA PHASE BRUTALE', p1: 'HBO annonce une escalade totale entre les deux camps, avec de nouveaux dragons et cavaliers annoncés. Matt Smith, Emma D’Arcy et Olivia Cooke rempilent, sous la houlette du showrunner Ryan Condal.',
-    spoiler: {
-      title: 'Spoiler livre & saison 3 — batailles à venir',
-      content: 'Au programme de cette saison 3 : l’escalade totale entre le conseil noir de Rhaenyra et celui d’Aegon II, la bataille de la Gorgelette — l’un des chapitres les plus meurtriers du livre — et l’entrée en scène de nouveaux dragons et cavaliers, dont les bâtards de Dragonstone.'
-    },
-    quote: 'Une guerre civile avec dix-sept dragons n’a rien d’une bataille : c’est un incendie qui choisit ses camps.', quoteBy: 'L’ANALYSE LET’S PLAY',
-    h2b: 'NOUVEAUX DRAGONS, NOUVEAUX CAMPS', p2: 'HBO le promet : le bestiaire s’élargit encore. Silverwing, Vermithor et les montures réclamées par les deux camps devront exister à l’écran, avec ce que cela suppose de volume d’effets. La production reprend ses bases — plateaux britanniques et extérieurs européens — avec de nouveaux réalisateurs annoncés pour donner à chaque front sa texture.',
-    p3: 'La série mère reste l’un des piliers d’abonnement de HBO : chaque saison a tenu ses audiences malgré la comparaison permanente avec Game of Thrones. L’enjeu de la saison 3 est narratif autant qu’industriel : prouver que la Danse peut monter en intensité sans se perdre en manœuvres de couloir.',
-    p4: 'Le retour n’est pas attendu avant 2027. D’ici là, l’univers continue de s’étendre : le spin-off A Knight of the Seven Kingdoms, plus intime et sans dragons, arrive en éclaireur. De quoi patienter avant que le ciel de Port-Réal ne s’embrase pour de bon.',
-    take: 'À RETENIR', takeText: 'La saison 3 de House of the Dragon est en tournage : bataille de la Gorgelette, nouveaux dragons et guerre civile totale, pour un retour attendu en 2027 sur HBO.',
-    source: 'D’après les annonces HBO du 12.09.2026 et la fiche de référence de la série, consultées le 26.09.2026.', sourceUrl: 'https://en.wikipedia.org/wiki/House_of_the_Dragon_season_3', sourceDetail: 'Consulter la fiche de référence',
-    credit: 'Visuel : image promotionnelle officielle HBO fournie à la rédaction.',
-    sentiment: 'positive'
-  },
   'cinema/blade-reboot': {
     date: '10.09.2026', category: 'MARVEL STUDIOS · COULISSES', image: 'cinema-blade.jpg', imageAlt: 'Blade — affiche officielle du film de 1998 avec Wesley Snipes, franchise reprise par Marvel Studios', cover: 'BLADE',
     title: 'BLADE', accent: 'RETROUVE UN RÉALISATEUR.', dek: 'Après des années de départs et de scénarios jetés, le Blade de Marvel Studios aurait enfin un nouveau réalisateur. Mahershala Ali reste attaché au rôle, et un tournage est envisagé pour 2027.',
@@ -1083,21 +1049,6 @@ const stories = {
     source: 'D’après les informations de production relayées le 10.09.2026 et la fiche de référence du film, consultées le 26.09.2026.', sourceUrl: 'https://en.wikipedia.org/wiki/Blade_(upcoming_film)', sourceDetail: 'Consulter la fiche de référence',
     credit: 'Visuel : image promotionnelle officielle Marvel Studios fournie à la rédaction.',
     sentiment: 'mixed'
-  },
-  'cinema/arcane-saison-2': {
-    date: '08.09.2026', category: 'NETFLIX · RIOT GAMES', image: 'cinema-arcane.jpg', imageAlt: 'Arcane saison 2 — Jinx et Vi, affiche officielle Netflix / Riot Games', cover: 'ARCANE S2',
-    title: 'ARCANE S2', accent: 'DERNIÈRE LIGNE DROITE.', dek: 'À quelques semaines de sa sortie, la saison 2 d’Arcane dévoile ses nouvelles affiches — et confirme qu’elle conclura l’histoire de Vi et Jinx. Piltover et Zaun n’ont jamais été aussi près de la rupture.',
-    lead: 'Les affiches sont là, et elles donnent le ton : la saison 2 d’Arcane arrive dans quelques semaines sur Netflix, et ce sera la dernière pour le duo de sœurs qui a fait la réputation de la série. Riot et Fortiche préfèrent conclure plutôt qu’étirer.',
-    intro: 'La saison 1 s’était terminée sur un coup de feu tiré vers le Conseil. La reprise montrera ce que cette balle coûte aux deux villes jumelles — et à celles qui la reçoivent de plein fouet.',
-    h2: 'LES AFFICHES D’UN ADIEU', p1: 'Les nouveaux key arts mettent chacun face à son choix : Vi entre deux mondes, Jinx au bord du rire, Caitlyn en commandante, Silco et Vander en fantômes du passé. Riot Games et Netflix accompagnent ces visuels d’une confirmation attendue : cette saison 2 achèvera l’arc Piltover-Zaun, avec une sortie calée dans quelques semaines et une diffusion mondiale simultanée.',
-    quote: 'Arcane a prouvé qu’une adaptation de jeu vidéo pouvait viser l’or plutôt que le minimum syndical.', quoteBy: 'L’ANALYSE LET’S PLAY',
-    h2b: 'UNE FIN, PAS UN TERME', p2: 'Conclure cette histoire n’enterre pas l’univers : Riot développe déjà d’autres séries situées à Runeterra, avec de nouvelles régions et de nouveaux protagonistes, dans le même partenariat avec Fortiche. Les showrunners Christian Linke et Alex Yee restent aux commandes de la franchise animée ; la saison 2 servira de pont entre ce chapitre clos et les suivants.',
-    p3: 'Ce qui ne changera pas : la fabrication. Le mélange 2D/3D de Fortiche, ses décors peints, son animation au cadre près — des années de travail par saison, et une reconnaissance critique rare pour une adaptation de jeu vidéo, Emmy Awards à l’appui.',
-    p4: 'Rendez-vous dans quelques semaines sur Netflix, avec la saison 1 toujours en ligne pour se remettre à niveau. D’ici là, les affiches font leur travail : rappeler que la plus belle série d’animation du moment s’apprête à tirer sa révérence — et que Zaun n’a pas fini de briller dans le noir.',
-    take: 'À RETENIR', takeText: 'La saison 2 d’Arcane sort dans quelques semaines sur Netflix et conclura l’histoire de Vi et Jinx ; d’autres séries Runeterra sont déjà en développement chez Riot.',
-    source: 'D’après les annonces Riot Games / Netflix du 08.09.2026 et la fiche de référence de la série, consultées le 26.09.2026.', sourceUrl: 'https://en.wikipedia.org/wiki/Arcane_season_2', sourceDetail: 'Consulter la fiche de référence',
-    credit: 'Visuel : affiches officielles Netflix / Riot Games fournies à la rédaction.',
-    sentiment: 'positive'
   },
   'ea-sports-fc-27-carriere-dynamique': {
     date: '22.09.2026', category: 'EA SPORTS FC 27 · MODE CARRIÈRE', image: 'ea-sports-fc-27-carriere-pitch-notes.jpg', imageAlt: 'EA Sports FC 27 — fiche joueur du mode Carrière avec sa note globale et sa valeur marchande xTV calculée avec TransferRoom (visuel officiel EA Sports FC)', cover: 'EA SPORTS FC 27',

@@ -1726,14 +1726,6 @@ export const articleTrailers = {
     ],
     credit: 'Vidéos officielles : Marvel Entertainment, sur YouTube.',
   },
-  'cinema/stranger-things-saison-5': {
-    label: 'STRANGER THINGS', meta: 'NETFLIX · SAISON FINALE',
-    items: [
-      { id: 'PssKpzB0Ah0', kind: 'trailer', title: 'Stranger Things 5 | Official Trailer | Netflix', channel: 'Netflix', verified: '28.09.2026' },
-      { id: 'iKZyYdwS3Wg', kind: 'teaser', title: 'Stranger Things 5 | Official Teaser | Netflix', channel: 'Netflix', verified: '28.09.2026' },
-    ],
-    credit: 'Vidéos officielles : Netflix, sur YouTube.',
-  },
   'cinema/joker-folie-a-deux': {
     label: 'FOLIE À DEUX', meta: 'WARNER BROS · TODD PHILLIPS',
     items: [
@@ -1742,24 +1734,9 @@ export const articleTrailers = {
     ],
     credit: 'Vidéos officielles : Warner Bros. Pictures, sur YouTube.',
   },
-  'cinema/house-of-dragon-saison-3': {
-    label: 'HOUSE OF THE DRAGON', meta: 'HBO MAX · SAISON 3',
-    items: [
-      { id: 'i6w7O1kwuBk', kind: 'teaser', title: 'House of the Dragon Season 3 | Official Teaser | HBO Max', channel: 'HBO Max', verified: '28.09.2026' },
-    ],
-    credit: 'Vidéo officielle : HBO Max, sur YouTube.',
-  },
   'cinema/blade-reboot': {
     label: 'BLADE', meta: 'MARVEL STUDIOS · MAHERSHALA ALI',
     pending: 'Aucune bande-annonce officielle : Marvel Studios n’a encore rien publié pour le Blade de Mahershala Ali, toujours sans réalisateur confirmé ni date de sortie. Les « trailers » en circulation sont des montages de fans, y compris ceux présentés comme officiels — ils ne sont pas relayés ici.',
-  },
-  'cinema/arcane-saison-2': {
-    label: 'ARCANE', meta: 'NETFLIX · RIOT GAMES',
-    items: [
-      { id: 'ysqiEC6bLUI', kind: 'trailer', title: 'Arcane: Season 2 | Official Trailer | Netflix', channel: 'Netflix', verified: '28.09.2026' },
-      { id: 'AEbfiLaOdJA', kind: 'teaser', title: 'Arcane: Season 2 | Official Teaser | Netflix', channel: 'Netflix', verified: '28.09.2026' },
-    ],
-    credit: 'Vidéos officielles : Netflix, sur YouTube — animation Fortiche pour Riot Games.',
   },
 
   // ---- Fournée du 03-04.10.2026 -------------------------------------------

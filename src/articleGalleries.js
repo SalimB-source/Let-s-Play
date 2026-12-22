@@ -430,15 +430,6 @@ export const articleGalleries = {
     ],
     credit: 'Visuels : Marvel Studios / Comic-Con International.',
   },
-  'cinema/stranger-things-saison-5': {
-    label: 'STRANGER THINGS', meta: 'NETFLIX · SAISON FINALE',
-    items: [
-      { src: 'screenshots/cinema-stranger-things/01.jpg', alt: 'Stranger Things saison 5 — Eleven dans le Monde à l’Envers', caption: '01 / Eleven dans le Monde à l’Envers — saison 5' },
-      { src: 'screenshots/cinema-stranger-things/02.jpg', alt: 'Stranger Things saison 5 — le groupe réuni à Hawkins', caption: '02 / Le noyau dur, réuni une dernière fois' },
-      { src: 'screenshots/cinema-stranger-things/03.jpg', alt: 'Stranger Things saison 5 — Hawkins sous la menace', caption: '03 / Le dernier portail' },
-    ],
-    credit: 'Photogrammes : Stranger Things (Netflix).',
-  },
   'cinema/joker-folie-a-deux': {
     label: 'FOLIE À DEUX', meta: 'WARNER BROS · MUSICAL',
     items: [
@@ -448,15 +439,6 @@ export const articleGalleries = {
     ],
     credit: 'Photogrammes : Joker: Folie à Deux (Warner Bros.).',
   },
-  'cinema/house-of-dragon-saison-3': {
-    label: 'HOUSE OF THE DRAGON', meta: 'HBO · LA DANSE DES DRAGONS',
-    items: [
-      { src: 'screenshots/cinema-house-of-dragon/01.jpg', alt: 'House of the Dragon — Aemond Targaryen sur Vhagar', caption: '01 / Aemond et Vhagar' },
-      { src: 'screenshots/cinema-house-of-dragon/02.jpg', alt: 'House of the Dragon — Rhaenyra découvre les restes de Lucerys', caption: '02 / La guerre déjà écrite' },
-      { src: 'screenshots/cinema-house-of-dragon/03.jpg', alt: 'House of the Dragon — Rhaenyra et Syrax', caption: '03 / Rhaenyra et Syrax' },
-    ],
-    credit: 'Photogrammes : House of the Dragon (HBO).',
-  },
   'cinema/blade-reboot': {
     label: 'BLADE (1998)', meta: 'NEW LINE CINEMA · LA FILIATION',
     items: [
@@ -465,15 +447,6 @@ export const articleGalleries = {
       { src: 'screenshots/cinema-blade/03.jpg', alt: 'Blade 1998 — Blade affronte les vampires', caption: '03 / Le film qui a financé Marvel' },
     ],
     credit: 'Photogrammes : Blade (New Line Cinema, 1998).',
-  },
-  'cinema/arcane-saison-2': {
-    label: 'ARCANE', meta: 'NETFLIX · RIOT GAMES · FORTICHE',
-    items: [
-      { src: 'screenshots/cinema-arcane/01.jpg', alt: 'Arcane saison 2 — Jinx face à Vi', caption: '01 / Jinx contre Vi' },
-      { src: 'screenshots/cinema-arcane/02.jpg', alt: 'Arcane saison 2 — portrait rapproché des deux sœurs', caption: '02 / Les sœurs au cœur de la série' },
-      { src: 'screenshots/cinema-arcane/03.jpg', alt: 'Arcane saison 2 — Jinx dans Zaun', caption: '03 / Zaun n’a pas fini de briller' },
-    ],
-    credit: 'Photogrammes : Arcane (Netflix / Riot Games, animation Fortiche).',
   },
 
   // ---- Pages articles dédiées --------------------------------------------
