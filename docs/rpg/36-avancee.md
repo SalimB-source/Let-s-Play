@@ -91,21 +91,28 @@ tombée : la mort d'un envahisseur ne fait pas naître un envahisseur.
 ## Les sorts de masse ont une zone
 
 Un sort qui disait « toutes les créatures adverses » ne balaie plus la table :
-il couvre **une zone**, que le lanceur désigne avant de payer. Quatre formes
+il couvre **une zone**, que le lanceur désigne avant de payer. Trois formes
 (`rpgZones.js`) :
 
 | Forme | Cases | Cartes |
 |---|---|---|
-| `rangee3` — trois cases consécutives d'une ligne | 3 | Tempête de sable, Archère viking du givre |
-| `rangee` — une ligne d'un camp | 4 | Brume du fjord, Ressac de la lune noire |
-| `colonne` — la même colonne chez les deux | 4 | Vent rouge, Hurlement du blizzard, Brisure de verre, Le Grand Hiver, Tempête de foudre et de givre, Géant des banquises, Léviathan… |
+| `rangee` — une ligne d'un camp, au choix | 4 | Tempête de sable, Brume du fjord, Vent rouge, Hurlement du blizzard, Brisure de verre, Le Grand Hiver, Tempête de foudre et de givre, Ressac de la lune noire, Géant des banquises, Dragon du brasier, Archère viking du givre, Haldor, Hibou archer des ramures, Chevalier serpent des salines, Le cavalier du bûcher |
+| `deux-rangees` — tout le camp adverse | 8 | Léviathan, Polyphème le Cyclope, Le cavalier du ressac gelé |
 | `carre` — deux colonnes × deux lignes d'un camp | 4 | Nuage de cendres, Verglas, Neige noire, Embuscade, Celui qui juge, Tour des Ténèbres, Braisier du Souk… |
 
 La table des cartes vit dans `rpgZoneCartes.js` (`RPG_ZONE_CARTES`) ; une carte
 absente garde son effet global. Une zone est un **objet sérialisable** —
-`{ forme: 'rangee', camp, ligne }`, `{ forme: 'colonne', colonne }`,
+`{ forme: 'rangee', camp, ligne }`, `{ forme: 'deux-rangees', camp }`,
 `{ forme: 'carre', camp, colonne }` — donc elle traverse le PvP
 (`intention.zone`), l'IA et les sauvegardes sans rien réinventer.
+
+Plus aucune carte ne vise une colonne ni trois cases : le joueur désigne une
+rangée, avant ou arrière. Les deux rangées sont réservées à trois grandes
+arrivées, chères et jouées une seule fois ; un effet qui se recharge n'en
+touche qu'une. Un effet hostile ne vise que le camp adverse, un soin que le
+sien, et un effet qui touche aussi les alliées l'un ou l'autre
+(`campDeZoneImpose`). En Conquête, chaque camp n'a qu'une rangée : l'effet la
+couvre entière.
 
 Trois règles de résolution, et une de présentation :
 
@@ -115,7 +122,7 @@ Trois règles de résolution, et une de présentation :
 - **Sans zone désignée, le moteur prend la plus rentable** : celle qui touche
   le plus de PV adverses, en comptant ce qu'elle coûte à nos propres créatures
   (`meilleureZone`). C'est la voie de l'IA, des réponses automatiques et des
-  arrivées de créature — deux parties identiques jouent la même zone.
+  arrivées jouées sans choix — deux parties identiques jouent la même zone.
 - **Une zone d'une autre forme est refusée** (`raison: 'zone'`) : la carte
   impose sa forme, le mana reste entier.
 - **À l'écran, les cases de la zone s'allument en bleu, en relief**

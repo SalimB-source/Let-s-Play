@@ -35,7 +35,7 @@ for (const camp of ['joueur', 'sorcier']) for (const carteId of ['tempete-de-sab
     assert.ok(ancre);
     await act(async () => ancre.click());
     const cases = [...document.querySelectorAll('[data-zone-atteinte="true"]')];
-    assert.equal(cases.length, carteId === 'tempete-de-sable' ? 3 : 4);
+    assert.equal(cases.length, 4);
     const panneau = document.querySelector('.rpg-hand-dock > .rpg-zone-sort'); assert.ok(panneau, 'confirmation ancrée au dock de la main');
     assert.equal(panneau.nextElementSibling?.classList.contains('rpg-hand'), true);
 
@@ -50,11 +50,11 @@ for (const camp of ['joueur', 'sorcier']) for (const carteId of ['tempete-de-sab
     const bouton = panneau.querySelector('.rpg-zone-sort__valider'); assert.ok(bouton);
     await act(async () => bouton.click());
     const intention = intentions.find(i => i.type === 'jouer-carte'); assert.ok(intention);
-    assert.equal(intention.zone.forme, carteId === 'tempete-de-sable' ? 'rangee3' : 'colonne');
-    if (carteId === 'tempete-de-sable') assert.ok(['joueur', 'sorcier'].includes(intention.zone.camp));
+    assert.equal(intention.zone.forme, 'rangee');
+    assert.ok(['joueur', 'sorcier'].includes(intention.zone.camp));
     assert.ok(!d[camp].main.includes(carteId));
     const vagues = [...document.querySelectorAll('[data-sort-zone-fx]')];
-    assert.equal(vagues.length, carteId === 'tempete-de-sable' ? 1 : 2);
+    assert.equal(vagues.length, 1);
     assert.ok(vagues.every(v => v.getAttribute('aria-hidden') === 'true'));
     assert.equal(vagues[0].querySelectorAll('.rpg-sort-zone-fx__particule').length, 12);
   } finally {

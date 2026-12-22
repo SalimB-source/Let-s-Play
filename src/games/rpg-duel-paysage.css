@@ -237,6 +237,32 @@
   }
 
   /* ── La main : sur le même axe que le champ ───────────────────────────── */
+  /* Le choix d'une rangée se confirme dans la colonne des actions : posé sur
+     la main, le bandeau couvrait la rangée du fond du joueur. */
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-hand-dock > .rpg-zone-sort {
+    /* Mesuré depuis la main, qui le porte. */
+    top: calc(var(--pay-haut) + 46px - var(--pay-hauteur) + var(--rpg-touch-hand));
+    right: calc(var(--pay-droite) - var(--pay-main-droite));
+    bottom: auto;
+    left: auto;
+    transform: none;
+    width: var(--pay-actions);
+    max-width: none;
+    gap: 6px;
+    padding: 7px;
+    text-align: center;
+  }
+
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .rpg-zone-sort :is(.rpg-zone-sort__titre, .rpg-zone-sort__libelle) {
+    flex: 1 0 100%;
+  }
+
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .rpg-zone-sort button {
+    flex: 1 1 auto;
+    min-height: 32px;
+    padding: 3px 5px;
+  }
+
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-hand-dock {
     position: absolute;
     grid-area: auto;

@@ -103,16 +103,16 @@ for (const mode of ['classique', 'moba']) for (const side of ['joueur', 'sorcier
   });
 }
 for(const side of ['joueur','sorcier']){
-  test(`Conquête/${side} : Tempête de sable atteint trois cases adverses, pas la voie seule ni la table`,()=>{
+  test(`Conquête/${side} : Tempête de sable atteint toute la rangée adverse, pas la nôtre`,()=>{
     const f=partieTransfert('moba',side,'faucon-du-zenith');solide(f.faible);solide(f.fort);solide(f.allie);
     deplacer(f,autre(side),f.fort,'right',1);
-    activer(f,'moba',side,{zone:{forme:'rangee3-moba',camp:autre(side),colonne:0}});
-    assert.equal(f.faible.pv,26);assert.equal(f.fort.pv,30);assert.equal(f.allie.pv,30);
+    activer(f,'moba',side,{zone:{forme:'rangee-moba',camp:autre(side)}});
+    assert.equal(f.faible.pv,26);assert.equal(f.fort.pv,26);assert.equal(f.allie.pv,30);
   });
-  test(`Conquête/${side} : la foudre frappe la colonne choisie, alliés compris`,()=>{
+  test(`Conquête/${side} : la foudre peut viser la rangée alliée, source comprise`,()=>{
     const f=partieTransfert('moba',side,'gardien-du-croissant-givre');for(const e of [f.source,f.allie,f.faible,f.fort])solide(e);
-    activer(f,'moba',side,{zone:{forme:'colonne-moba',colonne:0}});
-    assert.equal(f.source.pv,27);assert.equal(f.faible.pv,27);assert.equal(f.allie.pv,30);assert.equal(f.fort.pv,30);
+    activer(f,'moba',side,{zone:{forme:'rangee-moba',camp:side}});
+    assert.equal(f.source.pv,27);assert.equal(f.allie.pv,27);assert.equal(f.faible.pv,30);assert.equal(f.fort.pv,30);
   });
   test(`Conquête/${side} : Neige noire paie trois PV sur la voie et ne détruit/gèle que le carré choisi`,()=>{
     const f=partieTransfert('moba',side,'valkyrie-des-neuf-nuits');deplacer(f,autre(side),f.fort,'right',1);solide(f.fort);

@@ -25,14 +25,16 @@ function poser(d, side, carte, slot) {
 function scene(moba, side) {
   const d = partie(moba, side), adv = autre(side);
   const source = poser(d, side, ARCHERE, moba ? 0 : 4);
-  const cibles = [0, 1, 2, 3].map(i => poser(d, adv, 'chien-du-guet', i));
+  const cibles = [0, 1, 2].map(i => poser(d, adv, 'chien-du-guet', i));
+  // En Duel, la quatrième tient l'autre rangée ; Conquête n'en a qu'une par camp.
+  cibles.push(moba ? poser(d, adv, 'chien-du-guet', 3) : poser(d, adv, 'guetteur-corbeau', 4));
   for (const cible of cibles) Object.assign(cible, { pv: 8, pvMax: 8, def: 8, esquive: 0 });
   d.tour = side; d.joueur.main = []; d.sorcier.main = [];
   return { d, source, cibles, adv };
 }
 function salve(mode, d, side, source) {
-  const zone = mode === 'Conquête' ? rpgMobaChoixActivation(d, side, source.id).find(c => c.zone?.colonne === 0).zone
-    : { forme: 'rangee3', camp: autre(side), ligne: 'front', colonne: 0 };
+  const zone = mode === 'Conquête' ? rpgMobaChoixActivation(d, side, source.id)[0].zone
+    : { forme: 'rangee', camp: autre(side), ligne: 'front' };
   const res = mode === 'Conquête' ? rpgMobaActiverCapacite(d, side, source.id, { cibleId: null, zone })
     : mode === 'PvP' ? rpgPvpAppliquer(d, side, { type: 'activer', capacite: true, entiteId: source.id, zone })
       : rpgActiverCapacite(d, side, source.id, null, { zone });
@@ -43,7 +45,7 @@ function salve(mode, d, side, source) {
   }
 }
 
-for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', 'sorcier']) test(`${mode} ${side} : flèches de glace pour les trois victimes, y compris un mort et un gel raté`, () => {
+for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', 'sorcier']) test(`${mode} ${side} : flèches de glace pour chaque victime de la rangée, y compris un mort et un gel raté`, () => {
   const { d, source, cibles } = scene(mode === 'Conquête', side);
   cibles[0].pv = cibles[0].def = cibles[0].pvMax = 1;
   // Pas de gel : la pluie de flèches est l’impact de la Salve, pas le gel.
@@ -51,14 +53,15 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const side of ['joueur', '
   const seq = d.combatAnimationSeq ?? 0;
   salve(mode, d, side, source);
   const tirs = d.combatAnimations.filter(a => a.id > seq && a.type === 'projectile-combat');
-  assert.equal(tirs.length, 3, 'une seule pluie par créature dans la zone');
-  assert.deepEqual(tirs.map(a => a.variante), Array(3).fill('fleches-glace'));
-  assert.deepEqual(tirs.map(a => a.cible.entiteId), cibles.slice(0, 3).map(c => c.id));
+  const nbVictimes = mode === 'Conquête' ? 4 : 3;
+  assert.equal(tirs.length, nbVictimes, 'une seule pluie par créature dans la zone');
+  assert.deepEqual(tirs.map(a => a.variante), Array(nbVictimes).fill('fleches-glace'));
+  assert.deepEqual(tirs.map(a => a.cible.entiteId), cibles.slice(0, nbVictimes).map(c => c.id));
   assert.ok(tirs.every(a => a.source.entiteId === source.id && a.source.cote === side));
   assert.ok(!d[autre(side)].creatures.some(c => c.id === cibles[0].id));
   assert.deepEqual(JSON.parse(JSON.stringify(tirs)), tirs, 'signal transmissible en PvP');
   const nombre = d.combatAnimations.length;
-  const seconde = mode === 'Conquête' ? rpgMobaActiverCapacite(d, side, source.id, { cibleId: null, zone: { forme: 'rangee3-moba', colonne: 0 } }) : rpgActiverCapacite(d, side, source.id, null);
+  const seconde = mode === 'Conquête' ? rpgMobaActiverCapacite(d, side, source.id, { cibleId: null, zone: { forme: 'rangee-moba', camp: autre(side) } }) : rpgActiverCapacite(d, side, source.id, null);
   assert.equal(seconde.ok, false);
   assert.equal(d.combatAnimations.length, nombre, 'pas de nouvelle pluie après utilisation');
 });

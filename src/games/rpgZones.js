@@ -6,21 +6,18 @@ import { casesEmpreinte, largeurEntite } from './rpgEmpreinteBase.js';
  * une zone, et seules les créatures qui s'y tiennent sont atteintes — les
  * alliées comprises, c'est le prix d'un sort qui ne choisit pas ses victimes.
  *
- * Quatre formes, lues sur les deux lignes de chaque camp (front 0-3, fond 4-7) :
+ * Trois formes, lues sur les deux lignes de chaque camp (front 0-3, fond 4-7) :
  *
  * - `rangee` : une des **quatre rangées** de la table — front ou fond d'un camp
  *   —, quatre cases (voir `RPG_RANGEES`) ;
- * - `rangee3` : trois cases consécutives d’une rangée ;
- * - `colonne` : une des **quatre colonnes**, qui traverse les deux camps —
- *   quatre cases, deux chez chacun. C'est la forme des sorts symétriques (Le
- *   Grand Hiver, Tempête de foudre et de givre) ;
+ * - `deux-rangees` : le front **et** le fond d'un même camp, huit cases ;
  * - `carre` : **2 colonnes × 2 lignes** d'un même camp — quatre cases.
  *
  * Une zone se décrit par un objet sérialisable (PvP, IA, sauvegarde) :
  *
  * ```js
  * { forme: 'rangee', camp: 'joueur', ligne: 'front' }
- * { forme: 'colonne', colonne: 2 }
+ * { forme: 'deux-rangees', camp: 'sorcier' }
  * { forme: 'carre', camp: 'sorcier', colonne: 1 }   // colonnes 1 et 2
  * ```
  *
@@ -32,10 +29,10 @@ import { positionDe, RPG_RANGEES } from './rpgChamp.js';
 import { ligneDeCase, RPG_LIGNE_FOND, RPG_LIGNE_FRONT, RPG_LIGNES_CASES } from './rpgLignes.js';
 
 /** Les formes de zones, dans l’ordre de la fiche. */
-export const RPG_ZONES_FORMES = Object.freeze(['rangee', 'colonne', 'carre', 'rangee3']);
+export const RPG_ZONES_FORMES = Object.freeze(['rangee', 'deux-rangees', 'carre']);
 
 /** Nombre de cases couvertes par chaque forme (indicatif : la table décide). */
-export const RPG_ZONE_TAILLE = Object.freeze({ rangee: RPG_LIGNES_CASES, colonne: 4, carre: 4, rangee3: 3 });
+export const RPG_ZONE_TAILLE = Object.freeze({ rangee: RPG_LIGNES_CASES, 'deux-rangees': RPG_LIGNES_CASES * 2, carre: 4 });
 
 /** Les deux lignes d'un camp, dans l'ordre du plateau (front puis fond). */
 const LIGNES_CAMP = [RPG_LIGNE_FRONT, RPG_LIGNE_FOND];
@@ -60,13 +57,7 @@ export function zoneValide(zone) {
   if (zone.forme === 'rangee') {
     return (zone.camp === 'joueur' || zone.camp === 'sorcier') && LIGNES_CAMP.includes(zone.ligne);
   }
-  if (zone.forme === 'rangee3') {
-    return (zone.camp === 'joueur' || zone.camp === 'sorcier') && LIGNES_CAMP.includes(zone.ligne)
-      && Number.isInteger(zone.colonne) && zone.colonne >= 0 && zone.colonne <= RPG_LIGNES_CASES - 3;
-  }
-  if (zone.forme === 'colonne') {
-    return Number.isInteger(zone.colonne) && zone.colonne >= 0 && zone.colonne < RPG_LIGNES_CASES;
-  }
+  if (zone.forme === 'deux-rangees') return zone.camp === 'joueur' || zone.camp === 'sorcier';
   if (zone.forme === 'carre') {
     return (zone.camp === 'joueur' || zone.camp === 'sorcier')
       && Number.isInteger(zone.colonne) && zone.colonne >= 0 && zone.colonne < RPG_LIGNES_CASES;
@@ -78,13 +69,7 @@ export function zoneValide(zone) {
 export function casesDeZone(zone) {
   if (!zoneValide(zone)) return [];
   if (zone.forme === 'rangee') return casesLigne(zone.camp, zone.ligne);
-  if (zone.forme === 'rangee3') return casesLigne(zone.camp, zone.ligne).filter(c => c.colonne >= zone.colonne && c.colonne < zone.colonne + 3);
-  if (zone.forme === 'colonne') {
-    return ['joueur', 'sorcier'].flatMap((camp) => LIGNES_CAMP.map((ligne) => {
-      const base = ligne === RPG_LIGNE_FOND ? RPG_LIGNES_CASES : 0;
-      return { camp, ligne, colonne: zone.colonne, index: base + zone.colonne };
-    }));
-  }
+  if (zone.forme === 'deux-rangees') return LIGNES_CAMP.flatMap((ligne) => casesLigne(zone.camp, ligne));
   // carré : deux colonnes voisines, les deux lignes du camp. Une ancre sur la
   // dernière colonne recule d'une case : le carré tient toujours dans le camp.
   const gauche = Math.min(zone.colonne, RPG_LIGNES_CASES - 2);
@@ -101,8 +86,7 @@ export function libelleZone(zone) {
   if (!zoneValide(zone)) return 'aucune zone';
   const camp = zone.camp === 'joueur' ? 'votre camp' : 'du camp adverse';
   if (zone.forme === 'rangee') return `la rangée ${zone.ligne === RPG_LIGNE_FOND ? 'du fond' : 'du front'} ${zone.camp === 'joueur' ? 'de votre camp' : 'du camp adverse'}`;
-  if (zone.forme === 'rangee3') return `les cases ${zone.colonne + 1} à ${zone.colonne + 3} de la rangée ${zone.ligne === RPG_LIGNE_FOND ? 'du fond' : 'du front'} ${zone.camp === 'joueur' ? 'de votre camp' : 'du camp adverse'}`;
-  if (zone.forme === 'colonne') return `la colonne ${zone.colonne + 1}`;
+  if (zone.forme === 'deux-rangees') return `les deux rangées ${zone.camp === 'joueur' ? 'de votre camp' : 'du camp adverse'}`;
   const gauche = Math.min(zone.colonne, RPG_LIGNES_CASES - 2);
   return `la zone des colonnes ${gauche + 1} et ${gauche + 2} ${zone.camp === 'joueur' ? 'de votre camp' : 'du camp adverse'}`;
 }
@@ -116,8 +100,7 @@ export function zoneDepuisAncre(forme, camp, index) {
   const ligne = ligneDeCase(index);
   const colonne = index % RPG_LIGNES_CASES;
   if (forme === 'rangee') return { forme, camp, ligne };
-  if (forme === 'rangee3') return { forme, camp, ligne, colonne: Math.min(colonne, RPG_LIGNES_CASES - 3) };
-  if (forme === 'colonne') return { forme, colonne };
+  if (forme === 'deux-rangees') return { forme, camp };
   if (forme === 'carre') {
     // La colonne cliquée est celle de gauche, sauf sur la dernière : on recule
     // d'une colonne pour que le carré tienne toujours dans le camp.
@@ -135,12 +118,6 @@ export function zoneDepuisAncre(forme, camp, index) {
 export function ancresDeZone(forme, camp = null) {
   const camps = camp ? [camp] : ['sorcier', 'joueur'];
   const cases = [];
-  if (forme === 'rangee3') {
-    for (const proprietaire of camps) for (const ligne of LIGNES_CAMP)
-      for (let colonne = 0; colonne <= RPG_LIGNES_CASES - 3; colonne += 1)
-        cases.push({ camp: proprietaire, ligne, colonne, index: (ligne === RPG_LIGNE_FOND ? RPG_LIGNES_CASES : 0) + colonne });
-    return cases;
-  }
   if (forme === 'rangee') {
     for (const proprietaire of camps) {
       for (const ligne of LIGNES_CAMP) {
@@ -149,10 +126,7 @@ export function ancresDeZone(forme, camp = null) {
     }
     return cases;
   }
-  if (forme === 'colonne') {
-    for (let colonne = 0; colonne < RPG_LIGNES_CASES; colonne += 1) cases.push({ colonne, index: colonne });
-    return cases;
-  }
+  if (forme === 'deux-rangees') return camps.map((proprietaire) => ({ camp: proprietaire, index: 0 }));
   if (forme === 'carre') {
     for (const proprietaire of camps) {
       for (let colonne = 0; colonne < RPG_LIGNES_CASES; colonne += 1) {
@@ -183,17 +157,20 @@ export function rangeesDeZone(zone) {
 
 export { RPG_RANGEES };
 
-/** Toutes les zones d'une forme, le camp adverse d'abord (le plus menaçant). */
-export function zonesPossibles(forme, cote = 'joueur') {
+/** Toutes les zones d'une forme, le camp adverse d'abord (le plus menaçant).
+ *  `campImpose` ne garde que les zones de ce camp. */
+export function zonesPossibles(forme, cote = 'joueur', campImpose = null) {
+  const zones = zonesDeForme(forme, cote);
+  return campImpose ? zones.filter((zone) => zone.camp === campImpose) : zones;
+}
+
+function zonesDeForme(forme, cote) {
   const adv = cote === 'joueur' ? 'sorcier' : 'joueur';
-  if (forme === 'rangee3') return [adv, cote].flatMap(camp => LIGNES_CAMP.flatMap(ligne =>
-    Array.from({ length: RPG_LIGNES_CASES - 2 }, (_, colonne) => ({ forme, camp, ligne, colonne }))));
   if (forme === 'rangee') {
     return [adv, cote].flatMap((camp) => LIGNES_CAMP.map((ligne) => ({ forme, camp, ligne })));
   }
-  if (forme === 'colonne') {
-    return Array.from({ length: RPG_LIGNES_CASES }, (_, colonne) => ({ forme, colonne }));
-  }
+  // Toujours le camp d'en face : il n'y a rien à choisir.
+  if (forme === 'deux-rangees') return [{ forme, camp: adv }];
   if (forme === 'carre') {
     return [adv, cote].flatMap((camp) => Array.from({ length: RPG_LIGNES_CASES - 1 },
       (_, colonne) => ({ forme, camp, colonne })));
@@ -210,12 +187,12 @@ export function zonesPossibles(forme, cote = 'joueur') {
  * Les égalités se règlent dans l'ordre du plateau — deux parties identiques
  * jouent la même zone.
  */
-export function meilleureZone(duel, cote, forme, pesee = null) {
+export function meilleureZone(duel, cote, forme, pesee = null, campImpose = null) {
   const adv = cote === 'joueur' ? 'sorcier' : 'joueur';
   const poids = pesee ?? ((entite, camp) => (camp === adv ? 1 : -1));
   let meilleure = null;
   let meilleurScore = -Infinity;
-  for (const zone of zonesPossibles(forme, cote)) {
+  for (const zone of zonesPossibles(forme, cote, campImpose)) {
     let score = 0;
     for (const camp of ['joueur', 'sorcier']) {
       for (const [index, entite] of (duel[camp]?.creatures ?? []).entries()) {

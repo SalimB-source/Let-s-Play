@@ -1293,8 +1293,9 @@
   outline: none;
 }
 /* La zone posée : bleu plein, relief franc, et un halo qui la détache de la
-   rangée. Le camp que la zone ne couvre pas garde ses ancres sourdes. */
-.rpg-creature-slot--zone-sort.is-dans-zone-sort {
+   rangée. Le camp que la zone ne couvre pas garde ses ancres sourdes. Le
+   sélecteur l'emporte sur l'habillage des cases vides, propre à chaque écran. */
+.rpg-battle[class][data-scene] .card-table[class] .rpg-creature-slot.rpg-creature-slot--zone-sort.is-dans-zone-sort {
   border-style: solid;
   border-color: rgba(150, 210, 255, .95);
   background:
@@ -1312,7 +1313,7 @@
 .rpg-creature-slot--zone-sort.is-occupied {
   background: linear-gradient(160deg, rgba(126, 196, 255, .16), rgba(8, 18, 34, .30) 62%);
 }
-.rpg-creature-slot--zone-sort.is-occupied.is-dans-zone-sort {
+.rpg-battle[class][data-scene] .card-table[class] .rpg-creature-slot.rpg-creature-slot--zone-sort.is-occupied.is-dans-zone-sort {
   background: linear-gradient(160deg, rgba(96, 176, 255, .30), rgba(18, 48, 96, .40) 70%);
 }
 .rpg-creature-slot--zone-sort.is-dans-zone-sort .rpg-creature-slot__numero {
