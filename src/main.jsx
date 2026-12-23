@@ -77,7 +77,9 @@ const Gta6DualSense = lazy(() => import('./pages/Gta6DualSense'));
 const Zelda40th = lazy(() => import('./pages/Zelda40th'));
 const MonsterHunterWilds = lazy(() => import('./pages/MonsterHunterWilds'));
 const BlizzardNews = lazy(() => import('./pages/BlizzardNews'));
-const CurrentNews = lazy(() => import('./pages/CurrentNews'));
+// Une actu ne charge que son propre fichier (voir ArticlePage) ; le registre
+// complet, src/pages/CurrentNews.jsx, n'arrive qu'en secours.
+const CurrentNews = lazy(() => import('./pages/ArticlePage'));
 const Reviews = lazy(() => import('./pages/Reviews'));
 const TestArticle = lazy(() => import('./pages/TestArticle'));
 const Dossiers = lazy(() => import('./pages/Dossiers'));

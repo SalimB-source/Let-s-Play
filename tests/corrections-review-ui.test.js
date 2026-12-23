@@ -64,7 +64,7 @@ test('sitemap publié : l’ancienne adresse est remplacée au build', () => {
 
 test('intertitre des actus : avant p2 pour les articles listés, avant p3 pour les autres', async () => {
   const { subheadingKeys, subheadingComesFirst } = await import('../src/lib/subheadingOrder.js');
-  const news = read('src/pages/CurrentNews.jsx');
+  const news = read('src/components/ArticleView.jsx');
   assert.ok(subheadingKeys.length > 0);
   assert.equal(subheadingComesFirst('/news/cinema/joker-folie-a-deux'), true);
   assert.equal(subheadingComesFirst('wolverine-exclu-ps5'), false);
@@ -73,4 +73,30 @@ test('intertitre des actus : avant p2 pour les articles listés, avant p3 pour l
   const order = (route) => staticBody({}, story, [], route).match(/<(h2|p)>[^<]*/g).join(' ');
   assert.equal(order('/news/cinema/joker-folie-a-deux'), '<h2>A <p>un <h2>B <p>deux <p>trois');
   assert.equal(order('/news/exemple'), '<h2>A <p>un <p>deux <h2>B <p>trois');
+});
+
+test('page d’actu : aucune archive chargée d’office, données écrites en JSON pur', async () => {
+  for (const file of ['src/pages/ArticlePage.jsx', 'src/components/ArticleView.jsx', 'src/components/RelatedStories.jsx']) {
+    assert.doesNotMatch(read(file), /from ['"][^'"]*(news\/daily|CurrentNews|articleGalleries|articleSources)/, file);
+  }
+  assert.match(read('src/main.jsx'), /const CurrentNews = lazy\(\(\) => import\('\.\/pages\/ArticlePage'\)\)/);
+  const { createServer } = await import('vite');
+  const vite = await createServer({
+    appType: 'custom', logLevel: 'silent', optimizeDeps: { noDiscovery: true },
+    server: { middlewareMode: true, hmr: false, watch: null },
+  });
+  try {
+    const { stories, articleData } = await vite.ssrLoadModule('/src/pages/CurrentNews.jsx');
+    for (const key of Object.keys(stories)) {
+      const data = articleData(key);
+      const plain = JSON.parse(JSON.stringify(data));
+      assert.deepEqual(plain.story, data.story, key);
+      assert.deepEqual(plain.galleries, data.galleries, key);
+      assert.deepEqual(plain.trailer, data.trailer, key);
+      assert.equal(plain.related.length, 3, key);
+    }
+    assert.equal(articleData('cinema/nexiste-pas'), null);
+  } finally {
+    await vite.close();
+  }
 });
