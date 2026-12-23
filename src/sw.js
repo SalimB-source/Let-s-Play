@@ -105,7 +105,9 @@ self.addEventListener('fetch', (event) => {
   // Le cache reste disponible comme repli hors ligne, avec URL exacte.
   const destination = req.destination;
   const isExecutable = destination === 'script' || destination === 'style'
-    || /\.(?:m?js|css)(?:$|\?)/i.test(url.pathname + url.search);
+    || /\.(?:m?js|css)(?:$|\?)/i.test(url.pathname + url.search)
+    // Texte des actus : une correction publiée doit se voir tout de suite.
+    || url.pathname.includes('/article-data/');
   if (isExecutable) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);

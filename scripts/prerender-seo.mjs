@@ -8,6 +8,7 @@
  * ensuite normalement et retire `#contenu-statique` (voir `src/main.jsx`).
  */
 import { subheadingComesFirst } from '../src/lib/subheadingOrder.js';
+import { articleDataUrl } from '../src/lib/articleDataUrl.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -48,7 +49,7 @@ export function staticBody(meta, story, paragraphs = [], route = '') {
   return `<main id="contenu-statique" style="max-width:720px;margin:0 auto;padding:24px;">${content.join('')}</main>`;
 }
 
-export function renderPage(template, { route, meta, story, paragraphs, siteUrl, image }) {
+export function renderPage(template, { route, meta, story, paragraphs, siteUrl, image, dataUrl }) {
   const canonical = `${siteUrl}${route}`;
   let html = template;
   const replace = (pattern, value) => {
@@ -72,6 +73,8 @@ export function renderPage(template, { route, meta, story, paragraphs, siteUrl, 
   metaTag('name', 'twitter:description', meta.description);
   metaTag('name', 'twitter:image', image);
   replace(/<div id="root">/, `${staticBody(meta, story, paragraphs, route)}\n    <div id="root">`);
+  // Le texte de l'article part en même temps que le code, sans attendre React.
+  if (dataUrl) replace(/<\/head>/, `  <link rel="preload" as="fetch" crossorigin href="${escapeHtml(dataUrl)}" />\n  </head>`);
   return html;
 }
 
@@ -88,13 +91,21 @@ async function main() {
   });
   try {
     const { pageMeta, routeAliases, SITE_URL, absoluteAsset } = await vite.ssrLoadModule('/src/components/SEO.jsx');
-    const { stories } = await vite.ssrLoadModule('/src/pages/CurrentNews.jsx');
+    const { stories, articleData } = await vite.ssrLoadModule('/src/pages/CurrentNews.jsx');
     const { getDossier } = await vite.ssrLoadModule('/src/dossiersData.js');
     const { translations } = await vite.ssrLoadModule('/src/i18n/translations.js');
     const news = translations.fr.news;
     // Articles qui ont leur propre composant : leur texte vit dans le dictionnaire.
     const dedicated = { '/news/physint': news.article, '/news/metroid-ravenous': news.metroid, '/news/wardogs': news.wardogs, '/news/zelda-ocarina': news.zelda };
     const bodyOf = (route) => dedicated[route] || (route.startsWith('/dossiers/') ? getDossier(route.slice('/dossiers/'.length)) : null);
+    // Un fichier par actu, lu par src/pages/ArticlePage.jsx.
+    for (const key of Object.keys(stories)) {
+      const file = path.join(dist, 'article-data', `${key}.json`);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, JSON.stringify(articleData(key)));
+    }
+    const { buildId } = JSON.parse(fs.readFileSync(path.join(dist, 'version.json'), 'utf8'));
+    const base = /src="([^"]*\/)assets\//.exec(template)[1];
     let articles = 0;
     let pages = 0;
     const routes = [
@@ -104,7 +115,7 @@ async function main() {
     for (const [file, meta, route] of routes) {
       if (file === '/') continue;
       const story = route.startsWith('/news/') ? stories[route.slice('/news/'.length)] : null;
-      const html = renderPage(template, { route, meta, story, paragraphs: longTexts(bodyOf(route)).filter((text) => text !== meta.description), siteUrl: SITE_URL, image: absoluteAsset(meta.image) });
+      const html = renderPage(template, { route, meta, story, paragraphs: longTexts(bodyOf(route)).filter((text) => text !== meta.description), siteUrl: SITE_URL, image: absoluteAsset(meta.image), dataUrl: story && articleDataUrl(base, route.slice('/news/'.length), buildId) });
       const directory = path.join(dist, file);
       fs.mkdirSync(directory, { recursive: true });
       fs.writeFileSync(path.join(directory, 'index.html'), html);
