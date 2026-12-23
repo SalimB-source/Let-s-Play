@@ -239,6 +239,19 @@
 :has(> .rpg-face-moderne) > .rpg-card-icones--colonne { margin: 7cqw 7cqw 0 0; }
 /* La carte nomme ses effets dans son texte : les pierres restent sur la table. */
 :is(body, #carte-moderne) :has(> .rpg-face-moderne[data-cadre='carte']) > .rpg-card-icones { display: none; }
+/* Dans une main de téléphone, le texte est trop petit : les pierres reviennent
+   sur l'illustration, et la fiche complète s'ouvre au toucher. */
+@container (max-width: 76px) {
+  :is(body, #carte-moderne) .rpg-face-moderne[data-cadre='carte']:not([data-face='complete']) ~ .rpg-card-icones--main:not(#ecu) {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: 1cqw;
+    direction: rtl;
+    width: max-content;
+    margin: 10cqw 11cqw 0 0;
+  }
+  :is(body, #carte-moderne) .rpg-face-moderne[data-cadre='carte'] ~ .rpg-card-icones--main :is(.rpg-card-icone, .rpg-effet-icone) { width: max(9px, 17cqw); height: max(9px, 17cqw); }
+}
 
 /* ── Vignettes et cartes révélées ─────────────────────────────────────────
    `RpgFaceCarte` pose la face complète sur une simple illustration. Le calque
@@ -279,7 +292,7 @@
   border-radius: 8px 8px 50% 50% / 8px 8px 13.6% 13.6%;
   corner-shape: round round bevel bevel;
 }
-:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-forme='ecu']) > :is(img, .rpg-face-moderne, .rpg-card__resonance, .rpg-card__frost, .rpg-card__blood, .rpg-card__brume, .rpg-card__envol) {
+:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-forme='ecu']) > :is(img, .rpg-face-moderne, .rpg-card__resonance, .rpg-card__frost, .rpg-card__blood, .rpg-card__brume, .rpg-card__envol, .rpg-bouclier-egide, .rpg-relief-ombre) {
   border-radius: inherit;
   corner-shape: inherit;
 }
