@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { relatedListings } from '../src/lib/relatedStories.js';
-import { renderPage, withOfficialUrl } from '../scripts/prerender-seo.mjs';
+import { renderPage, staticBody, withOfficialUrl } from '../scripts/prerender-seo.mjs';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const SITE = 'https://www.letsplay-dz.com';
@@ -60,4 +60,17 @@ test('sitemap : chaque adresse a son titre et sa description, sans doublon', asy
 
 test('sitemap publié : l’ancienne adresse est remplacée au build', () => {
   assert.equal(withOfficialUrl('<loc>https://salimb-source.github.io/Let-s-Play/news/a</loc>', SITE), `<loc>${SITE}/news/a</loc>`);
+});
+
+test('intertitre des actus : avant p2 pour les articles listés, avant p3 pour les autres', async () => {
+  const { subheadingKeys, subheadingComesFirst } = await import('../src/lib/subheadingOrder.js');
+  const news = read('src/pages/CurrentNews.jsx');
+  assert.ok(subheadingKeys.length > 0);
+  assert.equal(subheadingComesFirst('/news/cinema/joker-folie-a-deux'), true);
+  assert.equal(subheadingComesFirst('wolverine-exclu-ps5'), false);
+  assert.match(news, /subheadingComesFirst\(key\)/);
+  const story = { title: 'T', h2: 'A', p1: 'un', p2: 'deux', h2b: 'B', p3: 'trois' };
+  const order = (route) => staticBody({}, story, [], route).match(/<(h2|p)>[^<]*/g).join(' ');
+  assert.equal(order('/news/cinema/joker-folie-a-deux'), '<h2>A <p>un <h2>B <p>deux <p>trois');
+  assert.equal(order('/news/exemple'), '<h2>A <p>un <p>deux <h2>B <p>trois');
 });
