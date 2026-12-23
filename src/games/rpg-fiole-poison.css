@@ -1,0 +1,20 @@
+/* La fiole tient sur le bord droit, sous le médaillon d'arme et au-dessus de la
+   défense, y compris celle des défenseurs, posée plus haut. Elle reste affichée
+   tant que le poison agit. */
+.rpg-fiole-poison {
+  position: absolute;
+  top: 37%;
+  right: -4%;
+  z-index: 6;
+  display: block;
+  width: 30%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 1px 2px rgba(4, 12, 4, .95));
+  pointer-events: none;
+}
+/* Un second médaillon d'arme occupe cette place : la fiole passe à gauche. */
+.rpg-card:has(> .rpg-card__arme-medaillon ~ .rpg-card__arme-medaillon) > .rpg-fiole-poison {
+  right: auto;
+  left: -4%;
+}
