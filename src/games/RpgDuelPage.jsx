@@ -274,6 +274,7 @@ import { capacitesDuCatalogue, carteACapacite } from './rpgCatalogueCapacites.js
 import RpgTutorialOverlay from './RpgTutorialOverlay.jsx';
 import RpgTutorialMenu from './RpgTutorialMenu.jsx';
 import RpgTableScene3D from './RpgTableScene3D.jsx';
+import { prechargerScenes3D } from './rpgSceneModules.js';
 import { readRpgTable3dPref, writeRpgTable3dPref } from './rpgTableSceneThemes.js';
 import { useDecksSablier } from './useDecksSablier.js';
 import { useSablierBourse } from './useSablierBourse.js';
@@ -7241,6 +7242,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const dernierVolumeMusiqueRef = useRef(volumeMusique > 0 ? volumeMusique : 1);
   // Le décor 3D de la table (relief, lumière, particules) : mémorisé sur l'appareil.
   const [decor3dActif, setDecor3dActif] = useState(readRpgTable3dPref);
+  // Le moteur 3D est pris dès le menu : une mise en ligne entre l'ouverture de
+  // la page et le duel ferait disparaître son fichier du serveur.
+  useEffect(() => { if (decor3dActif) prechargerScenes3D(); }, [decor3dActif]);
   const basculerDecor3d = () => setDecor3dActif((actif) => { writeRpgTable3dPref(!actif); return !actif; });
   // Les gestes de la table : mode réduit forcé (indépendant du système) et
   // vitesse de lecture (×0,5 · ×1 · ×2), mémorisés sur l'appareil.
