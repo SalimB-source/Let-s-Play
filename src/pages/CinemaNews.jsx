@@ -47,7 +47,6 @@ import '../news-view-toggle.css';
 import '../news-carousel.css';
 import '../news-article.css';
 import { Link } from 'react-router-dom';
-import { baseUrl as base } from '../data';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useLocalizedListings } from '../news/localized/useLocalizedArticle.js';
 import { Arrow } from '../components/ReleasesCalendar';
@@ -59,6 +58,7 @@ import { getArticleSentiment, sentimentMeta } from '../lib/articleSentiment';
 // une pastille « BANDE-ANNONCE » sur sa vignette (src/articleTrailers.js).
 import { trailerFlagLabel, trailerFlagTitle } from '../articleTrailers';
 import NewsFeaturedStory from '../components/NewsFeaturedStory';
+import CoverImage from '../components/CoverImage';
 import { dailyNewsListing as cultureTechNews20261029 } from '../news/daily/2026-10-29-cinema-tech';
 import { dailyNewsListing } from '../news/daily/2026-10-18';
 import { dailyNewsListing as dailyNewsListing20261011 } from '../news/daily/2026-10-11';
@@ -66,11 +66,6 @@ import { dailyNewsListing as dailyNewsListing20261014 } from '../news/daily/2026
 import { dailyNewsListing as dailyNewsListing20261015 } from '../news/daily/2026-10-15';
 import { dailyNewsListing as dailyNewsListing20261016 } from '../news/daily/2026-10-16';
 import { dailyNewsListing as dailyNewsListing20261017 } from '../news/daily/2026-10-17';
-
-// Images promotionnelles officielles lorsqu'elles sont disponibles. Le biopic
-// Fred Astaire n'ayant pas encore de visuel Sony, sa carte utilise une photo de
-// presse Getty publiée par Variety.
-const imageUrl = (image) => /^https?:\/\//i.test(image) ? image : `${base}${image}`;
 
 // Page des actus CINÉMA & SÉRIES — même présentation que la page gaming mais
 // pour les films, séries, streaming et pop culture audiovisuelle.
@@ -208,8 +203,8 @@ export default function CinemaNews() {
     { to: '/news/cinema/coyote-vs-acme-numerique', image: youTubeThumbUrl('Bpg3tJ4f3v0'), fallbackImage: 'coyote-vs-acme-numerique-news.svg', imageCredit: 'BANDE-ANNONCE OFFICIELLE · KETCHUP ENTERTAINMENT', alt: 'Wile E. Coyote et l’avocat Kevin Avery dans la bande-annonce officielle de Coyote vs. Acme', badge: 'LOONEY TUNES · KETCHUP', kicker: '29.09.2026 · KETCHUP ENTERTAINMENT', title: 'COYOTE VS. ACME PASSE EN LIGNE.', excerpt: 'Le film sauvé de la déduction fiscale de Warner Bros. est disponible dès aujourd’hui en numérique (24,99 $) sur Prime Video, Apple TV et Fandango at Home. 96 % de la critique, plus de 100 M$ au box-office mondial.', read: copy.read, sentiment: 'positive' },
     { to: '/news/cinema/mononoke-chapter-3-netflix', image: youTubeThumbUrl('R6PUcxSZ7YM'), fallbackImage: 'mononoke-chapter-3-news.svg', imageCredit: 'BANDE-ANNONCE OFFICIELLE · NETFLIX ANIME', alt: 'Le Marchand de médicaments devant l’Ōoku dans la bande-annonce officielle de Mononoke The Movie: Chapter III', badge: 'MONONOKE · NETFLIX', kicker: '29.09.2026 · NETFLIX', title: 'MONONOKE CLÔTURE SA TRILOGIE.', excerpt: 'Chapter III – The Curse of the Serpent arrive ce soir sur Netflix dans le monde entier. Le Marchand de médicaments affronte une malédiction née dans les rangs supérieurs de l’Ōoku, pour le dernier film de la trilogie.', read: copy.read, sentiment: 'positive' },
     { to: '/news/cinema/box-office-us-endgame-encore-26-millions', image: youTubeThumbUrl('L2NAh3CIdig'), fallbackImage: 'box-office-endgame-encore-news.svg', imageCredit: 'BANDE-ANNONCE OFFICIELLE · MARVEL STUDIOS', alt: 'Visuel officiel Marvel Studios pour Avengers: Endgame Encore, tiré de sa bande-annonce', badge: 'CINÉMA · BOX-OFFICE', kicker: '28.09.2026 · DEADLINE', title: 'ENDGAME GARDE LA TÊTE : 26 M$.', excerpt: 'Bilan consolidé du week-end américain : la ressortie d’Avengers: Endgame termine première avec 26 M$, devant Resident Evil (23,3 M$, plus de 100 M$ en dix jours). Meilleur 39e week-end depuis 2015 avec 122,3 M$.', read: copy.read, sentiment: 'positive' },
-    { to: '/news/cinema/the-last-of-us-saison-3-john-goodman-laura-bailey', image: 'https://variety.com/wp-content/uploads/2026/09/LastofUs.Split_.1.jpg?w=1000&h=667&crop=1', fallbackImage: 'last-of-us-saison-3-casting-news.svg', imageCredit: 'PHOTOS DE PRESSE · GETTY IMAGES / HBO / VARIETY', alt: 'Photos de presse de Laura Bailey, John Goodman et Ian Alexander, nouveaux visages de la saison 3 de The Last of Us', badge: 'THE LAST OF US · HBO', kicker: '28.09.2026 · VARIETY', title: 'GOODMAN REJOINT THE LAST OF US.', excerpt: 'Pour The Last of Us Day, HBO annonce John Goodman, Ian Alexander et Laura Bailey — la voix d’Abby dans le jeu — au casting de la saison 3, attendue en 2027 avec Craig Mazin seul showrunner.', read: copy.read, sentiment: 'positive' },
-    { to: '/news/cinema/godzilla-minus-zero-premiere-nyff', image: 'https://variety.com/wp-content/uploads/2026/09/GettyImages-2297305809.jpg?w=1000&h=667&crop=1', fallbackImage: 'godzilla-minus-zero-news.svg', imageCredit: 'PHOTO DE PRESSE · GETTY IMAGES / VARIETY', alt: 'Minami Hamabe, Ryunosuke Kamiki et Takashi Yamazaki sur le tapis rouge de Godzilla Minus Zero au New York Film Festival', badge: 'GODZILLA · NYFF', kicker: '28.09.2026 · VARIETY', title: 'GODZILLA RUGIT À NEW YORK.', excerpt: 'Première mondiale applaudie au New York Film Festival pour la suite de Godzilla Minus One, premier film de la saga classé R. Sortie le 3 novembre au Japon, le 4 en France et le 6 aux États-Unis.', read: copy.read, sentiment: 'positive' },
+    { to: '/news/cinema/the-last-of-us-saison-3-john-goodman-laura-bailey', image: 'https://variety.com/wp-content/uploads/2026/09/LastofUs.Split_.1.jpg?w=1000&h=667&crop=1', fallbackImage: 'screenshots/cinema-last-of-us-casting/01.jpg', imageCredit: 'PHOTOS DE PRESSE · GETTY IMAGES / HBO / VARIETY', alt: 'Photos de presse de Laura Bailey, John Goodman et Ian Alexander, nouveaux visages de la saison 3 de The Last of Us', badge: 'THE LAST OF US · HBO', kicker: '28.09.2026 · VARIETY', title: 'GOODMAN REJOINT THE LAST OF US.', excerpt: 'Pour The Last of Us Day, HBO annonce John Goodman, Ian Alexander et Laura Bailey — la voix d’Abby dans le jeu — au casting de la saison 3, attendue en 2027 avec Craig Mazin seul showrunner.', read: copy.read, sentiment: 'positive' },
+    { to: '/news/cinema/godzilla-minus-zero-premiere-nyff', image: 'https://variety.com/wp-content/uploads/2026/09/GettyImages-2297305809.jpg?w=1000&h=667&crop=1', fallbackImage: 'screenshots/cinema-godzilla-minus-zero/03.jpg', imageCredit: 'PHOTO DE PRESSE · GETTY IMAGES / VARIETY', alt: 'Minami Hamabe, Ryunosuke Kamiki et Takashi Yamazaki sur le tapis rouge de Godzilla Minus Zero au New York Film Festival', badge: 'GODZILLA · NYFF', kicker: '28.09.2026 · VARIETY', title: 'GODZILLA RUGIT À NEW YORK.', excerpt: 'Première mondiale applaudie au New York Film Festival pour la suite de Godzilla Minus One, premier film de la saga classé R. Sortie le 3 novembre au Japon, le 4 en France et le 6 aux États-Unis.', read: copy.read, sentiment: 'positive' },
     { to: '/news/cinema/box-office-us-endgame-resident-evil', image: youTubeThumbUrl('L2NAh3CIdig'), fallbackImage: 'box-office-endgame-resident-evil-news.svg', imageCredit: 'BANDE-ANNONCE OFFICIELLE · MARVEL STUDIOS', alt: 'Visuel officiel Marvel Studios pour Avengers: Endgame Encore, tiré de sa bande-annonce', badge: 'CINÉMA · BOX-OFFICE', kicker: '27.09.2026 · DEADLINE', title: 'ENDGAME REPREND LA TÊTE.', excerpt: 'La ressortie d’Avengers: Endgame vise 24 à 26 millions de dollars sur le week-end américain, devant le reboot Resident Evil de Zach Cregger. Les chiffres définitifs arrivent lundi.', read: copy.read, sentiment: 'positive' },
     { to: '/news/cinema/werwulf-trailer-eggers', image: 'https://images.contentstack.io/v3/assets/blt223a4a92692ca457/bltc56e9a2c23500694/6a3d520c6391ef7c261677e4/werwulf_4marquee_image.png?branch=production&width=1600', fallbackImage: 'werwulf-trailer-news.svg', imageCredit: 'VISUEL OFFICIEL · FOCUS FEATURES', alt: 'Visuel officiel de Werwulf publié par Focus Features', badge: 'CINÉMA · ROBERT EGGERS', kicker: '27.09.2026 · FOCUS FEATURES', title: 'WERWULF MONTRE SES CROCS.', excerpt: 'La deuxième bande-annonce du film de Robert Eggers est arrivée le 26 septembre, jour de pleine lune. L’horreur médiévale en vieil anglais sort le 25 décembre 2026.', read: copy.read, sentiment: 'positive' },
     { to: '/news/cinema/fred-astaire-biopic-tom-holland', image: 'https://variety.com/wp-content/uploads/2026/09/margaret-tom-sabrina.jpg?w=1200&h=800&crop=1', fallbackImage: 'fred-astaire-biopic-news.svg', imageCredit: 'PHOTO DE PRESSE · GETTY IMAGES / VARIETY', alt: 'Photos de presse de Tom Holland, Margaret Qualley et Sabrina Carpenter publiées par Variety, crédit Getty Images', badge: 'CINÉMA · SONY PICTURES', kicker: '27.09.2026 · SONY PICTURES', title: 'ASTAIRE TROUVE SES DANSEUSES.', excerpt: 'Margaret Qualley (Adele Astaire) et Sabrina Carpenter (Ginger Rogers) rejoignent Tom Holland dans le biopic Sony réalisé par Paul King. Sans date de sortie pour l’instant.', read: copy.read, sentiment: 'positive' },
@@ -259,17 +254,7 @@ export default function CinemaNews() {
   };
 
   const renderStoryImage = (story, loading = 'lazy') => (
-    <img
-      src={imageUrl(story.image)}
-      alt={story.alt}
-      loading={loading}
-      onError={(event) => {
-        if (story.fallbackImage && event.currentTarget.dataset.fallback !== 'true') {
-          event.currentTarget.dataset.fallback = 'true';
-          event.currentTarget.src = imageUrl(story.fallbackImage);
-        }
-      }}
-    />
+    <CoverImage image={story.image} fallbackImage={story.fallbackImage} alt={story.alt} loading={loading} />
   );
 
   return (
