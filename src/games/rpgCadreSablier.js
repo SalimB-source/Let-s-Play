@@ -1,0 +1,107 @@
+import { CARD_FRAME_COLORS, RPG_ELEMENTS, cardColors, cardRarityInfo } from './rpgCards.js';
+
+/**
+ * Le dessin « Sablier » : l'illustration occupe la chambre haute, le nom passe
+ * au col, et le texte se pose sur le sable de la chambre basse. Sur la table,
+ * la même silhouette encadre l'illustration entière, sans texte.
+ *
+ * Le dessin est un SVG percé, posé sur l'illustration existante. Il est mis en
+ * cache par couleur, rareté et forme : cent cartes partagent quelques images.
+ */
+const RARETES = {
+  commune: '#dfe5ea', inhabituelle: '#4fd08b', rare: '#3f9bff', epique: '#b56bff', mythique: '#ffb52e',
+};
+const REPLI = '#c9a15a';
+const NUIT = '#0d0808';
+
+const EXTERIEUR = {
+  droit: 'M36 8H464Q492 8 492 36V589Q492 617 464 617H36Q8 617 8 589V36Q8 8 36 8Z',
+  ecu: 'M36 8H464Q492 8 492 36V540L250 617 8 540V36Q8 8 36 8Z',
+};
+const CHAMBRE_HAUTE = 'M36 34H464V212C464 270 426 302 338 326H162C74 302 36 270 36 212Z';
+const CHAMBRE_BASSE = {
+  droit: 'M162 356H338C426 376 464 400 464 446V591H36V446C36 400 74 376 162 356Z',
+  ecu: 'M162 356H338C426 376 464 400 464 446V521L250 589 36 521V446C36 400 74 376 162 356Z',
+};
+const BANDEAU = 'M4 320 30 306H470L496 320V360L470 374H30L4 360Z';
+const FENETRE_TABLE = {
+  droit: 'M30 30H470V276C470 312 456 330 438 346 456 362 470 380 470 416V595H30V416C30 380 44 362 62 346 44 330 30 312 30 276Z',
+  ecu: 'M30 30H470V276C470 312 456 330 438 346 456 362 470 380 470 416V523L250 593 30 523V416C30 380 44 362 62 346 44 330 30 312 30 276Z',
+};
+
+const canal = (hex, i) => Number.parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
+/** Mélange deux couleurs `#rrggbb` ; `part` est la proportion de la première. */
+const meler = (a, b, part) => `#${[0, 1, 2]
+  .map((i) => Math.round(canal(a, i) * part + canal(b, i) * (1 - part)).toString(16).padStart(2, '0')).join('')}`;
+
+export function couleursSablier(carte) {
+  const presentes = cardColors(carte);
+  const couleurs = RPG_ELEMENTS.filter((element) => presentes.includes(element))
+    .map((element) => CARD_FRAME_COLORS[element].color);
+  return couleurs.length ? [couleurs[0], couleurs.at(-1)] : [REPLI, REPLI];
+}
+
+const degrade = (id, arrets, axe = 'x1="0" y1="0" x2="0" y2="1"') => `<linearGradient id="${id}" ${axe}>${arrets
+  .map(([place, couleur]) => `<stop offset="${place}" stop-color="${couleur}"/>`).join('')}</linearGradient>`;
+const OR = degrade('or', [[0, '#fff0b8'], [0.22, '#d9a648'], [0.5, '#80551d'], [0.74, '#e6bb62'], [1, '#6d4516']], 'x1="0" y1="0" x2="1" y2="1"');
+const trait = (d, epaisseur, dore) => `<path d="${d}" fill="none" stroke="${NUIT}" stroke-width="${epaisseur + dore}"/><path d="${d}" fill="none" stroke="url(#or)" stroke-width="${dore}"/>`;
+const svg = (contenu) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 625" preserveAspectRatio="none">${contenu}</svg>`;
+
+function dessinCarte([a, b], rarete, forme) {
+  const exterieur = EXTERIEUR[forme];
+  const basse = CHAMBRE_BASSE[forme];
+  return svg(`<defs>${OR}${degrade('fond', [[0, meler(a, '#120d12', 0.66)], [1, meler(b, '#0c090c', 0.36)]], 'x1="0" y1="0" x2="1" y2="1"')}${degrade('sable', [[0, '#f8e9c4'], [1, '#dfbd80']])}${degrade('nom', [[0, meler(a, '#1b1213', 0.34)], [1, meler(b, '#1b1213', 0.34)]], 'x1="0" y1="0" x2="1" y2="0"')}<clipPath id="bas"><path d="${basse}"/></clipPath></defs>`
+    + `<path d="${exterieur}${CHAMBRE_HAUTE}" fill="url(#fond)" fill-rule="evenodd"/>`
+    + `<path d="M36 240C40 280 74 304 128 324H36ZM464 240C460 280 426 304 372 324H464Z" fill="${meler(a, '#ffffff', 0.86)}" opacity=".28"/>`
+    + trait(exterieur, 6, 8) + trait(CHAMBRE_HAUTE, 6, 5)
+    + `<path d="${basse}" fill="url(#sable)"/><g clip-path="url(#bas)" fill="#c08a3e"><path d="M20 625V566C130 558 200 524 250 494 300 524 370 558 480 566V625Z" opacity=".24"/><path d="M247 356h6v146h-6z" opacity=".26"/></g>`
+    + trait(basse, 6, 5)
+    + `<path d="${BANDEAU}" fill="url(#nom)" stroke="${NUIT}" stroke-width="11"/><path d="${BANDEAU}" fill="none" stroke="url(#or)" stroke-width="5"/>`
+    + `<path d="M250 360 264 378 250 396 236 378Z" fill="${rarete}" stroke="#1a0f08" stroke-width="5"/><path d="M250 363 261 378H250Z" fill="#fff" opacity=".5"/>`);
+}
+
+function dessinTable([a, b], rarete, forme) {
+  const exterieur = EXTERIEUR[forme];
+  const fenetre = FENETRE_TABLE[forme];
+  return svg(`<defs>${OR}${degrade('fond', [[0, a], [1, b]], 'x1="0" y1="0" x2="1" y2="1"')}</defs>`
+    + `<path d="${exterieur}${fenetre}" fill="url(#fond)" fill-rule="evenodd"/>`
+    + trait(exterieur, 6, 9) + trait(fenetre, 7, 6)
+    + [[34, 1], [466, -1]].map(([x, sens]) => `<path d="M${x} 324 ${x + 13 * sens} 346 ${x} 368 ${x - 13 * sens} 346Z" fill="${rarete}" stroke="#1a0f08" stroke-width="5"/>`).join(''));
+}
+
+const cache = new Map();
+/** Les deux dessins d'une carte, prêts pour `background-image`. */
+export function cadresSablier(carte, { ecu = false } = {}) {
+  const couleurs = couleursSablier(carte);
+  const rarete = RARETES[cardRarityInfo(carte).key] ?? RARETES.commune;
+  const forme = ecu ? 'ecu' : 'droit';
+  const cle = [...couleurs, rarete, forme].join('|');
+  if (!cache.has(cle)) {
+    const url = (dessin) => `url("data:image/svg+xml,${encodeURIComponent(dessin)}")`;
+    cache.set(cle, { carte: url(dessinCarte(couleurs, rarete, forme)), table: url(dessinTable(couleurs, rarete, forme)) });
+  }
+  return cache.get(cle);
+}
+
+// L'encadré de sable, en unités du dessin. Le texte se pose entre les deux
+// médaillons ; un écu perd une ligne à cause de sa pointe.
+const LARGEUR = { stats: 292, seul: 380 };
+const HAUTEUR = { droit: 176, ecu: 142 };
+const CHASSE = 0.41;
+
+/** Le corps du texte, en centièmes de la largeur de la carte : le plus grand qui tient. */
+export function corpsTexte({ motsCles, regles, activation }, { ecu = false, stats = true } = {}) {
+  const largeur = stats ? LARGEUR.stats : LARGEUR.seul;
+  const hauteur = HAUTEUR[ecu ? 'ecu' : 'droit'];
+  const lignes = [motsCles, ...regles.map(({ titre, texte }) => (titre ? `${titre} : ${texte}` : texte)), activation ? `Activé : ${activation.texte}` : '']
+    .filter(Boolean).map((ligne) => ligne.length);
+  for (let corps = 31; corps > 16; corps -= 1) {
+    const parLigne = Math.floor(largeur / (corps * CHASSE));
+    const total = lignes.reduce((n, longueur) => n + Math.ceil((longueur * 1.06) / parLigne), 0);
+    if (total * corps * 1.08 + (lignes.length - 1) * corps * 0.16 <= hauteur) return corps / 5;
+  }
+  return 16 / 5;
+}
+
+/** Le corps du nom : une seule ligne dans le bandeau, capitales larges comprises. */
+export const corpsNom = (nom) => Math.min(31, 440 / (Math.max(1, nom.length) * 0.69)) / 5;

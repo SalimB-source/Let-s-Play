@@ -3611,11 +3611,11 @@ export function TableCard({
           <span key={actionFx.token} className="rpg-card__evolution-card">
             <span className="rpg-card__evolution-face rpg-card__evolution-face--recto" data-face="recto">
               <img src={actionFx.artAvant ?? artTable} alt="" />
-              <RpgCadreCarte carte={carte} entite={{ ...entite, defenseur: false, niveauEvolution: actionFx.niveauAvant }} afficherActivation={false} />
+              <RpgCadreCarte carte={carte} entite={{ ...entite, defenseur: false, niveauEvolution: actionFx.niveauAvant }} afficherActivation={false} table />
             </span>
             <span className="rpg-card__evolution-face rpg-card__evolution-face--verso" data-face="verso">
               <img src={actionFx.artApres ?? artTable} alt="" />
-              <RpgCadreCarte carte={carte} entite={entite} afficherActivation={false} />
+              <RpgCadreCarte carte={carte} entite={entite} afficherActivation={false} table />
             </span>
           </span>
           <RpgEvolutionToile key={`avant-${actionFx.token}`} couche="avant" niveau={actionFx.niveauApres ?? entite.niveauEvolution} cle={`${entite.id}-${actionFx.token}`} />
@@ -3635,7 +3635,7 @@ export function TableCard({
       ) : <>
         <img key={artTable} className="rpg-card__img"
           src={artTable} alt="" aria-hidden="true" />
-        <RpgCadreCarte carte={carte} entite={entite} afficherActivation={false} />
+        <RpgCadreCarte carte={carte} entite={entite} afficherActivation={false} table />
       </>}
       {malInvocation && (
         <span className="rpg-card__zzz" aria-hidden="true">
@@ -15601,7 +15601,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                 onMouseLeave={quitterCarteSurvol}
               >
                 <img src={cardArt(terrain.carteId)} alt="" />
-                <RpgCadreCarte carte={carte} />
+                <RpgCadreCarte carte={carte} table />
                 {groupe.count > 1 && <span className="rpg-terrain-stack__count" aria-hidden="true">×{groupe.count}</span>}
                 {groupe.count > 1 && groupe.tapped > 0 && (
                   <span className="rpg-terrain-stack__engagement" aria-hidden="true">↻{groupe.tapped}</span>
@@ -16182,7 +16182,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                 onBlur={masquerApercuSurvol}
               >
                 <img src={cardArt(terrain.carteId)} alt="" />
-                <RpgCadreCarte carte={carte} />
+                <RpgCadreCarte carte={carte} table />
                 {groupe.count > 1 && <span className="rpg-terrain-stack__count" aria-hidden="true">×{groupe.count}</span>}
                 {groupe.count > 1 && groupe.tapped > 0 && (
                   <span className="rpg-terrain-stack__engagement" aria-hidden="true">↻{groupe.tapped}</span>

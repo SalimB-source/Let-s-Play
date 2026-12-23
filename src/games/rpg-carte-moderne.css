@@ -1,51 +1,61 @@
-/* ── La face moderne des cartes ──────────────────────────────────────────────
-   L'illustration occupe toute la carte. Le reste tient dans trois repères :
-   l'onglet d'or du coût dans le coin, les effets en pierres plates à droite,
-   et l'attaque et la défense en grands chiffres sur un voile sombre en bas.
-   Toutes les mesures suivent la largeur de la carte (`cqw`) : la même face
-   se lit en main, sur la table, au mulligan et dans l'aperçu.
+/* ── La face « Sablier » ─────────────────────────────────────────────────────
+   Une carte se lit de haut en bas : l'illustration dans la chambre haute, le
+   nom au col, le texte sur le sable de la chambre basse. Sur la table, la même
+   silhouette encadre l'illustration entière et le texte disparaît.
+   Le dessin vient de `rpgCadreSablier.js`, percé d'une fenêtre au-dessus de
+   l'illustration. Toutes les mesures suivent la largeur de la carte (`cqw`) :
+   la même face se lit en main, au mulligan, au catalogue et dans l'aperçu.
 
    `:is(…, #carte-moderne)` ne désigne aucun élément réel : il donne à ces
    règles la priorité sur les réglages plus anciens. */
+@font-face { font-family: 'Cinzel Sablier'; font-weight: 800; font-display: swap; src: url('./assets/polices/cinzel-latin-800-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Alegreya Sablier'; font-weight: 500; font-display: swap; src: url('./assets/polices/alegreya-sans-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Alegreya Sablier'; font-weight: 800; font-display: swap; src: url('./assets/polices/alegreya-sans-latin-800-normal.woff2') format('woff2'); }
 
 .rpg-face-moderne {
-  --face-teinte: #d8bc86;
-  --face-teinte-2: #d8bc86;
+  --face-teinte: #c9a15a;
+  --face-teinte-2: #c9a15a;
   position: absolute;
   inset: 0;
   z-index: 1;
   display: block;
   border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(0deg,
-    rgb(5 7 12 / .94) 0%,
-    rgb(5 7 12 / .74) 15%,
-    color-mix(in srgb, var(--face-teinte) 16%, rgb(5 7 12 / .34)) 27%,
-    transparent 42%);
+  background: var(--cadre-carte) center / 100% 100% no-repeat;
 }
-/* Le liseré : un trait fin à la couleur de l'élément, plus clair en haut. */
-.rpg-face-moderne::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: clamp(1.5px, 2.2cqw, 4px);
-  background: linear-gradient(135deg,
-    color-mix(in srgb, var(--face-teinte) 72%, #fff) 0%,
-    var(--face-teinte) 46%,
-    var(--face-teinte-2) 54%,
-    color-mix(in srgb, var(--face-teinte-2) 62%, #05070c) 100%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+.rpg-face-moderne[data-cadre='table'] { background-image: var(--cadre-table); }
+/* L'illustration se cale dans la chambre haute, cadrée sur le visage. */
+:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-cadre='carte']) > img:not(#carte-moderne) {
+  box-sizing: border-box;
+  padding: 5% 6% 14%;
+  object-fit: cover;
+  object-position: 50% 0;
 }
-/* Une mythique garde ce même trait, traversé de reflets d'or. */
-.rpg-face-moderne[data-rarete='mythique']::before {
-  background: linear-gradient(135deg,
-    #fff3c4 0%,
-    var(--face-teinte) 26%,
-    #ffe08a 50%,
-    var(--face-teinte-2) 74%,
-    #fff3c4 100%);
+.rpg-face-moderne > span { position: absolute; display: grid; place-content: center; text-align: center; }
+.rpg-face-moderne__nom {
+  inset: 49.4% 3% auto;
+  height: 10%;
+  color: #fff1cd;
+  font: 800 var(--corps-nom, 5cqw)/1 'Cinzel Sablier', Georgia, serif;
+  text-shadow: 0 .5cqw .6cqw #000a;
+  white-space: nowrap;
+}
+.rpg-face-moderne__texte {
+  inset: 62.9% 10% auto;
+  height: 28.3%;
+  color: #2c1a0c;
+  font: 500 var(--corps-texte, 4.4cqw)/1.08 'Alegreya Sablier', 'Google Sans', system-ui, sans-serif;
+  font-variant-numeric: lining-nums;
+}
+.rpg-face-moderne[data-stats] > .rpg-face-moderne__texte { inset-inline: 20.6%; }
+.rpg-face-moderne__texte > span + span { margin-top: .16em; }
+:is(body, #carte-moderne) .rpg-face-moderne__texte b { color: inherit; font: inherit; font-weight: 800; letter-spacing: normal; text-transform: none; }
+.rpg-face-moderne__type {
+  inset: 91.2% 21% auto;
+  color: #6b451b;
+  font: 800 3.2cqw/1 'Alegreya Sablier', 'Google Sans', system-ui, sans-serif;
+  letter-spacing: .04em;
+  white-space: nowrap;
 }
 
 /* Les faces concernées, toutes surfaces confondues. */
@@ -64,25 +74,27 @@
 /* L'ancien contour épais laisse la place au liseré. */
 :is(body, #carte-moderne) .rpg-card--img:has(> .rpg-face-moderne) > .rpg-contour-defenseur { display: none; }
 
-/* ── Le coût : un onglet d'or posé dans le coin ───────────────────────────── */
+/* ── Le coût : une pièce d'or dans le coin ────────────────────────────────── */
 :is(body, #carte-moderne) :is(.rpg-card--img, .rpg-hand__card--img, .rpg-mulligan__card, .rpg-hover-card-preview__face, :has(> .rpg-face-moderne[data-face='complete'])):has(> .rpg-face-moderne) .rpg-mana-cost.rpg-mana-cost--or {
   position: absolute;
   z-index: 8;
-  top: 0;
-  left: 0;
+  top: 1cqw;
+  left: 1cqw;
   right: auto;
   bottom: auto;
   display: grid;
   place-items: center;
-  width: clamp(18px, 27cqw, 14px + 13cqw);
-  height: clamp(18px, 27cqw, 14px + 13cqw);
+  width: max(17px, 20cqw);
+  height: max(17px, 20cqw);
   margin: 0;
   padding: 0;
-  border-radius: 7px 0 min(9cqw, 16px);
-  background: linear-gradient(145deg, #ffe9a8 0%, #f3c04d 48%, #c98a1e 100%);
-  box-shadow: 0 0 0 clamp(1px, 1.2cqw, 2px) rgb(5 7 12 / .78), inset 0 1px 0 #fff8;
-  color: #1c1203;
-  font: 900 clamp(14px, 20cqw, 10px + 10cqw)/1 'Google Sans', system-ui, sans-serif;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, #fff3b0 0%, #eeb435 45%, #8d5910 100%);
+  box-shadow: 0 0 0 clamp(1px, 1cqw, 3px) #1a0f08, inset 0 0 0 clamp(1px, 1.2cqw, 4px) #a56c14, inset 0 0 0 clamp(1.5px, 1.9cqw, 6px) #ffe08a88;
+  color: #fff;
+  -webkit-text-stroke: clamp(2px, 3.2cqw, 12px) #1a0f08;
+  paint-order: stroke fill;
+  font: 800 max(12px, 13.5cqw)/1 'Cinzel Sablier', Georgia, serif;
   text-shadow: none;
   filter: none;
   transform: none;
@@ -93,33 +105,32 @@
   top: calc(100% + 2cqw);
   left: 2.5cqw;
   transform: none;
+  font: 800 max(8px, 5.4cqw)/1.3 'Google Sans', system-ui, sans-serif;
+  -webkit-text-stroke: 0;
 }
 
-/* Un site posé n'a pas de face à plat : il garde sa place, et prend l'onglet. */
+/* Un site posé n'a pas de face à plat : il garde sa place, et prend la pièce d'or. */
 :is(body, #carte-moderne) .rpg-card--site .rpg-mana-cost.rpg-mana-cost--or {
-  border-radius: 6px 0 min(9cqw, 14px);
-  background: linear-gradient(145deg, #ffe9a8 0%, #f3c04d 48%, #c98a1e 100%);
-  box-shadow: 0 0 0 1px rgb(5 7 12 / .78), inset 0 1px 0 #fff8;
-  color: #1c1203;
-  font-family: 'Google Sans', system-ui, sans-serif;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, #fff3b0 0%, #eeb435 45%, #8d5910 100%);
+  box-shadow: 0 0 0 clamp(1px, 1cqw, 3px) #1a0f08, inset 0 0 0 clamp(1px, 1.2cqw, 4px) #a56c14, inset 0 0 0 clamp(1.5px, 1.9cqw, 6px) #ffe08a88;
+  color: #fff;
+  -webkit-text-stroke: clamp(2px, 3.2cqw, 12px) #1a0f08;
+  paint-order: stroke fill;
+  font-family: 'Cinzel Sablier', Georgia, serif;
   text-shadow: none;
   filter: none;
 }
 :is(body, #carte-moderne) .rpg-card--site .rpg-mana-cost__piece { display: none; }
 
-/* ── Attaque et défense : deux grands chiffres sur le voile ───────────────── */
+/* ── Attaque et défense : un éclat de braise, un bouclier ─────────────────── */
 :is(body, #carte-moderne) :is(.rpg-card--img, .rpg-hand__card--img, .rpg-mulligan__card, .rpg-hover-card-preview__face, :has(> .rpg-face-moderne[data-face='complete'])):has(> .rpg-face-moderne) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) {
   position: absolute;
   z-index: 7;
-  inset: auto 5cqw 3.5cqw 5cqw;
-  display: grid;
-  grid-template: auto / max-content max-content;
-  align-items: center;
-  justify-content: space-between;
-  justify-items: start;
-  gap: 0;
+  inset: auto 0 0;
+  display: block;
   width: auto;
-  height: auto;
+  height: 0;
   margin: 0;
   padding: 0;
   border: 0;
@@ -128,79 +139,87 @@
   transform: none;
 }
 :is(body, #carte-moderne) :has(> .rpg-face-moderne) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) > :is(.rpg-card__stat--atk, .rpg-card__pt, .rpg-hand__stat) {
-  position: static;
-  display: inline-flex;
-  align-items: center;
-  gap: 1.8cqw;
-  width: auto;
+  --medaillon: max(20px, 19.4cqw);
+  position: absolute;
+  bottom: .6cqw;
+  left: .6cqw;
+  display: grid;
+  place-items: center;
+  width: var(--medaillon);
+  height: calc(var(--medaillon) * 1.12);
   min-width: 0;
-  height: auto;
   min-height: 0;
   margin: 0;
   padding: 0;
   border: 0;
   border-radius: 0;
-  background: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 112'%3E%3Cdefs%3E%3ClinearGradient id='a' x2='0' y2='1'%3E%3Cstop stop-color='%23ff9a52'/%3E%3Cstop offset='1' stop-color='%23a62f12'/%3E%3C/linearGradient%3E%3ClinearGradient id='o' x2='1' y2='1'%3E%3Cstop stop-color='%23fff0b8'/%3E%3Cstop offset='.5' stop-color='%2380551d'/%3E%3Cstop offset='1' stop-color='%23e6bb62'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M50 1 94 35V78L50 111 6 78V35Z' fill='%231a0f08'/%3E%3Cpath d='M50 10 86 39V74L50 101 14 74V39Z' fill='url(%23a)' stroke='url(%23o)' stroke-width='7'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
   box-shadow: none;
   color: #fff;
-  font: 900 clamp(14px, 25cqw, 13px + 12cqw)/1 'Google Sans', system-ui, sans-serif;
-  font-variant-numeric: tabular-nums;
-  text-shadow: 0 1px 2px #000, 0 0 5px #000;
+  font: 800 calc(var(--medaillon) * .62)/1 'Cinzel Sablier', Georgia, serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  text-shadow: none;
 }
-:is(body, #carte-moderne) :has(> .rpg-face-moderne) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) .rpg-stat-icon {
-  flex: 0 0 auto;
-  width: clamp(9px, 15cqw, 8px + 7cqw);
-  height: clamp(9px, 15cqw, 8px + 7cqw);
-  stroke-width: 2.4;
-  filter: drop-shadow(0 1px 1px #000);
+:is(body, #carte-moderne) :has(> .rpg-face-moderne) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) > :is(.rpg-card__pt, .rpg-hand__stat--def) {
+  right: .6cqw;
+  left: auto;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 112'%3E%3Cdefs%3E%3ClinearGradient id='a' x2='0' y2='1'%3E%3Cstop stop-color='%237cc4ff'/%3E%3Cstop offset='1' stop-color='%23174f96'/%3E%3C/linearGradient%3E%3ClinearGradient id='o' x2='1' y2='1'%3E%3Cstop stop-color='%23fff0b8'/%3E%3Cstop offset='.5' stop-color='%2380551d'/%3E%3Cstop offset='1' stop-color='%23e6bb62'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M3 12Q50-8 97 12V60Q92 92 50 111 8 92 3 60Z' fill='%231a0f08'/%3E%3Cpath d='M12 18Q50 2 88 18V58Q84 84 50 100 16 84 12 58Z' fill='url(%23a)' stroke='url(%23o)' stroke-width='7'/%3E%3C/svg%3E");
 }
-:is(body, #carte-moderne) :has(> .rpg-face-moderne) :is(.rpg-card__stat--atk, .rpg-hand__stat--atk) > .rpg-stat-icon { color: #ff9160; }
-:is(body, #carte-moderne) :has(> .rpg-face-moderne) :is(.rpg-card__pt, .rpg-hand__stat--def) > .rpg-stat-icon { color: #79c5ff; }
+:is(body, #carte-moderne) :has(> .rpg-face-moderne) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) .rpg-stat-value {
+  color: inherit;
+  font: 800 calc(var(--medaillon) * .62)/1 'Cinzel Sablier', Georgia, serif;
+  -webkit-text-stroke: calc(var(--medaillon) * .15) #1a0f08;
+  paint-order: stroke fill;
+}
+/* Sur la carte, « À distance » et « Attaque ciblée » sont écrits dans le texte.
+   Sur la table, un petit emblème posé sur l'éclat garde le type d'attaque. */
+:is(body, #carte-moderne) :has(> .rpg-face-moderne) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) .rpg-stat-icon { display: none; }
+:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-cadre='table']) > .rpg-card__foot > :is(.rpg-card__stat--atk, .rpg-card__pt) { --medaillon: max(24px, 31cqw); }
+:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-cadre='table']) > .rpg-card__foot > .rpg-card__stat--atk > .rpg-stat-icon {
+  position: absolute;
+  top: calc(var(--medaillon) * -.24);
+  left: 50%;
+  display: block;
+  width: calc(var(--medaillon) * .46);
+  height: calc(var(--medaillon) * .46);
+  color: #ffd9a8;
+  stroke-width: 2.6;
+  translate: -50% 0;
+  filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 2px #000);
+}
 /* Une valeur modifiée se lit à la couleur du chiffre. */
 :is(body, #carte-moderne) :has(> .rpg-face-moderne) > .rpg-card__foot > .is-buffed { color: #7df0a0; }
 :is(body, #carte-moderne) :has(> .rpg-face-moderne) > .rpg-card__foot > :is(.is-debuffed, .is-wounded) { color: #ff8f86; }
 
-/* Dans l'éventail (PC et portrait), la voisine recouvre le bord droit : les deux chiffres
-   restent l'un sous l'autre à gauche, toujours lisibles. */
-:is(body, #carte-moderne) :is(.rpg-hand, .moba__hand-item) > .rpg-hand__card--img:has(> .rpg-face-moderne) > .rpg-hand__stats {
-  grid-template: auto auto / max-content;
+/* Dans l'éventail (PC et portrait), la voisine recouvre le bord droit : le
+   bouclier se range au-dessus de l'éclat, toujours lisible. */
+:is(body, #carte-moderne) :is(.rpg-hand, .moba__hand-item) > .rpg-hand__card--img:has(> .rpg-face-moderne) > .rpg-hand__stats > .rpg-hand__stat--def {
   right: auto;
-  gap: 1cqw;
-}
-:is(body, #carte-moderne) :is(.rpg-hand, .moba__hand-item) > .rpg-hand__card--img > .rpg-face-moderne {
-  background: linear-gradient(20deg,
-    rgb(5 7 12 / .94) 0%,
-    rgb(5 7 12 / .7) 22%,
-    color-mix(in srgb, var(--face-teinte) 16%, rgb(5 7 12 / .3)) 36%,
-    transparent 54%);
+  bottom: calc(var(--medaillon) * 1.1);
+  left: .6cqw;
 }
 /* Le duel tactile en paysage range la main en grille : `--pay-vue` y donne la
    largeur visible d'une carte, et la défense s'arrête avant sa voisine. */
 @media (orientation: landscape) {
-  :is(.rpg-battle, .moba, #carte-moderne).rpg-battle--touch[data-scene="duel"] .rpg-hand > .rpg-hand__card--img:has(> .rpg-face-moderne) > .rpg-hand__stats {
-    grid-template: auto / max-content max-content;
-    right: calc(105cqw - var(--pay-vue, 100cqw));
+  :is(.rpg-battle, .moba, #carte-moderne).rpg-battle--touch[data-scene="duel"] .rpg-hand > .rpg-hand__card--img:has(> .rpg-face-moderne) > .rpg-hand__stats > .rpg-hand__stat--def {
+    bottom: .6cqw;
+    left: calc(min(100cqw, var(--pay-vue, 100cqw)) - var(--medaillon) - .6cqw);
   }
 }
 /* Même grille quand le bureau range aussi la main : la carte porte alors
    `--pay-vue`. Sans cette variable, l'éventail garde sa colonne. */
 @container style(--pay-vue) {
-  :is(body, #carte-moderne) .rpg-hand > .rpg-hand__card--img:has(> .rpg-face-moderne) > .rpg-hand__stats {
-    grid-template: auto / max-content max-content;
-    right: calc(105cqw - var(--pay-vue));
+  :is(body, #carte-moderne) .rpg-hand > .rpg-hand__card--img:has(> .rpg-face-moderne) > .rpg-hand__stats > .rpg-hand__stat--def {
+    bottom: .6cqw;
+    left: calc(min(100cqw, var(--pay-vue)) - var(--medaillon) - .6cqw);
   }
 }
-/* Un équipement écrit un bonus signé : deux signes de plus à loger. */
-:is(body, #carte-moderne) :is(.rpg-hand__card--img, .rpg-mulligan__card, .rpg-hover-card-preview__face, :has(> .rpg-face-moderne[data-face='complete'])):has(> .rpg-cadre-carte) > :is(.rpg-hand__stats, .rpg-mulligan__stats, .rpg-card__foot) > :is(.rpg-hand__stat, .rpg-card__stat--atk, .rpg-card__pt) {
-  gap: .5cqw;
-  font-size: clamp(11px, 19cqw, 12px + 9cqw);
-}
-:is(body, #carte-moderne) :is(.rpg-hand__card--img, .rpg-mulligan__card, .rpg-hover-card-preview__face, :has(> .rpg-face-moderne[data-face='complete'])):has(> .rpg-cadre-carte) > :is(.rpg-hand__stats, .rpg-mulligan__stats, .rpg-card__foot) .rpg-stat-icon {
-  width: max(8px, 12cqw);
-  height: max(8px, 12cqw);
-}
+/* Un équipement écrit un bonus signé : un signe de plus à loger. */
+:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-stats='arme']) > :is(.rpg-hand__stats, .rpg-mulligan__stats, .rpg-card__foot) .rpg-stat-value { font-size: calc(var(--medaillon) * .47); }
 
-/* L'éclair ou la spirale tient entre les deux chiffres, dans la carte. */
+/* La carte écrit son effet activé. Sur la table, l'éclair ou la spirale tient
+   entre les deux médaillons ; ailleurs, seul un effet en recharge le montre. */
+:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-cadre='carte']) > .rpg-card__effet-badge:not(.is-indisponible) { display: none; }
 :is(body, #carte-moderne) :is(.rpg-card--img, .rpg-hand__card--img, .rpg-mulligan__card, .rpg-hover-card-preview__face, :has(> .rpg-face-moderne[data-face='complete'])):has(> .rpg-face-moderne) > .rpg-card__effet-badge {
   bottom: 4cqw;
   transform: translateX(-50%);
@@ -212,12 +231,14 @@
 }
 :is(body, #carte-moderne) :has(> .rpg-face-moderne) > .rpg-card__effet-badge > svg { width: min(20cqw, 10px + 10cqw); height: min(21cqw, 11px + 10cqw); }
 /* Deux effets activables (créature et arme) : au-dessus des chiffres. */
-:is(body, #carte-moderne) :has(> .rpg-face-moderne) > :is(.rpg-card__effet-badge--duo-principal, .rpg-card__effet-badge--arme-duo) { bottom: 30cqw; }
+:is(body, #carte-moderne) :has(> .rpg-face-moderne) > :is(.rpg-card__effet-badge--duo-principal, .rpg-card__effet-badge--arme-duo) { bottom: 34cqw; }
 
 /* ── Les effets : la même pierre, à plat ──────────────────────────────────── */
 :has(> .rpg-face-moderne) .rpg-card-icones .rpg-effet-icone > :is(polygon, path, circle, rect):nth-child(1) { fill: #05070c; stroke: #05070c; }
 :has(> .rpg-face-moderne) .rpg-card-icones .rpg-effet-icone > :is(polygon, path, circle, rect):nth-child(2) { fill: none; }
-:has(> .rpg-face-moderne) > .rpg-card-icones--colonne { margin: 3cqw 3cqw 0 0; }
+:has(> .rpg-face-moderne) > .rpg-card-icones--colonne { margin: 7cqw 7cqw 0 0; }
+/* La carte nomme ses effets dans son texte : les pierres restent sur la table. */
+:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-cadre='carte']) > .rpg-card-icones { display: none; }
 
 /* ── Vignettes et cartes révélées ─────────────────────────────────────────
    `RpgFaceCarte` pose la face complète sur une simple illustration. Le calque
@@ -227,29 +248,19 @@
   border: 0;
 }
 :is(body, #carte-moderne) .rpg-souk__carte-art:has(> .rpg-face-moderne[data-face='complete']) { position: absolute; }
-:is(body, #carte-moderne) .rpg-face-moderne[data-face='complete'] ~ .rpg-card-icones--colonne {
-  inset: 0 0 auto auto;
-  margin: 4cqw 4cqw 0 0;
-  gap: 1.5cqw;
-}
-:is(body, #carte-moderne) .rpg-face-moderne[data-face='complete'] ~ .rpg-card-icones--colonne :is(.rpg-card-icone, .rpg-effet-icone) {
-  width: clamp(14px, 19cqw, 12px + 9cqw);
-  height: clamp(14px, 19cqw, 12px + 9cqw);
-}
-/* Au Souk, le nombre d'exemplaires et le tampon laissent la face lisible. */
-:is(body, #carte-moderne) .rpg-souk__carte-art > .rpg-face-moderne ~ .rpg-card-icones--colonne { margin-top: 21cqw; }
-:is(body, #carte-moderne) .rpg-souk__carte-volume:has(.rpg-face-moderne) > .rpg-souk__carte-tampon { bottom: 24%; }
-/* Une petite vignette garde l'essentiel : le coût et les deux chiffres. */
-@container (max-width: 72px) {
-  :is(body, #carte-moderne) .rpg-face-moderne[data-face='complete'] ~ :is(.rpg-card-icones, .rpg-card__effet-badge) { display: none; }
-  /* Le bonus signé d'un équipement prend la place des icônes. */
-  :is(body, #carte-moderne) :has(> .rpg-cadre-carte):has(> .rpg-face-moderne[data-face='complete']) > .rpg-card__foot .rpg-stat-icon { display: none; }
-  :is(body, #carte-moderne) :has(> .rpg-cadre-carte):has(> .rpg-face-moderne[data-face='complete']) > .rpg-card__foot { inset: auto 9cqw 7cqw; }
+:is(body, #carte-moderne) .rpg-souk__carte-volume:has(.rpg-face-moderne) > .rpg-souk__carte-tampon { bottom: 53%; }
+/* Sous la taille où le texte se lit, une vignette prend le dessin de la table :
+   l'illustration entière, le coût et les deux chiffres. */
+@container (max-width: 76px) {
+  .rpg-face-moderne[data-face='complete'] { background-image: var(--cadre-table); }
+  .rpg-face-moderne[data-face='complete'] > span { display: none; }
+  :is(body, #carte-moderne) :has(> .rpg-face-moderne[data-face='complete']) > img:not(#carte-moderne) { padding: 0; object-position: 50% 30%; }
+  :is(body, #carte-moderne) .rpg-face-moderne[data-face='complete'] ~ .rpg-card__effet-badge { display: none; }
 }
 @container (max-width: 50px) {
-  .rpg-face-moderne[data-face='complete'] ~ .rpg-card__foot { display: none; }
+  :is(body, #carte-moderne) .rpg-face-moderne[data-face='complete']:not(#ecu) ~ :is(.rpg-card__foot, .rpg-mana-cost) :is(.rpg-card__stat--atk, .rpg-card__pt, .rpg-card__niveau-evolution) { display: none; }
 }
-/* Le coût dans les lignes de l'atelier : le même onglet, détaché. */
+/* Le coût dans les lignes de l'atelier : la même dorure. */
 :is(body, #carte-moderne) .rpg-atelier__cout {
   border: 0;
   border-radius: 6px 2px;
@@ -265,38 +276,22 @@
    par les rayons de la carte : les halos, les contours de ciblage et les
    voiles d'état la suivent d'eux-mêmes. Sans `corner-shape`, le bas s'arrondit. */
 :is(body, #carte-moderne) :has(> .rpg-face-moderne):has(> .rpg-face-moderne[data-forme='ecu']):not(#ecu) {
-  border-radius: 8px 8px 50% 50% / 8px 8px 27% 27%;
-  corner-shape: round round superellipse(.6) superellipse(.6);
-  overflow: clip;
+  border-radius: 8px 8px 50% 50% / 8px 8px 13.6% 13.6%;
+  corner-shape: round round bevel bevel;
 }
-:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-forme='ecu']) > :is(img, .rpg-face-moderne),
-.rpg-face-moderne[data-forme='ecu']::before {
+:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-forme='ecu']) > :is(img, .rpg-face-moderne, .rpg-card__resonance, .rpg-card__frost, .rpg-card__blood, .rpg-card__brume, .rpg-card__envol) {
   border-radius: inherit;
   corner-shape: inherit;
 }
-.rpg-face-moderne[data-forme='ecu'] {
-  background: linear-gradient(0deg,
-    rgb(5 7 12 / .92) 0%,
-    rgb(5 7 12 / .78) 26%,
-    color-mix(in srgb, var(--face-teinte) 16%, rgb(5 7 12 / .34)) 38%,
-    transparent 52%);
-}
-/* Les chiffres remontent au-dessus de l'arrondi, l'effet activé prend la pointe. */
-:is(body, #carte-moderne) :has(> .rpg-face-moderne):has(> .rpg-face-moderne[data-forme='ecu']):not(#ecu) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) {
-  inset: auto 9cqw 17cqw;
-}
-:is(body, #carte-moderne) :has(> .rpg-face-moderne):has(> .rpg-face-moderne[data-forme='ecu']):not(#ecu) > .rpg-card__effet-badge { bottom: 3cqw; }
-:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-forme='ecu']) > .rpg-card-icones--colonne.is-ecu-double {
+/* Le texte, le type et les médaillons remontent au-dessus de la pointe. */
+.rpg-face-moderne[data-forme='ecu'] > .rpg-face-moderne__texte { height: 23.2%; }
+.rpg-face-moderne[data-forme='ecu'] > .rpg-face-moderne__type { top: 88.3%; }
+:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-forme='ecu']) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats):not(#ecu) { bottom: 13cqw; }
+:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-cadre='table'][data-forme='ecu']) > .rpg-card-icones--colonne.is-ecu-double {
   display: grid;
   grid-template-columns: repeat(2, max-content);
   direction: rtl;
   width: max-content;
-}
-/* En vignette, les deux chiffres reprennent la largeur pour tenir dans la carte. */
-@container (max-width: 46px) {
-  :is(body, #carte-moderne) :has(> .rpg-face-moderne):not(#ecu) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) { inset-inline: 3cqw; }
-  :is(body, #carte-moderne) :has(> .rpg-face-moderne):not(#ecu) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) > :is(.rpg-card__stat--atk, .rpg-card__pt, .rpg-hand__stat) { gap: 0; font-size: 12px; }
-  :is(body, #carte-moderne) :has(> .rpg-face-moderne):not(#ecu) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) .rpg-stat-icon { width: 7px; height: 7px; }
 }
 /* Au Souk, le volume derrière l'illustration n'ajoute pas de second bord. */
 :is(body, #carte-moderne) .rpg-souk__carte-volume:has(.rpg-face-moderne) {
@@ -305,12 +300,12 @@
   box-shadow: none;
 }
 :is(body, #carte-moderne) .rpg-souk__carte-volume:has(.rpg-face-moderne[data-forme='ecu']) > .rpg-souk__carte-reflet {
-  border-radius: 8px 8px 50% 50% / 8px 8px 27% 27%;
-  corner-shape: round round superellipse(.6) superellipse(.6);
+  border-radius: 8px 8px 50% 50% / 8px 8px 13.6% 13.6%;
+  corner-shape: round round bevel bevel;
 }
 .rpg-card-destruction-fx.is-ecu {
-  border-radius: 8px 8px 50% 50% / 8px 8px 27% 27%;
-  corner-shape: round round superellipse(.6) superellipse(.6);
+  border-radius: 8px 8px 50% 50% / 8px 8px 13.6% 13.6%;
+  corner-shape: round round bevel bevel;
 }
 .rpg-card-destruction-fx.is-ecu > b { margin-bottom: 22%; }
 

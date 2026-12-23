@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import { CARD_FRAME_COLORS } from '../src/games/rpgCards.js';
 
-test('chaque face porte le liseré de ses couleurs, avec ou sans cadre d’équipement', async () => {
+test('chaque face porte les couleurs de ses éléments, équipement compris', async () => {
   const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'silent' });
   try {
     const { default: Cadre } = await vite.ssrLoadModule('/src/games/RpgCadreCarte.jsx');
@@ -15,14 +15,13 @@ test('chaque face porte le liseré de ses couleurs, avec ou sans cadre d’équi
 
     const creature = html({ kind: 'creature', element: 'neige' });
     assert.match(creature, /class="rpg-face-moderne"/);
-    assert.doesNotMatch(creature, /rpg-cadre-carte/, 'une créature n’a pas de cadre');
     assert.ok(creature.includes(`--face-teinte:${couleur('neige')};--face-teinte-2:${couleur('neige')}`));
 
     const hybride = html({ kind: 'creature', colors: ['sable', 'braise'] });
     assert.ok(hybride.includes(`--face-teinte:${couleur('braise')};--face-teinte-2:${couleur('sable')}`), 'ordre canonique');
 
     const arme = html({ kind: 'arme', element: 'sable', rarity: 'mythique' });
-    assert.match(arme, /rpg-cadre-carte--sablier.*rpg-face-moderne/);
+    assert.match(arme, /data-stats="arme"/);
     assert.match(arme, /data-rarete="mythique"/);
   } finally { await vite.close(); }
 });
