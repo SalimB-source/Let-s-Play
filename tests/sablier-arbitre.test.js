@@ -712,7 +712,7 @@ test('PvP : un effet d’arrivée ne suspend ni les intentions ni le sablier', a
   const d = ligne.etat;
   Object.assign(d, { numeroTour: 10, premierTour: false, manaEssaiDemarre: true, tour: 'joueur', phase: 'principale', mulliganFait: { joueur: true, sorcier: true } });
   for (const camp of ['joueur', 'sorcier']) Object.assign(d[camp], { mana: { eau: 50, sable: 50, braise: 50, neige: 50, tenebres: 50 }, manaChoixEnAttente: false, main: [] });
-  d.joueur.main = ['scalde-des-runes'];
+  d.joueur.main = ['scalde-des-runes']; d.joueur.or = 3;
   const coup = await api(monde, HOTE, { action: 'jouer', code, seq: ligne.seq, intention: { type: 'jouer-carte', carteId: 'scalde-des-runes' } });
   assert.equal(coup.ok, true, JSON.stringify(coup));
   assert.equal(coup.etat.flashCartes.at(-1).type, 'arrivee');
@@ -727,7 +727,7 @@ test('PvP : la pose d’un site légendaire ne met pas la partie en pause', asyn
   const ligne = monde.magasin.duels.get(code), d = ligne.etat;
   Object.assign(d, { numeroTour: 10, premierTour: false, manaEssaiDemarre: true, tour: 'joueur', phase: 'principale', mulliganFait: { joueur: true, sorcier: true } });
   for (const camp of ['joueur', 'sorcier']) Object.assign(d[camp], { mana: { eau: 50, sable: 50, braise: 50, neige: 50, tenebres: 50 }, manaChoixEnAttente: false, main: [] });
-  d.joueur.main = ['forge-des-rois-cendres'];
+  d.joueur.main = ['forge-des-rois-cendres']; d.joueur.or = 3;
   const coup = await api(monde, HOTE, { action: 'jouer', code, seq: ligne.seq, intention: { type: 'jouer-carte', carteId: 'forge-des-rois-cendres' } });
   assert.equal(coup.ok, true, JSON.stringify(coup));
   assert.equal(coup.etat.flashCartes.at(-1).type, 'site');
@@ -776,7 +776,7 @@ for (const deck of RPG_DECKS_PRECONSTRUITS) test(`Conquête PvP : préconstruit 
   assert.equal(jointure.etat.sorcier.main.length, 0);
   assert.equal(jointure.etat.sorcier.mainCount, 3);
   assert.equal(jointure.etat.joueur.or, 0);
-  assert.equal(jointure.etat.sorcier.or, 3);
+  assert.equal(jointure.etat.sorcier.or, 2);
 });
 
 test('Conquête PvP : les copies du deck personnel sont contrôlées depuis la bourse du compte', async () => {

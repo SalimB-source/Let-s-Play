@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { cardById, RPG_DUEL_CARDS, RPG_ARME_CARDS } from '../src/games/rpgCards.js';
 import { RPG_SITES_LEGENDAIRES } from '../src/games/rpgSitesLegendaires.js';
 import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgFinDeTour, rpgPeutPayer, rpgDefendre, rpgPeutAttaquer, rpgEnvoyerCreatureCimetiere, rpgBlesserCreature, rpgReglerHasard, rpgDeclencherBlocage, rpgActiverCapacite, rpgPeutActiverCapacite, rpgPeutActiverArme, rpgActiverArme } from '../src/games/rpgDuel.js';
+import { rpgRevenuBaseOr } from '../src/games/rpgRevenuOr.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaPlacementCoherent, rpgMobaChoixActivation, rpgMobaActiverCapacite, rpgMobaPasserEffetCreature } from '../src/games/rpgMobaLocal.js';
 
@@ -10,13 +11,13 @@ function duel() { const d = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], pv
 function poser(d, side, id) { d.tour = side; d[side].main.push(id); d[side].invocationNormaleJouee = false; const r = rpgJouerCreature(d, side, id); assert.ok(r.ok, JSON.stringify(r)); return r.entite; }
 function cycle(d) { rpgFinDeTour(d); rpgFinDeTour(d); }
 
-test('or : 2 par tour, plus 1 sans combattant, réserve conservée', () => {
- const d = duel(); assert.equal(d.joueur.or, 3); assert.equal(d.sorcier.or, 0);
- cycle(d); assert.equal(d.joueur.or, 6); assert.equal(d.sorcier.or, 3);
+test('or : 1 puis 2 par tour, plus 1 sans combattant, réserve conservée', () => {
+ const d = duel(); assert.equal(d.joueur.or, 2); assert.equal(d.sorcier.or, 0);
+ cycle(d); assert.equal(d.joueur.or, 5); assert.equal(d.sorcier.or, 2);
  d.joueur.main = ['chien-du-guet'];
- assert.ok(rpgJouerCreature(d, 'joueur', 'chien-du-guet').ok); assert.equal(d.joueur.or, 4);
- cycle(d); assert.equal(d.joueur.or, 6); assert.equal(d.sorcier.or, 6);
- cycle(d); assert.equal(d.joueur.or, 8); assert.equal(d.sorcier.or, 9);
+ assert.ok(rpgJouerCreature(d, 'joueur', 'chien-du-guet').ok); assert.equal(d.joueur.or, 3);
+ cycle(d); assert.equal(d.joueur.or, 5); assert.equal(d.sorcier.or, 5);
+ cycle(d); assert.equal(d.joueur.or, 8, 'quatrième tour : base de 3'); assert.equal(d.sorcier.or, 8);
 });
 
 test('sacrifice : une pièce pour une créature peu coûteuse, deux pour un site protégé', () => {
@@ -67,7 +68,7 @@ test('les quatre sites ne produisent qu’après éveil, selon leur cadence, et 
  const sites=RPG_SITES_LEGENDAIRES.filter(c=>c.site.orParTour); assert.equal(sites.length,4);
  for (const carte of sites) {
   const d=duel(); d.joueur.or=30; const site=poser(d,'joueur',carte.id); const debut=d.joueur.or;
-  const revenu = n => n * 3;
+  const revenu = (n, tours) => Array.from({ length: n }, (_, i) => rpgRevenuBaseOr(tours + i + 1) + 1).reduce((a, b) => a + b, 0);
   let tours = d.joueur.toursRevenuOr;
   for(let i=0;i<carte.site.compteurs;i++) cycle(d);
   assert.equal(d.joueur.or,debut+revenu(carte.site.compteurs,tours),carte.id); assert.ok(site.siteEveille);
@@ -206,5 +207,5 @@ test('une ancienne sauvegarde conserve les compteurs par camp sans doubler le re
  const d=duel(); d.numeroTour=5; d.tour='joueur'; delete d.joueur.toursRevenuOr; delete d.sorcier.toursRevenuOr;
  d.joueur.or=d.sorcier.or=0;
  rpgFinDeTour(d); assert.equal(d.sorcier.or,3); assert.equal(d.sorcier.toursRevenuOr,3);
- rpgFinDeTour(d); assert.equal(d.joueur.or,3); assert.equal(d.joueur.toursRevenuOr,4);
+ rpgFinDeTour(d); assert.equal(d.joueur.or,4); assert.equal(d.joueur.toursRevenuOr,4);
 });

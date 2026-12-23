@@ -1,6 +1,14 @@
 import { duelCardById } from './rpgCards.js';
+import { rpgNumeroTour } from './rpgInvocation.js';
 
-export const RPG_REVENU_OR_BASE = 2;
+/** Revenu de base selon le tour personnel du camp : 1 or au premier, puis
+ * 2 dès le deuxième, 3 dès le quatrième et 4 à partir du septième. */
+export const RPG_PALIERS_REVENU_OR = Object.freeze([
+  Object.freeze({ tour: 1, or: 1 }),
+  Object.freeze({ tour: 2, or: 2 }),
+  Object.freeze({ tour: 4, or: 3 }),
+  Object.freeze({ tour: 7, or: 4 }),
+]);
 export const RPG_BONUS_RECONSTRUCTION_OR = 1;
 
 /** Le plateau du propriétaire fait foi, pas l'aptitude à attaquer ce tour-ci.
@@ -17,9 +25,24 @@ export function rpgBonusReconstructionOr(duel, cote = 'joueur') {
   return combattant ? 0 : RPG_BONUS_RECONSTRUCTION_OR;
 }
 
-/** Revenu garanti à cet instant, hors sources et effets de cartes. */
-export function rpgRevenuDebutTourOr(duel, cote = 'joueur') {
-  return RPG_REVENU_OR_BASE + rpgBonusReconstructionOr(duel, cote);
+export function rpgRevenuBaseOr(tourPersonnel) {
+  const tour = Math.max(1, Math.floor(Number(tourPersonnel) || 1));
+  return RPG_PALIERS_REVENU_OR.findLast((palier) => tour >= palier.tour).or;
+}
+
+/** Tours personnels déjà commencés par ce camp, tour en cours compris. Les
+ * anciennes sauvegardes sans compteur le déduisent du numéro global : le camp
+ * actif a toujours commencé autant de tours que l'autre, ou un de plus. */
+export function rpgToursRevenuOr(duel, cote = 'joueur') {
+  const compteur = duel?.[cote]?.toursRevenuOr;
+  if (compteur != null) return Math.max(0, Math.floor(Number(compteur) || 0));
+  const numero = rpgNumeroTour(duel ?? {});
+  return duel?.tour === cote ? Math.ceil(numero / 2) : Math.floor(numero / 2);
+}
+
+/** Revenu garanti au tour personnel indiqué, hors sources et effets de cartes. */
+export function rpgRevenuDebutTourOr(duel, cote = 'joueur', tourPersonnel = rpgToursRevenuOr(duel, cote)) {
+  return rpgRevenuBaseOr(tourPersonnel) + rpgBonusReconstructionOr(duel, cote);
 }
 
 /** Revenu au prochain début de tour, avant le retrait des compteurs d’Heures.
@@ -48,6 +71,6 @@ function prochainGainHeuresOr(entite) {
 /** Revenu prévu à plateau inchangé : base, reconstruction, sources actives et primes d’Heures.
  * Les gains conditionnels (combat, sacrifice, mort, activation…) sont exclus. */
 export function rpgProchainRevenuOr(duel, cote = 'joueur') {
-  return rpgRevenuDebutTourOr(duel, cote) + (duel?.[cote]?.creatures ?? [])
+  return rpgRevenuDebutTourOr(duel, cote, rpgToursRevenuOr(duel, cote) + 1) + (duel?.[cote]?.creatures ?? [])
     .reduce((total, entite) => total + rpgProchainRevenuSiteOr(entite) + prochainGainHeuresOr(entite), 0);
 }

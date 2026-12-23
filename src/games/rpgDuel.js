@@ -8,7 +8,7 @@ import { estEtourdie, estNeutraliseeEnCombat } from './rpgEtourdissement.js';
 import { origineGainOr } from './rpgGainsOr.js';
 import { rpgNoterPrixPv } from './rpgPrixPv.js';
 import { rpgOrSacrifice } from './rpgEconomie.js';
-import { RPG_REVENU_OR_BASE, rpgRevenuDebutTourOr, rpgProchainRevenuSiteOr } from './rpgRevenuOr.js';
+import { rpgBonusReconstructionOr, rpgRevenuDebutTourOr, rpgProchainRevenuSiteOr, rpgToursRevenuOr } from './rpgRevenuOr.js';
 import { largeurCarteDuel, largeurEntite, casesEmpreinte } from './rpgEmpreinteBase.js';
 import { ciblesFauchage, ciblesDerriereOverkill } from './rpgFauchageCombat.js';
 import { rpgConsommerInfiltration, rpgAttaquantPourInfiltration, rpgCibleSortVisible, rpgCibleActivationVisible } from './rpgInfiltration.js';
@@ -715,7 +715,7 @@ export function rpgNouveauDuel({ joueurDeck = [], sorcierDeck = [], joueurReserv
     animationsOr: [],
   };
   hasardParDuel.set(duel, rng);
-  // Le premier tour reçoit le même revenu que tous les suivants.
+  // Le premier tour reçoit le premier palier du revenu.
   crediterRevenuDebutTour(duel);
   // Même pioche de départ dans tous les modes (classique, sans terrains,
   // MOBA et PvP). Les éventuels atouts du sorcier s'ajoutent ensuite.
@@ -1086,7 +1086,7 @@ function gagnerOr(duel, cote, montant, raison, origine = null, cause = 'effet') 
  * n'exécute cette étape qu'une fois, même si un choix suspend la suite. */
 function crediterRevenuDebutTour(duel) {
   const montant = rpgRevenuDebutTourOr(duel, duel.tour);
-  const raison = montant > RPG_REVENU_OR_BASE
+  const raison = rpgBonusReconstructionOr(duel, duel.tour) > 0
     ? 'début du tour, dont 1 or de reconstruction : aucune créature combattante'
     : 'début du tour';
   gagnerOr(duel, duel.tour, montant, raison, null, 'tour');
@@ -13326,10 +13326,11 @@ function reprendreTransitionRetours(duel) {
 }
 
 function commencerNouveauTour(duel) {
+  // Les anciennes sauvegardes n'ont pas le compteur : le reconstituer à
+  // partir des tours déjà joués, avant de changer de camp et de numéro.
+  const toursPasses = rpgToursRevenuOr(duel, autre(duel.tour));
   duel.tour = autre(duel.tour);
   for (const cote of ['joueur', 'sorcier']) duel[cote].mortsCeTour = [];
-  // Les anciennes sauvegardes n'ont pas le compteur : le reconstituer à
-  // partir des tours déjà joués, avant d'incrémenter le numéro global.
   const campRevenu = duel[duel.tour];
   // Seuls les tours du contrôleur font avancer les recharges, y compris pour
   // un effet-réponse dépensé pendant le tour adverse.
@@ -13337,8 +13338,7 @@ function commencerNouveauTour(duel) {
     rpgAvancerRechargeActivation(entite);
     rpgAvancerRechargeArme(entite);
   }
-  const toursPasses = duel.tour === 'joueur' ? Math.ceil(rpgNumeroTour(duel) / 2) : Math.floor(rpgNumeroTour(duel) / 2);
-  campRevenu.toursRevenuOr = (campRevenu.toursRevenuOr ?? toursPasses) + 1;
+  campRevenu.toursRevenuOr = toursPasses + 1;
   crediterRevenuDebutTour(duel);
   for (const site of duel[duel.tour].creatures) {
     const config = duelCardById(site.carteId)?.site;

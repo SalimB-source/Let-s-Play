@@ -6,6 +6,7 @@ import { RPG_DUEL_CARDS, RPG_ELEMENTS, cardById, cardTypeLine, carteJouableSansT
 import { cardArtEntite } from '../src/games/rpgCardArt.js';
 import { rpgNouveauDuel, rpgJouerCreature, rpgFinDeTour, rpgPeutAttaquer, rpgPeutBloquerAttaquant, rpgBlesserCreature, rpgReglerHasard, rpgEnvoyerCreatureCimetiere } from '../src/games/rpgDuel.js';
 import { rpgCiblesIndividuellesClassique, rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
+import { rpgRevenuBaseOr } from '../src/games/rpgRevenuOr.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaPlacementCoherent, MOBA_CARTES_AUTORISEES, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaCiblesIndividuelles } from '../src/games/rpgMobaAttaqueIndividuelle.js';
@@ -22,7 +23,7 @@ function jouer(d, mode, cote, carteId, slot = 0) {
   return mode === 'moba' ? rpgMobaJouerCreature(d, cote, carteId, slot === 1 ? 'left' : 'right', 0)
     : mode === 'pvp' ? rpgPvpAppliquer(d, cote, { type: 'jouer-carte', carteId }) : rpgJouerCreature(d, cote, carteId);
 }
-const revenu = camp => camp.creatures.some(e => e.pv > 0 && !cardById(e.carteId)?.site) ? 2 : 3;
+const revenu = camp => rpgRevenuBaseOr(camp.toursRevenuOr) + (camp.creatures.some(e => e.pv > 0 && !cardById(e.carteId)?.site) ? 0 : 1);
 
 test('cinq structures de coût 2, une par couleur, illustrées et disponibles dans les deux modes', () => {
   assert.equal(RPG_STRUCTURES.length, 5);

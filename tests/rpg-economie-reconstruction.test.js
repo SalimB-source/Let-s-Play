@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RPG_DUEL_CARDS } from '../src/games/rpgCards.js';
-import { rpgBonusReconstructionOr, rpgProchainRevenuOr } from '../src/games/rpgRevenuOr.js';
+import { rpgBonusReconstructionOr, rpgProchainRevenuOr, rpgRevenuBaseOr } from '../src/games/rpgRevenuOr.js';
 import { rpgNouveauDuel, rpgFinDeTour, rpgJouerCreature, rpgEnvoyerCreatureCimetiere, rpgBlesserCreature, rpgMulligan, rpgReglerHasard } from '../src/games/rpgDuel.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature } from '../src/games/rpgMobaLocal.js';
 import { rpgPvpAppliquer, rpgPvpVue } from '../src/games/rpgPvp.js';
@@ -29,7 +29,10 @@ function fin(d, mode) {
   if (mode === 'PvP') assert.ok(rpgPvpAppliquer(d, d.tour, { type: 'fin-de-tour' }).ok);
   else rpgFinDeTour(d);
 }
-function cycle(d, mode, cote, attendu) {
+const baseSuivante = (d, cote) => rpgRevenuBaseOr(d[cote].toursRevenuOr + 1);
+/** `supplement` : secours et sources, en plus du palier de base du tour. */
+function cycle(d, mode, cote, supplement) {
+  const base = baseSuivante(d, cote), attendu = base + supplement;
   const prevision = rpgProchainRevenuOr(d, cote), or = d[cote].or;
   assert.equal(prevision, attendu);
   fin(d, mode);
@@ -38,15 +41,15 @@ function cycle(d, mode, cote, attendu) {
   assert.equal(d.tour, cote);
   assert.equal(d[cote].or, or + attendu, 'la réserve conservée reçoit exactement la prévision');
   const events = d.animationsOr.filter(e => e.cause === 'tour' && e.cote === cote);
-  assert.equal(events.at(-1).montant, 2 + rpgBonusReconstructionOr(d, cote), 'versement de base et secours au coffre, hors revenus des cartes');
+  assert.equal(events.at(-1).montant, base + rpgBonusReconstructionOr(d, cote), 'versement de base et secours au coffre, hors revenus des cartes');
 }
 
 for (const mode of ['Duel', 'PvP', 'Conquête']) for (const cote of ['joueur', 'sorcier']) {
   test(`${mode} ${cote} : plateau vide, occupé, puis sacrifice sans secours immédiat`, () => {
     const d = partie(mode, cote);
-    cycle(d, mode, cote, 3);
+    cycle(d, mode, cote, 1);
     const c = poser(d, mode, cote, 'chien-du-guet');
-    cycle(d, mode, cote, 2);
+    cycle(d, mode, cote, 0);
     const or = d[cote].or, adv = d[autre(cote)].or;
     const res = mode === 'PvP' ? rpgPvpAppliquer(d, cote, { type: 'envoyer-cimetiere', entiteId: c.id })
       : rpgEnvoyerCreatureCimetiere(d, cote, c.id);
@@ -54,18 +57,18 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const cote of ['joueur', '
     assert.equal(d[cote].or, or + 1, 'seul le sacrifice est payé, pas la reconstruction');
     assert.equal(d[autre(cote)].or, adv, 'aucune prime pour un sacrifice');
     const recharge = JSON.parse(JSON.stringify(d));
-    cycle(recharge, mode, cote, 3);
-    cycle(recharge, mode, cote, 3);
+    cycle(recharge, mode, cote, 1);
+    cycle(recharge, mode, cote, 1);
   });
 
   test(`${mode} ${cote} : une Structure ne bloque pas le secours, un Défenseur oui`, () => {
     const d = partie(mode, cote);
     poser(d, mode, cote, 'echoppe-des-dinars');
-    cycle(d, mode, cote, 4); // 2 + 1 reconstruction + 1 Structure
+    cycle(d, mode, cote, 2); // 1 reconstruction + 1 Structure
     poser(d, mode, cote, 'gardien-de-la-porte-ardente', 1);
-    cycle(d, mode, cote, 3); // le Défenseur reste une créature combattante
+    cycle(d, mode, cote, 1); // le Défenseur reste une créature combattante
     const vue = rpgPvpVue(d, 'sorcier');
-    assert.equal(rpgProchainRevenuOr(vue, cote === 'joueur' ? 'sorcier' : 'joueur'), 3);
+    assert.equal(rpgProchainRevenuOr(vue, cote === 'joueur' ? 'sorcier' : 'joueur'), baseSuivante(d, cote) + 1);
   });
 
   test(`${mode} ${cote} : perdre sa dernière créature attend le prochain tour propre`, () => {
@@ -74,28 +77,28 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const cote of ['joueur', '
     rpgBlesserCreature(d, cote, c.id, 999, null, null, 'sort', null, null, autre(cote));
     assert.equal(d[cote].or, or, 'aucun secours instantané à la mort');
     assert.equal(d[autre(cote)].or, adv);
-    cycle(d, mode, cote, 3);
+    cycle(d, mode, cote, 1);
   });
 
   test(`${mode} ${cote} : secours figé avant les morts et retours de début de tour`, () => {
     const d = partie(mode, cote), c = poser(d, mode, cote, 'chien-du-guet');
     Object.assign(c, { pv: 1, brulure: true, brulureSourceCote: autre(cote) });
     d.tour = autre(cote);
-    let or = d[cote].or;
-    assert.equal(rpgProchainRevenuOr(d, cote), 2);
+    let or = d[cote].or, base = baseSuivante(d, cote);
+    assert.equal(rpgProchainRevenuOr(d, cote), baseSuivante(d, cote));
     fin(d, mode);
-    assert.equal(d[cote].or, or + 2, 'mort par brûlure après le revenu : pas de secours rétroactif');
+    assert.equal(d[cote].or, or + base, 'mort par brûlure après le revenu : pas de secours rétroactif');
     assert.equal(d[cote].creatures.length, 0);
-    assert.equal(rpgProchainRevenuOr(d, cote), 3);
+    assert.equal(rpgProchainRevenuOr(d, cote), baseSuivante(d, cote) + 1);
     // Un retour programmé n'est pas encore une présence sur le plateau.
     d[cote].retoursProgrammes.push({ carteId: 'chien-du-guet', toursRestants: 1,
       tenacite: true, ...(d.moba ? { mobaLane: 'left' } : {}) });
     d.tour = autre(cote);
-    or = d[cote].or;
+    or = d[cote].or; base = baseSuivante(d, cote);
     fin(d, mode);
-    assert.equal(d[cote].or, or + 3, 'retour après le revenu : le secours reste acquis');
+    assert.equal(d[cote].or, or + base + 1, 'retour après le revenu : le secours reste acquis');
     assert.equal(d[cote].creatures.length, 1);
-    assert.equal(rpgProchainRevenuOr(d, cote), 2);
+    assert.equal(rpgProchainRevenuOr(d, cote), baseSuivante(d, cote));
   });
 
   for (const cout of [1, 4, 5, 6, 7, 8]) test(`${mode} ${cote} : aucune prime d’effet pour coût ${cout}`, () => {
@@ -117,15 +120,15 @@ for (const mode of ['Duel', 'Conquête']) test(`${mode} : premier tour et mullig
   const d = (mode === 'Conquête' ? rpgMobaNouveauDuel : rpgNouveauDuel)({
     joueurDeck: Array(20).fill('chien-du-guet'), sorcierDeck: Array(20).fill('chien-du-guet'), pvp: true,
   });
-  assert.equal(d.joueur.or, 3);
+  assert.equal(d.joueur.or, 2);
   assert.equal(d.sorcier.or, 0, 'attend son premier tour');
   assert.equal(d.animationsOr.length, 1);
-  assert.equal(d.animationsOr[0].montant, 3);
+  assert.equal(d.animationsOr[0].montant, 2);
   for (const cote of ['joueur', 'sorcier']) rpgMulligan(d, cote, []);
-  assert.equal(d.joueur.or, 3, 'le mulligan ne rejoue pas le premier revenu');
+  assert.equal(d.joueur.or, 2, 'le mulligan ne rejoue pas le premier revenu');
   assert.equal(d.sorcier.or, 0);
   rpgFinDeTour(d);
-  assert.equal(d.sorcier.or, 3);
+  assert.equal(d.sorcier.or, 2);
 });
 
 test('lecture seule : Sites, Structures, morts et retours ne bloquent pas, toute créature vivante compte', () => {
