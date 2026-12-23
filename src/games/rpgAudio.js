@@ -87,6 +87,8 @@ const ECHANTILLONS_FICHIERS = Object.freeze([
   ['card_draw', new URL('./assets/card-draw.wav', import.meta.url), 'cardDrawAudio'],
   // Cliquetis métallique court, produit hors ligne par tools/make-piece-or.mjs.
   ['piece_or', new URL('./assets/piece-or.wav', import.meta.url), 'pieceOrAudio'],
+  // Montée de niveau d'une créature, calée sur son animation (tools/make-son-montee-niveau.mjs).
+  ['montee_niveau', new URL('./assets/montee-niveau.wav', import.meta.url), 'monteeNiveauAudio'],
   ['attackers_confirm', new URL('./assets/attackers-confirm.mp3', import.meta.url), 'attackersConfirmAudio'],
   ['player_attack_hit', new URL('./assets/player-attack-hit.wav', import.meta.url), 'playerAttackHitAudio'],
   ['weapon_break', new URL('./assets/weapon-break.mp3', import.meta.url), 'weaponBreakAudio'],
@@ -217,6 +219,9 @@ const RPG_SFX_TABLE = {
   card_draw: [{ kind: 'sample', at: 0, dur: 0.7, g: 1 }],
   // Cliquetis de la pièce gagnée : dose discrète (voir DOSE_PIECE_OR).
   piece_or: [{ kind: 'sample', at: 0, dur: 0.82, g: DOSE_PIECE_OR }],
+  // Souffle d'énergie, arpège de cloches au front de lumière, choc et cloche
+  // grave quand la carte retombe (montee-niveau.wav, 2,9 s).
+  montee_niveau: [{ kind: 'sample', at: 0, dur: 2.9, g: 1 }],
   attackers_confirm: [{ kind: 'sample', at: 0, dur: 0.7, g: 1 }],
   player_attack_hit: [{ kind: 'sample', at: 0, dur: 0.666, g: 1 }],
   [RPG_WEAPON_BREAK_SFX]: [{ kind: 'sample', at: 0, dur: 3.024, g: 1 }],

@@ -32,7 +32,7 @@ test('le catalogue se résume au survol et aux échantillons audio', () => {
     'abordage', 'attackers_confirm', 'block_impact', 'card_countered', 'card_draw',
     'cold_wind', 'creature_return', 'defaite', 'degats', 'degats_sorcier', 'destruction_hit', 'flame_gust', 'fleche', 'fleche_ratee', 'freeze_impact', 'furie_loup_neige', 'furie_viking', 'furie_viking_femelle', 'hover', 'soin_vie', 'soin_vie_adverse',
     'gameplay_menu_open_up', 'navire_arrivee', 'page_turn', 'piece_or', 'pirate_arrivee', 'pirate_dialogue', 'dwarf_dialogue', 'player_attack_hit', 'typewriter_key', 'victoire', 'weapon_break',
-    'foudre_marteau',
+    'foudre_marteau', 'montee_niveau',
   ].sort(), 'le son du duel = les échantillons de la table, survol compris');
   for (const name of RPG_SFX_NAMES) {
     const sequence = rpgSfx(name);

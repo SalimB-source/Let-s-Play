@@ -1,0 +1,25 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { creerMonteeNiveauWav, DUREE_MONTEE_NIVEAU } from '../tools/make-son-montee-niveau.mjs';
+import { rpgSfx } from '../src/games/rpgAudio.js';
+import { RPG_NIVEAUX_ECHANTILLONS } from '../src/games/rpgNiveauxSons.js';
+
+const wav = readFileSync(new URL('../src/games/assets/montee-niveau.wav', import.meta.url));
+
+test('la montée de niveau livre un son reproductible, mesuré et calé sur l’animation', () => {
+  assert.deepEqual(wav, creerMonteeNiveauWav());
+  assert.equal(wav.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(wav.readUInt16LE(22), 2, 'stéréo');
+  assert.equal(wav.readUInt32LE(24), 44100);
+  const duree = wav.readUInt32LE(40) / wav.readUInt32LE(28);
+  assert.ok(Math.abs(duree - DUREE_MONTEE_NIVEAU) < 1e-3);
+  assert.deepEqual(rpgSfx('montee_niveau'), [{ kind: 'sample', at: 0, dur: DUREE_MONTEE_NIVEAU, g: 1 }]);
+  assert.ok(RPG_NIVEAUX_ECHANTILLONS.montee_niveau, 'le fichier est mesuré (niveau commun)');
+});
+
+test('le duel joue le son au début de chaque montée, animée ou non', () => {
+  const page = readFileSync(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
+  assert.match(page, /jouerSfx\('montee_niveau'\);\s*animerEntites\(\s*\[evolution\.entityId\]/);
+  assert.match(page, /else if \(evoluees\.length\) \{[\s\S]*?jouerSfx\('montee_niveau'\)/);
+});

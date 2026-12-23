@@ -11619,6 +11619,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       const intervalle = duree + 180;
       ordreEvolution.forEach((evolution, index) => {
         programmerNettoyageVisuel(() => {
+          // Le son suit les temps de l'animation (2 s) : souffle, cloches au
+          // front de lumière, choc quand la carte retombe.
+          jouerSfx('montee_niveau');
           animerEntites(
             [evolution.entityId],
             'evolution',
@@ -11629,6 +11632,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           );
         }, index * intervalle);
       });
+    } else if (evoluees.length) {
+      // Sans animation, la montée de niveau s'entend quand même.
+      jouerSfx('montee_niveau');
     }
   };
 
