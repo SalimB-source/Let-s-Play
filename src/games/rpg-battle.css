@@ -1225,15 +1225,6 @@
     0 10px 26px rgba(0, 0, 0, .6);
 }
 
-/* Effet activé en recharge : la peinture s'éteint, comme un sort dépensé.
-   Seule l'illustration grise — le cadre, les pierres d'effets et les chiffres
-   ATQ/DÉF restent lisibles, et le givre d'une créature gelée continue de se
-   voir par-dessus (`.rpg-card__frost`). On ne grise pas l'image si la créature
-   est encore prête à attaquer : l'activation recharge, mais la carte reste jouable. */
-.rpg-card.is-activation-epuisee:not(.is-pret) .rpg-card__img {
-  filter: grayscale(.92) brightness(.6);
-}
-
 .rpg-card.is-down {
   filter: grayscale(1) brightness(.6);
   opacity: .55;
@@ -2863,25 +2854,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   box-shadow: 0 0 0 4px rgba(8, 24, 26, .9), 0 0 24px rgba(91, 240, 218, .72), 0 12px 28px rgba(0, 0, 0, .72);
   animation: rpg-target-pulse 1.2s ease-in-out infinite alternate;
 }
-/* La pulsation cyan habituelle éclaire la carte via `filter: brightness(...)`.
-   Au repos, une créature engagée reste grise même si elle est ciblable. Au
-   survol, elle reprend la pulsation colorée comme les autres cartes. */
-.rpg-card:is(.is-attacked, .is-action-effectuee).is-ciblable {
-  animation-name: rpg-target-pulse-engage;
-}
-.rpg-card:is(.is-attacked, .is-action-effectuee).is-ciblable:focus-visible {
-  animation-name: rpg-target-pulse;
-}
-@media (hover: hover) and (pointer: fine) {
-  .rpg-card:is(.is-attacked, .is-action-effectuee).is-ciblable:hover {
-    animation-name: rpg-target-pulse;
-  }
-}
-@keyframes rpg-target-pulse-engage {
-  from { filter: grayscale(1) brightness(.72); }
-  to { filter: grayscale(1) brightness(.84); }
-}
-
 .rpg-card.is-protege::after {
   content: '◇';
   position: absolute;
@@ -4145,9 +4117,8 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
     0 0 32px rgba(222, 38, 34, .42),
     0 12px 28px rgba(0, 0, 0, .65);
 }
-/* Une créature qui a frappé ne penche plus et ne s'allume plus : elle est
-   grisée avec sa face (`rpg-etats-cartes.css`, `is-attacked`). Seul le bond
-   d'attaque garde sa lueur rouge, le temps du coup. */
+/* Une créature qui a frappé ne penche plus et ne s'allume plus, mais garde ses
+   couleurs. Seul le bond d'attaque a sa lueur rouge, le temps du coup. */
 
 /* La main est consultable à tout moment ; seul le glisser-déposer joue la carte. */
 .rpg-hand__card[data-jouable="true"] { cursor: grab; }
