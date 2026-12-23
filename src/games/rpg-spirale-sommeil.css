@@ -1,0 +1,25 @@
+/* Au milieu de la créature, au-dessus de l'illustration grisée et sous les
+   chiffres, le coût et le médaillon d'arme. */
+.rpg-card__sommeil {
+  position: absolute;
+  z-index: 3;
+  top: 43%;
+  left: 50%;
+  width: 46%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  opacity: .88;
+  pointer-events: none;
+}
+.rpg-card__sommeil > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: rpg-sommeil-tourne 9s linear infinite;
+}
+@keyframes rpg-sommeil-tourne { to { rotate: -360deg; } }
+.is-reduced .rpg-card__sommeil > svg { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .rpg-card__sommeil > svg { animation: none; }
+}
