@@ -183,7 +183,8 @@
 :is(body, #carte-moderne) :has(> .rpg-face-moderne) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) .rpg-stat-value {
   color: inherit;
   font: 800 calc(var(--medaillon) * .62 / var(--zoom-texte, 1))/1 'Cinzel Sablier', Georgia, serif;
-  -webkit-text-stroke: calc(var(--medaillon) * .15) #1a0f08;
+  /* Un contour fin : lisible sur l'éclat sans alourdir le chiffre. */
+  -webkit-text-stroke: calc(var(--medaillon) * .07) #1a0f08;
   paint-order: stroke fill;
 }
 /* Sur la carte, « À distance » et « Attaque ciblée » sont écrits dans le texte.
