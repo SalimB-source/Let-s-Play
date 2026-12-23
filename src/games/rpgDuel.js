@@ -8,7 +8,8 @@ import { estEtourdie, estNeutraliseeEnCombat } from './rpgEtourdissement.js';
 import { origineGainOr } from './rpgGainsOr.js';
 import { rpgNoterPrixPv } from './rpgPrixPv.js';
 import { rpgOrSacrifice } from './rpgEconomie.js';
-import { rpgBonusReconstructionOr, rpgRevenuDebutTourOr, rpgProchainRevenuSiteOr, rpgToursRevenuOr } from './rpgRevenuOr.js';
+import { RPG_ETAL_TAILLE, RPG_ETAL_PRIX_RENOUVELLEMENT, etalActif, rpgPlacesLibresEtal } from './rpgEtal.js';
+import { rpgBonusReconstructionOr, rpgRevenuDebutTourOr, rpgProchainRevenuOr, rpgProchainRevenuSiteOr, rpgToursRevenuOr } from './rpgRevenuOr.js';
 import { largeurCarteDuel, largeurEntite, casesEmpreinte } from './rpgEmpreinteBase.js';
 import { ciblesFauchage, ciblesDerriereOverkill } from './rpgFauchageCombat.js';
 import { rpgConsommerInfiltration, rpgAttaquantPourInfiltration, rpgCibleSortVisible, rpgCibleActivationVisible } from './rpgInfiltration.js';
@@ -647,7 +648,7 @@ export function rpgDeclencherBlocage(duel, cote, cible) {
  * `sorcierIA` : profil de l'IA ({ niveau, style }) — voir rpgAI.js. Chaque
  * sorcier du mode Histoire peut porter le sien.
  */
-export function rpgNouveauDuel({ joueurDeck = [], sorcierDeck = [], joueurReserveAscension = undefined, sorcierReserveAscension = undefined, sorcierPuissance = 0, sorcierIA = null, rng = Math.random, modeMana = null, joueurCouleurs = null, sorcierCouleurs = null, pvp = false, sorcierAtouts = null, lignes = false } = {}) {
+export function rpgNouveauDuel({ joueurDeck = [], sorcierDeck = [], joueurReserveAscension = undefined, sorcierReserveAscension = undefined, sorcierPuissance = 0, sorcierIA = null, rng = Math.random, modeMana = null, joueurCouleurs = null, sorcierCouleurs = null, pvp = false, sorcierAtouts = null, lignes = false, etal = false } = {}) {
   const essaiMana = modeMana === RPG_MODE_MANA_ESSAI;
   const identiteJoueur = essaiMana ? couleursManaEssai(joueurDeck, joueurCouleurs) : null;
   const identiteSorcier = essaiMana ? couleursManaEssai(sorcierDeck, sorcierCouleurs) : null;
@@ -658,6 +659,8 @@ export function rpgNouveauDuel({ joueurDeck = [], sorcierDeck = [], joueurReserv
     // Le drapeau vient de la fabrique — la page le demande, une partie
     // sauvegardée le retrouve, et l'arbitre en ligne le pose aussi.
     ...(essaiMana && lignes ? { lignes: true } : {}),
+    // L'étal (`rpgEtal.js`) : même principe, un drapeau posé à la création.
+    ...(essaiMana && etal ? { etal: true } : {}),
     ...(pvp ? { pvp: true } : {}),
     tour: 'joueur',
     numeroTour: 1,
@@ -719,7 +722,7 @@ export function rpgNouveauDuel({ joueurDeck = [], sorcierDeck = [], joueurReserv
   crediterRevenuDebutTour(duel);
   // Même pioche de départ dans tous les modes (classique, sans terrains,
   // MOBA et PvP). Les éventuels atouts du sorcier s'ajoutent ensuite.
-  const mainDepart = essaiMana ? RPG_MANA_ESSAI_MAIN_DEPART : RPG_MAIN_DEPART;
+  const mainDepart = etalActif(duel) ? RPG_ETAL_TAILLE : essaiMana ? RPG_MANA_ESSAI_MAIN_DEPART : RPG_MAIN_DEPART;
   for (let i = 0; i < mainDepart; i += 1) {
     rpgPiocher(duel, 'joueur');
     rpgPiocher(duel, 'sorcier');
@@ -727,7 +730,8 @@ export function rpgNouveauDuel({ joueurDeck = [], sorcierDeck = [], joueurReserv
   // Le pacte de l'étage : cartes de départ supplémentaires côté sorcier, puis
   // sources de mana permanentes offertes. Une source offerte compte dans le
   // plafond de dix, exactement comme celles de la rampe.
-  for (let i = 0; i < atouts.main; i += 1) rpgPiocher(duel, 'sorcier');
+  const mainAtout = etalActif(duel) ? rpgPlacesLibresEtal(duel, 'sorcier') : atouts.main;
+  for (let i = 0; i < mainAtout; i += 1) rpgPiocher(duel, 'sorcier');
   if (atouts.pv) duel.log.push(`Le pacte de l’étage accorde ${atouts.pv} PV au sorcier.`);
   if (atouts.bouclier) duel.log.push(`Le pacte de l’étage pose un bouclier de ${atouts.bouclier} sur le sorcier.`);
   // Témoin de la main de départ : le mulligan n'est légal que tant qu'elle est
@@ -7774,15 +7778,67 @@ export function rpgSacrifierCreature(duel, cote, entiteId) {
   return { ok: true, entite, carteId: entite.carteId };
 }
 
-/** Départ volontaire depuis le champ, interdit après une attaque. */
-export function rpgEnvoyerCreatureCimetiere(duel, cote, entiteId) {
-  if (!duel?.[cote] || duel.tour !== cote || !['principale', 'principale2'].includes(duel.phase) || duel.fin?.gagnant || duel.fin?.nul || duel.moba?.winner
+/** Le camp agit librement : son tour, une phase principale, rien en suspens. */
+const actionLibre = (duel, cote) => Boolean(duel?.[cote]) && duel.tour === cote && ['principale', 'principale2'].includes(duel.phase)
+  && !(duel.fin?.gagnant || duel.fin?.nul || duel.moba?.winner
     || duel.fenetreReponse || duel.finDeTour || duel.combatDeclare || duel.arriveeEnAttente || duel.effetCreatureEnAttente
     || duel.mobaCreatureEnAttente || duel.mobaSortEnAttente || duel.boualemEnAttente
     || duel.destructionsEnAttente?.length || duel.defausseEnAttente || duel.renfortChoixEnAttente
     || duel.siteEnAttente || duel.mobaRechercheEnAttente || duel.transitionRetours || duel.activationFlashEnAttente
-    || duel.annonce || duel.moba?.centerChoice || duel[cote].manaChoixEnAttente)
-    return { ok: false, raison: 'moment-invalide' };
+    || duel.annonce || duel.moba?.centerChoice || duel[cote].manaChoixEnAttente);
+
+/** Pourquoi l'étal ne peut pas être renouvelé maintenant ; null s'il le peut.
+ * Une vue PvP masque le paquet et n'en garde que le compte. */
+export function rpgRefusRenouvelerEtal(duel, cote = 'joueur') {
+  if (!etalActif(duel) || !duel[cote]) return 'sans-etal';
+  if ((duel.modeMana === RPG_MODE_MANA_ESSAI && !duel.manaEssaiDemarre) || !actionLibre(duel, cote)) return 'moment-invalide';
+  const camp = duel[cote];
+  if (camp.etalRenouvele) return 'etal-renouvele';
+  if (!camp.main.length) return 'main-vide';
+  if (!(camp.deck?.length || camp.deckCount)) return 'paquet-vide';
+  if ((camp.or ?? 0) < RPG_ETAL_PRIX_RENOUVELLEMENT) return 'or';
+  return null;
+}
+
+/** Renouvelle l'étal une fois par tour : les cartes non réservées partent sous
+ * le paquet, autant de nouvelles arrivent. `reserve` : indice de `main` gardé. */
+export function rpgRenouvelerEtal(duel, cote = 'joueur', reserve = null) {
+  const refus = rpgRefusRenouvelerEtal(duel, cote);
+  if (refus) return { ok: false, raison: refus };
+  const camp = duel[cote];
+  if (reserve != null && (!Number.isInteger(reserve) || reserve < 0 || reserve >= camp.main.length)) return { ok: false, raison: 'hors-main' };
+  const sortantes = camp.main.filter((_, index) => index !== reserve);
+  if (!sortantes.length) return { ok: false, raison: 'main-vide' };
+  camp.or -= RPG_ETAL_PRIX_RENOUVELLEMENT;
+  camp.etalRenouvele = true;
+  camp.main = reserve == null ? [] : [camp.main[reserve]];
+  // `rpgPiocher` dépile la fin du tableau : le dessous du paquet est au début.
+  camp.deck.unshift(...sortantes);
+  for (let i = 0; i < sortantes.length; i += 1) rpgPiocher(duel, cote);
+  duel.log.push(`${cote === 'joueur' ? 'Vous renouvelez votre étal' : 'Le sorcier renouvelle son étal'} pour ${RPG_ETAL_PRIX_RENOUVELLEMENT} pièce d’or.`);
+  return { ok: true, sortantes: sortantes.length };
+}
+
+/** L'IA renouvelle quand elle n'a plus rien à acheter, sans gâcher une carte
+ * qu'elle pourra payer au prochain tour ni la dernière pièce utile. Elle
+ * réserve sa carte la plus chère encore à portée d'économies. */
+export function rpgRenouvelerEtalIA(duel, cote = 'sorcier') {
+  if (rpgRefusRenouvelerEtal(duel, cote)) return { ok: false, raison: 'indisponible' };
+  const camp = duel[cote];
+  const prix = camp.main.map((id) => coutOr(cardById(id)));
+  if (camp.or - RPG_ETAL_PRIX_RENOUVELLEMENT < 2 || prix.some((cout) => cout <= camp.or)) return { ok: false, raison: 'inutile' };
+  const prochainOr = camp.or + rpgProchainRevenuOr(duel, cote);
+  let reserve = null;
+  prix.forEach((cout, index) => {
+    if (cout <= prochainOr - RPG_ETAL_PRIX_RENOUVELLEMENT && (reserve == null || cout > prix[reserve])) reserve = index;
+  });
+  if (reserve == null && prix.some((cout) => cout <= prochainOr)) return { ok: false, raison: 'economie' };
+  return rpgRenouvelerEtal(duel, cote, camp.main.length > 1 ? reserve : null);
+}
+
+/** Départ volontaire depuis le champ, interdit après une attaque. */
+export function rpgEnvoyerCreatureCimetiere(duel, cote, entiteId) {
+  if (!actionLibre(duel, cote)) return { ok: false, raison: 'moment-invalide' };
   const entite = duel[cote].creatures.find((e) => e.id === entiteId);
   if (!entite) return { ok: false, raison: 'creature-invalide' };
   if (estEtourdie(entite)) return { ok: false, raison: 'etourdie' };
@@ -13398,6 +13454,7 @@ function commencerNouveauTour(duel) {
     for (const entite of [...duel[cote].creatures, ...prisonnieresMoba(duel, cote)]) entite.interditePremierTour = false;
   }
   for (const cote of ['joueur', 'sorcier']) if (duel[cote].renfortsAscensionJoues) duel[cote].renfortsAscensionJoues = {};
+  delete duel[duel.tour].etalRenouvele;
   duel[duel.tour].invocationNormaleJouee = false;
   duel[duel.tour].invocationsNormalesLignes = [];
   if (duel.moba) {
@@ -13444,7 +13501,12 @@ function commencerNouveauTour(duel) {
   camp.manaChoixEnAttente = false;
   camp.terrainPose = false;         // un nouveau terrain peut être posé (mode classique)
   for (const terrain of camp.terrains) terrain.tapped = false; // on dégage
-  if (!rpgPiocher(duel, duel.tour) && duel.modeMana === RPG_MODE_MANA_ESSAI) {
+  // Avec l'étal, seules les places vides se remplissent : un étal plein n'a
+  // rien demandé au paquet, donc ne fatigue pas.
+  const aPiocher = etalActif(duel) ? rpgPlacesLibresEtal(duel, duel.tour) : 1;
+  let piocheComplete = true;
+  for (let i = 0; i < aPiocher && piocheComplete; i += 1) piocheComplete = Boolean(rpgPiocher(duel, duel.tour));
+  if (!piocheComplete && duel.modeMana === RPG_MODE_MANA_ESSAI) {
     if (duel.moba) {
       // Le MOBA n'a pas de PV de sorcier uniques : un paquet vide ne cause
       // aucune fatigue. Les effets de pioche restent inchangés eux aussi.
@@ -13827,7 +13889,10 @@ export function rpgTourSorcierPreparationIA(duel, rng = Math.random) {
   // Sans interface, chaque carte annoncée est résolue aussitôt (pas de réponse du joueur).
   let garde = 12;
   while (garde-- > 0) {
-    if (!rpgSorcierAnnonceSuivante(duel, rng)) break;
+    if (!rpgSorcierAnnonceSuivante(duel, rng)) {
+      if (rpgRenouvelerEtalIA(duel, 'sorcier').ok) continue;
+      break;
+    }
     const res = rpgSorcierResoudreAnnonce(duel);
     if (!res.ok) break;
     if (res.entite) joue.push(res.entite);

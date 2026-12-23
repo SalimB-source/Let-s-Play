@@ -170,6 +170,7 @@ export function etatInitial(deckHote, deckInvite, graine) {
     // doivent compter les mêmes cases, sinon la première pose en ligne part
     // sur une rangée que l'adversaire ne voit pas.
     lignes: true,
+    etal: true,
     rng,
   });
   etat.hasard = { graine, compteur: consommes };

@@ -2,13 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RPG_MAIN_DEPART, rpgNouveauDuel, rpgMulligan, rpgMulliganSorcier, rpgDemarrerManaEssai, rpgExcesMainFinDeTour, rpgPreparerDefausseFinDeTour } from '../src/games/rpgDuel.js';
 import { RPG_MODE_MANA_ESSAI, RPG_MANA_ESSAI_MAIN_DEPART } from '../src/games/rpgManaEssai.js';
+import { RPG_ETAL_TAILLE } from '../src/games/rpgEtal.js';
 import { rpgMobaNouveauDuel } from '../src/games/rpgMobaLocal.js';
 import { etatInitial } from '../src/server/sablierArbitre.js';
 
 const deck = Array(30).fill('chien-du-guet');
 const hasard = () => .5;
 
-test('trois cartes piochées pour chaque camp en classique, sans terrains, MOBA et PvP', () => {
+test('trois cartes piochées pour chaque camp en classique, sans terrains et MOBA, quatre à l’étal en PvP', () => {
   assert.equal(RPG_MAIN_DEPART, 3);
   assert.equal(RPG_MANA_ESSAI_MAIN_DEPART, RPG_MAIN_DEPART);
   const parties = [
@@ -18,17 +19,18 @@ test('trois cartes piochées pour chaque camp en classique, sans terrains, MOBA 
     ['PvP en ligne', etatInitial(deck, deck, 42)],
   ];
   for (const [mode, duel] of parties) {
+    const taille = duel.etal ? RPG_ETAL_TAILLE : 3;
     for (const camp of ['joueur', 'sorcier']) {
-      assert.equal(duel[camp].main.length, 3, `${mode} : ${camp} commence avec trois cartes`);
-      assert.equal(duel[camp].deck.length, 27, `${mode} : trois cartes quittent son paquet`);
-      assert.equal(duel.mainDepart[camp], 3, `${mode} : le mulligan conserve la bonne taille`);
+      assert.equal(duel[camp].main.length, taille, `${mode} : ${camp} commence avec sa main complète`);
+      assert.equal(duel[camp].deck.length, 30 - taille, `${mode} : ces cartes quittent son paquet`);
+      assert.equal(duel.mainDepart[camp], taille, `${mode} : le mulligan conserve la bonne taille`);
     }
     assert.equal(rpgMulligan(duel, 'joueur', [0, 2], hasard).ok, true, `${mode} : mulligan joueur`);
     assert.equal(rpgMulliganSorcier(duel, hasard).ok, true, `${mode} : mulligan adversaire`);
-    assert.equal(duel.joueur.main.length, 3, `${mode} : main conservée après mulligan`);
+    assert.equal(duel.joueur.main.length, taille, `${mode} : main conservée après mulligan`);
     if (duel.modeMana === RPG_MODE_MANA_ESSAI) {
       assert.equal(rpgDemarrerManaEssai(duel).ok, true);
-      assert.equal(duel.joueur.main.length, 3, `${mode} : pas de quatrième carte automatique au premier tour`);
+      assert.equal(duel.joueur.main.length, taille, `${mode} : pas de carte supplémentaire automatique au premier tour`);
     }
   }
 });

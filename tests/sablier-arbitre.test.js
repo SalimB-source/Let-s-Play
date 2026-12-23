@@ -772,9 +772,9 @@ for (const deck of RPG_DECKS_PRECONSTRUITS) test(`Conquête PvP : préconstruit 
   assert.equal(jointure.decks.sorcier.id, deck.id);
   assert.equal(jointure.etat.pvp, true);
   assert.equal(jointure.etat.lignes, true);
-  assert.equal(jointure.etat.joueur.main.length, 3);
+  assert.equal(jointure.etat.joueur.main.length, 4);
   assert.equal(jointure.etat.sorcier.main.length, 0);
-  assert.equal(jointure.etat.sorcier.mainCount, 3);
+  assert.equal(jointure.etat.sorcier.mainCount, 4);
   assert.equal(jointure.etat.joueur.or, 0);
   assert.equal(jointure.etat.sorcier.or, 2);
 });
