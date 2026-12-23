@@ -3728,6 +3728,11 @@ export function TableCard({
       {activation && !estSite && (
         <RpgBadgeActivation carte={carte} entite={entite} rechargeToursRestants={activationRechargeToursRestants} className={afficherBadgeActivationArme ? 'rpg-card__effet-badge--duo-principal' : ''} decoratif indisponible={activationEnAttente || activationEpuisee} />
       )}
+      {cartesArmes.map((arme, index) => (
+        <span className="rpg-card__arme-medaillon" style={{ '--rpg-arme-index': index }} key={`${arme.id}-${index}`} aria-hidden="true">
+          <img src={cardArt(arme)} alt="" draggable="false" />
+        </span>
+      ))}
       {!estSite && <RpgBadgeEffetPassif carte={carte} entite={entite} className={afficherBadgeActivationArme ? 'rpg-card__effet-badge--duo-principal' : ''} />}
       {afficherBadgeActivationArme && !estSite && (
         <RpgBadgeActivation carte={armeCarte} rechargeToursRestants={activationArmeRechargeToursRestants} className={afficherBadgeCreature ? 'rpg-card__effet-badge--arme-duo' : 'rpg-card__effet-badge--arme-seule'} decoratif indisponible={activationArmeEpuisee} />
@@ -3801,12 +3806,10 @@ export function TableCard({
         const arme = cardById(id);
         if (!arme) return null;
         const sable = index === 0 ? (entite.arme?.compteurs ?? 0) : 0;
-        return <button type="button" className="rpg-card__arme-derriere" key={`${arme.id}-${index}`}
+        return <button type="button" className="rpg-card__arme-bouton" key={`${arme.id}-${index}`}
           style={{ '--rpg-arme-index': index }} data-card-id={arme.id} data-arme-equipee={arme.id}
           aria-label={`Voir l’arme ${arme.name}${sable > 0 ? `, ${sable} compteur${sable > 1 ? 's' : ''} de sable` : ''}`}
           title={`Voir ${arme.name}`} onClick={(event) => { event.stopPropagation(); onInspectWeapon?.(arme, event); }}>
-          <img src={cardArt(arme)} alt="" draggable="false" />
-          <span className="rpg-card__arme-titre">{arme.name}</span>
           {sable > 0 && <span className="rpg-card__arme-compteurs" aria-hidden="true">
             {sable > 0 && <CompteurCarte type="sable" valeur={sable} />}
           </span>}

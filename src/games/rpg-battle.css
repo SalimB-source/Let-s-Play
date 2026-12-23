@@ -12759,9 +12759,10 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   filter: saturate(.7) brightness(1.1) blur(.4px);
 }
 
-/* L'arme reste une vraie carte, derrière le porteur, dont seule la bande
-   supérieure dépasse. Les boutons sont frères (jamais imbriqués) : chaque
-   arme est consultable sans déclencher le clic de combat de la créature. */
+/* L'arme se lit dans un médaillon cerclé d'acier, au coin supérieur droit de
+   son porteur : aucune rangée voisine ne le couvre. Le dessin vit dans la carte
+   et suit ses mouvements. Le bouton posé dessus est son frère (jamais
+   imbriqué) : l'arme se consulte sans déclencher le clic de combat. */
 .rpg-card.has-arme {
   overflow: clip;
   overflow-clip-margin: 24px;
@@ -12769,55 +12770,59 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-card.has-arme:is(.has-resonance, .has-aura, .has-malediction),
 .rpg-card.has-arme.has-garde { overflow-clip-margin: 58px; }
 .rpg-card.has-arme > :is(.rpg-card__img, .rpg-card__blood, .rpg-card__frost) { border-radius: inherit; }
-/* La bande visible doit rester au-dessus d'une rangée voisine sur téléphone. */
+/* Le médaillon déborde un peu : il reste au-dessus d'une rangée voisine. */
 .rpg-battle[data-mode-mana="essai"] .card-row > .rpg-card-avec-arme { z-index: 3; }
 .rpg-card-avec-arme > .rpg-card { z-index: 10; }
-.rpg-card-avec-arme:has(> .rpg-card.is-sacrifice-animating) > .rpg-card__arme-derriere {
+.rpg-card-avec-arme:has(> .rpg-card.is-sacrifice-animating) > .rpg-card__arme-bouton {
   visibility: hidden;
   pointer-events: none;
 }
-.rpg-card__arme-derriere {
+:is(.rpg-card__arme-medaillon, .rpg-card__arme-bouton) {
   position: absolute;
-  z-index: calc(9 - var(--rpg-arme-index, 0));
-  /* Dix pixels au minimum restent visibles et touchables sur petit écran. */
-  top: calc(-1 * max(12%, 10px) - var(--rpg-arme-index, 0) * max(9%, 8px));
-  left: 4%;
-  width: 92%;
-  aspect-ratio: 4 / 5;
+  top: calc(-4% + var(--rpg-arme-index, 0) * 25%);
+  right: -5%;
+  width: 33%;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  border-radius: 50%;
+}
+.rpg-card__arme-medaillon {
+  z-index: 6;
   overflow: hidden;
-  padding: 0;
-  border: 2px solid #d4b57a;
-  border-radius: var(--rpg-card-radius, 6px);
+  border: max(1.5px, 1.4cqw) solid #c9d2da;
   background: #17120f;
-  box-shadow: 0 2px 6px #000b;
-  transform: rotate(-5deg);
-  transform-origin: center center;
+  box-shadow: 0 0 0 max(1px, .8cqw) #1a0f08, 0 2px 5px #000c;
+  pointer-events: none;
+}
+/* `--cadrage` (rpg-cadrage-illustrations.css) dit où commence la moitié utile de
+   la peinture : le médaillon se centre sur elle, sans découvrir ses bords. */
+.rpg-card__arme-medaillon > img {
+  position: absolute;
+  left: -17.5%;
+  top: clamp(-68.75%, calc(50% - (var(--cadrage, 0) + 26) * 1.6875%), 0%);
+  width: 135%;
+  height: 168.75%;
+  max-width: none;
+  display: block;
+  object-fit: cover;
+}
+.rpg-card__arme-bouton {
+  z-index: calc(12 - var(--rpg-arme-index, 0));
+  padding: 0;
+  border: 0;
+  background: none;
   cursor: pointer;
   touch-action: manipulation;
 }
-.rpg-card__arme-derriere:focus-visible { outline: 3px solid #ffe4a1; outline-offset: 2px; }
-.rpg-card__arme-derriere > img { width: 100%; height: 100%; display: block; object-fit: cover; }
-.rpg-card__arme-titre {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  padding: 2px 3px;
-  color: #fff1d3;
-  background: rgba(20, 15, 13, .88);
-  font: 700 clamp(7px, 1vw, 11px)/1.1 system-ui, sans-serif;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  pointer-events: none;
-}
+.rpg-card__arme-bouton:focus-visible { outline: 3px solid #ffe4a1; outline-offset: 2px; }
 .rpg-card__arme-compteurs {
   --rpg-card-counter-size: clamp(10px, 8cqw, 14px);
   position: absolute;
-  top: 1px;
-  right: 2px;
+  bottom: -7px;
+  left: 50%;
   display: flex;
   gap: 2px;
+  transform: translateX(-50%);
   pointer-events: none;
 }
 .rpg-card__arme-compteurs .rpg-card__compteur {
