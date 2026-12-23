@@ -45,7 +45,7 @@ function cycle(d, mode, cote, supplement) {
 }
 
 for (const mode of ['Duel', 'PvP', 'Conquête']) for (const cote of ['joueur', 'sorcier']) {
-  test(`${mode} ${cote} : plateau vide, occupé, puis sacrifice sans secours immédiat`, () => {
+  test(`${mode} ${cote} : plateau vide, occupé, et sacrifice de créature refusé`, () => {
     const d = partie(mode, cote);
     cycle(d, mode, cote, 1);
     const c = poser(d, mode, cote, 'chien-du-guet');
@@ -53,12 +53,11 @@ for (const mode of ['Duel', 'PvP', 'Conquête']) for (const cote of ['joueur', '
     const or = d[cote].or, adv = d[autre(cote)].or;
     const res = mode === 'PvP' ? rpgPvpAppliquer(d, cote, { type: 'envoyer-cimetiere', entiteId: c.id })
       : rpgEnvoyerCreatureCimetiere(d, cote, c.id);
-    assert.ok(res.ok, JSON.stringify(res));
-    assert.equal(d[cote].or, or + 1, 'seul le sacrifice est payé, pas la reconstruction');
-    assert.equal(d[autre(cote)].or, adv, 'aucune prime pour un sacrifice');
+    assert.equal(res.raison, 'creature-non-sacrifiable');
+    assert.equal(d[cote].or, or);
+    assert.equal(d[autre(cote)].or, adv);
     const recharge = JSON.parse(JSON.stringify(d));
-    cycle(recharge, mode, cote, 1);
-    cycle(recharge, mode, cote, 1);
+    cycle(recharge, mode, cote, 0);
   });
 
   test(`${mode} ${cote} : une Structure ne bloque pas le secours, un Défenseur oui`, () => {

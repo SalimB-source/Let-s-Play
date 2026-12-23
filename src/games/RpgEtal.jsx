@@ -11,7 +11,6 @@ const Piece = () => <img src={piece} alt="" aria-hidden="true" draggable="false"
 const REFUS = {
   'moment-invalide': 'Attendez votre phase principale pour renouveler l’étal.',
   'etal-renouvele': 'Étal déjà renouvelé ce tour.',
-  'main-vide': 'L’étal est vide : il se remplit au début de votre tour.',
   'paquet-vide': 'Votre paquet est vide.',
   or: 'Il vous manque 1 pièce d’or.',
 };

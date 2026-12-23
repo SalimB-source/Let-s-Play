@@ -299,7 +299,7 @@ export const RPG_TUTORIELS = Object.freeze([
     element: 'sable',
     reward: 120,
     tagline: 'Le tour complet, de l’invocation à l’attaque, sans oublier la défense ni les armes.',
-    description: 'Les bases : étal de cartes, invocation avec de l’or, sacrifices, attaque, défense et équipements.',
+    description: 'Les bases : étal de cartes, invocation avec de l’or, attaque, défense et équipements.',
     opponentDeckId: 'veilleurs-du-desert',
     opponentName: 'Sorcier d’entraînement',
     openingHand: ['tislit-des-aures', 'chien-du-guet', 'fennec-des-decombres'],
@@ -324,7 +324,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="hand"]',
         eyebrow: 'ÉTAPE 1 · VOTRE ÉTAL',
         title: 'Votre étal de cartes',
-        text: 'Votre étal présente quatre cartes de votre deck, visibles de vous seul. En acheter une, c’est la payer et la jouer aussitôt ; celles que vous pouvez jouer s’allument. Votre revenu grandit : 1 pièce au début de votre premier tour, 2 dès le deuxième, 3 dès le quatrième et 4 à partir du septième, plus 1 pièce si vous ne contrôlez aucune créature combattante à cet instant (hors Sites et Structures), et conservez celles qui restent. Hors leçon, une fois par tour, 1 pièce permet de renouveler l’étal en gardant une carte de votre choix.',
+        text: 'Votre étal présente quatre cartes de votre deck, visibles de vous seul. En acheter une, c’est la payer et la jouer aussitôt ; celles que vous pouvez jouer s’allument. Votre revenu grandit : 1 pièce au début de votre premier tour, 2 dès le deuxième, 3 dès le quatrième et 4 à partir du septième, plus 1 pièce si vous ne contrôlez aucune créature combattante à cet instant (hors Sites et Structures), et conservez celles qui restent. Une carte achetée laisse sa place vide.',
         nextLabel: 'Comprendre l’invocation',
         side: 'top',
       },
@@ -334,7 +334,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="hand"]',
         eyebrow: 'ÉTAPE 2 · INVOCATION',
         title: 'Invoquer autant que le champ le permet',
-        text: 'Vous pouvez invoquer plusieurs créatures par tour en payant leur coût en or, tant que vous avez de la place. Sacrifier volontairement une créature rapporte 1 pièce si son coût imprimé est de 0 à 4, 2 pièces pour 5 ou 6 et 3 pièces à partir de 7 ; un site rapporte 2 pièces ; tuer une créature adverse ne rapporte pas d’or.',
+        text: 'Vous pouvez invoquer plusieurs créatures par tour en payant leur coût en or, tant que vous avez de la place. Sacrifier ses créatures ou tuer celles de l’adversaire ne rapporte pas d’or.',
         nextLabel: 'Jouer une créature',
         side: 'top',
       },
@@ -394,8 +394,8 @@ export const RPG_TUTORIELS = Object.freeze([
         kind: 'info',
         target: '[data-tutorial-target="hand"]',
         eyebrow: 'RÈGLE · DÉBUT DE TOUR',
-        title: 'L’étal se remplit',
-        text: 'Au début de chaque tour, les places vides de votre étal se remplissent — ici, avec les Sandales de Tislit — et vos créatures se dégagent.',
+        title: 'L’étal ne se remplit pas seul',
+        text: 'Au début de votre tour, vous recevez de l’or et vos créatures se dégagent, mais aucune carte n’arrive. Dans une vraie partie, touchez « Renouveler » une fois par tour : pour 1 pièce, l’étal revient à quatre cartes et vous pouvez en garder une.',
         nextLabel: 'Déclarer l’attaque',
         side: 'top',
       },
@@ -534,7 +534,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="player-field"]',
         eyebrow: 'BASES ACQUISES',
         title: 'À vous de jouer',
-        text: 'Vous savez désormais tenir un tour complet : invocation avec de l’or, créature, étal qui se remplit, attaques individuelles, réponse, arme et lignes de mêlée et de distance. Les créatures se rangent automatiquement en groupes centrés. Chaque leçon suivante se concentre sur un deck et ses mécaniques.',
+        text: 'Vous savez désormais tenir un tour complet : invocation avec de l’or, créature, étal, attaques individuelles, réponse, arme et lignes de mêlée et de distance. Les créatures se rangent automatiquement en groupes centrés. Chaque leçon suivante se concentre sur un deck et ses mécaniques.',
         nextLabel: 'Terminer le tutoriel',
         side: 'top',
       },
@@ -1043,7 +1043,7 @@ export const RPG_TUTORIELS = Object.freeze([
         waitFor: 'tour-joueur',
         eyebrow: 'LE TOUR DU SORCIER',
         title: 'Le calme avant la charge',
-        text: 'Le sorcier n’a rien à jouer : il passe. Votre étal se remplit et vos créatures se dégagent ensemble.',
+        text: 'Le sorcier n’a rien à jouer : il passe. Vous recevez votre or et vos créatures se dégagent ensemble.',
         side: 'bottom',
       },
       {
@@ -1404,11 +1404,15 @@ export function preparerDuelTutoriel(duel, tutorielOuId = RPG_TUTORIELS[0]) {
   if (Number.isFinite(tutoriel.playerStartingPv)) duel.joueur.pv = tutoriel.playerStartingPv;
 
   const tailleMain = etalActif(duel) ? RPG_ETAL_TAILLE : RPG_MANA_ESSAI_MAIN_DEPART;
-  preparerMain(duel.joueur, tutoriel.openingHand ?? [], {
+  // L'étal ne reçoit rien en cours de leçon : les cartes prévues pour plus tard
+  // y sont dès le départ, tant qu'il reste de la place.
+  const mainOuverture = etalActif(duel)
+    ? [...(tutoriel.openingHand ?? []), ...(tutoriel.playerDraws ?? [])].slice(0, tailleMain) : tutoriel.openingHand ?? [];
+  preparerMain(duel.joueur, mainOuverture, {
     taille: tailleMain,
     reserve: tutoriel.playerDraws ?? [], complement: paquetDeLaLecon(tutoriel),
   });
-  if (tutoriel.playerDraws?.length) preparerPioches(duel.joueur, tutoriel.playerDraws);
+  if (!etalActif(duel) && tutoriel.playerDraws?.length) preparerPioches(duel.joueur, tutoriel.playerDraws);
 
   preparerMain(duel.sorcier, tutoriel.opponentHand ?? [], { taille: 0 });
   // Compléter la main adverse à cinq avec des cartes inoffensives : les

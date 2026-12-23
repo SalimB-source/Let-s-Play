@@ -193,7 +193,11 @@
 
 /* ── Une rangée : téléphone debout ──────────────────────────────────────── */
 @media (orientation: portrait) and (hover: none), (orientation: portrait) and (pointer: coarse) {
-  .rpg-battle--touch .rpg-etal { --etal-auvent: 20px; --etal-prix: 20px; --etal-texte: 13px; }
+  .rpg-battle--touch .rpg-etal { --etal-auvent: 14px; --etal-prix: 20px; --etal-texte: 13px; }
+  /* Le bas de la rangée du fond déborde sur la main : l'auvent commence dessous. */
+  .rpg-battle--touch .rpg-etal .rpg-etal__auvent { top: 9px; }
+  .rpg-battle--touch .rpg-etal .rpg-etal__meuble { top: 12px; }
+  .rpg-battle--touch .rpg-etal .rpg-etal__reserve { bottom: calc(100% - 4px); }
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class]:has(> .rpg-etal) {
     --rpg-main-largeur: clamp(56px, 18.6vw, 108px);
     --rpg-hand-card-mobile: var(--rpg-main-largeur);
@@ -205,7 +209,7 @@
     align-items: end;
     justify-content: space-between;
     width: 100%;
-    padding: calc(var(--etal-auvent) + 4px) 8px 6px;
+    padding: calc(var(--etal-auvent) + 11px) 8px 5px;
     background: var(--etal-tablette) 0 100% / 100% 24px no-repeat content-box;
   }
   .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-etal .rpg-hand > :is(.rpg-hand__card, .rpg-hand__pile, .rpg-hand__flight-placeholder):not(.rpg-card-flight) { justify-self: start; margin-bottom: calc(var(--etal-prix) + 4px); }

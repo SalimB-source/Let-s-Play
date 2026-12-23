@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { JSDOM } from 'jsdom';
 import { createServer } from 'vite';
 
-test('le crâne de sacrifice est masqué sur une créature nouvellement arrivée, présent dès le mal d’invocation levé', async () => {
+test('le crâne de sacrifice n’apparaît jamais sur une créature, mais reste sur un site', async () => {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost/', pretendToBeVisual: true });
   const keys = ['window', 'document', 'navigator', 'HTMLElement', 'Element', 'Node', 'requestAnimationFrame', 'cancelAnimationFrame', 'IS_REACT_ACT_ENVIRONMENT'];
   const anciens = Object.fromEntries(keys.map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
@@ -29,14 +29,13 @@ test('le crâne de sacrifice est masqué sur une créature nouvellement arrivée
     ));
     root = createRoot(document.getElementById('root'));
     await rendre(pose.entite);
-    // Mal d’invocation actif : le crâne doit être masqué.
     pose.entite.malInvocation = true;
     await rendre(pose.entite);
     assert.equal(document.querySelector('.rpg-card__effet-btn--cimetiere'), null, 'crâne masqué à l’arrivée');
-    // Mal d’invocation levé : le crâne revient.
+    // Mal d’invocation levé : une créature ne se vend toujours pas.
     pose.entite.malInvocation = false;
     await rendre(pose.entite);
-    assert.ok(document.querySelector('.rpg-card__effet-btn--cimetiere'), 'crâne présent après le lever');
+    assert.equal(document.querySelector('.rpg-card__effet-btn--cimetiere'), null, 'aucun crâne après le lever');
     d.joueur.or = 20;
     d.joueur.main.push('forge-des-rois-cendres');
     d.joueur.invocationNormaleJouee = false;

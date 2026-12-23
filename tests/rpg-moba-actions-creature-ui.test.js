@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { JSDOM } from 'jsdom';
 import { createServer } from 'vite';
 
-test('Conquête : menus du Défenseur, de la créature et du site, avec envoi au cimetière', async () => {
+test('Conquête : menus du Défenseur, de la créature et du site, seul à partir au cimetière', async () => {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost/', pretendToBeVisual: true });
   const keys = ['window', 'document', 'navigator', 'HTMLElement', 'Element', 'Node', 'requestAnimationFrame', 'cancelAnimationFrame', 'IS_REACT_ACT_ENVIRONMENT'];
   const previous = Object.fromEntries(keys.map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
@@ -55,11 +55,10 @@ test('Conquête : menus du Défenseur, de la créature et du site, avec envoi au
     assert.equal(document.querySelector('.rpg-card__effet-btn--atk'), null, 'le bouton disparaît au retour de Défenseur');
     assert.equal(document.querySelector('.rpg-card__effet-btn--oeil'), null);
     assert.equal(Boolean(pose.entite.contrePrepare), false);
-    await click(document.querySelector('.rpg-card__effet-btn--cimetiere'));
-    assert.ok(d.joueur.cimetiere.includes('garde-du-voile'));
+    assert.equal(document.querySelector('.rpg-card__effet-btn--cimetiere'), null, 'un Défenseur ne se vend pas');
     assert.equal(local.rpgMobaPlacementCoherent(d), true);
     d.moba.creaturesJouees.joueur = false; d.joueur.main = ['chien-du-guet'];
-    const chien = local.rpgMobaJouerCreature(d, 'joueur', 'chien-du-guet', 'right', 0);
+    const chien = local.rpgMobaJouerCreature(d, 'joueur', 'chien-du-guet', 'left', 1);
     assert.ok(chien.ok, JSON.stringify(chien));
     // Les actions volontaires ne sont accessibles qu’après le tour d’arrivée.
     chien.entite.malInvocation = false;
@@ -76,14 +75,13 @@ test('Conquête : menus du Défenseur, de la créature et du site, avec envoi au
     assert.equal(chien.entite.defensePreparee, true); assert.equal(chien.entite.bouclier, 0);
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 220)); }); // le menu se replie en s'animant
     assert.equal(document.querySelector('.rpg-card__effet-menu'), null, 'la défense préparée verrouille les actions');
-    chien.entite.defensePreparee = false; // Tester séparément le sacrifice volontaire.
+    chien.entite.defensePreparee = false;
     await render();
     await click(document.querySelector(`[data-moba-entity="${chien.entite.id}"] .rpg-card`));
-    await click(document.querySelector('.rpg-card__effet-btn--cimetiere'));
-    assert.ok(d.joueur.cimetiere.includes('chien-du-guet'));
+    assert.equal(Boolean(document.querySelector('.rpg-card__effet-btn--cimetiere')), false, 'une créature ne se sacrifie pas contre de l’or');
     d.moba.creaturesJouees.joueur = false; d.joueur.main = ['le-tresor-de-lima'];
     d.joueur.mana.eau = d.joueur.mana.sable = 20;
-    const site = local.rpgMobaJouerCreature(d, 'joueur', 'le-tresor-de-lima', 'right', 0);
+    const site = local.rpgMobaJouerCreature(d, 'joueur', 'le-tresor-de-lima', 'left', 0);
     assert.ok(site.ok, JSON.stringify(site));
     await render();
     // Le flash de pose verrouille volontairement les entrées pendant son animation.
@@ -93,7 +91,8 @@ test('Conquête : menus du Défenseur, de la créature et du site, avec envoi au
     assert.equal(carteSite.querySelector('.rpg-mana-cost b')?.textContent, '2');
     assert.ok(carteSite.querySelector('.rpg-mana-cost img'));
     await click(carteSite);
-    assert.equal(document.querySelector('.rpg-card__effet-btn--atk'), null);
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 220)); }); // le menu de la créature se replie
+    assert.equal(Boolean(document.querySelector('.rpg-card__effet-btn--atk')), false);
     await click(document.querySelector('[aria-label="Envoyer le site au cimetière"]'));
     assert.ok(d.joueur.cimetiere.includes('le-tresor-de-lima'));
     assert.equal(local.rpgMobaPlacementCoherent(d), true);

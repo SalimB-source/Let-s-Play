@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RPG_ARME_CARDS, cardById, armeById } from '../src/games/rpgCards.js';
 import { RPG_TOUR_OUBLIEE_ARMES } from '../src/games/rpgTourOubliee.js';
-import { rpgOrSacrifice } from '../src/games/rpgEconomie.js';
+import { RPG_OR_SACRIFICE_SITE } from '../src/games/rpgEconomie.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgEnvoyerCreatureCimetiere, rpgSacrifierCreature, rpgCoutEntite } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgEnvoyerCreatureCimetiere, rpgSacrifierCreature } from '../src/games/rpgDuel.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaJouerArme, rpgMobaPlacementCoherent } from '../src/games/rpgMobaLocal.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 
@@ -24,43 +24,26 @@ function poser(d, cote, id, slot = 0, lane = 'left') {
   return r.entite;
 }
 
-test('paliers de sacrifice : 0–4, 5–6, 7+ ; site rapporte deux pièces', () => {
-  for (const [cost, attendu] of [[0,1],[1,1],[4,1],[5,2],[6,2],[7,3],[8,3]])
-    assert.equal(rpgOrSacrifice({ kind: 'creature', cost }), attendu, `coût ${cost}`);
-  assert.equal(rpgOrSacrifice({ kind: 'site', cost: 10 }), 2);
-});
-
 for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
-  for (const [id, attendu] of [['samourai-du-torii', 1], ['faucon-du-zenith', 2], ['cavalier-des-deux-sabres', 2], ['maitre-des-corbeaux', 3], ['fleau-de-la-lune-noire', 3]]) {
-    test(`${moba ? 'Conquête' : 'Duel'} ${cote} : sacrifice de ${id}`, () => {
-      const d = partie(moba, cote), c = poser(d, cote, id), avant = d[cote].or;
-      assert.ok(rpgEnvoyerCreatureCimetiere(d, cote, c.id).ok);
-      assert.equal(d[cote].or, avant + attendu);
-      assert.equal(rpgEnvoyerCreatureCimetiere(d, cote, c.id).ok, false);
-      assert.equal(d[cote].or, avant + attendu);
-      if (moba) assert.ok(rpgMobaPlacementCoherent(d));
-    });
-  }
+  test(`${moba ? 'Conquête' : 'Duel'} ${cote} : une créature ne se vend pas, un site rapporte 2 or`, () => {
+    const d = partie(moba, cote), c = poser(d, cote, 'samourai-du-torii');
+    c.malInvocation = false;
+    const avant = JSON.stringify(d);
+    assert.equal(rpgEnvoyerCreatureCimetiere(d, cote, c.id).raison, 'creature-non-sacrifiable');
+    assert.equal(JSON.stringify(d), avant);
+    const site = poser(d, cote, 'forge-des-rois-cendres', 1), { or } = d[cote];
+    assert.ok(rpgEnvoyerCreatureCimetiere(d, cote, site.id).ok);
+    assert.equal(d[cote].or, or + RPG_OR_SACRIFICE_SITE);
+    if (moba) assert.ok(rpgMobaPlacementCoherent(d));
+  });
 }
 
-for (const cote of ['joueur', 'sorcier']) test(`PvP ${cote} : prime et refus atomique`, () => {
+for (const cote of ['joueur', 'sorcier']) test(`PvP ${cote} : l’arbitre refuse de vendre une créature`, () => {
   const d = partie(false, cote), c = poser(d, cote, 'cavalier-des-deux-sabres');
-  c.attaquee = true;
+  c.malInvocation = false;
   const avant = JSON.stringify(d);
   assert.equal(rpgPvpAppliquer(d, cote, { type: 'envoyer-cimetiere', entiteId: c.id }).ok, false);
   assert.equal(JSON.stringify(d), avant);
-  d[cote].creatures.find(e => e.id === c.id).attaquee = false;
-  const or = d[cote].or;
-  assert.ok(rpgPvpAppliquer(d, cote, { type: 'envoyer-cimetiere', entiteId: c.id }).ok);
-  assert.equal(d[cote].or, or + 2);
-});
-
-for (const moba of [false, true]) test(`${moba ? 'Conquête' : 'Duel'} : l’équipement ne modifie pas la prime imprimée`, () => {
-  const d = partie(moba), c = poser(d, 'joueur', 'samourai-du-torii');
-  d.joueur.main.push('grappin-d-abordage');
-  const r = moba ? rpgMobaJouerArme(d, 'joueur', 'grappin-d-abordage', c.id) : rpgJouerArme(d, 'joueur', 'grappin-d-abordage', c.id);
-  assert.ok(r.ok, JSON.stringify(r)); assert.equal(rpgCoutEntite(c), 5);
-  const avant = d.joueur.or; assert.ok(rpgEnvoyerCreatureCimetiere(d, 'joueur', c.id).ok); assert.equal(d.joueur.or, avant + 1);
 });
 
 test('un sacrifice comme coût ne rapporte pas la prime', () => {

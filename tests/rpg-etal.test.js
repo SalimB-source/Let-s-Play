@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { rpgDemarrerManaEssai, rpgFinDeTour, rpgNouveauDuel, rpgPiocher, rpgRefusRenouvelerEtal, rpgRenouvelerEtal, rpgRenouvelerEtalIA } from '../src/games/rpgDuel.js';
-import { RPG_ETAL_TAILLE, rpgPlacesLibresEtal, rpgTailleEtal } from '../src/games/rpgEtal.js';
+import { rpgDemarrerManaEssai, rpgEnvoyerCreatureCimetiere, rpgFinDeTour, rpgJouerCreature, rpgNouveauDuel, rpgPiocher, rpgRefusRenouvelerEtal, rpgRenouvelerEtal, rpgRenouvelerEtalIA } from '../src/games/rpgDuel.js';
+import { RPG_ETAL_TAILLE, rpgTailleEtal } from '../src/games/rpgEtal.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
 import { rpgPvpAppliquer, rpgPvpVue } from '../src/games/rpgPvp.js';
 import { RPG_TUTORIELS, paquetDeLaLecon, preparerDuelTutoriel } from '../src/games/rpgTutorial.js';
@@ -25,38 +25,51 @@ test('l’étal présente quatre cartes de son propre paquet ; sans le drapeau, 
   assert.equal(partie({ etal: false }).joueur.main.length, 3);
 });
 
-test('au début du tour, seules les places vides se remplissent et les invendues restent', () => {
+test('aucune carte ni fatigue au début du tour : les places vides le restent', () => {
   const duel = partie();
-  const gardees = duel.joueur.main.slice(0, 1);
-  duel.joueur.main = [...gardees];
-  passer(duel); passer(duel);
+  duel.joueur.main = duel.joueur.main.slice(0, 1);
+  const gardees = [...duel.joueur.main];
+  const { pv } = duel.joueur;
+  for (let i = 0; i < 6; i += 1) passer(duel);
   assert.equal(duel.tour, 'joueur');
-  assert.equal(duel.joueur.main.length, 4);
-  assert.equal(duel.joueur.main[0], gardees[0]);
-  const paquet = duel.joueur.deck.length;
-  const pv = duel.joueur.pv;
+  assert.deepEqual(duel.joueur.main, gardees);
+  assert.equal(duel.joueur.deck.length, 16);
+  duel.joueur.deck = [];
   passer(duel); passer(duel);
-  assert.equal(duel.joueur.deck.length, paquet, 'un étal plein ne demande rien au paquet');
   assert.equal(duel.joueur.pv, pv);
 });
 
-test('une pioche agrandit l’étal, qui ne se remplit plus tant qu’il dépasse quatre cartes', () => {
-  const duel = partie();
-  rpgPiocher(duel, 'joueur');
-  assert.equal(duel.joueur.main.length, 5);
-  assert.equal(rpgPlacesLibresEtal(duel, 'joueur'), 0);
+test('renouveler ramène l’étal à quatre cartes, même vide ou avec une seule carte gardée', () => {
+  for (const [main, reserve] of [[[], null], [['chien-du-guet'], 0], [['chien-du-guet', 'tislit-des-aures'], 1]]) {
+    const duel = partie();
+    duel.joueur.or = 1;
+    duel.joueur.main = [...main];
+    assert.equal(rpgRenouvelerEtal(duel, 'joueur', reserve).ok, true);
+    assert.equal(duel.joueur.main.length, 4);
+    if (reserve != null) assert.equal(duel.joueur.main[0], main[reserve]);
+    assert.equal(duel.joueur.or, 0);
+  }
 });
 
-test('un paquet vide ne fatigue qu’une fois, même avec plusieurs places vides', () => {
-  const pvApres = (places) => {
-    const duel = partie();
-    duel.joueur.deck = [];
-    duel.joueur.main = duel.joueur.main.slice(places);
-    passer(duel); passer(duel);
-    return duel.joueur.pv;
-  };
-  assert.ok(pvApres(1) < partie().joueur.pv);
-  assert.equal(pvApres(3), pvApres(1));
+test('un étal agrandi par une pioche garde sa taille au renouvellement', () => {
+  const duel = partie();
+  duel.joueur.or = 1;
+  rpgPiocher(duel, 'joueur');
+  assert.equal(rpgRenouvelerEtal(duel, 'joueur').ok, true);
+  assert.equal(duel.joueur.main.length, 5);
+});
+
+test('une créature ne se sacrifie plus contre de l’or', () => {
+  const duel = partie();
+  duel.joueur.or = 9;
+  duel.joueur.main = ['chien-du-guet'];
+  assert.equal(rpgJouerCreature(duel, 'joueur', 'chien-du-guet').ok, true);
+  passer(duel); passer(duel);
+  const { or } = duel.joueur;
+  const [creature] = duel.joueur.creatures;
+  assert.equal(rpgEnvoyerCreatureCimetiere(duel, 'joueur', creature.id).raison, 'creature-non-sacrifiable');
+  assert.equal(duel.joueur.or, or);
+  assert.equal(duel.joueur.creatures.length, 1);
 });
 
 test('renouveler coûte 1 pièce, garde la carte réservée et range les autres sous le paquet', () => {
@@ -93,11 +106,9 @@ test('un renouvellement refusé ne change rien', () => {
   };
   refus((d) => { d.joueur.or = 0; }, 'or');
   refus((d) => { d.joueur.deck = []; }, 'paquet-vide');
-  refus((d) => { d.joueur.main = []; }, 'main-vide');
   refus((d) => { d.tour = 'sorcier'; }, 'moment-invalide');
   refus((d) => { delete d.etal; }, 'sans-etal');
   refus(() => {}, 'hors-main', 4);
-  refus((d) => { d.joueur.main = ['chien-du-guet']; }, 'main-vide', 0);
 });
 
 test('le pacte d’un gardien de Tour agrandit son étal, sans dépasser six cartes', () => {
@@ -107,7 +118,7 @@ test('le pacte d’un gardien de Tour agrandit son étal, sans dépasser six car
   assert.equal(rpgTailleEtal({ sorcier: { atouts: { main: 9 } } }, 'sorcier'), 6);
 });
 
-test('l’IA renouvelle quand rien n’est abordable, et garde son or sinon', () => {
+test('l’IA renouvelle un étal dégarni, réserve sa carte, et garde sa dernière pièce si l’étal est plein', () => {
   const duel = partie();
   duel.tour = 'sorcier';
   duel.sorcier.or = 4;
@@ -117,8 +128,11 @@ test('l’IA renouvelle quand rien n’est abordable, et garde son or sinon', ()
   assert.equal(duel.sorcier.main[0], 'cavalier-amazigh-du-desert', 'la carte bientôt abordable est réservée');
   const riche = partie();
   riche.tour = 'sorcier';
-  riche.sorcier.or = 4;
+  riche.sorcier.or = 1;
   assert.equal(rpgRenouvelerEtalIA(riche).ok, false);
+  riche.sorcier.main = [];
+  assert.equal(rpgRenouvelerEtalIA(riche).ok, true);
+  assert.equal(riche.sorcier.main.length, 4);
 });
 
 test('en ligne, l’arbitre donne un étal et applique le renouvellement sans montrer le paquet', () => {
@@ -139,7 +153,7 @@ test('chaque leçon commence avec un étal plein', () => {
     const paquet = paquetDeLaLecon(tutoriel);
     const duel = preparerDuelTutoriel(partie({ joueurDeck: paquet, sorcierDeck: paquet }), tutoriel);
     assert.ok(duel.joueur.main.length >= 4, tutoriel.id);
-    for (const id of tutoriel.openingHand ?? []) assert.ok(duel.joueur.main.includes(id), `${tutoriel.id} : ${id}`);
+    for (const id of [...(tutoriel.openingHand ?? []), ...(tutoriel.playerDraws ?? [])].slice(0, 4)) assert.ok(duel.joueur.main.includes(id), `${tutoriel.id} : ${id}`);
   }
 });
 
