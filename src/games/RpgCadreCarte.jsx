@@ -1,60 +1,52 @@
 import { rpgEstEffetReponse } from './rpgEffetReponse.js';
-import { CARD_FRAME_COLORS, RPG_ELEMENTS, cardColors, cardRarityInfo, carteEstCadree } from './rpgCards.js';
+import { cadresSablier, corpsNom, corpsTexte, couleursSablier } from './rpgCadreSablier.js';
+import { cardRarityInfo, carteEstArme } from './rpgCards.js';
 import { estDefenseur } from './rpgDefenseur.js';
-import svgCadre from './assets/cadre-le-sablier.svg?raw';
 import RpgEclairActivation from './RpgEclairActivation.jsx';
 import RpgSpiraleReponse from './RpgSpiraleReponse.jsx';
 import { RPG_ACTIVATION_RECHARGE_TOURS, rpgActivationRechargeRestante, rpgProgressionRechargeActivation, rpgTexteRechargeActivation } from './rpgActivationRecharge.js';
+import { nomSurCarte, texteSurCarte, typeSurCarte } from './rpgTexteCarte.js';
 import './rpg-cadre-carte.css';
 import './rpg-carte-moderne.css';
 
-// La géométrie reste celle du SVG fourni. Les couleurs sont injectées dans
-// une copie autonome du dessin, jamais dans un masque de l'illustration.
-const cadresParCouleurs = new Map();
-function fondCadre(carte) {
-  const presentes = cardColors(carte);
-  const couleurs = RPG_ELEMENTS.filter((element) => presentes.includes(element));
-  if (!couleurs.length) return undefined; // Le SVG doré d'origine reste le repli.
-  const cle = couleurs.join('|');
-  if (!cadresParCouleurs.has(cle)) {
-    let dessin = svgCadre;
-    if (couleurs.length === 1) {
-      dessin = dessin.replaceAll('#ffd60b', CARD_FRAME_COLORS[couleurs[0]].color);
-    } else {
-      // Bandes diagonales nettes et continues sur toute la carte, dans l'ordre
-      // canonique des éléments, indépendamment de l'ordre déclaré sur la fiche.
-      const stops = couleurs.map((element, index) => {
-        const color = CARD_FRAME_COLORS[element].color;
-        return `<stop offset="${100 * index / couleurs.length}%" stop-color="${color}"/><stop offset="${100 * (index + 1) / couleurs.length}%" stop-color="${color}"/>`;
-      }).join('');
-      dessin = dessin.replace('<defs>', `<defs><linearGradient id="cadre-elements" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="179.24" y2="256.06">${stops}</linearGradient>`)
-        .replaceAll('#ffd60b', 'url(#cadre-elements)');
-    }
-    cadresParCouleurs.set(cle, `url("data:image/svg+xml,${encodeURIComponent(dessin)}")`);
-  }
-  return cadresParCouleurs.get(cle);
-}
-
-/** Le liseré et le voile de lecture de la face moderne : une seule couleur par
- * élément, un dégradé franc pour les hybrides. Purement décoratif. */
-function RpgFaceModerne({ carte, entite = null, complete = false }) {
+/** La face « Sablier ». `complete` marque une vignette autonome et `table` une
+ * carte posée : la silhouette encadre alors l'illustration entière, sans texte.
+ * Sous la taille d'une vignette, la feuille de style prend aussi ce dessin. */
+function RpgFaceModerne({ carte, entite = null, complete = false, table = false }) {
   // Un Défenseur se reconnaît à la silhouette : sa carte devient un écu. L'état
   // en jeu prime sur le mot-clé imprimé, qu'il soit gagné, suspendu ou perdu.
-  const ecu = ['creature', 'hero'].includes(carte.kind) && estDefenseur(entite ?? carte);
-  const presentes = cardColors(carte);
-  const couleurs = RPG_ELEMENTS.filter((element) => presentes.includes(element))
-    .map((element) => CARD_FRAME_COLORS[element].color);
+  const creature = ['creature', 'hero'].includes(carte.kind);
+  const ecu = creature && estDefenseur(entite ?? carte);
+  const stats = creature || carteEstArme(carte);
+  const [teinte, teinte2] = couleursSablier(carte);
+  const cadres = cadresSablier(carte, { ecu });
+  const texte = table ? null : texteSurCarte(carte);
+  const nom = table ? '' : nomSurCarte(carte);
   return <span
     className="rpg-face-moderne"
     data-face={complete ? 'complete' : undefined}
+    data-cadre={table ? 'table' : 'carte'}
     data-forme={ecu ? 'ecu' : undefined}
+    data-stats={stats ? (creature ? 'creature' : 'arme') : undefined}
     data-rarete={cardRarityInfo(carte).key}
-    style={couleurs.length ? {
-      '--face-teinte': couleurs[0],
-      '--face-teinte-2': couleurs.at(-1),
-    } : undefined}
+    style={{
+      '--face-teinte': teinte,
+      '--face-teinte-2': teinte2,
+      '--cadre-carte': table ? undefined : cadres.carte,
+      '--cadre-table': cadres.table,
+      '--corps-nom': table ? undefined : `${corpsNom(nom).toFixed(2)}cqw`,
+      '--corps-texte': table ? undefined : `${corpsTexte(texte, { ecu, stats }).toFixed(1)}cqw`,
+    }}
     aria-hidden="true"
-  />;
+  >{!table && <>
+    <span className="rpg-face-moderne__nom">{nom}</span>
+    <span className="rpg-face-moderne__texte">
+      {texte.motsCles && <span><b>{texte.motsCles}</b></span>}
+      {texte.regles.map(({ titre, texte: regle }) => <span key={`${titre}-${regle}`}>{titre && <b>{titre} : </b>}{regle}</span>)}
+      {texte.activation && <span><b>{rpgEstEffetReponse(carte) ? 'Réponse' : 'Activé'} : </b>{texte.activation.texte}</span>}
+    </span>
+    <span className="rpg-face-moderne__type">{typeSurCarte(carte)}</span>
+  </>}</span>;
 }
 
 /** Le badge reste indépendant du cadre. */
@@ -87,17 +79,10 @@ export function RpgBadgeActivation({ carte, entite, rechargeToursRestants, class
   </> : icone}</span>;
 }
 
-export default function RpgCadreCarte({ carte, entite = null, afficherActivation = true, activationIndisponible = false, complete = false }) {
+export default function RpgCadreCarte({ carte, entite = null, afficherActivation = true, activationIndisponible = false, complete = false, table = false }) {
   if (!carte?.kind) return null;
-  if (!carteEstCadree(carte)) {
-    return <>
-      <RpgFaceModerne carte={carte} entite={entite} complete={complete} />
-      {afficherActivation && <RpgBadgeActivation carte={carte} indisponible={activationIndisponible} />}
-    </>;
-  }
-  const backgroundImage = fondCadre(carte);
   return <>
-    <span className="rpg-cadre-carte rpg-cadre-carte--sablier" style={backgroundImage ? { backgroundImage } : undefined} aria-hidden="true" />
-    <RpgFaceModerne carte={carte} entite={entite} complete={complete} />
+    <RpgFaceModerne carte={carte} entite={entite} complete={complete} table={table} />
+    {afficherActivation && <RpgBadgeActivation carte={carte} indisponible={activationIndisponible} />}
   </>;
 }

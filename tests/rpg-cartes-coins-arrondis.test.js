@@ -27,7 +27,7 @@ test('des arrondis légers sont partagés entre duel, tactile et Conquête auton
   assert.match(bloc(battle, '.rpg-card--img > :is(.rpg-card__img, .rpg-card__blood, .rpg-card__frost)'), /border-radius:\s*inherit/);
   assert.match(bloc(battle, '.rpg-hand__card--img > .rpg-hand__img'), /border-radius:\s*inherit/);
   assert.match(battle, /\.rpg-hover-card-preview__face > img\s*\{[^}]*border-radius:\s*inherit/);
-  assert.match(bloc(lire('rpg-cadre-carte.css'), '.rpg-cadre-carte'), /border-radius:\s*inherit/);
+  assert.match(bloc(lire('rpg-carte-moderne.css'), '.rpg-face-moderne'), /border-radius:\s*inherit/);
 });
 
 test('atelier, guide, Souk, Ascension et flash arrondissent aussi leurs faces', () => {

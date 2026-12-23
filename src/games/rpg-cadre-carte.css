@@ -1,37 +1,4 @@
-/* Le dessin provient du SVG fourni. Le calque est décoratif,
-   au-dessus de la peinture et sous les pierres et les commandes de la face. */
-.rpg-cadre-carte {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: block;
-  border-radius: inherit;
-  background: center / 100% 100% no-repeat;
-  pointer-events: none;
-}
-.rpg-cadre-carte--sablier { background-image: url('./assets/cadre-le-sablier.svg'); }
-
-/* Découper uniquement la peinture : les icônes, les indicateurs de sélection
-   et leurs zones de clic peuvent toujours déborder. Ces silhouettes suivent
-   le contour extérieur de chaque SVG. */
-/* Découpes CSS autonomes : aucun fichier SVG externe ni fragment à charger
-   pour afficher la peinture. Si la découpe n'est pas prise en charge, le
-   navigateur conserve l'illustration entière au lieu de la masquer. Les
-   points suivent les courbes des contours fournis. */
-:has(> .rpg-cadre-carte--sablier) {
-  --rpg-cadre-decoupe: polygon(2.23% 1.56%, 97.77% 1.56%, 97.77% 98.44%, 2.23% 98.44%);
-}
-:has(> .rpg-cadre-carte) > img:has(+ .rpg-cadre-carte) {
-  clip-path: var(--rpg-cadre-decoupe);
-}
-/* Les faces qui gardent le cadre utilisent le même fond rectangulaire. */
-:has(> .rpg-cadre-carte) {
-  background-image: none !important;
-  background-color: transparent !important;
-}
-:has(> .rpg-cadre-carte)::after { clip-path: var(--rpg-cadre-decoupe); }
-
-/* Les créatures sans cadre gardent leur flottement discret au survol. */
+/* Les créatures gardent leur flottement discret au survol. */
 @media (hover: hover) and (pointer: fine) {
   .rpg-card--type-creature:is(:hover, :focus-visible) > img.rpg-card__img {
     animation: rpg-cadre-peinture-flottante 2.2s ease-in-out infinite;
@@ -44,7 +11,7 @@
 
 /* Les présentations de secours n'avaient pas besoin de couche explicite. */
 .moba__card-art > i { z-index: 2; }
-.moba__slot:has(> .rpg-cadre-carte) > :is(.moba__slot-label, .moba__slot-tag) { z-index: 2; }
+.moba__slot:has(> .rpg-face-moderne) > :is(.moba__slot-label, .moba__slot-tag) { z-index: 2; }
 .rpg-atelier__carte-art > .rpg-atelier__cout { position: relative; z-index: 2; }
 
 /* Les éléments de lecture restent au-dessus du cadre. */
