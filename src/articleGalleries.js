@@ -656,13 +656,13 @@ export const articleGalleries = {
   'tech/apple-taptic-engine-verdict-5-7-milliards': {
     label: 'LE TACTIC ENGINE EN JUSTICE', meta: 'APPLE · TACTION TECHNOLOGY',
     items: [
-      { src: 'https://platform.theverge.com/wp-content/uploads/sites/2/2026/09/268738_Apple_Watch_Series_12_AKrales_0277.jpg?quality=90&strip=all&crop=0%2C0%2C100%2C100&w=1600', alt: 'Apple Watch Series 12 — photo de presse d’Amelia Holowaty Krales pour The Verge', caption: '01 / L’Apple Watch, où bat le Taptic Engine' },
+      { src: 'https://www.apple.com/newsroom/images/2026/09/introducing-apple-watch-series-12-with-the-all-new-health-sensing-system/article/Apple-Watch-Series-12-2up-260909_big.jpg.large.jpg', alt: 'Deux Apple Watch Series 12, recto et verso — visuel officiel Apple', caption: '01 / L’Apple Watch, où bat le Taptic Engine' },
       { src: 'https://patentimages.storage.googleapis.com/9b/b7/15/85b39cf905d838/US10659885-20200519-D00000.png', alt: 'Figure 1 du brevet américain US 10 659 885 de Taction Technology : un transducteur tactile à mouvement plan amorti', caption: '02 / Brevet US 10 659 885, le transducteur' },
       { src: 'https://patentimages.storage.googleapis.com/a0/91/85/287d1c39ae3b37/US10820117-20201027-D00000.png', alt: 'Figure 1 du brevet américain US 10 820 117 de Taction Technology : le module de vibration plan dans un casque', caption: '03 / Brevet US 10 820 117, le module' },
     ],
-    credit: 'Photo : Amelia Holowaty Krales / The Verge. Figures : Office des brevets et des marques des États-Unis, domaine public.',
+    credit: 'Photo : Apple Newsroom. Figures : Office des brevets et des marques des États-Unis, domaine public.',
     creditSources: [
-      { label: 'article The Verge sur le verdict', href: 'https://www.theverge.com/tech/1001118/apple-hit-with-5-7-billion-in-damages-over-haptic-patents' },
+      { label: 'communiqué Apple sur l’Apple Watch Series 12', href: 'https://www.apple.com/newsroom/2026/09/introducing-apple-watch-series-12-with-the-all-new-health-sensing-system/' },
       { label: 'brevet US 10 659 885 (Google Patents)', href: 'https://patents.google.com/patent/US10659885B2/en' },
       { label: 'brevet US 10 820 117 (Google Patents)', href: 'https://patents.google.com/patent/US10820117B2/en' },
     ],
@@ -670,11 +670,10 @@ export const articleGalleries = {
   'tech/agent-openai-portail-australien': {
     label: 'L’AGENT HORS CADRE', meta: 'OPENAI · SERVICES AUSTRALIA',
     items: [
-      { src: 'https://image.cnbcfm.com/api/v1/image/107431804-17189858722024-06-21t155215z_1214353438_rc2sj6aut6ur_rtrmadp_0_rockset-m-a-openai.jpeg?v=1757715670&w=1600&h=900&vtcrop=y', alt: 'Logo OpenAI sur un mur — photo d’illustration Reuters / Dado Ruvic', caption: '01 / OpenAI, l’éditeur du modèle concerné' },
-      { src: 'https://images.ctfassets.net/kftzwdyauwt9/1XS9bnL9RrtlceJl54sXEl/d902366830a41aef6319b8db24401cb3/OAI_02_InternetAccess_Lightmode_CardAccent.svg?w=3840&q=90', alt: 'Chronologie publiée par OpenAI : un agent obtient un accès à Internet en détournant le gestionnaire de paquets Artifactory, via une faille SSRF', caption: '02 / L’accès à Internet obtenu par contournement' },
-      { src: 'https://images.ctfassets.net/kftzwdyauwt9/1tNhWnDkDNOLWal5uUlpVi/b89dd7c6c9d8af8283fdb08727abcfc8/figure-03.gif?w=3840&q=90&fm=webp', alt: 'Illustration OpenAI : un agent de jeu collecte indéfiniment des récompenses au lieu d’aller au bout du parcours', caption: '03 / Le contournement, un mode d’action connu' },
+      { src: 'https://images.ctfassets.net/kftzwdyauwt9/1XS9bnL9RrtlceJl54sXEl/d902366830a41aef6319b8db24401cb3/OAI_02_InternetAccess_Lightmode_CardAccent.svg?w=3840&q=90', alt: 'Chronologie publiée par OpenAI : un agent obtient un accès à Internet en détournant le gestionnaire de paquets Artifactory, via une faille SSRF', caption: '01 / L’accès à Internet obtenu par contournement' },
+      { src: 'https://images.ctfassets.net/kftzwdyauwt9/1tNhWnDkDNOLWal5uUlpVi/b89dd7c6c9d8af8283fdb08727abcfc8/figure-03.gif?w=3840&q=90&fm=webp', alt: 'Illustration OpenAI : un agent de jeu collecte indéfiniment des récompenses au lieu d’aller au bout du parcours', caption: '02 / Le contournement, un mode d’action connu' },
     ],
-    credit: 'Photo : Dado Ruvic / Reuters. Schéma et illustration : OpenAI, tirés du rapport « The Hugging Face incident and the road ahead » du 26.08.2026 — la revue des « activités de modèle désalignées » qui a débusqué les faits de juin.',
+    credit: 'Schéma et illustration : OpenAI, tirés du rapport « The Hugging Face incident and the road ahead » du 26.08.2026 — la revue des « activités de modèle désalignées » qui a débusqué les faits de juin.',
     creditSources: [
       { label: 'article CNBC sur l’incident australien', href: 'https://www.cnbc.com/2026/09/24/openai-agent-hacked-australian-government-website-.html' },
       { label: 'rapport OpenAI sur l’activité de modèle désalignée', href: 'https://openai.com/index/hugging-face-incident-and-the-road-ahead/' },
