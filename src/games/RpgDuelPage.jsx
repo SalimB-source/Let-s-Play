@@ -66,8 +66,9 @@ import { texteActivation } from './rpgActivationTexte.js';
 import { RpgAmbiancePlateau, RpgDangerVie } from './RpgAmbiancePlateau.jsx';
 import { rpgVieCritique, rpgElementParticule } from './rpgAmbianceVisuelle.js';
 import { rpgLumiereElementaire, rpgSurvolRelief, rpgEffacerRelief } from './rpgReliefVisuel.js';
-import RpgCadreCarte, { RpgBadgeActivation } from './RpgCadreCarte.jsx';
+import RpgCadreCarte, { RpgBadgeActivation, RpgBadgeEffetPassif } from './RpgCadreCarte.jsx';
 import RpgEclairActivation from './RpgEclairActivation.jsx';
+import { rpgEffetPassifMontre } from './rpgEffetPassif.js';
 import RpgChoixCoutInvocation from './RpgChoixCoutInvocation.jsx';
 import { MOBA_EMBUSCADES_IMPRIMEES } from './rpgMobaEmbuscadesImprimees.js';
 import ReserveAscension, { ZoneReserveAscension, useReserveAscension } from './RpgReserveAscension.jsx';
@@ -3348,6 +3349,7 @@ export function TableCard({
     : null;
   const afficherBadgeActivationArme = Boolean(activationArme && activationArme.niveauMinimum <= (armeCarte.niveauEvolution ?? 1));
   const afficherBadgeActivationCreature = Boolean(activation && activation.niveauMinimum <= (carte.niveauEvolution ?? 1));
+  const afficherBadgeCreature = afficherBadgeActivationCreature || Boolean(rpgEffetPassifMontre(carte, entite));
   // Les commandes sortent de la carte et de ses conteneurs rognés.
   const boutonEffetVisible = Boolean(!entite.attaquee && !entite.defensePreparee && !ascensionSelection && cote === 'joueur' && effetMenuOuvert
     && ((activation && onActiver && activationDispo) || actionsArme.length > 0 || onEnvoyerCimetiere || onDefendre));
@@ -3726,8 +3728,9 @@ export function TableCard({
       {activation && !estSite && (
         <RpgBadgeActivation carte={carte} entite={entite} rechargeToursRestants={activationRechargeToursRestants} className={afficherBadgeActivationArme ? 'rpg-card__effet-badge--duo-principal' : ''} decoratif indisponible={activationEnAttente || activationEpuisee} />
       )}
+      {!estSite && <RpgBadgeEffetPassif carte={carte} entite={entite} className={afficherBadgeActivationArme ? 'rpg-card__effet-badge--duo-principal' : ''} />}
       {afficherBadgeActivationArme && !estSite && (
-        <RpgBadgeActivation carte={armeCarte} rechargeToursRestants={activationArmeRechargeToursRestants} className={afficherBadgeActivationCreature ? 'rpg-card__effet-badge--arme-duo' : 'rpg-card__effet-badge--arme-seule'} decoratif indisponible={activationArmeEpuisee} />
+        <RpgBadgeActivation carte={armeCarte} rechargeToursRestants={activationArmeRechargeToursRestants} className={afficherBadgeCreature ? 'rpg-card__effet-badge--arme-duo' : 'rpg-card__effet-badge--arme-seule'} decoratif indisponible={activationArmeEpuisee} />
       )}
         {!estSite && (
           <footer className="rpg-card__foot" aria-label={`Attaque ${entite.atk}, défense ${entite.pv}${armure ? `, dont ${armure.restant} d’armure` : ''}${annonceVariationsStats}${entite.empecheAttaqueToursRestants > 0 ? ', ne peut pas attaquer jusqu’à la fin de son prochain tour' : ''}${entite.empecheBlocageToursRestants > 0 ? ', ne peut pas bloquer jusqu’à la fin de son prochain tour' : ''}${entite.poison?.toursRestants > 0 ? `, empoisonnée : perd 1 PV au début de ${entite.poison.toursRestants === 1 ? 'son prochain tour' : `ses ${entite.poison.toursRestants} prochains tours`}` : ''}${entite.brulure ? ', brûlée : perd 1 PV au début de chacun de ses tours et ne peut plus être soignée' : ''}${entite.silence ? ', réduite au Silence jusqu’à son départ : capacités et bonus des sorts/effets neutralisés, équipement actif' : ''}${blessee ? ', blessée' : ''}`}>
