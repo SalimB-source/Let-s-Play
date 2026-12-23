@@ -68,8 +68,8 @@ export const extraPageMeta = {
   "/news/castlevania-40-ans-concerts-symphoniques": {
     "title": "Castlevania : des concerts symphoniques pour ses 40 ans — Let’s Play",
     "description": "Konami célèbre les quarante ans de Castlevania avec une tournée symphonique de trois concerts, à Tokyo, Londres et Los Angeles. Les musiques de Belmont’s Curse, attendu le 15 octobre, y seront jouées en public pour la première fois.",
-    "image": "https://cdn.gamekult.com/optim/images/news/30/3050872268/pour-les-40-ans-de-castlevania-et-la-sortie-de-belmont-s-curse-des-concerts-symphoniques-vont-avoir-lieu-65c89bda__930_300__0-112-1887-720.png",
-    "imageAlt": "Castlevania 40th Anniversary — An Orchestral Concert, visuel de l’annonce officielle Konami",
+    "image": "screenshots/castlevania-40-ans/01.jpg",
+    "imageAlt": "Castlevania 40th Anniversary — le château de Dracula sur une lune rouge, visuel officiel de la tournée symphonique",
     "type": "article",
     "published": "2026-10-04",
     "section": "Actualités gaming"
@@ -77,8 +77,8 @@ export const extraPageMeta = {
   "/news/vibe-coding-emulation-decompilation": {
     "title": "Vibe coding : les émulateurs et la décompilation en alerte — Let’s Play",
     "description": "Les mainteneurs de RPCS3 ont publiquement menacé de bannir les contributions générées en masse par intelligence artificielle, sans relecture ni compréhension du code. Plusieurs projets de décompilation leur emboîtent le pas.",
-    "image": "https://cdn.gamekult.com/optim/images/news/30/3050872249/du-code-bacle-par-ia-ralentit-des-projets-d-emulation-et-de-decompilation-les-developpeurs-poussent-un-coup-de-gueule-7c5509e8__930_300__0-41-739-279.jpg",
-    "imageAlt": "Émulation et décompilation — illustration de l’article Gamekult consacré au code généré par IA",
+    "image": "vibe-coding-emulation-partage.jpg",
+    "imageAlt": "« Vibe coding pollue la préservation » — illustration originale Let’s Play",
     "type": "article",
     "published": "2026-10-03",
     "section": "Actualités gaming"
@@ -104,8 +104,8 @@ export const extraPageMeta = {
   "/news/cinema/beware-boiuna-premiers-avis": {
     "title": "Beware Boiúna : les premiers avis de la presse — Let’s Play",
     "description": "Sorti le 2 octobre aux États-Unis, Beware Boiúna partage la critique : la presse salue parfois son horreur frontale, mais pointe un montage confus et des effets inégaux. Metacritic affiche 49 sur 100.",
-    "image": "https://www.ecranlarge.com/content/uploads/2026/10/0cd9b8ac42be3e75907c77e111310c4d-1260x840.webp",
-    "imageAlt": "Kiana Madeira et Jessica Rothe dans Beware Boiúna — image de presse Lionsgate",
+    "image": "https://i.ytimg.com/vi/MQKqgFVU4dQ/maxresdefault.jpg",
+    "imageAlt": "Beware Boiúna — miniature de la bande-annonce officielle Lionsgate",
     "type": "article",
     "published": "2026-10-04",
     "section": "Actualités cinéma"
@@ -113,8 +113,8 @@ export const extraPageMeta = {
   "/news/tech/cyberattaque-hauts-de-france-rib": {
     "title": "Cyberattaque : deux prestataires des Hauts-de-France visés — Let’s Play",
     "description": "La Région Hauts-de-France a confirmé samedi 3 octobre une cyberattaque visant deux de ses prestataires. Un pirate revendique les données de plus de 700 000 personnes, dont des RIB.",
-    "image": "https://www.01net.com/app/uploads/2025/06/fuite-donnees-france.jpg",
-    "imageAlt": "Illustration d’une fuite de données publiée par 01net (Unsplash)",
+    "image": "cyberattaque-hauts-de-france-partage.jpg",
+    "imageAlt": "« Hauts-de-France visé par une cyberattaque » — illustration originale Let’s Play",
     "type": "article",
     "published": "2026-10-03",
     "section": "Actualités tech"
@@ -122,8 +122,8 @@ export const extraPageMeta = {
   "/news/tech/coree-du-nord-ethereum-hashhiding": {
     "title": "HashHiding : des pirates nord-coréens se cachent dans Ethereum — Let’s Play",
     "description": "Des chercheurs ont identifié une technique baptisée HashHiding : des pirates nord-coréens dissimulent l’adresse du serveur de commande de leur malware dans des transferts Ethereum, pour le rendre presque impossible à neutraliser.",
-    "image": "https://www.01net.com/app/uploads/2024/01/ethereum.jpg",
-    "imageAlt": "Illustration Ethereum publiée par 01net (Unsplash)",
+    "image": "screenshots/hashhiding-ethereum/01.jpg",
+    "imageAlt": "Une main tient une pièce Ethereum devant des graphiques de cours — photo d’illustration libre de droits (Unsplash)",
     "type": "article",
     "published": "2026-10-04",
     "section": "Actualités tech"
@@ -131,8 +131,8 @@ export const extraPageMeta = {
   "/news/tech/tesla-t3-2026-livraisons-byd": {
     "title": "Tesla : livraisons du troisième trimestre 2026 face à BYD — Let’s Play",
     "description": "Tesla a livré 486 532 voitures au troisième trimestre 2026, soit environ 5 % de plus que les prévisions des analystes. Le constructeur reste à distance de BYD, qui a vendu 762 478 véhicules 100 % électriques sur la même période.",
-    "image": "https://img.frandroid.com/images.frandroid.com/wp-content/uploads/2026/04/tesla-gigafactory-berlin-usine-00017.jpg?resize=1200,675&key=c61b8cfd",
-    "imageAlt": "Gigafactory Tesla de Berlin — photo officielle Tesla",
+    "image": "screenshots/tesla-byd-livraisons/01.jpg",
+    "imageAlt": "Tesla Model Y roulant sans conducteur — capture de la vidéo Tesla de la première livraison autonome",
     "type": "article",
     "published": "2026-10-04",
     "section": "Actualités tech"

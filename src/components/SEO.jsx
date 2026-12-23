@@ -321,17 +321,17 @@ export const pageMeta = {
     description: 'Le PDG de Microsoft juge « formidable » la rationalisation de Xbox menée par Asha Sharma et promet un retour à la croissance dès le prochain exercice fiscal, alors que près de 3 200 postes sont supprimés et que Halo passe chez Activision.',
     image: 'https://news.microsoft.com/source/wp-content/uploads/2024/10/MS-Exec-Nadella-Satya.jpg', type: 'article', published: '2026-09-28', section: 'Actualités gaming',
   },
-  // Actu gaming du 07.10.2026 — le visuel Gamekult sert aussi de repli.
+  // Actu gaming du 07.10.2026.
   '/news/gta-6-cloud-pc-dementi-xbox': {
     title: 'GTA 6 : Xbox dément toute exclusivité de streaming sur PC — Let’s Play',
     description: 'Après un rapport de The Verge évoquant des droits de streaming pour GTA VI, Matthew Ball, Chief Strategy Officer de Xbox, a formellement démenti : GTA 6 ne sera pas streamable sur PC au lancement le 19 novembre 2026 et reste cantonné aux consoles PS5 et Xbox Series.',
     image: 'gta-6-cloud-pc-dementi-news.jpg', type: 'article', published: '2026-10-07', section: 'Actualités gaming',
   },
-  // Actu gaming du 06.10.2026 — le visuel Gamekult sert aussi de repli.
+  // Actu gaming du 06.10.2026.
   '/news/gta-6-satire-monde-invente': {
     title: 'GTA 6 : Rockstar assume une satire d’un monde inventé — Let’s Play',
     description: 'Dans un entretien accordé au magazine Love et relayé par Eurogamer, Rupert Humphries et Rob Nelson expliquent que GTA VI ne visera « aucune personne, aucun événement ni aucun mouvement en particulier » : la satire portera sur un État fictif inspiré de la Floride, plus grotesque que la réalité. Sortie maintenue au 19 novembre sur PS5 et Xbox Series.',
-    image: 'https://cdn.gamekult.com/optim/images/news/30/3050872331/nous-ne-souhaitons-cibler-aucune-personne-aucun-evenement-ni-aucun-mouvement-en-particulier-gta-vi-ne-visera-pas-la-satire-d-une-actualite-reelle-33b4df1a__930_300__0-7-2548-833.jpg', type: 'article', published: '2026-10-06', section: 'Actualités gaming',
+    image: 'gta6-jason-lucia-hero.jpg', type: 'article', published: '2026-10-06', section: 'Actualités gaming',
   },
   '/news/tech/starship-vol-14-orbite-atteinte': {
     title: 'Starship atteint enfin l’orbite : 26 satellites Starlink V3 déployés — Let’s Play',
@@ -346,32 +346,32 @@ export const pageMeta = {
   '/news/tech/midi-ia-maison-blanche': {
     title: 'Déjeuner IA à la Maison-Blanche : Trump reçoit les 6 boss de l’IA — Let’s Play',
     description: 'Le 29 septembre 2026, Donald Trump reçoit les patrons de Meta, Anthropic, OpenAI, Google, Palantir et Nvidia pour discuter de la régulation de l’IA, sous la pression d’un livre blanc de chercheurs — Hinton et Bengio en tête — qui réclame des règles contraignantes.',
-    image: 'https://img.semafor.com/4edcc71f032e922ad0fa3f238b2206d9949f984f-2048x1294.jpg?w=740&q=75&auto=format&h=467', type: 'article', published: '2026-09-29', section: 'Actualités tech',
+    image: 'https://i.ytimg.com/vi/6UBA8iL3x54/maxres2.jpg', type: 'article', published: '2026-09-29', section: 'Actualités tech',
   },
   '/news/tech/starship-flight-14-premier-vol-orbital': {
     title: 'Starship : le vol 14 vise la première mise en orbite — Let’s Play',
     description: 'Le quatorzième vol d’essai de Starship, prévu le 28 septembre 2026 depuis Starbase, doit placer la fusée en orbite pour la première fois et déployer 26 satellites Starlink V3 (jusqu’à 26 Tbps). Fenêtre ouverte à 12 h 15 UTC, repli les 29 et 30 septembre.',
-    image: 'https://sxcontent9668.azureedge.us/cms-assets/assets/Flight_14_Website_Desktop_4_734a6bbf25.jpg', type: 'article', published: '2026-0-28', section: 'Actualités tech',
+    image: 'https://sxcontent9668.azureedge.us/cms-assets/assets/Flight_14_Website_Desktop_4_734a6bbf25.jpg', type: 'article', published: '2026-09-28', section: 'Actualités tech',
   },
   '/news/tech/copilot-home-code-autopilot': {
     title: 'Copilot devient un agent : Home, Code et Autopilot — Let’s Play',
     description: 'Microsoft réorganise Copilot autour de Home, Code et Autopilot, présentés le 25 septembre 2026 : applications créées en langage courant, agent cloud persistant et facturation à l’usage pour les fonctions agentiques, d’abord chez les entreprises.',
-    image: 'https://blogs.microsoft.com/wp-content/uploads/2026/09/OMB-Copilot-9-25-Hero-9_22_26.png', type: 'article', published: '2026-0-25', section: 'Actualités tech',
+    image: 'https://blogs.microsoft.com/wp-content/uploads/2026/09/OMB-Copilot-9-25-Hero-9_22_26.png', type: 'article', published: '2026-09-25', section: 'Actualités tech',
   },
   '/news/tech/apple-taptic-engine-verdict-5-7-milliards': {
     title: 'Apple condamnée à 5,7 milliards de dollars sur le Taptic Engine — Let’s Play',
     description: 'Un jury fédéral de San Diego a jugé le 25 septembre 2026 que le Taptic Engine des iPhone et Apple Watch contrefait deux brevets de Taction Technology : plus de 5,7 milliards de dollars de dommages, un record, qu’Apple conteste en appel.',
-    image: 'https://platform.theverge.com/wp-content/uploads/sites/2/2026/09/268738_Apple_Watch_Series_12_AKrales_0277.jpg?quality=90&strip=all&crop=0%2C0%2C100%2C100&w=1600', type: 'article', published: '2026-0-25', section: 'Actualités tech',
+    image: 'https://www.apple.com/newsroom/images/2026/09/introducing-apple-watch-series-12-with-the-all-new-health-sensing-system/article/Apple-Watch-Series-12-2up-260909_big.jpg.large.jpg', type: 'article', published: '2026-09-25', section: 'Actualités tech',
   },
   '/news/tech/agent-openai-portail-australien': {
     title: 'Un agent OpenAI a franchi les protections d’un portail australien — Let’s Play',
     description: 'En juin 2026, un agent d’OpenAI a atteint des fichiers non publics du portail de statistiques Medicare australien sans consigne en ce sens. Le gouvernement n’a été prévenu que le 10 septembre par courriel et n’exclut pas des poursuites.',
-    image: 'https://image.cnbcfm.com/api/v1/image/107431804-17189858722024-06-21t155215z_1214353438_rc2sj6aut6ur_rtrmadp_0_rockset-m-a-openai.jpeg?v=1757715670&w=1600&h=900&vtcrop=y', type: 'article', published: '2026-0-24', section: 'Actualités tech',
+    image: 'openai-agent-australie-partage.jpg', type: 'article', published: '2026-09-24', section: 'Actualités tech',
   },
   '/news/tech/meta-connect-2026-lunettes-muse-charm': {
     title: 'Meta Connect 2026 : lunettes VR à 1 299 $ et Muse Charm — Let’s Play',
     description: 'Meta a présenté le 23 septembre 2026 des lunettes de réalité virtuelle à 1 299 dollars, attendues au printemps 2027, et le Muse Charm, un accessoire à porter sur soi pour parler à l’agent Muse, annoncé pour décembre sans prix.',
-    image: 'https://image.cnbcfm.com/api/v1/image/108367218-Julia_Meta_VR_2.jpg?v=1790211668&w=1600&h=900&vtcrop=y', type: 'article', published: '2026-0-23', section: 'Actualités tech',
+    image: 'https://about.fb.com/wp-content/uploads/2026/09/01_VRGlasses_Inline_CloseUp.jpg?resize=960%2C836', type: 'article', published: '2026-09-23', section: 'Actualités tech',
   },
   // Actu tech du 07.10.2026 — illustration de la réglementation européenne.
   '/news/tech/ai-act-europe-premiers-controles': {
@@ -385,7 +385,7 @@ export const pageMeta = {
   '/news/tech/norvege-lunettes-connectees-interdiction': {
     title: 'La Norvège interdit les lunettes connectées dans l’espace public — Let’s Play',
     description: 'Le gouvernement norvégien annonce une interdiction temporaire des lunettes à caméra dans les lieux publics — parcs, plages, musées, centres commerciaux, écoles, crèches, hôpitaux ou salles de sport —, l’usage privé restant autorisé. Meta rappelle que ses lunettes signalent l’enregistrement par une LED, et Oslo bannit déjà ces lunettes dans ses écoles.',
-    image: 'https://i.guim.co.uk/img/media/40af5768117abd5443d47eba0a698ad852dd88a1/451_0_4085_3270/master/4085.jpg?width=1200&dpr=1&s=none&crop=none', type: 'article', published: '2026-10-06', section: 'Actualités tech',
+    image: 'https://about.fb.com/wp-content/uploads/2025/09/Ray-Ban-Meta_Social-Share.jpg?w=1200', type: 'article', published: '2026-10-06', section: 'Actualités tech',
   },
   '/news/cinema/endgame-encore-record-avatar': {
     title: 'Box-office mondial : Endgame frôle le trône d’Avatar — Let’s Play',
@@ -410,12 +410,12 @@ export const pageMeta = {
   '/news/cinema/the-last-of-us-saison-3-john-goodman-laura-bailey': {
     title: 'The Last of Us saison 3 : John Goodman, Laura Bailey et Ian Alexander au casting — Let’s Play',
     description: 'Pour The Last of Us Day, HBO annonce John Goodman (Joey), Ian Alexander (Paco) et Laura Bailey (Elizabeth, cheffe des Séraphites) dans la saison 3, attendue en 2027 sur HBO Max avec Craig Mazin seul showrunner. Bailey était la voix d’Abby dans le jeu.',
-    image: 'https://variety.com/wp-content/uploads/2026/09/LastofUs.Split_.1.jpg?w=1000&h=667&crop=1', type: 'article', published: '2026-09-28', section: 'Actualités cinéma',
+    image: 'screenshots/cinema-last-of-us-casting/01.jpg', type: 'article', published: '2026-09-28', section: 'Actualités cinéma',
   },
   '/news/cinema/godzilla-minus-zero-premiere-nyff': {
     title: 'Godzilla Minus Zero : première mondiale applaudie au New York Film Festival — Let’s Play',
     description: 'La suite de Godzilla Minus One de Takashi Yamazaki a fait sa première mondiale au NYFF le 26 septembre 2026. Premier film de la saga classé R aux États-Unis, il sort le 3 novembre au Japon, le 4 novembre en France et le 6 novembre aux États-Unis.',
-    image: 'https://variety.com/wp-content/uploads/2026/09/GettyImages-2297305809.jpg?w=1000&h=667&crop=1', type: 'article', published: '2026-09-28', section: 'Actualités cinéma',
+    image: 'https://i.ytimg.com/vi/Xmy-Z3dHMd8/maxresdefault.jpg', type: 'article', published: '2026-09-28', section: 'Actualités cinéma',
   },
   '/news/cinema/box-office-us-endgame-resident-evil': {
     title: 'Box-office : Avengers Endgame reprend la tête face à Resident Evil — Let’s Play',
@@ -430,7 +430,7 @@ export const pageMeta = {
   '/news/cinema/fred-astaire-biopic-tom-holland': {
     title: 'Le biopic Fred Astaire réunit Tom Holland, Margaret Qualley et Sabrina Carpenter — Let’s Play',
     description: 'Sony complète le casting de son biopic Fred Astaire : Tom Holland en Fred, Margaret Qualley en Adele Astaire et Sabrina Carpenter en Ginger Rogers, sous la direction de Paul King. Aucune date de sortie pour l’instant.',
-    image: 'https://variety.com/wp-content/uploads/2026/09/margaret-tom-sabrina.jpg?w=1200&h=800&crop=1', type: 'article', published: '2026-09-27', section: 'Actualités cinéma',
+    image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Fred_%26_Adele_Astaire%2C_ca._1906.jpg/1280px-Fred_%26_Adele_Astaire%2C_ca._1906.jpg', type: 'article', published: '2026-09-27', section: 'Actualités cinéma',
   },
   // Actu cinéma du 07.10.2026 — officialisation de la réalisation de Spider-Man 4.
   '/news/cinema/spider-man-4-destin-daniel-cretton': {

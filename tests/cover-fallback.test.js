@@ -33,11 +33,21 @@ test('chaque ancienne carte de l’archive à image distante a un secours prése
   const index = fs.readFileSync('src/search/searchIndex.js', 'utf8');
   const stories = fs.readFileSync('src/pages/CurrentNews.jsx', 'utf8');
   const cards = [...index.matchAll(/'(\/news\/[\w/-]+)', '(?:[^'\\]|\\.)*', '(https?:\/\/[^']+)'\]/g)];
-  assert.ok(cards.length > 20);
+  assert.ok(cards.length > 10);
   for (const [, route] of cards) {
     const fallback = archiveFallbackImages[route];
     assert.ok(fallback, `${route} : ajouter l’image dans src/lib/archiveFallbackImages.js`);
     assert.ok(fs.existsSync(`public/${fallback}`), `${route} : public/${fallback} absent`);
     assert.ok(stories.includes(`fallbackImage: '${fallback}'`), `${route} : secours différent de l’article`);
+  }
+});
+
+test('aucune image n’est prise directement sur un site de presse', () => {
+  const press = /https?:\/\/[^'"\s]*(?:gamekult|frandroid|01net|guim\.co\.uk|ecranlarge|semafor|theverge|cnbcfm|variety\.com\/wp-content|gettyimages)[^'"\s]*\.(?:jpe?g|png|webp|gif)/i;
+  for (const file of [
+    'src/pages/CurrentNews.jsx', 'src/pages/GamingNews.jsx', 'src/pages/TechNews.jsx', 'src/pages/CinemaNews.jsx',
+    'src/articleGalleries.js', 'src/search/searchIndex.js', 'src/components/SEO.jsx', 'src/lib/extraPageMeta.js',
+  ]) {
+    assert.equal(press.exec(fs.readFileSync(file, 'utf8'))?.[0], undefined, `${file} : utiliser un visuel officiel ou une image du site`);
   }
 });
