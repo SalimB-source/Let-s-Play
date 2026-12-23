@@ -29,7 +29,8 @@ export const RPG_PLATEAU_MUSIC_FILES = Object.freeze({
   // Ambiance spatiale : réemploi de la piste atmosphérique locale, sans téléchargement.
   'galaxie-des-heures': `${RPG_AUDIO_BASE}deep-sea-underwater-ambience.mp3`,
   'table-des-heures': `${RPG_PUBLIC_BASE}Acoustic Guitar Solo (Cover).mp3`,
-  'erg-du-sahara': `${RPG_AUDIO_BASE}ArabianMeditativeFantasyCover.mp3`,
+  // « Clash of Sands » (DoubleShark).
+  'erg-du-sahara': `${RPG_AUDIO_BASE}clash-of-sands.mp3`,
   // La Caravane et le Souk partagent « Sands of Fate » (DoubleShark) ; le
   // lecteur de conquête garde la piste en passant de l'une à l'autre.
   'caravane-de-gourara': `${RPG_AUDIO_BASE}sands-of-fate.mp3`,

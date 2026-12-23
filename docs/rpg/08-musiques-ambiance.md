@@ -127,6 +127,7 @@ Quelques tables, pour mémoire :
 
 | Table | Piste |
 |---|---|
+| Erg du Sahara | `public/audio/clash-of-sands.mp3` |
 | Caravane de Gourara, Place du Souk | `public/audio/sands-of-fate.mp3` |
 | Désert de verre | `public/audio/arabian-travel.mp3` |
 | Nécropole des dalles | `public/Egypt.mp3` |

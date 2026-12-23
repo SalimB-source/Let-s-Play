@@ -895,3 +895,7 @@ test('la Caravane de Gourara et la Place du Souk jouent « Sands of Fate », san
   }
   assert.match(RPG_PLATEAU_MUSIC_FILES['desert-de-verre'], /audio\/arabian-travel\.mp3$/);
 });
+
+test('l’Erg du Sahara joue « Clash of Sands »', () => {
+  assert.match(RPG_PLATEAU_MUSIC_FILES['erg-du-sahara'], /audio\/clash-of-sands\.mp3$/);
+});
