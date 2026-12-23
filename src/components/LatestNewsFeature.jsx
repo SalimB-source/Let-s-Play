@@ -5,14 +5,13 @@ import { localizeListing } from '../news/localized/index.js';
 import { useArticleListingsReady } from '../news/localized/useLocalizedArticle.js';
 import { Arrow } from './Arrow';
 import '../latest-news-feature.css';
+import CoverImage from './CoverImage';
 
 const COPY = {
   fr: { label: 'DERNIÈRE ACTU', read: 'LIRE L’ARTICLE', fallback: 'VERSION FRANÇAISE' },
   en: { label: 'LATEST NEWS', read: 'READ THE ARTICLE', fallback: 'FRENCH VERSION' },
   ar: { label: 'أحدث خبر', read: 'اقرأ المقال', fallback: 'النسخة الفرنسية' },
 };
-
-const imageUrl = (image) => (/^(?:https?:\/\/|\/)/i.test(image) ? image : `${import.meta.env.BASE_URL}${image}`);
 
 export default function LatestNewsFeature({ latest }) {
   const { lang } = useLanguage();
@@ -30,18 +29,7 @@ export default function LatestNewsFeature({ latest }) {
         <div className="latest-news-feature-media">
           <div className="latest-news-feature-image">
             {localized.image && (
-              <img
-                src={imageUrl(localized.image)}
-                alt={localized.alt || localized.title}
-                loading="eager"
-                decoding="async"
-                onError={(event) => {
-                  if (localized.fallbackImage && event.currentTarget.dataset.fallback !== 'true') {
-                    event.currentTarget.dataset.fallback = 'true';
-                    event.currentTarget.src = imageUrl(localized.fallbackImage);
-                  }
-                }}
-              />
+              <CoverImage image={localized.image} fallbackImage={localized.fallbackImage} alt={localized.alt || localized.title} loading="eager" decoding="async" />
             )}
           </div>
         </div>

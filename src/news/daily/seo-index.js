@@ -1379,7 +1379,7 @@ export const dailySeoEntries = {
   "/news/haul-yeah-sortie-16-decembre": {
     "title": "HAUL YEAH! LE CAMION PREND LA ROUTE — Let’s Play",
     "description": "Le jeu de livraison Haul Yeah! sort ce 16 décembre sur PC et PlayStation 5, avec une version Xbox Series également datée aujourd’hui. Son principe : charger un camion, arrimer le bazar et tenter de livrer sans tout renverser.",
-    "image": "https://i.ytimg.com/vi/OED7YBF5Qa4/maxresdefault.jpg",
+    "image": "https://i.ytimg.com/vi/OED7YBF5Qa4/sddefault.jpg",
     "type": "article",
     "published": "2026-12-16",
     "section": "Actualités gaming"
