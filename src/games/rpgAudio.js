@@ -89,6 +89,8 @@ const ECHANTILLONS_FICHIERS = Object.freeze([
   ['piece_or', new URL('./assets/piece-or.wav', import.meta.url), 'pieceOrAudio'],
   // Montée de niveau d'une créature, calée sur son animation (tools/make-son-montee-niveau.mjs).
   ['montee_niveau', new URL('./assets/montee-niveau.wav', import.meta.url), 'monteeNiveauAudio'],
+  // Sa version brève, jouée à chaque évolution d'une créature, des deux camps.
+  ['montee_niveau_bref', new URL('./assets/montee-niveau-bref.wav', import.meta.url), 'monteeNiveauBrefAudio'],
   ['attackers_confirm', new URL('./assets/attackers-confirm.mp3', import.meta.url), 'attackersConfirmAudio'],
   ['player_attack_hit', new URL('./assets/player-attack-hit.wav', import.meta.url), 'playerAttackHitAudio'],
   ['weapon_break', new URL('./assets/weapon-break.mp3', import.meta.url), 'weaponBreakAudio'],
@@ -222,6 +224,9 @@ const RPG_SFX_TABLE = {
   // Souffle d'énergie, arpège de cloches au front de lumière, choc et cloche
   // grave quand la carte retombe (montee-niveau.wav, 2,9 s).
   montee_niveau: [{ kind: 'sample', at: 0, dur: 2.9, g: 1 }],
+  // Étincelles montantes et deux cloches en quinte (montee-niveau-bref.wav, 0,95 s) :
+  // le son de chaque évolution de créature, la vôtre comme celle de l'adversaire.
+  montee_niveau_bref: [{ kind: 'sample', at: 0, dur: 0.95, g: 1 }],
   attackers_confirm: [{ kind: 'sample', at: 0, dur: 0.7, g: 1 }],
   player_attack_hit: [{ kind: 'sample', at: 0, dur: 0.666, g: 1 }],
   [RPG_WEAPON_BREAK_SFX]: [{ kind: 'sample', at: 0, dur: 3.024, g: 1 }],

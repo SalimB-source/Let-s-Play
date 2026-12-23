@@ -1380,7 +1380,8 @@
   border-color: #ffe59a !important;
   box-shadow: 0 0 26px rgba(255, 208, 104, .72), inset 0 0 18px rgba(0, 0, 0, .55) !important;
   opacity: 1 !important;
-  animation: rpg-evolution-levee calc(2s * var(--rpg-anim-scale, 1)) cubic-bezier(.18, .8, .22, 1) both;
+  /* Prioritaire sur les pulsations d'état (portée, cible…) le temps du rituel. */
+  animation: rpg-evolution-levee calc(2s * var(--rpg-anim-scale, 1)) cubic-bezier(.18, .8, .22, 1) both !important;
   will-change: translate, scale, filter;
 }
 .rpg-card.fx-evolution > :not(.rpg-card__evolution-fx) { visibility: hidden; }
@@ -1548,11 +1549,11 @@
   86%, 100% { opacity: 0; transform: translateY(-8px) scale(.96); letter-spacing: .12em; }
 }
 .rpg-battle.is-reduced .rpg-card__evolution-fx { display: none; }
-.rpg-battle.is-reduced .rpg-card.fx-evolution { animation: none; translate: 0 0; scale: 1; filter: none; }
+.rpg-battle.is-reduced .rpg-card.fx-evolution { animation: none !important; translate: 0 0; scale: 1; filter: none; }
 .rpg-battle.is-reduced .rpg-card__evolution-card { animation: none; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   .rpg-card__evolution-fx { display: none; }
-  .rpg-card.fx-evolution { animation: none; translate: 0 0; scale: 1; filter: none; }
+  .rpg-card.fx-evolution { animation: none !important; translate: 0 0; scale: 1; filter: none; }
   .rpg-card__evolution-card { animation: none; transform: none; }
 }
 
