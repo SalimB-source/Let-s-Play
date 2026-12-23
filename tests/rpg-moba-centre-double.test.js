@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { rpgDemarrerManaEssai, rpgFinDeTour, rpgMulligan, rpgReglerHasard } from '../src/games/rpgDuel.js';
 import { mobaInfliger, mobaVoie } from '../src/games/rpgMoba.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaLancerMagie, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle, rpgMobaPlacementCoherent } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaJouerCreature, rpgMobaLancerMagie, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle, rpgMobaPlacementCoherent } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaCiblesIndividuelles } from '../src/games/rpgMobaAttaqueIndividuelle.js';
 import { rpgMobaChoisirAttaqueIndividuelleIA, rpgMobaChoisirMagieIA } from '../src/games/rpgMobaAI.js';
 import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+import { rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 
 // Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
 rendreEffetsRetires('pretre-de-la-bouche');

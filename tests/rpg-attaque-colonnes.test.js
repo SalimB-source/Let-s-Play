@@ -139,7 +139,9 @@ test('le plateau historique à une ligne utilise également les emplacements', (
 });
 
 test('la scène de défense du tutoriel s’aligne sur le Chien du guet', () => {
-  const d = partie('sorcier'), chien = poser(d, 'joueur', 3);
+  const d = partie('sorcier');
+  d.joueur.or = d.sorcier.or = 12; // comme dans la leçon
+  const chien = poser(d, 'joueur', 3);
   const etape = tutorielParId('fondations-du-sablier').steps.find(e => e.id === 'blocage-adverse');
   const [ennemi] = preparerEtapeTutoriel(d, etape);
   assert.ok(ennemi); assert.equal(ennemi.emplacement % 4, chien.emplacement % 4);

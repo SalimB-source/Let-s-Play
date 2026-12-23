@@ -2,11 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RPG_ELEMENTS, RPG_DUEL_CARDS, cardById } from '../src/games/rpgCards.js';
 import { estDefenseur } from '../src/games/rpgDefenseur.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgEmplacementsChamp } from '../src/games/rpgDuel.js';
+import { rpgJouerCreature, rpgEmplacementsChamp } from '../src/games/rpgDuel.js';
 import { rpgCiblesIndividuellesClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 import { champMax, ligneDe, ligneDeCase, ligneObligee, frontTient, RPG_LIGNE_FRONT, RPG_LIGNE_FOND, RPG_LIGNES_CASES } from '../src/games/rpgLignes.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
 import { etatInitial } from '../src/server/sablierArbitre.js';
+import { rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 
 // Deux cartes du catalogue, une par ligne : le Viking est un corps à corps,
 // l'archère porte le trait « À distance » (l'ashigaru aussi, depuis qu'il tire

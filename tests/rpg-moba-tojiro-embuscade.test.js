@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {rpgMulligan,rpgDemarrerManaEssai,rpgFinDeTour,rpgReglerHasard} from '../src/games/rpgDuel.js';
-import {rpgMobaNouveauDuel,rpgMobaJouerCreature,rpgMobaPeutEmbuscade,rpgMobaInvocationSpecialeDisponible,rpgMobaDeclarerAttaque,rpgMobaLancerAttaque,rpgMobaPasserCreature,rpgMobaLancerMagie,rpgMobaPasserSort,rpgMobaTerminerTour,rpgMobaPasserFinDeTour,rpgMobaResoudreArrivee,rpgMobaPasserEffetCreature,rpgMobaPlacementCoherent,MOBA_CARTES_AUTORISEES} from '../src/games/rpgMobaLocal.js';
+import {rpgMobaJouerCreature,rpgMobaPeutEmbuscade,rpgMobaInvocationSpecialeDisponible,rpgMobaDeclarerAttaque,rpgMobaLancerAttaque,rpgMobaPasserCreature,rpgMobaLancerMagie,rpgMobaPasserSort,rpgMobaTerminerTour,rpgMobaPasserFinDeTour,rpgMobaResoudreArrivee,rpgMobaPasserEffetCreature,rpgMobaPlacementCoherent,MOBA_CARTES_AUTORISEES} from '../src/games/rpgMobaLocal.js';
 import {rpgMobaChoisirEmbuscadeIA} from '../src/games/rpgMobaAI.js';
+import { rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 const id='tojiro-le-pourfendeur';
 function partie(actif, plein=false){
  const deck=Array(30).fill('ashigaru-des-braises'); const d=rpgMobaNouveauDuel({joueurDeck:deck,sorcierDeck:deck,rng:()=>.5});

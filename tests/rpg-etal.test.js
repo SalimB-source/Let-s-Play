@@ -121,10 +121,10 @@ test('le pacte d’un gardien de Tour agrandit son étal, sans dépasser six car
 test('l’IA renouvelle un étal dégarni, réserve sa carte, et garde sa dernière pièce si l’étal est plein', () => {
   const duel = partie();
   duel.tour = 'sorcier';
-  duel.sorcier.or = 4;
+  duel.sorcier.or = 5;
   duel.sorcier.main = ['cavalier-amazigh-du-desert', 'cavalier-amazigh-du-desert'];
   assert.equal(rpgRenouvelerEtalIA(duel).ok, true);
-  assert.equal(duel.sorcier.or, 3);
+  assert.equal(duel.sorcier.or, 4);
   assert.equal(duel.sorcier.main[0], 'cavalier-amazigh-du-desert', 'la carte bientôt abordable est réservée');
   const riche = partie();
   riche.tour = 'sorcier';

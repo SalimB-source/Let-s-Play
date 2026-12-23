@@ -23,7 +23,7 @@ function jouer(d, mode, cote, carteId, slot = 0) {
   return mode === 'moba' ? rpgMobaJouerCreature(d, cote, carteId, slot === 1 ? 'left' : 'right', 0)
     : mode === 'pvp' ? rpgPvpAppliquer(d, cote, { type: 'jouer-carte', carteId }) : rpgJouerCreature(d, cote, carteId);
 }
-const revenu = camp => rpgRevenuBaseOr(camp.toursRevenuOr) + (camp.creatures.some(e => e.pv > 0 && !cardById(e.carteId)?.site) ? 0 : 1);
+const revenu = camp => rpgRevenuBaseOr(camp.toursRevenuOr);
 
 test('cinq structures de coût 2, une par couleur, illustrées et disponibles dans les deux modes', () => {
   assert.equal(RPG_STRUCTURES.length, 5);

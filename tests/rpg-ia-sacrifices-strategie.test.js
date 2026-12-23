@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rpgNouveauDuel, rpgMulligan, rpgDemarrerManaEssai, rpgFinDeTour, rpgJouerCreature, rpgSorcierAnnonceSuivante, rpgSorcierResoudreAnnonce, rpgReglerHasard } from '../src/games/rpgDuel.js';
+import { rpgMulligan, rpgDemarrerManaEssai, rpgFinDeTour, rpgJouerCreature, rpgSorcierAnnonceSuivante, rpgSorcierResoudreAnnonce, rpgReglerHasard } from '../src/games/rpgDuel.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaJouerCreature } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaChoisirCreatureIA } from '../src/games/rpgMobaAI.js';
 import { choisirCarteIA } from '../src/games/rpgAI.js';
+import { rpgNouveauDuel, rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 
 /** Scène préparée : la règle n'autorise qu'une invocation normale par camp et
  * par tour, mais un test qui installe un plateau en pose plusieurs. */

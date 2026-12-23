@@ -4223,7 +4223,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
       aria-hidden="true"
     >
       <img src={estEnFurie ? cardArtFurie(carte) : (carte.evolution && entite?.carteId ? cardArtEntite(entite) : (entite?.art ?? cardArt(carte)))} alt="" loading={faceSeulement ? 'lazy' : undefined} />
-      <RpgCadreCarte carte={carte} entite={entite} afficherActivation={false} />
+      <RpgCadreCarte carte={carte} entite={entite} afficherActivation={false} longue={!faceSeulement} />
       {estEnFurie && <VignetteFurie />}
       {entite && ((entite.bouclier ?? 0) > 0 || entite.bouclierLumiere) && <EgideBouclier montant={entite.bouclier ?? 0} lumiere={Boolean(entite.bouclierLumiere)} />}
       {entite?.protection && <EgideBouclier couleurs={[entite.protection.contre].flat(Infinity).filter(Boolean)} />}
@@ -4632,7 +4632,7 @@ function CarteMulligan({ carte, index, selectionnee, nouvelle, onBasculer, affic
       aria-label={`${carte.name} — ${cardFaceTypeLine(carte)}${carte.kind === 'terrain' || carte.cost == null ? '' : ` — coût ${cardCostLabel(carte)}`}${carte.text && carte.text !== '—' ? ` — ${texteCombatIndividuel(carte)}` : ''}${carte.activation ? ` — ${rpgEstEffetReponse(carte) ? 'effet-réponse' : 'effet activé'} : ${texteActivation(carte)}` : ''}${estCreature ? ` — attaque ${carte.atk}, défense ${carte.def}` : estArme ? ` — bonus d’arme ${bonusArmeTexte(carte)}` : ''} — ${selectionnee ? 'carte à changer, toucher pour la garder' : 'toucher pour la changer'}`}
     >
       <img className="rpg-mulligan__img" src={cardArt(carte)} alt="" aria-hidden="true" />
-      <RpgCadreCarte carte={carte} afficherActivation={false} />
+      <RpgCadreCarte carte={carte} afficherActivation={false} longue />
 
       <ManaCost carte={carte} showElement={false} />
       {magieFamille(carte) && <SortSceau carte={carte} className="rpg-mulligan__sceau" />}
@@ -16710,7 +16710,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                 >
                   <img className="rpg-hand__img" src={cardArt(carte)} alt="" aria-hidden="true" />
                   {rechercheVisuelle?.carteId === carteId && groupe.indices.includes(rechercheVisuelle.index) && <span key={rechercheVisuelle.token} className="rpg-trace-recherche" aria-hidden="true" />}
-                  <RpgCadreCarte carte={carte} />
+                  <RpgCadreCarte carte={carte} longue />
 
                   <span className="rpg-hand__title">
                     <ManaCost carte={carte} showElement={false} />

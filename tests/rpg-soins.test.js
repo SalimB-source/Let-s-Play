@@ -12,7 +12,6 @@ import {
   rpgLancerMagie,
   rpgMulligan,
   rpgMulliganSorcier,
-  rpgNouveauDuel,
 } from '../src/games/rpgDuel.js';
 import { RPG_MANA_ESSAI_DECKS, RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
 import {
@@ -25,6 +24,7 @@ import {
   sonDuSoin,
 } from '../src/games/rpgSoins.js';
 import { RPG_SFX_NAMES, rpgSfx } from '../src/games/rpgAudio.js';
+import { rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 
 /** Scène préparée : la règle n'autorise qu'une invocation normale par camp et
  * par tour, mais un test qui installe un plateau en pose plusieurs. */

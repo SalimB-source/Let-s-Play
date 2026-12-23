@@ -1626,7 +1626,7 @@
 .rpg-hand__card {
   position: relative;
   width: 128px;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 2 / 3;
   flex: none;
   /* L'opacité sert au retour en main : la carte attend que le tourbillon se
      referme, puis reparaît en fondu. */
@@ -4307,7 +4307,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 .rpg-hand__card.is-unplayable { filter: saturate(.58) brightness(.82); cursor: zoom-in; }
 .rpg-hand__card.is-dragging { opacity: .58; transform: translateY(-22px) scale(.94); }
-.rpg-hand__flight-placeholder { display: block; flex: none; aspect-ratio: 4 / 5; visibility: hidden; pointer-events: none; }
+.rpg-hand__flight-placeholder { display: block; flex: none; aspect-ratio: 2 / 3; visibility: hidden; pointer-events: none; }
 
 .card-table.is-card-dragging { cursor: copy; }
 .card-table.is-card-flight-active { pointer-events: none; cursor: progress; }
@@ -5715,7 +5715,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   }
   /* Dimensionner le wrapper de la face : il garde sa largeur centrée sur
      petit écran sans modifier le gabarit de la carte. */
-  .rpg-card-peek--catalogue .rpg-hover-card-preview__empile { width: min(100%, 288px, 50dvh); }
+  .rpg-card-peek--catalogue .rpg-hover-card-preview__empile { width: min(100%, 288px, 42dvh); }
   .rpg-card-peek--catalogue .rpg-hover-card-preview__details { width: 100%; }
 }
 
@@ -5832,7 +5832,7 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 }
 /* La scène : la place mesurable de la main. Les cartes l'interrogent
    (`cqw`/`cqh`), plutôt que la fenêtre — c'est ce qui fait tenir les cinq faces
-   4:5 dans le volet, quelle que soit la taille de l'écran. */
+   2:3 dans le volet, quelle que soit la taille de l'écran. */
 .rpg-mulligan__stage {
   display: grid;
   place-items: center;
@@ -5846,21 +5846,21 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
 .rpg-mulligan__cards {
   display: grid;
   grid-auto-flow: column;
-  /* Une carte : la face 4:5 d'abord — sa largeur vaut les 4/5 de la hauteur de
+  /* Une carte : la face 2:3 d'abord — sa largeur vaut les 2/3 de la hauteur de
      la scène moins ce que la carte garde autour d'elle —, ou le cinquième de
      la largeur de la scène si celle-ci est plus contraignante. Le plancher de
      0px garde le calcul valide sur un écran minuscule ; le premier jeu de
      règles sert de repli aux WebView sans requêtes de conteneur. */
-  grid-auto-columns: min(max(0px, calc((100dvh - var(--rpg-mulligan-text)) * .42)), calc((100vw - 90px - 4 * var(--rpg-mulligan-gap)) / 5));
-  grid-auto-columns: min(max(0px, calc((100cqh - var(--rpg-mulligan-text)) * .8)), calc((100cqw - 4 * var(--rpg-mulligan-gap)) / 5));
+  grid-auto-columns: min(max(0px, calc((100dvh - var(--rpg-mulligan-text)) * .35)), calc((100vw - 90px - 4 * var(--rpg-mulligan-gap)) / 5));
+  grid-auto-columns: min(max(0px, calc((100cqh - var(--rpg-mulligan-text)) / 1.5)), calc((100cqw - 4 * var(--rpg-mulligan-gap)) / 5));
   gap: var(--rpg-mulligan-gap);
 }
-/* La carte : la face 4:5 du jeu, et son cadre. */
+/* La carte : la face 2:3 de la main, et son cadre. */
 .rpg-mulligan__card {
   --rpg-card-element-marker-top: 5%;
   --rpg-card-element-marker-left: 6%;
   position: relative;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 2 / 3;
   min-width: 0;
   min-height: 0;
   overflow: hidden;

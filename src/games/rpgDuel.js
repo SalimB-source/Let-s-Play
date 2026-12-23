@@ -9,7 +9,7 @@ import { origineGainOr } from './rpgGainsOr.js';
 import { rpgNoterPrixPv } from './rpgPrixPv.js';
 import { RPG_OR_SACRIFICE_SITE } from './rpgEconomie.js';
 import { RPG_ETAL_TAILLE, RPG_ETAL_PRIX_RENOUVELLEMENT, etalActif, rpgPlacesLibresEtal, rpgTailleEtal } from './rpgEtal.js';
-import { rpgBonusReconstructionOr, rpgRevenuDebutTourOr, rpgProchainRevenuOr, rpgProchainRevenuSiteOr, rpgToursRevenuOr } from './rpgRevenuOr.js';
+import { rpgRevenuDebutTourOr, rpgProchainRevenuOr, rpgProchainRevenuSiteOr, rpgToursRevenuOr } from './rpgRevenuOr.js';
 import { largeurCarteDuel, largeurEntite, casesEmpreinte } from './rpgEmpreinteBase.js';
 import { ciblesFauchage, ciblesDerriereOverkill } from './rpgFauchageCombat.js';
 import { rpgConsommerInfiltration, rpgAttaquantPourInfiltration, rpgCibleSortVisible, rpgCibleActivationVisible } from './rpgInfiltration.js';
@@ -1084,16 +1084,11 @@ function gagnerOr(duel, cote, montant, raison, origine = null, cause = 'effet') 
     origine: origine ?? origineGainOr(duel, cote) }].slice(-96);
   duel.log.push(`${cote === 'joueur' ? 'Vous gagnez' : 'Le sorcier gagne'} ${montant} pièce${montant > 1 ? 's' : ''} d’or${raison ? ` (${raison})` : ''}.`);
 }
-/** Un seul versement au coffre, au début du tour uniquement. Le montant est
- * fixé avant les effets de début de tour : aucune mort ou invocation ultérieure
- * ne déclenche/rétire rétroactivement le secours. La transition sérialisable
- * n'exécute cette étape qu'une fois, même si un choix suspend la suite. */
+/** Un seul versement au coffre, au début du tour uniquement, le même que le
+ * plateau soit vide ou non. La transition sérialisable n'exécute cette étape qu'une fois, même si un choix suspend la suite. */
 function crediterRevenuDebutTour(duel) {
   const montant = rpgRevenuDebutTourOr(duel, duel.tour);
-  const raison = rpgBonusReconstructionOr(duel, duel.tour) > 0
-    ? 'début du tour, dont 1 or de reconstruction : aucune créature combattante'
-    : 'début du tour';
-  gagnerOr(duel, duel.tour, montant, raison, null, 'tour');
+  gagnerOr(duel, duel.tour, montant, 'début du tour', null, 'tour');
 }
 /** Une carte contrée rend à son propriétaire la moitié de son coût imprimé
  * en or, arrondie à l’inférieur. Ni les PV ni les sacrifices ne sont rendus.

@@ -2,13 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cardById } from '../src/games/rpgCards.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
-import { rpgNouveauDuel, rpgMulligan, rpgDemarrerManaEssai, rpgJouerCreature, rpgFinDeTour, rpgSorcierAnnonceSuivante, rpgSorcierResoudreAnnonce, rpgLancerMagie } from '../src/games/rpgDuel.js';
+import { rpgMulligan, rpgDemarrerManaEssai, rpgJouerCreature, rpgFinDeTour, rpgSorcierAnnonceSuivante, rpgSorcierResoudreAnnonce, rpgLancerMagie } from '../src/games/rpgDuel.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { invocationPossible, sacrificesInvocation, rpgInvocationSpecialeSurSonTour } from '../src/games/rpgInvocation.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaPasserCreature, rpgMobaInvocationSpecialeDisponible, rpgMobaSacrificesInvocation, rpgMobaPeutPayer } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaJouerCreature, rpgMobaPasserCreature, rpgMobaInvocationSpecialeDisponible, rpgMobaSacrificesInvocation, rpgMobaPeutPayer } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaChoisirCreatureIA } from '../src/games/rpgMobaAI.js';
 import { effetsDetailles, texteCombatIndividuel } from '../src/games/effetIcons.js';
 import { rpgMobaCartePourApercu } from '../src/games/rpgMobaPresentation.js';
+import { rpgNouveauDuel, rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 
 const cible = 'le-chasseur-d-ocracoke';
 const autre = (c) => c === 'joueur' ? 'sorcier' : 'joueur';

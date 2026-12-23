@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rpgBlesserCreature, rpgFinDeTour, rpgJouerArme, rpgJouerCreature, rpgLancerMagie, rpgNoterCompteurEntites, rpgNouveauDuel, rpgReglerHasard, rpgVainqueur } from '../src/games/rpgDuel.js';
+import { rpgBlesserCreature, rpgFinDeTour, rpgJouerArme, rpgJouerCreature, rpgLancerMagie, rpgNoterCompteurEntites, rpgReglerHasard, rpgVainqueur } from '../src/games/rpgDuel.js';
 import { rpgChoisirAttaqueIndividuelleClassiqueIA, rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
+import { rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 
 function partie(defenseur = 'ashigaru-des-braises') {
   const deck = Array(30).fill('ashigaru-des-braises');

@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RPG_DUEL_CARDS, cardById, cardColors } from '../src/games/rpgCards.js';
-import { rpgBlesserCreature, rpgFinDeTour, rpgJouerCreature, rpgNouveauDuel, rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi } from '../src/games/rpgDuel.js';
-import { MOBA_CARTES_AUTORISEES, rpgMobaJouerCreature, rpgMobaNouveauDuel, rpgMobaPlacementCoherent, rpgMobaResoudreRecherche } from '../src/games/rpgMobaLocal.js';
+import { rpgBlesserCreature, rpgFinDeTour, rpgJouerCreature, rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi } from '../src/games/rpgDuel.js';
+import { MOBA_CARTES_AUTORISEES, rpgMobaJouerCreature, rpgMobaPlacementCoherent, rpgMobaResoudreRecherche } from '../src/games/rpgMobaLocal.js';
 import { CARTES_COMBAT_AUDITEES } from '../src/games/rpgMobaAudit.js';
 import { vivierRayon } from '../src/games/rpgBoosters.js';
 import { RPG_REVELATIONS_PAR_ETAGE } from '../src/games/rpgCollection.js';
+import { rpgNouveauDuel, rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 
 function partie(moba, side = 'joueur') {
   const d = (moba ? rpgMobaNouveauDuel : rpgNouveauDuel)({ joueurDeck: Array(30).fill('chien-du-guet'), sorcierDeck: Array(30).fill('chien-du-guet'), modeMana: 'essai', pvp: true, rng: () => .5 });

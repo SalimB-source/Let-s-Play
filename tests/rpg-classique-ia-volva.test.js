@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cardById } from '../src/games/rpgCards.js';
 import { choisirCibleAutoIA } from '../src/games/rpgAI.js';
-import { rpgBlesserCreature, rpgFinDeTour, rpgJouerCreature, rpgNouveauDuel, rpgReglerHasard, rpgSorcierAnnonceSuivante, rpgSorcierResoudreAnnonce } from '../src/games/rpgDuel.js';
+import { rpgBlesserCreature, rpgFinDeTour, rpgJouerCreature, rpgReglerHasard, rpgSorcierAnnonceSuivante, rpgSorcierResoudreAnnonce } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 
 function partie(contexte, carteForte = 'ashigaru-des-braises') {
   const deck = Array(30).fill('ashigaru-des-braises');

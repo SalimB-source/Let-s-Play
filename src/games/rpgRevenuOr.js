@@ -9,21 +9,6 @@ export const RPG_PALIERS_REVENU_OR = Object.freeze([
   Object.freeze({ tour: 4, or: 3 }),
   Object.freeze({ tour: 7, or: 4 }),
 ]);
-export const RPG_BONUS_RECONSTRUCTION_OR = 1;
-
-/** Le plateau du propriétaire fait foi, pas l'aptitude à attaquer ce tour-ci.
- * Défenseurs, jetons, créatures gelées/étourdies comptent ; ni Sites ni
- * Structures, ni morts, ni cartes en main, en cale ou en attente de retour.
- * Lecture seule, identique dans les vues PvP et les anciennes sauvegardes. */
-export function rpgBonusReconstructionOr(duel, cote = 'joueur') {
-  const combattant = (duel?.[cote]?.creatures ?? []).some((entite) => {
-    const carte = duelCardById(entite.carteId);
-    // Les fiches brutes de créature n'ont pas toujours de champ `kind`.
-    return entite.pv > 0 && !entite.site && !entite.structure
-      && carte?.kind !== 'site' && !carte?.structure;
-  });
-  return combattant ? 0 : RPG_BONUS_RECONSTRUCTION_OR;
-}
 
 export function rpgRevenuBaseOr(tourPersonnel) {
   const tour = Math.max(1, Math.floor(Number(tourPersonnel) || 1));
@@ -42,7 +27,7 @@ export function rpgToursRevenuOr(duel, cote = 'joueur') {
 
 /** Revenu garanti au tour personnel indiqué, hors sources et effets de cartes. */
 export function rpgRevenuDebutTourOr(duel, cote = 'joueur', tourPersonnel = rpgToursRevenuOr(duel, cote)) {
-  return rpgRevenuBaseOr(tourPersonnel) + rpgBonusReconstructionOr(duel, cote);
+  return rpgRevenuBaseOr(tourPersonnel);
 }
 
 /** Revenu au prochain début de tour, avant le retrait des compteurs d’Heures.
@@ -68,7 +53,7 @@ function prochainGainHeuresOr(entite) {
     ? Math.max(0, Math.floor(Number(effet.amount) || 0)) : 0), 0);
 }
 
-/** Revenu prévu à plateau inchangé : base, reconstruction, sources actives et primes d’Heures.
+/** Revenu prévu à plateau inchangé : base, sources actives et primes d’Heures.
  * Les gains conditionnels (combat, sacrifice, mort, activation…) sont exclus. */
 export function rpgProchainRevenuOr(duel, cote = 'joueur') {
   return rpgRevenuDebutTourOr(duel, cote, rpgToursRevenuOr(duel, cote) + 1) + (duel?.[cote]?.creatures ?? [])

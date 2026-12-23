@@ -2,9 +2,10 @@ import { placerRetoursEnAttente } from './helpers/rpgPlacementRetour.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { rpgFinDeTour as finirMoteur, rpgBlesserCreature, rpgConsommerArriveesCreature } from '../src/games/rpgDuel.js';
-import { rpgMobaNouveauDuel, rpgMobaMulligan, rpgMobaJouerCreature, rpgMobaResoudreArrivee as resoudreArriveeMoteur, rpgMobaPlacementCoherent, rpgMobaTerminerTour, rpgMobaPasserFinDeTour } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaMulligan, rpgMobaJouerCreature, rpgMobaResoudreArrivee as resoudreArriveeMoteur, rpgMobaPlacementCoherent, rpgMobaTerminerTour, rpgMobaPasserFinDeTour } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaChoisirArriveeIA } from '../src/games/rpgMobaAI.js';
 import { mobaInfliger, mobaVoie } from '../src/games/rpgMoba.js';
+import { rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 
 function rpgFinDeTour(duel) {
   const r = finirMoteur(duel); placerRetoursEnAttente(duel); return r;

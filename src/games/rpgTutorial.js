@@ -324,7 +324,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="hand"]',
         eyebrow: 'ÉTAPE 1 · VOTRE ÉTAL',
         title: 'Votre étal de cartes',
-        text: 'Votre étal présente quatre cartes de votre deck, visibles de vous seul. En acheter une, c’est la payer et la jouer aussitôt ; celles que vous pouvez jouer s’allument. Votre revenu grandit : 1 pièce au début de votre premier tour, 2 dès le deuxième, 3 dès le quatrième et 4 à partir du septième, plus 1 pièce si vous ne contrôlez aucune créature combattante à cet instant (hors Sites et Structures), et conservez celles qui restent. Une carte achetée laisse sa place vide.',
+        text: 'Votre étal présente quatre cartes de votre deck, visibles de vous seul. En acheter une, c’est la payer et la jouer aussitôt ; celles que vous pouvez jouer s’allument. Votre revenu grandit : 1 pièce au début de votre premier tour, 2 dès le deuxième, 3 dès le quatrième et 4 à partir du septième. Vous conservez les pièces qui restent. Une carte achetée laisse sa place vide.',
         nextLabel: 'Comprendre l’invocation',
         side: 'top',
       },

@@ -9,14 +9,15 @@ import assert from 'node:assert/strict';
 import { cardById } from '../src/games/rpgCards.js';
 import { effetsDetailles } from '../src/games/effetIcons.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
-import { rpgDemarrerManaEssai, rpgFinDeTour, rpgMulligan, rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgPeutAttaquer, rpgChoisirBloqueurs, rpgOuvrirFinDeTour, rpgLancerMagie, rpgResoudreRenfortChoisi } from '../src/games/rpgDuel.js';
+import { rpgDemarrerManaEssai, rpgFinDeTour, rpgMulligan, rpgJouerCreature, rpgJouerArme, rpgPeutAttaquer, rpgChoisirBloqueurs, rpgOuvrirFinDeTour, rpgLancerMagie, rpgResoudreRenfortChoisi } from '../src/games/rpgDuel.js';
 import { rpgPeutBouger, deplacementsLegaux } from '../src/games/rpgMouvement.js';
 import { rpgSouffreMalInvocation } from '../src/games/rpgStatutsCreature.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { rpgChoisirAttaqueIndividuelleClassiqueIA } from '../src/games/rpgCombatIndividuelClassique.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaLancerMagie, rpgMobaJouerArme, rpgMobaTerminerTour, rpgMobaPasserFinDeTour, rpgMobaPeutEmbuscade, rpgMobaResoudreAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaJouerCreature, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaLancerMagie, rpgMobaJouerArme, rpgMobaTerminerTour, rpgMobaPasserFinDeTour, rpgMobaPeutEmbuscade, rpgMobaResoudreAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaCartePourApercu, rpgMobaNotesCarte } from '../src/games/rpgMobaPresentation.js';
 import { rpgMobaChoisirAttaqueIndividuelleIA } from '../src/games/rpgMobaAI.js';
+import { rpgNouveauDuel, rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 
 function commencer(moba = false, pvp = false, lignes = false) {
   const deck = Array(30).fill('chien-du-guet');

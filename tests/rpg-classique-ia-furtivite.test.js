@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rpgBlesserCreature, rpgFermerFenetreReponse, rpgFinDeTour, rpgJouerArme, rpgJouerCreature, rpgLancerMagie, rpgNoterCompteurEntites, rpgNouveauDuel, rpgOuvrirFenetreReponse, rpgReglerHasard, rpgResoudreDestructionCiblee, rpgSorcierAnnonceSuivante, rpgSorcierResoudreAnnonce } from '../src/games/rpgDuel.js';
+import { rpgBlesserCreature, rpgFermerFenetreReponse, rpgFinDeTour, rpgJouerArme, rpgJouerCreature, rpgLancerMagie, rpgNoterCompteurEntites, rpgOuvrirFenetreReponse, rpgReglerHasard, rpgResoudreDestructionCiblee, rpgSorcierAnnonceSuivante, rpgSorcierResoudreAnnonce } from '../src/games/rpgDuel.js';
 import { rpgChoisirAttaqueIndividuelleClassiqueIA, rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 import { choisirCarteIA, choisirSacrificesInvocationIA } from '../src/games/rpgAI.js';
 import { duelCardById } from '../src/games/rpgCards.js';
+import { rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 
 function partie(cible = 'gardienne-des-portes-de-sable', attaquant = 'djinn-de-la-premiere-etincelle', poseForcee = false) {
   const deck = Array(30).fill('ashigaru-des-braises');

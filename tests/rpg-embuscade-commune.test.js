@@ -6,10 +6,11 @@ import { rpgCarteEmbuscade, rpgConditionEmbuscadeCommune, rpgTexteConditionEmbus
 import { MOBA_EMBUSCADES_CONDITIONS } from '../src/games/rpgMobaEmbuscades.js';
 import { MOBA_RAPIDITE_EMBUSCADES } from '../src/games/rpgMobaRapidite.js';
 import { MOBA_EMBUSCADES_IMPRIMEES } from '../src/games/rpgMobaEmbuscadesImprimees.js';
-import { rpgNouveauDuel, rpgMulligan, rpgDemarrerManaEssai, rpgJouerCreature, rpgOuvrirFinDeTour, rpgPeutRepondre, rpgSorcierMagieRapide } from '../src/games/rpgDuel.js';
+import { rpgMulligan, rpgDemarrerManaEssai, rpgJouerCreature, rpgOuvrirFinDeTour, rpgPeutRepondre, rpgSorcierMagieRapide } from '../src/games/rpgDuel.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { conditionEmbuscadePourApercu } from '../src/games/rpgCardResume.js';
 import { effetsDetailles } from '../src/games/effetIcons.js';
+import { rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 
 function partie(pvp = false) {
   const deck = Array(30).fill('chien-du-guet');

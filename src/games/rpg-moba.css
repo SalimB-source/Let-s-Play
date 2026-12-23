@@ -132,7 +132,7 @@
 .moba .moba__real-slot .rpg-card.moba__slot.is-blocking, .moba .moba__real-slot .rpg-card.moba__slot.is-target { outline: 2px solid #9edcf3; outline-offset: 2px; }
 .moba .moba__hand-cards { align-items: flex-start; padding-top: 14px; }
 .moba .moba__hand-item { flex: 0 0 138px; min-width: 0; }
-.moba .moba__hand-item .moba__real-hand { display: flex; width: 100%; height: auto; aspect-ratio: 4 / 5; min-height: 0; padding: 0; overflow: visible; overflow: clip; overflow-clip-margin: 40px; transform: none; }
+.moba .moba__hand-item .moba__real-hand { display: flex; width: 100%; height: auto; aspect-ratio: 2 / 3; min-height: 0; padding: 0; overflow: visible; overflow: clip; overflow-clip-margin: 40px; transform: none; }
 .moba .moba__hand-item .moba__real-hand:hover:not(:disabled) { transform: translateY(-7px); }
 .moba .moba__hand-item .moba__real-hand.is-selected { transform: translateY(-7px); outline: 2px solid #f0ca80; }
 /* Même halo doré et même respiration que la carte mythique jouable du duel. */
@@ -443,7 +443,7 @@
 /* Les pierres de la main débordent légèrement des cartes : laisser une vraie
    respiration entre les six cartes de la page, y compris en portrait mobile. */
 .moba .moba__hand-cards { width: 100%; height: 100%; display: flex; justify-content: center; align-items: flex-end; gap: clamp(18px, 2.2vw, 30px); overflow: visible; padding: 4px 2px; }
-.moba .moba__hand-item { position: relative; flex: 0 1 min(7.65vw, 12.75vh, 105px); min-width: 0; max-width: calc(14.333% - clamp(8.6px, 1.075vw, 15.77px)); }
+.moba .moba__hand-item { position: relative; flex: 0 1 min(6.4vw, 10.6vh, 88px); min-width: 0; max-width: calc(14.333% - clamp(8.6px, 1.075vw, 15.77px)); }
 .moba .moba__hand-item .moba__real-hand { width: 100%; }
 .moba .moba__card:not(.moba__real-hand) { flex: 0 1 min(9vw, 15vh, 124px); min-width: 0; height: min(18vh, 150px); }
 .moba__card-art { height: 55%; }.moba__card-info { padding: 3px; }.moba__cardtext { display: none; }
@@ -464,7 +464,7 @@
   .moba .moba__side { --moba-slot-padding: 16px; }
   .moba__empty-label { font-size: 10px; }.moba__empty-label i { font-size: 14px; }
   .moba__controls { top: 61%; }.moba__phase strong { font-size: 10px; }.moba__buttons button { min-height: 25px; padding: 3px; font-size: 10px; }
-  .moba__hand { left: 18%; right: 18%; height: 19%; }.moba .moba__hand-item { flex-basis: min(8.5vw, 11.05vh, 75px); }.moba .moba__card:not(.moba__real-hand) { flex-basis: min(10vw, 13vh, 88px); height: 16vh; }
+  .moba__hand { left: 18%; right: 18%; height: 19%; }.moba .moba__hand-item { flex-basis: min(7.1vw, 9.2vh, 63px); }.moba .moba__card:not(.moba__real-hand) { flex-basis: min(10vw, 13vh, 88px); height: 16vh; }
   .moba__journal { bottom: 2%; padding: 4px; font-size: 11px; }.moba__choice { width: 18%; }
 }
 @media (max-width: 700px) and (orientation: portrait) {
@@ -482,7 +482,7 @@
   .moba__directive { top: 70%; left: 2%; right: 2%; width: auto; min-height: 28px; }
   .moba__choice { top: 75%; right: 2%; width: 48%; }
   .moba__controls { top: 76%; left: 2%; right: 2%; width: auto; display: flex; align-items: center; }.moba__buttons { display: flex; flex-wrap: nowrap; justify-content: flex-end; }.moba__buttons button { flex: initial; }
-  .moba__hand { left: 2%; right: 2%; height: 16%; }.moba .moba__hand-item { flex-basis: min(11vw, 11vh, 82px); }.moba .moba__card:not(.moba__real-hand) { flex-basis: min(11vw, 11vh, 82px); height: 14vh; }
+  .moba__hand { left: 2%; right: 2%; height: 16%; }.moba .moba__hand-item { flex-basis: min(9.2vw, 9.2vh, 68px); }.moba .moba__card:not(.moba__real-hand) { flex-basis: min(11vw, 11vh, 82px); height: 14vh; }
   .moba__journal { bottom: 17%; right: 2%; width: auto; }
   .moba__ai-status { top: 15%; right: 2%; left: auto; width: auto; }
 }
@@ -504,7 +504,7 @@
   .moba__journal { top: 4px; left: 105px; }
 }
 
-@media (max-width: 700px) and (orientation: portrait) { .moba .moba__hand-item { flex-basis: min(12.75vw, 9.35vh, 70px); } .moba .moba__card:not(.moba__real-hand) { flex-basis: min(15vw, 11vh, 82px); } }
+@media (max-width: 700px) and (orientation: portrait) { .moba .moba__hand-item { flex-basis: min(10.6vw, 7.8vh, 58px); } .moba .moba__card:not(.moba__real-hand) { flex-basis: min(15vw, 11vh, 82px); } }
 @media (max-width: 700px) and (orientation: portrait) {
   .moba__journal { top: 5%; left: 4px; }
   .moba__directive { top: 69.5%; }
@@ -1193,7 +1193,7 @@ button.moba__pending-art:focus-visible { outline: 2px solid #ffe3a4; outline-off
 .moba .moba__mulligan-overlay .moba__mulligan-item,
 .moba__mulligan-overlay .moba__mulligan-card {
   box-sizing: border-box;
-  flex: 0 0 min(calc((100% - 4 * var(--moba-mulligan-gap)) / 5), calc(80cqh - 22px), 112px);
+  flex: 0 0 min(calc((100% - 4 * var(--moba-mulligan-gap)) / 5), calc(66cqh - 18px), 112px);
   min-width: 0;
 }
 .moba__mulligan-overlay .moba__mulligan-card {
@@ -1229,7 +1229,7 @@ button.moba__pending-art:focus-visible { outline: 2px solid #ffe3a4; outline-off
   /* Two rows (3 + 2) make the artwork legible on narrow portrait screens. */
   .moba .moba__mulligan-overlay .moba__mulligan-item,
   .moba__mulligan-overlay .moba__mulligan-card {
-    flex-basis: min(calc((100% - 2 * var(--moba-mulligan-gap)) / 3), calc(40cqh - 16px), 112px);
+    flex-basis: min(calc((100% - 2 * var(--moba-mulligan-gap)) / 3), calc(33cqh - 14px), 112px);
   }
 }
 
@@ -1590,7 +1590,7 @@ button.moba__pending-art:focus-visible { outline: 2px solid #ffe3a4; outline-off
 @media (min-width: 1200px) and (min-height: 740px) and (orientation: landscape) {
   .moba { --moba-card-size: min(13.6vw, 17.8vh, 212px); }
   .moba .moba__hand-item {
-    flex-basis: min(9.7vw, 15.2vh, 180px);
+    flex-basis: min(8.1vw, 12.6vh, 150px);
     max-width: calc((100% - 5 * clamp(12px, 1.5vw, 22px)) / 6);
   }
   .moba__header { gap: 16px; padding: 8px 12px; }
@@ -1652,7 +1652,7 @@ button.moba__pending-art:focus-visible { outline: 2px solid #ffe3a4; outline-off
   .moba__mulligan-overlay .moba__mulligan-cards { padding: 0 24px; }
   .moba .moba__mulligan-overlay .moba__mulligan-item,
   .moba__mulligan-overlay .moba__mulligan-card {
-    flex-basis: min(calc((100% - 4 * var(--moba-mulligan-gap)) / 5), calc(80cqh - 22px), 220px);
+    flex-basis: min(calc((100% - 4 * var(--moba-mulligan-gap)) / 5), calc(66cqh - 18px), 220px);
   }
   .moba .moba__mulligan-overlay .rpg-card-icones--mulligan-moba {
     --rpg-plaque-taille: clamp(24px, 2.3vw, 34px);

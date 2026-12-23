@@ -4,11 +4,11 @@
    La souris et le mulligan conservent leur disposition actuelle. */
 @media (hover: none), (pointer: coarse) {
   .rpg-battle--touch, .moba {
-    --rpg-main-largeur: clamp(72px, min(23vw, 24dvh), 108px);
+    --rpg-main-largeur: clamp(72px, min(20vw, 20dvh), 92px);
   }
   .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] {
     --rpg-hand-card-mobile: var(--rpg-main-largeur);
-    --rpg-touch-hand: calc(var(--rpg-main-largeur) * 1.25 + 26px + env(safe-area-inset-bottom, 0px));
+    --rpg-touch-hand: calc(var(--rpg-main-largeur) * 1.5 + 26px + env(safe-area-inset-bottom, 0px));
   }
   .rpg-battle--touch .card-table > .rpg-hand-dock,
   .moba .moba__hand {
@@ -59,7 +59,7 @@
     touch-action: none;
   }
   .rpg-battle--touch .rpg-hand-dock .rpg-hand .rpg-hand__card {
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 2 / 3;
     height: auto;
     min-height: 0;
     pointer-events: auto;
@@ -79,5 +79,5 @@
   .moba .moba__hand .moba__hand-item:has(.is-selected) { z-index: 8; translate: 0 -18px; }
 }
 @media (orientation: landscape) and (hover: none), (orientation: landscape) and (pointer: coarse) {
-  .rpg-battle--touch, .moba { --rpg-main-largeur: clamp(64px, min(14vw, 23dvh), 96px); }
+  .rpg-battle--touch, .moba { --rpg-main-largeur: clamp(56px, min(12vw, 19dvh), 80px); }
 }
