@@ -127,6 +127,7 @@ Quelques tables, pour mémoire :
 
 | Table | Piste |
 |---|---|
+| Caravane de Gourara | `public/audio/sands-of-fate.mp3` |
 | Nécropole des dalles | `public/Egypt.mp3` |
 | Palais du Pharaon | `public/Egypt.mp3` (même Égypte, la salle du trône des Juges) |
 | Cercle des corbeaux | `public/raspberrymusic - A Vikings.mp3` |
@@ -136,8 +137,8 @@ Quelques tables, pour mémoire :
 | Abysses phosphorescentes | `audio/deep-sea-underwater-ambience.mp3` |
 | Sablier renversé | `Desert Solitude with Percussion.mp3` — le thème principal, pour la dernière table du jeu |
 
-Les plateaux d'une même famille partagent parfois un fichier (la route
-caravanière, le Souk et le Désert de verre jouent `arabian-travel.mp3`) : le
+Les plateaux d'une même famille partagent parfois un fichier (le Souk
+et le Désert de verre jouent `arabian-travel.mp3`) : le
 lecteur de conquête ne redémarre alors pas la piste au passage d'un terrain à
 l'autre. `tests/rpg-plateaux.test.js` vérifie que **chaque** table du jeu a son
 morceau et que le fichier est livré.
