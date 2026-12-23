@@ -77,7 +77,8 @@ test('le modèle mobile réduit le nombre d’étoiles et libère toutes ses res
 
 test('le décor est chargé à la demande, non interactif et découpé sur la vraie frontière', () => {
   const component = source('../src/games/RpgTableScene3D.jsx');
-  assert.match(component, /import\('\.\/rpgGalaxyScene\.js'\)/);
+  assert.match(component, /await chargerMontageScene\(plateau\.id\)/);
+  assert.match(source('../src/games/rpgSceneModules.js'), /import\('\.\/rpgGalaxyScene\.js'\)/);
   assert.match(component, /aria-hidden="true"/);
   const css = source('../src/games/rpg-battle.css');
   assert.match(css, /\.rpg-table-3d\s*\{[^}]*pointer-events: none/s);

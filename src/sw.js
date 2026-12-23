@@ -109,16 +109,20 @@ self.addEventListener('fetch', (event) => {
     // Texte des actus : une correction publiée doit se voir tout de suite.
     || url.pathname.includes('/article-data/');
   if (isExecutable) {
+    // Un fichier disparu après une mise en ligne ne donne pas un 404 : la règle
+    // SPA de `vercel.json` répond `index.html` en 200. Cette page HTML n'est pas
+    // un script ; la garder écraserait la bonne copie locale.
+    const estPageHtml = (res) => /text\/html/i.test(res.headers.get('Content-Type') || '');
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       try {
         const fresh = await fetch(new Request(req, { cache: 'no-store' }));
-        if (fresh && fresh.ok) {
+        if (fresh && fresh.ok && !estPageHtml(fresh)) {
           cache.put(req, fresh.clone()).catch(() => {});
           return fresh;
         }
         // Un ancien index peut encore référencer un chunk hashé supprimé du déploiement.
-        // En cas de 404, servir la copie locale si elle existe plutôt que casser l'import dynamique.
+        // En cas de 404 (ou de page HTML à la place), servir la copie locale si elle existe plutôt que casser l'import dynamique.
         const cached = await cache.match(req);
         if (cached) return cached;
         return fresh;

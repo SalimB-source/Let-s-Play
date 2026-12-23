@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { estErreurDeMorceau } from './chargementJeu.js';
+import { chargerMontageScene } from './rpgSceneModules.js';
 import { tablePlaqueFile, tableSceneTheme } from './rpgTableSceneThemes.js';
 
 /**
@@ -9,7 +11,8 @@ import { tablePlaqueFile, tableSceneTheme } from './rpgTableSceneThemes.js';
  * peinture CSS de la table reste en dessous : tant que la 3D n'est pas prête
  * — et pour toujours sans WebGL2, sans la peinture, ou si le contexte est
  * perdu — c'est elle que le joueur voit, exactement comme avant.
- * Three.js n'est téléchargé qu'à l'ouverture d'un duel avec le décor activé.
+ * Three.js n'est téléchargé que si le décor est activé, dès l'ouverture du
+ * Sablier (voir `rpgSceneModules.js`).
  */
 export default function RpgTableScene3D({ plateau, enabled = true, paused = false, cote = 'entier' }) {
   const { peintureFixe: fixe, terrainModele = null } = tableSceneTheme(plateau.id);
@@ -36,9 +39,7 @@ export default function RpgTableScene3D({ plateau, enabled = true, paused = fals
     let disposed = false;
     const start = async () => {
       try {
-        const { mountTableScene } = plateau.id === 'galaxie-des-heures'
-          ? { mountTableScene: (await import('./rpgGalaxyScene.js')).mountGalaxyScene }
-          : await import('./rpgTableScene.js');
+        const mountTableScene = await chargerMontageScene(plateau.id);
         if (disposed) return;
         const scene = mountTableScene({
           host: hostRef.current,
@@ -65,7 +66,11 @@ export default function RpgTableScene3D({ plateau, enabled = true, paused = fals
         if (!disposed) {
           setReady(false);
           const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
-          setDiagnostic(detail);
+          // Fichier disparu ou réseau coupé : une phrase pour le joueur, pas une
+          // URL. Aucun rechargement automatique : il couperait le duel en cours.
+          setDiagnostic(estErreurDeMorceau(error)
+            ? 'le décor n’a pas pu être téléchargé. Le duel continue sans lui ; recharge la page après la partie pour le retrouver.'
+            : detail);
           if (hostRef.current) hostRef.current.dataset.rendererError = detail.slice(0, 240);
           console.error('[Le Sablier] Impossible de charger la scène 3D :', error);
         }
