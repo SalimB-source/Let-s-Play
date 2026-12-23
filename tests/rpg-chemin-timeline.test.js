@@ -1,9 +1,10 @@
 import React, { act } from 'react';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { build } from 'vite';
+import { RANGS } from '../src/games/rpgProfil.js';
 
 const lire = (relatif) => readFileSync(new URL(relatif, import.meta.url), 'utf8');
 
@@ -13,30 +14,29 @@ const paquetJsx = lire('../src/games/RpgPaquetChemin.jsx');
 const duelPageJsx = lire('../src/games/RpgDuelPage.jsx');
 const battleCss = lire('../src/games/rpg-battle.css');
 
-test('Écran Progression simplifié façon Mastery MTG Arena : médaillon de niveau, barre claire et zéro table de barème encombrante', () => {
+test('Écran Progression : la page ne monte que la tour, qui porte la fiche du joueur', () => {
   const debut = duelPageJsx.indexOf(") : screen === 'progression' ? (");
   const fin = duelPageJsx.indexOf(") : screen === 'souk' ? (");
   assert.ok(debut > 0 && fin > debut, 'la branche screen === progression est présente');
-  const tranche = duelPageJsx.slice(debut, fin);
-
-  assert.match(tranche, /rpg-xp-screen__blason\b/, 'médaillon circulaire de maîtrise inspiré de MTG Arena');
-  assert.match(tranche, /rpg-xp-screen__blason-niveau\b/, 'écusson affichant le niveau courant');
-  assert.match(tranche, /rpg-xp-screen__barre\b/, 'barre de progression d’XP');
-  assert.match(tranche, /<RpgPisteGains\b/, 'grille paginée des paliers montée directement dessous');
-  assert.doesNotMatch(tranche, /rpg-xp-screen__bareme/, 'l’ancienne grille verbeuse du barème d’XP a été retirée');
-  assert.match(battleCss, /\.rpg-xp-screen__blason\s*\{/, 'styles du blason présents dans rpg-battle.css');
+  assert.match(duelPageJsx.slice(debut, fin), /<main className="rpg-xp-screen"[^>]*data-progression-xp>\s*<RpgPisteGains\b/);
+  assert.match(pisteJsx, /role="progressbar"/, 'la barre d’XP est dans la fiche');
+  assert.doesNotMatch(battleCss, /rpg-xp-screen/, 'l’ancien écran ne laisse pas de styles derrière lui');
 });
 
-test('Grille Mastery 10 colonnes : deux cases superposées lisibles sans texte entassé dans les colonnes', () => {
-  assert.match(
-    css,
-    /\.rpg-piste__grille\s*\{[^}]*grid-template-columns:\s*repeat\(10,\s*minmax\(0,\s*1fr\)\)/s,
-    '10 colonnes égales côte à côte par page sur ordinateur',
-  );
-  assert.match(css, /\.rpg-piste__case-haut\s*\{/, 'case supérieure : numéro du niveau + coche');
-  assert.match(css, /\.rpg-piste__case-bas\s*\{/, 'case inférieure : visuel de la récompense');
-  assert.match(css, /\.rpg-piste__detail\s*\{/, 'bandeau lisible dédié sous la grille pour nommer la récompense');
-  assert.match(css, /\.rpg-piste__point\s*\{[^}]*rotate\(45deg\)/s, 'losanges de pagination sous la grille');
+test('Seule la tour défile, et les étages alternent dès que la place le permet', () => {
+  assert.match(css, /\.rpg-xp-screen \{[^}]*container: progression \/ size/s, 'la mise en page suit la taille de l’écran');
+  assert.match(css, /\.rpg-piste__tour \{[^}]*overflow: hidden auto/s);
+  assert.match(css, /@container progression \(min-width: 1200px\) \{\s*\.rpg-piste__palier \{ width: 50%/);
+  assert.match(css, /\.rpg-piste__tuile-face \{[^}]*content-visibility: auto/s, 'les peintures lointaines attendent');
+  assert.match(css, /\.rpg-piste__action \{[^}]*min-height: 44px/s, 'les gestes font leur taille au doigt');
+});
+
+test('Chaque rang a sa vignette et son décor dans public/', () => {
+  for (const { id } of RANGS) {
+    assert.ok(existsSync(new URL(`../public/profil/rangs/${id}.webp`, import.meta.url)), `vignette du rang ${id}`);
+    const decor = pisteJsx.match(new RegExp(`'?${id}'?: '(tour-[a-z-]+)'`))?.[1];
+    assert.ok(decor && existsSync(new URL(`../public/sablier-tours/${decor}.jpg`, import.meta.url)), `décor du rang ${id}`);
+  }
 });
 
 test('Le paquet du Chemin reste le vrai sachet 3D du Souk en miniature', () => {
@@ -48,7 +48,7 @@ test('Le paquet du Chemin reste le vrai sachet 3D du Souk en miniature', () => {
   assert.match(css, /\.rpg-piste__paquet-reel \.rpg-souk__sachet-ancre \{/);
 });
 
-test('Rendu JSDOM interactif : ouverture sur la page du niveau actuel, pagination 1..6, cadenas, non-divulgation et équipement cosmétique', async () => {
+test('Rendu JSDOM interactif : les 60 étages, le niveau actuel, les cadenas, la non-divulgation et les gestes', async () => {
   const previousEnv = process.env.NODE_ENV;
   await build({
     logLevel: 'error',
@@ -108,53 +108,39 @@ test('Rendu JSDOM interactif : ouverture sur la page du niveau actuel, paginatio
 
     const piste = rootEl.querySelector('[data-piste]');
     assert.ok(piste, 'le composant RpgPisteGains est monté');
-    assert.equal(piste.getAttribute('data-piste-page'), '3/6', 'ouvre directement sur la page 3/6 pour le niveau 25');
-    assert.equal(piste.getAttribute('data-piste-niveaux'), '21-30', 'affiche les niveaux 21 à 30');
-
-    const colonnes = [...rootEl.querySelectorAll('[data-palier]')];
-    assert.equal(colonnes.length, 10, 'exactement 10 colonnes visibles sur la page');
+    const etages = [...rootEl.querySelectorAll('[data-palier]')];
+    assert.deepEqual(etages.map((e) => Number(e.dataset.palier)), Array.from({ length: 60 }, (_, i) => 60 - i), 'le niveau 60 est au sommet');
 
     const palier25 = rootEl.querySelector('[data-palier="25"]');
     assert.equal(palier25.getAttribute('data-palier-etat'), 'courant');
-    assert.equal(palier25.querySelector('.rpg-piste__ici')?.textContent, 'Niveau actuel');
+    assert.equal(palier25.getAttribute('aria-current'), 'step');
     assert.ok(palier25.querySelector('.rpg-piste__coche-svg'), 'coche visible sur le palier courant atteint');
     assert.equal(palier25.querySelector('.rpg-piste__verrou'), null, 'aucun cadenas sur le palier 25 débloqué');
 
     const palier26 = rootEl.querySelector('[data-palier="26"]');
     assert.equal(palier26.getAttribute('data-palier-etat'), 'verrouille');
     assert.ok(palier26.querySelector('.rpg-piste__verrou'), 'cadenas affiché sur le palier 26 verrouillé');
+    assert.match(palier26.textContent, /Encore .+ XP/, 'et l’XP qui en sépare');
+    assert.equal(palier26.querySelector('button'), null, 'un gain verrouillé ne propose aucun geste');
+    assert.match(rootEl.querySelector('[data-palier="60"]').textContent, /Cadre : Éclipse.*Rang : Voix de l’Astrolabe.*\+ 1 paquet/,
+      'un étage écrit toutes ses récompenses');
+    assert.doesNotMatch(rootEl.querySelector('[data-palier="1"]').textContent, /paquet/, 'le niveau de départ n’offre pas de paquet');
 
     // Non-divulgation : l'illustration débloquée niv. 24 charge sa peinture, celle verrouillée niv. 28 garde le dos de carte
-    const styleAlt24 = rootEl.querySelector('[data-palier="24"] .rpg-piste__carte-alt-img')?.getAttribute('style') ?? '';
-    const styleAlt28 = rootEl.querySelector('[data-palier="28"] .rpg-piste__carte-alt-img')?.getAttribute('style') ?? '';
+    const styleAlt24 = rootEl.querySelector('[data-palier="24"] .rpg-piste__peinture')?.getAttribute('style') ?? '';
+    const styleAlt28 = rootEl.querySelector('[data-palier="28"] .rpg-piste__peinture')?.getAttribute('style') ?? '';
     assert.doesNotMatch(styleAlt24, /dos-de-carte/, 'l’illustration du niveau 24 débloqué montre sa vraie peinture');
     assert.match(styleAlt28, /dos-de-carte/, 'l’illustration du niveau 28 verrouillé reste scellée sur le dos de carte');
 
-    // Équipement direct du cadre du niveau 25 via le bouton du bandeau de détail
+    // Équipement direct du cadre du niveau 25 sur son étage
     const btnCadre = rootEl.querySelector('[data-gain-cadre="pourpre"]');
-    assert.ok(btnCadre, 'le bandeau de détail propose de porter le cadre du niveau 25');
+    assert.ok(btnCadre, 'l’étage propose de porter le cadre du niveau 25');
     await act(async () => {
       btnCadre.click();
     });
     assert.equal(cadreChoisi, 'pourpre', 'cliquer sur Porter équipe le cadre Fil de pourpre');
 
-    // Navigation entre les 6 pages via flèches et losanges + bouton retour au niveau actuel
-    const flecheSuivante = rootEl.querySelector('button[aria-label="Page suivante"]');
-    await act(async () => {
-      flecheSuivante.click();
-    });
-    assert.equal(piste.getAttribute('data-piste-page'), '4/6');
-    assert.equal(piste.getAttribute('data-piste-niveaux'), '31-40');
-
-    const btnRetour = rootEl.querySelector('.rpg-piste__retour-courant');
-    assert.ok(btnRetour, 'un bouton permet de revenir en un clic au niveau actuel depuis une autre page');
-    await act(async () => {
-      btnRetour.click();
-    });
-    assert.equal(piste.getAttribute('data-piste-page'), '3/6');
-
-    const losanges = rootEl.querySelectorAll('.rpg-piste__point');
-    assert.equal(losanges.length, 6, '6 losanges de pagination pour les 60 niveaux');
+    assert.equal(rootEl.querySelector('[data-piste-du="2"]')?.textContent, 'Ouvrir mes 2 paquets', 'les paquets dus ont leur bouton');
 
     await act(async () => {
       root.unmount();

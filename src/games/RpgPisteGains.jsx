@@ -1,57 +1,63 @@
 /**
- * La piste des gains — src/games/RpgPisteGains.jsx
- * -------------------------------------------------
- * Inspirée de l'écran Mastery de MTG Arena : les 60 niveaux de la courbe sont
- * découpés en 6 pages lisibles de 10 niveaux côte à côte, sans surcharge de
- * texte dans les colonnes.
+ * La tour des récompenses — src/games/RpgPisteGains.jsx
+ * ------------------------------------------------------
+ * L'écran Progression : à gauche (en haut sur un téléphone debout), le niveau,
+ * le rang et la barre d'XP ; à côté, les 60 niveaux empilés comme les étages
+ * d'une tour. On part du bas, le niveau 60 est au sommet, et l'écran s'ouvre
+ * sur le niveau en cours.
  *
- * Chaque colonne affiche deux cases superposées :
- *   1. En haut : le numéro du niveau + l'état d'avancement (coche ambrée sur
- *      les paliers franchis, halo lumineux sur le niveau actuel).
- *   2. En bas : le visuel pur de la récompense du niveau (vrai sachet 3D du
- *      Souk, miniature d'illustration alternative, médaillon de cadre, sceau de
- *      titre ou blason de rang), surmonté d'un petit cadenas tant que le niveau
- *      n'est pas atteint.
- *
- * Un bandeau synthétique juste sous la grille nomme clairement le contenu du
- * niveau sélectionné ou survolé et permet d'équiper directement un cadre ou un
- * titre débloqué.
+ * Chaque étage montre sa récompense dans un cadre de carte « Sablier », la
+ * nomme, et porte sur place son geste : équiper un cadre ou un titre gagné,
+ * ouvrir la fiche d'une carte. Rien ne se cache derrière une sélection.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import './rpg-souk.css';
 import './rpg-piste-gains.css';
-import { COURBE, progressionDuProfil, rangDeNiveau, xpLisible, xpTotalDuNiveau } from './rpgProfil.js';
+import { COURBE, glypheEmbleme, progressionDuProfil, rangDeNiveau, xpLisible, xpTotalDuNiveau } from './rpgProfil.js';
 import { cadreDeProfil, gainsDuNiveau, titreDeProfil, vignetteDosDeCarte } from './rpgProfilGains.js';
+import { avatarDeProfil, vignetteAvatar } from './rpgAvatars.js';
 import { ALTERNATIVES_DE_L_ECHELLE, illustrationAlternativeUrl } from './rpgCardArtAlternatives.js';
 import { cardById } from './rpgCards.js';
+import { cadreRecompense, corpsNomRecompense } from './rpgCadreRecompense.js';
 import RpgPaquetChemin from './RpgPaquetChemin.jsx';
 
 const BASE_URL = import.meta.env?.BASE_URL ?? '/';
-export const NIVEAUX_PAR_PAGE = 10;
-export const PAGES_MAITRISE = Math.ceil(COURBE.niveauMax / NIVEAUX_PAR_PAGE);
 
 const ALTERNATIVES_PAR_NIVEAU = new Map(
   ALTERNATIVES_DE_L_ECHELLE.map((entree) => [entree.niveau, entree]),
 );
 
 const LIBELLES_SORTE = Object.freeze({
-  paquet: 'Paquet du Souk',
+  paquet: 'Paquet',
   rang: 'Rang',
   cadre: 'Cadre',
   titre: 'Titre',
-  alternative: 'Illustration alternative',
+  alternative: 'Illustration',
 });
 
-function pageDuNiveau(niveau) {
-  const n = Math.max(1, Math.min(COURBE.niveauMax, Math.floor(Number(niveau) || 1)));
-  return Math.floor((n - 1) / NIVEAUX_PAR_PAGE);
-}
+/** Le décor derrière la tour : celle du prochain rang. */
+const DECORS_RANG = Object.freeze({
+  'sans-nom': 'tour-des-sables',
+  lanterne: 'tour-du-souk',
+  sondeur: 'tour-des-abysses',
+  veilleur: 'tour-oubliee',
+  gardien: 'tour-du-fjord',
+  horloger: 'tour-des-corsaires',
+  souffleur: 'tour-du-sablier-renverse',
+  vigie: 'tour-du-corbeau',
+  passeur: 'tour-du-soleil-rouge',
+  astrolabe: 'tour-des-listes',
+});
+const vignetteRang = (id) => `${BASE_URL}profil/rangs/${id}.webp`;
 
-function construirePaliers(barre) {
-  const { niveau, maximal } = barre;
+/** « l’Arpenteur » s'écrit « L’Arpenteur » quand il ouvre une ligne. */
+const majuscule = (nom) => nom.charAt(0).toUpperCase() + nom.slice(1);
+const fond = (url) => ({ backgroundImage: `url("${url}")` });
+
+function construirePaliers({ niveau, maximal, percent }) {
   const liste = [];
-  for (let n = 1; n <= COURBE.niveauMax; n += 1) {
+  for (let n = COURBE.niveauMax; n >= 1; n -= 1) {
     const gains = gainsDuNiveau(n);
     const alternative = ALTERNATIVES_PAR_NIVEAU.get(n) ?? null;
     const carteAlt = alternative ? cardById(alternative.carteId) : null;
@@ -59,36 +65,70 @@ function construirePaliers(barre) {
     const rangGain = gains.find((g) => g.sorte === 'rang') ?? null;
     const etat = maximal || n < niveau ? 'gagne' : n === niveau ? 'courant' : 'verrouille';
 
-    // Priorité visuelle dans la case récompense : illustration alternative > cosmétique > rang > paquet
+    // Une seule récompense est peinte : illustration, puis cosmétique, puis rang.
+    // Les autres sont écrites dessous.
     const vedette = alternative
-      ? {
-        sorte: 'alternative',
-        id: alternative.carteId,
-        nom: carteAlt ? `${carteAlt.name} — ${alternative.nom}` : alternative.nom,
-        court: carteAlt?.name ?? alternative.nom,
-        alternative,
-        carte: carteAlt,
-      }
-      : cosmetique
-        ? { ...cosmetique, court: cosmetique.nom }
-        : rangGain
-          ? { ...rangGain, court: rangGain.nom }
-          : { ...gains[gains.length - 1], court: 'Paquet du Souk' };
+      ? { sorte: 'alternative', nom: (carteAlt?.name ?? alternative.nom).split(',')[0] }
+      : cosmetique ?? rangGain ?? { sorte: 'paquet', nom: 'Paquet du Souk' };
+    const aussi = [
+      alternative && cosmetique && `${LIBELLES_SORTE[cosmetique.sorte]} : ${majuscule(cosmetique.nom)}`,
+      vedette !== rangGain && rangGain && `Rang : ${rangGain.nom}`,
+      // Le niveau 1 est celui du départ : aucun paquet n'y est offert.
+      vedette.sorte !== 'paquet' && n > 1 && '+ 1 paquet',
+    ].filter(Boolean);
 
-    liste.push({
-      niveau: n,
-      xpRequis: xpTotalDuNiveau(n),
-      etat,
-      gagne: etat !== 'verrouille',
-      gains,
-      alternative,
-      carteAlt,
-      cosmetique,
-      rangGain,
-      vedette,
-    });
+    // Le filet monte d'un étage à l'autre : la moitié haute du niveau en cours
+    // se remplit d'abord, puis la moitié basse du suivant.
+    const avance = maximal ? 0 : percent * 2;
+    const filet = {
+      '--piste-haut': `${n < niveau ? 100 : n === niveau ? Math.min(100, avance) : 0}%`,
+      '--piste-bas': `${n <= niveau ? 100 : n === niveau + 1 ? Math.max(0, avance - 100) : 0}%`,
+    };
+    liste.push({ niveau: n, etat, gagne: etat !== 'verrouille', alternative, carteAlt, cosmetique, vedette, aussi, filet });
   }
   return liste;
+}
+
+function Laurier() {
+  return (
+    <svg className="rpg-piste__laurier" viewBox="0 0 120 100" aria-hidden="true">
+      <path d="M60 92C28 88 14 62 20 26M60 92C92 88 106 62 100 26" fill="none" stroke="#f0cf86" strokeWidth="2.5" strokeLinecap="round" />
+      <g fill="#e3b65c">
+        {[0, 1, 2, 3, 4].flatMap((i) => {
+          const y = 32 + i * 12;
+          const x = 19 + i * i * 1.6;
+          return [[x - 6, y, 48], [x + 8, y - 2, -52], [126 - x, y, -48], [112 - x, y - 2, 52]]
+            .map(([cx, cy, angle]) => <ellipse key={`${cx}-${cy}`} cx={cx} cy={cy} rx="8" ry="3.6" transform={`rotate(${angle} ${cx} ${cy})`} />);
+        })}
+      </g>
+      <path d="M60 26 66 41 82 42 69 52 74 68 60 59 46 68 51 52 38 42 54 41Z" fill="#fff0c4" stroke="#6d4516" strokeWidth="2" />
+    </svg>
+  );
+}
+
+/** Une récompense dans son cadre de carte. Décorative : le texte est à côté. */
+function CarteRecompense({ sorte, nom, gagne, children }) {
+  return (
+    <span className={`rpg-piste__carte-gain rpg-piste__carte-gain--${sorte}${gagne ? '' : ' is-scellee'}`} aria-hidden="true">
+      <span className="rpg-piste__tuile-face">{children}</span>
+      <span className="rpg-piste__cadre" style={{ backgroundImage: cadreRecompense(sorte) }} />
+      <span className="rpg-piste__bandeau" style={{ fontSize: `${corpsNomRecompense(nom)}cqw` }}>{nom}</span>
+      {gagne ? (
+        <span className="rpg-piste__sceau">
+          <svg className="rpg-piste__coche-svg" viewBox="0 0 24 24" fill="none">
+            <path d="M5 12.6 9.6 17.2 19.2 7.2" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+      ) : (
+        <span className="rpg-piste__sceau rpg-piste__verrou">
+          <svg viewBox="0 0 24 24">
+            <path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" strokeWidth="2.6" />
+            <rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5" fill="currentColor" />
+          </svg>
+        </span>
+      )}
+    </span>
+  );
 }
 
 export default function RpgPisteGains({
@@ -101,331 +141,225 @@ export default function RpgPisteGains({
   onPlaySfx = null,
 }) {
   const barre = useMemo(() => progressionDuProfil(profil ?? null), [profil]);
-  const { prochain: prochainRang } = useMemo(() => rangDeNiveau(barre.niveau), [barre.niveau]);
+  const { rang, prochain: prochainRang } = useMemo(() => rangDeNiveau(barre.niveau), [barre.niveau]);
   const paliers = useMemo(() => construirePaliers(barre), [barre]);
   const cadrePorte = cadreDeProfil(profil);
   const titrePorte = titreDeProfil(profil);
   const dus = Math.max(0, Math.floor(Number(paquetsEnAttente) || 0));
   const dos = vignetteDosDeCarte(BASE_URL);
+  const visage = vignetteAvatar(avatarDeProfil(profil)?.id, BASE_URL);
 
-  const pageCourante = pageDuNiveau(barre.niveau);
-  const [page, setPage] = useState(pageCourante);
-  const [niveauSelectionne, setNiveauSelectionne] = useState(barre.niveau);
+  const tourRef = useRef(null);
+  const courantRef = useRef(null);
+  const [horsDeVue, setHorsDeVue] = useState(false);
 
+  /** Où faire défiler la tour pour poser le niveau en cours un peu sous le milieu. */
+  const hauteurDuCourant = useCallback(() => {
+    const tour = tourRef.current;
+    const etage = courantRef.current;
+    if (!tour || !etage) return 0;
+    return etage.offsetTop + etage.offsetHeight / 2 - tour.clientHeight * 0.58;
+  }, []);
+
+  useLayoutEffect(() => {
+    if (tourRef.current) tourRef.current.scrollTop = hauteurDuCourant();
+  }, [barre.niveau, hauteurDuCourant]);
+
+  // Tourner le téléphone change la hauteur des étages : on revient au niveau en
+  // cours, sauf si le joueur était parti lire plus haut ou plus bas.
+  const horsDeVueRef = useRef(false);
   useEffect(() => {
-    setPage(pageDuNiveau(barre.niveau));
-    setNiveauSelectionne(barre.niveau);
-  }, [barre.niveau]);
+    const recaler = () => {
+      if (tourRef.current && !horsDeVueRef.current) tourRef.current.scrollTop = hauteurDuCourant();
+    };
+    window.addEventListener('resize', recaler);
+    return () => window.removeEventListener('resize', recaler);
+  }, [hauteurDuCourant]);
 
-  const debutPage = page * NIVEAUX_PAR_PAGE + 1;
-  const finPage = Math.min(COURBE.niveauMax, debutPage + NIVEAUX_PAR_PAGE - 1);
-  const paliersPage = paliers.slice(debutPage - 1, finPage);
-  const palierActif = paliers[(niveauSelectionne ?? barre.niveau) - 1] ?? paliers[barre.niveau - 1] ?? paliers[0];
-
-  const changerPage = (nouvellePage) => {
-    const cible = Math.max(0, Math.min(PAGES_MAITRISE - 1, nouvellePage));
-    if (cible === page) return;
-    onPlaySfx?.('menu');
-    setPage(cible);
-    const premier = cible * NIVEAUX_PAR_PAGE + 1;
-    const dernier = Math.min(COURBE.niveauMax, premier + NIVEAUX_PAR_PAGE - 1);
-    if (barre.niveau >= premier && barre.niveau <= dernier) {
-      setNiveauSelectionne(barre.niveau);
-    } else {
-      setNiveauSelectionne(premier);
-    }
+  const surveiller = () => {
+    const tour = tourRef.current;
+    const etage = courantRef.current;
+    if (!tour || !etage) return;
+    const loin = etage.offsetTop + etage.offsetHeight < tour.scrollTop
+      || etage.offsetTop > tour.scrollTop + tour.clientHeight;
+    horsDeVueRef.current = loin;
+    setHorsDeVue(loin);
   };
 
   const revenirAuNiveauActuel = () => {
     onPlaySfx?.('menu');
-    setPage(pageCourante);
-    setNiveauSelectionne(barre.niveau);
+    const calme = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    tourRef.current?.scrollTo?.({ top: hauteurDuCourant(), behavior: calme ? 'auto' : 'smooth' });
   };
 
-  const estCosmetiquePorte = (cosmetique) => {
-    if (!cosmetique) return false;
-    return cosmetique.sorte === 'cadre'
-      ? cadrePorte.id === cosmetique.id
-      : titrePorte?.id === cosmetique.id;
-  };
+  const estPorte = (cosmetique) => (cosmetique.sorte === 'cadre'
+    ? cadrePorte.id === cosmetique.id
+    : titrePorte?.id === cosmetique.id);
 
   const basculerCosmetique = (cosmetique) => {
-    if (!cosmetique) return;
-    if (cosmetique.sorte === 'cadre') {
-      const change = onChoisirCadre?.(cosmetique.id === cadrePorte.id ? null : cosmetique.id);
-      onPlaySfx?.(change ? 'select' : 'menu');
-      return;
-    }
-    if (cosmetique.sorte === 'titre') {
-      const change = onChoisirTitre?.(cosmetique.id === titrePorte?.id ? null : cosmetique.id);
-      onPlaySfx?.(change ? 'select' : 'menu');
-    }
+    const choisir = cosmetique.sorte === 'cadre' ? onChoisirCadre : onChoisirTitre;
+    const change = choisir?.(estPorte(cosmetique) ? null : cosmetique.id);
+    onPlaySfx?.(change ? 'select' : 'menu');
   };
 
-  const renderVisuelRecompense = (palier) => {
-    const { vedette, gagne } = palier;
+  const peindre = ({ vedette, alternative, gagne }) => {
     if (vedette.sorte === 'alternative') {
-      // Les illustrations d'échelle non gagnées ne chargent jamais leur peinture :
-      // elles affichent le dos de carte scellé dans un halo lumineux.
-      const imageUrl = gagne ? illustrationAlternativeUrl(vedette.alternative) : dos;
+      // Une illustration pas encore gagnée ne charge jamais sa peinture : elle
+      // reste face cachée.
+      return <span className="rpg-piste__peinture" style={fond(gagne ? illustrationAlternativeUrl(alternative) : dos)} />;
+    }
+    if (vedette.sorte === 'rang') return <span className="rpg-piste__peinture" style={fond(vignetteRang(vedette.id))} />;
+    if (vedette.sorte === 'cadre') {
       return (
-        <span className={`rpg-piste__carte-alt${gagne ? ' is-ouverte' : ' is-scellee'}`}>
-          <span
-            className="rpg-piste__carte-alt-img"
-            style={{ backgroundImage: `url("${imageUrl}")` }}
-          />
-          <i className="rpg-piste__bonus-paquet" title="+ 1 paquet du Souk" />
+        <span className="rpg-piste__medaillon" data-cadre={vedette.id}>
+          <span style={visage ? fond(visage) : undefined}>{visage ? null : glypheEmbleme(profil)}</span>
         </span>
       );
     }
-    if (vedette.sorte === 'cadre' || vedette.sorte === 'titre' || vedette.sorte === 'rang') {
-      return (
-        <span className={`rpg-piste__jeton rpg-piste__jeton--${vedette.sorte}`}>
-          <span className="rpg-piste__jeton-glyphe">{vedette.glyphe}</span>
-          <i className="rpg-piste__bonus-paquet" title="+ 1 paquet du Souk" />
-        </span>
-      );
-    }
+    if (vedette.sorte === 'titre') return <Laurier />;
     return <RpgPaquetChemin dos={dos} />;
   };
-
-  const cosmetiqueActif = palierActif?.cosmetique ?? null;
-  const cosmetiqueActifPorte = estCosmetiquePorte(cosmetiqueActif);
 
   return (
     <section
       className="rpg-piste"
-      aria-label="Paliers de maîtrise"
+      aria-label="Récompenses de niveau"
       data-piste
-      data-piste-page={`${page + 1}/${PAGES_MAITRISE}`}
-      data-piste-niveaux={`${debutPage}-${finPage}`}
       data-piste-rang={prochainRang?.id ?? 'maximal'}
     >
-      <div className="rpg-piste__barre">
-        <div className="rpg-piste__pagination" role="group" aria-label="Navigation des pages de niveaux">
-          <button
-            type="button"
-            className="rpg-piste__fleche"
-            onClick={() => changerPage(page - 1)}
-            disabled={page <= 0}
-            aria-label="Page précédente"
-          >
-            ◀
-          </button>
-          <span className="rpg-piste__page-label">
-            Page {page + 1} / {PAGES_MAITRISE}
-          </span>
-          <button
-            type="button"
-            className="rpg-piste__fleche"
-            onClick={() => changerPage(page + 1)}
-            disabled={page >= PAGES_MAITRISE - 1}
-            aria-label="Page suivante"
-          >
-            ▶
-          </button>
-        </div>
+      <span
+        className="rpg-piste__decor"
+        style={fond(`${BASE_URL}sablier-tours/${DECORS_RANG[(prochainRang ?? rang).id]}.jpg`)}
+        aria-hidden="true"
+      />
 
-        <div className="rpg-piste__barre-droite">
-          {page !== pageCourante && (
-            <button
-              type="button"
-              className="rpg-piste__retour-courant"
-              onClick={revenirAuNiveauActuel}
+      <header className="rpg-piste__tete">
+        <div className="rpg-piste__joueur">
+          <span className="rpg-piste__piece rpg-piste__piece--geante"><span className="rpg-piste__lecture">Niveau </span>{barre.niveau}</span>
+          <div className="rpg-piste__identite">
+            <span className="rpg-piste__surtitre">Votre rang</span>
+            <h2>{rang.nom}</h2>
+            <div
+              className="rpg-piste__jauge"
+              role="progressbar"
+              aria-label={`Progression vers le niveau ${barre.suivant ?? barre.niveau}`}
+              aria-valuenow={barre.percent}
+              aria-valuemin={0}
+              aria-valuemax={100}
             >
-              Niveau actuel ({barre.niveau})
-            </button>
-          )}
-          {!barre.maximal && prochainRang ? (
-            <span className="rpg-piste__prochain-rang" data-piste-accroche>
-              Prochain rang : <b>{prochainRang.nom}</b> (niv. {prochainRang.niveau})
-            </span>
-          ) : (
-            <span className="rpg-piste__prochain-rang" data-piste-accroche>
-              Tous les paliers sont débloqués
-            </span>
-          )}
-        </div>
-      </div>
-
-      <ol
-        className="rpg-piste__grille"
-        aria-label={`Niveaux ${debutPage} à ${finPage}`}
-        data-piste-paliers={paliersPage.length}
-      >
-        {paliersPage.map((palier) => {
-          const estCourant = palier.etat === 'courant';
-          const estSelectionne = palierActif?.niveau === palier.niveau;
-          const porte = estCosmetiquePorte(palier.cosmetique);
-          const classes = [
-            'rpg-piste__palier',
-            `rpg-piste__palier--${palier.vedette.sorte}`,
-            palier.gagne ? 'is-gagne' : 'is-verrouille',
-            estCourant ? 'is-courant' : '',
-            estSelectionne ? 'is-selectionne' : '',
-            porte ? 'is-porte' : '',
-            dus > 0 && estCourant ? 'is-du' : '',
-          ].filter(Boolean).join(' ');
-
-          const resumeAccessible = [
-            `Niveau ${palier.niveau}`,
-            `${LIBELLES_SORTE[palier.vedette.sorte]} : ${palier.vedette.court}`,
-            palier.vedette.sorte !== 'paquet' ? '+ 1 paquet du Souk' : null,
-            palier.gagne ? 'Débloqué' : 'Verrouillé',
-          ].filter(Boolean).join(' · ');
-
-          return (
-            <li
-              key={palier.niveau}
-              className={classes}
-              data-palier={palier.niveau}
-              data-palier-etat={palier.etat}
-              data-palier-gain={palier.vedette.sorte}
-              aria-current={estCourant ? 'step' : undefined}
-            >
-              <span className="rpg-piste__ici" aria-hidden="true">
-                {estCourant ? 'Niveau actuel' : ''}
-              </span>
-
-              <button
-                type="button"
-                className="rpg-piste__colonne"
-                aria-label={resumeAccessible}
-                aria-pressed={estSelectionne}
-                onMouseEnter={() => setNiveauSelectionne(palier.niveau)}
-                onFocus={() => setNiveauSelectionne(palier.niveau)}
-                onClick={() => {
-                  setNiveauSelectionne(palier.niveau);
-                  if (palier.gagne && palier.cosmetique) {
-                    basculerCosmetique(palier.cosmetique);
-                  } else if (palier.gagne && palier.carteAlt && onOuvrirCarte) {
-                    onPlaySfx?.('menu');
-                    onOuvrirCarte(palier.carteAlt);
-                  } else {
-                    onPlaySfx?.('menu');
-                  }
-                }}
-              >
-                <span className="rpg-piste__case-haut" aria-hidden="true">
-                  <span className="rpg-piste__niveau">{palier.niveau}</span>
-                  <span className="rpg-piste__statut">
-                    {palier.gagne ? (
-                      <svg className="rpg-piste__coche-svg" viewBox="0 0 24 24" fill="none">
-                        <path
-                          d="M5 12.6L9.6 17.2L19.2 7.2"
-                          stroke="currentColor"
-                          strokeWidth="3"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    ) : (
-                      <span className="rpg-piste__point-attente" />
-                    )}
-                  </span>
-                </span>
-
-                <span className="rpg-piste__case-bas" aria-hidden="true">
-                  {!palier.gagne && <span className="rpg-piste__verrou" />}
-                  {porte && <span className="rpg-piste__badge-porte">✓</span>}
-                  <span className="rpg-piste__tuile-face">
-                    {renderVisuelRecompense(palier)}
-                  </span>
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ol>
-
-      {palierActif && (
-        <div className="rpg-piste__detail" aria-live="polite" data-piste-detail={palierActif.niveau}>
-          <div className="rpg-piste__detail-infos">
-            <span className="rpg-piste__detail-niveau">Niveau {palierActif.niveau}</span>
-            <span className={`rpg-piste__detail-etat is-${palierActif.etat}`}>
-              {palierActif.etat === 'courant'
-                ? 'Niveau actuel'
-                : palierActif.gagne
-                  ? 'Débloqué ✓'
-                  : `Encore ${xpLisible(Math.max(1, palierActif.xpRequis - barre.xp))} XP`}
-            </span>
-            <div className="rpg-piste__detail-gains">
-              {palierActif.alternative && (
-                <span className="rpg-piste__detail-chip rpg-piste__detail-chip--alternative">
-                  Illustration : <b>{palierActif.carteAlt?.name ?? palierActif.alternative.nom}</b>
-                </span>
-              )}
-              {palierActif.rangGain && (
-                <span className="rpg-piste__detail-chip rpg-piste__detail-chip--rang">
-                  Rang : <b>{palierActif.rangGain.nom}</b>
-                </span>
-              )}
-              {palierActif.cosmetique && (
-                <span className={`rpg-piste__detail-chip rpg-piste__detail-chip--${palierActif.cosmetique.sorte}`}>
-                  {LIBELLES_SORTE[palierActif.cosmetique.sorte]} : <b>{palierActif.cosmetique.nom}</b>
-                </span>
-              )}
-              <span className="rpg-piste__detail-chip rpg-piste__detail-chip--paquet">
-                <b>1 paquet du Souk</b>
-              </span>
+              <span style={{ width: `${barre.percent}%` }} />
             </div>
-          </div>
-
-          <div className="rpg-piste__detail-actions">
-            {palierActif.gagne && cosmetiqueActif && (
-              <button
-                type="button"
-                className={`rpg-piste__action${cosmetiqueActifPorte ? ' is-porte' : ''}`}
-                data-gain-cadre={cosmetiqueActif.sorte === 'cadre' ? cosmetiqueActif.id : undefined}
-                data-gain-titre={cosmetiqueActif.sorte === 'titre' ? cosmetiqueActif.id : undefined}
-                onClick={() => basculerCosmetique(cosmetiqueActif)}
-              >
-                {cosmetiqueActifPorte ? 'Porté ✓' : `Porter ce ${cosmetiqueActif.sorte}`}
-              </button>
-            )}
-            {palierActif.gagne && palierActif.carteAlt && onOuvrirCarte && (
-              <button
-                type="button"
-                className="rpg-piste__action"
-                onClick={() => { onPlaySfx?.('menu'); onOuvrirCarte(palierActif.carteAlt); }}
-              >
-                Voir la carte
-              </button>
-            )}
-            {dus > 0 && onOuvrirSouk && (
-              <button
-                type="button"
-                className="rpg-piste__action rpg-piste__action--souk"
-                data-piste-du={dus}
-                onClick={() => { onPlaySfx?.('menu'); onOuvrirSouk(); }}
-              >
-                Ouvrir au Souk ({dus}) →
-              </button>
-            )}
+            <p className="rpg-piste__compteur">
+              {barre.maximal ? (
+                <><span><b>{xpLisible(barre.xp)} XP</b></span><span>Niveau maximal atteint</span></>
+              ) : (
+                <>
+                  <span><b>{xpLisible(barre.into)}</b> / {xpLisible(barre.need)} XP</span>
+                  <span>Niveau {barre.suivant} dans <b>{xpLisible(barre.reste)} XP</b></span>
+                </>
+              )}
+            </p>
           </div>
         </div>
-      )}
 
-      <div className="rpg-piste__points" role="tablist" aria-label="Pages de maîtrise">
-        {Array.from({ length: PAGES_MAITRISE }, (_, idx) => {
-          const active = idx === page;
-          return (
-            <button
-              key={idx}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              aria-label={`Page ${idx + 1} (niveaux ${idx * NIVEAUX_PAR_PAGE + 1} à ${(idx + 1) * NIVEAUX_PAR_PAGE})`}
-              className={`rpg-piste__point${active ? ' is-active' : ''}`}
-              onClick={() => changerPage(idx)}
-            />
-          );
-        })}
+        {dus > 0 && onOuvrirSouk && (
+          <button
+            type="button"
+            className="rpg-piste__action rpg-piste__action--souk"
+            data-piste-du={dus}
+            onClick={() => { onPlaySfx?.('menu'); onOuvrirSouk(); }}
+          >
+            {dus > 1 ? `Ouvrir mes ${dus} paquets` : 'Ouvrir mon paquet'}
+          </button>
+        )}
+
+        <div className="rpg-piste__but" data-piste-accroche>
+          <CarteRecompense sorte="rang" nom={(prochainRang ?? rang).nom} gagne={!prochainRang}>
+            <span className="rpg-piste__peinture" style={fond(vignetteRang((prochainRang ?? rang).id))} />
+          </CarteRecompense>
+          <div>
+            <span className="rpg-piste__surtitre">
+              {prochainRang ? `Prochain rang · niveau ${prochainRang.niveau}` : 'Dernier rang'}
+            </span>
+            <h3>{(prochainRang ?? rang).nom}</h3>
+            <p className="rpg-piste__phrase">{(prochainRang ?? rang).phrase}</p>
+            {prochainRang && <p>Encore <b>{xpLisible(xpTotalDuNiveau(prochainRang.niveau) - barre.xp)} XP</b></p>}
+          </div>
+        </div>
+      </header>
+
+      <div className="rpg-piste__tour" ref={tourRef} onScroll={surveiller} tabIndex={0} role="group" aria-label="Les 60 niveaux">
+        <ol className="rpg-piste__etages" reversed data-piste-paliers={paliers.length}>
+          {paliers.map((palier) => {
+            const { niveau, vedette, cosmetique, carteAlt, gagne } = palier;
+            const estCourant = niveau === barre.niveau;
+            const porte = Boolean(cosmetique) && estPorte(cosmetique);
+            return (
+              <li
+                key={niveau}
+                ref={estCourant ? courantRef : undefined}
+                className={[
+                  'rpg-piste__palier',
+                  `rpg-piste__palier--${vedette.sorte}`,
+                  gagne ? 'is-gagne' : 'is-verrouille',
+                  estCourant ? 'is-courant' : '',
+                ].filter(Boolean).join(' ')}
+                style={palier.filet}
+                data-palier={niveau}
+                data-palier-etat={palier.etat}
+                data-palier-gain={vedette.sorte}
+                aria-current={estCourant ? 'step' : undefined}
+              >
+                <span className="rpg-piste__piece">
+                  <span className="rpg-piste__lecture">Niveau </span>{niveau}
+                  <span className="rpg-piste__lecture">{estCourant ? ', niveau actuel' : gagne ? ', débloqué' : ', verrouillé'}</span>
+                </span>
+                <CarteRecompense sorte={vedette.sorte} nom={LIBELLES_SORTE[vedette.sorte]} gagne={gagne}>
+                  {peindre(palier)}
+                </CarteRecompense>
+                <div className="rpg-piste__texte">
+                  <b><span className="rpg-piste__lecture">{LIBELLES_SORTE[vedette.sorte]} : </span>{majuscule(vedette.nom)}</b>
+                  {palier.aussi.map((ligne) => <span key={ligne}>{ligne}</span>)}
+                  {!gagne && <span className="rpg-piste__encore">Encore {xpLisible(xpTotalDuNiveau(niveau) - barre.xp)} XP</span>}
+                  {gagne && (cosmetique || (carteAlt && onOuvrirCarte)) && (
+                    <div className="rpg-piste__gestes">
+                      {cosmetique && (
+                        <button
+                          type="button"
+                          className={`rpg-piste__action${porte ? ' is-porte' : ''}`}
+                          data-gain-cadre={cosmetique.sorte === 'cadre' ? cosmetique.id : undefined}
+                          data-gain-titre={cosmetique.sorte === 'titre' ? cosmetique.id : undefined}
+                          aria-pressed={porte}
+                          aria-label={`Porter ${majuscule(cosmetique.nom)}`}
+                          onClick={() => basculerCosmetique(cosmetique)}
+                        >
+                          {porte ? 'Porté' : 'Porter'}
+                        </button>
+                      )}
+                      {carteAlt && onOuvrirCarte && (
+                        <button
+                          type="button"
+                          className="rpg-piste__action rpg-piste__action--sobre"
+                          aria-label={`Voir la carte ${carteAlt.name}`}
+                          onClick={() => { onPlaySfx?.('menu'); onOuvrirCarte(carteAlt); }}
+                        >
+                          Voir
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
       </div>
 
-      <p className="rpg-piste__note">
-        Gagnez de l’XP en remportant des duels, en gravissant les Tours et en accomplissant vos quêtes quotidiennes.
-      </p>
+      {horsDeVue && (
+        <button type="button" className="rpg-piste__action rpg-piste__retour-courant" onClick={revenirAuNiveauActuel}>
+          Revenir au niveau {barre.niveau}
+        </button>
+      )}
     </section>
   );
 }

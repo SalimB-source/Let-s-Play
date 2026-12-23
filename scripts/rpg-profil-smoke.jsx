@@ -468,12 +468,11 @@ export async function checkRpgProfilEcran(assert) {
     await act(async () => noeud('[data-progression-onglet]').click());
     assert.ok(noeud('[data-piste]'), 'la piste des gains est sur l’écran Progression');
     assert.equal(donnee('[data-piste]', 'pisteRang'), 'lanterne', 'elle nomme le prochain rang');
-    assert.match(texte(noeud('[data-piste-accroche]')), /Porteur de lanterne.*niv\. 3/,
+    assert.match(texte(noeud('[data-piste-accroche]')), /niveau 3.*Porteur de lanterne/,
       'la piste écrit le nom et le niveau du prochain rang');
     assert.equal(document.querySelectorAll('[data-palier]').length,
       nombre('[data-piste-paliers]', 'pistePaliers'), 'autant de tuiles qu’elle l’annonce');
-    assert.equal(document.querySelectorAll('[data-palier]').length, 10,
-      'dix niveaux d’un coup : le rang du niveau 3, puis huit au-delà');
+    assert.equal(document.querySelectorAll('[data-palier]').length, 60, 'la tour montre les soixante niveaux');
     assert.equal(donnee('[data-palier="2"]', 'palierEtat'), 'courant', 'elle part du niveau relu sur l’appareil');
     assert.equal(noeud('[data-palier="2"]').getAttribute('aria-current'), 'step', 'et le dit');
     assert.equal(donnee('[data-palier="3"]', 'palierGain'), 'rang', 'le niveau 3 porte le prochain rang');
@@ -492,29 +491,16 @@ export async function checkRpgProfilEcran(assert) {
       'et porte la classe qui lui pose le sachet en coin');
     assert.equal(document.querySelectorAll('[data-palier]').length,
       document.querySelectorAll('[data-palier] .rpg-piste__tuile-face').length, 'chaque palier a sa tuile de récompense');
-    // Une colonne par niveau : repère au-dessus du niveau en cours, coche sur
-    // les paliers atteints, point de verrou sur les suivants.
-    assert.equal(texte(noeud('[data-palier="2"] .rpg-piste__ici')), 'Niveau actuel',
-      'le niveau en cours porte son repère');
-    assert.equal(texte(noeud('[data-palier="3"] .rpg-piste__ici')), '', 'et lui seul');
-    assert.equal(document.querySelectorAll('[data-palier]:not(.is-verrouille) .rpg-piste__coche-svg').length, 2,
+    // Coche sur les paliers atteints, cadenas sur les suivants.
+    assert.equal(document.querySelectorAll('[data-palier] .rpg-piste__coche-svg').length, 2,
       'les paliers atteints et le niveau courant portent leur coche');
-    assert.equal(document.querySelectorAll('[data-palier].is-verrouille .rpg-piste__point-attente').length, 8,
+    assert.equal(document.querySelectorAll('[data-palier].is-verrouille .rpg-piste__verrou').length, 58,
       'les niveaux à venir restent visuellement verrouillés');
     assert.equal(noeud('[data-palier="2"] .rpg-piste__verrou'), null, 'un niveau passé n’est pas cadenassé');
     assert.ok(noeud('[data-palier="7"] .rpg-piste__verrou'), 'un niveau à venir porte son cadenas');
-    // Le nom du gain est également annoncé au bouton, puis détaillé dans le
-    // panneau accessible lorsque le niveau est sélectionné.
-    assert.match(noeud('[data-palier="7"] .rpg-piste__colonne').getAttribute('aria-label'), /Paquet du Souk/i,
-      'le bouton annonce le paquet du niveau 7');
-    assert.match(noeud('[data-palier="3"] .rpg-piste__colonne').getAttribute('aria-label'), /Rang : Porteur de lanterne/i,
-      'le bouton annonce le prochain rang');
-    await act(async () => noeud('[data-palier="7"] .rpg-piste__colonne').click());
-    assert.ok(noeud('[data-piste-detail="7"] .rpg-piste__detail-chip--paquet'),
-      'la sélection du niveau 7 détaille son paquet');
-    await act(async () => noeud('[data-palier="3"] .rpg-piste__colonne').click());
-    assert.match(texte(noeud('[data-piste-detail="3"] .rpg-piste__detail-chip--rang')), /Porteur de lanterne/,
-      'la sélection du niveau 3 détaille le rang');
+    // Chaque étage écrit sa récompense.
+    assert.match(texte(noeud('[data-palier="7"]')), /Paquet du Souk/, 'le niveau 7 nomme son paquet');
+    assert.match(texte(noeud('[data-palier="3"]')), /Rang : Porteur de lanterne/, 'le niveau 3 nomme son rang');
     assert.equal(document.querySelectorAll('[data-palier="7"] .rpg-piste__sachet > i').length, 3,
       'le sachet est un volume : trois faces montées');
     assert.equal(noeud('.rpg-flux-menu'), null, 'le décor de Bab El n’est plus posé sur Jouer');
@@ -567,8 +553,8 @@ export async function checkRpgProfilEcran(assert) {
     assert.equal(noeud('[data-gain-titre="arpenteur"]').getAttribute('aria-disabled'), null,
       'le titre du niveau 2 n’est pas verrouillé sur la piste');
     await act(async () => noeud('[data-gain-titre="arpenteur"]').click());
-    assert.equal(texte(noeud('[data-gain-titre="arpenteur"]')), 'Porté ✓',
-      'le panneau de détail affiche que le titre est porté');
+    assert.equal(texte(noeud('[data-gain-titre="arpenteur"]')), 'Porté',
+      'l’étage affiche que le titre est porté');
     assert.ok(noeud('[data-gain-titre="arpenteur"]').classList.contains('is-porte'),
       'le titre porté reçoit son état visuel');
     const ecritPage = JSON.parse(window.localStorage.getItem(RPG_PROFIL_STORAGE_KEY) ?? 'null');
