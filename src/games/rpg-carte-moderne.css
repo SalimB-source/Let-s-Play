@@ -24,12 +24,13 @@
   background: var(--cadre-carte) center / 100% 100% no-repeat;
 }
 .rpg-face-moderne[data-cadre='table'] { background-image: var(--cadre-table); }
-/* L'illustration se cale dans la chambre haute, cadrée sur le visage. */
+/* L'illustration se cale dans la chambre haute, centrée sur son sujet : elle y
+   mesure 88 cqw sur 110, et `--cadrage` (rpg-cadrage-illustrations.css) la remonte. */
 :is(body, #carte-moderne) :has(> .rpg-face-moderne[data-cadre='carte']) > img:not(#carte-moderne) {
   box-sizing: border-box;
   padding: 5% 6% 14%;
   object-fit: cover;
-  object-position: 50% 0;
+  object-position: 50% calc(var(--cadrage, 0) * -1.1cqw);
 }
 /* Un téléphone refuse d'écrire sous une taille minimale (8 px environ), et une
    carte en main demande bien moins. Le texte est donc composé cinq fois trop
@@ -182,7 +183,8 @@
 :is(body, #carte-moderne) :has(> .rpg-face-moderne) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) .rpg-stat-value {
   color: inherit;
   font: 800 calc(var(--medaillon) * .62 / var(--zoom-texte, 1))/1 'Cinzel Sablier', Georgia, serif;
-  -webkit-text-stroke: calc(var(--medaillon) * .15) #1a0f08;
+  /* Un contour fin : lisible sur l'éclat sans alourdir le chiffre. */
+  -webkit-text-stroke: calc(var(--medaillon) * .07) #1a0f08;
   paint-order: stroke fill;
 }
 /* Sur la carte, « À distance » et « Attaque ciblée » sont écrits dans le texte.

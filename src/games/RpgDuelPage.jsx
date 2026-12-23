@@ -8088,8 +8088,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   };
 
   // Le bond part vers la cible réelle : une créature (frappe ciblée ou
-  // bloquée) ou les points de vie du sorcier adverse en attaque directe. La course est
-  // bornée (52 à 130 px) pour que la carte « touche » sans traverser la table.
+  // bloquée) ou les points de vie du sorcier adverse en attaque directe. La course
+  // reste un geste à peine visible : 8 à 12 px, seule la direction change.
   const releverVecteursBond = (cote, attaquantsIds, ciblesParId, instantane) => {
     const table = tableRef.current;
     if (!table) return;
@@ -8112,7 +8112,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       const dy = arrivee.y - depart.y;
       const distance = Math.hypot(dx, dy);
       if (distance < 1) continue;
-      const course = Math.min(130, Math.max(52, distance * 0.4));
+      const course = Math.min(12, Math.max(8, distance * 0.04));
       vecteurs[attaquantId] = {
         bondX: Math.round(dx / distance * course),
         bondY: Math.round(dy / distance * course),
