@@ -1,0 +1,225 @@
+/* ── L'aperçu d'une carte : la carte en grand, sa règle à côté ───────────────
+   Deux mises en page seulement. En paysage (et sur ordinateur), la carte prend
+   toute la hauteur et le texte la longe. En portrait, le texte passe dessous.
+   Un seul élément défile, et seulement quand le texte dépasse l'écran.
+
+   `:is(body, #apercu-lecture)` ne désigne aucun élément réel : il donne à ces
+   règles la priorité sur les réglages plus anciens du volet. */
+:is(body, #apercu-lecture) .rpg-card-peek--lecture {
+  --apercu-marge: 12px;
+  --apercu-haut: max(var(--apercu-marge), env(safe-area-inset-top, 0px));
+  --apercu-bas: max(var(--apercu-marge), env(safe-area-inset-bottom, 0px));
+  --apercu-texte: 16px;
+  --apercu-hauteur: calc(100dvh - var(--apercu-haut) - var(--apercu-bas));
+}
+:is(body, #apercu-lecture) .rpg-card-peek--lecture .rpg-card-peek__panel {
+  justify-self: center;
+  align-content: safe center;
+  margin-inline: 0;
+}
+:is(body, #apercu-lecture) .rpg-card-peek--lecture .rpg-hover-card-preview {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+:is(body, #apercu-lecture) .rpg-card-peek--lecture .rpg-hover-card-preview__details {
+  gap: 10px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  scrollbar-gutter: auto;
+}
+:is(body, #apercu-lecture) .rpg-card-peek--lecture .rpg-hover-card-preview__name { font-size: clamp(22px, 2.6vw, 34px); }
+:is(body, #apercu-lecture) .rpg-card-peek--lecture :is(.rpg-hover-card-preview__rules, .rpg-hover-card-preview__activation) { font-size: var(--apercu-texte); }
+:is(body, #apercu-lecture) .rpg-card-peek--lecture .rpg-pastille { font-size: 13px; }
+/* La règle ne défile jamais dans la fiche qui défile déjà. */
+:is(body, #apercu-lecture) .rpg-card-peek--lecture .rpg-hover-card-preview__rules {
+  max-height: none;
+  overflow: visible;
+  padding-right: 0;
+}
+:is(body, #apercu-lecture) .rpg-card-peek--lecture .rpg-hover-card-preview__pastilles {
+  flex-flow: row wrap;
+  gap: 6px;
+}
+:is(body, #apercu-lecture) .rpg-card-peek--lecture .rpg-hover-card-preview__hint { margin: -4px 0 0; text-align: left; }
+:is(body, #apercu-lecture) .rpg-card-peek--lecture .moba__rule-note { box-sizing: border-box; width: 100%; }
+/* Les ondes d'une aura restent dans la carte. */
+:is(body, #apercu-lecture) .rpg-card-peek--lecture .rpg-card__resonance { overflow: clip; }
+
+@media (orientation: landscape) {
+  :is(body, #apercu-lecture) .rpg-card-peek--lecture {
+    --apercu-carte: min(calc(var(--apercu-hauteur) * .8), 38vw, 440px);
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    padding: var(--apercu-haut) max(64px, calc(env(safe-area-inset-right, 0px) + 56px)) var(--apercu-bas) max(16px, env(safe-area-inset-left, 0px));
+  }
+  :is(body, #apercu-lecture) .rpg-card-peek--lecture .rpg-card-peek__panel {
+    width: 100%;
+    max-height: var(--apercu-hauteur);
+    overflow: visible;
+  }
+  :is(body, #apercu-lecture) .rpg-card-peek--lecture .rpg-hover-card-preview {
+    grid-template-columns: var(--apercu-carte) minmax(0, 1fr);
+    gap: clamp(16px, 2.4vw, 36px);
+    width: min(100%, calc(var(--apercu-carte) + 600px));
+  }
+  :is(body, #apercu-lecture) .rpg-card-peek--lecture .rpg-hover-card-preview__details { max-height: var(--apercu-hauteur); }
+  /* Le bouton libère le bas de l'écran : une croix dans le coin. */
+  :is(body, #apercu-lecture) .rpg-card-peek--lecture .rpg-card-peek__close {
+    position: absolute;
+    top: var(--apercu-haut);
+    right: max(10px, env(safe-area-inset-right, 0px));
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 0;
+  }
+  :is(body, #apercu-lecture) .rpg-card-peek--lecture .rpg-card-peek__close::before {
+    content: '×' / '';
+    font: 400 28px/1 system-ui, sans-serif;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  :is(body, #apercu-lecture) .rpg-card-peek--lecture { --apercu-marge: 10px; --apercu-texte: 15px; }
+  :is(body, #apercu-lecture) .rpg-card-peek--lecture .rpg-hover-card-preview__details { gap: 8px; }
+  :is(body, #apercu-lecture) .rpg-card-peek--lecture .rpg-hover-card-preview__hint { display: none; }
+}
+@media (orientation: landscape) and (max-height: 350px) {
+  :is(body, #apercu-lecture) .rpg-card-peek--lecture { --apercu-texte: 14px; }
+}
+@media (orientation: landscape) and (min-height: 700px) and (min-width: 1100px) {
+  :is(body, #apercu-lecture) .rpg-card-peek--lecture { --apercu-texte: 18px; }
+  :is(body, #apercu-lecture) .rpg-card-peek--lecture .rpg-hover-card-preview__details { gap: 14px; }
+  :is(body, #apercu-lecture) .rpg-card-peek--lecture .rpg-pastille { font-size: 15px; }
+}
+@media (orientation: portrait) {
+  :is(body, #apercu-lecture) .rpg-card-peek--lecture .rpg-card-peek__panel { width: min(100%, 560px); }
+  :is(body, #apercu-lecture) .rpg-card-peek--lecture .rpg-hover-card-preview {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 14px;
+    width: 100%;
+  }
+  :is(body, #apercu-lecture) .rpg-card-peek--lecture .rpg-hover-card-preview__empile { width: min(74vw, 34dvh, 420px); }
+  :is(body, #apercu-lecture) .rpg-card-peek--lecture .rpg-hover-card-preview__details {
+    width: 100%;
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+/* ── La fiche du catalogue ───────────────────────────────────────────────────
+   Les mots-clés tiennent sur une ligne. Sur un téléphone couché, la carte
+   reste en grand à gauche ; la règle puis l'illustration alternative défilent
+   ensemble à droite, sans barre de défilement imbriquée. */
+:is(body, #apercu-lecture) .rpg-card-peek--catalogue:not(.rpg-graveyard-carousel) .rpg-hover-card-preview__pastilles {
+  flex-flow: row wrap;
+  gap: 6px;
+}
+:is(body, #apercu-lecture) .rpg-card-peek--catalogue:not(.rpg-graveyard-carousel) .rpg-hover-card-preview__hint { margin: -4px 0 0; text-align: left; }
+:is(body, #apercu-lecture) .rpg-card-peek--catalogue:not(.rpg-graveyard-carousel) .rpg-card__resonance { overflow: clip; }
+@media (min-width: 1100px) and (min-height: 700px) {
+  :is(body, #apercu-lecture) .rpg-card-peek--catalogue:not(.rpg-graveyard-carousel) :is(.rpg-hover-card-preview__rules, .rpg-hover-card-preview__activation) { font-size: 16px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  :is(body, #apercu-lecture) .rpg-card-peek--catalogue:not(.rpg-graveyard-carousel) {
+    --apercu-hauteur: calc(100dvh - 72px - env(safe-area-inset-bottom, 0px));
+    --apercu-carte: min(calc(var(--apercu-hauteur) * .8), 38vw);
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    gap: 8px;
+    padding: 10px max(16px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  }
+  :is(body, #apercu-lecture) .rpg-card-peek--catalogue:not(.rpg-graveyard-carousel) .rpg-card-peek__duo {
+    display: grid;
+    grid-template-columns: var(--apercu-carte) minmax(0, 1fr);
+    align-content: safe center;
+    align-items: start;
+    justify-self: center;
+    gap: 10px clamp(16px, 2.4vw, 36px);
+    width: min(100%, calc(var(--apercu-carte) + 600px));
+    height: var(--apercu-hauteur);
+    max-height: none;
+    padding: 0;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+  }
+  :is(body, #apercu-lecture) .rpg-card-peek--catalogue:not(.rpg-graveyard-carousel) .rpg-card-peek__duo :is(.rpg-card-peek__panel, .rpg-hover-card-preview) { display: contents; }
+  :is(body, #apercu-lecture) .rpg-card-peek--catalogue:not(.rpg-graveyard-carousel) .rpg-hover-card-preview__empile {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    grid-area: 1 / 1 / span 2;
+    width: 100%;
+  }
+  :is(body, #apercu-lecture) .rpg-card-peek--catalogue:not(.rpg-graveyard-carousel) .rpg-hover-card-preview__details {
+    grid-area: 1 / 2;
+    gap: 8px;
+    width: auto;
+    max-height: none;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    overflow: visible;
+  }
+  :is(body, #apercu-lecture) .rpg-card-peek--catalogue:not(.rpg-graveyard-carousel) .rpg-hover-card-preview__rules { max-height: none; overflow: visible; }
+  :is(body, #apercu-lecture) .rpg-card-peek--catalogue:not(.rpg-graveyard-carousel) :is(.rpg-hover-card-preview__rules, .rpg-hover-card-preview__activation) { font-size: 15px; }
+  :is(body, #apercu-lecture) .rpg-card-peek--catalogue:not(.rpg-graveyard-carousel) .rpg-hover-card-preview__hint { display: none; }
+  :is(body, #apercu-lecture) .rpg-card-peek--catalogue:not(.rpg-graveyard-carousel) .rpg-card-peek__duo > .rpg-vitrine {
+    grid-area: 2 / 2;
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    overflow: visible;
+  }
+}
+/* Téléphone debout : la carte entière, puis tout le reste dans le même défilement. */
+@media (orientation: portrait) and (max-width: 620px) {
+  :is(body, #apercu-lecture) .rpg-card-peek--catalogue:not(.rpg-graveyard-carousel) .rpg-card-peek__duo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: safe center;
+    gap: 14px;
+    width: 100%;
+    max-height: 100%;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+  }
+  :is(body, #apercu-lecture) .rpg-card-peek--catalogue:not(.rpg-graveyard-carousel) .rpg-card-peek__duo > :is(.rpg-card-peek__panel, .rpg-vitrine) {
+    flex: none;
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    overflow: visible;
+  }
+  :is(body, #apercu-lecture) .rpg-card-peek--catalogue:not(.rpg-graveyard-carousel) .rpg-hover-card-preview {
+    grid-template: auto auto / minmax(0, 1fr);
+    justify-items: center;
+    gap: 14px;
+    width: 100%;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+  :is(body, #apercu-lecture) .rpg-card-peek--catalogue:not(.rpg-graveyard-carousel) .rpg-hover-card-preview__empile { width: min(74vw, 31dvh); }
+  :is(body, #apercu-lecture) .rpg-card-peek--catalogue:not(.rpg-graveyard-carousel) .rpg-hover-card-preview__details {
+    width: 100%;
+    max-height: none;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    overflow: visible;
+  }
+  :is(body, #apercu-lecture) .rpg-card-peek--catalogue:not(.rpg-graveyard-carousel) .rpg-hover-card-preview__rules { max-height: none; overflow: visible; }
+  :is(body, #apercu-lecture) .rpg-card-peek--catalogue:not(.rpg-graveyard-carousel) :is(.rpg-hover-card-preview__rules, .rpg-hover-card-preview__activation) { font-size: 15px; }
+}

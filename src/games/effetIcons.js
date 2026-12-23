@@ -181,6 +181,20 @@ export const EFFET_ICONE = {
 };
 
 /**
+ * Les effets qui se jouent une fois et que la règle raconte déjà : exil,
+ * destruction, pioche… Ils se lisent en toutes lettres, sans icône ni
+ * pastille. Les icônes restent aux capacités que la carte garde en jeu.
+ */
+export const EFFETS_PONCTUELS = new Set([
+  'exil', 'destruction-cible', 'destruction-totale', 'destruction-navire', 'destruction-arme', 'destruction-site-legendaire',
+  'retour-main', 'retour-apres-tours', 'reanimation', 'renfort-ascension', 'renfort-choisi', 'recyclage',
+  'recherche', 'recherche-deck', 'pioche', 'pioche-defausse', 'defausse', 'defausse-adverse', 'defaussePaquet', 'mue-mondiale',
+  'degats', 'soin', 'soin-creatures', 'transfert', 'buff', 'debuff', 'jetons',
+  'silence', 'empeche-blocage', 'empeche-attaque', 'contresort',
+]);
+export const estEffetPonctuel = (cle) => EFFETS_PONCTUELS.has(cle);
+
+/**
  * Un `<svg>` d’icône prêt à poser.
  *
  * @param {string} cle — une clé d’`EFFET_ICONE` ou un id `i-…` déjà résolu ;
@@ -607,6 +621,12 @@ function iconeEffetStructure(effet) {
  *    créatures, blocage forcé) n'ont pas d'icône qui les dise : `null`.
  */
 export function iconePourLigne(carte, ligne = '') {
+  const cle = effetDeLigne(carte, ligne);
+  return estEffetPonctuel(cle) ? null : cle;
+}
+
+/** L'effet que nomme une ligne de règle, qu'il porte une icône ou non. */
+export function effetDeLigne(carte, ligne = '') {
   // « Magie Rapide » nomme la famille du sort, pas le mot-clé Rapidité.
   const texte = String(ligne).replace(/magie rapide/giu, ' ');
   const phrase = texte.trim();
@@ -922,7 +942,9 @@ export function definitionPastille(pastille) {
  * @returns {{ pastilles: Array<{ cle, icone, label, valeur, description }>, texte: string }}
  */
 export function effetsDetailles(carte) {
-  const pastilles = pastillesPourCarte(carte).map((pastille) => ({ ...pastille, description: '' }));
+  const pastilles = pastillesPourCarte(carte)
+    .filter((pastille) => !estEffetPonctuel(pastille.cle))
+    .map((pastille) => ({ ...pastille, description: '' }));
   const brut = texteCapacitesCombat(carte);
   if (!brut || carte?.kind === 'terrain') {
     for (const pastille of pastilles) pastille.description = definitionPastille(pastille);

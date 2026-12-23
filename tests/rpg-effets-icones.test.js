@@ -17,6 +17,8 @@ import {
   effetIcon,
   pastillesCarte,
   pastillesPourCarte,
+  effetDeLigne,
+  estEffetPonctuel,
   iconePourLigne,
   effetsDetailles,
   texteCombatIndividuel,
@@ -255,16 +257,16 @@ test('l’icône d’une ligne de règle est celle que la phrase annonce', () =>
   assert.equal(iconePourLigne(fennec, 'Rapidité — Cette créature peut attaquer le tour où elle arrive.'), 'rapidite');
 
   const ecueil = cardById('ecueil');
-  assert.equal(iconePourLigne(ecueil, ecueil.text), 'contresort',
+  assert.equal(effetDeLigne(ecueil, ecueil.text), 'contresort',
     '« Magie Rapide » nomme la famille du sort, pas le mot-clé Rapidité');
 
   const corbeau = cardById('valkyrie-au-corbeau');
-  assert.equal(iconePourLigne(corbeau, 'Quand elle arrive : piochez une carte de type Viking au hasard dans votre deck.'), 'pioche',
+  assert.equal(effetDeLigne(corbeau, 'Quand elle arrive : piochez une carte de type Viking au hasard dans votre deck.'), 'pioche',
     'l’arrivée de la Valkyrie se lit comme une pioche');
 
   const braisier = cardById('braisier-du-souk');
-  assert.equal(iconePourLigne(braisier, braisier.text), 'degats',
-    'les dégâts d’arrivée du Braisier portent l’icône de dégâts');
+  assert.equal(effetDeLigne(braisier, braisier.text), 'degats',
+    'l’arrivée du Braisier se lit comme des dégâts');
 
   // Certaines magies n'ont pas d'icône honnête : mieux vaut n'en montrer
   // aucune qu'une icône trompeuse recyclée d'un autre effet.
@@ -283,7 +285,9 @@ test('l’icône d’une ligne de règle est celle que la phrase annonce', () =>
     ['embuscade', 'debuff'],
   ]) {
     const carte = cardById(id);
-    assert.equal(iconePourLigne(carte, carte.text), icone, `${id} annonce ${icone}`);
+    assert.equal(effetDeLigne(carte, carte.text), icone, `${id} annonce ${icone}`);
+    assert.equal(iconePourLigne(carte, carte.text), estEffetPonctuel(icone) ? null : icone,
+      `${id} : un effet ponctuel se lit sans icône`);
   }
 
   const drakkar = cardById('drakkar-a-tete-de-dragon');
@@ -292,11 +296,11 @@ test('l’icône d’une ligne de règle est celle que la phrase annonce', () =>
   assert.ok(pastillesDe('drakkar-a-tete-de-dragon').includes('Défenseur'));
   assert.equal(iconePourLigne(drakkar, interdiction), null,
     '« ne peut pas attaquer » ne reçoit pas une icône d’attaque');
-  assert.equal(iconePourLigne(drakkar, naufrage), 'pioche',
+  assert.equal(effetDeLigne(drakkar, naufrage), 'pioche',
     'la pioche du naufrage, elle, est nommée par la phrase');
 
   const reanimation = cardById('reanimation');
-  assert.equal(iconePourLigne(reanimation, reanimation.text), 'reanimation');
+  assert.equal(effetDeLigne(reanimation, reanimation.text), 'reanimation');
 
   const kenshi = cardById('kenshi-de-la-forge');
   assert.equal(iconePourLigne(kenshi, kenshi.text.split(/(?<=[.!?])\s+/)[0]), 'aura',
@@ -323,7 +327,7 @@ test('chaque pastille dit ce qu’elle fait, et son explication quitte le texte 
     'un autre déclencheur n’appartient pas au mot-clé qui le précède : il reste écrit');
 
   const susanoo = effetsDetailles(cardById('susanoo'));
-  assert.match(susanoo.pastilles.find((pastille) => pastille.cle === 'exil').description, /ne va pas au cimetière/u);
+  assert.ok(!susanoo.pastilles.some((pastille) => pastille.cle === 'exil'), 'un effet ponctuel ne fait pas de pastille');
   assert.equal(susanoo.texte, 'Quand Susanoo arrive en jeu, retirez de la partie une créature de coût 5 ou plus de votre choix.',
     'une pastille qui ne nomme pas la phrase ne la cache pas');
 
