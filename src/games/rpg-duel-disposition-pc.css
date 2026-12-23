@@ -3,8 +3,8 @@
    main adverse        │ vie adverse, une ligne       │ réserves │ menu
    piles portrait or   │ rangées adverses             │          │
    ────────────────────┼─ milieu de l'écran ──────────┼──────────┤
-   piles portrait or   │ rangées du joueur            │          │ tour, journal
-   main                │ vie du joueur, une ligne     │          │
+   piles portrait or   │ rangées du joueur            │          │ tour
+   main                │ vie du joueur, une ligne     │          │ journal
 
    Le champ est centré sur l'écran : les réserves passent à sa droite, où la
    colonne des actions est plus étroite que celle de la main.
@@ -354,7 +354,7 @@
 
   /* ── La colonne des actions ───────────────────────────────────────────── */
   /* La main ne passe plus sous la colonne : le journal descend au bord bas et
-     le tour s'appuie dessus. */
+     le tour monte au milieu de l'écran, à hauteur des rangées qui s'affrontent. */
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) {
     --rpg-actions-bottom: 24px;
     --rpg-actions-column: clamp(212px, 15.6vw, 330px);
@@ -374,6 +374,14 @@
     box-sizing: border-box;
     width: var(--pay-actions);
     max-width: none;
+  }
+  /* Ancré par le bas : « Fin du tour » ne bouge pas quand une commande s'ajoute
+     au-dessus. Si le bloc du journal grandit (réponse, combat), le tour remonte
+     pour ne jamais le couvrir. */
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-turn-rail {
+    bottom: max(
+      calc(var(--pay-hauteur) / 2 - 120px),
+      calc(var(--rpg-actions-bottom) + max(var(--rpg-actions-reserve), calc(var(--rpg-controles-h, 0px) + 12px))));
   }
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-bottombar { grid-template-columns: minmax(0, 1fr); }
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .rpg-bottombar :is(.rpg-console-log, .rpg-log) { box-sizing: border-box; min-width: 0; max-width: 100%; }
