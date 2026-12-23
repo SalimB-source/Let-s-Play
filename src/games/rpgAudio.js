@@ -92,6 +92,9 @@ const ECHANTILLONS_FICHIERS = Object.freeze([
   // Évolution d'une créature, des deux camps : son fourni par le joueur
   // (« level up, adult, fan 4 », MP3 48 kHz stéréo, 1,032 s).
   ['montee_niveau_creature', new URL('./assets/level-up-creature.mp3', import.meta.url), 'monteeNiveauCreatureAudio'],
+  // Montée de niveau du joueur (profil) : son fourni par le joueur
+  // (« level up, adult, fan 3 », MP3 48 kHz stéréo, 2,04 s).
+  ['montee_niveau_joueur', new URL('./assets/level-up-joueur.mp3', import.meta.url), 'monteeNiveauJoueurAudio'],
   ['attackers_confirm', new URL('./assets/attackers-confirm.mp3', import.meta.url), 'attackersConfirmAudio'],
   ['player_attack_hit', new URL('./assets/player-attack-hit.wav', import.meta.url), 'playerAttackHitAudio'],
   ['weapon_break', new URL('./assets/weapon-break.mp3', import.meta.url), 'weaponBreakAudio'],
@@ -228,6 +231,8 @@ const RPG_SFX_TABLE = {
   // Chaque évolution de créature, la vôtre comme celle de l'adversaire
   // (level-up-creature.mp3, fourni par le joueur, 1,032 s).
   montee_niveau_creature: [{ kind: 'sample', at: 0, dur: 1.032, g: 1 }],
+  // Montée de niveau du joueur (level-up-joueur.mp3, fourni par le joueur, 2,04 s).
+  montee_niveau_joueur: [{ kind: 'sample', at: 0, dur: 2.04, g: 1 }],
   attackers_confirm: [{ kind: 'sample', at: 0, dur: 0.7, g: 1 }],
   player_attack_hit: [{ kind: 'sample', at: 0, dur: 0.666, g: 1 }],
   [RPG_WEAPON_BREAK_SFX]: [{ kind: 'sample', at: 0, dur: 3.024, g: 1 }],

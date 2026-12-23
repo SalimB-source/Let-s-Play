@@ -7785,13 +7785,12 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     const timer = window.setTimeout(() => setRecompenseTutoriel(null), 4200);
     return () => window.clearTimeout(timer);
   }, [recompenseTutoriel?.token]);
-  // Un palier sonne : la fanfare de victoire le dit à l'oreille. La cérémonie du
-  // paquet a ses propres sons (sceau, retournements) — l'annonce seule, elle,
-  // n'a que celui-là.
+  // Un palier sonne : le son de montée de niveau fourni par le joueur le dit à
+  // l'oreille, avec ou sans cérémonie du paquet (qui garde ensuite ses propres
+  // sons : sceau, retournements).
   useEffect(() => {
     if (!monteeNiveau) return;
-    if (monteeNiveau.ouverture) return;
-    jouerSfx('victoire');
+    jouerSfx('montee_niveau_joueur');
   }, [monteeNiveau?.token]);
   // L'annonce sans paquet s'efface seule (comme le toast d'une leçon) ; la
   // cérémonie, elle, attend le geste du joueur — on ne lui vole pas ses cartes.

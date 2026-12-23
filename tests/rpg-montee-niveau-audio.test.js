@@ -31,3 +31,11 @@ test('le duel joue ce son à chaque évolution, des deux camps, animée ou non',
   assert.match(page, /else if \(evoluees\.length\) \{[\s\S]*?jouerSfx\('montee_niveau_creature'\)/);
   assert.match(page, /autoriserEvolution && duel\.tour === entite\.camp/);
 });
+
+test('la montée de niveau du joueur joue son propre son fourni, avec ou sans paquet', () => {
+  assert.ok(existsSync(new URL('../src/games/assets/level-up-joueur.mp3', import.meta.url)));
+  assert.deepEqual(rpgSfx('montee_niveau_joueur'), [{ kind: 'sample', at: 0, dur: 2.04, g: 1 }]);
+  assert.ok(RPG_NIVEAUX_ECHANTILLONS.montee_niveau_joueur);
+  const page = readFileSync(new URL('../src/games/RpgDuelPage.jsx', import.meta.url), 'utf8');
+  assert.match(page, /if \(!monteeNiveau\) return;\s*jouerSfx\('montee_niveau_joueur'\);/);
+});
