@@ -119,6 +119,37 @@ export function trailerWatchUrl(id, playlistId) {
 }
 
 export const articleTrailers = {
+  // ---- Édition du 23 décembre 2026 -----------------------------------------
+  // Trois pages officielles (Capcom et Gameplay Group International sur le
+  // PlayStation Blog, The Walt Disney Company) mentionnent ou intègrent une
+  // vidéo, mais le contrôle de la chaîne YouTube (oEmbed) n'a pas pu être
+  // effectué le 23.12.2026 : accès à YouTube refusé ou limité pendant
+  // l'édition automatique. Plutôt qu'un identifiant non vérifié, chaque entrée
+  // dit l'absence. Le billet de la NASA n'a pas de vidéo dédiée.
+  "resident-evil-requiem-echoes-of-spencer-19-mars-2027": {
+    label: "RE REQUIEM · ECHOES OF SPENCER",
+    meta: "CAPCOM · PLAYSTATION BLOG",
+    pending: "Capcom évoque un trailer récent dans son billet du 22 décembre, mais sa chaîne YouTube n’a pas pu être contrôlée pour cette édition. Aucune vidéo n’est intégrée plutôt qu’une vidéo non vérifiée.",
+    credit: "Visuel officiel de Capcom sur le PlayStation Blog. Aucun lecteur vidéo n’est intégré.",
+  },
+  "avatar-legends-fighting-game-tagah-patch-5-0": {
+    label: "AVATAR LEGENDS · TAGAH",
+    meta: "GAMEPLAY GROUP INTERNATIONAL · PATCH 5.0",
+    pending: "Le billet du PlayStation Blog du 21 décembre contient des vidéos de Tagah et du patch 5.0, mais leur chaîne YouTube n’a pas pu être contrôlée pour cette édition. Aucun clip non vérifié n’est présenté comme officiel.",
+    credit: "Visuel officiel de l’annonce sur le PlayStation Blog. Aucun lecteur vidéo n’est intégré.",
+  },
+  "cinema/avengers-doomsday-record-box-office-20-decembre": {
+    label: "AVENGERS · DOOMSDAY",
+    meta: "THE WALT DISNEY COMPANY · BOX-OFFICE",
+    pending: "La page de The Walt Disney Company contient une vidéo, mais sa chaîne YouTube n’a pas pu être contrôlée pour cette édition. Aucune bande-annonce non vérifiée n’est présentée comme officielle.",
+    credit: "Visuel officiel de l’annonce de The Walt Disney Company. Aucun lecteur vidéo n’est intégré.",
+  },
+  "tech/nasa-voyager-1-donnees-scientifiques-22-decembre": {
+    label: "VOYAGER 1 · RETOUR DES DONNÉES",
+    meta: "NASA · JPL",
+    pending: "La NASA a publié la nouvelle le 22 décembre dans un billet écrit, illustré d’une vue d’artiste, sans vidéo officielle dédiée. Aucun clip tiers n’est présenté comme officiel.",
+    credit: "Vue d’artiste de la NASA issue du blog officiel de la mission Voyager. Aucun lecteur vidéo n’est intégré.",
+  },
   // ---- Édition du 22 décembre 2026 -----------------------------------------
   // Trois vidéos publiées par des chaînes officielles, contrôlées le
   // 22.12.2026 : PlayStation (vitrine des mods intégrée par GSC Game World),

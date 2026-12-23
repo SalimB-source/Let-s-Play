@@ -3,6 +3,38 @@
 // corps complet de chaque article vit dans ./<slug>.js et n’est chargé qu’à son
 // ouverture.
 export const listings = {
+  "/news/resident-evil-requiem-echoes-of-spencer-19-mars-2027": {
+    "title": "RESIDENT EVIL",
+    "accent": "THE DLC IN MARCH.",
+    "dek": "Capcom details Echoes of Spencer, the story DLC for Resident Evil Requiem, and opens pre-orders: it launches on 19 March 2027, alongside an Anniversary Edition marking the series’ 30th anniversary.",
+    "imageAlt": "Official visual of Echoes of Spencer, the Resident Evil Requiem DLC, published by Capcom on the PlayStation Blog.",
+    "category": "GAMING · RESIDENT EVIL",
+    "readTime": "3 MIN READ"
+  },
+  "/news/avatar-legends-fighting-game-tagah-patch-5-0": {
+    "title": "AVATAR",
+    "accent": "TAGAH STEPS IN.",
+    "dek": "Patch 5.0 for Avatar Legends: The Fighting Game adds Tagah on PS5. The fighter is free until 27 December, then costs $6.99; a stage and two skin packs arrive too.",
+    "imageAlt": "Official visual of Tagah’s arrival in Avatar Legends: The Fighting Game, published on the PlayStation Blog.",
+    "category": "GAMING · AVATAR LEGENDS",
+    "readTime": "3 MIN READ"
+  },
+  "/news/cinema/avengers-doomsday-record-box-office-20-decembre": {
+    "title": "AVENGERS",
+    "accent": "A HISTORIC RECORD.",
+    "dek": "According to Disney, Avengers: Doomsday scores the biggest opening weekend in US history, with $365 million, and the second-biggest global debut of all time, with $977.2 million.",
+    "imageAlt": "Visual published by The Walt Disney Company to announce Avengers: Doomsday’s opening weekend record.",
+    "category": "CINEMA · MARVEL STUDIOS",
+    "readTime": "3 MIN READ"
+  },
+  "/news/tech/nasa-voyager-1-donnees-scientifiques-22-decembre": {
+    "title": "VOYAGER 1",
+    "accent": "SCIENCE IS BACK.",
+    "dek": "Silent since 14 November, the Voyager 1 probe is once again sending science data back to Earth, NASA announces. The first data arrived on 19 December, from more than one light-day away.",
+    "imageAlt": "Artist’s concept of the Voyager probe in space, published by NASA.",
+    "category": "TECH · NASA",
+    "readTime": "3 MIN READ"
+  },
   "/news/aga-2026-nomines-22-janvier-2027": {
     "title": "AGA 2026",
     "accent": "THE NOMINEES ARE IN.",

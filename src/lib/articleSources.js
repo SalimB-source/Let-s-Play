@@ -142,6 +142,11 @@ const officialDomains = [
   // sans contenu utilisateur. Xbox Wire et le PlayStation Blog sont déjà
   // couverts par « xbox.com » et « playstation.com ».
   'blogs.windows.com', 'toei.co.jp',
+  // 23 décembre 2026 : thewaltdisneycompany.com est la salle de presse
+  // corporate de Disney (annonces de box-office, sans contenu utilisateur), et
+  // science.nasa.gov le site scientifique de la NASA, qui héberge les blogs
+  // officiels de ses missions (dont Voyager, tenu par le JPL).
+  'thewaltdisneycompany.com', 'science.nasa.gov',
 ];
 
 export function officialSourceUrl(value) {

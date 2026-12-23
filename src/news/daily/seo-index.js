@@ -1543,5 +1543,37 @@ export const dailySeoEntries = {
     "type": "article",
     "published": "2026-12-22",
     "section": "Actualités tech"
+  },
+  "/news/resident-evil-requiem-echoes-of-spencer-19-mars-2027": {
+    "title": "RESIDENT EVIL LE DLC EN MARS. — Let’s Play",
+    "description": "Capcom détaille Echoes of Spencer, le DLC scénarisé de Resident Evil Requiem, et ouvre les précommandes : il sort le 19 mars 2027, en même temps qu’une Anniversary Edition pour les 30 ans de la série.",
+    "image": "https://blog.playstation.com/tachyon/2026/12/fd718e7091015c057881ec46f667e4a5716a9f5d.jpg",
+    "type": "article",
+    "published": "2026-12-23",
+    "section": "Actualités gaming"
+  },
+  "/news/avatar-legends-fighting-game-tagah-patch-5-0": {
+    "title": "AVATAR TAGAH EN LICE. — Let’s Play",
+    "description": "Le patch 5.0 d’Avatar Legends: The Fighting Game ajoute Tagah sur PS5. Le combattant est gratuit jusqu’au 27 décembre, puis passe à 6,99 dollars ; une arène et deux packs de skins arrivent aussi.",
+    "image": "https://blog.playstation.com/tachyon/2026/12/d1cc5da3fe793d81eb2d406ed87e2dee7a7ff8de-scaled.jpg",
+    "type": "article",
+    "published": "2026-12-23",
+    "section": "Actualités gaming"
+  },
+  "/news/cinema/avengers-doomsday-record-box-office-20-decembre": {
+    "title": "AVENGERS UN RECORD HISTORIQUE. — Let’s Play",
+    "description": "Selon Disney, Avengers: Doomsday signe le plus gros premier week-end de l’histoire aux États-Unis, avec 365 millions de dollars, et le deuxième démarrage mondial de tous les temps, avec 977,2 millions.",
+    "image": "https://thewaltdisneycompany.com/app/uploads/2026/12/Screenshot-2026-12-20-at-10.32.39%E2%80%AFAM.png",
+    "type": "article",
+    "published": "2026-12-23",
+    "section": "Actualités cinéma"
+  },
+  "/news/tech/nasa-voyager-1-donnees-scientifiques-22-decembre": {
+    "title": "VOYAGER 1 LA SCIENCE REPREND. — Let’s Play",
+    "description": "Muette depuis le 14 novembre, la sonde Voyager 1 renvoie de nouveau des données scientifiques vers la Terre, annonce la NASA. Les premières sont arrivées le 19 décembre, à plus d’un jour-lumière.",
+    "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/voyager/images/1_Voyager_artist_concept.jpg?w=1024&h=576&fit=clip",
+    "type": "article",
+    "published": "2026-12-23",
+    "section": "Actualités tech"
   }
 };

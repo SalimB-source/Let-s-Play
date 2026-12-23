@@ -206,6 +206,12 @@ function App() {
                 l'édition du jour reçoivent leur route explicite. L'actu cinéma
                 est servie par /news/cinema/:slug (clé « cinema/tantara-… »)
                 et l'actu tech par /news/tech/:slug (clé « tech/gpt-6-3-… »). */}
+            {/* Actus gaming du 23.12.2026 : les deux clés sans préfixe de
+                l'édition du jour reçoivent leur route explicite. L'actu cinéma
+                est servie par /news/cinema/:slug (clé « cinema/avengers-… »)
+                et l'actu tech par /news/tech/:slug (clé « tech/nasa-voyager-… »). */}
+            <Route path="/news/resident-evil-requiem-echoes-of-spencer-19-mars-2027" element={<CurrentNews slug="resident-evil-requiem-echoes-of-spencer-19-mars-2027" />} />
+            <Route path="/news/avatar-legends-fighting-game-tagah-patch-5-0" element={<CurrentNews slug="avatar-legends-fighting-game-tagah-patch-5-0" />} />
             {/* Actus gaming du 22.12.2026 : les deux clés sans préfixe de
                 l'édition du jour reçoivent leur route explicite. L'actu cinéma
                 est servie par /news/cinema/:slug (clé « cinema/one-piece-… »)

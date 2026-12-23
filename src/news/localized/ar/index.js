@@ -3,6 +3,38 @@
 // corps complet de chaque article vit dans ./<slug>.js et n’est chargé qu’à son
 // ouverture.
 export const listings = {
+  "/news/resident-evil-requiem-echoes-of-spencer-19-mars-2027": {
+    "title": "RESIDENT EVIL",
+    "accent": "المحتوى الإضافي في مارس.",
+    "dek": "تكشف Capcom تفاصيل Echoes of Spencer، المحتوى القصصي الإضافي للعبة Resident Evil Requiem، وتفتح الطلبات المسبقة: يصدر في 19 مارس 2027، بالتزامن مع Anniversary Edition احتفاءً بمرور 30 عامًا على السلسلة.",
+    "imageAlt": "صورة رسمية لـ Echoes of Spencer، المحتوى الإضافي للعبة Resident Evil Requiem، نشرتها Capcom على مدونة PlayStation.",
+    "category": "ألعاب · RESIDENT EVIL",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/avatar-legends-fighting-game-tagah-patch-5-0": {
+    "title": "AVATAR",
+    "accent": "تاغاه يدخل الحلبة.",
+    "dek": "يضيف التحديث 5.0 للعبة Avatar Legends: The Fighting Game المقاتل تاغاه على PS5. وهو مجاني حتى 27 ديسمبر، ثم يصبح سعره 6.99 دولار؛ كما تصل حلبة وحزمتان من الأزياء.",
+    "imageAlt": "صورة رسمية لوصول تاغاه إلى Avatar Legends: The Fighting Game، منشورة على مدونة PlayStation.",
+    "category": "ألعاب · AVATAR LEGENDS",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/cinema/avengers-doomsday-record-box-office-20-decembre": {
+    "title": "AVENGERS",
+    "accent": "رقم قياسي تاريخي.",
+    "dek": "بحسب Disney، حقق Avengers: Doomsday أكبر عطلة افتتاحية في تاريخ الولايات المتحدة بـ 365 مليون دولار، وثاني أكبر انطلاقة عالمية على الإطلاق بـ 977.2 مليون دولار.",
+    "imageAlt": "صورة نشرتها The Walt Disney Company للإعلان عن الرقم القياسي لأول عطلة نهاية أسبوع لفيلم Avengers: Doomsday.",
+    "category": "سينما · MARVEL STUDIOS",
+    "readTime": "3 دقائق قراءة"
+  },
+  "/news/tech/nasa-voyager-1-donnees-scientifiques-22-decembre": {
+    "title": "VOYAGER 1",
+    "accent": "عودة البيانات العلمية.",
+    "dek": "بعد صمت منذ 14 نوفمبر، عاد المسبار Voyager 1 لإرسال بيانات علمية إلى الأرض، بحسب ما أعلنته NASA. ووصلت أولى البيانات في 19 ديسمبر، من مسافة تزيد على يوم ضوئي.",
+    "imageAlt": "تصور فني لمسبار Voyager في الفضاء، نشرته NASA.",
+    "category": "تقنية · NASA",
+    "readTime": "3 دقائق قراءة"
+  },
   "/news/aga-2026-nomines-22-janvier-2027": {
     "title": "AGA 2026",
     "accent": "المُرشّحون وصلوا.",
