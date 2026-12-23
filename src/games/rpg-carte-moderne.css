@@ -31,29 +31,43 @@
   object-fit: cover;
   object-position: 50% 0;
 }
-.rpg-face-moderne > span { position: absolute; display: grid; place-content: center; text-align: center; }
+/* Un téléphone refuse d'écrire sous une taille minimale (8 px environ), et une
+   carte en main demande bien moins. Le texte est donc composé cinq fois trop
+   grand puis réduit d'un bloc ; `--zoom-texte` annule la taille de police du
+   système (`rpgZoomTexte.js`). Il garde ainsi sa place dans l'encadré partout. */
+.rpg-face-moderne__lettres {
+  --lettre: calc(5 / var(--zoom-texte, 1));
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 500%;
+  height: 500%;
+  transform: scale(.2);
+  transform-origin: 0 0;
+}
+.rpg-face-moderne__lettres > span { position: absolute; display: grid; place-content: center; text-align: center; }
 .rpg-face-moderne__nom {
   inset: 49.4% 3% auto;
   height: 10%;
   color: #fff1cd;
-  font: 800 var(--corps-nom, 5cqw)/1 'Cinzel Sablier', Georgia, serif;
-  text-shadow: 0 .5cqw .6cqw #000a;
+  font: 800 calc(var(--corps-nom, 5cqw) * var(--lettre))/1 'Cinzel Sablier', Georgia, serif;
+  text-shadow: 0 2.5cqw 3cqw #000a;
   white-space: nowrap;
 }
 .rpg-face-moderne__texte {
   inset: 62.9% 10% auto;
   height: 28.3%;
   color: #2c1a0c;
-  font: 500 var(--corps-texte, 4.4cqw)/1.08 'Alegreya Sablier', 'Google Sans', system-ui, sans-serif;
+  font: 500 calc(var(--corps-texte, 4.4cqw) * var(--lettre))/1.08 'Alegreya Sablier', 'Google Sans', system-ui, sans-serif;
   font-variant-numeric: lining-nums;
 }
-.rpg-face-moderne[data-stats] > .rpg-face-moderne__texte { inset-inline: 20.6%; }
+.rpg-face-moderne[data-stats] .rpg-face-moderne__texte { inset-inline: 20.6%; }
 .rpg-face-moderne__texte > span + span { margin-top: .16em; }
 :is(body, #carte-moderne) .rpg-face-moderne__texte b { color: inherit; font: inherit; font-weight: 800; letter-spacing: normal; text-transform: none; }
 .rpg-face-moderne__type {
   inset: 91.2% 21% auto;
   color: #6b451b;
-  font: 800 3.2cqw/1 'Alegreya Sablier', 'Google Sans', system-ui, sans-serif;
+  font: 800 calc(3.2cqw * var(--lettre))/1 'Alegreya Sablier', 'Google Sans', system-ui, sans-serif;
   letter-spacing: .04em;
   white-space: nowrap;
 }
@@ -94,7 +108,7 @@
   color: #fff;
   -webkit-text-stroke: clamp(2px, 3.2cqw, 12px) #1a0f08;
   paint-order: stroke fill;
-  font: 800 max(12px, 13.5cqw)/1 'Cinzel Sablier', Georgia, serif;
+  font: 800 calc(max(12px, 13.5cqw) / var(--zoom-texte, 1))/1 'Cinzel Sablier', Georgia, serif;
   text-shadow: none;
   filter: none;
   transform: none;
@@ -156,7 +170,7 @@
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 112'%3E%3Cdefs%3E%3ClinearGradient id='a' x2='0' y2='1'%3E%3Cstop stop-color='%23ff9a52'/%3E%3Cstop offset='1' stop-color='%23a62f12'/%3E%3C/linearGradient%3E%3ClinearGradient id='o' x2='1' y2='1'%3E%3Cstop stop-color='%23fff0b8'/%3E%3Cstop offset='.5' stop-color='%2380551d'/%3E%3Cstop offset='1' stop-color='%23e6bb62'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M50 1 94 35V78L50 111 6 78V35Z' fill='%231a0f08'/%3E%3Cpath d='M50 10 86 39V74L50 101 14 74V39Z' fill='url(%23a)' stroke='url(%23o)' stroke-width='7'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
   box-shadow: none;
   color: #fff;
-  font: 800 calc(var(--medaillon) * .62)/1 'Cinzel Sablier', Georgia, serif;
+  font: 800 calc(var(--medaillon) * .62 / var(--zoom-texte, 1))/1 'Cinzel Sablier', Georgia, serif;
   font-variant-numeric: lining-nums tabular-nums;
   text-shadow: none;
 }
@@ -167,7 +181,7 @@
 }
 :is(body, #carte-moderne) :has(> .rpg-face-moderne) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) .rpg-stat-value {
   color: inherit;
-  font: 800 calc(var(--medaillon) * .62)/1 'Cinzel Sablier', Georgia, serif;
+  font: 800 calc(var(--medaillon) * .62 / var(--zoom-texte, 1))/1 'Cinzel Sablier', Georgia, serif;
   -webkit-text-stroke: calc(var(--medaillon) * .15) #1a0f08;
   paint-order: stroke fill;
 }
@@ -216,14 +230,15 @@
   }
 }
 /* Un équipement écrit un bonus signé : un signe de plus à loger. */
-:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-stats='arme']) > :is(.rpg-hand__stats, .rpg-mulligan__stats, .rpg-card__foot) .rpg-stat-value { font-size: calc(var(--medaillon) * .47); }
+:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-stats='arme']) > :is(.rpg-hand__stats, .rpg-mulligan__stats, .rpg-card__foot) .rpg-stat-value { font-size: calc(var(--medaillon) * .47 / var(--zoom-texte, 1)); }
 
-/* La carte écrit son effet activé. Sur la table, l'éclair ou la spirale tient
-   entre les deux médaillons ; ailleurs, seul un effet en recharge le montre. */
+/* La carte écrit son effet activé. L'éclair (ou la spirale d'un effet réponse)
+   se pose à cheval sur le bord du bas, entre les deux médaillons : sur la
+   table toujours, ailleurs seulement quand l'effet est en recharge. */
 :is(body, #carte-moderne) :has(> .rpg-face-moderne[data-cadre='carte']) > .rpg-card__effet-badge:not(.is-indisponible) { display: none; }
 :is(body, #carte-moderne) :is(.rpg-card--img, .rpg-hand__card--img, .rpg-mulligan__card, .rpg-hover-card-preview__face, :has(> .rpg-face-moderne[data-face='complete'])):has(> .rpg-face-moderne) > .rpg-card__effet-badge {
-  bottom: 4cqw;
-  transform: translateX(-50%);
+  bottom: 0;
+  transform: translate(-50%, 50%);
   width: 21cqw;
   height: 22cqw;
   align-items: center;
@@ -231,28 +246,13 @@
   font-size: 19cqw;
 }
 :is(body, #carte-moderne) :has(> .rpg-face-moderne) > .rpg-card__effet-badge > svg { width: min(20cqw, 10px + 10cqw); height: min(21cqw, 11px + 10cqw); }
-/* Deux effets activables (créature et arme) : au-dessus des chiffres. */
-:is(body, #carte-moderne) :has(> .rpg-face-moderne) > :is(.rpg-card__effet-badge--duo-principal, .rpg-card__effet-badge--arme-duo) { bottom: 34cqw; }
+/* L'aperçu remplit la hauteur du téléphone : un éclair plus petit y tient en entier. */
+:is(body, #carte-moderne) .rpg-hover-card-preview__face:has(> .rpg-face-moderne) > .rpg-card__effet-badge:not(#ecu) { width: 13cqw; height: 13cqw; font-size: 12cqw; transform: translate(-50%, 32%); }
+:is(body, #carte-moderne) .rpg-hover-card-preview__face:has(> .rpg-face-moderne) > .rpg-card__effet-badge:not(#ecu) > svg { width: 12cqw; height: 13cqw; }
 
-/* ── Les effets : la même pierre, à plat ──────────────────────────────────── */
-:has(> .rpg-face-moderne) .rpg-card-icones .rpg-effet-icone > :is(polygon, path, circle, rect):nth-child(1) { fill: #05070c; stroke: #05070c; }
-:has(> .rpg-face-moderne) .rpg-card-icones .rpg-effet-icone > :is(polygon, path, circle, rect):nth-child(2) { fill: none; }
-:has(> .rpg-face-moderne) > .rpg-card-icones--colonne { margin: 7cqw 7cqw 0 0; }
-/* La carte nomme ses effets dans son texte : les pierres restent sur la table. */
-:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-cadre='carte']) > .rpg-card-icones { display: none; }
-/* Dans une main de téléphone, le texte est trop petit : les pierres reviennent
-   sur l'illustration, et la fiche complète s'ouvre au toucher. */
-@container (max-width: 76px) {
-  :is(body, #carte-moderne) .rpg-face-moderne[data-cadre='carte']:not([data-face='complete']) ~ .rpg-card-icones--main:not(#ecu) {
-    display: grid;
-    grid-template-columns: repeat(2, max-content);
-    gap: 1cqw;
-    direction: rtl;
-    width: max-content;
-    margin: 10cqw 11cqw 0 0;
-  }
-  :is(body, #carte-moderne) .rpg-face-moderne[data-cadre='carte'] ~ .rpg-card-icones--main :is(.rpg-card-icone, .rpg-effet-icone) { width: max(9px, 17cqw); height: max(9px, 17cqw); }
-}
+/* Aucune pierre d'effet sur une carte : elles couvraient la défense. Les effets
+   se lisent dans le texte, et sur la table dans l'aperçu. */
+:is(body, #carte-moderne) :has(> .rpg-face-moderne) > .rpg-card-icones:not(#ecu) { display: none; }
 
 /* ── Vignettes et cartes révélées ─────────────────────────────────────────
    `RpgFaceCarte` pose la face complète sur une simple illustration. Le calque
@@ -298,15 +298,9 @@
   corner-shape: inherit;
 }
 /* Le texte, le type et les médaillons remontent au-dessus de la pointe. */
-.rpg-face-moderne[data-forme='ecu'] > .rpg-face-moderne__texte { height: 23.2%; }
-.rpg-face-moderne[data-forme='ecu'] > .rpg-face-moderne__type { top: 88.3%; }
+.rpg-face-moderne[data-forme='ecu'] .rpg-face-moderne__texte { height: 23.2%; }
+.rpg-face-moderne[data-forme='ecu'] .rpg-face-moderne__type { top: 88.3%; }
 :is(body, #carte-moderne) :has(> .rpg-face-moderne[data-forme='ecu']) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats):not(#ecu) { bottom: 13cqw; }
-:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-cadre='table'][data-forme='ecu']) > .rpg-card-icones--colonne.is-ecu-double {
-  display: grid;
-  grid-template-columns: repeat(2, max-content);
-  direction: rtl;
-  width: max-content;
-}
 /* Au Souk, le volume derrière l'illustration n'ajoute pas de second bord. */
 :is(body, #carte-moderne) .rpg-souk__carte-volume:has(.rpg-face-moderne) {
   border-color: transparent;

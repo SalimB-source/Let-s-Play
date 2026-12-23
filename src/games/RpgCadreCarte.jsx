@@ -1,4 +1,5 @@
 import { rpgEstEffetReponse } from './rpgEffetReponse.js';
+import { installerZoomTexte } from './rpgZoomTexte.js';
 import { cadresSablier, corpsNom, corpsTexte, couleursSablier } from './rpgCadreSablier.js';
 import { cardRarityInfo, carteEstArme } from './rpgCards.js';
 import { estDefenseur } from './rpgDefenseur.js';
@@ -8,6 +9,8 @@ import { RPG_ACTIVATION_RECHARGE_TOURS, rpgActivationRechargeRestante, rpgProgre
 import { nomSurCarte, texteSurCarte, typeSurCarte } from './rpgTexteCarte.js';
 import './rpg-cadre-carte.css';
 import './rpg-carte-moderne.css';
+
+installerZoomTexte();
 
 /** La face « Sablier ». `complete` marque une vignette autonome et `table` une
  * carte posée : la silhouette encadre alors l'illustration entière, sans texte.
@@ -38,7 +41,7 @@ function RpgFaceModerne({ carte, entite = null, complete = false, table = false 
       '--corps-texte': table ? undefined : `${corpsTexte(texte, { ecu, stats }).toFixed(1)}cqw`,
     }}
     aria-hidden="true"
-  >{!table && <>
+  >{!table && <span className="rpg-face-moderne__lettres">
     <span className="rpg-face-moderne__nom">{nom}</span>
     <span className="rpg-face-moderne__texte">
       {texte.motsCles && <span><b>{texte.motsCles}</b></span>}
@@ -46,7 +49,7 @@ function RpgFaceModerne({ carte, entite = null, complete = false, table = false 
       {texte.activation && <span><b>{rpgEstEffetReponse(carte) ? 'Réponse' : 'Activé'} : </b>{texte.activation.texte}</span>}
     </span>
     <span className="rpg-face-moderne__type">{typeSurCarte(carte)}</span>
-  </>}</span>;
+  </span>}</span>;
 }
 
 /** Le badge reste indépendant du cadre. */
