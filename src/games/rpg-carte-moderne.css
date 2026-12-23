@@ -92,8 +92,6 @@
 :is(body, #carte-moderne) :is(.rpg-card--img, .rpg-hand__card--img, .rpg-mulligan__card, .rpg-hover-card-preview__face) > :is(.rpg-card__img, .rpg-hand__img, .rpg-mulligan__img):has(~ .rpg-face-moderne) {
   border: 0;
 }
-/* Le sommeil d'une nouvelle venue flotte à gauche des effets, sous le coût. */
-:is(body, #carte-moderne) .rpg-card--img:has(> .rpg-face-moderne) > .rpg-card__zzz { top: 29cqw; right: auto; left: 5cqw; }
 /* L'ancien contour épais laisse la place au liseré. */
 :is(body, #carte-moderne) .rpg-card--img:has(> .rpg-face-moderne) > .rpg-contour-defenseur { display: none; }
 

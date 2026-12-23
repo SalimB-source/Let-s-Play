@@ -109,6 +109,25 @@
 .moba .moba__real-slot:has(.rpg-card-avec-arme) { z-index: 3; }
 .moba .moba__real-slot .rpg-card.moba__slot { display: flex; width: 100%; max-width: 100%; aspect-ratio: 4 / 5; border-radius: var(--rpg-card-radius, 6px); overflow: visible; overflow: clip; overflow-clip-margin: 64px; }
 .moba .moba__real-slot .rpg-card.moba__slot:disabled { filter: none; opacity: 1; }
+/* Le bouton de case du MOBA reste grisé après une attaque, une capacité ou
+   une défense préparée, même lorsqu'il est désactivé. Le sélecteur couvre les
+   rendus partagé (`.moba__real-slot`) et autonomes (`.moba__plain-slot`). */
+.moba :is(.moba__real-slot, .moba__ghost-slot, .moba__plain-slot) .moba__slot:is(.is-attacked, .is-action-effectuee):disabled,
+.moba :is(.moba__real-slot, .moba__ghost-slot, .moba__plain-slot) .moba__slot:is(.is-attacked, .is-action-effectuee) {
+  filter: grayscale(1) brightness(.72);
+}
+/* Une case désactivée ne reçoit pas directement le pointeur ; le wrapper
+   reste survolable et révèle les couleurs de sa créature sans agir sur elle. */
+.moba :is(.moba__real-slot, .moba__ghost-slot, .moba__plain-slot):is(:focus-visible, :focus-within)
+  .moba__slot:is(.is-attacked, .is-action-effectuee) {
+  filter: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .moba :is(.moba__real-slot, .moba__ghost-slot, .moba__plain-slot):hover
+    .moba__slot:is(.is-attacked, .is-action-effectuee) {
+    filter: none;
+  }
+}
 .moba .moba__real-slot .rpg-card.moba__slot.is-attacking { outline: 2px solid #f39a62; outline-offset: 2px; }
 .moba .moba__real-slot .rpg-card.moba__slot.is-blocking, .moba .moba__real-slot .rpg-card.moba__slot.is-target { outline: 2px solid #9edcf3; outline-offset: 2px; }
 .moba .moba__hand-cards { align-items: flex-start; padding-top: 14px; }
