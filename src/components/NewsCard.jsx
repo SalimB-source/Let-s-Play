@@ -1,18 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { baseUrl as base } from '../data';
 import { trailerFlagLabel, trailerFlagTitle } from '../articleTrailers';
 import { getArticleSentiment, sentimentMeta } from '../lib/articleSentiment';
 import { useLanguage } from '../i18n/LanguageContext';
 import { Arrow } from './Arrow';
+import CoverImage from './CoverImage';
 // La carte embarque ses styles : elle sert aussi à l'accueil et en fin d'article.
 import '../news-view-toggle.css';
 import '../news-carousel.css';
 import '../news-article.css';
-
-// Les catalogues utilisent aussi bien des noms de fichiers que des URLs déjà
-// préfixées : une miniature ne doit jamais recevoir deux fois le baseUrl.
-const imageUrl = (image) => (/^(?:https?:\/\/|\/)/i.test(image) ? image : `${base}${image}`);
 
 /** Carte commune aux actualités du jour et à l’archive de tous les articles. */
 export default function NewsCard({ story, readLabel = story.read || 'Lire l’article' }) {
@@ -28,17 +24,7 @@ export default function NewsCard({ story, readLabel = story.read || 'Lire l’ar
       <Link className="news-carousel-card" to={story.to}>
         <div className="news-carousel-image">
           {story.image ? (
-            <img
-              src={imageUrl(story.image)}
-              alt={story.alt || story.title}
-              loading="lazy"
-              onError={(event) => {
-                if (story.fallbackImage && event.currentTarget.dataset.fallback !== 'true') {
-                  event.currentTarget.dataset.fallback = 'true';
-                  event.currentTarget.src = imageUrl(story.fallbackImage);
-                }
-              }}
-            />
+            <CoverImage image={story.image} fallbackImage={story.fallbackImage} alt={story.alt || story.title} loading="lazy" />
           ) : null}
           <span className="news-feature-badge">{story.badge}</span>
           {trailerFlag ? (

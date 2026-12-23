@@ -30,7 +30,7 @@ export const dailyStories = {
     readTime: '3 MIN DE LECTURE', sourceDetail: 'Consulter la fiche Steam officielle',
     source: 'Sources officielles : MOONJUMP, fiche Steam de Haul Yeah! et page PlayStation Store ; date et description du jeu consultées le 16 décembre 2026. Le calendrier Xbox Wire du 11 décembre mentionnait une date différente pour Xbox.',
     sourceName: 'MOONJUMP · STEAM', sourceUrl: 'https://store.steampowered.com/app/3091040/', sourceDate: '2026-12-16',
-    image: youTubeThumbUrl('OED7YBF5Qa4'), thumbnail: youTubeThumbUrl('OED7YBF5Qa4'),
+    image: youTubeThumbUrl('OED7YBF5Qa4', 'sddefault'), thumbnail: youTubeThumbUrl('OED7YBF5Qa4', 'sddefault'),
     poster: localImage('gaming-haul-yeah'), date: editionDate, sentiment: 'positive',
     keywords: 'HAUL YEAH MOONJUMP SORTIE 16 DÉCEMBRE 2026 PC STEAM PS5 XBOX SERIES LIVRAISON ÉCRAN PARTAGÉ COOP',
     fallbackImage: localImage('gaming-haul-yeah'),

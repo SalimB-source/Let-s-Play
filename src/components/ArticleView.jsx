@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import '../news-article.css';
 import { Link } from 'react-router-dom';
-import { baseUrl as base } from '../data';
 import RelatedStories from './RelatedStories';
 import { subheadingComesFirst } from '../lib/subheadingOrder';
 import Comments from './Comments';
@@ -20,12 +19,8 @@ import { getTrailerTranslation } from '../articleTrailers.js';
 import ArticleLanguageNotice from './ArticleLanguageNotice';
 import SpoilerAlert from './SpoilerAlert';
 import ArticleGallery from './ArticleGallery';
+import CoverImage from './CoverImage';
 import ArticleTrailer from './ArticleTrailer';
-
-// Images officielles : les URLs absolues (miniatures YouTube, Focus
-// Features, Variety…) passent telles quelles ; les fichiers locaux du
-// site prennent le préfixe du baseUrl.
-const imageUrl = (image) => (/^https?:\/\//i.test(image) ? image : `${base}${image}`);
 
 function Arrow(){ return <span aria-hidden="true">↗</span>; }
 
@@ -95,7 +90,7 @@ export default function ArticleView({ articleKey: key, data }) {
   }, [articleId]);
 
   return <>
-    <section className="article-hero wrap"><div className="section-label"><span>{copy.label}</span><span>{story.date} · {story.category}</span></div><div className="article-heading"><div><p className="eyebrow"><span className="live-dot" /> {story.auto ? copy.eyebrowAuto : copy.eyebrowRewritten}</p><h1>{story.title}<br/><em>{story.accent}</em></h1><p className="article-dek">{story.dek}</p><div className="article-byline"><span>LET’S PLAY</span><span>{story.readTime || copy.readTime}</span>{views != null && <span className="article-views-inline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true" width="14" height="14"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" /><circle cx="12" cy="12" r="3.2" /></svg> {fillText(copy.views, { n: formatViews(views) })}</span>}<span className={`article-sentiment-inline ${meta.color}`} title={meta.label}>{meta.emoji} {meta.label}</span></div></div><div className="article-cover hud-frame"><img src={imageUrl(story.thumbnail || story.image)} alt={story.imageAlt} onError={(event) => { if (story.fallbackImage && event.currentTarget.dataset.thumbFallback !== 'true') { event.currentTarget.dataset.thumbFallback = 'true'; event.currentTarget.src = imageUrl(story.fallbackImage); } }} /><div><small>{story.category}</small><strong>{story.cover}</strong></div><span className={`news-sentiment ${meta.color}`} style={{ top: 12, right: 12 }} aria-label={meta.label} title={meta.label}>{meta.emoji}</span>{views != null && <span className="news-views" style={{ left: 12, bottom: 12 }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" /><circle cx="12" cy="12" r="3.2" /></svg>{formatViews(views)}</span>}</div></div></section>
+    <section className="article-hero wrap"><div className="section-label"><span>{copy.label}</span><span>{story.date} · {story.category}</span></div><div className="article-heading"><div><p className="eyebrow"><span className="live-dot" /> {story.auto ? copy.eyebrowAuto : copy.eyebrowRewritten}</p><h1>{story.title}<br/><em>{story.accent}</em></h1><p className="article-dek">{story.dek}</p><div className="article-byline"><span>LET’S PLAY</span><span>{story.readTime || copy.readTime}</span>{views != null && <span className="article-views-inline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true" width="14" height="14"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" /><circle cx="12" cy="12" r="3.2" /></svg> {fillText(copy.views, { n: formatViews(views) })}</span>}<span className={`article-sentiment-inline ${meta.color}`} title={meta.label}>{meta.emoji} {meta.label}</span></div></div><div className="article-cover hud-frame"><CoverImage image={story.thumbnail || story.image} fallbackImage={story.fallbackImage} alt={story.imageAlt} /><div><small>{story.category}</small><strong>{story.cover}</strong></div><span className={`news-sentiment ${meta.color}`} style={{ top: 12, right: 12 }} aria-label={meta.label} title={meta.label}>{meta.emoji}</span>{views != null && <span className="news-views" style={{ left: 12, bottom: 12 }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" /><circle cx="12" cy="12" r="3.2" /></svg>{formatViews(views)}</span>}</div></div></section>
     <main className="article-layout wrap">
       <article className="article-body">
         <ArticleLanguageNotice
@@ -106,7 +101,7 @@ export default function ArticleView({ articleKey: key, data }) {
         <p className="article-lead">{story.lead}</p>
         {story.intro ? <p>{story.intro}</p> : null}
         {trailer ? <ArticleTrailer {...trailer} /> : null}
-        {story.video ? <section className="article-video"><div className="section-label"><span><b>{copy.video}</b> / {copy.official}</span><span>{story.category}</span></div><div className="article-video-frame"><iframe src={youTubeEmbedUrl(story.video)} title={story.videoTitle} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /></div><p className="article-source">{copy.officialVideo} : {story.videoTitle} · <a href={`https://www.youtube.com/watch?v=${story.video}`} target="_blank" rel="noreferrer">{copy.watchOnYouTube}</a></p></section> : null}
+        {story.video ? <section className="article-video"><div className="section-label"><span><b>{copy.video}</b>{story.videoOfficial === false ? null : <> / {copy.official}</>}</span><span>{story.category}</span></div><div className="article-video-frame"><iframe src={youTubeEmbedUrl(story.video)} title={story.videoTitle} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /></div><p className="article-source">{story.videoOfficial === false ? copy.videoLabel : copy.officialVideo} : {story.videoTitle} · <a href={`https://www.youtube.com/watch?v=${story.video}`} target="_blank" rel="noreferrer">{copy.watchOnYouTube}</a></p></section> : null}
 
         <h2>{story.h2}</h2>
         <p>{story.p1}</p>
