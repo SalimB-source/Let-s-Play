@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { cadresSablier } from '../src/games/rpgCadreSablier.js';
+import { RPG_DUEL_CARDS, carteEstArme } from '../src/games/rpgCards.js';
+
+const racine = new URL('../', import.meta.url);
+const lire = (chemin) => readFileSync(new URL(chemin, racine), 'utf8');
+
+test('chaque cadrage vise une illustration livrée, une seule fois, sans découvrir le bas', () => {
+  const css = lire('src/games/rpg-cadrage-illustrations.css');
+  const vues = [...css.matchAll(/\/cards\/([^']+)\.'\]/g)].map(([, nom]) => nom);
+  assert.ok(vues.length > 400);
+  assert.equal(new Set(vues).size, vues.length, 'une peinture n’a qu’un cadrage');
+  const absentes = vues.filter((nom) => !['jpg', 'webp'].some((ext) => existsSync(new URL(`public/cards/${nom}.${ext}`, racine))));
+  assert.deepEqual(absentes, []);
+  // La fenêtre montre 52 % de la peinture : plus bas que 48, elle en sortirait.
+  for (const [, valeur] of css.matchAll(/--cadrage: (\d+);/g)) assert.ok(Number(valeur) <= 48);
+});
+
+test('la face écrite applique le cadrage de son illustration', () => {
+  assert.match(lire('src/games/rpg-carte-moderne.css'), /object-position: 50% calc\(var\(--cadrage, 0\) \* -1\.1cqw\);/);
+  assert.match(lire('src/games/RpgCadreCarte.jsx'), /import '\.\/rpg-cadrage-illustrations\.css';/);
+});
+
+test('une arme a un cadre d’acier, et garde la couleur de son élément au bandeau', () => {
+  const dessins = (carte) => Object.values(cadresSablier(carte)).map(decodeURIComponent);
+  const armes = RPG_DUEL_CARDS.filter(carteEstArme);
+  assert.ok(armes.length > 0);
+  for (const arme of armes) for (const dessin of dessins(arme)) assert.match(dessin, /#69737d/, arme.id);
+  const creature = RPG_DUEL_CARDS.find((carte) => carte.kind === 'creature');
+  for (const dessin of dessins(creature)) assert.doesNotMatch(dessin, /#69737d/);
+  assert.notEqual(cadresSablier({ kind: 'arme', element: 'braise' }).carte, cadresSablier({ kind: 'arme', element: 'neige' }).carte);
+});

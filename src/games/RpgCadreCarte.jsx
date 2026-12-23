@@ -9,6 +9,7 @@ import { RPG_ACTIVATION_RECHARGE_TOURS, rpgActivationRechargeRestante, rpgProgre
 import { nomSurCarte, texteSurCarte, typeSurCarte } from './rpgTexteCarte.js';
 import './rpg-cadre-carte.css';
 import './rpg-carte-moderne.css';
+import './rpg-cadrage-illustrations.css';
 
 installerZoomTexte();
 
