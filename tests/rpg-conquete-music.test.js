@@ -161,8 +161,6 @@ test('deux terrains partageant un fichier ne lancent pas deux copies du morceau'
   musique.setPlateau('caravane-de-gourara');
   await musique.start();
   pistes[0].currentTime = 13;
-  musique.setPlateau('desert-de-verre');
-  await musique.start();
   musique.setPlateau('place-du-souk');
   await musique.start();
   assert.equal(pistes.length, 1);

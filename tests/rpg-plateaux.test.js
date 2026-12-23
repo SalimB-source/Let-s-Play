@@ -888,3 +888,14 @@ test('les Ruines de Tipaza jouent leur nouvelle musique dédiée', () => {
   assert.ok(existsSync(new URL('../public/les ruines de tipaza.mp3', import.meta.url)));
   assert.equal(existsSync(new URL('../public/audio/SorcererOfTheDeepTide.mp3', import.meta.url)), false);
 });
+
+test('la Caravane de Gourara et la Place du Souk jouent « Sands of Fate », sans changer le Désert de verre', () => {
+  for (const id of ['caravane-de-gourara', 'place-du-souk']) {
+    assert.match(RPG_PLATEAU_MUSIC_FILES[id], /audio\/sands-of-fate\.mp3$/);
+  }
+  assert.match(RPG_PLATEAU_MUSIC_FILES['desert-de-verre'], /audio\/arabian-travel\.mp3$/);
+});
+
+test('l’Erg du Sahara joue « Clash of Sands »', () => {
+  assert.match(RPG_PLATEAU_MUSIC_FILES['erg-du-sahara'], /audio\/clash-of-sands\.mp3$/);
+});
