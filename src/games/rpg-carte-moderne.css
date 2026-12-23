@@ -32,6 +32,14 @@
   object-fit: cover;
   object-position: 50% calc(var(--cadrage, 0) * -1.1cqw);
 }
+/* Sur la table, la peinture tient entière dans la fenêtre : une tête peinte tout
+   en haut ne passe plus sous le cadre. */
+:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-cadre='table']) > img:not(#carte-moderne) {
+  box-sizing: border-box;
+  padding: 4.6cqw 4.6cqw 3cqw;
+  object-fit: cover;
+  object-position: 50% 0;
+}
 /* Un téléphone refuse d'écrire sous une taille minimale (8 px environ), et une
    carte en main demande bien moins. Le texte est donc composé cinq fois trop
    grand puis réduit d'un bloc ; `--zoom-texte` annule la taille de police du
@@ -84,8 +92,6 @@
 :is(body, #carte-moderne) :is(.rpg-card--img, .rpg-hand__card--img, .rpg-mulligan__card, .rpg-hover-card-preview__face) > :is(.rpg-card__img, .rpg-hand__img, .rpg-mulligan__img):has(~ .rpg-face-moderne) {
   border: 0;
 }
-/* Le sommeil d'une nouvelle venue flotte à gauche des effets, sous le coût. */
-:is(body, #carte-moderne) .rpg-card--img:has(> .rpg-face-moderne) > .rpg-card__zzz { top: 29cqw; right: auto; left: 5cqw; }
 /* L'ancien contour épais laisse la place au liseré. */
 :is(body, #carte-moderne) .rpg-card--img:has(> .rpg-face-moderne) > .rpg-contour-defenseur { display: none; }
 
@@ -183,7 +189,8 @@
 :is(body, #carte-moderne) :has(> .rpg-face-moderne) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats) .rpg-stat-value {
   color: inherit;
   font: 800 calc(var(--medaillon) * .62 / var(--zoom-texte, 1))/1 'Cinzel Sablier', Georgia, serif;
-  -webkit-text-stroke: calc(var(--medaillon) * .15) #1a0f08;
+  /* Un contour fin : lisible sur l'éclat sans alourdir le chiffre. */
+  -webkit-text-stroke: calc(var(--medaillon) * .07) #1a0f08;
   paint-order: stroke fill;
 }
 /* Sur la carte, « À distance » et « Attaque ciblée » sont écrits dans le texte.
@@ -246,10 +253,10 @@
   padding: 0;
   font-size: 19cqw;
 }
-:is(body, #carte-moderne) :has(> .rpg-face-moderne) > .rpg-card__effet-badge > svg { width: min(20cqw, 10px + 10cqw); height: min(21cqw, 11px + 10cqw); }
+:is(body, #carte-moderne) :has(> .rpg-face-moderne) > .rpg-card__effet-badge > svg { width: min(21cqw, 11px + 10cqw); height: min(21cqw, 11px + 10cqw); }
 /* L'aperçu remplit la hauteur du téléphone : un éclair plus petit y tient en entier. */
 :is(body, #carte-moderne) .rpg-hover-card-preview__face:has(> .rpg-face-moderne) > .rpg-card__effet-badge:not(#ecu) { width: 13cqw; height: 13cqw; font-size: 12cqw; transform: translate(-50%, 32%); }
-:is(body, #carte-moderne) .rpg-hover-card-preview__face:has(> .rpg-face-moderne) > .rpg-card__effet-badge:not(#ecu) > svg { width: 12cqw; height: 13cqw; }
+:is(body, #carte-moderne) .rpg-hover-card-preview__face:has(> .rpg-face-moderne) > .rpg-card__effet-badge:not(#ecu) > svg { width: 13cqw; height: 13cqw; }
 
 /* Aucune pierre d'effet sur une carte : elles couvraient la défense. Les effets
    se lisent dans le texte, et sur la table dans l'aperçu. */
@@ -269,7 +276,7 @@
 @container (max-width: 76px) {
   .rpg-face-moderne[data-face='complete'] { background-image: var(--cadre-table); }
   .rpg-face-moderne[data-face='complete'] > span { display: none; }
-  :is(body, #carte-moderne) :has(> .rpg-face-moderne[data-face='complete']) > img:not(#carte-moderne) { padding: 0; object-position: 50% 30%; }
+  :is(body, #carte-moderne) :has(> .rpg-face-moderne[data-face='complete']) > img:not(#carte-moderne) { padding: 4.6cqw 4.6cqw 3cqw; object-position: 50% 0; }
   :is(body, #carte-moderne) .rpg-face-moderne[data-face='complete'] ~ .rpg-card__effet-badge { display: none; }
 }
 @container (max-width: 50px) {

@@ -41,7 +41,6 @@ import '../news-view-toggle.css';
 import '../news-carousel.css';
 import '../news-article.css';
 import { Link } from 'react-router-dom';
-import { baseUrl as base } from '../data';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useLocalizedListings } from '../news/localized/useLocalizedArticle.js';
 import { Arrow } from '../components/ReleasesCalendar';
@@ -50,6 +49,7 @@ import { getArticleViews, normalizeArticleId, formatViews } from '../lib/article
 import { getArticleSentiment, sentimentMeta } from '../lib/articleSentiment';
 import { trailerFlagLabel, trailerFlagTitle } from '../articleTrailers';
 import NewsFeaturedStory from '../components/NewsFeaturedStory';
+import CoverImage from '../components/CoverImage';
 import { dailyNewsListing as cultureTechNews20261029 } from '../news/daily/2026-10-29-cinema-tech';
 import { dailyNewsListing } from '../news/daily/2026-10-18';
 import { dailyNewsListing as dailyNewsListing20261011 } from '../news/daily/2026-10-11';
@@ -57,12 +57,6 @@ import { dailyNewsListing as dailyNewsListing20261014 } from '../news/daily/2026
 import { dailyNewsListing as dailyNewsListing20261015 } from '../news/daily/2026-10-15';
 import { dailyNewsListing as dailyNewsListing20261016 } from '../news/daily/2026-10-16';
 import { dailyNewsListing as dailyNewsListing20261017 } from '../news/daily/2026-10-17';
-
-// Les URLs absolues (visuels officiels) passent telles quelles, les fichiers
-// locaux du site prennent le préfixe du baseUrl ; une carte éditoriale SVG de
-// repli (`fallbackImage`) prend le relais si l'image distante ne répond plus —
-// même mécanique que les pages gaming et cinéma.
-const imageUrl = (image) => (/^https?:\/\//i.test(image) ? image : `${base}${image}`);
 
 // Page des actus TECH — troisième zone du hub `/news`, au même gabarit que les
 // pages gaming et cinéma : une mise en avant vidéo + texte, puis la grille des
@@ -195,8 +189,8 @@ export default function TechNews() {
     // Hauts-de-France, les livraisons trimestrielles de Tesla et la technique
     // HashHiding des pirates nord-coréens. Les plus récentes ouvrent la page.
     { to: '/news/tech/cyberattaque-hauts-de-france-rib', image: 'https://www.01net.com/app/uploads/2025/06/fuite-donnees-france.jpg', fallbackImage: 'cyberattaque-hauts-de-france-news.svg', alt: 'Illustration d’une fuite de données publiée par 01net (Unsplash)', badge: 'CYBERSÉCURITÉ · FRANCE', kicker: '03.10.2026 · 01NET', title: 'CYBERATTAQUE EN HAUTS-DE-FRANCE.', excerpt: 'La Région a confirmé samedi 3 octobre un accès non autorisé à des données personnelles via deux prestataires, Atexo et Docaposte. Un pirate revendique les informations de plus de 700 000 personnes, dont des RIB. Une plainte a été déposée et les usagers commencent à être informés.', read: copy.read, sentiment: 'negative' },
-    { to: '/news/tech/coree-du-nord-ethereum-hashhiding', image: 'https://www.01net.com/app/uploads/2024/01/ethereum.jpg', fallbackImage: 'coree-du-nord-ethereum-news.svg', alt: 'Illustration Ethereum publiée par 01net (Unsplash)', badge: 'CYBERSÉCURITÉ · BLOCKCHAIN', kicker: '04.10.2026 · 01NET', title: 'HASHHIDING DÉTOURNE ETH.', excerpt: 'Des chercheurs ont identifié HashHiding : la campagne XCTDH cache l’adresse de ses serveurs de commande dans des transferts Ethereum, vers des adresses dont personne ne détient la clé. Plus de 2 600 transferts ont été recensés en trois mois, et bloquer un serveur ne suffit plus.', read: copy.read, sentiment: 'negative' },
-    { to: '/news/tech/tesla-t3-2026-livraisons-byd', image: 'https://img.frandroid.com/images.frandroid.com/wp-content/uploads/2026/04/tesla-gigafactory-berlin-usine-00017.jpg?resize=1200,675&key=c61b8cfd', fallbackImage: 'tesla-livraisons-t3-news.svg', alt: 'Gigafactory Tesla de Berlin — photo officielle Tesla', badge: 'TESLA · INDUSTRIE', kicker: '04.10.2026 · FRANDROID', title: 'TESLA REDRESSE, BYD S’ENVOLE.', excerpt: 'Tesla a livré 486 532 voitures au troisième trimestre 2026, environ 5 % de mieux que les prévisions, essentiellement en piochant dans ses stocks. BYD en a vendu 762 478 et porte son avance à près de 276 000 unités, tirée par un export en hausse de 154 % en septembre.', read: copy.read, sentiment: 'mixed' },
+    { to: '/news/tech/coree-du-nord-ethereum-hashhiding', image: 'https://www.01net.com/app/uploads/2024/01/ethereum.jpg', fallbackImage: 'screenshots/hashhiding-ethereum/01.jpg', alt: 'Illustration Ethereum publiée par 01net (Unsplash)', badge: 'CYBERSÉCURITÉ · BLOCKCHAIN', kicker: '04.10.2026 · 01NET', title: 'HASHHIDING DÉTOURNE ETH.', excerpt: 'Des chercheurs ont identifié HashHiding : la campagne XCTDH cache l’adresse de ses serveurs de commande dans des transferts Ethereum, vers des adresses dont personne ne détient la clé. Plus de 2 600 transferts ont été recensés en trois mois, et bloquer un serveur ne suffit plus.', read: copy.read, sentiment: 'negative' },
+    { to: '/news/tech/tesla-t3-2026-livraisons-byd', image: 'https://img.frandroid.com/images.frandroid.com/wp-content/uploads/2026/04/tesla-gigafactory-berlin-usine-00017.jpg?resize=1200,675&key=c61b8cfd', fallbackImage: 'screenshots/tesla-byd-livraisons/01.jpg', alt: 'Gigafactory Tesla de Berlin — photo officielle Tesla', badge: 'TESLA · INDUSTRIE', kicker: '04.10.2026 · FRANDROID', title: 'TESLA REDRESSE, BYD S’ENVOLE.', excerpt: 'Tesla a livré 486 532 voitures au troisième trimestre 2026, environ 5 % de mieux que les prévisions, essentiellement en piochant dans ses stocks. BYD en a vendu 762 478 et porte son avance à près de 276 000 unités, tirée par un export en hausse de 154 % en septembre.', read: copy.read, sentiment: 'mixed' },
     { to: '/news/tech/starship-vol-14-orbite-atteinte', image: 'https://sxcontent9668.azureedge.us/cms-assets/assets/Flight_14_Website_Desktop_4_734a6bbf25.jpg', fallbackImage: 'starship-vol-14-orbite-news.svg', alt: 'Starship — visuel officiel du quatorzième vol d’essai sur la page de lancement de SpaceX', badge: 'SPACEX · ESPACE', kicker: '29.09.2026 · SPACEX', title: 'STARSHIP EST ENFIN EN ORBITE.', excerpt: 'Première mise en orbite de l’histoire de la fusée lundi, avec 26 satellites Starlink V3 déployés — une première. Une panne de moteur en montée a ramené le vaisseau après 3 h 09, et il a explosé en basculant après son amerrissage.', read: copy.read, sentiment: 'positive' },
     { to: '/news/tech/nvidia-open-agent-safety-platform', image: 'https://iprsoftwaremedia.com/219/files/202609/c68dda94943a6e093074e9e88fd5ddef/6aba9c533d6332d60a0bb99a_nvidia-open-agent-safety-platform/nvidia-open-agent-safety-platform_mid.png?v=f9cea0c6-00ad-4b7f-b0a0-6bc06b39af63', fallbackImage: 'nvidia-agent-safety-news.svg', alt: 'Visuel officiel du communiqué NVIDIA Open Agent Safety Platform', badge: 'NVIDIA · SÉCURITÉ IA', kicker: '29.09.2026 · NVIDIA', title: 'NVIDIA MET LES AGENTS EN CAGE.', excerpt: 'OpenShell, un bac à sable open source, et Sentry, une surveillance dans le silicium des DPU BlueField-4 : la nouvelle plateforme de NVIDIA contient les agents autonomes qui sortent de leur cadre. Plus de 100 partenaires, OpenAI absent.', read: copy.read, sentiment: 'mixed' },
     { to: '/news/tech/midi-ia-maison-blanche', image: 'https://img.semafor.com/4edcc71f032e922ad0fa3f238b2206d9949f984f-2048x1294.jpg?w=740&q=75&auto=format&h=467', fallbackImage: 'ia-maison-blanche-news.svg', alt: 'Sam Altman (OpenAI) et Mark Zuckerberg (Meta) à un dîner d’État à la Maison-Blanche — photo de presse Evelyn Hockstein / Reuters', badge: 'MAISON-BLANCHE · IA', kicker: '29.09.2026 · REUTERS', title: 'TRUMP REÇOIT LES 6 BOSS DE L’IA.', excerpt: 'Zuckerberg, Amodei, Brockman, Pichai, Karp et Huang déjeunent à la Maison-Blanche pour arbitrer la régulation de l’IA. Le même jour, Hinton, Bengio et des chercheurs des grands laboratoires alertent sur une « explosion d’intelligence ».', read: copy.read, sentiment: 'mixed' },
@@ -247,17 +241,7 @@ export default function TechNews() {
   };
 
   const renderStoryImage = (story, loading = 'lazy') => (
-    <img
-      src={imageUrl(story.image)}
-      alt={story.alt}
-      loading={loading}
-      onError={(event) => {
-        if (story.fallbackImage && event.currentTarget.dataset.fallback !== 'true') {
-          event.currentTarget.dataset.fallback = 'true';
-          event.currentTarget.src = imageUrl(story.fallbackImage);
-        }
-      }}
-    />
+    <CoverImage image={story.image} fallbackImage={story.fallbackImage} alt={story.alt} loading={loading} />
   );
 
   return (

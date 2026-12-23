@@ -1158,6 +1158,7 @@ export const frenchSiteDictionary = {
     "video": "VIDÉO",
     "official": "OFFICIELLE",
     "officialVideo": "Vidéo officielle",
+    "videoLabel": "Vidéo",
     "watchOnYouTube": "Voir sur YouTube",
     "alsoRead": "À LIRE AUSSI",
     "alsoReadTitle": "LES ACTUS À LA UNE",

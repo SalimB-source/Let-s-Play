@@ -1,0 +1,6 @@
+/* Illustrations maison (SVG 16:9 avec du texte) : affichées en entier, sinon
+   le recadrage coupe le début des mots. */
+img.cover-illustration{object-fit:contain!important}
+/* Petites miniatures YouTube : le cadre utile occupe 75 % de la hauteur, on
+   agrandit d'autant pour sortir les bandes noires du cadre. */
+img.cover-black-bars{position:relative;top:-17%;height:134%!important}

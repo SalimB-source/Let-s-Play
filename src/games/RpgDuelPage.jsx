@@ -66,8 +66,10 @@ import { texteActivation } from './rpgActivationTexte.js';
 import { RpgAmbiancePlateau, RpgDangerVie } from './RpgAmbiancePlateau.jsx';
 import { rpgVieCritique, rpgElementParticule } from './rpgAmbianceVisuelle.js';
 import { rpgLumiereElementaire, rpgSurvolRelief, rpgEffacerRelief } from './rpgReliefVisuel.js';
-import RpgCadreCarte, { RpgBadgeActivation } from './RpgCadreCarte.jsx';
+import RpgCadreCarte, { RpgBadgeActivation, RpgBadgeEffetPassif } from './RpgCadreCarte.jsx';
 import RpgEclairActivation from './RpgEclairActivation.jsx';
+import RpgSpiraleSommeil from './RpgSpiraleSommeil.jsx';
+import { rpgEffetPassifMontre } from './rpgEffetPassif.js';
 import RpgChoixCoutInvocation from './RpgChoixCoutInvocation.jsx';
 import { MOBA_EMBUSCADES_IMPRIMEES } from './rpgMobaEmbuscadesImprimees.js';
 import ReserveAscension, { ZoneReserveAscension, useReserveAscension } from './RpgReserveAscension.jsx';
@@ -3348,6 +3350,7 @@ export function TableCard({
     : null;
   const afficherBadgeActivationArme = Boolean(activationArme && activationArme.niveauMinimum <= (armeCarte.niveauEvolution ?? 1));
   const afficherBadgeActivationCreature = Boolean(activation && activation.niveauMinimum <= (carte.niveauEvolution ?? 1));
+  const afficherBadgeCreature = afficherBadgeActivationCreature || Boolean(rpgEffetPassifMontre(carte, entite));
   // Les commandes sortent de la carte et de ses conteneurs rognés.
   const boutonEffetVisible = Boolean(!entite.attaquee && !entite.defensePreparee && !ascensionSelection && cote === 'joueur' && effetMenuOuvert
     && ((activation && onActiver && activationDispo) || actionsArme.length > 0 || onEnvoyerCimetiere || onDefendre));
@@ -3637,11 +3640,8 @@ export function TableCard({
           src={artTable} alt="" aria-hidden="true" />
         <RpgCadreCarte carte={carte} entite={entite} afficherActivation={false} table />
       </>}
-      {malInvocation && (
-        <span className="rpg-card__zzz" aria-hidden="true">
-          <span>z</span><span>Z</span><span>Z</span><span>Z</span>
-        </span>
-      )}
+      {/* La spirale violette d’une créature étourdie passe devant celle-ci. */}
+      {malInvocation && !estEtourdie(entite) && <RpgSpiraleSommeil />}
       {moba && <span className="moba__sr-only">{nom}</span>}
       {ascensionSelection?.eligible && <span className="rpg-ascension-material-mark" aria-hidden="true">
         <b>{ascensionSelection.numero || '+'}</b><span>Coût <strong>{ascensionSelection.cout}</strong></span>
@@ -3726,8 +3726,14 @@ export function TableCard({
       {activation && !estSite && (
         <RpgBadgeActivation carte={carte} entite={entite} rechargeToursRestants={activationRechargeToursRestants} className={afficherBadgeActivationArme ? 'rpg-card__effet-badge--duo-principal' : ''} decoratif indisponible={activationEnAttente || activationEpuisee} />
       )}
+      {cartesArmes.map((arme, index) => (
+        <span className="rpg-card__arme-medaillon" style={{ '--rpg-arme-index': index }} key={`${arme.id}-${index}`} aria-hidden="true">
+          <img src={cardArt(arme)} alt="" draggable="false" />
+        </span>
+      ))}
+      {!estSite && <RpgBadgeEffetPassif carte={carte} entite={entite} className={afficherBadgeActivationArme ? 'rpg-card__effet-badge--duo-principal' : ''} />}
       {afficherBadgeActivationArme && !estSite && (
-        <RpgBadgeActivation carte={armeCarte} rechargeToursRestants={activationArmeRechargeToursRestants} className={afficherBadgeActivationCreature ? 'rpg-card__effet-badge--arme-duo' : 'rpg-card__effet-badge--arme-seule'} decoratif indisponible={activationArmeEpuisee} />
+        <RpgBadgeActivation carte={armeCarte} rechargeToursRestants={activationArmeRechargeToursRestants} className={afficherBadgeCreature ? 'rpg-card__effet-badge--arme-duo' : 'rpg-card__effet-badge--arme-seule'} decoratif indisponible={activationArmeEpuisee} />
       )}
         {!estSite && (
           <footer className="rpg-card__foot" aria-label={`Attaque ${entite.atk}, défense ${entite.pv}${armure ? `, dont ${armure.restant} d’armure` : ''}${annonceVariationsStats}${entite.empecheAttaqueToursRestants > 0 ? ', ne peut pas attaquer jusqu’à la fin de son prochain tour' : ''}${entite.empecheBlocageToursRestants > 0 ? ', ne peut pas bloquer jusqu’à la fin de son prochain tour' : ''}${entite.poison?.toursRestants > 0 ? `, empoisonnée : perd 1 PV au début de ${entite.poison.toursRestants === 1 ? 'son prochain tour' : `ses ${entite.poison.toursRestants} prochains tours`}` : ''}${entite.brulure ? ', brûlée : perd 1 PV au début de chacun de ses tours et ne peut plus être soignée' : ''}${entite.silence ? ', réduite au Silence jusqu’à son départ : capacités et bonus des sorts/effets neutralisés, équipement actif' : ''}${blessee ? ', blessée' : ''}`}>
@@ -3798,12 +3804,10 @@ export function TableCard({
         const arme = cardById(id);
         if (!arme) return null;
         const sable = index === 0 ? (entite.arme?.compteurs ?? 0) : 0;
-        return <button type="button" className="rpg-card__arme-derriere" key={`${arme.id}-${index}`}
+        return <button type="button" className="rpg-card__arme-bouton" key={`${arme.id}-${index}`}
           style={{ '--rpg-arme-index': index }} data-card-id={arme.id} data-arme-equipee={arme.id}
           aria-label={`Voir l’arme ${arme.name}${sable > 0 ? `, ${sable} compteur${sable > 1 ? 's' : ''} de sable` : ''}`}
           title={`Voir ${arme.name}`} onClick={(event) => { event.stopPropagation(); onInspectWeapon?.(arme, event); }}>
-          <img src={cardArt(arme)} alt="" draggable="false" />
-          <span className="rpg-card__arme-titre">{arme.name}</span>
           {sable > 0 && <span className="rpg-card__arme-compteurs" aria-hidden="true">
             {sable > 0 && <CompteurCarte type="sable" valeur={sable} />}
           </span>}
@@ -7785,13 +7789,12 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     const timer = window.setTimeout(() => setRecompenseTutoriel(null), 4200);
     return () => window.clearTimeout(timer);
   }, [recompenseTutoriel?.token]);
-  // Un palier sonne : la fanfare de victoire le dit à l'oreille. La cérémonie du
-  // paquet a ses propres sons (sceau, retournements) — l'annonce seule, elle,
-  // n'a que celui-là.
+  // Un palier sonne : le son de montée de niveau fourni par le joueur le dit à
+  // l'oreille, avec ou sans cérémonie du paquet (qui garde ensuite ses propres
+  // sons : sceau, retournements).
   useEffect(() => {
     if (!monteeNiveau) return;
-    if (monteeNiveau.ouverture) return;
-    jouerSfx('victoire');
+    jouerSfx('montee_niveau_joueur');
   }, [monteeNiveau?.token]);
   // L'annonce sans paquet s'efface seule (comme le toast d'une leçon) ; la
   // cérémonie, elle, attend le geste du joueur — on ne lui vole pas ses cartes.
@@ -8088,8 +8091,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   };
 
   // Le bond part vers la cible réelle : une créature (frappe ciblée ou
-  // bloquée) ou les points de vie du sorcier adverse en attaque directe. La course est
-  // bornée (52 à 130 px) pour que la carte « touche » sans traverser la table.
+  // bloquée) ou les points de vie du sorcier adverse en attaque directe. La course
+  // reste un geste à peine visible : 8 à 12 px, seule la direction change.
   const releverVecteursBond = (cote, attaquantsIds, ciblesParId, instantane) => {
     const table = tableRef.current;
     if (!table) return;
@@ -8112,7 +8115,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       const dy = arrivee.y - depart.y;
       const distance = Math.hypot(dx, dy);
       if (distance < 1) continue;
-      const course = Math.min(130, Math.max(52, distance * 0.4));
+      const course = Math.min(12, Math.max(8, distance * 0.04));
       vecteurs[attaquantId] = {
         bondX: Math.round(dx / distance * course),
         bondY: Math.round(dy / distance * course),
@@ -8389,6 +8392,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // Fin de tour suspendue à la défausse de fin de tour (main > 5, mode essai) :
   // le tour ne se ferme qu'une fois les cartes choisies défaussées.
   const finTourApresDefausseRef = useRef(false);
+  // Durée des montées de niveau lancées au changement de tour (ms) : le tour
+  // de l'adversaire ne commence qu'après elles.
+  const dureeEvolutionsRef = useRef(0);
   // La carte annoncée par l'adversaire ne s'ouvre plus en grand : « Voir
   // l'aperçu » la montre à la demande. Les leçons gardent la fiche ouverte,
   // leurs consignes la désignent.
@@ -11538,7 +11544,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       const niveauEvolutionApres = Number(apres.niveauEvolution) || 1;
       // Une évolution est un vrai passage de niveau, jusqu'au niveau 3 inclus.
       // Une fois celui-ci atteint, les tours suivants ne rejouent plus la scène.
-      if (autoriserEvolution && duel.tour === 'joueur' && entite.camp === 'joueur'
+      // Les créatures du camp qui commence son tour évoluent : les vôtres au
+      // début de votre tour, celles de l'adversaire au début du sien.
+      if (autoriserEvolution && duel.tour === entite.camp
         && rpgTransitionEvolutionAnimee(niveauEvolutionAvant, niveauEvolutionApres)) {
         evoluees.push({
           entityId: entite.entityId,
@@ -11617,8 +11625,12 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       );
       const duree = dureeAnimation(2000);
       const intervalle = duree + 180;
+      // Le tour de l'adversaire attend la fin des montées de niveau.
+      dureeEvolutionsRef.current = ordreEvolution.length ? ordreEvolution.length * intervalle : 0;
       ordreEvolution.forEach((evolution, index) => {
         programmerNettoyageVisuel(() => {
+          // Le son fourni par le joueur, pour chaque créature qui évolue, des deux camps.
+          jouerSfx('montee_niveau_creature');
           animerEntites(
             [evolution.entityId],
             'evolution',
@@ -11629,6 +11641,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           );
         }, index * intervalle);
       });
+    } else if (evoluees.length) {
+      // Sans animation, la montée de niveau s'entend quand même.
+      jouerSfx('montee_niveau_creature');
     }
   };
 
@@ -14150,7 +14165,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           if (duel.tour === 'sorcier' && !rpgVainqueur(duel)) finirTourSorcier();
         }
       };
-      later(commencerSorcier, Math.max(700, delaiReflexionSorcier()));
+      const attenteEvolutions = dureeEvolutionsRef.current;
+      dureeEvolutionsRef.current = 0;
+      later(commencerSorcier, Math.max(700, delaiReflexionSorcier(), attenteEvolutions));
     };
 
     // L'adversaire des leçons ne joue que les actions scénarisées : les

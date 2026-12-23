@@ -109,6 +109,25 @@
 .moba .moba__real-slot:has(.rpg-card-avec-arme) { z-index: 3; }
 .moba .moba__real-slot .rpg-card.moba__slot { display: flex; width: 100%; max-width: 100%; aspect-ratio: 4 / 5; border-radius: var(--rpg-card-radius, 6px); overflow: visible; overflow: clip; overflow-clip-margin: 64px; }
 .moba .moba__real-slot .rpg-card.moba__slot:disabled { filter: none; opacity: 1; }
+/* Le bouton de case du MOBA reste grisé après une attaque, une capacité ou
+   une défense préparée, même lorsqu'il est désactivé. Le sélecteur couvre les
+   rendus partagé (`.moba__real-slot`) et autonomes (`.moba__plain-slot`). */
+.moba :is(.moba__real-slot, .moba__ghost-slot, .moba__plain-slot) .moba__slot:is(.is-attacked, .is-action-effectuee):disabled,
+.moba :is(.moba__real-slot, .moba__ghost-slot, .moba__plain-slot) .moba__slot:is(.is-attacked, .is-action-effectuee) {
+  filter: grayscale(1) brightness(.72);
+}
+/* Une case désactivée ne reçoit pas directement le pointeur ; le wrapper
+   reste survolable et révèle les couleurs de sa créature sans agir sur elle. */
+.moba :is(.moba__real-slot, .moba__ghost-slot, .moba__plain-slot):is(:focus-visible, :focus-within)
+  .moba__slot:is(.is-attacked, .is-action-effectuee) {
+  filter: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .moba :is(.moba__real-slot, .moba__ghost-slot, .moba__plain-slot):hover
+    .moba__slot:is(.is-attacked, .is-action-effectuee) {
+    filter: none;
+  }
+}
 .moba .moba__real-slot .rpg-card.moba__slot.is-attacking { outline: 2px solid #f39a62; outline-offset: 2px; }
 .moba .moba__real-slot .rpg-card.moba__slot.is-blocking, .moba .moba__real-slot .rpg-card.moba__slot.is-target { outline: 2px solid #9edcf3; outline-offset: 2px; }
 .moba .moba__hand-cards { align-items: flex-start; padding-top: 14px; }
@@ -923,12 +942,12 @@
 .moba__lane.is-sealed .moba__lane-state { display: none; }
 .moba__lane.is-sealed .moba__health,
 .moba__lane.is-sealed .moba__slot,
-.moba__lane.is-sealed .rpg-card__arme-derriere { visibility: hidden; }
+.moba__lane.is-sealed .rpg-card__arme-bouton { visibility: hidden; }
 .moba .moba__lane.is-center-conquered { background: none; }
 .moba .moba__lane.is-conquered .moba__side.is-joined-center { z-index: 3; }
 .moba__side.is-lost-center .moba__health,
 .moba__side.is-lost-center .moba__slot,
-.moba__side.is-lost-center .rpg-card__arme-derriere { visibility: hidden; }
+.moba__side.is-lost-center .rpg-card__arme-bouton { visibility: hidden; }
 
 /* La fiche classique anime le lancement au centre. Ce rappel compact reste
    visible jusqu'au passage ou au contre, y compris sur les écrans tactiles où
@@ -1031,7 +1050,7 @@ button.moba__pending-art:focus-visible { outline: 2px solid #ffe3a4; outline-off
    the engine has already placed the new creature in its vacated slot. The
    shared duel seal is anchored to the slot rather than to screen coordinates. */
 .moba .moba__slot.is-invoking,
-.moba .rpg-card-avec-arme:has(.moba__slot.is-invoking) .rpg-card__arme-derriere { visibility: hidden; }
+.moba .rpg-card-avec-arme:has(.moba__slot.is-invoking) .rpg-card__arme-bouton { visibility: hidden; }
 .moba .moba__sacrifice-zone { position: absolute; inset: 0 0 24px; z-index: 60; pointer-events: none; overflow: visible; }
 .moba .moba__plain-slot .moba__sacrifice-zone,
 .moba .moba__ghost-slot .moba__sacrifice-zone { inset: 0; }
@@ -1996,13 +2015,6 @@ button.moba__pending-art:focus-visible { outline: 2px solid #ffe3a4; outline-off
 /* La fiche et l'annonce sont hors de cette surface : seul le plateau est
    flouté, jamais la carte agrandie ni les commandes de réponse. */
 .moba__surface[data-apercu-carte] { filter: blur(5px); }
-
-/* Agrandit uniquement l’éclair des créatures en jeu, sans toucher à la
-   spirale ni au mulligan. */
-.moba :is(.moba__plain-slot, .moba__ghost-slot) > .moba__slot > .rpg-card__effet-badge:not(.rpg-card__effet-badge--reponse) > .rpg-eclair-activation {
-  width: 1.15em;
-  height: 1.3em;
-}
 
 /* Même taille de spirale sur les faces autonomes de Conquête, mobile seulement. */
 @media (hover: none) and (pointer: coarse) {

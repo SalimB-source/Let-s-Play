@@ -1,6 +1,7 @@
 import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { baseUrl as base } from '../data';
+import CoverImage from '../components/CoverImage';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useLocalizedListings } from '../news/localized/useLocalizedArticle.js';
 import PartnersSection from '../components/PartnersSection';
@@ -392,7 +393,7 @@ export default function Home() {
               showControls={false}
               coverYoutubeOverlayOnPause
               resumeLabel={newsHead.resumeVideo}
-            /> : <img src={newsImageUrl(featuredNews.poster)} alt={featuredNews.alt} onError={(event) => { if (featuredNews.fallbackImage && event.currentTarget.dataset.thumbFallback !== 'true') { event.currentTarget.dataset.thumbFallback = 'true'; event.currentTarget.src = newsImageUrl(featuredNews.fallbackImage); } }} />}
+            /> : <CoverImage image={featuredNews.poster} fallbackImage={featuredNews.fallbackImage} alt={featuredNews.alt} />}
             <span className="news-feature-badge">{featuredNews.badge}</span>
           </div>
           <Link

@@ -1,0 +1,10 @@
+/* Le crâne et la flèche suivent le relief de l'éclair, sans disque derrière. */
+.rpg-icone-effet-passif {
+  display: block;
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+  overflow: visible;
+  filter: drop-shadow(0 1px 1px rgba(10, 6, 2, .95));
+  pointer-events: none;
+}

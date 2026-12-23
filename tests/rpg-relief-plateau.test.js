@@ -61,7 +61,7 @@ test('les sélecteurs visent les vraies cartes, piles et armes, pas leurs cases 
     assert.equal(cibles.length, 3, 'carte simple, wrapper d’arme et pile, sans doubler le wrapper interne');
     assert.equal(cibles.filter(el => el.classList.contains('rpg-card-prison')).length, 1);
     assert.equal(cibles.filter(el => el.classList.contains('rpg-card-stack')).length, 1);
-    assert.equal(cibles.flatMap(el => [...el.querySelectorAll('.rpg-card__arme-derriere')]).length, 2);
+    assert.equal(cibles.flatMap(el => [...el.querySelectorAll('.rpg-card__arme-bouton')]).length, 2);
     assert.equal(doc.querySelector('.rpg-creature-slot').matches(rotation.selector), false);
     const envol = doc.querySelector('.rpg-card.is-envol');
     assert.equal(envol.matches(ruleWith('transform', 'rotateX(6deg)').selector), false, 'entrée animée préservée');

@@ -16,6 +16,12 @@ test('chaque cadrage vise une illustration livrée, une seule fois, sans découv
   assert.deepEqual(absentes, []);
   // La fenêtre montre 52 % de la peinture : plus bas que 48, elle en sortirait.
   for (const [, valeur] of css.matchAll(/--cadrage: (\d+);/g)) assert.ok(Number(valeur) <= 48);
+  // Au-delà de 2, la peinture descendrait sous le bord du cadre.
+  for (const [, valeur] of css.matchAll(/--cadrage: -(\d+);/g)) assert.ok(Number(valeur) <= 2);
+});
+
+test('sur la table, la peinture tient dans la fenêtre du cadre, tête comprise', () => {
+  assert.match(lire('src/games/rpg-carte-moderne.css'), /data-cadre='table'\]\) > img:not\(#carte-moderne\) \{\s*box-sizing: border-box;\s*padding: 4\.6cqw 4\.6cqw 3cqw;\s*object-fit: cover;\s*object-position: 50% 0;/);
 });
 
 test('la face écrite applique le cadrage de son illustration', () => {
