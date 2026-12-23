@@ -5,7 +5,7 @@ export const translations = {
   en: {
     article: {
       label: 'LATEST NEWS', date: '', eyebrowAuto: 'TODAY’S STORY · LET’S PLAY', eyebrowRewritten: 'REWRITTEN FOR LET’S PLAY',
-      views: '{n} views', readTime: '4 MIN READ', video: 'VIDEO', official: 'OFFICIAL', officialVideo: 'Official video', watchOnYouTube: 'Watch on YouTube',
+      views: '{n} views', readTime: '4 MIN READ', video: 'VIDEO', official: 'OFFICIAL', officialVideo: 'Official video', videoLabel: 'Video', watchOnYouTube: 'Watch on YouTube',
       alsoRead: 'READ NEXT', alsoReadTitle: 'LATEST STORIES', alsoReadText: 'Catch up on the latest announcements and analysis from the newsroom.',
       backToNews: 'BACK TO NEWS', readStory: 'Read the story', ctaEyebrow: 'MORE ON LET’S PLAY', ctaTitleA: 'STAY IN', ctaTitleB: 'THE GAME.', ctaButton: 'VIEW THE NEWS', sourceOfficial: 'Visit the official source',
       sentiment: { positive: 'Positive news', negative: 'Negative news', mixed: 'Mixed news' },
@@ -951,7 +951,7 @@ export const translations = {
     },
     article: {
       label: 'ACTUS À LA UNE', date: '', eyebrowAuto: 'ACTU DU JOUR · LET’S PLAY', eyebrowRewritten: 'RÉÉCRIT POUR LET’S PLAY',
-      views: '{n} vues', readTime: '4 MIN DE LECTURE', video: 'VIDÉO', official: 'OFFICIELLE', officialVideo: 'Vidéo officielle', watchOnYouTube: 'Voir sur YouTube',
+      views: '{n} vues', readTime: '4 MIN DE LECTURE', video: 'VIDÉO', official: 'OFFICIELLE', officialVideo: 'Vidéo officielle', videoLabel: 'Vidéo', watchOnYouTube: 'Voir sur YouTube',
       alsoRead: 'À LIRE AUSSI', alsoReadTitle: 'LES ACTUS À LA UNE', alsoReadText: 'Retrouve les dernières annonces et analyses de la rédaction.',
       backToNews: 'RETOUR AUX ACTUS', readStory: 'Lire l’article', ctaEyebrow: 'LA SUITE SUR LET’S PLAY', ctaTitleA: 'RESTE DANS', ctaTitleB: 'LE GAME.', ctaButton: 'VOIR LES ACTUS',
       sourceOfficial: 'Consulter la source officielle', sentiment: { positive: 'Actu positive', negative: 'Actu négative', mixed: 'Actu mitigée' },
@@ -988,7 +988,7 @@ export const translations = {
   ar: {
     article: {
       label: 'آخر الأخبار', date: '', eyebrowAuto: 'خبر اليوم · ليتس بلاي', eyebrowRewritten: 'أُعيدت كتابته لليتس بلاي',
-      views: '{n} مشاهدة', readTime: 'قراءة 4 دقائق', video: 'فيديو', official: 'رسمي', officialVideo: 'فيديو رسمي', watchOnYouTube: 'شاهده على يوتيوب',
+      views: '{n} مشاهدة', readTime: 'قراءة 4 دقائق', video: 'فيديو', official: 'رسمي', officialVideo: 'فيديو رسمي', videoLabel: 'فيديو', watchOnYouTube: 'شاهده على يوتيوب',
       alsoRead: 'اقرأ أيضاً', readStory: 'اقرأ المقال', alsoReadTitle: 'أحدث الأخبار', alsoReadText: 'تابع آخر الإعلانات والتحليلات من غرفة التحرير.',
       backToNews: 'العودة إلى الأخبار', ctaEyebrow: 'المزيد على ليتس بلاي', ctaTitleA: 'ابقَ في', ctaTitleB: 'اللعبة.', ctaButton: 'شاهد الأخبار', sourceOfficial: 'زيارة المصدر الرسمي',
       sentiment: { positive: 'خبر إيجابي', negative: 'خبر سلبي', mixed: 'خبر متباين' },

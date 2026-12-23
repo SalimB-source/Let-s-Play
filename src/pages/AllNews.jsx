@@ -60,6 +60,7 @@ import { dailyNewsListing as dailyNewsListing20261016 } from '../news/daily/2026
 import { dailyNewsListing as dailyNewsListing20261017 } from '../news/daily/2026-10-17';
 import { Arrow } from '../components/Arrow';
 import NewsCard from '../components/NewsCard';
+import { archiveFallbackImages } from '../lib/archiveFallbackImages';
 
 // Catalogues existants de la rédaction, sans doublons de routes.
 export const allNewsArticles = [...new Map(
@@ -88,6 +89,7 @@ export default function AllNews() {
   const listing = useMemo(() => allNewsArticles.map((article) => ({
     to: article.route,
     image: article.image,
+    fallbackImage: archiveFallbackImages[article.route],
     alt: article.title,
     title: article.title,
     excerpt: article.description,
