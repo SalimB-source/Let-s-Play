@@ -7785,13 +7785,12 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     const timer = window.setTimeout(() => setRecompenseTutoriel(null), 4200);
     return () => window.clearTimeout(timer);
   }, [recompenseTutoriel?.token]);
-  // Un palier sonne : la fanfare de victoire le dit à l'oreille. La cérémonie du
-  // paquet a ses propres sons (sceau, retournements) — l'annonce seule, elle,
-  // n'a que celui-là.
+  // Un palier sonne : le son de montée de niveau fourni par le joueur le dit à
+  // l'oreille, avec ou sans cérémonie du paquet (qui garde ensuite ses propres
+  // sons : sceau, retournements).
   useEffect(() => {
     if (!monteeNiveau) return;
-    if (monteeNiveau.ouverture) return;
-    jouerSfx('victoire');
+    jouerSfx('montee_niveau_joueur');
   }, [monteeNiveau?.token]);
   // L'annonce sans paquet s'efface seule (comme le toast d'une leçon) ; la
   // cérémonie, elle, attend le geste du joueur — on ne lui vole pas ses cartes.
@@ -8389,6 +8388,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // Fin de tour suspendue à la défausse de fin de tour (main > 5, mode essai) :
   // le tour ne se ferme qu'une fois les cartes choisies défaussées.
   const finTourApresDefausseRef = useRef(false);
+  // Durée des montées de niveau lancées au changement de tour (ms) : le tour
+  // de l'adversaire ne commence qu'après elles.
+  const dureeEvolutionsRef = useRef(0);
   // La carte annoncée par l'adversaire ne s'ouvre plus en grand : « Voir
   // l'aperçu » la montre à la demande. Les leçons gardent la fiche ouverte,
   // leurs consignes la désignent.
@@ -11538,7 +11540,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       const niveauEvolutionApres = Number(apres.niveauEvolution) || 1;
       // Une évolution est un vrai passage de niveau, jusqu'au niveau 3 inclus.
       // Une fois celui-ci atteint, les tours suivants ne rejouent plus la scène.
-      if (autoriserEvolution && duel.tour === 'joueur' && entite.camp === 'joueur'
+      // Les créatures du camp qui commence son tour évoluent : les vôtres au
+      // début de votre tour, celles de l'adversaire au début du sien.
+      if (autoriserEvolution && duel.tour === entite.camp
         && rpgTransitionEvolutionAnimee(niveauEvolutionAvant, niveauEvolutionApres)) {
         evoluees.push({
           entityId: entite.entityId,
@@ -11617,8 +11621,12 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       );
       const duree = dureeAnimation(2000);
       const intervalle = duree + 180;
+      // Le tour de l'adversaire attend la fin des montées de niveau.
+      dureeEvolutionsRef.current = ordreEvolution.length ? ordreEvolution.length * intervalle : 0;
       ordreEvolution.forEach((evolution, index) => {
         programmerNettoyageVisuel(() => {
+          // Le son fourni par le joueur, pour chaque créature qui évolue, des deux camps.
+          jouerSfx('montee_niveau_creature');
           animerEntites(
             [evolution.entityId],
             'evolution',
@@ -11629,6 +11637,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           );
         }, index * intervalle);
       });
+    } else if (evoluees.length) {
+      // Sans animation, la montée de niveau s'entend quand même.
+      jouerSfx('montee_niveau_creature');
     }
   };
 
@@ -14150,7 +14161,9 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
           if (duel.tour === 'sorcier' && !rpgVainqueur(duel)) finirTourSorcier();
         }
       };
-      later(commencerSorcier, Math.max(700, delaiReflexionSorcier()));
+      const attenteEvolutions = dureeEvolutionsRef.current;
+      dureeEvolutionsRef.current = 0;
+      later(commencerSorcier, Math.max(700, delaiReflexionSorcier(), attenteEvolutions));
     };
 
     // L'adversaire des leçons ne joue que les actions scénarisées : les

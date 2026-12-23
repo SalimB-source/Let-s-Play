@@ -85,7 +85,9 @@ test('chaque son tient le niveau commun de -20 LUFS', () => {
   // les MP3 fournis).
   // La nouvelle voix du Faiseur possède une crête élevée : on préserve le
   // MP3 fourni et on limite son gain pour éviter la saturation.
-  const autorises = new Set(['page_turn', 'faiseur de passage.mp3', 'Scourge of the Black Moon.mp3',
+  // Le son d'évolution fourni (level-up-creature.mp3) manque la cible de
+  // 0,15 dB : sa crête (-1,2 dBFS) borne le gain sous le plafond du lecteur.
+  const autorises = new Set(['page_turn', 'montee_niveau_creature', 'faiseur de passage.mp3', 'Scourge of the Black Moon.mp3',
     'Celle qui pèse.mp3', 'Maitre des Hieroglyphes.mp3']);
   for (const ecart of ecarts) assert.ok(autorises.has(ecart.nom), `écart inattendu : ${ecart.nom}`);
   const pire = Math.max(0, ...ecarts.map((e) => e.ecart));
