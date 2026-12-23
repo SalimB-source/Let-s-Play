@@ -308,7 +308,6 @@ import {
   niveauDeXp,
   progressionDeXp,
   pseudoLisible,
-  rangDeNiveau,
   xpLisible,
 } from './rpgProfil.js';
 import {
@@ -6001,112 +6000,16 @@ function GameModeMenu({ bloqueAccueil = false, screen, selectedDeckId, onSelectD
             onExit={() => onChangeScreen('jouer')}
           />
         ) : screen === 'progression' ? (
-          <main className="rpg-xp-screen" aria-label="Progression d’XP — Le Chemin" data-progression-xp>
-            <div className="rpg-xp-screen__scene">
-              <header className="rpg-xp-screen__maitrise" aria-label="Niveau actuel et jauge d’expérience">
-                {(() => {
-                  const { rang } = rangDeNiveau(barreOnglet.niveau);
-                  const rAnneau = 36;
-                  const circonference = 2 * Math.PI * rAnneau;
-                  const progressionAnneau = barreOnglet.maximal
-                    ? 0
-                    : circonference * (1 - Math.max(0, Math.min(100, barreOnglet.percent)) / 100);
-                  return (
-                    <>
-                      <div className="rpg-xp-screen__blason" aria-hidden="true">
-                        <svg className="rpg-xp-screen__blason-ailes" viewBox="0 0 132 104" fill="none">
-                          <path
-                            d="M28 74C13 64 7 47 12 28C15 18 22 10 31 6C24 17 22 30 25 43C18 35 16 25 19 16"
-                            stroke="rgba(232, 190, 108, 0.72)"
-                            strokeWidth="2.2"
-                            strokeLinecap="round"
-                          />
-                          <path
-                            d="M104 74C119 64 125 47 120 28C117 18 110 10 101 6C108 17 110 30 107 43C114 35 116 25 113 16"
-                            stroke="rgba(232, 190, 108, 0.72)"
-                            strokeWidth="2.2"
-                            strokeLinecap="round"
-                          />
-                          <circle cx="66" cy="48" r={rAnneau} stroke="rgba(255, 232, 184, 0.16)" strokeWidth="4" />
-                          <circle
-                            cx="66"
-                            cy="48"
-                            r={rAnneau}
-                            stroke="url(#rpg-xp-ring-grad)"
-                            strokeWidth="4"
-                            strokeLinecap="round"
-                            strokeDasharray={circonference}
-                            strokeDashoffset={progressionAnneau}
-                            transform="rotate(-90 66 48)"
-                          />
-                          <defs>
-                            <linearGradient id="rpg-xp-ring-grad" x1="30" y1="12" x2="102" y2="84" gradientUnits="userSpaceOnUse">
-                              <stop offset="0%" stopColor="#8ed4ff" />
-                              <stop offset="55%" stopColor="#f5c66b" />
-                              <stop offset="100%" stopColor="#f09336" />
-                            </linearGradient>
-                          </defs>
-                        </svg>
-                        <span className="rpg-xp-screen__blason-coeur">⏳</span>
-                        <span className="rpg-xp-screen__blason-niveau">{barreOnglet.niveau}</span>
-                      </div>
-
-                      <div className="rpg-xp-screen__corps">
-                        <div className="rpg-xp-screen__ligne-titre">
-                          <div className="rpg-xp-screen__titres">
-                            <span className="rpg-xp-screen__surtitre">Maîtrise du Sablier</span>
-                            <h2>{rang.nom}</h2>
-                          </div>
-                          {paquetsDePalierEnAttente > 0 && (
-                            <button
-                              type="button"
-                              className="rpg-xp-screen__souk-pill"
-                              onClick={() => { play('menu'); onChangeScreen('souk'); }}
-                            >
-                              Ouvrir {paquetsDePalierEnAttente} paquet{paquetsDePalierEnAttente > 1 ? 's' : ''}
-                            </button>
-                          )}
-                        </div>
-
-                        <div
-                          className="rpg-xp-screen__barre"
-                          role="progressbar"
-                          aria-label={`Progression vers le niveau ${barreOnglet.suivant ?? barreOnglet.niveau}`}
-                          aria-valuenow={barreOnglet.percent}
-                          aria-valuemin={0}
-                          aria-valuemax={100}
-                        >
-                          <span className="rpg-xp-screen__barre-remplie" style={{ width: `${barreOnglet.percent}%` }} />
-                        </div>
-
-                        <div className="rpg-xp-screen__compteur">
-                          <strong>
-                            {barreOnglet.maximal
-                              ? `${xpLisible(barreOnglet.xp)} XP cumulés`
-                              : `${xpLisible(barreOnglet.into)} / ${xpLisible(barreOnglet.need)} XP`}
-                          </strong>
-                          <span>
-                            {barreOnglet.maximal
-                              ? 'Niveau maximal atteint (60)'
-                              : `Niveau ${barreOnglet.suivant} dans ${xpLisible(barreOnglet.reste)} XP`}
-                          </span>
-                        </div>
-                      </div>
-                    </>
-                  );
-                })()}
-              </header>
-
-              <RpgPisteGains
-                profil={profil}
-                paquetsEnAttente={paquetsDePalierEnAttente}
-                onChoisirCadre={onChoisirCadre}
-                onChoisirTitre={onChoisirTitre}
-                onOuvrirSouk={() => { play('menu'); onChangeScreen('souk'); }}
-                onOuvrirCarte={onOpenCardPreview}
-                onPlaySfx={play}
-              />
-            </div>
+          <main className="rpg-xp-screen" aria-label="Progression" data-progression-xp>
+            <RpgPisteGains
+              profil={profil}
+              paquetsEnAttente={paquetsDePalierEnAttente}
+              onChoisirCadre={onChoisirCadre}
+              onChoisirTitre={onChoisirTitre}
+              onOuvrirSouk={() => { play('menu'); onChangeScreen('souk'); }}
+              onOuvrirCarte={onOpenCardPreview}
+              onPlaySfx={play}
+            />
           </main>
         ) : screen === 'souk' ? (
           <RpgSouk

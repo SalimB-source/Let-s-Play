@@ -171,7 +171,7 @@ test('groupes échangés, onglet dédié Progression d’XP, accueil non scrolla
   );
   assert.ok(ecranProgression.length > 0, 'l’écran dédié à la progression d’XP existe');
   assert.match(ecranProgression, /<RpgPisteGains\b/, 'RpgPisteGains est monté dans l’onglet dédié Progression');
-  assert.match(ecranProgression, /rpg-xp-screen__barre/, 'l’onglet Progression affiche la jauge d’XP');
+  assert.match(lire('../src/games/RpgPisteGains.jsx'), /className="rpg-piste__jauge"\s+role="progressbar"/, 'l’onglet Progression affiche la jauge d’XP');
 
   assert.match(navBasCss, /\.rpg-mode-menu__header \.rpg-mode-menu__switch\s*\{[^}]*position:\s*fixed;[^}]*flex-direction:\s*row/s,
     'la barre se lit horizontalement au bas de la fenêtre');
