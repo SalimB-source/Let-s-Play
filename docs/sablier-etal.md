@@ -14,3 +14,9 @@
 `rpgEtal.js` porte les tailles et le prix ; `rpgDuel.js` la distribution, `rpgRenouvelerEtal` et la décision de l’IA. Le drapeau `duel.etal` est posé par la page et par l’arbitre en ligne : une partie déjà commencée garde la pioche d’une carte par tour. En ligne, l’intention `renouveler-etal` est résolue par l’arbitre, seul à connaître le paquet. Renouveler efface « Annuler la dernière action », car les nouvelles cartes ont été vues.
 
 `RpgEtal.jsx` et `rpg-etal.css` dessinent l’auvent, les étiquettes et le bouton. Le bouton est absent des leçons, dont toutes les cartes sont à l’étal dès le départ. Le plateau à trois voies, qui n’est plus proposé dans le jeu, garde l’ancienne main.
+
+## Structures et aperçu des cartes
+
+- Chaque Structure rapporte 1 or par tour et renforce en continu les créatures alliées de son élément : Braise +1 ATQ, Eau +0/+1, Sable +8 % d’Esquive, Neige +8 % de geler au combat, Ténèbres +8 % de Coup critique. En Conquête à trois voies, le bonus reste dans sa voie.
+- Les PV des Structures et des Sites se lisent sur la carte posée. Ceux d’un Site encore protégé sont grisés : ce sont ses PV à l’éveil.
+- En partie, la carte agrandie (appui long ou clic droit) est centrée sur le plateau flouté. À côté, seuls ses mots-clés sont expliqués.

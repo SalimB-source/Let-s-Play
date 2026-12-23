@@ -35,7 +35,8 @@ test('cinq structures de coût 2, une par couleur, illustrées et disponibles da
     assert.equal(c.site.orParTour, 1); assert.equal(c.site.compteurs, 0); assert.equal(c.site.pv, 5);
     assert.match(c.detailsRegles, /5 PV/);
     assert.ok(carteJouableSansTerrain(c)); assert.ok(MOBA_CARTES_AUTORISEES.includes(c.id));
-    assert.equal(c.text, 'Au début de votre tour : gagnez 1 or. Ne combat pas.');
+    assert.match(c.text, /^Au début de votre tour : gagnez 1 or\. Vos créatures \S+ : \+.+\.$/);
+    assert.equal(c.site.effets.length, 1); assert.equal(c.site.effets[0].element, c.element);
     assert.match(c.detailsRegles, /prochain tour/);
     assert.match(cardArtEntite({ carteId: c.id }), new RegExp(`${c.id}\\.jpg`));
     const image = readFileSync(new URL(`../public/cards/${c.art}.jpg`, import.meta.url));

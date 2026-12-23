@@ -21,8 +21,8 @@ test('les règles courtes restent complètes ; le ? fonctionne au clic, au clavi
     const structure = cardById('tribut-des-cryptes');
     for (const variante of ['', 'catalogue', 'annonce', 'appui-long']) {
       await act(async () => root.render(React.createElement('div', { onClick: () => clics++ }, React.createElement(HoverCardPreview, { key: variante, carte: structure, variante, interactif: true }))));
-      assert.match(box.textContent, /Au début de votre tour : gagnez 1 or\. Ne combat pas\./);
-      assert.match(box.textContent, /3 PV/);
+      assert.match(box.textContent, /Au début de votre tour : gagnez 1 or\. Vos créatures Ténèbres : \+8 % de Coup critique\./);
+      assert.match(box.textContent, /5 PV/);
       assert.doesNotMatch(box.textContent, /réserve commune|prochain tour|compteurs d’Heures/);
       const aide = box.querySelector('.rpg-regle-details button');
       assert.equal(aide.getAttribute('aria-expanded'), 'false');

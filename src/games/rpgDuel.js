@@ -2463,7 +2463,7 @@ function appliquerAurasSites(duel) {
       const ancien = entite.auraSites ?? { atk: 0, def: 0, gelCombatChance: 0 };
       const baseAtk = entite.atk - ancien.atk;
       const baseMax = (entite.pvMax ?? entite.def) - ancien.def;
-      let atk = 0, def = 0, minimum = 0, gelCombatChance = 0;
+      let atk = 0, def = 0, minimum = 0, gelCombatChance = 0, esquiveChance = 0, coupCritiqueChance = 0;
       for (const source of sources) {
         if (duel.moba && !mobaPartageVoie(duel.moba, source.entite.mobaLane, entite.mobaLane)) continue;
         for (const effet of source.carte.site.effets ?? []) {
@@ -2473,6 +2473,8 @@ function appliquerAurasSites(duel) {
           def += effet.def ?? 0;
           minimum = Math.max(minimum, effet.minimum ?? 0);
           gelCombatChance += Number(effet.gelCombatChance) || 0;
+          esquiveChance += Number(effet.esquiveChance) || 0;
+          coupCritiqueChance += Number(effet.coupCritiqueChance) || 0;
         }
       }
       const prochainAtk = Math.max(minimum, baseAtk + atk) - baseAtk;
@@ -2480,6 +2482,14 @@ function appliquerAurasSites(duel) {
       const deltaAtk = prochainAtk - ancien.atk, deltaDef = prochainDef - ancien.def;
       entite.auraSites = { atk: prochainAtk, def: prochainDef, gelCombatChance };
       entite.gelCombatChanceSite = gelCombatChance;
+      if ((entite.esquiveChanceSite ?? 0) !== esquiveChance) {
+        entite.esquiveChanceSite = esquiveChance;
+        recalculerEsquive(entite);
+      }
+      if ((entite.coupCritiqueChanceSite ?? 0) !== coupCritiqueChance) {
+        entite.coupCritiqueChanceSite = coupCritiqueChance;
+        recalculerCoupCritique(entite);
+      }
       if (!deltaAtk && !deltaDef) continue;
       entite.atk = Math.max(0, entite.atk + deltaAtk);
       entite.pvMax = Math.max(1, (entite.pvMax ?? entite.def) + deltaDef);
@@ -2952,6 +2962,7 @@ function calculerCoupCritique(entite, temporaire = entite?.coupCritiqueTemporair
     const critique = prototype.donne.coupCritique;
     ajouter(critique.chance ?? critique, critique.fois ?? 2);
   }
+  ajouter(entite?.coupCritiqueChanceSite, 2);
   if (!chance) return null;
   // Arrondit les sommes avant la comparaison avec le jet.
   return { chance: Math.min(1, Math.round(chance * 1e12) / 1e12), fois };
@@ -3072,6 +3083,7 @@ function calculerEsquive(entite) {
   }
   const prototype = armeCarteDe(entite);
   if (prototype?.donne?.esquive) chance += RPG_ESQUIVE_CHANCE;
+  chance += Number(entite.esquiveChanceSite) || 0;
   return Math.min(1, chance);
 }
 

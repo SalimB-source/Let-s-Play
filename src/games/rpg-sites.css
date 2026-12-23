@@ -56,6 +56,17 @@
   box-shadow: 0 6px 12px #000b, 0 0 12px var(--site-pierre);
 }
 
+/* Les PV se lisent au coin bas droit de la peinture, comme la DÉF d'une
+   créature. Un Site protégé montre en grisé ceux qu'il aura à son éveil. */
+.rpg-card--site .rpg-card__foot--site,
+.moba__slot .rpg-card__foot--site {
+  position: absolute; z-index: 6; inset: auto 4% 3% auto;
+  display: flex !important; justify-content: flex-end;
+  margin: 0; padding: 0; background: transparent; pointer-events: none;
+}
+.rpg-card.rpg-card--site .rpg-card__foot--site .rpg-card__pt { min-width: 0; }
+.rpg-card__foot--site .rpg-card__pt.is-protege { opacity: .72; filter: grayscale(1); }
+
 /* L'éveil accompagne chaque Heure retirée : il reste lisible même lorsque la
    peinture de l'étape est la même. Le décor et les règles ne changent pas. */
 .rpg-card--site.rpg-card--elem-braise { --site-eveil: 255, 113, 32; }
