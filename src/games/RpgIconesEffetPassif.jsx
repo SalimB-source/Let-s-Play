@@ -4,7 +4,7 @@ import './rpg-icones-effet-passif.css';
 export function RpgCraneMort() {
   const crane = 'M12 2C6.6 2 2.8 5.8 2.8 10.8c0 3 1.3 5.1 3.4 6.5v3.2c0 .9.6 1.5 1.5 1.5h8.6c.9 0 1.5-.6 1.5-1.5v-3.2c2.1-1.4 3.4-3.5 3.4-6.5C21.2 5.8 17.4 2 12 2Z';
   return (
-    <svg className="rpg-icone-effet-passif rpg-icone-effet-passif--mort" viewBox="0 0 24 25" aria-hidden="true" focusable="false">
+    <svg className="rpg-icone-effet-passif rpg-icone-effet-passif--mort" viewBox=".8 1.2 22.9 22.9" aria-hidden="true" focusable="false">
       {/* Tranche décalée, os clair, puis orbites, nez et dents. */}
       <path d={crane} transform="translate(.4 1.2)" fill="#5d5140" stroke="#1d150c" strokeWidth="1.6" strokeLinejoin="round" />
       <path d={crane} fill="#efe6d2" stroke="#2a2015" strokeWidth="1.3" strokeLinejoin="round" />
@@ -19,7 +19,7 @@ export function RpgCraneMort() {
 export function RpgFlecheArrivee() {
   const fleche = 'M8.3 2h7.4v9.6h5.5L12 22.2 2.8 11.6h5.5Z';
   return (
-    <svg className="rpg-icone-effet-passif rpg-icone-effet-passif--arrivee" viewBox="0 0 24 25" aria-hidden="true" focusable="false">
+    <svg className="rpg-icone-effet-passif rpg-icone-effet-passif--arrivee" viewBox=".8 1.3 22.9 22.9" aria-hidden="true" focusable="false">
       <path d={fleche} transform="translate(.4 1.2)" fill="#0c4a2c" stroke="#04210f" strokeWidth="1.6" strokeLinejoin="round" />
       <path d={fleche} fill="#35c46f" stroke="#0a3d22" strokeWidth="1.3" strokeLinejoin="round" />
       <path d="M9.2 2.9h2.5v9.6H4.7l-.1-.1h4.6Z" fill="#c9ffdc" />

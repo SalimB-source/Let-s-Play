@@ -17361,12 +17361,6 @@ body.game-immersive-lock { overflow: hidden; overscroll-behavior: none; }
   font-size: 22px;
 }
 
-/* Agrandir très légèrement l'éclair sur les créatures en jeu seulement. */
-.rpg-battle .rpg-card--img .rpg-card__effet-badge:not(.rpg-card__effet-badge--reponse) > .rpg-eclair-activation {
-  width: 1.15em;
-  height: 1.3em;
-}
-
 /* Aperçu et mulligan utilisent le même repère, gardé dans leur cadre pour ne
    pas être coupé par les conteneurs de ces deux écrans. */
 .rpg-hover-card-preview__face .rpg-card__effet-badge,
