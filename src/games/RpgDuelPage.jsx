@@ -8973,6 +8973,13 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   const impactOrbe = useImpactOrbe(modePvp ? `pvp:${pvp?.code ?? ''}` : duel);
   useBloquerInteractionsFlash(Boolean(flashCarte) || impactOrbe.actif);
   useLayoutEffect(() => { minuteriesJeuRef.current.suspendre(Boolean(flashCarte) || impactOrbe.actif); }, [flashCarte, impactOrbe.actif]);
+  // Une créature qui utilise son effet activé ou son effet réponse reprend sa
+  // voix d'arrivée au moment où sa carte s'affiche en grand, dans les deux
+  // camps et en ligne. Les cartes sans échantillon (et les armes) restent muettes.
+  useEffect(() => {
+    if (!['activation', 'reponse'].includes(flashCarte?.type)) return;
+    jouerVoixArrivee(flashCarte.carteId);
+  }, [flashCarte?.id]);
   useEffect(() => {
     const attente = activationDiffereeRef.current;
     if (!attente) return;
