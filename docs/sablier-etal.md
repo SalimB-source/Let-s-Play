@@ -20,4 +20,4 @@
 - Chaque Structure rapporte 1 or par tour et renforce en continu les créatures alliées de son élément : Braise +1 ATQ, Eau +0/+1, Sable +8 % d’Esquive, Neige +8 % de geler au combat, Ténèbres +8 % de Coup critique. En Conquête à trois voies, le bonus reste dans sa voie.
 - Les PV des Structures et des Sites se lisent sur la carte posée. Ceux d’un Site encore protégé sont grisés : ce sont ses PV à l’éveil.
 - En partie, la carte agrandie (appui long ou clic droit) est centrée sur le plateau flouté. À côté, seuls ses mots-clés sont expliqués.
-- En main et dans l’aperçu, la carte est en 2:3 (`data-format="long"`, dessin `longue` de `rpgCadreSablier.js`). Sur la table et dans les vignettes, elle reste en 4:5.
+- En main et dans l’aperçu, la carte est en 2:3 (`data-format="long"`, dessin `longue` de `rpgCadreSablier.js`). Le catalogue suit l’aperçu. Sur la table et dans les petites vignettes, elle reste en 4:5.

@@ -4223,7 +4223,7 @@ export function HoverCardPreview({ carte, style = null, variante = '', cible = n
       aria-hidden="true"
     >
       <img src={estEnFurie ? cardArtFurie(carte) : (carte.evolution && entite?.carteId ? cardArtEntite(entite) : (entite?.art ?? cardArt(carte)))} alt="" loading={faceSeulement ? 'lazy' : undefined} />
-      <RpgCadreCarte carte={carte} entite={entite} afficherActivation={false} longue={!faceSeulement} />
+      <RpgCadreCarte carte={carte} entite={entite} afficherActivation={false} longue />
       {estEnFurie && <VignetteFurie />}
       {entite && ((entite.bouclier ?? 0) > 0 || entite.bouclierLumiere) && <EgideBouclier montant={entite.bouclier ?? 0} lumiere={Boolean(entite.bouclierLumiere)} />}
       {entite?.protection && <EgideBouclier couleurs={[entite.protection.contre].flat(Infinity).filter(Boolean)} />}

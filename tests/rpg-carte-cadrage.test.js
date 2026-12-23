@@ -39,7 +39,7 @@ test('une arme a un cadre d’acier, et garde la couleur de son élément au ban
   assert.notEqual(cadresSablier({ kind: 'arme', element: 'braise' }).carte, cadresSablier({ kind: 'arme', element: 'neige' }).carte);
 });
 
-test('la main, la main de départ et l’aperçu prennent la carte en 2:3, le reste garde le 4:5', () => {
+test('la main, la main de départ et l’aperçu prennent la carte en 2:3, le plateau garde le 4:5', () => {
   const carte = RPG_DUEL_CARDS.find(({ kind }) => kind === 'creature');
   for (const ecu of [false, true]) {
     const { carte: courte, longue, table } = cadresSablier(carte, { ecu });
@@ -47,6 +47,6 @@ test('la main, la main de départ et l’aperçu prennent la carte en 2:3, le re
     for (const dessin of [courte, table]) assert.match(decodeURIComponent(dessin), /viewBox="0 0 500 625"/);
   }
   assert.match(lire('src/games/rpg-carte-moderne.css'), /data-format='long'\]\):not\(#carte-moderne\) \{ aspect-ratio: 2 \/ 3; \}/);
-  assert.equal(lire('src/games/RpgDuelPage.jsx').match(/<RpgCadreCarte [^>]*longue(?:=\{!faceSeulement\})? \/>/g).length, 3);
+  assert.equal(lire('src/games/RpgDuelPage.jsx').match(/<RpgCadreCarte [^>]*longue \/>/g).length, 3);
   assert.equal(lire('src/games/RpgMobaBoard.jsx').match(/<RpgCadreCarte [^>]*longue \/>/g).length, 1);
 });

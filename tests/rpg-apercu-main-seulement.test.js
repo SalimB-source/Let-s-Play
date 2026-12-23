@@ -37,7 +37,7 @@ test('Duel en jeu : main seulement et fiche détaillée conservée', async () =>
     const duel = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], modeMana: RPG_MODE_MANA_ESSAI, joueurCouleurs: ['sable'], sorcierCouleurs: ['sable'], lignes: true, pvp: true });
     Object.assign(duel, { mulliganFait: { joueur: true, sorcier: true }, manaEssaiDemarre: true, tour: 'joueur', numeroTour: 10, premierTour: false });
     duel.joueur.mana = { sable: 40, eau: 40, braise: 40, neige: 40, ombre: 40 };
-    duel.joueur.main = ['salem'];
+    duel.joueur.or = 10; duel.joueur.main = ['salem'];
     const pose = rpgJouerCreature(duel, 'joueur', 'salem', null, { emplacement: 3 });
     assert.ok(pose.ok, JSON.stringify(pose));
     duel.joueur.main = ['chien-du-guet']; duel.joueur.deck = ['chien-du-guet'];
