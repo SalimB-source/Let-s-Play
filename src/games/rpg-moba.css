@@ -923,12 +923,12 @@
 .moba__lane.is-sealed .moba__lane-state { display: none; }
 .moba__lane.is-sealed .moba__health,
 .moba__lane.is-sealed .moba__slot,
-.moba__lane.is-sealed .rpg-card__arme-derriere { visibility: hidden; }
+.moba__lane.is-sealed .rpg-card__arme-bouton { visibility: hidden; }
 .moba .moba__lane.is-center-conquered { background: none; }
 .moba .moba__lane.is-conquered .moba__side.is-joined-center { z-index: 3; }
 .moba__side.is-lost-center .moba__health,
 .moba__side.is-lost-center .moba__slot,
-.moba__side.is-lost-center .rpg-card__arme-derriere { visibility: hidden; }
+.moba__side.is-lost-center .rpg-card__arme-bouton { visibility: hidden; }
 
 /* La fiche classique anime le lancement au centre. Ce rappel compact reste
    visible jusqu'au passage ou au contre, y compris sur les écrans tactiles où
@@ -1031,7 +1031,7 @@ button.moba__pending-art:focus-visible { outline: 2px solid #ffe3a4; outline-off
    the engine has already placed the new creature in its vacated slot. The
    shared duel seal is anchored to the slot rather than to screen coordinates. */
 .moba .moba__slot.is-invoking,
-.moba .rpg-card-avec-arme:has(.moba__slot.is-invoking) .rpg-card__arme-derriere { visibility: hidden; }
+.moba .rpg-card-avec-arme:has(.moba__slot.is-invoking) .rpg-card__arme-bouton { visibility: hidden; }
 .moba .moba__sacrifice-zone { position: absolute; inset: 0 0 24px; z-index: 60; pointer-events: none; overflow: visible; }
 .moba .moba__plain-slot .moba__sacrifice-zone,
 .moba .moba__ghost-slot .moba__sacrifice-zone { inset: 0; }
@@ -1996,13 +1996,6 @@ button.moba__pending-art:focus-visible { outline: 2px solid #ffe3a4; outline-off
 /* La fiche et l'annonce sont hors de cette surface : seul le plateau est
    flouté, jamais la carte agrandie ni les commandes de réponse. */
 .moba__surface[data-apercu-carte] { filter: blur(5px); }
-
-/* Agrandit uniquement l’éclair des créatures en jeu, sans toucher à la
-   spirale ni au mulligan. */
-.moba :is(.moba__plain-slot, .moba__ghost-slot) > .moba__slot > .rpg-card__effet-badge:not(.rpg-card__effet-badge--reponse) > .rpg-eclair-activation {
-  width: 1.15em;
-  height: 1.3em;
-}
 
 /* Même taille de spirale sur les faces autonomes de Conquête, mobile seulement. */
 @media (hover: none) and (pointer: coarse) {

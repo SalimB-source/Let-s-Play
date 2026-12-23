@@ -5,6 +5,8 @@ import { cardRarityInfo, carteEstArme } from './rpgCards.js';
 import { estDefenseur } from './rpgDefenseur.js';
 import RpgEclairActivation from './RpgEclairActivation.jsx';
 import RpgSpiraleReponse from './RpgSpiraleReponse.jsx';
+import { RpgCraneMort, RpgFlecheArrivee } from './RpgIconesEffetPassif.jsx';
+import { rpgEffetPassifMontre } from './rpgEffetPassif.js';
 import { RPG_ACTIVATION_RECHARGE_TOURS, rpgActivationRechargeRestante, rpgProgressionRechargeActivation, rpgTexteRechargeActivation } from './rpgActivationRecharge.js';
 import { nomSurCarte, texteSurCarte, typeSurCarte } from './rpgTexteCarte.js';
 import './rpg-cadre-carte.css';
@@ -81,6 +83,18 @@ export function RpgBadgeActivation({ carte, entite, rechargeToursRestants, class
     <span className="rpg-card__effet-badge-base">{icone}</span>
     <span className="rpg-card__effet-badge-remplissage" aria-hidden="true">{icone}</span>
   </> : icone}</span>;
+}
+
+/** Le crâne d'un effet de mort ou la flèche d'un effet d'arrivée, à la place de
+ * l'éclair d'une créature qui n'a pas d'effet activé. */
+export function RpgBadgeEffetPassif({ carte, entite, className = '' }) {
+  const effet = rpgEffetPassifMontre(carte, entite);
+  if (!effet) return null;
+  return <span
+    className={`rpg-card__effet-badge rpg-card__effet-badge--${effet}${className ? ` ${className}` : ''}`}
+    title={effet === 'mort' ? 'Effet de mort' : 'Effet d’arrivée en jeu'}
+    aria-hidden="true"
+  >{effet === 'mort' ? <RpgCraneMort /> : <RpgFlecheArrivee />}</span>;
 }
 
 export default function RpgCadreCarte({ carte, entite = null, afficherActivation = true, activationIndisponible = false, complete = false, table = false }) {

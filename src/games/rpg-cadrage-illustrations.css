@@ -2,8 +2,14 @@
    Une carte écrite ne montre qu'une moitié de sa peinture, en hauteur.
    `--cadrage` dit où commence cette moitié, en centièmes de la hauteur de
    l'image, pour que le visage ou le sujet tombe au milieu de la fenêtre.
-   Sans entrée, la fenêtre part du haut. La clé est le fichier de la peinture :
-   une illustration alternative a donc son propre cadrage, partout. */
+   Sans entrée, la fenêtre part du haut ; une valeur négative descend une tête
+   peinte au ras du bord, de 2 au plus, l'épaisseur que le cadre recouvre.
+   La clé est le fichier de la peinture : une illustration alternative a donc
+   son propre cadrage, partout. */
+:where(
+  img[src*='/cards/tarek-niveau-2.'],
+  img[src*='/cards/sentinelle-des-sables.']
+) { --cadrage: -2; }
 :where(
   img[src*='/cards/alt/cavalier-des-deux-sabres.'],
   img[src*='/cards/alt/faussoyeur-des-dunes.'],
