@@ -30,7 +30,7 @@ import { ajusterDestinationVol, origineFixe } from './rpgVolCarte.js';
 import { POSE_VISEE_ID, cartePoseeParAdversaire, colonnesCentrees, creerPoseVisee } from './rpgPoseVisee.js';
 import RpgContourDefenseur from './RpgContourDefenseur.jsx';
 import { attractionsDefenseur } from './rpgAttractionDefenseur.js';
-import { RpgAttractionDefenseur, RpgLiensDefenseur, descriptionAttractionDefenseur } from './RpgAttractionDefenseur.jsx';
+import { RpgAttractionDefenseur, descriptionAttractionDefenseur } from './RpgAttractionDefenseur.jsx';
 import { apercuRapideAutorise } from './rpgApercuRapide.js';
 import RpgMissVisuel from './RpgMissVisuel.jsx';
 import { partiesRegleSite } from './rpgSitePreview.js';
@@ -15235,7 +15235,6 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         onDragLeave={quitterZoneDepot}
         onDrop={deposerCarteSurTable}
       >
-        <RpgLiensDefenseur surfaceRef={tableRef} attractions={attractions} />
         <CombatFeed events={duel.combatFeed} />
         <RpgTempsForts evenements={rpgTempsForts({ combatFeed: duel.combatFeed, critiques: critiquesVisibles })} />
         <RpgGuideCibles surfaceRef={tableRef} actif={Boolean(!vainqueur && (cibleEnCours || cibleAttaqueEnCours || activationEnCours))}
