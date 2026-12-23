@@ -11626,8 +11626,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       dureeEvolutionsRef.current = ordreEvolution.length ? ordreEvolution.length * intervalle : 0;
       ordreEvolution.forEach((evolution, index) => {
         programmerNettoyageVisuel(() => {
-          // Un son bref, pour chaque créature qui évolue, des deux camps.
-          jouerSfx('montee_niveau_bref');
+          // Le son fourni par le joueur, pour chaque créature qui évolue, des deux camps.
+          jouerSfx('montee_niveau_creature');
           animerEntites(
             [evolution.entityId],
             'evolution',
@@ -11640,7 +11640,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       });
     } else if (evoluees.length) {
       // Sans animation, la montée de niveau s'entend quand même.
-      jouerSfx('montee_niveau_bref');
+      jouerSfx('montee_niveau_creature');
     }
   };
 

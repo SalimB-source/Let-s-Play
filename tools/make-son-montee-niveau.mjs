@@ -1,12 +1,11 @@
 /**
  * Montée de niveau d'une créature : son original, sans source externe.
  *
- * node tools/make-son-montee-niveau.mjs            # écrit les deux WAV livrés
- * node tools/make-son-montee-niveau.mjs --verifier # vérifie leur reproductibilité
+ * node tools/make-son-montee-niveau.mjs            # écrit le WAV livré
+ * node tools/make-son-montee-niveau.mjs --verifier # vérifie sa reproductibilité
  *
- * Deux sons : la version brève (`montee-niveau-bref.wav`, plus bas), jouée à
- * chaque évolution d'une créature, et la version longue décrite ici, gardée
- * à côté (`montee_niveau`).
+ * Gardé à côté du son fourni pour l'évolution des créatures
+ * (`level-up-creature.mp3`, `montee_niveau_creature`).
  *
  * Calé sur l'animation (`rpg-evolution-levee`, 2 s) :
  *  - 0 → 0,44 s   un souffle d'énergie monte en tourbillonnant (bruit filtré
@@ -162,59 +161,6 @@ export function creerMonteeNiveauWav() {
 }
 
 
-const SORTIE_BREVE = new URL('../src/games/assets/montee-niveau-bref.wav', import.meta.url);
-export const DUREE_MONTEE_NIVEAU_BREVE = 0.95;
-
-/**
- * La version brève, jouée à chaque évolution d'une créature (les vôtres comme
- * celles de l'adversaire) : une gerbe d'étincelles qui monte (0,16 s), puis
- * deux cloches claires en quinte qui s'éteignent vite. Rien d'autre.
- */
-export function creerMonteeNiveauBrefWav() {
-  const total = Math.round(TAUX * DUREE_MONTEE_NIVEAU_BREVE);
-  const canaux = [new Float64Array(total), new Float64Array(total)];
-  let graine = 0x62726566;
-  const bruit = () => {
-    graine ^= graine << 13; graine ^= graine >>> 17; graine ^= graine << 5;
-    return (graine >>> 0) / 0x100000000 * 2 - 1;
-  };
-  const ajouter = (i, v, pan = 0) => {
-    if (i < 0 || i >= total) return;
-    canaux[0][i] += v * (1 - pan * .45);
-    canaux[1][i] += v * (1 + pan * .45);
-  };
-  // Étincelles montantes : pings de plus en plus aigus et serrés.
-  for (let e = 0; e < 14; e += 1) {
-    const k = e / 13;
-    const debut = .005 + .15 * Math.sqrt(k) + .006 * bruit();
-    const f = 1800 + 3600 * k + 200 * bruit();
-    const depart = Math.round(debut * TAUX);
-    for (let i = 0; i < Math.round(.05 * TAUX); i += 1) {
-      const t = i / TAUX;
-      ajouter(depart + i, Math.sin(2 * Math.PI * f * t) * Math.exp(-t / .01) * (.05 + .05 * k), bruit() * .7);
-    }
-  }
-  // Deux cloches en quinte (la 5 et mi 6), la seconde un souffle après.
-  const cloche = (debut, fondamentale, force, pan) => {
-    const partiels = [[1, 1, .42], [2.01, .5, .26], [2.76, .3, .16], [4.07, .15, .1]];
-    const depart = Math.round(debut * TAUX);
-    for (let i = depart; i < total; i += 1) {
-      const t = (i - depart) / TAUX;
-      let v = 0;
-      for (const [r, a, ext] of partiels) v += a * Math.sin(2 * Math.PI * fondamentale * r * t + r) * Math.exp(-t / ext);
-      ajouter(i, v * (1 - Math.exp(-t / .0015)) * force, pan);
-    }
-  };
-  cloche(.16, 880, .34, -.15);
-  cloche(.2, 1318.5, .28, .15);
-  for (const canal of canaux) {
-    for (let i = 0; i < total; i += 1) canal[i] *= Math.min(1, (total - 1 - i) / (TAUX * .12));
-  }
-  let crete = 0;
-  for (const canal of canaux) for (const v of canal) crete = Math.max(crete, Math.abs(v));
-  return encoderWav(canaux, 10 ** (-3 / 20) / crete);
-}
-
 function encoderWav(canaux, gain) {
   const total = canaux[0].length;
   const wav = Buffer.alloc(44 + total * 4);
@@ -232,7 +178,6 @@ function encoderWav(canaux, gain) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   for (const [sortie, wav, duree] of [
     [SORTIE, creerMonteeNiveauWav(), DUREE_MONTEE_NIVEAU],
-    [SORTIE_BREVE, creerMonteeNiveauBrefWav(), DUREE_MONTEE_NIVEAU_BREVE],
   ]) {
     const nom = sortie.pathname.split('/').pop();
     if (process.argv.includes('--verifier')) {
