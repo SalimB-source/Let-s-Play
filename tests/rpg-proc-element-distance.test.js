@@ -204,8 +204,8 @@ test('la table grise la peinture et détache le menu d’effet du rognage', () =
   assert.match(jsx, /className="rpg-card__effet-btn rpg-card__effet-btn--effet"/u);
   assert.match(jsx, /<span className="rpg-activation-bolt" aria-hidden="true">⚡<\/span>/u);
   assert.match(css, /\.rpg-card__effet-btn \.rpg-activation-bolt\s*\{[^}]*line-height:\s*1/u);
-  // Effet activé dépensé : la créature garde ses couleurs.
+  // Effet activé dépensé : la créature grise, ses chiffres restent lisibles.
   assert.match(jsx, /activationEpuisee \? 'is-activation-epuisee' : ''/u);
-  assert.doesNotMatch(css, /is-activation-epuisee[^{]*\{[^}]*grayscale\(/u);
+  assert.match(css, /\.rpg-card\.is-activation-epuisee \.rpg-card__img\s*\{[^}]*grayscale\(/u);
   assert.match(jsx, /rpgTexteRechargeActivation\(activationRechargeToursRestants\)/u);
 });

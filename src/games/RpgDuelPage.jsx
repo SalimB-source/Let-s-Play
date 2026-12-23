@@ -68,6 +68,7 @@ import { rpgVieCritique, rpgElementParticule } from './rpgAmbianceVisuelle.js';
 import { rpgLumiereElementaire, rpgSurvolRelief, rpgEffacerRelief } from './rpgReliefVisuel.js';
 import RpgCadreCarte, { RpgBadgeActivation, RpgBadgeEffetPassif } from './RpgCadreCarte.jsx';
 import RpgEclairActivation from './RpgEclairActivation.jsx';
+import RpgSpiraleSommeil from './RpgSpiraleSommeil.jsx';
 import { rpgEffetPassifMontre } from './rpgEffetPassif.js';
 import RpgChoixCoutInvocation from './RpgChoixCoutInvocation.jsx';
 import { MOBA_EMBUSCADES_IMPRIMEES } from './rpgMobaEmbuscadesImprimees.js';
@@ -3638,11 +3639,8 @@ export function TableCard({
           src={artTable} alt="" aria-hidden="true" />
         <RpgCadreCarte carte={carte} entite={entite} afficherActivation={false} table />
       </>}
-      {malInvocation && (
-        <span className="rpg-card__zzz" aria-hidden="true">
-          <span>z</span><span>Z</span><span>Z</span><span>Z</span>
-        </span>
-      )}
+      {/* La spirale violette d’une créature étourdie passe devant celle-ci. */}
+      {malInvocation && !estEtourdie(entite) && <RpgSpiraleSommeil />}
       {moba && <span className="moba__sr-only">{nom}</span>}
       {ascensionSelection?.eligible && <span className="rpg-ascension-material-mark" aria-hidden="true">
         <b>{ascensionSelection.numero || '+'}</b><span>Coût <strong>{ascensionSelection.cout}</strong></span>
