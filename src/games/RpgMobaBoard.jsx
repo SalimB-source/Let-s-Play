@@ -1836,6 +1836,12 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
     const card = cardById(id);
     return cibleRetourMoba ? false : mainSide !== 'joueur' || fini || Boolean(destruction || (site && !defausse)) || (!defausse && ((id === 'memoire-de-l-armurerie' && !campMainVisible.cimetiere.includes('sabre-maudit')) || !!cibleRapideEnCours || etape === 'arrivee' || (MOBA_CONTRESORTS.includes(id) && !(etape === 'reponse-sort' && (duel.mobaSortEnAttente?.armeMoba ? id === 'contresort-des-abimes' : id !== 'ecueil') && duel.mobaSortEnAttente?.cote !== mainSide || etape === 'reponse-creature' && (id === 'contresort-des-abimes' || (id === 'ecueil' && cardById(duel.mobaCreatureEnAttente?.carteId)?.kind !== 'site')) && duel.mobaCreatureEnAttente?.cote !== mainSide)) || (['blocage', 'fin', 'reponse-arrivee', 'reponse-sort', 'reponse-creature'].includes(etape) && !card.instant && !rpgMobaPeutEmbuscade(duel, mainSide, id)) || !rpgMobaPeutPayer(duel, mainSide, card)));
   };
+  const sansPorteurMoba = (c) => carteEstArme(c) && !c.armeVivante && !campMainVisible.creatures.some(e => !e.mur && rpgArmeCompatible(c, e));
+  const sansCibleMoba = (c) => c.kind === 'magie' && !MOBA_CONTRESORTS.includes(c.id) && !rpgSortACibleValide(duel, 'joueur', c);
+  const sansPlaceMoba = (c) => ['creature', 'hero', 'site'].includes(c.kind) && !duel.moba.lanes.some(l => mobaVoieJouable(duel.moba, 'joueur', l.id) && l.slots.joueur.some(slot => !slot));
+  // Payable, mais sans porteur, sans cible ou sans case : la carte ne peut pas
+  // partir maintenant, elle reste donc grise dans la main.
+  const sansIssueMoba = (id) => { const c = cardById(id); return sansPorteurMoba(c) || sansCibleMoba(c) || sansPlaceMoba(c); };
   const raisonIndisponibleMoba = (id, disabled = estCarteIndisponible(id)) => {
     const c = cardById(id);
     if (!c || !campMainVisible.main.includes(id)) return null;
@@ -1845,9 +1851,9 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
       horsTour: mainSide !== 'joueur',
       phaseIncompatible: ['blocage', 'fin', 'reponse-arrivee', 'reponse-sort', 'reponse-creature'].includes(etape) && !c.instant && !rpgMobaPeutEmbuscade(duel, mainSide, id),
       or: campMainVisible.or ?? 0, cout: c.cost ?? 0,
-      sansPorteur: carteEstArme(c) && !c.armeVivante && !campMainVisible.creatures.some(e => !e.mur && rpgArmeCompatible(c, e)),
-      sansCible: c.kind === 'magie' && !rpgSortACibleValide(duel, 'joueur', c),
-      sansPlace: ['creature', 'hero', 'site'].includes(c.kind) && !duel.moba.lanes.some(l => mobaVoieJouable(duel.moba, 'joueur', l.id) && l.slots.joueur.some(slot => !slot)),
+      sansPorteur: sansPorteurMoba(c),
+      sansCible: sansCibleMoba(c),
+      sansPlace: sansPlaceMoba(c),
       condition: MOBA_CONTRESORTS.includes(id) ? 'Aucune annonce compatible à contrer.' : id === 'memoire-de-l-armurerie' ? 'Aucun Sabre maudit à récupérer dans votre cimetière.' : null,
     });
   };
@@ -2205,7 +2211,8 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
       const card = rpgMobaCartePourApercu(cardById(id));
       const cibleRetourMoba = Boolean(carte) && !cardById(carte)?.ascension && nombreSacrificesCarte(carte) > 0 && id !== carte && retourDeckAdmissible(id, cardById(carte)) && etape === 'tour' && !fini;
       const disabled = estCarteIndisponible(id, cibleRetourMoba);
-      const raison = raisonIndisponibleMoba(id, disabled);
+      const eteinte = disabled || (!defausse && !cibleRetourMoba && sansIssueMoba(id));
+      const raison = raisonIndisponibleMoba(id, eteinte);
       const specialementJouable = !disabled && !defausse && !iaAgit && ['creature', 'hero'].includes(card.kind) && rpgMobaInvocationSpecialeDisponible(duel, mainSide, id);
       const mythiqueCreature = ['creature', 'hero'].includes(card.kind) && cardRarityInfo(card).key === 'mythique';
       const selected = carte === id && !defausse;
@@ -2217,7 +2224,7 @@ export default function RpgMobaBoard({ onQuitter, onBackRef = null, initialiser 
           onMouseEnter={(event) => onHoverHand?.(card, event)} onMouseLeave={onLeaveHoverHand}
           onFocus={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) onHoverHand?.(card, event); }}
           onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) onLeaveHoverHand?.(); }}>
-          <button type="button" className={`moba__card moba__real-hand rpg-hand__card rpg-hand__card--img${creature ? ' rpg-hand__card--type-creature' : ''} rpg-hand__card--elem-${card.element} ${cardFrameClass(card)} ${cardMotifClass(card)}${mythiqueCreature ? ' is-mythique-creature' : ''}${selected ? ' is-selected is-targeting' : ''}${disabled ? ' is-unplayable' : ' is-playable'}${specialementJouable ? ' is-special-ambush' : ''}`} style={{ '--rpg-frame-color': cardFrameColor(card) }} data-card-id={id} aria-disabled={disabled || undefined} aria-description={raison ?? undefined} draggable={Boolean(peutGlisserCarte)} onPointerDown={peutGlisserCarte ? (event) => glisserTactile(event, { type: 'creature', id }) : undefined} onDragStart={peutGlisserCarte ? (event) => glisserSouris(event, { type: 'creature', id }) : undefined} onDragEnd={finGlissement} aria-label={`${card.name}${magieFamille(card) ? `, ${magieFamille(card) === 'rapide' ? 'Magie Rapide' : 'Sorcellerie'}` : ''}${card.cost != null ? `, coût imprimé ${card.cost}` : ''}, ${card.text || 'aucune capacité'}`}  aria-pressed={selected} onClick={() => { if (disabled) { expliquerCarte(id); return; } expliquerCarte(null); if (cibleRetourMoba) { setRetourMobaChoisi(retourMobaChoisi.includes(id) ? retourMobaChoisi.filter((x) => x !== id) : [...retourMobaChoisi, id]); return; } jouerCarte(id, index); }}>
+          <button type="button" className={`moba__card moba__real-hand rpg-hand__card rpg-hand__card--img${creature ? ' rpg-hand__card--type-creature' : ''} rpg-hand__card--elem-${card.element} ${cardFrameClass(card)} ${cardMotifClass(card)}${mythiqueCreature ? ' is-mythique-creature' : ''}${selected ? ' is-selected is-targeting' : ''}${eteinte ? ' is-unplayable' : ' is-playable'}${specialementJouable ? ' is-special-ambush' : ''}`} style={{ '--rpg-frame-color': cardFrameColor(card) }} data-card-id={id} aria-disabled={disabled || undefined} aria-description={raison ?? undefined} draggable={Boolean(peutGlisserCarte)} onPointerDown={peutGlisserCarte ? (event) => glisserTactile(event, { type: 'creature', id }) : undefined} onDragStart={peutGlisserCarte ? (event) => glisserSouris(event, { type: 'creature', id }) : undefined} onDragEnd={finGlissement} aria-label={`${card.name}${magieFamille(card) ? `, ${magieFamille(card) === 'rapide' ? 'Magie Rapide' : 'Sorcellerie'}` : ''}${card.cost != null ? `, coût imprimé ${card.cost}` : ''}, ${card.text || 'aucune capacité'}`}  aria-pressed={selected} onClick={() => { if (disabled) { expliquerCarte(id); return; } expliquerCarte(null); if (cibleRetourMoba) { setRetourMobaChoisi(retourMobaChoisi.includes(id) ? retourMobaChoisi.filter((x) => x !== id) : [...retourMobaChoisi, id]); return; } jouerCarte(id, index); }}>
             <img draggable="false" className="rpg-hand__img" src={cardArt(id)} alt="" aria-hidden="true" />
             <RpgCadreCarte carte={card} />
             <span className="rpg-hand__title"><ManaCost carte={card} showElement={false} /></span>
