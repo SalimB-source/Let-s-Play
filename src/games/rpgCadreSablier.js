@@ -1,4 +1,4 @@
-import { CARD_FRAME_COLORS, RPG_ELEMENTS, cardColors, cardRarityInfo } from './rpgCards.js';
+import { CARD_FRAME_COLORS, RPG_ELEMENTS, cardColors, cardRarityInfo, carteEstArme } from './rpgCards.js';
 
 /**
  * Le dessin « Sablier » : l'illustration occupe la chambre haute, le nom passe
@@ -44,15 +44,19 @@ export function couleursSablier(carte) {
 const degrade = (id, arrets, axe = 'x1="0" y1="0" x2="0" y2="1"') => `<linearGradient id="${id}" ${axe}>${arrets
   .map(([place, couleur]) => `<stop offset="${place}" stop-color="${couleur}"/>`).join('')}</linearGradient>`;
 const OR = degrade('or', [[0, '#fff0b8'], [0.22, '#d9a648'], [0.5, '#80551d'], [0.74, '#e6bb62'], [1, '#6d4516']], 'x1="0" y1="0" x2="1" y2="1"');
+// Une arme est forgée : corps et filets d'acier poli. Le bandeau, la pièce d'or
+// et le parchemin gardent leurs couleurs, pour ne pas la croire grisée.
+const ACIER = degrade('fond', [[0, '#f2f6f9'], [0.12, '#a9b3bc'], [0.26, '#69737d'], [0.4, '#c9d2d9'], [0.5, '#eef3f6'], [0.62, '#8b96a0'], [0.8, '#4e5862'], [0.92, '#9ea9b3'], [1, '#5d6771']], 'x1="0" y1="0" x2="1" y2="1"');
+const ARGENT = degrade('or', [[0, '#ffffff'], [0.25, '#b4bec7'], [0.5, '#57616b'], [0.75, '#dbe2e8'], [1, '#6c7680']], 'x1="0" y1="0" x2="1" y2="1"');
 const trait = (d, epaisseur, dore) => `<path d="${d}" fill="none" stroke="${NUIT}" stroke-width="${epaisseur + dore}"/><path d="${d}" fill="none" stroke="url(#or)" stroke-width="${dore}"/>`;
 const svg = (contenu) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 625" preserveAspectRatio="none">${contenu}</svg>`;
 
-function dessinCarte([a, b], rarete, forme) {
+function dessinCarte([a, b], rarete, forme, arme) {
   const exterieur = EXTERIEUR[forme];
   const basse = CHAMBRE_BASSE[forme];
-  return svg(`<defs>${OR}${degrade('fond', [[0, meler(a, '#120d12', 0.66)], [1, meler(b, '#0c090c', 0.36)]], 'x1="0" y1="0" x2="1" y2="1"')}${degrade('sable', [[0, '#f8e9c4'], [1, '#dfbd80']])}${degrade('nom', [[0, meler(a, '#1b1213', 0.34)], [1, meler(b, '#1b1213', 0.34)]], 'x1="0" y1="0" x2="1" y2="0"')}<clipPath id="bas"><path d="${basse}"/></clipPath></defs>`
+  return svg(`<defs>${arme ? ARGENT + ACIER : OR + degrade('fond', [[0, meler(a, '#120d12', 0.66)], [1, meler(b, '#0c090c', 0.36)]], 'x1="0" y1="0" x2="1" y2="1"')}${degrade('sable', [[0, '#f8e9c4'], [1, '#dfbd80']])}${degrade('nom', [[0, meler(a, '#1b1213', 0.34)], [1, meler(b, '#1b1213', 0.34)]], 'x1="0" y1="0" x2="1" y2="0"')}<clipPath id="bas"><path d="${basse}"/></clipPath></defs>`
     + `<path d="${exterieur}${CHAMBRE_HAUTE}" fill="url(#fond)" fill-rule="evenodd"/>`
-    + `<path d="M36 240C40 280 74 304 128 324H36ZM464 240C460 280 426 304 372 324H464Z" fill="${meler(a, '#ffffff', 0.86)}" opacity=".28"/>`
+    + `<path d="M36 240C40 280 74 304 128 324H36ZM464 240C460 280 426 304 372 324H464Z" fill="${arme ? '#ffffff' : meler(a, '#ffffff', 0.86)}" opacity=".28"/>`
     + trait(exterieur, 6, 8) + trait(CHAMBRE_HAUTE, 6, 5)
     + `<path d="${basse}" fill="url(#sable)"/><g clip-path="url(#bas)" fill="#c08a3e"><path d="M20 625V566C130 558 200 524 250 494 300 524 370 558 480 566V625Z" opacity=".24"/><path d="M247 356h6v146h-6z" opacity=".26"/></g>`
     + trait(basse, 6, 5)
@@ -60,10 +64,10 @@ function dessinCarte([a, b], rarete, forme) {
     + `<path d="M250 360 264 378 250 396 236 378Z" fill="${rarete}" stroke="#1a0f08" stroke-width="5"/><path d="M250 363 261 378H250Z" fill="#fff" opacity=".5"/>`);
 }
 
-function dessinTable([a, b], rarete, forme) {
+function dessinTable([a, b], rarete, forme, arme) {
   const exterieur = EXTERIEUR[forme];
   const fenetre = FENETRE_TABLE[forme];
-  return svg(`<defs>${OR}${degrade('fond', [[0, a], [1, b]], 'x1="0" y1="0" x2="1" y2="1"')}</defs>`
+  return svg(`<defs>${arme ? ARGENT + ACIER : OR + degrade('fond', [[0, a], [1, b]], 'x1="0" y1="0" x2="1" y2="1"')}</defs>`
     + `<path d="${exterieur}${fenetre}" fill="url(#fond)" fill-rule="evenodd"/>`
     + trait(exterieur, 6, 9) + trait(fenetre, 7, 6)
     + [[34, 1], [466, -1]].map(([x, sens]) => `<path d="M${x} 324 ${x + 13 * sens} 346 ${x} 368 ${x - 13 * sens} 346Z" fill="${rarete}" stroke="#1a0f08" stroke-width="5"/>`).join(''));
@@ -75,10 +79,11 @@ export function cadresSablier(carte, { ecu = false } = {}) {
   const couleurs = couleursSablier(carte);
   const rarete = RARETES[cardRarityInfo(carte).key] ?? RARETES.commune;
   const forme = ecu ? 'ecu' : 'droit';
-  const cle = [...couleurs, rarete, forme].join('|');
+  const arme = carteEstArme(carte);
+  const cle = [...couleurs, rarete, forme, arme].join('|');
   if (!cache.has(cle)) {
     const url = (dessin) => `url("data:image/svg+xml,${encodeURIComponent(dessin)}")`;
-    cache.set(cle, { carte: url(dessinCarte(couleurs, rarete, forme)), table: url(dessinTable(couleurs, rarete, forme)) });
+    cache.set(cle, { carte: url(dessinCarte(couleurs, rarete, forme, arme)), table: url(dessinTable(couleurs, rarete, forme, arme)) });
   }
   return cache.get(cle);
 }
