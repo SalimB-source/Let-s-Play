@@ -158,7 +158,7 @@ test('deux terrains partageant un fichier ne lancent pas deux copies du morceau'
   const pistes = installerAudio(t);
   const musique = new RpgConqueteMusic(() => .1);
   t.after(() => musique.destroy());
-  musique.setPlateau('desert-de-verre');
+  musique.setPlateau('caravane-de-gourara');
   await musique.start();
   pistes[0].currentTime = 13;
   musique.setPlateau('place-du-souk');

@@ -30,11 +30,10 @@ export const RPG_PLATEAU_MUSIC_FILES = Object.freeze({
   'galaxie-des-heures': `${RPG_AUDIO_BASE}deep-sea-underwater-ambience.mp3`,
   'table-des-heures': `${RPG_PUBLIC_BASE}Acoustic Guitar Solo (Cover).mp3`,
   'erg-du-sahara': `${RPG_AUDIO_BASE}ArabianMeditativeFantasyCover.mp3`,
-  // La Caravane a son propre morceau, « Sands of Fate » (DoubleShark).
+  // La Caravane et le Souk partagent « Sands of Fate » (DoubleShark) ; le
+  // lecteur de conquête garde la piste en passant de l'une à l'autre.
   'caravane-de-gourara': `${RPG_AUDIO_BASE}sands-of-fate.mp3`,
-  // Le Souk et le Désert de verre partagent la même piste ; le lecteur de
-  // conquête la garde en passant de l'un à l'autre.
-  'place-du-souk': `${RPG_AUDIO_BASE}arabian-travel.mp3`,
+  'place-du-souk': `${RPG_AUDIO_BASE}sands-of-fate.mp3`,
   'ruines-de-tipaza': `${RPG_PUBLIC_BASE}les ruines de tipaza.mp3`,
   'navire-pirate': `${RPG_AUDIO_BASE}stepanbel_pirates_main-01.mp3`,
   'abysses-phosphorescentes': `${RPG_AUDIO_BASE}deep-sea-underwater-ambience.mp3`,
