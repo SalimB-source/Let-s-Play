@@ -110,8 +110,8 @@ test('Conquête : le choix normal reste soumis au tour même si une spéciale es
   assert.equal(d.numeroTour, 1);
 });
 
-test('le deuxième joueur peut invoquer une créature de coût 2 dès le tour 2', () => {
-  const d = rpgNouveauDuel(); d.joueur.main = ['messagere-des-cendres'];
+test('le deuxième joueur peut invoquer une créature de coût 2 dès le tour 2, s’il en a l’or', () => {
+  const d = rpgNouveauDuel(); d.joueur.or = 2; d.sorcier.or = 1; d.joueur.main = ['messagere-des-cendres'];
   assert.ok(rpgJouerCreature(d, 'joueur', 'messagere-des-cendres').ok);
   rpgFinDeTour(d); assert.equal(d.numeroTour, 2); assert.equal(d.tour, 'sorcier');
   d.sorcier.main = ['gardienne-des-portes-de-sable'];

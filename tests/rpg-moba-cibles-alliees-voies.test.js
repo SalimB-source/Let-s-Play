@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cardById } from '../src/games/rpgCards.js';
 import { arriveeACibleLegale, rpgDemarrerManaEssai, rpgFinDeTour, rpgMulligan } from '../src/games/rpgDuel.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaResoudreArrivee, rpgMobaCiblesSite, rpgMobaResoudreSite } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaJouerCreature, rpgMobaResoudreArrivee, rpgMobaCiblesSite, rpgMobaResoudreSite } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 
 function partie() {
   const deck = Array(30).fill('ashigaru-des-braises');

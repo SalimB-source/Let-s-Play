@@ -44,9 +44,9 @@ for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
     const resultat = moba ? rpgMobaResoudreAttaqueIndividuelle(d, cote) : rpgResoudreAttaqueIndividuelleClassique(d, cote);
     assert.ok(resultat.ok, JSON.stringify(resultat));
     assert.equal(a.attaquee, true);
-    refuserSansMutation(d, () => rpgEnvoyerCreatureCimetiere(d, cote, a.id), 'sacrifice-engage');
+    refuserSansMutation(d, () => rpgEnvoyerCreatureCimetiere(d, cote, a.id), 'creature-non-sacrifiable');
     refuserSansMutation(d, () => rpgSacrifierCreature(d, cote, a.id), 'sacrifice-engage');
-    if (!moba) refuserSansMutation(d, () => rpgPvpAppliquer(d, cote, { type: 'envoyer-cimetiere', entiteId: a.id }), 'sacrifice-engage');
+    if (!moba) refuserSansMutation(d, () => rpgPvpAppliquer(d, cote, { type: 'envoyer-cimetiere', entiteId: a.id }), 'creature-non-sacrifiable');
     assert.equal(validerMateriauxAscension(d[cote], carte, [a.id, b.id]).raison, 'ascension-engagee');
     assert.deepEqual(combinaisonsAscension(d[cote], carte), []);
     const invocation = () => moba
@@ -59,8 +59,8 @@ for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
     rpgFinDeTour(d); assert.equal(d.tour, cote); assert.equal(d[cote].creatures.find((e) => e.id === a.id)?.attaquee, false);
     assert.ok(validerMateriauxAscension(d[cote], carte, [a.id, b.id]).ok);
     const avant = d[cote].or;
-    assert.ok(rpgEnvoyerCreatureCimetiere(d, cote, a.id).ok);
-    assert.equal(d[cote].or, avant + 1);
+    assert.ok(rpgSacrifierCreature(d, cote, a.id).ok);
+    assert.equal(d[cote].or, avant, 'un sacrifice comme coût ne rapporte rien');
     if (moba) assert.ok(rpgMobaPlacementCoherent(d));
   });
 }
@@ -72,16 +72,6 @@ for (const cote of ['joueur', 'sorcier']) test(`PvP ${cote} : les intentions de 
   assert.ok(rpgPvpAppliquer(d, cote, { type: 'attaquer', declarer: true, attaquants: [a.id] }).ok);
   assert.ok(rpgPvpAppliquer(d, adv, { type: 'bloquer', blocages: {} }).ok);
   if (d[cote].manaChoixEnAttente) assert.ok(rpgPvpAppliquer(d, cote, { type: 'choix-mana', couleur: d[cote].couleurs[0] }).ok);
-  refuserSansMutation(d, () => rpgPvpAppliquer(d, cote, { type: 'envoyer-cimetiere', entiteId: a.id }), 'sacrifice-engage');
+  refuserSansMutation(d, () => rpgPvpAppliquer(d, cote, { type: 'envoyer-cimetiere', entiteId: a.id }), 'creature-non-sacrifiable');
   assert.equal(d[cote].creatures.find((e) => e.id === a.id)?.attaquee, true);
-});
-
-for (const moba of [false, true]) test(`${moba ? 'Conquête' : 'Duel'} : le sacrifice volontaire est permis avant toute attaque`, () => {
-  const d = partie(moba, 'joueur');
-  const creature = poser(d, 'joueur', 'ronin-du-soleil-rouge', 0);
-  const avant = d.joueur.or;
-  assert.ok(rpgEnvoyerCreatureCimetiere(d, 'joueur', creature.id).ok);
-  assert.equal(d.joueur.or, avant + 1);
-  assert.ok(!d.joueur.creatures.some((e) => e.id === creature.id));
-  if (moba) assert.ok(rpgMobaPlacementCoherent(d));
 });

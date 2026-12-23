@@ -11,21 +11,21 @@ function duel() { const d = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], pv
 function poser(d, side, id) { d.tour = side; d[side].main.push(id); d[side].invocationNormaleJouee = false; const r = rpgJouerCreature(d, side, id); assert.ok(r.ok, JSON.stringify(r)); return r.entite; }
 function cycle(d) { rpgFinDeTour(d); rpgFinDeTour(d); }
 
-test('or : 1 puis 2 par tour, plus 1 sans combattant, réserve conservée', () => {
- const d = duel(); assert.equal(d.joueur.or, 2); assert.equal(d.sorcier.or, 0);
- cycle(d); assert.equal(d.joueur.or, 5); assert.equal(d.sorcier.or, 2);
+test('or : 1 puis 2 par tour, plateau vide ou non, réserve conservée', () => {
+ const d = duel(); assert.equal(d.joueur.or, 1); assert.equal(d.sorcier.or, 0);
+ cycle(d); assert.equal(d.joueur.or, 3); assert.equal(d.sorcier.or, 1);
  d.joueur.main = ['chien-du-guet'];
- assert.ok(rpgJouerCreature(d, 'joueur', 'chien-du-guet').ok); assert.equal(d.joueur.or, 3);
- cycle(d); assert.equal(d.joueur.or, 5); assert.equal(d.sorcier.or, 5);
- cycle(d); assert.equal(d.joueur.or, 8, 'quatrième tour : base de 3'); assert.equal(d.sorcier.or, 8);
+ assert.ok(rpgJouerCreature(d, 'joueur', 'chien-du-guet').ok); assert.equal(d.joueur.or, 1);
+ cycle(d); assert.equal(d.joueur.or, 3); assert.equal(d.sorcier.or, 3);
+ cycle(d); assert.equal(d.joueur.or, 6, 'quatrième tour : base de 3'); assert.equal(d.sorcier.or, 5);
 });
 
-test('sacrifice : une pièce pour une créature peu coûteuse, deux pour un site protégé', () => {
+test('sacrifice : refusé pour une créature, deux pièces pour un site protégé', () => {
  const d = duel(); d.joueur.or = 20; const c = poser(d,'joueur','chien-du-guet'); const site = poser(d,'joueur','forge-des-rois-cendres');
  c.malInvocation = false; // Créature déjà présente au début du tour.
- const avant = d.joueur.or; assert.ok(rpgEnvoyerCreatureCimetiere(d,'joueur',c.id).ok); assert.equal(d.joueur.or, avant+1);
- assert.ok(rpgEnvoyerCreatureCimetiere(d,'joueur',site.id).ok); assert.equal(d.joueur.or, avant+3);
- assert.equal(rpgEnvoyerCreatureCimetiere(d,'joueur',site.id).ok, false); assert.equal(d.joueur.or, avant+3);
+ const avant = d.joueur.or; assert.ok(!rpgEnvoyerCreatureCimetiere(d,'joueur',c.id).ok); assert.equal(d.joueur.or, avant);
+ assert.ok(rpgEnvoyerCreatureCimetiere(d,'joueur',site.id).ok); assert.equal(d.joueur.or, avant+2);
+ assert.equal(rpgEnvoyerCreatureCimetiere(d,'joueur',site.id).ok, false); assert.equal(d.joueur.or, avant+2);
 });
 
 test('les armes ont un coût visible et réellement prélevé, sans prélèvement en cas de refus', () => {
@@ -68,7 +68,7 @@ test('les quatre sites ne produisent qu’après éveil, selon leur cadence, et 
  const sites=RPG_SITES_LEGENDAIRES.filter(c=>c.site.orParTour); assert.equal(sites.length,4);
  for (const carte of sites) {
   const d=duel(); d.joueur.or=30; const site=poser(d,'joueur',carte.id); const debut=d.joueur.or;
-  const revenu = (n, tours) => Array.from({ length: n }, (_, i) => rpgRevenuBaseOr(tours + i + 1) + 1).reduce((a, b) => a + b, 0);
+  const revenu = (n, tours) => Array.from({ length: n }, (_, i) => rpgRevenuBaseOr(tours + i + 1)).reduce((a, b) => a + b, 0);
   let tours = d.joueur.toursRevenuOr;
   for(let i=0;i<carte.site.compteurs;i++) cycle(d);
   assert.equal(d.joueur.or,debut+revenu(carte.site.compteurs,tours),carte.id); assert.ok(site.siteEveille);
@@ -80,10 +80,10 @@ test('les quatre sites ne produisent qu’après éveil, selon leur cadence, et 
  }
 });
 
-test('Conquête : paiement, défense et sacrifice libèrent la bonne case', () => {
+test('Conquête : paiement et défense, sans vente de la créature', () => {
  const deck=Array(30).fill('ashigaru-des-braises'); const d=rpgMobaNouveauDuel({joueurDeck:deck,sorcierDeck:deck}); d.numeroTour=8; d.premierTour=false; d.manaEssaiDemarre=true; d.mulliganFait={joueur:true,sorcier:true}; d.joueur.or=3; d.joueur.main=['chien-du-guet'];
  const p=rpgMobaJouerCreature(d,'joueur','chien-du-guet','left',0); assert.ok(p.ok,JSON.stringify(p)); assert.equal(d.joueur.or,1);
- p.entite.ready=true; p.entite.malInvocation=false; assert.ok(rpgDefendre(d,'joueur',p.entite.id).ok); assert.ok(rpgEnvoyerCreatureCimetiere(d,'joueur',p.entite.id).ok); assert.equal(d.joueur.or,2); assert.ok(rpgMobaPlacementCoherent(d));
+ p.entite.ready=true; p.entite.malInvocation=false; assert.ok(rpgDefendre(d,'joueur',p.entite.id).ok); assert.equal(rpgEnvoyerCreatureCimetiere(d,'joueur',p.entite.id).ok,false); assert.equal(d.joueur.or,1); assert.ok(rpgMobaPlacementCoherent(d));
 });
 
 test('les morts simultanées en mêlée ne rapportent pas d’or', async () => {
@@ -206,6 +206,6 @@ test('Conquête : activation du Négociant rapporte une pièce', () => {
 test('une ancienne sauvegarde conserve les compteurs par camp sans doubler le revenu', () => {
  const d=duel(); d.numeroTour=5; d.tour='joueur'; delete d.joueur.toursRevenuOr; delete d.sorcier.toursRevenuOr;
  d.joueur.or=d.sorcier.or=0;
- rpgFinDeTour(d); assert.equal(d.sorcier.or,3); assert.equal(d.sorcier.toursRevenuOr,3);
- rpgFinDeTour(d); assert.equal(d.joueur.or,4); assert.equal(d.joueur.toursRevenuOr,4);
+ rpgFinDeTour(d); assert.equal(d.sorcier.or,2); assert.equal(d.sorcier.toursRevenuOr,3);
+ rpgFinDeTour(d); assert.equal(d.joueur.or,3); assert.equal(d.joueur.toursRevenuOr,4);
 });

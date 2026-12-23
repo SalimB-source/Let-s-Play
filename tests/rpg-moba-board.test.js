@@ -797,7 +797,7 @@ test('La Grande Pesée asks for a payment lane before a separate transfer lane',
     const engine = await server.ssrLoadModule('/src/games/rpgMobaLocal.js');
     const { mobaInfliger } = await server.ssrLoadModule('/src/games/rpgMoba.js');
     let duel;
-    const initialiser = () => { duel = voiesLateralesBlessees(engine.rpgMobaNouveauDuel({ joueurDeck: Array(30).fill('ashigaru-des-braises'), sorcierDeck: Array(30).fill('ashigaru-des-braises'), joueurCouleurs: ['braise'], sorcierCouleurs: ['braise'], rng: () => .5 })); return duel; };
+    const initialiser = () => { duel = voiesLateralesBlessees(engine.rpgMobaNouveauDuel({ joueurDeck: Array(30).fill('ashigaru-des-braises'), sorcierDeck: Array(30).fill('ashigaru-des-braises'), joueurCouleurs: ['braise'], sorcierCouleurs: ['braise'], rng: () => .5 })); duel.joueur.or = 10; return duel; };
     const props = { onQuitter: () => {}, initialiser };
     root = createRoot(document.getElementById('root'));
     await act(async () => root.render(React.createElement(Board, props)));

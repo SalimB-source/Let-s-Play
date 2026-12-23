@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rpgDemarrerManaEssai, rpgFinDeTour, rpgMulligan, rpgPeutRepondre, rpgConditionEmbuscadeRemplie, rpgNouveauDuel, rpgJouerCreature } from '../src/games/rpgDuel.js';
+import { rpgDemarrerManaEssai, rpgFinDeTour, rpgMulligan, rpgPeutRepondre, rpgConditionEmbuscadeRemplie, rpgJouerCreature } from '../src/games/rpgDuel.js';
 import { cardById } from '../src/games/rpgCards.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaDeclarerAttaque, rpgMobaLancerAttaque, rpgMobaLancerMagie, rpgMobaPlacementCoherent } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaJouerCreature, rpgMobaDeclarerAttaque, rpgMobaLancerAttaque, rpgMobaLancerMagie, rpgMobaPlacementCoherent } from '../src/games/rpgMobaLocal.js';
+import { rpgNouveauDuel, rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 
 function pret(moba = true) {
   const deck = Array(30).fill('gardienne-des-portes-de-sable');

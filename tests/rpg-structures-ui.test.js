@@ -28,21 +28,21 @@ test('structures : règle courte, coût, PV et peinture visibles, sans fouille n
       try {
         const doc = dom.window.document;
         const face = doc.querySelector('#table .rpg-card');
-        assert.match(face.getAttribute('aria-label'), /Structure.*coût 2.*3 PV/);
+        assert.match(face.getAttribute('aria-label'), /Structure.*coût 2.*5 PV/);
         assert.doesNotMatch(face.getAttribute('aria-label'), /site protégé|site éveillé/);
-        assert.equal(face.querySelector('.rpg-card__foot .rpg-stat-value')?.textContent, '3');
+        assert.equal(face.querySelector('.rpg-card__foot .rpg-stat-value')?.textContent, '5');
         assert.equal(face.querySelector('.rpg-card__stat--atk'), null);
         assert.equal(face.querySelector('.rpg-card__compteurs-creature'), null);
         assert.match(face.querySelector('img').src, new RegExp(`${carte.id}\\.jpg`));
         const ficheVisible = doc.querySelector('#preview');
         assert.equal(ficheVisible.querySelector('.rpg-hover-card-preview__type')?.textContent, 'Structure');
         assert.match(ficheVisible.textContent, /Au début de votre tour : gagnez 1 or/);
-        assert.match(ficheVisible.textContent, /3 PV/);
+        assert.match(ficheVisible.textContent, /5 PV/);
         assert.doesNotMatch(ficheVisible.textContent, /prochain tour|réserve commune|sans compteurs/);
         assert.ok(ficheVisible.querySelector('.rpg-regle-details button[aria-expanded="false"]'));
         const repli = doc.querySelector(`#board [data-moba-entity="${pose.entite.id}"] .moba__slot`);
         assert.ok(repli);
-        assert.match(repli.getAttribute('aria-label'), /structure, 3 PV/);
+        assert.match(repli.getAttribute('aria-label'), /structure, 5 PV/);
         assert.doesNotMatch(repli.getAttribute('aria-label'), /protégé|éveillé/);
         assert.equal(repli.querySelector('.rpg-card__compteurs-creature'), null);
       } finally { dom.window.close(); }

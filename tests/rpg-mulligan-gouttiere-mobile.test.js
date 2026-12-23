@@ -113,7 +113,7 @@ test('le mulligan MOBA et le reste du volet ne sont pas touchés', () => {
   assert.match(moba, /--moba-mulligan-gap:\s*clamp\(12px, 1\.2vw, 16px\)/);
   assert.doesNotMatch(moba, /--rpg-mulligan-gap/);
   assert.match(battle, /\.rpg-mulligan__stage\s*\{[^}]*container-type:\s*size;/s);
-  assert.match(battle, /\.rpg-mulligan__card\s*\{[^}]*aspect-ratio:\s*4 \/ 5;/s);
+  assert.match(battle, /\.rpg-mulligan__card\s*\{[^}]*aspect-ratio:\s*2 \/ 3;/s);
   assert.match(battle, /\.rpg-mulligan__card\s*\{[^}]*overflow:\s*hidden;/s);
 });
 

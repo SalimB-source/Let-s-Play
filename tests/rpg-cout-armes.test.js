@@ -4,11 +4,12 @@ import { RPG_ARME_CARDS, cardById } from '../src/games/rpgCards.js';
 import { RPG_TOUR_OUBLIEE_ARMES } from '../src/games/rpgTourOubliee.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
 import { invocationPossible, limiteTourArme, rpgNumeroTour } from '../src/games/rpgInvocation.js';
-import { rpgNouveauDuel, rpgMulligan, rpgDemarrerManaEssai, rpgJouerCreature, rpgJouerArme, rpgActiverCapacite } from '../src/games/rpgDuel.js';
-import { MOBA_ARMES, rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaJouerArme, rpgMobaPeutPayer, rpgMobaPasserSort } from '../src/games/rpgMobaLocal.js';
+import { rpgMulligan, rpgDemarrerManaEssai, rpgJouerCreature, rpgJouerArme, rpgActiverCapacite } from '../src/games/rpgDuel.js';
+import { MOBA_ARMES, rpgMobaJouerCreature, rpgMobaJouerArme, rpgMobaPeutPayer, rpgMobaPasserSort } from '../src/games/rpgMobaLocal.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { choisirCarteIA } from '../src/games/rpgAI.js';
 import { rpgMobaChoisirMagieIA } from '../src/games/rpgMobaAI.js';
+import { rpgNouveauDuel, rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 
 const armes = [...RPG_ARME_CARDS, ...RPG_TOUR_OUBLIEE_ARMES];
 function table(mode, distance = false, cote = 'joueur') {

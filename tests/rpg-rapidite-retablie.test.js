@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
 import { cardById } from '../src/games/rpgCards.js';
 import { effetsDetailles } from '../src/games/effetIcons.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgPeutAttaquer, rpgFinDeTour, rpgMulligan, rpgDemarrerManaEssai, rpgPeutActiverCapacite, rpgChoisirBloqueurs } from '../src/games/rpgDuel.js';
+import { rpgJouerCreature, rpgPeutAttaquer, rpgFinDeTour, rpgMulligan, rpgDemarrerManaEssai, rpgPeutActiverCapacite, rpgChoisirBloqueurs } from '../src/games/rpgDuel.js';
 import { rpgSouffreMalInvocation, rpgActivationAttendProchainTour } from '../src/games/rpgStatutsCreature.js';
 import { rpgPeutBouger } from '../src/games/rpgMouvement.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaDeclarerAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaJouerCreature, rpgMobaDeclarerAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaCartePourApercu } from '../src/games/rpgMobaPresentation.js';
+import { rpgNouveauDuel, rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 
 const rapides = `messagere-des-cendres fennec-des-decombres gerboise-des-ruines bouchra-guerriere-des-cretes ifrit-des-ergs djinn-des-braises-voilees djinn-de-la-flamme-mourante djinn-du-dernier-brasier djinn-de-la-premiere-etincelle djinn-de-la-fleche-ardente djinn-des-ailes-de-cendre djinn-de-foudre danseuse-des-ombres-de-dune le-cavalier-du-bucher chevalier-sacre-des-braises chien-de-sable guepard salem feriel serpent-des-deux-rivages veilleuse-au-corbeau-noir cotre-de-course le-renegat le-chasseur-d-ocracoke cavalier-des-deux-sabres ronin-du-soleil-rouge chacal-du-seuil lionne-du-midi-ardent seigneur-des-machoires lambeau chauve-souris-du-seuil buveur-de-nuits ifrit-d-encre`.split(' ');
 
@@ -125,7 +126,7 @@ for (const moba of [false, true]) for (const [id, rapidite] of [['chien-du-guet'
 for (const moba of [false, true]) for (const [source, token] of [['tarek', 'chien-de-sable'], ['kusayla-roi-des-imazighen', 'guepard']]) {
   test(`${moba ? 'Conquête' : 'duel'} : ${source} crée un jeton rapide capable d’attaquer`, () => {
     const d = partie({ moba }); passer(d); passer(d);
-    d.numeroTour = 20;
+    d.numeroTour = 20; d.joueur.or = 10;
     const parent = poser(d, 'joueur', source);
     if (source === 'tarek') {
       assert.equal(d.joueur.creatures.some(c => c.carteId === token), false);

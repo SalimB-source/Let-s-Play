@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cardById, magieById } from '../src/games/rpgCards.js';
-import { rpgNouveauDuel, rpgActiverCapacite, rpgBlesserCreature, rpgMulligan, rpgDemarrerManaEssai } from '../src/games/rpgDuel.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaActiverEffetReponse } from '../src/games/rpgMobaLocal.js';
+import { rpgActiverCapacite, rpgBlesserCreature, rpgMulligan, rpgDemarrerManaEssai } from '../src/games/rpgDuel.js';
+import { rpgMobaJouerCreature, rpgMobaActiverEffetReponse } from '../src/games/rpgMobaLocal.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
+import { rpgNouveauDuel, rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 
 const cartes = [
   ['volva-soigneuse', 'arrivee', 'soin-creatures', 'eau-de-la-source'],

@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mobaNouveau } from '../src/games/rpgMoba.js';
 import { rpgMobaCiblesIndividuelles, rpgMobaCibleIndividuelleEncoreLegale, rpgMobaExcedentOverkill } from '../src/games/rpgMobaAttaqueIndividuelle.js';
-import { rpgDemarrerManaEssai, rpgFinDeTour, rpgMulligan, rpgLancerMagie, rpgNouveauDuel } from '../src/games/rpgDuel.js';
-import { rpgMobaJouerCreature, rpgMobaNouveauDuel, rpgMobaDeclarerAttaque, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaPeutEmbuscade, rpgMobaLancerMagie, rpgMobaResoudreArrivee } from '../src/games/rpgMobaLocal.js';
+import { rpgDemarrerManaEssai, rpgFinDeTour, rpgMulligan, rpgLancerMagie } from '../src/games/rpgDuel.js';
+import { rpgMobaJouerCreature, rpgMobaDeclarerAttaque, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaPeutEmbuscade, rpgMobaLancerMagie, rpgMobaResoudreArrivee } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaChoisirMagieIA } from '../src/games/rpgMobaAI.js';
+import { rpgNouveauDuel, rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 
 const entite = (id, lane, attrs = {}) => ({ id, carteId: 'ashigaru-des-braises', mobaLane: lane, atk: 3, def: 2, pv: 2, pvMax: 2, ...attrs });
 function position(attackerAttrs = {}, targets = []) {

@@ -7,10 +7,10 @@ import { RPG_SITES_LEGENDAIRES } from '../src/games/rpgSitesLegendaires.js';
 import { effetsDetailles } from '../src/games/effetIcons.js';
 import { texteApercuSansDoublons } from '../src/games/rpgCardResume.js';
 
-for (const c of RPG_STRUCTURES) test(`${c.id} : revenu et non-combat en deux phrases`, () => {
+for (const c of RPG_STRUCTURES) test(`${c.id} : revenu et bonus continu en deux phrases`, () => {
   const r = lectureCarte(c);
-  assert.equal(r.texte, 'Au début de votre tour : gagnez 1 or. Ne combat pas.');
-  assert.ok(r.texte.length < 70);
+  assert.match(r.texte, /^Au début de votre tour : gagnez 1 or\. Vos créatures \S+ : \+.+\.$/);
+  assert.ok(r.texte.length < 90);
   assert.match(r.details, /destructible.*prochain tour.*Conquête/);
 });
 

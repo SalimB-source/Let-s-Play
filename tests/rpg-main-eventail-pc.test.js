@@ -75,7 +75,7 @@ test('PC : main à gauche, en rangées droites pour le duel large, en éventail 
         }));
         const contexte = `${width}×${height}, ${nombre}, ${moba ? 'Conquête' : mana ? 'Duel/PvP essai' : 'Duel classique'}`;
         for (const carte of valeurs) {
-          assert.ok(carte.largeur >= 84, `pas de miniaturisation (${carte.largeur}px) : ${contexte}`);
+          assert.ok(carte.largeur >= 78, `pas de miniaturisation (${carte.largeur}px) : ${contexte}`);
           assert.ok(carte.hauteur >= carte.largeur * 1.2, `face 4:5 : ${contexte}`);
           assert.ok(carte.left >= 0 && carte.right <= width && carte.bottom <= height, `pas de rognage ${JSON.stringify(carte)} : ${contexte}`);
           assert.ok(carte.point, `chaque carte accessible : ${contexte}`);

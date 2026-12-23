@@ -24,6 +24,32 @@ const CHAMBRE_BASSE = {
   ecu: 'M162 356H338C426 376 464 400 464 446V521L250 589 36 521V446C36 400 74 376 162 356Z',
 };
 const BANDEAU = 'M4 320 30 306H470L496 320V360L470 374H30L4 360Z';
+
+/* Les deux formats de la carte écrite. La face des vignettes est en 4:5. Celle
+   de la main et de l'aperçu est en 2:3 : la peinture y gagne 105 unités de
+   haut, le sable 20. */
+const COURTE = {
+  hauteur: 625, exterieur: EXTERIEUR, haute: CHAMBRE_HAUTE, basse: CHAMBRE_BASSE, bandeau: BANDEAU,
+  reflet: 'M36 240C40 280 74 304 128 324H36ZM464 240C460 280 426 304 372 324H464Z',
+  dunes: 'M20 625V566C130 558 200 524 250 494 300 524 370 558 480 566V625Z', filet: 'M247 356h6v146h-6z',
+  losange: 'M250 360 264 378 250 396 236 378Z', eclat: 'M250 363 261 378H250Z',
+};
+const LONGUE = {
+  hauteur: 750,
+  exterieur: {
+    droit: 'M36 8H464Q492 8 492 36V714Q492 742 464 742H36Q8 742 8 714V36Q8 8 36 8Z',
+    ecu: 'M36 8H464Q492 8 492 36V665L250 742 8 665V36Q8 8 36 8Z',
+  },
+  haute: 'M36 34H464V317C464 375 426 407 338 431H162C74 407 36 375 36 317Z',
+  basse: {
+    droit: 'M162 461H338C426 481 464 505 464 551V716H36V551C36 505 74 481 162 461Z',
+    ecu: 'M162 461H338C426 481 464 505 464 551V646L250 714 36 646V551C36 505 74 481 162 461Z',
+  },
+  bandeau: 'M4 425 30 411H470L496 425V465L470 479H30L4 465Z',
+  reflet: 'M36 345C40 385 74 409 128 429H36ZM464 345C460 385 426 409 372 429H464Z',
+  dunes: 'M20 750V691C130 683 200 649 250 619 300 649 370 683 480 691V750Z', filet: 'M247 461h6v166h-6z',
+  losange: 'M250 465 264 483 250 501 236 483Z', eclat: 'M250 468 261 483H250Z',
+};
 const FENETRE_TABLE = {
   droit: 'M30 30H470V276C470 312 456 330 438 346 456 362 470 380 470 416V595H30V416C30 380 44 362 62 346 44 330 30 312 30 276Z',
   ecu: 'M30 30H470V276C470 312 456 330 438 346 456 362 470 380 470 416V523L250 593 30 523V416C30 380 44 362 62 346 44 330 30 312 30 276Z',
@@ -49,19 +75,19 @@ const OR = degrade('or', [[0, '#fff0b8'], [0.22, '#d9a648'], [0.5, '#80551d'], [
 const ACIER = degrade('fond', [[0, '#f2f6f9'], [0.12, '#a9b3bc'], [0.26, '#69737d'], [0.4, '#c9d2d9'], [0.5, '#eef3f6'], [0.62, '#8b96a0'], [0.8, '#4e5862'], [0.92, '#9ea9b3'], [1, '#5d6771']], 'x1="0" y1="0" x2="1" y2="1"');
 const ARGENT = degrade('or', [[0, '#ffffff'], [0.25, '#b4bec7'], [0.5, '#57616b'], [0.75, '#dbe2e8'], [1, '#6c7680']], 'x1="0" y1="0" x2="1" y2="1"');
 const trait = (d, epaisseur, dore) => `<path d="${d}" fill="none" stroke="${NUIT}" stroke-width="${epaisseur + dore}"/><path d="${d}" fill="none" stroke="url(#or)" stroke-width="${dore}"/>`;
-const svg = (contenu) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 625" preserveAspectRatio="none">${contenu}</svg>`;
+const svg = (contenu, hauteur = 625) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 ${hauteur}" preserveAspectRatio="none">${contenu}</svg>`;
 
-function dessinCarte([a, b], rarete, forme, arme) {
-  const exterieur = EXTERIEUR[forme];
-  const basse = CHAMBRE_BASSE[forme];
+function dessinCarte([a, b], rarete, forme, arme, format) {
+  const exterieur = format.exterieur[forme];
+  const basse = format.basse[forme];
   return svg(`<defs>${arme ? ARGENT + ACIER : OR + degrade('fond', [[0, meler(a, '#120d12', 0.66)], [1, meler(b, '#0c090c', 0.36)]], 'x1="0" y1="0" x2="1" y2="1"')}${degrade('sable', [[0, '#f8e9c4'], [1, '#dfbd80']])}${degrade('nom', [[0, meler(a, '#1b1213', 0.34)], [1, meler(b, '#1b1213', 0.34)]], 'x1="0" y1="0" x2="1" y2="0"')}<clipPath id="bas"><path d="${basse}"/></clipPath></defs>`
-    + `<path d="${exterieur}${CHAMBRE_HAUTE}" fill="url(#fond)" fill-rule="evenodd"/>`
-    + `<path d="M36 240C40 280 74 304 128 324H36ZM464 240C460 280 426 304 372 324H464Z" fill="${arme ? '#ffffff' : meler(a, '#ffffff', 0.86)}" opacity=".28"/>`
-    + trait(exterieur, 6, 8) + trait(CHAMBRE_HAUTE, 6, 5)
-    + `<path d="${basse}" fill="url(#sable)"/><g clip-path="url(#bas)" fill="#c08a3e"><path d="M20 625V566C130 558 200 524 250 494 300 524 370 558 480 566V625Z" opacity=".24"/><path d="M247 356h6v146h-6z" opacity=".26"/></g>`
+    + `<path d="${exterieur}${format.haute}" fill="url(#fond)" fill-rule="evenodd"/>`
+    + `<path d="${format.reflet}" fill="${arme ? '#ffffff' : meler(a, '#ffffff', 0.86)}" opacity=".28"/>`
+    + trait(exterieur, 6, 8) + trait(format.haute, 6, 5)
+    + `<path d="${basse}" fill="url(#sable)"/><g clip-path="url(#bas)" fill="#c08a3e"><path d="${format.dunes}" opacity=".24"/><path d="${format.filet}" opacity=".26"/></g>`
     + trait(basse, 6, 5)
-    + `<path d="${BANDEAU}" fill="url(#nom)" stroke="${NUIT}" stroke-width="11"/><path d="${BANDEAU}" fill="none" stroke="url(#or)" stroke-width="5"/>`
-    + `<path d="M250 360 264 378 250 396 236 378Z" fill="${rarete}" stroke="#1a0f08" stroke-width="5"/><path d="M250 363 261 378H250Z" fill="#fff" opacity=".5"/>`);
+    + `<path d="${format.bandeau}" fill="url(#nom)" stroke="${NUIT}" stroke-width="11"/><path d="${format.bandeau}" fill="none" stroke="url(#or)" stroke-width="5"/>`
+    + `<path d="${format.losange}" fill="${rarete}" stroke="#1a0f08" stroke-width="5"/><path d="${format.eclat}" fill="#fff" opacity=".5"/>`, format.hauteur);
 }
 
 function dessinTable([a, b], rarete, forme, arme) {
@@ -74,7 +100,7 @@ function dessinTable([a, b], rarete, forme, arme) {
 }
 
 const cache = new Map();
-/** Les deux dessins d'une carte, prêts pour `background-image`. */
+/** Les dessins d'une carte, prêts pour `background-image`. */
 export function cadresSablier(carte, { ecu = false } = {}) {
   const couleurs = couleursSablier(carte);
   const rarete = RARETES[cardRarityInfo(carte).key] ?? RARETES.commune;
@@ -83,7 +109,7 @@ export function cadresSablier(carte, { ecu = false } = {}) {
   const cle = [...couleurs, rarete, forme, arme].join('|');
   if (!cache.has(cle)) {
     const url = (dessin) => `url("data:image/svg+xml,${encodeURIComponent(dessin)}")`;
-    cache.set(cle, { carte: url(dessinCarte(couleurs, rarete, forme, arme)), table: url(dessinTable(couleurs, rarete, forme, arme)) });
+    cache.set(cle, { carte: url(dessinCarte(couleurs, rarete, forme, arme, COURTE)), longue: url(dessinCarte(couleurs, rarete, forme, arme, LONGUE)), table: url(dessinTable(couleurs, rarete, forme, arme)) });
   }
   return cache.get(cle);
 }
@@ -92,12 +118,13 @@ export function cadresSablier(carte, { ecu = false } = {}) {
 // médaillons ; un écu perd une ligne à cause de sa pointe.
 const LARGEUR = { stats: 292, seul: 380 };
 const HAUTEUR = { droit: 176, ecu: 142 };
+const HAUTEUR_LONGUE = { droit: 196, ecu: 154 };
 const CHASSE = 0.41;
 
 /** Le corps du texte, en centièmes de la largeur de la carte : le plus grand qui tient. */
-export function corpsTexte({ motsCles, regles, activation }, { ecu = false, stats = true } = {}) {
+export function corpsTexte({ motsCles, regles, activation }, { ecu = false, stats = true, longue = false } = {}) {
   const largeur = stats ? LARGEUR.stats : LARGEUR.seul;
-  const hauteur = HAUTEUR[ecu ? 'ecu' : 'droit'];
+  const hauteur = (longue ? HAUTEUR_LONGUE : HAUTEUR)[ecu ? 'ecu' : 'droit'];
   const lignes = [motsCles, ...regles.map(({ titre, texte }) => (titre ? `${titre} : ${texte}` : texte)), activation ? `Activé : ${activation.texte}` : '']
     .filter(Boolean).map((ligne) => ligne.length);
   for (let corps = 31; corps > 16; corps -= 1) {

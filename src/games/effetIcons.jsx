@@ -31,6 +31,7 @@ import {
   estEffetPonctuel,
   pastillesPourCarte,
   iconePourLigne,
+  definitionCourtePastille,
 } from './effetIcons.js';
 import { pierreEffet, plaqueEffet, plaqueNue, PLAQUE_COTE, ELEMENT_TEINTES } from './effetPlaques.js';
 import { tailleBadgesMoba } from './rpgMobaBadgeFit.js';
@@ -380,6 +381,32 @@ export function PastillesCarte({
         />
       ))}
     </span>
+  );
+}
+
+/** « À distance » s'imprime parmi les mots-clés sans être un effet : elle n'a de
+ * pastille que là où l'on explique les mots écrits sur la carte. */
+export const PASTILLE_DISTANCE = Object.freeze({
+  cle: 'distance', icone: 'i-coup-rapide', label: 'À distance', valeur: null,
+  description: 'Se place à l’arrière et tire dans sa colonne, avec 8 % de chances de rater. Une créature de mêlée devant elle la protège des attaques ordinaires.',
+});
+
+/** Les mots-clés d'une carte agrandie, chacun dans son encadré avec ce qu'il
+ * veut dire : rien à survoler ni à toucher pour lire une définition. */
+export function DefinitionsMotsCles({ pastilles, effetsEpuises = [], effetsInactifs = [] }) {
+  if (!pastilles.length) return null;
+  return (
+    <dl className="rpg-mots-cles__liste" aria-label="Mots-clés">
+      {pastilles.map((pastille) => {
+        const etat = effetsEpuises.includes(pastille.cle) ? 'épuisé' : effetsInactifs.includes(pastille.cle) ? 'inactif' : null;
+        return (
+          <div key={pastille.cle} className={`rpg-mots-cles__encadre${etat ? ' is-eteint' : ''}`} data-mot-cle={pastille.cle}>
+            <dt><IconePastille pastille={pastille.cle === 'distance' ? { ...pastille, cle: 'coupRapide' } : pastille} size={22} /><LibellePastille pastille={pastille} />{etat && <small> — {etat}</small>}</dt>
+            <dd>{definitionCourtePastille(pastille)}</dd>
+          </div>
+        );
+      })}
+    </dl>
   );
 }
 

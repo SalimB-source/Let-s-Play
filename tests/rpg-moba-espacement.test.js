@@ -16,7 +16,7 @@ test('les voies latérales et la main MOBA disposent de plus d’espace', () => 
     assert.equal(style('.moba__hand-cards').gap, 'clamp(18px, 2.2vw, 30px)');
     // JSDOM normalise désormais min(vw, vh) en px ; vérifier la déclaration
     // d'origine plutôt qu'une sérialisation dépendante de sa version.
-    assert.match(css, /\.moba \.moba__hand-item \{ position: relative; flex: 0 1 min\(7\.65vw, 12\.75vh, 105px\)/);
+    assert.match(css, /\.moba \.moba__hand-item \{ position: relative; flex: 0 1 min\(6\.4vw, 10\.6vh, 88px\)/);
     assert.match(style('.moba__hand-item').maxWidth, /^calc\(14\.333% - /);
   } finally { dom.window.close(); }
 });
@@ -27,7 +27,7 @@ test('six cartes restent dans la main après l’augmentation de leur espacement
     const dock = width * (portrait ? .96 : width <= 700 ? .64 : .65);
     const basis = portrait ? Math.min(width * .1275, height * .0935, 70)
       : width <= 700 ? Math.min(width * .085, height * .1105, 75)
-        : Math.min(width * .097, height * .152, 180);
+        : Math.min(width * .081, height * .126, 150);
     const maxWidth = width >= 1200
       ? (dock - 5 * Math.min(22, Math.max(12, width * .015))) / 6
       : dock * .14333 - Math.min(15.77, Math.max(8.6, width * .01075));
@@ -64,7 +64,7 @@ test('sur PC paysage, les cinq positions gardent leur place avec des icônes sé
     assert.ok(media, 'les formats courts et portrait gardent leurs propres tailles');
     const declaration = (selector, property) => [...media.cssRules].find((rule) => rule.selectorText === selector)?.style.getPropertyValue(property).trim();
     assert.equal(declaration('.moba', '--moba-card-size').replaceAll(' ', ''), 'min(12vw,15.8vh,186px)');
-    assert.equal(declaration('.moba .moba__hand-item', 'flex-basis').replaceAll(' ', ''), 'min(9.7vw,15.2vh,180px)');
+    assert.equal(declaration('.moba .moba__hand-item', 'flex-basis').replaceAll(' ', ''), 'min(8.1vw,12.6vh,150px)');
     assert.match(declaration('.moba .moba__hand-item', 'max-width'), /100%.*clamp\(12px, 1\.5vw, 22px\)/);
     assert.match(css, /grid-template-columns: 2fr 1fr 2fr/);
     assert.match(css, /\.moba \.moba__real-slot \.rpg-card\.moba__slot \{[^}]*aspect-ratio: 4 \/ 5/);
@@ -72,11 +72,11 @@ test('sur PC paysage, les cinq positions gardent leur place avec des icônes sé
     // moitié du plateau (60 % de la hauteur) aux tailles PC courantes.
     for (const [width, height] of [[1366, 768], [1568, 883], [1920, 1080]]) {
       const card = Math.min(width * .12, height * .158, 186);
-      const hand = Math.min(width * .097, height * .152, 180);
+      const hand = Math.min(width * .081, height * .126, 150);
       const gap = Math.min(26, Math.max(12, width * .018));
       const effet = Math.min(36, Math.max(21, card * .26));
       assert.ok(card * 1.25 + 18 + 30 <= height * .30, `${width}×${height} : deux rangées entières`);
-      assert.ok(hand * 1.25 + 8 <= height * .21, `${width}×${height} : main entière`);
+      assert.ok(hand * 1.5 + 8 <= height * .21, `${width}×${height} : main entière`);
       assert.ok(card * 2 + gap <= width * .6 * .4, `${width}×${height} : deux cartes sur le flanc`);
       assert.ok(gap - effet * .36 >= 6, `${width}×${height} : les pierres d'effets ne se touchent pas`);
     }

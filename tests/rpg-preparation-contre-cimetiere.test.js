@@ -78,15 +78,13 @@ test('une arrivée adverse annoncée est annulée sans contrecarrer la créature
   assert.equal(Boolean(d.renfortChoixEnAttente), false);
 });
 
-test('envoi volontaire : défenseur engagé, mort et adversaire protégés', () => {
+test('envoi volontaire : refusé pour ses créatures comme pour celles de l’adversaire', () => {
   const d = partie(), e = placer(d, 'drakkar-a-tete-de-dragon');
   e.attaquee = true; d.joueur.deck = ['chien-du-guet'];
   const adverse = placer(d, 'garde-du-voile', 'sorcier');
   assert.equal(rpgEnvoyerCreatureCimetiere(d, 'joueur', adverse.id).ok, false);
-  assert.equal(rpgEnvoyerCreatureCimetiere(d, 'joueur', e.id).ok, true);
-  assert.equal(d.joueur.creatures.includes(e), false);
-  assert.ok(d.joueur.cimetiere.includes(e.carteId));
-  assert.ok(d.joueur.main.includes('chien-du-guet'), 'effet de mort déclenché');
+  assert.equal(rpgEnvoyerCreatureCimetiere(d, 'joueur', e.id).ok, false);
+  assert.equal(d.joueur.creatures.includes(e), true);
 });
 
 test('l’IA ne réserve plus ses contreurs avant de passer son tour', () => {
@@ -102,5 +100,5 @@ test('les intentions PvP sont validées côté arbitre', () => {
   const d = partie(); d.pvp = true; d.mulliganFait = { joueur: true, sorcier: true };
   const e = placer(d, 'garde-du-voile');
   assert.equal(rpgPvpAppliquer(d, 'joueur', { type: 'preparer-contre', entiteId: e.id }).ok, false);
-  assert.equal(rpgPvpAppliquer(d, 'joueur', { type: 'envoyer-cimetiere', entiteId: e.id }).ok, true);
+  assert.equal(rpgPvpAppliquer(d, 'joueur', { type: 'envoyer-cimetiere', entiteId: e.id }).ok, false);
 });

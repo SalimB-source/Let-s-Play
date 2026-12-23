@@ -2,12 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RPG_DUEL_CARDS, RPG_JETON_CARDS, cardById } from '../src/games/rpgCards.js';
 import { RPG_TOUR_OUBLIEE_CARTES } from '../src/games/rpgTourOubliee.js';
-import { rpgDemarrerManaEssai, rpgFinDeTour, rpgMulligan, rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgPeutAttaquer, rpgPeutRepondre } from '../src/games/rpgDuel.js';
+import { rpgDemarrerManaEssai, rpgFinDeTour, rpgMulligan, rpgJouerCreature, rpgJouerArme, rpgPeutAttaquer, rpgPeutRepondre } from '../src/games/rpgDuel.js';
 import { MOBA_RAPIDITE_EMBUSCADES } from '../src/games/rpgMobaRapidite.js';
 import { MOBA_EMBUSCADES_IMPRIMEES } from '../src/games/rpgMobaEmbuscadesImprimees.js';
 import { rpgMobaCartePourApercu, rpgMobaNotesCarte } from '../src/games/rpgMobaPresentation.js';
 import { rpgMobaChoisirEmbuscadeIA } from '../src/games/rpgMobaAI.js';
-import { rpgMobaNouveauDuel, rpgMobaPeutEmbuscade, rpgMobaJouerCreature, rpgMobaPasserCreature, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaJouerArme, rpgMobaLancerMagie, rpgMobaPlacementCoherent, rpgMobaResoudreArrivee } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaPeutEmbuscade, rpgMobaJouerCreature, rpgMobaPasserCreature, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaJouerArme, rpgMobaLancerMagie, rpgMobaPlacementCoherent, rpgMobaResoudreArrivee } from '../src/games/rpgMobaLocal.js';
+import { rpgNouveauDuel, rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 
 /** Scène préparée : la règle n'autorise qu'une invocation normale par camp et
  * par tour, mais un test qui installe un plateau en pose plusieurs. */

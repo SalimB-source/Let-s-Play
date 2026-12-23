@@ -919,6 +919,34 @@ export function definitionPastille(pastille) {
     : definition(pastille.valeur ?? null);
 }
 
+// Le sens d'un mot-clé en une ou deux phrases, pour la carte agrandie en partie.
+// Les cas particuliers restent dans la définition complète du catalogue.
+const EFFET_DEFINITIONS_COURTES = {
+  clairvoyance: 'Voit les créatures avec Infiltration : elle peut les viser et leur riposter. Empêche l’Envol adverse de frapper directement votre sorcier.',
+  infiltration: 'Ne peut être visée que par Infiltration ou Clairvoyance, et jamais par un sort ou un effet activé. Sa première attaque ignore les Défenseurs et la riposte, puis elle perd Infiltration.',
+  coupCritique: 'Peut multiplier ses dégâts en combat (8 % de chances par source). Toujours réussi contre une créature déjà blessée.',
+  defenseur: 'Ne peut pas attaquer. Les attaques adverses doivent la viser en premier.',
+  contreAttaque: 'Riposte aussi aux attaques à distance, aux Attaques ciblées et aux effets de créature adverses.',
+  esquive: 'Ajoute 8 % de chances d’éviter une attaque ou un effet de créature adverse, en plus des 8 % de base.',
+  overkill: 'Les dégâts en trop sur une créature touchent aussi le sorcier adverse et, en Duel, la créature derrière elle.',
+  envol: 'Peut viser n’importe quelle créature. Seuls Envol, À distance et Attaque ciblée peuvent l’attaquer.',
+  fauchage: 'Inflige aussi la moitié de ses dégâts aux créatures voisines de sa cible, sur la même rangée.',
+  bouclier: 'Bloque le premier effet de créature adverse qui la touche, puis se brise. Les attaques passent.',
+  coupRapide: 'Peut viser une créature adverse n’importe où et la frappe sans subir sa riposte. Les Défenseurs restent prioritaires.',
+  abordage: 'Capture une créature adverse, selon la condition écrite sur la carte. Elle revient en jeu si son capteur meurt.',
+};
+
+/** Définition courte d'une pastille ; à défaut, sa description habituelle, ou
+ * sa première phrase quand la suite ne traite que des cas particuliers. */
+export function definitionCourtePastille(pastille) {
+  const complete = String(pastille?.description || definitionPastille(pastille) || '').trim();
+  if (pastille?.cle === 'bouclier' && pastille.parfait) return complete.split(/(?<=\.)\s+/u)[0];
+  const courte = EFFET_DEFINITIONS_COURTES[pastille?.cle];
+  if (courte) return courte;
+  if (['aura', 'malediction'].includes(pastille?.cle)) return complete.split(/(?<=\.)\s+/u)[0];
+  return complete && complete[0].toUpperCase() + complete.slice(1);
+}
+
 /**
  * La lecture d’une fiche pour ses pastilles : chacune **avec ce qu’elle fait**
  * (`description`), et le texte de règle qui reste une fois les sections de

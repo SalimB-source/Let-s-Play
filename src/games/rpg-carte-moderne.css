@@ -32,6 +32,15 @@
   object-fit: cover;
   object-position: 50% calc(var(--cadrage, 0) * -1.1cqw);
 }
+/* La carte de la main et de l'aperçu est en 2:3. Sa fenêtre, plus haute de
+   21 cqw, remonte moins la peinture pour garder le sujet en son milieu, et
+   jamais au point d'en découvrir le bas. */
+:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-format='long']):not(#carte-moderne) { aspect-ratio: 2 / 3; }
+:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-format='long']) > img:not(#carte-moderne) {
+  --cadrage-haut: calc(var(--cadrage, 0) * 1.1cqw);
+  padding-bottom: 35%;
+  object-position: 50% calc(-1 * max(min(0cqw, var(--cadrage-haut)), min(var(--cadrage-haut) - 10.5cqw, 32cqw)));
+}
 /* Sur la table, la peinture tient entière dans la fenêtre : une tête peinte tout
    en haut ne passe plus sous le cadre. */
 :is(body, #carte-moderne) :has(> .rpg-face-moderne[data-cadre='table']) > img:not(#carte-moderne) {
@@ -70,6 +79,8 @@
   font: 500 calc(var(--corps-texte, 4.4cqw) * var(--lettre))/1.08 'Alegreya Sablier', 'Google Sans', system-ui, sans-serif;
   font-variant-numeric: lining-nums;
 }
+.rpg-face-moderne[data-format='long'] .rpg-face-moderne__nom { top: 55.2%; height: 8.3%; }
+.rpg-face-moderne[data-format='long'] .rpg-face-moderne__texte { top: 66.4%; height: 26.2%; }
 .rpg-face-moderne[data-stats] .rpg-face-moderne__texte { inset-inline: 20.6%; }
 .rpg-face-moderne__texte > span + span { margin-top: .16em; }
 :is(body, #carte-moderne) .rpg-face-moderne__texte b { color: inherit; font: inherit; font-weight: 800; letter-spacing: normal; text-transform: none; }
@@ -80,6 +91,7 @@
   letter-spacing: .04em;
   white-space: nowrap;
 }
+.rpg-face-moderne[data-format='long'] .rpg-face-moderne__type { top: 92.7%; }
 
 /* Les faces concernées, toutes surfaces confondues. */
 :is(body, #carte-moderne) :is(.rpg-card--img, .rpg-hand__card--img, .rpg-mulligan__card, .rpg-hover-card-preview__face, :has(> .rpg-face-moderne[data-face='complete'])):has(> .rpg-face-moderne) {
@@ -309,6 +321,9 @@
 .rpg-face-moderne[data-forme='ecu'] .rpg-face-moderne__texte { height: 23.2%; }
 .rpg-face-moderne[data-forme='ecu'] .rpg-face-moderne__type { top: 88.3%; }
 :is(body, #carte-moderne) :has(> .rpg-face-moderne[data-forme='ecu']) > :is(.rpg-card__foot, .rpg-hand__stats, .rpg-mulligan__stats):not(#ecu) { bottom: 13cqw; }
+:is(body, #carte-moderne) :has(> .rpg-face-moderne[data-format='long'][data-forme='ecu']):not(#ecu) { border-radius: 8px 8px 50% 50% / 8px 8px 11.3% 11.3%; }
+.rpg-face-moderne[data-format='long'][data-forme='ecu'] .rpg-face-moderne__texte { height: 20.6%; }
+.rpg-face-moderne[data-format='long'][data-forme='ecu'] .rpg-face-moderne__type { top: 88.4%; }
 /* Au Souk, le volume derrière l'illustration n'ajoute pas de second bord. */
 :is(body, #carte-moderne) .rpg-souk__carte-volume:has(.rpg-face-moderne) {
   border-color: transparent;

@@ -7,9 +7,9 @@ import { rpgFormeEvolution, rpgAvancerEvolution, rpgNiveauEvolution, rpgCarteEvo
 import { estEtourdie, estNeutraliseeEnCombat } from './rpgEtourdissement.js';
 import { origineGainOr } from './rpgGainsOr.js';
 import { rpgNoterPrixPv } from './rpgPrixPv.js';
-import { rpgOrSacrifice } from './rpgEconomie.js';
-import { RPG_ETAL_TAILLE, RPG_ETAL_PRIX_RENOUVELLEMENT, etalActif, rpgPlacesLibresEtal } from './rpgEtal.js';
-import { rpgBonusReconstructionOr, rpgRevenuDebutTourOr, rpgProchainRevenuOr, rpgProchainRevenuSiteOr, rpgToursRevenuOr } from './rpgRevenuOr.js';
+import { RPG_OR_SACRIFICE_SITE } from './rpgEconomie.js';
+import { RPG_ETAL_TAILLE, RPG_ETAL_PRIX_RENOUVELLEMENT, etalActif, rpgPlacesLibresEtal, rpgTailleEtal } from './rpgEtal.js';
+import { rpgRevenuDebutTourOr, rpgProchainRevenuOr, rpgProchainRevenuSiteOr, rpgToursRevenuOr } from './rpgRevenuOr.js';
 import { largeurCarteDuel, largeurEntite, casesEmpreinte } from './rpgEmpreinteBase.js';
 import { ciblesFauchage, ciblesDerriereOverkill } from './rpgFauchageCombat.js';
 import { rpgConsommerInfiltration, rpgAttaquantPourInfiltration, rpgCibleSortVisible, rpgCibleActivationVisible } from './rpgInfiltration.js';
@@ -1084,16 +1084,11 @@ function gagnerOr(duel, cote, montant, raison, origine = null, cause = 'effet') 
     origine: origine ?? origineGainOr(duel, cote) }].slice(-96);
   duel.log.push(`${cote === 'joueur' ? 'Vous gagnez' : 'Le sorcier gagne'} ${montant} pièce${montant > 1 ? 's' : ''} d’or${raison ? ` (${raison})` : ''}.`);
 }
-/** Un seul versement au coffre, au début du tour uniquement. Le montant est
- * fixé avant les effets de début de tour : aucune mort ou invocation ultérieure
- * ne déclenche/rétire rétroactivement le secours. La transition sérialisable
- * n'exécute cette étape qu'une fois, même si un choix suspend la suite. */
+/** Un seul versement au coffre, au début du tour uniquement, le même que le
+ * plateau soit vide ou non. La transition sérialisable n'exécute cette étape qu'une fois, même si un choix suspend la suite. */
 function crediterRevenuDebutTour(duel) {
   const montant = rpgRevenuDebutTourOr(duel, duel.tour);
-  const raison = rpgBonusReconstructionOr(duel, duel.tour) > 0
-    ? 'début du tour, dont 1 or de reconstruction : aucune créature combattante'
-    : 'début du tour';
-  gagnerOr(duel, duel.tour, montant, raison, null, 'tour');
+  gagnerOr(duel, duel.tour, montant, 'début du tour', null, 'tour');
 }
 /** Une carte contrée rend à son propriétaire la moitié de son coût imprimé
  * en or, arrondie à l’inférieur. Ni les PV ni les sacrifices ne sont rendus.
@@ -2463,7 +2458,7 @@ function appliquerAurasSites(duel) {
       const ancien = entite.auraSites ?? { atk: 0, def: 0, gelCombatChance: 0 };
       const baseAtk = entite.atk - ancien.atk;
       const baseMax = (entite.pvMax ?? entite.def) - ancien.def;
-      let atk = 0, def = 0, minimum = 0, gelCombatChance = 0;
+      let atk = 0, def = 0, minimum = 0, gelCombatChance = 0, esquiveChance = 0, coupCritiqueChance = 0;
       for (const source of sources) {
         if (duel.moba && !mobaPartageVoie(duel.moba, source.entite.mobaLane, entite.mobaLane)) continue;
         for (const effet of source.carte.site.effets ?? []) {
@@ -2473,6 +2468,8 @@ function appliquerAurasSites(duel) {
           def += effet.def ?? 0;
           minimum = Math.max(minimum, effet.minimum ?? 0);
           gelCombatChance += Number(effet.gelCombatChance) || 0;
+          esquiveChance += Number(effet.esquiveChance) || 0;
+          coupCritiqueChance += Number(effet.coupCritiqueChance) || 0;
         }
       }
       const prochainAtk = Math.max(minimum, baseAtk + atk) - baseAtk;
@@ -2480,6 +2477,14 @@ function appliquerAurasSites(duel) {
       const deltaAtk = prochainAtk - ancien.atk, deltaDef = prochainDef - ancien.def;
       entite.auraSites = { atk: prochainAtk, def: prochainDef, gelCombatChance };
       entite.gelCombatChanceSite = gelCombatChance;
+      if ((entite.esquiveChanceSite ?? 0) !== esquiveChance) {
+        entite.esquiveChanceSite = esquiveChance;
+        recalculerEsquive(entite);
+      }
+      if ((entite.coupCritiqueChanceSite ?? 0) !== coupCritiqueChance) {
+        entite.coupCritiqueChanceSite = coupCritiqueChance;
+        recalculerCoupCritique(entite);
+      }
       if (!deltaAtk && !deltaDef) continue;
       entite.atk = Math.max(0, entite.atk + deltaAtk);
       entite.pvMax = Math.max(1, (entite.pvMax ?? entite.def) + deltaDef);
@@ -2952,6 +2957,7 @@ function calculerCoupCritique(entite, temporaire = entite?.coupCritiqueTemporair
     const critique = prototype.donne.coupCritique;
     ajouter(critique.chance ?? critique, critique.fois ?? 2);
   }
+  ajouter(entite?.coupCritiqueChanceSite, 2);
   if (!chance) return null;
   // Arrondit les sommes avant la comparaison avec le jet.
   return { chance: Math.min(1, Math.round(chance * 1e12) / 1e12), fois };
@@ -3072,6 +3078,7 @@ function calculerEsquive(entite) {
   }
   const prototype = armeCarteDe(entite);
   if (prototype?.donne?.esquive) chance += RPG_ESQUIVE_CHANCE;
+  chance += Number(entite.esquiveChanceSite) || 0;
   return Math.min(1, chance);
 }
 
@@ -7794,71 +7801,64 @@ export function rpgRefusRenouvelerEtal(duel, cote = 'joueur') {
   if ((duel.modeMana === RPG_MODE_MANA_ESSAI && !duel.manaEssaiDemarre) || !actionLibre(duel, cote)) return 'moment-invalide';
   const camp = duel[cote];
   if (camp.etalRenouvele) return 'etal-renouvele';
-  if (!camp.main.length) return 'main-vide';
   if (!(camp.deck?.length || camp.deckCount)) return 'paquet-vide';
   if ((camp.or ?? 0) < RPG_ETAL_PRIX_RENOUVELLEMENT) return 'or';
   return null;
 }
 
 /** Renouvelle l'étal une fois par tour : les cartes non réservées partent sous
- * le paquet, autant de nouvelles arrivent. `reserve` : indice de `main` gardé. */
+ * le paquet et l'étal se remplit, même s'il était vide. Un étal agrandi par une
+ * pioche garde sa taille. `reserve` : indice de `main` gardé. */
 export function rpgRenouvelerEtal(duel, cote = 'joueur', reserve = null) {
   const refus = rpgRefusRenouvelerEtal(duel, cote);
   if (refus) return { ok: false, raison: refus };
   const camp = duel[cote];
   if (reserve != null && (!Number.isInteger(reserve) || reserve < 0 || reserve >= camp.main.length)) return { ok: false, raison: 'hors-main' };
   const sortantes = camp.main.filter((_, index) => index !== reserve);
-  if (!sortantes.length) return { ok: false, raison: 'main-vide' };
+  const taille = Math.max(camp.main.length, rpgTailleEtal(duel, cote));
   camp.or -= RPG_ETAL_PRIX_RENOUVELLEMENT;
   camp.etalRenouvele = true;
   camp.main = reserve == null ? [] : [camp.main[reserve]];
   // `rpgPiocher` dépile la fin du tableau : le dessous du paquet est au début.
   camp.deck.unshift(...sortantes);
-  for (let i = 0; i < sortantes.length; i += 1) rpgPiocher(duel, cote);
+  while (camp.main.length < taille && rpgPiocher(duel, cote));
   duel.log.push(`${cote === 'joueur' ? 'Vous renouvelez votre étal' : 'Le sorcier renouvelle son étal'} pour ${RPG_ETAL_PRIX_RENOUVELLEMENT} pièce d’or.`);
   return { ok: true, sortantes: sortantes.length };
 }
 
-/** L'IA renouvelle quand elle n'a plus rien à acheter, sans gâcher une carte
- * qu'elle pourra payer au prochain tour ni la dernière pièce utile. Elle
- * réserve sa carte la plus chère encore à portée d'économies. */
+/** L'IA renouvelle quand elle n'a plus rien à jouer : tout de suite si deux
+ * places au moins sont vides, car rien d'autre ne les remplit ; sinon
+ * seulement s'il lui reste 2 or pour acheter. Elle réserve sa carte la plus
+ * chère payable au tour suivant. */
 export function rpgRenouvelerEtalIA(duel, cote = 'sorcier') {
   if (rpgRefusRenouvelerEtal(duel, cote)) return { ok: false, raison: 'indisponible' };
   const camp = duel[cote];
   const prix = camp.main.map((id) => coutOr(cardById(id)));
-  if (camp.or - RPG_ETAL_PRIX_RENOUVELLEMENT < 2 || prix.some((cout) => cout <= camp.or)) return { ok: false, raison: 'inutile' };
+  const degarni = rpgPlacesLibresEtal(duel, cote) >= 2;
+  if (!degarni && camp.or - RPG_ETAL_PRIX_RENOUVELLEMENT < 2) return { ok: false, raison: 'inutile' };
   const prochainOr = camp.or + rpgProchainRevenuOr(duel, cote);
   let reserve = null;
   prix.forEach((cout, index) => {
     if (cout <= prochainOr - RPG_ETAL_PRIX_RENOUVELLEMENT && (reserve == null || cout > prix[reserve])) reserve = index;
   });
-  if (reserve == null && prix.some((cout) => cout <= prochainOr)) return { ok: false, raison: 'economie' };
-  return rpgRenouvelerEtal(duel, cote, camp.main.length > 1 ? reserve : null);
+  if (!degarni && reserve == null && prix.some((cout) => cout <= prochainOr)) return { ok: false, raison: 'economie' };
+  return rpgRenouvelerEtal(duel, cote, reserve);
 }
 
-/** Départ volontaire depuis le champ, interdit après une attaque. */
+/** Départ volontaire d'un Site ou d'une Structure, contre de l'or. */
 export function rpgEnvoyerCreatureCimetiere(duel, cote, entiteId) {
   if (!actionLibre(duel, cote)) return { ok: false, raison: 'moment-invalide' };
   const entite = duel[cote].creatures.find((e) => e.id === entiteId);
   if (!entite) return { ok: false, raison: 'creature-invalide' };
+  if (!estSite(entite)) return { ok: false, raison: 'creature-non-sacrifiable' };
   if (estEtourdie(entite)) return { ok: false, raison: 'etourdie' };
-  if (entite.attaquee) return { ok: false, raison: 'sacrifice-engage' };
-  // Une créature nouvellement arrivée (mal d'invocation) ne peut pas être
-  // sacrifiée volontairement pour de l'or : elle attend son prochain tour.
   if (rpgActivationAttendProchainTour(entite)) return { ok: false, raison: 'arrivee-ce-tour' };
-  const orSacrifice = rpgOrSacrifice(cardById(entite.carteId));
   const origineOr = origineGainOr(duel, cote, entite);
-  if (estSite(entite)) {
-    // Le départ volontaire contourne la protection avant éveil, sans faire
-    // du site une créature sacrifiable par les autres effets ou Ascensions.
-    journaliserDestruction(duel, entite, []);
-    sacrifierSite(duel, cote, entite.id);
-    gagnerOr(duel, cote, orSacrifice, 'sacrifice du site', origineOr, 'sacrifice');
-  } else {
-    if (duel.moba) mobaRetirer(duel.moba, cote, entite.id);
-    sacrifierCreature(duel, cote, entite);
-    gagnerOr(duel, cote, orSacrifice, 'sacrifice de la créature', origineOr, 'sacrifice');
-  }
+  // Le départ volontaire contourne la protection avant éveil, sans faire
+  // du site une créature sacrifiable par les autres effets ou Ascensions.
+  journaliserDestruction(duel, entite, []);
+  sacrifierSite(duel, cote, entite.id);
+  gagnerOr(duel, cote, RPG_OR_SACRIFICE_SITE, 'sacrifice du site', origineOr, 'sacrifice');
   rafraichirAuras(duel);
   rpgActionsEtat(duel);
   return { ok: true, carteId: entite.carteId };
@@ -13501,12 +13501,8 @@ function commencerNouveauTour(duel) {
   camp.manaChoixEnAttente = false;
   camp.terrainPose = false;         // un nouveau terrain peut être posé (mode classique)
   for (const terrain of camp.terrains) terrain.tapped = false; // on dégage
-  // Avec l'étal, seules les places vides se remplissent : un étal plein n'a
-  // rien demandé au paquet, donc ne fatigue pas.
-  const aPiocher = etalActif(duel) ? rpgPlacesLibresEtal(duel, duel.tour) : 1;
-  let piocheComplete = true;
-  for (let i = 0; i < aPiocher && piocheComplete; i += 1) piocheComplete = Boolean(rpgPiocher(duel, duel.tour));
-  if (!piocheComplete && duel.modeMana === RPG_MODE_MANA_ESSAI) {
+  // Avec l'étal, rien n'arrive gratuitement : ni pioche, ni fatigue.
+  if (!etalActif(duel) && !rpgPiocher(duel, duel.tour) && duel.modeMana === RPG_MODE_MANA_ESSAI) {
     if (duel.moba) {
       // Le MOBA n'a pas de PV de sorcier uniques : un paquet vide ne cause
       // aucune fatigue. Les effets de pioche restent inchangés eux aussi.

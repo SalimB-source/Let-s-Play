@@ -8,8 +8,8 @@ import { RPG_CREATURE_CARDS, RPG_DUEL_CARDS, RPG_ELEMENTS, cardById } from '../s
 import { carteAuVivier, carteFavoriseeRayon } from '../src/games/rpgBoosters.js';
 import {
   rpgBlesserCreature, rpgFinDeTour, rpgJouerCreature, rpgLancerAttaque,
-  rpgNouveauDuel,
 } from '../src/games/rpgDuel.js';
+import { rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 
 const BETES = [
   ['gerboise-des-ruines', 1, 1, 'commune'],

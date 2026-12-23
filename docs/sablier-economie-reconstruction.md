@@ -1,15 +1,15 @@
-# Économie de reconstruction — Duel, PvP et Conquête
+# Économie d’or — Duel, PvP et Conquête
 
 ## Règles
 
 - Le revenu versé au début de chaque tour **grandit avec les tours personnels du camp** : **1 or** au 1er, **2** dès le 2e, **3** dès le 4e, **4** à partir du 7e. Les paliers sont dans `RPG_PALIERS_REVENU_OR` (`rpgRevenuOr.js`).
-- À cet instant, s’il ne contrôle **aucune créature combattante vivante**, il reçoit **1 or supplémentaire**. Les Sites (éveillés ou non) et les Structures ne bloquent pas ce secours. Un Défenseur, un jeton, une créature gelée, étourdie ou sans attaque reste une présence combattante.
+- Le revenu est **le même que le plateau soit vide ou non** : l’or de reconstruction (1 or sans créature combattante) a été retiré.
 - La destruction d’une créature ennemie **ne rapporte plus d’or à son auteur**, quel que soit son coût, la source ou le mode de jeu.
-- L’or non dépensé reste en réserve. Les prix imprimés, les revenus des Sites et Structures, Butin, les gains d’effets, les sacrifices volontaires et les remboursements de contre restent inchangés. La compensation du propriétaire d’une victime d’attaque à distance reste également inchangée.
+- L’or non dépensé reste en réserve. Les prix imprimés, les revenus des Sites et Structures, Butin, les gains d’effets et les remboursements de contre restent inchangés. La compensation du propriétaire d’une victime d’attaque à distance reste également inchangée.
 
-Le premier joueur commence donc avec **2 or** (1 + secours, plateau vide). L’autre camp attend son premier tour pour recevoir son revenu. Les mulligans ne répètent pas le versement.
+Le premier joueur commence donc avec **1 or**. L’autre camp attend son premier tour pour recevoir son revenu. Les mulligans ne répètent pas le versement.
 
-Le secours est évalué **avant les effets de début de tour**. Une créature qui revient ensuite ne retire pas l’or déjà gagné ; une créature qui meurt ensuite par brûlure n’ajoute pas un secours rétroactif. Sacrifier sa dernière créature ne paie que le sacrifice habituel : le secours attend le prochain début de tour propre.
+Une créature **ne se sacrifie plus contre de l’or** ; seul un Site ou une Structure peut être envoyé volontairement au cimetière, pour 2 or (`RPG_OR_SACRIFICE_SITE`).
 
 ## Implémentation
 
@@ -17,7 +17,7 @@ Le secours est évalué **avant les effets de début de tour**. Une créature qu
 
 Les règles du tutoriel et de la Conquête sont actualisées. Leur mention du sacrifice d’un Site est corrigée à 2 or pour refléter le moteur existant, sans changer ce dernier.
 
-## Vérifications historiques de la reconstruction (avant retrait de la prime)
+## Vérifications historiques de la reconstruction (règle retirée depuis)
 
 - **260/260** : reconstruction (63 nouveaux tests), prévision de revenu, Structures, compensation à distance et prime fixe (coûts 1 à 8), IA économique, Butin, animations d’or, remboursements de contre.
 - **11/11** ciblés : affichage React du revenu, règles économiques du moteur, pose réelle par l’API arbitre et cinq préconstruits PvP avec le nouvel or initial.

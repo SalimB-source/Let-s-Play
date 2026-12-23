@@ -2,15 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RPG_ELEMENTS, cardById } from '../src/games/rpgCards.js';
 import { pastillesPourCarte, effetsDetailles } from '../src/games/effetIcons.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgResoudreArriveeCiblee, rpgResoudreRenfortChoisi, rpgFinDeTour, rpgMulligan, rpgDemarrerManaEssai } from '../src/games/rpgDuel.js';
+import { rpgJouerCreature, rpgResoudreArriveeCiblee, rpgResoudreRenfortChoisi, rpgFinDeTour, rpgMulligan, rpgDemarrerManaEssai } from '../src/games/rpgDuel.js';
 import { rpgCiblesIndividuellesClassique, rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaResoudreArrivee, rpgMobaResoudreRecherche, rpgMobaDeclarerAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
+import { rpgMobaJouerCreature, rpgMobaResoudreArrivee, rpgMobaResoudreRecherche, rpgMobaDeclarerAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaCiblesIndividuelles } from '../src/games/rpgMobaAttaqueIndividuelle.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { choisirCibleAutoIA } from '../src/games/rpgAI.js';
 import { rpgMobaChoisirArriveeIA } from '../src/games/rpgMobaAI.js';
 import { estDefenseur } from '../src/games/rpgDefenseur.js';
 import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+import { rpgNouveauDuel, rpgMobaNouveauDuel } from './helpers/rpg-duel-or.js';
 
 // Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
 rendreEffetsRetires('guetteuse-des-marees', 'dune-marchante');

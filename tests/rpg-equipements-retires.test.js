@@ -7,8 +7,8 @@ import { RPG_DECKS_THEMATIQUES } from '../src/games/rpgDecksThematiques.js';
 import { COLLECTION_DEPART, cartesReveleesParEtage, collectionJoueur, figerAcquisitions, normaliserCollection } from '../src/games/rpgCollection.js';
 import { normaliserDeckMaison, reparerCasierHorsStock, rpgValiderDeckMaison, peutAjouterCarte } from '../src/games/rpgDeckBuilder.js';
 import { validerDeckManaEssai, RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
-import { MOBA_ARMES, MOBA_CARTES_AUTORISEES, rpgMobaValiderDeck, rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaJouerArme } from '../src/games/rpgMobaLocal.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgMulligan, rpgDemarrerManaEssai, rpgActiverCapacite } from '../src/games/rpgDuel.js';
+import { MOBA_ARMES, MOBA_CARTES_AUTORISEES, rpgMobaValiderDeck, rpgMobaJouerCreature, rpgMobaJouerArme } from '../src/games/rpgMobaLocal.js';
+import { rpgJouerCreature, rpgJouerArme, rpgMulligan, rpgDemarrerManaEssai, rpgActiverCapacite } from '../src/games/rpgDuel.js';
 import { RAYONS, carteAuVivier, vivierRayon } from '../src/games/rpgBoosters.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { composerDeck } from '../src/games/rpgDeckComposer.js';
@@ -17,6 +17,7 @@ import { prixCarteDirecte } from '../src/games/rpgSoukDirect.js';
 import { prixCarteCatalogue } from '../src/games/rpgCatalogueAchat.js';
 import { ALTERNATIVES_DE_BOUTIQUE, alternativeDeCarte } from '../src/games/rpgCardArtAlternatives.js';
 import { acheterIllustration, portefeuilleVide } from '../src/games/rpgCredits.js';
+import { rpgMobaNouveauDuel, rpgNouveauDuel } from './helpers/rpg-duel-or.js';
 
 const ids = RPG_EQUIPEMENTS_RETIRES;
 

@@ -1004,7 +1004,7 @@
    54 × 68 px sur 390 × 844 : l'illustration et les repères devenaient
    illisibles. La main passe en deux lignes — trois cartes, puis deux centrées
    — et chaque face reprend la largeur que la scène peut donner, plafonnée par
-   la hauteur de DEUX cartes 4:5 et par 180 px sur tablette. Le paysage garde
+   la hauteur de DEUX cartes 2:3 et par 180 px sur tablette. Le paysage garde
    sa rangée de cinq, où la hauteur est déjà la contrainte. Aucun défilement :
    les cinq cartes restent visibles d'un seul coup. */
 @media (orientation: portrait) {
@@ -1015,10 +1015,10 @@
     /* Repli pour les WebView sans `cqw`/`dvh` : une mesure sur la fenêtre, puis
        les paliers modernes sont posés par `@supports` plus bas — une valeur
        personnalisée invalide à l'usage ne reviendrait pas au repli toute seule.
-       Trois colonnes et deux gouttières en largeur, deux faces 4:5 et une
+       Trois colonnes et deux gouttières en largeur, deux faces 2:3 et une
        gouttière en hauteur. */
     --rpg-mulligan-card: min(180px,
-      max(0px, calc((100vh - var(--rpg-mulligan-text) - var(--rpg-mulligan-gap)) * .4)),
+      max(0px, calc((100vh - var(--rpg-mulligan-text) - var(--rpg-mulligan-gap)) / 3)),
       calc((100vw - 90px - 2 * var(--rpg-mulligan-gap)) / 3));
     display: flex;
     flex-wrap: wrap;
@@ -1040,7 +1040,7 @@
   @supports (height: 100dvh) {
     .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-mulligan__cards {
       --rpg-mulligan-card: min(180px,
-        max(0px, calc((100dvh - var(--rpg-mulligan-text) - var(--rpg-mulligan-gap)) * .4)),
+        max(0px, calc((100dvh - var(--rpg-mulligan-text) - var(--rpg-mulligan-gap)) / 3)),
         calc((100vw - 90px - 2 * var(--rpg-mulligan-gap)) / 3));
     }
   }
@@ -1049,7 +1049,7 @@
   @supports (width: 1cqw) {
     .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-mulligan__cards {
       --rpg-mulligan-card: min(180px,
-        max(0px, calc((100cqh - var(--rpg-mulligan-text) - var(--rpg-mulligan-gap)) * .4)),
+        max(0px, calc((100cqh - var(--rpg-mulligan-text) - var(--rpg-mulligan-gap)) / 3)),
         calc((100cqw - 2 * var(--rpg-mulligan-gap)) / 3));
     }
   }
