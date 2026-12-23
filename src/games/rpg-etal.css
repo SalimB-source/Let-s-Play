@@ -1,0 +1,215 @@
+/* L'étal : la main habillée en boutique (règles dans `rpgEtal.js`).
+
+   auvent
+   carte   carte   carte        une étiquette sous chaque carte,
+   carte   [ Renouveler · 1 ]   posée sur la tablette de sa rangée
+
+   Au téléphone, une seule rangée : le bouton est dessous (couché) ou au bout
+   (debout).
+   Cette feuille vient après celles qui placent la main : elle ne change que ce
+   que la boutique demande, l'emplacement du bloc reste le leur. */
+.rpg-etal {
+  --etal-auvent: 27px;
+  --etal-prix: 22px;
+  --etal-texte: 14px;
+  --etal-tablette: linear-gradient(#d6a35f88 0 1px, #9c6b34 1px, #5d3b1a 45%, #2b190b);
+  isolation: isolate;
+  overflow: visible;
+}
+.rpg-etal__meuble,
+.rpg-etal__auvent { position: absolute; pointer-events: none; box-sizing: border-box; }
+.rpg-etal__meuble {
+  z-index: -1;
+  inset: 4px 0 0;
+  border: 2px solid #7a5526;
+  border-radius: 5px 5px 7px 7px;
+  background:
+    radial-gradient(90% 60% at 50% 12%, #e9a04738, transparent 75%),
+    repeating-linear-gradient(90deg, #0006 0 1px, transparent 1px 46px),
+    linear-gradient(#3a2413, #1c1009);
+  box-shadow: 0 0 0 1px #0a0603, 0 10px 26px #000b, inset 0 0 26px #000c;
+}
+.rpg-etal__auvent {
+  z-index: 1;
+  inset: -2px -4px auto;
+  width: calc(100% + 8px);
+  height: var(--etal-auvent);
+  filter: brightness(.88) saturate(.9) drop-shadow(0 4px 4px #000a);
+}
+
+/* ── Les étiquettes ─────────────────────────────────────────────────────── */
+.rpg-etal__prix {
+  position: absolute;
+  z-index: 6;
+  inset: calc(100% + 2px) 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .25em;
+  height: var(--etal-prix);
+  box-sizing: border-box;
+  border: 1px solid #5d3b14;
+  border-radius: 4px;
+  background: linear-gradient(#f3dca4, #cfa45a);
+  box-shadow: 0 2px 4px #000a;
+  color: #2b1705;
+  font: 800 var(--etal-texte)/1 Inter, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.rpg-etal__prix img,
+.rpg-etal__renouveler img,
+.rpg-etal__reserve img { width: 1.25em; height: 1.25em; }
+.rpg-etal__prix small { font-size: .62em; font-weight: 700; }
+.rpg-etal__prix.is-trop-cher { border-color: #6b4a3a; background: linear-gradient(#3b322b, #211b17); color: #e0a98c; }
+.rpg-etal__prix.is-trop-cher img { filter: grayscale(.9); }
+/* Le prix est sur l'étiquette : la pièce de la carte ferait doublon. Le niveau
+   d'une carte évolutive, rangé dans le même bloc, reste affiché. */
+:is(body, #carte-moderne) .rpg-etal[class] .rpg-hand__card--img[class] .rpg-mana-cost.rpg-mana-cost--or[class] { border: 0; background: none; box-shadow: none; }
+:is(body, #carte-moderne) .rpg-etal[class] .rpg-hand__card--img[class] .rpg-mana-cost--or > b { display: none; }
+/* L'étiquette dépasse de la carte. */
+:is(body, #carte-moderne) .rpg-etal[class] .rpg-hand__card--img[class]:not(.rpg-card-flight) { overflow: visible; }
+/* La lueur des cartes jouables prend l'or de la boutique. */
+:is(body, #carte-moderne) .rpg-etal .rpg-hand__card.is-playable:not(.is-selected, .is-targeting, .is-special-ambush, .is-mythique-jouable, .rpg-card-flight) { --lueur: #ffc65c; --lueur-portee: 9px; }
+/* Une carte grisée garde une étiquette lisible. */
+:is(body, #carte-moderne) .rpg-etal[class] .rpg-hand__card.is-unplayable:not(.is-selected, .is-targeting, .is-retour-deck, .is-retour-deck-source, .is-retour-deck-cible, .rpg-card-flight) { filter: none; }
+.rpg-etal .rpg-hand__card.is-unplayable:not(.is-selected, .is-targeting, .is-retour-deck, .is-retour-deck-source, .is-retour-deck-cible, .rpg-card-flight) > :not(.rpg-etal__prix) { filter: grayscale(1) brightness(.68); }
+
+/* ── Renouveler ─────────────────────────────────────────────────────────── */
+.rpg-etal__renouveler {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+  gap: 4px 8px;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px;
+  border: 1px solid #c89a4e;
+  border-radius: 6px;
+  background: linear-gradient(#7c2a22, #4f1613);
+  box-shadow: 0 3px 8px #000a, inset 0 1px #ffffff2e;
+  color: #ffeecb;
+  font: 700 var(--etal-texte)/1.1 Inter, system-ui, sans-serif;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.rpg-etal__renouveler b,
+.rpg-etal__valider { display: inline-flex; align-items: center; gap: .25em; }
+.rpg-etal__renouveler:hover:not([aria-disabled]) { filter: brightness(1.15); }
+.rpg-etal__renouveler:focus-visible,
+.rpg-etal__reserve button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.rpg-etal__renouveler[aria-expanded="true"] { border-color: #ffe6a8; box-shadow: 0 0 0 2px #ffdf7e; }
+.rpg-etal__renouveler[aria-disabled] { border-color: #6b4a3a; background: linear-gradient(#3b322b, #211b17); color: #c9b49b; cursor: default; }
+.rpg-etal__renouveler[aria-disabled] img { filter: grayscale(.9); }
+
+/* Le choix de la carte gardée, au-dessus de l'auvent. */
+.rpg-etal__reserve {
+  position: absolute;
+  z-index: 40;
+  inset: auto 0 calc(100% + 6px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #c89a4e;
+  border-radius: 8px;
+  background: #21150cf5;
+  box-shadow: 0 8px 24px #000c;
+  color: #f7e6c6;
+  font: 600 14px/1.3 Inter, system-ui, sans-serif;
+  pointer-events: auto;
+}
+.rpg-etal__reserve p { flex: 1 0 100%; margin: 0; }
+.rpg-etal__reserve button { flex: 1 1 auto; justify-content: center; min-height: 40px; padding: 4px 10px; border: 1px solid #c89a4e; border-radius: 6px; font: inherit; cursor: pointer; }
+.rpg-etal__valider { background: linear-gradient(#f3dca4, #cfa45a); color: #2b1705; }
+.rpg-etal .rpg-hand__card.is-reservee { outline: 3px solid #ffe08a; outline-offset: 1px; }
+.rpg-etal .rpg-hand__card.is-reservee .rpg-etal__prix { background: #ffe08a; font-size: 0; }
+.rpg-etal .rpg-hand__card.is-reservee .rpg-etal__prix > * { display: none; }
+.rpg-etal .rpg-hand__card.is-reservee .rpg-etal__prix::after { content: "Gardée"; font-size: min(var(--etal-texte), 13px); }
+
+/* ── Deux rangées : ordinateur et téléphone couché ──────────────────────── */
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class]:has(> .rpg-etal) {
+    --rpg-main-largeur-pc: min(
+      calc((var(--pay-identite) - 52px) / 3),
+      calc((var(--pay-face) - var(--pay-bas) - 12px - 27px - 2 * 26px - 22px) / 2.5));
+    --pay-pas: calc((var(--pay-identite) - 32px - var(--rpg-main-largeur-pc)) / (var(--pay-main-colonnes) - 1));
+  }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .rpg-etal .rpg-hand[class] {
+    --pay-pas: inherit;
+    grid-template-rows: 1fr 1fr;
+    align-content: stretch;
+    align-items: end;
+    gap: 0;
+    padding: calc(var(--etal-auvent) + 2px) 16px 8px;
+    background: var(--etal-tablette) 0 50% / 100% 26px no-repeat content-box, var(--etal-tablette) 0 100% / 100% 26px no-repeat content-box;
+  }
+}
+/* Chaque carte laisse la place de son étiquette ; le bouton prend le reste de
+   la seconde rangée. Au-delà de cinq cartes, une quatrième colonne l'accueille. */
+@media (min-width: 1101px) and (hover: hover) and (pointer: fine) {
+  .rpg-battle[class][data-scene="duel"] .card-table[class] > .rpg-etal .rpg-hand[class] > :is(.rpg-hand__card:not(.rpg-card-flight), .rpg-hand__pile, .rpg-hand__flight-placeholder) { margin-bottom: calc(var(--etal-prix) + 4px); }
+  .rpg-battle[data-scene="duel"] .rpg-etal .rpg-etal__renouveler {
+    grid-area: 2 / 2 / auto / -1;
+    align-self: center;
+    /* La dernière colonne finit au bord de sa carte, pas au bout du pas. */
+    margin: 0 calc(var(--pay-pas) - var(--rpg-main-largeur-pc)) var(--etal-prix) 0;
+  }
+  .rpg-battle[data-scene="duel"] .rpg-etal[data-etal-cartes="5"] .rpg-etal__renouveler { grid-column: 3 / -1; }
+  .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class]:has(> .rpg-etal:is([data-etal-cartes="6"], [data-etal-cartes="7"])) { --pay-main-colonnes: 4; }
+  .rpg-battle[data-scene="duel"] .rpg-etal:is([data-etal-cartes="6"], [data-etal-cartes="7"]) .rpg-etal__renouveler { grid-column: 4 / -1; }
+}
+/* Téléphone couché : les cartes sur une rangée, le bouton dessous. */
+@media (orientation: landscape) and (hover: none), (orientation: landscape) and (pointer: coarse) {
+  .rpg-battle--touch .rpg-etal { --etal-auvent: 11px; --etal-prix: 13px; --etal-texte: 11px; }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class]:has(> .rpg-etal) {
+    --rpg-main-largeur: min(
+      calc((var(--pay-identite) - 22px) / 4),
+      calc((var(--pay-face) - var(--pay-bas) - 4px - 11px - 17px - 48px) / 1.25));
+    --pay-pas: calc((var(--pay-identite) - 14px - var(--rpg-main-largeur)) / (var(--etal-cartes, 4) - 1));
+  }
+  .card-table[class]:has(> .rpg-etal[data-etal-cartes="5"]) { --etal-cartes: 5; }
+  .card-table[class]:has(> .rpg-etal[data-etal-cartes="6"]) { --etal-cartes: 6; }
+  .card-table[class]:has(> .rpg-etal[data-etal-cartes="7"]) { --etal-cartes: 7; }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-etal .rpg-hand[class] {
+    --pay-pas: inherit;
+    grid-template: auto / none;
+    grid-auto-columns: var(--pay-pas);
+    grid-auto-flow: column;
+    align-content: stretch;
+    align-items: start;
+    gap: 0;
+    padding: calc(var(--etal-auvent) + 2px) 7px 5px;
+    background: var(--etal-tablette) 0 calc(var(--rpg-main-largeur) * 1.25) / 100% 17px no-repeat content-box;
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class] > .rpg-etal .rpg-hand[class] > :is(.rpg-hand__card:not(.rpg-card-flight), .rpg-hand__pile, .rpg-hand__flight-placeholder) { margin-bottom: 0; }
+  .rpg-battle--touch .rpg-etal .rpg-etal__prix small { display: none; }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-etal .rpg-etal__renouveler { position: absolute; inset: auto 7px 3px; min-height: 40px; }
+}
+
+/* ── Une rangée : téléphone debout ──────────────────────────────────────── */
+@media (orientation: portrait) and (hover: none), (orientation: portrait) and (pointer: coarse) {
+  .rpg-battle--touch .rpg-etal { --etal-auvent: 20px; --etal-prix: 20px; --etal-texte: 13px; }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table[class]:has(> .rpg-etal) {
+    --rpg-main-largeur: clamp(56px, 18.6vw, 108px);
+    --rpg-hand-card-mobile: var(--rpg-main-largeur);
+    --rpg-touch-hand: calc(var(--rpg-main-largeur) * 1.25 + 56px + env(safe-area-inset-bottom, 0px));
+  }
+  .rpg-battle[class][data-scene="duel"].rpg-battle--touch .card-table > .rpg-etal .rpg-hand[class] {
+    grid-template-columns: repeat(var(--hand-count, 1), minmax(0, var(--rpg-main-largeur))) minmax(60px, 74px);
+    column-gap: 2px;
+    align-items: end;
+    justify-content: space-between;
+    width: 100%;
+    padding: calc(var(--etal-auvent) + 4px) 8px 6px;
+    background: var(--etal-tablette) 0 100% / 100% 24px no-repeat content-box;
+  }
+  .rpg-battle[data-scene="duel"].rpg-battle--touch .rpg-etal .rpg-hand > :is(.rpg-hand__card, .rpg-hand__pile, .rpg-hand__flight-placeholder):not(.rpg-card-flight) { justify-self: start; margin-bottom: calc(var(--etal-prix) + 4px); }
+  .rpg-battle--touch .rpg-etal .rpg-hand .rpg-hand__card:not(.rpg-card-flight) { --hand-fan-step: 0deg; --hand-fan-drop: 0px; }
+  .rpg-battle--touch .rpg-etal .rpg-etal__prix small { display: none; }
+  .rpg-battle--touch .rpg-etal .rpg-etal__renouveler { align-self: end; min-height: 72px; margin-bottom: var(--etal-prix); padding: 4px 2px; font-size: 11px; }
+}

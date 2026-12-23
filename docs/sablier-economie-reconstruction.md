@@ -2,12 +2,12 @@
 
 ## Règles
 
-- Chaque camp reçoit **2 or au début de chacun de ses tours**.
+- Le revenu versé au début de chaque tour **grandit avec les tours personnels du camp** : **1 or** au 1er, **2** dès le 2e, **3** dès le 4e, **4** à partir du 7e. Les paliers sont dans `RPG_PALIERS_REVENU_OR` (`rpgRevenuOr.js`).
 - À cet instant, s’il ne contrôle **aucune créature combattante vivante**, il reçoit **1 or supplémentaire**. Les Sites (éveillés ou non) et les Structures ne bloquent pas ce secours. Un Défenseur, un jeton, une créature gelée, étourdie ou sans attaque reste une présence combattante.
 - La destruction d’une créature ennemie **ne rapporte plus d’or à son auteur**, quel que soit son coût, la source ou le mode de jeu.
 - L’or non dépensé reste en réserve. Les prix imprimés, les revenus des Sites et Structures, Butin, les gains d’effets, les sacrifices volontaires et les remboursements de contre restent inchangés. La compensation du propriétaire d’une victime d’attaque à distance reste également inchangée.
 
-Le premier joueur commence donc avec **3 or** (2 + secours, plateau vide). L’autre camp attend son premier tour pour recevoir son revenu. Les mulligans ne répètent pas le versement.
+Le premier joueur commence donc avec **2 or** (1 + secours, plateau vide). L’autre camp attend son premier tour pour recevoir son revenu. Les mulligans ne répètent pas le versement.
 
 Le secours est évalué **avant les effets de début de tour**. Une créature qui revient ensuite ne retire pas l’or déjà gagné ; une créature qui meurt ensuite par brûlure n’ajoute pas un secours rétroactif. Sacrifier sa dernière créature ne paie que le sacrifice habituel : le secours attend le prochain début de tour propre.
 

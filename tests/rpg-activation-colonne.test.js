@@ -303,7 +303,7 @@ test('les effets d’arrivée à cible unique gardent leur portée diagonale', (
   const d = rpgNouveauDuel({ lignes: true }); d.numeroTour = 10; d.premierTour = false;
   const cible = ajouter(d, 'sorcier', 'chien-du-guet', 1);
   cible.pv = cible.pvMax = 10;
-  d.tour = 'joueur'; d.joueur.main = ['tour-de-braise'];
+  d.tour = 'joueur'; d.joueur.or = 10; d.joueur.main = ['tour-de-braise'];
   const r = rpgJouerCreature(d, 'joueur', 'tour-de-braise', cible.id, { emplacement: 0 });
   assert.ok(r.ok, JSON.stringify(r));
   assert.equal(cible.pv, 9);

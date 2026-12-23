@@ -158,6 +158,9 @@ import RpgTourEtages from './RpgTourEtages.jsx';
 import './rpg-conquete-profil-moderne.css';
 import './rpg-apercu-lecture.css';
 import { rpgProchainRevenuOr } from './rpgRevenuOr.js';
+import { etalActif } from './rpgEtal.js';
+import { RpgEtalDecor, RpgEtalPrix, RpgEtalRenouveler, RpgEtalReserve } from './RpgEtal.jsx';
+import './rpg-etal.css';
 import { CompteurCarte, PlaqueVie } from './RpgVieCompteurs.jsx';
 import useRpgMythicImpact from './useRpgMythicImpact.js';
 import FullscreenIcon from './FullscreenIcon.jsx';
@@ -353,6 +356,7 @@ import {
   rpgChoisirAttaquants,
   rpgContreJouable,
   rpgEffetsReponseDisponibles, rpgActiverEffetReponse, rpgDefendre, rpgPeutDefendre, rpgEnvoyerCreatureCimetiere,
+  rpgRefusRenouvelerEtal, rpgRenouvelerEtal, rpgRenouvelerEtalIA,
   rpgSortACibleValide,
   rpgChampionsActivationLegales,
   rpgCartesRenfortChoisi,
@@ -8206,6 +8210,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // les cases qu'elle couvre s'allument en bleu, en relief, et le re-clic
   // déplace l'ancre jusqu'à la validation.
   const [zoneSortEnCours, setZoneSortEnCours] = useState(null);
+  // Renouvellement de l'étal ouvert : `{ reserve }`, l'indice de la carte gardée.
+  const [renouvellementEtal, setRenouvellementEtal] = useState(null);
   const [activationZoneSource, setActivationZoneSource] = useState(null);
   const [zoneAncre, setZoneAncre] = useState(null);
   // Une arrivée qui vise une rangée la demande avant d'entrer en jeu : la suite
@@ -8254,7 +8260,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
   // La foudre activée se désigne avec Échap, comme les autres ciblages ; la
   // proie d'un mode d'arme aussi ; le sacrifice en attente, enfin, se renonce.
   useEffect(() => {
-    if (!choixCoutDemande && !activationEnCours && !sacrificeEnCours && !poseEnCours && !zoneSortEnCours && !navMenuOuvert && !navParametresOuvert && !messagerieVoletOuvert) return undefined;
+    if (!choixCoutDemande && !activationEnCours && !sacrificeEnCours && !poseEnCours && !zoneSortEnCours && !renouvellementEtal && !navMenuOuvert && !navParametresOuvert && !messagerieVoletOuvert) return undefined;
     const onKey = (event) => {
       if (event.key !== 'Escape') return;
       setActivationEnCours(null);
@@ -8263,6 +8269,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       setSacrificesChoisis([]);
       setPoseEnCours(null);
       setZoneSortEnCours(null);
+      setRenouvellementEtal(null);
       setActivationZoneSource(null);
       setZoneAncre(null);
       setChoixCoutDemande(null);
@@ -8273,7 +8280,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [choixCoutDemande, activationEnCours, sacrificeEnCours, poseEnCours, zoneSortEnCours, navMenuOuvert, navParametresOuvert, messagerieVoletOuvert]);
+  }, [choixCoutDemande, activationEnCours, sacrificeEnCours, poseEnCours, zoneSortEnCours, renouvellementEtal, navMenuOuvert, navParametresOuvert, messagerieVoletOuvert]);
   // Le menu hamburger et son onglet Paramètres se referment au premier geste hors de la barre du duel.
   useEffect(() => {
     if (!navMenuOuvert && !navParametresOuvert) return undefined;
@@ -8741,6 +8748,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
       // Les deux lignes du champ (`rpgLignes.js`) : huit cases, une ligne de
       // front et une ligne du fond, dessinées l'une devant l'autre.
       lignes: true,
+      etal: true,
       joueurCouleurs: deckEssai?.elements,
       sorcierCouleurs: adversaireEssai?.elements,
       rng,
@@ -12784,6 +12792,33 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     return true;
   };
 
+  // La leçon place elle-même ses cartes : on n'y renouvelle pas l'étal.
+  const etalVisible = etalActif(duel);
+  const refusEtal = !monTour || phase || cibleEnCours || cibleAttaqueEnCours || combatEntrant || reponseActive || carteEnVol
+    || poseEnCours || zoneSortEnCours || sacrificeEnCours || retourDeckEnCours || activationEnCours || mulliganOuvert || defausseOuverte
+    ? 'moment-invalide' : rpgRefusRenouvelerEtal(duel, 'joueur');
+  // Lié à la main qui l'a ouvert : une carte jouée ou reçue le referme.
+  const reserveEtal = !refusEtal && renouvellementEtal?.main === duel.joueur.main.join('|') ? renouvellementEtal : null;
+  const ouvrirRenouvellementEtal = () => {
+    masquerApercuSurvol();
+    if (refusEtal) { jouerSfx('erreur'); return; }
+    expliquerCarte(null);
+    setRenouvellementEtal(reserveEtal ? null : { reserve: null, main: duel.joueur.main.join('|') });
+    jouerSfx('select');
+  };
+  const renouvelerEtal = () => {
+    if (!reserveEtal) return;
+    const { reserve } = reserveEtal;
+    setRenouvellementEtal(null);
+    // En ligne, le paquet est masqué : seul l'arbitre peut tirer les cartes.
+    if (modePvp) void envoyerIntentionPvp({ type: 'renouveler-etal', reserve });
+    else if (!rpgRenouvelerEtal(duel, 'joueur', reserve).ok) { jouerSfx('erreur'); return; }
+    // Les nouvelles cartes sont vues : plus de retour en arrière.
+    invaliderAnnulation();
+    jouerSfx('select');
+    force();
+  };
+
   const cliquerCarteMain = (carteId, handIndex) => {
     if (clicApresGlisserRef.current) {
       clicApresGlisserRef.current = false;
@@ -12793,6 +12828,11 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     unlockSfx();
     const carte = cardById(carteId);
     if (!carte) return;
+    if (reserveEtal) {
+      setRenouvellementEtal({ ...reserveEtal, reserve: reserveEtal.reserve === handIndex ? null : handIndex });
+      jouerSfx('select');
+      return;
+    }
     if (cibleEnCours === carteId && annulerCarteMain()) return;
     if (carteEnVol || cibleEnCours || cibleAttaqueEnCours || sacrificeEnCours) return;
     // Le prix d'invocation se choisit dans la main : chaque clic coche une
@@ -14332,6 +14372,11 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
     poursuivreAnnonceSorcier(annonce);
   };
   const poursuivreAnnonceSorcier = (annonce) => {
+    if (!annonce && !tutorielActif && rpgRenouvelerEtalIA(duel, 'sorcier').ok) {
+      force();
+      later(annoncerSuivantSorcier, delaiReflexionSorcier());
+      return;
+    }
     if (!annonce && sorcierApresCombatRef.current) {
       // Même sélecteur que la déclaration réelle : un assaut collectif
       // jugé possible n’est pas forcément une frappe individuelle utile.
@@ -16492,11 +16537,17 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
         </div>
 
         <div
-          className={`rpg-hand-dock${combatEntrant || fenetreSort || fenetreFinTour || fenetreEffetCreature ? ' is-open' : ''}`}
-          aria-label="Votre main"
+          className={`rpg-hand-dock${etalVisible ? ' rpg-etal' : ''}${combatEntrant || fenetreSort || fenetreFinTour || fenetreEffetCreature ? ' is-open' : ''}`}
+          aria-label={etalVisible ? 'Votre étal' : 'Votre main'}
+          data-etal-cartes={etalVisible ? groupesMain.length : undefined}
           inert={apercuAnnonceOuvert || selectionAscension.rituel ? true : undefined}
           data-tutorial-target={cibleTutoriel('hand') ? 'hand' : undefined}
         >
+          {etalVisible && <RpgEtalDecor />}
+          {reserveEtal && (
+            <RpgEtalReserve carte={cardById(duel.joueur.main[reserveEtal.reserve])}
+              onValider={renouvelerEtal} />
+          )}
           {zoneSortEnCours && (
             <div className={`rpg-zone-sort${zoneAncre ? ' is-ancree' : ''}`} role="group"
               aria-label={activationZoneSource ? 'Zone de la capacité' : 'Zone du sort'}>
@@ -16567,12 +16618,12 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                 <button
                   type="button"
                   disabled={groupe.enRenvoi}
-                  aria-disabled={!jouable && !poseEnCours && !cibleEnCours && !retourDeckEnCours ? true : undefined}
+                  aria-disabled={!jouable && !reserveEtal && !poseEnCours && !cibleEnCours && !retourDeckEnCours ? true : undefined}
                   aria-description={!jouable ? raisonIndisponible(carte) ?? undefined : undefined}
                   aria-hidden={groupe.enRenvoi ? true : undefined}
-                  draggable={jouable && !defausseOuverte && !groupe.enRenvoi}
+                  draggable={jouable && !defausseOuverte && !reserveEtal && !groupe.enRenvoi}
                   onClick={() => cliquerCarteMain(carteId, i)}
-                  aria-pressed={retourDeckEnCours ? (retourDeckChoisis.includes(`${carteId}#${i}`) || (carteId === retourDeckEnCours.carteId && groupe.indices.includes(retourDeckEnCours.handIndex))) : poseEnCours?.carteId === carteId && groupe.indices.includes(poseEnCours.handIndex) ? true : undefined}
+                  aria-pressed={reserveEtal ? groupe.indices.includes(reserveEtal.reserve) : retourDeckEnCours ? (retourDeckChoisis.includes(`${carteId}#${i}`) || (carteId === retourDeckEnCours.carteId && groupe.indices.includes(retourDeckEnCours.handIndex))) : poseEnCours?.carteId === carteId && groupe.indices.includes(poseEnCours.handIndex) ? true : undefined}
                   onMouseEnter={(event) => afficherApercuSurvol(carte, event)}
                   onMouseLeave={quitterCarteSurvol}
                   onFocus={(event) => afficherApercuSurvol(carte, event)}
@@ -16602,7 +16653,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                     cibleEnCours === carteId ? 'is-targeting' : '',
                     // En attente de sa case : même soulèvement que le ciblage.
                     poseEnCours?.carteId === carteId && groupe.indices.includes(poseEnCours.handIndex) ? 'is-targeting is-pose-en-cours' : '',
-                    jouable ? 'is-playable' : 'is-unplayable',
+                    jouable || reserveEtal ? 'is-playable' : 'is-unplayable',
+                    reserveEtal && groupe.indices.includes(reserveEtal.reserve) ? 'is-reservee' : '',
                     mythiqueJouable ? 'is-mythique-jouable' : '',
                     embuscadeJouable ? 'is-special-ambush' : '',
                     lienActifMain ? 'is-lien-actif' : '',
@@ -16664,6 +16716,8 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                       effet (-2/-2 de la Lame de mer, -1/-2 du Haut-fond). Le
                       nombre vit dans la règle imprimée, l'aperçu au survol et
                       le sceau de famille — pas sur la carte. */}
+                  {etalVisible && !enVol && <RpgEtalPrix carte={carte} or={duel.joueur.or ?? 0}
+                    offerte={carte.kind === 'magie' && carte.effet?.type !== 'contresort' && duel.magieGratuite?.cote === 'joueur'} />}
                 </button>
                 {exemplaires > 1 && !groupe.enRenvoi && (
                   <span className="rpg-hand__pile-count" aria-hidden="true">×{exemplaires}</span>
@@ -16690,6 +16744,7 @@ export default function RpgDuelPage({ joueurDeck, sorcierDeck, sorcierPuissance 
                 </Fragment>
               );
             })}
+            {etalVisible && !tutorielActif && <RpgEtalRenouveler refus={refusEtal} ouvert={Boolean(reserveEtal)} onClick={ouvrirRenouvellementEtal} />}
           </div>
         </div>
 

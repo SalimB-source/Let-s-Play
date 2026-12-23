@@ -27,6 +27,7 @@ import { RPG_DECKS_ARCHETYPES, cardById } from './rpgCards.js';
 import { RPG_DECKS_THEMATIQUES } from './rpgDecksThematiques.js';
 import { rpgJouerCreature, rpgResoudreArriveeCiblee } from './rpgDuel.js';
 import { RPG_MANA_ESSAI_MAIN_DEPART } from './rpgManaEssai.js';
+import { RPG_ETAL_TAILLE, etalActif } from './rpgEtal.js';
 import { campPoseDe } from './rpgChamp.js';
 
 // Les leçons prêtent leur paquet : ce sont les **archétypes** du jeu, pas
@@ -298,7 +299,7 @@ export const RPG_TUTORIELS = Object.freeze([
     element: 'sable',
     reward: 120,
     tagline: 'Le tour complet, de l’invocation à l’attaque, sans oublier la défense ni les armes.',
-    description: 'Les bases : main de départ, invocation avec de l’or, sacrifices, pioche, attaque, défense et équipements.',
+    description: 'Les bases : étal de cartes, invocation avec de l’or, sacrifices, attaque, défense et équipements.',
     opponentDeckId: 'veilleurs-du-desert',
     opponentName: 'Sorcier d’entraînement',
     openingHand: ['tislit-des-aures', 'chien-du-guet', 'fennec-des-decombres'],
@@ -314,16 +315,16 @@ export const RPG_TUTORIELS = Object.freeze([
         eyebrow: 'LE DUEL · OBJECTIF',
         title: 'Bienvenue dans le Sablier',
         text: 'Faites tomber les points de vie du sorcier à zéro avant qu’il ne vide les vôtres. Cette leçon suit un vrai tour, pas à pas, puis vous montre comment défendre. Prenez le temps : l’adversaire d’entraînement est patient.',
-        nextLabel: 'Découvrir ma main',
+        nextLabel: 'Découvrir mon étal',
         side: 'bottom',
       },
       {
         id: 'main',
         kind: 'info',
         target: '[data-tutorial-target="hand"]',
-        eyebrow: 'ÉTAPE 1 · VOTRE MAIN',
-        title: 'Vos cartes, vos options',
-        text: 'Votre main de départ contient trois cartes. Les cartes jouables s’allument d’un halo. Le coût imprimé de chaque carte se paie en pièces d’or. Vous gagnez 2 pièces au début de chacun de vos tours, plus 1 pièce si vous ne contrôlez aucune créature combattante à cet instant (hors Sites et Structures), et conservez celles qui restent. La main ne peut pas dépasser six cartes à la fin de votre tour.',
+        eyebrow: 'ÉTAPE 1 · VOTRE ÉTAL',
+        title: 'Votre étal de cartes',
+        text: 'Votre étal présente quatre cartes de votre deck, visibles de vous seul. En acheter une, c’est la payer et la jouer aussitôt ; celles que vous pouvez jouer s’allument. Votre revenu grandit : 1 pièce au début de votre premier tour, 2 dès le deuxième, 3 dès le quatrième et 4 à partir du septième, plus 1 pièce si vous ne contrôlez aucune créature combattante à cet instant (hors Sites et Structures), et conservez celles qui restent. Hors leçon, une fois par tour, 1 pièce permet de renouveler l’étal en gardant une carte de votre choix.',
         nextLabel: 'Comprendre l’invocation',
         side: 'top',
       },
@@ -374,7 +375,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="end-turn"]',
         eyebrow: 'ÉTAPE 4 · FIN DU TOUR',
         title: 'Passez la main',
-        text: 'Touchez « Fin du tour ». Le sorcier joue ensuite : dans cet entraînement, il n’a rien de jouable et laisse passer son tour pour vous laisser observer. À la fin de votre tour, les cartes au-delà de six en main sont défaussées.',
+        text: 'Touchez « Fin du tour ». Le sorcier joue ensuite : dans cet entraînement, il n’a rien de jouable et laisse passer son tour pour vous laisser observer. Les cartes invendues restent dans votre étal ; au-delà de six, elles sont défaussées.',
         on: 'fin-de-tour',
         side: 'top',
       },
@@ -393,8 +394,8 @@ export const RPG_TUTORIELS = Object.freeze([
         kind: 'info',
         target: '[data-tutorial-target="hand"]',
         eyebrow: 'RÈGLE · DÉBUT DE TOUR',
-        title: 'La pioche de début de tour',
-        text: 'Au début de chaque tour, vous piochez une carte — ici, les Sandales de Tislit — et vos créatures se dégagent.',
+        title: 'L’étal se remplit',
+        text: 'Au début de chaque tour, les places vides de votre étal se remplissent — ici, avec les Sandales de Tislit — et vos créatures se dégagent.',
         nextLabel: 'Déclarer l’attaque',
         side: 'top',
       },
@@ -533,7 +534,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="player-field"]',
         eyebrow: 'BASES ACQUISES',
         title: 'À vous de jouer',
-        text: 'Vous savez désormais tenir un tour complet : invocation avec de l’or, créature, pioche de début de tour, attaques individuelles, réponse, arme et lignes de mêlée et de distance. Les créatures se rangent automatiquement en groupes centrés. Chaque leçon suivante se concentre sur un deck et ses mécaniques.',
+        text: 'Vous savez désormais tenir un tour complet : invocation avec de l’or, créature, étal qui se remplit, attaques individuelles, réponse, arme et lignes de mêlée et de distance. Les créatures se rangent automatiquement en groupes centrés. Chaque leçon suivante se concentre sur un deck et ses mécaniques.',
         nextLabel: 'Terminer le tutoriel',
         side: 'top',
       },
@@ -1042,7 +1043,7 @@ export const RPG_TUTORIELS = Object.freeze([
         waitFor: 'tour-joueur',
         eyebrow: 'LE TOUR DU SORCIER',
         title: 'Le calme avant la charge',
-        text: 'Le sorcier n’a rien à jouer : il passe. Vous piochez une carte et vos créatures se dégagent ensemble.',
+        text: 'Le sorcier n’a rien à jouer : il passe. Votre étal se remplit et vos créatures se dégagent ensemble.',
         side: 'bottom',
       },
       {
@@ -1402,7 +1403,9 @@ export function preparerDuelTutoriel(duel, tutorielOuId = RPG_TUTORIELS[0]) {
   duel.numeroTour = toursInitiaux[tutoriel.id] ?? 1;
   if (Number.isFinite(tutoriel.playerStartingPv)) duel.joueur.pv = tutoriel.playerStartingPv;
 
+  const tailleMain = etalActif(duel) ? RPG_ETAL_TAILLE : RPG_MANA_ESSAI_MAIN_DEPART;
   preparerMain(duel.joueur, tutoriel.openingHand ?? [], {
+    taille: tailleMain,
     reserve: tutoriel.playerDraws ?? [], complement: paquetDeLaLecon(tutoriel),
   });
   if (tutoriel.playerDraws?.length) preparerPioches(duel.joueur, tutoriel.playerDraws);
@@ -1412,7 +1415,7 @@ export function preparerDuelTutoriel(duel, tutorielOuId = RPG_TUTORIELS[0]) {
   // annonces scénarisées restent en place, sans surprise pendant la leçon.
   if (tutoriel.opponentDeckFill) {
     duel.sorcier.deck = Array(RPG_DECK_TAILLE).fill(tutoriel.opponentDeckFill);
-    while (duel.sorcier.main.length < RPG_MANA_ESSAI_MAIN_DEPART) {
+    while (duel.sorcier.main.length < tailleMain) {
       duel.sorcier.main.push(duel.sorcier.deck.pop());
     }
   }

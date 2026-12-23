@@ -34,6 +34,7 @@ import {
   rpgActiverEffetReponse,
   rpgDefendre,
   rpgEnvoyerCreatureCimetiere,
+  rpgRenouvelerEtal,
   rpgActiverCapacite,
   rpgChoisirCouleurMana,
   rpgDefausserCarte,
@@ -101,6 +102,7 @@ export const RPG_PVP_INTENTIONS = [
   'activer-reponse',
   'defendre',
   'envoyer-cimetiere',
+  'renouveler-etal',
   'resoudre-destruction',
   'resoudre-site',
   'resoudre-boualem',
@@ -580,6 +582,8 @@ function executerIntention(duel, cote, intention) {
       return rpgResoudreDestructionCiblee(duel, cote, intention.cibleId ?? null);
     case 'resoudre-boualem':
       return rpgResoudreContresortBoualem(duel, cote, intention.cibleId ?? null);
+    case 'renouveler-etal':
+      return rpgRenouvelerEtal(duel, cote, intention.reserve ?? null);
     case 'preparer-defausse-fin-tour': {
       const restant = rpgPreparerDefausseFinDeTour(duel, cote);
       if (!restant) return { ok: false, raison: 'aucun-exces' };

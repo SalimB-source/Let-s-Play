@@ -21,7 +21,7 @@ test('la prévision « Tour suivant : +N or » vit dans l’écrin du coffre', a
   try {
     const { RpgGoldCounter } = await vite.ssrLoadModule('/src/games/RpgOr.jsx');
     root = createRoot(document.getElementById('root'));
-    const d = { joueur: { creatures: [{ carteId: 'echoppe-des-dinars', siteEveille: true, pv: 3 }] } };
+    const d = { joueur: { toursRevenuOr: 1, creatures: [{ carteId: 'echoppe-des-dinars', siteEveille: true, pv: 3 }] } };
     await act(async () => root.render(React.createElement('div', { className: 'rpg-battle' },
       React.createElement('div', { className: 'rpg-wizard-plate rpg-wizard-plate--joueur' },
         React.createElement(RpgGoldCounter, { cote: 'joueur', montant: 12, label: 'Votre or', prochainRevenu: rpgProchainRevenuOr(d) })))));

@@ -7560,7 +7560,7 @@ test('Chercheuse MOBA : coût bicolore et conquête en réponse respectent la r�
 
 test('Javelot MOBA : la Chercheuse choisit au hasard parmi tous les exemplaires d’armes', () => {
   for (const side of ['joueur','sorcier']) {
-    const duel=partie();if(side==='sorcier')rpgFinDeTour(duel);duel[side].main=['chercheuse-des-armes-ensevelies'];duel[side].deck=['sabre-maudit','javelot-du-beffroi','trait-de-braise','javelot-du-beffroi'];duel[side].mana.sable=20;duel[side].mana.braise=20;
+    const duel=partie();if(side==='sorcier')rpgFinDeTour(duel);duel[side].or=3;duel[side].main=['chercheuse-des-armes-ensevelies'];duel[side].deck=['sabre-maudit','javelot-du-beffroi','trait-de-braise','javelot-du-beffroi'];duel[side].mana.sable=20;duel[side].mana.braise=20;
     let appels=0;rpgReglerHasard(duel,()=>{appels++;return .99;});const result=rpgMobaJouerCreature(duel,side,'chercheuse-des-armes-ensevelies','right',0);
     assert.equal(result.ok,true,JSON.stringify(result));assert.deepEqual(duel[side].main,['javelot-du-beffroi']);assert.deepEqual(duel[side].deck,['sabre-maudit','javelot-du-beffroi','trait-de-braise']);assert.equal(appels,1);assert.ok(!duel.mobaRechercheEnAttente);assert.equal(rpgMobaPlacementCoherent(duel),true);
   }
@@ -7685,7 +7685,7 @@ test('Braise et sable MOBA : coût bicolore, Lien intervoies, critique et endura
 
 test('Chercheuse MOBA : le tirage inclut le Sabre et les armes auditées', () => {
   for (const [jet,attendu] of [[0,'sabre-maudit'],[.25,'javelot-du-beffroi'],[.5,'cuirasse-de-sel'],[.99,'braise-et-sable']]) {
-    const duel=partie();duel.joueur.main=['chercheuse-des-armes-ensevelies'];duel.joueur.mana.sable=30;duel.joueur.mana.braise=30;duel.joueur.deck=['sabre-maudit','javelot-du-beffroi','cuirasse-de-sel','braise-et-sable'];let appels=0;rpgReglerHasard(duel,()=>{appels++;return jet;});
+    const duel=partie();duel.joueur.or=3;duel.joueur.main=['chercheuse-des-armes-ensevelies'];duel.joueur.mana.sable=30;duel.joueur.mana.braise=30;duel.joueur.deck=['sabre-maudit','javelot-du-beffroi','cuirasse-de-sel','braise-et-sable'];let appels=0;rpgReglerHasard(duel,()=>{appels++;return jet;});
     const result=rpgMobaJouerCreature(duel,'joueur','chercheuse-des-armes-ensevelies','center',0);assert.equal(result.ok,true,JSON.stringify(result));assert.deepEqual(duel.joueur.main,[attendu]);assert.equal(appels,1);assert.equal(duel.joueur.deck.includes('sabre-maudit'),attendu!=='sabre-maudit');assert.ok(!duel.mobaRechercheEnAttente);assert.equal(rpgMobaPlacementCoherent(duel),true);
   }
 });
@@ -8170,7 +8170,7 @@ test('Lame des ergs MOBA : contre ou fermeture de la voie réservée empêche la
 });
 
 test('Lame des ergs MOBA : création directe, refus sans emplacement libre et aucune cible imaginaire', () => {
-  const duel=partie();duel.joueur.main=['lame-des-ergs'];duel.joueur.mana.sable=30;
+  const duel=partie();duel.joueur.or=3;duel.joueur.main=['lame-des-ergs'];duel.joueur.mana.sable=30;
   assert.equal(rpgMobaJouerArme(duel,'joueur','lame-des-ergs','inconnu',{laneId:'left',slot:0}).raison,'cible');
   const result=rpgMobaJouerArme(duel,'joueur','lame-des-ergs',null,{laneId:'center',slot:0});assert.equal(result.ok,true,JSON.stringify(result));assert.equal(result.entite.arme.carteId,'lame-des-ergs');assert.equal(mobaVoie(duel.moba,'center').slots.joueur[0],result.entite.id);
   duel.joueur.main.push('lame-des-ergs');const avant=JSON.stringify(duel);assert.equal(rpgMobaJouerArme(duel,'joueur','lame-des-ergs',null,{laneId:'center',slot:0}).raison,'cible');assert.equal(JSON.stringify(duel),avant);assert.equal(rpgMobaPlacementCoherent(duel),true);
