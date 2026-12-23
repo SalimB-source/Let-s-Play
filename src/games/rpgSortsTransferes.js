@@ -1,4 +1,4 @@
-import { RPG_ASSOCIATIONS_SORTS } from './rpgAssociationsSorts.js';
+import { RPG_ASSOCIATIONS_SORTS, RPG_SORTS_SANS_PORTEUR } from './rpgAssociationsSorts.js';
 /** Les sorts ne sont plus jouables ni distribués. Les acquisitions existantes,
  * fiches, identifiants et illustrations restent conservés pour les archives. */
 export const RPG_SORTS_TRANSFERES = Object.freeze([
@@ -7,6 +7,7 @@ export const RPG_SORTS_TRANSFERES = Object.freeze([
   'poigne-de-givre', 'grand-voile-blanc', 'appat-de-la-meute', 'contresort-des-abimes',
   'silence-decume', 'maree-contraire', 'ressac', 'voile-de-la-lune-noire',
   ...Object.keys(RPG_ASSOCIATIONS_SORTS),
+  ...Object.keys(RPG_SORTS_SANS_PORTEUR),
 ]);
 const RETIRES = new Set(RPG_SORTS_TRANSFERES);
 export const sortTransfere = (id) => RETIRES.has(id);

@@ -9,6 +9,10 @@ import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaChoixActivation, rpgMobaCiblesAttaque, rpgMobaActiverCapacite, rpgMobaPlacementCoherent, rpgMobaPasserEffetCreature } from '../src/games/rpgMobaLocal.js';
 import { mobaRetirer } from '../src/games/rpgMoba.js';
 import { rpgMobaChoisirActivationIA } from '../src/games/rpgMobaAI.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('vipere-de-verre');
 
 const autre = cote => cote === 'joueur' ? 'sorcier' : 'joueur';
 function scene(mode = 'Duel', cote = 'joueur') {

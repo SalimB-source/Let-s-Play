@@ -12,19 +12,19 @@ const css = lire('../src/games/rpg-apercu-lecture.css');
 const page = lire('../src/games/RpgDuelPage.jsx');
 
 test('un effet ponctuel n’a plus d’icône et reste écrit dans la règle', () => {
-  const susanoo = cardById('susanoo');
-  const { pastilles, texte } = effetsDetailles(susanoo);
+  const valkyrie = cardById('valkyrie-des-neuf-nuits');
+  const { pastilles, texte } = effetsDetailles(valkyrie);
   const cles = pastilles.map((pastille) => pastille.cle);
   assert.ok(!cles.includes('exil'));
-  assert.ok(cles.includes('esquive') && cles.includes('honneur'), 'les capacités nommées gardent leur icône');
-  assert.match(texte, /retirez de la partie/u);
+  assert.ok(cles.includes('envol') && cles.includes('furie'), 'les capacités nommées gardent leur icône');
+  assert.match(texte, /retirée de la partie/u);
   const ligne = 'Piochez une carte.';
-  assert.ok(estEffetPonctuel(effetDeLigne(susanoo, ligne)));
-  assert.equal(iconePourLigne(susanoo, ligne), null);
+  assert.ok(estEffetPonctuel(effetDeLigne(valkyrie, ligne)));
+  assert.equal(iconePourLigne(valkyrie, ligne), null);
 });
 
 test('le filtre du catalogue retrouve encore les cartes à effet ponctuel', () => {
-  assert.ok(pastillesPourCarte(cardById('susanoo')).some((pastille) => pastille.cle === 'exil'));
+  assert.ok(pastillesPourCarte(cardById('valkyrie-des-neuf-nuits')).some((pastille) => pastille.cle === 'exil'));
 });
 
 test('l’aperçu ne compte qu’un seul élément défilant', () => {

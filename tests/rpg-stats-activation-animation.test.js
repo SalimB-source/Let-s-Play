@@ -8,6 +8,10 @@ import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaActiverCapacite, rpgMo
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { projectilesCombat } from '../src/games/rpgProjectilesCombat.js';
 import { rpgMobaProjectiles } from '../src/games/rpgMobaCinematiques.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('porteuse-de-cruches', 'vipere-de-verre', 'drakkar-a-tete-de-dragon');
 
 const autre = cote => cote === 'joueur' ? 'sorcier' : 'joueur';
 function partie(mode, cote) {

@@ -834,7 +834,6 @@ function texteCapacitesCombat(carte) {
     texte = texte.replace(/^(?:Embuscade|Invocation spéciale)\s*[—-]\s*[^.]*\.\s*/u, '');
     if (carte.id === 'sentinelle-des-sables') texte = texte.replace('créature attaquante ciblée', 'créature adverse ciblée');
     if (carte.id === 'traqueur-des-nuits-sans-lune') texte = texte.replace('créature attaquante ciblée', 'créature adverse ciblée');
-    if (carte.id === 'sorcier-du-ressac-noir') texte = 'À son arrivée : renvoyez la première créature adverse admissible non-jeton de coût 3 ou moins dans la main de son propriétaire. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.';
   }
   texte = texte.replace('Mur — Ne peut ni attaquer ni être équipée ; doit bloquer si possible.',
     'Mur — Ne peut ni attaquer ni être équipée.');

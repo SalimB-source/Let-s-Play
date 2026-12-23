@@ -4,8 +4,8 @@ import { RPG_ASCENSION_CARDS } from '../src/games/rpgAscensionCards.js';
 import { cardById } from '../src/games/rpgCards.js';
 import { effetsDetailles } from '../src/games/effetIcons.js';
 import { texteActivation } from '../src/games/rpgActivationTexte.js';
-import { rpgNouveauDuel, rpgJouerCreature, rpgActiverCapacite, rpgBlesserCreature, rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi, rpgRessacMobaArrivee } from '../src/games/rpgDuel.js';
-import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaResoudreRecherche, rpgMobaPlacementCoherent } from '../src/games/rpgMobaLocal.js';
+import { rpgNouveauDuel, rpgJouerCreature, rpgActiverCapacite, rpgBlesserCreature, rpgCartesRenfortChoisi, rpgResoudreRenfortChoisi } from '../src/games/rpgDuel.js';
+import { rpgMobaActiverCapacite, rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaResoudreRecherche, rpgMobaPlacementCoherent } from '../src/games/rpgMobaLocal.js';
 import { consommerSortiesCimetiere } from '../src/games/rpgCimetiereAnimation.js';
 import { rpgPvpVue } from '../src/games/rpgPvp.js';
 
@@ -22,6 +22,15 @@ function poser(d, side, id, slot = 0) {
   const r = d.moba ? rpgMobaJouerCreature(d, side, id, slot < 2 ? 'left' : 'center', slot < 2 ? slot : 0) : rpgJouerCreature(d, side, id);
   assert.ok(r.ok, JSON.stringify(r)); return r.entite;
 }
+/** Renvoi par l'effet activé du Sorcier du ressac noir, sans compter son prix. */
+function renvoyer(d, side, cible) {
+  const or = d[side].or;
+  const sorcier = poser(d, side, 'sorcier-du-ressac-noir');
+  Object.assign(sorcier, { ready: true, malInvocation: false, interditePremierTour: false });
+  d[side].or = or;
+  if (d.moba) return rpgMobaActiverCapacite(d, side, sorcier.id, { cibleId: cible.id }).ok;
+  return rpgActiverCapacite(d, side, sorcier.id, cible.id).ok;
+}
 function choisir(d, side, id) {
   const choix = rpgCartesRenfortChoisi(d, side).find(c => c.id === id && c.admissible);
   assert.ok(choix);
@@ -36,7 +45,7 @@ for (const moba of [false, true]) for (const cote of ['joueur', 'sorcier']) {
     const d = partie(moba);
     const cible = poser(d, adversaire, 'scalde-des-runes');
     const avant = d[adversaire].or; const gains = d.gainsOr;
-    poser(d, cote, 'sorcier-du-ressac-noir');
+    assert.equal(renvoyer(d, cote, cible), true);
     assert.ok(d[adversaire].main.includes(cible.carteId));
     assert.equal(d[adversaire].or, avant + 1); // coût imprimé 3 → 1
     assert.equal(d.gainsOr, gains + 1);
@@ -92,7 +101,7 @@ test('une protection empêche le renvoi et donc le remboursement', () => {
   const cible = poser(d, 'sorcier', 'scalde-des-runes');
   cible.protectionSortsContre = ['eau'];
   const avant = d.sorcier.or, gains = d.gainsOr;
-  assert.equal(rpgRessacMobaArrivee(d, 'joueur'), false);
+  assert.equal(renvoyer(d, 'joueur', cible), false);
   assert.equal(d.sorcier.or, avant); assert.equal(d.gainsOr, gains);
   assert.ok(d.sorcier.creatures.includes(cible));
 });
@@ -103,7 +112,7 @@ test('le renvoi d’un capteur rembourse chaque propriétaire pour sa propre car
   const capture = rpgJouerCreature(d, 'joueur', 'cotre-de-course', prisonniere.id);
   assert.ok(capture.ok && capture.entite.enCale, JSON.stringify(capture));
   const j = d.joueur.or, s = d.sorcier.or, gains = d.gainsOr;
-  assert.equal(rpgRessacMobaArrivee(d, 'sorcier'), true);
+  assert.equal(renvoyer(d, 'sorcier', capture.entite), true);
   assert.ok(d.joueur.main.includes('cotre-de-course'));
   assert.ok(d.sorcier.main.includes('chien-du-guet'));
   assert.equal(d.joueur.or, j + 1); assert.equal(d.sorcier.or, s + 1);
@@ -117,14 +126,14 @@ test('un jeton libéré de la cale ne devient pas une carte en main', () => {
   const capture = rpgJouerCreature(d, 'joueur', 'cotre-de-course', chien.id);
   assert.ok(capture.ok && capture.entite.enCale);
   const avant = d.sorcier.or;
-  assert.equal(rpgRessacMobaArrivee(d, 'sorcier'), true);
+  assert.equal(renvoyer(d, 'sorcier', capture.entite), true);
   assert.ok(!d.sorcier.main.includes('chien-du-guet')); assert.equal(d.sorcier.or, avant);
 });
 
 test('une carte de coût 1 ne rapporte aucune pièce', () => {
-  const d = partie(); poser(d, 'sorcier', 'mousse-des-galiotes');
+  const d = partie(); const cible = poser(d, 'sorcier', 'mousse-des-galiotes');
   const avant = d.sorcier.or, gains = d.gainsOr;
-  assert.equal(rpgRessacMobaArrivee(d, 'joueur'), true);
+  assert.equal(renvoyer(d, 'joueur', cible), true);
   assert.ok(d.sorcier.main.includes('mousse-des-galiotes'));
   assert.equal(d.sorcier.or, avant); assert.equal(d.gainsOr, gains);
 });
@@ -170,12 +179,14 @@ test('l’effet activé utilise le coût imprimé et non le surcoût d’arme', 
 });
 
 test('toutes les fiches de renvoi et leur lecture affichent la règle', () => {
-  for (const id of ['rais-de-la-galiote','sonneur-fele','leviathan','traqueur-des-nuits-sans-lune','sorcier-du-ressac-noir','le-cavalier-sans-nom','le-cavalier-de-vapeur','tour-des-flots','sphere-de-rotation','ressac','courant-de-retour','ressac-de-la-lune-noire']) {
+  for (const id of ['rais-de-la-galiote','sonneur-fele','leviathan','traqueur-des-nuits-sans-lune','le-cavalier-sans-nom','le-cavalier-de-vapeur','tour-des-flots','sphere-de-rotation','ressac','courant-de-retour','ressac-de-la-lune-noire']) {
     const c = cardById(id); assert.ok(c, id);
     assert.match(c.text, /moitié du coût imprimé.*arrondie à l’inférieur/u, id);
     assert.match(effetsDetailles(c).texte, /moitié du coût imprimé.*arrondie à l’inférieur/u, id);
   }
-  assert.match(texteActivation(cardById('sonneur-fele')), /moitié du coût imprimé.*arrondie à l’inférieur/u);
+  for (const id of ['sonneur-fele', 'sorcier-du-ressac-noir']) {
+    assert.match(texteActivation(cardById(id)), /moitié du coût imprimé.*arrondie à l’inférieur/u, id);
+  }
 });
 
 test('les retours du cimetière ne promettent plus de remboursement', () => {

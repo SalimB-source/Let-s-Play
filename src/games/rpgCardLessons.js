@@ -41,7 +41,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
   {
     id: 'rituel-ephemere',
     section: 'Magies',
-    cardIds: ['daimyo-du-soleil-rouge', 'rempart-de-dunes', 'parade-du-verre'],
+    cardIds: ['tengu-du-mont-ardent', 'rempart-de-dunes', 'parade-du-verre'],
     title: 'Capacité ou magie rapide ?',
     text: 'Une capacité activée de créature s’utilise pendant votre tour, puis se recharge pendant deux tours de son camp et redevient disponible au début du deuxième prochain tour de son contrôleur. Une Magie Rapide peut aussi être jouée pendant la fenêtre de réponse à une annonce ou à un combat.',
   },
@@ -78,7 +78,7 @@ export const RPG_CARD_LESSONS = Object.freeze([
     section: 'Magies',
     cardIds: ['geant-des-banquises', 'valkyrie-des-glaces', 'poigne-de-givre'],
     title: 'Des dégâts qui peuvent geler',
-    text: 'La Poigne de givre gèle toujours la créature qu’elle blesse. À son arrivée, le Géant des banquises gèle les créatures et inflige 1 dégât. À son arrivée, la Valkyrie des glaces inflige 1 dégât aux autres créatures et a 8 % de chances de geler chacune des survivantes. Une créature gelée ne peut ni attaquer ni bloquer jusqu’à la fin de son prochain tour ; les créatures tuées par les dégâts n’ont plus rien à geler.',
+    text: 'La Poigne de givre gèle toujours la créature qu’elle blesse. À son arrivée, le Géant des banquises gèle les créatures et inflige 1 dégât. La capacité activée de la Valkyrie des glaces, Verglas, inflige 2 dégâts aux créatures d’un carré et gèle les survivantes. Une créature gelée ne peut ni attaquer ni bloquer jusqu’à la fin de son prochain tour ; les créatures tuées par les dégâts n’ont plus rien à geler.',
   },
   {
     id: 'contresorts',
@@ -266,8 +266,8 @@ export const RPG_CARD_LESSONS = Object.freeze([
     id: 'magie-gratuite',
     section: 'Capacités des créatures',
     cardIds: ['kraken'],
-    title: 'Une arrivée peut offrir un sort gratuit',
-    text: 'Quand le Kraken émerge, vous pouvez lancer depuis votre main une magie rapide pendant cette fenêtre. Un éventuel Prix en PV reste dû, et un contresort — qui ne vit qu’en réponse — n’entre pas dans la faveur. La fenêtre se referme dès le sort lancé, ou à la fin du tour si vous y renoncez.',
+    title: 'Certaines créatures répondent à l’adversaire',
+    text: 'Le Kraken porte un effet de réponse : quand l’adversaire annonce une carte, une fenêtre s’ouvre et vous pouvez l’annuler avant qu’elle ne se résolve. L’effet se recharge ensuite. Une créature n’a jamais qu’un seul effet parmi arrivée, activé, réponse et mort.',
   },
   {
     id: 'embuscade',

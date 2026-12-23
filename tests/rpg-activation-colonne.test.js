@@ -5,6 +5,10 @@ import { rpgNouveauDuel, rpgJouerCreature, rpgCiblesActivationLegales, rpgActive
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaChoixActivation, rpgMobaActiverCapacite } from '../src/games/rpgMobaLocal.js';
 import { texteActivation } from '../src/games/rpgActivationTexte.js';
 import { cibleEffetCreatureAccessible } from '../src/games/rpgCiblageActivation.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('momie-de-lin', 'vipere-de-verre', 'geant-des-banquises', 'leviathan');
 
 function ajouter(d, cote, id, emplacement) {
   d.tour = cote;

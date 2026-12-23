@@ -7,6 +7,10 @@ import { rpgNouveauDuel, rpgJouerCreature, rpgCiblesActivationLegales, rpgActive
   rpgResoudreEffetCreatureEnAttente, rpgReprendreActivationApresFlash, rpgFinDeTour, rpgBlesserCreature, rpgPeutAttaquer, rpgPeutDefendre, rpgPeutActiverCapacite, rpgReglerHasard, rpgCiblesContresortBoualem, rpgResoudreContresortBoualem } from '../src/games/rpgDuel.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaActiverCapacite, rpgMobaChoixActivation } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaCartePourApercu } from '../src/games/rpgMobaPresentation.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('scribe-de-la-liste');
 
 const autre = cote => cote === 'joueur' ? 'sorcier' : 'joueur';
 function partie(moba = false) {

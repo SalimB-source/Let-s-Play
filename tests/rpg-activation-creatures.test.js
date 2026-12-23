@@ -13,6 +13,10 @@ import { texteActivation } from '../src/games/rpgActivationTexte.js';
 import { choisirActivationIA } from '../src/games/rpgAI.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaLancerMagie } from '../src/games/rpgMobaLocal.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('chercheuse-des-armes-ensevelies', 'guetteuse-des-marees', 'susanoo', 'tengu-du-mont-ardent', 'daimyo-du-soleil-rouge', 'momie-de-lin', 'lecteur-du-dernier-nom', 'la-barbe-rousse', 'porteuse-de-cruches', 'vipere-de-verre', 'dune-marchante', 'scribe-de-la-liste', 'scalde-des-runes', 'valkyrie-au-corbeau', 'drakkar-a-tete-de-dragon', 'kraken', 'bakunawa', 'valkyrie-des-neuf-nuits', 'souverain-de-la-lune-noire', 'pere-des-corbeaux', 'maitre-des-corbeaux');
 
 const hotes = RPG_DUEL_CARDS.filter((carte) => carte.activation);
 

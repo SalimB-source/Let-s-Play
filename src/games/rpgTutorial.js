@@ -551,12 +551,12 @@ export const RPG_TUTORIELS = Object.freeze([
     element: 'eau',
     reward: 150,
     tagline: 'Arrivées, soins et renvoi en main : apprendre les capacités de l’Eau.',
-    description: 'Le deck bleu de contrôle : soignez à l’arrivée, puis utilisez les capacités du Scalde, du Léviathan et du Veilleur des citernes.',
+    description: 'Le deck bleu de contrôle : soignez à l’arrivée, puis utilisez les capacités du Scalde, du Sorcier du ressac noir et du Veilleur des citernes.',
     opponentDeckId: 'maree-des-abysses',
     opponentName: 'Sorcière des abysses',
     openingHand: ['porteuse-de-cruches'],
     playerStartingPv: 20,
-    stagedPlayer: [{ cardId: 'leviathan', ready: true }, { cardId: 'scalde-des-runes', ready: true }, { cardId: 'veilleur-des-citernes', ready: true }],
+    stagedPlayer: [{ cardId: 'sorcier-du-ressac-noir', ready: true }, { cardId: 'scalde-des-runes', ready: true }, { cardId: 'veilleur-des-citernes', ready: true }],
     opponentHand: ['pilote-de-la-carreira'],
     opponentDraws: [],
     opponentDeckFill: 'pilote-de-la-carreira',
@@ -578,7 +578,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="hand"]',
         eyebrow: 'ÉTAPE 1 · ARRIVÉES ET CAPACITÉS',
         title: 'Reconnaître les outils de l’Eau',
-        text: 'La Porteuse soigne à l’arrivée. Le Scalde, le Léviathan et le Veilleur déjà présents portent des capacités : Festin des vaillants, Courant de retour et Eau de la source. Aucun sort séparé n’est nécessaire.',
+        text: 'La Porteuse soigne à l’arrivée. Le Scalde, le Sorcier du ressac noir et le Veilleur déjà présents portent des capacités : Festin des vaillants, Marée de retour et Eau de la source. Aucun sort séparé n’est nécessaire.',
         nextLabel: 'Jouer la créature',
         side: 'top',
       },
@@ -621,7 +621,7 @@ export const RPG_TUTORIELS = Object.freeze([
         eyebrow: 'RÈGLE · CAPACITÉ DE CRÉATURE',
         title: 'Le temps de la capacité',
         text: 'Une capacité activée s’utilise pendant votre tour, au lieu d’attaquer. Le Scalde reste en jeu ; son Festin est indisponible jusqu’au début de votre deuxième prochain tour, puis il est prêt à nouveau.',
-        nextLabel: 'Voir le Courant de retour',
+        nextLabel: 'Voir la Marée de retour',
         side: 'top',
       },
       {
@@ -631,15 +631,15 @@ export const RPG_TUTORIELS = Object.freeze([
         eyebrow: 'RÈGLE · CAPACITÉ ACTIVÉE',
         title: 'Jouer au bon moment',
         text: 'Une capacité s’active pendant votre tour principal, après le tour d’arrivée de sa porteuse. Elle remplace son attaque et se recharge pendant deux tours de votre camp.',
-        nextLabel: 'Activer le Courant de retour',
+        nextLabel: 'Activer la Marée de retour',
         side: 'top',
       },
       {
         id: 'courant-cible', kind: 'action',
-        target: '.card-row--equipe .rpg-card[data-card-id="leviathan"]',
+        target: '.card-row--equipe .rpg-card[data-card-id="sorcier-du-ressac-noir"]',
         eyebrow: 'ÉTAPE 4 · CAPACITÉ CIBLÉE', title: 'Renvoyez la Vipère de verre',
-        text: 'Activez Courant de retour sur le Léviathan, puis touchez la Vipère adverse. Elle retourne en main ; son propriétaire récupère la moitié de son coût imprimé en or, arrondie à l’inférieur.',
-        on: 'capacite-activee', cardId: 'leviathan', side: 'top',
+        text: 'Activez Marée de retour sur le Sorcier du ressac noir, puis touchez la Vipère adverse. Elle retourne en main ; son propriétaire récupère la moitié de son coût imprimé en or, arrondie à l’inférieur.',
+        on: 'capacite-activee', cardId: 'sorcier-du-ressac-noir', side: 'top',
       },
       {
         id: 'courant-info',
@@ -647,7 +647,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="hand"]',
         eyebrow: 'RÈGLE · CAPACITÉ ACTIVÉE',
         title: 'Le tempo plutôt que la destruction',
-        text: 'La Vipère est retournée en main. Avec le Léviathan en jeu à la résolution, le Courant vous fait piocher deux cartes au lieu d’une. Le Léviathan reste en jeu ; sa capacité entre en recharge.',
+        text: 'La Vipère est retournée en main : l’adversaire devra repayer son coût pour la reposer. Le Sorcier reste en jeu ; sa capacité entre en recharge.',
         nextLabel: 'Lancer un soin',
         side: 'top',
       },
@@ -711,7 +711,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="opponent-health"]',
         eyebrow: 'LA BALANCE DES HEURES · OBJECTIF',
         title: 'Le poids d’une vie',
-        text: 'Les Ténèbres ne se contentent pas de blesser : elles échangent. Cette leçon montre le Tribut, le Prix payé en points de vie, les effets d’arrivée et ceux qui se déclenchent quand une créature meurt. Les invocations normales ne sont plus limitées par tour.',
+        text: 'Les Ténèbres ne se contentent pas de blesser : elles échangent. Cette leçon montre le Tribut, le Prix payé en points de vie, les capacités activées et les effets qui se déclenchent quand une créature meurt. Les invocations normales ne sont plus limitées par tour.',
         nextLabel: 'Lire la main',
         side: 'bottom',
       },
@@ -721,7 +721,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '[data-tutorial-target="hand"]',
         eyebrow: 'ÉTAPE 1 · TROIS MÉCANIQUES',
         title: 'Lire les Ténèbres',
-        text: 'Le Chacal du seuil a Tribut 1 : quand il frappe directement le sorcier adverse, il gagne +1/+0 pour cette frappe. S’il le touche, le sorcier perd ensuite 1 PV et vous en gagnez 1. Le Prêtre de la bouche vole 1 PV à son arrivée. L’Offrande de lin porte un Prix : 1 PV à payer en plus de son coût en or. Trois façons de faire parler la balance.',
+        text: 'Le Chacal du seuil a Tribut 1 : quand il frappe directement le sorcier adverse, il gagne +1/+0 pour cette frappe. S’il le touche, le sorcier perd ensuite 1 PV et vous en gagnez 1. Le Prêtre de la bouche porte l’Offrande de lin, une capacité activée qui a un Prix : 1 PV à payer. Deux façons de faire parler la balance.',
         nextLabel: 'Jouer le Chacal',
         side: 'top',
       },
@@ -784,7 +784,7 @@ export const RPG_TUTORIELS = Object.freeze([
         target: '.rpg-hand__card[data-card-id="pretre-de-la-bouche"]',
         eyebrow: 'ÉTAPE 5 · EFFET D’ARRIVÉE',
         title: 'Le Prêtre de la bouche',
-        text: 'Touchez le Prêtre de la bouche. Son effet ne demande aucune cible : à son arrivée, le sorcier perd 1 PV et vous en gagnez 1. C’est un transfert, pas des dégâts : votre total peut de nouveau dépasser 25.',
+        text: 'Touchez le Prêtre de la bouche. Il se bat À distance et porte une capacité activée, l’Offrande de lin : elle servira à votre prochain tour.',
         on: 'creature-jouee',
         cardId: 'pretre-de-la-bouche',
         side: 'top',
@@ -793,9 +793,9 @@ export const RPG_TUTORIELS = Object.freeze([
         id: 'arrivee',
         kind: 'info',
         target: '[data-tutorial-target="player-health"]',
-        eyebrow: 'RÈGLE · ARRIVÉE IMMÉDIATE',
-        title: 'Un effet qui se déclenche en entrant',
-        text: 'L’effet d’arrivée du Prêtre s’est résolu dès sa pose, avant même que vous puissiez jouer autre chose. Si la créature est renvoyée en main puis reposée, c’est une nouvelle entrée : son effet se déclenche à nouveau.',
+        eyebrow: 'RÈGLE · EFFET DES CRÉATURES',
+        title: 'Un seul effet par créature',
+        text: 'Une créature porte au plus un effet : à son arrivée, activé, en réponse ou à sa mort. Celui du Prêtre est activé : rien ne se passe à sa pose, c’est vous qui choisirez le moment.',
         nextLabel: 'Payer le Prix',
         side: 'top',
       },
@@ -1422,10 +1422,7 @@ export function preparerDuelTutoriel(duel, tutorielOuId = RPG_TUTORIELS[0]) {
   duel.mainDepart = { joueur: duel.joueur.main.length, sorcier: duel.sorcier.main.length };
   duel.mulliganFait = { joueur: true, sorcier: true };
 
-  // Le Léviathan de la scène Eau préexiste aux autres créatures : son
-  // arrivée ne doit pas renvoyer les outils que la leçon prépare ensuite.
-  const ordreScenes = tutoriel.id === 'maree-des-abysses' ? ['joueur', 'sorcier'] : ['sorcier', 'joueur'];
-  for (const cote of ordreScenes) for (const scene of (cote === 'joueur' ? tutoriel.stagedPlayer : tutoriel.stagedOpponent) ?? []) {
+  for (const cote of ['sorcier', 'joueur']) for (const scene of (cote === 'joueur' ? tutoriel.stagedPlayer : tutoriel.stagedOpponent) ?? []) {
     const entite = poserCreatureSurChamp(duel, cote, scene.cardId, { ready: Boolean(scene.ready) });
     if (entite && scene.bouclier) entite.bouclier = scene.bouclier;
   }

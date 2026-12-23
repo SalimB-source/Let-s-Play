@@ -8,6 +8,10 @@ import { rpgPvpAppliquer, rpgPvpVue } from '../src/games/rpgPvp.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaResoudreRecherche, rpgMobaCandidatsRecherche, rpgMobaPlacementCoherent, rpgMobaLancerMagie, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
 import { mobaVoie } from '../src/games/rpgMoba.js';
 import { rpgMobaChoisirRechercheIA } from '../src/games/rpgMobaAI.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('guetteuse-des-marees', 'susanoo', 'momie-de-lin', 'ibis-des-comptes', 'porteur-de-la-plume', 'dune-marchante');
 
 function partie(moba = false, side = 'joueur', pvp = true) {
   const d = (moba ? rpgMobaNouveauDuel : rpgNouveauDuel)({ joueurDeck: Array(30).fill('chien-du-guet'), sorcierDeck: Array(30).fill('chien-du-guet'), modeMana: 'essai', pvp, rng: () => .5 });

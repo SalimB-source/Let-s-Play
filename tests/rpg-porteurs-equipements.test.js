@@ -8,6 +8,10 @@ import { cardArt } from '../src/games/rpgCardArt.js';
 import { carteAuVivier } from '../src/games/rpgBoosters.js';
 import { rpgNouveauDuel, rpgJouerCreature } from '../src/games/rpgDuel.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, MOBA_CARTES_AUTORISEES } from '../src/games/rpgMobaLocal.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('chevalier-chien-des-salines');
 
 const mots = ['envol', 'fauchage', 'defenseur', 'contreAttaque', 'overkill', 'coupRapide', 'clairvoyance', 'rapidite', 'butin', 'distance', 'infiltration', 'volDeVie'];
 const empreinte = image => createHash('sha256').update(image).digest('hex');

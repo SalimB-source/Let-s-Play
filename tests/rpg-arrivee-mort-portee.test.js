@@ -4,6 +4,10 @@ import { rpgNouveauDuel, rpgJouerCreature, rpgBlesserCreature, rpgResoudreArrive
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaCiblesDestruction, rpgMobaResoudreArrivee, rpgMobaResoudreDestruction } from '../src/games/rpgMobaLocal.js';
 import { mobaRetirer } from '../src/games/rpgMoba.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('guetteuse-des-marees', 'valkyrie-des-glaces');
 
 function scene(mode) {
   const moba = mode === 'conquete';

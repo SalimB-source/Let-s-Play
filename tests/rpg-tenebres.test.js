@@ -50,6 +50,10 @@ import {
 } from '../src/games/rpgDuel.js';
 import { choisirCarteIA } from '../src/games/rpgAI.js';
 import { EFFETS_SPRITE, effetIcon, effetDeLigne, iconePourLigne, pastillesPourCarte } from '../src/games/effetIcons.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('pretre-de-la-bouche', 'momie-de-lin', 'ibis-des-comptes', 'veuve-des-urnes', 'dune-marchante');
 /** Scène préparée : la règle n'autorise qu'une invocation normale par camp et
  * par tour, mais un test qui installe un plateau en pose plusieurs. */
 function quotaLibre(duel, cote) {

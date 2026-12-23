@@ -7,6 +7,10 @@ import { rpgMobaJouerCreature, rpgMobaTerminerTour, rpgMobaPasserFinDeTour, rpgM
 import { mobaPlacer, mobaRetirer, mobaVoie } from '../src/games/rpgMoba.js';
 
 import { texteActivation } from '../src/games/rpgActivationTexte.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('susanoo', 'daimyo-du-soleil-rouge', 'pretre-de-la-bouche', 'professeure-du-temps', 'leviathan', 'valkyrie-des-neuf-nuits');
 
 const autre = side => side === 'joueur' ? 'sorcier' : 'joueur';
 function activer(f, mode, side, options = {}) {

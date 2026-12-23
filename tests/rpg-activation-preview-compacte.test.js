@@ -13,6 +13,9 @@ test('les previews gardent une ligne courte et ouvrent les règles complètes au
   const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
   let root;
   try {
+    const { rendreEffetsRetires } = await vite.ssrLoadModule('/tests/fixtures/effetsRetires.js');
+    // L'étourdissement de zone, le plus long texte d'effet activé.
+    rendreEffetsRetires('momie-de-lin');
     const { HoverCardPreview } = await vite.ssrLoadModule('/src/games/RpgDuelPage.jsx');
     const { RpgActivationDescription } = await vite.ssrLoadModule('/src/games/RpgActivationDescription.jsx');
     const { texteActivation } = await vite.ssrLoadModule('/src/games/rpgActivationTexte.js');

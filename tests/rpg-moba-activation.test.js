@@ -6,6 +6,10 @@ import { mobaInfliger, mobaRetirer } from '../src/games/rpgMoba.js';
 import { retoursAuDeckInvocation } from '../src/games/rpgInvocation.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaChoixActivation, rpgMobaActiverCapacite, rpgMobaLancerMagie, rpgMobaPasserEffetCreature, rpgMobaPlacementCoherent, rpgMobaResoudreRecherche, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle, rpgMobaReprendreActivationApresFlash } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaChoisirActivationIA } from '../src/games/rpgMobaAI.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('chercheuse-des-armes-ensevelies', 'scribe-des-feuillets', 'porteuse-de-cruches', 'dune-marchante', 'scalde-des-runes', 'bakunawa');
 
 function partie() {
   const deck = Array(30).fill('chien-du-guet');

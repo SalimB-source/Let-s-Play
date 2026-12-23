@@ -88,7 +88,7 @@ const renforts = {
   corsaires: [
     ['mousse-des-galiotes', 'bouchra-guerriere-des-cretes'],
     ['bakunawa', 'antiphates-roi-des-lestrygons'],
-    ['le-chasseur-d-ocracoke', 'leviathan'],
+    ['arbalete-de-precision', 'leviathan'],
     ['pilote-de-la-carreira', 'bakunawa'],
     ['grappin-d-abordage', 'takouba-de-tin-hinan'],
     ['guetteuse-des-marees', 'yamina'],

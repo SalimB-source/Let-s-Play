@@ -6,6 +6,10 @@ import * as e from '../src/games/rpgDuel.js';
 import * as solo from '../src/games/rpgCombatIndividuelClassique.js';
 import * as m from '../src/games/rpgMobaLocal.js';
 import { mobaRetirer } from '../src/games/rpgMoba.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('vipere-de-verre');
 const ID = 'chasseur-des-epreuves';
 function partie(moba = false, side = 'joueur', ennemi = 'chien-du-guet') {
   const d = (moba ? m.rpgMobaNouveauDuel : e.rpgNouveauDuel)({ joueurDeck: [], sorcierDeck: [], pvp: true, joueurCouleurs: ['sable'], sorcierCouleurs: ['sable'], rng: () => .99 });

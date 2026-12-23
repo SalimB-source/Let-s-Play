@@ -10,6 +10,10 @@ import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { choisirCibleAutoIA } from '../src/games/rpgAI.js';
 import { rpgMobaChoisirArriveeIA } from '../src/games/rpgMobaAI.js';
 import { estDefenseur } from '../src/games/rpgDefenseur.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('guetteuse-des-marees', 'dune-marchante');
 
 const nouveaux = ['guerrier-au-bouclier-rond', 'amani-des-ksour', 'gardienne-de-la-balance', 'onna-musha-des-cendres'];
 const sansDefenseur = ['gardienne-des-sables-ensevelis', 'gardienne-des-derniers-noms', 'guetteuse-des-marees', 'hatamoto-des-cendres', 'berserk-du-crepuscule'];

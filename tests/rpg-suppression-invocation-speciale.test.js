@@ -12,6 +12,10 @@ import { rpgMobaChoisirCreatureIA } from '../src/games/rpgMobaAI.js';
 import { rpgMobaInvocationSpecialeDisponible, rpgMobaJouerCreature, rpgMobaNouveauDuel, rpgMobaPeutPayer, rpgMobaPasserCreature } from '../src/games/rpgMobaLocal.js';
 import { RPG_TUTORIELS, paquetDeLaLecon, preparerDuelTutoriel } from '../src/games/rpgTutorial.js';
 import { RPG_MODE_MANA_ESSAI } from '../src/games/rpgManaEssai.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('kenshi-de-la-forge', 'pretre-de-la-bouche', 'momie-de-lin', 'valkyrie-au-corbeau');
 
 const anciens = ['sentinelle-des-sables','ninja-samourai-des-toits','ronin-du-soleil-rouge','kenshi-de-la-forge','tojiro-le-pourfendeur','chacal-du-seuil','pretre-de-la-bouche','momie-de-lin','lionne-du-midi-ardent','pilote-de-la-carreira','le-renegat','le-chasseur-d-ocracoke','veilleuse-des-citernes','bouchra-guerriere-des-cretes','djinn-de-la-fleche-ardente','djinn-des-ailes-de-cendre','volva-soigneuse','veilleuse-au-corbeau-noir','garde-du-trone-givre','gardienne-du-croissant','sorcier-du-ressac-noir','sanguinaire-des-dunes','porte-etendard-de-leclipse','danseuse-des-ombres-de-dune'];
 function duel() {

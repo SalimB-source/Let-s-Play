@@ -5,6 +5,10 @@ import { rpgNouveauDuel, rpgJouerCreature, rpgCartesRenfortChoisi, rpgResoudreRe
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaCandidatsRecherche, rpgMobaResoudreRecherche } from '../src/games/rpgMobaLocal.js';
 import { rpgPvpVue, rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { rpgMobaChoisirCreatureIA, rpgMobaChoisirRechercheIA } from '../src/games/rpgMobaAI.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('dune-marchante', 'scalde-des-runes');
 
 const candidats = ['eau-de-la-source', 'rapport-du-greffier'];
 function partie(moba, cote, deck, pvp = true) {
@@ -17,14 +21,14 @@ function partie(moba, cote, deck, pvp = true) {
   return d;
 }
 
-test('Dune conserve son coût, ses statistiques, Défenseur et reçoit son activation sacrificielle', () => {
+test('Dune conserve son coût, ses statistiques, Défenseur et son activation sacrificielle, seul effet restant', () => {
   const c = cardById('dune-marchante');
   assert.equal(c.cost, 4); assert.equal(c.atk, 2); assert.equal(c.def, 4);
   assert.equal(c.defenseur, true); assert.equal(c.activation.nom, 'Effondrement des dunes');
   assert.equal(c.activation.sacrificeSoi, true);
   assert.deepEqual(c.activation.effet, { type: 'degats', cible: 'toutes-creatures', amount: 1, toutesVoies: true, exclutSites: true });
   assert.equal(c.destruction, undefined);
-  assert.match(c.text, /cherchez une sorcellerie/);
+  assert.match(c.text, /^Défenseur\.$/);
 });
 
 test('le filtre partagé admet les sorcelleries jouables et exclut armes, sorts retirés et créatures à effet', () => {

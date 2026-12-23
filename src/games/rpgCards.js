@@ -411,8 +411,8 @@ const RPG_CREATURE_CARDS_BASE = [
     activation: { nom: 'Veille des hauts-fonds', cible: 'aucune', effet: { type: 'contresort', cible: 'sort' } },
     element: 'eau', cost: 3, atk: 2, def: 3, rarity: 'inhabituelle',
     typeLine: 'Créature — Éclaireur des abysses',
-    infiltration: true, arrivee: { type: 'pioche', amount: 1 },
-    text: 'Infiltration — Seules les créatures avec Infiltration ou Clairvoyance peuvent le viser en combat ; il ignore les Défenseurs et frappe sans riposte, sauf face à Clairvoyance. Quand il arrive : piochez une carte.',
+    infiltration: true,
+    text: 'Infiltration — Seules les créatures avec Infiltration ou Clairvoyance peuvent le viser en combat ; il ignore les Défenseurs et frappe sans riposte, sauf face à Clairvoyance.',
     flavor: 'Le ressac couvre le bruit de ses pas.',
   },
   {
@@ -435,7 +435,6 @@ const RPG_CREATURE_CARDS_BASE = [
   },
   {
     id: 'chercheuse-des-armes-ensevelies', name: 'Chercheuse des armes ensevelies',
-    activation: { nom: 'Mémoire de l’armurerie', cible: 'creature-amie', sortAssocie: 'memoire-de-l-armurerie', effet: { type: 'equiper-cimetiere', cible: 'creature-amie' } },
     element: 'sable', colors: ['sable', 'braise'], colorCost: { sable: 1, braise: 1 },
     cost: 3, atk: 2, def: 2, rarity: 'inhabituelle',
     typeLine: 'Créature — Humaine · Éclaireuse',
@@ -513,8 +512,6 @@ const RPG_CREATURE_CARDS_BASE = [
   },
   {
     id: 'guetteuse-des-marees', distance: true, name: 'Guetteuse des marées', element: 'eau',
-    // Effet activé — Parade de verre : un bouclier sur une alliée choisie, puis deux tours de recharge.
-    activation: { nom: 'Parade de verre', cible: 'creature-amie', effet: { type: 'bouclier', amount: 1, cible: 'creature-amie' } },
     cost: 2, atk: 2, def: 2, rarity: 'inhabituelle', typeLine: 'Créature — Gardienne',
     arrivee: { type: 'exil-temporaire', cible: 'creature-amie', choisirCible: true },
     text: 'À son arrivée : retirez une autre créature alliée de la partie. Elle revient en jeu à la fin du tour.',
@@ -622,7 +619,6 @@ const RPG_CREATURE_CARDS_BASE = [
   },
   {
     id: 'porteuse-de-cruches',
-    activation: { nom: 'Haut-fond', cible: 'creature', effet: { type: 'debuff', atk: -1, def: -2, tours: 1 } },
     name: 'Porteuse de cruches',
     element: 'eau',
     cost: 2,
@@ -649,7 +645,6 @@ const RPG_CREATURE_CARDS_BASE = [
   },
   {
     id: 'vipere-de-verre',
-    activation: { nom: 'Silence d’écume', cible: 'aucune', effet: { type: 'contresort', cible: 'effet-creature' } },
     name: 'Vipère de verre',
     element: 'eau',
     cost: 3,
@@ -718,7 +713,7 @@ const RPG_CREATURE_CARDS_BASE = [
     def: 4,
     rarity: 'commune',
     defenseur: true,
-    typeLine: 'Créature — Élémental', arrivee: { type: 'recherche-deck-categories', categories: ['Sorcellerie'] }, text: 'Défenseur. Quand la Dune arrive : cherchez une sorcellerie dans votre deck et ajoutez-la à votre main.',
+    typeLine: 'Créature — Élémental', text: 'Défenseur.',
     flavor: 'Le vent la déplace. Elle revient toujours devant la porte.',
   },
     {
@@ -731,7 +726,6 @@ const RPG_CREATURE_CARDS_BASE = [
     },
   {
     id: 'scribe-de-la-liste',
-    activation: { nom: 'Comptes de la Liste', cible: 'aucune', effet: { type: 'gain-or', amount: 1 } },
     name: 'Scribe de la Liste',
     element: 'sable',
     cost: 3,
@@ -1195,13 +1189,11 @@ const RPG_CREATURE_CARDS_BASE = [
     rarity: 'rare',
     typeLine: 'Créature — Scalde',
     art: 'scalde-des-runes',
-    arrivee: { type: 'pioche', amount: 1 },
-    text: 'Quand le Scalde arrive : piochez une carte.',
+    text: '—',
     flavor: 'Il grave le poème avant de le chanter.',
   },
   {
     id: 'valkyrie-au-corbeau',
-    activation: { nom: 'Ralliement des neiges', cible: 'aucune', sortAssocie: 'ralliement-des-neiges', effet: { type: 'renfort-choisi', zone: 'main', coutExact: 5 } },
     name: 'Valkyrie au corbeau',
     element: 'neige',
     cost: 4,
@@ -1259,8 +1251,7 @@ const RPG_CREATURE_CARDS_BASE = [
     // `inclutAllies` : le vent froid balaie la table entière, le camp de la
     // Valkyrie compris — mais `exclutSoi` l'épargne elle-même : son propre
     // souffle ne la blesse ni ne la gèle, contrairement à l'Ifrit al-Ahmar.
-    arrivee: { type: 'degats', amount: 1, cible: 'toutes-creatures', inclutAllies: true, exclutSoi: true, gelChance: 0.08 },
-    text: 'Envol — Ne peut être bloquée que par une créature avec Envol. Bouclier — Le premier effet de créature adverse qui l’atteint est bloqué, puis son bouclier tombe. Quand elle arrive : elle inflige 1 dégât à toutes les autres créatures, elle non comprise, et a 8 % de chances de geler chacune d’elles.',
+    text: 'Envol — Ne peut être bloquée que par une créature avec Envol. Bouclier — Le premier effet de créature adverse qui l’atteint est bloqué, puis son bouclier tombe.',
     flavor: 'Elle choisit qui monte, et qui reste dans la neige.',
   },
   {
@@ -1292,8 +1283,7 @@ const RPG_CREATURE_CARDS_BASE = [
     art: 'drakkar-a-tete-de-dragon',
     defenseur: true,
     nePeutPasAttaquer: true,
-    destruction: { type: 'pioche', amount: 1 },
-    text: 'Défenseur. Le Drakkar ne peut pas attaquer. Quand il est détruit : l’épave rend ses coffres — piochez une carte.',
+    text: 'Défenseur. Le Drakkar ne peut pas attaquer.',
     flavor: 'Quarante rameurs, une proue de dragon, et la brume qui s’ouvre.',
   },
   // ── Bêtes marines mythiques (deck Marée des abysses) ───────────────────
@@ -1309,9 +1299,8 @@ const RPG_CREATURE_CARDS_BASE = [
     typeLine: 'Créature légendaire — Bête marine',
     // Le Kraken coule un navire en arrivant : la cible doit porter le type
     // imprimé « Navire » (moteur : case 'destruction-navire').
-    arrivee: { type: 'destruction-navire', cible: 'creature' },
     fauchage: true,
-    text: 'Fauchage. Quand Le Kraken arrive : il détruit une créature adverse de type Navire ciblée.',
+    text: 'Fauchage.',
     flavor: 'Il ne laisse que des bateaux vides et des récits.',
   },
   {
@@ -1328,7 +1317,6 @@ const RPG_CREATURE_CARDS_BASE = [
   },
   {
     id: 'bakunawa',
-    activation: { nom: 'Le Routier', cible: 'aucune', sortAssocie: 'le-routier', effet: { type: 'pioche-defausse', pioche: 2, defausse: 1 } },
     name: 'Bakunawa',
     element: 'eau',
     cost: 4,
@@ -1350,8 +1338,7 @@ const RPG_CREATURE_CARDS_BASE = [
     rarity: 'mythique',
     typeLine: 'Créature légendaire — Serpent du monde',
     bouclierInitial: true,
-    arrivee: { type: 'pioche-defausse', pioche: 3, defausse: 1 },
-    text: 'Bouclier — Le premier effet de créature adverse qui l’atteint est bloqué, puis son bouclier tombe. Quand Jörmungandr arrive : piochez 3 cartes et défaussez une carte.',
+    text: 'Bouclier — Le premier effet de créature adverse qui l’atteint est bloqué, puis son bouclier tombe.',
     flavor: 'Il tient le monde dans sa queue. Il lâche prise pour frapper.',
   },
   // Le Corbeau des neuf nuits : la Neige retournée en Ténèbres (doc 22).
@@ -1412,7 +1399,7 @@ const RPG_CREATURE_CARDS_BASE = [
     activation: { nom: 'Marée de retour', cible: 'creature', effet: { type: 'retour-main', cible: 'creature' } },
     element: 'eau', colors: ['eau', 'tenebres'], colorCost: { eau: 1, tenebres: 1 },
     cost: 4, atk: 2, def: 2, rarity: 'rare', typeLine: 'Créature — Vampire et Sorcier',
-    text: 'À son arrivée : renvoyez la première créature adverse admissible non-jeton de coût 3 ou moins dans la main de son propriétaire. Le propriétaire récupère en or la moitié du coût imprimé de chaque carte renvoyée en main, arrondie à l’inférieur.',
+    text: '—',
     flavor: 'Il noie l’invocation avant qu’elle ne touche la rive.',
   },
   {
@@ -1479,7 +1466,6 @@ const RPG_CREATURE_CARDS_BASE = [
     // `cibleRespecteCoutMax` (pose, désignation différée, IA) ; la pioche part
     // même sans cible légale, comme le Courant de retour.
     id: 'le-cavalier-sans-nom', name: 'Le cavalier sans nom',
-    activation: { nom: 'Brisure de verre', cible: 'aucune', effet: { type: 'degats', amount: 1, cible: 'toutes-creatures' } },
     element: 'eau', colors: ['eau', 'tenebres'], colorCost: { eau: 1, tenebres: 1 },
     cost: 6, atk: 5, def: 5, rarity: 'mythique',
     typeLine: 'Créature légendaire — Cavalier · Spectre',
@@ -1828,13 +1814,12 @@ export function creatureById(id) {
 export const RPG_HERO_CARDS = [
   {
     id: 'souverain-de-la-lune-noire', name: 'Souverain de la lune noire',
-    activation: { nom: 'Réanimation', cible: 'aucune', sortAssocie: 'reanimation', effet: { type: 'reanimation' } },
+    activation: { nom: 'Réanimation', cible: 'aucune', sortAssocie: 'reanimation', transfertSort: true, effet: { type: 'reanimation' } },
     set: 'soldats-de-la-lune', element: 'sable', colors: ['sable', 'tenebres'],
     colorCost: { sable: 1, tenebres: 1 }, cost: 6, atk: 5, def: 5,
     rarity: 'mythique', kind: 'hero', typeLine: 'Créature légendaire — Humain et Vampire',
     volDeVie: true, envol: true,
-    arrivee: { type: 'combat', cible: 'creature' },
-    text: 'Envol — Il ne peut être bloqué que par une créature avec Envol. Vol de vie — Chaque fois qu’il inflige des dégâts, vous gagnez la moitié de ces dégâts en points de vie, arrondie à l’entier supérieur. Quand il arrive : il se bat contre une créature adverse ciblée ; chacun inflige à l’autre des dégâts égaux à son attaque.',
+    text: 'Envol — Il ne peut être bloqué que par une créature avec Envol. Vol de vie — Chaque fois qu’il inflige des dégâts, vous gagnez la moitié de ces dégâts en points de vie, arrondie à l’entier supérieur.',
     flavor: 'Sous la lune noire, même le temps attend son duel.',
   },
   {
@@ -1999,7 +1984,6 @@ export const RPG_HERO_CARDS = [
   // ── Serment des Neuf Hivers : les figures du Nord, jamais nommées « dieux » ──
   {
     id: 'pere-des-corbeaux',
-    activation: { nom: 'Tempête de foudre et de givre', cible: 'aucune', sortAssocie: 'tempete-de-foudre-et-de-givre', effet: { type: 'degats', amount: 3, cible: 'toutes-autres' } },
     name: 'LE PÈRE DES CORBEAUX',
     role: 'Celui qui sait',
     element: 'neige',
@@ -2021,7 +2005,6 @@ export const RPG_HERO_CARDS = [
   },
   {
     id: 'maitre-du-marteau',
-    activation: { nom: 'Éclair du marteau', cible: 'creature', effet: { type: 'degats', amount: 3, cible: 'creature' } },
     name: 'LE MAÎTRE DU MARTEAU',
     role: 'Le Tonnerre',
     element: 'neige',

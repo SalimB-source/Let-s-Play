@@ -59,7 +59,7 @@ test('Ascensions : recettes et effets propres lisibles, définitions détaillée
   assert.match(apercu(cardById('scorpion-de-l-eclipse')), /créatures blessées, alliées et adverses.*MOBA.*sa voie/);
   assert.match(apercu(cardById('colosse-du-verre-ardent')), /choisissez.*jusqu’à 2 Djinns.*coût imprimé 3 ou moins.*cimetière/);
   assert.match(apercu(cardById('valkyrie-de-la-derniere-aurore')), /choisissez une créature Viking.*cimetière/);
-  assert.match(apercu(cardById('amiral-des-abysses')), /piochez une carte/);
+  assert.doesNotMatch(apercu(cardById('amiral-des-abysses')), /piochez une carte/, 'son Abordage est son seul effet');
   const abordage = effetsDetailles(cardById('amiral-des-abysses')).pastilles.find(p => p.cle === 'abordage');
   assert.match(abordage.description, /coût 5 ou moins/);
   assert.match(abordage.description, /ne peut pas être rachetée/);

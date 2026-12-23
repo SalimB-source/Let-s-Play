@@ -4,6 +4,10 @@ import { rpgNouveauDuel, rpgJouerCreature, rpgActiverCapacite, rpgCiblesActivati
 import { rpgConsommerInfiltration } from '../src/games/rpgInfiltration.js';
 import { rpgPvpAppliquer, rpgPvpVue } from '../src/games/rpgPvp.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaChoixActivation, rpgMobaActiverCapacite, rpgMobaReprendreActivationApresFlash } from '../src/games/rpgMobaLocal.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('dame-aux-ailes-d-or');
 
 const autre = cote => cote === 'joueur' ? 'sorcier' : 'joueur';
 function partie(mode, cote) {

@@ -21,6 +21,10 @@ import { cardById, rpgValiderDeck, RPG_DECKS_PRECONSTRUITS, RPG_DECKS_ARCHETYPES
 import { creerArbitre, etatInitial, OUBLIS_AVANT_ABANDON } from '../src/server/sablierArbitre.js';
 import { RPG_PVP_HORLOGES } from '../src/games/rpgPvp.js';
 import { rngSeme } from '../src/games/rpgHasard.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('scalde-des-runes', 'maitre-du-marteau');
 
 // L'étagère du joueur est vide depuis les coffrets : les duels de test jouent
 // deux archétypes du répertoire (l'arbitre ne connaît que des listes de cartes).
