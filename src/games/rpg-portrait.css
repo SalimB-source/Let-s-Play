@@ -183,7 +183,7 @@
   .rpg-battle[data-scene="duel"][data-mode-mana="essai"].rpg-battle--touch .card-table > .card-row[data-lignes="true"] {
     --essai-colonne: min(calc(var(--rpg-field-card) * 1.10), calc((100vw - 16px - 4 * var(--rpg-lignes-card-gap)) / 4));
     column-gap: var(--rpg-field-gap);
-    --rpg-lignes-gap: 8px;
+    --rpg-lignes-gap: 15px;
     row-gap: var(--rpg-lignes-gap);
     min-height: calc(var(--essai-colonne) * 2.5 + var(--rpg-lignes-gap) + 4px);
     justify-content: center;

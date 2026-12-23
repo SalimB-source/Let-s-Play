@@ -47,6 +47,9 @@
     --pay-pied: calc(var(--pay-bas) + var(--pay-bandeau) + 6px);
     --pay-mediane: 12px;
     --pay-rangs: 12px;
+    /* L'écart entre mêlée et distance, icônes et médaillons compris. Il prend la
+       marge laissée par `--pay-carte` : les cartes gardent leur taille. */
+    --pay-ecart: 24px;
     --pay-bande: calc((var(--pay-hauteur) - var(--pay-tete) - var(--pay-mediane) - var(--pay-pied)) / 2);
     /* Un peu moins que la place offerte : les rangées respirent. */
     --pay-carte: calc(.93 * min(
@@ -77,9 +80,9 @@
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .card-row--equipe { top: calc(var(--pay-tete) + var(--pay-bande) + var(--pay-mediane)); align-content: start; }
   .rpg-battle[class][data-scene="duel"]:not(.rpg-battle--touch) .card-table[class] > .card-row[data-lignes="true"] {
     --essai-colonne: var(--pay-carte);
-    --rpg-lignes-gap: var(--pay-rangs);
+    --rpg-lignes-gap: var(--pay-ecart);
     --rpg-lignes-card-gap: 12px;
-    row-gap: var(--pay-rangs);
+    row-gap: var(--pay-ecart);
   }
 
   /* ── Les réserves : la taille des cartes posées ───────────────────────── */
@@ -92,7 +95,7 @@
     grid-template-rows: repeat(2, calc(var(--pay-carte) * 1.25));
     align-content: end;
     justify-items: center;
-    gap: var(--pay-rangs);
+    gap: var(--pay-ecart);
     width: var(--pay-carte);
     height: var(--pay-bande);
     transform: none;

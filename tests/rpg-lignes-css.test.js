@@ -153,6 +153,6 @@ test('un espace commun sépare les deux lignes sans décaler les cases des carte
     assert.equal(dom.window.getComputedStyle(row).getPropertyValue('--rpg-lignes-gap').trim(), 'clamp(16px,2vh,24px)');
   }
   const portrait = readFileSync(new URL('../src/games/rpg-portrait.css', import.meta.url), 'utf8');
-  assert.match(portrait, /--rpg-lignes-gap:\s*8px/);
+  assert.match(portrait, /--rpg-lignes-gap:\s*15px/);
   assert.match(portrait, /\.rpg-creature-slots\s*\{[^}]*row-gap:\s*var\(--rpg-lignes-gap\)/);
 });
