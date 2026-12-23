@@ -47,6 +47,7 @@ import '../news-article.css';
 import { Link, useParams } from 'react-router-dom';
 import { baseUrl as base } from '../data';
 import RelatedStories from '../components/RelatedStories';
+import { subheadingComesFirst } from '../lib/subheadingOrder';
 import Comments from '../components/Comments';
 import ArticleEngagement from '../components/ArticleEngagement';
 import { youTubeEmbedUrl } from '../lib/videoPlayback';
@@ -1193,6 +1194,7 @@ export default function CurrentNews({ slug, slugPrefix }) {
   // n'existe pas (NotFound plus bas).
   const localized = useLocalizedStory(baseStory ? { ...baseStory, to: `/news/${key}` } : null, lang);
   const story = baseStory ? localized.story : null;
+  const subheadingFirst = subheadingComesFirst(key);
   // La source du pied de page est validée sur l'article FRANÇAIS d'origine
   // (`articleSources.js` ne retient que les domaines officiels) : une
   // traduction ne peut donc pas changer la nature du lien affiché.
@@ -1276,14 +1278,10 @@ export default function CurrentNews({ slug, slugPrefix }) {
         {gallery ? <ArticleGallery {...gallery} /> : null}
 
         {story.quote ? <div className="article-pullquote"><span>“</span><p>{story.quote}</p><small>{story.quoteBy}</small></div> : null}
+        {subheadingFirst && story.h2b ? <h2>{story.h2b}</h2> : null}
         {story.p2 ? <p>{story.p2}</p> : null}
-
-        {story.p3 ? (
-          <>
-            <h2>{story.h2b}</h2>
-            <p>{story.p3}</p>
-          </>
-        ) : story.h2b ? <h2>{story.h2b}</h2> : null}
+        {!subheadingFirst && story.h2b ? <h2>{story.h2b}</h2> : null}
+        {story.p3 ? <p>{story.p3}</p> : null}
 
         {story.spoiler2 ? (
           <SpoilerAlert title={story.spoiler2.title}>

@@ -7,6 +7,7 @@
  * propres métadonnées et, pour un article, son texte français. React démarre
  * ensuite normalement et retire `#contenu-statique` (voir `src/main.jsx`).
  */
+import { subheadingComesFirst } from '../src/lib/subheadingOrder.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -34,13 +35,14 @@ export function longTexts(value, seen = new Set()) {
 }
 
 /** Mêmes champs et même ordre que le corps d'article de `CurrentNews.jsx`. */
-export function staticBody(meta, story, paragraphs = []) {
+export function staticBody(meta, story, paragraphs = [], route = '') {
   const block = (tag, text) => (text ? `<${tag}>${escapeHtml(text)}</${tag}>` : '');
   const content = story
     ? [
       block('h1', `${story.title} ${story.accent || ''}`.trim()), block('p', story.dek), block('p', story.lead), block('p', story.intro),
-      block('h2', story.h2), block('p', story.p1), block('blockquote', story.quote), block('p', story.p2),
-      block('h2', story.h2b), block('p', story.p3), block('p', story.p4), block('p', story.takeText),
+      block('h2', story.h2), block('p', story.p1), block('blockquote', story.quote),
+      ...(subheadingComesFirst(route) ? [block('h2', story.h2b), block('p', story.p2)] : [block('p', story.p2), block('h2', story.h2b)]),
+      block('p', story.p3), block('p', story.p4), block('p', story.takeText),
     ]
     : [block('h1', plainTitle(meta.title)), block('p', meta.description), ...paragraphs.map((text) => block('p', text))];
   return `<main id="contenu-statique" style="max-width:720px;margin:0 auto;padding:24px;">${content.join('')}</main>`;
@@ -69,7 +71,7 @@ export function renderPage(template, { route, meta, story, paragraphs, siteUrl, 
   metaTag('name', 'twitter:title', meta.title);
   metaTag('name', 'twitter:description', meta.description);
   metaTag('name', 'twitter:image', image);
-  replace(/<div id="root">/, `${staticBody(meta, story, paragraphs)}\n    <div id="root">`);
+  replace(/<div id="root">/, `${staticBody(meta, story, paragraphs, route)}\n    <div id="root">`);
   return html;
 }
 
