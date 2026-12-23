@@ -11,6 +11,10 @@ import { rpgCiblesIndividuellesClassique, rpgDeclarerAttaqueIndividuelleClassiqu
 import { rpgMobaCiblesIndividuelles } from '../src/games/rpgMobaAttaqueIndividuelle.js';
 import { MOBA_CARTES_AUTORISEES, rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle } from '../src/games/rpgMobaLocal.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('ombre-des-hauts-fonds');
 
 const cartes = [
   { id: 'veilleuse-des-cendres', element: 'braise', cost: 3, atk: 3, def: 1 },

@@ -20,7 +20,7 @@ test('les sections activées et réponses sont décrites seulement dans leur enc
     assert.doesNotMatch(texte, /Une fois par présence|Recharge pendant deux tours de son camp/, id);
     assert.equal(JSON.stringify(carte), original, 'aucune mutation de règle');
   }
-  assert.match(texteSansActivationDecrite(cardById('ibis-des-comptes')), /arrive : piochez une carte puis défaussez une carte/);
+  assert.match(texteSansActivationDecrite(cardById('ibis-des-comptes')), /^Envol/);
   assert.match(texteSansActivationDecrite(cardById('negociant-des-ranscons')), /Chaque fois qu’une créature est prise en cale, piochez une carte/);
   assert.match(texteSansActivationDecrite(cardById('veilleur-du-dernier-crepuscule')), /Défenseur/);
 });

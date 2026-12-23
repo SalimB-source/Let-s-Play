@@ -5,6 +5,10 @@ import { mobaInfliger, mobaVoie } from '../src/games/rpgMoba.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaLancerMagie, rpgMobaDeclarerAttaqueIndividuelle, rpgMobaResoudreAttaqueIndividuelle, rpgMobaPlacementCoherent } from '../src/games/rpgMobaLocal.js';
 import { rpgMobaCiblesIndividuelles } from '../src/games/rpgMobaAttaqueIndividuelle.js';
 import { rpgMobaChoisirAttaqueIndividuelleIA, rpgMobaChoisirMagieIA } from '../src/games/rpgMobaAI.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('pretre-de-la-bouche');
 
 function partie() {
   const deck = Array(30).fill('ashigaru-des-braises');

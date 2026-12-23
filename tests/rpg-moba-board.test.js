@@ -1,9 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
-import { createServer } from 'vite';
+import { createServer as creerServeurVite } from 'vite';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
+
+/** Mécaniques vérifiées avec les effets que ces créatures portaient : chaque
+ * serveur a ses propres fiches, l'effet y est donc rendu à chaque ouverture. */
+async function createServer(options) {
+  const server = await creerServeurVite(options);
+  const { rendreEffetsRetires } = await server.ssrLoadModule('/tests/fixtures/effetsRetires.js');
+  rendreEffetsRetires('chercheuse-des-armes-ensevelies', 'guetteuse-des-marees', 'ibis-des-comptes', 'porteur-de-la-plume', 'lecteur-du-dernier-nom', 'dame-aux-ailes-d-or', 'la-barbe-rousse', 'cavalier-amazigh-du-desert', 'valkyrie-des-glaces', 'drakkar-a-tete-de-dragon', 'kraken', 'bakunawa', 'valkyrie-des-neuf-nuits', 'le-cavalier-sans-nom', 'souverain-de-la-lune-noire', 'maitre-du-marteau', 'maitre-des-corbeaux');
+  return server;
+}
 
 // Les scénarios d’interface historiques partent avec les côtés à mi-vie.
 // Les PV initiaux réels sont vérifiés dans rpg-moba-decks-choix.test.js.

@@ -17,6 +17,10 @@ import {
 } from '../src/games/rpgZones.js';
 import { RPG_ZONE_CARTES, zoneFormeCarte } from '../src/games/rpgZoneCartes.js';
 import { positionDe } from '../src/games/rpgChamp.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('scribe-des-feuillets', 'dune-marchante', 'valkyrie-des-glaces', 'valkyrie-des-neuf-nuits');
 
 const CARTES = ['dune-marchante', 'novice-des-cendres', 'chacal-du-seuil', 'ouvrier-du-natron',
   'garde-du-voile', 'messagere-des-cendres', 'ashigaru-des-braises', 'hatamoto-des-cendres'];

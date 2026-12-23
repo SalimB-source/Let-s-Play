@@ -4,6 +4,10 @@ import { rpgNouveauDuel, rpgJouerCreature, rpgEnvoyerCreatureCimetiere, rpgSacri
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaResoudreArrivee, rpgMobaPasserEffetCreature, rpgMobaPlacementCoherent } from '../src/games/rpgMobaLocal.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { cardById } from '../src/games/rpgCards.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('galion-de-la-flotte', 'maitre-du-marteau');
 function partie(moba = false) {
  const deck=Array(30).fill('chien-du-guet');
  const d=(moba?rpgMobaNouveauDuel:rpgNouveauDuel)({joueurDeck:deck,sorcierDeck:deck,pvp:true,modeMana:'essai',rng:()=>.99});

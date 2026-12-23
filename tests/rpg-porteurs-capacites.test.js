@@ -18,6 +18,10 @@ import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaJouerArme, rpgMobaActi
   rpgMobaTerminerTour, rpgMobaPasserFinDeTour, rpgMobaChoixActivation,
   rpgMobaPlacementCoherent, rpgMobaDeclarerAttaque, rpgMobaLancerAttaque,
   MOBA_CARTES_AUTORISEES, rpgMobaReprendreActivationApresFlash } from '../src/games/rpgMobaLocal.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('chevalier-chien-des-salines');
 
 const CHACAL = 'chacal-de-la-garde-d-amayas', LOUP = 'loup-briseur-de-banquise', REPTILE = 'chevalier-reptile-du-sel', GIRAFE = 'girafe-cuirasse-de-sel', OURS = 'ours-du-tonnerre';
 const LION = 'lion-des-salines', SCARABEE = 'scarabee-cuirasse-de-sel', FAUCON = 'faucon-cuirasse-de-sel', CHAT = 'chevalier-chat-cuirasse-de-sel';

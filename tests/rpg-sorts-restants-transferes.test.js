@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { RPG_ASSOCIATIONS_SORTS } from '../src/games/rpgAssociationsSorts.js';
+import { RPG_ASSOCIATIONS_SORTS, RPG_SORTS_SANS_PORTEUR } from '../src/games/rpgAssociationsSorts.js';
 import { RPG_DUEL_CARDS, RPG_MAGIE_CARDS, cardById, magieById, rpgValiderDeck } from '../src/games/rpgCards.js';
 import { sortTransfere } from '../src/games/rpgSortsTransferes.js';
 import { RPG_DECKS_DEBUTANTS } from '../src/games/rpgDecksDebutants.js';
@@ -24,7 +24,8 @@ import { texteActivation } from '../src/games/rpgActivationTexte.js';
 import { partieTransfert } from './helpers/rpgTransferts.js';
 
 test('aucun sort jouable ; les 42 fiches, associations et illustrations restent lisibles', () => {
-  assert.equal(Object.keys(RPG_ASSOCIATIONS_SORTS).length,42);
+  assert.equal(Object.keys(RPG_ASSOCIATIONS_SORTS).length,31);
+  assert.equal(Object.keys(RPG_SORTS_SANS_PORTEUR).length,11);
   assert.deepEqual(RPG_MAGIE_CARDS,[]);
   assert.equal(RPG_DUEL_CARDS.some(c=>c.kind==='magie'),false);
   for(const [id,porteur]of Object.entries(RPG_ASSOCIATIONS_SORTS)){
@@ -94,14 +95,14 @@ test('campagne et leçons ne réintroduisent aucun sort retiré', () => {
   }
   for(const lecon of RPG_TUTORIELS) assert.ok(cartesDeLaLecon(lecon).every(id=>!sortTransfere(id)),lecon.id);
   const d=preparerDuelTutoriel(rpgNouveauDuel({joueurDeck:[],sorcierDeck:[],rng:()=>.99}),'maree-des-abysses');
-  assert.deepEqual(d.joueur.creatures.map(e=>e.carteId),['leviathan','scalde-des-runes','veilleur-des-citernes']);
+  assert.deepEqual(d.joueur.creatures.map(e=>e.carteId),['sorcier-du-ressac-noir','scalde-des-runes','veilleur-des-citernes']);
   assert.ok(d.joueur.creatures.every(e=>rpgPeutActiverCapacite(d,'joueur',e.id)));
   assert.ok(d.sorcier.creatures.some(e=>e.carteId==='vipere-de-verre'));
 });
 
 test('une ancienne dotation conserve ses sorts communs ; un nouveau coffret reste limité à ses cartes', () => {
   const historique=collectionJoueur({coffret:null,acquis:acquisVide(),distante:[],souk:[]});
-  for(const id of Object.keys(RPG_ASSOCIATIONS_SORTS).filter(id=>['commune','inhabituelle'].includes(cardById(id).rarity))) assert.ok(historique.includes(id),id);
+  for(const id of Object.keys({...RPG_ASSOCIATIONS_SORTS,...RPG_SORTS_SANS_PORTEUR}).filter(id=>['commune','inhabituelle'].includes(cardById(id).rarity))) assert.ok(historique.includes(id),id);
   const neuf=collectionJoueur({coffret:{cardIds:['chien-du-guet']},acquis:acquisVide(),distante:[],souk:[]});
   assert.deepEqual(neuf,['chien-du-guet']);
   const gele=figerAcquisitions({acquis:acquisVide(),progression:{etagesVaincus:['corbeau-3']}});

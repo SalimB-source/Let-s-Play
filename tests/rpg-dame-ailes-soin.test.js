@@ -8,6 +8,10 @@ import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { choisirActivationIA } from '../src/games/rpgAI.js';
 import { rpgMobaChoisirActivationIA } from '../src/games/rpgMobaAI.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaChoixActivation, rpgMobaActiverCapacite } from '../src/games/rpgMobaLocal.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('dame-aux-ailes-d-or', 'vipere-de-verre');
 
 function classique(pvp = false) {
   const d = rpgNouveauDuel({ pvp }); d.premierTour = false; d.numeroTour = 10;

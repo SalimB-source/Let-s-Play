@@ -60,6 +60,10 @@ import { pastillesPourCarte, iconePourLigne } from '../src/games/effetIcons.js';
 import { COLLECTION_DEPART, carteReveleePar } from '../src/games/rpgCollection.js';
 import { RPG_LETTRES_DE_MARQUE_JETONS } from '../src/games/rpgLettresDeMarque.js';
 import { cardArtEntite } from '../src/games/rpgCardArt.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('scribe-des-feuillets', 'momie-de-lin', 'galion-de-la-flotte', 'la-barbe-rousse', 'vipere-de-verre', 'valkyrie-des-glaces', 'drakkar-a-tete-de-dragon');
 
 const duelVide = () => rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [] });
 const duelEssai = () => {
@@ -968,11 +972,11 @@ test('les révisions des cartes corsaires affichent les bons chiffres et effets'
   assert.deepEqual([pilote.cost, pilote.atk, pilote.def], [2, 2, 1]);
 
   const galion = cardById('galion-de-la-flotte');
-  assert.equal(galion.cargaison, 1);
-  assert.match(galion.text, /Cargaison 1.*piochez une carte/);
+  assert.equal(galion.abordage, 4);
+  assert.doesNotMatch(galion.text, /Cargaison/);
   const barbeRousse = cardById('la-barbe-rousse');
-  assert.deepEqual(barbeRousse.arrivee, { type: 'jetons', jeton: 'corsaire', nombre: 1 });
-  assert.match(barbeRousse.text, /créez un jeton Corsaire 2\/1/);
+  assert.equal(barbeRousse.abordage, 5);
+  assert.doesNotMatch(barbeRousse.text, /créez un jeton Corsaire/);
 });
 
 test('les valeurs du set se paient au barème : Abordage, Cargaison, Prise, pastilles et icônes', () => {

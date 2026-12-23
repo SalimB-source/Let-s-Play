@@ -1,4 +1,4 @@
-import { RPG_ASSOCIATIONS_SORTS } from './rpgAssociationsSorts.js';
+import { RPG_ASSOCIATIONS_SORTS, RPG_SORTS_SANS_PORTEUR } from './rpgAssociationsSorts.js';
 import { RPG_PORTEURS_EQUIPEMENTS } from './rpgPorteursEquipements.js';
 import { RPG_SITES_LEGENDAIRES } from './rpgSitesLegendaires.js';
 import { RPG_STRUCTURES } from './rpgStructures.js';
@@ -9,6 +9,8 @@ export const MOBA_SITES_AUDITES = Object.freeze(['le-tresor-de-lima', 'source-de
 export const MOBA_TOURS_AUDITEES = Object.freeze(['tour-de-braise', 'tour-des-flots', 'tour-de-sable', 'tour-de-neige', 'tour-des-tenebres']);
 export const CARTES_COMBAT_AUDITEES = new Set([
   ...Object.values(RPG_ASSOCIATIONS_SORTS),
+  ...Object.values(RPG_SORTS_SANS_PORTEUR),
+  'faussoyeur-des-dunes',
   ...RPG_PORTEURS_EQUIPEMENTS.map(carte => carte.id),
   'ounes-le-berger-des-ames', 'aksil-le-rempart-des-ergs', 'haldor-elu-des-tempetes', 'le-ninja-de-la-vengeance', 'ba-du-dernier-souffle', 'voileuse-des-abysses', 'lestrygon-en-armure', 'cyclope-berger',
   'dragon-des-sables', 'dragon-du-brasier', 'drake-des-marees', 'dragon-des-profondeurs', 'dragon-de-la-malediction', 'dragon-du-givre',

@@ -1,4 +1,4 @@
-import { RPG_ASSOCIATIONS_SORTS } from './rpgAssociationsSorts.js';
+import { RPG_ASSOCIATIONS_SORTS, RPG_SORTS_SANS_PORTEUR } from './rpgAssociationsSorts.js';
 import { equipementRetire } from './rpgEquipementsRetires.js';
 import { sortTransfere } from './rpgSortsTransferes.js';
 /**
@@ -239,7 +239,7 @@ export function collectionJoueur({ acquis = null, distante = null, souk = null, 
   // ils restent possédés, mais aucun catalogue jouable ne les propose.
   // Le Sanguinaire était fourni dans l'ancienne dotation : son passage en
   // mythique ne doit pas l'enlever aux joueurs sans coffret de bienvenue.
-  const anciensSortsCommuns = Object.keys(RPG_ASSOCIATIONS_SORTS).filter(id => ['commune', 'inhabituelle'].includes(cardById(id)?.rarity));
+  const anciensSortsCommuns = Object.keys({ ...RPG_ASSOCIATIONS_SORTS, ...RPG_SORTS_SANS_PORTEUR }).filter(id => ['commune', 'inhabituelle'].includes(cardById(id)?.rarity));
   const base = coffretDuJoueur ? normaliserCollection(coffretDuJoueur.cardIds) : [...COLLECTION_DEPART, ...anciensSortsCommuns, 'sanguinaire-des-dunes'];
   return fusionnerCollections(
     base,

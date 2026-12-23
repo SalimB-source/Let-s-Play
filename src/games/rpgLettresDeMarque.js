@@ -229,9 +229,8 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
     rarity: 'rare',
     coupRapide: true,
     abordage: 4,
-    cargaison: 1,
     typeLine: 'Créature — Navire · Galion',
-    text: 'Attaque ciblée — quand il est sélectionné pour attaquer, il peut frapper une créature adverse de votre choix avant le combat (8 % de chances de rater à distance contre une créature ; il touche à 100 % contre l’adversaire) : il lui inflige ses dégâts d’attaque sans riposte ordinaire (sauf Contre-attaque explicite), et son attaque s’arrête là. Abordage 4 — quand le Galion arrive en jeu, la créature adverse ciblée de coût 4 ou moins est prise en sa cale : elle ne déclenche rien. Cargaison 1 — Quand le Galion meurt ou est pris en cale, piochez une carte. Si la carte détenue revient en main, son propriétaire récupère en or la moitié de son coût imprimé, arrondie à l’inférieur.',
+    text: 'Attaque ciblée — quand il est sélectionné pour attaquer, il peut frapper une créature adverse de votre choix avant le combat (8 % de chances de rater à distance contre une créature ; il touche à 100 % contre l’adversaire) : il lui inflige ses dégâts d’attaque sans riposte ordinaire (sauf Contre-attaque explicite), et son attaque s’arrête là. Abordage 4 — quand le Galion arrive en jeu, la créature adverse ciblée de coût 4 ou moins est prise en sa cale : elle ne déclenche rien. Si la carte détenue revient en main, son propriétaire récupère en or la moitié de son coût imprimé, arrondie à l’inférieur.',
     flavor: 'L’argent voyage en convoi ; le roi voyage en prière.',
   }),
   // L’identifiant historique demeure (collections et decks sauvegardés) :
@@ -329,7 +328,6 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
   }),
   carte({
     id: 'la-barbe-rousse',
-    activation: { nom: 'Le Grand Débarquement', cible: 'aucune', sortAssocie: 'le-grand-debarquement', effet: { type: 'buff', atk: 2, def: 2, overkill: true, caleOccupeeSeulement: true, cible: 'toutes-alliees', tours: 1 } },
     name: 'La Barbe-Rousse, amiral des deux mers',
     element: 'sable',
     colors: ['sable', 'eau'],
@@ -341,9 +339,8 @@ export const RPG_LETTRES_DE_MARQUE_CREATURES = [
     abordage: 5,
     contreAttaque: true,
     coupCritique: { chance: 0.08, fois: 2 },
-    arrivee: { type: 'jetons', jeton: 'corsaire', nombre: 1 },
     typeLine: 'Créature légendaire — Amiral des deux mers',
-    text: 'Abordage 5 — quand La Barbe-Rousse arrive en jeu, la créature adverse ciblée de coût 5 ou moins est prise en sa cale : elle ne déclenche rien. Quand La Barbe-Rousse arrive : créez un jeton Corsaire 2/1. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite. Coup critique — En combat, 8 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti. Si la carte détenue revient en main, son propriétaire récupère en or la moitié de son coût imprimé, arrondie à l’inférieur.',
+    text: 'Abordage 5 — quand La Barbe-Rousse arrive en jeu, la créature adverse ciblée de coût 5 ou moins est prise en sa cale : elle ne déclenche rien. Contre-attaque — Elle riposte aux attaques à distance, à l’Attaque ciblée et aux effets de créature adverses sur leur source ; si la source de l’effet a quitté le jeu, elle frappe le sorcier adverse. Elle riposte même si elle esquive ou est détruite. Coup critique — En combat, 8 % de chances de doubler les dégâts de son attaque ou de son blocage ; contre une créature déjà blessée, il est garanti. Si la carte détenue revient en main, son propriétaire récupère en or la moitié de son coût imprimé, arrondie à l’inférieur.',
     flavor: 'Alger lui doit ses remparts ; les deux mers lui doivent le reste.',
   }),
   // La Barbe Noire est une carte 100 % Ténèbres : née dans le set Piraterie

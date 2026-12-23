@@ -15,6 +15,10 @@ import { rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelle
 import { rpgCibleSortVisible, rpgConsommerInfiltration } from '../src/games/rpgInfiltration.js';
 import { choisirCibleAutoIA, choisirActivationIA } from '../src/games/rpgAI.js';
 import { rpgMobaChoisirActivationIA } from '../src/games/rpgMobaAI.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('scalde-des-runes');
 
 const DRAGON = 'dragon-des-sables';
 const autre = side => side === 'joueur' ? 'sorcier' : 'joueur';

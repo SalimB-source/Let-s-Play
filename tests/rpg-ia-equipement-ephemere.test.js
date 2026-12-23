@@ -6,6 +6,10 @@ import { choisirCibleAutoIA, choisirCarteIA, choisirActivationIA } from '../src/
 import { rpgMobaChoisirMagieIA, rpgMobaChoisirActivationIA } from '../src/games/rpgMobaAI.js';
 import { cardById } from '../src/games/rpgCards.js';
 import { porteurEquipementPertinentIA } from '../src/games/rpgEquipementIA.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('chercheuse-des-armes-ensevelies');
 
 const ARME = 'lunette-du-guetteur';
 function scene(conquete, cote) {

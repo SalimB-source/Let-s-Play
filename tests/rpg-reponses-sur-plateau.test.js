@@ -50,6 +50,8 @@ test('la réponse reprend la case des actions et ajuste la spirale sur ordinateu
 
 test('spirale distincte de la carte, activation explicite et pile repliée', async () => {
   await contexte(async ({ server, root }) => {
+    // Mécaniques vérifiées avec les effets que ces créatures portaient.
+    (await server.ssrLoadModule('/tests/fixtures/effetsRetires.js')).rendreEffetsRetires('vipere-de-verre');
     const { default: Reponses } = await server.ssrLoadModule('/src/games/RpgReponsesSurPlateau.jsx');
     const a = { id: 'a', carteId: 'garde-du-voile', name: 'Garde du voile' };
     const b = { ...a, id: 'b' }; let active = [], ouvert = 0, carte = 0;
@@ -124,10 +126,10 @@ test('Conquête : une réponse légale est activable sur la créature dans les d
       const props = { initialiser: () => {
         duel = rpgMobaNouveauDuel({ joueurDeck: Array(30).fill('chien-du-guet'), sorcierDeck: Array(30).fill('chien-du-guet'), rng: () => .5 });
         rpgMulligan(duel, 'joueur', []); rpgMulligan(duel, 'sorcier', []); rpgDemarrerManaEssai(duel);
-        duel.numeroTour = 10; // La Vipère doit avoir atteint son tour de disponibilité.
+        duel.numeroTour = 10; // La Sentinelle doit avoir atteint son tour de disponibilité.
         duel.joueur.or = 20;
-        duel.joueur.main = ['vipere-de-verre'];
-        e = rpgMobaJouerCreature(duel, 'joueur', 'vipere-de-verre', 'left', 0).entite;
+        duel.joueur.main = ['sentinelle-du-brasier'];
+        e = rpgMobaJouerCreature(duel, 'joueur', 'sentinelle-du-brasier', 'left', 0).entite;
         assert.ok(e); e.malInvocation = false; e.ready = true; e.attaquee = false;
         duel.premierTour = false; duel.tour = 'sorcier';
         duel.fenetreReponse = true;

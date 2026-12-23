@@ -4,6 +4,10 @@ import { rpgNouveauDuel, rpgJouerCreature, rpgActiverCapacite, rpgActiverEffetRe
 import { rpgPvpAppliquer, rpgPvpVue } from '../src/games/rpgPvp.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaActiverCapacite, rpgMobaActiverEffetReponse } from '../src/games/rpgMobaLocal.js';
 import { nouveauxFlashsCartes, rpgFlashCarteAffichable } from '../src/games/rpgFlashCartes.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('vipere-de-verre', 'scalde-des-runes');
 
 function partie(mode, cote = 'joueur') {
   const deck = Array(30).fill('chien-du-guet');

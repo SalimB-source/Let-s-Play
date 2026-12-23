@@ -50,13 +50,12 @@ export const RPG_SOLEIL_ROUGE_JETONS = [{
 
 export const RPG_SOLEIL_ROUGE_CREATURES = [
   carte({
-    id: 'susanoo', name: 'Susanoo',
+    id: 'susanoo', name: 'Susanoo', honneur: 0,
     activation: { nom: 'Nuage de cendres', cible: 'aucune', sortAssocie: 'nuage-de-cendres', effet: { type: 'degats', amount: 2, cible: 'toutes-creatures', echo: { amount: 1, tours: 1 } } },
     cost: 6, atk: 5, def: 3, rarity: 'mythique',
     typeLine: 'Créature légendaire — Kami · Tempête',
     esquive: true,
-    arrivee: { type: 'exil', cible: 'creature', coutMin: 5 },
-    text: 'Esquive — 8 points de chance d’esquive supplémentaires, en plus des 8 % de base, contre une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé. Quand Susanoo arrive en jeu, retirez de la partie une créature de coût 5 ou plus de votre choix.',
+    text: 'Esquive — 8 points de chance d’esquive supplémentaires, en plus des 8 % de base, contre une attaque ou un effet de créature adverse, notamment d’arrivée, de mort ou activé.',
     flavor: 'Sa tempête emporte jusqu’au souvenir de ses adversaires.',
   }),
   carte({
@@ -151,7 +150,7 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
     flavor: 'La naginata décrit un cercle ; personne n’en franchit le bord.',
   }),
   carte({
-    id: 'tengu-du-mont-ardent', distance: true, name: 'Tengu du mont ardent',
+    id: 'tengu-du-mont-ardent', distance: true, name: 'Tengu du mont ardent', honneur: 0,
     activation: { nom: 'Vent rouge', cible: 'aucune', sortAssocie: 'vent-rouge', effet: { type: 'degats', amount: 2, cible: 'toutes-creatures' } },
     cost: 4, atk: 2, def: 3, rarity: 'rare', envol: true,
     typeLine: 'Créature — Yōkai · Tengu',
@@ -190,7 +189,7 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
     flavor: 'Il marche derrière son seigneur, et devant la mort.',
   }),
   carte({
-    id: 'kenshi-de-la-forge', name: 'Kenshi de la forge',
+    id: 'kenshi-de-la-forge', name: 'Kenshi de la forge', honneur: 0,
     activation: { nom: 'Travail de forge', cible: 'aucune', effet: { type: 'gain-or', amount: 1 } },
     cost: 3, atk: 1, def: 2, rarity: 'rare',
     typeLine: 'Créature — Humain · Samouraï',
@@ -221,8 +220,7 @@ export const RPG_SOLEIL_ROUGE_CREATURES = [
     flavor: 'Ses trois lames ne dansent pas : elles répondent, coup pour coup, sans jamais reculer.',
   }),
   carte({
-    id: 'daimyo-du-soleil-rouge', name: 'Daimyō du Soleil rouge',
-    activation: { nom: 'Serment de la forge', cible: 'aucune', sortAssocie: 'serment-de-la-forge', effet: { type: 'buff', atk: 2, def: 1, coupCritique: 0.08, tours: 1 } },
+    id: 'daimyo-du-soleil-rouge', name: 'Daimyō du Soleil rouge', honneur: 0,
     cost: 5, atk: 3, def: 4, rarity: 'mythique',
     typeLine: 'Créature — Humain · Samouraï',
     arrivee: { type: 'jetons', jeton: 'samourai-du-daimyo', nombre: 2 },

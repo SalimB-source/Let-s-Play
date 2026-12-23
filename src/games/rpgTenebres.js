@@ -98,7 +98,6 @@ export const RPG_TENEBRES_CREATURES = [
   }),
   carte({
     id: 'scribe-des-feuillets', distance: true,
-    activation: { nom: 'Comptes du scribe', cible: 'aucune', effet: { type: 'gain-or', amount: 1 } },
     name: 'Scribe des feuillets',
     cost: 2,
     atk: 2,
@@ -117,9 +116,8 @@ export const RPG_TENEBRES_CREATURES = [
     atk: 2,
     def: 2,
     rarity: 'inhabituelle',
-    arrivee: { type: 'transfert', amount: 1 },
     typeLine: 'Créature — Humain · Prêtre',
-    text: 'À distance — Sa sentence porte sans contact. Quand Prêtre de la bouche arrive : le sorcier adverse perd 1 PV et vous en gagnez 1.',
+    text: 'À distance — Sa sentence porte sans contact.',
     flavor: 'L’ouverture de la bouche rend la parole ; ici, elle rend autre chose.',
   }),
   carte({
@@ -137,7 +135,6 @@ export const RPG_TENEBRES_CREATURES = [
   }),
   carte({
     id: 'momie-de-lin',
-    activation: { nom: 'Étreinte de lin', cible: 'aucune', effet: { type: 'etourdissement', cible: 'creatures-adverses', zoneAttaqueSource: true, porteeMelee: true, exclutSites: true } },
     name: 'Momie de lin',
     cost: 3,
     atk: 2,
@@ -158,10 +155,9 @@ export const RPG_TENEBRES_CREATURES = [
     def: 2,
     rarity: 'inhabituelle',
     envol: true,
-    arrivee: { type: 'pioche-defausse', pioche: 1, defausse: 1 },
     activation: { nom: 'Compte du temple', cible: 'aucune', effet: { type: 'gain-or', amount: 1 } },
     typeLine: 'Créature — Oiseau · Ibis',
-    text: 'Envol — Ne peut être bloqué que par une créature avec Envol. Tribut 1 — Quand il frappe directement le sorcier adverse, il gagne +1/+0 pour cette frappe. Quand il le touche, il perd 1 PV et vous en gagnez 1. Quand Ibis des comptes arrive : piochez une carte puis défaussez une carte. Activation : gagnez une pièce d’or.',
+    text: 'Envol — Ne peut être bloqué que par une créature avec Envol. Tribut 1 — Quand il frappe directement le sorcier adverse, il gagne +1/+0 pour cette frappe. Quand il le touche, il perd 1 PV et vous en gagnez 1. Activation : gagnez une pièce d’or.',
     flavor: 'Il compte les feuillets comme on compte les jours : sans jamais en garder.',
   }),
   carte({
@@ -206,10 +202,9 @@ export const RPG_TENEBRES_CREATURES = [
   carte({
     id: 'porteur-de-la-plume', name: 'Porteur de la plume',
     cost: 1, atk: 1, def: 2, rarity: 'commune',
-    destruction: { type: 'soin', amount: 1 },
     arrivee: { type: 'choix-zone', zone: 'deck', destination: 'cimetiere', couts: [2, 3] },
     typeLine: 'Créature — Humain · Serviteur',
-    text: 'À son arrivée : choisissez une créature de coût imprimé 2 ou 3 dans votre deck et mettez-la dans votre cimetière. Quand le Porteur de la plume meurt, vous gagnez 1 PV.',
+    text: 'À son arrivée : choisissez une créature de coût imprimé 2 ou 3 dans votre deck et mettez-la dans votre cimetière.',
     flavor: 'Il tient la plume droite jusqu’au dernier souffle.',
   }),
   carte({
@@ -222,7 +217,6 @@ export const RPG_TENEBRES_CREATURES = [
   }),
   carte({
     id: 'veuve-des-urnes', name: 'Veuve des urnes',
-    activation: { nom: 'Obole des urnes', cible: 'aucune', effet: { type: 'gain-or', amount: 1 } },
     cost: 3, atk: 2, def: 3, rarity: 'inhabituelle',
     tribut: 1,
     arrivee: { type: 'payer-vie-pioche', amount: 2, pioche: 1 },
@@ -244,9 +238,8 @@ export const RPG_TENEBRES_CREATURES = [
     // Effet activé — Nom effacé : une carte de la main adverse part au cimetière, puis deux tours de recharge.
     activation: { nom: 'Nom effacé', cible: 'aucune', sortAssocie: 'nom-efface', effet: { type: 'defausse-adverse' } },
     cost: 5, atk: 3, def: 4, rarity: 'rare',
-    arrivee: { type: 'pioche-defausse', pioche: 2, defausse: 1 },
     typeLine: 'Créature — Humain · Scribe',
-    text: 'Quand le Lecteur du dernier nom arrive : piochez deux cartes, puis défaussez-en une.',
+    text: '—',
     flavor: 'Il ne lit qu’une fois chaque nom, mais l’écrit pour l’éternité.',
   }),
   carte({
@@ -323,7 +316,6 @@ export const RPG_TENEBRES_CREATURES = [
   carte({
     id: 'dame-aux-ailes-d-or', distance: true,
     name: 'La Dame aux ailes d’or',
-    activation: { nom: 'Ailes bienfaisantes', cible: 'creature-amie-ou-sorcier', effet: { type: 'soin-creatures', amount: 2, cible: 'creature-amie', ouSorcier: true } },
     element: 'sable',
     cost: 5,
     atk: 3,
@@ -331,9 +323,8 @@ export const RPG_TENEBRES_CREATURES = [
     rarity: 'mythique',
     volDeVie: true,
     arrivee: { type: 'bouclier-lumiere' },
-    destruction: { type: 'soin', amount: 5 },
     typeLine: 'Créature légendaire — Souveraine ailée',
-    text: 'Vol de vie. Quand La Dame aux ailes d’or arrive : elle reçoit un Bouclier parfait. Tant que ce bouclier n’est pas touché par une attaque ou des dégâts d’un effet d’arrivée, de mort ou activé adverse, elle ne peut pas subir de dégâts. Quand elle meurt, vous gagnez 5 PV.',
+    text: 'Vol de vie. Quand La Dame aux ailes d’or arrive : elle reçoit un Bouclier parfait. Tant que ce bouclier n’est pas touché par une attaque ou des dégâts d’un effet d’arrivée, de mort ou activé adverse, elle ne peut pas subir de dégâts.',
     flavor: 'Ses deux ailes refermées sur le trône suffisent à retenir le souffle qui s’en va.',
   }),
   carte({

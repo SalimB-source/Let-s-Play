@@ -9,6 +9,10 @@ import { rpgMobaCartePourApercu } from '../src/games/rpgMobaPresentation.js';
 import { choisirActivationIA } from '../src/games/rpgAI.js';
 import { rpgMobaChoisirActivationIA } from '../src/games/rpgMobaAI.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('momie-de-lin', 'vipere-de-verre');
 
 const momie = 'momie-de-lin';
 const autre = cote => cote === 'joueur' ? 'sorcier' : 'joueur';

@@ -7739,21 +7739,6 @@ function renvoyerEnMain(duel, cote, entite, sourceElement = null, sourceType = n
   return true;
 }
 
-/** Adaptation MOBA du contre du Sorcier du ressac : sur son propre tour,
- * il renvoie une créature non-jeton de coût 3 ou moins, sur tout le plateau. */
-export function rpgRessacMobaArrivee(duel, cote) {
-  if (!duel?.[cote]) return false;
-  const ennemi = autre(cote);
-  const couleurs = cardColors(cardById('sorcier-du-ressac-noir'));
-  const cible = duel[ennemi].creatures.find((e) => !e.jeton && !estSite(e)
-    && rpgCoutEntite(e) <= 3 && !rpgEstProtegee(e, couleurs)
-    && !rpgEstProtegeeDesSorts(e, couleurs, 'effet-creature'));
-  if (!cible) return false;
-  const renvoi = renvoyerEnMain(duel, ennemi, cible, couleurs, 'effet-creature');
-  if (renvoi) rpgActionsEtat(duel);
-  return renvoi;
-}
-
 /** La Sphère se déclenche avant les blessures d'un combat de créatures.
  * Un jet réussi reste une capacité hostile : un bouclier peut l'intercepter,
  * et une protection limitée aux sorts ne l'arrête pas. */
@@ -8751,7 +8736,22 @@ function optionsArriveeMoba(duel, cote, carte, entite, options = null) {
   return { ...(entite?.mobaLane ? { mobaLane: entite.mobaLane } : {}), ...optionsMoba };
 }
 
+/** L'Amiral réanimé rejoue son Abordage, son seul effet d'arrivée. Comme les
+ * autres arrivées automatiques de Réanimation, la prise est choisie par le
+ * moteur ; en MOBA elle reste dans la voie de l'Amiral. */
+function rejouerAbordageDeRetour(duel, cote, carte, entite) {
+  const victimes = duel[autre(cote)].creatures.filter((candidate) =>
+    cibleEffetCreatureAccessible(duel, cote, entite, autre(cote), candidate)
+    && (!duel.moba || mobaPartageVoie(duel.moba, candidate.mobaLane, entite.mobaLane))
+    && rpgPriseEnCaleLegale(candidate, cardColors(carte), carte.abordage));
+  victimes.sort((a, b) => (rpgCoutEntite(b) * 10 + b.atk + b.pv) - (rpgCoutEntite(a) * 10 + a.atk + a.pv));
+  if (!victimes[0]) return false;
+  prendreEnCale(duel, entite, victimes[0], null, autre(cote));
+  return true;
+}
+
 function appliquerArriveeDeRetour(duel, cote, carte, entite, options = null) {
+  if (carte?.id === 'amiral-des-abysses') return rejouerAbordageDeRetour(duel, cote, carte, entite);
   if (!carte?.arrivee) return false;
   if (!options?.ignorerReponse) journaliserFlashCarte(duel, cote, entite.id, carte.id, 'arrivee');
   // Les retours programmés ont déjà une continuation sérialisable ; la
@@ -8821,17 +8821,6 @@ function appliquerArriveeDeRetour(duel, cote, carte, entite, options = null) {
     ? { ...carte.arrivee, amount: entite.atk } : effetArriveePourCible(carte, cible);
   appliquer(duel, cote, effetRetour, cible,
     entite.id, cardColors(carte), 'effet-creature', carte.id, null, { ...optionsMoba, sourceArrivee: sourceEffetDepuisPresence(duel, cote, entite) });
-  // L'Amiral réanimé rejoue aussi son Abordage, après sa pioche. Comme les
-  // autres arrivées automatiques de Réanimation, la prise est choisie par le
-  // moteur ; en MOBA elle reste dans la voie de l'Amiral.
-  if (carte.id === 'amiral-des-abysses' && duel[cote].creatures.some((e) => e.id === entite.id)) {
-    const victimes = duel[autre(cote)].creatures.filter((candidate) =>
-      cibleEffetCreatureAccessible(duel, cote, entite, autre(cote), candidate)
-      && (!duel.moba || mobaPartageVoie(duel.moba, candidate.mobaLane, entite.mobaLane))
-      && rpgPriseEnCaleLegale(candidate, cardColors(carte), carte.abordage));
-    victimes.sort((a, b) => (rpgCoutEntite(b) * 10 + b.atk + b.pv) - (rpgCoutEntite(a) * 10 + a.atk + a.pv));
-    if (victimes[0]) prendreEnCale(duel, entite, victimes[0], null, autre(cote));
-  }
   journaliserArriveeAuSorcier(duel, carte, cible);
   return true;
 }
@@ -9613,7 +9602,6 @@ export function rpgJouerCreature(duel, cote, carteId, cibleId = null, { cibleDif
   // camps, une seule fois par créature.
   journaliserArriveeCreature(duel, cote, entite);
   journaliserEtapeSite(duel, cote, entite, carte, entite.heures?.restants, { pose: true });
-  if (!duel.moba && carteId === 'sorcier-du-ressac-noir') rpgRessacMobaArrivee(duel, cote);
   if (entite.protection) {
     const couleur = labelCouleursProtection(entite.protection.contre);
     duel.log.push(`${entite.name} reçoit un bouclier contre les sorts de ${couleur}.`);

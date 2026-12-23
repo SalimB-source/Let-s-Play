@@ -2,6 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RPG_DUEL_CARDS, cardById } from '../src/games/rpgCards.js';
 import { texteActivation, texteActivationCourte } from '../src/games/rpgActivationTexte.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('ombre-des-hauts-fonds', 'susanoo', 'momie-de-lin', 'scalde-des-runes', 'valkyrie-au-corbeau', 'drakkar-a-tete-de-dragon', 'bakunawa', 'valkyrie-des-neuf-nuits');
 
 const courte = id => texteActivationCourte(cardById(id));
 

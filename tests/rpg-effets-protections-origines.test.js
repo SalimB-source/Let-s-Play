@@ -2,6 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cardById } from '../src/games/rpgCards.js';
 import { rpgNouveauDuel, rpgActiverCapacite, rpgCiblesActivationLegales, rpgBlesserCreature, rpgResoudreDestructionCiblee, rpgJouerCreature, rpgEstProtegeeDesSorts } from '../src/games/rpgDuel.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('porteur-de-la-plume', 'porteuse-de-cruches', 'vipere-de-verre', 'dune-marchante', 'jormungandr', 'maitre-du-marteau');
 
 function duel() { return rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], rng: () => .99 }); }
 function poser(d, side, id) {

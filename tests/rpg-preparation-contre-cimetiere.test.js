@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import { cardById } from '../src/games/rpgCards.js';
 import { rpgNouveauDuel, rpgPeutAttaquer, rpgPeutPreparerContre, rpgPreparerContre, rpgEffetsReponseDisponibles, rpgActiverEffetReponse, rpgActiverCapacite, rpgEnvoyerCreatureCimetiere, rpgOuvrirFinDeTour, rpgFinDeTour } from '../src/games/rpgDuel.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('ombre-des-hauts-fonds', 'dune-marchante', 'drakkar-a-tete-de-dragon');
 
 function partie() {
   const d = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], rng: () => .5 });

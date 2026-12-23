@@ -5,6 +5,10 @@ import { texteActivation } from '../src/games/rpgActivationTexte.js';
 import { rpgNouveauDuel, rpgJouerCreature, rpgJouerArme, rpgActiverArme, rpgPeutActiverArme, rpgModesArme, rpgCiblesArmeLegales, rpgActiverCapacite, rpgBlesserCreature, rpgDefausserCarte } from '../src/games/rpgDuel.js';
 import { rpgPvpAppliquer } from '../src/games/rpgPvp.js';
 import { rpgMobaNouveauDuel, rpgMobaJouerCreature, rpgMobaJouerArme, rpgMobaActiverArme, rpgMobaPasserSort, rpgMobaPlacementCoherent, rpgMobaDefausser } from '../src/games/rpgMobaLocal.js';
+import { rendreEffetsRetires } from './fixtures/effetsRetires.js';
+
+// Mécaniques du moteur vérifiées avec les effets que ces créatures portaient.
+rendreEffetsRetires('chercheuse-des-armes-ensevelies', 'dune-marchante');
 
 const autre = cote => cote === 'joueur' ? 'sorcier' : 'joueur';
 function partie(mode, cote, creature = 'ashigaru-des-braises') {
