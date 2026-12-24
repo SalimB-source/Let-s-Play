@@ -4,20 +4,19 @@ import { readFileSync } from 'node:fs';
 
 import { cardById, RPG_ELEMENTS } from '../src/games/rpgCards.js';
 import { effetsEpuisesPourEntite } from '../src/games/effetIcons.js';
-import { procElementDistance, RPG_PROC_ELEMENT_CHANCE } from '../src/games/rpgCartesIconeType.js';
 import { retoursAuDeckInvocation } from '../src/games/rpgInvocation.js';
 import {
   rpgActiverCapacite,
+  rpgAttaquerSorcier,
   rpgFinDeTour,
   rpgJouerCreature,
-  rpgLancerAttaque,
   rpgNouveauDuel,
   rpgPeutActiverCapacite,
 } from '../src/games/rpgDuel.js';
+import { rpgDeclarerAttaqueIndividuelleClassique, rpgResoudreAttaqueIndividuelleClassique } from '../src/games/rpgCombatIndividuelClassique.js';
 
-/** Les créatures À distance qui frappent de leur emblème — pas d'un arc —
- *  signent leur élément à l'impact : une chance sur quatre. Braise brûle,
- *  Neige gèle, Sable emporte un butin, Ténèbres transfèrent la vie. */
+/** Une créature À distance porte toujours l'arc et n'a aucune chance cachée de
+ *  brûler, geler, prendre un butin ou transférer la vie. Seul l'écrit compte. */
 
 function quotaLibre(duel, cote) {
   if (duel?.moba) duel.moba.creaturesJouees[cote] = false;
@@ -52,127 +51,57 @@ function poser(d, cote, id) {
   return resultat.entite;
 }
 
-test('l’emblème signe l’effet : Braise brûle, Neige gèle, Sable butine, Ténèbres transfèrent', () => {
-  assert.equal(RPG_PROC_ELEMENT_CHANCE, 0.25);
-  assert.deepEqual({
-    braise: procElementDistance(cardById('tengu-du-mont-ardent')),
-    neige: procElementDistance(cardById('volva-soigneuse')),
-    sable: procElementDistance(cardById('tercio-de-cuivre')),
-    tenebres: procElementDistance(cardById('scribe-des-feuillets')),
-  }, { braise: 'brulure', neige: 'gel', sable: 'butin', tenebres: 'transfert' });
-  // L'Eau n'a pas d'effet propre, l'arc reste un tir, la mêlée ne signe rien.
-  assert.equal(procElementDistance(cardById('guetteuse-des-marees')), null);
-  assert.equal(procElementDistance(cardById('ashigaru-des-braises')), null, 'elle bande un arc');
-  assert.equal(procElementDistance(cardById('eirik-du-premier-serment')), null, 'il frappe au corps à corps');
-  assert.equal(procElementDistance(cardById('gerboise-des-ruines')), null);
+test('les chances écrites sur une carte À distance restent actives', () => {
+  const archere = cardById('archere-viking-du-givre');
+  assert.equal(archere.gelCombatChance, 0.16);
+  assert.match(archere.text, /16 % de chances de geler/u);
+  assert.equal(archere.activation.effet.gelChance, 0.16);
+  assert.equal(cardById('hibou-archer-des-ramures').activation.effet.etourdissementChance, 0.16);
+  assert.equal(cardById('vigie-des-glaces').activation.effet.gelChance, 0.08);
 });
 
-test('Braise — le Tengu brûle sa cible : 1 PV au début de son tour', () => {
-  const d = duel({ rng: () => 0.1 });
-  // Le Tengu a Envol : sa cible aussi (le Griffon des dunes gelées, 4/5).
-  const griffon = poser(d, 'sorcier', 'griffon-des-dunes-gelees');
-  griffon.atk = 0; // pas de riposte : le Harakiri du Tengu ne viendrait pas s'y mêler
-  const tengu = poser(d, 'joueur', 'tengu-du-mont-ardent');
-  assert.equal(rpgLancerAttaque(d, 'joueur', [tengu.id], { [tengu.id]: [griffon.id] }).ok, true);
-  assert.equal(griffon.pv, 3, 'le tir inflige ses 2 dégâts');
-  assert.equal(griffon.brulure, true, 'la braise prend');
-  assert.ok(d.log.some((ligne) => ligne.startsWith('Brûlure :')), 'le journal annonce la brûlure');
-  rpgFinDeTour(d); // le tour du sorcier s'ouvre : sa créature brûle
-  assert.equal(griffon.pv, 2, '1 PV perdu au début du tour du contrôleur');
-  rpgFinDeTour(d); // tour du joueur : la victime ne brûle pas chez l'autre camp
-  assert.equal(griffon.pv, 2);
-  assert.equal(griffon.brulure, true, 'la flamme ne s’éteint pas d’elle-même');
-});
+/** Une partie jouable : or, tour et mulligan réglés, tous les jets réussis. */
+function partieEnOr() {
+  const d = rpgNouveauDuel({ joueurDeck: [], sorcierDeck: [], pvp: true, rng: () => 0 });
+  Object.assign(d, { numeroTour: 8, premierTour: false, manaEssaiDemarre: true, mulliganFait: { joueur: true, sorcier: true } });
+  for (const cote of ['joueur', 'sorcier']) Object.assign(d[cote], { or: 50, main: [], manaChoixEnAttente: false });
+  return d;
+}
 
-test('Braise — la brûlure boit les soins, les autres créatures se soignent', () => {
-  const d = duel({ rng: () => 0.1 });
-  const brulee = poser(d, 'joueur', 'griffon-des-dunes-gelees');
-  const temoin = poser(d, 'joueur', 'dune-marchante');
-  const tengu = poser(d, 'sorcier', 'tengu-du-mont-ardent');
-  const ashigaru = poser(d, 'sorcier', 'ashigaru-des-braises');
-  brulee.atk = 0; // aucune riposte : les deux victimes ne font que recevoir
-  temoin.atk = 0;
-  // La Résonance samouraï du Tengu donne +1/+1 à l'Ashigaru : il frappe à 2.
-  assert.equal(ashigaru.atk, 2);
-  d.tour = 'sorcier';
-  assert.equal(rpgLancerAttaque(d, 'sorcier', [tengu.id, ashigaru.id],
-    { [tengu.id]: [brulee.id], [ashigaru.id]: [temoin.id] }).ok, true);
-  assert.equal(brulee.brulure, true);
-  assert.equal(temoin.brulure, false, 'l’arc ne signe aucun élément');
-  assert.deepEqual([brulee.pv, temoin.pv], [3, 2]);
-  rpgFinDeTour(d); // le joueur commence : sa créature brûlée perd 1 PV
-  assert.equal(brulee.pv, 2);
-  const eirik = poser(d, 'joueur', 'eirik-du-premier-serment');
-  const joueurPv = d.joueur.pv;
-  assert.equal(rpgActiverCapacite(d, 'joueur', eirik.id).ok, true);
-  assert.equal(temoin.pv, 4, 'la créature intacte profite du soin');
-  assert.equal(brulee.pv, 2, 'la créature brûlée ne remonte pas');
-  assert.equal(d.joueur.pv, joueurPv + 2, 'le sorcier, lui, est soigné');
-});
-
-test('Neige — la Volva gèle sa cible une fois sur quatre', () => {
-  const d = duel({ rng: () => 0.1 });
-  const dune = poser(d, 'sorcier', 'dune-marchante');
-  const volva = poser(d, 'joueur', 'volva-soigneuse');
-  assert.equal(rpgLancerAttaque(d, 'joueur', [volva.id], { [volva.id]: [dune.id] }).ok, true);
-  assert.ok((dune.gelToursRestants ?? 0) > 0, 'la cible est gelée');
-  assert.ok(d.log.some((ligne) => /gel/iu.test(ligne)), 'le journal annonce le gel');
-
-  const rate = duel({ rng: () => 0.9 });
-  const dune2 = poser(rate, 'sorcier', 'dune-marchante');
-  const volva2 = poser(rate, 'joueur', 'volva-soigneuse');
-  assert.equal(rpgLancerAttaque(rate, 'joueur', [volva2.id], { [volva2.id]: [dune2.id] }).ok, true);
-  assert.equal(dune2.gelToursRestants ?? 0, 0, 'le jet manqué ne gèle pas');
-});
-
-test('Sable — le Tercio emporte un butin quand son tir touche le sorcier', () => {
-  const d = duel({ rng: () => 0.1, joueurDeck: Array(8).fill('gerboise-des-ruines') });
-  const tercio = poser(d, 'joueur', 'tercio-de-cuivre');
-  const deckAvant = d.joueur.deck.length;
-  const mainAvant = d.joueur.main.length;
-  const pvAvant = d.sorcier.pv;
-  assert.equal(rpgLancerAttaque(d, 'joueur', [tercio.id], {}).ok, true);
-  assert.equal(d.sorcier.pv, pvAvant - 1);
-  assert.equal(d.joueur.deck.length, deckAvant - 1, 'le butin pioche une carte');
-  assert.equal(d.joueur.main.length, mainAvant + 1);
-  assert.equal(d.defausseEnAttente?.restant, 1, 'puis une défausse est exigée');
-  assert.ok(d.log.some((ligne) => ligne.startsWith('Butin :')));
-
-  const rate = duel({ rng: () => 0.9, joueurDeck: Array(8).fill('gerboise-des-ruines') });
-  const tercio2 = poser(rate, 'joueur', 'tercio-de-cuivre');
-  const deckRate = rate.joueur.deck.length;
-  assert.equal(rpgLancerAttaque(rate, 'joueur', [tercio2.id], {}).ok, true);
-  assert.equal(rate.joueur.deck.length, deckRate, 'le jet manqué ne pioche rien');
-});
-
-test('Ténèbres — le Scribe transfère 1 PV du sorcier adverse au vôtre', () => {
-  const d = duel({ rng: () => 0.1 });
-  const scribe = poser(d, 'joueur', 'scribe-des-feuillets');
-  const sorcierAvant = d.sorcier.pv;
-  const joueurAvant = d.joueur.pv;
-  assert.equal(rpgLancerAttaque(d, 'joueur', [scribe.id], {}).ok, true);
-  assert.equal(d.sorcier.pv, sorcierAvant - 3, '2 dégâts du tir, 1 PV transféré');
-  assert.equal(d.joueur.pv, joueurAvant + 1, 'un seul transfert par contact, pas un par point');
-  assert.ok(d.log.some((ligne) => ligne.startsWith('Transfert :')));
-
-  const rate = duel({ rng: () => 0.9 });
-  const scribe2 = poser(rate, 'joueur', 'scribe-des-feuillets');
-  const sorcierRate = rate.sorcier.pv;
-  const joueurRate = rate.joueur.pv;
-  assert.equal(rpgLancerAttaque(rate, 'joueur', [scribe2.id], {}).ok, true);
-  assert.equal(rate.sorcier.pv, sorcierRate - 2, 'le jet manqué laisse les dégâts nus');
-  assert.equal(rate.joueur.pv, joueurRate);
-});
-
-test('le seuil du jet est bien 25 %', () => {
-  for (const [valeur, attendu] of [[0.24, true], [0.26, false]]) {
-    const d = duel({ rng: () => valeur });
-    const griffon = poser(d, 'sorcier', 'griffon-des-dunes-gelees');
-    griffon.atk = 0;
-    const tengu = poser(d, 'joueur', 'tengu-du-mont-ardent');
-    assert.equal(rpgLancerAttaque(d, 'joueur', [tengu.id], { [tengu.id]: [griffon.id] }).ok, true);
-    assert.equal(griffon.brulure, attendu, `un jet de ${valeur} ${attendu ? 'brûle' : 'ne brûle pas'}`);
+test('un jet favorable ne brûle, ne gèle et n’étourdit plus la cible d’un tir', () => {
+  for (const id of ['tengu-du-mont-ardent', 'scalde-des-runes']) {
+    const d = partieEnOr();
+    const cible = poser(d, 'sorcier', 'dune-marchante');
+    Object.assign(cible, { atk: 0, pv: 20, pvMax: 20, def: 20 });
+    const tireur = poser(d, 'joueur', id);
+    d.tour = 'joueur';
+    assert.ok(rpgDeclarerAttaqueIndividuelleClassique(d, 'joueur', tireur.id, cible.id).ok, id);
+    assert.ok(rpgResoudreAttaqueIndividuelleClassique(d, 'joueur').ok, id);
+    assert.ok(cible.pv < 20, `${id} touche sa cible`);
+    assert.equal(cible.brulure, false, id);
+    assert.equal(cible.gelToursRestants ?? 0, 0, id);
+    assert.equal(cible.etourdissementToursRestants ?? 0, 0, id);
   }
+});
+
+test('un jet favorable ne donne plus ni butin ni transfert de vie', () => {
+  for (const id of ['guetteur-du-beffroi', 'scribe-des-feuillets']) {
+    const d = partieEnOr();
+    const tireur = poser(d, 'joueur', id);
+    d.tour = 'joueur';
+    const avant = { or: d.joueur.or, pv: d.joueur.pv, adverse: d.sorcier.pv };
+    assert.ok(rpgAttaquerSorcier(d, 'joueur', tireur.id).ok, id);
+    assert.equal(d.sorcier.pv, avant.adverse - tireur.atk, id);
+    assert.equal(d.joueur.pv, avant.pv, id);
+    assert.equal(d.joueur.or, avant.or, id);
+  }
+});
+
+test('l’arc est la seule icône À distance, posée au-dessus de l’attaque', () => {
+  const icone = readFileSync(new URL('../src/games/RpgCardStatIcon.jsx', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../src/games/rpg-carte-moderne.css', import.meta.url), 'utf8');
+  assert.match(icone, /data-stat-icon=\{arc \? 'arc' : type\}/u);
+  assert.match(css, /\.rpg-stat-icon\[data-stat-arc\]\s*\{[^}]*bottom: calc\(100% \+/u);
 });
 
 test('un effet activé dépensé grise la créature et ferme le bouton', () => {

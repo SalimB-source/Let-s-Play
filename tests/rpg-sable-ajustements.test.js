@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { cardById } from '../src/games/rpgCards.js';
 import { cardArt } from '../src/games/rpgCardArt.js';
-import { iconeTypeDe, entiteIconeType, procElementDistance } from '../src/games/rpgCartesIconeType.js';
 import { porteeDe, RPG_PORTEE_MELEE } from '../src/games/rpgPortees.js';
 import { rpgNouveauDuel, rpgJouerCreature } from '../src/games/rpgDuel.js';
 
@@ -14,9 +13,6 @@ test('Manticore : mêlée sans emblème de tir, Poison et Défenseur conservés'
   assert.equal(carte.defenseur, true);
   assert.deepEqual(carte.poison, { degats: 1, tours: 2 });
   assert.equal(porteeDe(carte), RPG_PORTEE_MELEE);
-  assert.equal(iconeTypeDe(carte), null);
-  assert.equal(entiteIconeType({ carteId: carte.id }), null);
-  assert.equal(procElementDistance(carte), null);
 });
 
 for (const cote of ['joueur', 'sorcier']) test(`${cote} : la Manticore invoquée reste de mêlée`, () => {

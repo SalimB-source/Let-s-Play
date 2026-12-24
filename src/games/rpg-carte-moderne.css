@@ -221,7 +221,8 @@
 :is(body, #carte-moderne) :has(> :is(.rpg-face-moderne[data-cadre='table'], .rpg-site-cube)) > .rpg-card__foot > :is(.rpg-card__stat--atk, .rpg-card__pt) { --medaillon: max(24px, 31cqw); }
 :is(body, #carte-moderne) :has(> .rpg-face-moderne[data-cadre='table']) > .rpg-card__foot > .rpg-card__stat--atk > .rpg-stat-icon[data-stat-arc] {
   position: absolute;
-  top: calc(var(--medaillon) * -.24);
+  /* Au-dessus de l'éclat, sans le toucher. */
+  bottom: calc(100% + var(--medaillon) * .05);
   left: 50%;
   display: block;
   width: calc(var(--medaillon) * .46);

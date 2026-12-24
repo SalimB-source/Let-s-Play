@@ -45,9 +45,6 @@ const EMBLEMS = {
   ),
 };
 
-/** Les glyphes bruts, pour les svg hôtes (icône d'ATQ type élément). */
-export const ELEMENT_GLYPHES = EMBLEMS;
-
 export function ElementEmblem({ element }) {
   return <svg className={`rpg-emblem rpg-emblem--${element}`} viewBox="0 0 24 24" aria-hidden="true" focusable="false">{EMBLEMS[element] ?? EMBLEMS.sable}</svg>;
 }
