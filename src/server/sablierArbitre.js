@@ -21,8 +21,8 @@ import { nouveauxFlashsCartes, rpgFlashCarteAffichable, RPG_FLASH_CARTE_DUREE } 
  *
  * Contrat des requêtes (POST JSON) :
  *
- *   { action: 'ouvrir',    deck, visibilite?: 'amis'|'lien', invite_id?, mode?: 'live' }
- *   { action: 'rejoindre', code, deck }
+ *   { action: 'ouvrir',    deck, structure?, visibilite?: 'amis'|'lien', invite_id?, mode?: 'live' }
+ *   { action: 'rejoindre', code, deck, structure? }
  *   { action: 'etat',      code }
  *   { action: 'jouer',     code, seq, intention }
  *   { action: 'refuser',   code }
@@ -38,6 +38,7 @@ import { RPG_MODE_MANA_ESSAI } from '../games/rpgManaEssai.js';
 import { collectionJoueur } from '../games/rpgCollection.js';
 import { exemplairesDuPortefeuille } from '../games/rpgCredits.js';
 import { rpgValiderDeckMaison } from '../games/rpgDeckBuilder.js';
+import { estStructure, rpgSeparerStructure } from '../games/rpgStructuresNiveaux.js';
 import { rngSeme } from '../games/rpgHasard.js';
 import {
   RPG_PVP_HORLOGES,
@@ -124,14 +125,18 @@ function memeDeck(a, b) {
   return true;
 }
 
+/** Le deck tel qu'il se range : ses vingt cartes, puis la Structure choisie. */
+const avecStructure = (deck, structure) => (estStructure(structure) ? [...deck, structure] : deck);
+
 /**
  * Métadonnées publiques d'un deck (aucune liste de cartes privées ne sort) :
  * l'identifiant du coffret s'il vient du répertoire, sinon ses seules couleurs.
  * Un deck de joueur (coffret de bienvenue, atelier) n'a pas d'identifiant à
  * exposer : il n'en sort que ses couleurs.
  */
-function infoDeckPublic(deckIds, couleursFallback = []) {
-  if (!Array.isArray(deckIds)) return null;
+function infoDeckPublic(liste, couleursFallback = []) {
+  if (!Array.isArray(liste)) return null;
+  const deckIds = rpgSeparerStructure(liste).cardIds;
   const catalogue = [...RPG_DECKS_PRECONSTRUITS, ...RPG_DECKS_ARCHETYPES].find((candidat) => memeDeck(candidat.cardIds, deckIds));
   if (catalogue) {
     return {
@@ -159,9 +164,13 @@ export function etatInitial(deckHote, deckInvite, graine) {
     consommes += 1;
     return base();
   };
+  const hote = rpgSeparerStructure(deckHote);
+  const invite = rpgSeparerStructure(deckInvite);
   const etat = rpgNouveauDuel({
-    joueurDeck: deckHote,
-    sorcierDeck: deckInvite,
+    joueurDeck: hote.cardIds,
+    joueurStructure: hote.structure,
+    sorcierDeck: invite.cardIds,
+    sorcierStructure: invite.structure,
     sorcierPuissance: 0,
     sorcierIA: null,
     modeMana: RPG_MODE_MANA_ESSAI,
@@ -496,7 +505,7 @@ export function creerArbitre({
         statut: 'invitation',
         hote_id: joueur.id,
         invite_id: invite,
-        hote_deck: deck,
+        hote_deck: avecStructure(deck, corps.structure),
         invite_deck: null,
         etat: null,
         graine: Math.floor(Math.min(0.999999, Math.max(0, hasard())) * 4294967296),
@@ -560,12 +569,13 @@ export function creerArbitre({
       if (!permis.ok) return refus(400, permis.raison);
 
       // Une invitation ancienne peut avoir été créée avant un changement de format.
-      if (!rpgValiderDeck(duel.hote_deck).ok) return refus(400, 'deck-invalide');
+      if (!rpgValiderDeck(rpgSeparerStructure(duel.hote_deck).cardIds).ok) return refus(400, 'deck-invalide');
       const depart = maintenant();
-      const etat = etatInitial(duel.hote_deck, deck, duel.graine);
+      const deckInvite = avecStructure(deck, corps.structure);
+      const etat = etatInitial(duel.hote_deck, deckInvite, duel.graine);
       const patch = {
         invite_id: joueur.id,
-        invite_deck: deck,
+        invite_deck: deckInvite,
         etat,
         statut: 'en_cours',
         tour: 'joueur',

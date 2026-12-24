@@ -3,10 +3,10 @@ import { cardById, carteEstArme } from './rpgCards.js';
 /** Lecture des exemplaires, sans recomposer ni modifier le deck. */
 export function lectureDeck(deck) {
   const cartes = (deck?.cardIds ?? []).map(cardById).filter(Boolean);
-  const repartition = { creatures: 0, armes: 0, magies: 0, structures: 0, sites: 0, terrains: 0 };
+  const repartition = { creatures: 0, armes: 0, magies: 0, sites: 0, terrains: 0 };
   const courbe = Array(6).fill(0);
   for (const carte of cartes) {
-    const famille = carte.structure ? 'structures' : carte.kind === 'site' ? 'sites'
+    const famille = carte.kind === 'site' ? 'sites'
       : carte.kind === 'terrain' ? 'terrains' : carteEstArme(carte) ? 'armes'
         : carte.kind === 'magie' ? 'magies' : 'creatures';
     repartition[famille]++;

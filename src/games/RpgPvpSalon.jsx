@@ -356,6 +356,7 @@ export default function RpgPvpSalon() {
     if (!deck) return { ok: false, raison: 'deck-requis' };
     const reponse = await ouvrirDefi({
       deck: deck.cardIds,
+      structure: deck.structureId ?? null,
       visibilite,
       inviteId: visibilite === 'amis' ? amiId : null,
       mode,
@@ -380,7 +381,7 @@ export default function RpgPvpSalon() {
 
   const rejoindre = (deck) => agir(async () => {
     if (!deck) return { ok: false, raison: 'deck-requis' };
-    return rejoindreDefi({ code, deck: deck.cardIds });
+    return rejoindreDefi({ code, deck: deck.cardIds, structure: deck.structureId ?? null });
   });
 
   const jouer = (intention) => agir(() => jouerIntention({ code, seq: seqRef.current, intention }));

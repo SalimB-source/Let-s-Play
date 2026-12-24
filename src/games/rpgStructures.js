@@ -1,8 +1,7 @@
-/** Structures économiques : même famille technique que les Sites pour les
- * règles de placement et de non-combat, mais sans fouille ni protection.
- * Elles sont destructibles dès la pose et produisent au prochain début de tour.
- * Chacune renforce aussi en continu les créatures alliées de son élément.
- * Les préconstruits publics les intègrent, sans migrer les decks personnels. */
+/** Structures économiques : une par deck, choisie dans l'éditeur, hors des vingt
+ * cartes. Elle commence en jeu dans sa réserve (`camp.structure`), loin des
+ * créatures : rien ne peut l'attaquer, la cibler ni la détruire.
+ * Chacune renforce aussi en continu les créatures alliées de son élément. */
 const definitions = [
   ['atelier-des-deniers-ardents', 'Atelier des deniers ardents', 'braise', 'Braise', { atk: 1 }, '+1 ATQ'],
   ['comptoir-des-marees', 'Comptoir des marées', 'eau', 'Eau', { def: 1 }, '+0/+1'],
@@ -16,6 +15,30 @@ export const RPG_STRUCTURES = definitions.map(([id, name, element, couleur, bonu
   kind: 'site', structure: true, rarity: 'inhabituelle',
   typeLine: 'Structure', art: id,
   site: { compteurs: 0, pv: 5, recompense: 'effets', effets: [{ type: 'buff', element, ...bonus }], orParTour: 1, intervalleOr: 1, arts: { 0: id } },
-  text: `Au début de votre tour : gagnez 1 or. Vos créatures ${couleur} : ${bonusTexte}.`,
-  detailsRegles: 'Au début de chacun de vos tours, gagnez 1 or par niveau. Une fois par tour, améliorez-la : niveau 2 pour 3 or, niveau 3 pour 5 or. Détruite, elle perd ses niveaux ; remplacée par une autre Structure, elle les transmet. Structure — Occupe une case et possède 5 PV. Ciblable et destructible dès son arrivée, sans compteurs d’Heures. Ne peut ni attaquer, ni bloquer, ni riposter. Le premier revenu est gagné au début de votre prochain tour. Le bonus dure tant que la Structure reste en jeu. En Conquête, cet or rejoint votre réserve commune et le bonus agit dans sa voie.',
+  text: `Vos créatures ${couleur} : ${bonusTexte}.`,
+  detailsRegles: 'Une seule par deck, choisie dans l’éditeur de deck, en plus des 20 cartes. Elle est en jeu dès le début et ne peut être ni attaquée, ni ciblée, ni détruite. Au niveau 1, elle ne rapporte pas d’or. Une fois par tour, améliorez-la : 2 or pour le niveau 2, 4 pour le niveau 3, 6 pour le niveau 4. Elle rapporte alors 1, 2 puis 3 or au début de chacun de vos tours.',
 }));
+
+/** Deux communes par Structure : elles prennent sa place dans les listes d'avant,
+ * et rejoignent la collection de qui possédait la Structure. */
+export const RPG_STRUCTURE_REMPLACANTES = Object.freeze({
+  'atelier-des-deniers-ardents': Object.freeze(['hatamoto-des-cendres', 'ashigaru-des-braises']),
+  'comptoir-des-marees': Object.freeze(['veilleuse-des-citernes', 'porteuse-de-cruches']),
+  'echoppe-des-dinars': Object.freeze(['gardienne-des-portes-de-sable', 'chien-du-guet']),
+  'mine-des-deniers-givres': Object.freeze(['loup-des-neiges', 'guerrier-au-bouclier-rond']),
+  'tribut-des-cryptes': Object.freeze(['scarabee-du-natron', 'porteur-de-la-plume']),
+});
+
+/** La liste sans ses Structures : chacune laisse sa place à une commune de son
+ * élément, deux exemplaires au plus. Une liste sans Structure ressort égale. */
+export function rpgSansStructures(ids) {
+  const nombre = (id, liste) => liste.filter((autre) => autre === id).length;
+  const resultat = [...ids];
+  resultat.forEach((id, index) => {
+    const choix = RPG_STRUCTURE_REMPLACANTES[id];
+    if (!choix) return;
+    resultat[index] = [...choix].sort((a, b) => nombre(a, resultat) - nombre(b, resultat))
+      .find((carte) => nombre(carte, resultat) < 2) ?? null;
+  });
+  return resultat.filter(Boolean);
+}

@@ -28,7 +28,7 @@ for (const [element, id] of ajouts) {
     assert.deepEqual(validerDeckManaEssai(d), { ok: true });
     const armes = cartes.filter(carteEstArme);
     assert.equal(armes.length, 2); assert.equal(new Set(armes.map(c => c.id)).size, 2);
-    assert.equal(cartes.filter(c => c.structure).length, 2);
+    assert.equal(cartes.filter(c => c.structure).length, 0);
     assert.equal(cartes.filter(c => c.kind === 'magie').length, 4);
   });
   for (const moba of [false, true]) for (const side of ['joueur', 'sorcier']) {

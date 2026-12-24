@@ -3,7 +3,7 @@ import { RPG_PORTEURS_EQUIPEMENTS } from './rpgPorteursEquipements.js';
 import { RPG_DECKS_DEBUTANTS } from './rpgDecksDebutants.js';
 import { RPG_EQUIPEMENTS_RETIRES, equipementRetire } from './rpgEquipementsRetires.js';
 import { RPG_SITES_LEGENDAIRES } from './rpgSitesLegendaires.js';
-import { RPG_STRUCTURES } from './rpgStructures.js';
+import { RPG_STRUCTURES, rpgSansStructures } from './rpgStructures.js';
 import { RPG_DRAGONS_CREATURES, RPG_DRAGONS_MAGIES } from './rpgDragons.js';
 import { RPG_ASSOCIATIONS_SORTS } from './rpgAssociationsSorts.js';
 import { RPG_SORTS_TRANSFERES, sortTransfere } from './rpgSortsTransferes.js';
@@ -2129,7 +2129,7 @@ export const carteVendueALUnite = (carte) => carteJouableSansTerrain(carte)
   && RARETES_A_LETAL.includes(carte.rarity);
 
 export const RPG_CARTES_HORS_FORMAT = Object.freeze([...RPG_SORTS_TRANSFERES, ...RPG_EQUIPEMENTS_RETIRES]);
-export const carteJouableSansTerrain = (carte) => Boolean(carte && carte.kind !== 'terrain' && !carte.ascension
+export const carteJouableSansTerrain = (carte) => Boolean(carte && carte.kind !== 'terrain' && !carte.ascension && !carte.structure
   && !RPG_CARTES_HORS_FORMAT.includes(carte.id));
 
 /**
@@ -2142,7 +2142,7 @@ export const carteJouableSansTerrain = (carte) => Boolean(carte && carte.kind !=
  * jamais réintroduire une copie que le joueur n'a pas payée.
  */
 export function convertirDeckSansTerrain(ids, collection = null, limiteDe = cardCopyLimit) {
-  const resultat = ids.filter((id) => carteJouableSansTerrain(cardById(id)));
+  const resultat = rpgSansStructures(ids).filter((id) => carteJouableSansTerrain(cardById(id)));
   const couleurs = [...new Set(resultat.flatMap((id) => cardColors(id)))];
   if (!couleurs.length) couleurs.push('sable');
   const comptes = {};
@@ -2173,6 +2173,7 @@ export function rpgValiderDeck(deck) {
     const carte = cardById(id);
     if (equipementRetire(id)) return { ok: false, raison: `${carte?.name ?? id} est retiré du jeu : remplacez cette carte.` };
     if (sortTransfere(id)) return { ok: false, raison: `${carte?.name ?? id} est devenu une capacité de créature : remplacez cette carte.` };
+    if (carte?.structure) return { ok: false, raison: `${carte.name} se choisit à part des 20 cartes.` };
     if (!carteJouableSansTerrain(carte)) return { ok: false, raison: `carte hors format : ${id}` };
     cardColors(carte).forEach((c) => couleurs.add(c));
     comptes[id] = (comptes[id] ?? 0) + 1;

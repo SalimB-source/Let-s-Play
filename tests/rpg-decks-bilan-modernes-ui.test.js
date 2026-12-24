@@ -31,9 +31,9 @@ test('fiche de deck : composition détaillée, courbe et aperçu sans modifier l
   await click(document.querySelector('.rpg-mode-menu__switch [aria-label="Deck"]'));
   await click(document.querySelector('.rpg-deck-choice__button'));
   assert.ok(document.querySelector('.rpg-deck-lecture'));
-  assert.equal(document.querySelectorAll('.rpg-deck-lecture__repartition > div').length, 6);
+  assert.equal(document.querySelectorAll('.rpg-deck-lecture__repartition > div').length, 5);
   assert.equal(document.querySelectorAll('.rpg-deck-courbe li').length, 6);
-  assert.match(document.querySelector('.rpg-deck-lecture').textContent, /Structures/);
+  assert.match(document.querySelector('.rpg-deck-lecture').querySelector('.rpg-structure-ligne').textContent, /Structure.*Vos créatures/s);
   assert.match(document.querySelector('.rpg-deck-lecture').textContent, /aucun bonus automatique/);
   assert.equal(document.querySelectorAll('.rpg-deck-associations button').length >= 2, true);
 }));

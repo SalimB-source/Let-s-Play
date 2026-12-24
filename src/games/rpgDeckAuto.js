@@ -460,6 +460,7 @@ export function cartesPourEtape(couleurs, famille, catalogue, collection = null)
   const identite = new Set(Array.isArray(couleurs) ? couleurs : []);
   const { cartes = [], couleursDe = () => [] } = catalogue ?? {};
   return cartes.filter((carte) => {
+    if (carte.structure) return false; // choisie à part des vingt cartes
     const familleCarte = familleDeCarte(carte);
     if (famille === 'creatures' && familleCarte !== 'creature') return false;
     if (famille === 'sorts' && familleCarte === 'creature') return false;
@@ -505,7 +506,7 @@ export function genererDeckAssiste({
   const { cartes = [], couleursDe = () => [], limiteDe = () => 2 } = catalogue ?? {};
   // Toutes les cartes portent leurs couleurs lues : le score et l'état de
   // construction n'ont plus jamais à redemander la règle au catalogue.
-  const cartesP = cartes.map((carte) => ({ ...carte, couleurs: couleursDe(carte) }));
+  const cartesP = cartes.filter((carte) => !carte.structure).map((carte) => ({ ...carte, couleurs: couleursDe(carte) }));
   const cartesParId = new Map(cartesP.map((carte) => [carte.id, carte]));
   const possedees = (id) => !Array.isArray(collection) || collection.includes(id);
   const demande = normaliserIntention(intention);
