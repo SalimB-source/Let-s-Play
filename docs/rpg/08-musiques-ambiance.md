@@ -135,6 +135,7 @@ Quelques tables, pour mémoire :
 | Cercle des corbeaux | `public/raspberrymusic - A Vikings.mp3` |
 | Village Viking, Îles Célestes | `Viking Howl.mp3`, `Viking Howl (Take 2).mp3`, `audio/full-track.mp3` (tirage au lancement du duel) |
 | Cour de l'Empereur | `audio/WayOfTheBushidoWithGeishaVocals.mp3`, `CherryBlossomStrings(Extended).mp3` |
+| Plaines de Yōtei | `audio/blades-of-destiny.mp3` |
 | Cimetière des noms effacés / Fosse de l'Oubliée | `Le Sceau de Sang (Instrumental).mp3` et sa variante |
 | Abysses phosphorescentes | `audio/deep-sea-underwater-ambience.mp3` |
 | Sablier renversé | `Desert Solitude with Percussion.mp3` — le thème principal, pour la dernière table du jeu |

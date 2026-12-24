@@ -80,5 +80,28 @@ export const RPG_DECORS_ANIMES = {
       ],
     },
   },
+  // Plaines vues de dessus : le vent couche les herbes dans la scène 3D
+  // (`rpgPlaineVivante.js`), les feuilles volent sur toute la table.
+  'plaines-de-yotei': {
+    type: 'plaine', peintureAnimee: true,
+    plaine: {
+      herbes: [
+        'M264 0L384 0L352 48L296 48Z',
+        'M0 132L104 148L120 200L132 264L104 292L0 344Z',
+        'M0 400L104 384L164 368L208 392L260 416L264 456L232 496L192 512L120 552L48 592L0 624Z',
+        'M0 664L104 696L184 648L240 616L272 592L296 616L320 696L368 712L376 752L400 800L0 800Z',
+        'M888 0L1200 0L1200 376L1160 376L1144 312L1096 280L1144 224L1136 128L1064 92L976 96L944 48L904 32Z',
+        'M872 800L904 744L952 752L1000 800Z',
+      ],
+      feuillages: [[126, 46, 155, 108], [1112, 618, 172, 212]],
+      // Rochers, lanternes, barrières, sabre, chapeau et shamisen.
+      fixes: [[154, 212, 52, 74], [140, 594, 116, 84], [68, 344, 84, 30], [1048, 196, 104, 96], [1034, 416, 54, 72],
+        [1110, 344, 62, 44], [964, 534, 46, 42], [964, 640, 38, 44], [904, 740, 50, 36]],
+    },
+    feux: [[158, 222], [1026, 431]],
+    souffles: [[90, 250], [420, 610], [640, 330]],
+    // Hauteur de départ, taille, et vrai pour une feuille d’érable.
+    feuilles: [[150, 1.1], [420, 0.9], [690, 1.2], [280, 0.8, true], [560, 1], [790, 0.9, true], [90, 0.85], [480, 1.15, true], [640, 0.8], [350, 1]],
+  },
   'iles-celestes': { type: 'aurore' },
 };

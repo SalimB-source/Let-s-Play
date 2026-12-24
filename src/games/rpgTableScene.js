@@ -25,6 +25,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { particleAt, particleLayout, tableSceneBudget, tableSceneTheme } from './rpgTableSceneThemes.js';
 import { RPG_DECORS_ANIMES } from './rpgDecorsAnimes.js';
 import { installerAbysseVivant } from './rpgAbysseVivant.js';
+import { installerPlaineVivante } from './rpgPlaineVivante.js';
 import { installerMerPeinte } from './rpgMerPeinte.js';
 import { createTableObject, disposeTableObject, updateTableObject } from './rpgTableObjects.js';
 
@@ -1466,9 +1467,10 @@ export function mountTableScene({ host, canvas, plateauId, imageUrl, terrainUrl 
         tableMaterial = new THREE.MeshStandardMaterial({
           map: paintTexture, bumpMap: hasTipazaPaving ? (tipazaPavingBumpTexture = createTipazaPavingBumpTexture()) : plateauId === 'cour-de-l-empereur' ? (japaneseCourtBumpTexture = createJapaneseCourtBumpTexture()) : reliefTexture, bumpScale: hasTipazaPaving ? 0.115 : plateauId === 'cour-de-l-empereur' ? 0.105 : (hasVikingTerrain ? 0.55 : 2.2) * theme.relief, roughness: theme.roughness, metalness: 0,
         });
-        const { mers, abysse } = RPG_DECORS_ANIMES[plateauId] ?? {};
+        const { mers, abysse, plaine } = RPG_DECORS_ANIMES[plateauId] ?? {};
         if (mers) vivant = installerMerPeinte(tableMaterial, mers);
         else if (abysse) vivant = installerAbysseVivant(tableMaterial, abysse);
+        else if (plaine) vivant = installerPlaineVivante(tableMaterial, plaine);
         finishTable();
       }).catch(unavailable);
     }

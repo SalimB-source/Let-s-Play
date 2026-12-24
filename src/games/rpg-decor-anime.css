@@ -153,3 +153,41 @@
 .rpg-table-3d--joueur.is-ready ~ .rpg-decor-anime--joueur [data-peint-animation="mer"],
 .rpg-table-3d--adverse.is-ready ~ .rpg-decor-anime--adverse [data-peint-animation="mer"],
 .rpg-table-3d--entier.is-ready ~ .rpg-decor-anime--entier [data-peint-animation="mer"] { display: none; }
+
+/* Plaines de Yōtei : feuilles emportées et traits de vent, sous les cartes. */
+.rpg-plaine-feuille {
+  opacity: 0;
+  animation: rpg-plaine-vol calc(var(--decor-duree, 12s) * var(--rpg-anim-scale, 1)) linear infinite;
+  animation-delay: calc(var(--decor-delai, 0s) * var(--rpg-anim-scale, 1));
+}
+.rpg-plaine-feuille__limbe {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rpg-plaine-tourne calc(var(--decor-duree, 2s) * var(--rpg-anim-scale, 1)) ease-in-out infinite alternate;
+}
+.rpg-plaine-souffle {
+  fill: none;
+  stroke: #fff4d6;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-dasharray: 26 174;
+  opacity: 0;
+  animation: rpg-plaine-souffle calc(10.2s * var(--rpg-anim-scale, 1)) ease-in-out infinite;
+  animation-delay: calc(var(--decor-delai, 0s) * var(--rpg-anim-scale, 1));
+}
+@keyframes rpg-plaine-vol {
+  0% { opacity: 0; transform: translate(-40px, 60px); }
+  6% { opacity: .92; }
+  25% { transform: translate(270px, -14px); }
+  45% { transform: translate(560px, 20px); }
+  70% { transform: translate(860px, -78px); }
+  94% { opacity: .92; }
+  100% { opacity: 0; transform: translate(1240px, -120px); }
+}
+@keyframes rpg-plaine-tourne { from { transform: rotate(-70deg) scale(1, .95); } to { transform: rotate(150deg) scale(.45, 1); } }
+@keyframes rpg-plaine-souffle {
+  0% { stroke-dashoffset: 26; opacity: 0; }
+  10% { opacity: .42; }
+  34% { opacity: .42; }
+  46%, 100% { stroke-dashoffset: -100; opacity: 0; }
+}
