@@ -138,7 +138,7 @@ test('la cour de l’Empereur est livrée comme plateau de plein droit', () => {
   const image = new URL(`../public/${cour.fichier}`, import.meta.url);
   assert.deepEqual(tailleJpeg(image), { width: 3840, height: 2560 });
   assert.ok(readFileSync(image).length < 3_000_000, 'fond 4K optimisé');
-  assert.match(vignettePlateau(cour), /profil-plateaux-15/, 'la vignette est renouvelée aussi');
+  assert.match(vignettePlateau(cour), /profil-plateaux-16/, 'la vignette est renouvelée aussi');
   // Le Serment du Soleil rouge conserve son terrain et les choix sauvegardés.
   assert.equal(RPG_PLATEAUX_PAR_DECK['serment-du-soleil-rouge'], 'cour-de-l-empereur');
   assert.equal(plateauDeDeck('serment-du-soleil-rouge').plateau.id, 'cour-de-l-empereur');
@@ -604,19 +604,19 @@ test('les Plaines de Yōtei doublent la Cour de l’Empereur, avec leur peinture
   assert.equal(resoudrePlateauxDuDuel({ ...duel, plateauChoisi: 'plaines-de-yotei' }).joueur.plateau.id, 'plaines-de-yotei');
 });
 
-test('les quatre étages de la Tour du Soleil rouge se battent dans les Plaines de Yōtei', () => {
+test('la Tour du Soleil rouge traverse les Plaines de Yōtei, puis finit dans la Cour de l’Empereur', () => {
   const tour = RPG_STORY_TOURS.find((candidate) => candidate.id === 'tour-du-soleil-rouge');
   assert.equal(tour.etages.length, 4);
-  for (const etage of tour.etages) {
+  tour.etages.forEach((etage, rang) => {
     for (const valeur of [0, 0.9]) {
       const resolution = resoudrePlateauxDuDuel({
         deckJoueur: 'cour-des-djinns', deckAdverse: etage.deck,
         plateauChoisi: 'table-des-heures', variantesFantaisistes: true, rng: () => valeur,
       });
       // En Conquête, le terrain adverse couvre toute la table et choisit la musique.
-      assert.equal(resolution.adversaire.plateau.id, 'plaines-de-yotei', `${etage.id}, rng ${valeur}`);
+      assert.equal(resolution.adversaire.plateau.id, rang === 3 ? 'cour-de-l-empereur' : 'plaines-de-yotei', `${etage.id}, rng ${valeur}`);
     }
-  }
+  });
   assert.equal(plateauDeDeck('serment-du-soleil-rouge').plateau.id, 'cour-de-l-empereur', 'le duel libre garde la Cour');
 });
 
@@ -841,10 +841,10 @@ test('la page passe le choix du profil aux deux résolutions de table', () => {
 test('la Tour du Sablier renversé a son plateau : la chambre de verre du sablier retourné', () => {
   const sablier = plateauParId('sablier-renverse');
   assert.ok(sablier, 'Le Sablier renversé fait partie des plateaux');
-  assert.equal(sablier.fichier, 'plateau-sablier-renverse-4k-v2.jpg');
+  assert.equal(sablier.fichier, 'plateau-sablier-renverse-4k-v3.jpg');
   assert.match(sablier.nom, /sablier/i);
   assert.match(sablier.lieu, /tour|verre|Bab El/i);
-  for (const motif of ['albâtre', 'laiton', 'cabochons', 'verre', 'safran', 'braise', 'nuit', 'orrery']) {
+  for (const motif of ['ardoise', 'laiton', 'cabochons', 'verre', 'engrenages', 'colonnes', 'lampes', 'sable d’or']) {
     assert.match(sablier.resume, new RegExp(motif, 'i'), `le résumé du sablier mentionne ${motif}`);
   }
   assert.match(sablier.resume, /milieu du plateau reste vide/i,

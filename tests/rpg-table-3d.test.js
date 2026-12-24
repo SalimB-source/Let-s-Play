@@ -141,7 +141,7 @@ test('le Désert de Verre a son relief modelé, ses coulées et sa rose qui se d
   assert.match(source, /animer\(temps\)/);
 });
 
-const PLATEAUX_SANS_RELIEFS = Object.freeze(['table-des-heures', 'palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'iles-celestes', 'desert-de-verre', 'place-du-souk', 'cour-de-l-empereur', 'plaines-de-yotei', 'galaxie-des-heures']);
+const PLATEAUX_SANS_RELIEFS = Object.freeze(['table-des-heures', 'palais-du-pharaon', 'necropole-des-dalles', 'navire-pirate', 'ruines-de-tipaza', 'abysses-phosphorescentes', 'iles-celestes', 'desert-de-verre', 'place-du-souk', 'cour-de-l-empereur', 'sablier-renverse', 'plaines-de-yotei', 'galaxie-des-heures']);
 
 test('chaque plateau possède des reliefs adaptés à son décor, sur les bordures', () => {
   for (const [id, theme] of Object.entries(RPG_TABLE_SCENE_THEMES)) {
@@ -186,6 +186,27 @@ test('la Cour de l’Empereur a son relief modelé et anime eau, carpes, feuilla
   assert.ok(particleAt(petals, item, 3).y < item.y, 'la chute se voit');
   // Le clair de lune peint vient d'en haut à gauche : la lumière 3D aussi.
   assert.ok(theme.keyDirection[0] < 0 && theme.keyDirection[1] > 0, 'clair de lune');
+});
+
+test('le Sablier renversé a son relief modelé et anime sable, engrenages, gemmes et lampes', () => {
+  const plateau = plateauParId('sablier-renverse');
+  const theme = tableSceneTheme(plateau.id);
+  assert.deepEqual(theme.objets, []);
+  assert.deepEqual(theme.reliefs, [], 'aucun volume posé par-dessus la peinture');
+  assert.equal(theme.cameraFixe, true);
+  assert.equal(tablePlaqueFile(plateau), plateau.fichier);
+  const { sablier } = RPG_DECORS_ANIMES[plateau.id];
+  for (const fichier of [theme.terrainModele.fichier, sablier.imageRoue]) {
+    assert.ok(existsSync(new URL(`../public/${fichier}`, import.meta.url)), `${fichier} est livré`);
+  }
+  assert.equal(sablier.rivieres.length, 2, 'une rivière de sable par bord');
+  assert.ok(sablier.axes.every((axe) => axe.length === 17 && axe.every((x) => x < 230 || x > 950)), 'le sable reste aux bords');
+  assert.equal(sablier.roues.length, 3);
+  assert.ok(sablier.roues.every(({ x, r, vitesse }) => (x + r < 340 || x - r > 860) && Math.abs(vitesse) < 0.2), 'les roues tournent lentement, hors du centre');
+  assert.ok(sablier.roues[1].vitesse * sablier.roues[2].vitesse < 0, 'les deux roues voisines tournent en sens inverse');
+  assert.equal(sablier.gemmes.length, 6);
+  assert.match(readFileSync(new URL('../src/games/rpgSablierVivant.js', import.meta.url), 'utf8'), /animer\(temps\)/);
+  assert.ok(theme.particles.vy > 0, 'le sable remonte');
 });
 
 test('le village viking garde sa peinture à vol d’oiseau : deux braseros vacillants et de la neige qui tombe', () => {
