@@ -10,7 +10,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { JSDOM } from 'jsdom';
 import { createServer } from 'vite';
 
-import { DUREE_ECLATEMENT_MAX, DUREE_REPLIQUE, GRILLE_ECLATS, creerEclatsAvatar, ECLATS_AVATAR, NOMBRE_ECLATS } from '../src/games/rpgAvatarEclats.js';
+import { BRAISES, DUREE_ECLATEMENT_MAX, DUREE_REPLIQUE, ECLATS_AVATAR, FISSURE, NOMBRE_ECLATS, creerFracture, dessinerDestruction, etatEclat } from '../src/games/rpgAvatarEclats.js';
 import { REPLIQUES_DEFAITE, REPLIQUE_DEFAITE_GENERIQUE, repliqueDefaite } from '../src/games/rpgRepliquesDefaite.js';
 import { RPG_AVATARS_DUEL_IDS } from '../src/games/rpgDuelAvatars.js';
 
@@ -65,61 +65,49 @@ test('le rond doré de l’avatar est rempli complètement, sans PNG transparent
   assert.doesNotMatch(scriptMobile, /centre transparent/);
 });
 
-test('un nombre limité de morceaux, tous dans le disque, déterministes et sans NaN', () => {
-  assert.equal(GRILLE_ECLATS, 14, 'grille 14 × 14');
-  assert.equal(NOMBRE_ECLATS, 156, 'budget de particules par avatar');
-  assert.equal(ECLATS_AVATAR.length, NOMBRE_ECLATS);
-  assert.deepEqual(creerEclatsAvatar(), creerEclatsAvatar(), 'aucun hasard non reproductible');
-
-  const ids = new Set();
+test('des éclats irréguliers, déterministes, qui partent de l’impact et brûlent avant la fin', () => {
+  assert.ok(NOMBRE_ECLATS >= 25 && NOMBRE_ECLATS <= 40, `${NOMBRE_ECLATS} éclats`);
+  assert.deepEqual(creerFracture(), creerFracture(), 'aucun hasard non reproductible');
   for (const eclat of ECLATS_AVATAR) {
-    assert.ok(!ids.has(eclat.id), `identifiant unique ${eclat.id}`);
-    ids.add(eclat.id);
-    assert.ok(eclat.forme >= 0 && eclat.forme <= 3, 'une des quatre découpes');
-    const { style } = eclat;
-    for (const cle of ['--col', '--ligne', '--x', '--y', '--r', '--d', '--duree']) {
-      assert.ok(style[cle] !== undefined, `${cle} présent`);
-      assert.doesNotMatch(String(style[cle]), /NaN|Infinity|undefined/, `${cle} fini`);
-    }
-    const nx = ((Number(style['--col']) + .5) / GRILLE_ECLATS) * 2 - 1;
-    const ny = ((Number(style['--ligne']) + .5) / GRILLE_ECLATS) * 2 - 1;
-    assert.ok(Math.hypot(nx, ny) <= 1, 'aucun éclat ne vient d’un coin hors du cercle');
-    assert.match(style['--x'], /cqw$/, 'portée proportionnelle au disque');
-    assert.match(style['--y'], /cqw$/);
-    assert.match(style['--r'], /deg$/);
-    assert.match(style['--d'], /ms$/);
-    assert.match(style['--duree'], /ms$/);
-    assert.ok(parseInt(style['--d'], 10) + parseInt(style['--duree'], 10) <= DUREE_ECLATEMENT_MAX,
-      'le nettoyage attend la fin du vol');
+    assert.ok(eclat.poly.length >= 9, 'chaque bord est cranté');
+    for (const p of eclat.poly) assert.ok(Number.isFinite(p.x) && Number.isFinite(p.y));
+    assert.ok(eclat.brule > FISSURE && eclat.fin > eclat.brule && eclat.fin < 1, 'l’éclat se consume avant la fin');
+    const e = etatEclat(eclat, 0);
+    assert.ok([e.x, e.y, e.rotation].every((v) => v === 0), 'immobile à la rupture');
   }
+  for (const b of BRAISES) assert.ok(b.naissance + b.vie <= 1.001, 'chaque braise s’éteint avant le démontage');
   assert.doesNotMatch(generateur, /Math\.random/, 'trajectoires reproductibles');
 });
 
-test('le composant rend tous les éclats et reste décoratif', async () => {
+test('le dessin couvre les trois temps sans erreur', () => {
+  const appels = [];
+  const ctx = new Proxy({}, {
+    get: (cible, cle) => (cle in cible ? cible[cle] : (...args) => {
+      appels.push(cle);
+      return cle === 'createRadialGradient' ? { addColorStop() {} } : undefined;
+    }),
+    set: (cible, cle, valeur) => { cible[cle] = valeur; return true; },
+  });
+  const image = { complete: true, naturalWidth: 10 };
+  for (const u of [0, FISSURE / 2, FISSURE + .01, .5, .8, 1]) dessinerDestruction(ctx, image, 50, 62, u);
+  assert.ok(appels.includes('drawImage'), 'le portrait est dessiné');
+  assert.ok(appels.includes('clip'), 'chaque éclat est découpé');
+});
+
+test('le composant pose la toile de destruction et reste décoratif', async () => {
   const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
   try {
     const { default: Eclatement } = await vite.ssrLoadModule('/src/games/RpgAvatarEclatement.jsx');
     const html = renderToStaticMarkup(React.createElement(Eclatement, {
       image: '/Let-s-Play/sablier-story/avatars/avatar-salem.webp?v=duel-tetes-1', camp: 'joueur',
     }));
-    assert.equal((html.match(/<i /g) ?? []).length, NOMBRE_ECLATS, 'tous les morceaux sont rendus');
     assert.match(html, /class="rpg-avatar-eclatement\b/);
     assert.match(html, /aria-hidden="true"/, 'purement décoratif');
     assert.match(html, /data-camp="joueur"/);
-    assert.match(html, /--rpg-eclat-image:url\(&quot;.*avatar-salem\.webp/, 'tranches du portrait existant');
-    assert.ok(html.includes(`--rpg-eclat-case:${100 / GRILLE_ECLATS}%`));
-    assert.ok(html.includes(`--rpg-eclat-position:${100 / (GRILLE_ECLATS - 1)}%`));
-    assert.ok(html.includes(`--rpg-eclat-taille:${GRILLE_ECLATS * 100}%`));
-    assert.match(html, /--col:\d+|--col:0/, 'variables de découpe');
-    assert.match(html, /--x:[-0-9.]+cqw/, 'trajectoire individuelle');
-    assert.match(html, /rpg-avatar-eclatement__flash/, 'éclair initial');
+    assert.match(html, /<canvas class="rpg-avatar-eclatement__toile"/, 'la destruction est dessinée');
+    assert.doesNotMatch(html, /cratere/, 'aucune marque au sol');
     assert.equal(renderToStaticMarkup(React.createElement(Eclatement, { image: null })), '',
       'sans portrait, aucun calque');
-    assert.equal(html, renderToStaticMarkup(React.createElement(Eclatement, {
-      image: '/Let-s-Play/sablier-story/avatars/avatar-salem.webp?v=duel-tetes-1', camp: 'joueur',
-    })), 'rendu stable d’un appel à l’autre');
-    // Avec une réplique, le premier rendu est celui de la phrase : le
-    // personnage est encore debout, aucun éclat n'est encore là.
     const avecReplique = renderToStaticMarkup(React.createElement(Eclatement, {
       image: '/Let-s-Play/sablier-story/avatars/avatar-salem.webp?v=duel-tetes-1',
       camp: 'ennemi',
@@ -128,8 +116,7 @@ test('le composant rend tous les éclats et reste décoratif', async () => {
     assert.match(avecReplique, /rpg-avatar-eclatement__replique/);
     assert.match(avecReplique, /data-phase="replique"/);
     assert.ok(avecReplique.includes(repliqueDefaite('ifrit-ergs')), 'la phrase du personnage est rendue');
-    assert.equal((avecReplique.match(/<i /g) ?? []).length, 0, 'aucun éclat pendant la réplique');
-    assert.doesNotMatch(avecReplique, /__cratere/, 'le cratère n’existe pas avant l’explosion');
+    assert.doesNotMatch(avecReplique, /<canvas/, 'rien ne se brise pendant la réplique');
   } finally { await vite.close(); }
 });
 
@@ -166,20 +153,20 @@ test('en cas de double chute les éclats sont nettoyés et peuvent être rejoué
       React.createElement('div', { className: 'rpg-overlay rpg-overlay--apres-eclat' },
         React.createElement('button', null, 'Rejouer')));
     await act(async () => root.render(scene(1)));
-    assert.equal(host.querySelectorAll('.rpg-avatar-eclatement__eclat').length, 2 * NOMBRE_ECLATS);
+    assert.equal(host.querySelectorAll('.rpg-avatar-eclatement__toile').length, 2);
     assert.equal(timers.size, 2);
     await act(async () => {
       for (const rappel of [...timers.values()]) rappel();
     });
-    assert.equal(host.querySelectorAll('.rpg-avatar-eclatement__eclat').length, 0, 'plus aucun éclat en vol');
+    assert.equal(host.querySelectorAll('.rpg-avatar-eclatement__toile').length, 0, 'la toile est démontée');
     assert.equal(host.querySelectorAll('.rpg-avatar-eclatement').length, 2,
-      'les calques restent : le cratère est la trace du perdant');
-    assert.equal(host.querySelectorAll('.rpg-avatar-eclatement__cratere').length, 2);
-    assert.equal(host.querySelectorAll('[data-phase="cratere"]').length, 2);
+      'les calques restent : la place du perdant reste vide');
+    assert.equal(host.querySelectorAll('[class*="cratere"]').length, 0, 'aucune marque au sol');
+    assert.equal(host.querySelectorAll('[data-phase="vide"]').length, 2);
     assert.equal(host.querySelectorAll('.is-eclatant').length, 2, 'les portraits restent masqués');
     assert.equal(host.querySelector('.rpg-overlay button').textContent, 'Rejouer');
     await act(async () => root.render(scene(2)));
-    assert.equal(host.querySelectorAll('.rpg-avatar-eclatement__eclat').length, 2 * NOMBRE_ECLATS);
+    assert.equal(host.querySelectorAll('.rpg-avatar-eclatement__toile').length, 2);
     assert.equal(timers.size, 2, 'les anciens timers sont annulés au démontage');
     await act(async () => root.unmount());
     root = null;
@@ -197,22 +184,13 @@ test('en cas de double chute les éclats sont nettoyés et peuvent être rejoué
   }
 });
 
-test('l’animation est individuelle, l’écran de fin attend, le mouvement réduit court-circuite', () => {
-  assert.match(eclatCss, /@keyframes rpg-avatar-eclat-vol/);
-  assert.match(eclatCss, /translate:\s*var\(--x\) var\(--y\)/, 'chaque éclat a sa trajectoire');
-  assert.match(eclatCss, /rotate:\s*var\(--r\)/);
-  assert.match(eclatCss, /animation:\s*rpg-avatar-eclat-vol calc\(var\(--duree\) \* var\(--rpg-anim-scale, 1\)\)/,
-    'le vol des éclats suit le réglage de vitesse, comme les gestes qui l’attendent');
-  assert.match(eclatCss, /container-type:\s*inline-size/, 'cqw résolu sur le disque');
-  assert.match(eclatCss, /background-color:\s*#d7ad61/, 'chaque morceau est opaque');
-  assert.match(eclatCss, /background-size:\s*var\(--rpg-eclat-taille\) var\(--rpg-eclat-taille\)/, 'tranches synchronisées avec la grille');
-  assert.match(eclatCss, /left:\s*calc\(var\(--col\) \* var\(--rpg-eclat-case\)\)/);
-  assert.match(eclatCss, /var\(--col\) \* var\(--rpg-eclat-position\)/);
-  assert.doesNotMatch(corpsDe(eclatCss, '.rpg-avatar-eclatement__eclat {'), /filter:|box-shadow:/, 'pas de filtre ni ombre par éclat');
-  assert.match(eclatCss, /clip-path: polygon/);
+test('la destruction suit l’horloge CSS, l’écran de fin attend, le mouvement réduit court-circuite', () => {
+  assert.match(eclatCss, /\.rpg-avatar-eclatement__toile \{[^}]*animation: rpg-avatar-destruction-horloge calc\(var\(--rpg-eclat-maxi, 2200ms\) \* var\(--rpg-anim-scale, 1\)\)/s,
+    'le dessin suit le réglage de vitesse');
+  assert.match(composant, /animationName === 'rpg-avatar-destruction-horloge'/);
   assert.match(eclatCss, /pointer-events:\s*none/, 'le calque n’intercepte aucun clic');
-  assert.match(eclatCss, /\.rpg-overlay--apres-eclat \{[^}]*calc\(\(var\(--rpg-replique-delai, 0ms\) \+ var\(--rpg-eclat-maxi, 1900ms\) \+ 380ms\) \* var\(--rpg-anim-scale, 1\)\)/s,
-    'l’écran de fin attend la réplique, la fin de l’éclatement, puis une courte pause');
+  assert.match(eclatCss, /\.rpg-overlay--apres-eclat \{[^}]*calc\(\(var\(--rpg-replique-delai, 0ms\) \+ var\(--rpg-eclat-maxi, 2200ms\) \+ 380ms\) \* var\(--rpg-anim-scale, 1\)\)/s,
+    'l’écran de fin attend la réplique, la fin de la destruction, puis une courte pause');
 
   // Le minuteur qui démonte les éclats et le style posé par la page parlent de
   // la même durée, tous deux à l'échelle du réglage de vitesse.
@@ -220,7 +198,7 @@ test('l’animation est individuelle, l’écran de fin attend, le mouvement ré
   assert.match(composant, /setTimeout\(\(\) => setEclate\(true\), dureeAnimation\(attente\)\)/,
     'les éclats prennent le relais à la fin de la réplique');
   assert.match(composant, /setTimeout\(\(\) => setTermine\(true\), dureeAnimation\(attente \+ DUREE_ECLATEMENT_MAX\)\)/,
-    'le cratère reste après le dernier éclat : seul le vol est démonté');
+    'la toile est démontée après la dernière braise');
   assert.match(eclatCss, /prefers-reduced-motion: reduce[\s\S]*?display: none/s);
   assert.match(eclatCss, /prefers-reduced-motion: reduce[\s\S]*?\.rpg-overlay--apres-eclat \{ animation: none; opacity: 1; visibility: visible; \}/);
   assert.match(eclatCss, /\.rpg-battle\.is-reduced \.rpg-avatar-eclatement \{ display: none; \}/);
@@ -255,14 +233,14 @@ test('la table attend la réplique puis l’éclatement avant de s’étendre', 
   assert.match(duel, /'--rpg-replique-delai': `\$\{DUREE_REPLIQUE\}ms`/, 'la durée de la réplique est publiée à la feuille');
   assert.match(duel, /data-eclat-actif=\{eclatementActif \? 'true' : undefined\}/, 'la table sait qu’un éclatement est en cours');
   // Le territoire du gagnant s'étend après la phrase et l'éclatement, pas pendant.
-  assert.match(combatCss, /\.card-table--decoupee\[data-eclat-actif\] \{[^}]*transition-delay: calc\(\(var\(--rpg-replique-delai, 0ms\) \+ var\(--rpg-eclat-maxi, 1900ms\)\) \* var\(--rpg-anim-scale, 1\)\);/s,
+  assert.match(combatCss, /\.card-table--decoupee\[data-eclat-actif\] \{[^}]*transition-delay: calc\(\(var\(--rpg-replique-delai, 0ms\) \+ var\(--rpg-eclat-maxi, 2200ms\)\) \* var\(--rpg-anim-scale, 1\)\);/s,
     'l’extension du plateau attend le dernier éclat');
-  assert.match(combatCss, /\.card-table\[data-eclat-actif\] \.rpg-plateau-lisere \{[^}]*transition-delay: calc\(\(var\(--rpg-replique-delai, 0ms\) \+ var\(--rpg-eclat-maxi, 1900ms\)\) \* var\(--rpg-anim-scale, 1\)\);/s);
-  assert.match(combatCss, /\[data-vainqueur="sorcier"\] \.rpg-wizard-plate--joueur \{\s*animation-delay: calc\(\(var\(--rpg-replique-delai, 0ms\) \+ var\(--rpg-eclat-maxi, 1900ms\)\) \* var\(--rpg-anim-scale, 1\)\);/,
+  assert.match(combatCss, /\.card-table\[data-eclat-actif\] \.rpg-plateau-lisere \{[^}]*transition-delay: calc\(\(var\(--rpg-replique-delai, 0ms\) \+ var\(--rpg-eclat-maxi, 2200ms\)\) \* var\(--rpg-anim-scale, 1\)\);/s);
+  assert.match(combatCss, /\[data-vainqueur="sorcier"\] \.rpg-wizard-plate--joueur \{\s*animation-delay: calc\(\(var\(--rpg-replique-delai, 0ms\) \+ var\(--rpg-eclat-maxi, 2200ms\)\) \* var\(--rpg-anim-scale, 1\)\);/,
     'le camp vaincu ne pâlit qu’une fois ses éclats retombés');
 });
 
-test('le perdant dit sa phrase, puis laisse un cratère rond', () => {
+test('le perdant dit sa phrase, puis ne laisse aucune trace', () => {
   // La réplique : une bulle par camp, du côté libre du plateau.
   assert.match(eclatCss, /\.rpg-avatar-eclatement__replique \{[^}]*max-width: min\(230px, 46vw\)/s,
     'la bulle reste lisible sans envahir la table');
@@ -272,17 +250,14 @@ test('le perdant dit sa phrase, puis laisse un cratère rond', () => {
     'camp du joueur : la bulle monte');
   assert.match(eclatCss, /animation: rpg-avatar-replique-vie calc\(var\(--rpg-replique-delai, 1600ms\) \* var\(--rpg-anim-scale, 1\)\)/,
     'la bulle vit exactement le temps de la phrase');
-  // Le cratère : rond, sous l'avatar, sans propriété de mise en page animée.
-  const cratere = corpsDe(eclatCss, '.rpg-avatar-eclatement__cratere {');
-  assert.match(cratere, /border-radius: 50%;/, 'une marque ronde');
-  assert.match(cratere, /left: 50%;[\s\S]*width: 138%;/, 'posée sous le disque, un peu plus large que lui');
-  assert.doesNotMatch(cratere, /(top|right|margin|padding|font-size):\s*[^v]/, 'aucun déplacement de mise en page');
-  assert.match(eclatCss, /@keyframes rpg-avatar-cratere-nait/);
+  // Plus de cratère : la place du perdant reste vide.
+  assert.doesNotMatch(eclatCss, /cratere/);
+  assert.doesNotMatch(composant, /cratere/);
+  // Le calque recouvre le cadre du portrait, quelle que soit sa forme.
+  assert.match(corpsDe(eclatCss, '.rpg-avatar-eclatement {'), /inset: 0;[\s\S]*border-radius: inherit;/);
   assert.match(eclatCss, /@keyframes rpg-avatar-replique-vie/);
-  // Le composant, lui, garde le cratère après le vol des éclats.
-  assert.match(composant, /\{eclate && <span className="rpg-avatar-eclatement__cratere" \/>\}/);
-  assert.match(composant, /\{eclate && !termine && ECLATS_AVATAR\.map/);
-  assert.match(composant, /data-phase=\{termine \? 'cratere' : eclate \? 'eclats' : 'replique'\}/);
+  assert.match(composant, /\{eclate && !termine && <ToileDestruction image=\{image\} \/>\}/);
+  assert.match(composant, /data-phase=\{termine \? 'vide' : eclate \? 'eclats' : 'replique'\}/);
 });
 
 test('chaque avatar du plateau a sa dernière phrase, jamais vide', () => {

@@ -506,7 +506,7 @@
 /* ── FIN DE DUEL : l'avatar du perdant éclate ────────────────────────────────
    Dès que la plaque passe `is-eclatant`, le disque, le portrait et les
    ornements s'effacent : le calque `RpgAvatarEclatement` (enfant direct,
-   z-index 4) prend le relais avec ~1 000 morceaux. Lui seul reste visible ;
+   z-index 4) prend le relais : fissures, éclats qui brûlent, braises. Lui seul reste visible ;
    le gagnant, la jauge de vie et les commandes ne sont pas touchés. */
 .rpg-battle[data-scene="duel"] .rpg-wizard-plate .rpg-wizard-plate__avatar.is-eclatant > img,
 .rpg-battle[data-scene="duel"] .rpg-wizard-plate .rpg-wizard-plate__avatar.is-eclatant::before,

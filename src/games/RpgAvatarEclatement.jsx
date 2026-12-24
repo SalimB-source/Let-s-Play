@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import './rpg-avatar-eclatement.css';
-import { DUREE_ECLATEMENT_MAX, DUREE_REPLIQUE, ECLATS_AVATAR, GRILLE_ECLATS } from './rpgAvatarEclats.js';
+import { DUREE_ECLATEMENT_MAX, DUREE_REPLIQUE, MARGE_TOILE, dessinerDestruction } from './rpgAvatarEclats.js';
 import { dureeAnimation } from './rpgAnimations.js';
 
-/** Éclatement de l'avatar du camp PERDANT, à la fin du duel.
+/** Destruction de l'avatar du camp PERDANT, à la fin du duel.
  *
  * Le composant est purement décoratif (`aria-hidden`, `pointer-events: none`) :
  * il n'intercepte ni le clic sur la plaque ni les flèches de ciblage. Il n'est
@@ -14,23 +14,63 @@ import { dureeAnimation } from './rpgAnimations.js';
  *
  *  1. **la réplique** (`DUREE_REPLIQUE`) : l'avatar est encore entier, il dit
  *     sa dernière phrase dans une bulle posée près du médaillon ;
- *  2. **les éclats** (`DUREE_ECLATEMENT_MAX`) : le disque se brise, mille
- *     morceaux volent, l'éclair doré marque le choc ;
- *  3. **le cratère** : une fois les éclats retombés, il reste la marque ronde
- *     et brûlée à l'endroit exact où le personnage se tenait — elle demeure
- *     jusqu'à la relance, donc jusqu'au démontage du composant.
+ *  2. **la destruction** (`DUREE_ECLATEMENT_MAX`) : des fissures lumineuses
+ *     courent sur le portrait, il se rompt, ses éclats volent en se consumant
+ *     et s'effritent en braises dans une fumée sombre (`rpgAvatarEclats.js`,
+ *     dessiné sur un canevas qui déborde du cadre du portrait) ;
+ *  3. **la place vide** : plus rien ne reste du personnage — ni portrait, ni
+ *     marque au sol — jusqu'à la relance, donc jusqu'au démontage.
  *
  * `image` est l'URL du visage carré déjà utilisé par la plaque : aucune image
- * nouvelle, aucun PNG transparent. Chaque `<i>` porte une tranche de ce
- * portrait sur un fond doré OPAQUE, découpée par `background-position`, et sa
- * propre trajectoire (variables CSS calculées dans `rpgAvatarEclats.js`).
- * `replique` est le texte dit par le personnage (voir `rpgRepliquesDefaite.js`) ;
- * sans lui, le composant saute l'état 1 et la feuille n'attend rien — la page
- * pose `--rpg-replique-delai` à 0 dans ce cas, la démo autonome aussi.
+ * nouvelle. `replique` est le texte dit par le personnage (voir
+ * `rpgRepliquesDefaite.js`) ; sans lui, le composant saute l'état 1 — la page
+ * pose `--rpg-replique-delai` à 0 dans ce cas.
  */
+function ToileDestruction({ image }) {
+  const toileRef = useRef(null);
+  useLayoutEffect(() => {
+    const toile = toileRef.current;
+    const disque = toile?.parentElement;
+    if (!toile || !disque || typeof requestAnimationFrame === 'undefined') return undefined;
+    const ctx = toile.getContext?.('2d');
+    if (!ctx) return undefined;
+    const largeur = Math.max(1, disque.offsetWidth);
+    const hauteur = Math.max(1, disque.offsetHeight);
+    // Le rayon des coins du portrait, lu sur l'image du plateau.
+    const imagePlateau = disque.parentElement?.querySelector(':scope > img');
+    const coin = parseFloat(imagePlateau ? getComputedStyle(imagePlateau).borderTopLeftRadius : '') || 6;
+    const cote = Math.max(largeur, hauteur) * (1 + 2 * MARGE_TOILE);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    toile.width = Math.round(cote * dpr);
+    toile.height = Math.round(cote * dpr);
+    toile.style.width = `${cote}px`;
+    toile.style.height = `${cote}px`;
+    const portrait = new Image();
+    portrait.decoding = 'async';
+    portrait.src = image;
+    const debut = performance.now();
+    let cadre = 0;
+    const dessiner = () => {
+      // L'horloge est l'animation CSS du canevas : le dessin suit le réglage
+      // de vitesse et la pause du plateau.
+      const anim = toile.getAnimations?.().find((a) => a.animationName === 'rpg-avatar-destruction-horloge');
+      const duree = Number(anim?.effect?.getComputedTiming?.().duration) || dureeAnimation(DUREE_ECLATEMENT_MAX);
+      const t = Number(anim?.currentTime);
+      const u = Math.max(0, Math.min(1, (anim && Number.isFinite(t) ? t : performance.now() - debut) / duree));
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, toile.width, toile.height);
+      ctx.setTransform(dpr, 0, 0, dpr, (cote / 2) * dpr, (cote / 2) * dpr);
+      dessinerDestruction(ctx, portrait, largeur / 2, hauteur / 2, u, { coin, dureeS: duree / 1000 });
+      if (u < 1) cadre = requestAnimationFrame(dessiner);
+    };
+    dessiner();
+    return () => cancelAnimationFrame(cadre);
+  }, [image]);
+  return <canvas ref={toileRef} className="rpg-avatar-eclatement__toile" />;
+}
+
 export default function RpgAvatarEclatement({ image, camp = 'joueur', replique = null }) {
-  // Sans réplique, les éclats sont déjà là au premier rendu — c'est le cas de
-  // la démo autonome, et celui du rendu statique (aucun effet ne s'y exécute).
+  // Sans réplique, la destruction commence au premier rendu.
   const [eclate, setEclate] = useState(() => !replique);
   const [termine, setTermine] = useState(false);
   const attente = replique ? DUREE_REPLIQUE : 0;
@@ -52,29 +92,15 @@ export default function RpgAvatarEclatement({ image, camp = 'joueur', replique =
   if (!image) return null;
   return (
     <span
-      className={`rpg-avatar-eclatement${eclate ? ' is-eclate' : ''}${termine ? ' is-cratere' : ''}`}
+      className={`rpg-avatar-eclatement${eclate ? ' is-eclate' : ''}${termine ? ' is-termine' : ''}`}
       data-camp={camp}
-      data-phase={termine ? 'cratere' : eclate ? 'eclats' : 'replique'}
+      data-phase={termine ? 'vide' : eclate ? 'eclats' : 'replique'}
       aria-hidden="true"
-      style={{
-        '--rpg-eclat-image': `url("${image}")`,
-        '--rpg-eclat-case': `${100 / GRILLE_ECLATS}%`,
-        '--rpg-eclat-position': `${100 / (GRILLE_ECLATS - 1)}%`,
-        '--rpg-eclat-taille': `${GRILLE_ECLATS * 100}%`,
-      }}
     >
       {!eclate && replique && (
         <span className="rpg-avatar-eclatement__replique">{replique}</span>
       )}
-      {eclate && <span className="rpg-avatar-eclatement__cratere" />}
-      {eclate && !termine && ECLATS_AVATAR.map((eclat) => (
-        <i
-          key={eclat.id}
-          className={`rpg-avatar-eclatement__eclat rpg-avatar-eclatement__eclat--${eclat.forme}`}
-          style={eclat.style}
-        />
-      ))}
-      {eclate && !termine && <span className="rpg-avatar-eclatement__flash" />}
+      {eclate && !termine && <ToileDestruction image={image} />}
     </span>
   );
 }

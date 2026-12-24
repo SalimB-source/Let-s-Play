@@ -1,59 +1,33 @@
-/* ── ÉCLATEMENT DE L'AVATAR ──────────────────────────────────────────────────
-   Un seul calque, 156 éclats, zéro image nouvelle : chaque morceau est une
-   tranche du WebP du portrait posée sur un fond doré OPAQUE. La trajectoire
-   de chacun vient de variables CSS individuelles (`--x`, `--y`, `--r`, `--d`,
-   `--duree`) ; une seule `@keyframes` suffit pour tous.
-
-   `--rpg-eclat-portee` est le diamètre du disque, posé par
-   `rpg-avatars-plateau.css` à partir de la taille de la plaque (PC / tactile).
-   Le conteneur devient son propre conteneur de requête : `cqw` se résout donc
-   sur CE disque, et l'explosion garde la même allure à toute taille d'écran. */
+/* ── DESTRUCTION DE L'AVATAR ─────────────────────────────────────────────────
+   Le conteneur recouvre exactement le cadre du portrait (rectangle aux coins
+   arrondis, quelle que soit la disposition). Le canevas de
+   `RpgAvatarEclatement` en déborde largement : fissures, éclats, braises et
+   fumée y sont dessinés image par image (`rpgAvatarEclats.js`). Une fois les
+   braises éteintes, la place reste vide : aucune marque au sol. */
 .rpg-avatar-eclatement {
   position: absolute;
-  left: 50%;
-  bottom: 2%;
+  inset: 0;
   z-index: 4;
   display: block;
   box-sizing: border-box;
-  width: var(--rpg-eclat-portee, 84px);
-  height: var(--rpg-eclat-portee, 84px);
-  transform: translateX(-50%);
-  border-radius: 50%;
-  container-type: inline-size;
+  border-radius: inherit;
   pointer-events: none;
   isolation: isolate;
 }
 
-.rpg-avatar-eclatement__eclat {
+/* Le canevas : centré sur le portrait, sa taille est posée par le composant
+   (le plus grand côté du cadre, plus `MARGE_TOILE` de chaque côté). */
+.rpg-avatar-eclatement__toile {
   position: absolute;
-  /* Les dimensions et positions sont calculées depuis la grille JS. Un léger
-     débord évite les jours entre les morceaux au tout premier instant. */
-  left: calc(var(--col) * var(--rpg-eclat-case));
-  top: calc(var(--ligne) * var(--rpg-eclat-case));
-  width: calc(var(--rpg-eclat-case) + .4px);
-  height: calc(var(--rpg-eclat-case) + .4px);
-  /* Fond doré plein et tranche du portrait existant, sans filtre ni ombre
-     par morceau pour limiter le coût de dessin pendant le vol. */
-  background-color: #d7ad61;
-  background-image: var(--rpg-eclat-image);
-  background-repeat: no-repeat;
-  background-size: var(--rpg-eclat-taille) var(--rpg-eclat-taille);
-  background-position:
-    calc(var(--col) * var(--rpg-eclat-position)) calc(var(--ligne) * var(--rpg-eclat-position));
-  backface-visibility: hidden;
-  /* Durées et retards suivent le réglage de vitesse comme le reste de la
-     table : l'éclatement garde ainsi la même longueur relative que les gestes
-     qui l'attendent (`--rpg-eclat-maxi`). */
-  animation: rpg-avatar-eclat-vol calc(var(--duree) * var(--rpg-anim-scale, 1)) cubic-bezier(.16, .68, .32, 1) calc(var(--d, 0ms) * var(--rpg-anim-scale, 1)) both;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  translate: -50% -50%;
+  pointer-events: none;
+  /* L'horloge du dessin : sa durée suit le réglage de vitesse. */
+  animation: rpg-avatar-destruction-horloge calc(var(--rpg-eclat-maxi, 2200ms) * var(--rpg-anim-scale, 1)) linear both;
 }
-
-/* Quatre découpes légèrement différentes : à l'instant 0 le disque paraît
-   déjà fendu, sans laisser de grands trous (chaque polygone couvre ~90 % de
-   sa case). En s'éparpillant, les morceaux tournent et révèlent leurs bords. */
-.rpg-avatar-eclatement__eclat--0 { clip-path: polygon(0 0, 100% 4%, 96% 100%, 4% 96%); }
-.rpg-avatar-eclatement__eclat--1 { clip-path: polygon(4% 0, 100% 0, 100% 96%, 0 100%); }
-.rpg-avatar-eclatement__eclat--2 { clip-path: polygon(0 8%, 98% 0, 100% 100%, 6% 94%); }
-.rpg-avatar-eclatement__eclat--3 { clip-path: polygon(0 0, 96% 0, 100% 92%, 4% 100%); }
+@keyframes rpg-avatar-destruction-horloge { from { opacity: 1; } to { opacity: 1; } }
 
 /* ── LA RÉPLIQUE, AVANT L'ÉCLATEMENT ────────────────────────────────────────
    Le condamné parle encore debout : une bulle sobre, posée du côté libre de la
@@ -116,104 +90,18 @@
   100% { opacity: 0; transform: translateX(-50%) translateY(-4px) scale(.98); }
 }
 
-/* ── LE CRATÈRE, SOUS L'AVATAR ──────────────────────────────────────────────
-   Une fois le personnage brisé, il reste au sol une marque ronde : l'anneau
-   brûlé qui s'élargit avec l'éclair, un creux noir au centre, des braises sur
-   le bord. Le calque vit dans le conteneur du disque (mêmes coordonnées que
-   les éclats), donc il occupe exactement la place de l'avatar disparu, et il
-   survit aux éclats jusqu'au démontage : c'est lui, la trace du perdant. */
-.rpg-avatar-eclatement__cratere {
-  position: absolute;
-  left: 50%;
-  bottom: -10%;
-  /* Sous l'éclair (-1) et sous les éclats : le cratère est le sol, pas la
-     lumière. Le calque reste dans le contexte d'empilement du conteneur
-     (`isolation: isolate`), donc ces z-index négatifs ne partent nulle part. */
-  z-index: -2;
-  width: 158%;
-  height: 64%;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background:
-    /* Fissures rayonnantes */
-    repeating-conic-gradient(
-      from 12deg at 50% 48%,
-      transparent 0deg 16deg,
-      rgba(12, 6, 4, .75) 16deg 18deg,
-      transparent 18deg 34deg,
-      rgba(255, 118, 36, .28) 34deg 35.2deg,
-      transparent 35.2deg 52deg
-    ),
-    /* Cœur carbonisé et rebord rocheux */
-    radial-gradient(ellipse at 50% 46%,
-      rgba(4, 2, 2, .99) 0%,
-      rgba(14, 9, 7, .97) 30%,
-      rgba(42, 24, 14, .92) 52%,
-      rgba(86, 48, 22, .72) 68%,
-      rgba(140, 78, 30, .34) 80%,
-      transparent 94%);
-  box-shadow:
-    0 0 0 2px rgba(32, 18, 10, .65),
-    0 10px 26px rgba(0, 0, 0, .75),
-    inset 0 8px 22px rgba(0, 0, 0, .96),
-    inset 0 -4px 18px rgba(255, 118, 36, .28);
-  animation: rpg-avatar-cratere-nait calc(560ms * var(--rpg-anim-scale, 1)) cubic-bezier(.2, .7, .3, 1) both;
+/* Un tremblement de la table, bref et retenu, à l'instant de la rupture. */
+.rpg-battle:has(.rpg-avatar-eclatement.is-eclate:not(.is-termine)) {
+  animation: rpg-avatar-screen-shake calc(460ms * var(--rpg-anim-scale, 1)) cubic-bezier(.36, .07, .19, .97) calc(var(--rpg-eclat-maxi, 2200ms) * .2 * var(--rpg-anim-scale, 1)) both; animation-name: var(--rpg-avatar-screen-shake, rpg-avatar-screen-shake);
 }
-/* Braises incandescentes et anneau de fracture sur le bord intérieur. */
-.rpg-avatar-eclatement__cratere::after {
-  content: "";
-  position: absolute;
-  inset: 14% 10% 20%;
-  border-radius: 50%;
-  border: 2px dashed rgba(255, 138, 48, .42);
-  box-shadow:
-    inset 0 0 18px rgba(255, 92, 24, .32),
-    0 0 12px rgba(255, 120, 32, .22);
-}
-
-/* Tremblement d'écran violent au moment de l'explosion */
-.rpg-battle:has(.rpg-avatar-eclatement.is-eclate:not(.is-cratere)) {
-  animation: rpg-avatar-screen-shake calc(680ms * var(--rpg-anim-scale, 1)) cubic-bezier(.36, .07, .19, .97) both; animation-name: var(--rpg-avatar-screen-shake, rpg-avatar-screen-shake);
-}
-
 @keyframes rpg-avatar-screen-shake {
-  0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
-  8%   { transform: translate3d(-14px, 10px, 0) rotate(-1.1deg); }
-  16%  { transform: translate3d(13px, -11px, 0) rotate(1.1deg); }
-  25%  { transform: translate3d(-11px, -8px, 0) rotate(-.9deg); }
-  34%  { transform: translate3d(10px, 9px, 0) rotate(.8deg); }
-  44%  { transform: translate3d(-8px, 6px, 0) rotate(-.6deg); }
-  55%  { transform: translate3d(7px, -5px, 0) rotate(.45deg); }
-  68%  { transform: translate3d(-5px, 4px, 0) rotate(-.3deg); }
-  82%  { transform: translate3d(3px, -2px, 0) rotate(.15deg); }
-  100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-}
-
-@keyframes rpg-avatar-cratere-nait {
-  0%   { opacity: 0; transform: translateX(-50%) scale(.32); }
-  55%  { opacity: 1; transform: translateX(-50%) scale(1.08); }
-  100% { opacity: 1; transform: translateX(-50%) scale(1); }
-}
-
-/* Le choc initial : un éclair doré, bref, qui ne masque pas les éclats. */
-.rpg-avatar-eclatement__flash {
-  position: absolute;
-  inset: -12%;
-  z-index: -1;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 248, 214, .9) 0%, rgba(255, 205, 110, .42) 36%, transparent 72%);
-  animation: rpg-avatar-eclat-flash calc(560ms * var(--rpg-anim-scale, 1)) ease-out both;
-}
-
-@keyframes rpg-avatar-eclat-vol {
-  0%   { translate: 0 0; rotate: 0deg; scale: 1; opacity: 1; }
-  9%   { opacity: 1; }
-  100% { translate: var(--x) var(--y); rotate: var(--r); scale: .32; opacity: 0; }
-}
-@keyframes rpg-avatar-eclat-flash {
-  0%   { opacity: 0; scale: .65; }
-  18%  { opacity: 1; scale: 1; }
-  100% { opacity: 0; scale: 1.55; }
+  0%   { transform: translate3d(0, 0, 0); }
+  12%  { transform: translate3d(-6px, 4px, 0); }
+  26%  { transform: translate3d(5px, -4px, 0); }
+  42%  { transform: translate3d(-4px, 2px, 0); }
+  60%  { transform: translate3d(3px, -2px, 0); }
+  80%  { transform: translate3d(-1px, 1px, 0); }
+  100% { transform: translate3d(0, 0, 0); }
 }
 
 /* L'écran de fin attend la fin de l'éclatement avant d'arriver.
@@ -226,7 +114,7 @@
 .rpg-overlay--apres-eclat {
   visibility: hidden;
   opacity: 0;
-  animation: rpg-overlay-apres-eclat calc(380ms * var(--rpg-anim-scale, 1)) ease-out calc((var(--rpg-replique-delai, 0ms) + var(--rpg-eclat-maxi, 1900ms) + 380ms) * var(--rpg-anim-scale, 1)) both;
+  animation: rpg-overlay-apres-eclat calc(380ms * var(--rpg-anim-scale, 1)) ease-out calc((var(--rpg-replique-delai, 0ms) + var(--rpg-eclat-maxi, 2200ms) + 380ms) * var(--rpg-anim-scale, 1)) both;
 }
 @keyframes rpg-overlay-apres-eclat {
   from { opacity: 0; visibility: hidden; }
